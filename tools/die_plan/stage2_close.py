@@ -144,6 +144,110 @@ def short_fail(so):
         return 1
 
 
+def _int(v):
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return None
+
+
+DRC_BOUND = ("BOUND-IDENTICAL", "BOUND-GEOMETRY", "BOUND-RECEIPT", "RECHECKED", "FLOW-UNEDITED")   # route_rule.VERIFIED + FLOW
+
+
+def physical_counts(so):
+    """-> {drc, drc_bound, short, pairs, open_pairs, open_signal_pins} of a sign-off record.
+    drc: checks.drc.count; drc_bound: that count is bound to THIS database (route_bind VERIFIED or FLOW-UNEDITED; 'RECHECKED added=N'
+    read as RECHECKED).  short: the short scan verdict.  pairs: {(layer, net, net): overlaps} of every different-net pair outside the
+    '<open>' class, COMPLETE, from the scanner's uncapped pairs_full ([layer, a, b, count] rows); {} for a PASS; None when it cannot be
+    known completely (no or unreadable report, a scanner older than pairs_full, a row without its count).  open_pairs: overlaps that
+    involve an unconnected signal pin ('<open>' after #147), summed from pairs_full.  open_signal_pins: the scanner's own count of
+    unconnected signal pins (report stats), None when absent."""
+    out = {"drc": None, "drc_bound": False, "short": None, "pairs": None, "open_pairs": None, "open_signal_pins": None}
+    j, _gap = load_record(so)
+    if j is None:
+        return out
+    c = _d(j.get("checks"))
+    drc = _d(c.get("drc"))
+    out["drc"] = _int(drc.get("count"))
+    out["drc_bound"] = str(drc.get("binding") or "").split(" ")[0] in DRC_BOUND
+    sc = _d(c.get("short_scan") or j.get("short_scan"))
+    out["short"] = sc.get("verdict")
+    rep = sc.get("report_file") or _d(j.get("short_scan")).get("report_file")
+    try:
+        r = json.loads(Path(rep).read_text()) if rep else None
+    except (OSError, ValueError):
+        r = None
+    r = r if isinstance(r, dict) else {}
+    out["open_signal_pins"] = _int(_d(r.get("stats")).get("open_signal_pins"))
+    full = r.get("pairs_full")
+    if out["short"] == "PASS" and full is None:
+        out["pairs"], out["open_pairs"] = {}, 0
+    elif isinstance(full, list):
+        pairs, opens, ok = {}, 0, True
+        for x in full:
+            n = _int(x[3]) if isinstance(x, (list, tuple)) and len(x) >= 4 else None
+            if n is None:
+                ok = False
+                break
+            if "<open>" in (str(x[1]) + str(x[2])):
+                opens += n
+            else:
+                key = (str(x[0]), *sorted((str(x[1]), str(x[2]))))
+                pairs[key] = pairs.get(key, 0) + n
+        if ok:
+            out["pairs"], out["open_pairs"] = pairs, opens
+    return out
+
+
+def physical_regression(so_base, so_step):
+    """-> why, when an ECO step's database cannot be shown to be physically no worse than the base it was made from, else ''.
+    The old keep check (short_fail(step) and not short_fail(base)) is blind once the base already reads FAIL: on hd_lep0N_w (12-16) the
+    clean base (router DRC 0) read 29,676 'M1 VDD vs <open>' shorts and pad ECOs that added router DRC 46 and 15 real different-net shorts
+    were KEPT.  Fail-closed rules, whatever the base's verdict:
+      router DRC: both counts must be readable, the step's bound to the step's own database, and the step's must not exceed the base's;
+      unconnected signal pins: the step may not raise the scanner's open_signal_pins count, nor the overlaps that involve one ('<open>');
+      shorts: the complete per-pair overlap counts of both sides must be known unless the step's scan PASSes, and no different-net pair
+      may appear or grow (a pair already in the base may not gain overlaps)."""
+    b, t = physical_counts(so_base), physical_counts(so_step)
+    if t["drc"] is None or not t["drc_bound"]:
+        return "the step's router DRC is not measured on its own database (count %s, binding not verified)" % t["drc"]
+    if b["drc"] is None:
+        return "the base's router DRC count is unreadable: cannot show the step adds none"
+    if t["drc"] > b["drc"]:
+        return "router DRC rises %d -> %d" % (b["drc"], t["drc"])
+    if b["open_signal_pins"] is not None:
+        if t["open_signal_pins"] is None:
+            return "the step's scan has no open_signal_pins count (the base has %d): cannot show it adds none" % b["open_signal_pins"]
+        if t["open_signal_pins"] > b["open_signal_pins"]:
+            return "unconnected signal pins rise %d -> %d" % (b["open_signal_pins"], t["open_signal_pins"])
+    if b["open_pairs"] is not None and t["open_pairs"] is not None and t["open_pairs"] > b["open_pairs"]:
+        return "overlaps on unconnected signal pins ('<open>') rise %d -> %d" % (b["open_pairs"], t["open_pairs"])
+    if t["short"] == "PASS" and not t["pairs"]:
+        return ""
+    if t["pairs"] is None:
+        return "the step's short scan %s has no complete per-pair overlap list (pairs_full): cannot show it adds no short" % t["short"]
+    if b["pairs"] is None:
+        return "the base's short scan %s has no complete per-pair overlap list (pairs_full): cannot compare" % b["short"]
+    worse = sorted(((k, b["pairs"].get(k, 0), n) for k, n in t["pairs"].items() if n > b["pairs"].get(k, 0)), key=str)
+    if worse:
+        (lay, x, y), n0, n1 = worse[0]
+        return "%d different-net pair(s) appear or grow, e.g. %s: %s vs %s %d -> %d overlaps" % (len(worse), lay, x, y, n0, n1)
+    return ""
+
+
+def record_keep(keep, why, so, so2):
+    """the record checks a timing gain must also pass before a step is KEPT (so = the base's sign-off, so2 = the step's) -> (keep, why)"""
+    if keep and load_record(so2)[1]:                            # #57 review: the step's record itself is untrusted: never kept
+        return False, "the step's record is not readable: %s" % load_record(so2)[1]
+    if keep and measurement_gap(so2) and not measurement_gap(so):
+        return False, "the step's record is not fully measured: %s" % measurement_gap(so2)
+    if keep and short_fail(so2) and not short_fail(so):          # a step that creates shorts is never kept
+        return False, "the step's database has %d shorts (short scan FAIL)" % short_fail(so2)
+    if keep and (worse := physical_regression(so, so2)):         # counts against the base: not blind when the base already FAILs
+        return False, "the step's database is physically worse than its base: %s" % worse
+    return keep, why
+
+
 def measurement_gap(so, internal_ends=None):
     """Why a record cannot close despite clean endpoint tables. An optional count checks the tables against the internal census.
     R73 follow-up (12-16): a sign-off that exits normally but leaves an unreadable, truncated or non-object signoff.json, or timing tables
@@ -1247,12 +1351,7 @@ def run(a):
         if step == "pads" and can_affinity(kit, base, a.name):
             tried.add("pads")                           # time box: the pad attempt that precedes a CTS rebuild is one round; its gain is in the record
             st["pad_round"] = {"hold_wns_before_ps": cur["hold_wns"], "hold_wns_after_ps": new["hold_wns"], "internal_hold_ends": [len(cur["hold_internal"]), len(new["hold_internal"])]}
-        if keep and load_record(so2)[1]:                            # #57 review: the step's record itself is untrusted: never kept
-            keep, why = False, "the step's record is not readable: %s" % load_record(so2)[1]
-        if keep and measurement_gap(so2) and not measurement_gap(so):
-            keep, why = False, "the step's record is not fully measured: %s" % measurement_gap(so2)
-        if keep and short_fail(so2) and not short_fail(so):          # a step that creates shorts is never kept
-            keep, why = False, "the step's database has %d shorts (short scan FAIL)" % short_fail(so2)
+        keep, why = record_keep(keep, why, so, so2)
         st["result"] = ("KEEP: " if keep else "RESTORE: ") + why
         print("S2CLOSE step", it, step, st["result"], flush=True)
         if keep:
