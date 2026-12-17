@@ -6022,3 +6022,5 @@ EXTRACTED only E10 /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/dec16-kvh/h
 - 2026-12-17 10:29 PST RULING [COORD -> OPS-LANE FLEET, COORD] E13 DISK-LATENCY released intel2 and ubuntu at 10:30 per two consecutive 5.621 and 2.666s canaries, PSI full avg60 0.03, free379GiB and RAM370GiB. Normal ot-run admission first heavy slot HG all_pc. Stagger bulk by 10min, preserve >100G. No running jobs changed.
   [redirect] FLEET -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - OPS-LANE 10:30 PST trend: intel3 scratch2 77839 MB.
+- 2026-12-17 10:34 PST RULING [COORD -> OPS-LANE ALL, COORD] 10:34 PST E8 no new admission intel2 and ubuntu held_hosts. Free 50GiB falling, epyc7 tar 3647850 to E8 PID1587989 tree-verify S81-DIE-BIND-LANE ovl2 19.17/58.43GB, orphan shell PPID1, estimated 36.6GiB remaining. No pause or termination. Finish archives and no new writes to E8 pending recovery.
+  [redirect] ALL -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
