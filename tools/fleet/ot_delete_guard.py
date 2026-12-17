@@ -179,6 +179,7 @@ class LiveText(str):
         entry = super().__new__(cls, text)
         entry.datasets = frozenset(datasets)
         entry.kit_paths = frozenset(kit_paths)
+        entry.t = time.time()                   # when the scan was taken: KIT-SCOPE refuses to judge a kit on a scan older than KIT_LIVE_MAX_AGE_S
         return entry
 
 
@@ -246,17 +247,25 @@ INPUT_HOLDER = "ot_input_holder.py"
 PYTHON_EXE = re.compile(r"^python[0-9.]*$")
 # KIT-SCOPE: the holder scripts that count -- this guard's sibling, or a deployed runtime copy (<...>/rt/<name>/tools/fleet/ot_input_holder.py); by realpath
 HOLDER_REAL = {os.path.realpath(os.path.join(os.path.dirname(os.path.realpath(__file__)), INPUT_HOLDER))}
-HOLDER_RT = re.compile(r"^/.*/rt/[^/]+/tools/fleet/" + re.escape(INPUT_HOLDER) + r"$")
+HOLDER_RT = re.compile(r"^/srv/opentallas-scratch[0-9]*/claude/rt/[0-9a-f]+/tools/fleet/" + re.escape(INPUT_HOLDER) + r"$")   # the deploy root (ot-tree-fork, ot_copy_class)
+PYTHON_FLAGS = re.compile(r"^-[BdEhiIOqsSuvx]+$")     # interpreter flags without an argument that may stand before the script (python3 -u holder.py)
 
 
 def input_holder_process(cmdline, cwd):
     """True only when the process IS the fleet's ot_input_holder.py: argv[0] is the script, or argv[0] is a python interpreter and argv[1] the script,
     and that argument's realpath (relative to the process cwd) is this guard's sibling ot_input_holder.py or a deployed rt/<name>/tools/fleet copy.
     A wrapper that merely mentions the name (bash -c '... ot_input_holder.py', vim, tail -f) or a copy of that name anywhere else is a consumer."""
-    argv = [os.fsdecode(a) for a in cmdline.split(b"\0")[:2]]
+    argv = [os.fsdecode(a) for a in cmdline.split(b"\0")[:8]]
     if not argv or not argv[0]:
         return False
-    script = argv[0] if os.path.basename(argv[0]) == INPUT_HOLDER else (argv[1] if len(argv) > 1 and PYTHON_EXE.match(os.path.basename(argv[0])) else "")
+    script = ""
+    if os.path.basename(argv[0]) == INPUT_HOLDER:
+        script = argv[0]
+    elif PYTHON_EXE.match(os.path.basename(argv[0])):
+        rest = argv[1:]
+        while rest and PYTHON_FLAGS.match(rest[0]):
+            rest = rest[1:]
+        script = rest[0] if rest else ""
     if os.path.basename(script) != INPUT_HOLDER:
         return False
     real = os.path.realpath(os.path.join(cwd, script))
@@ -1014,8 +1023,9 @@ def _sudo_find(args, timeout):
     return subprocess.run(["sudo", "-n", "find"] + args, capture_output=True, text=True, timeout=timeout)
 
 
-def _denied(stderr, n=5):
-    return [ln.strip()[:200] for ln in (stderr or "").splitlines() if "ermission denied" in ln][:n]
+def _denied(stderr):
+    """every path find could not read (all of them: the log says which paths needed root)"""
+    return [ln.strip()[:300] for ln in (stderr or "").splitlines() if "ermission denied" in ln]
 
 
 def run_find(args, cap, ev):
@@ -1111,23 +1121,32 @@ def canon_text(text):
 # hold_eco_internal_run.py with --base .../run/results/asap7/dp_kv3_pv_v8/base, and s2close was being written that hour.  The guard only looked at the path
 # it was handed.  Now a target inside a KIT is judged with the kit around it:
 #   kit roots = EVERY dir from the target up (target included, at most KIT_SCOPE_MAX_UP levels, strictly BELOW the lane dir) holding config.mk, s2close/
-#   or a *.queue.log (COORD 12-17: a target that carries its own config.mk copy still has its outer kit checked);  refused when, for ANY kit root, anywhere
-#   in it OUTSIDE the target: (a) a past-dated regular file was written in the last KIT_SCOPE_RECENT_H (a future-dated file is not "recent"), (b) a live
-#   path: the cwd / an open file of a process (only this process and real fleet input holders excluded) or a container mount at, above or below the kit
-#   root, or (c) a top-level entry is a symlink to a directory (the walk does not follow links, so what is behind one cannot be judged).
+#   or a *.queue.log (dot-named too), or that cannot be listed (unknown = a kit);  refused when, for ANY kit root, anywhere in it OUTSIDE the target:
+#   (a) a past-dated regular file was written in the last KIT_SCOPE_RECENT_H (a future-dated file is not "recent");
+#   (b) a live path: the cwd / an open file of a process (only this process and real fleet input holders excluded) or a container mount at, above or
+#       below the kit root -- always from a scan at most KIT_LIVE_MAX_AGE_S old (ot-delete repeats this part just before the rm: kit_live_refusal);
+#   (c) a symlink the walk does not follow: one to a directory outside the kit, one to a file outside the kit written in the window, or one that cannot be
+#       resolved (loop, unreadable).  A link that resolves inside the kit is covered by the walk itself; a dangling link has nothing behind it.
 #   No kit root: nothing changes.  The target's own recency / liveness stays the other checks' job.  FAIL CLOSED (COORD 12-17): a walk that cannot
-#   finish even as root (run_find), a timeout, no docker answer or no process path list refuses, with the cause in the reason.
+#   finish even as root (run_find), a timeout, no docker answer, no process path list or an unlistable kit refuses, with the cause in the reason.
 KIT_SCOPE = "kit-scope"
 KIT_SCOPE_RECENT_H = 48.0
 KIT_SCOPE_MAX_UP = 7                 # COORD 12-17: <kit>/run/results/<tool>/<design>/base/<file> is 6 below the kit
-KIT_SCOPE_CACHE_S = 20.0             # = the live-scan TTL (live_text); the cache only ever REFUSES (a recent file seen in the last walk), never allows
-KIT_MARK_FILE, KIT_MARK_DIR, KIT_MARK_GLOB = "config.mk", "s2close", "*.queue.log"
+KIT_SCOPE_CACHE_S = 20.0             # the recent-file memory: it only ever REFUSES (a recent file seen in the last walk, re-checked by lstat), never allows
+KIT_LIVE_MAX_AGE_S = 5.0             # the oldest process scan / container mount list the kit check accepts (a supplied ptext older than this is rescanned)
+KIT_MARK_FILE, KIT_MARK_DIR, KIT_MARK_SUFFIX = "config.mk", "s2close", ".queue.log"
 _KIT_HIT = {}                        # kit root -> (monotonic time, a recent file the last walk found)
 
 
 def is_kit_root(d):
-    return (os.path.isfile(os.path.join(d, KIT_MARK_FILE)) or os.path.isdir(os.path.join(d, KIT_MARK_DIR))
-            or bool(glob.glob(os.path.join(glob.escape(d), KIT_MARK_GLOB))))
+    """True when d holds config.mk, s2close/ or a *.queue.log (dot-named included), or when d cannot be listed (unknown: judged as a kit, fail closed)"""
+    try:
+        names = os.listdir(d)
+    except OSError:
+        return True
+    return ((KIT_MARK_FILE in names and os.path.isfile(os.path.join(d, KIT_MARK_FILE)))
+            or (KIT_MARK_DIR in names and os.path.isdir(os.path.join(d, KIT_MARK_DIR)))
+            or any(n.endswith(KIT_MARK_SUFFIX) for n in names))
 
 
 def kit_roots_of(t):
@@ -1156,49 +1175,112 @@ def _in_window(mt, now):
     return now - KIT_SCOPE_RECENT_H * 3600 < mt <= now + 1
 
 
+def _kit_link_refusal(link, k, now):
+    """-> reason when the symlink `link` in kit k hides something the walk cannot judge, else None"""
+    try:
+        st = os.stat(link)
+    except FileNotFoundError:
+        return None                          # dangling: nothing behind it to be in use
+    except OSError as e:
+        return "symlink %s cannot be resolved (%s)" % (link[:200], e.strerror or type(e).__name__)
+    real = os.path.realpath(link)
+    if _under(real, os.path.realpath(k)):
+        return None                          # inside the kit: the walk covers it
+    if stat.S_ISDIR(st.st_mode):
+        return "symlink %s -> %s leads to a directory outside the kit (not walked)" % (link[:200], real[:200])
+    if stat.S_ISREG(st.st_mode) and _in_window(st.st_mtime, now):
+        return "symlink %s -> %s leads to a file outside the kit written in the last %g h" % (link[:200], real[:200], KIT_SCOPE_RECENT_H)
+    return None
+
+
 def _kit_recent(k, t, now, cap, ev):
-    """-> (a recent regular file in k outside t, or None, None) or (None, reason).  Every call walks the kit (a dir-mtime key cannot see a write to an
-    existing file); the last hit is remembered for KIT_SCOPE_CACHE_S and re-checked by lstat, so a recent kit refuses the next file without a walk."""
+    """-> (reason or None, None) or (None, walk error).  Every call walks the kit (a dir-mtime key cannot see a write to an existing file); the last
+    recent file is remembered for KIT_SCOPE_CACHE_S and re-checked by lstat, so a recent kit refuses the next file without a walk.  The same walk lists
+    every symlink outside t (_kit_link_refusal)."""
     c = _KIT_HIT.get(k)
     if c and time.monotonic() - c[0] < KIT_SCOPE_CACHE_S and not _under(c[1], t):
         try:
             st = os.lstat(c[1])
             if stat.S_ISREG(st.st_mode) and _in_window(st.st_mtime, now):
                 ev["cache"] = "hit"
-                return c[1], None
+                return "kit %s was written in the last %g h outside the target: %s" % (k, KIT_SCOPE_RECENT_H, c[1][:200]), None
         except OSError:
             pass
     ev["cache"] = "walk"
     cut = now - KIT_SCOPE_RECENT_H * 3600      # window (cut, now]: a file dated in the future (skewed clock, restored archive) is not a recent write
-    r, err = run_find([k, "(", "-samefile", t, "-prune", ")", "-o",
-                       "(", "-type", "f", "-newermt", "@%d" % int(cut), "!", "-newermt", "@%d" % (int(now) + 1), "-printf", "%p\\0", "-quit", ")"], cap, ev)
+    r, err = run_find([k, "(", "-samefile", t, "-prune", ")", "-o", "(", "-type", "l", "-printf", "L%p\\0", ")", "-o",
+                       "(", "-type", "f", "-newermt", "@%d" % int(cut), "!", "-newermt", "@%d" % (int(now) + 1), "-printf", "R%p\\0", "-quit", ")"], cap, ev)
     if err:
         return None, err
-    hit = r.stdout.split("\0", 1)[0] or None
-    if hit:
-        if len(_KIT_HIT) > 10000:
-            _KIT_HIT.clear()
-        _KIT_HIT[k] = (time.monotonic(), hit)
-    return hit, None
+    links = []
+    for rec in r.stdout.split("\0"):
+        if rec.startswith("R"):
+            if len(_KIT_HIT) > 10000:
+                _KIT_HIT.clear()
+            _KIT_HIT[k] = (time.monotonic(), rec[1:])
+            return "kit %s was written in the last %g h outside the target: %s" % (k, KIT_SCOPE_RECENT_H, rec[1:][:200]), None
+        if rec.startswith("L"):
+            links.append(rec[1:])
+    ev["links"] = len(links)
+    for ln in links:
+        why = _kit_link_refusal(ln, k, now)
+        if why:
+            return "kit %s: %s" % (k, why), None
+    return None, None
 
 
-def _kit_symlinked_sibling(k, t):
-    """-> the first top-level entry of k (other than t) that is a symlink to a directory, '' for none, or None when k cannot be listed"""
-    try:
-        names = os.listdir(k)
-    except OSError:
+def _fresh_live(ptext=None, mounts=None):
+    """-> (kit_paths or None, mount text or None): a process scan and a container mount list at most KIT_LIVE_MAX_AGE_S old.  A supplied ptext that is
+    older (kit_slim passes a scan taken at its start) or has no path list is replaced by a fresh scan; an explicit mounts text is used as given."""
+    pt = ptext if hasattr(ptext, "kit_paths") and time.time() - getattr(ptext, "t", 0) <= KIT_LIVE_MAX_AGE_S else live_text(ttl=KIT_LIVE_MAX_AGE_S)
+    if mounts is None:
+        c = _CACHE.get("mounts")
+        if c and time.time() - c[0] <= KIT_LIVE_MAX_AGE_S:
+            mounts = c[1]
+        else:
+            mounts = container_mount_text()
+            if mounts is not None:
+                _CACHE["mounts"] = (time.time(), mounts)
+    return getattr(pt, "kit_paths", None), mounts
+
+
+def _kit_live(k, t, live, mounts):
+    kc, tc = canon(k), canon(t)
+    for p in sorted(live):
+        p = p.rstrip("/")
+        if _under(p, kc) and not _under(p, tc):
+            return "kit %s is in use outside the target (process cwd / open file %s)" % (k, p[:200])
+    for m in canon_text(mounts).split("\n"):
+        m = m.strip().rstrip("/")
+        if not m.startswith("/") or len(m.split("/")) < _lane_root_n(kc.split("/")):
+            continue                     # above the kit's lane dir: too broad to name one kit (as live_dir_above)
+        if (_under(m, kc) and not _under(m, tc)) or kc.startswith(m + "/"):
+            return "a running container mounts %s (kit %s)" % (m[:200], k)
+    return None
+
+
+def kit_live_refusal(target, ptext=None, mounts=None):
+    """the LIVE part of kit-scope only (no walk): ot-delete repeats it just before the rm, so a consumer that started in the kit after refuse() is seen"""
+    t = os.path.realpath(target)
+    kits = [k for k in kit_roots_of(t) if k != t.rstrip("/")]
+    if not kits:
         return None
-    for n in sorted(names):
-        p = os.path.join(k, n)
-        if p != t.rstrip("/") and os.path.islink(p) and os.path.isdir(p):
-            return p
-    return ""
+    live, mounts = _fresh_live(ptext, mounts)
+    if live is None:
+        return "%s: the process scan gave no path list: cannot tell whether kit %s is in use" % (KIT_SCOPE, kits[0])
+    if mounts is None:
+        return "%s: docker did not answer: cannot tell whether a container uses kit %s (retried next pass)" % (KIT_SCOPE, kits[0])
+    for k in kits:
+        why = _kit_live(k, t, live, mounts)
+        if why:
+            return "%s: %s" % (KIT_SCOPE, why)
+    return None
 
 
 def kit_scope_refusal(t, ptext=None, mounts=None, now=None, timeout=None):
     """-> "kit-scope: ..." when t lies in a kit (any marker level) whose other parts are live or were written in the last KIT_SCOPE_RECENT_H, else None.
-    t is the real filesystem path.  ptext: a LiveText (its kit_paths are used); default the cached process scan.  mounts: container mount text;
-    default the answer live_usage_refusal fetched in this pass (within the live-scan TTL), else container_mount_text().  Every 'cannot tell' refuses."""
+    t is the real filesystem path.  ptext: a LiveText at most KIT_LIVE_MAX_AGE_S old (else a fresh scan is taken); mounts: container mount text (default:
+    a list at most KIT_LIVE_MAX_AGE_S old, else container_mount_text()).  Every 'cannot tell' refuses."""
     if not os.path.lexists(t):
         return None
     kits = [k for k in kit_roots_of(t) if k != t.rstrip("/")]     # the target as its own kit root has nothing outside it; its outer kits still count
@@ -1206,51 +1288,35 @@ def kit_scope_refusal(t, ptext=None, mounts=None, now=None, timeout=None):
         return None
     ev = EVID.setdefault("kit_scope", {})
     ev["kits"] = kits
-    pt = ptext if hasattr(ptext, "kit_paths") else live_text()
-    live = getattr(pt, "kit_paths", None)
+    live, mounts = _fresh_live(ptext, mounts)
     if live is None:
         ev["result"] = "no process paths"
         return "%s: the process scan gave no path list: cannot tell whether kit %s is in use" % (KIT_SCOPE, kits[0])
-    if mounts is None:
-        c = _CACHE.get("mounts")
-        mounts = c[1] if c and time.time() - c[0] < KIT_SCOPE_CACHE_S else container_mount_text()
     if mounts is None:
         ev["result"] = "no docker answer"
         return "%s: docker did not answer: cannot tell whether a container uses kit %s (retried next pass)" % (KIT_SCOPE, kits[0])
     now = time.time() if now is None else now
     cap = RECENT_SCAN_S if timeout is None else timeout
-    tc = canon(t)
     for k in kits:
         ev["kit"] = k
-        kc = canon(k)
-        for p in sorted(live):
-            p = p.rstrip("/")
-            if _under(p, kc) and not _under(p, tc):
-                ev["result"] = "live"
-                return "%s: kit %s is in use outside the target (process cwd / open file %s)" % (KIT_SCOPE, k, p[:200])
-        for m in canon_text(mounts).split("\n"):
-            m = m.strip().rstrip("/")
-            if not m.startswith("/") or len(m.split("/")) < _lane_root_n(kc.split("/")):
-                continue                     # above the kit's lane dir: too broad to name one kit (as live_dir_above)
-            if (_under(m, kc) and not _under(m, tc)) or kc.startswith(m + "/"):
-                ev["result"] = "mount"
-                return "%s: a running container mounts %s (kit %s)" % (KIT_SCOPE, m[:200], k)
-        ln = _kit_symlinked_sibling(k, t)
-        if ln is None:
+        why = _kit_live(k, t, live, mounts)
+        if why:
+            ev["result"] = "live"
+            return "%s: %s" % (KIT_SCOPE, why)
+        try:
+            os.listdir(k)
+        except OSError as e:
             ev["result"] = "unlistable"
-            return "%s: kit %s cannot be listed: cannot tell whether it is in use (fail closed)" % (KIT_SCOPE, k)
-        if ln:
-            ev["result"] = "symlinked sibling"
-            return "%s: kit has symlinked sibling %s -> %s: what is behind it is not walked, so the kit cannot be judged (fail closed)" % (KIT_SCOPE, ln, os.path.realpath(ln)[:200])
+            return "%s: kit %s cannot be listed (%s): cannot tell whether it is in use (fail closed)" % (KIT_SCOPE, k, e.strerror or type(e).__name__)
         t0 = time.time()
-        hit, err = _kit_recent(k, t, now, cap, ev)
+        why, err = _kit_recent(k, t, now, cap, ev)
         ev["secs"] = round(time.time() - t0, 1)
         if err:
             ev["result"] = "scan error"
             return "%s: kit scan of %s could not read the whole kit (%s): cannot tell whether the kit is still in use (fail closed)" % (KIT_SCOPE, k, err)
-        if hit:
-            ev["result"] = "recent"
-            return "%s: kit %s was written in the last %g h outside the target: %s" % (KIT_SCOPE, k, KIT_SCOPE_RECENT_H, hit[:200])
+        if why:
+            ev["result"] = "recent" if " was written in the last " in why else "symlink"
+            return "%s: %s" % (KIT_SCOPE, why)
     ev["result"] = "none"
     return None
 
