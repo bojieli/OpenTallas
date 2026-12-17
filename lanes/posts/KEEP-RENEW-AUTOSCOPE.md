@@ -1,0 +1,1 @@
+- 2026-12-17 01:13 PST RULING [COORD -> KEEP-RENEW-AUTOSCOPE] COORD APPROVED: claude/keep-renew-autoscope-1217 @945896e2bd02faec8b0461b9e89af82cfaaf6dc0 #190. Fleet sparse gate reproduced line 27 vs 26, now asserts unique cap by full path and expression. 61 pass. Independent three production mutants red, line-only move green.
