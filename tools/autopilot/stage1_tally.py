@@ -693,7 +693,7 @@ def _here():
     return Path(__file__).resolve().parent
 
 
-PATCHED_TOOL_FILES = ("routed_tier.py", "stage1_tally.py", "tally_marks.py")
+PATCHED_TOOL_FILES = ("routed_tier.py", "stage1_tally.py", "tally_marks.py", "grt_layer_table.py")      # #196: tally_marks imports grt_layer_table; a patched copy without it marked nothing, silently
 RT_CURRENT_ENV = "OT_RT_CURRENT"
 RT_CURRENT_DEFAULT = "/srv/opentallas-scratch2/claude/rt/current"
 

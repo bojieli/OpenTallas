@@ -115,6 +115,15 @@ def test_patched_copy_drift_flags_a_file_missing_from_rt_current(tmp_path, monke
     assert "routed_tier.py" in drift and "stage1_tally.py" not in drift
 
 
+def test_a_patched_copy_without_grt_layer_table_is_flagged_loudly(tmp_path, monkeypatch):
+    """#196 follow-up: tally_marks imports grt_layer_table; a patched copy that lacks it would mark nothing, silently"""
+    assert "grt_layer_table.py" in S.PATCHED_TOOL_FILES
+    rt, patched = _rt_and_patched(tmp_path, {"routed_tier.py": "A", "grt_layer_table.py": "G"}, {"routed_tier.py": "A"})
+    monkeypatch.setenv(S.RT_CURRENT_ENV, str(rt))
+    drift = S._patched_copy_drift(patched)
+    assert "PATCHED COPY DRIFT" in drift and "grt_layer_table.py" in drift and "routed_tier.py" not in drift
+
+
 def test_patched_copy_drift_flags_everything_when_rt_currents_autopilot_dir_is_gone(tmp_path, monkeypatch):
     # rt/current itself resolves, but its tools/autopilot layout moved or was removed entirely
     rt_current = tmp_path / "rt" / "current"
@@ -1019,3 +1028,24 @@ def test_counted_bytes_gone_row_through_the_real_publish_path(tmp_path):
     pub = lambda lanes: (lanes / "PUBLISHED-COUNT.txt").read_text()
     nodb = lambda lanes: [ln for ln in pub(lanes).splitlines() if "signed units with no database" in ln][0]
     assert "signed units with no database 0" in nodb(lanes0) and "signed units with no database 1" in nodb(lanes1)
+
+
+def test_grt_layer_mismatch_row_through_the_real_publish_path(tmp_path):
+    """test-new-classes-live (#29): a GRT-LAYER-FINDINGS row of the new class goes through S.write on a copy of the inputs: marked, no count change"""
+    sha = "6" * 64
+    before, lanes0 = _publish(tmp_path / "before", [item("a", odb_sha256=sha)])
+    seed_required_ledgers(tmp_path / "after")
+    ev = tmp_path / "after" / "lanes" / "evidence"
+    ev.mkdir(parents=True, exist_ok=True)
+    (ev / "GRT-LAYER-FINDINGS.tsv").write_text("die\tunit\todb_sha256\tfinding\teffective\tgrt_0021\tkit\tchecked\n"
+                                              "KV\ta\t%s\tGRT-LAYER-MISMATCH\tM9\tM7\t/srv/kit\tyes\n" % sha)
+    after, lanes1 = _publish(tmp_path / "after", [item("a", odb_sha256=sha)])
+    a0, a1 = by_unit(before)["a"], by_unit(after)["a"]
+    assert a0["grt_layer"] == "" and a1["grt_layer"] == "GRT layer mismatch: router layer M7 vs effective M9 (kit /srv/kit)"
+    assert (a0["stage1"], a0["signed"]) == (a1["stage1"], a1["signed"]) == ("yes", "yes")
+    assert "grt-layer-mismatch" in (lanes1 / "MARKS-TO-CLEAR.tsv").read_text() and "grt-layer-mismatch" not in (lanes0 / "MARKS-TO-CLEAR.tsv").read_text()
+    head = lambda lanes: [ln for ln in (lanes / "PUBLISHED-COUNT.txt").read_text().splitlines() if ln.startswith(("SIGNED OFF", "ROUTED, stage 1"))]
+    assert head(lanes1) == head(lanes0) and head(lanes1)
+    clean = lambda lanes: [ln for ln in (lanes / "PUBLISHED-COUNT.txt").read_text().splitlines() if ln.startswith("CLEAN ROUTED, NO MARK")][0]
+    assert clean(lanes1) != clean(lanes0) and "CLEAN ROUTED, NO MARK: 0 of 1 routed; UNMARKED SIGNED: 0 of 1" in clean(lanes1) and "CLEAN ROUTED, NO MARK: 1 of 1 routed; UNMARKED SIGNED: 1 of 1" in clean(lanes0)   # like every mark: lowers the clean lines only
+    assert "grt_layer" in (lanes1 / "STAGE1-TALLY.tsv").read_text().splitlines()[1].split("\t")

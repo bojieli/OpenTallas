@@ -31,8 +31,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ACTIVE = ("S81", "HEAD", "QC", "KV")
-COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "gate_check", "open_pins", "slot_unchecked", "archive_pending", "record_drc", "bytes_gone")
-MARK_COLS = ("layout_replace", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "open_pins", "record_drc", "bytes_gone")   # slot_unchecked is a label, not a mark
+COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "gate_check", "open_pins", "slot_unchecked", "archive_pending", "record_drc", "bytes_gone", "grt_layer")
+MARK_COLS = ("layout_replace", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "open_pins", "record_drc", "bytes_gone", "grt_layer")   # slot_unchecked is a label, not a mark
 
 COLS += ("fam_drc",)  # Advisory FAM candidates are excluded from MARK_COLS.
 
@@ -76,6 +76,7 @@ CLASS_FIX = {   # class: (fix route, blocking item)
     "router-DRC>0": ("ECO", "route-step or fresh check_drc violations to repair"),
     "record-DRC-rule FAIL": ("ECO", "the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify"),
     "record-DRC-NOT-MEASURED": ("check-only", "the record's own drc_truth classifier did not run (infrastructure error): re-run it, then classify"),
+    "grt-layer-mismatch": ("re-route", "router layer differs from the kit's effective layer (the ODB keeps the floorplan layer): regenerate with the layer set at floorplan, re-route"),
     "counted-bytes-not-found": ("check-only", "the counted database's bytes are not on the fleet or in AGIdock: re-export or rebuild if a re-check is wanted; the unit stays counted on its exported record (OWNER: archive is bulk)"),
     "slot-fit": ("re-route", "outline / slot fit of the counted database against the die plan"),
     "keepout": ("ECO", "die keepout / clock-reset reservation conflict (die lane)"),
@@ -171,6 +172,8 @@ def mark_classes(r):
         out.append(("record-DRC-NOT-MEASURED" if r["record_drc"].startswith("record DRC NOT MEASURED") else "record-DRC-rule FAIL", r["record_drc"]))
     if r.get("bytes_gone"):
         out.append(("counted-bytes-not-found", r["bytes_gone"]))
+    if r.get("grt_layer"):
+        out.append(("grt-layer-mismatch", r["grt_layer"]))
     if r.get("slot_fit"):
         out.append(("pin-moved" if r["slot_fit"].startswith("PIN-MOVED") else "slot-fit", r["slot_fit"]))
     if r.get("die_keepout"):
@@ -393,6 +396,26 @@ def bytes_gone_read(lanes):
                 bad.append("%s:%d" % (name, n))
     if bad:
         print("tally_marks: %s: %d malformed row(s) skipped (first 3: %s)" % ("/".join(BYTES_GONE), len(bad), ", ".join(bad[:3])), file=sys.stderr)
+    return out
+
+
+def grt_layer_read(lanes):
+    """COUNT-AUDIT (GRT-FLOW-FIX): {odb sha256: mark text} of the counted databases whose kit's GRT layer check found GRT-LAYER-MISMATCH, from
+    lanes/evidence/GRT-LAYER-FINDINGS.tsv (grt_layer_table.read_rows, the writer's own reader).  Bound by SHA, not by unit name.  ANY mismatch row of a sha
+    marks it (a later clean row never silently clears one).  clean = verified clean, NO ROW = not checked (never read as clean); NO-LINE / UNREADABLE stay
+    advisory (no mark).  Malformed rows are reported to stderr, not dropped silently."""
+    try:
+        import grt_layer_table as G
+    except ImportError:                                   # a tools tree without the writer module: nothing to read, said once
+        print("tally_marks: grt_layer_table.py missing: no GRT layer marks", file=sys.stderr)
+        return {}
+    rows, bad = G.read_rows(str(Path(lanes) / "evidence" / "GRT-LAYER-FINDINGS.tsv"))
+    if bad:
+        print("tally_marks: GRT-LAYER-FINDINGS.tsv: %d malformed row(s) skipped (first 3: %s)" % (len(bad), ", ".join(bad[:3])), file=sys.stderr)
+    out = {}
+    for r in rows:
+        if r["finding"] == "GRT-LAYER-MISMATCH" and r["odb_sha256"] not in out:
+            out[r["odb_sha256"]] = "GRT layer mismatch: router layer %s vs effective %s (kit %s)" % (r["grt_0021"] or "?", r["effective"] or "?", r["kit"] or "?")
     return out
 
 
@@ -685,6 +708,7 @@ def apply(rows, lanes):
     evid = evidence_checked(lanes)
     drc_read = router_drc_read(lanes)
     gone = bytes_gone_read(lanes)
+    grt = grt_layer_read(lanes)
     for r in rows:
         rdrc = r.get("record_drc", "")                       # COUNT-AUDIT: set by tally() from the cited record's own drc_truth; the reset below must not drop it
         r.update({c: "" for c in COLS})
@@ -740,6 +764,7 @@ def apply(rows, lanes):
         r["old_stack"] = "yes" if (r.get("odb_sha256") or "") in old else ""
         why = gone.get((r["die"], r["unit"]), {}).get(r.get("odb_sha256") or "")
         r["bytes_gone"] = ("counted bytes not on the fleet: " + why) if why else ""
+        r["grt_layer"] = "" if r["old_stack"] else grt.get(r.get("odb_sha256") or "", "")      # an old-stack unit (router at M10+) already carries the old-stack mark: no double mark
         r["equivalence"] = next((v for v in ("NOT-EQUIVALENT", "UNPROVEN", "EQUIVALENT") if v in found), "PENDING")
         said = unit.get((r["die"], r["unit"], r.get("odb_sha256") or "-")) or unit.get((r["die"], r["unit"], ""))
         if said:
