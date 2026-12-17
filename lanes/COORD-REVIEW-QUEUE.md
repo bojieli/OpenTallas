@@ -81684,3 +81684,14 @@ EXTRACTED Intel2 ot-run 3684781 stress/v2 PASS 8,383,326 compared cycles includi
 - OPS-LANE 08:24 PST epyc13 canary 256 MB dsync: 2.887558049 s
 - 2026-12-17 08:24 PST FLEET load table: 2026-12-17T16:24:28Z | intel2 82.85/112 437GB MemAvailable, disk 90% used | epyc7 147.34/96 108GB MemAvailable, disk 93% used | epyc8 132.25/96 173GB MemAvailable, disk 100% used | epyc9 38.68/96 800GB MemAvailable, disk 99% used | epyc10 133.67/96 172GB MemAvailable, disk 99% used | epyc13 49.71/96 549GB MemAvailable, disk 95% used | epyc14 32.39/96 780GB MemAvailable, disk 100% used | intel3 163.70/112 271GB MemAvailable, disk 98% used
 - 2026-12-17 08:24 PST DIED [KV-SIGNOFF-LANE] ot-run oth-ubuntu-485105-1797494517 on ubuntu: rc=3 after 30172 s, ended 08:24:41, log /tmp/kv-signoff-c1217/hroot.log, cmd: --no-spill --mem 80 --disk 32 --threads 8 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/KV-SIGNOFF-LANE/s2/hroot/c1217 -- bash resume | class=RUNTIME-INPUT-MISSING cause=df: /srv/opentallas-scratch2/claude/KV-SIGNOFF-LANE/s2/hroot/c1217/..: No such file or directory
+- OPS-LANE 08:24 PST trend: intel3 scratch2 85583 MB.
+- 2026-12-17 08:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 65G; epyc14100% 60G; epyc9 99% 88G; epyc10 99% 91G; epyc7 93% 584G; intel3 98% 84G;
+# UNIT-FAIL 2026-12-17 08:25:01 (hourly; failed systemd user/system units per live host)
+intel2: oth-ubuntu-1988752-1797519789.scope,ot-autoclean.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ot-29prod2-bind.service,ot-29prod3-bind.service,ot-29prod3-bind2.service,ot-29prod4-bind.service
+epyc13: ok
+epyc14: ok
+intel3: oth-ubuntu-1225206-1797519472.scope
