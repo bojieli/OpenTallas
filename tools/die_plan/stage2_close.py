@@ -1197,7 +1197,8 @@ def so0_inputs(kit, base, routed, image, name):
     sha.update({"lib:" + str(p.relative_to(root)): _sha_or_none(p) for p in kit_libs(kit)})
     sha["effective_config"] = _sha_or_none(cfg) if cfg else None
     sha["spef"] = _sha_or_none(base / "6_final.spef")
-    for n in ("ft_ports.json", "sdc_lint.json", "core_taps_ff.sdc", "pins.json"):
+    for n in ("ft_ports.json", "sdc_lint.json", "core_taps_ff.sdc", "pins.json",
+              "core_latency.txt", "core_latency_ff.txt"):
         sha["context:" + n] = _sha_or_none(kit / n if (kit / n).is_file() else root / n)
     hooks = set(SO.KIT_TOOL_DEPENDENCIES)
     hooks.update(dep for deps in SO.KIT_TOOL_DEPENDENCIES.values() for dep in deps)

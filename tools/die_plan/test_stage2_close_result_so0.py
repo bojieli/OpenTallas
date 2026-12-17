@@ -241,3 +241,21 @@ def test_timing_inputs_and_missing_evidence(tmp_path, fake, monkeypatch, case):
         (kit / case).write_text("{}")
     S2.run(a)
     assert f.signoffs == 2
+
+
+@pytest.mark.parametrize("corner", ["tt", "ff"])
+def test_eco_inherited_pair_target(tmp_path, fake, corner):
+    import signoff as SO
+    kit, base, runner = fake
+    eco = kit / "eco_test" / "i1"
+    eco.mkdir(parents=True)
+    (eco / "config_eco.mk").write_text(
+        (kit / "config.mk").read_text() + "export OT_CORE_LAT = /work/core_latency.txt\n")
+    (eco / "constraint.sdc").write_text("clock")
+    a = args(eco, base, tmp_path / "out", steps="register")
+    S2.run(a)
+    path = kit / ("core_latency_ff.txt" if corner == "ff" else "core_latency.txt")
+    path.write_text(SO.PAIR_TARGET_HEADER + "\n")
+    assert SO.pair_target_file({"kit": str(eco)}, corner) == path
+    S2.run(a)
+    assert runner.signoffs == 2
