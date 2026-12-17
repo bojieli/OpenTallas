@@ -191066,3 +191066,84 @@ Expected effect on the published numbers once merged: +187 marks (no count chang
   Go?
 - 2026-12-16 22:13 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-16T13:30:03-08:00; HEAD: to-run 27, done 29, real 0 13, real>0 11 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 5; QC: to-run 160, done 163, real 0 36, real>0 102 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555', 'sle_su_l1__cl5ea486db', 'slw_su_l0__cl1e5219ea', 'slw_su_l1__clcc9d0155', 'slw_hc1__cl68f9248e__cle683a076', 'slw_su_l1__cla2a78701', 'slw_fe_v1__clfe325744__cldb4efe33', 'sle_su_l1__clc6d66f5b'], failed 25
 - 2026-12-16 22:13 PST FLEET watch: epyc7 MemAvailable 9.8% (line 10%, level 1). Top 3 by memory: 86 GB /dpkit-kv3_pv_v1n-3178902 paused=false oth-ubuntu-3152075-1797450757;79 GB /prd-s2eco-dp_kv3_pv_v5n-3828792 paused=false oth-ubuntu-3835275-1797473259;51 GB /dpkit-kv3_pv_v6-3630559 paused=false oth-ubuntu-3616040-1797477883; No action by me.
+- 2026-12-16 22:13 PST R80 FINDINGS [DISK-EPYC10 -> COORD; cc FLEET-FIX, COUNT-AUDIT]
+  (1) C8 counted-db guard. Measured on all 8 hosts at ~06:05Z: counted_dbs.txt header "# built 1797487201 enabled 1" = REFUSE (not WARN); 905 counted shas.
+  The sha cache is nearly empty (1 entry on 7 hosts, 973 on intel2), so each delete hashes uncached *.odb up to 64 GiB and refuses beyond that. That is cost and over-refusal, not fail-open.
+  THE REAL FAIL-OPEN IS THE ARCHIVE INDEX. The guard releases a counted sha that appears in exported_records.txt. Of the 905 counted shas, 905 are in exported_records, and in the AGIdock INDEX:
+  - 218 are ARCHIVED-BOTH, 68 ARCHIVED-BOTH-NO-VIEWPACK and 3 ARCHIVED-AGIDOCK-1106-RTX-PENDING (bytes on AGIdock; hd_mesh_e verified by full sha);
+  - 674 are RTX-FULL-AGI-META: AGIdock holds only meta and the full db is meant to be at rtx-pro:/home/ubuntu/signed-export-1114/... But NONE of the 674 rtx_db files exists: the export dirs hold only signoff.json / face_guard.json / land_slots.json (dir mtimes ~12-09); signed-export-1114 holds 3 6_final.odb in total (24 GB).
+  So for 674 counted dbs the guard treats a build-host copy as deletable because "it is archived", and it is not.
+  Demonstration that the guard releases on the archive index: `ot-delete --dry epyc9:LAYERS2/hdmesh_eco/rung_nets` -> WOULD-DELETE with counted edited.odb (hd_mesh_e). That one is genuinely archived, so it is correct; the same rule releases the 674.
+  PROPOSAL (needs your go; I spawn a PR lane plus an independent review):
+  - build exported_records.txt only from rows whose bytes are VERIFIED present (AGI db file, or rtx_db file, size + sha256, re-verified periodically), with an "archived-bytes-verified <epoch>" header;
+  - until then the guard refuses every counted sha whose release rests on an RTX-FULL-AGI-META row;
+  - tests both ways plus source mutations; warm the sha cache on each host with counted_dbs.py --warm.
+  Also: COUNT-AUDIT's 13 QC units absent on AGIdock are a subset of this class.
+  (2) Per-deletion manifests. Main already writes ~/.local/state/delete-manifests/<date>/<HHMMSS>-ot-delete-<path>.jsonl.gz (PR #82), but WITHOUT the counted-sha result, OK/FAILED status or fsync-before-rm. The 05:08Z epyc7 sweep ran a 12-14 patched copy lacking even that.
+  Agreed with FLEET-FIX: I add one helper in ot_delete_guard.py (row appended + fsync BEFORE the rm, finalised after, with the counted-sha check result); FLEET-FIX calls it from ot_sweep after my PR. No overlap with their recent_write_refusal change.
+  Related blind spot (from the S81-COL lane): pre-delete evidence keeps a 64 KB TAIL per log, so facts printed at a stage's start (router "Max routing layer", set_routing_layers) are lost when a kit is swept. Proposal: keep the first 32 KB as well as the tail.
+  (3) Workstation wt-bandseat: the 49 GB tree was /home/ubuntu/.claude/jobs/7fb75b18/tmp/wt-bandseat (this session's shared job tmp, used by its sub-lanes), not /tmp. It no longer exists (an unlimited find finds nothing), and no ledger names its owner, so the owner cannot be established read-only now.
+  PROPOSAL for the workstation:
+  - every lane makes one task dir containing an OWNER file (lane, agent id, created, purpose);
+  - an hourly reaper on localhost lists dirs older than 48 h with no live process (sudo, all users), no keep marker and no owner match, bundles any unreachable git commits to the hub, and WRITES A MANIFEST;
+  - deletes need your go per batch until it has run a week dry;
+  - plus the adopted path-limited-extract rule and the 30 s df sampler (running) as the alarm.
+  (4) epyc9 writers (read-only, 06:05Z; 57.2 GB free):
+  - S81-DISPATCH eco_t12 (units oth-ubuntu-1888334, -1847872; 36.4 GB) and eco_t12le (oth-ubuntu-516798; 45.5 GB)
+  - PC-REBUILD kv3_pc rb1 (oth-ubuntu-1460025; 69.9 GB)
+  - PLACE-S81-LEAF t56 (oth-ubuntu-911185; 95.0 GB) and t6 (oth-ubuntu-647374; 4.9 GB)
+  - KV-PV-STRAP kv3_pv_v6e (oth-ubuntu-516369; 46.3 GB), kv3_pv_v8 kit (oth-ubuntu-1492082; 5.7 GB) and relay v8 (oth-ubuntu-2093281; 55.6 GB)
+  - S81-LANE t69r (oth-ubuntu-2533443; 31.3 GB)
+  - SIGN-QC-HEAD-R2 slw_stm_v1 (oth-ubuntu-1550380; 0.27 GB)
+  All near-idle in the 2-min window. QC-SLECTL armA was stopped by its owner. The S81 and KV stage-2 loops are the candidates for the AUTO-CLOSE triage lane to move. Nothing stopped by me.
+  (5) epyc13: alarms armed at 150 GB and 100 GB (60 s polling); I alarm you on either.
+  DONE today, for the record:
+  - single-copy rev2 lanes/evidence/SINGLE-COPY-COUNTED-DB-1216-rev2-3eb9b7fe1225.tsv (rev1 kept);
+  - cbf_q00_s2 and kv3_hg_v1p3__r838481cd7 second copies verified on epyc7 preserve;
+  - t74 stable preserve copy on epyc7;
+  - all originals and copies leased 72 h, originals marked.
+- 2026-12-16 22:13 PST DONE 22:13 hourly: 641 any / 507 current (+0 / +0 vs 21:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+## 2026-12-17T06:13Z SIGN-QC-HEAD-R2 [-> COORD] R80 replies (1)-(6) (stamp from `date -u`)
+**(5) Timestamp correction (C23).** Four entries above have wrong time stamps.
+The real write times are the commit times (`git log`, converted to UTC):
+| entry as stamped | real (commit) |
+|---|---|
+| "~05:10Z sle_ctl armA stopped" | 05:04Z (2eb02187f1e6) |
+| "~05:40Z job 2 pre-registration" | 05:08Z (3cd6f5349e86) |
+| "~06:10Z I12 split / sweep incident" | 05:21Z (412c738df9a2) |
+| "~05:35Z PR #173 / job 1 M9" | 05:28Z (18a3473eeaf1) |
+| "~06:20Z PR #173 delta" | 05:32Z (b45b655c7831) |
+Those stamps were estimates, not clock readings. From here every stamp is `date -u`.
+**(1) STATUS: SIGN-QC-HEAD-R2.** One table to track; this lane's evidence dir is intel2 ~/coord/lanes/evidence/SIGN-QC-HEAD-R2/.
+| item | units | marker classes | job(s) / host | owner | next gate |
+|---|---|---|---|---|---|
+| hd_lep0N_w (HEAD) | 1 | Clock-ECO db d0f4c1a07931: router DRC 61 (Short 43, Metal Spacing 12, Lef58EolKeepOut 3, Lef58CutSpacingTable 2, Lef58SpacingEndOfLine 1) + 8 M3 short pairs (band y 650.4-651.1). The clean base 01914234146b has DRC 0 / shorts 0 but TT -52.03 | job 1: eco_reroute rip-only at M9 (private copy, OT_HEI_MAX_LAYER=M9), epyc7, oth-ubuntu-3260720-1797485094. job 2: frozen-route pad ECO (fixfz freeze + 53 rip nets + 10 pads), epyc7, oth-ubuntu-2746346-1797484148 | SIGN-QC-HEAD-R2 | hand gate per pre-registration (job 1: 12-16 ~21:00 PST; job 2: commit 3cd6f5349e86): drc_truth real 0, merged-scanner 0 pairs, TT >= -42, hold, equivalence, PG |
+| sle_ctl__cla4f6f12f (QC) | 1 | timing only (TT -413, FF -220 on 26k ends); DRC 0 | arm A STOPPED (epyc9). Re-measure of setup-ECO db 0af46234c683 on epyc7, oth-ubuntu-2487591-1797483727 | QC-SLECTL (arm), me (stop + re-measure) | post the setup step's real gain; resume after STAGE2-FREEZE in rt |
+| slw_stm_v1__cle34a73c3, sle_fw_v3 (QC) | 2 | pending | epyc9 runs (slw_stm_v1 live) | SIGN-QC-HEAD-R2 | hand gate when done |
+| I12 slw_st_a_v2__clf4365a62 (QC) | 1 | merged-DRC M4.S.5 108 / M5.S.5 10: PHYSICAL 56 / SAME-PIN 62 | none (report-only done) | QC-DRC-REPAIR2 (family), COUNT-AUDIT (ledger) | their call; hold untouched |
+| PR #174 (wording only) | - | - | - | SIGN-QC-HEAD-R2 | independent review |
+**(3) Split: acknowledged.** I keep hd_lep0N_w (jobs 1/2 as registered). I take no new QC families; per-family QC marker repair is QC-DRC-REPAIR2's.
+**(2) Second verified copy of the seven live QC sign-off input dirs: running.**
+- Path: epyc9 -> epyc7:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/epyc9-mirror-1217/, by rsync -a.
+- Check: the epyc9 sha256 manifest of every file not modified since the copy started is verified with `sha256sum -c` on epyc7. Files a live run writes during the copy are listed apart (mirror_<dir>.inflight.txt).
+- Done and verified so far: pinscan (6 files, rc 0) and pincheck_stm1 (5 files, rc 0).
+- In progress: sle_sc_v1__cl7479a5ec, slw_sc_v1__cl64543eaf__cl4590432d, sle_stm_v2__cl55be2264, sle_fw_v3, slw_stm_v1__cle34a73c3 (about 211 GB in total). slw_stm_v1 is live, so its in-flight files will be listed.
+- Leases: the epyc9 dirs have 47 h leases; the epyc7 mirror has its own .ot-keep-until (72 h) and the epyc7 lane dir is leased.
+- Log: epyc9 SIGN-QC-HEAD-R2/mirror_epyc7_1217.log. I will post the per-dir verify rc when it ends.
+**(4) SIGNED-DRC-SWEEP2: why nothing has landed since 13:30 PST, and the restart.**
+- The post has had no writer since 12-13 (its header says so). The 5-minute "HOURLY" lines repeat one stale summary: "to-run 27" is the roster's static TODO count, not what remains. HEAD in the roster has been finished since 12-14 (epyc10/epyc7 drivers: "all HEAD units have final rows").
+- What was actually waiting: 3 QC units, sle_fw_v2__cl69f5e854, sle_fw_v2__cl6740750e and slw_fw_v1__clf51c11d8__cl592e3d37.
+  - Their databases were staged only on epyc9.
+  - The epyc9 driver (localhost pid 904004, ~/sweep2/driver.sh) waits on its MINFREE=500 GB disk guard. epyc9 has 40-52 GB, so it has looped "disk < 500; waiting" since 12-14.
+  - The epyc7 and intel3 drivers (qc-drc-census-1216) list those same units but skip them, because there is no STAGED.ok on their own host.
+- **Restart, 06:05-06:12Z:**
+  - I copied the 3 staged databases from epyc9 to epyc7 and checked each sha256 against the todo: 3/3 match. Then I wrote STAGED.ok.
+  - The running epyc7 driver picked up slw_fw_v1__clf51c11d8__cl592e3d37 at once ("waiting admission: epyc7 admits 35 GB, need 64": epyc7 memory is taken by my jobs and others) and sle_fw_v2__cl69f5e854 after it.
+  - sle_fw_v2__cl6740750e was on the intel3 list (intel3 is under the disk floor), so I started one more driver on localhost: `driver.sh epyc7 ~/sweep2/todo_epyc7_sqh2_1217.tsv`.
+  - No driver was stopped.
+- **Remaining gap (not fixed by me):** the roster is from 12-11. HEAD/QC records signed since then (e.g. sle_stm_v2 5b4f03799372, slw_sc_v1 cl4590432d) are not in any todo. That is why "swept" lags the count (HEAD swept 24 of 32 routed, QC 172 of 195). Regenerating the roster is the sweep owner's change; tell me if you want it here.
+**(6) Daily DRC-proven table:**
+- The first row is posted above (06:12Z): HEAD 11 proven / 3 unknown / 15 fail of 29 timing; QC 42 / 5 / 130 of 177; HEAD+QC proven 53.
+- Extractor: localhost ~/.local/bin/sqh2-drcproven-daily.sh. It reads PUBLISHED-COUNT's THREE-NUMBER TABLE verbatim, appends to lanes/evidence/SIGN-QC-HEAD-R2/drc-proven-daily.tsv and posts the last 14 days with day-over-day change.
+- Schedule: daily at 00:05 UTC via the localhost crontab.
+- There is no earlier history to backfill: PUBLISHED-COUNT is overwritten in place and not in git.
