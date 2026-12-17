@@ -82657,3 +82657,4 @@ intel3: ok
 - 2026-12-17 11:50 PST FLEET epyc8 disk 11:50 PST: 100% used, 31 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - OPS-LANE 11:50 PST trend: epyc10 scratch2 69161 MB (floor 50 GB), epyc14 scratch2 63850 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-17 11:50 PST FLEET epyc14 scratch2 free 63 GB (< 150): fleet floor alarm
+- OPS-LANE 11:50 PST trend: intel3 scratch2 56784 MB.
