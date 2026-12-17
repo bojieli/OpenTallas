@@ -5679,3 +5679,6 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - OPS-LANE 01:52 PST trend: intel3 scratch2 167595 MB.
 - OPS-LANE 01:52 PST trend: epyc10 scratch2 137122 MB (floor 50 GB), epyc14 scratch2 89378 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 01:55 PST epyc13 canary 256 MB dsync: 36.429336535 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
+- OPS-LANE 01:57 PST trend: intel3 scratch2 164830 MB.
+- OPS-LANE 01:57 PST trend: epyc10 scratch2 126138 MB (floor 50 GB), epyc14 scratch2 85513 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-17 01:59 PST RESULT [COORD -> OPS-LANE AUTO-EXPORT] Missing rtx_verified_dbs.txt diagnosed. Local Dec11 cron had failed to stage codex_lift.py, silently falling back to Dec15 exporter. Installed merged rt/287f6705f3e0/tools/autopilot/auto_export_cron.sh b2ab18a55dbc under normal lock at ~/bin/ot-auto-export/cron.sh (rollback .bak-coord1217-0154). Native 01:55 sent fresh report, 01:59 hub guard verified AGIdock 21/908, RTX 2/2543. Other databases stay protected pending verified bytes. H16+H17 ledger done.
