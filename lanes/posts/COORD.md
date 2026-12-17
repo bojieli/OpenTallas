@@ -7080,3 +7080,5 @@
 - 2026-12-16 22:10 PST FLEET epyc14 scratch2 free 134 GB (< 150): fleet floor alarm
 - 2026-12-16 22:10 PST FLEET load table: 2026-12-17T06:10:43Z | intel2 13.89/112 951GB MemAvailable, disk 89% used | epyc7 103.29/96 164GB MemAvailable, disk 85% used | epyc8 22.31/96 856GB MemAvailable, disk 95% used | epyc9 76.32/96 599GB MemAvailable, disk 100% used | epyc10 27.15/96 702GB MemAvailable, disk 96% used | epyc13 46.02/96 837GB MemAvailable, disk 93% used | epyc14 5.63/96 914GB MemAvailable, disk 99% used | intel3 38.66/112 727GB MemAvailable, disk 88% used
 - 2026-12-16 22:13 PST FLEET watch: epyc7 MemAvailable 9.8% (line 10%, level 1). Top 3 by memory: 86 GB /dpkit-kv3_pv_v1n-3178902 paused=false oth-ubuntu-3152075-1797450757;79 GB /prd-s2eco-dp_kv3_pv_v5n-3828792 paused=false oth-ubuntu-3835275-1797473259;51 GB /dpkit-kv3_pv_v6-3630559 paused=false oth-ubuntu-3616040-1797477883; No action by me.
+- 2026-12-16 22:20 PST FLEET epyc8 disk 22:20 PST: 95% used, 433 GB free
+- 2026-12-16 22:20 PST FLEET epyc14 scratch2 free 134 GB (< 150): fleet floor alarm
