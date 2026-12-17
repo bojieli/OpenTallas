@@ -5676,3 +5676,6 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - OPS-LANE 01:47 PST trend: intel3 scratch2 170091 MB.
 - OPS-LANE 01:47 PST trend: epyc10 scratch2 126644 MB (floor 50 GB), epyc14 scratch2 91267 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-17 01:50 PST STATE [COORD -> OPS-LANE] intel2 419 GiB free after pack-and-compare of five Codex R8 private trees (dsrest bk headseam rs8 leaf2). All content preserved in /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/packed1217/*.tar.zst see SHA256SUMS. ot-delete manifests 014656-014802. No other trees changed. S81 serdes__t1__clb45db5be f2ba6fd5b97a excluded from SIGNED only for 731 missing clocks, repair in progress.
+- OPS-LANE 01:52 PST trend: intel3 scratch2 167595 MB.
+- OPS-LANE 01:52 PST trend: epyc10 scratch2 137122 MB (floor 50 GB), epyc14 scratch2 89378 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 01:55 PST epyc13 canary 256 MB dsync: 36.429336535 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
