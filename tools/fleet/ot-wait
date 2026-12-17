@@ -15,6 +15,7 @@ Exit status: the job's own rc when a status file has it; 0 is returned only for 
 KIT-STAGE mode: waits on the kit's stage RESULT, never on a log line.  A grep loop on run_place.log hangs forever on a route-goal kit (run_kit.sh GOAL=route writes
   run_route.log) and misses a rewritten log.  The stage is reached when its ODB exists in KITDIR/run/results/asap7/*/base/ (floorplan 2_floorplan.odb, place 3_place.odb,
   cts 4_cts.odb, grt 5_1_grt.odb, route 5_route.odb or 5_2_route.odb, finish 6_final.odb); the kit failed when KITDIR/FAIL_* exists first (FAIL_PREFLOOR, FAIL_POSTCTS, FAIL_route ...).
+  Place requires a nonempty 3_place.odb matching 3_5_place_dp.odb if that copy source is retained. A partial copy keeps waiting.
   Output: DONE rc=0 kit=... stage=... marker=...  |  DIED rc=1 kit=... stage=... fail=FAIL_xxx: <first line>.  --host H checks KITDIR on H over ssh (default: this host).
   --also NAME (an otrun-<host>-<pid> record or oth- unit on THIS host): if that ot-run ended (done, or its client died) and the stage ODB is absent, the wait ends
   DIED with the job's rc, so a killed or finished-early job never leaves a waiter hanging.  Exit: 0 reached, 1 failed (FAIL_*), the job's rc / 71 for --also, 124 timeout.
@@ -154,18 +155,29 @@ def kit_probe(kit, stage, host=""):
     """-> ("done", marker) | ("fail", "FAIL_x: first line") | ("wait", "") | ("error", why).  Stage ODB wins over a FAIL_ file."""
     import glob
     import shlex
-    if host and host != S.host():
-        pats = " ".join(shlex.quote(f"{kit}/run/results/asap7/*/base/{o}") for o in STAGE_ODB[stage])
-        sh = (f'for f in {pats}; do if ls $f >/dev/null 2>&1; then echo "done $(ls $f | head -1)"; exit 0; fi; done; '
-              f'for f in {shlex.quote(kit)}/FAIL_*; do [ -f "$f" ] && {{ echo "fail $(basename $f): $(head -c 200 $f | head -1)"; exit 0; }}; done; '
-              f'[ -d {shlex.quote(kit)} ] && echo wait || echo error kit dir missing')
+    remote = host and host != S.host()
+    if remote or stage == "place":
+        root = shlex.quote(kit)
+        pats = " ".join(f"{root}/run/results/asap7/*/base/{o}" for o in STAGE_ODB[stage])
+        # ORFS do-copy publishes the destination before copying the data. On
+        # slow disks even a stable-size poll can fire minutes before close.
+        # Autoclean may leave an empty source as a Make dependency.
+        check = ""
+        if stage == "place":
+            check = ('[ -s "$f" ] || continue; src="${f%/*}/3_5_place_dp.odb"; '
+                     'if [ -s "$src" ]; then '
+                     '[ "$(stat -c %s -L "$src")" = "$(stat -c %s -L "$f")" ] && cmp -s "$src" "$f" || continue; fi; ')
+        sh = (f'for f in {pats}; do [ -f "$f" ] || continue; {check}echo "done $f"; exit 0; done; '
+              f'for f in {root}/FAIL_*; do [ -f "$f" ] && {{ echo "fail $(basename "$f"): $(head -c 200 "$f" | head -1)"; exit 0; }}; done; '
+              f'[ -d {root} ] && echo wait || echo error kit dir missing')
+        cmd = (["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=15", host, sh]
+               if remote else ["sh", "-c", sh])
         try:
-            r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=15", host, sh],
-                               capture_output=True, text=True, timeout=60)
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
         except (OSError, subprocess.TimeoutExpired) as e:
-            return ("wait", f"ssh {host}: {e}")             # a flaky link is not a verdict
+            return ("wait", f"kit probe {host}: {e}")             # a flaky link is not a verdict
         if r.returncode != 0 and not r.stdout.strip():
-            return ("wait", f"ssh {host} rc={r.returncode}")
+            return ("wait", f"kit probe {host} rc={r.returncode}")
         w, _, rest = r.stdout.strip().partition(" ")
         return (w if w in ("done", "fail", "wait", "error") else "wait", rest)
     if not os.path.isdir(kit):
