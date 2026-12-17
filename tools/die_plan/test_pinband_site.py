@@ -31,7 +31,29 @@ def band_hit(y0, y1):
 
 class TestPinbandSite(unittest.TestCase):
     def test_stripes_top_grid_only(self):
-        self.assertEqual(PB.stripes(PDN), [(1.968, 4.32, 0.672)])
+        self.assertEqual(PB.stripes(PDN), [(1.824, 4.32, 0.672)])
+
+    def test_measured_m6_pair_and_w259_edge(self):
+        # kv3_pv_v6 2_floorplan.odb 87d7895c215a, 1000 DBU/um. OpenROAD VSS and
+        # VDD SWires span [66624,66912] and [67008,67296] DBU at the 15th pitch.
+        [(lo, pitch, width)] = PB.stripes(PDN)
+        y0 = CORE[1] + lo + 14 * pitch
+        self.assertEqual([round(1000 * y) for y in (y0, y0 + width)], [66624, 67296])
+        # Prior siting y=16.908 left its top edge 36nm below VSS, under MARG.
+        self.assertTrue(band_hit(66.504, 66.588))
+        self.assertFalse(band_hit(67.350, 67.434))
+        ring = lef("ring", 49.68, [(0, 0.084), (49.596, 49.68)])
+        for orient in PB.FLAT:
+            with self.subTest(orient=orient):
+                child = dict(inst="r", master="ring", orient=orient, x=10.0, y=17.292)
+                PB.site([child], PDN, CORE, lambda _: ring, move=True)
+                pin_end = child["y"] + 49.68
+                self.assertTrue(pin_end <= 66.624 - PB.MARG or pin_end - 0.084 >= 67.296 + PB.MARG)
+
+    def test_single_stripe_and_other_layers(self):
+        pdn = ("add_pdn_stripe -grid top -layer M6 -width 0.2 -pitch 5 -offset 0.1\n"
+               "add_pdn_stripe -grid top -layer M7 -width 0.5 -pitch 6 -offset 0.2\n")
+        self.assertEqual(PB.stripes(pdn), [(0.0, 5.0, 0.2)])
 
     def test_step_keeps_tracks(self):
         self.assertAlmostEqual(PB.step_um([]), 0.192)
@@ -96,7 +118,7 @@ class TestPinbandSite(unittest.TestCase):
                          "    END\n  END m8\n  PIN VDD")
         rows = PB.pin_rows(PB.macro_body(L))[2]
         nbad = lambda yy: sum(PB.row_bad(a, b, bands) for a, b, e in PB.abs_rows(rows, h, "R0", yy))
-        y = CORE[1] + 20 * 4.32 + 0.24
+        y = CORE[1] + 20 * 4.32 - 0.144 + 0.24  # 0.24 above the lower edge of the offset-zero pair
         self.assertEqual(nbad(y), 2)
         kids = [dict(inst="u_h", master="hc", orient="R0", x=50.0, y=y)]
         rep = PB.site(kids, pdn, CORE, lambda m: L, move=True)
