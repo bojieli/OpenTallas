@@ -193686,3 +193686,7 @@ intel3: ok
 - 2026-12-16 23:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 3 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-16 23:02:00 post-checkout flag=0 prev=2b292b26c2f3 new=2b292b26c2f3 user=ubuntu cwd=/home/ubuntu/coord cmd:[2085458 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
   2026-12-16 23:16:16 post-checkout flag=0 prev=96c3ae460e65 new=96c3ae460e65 user=ubuntu cwd=/home/ubuntu/coord cmd:[2542284 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
   2026-12-16 23:45:54 post-checkout flag=0 prev=1c28f7480dbf new=1c28f7480dbf user=ubuntu cwd=/home/ubuntu/coord cmd:[3398580 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
+- OPS-LANE 23:56 PST trend: epyc10 scratch2 369467 MB (floor 50 GB), epyc14 scratch2 132418 MB (floor 150 GB).
+- OPS-LANE 23:56 PST trend: intel3 scratch2 220476 MB.
+- OPS-LANE 23:57 PST epyc13 canary 256 MB dsync: 5.409238220 s
+- 2026-12-16 23:56 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797494168 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
