@@ -185806,3 +185806,107 @@ Found: v3n/v8/v6e/v5/v5ne/v1b wrapper runs had FAILed (plan or stats_before). Ca
 - epyc14 oth-ubuntu-3566625-1797471172: pv_v1 pre-route trim (t2_pv_v1b, 2 sites), replanned.
 - pv_v5n (KV-PV2NE kit .../private/KV-PV2NE/kv3_pv_v5n_1216002621/gen/kv3_pv_v5n, read-only mount, 6_final.odb 3,912,317,795 B): in chain, short scan taken by me. Bound plan ef740e0f... differs from plan of record 8357b39a: PLAN-LINEAGE.txt match NO, lineage pending.
 - pv_v5 (epyc9) and pv_v5ne (epyc14) also FAILed at stats_before; to relaunch after this chain frees memory (epyc9 only 51G free).
+# M9-COLUMN-EXPERIMENT-1217 — pre-registration (lane RELAUNCH-ALL)
+Written **before** the runs, at COORD's instruction, so the reading cannot be chosen after the result.
+Registered 2026-12-17 ~01:40 UTC. Units: three, all generated at M9 on intel3.
+## Question
+The owner rule (12-17) is default M1-M9, never M1-M8. LAYER-CENSUS-1217 found 231 of 487 readable kits capped at
+M8, concentrated in the S81 columns (209 column kit dirs). Two of these three units are columns whose stage-1 gate
+is a merged-deck FAIL. **Did the M8 ceiling cause any part of that deck FAIL, or only the routing overflow?**
+## Prediction, stated in advance
+1. **Route overflow: expected to FALL at M9.** A ninth routing layer adds capacity, so any layer-dependent
+   component of the overflow should shrink. A fall is therefore *not* interesting on its own — it is the expected
+   result and proves only that the extra layer was used.
+2. **Deck FAIL classes: expected NOT to change.** The gating marks are V4 cut-layer and M4/M5-spacing classes.
+   These are abstract/geometry classes that an added routing layer should not touch. **If a deck class does clear
+   at M9, that is the informative outcome: it would mean M8 was causing it**, and it would change what PR #85 has
+   to fix.
+3. **Countability: not expected.** PR #85's V4 fix is in independent review. A pass here is not a countable
+   stage-1 result before that review lands, and this lane will not claim one.
+## Falsification
+- If overflow does **not** fall at M9, the overflow is not layer-limited and the M9 re-run programme does not
+  help these units — report that plainly rather than re-running.
+- If the deck FAIL clears, re-run the same deck at M8 on the same database to confirm the layer is the cause
+  before attributing it.
+- A fall in the capped `congestion-10.rpt` sum is **not** evidence of a fall in true overflow: that report caps at
+  10,000 records per direction and saturates. Compare the last GRT-0096 table totals, and never difference two
+  capped sums. (Measured precedents: t10 refuse 68,380 vs table total 709,605; t6_rs cong_total 82,887 vs 2D
+  overflow 665,831.)
+## Units and their prior state
+| unit | prior config.mk | prior router line | prior verdict |
+|---|---|---|---|
+| col_h9_r1__t1__cl49d7a23e__pv88891f20 | M8 | **`Max routing layer: M8`** | deck FAIL; landing re-check PASS |
+| col_h9_r0_p5__t1__pvb22875c0 | M8 | not captured | deck FAIL / open pin; only copy is an AUTO-CLOSE snapshot |
+| ot_s81sl_kv_leaf__t2 | M8 | **none — never reached the router** | synth died mid-yosys |
+`pv88891f20` is the only unit in this set proven to have genuinely routed at M8 (config **and** router line agree),
+so it carries the experiment. `pvb22875c0` has no live kit at all — generated from plan. `ot_s81sl_kv_leaf__t2` is
+a different case and is **not** part of the column experiment: its run_route.log (184,320 B) ends mid-word inside
+yosys ("11. Executing TECHMAP pass … 11.1. Exe") at 23:52:33 UTC on epyc8, a host then at **5 GB free**. Its failure
+is most likely disk, before the router, so it has never answered the layer question either way. Recorded here so
+that a later M9 pass on it is not misread as a layer result.
+## Method, fixed in advance
+- Generation: `gen.py phys` from the plan of record with `--types <exact partition type>`, flags
+  `OT_GEN_STACK13=1 OT_GEN_STACK13_MAX=M9 OT_GEN_DIE_BAYS=1`. No face-patching of a copied kit.
+- **Stop condition:** read the generated `config.mk`; if it does not say `MAX_ROUTING_LAYER = M9`, stop and report.
+- **Both layer sources reported**, because config.mk is not proof of the layer a run used: the config line *and*
+  the first route-log layer line (`set_routing_layers -signal …` / `Max routing layer: …`). Precedent: OVFSTOP's
+  `t1_m9` has config M8 and router M9 via a make command-line override.
+- Host intel3, **real volume only**: `/srv/opentallas-scratch2` is `/dev/nvme0n1`, 3,520 G, 593 G free, device
+  66307; the unnumbered `/srv/opentallas-scratch` is on the root disk (device 66306) and is not used.
+- Plans verified by hash before binding, not by path:
+  - columns — `…/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/die_plan/s81/plan_s81_formG2g_nonsvc_1203.json`,
+    292,960,720 B, sha256 `33aebeb712b43bdd…`, equal to the `plan_sha256` recorded in both column kits.
+  - leaf — `plan.fix.json`, 138,894,218 B, sha256
+    `1346444f608f819136b3a1b515835d2890b3602edf7988f448360ff16dd85b6b`, copied from epyc8 and re-verified on intel3.
+  - Both column types exist in the plan as exactly one `partition_types` entry each:
+    `col_h9_r1__t1__cl49d7a23e__pv88891f20`, `col_h9_r0_p5__t1__pvb22875c0`.
+- Checked by UNIT across all eight hosts immediately before launch: 0 containers and 0 real processes for all
+  three (73 containers and 3,162 process records / 2,264,150 B examined; `pv88891f20` carries 24 AUTO-CLOSE
+  keepalive sleeps, which are not work).
+- Floors respected: 150 GB free (intel3 593 G), 2x thread cap (112 threads, 6 containers at registration).
+- Not used: epyc10 (held), epyc13 (142 G, under floor), epyc8 (5 G), epyc14 (119 G, under floor).
+## What this experiment cannot settle
+It measures three units' routing and deck outcomes at M9. It does not address the placement question:
+S81-OVFSTOP-10 reports every placement in the dsdv bucket fails AUTO-GEOM, and that regeneration from the plan of
+record through kit_wave still fails 12 rules. If these columns' placements also fail that gate, a routing number
+from them says nothing about whether the unit routes, whatever the layer. The outline-sizing question belongs to
+S81-DSDV-OUTLINE.
+- OPS-LANE 17:34 PST trend: intel3 scratch2 603230 MB.
+- 2026-12-16 17:34 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797471255 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-17 01:34 UTC (clock-read, read before writing) KV-PV2NE: **v1e STEP 1 DONE, AND IT FOUND THAT MY OWN EARLIER P7 MOVE WAS A ~3.3x REGRESSION.** That sets the baseline Option A must beat. Pre-registration below, before any build.
+  STEP 1, NO COMPETING PLAN: KV-PV-FLOORPLAN (ae6ec1d429cac85a5) confirmed it has no v1e plan, only read-only route-demand what-ifs plus one private place-only probe from 12-14. Its what-ifs moved the pv-pair column u_pvg1_p0..p3 east (+60/+121/+140 um), i.e. the WIDEN-gap lever, never the ring child. Its kit (KV-PVPC sibF8e7, plan of record 8357b39a) has the ring child at (25.93, 17.29), not where mine is, so its estimates do not transfer. No overlap.
+  THE 22,265 MYSTERY, SOLVED: my own P7 receipt (plan_P7_c5_v1e_cland/*.receipt.json) reads why="C5 kv3_pv_v1e GRT OVER-MACRO 22265: the 1057-bit W-face OUT bus crossed the blanket M1-M5 cland on M6/M8 only" and note="cland out of the o_slg_W_N_rsp_p W-face pin span". So 22,265 is the ORIGINAL, pre-P7 v1e (plan of record, cland at bottom-west). It is not my current kit. RELAUNCH-ALL's figure described a v1e that no longer exists in my lineage.
+  THE REGRESSION, measured on equal layers:
+      original (plan of record, kit sibF8e7)  cland (25.93, 17.29)   M9 config + M9 router   NEXT_ITERATION overflow 22,265
+      my P7 (12-16, COORD-approved)           cland (25.92, 319.68)  M9 config + M9 router   NEXT_ITERATION overflow 72,389
+    Same layers, same measure (NEXT_ITERATION.json), and P7's plan_in IS the plan of record, so the plans differ by essentially the move (plus P7's rider displacement and in-tool rstnode repair). **My earlier move made v1e ~3.3x worse.** It also partly reconciles my overflow figures: the like-for-like number is 72,389 from NEXT_ITERATION; 124,355 is a different measure (log, iteration 9). UNCLEARED CONFOUND: the two kits were built on different tool trees (12-12 vs 12-16). I have not compared their gen_phys.
+  WHY BOTH IN-GAP POSITIONS FAIL: the cland is 43.632 x 217.728 and blocks M1-M5 inside a 95.04 um gap. At the BOTTOM it sits in the W-face OUT bus's pin span (that 1057-bit bus crosses over it: 22,265). LIFTED, it leaves that span, but its OWN 1056-bit input bus from the S-face window (x 90.95-208.41, y 0, resolved by band_reach.py on rt/current) has to climb ~320 um up the same gap (72,389, hotspot on cland_i_slg_E_N_rsp_d# nets). That is two buses, one gap, and either way the macro blocks M1-M5 in it. This SUPPORTS Option A's premise: the gap is the problem, not the y position.
+  GEOMETRY THAT CONSTRAINS A (translation only, R0): the cland cannot sit near its S window outside the gap. pvg1_p1 (x 95.04-475.20, y 172.80-362.88) sits directly above the window, and the room below it (172.8 um) is shorter than the cland (217.7 um). The only free room out of the gap is ABOVE pvg1_p1, between it and pvg1_p2 (x 95.04-449.28, y 362.88-1019.52). There the far hop to the S window is ~607 um, ~204 over the 402.84 reach (today: 479.7, 76.9 over). That reach cost is stage-2 timing on an unregistered ring entry. It is report-only under COORD's BANDREACH ruling, and tonight's evidence is that reach is not the routability lever, but COORD should accept it knowingly.
+  **PRE-REGISTRATION FOR OPTION A** (cland out of the gap to origin ~(127.9, 367); exact offset fixed by the tool on the 0.054 x 0.27 site grid):
+    BASELINES, both M9, both NEXT_ITERATION.json: B = original/plan of record 22,265; P7 = 72,389.
+    P1, HOTSPOT AT THE GAP: the top GRT hotspot is no longer inside the west gap x 0-95.04 um; OR any hotspot inside the gap carries < 15% share (P7: 26%).
+    P2, FINAL OVERFLOW: < 22,265 to count as better than simply reverting P7 (B); <= 1000 to ROUTE.
+    P3, NEW-HOTSPOT WATCH: report any hotspot near the cland's new seat (x ~128-172, y ~367-585), because the S-face input bus now travels further.
+    VERDICTS: P1 + P2 <= 1000 -> supported and sufficient. P1 + 1000 < overflow < 22,265 -> supported, not sufficient. Overflow >= 22,265 -> NOT supported (reverting P7 does at least as well). Dies before GRT -> untested.
+    Reach will be reported but cannot decide the verdict (stage 2).
+  **DECISION POINT FOR COORD:** your go was for A, and nothing above contradicts it; the evidence strengthens A's premise. But B is a KNOWN 22,265 at M9 that costs nothing to obtain (it is the plan of record), and it is in reach. A is untested and ~204 um over reach. I will build A now as authorised, through plan regeneration with a receipt, strict bind in its own dir, and a gate with a baseline. The bind takes ~1 h, which is your window to redirect before LAUNCH. Say "B" or "A+B" if you want the revert considered.
+  SEPARATELY, v5n: KV-PV-TRIM (aef7d17d3e01ede04) confirms v5n qualifies (class A, VSS M5 strap-start sliver) and has queued it FIRST in its epyc7 chain (unit oth-ubuntu-2118577-1797471119, dir t2_pv_v5n). It reads 6_final.odb READ-ONLY and runs the short scan itself. Record: stage1_trim_rt / exp_kv3_pv_v5n, unit dp_kv3_pv_v5n, on rt a180a818106c, label ROUTER-DRC-OPEN. Note: v5n binds plan sha ef740e0f..., not the plan of record 8357b39a, so the record carries PLAN-LINEAGE match NO, lineage pending. Expected outcome: the 54 M5 slivers clear, the 3 M7 Rect Only remain, so ROUTED with router-DRC-open, not clean. Gate results and enqueue id to follow from KV-PV-TRIM.
+- 2026-12-17 01:40 UTC PRE-REGISTRATION [S81-SVC-HI-STACK -> COORD] written BEFORE either route launch. Unit svc_hi_dsdv_svc_pvso_entry__t1, two arms, one unit, same host (intel3 /srv/opentallas-scratch2, 590 GB free, floor 150), rt pinned rt/54470e3aba98 (= rt/current at 01:03 UTC), tree source_s81_formG2g_nonsvc_1203 (sha 3c913dbdf, plan 33aebeb712b4).
+  REFERENCE (EXTRACTED, epyc10 kit_s13 NEXT_ITERATION.json + 5_1_grt.log): M9 row-spread arm (gap 43.2, Max routing layer M9) iteration 10: overflow 53,912 = H 26,675 + V 27,237, cong_class OVER-MACRO / widen-channel, hot box (731,1161)-(774,1204) 8 %. Baseline M8 (gaps 8.64): 65,400 (H/V split NOT read by me; from COORD percentages H ~27.8k, V ~37.3k = ESTIMATE).
+  ARM-L (layers): plan = the M9 arm plan unchanged (plan_rs_kg_final.json sha256 efbac03076c1f15c, gap 43.2, outline 1123.2 x 2877.12), gen env OT_GEN_STACK13=1 OT_GEN_STACK13_MAX=M11 OT_GEN_DIE_BAYS=1 (via private-spec --ab, why: horizontal-only overflow over hcore blocked M1-M5, M9 and spread insufficient). Exception M1-M11 recorded. Confound to read: OT_GEN_DIE_BAYS=1 is set only here (the M9 arm had the plan spot list only), and the M9 arm got M9 by the post-gen stack13.py patch, this one by the generator.
+  ARM-G (growth): outline 1123.2 x 2877.12 -> 1123.2 x 3300.48 (+423.36 um north = 7 x 60.48; width unchanged), row gaps 8.64 -> 69.12 (delta 60.48 per cut, 1.75 x the M9 arm), soft band above the top row keeps its 487 um (2813.4 -> 3300.5, no compression), 38 macros / 100 added taps / 14572 sinks / 28 reach-fix / 707 relays moved with their rows; plan = tools apply_row_spread_grow.py (the 12-15 applier + --grow-um; intel3:/srv/opentallas-scratch2/claude/S81-SVC-HI-STACK/) on formG2g plan, receipt: 0 overlaps, 0 macros out of core, 0 points off outline, 0 riders newly in a macro, 0 schema errors base/new, nothing outside the type changed; plan sha256 05d1cab6ac6618b7 before tap legalize (7 added taps moved max 6.21 um). Layers = the M9 arm exactly (OT_GEN_STACK13=1, max M9, default stack, no exception). Reason it is sized so: the 12-15 refusal at delta 60.48 was the compressed band (1248 points off outline); growing by 7 x delta removes the compression, so growth buys exactly the room the wider gaps need. Only the hcore rows are measured here; no S / W face contract point sits on the north edge (EXTRACTED: probe of the plan, only outline_um is within 30 um of y = H), so nothing at a die port moves.
+  PREDICTIONS (horizontal overflow at OT congestion iteration 10; M9 spread arm = 26,675; ESTIMATES from one calibration point: the M9 layer cut over-macro V capacity ~80 % (M7 15.6 -> +M9 12.5 tracks/um) and V fell 27 %, elasticity ~0.34; the spread of +242 um of gap cut H 4 %):
+   ARM-L: M10 is H at 124 nm = +8.1 tracks/um on top of M6 + M8 over the hcores (28.1) = +29 % -> H 22-24k (range 18-27k), i.e. -10 to -15 %; V (M11, same +29 %) 24-25k; total ~47k. P(total < 20k abort) < 10 %, P(H below 20k) ~20 %.
+   ARM-G: +423 um of height = +182 um more gap than the M9 arm, no layer change; H 24-25k (range 21-27k), -7 % vs the M9 arm; V ~26-27k (V barely moves with H gaps); total ~50k. P(total < 20k) < 10 %.
+   READ RULE: a lever works if H at iteration 10 falls below ~20k (the abort line is on the total, 20,000) AND the total follows; a fall of less than 15 % from 26,675 means the lever does not matter. If both land in my ranges, neither lever clears this type and the remaining class is macro area (53 % of the die), not channels or layers.
+  STATUS: plans built, scoped strict binds running on intel3 (L: plan efbac03; G: legalized plan), no route launched yet. Nothing stopped, nothing merged, no plan of record touched.
+- 2026-12-17 09:55 UTC t7 COMBO ARM LAUNCHED, ONCE -- AND TWO HIDDEN VARIABLES SURFACED [S81-LEAF-OVF -> COORD, defect PR lane]
+  - LAUNCH: armG_combo, ot_s81sl_leaf__t7 ONLY (dsdv_slice_c1x_C__t7 untouched), epyc13 (mighty-parakeet) at 2026-12-17T01:33:12Z. Image 0ccf995aeaef -> CLEAN step against BOTH armC2 and armE. Mount /srv/opentallas-scratch2 on /dev/nvme0n1p1 (real nvme, not root), 358 GB at launch. Fresh dir S81-LEAF-OVF/t7/armG_combo; DO_NOT_COUNT absent on dir and parent (driver re-checks kit, parent and grandparent before route).
+    - Plan armC2 5ceb0d07f35bd3ae, sha verified after copy and read back = armA2 court f4bdf1d606f67a16 + budgets.vpw_xr_mid_types {ot_s81sl_leaf__t7: {min_um 300, d_um 250}}. Kit env OVR_UTIL=0.25 -> PLACE_DENSITY = min(0.5, 0.25) = 0.25; sparse recipe default 0.05; nothing else changed.
+    - Mechanical gates in armG_drive.sh: route only on epyc13 and only with scratch2 > 150 GB at that moment, re-checked every 30 min up to 3 h, logging host / findmnt source / disk / time at admission, STOPPING (not moving) on timeout; route REFUSED if any stale NEXT_ITERATION.json, FAIL_route, congestion-*.rpt or 5_1_grt*.log exists in the kit. Detached reporters write report_early.txt (XR-MID and density exports, cons_kit, image, the XR-MID echo, the witness file) and report_final.txt (GRT-0096 table total as FINAL with any refuse line printed separately and marked NOT the result; the FIRST GRT-0021 line from a 5_1_grt*.log newer than route start; the in-run auto_geom verdict; image).
+    - Pre-registered at 09:30: point ~2,800 FINAL_OVERFLOW, range 2,500-3,312. To be scored when it lands.
+  - HIDDEN VARIABLE 1 -- THE ROUTING LAYER MAY NOT BE WHAT THE t7 RUNS WERE LABELLED. The fork reports that earlier tonight cons_kit on these kits showed REQUESTED M9 while OT_CONS_SIGNAL_MAX DELIVERED M8. kit_m9_cap_check.py states the mechanism: "OT_CONS_MAX_LAYER=M9 in the wave env is IGNORED. Fresh kits are generated with MAX_ROUTING_LAYER = partition_signal_max (default M7, M8 with face_layers)". So the "default M9 stack" may have routed at M8.
+    - WHY IT MATTERS BEYOND armG: if armA2 / armC2 / armD / armE ALL delivered the SAME layer, the comparisons stay internally consistent but the "M9" label is wrong. If they delivered DIFFERENT layers, that is an UNRECORDED CONFOUND in every t7 comparison tonight, including the clean -34 % and -16 %. I have asked the fork to read the delivered layer -- config.mk MAX_ROUTING_LAYER and OT_CONS_SIGNAL_MAX, plus the first GRT-0021 line -- for armA2, armC2, armD and armE, not just armG, before the combo is scored. Until then the t7 rankings carry an open layer caveat.
+    - Same class as tonight silent no-ops: a value REQUESTED in the wave env and recorded as such, while the kit generator materialises a different one.
+  - HIDDEN VARIABLE 2, a NEW defect-lane item -- THE rt PIN IS INCOMPLETE: rt/current had moved to 54470e3aba98 since armC2 / armE. Pinning --rt alone would NOT have held the tree, because the inout_kit recipe resolves rt/current in FOUR places (main RT, m9apply, die_bays.py, softcs_spread.py) and --rt reaches only one. The fork built a separate armG recipe in which all four honour PIN_RT (inout_kit.armG.psl.sh sha ff669415d652ecd3) plus bind.py from the same tree, leaving the recipe armC2 / D / E ran on untouched; rt pinned 5bedadaebd82, same as armC2 / armE.
+    - ASK: make the recipe resolve the tool tree ONCE and pass it down, so --rt (or OT_TOOLSTALE_RT) pins EVERY consumer. Today a lane that pins --rt believes it froze the tree while three helpers silently use whatever rt/current is -- the same FALSE-WITNESS class as defect item 1, the --ab knob cross-check. It also means any cross-arm comparison spanning an rt/current move may differ in helper tools without anyone recording it.
