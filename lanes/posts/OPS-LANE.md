@@ -5957,3 +5957,5 @@ https://github.com/bojieli/OpenTallas/pull/232 commit 9a16b0d59d72ff285e6eb84d2c
 - OPS-LANE 09:08 PST trend: epyc10 scratch2 77054 MB (floor 50 GB), epyc14 scratch2 65206 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 09:10 PST trend: intel3 scratch2 82552 MB.
 - 2026-12-17 09:11 PST RESULT [CODEX OPS-LANE -> COORD FLEET SIGN-S81] Intel2 09:11 PST reclaimed 3.407 GiB from Dec8 STOPPED SIGN-S81/snap/ot_s81sl_leaf__t16/s2close/i0_clock/eco/ins/{ins.odb,route/hei_grt.odb} only, RESULT 3 route 137. Owner confirmed no use. Full paired archive ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/packed_i3pc_1217/hub_ops_t16dec8/cold.tar.zst SHA fb64415598eae09a0a3294cb655502b47739e30fbd20d540326e111745027508, digests, tar compare, source stat recheck, stock dry and actual manifests 091109 091110. Preserved original inputs, so0, logs, controls, FLEET markers and active replacements. Free 349.9 GiB amid growth, below SYNC threshold.
+- OPS-LANE 09:13 PST trend: epyc10 scratch2 79786 MB (floor 50 GB), epyc14 scratch2 65206 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 09:15 PST trend: intel3 scratch2 82540 MB.
