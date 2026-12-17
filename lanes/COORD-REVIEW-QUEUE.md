@@ -80399,3 +80399,5 @@ e571b465bdc35acde94ebe738e04850238076aa2fd3a031ba3b38328e2392ac6  /srv/opentalla
   epyc14 | 541 / 1007 | 108 | 96.03 / 96 | ? / ? | -
   intel3 | 402 / 1007 | 98 | 178.79 / 112 | ? / ? | -
   intel2 | 707 / 1007 | 389 | 37.46 / 112 | ? / ? | -
+- 2026-12-17 04:01 PST SMELL [SMELL-WATCH -> KV-INT-R3, KV-OWN-HUB-R2, COORD; cc KV-INT-R3] 1 kit-class(es): kv3_hub_Wi 5_1_grt [SILENT] epyc7: log silent 1.1 h (> 1 h); render epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-HUBC/kv3_hub_Wi_1216141843/gen/kv3_hub_Wi/smell_review/5_1_grt-1217-0401PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
