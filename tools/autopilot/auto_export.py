@@ -774,15 +774,13 @@ def unit(so, hint=None, counted=False):
         except (OSError, ValueError, AttributeError): continue
         if isinstance(j, dict): nl_cnt.append(dict(instances_in_odb=j.get("instances_in_odb"), recorded_cells=j.get("recorded_cells")))
     o["netlist"] = dict(lec_shas=nl_sha, counts=nl_cnt)
-    # GRT-LAYER 12-17: the kit's own GRT layer check (GRT_LAYER_CHECKED.json, written after a GRT by ot_m12_hold.py grt-layer): carried to the hub, which appends the row to
-    # lanes/evidence/GRT-LAYER-FINDINGS.tsv bound to the exported database sha.  No file = not checked = nothing carried
-    _gk = inp.get("kit")
-    if _gk and os.path.isfile(os.path.join(_gk, "GRT_LAYER_CHECKED.json")) and not os.path.islink(os.path.join(_gk, "GRT_LAYER_CHECKED.json")):
-        try:
-            _gj = json.load(open(os.path.join(_gk, "GRT_LAYER_CHECKED.json")))
-            o["grt_layer"] = dict(finding=_gj.get("finding"), effective=_gj.get("effective"), grt_0021=_gj.get("grt_0021"), kit=_gk)
-        except (OSError, ValueError, AttributeError):
-            pass
+    # Only carry a check for this routed database's own ORFS design.
+    try:
+        layer = checked_grt_layer(inp, odb)
+        if layer:
+            o["grt_layer"] = layer
+    except (OSError, ValueError, TypeError, AttributeError):
+        pass  # Missing or unreadable evidence never blocks export.
     o["short_sha"] = ((rec.get("checks") or {}).get("short_scan") or rec.get("short_scan") or {}).get("odb_sha256")
     o["routed_ok"] = bool(routed_tier_pass(rec, receipt_ok=True))
     o["drc_count"] = (rec.get("checks") or {}).get("drc", {}).get("count") if isinstance((rec.get("checks") or {}).get("drc"), dict) else None
@@ -797,6 +795,37 @@ def unit(so, hint=None, counted=False):
     o.update(odb=os.path.realpath(odb), odb_size=os.path.getsize(odb), odb_mtime=os.path.getmtime(odb), files=files,
              display=disp, top=top_of(rec, so), tt=tt, ff=ff, drc=((rec.get("route") or {}).get("drc")), lec=lec_info, lec_status=lec_status)
     return o
+def checked_grt_layer(inp, odb):
+    kit, db_sha = inp.get("kit"), inp.get("odb_sha256")
+    if not kit or not db_sha:
+        return None
+    check = os.path.join(kit, "GRT_LAYER_CHECKED.json")
+    if not os.path.isfile(check) or os.path.islink(check):
+        return None
+    parts = os.path.relpath(odb, kit).split(os.sep)
+    if (len(parts) != 6 or parts[:3] != ["run", "results", "asap7"] or parts[4] != "base"
+            or parts[5] != "6_final.odb" or (inp.get("design") and inp["design"] != parts[3])):
+        return None
+    rel = os.path.join("run", "logs", "asap7", parts[3], "base", "5_1_grt.log")
+    log = os.path.join(kit, rel)
+    if glob.glob(os.path.join(glob.escape(kit), "run", "logs", "asap7", "*", "base", "5_1_grt.log")) != [log]:
+        return None
+    if any(os.path.realpath(p) != os.path.join(os.path.realpath(kit), os.path.relpath(p, kit)) for p in (log, odb)):
+        return None
+    with open(check) as fh:
+        g = json.load(fh)
+    if (g.get("schema") != "opentallas.grt_layer_checked.v1" or g.get("checked") != "yes"
+            or g.get("final_odb_sha256") != db_sha
+            or g.get("log_rel") != rel or g.get("log_mtime_ns") != os.stat(log).st_mtime_ns
+            or g["log_mtime_ns"] > os.stat(odb).st_mtime_ns or sha(log, {})[0] != g.get("log_sha256")):
+        return None
+    configs = {name: sha(os.path.join(kit, name), {})[0] for name in ("config.mk", "run_kit.sh")
+               if os.path.isfile(os.path.join(kit, name))}
+    if (not configs or configs != g.get("config_shas")
+            or any(os.stat(os.path.join(kit, name)).st_mtime_ns > g["log_mtime_ns"] for name in configs)):
+        return None
+    return dict(finding=g.get("finding"), effective=g.get("effective"), grt_0021=g.get("grt_0021"),
+                kit=kit, log_sha256=g["log_sha256"], odb_sha256=db_sha)
 def sha(p, cache):
     st = os.stat(p); k = "%%s|%%d|%%d" %% (p, st.st_size, int(st.st_mtime))
     if k not in cache:
@@ -2264,7 +2293,7 @@ def grt_layer_row(die, element, osha, u):
         return False
     try:
         row = GLT.row_of(die, element, osha, g, g.get('kit'))
-        if row is None:
+        if row is None or g.get('odb_sha256') != osha:
             say('GRT-LAYER row not written for %s/%s: malformed check record %r' % (die, element, str(g)[:120]))
             return False
         return GLT.append_row(row)

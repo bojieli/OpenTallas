@@ -25,11 +25,11 @@ import shlex
 import subprocess
 import time
 
-LAYER = re.compile(r"^\s*(?:override\s+)?(?:export\s+)?MAX_ROUTING_LAYER\s*[:?]?=\s*M(\d+)\s*$", re.M)
-TECH = re.compile(r"^\s*(?:override\s+)?(?:export\s+)?TECH_LEF\s*[:?]?=\s*(\S+)\s*$", re.M)
+LAYER = re.compile(r"^\s*(?:override\s+)?(?:export\s+)?MAX_ROUTING_LAYER\s*[:?]?=\s*M(\d+)\s*(?:#.*)?$", re.M)
+TECH = re.compile(r"^\s*(?:override\s+)?(?:export\s+)?TECH_LEF\s*[:?]?=\s*(\S+)\s*(?:#.*)?$", re.M)
 BUILD = re.compile(r"run_kit\.sh|stage1_fast|stage1_resume|autobf|run_route|\bmake\b")
 NOT_BUILD = re.compile(r"signoff|stage1_bf|backfill|short_scan|pg_connectivity|export|merged_gds|\.lyrdb")
-CONS_SIGNAL = re.compile(r"^\s*(?:override\s+)?(?:export\s+)?OT_CONS_SIGNAL_MAX\s*[:?]?=\s*M(\d+)\s*$", re.M)
+CONS_SIGNAL = re.compile(r"^\s*(?:override\s+)?(?:export\s+)?OT_CONS_SIGNAL_MAX\s*[:?]?=\s*M(\d+)\s*(?:#.*)?$", re.M)
 LOW_STACK_RECEIPT = "stack_ceiling.json"
 EXCEPTIONS = os.path.expanduser("~/coord/lanes/M10-M11-EXCEPTIONS.tsv")
 FREE_TOP, EXCEPTION_TOP, PROBE_FILE = 9, 11, "LAYER_PROBE"
@@ -878,6 +878,15 @@ def grt_layer_finding(kit):
     return None
 
 
+def _file_sha(path):
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for b in iter(lambda: fh.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
 def _clean_values(kit):
     """-> (effective layer number, first GRT-0021 layer text) when a GRT log WAS compared and agrees, else None: a stated, readable effective layer, a 5_1_grt.log with a GRT-0021
     line, and the first one equal to it.  A vanished log, an unstated layer or an unreadable override is not 'clean'"""
@@ -905,11 +914,42 @@ CHECKED_FILE = "GRT_LAYER_CHECKED.json"
 def grt_layer_checked(kit):
     """-> the record of a kit whose GRT layer WAS checked (a finding of any kind, or a clean comparison), else None (no log / no stated layer = not checked).  This is the evidence the
     hub findings table is written from (tools/autopilot/grt_layer_table.py): finding = clean | GRT-LAYER-MISMATCH | GRT-LAYER-NO-LINE | GRT-LAYER-UNREADABLE"""
+    # A kit-wide check cannot select between multiple designs. Keep the existing
+    # diagnostic behavior separate and only publish an unambiguous comparison.
+    def snapshot():
+        logs = glob.glob(os.path.join(glob.escape(str(kit)), "run", "logs", "asap7", "*", "base", "5_1_grt.log"))
+        if len(logs) != 1:
+            return None
+        log = logs[0]
+        configs = {name: _file_sha(os.path.join(kit, name)) for name in ("config.mk", "run_kit.sh")
+                   if os.path.isfile(os.path.join(kit, name))}
+        return dict(log=log, log_rel=os.path.relpath(log, kit), log_sha256=_file_sha(log),
+                    log_mtime_ns=os.stat(log).st_mtime_ns, config_shas=configs)
+
+    before = snapshot()
+    if not before:
+        return None
     f = grt_layer_finding(kit)
     if f:
-        return {"finding": f["finding"], "effective": f.get("effective") or "", "grt_0021": f.get("grt_0021") or ""}
-    c = _clean_values(kit)
-    return {"finding": "clean", "effective": "M%d" % c[0], "grt_0021": c[1]} if c else None
+        rec = {"finding": f["finding"], "effective": f.get("effective") or "", "grt_0021": f.get("grt_0021") or ""}
+    else:
+        c = _clean_values(kit)
+        rec = {"finding": "clean", "effective": "M%d" % c[0], "grt_0021": c[1]} if c else None
+    # A GRT-only diagnostic is useful locally. Export only a comparison
+    # captured alongside a stable final database, never a later replacement.
+    if rec:
+        design = before["log_rel"].split(os.sep)[3]
+        final = os.path.join(kit, "run", "results", "asap7", design, "base", "6_final.odb")
+        if os.path.isfile(final) and not os.path.islink(final):
+            st = os.stat(final)
+            if st.st_mtime_ns >= before["log_mtime_ns"]:
+                digest = _file_sha(final)
+                now = os.stat(final)
+                if os.path.samestat(st, now) and st.st_ctime_ns == now.st_ctime_ns:
+                    rec["final_odb_sha256"] = digest
+    if rec and before == snapshot():
+        return dict(rec, **before, log_mtime=before["log_mtime_ns"] / 1e9)
+    return None
 
 
 def write_finding(kit):
@@ -1022,7 +1062,10 @@ def grt_layer_gate(kit, env=None):
         return 0, head + " (accepted: M10-M11 exception unit, router at M%d)" % got
     reason = str(env.get(ALLOW_ENV, "")).strip()
     if reason:
-        accept_mismatch(kit, f, reason, "env " + ALLOW_ENV)
+        try:
+            accept_mismatch(kit, f, reason, "env " + ALLOW_ENV)
+        except OSError as e:                              # an unrecorded override is no override: the hold stands, loudly
+            return 3, "OT_GRT_LAYER_HOLD GRT-LAYER-MISMATCH: %s: %s is set but the acceptance cannot be recorded in %s (%s); detailed route refused" % (f["why"], ALLOW_ENV, ACCEPT_FILE, e)
         return 0, head + " (accepted by %s: %s; recorded in %s)" % (ALLOW_ENV, reason, ACCEPT_FILE)
     return 3, ("OT_GRT_LAYER_HOLD GRT-LAYER-MISMATCH: %s: the global route ran at M%d, below the layer the kit asked for (M%d): detailed route refused before it starts.  To go on: regenerate / "
                "re-floorplan with the layer set (the ODB keeps the floorplan layer), or accept it with a reason: %s='<reason>' in the environment of the launch, or "
@@ -1044,7 +1087,11 @@ def main(argv=None):
         if not f or f.get("finding") != "GRT-LAYER-MISMATCH" or not " ".join(a[2:]).strip():
             print("grt-layer-accept: nothing to accept (no MISMATCH finding for %s) or a blank reason" % a[1])
             return 2
-        accept_mismatch(a[1], f, " ".join(a[2:]), "grt-layer-accept")
+        try:
+            accept_mismatch(a[1], f, " ".join(a[2:]), "grt-layer-accept")
+        except OSError as e:
+            print("grt-layer-accept: cannot record the acceptance in %s: %s" % (os.path.join(a[1], ACCEPT_FILE), e))
+            return 2
         print("GRT_LAYER_ACCEPTED recorded in %s: %s" % (os.path.join(a[1], ACCEPT_FILE), " ".join(a[2:]).strip()))
         return 0
     if a[:1] == ["grt-layer"] and len(a) == 2:              # ot_m12_hold.py grt-layer KIT: the run-time GRT-0021 check (grt183_make.sh, after a successful GRT); exit 0 always
