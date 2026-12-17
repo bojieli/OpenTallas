@@ -155,12 +155,43 @@ class RunKitBlock(Base):
         self.assertEqual((r.returncode, r.stderr), (0, ""))
         self.assertIn("CONTINUED", r.stdout)
 
-    def test_opt_in_through_the_environment_replaces(self):
+    def test_run_hook_never_replaces_preflighted_inputs(self):
         (self.kit / "grt183_make.sh").write_bytes(OLD)
         r = self.run_block({"OT_STALE_KIT_TOOLS": "replace"})
         self.assertEqual(r.returncode, 0)
-        self.assertEqual((self.kit / "grt183_make.sh").read_bytes(), NEW)
-        self.assertEqual(len(list(self.kit.glob("grt183_make.sh.stale-*"))), 1)
+        self.assertIn("STAGE1-ADVISORY", r.stderr)
+        self.assertEqual((self.kit / "grt183_make.sh").read_bytes(), OLD)
+        self.assertFalse(list(self.kit.glob("*.stale-*")))
+
+    def test_no_unrelated_hash_or_fifo_read(self):
+        from unittest.mock import patch
+        (self.kit / "6_final.odb").write_bytes(OLD)
+        (self.kit / "pipe").write_bytes(OLD)
+        os.mkfifo(self.ref / "pipe")
+        with patch.object(S, "md5", side_effect=AssertionError("unexpected hash")):
+            self.assertEqual(S.stale_tools(self.kit, self.ref), [])
+
+    def test_standalone_respects_stage_parent_and_unrelated_staging_file(self):
+        f = self.kit / "grt183_make.sh"
+        f.write_bytes(OLD)
+        tmp = self.kit / (".grt183_make.sh.stalekit.%d" % os.getpid())
+        tmp.write_bytes(b"unrelated")
+        opt = {"OT_STALE_KIT_TOOLS": "replace"}
+        self.run_check(dict(opt, OT_STAGE="2"))
+        self.assertEqual(f.read_bytes(), OLD)
+        stage = self.kit / "stage"
+        stage.write_text("3")
+        self.run_check(opt)
+        self.assertEqual(f.read_bytes(), OLD)
+        stage.write_text("1")
+        parent = self.kit / "signed_parent_source.json"
+        parent.write_text("{}")
+        self.run_check(opt)
+        self.assertEqual(f.read_bytes(), OLD)
+        parent.unlink()
+        self.run_check(opt)
+        self.assertEqual(f.read_bytes(), NEW)
+        self.assertEqual(tmp.read_bytes(), b"unrelated")
 
 
 if __name__ == "__main__":

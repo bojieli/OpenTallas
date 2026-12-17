@@ -11786,9 +11786,9 @@ fi
 # KWRS-END
 # STALE-KIT-TOOL (FLEET-FIX 12-17, COORD): the kit's own copies of flow tools (grt183_make.sh, failfast_rules.py, ...) are only ever copied when MISSING; a kit built from an  # KWRS-BEGIN
 # older source kit keeps the old one (the 11-12 grt183_make.sh has no GRT-0116 retry).  Advisory ONLY: one STAGE1-ADVISORY line per stale copy (md5 vs rt); nothing is replaced
-# unless OT_STALE_KIT_TOOLS=replace is set in the environment (then the old file is kept as <name>.stale-<date>).  Never stops the run.
+# during a run. Use the standalone checker before preflight for explicit refresh. Never stops the run.
 if [ "$GOAL" != synth ] && [ -f "${OT_RT_TOOLS:-/srv/opentallas-scratch2/claude/rt/current/tools}/die_plan/stale_kit_tools.py" ]; then
-  python3 -I "${OT_RT_TOOLS:-/srv/opentallas-scratch2/claude/rt/current/tools}/die_plan/stale_kit_tools.py" check "$K" 2>&1 | sed 's/^STALE-KIT-TOOL/STAGE1-ADVISORY STALE-KIT-TOOL/' >&2 || true
+  OT_STALE_KIT_TOOLS=warn python3 -I "${OT_RT_TOOLS:-/srv/opentallas-scratch2/claude/rt/current/tools}/die_plan/stale_kit_tools.py" check "$K" 2>&1 | sed 's/^STALE-KIT-TOOL/STAGE1-ADVISORY STALE-KIT-TOOL/' >&2 || true
 fi
 # KWRS-END
 if [ -f "$K/signed_parent_source.json" ]; then

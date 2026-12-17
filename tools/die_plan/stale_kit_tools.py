@@ -9,6 +9,7 @@ rt/current has 45,043 B with the 11-21 GRT-0116 retry (epyc8 12-16: a GRT that e
       ADVISORY ONLY: exit 0 whatever it finds; it changes nothing.  Only a file whose NAME also exists in the rt reference directory is compared
       (the reference is <rt>/physical/common_flow beside this script, or $OT_STALE_KIT_REF); a kit-only file is never touched or reported.
 
+  Standalone check on an inactive stage 1 kit before preflight only. The run_kit hook always warns only.
   OT_STALE_KIT_TOOLS=replace   (explicit opt-in, the exact word; anything else = warn only) replaces each stale file ATOMICALLY (a temporary copy in the
       kit dir, then os.replace) and keeps the old one beside it as <name>.stale-<YYYYMMDD> (<name>.stale-<YYYYMMDD>-<HHMMSS> if that exists).
       OT_STALE_KIT_TOOLS_ONLY=a.sh,b.py limits both the report and the replacement to those names.
@@ -19,6 +20,7 @@ import os
 import shutil
 import sys
 import time
+import tempfile
 from pathlib import Path
 
 
@@ -56,12 +58,14 @@ def stale_tools(kit, ref, only=None):
         if only is not None and name not in only:
             continue
         r = ref / name
-        try:                                 # a name that is not a regular file in the reference (kit-only file) raises here and is skipped
+        try:
+            if r.is_symlink() or not r.is_file():
+                continue
             km, rm = md5(kit / name), md5(r)
+            if km != rm:
+                out.append((name, km, rm, (kit / name).stat().st_size, r.stat().st_size))
         except OSError:
             continue
-        if km != rm:
-            out.append((name, km, rm, (kit / name).stat().st_size, r.stat().st_size))
     return out
 
 
@@ -73,9 +77,11 @@ def replace_atomic(kit, ref, name, now=None):
     keep = kit / ("%s.stale-%s" % (name, time.strftime("%Y%m%d", now)))
     if keep.exists():
         keep = kit / ("%s.stale-%s-%s" % (name, time.strftime("%Y%m%d", now), time.strftime("%H%M%S", now)))
-    tmp = kit / (".%s.stalekit.%d" % (name, os.getpid()))
+    fd, filename = tempfile.mkstemp(dir=kit, prefix=".%s.stalekit." % name)
+    tmp = Path(filename)
     try:
-        shutil.copyfile(ref / name, tmp)
+        with os.fdopen(fd, "wb") as dst, (ref / name).open("rb") as src:
+            shutil.copyfileobj(src, dst)
         shutil.copymode(kit / name, tmp)
         os.link(kit / name, keep)
         os.replace(tmp, kit / name)
@@ -98,6 +104,11 @@ def check(kits, env=None, out=print):
             out("STALE-KIT-TOOL %s md5 %s != rt %s (kit %d B, rt %d B) in %s" % (name, km, rm, kb, rb, kit))
             if replace:
                 try:
+                    stage = Path(kit) / "stage"
+                    if (env.get("OT_STAGE", "1") != "1" or os.path.lexists(Path(kit) / "signed_parent_source.json")
+                            or (os.path.lexists(stage) and (stage.is_symlink() or not stage.is_file() or stage.read_bytes().strip() != b"1"))):
+                        out("STALE-KIT-TOOL %s NOT replaced: requires an unsigned stage 1 kit" % name)
+                        continue
                     keep = replace_atomic(kit, ref, name)
                     out("STALE-KIT-TOOL %s REPLACED from rt (OT_STALE_KIT_TOOLS=replace); the old copy is kept as %s" % (name, keep))
                 except OSError as e:
