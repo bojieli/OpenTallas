@@ -463,12 +463,13 @@ def test_under_staged_follows_the_generators_own_hop_law():
 
 
 @pytest.mark.parametrize("reverse", [False, True])
-def test_source_index_follows_repacked_assign(tmp_path, reverse):
+@pytest.mark.parametrize("lhs", ["bank_q", "{bank_q[255:128], bank_q[127:0]}"])
+def test_source_index_follows_repacked_assign(tmp_path, reverse, lhs):
     # Alias bit 0 can be q[128]. Tracing just the register name hides that displacement.
     q = AST + "_q"
     sv = (FX / "kv3_pv_v6e_part.sv").read_text()
     sv = sv.replace(q + "[127:0], " + q + "[255:128]", "bank_q[127:0], bank_q[255:128]")
-    sv = sv.replace("    ot_dp_st", "    wire [255:0] bank_q;\n    assign bank_q = {" + q + "[127:0], " + q + "[255:128]};\n    ot_dp_st", 1)
+    sv = sv.replace("    ot_dp_st", "    wire [255:0] bank_q;\n    assign " + lhs + " = {" + q + "[127:0], " + q + "[255:128]};\n    ot_dp_st", 1)
     pts = _all_seats()
     pts[AST] = {b: ((100, 200) if b < 128 else (1050, 200)) for b in range(256)}
 
@@ -480,3 +481,9 @@ def test_source_index_follows_repacked_assign(tmp_path, reverse):
     raw["partition_types"][TYPE]["relay_sites"] = _seats_q(AST, pts[AST])
     row = _by_src(S.rows(raw, "p.json", None, _bind_out(tmp_path, sv=sv), seats=MEASURED)[0])[AST]
     assert (row["status"], row["hop_um"]) == (("OK", 0) if reverse else ("FLAG", 950))
+
+
+def test_assigns_from_two_drivers_still_unresolved():
+    widths = {"dst": (0, 7), "src": (0, 7)}
+    resolver = S.H.SegResolver([("dst", "src"), ("dst", "src")], widths, {}, S.H.SKIP_NET)
+    assert S._source_bit(resolver, {"src": [("u", 0, 8, 0)]}, "dst", 1) is None
