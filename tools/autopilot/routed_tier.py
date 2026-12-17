@@ -426,16 +426,23 @@ def _mandatory_evidence_candidate(result):
 def drop_unswept(result, rec, swept):
     """COORD 12-08: a routed record is taken in only with a block pin-to-pin check of its database (drt::check_drc reports no pin-pin
     overlap; scanners before d918ab17ac5 did not read block pins).  Evidence: a pins-only sweep result of the database, or the record's own
-    all-layer scan that says how many block pin shapes it read.
+    all-layer scan that says how many block pin shapes it read -- under checks.short_scan, or at top level for a stage-2-profile record.
     BUGFIX (COUNT-CHANGES flap, 12-15): gate on _mandatory_evidence_candidate, never on routed alone -- see that function's docstring."""
     if not _mandatory_evidence_candidate(result):
         return
-    if (result.get("odb_sha256") or "") in swept:                 # a non-zero result is dropped by drop_known_short
+    sha = result.get("odb_sha256") or ""
+    if sha in swept:                                              # a non-zero result is dropped by drop_known_short
         return
     rec = rec if isinstance(rec, dict) else {}
-    scan = ((rec.get("checks") or {}).get("short_scan") or rec.get("short_scan") or {})
-    if isinstance(scan, dict) and scan.get("verdict") == "PASS" and (scan.get("block_pin_shapes") or 0) > 0:
-        return
+    # BUGFIX 12-16: read BOTH places, as pin_metal_missing (above) and auto_export.routed_tier_pass already do for the macro landing result.
+    # A record written by the stage-2 / "minimal" profile keeps only a SUMMARY (verdict, shorts, no block_pin_shapes) under
+    # checks.short_scan and retains the FULL scan at top level, so the old `or` chain stopped at the summary, read 0 block pin shapes and
+    # dropped a record whose evidence sat in the next key (84 of 105 drops, 12-16).  Same binding guard as pin_metal_missing: a scan that
+    # names a database must name THIS one; one that names none stays as lenient as before.
+    for scan in ((rec.get("checks") or {}).get("short_scan"), rec.get("short_scan")):
+        if (isinstance(scan, dict) and scan.get("verdict") == "PASS" and (scan.get("block_pin_shapes") or 0) > 0
+                and scan.get("odb_sha256") in (None, sha)):
+            return
     result.update(routed=False, routed_drc=False, routed_timing=False, routed_evidence=False, routed_drc_evidence=False,
                   routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE, excluded=True, reason=NO_PIN_PAIR)
 
