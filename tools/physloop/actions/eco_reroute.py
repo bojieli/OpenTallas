@@ -104,8 +104,10 @@ class Kit:
     def env(self):
         v, e = self.vars, {}
         if v.get("MIN_ROUTING_LAYER"):
-            e.update(ER_MIN_LAYER=v["MIN_ROUTING_LAYER"], ER_MAX_LAYER=v["MAX_ROUTING_LAYER"], MIN_ROUTING_LAYER=v["MIN_ROUTING_LAYER"],
-                     MAX_ROUTING_LAYER=v["MAX_ROUTING_LAYER"])
+            # OT_HEI_MAX_LAYER (the hold-ECO route's ceiling knob), when set, replaces config.mk's MAX_ROUTING_LAYER, e.g. for a database that
+            # already carries wires above it (hd_lep0N_w 12-17: a stage-2 clock ECO left M9 guides on an M8 kit -> DRT-0155 on every rung)
+            top = os.environ.get("OT_HEI_MAX_LAYER") or v["MAX_ROUTING_LAYER"]
+            e.update(ER_MIN_LAYER=v["MIN_ROUTING_LAYER"], ER_MAX_LAYER=top, MIN_ROUTING_LAYER=v["MIN_ROUTING_LAYER"], MAX_ROUTING_LAYER=top)
         if v.get("FASTROUTE_TCL"):          # the variables a platform FASTROUTE_TCL reads (as eco2_run.sh)
             e.update(ER_FASTROUTE_TCL=v["FASTROUTE_TCL"], MIN_CLK_ROUTING_LAYER=v.get("MIN_CLK_ROUTING_LAYER") or v.get("MIN_ROUTING_LAYER", "M2"),
                      ROUTING_LAYER_ADJUSTMENT=v.get("ROUTING_LAYER_ADJUSTMENT", ""))

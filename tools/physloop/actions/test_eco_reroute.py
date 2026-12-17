@@ -248,3 +248,43 @@ def test_refused_truth_note_wide_rung():
     assert "box8" in n and "6 standalone markers added" in n and "real 0" in n and "stays REFUSED" in n and "rung_box8/edited.odb" in n and "DRC clean" in n
     assert "not clean" in E.refused_truth_note("box8", 6, 2)
     assert "NOT MEASURED" in E.refused_truth_note("box4", 1, -1)
+
+
+def test_ot_hei_max_layer_raises_the_ceiling_and_reaches_the_container(tmp_path, monkeypatch):
+    """OT_HEI_MAX_LAYER set -> ER_MAX_LAYER / MAX_ROUTING_LAYER take it, in Kit.env() AND on the docker command line; unset -> config.mk's"""
+    import argparse
+    seen = {}
+
+    class R:
+        returncode = 0
+
+    monkeypatch.setattr(E.subprocess, "run", lambda cmd, **kw: (seen.__setitem__("cmd", cmd), R())[1])
+    (tmp_path / "in").mkdir()
+    db = tmp_path / "in" / "r.odb"
+    db.write_text("x")
+    kit = E.Kit(None, "img")
+    kit.vars = {"MIN_ROUTING_LAYER": "M2", "MAX_ROUTING_LAYER": "M8"}
+    ns = argparse.Namespace(threads=2, mem=8, sdc=None)
+
+    def pairs():
+        c = seen["cmd"]
+        return {c[i + 1] for i in range(len(c) - 1) if c[i] == "-e"}
+
+    monkeypatch.delenv("OT_HEI_MAX_LAYER", raising=False)
+    e = kit.env()
+    assert e["ER_MAX_LAYER"] == "M8" and e["MAX_ROUTING_LAYER"] == "M8" and e["ER_MIN_LAYER"] == "M2"
+    E.session(kit, db, tmp_path / "o1", "nets", ns)
+    assert {"ER_MAX_LAYER=M8", "MAX_ROUTING_LAYER=M8", "ER_MIN_LAYER=M2"} <= pairs()
+
+    monkeypatch.setenv("OT_HEI_MAX_LAYER", "M9")
+    e = kit.env()
+    assert e["ER_MAX_LAYER"] == "M9" and e["MAX_ROUTING_LAYER"] == "M9" and e["ER_MIN_LAYER"] == "M2" and e["MIN_ROUTING_LAYER"] == "M2"
+    E.session(kit, db, tmp_path / "o2", "nets", ns)
+    p = pairs()
+    assert {"ER_MAX_LAYER=M9", "MAX_ROUTING_LAYER=M9", "ER_MIN_LAYER=M2"} <= p and "ER_MAX_LAYER=M8" not in p and "MAX_ROUTING_LAYER=M8" not in p
+
+    monkeypatch.setenv("OT_HEI_MAX_LAYER", "")          # empty = unset
+    assert kit.env()["ER_MAX_LAYER"] == "M8"
+    nokit = E.Kit(None, "img")                          # no kit layers: the knob alone adds nothing (the tcl keeps its defaults)
+    monkeypatch.setenv("OT_HEI_MAX_LAYER", "M9")
+    assert "ER_MAX_LAYER" not in nokit.env() and "MAX_ROUTING_LAYER" not in nokit.env()
