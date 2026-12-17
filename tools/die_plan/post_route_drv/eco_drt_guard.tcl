@@ -22,10 +22,24 @@ foreach c [list [expr {[info exists ::env(OT_PAD_KEEPOUT_TCL)] ? $::env(OT_PAD_K
 }
 proc ot_edg_pad {step} {
   if {[llength [info procs ot_pad_eco_$step]]} { return [ot_pad_eco_$step eco_drt] }
-  if {[info commands odb::dbIntProperty_find] ne "" && [odb::dbIntProperty_find [ord::get_db_block] OT_PAD_KEEPOUT_ROUTE] ne "NULL"} {
-    puts "OT_PAD_ECO WARNING: the block was routed with the pad keepout but no pad_keepout.tcl with ot_pad_eco_$step was found: this re-route does NOT keep the pads free"
+  return [ot_pad_eco_nofile $step eco_drt]
+}
+# S81-LEAF-OVF N3 (same proc in hold_eco.tcl, eco2_session.tcl, eco_reroute.tcl): no pad_keepout.tcl reachable.  FAIL CLOSED: a block
+# that wants the keepout (OT_PAD_KEEPOUT_ROUTE) or already holds tagged keepouts (a resume from hei_grt.odb) is refused at begin, before
+# anything is routed or written.  OT_PAD_ECO=0 re-routes without it and removes the tagged leftovers by property (pure OpenDB), so no
+# output carries them; at end any tagged leftover is removed the same way.  A block with neither: nothing happens.
+proc ot_pad_eco_nofile {step tag} {
+  if {[info commands odb::dbIntProperty_find] eq ""} { return 0 }
+  set b [ord::get_db_block]
+  set tagged {}
+  foreach o [$b getObstructions] { if {[odb::dbIntProperty_find $o OT_PAD_KEEPOUT] ne "NULL"} { lappend tagged $o } }
+  set off [expr {[info exists ::env(OT_PAD_ECO)] && $::env(OT_PAD_ECO) ne "" && !$::env(OT_PAD_ECO)}]
+  if {$step eq "begin" && !$off && ([llength $tagged] || [odb::dbIntProperty_find $b OT_PAD_KEEPOUT_ROUTE] ne "NULL")} {
+    error "OT_PAD_ECO REFUSED ($tag): the block wants the die pad keepout (OT_PAD_KEEPOUT_ROUTE, [llength $tagged] tagged obstructions) but no pad_keepout.tcl is reachable: nothing routed or written (OT_PAD_ECO=0 re-routes without it)"
   }
-  return 0
+  foreach o $tagged { odb::dbObstruction_destroy $o }
+  if {[llength $tagged]} { puts "OT_PAD_ECO $tag: [llength $tagged] tagged pad keepouts removed (no pad_keepout.tcl)" }
+  return [llength $tagged]
 }
 proc ot_edg_wire_ops {w} {
   set l {}

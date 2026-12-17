@@ -119,6 +119,15 @@ proc ot_pad_halo {} {
 # ot_pad_eco_begin lays the keepout again (before the session's GRT / DRT); ot_pad_eco_end removes it (before its write_db).  Wanted
 # when the block carries OT_PAD_KEEPOUT_ROUTE (routed with the plan key pad_keepout); OT_PAD_ECO=1 forces it, OT_PAD_ECO=0 opts out.
 # A block routed without the keepout: both are no-ops (nothing listed, created or destroyed).
+proc ot_pad_keepout_drop_tagged {{tag eco}} {
+  if {[info commands odb::dbIntProperty_find] eq ""} { return 0 }
+  set n 0
+  foreach o [[ord::get_db_block] getObstructions] {
+    if {[odb::dbIntProperty_find $o $::ot_pad_keepout_prop] ne "NULL"} { odb::dbObstruction_destroy $o; incr n }
+  }
+  if {$n} { puts "OT_PAD_ECO $tag: $n tagged pad keepouts left in the input db removed" }
+  return $n
+}
 proc ot_pad_eco_wanted {} {
   if {[info exists ::env(OT_PAD_ECO)] && $::env(OT_PAD_ECO) ne ""} { return [expr {$::env(OT_PAD_ECO) ? 1 : 0}] }
   if {[info commands odb::dbIntProperty_find] eq ""} { return 0 }       ;# no OpenDB in this interpreter (unit-test tclsh)
@@ -130,7 +139,9 @@ proc ot_pad_eco_begin {{tag eco}} {
   return [ot_pad_keepout]
 }
 proc ot_pad_eco_end {{tag eco}} {
-  if {![ot_pad_eco_wanted]} { return 0 }
+  # S81-LEAF-OVF N3: not wanted (no property, or OT_PAD_ECO=0) but the db came in holding tagged keepouts (a resume from a db saved
+  # inside a keepout window, hei_grt.odb): drop them by property, so no output carries them.  Untagged db: nothing destroyed.
+  if {![ot_pad_eco_wanted]} { return [ot_pad_keepout_drop_tagged $tag] }
   puts "OT_PAD_ECO $tag: pad keepout removed before the database is written"
   return [ot_pad_keepout_remove]
 }

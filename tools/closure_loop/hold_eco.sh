@@ -102,6 +102,10 @@ fi
 # config.mk as ROUTE_CFG; without it a missing config.mk is reported loudly.
 RCFG=${ROUTE_CFG:-$(dirname $(dirname $(dirname $(dirname $RB))))/config.mk}
 [ -f "$RCFG" ] || echo "OT_ECO WARNING: route config $RCFG missing -> layer cap / face-pin keepout of the route NOT applied" | tee -a "$OUT/eco.log"
+# S81-LEAF-OVF #168 / review-168 N1: BEHAVIOUR CHANGE for every kit, not only pad-keepout kits: the two hook scans below read
+# `override export` and `:=` lines too (a kit's chained hooks: grt_pre_nonport.tcl, macro_ff_pre_grt.tcl, pad_grt_pre.tcl, ...), so ECO_PK /
+# ECO_MEG can now switch on for a kit whose chained hook carries a face-pin keepout or macro-edge guard.  Measured 12-17 (read-only, all 8
+# fleet hosts): 13,427 of 192,225 config.mk files have such lines; ECO_PK / ECO_MEG change for none of them (counted kits: 297 located, 0).
 if [ -z "${ECO_PK:-}" ]; then
   ECO_PK=0
   if [ -f "$RCFG" ]; then

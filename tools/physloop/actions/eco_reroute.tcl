@@ -371,11 +371,24 @@ foreach c [list [env_or ER_PAD_KEEPOUT_TCL ""] [file join [file dirname [info sc
                [file join [file dirname [info script]] .. .. die_plan pad_keepout.tcl]] {
   if {$c ne "" && [file exists $c]} { source $c; break }
 }
-if {[llength [info procs ot_pad_eco_begin]]} {
-  ot_pad_eco_begin eco_reroute
-} elseif {[odb::dbIntProperty_find $blk OT_PAD_KEEPOUT_ROUTE] ne "NULL"} {
-  say "WARNING: the block was routed with the pad keepout but no pad_keepout.tcl with ot_pad_eco_begin was found: this re-route does NOT keep the pads free"
+# S81-LEAF-OVF N3 (same proc in hold_eco.tcl, eco2_session.tcl, eco_drt_guard.tcl, eco_reroute.tcl): no pad_keepout.tcl reachable.
+# FAIL CLOSED: a block that wants the keepout (OT_PAD_KEEPOUT_ROUTE) or already holds tagged keepouts is refused at begin, before
+# anything is routed or written.  OT_PAD_ECO=0 re-routes without it and removes the tagged leftovers by property (pure OpenDB), so no
+# output carries them; at end any tagged leftover is removed the same way.  A block with neither: nothing happens.
+proc ot_pad_eco_nofile {step tag} {
+  if {[info commands odb::dbIntProperty_find] eq ""} { return 0 }
+  set b [ord::get_db_block]
+  set tagged {}
+  foreach o [$b getObstructions] { if {[odb::dbIntProperty_find $o OT_PAD_KEEPOUT] ne "NULL"} { lappend tagged $o } }
+  set off [expr {[info exists ::env(OT_PAD_ECO)] && $::env(OT_PAD_ECO) ne "" && !$::env(OT_PAD_ECO)}]
+  if {$step eq "begin" && !$off && ([llength $tagged] || [odb::dbIntProperty_find $b OT_PAD_KEEPOUT_ROUTE] ne "NULL")} {
+    error "OT_PAD_ECO REFUSED ($tag): the block wants the die pad keepout (OT_PAD_KEEPOUT_ROUTE, [llength $tagged] tagged obstructions) but no pad_keepout.tcl is reachable: nothing routed or written (OT_PAD_ECO=0 re-routes without it)"
+  }
+  foreach o $tagged { odb::dbObstruction_destroy $o }
+  if {[llength $tagged]} { puts "OT_PAD_ECO $tag: [llength $tagged] tagged pad keepouts removed (no pad_keepout.tcl)" }
+  return [llength $tagged]
 }
+if {[llength [info procs ot_pad_eco_begin]]} { ot_pad_eco_begin eco_reroute } else { ot_pad_eco_nofile begin eco_reroute }
 global_route -allow_congestion -verbose
 ot_clk_freeze_assert er_grt
 # a ripped local net GRT gives no guide gets the gcell box on the two lowest layers (as eco2_session, C-ECO2-GRT-NOGUIDE)
@@ -407,7 +420,7 @@ ot_clk_freeze_assert er_drt
 set drvs [drt::detailed_route_num_drvs]
 foreach o $keepout_obs { odb::dbObstruction_destroy $o }
 if {[llength $keepout_obs]} { say "keepouts removed ([llength $keepout_obs])" }
-if {[llength [info procs ot_pad_eco_end]]} { ot_pad_eco_end eco_reroute }
+if {[llength [info procs ot_pad_eco_end]]} { ot_pad_eco_end eco_reroute } else { ot_pad_eco_nofile end eco_reroute }
 set open {}
 foreach n $rip { if {[llength [$n getITerms]] + [llength [$n getBTerms]] >= 2 && ([$n getWire] eq "NULL" || [$n getWire] eq "")} { lappend open [$n getName] } }
 set lost 0; set changed 0
