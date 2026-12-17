@@ -997,3 +997,24 @@ def test_record_drc_is_a_mark_column_and_has_a_fix_route():
     nm = "record DRC NOT MEASURED: PermissionError"                          # #178 review F3: an infrastructure failure is its own class, a re-run not a repair
     assert ("record-DRC-NOT-MEASURED", nm) in M.mark_classes(dict(record_drc=nm))
     assert M.class_fix("record-DRC-NOT-MEASURED")[0] == "check-only" and M.class_fix("record-DRC-NOT-MEASURED") != M.UNCLASSIFIED
+
+
+def test_counted_bytes_gone_row_through_the_real_publish_path(tmp_path):
+    """#183: a COUNTED-BYTES-GONE row on a counted+signed unit marks it, raises 'signed units with no database' by one, and moves no count;
+    the writer creates the evidence file header-only when it is missing"""
+    sha = "5" * 64
+    before, lanes0 = _publish(tmp_path / "before", [item("a", odb_sha256=sha)])
+    assert (lanes0 / "evidence" / "COUNTED-BYTES-GONE.tsv").read_text() == "die\tunit\tsha256\treason\n"            # created header-only
+    seed_required_ledgers(tmp_path / "after")
+    ev = tmp_path / "after" / "lanes" / "evidence"
+    ev.mkdir(parents=True)
+    (ev / "COUNTED-BYTES-GONE.tsv").write_text("die\tunit\tsha256\treason\nKV\ta\t%s\tverified absent (test)\n" % sha)
+    after, lanes1 = _publish(tmp_path / "after", [item("a", odb_sha256=sha)])
+    a0, a1 = by_unit(before)["a"], by_unit(after)["a"]
+    assert (a0["stage1"], a0["signed"]) == (a1["stage1"], a1["signed"]) == ("yes", "yes") and a0["bytes_gone"] == "" and a1["bytes_gone"].endswith("verified absent (test)")
+    count = lambda rs: (sum(r["stage1"] == "yes" for r in rs), sum(r["signed"] == "yes" for r in rs))
+    assert count(before) == count(after)
+    assert "counted-bytes-not-found" in (lanes1 / "MARKS-TO-CLEAR.tsv").read_text() and "counted-bytes-not-found" not in (lanes0 / "MARKS-TO-CLEAR.tsv").read_text()
+    pub = lambda lanes: (lanes / "PUBLISHED-COUNT.txt").read_text()
+    nodb = lambda lanes: [ln for ln in pub(lanes).splitlines() if "signed units with no database" in ln][0]
+    assert "signed units with no database 0" in nodb(lanes0) and "signed units with no database 1" in nodb(lanes1)

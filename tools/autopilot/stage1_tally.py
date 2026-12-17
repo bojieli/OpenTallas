@@ -844,6 +844,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
         apply_aliases(rows, template_aliases(cfg, json.loads((ap / "kit_wave_state.json").read_text()), cache))
     except (OSError, ValueError) as e:                  # no wave files: no alias credit, the tally is still written
         print("stage1_tally: alias credit skipped: %s" % e, file=sys.stderr)
+    tally_marks.ensure_bytes_gone_file(lanes)           # header-only until the verified-absent census writes rows
     tally_marks.apply(rows, lanes)
     attach_signed_records(rows, cache, lanes)
     scanned = float(cache.get("generated") or 0)
