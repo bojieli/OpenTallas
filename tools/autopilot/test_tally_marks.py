@@ -450,3 +450,49 @@ def test_the_writer_creates_the_file_header_only_and_never_touches_an_existing_o
     assert p.read_text() == "die\tunit\tsha256\treason\n" and M.bytes_gone_read(tmp_path) == {}
     p.write_text("die\tunit\tsha256\treason\nQC\tx\t%s\tkept\n" % COLL)
     assert M.ensure_bytes_gone_file(tmp_path) is False and "kept" in p.read_text()
+
+
+G1 = "1" * 64
+G2 = "2" * 64
+G3 = "3" * 64
+GRT_HEAD = "die\tunit\todb_sha256\tfinding\teffective\tgrt_0021\tkit\tchecked\n"
+
+
+def _grt_file(tmp_path, *rows):
+    ev = tmp_path / "evidence"
+    ev.mkdir(exist_ok=True)
+    (ev / "GRT-LAYER-FINDINGS.tsv").write_text(GRT_HEAD + "".join("\t".join(r) + "\n" for r in rows))
+
+
+def test_grt_layer_mismatch_marks_by_sha_only_and_clean_or_unchecked_never_marks(tmp_path):
+    """GRT-FLOW-FIX table (#194): only finding == GRT-LAYER-MISMATCH marks; clean = verified clean; no row = not checked; NO-LINE/UNREADABLE advisory"""
+    _grt_file(tmp_path, ("KV", "kv3_x", G1, "GRT-LAYER-MISMATCH", "M9", "M7", "/k", "yes"), ("KV", "kv3_y", G2, "clean", "M9", "M9", "/k2", "yes"),
+              ("KV", "kv3_z", G3, "GRT-LAYER-NO-LINE", "M9", "", "/k3", "yes"))
+    rows = M.apply([row("renamed_unit", die="KV", odb_sha256=G1, signed="yes"), row("y", die="KV", odb_sha256=G2), row("z", die="KV", odb_sha256=G3),
+                    row("never_checked", die="KV", odb_sha256="4" * 64)], tmp_path)
+    assert rows[0]["grt_layer"] == "GRT layer mismatch: router layer M7 vs effective M9 (kit /k)"          # bound by sha, not by the unit name in the table
+    assert [r["grt_layer"] for r in rows[1:]] == ["", "", ""]
+    assert ("grt-layer-mismatch", rows[0]["grt_layer"]) in M.mark_classes(rows[0]) and "grt_layer" in M.MARK_COLS
+    assert M.class_fix("grt-layer-mismatch")[0] == "re-route" and M.class_fix("grt-layer-mismatch") != M.UNCLASSIFIED
+    assert (rows[0]["stage1"], rows[0]["signed"]) == ("yes", "yes")                                          # a mark, no count change
+
+
+def test_a_later_clean_row_never_clears_a_grt_layer_mismatch(tmp_path):
+    _grt_file(tmp_path, ("KV", "kv3_x", G1, "GRT-LAYER-MISMATCH", "M9", "M7", "/k", "yes"), ("KV", "kv3_x", G1, "clean", "M9", "M9", "/k", "yes"))
+    assert M.apply([row("x", die="KV", odb_sha256=G1)], tmp_path)[0]["grt_layer"].startswith("GRT layer mismatch")
+
+
+def test_grt_layer_malformed_rows_are_reported_not_dropped_silently(tmp_path, capsys):
+    _grt_file(tmp_path, ("KV", "kv3_x", "not-a-sha", "GRT-LAYER-MISMATCH", "M9", "M7", "/k", "yes"), ("KV", "short"), ("KV", "kv3_y", G2, "BOGUS", "M9", "M9", "/k", "yes"),
+              ("KV", "ok", G1, "GRT-LAYER-MISMATCH", "M9", "M7", "/k", "yes"))
+    assert list(M.grt_layer_read(tmp_path)) == [G1]
+    err = capsys.readouterr().err
+    assert "3 malformed row(s) skipped" in err and "GRT-LAYER-FINDINGS.tsv:2" in err
+
+
+def test_an_old_stack_unit_is_not_marked_twice_by_the_grt_layer_mark(tmp_path):
+    """COORD: the 363 counted M8-top-layer databases keep the old-stack mark; the router-layer mark must not double it"""
+    lanes_dir(tmp_path, OLD_STACK="%s\tu\tx\tM11\n" % G1)
+    _grt_file(tmp_path, ("KV", "kv3_x", G1, "GRT-LAYER-MISMATCH", "M11", "M9", "/k", "yes"))
+    r = M.apply([row("x", die="KV", odb_sha256=G1)], tmp_path)[0]
+    assert r["old_stack"] == "yes" and r["grt_layer"] == ""
