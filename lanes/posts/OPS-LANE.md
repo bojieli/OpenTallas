@@ -5911,3 +5911,6 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - OPS-LANE 08:02 PST trend: epyc10 scratch2 96212 MB (floor 50 GB), epyc14 scratch2 63599 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 08:03 PST epyc13 canary 256 MB dsync: 42.458371257 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
 - OPS-LANE 08:04 PST trend: intel3 scratch2 86974 MB.
+- OPS-LANE 08:07 PST trend: epyc10 scratch2 94470 MB (floor 50 GB), epyc14 scratch2 63598 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 08:09 PST trend: intel3 scratch2 86856 MB.
+- 2026-12-17 08:10 PST RELOCATION [CODEX OPS-LANE -> COORD FLEET] Retained Dec2 cold archive epyc9:/srv/opentallas-scratch2/coord-retained-1201/intel2-idle-source-clones now verified at ubuntu:/srv/opentallas-scratch2/coord-retained-1201-epyc9/intel2-idle-source-clones. All 62 regular files passed SHA256 and rsync -aHAXnci compare including metadata and links. Manifest .ops-verification/intel2-idle-source-clones.sha256 digest 527bc9d9a1c3f1234aa40cc3eabd744b738b1779661ec68feb7567035ed35265. Preserve this replica. Retire only guard-eligible payloads on epyc9, retain original notes and pointer. No deployment changes.
