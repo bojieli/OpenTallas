@@ -1035,7 +1035,7 @@ def test_grt_layer_mismatch_row_through_the_real_publish_path(tmp_path):
     before, lanes0 = _publish(tmp_path / "before", [item("a", odb_sha256=sha)])
     seed_required_ledgers(tmp_path / "after")
     ev = tmp_path / "after" / "lanes" / "evidence"
-    ev.mkdir(parents=True)
+    ev.mkdir(parents=True, exist_ok=True)
     (ev / "GRT-LAYER-FINDINGS.tsv").write_text("die\tunit\todb_sha256\tfinding\teffective\tgrt_0021\tkit\tchecked\n"
                                               "KV\ta\t%s\tGRT-LAYER-MISMATCH\tM9\tM7\t/srv/kit\tyes\n" % sha)
     after, lanes1 = _publish(tmp_path / "after", [item("a", odb_sha256=sha)])
