@@ -1070,3 +1070,4 @@ epyc10:/srv/opentallas-scratch2/claude/QC-DRC-REPAIR2/eol1217/qfd_dv_s8_station_
 epyc8:/srv/opentallas-scratch2/claude/QC-DRC-REPAIR2/eol1217	HOLD	Codex private canary, never export 	2026-12-17
 epyc8:/srv/opentallas-scratch2/claude/QC-DRC-REPAIR2/eol1217/qfd_dv_s8_station_tail1_h16_n9_s11_bt3	HOLD	Codex private canary, never export 	2026-12-17
 epyc8:/srv/opentallas-scratch2/claude/QC-DRC-REPAIR2/eol1217/qfd_dv_s8_station_tail1_h17_n9_s10_bt3	HOLD	private controls only 	2026-12-17
+epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t2/attempt_3/gen/ot_s81sl_leaf__t2/stage1/	HOLD	KNOWN-DEFECT[C-MERGED-DRC]: ot_s81sl_leaf__t2: full merged-layout DRC of its own DEF FAILS (4 new markers at hard cores {'M4.S.5': 4}; landing check: 0 parent shapes on a macro pin of another net; 0 macro pins whose net never reaches the real pin metal; route DRC only saw the macro abstracts); MERGED-DRC 2026-12-17	2026-12-17
