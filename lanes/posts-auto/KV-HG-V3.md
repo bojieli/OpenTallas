@@ -1,0 +1,1 @@
+- 2026-12-16 18:09 PST DONE [KV-HG-V3] ot-run oth-ubuntu-3207789-1797472949 on civil-redfish: rc=0 after 414 s, ended 02:09:21, log /srv/opentallas-scratch3/claude/KV-HG-V3/otrun_bind.out, cmd: --priority die --hosts epyc10 --mem 64 --threads 16 --disk 15 --dir /srv/opentallas-scratch3/claude/KV-HG-V3 -- bash /srv/opentallas-scratch
