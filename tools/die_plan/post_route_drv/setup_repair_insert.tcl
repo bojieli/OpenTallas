@@ -83,11 +83,27 @@ namespace eval ::s2s {
     puts "OT_SETUPREP GRT refresh: global_route re-run on M2-$top before repair_timing -setup"
     return 1
   }
+  # Pin swaps can leave the change tables empty. Use Tcl lists so names with
+  # whitespace and bus indices compare exactly. A change of traversal order
+  # only costs an extra route. Failure to take either snapshot does the same.
+  proc wiring {blk} {
+    set state ""
+    foreach net [$blk getNets] {
+      set pins {}
+      foreach it [$net getITerms] {
+        lappend pins [[$it getInst] getName] [[$it getMTerm] getName]
+      }
+      set ports {}
+      foreach bt [$net getBTerms] { lappend ports [$bt getName] }
+      append state [list [$net getName] $pins $ports] "\n"
+    }
+    return $state
+  }
   proc snapshot {} {
     set d [dict create]
     foreach i [[ord::get_db_block] getInsts] {
       set bb [$i getBBox]
-      dict set d [$i getName] [list [[$i getMaster] getName] [$bb xMin] [$bb yMin]]
+      dict set d [$i getName] [list [[$i getMaster] getName] [$bb xMin] [$bb yMin] [$i getOrient]]
     }
     return $d
   }
@@ -111,6 +127,7 @@ if {![::s2s::env S2S_KEEP_FILLER 0]} {
   }
 }
 set before [::s2s::snapshot]
+set s2s_have_wiring [expr {![catch {::s2s::wiring $blk} s2s_wiring]}]
 # COORD 12-09: the session times with the sign-off's own parasitics, not the placement estimate (gap 63..121 ps, spread 58 ps on
 # qkd_hr_core_tx): OpenRCX extraction of this routed database with the platform rules, as the sign-off session does (session.tcl:
 # setRC.tcl, extract_parasitics -ext_model_file rcx_patterns.rules).  S2S_RCX=0 falls back to the placement estimate.
@@ -248,3 +265,9 @@ dict for {name v} $before { if {![dict exists $after $name]} { puts $rep "$name\
 close $out; close $rep
 puts "OT_SETUPREP supply pins connected on new or resized cells: $supply_pins"
 puts "OT_HEI inserted $n_new new, $n_sized resized, $n_moved moved cells by setup repair ($n_vt of them changed VT), removed $removed filler cells (setup_repair_insert)"
+
+if {$k == 0 && $before eq $after && $s2s_have_wiring &&
+    ![catch {::s2s::wiring $blk} s2s_final_wiring] && $s2s_wiring eq $s2s_final_wiring} {
+  puts "OT_SETUPREP placement and connectivity unchanged"
+}
+unset -nocomplain s2s_wiring s2s_final_wiring

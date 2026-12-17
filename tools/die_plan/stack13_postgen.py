@@ -5,7 +5,7 @@ inert.  The wave runs this, from rt/current on the kit's host, right after gen:
 
   stack13_postgen.py KIT --plan P --type T [--max-layer M9] [--runner RUN_KIT_SH] [--plan-opt-in]
 
-  - KIT already carries stack13_kit.json (the generator applied stack13): PRESENT, nothing changed; the checks below still run.
+  - KIT already carries stack13_kit.json (the generator applied stack13): PRESENT after checks, or PATCHED for an explicitly requested M9 signal cap.
   - otherwise stack13.patch(KIT, the plan's taps of T, MAX) with the kit's plan_pins.json: PATCHED.
   - checks (both): config.mk MAX_ROUTING_LAYER = the stack13 record's; signoff.m9_reservation_check PASS; kit_m9_cap_check: a
     MAX_ROUTING_LAYER below M9 fails unless MAX itself was asked below M9; an OT_CONS_SIGNAL_MAX below M9 fails only when the plan sets
@@ -26,6 +26,7 @@ import os
 import re
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -90,26 +91,36 @@ def _backup(kit, names):
     b = kit / BACKUP
     if b.is_dir():                                       # an earlier run died mid-patch: its backup is the only pristine copy; put it back first
         _restore(kit, names, sorted(p.name for p in b.iterdir()))
-    b.mkdir()
     had = []
-    for n in list(names) + list(PATCH_NEW):
-        if (kit / n).is_file():
-            shutil.copy2(kit / n, b / n)
-            had.append(n)
+    # Only a complete snapshot may be used for automatic recovery.
+    with tempfile.TemporaryDirectory(dir=kit, prefix=".stack13-save-") as d:
+        stage = Path(d) / "snapshot"
+        stage.mkdir()
+        for n in list(names) + list(PATCH_NEW):
+            if (kit / n).is_file():
+                shutil.copy2(kit / n, stage / n)
+                had.append(n)
+        os.rename(stage, b)
     return had
 
 
+def _finish_backup(kit):
+    # Detach the snapshot atomically before cleaning up its files.
+    with tempfile.TemporaryDirectory(dir=kit, prefix=".stack13-done-") as d:
+        os.rename(kit / BACKUP, Path(d) / "snapshot")
+
+
 def _restore(kit, names, had):
-    """undo a patch: files the patch created go, every backed-up one (renamed-over or not) comes back"""
-    b = kit / BACKUP
-    for n in list(names) + list(PATCH_NEW):
-        if n not in had and (kit / n).exists():
-            (kit / n).unlink()
-    for n in had:
-        if (kit / n).exists():
-            (kit / n).unlink()
-        os.replace(b / n, kit / n)
-    shutil.rmtree(b, ignore_errors=True)
+    """Keep the entire snapshot until every replacement has succeeded."""
+    with tempfile.TemporaryDirectory(dir=kit, prefix=".stack13-restore-") as d:
+        for n in had:
+            shutil.copy2(kit / BACKUP / n, Path(d) / n)
+        for n in had:
+            os.replace(Path(d) / n, kit / n)
+        for n in list(names) + list(PATCH_NEW):
+            if n not in had and (kit / n).exists():
+                (kit / n).unlink()
+    _finish_backup(kit)
 
 
 def checks(kit, asked_max, layer_budget=None, runner=None):
@@ -242,7 +253,20 @@ def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None
             _restore(kit, names0, sorted(p.name for p in (kit / BACKUP).iterdir()))
         except OSError as exc:
             return _error(f"an earlier run's backup could not be restored: {exc}")
-    if (kit / "stack13_kit.json").is_file():
+    present = (kit / "stack13_kit.json").is_file()
+    # The generator can finish the layer stack before it emits a clamped
+    # cons cap. Repair only the explicit request, never a resumed check_only.
+    target = min((max_layer, cons_request), key=_n) if cons_request else None
+    lift = target and _n(target) >= 9
+    if lift:
+        cfg = (kit / "config.mk").read_text()
+        assignments = re.findall(r"(?m)^[ \t]*(?:override[ \t]+)?(?:export[ \t]+)?OT_CONS_SIGNAL_MAX[ \t]*[:?+]?=.*$", cfg)
+        if len(assignments) > 1:
+            return _write(kit, dict(verdict="FAIL", reason="ambiguous OT_CONS_SIGNAL_MAX assignments"))
+    if present and lift:
+        current = stack13.config_ceiling((kit / "config.mk").read_text())["cons_signal_max"]
+        lift = current and _n(current) < _n(target)
+    if present and not lift:
         try:
             bad, out = checks(kit, max_layer, layer_budget, runner)
         except Exception as exc:
@@ -252,18 +276,25 @@ def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None
         _receipt(kit, ceil)
         return _write(kit, dict(out, verdict="PRESENT", reason=f"the generator applied stack13 ({via}); checks pass"))
     names = PATCH_FILES + tuple(sorted(p.name for p in stack13.FILES.glob("stack13.*")))
+    if (kit / "cons_kit.json").is_file():
+        names += ("cons_kit.json",)
     try:
         had = _backup(kit, names)
     except OSError as exc:
         return _error(f"cannot back up the kit before the patch: {exc}")
     try:
-        if taps is None:
-            if not tn:
-                raise ValueError("no --type: the die clock tap pads cannot be listed")
-            taps = stack13.taps_of(P, tn)
-        rec = stack13.patch(kit, taps, max_layer)
-        if cons_request and _n(cons_request) >= 9 and stack13.lift_cons_signal_max(kit, max_layer):
-            rec = dict(rec, cons_signal_max_lifted=f"OT_CONS_SIGNAL_MAX -> {max_layer} (the cons row asked {cons_request})")
+        if present:
+            rec = json.loads((kit / "stack13_kit.json").read_text())
+        else:
+            if taps is None:
+                if not tn:
+                    raise ValueError("no --type: the die clock tap pads cannot be listed")
+                taps = stack13.taps_of(P, tn)
+            rec = stack13.patch(kit, taps, max_layer)
+        if lift and stack13.lift_cons_signal_max(kit, target):
+            if stack13.config_ceiling((kit / "config.mk").read_text())["effective"] != target:
+                raise ValueError(f"cons conversion did not reach {target}")
+            rec = dict(rec, cons_signal_max_lifted=f"OT_CONS_SIGNAL_MAX -> {target} (the cons row asked {cons_request})")
         out = dict(die_reservation_removed=rec.get("die_reservation_removed"), clock_taps=rec.get("clock_taps"),
                    reset_pin_pads=rec.get("reset_pin_pads"), cons_signal_max_lifted=rec.get("cons_signal_max_lifted"))
         if not (kit / "stack13_kit.json").is_file():
@@ -278,7 +309,7 @@ def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None
     if bad:
         _restore(kit, names, had)
         return _write(kit, dict(out, verdict="FAIL", reason=f"stack13 patched kit ({via}) fails: " + "; ".join(bad) + "; kit restored"))
-    shutil.rmtree(kit / BACKUP, ignore_errors=True)
+    _finish_backup(kit)
     _receipt(kit, ceil)
     return _write(kit, dict(out, verdict="PATCHED", reason=f"stack13 applied after gen ({via}); checks pass"))
 

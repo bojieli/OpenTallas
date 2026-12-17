@@ -124,7 +124,7 @@ def _cls(why):
     """refusal reason -> short class for the per-pass histogram"""
     w = why or ""
     for k, pat in (("kit-scope", "kit-scope:"), ("local-live", "running process or container uses"), ("fleet-live", "another host"), ("fleet-list-stale", "fleet live list"),
-                   ("docker-no-answer", "docker did not answer"), ("recent-write", "written in the last"), ("scan-unfinished", "recent-write scan"), ("scan-unfinished", "keep-marker scan"),
+                   ("docker-no-answer", "docker did not answer"), ("recent-write", "written in the last"), ("recent-write", "copied, restored or relinked"), ("scan-unfinished", "recent-write scan"), ("scan-unfinished", "keep-marker scan"),
                    ("sealed", "sealed"), ("keep", "keep marker"), ("spool", "spool"), ("symlink", "symlink"), ("shallow", "too shallow")):
         if pat in w:
             return k
@@ -197,6 +197,12 @@ def marker_below(cp, now, depth=4, cap_s=None, stats=None):
     return None
 
 
+def lane_post_guard_active():
+    """FLEET-FIX 12-17: lane_post_recent reads ~/coord/lanes/posts, which exists on the HUB only; on a build host the 24 h lane-post protection is a no-op
+    (the 12-17 05:08Z epyc7 deletion of SIGN-QC-HEAD-R2/handoff_stage2_freeze was protected by it on the hub and by nothing on epyc7).  run() says so loudly."""
+    return os.path.isdir(os.path.expanduser("~/coord/lanes/posts"))
+
+
 def lane_post_recent(lane, hours=24):
     """hub only (the posts dir exists): a lane with a post written in the last `hours` is not swept"""
     pp = os.path.expanduser("~/coord/lanes/posts/%s.md" % lane)
@@ -223,6 +229,14 @@ def run(a):
     why_n = {}                           # refusal reasons of this pass by class (over-protection and "cannot tell" passes must be visible)
     scan = {"dirs": 0, "markers": 0, "max_dirs": 0}      # R-90 12-16: how much work the marker walk cost this pass, and the worst single entry
     free0 = {r: free_gb(r) for r in roots}
+    post_guard = lane_post_guard_active()
+    if not post_guard:
+        print("OT-SWEEP WARNING: the lane-post protection (a lane with a hub post < 24 h is not swept) is INACTIVE on this host (no ~/coord/lanes/posts): "
+              "only .ot-keep-until leases, live processes and the recent-write rule (mtime 15 min; copied data 180 min) protect a lane's data here", file=sys.stderr, flush=True)
+    recent_mode = G.recent_guard_mode()
+    if recent_mode != "mtime+ctime":
+        print("OT-SWEEP WARNING: the recent-write guard runs MTIME-ONLY (OT_GUARD_RECENT_CTIME=0): data copied or restored with its original mtimes "
+              "(cp -p, rsync -a, tar x, hard links) reads as idle and can be deleted at the next pass", file=sys.stderr, flush=True)
     for r in roots:
         for lane in sorted(os.listdir(r)):
             lp = os.path.join(r, lane)
@@ -306,7 +320,8 @@ def run(a):
                 pass
     freed = round(sum(free_gb(r) - free0[r] for r in {os.path.realpath(x): x for x in roots}.values()), 1)
     s = {"t": int(time.time()), "summary": True, "applied": bool(a.apply), "freed_gb": freed, **tot, "seconds": int(time.time() - t0), "refused_why": why_n,
-         "marker_scan": scan}
+         "marker_scan": scan, "lane_post_guard": "active" if post_guard else "INACTIVE (no ~/coord/lanes/posts on this host)",
+         "recent_guard": recent_mode}
     if a.apply:
         G.log_liveness({"t": s["t"], "host": G.self_alias(), "tool": "ot-sweep", "summary": True, **tot, "refused_why": why_n, "marker_scan": scan, "seconds": s["seconds"]},
                        path=os.environ.get("OT_LIVENESS_LOG") or (G.LIVENESS_LOG if any(r.startswith("/srv/") for r in roots) else None) or os.devnull)

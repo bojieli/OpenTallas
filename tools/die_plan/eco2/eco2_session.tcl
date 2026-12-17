@@ -74,11 +74,17 @@ read_db $::env(OT_ECO2_ODB)
 # pad_keepout.tcl from OT_PAD_KEEPOUT_TCL, else the kit's /work copy, else beside this file (eco2_run.sh / eco2.py copy it) or one up
 foreach c [list [env_or OT_PAD_KEEPOUT_TCL ""] /work/pad_keepout.tcl [file join [file dirname [info script]] pad_keepout.tcl] \
                [file join [file dirname [info script]] .. pad_keepout.tcl]] {
-  if {$c ne "" && [file exists $c]} { source $c; break }
+  if {$c ne "" && [file exists $c]} { unset -nocomplain ::ot_pad_keepout_version; source $c
+    if {[info exists ::ot_pad_keepout_version] && $::ot_pad_keepout_version >= 2} break }   ;# review-177 M1: an older copy -> next candidate
 }
 proc ot_eco2_pad {step} {
-  if {[llength [info procs ot_pad_eco_$step]]} { return [ot_pad_eco_$step eco2] }
+  if {[ot_pad_eco_file_ok]} { return [ot_pad_eco_$step eco2] }
   return [ot_pad_eco_nofile $step eco2]
+}
+# review-177 M1: a pad_keepout.tcl counts only at ::ot_pad_keepout_version >= 2 (its ot_pad_eco_end drops tagged leftovers); an older copy
+# (a kit's /work copy from #168: begin / end without the drop) is treated like a missing file, so the fallback below decides.
+proc ot_pad_eco_file_ok {} {
+  expr {[info exists ::ot_pad_keepout_version] && $::ot_pad_keepout_version >= 2 && [llength [info procs ot_pad_eco_begin]] && [llength [info procs ot_pad_eco_end]]}
 }
 # S81-LEAF-OVF N3 (same proc in hold_eco.tcl, eco_drt_guard.tcl, eco_reroute.tcl): no pad_keepout.tcl reachable.  FAIL CLOSED: a block
 # that wants the keepout (OT_PAD_KEEPOUT_ROUTE) or already holds tagged keepouts is refused at begin, before anything is routed or

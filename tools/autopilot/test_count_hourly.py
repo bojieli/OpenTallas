@@ -33,6 +33,7 @@ def env(tmp_path, monkeypatch):
     monkeypatch.delenv(CH.hub_coord.FLOOR_ENV, raising=False)
     for name in CH.hub_coord.REQUIRED_LEDGERS:
         f = tmp_path / "lanes" / name
+        f.parent.mkdir(parents=True, exist_ok=True)
         if not f.exists():
             f.write_text("# seeded by the test: %s\n" % name)
     monkeypatch.setattr(CH, "COORD", tmp_path)
