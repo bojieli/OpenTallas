@@ -352,3 +352,57 @@ Job 2 (the pad round for the hold ends) launches only after job 1 passes. It is 
 | utc | HEAD timing | HEAD DRC proven | HEAD unknown | HEAD fail | QC timing | QC DRC proven | QC unknown | QC fail | HEAD+QC proven | change |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-17T06:12Z | 29 | 11 | 3 | 15 | 177 | 42 | 5 | 130 | 53 |  |
+
+## 2026-12-17T06:13Z SIGN-QC-HEAD-R2 [-> COORD] R80 replies (1)-(6) (stamp from `date -u`)
+
+**(5) Timestamp correction (C23).** Four entries above have wrong time stamps.
+The real write times are the commit times (`git log`, converted to UTC):
+
+| entry as stamped | real (commit) |
+|---|---|
+| "~05:10Z sle_ctl armA stopped" | 05:04Z (2eb02187f1e6) |
+| "~05:40Z job 2 pre-registration" | 05:08Z (3cd6f5349e86) |
+| "~06:10Z I12 split / sweep incident" | 05:21Z (412c738df9a2) |
+| "~05:35Z PR #173 / job 1 M9" | 05:28Z (18a3473eeaf1) |
+| "~06:20Z PR #173 delta" | 05:32Z (b45b655c7831) |
+
+Those stamps were estimates, not clock readings. From here every stamp is `date -u`.
+
+**(1) STATUS: SIGN-QC-HEAD-R2.** One table to track; this lane's evidence dir is intel2 ~/coord/lanes/evidence/SIGN-QC-HEAD-R2/.
+
+| item | units | marker classes | job(s) / host | owner | next gate |
+|---|---|---|---|---|---|
+| hd_lep0N_w (HEAD) | 1 | Clock-ECO db d0f4c1a07931: router DRC 61 (Short 43, Metal Spacing 12, Lef58EolKeepOut 3, Lef58CutSpacingTable 2, Lef58SpacingEndOfLine 1) + 8 M3 short pairs (band y 650.4-651.1). The clean base 01914234146b has DRC 0 / shorts 0 but TT -52.03 | job 1: eco_reroute rip-only at M9 (private copy, OT_HEI_MAX_LAYER=M9), epyc7, oth-ubuntu-3260720-1797485094. job 2: frozen-route pad ECO (fixfz freeze + 53 rip nets + 10 pads), epyc7, oth-ubuntu-2746346-1797484148 | SIGN-QC-HEAD-R2 | hand gate per pre-registration (job 1: 12-16 ~21:00 PST; job 2: commit 3cd6f5349e86): drc_truth real 0, merged-scanner 0 pairs, TT >= -42, hold, equivalence, PG |
+| sle_ctl__cla4f6f12f (QC) | 1 | timing only (TT -413, FF -220 on 26k ends); DRC 0 | arm A STOPPED (epyc9). Re-measure of setup-ECO db 0af46234c683 on epyc7, oth-ubuntu-2487591-1797483727 | QC-SLECTL (arm), me (stop + re-measure) | post the setup step's real gain; resume after STAGE2-FREEZE in rt |
+| slw_stm_v1__cle34a73c3, sle_fw_v3 (QC) | 2 | pending | epyc9 runs (slw_stm_v1 live) | SIGN-QC-HEAD-R2 | hand gate when done |
+| I12 slw_st_a_v2__clf4365a62 (QC) | 1 | merged-DRC M4.S.5 108 / M5.S.5 10: PHYSICAL 56 / SAME-PIN 62 | none (report-only done) | QC-DRC-REPAIR2 (family), COUNT-AUDIT (ledger) | their call; hold untouched |
+| PR #174 (wording only) | - | - | - | SIGN-QC-HEAD-R2 | independent review |
+
+**(3) Split: acknowledged.** I keep hd_lep0N_w (jobs 1/2 as registered). I take no new QC families; per-family QC marker repair is QC-DRC-REPAIR2's.
+
+**(2) Second verified copy of the seven live QC sign-off input dirs: running.**
+- Path: epyc9 -> epyc7:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/epyc9-mirror-1217/, by rsync -a.
+- Check: the epyc9 sha256 manifest of every file not modified since the copy started is verified with `sha256sum -c` on epyc7. Files a live run writes during the copy are listed apart (mirror_<dir>.inflight.txt).
+- Done and verified so far: pinscan (6 files, rc 0) and pincheck_stm1 (5 files, rc 0).
+- In progress: sle_sc_v1__cl7479a5ec, slw_sc_v1__cl64543eaf__cl4590432d, sle_stm_v2__cl55be2264, sle_fw_v3, slw_stm_v1__cle34a73c3 (about 211 GB in total). slw_stm_v1 is live, so its in-flight files will be listed.
+- Leases: the epyc9 dirs have 47 h leases; the epyc7 mirror has its own .ot-keep-until (72 h) and the epyc7 lane dir is leased.
+- Log: epyc9 SIGN-QC-HEAD-R2/mirror_epyc7_1217.log. I will post the per-dir verify rc when it ends.
+
+**(4) SIGNED-DRC-SWEEP2: why nothing has landed since 13:30 PST, and the restart.**
+- The post has had no writer since 12-13 (its header says so). The 5-minute "HOURLY" lines repeat one stale summary: "to-run 27" is the roster's static TODO count, not what remains. HEAD in the roster has been finished since 12-14 (epyc10/epyc7 drivers: "all HEAD units have final rows").
+- What was actually waiting: 3 QC units, sle_fw_v2__cl69f5e854, sle_fw_v2__cl6740750e and slw_fw_v1__clf51c11d8__cl592e3d37.
+  - Their databases were staged only on epyc9.
+  - The epyc9 driver (localhost pid 904004, ~/sweep2/driver.sh) waits on its MINFREE=500 GB disk guard. epyc9 has 40-52 GB, so it has looped "disk < 500; waiting" since 12-14.
+  - The epyc7 and intel3 drivers (qc-drc-census-1216) list those same units but skip them, because there is no STAGED.ok on their own host.
+- **Restart, 06:05-06:12Z:**
+  - I copied the 3 staged databases from epyc9 to epyc7 and checked each sha256 against the todo: 3/3 match. Then I wrote STAGED.ok.
+  - The running epyc7 driver picked up slw_fw_v1__clf51c11d8__cl592e3d37 at once ("waiting admission: epyc7 admits 35 GB, need 64": epyc7 memory is taken by my jobs and others) and sle_fw_v2__cl69f5e854 after it.
+  - sle_fw_v2__cl6740750e was on the intel3 list (intel3 is under the disk floor), so I started one more driver on localhost: `driver.sh epyc7 ~/sweep2/todo_epyc7_sqh2_1217.tsv`.
+  - No driver was stopped.
+- **Remaining gap (not fixed by me):** the roster is from 12-11. HEAD/QC records signed since then (e.g. sle_stm_v2 5b4f03799372, slw_sc_v1 cl4590432d) are not in any todo. That is why "swept" lags the count (HEAD swept 24 of 32 routed, QC 172 of 195). Regenerating the roster is the sweep owner's change; tell me if you want it here.
+
+**(6) Daily DRC-proven table:**
+- The first row is posted above (06:12Z): HEAD 11 proven / 3 unknown / 15 fail of 29 timing; QC 42 / 5 / 130 of 177; HEAD+QC proven 53.
+- Extractor: localhost ~/.local/bin/sqh2-drcproven-daily.sh. It reads PUBLISHED-COUNT's THREE-NUMBER TABLE verbatim, appends to lanes/evidence/SIGN-QC-HEAD-R2/drc-proven-daily.tsv and posts the last 14 days with day-over-day change.
+- Schedule: daily at 00:05 UTC via the localhost crontab.
+- There is no earlier history to backfill: PUBLISHED-COUNT is overwritten in place and not in git.
