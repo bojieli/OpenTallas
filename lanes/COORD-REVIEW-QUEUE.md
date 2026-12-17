@@ -194872,3 +194872,4 @@ EXTRACTED scoped r56 private e10 attempt1 elab + R8 exact 5964/5964. 439 collect
 - 2026-12-17 03:19 PST FLEET load table: 2026-12-17T11:19:40Z | intel2 40.76/112 790GB MemAvailable, disk 90% used | epyc7 140.84/96 69GB MemAvailable, disk 91% used | epyc8 190.35/96 73GB MemAvailable, disk 99% used | epyc9 32.85/96 806GB MemAvailable, disk 99% used | epyc10 108.23/96 331GB MemAvailable, disk 99% used | epyc13 87.18/96 147GB MemAvailable, disk 94% used | epyc14 61.65/96 682GB MemAvailable, disk 99% used | intel3 118.73/112 388GB MemAvailable, disk 96% used
 - 2026-12-17 03:20 PST FLEET epyc8 disk 03:20 PST: 99% used, 124 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 03:20 PST FLEET epyc14 scratch2 free 127 GB (< 150): fleet floor alarm
+- OPS-LANE 03:20 PST epyc13 canary 256 MB dsync: 12.218130380 s
