@@ -192410,3 +192410,122 @@ P11's layers: M3 30, M5 20, M7 11, M9 10.
 - OPS-LANE 22:55 PST trend: epyc10 scratch2 390927 MB (floor 50 GB), epyc14 scratch2 132643 MB (floor 150 GB).
 - 2026-12-16 22:55 PST DIED [SIGNED-DRC-SWEEP2] ot-run oth-ubuntu-1973243-1797488614 on mighty-parakeet: rc=1 after 1940 s, ended 06:55:48, log /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/sle_ctl__cla4f6f12f/run.log, cmd: --die --mem 64 --threads 8 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/sle_ctl__cla4f6f12f -- python3 -I /srv/ope | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: DRC_TRUTH markers 1864 class_a 1454 class_b 0 real 27 odb e27a4a4b9636 | evidence=./run.log: ot-run: -> epyc13 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/60e5b55f5738 (current; TOOLSTALE reference for the whole run) ./run.log: ot-heavy: admitted on mighty-parakeet as oth-ubuntu-1973243-1797488614 after 0 s ./run.log: ot-hea
 - 2026-12-16 22:55 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797490551 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
+# DIE-GEOM-MEASURE 2026-12-17 (Sonnet, read-only COORD lane)
+Labels: EXTRACTED = read from a named file (path + sha) by a script run read-only (`nice`, python3 -I, json.load only) on the host named; ESTIMATE = my arithmetic or a post's claim not re-read. Nothing was stopped, killed, written or copied on any host except my own /tmp/dg_*.py scripts (removed at the end). No repo extract was needed.
+## 0. Bottom line
+- The S81 die the launcher AND the counter use is formG2g: **33030.72 x 25980.48 um = 33.0307 x 25.9805 mm** (EXTRACTED). That is 0.969 mm under the 34 mm width ceiling and 2.020 mm under the 28 mm height ceiling. The 34.24032 mm figure in R77/R80 is a DIFFERENT plan lineage (q6c, sha 3f554b071d84, die 34240.32 x 25980.48), 1209.60 um wider (EXTRACTED), that neither the launcher nor the counter reads.
+- KV: the counter's plan (C5, sha 8357b39a47656d5b) is **19077.12 x 27043.2 um = 19.077 x 27.043 mm** (EXTRACTED), margin 6.923 mm in width and 5.957 mm in height inside 26 x 33. The 12-13 numbers are unchanged. The launcher still points at a different KV plan (REFLOOR-KV, 11404.8 x 27043.2 um, 1080-wide pv).
+- HEAD 17712.00 x 17737.92 um, QC 31216.32 x 25643.52 um (EXTRACTED; no ceiling recorded for either, "as planned").
+- KV clock-cell-to-tap reach: the only proto is still the 12-13 one (plan f9, not C5). I recomputed it: the 12-13 numbers reproduce exactly. No proto exists on the current C5 plan.
+## 1. S81
+### 1.1 Plan files and which one is live (EXTRACTED)
+| copy | size B | sha256 (first 16) | where | read by |
+|---|---|---|---|---|
+| plan_s81_formG2g_nonsvc_1203.json | 292,960,720 | 33aebeb712b43bdd | epyc7/epyc8/epyc13 /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/die_plan/s81/ (hardlinked: 5/9/3 links, mtime 12-03 18:34, read-only) | **launcher** (autopilot/kit_wave.json dies.s81.plan, file mtime 12-16 06:47) AND **counter** (lanes/SLOT-OUTLINES.tsv, 475 S81 rows, same path) |
+| plan_of_record_33aebeb712b4.json | 292,960,720 | 33aebeb712b43bdd | epyc7 .../S81-SVC-STACK13/rs__t3_s13place/ (12-16 07:40) | S81-SVC-OWNER private candidates (same bytes) |
+| plan_s81_trim_die_q6c.json | 139,615,465 | 3f554b071d84ad80 | epyc13 .../S81-SVC-DSDV-LANE/q6c/ (12-12) | NOT read by launcher/counter; die lineage "q6c", die 34240.32 x 25980.48 |
+| q6d_cand.json | 139,615,185 | 90f4648d3d506214 | epyc7/epyc10/epyc13 .../S81-T9-BIND/q6d/ (12-14) | candidate, die 34240.32 x 25980.48 |
+PLAN-RECONCILE (hub posts/PLAN-RECONCILE.md) already records launch = counter for S81 (403/403 partition-type rows equal). I did not find any other copy of formG2g with a different sha on epyc7/8/13 (epyc14 and intel3 do not hold it). Hosts epyc9 and the other hosts were not searched for stray copies (no full-fleet find: epyc9/10/intel3 finds timed out in earlier lanes).
+### 1.2 Die outline (EXTRACTED, partitions[] + partition_types[].outline_um, 406 partitions, 403 types)
+| plan | die.outline_um | partition max right | max top | min x / min y | width left to die edge |
+|---|---|---|---|---|---|
+| formG2g 33aebeb7 (live) | 33030.72 x 25980.48 | 32927.04 (fE0_p6_b0) | 25876.80 (lk_WN0, serdes row) | 250.56 / 103.68 | right 103.68 (seal ring), top 103.68 |
+| q6c 3f554b07 | 34240.32 x 25980.48 | 34136.64 (fE0_p6_b0) | 25876.80 | 216.00 / 103.68 | right 103.68, top 103.68 |
+| q6d_cand 90f4648d | 34240.32 x 25980.48 | 34136.64 | 25876.80 | 216.00 / 103.68 | same |
+The abutted extent (max partition edge, which is what the sum of band maxima has to equal for an abutted die) is 32927.04 (formG2g) and 34136.64 (q6c). I did not compute a per-band sum (no plan band table exists; the plan has no bands, only partitions): ESTIMATE that the band sums equal the max-right extent because every column is flush; verified only for the 4320 extremes above.
+Margins vs ceiling 34 x 28 (advisory; S81 may exceed reticle, owner 12-07/12-12):
+- formG2g: width 33.0307 -> margin **+0.9693 mm**; height 25.9805 -> margin **+2.0195 mm**.
+- q6c lineage: width 34.2403 -> **-0.2403 mm over**; height +2.0195 mm.
+- Difference q6c minus formG2g: +1209.60 um in width, 0 in height. (Cause: the q6 lineage added width steps; the serdes row shows WN3's east edge 11940.48 -> 12121.92 (+181.44) and lk_EN0's west edge 24122.88 -> 25332.48 (+1209.60); I did not attribute the full 1209.60 to named types.)
+- R80/Codex "33.90 x 26.53" is the 12-09 t41 candidate (+146.88 width on an earlier base, KV-AREA-style row from DIE-S81-KV 12-09 17:24): a third lineage; no plan file of it was read here (post claim, ESTIMATE).
+- R80/Codex "34.57296 x 26.300" is DIE-S81-KV's disjoint-cut composition (sum of x deltas +332.64, y deltas +319.68 on q6): ESTIMATE, upper bound, from a post.
+So the answer to R80 "S81 width 34.24 mm vs 34 mm": true only for q6c/q6d lineage. For the plan the counted records and launcher use it is 33.03 mm; the over-width appears only if the grown q6 lineage is adopted as the die plan. COORD must say which is the die plan before any width judgement (PLAN-RECONCILE said the same on 12-15).
+### 1.3 Growth arms and what each adds (against formG2g unless noted)
+| arm | adds to width | adds to height | evidence | die-level cost |
+|---|---|---|---|---|
+| svc rs__t4_att +120.96 um (7 row cuts x 17.28) | 0 | 0 (lands in an existing 129.6 um gap, 8.64 um left) | S81-SVC-OWNER-1217.md section D (EXTRACTED there from plan 33aebeb7; I did not re-run its scripts) | none; plan row OUTLINE MISMATCH owed |
+| svc rs__t5_att +181.44 (3 rows; 120.96 for 2) | 0 | +181.44 (flush-top, column of 16 partitions moves) | same, section A | 33 broken seam pairs, 51,158 port bits: rejected by the lane |
+| pvso_entry__t1 arm G +423.36 (2877.12 -> 3300.48 tall, running intel3 -3319573, plan 29ae52f6cdc2d22d) | 0 | +423.36 if seated (flush-top like t5_att): 25980.48 -> 26403.84 um, margin to 28 mm 1.596 mm (ESTIMATE) | S81-SVC-OWNER-1217.md lines 326-328 | needs a die-level push of ~16 partitions + lateral seams; lane calls arm G an in-isolation experiment, not countable |
+| t41 leaf +146.88 width (12-09, west side) | +146.88 (formG2g 33177.60: ESTIMATE; DIE-S81-KV measured 33.90 on its own base) | +0 to +0.55 mm per DIE-S81-KV (26.53 vs 25.98) | post claim, not re-read | 132 types change outline, 44 counted rebuild |
+| t29 height +69.12 / arm-2 +17.28 (q6c lineage) | 0 | +69.12 / +17.28 | post claim | 3 partitions shift |
+| t44 +138.24 x / +77.76 y (q6c lineage, DIE STEP mkrow3) | +138.24 | +77.76 -> die 34378.56 x 26058.24 (post) | post claim | 39 of 403 types change |
+| dsdv outline arms (S81-DSDV-OUTLINE: t4 XOUT arm + same-plan control) | 0 | 0 | S81-DSDV-OUTLINE.md: both arms run on formG2g at the plan-of-record outline (kit DIE_AREA 1494.72 x 1226.88 is the type, not the die) | none |
+| dsdv street/corridor widening (S81-DSDV-CHANLARGE, within a type) | 0 die | 0 die | S81-DSDV-OUTLINE.md reading; it retracts "widening is the lever" | none found at die level |
+Lane ownership: DIE-S81-KV (the die-plan lane; R80 and the BLOCKERS rows say it has no live agent); S81-SVC-OWNER carries arms t4_att/t5/pvso_t1; S81-DSDV-OUTLINE the dsdv arms.
+## 2. KV
+### 2.1 Plans (EXTRACTED)
+| plan | sha256 (first 16) | size B | where | die.outline_um | read by |
+|---|---|---|---|---|---|
+| plan_row_KV-AREA-C5.json | 8357b39a47656d5b | 53,439,825 | epyc10 .../KV-AREA/hgiland/c5land/varF8/out/.cow-upper/physical/die_plan/qwen_kvsys/plan_of_record/ (12-12 11:09; not on epyc7/8/13) | **19077.12 x 27043.2** | **counter** (SLOT-OUTLINES: 91 KV rows) |
+| plan_row_REFLOOR-KV.json | 5974a7f6a57773dd | 101,418,856 | epyc7 and epyc8 .../kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/... (12-04 13:06) | **11404.8 x 27043.2** | **launcher** (kit_wave.json dies.qwen_kvsys.plan, file mtime 12-16 06:47; 84 SLOT-OUTLINES rows) |
+The two KV plans still differ (launch vs counter), as PLAN-RECONCILE found on 12-15. I did not re-read the live kit_wave beyond its 12-16 06:47 copy on the hub.
+C5 die: 175 partitions, 93 types, max extent 19077.12 x 27043.2 (equals the die; minx/miny 0), area use 99.477% (abutted). REFLOOR: 175 partitions, 93 types, area use 99.126%.
+### 2.2 Margin vs 26 x 33 mm (reticle, KV may not exceed)
+- C5 (counter): width 19.0771 -> margin **6.9229 mm** (26.62 %); height 27.0432 -> margin **5.9568 mm** (18.05 %). Fits.
+- REFLOOR (launch): width 11.4048 -> 14.5952 mm; height same. Fits.
+- The width grew 7672.32 um from REFLOOR to C5 (pv 1080 -> 2160 wide, hub_C 2160 -> 4320, hub_Eo 1278.72 -> 3818.88, io_ft 1200.96 -> 3741.12): so "pv units now count on 2160 and hub_C is 4320" is already inside the 19.077 mm figure.
+### 2.3 Slot table (selected types, EXTRACTED; C5 = counter slot, REFLOOR = launch slot)
+| type | C5 slot | REFLOOR slot | counted/needed | note |
+|---|---|---|---|---|
+| kv3_io_cor, kv3_io_cor_v1 | 1494.72 x 1036.8 | 1278.72 x 1036.8 | 1278.72 (owner 12-12 shrink) | C5 slot is 216 um WIDER than the 1278.72 kit: the kit fits the slot with 216 um to spare; no "cannot seat". The shrink would narrow the row by 216 um; no die effect computed (ESTIMATE: only reduces) |
+| kv3_hub_Ei | 1494.72 x 1676.16 | 1278.72 x 1676.16 | 1278.72 | same |
+| kv3_hub_Eo | 3818.88 x 1676.16 | 1278.72 x 1676.16 | | |
+| kv3_hub_C | 4320.0 x 1676.16 | 2160.0 x 1676.16 | 4320 x 1676.16 (KV-HUBC.md 12-16 line 554 correction; sha d933236c on plan_hubC_seatprune.json) | counted slot = C5; matches |
+| kv3_pv, v1.. v8 (36 types) | 2160.0 x 1520.64 | 1080.0 x 1520.64 | 2160 | counted on C5; the 1080 kits (launcher) are OUTLINE-OWED |
+| kv3_pv_v1n | 4320.0 x 1520.64 | 2160.0 x 1520.64 | | |
+| kv3_io_ft / io_ft_v1 | 3741.12 / 3818.88 x 1036.8 | 1200.96 / 1278.72 | counter: "plan row unknown" | |
+| kv3_hroot (4 inst.) | 2013.12 x 838.08 | not extracted | | |
+So within the C5 plan no type's slot is smaller than its counted/needed outline for the types asked about: the R79/R80 wording ("require 1278.72 slots") is about kits built at 1278.72 against a slot that is 1494.72 in C5 and 1278.72 in REFLOOR; the real mismatch is plan-vs-launch (C5 vs REFLOOR), which makes every pv/hub_C/hub_Eo/io_ft kit built on the launch plan the wrong width for the counter (OUTLINE MISMATCH, owed-plan-row mark). I did not recheck pairwise overlaps or the 93-type C5F bind (the bind is a bind-tool result, not a plan property; KV-AREA claims 0 overlaps on C5).
+## 3. HEAD and QC (EXTRACTED)
+| die | plan (sha) | outline_um | partitions/types | max edge | area use |
+|---|---|---|---|---|---|
+| HEAD s81_head | kw45/snap_s81_head/.../prep_r18w14a_int_1130/source_plan.json (24ed59fea755d023, 9,399,777 B, epyc8/10/13) | 17712.00 x 17737.92 | 359 / 27 | 17608.32 x 17634.24 (103.68 seal margin) | 89.3 % |
+| QC qwen_compute | kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205 and ..._cland23_1209 (7180415f8a947cf4, 147,775,996 B, identical bytes; epyc8/10/13) | 31216.32 x 25643.52 | 377 / 130 | 31216.32 x 25643.52 | 97.7 % |
+The counter's QC rows read the 1205 path and the launcher reads the cland23_1209 path: same sha, so no divergence. HEAD-WEST2 (12-06) mentions a private grown West W3af at die height 18161.28 um: a private arm, not the plan of record. No ceiling is recorded for HEAD or QC ("as planned"); QC's 31.2 mm width is above a conventional 26 mm reticle and the rules file gives no limit, flagged only.
+## 4. KV clock-cell-to-tap reach
+- Only proto: epyc14 /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/kvdie/proto/clock/tree.json, 4,099,534 B, 12-13 05:57, sha256 f3d98207b0fae170..., plan f9 (70402f4b, not C5 8357b39a), meta leaf_um 600, rep_um 250, DO_NOT_COUNT. Same-size copy at .../kvdie/s13/clk/tree.json; `short/clock/tree.json` (14,244,210 B) is another arm.
+- Re-measured today from tree.json (Manhattan distance of each of 24269 taps to its node buffer's site): **24269 legs, 2599 over 405 um, max 674.412 um, median 257.24 um** (EXTRACTED, identical to BLOCKERS row KV-DIE-NOTE-TAP-LEG-REACH). Nothing changed because the file is the same.
+- No proto exists on the current counter plan (C5 8357b39a) or on the launch plan (REFLOOR); DIE-CLKSITE 12-16 reported the search for current kits was incomplete. What is missing for a current measure: a KV die kit built from C5 (die_trial with `--rep-actual-max 405` armed) with its clock/tree.json. The BLOCKERS row itself says 3 of 4 arms from the same plan already show 0 legs over 405 with the gate armed, 405 is a convention below the measured 600-750 um reach, nothing reads edges_over, so it is a forward guard only.
+## 5. One-page table
+| die | outline now (plan sha) | ceiling | margin | what pushes it | owner |
+|---|---|---|---|---|---|
+| S81 (live plan formG2g 33aebeb7) | 33.0307 x 25.9805 mm | 34 x 28 mm advisory | +0.969 mm W, +2.020 mm H | svc/pvso growth is height only: pvso_t1 arm G +0.423 (die 26.404 if seated), t5_att +0.181, t4_att 0; leaf/t44 arms +0.138..0.147 W | DIE-S81-KV (no live agent per R80); S81-SVC-OWNER |
+| S81 (q6c/q6d lineage 3f554b07/90f4648d, not live) | 34.2403 x 25.9805 mm | 34 x 28 | -0.240 mm W (over), +2.020 H | q6 width steps, +1209.60 um vs formG2g; composed estimate 34.573 x 26.300 | DIE-S81-KV; COORD to name the die plan |
+| KV counter plan C5 8357b39a | 19.0771 x 27.0432 mm | 26 x 33 (hard) | +6.923 W, +5.957 H | pv/hub_C/hub_Eo slot widening already in; io 1494.72 -> 1278.72 shrink only reduces | KV-AREA/KV lanes; launcher repoint = COORD |
+| KV launch plan REFLOOR 5974a7f6 | 11.4048 x 27.0432 mm | 26 x 33 | +14.595 W, +5.957 H | none (but 1080 pv kits mismatch the counter) | COORD (PLAN-RECONCILE) |
+| HEAD 24ed59fe | 17.7120 x 17.7379 mm | as planned | none recorded | W3af private growth 18.161 mm tall (not the plan) | HEAD lanes |
+| QC 7180415f | 31.2163 x 25.6435 mm | as planned | none recorded | none seen | QC lanes |
+| KV clock reach | proto (plan f9): 2599/24269 legs > 405, max 674.4 | 405 um convention | n/a, no current-plan proto | row KV-DIE-NOTE-TAP-LEG-REACH; forward guard | UNOWNED in BLOCKERS (this lane re-measured, no owner change) |
+## 6. Not verified
+- No per-band sum computed (plans have no band table); max-right used.
+- Other hosts (epyc9, intel3, epyc14) not searched for stray formG2g/C5/REFLOOR copies; only epyc7/8/10/13/14 were queried.
+- Kit_wave pointers read from the hub copy of 12-16 06:47; the pushed copies on epyc8/10 were not re-hashed.
+- Growth-arm numbers except the formG2g/q6c/C5/REFLOOR/HEAD/QC outlines and the tap-leg recompute are from the lane posts cited, not re-derived.
+# PR-REVIEW-188-1217 (REVIEW-182 continuing, Sonnet, independent; round 3 of the #182 line)
+PR #188, branch claude/resume-baseline-comments-1217, head 8e6ea63da664bfcce32a3efe74fd75eade556a86 (confirmed with gh). Files: tools/autopilot/kit_resume.py, test_resume_stage_local_1216.py, tools/fleet/ot_m12_hold.py, test_grt_layer_truth_1217.py. Path-limited archive (tools/autopilot, tools/fleet, physical/common_flow, tools/die_plan/*.py), deleted afterwards.
+## VERDICT: APPROVE, with two small recommended fixes (neither blocks the stage-local resume guard)
+- test_resume_stage_local_1216.py: 43 passed. Neighbour set (test_kit_resume*, test_stage1_resume, test_stage1_alias, test_flow_resume, test_resume_gate_bundle, test_resume_launch_env): 4 failed / 124 passed, the same 4 as rounds 1-2 and main (TestImageScope, test_launch_queues..., two sparse-checkout artefacts).
+- test_grt_layer_truth_1217.py: 23 passed, 1 failed (test_a_generated_kit_really_carries_a_working_ot_m12_hold): FileNotFoundError tools/die_plan/pg_macro_reach.tcl, an artefact of my path-limited checkout (non-.py file), not the PR. NOT confirmed on a full checkout.
+### (2)(3) Comment / blank lines above a knob, CRLF, bytes (adversarial, direct on config_only_stage_local; real make where noted)
+Refuse (correct): comment above knob ending in `\`; baseline line ending `\` followed by blank line, by a comment line, or directly by the knob, each in LF, CRLF and mixed LF/CRLF forms; knob's own comment ending `\` (LF, CRLF, swallowing the next line); lone CR followed by an assignment, lone CR inside a comment before an assignment; UTF-8 BOM added together with the knob; blank/comment edits inside a define body.
+Accept (all inert): `# $(eval MAX_ROUTING_LAYER = M11)` and `# $(shell ...)` lines above a knob (real make: layer stays M9, the shell command does not run: make drops whole-line comments before expansion; a comment ending in `\` is the only one that joins the next line, and that is refused); blank lines above; two or more comment lines above, with or without baseline comments; CRLF baseline plus LF knob; BOM already in the baseline; form feed or U+2028 inside a comment; tab-led comment line; lone CR at EOF after the knob (make sees value "0\r").
+No bypass found in the new comment/blank-line stripping. Note splitlines(True) in drop() splits on more separators than the regex (form feed, U+2028): the mismatch can only make a variant fail to match, never strip a make-visible line (everything stripped is a comment, blank line or plain-integer knob).
+Pre-existing from #182, still true: a knob line can be inserted mid-file or inside an existing `define ... endef` body and be ACCEPTED (stripped file equals baseline). Real make: the define variable's value then contains the knob text (`[x\nexport OT_GRT_ABORT = 0]`), i.e. a changed variable. Contrived (needs the append to land inside a define body); fix: refuse when a stripped line is not the last non-blank content of the file, or inside define.
+### (1) Rebaseline trust model
+- Behaviour: auto_plan now replaces a baseline entry on EVERY plan when the input's mtime is <= the end of its own first-reading step (+2 s); an input newer than that is never recorded (the kit test with an append at T0+250 keeps the old entry and refuses). `rebaseline` runs auto_plan and prints the config.mk sha; it adds only .kit_resume_inputs.json (checked: no resume.json, no other new file).
+- Hostile case, run: config.mk edited in place (PLACE_DENSITY = 0.99 appended) with its mtime restored (utime ns), then `kit_resume.py rebaseline`: the tampered sha is recorded (baseline == tampered sha), then a knob appended with a newer mtime: auto_plan ACCEPTS start=grt (without the earlier plan/rebaseline the same sequence is refused against the gen-time sha).
+- Assessment: not a new hole in what the guard protects. A mtime-preserved in-place edit already defeats the whole input-newer check: a plain `auto_plan` of the tampered kit (no knob at all) returns a valid start=grt (verified). The baseline refresh only makes the knob path consistent with that existing trust. But the "byte-identical to a known-unchanged file" wording now means "identical to the content that existed when mtime said unchanged", i.e. it is mtime-rooted, not an independent integrity proof. The only content-independent anchor left is the gen-time .kw_inputs.json, which a refresh overrides. Worth stating in the docs; no code change needed unless tamper resistance is a goal.
+- Stale-baseline claim: confirmed by test (config.mk edited with an old mtime before synth, plan before the append, then append: resumes at grt; same with a trailing comment). Ordering caveat in the PR text is accurate: after the append config.mk is newer than synth and cannot be recorded.
+### (4) write_finding
+- Claim: symlinked finding replaced, target untouched: TRUE for the final name (test passes; target stays "precious"). Vanished log, unstated layer and unreadable layer keep/produce findings as claimed; clean run with no file prints nothing and exits 0.
+- RECOMMENDED FIX A: the temp name is `GRT_LAYER_FINDING.json.tmp<pid>`, opened with plain open(tmp, "w") (follows symlinks, no O_EXCL). A symlink planted at that predictable name makes write_finding write the JSON INTO the symlink target. Reproduced: a pre-planted symlink GRT_LAYER_FINDING.json.tmp<pid> -> victim.txt left victim.txt overwritten with the finding JSON. Same class of bug the rename was meant to close (needs write access to the kit dir and a guessed pid). Fix: tempfile.mkstemp(dir=kit) or os.open(tmp, O_WRONLY|O_CREAT|O_EXCL|O_NOFOLLOW).
+- RECOMMENDED FIX B: when GRT_LAYER_FINDING.json is a directory, os.replace raises IsADirectoryError; the outer handler prints CHECK-ERROR and returns None (the loud finding line was already printed, but the return value says "no finding"), and the temp file GRT_LAYER_FINDING.json.tmp<pid> is left behind (reproduced). Clean up the tmp and return f in a failure.
+- Race: two concurrent writers have distinct pids so distinct temp names; last rename wins, no torn file. Not stress-tested.
+### Mutations (16, mine)
+kit_resume.py vs PR tests, killed: drop CRLF from _CONTINUED (1 red); bytes to text read (1); drop the block guard loop (1); always refresh baseline (1); never refresh (1); only j=0 variant (2); drop CR from knob line end (1); comment class allowing CR (1); drop the `(?<!\\)` lookbehind from the knob regex (1). SURVIVED: (a) drop lookbehind in the block regex: equivalent, the LINE_RE guard still refuses the same inputs; (b) remove the rebaseline hint appended to valid_why: untested, the test never asserts the message text (real small test gap). ot_m12_hold.py vs fleet tests, all killed: write in place (5 red), always remove on clean (2), clean ignores log (1), ignores layer (1), clean always True (1). First attempt of one mutation did not apply (pattern typo) and was redone; counted only the redone run.
+- OPS-LANE 22:56 PST trend: intel3 scratch2 378651 MB.
+- OPS-LANE 22:56 PST epyc13 canary 256 MB dsync: 6.292435798 s
+## 2026-12-17  t45 K4/C4 in PLACE (06:54Z, rt c239, epyc7, image ba2281ec34eb; strict bind 0 errors at 06:33Z) -- pair verified clean
+K4 vs C4 config.mk (paths normalised): differ ONLY by the PAD-KEEPOUT override block (PRE_GLOBAL_PLACE pad_gpl_pre, PRE_GLOBAL_ROUTE pad_grt_pre, POST_DETAIL_ROUTE -> ot_post_drt_prehook wrapping pad_drt_post) and line positions. Effective post-DRT chains: K4 prehook (drops tagged keepouts, saves seed) -> pad_drt_post -> post_drt_bays_chain (die_bays_off) -> ot_pad_keepout_remove; C4 prehook -> post_drt_bays_chain. die_bays_off runs in both. K4 pad_grt_pre = pad_keepout.tcl, ot_pad_keepout, then hold_repair_pre.tcl; NO m9stack (stack13 kit; m9apply SKIPs on c239). Survival check: GRT "laid" == prehook "removed" (post-DRT remove should report 0).
+vs COUNTED t45 kit (C4 vs intel2 LEAF-REFUSED/gD): 14 differing lines = generator-default drift (DETAIL_PLACEMENT max_displacement {1443 1357} -> {400 400} + OT_DPL_WINDOW_FULL; OT_GPL_HPWL_RATIO 1.5 -> 1.3) and the stack form (stack13 TECH_LEF/KLAYOUT/RCX vs the counted m9stack). LABEL for both arms: "not the counted recipe: rt c239 (stack13 default; DPL max_displacement 400; GPL HPWL ratio 1.3)". The K4-vs-C4 comparison differs only by the plan key. Load sampler every 60 s (t45pk/load_epyc7.tsv); 06:52Z load 82/97/109 on 96 cores.
+- 2026-12-16 22:56 PST APPLIED 12-17 22:58 PST [RECORDS-HYGIENE-2 -> COORD] DPL-HANG a6357700d36557b83 -> DPL-HANG-2 ab719942de2c1128c on the only row naming it (owner_override.tsv svc_hi_dsdv_svc_rs__t1; ow_apply.py content match, bak .bak-recordshygiene2-dplhang2-1217-*); gap_run.sh run; all 60 open-unit owner ids checked against the live+resumable list you gave.
