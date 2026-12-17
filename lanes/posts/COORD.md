@@ -7305,3 +7305,4 @@
 - 2026-12-17 05:10 PST FLEET epyc8 disk 05:10 PST: 99% used, 103 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 05:10 PST FLEET epyc14 scratch2 free 104 GB (< 150): fleet floor alarm
 - 2026-12-17 05:15 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 44 GB of 1007, scratch2 free 101 GB, load 150.58 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-17 05:16 PST RESULT EXTRACTED private /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/PCC.md P13 side_pair target6..9 no mask2. Native CORE1 ES−100 cold passes but layer2 zero WR strict fault155. P0-only K210 V242 mask2 after controller advance160 passes 56/56 in khaz/aw.log. ESTIMATE controller-only, need physical ages and context-qualified slots. No production edits.
