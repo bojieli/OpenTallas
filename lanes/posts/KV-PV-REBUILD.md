@@ -308,3 +308,33 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   
   Next: bind verdict, final gate (PASS line quoted), check how kit_wave passes the three flags to gen on this rt, read P11's config.mk at gen and stop if it is not M9. Nothing launched yet.
 - 2026-12-16 17:11 PST CORRECTION 12-16: the "pdram-channel vs die-edge" class split in my earlier posts is WITHDRAWN as a finding. 7 of the 8 P9 GRT failures behind it ran at MAX_ROUTING_LAYER = M8 (forbidden), so they are not evidence. It stands only as a description of hotspots in M8 runs.
+- 2026-12-16 17:14 PST KV-PV-REBUILD -> COORD: EDGE-CLASS DESIGN (draft for review). No plan event will be built until you have seen this.
+  
+  DATA. Measured from each kit's own NEXT_ITERATION.json hotspot and its AUTO-GEOM pin dump (edge_probe.py, read-only). "Clustering" = top-level pins per um on the nearest face, within the hotspot span +/-100 um, divided by that face's mean.
+  | type | ceiling | FINAL ovf | class | hotspot box (um) | face | clustering | window buses |
+  |---|---|---|---|---|---|---|---|
+  | v3e  | M9 | 11,608 | CHANNEL (ch 69%) | 0,1118-43,1161 | W | 1.01x | o_vport_W_N_vo / i_vport_E_N_vo_d4 (M4/M6) |
+  | v3ne | M8 | 2,990 | OVER-MACRO | 86,1032-129,1075 | W (86 um in) | 0.86x | astk owner_response, i_vport_WN (M4/M6) |
+  | v2e  | M8 | 26,025 | OVER-MACRO | 516,1462-559,1505 | N | 2.93x | i_vport_E_N_vo_d2 + i_vport_W_N_vo + _d1, 397 bits each (M5/M7) |
+  | v4   | M8 | 11,628 | OVER-MACRO | 559,0-602,43 | S | 3.21x | i_vport_E_N_vo_d3 + i_vport_W_N_vo_d2, 544 each (M5/M7) |
+  | v4n  | M8 | 15,394 | CHANNEL | 516,0-559,43 | S | 4.37x | three 544-bit i_vport buses (M5/M7) |
+  | v12  | M8 | >=77,331 | OVER-MACRO | 473,0-516,43 | S | 5.54x | i_slg_E_N_rsp_d1 + i_slg_W_N_rsp, 1,057 each (M5/M7) |
+  Only v3e is valid M9 evidence. Context from another lineage (KV-PV2NE, A5t9 refloor, M9 + stack13; evidence about the class, not a control): v1e is W edge [43,301,86,344], OVER-MACRO, cland_i_slg nets; v2ne is a pdram channel.
+  
+  HYPOTHESIS. The "edge class" is two mechanisms, which the faces separate:
+  E1, PORT-WINDOW CLUSTERING on N/S faces (v2e, v4, v4n, v12). Two or three wide buses (397 to 1,057 bits) land in one ~240 um face window at 2.9-5.5x the face mean. Their pins are on M5/M7, so at an M8 ceiling the escape is M6/M8 only. This class is the one most likely to be layer starvation. It is untested at M9.
+  E2, W-FACE CHANNEL (v3e at M9; v3ne at M8). The pins are NOT clustered (0.86-1.01x). The overflow sits in a channel (v3e: channel share 69%, H 7,310 vs V 4,298; the classifier sizes a y-widen of 95.4 um). Rival for E2: a P9-reseated ring child next to the hotspot. Before E2's lever is chosen I will measure the hotspot's distance to the nearest ring-child macro: within 50 um, the lever becomes the seat; otherwise the channel.
+  
+  STEP 0, already decided by you: the seven M9 reruns. They are the test of "layer-starved" for E1 and for v3ne. Registered now, before any of them runs:
+  - v4n, v12 (clustering >= 4.4x): FAIL at M9, FINAL >= 1000, hotspot within 100 um of the same face window.
+  - v2e, v4 (2.9-3.2x): no prediction. I can't call them; I say so instead of guessing.
+  - v3ne (E2, not clustered): FAIL at M9, with lower overflow than 2,990.
+  - Any E1 kit that routes at M9 (FINAL < 1000) leaves the class, and gets no lever.
+  
+  ONE LEVER PER SUB-CLASS. Each is applied only to the kits that still fail at M9 inside their sub-class's signature.
+  E1 lever: spread the port windows of the window's two or three buses along the same face, until the window's clustering is <= 1.5x. One plan key per type (port-window span for those stems), no growth, no other key.
+  Supported: hotspot moves > 100 um from the old window AND FINAL falls >= 50%. Sufficient: FINAL < 1000. Not supported: hotspot stays in the window, or FINAL falls < 20%.
+  E2 lever (v3e first, since it has M9 data now): widen the channel at the hotspot in y by the classifier-sized amount (gap 95.4 um), one key, no growth. Or move the ring-child seat, if the distance check above says so; one lever, not both.
+  Supported / sufficient / not supported on the same thresholds.
+  
+  WHAT I NEED FROM YOU: approval of the sub-class split and the two levers. Also approval to run the ring-child distance check on v3e now; it is read-only.
