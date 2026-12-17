@@ -76,11 +76,47 @@ def _signoff(path):
             record = hashlib.sha256(f.read()).hexdigest()
     except OSError:
         record = ""
+    bnd = (d.get("route") or {}).get("binding") or {}
     libs = sorted({str(x) for c in (d.get("corners") or {}).values() if isinstance(c, dict) for x in c.get("macro_libs") or []})
     return {"record": record, "generated": d.get("generated"), "macro_libs": libs,
             "path": path, "t": _mtime(path), "verdict": d.get("verdict"), "setup": (ch.get("setup_tt") or {}).get("wns_ps"),
             "hold": hold, "internal": internal, "drc": (d.get("route") or {}).get("drc"), "probe": bool(d.get("probe")),
+            "odb": bnd.get("odb"), "odb_sha": bnd.get("odb_sha256"),
             "reasons": [str(r)[:160] for r in (d.get("reasons") or [])[:4]]}
+
+
+S2_GLOBS = ("s2close/i*/eco/so_out/signoff.json", "s2close/i*/eco/*/so_out/signoff.json")
+
+
+def s2_bound(s, final_base=None):
+    """a stage-2 record counts only for the database it was measured on: the route binding names an existing odb, written no later than the
+    record (a database edited after the record is another database), whose sha256 prefix names the router's receipt files beside it
+    (route_binding.<sha16>.*), and (when S2CLOSE.json names one) that is the kept database's directory.  The ECO forks the routed database
+    on purpose, so the kit's own run/results odb is NOT the comparison: a stage-2 record never matches it."""
+    odb, sha = s.get("odb"), str(s.get("odb_sha") or "")
+    if not odb or len(sha) < 16 or not os.path.isfile(odb) or _mtime(odb) > s["t"] + 2:
+        return False
+    if final_base and os.path.dirname(odb) != final_base:
+        return False
+    return bool(glob.glob(os.path.join(os.path.dirname(odb), "route_binding.%s.*" % sha[:16])))
+
+
+def s2close_signoff(K):
+    """the stage-2 sign-off of the database the kit ended on.  s2close/S2CLOSE.json names it (final_signoff, the KEPT database: a later
+    iteration that was rolled back (RESTORE) also wrote an eco/so_out record, which describes a rejected database); without that pointer
+    (stage 2 still running, or it stopped before a final) the newest bound s2close/i*/eco/so_out record by mtime.  None when no record
+    is bound.  Found 12-16: type_status never looked here, so 36 of 141 SETUP rows showed the older first record."""
+    s2 = _json(os.path.join(K, "s2close", "S2CLOSE.json")) or {}
+    fin = s2.get("final_signoff")
+    if fin:
+        cands = [os.path.join(fin, "signoff.json")]
+    else:
+        cands = sorted({p for g in S2_GLOBS for p in glob.glob(os.path.join(K, g))}, key=_mtime, reverse=True)
+    for p in cands:
+        s = _signoff(p)
+        if s and s2_bound(s, s2.get("final_base") if fin else None):
+            return s
+    return None
 
 
 def passes(s):
@@ -213,6 +249,11 @@ def probe_kit(rundir, design, base):
         out["so"] = sorted(got, key=lambda s: (gap(s), -s["t"]))[0]
         out["stage"] = "signoff"
         out["t"] = max(out["t"], max(s["t"] for s in got))
+    s2 = s2close_signoff(K)
+    if s2 and all(s2["t"] >= s["t"] for s in got):     # the newest measurement of the database the kit ended on
+        out["so"] = s2
+        out["stage"] = "signoff"
+        out["t"] = max(out["t"], s2["t"])
     runlogs = sorted(glob.glob(os.path.join(K, "run_*.log")), key=_mtime)
     stage_logs = glob.glob(os.path.join(logs, "*"))
     newest = max([_mtime(f) for f in runlogs + stage_logs] or [0.0])
