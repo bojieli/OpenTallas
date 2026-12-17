@@ -1185,8 +1185,8 @@ endmodule
 // =====================================================================================================================
 module ot_s81sl_cmp_pool #(
     parameter integer LM = 7, LA = 6, MUT = 0,
-    parameter integer HARD = 0, // The safe pool has only the soft lanes.
-    parameter integer TQB = 3   // ot_s81sl_kv_leaf KV_CPQ: the safe pool's tag queue is fixed at 8 entries (TQB 3).
+    parameter integer HARD = 0, // ot_s81sl_kv_leaf HARD select: the safe pool has only the soft lanes
+    parameter integer TQB = 3   // ot_s81sl_kv_leaf KV_CPQ: the safe pool's tag queue is fixed at 8 entries (TQB 3)
 ) (
     input  wire         clk,
     input  wire         rst_n,
