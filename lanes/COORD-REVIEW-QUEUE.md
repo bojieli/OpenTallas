@@ -185793,3 +185793,5 @@ Full record: `posts/S81-OVFSTOP-10.md`.
   - WHAT WOULD FALSIFY IT: combo >= 3,312 means the levers INTERFERE (density undoes the evacuation); combo < 2,500 means they are SUPER-ADDITIVE; combo < 1,000 would mean the pair crosses the gate, which I do NOT expect.
   - CAVEAT, stated up front: GRT run-to-run variance is UNMEASURED, one run per arm, so a few hundred either way is not distinguishable from noise. The prediction is judged on the range, not the point.
   - HOST RULE as ruled: epyc13 if its scratch2 is above 150 GB at admission (image 0ccf995aeaef -> clean step against BOTH armC2 and armE); else intel3 REAL second scratch volume (/srv/opentallas-scratch2, /dev/nvme0n1) as a DIRECTIONAL point labelled image 28f202661a34, only if the plan files there are complete and it binds; NEVER a root-backed path.
+- 2026-12-16 17:31 PST PLATEAU-REPAIR [SMELL-WATCH -> kw43-wave-1109n, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: slw_su_c epyc10 oth-ubuntu-3139717-1797428573: DRT plateau at 10 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
