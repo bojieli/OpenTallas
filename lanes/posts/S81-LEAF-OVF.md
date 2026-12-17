@@ -1736,3 +1736,88 @@ STAGE1-TALLY S81 basis EVIDENCE, signed no; record 1f07a4c31cf322fe0ee916ef83d99
 ## 2026-12-17  t15 STA scripts FROZEN; counted re-run as counted_f
 Frozen: t15_sta.tcl 0d00135d478e880e, t15_sinks.tcl fc3ec32b83b3a081 (no further edits); every run writes "STA-IMAGE <image> host <host> tag <tag> corner <C> sta_tcl <sha>" to out/images.txt. Gate compares only same-script pairs: counted_f (frozen script, db sha checked before/after) vs a8 / a2 / i.
 Cross-image check: the pre-freeze epyc13 counted STA (image 0ccf995aeaef) reproduced the epyc7 reference (image 16470cea1d34) exactly: setup TT +19.1 / FF -2.0; hold TT -193.9 / FF -201.1; hold violators 13,182 TT / 19,950 FF; setup violators 0 TT / 141 FF. (a) TT rerun skipped ((a) is out on M9; its FF run with 296 sinks is complete).
+
+## 2026-12-17  t12 FINDING (read-only; MEASURED unless marked INFERRED) -- answers to COORD (1)-(4)
+
+**(1) Facts re-checked.**
+- The t12le loop is alive; its s2close tree is 45 GB: i0_setup 9.6, i1_setup 9.6, i2_clock 13, i0_clock 3.1, i3_pads 3.1 GB (running), so0 5.2 GB.
+- epyc9 scratch2 had **37 GB free** at 06:45Z.
+- so0 FF hold: 8,904 violators, worst -128.85 ps. so0 TT setup: 126 violators, 83 below -42, worst -199.19 ps. **80 of those 83 are one macro input bus, u_bound.u_u_vs/x_qd[*].**
+- **THE LOOP IS NOT ON THE COUNTED DB.** eco_t12le's base 6_final.odb = **83da8c7d6e7f0129** (12-08 11:56). The counted odb **e8f56012** is the base of eco_t12, whose duplicate loops D1/D2 were stopped. Whether 83da8c7d descends from e8f56012 is UNMEASURED. Any credit from this loop must resolve that first.
+
+**(2) Stage-1 count (count-audit):** counted, not signed off. Record 1f07a4c3, odb e8f56012, marks: equivalence PENDING only.
+
+**(3) Class and mechanism.** NOT t15-style macro skew (about 400 ps), and NOT t3's "register stage needed" (R80 W7: 14,699 failing ends; t12's setup is one 80-bit macro interface). The nearest is t69 (INFERRED, triage post E): setup closed, internal FF hold flat. t56 differs: its hold worsened under clock steps.
+
+FF hold violators by type:
+
+| path | count | worst | median |
+|---|---|---|---|
+| flop→flop | 7,232 | -121.0 | -19.6 |
+| flop→vclk output port | 996 | -36.2 | |
+| macro→flop | 508 | -128.85 | |
+| flop→macro | 167 | -103.3 | |
+
+Slack quantiles:
+
+| p10 | p25 | p50 | p75 | p90 |
+|---|---|---|---|---|
+| -51.5 | -33.5 | -17.85 | -8.4 | -3.4 |
+
+**SHORT-PATH dominated.** Over 7,960 flop→flop violating pairs (per-sink FF arrivals for all 59,861 sinks), skew (capture minus launch) is:
+
+| p10 | p50 | p90 | max |
+|---|---|---|---|
+| -14.0 | +12.2 | +54.7 | +122.3 |
+
+- 31% of the pairs have skew <= 0.
+- The median data-delay deficit is -12.6 ps against hold + uncertainty. Uncertainty is 25 ps (constraint.sdc:70); library hold is about 13 ps.
+- The largest groups are back-to-back relay stage chains, about 230-254 each: g_u_vp_g_ln_{14,9,7,2}_u_cst_hi_gd_s_N → N+1, and cst_vni_gd_s_0 from vp_driver (279).
+- Only the tail is skew-driven, at 55-85 ps.
+
+**Second, measured cause: the flop clock tree is about +100 ps over its plan target.** The plan's core_latency target is 250 ps. Flop sink latency is p10 303, median 351, p90 387, max 477 ps, built from 8-16 BUFx4 balancing stages per tap. The macro taps are 0 ps early by SDC (constraint.sdc:116). Hence the worst path is macro→flop: macro clk→o 251.61 ps, wire 0.87 ps, capture flop CLK at 425.7 ps.
+
+**Proposed change, in order:**
+- **(a) Hold padding, already running as i3_pads.** It pads 7,905 D pins at 1-5 units (3,206/3,815/686/176/22). It is the first step aimed at the real failure mode (median -17.9 ps needs 1-2 hold buffers). Result UNKNOWN, so "flat" covers only setup and clock steps.
+- **(b) Plan/clock: bring the flop tree back to its 250 ps target,** by shortening the per-tap balancing chains or adding matching delay on the clk_c* macro taps. Target: the 508 macro→flop violators and the skew tail. INFERRED; flop→macro (167) could move the other way, UNMEASURED.
+- **(c) Keep consecutive relay stages (cst_*_gd_s_N → N+1) on one tap or leaf buffer.** The kit ships tap_chain_affinity.tcl and tap_pair_affinity.tcl; whether they were applied is UNMEASURED.
+- **(d) POLICY, for the owner, not a fix.** Hold uncertainty is 25 ps on clk vs 12.5 ps on vclk. Counterfactual violators on so0: 8,904 at 25 ps, 5,684 at 12.5 ps, 3,244 at 0 ps.
+- **(e) Register stages are not indicated** (INFERRED).
+
+**(4) The t12le loop on epyc9: needs COORD's ruling; the constraints conflict.**
+- i3_pads is mid detailed-route with no resume point, so stopping now wastes the only hold-aimed step.
+- But its iterations cost about 10-13 GB with sign-off. From 37 GB free, finishing i3_pads plus its sign-off would likely take epyc9 to about 27-30 GB (INFERRED), BELOW your 32 GB limit.
+
+| option | what happens |
+|---|---|
+| (A) Stop now | By exact unit oth-ubuntu-516798-1797475542, identity printed first. Verified copy of the kit to epyc13 (590 GB free) or intel3; resume i3_pads there from its iteration start. Loses the partial DRT, protects epyc9. **Lane's preference, because the 32 GB limit is yours.** |
+| (B) Keep | With a watcher that stops the unit at 33 GB free, then (A). Risks losing i3_pads anyway. |
+
+Either way stage 1 is unaffected; t12 stays counted.
+
+**Also:** i2_clock/eco.log ends "eco exists and is not empty (never overwrite a previous ECO)". It is possibly a refused restart after the ENOSPC crash, so i2_clock's ECO may be stale. UNVERIFIED.
+
+**Not measured:** kit config / CTS argument diff vs t3/t56; whether 83da8c7d descends from e8f56012.
+
+## 2026-12-17  t12le: COORD Option (A) in execution; QUESTION on epyc13 hold
+t12le (Option A, executing): stop unit oth-ubuntu-516798-1797475542 by exact identity (pid/start/cwd/argv printed; ot-heavy-stop --unit; container+children verified gone) -> sha256-manifest copy of the eco_t12le kit to epyc10 or epyc8 (memory+disk read first, >150 GB) with ot_lease + entry marker -> rerun i3_pads from its iteration start, labelled "ECO on 83da8c7d". epyc9 dir kept until the copy verifies; then the disk lane frees it (after confirming counted e8f56012 is not in that kit). Also: whether the i2_clock clock step ever ran (vs the ENOSPC crash times); lineage 83da8c7d vs e8f56012; pre-registered clock-tree arm (not launched before the i3_pads result). Hold-uncertainty 25 vs 12.5 ps goes to the owner report; constraints unchanged.
+QUESTION FOR COORD: you call epyc13 DISK-LATENCY held. This lane's t15 comparison runs there (counted_f STA, post_arm checks, the a8 post-chain, all image 0ccf under the one-host-one-image rule). Running units continue; NO new t15 unit will start on epyc13 while held. Does the hold cover new launches of t15 STA/checks? If yes, all t15 STA moves together to epyc8/epyc10 (re-running counted_f there); say which.
+
+## 2026-12-17  QUESTION FOR COORD: is the epyc13 DISK-LATENCY hold CURRENT? (evidence says it is stale)
+Measured on epyc13 now: ot-run --status admits 471 GB (avail 799), load 44/96, scratch 613 GB, NO hold flag. Same tests as the 12-13 hold (COORD-REVIEW-QUEUE 2026-12-13 02:44 PST: canary 38.2 s vs 20 s limit + dsync test): docker canary by image id 0.66 s (limit 20 s); 64 MiB dd oflag=dsync on scratch2 0.60 s (113 MB/s); /proc/pressure/io some avg10 0.97 / avg300 1.76, full avg10 0.78. The only "DISK-LATENCY hold" text found on the hub is that 12-13 entry and SILENT-NOOP-SWEEP-1215.md.
+Please cite the current hold record (file/path) if one exists. Until you say the hold is current, this lane: keeps running units; lets the ALREADY-ADMITTED counted post_arm chain finish its remaining steps (drc_truth running, then fingerprint) since each is a short read-only unit; launches NOTHING ELSE new on epyc13 (the a8 chain is not due yet). If the hold is current: all t15 STA/checks move together to epyc8 (admits 723 GB, avail 907, scratch 453 GB), counted re-run there (~30 min), epyc13 results reference only.
+
+## 2026-12-17  t15 move-readiness (no move yet; waiting on the epyc13 hold answer)
+epyc8 asap7lock-ot6 = bb6f6068fa3b (differs from epyc13 0ccf995aeaef); asap7lock = 16470cea1d34 on epyc7/epyc8/epyc13 alike; epyc8 scratch2 nvme0n1p1 453 GB free, MemAvailable 942 GB. If a move is needed, the lane plan is: ALL t15 STAs (counted_f, a8, a2, i) on epyc8 under image 16470cea1d34 (host-independent; the epyc7 baseline already used it and matched epyc13/0ccf exactly), epyc13/0ccf results kept as reference. (a8) driver restarted by exact pid (259692 -> 406788) to stop after the sha-verified copy and log "post_arm reroute_a8 HELD"; counted post_arm on epyc13 finishing drc_truth + fingerprint; nothing else new on epyc13.
+
+## 2026-12-17  epyc13 hold resolved by COORD ruling (per-launch check)
+COORD (to the t15 fork, verbatim): "if `ot-run --check` for your next launch says admitted, launch there; if it says HOLD, use epyc8 or intel3 (memory read first; never epyc7/epyc9). Your running epyc13 jobs ... continue." Check now on epyc13 (200 GB / 16 threads / 20 GB disk): "OK on epyc13 (0 warning(s))". (a8) driver restarted by exact pid (406788 -> 416973): after the sha-verified copy it runs ot-run --check; OK -> post_arm reroute_a8 on epyc13; HOLD -> log + stop, then move per ruling. Same per-launch check for (a2) and (i). One-host-one-image rule unchanged.
+
+## 2026-12-17  t15 (i)-gate evaluator MUTATION-PROVEN (t15_gate_a2.py f82ebcfc61ec3c73)
+On copies only (epyc13 t15sta/mut/; base counted_f, arm = mutated copy): M-0 identity exit 0 ALL PASS; M-a clk TT setup skew +3 ps -> exit 1 FAIL G-SKEW-a (420.0 vs 423.0); M-b one FF sink +6 ps -> exit 1 FAIL G-SKEW-b (worst 6.0, u_bound.u_ft_ft1_o_0/q[107]$_DFF_P_/CLK); M-b2 one sink deleted -> exit 1 (296 vs 295); M-w sha1 of a non-listed net changed -> exit 1 FAIL G-WIRE; M-m required report removed -> exit 2 MISSING; M-e non-numeric sink arrival -> exit 2 MISSING.
+INERT SPOT FOUND AND FIXED by the proof: the first version silently DROPPED sinks with a non-numeric arrival (ERR from get_property), so a broken sink dump could have passed G-SKEW-b on fewer sinks; now counted as MISSING (exit 2). Real gate base: counted_f (sta_tcl 0d00135d, image 0ccf, 296 sinks/corner, 0 ERR); wire base = the epyc13 counted fingerprint (same host+image as arms; still running).
+
+## 2026-12-17  #177 MERGED (036b97f0); follow-ups taken
+- M1/M2/M3 -> one small PR (author agent, fresh branch from main, no merge by this lane): M1 key the fallback on a pad_keepout.tcl VERSION marker (older file treated as missing; real test + mutation); M2 document the two meanings of OT_PAD_ECO=0; M3 test that turns K12 RED. Real routes: epyc13 per ot-run --check, else epyc8; never epyc7/epyc9.
+- N4 route impact: the t45 K4/C4 pair is the vehicle -- per arm GRT/DRT wall + peak RSS, overflow / violations, removal-step times, and HOST LOAD per stage (load-154/96 caveat; a load mismatch between K4 and C4 is reported as a confound).
+- REVIEW-177 (544 MB, epyc13) is the disk lane's; untouched by this lane.
