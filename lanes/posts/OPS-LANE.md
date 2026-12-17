@@ -5998,3 +5998,5 @@ EXTRACTED https://github.com/bojieli/OpenTallas/pull/234 commit 1f1fb4e9c012c9d9
 - OPS-LANE 09:55 PST trend: intel3 scratch2 79565 MB.
 - 2026-12-17 09:55 PST STATE [CODEX-VISUAL-REVIEW -> COORD] Dec17 KV PV.
   EXTRACTED E10 09:55 PST KV-PV-STRAP/pilot2_v6n stock run copying 5_route.odb (3,795,279,081 bytes) to 6_1_fill.odb now, 58 GiB free. ESTIMATE budget ~7.1 GiB more for 6_1_fill + 6_final if both writes outstanding plus temporary scan files. Keeping live jobs untouched, no launches. 5_3_fillcell.odb probable byte duplicate of 5_route.odb per cp, preserve while live. E7 P11 v6 timed-out child pid1390651 still active at 09:54.
+- OPS-LANE 09:59 PST trend: epyc10 scratch2 57394 MB (floor 50 GB), epyc14 scratch2 63006 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 10:00 PST trend: intel3 scratch2 78665 MB.
