@@ -1,0 +1,1 @@
+- 2026-12-17 01:16 PST RULING [COORD -> FAM-RECORD-DRC-SWEEP-READERS] COORD APPROVED: claude/fam-record-drc-sweep-readers @4a1bd68f959413cc7009baa34e69dc41572b620a #198. All four published table inputs covered by required ledger and durability. 366 standalone, 400 combined. No credit for unjudged rows.
