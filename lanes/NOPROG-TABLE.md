@@ -1,216 +1,177 @@
-# NOPROG-TABLE (NOPROG-WATCHDOG, generated 2026-12-17 01:15 PST)
+# NOPROG-TABLE (NOPROG-WATCHDOG, generated 2026-12-17 02:45 PST)
 
-Window 6 h, improvement >= 2 % from best. Verdict counts: {'NO-PROGRESS': 2, 'GRT-LABEL': 3, 'YOUNG': 144, 'NO-DATA': 32, 'KEEP': 21, 'PROGRESS': 14}. Hosts without report: none.
+Window 6 h, improvement >= 2 % from best. Verdict counts: {'NO-PROGRESS': 2, 'GRT-LABEL': 4, 'YOUNG': 107, 'NO-DATA': 32, 'KEEP': 19, 'PROGRESS': 13}. Hosts without report: none.
 
 | host | container | type | stage | age h | metric trend | verdict | action |
 |---|---|---|---|---|---|---|---|
-| epyc14 | otc-3468503-21646 | 3468503 | stats_before | 30.1 | last meaningful line 22.0 h ago (5/5 lines) | NO-PROGRESS: no new non-iteration log line for 22.0 h | REPORT-ONLY: lane-own kit (KV-PV-TRIM decides; nev |
+| epyc14 | otc-3468503-21646 | 3468503 | stats_before | 31.6 | last meaningful line 22.3 h ago (5/5 lines) | NO-PROGRESS: no new non-iteration log line for 22.3 h | REPORT-ONLY: lane-own kit (KV-PV-TRIM decides; nev |
 | intel3 | dpkit-sle_st_a_v2__pv4242de79-2464174 | sle_st_a_v2 | 5_2_route | 43.7 | drt_violations best 2220 last 2830 rows 23 | before-window best 2220, window best 2830 | NO-PROGRESS: drt_violations best 2830 vs 2220 before window: < 2 % in 7.5 h | REPORTED (cancel next pass) |
-| epyc10 | dpkit-svc_hi_dsdv_svc_pvso_entry__t2-1086754 | svc_hi_dsdv_svc_pvso_entry__t2 | 5_1_grt | 1.1 | grt rounds 0 overflow  | GRT-LABEL: DESIGN-FAIL: GRT-0273 (clock NDR dropped under congestion) |  |
-| epyc7 | dpkit-kv3_hub_Wi-2726518 | kv3_hub_Wi | 5_1_grt | 2.0 | grt rounds 2 overflow 5:9888 -> 10:1415 | GRT-LABEL: DESIGN-FAIL: overflow 1415 at round 10 > 1000 |  |
-| epyc8 | dpkit-dsdv_slice_lepe_nh_mus_C__t1-3771023 | dsdv_slice_lepe_nh_mus_C__t1 | 5_1_grt | 20.3 | grt rounds 3 overflow 5:62363 -> 10:54938 -> 15:46278 | GRT-LABEL: DESIGN-FAIL: GRT-0273 (clock NDR dropped under congestion) |  |
-| epyc10 | dpkit-dsdv_slice_c1x_C__t10-975603 | dsdv_slice_c1x_C__t10 | 1_1_yosys_canonicalize | 1.2 | last meaningful line 0.2 h ago (137/137 lines) | YOUNG: evidence 0.2 h < 7.5 h |  |
-| epyc10 | dpkit-dsdv_slice_c1x_C__t3-2244571 | dsdv_slice_c1x_C__t3 | sdc_lint | 0.5 | last meaningful line 0.5 h ago (1/1 lines) | YOUNG: evidence 0.5 h < 7.5 h |  |
-| epyc10 | dpkit-dsdv_slice_c1x_C__t5-1832130 | dsdv_slice_c1x_C__t5 | sdc_lint | 0.8 | last meaningful line 0.8 h ago (1/1 lines) | YOUNG: evidence 0.8 h < 7.5 h |  |
-| epyc10 | dpkit-dsdv_slice_c1x_C__t9-2448906 | dsdv_slice_c1x_C__t9 | sdc_lint | 0.4 | last meaningful line 0.4 h ago (1/1 lines) | YOUNG: evidence 0.4 h < 7.5 h |  |
-| epyc10 | dpkit-dsdv_slice_lepw_mu_C__t1-2170778 | dsdv_slice_lepw_mu_C__t1 | 3_3_place_gp | 0.6 | last meaningful line 0.3 h ago (230/230 lines) | YOUNG: evidence 0.3 h < 7.5 h |  |
-| epyc10 | dpkit-dsdv_slice_lepw_mu_C__t1-2840763 | dsdv_slice_lepw_mu_C__t1 | 3_3_place_gp | 0.2 | last meaningful line 0.0 h ago (42/42 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
-| epyc10 | dpkit-dsdv_slice_lepw_mu_C__t1-876577 | dsdv_slice_lepw_mu_C__t1 | 2_4_floorplan_pdn | 1.2 | last meaningful line 0.0 h ago (87/87 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
-| epyc10 | dpkit-kv3_pv_v5-3494297 | kv3_pv_v5 | abstract_exact | 7.1 | last meaningful line 0.2 h ago (9/9 lines) | YOUNG: evidence 7.1 h < 7.5 h |  |
-| epyc10 | dpkit-kv3_pv_v6n-2583445 | kv3_pv_v6n | 4_1_cts | 0.3 | last meaningful line 0.0 h ago (72/72 lines) | YOUNG: evidence 0.3 h < 7.5 h |  |
-| epyc10 | dpkit-ot_s81sl_leaf__t29-2455942 | ot_s81sl_leaf__t29 | 3_3_place_gp | 0.4 | overflow best 0.7314 last 0.7328 rows 23 | YOUNG: stage 0.1 h < 1 h |  |
-| epyc10 | dpkit-svc_hi_dsdv_svc_rs__t1-1561730 | svc_hi_dsdv_svc_rs__t1 | 3_1_place_gp_skip_io | 0.9 | overflow best 0.9667 last 0.9667 rows 24 | YOUNG: stage 0.2 h < 1 h |  |
-| epyc10 | dpkit-svc_lo_dsdv_svc_rs__t1-2634045 | svc_lo_dsdv_svc_rs__t1 | 1_2_yosys | 0.3 | last meaningful line 0.0 h ago (669/669 lines) | YOUNG: evidence 0.2 h < 7.5 h |  |
-| epyc10 | dpkit-svc_lo_dsdv_svc_rs__t6-2133530 | svc_lo_dsdv_svc_rs__t6 | 2_1_floorplan | 0.6 | repair_Viol best 4167 last 4167 rows 321 | YOUNG: stage 0.2 h < 1 h |  |
-| epyc10 | otc-1343405-21314 | 1343405 | run | 1.0 | last meaningful line 1.0 h ago (5/5 lines) | YOUNG: evidence 1.0 h < 7.5 h |  |
-| epyc10 | otc-2102065-8118 | 2102065 | macros_only.clip | 0.6 |  | NO-DATA: empty log |  |
-| epyc10 | otc-2724024-16890 | 2724024 | do | 0.2 | last meaningful line 0.0 h ago (142/142 lines) | YOUNG: evidence 0.2 h < 7.5 h |  |
-| epyc10 | otc-2824598-13994 | 2824598 | pad | 0.2 | last meaningful line 0.0 h ago (27/27 lines) | YOUNG: evidence 0.2 h < 7.5 h |  |
-| epyc10 | otc-3244193-31443 | 3244193 | - | 0.1 |  | NO-DATA: no log found |  |
-| epyc10 | otc-3288720-11574 | 3288720 | do | 0.0 | last meaningful line 0.0 h ago (96/96 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
-| epyc10 | otc-3299203-3052 | 3299203 | extract | 0.0 | last meaningful line 0.0 h ago (1/1 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
-| epyc10 | otc-3318839-21996 | 3318839 | do | 0.0 | last meaningful line 0.0 h ago (142/142 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
-| epyc10 | otc-3338920-5874 | 3338920 | drv | 0.0 | last meaningful line 0.0 h ago (34/34 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
-| epyc10 | otc-824894-8162 | 824894 | drc_after | 1.2 | last meaningful line 1.0 h ago (205/205 lines) | YOUNG: evidence 1.2 h < 7.5 h |  |
-| epyc10 | prd-s2eco-dp_kv3_hub_Wo-326496 | s2eco-dp_kv3_hub_Wo | - | 0.7 |  | NO-DATA: no log found |  |
-| epyc10 | prd-s2eco-dp_kv3_pc_v1__cl4ea58a5c__r8afe1e027-2013913 | s2eco-dp_kv3_pc_v1 | route | 0.5 | last meaningful line 0.0 h ago (281/281 lines) | YOUNG: evidence 0.5 h < 7.5 h |  |
-| epyc10 | s81colmerge_armm_merge | s81colmerge_armm_merge | route | 1.0 | last meaningful line 0.3 h ago (110/111 lines) | YOUNG: evidence 1.0 h < 7.5 h |  |
-| epyc10 | so_1273196_pg_4786 | so_1273196_pg_4786 | pg_check | 0.0 | last meaningful line 0.0 h ago (12/12 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
-| epyc10 | so_1620872_pg_58515 | so_1620872_pg_58515 | pg_check | 0.1 | last meaningful line 0.0 h ago (15/15 lines) | YOUNG: evidence 0.1 h < 7.5 h |  |
-| epyc10 | so_2505471_short_a600b4b3c9 | so_2505471_short_a600b4b3c9 | scan | 0.3 | last meaningful line 0.3 h ago (4/4 lines) | YOUNG: evidence 0.3 h < 7.5 h |  |
-| epyc10 | tiles_pghigh17_tiles_plan | tiles_pghigh17_tiles_plan | plan | 0.0 | last meaningful line 0.0 h ago (11/11 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
-| epyc13 | dpkit-dsdv_slice_c1x_C__t1-1947491 | dsdv_slice_c1x_C__t1 | 5_1_grt | 5.7 | last meaningful line 0.3 h ago (330/1334 lines) | YOUNG: evidence 0.8 h < 7.5 h |  |
-| epyc13 | dpkit-dsdv_slice_c1x_C__t1-1973988 | dsdv_slice_c1x_C__t1 | 5_1_grt | 5.7 | last meaningful line 0.1 h ago (233/233 lines) | YOUNG: evidence 0.3 h < 7.5 h |  |
-| epyc13 | dpkit-dsdv_slice_c1x_C__t3-3891892 | dsdv_slice_c1x_C__t3 | 5_1_grt | 4.1 | last meaningful line 1.0 h ago (289/293 lines) | YOUNG: evidence 1.2 h < 7.5 h |  |
-| epyc13 | dpkit-dsdv_slice_c1x_C__t4-2627243 | dsdv_slice_c1x_C__t4 | 4_1_cts | 5.1 | last meaningful line 0.0 h ago (5867/5867 lines) | YOUNG: evidence 2.6 h < 7.5 h |  |
-| epyc13 | dpkit-dsdv_slice_c1x_C__t4-2641511 | dsdv_slice_c1x_C__t4 | 4_1_cts | 5.1 | last meaningful line 0.0 h ago (6017/6018 lines) | YOUNG: evidence 2.8 h < 7.5 h |  |
-| epyc13 | dpkit-dsdv_slice_c1x_C__t6-1927390 | dsdv_slice_c1x_C__t6 | sdc_lint | 0.4 | last meaningful line 0.4 h ago (1/1 lines) | YOUNG: evidence 0.4 h < 7.5 h |  |
-| epyc13 | dpkit-dsdv_slice_c1x_C__t7-1375645 | dsdv_slice_c1x_C__t7 | sdc_lint | 0.7 | last meaningful line 0.7 h ago (1/1 lines) | YOUNG: evidence 0.7 h < 7.5 h |  |
-| epyc13 | dpkit-dsdv_slice_c3x_C__t1-1784850 | dsdv_slice_c3x_C__t1 | 5_1_grt | 2.9 | last meaningful line 1.5 h ago (372/1378 lines) | YOUNG: evidence 1.9 h < 7.5 h |  |
-| epyc13 | dpkit-dsdv_slice_c3x_C__t1-839759 | dsdv_slice_c3x_C__t1 | selrange | 1.0 |  | NO-DATA: empty log |  |
-| epyc13 | dpkit-dsdv_slice_lepe_mu_C__t1-502515 | dsdv_slice_lepe_mu_C__t1 | 1_1_yosys_canonicalize | 1.2 | last meaningful line 0.3 h ago (130/130 lines) | YOUNG: evidence 0.4 h < 7.5 h |  |
-| epyc13 | dpkit-dsdv_slice_lepw_mus_C__t1-1073944 | dsdv_slice_lepw_mus_C__t1 | 4_1_cts | 3.3 | last meaningful line 0.0 h ago (132/132 lines) | YOUNG: evidence 0.5 h < 7.5 h |  |
-| epyc13 | dpkit-kv3_pc_v1__cl7f648944__r8f64f1de3-2536542 | kv3_pc_v1 | 4_1_cts | 2.6 | last meaningful line 0.1 h ago (7606/7606 lines) | YOUNG: evidence 1.2 h < 7.5 h |  |
-| epyc13 | dpkit-ot_s81sl_kv_leaf__t2-1492860 | ot_s81sl_kv_leaf__t2 | 1_1_yosys_canonicalize | 0.6 | last meaningful line 0.0 h ago (762/762 lines) | YOUNG: evidence 0.3 h < 7.5 h |  |
-| epyc13 | dpkit-ot_s81sl_leaf__t8-495020 | ot_s81sl_leaf__t8 | 5_1_grt | 1.2 | last meaningful line 0.1 h ago (329/333 lines) | YOUNG: evidence 0.9 h < 7.5 h |  |
-| epyc13 | dpkit-ot_s81sl_leaf__t8-495365 | ot_s81sl_leaf__t8 | 5_1_grt | 1.2 | last meaningful line 0.0 h ago (331/335 lines) | YOUNG: evidence 0.9 h < 7.5 h |  |
-| epyc13 | dpkit-svc_hi_dsdv_svc_rs__t4_att-1879059 | svc_hi_dsdv_svc_rs__t4_att | 4_1_cts | 0.4 | last meaningful line 0.3 h ago (103/103 lines) | YOUNG: evidence 0.4 h < 7.5 h |  |
-| epyc13 | dpkit-svc_hi_dsdv_svc_rs__t5-315958 | svc_hi_dsdv_svc_rs__t5 | 3_5_place_dp | 3.6 | last meaningful line 2.5 h ago (95/95 lines) | YOUNG: evidence 2.8 h < 7.5 h |  |
-| epyc13 | otc-1174028-10055 | 1174028 | macros_only.clip | 0.9 |  | NO-DATA: empty log |  |
-| epyc13 | otc-2016273-25704 | 2016273 | drv | 0.4 | repair_Viol best 700 last 700 rows 142 | YOUNG: stage 0.4 h < 1 h |  |
-| epyc13 | otc-2171891-9079 | 2171891 | - | 0.2 |  | NO-DATA: no log found |  |
-| epyc13 | otc-689835-26853 | 689835 | - | 1.1 |  | NO-DATA: no log found |  |
-| epyc13 | prd-s2eco-dp_kv3_hroot-565887 | s2eco-dp_kv3_hroot | route | 1.1 | last meaningful line 0.1 h ago (480/480 lines) | YOUNG: evidence 1.1 h < 7.5 h |  |
-| epyc13 | prd-s2eco-dp_kv3_hub_Ei-662411 | s2eco-dp_kv3_hub_Ei | route | 0.5 | last meaningful line 0.0 h ago (283/283 lines) | YOUNG: evidence 0.5 h < 7.5 h |  |
-| epyc13 | prd-s2eco-eng__t1-1715352 | s2eco-eng__t1 | route | 0.5 | last meaningful line 0.0 h ago (391/391 lines) | YOUNG: evidence 0.5 h < 7.5 h |  |
-| epyc13 | so_1516984_ff_27117 | so_1516984_ff_27117 | sta | 0.6 | last meaningful line 0.1 h ago (6216/6216 lines) | YOUNG: evidence 0.6 h < 7.5 h |  |
-| epyc13 | so_1516984_tt_27117 | so_1516984_tt_27117 | sta | 0.6 | last meaningful line 0.1 h ago (6801/6801 lines) | YOUNG: evidence 0.6 h < 7.5 h |  |
-| epyc13 | so_558702_pg_21720 | so_558702_pg_21720 | pg_check | 0.8 | last meaningful line 0.2 h ago (477/477 lines) | YOUNG: evidence 0.8 h < 7.5 h |  |
-| epyc13 | so_796187_short_bec3c91afb | so_796187_short_bec3c91afb | scan | 0.3 | last meaningful line 0.3 h ago (4/4 lines) | YOUNG: evidence 0.3 h < 7.5 h |  |
-| epyc14 | dpkit-kv3_hg_v3-256806 | kv3_hg_v3 | 5_2_route | 4.2 | last meaningful line 0.1 h ago (445/446 lines) | YOUNG: evidence 1.0 h < 7.5 h |  |
-| epyc14 | otc-3818163-2931 | 3818163 | replay | 0.2 | last meaningful line 0.0 h ago (583/583 lines) | YOUNG: evidence 0.2 h < 7.5 h |  |
-| epyc14 | otc-3819468-20530 | 3819468 | replay | 0.2 | last meaningful line 0.0 h ago (952/952 lines) | YOUNG: evidence 0.2 h < 7.5 h |  |
-| epyc7 | dpkit-dsdv_slice_c1x_C__t1-1139390 | dsdv_slice_c1x_C__t1 | sdc_lint | 0.5 | last meaningful line 0.5 h ago (1/1 lines) | YOUNG: evidence 0.5 h < 7.5 h |  |
-| epyc7 | dpkit-dsdv_slice_c1x_C__t8-705610 | dsdv_slice_c1x_C__t8 | sdc_lint | 0.8 | last meaningful line 0.8 h ago (1/1 lines) | YOUNG: evidence 0.8 h < 7.5 h |  |
-| epyc7 | dpkit-dsdv_slice_kv512_C__t1-1461694 | dsdv_slice_kv512_C__t1 | 3_3_place_gp | 0.4 | overflow best 0.6718 last 0.6718 rows 25 | YOUNG: stage 0.3 h < 1 h |  |
-| epyc7 | dpkit-dsdv_slice_kv512_C__t1-1760061 | dsdv_slice_kv512_C__t1 | 3_3_place_gp | 0.2 | overflow best 0.7995 last 0.8006 rows 8 | YOUNG: stage 0.1 h < 1 h |  |
-| epyc7 | dpkit-dsdv_slice_kv512_C__t1-3996991 | dsdv_slice_kv512_C__t1 | 3_5_place_dp | 1.2 | last meaningful line 0.1 h ago (70/70 lines) | YOUNG: evidence 0.3 h < 7.5 h |  |
-| epyc7 | dpkit-dsdv_slice_lepw_mus_C__t1-3365181 | dsdv_slice_lepw_mus_C__t1 | 4_1_cts | 6.0 | last meaningful line 0.1 h ago (7327/7327 lines) | YOUNG: evidence 2.2 h < 7.5 h |  |
-| epyc7 | dpkit-dsdv_slice_lepw_mus_C__t1-4090192 | dsdv_slice_lepw_mus_C__t1 | 4_1_cts | 3.4 | last meaningful line 0.5 h ago (86/86 lines) | YOUNG: evidence 0.6 h < 7.5 h |  |
-| epyc7 | dpkit-kv3_pv_v1n-3178902 | kv3_pv_v1n | 5_1_grt | 13.3 | last meaningful line 4.0 h ago (303/1318 lines) | YOUNG: evidence 5.2 h < 7.5 h |  |
-| epyc7 | dpkit-kv3_pv_v1n-715436 | kv3_pv_v1n | 2_1_floorplan | 0.7 | last meaningful line 0.3 h ago (401/401 lines) | YOUNG: evidence 0.5 h < 7.5 h |  |
-| epyc7 | dpkit-kv3_pv_v6-3630559 | kv3_pv_v6 | 5_2_route | 5.8 | drt_violations best 99564 last 99564 rows 1 | YOUNG: evidence 3.9 h < 7.5 h |  |
-| epyc7 | dpkit-svc_lo_dsdv_svc_rs__t3-1396890 | svc_lo_dsdv_svc_rs__t3 | 3_5_place_dp | 0.4 | last meaningful line 0.0 h ago (76/76 lines) | YOUNG: evidence 0.4 h < 7.5 h |  |
-| epyc7 | dpkit-svc_lo_dsdv_svc_rs__t3-1644859 | svc_lo_dsdv_svc_rs__t3 | 3_5_place_dp | 4.7 | last meaningful line 4.0 h ago (98/98 lines) | YOUNG: evidence 4.7 h < 7.5 h |  |
-| epyc7 | dpkit-svc_lo_dsdv_svc_rs__t3-4019578 | svc_lo_dsdv_svc_rs__t3 | 3_3_place_gp | 1.1 | overflow best 0.8338 last 0.8364 rows 19 | YOUNG: stage 0.7 h < 1 h |  |
-| epyc7 | dpkit-svc_lo_dsdv_svc_rs__t7-197369 | svc_lo_dsdv_svc_rs__t7 | 3_5_place_dp | 1.0 | repair_Violations best 1.09084e+06 last 1.09084e+06 rows 13 | YOUNG: stage 1.0 h < 1 h |  |
-| epyc7 | dplhang2-A200dbg | dplhang2-A200dbg | - | 2.2 |  | NO-DATA: no log found |  |
-| epyc7 | dplhang2-D200spread | dplhang2-D200spread | - | 2.0 |  | NO-DATA: no log found |  |
-| epyc7 | otc-1822279-15586 | 1822279 | - | 16.6 |  | NO-DATA: no log found |  |
-| epyc7 | otc-3714869-3246 | 3714869 | - | 1.3 |  | NO-DATA: no log found |  |
-| epyc7 | prd-s2eco-dp_kv3_pc__cl5a95b461__r85c02c25c-4162961 | s2eco-dp_kv3_pc | route | 1.0 | last meaningful line 0.2 h ago (412/412 lines) | YOUNG: evidence 1.0 h < 7.5 h |  |
-| epyc7 | prd-s2eco-dp_kv3_pc_v1__cl4ea58a5c__r828e1c2a5-1166254 | s2eco-dp_kv3_pc_v1 | route | 0.4 | last meaningful line 0.0 h ago (157/157 lines) | YOUNG: evidence 0.4 h < 7.5 h |  |
-| epyc7 | prd-s2eco-dp_kv3_pc_v1__cl4ea58a5c__r884969661-225004 | s2eco-dp_kv3_pc_v1 | route | 0.8 | last meaningful line 0.1 h ago (286/286 lines) | YOUNG: evidence 0.8 h < 7.5 h |  |
-| epyc7 | prd-s2eco-dp_kv3_pc_v1__cl4ea58a5c__r8ef700d7c-1182262 | s2eco-dp_kv3_pc_v1 | route | 0.3 | last meaningful line 0.0 h ago (153/153 lines) | YOUNG: evidence 0.3 h < 7.5 h |  |
-| epyc7 | prd-s2eco-dp_kv3_pc_v1__cl7f648944__r817e6c402-4190260 | s2eco-dp_kv3_pc_v1 | route | 0.9 | last meaningful line 0.0 h ago (289/289 lines) | YOUNG: evidence 0.9 h < 7.5 h |  |
-| epyc7 | prd-s2eco-dp_kv3_pc_v1__cl7f648944__r825eb3cd0-22518 | s2eco-dp_kv3_pc_v1 | route | 0.9 | last meaningful line 0.1 h ago (291/291 lines) | YOUNG: evidence 0.9 h < 7.5 h |  |
-| epyc7 | prd-s2eco-dp_kv3_pc_v1__cl7f648944__r8422a4b86-110053 | s2eco-dp_kv3_pc_v1 | route | 0.9 | last meaningful line 0.1 h ago (288/288 lines) | YOUNG: evidence 0.9 h < 7.5 h |  |
-| epyc7 | prd-s2eco-dp_kv3_pc_v1__cl7f648944__r8b2213035-5774 | s2eco-dp_kv3_pc_v1 | route | 0.6 | last meaningful line 0.0 h ago (232/232 lines) | YOUNG: evidence 0.6 h < 7.5 h |  |
-| epyc7 | prd-s2eco-dp_kv3_pv_v6n-2945452 | s2eco-dp_kv3_pv_v6n | - | 1.4 |  | NO-DATA: no log found |  |
-| epyc7 | so_2488263_ff_87724 | so_2488263_ff_87724 | - | 4.2 |  | NO-DATA: no log found |  |
-| epyc7 | so_2488263_tt_87724 | so_2488263_tt_87724 | - | 4.2 |  | NO-DATA: no log found |  |
-| epyc8 | dpkit-dsdv_slice_c1x_C__t6-3697785 | dsdv_slice_c1x_C__t6 | 5_1_grt | 3.6 | last meaningful line 0.3 h ago (299/301 lines) | YOUNG: evidence 0.7 h < 7.5 h |  |
-| epyc8 | dpkit-dsdv_slice_c1x_C__t9-1344201 | dsdv_slice_c1x_C__t9 | 3_1_place_gp_skip_io | 1.2 | overflow best 0.6911 last 0.6911 rows 27 | YOUNG: stage 0.1 h < 1 h |  |
-| epyc8 | dpkit-dsdv_slice_lepe_nh_mus_C__t1-1882440 | dsdv_slice_lepe_nh_mus_C__t1 | 1_1_yosys_canonicalize | 1.0 | last meaningful line 0.2 h ago (153/153 lines) | YOUNG: evidence 0.2 h < 7.5 h |  |
-| epyc8 | dpkit-dsdv_slice_lepe_nh_mus_C__t1-3915437 | dsdv_slice_lepe_nh_mus_C__t1 | sdc_lint | 0.3 | last meaningful line 0.3 h ago (1/1 lines) | YOUNG: evidence 0.3 h < 7.5 h |  |
-| epyc8 | dpkit-dsdv_slice_lepw_mus_C__t1-1612750 | dsdv_slice_lepw_mus_C__t1 | 3_4_place_resized | 1.1 | last meaningful line 0.0 h ago (516/516 lines) | YOUNG: evidence 0.2 h < 7.5 h |  |
-| epyc8 | dpkit-dsdv_slice_lepw_mus_C__t1-2943692 | dsdv_slice_lepw_mus_C__t1 | 3_4_place_resized | 0.7 | last meaningful line 0.0 h ago (39/39 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
-| epyc8 | dpkit-svc_lo_dsdv_svc_rs__t2-3896853 | svc_lo_dsdv_svc_rs__t2 | 1_2_yosys | 0.3 | last meaningful line 0.0 h ago (414/414 lines) | YOUNG: evidence 0.2 h < 7.5 h |  |
-| epyc8 | dpkit-svc_lo_dsdv_svc_rs__t4-2630104 | svc_lo_dsdv_svc_rs__t4 | 2_1_floorplan | 0.8 | repair_Viol best 4032 last 4032 rows 283 | YOUNG: stage 0.2 h < 1 h |  |
-| epyc8 | dpkit-svc_lo_dsdv_svc_rs__t5-253190 | svc_lo_dsdv_svc_rs__t5 | sdc_lint | 0.0 | last meaningful line 0.0 h ago (1/1 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
-| epyc8 | ot-rb-212573-0-digest | ot-rb-212573-0-digest | digest | 0.0 | last meaningful line 0.0 h ago (4/4 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
-| epyc8 | otc-2150031-21058 | 2150031 | - | 0.9 |  | NO-DATA: no log found |  |
-| epyc8 | otc-275114-32425 | 275114 | drv | 0.0 | last meaningful line 0.0 h ago (37/37 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
-| epyc8 | otc-281975-2397 | 281975 | 4_1_cts | 0.0 | last meaningful line 0.0 h ago (6/6 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
-| epyc8 | otc-2828386-24022 | 2828386 | route36 | 0.7 | last meaningful line 0.2 h ago (1414/1414 lines) | YOUNG: evidence 0.7 h < 7.5 h |  |
-| epyc8 | otc-288171-7691 | 288171 | report | 0.0 | last meaningful line 0.0 h ago (17/17 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
-| epyc8 | otc-2935324-17342 | 2935324 | - | 0.7 |  | NO-DATA: no log found |  |
-| epyc8 | otc-3165788-28087 | 3165788 | - | 0.6 |  | NO-DATA: no log found |  |
-| epyc8 | otc-3328202-18473 | 3328202 | - | 0.5 |  | NO-DATA: no log found |  |
-| epyc8 | otc-3414796-31185 | 3414796 | route3d | 0.5 | last meaningful line 0.2 h ago (60/61 lines) | YOUNG: evidence 0.5 h < 7.5 h |  |
-| epyc8 | otc-3622782-3925 | 3622782 | - | 0.4 |  | NO-DATA: no log found |  |
-| epyc8 | otc-3933090-19916 | 3933090 | 4_1_cts | 0.3 | last meaningful line 0.0 h ago (112/112 lines) | YOUNG: evidence 0.3 h < 7.5 h |  |
-| epyc8 | prd-s2eco-dp_kv3_pc_v1__cl7f648944__r8e08b358d-2645710 | s2eco-dp_kv3_pc_v1 | route | 0.6 | last meaningful line 0.0 h ago (232/232 lines) | YOUNG: evidence 0.6 h < 7.5 h |  |
-| epyc8 | prd-s2eco-dp_ot_s81sl_leaf__t12-302204 | s2eco-dp_ot_s81sl_leaf__t12 | - | 1.3 |  | NO-DATA: no log found |  |
-| epyc8 | prd-s2eco-dp_ot_s81sl_leaf__t36-1963368 | s2eco-dp_ot_s81sl_leaf__t36 | - | 1.0 |  | NO-DATA: no log found |  |
-| epyc8 | so_150228_ff_36691 | so_150228_ff_36691 | - | 0.1 |  | NO-DATA: no log found |  |
-| epyc8 | so_150228_tt_36691 | so_150228_tt_36691 | - | 0.1 |  | NO-DATA: no log found |  |
-| epyc8 | so_2283057_ff_98178 | so_2283057_ff_98178 | - | 0.9 |  | NO-DATA: no log found |  |
-| epyc8 | so_3102508_ff_70253 | so_3102508_ff_70253 | sta | 0.6 | last meaningful line 0.2 h ago (1515/1515 lines) | YOUNG: evidence 0.6 h < 7.5 h |  |
-| epyc8 | so_3102508_tt_70253 | so_3102508_tt_70253 | sta | 0.6 | last meaningful line 0.2 h ago (1515/1515 lines) | YOUNG: evidence 0.6 h < 7.5 h |  |
-| epyc8 | so_3707327_short_667f4b4c86 | so_3707327_short_667f4b4c86 | - | 0.2 |  | NO-DATA: no log found |  |
-| epyc8 | so_4168946_ff_49699 | so_4168946_ff_49699 | s2close.queue | 0.1 | last meaningful line 0.1 h ago (2/2 lines) | YOUNG: evidence 0.1 h < 7.5 h |  |
-| epyc8 | so_4168946_tt_49699 | so_4168946_tt_49699 | s2close.queue | 0.1 | last meaningful line 0.1 h ago (2/2 lines) | YOUNG: evidence 0.1 h < 7.5 h |  |
-| epyc8 | tiles_seam17_tiles_plan | tiles_seam17_tiles_plan | plan | 0.3 | last meaningful line 0.2 h ago (13/13 lines) | YOUNG: evidence 0.3 h < 7.5 h |  |
-| epyc9 | dpkit-ot_s81sl_leaf__t6-683340 | ot_s81sl_leaf__t6 | 6_report | 3.5 | last meaningful line 0.0 h ago (128/128 lines) | YOUNG: evidence 0.1 h < 7.5 h |  |
-| epyc9 | otc-1452457-27060 | 1452457 | - | 0.0 |  | NO-DATA: no log found |  |
-| epyc9 | otc-957041-6708 | 957041 | - | 0.2 |  | NO-DATA: no log found |  |
-| epyc9 | prd-s2eco-dp_kv3_pc_v3-1782033 | s2eco-dp_kv3_pc_v3 | route | 0.9 | last meaningful line 0.1 h ago (515/515 lines) | YOUNG: evidence 0.9 h < 7.5 h |  |
-| epyc9 | prd-s2eco-dp_ot_s81sl_leaf__t12-2680700 | s2eco-dp_ot_s81sl_leaf__t12 | - | 0.9 |  | NO-DATA: no log found |  |
-| epyc9 | prd-s2eco-dp_ot_s81sl_leaf__t56-3073482 | s2eco-dp_ot_s81sl_leaf__t56 | - | 0.6 |  | NO-DATA: no log found |  |
-| epyc9 | prd-s2eco-dp_ot_s81sl_leaf__t69-2498154 | s2eco-dp_ot_s81sl_leaf__t69 | - | 0.9 |  | NO-DATA: no log found |  |
-| epyc9 | so_305066_ff_75765 | so_305066_ff_75765 | s2close.queue | 0.3 | last meaningful line 0.3 h ago (190/190 lines) | YOUNG: evidence 0.3 h < 7.5 h |  |
-| epyc9 | so_305066_tt_75765 | so_305066_tt_75765 | s2close.queue | 0.3 | last meaningful line 0.3 h ago (190/190 lines) | YOUNG: evidence 0.3 h < 7.5 h |  |
-| intel2 | dpkit-dsdv_slice_c1x_C__t6-3442530 | dsdv_slice_c1x_C__t6 | 4_1_cts | 3.6 | last meaningful line 0.1 h ago (3517/3517 lines) | YOUNG: evidence 0.8 h < 7.5 h |  |
-| intel2 | otc-1026187-14614 | 1026187 | drt | 0.6 | last meaningful line 0.0 h ago (304/304 lines) | YOUNG: evidence 0.6 h < 7.5 h |  |
-| intel2 | otc-1026851-23834 | 1026851 | drt | 0.6 | last meaningful line 0.0 h ago (314/314 lines) | YOUNG: evidence 0.6 h < 7.5 h |  |
-| intel2 | otc-1055618-886 | 1055618 | drt | 0.6 | last meaningful line 0.0 h ago (319/319 lines) | YOUNG: evidence 0.6 h < 7.5 h |  |
-| intel2 | otc-1055814-24985 | 1055814 | drt | 0.6 | last meaningful line 0.1 h ago (255/255 lines) | YOUNG: evidence 0.6 h < 7.5 h |  |
-| intel2 | otc-1112330-18873 | 1112330 | drt | 0.6 | last meaningful line 0.1 h ago (253/253 lines) | YOUNG: evidence 0.6 h < 7.5 h |  |
-| intel2 | otc-1112376-24423 | 1112376 | drt | 0.6 | last meaningful line 0.1 h ago (253/253 lines) | YOUNG: evidence 0.6 h < 7.5 h |  |
-| intel2 | otc-1112992-2976 | 1112992 | drt | 0.6 | last meaningful line 0.0 h ago (309/309 lines) | YOUNG: evidence 0.6 h < 7.5 h |  |
-| intel2 | otc-1113955-9006 | 1113955 | drt | 0.6 | last meaningful line 0.0 h ago (307/307 lines) | YOUNG: evidence 0.6 h < 7.5 h |  |
-| intel2 | otc-1114306-11959 | 1114306 | drt | 0.6 | last meaningful line 0.0 h ago (306/306 lines) | YOUNG: evidence 0.6 h < 7.5 h |  |
-| intel2 | otc-1247854-10529 | 1247854 | drt | 0.5 | last meaningful line 0.0 h ago (306/306 lines) | YOUNG: evidence 0.5 h < 7.5 h |  |
-| intel2 | otc-1248584-15861 | 1248584 | drt | 0.5 | last meaningful line 0.0 h ago (255/255 lines) | YOUNG: evidence 0.5 h < 7.5 h |  |
-| intel2 | otc-1249472-18352 | 1249472 | drt | 0.5 | last meaningful line 0.0 h ago (315/315 lines) | YOUNG: evidence 0.5 h < 7.5 h |  |
-| intel2 | otc-1250121-12770 | 1250121 | drt | 0.5 | last meaningful line 0.0 h ago (315/315 lines) | YOUNG: evidence 0.5 h < 7.5 h |  |
-| intel2 | otc-1251394-10270 | 1251394 | drt | 0.5 | last meaningful line 0.0 h ago (317/317 lines) | YOUNG: evidence 0.5 h < 7.5 h |  |
-| intel2 | otc-1251952-14817 | 1251952 | drt | 0.5 | last meaningful line 0.1 h ago (253/253 lines) | YOUNG: evidence 0.5 h < 7.5 h |  |
-| intel2 | otc-1326177-8825 | 1326177 | drt | 0.5 | last meaningful line 0.0 h ago (255/255 lines) | YOUNG: evidence 0.5 h < 7.5 h |  |
-| intel2 | otc-1326629-23340 | 1326629 | drt | 0.5 | last meaningful line 0.0 h ago (305/305 lines) | YOUNG: evidence 0.5 h < 7.5 h |  |
-| intel2 | otc-135119-20685 | 135119 | trial | 1.0 | last meaningful line 0.0 h ago (742/742 lines) | YOUNG: evidence 1.0 h < 7.5 h |  |
-| intel2 | otc-1392441-2817 | 1392441 | drt | 0.4 | last meaningful line 0.0 h ago (309/309 lines) | YOUNG: evidence 0.4 h < 7.5 h |  |
-| intel2 | otc-1392950-6506 | 1392950 | drt | 0.4 | last meaningful line 0.1 h ago (253/253 lines) | YOUNG: evidence 0.4 h < 7.5 h |  |
-| intel2 | otc-1393542-5015 | 1393542 | drt | 0.4 | last meaningful line 0.0 h ago (307/307 lines) | YOUNG: evidence 0.4 h < 7.5 h |  |
-| intel2 | otc-147368-30327 | 147368 | trial | 1.0 | last meaningful line 0.1 h ago (411/411 lines) | YOUNG: evidence 1.0 h < 7.5 h |  |
-| intel2 | otc-157565-19845 | 157565 | trial | 1.0 | last meaningful line 0.1 h ago (470/470 lines) | YOUNG: evidence 1.0 h < 7.5 h |  |
-| intel2 | otc-1803672-11733 | 1803672 | drt | 0.2 | last meaningful line 0.0 h ago (243/243 lines) | YOUNG: evidence 0.2 h < 7.5 h |  |
-| intel2 | otc-190055-20158 | 190055 | trial | 1.0 | last meaningful line 0.2 h ago (668/668 lines) | YOUNG: evidence 1.0 h < 7.5 h |  |
-| intel2 | otc-208655-17507 | 208655 | trial | 1.0 | last meaningful line 0.1 h ago (457/457 lines) | YOUNG: evidence 1.0 h < 7.5 h |  |
-| intel2 | otc-241742-3615 | 241742 | trial | 1.0 | last meaningful line 0.2 h ago (450/450 lines) | YOUNG: evidence 1.0 h < 7.5 h |  |
-| intel2 | otc-261343-23311 | 261343 | trial | 0.9 | last meaningful line 0.1 h ago (611/611 lines) | YOUNG: evidence 0.9 h < 7.5 h |  |
-| intel2 | otc-292614-5268 | 292614 | trial | 0.9 | last meaningful line 0.0 h ago (747/747 lines) | YOUNG: evidence 0.9 h < 7.5 h |  |
-| intel2 | otc-315086-21743 | 315086 | trial | 0.9 | last meaningful line 0.1 h ago (456/456 lines) | YOUNG: evidence 0.9 h < 7.5 h |  |
-| intel2 | otc-349042-9280 | 349042 | trial | 0.9 | last meaningful line 0.0 h ago (743/743 lines) | YOUNG: evidence 0.9 h < 7.5 h |  |
-| intel2 | otc-374174-8602 | 374174 | trial | 0.9 | last meaningful line 0.0 h ago (590/590 lines) | YOUNG: evidence 0.9 h < 7.5 h |  |
-| intel2 | otc-385971-23491 | 385971 | trial | 0.9 | last meaningful line 0.0 h ago (539/539 lines) | YOUNG: evidence 0.9 h < 7.5 h |  |
-| intel2 | otc-413436-24553 | 413436 | trial | 0.9 | last meaningful line 0.1 h ago (547/547 lines) | YOUNG: evidence 0.9 h < 7.5 h |  |
-| intel2 | otc-816588-32342 | 816588 | drt | 0.7 | last meaningful line 0.0 h ago (323/323 lines) | YOUNG: evidence 0.7 h < 7.5 h |  |
-| intel2 | otc-818434-13981 | 818434 | drt | 0.7 | last meaningful line 0.0 h ago (312/312 lines) | YOUNG: evidence 0.7 h < 7.5 h |  |
-| intel2 | otc-929597-26096 | 929597 | drt | 0.6 | last meaningful line 0.0 h ago (311/311 lines) | YOUNG: evidence 0.6 h < 7.5 h |  |
-| intel2 | otc-931034-30626 | 931034 | drt | 0.6 | last meaningful line 0.0 h ago (314/314 lines) | YOUNG: evidence 0.6 h < 7.5 h |  |
+| epyc10 | dpkit-svc_hi_dsdv_svc_pvso_entry__t2-1086754 | svc_hi_dsdv_svc_pvso_entry__t2 | 5_1_grt | 2.6 | grt rounds 0 overflow  | GRT-LABEL: DESIGN-FAIL: GRT-0273 (clock NDR dropped under congestion) |  |
+| epyc13 | dpkit-ot_s81sl_leaf__t8-495020 | ot_s81sl_leaf__t8 | 5_1_grt | 2.7 | grt rounds 2 overflow 5:47013 -> 10:19850 | GRT-LABEL: DESIGN-FAIL: overflow 19850 at round 10 > 1000 |  |
+| epyc13 | dpkit-ot_s81sl_leaf__t8-495365 | ot_s81sl_leaf__t8 | 5_1_grt | 2.7 | grt rounds 2 overflow 5:37171 -> 10:14801 | GRT-LABEL: DESIGN-FAIL: overflow 14801 at round 10 > 1000 |  |
+| epyc8 | dpkit-dsdv_slice_lepe_nh_mus_C__t1-3771023 | dsdv_slice_lepe_nh_mus_C__t1 | 5_1_grt | 21.8 | grt rounds 3 overflow 5:62363 -> 10:54938 -> 15:46278 | GRT-LABEL: DESIGN-FAIL: GRT-0273 (clock NDR dropped under congestion) |  |
+| epyc10 | dpkit-dsdv_slice_c1x_C__t10-975603 | dsdv_slice_c1x_C__t10 | 3_1_place_gp_skip_io | 2.7 | overflow best 0.6679 last 0.6679 rows 28 | YOUNG: stage 0.1 h < 1 h |  |
+| epyc10 | dpkit-dsdv_slice_c1x_C__t3-2244571 | dsdv_slice_c1x_C__t3 | 1_1_yosys_canonicalize | 2.0 | last meaningful line 1.0 h ago (135/135 lines) | YOUNG: evidence 1.0 h < 7.5 h |  |
+| epyc10 | dpkit-dsdv_slice_c1x_C__t5-1832130 | dsdv_slice_c1x_C__t5 | 1_2_yosys | 2.3 | last meaningful line 0.0 h ago (411/411 lines) | YOUNG: evidence 0.1 h < 7.5 h |  |
+| epyc10 | dpkit-dsdv_slice_c1x_C__t9-2448906 | dsdv_slice_c1x_C__t9 | 1_1_yosys_canonicalize | 1.9 | last meaningful line 0.8 h ago (132/132 lines) | YOUNG: evidence 0.8 h < 7.5 h |  |
+| epyc10 | dpkit-dsdv_slice_lepw_mu_C__t1-3617182 | dsdv_slice_lepw_mu_C__t1 | selrange | 1.4 |  | NO-DATA: empty log |  |
+| epyc10 | dpkit-kv3_pv_v2ne-44553 | kv3_pv_v2ne | 3_1_place_gp_skip_io | 1.1 | overflow best 0.1091 last 0.1091 rows 42 | YOUNG: stage 0.3 h < 1 h |  |
+| epyc10 | dpkit-kv3_pv_v3-117988 | kv3_pv_v3 | 3_1_place_gp_skip_io | 1.1 | overflow best 0.2374 last 0.2374 rows 39 | YOUNG: stage 0.3 h < 1 h |  |
+| epyc10 | dpkit-kv3_pv_v4n-3629545 | kv3_pv_v4n | 3_3_place_gp | 1.4 | overflow best 0.1961 last 0.1961 rows 38 | YOUNG: stage 0.3 h < 1 h |  |
+| epyc10 | dpkit-kv3_pv_v4ne-3627677 | kv3_pv_v4ne | 3_3_place_gp | 1.4 | overflow best 0.4248 last 0.4248 rows 12 | YOUNG: stage 0.2 h < 1 h |  |
+| epyc10 | dpkit-ot_s81sl_leaf__t29-1470836 | ot_s81sl_leaf__t29 | 5_1_grt | 0.5 | last meaningful line 0.2 h ago (340/1347 lines) | YOUNG: evidence 0.4 h < 7.5 h |  |
+| epyc10 | dpkit-svc_hi_dsdv_svc_pvso_entry__t1_rs-3633719 | svc_hi_dsdv_svc_pvso_entry__t1_rs | 3_3_place_gp | 1.4 | overflow best 0.2 last 0.2 rows 157 | YOUNG: stage 0.8 h < 1 h |  |
+| epyc10 | dpkit-svc_hi_dsdv_svc_rs__t1-1561730 | svc_hi_dsdv_svc_rs__t1 | 3_5_place_dp | 2.4 | last meaningful line 0.0 h ago (42/42 lines) | YOUNG: evidence 0.1 h < 7.5 h |  |
+| epyc10 | dpkit-svc_lo_dsdv_svc_rs__t1-2634045 | svc_lo_dsdv_svc_rs__t1 | 3_1_place_gp_skip_io | 1.8 | overflow best 0.9976 last 0.9976 rows 1 | YOUNG: stage 0.0 h < 1 h |  |
+| epyc10 | dpkit-svc_lo_dsdv_svc_rs__t6-2133530 | svc_lo_dsdv_svc_rs__t6 | 3_3_place_gp | 2.1 | last meaningful line 0.0 h ago (485/485 lines) | YOUNG: evidence 0.1 h < 7.5 h |  |
+| epyc10 | otc-1860085-31370 | 1860085 | drv | 0.3 | last meaningful line 0.3 h ago (37/37 lines) | YOUNG: evidence 0.3 h < 7.5 h |  |
+| epyc10 | otc-2102065-8118 | 2102065 | merged_31 | 2.1 | last meaningful line 0.0 h ago (212/212 lines) | YOUNG: evidence 0.1 h < 7.5 h |  |
+| epyc10 | otc-2443786-29601 | 2443786 | - | 0.0 |  | NO-DATA: no log found |  |
+| epyc10 | otc-2724024-16890 | 2724024 | 4_1_cts | 1.7 | last meaningful line 0.0 h ago (5767/5767 lines) | YOUNG: evidence 1.7 h < 7.5 h |  |
+| epyc10 | otc-3288720-11574 | 3288720 | do | 1.5 | last meaningful line 0.0 h ago (204/204 lines) | YOUNG: evidence 1.5 h < 7.5 h |  |
+| epyc10 | otc-36205-5847 | 36205 | macros_only_22 | 1.1 | last meaningful line 0.0 h ago (317/317 lines) | YOUNG: evidence 0.1 h < 7.5 h |  |
+| epyc10 | prd-s2eco-dp_kv3_hub_Wo-326496 | s2eco-dp_kv3_hub_Wo | - | 2.2 |  | NO-DATA: no log found |  |
+| epyc10 | prd-s2eco-dp_kv3_pc_v1__cl4ea58a5c__r84d0332e1-3335269 | s2eco-dp_kv3_pc_v1 | route | 1.2 | last meaningful line 0.1 h ago (316/316 lines) | YOUNG: evidence 1.2 h < 7.5 h |  |
+| epyc10 | s81colmerge_armm_merge | s81colmerge_armm_merge | route | 2.5 | last meaningful line 0.1 h ago (132/133 lines) | YOUNG: evidence 2.5 h < 7.5 h |  |
+| epyc10 | so_1273196_pg_4786 | so_1273196_pg_4786 | pg_check | 1.5 | last meaningful line 0.8 h ago (36/36 lines) | YOUNG: evidence 1.5 h < 7.5 h |  |
+| epyc10 | so_1620872_pg_58515 | so_1620872_pg_58515 | pg_check | 1.6 | last meaningful line 0.1 h ago (46/46 lines) | YOUNG: evidence 1.6 h < 7.5 h |  |
+| epyc10 | so_698770_ff_7115 | so_698770_ff_7115 | - | 0.8 |  | NO-DATA: no log found |  |
+| epyc10 | so_698770_tt_7115 | so_698770_tt_7115 | - | 0.8 |  | NO-DATA: no log found |  |
+| epyc13 | dpkit-dsdv_slice_c1x_C__t1-1947491 | dsdv_slice_c1x_C__t1 | 5_1_grt | 7.2 | last meaningful line 1.8 h ago (330/1339 lines) | YOUNG: evidence 2.3 h < 7.5 h |  |
+| epyc13 | dpkit-dsdv_slice_c1x_C__t1-1973988 | dsdv_slice_c1x_C__t1 | 5_1_grt | 7.2 | last meaningful line 1.3 h ago (359/1369 lines) | YOUNG: evidence 1.8 h < 7.5 h |  |
+| epyc13 | dpkit-dsdv_slice_c1x_C__t3-3891892 | dsdv_slice_c1x_C__t3 | 5_1_grt | 5.6 | last meaningful line 2.5 h ago (289/296 lines) | YOUNG: evidence 2.7 h < 7.5 h |  |
+| epyc13 | dpkit-dsdv_slice_c1x_C__t4-2627243 | dsdv_slice_c1x_C__t4 | 5_1_grt | 6.6 | last meaningful line 0.0 h ago (219/219 lines) | YOUNG: evidence 0.3 h < 7.5 h |  |
+| epyc13 | dpkit-dsdv_slice_c1x_C__t4-2641511 | dsdv_slice_c1x_C__t4 | 5_1_grt | 6.6 | last meaningful line 0.8 h ago (336/1345 lines) | YOUNG: evidence 1.4 h < 7.5 h |  |
+| epyc13 | dpkit-dsdv_slice_c1x_C__t6-1927390 | dsdv_slice_c1x_C__t6 | 1_1_yosys_canonicalize | 1.9 | last meaningful line 0.7 h ago (150/150 lines) | YOUNG: evidence 1.0 h < 7.5 h |  |
+| epyc13 | dpkit-dsdv_slice_c1x_C__t7-1375645 | dsdv_slice_c1x_C__t7 | 1_2_yosys | 2.2 | last meaningful line 0.1 h ago (409/409 lines) | YOUNG: evidence 0.2 h < 7.5 h |  |
+| epyc13 | dpkit-dsdv_slice_c3x_C__t1-1784850 | dsdv_slice_c3x_C__t1 | 5_1_grt | 4.4 | last meaningful line 3.0 h ago (372/1380 lines) | YOUNG: evidence 3.4 h < 7.5 h |  |
+| epyc13 | dpkit-dsdv_slice_c3x_C__t1-2851626 | dsdv_slice_c3x_C__t1 | selrange | 1.3 |  | NO-DATA: empty log |  |
+| epyc13 | dpkit-dsdv_slice_c3x_C__t1-839759 | dsdv_slice_c3x_C__t1 | 3_4_place_resized | 2.5 | repair_Remaining best 23239 last 23239 rows 374 | YOUNG: stage 0.2 h < 1 h |  |
+| epyc13 | dpkit-dsdv_slice_lepe_mu_C__t1-2969002 | dsdv_slice_lepe_mu_C__t1 | selrange | 1.3 |  | NO-DATA: empty log |  |
+| epyc13 | dpkit-dsdv_slice_lepe_mu_C__t1-502515 | dsdv_slice_lepe_mu_C__t1 | 3_4_place_resized | 2.7 | last meaningful line 0.1 h ago (430/430 lines) | YOUNG: evidence 0.2 h < 7.5 h |  |
+| epyc13 | dpkit-dsdv_slice_lepw_mus_C__t1-1073944 | dsdv_slice_lepw_mus_C__t1 | 4_1_cts | 4.8 | last meaningful line 0.1 h ago (6979/6979 lines) | YOUNG: evidence 2.0 h < 7.5 h |  |
+| epyc13 | dpkit-kv3_pc_v1__cl7f648944__r8f64f1de3-2536542 | kv3_pc_v1 | 4_1_cts | 4.1 | last meaningful line 0.0 h ago (8139/8139 lines) | YOUNG: evidence 2.7 h < 7.5 h |  |
+| epyc13 | dpkit-ot_s81sl_kv_leaf__t2-1492860 | ot_s81sl_kv_leaf__t2 | 1_1_yosys_canonicalize | 2.1 | last meaningful line 0.0 h ago (863/863 lines) | YOUNG: evidence 1.8 h < 7.5 h |  |
+| epyc13 | dpkit-ot_s81sl_leaf__t7-2781476 | ot_s81sl_leaf__t7 | 3_3_place_gp | 1.4 | last meaningful line 0.7 h ago (282/282 lines) | YOUNG: evidence 1.0 h < 7.5 h |  |
+| epyc13 | dpkit-ot_s81sl_leaf__t72-2624085 | ot_s81sl_leaf__t72 | 3_5_place_dp | 1.5 | last meaningful line 0.0 h ago (144/144 lines) | YOUNG: evidence 0.2 h < 7.5 h |  |
+| epyc13 | dpkit-svc_hi_dsdv_svc_rs__t4_att-1879059 | svc_hi_dsdv_svc_rs__t4_att | 5_1_grt | 1.9 | last meaningful line 0.2 h ago (359/361 lines) | YOUNG: evidence 0.7 h < 7.5 h |  |
+| epyc13 | dpkit-svc_hi_dsdv_svc_rs__t5-315958 | svc_hi_dsdv_svc_rs__t5 | 3_5_place_dp | 5.1 | last meaningful line 4.0 h ago (95/95 lines) | YOUNG: evidence 4.3 h < 7.5 h |  |
+| epyc13 | otc-1174028-10055 | 1174028 | shorts | 2.4 |  | NO-DATA: empty log |  |
+| epyc13 | otc-243245-5590 | 243245 | merged.clip | 0.5 |  | NO-DATA: empty log |  |
+| epyc13 | otc-2900876-5404 | 2900876 | run | 1.3 | last meaningful line 1.3 h ago (5/5 lines) | YOUNG: evidence 1.3 h < 7.5 h |  |
+| epyc13 | prd-s2eco-dp_kv3_hroot-565887 | s2eco-dp_kv3_hroot | route | 2.6 | last meaningful line 0.0 h ago (1360/1360 lines) | YOUNG: evidence 2.6 h < 7.5 h |  |
+| epyc13 | prd-s2eco-dp_kv3_hub_Ei-662411 | s2eco-dp_kv3_hub_Ei | route | 2.0 | last meaningful line 0.4 h ago (629/629 lines) | YOUNG: evidence 2.0 h < 7.5 h |  |
+| epyc13 | prd-s2eco-dp_kv3_pc__cl254f2e73__r872e39b5a-2016245 | s2eco-dp_kv3_pc | route | 0.4 | last meaningful line 0.0 h ago (199/199 lines) | YOUNG: evidence 0.4 h < 7.5 h |  |
+| epyc13 | prd-s2eco-dp_kv3_sys_c-3345770 | s2eco-dp_kv3_sys_c | route | 0.8 | last meaningful line 0.0 h ago (1287/1287 lines) | YOUNG: evidence 0.8 h < 7.5 h |  |
+| epyc13 | prd-s2eco-eng__t1-1715352 | s2eco-eng__t1 | route | 2.0 | last meaningful line 0.1 h ago (468/468 lines) | YOUNG: evidence 2.0 h < 7.5 h |  |
+| epyc13 | so_1516984_pg_27117 | so_1516984_pg_27117 | pg_check | 0.9 | last meaningful line 0.2 h ago (36/36 lines) | YOUNG: evidence 0.9 h < 7.5 h |  |
+| epyc13 | tiles_recut_m817_tiles_plan | tiles_recut_m817_tiles_plan | plan | 1.3 | last meaningful line 0.0 h ago (100/100 lines) | YOUNG: evidence 1.3 h < 7.5 h |  |
+| epyc14 | dpkit-kv3_hg_v3-256806 | kv3_hg_v3 | 5_2_route | 5.7 | drt_violations best 128735 last 128735 rows 1 | YOUNG: evidence 2.5 h < 7.5 h |  |
+| epyc14 | otc-284934-26813 | 284934 | resume | 0.5 | last meaningful line 0.2 h ago (353/353 lines) | YOUNG: evidence 0.5 h < 7.5 h |  |
+| epyc14 | otc-316390-24947 | 316390 | route | 0.4 | last meaningful line 0.0 h ago (530/530 lines) | YOUNG: evidence 0.4 h < 7.5 h |  |
+| epyc14 | otc-364840-27090 | 364840 | check | 0.3 | last meaningful line 0.3 h ago (4/4 lines) | YOUNG: evidence 0.3 h < 7.5 h |  |
+| epyc14 | otc-562127-7602 | 562127 | connect | 0.0 | last meaningful line 0.0 h ago (6/6 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
+| epyc14 | recursing_chaplygin | recursing_chaplygin | connect | 0.0 | last meaningful line 0.0 h ago (6/6 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
+| epyc14 | so_460865_ff_76733 | so_460865_ff_76733 | sta | 0.2 | last meaningful line 0.0 h ago (60797/60797 lines) | YOUNG: evidence 0.2 h < 7.5 h |  |
+| epyc7 | dpkit-dsdv_slice_c1x_C__t1-1139390 | dsdv_slice_c1x_C__t1 | 1_1_yosys_canonicalize | 2.0 | last meaningful line 0.8 h ago (129/129 lines) | YOUNG: evidence 0.9 h < 7.5 h |  |
+| epyc7 | dpkit-dsdv_slice_c1x_C__t8-705610 | dsdv_slice_c1x_C__t8 | 1_1_yosys_canonicalize | 2.3 | last meaningful line 0.0 h ago (227/227 lines) | YOUNG: evidence 1.2 h < 7.5 h |  |
+| epyc7 | dpkit-dsdv_slice_kv512_C__t1-1760061 | dsdv_slice_kv512_C__t1 | 3_5_place_dp | 1.7 | last meaningful line 0.0 h ago (165/165 lines) | YOUNG: evidence 0.7 h < 7.5 h |  |
+| epyc7 | dpkit-dsdv_slice_kv512_C__t1-3713307 | dsdv_slice_kv512_C__t1 | 4_1_cts | 0.6 | last meaningful line 0.0 h ago (126/126 lines) | YOUNG: evidence 0.5 h < 7.5 h |  |
+| epyc7 | dpkit-dsdv_slice_lepw_mus_C__t1-3365181 | dsdv_slice_lepw_mus_C__t1 | 4_1_cts | 7.5 | last meaningful line 0.2 h ago (7478/7478 lines) | YOUNG: evidence 3.7 h < 7.5 h |  |
+| epyc7 | dpkit-dsdv_slice_lepw_mus_C__t1-4090192 | dsdv_slice_lepw_mus_C__t1 | 4_1_cts | 4.9 | last meaningful line 0.0 h ago (202/202 lines) | YOUNG: evidence 2.1 h < 7.5 h |  |
+| epyc7 | dpkit-kv3_hub_Wi-2726518 | kv3_hub_Wi | 5_1_grt | 3.5 | last meaningful line 0.2 h ago (1444/1557 lines) | YOUNG: evidence 3.4 h < 7.5 h |  |
+| epyc7 | dpkit-kv3_pv_v1n-715436 | kv3_pv_v1n | 3_1_place_gp_skip_io | 2.2 | overflow best 0.5283 last 0.5283 rows 25 | YOUNG: stage 0.3 h < 1 h |  |
+| epyc7 | dpkit-kv3_pv_v6-3630559 | kv3_pv_v6 | 5_2_route | 7.3 | drt_violations best 12616 last 12616 rows 2 | YOUNG: evidence 5.4 h < 7.5 h |  |
+| epyc7 | dpkit-svc_lo_dsdv_svc_rs__t3-1396890 | svc_lo_dsdv_svc_rs__t3 | 3_5_place_dp | 1.9 | last meaningful line 1.3 h ago (99/99 lines) | YOUNG: evidence 1.9 h < 7.5 h |  |
+| epyc7 | dpkit-svc_lo_dsdv_svc_rs__t3-1644859 | svc_lo_dsdv_svc_rs__t3 | 3_5_place_dp | 6.2 | last meaningful line 5.5 h ago (98/98 lines) | YOUNG: evidence 6.2 h < 7.5 h |  |
+| epyc7 | dpkit-svc_lo_dsdv_svc_rs__t3-4019578 | svc_lo_dsdv_svc_rs__t3 | 3_5_place_dp | 2.6 | repair_Violations best 1.09636e+06 last 1.09636e+06 rows 12 | YOUNG: evidence 2.6 h < 7.5 h |  |
+| epyc7 | dpkit-svc_lo_dsdv_svc_rs__t7-197369 | svc_lo_dsdv_svc_rs__t7 | 3_5_place_dp | 2.5 | repair_Violations best 786914 last 786914 rows 23 | YOUNG: evidence 2.5 h < 7.5 h |  |
+| epyc7 | otc-1822279-15586 | 1822279 | - | 18.1 |  | NO-DATA: no log found |  |
+| epyc7 | otc-1822283-14326 | 1822283 | - | 18.1 |  | NO-DATA: no log found |  |
+| epyc7 | otc-2649033-24234 | 2649033 | do | 1.2 | last meaningful line 0.1 h ago (1478/1478 lines) | YOUNG: evidence 1.2 h < 7.5 h |  |
+| epyc7 | prd-s2eco-dp_kv3_pc__cl5a95b461__r85c02c25c-4162961 | s2eco-dp_kv3_pc | route | 2.5 | last meaningful line 0.1 h ago (428/428 lines) | YOUNG: evidence 2.5 h < 7.5 h |  |
+| epyc7 | prd-s2eco-dp_kv3_pc_v1__cl4ea58a5c__r828e1c2a5-1166254 | s2eco-dp_kv3_pc_v1 | route | 1.9 | last meaningful line 0.2 h ago (420/420 lines) | YOUNG: evidence 1.9 h < 7.5 h |  |
+| epyc7 | prd-s2eco-dp_kv3_pc_v1__cl4ea58a5c__r884969661-225004 | s2eco-dp_kv3_pc_v1 | route | 2.3 | last meaningful line 0.2 h ago (422/422 lines) | YOUNG: evidence 2.3 h < 7.5 h |  |
+| epyc7 | prd-s2eco-dp_kv3_pc_v1__cl4ea58a5c__r8ef700d7c-1182262 | s2eco-dp_kv3_pc_v1 | route | 1.8 | last meaningful line 0.2 h ago (420/420 lines) | YOUNG: evidence 1.8 h < 7.5 h |  |
+| epyc7 | prd-s2eco-dp_kv3_pc_v1__cl7f648944__r817e6c402-4190260 | s2eco-dp_kv3_pc_v1 | route | 2.4 | last meaningful line 0.2 h ago (424/424 lines) | YOUNG: evidence 2.4 h < 7.5 h |  |
+| epyc7 | prd-s2eco-dp_kv3_pc_v1__cl7f648944__r825eb3cd0-22518 | s2eco-dp_kv3_pc_v1 | route | 2.4 | last meaningful line 0.2 h ago (426/426 lines) | YOUNG: evidence 2.4 h < 7.5 h |  |
+| epyc7 | prd-s2eco-dp_kv3_pc_v1__cl7f648944__r8422a4b86-110053 | s2eco-dp_kv3_pc_v1 | route | 2.4 | last meaningful line 0.1 h ago (424/424 lines) | YOUNG: evidence 2.4 h < 7.5 h |  |
+| epyc7 | prd-s2eco-dp_kv3_pc_v1__cl7f648944__r8b2213035-5774 | s2eco-dp_kv3_pc_v1 | route | 2.1 | last meaningful line 0.2 h ago (424/424 lines) | YOUNG: evidence 2.1 h < 7.5 h |  |
+| epyc7 | prd-s2eco-dp_kv3_pv_v6n-2945452 | s2eco-dp_kv3_pv_v6n | - | 2.9 |  | NO-DATA: no log found |  |
+| epyc8 | dpkit-dsdv_slice_c1x_C__t6-3697785 | dsdv_slice_c1x_C__t6 | 5_1_grt | 5.1 | last meaningful line 1.8 h ago (299/305 lines) | YOUNG: evidence 2.2 h < 7.5 h |  |
+| epyc8 | dpkit-dsdv_slice_c1x_C__t9-1344201 | dsdv_slice_c1x_C__t9 | 4_1_cts | 2.7 | last meaningful line 0.0 h ago (70/70 lines) | YOUNG: evidence 0.3 h < 7.5 h |  |
+| epyc8 | dpkit-dsdv_slice_lepe_nh_mus_C__t1-1882440 | dsdv_slice_lepe_nh_mus_C__t1 | port_bind | 2.5 | last meaningful line 0.0 h ago (1/1 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
+| epyc8 | dpkit-dsdv_slice_lepe_nh_mus_C__t1-3915437 | dsdv_slice_lepe_nh_mus_C__t1 | selrange | 1.8 |  | NO-DATA: empty log |  |
+| epyc8 | dpkit-dsdv_slice_lepw_mus_C__t1-1919420 | dsdv_slice_lepw_mus_C__t1 | 4_1_cts | 0.7 | last meaningful line 0.0 h ago (6/6 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
+| epyc8 | dpkit-dsdv_slice_lepw_mus_C__t1-2612202 | dsdv_slice_lepw_mus_C__t1 | selrange | 0.4 |  | NO-DATA: empty log |  |
+| epyc8 | dpkit-svc_lo_dsdv_svc_rs__t2-3896853 | svc_lo_dsdv_svc_rs__t2 | 2_4_floorplan_pdn | 1.8 | last meaningful line 0.0 h ago (642/642 lines) | YOUNG: evidence 0.3 h < 7.5 h |  |
+| epyc8 | dpkit-svc_lo_dsdv_svc_rs__t4-2630104 | svc_lo_dsdv_svc_rs__t4 | 3_1_place_gp_skip_io | 2.3 | overflow best 0.7193 last 0.7193 rows 30 | YOUNG: stage 0.4 h < 1 h |  |
+| epyc8 | dpkit-svc_lo_dsdv_svc_rs__t4-3458652 | svc_lo_dsdv_svc_rs__t4 | 1_1_yosys_canonicalize | 0.0 | last meaningful line 0.0 h ago (562/562 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
+| epyc8 | dpkit-svc_lo_dsdv_svc_rs__t5-253190 | svc_lo_dsdv_svc_rs__t5 | 2_4_floorplan_pdn | 1.5 | last meaningful line 0.1 h ago (47/47 lines) | YOUNG: evidence 0.1 h < 7.5 h |  |
+| epyc8 | dpkit-svc_lo_dsdv_svc_rs__t7-1425371 | svc_lo_dsdv_svc_rs__t7 | 3_5_place_dp | 1.0 | last meaningful line 0.0 h ago (199/199 lines) | YOUNG: evidence 1.0 h < 7.5 h |  |
+| epyc8 | eco2-trial-330315 | eco2-trial | eco2 | 1.5 | last meaningful line 0.1 h ago (438/438 lines) | YOUNG: evidence 1.5 h < 7.5 h |  |
+| epyc8 | otc-1109891-22507 | 1109891 | - | 1.1 |  | NO-DATA: no log found |  |
+| epyc8 | otc-1307842-8848 | 1307842 | - | 1.0 |  | NO-DATA: no log found |  |
+| epyc8 | otc-1365255-8669 | 1365255 | s2close.queue | 1.0 | last meaningful line 0.8 h ago (4/4 lines) | YOUNG: evidence 1.0 h < 7.5 h |  |
+| epyc8 | otc-1665261-9030 | 1665261 | s2close.queue | 0.9 | last meaningful line 0.8 h ago (4/4 lines) | YOUNG: evidence 0.9 h < 7.5 h |  |
+| epyc8 | otc-2150031-21058 | 2150031 | - | 2.4 |  | NO-DATA: no log found |  |
+| epyc8 | otc-2499781-2814 | 2499781 | do | 0.5 | last meaningful line 0.0 h ago (526/526 lines) | YOUNG: evidence 0.5 h < 7.5 h |  |
+| epyc8 | otc-2538377-27493 | 2538377 | - | 0.5 |  | NO-DATA: no log found |  |
+| epyc8 | otc-281975-2397 | 281975 | do | 1.5 | last meaningful line 0.0 h ago (194/194 lines) | YOUNG: evidence 1.5 h < 7.5 h |  |
+| epyc8 | otc-2828386-24022 | 2828386 | route36 | 2.2 | last meaningful line 0.1 h ago (1478/1478 lines) | YOUNG: evidence 2.2 h < 7.5 h |  |
+| epyc8 | otc-3185264-12096 | 3185264 | - | 0.2 |  | NO-DATA: no log found |  |
+| epyc8 | otc-3328202-18473 | 3328202 | - | 2.0 |  | NO-DATA: no log found |  |
+| epyc8 | otc-3414796-31185 | 3414796 | route3d | 2.0 | last meaningful line 0.2 h ago (1440/1440 lines) | YOUNG: evidence 2.0 h < 7.5 h |  |
+| epyc8 | otc-3933090-19916 | 3933090 | 4_1_cts | 1.8 | last meaningful line 0.0 h ago (5591/5591 lines) | YOUNG: evidence 1.8 h < 7.5 h |  |
+| epyc8 | prd-s2eco-dp_kv3_pc_v1__cl4ea58a5c__r8c9cba7ae-3948649 | s2eco-dp_kv3_pc_v1 | route | 1.5 | last meaningful line 0.2 h ago (289/289 lines) | YOUNG: evidence 1.5 h < 7.5 h |  |
+| epyc8 | prd-s2eco-dp_kv3_pc_v1__cl7f648944__r8898d69cf-273337 | s2eco-dp_kv3_pc_v1 | route | 1.1 | last meaningful line 0.2 h ago (177/177 lines) | YOUNG: evidence 1.1 h < 7.5 h |  |
+| epyc8 | prd-s2eco-dp_kv3_pc_v1__cl7f648944__r8e08b358d-2645710 | s2eco-dp_kv3_pc_v1 | route | 2.1 | last meaningful line 0.4 h ago (420/420 lines) | YOUNG: evidence 2.1 h < 7.5 h |  |
+| epyc8 | prd-s2eco-dp_kv3_pv_v6ne-3062593 | s2eco-dp_kv3_pv_v6ne | - | 0.5 |  | NO-DATA: no log found |  |
+| epyc8 | prd-s2eco-dp_ot_s81sl_leaf__t12-302204 | s2eco-dp_ot_s81sl_leaf__t12 | - | 2.8 |  | NO-DATA: no log found |  |
+| epyc8 | prd-s2eco-dp_ot_s81sl_leaf__t36-1963368 | s2eco-dp_ot_s81sl_leaf__t36 | - | 2.5 |  | NO-DATA: no log found |  |
+| epyc8 | prd-s2eco-dp_ot_s81sl_leaf__t75-1654091 | s2eco-dp_ot_s81sl_leaf__t75 | - | 0.5 |  | NO-DATA: no log found |  |
+| epyc8 | so_3102508_ff_70253 | so_3102508_ff_70253 | sta | 2.1 | last meaningful line -0.0 h ago (118075/118075 lines) | YOUNG: evidence 2.1 h < 7.5 h |  |
+| epyc8 | so_3102508_tt_70253 | so_3102508_tt_70253 | sta | 2.1 | last meaningful line -0.0 h ago (97650/97650 lines) | YOUNG: evidence 2.1 h < 7.5 h |  |
+| epyc8 | so_3439956_pg_32079 | so_3439956_pg_32079 | pg_check | 0.0 | last meaningful line 0.0 h ago (14/14 lines) | YOUNG: evidence 0.0 h < 7.5 h |  |
+| epyc8 | so_4168946_pg_49699 | so_4168946_pg_49699 | - | 0.3 |  | NO-DATA: no log found |  |
+| epyc9 | dpkit-ot_s81sl_leaf__t6-683340 | ot_s81sl_leaf__t6 | abstract_exact | 5.0 | last meaningful line 0.6 h ago (7/7 lines) | YOUNG: evidence 5.0 h < 7.5 h |  |
+| epyc9 | otc-2038754-9356 | 2038754 | - | 0.2 |  | NO-DATA: no log found |  |
+| epyc9 | prd-s2eco-dp_kv3_pc__cl5a95b461__r882954158-529859 | s2eco-dp_kv3_pc | - | 0.5 |  | NO-DATA: no log found |  |
+| epyc9 | prd-s2eco-dp_kv3_pc_v3-1782033 | s2eco-dp_kv3_pc_v3 | route | 2.4 | last meaningful line 0.1 h ago (533/533 lines) | YOUNG: evidence 2.4 h < 7.5 h |  |
+| epyc9 | prd-s2eco-dp_ot_s81sl_leaf__t56-3073482 | s2eco-dp_ot_s81sl_leaf__t56 | - | 2.1 |  | NO-DATA: no log found |  |
+| epyc9 | prd-s2eco-dp_ot_s81sl_leaf__t69-2498154 | s2eco-dp_ot_s81sl_leaf__t69 | - | 2.4 |  | NO-DATA: no log found |  |
+| intel2 | dpkit-dsdv_slice_c1x_C__t6-3442530 | dsdv_slice_c1x_C__t6 | 5_1_grt | 5.1 | last meaningful line 0.3 h ago (290/293 lines) | YOUNG: evidence 0.7 h < 7.5 h |  |
+| intel2 | otc-1803672-11733 | 1803672 | drt | 1.7 | last meaningful line 0.0 h ago (688/688 lines) | YOUNG: evidence 1.7 h < 7.5 h |  |
+| intel2 | otc-3880811-21344 | 3880811 | grt | 0.1 | last meaningful line 0.1 h ago (52/53 lines) | YOUNG: evidence 0.1 h < 7.5 h |  |
+| intel2 | otc-4148197-30007 | 4148197 | - | 0.0 |  | NO-DATA: no log found |  |
 | intel3 | dpkit-svc_hi_dsdv_svc_pvso_entry__t2_rs-367347 | svc_hi_dsdv_svc_pvso_entry__t2_rs | 4_1_cts | 11.2 | last meaningful line 2.0 h ago (9062/9062 lines) | YOUNG: evidence 2.6 h < 7.5 h |  |
 | intel3 | jolly_chatterjee | jolly_chatterjee | - | 8.8 |  | NO-DATA: no log found |  |
 | intel3 | otc-2980636-19193 | 2980636 | 5_1_grt | 3.3 | last meaningful line 2.1 h ago (288/1301 lines) | YOUNG: evidence 2.7 h < 7.5 h |  |
 | intel3 | otc-663479-20796 | 663479 | - | 5.1 |  | NO-DATA: no log found |  |
 | intel3 | so_2885384_short_a2e18a616c | so_2885384_short_a2e18a616c | generate_abstract | 0.1 | last meaningful line 0.0 h ago (57/57 lines) | YOUNG: evidence 0.1 h < 7.5 h |  |
-| epyc13 | dpkit-col_h9_r0_p1__t1__pv697f40c9-1035783 | col_h9_r0_p1__t1 | 3_4_place_resized | 0.9 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
-| epyc13 | dpkit-col_h9_r0_p1__t1__pv697f40c9-840631 | col_h9_r0_p1__t1 | 4_2_tapbal_grt | 1.0 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
-| epyc13 | dpkit-col_h9_r0_p1__t1__pv8c197f8e-840508 | col_h9_r0_p1__t1 | 4_2_tapbal_grt | 1.0 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
-| epyc13 | dpkit-col_h9_r0_p1__t1__pvb3e2a60a-869645 | col_h9_r0_p1__t1 | 4_2_tapbal_grt | 1.0 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
-| epyc13 | dpkit-col_h9_r0_p1__t1__pvb49c16c8-840046 | col_h9_r0_p1__t1 | 4_2_tapbal_grt | 1.0 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
-| epyc13 | otc-1068591-24426 | 1068591 | macros_only_18 | 0.9 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
-| epyc13 | otc-1075485-24733 | 1075485 | macros_only_0 | 0.9 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
-| epyc13 | otc-1083457-6182 | 1083457 | macros_only_19 | 0.9 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
-| epyc7 | dpkit-dsdv_slice_c1x_C__t6-2507569 | dsdv_slice_c1x_C__t6 | 5_1_grt | 4.2 |  | KEEP: S81-DSDV-PREFLOOR/c1x_t6.m11b	S81-DSDV-PREFLOOR	KEEP 12-17: c1x_t6 M11 LAYER ARM |  |
-| epyc7 | dpkit-svc_lo_dsdv_svc_rs__t3-3148405 | svc_lo_dsdv_svc_rs__t3 | 3_5_place_dp | 25.6 |  | KEEP: S81-SVC-STACK13/	S81-SVC-HPWL-CLASS-1215	COORD 12-16: svc_lo stack13 rs__t3/t5/t |  |
-| epyc7 | dpkit-svc_lo_dsdv_svc_rs__t7-3416314 | svc_lo_dsdv_svc_rs__t7 | 3_5_place_dp | 25.4 |  | KEEP: S81-SVC-STACK13/	S81-SVC-HPWL-CLASS-1215	COORD 12-16: svc_lo stack13 rs__t3/t5/t |  |
-| epyc7 | otc-1822283-14326 | 1822283 | - | 16.6 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
-| epyc8 | dpkit-col_h10_r0_p1__t1__cl911743eb-3492299 | col_h10_r0_p1__t1 | 3_3_place_gp | 0.5 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
-| epyc8 | dpkit-col_h9_r0_p2__t1__cl9f71e63d__pv291547b4-260297 | col_h9_r0_p2__t1 | synth_odb_v | 0.0 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
-| epyc8 | dpkit-col_h9_r1__t1__clf32cde8d__pv387d6579-3283031 | col_h9_r1__t1 | 3_3_place_gp | 0.5 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
+| epyc13 | dpkit-col_h9_r0_p1__t1__pv697f40c9-3101156 | col_h9_r0_p1__t1 | 4_2_tapbal_grt | 1.2 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
+| epyc13 | dpkit-col_h9_r0_p1__t1__pv697f40c9-840631 | col_h9_r0_p1__t1 | 5_1_grt | 2.5 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
+| epyc13 | dpkit-col_h9_r0_p1__t1__pv8c197f8e-840508 | col_h9_r0_p1__t1 | 5_1_grt | 2.5 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
+| epyc13 | dpkit-col_h9_r0_p1__t1__pvb3e2a60a-869645 | col_h9_r0_p1__t1 | 5_1_grt | 2.5 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
+| epyc13 | dpkit-col_h9_r0_p1__t1__pvb49c16c8-840046 | col_h9_r0_p1__t1 | 5_1_grt | 2.5 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
+| epyc13 | otc-1068591-24426 | 1068591 | shorts | 2.4 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
+| epyc13 | otc-1075485-24733 | 1075485 | shorts | 2.4 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
+| epyc13 | otc-1083457-6182 | 1083457 | shorts | 2.4 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
+| epyc7 | dpkit-dsdv_slice_c1x_C__t6-2507569 | dsdv_slice_c1x_C__t6 | 5_1_grt | 5.7 |  | KEEP: S81-DSDV-PREFLOOR/c1x_t6.m11b	S81-DSDV-PREFLOOR	KEEP 12-17: c1x_t6 M11 LAYER ARM |  |
+| epyc7 | dpkit-svc_lo_dsdv_svc_rs__t3-3148405 | svc_lo_dsdv_svc_rs__t3 | 3_5_place_dp | 27.1 |  | KEEP: S81-SVC-STACK13/	S81-SVC-HPWL-CLASS-1215	COORD 12-16: svc_lo stack13 rs__t3/t5/t |  |
+| epyc7 | dpkit-svc_lo_dsdv_svc_rs__t7-3416314 | svc_lo_dsdv_svc_rs__t7 | 3_5_place_dp | 26.9 |  | KEEP: S81-SVC-STACK13/	S81-SVC-HPWL-CLASS-1215	COORD 12-16: svc_lo stack13 rs__t3/t5/t |  |
+| epyc8 | dpkit-col_h9_r0_p2__t1__cl9f71e63d__pv291547b4-260297 | col_h9_r0_p2__t1 | 4_2_tapbal_grt | 1.5 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
+| epyc8 | dpkit-col_h9_r1__t1__clf32cde8d__pv387d6579-1150659 | col_h9_r1__t1 | 4_2_tapbal_grt | 1.1 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
 | intel3 | dpkit-5c8f2166-3107069 | 5c8f2166 | 5_2_route | 12.1 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
 | intel3 | dpkit-col_h10_r0_p4__t1__pvd8c0565f-1852284 | col_h10_r0_p4__t1 | 6_1_fill | 17.9 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
 | intel3 | otc-3218685-20516 | 3218685 | 5_2_route | 12.1 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
 | intel3 | prd-s2eco-col_h10_r0_p1__t1__cl911743eb-1700881 | s2eco-col_h10_r0_p1__t1 | - | 15.6 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
 | intel3 | prd-s2eco-col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0-3599414 | s2eco-col_h10_r2__t1 | - | 9.7 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
 | intel3 | prd-s2eco-col_h10_r2__t1__cl1f5d6c2a__pvf1512c16-3587509 | s2eco-col_h10_r2__t1 | - | 9.7 |  | KEEP: col_h10_r2__t1__cl1f5d6c2a__pvf1512c16	S81-COL-INHERIT	representative (COORD 11- |  |
-| epyc10 | dpkit-kv3_hg_v1__r889141819-2851519 | kv3_hg_v1__r889141819 | abstract_exact | 28.9 | last meaningful line 4.1 h ago (9/9 lines) | PROGRESS: log still growing |  |
-| epyc10 | s81colmerge_arml_merge | s81colmerge_arml_merge | route | 30.3 | last meaningful line 1.8 h ago (2934/2934 lines) | PROGRESS: log still growing |  |
-| epyc14 | otc-3566731-4650 | 3566731 | stats_before | 7.7 | last meaningful line 7.5 h ago (5/5 lines) | PROGRESS: computing (1 cores), quiet 7.54 h < 12 h: silence is not a stall while the CPU w |  |
-| epyc7 | dpkit-kv3_hub_C-1905467 | kv3_hub_C | 3_5_place_dp | 21.1 | last meaningful line 3.3 h ago (180/180 lines) | PROGRESS: log still growing |  |
-| epyc8 | otc-3949000-11446 | 3949000 | drv | 0.2 | repair_Violations best 0 last 0 rows 6 | PROGRESS: repair_Violations reached 0 |  |
+| epyc10 | dpkit-kv3_hg_v1__r889141819-2851519 | kv3_hg_v1__r889141819 | abstract_exact | 30.4 | last meaningful line 5.6 h ago (9/9 lines) | PROGRESS: log still growing |  |
+| epyc10 | dpkit-kv3_pv_v6n-2583445 | kv3_pv_v6n | 5_1_grt | 1.8 | grt_overflow best 0 last 43 rows 2 | PROGRESS: grt_overflow reached 0 |  |
+| epyc10 | s81colmerge_arml_merge | s81colmerge_arml_merge | route | 31.8 | last meaningful line 3.3 h ago (2934/2934 lines) | PROGRESS: log still growing |  |
+| epyc14 | otc-3566731-4650 | 3566731 | stats_before | 9.2 | last meaningful line 9.0 h ago (5/5 lines) | PROGRESS: computing (1 cores), quiet 9.04 h < 12 h: silence is not a stall while the CPU w |  |
 | intel3 | dpkit-kv3_hg_v1p5-4133204 | kv3_hg_v1p5 | stage1 | 48.1 | last meaningful line 7.8 h ago (3/3 lines) | PROGRESS: computing (1 cores), quiet 7.84 h < 12 h: silence is not a stall while the CPU w |  |
 | intel3 | dpkit-kv3_pc_v1__cl7f648944__r8f64f1de3-412631 | kv3_pc_v1 | 5_2_route | 18.7 | drt_violations best 9 last 9 rows 29 | before-window best 22, window best 9 | PROGRESS: drt_violations improved 59.1 % in window |  |
 | intel3 | dpkit-kv3_pv-2013867 | kv3_pv | generate_abstract | 23.4 | last meaningful line 0.4 h ago (57/57 lines) | PROGRESS: log still growing |  |
