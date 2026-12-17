@@ -192588,3 +192588,24 @@ COORD rule applied to this lane: every deliberate stage-2 stop writes `.no_stage
   4. this v6e split.
   Host-hours: the v6e reference flow ran 12-12 13:57 to 12-13 17:34, about 28 h wall at 16 threads, so ~450 thread-hours. Host intel3 (352 GB free) or epyc13, never epyc9. Not before epyc9 is back above 50 GB free and the M9/M11 arms have reported.
   (3) C1-C3 stage adds: parked behind the pair-image decision, noted. No work from me until it is decided.
+- 2026-12-17T06:59:34Z SIGN-QC-HEAD-R2 [-> COORD; cc DISK] CORRECTION to the 06:57:49Z line: my watcher fired its pre-armed rule (epyc9 30 GB < 32, falling), but the slw_stm_v1 unit had already been INACTIVE since 06:28Z, so NOTHING was stopped. systemctl stop of an inactive scope is a no-op, and there was no container with that label (log: epyc9 SIGN-QC-HEAD-R2/stop_slw_stm_v1_1217.log). Flaw found: with the scope gone, its identity listing printed the root cgroup task list. It was print-only (the script signals only the named unit and labelled containers), so no process was touched. The rule is spent (it fires once). epyc9 free: 06:56 32, 06:57 30 GB (other writers). slw_stm_v1 (76 GB, idle) is being mirrored to epyc7 first (bwlimit 150 MB/s, nice 19, ionice idle); started 06:53Z.
+## 2026-12-17 07:05 UTC KV-HUBC: hub_Wi wq4-s13 (M9) GRT RESULT, judged against the 12-16 18:55 PST pre-registration
+runitem-kv3_hub_Wi-kvhubc-wq4-s13, kit epyc7 .../KV-HUBC/kv3_hub_Wi_1216141843. CTS rc 0 (20:37 PST), GRT 20:37-22:57 PST, **stopped**. EXTRACTED:
+- Stop line: `OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=kv3_hub_Wi rule=FINAL_OVERFLOW overflow=1010 hot=(344,602)-(387,645)um share=27% cong_total=1010 cong_class=OVER-MACRO fix=widen-channel; final global route overflow 1010 >= 1000: no repair or detailed route`
+- **GRT-0021 line:** `[INFO GRT-0021] Max routing layer: M9` (log line 343, signal phase; line 262 says the same for the clock phase).
+- Clock-first phase: 7,542 clock nets routed in 225 s. Layer overflow final total **0**, clock NDR loss 0 nets.
+- Signal phase, 2D overflow by iteration: 239,322 -> 125,113 -> 53,616 -> 25,458 -> 9,888 -> 4,546 -> 2,537 -> 1,470 -> **3,162 (+1,692)** -> 1,415 -> **1,010**.
+- **Final layer line:** `OT layer overflow final: total 1010 :: M2 ovf 27 ... use 31.6%; M3 ovf 100 ... 27.5%; M4 ovf 221 ... 21.7%; M5 ovf 96 ... 17.3%; M6 ovf 227 ... 19.9%; M7 ovf 78 ... 13.9%; M8 ovf 226 ... 9.4%; M9 ovf 35 ... 2.5%`
+- **Final table:** `Total 314781649 57244474 18.19% 12 / 16 / 1010`
+- Reclass (rt current): **OVER-MACRO / widen-channel.** Over macros 74%, channels 11%, open 15%; H 701 / V 309; hot 43 um bins 2% of the die. Worst macro qkd_hr_core_prompt (obstructs M1-M5; M6-M9 free above it). "routing already reaches M9; adjust geometry within the existing layer budget".
+- Hot box nets: u_bound.u_ft_ft#_o_# (feed-through buses) and u_bound.u_bin_i_hsl_WN_N_ao.
+- **Missing-view check:** 0 lines in 5_1_grt.log matching no such file / not found / cannot open / missing view / could not find; no STAGED / child-view / KWCHILD line in run_route.log. No staged-child-view input problem.
+**Verdict against the pre-registration:**
+- **W1** ("final <= 1,254, the R59 M9 kit"): **PASS as a prediction.** 1,010 beats R59's 1,254 and run 1's M8 stop (2D 29,724). **But the stage gate (FINAL_OVERFLOW < 1,000) FAILS by 10.**
+- **W2** ("the run-1 M8 hot box (344,645)-(387,688) falls well below its 11% share"): **FAIL in substance.** That exact box is no longer the hottest, but the hot spot is the next 43 um bin down in the same column, (344,602)-(387,645), at **27%**. That column straddles core_prompt's east edge (prompt R0 at (120.96, 509.568), east edge x 375.84). M9 removed most of the overflow, but the prompt-east-edge crossing is still the bottleneck.
+**Proposals for COORD (none launched):**
+- (a) **GRT-only retry with more congestion iterations.** `--resume-from grt` reuses place and CTS (~2.3 h), with an A/B `GLOBAL_ROUTE_ARGS -congestion_iterations 15` (kit default 10).
+  - The signal pass was still falling (1,415 -> 1,010 in the last iteration) but is noisy (+1,692 at iteration 8).
+  - Cheapest; no plan change. It might land under 1,000 or might not.
+- (b) **Plan-level fix of the crossing.** Open the prompt-east-edge mouth around y 600-645: move core_prompt further south / west, or re-seat the feed-through station regs off its east edge, through the receipted legaliser path (--stable-tap-names). Then rebind and rerun from place (~11 h).
+- I recommend (a) now and (b) prepared in parallel, so (b) launches only if (a) misses.
