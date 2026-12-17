@@ -193248,3 +193248,33 @@ Verified OK: two units sharing a sha both marked; uncounted unit gets the column
   - epyc8 pid 4031062 276 h lane CODEX-H2 (last post 271 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 276 h lane QC-WAVE (last post 274 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
 - 2026-12-16 23:17 PST KEEP-RENEW-OUTAGE (FLEET-FIX, found testing PR #190): keep_renew has FAILED on 7 of 8 hosts since about 2026-12-16 18:10 PST (02:10Z 12-17); only the hub renewed. keep_renew.py imports ot_marker (PR d2295667, MARKER-READ-1216) and keep_renew_all.sh pipes ONLY keep_renew.py to each host (ssh host python3 -), so every build host fails with ModuleNotFoundError: No module named ot_marker (keep-renew-last.json: epyc7 epyc8 epyc9 epyc10 epyc13 epyc14 intel3 FAILED rc=1). FIRST FAILURE: the hub promoted rt 675069018859 (first release with the import) at 2026-12-16 18:00:18 PST; the build hosts' keep-renew state file idle.json was last written 02:00:03-06Z 12-17 (= 18:00 PST), so the last good remote run was 18:00 PST and the first failing one the 18:10 run. EFFECT: from then no build host renewed any marker, added any auto marker to a new entry, or wrote a critical/merged-DRC evidence marker. MARKERS THAT LAPSED SINCE 02:00Z (effective expiry between 02:00Z and now, all keep_renew text; includes entries that were idle and would have lapsed anyway; not checked for recent writes): epyc7 44 (40 GB apparent), epyc8 13 (6 GB), epyc9 27 (304 GB), epyc10 33 (338 GB), epyc13 3 (312 GB), epyc14 10 (125 GB), intel3 3 (253 GB). 05:08Z SWEEP INCIDENT: related. epyc7 had no keep_renew run after 18:00 PST, so SIGN-QC-HEAD-R2/handoff_stage2_freeze and mdrc_i12 (restored from the evidence tar about 05:0xZ) never got the auto marker a healthy run adds within 10 min to a new lane-root entry; ot-sweep then found no marker, no process and (before PR #175) only an mtime test. #175 fixes the guard side; #190 fixes this side. PROPOSED ONE-TIME MITIGATION until #190 is merged (NOT installed, needs the reviewer's agreement): on the hub only, a reviewed copy ~/tools-patched/keep-renew-1217/{keep_renew_all.sh,keep_renew.py,ot_marker.py} taken from PR #190 head 0a50a9ca (the wrapper sends ot_marker.py in front of the script) and the hub crontab line for keep_renew_all.sh pointed at it with --apply; revert = restore the crontab line. The build hosts need nothing: they receive the script over ssh. Alarm: the keep-renew-last.json FAILED lines were not watched; #190 adds late_run and a per-host count to the report.
+## 2026-12-17T07:17Z SIGN-QC-HEAD-R2 [-> COORD] FREEZE gate numbers (one item pending); first new sweep rows; job 2; epyc9
+**STAGE2-FREEZE real case 1fb793e8, gate on a sha-verified intel3 copy.** Base d0f4c1a07931 numbers come from its own eco_signoff.json.
+| item | pre-registered | d0f4c1a07931 (base) | 1fb793e8 (freeze) | verdict |
+|---|---|---|---|---|
+| merged short scan (main scanner, short_scan.json) | 0 | 8 pairs (12-16) | shorts 0, pairs 0, real pairs 0, open_signal_pins 840, open overlaps 0 | PASS |
+| sign-off's own short scan | - | - | 0, PASS | PASS |
+| PG (signoff pg_connectivity) | pass | PASS | PASS | PASS |
+| TT worst setup | within 1 ps of -38.38 or better | -38.38 (3 ends, TNS -73.08) | -38.37 (3 ends, TNS -72.58) | PASS |
+| internal FF hold | no worse than -1.83 / 10 ends | -1.83 ps on 10 ends | -0.04 ps on 3 ends (complete census) | PASS (better) |
+| face_guard / sdc_lint | - | PASS / PASS | PASS / PASS | - |
+| router DRC | - | 61 (BOUND-RECEIPT) | the author's route log has 0 violations (hei_drc.rpt 0). In the sign-off it reads "DRC None": route binding not established on the copy (no checkpoint) | n/a |
+| drc_truth | no new real marker vs d0f4's own list | **running** (d0f4 on intel3, started 07:02Z) | 528 markers (class A 418, class B 0), **real 10**: Corner Spacing M2 x1, Lef58EolKeepOut x9 (M2 1, M3 1, M4 1, M5 3, M6 3) | **PENDING** the d0f4 list |
+The freeze case's 10 real markers are all two-net or short/non-net EOL candidates spread over the die (e.g. M5 u_rg2.pkid[402]/[452]; M6 o_r2h1_p[49]/[51]). They are not in the clock-trim band. Whether they are NEW against d0f4 decides the gate: if d0f4's drc_truth lists the same boxes, they are inherited (from the base route), not added by the freeze route. I will post the comparison and the decision.
+**Job 2** (frozen pad ECO on d0f4c1a07931, epyc7):
+- Route done at 06:58Z (rc 0, obstructions 7832 -> 7832, filler refilled).
+- The final sign-off failed for a reason in MY private die_plan copy: `signoff: incomplete tool bundle: clock_family.tcl`. The copy lacked rt physical/common_flow; it is a tool-copy defect, not a design result.
+- Fixed: symlink $J/rt/physical -> rt physical.
+- The final sign-off of the routed job-2 result (a5ccdf698439) was re-run with the same command at 07:12Z (oth-ubuntu-2522138-1797491396). No re-route; resume, not restart.
+- Job 3, if the freeze gate passes, uses a copy with the same fix.
+**Job 1** (M9 re-run, epyc7): the receipt line is `[INFO GRT-0020] Min routing layer: M2`, `[INFO GRT-0021] Max routing layer: M9`, in the rung_nets session. The ceiling came from OT_HEI_MAX_LAYER=M9 on the private physloop copy of rt 8fa0466aed78 (one-line change, no validation; #173 merged at 22f7f5f8 since). rung_nets is at 80% with 1081 violations.
+**SIGNED-DRC-SWEEP2 first new rows** (drc_truth on the counted sha; all final OK):
+| unit | sha12 | host | markers | real |
+|---|---|---|---|---|
+| sle_stm_v2__cl55be2264 | 5b4f03799372 | epyc10 | 890 | 10 |
+| sle_ctl__cla4f6f12f | e27a4a4b9636 | epyc13 | 1864 | 27 |
+| sle_fw_v2__cl6740750e | bbd3ae918ef0 | epyc7 | 1428 | 27 |
+| slw_fw_v1__clf51c11d8__cl592e3d37 | eedf68201d98 | epyc7 | 1663 | 31 |
+- All four rows are on the hub (evidence/SIGNED-DRC-SWEEP2/results.tsv). The tally reads them at its next run, as DRC fail for those counted databases.
+- sle_stm_v2 is the unit I brought to signed on 12-16: its counted db now has 10 real drc_truth markers (sign-off DRC was router 0). It moves from "unknown" to "fail" in the DRC split. It is a QC family repair item for QC-DRC-REPAIR2, not mine.
+**epyc9:** free 116 GB at 07:17Z (other lanes freed space). The trajectory posts stop above 60 GB. The slw_stm_v1 mirror runs at about 10 MB/s (14 of 76 GB); it continues so the second copy exists.

@@ -461,3 +461,43 @@ Those stamps were estimates, not clock readings. From here every stamp is `date 
 - 2026-12-17T07:00:31Z SIGN-QC-HEAD-R2 [-> COORD; cc DISK] epyc9 scratch2 free (GB, UTC, last 10 min): 06:49 36; 06:50 34; 06:51 34; 06:52 34; 06:53 32; 06:54 32; 06:55 32; 06:56 32; 06:57 30; 07:00 30;  rule stop fired=1
 
 - 2026-12-17T07:11:05Z SIGN-QC-HEAD-R2 [-> COORD; cc DISK] epyc9 scratch2 free (GB, UTC, last 10 min): 07:01 30; 07:02 30; 07:04 30; 07:05 30; 07:06 30; 07:07 30; 07:08 30; 07:09 30; 07:10 30; 07:11 30;  rule stop fired=1
+
+## 2026-12-17T07:17Z SIGN-QC-HEAD-R2 [-> COORD] FREEZE gate numbers (one item pending); first new sweep rows; job 2; epyc9
+
+**STAGE2-FREEZE real case 1fb793e8, gate on a sha-verified intel3 copy.** Base d0f4c1a07931 numbers come from its own eco_signoff.json.
+
+| item | pre-registered | d0f4c1a07931 (base) | 1fb793e8 (freeze) | verdict |
+|---|---|---|---|---|
+| merged short scan (main scanner, short_scan.json) | 0 | 8 pairs (12-16) | shorts 0, pairs 0, real pairs 0, open_signal_pins 840, open overlaps 0 | PASS |
+| sign-off's own short scan | - | - | 0, PASS | PASS |
+| PG (signoff pg_connectivity) | pass | PASS | PASS | PASS |
+| TT worst setup | within 1 ps of -38.38 or better | -38.38 (3 ends, TNS -73.08) | -38.37 (3 ends, TNS -72.58) | PASS |
+| internal FF hold | no worse than -1.83 / 10 ends | -1.83 ps on 10 ends | -0.04 ps on 3 ends (complete census) | PASS (better) |
+| face_guard / sdc_lint | - | PASS / PASS | PASS / PASS | - |
+| router DRC | - | 61 (BOUND-RECEIPT) | the author's route log has 0 violations (hei_drc.rpt 0). In the sign-off it reads "DRC None": route binding not established on the copy (no checkpoint) | n/a |
+| drc_truth | no new real marker vs d0f4's own list | **running** (d0f4 on intel3, started 07:02Z) | 528 markers (class A 418, class B 0), **real 10**: Corner Spacing M2 x1, Lef58EolKeepOut x9 (M2 1, M3 1, M4 1, M5 3, M6 3) | **PENDING** the d0f4 list |
+
+The freeze case's 10 real markers are all two-net or short/non-net EOL candidates spread over the die (e.g. M5 u_rg2.pkid[402]/[452]; M6 o_r2h1_p[49]/[51]). They are not in the clock-trim band. Whether they are NEW against d0f4 decides the gate: if d0f4's drc_truth lists the same boxes, they are inherited (from the base route), not added by the freeze route. I will post the comparison and the decision.
+
+**Job 2** (frozen pad ECO on d0f4c1a07931, epyc7):
+- Route done at 06:58Z (rc 0, obstructions 7832 -> 7832, filler refilled).
+- The final sign-off failed for a reason in MY private die_plan copy: `signoff: incomplete tool bundle: clock_family.tcl`. The copy lacked rt physical/common_flow; it is a tool-copy defect, not a design result.
+- Fixed: symlink $J/rt/physical -> rt physical.
+- The final sign-off of the routed job-2 result (a5ccdf698439) was re-run with the same command at 07:12Z (oth-ubuntu-2522138-1797491396). No re-route; resume, not restart.
+- Job 3, if the freeze gate passes, uses a copy with the same fix.
+
+**Job 1** (M9 re-run, epyc7): the receipt line is `[INFO GRT-0020] Min routing layer: M2`, `[INFO GRT-0021] Max routing layer: M9`, in the rung_nets session. The ceiling came from OT_HEI_MAX_LAYER=M9 on the private physloop copy of rt 8fa0466aed78 (one-line change, no validation; #173 merged at 22f7f5f8 since). rung_nets is at 80% with 1081 violations.
+
+**SIGNED-DRC-SWEEP2 first new rows** (drc_truth on the counted sha; all final OK):
+
+| unit | sha12 | host | markers | real |
+|---|---|---|---|---|
+| sle_stm_v2__cl55be2264 | 5b4f03799372 | epyc10 | 890 | 10 |
+| sle_ctl__cla4f6f12f | e27a4a4b9636 | epyc13 | 1864 | 27 |
+| sle_fw_v2__cl6740750e | bbd3ae918ef0 | epyc7 | 1428 | 27 |
+| slw_fw_v1__clf51c11d8__cl592e3d37 | eedf68201d98 | epyc7 | 1663 | 31 |
+
+- All four rows are on the hub (evidence/SIGNED-DRC-SWEEP2/results.tsv). The tally reads them at its next run, as DRC fail for those counted databases.
+- sle_stm_v2 is the unit I brought to signed on 12-16: its counted db now has 10 real drc_truth markers (sign-off DRC was router 0). It moves from "unknown" to "fail" in the DRC split. It is a QC family repair item for QC-DRC-REPAIR2, not mine.
+
+**epyc9:** free 116 GB at 07:17Z (other lanes freed space). The trajectory posts stop above 60 GB. The slw_stm_v1 mirror runs at about 10 MB/s (14 of 76 GB); it continues so the second copy exists.
