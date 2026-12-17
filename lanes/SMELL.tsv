@@ -7608,3 +7608,5 @@ t	kit	die	type	stage	trigger	value	render	owner
 1797509704	/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/codex1217/clk4/mc_xout	?	mc_xout	4_1_cts	CTS	CTS stage 3.0 h (> 2 h)	host-unfit: /srv/opentallas-scratch2 has 105 GB free (< 150 GB scratch floor: draining)	S81-OVFSTOP-10
 1797510604	/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/codex1217/t6fresh/gen	?	t6fresh	sdc_lint	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	S81-OVFSTOP-10
 1797510604	/srv/opentallas-scratch2/claude/PLACE-S81-SVC/inputRows1217_kv/gen	?	inputRows1217_kv	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	epyc7:/srv/opentallas-scratch2/claude/PLACE-S81-SVC/inputRows1217_kv/gen/dsdv_slice_kv512_C__t1/vis_review/place-gp-1217-0430PST	PLACE-S81-SVC
+1797511505	/srv/opentallas-scratch2/claude/KV-PC/pc_v3_armD/c1217/kit	?	kit	drv	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	KV-PC
+1797511505	/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/codex1217/clk4/gp10	S81	gp10	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	intel2:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/codex1217/clk4/gp10/vis_review/place-gp-1217-0445PST	S81-OVFSTOP-10
