@@ -497,6 +497,29 @@ out = {}
 checked_grants = set()
 
 
+def reset_skip(doc, path):
+    """v11. A captured native reset tree is an RTL receipt, never a placement overlay."""
+    if os.path.basename(path).removesuffix(".preride") != "bound_native_reset.json":
+        return ()
+    if not isinstance(doc, dict) or not doc.get("source_authority"):
+        return ()  # unbound legacy kit
+    authority = doc["source_authority"]
+    expected = authority.get("tree_sha256")
+    # Match tools/die_plan/bound_reset_contract.digest on deserialized JSON.
+    for label, obj in [("source_authority.tree", authority), ("tree", doc)]:
+        actual = hashlib.sha256(json.dumps(obj.get("tree"), sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        if not obj.get("tree") or actual != expected:
+            sys.exit(f"VERIFY: FAIL {path}: reset {label} sha mismatch (expected {expected}, got {actual})")
+    receipt = os.path.join(K, "rtl", "bound_reset.json")
+    if os.path.isfile(receipt):
+        with open(receipt) as f:
+            captured = json.load(f)
+        if expected != captured.get("tree_sha256") or captured.get("tree") != doc["tree"]:
+            sys.exit(f"VERIFY: FAIL {path}: reset tree differs from {receipt}")
+    # A proposed physical_nodes ride still needs a separate sites-only overlay and review.
+    return ("tree", "source_authority", "placement_review", "placement_sites")
+
+
 def check_grant(doc, path):
     """Catch old damaged grants even when the ride that wrote them left no backup."""
     payload = {k: v for k, v in doc.items() if k != "sha"}
@@ -527,6 +550,8 @@ def run_pass(pre=False):
             try:
                 doc = json.loads(s)
             except ValueError:
+                if b == "bound_native_reset.json":
+                    sys.exit(f"VERIFY: FAIL {src}: invalid reset JSON")
                 print(f"WARN {b}: not valid JSON, skipped")
                 continue
             if isinstance(doc, dict) and doc.get("schema") == "ot.m8_grant.v1":
@@ -538,7 +563,11 @@ def run_pass(pre=False):
                     FROZEN_IV[key] = FROZEN_IV.get(key, 0) + n
                     FMT["json interval (frozen)"] += n
                 continue
-            new = walk(doc, "", b)
+            frozen = reset_skip(doc, src)
+            new = walk(doc, "", b, skip_top=frozen)
+            if frozen:
+                print(f"RESET {src}: captured tree verified. Physical moves are proposals only. "
+                      "Review sites and regenerate the bound reset placement before adoption.")
             if new != doc:
                 out[f] = dump_like(new, s)
             continue

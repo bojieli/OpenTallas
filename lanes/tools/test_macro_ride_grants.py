@@ -62,6 +62,48 @@ class GrantTest(unittest.TestCase):
                 "xy": [279.32, 632.82], "window_um": [320, 327],
                 "nested": {"die_runs": [[320, 327]], "type_runs": [[328, 373]]}})
 
+    def reset_fixture(self):
+        # IQ clearWest CP0. The wire relay physically moves, its captured coordinates must remain.
+        r = {"name": "u_rrl_419", "xy": [279.32, 416.82], "d": "rst_rl_415",
+             "q": "rst_rl_419", "depth": 6, "tap": None, "kind": "wire"}
+        tree = {"relays": [r]}
+        src = {"schema": "opentallas.bound_reset_kit.v1", "tree": tree, "physical_nodes": [r],
+               "tree_sha256": hashlib.sha256(json.dumps(tree, sort_keys=True, separators=(",", ":")).encode()).hexdigest()}
+        f = self.kit / "bound_native_reset.json"
+        f.write_text(json.dumps({"source_authority": src, "tree": tree, "physical_nodes": [r]}))
+        (self.kit / "rtl").mkdir()
+        (self.kit / "rtl" / "bound_reset.json").write_text(json.dumps(src))
+        return f, src
+
+    def test_reset_tree_preserved(self):
+        f, src = self.reset_fixture()
+        for flag in ["--write", "--check"]:
+            r = self.invoke(flag)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            doc = json.loads(f.read_text())
+            self.assertEqual(doc["source_authority"], src)
+            self.assertEqual(doc["tree"], src["tree"])
+            self.assertEqual(doc["physical_nodes"][0]["xy"], [279.32, 632.82])
+
+    def test_reset_corruption(self):
+        f, _ = self.reset_fixture()
+        self.assertEqual(self.invoke("--write").returncode, 0)
+        original = f.read_text()
+        for key in ("tree", "source_authority.tree", "both-rehashed"):
+            doc = json.loads(original)
+            for name, obj in [("tree", doc), ("source_authority.tree", doc["source_authority"])]:
+                if name == key or key == "both-rehashed":
+                    obj["tree"]["relays"][0]["xy"][1] += 216
+            if key == "both-rehashed":
+                doc["source_authority"]["tree_sha256"] = hashlib.sha256(
+                    json.dumps(doc["tree"], sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+            f.write_text(json.dumps(doc))
+            for flag in ["--write", "--check"]:
+                r = self.invoke(flag)
+                self.assertNotEqual(r.returncode, 0)
+                self.assertIn("VERIFY: FAIL", r.stderr)
+                self.assertIn("reset", r.stderr)
+
     def test_stale_grant_sha_without_backup(self):
         g = iq_grant()
         g["die_runs"][6] = [320, 543]  # v9 incorrectly added 216 to the second track index
