@@ -184364,3 +184364,4 @@ epyc10: ok
 epyc13: ot-store-gc.service
 epyc14: ok
 intel3: ok
+- OPS-LANE 16:25 PST trend: epyc10 scratch2 41406 MB (floor 50 GB), epyc14 scratch2 118702 MB (floor 150 GB).
