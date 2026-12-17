@@ -82291,3 +82291,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- OPS-LANE 10:25 PST trend: intel3 scratch2 73712 MB.
