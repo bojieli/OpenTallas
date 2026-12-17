@@ -144,6 +144,70 @@ def short_fail(so):
         return 1
 
 
+def _int(v):
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def physical_counts(so):
+    """-> {drc, pairs, real}: the router DRC count, the short scan's different-net pair count, and the set of different-net overlaps
+    (layer, net a, net b) its report lists that do NOT involve an '<open>' shape (None when the report is truncated or unreadable).
+    Each value is None when the record does not carry it."""
+    j, _gap = load_record(so)
+    if j is None:
+        return {"drc": None, "pairs": None, "real": None}
+    c = _d(j.get("checks"))
+    sc = _d(c.get("short_scan") or j.get("short_scan"))
+    pairs = _int(sc.get("short_pairs"))
+    if sc.get("verdict") == "PASS" and pairs is None:
+        pairs = 0
+    real = None
+    rep_ = sc.get("report_file") or _d(j.get("short_scan")).get("report_file")
+    if sc.get("verdict") == "PASS":
+        real = set()
+    elif rep_:
+        try:
+            r = json.loads(Path(rep_).read_text())
+            if isinstance(r, dict) and not r.get("truncated") and isinstance(r.get("sites"), list):
+                real = {(x.get("layer"), *sorted((str(x.get("a")), str(x.get("b")))))
+                        for x in r["sites"] if isinstance(x, dict) and "<open>" not in (str(x.get("a")) + str(x.get("b")))}
+        except (OSError, ValueError):
+            real = None
+    return {"drc": _int(_d(c.get("drc")).get("count")), "pairs": pairs, "real": real}
+
+
+def physical_regression(so_base, so_step):
+    """-> why, when an ECO step's database is physically WORSE than the base it was made from, else ''.
+    The old keep check (short_fail(step) and not short_fail(base)) is blind once the base already reads FAIL: on hd_lep0N_w (12-16) a base
+    read by the new scanner as 29,676 'M1 VDD vs <open>' shorts on 2 pairs let pad ECOs be KEPT while they added router DRC 0 -> 46 and 15
+    real different-net shorts.  So compare COUNTS against the base, whatever its verdict: router DRC must not rise, the different-net pair
+    count must not rise, and no different-net overlap (outside the '<open>' class) may appear that the base did not have."""
+    b, t = physical_counts(so_base), physical_counts(so_step)
+    if b["drc"] is not None and t["drc"] is not None and t["drc"] > b["drc"]:
+        return "router DRC rises %d -> %d" % (b["drc"], t["drc"])
+    if b["pairs"] is not None and t["pairs"] is not None and t["pairs"] > b["pairs"]:
+        return "different-net short pairs rise %d -> %d" % (b["pairs"], t["pairs"])
+    if b["real"] is not None and t["real"] is not None and t["real"] - b["real"]:
+        x = sorted(t["real"] - b["real"])
+        return "%d new different-net overlap(s), e.g. %s: %s vs %s" % (len(x), x[0][0], x[0][1], x[0][2])
+    return ""
+
+
+def record_keep(keep, why, so, so2):
+    """the record checks a timing gain must also pass before a step is KEPT (so = the base's sign-off, so2 = the step's) -> (keep, why)"""
+    if keep and load_record(so2)[1]:                            # #57 review: the step's record itself is untrusted: never kept
+        return False, "the step's record is not readable: %s" % load_record(so2)[1]
+    if keep and measurement_gap(so2) and not measurement_gap(so):
+        return False, "the step's record is not fully measured: %s" % measurement_gap(so2)
+    if keep and short_fail(so2) and not short_fail(so):          # a step that creates shorts is never kept
+        return False, "the step's database has %d shorts (short scan FAIL)" % short_fail(so2)
+    if keep and (worse := physical_regression(so, so2)):         # counts against the base: not blind when the base already FAILs
+        return False, "the step's database is physically worse than its base: %s" % worse
+    return keep, why
+
+
 def measurement_gap(so, internal_ends=None):
     """Why a record cannot close despite clean endpoint tables. An optional count checks the tables against the internal census.
     R73 follow-up (12-16): a sign-off that exits normally but leaves an unreadable, truncated or non-object signoff.json, or timing tables
@@ -1247,12 +1311,7 @@ def run(a):
         if step == "pads" and can_affinity(kit, base, a.name):
             tried.add("pads")                           # time box: the pad attempt that precedes a CTS rebuild is one round; its gain is in the record
             st["pad_round"] = {"hold_wns_before_ps": cur["hold_wns"], "hold_wns_after_ps": new["hold_wns"], "internal_hold_ends": [len(cur["hold_internal"]), len(new["hold_internal"])]}
-        if keep and load_record(so2)[1]:                            # #57 review: the step's record itself is untrusted: never kept
-            keep, why = False, "the step's record is not readable: %s" % load_record(so2)[1]
-        if keep and measurement_gap(so2) and not measurement_gap(so):
-            keep, why = False, "the step's record is not fully measured: %s" % measurement_gap(so2)
-        if keep and short_fail(so2) and not short_fail(so):          # a step that creates shorts is never kept
-            keep, why = False, "the step's database has %d shorts (short scan FAIL)" % short_fail(so2)
+        keep, why = record_keep(keep, why, so, so2)
         st["result"] = ("KEEP: " if keep else "RESTORE: ") + why
         print("S2CLOSE step", it, step, st["result"], flush=True)
         if keep:
