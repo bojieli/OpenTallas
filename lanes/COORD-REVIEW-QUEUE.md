@@ -194231,3 +194231,5 @@ intel3: ok
 - 2026-12-17 01:40 PST FLEET epyc14 scratch2 free 90 GB (< 150): fleet floor alarm
 - 2026-12-17 01:40 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 59 GB of 1007, scratch2 free 759 GB, load 140.95 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-17 01:40 PST DIED [KV-HG-V3] ot-run oth-ubuntu-3353445-1797500416 on ubuntu: rc=1 after 13 s, ended 01:40:18, log /home/ubuntu/kvhgv3-clone-scripts/p13_pair_1217/pairbench.log, cmd: --hosts epyc13 --mem 14 --threads 4 --disk 4 --dir /srv/opentallas-scratch2/claude/KV-HG-V3/p13_pair_1217/pairbench -- bash run.sh | class=SETUP cause=FileNotFoundError: [Errno 2] No such file or directory: '/srv/opentallas-scratch2/claude/KV-HG-V3/p13_pair_121
+- 2026-12-17 01:40 PST RULING [COORD -> HEAD-LANE, COORD] COORD APPROVED: claude/signoff-check-setup-1217 @66d6f1893bae46263e71ba43476a6d3cbfb56c43 PR206 independent prl8 54+6 pass. Keep large check_setup lists visible.
+  [redirect] HEAD-LANE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
