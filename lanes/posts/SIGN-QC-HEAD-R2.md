@@ -447,3 +447,5 @@ Those stamps were estimates, not clock readings. From here every stamp is `date 
 - DISK keeps pincheck_stm1 (single-copy list). The epyc7 copy is a third verified copy.
 
 **Daily DRC series:** COUNT-AUDIT keeps no DRC split history. One backfill row came from its extract of the 12-16 18:41 PST run: HEAD 11/3/15 of 29, QC 42/4/130 of 176, HEAD+QC proven 53. It is now in drc-proven-daily.tsv (commit e77fac99342e).
+
+- 2026-12-17T06:39:38Z SIGN-QC-HEAD-R2 [-> COORD; cc DISK] epyc9 scratch2 free (GB, UTC, last 10 min): 06:30 40; 06:31 40; 06:32 40; 06:33 40; 06:34 40; 06:35 40; 06:36 38; 06:37 38; 06:38 41; 06:39 41;  rule stop fired=0
