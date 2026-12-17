@@ -290,3 +290,29 @@ Head, same 24 files as round 6 (22 touched + test_stage2_close + test_post_route
 2. Add tests for survivors N05, N08, N26, N27.
 3. PR text: state the residual (a hand-typed `OT_STAGE=2 ... run_kit_stage1.sh FORK route` is admitted for the exact fork dir) and that epyc14/intel3 rows stay beside the fork.
 Everything else asked for in round 6 is verified closed; I would APPROVE once D1 and the tests land (no re-review of the design needed).
+
+---
+# RE-REVIEW round 8: head 7045b6e43f878f71e5c29a5fc9fffa9d91e6813a (gh confirmed current; reviewed in round 7: b0fe885003f1)
+
+## VERDICT: APPROVE (the D1 fix and the four survivor tests are verified; the residual classifier gaps below are the same accepted exposure as the hand-typed stage-2 command and do not widen it)
+
+Method: delta check. `git diff b0fe885003f..7045b6e43f8`: exactly 3 files: tools/fleet/ot_m12_hold.py (+3/-1, one hunk in _classify), tools/fleet/test_ot_low_stack_hold.py (+14/-1), tools/die_plan/test_stage2_low_stack_signoff.py (+59). No other file changed. Reviewed in an extraction of tools + physical/common_flow + physical/die_plan + rtl/lib (large: 4.4 GB; deleted afterwards). Not run: real ot-run admission, autopilot tick, P&R.
+
+### D1 and the OT_STAGE tricks (real H.refusal, real fork from affinity_fork, empty env)
+HELD as claimed: `OT_STAGE=2 OT_STAGE=1`, `OT_STAGE=2 OT_STAGE=` (empty), `OT_STAGE=2 OT_STAGE=3`, `env OT_STAGE=2 OT_STAGE=1`, `OT_STAGE=2 env OT_STAGE=1`, `OT_STAGE=2 timeout 5 env OT_STAGE=1`, `OT_STAGE=2 nice|sudo OT_STAGE=1`, `OT_STAGE=2 env -- OT_STAGE=1`, `OT_STAGE=2 env -S 'OT_STAGE=1 bash'`, quoted `'OT_STAGE=1'` / `OT_STAGE="1"` after the 2, `OT_STAGE=02`, lowercase `ot_stage=2` (not the variable), nested `OT_STAGE=2 bash -c 'OT_STAGE=1 bash run_kit_stage1.sh F route'`, `bash -c 'OT_STAGE=2 OT_STAGE=1 ...'`, `OT_STAGE=2 true; OT_STAGE=1 run` (separate commands), `OT_STAGE=2 ssh h 'OT_STAGE=1 ...'`, `OT_STAGE=2 python3 -c 'os.system(run_kit_stage1 ...)'` (inline code is judged a plain route).
+ADMITTED correctly: plain `OT_STAGE=2`, `OT_STAGE=1 OT_STAGE=2`, `OT_STAGE="2"`, quoted `'OT_STAGE=2'`, `export OT_STAGE=1; OT_STAGE=2 ...`, `env -i OT_STAGE=2`, `bash -c 'OT_STAGE=2 ...'`.
+New tricks that are ADMITTED although the effective stage is not 2 (non-blocking, same class as the accepted residual): the environment is reset or changed by a word the classifier does not model: `OT_STAGE=2 env -u OT_STAGE bash run_kit_stage1.sh F route`, `OT_STAGE=2 env --unset=OT_STAGE ...`, `OT_STAGE=2 env -u OT_STAGE OT_STAGE=1 ...` (env's own assignments after -u are lost), `OT_STAGE=2 env -i ...`, `OT_STAGE=2 bash -c 'export OT_STAGE=1; run'` / `'unset OT_STAGE; run'` (export/unset inside the payload do not reset the inherited flag), `echo x | OT_STAGE=2 xargs -I{} env OT_STAGE=1 bash run_kit_stage1.sh ...`. Conservative miss: `env -u OT_STAGE OT_STAGE=2 ...` (effective 2) is HELD.
+Why this does not block: each of these is a hand-typed command line that targets the exact fork dir carrying the scoped receipt (path equality, realpath-checked), with the runner named run_kit_stage1.sh; the plain `OT_STAGE=2 bash run_kit_stage1.sh FORK route` is admitted anyway and pinned by a test, which is the documented residual. Nothing here reaches the source kit, a copy, another kit, run_kit.sh, stage1_resume or a plain route (all re-checked HELD). Suggested follow-up (not required): treat `env -u/-i/--unset`, `export/unset OT_STAGE` and any opaque wrapper between the assignment and the runner as clearing the stage flag (fail closed).
+
+### Four survivor mutants of round 7: all now RED
+N05 regular-file check dropped RED; N08 stage-1 tier not compared RED; N26 path compare by plain string RED; N27 perl -e inline flag removed RED.
+
+### Mutation check of the new code: 10 mutants, 6 RED, 4 survive (test gaps, source behaviour verified correct by the probes above)
+RED: D01 first assignment wins instead of last; D03 value not tested; D05 no assignment forces stage 2; D07 env-word assignments not collected; D08 prefix assignments not collected; D10 any runner basename counts. SURVIVED: D02 `stage2 = stage2 or (last == "2")` (old inherit-True behaviour: no test where an OUTER OT_STAGE=2 is overridden by an inner `bash -c 'OT_STAGE=1 ...'`; my probe shows the source holds it); D04 value `startswith("2")` (OT_STAGE=02 / 2x; probe shows HELD in the source); D06 stage-2 not inherited into a `bash -c` payload (OT_STAGE=2 outside, runner inside); D09 prefix match `OT_STAGE*` (OT_STAGEX=2). Please add four cases to test_ot_low_stack_hold.py (non-blocking: the source is right today). The author's own 12 are accepted as reported; I re-ran four of my own earlier ones (N05, N08, N26, N27) and ten new ones.
+
+### Tests
+Head, same 24 files: 19 failed, 702 passed. Failures = 13 test_post_route_drv.py + the 4 known test_stage2_close.py baseline failures (identical to main) + the same 2 environment artefacts (`git show 54470e3aba9:...`, no git objects in the archive; unchanged files; unverified here, pass in a checkout as in rounds 5-7). Nothing attributable to #146.
+
+### Everything else from rounds 6-7 unchanged: nothing outside the 3 files changed, so the ledger, receipt scope, grant strictness, round-6 reproductions and the declared "explicit command lines only" limit stand as verified in round 7.
+
+Operational note for the merge: 100 of 156 routed below-M9 kits qualify for the sign-off grant (round 7 census); epyc14 / intel3 ledger rows stay beside the fork with the S2CLOSE WARN line.
