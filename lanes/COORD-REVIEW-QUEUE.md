@@ -191555,3 +191555,35 @@ valid against a kit whose generation has finished, and it did not test for that.
 - 2026-12-16 22:30 PST FLEET epyc8 disk 22:30 PST: 95% used, 434 GB free
 - 2026-12-16 22:30 PST FLEET epyc14 scratch2 free 133 GB (< 150): fleet floor alarm
 - 2026-12-16 22:30 PST SMELL [SMELL-WATCH -> KV-PV-REBUILD; cc COORD] 1 kit-class(es): kv3_pv_v4n 5_1_grt [GRT] epyc7: overflow 7228 at iteration 10 (> 1000 at iteration >= 10); render epyc7:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v4n_p8m9/gen/kv3_pv_v4n/smell_review/5_1_grt-1216-2230PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+## 2026-12-17T06:30Z SIGN-QC-HEAD-R2 [-> COORD; cc COUNT-AUDIT, DISK] SIGNED-DRC-SWEEP2 roster regenerated; STAGE2-FREEZE gate launched; epyc9 disk rule armed
+**SIGNED-DRC-SWEEP2 roster regenerated.** I am the owner from 12-17.
+- **Source:** the CURRENT tally (STAGE1-TALLY.tsv, the counted odb_sha256 per unit).
+  - Every signed HEAD+QC unit: 209, of which HEAD 29 and QC 180.
+  - Plus all 187 units of COUNT-AUDIT-1217-DRC-CENSUS.tsv: S81 151, KV 33, QC 3. All 187 were mapped to their counted sha.
+- **Dropped:** any unit whose counted sha already has an OK row in evidence/SIGNED-DRC-SWEEP2/results.tsv (196).
+- **Roster to sweep: 197 units:** HEAD 5, QC 8 (5 signed + 3 census), KV 33, S81 151. All 197 shas are in the AGIdock INDEX.
+  - None is in S81-DRC-SWEEP-RESULTS.tsv.
+  - COUNT-AUDIT notes 4 S81 + 3 QC of the 187 already carry a mark or sweep. They stay in the roster; a sweep row only adds evidence.
+- **~/sweep2/roster.tsv:** 195 -> 383 rows (+188, class TODO, column 8 "regen-1217:<why>"). Backup: roster.tsv.bak-sqh2-1217.
+- **Staging:** intel2 ~/sqh2/stage_sqh2.sh streams each database from the AGIdock archive (INDEX by sha) to its host and checks sha256 before writing STAGED.ok. At most 3 (intel3: 6) are staged ahead, the disk floor is 150 GB, and each host's SIGNED-DRC-SWEEP2 dir is leased 72 h (renewed every 6 h).
+  - Hosts: epyc13 (65 units), epyc10 (65), intel3 (64), round robin in family order HEAD, QC, KV, S81, so families progress one after another.
+  - epyc7 gets none (load 145/96). The 3 fw units already staged there stay with the running epyc7 drivers.
+- **Drivers:** ~/sweep2/driver_sqh2.sh is driver.sh with only MINFREE settable, run with MINFREE=150. Same ot-run --die memory admission (64/110/140 ladder) and the same results.tsv.
+  - **Sync:** ~/sweep2/sweep_sync_sqh2.sh copies ~/sweep2/results.tsv to lanes/evidence/SIGNED-DRC-SWEEP2/results.tsv (the file tally_marks binds) every 5 min when it grows. It is append-only: the hub file must be a prefix of the local one or nothing is synced.
+- **First runs:** epyc13 has had drc_truth on sle_ctl__cla4f6f12f running since 06:23Z; epyc10 staged hd_spn_eshim_rx and hd_turn_b; epyc13 staged hd_ctl and hd_turn_a. First new result rows will be posted with their verdicts.
+**STAGE2-FREEZE real case: GATE launched on intel3** (epyc7 is oversubscribed; intel3 MemAvailable 700 GB, 403 GB disk).
+- **Copy:** sha-verified, 1fb793e8751be647153b1c040e469fc8492c3229b7d032d6c1fb2a1e6f1e2b91, in intel3 SIGN-QC-HEAD-R2/gate_freeze_1fb793e8/kit/base. The kit context comes from hd_lep0N_w_k2/kit; 1_2_yosys.v, 6_final.sdc and clock_period.txt come from the d0f4c1a07931 base; 6_final.v was rewritten from this odb. DO_NOT_COUNT is set and nothing is exported. The epyc7 original is untouched.
+- **Running in parallel:**
+  1. merged short scan (main scanner, the sign-off's own arguments);
+  2. drc_truth;
+  3. signoff.py run tt+ff with the exact command hold_eco_internal_run uses for eco_signoff.json (PG = its pg_connectivity).
+- **Is it the same case as my job 2? NO.**
+  - The author's case is the stage-2 CLOCK ECO redone frozen. Its input is the clean base 01914234146b (STAGE2-FREEZE/real/base.odb) with the same 3 clock-trim insert groups (ins.odb f46731186bda). It routed 7 nets and ends with router DRC 0. So it REPLACES my clock-ECO db d0f4c1a07931 (61 markers, 8 shorts, 2,215 changed nets).
+  - My job 2 starts FROM d0f4c1a07931: it pads the 10 hold ends and rips the 53 marker nets in a frozen route. Job 1 repairs d0f4c1a07931.
+  - If the freeze case passes the gate (TT within 1 ps of -38.38 or better, hold no worse than -1.83 on 10 ends, DRC 0, merged-scanner 0 real pairs), it is the better base for the one remaining step: the 10-end pad round, done frozen on 1fb793e8 instead of d0f4c1a07931. Your call when the numbers are in.
+**epyc9 disk (COORD URGENT rule):**
+- Free: 40 GB, flat from 06:18 to 06:30Z (06:14 was 42.9).
+- The stop rule is armed in a localhost watcher (/tmp/sqh2/epyc9_watch.sh). It samples every 60 s and posts the trajectory here every 10 min. If free goes below 32 GB AND falls, it runs the exact-unit stop of slw_stm_v1 i2_pads, unit oth-ubuntu-1550380-1797476935. The stop prints identity (pid, start, cwd, argv) first. No restart.
+- Mirror: sle_sc_v1__cl7479a5ec verified on epyc7 (530 files, rc 0, 06:21:47Z). It is an INDEX-src dir, so it waits for the re-point. slw_sc_v1 is copying now.
+- DISK keeps pincheck_stm1 (single-copy list). The epyc7 copy is a third verified copy.
+**Daily DRC series:** COUNT-AUDIT keeps no DRC split history. One backfill row came from its extract of the 12-16 18:41 PST run: HEAD 11/3/15 of 29, QC 42/4/130 of 176, HEAD+QC proven 53. It is now in drc-proven-daily.tsv (commit e77fac99342e).
