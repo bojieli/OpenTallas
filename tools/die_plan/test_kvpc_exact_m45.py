@@ -289,6 +289,16 @@ def test_v4_one_conductor_own_wire_of_two_pins(tmp_path):
     assert _uncovered(foreign, m4f, minus=[PCC_ES187]) == [] and _flush(m4f, d_pin) == []
 
 
+def test_v4_same_centreline_but_other_width_is_not_own(tmp_path):
+    # "same width" is half the rule: a wider or a narrower rect on the pin's centreline is not the pin continued, so its
+    # growth stays (output identical to the reference)
+    for i, rect in enumerate(((0.168, 28.848, 4.017, 28.896), (0.168, 28.866, 4.017, 28.878))):
+        lef = _lef([("es187", "SIGNAL", "M4", [PCC_ES187])], m4=[rect])
+        st, m4, _ = _gm(tmp_path, lef, tag=f"w{i}")
+        _, r4, _ = _gm(tmp_path, lef, own_cut=False, tag=f"r{i}")
+        assert st["M4"]["own_wire_rects"] == 0 and sorted(m4) == sorted(r4)
+
+
 def test_v4_grow_below_two_min_widths_refused(tmp_path):
     lef = _lef([("es187", "SIGNAL", "M4", [PCC_ES187])], m4=[PCC_ES187_WIRE])
     import pytest
