@@ -81398,3 +81398,14 @@ FAILED [AUTOPILOT cf975ba6356c] 2026-12-17 07:00:02 PST AUTOPILOT -> KIT-WAVE-12
 - OPS-LANE 07:24 PST trend: intel3 scratch2 104249 MB.
 - 2026-12-17 07:24 PST DIED [DIE-QC-R2] ot-run oth-ubuntu-4037514-1797521057 on ubuntu: rc=1 after 33 s, ended 07:24:43, log /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/joinK1.log, cmd: --hosts intel2 --mem 12 --threads 2 --disk 1 --dir /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/actual --no-spill -- bash go.sh | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./build.log: - Verilator: Walltime 23.690 s (elab=0.141, cvt=1.211, bld=22.142); cpu 1.694 s o; job log tail: ./build.log: g++ verilated.o verilated_timing.o verilated_threads.o Vtb__ALL.a -pthread -lpthread -latomic -o Vtb ./build.log: rm Vtb__ALL.verilator_deplist.tmp ./build.log: make: Leaving directory '/srv/opentallas-scratch2/claude/CODEX-QC-
 - 2026-12-17 07:24 PST RESULT EXTRACTED intel2 /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/KACTOR.md RF-B 8064 launches clean, WS0 4PC→landing→ECTL and VPORT exact. Fault escape identified and fixed on copy, use vnext/protected.sv. Dropped PC and early-read mutants both previously drained without exposing landing fault. ESTIMATE physical rebuild required.
+- 2026-12-17 07:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 62G; epyc14 99% 78G; epyc9100% 51G; epyc10 99% 110G; epyc7 92% 605G; intel3 97% 102G;
+- 2026-12-17 07:25 PST DIED [S81-LEAF-OVF] ot-run oth-ubuntu-3160805-1797519794 on ubuntu: rc=1 after 1326 s, ended 07:25:06, log /srv/opentallas-scratch2/claude/S81-LEAF-OVF/dec17_s2_retry/t69/site/patch/timing.sched, cmd: --mem 92 --threads 8 --disk 7 --dir /srv/opentallas-scratch2/claude/S81-LEAF-OVF/dec17_s2_retry/t69/site/patch -- bash remeasure | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./so.log: - hold_ff: FAIL WNS -115.59 ps < 0 | evidence=./so.log: SIGNOFF WARNING no flow tag (--flow-tag / $OT_FLOW_TAG) and none derivable: no kit rt pin (PROVENANCE/AUTOPILOT/freeze.json) and no git revision of the tree running signoff.py; record is stamped flow_tag UNRESOLVED ./so.log: SIGNOFF ADVISORY children: 11 of 11 macro masters without a prove
+# UNIT-FAIL 2026-12-17 07:25:01 (hourly; failed systemd user/system units per live host)
+intel2: oth-ubuntu-1988752-1797519789.scope,ot-autoclean.service
+epyc7: ot-8d-route.service
+epyc8: ok
+epyc9: ok
+epyc10: ot-29prod-bind.service,ot-29prod2-bind.service
+epyc13: ot-leaf-1217-t7-route211.service,ot-leaf-1217-t72-route211.service
+epyc14: ok
+intel3: oth-ubuntu-1225206-1797519472.scope
