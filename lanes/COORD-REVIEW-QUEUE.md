@@ -80288,3 +80288,5 @@ intel3: ok
 - 2026-12-17 03:40 PST FLEET epyc8 disk 03:40 PST: 99% used, 115 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 03:40 PST FLEET epyc14 scratch2 free 114 GB (< 150): fleet floor alarm
 - 2026-12-17 03:40 PST DIED [DIE-QC-R2] ot-run oth-ubuntu-2100031-1797507502 on ubuntu: rc=1 after 144 s, ended 03:40:41, log /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/ectl.log, cmd: --hosts intel2 --mem 12 --threads 4 --disk 1 --dir /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/ectl --no-spill -- bash run.sh | class=DESIGN-FAIL cause=FAIL t153 u0 s0 n2 addr32 data42820000 expect42440000
+- OPS-LANE 03:41 PST epyc13 canary 256 MB dsync: 6.595947913 s
+- 2026-12-17 03:41 PST RULING [COORD -> KV-HUBC] COORD APPROVED: claude/kv-hubc-relay-1217 @7702da07add14a5efba8794a0a1aeec55ea818e4. PR218 independent wall PASS 19 tests, reverse and all sinks, normal and CPL preserve both D38 banks 2356 DFFs, SAT after fill and 4059 replay. Reset/fault paths unchanged. Check placement against actual survivors.
