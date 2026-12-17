@@ -53,15 +53,18 @@ def exceptions(path=None):
 
     The file's header is `# unit<TAB>layer<TAB>reason<TAB>owner<TAB>counted<TAB>die<TAB>db_sha12`.  Until M11-EXC 12-17 this
     read column 1 (the LAYER: "M10" / "M12"), so judge() granted only a kit whose path had a component literally named
-    M10 / M11 -- in practice no unit.  judge() matches a name against the kit path's components, so a column-0 value with
-    a space or a slash (e.g. "QC tile t9_38") can never match a path and grants nothing; tools/die_plan/m11_exception.py
-    writes rows whose column 0 is a path component of the evidenced kit."""
+    M10 / M11 -- in practice no unit.
+    A row grants only when it is an ARM row: layer (column 1) M10 or M11 and counted (column 4) starting with "arm", as
+    tools/die_plan/m11_exception.py writes them from GRT + M9-pair evidence.  The 145 rows the file held on 12-17 are
+    archived OLD-STACK databases (layer M12, or M10 on the superseded plan; counted / unrouted), not arms with an M9 fix
+    tried; read by unit alone, 19 of them (kv3_hgi*, hd_lep0N, six QC tiles) would have admitted any new M10/M11 build of
+    that name.  They keep granting nothing, as before this fix."""
     try:
         with open(path or EXCEPTIONS) as f:
-            rows = [ln.rstrip("\n").split("\t") for ln in f if ln.strip() and not ln.startswith("#")]
+            rows = [[c.strip() for c in ln.rstrip("\n").split("\t")] for ln in f if ln.strip() and not ln.startswith("#")]
     except OSError:
         return set()
-    return {r[0].strip() for r in rows if r[0].strip() and r[0].strip() != "unit"}
+    return {r[0] for r in rows if len(r) > 4 and r[0] and r[0] != "unit" and r[1] in ("M10", "M11") and r[4].startswith("arm")}
 
 
 def is_build(cmd):

@@ -16,13 +16,18 @@ It REFUSES (exit 2, one `REFUSED (<code>): ...` line) unless all of these hold:
   (b) GRT-LOG      run/logs/asap7/*/base/5_1_grt.log (else 5_1_grt.tmp.log) exists, newer than config.mk   [GRT-STALE]
       GRT-LAYER    and its last `[INFO GRT-0021] Max routing layer: Mn` names the config.mk layer
   (c) GRT-CONG     after that line, `[INFO GRT-0096] Final congestion report:` is followed by a table with a `Total` line
-  (d) M9-PAIR      the M9 comparison kit has MAX_ROUTING_LAYER = M9 and a macro placement file with the SAME sha256
-  UNIT / DUP       the unit is a single path component of --kit, and no row of the file already has it in column 0
+  (d) M9-PAIR      the M9 comparison kit has MAX_ROUTING_LAYER = M9 and a macro placement file with the SAME sha256; both
+                   kits set MACRO_PLACEMENT_TCL to a fixed file, and the M10/M11 kit's file is not newer than its GRT log
+                   (the M9 kit's own GRT result is recorded, not required: COORD decides what M9-tried needs)
+  UNIT / DUP       the unit is the arm dir or the kit dir (see below), and no row of the file already has it in column 0
+  SSH / RACE       a host that cannot be read, or a file changed by another writer during the append, writes nothing
 
-ADMISSION TOKEN.  ot_m12_hold.judge() admits a kit when ANY component of its path equals a listed unit.  The unit is
-therefore the kit directory name by default (e.g. dsdv_slice_c1x_C__t6), which admits every stack13 M10/M11 kit with that
-directory name, on every host.  To admit one arm only, pass --unit with a more specific component of the same path (e.g.
-the arm directory c1x_t6.m11b).  Whatever the token, it must be a component of --kit, or the row would admit nothing.
+ADMISSION TOKEN.  ot_m12_hold.judge() admits a kit when ANY component of its path equals a listed unit, and
+ot_m12_hold.exceptions() grants only ARM rows (layer M10/M11, counted "arm ..."), which is what this tool writes.  The
+default token is the arm directory, the component above gen/ (e.g. c1x_t6.m11b for .../c1x_t6.m11b/gen/dsdv_slice_c1x_C__t6):
+it is in the judged path whether the lane launches the arm root or gen/<unit>, and it admits that arm only.  --unit may
+instead name the kit directory (dsdv_slice_c1x_C__t6), which admits every stack13 M10/M11 kit of that unit on every host.
+No other token is accepted: a generic component (gen, run, a home dir) would admit every M10/M11 kit.
 
 The row is written in the header's column order (unit, layer, reason, owner, counted, die, db_sha12): reason holds the
 evidence (GRT-0021 path:line, GRT-0096 Total resource/demand/usage H/V/total path:line, macro placement sha256, the M9 kit
@@ -63,6 +68,7 @@ GRT_LAYER = re.compile(r"\[INFO GRT-0021\] Max routing layer: (M\d+)")
 GRT_CONG = "[INFO GRT-0096] Final congestion report:"
 TOTAL = re.compile(r"^Total\s+(\d+)\s+(\d+)\s+([\d.]+)%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)\s*$")
 GRT_LOGS = ("run/logs/asap7/*/base/5_1_grt.log", "run/logs/asap7/*/base/5_1_grt.tmp.log")
+GENERIC = frozenset({"gen", "run", "work", "srv", "home", "ubuntu", "claude", "tmp", "logs", "base", "asap7", "results"})
 TABLE_SPAN = 40                     # lines after GRT-0096 in which the Total row must appear (the real table is ~15)
 
 
@@ -83,8 +89,13 @@ class Fs:
         return "%s:%s" % (self.host, path) if self.host else path
 
     def _ssh(self, cmd):
-        r = self.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", self.host, cmd],
-                     capture_output=True, timeout=120)
+        try:
+            r = self.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", self.host, cmd],
+                         capture_output=True, timeout=120)
+        except (OSError, subprocess.SubprocessError) as e:
+            raise Refused("SSH", "cannot read %s: %s" % (self.host, e))
+        if r.returncode == 255:
+            raise Refused("SSH", "ssh %s failed (rc 255): %s" % (self.host, (r.stderr or b"")[-200:]))
         return r.returncode, r.stdout if isinstance(r.stdout, bytes) else (r.stdout or "").encode()
 
     def read(self, path):
@@ -139,14 +150,11 @@ def check_stack13(text, where):
 
 
 def grt_log(fs, kit):
-    for pat in GRT_LOGS:
-        found = fs.glob(pat, kit)
-        if len(found) > 1:
-            raise Refused("GRT-LOG", "%d GRT logs match %s under %s; which one routed this config is ambiguous"
-                          % (len(found), pat, fs.where(kit)))
-        if found:
-            return found[0]
-    raise Refused("GRT-LOG", "no %s under %s" % (" or ".join(GRT_LOGS), fs.where(kit)))
+    """the newest of every 5_1_grt.log / 5_1_grt.tmp.log under the kit (a rerun's tmp log beats an older final log)"""
+    found = [f for pat in GRT_LOGS for f in fs.glob(pat, kit)]
+    if not found:
+        raise Refused("GRT-LOG", "no %s under %s" % (" or ".join(GRT_LOGS), fs.where(kit)))
+    return max(found, key=lambda f: (fs.mtime(f) or 0, f.endswith(".tmp.log")))
 
 
 def grt_total(lines, start):
@@ -185,15 +193,19 @@ def check_grt(fs, kit, layer):
 
 
 def macro_sha(fs, kit, text):
-    """sha256 of the kit's macro placement file: config.mk MACRO_PLACEMENT_TCL (/work/ = the kit), else kit/macro_place.tcl"""
+    """(sha256, where, path) of the kit's macro placement file: config.mk MACRO_PLACEMENT_TCL, /work/ = the kit.  Unset or a
+    make expression is refused: a kit with no fixed placement file has no placement to compare."""
     found = MACRO_TCL.findall(text)
-    p = found[-1] if found else "/work/macro_place.tcl"
+    if not found or "$" in found[-1]:
+        raise Refused("M9-PAIR", "%s: MACRO_PLACEMENT_TCL is %s, so there is no fixed macro placement to compare"
+                      % (fs.where(os.path.join(kit, "config.mk")), "a make expression" if found else "unset"))
+    p = found[-1]
     if p.startswith("/work/"):
         p = os.path.join(kit, p[len("/work/"):])
     elif not p.startswith("/"):
         p = os.path.join(kit, p)
     raw = fs.read(p)
-    return (hashlib.sha256(raw).hexdigest() if raw is not None else None), fs.where(p)
+    return (hashlib.sha256(raw).hexdigest() if raw is not None else None), fs.where(p), p
 
 
 def check_m9(fs9, kit9, sha, where):
@@ -202,7 +214,7 @@ def check_m9(fs9, kit9, sha, where):
     n = HOLD.top_layer(text9)
     if n != 9:
         raise Refused("M9-PAIR", "M9 kit %s MAX_ROUTING_LAYER is %s, not M9" % (fs9.where(kit9), "M%d" % n if n else "unset"))
-    sha9, where9 = macro_sha(fs9, kit9, text9)
+    sha9, where9, _ = macro_sha(fs9, kit9, text9)
     if sha9 is None:
         raise Refused("M9-PAIR", "M9 kit has no macro placement file at %s" % where9)
     if sha9 != sha:
@@ -237,21 +249,38 @@ def clean(s):
     return re.sub(r"[\t\r\n]+", " ", str(s)).strip()
 
 
+def unit_tokens(kit):
+    """the admission tokens a row may use, the default first: the arm dir (the component above gen/, which is in the
+    path ot-run judges whether the lane launches the arm root or gen/<unit>) and the kit dir itself"""
+    parts = [c for c in kit.split("/") if c]
+    out = []
+    if len(parts) >= 3 and parts[-2] == "gen":
+        out.append(parts[-3])
+    out.append(parts[-1] if parts else "")
+    return [t for t in dict.fromkeys(out) if t and not re.search(r"\s", t) and t not in GENERIC]
+
+
 def build_row(args, fs=None, fs9=None):
     """every check, in order (a) (b) (c) (d) -> the row's values in COLUMNS order"""
     kit, kit9 = args.kit.rstrip("/"), args.m9_kit.rstrip("/")
     fs = fs or Fs(args.host)
     fs9 = fs9 or Fs(args.m9_host if args.m9_host is not None else args.host)
-    unit = args.unit or os.path.basename(kit)
-    if not unit or re.search(r"[\s/]", unit) or unit not in kit.split("/"):
-        raise Refused("UNIT", "unit %r is not a single component of the kit path %s: judge() matches path components, so "
-                      "the row would admit nothing" % (unit, kit))
+    tokens = unit_tokens(kit)
+    unit = args.unit or tokens[0]
+    if unit not in tokens:
+        raise Refused("UNIT", "unit %r is not the arm dir or the kit dir of %s (allowed: %s): judge() admits every kit whose "
+                      "path has the token as a component, so a generic component (gen, run, a home dir) would admit "
+                      "every M10/M11 kit" % (unit, kit, ", ".join(tokens)))
     text = kit_text(fs, kit)
     layer = check_stack13(text, fs.where(os.path.join(kit, "config.mk")))
     log, l21, l96, ltot, tot = check_grt(fs, kit, layer)
-    sha, where = macro_sha(fs, kit, text)
+    sha, where, mp = macro_sha(fs, kit, text)
     if sha is None:
         raise Refused("M9-PAIR", "kit has no macro placement file at %s" % where)
+    mp_t, log_t = fs.mtime(mp), fs.mtime(log)
+    if mp_t is None or log_t is None or mp_t > log_t:
+        raise Refused("GRT-STALE", "%s (mtime %s) is newer than %s (mtime %s): the GRT run did not route this placement"
+                      % (where, mp_t, fs.where(log), log_t))
     m9 = check_m9(fs9, kit9, sha, where)
     reason = ("stack13 %s arm vs M9 comparison kit; GRT-0021 Max routing layer %s %s:%d; GRT-0096 %s:%d Total "
               "resource %s demand %s usage %s%% H/V/total %s/%s/%s %s:%d; macro_place sha256 %s; M9 kit %s (%s); coord-ref %s"
@@ -264,7 +293,8 @@ def build_row(args, fs=None, fs9=None):
 
 def append_row(path, row, dry_run=False):
     """append one row atomically; refuse a duplicate unit; the bytes of the existing file are kept as its prefix"""
-    d = os.path.dirname(os.path.abspath(path))
+    path = os.path.realpath(path)                 # a symlinked lanes file keeps its link; the target is replaced
+    d = os.path.dirname(path)
     dfd = os.open(d, os.O_RDONLY)
     try:
         fcntl.flock(dfd, fcntl.LOCK_EX)
@@ -288,6 +318,8 @@ def append_row(path, row, dry_run=False):
                 f.flush()
                 os.fsync(f.fileno())
             os.chmod(tmp, st.st_mode & 0o7777)
+            if Path(path).read_bytes() != old:    # a writer that does not take our lock (hand edit, hub sync)
+                raise Refused("RACE", "%s changed while the row was being written; nothing written, run again" % path)
             os.replace(tmp, path)
         except BaseException:
             if os.path.exists(tmp):

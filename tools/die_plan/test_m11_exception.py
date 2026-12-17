@@ -22,6 +22,7 @@ import ot_m12_hold as H  # noqa: E402
 REAL = FIX / "M10-M11-EXCEPTIONS.tsv"
 REAL_ROWS = 145                                   # data rows of the real file (146 lines: header + 145)
 UNIT = "dsdv_slice_c1x_C__t6"
+ARM = "c1x_t6.m11b"
 BUILD = ["bash", "run_kit.sh", "route"]
 
 
@@ -30,6 +31,7 @@ def make_kit(root, arm, config, grt=True, macro=b"place_macro u0 1 2 R0\n", log_
     (k / "run/logs/asap7/dp_x/base").mkdir(parents=True)
     (k / "config.mk").write_text(config)
     (k / "macro_place.tcl").write_bytes(macro)
+    os.utime(k / "macro_place.tcl", (1_000_000, 1_000_000))
     if grt:
         log = k / "run/logs/asap7/dp_x/base" / log_name
         log.write_text(grt if isinstance(grt, str) else (FIX / "m11_5_1_grt.log").read_text())
@@ -41,7 +43,7 @@ def make_kit(root, arm, config, grt=True, macro=b"place_macro u0 1 2 R0\n", log_
 @pytest.fixture
 def env(tmp_path):
     """an M11 arm + its M9 pair, both from the real files, and a copy of the real exceptions file"""
-    m11 = make_kit(tmp_path, "c1x_t6.m11b", (FIX / "m11_config.mk").read_text())
+    m11 = make_kit(tmp_path, ARM, (FIX / "m11_config.mk").read_text())
     m9 = make_kit(tmp_path, "c1x_t6", (FIX / "m9_config.mk").read_text(), grt=False)
     exc = tmp_path / "lanes" / "M10-M11-EXCEPTIONS.tsv"
     exc.parent.mkdir()
@@ -76,26 +78,29 @@ def test_written_row_admits_the_arm_and_only_it(env, monkeypatch, capsys):
     new = exc.read_bytes()
     assert new.startswith(old) and new.count(b"\n") == old.count(b"\n") + 1   # every existing byte kept, one line added
     row = new.decode().rstrip("\n").split("\n")[-1].split("\t")
-    assert len(row) == 7 and row[0] == UNIT and row[1] == "M11" and row[4] == "arm (not counted)" and row[6] == "-"
+    assert len(row) == 7 and row[0] == ARM and row[1] == "M11" and row[4] == "arm (not counted)" and row[6] == "-"
     assert "5_1_grt.log:284" in row[2] and "5_1_grt.log:358" in row[2] and "5_1_grt.log:373" in row[2]
     assert "resource 279028844 demand 58218827 usage 20.86% H/V/total 4/0/17" in row[2] and "COORD-12-17-M11EXC" in row[2]
 
     allowed = H.exceptions(str(exc))
-    assert UNIT in allowed and len(allowed) == REAL_ROWS + 1
+    assert allowed == {ARM}                                                    # the only ARM row: legacy rows grant nothing
     assert H.judge(text, str(m11), allowed) == ""
     assert H.refusal(str(m11), BUILD, env={}) == ""                            # ot-run's own entry point, real file
+    assert H.refusal(str(root / ARM), BUILD, env={}) == ""                     # launched by the arm root (config under gen/*/)
     held = H.refusal(str(other), BUILD, env={})
     assert held.startswith("HELD") and "EXCEPTIONS" in held                    # not listed: still held
 
 
-def test_unit_token_can_narrow_to_one_arm(env, monkeypatch, capsys):
+def test_default_token_is_the_arm_and_kit_dir_widens(env, capsys):
     root, m11, m9, exc = env
-    assert add(m11, m9, exc, "--unit", "c1x_t6.m11b") == 0, capsys.readouterr().err
-    allowed = H.exceptions(str(exc))
     text = (m11 / "config.mk").read_text()
-    assert H.judge(text, str(m11), allowed) == ""
-    sibling = str(root / "c1x_t6.m11c" / "gen" / UNIT)                        # same unit dir, another arm: held
-    assert H.judge(text, sibling, allowed).startswith("HELD")
+    sibling = str(root / "c1x_t6.m11c" / "gen" / UNIT)                        # same unit dir, another arm
+    assert add(m11, m9, exc) == 0, capsys.readouterr().err
+    allowed = H.exceptions(str(exc))
+    assert H.judge(text, str(m11), allowed) == "" and H.judge(text, sibling, allowed).startswith("HELD")
+    shutil.copy(REAL, exc)
+    assert add(m11, m9, exc, "--unit", UNIT) == 0, capsys.readouterr().err   # the kit dir: every arm of this unit
+    assert H.judge(text, sibling, H.exceptions(str(exc))) == ""
 
 
 def test_remote_read_gives_the_same_row(env, capsys):
@@ -115,21 +120,31 @@ def test_remote_read_gives_the_same_row(env, capsys):
 
 
 # (2) the existing rows still parse ------------------------------------------------------------------------------------
-def test_all_existing_rows_parse_and_what_newly_matches():
+def test_all_existing_rows_parse_and_grant_nothing(tmp_path):
     text = REAL.read_text()
     rows = [ln.split("\t") for ln in text.split("\n") if ln.strip() and not ln.startswith("#")]
     assert len(rows) == REAL_ROWS and all(len(r) == 7 for r in rows)
     assert X.header_columns(text) == list(X.COLUMNS)
+    assert len(X.existing_units(text)) == REAL_ROWS                           # each is a unit the tool refuses to duplicate
+    assert {r[1] for r in rows} == {"M10", "M12"} and not any(r[4].startswith("arm") for r in rows)
     allowed = H.exceptions(str(REAL))
-    assert allowed == {r[0] for r in rows} and len(allowed) == REAL_ROWS
-    assert not allowed & {"M10", "M11", "M12", "layer"}                       # the old bug: column 1 (the layer) was the set
+    assert allowed == set()                                                    # legacy OLD-STACK DB rows are not arms
+    # the same rows as arm rows WOULD be read by unit: proves the empty set is the arm filter, not a parse failure
+    as_arms = REAL.read_text().replace("\tM12\t", "\tM11\t")
+    as_arms = "\n".join("\t".join(r[:4] + ["arm (not counted)"] + r[5:]) if not r[0].startswith("#") else "\t".join(r)
+                        for r in (ln.split("\t") for ln in as_arms.split("\n") if ln))
+    p = tmp_path / "as_arms.tsv"
+    p.write_text(as_arms + "\n")
+    assert H.exceptions(str(p)) == {r[0] for r in rows}
+    allowed = {r[0] for r in rows}                                             # read by unit alone (the rejected reading):
     # judge() matches whole path components: a column-0 value with a space ("QC tile t9_38") matches only a directory
     # literally named that way -- no kit path has one -- so none of its words is granted on its own
     pathlike = sorted(u for u in allowed if not any(c in u for c in " /"))
     assert len(pathlike) == 19 and len(allowed) - len(pathlike) == 126
     m11 = "override export MAX_ROUTING_LAYER = M11\noverride export TECH_LEF = /w/stack13.lef\n"
     for u in pathlike:
-        assert H.judge(m11, "/srv/x/%s/gen" % u, allowed) == "", u                # newly admitted at M10/M11 stack13
+        assert H.judge(m11, "/srv/x/%s/gen" % u, allowed) == "", u                # what these would have admitted
+        assert H.judge(m11, "/srv/x/%s/gen" % u, H.exceptions(str(REAL))).startswith("HELD"), u   # and now do not
     for u in set(allowed) - set(pathlike):
         for word in u.replace("(", " ").replace(")", " ").split():
             if word not in allowed:
@@ -245,6 +260,41 @@ def test_refuse_unit_not_a_path_component(env, capsys):
     _, m11, m9, exc = env
     refused(capsys, "UNIT", add(m11, m9, exc, "--unit", "QC tile t6"))
     refused(capsys, "UNIT", add(m11, m9, exc, "--unit", "c1x_t7"))
+    refused(capsys, "UNIT", add(m11, m9, exc, "--unit", "gen"))                # a generic component would admit every kit
+    refused(capsys, "UNIT", add(m11, m9, exc, "--unit", m11.parts[1]))          # a top-level dir of the path
+
+
+def test_refuse_macro_placement_unset_or_newer_than_grt(env, capsys):
+    _, m11, m9, exc = env
+    os.utime(m11 / "macro_place.tcl", (2_500_000, 2_500_000))
+    refused(capsys, "GRT-STALE", add(m11, m9, exc))
+    os.utime(m11 / "macro_place.tcl", (1_000_000, 1_000_000))
+    edit_config(m11, "export MACRO_PLACEMENT_TCL = /work/macro_place.tcl", "")
+    refused(capsys, "M9-PAIR", add(m11, m9, exc))
+
+
+def test_newer_tmp_log_beats_older_final_log(env, capsys):
+    _, m11, m9, exc = env
+    base = m11 / "run/logs/asap7/dp_x/base"
+    (base / "5_1_grt.tmp.log").write_text((base / "5_1_grt.log").read_text().replace("Max routing layer: M11", "Max routing layer: M10"))
+    os.utime(base / "5_1_grt.tmp.log", (2_200_000, 2_200_000))
+    err = refused(capsys, "GRT-LAYER", add(m11, m9, exc))                     # the rerun's log is the one judged
+    assert "5_1_grt.tmp.log" in err
+
+
+def test_ssh_failure_is_a_refusal(env, capsys):
+    _, m11, m9, exc = env
+
+    def run(argv, capture_output=True, timeout=None):
+        return subprocess.CompletedProcess(argv, 255, b"", b"ssh: connect to host hostA: Connection timed out")
+
+    def hang(argv, capture_output=True, timeout=None):
+        raise subprocess.TimeoutExpired(argv, timeout)
+
+    for r in (run, hang):
+        rc = X.main(["add", "--kit", str(m11), "--host", "hostA", "--m9-kit", str(m9), "--coord-ref", "R", "--file", str(exc)],
+                    fs=X.Fs("hostA", r), fs9=X.Fs("hostA", r))
+        refused(capsys, "SSH", rc)
 
 
 def test_file_without_final_newline_keeps_its_last_row(env, capsys):
@@ -252,8 +302,8 @@ def test_file_without_final_newline_keeps_its_last_row(env, capsys):
     exc.write_bytes(REAL.read_bytes().rstrip(b"\n"))
     assert add(m11, m9, exc) == 0
     lines = exc.read_text().split("\n")
-    assert lines[-3].endswith("\tQC\t-") and lines[-2].startswith(UNIT + "\t") and lines[-1] == ""
-    assert len(H.exceptions(str(exc))) == REAL_ROWS + 1
+    assert lines[-3].endswith("\tQC\t-") and lines[-2].startswith(ARM + "\t") and lines[-1] == ""
+    assert H.exceptions(str(exc)) == {ARM}
 
 
 def test_refuse_unknown_header(env, capsys):
