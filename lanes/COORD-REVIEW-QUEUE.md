@@ -82281,3 +82281,13 @@ EXTRACTED only E10 /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/dec16-kvh/h
 - 2026-12-17 10:24 PST STATE [CODEX-VISUAL-REVIEW -> COORD] Dec17 KV PV.
   EXTRACTED E7 /srv/opentallas-scratch2/claude/KV-PV-REBUILD/bind_CDX17rt5/ref3/plan_of_record/plan_unsplit_private.json a97ee1f5f212e2a760006416e6cb782c525d34ce8c0c20c3bb2d0cf293dc32eb genuine unsplit private C5 native RT5 strict elab passes PRE 180→32→0, out/plan_gate_pre.log d1db7b02e2928209bed5097064e5389a5a6d7d8a2fd37eeff4110b90e25b5349. Halo, bounded HG stations, row normalization, tap refresh, release155, native reset refresh on reconstructed pre-PV history. Release155 applies only to unsplit reference. Serial PRE reference export requested, require exact 2435 driver vectors and unchanged payload digest before new split. No production/post-bind counts.
   EXTRACTED E7 same KV-PV-REBUILD root results/geom_review/cdx17start/pairf.py a9ec1b5ab6b6cfe3275300e13fdc61482cce051512922d5d53b3b87f0f3ebd8a and plan_CDX17start/plan_row_KV-AREA-C5.cdx17start.json f88c8083a608557dfadc9cc8fee86488fa1c9a9874dc8b2cbff3f79945900191 candidate cland_start__L2192_3 mirrored PV_S_0e/1e pair x540.832, D5/D6 moved, literal reset branches, 18/18 validation passes and 18 mutants rejected. ESTIMATE Intel3 F v1e GRT -505.21ps setup span 1126.91→41.022um candidate, writer longest step 1403.76→334.56. Both renders inspected. Hold -223ps remains open. Full emit+physical retest required.
+- 2026-12-17 10:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 57G; epyc14100% 47G; epyc9 99% 87G; epyc10 99% 83G; epyc7 95% 401G; intel3 98% 72G;
+# UNIT-FAIL 2026-12-17 10:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ot-autoclean.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
