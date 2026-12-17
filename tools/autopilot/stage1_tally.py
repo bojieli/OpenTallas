@@ -438,6 +438,39 @@ def previous_tally(path):
     return {(f[0], f[1]): dict(zip(head, f)) for f in (ln.split("\t") for ln in lines[1:])}
 
 
+LEFT_PLAN = "unit left the plan"
+
+
+def units_left_plan(before, rows, lanes):
+    """COUNT-AUDIT P0 (REVIEW R79, 12-16 19:05): -> [(die, unit, old row)] for every unit the PREVIOUS run counted (stage 1 or signed) whose id is
+    gone from this run's plan, with no same-database successor and no row in lanes/UNIT-LEFT-ACK.tsv (die <tab> unit <tab> why: COORD accepts the loss).
+    change_rows compares unit ids, so a plan-key rename (four S81 cores went from a pins hash to file-<name> when their pins files became unreadable)
+    removed 4 routed / 5 signed from the published count without one COUNT-CHANGES row."""
+    now = {(r["die"], r["unit"]) for r in rows}
+    dbs = {r.get("odb_sha256") for r in rows if r.get("odb_sha256") and r.get("stage1") == "yes"}
+    acked = {(f[0], f[1]) for f in tally_marks._lines(Path(lanes) / "UNIT-LEFT-ACK.tsv") if len(f) >= 2}
+    return [(k[0], k[1], old) for k, old in sorted(before.items())
+            if k not in now and k not in acked and "yes" in (old.get("stage1"), old.get("signed"))
+            and not (old.get("odb_sha256") and old.get("odb_sha256") in dbs)]
+
+
+def left_plan_rows(lost, lanes, stamp):
+    """COUNT-CHANGES rows for units_left_plan, once per unit: not again while the last row of that unit already says so"""
+    try:
+        text = (Path(lanes) / "COUNT-CHANGES.tsv").read_text()
+    except OSError:
+        text = ""
+    last = {}
+    for ln in text.split("\n"):
+        f = ln.split("\t")
+        if len(f) >= 6 and not ln.startswith("#"):
+            last[(f[1], f[2])] = f[5]
+    return ["\t".join([stamp, die, unit, "stage1 %s signed %s" % (old.get("stage1"), old.get("signed")), "left the plan",
+                       "%s: no unit of this id in the current plan and no same-database successor; counted before, not published until the plan id is "
+                       "restored or COORD acks it in lanes/UNIT-LEFT-ACK.tsv" % LEFT_PLAN])
+            for die, unit, old in lost if not (last.get((die, unit)) or "").startswith(LEFT_PLAN)]
+
+
 def change_rows(before, rows, lanes, stamp, items=()):
     """one row per unit whose stage-1 or signed credit changed, with the reason read from the hold list"""
     holds = []
@@ -868,6 +901,12 @@ def _write_locked(items, cache_path, coord, stamp=None):
     _append(lanes / "PATCHED-COPY-DRIFT.tsv", "# time\trun\tnote", [("%s\t%s\t%s" % (stamp, run, drift))] if drift else [])
     last_tally = lanes / ".tally.last"                  # REVIEW-R27: untracked baseline; a hub sync restored the tracked tally and re-logged old rows
     before = previous_tally(last_tally if last_tally.exists() else lanes / "STAGE1-TALLY.tsv")
+    lost = units_left_plan(before, rows, lanes)
+    if lost:                                           # COUNT-AUDIT P0: a counted unit vanished by id: log it and publish nothing (never a lower number silently)
+        _append(lanes / "COUNT-CHANGES.tsv", "# time\tdie\tunit\tbefore\tafter\treason", left_plan_rows(lost, lanes, "%s run %s" % (stamp, run)))
+        print("stage1_tally: NOT PUBLISHED, %d counted unit(s) left the plan (first: %s %s); restore the plan id or ack in UNIT-LEFT-ACK.tsv" % (
+            len(lost), lost[0][0], lost[0][1]), file=sys.stderr)
+        return rows
     _append(lanes / "COUNT-CHANGES.tsv", "# time\tdie\tunit\tbefore\tafter\treason", change_rows(before, rows, lanes, "%s run %s" % (stamp, run), items))
     _append(lanes / "STAGE1-SERIES.tsv", "# time\tstage1 S81 HEAD QC KV\t\t\t\tsigned S81 HEAD QC KV\t\t\t\told-stack S81 HEAD QC KV",
             [series_line(rows, stamp)])

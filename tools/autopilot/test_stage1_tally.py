@@ -1062,3 +1062,42 @@ def test_grt_layer_mismatch_row_through_the_real_publish_path(tmp_path):
     clean = lambda lanes: [ln for ln in (lanes / "PUBLISHED-COUNT.txt").read_text().splitlines() if ln.startswith("CLEAN ROUTED, NO MARK")][0]
     assert clean(lanes1) != clean(lanes0) and "CLEAN ROUTED, NO MARK: 0 of 1 routed; UNMARKED SIGNED: 0 of 1" in clean(lanes1) and "CLEAN ROUTED, NO MARK: 1 of 1 routed; UNMARKED SIGNED: 1 of 1" in clean(lanes0)   # like every mark: lowers the clean lines only
     assert "grt_layer" in (lanes1 / "STAGE1-TALLY.tsv").read_text().splitlines()[1].split("\t")
+
+
+def _renamed(cache, old, new):
+    c = json.loads(json.dumps(cache))
+    p = c["plans"]["p"]
+    p["plan_types"] = {(new if k == old else k): v for k, v in p["plan_types"].items()}
+    p["signed_types"] = {(new if k == old else k): v for k, v in p["signed_types"].items()}
+    return c
+
+
+def test_a_counted_unit_that_leaves_the_plan_is_logged_and_nothing_is_published(tmp_path):
+    """COUNT-AUDIT P0 (12-16 19:05): four counted cores got new ids (pins hash -> file-<name>); the count fell 816 -> 812 with no COUNT-CHANGES row"""
+    seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    S.write([], cache, tmp_path, "t1")
+    lanes = tmp_path / "lanes"
+    before = (lanes / "STAGE1-TALLY.tsv").read_text()
+    assert "KV\ta\ttype\tyes" in before
+    cache.write_text(json.dumps(_renamed(CACHE, "a", "a_renamed")))
+    S.write([], cache, tmp_path, "t2")
+    assert (lanes / "STAGE1-TALLY.tsv").read_text() == before                     # not overwritten with the lower number
+    assert "KV\ta\t" in (lanes / "COUNT-CHANGES.tsv").read_text() and S.LEFT_PLAN in (lanes / "COUNT-CHANGES.tsv").read_text()
+    S.write([], cache, tmp_path, "t3")                                           # a retry does not repeat the row
+    assert (lanes / "COUNT-CHANGES.tsv").read_text().count(S.LEFT_PLAN) == 1
+
+
+def test_an_acked_loss_publishes(tmp_path):
+    seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    S.write([], cache, tmp_path, "t1")
+    lanes = tmp_path / "lanes"
+    cache.write_text(json.dumps(_renamed(CACHE, "a", "a_renamed")))
+    (lanes / "UNIT-LEFT-ACK.tsv").write_text("KV\ta\tCOORD: plan id renamed on purpose\n")
+    S.write([], cache, tmp_path, "t2")
+    assert "a_renamed" in (lanes / "STAGE1-TALLY.tsv").read_text()
+    cc = lanes / "COUNT-CHANGES.tsv"
+    assert S.LEFT_PLAN not in (cc.read_text() if cc.exists() else "")
