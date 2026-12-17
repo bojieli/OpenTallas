@@ -19,6 +19,14 @@ CONS_KEYS = ("OT_CONS_KIT", "OT_CONS_UTIL", "OT_CONS_MAX_LAYER", "OT_CONS_PIN_LA
 
 
 @pytest.fixture(autouse=True)
+def _low_stack_fixture(monkeypatch):
+    """LAYER-DEFAULT 12-17: the default kit is M9 + stack13; this file tests a non-stack13 kit feature, so it pins the documented low-stack override"""
+    monkeypatch.setenv("OT_GEN_STACK13", "0")
+    monkeypatch.setenv("OT_ALLOW_LOW_STACK", "1")
+    monkeypatch.setenv("OT_ALLOW_LOW_STACK_REASON", "test fixture: kit feature independent of stack13")
+
+
+@pytest.fixture(autouse=True)
 def _clean_env(monkeypatch):
     for k in CONS_KEYS:
         monkeypatch.delenv(k, raising=False)

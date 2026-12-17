@@ -20,6 +20,14 @@ from test_signoff import record  # noqa: E402
 TINY = json.loads((HERE / "examples" / "tiny_plan.json").read_text())
 
 
+@pytest.fixture(autouse=True)
+def _low_stack_fixture(monkeypatch):
+    """LAYER-DEFAULT 12-17: the default kit is M9 + stack13; this file tests a non-stack13 kit feature, so it pins the documented low-stack override"""
+    monkeypatch.setenv("OT_GEN_STACK13", "0")
+    monkeypatch.setenv("OT_ALLOW_LOW_STACK", "1")
+    monkeypatch.setenv("OT_ALLOW_LOW_STACK_REASON", "test fixture: kit feature independent of stack13")
+
+
 def _plan(die_ff=None, type_clock=None):
     raw = copy.deepcopy(TINY)
     if die_ff is not None:
