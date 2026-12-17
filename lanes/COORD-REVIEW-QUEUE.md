@@ -82735,3 +82735,4 @@ intel3: ok
 - OPS-LANE 12:10 PST trend: epyc10 scratch2 58124 MB (floor 50 GB), epyc14 scratch2 63643 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 12:11 PST trend: intel3 scratch2 39482 MB.
 - 2026-12-17 12:12 PST AUTO-EXPORT qwen_kvsys/kv3_pc__cl254f2e73__r872e39b5a (scan epyc13:/srv/opentallas-scratch2/claude/KV-SIGNOFF-LANE/kv3_pc__cl254f2e73__r872e39b5a/c1217/kit/so0/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pc__cl254f2e73__r872e39b5a__ax_ebcf1895dc (full record rtx-pro, metadata+display AGIdock), ODB sha ebcf1895dc40, record 1cdb41d918c6, TT -199.93 FF -91.69 (hold, input-port starts only; internal >= 0), INDEX rows on both
+- 2026-12-17 12:13 PST DONE 12:13 hourly: 641 any / 504 current (+0 / +0 vs 11:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
