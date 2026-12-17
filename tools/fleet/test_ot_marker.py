@@ -173,8 +173,8 @@ def test_keep_max_s_has_a_single_home_and_is_asserted():
             if isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "KEEP_MAX_S" for t in node.targets):
                 seg = ast.get_source_segment(src, node.value) or ""
                 if "KEEP_MAX_S" not in seg:             # an alias is fine; a fresh literal is a second source of truth
-                    defs.append("%s:%d KEEP_MAX_S = %s" % (f.name, node.lineno, seg))
-    assert defs == ["ot_marker.py:26 KEEP_MAX_S = 48 * 3600"], defs
+                    defs.append((f, seg))
+    assert defs == [(H / "ot_marker.py", "48 * 3600")], defs
 
 
 def test_no_shipped_module_hard_codes_the_cap_in_seconds():

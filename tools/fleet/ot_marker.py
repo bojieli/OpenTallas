@@ -20,12 +20,24 @@ instead, with one test file:
 Read with read_marker_line / read_marker_in; never with a bare open().  test_ot_marker.py mutation-tests each rule and has a DISCOVERY test that
 fails when any call site reads a marker without coming through here -- a fifth site is exactly how this recurs."""
 import os
+import re
 import stat as _stat
 
 KEEP_MARK = ".ot-keep-until"
 KEEP_MAX_S = 48 * 3600           # the marker never protects for more than 48 h from its own mtime (disk never blocks, OWNER 12-06)
 
 OK, ABSENT, UNREADABLE = "ok", "absent", "unreadable"     # read_marker_line states
+
+# keep_renew's own AUTO marker (PR-REVIEW-190 B2): the guard's tag (ot_delete_guard._AUTO_TAG, same pattern, pinned equal by test_keep_renew_autoscope_1217) AND the
+# auto phrase.  A human marker that merely mentions keep_renew or "new lane-root entry" is not one.
+AUTO_TAG = re.compile(r"\[FLEET (?:keep_renew:|R41 renewed expired marker)")
+AUTO_PHRASE = "new lane-root entry"
+
+
+def is_auto_marker(line):
+    """True for the marker keep_renew itself writes on a new lane-root entry (both the guard tag and the auto phrase)"""
+    line = line or ""
+    return bool(AUTO_TAG.search(line)) and AUTO_PHRASE in line
 
 
 class NotRegular(OSError):
