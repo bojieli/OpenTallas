@@ -36,6 +36,7 @@ and `scanned` -- what the scan examined, per input, with its size.
 """
 import argparse
 import collections
+import fnmatch
 import json
 import os
 import re
@@ -272,8 +273,10 @@ def _named_in_config(kit):
 #   2. it is config.mk, or a /work/<path> config.mk names (ORFS sources those whatever their suffix); or
 #   3. its first two bytes are `#!` -- a script, whatever it is called; or
 #   4. an execute bit is set on it and it is text -- something chmod +x'd it in order to run it; or
-#   5. (the generated-code tier only, _text_files) a REACHED CODE LINE NAMES IT, so a writer or `eval [read ...]` can
-#      turn its text into code: the template case.  A full-line comment is not a code line, so prose never admits a file.
+#   5. (the generated-code tier only, _text_files) a REACHED CODE LINE NAMES IT, or GLOBS / LISTS A DIRECTORY THAT HOLDS IT
+#      (code_globs: `[glob /work/fixes/*]`, `[glob /work/*.fix]`, `os.listdir`), so a writer or `eval [read ...]` can turn
+#      its text into code: the template case.  A glob names no file, so a glob's own pattern is the scope: `*.fix` admits
+#      a.fix and not EVIDENCE_ONLY.  A full-line comment is not a code line, so prose never admits a file.
 # Everything else is OUT OF SCOPE WHATEVER TOKEN IT CARRIES: documentation, markers (EVIDENCE_ONLY, do_not_promote),
 # receipts, JSON records, logs, reports, netlists, LEF/DEF/libs.  Rules 1-4 judge the FILE; rule 5 is the only admission
 # that depends on other files, and it needs the kit's own code to name this one.  To disagree: rules 1-4 are
@@ -622,7 +625,52 @@ def code_names(text):
     return out
 
 
-def _text_files(kit, files, record, named):
+# a code line that GLOBS or LISTS a directory names no file, and still hands every file in it to the code that reads them
+# (`foreach f [glob /work/fixes/*] { source $f }`, `eval [read [open $f]]` over a glob).  Static names are the narrowing;
+# this is the case it must not narrow (PR #106 review, reproduced against foreign_guards): the glob's own pattern is the scope,
+# so `[glob /work/*.fix]` admits a.fix and not EVIDENCE_ONLY, and `[glob /work/fixes/*]` admits the whole directory.
+GLOB_TOKEN = re.compile(r"[A-Za-z0-9_.+/-]*[*?][A-Za-z0-9_.+*?/-]*")
+DIR_TOKEN = re.compile(r"(?<![A-Za-z0-9_.+*?/-])/?[A-Za-z0-9_.+-]+(?:/[A-Za-z0-9_.+-]+)+(?![A-Za-z0-9_.+*?/-])")   # a path with no wildcard in it
+LISTS_DIR = re.compile(r"\bglob\b|\brglob\b|\bls\b|\bfind\b|\blistdir\b|\biterdir\b|\bscandir\b|\bwalk\b")
+
+
+def _kit_relative(tok):
+    """a /work/<path> or kit-relative name as the kit-relative path; None for an absolute path outside the kit"""
+    if tok.startswith("/work/"):
+        tok = tok[len("/work/"):]
+    elif tok.startswith("/"):
+        return None
+    while tok.startswith("./"):
+        tok = tok[2:]
+    return tok
+
+
+def code_globs(text):
+    """THE SCOPE RULE, rule 5 for a directory: the fnmatch patterns (kit-relative) of the files a CODE line globs or lists.
+    `glob /work/fixes/*` -> fixes/* ; `glob /work/*.fix` -> *.fix ; `os.listdir('/work/fixes')` -> fixes/* .  A wildcard
+    with no name in it (`*`, `/*`) counts only on a line that lists a directory, so `expr {$a * $b}` admits nothing."""
+    out = set()
+    for ln in code_lines(text):
+        lists = bool(LISTS_DIR.search(ln))
+        for tok in GLOB_TOKEN.findall(ln):
+            rel = _kit_relative(tok)
+            if rel is None or not rel:
+                continue
+            if lists or re.search(r"[A-Za-z0-9_.+]", rel):
+                out.add(rel)
+        if lists:
+            for tok in DIR_TOKEN.findall(ln):
+                rel = _kit_relative(tok)
+                if rel:
+                    out.add(rel.rstrip("/") + "/*")
+    return out
+
+
+def _admitted(rel, fn, named, globs):
+    return rel in named or fn in named or any(fnmatch.fnmatchcase(rel, g) or fnmatch.fnmatchcase(fn, g) for g in globs)
+
+
+def _text_files(kit, files, record, named, globs=()):
     """THE SCOPE RULE, rule 5 -- the generated-code tier.  -> [(rel, path, text)] of the kit's non-source text files
     that a REACHED CODE LINE NAMES (so a writer or `eval [read ...]` can turn their text into code) and that mention
     OT_S1.  A text file the kit's own code never names is documentation, not a template: it is not scanned, whatever
@@ -636,8 +684,8 @@ def _text_files(kit, files, record, named):
             rel = p.relative_to(kit).as_posix()
             if rel in files or fn in TEXT_SKIP or p.suffix.lower() in TEXT_SKIP_SUFFIXES:
                 continue
-            if rel not in named and fn not in named:
-                continue                             # named by no reached code line: prose, a marker, a record
+            if not _admitted(rel, fn, named, globs):
+                continue                             # named or globbed by no reached code line: prose, a marker, a record
             try:
                 if p.stat().st_size > 4_000_000:
                     continue
@@ -692,13 +740,15 @@ def scan(kit, sizes=None):
     # then the text files that reached code NAMES are scanned as live code too (THE SCOPE RULE, rule 5).  Text files no
     # code line names are documentation and stay out: that is the whole difference from scanning the kit's prose.
     if any(makes_code(files[rel], ln) for rel in live if rel in texts for ln in code_lines(texts[rel])):
-        named = set()
+        named, globs = set(), set()
         for rel in live:
             if rel in texts:
                 named |= code_names(texts[rel])
+                globs |= code_globs(texts[rel])
         for text in outside.values():
             named |= code_names(text)
-        items += [(rel, path, text, True, "named-text") for rel, path, text in _text_files(kit, files, record, named)]
+            globs |= code_globs(text)
+        items += [(rel, path, text, True, "named-text") for rel, path, text in _text_files(kit, files, record, named, globs)]
     for rel, p, text, is_live, scope in items:
         if sizes is not None:
             # THE VACUOUS-CHECK RULE: per INPUT, not per run -- every input this scan read, and how much of it

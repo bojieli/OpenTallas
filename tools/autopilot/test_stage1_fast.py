@@ -1032,3 +1032,98 @@ def test_fgs_the_check_reports_the_size_of_every_input_per_input(tmp_path, capsy
         assert "STAGE1-FAST SCANNED %s scope=source live=1 bytes=%d code_lines=%d" % (
             rel, s["bytes"], s["code_lines"]) in out
     assert "STAGE1-FAST SCANNED 2 input(s)" in out
+
+
+# ---------------------------------------------- PR #106 review (12-16): a glob / directory read names no file, and must still scope
+# Reproduced against foreign_guards: a hand fix with no suffix, mode 644 and no shebang, reached by
+# `foreach f [glob /work/fixes/*] { source $f }`, was refused on main and launched on the narrowed head, because rule 5
+# admitted a file only when a reached line NAMED it as a token.  The glob's own pattern is now the scope.
+def _names(k):
+    return [g.split(":", 1)[0] for g in F.foreign_guards(k)]
+
+
+def test_fgs_a_hand_fix_sourced_through_a_directory_glob_still_refuses(tmp_path):
+    """review kit 1: extensionless, mode 644, no shebang, `source $f` over `glob /work/fixes/*`"""
+    k = _chained_kit(tmp_path, "glob1", CHAIN, {
+        "chain.tcl": WRITES_TCL + "foreach f [glob /work/fixes/*] {\n  source $f\n}\n",
+        "fixes/reseat": FIX, "EVIDENCE_ONLY": EVIDENCE_ONLY})
+    assert not os.access(k / "fixes" / "reseat", os.X_OK) and not (k / "fixes" / "reseat").suffix
+    assert _names(k) == ["fixes/reseat"]
+    assert F.main(["check", str(k)]) == 3
+
+
+def test_fgs_a_hand_fix_eval_read_over_a_glob_still_refuses(tmp_path):
+    """review kit 2: `eval [read [open $f]]` over `glob /work/*.fix`, file a.fix.  The marker beside it, carrying the
+    same token and matched by no pattern, stays out: the glob's own pattern is the scope, not the whole kit"""
+    k = _chained_kit(tmp_path, "glob2", CHAIN, {
+        "chain.tcl": WRITES_TCL + "foreach f [glob /work/*.fix] {\n  eval [read [open $f]]\n}\n",
+        "a.fix": FIX, "EVIDENCE_ONLY": EVIDENCE_ONLY, "NOTE": FIX})
+    assert _names(k) == ["a.fix"]
+
+
+def test_fgs_a_glob_that_matches_nothing_in_the_kit_admits_nothing(tmp_path):
+    """the narrowing survives a glob: a kit with a glob over *.fix and a prose marker is still not refused for the marker"""
+    k = _chained_kit(tmp_path, "glob3", CHAIN, {
+        "chain.tcl": WRITES_TCL + "foreach f [glob /work/*.fix] {\n  eval [read [open $f]]\n}\n",
+        "EVIDENCE_ONLY": EVIDENCE_ONLY, "NOTE": FIX})
+    assert _names(k) == []
+
+
+def test_fgs_the_glob_may_sit_on_another_line_than_the_read(tmp_path):
+    k = _chained_kit(tmp_path, "glob4", CHAIN, {
+        "chain.tcl": WRITES_TCL + "set fs [glob /work/fixes/*]\nforeach f $fs {\n  eval [read [open $f]]\n}\n",
+        "fixes/reseat": FIX})
+    assert _names(k) == ["fixes/reseat"]
+
+
+def test_fgs_a_directory_listing_scopes_like_a_glob(tmp_path):
+    k = _chained_kit(tmp_path, "glob5", CHAIN, {
+        "chain.tcl": WRITES_TCL + "foreach f [lsort [glob -directory /work/fixes *]] {\n  eval [read [open $f]]\n}\n",
+        "fixes/reseat": FIX})
+    assert _names(k) == ["fixes/reseat"]
+
+
+@pytest.mark.parametrize("line, want", [
+    ("foreach f [glob /work/fixes/*] { source $f }", {"fixes/*"}),
+    ("foreach f [glob /work/*.fix] { eval [read [open $f]] }", {"*.fix"}),
+    ("foreach f [glob fixes/a?.tcl] {", {"fixes/a?.tcl"}),
+    ("for f in /work/fixes/*; do . $f; done", {"fixes/*"}),
+    ("for p in os.listdir('/work/fixes'):", {"fixes/*"}),
+    ("expr {$a * $b}", set()),                              # a bare wildcard on a line that lists nothing
+    ("# foreach f [glob /work/fixes/*] { source $f }", set()),   # a comment is not a code line
+    ("set x [glob /tmp/elsewhere/*]", set()),               # outside the kit
+    ("source /work/fixes/x.tcl", set()),                    # a static name is code_names' job, not a pattern
+])
+def test_fgs_code_globs_table(line, want):
+    assert F.code_globs(line + "\n") == want
+
+
+def test_fgs_code_names_reads_code_lines_only_and_both_path_forms():
+    """review: the inert mutations of code_names -- raw lines instead of code lines, and each path-suffix variant"""
+    names = F.code_names("# source /work/NOTE\nsource /work/fixes/x\n")
+    assert "NOTE" not in names and "work/NOTE" not in names               # a full-line comment names nothing
+    assert {"work/fixes/x", "x", "fixes/x"} <= names                       # the token, its last segment, its kit-relative form
+
+
+def test_fgs_a_template_named_only_by_a_file_outside_the_kit_is_scanned(tmp_path):
+    """review: the `outside` contribution to rule 5.  The kit's own code only SOURCES an absolute path outside the kit
+    and writes a .tcl (so the text tier opens); the template is named by the outside file alone."""
+    out = tmp_path / "shared_gen.tcl"
+    out.write_text("eval [read [open /work/tmpl.in]]\n")
+    k = _chained_kit(tmp_path, "outside", CHAIN, {"chain.tcl": WRITES_TCL + "source %s\n" % out, "tmpl.in": FIX, "NOTE": FIX})
+    assert _names(k) == ["tmpl.in"]
+
+
+def test_fgs_the_receipt_carries_what_was_scanned(tmp_path):
+    """review: both receipt fields.  apply() and check() write `scanned`, per input, measured against the file on disk"""
+    k = _chained_kit(tmp_path, "rcpt", CHAIN, {"chain.tcl": "source /work/channel_reseat_a.tcl\n", "channel_reseat_a.tcl": FIX})
+    assert F.main(["check", str(k)]) == 3
+    rec = json.loads((k / F.RECEIPT).read_text().splitlines()[-1])
+    assert rec["check"] == "refused" and rec["scanned"]
+    assert {s["file"] for s in rec["scanned"]} == {"config.mk", "chain.tcl", "channel_reseat_a.tcl"}
+    for s in rec["scanned"]:
+        assert s["bytes"] == (k / s["file"]).stat().st_size > 0 and s["scope"] == "source"
+    k2 = _chained_kit(tmp_path, "rcpt2", CHAIN, {"chain.tcl": "source /work/channel_reseat_a.tcl\n", "channel_reseat_a.tcl": FIX})
+    assert F.main(["apply", str(k2)]) == 3
+    rec = json.loads((k2 / F.RECEIPT).read_text().splitlines()[-1])
+    assert {s["file"] for s in rec["scanned"]} >= {"config.mk", "chain.tcl", "channel_reseat_a.tcl"}
