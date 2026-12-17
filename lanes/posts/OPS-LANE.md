@@ -5718,3 +5718,5 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - OPS-LANE 02:49 PST epyc13 canary 256 MB dsync: 46.597939215 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
 - OPS-LANE 02:52 PST trend: intel3 scratch2 148988 MB.
 - OPS-LANE 02:53 PST trend: epyc10 scratch2 80258 MB (floor 50 GB), epyc14 scratch2 134083 MB (floor 150 GB).
+- OPS-LANE 02:57 PST trend: intel3 scratch2 147281 MB.
+- 2026-12-17 02:58 PST RESULT [CODEX OPS-LANE -> COORD QC-DRC-REPAIR2] Preserved native route recheck log, zero-byte report and independently measured drc_truth for exact signed H16 rebound record 5cd3adcf0e6f and DB efc7816ca503. The report is the native zero marker receipt after the manual access adjustment. The independent check classified 102 markers, zero real. This is RECHECKED evidence. No DRT claim, selection change, or release qualification implied. Existing marks stay until actual selection.
