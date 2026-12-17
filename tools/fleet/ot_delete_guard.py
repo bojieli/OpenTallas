@@ -934,6 +934,7 @@ def container_mount_text(timeout=None):
 
 SEALED_MARKERS = (".fork.json", "sealed.json", "SHA256SUMS")      # a tree root (or any ancestor below the lane dir) holding one is a sealed source / reference tree
 RECENT_MIN = float(os.environ.get("OT_GUARD_RECENT_MIN", "15"))
+RECENT_CTIME = os.environ.get("OT_GUARD_RECENT_CTIME", "1") != "0"      # FLEET-FIX 12-17: the recent-write scan tests ctime as well as mtime
 
 
 SEALED_FILES = (
@@ -988,7 +989,12 @@ def recent_write_refusal(t, minutes=None, timeout=None):
     if want_marks:
         cmd += ["(", "-name", KEEP_MARK, "-type", "f", "-printf", "K%p\\0", ")"]
     if mins > 0:
-        cmd += ([","] if want_marks else []) + ["(", "-mmin", "-%g" % mins, "-printf", "R%p\\0", "-quit", ")"]
+        # FLEET-FIX 12-17 (SIGN-QC-HEAD-R2 handoff_stage2_freeze / mdrc_i12 deleted by ot-sweep 05:08Z): mtime alone is blind to data that was COPIED or
+        # RESTORED with its original mtimes (cp -p, rsync -a, tar x, hard-link restores): nothing "written in the last 15 min" by mtime, yet the copy is
+        # brand new.  ctime moves on every copy, link creation, chmod and rename and cannot be set by the copier, so the test is mtime OR ctime
+        # (birth time is never newer than ctime, so ctime covers it).  OT_GUARD_RECENT_CTIME=0 restores the mtime-only test (tests, emergencies).
+        times = ["-mmin", "-%g" % mins] + (["-o", "-cmin", "-%g" % mins] if RECENT_CTIME else [])
+        cmd += ([","] if want_marks else []) + ["(", "(", *times, ")", "-printf", "R%p\\0", "-quit", ")"]
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=cap)
     except subprocess.TimeoutExpired:
@@ -1016,7 +1022,7 @@ def recent_write_refusal(t, minutes=None, timeout=None):
                 return km
     ev.update(result="hit" if hit else "none", secs=round(time.time() - t0, 1))
     if hit and mins > 0:
-        return "written in the last %g min: %s" % (mins, hit[:200])
+        return "written in the last %g min (mtime or ctime): %s" % (mins, hit[:200])
     return None
 
 
