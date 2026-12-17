@@ -872,8 +872,8 @@ def grt_layer_finding(kit):
     if got[0] != "M%d" % eff["layer"]:
         return {"finding": "GRT-LAYER-MISMATCH", "log": logs[-1], "effective": "M%d" % eff["layer"], "grt_0021": got[0], "config": eff["config"], "override": eff["override"],
                 "source": eff["source"],
-                "why": "first GRT-0021 Max routing layer %s != effective M%d (config.mk M%s, make-line override %s; source %s): the router did not get the layer the kit asked for "
-                       "(the ODB keeps the floorplan layer)" % (got[0], eff["layer"], eff["config"] or "unset", "M%d" % eff["override"] if eff["override"] else "none", eff["source"])}
+                "why": "first GRT-0021 Max routing layer %s != effective M%d (config.mk %s, make-line override %s; source %s): the router did not get the layer the kit asked for "
+                       "(the ODB keeps the floorplan layer)" % (got[0], eff["layer"], "M%d" % eff["config"] if eff["config"] else "unset", "M%d" % eff["override"] if eff["override"] else "none", eff["source"])}
     return None
 
 
@@ -881,11 +881,17 @@ def write_finding(kit):
     """print a loud OT_GRT_LAYER_FINDING line and write KIT/GRT_LAYER_FINDING.json for a finding; -> the finding or None.  Never raises"""
     try:
         f = grt_layer_finding(kit)
+        path = os.path.join(str(kit), FINDING_FILE)
         if f:
             print("OT_GRT_LAYER_FINDING %s: %s" % (f["finding"], f["why"]))
-            with open(os.path.join(str(kit), FINDING_FILE), "w") as fh:
+            with open(path, "w") as fh:
                 json.dump(dict(f, schema="opentallas.grt_layer_finding.v1"), fh, indent=1)
                 fh.write("\n")
+        else:
+            try:
+                os.remove(path)                                # a clean run replaces an earlier run's finding: a stale M8 finding must not survive an M9 re-run
+            except FileNotFoundError:
+                pass
         return f
     except Exception as e:                                   # a flag, never a stop
         print("OT_GRT_LAYER_FINDING CHECK-ERROR %s: %s" % (type(e).__name__, e))

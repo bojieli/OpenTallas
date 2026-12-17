@@ -61,6 +61,7 @@ def test_grt_keeping_the_baked_layer_is_a_finding(tmp_path, capsys):
     f = H.write_finding(k)
     out = capsys.readouterr().out
     assert f["finding"] == "GRT-LAYER-MISMATCH" and f["effective"] == "M9" and f["grt_0021"] == "M8"
+    assert "config.mk M8, make-line override M9" in f["why"], f["why"]
     assert out.startswith("OT_GRT_LAYER_FINDING GRT-LAYER-MISMATCH") and "first GRT-0021" in out
     rec = json.loads((Path(k) / H.FINDING_FILE).read_text())
     assert rec["schema"] == "opentallas.grt_layer_finding.v1" and rec["override"] == 9 and rec["config"] == 8
@@ -148,3 +149,85 @@ def test_the_stage_runs_the_check_after_a_successful_grt_and_the_kit_carries_the
     line = next(ln for ln in sh.splitlines() if "grt-layer" in ln)
     assert line.startswith('[ "$rc" != 0 ] || {') and "|| true; exit 0" in line, line
     assert "ot_m12_hold.py" in (HERE.parents[0] / "die_plan" / "core_flow.py").read_text()
+
+
+# ---- follow-ups after #185 (F1 consumer, stale finding, F3 gate/flag agree, F4 inert guards)
+NOLAYER = "# no layer here\n"
+
+
+def test_a_clean_rerun_removes_the_stale_finding_file(tmp_path, capsys):
+    k = kit(tmp_path, M8, "MAX_ROUTING_LAYER=M9 ")
+    grt_log(k, "M8")
+    assert H.write_finding(k) and (Path(k) / H.FINDING_FILE).exists()
+    grt_log(k, "M9")                                              # the M9 re-run is clean
+    capsys.readouterr()
+    assert H.write_finding(k) is None and not (Path(k) / H.FINDING_FILE).exists()
+
+
+def test_a_kit_with_no_config_layer_but_a_runner_override_is_judged_alike_by_gate_and_flag(tmp_path):
+    import legacy_gate
+    k = kit(tmp_path, NOLAYER, "MAX_ROUTING_LAYER=M9 ")
+    grt_log(k, "M9")
+    assert legacy_gate.grt_layer_check(k)["grt"] == "M9" and H.grt_layer_finding(k) is None
+    grt_log(k, "M8")
+    with pytest.raises(ValueError):
+        legacy_gate.grt_layer_check(k)
+    f = H.grt_layer_finding(k)
+    assert f["finding"] == "GRT-LAYER-MISMATCH" and "config.mk unset" in f["why"] and "Munset" not in f["why"], f["why"]
+
+
+def test_a_kit_that_states_no_layer_anywhere_is_not_compared_by_either(tmp_path):
+    import legacy_gate
+    k = kit(tmp_path, NOLAYER, "")
+    grt_log(k, "M8")
+    assert legacy_gate.grt_layer_check(k) is None and H.grt_layer_finding(k) is None
+
+
+def test_an_unreadable_override_with_a_log_is_the_unreadable_finding(tmp_path):
+    k = kit(tmp_path, M9, "MAX_ROUTING_LAYER=$ML ")
+    grt_log(k, "M8", "M9")
+    f = H.grt_layer_finding(k)
+    assert f["finding"] == "GRT-LAYER-UNREADABLE" and "cannot be read" in f["why"] and f["grt_0021"] == "M8", f
+    k2 = kit(tmp_path, M9, "MAX_ROUTING_LAYER=$ML ", name="nolog")
+    assert H.grt_layer_finding(k2) is None                        # no GRT log yet: nothing to flag
+
+
+def test_a_generated_kit_really_carries_a_working_ot_m12_hold(tmp_path):
+    import core_flow
+    kd = tmp_path / "gen"
+    kd.mkdir()
+    core_flow.stage_grt183(kd)
+    shipped = kd / "ot_m12_hold.py"
+    assert shipped.is_file() and shipped.read_text() == (HERE / "ot_m12_hold.py").read_text()
+    k = kit(tmp_path, M9, "MAX_ROUTING_LAYER=M9 ", name="run")
+    grt_log(k, "M8")
+    r = subprocess.run([sys.executable, "-I", str(shipped), "grt-layer", k], capture_output=True, text=True)
+    assert r.returncode == 0 and "OT_GRT_LAYER_FINDING GRT-LAYER-MISMATCH" in r.stdout, (r.stdout, r.stderr)
+
+
+def test_an_advisory_does_not_change_the_preflight_verdict(tmp_path, capsys):
+    sys.path.insert(0, str(HERE.parents[0] / "autopilot"))
+    import ot_run_preflight as P
+    k = kit(tmp_path, M8, "MAX_ROUTING_LAYER=M9 ")
+    grt_log(k, "M9")
+    (Path(k) / H.FINDING_FILE).write_text(json.dumps({"finding": "GRT-LAYER-MISMATCH", "why": "old"}))
+    capsys.readouterr()
+    assert P.main(["--kit", k]) == 0
+    out = capsys.readouterr().out
+    assert "OT-RUN-PREFLIGHT ADVISORY GRT-LAYER-FINDING GRT-LAYER-MISMATCH: old" in out and out.rstrip().endswith("OT-RUN-PREFLIGHT OK"), out
+
+
+def test_the_preflight_consumes_the_finding_loudly_and_never_refuses_for_it(tmp_path, capsys):
+    sys.path.insert(0, str(HERE.parents[0] / "autopilot"))
+    import ot_run_preflight as P
+    k = kit(tmp_path, M8, "MAX_ROUTING_LAYER=M9 ")
+    grt_log(k, "M9")
+    assert P.main(["--kit", k]) == 0 and "ADVISORY" not in capsys.readouterr().out
+    grt_log(k, "M8")
+    H.write_finding(k)
+    capsys.readouterr()
+    assert P.grt_layer_finding_advisories(k)[0].startswith("ADVISORY GRT-LAYER-FINDING GRT-LAYER-MISMATCH")
+    (Path(k) / H.FINDING_FILE).write_text("{not json")
+    assert "unreadable" in P.grt_layer_finding_advisories(k)[0]
+    (Path(k) / H.FINDING_FILE).unlink()
+    assert P.grt_layer_finding_advisories(k) == [] and P.grt_layer_finding_advisories(None) == []
