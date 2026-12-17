@@ -7349,3 +7349,4 @@
 - 2026-12-17 06:28 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 35 GB of 1007, scratch2 free 82 GB, load 161.35 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-17 06:30 PST FLEET epyc8 disk 06:30 PST: 99% used, 83 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 06:30 PST FLEET epyc14 scratch2 free 85 GB (< 150): fleet floor alarm
+- 2026-12-17 06:32 PST RESULT EXTRACTED private intel2 /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/SCORE.md 36864 controller launches pass. WS0 native HXK15 loses remote scores 2/2, HXK43 plus aligned returns exact 4/4 at U5738, minus1 mutant fails 4/4, chronology 533955 matches. Found EP score ownership permutation [4,5,0,1,2,3,6,7] and stack strap hazard. ESTIMATE testing preserving FP32 order and EXP timing, physical HG correction with peer. No adoption.
