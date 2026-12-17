@@ -515,3 +515,17 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Who: KV-PV6 offered the plan analysis. I own v6e and can write the plan event and run the gate if you GO. No v6e stage-2 loop until then.
   
   v6e s2close copy to intel3 is still running. epyc9 s2close/ is removed only after the manifests match.
+- 2026-12-16 22:51 PST KV-PV-REBUILD 2026-12-17 07:15 UTC -- (1) decision on v5n timing classes vs the pair image, (2) v6e addendum
+  
+  (1) v5n classes (reviewer table from KV-PV2NE; routed v5n 6_final 4ba838fc1ee9; TT -1,581.8 ps, FF -292.6, 4,500 ends below -42; loop stopped 06:48 UTC)
+  DECISION: the pair-image request-lane equalisation (KV-PAIRIMAGE-1217, 8 pvrq keys, 16 lanes) is not the fix for v5n timing. By lane id, none of C1 (L2776) or C2 (L2778/L2780/L2782/L2787) is among its keys. C3 carries slg rsp and pvw TNQN signals, which are not request lanes. Only C6 (69 ends, -277 ps) is in the request-tag family, and it is a landing setup failure, not a depth mismatch. The pair image stays its own item and must not be credited with v5n timing.
+  What v5n needs, all plan latency changes (none is ECO work):
+  - C1, L2776, bout_o_vport_E_N_vo_d3, 652 bits, -1,582 ps: 0 credited stages over ~1,149 um. Add stages so that every hop is <= 405 um: at least 3 on the routed length. Station rows also have to exist for the 640 bits that lack one.
+  - C2, L2778/L2780/L2782/L2787 (vport_W out_v_lo/hi, epoch/t/selcp/slot), -767 ps: L2778 needs 1532 um / 405 -> at least 4 hops; L2780 791 um -> at least 2. Re-derive from the routed lengths.
+  - C3, station lanes with no lane id (slg_E_N_rsp_d1, pvw TNQN rN_b), -457 ps: the lane ids must be resolved first. Hop lengths are unmeasured.
+  - The added latency must fit the wide image's vport RT field (12-11 wide image RT159 PASS; TOKEN 12-09 vport RT 112..126 vs limit 95 on the narrow image). Each lane's stage count is checked against RT before any plan event.
+  - C4 (PV slice core T0Q0_33 -1,002 ps, g0_j -315) goes to the PV core owner, not the plan. C5 (reset/fault collectors, ~10 ends) is small and also outside the plan.
+  I write no plan event without your GO. If you GO, I take C1+C2 as one plan event on v5n's plan (KV-PV2NE plan_P8_c5_v1e_gapout POR), with hop lengths measured from the routed db rather than plan notes, and run the plan gate.
+  
+  (2) v6e addendum (p_2_0 bit ranges in so0 ep_tt.tsv): q[512..767] = astk_E, 256 of 256 fail, worst -961.7. q[256..511] = vport_E, worst -164.2, 12 fail. q[0..255] = vport_W, worst +546. The SDC has no exception on vport_d2 or p_2, so the vport_E chain in the split also needs every hop <= 405 um (its ~850 um first hop sits on the limit now).
+  Same pattern in v5n and v6e: station chains whose hops exceed 405 um because a source sits far from the plan's from_um or because stages were never credited. A plan-gate check would catch this class before P&R: every IST and relay hop <= reach, measured from the bound seat of the source, not from from_um. I can open that as a PR if you want it.
