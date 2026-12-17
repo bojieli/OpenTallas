@@ -446,3 +446,4 @@ kv3_hg_v1__r88f4bfb40	023767de79c38ef1566ec8e0a1582523eee04b785612cb4f9a900a938a
 qfd_dv_s8_station_tail1_h16_n9_s11_bt3	efc7816ca503f602f1ec79543554e357cf5a3e6b253d05006bacdf6da44b73ef	OK	0	102	2026-12-17T03:42:47-08:00	0		final	OPS-LANE receipt lanes/evidence/OPS-LANE/station-h16-1217/qfd_dv_s8_station_tail1_h16_n9_s11_bt3.json	epyc8
 qfd_dv_s8_station_tail1_h15_n9_s11_bt3	2e448249c932d982a7a823f10de54c657e4e1d358b008f1eeabb41688ae7a131	OK	0	91	2026-12-17T04:42:13-08:00	0		final	OPS-LANE receipt lanes/evidence/OPS-LANE/h15-tail-1217/qfd_dv_s8_station_tail1_h15_n9_s11_bt3.json	epyc10
 kv3_hg_v1__r8dffc461a	1c4ad10f235be432fe8e3c179a0e98de73a0cbf8b4a6b3eb6b82223efe5527c4	FAILED-rc1			2026-12-17T05:23:01-08:00	2	110		./run.log:	epyc10
+coll_ft__cl78c7b300	31f31d5c3f20be048a8cec631050bc76e0d41249ea2b73f233cc457139cf9ec6	OK	0	121	2026-12-17T06:19:32-08:00	0		final	OPS-LANE receipt lanes/evidence/OPS-LANE/coll-ft-1217/coll_ft__cl78c7b300.json	epyc10

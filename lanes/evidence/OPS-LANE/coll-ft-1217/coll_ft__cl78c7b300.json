@@ -1,0 +1,28 @@
+{
+ "report_markers": 121,
+ "class_a": 94,
+ "class_b": 0,
+ "class_c": 25,
+ "class_d": 1,
+ "class_e": 1,
+ "real_candidates": 0,
+ "by_rule": {
+  "ARTIFACT-A Lef58EolKeepOut M2": 21,
+  "ARTIFACT-A Lef58EolKeepOut M3": 45,
+  "ARTIFACT-A Lef58EolKeepOut M5": 3,
+  "ARTIFACT-A Lef58SpacingEndOfLine M2": 1,
+  "ARTIFACT-A Lef58SpacingEndOfLine M3": 4,
+  "ARTIFACT-A Lef58SpacingEndOfLine M5": 1,
+  "ARTIFACT-A Metal Spacing M2": 7,
+  "ARTIFACT-A Metal Spacing M3": 12,
+  "ARTIFACT-C Corner Spacing M2": 13,
+  "ARTIFACT-C Corner Spacing M3": 12,
+  "ARTIFACT-D Min Width M3": 1,
+  "ARTIFACT-E Lef58EolKeepOut M3": 1
+ },
+ "real_first": [],
+ "schema": "opentallas.drc_truth.v1",
+ "odb_sha256": "31f31d5c3f20be048a8cec631050bc76e0d41249ea2b73f233cc457139cf9ec6",
+ "tool_sha256": "133082c59240e46af92d42f66697707f2337f277e1f5c0dc0ab38b20d73f85c4",
+ "geo_sha256": "ddc6459f2062132498907d8a72f2cefad636899e747ae2e7d2ad48f4188a56a4"
+}
