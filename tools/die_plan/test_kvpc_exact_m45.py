@@ -232,3 +232,27 @@ def test_v4_foreign_wire_beside_pin_keeps_its_grown_obs(tmp_path):
     assert _hits(m4, PIN_B, 0.024)                                                          # and its growth reaches the pin
     assert not any(r[0] < 0.192 and r[2] > 0 and r[1] < 28.884 and r[3] > 28.86 for r in m4)   # pin shape itself never OBS
     assert st["M4"]["own_pin_rects"] == 1
+
+
+def test_v4_own_wire_of_another_pin_is_foreign_at_this_pin(tmp_path):
+    # PR #162 review: net A's wire touches ITS pin (c, on M4 here) and runs one min spacing under pin b.  It is A's own
+    # conductor at pin c but foreign at pin b, so under pin b its real metal must stay covered.
+    lef = OWNPIN_LEF.replace("      LAYER M5 ;\n        RECT  5.356 0 5.38 0.192 ;",
+                             "      LAYER M4 ;\n        RECT  9.8 28.812 10 28.836 ;")
+    src, out = tmp_path / "in.lef", tmp_path / "out.lef"
+    src.write_text(lef.format(m4=OWN_B + "     RECT  0 28.812 9.9 28.836 ;\n", m5=OWN_C))
+    st = K.grow_merge(src, out, 0.1)                       # a larger grow opens a wire-wide band if the rule is wrong
+    m4 = _rects(out.read_text(), "M4")
+    # every point of A's wire under pin b (x 0 .. 0.3) is still inside some OBS rect
+    xs = sorted({0.0, 0.3} | {r[0] for r in m4 if 0 < r[0] < 0.3} | {r[2] for r in m4 if 0 < r[2] < 0.3})
+    for a, b in zip(xs, xs[1:]):
+        mid = (a + b) / 2
+        assert any(r[0] <= mid <= r[2] and r[1] <= 28.812 and r[3] >= 28.836 for r in m4), mid
+    assert st["M4"]["own_pin_rects"] == 2
+
+
+def test_v4_edge_contact_is_own(tmp_path):
+    # a conductor that only abuts the pin edge (same track) is the pin's own metal too: no flush OBS on the pin
+    st, new = _grow(tmp_path, "     RECT  0.192 28.86 4.017 28.884 ;\n", OWN_C)
+    assert _hits(_rects(new, "M4"), PIN_B, 0.024) == []
+    assert st["M4"]["own_pin_rects"] == 1

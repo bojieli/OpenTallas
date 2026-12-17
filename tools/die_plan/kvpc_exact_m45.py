@@ -221,7 +221,8 @@ def fix_slivers(res, clear, minw, bbox):
 
 
 def grow_merge(lef_in, lef_out, grow_um, layers=("M4", "M5"), min_width_um=MIN_WIDTH_UM):
-    """grow the M4/M5 OBS of lef_in by grow_um per side, merge, cut ONLY the signal pins' own shapes, fix slivers -> stats"""
+    """grow the M4/M5 OBS of lef_in by grow_um per side, merge, cut the signal pins' own shapes and, for an own-pin conductor
+    (an OBS rect touching a pin), the zone of each pin it touches; fix slivers -> stats"""
     text = Path(lef_in).read_text()
     lines, obs_start, obs, pins, (W, H) = _parse(text)
     g, mw, stats = _nm(grow_um), _nm(min_width_um), {}
@@ -253,17 +254,25 @@ def grow_merge(lef_in, lef_out, grow_um, layers=("M4", "M5"), min_width_um=MIN_W
         # pin shape on the same layer is that pin's OWN conductor (a DRC-clean core never has another net's metal touching a
         # pin).  Grown like the rest it wrapped the pin in a 48 nm halo where the core has no metal (pcc pc__land_es[187]:
         # OBS 0.12 28.836 4.073 28.86 under the pin, signed ODB c303603e has only the pin and its own wire there), and a
-        # parent wire landing on the pin met it.  So own-conductor growth stays out of the pin's zone (pin +- grow), as
-        # abstract_detail states: metal under a signal pin leaves the OBS, it is that pin's own conductor.  FOREIGN metal
-        # keeps its whole grown shape, inside the zone too (v3 rule unchanged).
+        # parent wire landing on the pin met it.  So an own conductor's grown shape is cut by the zone (pin +- grow) of each
+        # pin IT touches -- and only those: to every other pin it is foreign metal and keeps its whole grown shape there
+        # (PR #162 review: cutting every pin's zone uncovered net A's real wire running past pin b).  Inside its own pin's
+        # zone the own conductor's exact core leaves the OBS too, not just its growth: that metal is the pin's own net
+        # continuing on the pin's track, and a parent wire landing on the pin overlaps it by design (abstract_detail: metal
+        # under a signal pin leaves the OBS, it is that pin's own conductor).  FOREIGN metal keeps its whole grown shape,
+        # inside every zone (v3 rule unchanged).  Keep grow_um >= 2 x min width: fix_slivers regrows a residue at the zone
+        # edge by at most min width, so a smaller grow could regrow it flush onto the pin.
         pin_ix = RectIndex(clear)
-        own, foreign = [], []
+        own, foreign, grown = [], [], []
         for r in old:
-            touches = any(clear[k][0] <= r[2] and r[0] <= clear[k][2] and clear[k][1] <= r[3] and r[1] <= clear[k][3]
-                          for k in pin_ix.near(r))
-            (own if touches else foreign).append(r)
-        zones = [grow(p) for p in clear]
-        grown = [grow(r) for r in foreign] + union_minus([grow(r) for r in own], zones)
+            touched = [clear[k] for k in pin_ix.near(r)
+                       if clear[k][0] <= r[2] and r[0] <= clear[k][2] and clear[k][1] <= r[3] and r[1] <= clear[k][3]]
+            if touched:
+                own.append(r)
+                grown += union_minus([grow(r)], [grow(p) for p in touched])
+            else:
+                foreign.append(r)
+                grown.append(grow(r))
         res, sl = fix_slivers(union_minus(grown, clear), clear, mw, bbox)
         res = sorted(res)
         new_blocks.append(f"    LAYER {L} ;")
