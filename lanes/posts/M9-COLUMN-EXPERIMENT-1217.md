@@ -1,0 +1,79 @@
+# M9-COLUMN-EXPERIMENT-1217 — pre-registration (lane RELAUNCH-ALL)
+
+Written **before** the runs, at COORD's instruction, so the reading cannot be chosen after the result.
+Registered 2026-12-17 ~01:40 UTC. Units: three, all generated at M9 on intel3.
+
+## Question
+
+The owner rule (12-17) is default M1-M9, never M1-M8. LAYER-CENSUS-1217 found 231 of 487 readable kits capped at
+M8, concentrated in the S81 columns (209 column kit dirs). Two of these three units are columns whose stage-1 gate
+is a merged-deck FAIL. **Did the M8 ceiling cause any part of that deck FAIL, or only the routing overflow?**
+
+## Prediction, stated in advance
+
+1. **Route overflow: expected to FALL at M9.** A ninth routing layer adds capacity, so any layer-dependent
+   component of the overflow should shrink. A fall is therefore *not* interesting on its own — it is the expected
+   result and proves only that the extra layer was used.
+2. **Deck FAIL classes: expected NOT to change.** The gating marks are V4 cut-layer and M4/M5-spacing classes.
+   These are abstract/geometry classes that an added routing layer should not touch. **If a deck class does clear
+   at M9, that is the informative outcome: it would mean M8 was causing it**, and it would change what PR #85 has
+   to fix.
+3. **Countability: not expected.** PR #85's V4 fix is in independent review. A pass here is not a countable
+   stage-1 result before that review lands, and this lane will not claim one.
+
+## Falsification
+
+- If overflow does **not** fall at M9, the overflow is not layer-limited and the M9 re-run programme does not
+  help these units — report that plainly rather than re-running.
+- If the deck FAIL clears, re-run the same deck at M8 on the same database to confirm the layer is the cause
+  before attributing it.
+- A fall in the capped `congestion-10.rpt` sum is **not** evidence of a fall in true overflow: that report caps at
+  10,000 records per direction and saturates. Compare the last GRT-0096 table totals, and never difference two
+  capped sums. (Measured precedents: t10 refuse 68,380 vs table total 709,605; t6_rs cong_total 82,887 vs 2D
+  overflow 665,831.)
+
+## Units and their prior state
+
+| unit | prior config.mk | prior router line | prior verdict |
+|---|---|---|---|
+| col_h9_r1__t1__cl49d7a23e__pv88891f20 | M8 | **`Max routing layer: M8`** | deck FAIL; landing re-check PASS |
+| col_h9_r0_p5__t1__pvb22875c0 | M8 | not captured | deck FAIL / open pin; only copy is an AUTO-CLOSE snapshot |
+| ot_s81sl_kv_leaf__t2 | M8 | **none — never reached the router** | synth died mid-yosys |
+
+`pv88891f20` is the only unit in this set proven to have genuinely routed at M8 (config **and** router line agree),
+so it carries the experiment. `pvb22875c0` has no live kit at all — generated from plan. `ot_s81sl_kv_leaf__t2` is
+a different case and is **not** part of the column experiment: its run_route.log (184,320 B) ends mid-word inside
+yosys ("11. Executing TECHMAP pass … 11.1. Exe") at 23:52:33 UTC on epyc8, a host then at **5 GB free**. Its failure
+is most likely disk, before the router, so it has never answered the layer question either way. Recorded here so
+that a later M9 pass on it is not misread as a layer result.
+
+## Method, fixed in advance
+
+- Generation: `gen.py phys` from the plan of record with `--types <exact partition type>`, flags
+  `OT_GEN_STACK13=1 OT_GEN_STACK13_MAX=M9 OT_GEN_DIE_BAYS=1`. No face-patching of a copied kit.
+- **Stop condition:** read the generated `config.mk`; if it does not say `MAX_ROUTING_LAYER = M9`, stop and report.
+- **Both layer sources reported**, because config.mk is not proof of the layer a run used: the config line *and*
+  the first route-log layer line (`set_routing_layers -signal …` / `Max routing layer: …`). Precedent: OVFSTOP's
+  `t1_m9` has config M8 and router M9 via a make command-line override.
+- Host intel3, **real volume only**: `/srv/opentallas-scratch2` is `/dev/nvme0n1`, 3,520 G, 593 G free, device
+  66307; the unnumbered `/srv/opentallas-scratch` is on the root disk (device 66306) and is not used.
+- Plans verified by hash before binding, not by path:
+  - columns — `…/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/die_plan/s81/plan_s81_formG2g_nonsvc_1203.json`,
+    292,960,720 B, sha256 `33aebeb712b43bdd…`, equal to the `plan_sha256` recorded in both column kits.
+  - leaf — `plan.fix.json`, 138,894,218 B, sha256
+    `1346444f608f819136b3a1b515835d2890b3602edf7988f448360ff16dd85b6b`, copied from epyc8 and re-verified on intel3.
+  - Both column types exist in the plan as exactly one `partition_types` entry each:
+    `col_h9_r1__t1__cl49d7a23e__pv88891f20`, `col_h9_r0_p5__t1__pvb22875c0`.
+- Checked by UNIT across all eight hosts immediately before launch: 0 containers and 0 real processes for all
+  three (73 containers and 3,162 process records / 2,264,150 B examined; `pv88891f20` carries 24 AUTO-CLOSE
+  keepalive sleeps, which are not work).
+- Floors respected: 150 GB free (intel3 593 G), 2x thread cap (112 threads, 6 containers at registration).
+- Not used: epyc10 (held), epyc13 (142 G, under floor), epyc8 (5 G), epyc14 (119 G, under floor).
+
+## What this experiment cannot settle
+
+It measures three units' routing and deck outcomes at M9. It does not address the placement question:
+S81-OVFSTOP-10 reports every placement in the dsdv bucket fails AUTO-GEOM, and that regeneration from the plan of
+record through kit_wave still fails 12 rules. If these columns' placements also fail that gate, a routing number
+from them says nothing about whether the unit routes, whatever the layer. The outline-sizing question belongs to
+S81-DSDV-OUTLINE.

@@ -1,0 +1,138 @@
+# GRT12-FAMILY-TABLE-1217 (lane RELAUNCH-ALL) — **REV 2, corrected 2026-12-17 ~02:10 UTC**
+
+Twelve stage-1 open units whose last attempt stopped at a GRT overflow. Rev 2 withdraws or re-sources several
+Rev 1 claims after corrections from S81-OVFSTOP-10, KV-PV-REBUILD, S81-SVC-HPWL-ARMS and COORD. Where a figure
+is still quoted, the file that says it is named. **Nothing has been launched from this table.**
+
+## Corrections to Rev 1 (read before reusing any Rev 1 number)
+
+1. **WITHDRAWN — the t6_rs rt-pin citation and the word "reproduced".** Rev 1 said both t6_rs arms were "pinned to
+   rt/bd437f4fff75, bound 07:01:56 UTC, i.e. after the 02:46 promotion", and that they "reproduced the cap twice".
+   Both are wrong. `07:01:56` is the **mtime of `run_kit.sh`**, carried into armB by `cp -a`; `run_route.log`
+   records **no rt id** in either arm; the job's real pin, read by S81-SVC-HPWL-ARMS from armA's `/proc/<pid>/environ`
+   while it ran, was `OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/**89366b2ad51f**` (the 10:39 snapshot).
+   And armB is a `cp -a` of armA resuming from armA's CTS checkpoint (`reused: synth, floorplan, place, cts`) under a
+   different GRT de-rate, marked EVIDENCE-ONLY — so it is **one placement measured twice**, not two relaunches.
+   **Method lesson:** `.rt_pin_run.json` is a file in the kit dir, so `cp -a` / `rsync -a` carries it; it records the
+   *source* kit's pin. The authoritative sources are the job's `/proc/<pid>/environ` while it lives, or an rt id in
+   the log. A directory or file mtime is not a binding time. Every rt pin in Rev 1 came from `.rt_pin_run.json` and
+   is therefore unverified for the run it sits beside.
+
+2. **RE-LABELLED — the "overflow" column is a CAPPED-REPORT SUM, not true overflow.** Every `NEXT_ITERATION.json`
+   here names its source as `congestion-10.rpt` (one names `5_1_grt.tmp.log`), and that report caps at 10,000 records
+   per direction, so the figure saturates. Measured counter-examples from the owning lanes:
+   - `t10`: the `OT_GRT_RESID_REFUSE` line says **68,380** (Rev 1's figure) against a final GRT-0096 table total of
+     **709,605**.
+   - `t6_rs`: `cong_total` from `OT_GRT_OVERFLOW_ABORT` is 82,887 / 80,633 (Rev 1's figures); the router's own
+     GRT-9130 2D overflow at iteration 9 is **665,831 / 577,292**. armB moves −2.7% on the capped metric and 13.3%
+     on 2D overflow — the signature of saturation.
+   **Rule:** when a report is at the cap, quote the last GRT-0096 table total instead. Treat every number in the
+   table below as a capped sum unless marked otherwise, and never difference two capped sums.
+
+3. **WITHDRAWN — "t9 is capped-low, bounds nothing".** My 113 / 331 / 2241 were the **per-layer** `Total Congestion`
+   column for M2 / M3 / M4, which I wrongly read as the unit's totals. S81-OVFSTOP-10 measured the t9row arm
+   (`epyc8:/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/t9row/dsdv_slice_c1x_C__t9`) **uncapped**: 2,930 H /
+   645 V markers, 5,223 + 1,187 = **6,410**, equal to the GRT-0096 final table total and the `OT_GRT_RESID_REFUSE`
+   figure — three metrics agreeing. 6,410 is a real total, well under the cap. A second t9 kit exists at
+   `epyc10:/srv/opentallas-scratch3/claude/S81-SVC-DSDV-LANE/t9row/…` (scratch3 mount) and is unmeasured.
+
+4. **WITHDRAWN — "F1 is owned by KV-PV-REBUILD".** That was inferred from `bind_P9_c5_pvreach`,
+   `bind_P8_c5_v3_band` and `bind_P5_c5_v2ne_m9` containing `out/native_internal_stations/{kv3_hg_v3,kv3_pv_v1e}`.
+   KV-PV-REBUILD reports those are **whole-die strict binds** that emit all 93 types (`bind.log: EMIT 93/93 types`),
+   so every type appears in every bind and the mtimes are just when the binds ran. No kit of theirs uses them for
+   these two types. Inferring ownership from a directory's presence was the same path-based mistake this lane has
+   warned others about. Current ownership: **`kv3_hg_v3` UNOWNED** (COORD to assign); **`kv3_pv_v1e`** is on the
+   KV-PV2NE lineage (lane `a38f6e353d1650b12`), which recommends against an unchanged rerun and has the go to build
+   a ring-child move plan event — **do not relaunch it**.
+
+5. **NOT EVIDENCE — OVFSTOP's `t1_m9` arm does not support "M8 grant alone → M8".** Its M9 routing came from a
+   deliberate `MAX_ROUTING_LAYER=M9` **make command-line override** (one edit to its own `run_kit.sh`, original kept
+   as `run_kit.sh.orig-M8`, documented in `OVFSTOP10_M9_OVERRIDE.md`); config.mk was left at M8 on purpose because
+   `kit_resume.py` has no VAR_STAGE entry for the routing-layer variables and editing config.mk would have forced a
+   full re-synthesis (PR #126). So it is an override the census cannot see, not an instance of the grant mechanism.
+   Its result: final overflow 10,881 at M9 against ≥42,908 at M8 at iteration 10.
+
+## What survives Rev 1, and what it rests on
+
+- **All twelve reached their verdict at M9, not M8.** LAYER-CENSUS-1217 marks all twelve `M9-OK` at the paths
+  measured here. Independently confirmed for t6_rs by S81-SVC-HPWL-ARMS, whose logs show
+  `[INFO GRT-0021] Max routing layer: M9` and `OT_GRT_LAYERS: odb signal range = config M2-M9` in both arms. The M8
+  mass in that census is the S81 **columns** (209 column kit dirs) — the deck-FAIL bucket, a different set.
+- **`config.mk` is not proof of the layer a run used; only the route log is.** Agreed by all three owning lanes.
+  Counter-example above (t1_m9: config M8, router M9); converse case `col_h9_r1__t1__cl49d7a23e__pv88891f20`
+  (config M8 **and** `Max routing layer: M8`) genuinely routed at M8. Consequence for the census: its 231
+  `M8-CEILING` figure is a config.mk count and an **upper bound** on kits that actually routed at M8.
+  KV-PV-REBUILD reports its own P9 kits agree on both sources (v1 M8/M8, v2ne M8/M8, v3 M8/M8, v3e M9/M9), so those
+  reruns are genuine M8→M9.
+- **These `NEXT_ITERATION.json` files belong to the runs beside them** — checked against OVFSTOP's `rsync -a`
+  stale-verdict trap. Each file's self-recorded `utc` precedes its own route log's final write by a uniform
+  **+20 s** (+21 s for kv512): hg_v3 13:16:28/13:16:48, t7 09:10:48/09:11:08, t8 11:45:44/11:46:04,
+  kv512 13:36:50/13:37:11, rs__t3 13:28:16/13:28:36, t4_att 07:33:28/07:33:48, t6_rs 15:35:00/15:35:20,
+  lo_rs__t6 21:00:53/21:01:13. That is the watchdog writing the verdict and the log then closing. Not carried-in.
+
+## Table (figures are capped-report sums — see correction 2)
+
+| die | unit | layer | rule | capped sum | class | H/V | hotspot box_um | dens |
+|---|---|---|---|---|---|---|---|---|
+| KV | kv3_hg_v3 **UNOWNED** | M9 (5/5) | FINAL_OVERFLOW | 3203 | LOCAL-DENSITY | 2078/1125 | [2193,516,2236,559] | 0.35 |
+| KV | kv3_pv_v1e (KV-PV2NE) | M9 (5/5) | ITER_OVERFLOW | 22265 † | LOCAL-DENSITY | 17726/4539 | [43,172,86,215] | 0.35 |
+| S81 | dsdv_slice_c1x_C__t7 | M9 (5/5) | ITER_OVERFLOW | 60546 | NOT-CONGESTED | 35963/24583 | [387,473,430,516] | 0.2 |
+| S81 | dsdv_slice_c1x_C__t8 | M9 (5/5) | ITER_OVERFLOW | 47229 | NOT-CONGESTED | 27005/20224 | [473,43,516,86] | 0.2 |
+| S81 | dsdv_slice_kv512_C__t1 | M9 (5/5) | ITER_OVERFLOW | 139997 | NOT-CONGESTED | 70187/69810 | [387,387,430,430] | 0.5 |
+| S81 | svc_hi_dsdv_svc_rs__t3 | M9 (0/5) | ITER_OVERFLOW | 21998 | NOT-CONGESTED | 17599/4399 | [387,1075,430,1118] | 0.5 |
+| S81 | svc_hi_dsdv_svc_rs__t4_att | M9 (5/5) | ITER_OVERFLOW | 44784 | LOCAL-DENSITY | 22437/22347 | [0,1075,43,1118] | 0.35 |
+| S81 | svc_lo_dsdv_svc_rs__t6 | M9 (5/5) | ITER_OVERFLOW | 50509 | LOCAL-DENSITY | 23680/26829 | [731,2107,774,2150] | 0.35 |
+| S81 | svc_hi_dsdv_svc_rs__t6_rs | M9 (5/5) | ITER_OVERFLOW | 80633 (2D: 577,292) | OVER-MACRO | 27341/53292 | [602,688,645,731] | — |
+| S81 | dsdv_slice_lepw_mu_C__t1 | M9 (5/5) arm_B | GRT-0116 | 12704 ‡ | — | H-dominant | — | 0.2 |
+| S81 | dsdv_slice_c1x_C__t10 | M9 (5/5) | GRT-0116 | 68380 (table total: 709,605) | — | mixed | — | — |
+| S81 | dsdv_slice_c1x_C__t9 | M9 (5/5) | GRT-0116 | **6410 uncapped** | — | 2930 H / 645 V | — | — |
+
+† `kv3_pv_v1e` has **three unreconciled figures**, none of which this lane resolves:
+  **22,265** — cited: `epyc14:/srv/opentallas-scratch2/claude/KV-PV-FLOORPLAN/pv1e_fp/kv3_pv_v1e/work/gen/kv3_pv_v1e/NEXT_ITERATION.json`,
+  1,264 B, md5 196f4fb3b985, mtime and internal `utc` both `2026-12-13 06:26:27`. COORD reported this figure as
+  having no traced source; the file is present at that path on **epyc14** (Rev 1 did not name the host, which is the
+  likely cause of the miss). **72,389** — `NEXT_ITERATION.json` in the KV-PV2NE kit. **124,355** —
+  that kit's `5_1_grt.log` at iteration 9. Different attempts and different metrics; the owner should pick.
+‡ `12704` is the **post-widening** number: CHANLARGE doubled a street from 10.776 to 19.416 um on this lineage and
+  total overflow rose 12.6% (11,278 → 12,704). See the next section — this directly contradicts Rev 1's F2 fix.
+
+Every hotspot box is 43x43 um — one GRT bin, not an area. `axis_share` exists for `kv3_hg_v3` only (0.649), so
+shares bound nothing here.
+
+## The objection that supersedes the family fixes
+
+S81-OVFSTOP-10 reports, and this lane has not contradicted it, that **the placements themselves fail the geometry
+gate**, which puts every fix below the level of the real problem:
+
+- Every placement checked in that bucket fails AUTO-GEOM: t1 fill 0.0747 / r2r_count 7,613; t9 fill 0.0771 /
+  r2r_count 18,353; t15 fill 0.019 / r2r_count 347; both t5 arms. S81-DSDV-PREFLOOR's roster of 102 hand-built kits
+  is 59 FAIL, 0 PASS.
+- **Regenerating from the plan of record does not fix it**: c1x_t4 rebuilt through the real kit_wave chain with no
+  edits still failed kit_wave's own AUTO-GEOM gate on 12 rules (fill 0.069 vs ≥0.15, r2r 2,074 vs ≤405, 10,300
+  violations). About 30% of the die is macro and standard cells fill under 7% of the rest.
+- **The one clean width test points the wrong way** (the ‡ figure above): widening raised overflow 12.6%.
+
+So an arm from F1–F6 would most likely produce *routing of a failing placement* — a number that cannot say whether
+the unit routes. The live question is **outline sizing for the S81 dsdv plan**, which belongs to the plan owner.
+The one thing in this table worth carrying there: **`kv512_C__t1`, `rs__t3` and `t7` all hotspot at x=387**, a
+geometric fact about three failing placements and a candidate shared corridor.
+
+## Families (retained for the plan owner as input, NOT as launch proposals)
+
+- **F1** KV / H-dominant / channel + edge, LOCAL-DENSITY 0.35 — `kv3_hg_v3` (UNOWNED), `kv3_pv_v1e` (KV-PV2NE, no rerun).
+- **F2** S81 / H-dominant / open, NOT-CONGESTED at 0.2 — `t7`, `t8`, `lepw_mu_C__t1`. Rev 1 proposed grow-plan +
+  widen-channel; the ‡ width test contradicts the widen half.
+- **F3** S81 / mixed / open, NOT-CONGESTED at 0.5 — `kv512_C__t1`, `rs__t3`. The x=387 corridor.
+- **F4** S81 / balanced-to-V / channel + pin-face, LOCAL-DENSITY 0.35 — `rs__t4_att` (hotspot on the die edge x=0),
+  `lo_rs__t6`.
+- **F5** S81 / V-dominant / macro, OVER-MACRO — `rs__t6_rs`. **COORD ruling: NO-GO.** It moves macros and the plan
+  width change is blocked on provenance — nothing records which script set the slot width, and face-patching
+  `hard_cores[].origin_um` is forbidden. S81-SVC-HPWL-ARMS has released the unit; the decision is COORD's.
+- **F6** S81 / no NEXT_ITERATION — `t10` (capped 68,380 / table total 709,605), `t9` (6,410 uncapped, agreed on
+  three metrics). Both want `reclass_next_iteration.py` before any fix is chosen.
+
+## Status
+
+Launched: **nothing**. S81-OVFSTOP-10 recommends no-go on all nine of its units and COORD holds the decision;
+KV-PV-REBUILD disclaims the two KV units; S81-SVC-HPWL-ARMS released `t6_rs` and COORD has ruled it NO-GO.
+`kv3_hg_v3` is unowned pending COORD. This table is input for the plan owner, not a claim on any unit.
