@@ -102,3 +102,58 @@ refreshed subset; the check above is of the whole `die_plan` tool tree and is th
 
 Per-run trees will be recorded as measured, not as declared: both specs declare `tools_sha`
 `54470e3aba9884887da9ef3aa407bbb21fca7c11`, and any stage observed reading `3edff92a5ec4` will be reported as such.
+
+---
+
+## Addendum 2b — three-way rt comparison: nothing in the run-time flow differs (2026-12-17 ~04:20 UTC)
+
+COORD asked for this before the result rather than after. `rt/current` has moved three times since both column specs
+were written, so the declared `tools_sha 54470e3aba98` is no longer what every stage reads. Trees compared in full,
+no `head`/`tail` caps: **A = 54470e3aba98** (declared), **B = a315866a827d**, **C = b1d7598e6980** (`rt/current`
+now). File counts 22,424 / 22,456 / 22,458.
+
+**Every file that can touch placement, CTS or global routing is IDENTICAL across all three:**
+
+| file / subtree | digest (same in A, B, C) |
+|---|---|
+| `physical/common_flow` (whole subtree) | d33e7dab5d1a |
+| `physical/common_flow/stack13` | ced11340bf21 |
+| `physical/common_flow/stack14` | 780c6e4acb10 |
+| `die_plan/cons_grt_pre.tcl` | 09630560e926 |
+| `die_plan/cons_gpl_pre.tcl` | 55f999628233 |
+| `die_plan/cons_midflop.tcl` | 9026c2be4a27 |
+| `clk/cts.tcl` / `clk/bench_cts.py` | 9202f6b493b2 / 380b666e6d03 |
+| `autopilot/rst_spread_placed.py` / `_calib.py` | 60377b6bdb58 / bad490f5cbe7 |
+| `die_plan/rows_s81_stack.py` | 8666460e1ba9 |
+| `common_flow/failfast_rules.py` | 65037e0cdf6b |
+| `die_plan/gen.py`, `kit_contract.py`, `merged_landing_check.py`; `autopilot/stage1_fast.py`, `kit_resume.py` | all identical |
+
+**Five files differ (A vs B/C). None is in the kit's run-time flow:**
+
+- `die_plan/gen_phys.py` c2303e00aa1e -> 0a1618e7f0af — runs at **kit generation**. Both column kits were generated
+  and read M9 in `config.mk` before C existed, so a later generator cannot retroactively alter them.
+- `die_plan/ft_channel_route.py` 413bacecb2ad -> 87ed3e312d5f — a **plan-editing** tool (FABLE-CLOSURE-STRATEGY
+  lever 5): "re-slot N<->S ft slots over the vertical channels of a type by track capacity. Cores, outlines, windows,
+  pins and RTL never change." Referenced only by its own tests, `plan_prov.py` and `station_rule.py` — **no tcl hook
+  and no `run_kit.sh` reference**, so a running kit never calls it. (It is listed in `.flow_blobs.json`; even if the
+  per-stage refresh stages the file, nothing in the flow invokes it.)
+- `die_plan/odb_short_scan.py` 32da3dfdd327 -> 3116eb29e678 — the **post-route** short scan; acts after routing and
+  cannot affect a GRT reading.
+- `autopilot/routed_tier.py` d48ef7bdd7d1 -> 212499d92209 — tier/count classification, not the flow.
+- `autopilot/kit_wave.py` d852b4ec96e5 -> 5bc9498ba4ff — orchestration (`run-item` driving), not the EDA flow.
+
+Paths in only one tree: four `.pytest_cache/*` files in A; in C `test_watchdog_stopped_script_130.py`,
+`test_live_lanes_timeonly_1217.py`, `adv_band_seat_anchor.py`, `band_pin_refresh.py`, `plan_prov.py` — tests and
+plan-time tools.
+
+**Conclusion: the rt moves cannot change the layer, the placement, the clock tree or the global route under these two
+runs.** The confound is ruled out a second time, now across three trees rather than two.
+
+**Method note, because the first attempt was wrong.** My initial three-way diff piped md5sum output sorted with
+`sort -k2` into `comm`, which is not a valid sort for it; `comm` warned "input is not in sorted order" and its
+526 / 531 / 9 path counts are void. The table above is built from per-file `md5sum` comparisons and path-sorted
+manifests instead. Those earlier counts should not be quoted by anyone.
+
+**Per-run tree witness** (the second half of COORD's request) is still owed and will be taken from the runs, not the
+specs: both specs declare `tools_sha 54470e3aba9884887da9ef3aa407bbb21fca7c11`, and after three promotions that is
+now the least reliable field in the record.

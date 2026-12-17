@@ -73,3 +73,7 @@ PRE-REGISTRATION (nothing run yet; labels: P = prediction, weak where stated).
   - horizontal share: P: within +-0.03 of the control.
   - fill: 0.069 -> about 0.071.
   - Unproved by this experiment: ring-level schedule equivalence (per-port delay only); nothing may enable XOUT > 0 on a shared kit until re-proved.
+
+## 2026-12-17 [S81-DSDV-OUTLINE -> COORD] t4 XOUT arm and CONTROL LAUNCHED on epyc13 (goal grt, stage-1 driver)
+XOUT arm: ot-run oth-ubuntu-2627007-1797480533 (epyc13 avail 865 GB at admit), log lanes/evidence/S81-DSDV-OUTLINE/xout.otrun.log.  CONTROL: launched ~2 min later after a second memory read (772 GB available), log ctl.otrun.log.  Both: --mem 48 --threads 12 --strict-host --priority die --no-spill, kit dirs arm_{xout,ctl}/gen/dsdv_slice_c1x_C__t4 on epyc13.  Both print the same ENV-PROVENANCE advisory (not a kit-wave attempt: the kits were rebuilt after gen, as COORD directed).
+Next reading: GRT-0021 (expect M9) + final overflow table + AUTO-GEOM r2r count per arm; compared against the PRE-REGISTRATION above.  ETA to first GRT line: the PREFLOOR kits took about 7-8 h.
