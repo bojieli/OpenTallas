@@ -957,3 +957,40 @@ def test_marks_to_clear_handles_the_spacing_deck_fail_class_and_survives_unknown
     assert cnt[("S81", "brand-new-class")] == 1 and cnt[("KV", "router-DRC>0")] == 1
     assert "S81\tbrand-new-class\t1\tunclassified" in summ
     assert capsys.readouterr().err.count("brand-new-class") == 1     # logged once, not per row
+
+
+RECORD_DRC = "record DRC rule FAIL: 14 real DRC candidate(s) (class A 576, class B 0) of 691 markers (router 0)"
+
+
+def _publish(coord, items):
+    """the real publish path (S.write) on a copy of the inputs under `coord`; returns (rows, lanes)"""
+    seed_required_ledgers(coord)
+    cache = Path(coord) / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    return S.write(items, cache, coord, "now"), Path(coord) / "lanes"
+
+
+def test_record_drc_mark_goes_through_the_real_publish_path_and_changes_no_count(tmp_path):
+    """COUNT-AUDIT (t15): 187 counted records fail their own DRC rule with no mark.  Test-new-classes-live (#29): publish a row of the new class through
+    S.write, on a copy of the inputs, and require the published numbers to be the same as without it"""
+    src = "x:/ECTLK/q3__302.4x172.8/signoff.json"
+    base, lanes0 = _publish(tmp_path / "before", [item("mod_d", src=src)])
+    rows, lanes1 = _publish(tmp_path / "after", [item("mod_d", src=src, record_drc=RECORD_DRC)])
+    d = by_unit(rows)["d"]
+    assert d["record_drc"] == RECORD_DRC and d["stage1"] == "yes"
+    count = lambda rs: (sum(r["stage1"] == "yes" for r in rs), sum(r["signed"] == "yes" for r in rs))
+    assert count(rows) == count(base)                                                      # a mark, no count change
+    assert "record-DRC-rule FAIL" in (lanes1 / "MARKS-TO-CLEAR.tsv").read_text()
+    assert "record-DRC-rule FAIL" not in (lanes0 / "MARKS-TO-CLEAR.tsv").read_text()
+    head = lambda lanes: [ln for ln in (lanes / "PUBLISHED-COUNT.txt").read_text().splitlines() if ln.startswith("SIGNED OFF") or ln.startswith("ROUTED, stage 1")]
+    assert head(lanes1) == head(lanes0) and head(lanes1)                                     # PUBLISHED-COUNT written, headline identical
+    assert "record_drc" in (lanes1 / "STAGE1-TALLY.tsv").read_text().splitlines()[1].split("\t")
+    assert "KV\td\ttype\tyes" in (lanes1 / "STAGE1-TALLY.tsv").read_text()
+
+
+def test_record_drc_is_a_mark_column_and_has_a_fix_route():
+    import tally_marks as M
+    assert "record_drc" in M.MARK_COLS and "record_drc" in M.COLS
+    assert M.is_marked(dict(record_drc=RECORD_DRC)) if hasattr(M, "is_marked") else M.mark_classes(dict(record_drc=RECORD_DRC))
+    assert ("record-DRC-rule FAIL", RECORD_DRC) in M.mark_classes(dict(record_drc=RECORD_DRC))
+    assert M.class_fix("record-DRC-rule FAIL") != M.UNCLASSIFIED

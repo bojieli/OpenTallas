@@ -362,3 +362,33 @@ def test_drop_unswept_leaves_an_already_excluded_record_with_its_own_reason():
     x.update(routed=False, excluded=True, reason="known short (x)")
     T.drop_unswept(x, r, swept={})
     assert x["reason"] == "known short (x)"
+
+
+def _t15():
+    """the REAL ot_s81sl_leaf__t15 record the S81 leaf lane found counted while failing its own DRC rule (abbfece4c0df, db 82730a196782)"""
+    r = json.loads((Path(__file__).resolve().parent / "fixtures" / "t15_record_abbfece4.json").read_text())
+    row = {"die": "s81", "element": "ot_s81sl_leaf__t15", "record": "abbfece4c0df75c4c078ad4b16a42c456c46f03d61615ed8d4769d145eb0ba9c",
+           "sha256": r["inputs"]["odb_sha256"], "db": "/a/6_final.odb", "status": "ARCHIVED-BOTH"}
+    return r, row
+
+
+def test_real_t15_record_counts_at_routed_and_carries_the_record_drc_mark():
+    r, row = _t15()
+    x = T.classify_record(r, row)
+    assert (x["routed"], x["routed_drc"], x["tier"]) == (True, False, "ROUTED")                 # counting does not change
+    assert x["record_drc"] == "record DRC rule FAIL: 14 real DRC candidate(s) (class A 576, class B 0) of 691 markers (router 0)"
+
+
+def test_a_passing_rule_or_no_section_carries_no_record_drc_mark():
+    r, row = _t15()
+    r["checks"]["drc_truth"]["count_rule_ok"] = True
+    assert T.classify_record(r, row)["record_drc"] == ""
+    del r["checks"]["drc_truth"]
+    x = T.classify_record(r, row)
+    assert x["routed"] and x["record_drc"] == ""                                               # a record from before the classifier: unchanged
+    assert T.record_drc_mark(None) == "" and T.record_drc_mark({"checks": {"drc_truth": "x"}}) == ""
+
+
+def test_a_rule_that_was_not_measured_is_marked_not_passed():
+    t = {"checks": {"drc_truth": {"count_rule_ok": False, "error": "timeout"}}}
+    assert T.record_drc_mark(t) == "record DRC rule NOT MEASURED: timeout"

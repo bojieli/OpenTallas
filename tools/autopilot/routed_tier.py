@@ -169,6 +169,18 @@ def drc_truth_gate(rec):
     return False, "absolute DRC count: " + str(t.get("count_rule") or t.get("error") or "not measured")
 
 
+def record_drc_mark(rec):
+    """COUNT-AUDIT (REVIEW R79, t15): -> the mark text of a record whose OWN DRC count rule (checks.drc_truth) is not met, else ''.  drc_truth_gate withholds the
+    routed+DRC tier for such a record, but tier ROUTED stays true and nothing reached the tally: 187 counted units failed their own rule with no mark.  A record
+    WITHOUT the section (every record counted before the classifier) and a record whose rule is met carry no mark; a mark is never a count change."""
+    t = ((rec or {}).get("checks") or {}).get("drc_truth")
+    if not isinstance(t, dict) or t.get("count_rule_ok") is True:
+        return ""
+    if t.get("count_rule"):
+        return "record DRC rule FAIL: %s of %s markers (router %s)" % (t["count_rule"], t.get("report_markers", "?"), t.get("router_drc", "?"))
+    return "record DRC rule NOT MEASURED: %s" % (t.get("error") or "no count rule recorded")
+
+
 def kit_hooks_gate(rec):
     """SILENT-SKIP 12-08: -> (ok, note).  A record without a checks.kit_hooks section (older) is unchanged.  A kit that needs the PRL
     spacing hook but whose database carries the stock table (or whose table was not measured) is not ROUTED+DRC; tier ROUTED is unaffected."""
@@ -225,6 +237,7 @@ def classify_record(rec, row, *, clean=False, scans=None, pwr=None, record_db=No
     if not hook_ok:
         truth_ok, truth_note = False, hook_note
     out["routed_drc"] = ev["drc_router"] == 0 and truth_ok
+    out["record_drc"] = record_drc_mark(rec)
     out["routed_timing"] = out["timing_label"] == "EXTRACTED" and timing_passes(ev)
     return done("routed export, hash-bound, router DRC %s recorded, short scan 0, powered" % ev["drc_router"]
                 + ("" if truth_ok else "; routed+DRC withheld, " + truth_note))
@@ -1054,7 +1067,7 @@ def rate_lines(items, stamp):
 
 COLS = ("tier", "signed_off", "routed", "routed_drc", "routed_timing", "die", "element", "record", "odb_sha256", "plan", "reason",
         "drc_router", "drc_fresh_check", "short_scan", "short_basis", "power", "power_label", "tt_ps", "ff_ps", "timing_label", "merged_drc", "label", "source", "stage2_record", "tier_basis", "signed_conflict",
-        "routed_evidence", "routed_drc_evidence", "routed_timing_evidence", "src", "repair_unproven", "archive_pending", "generated", "scan_die_um", "deck_mark", "deck_signed", "deck_hold")
+        "routed_evidence", "routed_drc_evidence", "routed_timing_evidence", "src", "repair_unproven", "archive_pending", "generated", "scan_die_um", "deck_mark", "deck_signed", "deck_hold", "record_drc")
 
 
 def to_tsv(items):
