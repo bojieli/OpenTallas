@@ -245,6 +245,17 @@ def judge(m, need=MIN_GAP_NM):
     return "REAL-CANDIDATE", "two-net non-spacing" if len(nets) == 2 else "not a judged class"
 
 
+def _real_examples(rows, limit=32):
+    """Keep the first real marker per rule and layer, prioritizing shorts when capped."""
+    groups = {}
+    for row in rows:
+        if row["verdict"] == "REAL-CANDIDATE":
+            groups.setdefault((row["rule"], row["layer"]), row)
+    # Stable order within each priority preserves the report's first occurrence.
+    keys = sorted(groups, key=lambda key: key[0] != "Short")
+    return [groups[k] for k in keys[:limit]], max(0, len(keys) - limit)
+
+
 def classify(marks, need=MIN_GAP_NM):
     """-> dict(report_markers, class_a .. class_e, real_candidates, rows, by_rule); a missing geometry dump can never lower `real`"""
     rows = []
@@ -268,11 +279,14 @@ def classify(marks, need=MIN_GAP_NM):
             hit = [d for d in dbox.get((layer, nets[0]), []) if d[0] <= b[0] and b[2] <= d[2] and d[1] <= b[1] and b[3] <= d[3] and (b[1] in (d[1], d[3]) or b[0] in (d[0], d[2]))]
             if hit:
                 r.update(verdict="ARTIFACT-D", why="edge of class-D patch %s" % (hit[0],))
+    # Stage 1 trims real_first to five rows. Save a separate sample after all reclassifications.
+    examples, omitted = _real_examples(rows)
     cnt = collections.Counter(r["verdict"] for r in rows)
     by_rule = collections.Counter("%s %s %s" % (r["verdict"], r["rule"], r["layer"]) for r in rows)
     return dict(report_markers=len(rows), class_a=cnt["ARTIFACT-A"], class_b=cnt["ARTIFACT-B"], class_c=cnt["ARTIFACT-C"], class_d=cnt["ARTIFACT-D"],
                 class_e=cnt["ARTIFACT-E"], real_candidates=cnt["REAL-CANDIDATE"],
                 eol_m4_m7_confirmed=sum(1 for r in rows if "EOL keep-out CONFIRMED" in r["why"]), eol_m4_m7_unjudged=sum(1 for r in rows if "EOL keep-out UNJUDGED" in r["why"]), by_rule=dict(sorted(by_rule.items())),
+                real_rule_layer_examples=examples, real_rule_layers_omitted=omitted,
                 real_first=[r for r in rows if r["verdict"] == "REAL-CANDIDATE"][:20])
 
 

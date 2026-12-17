@@ -184,6 +184,41 @@ def test_stage1_truth_uses_writable_record_scratch_and_cleans_up(tmp_path, monke
     assert list(odb.parent.iterdir()) == [odb]
 
 
+def test_stage1_preserves_late_short_examples_without_changing_prefix_or_count(tmp_path, monkeypatch):
+    import signoff as S
+    import test_signoff_stage1 as T1
+
+    marks = [mk("Corner Spacing", B_MARK, "M2", ["obstruction:"], [])] * 21
+    marks += [mk("Short", B_MARK, "M5", ["net:n1", "net:n2"], []),
+              mk("Short", A_GAP, "M5", ["net:n3"], []),
+              mk("Short", A_GAP, "M6", ["net:n4"], [])]
+    full = T.classify(marks)
+    assert len(full["real_first"]) == 20
+    monkeypatch.setattr(T, "run", lambda *a, **k: dict(full, odb_sha256=T1.SHA))
+    monkeypatch.setenv("OT_STAGE1_DRC_TRUTH", "1")
+    S.stage1_record(T1._disc(tmp_path, drc=0), tmp_path / "s", scan=T1._scan(), pg=T1._pg())
+    rec = json.loads((tmp_path / "s/signoff.json").read_text())
+    t = rec["checks"]["drc_truth"]
+    assert t["real_first"] == full["real_first"][:5]
+    assert rec["tier"] == "ROUTED" and not t["count_rule_ok"] and t["real_candidates"] == 24
+    assert t["real_rule_layers_omitted"] == 0
+    examples = t["real_rule_layer_examples"]
+    assert [(r["rule"], r["layer"]) for r in examples] == [("Short", "M5"), ("Short", "M6"), ("Corner Spacing", "M2")]
+    assert examples[0]["box"] == B_MARK and examples[0]["nets"] == ["n1", "n2"]
+
+
+def test_bounded_real_examples_prioritize_shorts_and_exclude_artifacts():
+    marks = [mk("Lef58EolKeepOut", A_GAP, "M5", ["net:n1"], A_OWN)]
+    marks += [mk("Corner Spacing", A_GAP, "M%d" % n, ["obstruction:"], []) for n in range(35)]
+    marks += [mk("Short", B_MARK, "M5", ["net:n1", "net:n2"], [])]
+    t = T.classify(marks)
+    examples = t["real_rule_layer_examples"]
+    assert len(examples) == 32 and t["real_rule_layers_omitted"] == 4
+    assert examples[0]["rule"] == "Short"
+    assert all(r["verdict"] == "REAL-CANDIDATE" for r in examples)
+    assert t["class_a"] == 1 and t["real_candidates"] == 36
+
+
 def test_not_measured_leaves_the_record_routed_and_withholds_only_the_drc_tier(tmp_path, monkeypatch):
     """COORD 12-08 correction: a classifier crash may not drop a routed record out of the routed count"""
     import subprocess
@@ -274,6 +309,7 @@ def test_real_site_and_planted_twin(want, m):
 
 def test_e_needs_its_class_d_patch_and_never_above_m3():
     got = T.classify(E_SET)
+    assert got["real_rule_layer_examples"] == got["real_first"]
     assert [got["class_d"], got["class_e"], got["real_candidates"]] == [2, 1, 1]      # D, E, and the M4 twin stays real
     alone = T.classify([E_SET[1]])                                                   # without the patch in the report: real
     assert alone["class_e"] == 0 and alone["real_candidates"] == 1
