@@ -9,12 +9,21 @@
 # The working tree is the after side.
 # Method: read both sides, hierarchy, proc, drop keep_hierarchy, flatten, memory_map, opt, async2sync, equiv_make, equiv_simple -seq 3,
 # equiv_induct -seq 3, equiv_status -assert.  The three hard memory macros of ot_s81sl_xs4 are replaced on BOTH sides by the
-# combinational stand-ins of gen_stubs.py (macro contents / timing are not covered; logic around them is).
+# combinational stand-ins of gen_stubs.py. The XOR abstraction can mask input permutations.
+# It does not prove macro behavior, timing, or equivalence with XOUT enabled.
 # REQUIRES yosys >= 0.68 (yosys 0.9 cannot parse the 3'(push) casts in ot_s81_pq_calendar_reader.sv); $YOSYS overrides the binary.
 # Runtime: about 10 min (ring stop) and 20 min (xs4) per run, jobs run in parallel.  Exit 0 = every expected verdict.
-set -u; O=$(realpath -m "${1:?outdir}"); REF=${2:-6ce99f7f130^}
-Y=${YOSYS:-}; [ -x "$Y" ] || Y=~/.local/opentallas-tools/yosys-0.68/bin/yosys; [ -x "$Y" ] || Y=$(command -v yosys)
-ver=$($Y -V 2>&1 | head -1); echo "yosys: $ver"
+set -eu; O=$(realpath -m "${1:?outdir}"); REF=${2:-6ce99f7f130^}
+# Never accept a stale source copy or a stale control log after an interrupted run.
+mkdir -p "$O"
+mkdir "$O/.eq-run" || { echo "REFUSE: use a fresh output directory"; exit 3; }
+for old in "$O"/{lib,stubs,before,after,rstop.*,rstop_ctl.*,xs4.*,xs4_ctl.*}; do
+  if [[ -e "$old" || -L "$old" ]]; then echo "REFUSE: stale proof artifact $old"; exit 3; fi
+done
+Y=${YOSYS:-}; [ -x "$Y" ] || Y=~/.local/opentallas-tools/yosys-0.68/bin/yosys; [ -x "$Y" ] || Y=$(command -v yosys || true)
+[[ -x "$Y" ]] || { echo "REFUSE: yosys not found"; exit 2; }
+Y=$(realpath "$Y")
+ver=$("$Y" -V 2>&1 | head -1); echo "yosys: $ver"
 vn=$(echo "$ver" | sed -n 's/^Yosys \([0-9]*\)\.\([0-9]*\).*/\1 \2/p'); set -- $vn
 [ -n "${1:-}" ] && { [ "$1" -gt 0 ] || [ "$2" -ge 68 ]; } || { echo "REFUSE: yosys >= 0.68 required (got: $ver)"; exit 2; }
 S=rtl/dsrom_sys/s81_dv/slice; HERE=$(dirname "$0"); mkdir -p "$O"/{lib,stubs,before,after}
@@ -60,18 +69,21 @@ gen rstop_ctl ot_s81sl_rstopt_xo "$RS_B" "$RS_A" "-DOT_S81SL_RSTOP_XOUT1"
 gen xs4       ot_s81sl_xs4       "$XS_B" "$XS_A" ""
 gen xs4_ctl   ot_s81sl_xs4       "$XS_B" "$XS_A" "-DOT_S81SL_XS4_XOUT1"
 cd "$O"
-for n in rstop rstop_ctl xs4 xs4_ctl; do ( $Y -q -l $n.log $n.ys > $n.out 2>&1; echo $? > $n.rc ) & done
+for n in rstop rstop_ctl xs4 xs4_ctl; do ( rc=0; "$Y" -q -l $n.log $n.ys > $n.out 2>&1 || rc=$?; echo "$rc" > $n.rc ) & done
 wait
 bad=0
 for n in rstop xs4; do
   rc=$(cat $n.rc); p=$(sed -n 's/.*Of those cells \([0-9]*\) are proven and \([0-9]*\) are unproven.*/proven=\1 unproven=\2/p' $n.status 2>/dev/null)
-  if [ "$rc" = 0 ] && grep -q "Equivalence successfully proven" $n.status 2>/dev/null; then echo "$n: PROVEN ($p)  (expected PROVEN)"
+  if [ "$rc" = 0 ] && [[ "$p" =~ ^proven=[1-9][0-9]*" unproven=0"$ ]] && grep -q "Equivalence successfully proven" $n.status 2>/dev/null; then echo "$n: PROVEN ($p)  (expected PROVEN)"
   else echo "$n: NOT PROVEN rc=$rc ($p)  (expected PROVEN)"; bad=1; fi
 done
 for n in rstop_ctl xs4_ctl; do
-  rc=$(cat $n.rc); u=$(sed -n 's/.*Found a total of \([0-9]*\) unproven.*/\1/p' $n.out $n.log 2>/dev/null | head -1)
+  rc=$(cat "$n.rc")
+  # The pre-assert status and the fatal assertion must report the same nonzero count.
+  u=$(sed -n 's/^  Of those cells [0-9][0-9]* are proven and \([1-9][0-9]*\) are unproven\.$/\1/p' "$n.status")
   if [ "$rc" = 0 ] || grep -q "Equivalence successfully proven" $n.status 2>/dev/null; then echo "$n: PROVEN  (negative control must be UNPROVEN) -> FAIL"; bad=1
-  elif [ -n "$u" ] && [ "$u" -gt 0 ]; then echo "$n: UNPROVEN ($u unproven cells)  (expected UNPROVEN)"
+  elif [ "$rc" = 1 ] && [[ "$u" =~ ^[1-9][0-9]*$ ]] &&
+       grep -Fxq "ERROR: Found $u unproven \$equiv cells in 'equiv_status -assert'." "$n.out"; then echo "$n: UNPROVEN ($u unproven cells)  (expected UNPROVEN)"
   else echo "$n: yosys rc=$rc without an unproven-cell count: the control did not run to the verdict -> FAIL"; bad=1; fi
 done
 [ $bad = 0 ] && echo "YOSYS_EQ_GATE PASS" || echo "YOSYS_EQ_GATE FAIL"
