@@ -49782,12 +49782,22 @@
         ],
         "qfd_dv_s8x_prog": [
           {
+            "host": "epyc8",
+            "dir": "/srv/opentallas-scratch2/claude/OPS-LANE/restore-qct13-1217/qfd_dv_s8x_prog",
+            "job": "COUNTED qfd_dv_s8x_prog dq92 resign_ed QC-TYPES-13 export_view (OPS-LANE 12-17 exact .counted-view-1125 LEF, TT and FF restoration verified against 12-03 relay and archive SHA256SUMS)"
+          },
+          {
             "host": "intel2",
             "dir": "/srv/opentallas-scratch2/claude/qct13/views/qfd_dv_s8x_prog",
             "job": "COUNTED qfd_dv_s8x_prog dq92 resign_ed QC-TYPES-13 export_view"
           }
         ],
         "qfd_dv_s8x_btab": [
+          {
+            "host": "epyc8",
+            "dir": "/srv/opentallas-scratch2/claude/OPS-LANE/restore-qct13-1217/qfd_dv_s8x_btab",
+            "job": "COUNTED qfd_dv_s8x_btab dq92 resign_ed QC-TYPES-13 export_view (OPS-LANE 12-17 exact .counted-view-1125 LEF, TT and FF restoration verified against 12-03 relay and archive SHA256SUMS)"
+          },
           {
             "host": "intel2",
             "dir": "/srv/opentallas-scratch2/claude/qct13/views/qfd_dv_s8x_btab",
