@@ -2245,6 +2245,239 @@ def write_guard_exported(L, rows, hosts, push=True, git_dir=None):
     return len(shas)
 
 
+# ARCHIVED-BYTES 12-16 (COORD ruling): the delete guard released a counted database when its sha was in exported_records.txt, i.e. when it was an INDEX
+# row.  674 of the 905 counted shas (12-16) were rows of status RTX-FULL-AGI-META only: AGIdock holds the meta, the DB was to be at rtx-pro (rtx_db column)
+# and none of those 674 files exists any more.  The guard now reads archived_dbs.txt instead: a sha is listed only when an archive copy of its bytes was
+# SEEN: the file exists, has the INDEX size and the INDEX sha256.  AGIdock copies (db column) are verified from the hub over the AGIdock key, rtx-pro copies
+# (rtx_db column) by rtx-pro itself (the hub has no route to it): rtx-pull hashes them and sends rtx_verified_dbs.txt to the hub.  Both sides cache the
+# sha by (path, size, mtime_ns) and re-hash an entry older than ARCHIVE_REVERIFY_H; a file not hashed yet (per-run budget) is simply not listed.  When
+# either source cannot be read (AGIdock verification fails, rtx-pro report missing, malformed or older than RTX_REPORT_MAX_AGE_H) the list is written
+# '# archived-bytes-UNVERIFIED' with no rows, and the guard releases nothing.  exported_records.txt (signed-record export) is unchanged.
+INDEX_COLS = 12               # die element kind record db rtx_db size sha256 pack meta status src
+ARCHIVE_REVERIFY_S = float(os.environ.get('OT_ARCHIVE_REVERIFY_H', 168)) * 3600
+ARCHIVE_VERIFY_BUDGET_S = float(os.environ.get('OT_ARCHIVE_VERIFY_BUDGET_S', 120))     # AGIdock hashing per drain (the cache carries it over)
+RTX_VERIFY_BUDGET_S = float(os.environ.get('OT_RTX_VERIFY_BUDGET_S', 600))             # rtx-pro hashing per rtx-pull
+RTX_REPORT_MAX_AGE_H = float(os.environ.get('OT_RTX_REPORT_MAX_AGE_H', 12))
+AGI_VERIFY_CACHE = '~/.local/state/ot-archive-verify/sha_cache.json'
+ARCHIVED_HEADER = '# archived-bytes-verified'
+ARCHIVED_UNVERIFIED = '# archived-bytes-UNVERIFIED'
+RTX_REPORT_HEADER = '# rtx-bytes-verified'
+SHA64 = re.compile(r'[0-9a-f]{64}')
+
+
+def verify_bytes(items, cache_path, budget_s, reverify_s, now=None):
+    """items [[path, size, sha256], ...] -> [[status, verified_epoch], ...] in the same order; status ok (exists, size and sha256 equal), missing (absent,
+    not a regular file, unreadable), size, sha (size equal, content differs) or pending (not hashed within budget_s).  The sha is cached per
+    (path, size, mtime_ns) and re-hashed when older than reverify_s.  Self-contained (stdlib only): shipped to AGIdock as source by agidock_verify."""
+    import hashlib, json, os, stat, time
+    now = time.time() if now is None else now
+    t0 = time.time()
+    try:
+        cache = json.load(open(cache_path))
+    except (OSError, ValueError):
+        cache = {}
+    if not isinstance(cache, dict):
+        cache = {}
+    keep, out = {}, []
+    for path, size, want in items:
+        try:
+            st = os.lstat(path)
+        except OSError:
+            out.append(['missing', None])
+            continue
+        if not stat.S_ISREG(st.st_mode):
+            out.append(['missing', None])
+            continue
+        if st.st_size != int(size):
+            out.append(['size', None])
+            continue
+        key = '%s|%d|%d' % (path, st.st_size, st.st_mtime_ns)
+        c = cache.get(key)
+        if not (isinstance(c, list) and len(c) == 2 and isinstance(c[0], str) and isinstance(c[1], (int, float)) and 0 <= now - c[1] <= reverify_s):
+            if time.time() - t0 > budget_s:
+                out.append(['pending', None])
+                continue
+            h = hashlib.sha256()
+            try:
+                with open(path, 'rb') as f:
+                    for b in iter(lambda: f.read(8 << 20), b''):
+                        h.update(b)
+            except OSError:
+                out.append(['missing', None])
+                continue
+            c = [h.hexdigest(), now]
+        keep[key] = c
+        out.append(['ok' if c[0] == want else 'sha', c[1]])
+    try:
+        os.makedirs(os.path.dirname(cache_path), exist_ok=True)
+        tmp = '%s.tmp%d' % (cache_path, os.getpid())
+        with open(tmp, 'w') as f:
+            json.dump(keep, f)
+        os.replace(tmp, cache_path)
+    except OSError:
+        pass
+    return out
+
+
+AGI_VERIFY_DRIVER = '''
+import json, os, sys
+d = json.load(sys.stdin)
+json.dump(verify_bytes(d["items"], os.path.expanduser(d["cache"]), d["budget"], d["reverify"]), sys.stdout)
+'''
+
+
+def agidock_verify(items, budget_s=None, runner=None):
+    """verify_bytes on AGIdock (archive copies in the INDEX db column); raises when AGIdock cannot be reached or answers anything but one result per item"""
+    budget_s = ARCHIVE_VERIFY_BUDGET_S if budget_s is None else budget_s
+    script = inspect.getsource(verify_bytes) + AGI_VERIFY_DRIVER
+    payload = json.dumps(dict(items=items, cache=AGI_VERIFY_CACHE, budget=budget_s, reverify=ARCHIVE_REVERIFY_S))
+    r = (runner or agi)('python3 -I -c %s' % shlex.quote(script), input=payload, timeout=budget_s + 900)
+    if r.returncode:
+        raise RuntimeError('AGIdock byte verification rc %d: %s' % (r.returncode, (r.stderr or '')[-200:]))
+    res = json.loads(r.stdout)
+    if not isinstance(res, list) or len(res) != len(items) or not all(isinstance(x, list) and len(x) == 2 for x in res):
+        raise RuntimeError('AGIdock byte verification: malformed answer')
+    return res
+
+
+def index_db_items(rows, column, root):
+    """-> [(path, size, sha256)] of well-formed INDEX rows whose `column` (4 db, 5 rtx_db) is a *.odb under root (garbled rows, other paths, the NO-DB
+    rows whose rtx_db is their signoff.json: none)"""
+    out = []
+    for c in rows:
+        if len(c) != INDEX_COLS or not SHA64.fullmatch(c[7]) or not c[6].isdigit():
+            continue
+        p = c[column]
+        if p.startswith(root.rstrip('/') + '/') and p.endswith('.odb') and '/../' not in p and '/./' not in p:
+            out.append((p, int(c[6]), c[7]))
+    return out
+
+
+def rtx_verified_report(root=None, cache_path=None, budget_s=None, now=None):
+    """rtx-pro side: hash every rtx_db file of the local INDEX -> report text for the hub ('# rtx-bytes-verified <epoch> ...', then <sha256>\\t<path>\\t
+    <size>\\t<verified epoch> per verified file), or None when the local INDEX is unreadable (the hub copy then goes stale: the guard releases nothing)"""
+    root = root or RTX_ROOT
+    now = time.time() if now is None else now
+    try:
+        lines = open(os.path.join(root, 'INDEX.tsv')).read().splitlines()
+    except OSError:
+        return None
+    items = sorted(set(index_db_items([l.split('\t') for l in lines[1:]], 5, root)))
+    res = verify_bytes([list(x) for x in items], cache_path or os.path.join(STATE, 'rtx_verify_cache.json'),
+                       RTX_VERIFY_BUDGET_S if budget_s is None else budget_s, ARCHIVE_REVERIFY_S, now=now)
+    ok = [(it, r) for it, r in zip(items, res) if r[0] == 'ok']
+    head = '%s %d root=%s files=%d %s\n' % (RTX_REPORT_HEADER, now, root, len(items),
+                                                ' '.join('%s=%d' % kv for kv in sorted(collections.Counter(r[0] for r in res).items())))
+    return head + ''.join('%s\t%s\t%d\t%d\n' % (it[2], it[0], it[1], r[1]) for it, r in ok)
+
+
+def read_rtx_report(path, now=None):
+    """-> ({(sha, path, size): verified_epoch}, None) or (None, reason) when the rtx-pro report is missing, malformed or older than RTX_REPORT_MAX_AGE_H"""
+    now = time.time() if now is None else now
+    try:
+        with open(path) as f:
+            m = re.match(re.escape(RTX_REPORT_HEADER) + r' (\d+) ', f.readline())
+            if not m:
+                return None, 'rtx-pro byte report has no %r header' % RTX_REPORT_HEADER
+            age = now - int(m.group(1))
+            if age > RTX_REPORT_MAX_AGE_H * 3600 or age < -600:
+                return None, 'rtx-pro byte report is %.1f h old (bound %g h)' % (age / 3600, RTX_REPORT_MAX_AGE_H)
+            out = {}
+            for ln in f:
+                a = ln.rstrip('\n').split('\t')
+                if len(a) == 4 and SHA64.fullmatch(a[0]) and a[2].isdigit() and a[3].isdigit():
+                    out[(a[0], a[1], int(a[2]))] = int(a[3])
+            return out, None
+    except OSError as e:
+        return None, 'rtx-pro byte report unreadable: %s' % (e.strerror or e)
+
+
+def build_guard_archived(rows, verify_agi=None, rtx_report=None, counted=(), now=None):
+    """-> text of archived_dbs.txt.  rows: the AGIdock INDEX this drain read.  A sha is listed once per verified copy: AGIdock (db column, verified now by
+    verify_agi) or rtx-pro (rtx_db column, listed in the rtx-pro report with the very (sha, path, size) of an INDEX row).  An exception from verify_agi or
+    an untrusted rtx-pro report -> '# archived-bytes-UNVERIFIED <epoch> <reason>' and no row.  Counted shas are verified first (budget)."""
+    now = time.time() if now is None else now
+    agi_items = sorted(set(index_db_items(rows, 4, AGI_ROOT)), key=lambda x: (x[2] not in counted, x))
+    rtx_rows = set((sha, p, size) for p, size, sha in index_db_items(rows, 5, RTX_ROOT))
+
+    def unverified(why):
+        return '%s %d %s\n' % (ARCHIVED_UNVERIFIED, now, re.sub(r'\s+', ' ', why)[:300])
+    try:
+        res = (verify_agi or agidock_verify)([list(x) for x in agi_items])
+        if len(res) != len(agi_items):
+            raise RuntimeError('%d answers for %d files' % (len(res), len(agi_items)))
+    except Exception as e:      # noqa: BLE001 -- any failure: nothing is verified
+        return unverified('AGIdock byte verification failed: %s' % e)
+    rtx, why = read_rtx_report(rtx_report or os.path.join(STATE, 'rtx_verified_dbs.txt'), now=now)
+    if rtx is None:
+        return unverified(why)
+    lines = ['%s\tagidock\t%s\t%d\t%d\n' % (sha, p, size, r[1]) for (p, size, sha), r in zip(agi_items, res) if r[0] == 'ok']
+    lines += ['%s\trtx-pro\t%s\t%d\t%d\n' % (k[0], k[1], k[2], v) for k, v in sorted(rtx.items()) if k in rtx_rows]
+    st = collections.Counter(r[0] for r in res)
+    head = '%s %d agidock=%d/%d rtx-pro=%d/%d counted_listed=%d (agidock %s)\n' % (
+        ARCHIVED_HEADER, now, st['ok'], len(agi_items), sum(1 for k in rtx if k in rtx_rows), len(rtx_rows),
+        len({l.split('\t')[0] for l in lines} & set(counted)), ' '.join('%s=%d' % kv for kv in sorted(st.items())))
+    return head + ''.join(sorted(lines))
+
+
+def push_guard_file(out, name, hosts):
+    """copy a guard list to every build host's ~/.local/state/ot-delete-guard/<name> (scp to .new, then mv)"""
+    for h in hosts:
+        try:
+            subprocess.run(['scp', '-q', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20', '-o', 'ControlPath=none', out,
+                            '%s:.local/state/ot-delete-guard/%s.new' % (h, name)], timeout=120, capture_output=True)
+            subprocess.run(SSH + [h, 'mv -f ~/.local/state/ot-delete-guard/%s.new ~/.local/state/ot-delete-guard/%s' % (name, name)],
+                           timeout=120, capture_output=True)
+        except Exception as e:
+            say('guard %s push %s: %s' % (name, h, e))
+
+
+def write_guard_archived(rows, hosts, push=True, verify_agi=None, now=None):
+    """hub, every drain: archived_dbs.txt (build_guard_archived) -> ~/.local/state/ot-delete-guard and every build host.  -> its header line, or None
+    when another run holds archive_verify.lock (e.g. a manual `verify-archive --budget-s N` warm-up): the list stays as it was."""
+    d = os.path.join(HOME, '.local/state/ot-delete-guard')
+    os.makedirs(d, exist_ok=True)
+    os.makedirs(STATE, exist_ok=True)
+    with open(os.path.join(STATE, 'archive_verify.lock'), 'a') as lk:
+        try:
+            fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            return None
+        counted = set()
+        try:
+            counted = {l.split('\t')[0] for l in open(os.path.join(d, 'counted_dbs.txt')) if SHA64.match(l)}
+        except OSError:
+            pass
+        text = build_guard_archived(rows, verify_agi=verify_agi, counted=counted, now=now)
+        out = os.path.join(d, 'archived_dbs.txt')
+        with open(out + '.tmp', 'w') as f:
+            f.write(text)
+        os.replace(out + '.tmp', out)
+    head = text.split('\n', 1)[0]
+    if not text.startswith(ARCHIVED_HEADER + ' '):
+        say('ALERT guard archived list NOT verified (every counted database stays undeletable): %s' % head[:300])
+    if push:
+        push_guard_file(out, 'archived_dbs.txt', hosts)
+    return head
+
+
+def send_rtx_verified(hub, report=None):
+    """rtx-pro, each rtx-pull before the pulls: rtx_verified_report -> the hub's rtx_verified_dbs.txt (no report, or a failed send, leaves the hub copy to
+    age out: the guard then releases nothing).  -> True when sent"""
+    try:
+        text = report if report is not None else rtx_verified_report()
+        if text is None:
+            say('rtx byte report: local INDEX unreadable, nothing sent')
+            return False
+        subprocess.run(SSH + [hub, 'cat > .local/state/ot-auto-export/rtx_verified_dbs.txt.new && mv -f .local/state/ot-auto-export/rtx_verified_dbs.txt.new .local/state/ot-auto-export/rtx_verified_dbs.txt'],
+                       input=text, text=True, timeout=300, check=True)
+        say('rtx byte report sent: %s' % text.split('\n', 1)[0])
+        return True
+    except Exception as e:      # noqa: BLE001 -- never stops the pull
+        say('rtx byte report: %s' % e)
+        return False
+
+
 def unreadable(files, hs):
     """-> '' or 'path: reason' of the first record file the host could not hash (probe value [None, reason])"""
     for d, f in files:
@@ -2333,6 +2566,11 @@ def drain(a):
         write_guard_exported(L, rows, HOSTS)
     except Exception as e:
         say('guard exported list: %s' % e)
+    try:          # ARCHIVED-BYTES 12-16: the counted-db guard's release list (verified archive bytes only)
+        if not getattr(a, 'list_only', False):
+            write_guard_archived(rows, HOSTS)
+    except Exception as e:      # noqa: BLE001 -- the hosts' copy then ages out and the guard releases nothing
+        say('guard archived list: %s' % e)
     if a.evidence:
         evidence_backfill(L, a.budget_s)
         return 0
@@ -2686,6 +2924,7 @@ def rtx_pull(a):
             say('pending routed LEC refresh deferred', exc)
     if getattr(a, 'refresh_lec_only', False):
         return 0
+    send_rtx_verified(a.hub)
     make_room()
     reports = []
     er = subprocess.run(SSH + [a.hub, 'cat .local/state/ot-auto-export/evidence_rtx.json'], capture_output=True, text=True, timeout=120)
@@ -2865,7 +3104,14 @@ def main(argv=None):
     r.add_argument('--record', help='exact signoff digest for a targeted pending evidence refresh')
     sub.add_parser('refresh-pending-lec', help=argparse.SUPPRESS)
     sub.add_parser('view-packs', help='cut + publish the queued routed-layout packs (started by the drain)')
+    v = sub.add_parser('verify-archive', help='hub: rebuild + push archived_dbs.txt now (warm-up: --budget-s N hashes AGIdock copies for N s)')
+    v.add_argument('--budget-s', type=float, default=ARCHIVE_VERIFY_BUDGET_S)
+    v.add_argument('--no-push', action='store_true')
     a = ap.parse_args(argv)
+    if a.cmd == 'verify-archive':
+        head = write_guard_archived(agi_index(), HOSTS, push=not a.no_push, verify_agi=lambda items: agidock_verify(items, a.budget_s))
+        print(head or 'another verification holds archive_verify.lock: nothing written')
+        return 0 if head and head.startswith(ARCHIVED_HEADER + ' ') else 1
     if a.cmd == 'refresh-pending-lec':
         print(refresh_pending_lec(json.load(sys.stdin)))
         return 0
