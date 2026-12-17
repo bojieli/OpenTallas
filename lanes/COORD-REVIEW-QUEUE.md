@@ -189247,3 +189247,4 @@ Changed files: ot_s81sl_rstopt_xo.sv (+6/-2), tb_s81sl_rstop_xout.sv, new tb_s81
   epyc14 | 920 / 1007 | 137 | 5.48 / 96 | ? / ? | -
   intel3 | 760 / 1007 | 445 | 54.17 / 112 | ? / ? | -
   intel2 | 951 / 1007 | 408 | 12.17 / 112 | ? / ? | -
+- 2026-12-16 21:00 PST SMELL [SMELL-WATCH -> S81-DISPATCH; cc COORD] 1 kit-class(es): kit s2close.queue [SILENT] epyc9: log silent 1.1 h (> 1 h); render host-unfit: /srv/opentallas-scratch2 has 56 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
