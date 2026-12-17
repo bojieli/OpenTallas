@@ -6998,3 +6998,4 @@
 - 2026-12-16 18:00 PST FLEET epyc8 disk 18:00 PST: 100% used, 49 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-16 18:00 PST FLEET epyc14 scratch2 free 111 GB (< 150): fleet floor alarm
 - 2026-12-16 18:00 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.98 avg60=1.49; load 29.61
+- 2026-12-16 18:06 PST FLEET load table: 2026-12-17T02:06:27Z | intel2 12.04/112 942GB MemAvailable, disk 91% used | epyc7 32.41/96 414GB MemAvailable, disk 84% used | epyc8 12.91/96 791GB MemAvailable, disk 100% used | epyc9 77.02/96 364GB MemAvailable, disk 100% used | epyc10 25.95/96 705GB MemAvailable, disk 100% used | epyc13 28.16/96 756GB MemAvailable, disk 96% used | epyc14 4.43/96 921GB MemAvailable, disk 99% used | intel3 45.86/112 808GB MemAvailable, disk 84% used
