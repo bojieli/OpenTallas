@@ -5426,3 +5426,5 @@ COORD asked me to propose clearing `/srv/opentallas-scratch2/claude/.push-tmp` o
 4. Decide what to do about pid 4083518.
 I will not delete anything under .push-tmp myself. If you want me to run step 1 under those guards, say so here.
 - OPS-LANE 17:51 PST trend: epyc10 scratch2 41766 MB (floor 50 GB), epyc14 scratch2 115844 MB (floor 150 GB).
+- OPS-LANE 17:54 PST trend: intel3 scratch2 581937 MB.
+- OPS-LANE 17:56 PST trend: epyc10 scratch2 41450 MB (floor 50 GB), epyc14 scratch2 114240 MB (floor 150 GB).
