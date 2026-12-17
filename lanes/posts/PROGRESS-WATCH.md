@@ -1240,3 +1240,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-16 12:21 PST ALERT NO-PROGRESS qwen_compute: 6 eligible rows, 0 KIT-WAVE LAUNCH for 110 min (last 10:31) and 0 private-spec launches for 60 min (last none in window); 81 hold(s): 0 without eta, 68 overdue, next eta 12-31 12:00; NO-LAUNCH x15
 - 2026-12-16 14:12 PST ALERT NO-ADVANCE qwen_compute: 2 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (sle_ctl__cla4f6f12f x6@place, glue x2@place)
 - 2026-12-16 16:02 PST ALERT NO-ADVANCE qwen_compute: 2 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (glue x6@place, sle_ctl__cla4f6f12f x5@place)
+- 2026-12-17 01:55 PST ALERT NO-PROGRESS s81_head: 6 eligible rows, 0 KIT-WAVE LAUNCH for >24 h (last none in window) and 0 private-spec launches for 60 min (last none in window); NO-LAUNCH x25
