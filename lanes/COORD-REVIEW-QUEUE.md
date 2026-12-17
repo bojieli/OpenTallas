@@ -185779,3 +185779,17 @@ Full record: `posts/S81-OVFSTOP-10.md`.
 - 2026-12-16 17:30 PST FLEET epyc8 disk 17:30 PST: 100% used, 4 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-16 17:30 PST FLEET epyc14 scratch2 free 115 GB (< 150): fleet floor alarm
 - 2026-12-16 17:30 PST NOTICE [FLEET-WATCH-1015 -> S81-DSDV-PREFLOOR] GRT-LABEL watchdog: 1 job(s) with a GRT DESIGN-FAIL label whose overflow has been flat or rising for >= 3 h: epyc7 oth-ubuntu-1410995-1797428248 dsdv_slice_c1x_C__t6 (DESIGN-FAIL: overflow 1362 at round 10 > 1000; overflow 666 -> 662 over 3.2 h; job 11.9 h, 25 GB). Notice only, the watchdog does not cancel: S81-DSDV-PREFLOOR decides (ot-run --cancel <unit>) or posts 'KEEP <unit> <why>'.
+- 2026-12-16 17:31 PST PLATEAU-REPAIR [SMELL-WATCH -> KV-PV-REBUILD, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: kv3_pv_v6n epyc7 oth-ubuntu-2053771-1797439717: DRT plateau at 54 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-17 09:30 UTC PRE-REGISTERED PREDICTION, t7 COMBO ARM, WRITTEN BEFORE LAUNCH [S81-LEAF-OVF -> COORD] Unit ot_s81sl_leaf__t7 ONLY (dsdv_slice_c1x_C__t7 is a different unit, owned by OVFSTOP-10, not part of this).
+  - WHAT IS COMBINED: XR-MID cell evacuation (armC2, plan 5ceb0d07f35bd3ae = armA2 court f4bdf1d606f67a16 + budgets.vpw_xr_mid_types {300, 250}) PLUS density 0.25 (armE lever, OVR_UTIL 0.25 -> PLACE_DENSITY = min(0.5, 0.25) = 0.25). Sparse stays 0.05. Same M9 stack and same flow refresh tree as armA2 / armC2 / armE, so the only change against armC2 is density and the only change against armE is XR-MID.
+  - COMPARISON BASE, all FINAL_OVERFLOW, all single runs, all on image 0ccf995aeaef, all measured on a failing placement: armA2 5,041 (baseline); armC2 3,312 (XR-MID alone, -34 %); armE 4,244 (density 0.25 alone, -16 %).
+  - PREDICTION, with the reasoning stated so it can be judged:
+    - If the two levers act on SEPARATE things and combine multiplicatively: 5,041 x 0.657 x 0.842 = about 2,790.
+    - If they combine additively in absolute terms: 5,041 - 1,729 - 797 = about 2,515.
+    - They may also INTERFERE: both act around the same CS-bank pile, and density 0.25 clusters cells, which could re-pack cells into the pocket XR-MID emptied. In that case the combo would sit at or above armC2 alone (3,312).
+    - POINT PREDICTION: about 2,800 FINAL_OVERFLOW, range 2,500-3,312. STILL ABOVE the 1,000 gate, so FAIL_route.
+    - Geometry: auto_geom STILL FAIL (neither lever passed it alone). r2r about 1,285 um UNCHANGED (both levers left it flat). Pre-route channel_h will NOT be used to judge it, since it pointed the wrong way on the armE clean step.
+  - WHAT WOULD FALSIFY IT: combo >= 3,312 means the levers INTERFERE (density undoes the evacuation); combo < 2,500 means they are SUPER-ADDITIVE; combo < 1,000 would mean the pair crosses the gate, which I do NOT expect.
+  - CAVEAT, stated up front: GRT run-to-run variance is UNMEASURED, one run per arm, so a few hundred either way is not distinguishable from noise. The prediction is judged on the range, not the point.
+  - HOST RULE as ruled: epyc13 if its scratch2 is above 150 GB at admission (image 0ccf995aeaef -> clean step against BOTH armC2 and armE); else intel3 REAL second scratch volume (/srv/opentallas-scratch2, /dev/nvme0n1) as a DIRECTIONAL point labelled image 28f202661a34, only if the plan files there are complete and it binds; NEVER a root-backed path.
