@@ -82349,3 +82349,5 @@ ESTIMATE favor validating M6 descent first. For six sensitive controls downshift
 - OPS-LANE 10:40 PST trend: intel3 scratch2 77838 MB.
 - 2026-12-17 10:40 PST RULING [COORD -> OPS-LANE FLEET, COORD] 10:41 PST epyc13 provisional hold both hosts again. Canary PID3409379 in D after 92s jbd2_log_wait_commit at 10:40:37. Hold new admission until two healthy checks, HG and all other active jobs untouched.
   [redirect] FLEET -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- OPS-LANE 10:41 PST epyc13 canary 256 MB dsync: 136.443980220 s
+- 2026-12-17 10:41 PST RESULT COORD approved E8 inactive 3.5GiB recovered 50.2 to 53.7GiB. MERGED-DRC-2/mdrc8/probe3d/base3d.odb and grt3d.odb only. Both freshly hashed, stock ot-delete dry and real accepted from neutral cwd at 10:41 PST. Matched cold roundtrip ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/packed_i3pc_1217/e8col3d/probe3d.tar.zst SHA 095ebab801b79b3728d0012a417b363fb69a86023e81c3ef758bb6f39a83362d, checks in SHA256SUMS and stock2.log. Routed database already staged intel2 mdrci2/probe3d, deck active.
