@@ -13,7 +13,7 @@ CL = SN.CL
 
 def _rtl(d, mod, defaults):
     d.mkdir(parents=True, exist_ok=True)
-    decl = ", ".join(f"parameter [19:0] LF_CS_{x} = {defaults.get(x, "20'h0")}" for x in CL)
+    decl = ", ".join(f"parameter [19:0] LF_CS_{x} = {defaults.get(x, '''20'h0''')}" for x in CL)
     (d / f"{mod}.sv").write_text(f"module {mod} #({decl}) (input wire clk);  // c\nendmodule\n")
     return d
 

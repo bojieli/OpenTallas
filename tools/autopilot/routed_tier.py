@@ -18,7 +18,12 @@ An indexed Stage 1 receipt may have separate native timing. Each row in lanes/ST
 ODB SHA and Stage 2 receipt SHA in that order. The unchanged native Stage 2 JSON is lanes/stage2_timing/<receipt SHA>.json.
 The separate timing receipt must use the 833 ps period, 60 ps setup and 25 ps hold in its golden SDC and applied policy for timing credit.
 
-    python3 routed_tier.py [--index <agidock_archive_index.json>] [--coord ~/coord] [--cache <release cache>] [--write-tsv F] [--write-json F]
+    python3 routed_tier.py [--index <agidock_archive_index.json>] [--cache <release cache>] [--write-tsv F] [--write-json F]
+
+PUBLISH-PATH-TRUTH 12-16: do NOT pass --coord ~/coord.  With no --coord the ledgers AND the outputs
+resolve the one absolute hub path (hub_coord.HUB_COORD) and the run refuses anywhere else; ~/coord is
+the hub only on intel2.  --rate-row calls stage1_tally.write(), so this is a publish path too.  Set
+COUNT_COORD for a test or a deliberate dry run.
 """
 import base64
 import gzip
@@ -37,6 +42,7 @@ sys.path.insert(0, str(HERE))
 for _p in (HERE.parent / "explorer" / "tools", HERE.parent / "fleet"):
     sys.path.insert(0, str(_p))
 import record_meta  # noqa: E402  (stdlib only; the explorer reads the same extractor)
+import hub_coord  # noqa: E402  (PUBLISH-PATH-TRUTH 12-16: one absolute hub path for ledgers and outputs)
 
 SO, RT1, RD, RT, NONE = "SIGNED-OFF", "ROUTED", "ROUTED+DRC", "ROUTED+TIMING", "NOT-ROUTED"
 CLEAN, OPEN, NOT_ROUTED = SO, RT1, NONE      # tier labels kept under the old names for callers
@@ -84,7 +90,7 @@ def pin_sweep(lanes):
 def load_sidecars(coord):
     """lanes/SHORT-SCAN.tsv   db sha256 <tab> shorts <tab> source        (a scan of exactly that database, EXTRACTED)
        lanes/PWR-PRECHECK.tsv db sha256 <tab> POWERED|UNPOWERED <tab> source   (static pre-launch check, ESTIMATE)"""
-    lanes = Path(coord) / "lanes"
+    lanes = hub_coord.lanes(coord)
     scans = {}
     for f in sidecar(lanes / "SHORT-SCAN.tsv", 3):
         if HEX64.match(f[0]) and not (f[0] in scans and nonzero(scans[f[0]][1])):     # R22: a non-zero row sticks
@@ -99,7 +105,7 @@ def load_sidecars(coord):
 def merged_column(coord, rid, db):
     """latest decisive merged-DRC verdict of this record / database (informational), or None"""
     last = None
-    for f in sidecar(Path(coord) / "lanes" / "MERGED-DRC.tsv", 6):
+    for f in sidecar(hub_coord.lanes(coord) / "MERGED-DRC.tsv", 6):
         if f[5] in ("PASS", "FAIL", "LANDING-FAIL") and (f[0] == rid or f[1] == db or (db and f[0] == db)):
             last = f[5]
     return last
@@ -354,7 +360,7 @@ def known_short_ids(coord):
     such a parent.  Other geometry holds (a spacing violation) are not shorts: stage 1 allows router DRC."""
     import merged_drc_gate as MG
     recs, odbs = set(), set()
-    for f in sidecar(Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv", 3):
+    for f in sidecar(hub_coord.lanes(coord) / "COUNT-DO-NOT-COUNT.tsv", 3):
         if f[1].strip() == "HOLD" and f[2].lstrip().startswith("KNOWN-DEFECT[C-CHILD-CORE-SHORT]"):
             r, o = MG.hold_ids(f[2])
             recs |= r
@@ -372,7 +378,7 @@ def known_hold_paths(coord):
     """-> path keys ('host:dir/' or 'INDEX:die/element/') of the HOLD rows of the NEVER_ROUTED classes.  12-08: such a row names no id, so
     known_short_ids never saw it (cbf_q01 unpowered macros stayed at stage 1)."""
     out = set()
-    for f in sidecar(Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv", 3):
+    for f in sidecar(hub_coord.lanes(coord) / "COUNT-DO-NOT-COUNT.tsv", 3):
         key = f[0].strip()
         host, _, rest = key.partition(":")
         if f[1].strip() == "HOLD" and host not in ("db", "RECORD") and rest.strip("/") and f[2].lstrip().startswith(NEVER_ROUTED_HOLDS):
@@ -934,7 +940,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
         judged = Path(tmpd) / "index.json"
         judged.write_text(json.dumps(with_bodies(a, rows, bodies)))
         clean = {(r["die"], r["element"], r["record"], r["sha256"]) for r in CH.archived_index_rows(judged)}
-    lanes = Path(coord) / "lanes"
+    lanes = hub_coord.lanes(coord)
     scans, pwr = load_sidecars(coord)
     held = known_short_ids(coord)
     paths = known_hold_paths(coord)
@@ -1054,9 +1060,10 @@ def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser()
     state = Path.home() / ".local/state/fleet-viz"
-    ap.add_argument("--index", default=str(state / "agidock_archive_index.json"))
-    ap.add_argument("--cache", default=str(state / "release_tree_plan_cache.json"))
-    ap.add_argument("--coord", default=str(Path.home() / "coord"))
+    # PUBLISH-PATH-TRUTH 12-16: default=None, or an unpassed flag silently outranks the env var.
+    ap.add_argument("--index", default=None)
+    ap.add_argument("--cache", default=None, help="counter cache (default: $%s, else %s)" % (hub_coord.CACHE_ENV, state / "release_tree_plan_cache.json"))
+    ap.add_argument("--coord", default=None, help="coord tree to read ledgers from and write outputs to (default: $%s, else the hub %s)" % (hub_coord.COORD_ENV, hub_coord.HUB_COORD))
     ap.add_argument("--write-tsv")
     ap.add_argument("--write-json")
     ap.add_argument("--rate-row", metavar="STAMP", help="append the per-die four-count lines to <coord>/lanes/ROUTED-TIER-RATE.tsv (hourly hook)")
@@ -1064,12 +1071,21 @@ def main(argv=None):
     ap.add_argument("--record-cache", help="where verified record bodies are kept (default: tier_record_cache beside --index)")
     ap.add_argument("--no-tally", action="store_true", help="with --rate-row: do not refresh the per-type stage-1 tally")
     a = ap.parse_args(argv)
-    items = classify_all(a.index, a.coord, a.cache, a.record_cache or str(Path(a.index).parent / "tier_record_cache"))
+    coord = hub_coord.resolve(a.coord)                 # raises CoordError off the hub unless asked
+    cache = hub_coord.cache_path(a.cache, default=str(state / "release_tree_plan_cache.json"))
+    index = Path(a.index or os.environ.get("COUNT_INDEX") or (state / "agidock_archive_index.json"))
+    items = classify_all(index, coord, cache, a.record_cache or str(Path(index).parent / "tier_record_cache"))
     if a.write_tsv:
         Path(a.write_tsv).write_text(to_tsv(items))
     if a.rate_row:
+        # PUBLISH-PATH-TRUTH 12-16 (reviewer finding 2): gate BEFORE the row is appended.  This
+        # append used to run first and stage1_tally.write() refused afterwards, so a 28/1047 collapse
+        # produced a ROUTED-TIER-RATE row and only then declined to publish -- WRONG rather than
+        # ABSENT, which is the one failure mode this whole change exists to prevent.
+        for note in hub_coord.check_ledgers(coord):
+            print("routed_tier: %s" % note, file=sys.stderr)
         lines = rate_lines(items, a.rate_row)
-        p = Path(a.coord) / "lanes" / "ROUTED-TIER-RATE.tsv"
+        p = hub_coord.lanes(coord) / "ROUTED-TIER-RATE.tsv"
         old = p.read_text() if p.exists() else ""
         if not any(ln.startswith(a.rate_row[:13]) and lines[0].split(" ", 2)[2:] == ln.split(" ", 2)[2:] for ln in old.splitlines()):
             with open(p, "a") as f:
@@ -1077,7 +1093,9 @@ def main(argv=None):
         if not a.no_tally:
             try:     # S1-TALLY 12-06: the per-type stage-1 tally follows the hourly tier row; reporting only
                 import stage1_tally
-                stage1_tally.write(items, a.cache, a.coord, a.rate_row)
+                stage1_tally.write(items, cache, coord, a.rate_row)
+            except hub_coord.CoordError:    # PUBLISH-PATH-TRUTH 12-16: a refusal to publish is not a
+                raise                       # thing to swallow as "skipped" -- it must stop the run
             except Exception as e:  # noqa: BLE001
                 print("stage1 tally skipped: %s: %s" % (type(e).__name__, e), file=sys.stderr)
     if a.write_unverified:

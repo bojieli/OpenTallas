@@ -6,6 +6,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import hub_coord
+from test_stage1_tally import seed_required_ledgers
 import routed_tier as T
 
 H = "a" * 64
@@ -230,7 +232,8 @@ def test_rate_lines_keep_the_four_counts_apart():
 
 
 def test_cli_rate_row_appends_once_per_identical_counts(tmp_path, monkeypatch):
-    (tmp_path / "lanes").mkdir()
+    seed_required_ledgers(tmp_path)
+    monkeypatch.setenv(hub_coord.NONHUB_ENV, "1")   # PUBLISH-PATH-TRUTH 12-16: a throwaway tree, said deliberately
     monkeypatch.setattr(T, "classify_all", lambda *a, **k: [c(rec(drc=0), clean=True)])
     for _ in range(2):
         assert T.main(["--coord", str(tmp_path), "--index", "x", "--cache", "y", "--rate-row", "2026-12-06 10:05"]) == 0
@@ -249,7 +252,7 @@ def test_merged_drc_is_stage_three_and_never_gates_routed_or_timing():
 
 
 def test_known_short_removes_every_routed_tier(tmp_path):
-    (tmp_path / "lanes").mkdir()
+    seed_required_ledgers(tmp_path)
     (tmp_path / "lanes" / "COUNT-DO-NOT-COUNT.tsv").write_text(
         "h:/d/\tHOLD\tKNOWN-DEFECT[C-CHILD-CORE-SHORT]: child core short (record %s)\n" % R[:12]
         + "h:/e/\tHOLD\tKNOWN-DEFECT[C-MERGED-DRC]: evidence hold (record %s)\n" % ("c" * 12))

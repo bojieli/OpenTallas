@@ -4996,6 +4996,11 @@ RULES = [
     ("FLOW", r"^gen_lint$", r"GEN_LINT FAIL abstract_via_obs",
      "generated view omits a cut layer its core has at a pin (GEN_LINT abstract_via_obs): re-form the abstract with --cuts "
      "from the core's AE_CUTS_ODB export; see abstract_exact_receipt.json / abstract_exact_cuts.log in the kit"),
+    # CFG7-NET1454 12-16 (S81-NOMOVER pv291547b4 SHORT.M5): the staged cfg7_seq_bfp abstract leaves the child's own net1454 M5
+    # segment unobstructed, so the parent clock route can short onto it; the fix is a re-GEN, never a hand edit of the kit LEF
+    ("FLOW", r"^gen_lint$", r"GEN_LINT FAIL cfg7_net1454_obs",
+     "cfg7_seq_bfp kit view leaves the child's net1454 M5 uncovered (GEN_LINT cfg7_net1454_obs): re-GEN on a source with the "
+     "clock_pin_access net1454 OBS step; do not hand-edit the staged LEF"),
     # KW-PROV-1 11-03: no routed abstract passed the plan-pin check and the plan has no contract for a child
     # KW-FIX-45 11-12 (COORD 23:55, 8 KV rows): prov_view.py crashed on FileNotFoundError for a pins table of the plan's
     # dkv98/vF tree that was a dangling symlink on the gen host (epyc8, epyc2).  A missing staged input is the host's, not

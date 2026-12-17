@@ -67,3 +67,26 @@ def test_flop_spelling_is_neutral_in_table(tmp_path):
     dly_latch_sites.install(tmp_path, row, "pv", "warn", {"segment": 1})
     f = (tmp_path / "dly_latch_sites.tsv").read_text().split("\t")
     assert f[2:4] == ["u_bound.u_pd1_x_sg0.q$_DFF_P_", "u_bound.u_pd1_x_sg1.q$_DFF_P_"]
+
+
+def test_validate_precedes_spread_hook(tmp_path):
+    """DLY-SEAT-CHECK: the seat validation runs before the expensive spread, then the place seating stays last."""
+    (tmp_path / "pre_cts.tcl").write_text("source /work/clock_taps.tcl\n")
+    (tmp_path / "face_flops_release.tcl").write_text("source /work/chain_even.tcl\nsource /work/dly_spread.tcl\n")
+    dly_latch_sites.install(tmp_path, example(), "pv", "warn", {"segment": 1})
+    lines = (tmp_path / "face_flops_release.tcl").read_text().splitlines()
+    assert lines == [
+        "source /work/chain_even.tcl",
+        "source /work/dly_latch_sites.tcl",
+        "ot_dly_site::validate /work/dly_latch_sites.tsv",
+        "source /work/dly_spread.tcl",
+        "source /work/dly_latch_sites.tcl",
+        "ot_dly_site::run place /work/dly_latch_sites.tsv",
+    ]
+
+
+def test_kit_without_table_has_no_validate():
+    """A kit without the opt-in table never gets the check: gen_phys only calls install for rows with dly_latch_sites."""
+    src = Path(__file__).with_name("gen_phys.py").read_text()
+    assert src.count("dly_latch_sites.install(") == 1
+    assert 'if "dly_latch_sites" in t:' in src
