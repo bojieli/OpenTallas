@@ -467,14 +467,75 @@ def pg_v4_bar(pdn):
     return re.sub(stock, lambda m: f"{m[0]} -fixed_vias {{{PG_V4_BAR}}}", pdn)
 
 
+LOW_STACK_ENV = "OT_ALLOW_LOW_STACK"                 # =1 together with a reason: the documented override of the M9 default (no tool sets it)
+LOW_STACK_REASON_ENV = "OT_ALLOW_LOW_STACK_REASON"
+CEILING_RECEIPT = "stack_ceiling.json"
+
+
+class StackCeilingRefused(ValueError):
+    """a routing ceiling the OWNER rule does not allow: M8 or lower without the override, M10 / M11 without the plan's listed exception"""
+
+
+def _layer_n(name):
+    m = re.fullmatch(r"M(\d+)", str(name or "").strip())
+    return int(m[1]) if m else 0
+
+
+def resolve(layer_budget, env, plan_known=True):
+    """LAYER-DEFAULT 12-17 (OWNER rule: the default routing stack is M1-M9, M1-M8 is never attempted, the only exception is M1-M11).
+    -> dict(wanted, max_layer, low_stack_reason, exception, asked).  No flag and no plan key = stack13 with MAX_ROUTING_LAYER M9.
+      - env OT_GEN_STACK13 = 0, OT_GEN_STACK13_MAX below M9, or plan layer_budget.stack_layers other than 13 (when set): a LOW stack.
+        Refused (StackCeilingRefused) unless env OT_ALLOW_LOW_STACK = 1 AND OT_ALLOW_LOW_STACK_REASON is non-blank; the reason is returned
+        as low_stack_reason for the kit receipt.  OT_GEN_STACK13 = 0 / stack_layers != 13 under the override = no stack13 patch (wanted False).
+      - OT_GEN_STACK13_MAX = M10 / M11: only when the plan lists layer_budget.stack_exception = {"max": that layer, "reason": non-blank}.
+        Listing the exception alone never raises the default.
+    plan_known=False: the plan's stack_exception is not at hand (a preflight on the env alone): M10 / M11 pass here and are judged where the plan is.
+    NOTE: M9 is a VERTICAL layer: lifting the cap from M7/M8 to M9 adds vertical capacity only (horizontal overflow needs wider channels /
+    a different placement)."""
+    lb, env = layer_budget or {}, env or {}
+    off = str(env.get("OT_GEN_STACK13", "")).strip() == "0"
+    mx = str(env.get("OT_GEN_STACK13_MAX") or "").strip() or DEFAULT_MAX
+    n = _layer_n(mx)
+    if not n:
+        raise StackCeilingRefused(f"stack13: OT_GEN_STACK13_MAX {mx!r} is not a layer name M<n>")
+    sl = lb.get("stack_layers")
+    plan_low = False
+    if sl not in (None, "", 0, "0"):
+        try:
+            plan_low = int(sl) != 13
+        except (TypeError, ValueError):
+            raise StackCeilingRefused(f"stack13: plan layer_budget.stack_layers {sl!r} is neither 13 nor unset: refused (the default stack is M1-M9)")
+    exc = lb.get("stack_exception")
+    if exc is not None and not (isinstance(exc, dict) and exc.get("max") in ("M10", "M11") and str(exc.get("reason") or "").strip()):
+        raise StackCeilingRefused(f"stack13: layer_budget.stack_exception must be {{\"max\": \"M10\"|\"M11\", \"reason\": <text>}}, got {exc!r}")
+    asked = [w for w, hit in (("OT_GEN_STACK13=0", off), (f"OT_GEN_STACK13_MAX={mx}", n < 9), (f"plan layer_budget.stack_layers={sl}", plan_low)) if hit]
+    low_reason = None
+    if asked:
+        reason = str(env.get(LOW_STACK_REASON_ENV, "")).strip()
+        if str(env.get(LOW_STACK_ENV, "")).strip() != "1" or not reason:
+            raise StackCeilingRefused(
+                f"stack13: {', '.join(asked)} asks for a routing ceiling below M9; the default routing stack is M1-M9 and M1-M8 is never attempted. "
+                f"Documented override only: {LOW_STACK_ENV}=1 with {LOW_STACK_REASON_ENV}=<reason> (logged into {CEILING_RECEIPT})")
+        low_reason = reason
+    if n > 11:
+        raise StackCeilingRefused(f"stack13: max layer {mx}: no block signal on M12 or above")
+    if n >= 10 and plan_known and not (isinstance(exc, dict) and exc.get("max") == mx):
+        raise StackCeilingRefused(f"stack13: OT_GEN_STACK13_MAX={mx} needs the plan's listed exception layer_budget.stack_exception = "
+                                  f"{{\"max\": \"{mx}\", \"reason\": ...}} (M1-M11 is the only exception to M1-M9)")
+    return dict(wanted=not (off or plan_low), max_layer=mx, low_stack_reason=low_reason, exception=exc if n >= 10 else None, asked=asked)
+
+
 def wanted(layer_budget, env):
-    """GRT-TOOLING: does this kit get the stack13 patch (signals M2-M9)?  env OT_GEN_STACK13 = 1 / 0 decides when set; otherwise the plan:
-    layer_budget.stack_layers == 13 (opt-in per plan, no global default).  NOTE: M9 is a VERTICAL layer: lifting the cap from M7/M8 to M9
-    adds vertical capacity only; it does not fix horizontal (H) overflow, which needs wider channels or a different placement."""
-    e = str(env.get("OT_GEN_STACK13", "")).strip()
-    if e in ("0", "1"):
-        return e == "1"
-    return int((layer_budget or {}).get("stack_layers") or 0) == 13
+    """does this kit get the stack13 patch (signals M2-M9)?  Yes by default (OWNER 12-17); resolve holds the refusals and the override"""
+    return resolve(layer_budget, env)["wanted"]
+
+
+def write_ceiling_receipt(kit, res, via):
+    """KIT/stack_ceiling.json: the routing ceiling this kit was generated with and, for a low stack, the override reason"""
+    rec = dict(max_layer=res["max_layer"] if res["wanted"] else None, stack13=bool(res["wanted"]), low_stack_reason=res["low_stack_reason"],
+               exception=res["exception"], asked_low=res["asked"], via=via, rule="default routing stack M1-M9; M1-M11 only as a listed exception")
+    Path(kit, CEILING_RECEIPT).write_text(json.dumps(rec, indent=1) + "\n")
+    return rec
 
 
 def patch(kit, taps, max_layer=DEFAULT_MAX, files=FILES, pins=None):

@@ -13,7 +13,9 @@ inert.  The wave runs this, from rt/current on the kit's host, right after gen:
     --runner: the kit's run script must carry the stack13 fixlef step (the abstract's M8+ OBS over the die pads is cut there).
   - the patch raises or any check fails: FAIL, exit 3.  A PATCHED kit that fails is restored to its pre-patch files (no half-patched kit).
     The wave fails the attempt with the reason: a kit that asked for stack13 never goes on as an M8 kit.
-  --plan-opt-in: the row did not set OT_GEN_STACK13; stack13 is applied only when the plan asks (stack13.wanted: layer_budget.stack_layers
+  LAYER-DEFAULT 12-17: the ceiling is stack13.resolve's: default M9 (--default-stack = the row set no OT_GEN_STACK13); below M9 / --stack-off only
+    with --low-stack-reason (logged into KIT/stack_ceiling.json), M10 / M11 only with the plan's layer_budget.stack_exception; else FAIL.
+  --plan-opt-in (legacy; no longer produced by the wave): the row did not set OT_GEN_STACK13; stack13 is applied only when the plan asks (stack13.wanted: layer_budget.stack_layers
     = 13), else NOTREQ (exit 0, nothing written).
 
 Every outcome but NOTREQ writes KIT/stack13_postgen.json {verdict, reason, ...}; one line 'STACK13_POSTGEN <verdict> ...' is printed.
@@ -189,25 +191,43 @@ def check_only(kit, plan=None, layer_budget=None, runner=None):
     return _write(kit, dict(out, verdict="PRESENT", reason="stack13 kit checked after the fact (check-only receipt); checks pass"))
 
 
-def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None, runner=None, plan_opt_in=False):
+def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None, runner=None, plan_opt_in=False,
+           default_stack=False, low_reason=None, stack_off=False):
     """-> {verdict: PRESENT | PATCHED | NOTREQ | FAIL | ERROR, reason, ...}.  taps / layer_budget: given (tests) or from the plan's type TN.
-    FAIL (a definite failed check) is written to the receipt; ERROR (transient: the check could not run) is not, so the next attempt retries."""
+    FAIL (a definite failed check) is written to the receipt; ERROR (transient: the check could not run) is not, so the next attempt retries.
+    LAYER-DEFAULT 12-17: the ceiling is judged by stack13.resolve (default M9; below M9 / OT_GEN_STACK13=0 / a plan stack_layers != 13 only with
+    low_reason = the OT_ALLOW_LOW_STACK_REASON text, stack_off = OT_GEN_STACK13=0; M10 / M11 only with the plan's stack_exception).  A refusal is a
+    definite FAIL.  default_stack: the row set no OT_GEN_STACK13 (the default stack applies).  KIT/stack_ceiling.json records the ceiling."""
     kit = Path(kit)
     if not (kit / "config.mk").is_file():
         return _error(f"no kit at {kit} (config.mk missing)")
     P = None
     try:
         import stack13
-        if taps is None or layer_budget is None or plan_opt_in:
+        if taps is None or layer_budget is None or plan_opt_in or default_stack:
             if not plan:
                 raise ValueError("no --plan: the plan's taps / layer budget cannot be read")
             P = _load_plan(plan)
             layer_budget = layer_budget if layer_budget is not None else (getattr(P, "layer_budget", None) or {})
-        if plan_opt_in and not stack13.wanted(layer_budget, {}):
-            return dict(verdict="NOTREQ", reason="OT_GEN_STACK13 unset and the plan does not set layer_budget.stack_layers = 13")
     except Exception as exc:
         return _error(f"plan unreadable: {type(exc).__name__}: {exc}")
-    via = "OT_GEN_STACK13=1" if not plan_opt_in else "plan layer_budget.stack_layers = 13"
+    renv = {"OT_GEN_STACK13_MAX": max_layer}
+    if stack_off:
+        renv["OT_GEN_STACK13"] = "0"
+    if low_reason:
+        renv.update({stack13.LOW_STACK_ENV: "1", stack13.LOW_STACK_REASON_ENV: low_reason})
+    try:
+        ceil = stack13.resolve(layer_budget, renv)
+    except stack13.StackCeilingRefused as exc:
+        return _write(kit, dict(verdict="FAIL", reason=f"routing ceiling refused (OWNER 12-17: default stack M1-M9): {exc}"))
+    try:
+        stack13.write_ceiling_receipt(kit, ceil, "stack13_postgen")
+    except OSError as exc:
+        return _error(f"{stack13.CEILING_RECEIPT} could not be written: {exc}")
+    if not ceil["wanted"]:
+        return dict(verdict="NOTREQ", reason=f"low stack by the documented override ({'; '.join(ceil['asked'])}): {ceil['low_stack_reason']}")
+    via = ("plan layer_budget.stack_layers = 13" if plan_opt_in else
+           "default stack M1-M9 (OWNER 12-17)" if default_stack else "OT_GEN_STACK13=1")
     if (kit / BACKUP).is_dir():                          # an earlier run died mid-patch or mid-check: back to its pristine copy first
         try:
             names0 = PATCH_FILES + tuple(sorted(p.name for p in stack13.FILES.glob("stack13.*")))
@@ -258,11 +278,15 @@ def main(argv=None):
     ap.add_argument("--type", dest="tn")
     ap.add_argument("--max-layer", default="M9")
     ap.add_argument("--runner")
-    ap.add_argument("--plan-opt-in", action="store_true")
+    ap.add_argument("--plan-opt-in", action="store_true", help="legacy: the row did not set OT_GEN_STACK13 (the plan decided)")
+    ap.add_argument("--default-stack", action="store_true", help="the row did not set OT_GEN_STACK13: the default stack M1-M9 applies (OWNER 12-17)")
+    ap.add_argument("--low-stack-reason", help="the row's OT_ALLOW_LOW_STACK_REASON (a ceiling below M9 is refused without it)")
+    ap.add_argument("--stack-off", action="store_true", help="the row set OT_GEN_STACK13=0 (a low stack: needs --low-stack-reason)")
     ap.add_argument("--check-only", action="store_true", help="a kit with stack13_kit.json: check and write the receipt, never patch")
     a = ap.parse_args(argv)
     r = (check_only(a.kit, a.plan, runner=a.runner) if a.check_only
-         else ensure(a.kit, a.plan, a.tn, a.max_layer, runner=a.runner, plan_opt_in=a.plan_opt_in))
+         else ensure(a.kit, a.plan, a.tn, a.max_layer, runner=a.runner, plan_opt_in=a.plan_opt_in,
+                  default_stack=a.default_stack, low_reason=a.low_stack_reason, stack_off=a.stack_off))
     keys = ("max_routing_layer", "die_reservation_removed", "clock_taps", "reset_pin_pads", "m9_cap_advisory", "runner_warning", "m9_reservation_note",
             "plan_note")
     print(f"STACK13_POSTGEN {r['verdict']} {a.kit}: {r['reason']}"

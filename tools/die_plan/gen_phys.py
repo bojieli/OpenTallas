@@ -11038,8 +11038,10 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         raise ValueError(f"type {tn}: hold stages do not see the sign-off SDC ({len(_hf)}): " + "; ".join(_hf[:4]))
     install_svc_site_pack(kd, P.name, tn)
     import stack13
-    if stack13.wanted(P.layer_budget, os.environ):   # OWNER 12-08: THE adopted stack (ASAP7 + 4), per kit at generation; GRT-TOOLING: or the plan says layer_budget.stack_layers = 13
-        stack13.patch(kd, stack13.taps_of(P, tn), os.environ.get("OT_GEN_STACK13_MAX", stack13.DEFAULT_MAX), pins=planned_pins)
+    _ceil = stack13.resolve(P.layer_budget, os.environ)   # LAYER-DEFAULT 12-17: default M1-M9; refuses a low stack / M10-M11 without the documented override / listed exception
+    stack13.write_ceiling_receipt(kd, _ceil, "gen_phys")
+    if _ceil["wanted"]:   # OWNER 12-08: THE adopted stack (ASAP7 + 4), per kit at generation (the default since 12-17)
+        stack13.patch(kd, stack13.taps_of(P, tn), _ceil["max_layer"], pins=planned_pins)
         if P.layer_budget.get("require_signal_m9"):
             import kit_m9_cap_check as _M9C
             _mf = _M9C.kit_findings(kd)

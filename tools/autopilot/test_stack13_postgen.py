@@ -100,6 +100,7 @@ def snap(k):
 def restored(k, before):
     after = snap(k)
     after.pop("stack13_postgen.json", None)
+    after.pop("stack_ceiling.json", None)
     return after == before and not (k / ".stack13_postgen_backup").exists()
 
 
@@ -133,7 +134,7 @@ def test_requested_max_layer_stack13_refuses_is_refused_and_restored(tmp_path):
     k = m8_kit(tmp_path)
     before = snap(k)
     ok, line = step({"gen_env": {"OT_GEN_STACK13": "1", "OT_GEN_STACK13_MAX": "M12"}}, k, plan(tmp_path), rt(tmp_path))
-    assert not ok and "STACK13_POSTGEN FAIL" in line and "M12 or above" in line and "kit restored" in line, line
+    assert not ok and "STACK13_POSTGEN FAIL" in line and "M12 or above" in line, line
     assert restored(k, before)
 
 
@@ -238,11 +239,14 @@ def test_a_present_kit_that_fails_a_check_is_refused(tmp_path):
 
 
 @pytest.mark.parametrize("env", [{}, {"OT_GEN_STACK13": "yes"}])
-def test_plan_opt_in_without_env_is_patched(tmp_path, env):
+def test_default_stack_without_env_is_patched(tmp_path, env):
+    """LAYER-DEFAULT 12-17: a row that sets no OT_GEN_STACK13 (e.g. a die_gen_env carrying only OT_GEN_M8_GRANT) gets M9 + the stack13 files,
+    whatever the plan says (the plan no longer opts in)"""
     k, calls = m8_kit(tmp_path), []
-    ok, line = step({"gen_env": env}, k, plan(tmp_path, stack_layers=13), rt(tmp_path), calls, run_sh=runner(tmp_path))
-    assert ok and line.startswith("STACK13_POSTGEN PATCHED") and "stack_layers = 13" in line, line
-    assert "--plan-opt-in" in calls[0] and "MAX_ROUTING_LAYER = M9" in (k / "config.mk").read_text()
+    ok, line = step({"gen_env": dict(env, OT_GEN_M8_GRANT="1")}, k, plan(tmp_path), rt(tmp_path), calls, run_sh=runner(tmp_path))
+    assert ok and line.startswith("STACK13_POSTGEN PATCHED") and "default stack M1-M9" in line, line
+    assert "--default-stack" in calls[0] and "--low-stack-reason" not in calls[0] and "MAX_ROUTING_LAYER = M9" in (k / "config.mk").read_text()
+    assert json.loads((k / "stack_ceiling.json").read_text())["max_layer"] == "M9"
 
 
 @pytest.mark.parametrize("value,hit", [('13', 0), ('"13"', 0), ('13.5', 1), ('130', 1), ('"13x"', 1), ('"M3-M7"', 1), ('9', 1)])
@@ -264,20 +268,48 @@ def test_the_plan_wants_check_reads_the_die_layer_budget(tmp_path, doc, rc):
     assert bash([])(KW.stack13_plan_wants_cmd(str(p)))[0] == 2
 
 
-@pytest.mark.parametrize("env,lb", [({}, {}), ({"OT_GEN_STACK13": ""}, {"stack_layers": 9}), ({"OT_GEN_STACK13_MAX": "M9"}, {}),
-                                    ({"OT_GEN_STACK13": "0"}, {"stack_layers": 13}), ({"OT_GEN_STACK13": "yes"}, {"stack_layers": 9})])
-def test_not_requested_is_unchanged(tmp_path, env, lb):
-    k, calls, probes = m8_kit(tmp_path), [], []
+LOWR = {"OT_ALLOW_LOW_STACK": "1", "OT_ALLOW_LOW_STACK_REASON": "fixture: owner-listed low stack"}
+
+
+@pytest.mark.parametrize("env", [{"OT_GEN_STACK13_MAX": "M8"}, {"OT_GEN_STACK13": "0"}, {"OT_GEN_STACK13": "1", "OT_GEN_STACK13_MAX": "M7"},
+                                 {"OT_GEN_STACK13_MAX": "M8", "OT_ALLOW_LOW_STACK": "1"}, {"OT_GEN_STACK13_MAX": "M8", "OT_ALLOW_LOW_STACK_REASON": "x"}])
+def test_a_low_ceiling_without_the_override_is_refused_and_the_kit_untouched(tmp_path, env):
+    k, calls = m8_kit(tmp_path), []
     before = snap(k)
-    assert step({"gen_env": env}, k, plan(tmp_path, **lb), rt(tmp_path), calls, probes) == (True, "")
+    ok, line = step({"gen_env": env}, k, plan(tmp_path), rt(tmp_path), calls)
+    assert not ok and line.startswith("STACK13_POSTGEN FAIL") and "OT_ALLOW_LOW_STACK" in line, line
     assert calls == [] and snap(k) == before
-    assert len(probes) == (0 if env.get("OT_GEN_STACK13") == "0" else 1)    # one cheap grep of the plan, no plan load
 
 
-def test_an_m7_max_stack13_kit_is_patched(tmp_path):
+def test_a_plan_asking_a_low_stack_is_refused_by_the_postgen_tool(tmp_path):
     k = m8_kit(tmp_path)
-    ok, line = step({"gen_env": {"OT_GEN_STACK13": "1", "OT_GEN_STACK13_MAX": "M7"}}, k, plan(tmp_path), rt(tmp_path))
-    assert ok and "PATCHED" in line and '"max_routing_layer": "M7"' in line, line
+    before = snap(k)
+    ok, line = step({"gen_env": {}}, k, plan(tmp_path, stack_layers=9), rt(tmp_path))
+    assert not ok and "routing ceiling refused" in line and "stack_layers=9" in line and "OT_ALLOW_LOW_STACK" in line, line
+    assert restored(k, before)
+
+
+def test_the_documented_override_is_logged_and_lets_a_low_ceiling_through(tmp_path):
+    k, calls = m8_kit(tmp_path / "a"), []
+    before = snap(k)
+    ok, line = step({"gen_env": dict(LOWR, OT_GEN_STACK13="0")}, k, plan(tmp_path / "a"), rt(tmp_path / "a"), calls)
+    assert ok and "LOW-STACK" in line and LOWR["OT_ALLOW_LOW_STACK_REASON"] in line and calls == [] and snap(k) == before
+    k, calls = m8_kit(tmp_path / "b"), []
+    ok, line = step({"gen_env": dict(LOWR, OT_GEN_STACK13_MAX="M8")}, k, plan(tmp_path / "b"), rt(tmp_path / "b"), calls, run_sh=runner(tmp_path / "b"))
+    assert ok and "PATCHED" in line and '"max_routing_layer": "M8"' in line, line
+    assert f"--low-stack-reason" in calls[0]
+    rec = json.loads((k / "stack_ceiling.json").read_text())
+    assert rec["max_layer"] == "M8" and rec["low_stack_reason"] == LOWR["OT_ALLOW_LOW_STACK_REASON"]
+
+
+def test_m10_m11_need_the_plans_listed_exception(tmp_path):
+    k = m8_kit(tmp_path / "a")
+    ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M11"}}, k, plan(tmp_path / "a"), rt(tmp_path / "a"))
+    assert not ok and "stack_exception" in line, line
+    k = m8_kit(tmp_path / "b")
+    ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M11"}}, k, plan(tmp_path / "b", stack_exception={"max": "M11", "reason": "listed"}),
+                    rt(tmp_path / "b"))
+    assert ok and '"max_routing_layer": "M11"' in line, line
 
 
 def test_a_failed_patch_restores_files_the_patch_renames_over(tmp_path):
@@ -306,7 +338,7 @@ def test_a_core_kit_is_checked_never_patched_and_only_warned(tmp_path):
     ok, line = KW.stack13_postgen_step(SP_ON, str(k), str(plan(tmp_path)), "core__v0123", r, bash(calls), bash([]), core=True)
     assert ok and "CORE-NOT-STACK13" in line and "NOT a stack13 kit" in line and calls == [] and snap(k) == before
     ok, line = KW.stack13_postgen_step({"gen_env": {}}, str(k), str(plan(tmp_path, stack_layers=13)), "core__v0123", r, bash(calls), bash([]), core=True)
-    assert ok and "CORE-NOT-STACK13" in line
+    assert (ok, line) == (True, "")                     # the default stack never patches (nor warns about) a hardened core kit: it keeps its own ceiling
     (k / "stack13_kit.json").write_text("{}")
     ok, line = KW.stack13_postgen_step(SP_ON, str(k), str(plan(tmp_path)), "core__v0123", r, bash(calls), bash([]), core=True)
     assert ok and "PRESENT" in line and calls == []

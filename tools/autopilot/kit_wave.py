@@ -1951,24 +1951,49 @@ def flow_refresh_root(sp, tsrc):
 STACK13_POSTGEN_TOOL = "tools/die_plan/stack13_postgen.py"
 
 
+def _stack13_mod():
+    """tools/die_plan/stack13.py of THIS tree (the ceiling rule lives there; one copy)"""
+    d = str(Path(__file__).resolve().parents[1] / "die_plan")
+    if d not in sys.path:
+        sys.path.append(d)
+    import stack13 as S13
+    return S13
+
+
+def stack13_ceiling_refusal(env):
+    """LAYER-DEFAULT 12-17 (OWNER: default routing stack M1-M9, M1-M8 never attempted, M1-M11 the only exception): '' or the refusal text for the
+    gen env of a spec (OT_GEN_STACK13=0 / OT_GEN_STACK13_MAX below M9 without OT_ALLOW_LOW_STACK=1 + OT_ALLOW_LOW_STACK_REASON; M10 / M11 need the
+    plan's listed stack_exception: judged by gen / postgen, which read the plan)."""
+    S13 = _stack13_mod()
+    try:
+        S13.resolve({}, env or {}, plan_known=False)
+    except S13.StackCeilingRefused as exc:
+        return str(exc)
+    return ""
+
+
 def stack13_requested(sp):
-    """as stack13.wanted reads the env: ('', '') OT_GEN_STACK13=0 (off); ('env', MAX) OT_GEN_STACK13=1; ('plan', MAX) any other value or unset:
-    the plan decides.  MAX = OT_GEN_STACK13_MAX or stack13's default M9 (stack13.patch refuses a layer it does not allow)."""
+    """('', '') the documented low-stack override with OT_GEN_STACK13=0 (no stack13 patch); ('env', MAX) OT_GEN_STACK13=1; ('default', MAX) it is unset:
+    the default stack M1-M9 applies (LAYER-DEFAULT 12-17: every kit gets stack13, the plan no longer opts in); ('refused', MAX) the env asks a ceiling
+    the owner rule refuses (stack13_ceiling_refusal).  MAX = OT_GEN_STACK13_MAX or stack13's default M9."""
     env = sp.get("gen_env") or {}
     mx = str(env.get("OT_GEN_STACK13_MAX") or "M9").strip() or "M9"
+    if stack13_ceiling_refusal(env):
+        return "refused", mx
     e = str(env.get("OT_GEN_STACK13", "")).strip()
-    if e == "1":
-        return "env", mx
-    return ("", "") if e == "0" else ("plan", mx)
+    if e == "0":
+        return "", ""
+    return ("env", mx) if e == "1" else ("default", mx)
 
 
-def stack13_postgen_cmd(root, kit, plan, T, max_layer, runner=None, plan_opt_in=False):
+def stack13_postgen_cmd(root, kit, plan, T, max_layer, runner=None, plan_opt_in=False, default_stack=False, low_reason="", stack_off=False):
     """ONE shell command: rt ROOT's stack13_postgen.py on KIT; a ROOT without the tool prints a FAIL line and exits 3 (never a silent skip)"""
     q = shlex.quote
     tool = f"{str(root).rstrip('/')}/{STACK13_POSTGEN_TOOL}"
     miss = f"STACK13_POSTGEN FAIL {kit}: no {STACK13_POSTGEN_TOOL} under {root} on this host and no stack13_kit.json: the requested stack13 cannot be applied after gen"
     have = f"STACK13_POSTGEN PRESENT {kit}: stack13_kit.json present (unchecked: no {STACK13_POSTGEN_TOOL} under {root} on this host)"
-    extra = (f" --runner {q(runner)}" if runner else "") + (" --plan-opt-in" if plan_opt_in else "")
+    extra = (f" --runner {q(runner)}" if runner else "") + (" --plan-opt-in" if plan_opt_in else "") \
+        + (" --default-stack" if default_stack else "") + (f" --low-stack-reason {q(low_reason)}" if low_reason else "") + (" --stack-off" if stack_off else "")
     return (f"if [ -f {q(tool)} ]; then python3 -I {q(tool)} {q(kit)} --plan {q(plan)} --type {q(T)} --max-layer {q(max_layer)}{extra}; "
             f"elif [ -f {q(str(kit).rstrip('/') + '/stack13_kit.json')} ]; then echo {q(have)}; else echo {q(miss)}; exit 3; fi")
 
@@ -2011,21 +2036,21 @@ def stack13_postgen_step(sp, kit, plan, T, root, run_cmd, probe_cmd, runner=None
     core: a core generator kit (kind=core) is never patched here (no core generator applies stack13, T is the core item name, not a plan
     type, and the core runner has no fixlef step): it must already carry stack13_kit.json, else it is refused (never silently M8)."""
     mode, mx = stack13_requested(sp)
-    if not mode:
-        return True, ""
-    if mode == "plan" and probe_cmd(stack13_plan_probe_cmd(plan))[0] == 1:
-        return True, ""
+    env = sp.get("gen_env") or {}
+    low = str(env.get("OT_ALLOW_LOW_STACK_REASON") or "").strip() if str(env.get("OT_ALLOW_LOW_STACK", "")).strip() == "1" else ""
+    if mode == "refused":                                # LAYER-DEFAULT 12-17: never go on as an M8-or-lower kit
+        return False, f"STACK13_POSTGEN FAIL {kit}: routing ceiling refused: {stack13_ceiling_refusal(env)}"
+    if not mode:                                         # OT_GEN_STACK13=0 under the documented override: no patch; the reason is logged into the kit
+        return True, f"STACK13_POSTGEN LOW-STACK {kit}: OT_GEN_STACK13=0 under OT_ALLOW_LOW_STACK ({low})"
     if core:
         rc, txt = probe_cmd(stack13_resume_cmd(kit, receipt=False))
         if rc == 0 and "STACK13_RESUME_OK" in (txt or ""):
             return True, f"STACK13_POSTGEN PRESENT {kit}: core kit carries stack13_kit.json"
-        if mode == "plan":
-            rc, txt = probe_cmd(stack13_plan_wants_cmd(plan))
-            if rc == 1:
-                return True, ""
-        return True, (f"STACK13_POSTGEN CORE-NOT-STACK13 {kit}: stack13 is requested ({'OT_GEN_STACK13=1' if mode == 'env' else 'plan stack_layers = 13'}) "
+        if mode == "default":                            # a core (hardened leaf) kit keeps its own ceiling: no core generator applies stack13
+            return True, ""
+        return True, (f"STACK13_POSTGEN CORE-NOT-STACK13 {kit}: stack13 is requested (OT_GEN_STACK13=1) "
                       "but no core generator applies it and a core kit is not patched after gen: this core kit is NOT a stack13 kit (warning)")
-    rc, txt = run_cmd(stack13_postgen_cmd(root, kit, plan, T, mx, runner=runner, plan_opt_in=mode == "plan"))
+    rc, txt = run_cmd(stack13_postgen_cmd(root, kit, plan, T, mx, runner=runner, default_stack=mode == "default", low_reason=low))
     ok, line = stack13_postgen_verdict(rc, txt)
     return (True, "") if ok and line.split()[1:2] == ["NOTREQ"] else (ok, line)
 
@@ -11090,6 +11115,9 @@ def private_spec(cfg, die, item, hub, plan=None, tree=None, overlays=(), ab=(), 
         keys.append(k)
     if keys and not str(why or "").strip():
         raise ValueError("--ab needs --why: a deliberate A/B env experiment names its reason")
+    _ceil_why = stack13_ceiling_refusal(sp["gen_env"])    # LAYER-DEFAULT 12-17: a private spec asking a ceiling below M9 is refused here, not after a gen
+    if _ceil_why:
+        raise ValueError(_ceil_why)
     if keys:
         sp["env_ab"] = {"keys": sorted(set(keys)), "why": str(why).strip()}
     stamp = time.strftime("%m%d%H%M%S")
@@ -13764,7 +13792,12 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
                     lambda c: remote_argv(kh_, hub, c), str(Path(K_).parent.parent)))
             except OSError as exc:
                 print(f"KW_RESUME_HOLD not held on {kh_}: {exc}", flush=True)
+    _ceil_why = stack13_ceiling_refusal(sp.get("gen_env") or {})
+    if _ceil_why:                                        # LAYER-DEFAULT 12-17: a ceiling below M9 without OT_ALLOW_LOW_STACK + reason never resumes (nor generates: see below)
+        return fail("stack13_ceiling", "LAUNCH-REFUSED (routing ceiling): " + _ceil_why)
     _s13mode = stack13_requested(sp)[0]
+    if _s13mode == "default" and str(sp.get("kind") or "") == "core":
+        _s13mode = ""                                    # a core (hardened leaf) kit keeps its own ceiling: no core generator applies stack13
     if (resume_from or resume_reviewed) and _s13mode:
         # STACK13-POSTGEN 12-16: a resume skips gen and the post-gen step; a row asking for stack13 (env, or the plan) never resumes an M8 kit
         # (one made before the step).  Only an explicit STACK13_RESUME_MISSING refuses; no answer is an INFRA stop (env) or a loud note (plan).
@@ -13775,7 +13808,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
             _pl = _pl if _pl.startswith("/") else os.path.join(str(sp.get("src") or ""), _pl)
         _rc, _txt = (run("stack13_resume", remote_argv(kh_, hub, stack13_resume_cmd(K_, _pl)), idempotent=True) if K_.startswith("/")
                      else (3, "no kit path"))
-        _why = "OT_GEN_STACK13=1" if _s13mode == "env" else "plan stack_layers = 13"
+        _why = "OT_GEN_STACK13=1" if _s13mode == "env" else "the default stack M1-M9, OWNER 12-17"
         if "STACK13_RESUME_NORECEIPT" in (_txt or ""):
             # COORD 12-16: a stack13 kit made before STACK13-POSTGEN has no receipt: check it now (never patched) and go on unless it FAILs
             _rpl = str(res.get("stack13_plan") or sp.get("plan") or "")
@@ -14233,6 +14266,9 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         finally:
             resume_release(svc['kit'])
         return chain_after_geom(rc)
+    _ceil_why = stack13_ceiling_refusal(sp.get("gen_env") or {})
+    if _ceil_why:                                        # LAYER-DEFAULT 12-17: a ceiling below M9 without OT_ALLOW_LOW_STACK + reason never generates, resumes or routes
+        return fail("stack13_ceiling", "LAUNCH-REFUSED (routing ceiling): " + _ceil_why)
     if sp.get("private"):                                # FLOW-PROC-A ENV-PROVENANCE: a private spec built from an older die config is refused before gen
         why = private_plan_visual_policy(sp)
         if why:
