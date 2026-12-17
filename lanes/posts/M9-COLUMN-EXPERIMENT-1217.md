@@ -157,3 +157,70 @@ manifests instead. Those earlier counts should not be quoted by anyone.
 **Per-run tree witness** (the second half of COORD's request) is still owed and will be taken from the runs, not the
 specs: both specs declare `tools_sha 54470e3aba9884887da9ef3aa407bbb21fca7c11`, and after three promotions that is
 now the least reliable field in the record.
+
+---
+
+## Addendum 3 — pre-registration for the four confirmed-M8 columns (2026-12-17 ~05:55 UTC)
+
+Written **before** these four are launched, at COORD's instruction. Scope: the only S81 column units with a
+recorded M8 GRT failure whose **own route log** confirms the router was at M8.
+
+### Why these four and not others
+
+Of 219 column kit rows in LAYER-CENSUS-1217, 172 read M8 — but only **5 distinct units** record a GRT line in
+`grt_last`, all `col_h9_r0_p1__t1__pv*` (`OT_GRT_RESID stage=grt class=GRT_RESID: round limit with total overflow`).
+The other **166** M8 column units record no GRT line at all and are therefore not "columns with a recorded M8 GRT
+failure"; COORD has ruled they are a **deck** question, not a GRT one, and they are not swept until the deck reading
+on pv88891f20 exists.
+
+Router layer confirmed from each unit's own log (`Max routing layer:`), not from `config.mk`:
+
+| unit | host of the read kit | config.mk | router line | last overflow | verdict |
+|---|---|---|---|---|---|
+| col_h9_r0_p1__t1__pvb49c16c8 | epyc13 | M8 | **M8** | total 164 | QUALIFIES |
+| col_h9_r0_p1__t1__pv8c197f8e | epyc7 | M8 | **M8** | total 51 | QUALIFIES |
+| col_h9_r0_p1__t1__pvb3e2a60a | epyc8 | M8 | **M8** | total 35 | QUALIFIES |
+| col_h9_r0_p1__t1__pv697f40c9 | epyc14 | M8 | **M8** | total 34 | QUALIFIES |
+| col_h9_r0_p1__t1__pvf9acce4c | intel2 | — | — | — | EXCLUDED: no kit dir with a config.mk found on either scratch root, no depth limit. Asked the disk lane whether a kit-dir-gone record exists. |
+
+### Prediction, stated in advance
+
+These are **not** 1,000-gate failures. Their residuals are **34–164**, far below the gate; they stopped on the
+`GRT_RESID` **round limit** with a small residual. So the registered expectation differs from pv88891f20's:
+
+1. **Expected: converges to total overflow 0 within the round limit at M9.** An added routing layer should let a
+   small, already-near-zero residual close rather than stall.
+2. **Falsifier (COORD's wording): still stops on the round limit with total above 20.** If that happens, the round
+   limit is not layer-limited for this family and an M9 re-run is the wrong lever for the other 166 as well.
+3. A fall that merely reduces the residual without reaching 0 is a **partial** result and will be reported as such,
+   not as a pass.
+
+### Method, fixed in advance
+
+- Same recipe as the two columns that worked: `kit_wave.py private-spec s81 <unit> --tree <formG
+  source_s81_formG2g_nonsvc_1203> --lane RELAUNCH-ALL-M9 --host epyc13 --goal grt --rt <declared> --ab
+  OT_GEN_STACK13=1 --ab OT_GEN_STACK13_MAX=M9 --ab OT_GEN_DIE_BAYS=1`, then `run-item`. **No `dsdv_rebuild_kit.py`
+  step**: on the formG tree the three flags alone produce M9 (verified on both earlier columns).
+- Specs are created **on intel2**, which is the only host with the plan, both rt manifests and ssh reach to the
+  work host; epyc7 cannot resolve `intel3`/`epyc13` for the plan probe, and intel3 lacks the floor manifest so
+  `rt_floor` returns UNKNOWN there.
+- **Pre-launch wrapper check, done at the source:** `physical/common_flow/grt183_make.sh` is md5 `2041399a741b`
+  (45,043 B) and **identical** in 54470e3aba98, a315866a827d, b1d7598e6980 and rt/current (c239310939af), so a kit
+  generated from the pinned generator carries the current wrapper. Each generated kit's own copy will still be read
+  and its md5 reported — "the generator has it" and "the kit got it" are different claims, and the stale copies
+  found elsewhere (42,828 B / 40,456 B, both still containing FLOW-GRT-RESID so a text grep cannot separate them)
+  came from generators that were current at their own time.
+- All four types exist in the plan as exactly one `partition_types` entry each (verified).
+- **Both layer sources reported** per unit: `config.mk` read only after the stack13 post-generation step, and the
+  first `[INFO GRT-0021] Max routing layer:` line from a log written after that run started.
+- Host epyc13, staggered by a memory read before each launch (822 G available, 570 G scratch, load 30.8 at
+  registration; 96 threads, 2x cap 192). Not epyc9. epyc14 is memory-rich but at 134-137 G scratch, under the
+  150 G floor.
+- Each kit dir gets a `.ot-keep-until` marker **and** a 72 h `ot_lease.py take --owner RELAUNCH-ALL` as soon as it
+  exists. Markers on an entry are honoured only to `min(epoch, mtime + 48 h)`; the lane-level marker gets 7 days;
+  both are void under the 20 GB disk floor.
+
+### What this cannot settle
+
+Nothing countable. These four are counted-at-routed M8 columns; an M9 GRT result changes their routing evidence,
+not their deck status, and the merged-deck question is separate and unresolved for the whole column family.

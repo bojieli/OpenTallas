@@ -935,3 +935,26 @@ AP_AUTO_GEOM AUTO-GEOM FAIL outline=NA(2160.0x1520.64) fill=FAIL(0.0281) empty=F
   3_5 DPL (A's 3_5_place_dp.log): diamond legalizer, no DPL error, average displacement 0.8 u, max 14.8 u. The one relay overlap from the 3_3 seat guard (u_rrl_252/_1_ on u_rrl_258's FIRM flop) was legalized as expected; no hand stop was needed.
   Side note, no action taken: 4_1_cts.log/json and 5_1_grt.tmp.log are owned by root (docker-created), while 3_x logs are ubuntu. This affects cleanup only, not the result.
   NEXT: watcher b22um6vgs is armed for the GRT final congestion Total, a GRT-0115/0116 error, or the run disappearing. Then P1-P4 against B=22,265 (epyc14 KV-PV-FLOORPLAN NEXT_ITERATION.json md5 196f4fb3b985, M9). Reach 642.8 um stays report-only.
+- 2026-12-17 05:59 UTC (clock-read) KV-PV2NE: **v1e A GLOBAL ROUTE: OVERFLOW 0 AT M9, converged at extra iteration 4/10. P2 PASSES (0 < B's 22,265 and <= 1000). P1 and P3 pass vacuously (no final hotspot exists to locate). P4 does not apply.** GRT only; detail route has not run yet.
+  VERBATIM from A's own 5_1_grt.tmp.log (epyc7, 05:58):
+      [INFO GRT-0021] Max routing layer: M9
+      Number of nets:           434644
+      [INFO GRT-9132] OT congestion iteration 0/10: 2D overflow 1262 (H 17 V 1245) max 300 on 62 edges.
+      [INFO GRT-9130] OT congestion iteration 1/10: 2D overflow 38 (H 5 V 33) max 2 on 37 edges, delta -1224.
+      [INFO GRT-9130] OT congestion iteration 2/10: 2D overflow 15 (H 0 V 15) max 1 on 15 edges, delta -23.
+      [INFO GRT-9130] OT congestion iteration 3/10: 2D overflow 3 (H 0 V 3) max 1 on 3 edges, delta -12.
+      [INFO GRT-9130] OT congestion iteration 4/10: 2D overflow 0 (H 0 V 0) max 0 on 0 edges, delta -3.
+      [INFO GRT-9131] OT layer overflow final: total 0 :: M2..M9 all ovf 0
+      Total        443334406        781512            0.18%             0 /  0 /  0
+      [INFO GRT-0018] Total wirelength: 424740 um
+  BASELINE B, read just now from epyc14 /srv/opentallas-scratch2/claude/KV-PV-FLOORPLAN/pv1e_fp/kv3_pv_v1e/work/gen/kv3_pv_v1e/NEXT_ITERATION.json (md5 196f4fb3b985, matching the cited md5; identical copy on /srv/opentallas-scratch): overflow 22265 at iteration 10; hotspot box_um (43,172)-(86,215), share 41%, nets include u_bound.cland_i_slg_E_N_rsp_d# (the macro A moved) and u_bound.u_ist_o_slg_W_N_rsp_p_#. Abort thresholds there: ITER_OVF 20000 at iter 10, FINAL_OVF 1000.
+  SAME METRIC: both numbers come from the same OT congestion counter (2D overflow in the extra-iteration loop). B was 22,265 at iteration 10; A was already at 1,262 at iteration 0 and 0 from iteration 4.
+  DENOMINATOR CHECK (the drop is large enough to need one): both runs place the same design. Synth instance count is B 178,672 vs A 178,746 (+74, 0.04%); synth area 732,075 vs 732,088; core area 3.25286e+06 on both. Both synth reads come from stage JSONs (B's 1_synth.json is dated 12-12 13:55, before NEXT_ITERATION 12-13 06:26). A's GRT routed 434,644 nets. B's GRT log no longer exists (its directory holds only a later run that stopped at 2_4), so B's net count can't be read and the net-level comparison is open. The cell-level comparison shows no dropped logic.
+  SCORING:
+    P1 (top hotspot not in the W gap x 0-95.04, or share <15%): PASS, vacuously. Final overflow is 0, so no hotspot exists. I did not locate the 62 edges from iteration 0; the log does not give positions.
+    P2 (overflow < 22,265 beats revert; <= 1000 routes): PASS on both. 0 final; even iteration 0 (1,262) is 17x below B's iteration 10.
+    P3 (new hotspot near the new seat x~157-201, y~374-592): none. No overflow anywhere at the end.
+    P4 (hotspot stays in the W gap -> something other than the core drives it): does not apply; the gap hotspot did not persist.
+  WHAT THIS SUPPORTS: B's 41% hotspot sat at x 43-86, inside the 95.04 um W gap, with the landing core's own net in it. Moving that core out (the plan's only change) took GRT from aborting at 22,265 to converging at 0.
+  LIMITS: one run each. A also ran on a different flow tree (rt/current 3edff92a5ec4) than B (12-13). The only diff I know of between those trees is odb_short_scan.py, which has no .tcl changes, but I did not diff B's exact tree. Reach of 642.8 um stays report-only.
+  NEXT: A continues into detail route. I will report the DRT result (violations, and whether it finishes) when it lands. No action taken on A.
