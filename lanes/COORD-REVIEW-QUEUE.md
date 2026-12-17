@@ -80322,3 +80322,4 @@ intel3: ok
 - 2026-12-17 03:49 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 54 GB of 1007, scratch2 free 687 GB, load 139.35 (hw threads 96), job threads ?/?. Redirect the next launches.
 - OPS-LANE 03:49 PST trend: epyc10 scratch2 93812 MB (floor 50 GB), epyc14 scratch2 111207 MB (floor 150 GB).
 - 2026-12-17 03:49 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 41 GB of 1007, scratch2 free 112 GB, load 238.89 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-17 03:49 PST DIED [HEAD-DIE-LANE] ot-run oth-ubuntu-2484373-1797508037 on ubuntu: rc=1 after 145 s, ended 03:49:36, log /srv/opentallas-scratch2/claude/HEAD-DIE-LANE/restore1217/pilotCheck/current.retry, cmd: --mem 76 --threads 2 --hosts intel2 --dir /srv/opentallas-scratch2/claude/HEAD-DIE-LANE/restore1217/pilotCheck --disk 1 -- bash inspect2.sh  | class=NO-PATTERN cause=MATCHES own 12 foreign 3
