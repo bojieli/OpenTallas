@@ -193013,3 +193013,5 @@ so that it cannot patch an input under a kit that has already started.
 ### The other arms, for the record
 All four M9 arms were in detail placement (`3_5_place_dp`) at 07:28 UTC with live containers and
 logs 0-3 s old. `pv88891f20`'s route build and `pvb22875c0` are both still pre-GRT.
+- OPS-LANE 23:06 PST trend: intel3 scratch2 186575 MB.
+- 2026-12-16 23:06 PST DIED [SIGN-QC-HEAD-R2] ot-run oth-ubuntu-2746346-1797484148 on loved-redfish: rc=3 after 7055 s, ended 07:06:37 env=wave+0, log /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/hd_lep0N_w_k2/job2_fz/run.log, cmd: --mem 64 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/hd_lep0N_w_k2/kit -- env OT_LANE=SIGN-QC-HEAD-R2 OT | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./job2_out/so.log: ValueError: signoff: incomplete tool bundle: clock_family.tcl | evidence=./job2_out/so.log: ~~~~~~~~~~~~~~~~~~~~~~^^ ./job2_out/so.log: File "/srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/hd_lep0N_w_k2/job2_fz/rt/tools/die_plan/signoff.py", line 474, in require_signoff_bundle ./job2_out/so.log: return signoff_bundle_sources(running=True) ./job2_out/so.log: File "/srv/o
