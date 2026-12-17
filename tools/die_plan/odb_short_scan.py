@@ -229,10 +229,14 @@ def merge_boxes(boxes):
 
 
 def pairs_full(net):
-    """every distinct (layer, net a, net b) of the different-net overlaps, UNCAPPED: `sites` stops at --max-list, so a reader that must
-    know whether an ECO added a short (stage2_close physical_regression) cannot use it.  Pairs are few even when overlaps are many
-    (hd_lep0N_w 12-16: 29,676 overlaps on 2 pairs)."""
-    return sorted({(x["layer"], *sorted((str(x["a"]), str(x["b"])))) for x in net}, key=str)
+    """every distinct (layer, net a, net b) of the different-net overlaps with its overlap COUNT, as [layer, a, b, count] rows, UNCAPPED:
+    `sites` stops at --max-list, so a reader that must know whether an ECO added or grew a short (stage2_close physical_regression)
+    cannot use it.  Pairs are few even when overlaps are many (hd_lep0N_w 12-16: 29,676 overlaps on 2 pairs)."""
+    n = {}
+    for x in net:
+        k = (x["layer"], *sorted((str(x["a"]), str(x["b"]))))
+        n[k] = n.get(k, 0) + 1
+    return [[*k, n[k]] for k in sorted(n, key=str)]
 
 
 def scan(shapes, dbu=1000, max_list=2000, kind=None):
