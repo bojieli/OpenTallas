@@ -1364,3 +1364,32 @@ The internal clk-group hold failures (-161.9 ps on flop D pins) are separate and
 - netlists for the diff.
 
 It starts when the (a) detail route finishes.
+
+## 2026-12-17  (b) PR #160 open; review: CHANGES REQUESTED (not merged)
+
+https://github.com/bojieli/OpenTallas/pull/160 (branch claude/leaf-pad-keepout-removal-1217, 5 files, +409/-27). It is OPEN and NOT merged. The review is at https://github.com/bojieli/OpenTallas/pull/160#issuecomment-7794429043.
+
+**What it does and has proven**
+- Keepout obstructions are tagged with the OT_PAD_KEEPOUT db property, and a new POST_DETAIL_ROUTE wrapper removes them before 5_2_route.odb is written. The order is detail_route.tcl:3 (load 5_1_grt), then :71 (POST hook), then :85 (write_db).
+- The tag survives the fresh detail-route process.
+- Fixture results, real OpenROAD on epyc7, image ba2281ec:
+
+| test | result |
+|---|---|
+| T1 pad hits, control → keepout | 8/4 → 0/0 on M8 and M9 |
+| T2 covered vs checker | 21/2 equals checker 21/2 |
+| T3 obstructions on disk | 2 → 48 → 2; both pre-existing overlapping obstructions survive |
+| T4 kit generation | wrappers chained; opt-outs byte-identical |
+
+- Mutations M1-M5 each went red, then green.
+
+**Blocking findings (mine, from source):**
+- **B1.** The sign-off seed 5_2_route.prehook.odb is saved BEFORE the removal. route_digest covers blockages (route_digest.py:12), so seed ≠ final on every default-on leaf. Those leaves then never get BOUND-GEOMETRY and go to the open-check + double check_drc path (route_bind.py:739-767). That is an untested fleet-wide change to the stage-1 sign-off path.
+- **B2.** The M9 recipe ALREADY obstructs the PG pads. m9apply.py:34-43 prepends m9stack.tcl to the last PRE_GLOBAL_ROUTE file; it destroys all M8/M9 obstructions and then lays PG pad obstructions, plus tap pads with add_tap_pads. None of them is ever removed. This is the likely answer to "why M9 leaves show 0 pg hits". With default-on, M9 leaves would get about 2 × 93k duplicate obstructions, and the real gain is tap pads and M8-envelope kits.
+- **B3.** The change is unmeasured at scale: 46 fixture obstructions vs ~187k on a real leaf. Requested: default OFF with the key absent; leaves opt in through the plan key. The flip to default-on comes after one measured real-leaf route.
+
+**FOR COORD**
+- Side finding, NOT this PR: m9stack's own M8/M9 pad obstructions are never removed, so they are already in the counted M9-leaf routed dbs. They sit in both seed and final, so the binding is unaffected; whether they matter downstream (abstract/export) is unexamined.
+- hold_eco.sh:108,121 skips `override export` hook lines, so hold-ECO reroutes miss pad chains. This already exists for columns.
+
+The author agent is fixing B1-B3 on the same branch. This lane re-reviews and does not merge.
