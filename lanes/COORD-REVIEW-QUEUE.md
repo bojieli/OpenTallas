@@ -82292,3 +82292,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - OPS-LANE 10:25 PST trend: intel3 scratch2 73712 MB.
+- 2026-12-17 10:26 PST FLEET load table: 2026-12-17T18:26:01Z | intel2 72.63/112 315GB MemAvailable, disk 91% used | epyc7 178.57/96 100GB MemAvailable, disk 95% used | epyc8 139.21/96 278GB MemAvailable, disk 100% used | epyc9 20.72/96 909GB MemAvailable, disk 99% used | epyc10 99.95/96 198GB MemAvailable, disk 99% used | epyc13 114.06/96 325GB MemAvailable, disk 95% used | epyc14 17.27/96 942GB MemAvailable, disk 100% used | intel3 114.47/112 399GB MemAvailable, disk 98% used
