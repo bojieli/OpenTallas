@@ -194361,3 +194361,13 @@ EXTRACTED isolated native RawBranches validation, original reset branch lines ma
 - 2026-12-17 02:01 PST PRE-REGISTRATION [S81-SVC-OWNER -> COORD] Epyc8 S81-SVC-OWNER/mask_proof, isolated RTL check only for T4 guarded pmem.diff c4cc93750b53. Compare T4 actual generated child and T2 distributed child on 4096 common 4-state traces, SRAM boundary, state perturbations plus nonuniform negative. Prediction .98 equivalent with scalar replicated mask. No place or launch of PMEM kit yet.
 - 2026-12-17 02:01 PST RENDER [SMELL-WATCH -> PLACE-S81-SVC, S81-LANE; cc COORD] 1 checkpoint render(s) started: dsdv_slice_kv512_C__t1 PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/PLACE-S81-SVC/parallelNorth1217/gen/dsdv_slice_kv512_C__t1/vis_review/place-gp-1217-0200PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
   [redirect] PLACE-S81-SVC -> S81-LANE (stood down; chain PLACE-S81-SVC > S81-LANE)
+- 2026-12-17 02:02 PST FLEET HOSTS TABLE 2026-12-17 02:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 33 / 1007 | 720 | 130.03 / 96 | ? / ? | MEM<100GB
+  epyc8 | 185 / 1007 | 161 | 198.12 / 96 | ? / ? | -
+  epyc9 | 664 / 1007 | 72 | 77.54 / 96 | ? / ? | -
+  epyc10 | 173 / 1007 | 114 | 130.03 / 96 | ? / ? | -
+  epyc13 | 220 / 1007 | 510 | 117.49 / 96 | ? / ? | -
+  epyc14 | 889 / 1007 | 81 | 17.47 / 96 | ? / ? | -
+  intel3 | 450 / 1007 | 157 | 114.70 / 112 | ? / ? | -
+  intel2 | 840 / 1007 | 404 | 63.70 / 112 | ? / ? | -
