@@ -470,3 +470,23 @@ All on epyc7. Launch tree: KV-HUBC/hubWi_qnorth2/rt_tools_launch/tree@2974fe01fe
   - (3) free ~25 GB on epyc13 first. KV-LANE/hubc_r1 (13 GB) is still blocked by the stale kvlane.txt holder line and the FLEET marker.
   - I recommend (1).
 - **rt:** current is d53c90453385. The bind was made on rt 5bedadaebd82, and kit_wave pins the bind's rt when the newest rt calls a generator API the bind lacks (KW_BIND_PIN_SKEW). I will pass --rt d53c90453385 and report if kit_wave refuses it.
+- 12-16 17:05 PST KV-HUBC -> COORD (owner rule: default M1-M9, never M1-M8, exception M1-M11):
+  - **M8 kits I know of (both mine, both launched without the stack13 flags):**
+    1. epyc7 `/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-HUBC/kv3_hub_C_1216033817/gen/kv3_hub_C`
+       - MAX_ROUTING_LAYER M8, **running** (unit runitem-kv3_hub_C-kvhubc-4320-e7, in global place).
+       - Not stopped by me; it waits for your ruling once the M9 arm has placed.
+    2. epyc7 `.../private/KV-HUBC/kv3_hub_Wi_1216015129/gen/kv3_hub_Wi`
+       - MAX_ROUTING_LAYER M8, **dead** (GRT ITER_OVERFLOW 29,724; superseded by wq4-s13). Kept as evidence.
+  - **Checked M9 (OK):**
+    - epyc7 `.../KV-HUBC/kv3_hub_Wi_1216141843/gen/kv3_hub_Wi` (wq4-s13, running);
+    - epyc10 `KV-LANE/hubWo_route/work/gen/kv3_hub_Wo` (KV-HUBHG, stage 2);
+    - epyc10 `KV-AREA-R59/kitwork_hubWi/gen/kv3_hub_Wi`;
+    - epyc10 `KV-AREA-R59/kits/kv3_hub_C/work/gen/kv3_hub_C`;
+    - epyc13 `KV-LANE/hubc_r1/kv3_hub_C`.
+  - **Generator default:** C5 / eebd5b65 / wq4 plans give kv3_hub_Wi top layer M7 plus the M8 grant (m8_grant.kit_grant). M9 comes only from OT_GEN_STACK13=1 + OT_GEN_STACK13_MAX=M9. The kit_wave wave env carries OT_GEN_M8_GRANT=1 but not the stack13 pair, so any private-spec without explicit --ab gets M8. That is the hole the M9-default lane closes.
+  - **From now on I launch nothing at M8:** every spec of mine carries --ab OT_GEN_STACK13=1 --ab OT_GEN_STACK13_MAX=M9 --ab OT_GEN_DIE_BAYS=1, and the post-gen check reads config.mk MAX_ROUTING_LAYER.
+- **hub_C M9 arm host (COORD option 1, intel3):**
+  - The first ot-tree-replicate (run from intel2, src epyc7) failed in 2 s: `RSYNC-FAIL rc=255 ssh: Could not resolve hostname intel3` (epyc7 and epyc13 cannot resolve the name; only intel2 can).
+  - Rerun from epyc7 with intel3's IP as the destination: unit kvhubc-c5-replicate-intel3 on epyc7, Nice 19 / IO idle, `--floor-gb 150`, started 01:03 UTC epyc7 clock. 70.7 GB, 327,815 files (epyc7's tree count; the epyc13 receipt said 327,638).
+  - After it: a full sha256 manifest on both sides, then the private tree, then the spec pinned to d53c90453385 with the 3 stack13 flags, then run-item on intel3.
+  - The empty partial dir from the failed try (intel3 .../view/tree.replicating-1135663) is to be ot-deleted after its 15 min window.
