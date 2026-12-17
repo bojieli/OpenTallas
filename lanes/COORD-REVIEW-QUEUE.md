@@ -192672,3 +192672,94 @@ md5 of /usr/local/bin/ot-heavy 4e3200de..., ot-heavy-reconcile 5f2f4171..., ot-o
 - 2026-12-16 22:59 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e27-court[5_1_grt.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] e54-court[5_1_grt.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] e6-growW[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_leaf__t6  export MAX_ROUTING_LAYER = M8 ] kvt2-flat-1212[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_kv_leaf__t2  export MAX_ROUTING_LAYER = M8 ] s32-sparse-1210[5_1_grt.log FAIL_route, PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] s75-sparse-1210[5_1_grt.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st35-court-end[bind  PSL_FAIL bind PSL_BIND_RC nonzero] st41-kvdie[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_leaf__t41   ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st46-m46d[5_1_grt.log FAIL_route, PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st47-court[3_5_place_dp.log  PSL_GRT_FINAL  ] wt44-1210[5_1_grt.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] wt67-1210[5_1_grt.log FAIL_route, PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] LIVE
 - 2026-12-16 23:00 PST FLEET epyc8 disk 23:00 PST: 95% used, 406 GB free
 - 2026-12-16 23:00 PST FLEET epyc14 scratch2 free 130 GB (< 150): fleet floor alarm
+- OPS-LANE 23:00 PST trend: epyc10 scratch2 382421 MB (floor 50 GB), epyc14 scratch2 132115 MB (floor 150 GB).
+- 2026-12-17T07:00:31Z SIGN-QC-HEAD-R2 [-> COORD; cc DISK] epyc9 scratch2 free (GB, UTC, last 10 min): 06:49 36; 06:50 34; 06:51 34; 06:52 34; 06:53 32; 06:54 32; 06:55 32; 06:56 32; 06:57 30; 07:00 30;  rule stop fired=1
+## Addendum 7 — the arms' PRIOR views, and a correction to arm 5's stated premise (2026-12-17 ~07:05 UTC)
+COORD asked for each arm's prior view sha beside its new one, reasoning: *if the prior view was the
+1125d vintage and the new is 1129, the arms test view vintage + M9, confounded again.* Measured, that
+premise does not hold for the one unit it was acted on.
+### `pv697f40c9` — prior view measured, and it was 1129, not 1125d
+The only prior run of this unit carrying staged views is
+`intel3:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/padB/697f40c9`, `config.mk` =
+`export MAX_ROUTING_LAYER = M8`. **That directory carries a `DO_NOT_COUNT` marker reading "Codex
+private canary, never export"**, so it is evidence about inputs only and is never a record, never
+exported, and never counted. Its two cfg7 copies:
+| copy | sha256-16 | bytes | mtime |
+|---|---|---|---|
+| `originals/ot_s81_cfg7_seq_bfp.lef` | `4af60998fc5e3300` | 710,923 | 2026-12-11 14:53 |
+| `macros/ot_s81_cfg7_seq_bfp.lef` | `077f267173357e05` | 711,025 | 2026-12-13 05:57 |
+`4af60998fc5e3300` **is the 1129 source view** — the same bytes arm 4 resolves from. So this unit's
+prior M8 attempt and its new M9 arm share the 1129 lineage, and the view-vintage confound COORD feared
+is **not present for this unit**: arm 4 is already a reasonably clean M8-to-M9 comparison for it.
+Two caveats, recorded rather than smoothed over:
+* the canary's *staged* bytes, `077f267173357e05` (711,025 B), are a **third distinct variant** —
+  neither the 1129 source (710,923) nor the staged bytes my runs produce (`7e01bc7b4397e747`,
+  710,901). Same source view, different staging output, 12-13 against 12-17. The staging prune is
+  therefore not stable across tool versions, which is worth knowing before any sha-based view
+  comparison is trusted;
+* that run is an M8 run of this unit, but it is a Codex canary, not the M8 record whose residual 34
+  I pre-registered. I have not tied the two together and am not claiming they are the same attempt.
+### The other three arms: prior view UNVERIFIED
+I could not measure the prior view for `pvb49c16c8`, `pv8c197f8e` or `pvb3e2a60a`. Naming the
+searches that failed, as required:
+* **intel3** — 6 matching directories per unit, all of them bind / lint / native-station
+  directories; a search for `ot_s81_cfg7_seq_bfp.lef` under each returned 0 files. A real absence.
+* **epyc9** — 94 matching directories per unit; a targeted search for `ot_s81_cfg7_seq_bfp.lef`
+  under paths containing each unit name returned 0 files. A real absence.
+* **epyc14** — no matching directory for these three (10 for `pv697f40c9` only).
+* **epyc8** and **epyc13** — the directory scan was **Terminated at the 180 s limit**. These are
+  incomplete scans, **not** evidence of absence, and I am not reporting them as such.
+* **epyc7** — not reached before the scan ended.
+So for three of the four arms the prior-vintage question is open, and any claim that the four arms
+collectively isolate the layer rests on `pv697f40c9` alone.
+### What this does to arm 5
+Arm 5's stated premise ("the prior view may have been 1125d") is **withdrawn for this unit**. The
+design is unaffected and I am proceeding, because the comparison it makes does not depend on the
+premise: arm 4 and arm 5 are the same unit, same tools, same M9 configuration, differing in exactly
+one plan key, so the pair measures the view vintage at a fixed layer either way. That is the direct
+test of the OPEN QUESTION in Addendum 6, which now matters more rather than less, since 72 cfg7
+instances in the plan of record are bound to 1125d. What changes is the *reason* arm 5 is worth its
+2 h, not whether it answers anything.
+### Arm 5, take 1: the plan-level pin was REFUSED by a gate, and the gate is right
+The private plan was written and verified (below), the spec was created against it, and `run-item`
+refused at the `bind_plan` stage:
+```
+KW_STAGE bind_plan :: REFUSED BIND-PLAN-MISMATCH: kit_rtl.bind_out .../_postbind/out was bound
+from plan sha 33aebeb712b4 (provenance plan_sha256) but the spec plan
+.../plan_s81_formG2g_nonsvc_1203_arm5_1125d.json is eb15bed90b56; bind that plan strictly and
+use it as bind_out (a kit built on another plan's bind carries its reset tree / stations)
+```
+The refusal is correct and I am not working around it: a kit built on a different plan's bind would
+carry that plan's reset tree and stations. **But its remedy cannot be used here.** Binding the
+private plan strictly would give arm 5 a different bind from arm 4, so the pair would differ in two
+inputs — view *and* bind — and the 2x1 would answer nothing. A procedurally clean arm 5 of that kind
+would be scientifically useless.
+**Method changed, recorded as a deviation from the Addendum 6 pre-registration:** arm 5 is generated
+from the **record plan and the record bind**, byte-identical to arm 4, and the cfg7 view is pinned in
+the kit as COORD originally specified ("view pinned via the kit's macros LEF = 1125d sha"). To avoid
+racing the stage chain — the mistake that produced the false M8 verdict in Addendum 4 — the kit is
+generated with `--goal geom`, which stops after generation and the geometry check without building;
+the view is then replaced and verified, and the build resumed to `grt`. Exactly one input then
+differs between arms 4 and 5. The pinned bytes are the **staged** 1125d view
+(`86982f92a70e2e1a`), not the raw source (`117d2223099d8556`), so that both arms carry views which
+have been through the same staging prune: arm 4 `7e01bc7b4397e747` (staged 1129) against arm 5
+`86982f92a70e2e1a` (staged 1125d).
+Arm 5 remains a diagnostic and is not countable.
+### The private plan (take 1), kept as a record of what was verified
+Private plan written and verified before launch:
+* source: the plan of record, 292,960,720 B, opened read-only and not written;
+* target: `intel3:/srv/opentallas-scratch2/claude/RELAUNCH-ALL-M9/arm5_plan/plan_s81_formG2g_nonsvc_1203_arm5_1125d.json`;
+* the single change: `partition_types['col_h9_r0_p1__t1__pv697f40c9']['hard_cores'][42]['lef']`,
+  `…/pin_eol_fix_views_1129/ot_s81_cfg7_seq_bfp_4af60998/ot_s81_cfg7_seq_bfp.lef`
+  -> `physical/die_plan/s81/pin_eol_fix_views_1125d/ot_s81_cfg7_seq_bfp.lef`;
+* a full recursive comparison against a fresh read of the record reports **1 differing key**, that
+  one, and the script refuses to write on any other count;
+* readback of the written file confirms the new path.
+**The written plan is 150,760,679 B against the record's 292,960,720 B. That is compact JSON
+serialization, not truncation** — the deep content comparison above is the proof, and it is why the
+private copy's sha cannot match the record's. Arm 5 is a diagnostic and is not countable.
+The entry `hard_cores[42]` is `inst u_r0.u_s4`, `module ot_s81_cfg7_seq_bfp`, `obs_max M5`,
+`orient MX`. Column B's corresponding entry is identical except that it also carries
+`halo_um: 5.0`, which this unit's entry does not — **a second input difference between columns A and
+B beyond the view vintage**, recorded here and not corrected, since arm 5 deliberately changes the
+view key alone.
