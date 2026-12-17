@@ -1,0 +1,334 @@
+"""S81-LEAF-OVF 12-17 PAD-KEEPOUT in a REAL OpenROAD route: a 40 x 40 um fixture block (ASAP7 tech, vertical M7 VDD / VSS straps, a
+clock-tap and a reset pin on M7, 13 signal nets whose pins sit on M8 / M9 exactly in line with the pad windows) is taken through the
+ORFS stage order with the hooks the REAL generator writes (gen_phys.install_pad_keepout + route_prehook.wrap):
+
+  place   process: read the floorplan db, source PRE_GLOBAL_PLACE_TCL (ot_pad_halo), write 3_place.odb
+  grt     process: read 3_place.odb, source PRE_GLOBAL_ROUTE_TCL inside a proc (ORFS global_route.tcl:9 global_route_helper), global_route,
+                   write 5_1_grt.odb
+  drt     process: read 5_1_grt.odb (a NEW process, as ORFS detail_route.tcl:3 load_design 5_1_grt.odb: nothing of the grt process
+                   survives), detailed_route with ::all_args, source POST_DETAIL_ROUTE_TCL at top level (detail_route.tcl:71), write
+                   5_2_route.odb (detail_route.tcl:85 orfs_write_db)
+
+then the SAME checker the fleet uses (odb_short_scan.load_odb + die_pads_record, OT_DIE_PADS=1) on the saved 5_2_route.odb, an
+obstruction census of every saved database read back from disk, and the REAL stage-1 binding digest (route_digest.py) of the prehook
+seed 5_2_route.prehook.odb against the final 5_2_route.odb.  Arms (ARMS): control (no keepout), keepout (plan key true, prehook-wrapped
+as the generator does), keepout_noprehook (the pad_drt_post removal alone), and three M9-recipe arms that run the REAL m9apply.py on the
+kit: m9full_control (m9stack + S81B_TAPPADS), m9notap_control / m9notap_keepout (m9stack without S81B_TAPPADS, as t45).
+
+  T1 pads free: keepout arms pg_hits == tap_hits == 0 (each of M8 and M9), control arm pg_hits > 0 and tap_hits > 0 on M8 AND M9
+  T2 denominator: the pads ot_pad_keepout covered (its log line, pg / tap) EQUAL the checker's pg_pads / tap_pads, both > 0
+  T3 no leftovers: 5_2_route.odb from disk has exactly the floorplan's obstructions (count and rectangles), no OT_PAD_KEEPOUT one;
+     the two pre-existing obstructions over pads (a one-track m8_grant-style M8 strip across a pad row and an M9 obstruction with the
+     very rectangle of a pad) survive
+  B1 seed = final: route_digest equal on every prehook-wrapped arm (the prehook takes the marked keepouts off before its save)
+  B2 m9apply: m9stack runs before the keepout in pad_grt_pre.tcl; m9stack alone keeps the PG pads free; without S81B_TAPPADS the taps
+     are hit and the keepout closes them; the keepout duplicates m9stack's PG pads (counted)
+
+Needs OpenROAD: OT_PAD_ROUTE_IMAGE=<orfs docker image> (openroad and the ASAP7 tech LEF from the image), or OT_PAD_ROUTE_OPENROAD=<binary>
+with OT_PAD_ROUTE_TECH_LEF=<asap7 tech lef>.  Neither set: skipped (never reported as passed)."""
+import json
+import os
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+import gen_phys as G
+import route_prehook
+
+HERE = Path(__file__).resolve().parent
+IMAGE = os.environ.get("OT_PAD_ROUTE_IMAGE", "").strip()
+NATIVE = os.environ.get("OT_PAD_ROUTE_OPENROAD", "").strip()
+IMG_OR = "/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad"
+IMG_LEF = "/OpenROAD-flow-scripts/flow/platforms/asap7/lef/asap7_tech_1x_201209.lef"
+
+pytestmark = pytest.mark.skipif(not (IMAGE and shutil.which("docker")) and not (NATIVE and os.environ.get("OT_PAD_ROUTE_TECH_LEF")),
+                                reason="needs real OpenROAD: OT_PAD_ROUTE_IMAGE (docker) or OT_PAD_ROUTE_OPENROAD + OT_PAD_ROUTE_TECH_LEF")
+
+DIE = 40000                                    # dbu (ASAP7 tech LEF: 1000 / um)
+STRAPS = (("VDD", 10000), ("VSS", 20000), ("VDD", 30000))     # M7, 0.288 um wide, full height
+PG_ROWS = (6480, 10800, 15120, 19440, 23760, 28080, 32400)    # die_pads_of rows: 2.16 + 4.32 k um, >= 4.411 um from S / N
+TAPS = (("clk_t0", 15040, 17280), ("rst_n", 24960, 21600))    # M7 tap / reset pins
+H_ROWS = PG_ROWS[:-1] + (17280, 21600)         # M8 nets left -> right, in line with the pad rows and the two taps (32.4 = recipe strip)
+V_COLS = (10000, 20000, 30000, 15040, 24960)   # M9 nets bottom -> top, in line with the straps and the two taps
+PRE_OBS = (("M8", 2000, 32380, 38000, 32420),  # m8_grant-style one-track M8 obstruction across the 32.4 um pad row
+           ("M9", 29856, 27980, 30144, 28180)) # an M9 obstruction with exactly the rectangle of the x = 30 / y = 28.08 PG pad
+
+
+def fixture_def():
+    pins, nets = [], []
+    for i, y in enumerate(H_ROWS):
+        n = "h%d" % i
+        nets.append("- %s ( PIN %s_a ) ( PIN %s_b ) + USE SIGNAL ;" % (n, n, n))
+        for s, x in (("a", 40), ("b", DIE - 40)):
+            pins.append("- %s_%s + NET %s + DIRECTION INPUT + USE SIGNAL + LAYER M8 ( -40 -20 ) ( 40 20 ) + FIXED ( %d %d ) N ;" % (n, s, n, x, y))
+    for i, x in enumerate(V_COLS):
+        n = "v%d" % i
+        nets.append("- %s ( PIN %s_a ) ( PIN %s_b ) + USE SIGNAL ;" % (n, n, n))
+        for s, y in (("a", 40), ("b", DIE - 40)):
+            pins.append("- %s_%s + NET %s + DIRECTION INPUT + USE SIGNAL + LAYER M9 ( -20 -40 ) ( 20 40 ) + FIXED ( %d %d ) N ;" % (n, s, n, x, y))
+    for name, x, y in TAPS:
+        nets.append("- %s ( PIN %s ) + USE SIGNAL ;" % (name, name))
+        pins.append("- %s + NET %s + DIRECTION INPUT + USE SIGNAL + LAYER M7 ( -32 -32 ) ( 32 32 ) + FIXED ( %d %d ) N ;" % (name, name, x, y))
+    sp = []
+    for net, use in (("VDD", "POWER"), ("VSS", "GROUND")):
+        xs = [x for n, x in STRAPS if n == net]
+        segs = "\n    NEW ".join("M7 288 + SHAPE STRIPE ( %d 200 ) ( %d %d )" % (x, x, DIE - 200) for x in xs)
+        sp.append("- %s + ROUTED %s + USE %s ;" % (net, segs, use))
+    blk = ["- LAYER %s RECT ( %d %d ) ( %d %d ) ;" % r for r in PRE_OBS]
+    return "\n".join([
+        "VERSION 5.8 ;", "DIVIDERCHAR \"/\" ;", "BUSBITCHARS \"[]\" ;", "DESIGN padfix ;", "UNITS DISTANCE MICRONS 1000 ;",
+        "DIEAREA ( 0 0 ) ( %d %d ) ;" % (DIE, DIE),
+        "PINS %d ;" % len(pins), *pins, "END PINS",
+        "BLOCKAGES %d ;" % len(blk), *blk, "END BLOCKAGES",
+        "SPECIALNETS %d ;" % len(sp), *sp, "END SPECIALNETS",
+        "NETS %d ;" % len(nets), *nets, "END NETS", "END DESIGN", ""])
+
+
+TRACKS = "\n".join("make_tracks %s -x_offset 0 -x_pitch %s -y_offset 0 -y_pitch %s" % (l, p, p)
+                   for l, p in (("M1", 0.036), ("M2", 0.039), ("M3", 0.036), ("M4", 0.048), ("M5", 0.048), ("M6", 0.064),
+                                ("M7", 0.064), ("M8", 0.08), ("M9", 0.08)))
+
+STAGES = {
+    "floorplan": """read_lef $::env(OT_TECH_LEF)
+read_def /w/fixture.def
+%s
+write_db /w/2_floorplan.odb
+""" % TRACKS,
+    "place": """read_db /w/2_floorplan.odb
+if {[info exists ::env(PRE_GLOBAL_PLACE_TCL)] && $::env(PRE_GLOBAL_PLACE_TCL) ne ""} { source $::env(PRE_GLOBAL_PLACE_TCL) }
+write_db /w/3_place.odb
+""",
+    "grt": """read_db /w/3_place.odb
+set_routing_layers -signal M8-M9
+proc global_route_helper {} {
+  if {[info exists ::env(PRE_GLOBAL_ROUTE_TCL)] && $::env(PRE_GLOBAL_ROUTE_TCL) ne ""} { source $::env(PRE_GLOBAL_ROUTE_TCL) }
+  global_route -verbose
+}
+global_route_helper
+write_db /w/5_1_grt.odb
+""",
+    "drt": """read_db /w/5_1_grt.odb
+puts "OT_FIX_DRT_PROCESS keepout_procs_defined=[expr {[info procs ot_pad_keepout] ne {}}]"
+set all_args [list -output_drc /w/5_route_drc.rpt -verbose 1]
+detailed_route {*}$all_args
+puts "OT_FIX_DRT_VIOLATIONS [drt::detailed_route_num_drvs]"
+if {[info exists ::env(POST_DETAIL_ROUTE_TCL)] && $::env(POST_DETAIL_ROUTE_TCL) ne ""} { source $::env(POST_DETAIL_ROUTE_TCL) }
+write_db /w/5_2_route.odb
+""",
+    "census": """read_db /w/$::env(OT_FIX_DB).odb
+set b [ord::get_db_block]
+set obs {}
+foreach o [$b getObstructions] {
+  set bb [$o getBBox]
+  lappend obs "\\"[[$bb getTechLayer] getName] [$bb xMin] [$bb yMin] [$bb xMax] [$bb yMax] [expr {[odb::dbIntProperty_find $o OT_PAD_KEEPOUT] ne {NULL}}]\\""
+}
+puts "OT_FIX_CENSUS {\\"db\\": \\"$::env(OT_FIX_DB)\\", \\"blockages\\": [llength [$b getBlockages]], \\"obstructions\\": \\[[join $obs ,]\\]}"
+""",
+}
+
+SCAN = """import json, os, sys
+sys.path.insert(0, "/t")
+os.environ["OT_DIE_PADS"] = "1"
+import odb_short_scan as O
+S, _dbu, stats, _name = O.load_odb("/w/5_2_route.odb")
+rec = O.die_pads_record(S)
+rec["wired"], rec["nets"] = stats.get("wired"), stats.get("nets")
+rec["by_layer"] = {L: {k: v for k, v in O.die_pad_hits(S, S.die_pads, layers=(L,)).items() if k.endswith("_hits")} for L in ("M8", "M9")}
+print("OT_FIX_SCAN " + json.dumps(rec, sort_keys=True), flush=True)
+"""
+
+BASE_HOOKS = {"base_gpl.tcl": 'puts "OT_FIX_BASE_GPL ran"\n',
+              "base_grt.tcl": 'puts "OT_FIX_BASE_GRT obstructions=[llength [[ord::get_db_block] getObstructions]]"\n',
+              "base_drt.tcl": 'puts "OT_FIX_BASE_POST_DRT obstructions=[llength [[ord::get_db_block] getObstructions]]"\n'}
+
+
+def _openroad(run, kit, script, env, python=False):
+    args = (["-python"] if python else []) + ["-no_init", "-exit", script if script.startswith("/") else "/w/" + script]
+    if IMAGE:
+        cmd = ["docker", "run", "--rm", "-u", "%d:%d" % (os.getuid(), os.getgid()), "-v", "%s:/w" % run, "-v", "%s:/work" % kit,
+               "-v", "%s:/t:ro" % HERE, "--entrypoint", IMG_OR]
+        for k, v in env.items():
+            cmd += ["-e", "%s=%s" % (k, v)]
+        cmd += [IMAGE] + args
+        r = subprocess.run(cmd, capture_output=True, text=True)
+    else:      # native: /w, /work, /t are the run dir, kit dir and this dir (bind them yourself, e.g. with a container of your own)
+        r = subprocess.run([NATIVE] + args, capture_output=True, text=True, env=dict(os.environ, **env))
+    (Path(run) / ("%s%s.log" % (os.path.basename(script), "." + env["OT_FIX_DB"] if "OT_FIX_DB" in env else ""))).write_text(r.stdout + r.stderr)
+    assert r.returncode == 0, "%s failed rc %d:\n%s" % (script, r.returncode, (r.stdout + r.stderr)[-4000:])
+    return r.stdout
+
+
+PDN_M7 = "add_pdn_stripe -grid top -layer {M7} -width {0.288} -spacing {9.712} -pitch {20.0} -offset {10.0}\n"   # = STRAPS (stack14.m7_straps)
+ARMS = {           # name: (pad keepout key on, route_prehook wrap, m9apply: None | "full" | "notap")
+    "control": (False, True, None),
+    "keepout": (True, True, None),
+    "keepout_noprehook": (True, False, None),     # a kit the prehook did not wrap: the pad_drt_post removal alone
+    "m9full_control": (False, True, "full"),      # m9apply as it is today: m9stack PG pads + S81B_TAPPADS
+    "m9notap_control": (False, True, "notap"),    # an m9 kit made by a copy without S81B_TAPPADS (t45)
+    "m9notap_keepout": (True, True, "notap"),
+}
+
+
+def _grab(pat, text, keys):
+    m = re.search(pat, text)
+    return dict(zip(keys, map(int, m.groups()))) if m else None
+
+
+def run_arm(root, name):
+    """one arm: kit hooks from the real generator (+ the real route_prehook.wrap, + the real m9apply.py), the four stage processes,
+    the checker, the obstruction census of every saved db, route_digest(prehook seed, final) -> dict of results"""
+    keepout, prehook, m9 = ARMS[name]
+    run, kit = root / "run", root / "kit"
+    run.mkdir(parents=True)
+    kit.mkdir()
+    for n, body in BASE_HOOKS.items():
+        (kit / n).write_text(body)
+    (kit / "config.mk").write_text("export DIE_AREA = 0 0 40 40\nexport CORE_AREA = 0 0 40 40\n"
+                                   "export PRE_GLOBAL_PLACE_TCL = /work/base_gpl.tcl\nexport PRE_GLOBAL_ROUTE_TCL = /work/base_grt.tcl\n"
+                                   "export POST_DETAIL_ROUTE_TCL = /work/base_drt.tcl\n")
+    (kit / "pdn.tcl").write_text(PDN_M7)
+    rows = G.install_pad_keepout(kit, "ot_s81sl_leaf__t15", {"pad_keepout": True} if keepout else {})
+    assert bool(rows) is keepout
+    if prehook:
+        assert route_prehook.wrap(kit)["status"] == "wrapped"      # the generator's last step on every kit (gen_phys main)
+    if m9:                                    # m9apply runs on a generated kit; it prepends m9stack to the LAST PRE_GLOBAL_ROUTE file
+        r = subprocess.run(["python3", str(HERE / "m9apply.py"), str(kit)], capture_output=True, text=True)
+        assert r.returncode == 0, r.stdout + r.stderr
+        if m9 == "notap":
+            s = (kit / "m9stack.tcl").read_text()
+            (kit / "m9stack.tcl").write_text(s[:s.index("# S81B_TAPPADS")])
+    mk = (kit / "config.mk").read_text().splitlines()
+    env = {v: G._last_hook(mk, v) for v in ("PRE_GLOBAL_PLACE_TCL", "PRE_GLOBAL_ROUTE_TCL", "POST_DETAIL_ROUTE_TCL")}
+    env.update(OT_TECH_LEF=IMG_LEF if IMAGE else os.environ.get("OT_PAD_ROUTE_TECH_LEF", ""), RESULTS_DIR="/w")
+    (run / "fixture.def").write_text(fixture_def())
+    for n, body in STAGES.items():
+        (run / (n + ".tcl")).write_text(body)
+    (run / "scan.py").write_text(SCAN)
+    logs = {n: _openroad(run, kit, n + ".tcl", env) for n in ("floorplan", "place", "grt", "drt")}
+    dbs = [f for f in ("2_floorplan", "3_place", "5_1_grt", "5_2_route.prehook", "5_2_route") if (run / (f + ".odb")).is_file()]
+    logs["census"] = "".join(_openroad(run, kit, "census.tcl", dict(OT_FIX_DB=f)) for f in dbs)
+    rec = json.loads(re.search(r"^OT_FIX_SCAN (.*)$", _openroad(run, kit, "scan.py", {}, python=True), re.M).group(1))
+    census = {c["db"]: c for c in (json.loads(m) for m in re.findall(r"^OT_FIX_CENSUS (.*)$", logs["census"], re.M))}
+    out = dict(name=name, logs=logs, scan=rec, census=census, env=env, grt_hook=(kit / env["PRE_GLOBAL_ROUTE_TCL"][6:]).read_text())
+    out["keepout"] = _grab(r"OT_PAD_KEEPOUT pads=(\d+) pg=(\d+) tap=(\d+) obstructions=(\d+)", logs["grt"], ("pads", "pg", "tap", "obstructions"))
+    out["removed"] = _grab(r"OT_PAD_KEEPOUT_REMOVE removed=(\d+) pad_matched=(\d+) kept=(\d+)", logs["drt"], ("removed", "pad_matched", "kept"))
+    m = re.search(r"OT_PREHOOK pad keepouts \(OT_PAD_KEEPOUT\) removed before the save: (\d+)", logs["drt"])
+    out["prehook_removed"] = int(m.group(1)) if m else 0
+    out["drv"] = int(re.search(r"OT_FIX_DRT_VIOLATIONS (\d+)", logs["drt"]).group(1))
+    out["census_counts"] = {db: dict(obstructions=len(c["obstructions"]), marked=sum(o.endswith(" 1") for o in c["obstructions"]),
+                                     blockages=c["blockages"]) for db, c in census.items()}
+    out["digest"] = None
+    if (run / "5_2_route.prehook.odb").is_file():         # the REAL stage-1 binding digest of seed (prehook) against final
+        _openroad(run, kit, "/t/route_digest.py", dict(OT_RD_SEED="/w/5_2_route.prehook.odb", OT_RD_FINAL="/w/5_2_route.odb",
+                                                       OT_RD_OUT="/w/digest.json", OT_RD_TMP="/w/rdtmp"), python=True)
+        out["digest"] = json.loads((run / "digest.json").read_text())
+    print("OT_FIX_RESULT %s %s" % (name, json.dumps(dict({k: out[k] for k in ("keepout", "removed", "prehook_removed", "drv", "census_counts")},
+                                                         hits={k: out["scan"][k] for k in ("pg_hits", "tap_hits", "pg_pads", "tap_pads", "by_layer")},
+                                                         digest_equal=(out["digest"] or {}).get("equal"),
+                                                         digest_difference=(out["digest"] or {}).get("difference")), sort_keys=True)))
+    return out
+
+
+@pytest.fixture(scope="module")
+def arms(tmp_path_factory):
+    base = Path(os.environ["OT_PAD_ROUTE_DIR"]) if os.environ.get("OT_PAD_ROUTE_DIR") else tmp_path_factory.mktemp("padroute")
+    base.mkdir(parents=True, exist_ok=True)
+    tag = str(os.getpid())
+    return {n: run_arm(base / ("%s_%s" % (tag, n)), n) for n in ARMS}
+
+
+def _rects(c):
+    return sorted(o.rsplit(" ", 1)[0] for o in c["obstructions"])
+
+
+def _clean(rec):
+    return rec["pg_hits"] == 0 and rec["tap_hits"] == 0 and rec["by_layer"] == {"M8": {"pg_hits": 0, "tap_hits": 0},
+                                                                                "M9": {"pg_hits": 0, "tap_hits": 0}}
+
+
+def test_t1_pads_are_free_with_the_keepout_and_hit_without_it(arms):
+    ctl = arms["control"]["scan"]
+    for a in arms.values():                   # every scan really looked: pads found, upper-layer shapes examined, nets routed clean
+        rec = a["scan"]
+        assert rec["checked"] is True and rec["pg_pads"] > 0 and rec["tap_pads"] > 0 and rec["shapes_checked"] > 0, a["name"]
+        assert rec["wired"] == len(H_ROWS) + len(V_COLS) and a["drv"] == 0, a["name"]
+    for L in ("M8", "M9"):                    # the fixture is not vacuous: without the keepout signal metal sits in pads on both layers
+        assert ctl["by_layer"][L]["pg_hits"] > 0 and ctl["by_layer"][L]["tap_hits"] > 0, (L, ctl["by_layer"])
+    for n in ("keepout", "keepout_noprehook", "m9notap_keepout"):
+        assert _clean(arms[n]["scan"]), (n, arms[n]["scan"])
+
+
+def test_t2_keepout_covers_exactly_the_checkers_pads(arms):
+    for n, pre in (("keepout", len(PRE_OBS)), ("keepout_noprehook", len(PRE_OBS))):
+        k, rec = arms[n]["keepout"], arms[n]["scan"]
+        assert k is not None, "ot_pad_keepout never ran in the grt process"
+        assert k["pg"] > 0 and k["tap"] > 0
+        assert (k["pg"], k["tap"]) == (rec["pg_pads"], rec["tap_pads"])
+        assert k["obstructions"] == 2 * (k["pg"] + k["tap"])          # M8 + M9 over every pad
+        grt = arms[n]["census"]["5_1_grt"]                             # and they are in the saved grt db, marked
+        assert sum(o.endswith(" 1") for o in grt["obstructions"]) == k["obstructions"]
+        assert len(grt["obstructions"]) == pre + k["obstructions"]
+
+
+@pytest.mark.parametrize("name", ["keepout", "keepout_noprehook"])
+def test_t3_the_saved_routed_db_has_only_the_preexisting_obstructions(arms, name):
+    a = arms[name]
+    c = a["census"]
+    pre = c["2_floorplan"]
+    assert len(pre["obstructions"]) == len(PRE_OBS)
+    assert _rects(pre) == sorted("%s %d %d %d %d" % r for r in PRE_OBS)
+    routed = c["5_2_route"]                                        # read back from disk in a fresh process
+    assert len(routed["obstructions"]) == len(pre["obstructions"])
+    assert _rects(routed) == _rects(pre)                           # the m8_grant strip and the pad-exact M9 obstruction survive
+    assert not any(o.endswith(" 1") for o in routed["obstructions"])
+    added = a["keepout"]["obstructions"]
+    # the drt process is a NEW process: the keepout procs were not loaded until the POST hook sourced pad_keepout.tcl again
+    assert "keepout_procs_defined=0" in a["logs"]["drt"]
+    drt = a["logs"]["drt"]
+    seen = int(re.search(r"OT_FIX_BASE_POST_DRT obstructions=(\d+)", drt).group(1))
+    if name == "keepout":
+        # generator order: route_prehook outermost -> its snippet takes the keepouts off BEFORE saving the seed; the kit's own hook and the
+        # pad_drt_post removal then find none
+        assert a["prehook_removed"] == added
+        assert seen == len(PRE_OBS) and a["removed"] == {"removed": 0, "pad_matched": 0, "kept": len(PRE_OBS)}
+    else:
+        # no prehook: the kit's own POST_DETAIL_ROUTE hook runs first with the keepouts in place, then pad_drt_post removes them
+        assert a["prehook_removed"] == 0 and seen == len(PRE_OBS) + added
+        assert a["removed"] == {"removed": added, "pad_matched": added, "kept": len(PRE_OBS)}
+        assert drt.index("OT_FIX_BASE_POST_DRT") < drt.index("OT_PAD_KEEPOUT_REMOVE")
+
+
+def test_b1_seed_and_final_have_the_same_route_digest(arms):
+    """review B1: the stage-1 binding compares the prehook seed with the final db (route_digest covers blockages).  With the keepout the
+    seed must carry no keepout either: the REAL route_digest says equal on every arm whose kit the prehook wrapped."""
+    for n, a in arms.items():
+        if not ARMS[n][1]:
+            continue
+        seed = a["census"]["5_2_route.prehook"]
+        assert not any(o.endswith(" 1") for o in seed["obstructions"]), n
+        assert a["digest"] is not None and a["digest"]["equal"] is True, (n, a["digest"] and a["digest"]["difference"])
+
+
+def test_b2_m9apply_order_duplication_and_tap_gain(arms):
+    """review B2: m9apply prepends m9stack (destroy every M8 / M9 obstruction, then PG via-stack pads, + S81B_TAPPADS in today's copy) to
+    the LAST PRE_GLOBAL_ROUTE file = pad_grt_pre.tcl; the keepout runs after it, so it survives the destroy-all."""
+    hook = arms["m9notap_keepout"]["grt_hook"].splitlines()
+    assert hook[0] == "source /work/m9stack.tcl"
+    assert hook.index("source /work/m9stack.tcl") < hook.index("ot_pad_keepout") < hook.index("source /work/base_grt.tcl")
+    # m9stack alone (with tap pads) already keeps every pad free: that is why the M9-recipe leaves count 0 pg hits
+    assert _clean(arms["m9full_control"]["scan"])
+    # an m9 kit without S81B_TAPPADS (t45): PG clean, taps hit on both layers ...
+    nt = arms["m9notap_control"]["scan"]
+    assert nt["pg_hits"] == 0 and all(nt["by_layer"][L]["tap_hits"] > 0 for L in ("M8", "M9")), nt
+    # ... and the keepout closes them
+    k = arms["m9notap_keepout"]
+    assert _clean(k["scan"])
+    m9n = arms["m9notap_control"]["census"]["5_1_grt"]["obstructions"]
+    assert len(m9n) == 2 * k["keepout"]["pg"]          # m9stack: one M8 + one M9 obstruction per PG pad, the fixture's 2 destroyed
+    grt = k["census"]["5_1_grt"]["obstructions"]
+    assert len(grt) == len(m9n) + k["keepout"]["obstructions"]      # DUPLICATION: the keepout lays the PG pads a second time
+    assert sum(o.endswith(" 1") for o in grt) == k["keepout"]["obstructions"]
+    assert _rects(k["census"]["5_2_route"]) == sorted(o.rsplit(" ", 1)[0] for o in m9n)   # final = m9stack's own set, no keepout left

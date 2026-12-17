@@ -5,7 +5,11 @@
 # ot_pad_list reads them from the database itself (same rule as die_pads_of); ot_pad_keepout puts M8 / M9 routing obstructions over them
 # (source it before global route; global and detail route then keep out); ot_pad_halo puts hard placement blockages OT_PAD_HALO_UM
 # (default 0.5) around the tap pads only, so no cell and no pin access point lands next to a tap pad (clk_obs_halo.tcl lesson: DRT-0255).
-# Idempotent: ot_pad_keepout does nothing when obstructions of the same size already exist (OT_PAD_KEEPOUT_DONE marker net-less count).
+# Each keepout obstruction carries the integer property OT_PAD_KEEPOUT (dbIntProperty, saved in the .odb).  ot_pad_keepout_remove
+# (POST_DETAIL_ROUTE, before ORFS writes 5_2_route.odb) destroys exactly the obstructions with that property, so the routed database
+# carries no keepout: ORFS detail_route.tcl runs in a new process that loads 5_1_grt.odb, so no in-memory list of what was added
+# survives to the removal; the property does.  An obstruction without it (die PG / m8_grant / die-bay reservations, even one with the
+# very rectangle of a pad) is never touched.  Idempotent: ot_pad_keepout first removes its own earlier keepouts, then adds them once.
 proc ot_pad_list {block} {
   set u [$block getDefUnits]
   set um [expr {double($u)}]
@@ -58,19 +62,40 @@ proc ot_pad_list {block} {
   }
   return $out
 }
+set ::ot_pad_keepout_prop OT_PAD_KEEPOUT
 proc ot_pad_keepout {} {
   set block [ord::get_db_block]
   set tech [[ord::get_db] getTech]
+  ot_pad_keepout_remove
   set pads [ot_pad_list $block]
   set n 0
   foreach L {M8 M9} {
     set lay [$tech findLayer $L]
     foreach p $pads {
-      odb::dbObstruction_create $block $lay [lindex $p 0] [lindex $p 1] [lindex $p 2] [lindex $p 3]
+      set o [odb::dbObstruction_create $block $lay [lindex $p 0] [lindex $p 1] [lindex $p 2] [lindex $p 3]]
+      odb::dbIntProperty_create $o $::ot_pad_keepout_prop 1
       incr n
     }
   }
   puts "OT_PAD_KEEPOUT pads=[llength $pads] pg=[llength [lsearch -all -glob $pads {* pg}]] tap=[llength [lsearch -all -glob $pads {* tap}]] obstructions=$n"
+  return $n
+}
+proc ot_pad_keepout_remove {} {
+  set block [ord::get_db_block]
+  set want [dict create]
+  foreach p [ot_pad_list $block] { foreach L {M8 M9} { dict set want [list $L {*}[lrange $p 0 3]] 1 } }
+  set n 0
+  set matched 0
+  set kept 0
+  foreach o [$block getObstructions] {
+    if {[odb::dbIntProperty_find $o $::ot_pad_keepout_prop] eq "NULL"} { incr kept; continue }
+    set b [$o getBBox]
+    if {[dict exists $want [list [[$b getTechLayer] getName] [$b xMin] [$b yMin] [$b xMax] [$b yMax]]]} { incr matched }
+    odb::dbObstruction_destroy $o
+    incr n
+  }
+  puts "OT_PAD_KEEPOUT_REMOVE removed=$n pad_matched=$matched kept=$kept"
+  if {$matched != $n} { puts "OT_PAD_KEEPOUT_REMOVE WARNING: [expr {$n - $matched}] removed keepouts no longer sit on a pad of ot_pad_list" }
   return $n
 }
 proc ot_pad_halo {} {
