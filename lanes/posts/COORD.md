@@ -7315,3 +7315,4 @@
 - 2026-12-17 05:30 PST FLEET epyc8 disk 05:30 PST: 99% used, 96 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 05:30 PST FLEET epyc14 scratch2 free 92 GB (< 150): fleet floor alarm
 - 2026-12-17 05:33 PST RESULT EXTRACTED /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/PCC.md K416 first Q5231 RX7495 DR7499 VIS8062 done8066, successor begin5162 overwrites active context, +512 at5674 passes MCTX1. 1152/1152 forced-P0 HBM launches each prior kearly,k672b. Moving positions hit REFpb at WN/EN bank23. ESTIMATE context guards, private only.
+- 2026-12-17 05:36 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 77 GB of 1007, scratch2 free 96 GB, load 148.74 (hw threads 96), job threads ?/?. Redirect the next launches.
