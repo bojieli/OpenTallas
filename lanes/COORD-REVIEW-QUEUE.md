@@ -194748,3 +194748,4 @@ EXTRACTED r56 private strict retry on matching epyc10 C5 replica under oth-ubunt
   epyc14 | 679 / 1007 | 130 | 64.90 / 96 | ? / ? | -
   intel3 | 396 / 1007 | 139 | 152.34 / 112 | ? / ? | -
   intel2 | 760 / 1007 | 371 | 36.09 / 112 | ? / ? | -
+- 2026-12-17 03:05 PST DIED [QC-DRC-REPAIR2] ot-run oth-ubuntu-55615-1797505536 on ubuntu: rc=1 after 17 s, ended 03:05:46, log /srv/opentallas-scratch2/claude/QC-DRC-REPAIR2/eol1217/slide1.log, cmd: --no-spill --hosts epyc8 --dir /srv/opentallas-scratch2/claude/QC-DRC-REPAIR2/eol1217 --threads 8 --mem 24 --disk 3 --max-wait 28800 -- bash | class=TOOL-TRACEBACK cause=Error: join.tcl, 35 changed lengths u_r.g_sc\[0\].u_mul.g_exact.u_d.n_756
