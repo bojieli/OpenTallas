@@ -7370,3 +7370,4 @@
 - 2026-12-17 07:07 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=15.32 avg60=16.47; load 105.15
 - 2026-12-17 07:10 PST FLEET epyc8 disk 07:10 PST: 100% used, 66 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 07:10 PST FLEET epyc14 scratch2 free 77 GB (< 150): fleet floor alarm
+- 2026-12-17 07:14 PST RESULT EXTRACTED intel2 /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/PVNATIVE.md K448 36864 PC launches clean pre-split, XH 12 sites and 512 T1 LC sums exact. Physical RF-B split PCF adds 2 edges, LD8+7 required. Active WS8 40 mismatches to zero in 10-launch probe, 128 clean. ESTIMATE integrated group and timing pending, private only.
