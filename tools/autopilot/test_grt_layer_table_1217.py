@@ -328,3 +328,23 @@ def test_the_export_path_calls_the_row_writer_after_the_die_is_known():
     assert src.index("def grt_layer_row(") < src.index("grt_layer_row(die, el, osha, u)")
     i = src.index("grt_layer_row(die, el, osha, u)")
     assert "listed.append(u)" in src[i - 120:i] and "if a.list_only:" in src[i - 120:i]               # not for a list-only run
+
+
+def test_resigned_replacement_cannot_inherit_old_layer_receipt(tmp_path):
+    so, odb, kit = checked_kit(tmp_path, "M9")
+    assert probe_unit(tmp_path / "a", so)["grt_layer"]["finding"] == "clean"
+    data = b"R" * (2 << 20)
+    odb.write_bytes(data)
+    rec = json.loads(so.read_text())
+    rec["inputs"]["odb_sha256"] = hashlib.sha256(data).hexdigest()
+    so.write_text(json.dumps(rec))
+    assert "grt_layer" not in probe_unit(tmp_path / "a", so)
+
+
+def test_grt_only_observation_cannot_label_a_later_database(tmp_path):
+    so, odb, kit = checked_kit(tmp_path, "M9")
+    parked = odb.with_suffix(".saved")
+    odb.rename(parked)
+    H.write_finding(kit)
+    parked.rename(odb)
+    assert "grt_layer" not in probe_unit(tmp_path / "a", so)

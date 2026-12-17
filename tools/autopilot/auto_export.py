@@ -815,6 +815,7 @@ def checked_grt_layer(inp, odb):
     with open(check) as fh:
         g = json.load(fh)
     if (g.get("schema") != "opentallas.grt_layer_checked.v1" or g.get("checked") != "yes"
+            or g.get("final_odb_sha256") != db_sha
             or g.get("log_rel") != rel or g.get("log_mtime_ns") != os.stat(log).st_mtime_ns
             or g["log_mtime_ns"] > os.stat(odb).st_mtime_ns or sha(log, {})[0] != g.get("log_sha256")):
         return None

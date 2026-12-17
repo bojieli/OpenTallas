@@ -935,6 +935,18 @@ def grt_layer_checked(kit):
     else:
         c = _clean_values(kit)
         rec = {"finding": "clean", "effective": "M%d" % c[0], "grt_0021": c[1]} if c else None
+    # A GRT-only diagnostic is useful locally. Export only a comparison
+    # captured alongside a stable final database, never a later replacement.
+    if rec:
+        design = before["log_rel"].split(os.sep)[3]
+        final = os.path.join(kit, "run", "results", "asap7", design, "base", "6_final.odb")
+        if os.path.isfile(final) and not os.path.islink(final):
+            st = os.stat(final)
+            if st.st_mtime_ns >= before["log_mtime_ns"]:
+                digest = _file_sha(final)
+                now = os.stat(final)
+                if os.path.samestat(st, now) and st.st_ctime_ns == now.st_ctime_ns:
+                    rec["final_odb_sha256"] = digest
     if rec and before == snapshot():
         return dict(rec, **before, log_mtime=before["log_mtime_ns"] / 1e9)
     return None
