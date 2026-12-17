@@ -5051,3 +5051,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-17 03:31 PST DISK-RATE intel3 /srv/opentallas-scratch2: free 130 GB, falling 41 GB/h, floor 50 GB in 1.9 h (state 2, was 1) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel3 (written last hour): kw43-wave-1109 6 GB/h units oth-ubuntu-264953-1797476095; SIGN-QC-HEAD-R2 4 GB/h units oth-ubuntu-184697-1797506965,oth-ubuntu-3513808-1797494756,oth-ubuntu-3598091-1797494970,oth-ubuntu-4014063-1797506143; KV-PV-REBUILD 3 GB/h units oth-ubuntu-111483-1797506803,oth-ubuntu-2830506-1797482144,oth-ubuntu-3115610-1797504137,oth-ubuntu-3343889-1797504684 +3; AUTO-CLOSE 3 GB/h units oth-ubuntu-156819-1797506906; S81-SVC-OWNER 3 GB/h units oth-ubuntu-4104035-1797496249 AUTO-RETIRE rc 3: ; deleted 0,  (cron disk_rate.py; read-only)
 - 2026-12-17 03:33 PST STATE tools sync recovered after 10 min (rt/current 84e694156b4f)
 - 2026-12-17 03:42 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 65 GB, falling 21 GB/h, floor 50 GB in 0.7 h (state 3, was 2) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): PLACE-S81-LEAF 17 GB/h; S81-LEAF-OVF 5 GB/h; auto-resign 1 GB/h; KV-PC 0 GB/h; ATTEND 0 GB/h AUTO-RETIRE rc 0: df before: 61G / df after: 61G; deleted 0,  ALERT top writer lane PLACE-S81-LEAF (/srv/opentallas-scratch2/claude/PLACE-S81-LEAF, 17 GB written in the last hour): no new admission under it on epyc9 until space recovers; running units untouched (cron disk_rate.py; read-only)
+- 2026-12-17 04:00 PST FLEET HOSTS TABLE 2026-12-17 04:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 52 / 1007 | 683 | 134.39 / 96 | ? / ? | MEM<100GB
+  epyc8 | 26 / 1007 | 110 | 237.92 / 96 | ? / ? | MEM<100GB
+  epyc9 | 900 / 1007 | 54 | 13.48 / 96 | ? / ? | -
+  epyc10 | 230 / 1007 | 115 | 129.56 / 96 | ? / ? | -
+  epyc13 | 428 / 1007 | 426 | 88.89 / 96 | ? / ? | -
+  epyc14 | 541 / 1007 | 108 | 96.03 / 96 | ? / ? | -
+  intel3 | 402 / 1007 | 98 | 178.79 / 112 | ? / ? | -
+  intel2 | 707 / 1007 | 389 | 37.46 / 112 | ? / ? | -
