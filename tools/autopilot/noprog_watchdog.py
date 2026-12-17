@@ -431,6 +431,24 @@ SYNTH_STALL_PASSES = ("SHARE", "OPT_MEM_PRIORITY")
 SYNTH_STALL_S = 3600
 
 
+GRT_NDR_DROP = re.compile(r"(?m)^[ \t]*\[(?:WARNING|ERROR) GRT-0273\]")
+GRT_2D = re.compile(r"(?m)^[ \t]*\[INFO GRT-913[02]\] OT congestion iteration (\d+)/(\d+): "
+                    r"2D overflow (\d+) \(H (\d+) V (\d+)\)")
+
+
+def grt_overflow_samples(text, reports):
+    """Current route only. The per-edge reports can be capped and lag the printed total."""
+    totals = []
+    for m in GRT_2D.finditer(text):
+        n, limit, total, h, v = map(int, m.groups())
+        if n > limit or total != h + v:
+            continue
+        if totals and n <= totals[-1][0]:
+            totals.clear()
+        totals.append((n, total))
+    return totals or reports
+
+
 def grt_rounds(report_dir):
     """[(extra-iteration N, total overflow)] from the congestion-N.rpt files FastRoute writes every 5 extra iterations
     (the stage log prints no overflow while it loops).  Overflow = sum of the `congestion:K` values of the violations."""
@@ -482,7 +500,7 @@ GRT_HOPELESS_OVF = 10000
 
 def grt_early(rounds, log_text=""):
     """True when the latest GRT report is before GRT_DECIDE_ROUND, its overflow is not hopeless and no clock NDR was dropped (GRT-0273).  Pure."""
-    if not rounds or "GRT-0273" in log_text:
+    if not rounds or GRT_NDR_DROP.search(log_text):
         return False
     n, v = rounds[-1]
     return n < GRT_DECIDE_ROUND and 0 < v <= GRT_HOPELESS_OVF
@@ -531,7 +549,7 @@ def judge_grt_rounds(rounds, log_text=""):
     across 2 consecutive rounds.  A measurement of the rounds, not a time limit."""
     trend = " -> ".join(f"{n}:{v}" for n, v in rounds[-6:])
     detail = f"grt rounds {len(rounds)} overflow {trend}"
-    if "GRT-0273" in log_text:
+    if GRT_NDR_DROP.search(log_text):
         return "DESIGN-FAIL", "GRT-0273 (clock NDR dropped under congestion)", detail, "GRT-CONGESTION"
     late = [(n, v) for n, v in rounds if n >= 10]
     if late:
@@ -1496,7 +1514,8 @@ def scan(now=None, act=False, probe_s=4):
                 row["grt_repair"] = f"{v}: {why}"[:160]      # NOPROG-GRTHOLD-1124: the repair step's own verdict (judge), kept next to the round label
             if kind == "grt" and log:
                 rdir = os.path.dirname(log).replace("/logs/", "/reports/")
-                rounds_ = grt_rounds(rdir)
+                report_rounds = grt_rounds(rdir)
+                rounds_ = grt_overflow_samples(log_text, report_rounds)
                 resid_ = grt_resid_range(rounds_)             # FLOW-GRT-RESID range: the flow takes this residual to detail route
                 row["grt_flat"] = "" if resid_ else grt_flat(rounds_)
                 if rounds_:
@@ -1505,7 +1524,7 @@ def scan(now=None, act=False, probe_s=4):
                 row["grt_resid"] = resid_
                 row["grt_loop"] = "GRT-0102] Start extra iteration" in log_text and not grt_repair_phase(log_text)
                 row["grt_early"] = grt_early(rounds_, log_text)  # P3-OVERFLOW: no flat / label / stuck cancel before GRT_DECIDE_ROUND
-                row["grt_round_s"] = round(grt_round_interval(rdir, rounds_))
+                row["grt_round_s"] = round(grt_round_interval(rdir, report_rounds))
                 special = None if resid_ else judge_grt_rounds(rounds_, log_text)
                 if special:
                     # OWNER rule 11-14 deleted the GRT early stop: the round metric is a LABEL (class + trend + NEEDS-LANE), never a cancel
@@ -1546,7 +1565,7 @@ def scan(now=None, act=False, probe_s=4):
                 if str(stage).startswith("4_1_cts"):
                     cm = CTS_POST_RE.findall(log_text)
                     cts_ = (float(cm[-1][0]), float(cm[-1][1]) if cm[-1][1] else None) if cm else None
-                rounds_s = grt_rounds(os.path.dirname(log).replace("/logs/", "/reports/")) if kind == "grt" else None
+                rounds_s = rounds_ if kind == "grt" and log else None
                 row["smell"] = smell_triggers(kind, stage, (now - mt) / 3600, (now - lbirth) / 3600, rounds_s, drt_vals, drc_t, log_text if kind == "gpl" else "", cts_)
                 if drt_vals:
                     row["drt_vals"] = [float(x) for x in drt_vals[-300:]]
