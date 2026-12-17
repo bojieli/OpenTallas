@@ -5045,3 +5045,5 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel2 | 760 / 1007 | 371 | 36.09 / 112 | ? / ? | -
 - 2026-12-17 03:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-17 03:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc14: the cleanup timer has not completed a pass for 92 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc14
+- 2026-12-17 03:23 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 76 GB, falling 14 GB/h, floor 50 GB in 1.8 h (state 2, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): PLACE-S81-LEAF 10 GB/h; S81-LEAF-OVF 5 GB/h; PC-REBUILD 1 GB/h; auto-resign 1 GB/h; ATTEND 0 GB/h AUTO-RETIRE rc 0: df before: 69G / df after: 69G; deleted 0,  (cron disk_rate.py; read-only)
+- 2026-12-17 03:23 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays e22d516c695c: exit 4 (see /home/ubuntu/merge-queue/log)
