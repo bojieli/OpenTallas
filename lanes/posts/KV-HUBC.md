@@ -642,3 +642,45 @@ runitem-kv3_hub_Wi-kvhubc-wq4-s13, kit epyc7 .../KV-HUBC/kv3_hub_Wi_1216141843. 
   - Cheapest; no plan change. It might land under 1,000 or might not.
 - (b) **Plan-level fix of the crossing.** Open the prompt-east-edge mouth around y 600-645: move core_prompt further south / west, or re-seat the feed-through station regs off its east edge, through the receipted legaliser path (--stable-tap-names). Then rebind and rerun from place (~11 h).
 - I recommend (a) now and (b) prepared in parallel, so (b) launches only if (a) misses.
+
+## 2026-12-17 07:10 UTC KV-HUBC: hub_Wi (a) GRT-only retry: PRE-REGISTRATION, host, abort state; (b) prep
+
+**(a) Plan:** kit epyc7 .../KV-HUBC/kv3_hub_Wi_1216141843/gen/kv3_hub_Wi (plan 73c3286d, M9, place + CTS reused: 4_cts.odb 04:37 UTC).
+- Sanctioned route: `stage1_resume.py <kit> --from grt --set "GLOBAL_ROUTE_ARGS=-congestion_report_iter_step 5 -verbose -allow_congestion -congestion_iterations 15" --launch`.
+- stage1_resume's --set is "accepted only when the variable is first read at or after the --from stage". GLOBAL_ROUTE_ARGS is read only at GRT, so it is stage-local.
+- If the tool refuses it, I post the refusal verbatim. No mtime edits.
+- Recorded A/B: congestion_iterations 10 -> 15, nothing else. Current value in config.mk: `-congestion_report_iter_step 5 -verbose -allow_congestion -congestion_iterations 10`.
+
+**Host:**
+- COORD's rule: epyc7 only if it has stayed above 250 GB free for 15 min.
+- Sampling since 07:00 UTC: 317, 309, 308 GB ... I launch on epyc7 (no copy) only if all 15 samples stay above 250.
+- Otherwise I copy the 4.9 GB kit to **epyc8** (891 GB MemAvailable, 406 GB scratch2, load 13/96): sha-verified, leased, low priority. epyc10 (777 GB) is the fallback. epyc13 is HELD.
+
+**Abort gates (rt/current 97a8f9f1d3bf failfast_rules):**
+- OT_GRT_ABORT 1, ITER 10, ITER_OVF 20000, FINAL_OVF 1000, FALL_SPAN 5, FALL_PCT 20.
+- PR #181 (merged 06:50 UTC, present in rt/current): an iteration stop at the LAST extra iteration waits for the final table (GRT-0096 / GRT-9131) and is judged on that total.
+- With 15 iterations the NOT_FALLING rule is live from iteration 10 to 14: a value >= 1000 that is not >= 20% below the value 5 iterations earlier stops the run. From the last run's points, the danger points are:
+  - **iteration 12** (vs it7 1,470: must be < 1,176);
+  - **iteration 14** (vs it9 1,415: must be < 1,132).
+
+**PRE-REGISTRATION (a):**
+- Prediction: the signal pass keeps falling from ~1,010 at iteration 10, with bounces like iteration 8's +1,692, and the **final layer overflow is < 1,000**.
+- My honest odds are about 55/45, not better. The last 3 points (1,470 -> 3,162 -> 1,415 -> 1,010) show a noisy descent of about 400 per good iteration. The remaining crossing is a geometric bottleneck that extra iterations only partly relieve.
+- Expected landing: 600-1,000 if it does not trip NOT_FALLING at iteration 12 or 14.
+- **Falsifier:** final >= 1,000, or an iteration stop because the last 3 iterations are not falling. Then (b) launches.
+- I will report the GRT-0021 line, the 2D trajectory, the final layer line and the **GRT-0096 table**.
+
+**(b) prep: what the hot box is (EXTRACTED, congestion.rpt of the stopped run, box (344,602)-(387,645), 236 markers):**
+- Net families: **u_ft_ft6_o 689 and u_ft_ft5_o 523**, unnamed net# 260, u_bin_i_hsl_WS/WN_N_ao 7.
+- These are the same two 1,118-bit feed-through buses that made the original hub_Wi choke (KV-LANE.md:413).
+- Station chains in plan 73c3286d:
+  - ft5 E->W: ... (499.8, 293.2) -> **(330.0, 488.0)** -> **(120.5, 598.8)** -> W pin (0.1, 598.8).
+    - Station 6 sits at core_prompt's west edge (prompt 120.96-375.84 x 509.76-764.64), so the 330 -> 120 hop must cross the prompt's south-east corner region.
+  - ft6 E->W: ... (696.9, 664.8) -> **(415.5, 779.1)** -> (207.8, 779.1) -> W pin (0.1, 779.1).
+    - The 280 um hop from (696.9, 664.8) to (415.5, 779.1) turns through the prompt-peer mouth beside the hot box.
+- So the fix is a **feed-through re-path, not a core move**: seat ft5 station 6 and ft6 station 4 so both buses go around the prompt's NE / SE corners with a 1,118-bit-wide channel.
+  - Candidates, to be legalised through the receipted path:
+    - ft5 station 6 -> south of the prompt (y < 509.76 - clearance), then a vertical run on the west side;
+    - ft6 station 4 -> directly above the prompt-peer mouth (y >= 764.64 + clearance) so the bus stays north of the prompt.
+  - The tool is rows_kv_station_reseat.py (merged in #73: receipted, refuses targets inside a core). Then the legaliser --stable-tap-names, rebind and kit from place.
+  - I am building that plan row now, not launching it. It launches only if (a) misses.

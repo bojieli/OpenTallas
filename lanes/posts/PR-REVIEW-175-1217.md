@@ -57,3 +57,37 @@ The author's 9 mutants were not given to me; I did not run them. My 9 on the hea
 
 ## Round-2 verdict
 REQUEST-CHANGES on item (2) only. Round-1 blocker fixed, interim copies verified, summary field and warning fine. APPROVE once (2) is resolved: either implement (a), or state option (b) as policy in the PR and make docstring/wording/test name honest.
+
+
+---
+# ROUND 3 - head 116715a29dada479b3e801968c5b18b9f9d5fd37 (delta vs c491f1c1) - VERDICT: APPROVE (code); one non-code condition: refresh the PR body
+
+Method: path-limited archives (tools/fleet) of both heads, `diff -ru`, synthetic fixtures with the G.CLOCK seam on ext4, no --apply, hosts read-only.
+
+## Fixtures (clock seam; R = "written in the last", C = "copied, restored or relinked", idle = None)
+- plain write: +5 R, +14 R, +20/+60/+170/+190 idle  (the round-2 defect is fixed)
+- cp -a (old mtime, fresh ctime): +5/+20/+100/+170 C, +190 idle
+- write then mtime set back 5 d: +20/+170 C, +190 idle; write then `touch -d now-61s`: +20/+100 C, +190 idle (the 61 s attack is caught)
+- one old file chmod'd inside a tree: whole target refused (C) +20/+100/+170, idle +190; one file renamed within the tree: same; only a subdir chmod'd: same. Judgement: acceptable (3 h of extra protection for a tree someone just modified; over-protective direction only). Trees sharing hard-linked inodes with ot_store staging / dedup get the same 3 h pin whenever the other side is linked: bounded by that activity.
+- mtime 2 h in the future: R (refused) until real time passes the mtime, then idle: safe direction.
+- directory target: find walks the target and every entry; a ctime-ahead entry anywhere (including a subdir) refuses the whole target.
+- Not clean in my fixture: "write then touch -d now-50s" (my fixture also aged the directory, so it read C); the sub-60 s skew boundary is not pinned by the PR's tests (see mutants).
+
+## Tests
+Same 53/54-file set, per-file 90 s timeout, test_dr_holders excluded (hangs on main too): HEAD 569 passed / 2 failed; the 2 are the same as on main (merged_drc_queue missing; pending_adoption Newer). New tests include plain-write idle at +20, mtime-set-back, chmod, wording, histogram: pass.
+
+## Mutants (11 mine/author's classes, run on test_ot_delete_guard_ctime_1217 + delete_safety + running_only + kitscope, baseline failure excluded)
+- mtime clause dropped: RED (7). Skew test dropped (`if True`): RED (2). Skew always false: RED (10). Skew sign flipped: RED (10). Window narrowed (max->mins): RED (3). Wording back to "written in": RED (5). ctime clause off: RED (10). C record ignored: RED (10). Sweep histogram class dropped: RED (1).
+- SURVIVORS (2): (E) skew threshold default 60 -> 100000 s: all green, because the tests only use 5-day skews; the 60 s boundary (the very thing round 2 added) is not pinned: add a test with mtime = now-61 s (refused) and now-30 s after a write (R only), then idle at +20. (J) `ev result` not set to "hit" for a copied hit: cosmetic evidence field, untested.
+
+## Perf
+100k chmod'd old files in one tree: 0.19 s, find stdout 12 MB (about 120 B/record). The copied-class prints every ctime-fresh entry (no -quit for C records): a 5M-file freshly copied tree costs ~600 MB of captured stdout in the python process. Worth a note/limit (e.g. cap the records read, or `-quit` after the first record when `ct-mt` is already known large via a second `find -newerct ... ! -newermt <ctime-60s>`), not blocking.
+
+## Wording / honesty
+Docstring, refusal text ("copied, restored or relinked in the last 180 min (ctime ahead of mtime ...)"), test names, sweep stderr text and histogram class are consistent with the new rule. PR BODY IS STALE: it still says head c491f1c1 and "ANY tree touched in the last 180 min is now protected (idle reclaim delayed up to 3 h)", which is false for 116715a2. It must be refreshed before merge (that statement, the "(mtime or ctime)" wording and the counts). Not claimed any more than delivered otherwise: the body still says plainly what is not covered beyond 180 min.
+
+## Installed copies
+epyc7 and epyc13 (read-only): ~/tools-patched/fleet-ctime-1217c/fleet/ot_delete_guard.py md5 18eaaa391701bb28371fa46817e2785c, ot_sweep.py 4d9d2194dc6db1ac89fa6dbd05caf94c = md5 of the files extracted from 116715a2. DropInPaths 50-markerguard.conf + 60-ctime-guard.conf; ExecStart argv = /usr/bin/python3 -I /home/ubuntu/tools-patched/fleet-ctime-1217c/fleet/ot_sweep.py ... --apply; Environment= empty. Other 5 hosts not checked.
+
+## Verdict
+APPROVE the code. Conditions (non-blocking for the merge button but required): refresh the PR body; add the 61 s / 30 s boundary test (survivor E).

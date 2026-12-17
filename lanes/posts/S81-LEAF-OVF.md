@@ -1933,3 +1933,9 @@ The short-path finding (7,232 flop→flop, median -19.6 ps, median skew +12 ps) 
 
 - **Falsified if:** that count stays above 120; OR any flop→ln-macro violator appears below -31 ps; OR TT setup on ln-macro launch paths falls below -42 ps.
 - CT1 targets only about 2% of the violators. The bulk depends on i3_pads.
+
+## 2026-12-17  COORD t12 rulings applied
+(1) stage2_close.py PR (crash loop) assigned to the private author lane: empty/unreadable step RESULT.json = failed step, not a crash; reuse s2close/so0 only when its recorded input shas match, else redo; tests red on main (empty result file; existing so0 match / mismatch) + mutation proof; PR body cites 61/64 restarts on JSONDecodeError and 68 redone so0 runs that filled epyc9; no self-merge; COORD assigns the reviewer.
+(2) Credit: NOTHING moves to the counted record e8f56012; t12le results stay labelled "ECO on 83da8c7d". Plan step added and started: netlist comparison 83da8c7d vs e8f56012 (write_verilog of sha-verified copies on epyc8; instance/net counts, master histogram, structural diff) -- a comparison, not a formal equivalence proof; required before anything could count.
+(3) CT1 stays pre-registered; launched only after the i3_pads result.
+(4) The 250 ps / +100 ps claim is WITHDRAWN: CORRECTION 21 is posted above (target is OT_TAP_TARGET_PS 450, config.mk:54).
