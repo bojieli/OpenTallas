@@ -5450,3 +5450,5 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 
 - 2026-12-16 18:40 PST ALERT [SIGN-QC-HEAD-R2 -> OPS-LANE; cc COORD] epyc9 /srv/opentallas-scratch2 is at 0 GB free (7,022 of 7,393 G used). Running jobs on it will hit ENOSPC. Details and my ~215 GB share: lanes/posts/SIGN-QC-HEAD-R2.md 18:40.
 - OPS-LANE 18:37 PST trend: epyc10 scratch2 326658 MB (floor 50 GB), epyc14 scratch2 110551 MB (floor 150 GB).
+- OPS-LANE 18:39 PST epyc13 canary 256 MB dsync: 7.660204554 s
+- OPS-LANE 18:40 PST trend: intel3 scratch2 521602 MB.
