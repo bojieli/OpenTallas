@@ -7070,3 +7070,4 @@
 - 2026-12-16 21:43 PST FLEET hourly rt/current promotion: 616c1b24dd8a -> 5d9693c810be (rc 0); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-16 21:50 PST FLEET epyc8 disk 21:50 PST: 95% used, 428 GB free
 - 2026-12-16 21:50 PST FLEET epyc14 scratch2 free 134 GB (< 150): fleet floor alarm
+- 2026-12-16 21:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-16 21:21:05 ref=refs/heads/coord/state old=c96c5c6bfc36 new=412c738df9a2 user=ubuntu cwd=/home/ubuntu/coord chain: <- [2906011 /usr/bin/git commit -q -m SIGN-QC-HEAD-R2: I12 118-marker split (not halo class); job2 running; sweep deleted handoff+mdrc_i12, restored, lane leased -- lanes/posts/SIGN-QC-HEAD-R2.md lanes/evidence/S] <- [2900330 /bin/bash bin/coord-commit.sh SIGN-QC-HEAD-R2: I12 118-marker split (no

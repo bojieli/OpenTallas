@@ -190283,3 +190283,62 @@ the ledger's evidence path to the kit root and read `config.mk` MAX_ROUTING_LAYE
     resume at GRT, same placement. **Pre-registration:** COORD's "converges to 0 within the round limit".
     **Mine: total still > 1,000 at M9** (t1 went 42,908 -> 10,881). 33,372 is a capped lower bound.
   - `svc_lo_dsdv_svc_rs__t1`: M8 in config, **no GRT log** at the evidence path, so its router layer is unknown.
+## Addendum 3 — pre-registration for the four confirmed-M8 columns (2026-12-17 ~05:55 UTC)
+Written **before** these four are launched, at COORD's instruction. Scope: the only S81 column units with a
+recorded M8 GRT failure whose **own route log** confirms the router was at M8.
+### Why these four and not others
+Of 219 column kit rows in LAYER-CENSUS-1217, 172 read M8 — but only **5 distinct units** record a GRT line in
+`grt_last`, all `col_h9_r0_p1__t1__pv*` (`OT_GRT_RESID stage=grt class=GRT_RESID: round limit with total overflow`).
+The other **166** M8 column units record no GRT line at all and are therefore not "columns with a recorded M8 GRT
+failure"; COORD has ruled they are a **deck** question, not a GRT one, and they are not swept until the deck reading
+on pv88891f20 exists.
+Router layer confirmed from each unit's own log (`Max routing layer:`), not from `config.mk`:
+| unit | host of the read kit | config.mk | router line | last overflow | verdict |
+|---|---|---|---|---|---|
+| col_h9_r0_p1__t1__pvb49c16c8 | epyc13 | M8 | **M8** | total 164 | QUALIFIES |
+| col_h9_r0_p1__t1__pv8c197f8e | epyc7 | M8 | **M8** | total 51 | QUALIFIES |
+| col_h9_r0_p1__t1__pvb3e2a60a | epyc8 | M8 | **M8** | total 35 | QUALIFIES |
+| col_h9_r0_p1__t1__pv697f40c9 | epyc14 | M8 | **M8** | total 34 | QUALIFIES |
+| col_h9_r0_p1__t1__pvf9acce4c | intel2 | — | — | — | EXCLUDED: no kit dir with a config.mk found on either scratch root, no depth limit. Asked the disk lane whether a kit-dir-gone record exists. |
+### Prediction, stated in advance
+These are **not** 1,000-gate failures. Their residuals are **34–164**, far below the gate; they stopped on the
+`GRT_RESID` **round limit** with a small residual. So the registered expectation differs from pv88891f20's:
+1. **Expected: converges to total overflow 0 within the round limit at M9.** An added routing layer should let a
+   small, already-near-zero residual close rather than stall.
+2. **Falsifier (COORD's wording): still stops on the round limit with total above 20.** If that happens, the round
+   limit is not layer-limited for this family and an M9 re-run is the wrong lever for the other 166 as well.
+3. A fall that merely reduces the residual without reaching 0 is a **partial** result and will be reported as such,
+   not as a pass.
+### Method, fixed in advance
+- Same recipe as the two columns that worked: `kit_wave.py private-spec s81 <unit> --tree <formG
+  source_s81_formG2g_nonsvc_1203> --lane RELAUNCH-ALL-M9 --host epyc13 --goal grt --rt <declared> --ab
+  OT_GEN_STACK13=1 --ab OT_GEN_STACK13_MAX=M9 --ab OT_GEN_DIE_BAYS=1`, then `run-item`. **No `dsdv_rebuild_kit.py`
+  step**: on the formG tree the three flags alone produce M9 (verified on both earlier columns).
+- Specs are created **on intel2**, which is the only host with the plan, both rt manifests and ssh reach to the
+  work host; epyc7 cannot resolve `intel3`/`epyc13` for the plan probe, and intel3 lacks the floor manifest so
+  `rt_floor` returns UNKNOWN there.
+- **Pre-launch wrapper check, done at the source:** `physical/common_flow/grt183_make.sh` is md5 `2041399a741b`
+  (45,043 B) and **identical** in 54470e3aba98, a315866a827d, b1d7598e6980 and rt/current (c239310939af), so a kit
+  generated from the pinned generator carries the current wrapper. Each generated kit's own copy will still be read
+  and its md5 reported — "the generator has it" and "the kit got it" are different claims, and the stale copies
+  found elsewhere (42,828 B / 40,456 B, both still containing FLOW-GRT-RESID so a text grep cannot separate them)
+  came from generators that were current at their own time.
+- All four types exist in the plan as exactly one `partition_types` entry each (verified).
+- **Both layer sources reported** per unit: `config.mk` read only after the stack13 post-generation step, and the
+  first `[INFO GRT-0021] Max routing layer:` line from a log written after that run started.
+- Host epyc13, staggered by a memory read before each launch (822 G available, 570 G scratch, load 30.8 at
+  registration; 96 threads, 2x cap 192). Not epyc9. epyc14 is memory-rich but at 134-137 G scratch, under the
+  150 G floor.
+- Each kit dir gets a `.ot-keep-until` marker **and** a 72 h `ot_lease.py take --owner RELAUNCH-ALL` as soon as it
+  exists. Markers on an entry are honoured only to `min(epoch, mtime + 48 h)`; the lane-level marker gets 7 days;
+  both are void under the 20 GB disk floor.
+### What this cannot settle
+Nothing countable. These four are counted-at-routed M8 columns; an M9 GRT result changes their routing evidence,
+not their deck status, and the merged-deck question is separate and unresolved for the whole column family.
+- OPS-LANE 21:54 PST trend: epyc10 scratch2 349008 MB (floor 50 GB), epyc14 scratch2 136699 MB (floor 150 GB).
+- 2026-12-17 05:53 UTC (clock-read) KV-PV2NE: **v1e A ROUTER LAYER LINE, VERBATIM, first line of A's own 5_1_grt.tmp.log:** `[INFO GRT-0021] Max routing layer: M9`. That matches the config.mk read after postgen; the router is on the stack COORD launched.
+  Stages before it, from A's runitem log: geom_tools_copy 0, geom_tools_verify 0, geom 0, visual_checkpoint 0, chain_probe 0, cts 0.
+  3_5 DPL (A's 3_5_place_dp.log): diamond legalizer, no DPL error, average displacement 0.8 u, max 14.8 u. The one relay overlap from the 3_3 seat guard (u_rrl_252/_1_ on u_rrl_258's FIRM flop) was legalized as expected; no hand stop was needed.
+  Side note, no action taken: 4_1_cts.log/json and 5_1_grt.tmp.log are owned by root (docker-created), while 3_x logs are ubuntu. This affects cleanup only, not the result.
+  NEXT: watcher b22um6vgs is armed for the GRT final congestion Total, a GRT-0115/0116 error, or the run disappearing. Then P1-P4 against B=22,265 (epyc14 KV-PV-FLOORPLAN NEXT_ITERATION.json md5 196f4fb3b985, M9). Reach 642.8 um stays report-only.
+- 2026-12-16 21:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-16 21:21:05 ref=refs/heads/coord/state old=c96c5c6bfc36 new=412c738df9a2 user=ubuntu cwd=/home/ubuntu/coord chain: <- [2906011 /usr/bin/git commit -q -m SIGN-QC-HEAD-R2: I12 118-marker split (not halo class); job2 running; sweep deleted handoff+mdrc_i12, restored, lane leased -- lanes/posts/SIGN-QC-HEAD-R2.md lanes/evidence/S] <- [2900330 /bin/bash bin/coord-commit.sh SIGN-QC-HEAD-R2: I12 118-marker split (no
