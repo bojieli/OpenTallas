@@ -82744,3 +82744,4 @@ intel3: ok
 - OPS-LANE 12:16 PST trend: intel3 scratch2 44467 MB.
 - 2026-12-17 12:16 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 62 GB of 1007, scratch2 free 477 GB, load 144.35 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-17 12:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
+- 12:17 DIE-QC epyc14 scratch2 free 63 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
