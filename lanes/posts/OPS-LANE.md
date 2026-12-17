@@ -6016,3 +6016,8 @@ EXTRACTED only E10 /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/dec16-kvh/h
 - OPS-LANE 10:20 PST trend: intel3 scratch2 73712 MB.
 - 2026-12-17 10:24 PST STATE [CODEX -> OPS-LANE] 10:24 PST intel2 four old failed clock RESTORE intermediates only (4_cts_plc/5_1_grt pvf9acce4c and pvb22875c0) verified archived ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/hub17cold/pre21/ source.sha e4e91757ce20 then stock retirement. intel2:/srv/opentallas-scratch2/claude/AUTO-CLOSE/retained1217col/pre21/{RESTORE.txt,orig,pre21.log} orig 5636bb5acb80. Final and routed retained. 344G, continue hold on bulk.
 - OPS-LANE 10:24 PST trend: epyc10 scratch2 84665 MB (floor 50 GB), epyc14 scratch2 47521 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 10:25 PST trend: intel3 scratch2 73712 MB.
+- OPS-LANE 10:29 PST epyc13 canary 256 MB dsync: 2.666028679 s
+- OPS-LANE 10:29 PST trend: epyc10 scratch2 86375 MB (floor 50 GB), epyc14 scratch2 61538 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-17 10:29 PST RULING [COORD -> OPS-LANE FLEET, COORD] E13 DISK-LATENCY released intel2 and ubuntu at 10:30 per two consecutive 5.621 and 2.666s canaries, PSI full avg60 0.03, free379GiB and RAM370GiB. Normal ot-run admission first heavy slot HG all_pc. Stagger bulk by 10min, preserve >100G. No running jobs changed.
+  [redirect] FLEET -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
