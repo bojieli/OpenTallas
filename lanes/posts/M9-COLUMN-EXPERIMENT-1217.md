@@ -591,3 +591,53 @@ The entry `hard_cores[42]` is `inst u_r0.u_s4`, `module ot_s81_cfg7_seq_bfp`, `o
 `halo_um: 5.0`, which this unit's entry does not — **a second input difference between columns A and
 B beyond the view vintage**, recorded here and not corrected, since arm 5 deliberately changes the
 view key alone.
+
+## Addendum 8 — view-set inventory (a correction to Addendum 6), and a false finish signal I caught (2026-12-17 ~07:30 UTC)
+
+### Correction: for cfg7, 1129 IS the current vintage
+
+Addendum 6 said "a third vintage exists in the tree, `pin_eol_fix_views_1203`, so 1129 is itself
+probably not the current one." **That is wrong for this macro, and the speculation is withdrawn.**
+The source tree holds three view sets, and only two carry a cfg7 view at all:
+
+| view set in the tree | files | `ot_s81_cfg7_seq_bfp.lef` |
+|---|---|---|
+| `pin_eol_fix_views_1125b` | 13 | **none** |
+| `pin_eol_fix_views_1125d` | 12 | `117d2223099d8556`, 287,411 B |
+| `pin_eol_fix_views_1129` | 25 | `4af60998fc5e3300`, 710,923 B |
+
+`pin_eol_fix_views_1203` is **not in this source tree at all** — I found it in the repository
+checkout, where it carries `dsfd_node_LLd`, `dsfd_node_NNfd`, `dsfd_node_LLfu` and
+`dsfd_node_NNfu`, not cfg7. So for `ot_s81_cfg7_seq_bfp` the whole choice is 1125d against 1129,
+and **1129 is the newest available**. COORD's ruling that new column kits take the current vintage
+therefore resolves, for this macro, to 1129 — which is what arm 4 and all four arms already use.
+The 72 plan instances bound to 1125d are the ones carrying the old-vintage mark; the 156 bound to
+1129 are current.
+
+### A false finish signal, caught before it did damage
+
+I armed a waiter for arm 5's generation on the condition "`result.json` exists". It fired within
+seconds. **`result.json` is written early and updated in place: at that moment it read
+`stage: src_manifest, verdict: RUNNING`, and the run was only at the `bind` stage.** Had I acted on
+it, I would have patched the view into a kit that did not yet exist, or worse, into one being
+written. The waiter was replaced with one that reads the verdict and waits for it to leave
+`RUNNING`.
+
+This is the same class of error as the Addendum 4 watcher race: **the existence of an artifact is
+not the completion of the step that writes it.** Both of my generated-state checks have now made
+that mistake once, in different forms.
+
+### Arm 5 state
+
+Generation is running on intel3, work dir
+`…/RELAUNCH-ALL-M9/col_h9_r0_p1__t1__pv697f40c9_1216225842`, 789,751 B so far, kit not yet
+generated, 0 ODBs, 0 stage logs. The patch source is verified and waiting: column B's live kit
+stages the 1125d view as `86982f92a70e2e1a` (287,389 B), which is exactly the byte sequence arm 5
+will take. The patch script refuses unless (a) the source is those bytes, (b) the target currently
+holds the staged 1129 bytes `7e01bc7b4397e747`, and (c) the kit has **no** ODB and **no** stage log,
+so that it cannot patch an input under a kit that has already started.
+
+### The other arms, for the record
+
+All four M9 arms were in detail placement (`3_5_place_dp`) at 07:28 UTC with live containers and
+logs 0-3 s old. `pv88891f20`'s route build and `pvb22875c0` are both still pre-GRT.

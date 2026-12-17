@@ -192974,3 +192974,42 @@ N5. `measure_auto` runs `du` for 25 entries per run, cached; apparent size; fine
 On epyc8, sha-verified copies, image openroad/orfs:asap7lock 16470cea1d34, units oth-ubuntu-3276988/3276993-1797491005 (exit 0). Instances 381,913 = 381,913; nets 257,875 = 257,875; bterms 9,863 = 9,863. Byte-identical dumps: instance name+master list sha f11638d3b8a2e6fb (both); net list (name, sigtype, sorted pin/port connections) sha 84d6997ab1b9b5c9 (both); write_verilog sha 1cd93021bf8ba1c0 (both). Master histogram diff 0; no buffer/fill/tap difference. The 1,077,343-byte db difference is physical (eco_t12 re-ran detailed route on 12-09); not localised further.
 Meaning: same logic (a formal equivalence check would be trivial). It does NOT transfer "ECO on 83da8c7d" timing/DRC results to e8f56012 -- those depend on routing, which differs; any future result would need its edits reapplied to e8f56012 or re-measured there. COORD ruling (2) stands. Files: epyc8 S81-LEAF-OVF/t12cmp (leased).
 - 2026-12-16 23:05 PST HOST-REPORT 2026-12-16 23:05 | tolera L9.39/112 units0 free394G | loved- L75.91/96 units23 free1065G | outgoi L15.70/96 units17 free402G | renewe L21.45/96 units25 free30G | civil- L30.20/96 units12 free362G | mighty L41.06/96 units25 free625G | exact- L13.39/96 units6 free129G | helped L128.66/112 units16 free210G | HOST-CAPS ok (0 owned caps) | TOOL-COPY 1 copies (1 ALERT > 24 h): intel2:keep_renew_all.sh[PINNED-RT,27 h]
+- OPS-LANE 23:05 PST trend: epyc10 scratch2 369679 MB (floor 50 GB), epyc14 scratch2 131586 MB (floor 150 GB).
+## Addendum 8 — view-set inventory (a correction to Addendum 6), and a false finish signal I caught (2026-12-17 ~07:30 UTC)
+### Correction: for cfg7, 1129 IS the current vintage
+Addendum 6 said "a third vintage exists in the tree, `pin_eol_fix_views_1203`, so 1129 is itself
+probably not the current one." **That is wrong for this macro, and the speculation is withdrawn.**
+The source tree holds three view sets, and only two carry a cfg7 view at all:
+| view set in the tree | files | `ot_s81_cfg7_seq_bfp.lef` |
+|---|---|---|
+| `pin_eol_fix_views_1125b` | 13 | **none** |
+| `pin_eol_fix_views_1125d` | 12 | `117d2223099d8556`, 287,411 B |
+| `pin_eol_fix_views_1129` | 25 | `4af60998fc5e3300`, 710,923 B |
+`pin_eol_fix_views_1203` is **not in this source tree at all** — I found it in the repository
+checkout, where it carries `dsfd_node_LLd`, `dsfd_node_NNfd`, `dsfd_node_LLfu` and
+`dsfd_node_NNfu`, not cfg7. So for `ot_s81_cfg7_seq_bfp` the whole choice is 1125d against 1129,
+and **1129 is the newest available**. COORD's ruling that new column kits take the current vintage
+therefore resolves, for this macro, to 1129 — which is what arm 4 and all four arms already use.
+The 72 plan instances bound to 1125d are the ones carrying the old-vintage mark; the 156 bound to
+1129 are current.
+### A false finish signal, caught before it did damage
+I armed a waiter for arm 5's generation on the condition "`result.json` exists". It fired within
+seconds. **`result.json` is written early and updated in place: at that moment it read
+`stage: src_manifest, verdict: RUNNING`, and the run was only at the `bind` stage.** Had I acted on
+it, I would have patched the view into a kit that did not yet exist, or worse, into one being
+written. The waiter was replaced with one that reads the verdict and waits for it to leave
+`RUNNING`.
+This is the same class of error as the Addendum 4 watcher race: **the existence of an artifact is
+not the completion of the step that writes it.** Both of my generated-state checks have now made
+that mistake once, in different forms.
+### Arm 5 state
+Generation is running on intel3, work dir
+`…/RELAUNCH-ALL-M9/col_h9_r0_p1__t1__pv697f40c9_1216225842`, 789,751 B so far, kit not yet
+generated, 0 ODBs, 0 stage logs. The patch source is verified and waiting: column B's live kit
+stages the 1125d view as `86982f92a70e2e1a` (287,389 B), which is exactly the byte sequence arm 5
+will take. The patch script refuses unless (a) the source is those bytes, (b) the target currently
+holds the staged 1129 bytes `7e01bc7b4397e747`, and (c) the kit has **no** ODB and **no** stage log,
+so that it cannot patch an input under a kit that has already started.
+### The other arms, for the record
+All four M9 arms were in detail placement (`3_5_place_dp`) at 07:28 UTC with live containers and
+logs 0-3 s old. `pv88891f20`'s route build and `pvb22875c0` are both still pre-GRT.
