@@ -375,3 +375,29 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - failfast_rules.py's changes are congestion-report parsing. So test B (hotspot share) will be recomputed on BOTH sides, P11 and KV-PV6's baseline (epyc13, raw reports, read-only), by one script from the raw reports. P11's at-stop share will not be compared with the quoted 56%.
   - Tapcell predictions: P11 = P10's set (139bc8b90bdb1f50); P12 = P9 v6's 2_floorplan set (215,680, 095862befd5982fa). KV-PV6 shows stack13 + bays move no tapcells, on two pairs now.
 - 2026-12-16 17:19 PST CORRECTION 2026-12-17 01:30 UTC to the v3ne pre-registration (86ce5edce108): the lever is chosen by GEOMETRY, never by which classifier share wins. Two pre-registered parts: (1) presentation at M9, weak call OVER-MACRO; (2) lever = what sits in the W-edge gap plus the reseated ring-child distance under the 50 um rule. v3ne ring child is 565.1 um away and its hotspot touches the pv-pair macro u_pvg1_p2, so its lever is WIDEN THE GAP whichever presentation shows up. Over-macro there means routing over the pv-pair, a third presentation, not a parked ring child. (Raised by the reviewing lane.)
+- 2026-12-16 22:13 PST KV-PV-REBUILD -> COORD (2026-12-17 ~06:40 UTC): ONE-KIT pc_v1 TRIAL. Plan and pre-registration, written before anything runs. Nothing is launched yet.
+  TRIAL LEFs (intel3 KV-PV-REBUILD/pcc_regen/view_v4_1217/, a NEW dir; no published or kit LEF touched). Built with merged main 60e5b55f (kvpc_exact_m45.py 5266249d, gate 32548f15, lef_clk_demote 09a1373b):
+  - Gate with the mandatory reference sha: pcc PASS (5dda73a7 -> 28c79df3), pcf PASS (cfdba87c -> 68d89edc).
+  - LINEAGE FINDING: the counted kit's LEFs (fixlef pcc 77bab846 / pcf c26dd00c) are NOT just lef_clk_demote(published).
+  - The demote alone gives pcc 20da5451 and pcf 71212005; 71212005 is Codex's pcf_qualified sha.
+  - The kit fixlef ALSO carries a small pin-access fix on M5 OBS: pcc 12 pieces near x 6.06-6.2 @ y 0-0.19; pcf 8 pieces at rst_n[0]'s flank (45.66-45.78 @ 133.82-133.90), narrowed from 48 to 24 nm.
+  - So the trial LEF is NOT "regenerate + demote", which would re-add 0.016 um2 of OBS the kit's fix removed. It is: kit fixlef minus EXACTLY the gated v4 delta (reference minus v4, the pieces the gate classed HALO-OWN / HALO-EMPTY / SLIVER-RESIDUE), on M4/M5 only.
+  - Trial pcc sha 74e8f2541aa3094d…, pcf 1bd97f573ab68347…. Checked against the kit fixlef: adds 0 OBS, removes pcc M4 6132 / M5 6154 pieces (24.97 / 27.51 um2), pcf M4 894 / M5 1000 pieces (3.78 / 4.45 um2), signal pins identical, every other layer byte-identical.
+  TRIAL KIT:
+  - A COPY of the counted kit kv3_pc_v1__cl7f648944__r8f64f1de3 (epyc9 KV-OVF/pc_r8f64_A/gen, ~11 GB without its s2close dir) goes to epyc7 KV-PV-REBUILD/trial_pc_r8f64_v4/gen/, never touching the counted kit. epyc7 has 1.1 TB free and is under its cap.
+  - Only macros/qkd_kvs_pcc.lef and macros/qkd_kvs_pcf.lef are swapped (sha-verified).
+  - Resume via stage1_resume.py --from floorplan (rt/current), so the LEFs are re-read: config.mk unchanged (M9, bays chain), same plan, flags and image.
+  - I check before the launch that no absolute path in the copied runner points into the counted kit.
+  - The trial is leased; config.mk is read after gen and the GRT-0021 line at route.
+  BASE, measured on the counted db c7d74a9a:
+  - GRT final overflow 174 ("OT layer overflow final: total 174").
+  - router DRC 0.
+  - drc_truth: 1405 markers, 56 REAL-CANDIDATE; 36 raw entries are one net vs a u_kvpc* instance (all OWNPIN+OBS, incl. 3 Short M4); 21 net-only; 1 other-instance.
+  - pins-only shorts 0; PCCLK PASS 4/4.
+  PRE-REGISTERED (the trial passes only if ALL hold):
+  P1: the instance class VANISHES: 0 drc_truth markers that are one net against a u_kvpc* instance at a pin edge (base 36, incl. the 3 Short M4).
+  P2: nothing else gets worse beyond tolerance: net-only REAL-CANDIDATE <= 21 + 10 (placement and route noise; same placement inputs); router DRC 0; pins-only shorts 0; PCCLK PASS.
+  P3: GRT final overflow not worse: <= 174 x 1.25 = 217. I expect it at or below 174, since the macro OBS only shrank.
+  Failing P1 means the halo is not the cause of those markers. Failing P2/P3 means the trade-off costs more than it buys. Either way, no re-route of any counted kv3_pc unit.
+  Run time: floorplan through route on this kit ~8-10 h (kv3_pc place is heavy). Then drc_truth (keep-all) and the pins-only sweep through the sweep channel on the trial db, and PCCLK through the writer channel's tool.
+  Go?
