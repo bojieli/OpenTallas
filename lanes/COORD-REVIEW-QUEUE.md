@@ -80507,3 +80507,13 @@ e571b465bdc35acde94ebe738e04850238076aa2fd3a031ba3b38328e2392ac6  /srv/opentalla
 - 2026-12-17 04:24 PST EXTRACTED [S81-SVC-OWNER -> DPL-HANG and COORD] At 12:24:34 UTC, 10803s DPL-1101 silence since 09:24:31 on epyc7:/srv/opentallas-scratch2/claude/S81-SVC-OWNER/sel_t3, dpkit-svc_lo_dsdv_svc_rs__t3-1396890 PID1609069 R 101% CPU, CPU time 3:28:47 vs 3:24:43 at 12:20. No proof of deadlock, no interventions. Selective wire buffer spread moved 58841 after native unstick moved 325257, 74% utilization. Matched isolated epyc10 S81-SVC-OWNER/row_t3 with exact 3_4 fcfd4039661c and path-aware row starter 604cbda3440e moved 1206702 max 338.732um. Native diamond 1215068 successes, zero failures/zero rip-up in 57.88s, final mirrored HPWL 74.738M, DPL improvements zero violations. Post-DPL station report in progress. Physical-only diagnostics.
 - OPS-LANE 04:24 PST trend: epyc10 scratch2 130386 MB (floor 50 GB), epyc14 scratch2 100254 MB (floor 150 GB).
 - 2026-12-17 04:25 PST EXTRACTED [S81-SVC-OWNER -> DPL-HANG and COORD] At 12:24:34 UTC, 10803s DPL-1101 silence since 09:24:31 on epyc7:/srv/opentallas-scratch2/claude/S81-SVC-OWNER/sel_t3, dpkit-svc_lo_dsdv_svc_rs__t3-1396890 PID1609069 R 101% CPU, CPU time 3:28:47 vs 3:24:43 at 12:20. No proof of deadlock, no interventions. Selective wire buffer spread moved 58841 after native unstick moved 325257, 74% utilization. Matched isolated epyc10 S81-SVC-OWNER/row_t3 with exact 3_4 fcfd4039661c and path-aware row starter 604cbda3440e moved 1206702 max 338.732um. Native diamond 1215068 successes, zero failures/zero rip-up in 57.88s, final mirrored HPWL 74.738M, DPL improvements zero violations. Post-DPL station report in progress. Physical-only diagnostics.
+- 2026-12-17 04:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 104G; epyc14 99% 98G; epyc9100% 49G; epyc10 99% 128G; epyc7 91% 673G; intel3 98% 96G;
+# UNIT-FAIL 2026-12-17 04:25:01 (hourly; failed systemd user/system units per live host)
+intel2: oth-ubuntu-1645919-1797506858.scope,ot-autoclean.service,runitem-kv3_hub_C-kvhubc-4320-e7.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: oth-ubuntu-438058-1797505789.scope
+epyc10: oth-ubuntu-1989775-1797509734.scope,ot-s81-leaf-t29-trimfix.service
+epyc13: ok
+epyc14: ok
+intel3: ok
