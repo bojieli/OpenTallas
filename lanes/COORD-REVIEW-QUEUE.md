@@ -190787,3 +190787,73 @@ Notes on the table (files are read NOW; where a run already finished, what it RA
   (c) DATA. Examples: su_lane_w_l1 real 6->4 (markers 622->620, shorts 0/0, PG PASS); hc2 real 10->3 (1,395->1,384, shorts 0/0, PG PASS); st_b real 11->3 (1,190->1,181, shorts base 0, after: scan not finished at posting). Layer note: su_lane_w dbs have tracks only on M1-M7 (an M2-M9 run aborted with ODB-0139 missing M8 tracks, so run at M2-M7); hc and st_b dbs have M1-M9 and ran M2-M9. Clock nets are skipped by the ECO script (ECO_ALLOW_CLOCK 0); hc2 keeps one clock-net marker for that reason.
   (d) PRE-REGISTERED NEXT JOBS (none started; each waits for the stated trigger). J1 after #169 passes its hd_mesh gate: run eol_ripset.py plan on hc2 r1 and st_b s1 databases; prediction: the one remaining two-net marker on hc2 clears, no new markers, shorts 0. J2 the QC batch, family order hc, st_b, st_a, fe, sc, su_lane_w, dv, cland, fewest markers first, 8-10 units per family per wave, fetch by sha from the AGIdock path in qc_batch.tsv (column agidock; 117 present, 13 missing now: 8 cland, 3 dv, 1 fe, 1 coll_f, so those need another source or are the units already repaired in the 12-14 lane); per unit fresh keep-all truth first, then rip, then verify, compare shorts and total markers against the base by hand; prediction per two-net marker 0.92 cleared. J3 one tier-B example (a unit with Metal Spacing M1/M4): measure whether a rip clears it. J4 one same-net example with the HEAD tool to see whether its rip set clears the 44% on more units. NOT planned: more fill attempts (closed), Corner M2 rips (measured fixed), M6 rips (no evidence).
   Fetch measured: 466 MB (su_lane_w_l0) in 22 s including the sha check (about 21 MB/s); all 130 dbs about 138 GB = about 1.8 h sequential. Counted-db paths per unit: lanes/evidence/QC-DRC-REPAIR2/r2-1217/qc_batch.tsv columns unit, sha, agidock, agidock_present, agidock_bytes. UNVERIFIED: that every present file's sha equals the counted sha (verified only for the 4 fetched: su_lane_w_l0, su_lane_w_l1, hc2, st_b); hc2 step 2 (M3-M9 + cleared guides) ECO FAILED; st_b post-step short scan and PG not finished at posting.
+# ROUND 3: PR #171 delta d762e266 -> 29140278c4340cae94d4aac6d63455b7524b6274 (verified with gh; OPEN)
+VERDICT: APPROVE. The blocking defect from round 2 is fixed. I found no regression, and the remaining gaps are minor and non-blocking. Recommended small follow-ups are listed at the end.
+## (1) Tests
+- `test_bind_plancells.py::test_rider_crosses_feedthrough_and_relay_to_intercept`, `test_rider_uses_bound_depth_when_asbuilt_descriptors_differ` and `test_split_rider_carries_both_copies_and_ands_them` pass on the head. The two plancells tests that still fail (`test_pv_split_riders_join_valid_pairs_and_combine_faults`, `test_pv_front_without_split_pieces_binds_identically`) fail identically on the parent in my sparse tree.
+- Neighbour suite, run by me on both trees (parent 8fa0466aed78 and head 29140278c434, path-limited): test_bind*, test_kv*, test_regen_constants, plus the two PR test files. Both give 60 failed, 1 error, 9 skipped. The sorted FAILED/ERROR lists are IDENTICAL (diff empty). Head has 14 more passes: 882 against 868. My sparse tree does not match the author's 225/13/3147 vs 3161 numbers (a bigger suite), but it agrees on the direction: zero new failures, +14 passes.
+## (2) Bare-tree skip: can a real bind take it?
+- `check_for_bind` skips only when `BASE/physical` is not a directory. `bind.py` takes its base from `plan_base()`, which is the plan's `asbuilt.base` or else the repository root. So a real die bind can take the skip only when a plan sets `asbuilt.base` to a directory with no `physical/`: a typo or a deliberately sources-only tree. I cannot rule out such plans (I did not scan the plan files).
+  - A die bind that has a `param_regen` hook would fail on its own, because the hook file is resolved under base.
+  - A bind without a hook would silently skip the check, with one `bind: WARNING` line on stdout.
+  - The check was always bypassable on purpose with `OT_CORE_CONST_CHECK=0`, so this is not a new trust boundary. It is still a quiet gap.
+- A stronger hole than a bare tree: I ran `check_for_bind` on a tree with an EMPTY `physical/` directory. It returns `([], None)`, with no finding and no warning. Any tree that has `physical/` but lacks the guarded module's source also passes silently, because no guard is found. A typo that makes the plan point at the wrong tree with a stub `physical/` therefore bypasses the check as easily as a bare one.
+- Judgement: acceptable for approval. The author is right that "refuse when a bound instance's module is not found" is undecidable. Suggested hardening, not required: also refuse (or warn) when a tree has `physical/` but no `*.sv` guards at all, and when the plan sets an explicit `asbuilt.base` that lacks `physical/`.
+## (3) Wording
+- The PR body and `param_pending_rules.py` docstring agree: kv_regen.py missing and unequal per-frame round trips are receipt-only (`applied_independent` / `law_rules` `error`), and the stop on a guarded die happens at emit via `CORE_CONST_MISMATCH`. Good.
+- One mismatch: the `core_const_check.py` docstring says the skipped bare tree is reported "with a printed warning and a receipt note". The code only prints once per binder (`bind: WARNING ...`, flag `_core_const_skip_noted`). There is no receipt entry. The PR body says only "printed", which is correct. Fix the docstring or add the receipt entry.
+## (4) Instance-regex probes (my own cases, run directly on `check_bound_text` against a tree holding the real guard file)
+- Read and refused correctly:
+  - plain form;
+  - `mod#(` without a space;
+  - an instance after `wire a;` on the same line;
+  - escaped instance name (`\u_e[3]`);
+  - arrayed instance (`u_e [3:0]`);
+  - multi-line head (`mod`, newline, `#(`, newline, name).
+- Not read as instances, as it should be: `module mod #(...)` declaration header, `function #(...)`, `endmodule #(...)`, and `my_mod #(...)`. The latter would be wrong to read.
+- Missed (silent pass, no finding):
+  - a block comment between module name and `#(` (`mod /*c*/ #(...)`);
+  - a line comment inside the parameter list that contains `)` (the list closes early and no instance name follows);
+  - positional parameters `#(19, 0, 91, 80)`;
+  - `defparam u_e.RESPONSE_LAT = 80`;
+  - a package-qualified `pkg.mod #(...)`;
+  - a guard that lives in a `.v` file (the source index reads only `*.sv`).
+- False positives (refuses where there is no instance): text inside `//` comments, `/* */` comments and string literals is read as an instance. A sized literal `32'd91` or an expression such as `37+0` is refused as "not an integer literal" (safe direction).
+- Rating: the missed forms are not emitted by the bind (it writes `.P(<decimal>)` named parameters), so they cannot occur in bound text today. They are gaps for hand-written RTL only. Minor.
+## (5) Mutants
+- Author's list: I rebuilt 14 of its 16 from the PR body: success-path law removed, hook/law disagreement silent, law overriding the hook, missing helper silent, missing physical silent, conflicting guards unnoticed, non-literal skipped, unclosed list unnoticed, head only at line start, arrayed not read, escaped not read, bare tree refused, real tree never checked, bind calling a different function name. 14 of 14 went red. Two of the author's 16 I could not reproduce from the text ("missing helper tolerated", "constants read from the repo head instead of the bound tree").
+- My own 5: compare off, CORE_ constant resolution off, finding not turned into an error, frame disagreement check off, and the skip warning removed. 4 of 5 went red.
+  - Green: removing the skip warning. The printed `bind: WARNING ... bare tree` has no test (a bind test stays at the same 2 baseline failures).
+## Follow-ups (none blocks)
+1. Fix the docstring "receipt note" or record the skip in the receipt; test the warning.
+2. Treat a tree whose `physical/` holds no guard at all as a finding or warning (the empty-`physical/` hole).
+3. Make the instance reader skip comments and strings, and read positional parameters.
+- OPS-LANE 22:06 PST trend: intel3 scratch2 431925 MB.
+- 2026-12-16 22:06 PST DIED [S81-LEAF-OVF] ot-run oth-ubuntu-3221676-1797485030 on loved-redfish: rc=1 after 2584 s, ended 06:06:49, log /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t15/padfix_a/dt_truth.log, cmd: --hosts epyc7 --strict-host --disk 10 --dir /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t15/padfix_a --mem 64 --threads 8 -- bash /srv/open | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./dt_truth.log: DRC_TRUTH markers 708 class_a 587 class_b 0 real 14 odb b3199dc859e4 | evidence=./dt_truth.log: ot-run: epyc7 admits 161 GB (avail 323, reserve 0, fresh 0, peak 0, headroom 0, waiters 1/200 GB, oldest 0.1 h) load 109/96 running 24 disk 1211 GB ./dt_truth.log: ot-run: -> epyc7 ./dt_truth.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/8fa
+- 2026-12-17 06:06 UTC EVIDENCE BEFORE STOP: svc_lo_dsdv_svc_rs__t2 [S81-SVC-OWNER -> COORD] (COORD ruling: stop by exact container after this record). IDENTITY (EXTRACTED, epyc7): container dpkit-svc_lo_dsdv_svc_rs__t2-157973, id 2e7d8fa960a8de168c5363225c3281b473a923ba5f076f6d10aa0a7916cb957c, host pid 208542, started 2026-12-16 08:09:00 (etime 21:57:00 at read), cwd /OpenROAD-flow-scripts/flow, ot-heavy unit oth-ubuntu-156704-1797408479 (tag otrun-loved-redfish-141502-408479097), argv = bash -lc "source env.sh; M='make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base NUM_CORES=16' ... route chain" (full /proc/208542/cmdline md5 13ee986678940d5c88de71d9324fda58), child gp: flow.sh 3_3_place_gp global_place, 4 threads, log run/logs/asap7/dp_svc_lo_dsdv_svc_rs__t2/base/3_3_place_gp.tmp.log; /work =  below. KIT: /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-NOMOVER/svc_lo_dsdv_svc_rs__t2_1215225004/gen/svc_lo_dsdv_svc_rs__t2 (M9, stack13, DIE_AREA 1512 x 2980.8, PLACE_DENSITY 0.5). TRAJECTORY (gpl_overflow in run_route.log, iteration:overflow): 0:0.9973 | 2000:0.4151 | 4000:0.4012 | 6000:0.4399 | 8000:0.4802 | 10000:0.5306 | 12000:0.4547 | 14000:0.4227 | 16000:0.4875 | 18000:0.4858 | 20000:0.4176 | 22000:0.4738 | last 23,100: 0.4537; minimum 0.1945 at iteration 542 (early). Target is 0.2 (GRT/gpl -overflow): never reached again after iteration 542 in 22,500 iterations. BEST CHECKPOINT: none: the only placement checkpoints in the kit are 3_1_place_gp_skip_io.odb and 3_2_place_iop.odb (12-16 10:11); no 3_3 file exists, a stop loses the 22 h of global-place state only (nothing to resume from). CPU: 23.7+ cpu-h at the NOPROG read, 22 h wall. Kit lease: ot_lease 72 h plus entry marker and a lane-level marker on private/S81-NOMOVER (7-day honour) placed after this entry; the kit is never deleted by me.
+  IF IT IS WANTED BACK: new pre-registered arm, one change among: PLACE_DENSITY 0.5 -> 0.35 / plan row spread of the hcore rows (rows/regions as in the t4_att arm), prediction to be stated before launch (the sibling lo types t5/t1 on the same plan reached CTS and GRT with density 0.5 at the 1512 x 2946-2981 outline, so this unit's gpl hunt is unit-specific: ESTIMATE P(new arm converges below 0.2) = 0.5).
+## 2026-12-17 06:10 UTC KV-HUBC: epyc7 hub_C PROBE plan (COORD go a), PRE-REGISTRATION, and the clean-comparison check
+**PROBE label:**
+- runitem-kv3_hub_C-kvhubc-4320-e7 (kit .../KV-HUBC/kv3_hub_C_1216033817) is a **PROBE**. It was generated at M8 and will be converted by m9apply.py (stack14 signals-on-M2..M9 path), not stack13.
+- The intel3 stack13 arm (runitem-kv3_hub_C-kvhubc-4320-i3-m9, kit .../KV-HUBC/kv3_hub_C_1216182640) is the one that counts.
+- Sequence: the chain finishes CTS, then the route preflight refuses at GRT (no job started), then `m9apply.py <e7 kit> --launch` resumes from CTS at M9. A watcher catches the refusal; I run m9apply by hand and post the refusal line first.
+**PRE-REGISTRATION (written before CTS ends and before any GRT):**
+- Question: does the 4320 x 1,676.16 hub_C geometry (plan d933236c) route at M9 at all?
+- Falsifier: GRT final table Total (GRT-0021 / final layer overflow) **> 1,000**, or an overflow abort.
+- The PROBE counts only if it also passes the same checks as the intel3 arm:
+  - die PG / clock / reset on the added top layers;
+  - no M8-era artifact left (m8_grant.json layer M8, the M8 die reservation, M8 MAX_ROUTING_LAYER);
+  - tap pads present.
+- Otherwise it answers the question and nothing more.
+**Clean-comparison check (EXTRACTED):**
+- config.mk exports, e7 vs i3 (sorted diff). The only differences are the stack:
+  - `MAX_ROUTING_LAYER M8 | M9`;
+  - `POST_PDN_TCL post_pdn.tcl | post_pdn_bays_chain.tcl` (die bays);
+  - i3 adds `KLAYOUT_DRC_FILE stack13.lydrc`, `KLAYOUT_TECH_FILE stack13.lyt`, `RCX_RULES stack13.rcx.rules`, `TECH_LEF stack13.lef`.
+  - Same everywhere else, including **PLACE_DENSITY 0.5** and **GPL_KEEP_OVERFLOW 0.25** in both.
+- Image openroad/orfs:asap7lock-ot6 and flow tag flow-20261108-dv-kv in both.
+- stack13_kit.json (i3 only): version stack13.v1, max_routing_layer M9, die_reservation_removed {M8: 6208}, pg_v4_bar true, clock_taps 621, reset_pin_pads 7. i3 has m8_grant.json.pre_stack14 (retired) and stack13_postgen.json.
+- e7: m8_grant.json (layer **M8**, live) and no stack13/stack14/m9 files. These are the M8-era artifacts m9apply must replace. I will list e7's files after m9apply against this list.
+- **grt183_make.sh md5:** rt/current c239310939af = 2041399a741b7940. **i3 = 2041399a (matches).** **e7 = 562c87d97c6863d8 (OLD**, generated on rt 5bedadaebd82). run_kit.sh also differs (e7 03ebeea4, i3 78e98bad).
+  - For the PROBE GRT to compare cleanly, e7's flow files must be refreshed to rt/current before the m9apply launch. I will check whether m9apply --launch / the resume's flow_refresh does that, and post the md5 after.
+- **Leases:** both kit work dirs carry .ot-keep-until at now + 23 h, renewed every 12 h by intel2 unit kvhubc-hubc-lease-renew (max 7 d).
