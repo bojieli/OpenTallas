@@ -1128,6 +1128,7 @@ def matching_signoff(kit, routed, given=None):
 # the clock-endpoint models.  So the driver writes its own manifest, OUT/so0/S2_SO0_INPUTS.json, after a first sign-off that left the
 # timing tables and a trusted record, and reuses so0 only when every entry of it equals the current one.
 SO0_MANIFEST = "S2_SO0_INPUTS.json"
+SIGNOFF_SOURCE = None       # the directory signoff.signoff_bundle_sources() lists (None = the tree signoff.py lives in; tests point it at a copy)
 
 
 def _sha_or_none(p, memo={}):
@@ -1166,14 +1167,29 @@ def kit_libs(kit):
     return sorted(out)
 
 
+def signoff_tool_shas(source=None):
+    """-> {bundle file: sha256} of the WHOLE sign-off tool the first sign-off runs: signoff.signoff_bundle_sources() (signoff.py and every
+    file it ships into the sign-off: route_bind.py, route_digest.py, route_geom.py, clock_family.tcl, the PG / bays bundles ...), so a change
+    to any of them forces a new first sign-off (#197 review B1: signoff.py alone let a changed route_bind.py reuse an old so0).  A bundle
+    that cannot be listed is recorded as such (the key then never matches a good manifest, so so0 is signed again)."""
+    import signoff as SO
+    try:
+        paths = SO.signoff_bundle_sources(source or SO.HERE, running=True)
+    except (ValueError, OSError) as e:
+        return {"<bundle>": "unlisted: %s" % e}
+    return {n: _sha_or_none(p) for n, p in sorted(paths.items())}
+
+
 def so0_inputs(kit, base, routed, image, name):
     """-> the inputs a first sign-off is made from, each by sha256 (None = absent): the routed database, the SDC signoff_cmd passes
-    (KIT/constraint.sdc), the FF overlay and the routed SDC when present, the kit config.mk and every kit liberty it names, the sign-off
-    tool, and the sign image (tag and local id); plus the fixed run settings (profile minimal, margin policy nominal, corners tt,ff)"""
+    (KIT/constraint.sdc), the FF overlay and the routed SDC when present, the kit config.mk and every kit liberty it names, every file of
+    the sign-off tool bundle (signoff_tool_shas), and the sign image (tag and LOCAL id: the same tag with another id on another host means
+    another image, so a so0 made on one host is signed again on a host whose id differs); plus the fixed run settings (profile minimal,
+    margin policy nominal, corners tt,ff)"""
     kit, base = Path(kit), Path(base)
     sha = {"routed_db": _sha_or_none(routed), "sdc": _sha_or_none(kit / "constraint.sdc"), "ff_overlay_sdc": _sha_or_none(kit / "core_taps_ff.sdc"),
-           "routed_sdc": _sha_or_none(base / "6_final.sdc"), "config_mk": _sha_or_none(kit / "config.mk"),
-           "signoff_tool": _sha_or_none(HERE / "signoff.py")}
+           "routed_sdc": _sha_or_none(base / "6_final.sdc"), "config_mk": _sha_or_none(kit / "config.mk")}
+    sha.update({"tool:" + n: s for n, s in signoff_tool_shas(SIGNOFF_SOURCE).items()})
     sha.update({"lib:" + str(p.relative_to(kit)): _sha_or_none(p) for p in kit_libs(kit)})
     return {"schema": "opentallas.stage2_close.so0_inputs.v1", "name": str(name), "profile": "minimal", "margin_policy": "nominal",
             "corners": "tt,ff", "sign_image": image, "sign_image_id": image_id(image), "sha256": sha}

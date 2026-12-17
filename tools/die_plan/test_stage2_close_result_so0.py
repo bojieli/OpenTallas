@@ -4,6 +4,7 @@ the sign-off and the ECO runner faked (counted), as test_stage2_close.py does fo
 import argparse
 import hashlib
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -120,17 +121,25 @@ def test_tb_a_matching_so0_is_reused_and_never_signed_again(tmp_path, fake):
     man = json.loads((out / "so0" / MANIFEST).read_text())
     assert man["sha256"]["routed_db"] == hashlib.sha256((base / "6_final.odb").read_bytes()).hexdigest()
     assert man["sha256"]["sdc"] and man["sha256"]["lib:macros/m_tt.lib"] and man["sign_image_id"].startswith("sha256:")
+    assert man["sha256"]["tool:signoff.py"] and man["sha256"]["tool:route_bind.py"] and man["sha256"]["tool:clock_family.tcl"]   # the whole bundle
     rec = json.loads((out / "S2CLOSE.json").read_text())
     assert rec["first_signoff"].startswith("reused ") and MANIFEST in rec["first_signoff"]
 
 
-@pytest.mark.parametrize("change", ["sdc", "lib", "db", "image", "no_manifest"])
-def test_tb_a_mismatched_so0_is_signed_again(tmp_path, fake, change):
+@pytest.mark.parametrize("change", ["sdc", "lib", "db", "image", "image_id", "no_manifest", "bundle"])
+def test_tb_a_mismatched_so0_is_signed_again(tmp_path, fake, change, monkeypatch):
     """T-b variant: any input changed by sha (SDC, a kit liberty, the routed database, the sign image) or a so0 without the manifest
     (a driver older than this check, or a cut-short sign-off): the first sign-off IS run again, and the reason is recorded"""
     kit, base, f = fake
     out = tmp_path / "out"
     a = args(kit, base, out, steps="register")
+    if change == "bundle":                  # #197 review B1: the sign-off tool is its whole bundle, here a private copy of it
+        import signoff as SO
+        src = tmp_path / "tools"
+        src.mkdir()
+        for n, path in SO.signoff_bundle_sources(running=True).items():
+            shutil.copy2(path, src / n)
+        monkeypatch.setattr(S2, "SIGNOFF_SOURCE", src, raising=False)
     S2.run(a)
     assert f.signoffs == 1 and (out / "so0" / MANIFEST).is_file()     # origin/main writes no manifest: nothing records the inputs
     if change == "sdc":
@@ -141,6 +150,11 @@ def test_tb_a_mismatched_so0_is_signed_again(tmp_path, fake, change):
         (base / "6_final.odb").write_bytes(b"another routed database")
     elif change == "image":
         a.sign_image = "openroad/orfs:other"
+    elif change == "image_id":              # #197 review B2: the same tag resolving to another local id (another host): signed again, by design
+        monkeypatch.setattr(S2, "image_id", lambda image: "sha256:another-host", raising=False)
+    elif change == "bundle":                # a bundle file that is NOT signoff.py (route_bind.py) changes; signoff.py stays byte-identical
+        rb = tmp_path / "tools" / "route_bind.py"
+        rb.write_text(rb.read_text() + "\n# a later route_bind.py\n")
     else:
         (out / "so0" / MANIFEST).unlink()
     S2.run(a)
