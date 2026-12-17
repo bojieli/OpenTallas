@@ -7304,3 +7304,4 @@
 - 2026-12-17 05:06 PST FLEET epyc13 hourly: dockerd D-state 2 of 230 threads; io PSI avg10=18.58 avg60=16.92; load 122.09
 - 2026-12-17 05:10 PST FLEET epyc8 disk 05:10 PST: 99% used, 103 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 05:10 PST FLEET epyc14 scratch2 free 104 GB (< 150): fleet floor alarm
+- 2026-12-17 05:15 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 44 GB of 1007, scratch2 free 101 GB, load 150.58 (hw threads 96), job threads ?/?. Redirect the next launches.
