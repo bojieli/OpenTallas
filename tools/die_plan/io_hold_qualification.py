@@ -94,9 +94,15 @@ def apply_obligation(record):
         path = Path((record.get('inputs') or {}).get('kit') or '')/'io_hold_parent.json'
         if path.is_file():
             receipt = json.loads(path.read_text());record['io_hold_parent_receipt']=receipt
-    if not receipt or receipt.get('schema')!='opentallas.io_hold_parent.v2' or receipt.get('verdict')!='PASS':
+    real = False
+    if (not receipt or receipt.get('schema') != 'opentallas.io_hold_parent.v2'
+            or receipt.get('verdict') not in ('PASS', 'FAIL')):
         why.append('matching real-parent PASS receipt missing')
     else:
+        # A measured TT failure makes io_hold_parent.check emit a FAIL receipt.
+        # Check its rows even when aggregate qualification cannot pass.
+        if receipt.get('verdict') != 'PASS':
+            why.append('matching real-parent PASS receipt missing')
         if not receipt.get('qualification',{}).get('complete'):
             why.append('parent evidence not qualified')
         if not policy.get('die') or receipt.get('plan')!=policy['die']:
@@ -107,7 +113,7 @@ def apply_obligation(record):
         covered={r.get('sv_bus',r.get('bus')) for r in rows if r.get('status')=='PASS'}
         if not set(policy['input_ports']) <= covered:
             why.append('parent does not cover every option-A input port')
-        if not rows or any(not isinstance(r.get('setup_tt_ps'),(int,float))
+        if not rows or any(type(r.get('setup_tt_ps')) not in (int,float)
                            or not math.isfinite(r['setup_tt_ps']) or r['setup_tt_ps'] < 0
                            or r.get('setup_neg') != 0 for r in rows):
             why.append('parent lacks passing actual TT setup evidence')
@@ -119,21 +125,35 @@ def apply_obligation(record):
         rc=digest(sp) if sp and Path(sp).is_file() else None
         if not rc or any(r.get('receiver_spef_sha256')!=rc for r in rows):
             why.append('parent receiver parasitics differ from this routed kit')
+        # Only measured failures on this receiver's own current inputs count.
+        # NOT_TIMED rows can carry TT numbers from unqualified views.
+        if (policy.get('die') and receipt.get('plan') == policy['die']
+                and policy.get('plan_sha256') and receipt.get('plan_sha256') == policy['plan_sha256']
+                and policy.get('receiver_type') and actual and rc):
+            for row in rows:
+                if (row.get('status') not in ('PASS', 'FAIL')
+                        or row.get('sv_bus', row.get('bus')) not in policy['input_ports']
+                        or row.get('receiver_netlist_sha256') != actual
+                        or row.get('receiver_spef_sha256') != rc):
+                    continue
+                tt, neg = row.get('setup_tt_ps'), row.get('setup_neg')
+                if (type(tt) in (int, float) and math.isfinite(tt)
+                        and (tt < 0 or (type(neg) is int and neg > 0))):
+                    real = True
+                    break
     # PARENT-HOLD-BUF (OWNER 12-06: "the parent adds delay buffers; this is mechanical and should not block closure";
     # COORD ruling: port-start hold is the parent's job).  The obligation stays on record (parent_qualification
     # status CONTRACT, release_qualified False until a matching receipt), but missing / stale / failing parent PAPER
     # (receipt absent, plan / netlist / parasitics digest, coverage, port-start hold) never withholds SIGNED: the
     # parent closes it by tools/die_plan/parent_hold_buf.py chains.  Only a measured NEGATIVE parent TT setup on the
     # kit's own ports is a real defect and keeps LOCAL_PASS_NEEDS_PARENT.
-    real = [w for w in why if w == 'parent lacks passing actual TT setup evidence' and receipt and any(
-            isinstance(r.get('setup_tt_ps'), (int, float)) and (r['setup_tt_ps'] < 0 or r.get('setup_neg')) for r in receipt.get('ports', []))]
     status = 'PASS' if not why else 'NEEDS_PARENT' if real else 'CONTRACT'
-    record['parent_qualification']=dict(status=status,problems=why,blocks_closure=bool(real),
+    record['parent_qualification']=dict(status=status,problems=why,blocks_closure=real,
         parent_hold_contract='tools/die_plan/parent_hold_buf.py' if why else None,
         provisional_views_allowed=True, release_qualified=not why and local=='SIGNED')
     record['release_qualified'] = not why and local=='SIGNED'
-    record.setdefault('checks',{})['io_hold_parent'] = dict(verdict='NOT RUN' if why else 'PASS', required=bool(real), problems=why,
-                                                           blocking=bool(real))
+    record.setdefault('checks',{})['io_hold_parent'] = dict(verdict='FAIL' if real else 'NOT RUN' if why else 'PASS', required=real, problems=why,
+                                                           blocking=real)
     if real:
         if local=='SIGNED':record['verdict']='LOCAL_PASS_NEEDS_PARENT'
         record['reasons'].append('io_hold_parent: NEEDS_PARENT; '+'; '.join(why))
