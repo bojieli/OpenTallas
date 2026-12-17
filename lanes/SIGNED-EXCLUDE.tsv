@@ -30,3 +30,4 @@ QC	slw_su_l0__cl1a1c1f8f	QC-STAGE R29 / COORD 12-08: built from older RTL than t
 KV	kv3_hg_v1p2	PARAMETERS DEFAULT pending pair image (COORD 12-08): never signed until rebuilt on the recompiled pair image
 KV	kv3_hub_Wi	PARAMETERS DEFAULT pending pair image (COORD 12-08): never signed until rebuilt on the recompiled pair image
 KV	kv3_pv_v12e	PARAMETERS DEFAULT pending pair image (COORD 12-08): never signed until rebuilt on the recompiled pair image
+S81	serdes__t1__clb45db5be	COORD 12-17 record 7e07b901ab74 db f2ba6fd5b97a. Archived 6_final.v c9cdf8f5e166 floating BUFx24 pce_rck_r40_s0 and pce_rck_r42_s0 missing A. 333+398 unclocked FF, matching 731 TT and FF clock errors. Stage 1 retained. CODEX-S81-SIGN requires connected clocks and fresh timing before lift.
