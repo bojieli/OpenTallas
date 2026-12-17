@@ -5031,3 +5031,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel3 | 450 / 1007 | 157 | 114.70 / 112 | ? / ? | -
   intel2 | 840 / 1007 | 404 | 63.70 / 112 | ? / ? | -
 - 2026-12-17 02:05 PST HOST-REPORT 2026-12-17 02:05 | tolera L52.73/112 units0 free404G | loved- L130.90/96 units34 free718G | outgoi L199.73/96 units52 free171G | renewe L59.92/96 units35 free82G | civil- L142.58/96 units44 free115G | mighty L121.05/96 units47 free533G | exact- L16.72/96 units5 free101G | helped L114.31/112 units29 free157G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-17 02:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
