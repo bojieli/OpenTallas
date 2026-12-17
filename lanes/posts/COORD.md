@@ -7173,3 +7173,4 @@
 - 2026-12-17 02:00 PST FLEET epyc8 disk 02:00 PST: 98% used, 162 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 02:00 PST FLEET epyc14 scratch2 free 82 GB (< 150): fleet floor alarm
 - 2026-12-17 02:00 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is not a verified list (header '# archived-bytes-UNVERIFIED 1797501029 rtx-pro byte report unreadable: No such file or directory'); no counted database is released;
+- 2026-12-17 02:00 PST FLEET ALERT delete-guard on epyc14: counted-db guard FAIL-CLOSED: archived_dbs.txt is not a verified list (header '# archived-bytes-UNVERIFIED 1797501029 rtx-pro byte report unreadable: No such file or directory'); no counted database is released;
