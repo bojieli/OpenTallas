@@ -2349,8 +2349,7 @@ def archive_lookup(searches, root, cache_path, budget_s, reverify_s, now=None):
     deadline = time.time() + budget_s
     sizes = {int(s[1]) for s in searches}
     by_size = {}
-    for d, ds, fs in os.walk(root):
-        ds[:] = [x for x in ds if not os.path.islink(os.path.join(d, x))]
+    for d, ds, fs in os.walk(root, followlinks=False):      # a symlinked dir is never entered (bytes outside the root are not archive bytes)
         for f in fs:
             p = os.path.join(d, f)
             try:
@@ -2465,6 +2464,11 @@ def read_rtx_report(path, now=None):
         return None, 'rtx-pro byte report unreadable: %s' % (e.strerror or e)
 
 
+def under_root(p, root):
+    """p is an absolute, normalised path strictly under root (no '..' / '.' / '//' component can carry it outside)"""
+    return isinstance(p, str) and p.startswith(root.rstrip('/') + '/') and os.path.normpath(p) == p
+
+
 def row_fresh(seen, now):
     """a list row is kept only when its file was seen in the last ARCHIVED_ROW_MAX_AGE_H (and not in the future)"""
     return isinstance(seen, (int, float)) and -600 <= now - seen <= ARCHIVED_ROW_MAX_AGE_H * 3600
@@ -2491,7 +2495,7 @@ def build_guard_archived(rows, lookup=None, rtx_report=None, counted=(), now=Non
     if rtx is None:
         return unverified(why)
     lines = ['%s\tagidock\t%s\t%d\t%d\n' % (r[0], r[2], s[1], r[3]) for s, r in zip(searches, res)
-             if r[1] == 'ok' and r[0] == s[0] and isinstance(r[2], str) and r[2].startswith(AGI_ROOT.rstrip('/') + '/') and row_fresh(r[3], now)]
+             if r[1] == 'ok' and r[0] == s[0] and under_root(r[2], AGI_ROOT) and row_fresh(r[3], now)]
     rtx_ok = [(k, v) for k, v in sorted(rtx.items()) if k in rtx_rows and row_fresh(v, now)]
     lines += ['%s\trtx-pro\t%s\t%d\t%d\n' % (k[0], k[1], k[2], v) for k, v in rtx_ok]
     st = collections.Counter(r[1] for r in res)

@@ -458,3 +458,107 @@ def test_b1_builder_lists_only_ok_answers(tmp_path, monkeypatch):
     for st in ("pending", "sha", "none", "missing"):
         text = w.build(lookup=lambda ss: [[s[0], st, p, int(time.time())] for s in ss])
         assert text.startswith("# archived-bytes-verified ") and "\tagidock\t" not in text, st
+
+
+# ---- F6 lookup protections (COORD 12-17: each must fail when mutated) -----------------------------------------------------------------------------------
+def _outside_world(tmp_path, monkeypatch):
+    """a counted unit whose ONLY bytes sit outside the archive root, reachable from inside it only through links / '..'"""
+    w = World(tmp_path, monkeypatch)
+    w.unit("out_u1", "RTX-FULL-AGI-META", db_col="")
+    out = tmp_path / "outside" / "s81" / "out_u1"
+    out.mkdir(parents=True)
+    (out / "6_final.odb").write_bytes(w.b["out_u1"])
+    w.agi.mkdir(parents=True, exist_ok=True)
+    return w, out / "6_final.odb"
+
+
+def _search(w, name, hints=()):
+    return [[sha(w.b[name]), len(w.b[name]), list(hints)]]
+
+
+def test_f6_file_symlink_to_outside_bytes_is_not_a_copy(tmp_path, monkeypatch):
+    w, real = _outside_world(tmp_path, monkeypatch)
+    link = w.agi / "s81" / "out_u1" / "6_final.odb"
+    link.parent.mkdir(parents=True)
+    link.symlink_to(real)
+    r = w.lookup(_search(w, "out_u1"))[0]
+    assert r[1] == "none", r                                  # the walk never offers a symlink as a candidate (lstat + S_ISREG)
+    assert w.publish() and sha(w.b["out_u1"]) not in Path(G.ARCHIVED_LIST).read_text()
+    assert "not archived" in w.refusal("out_u1")
+
+
+def test_f6_bytes_check_refuses_a_symlink_itself(tmp_path, monkeypatch):
+    """bytes_check alone: a symlink whose own (lstat) size equals the asked size is still not a file, even when its target holds the bytes"""
+    w, real = _outside_world(tmp_path, monkeypatch)
+    link = tmp_path / "lnk"
+    link.symlink_to(real)
+    n = os.lstat(link).st_size
+    r = AE.bytes_check(str(link), n, sha(w.b["out_u1"]), {}, time.time(), 3600, time.time() + 600)
+    assert r[0] == "missing", r
+    r = AE.bytes_check(str(link), os.stat(link).st_size, sha(w.b["out_u1"]), {}, time.time(), 3600, time.time() + 600)
+    assert r[0] == "missing", r                                 # lstat, not stat: the target's size does not make it a file
+
+
+def test_f6_dir_symlink_is_not_walked(tmp_path, monkeypatch):
+    w, real = _outside_world(tmp_path, monkeypatch)
+    (w.agi / "s81").mkdir(parents=True, exist_ok=True)
+    (w.agi / "s81" / "linked").symlink_to(real.parent, target_is_directory=True)
+    r = w.lookup(_search(w, "out_u1"))[0]
+    assert r[1] == "none", r
+    w.publish()
+    assert sha(w.b["out_u1"]) not in Path(G.ARCHIVED_LIST).read_text() and "not archived" in w.refusal("out_u1")
+
+
+def test_f6_fifo_is_not_a_candidate(tmp_path, monkeypatch):
+    w = World(tmp_path, monkeypatch)
+    (w.agi / "s81" / "u").mkdir(parents=True)
+    os.mkfifo(w.agi / "s81" / "u" / "6_final.odb")
+    r = w.lookup([[sha(b""), 0, []]])[0]                       # a FIFO's size is 0: only the regular-file test keeps it out
+    assert r[1] == "none", r
+
+
+def test_f6_dotdot_hint_outside_root_is_not_released(tmp_path, monkeypatch):
+    w, real = _outside_world(tmp_path, monkeypatch)
+    hint = str(w.agi) + "/../../outside/s81/out_u1/6_final.odb"
+    assert os.path.isfile(hint)
+    r = w.lookup(_search(w, "out_u1", [hint]))[0]
+    assert r[1] == "none", r                                    # a hint orders candidates, it never adds one
+    w.rtx_report()
+    text = w.build(lookup=lambda ss: [[s[0], "ok", hint, int(time.time())] for s in ss])
+    assert sha(w.b["out_u1"]) not in text                        # the hub lists only normalised paths under the archive root
+    w.install(text)
+    assert "not archived" in w.refusal("out_u1")
+
+
+def test_f6_real_file_and_hard_link_inside_root_release(tmp_path, monkeypatch):
+    w = World(tmp_path, monkeypatch)
+    w.unit("hard_u", "RTX-FULL-AGI-META", db_col="", agi_at="plain", agi_bytes=body("hard_u"))
+    w.unit("hard_v", "RTX-FULL-AGI-META", db_col="", agi_at="plain", agi_bytes=body("hard_v"))
+    lnk = w.agi / "hbm" / "moved" / "6_final.odb"
+    lnk.parent.mkdir(parents=True)
+    os.link(w.plain("hard_v"), lnk)
+    w.plain("hard_v").unlink()                                   # only the hard link (a regular file) is left
+    text = w.publish()
+    assert "%s\tagidock\t%s\t" % (sha(w.b["hard_u"]), w.plain("hard_u")) in text
+    assert "%s\tagidock\t%s\t" % (sha(w.b["hard_v"]), lnk) in text
+    assert w.refusal("hard_u") is None and w.refusal("hard_v") is None
+
+
+# ---- future-dated rows (row_fresh lower bound, guard row lower bound) -----------------------------------------------------------------------------------
+def test_future_dated_rows_are_not_released(tmp_path, monkeypatch):
+    w = incident_world(tmp_path, monkeypatch)
+    rep = w.rtx_report()
+    s = sha(w.b["rtx_ok"])
+    fut = int(time.time() + 7200)
+    Path(AE.STATE, "rtx_verified_dbs.txt").write_text(
+        "".join(l if not l.startswith(s) else "\t".join(l.split("\t")[:3] + ["%d\n" % fut]) for l in rep.splitlines(True)))
+    text = w.build()
+    assert text.startswith("# archived-bytes-verified ") and s not in text          # builder: rtx row seen in the future
+    text = w.build(lookup=lambda ss: [[x[0], "ok", str(w.plain("both_ok")), fut] for x in ss])
+    assert sha(w.b["both_ok"]) not in text                                           # builder: agidock answer seen in the future
+    w.publish()
+    good = Path(G.ARCHIVED_LIST).read_text()
+    b = sha(w.b["both_ok"])
+    assert b in good and w.refusal("both_ok") is None
+    Path(G.ARCHIVED_LIST).write_text("".join(l if not l.startswith(b) else "\t".join(l.split("\t")[:4] + ["%d\n" % fut]) for l in good.splitlines(True)))
+    assert "not archived" in w.refusal("both_ok")                                    # guard: row dated in the future
