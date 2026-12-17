@@ -3437,7 +3437,7 @@ class Binder:
                                               plan_leaf_params=sorted({k for ps in plan_params.values() for k in ps}))
                     if os.environ.get("OT_BIND_PARAM_STRICT") == "1":
                         self.errors.append(f"PARAM_HOOK_PENDING {f.name}: hook parameters left at module defaults (pair image stale)")
-                    # KV-HG-V3 12-16 (COORD option 2): the rules that never read the failed step (KV ECTL RESPONSE_LAT /
+                    # KV-HG-V3 12-16 (COORD option 2): the rules whose inputs do not include the failed step (KV ECTL RESPONSE_LAT /
                     # QK_ISSUE_AGE from the landed krq / krs depths) apply on their own; before, every hg bound RTL kept
                     # the as-built 80 / 91 while the lanes land at 26 / 37 and the hardened quarters refuse 80 / 91.
                     pend_params, pend_record = {}, {}
@@ -3449,7 +3449,7 @@ class Binder:
                             self.param_pending["applied_independent"] = pend_record
                     pend_status = "PENDING: pair image stale"
                     if pend_params:
-                        pend_status += " (independent rules applied: %s)" % ",".join(
+                        pend_status += " (pair-image-independent rules applied: %s)" % ",".join(
                             sorted(k for k, v in pend_record.items() if "error" not in v))
                     if not plan_params and not pend_params:
                         self.param_regen = dict(file=str(spec.get("file", "")), changed=[], derived=[],
@@ -3462,6 +3462,22 @@ class Binder:
                 sys.path[:] = saved_path
         else:
             spec = {}
+        if spec and getattr(self, "param_pending", None) is None:
+            # KV-HG-V3 12-17: the hook SUCCEEDED (e.g. the pair image was recompiled).  Nothing in the die hook chain is
+            # guaranteed to set the ECTL law, and a bound RTL left at 80 / 91 would fail the core-constant check on every
+            # hg type, so the law fills what the hook did not set (unconditional for qkd_ectl3_kiss_st cells) and a hook
+            # value that contradicts it is an error.
+            import param_pending_rules
+            gap_params, gap_record = param_pending_rules.apply_pending(self)
+            hp = {p: dict(ps) for p, ps in (r.get("params") or {}).items()}
+            for path, ps in gap_params.items():
+                for k, v in ps.items():
+                    cur = hp.get(path, {}).get(k)
+                    if cur is None:
+                        hp.setdefault(path, {})[k] = v
+                    elif str(cur) != str(v):
+                        self.errors.append(f"PARAM_REGEN {path}.{k}: die hook {cur} != the ECTL law {v}")
+            r = dict(r, params=hp, record=dict(r.get("record") or {}, law_rules=gap_record))
         if plan_params:
             # PLAN-LEAF-PARAMS: a plan-type leaf parameter and a die hook value for the same leaf parameter must agree
             hp = {p: dict(ps) for p, ps in (r.get("params") or {}).items()}
@@ -4302,8 +4318,12 @@ class Binder:
         # hardened cores were built at; name it here, not as a missing-module yosys error late in gen_lint.  OT_CORE_CONST_CHECK=0 off.
         if os.environ.get("OT_CORE_CONST_CHECK", "1") != "0" and getattr(self, "base", None):
             import core_const_check
-            for _m in core_const_check.check_bound_text(self.base, f.read_text(), f"type {tn} "):
+            _found, _skip = core_const_check.check_for_bind(self.base, f.read_text(), f"type {tn} ")
+            for _m in _found:
                 self.errors.append(f"CORE_CONST_MISMATCH {_m}")
+            if _skip and not getattr(self, "_core_const_skip_noted", False):
+                self._core_const_skip_noted = True
+                print(f"bind: WARNING {_skip}", flush=True)
         # KV-98 11-12 (COORD): port_relays apply AFTER station materialization so a relay can name a native u_ist_* flop
         # (the kit_istations stations only exist in the file once materialize has run).
         port_relays = t.get("reset", {}).get("port_relays")
