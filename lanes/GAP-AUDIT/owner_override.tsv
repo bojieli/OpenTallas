@@ -1,5 +1,8 @@
 # COORD 12-11: per-unit owner / class overrides read by gap_audit.py from hub posts (source column). die	unit_glob	class_override	lane	agent_id	fix_running	next_action	source
 # GAP-OWNER-ROWS 12-16: specific rows inserted before the svc_*/dsdv_*/col_*/HEAD globs (first match wins)
+S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97		RELAUNCH-ALL-M9	a479a2b116360fddc			RECORDS-HYGIENE-2 12-17 re-point of dead owner (COORD hourly push, posts/RECORDS-HYGIENE-2-1217.md)
+S81	col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f		RELAUNCH-ALL-M9	a479a2b116360fddc			RECORDS-HYGIENE-2 12-17 re-point of dead owner (COORD hourly push, posts/RECORDS-HYGIENE-2-1217.md)
+S81	col_h10_r0_p1__t1__cl911743eb		RELAUNCH-ALL-M9	a479a2b116360fddc			RECORDS-HYGIENE-2 12-17 re-point of dead owner (COORD hourly push, posts/RECORDS-HYGIENE-2-1217.md)
 S81	col_h9_r0_p2__t1__cl9f71e63d__pv291547b4		RELAUNCH-ALL-M9	a479a2b116360fddc			RECORDS-HYGIENE-2 12-17 re-point of dead owner (COORD hourly push, posts/RECORDS-HYGIENE-2-1217.md)
 S81	col_h9_r1__t1__cl49d7a23e__pv36da905c		RELAUNCH-ALL-M9	a479a2b116360fddc			RECORDS-HYGIENE-2 12-17 re-point of dead owner (COORD hourly push, posts/RECORDS-HYGIENE-2-1217.md)
 S81	col_h9_r1__t1__clf32cde8d__pv387d6579		RELAUNCH-ALL-M9	a479a2b116360fddc			RECORDS-HYGIENE-2 12-17 re-point of dead owner (COORD hourly push, posts/RECORDS-HYGIENE-2-1217.md)
