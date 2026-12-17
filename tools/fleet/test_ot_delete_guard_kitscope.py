@@ -83,6 +83,7 @@ def test_live_sibling_refuses_the_target(tmp_path, monkeypatch):
     assert G.kit_scope_refusal(str(run), NOBODY, mounts=str(k / "s2close") + "\n").startswith("kit-scope:")      # container mount below the kit
     assert G.kit_scope_refusal(str(run), NOBODY, mounts=str(k.parent) + "\n").startswith("kit-scope:")           # container mount above the kit
     monkeypatch.setattr(G, "container_mount_text", lambda timeout=None: None)                                  # docker did not answer
+    G._CACHE.pop("mounts", None)                                                                                 # no answer fetched in this pass
     assert G.kit_scope_refusal(str(run), NOBODY).startswith("kit-scope: docker did not answer")                  # cannot tell = refused
 
 
@@ -159,14 +160,143 @@ def test_kit_root_bounds(tmp_path, monkeypatch):
     _env(monkeypatch)
     k, run = kit(tmp_path)
     (k / "s2close" / "signoff.log").write_text("running\n")
-    four = run / "results" / "asap7" / "dp_kv3_pv_v8"
-    assert G.kit_root_of(str(four)) == str(k)                               # 4 levels up
-    assert G.kit_root_of(str(four / "base")) is None                        # 5 levels up: out of reach
+    base = run / "results" / "asap7" / "dp_kv3_pv_v8" / "base"
+    assert G.kit_root_of(str(base / "5_route.odb")) == str(k)               # 6 levels up: <kit>/run/results/<tool>/<design>/base/<file>
+    assert (G.kit_scope_refusal(str(base / "5_route.odb"), NOBODY, mounts="") or "").startswith("kit-scope:")
+    seven = base / "sub" / "deeper"; seven.mkdir(parents=True)
+    assert G.kit_root_of(str(seven)) == str(k)                              # 7 levels up (COORD 12-17)
+    (seven / "g").write_text("x")
+    assert G.kit_root_of(str(seven / "g")) is None                          # 8 levels up: out of reach
     assert G.kit_scope_refusal(str(k), NOBODY, mounts="") is None           # the kit root itself: nothing outside it
-    (k / "config.mk").unlink(); (k / "s2close" / "signoff.log").unlink(); (k / "s2close" / "steps.txt").unlink(); (k / "s2close").rmdir()
+    for f in (k / "config.mk", k / "s2close" / "signoff.log", k / "s2close" / "steps.txt"):
+        f.unlink()
+    (k / "s2close").rmdir()
     (k / "x").mkdir(); (k / "x" / "new").write_text("x")
     assert G.kit_root_of(str(run)) is None                                  # no kit marker: unchanged behaviour
     assert G.kit_scope_refusal(str(run), NOBODY, mounts="") is None
     (k / "dp.queue.log").write_text("q")
     assert G.kit_root_of(str(run)) == str(k)
     assert (G.kit_scope_refusal(str(run), NOBODY, mounts="") or "").startswith("kit-scope:")
+
+
+# the lane floor: a lane dir holding config.mk / a *.queue.log is never a kit root (COORD 12-17)
+def test_lane_dir_is_never_a_kit_root(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    lane = tmp_path / "srv" / "scratch2" / "claude" / "LANE"
+    run = lane / "w" / "run"; run.mkdir(parents=True); (run / "a").write_text("x")
+    (lane / "config.mk").write_text("x"); (lane / "lane.queue.log").write_text("q")
+    (lane / "other").mkdir(); (lane / "other" / "new").write_text("x")      # recent, outside the target, inside the lane
+    _age(run)
+    assert G.kit_root_of(str(run)) is None
+    assert G.kit_scope_refusal(str(run), NOBODY, mounts="") is None
+    (lane / "w" / "config.mk").write_text("x")                              # one level below the lane: a kit
+    assert G.kit_root_of(str(run)) == str(lane / "w")
+
+
+# a sibling whose name extends the target's (run vs run2) is OUTSIDE the target
+def test_prefix_sibling_is_outside_the_target(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    k, run = kit(tmp_path)
+    (k / "run2").mkdir(); _age(k)
+    assert G.kit_scope_refusal(str(run), G.LiveText("", (), {str(k / "run2")}), mounts="").startswith("kit-scope:")
+    assert G.kit_scope_refusal(str(run), NOBODY, mounts=str(k / "run2") + "\n").startswith("kit-scope:")
+    (k / "run2" / "new.log").write_text("x")
+    assert (G.kit_scope_refusal(str(run), NOBODY, mounts="") or "").startswith("kit-scope:")
+
+
+# holder exclusion is argv-exact: a wrapper that only MENTIONS ot_input_holder.py is a consumer
+def test_wrapper_mentioning_the_holder_is_not_a_holder(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    k, run = kit(tmp_path)
+    for argv in (["bash", "-c", "sleep 60; : /opt/fleet/ot_input_holder.py"], ["tail", "-f", "/dev/null", "/opt/fleet/ot_input_holder.py"]):
+        p = subprocess.Popen(argv, cwd=str(k / "s2close"), stderr=subprocess.DEVNULL)
+        try:
+            time.sleep(0.3); _fresh_cache()
+            assert (G.kit_scope_refusal(str(run), mounts="") or "").startswith("kit-scope:"), argv
+        finally:
+            p.kill(); p.wait()
+    assert not G.input_holder_process(b"python3\0ot_input_holder.py\0hold\0", str(tmp_path))      # names no real file
+    (tmp_path / "ot_input_holder.py").write_text("")
+    assert G.input_holder_process(b"python3\0ot_input_holder.py\0hold\0", str(tmp_path))
+    assert G.input_holder_process(str(tmp_path / "ot_input_holder.py").encode() + b"\0", "/")
+    assert not G.input_holder_process(b"bash\0" + str(tmp_path / "ot_input_holder.py").encode() + b"\0", "/")
+
+
+# caller exclusion is the exact caller only: the parent's cwd does not count, a grandparent's does
+CHILD = """import sys
+sys.path.insert(0, %r)
+import ot_delete_guard as G
+print(G.kit_scope_refusal(sys.argv[1], mounts=""))
+"""
+
+
+def test_only_the_exact_caller_is_excluded(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    k, run = kit(tmp_path)
+    child = tmp_path / "child.py"; child.write_text(CHILD % str(Path(G.__file__).parent))
+    py = "%s %s %s" % (sys.executable, child, run)
+    out = subprocess.run(["bash", "-c", py + "; true"], cwd=str(k / "s2close"), capture_output=True, text=True).stdout
+    assert out.strip() == "None", out                                       # the parent (the caller) sits in the kit: not a consumer
+    out = subprocess.run(["bash", "-c", "( cd / && %s; true ); true" % py], cwd=str(k / "s2close"), capture_output=True, text=True).stdout
+    assert out.startswith("kit-scope:") and "s2close" in out, out          # the grandparent sits in the kit: a consumer
+
+
+# FAIL CLOSED: an unreadable dir, a find error and a timeout refuse (kit walk and the existing recent-write scan)
+def test_unreadable_sibling_refuses(tmp_path, monkeypatch):
+    if os.geteuid() == 0:
+        import pytest
+        pytest.skip("root reads a mode-000 dir")
+    _env(monkeypatch)
+    k, run = kit(tmp_path)
+    locked = k / "s2close" / "locked"; locked.mkdir(); (locked / "new.log").write_text("x")
+    for d in (locked, k / "s2close"):
+        os.utime(d, (OLD, OLD))                                             # only the file find cannot see is recent
+    locked.chmod(0)
+    try:
+        why = G.kit_scope_refusal(str(run), NOBODY, mounts="")
+        assert why and why.startswith("kit-scope:") and "could not read" in why
+        monkeypatch.setattr(G, "RECENT_MIN", 15)
+        assert "could not read the whole tree" in (G.recent_write_refusal(str(k / "s2close")) or "")
+    finally:
+        locked.chmod(0o755)
+
+
+def test_find_error_and_timeout_refuse(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    k, run = kit(tmp_path)
+    real = subprocess.run
+
+    class R:
+        returncode, stdout, stderr = 1, "", "find: unknown predicate `-newermt'"
+    monkeypatch.setattr(G.subprocess, "run", lambda *a, **kw: R())
+    assert "find rc 1" in (G.kit_scope_refusal(str(run), NOBODY, mounts="") or "")
+    assert "could not read the whole tree" in (G.recent_write_refusal(str(run), minutes=15) or "")
+
+    def slow(*a, **kw):
+        raise subprocess.TimeoutExpired(a[0], kw.get("timeout"))
+    monkeypatch.setattr(G.subprocess, "run", slow)
+    assert "did not finish" in (G.kit_scope_refusal(str(run), NOBODY, mounts="") or "")
+    monkeypatch.setattr(G.subprocess, "run", real)
+    assert G.kit_scope_refusal(str(run), NOBODY, mounts="") is None
+
+
+def test_no_process_path_list_refuses(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    k, run = kit(tmp_path)
+    monkeypatch.setattr(G, "live_text", lambda *a, **kw: "")
+    assert "no path list" in (G.kit_scope_refusal(str(run), mounts="") or "")
+
+
+# the per-kit cache: per-file deletes inside one dir reuse it; a write elsewhere in the kit invalidates it
+def test_kit_cache(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    k, run = kit(tmp_path)
+    base = run / "results" / "asap7" / "dp_kv3_pv_v8" / "base"
+    (base / "a.odb").write_text("x"); _age(k)
+    f1, f2 = base / "5_route.odb", base / "a.odb"
+    assert G.kit_scope_refusal(str(f1), NOBODY, mounts="") is None and G.EVID["kit_scope"]["cache"] == "miss"
+    f1.unlink()                                                             # the delete itself moves base/'s mtime
+    assert G.kit_scope_refusal(str(f2), NOBODY, mounts="") is None and G.EVID["kit_scope"]["cache"] == "hit"
+    (k / "s2close" / "signoff.log").write_text("running\n")
+    assert (G.kit_scope_refusal(str(f2), NOBODY, mounts="") or "").startswith("kit-scope:")
+    assert G.EVID["kit_scope"]["cache"] == "miss"
