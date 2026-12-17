@@ -34,7 +34,8 @@ class TV(unittest.TestCase):
         sd = snap + "/t"
         def fake(host, cmd, inp=None, timeout=3000):
             if host == "D":
-                cmd = cmd.replace(f"tar -C {tree} --null", f"tar -C {sd} --null").replace(f"cd {tree}", f"cd {sd}")
+                tx, sep, rx = cmd.partition(" | (")
+                cmd = tx.replace(tree, sd) + sep + rx
                 host = "local"
             return orig(host, cmd, inp, timeout)
         V.sh = fake
