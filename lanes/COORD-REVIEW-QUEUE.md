@@ -186019,3 +186019,7 @@ Mutating run_item's `if _s13mode == "default" and kind == "core": _s13mode = ""`
     (5) M9 from the m9apply.py step (PSL_PLACED_M9 in the kit log), confirmed after route from config.mk AND the first GRT-0021 line in a log newer than the run start.
     (6) LAUNCH, route gated on intel3 scratch2 > 150 GB; host / mount / disk / time named at admission.
   - EXPECTATION, so nobody reads a long silence as a failure: the last t2 build spent about 18 h in synthesis at a 64 GB peak, so this is a long run. Image on intel3 is 28f202661a34 (not 0ccf); t2 has no comparison arm, so that only needs recording, not controlling.
+- OPS-LANE 17:46 PST trend: epyc10 scratch2 41782 MB (floor 50 GB), epyc14 scratch2 115844 MB (floor 150 GB).
+- 2026-12-16 17:46 PST PLATEAU-REPAIR [SMELL-WATCH -> PLACE-KV, QC-DRT-TAIL, KV-LANE, QC-PUB; cc COORD] 1 kit(s), report-only: kv3_pc_v1 intel3 oth-ubuntu-411643-1797140021: DRT plateau at 9 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] PLACE-KV -> KV-LANE (stood down; chain PLACE-KV > KV-LANE)
+  [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
