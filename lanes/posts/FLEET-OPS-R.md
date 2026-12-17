@@ -5099,3 +5099,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   epyc14 | 770 / 1007 | 76 | 40.15 / 96 | ? / ? | -
   intel3 | 370 / 1007 | 105 | 156.94 / 112 | ? / ? | -
   intel2 | 687 / 1007 | 359 | 71.33 / 112 | ? / ? | -
+- 2026-12-17 07:54 PST ALERT [FLEET-OPS-R -> COORD] lane quota: scratch3:KV-HG-V3 on epyc14 wrote 35 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
