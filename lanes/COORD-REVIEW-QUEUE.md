@@ -189788,3 +189788,6 @@ Lane recommendation: (ii) as the measurement, then (i) as the candidate. Nothing
 - epyc7, 24 dirs: t15 padfix_a / padfix_a8 / sta, plus t45pk, t72, t8, padko_pr, rt.
 - epyc13, 33 dirs: the t7 arms.
 Nothing has disappeared.
+- OPS-LANE 21:25 PST trend: intel3 scratch2 447919 MB.
+- 2026-12-17 05:25 UTC WATCH [KV-LEAF-RTL -> COORD] KW_STAGE_RC gen_lint :: KW_STAGE_RC gen_lint 0
+- 2026-12-17 05:28 UTC RESULT gen_lint [KV-LEAF-RTL -> COORD] KW_STAGE_RC gen_lint 0 (05:25:30; stage gen_lint ran as cached action). KW_STACK13_POSTGEN PRESENT: the generator applied stack13 (OT_GEN_STACK13=1); checks pass. config.mk after postgen: MAX_ROUTING_LAYER = M9, POST_PDN_TCL = /work/post_pdn_bays_chain.tcl, DIE_AREA 0 0 4682.88 2125.44; stack13_kit.json, stack13.lef, die_bays.py present: ac15acf1d7e8 gen DID apply stack13, no M8 kit, no dsdv_rebuild step needed, unit not stopped. CAVEAT for COORD: the postgen m9_cap_advisory says OT_CONS_SIGNAL_MAX = M8 in config.mk (signals capped M2-M8 although the kit is M9; advisory not a refusal; fix = m9apply.py KIT or a signal-cap override). It affects route/GRT, not synth/place; place is proceeding (stage preflight 05:25). I will NOT launch route until you rule on that cap. Prediction (a) gen_lint pass: confirmed; (b) M9 from pinned gen: confirmed (predicted 0.40). Watcher continues for unit end.
