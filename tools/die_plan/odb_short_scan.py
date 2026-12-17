@@ -293,6 +293,10 @@ def place_rect(inst, x0, y0, x1, y1):
 
 
 LANDING_RULE = 2            # bump when what counts as suspect changes: older results are then not reused
+SCANNER_VERSION = 1         # bump when this scanner's CONCLUSION about the same database changes (a new gate, an unchecked read no
+                            # longer clean): a stored result without this number, or with another, is not reused -- the database sha
+                            # is unchanged by a scanner fix, so only this number tells a vacuous old PASS from a measured one.
+                            # 1 = die_pads: an unchecked pad scan is not a clean one (#132).  Absent = scanned before that.
 
 
 def suspect_rects(pins, supply, unit=1.0, size=None):
@@ -1091,7 +1095,7 @@ def main(argv):
         import traceback
         traceback.print_exc()
         return 2
-    rep.update(block=name, db=a.db or a.deff or a.rects, source="def" if a.deff else ("rects" if a.rects else "odb"), stats=stats, load_s=round(t1 - t0, 1), scan_s=round(time.time() - t1, 1))
+    rep.update(block=name, db=a.db or a.deff or a.rects, scanner_version=SCANNER_VERSION, source="def" if a.deff else ("rects" if a.rects else "odb"), stats=stats, load_s=round(t1 - t0, 1), scan_s=round(time.time() - t1, 1))
     if a.macro_only:
         rep["mode"] = "macro-only"
     if a.die_pads:
