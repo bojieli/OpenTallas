@@ -99,17 +99,39 @@ def _hop_need(L, reach):
         return max(0, math.ceil(L / reach - 1e-9) - 1)
 
 
-def _stage_drivers(insts):
+def _stage_drivers(insts, widths):
+    # Keep the q offset even when one register drives several concatenated slices.
     drv = {}
     for name, (mod, _path, conns) in insts.items():
         if H.SKIP_MOD.match(mod) or not H.STAGE_MOD.match(mod):
             continue
-        for p in ("q", "eq"):
-            e = conns.get(p)
-            if e:
-                for nm, lo, hi in H._idents(e):
-                    drv.setdefault(nm, []).append((name, p, lo, hi))
+        for offset, width, bits in H._lsb(H.expr_segs(conns.get("q", ""), widths) or []):
+            if len(bits) == 1:
+                src = next(iter(bits))
+                if src[0] == "b":
+                    drv.setdefault(src[1], []).append((name, src[2], src[2] + width, offset))
     return drv
+
+
+def _source_bit(resolver, drivers, net, bit):
+    """Trace a single wire through slice and concat assignments to its actual q index."""
+    for _ in range(4 * H.TRACE_DEPTH):
+        if bit is None or resolver.skip.match(net):
+            return None
+        hits = [(inst, off + bit - lo) for inst, lo, end, off in drivers.get(net, ()) if lo <= bit < end]
+        maps = [(lo, srcs) for lo, hi, srcs in resolver._map(net) if lo is None or lo <= bit <= hi]
+        if hits:
+            return hits[0] if len(hits) == 1 and not maps else None
+        if len(maps) != 1:
+            return None
+        lo, srcs = maps[0]
+        if lo is None or len(srcs) != 1:
+            return None
+        src = next(iter(srcs))
+        if src[0] != "b":
+            return None
+        net, bit = src[1], src[2] + bit - lo
+    return None
 
 
 def ist_rows(t):
@@ -188,7 +210,8 @@ def src_rows(tn, t, files, over, reach, stats, seen):
             continue
         insts, assigns = H.parse_wrapper(text)
         widths = H.decl_widths(text)
-        resolver = H.SegResolver(assigns, widths, _stage_drivers(insts), H.SKIP_NET)
+        drivers = _stage_drivers(insts, widths)
+        resolver = H.SegResolver(assigns, widths, {}, H.SKIP_NET)
         for name, (mod, _path, conns) in insts.items():
             if not name.startswith("u_ist_") or not H.STAGE_MOD.match(mod):
                 continue
@@ -223,17 +246,7 @@ def src_rows(tn, t, files, over, reach, stats, seen):
             unresolved = 0
             for pos, bs in enumerate(dbits):
                 i = W - 1 - pos                                         # expr_bits is MSB first
-                hit = None
-                for net, b in bs:
-                    if b is None:
-                        continue
-                    r = resolver.resolve(net, b, b)
-                    for (inst, port), _n in r.items():
-                        if port == "q":
-                            hit = (inst, b - next((lo for dn, dp, lo, hi in resolver.drv.get(net, ()) if dn == inst and lo is not None), 0))
-                            break
-                    if hit:
-                        break
+                hit = _source_bit(resolver, drivers, *next(iter(bs))) if len(bs) == 1 else None
                 if hit is None:
                     unresolved += 1
                 else:

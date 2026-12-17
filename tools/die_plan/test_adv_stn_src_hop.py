@@ -460,3 +460,23 @@ def test_under_staged_follows_the_generators_own_hop_law():
     assert len(leg) == 1 and leg[0]["src"] == "UNDER-STAGED" and leg[0]["need"] == need and leg[0]["stations"] == 1
     row["note"] = row["note"].replace("0 register stage(s) credited", "1 register stage(s) credited")     # a credited reader register counts (n = count - rg)
     assert not [r for r in S.rows(raw, "p.json")[0] if r["kind"] == "LEG"]
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_source_index_follows_repacked_assign(tmp_path, reverse):
+    # Alias bit 0 can be q[128]. Tracing just the register name hides that displacement.
+    q = AST + "_q"
+    sv = (FX / "kv3_pv_v6e_part.sv").read_text()
+    sv = sv.replace(q + "[127:0], " + q + "[255:128]", "bank_q[127:0], bank_q[255:128]")
+    sv = sv.replace("    ot_dp_st", "    wire [255:0] bank_q;\n    assign bank_q = {" + q + "[127:0], " + q + "[255:128]};\n    ot_dp_st", 1)
+    pts = _all_seats()
+    pts[AST] = {b: ((100, 200) if b < 128 else (1050, 200)) for b in range(256)}
+
+    def target(i):
+        src, bit = _dsrc(i)
+        return pts[src][bit ^ 128 if src == AST and reverse else bit]
+
+    raw = _plan_with_row(_banked(target))
+    raw["partition_types"][TYPE]["relay_sites"] = _seats_q(AST, pts[AST])
+    row = _by_src(S.rows(raw, "p.json", None, _bind_out(tmp_path, sv=sv), seats=MEASURED)[0])[AST]
+    assert (row["status"], row["hop_um"]) == (("OK", 0) if reverse else ("FLAG", 950))
