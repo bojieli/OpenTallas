@@ -209,8 +209,10 @@ class CoreInputLatchExceptBits(unittest.TestCase):
     def test_emitter_latches_only_the_other_bits(self):
         src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "bind.py")).read()
         i = src.index("xbits = {i_ for i_ in core_input_latch_except_bits")
-        blk = src[i:i + 3200]
-        self.assertIn("keep_ = [i_ for i_ in range(len(bits)) if i_ not in xbits]", blk)
+        self.assertIn("emit_width = len(bits) + len(attached)", src[:i])
+        blk = src[i:src.index("for i_ in sorted(xbits):", i)]
+        self.assertIn("xbits.update(len(bits) + j for j, item in enumerate(attached) if item.anchor in xbits)", blk)
+        self.assertIn("keep_ = [i_ for i_ in range(emit_width) if i_ not in xbits]", blk)
         self.assertIn("ot_dp_lk #(.W({len(keep_)}))", blk)
         self.assertIn("e[i_] = f\"{lk}[{j_}]\"", blk)
 

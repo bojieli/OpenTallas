@@ -2,6 +2,7 @@
 import os
 import sys
 import unittest
+from types import SimpleNamespace
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bind  # noqa: E402
@@ -29,9 +30,23 @@ class CoreLinkPipe(unittest.TestCase):
     def test_emit_is_declared_and_default_off(self):
         src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "bind.py")).read()
         self.assertIn("u_pc_lp_", src)
-        self.assertIn("core_link_pipe_bits(self.plan, tn, c.module, pn, len(bits))", src)
+        self.assertIn("lpd, rdo = self.input_link_depths(ci, pn, tn, record=True)", src)
         # the declaration goes through the shared record read by bind_verify / LATCHECK / compiler
         self.assertIn("self.declare_core_input_pipe(tn, p, ci, pn, depth", src)
+
+    def test_input_link_depths_use_actual_port_before_rider_extension(self):
+        module = "ot_qwen_tp8_pv_join_t"
+        cell = SimpleNamespace(module=module, ports={"ts0": list(range(5))})
+        port = [{"D": 3, "bits": [0, 1]}, {"D": 1, "bits": [4, 4]}]
+        plan = {"clock": {"core_link_pipe": {"types": ["kv3_pv_v1n"], "modules": {module: {"ts0": port}}}}}
+        b = SimpleNamespace(plan=plan, F=SimpleNamespace(cells={7: cell}), rel_of=lambda ci: "u_join")
+        for record in (False, True):
+            self.assertEqual(bind.Binder.input_link_depths(b, 7, "ts0", "kv3_pv_v1n", record),
+                             ([3, 3, 0, 0, 1], [0] * 5))
+            self.assertEqual(bind.Binder.input_link_depths(b, 7, "ts0", "kv3_pv_v2n", record), (None, [0] * 5))
+        cell.ports["ts0"].pop()
+        with self.assertRaises(bind.BindError):
+            bind.Binder.input_link_depths(b, 7, "ts0", "kv3_pv_v1n", True)
 
     def test_keep_option(self):
         import jsonschema, schema
