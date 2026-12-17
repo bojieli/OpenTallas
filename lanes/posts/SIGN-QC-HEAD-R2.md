@@ -199,3 +199,12 @@ Cost of the bug (EXTRACTED, 12-12): sle_sc_v1__cl7479a5ec (19 ends left), slw_st
   (A) keep the clock ECO's timing, repair its physics: run the QC-SWEEP-FIX recipe on the clock ECO db d0f4c1a07931, i.e. eco_reroute rip-only of the nets of its 61 DRC markers and 8 short pairs, then a fresh drc_truth, short scan with the merged scanner, equivalence and PG. Then one pad round for the 10 hold ends (worst -1.83), gated by hand the same way. Cost: about 2 routing jobs of 8 threads / 64 GB each, on epyc7.
   (B) register stage for the single setup end (u_rg1.u_txl.g_tx[1].g_safe_write.u_m.g_slice[54].forwarded[6], -52.03 on the clean base), then pads. It avoids the clock trim but restarts from CTS (stage2_close's register step: fork + re-route), so hours and more risk. I'd take (A) first.
 - I12 (report-only merged DRC of slw_st_a_v2__clf4365a62): running on epyc7; split posted when done.
+
+## 2026-12-16 ~21:00 PST SIGN-QC-HEAD-R2 [-> COORD] hd_lep0N_w option (A): PRE-REGISTRATION, then launch
+Input: the clock ECO db d0f4c1a07931 (epyc7 hd_lep0N_w_k2/kit/s2c_1clock/i0_clock/eco): TT -38.38 ps, internal hold -1.83 ps on 10 ends, router DRC 61 (Short 43, Metal Spacing 12, Lef58EolKeepOut 3, Lef58CutSpacingTable 2, Lef58SpacingEndOfLine 1; many marker srcs are "obstruction" vs the clock-trim nets clktrim_769_d0_n / d1_n), 8 different-net M3 short pairs in a band y 650.4-651.1 um (x ~267.8 and ~493.4-497.0). Reference = clean base 01914234146b: router DRC 0, merged-scanner shorts 0, open_signal_pins 840.
+PRE-REGISTERED PASS for job 1 (the repair), every one required before a database is kept:
+- physics: a fresh whole-database drc_truth real 0; router markers on the ripped nets 0; merged scanner (main 3edff92a5ec) 0 different-net pairs outside '<open>'; open_signal_pins <= 840 and overlaps on '<open>' 0.
+- timing (re-signed, since clock nets are re-routed): TT within [-41.0, -35.0] ps (-38.38 +/- 3 ps; must stay >= -42); internal FF hold does not regress: worst >= -1.83 ps AND failing ends <= 10.
+- equivalence ECO_STRUCT_EQUIV EQUIVALENT vs the clock ECO db; PG PASS; the input db unmodified.
+If the nets rung leaves markers, the same job climbs box0.5 then box2 (no wider rung). If shorts remain after box2, I stop, report the numbers, and fall back to (B).
+Job 2 (the pad round for the hold ends) launches only after job 1 passes. It is gated the same way (DRC/shorts/open count vs the base, TT >= -42, hold 0) and pre-registered in its own post.
