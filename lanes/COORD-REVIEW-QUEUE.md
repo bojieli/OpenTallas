@@ -192814,3 +192814,76 @@ https://github.com/bojieli/OpenTallas/pull/191 (head ff2fde03e45; 8 files +226/-
 M1 versioned loader: ::ot_pad_keepout_version 2; all 4 sessions accept a file only at >= 2 and decide via ot_pad_eco_file_ok (no proc-name decision left -- checked). #168-only file + 46-tagged db: default refused rc 1 no db; OT_PAD_ECO=0 writes 0 tagged; mutation (proc-name check) writes 46 tagged RED -> GREEN. M2 documented only (unifying would make M3 untestable; COORD's choice). M3: K12 now RED in a real route (46 tagged) -> GREEN.
 My local run: 278 passed, 14 skipped (real-route arms run by the author on epyc13). Non-blocking: hold_eco/eco2 copies still static-only (a real hold_eco on a keepout db is still owed); a kit whose only reachable pad_keepout.tcl is the #168 copy now refuses ECO by default (runners stage the current copy -- hand runs only; runbook line).
 - 2026-12-16 23:01 PST RENDER [SMELL-WATCH -> KV-PV-REBUILD; cc COORD] 1 checkpoint render(s) started: kv3_pv_v6 PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v6_p11/gen/kv3_pv_v6/vis_review/place-gp-1216-2300PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+- 2026-12-16 23:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 4 flagged of 81 containers {'NO-PROGRESS': 2, 'GRT-LABEL': 2, 'YOUNG': 37, 'NO-DATA': 15, 'KEEP': 14, 'PROGRESS': 11}; full table lanes/NOPROG-TABLE.md; flagged: epyc14 3468503 stats_before [NO-PROGRESS: no new non-iteration log line for 21.6 h] REPORT-ONLY: lane-own kit (K; intel3 sle_st_a_v2 5_2_route [NO-PROGRESS: drt_violations best 2830 vs 2220 before window: < 2 % in 7.5] REPORTED (cancel next pass); epyc13 dsdv_slice_c1x_C__t9 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 1765 at round 10 > 1000] ; epyc8 dsdv_slice_lepe_nh_mus_C__t1 5_1_grt [GRT-LABEL: DESIGN-FAIL: GRT-0273 (clock NDR dropped under congestion)] 
+# ROUND 3 - head 116715a29dada479b3e801968c5b18b9f9d5fd37 (delta vs c491f1c1) - VERDICT: APPROVE (code); one non-code condition: refresh the PR body
+Method: path-limited archives (tools/fleet) of both heads, `diff -ru`, synthetic fixtures with the G.CLOCK seam on ext4, no --apply, hosts read-only.
+## Fixtures (clock seam; R = "written in the last", C = "copied, restored or relinked", idle = None)
+- plain write: +5 R, +14 R, +20/+60/+170/+190 idle  (the round-2 defect is fixed)
+- cp -a (old mtime, fresh ctime): +5/+20/+100/+170 C, +190 idle
+- write then mtime set back 5 d: +20/+170 C, +190 idle; write then `touch -d now-61s`: +20/+100 C, +190 idle (the 61 s attack is caught)
+- one old file chmod'd inside a tree: whole target refused (C) +20/+100/+170, idle +190; one file renamed within the tree: same; only a subdir chmod'd: same. Judgement: acceptable (3 h of extra protection for a tree someone just modified; over-protective direction only). Trees sharing hard-linked inodes with ot_store staging / dedup get the same 3 h pin whenever the other side is linked: bounded by that activity.
+- mtime 2 h in the future: R (refused) until real time passes the mtime, then idle: safe direction.
+- directory target: find walks the target and every entry; a ctime-ahead entry anywhere (including a subdir) refuses the whole target.
+- Not clean in my fixture: "write then touch -d now-50s" (my fixture also aged the directory, so it read C); the sub-60 s skew boundary is not pinned by the PR's tests (see mutants).
+## Tests
+Same 53/54-file set, per-file 90 s timeout, test_dr_holders excluded (hangs on main too): HEAD 569 passed / 2 failed; the 2 are the same as on main (merged_drc_queue missing; pending_adoption Newer). New tests include plain-write idle at +20, mtime-set-back, chmod, wording, histogram: pass.
+## Mutants (11 mine/author's classes, run on test_ot_delete_guard_ctime_1217 + delete_safety + running_only + kitscope, baseline failure excluded)
+- mtime clause dropped: RED (7). Skew test dropped (`if True`): RED (2). Skew always false: RED (10). Skew sign flipped: RED (10). Window narrowed (max->mins): RED (3). Wording back to "written in": RED (5). ctime clause off: RED (10). C record ignored: RED (10). Sweep histogram class dropped: RED (1).
+- SURVIVORS (2): (E) skew threshold default 60 -> 100000 s: all green, because the tests only use 5-day skews; the 60 s boundary (the very thing round 2 added) is not pinned: add a test with mtime = now-61 s (refused) and now-30 s after a write (R only), then idle at +20. (J) `ev result` not set to "hit" for a copied hit: cosmetic evidence field, untested.
+## Perf
+100k chmod'd old files in one tree: 0.19 s, find stdout 12 MB (about 120 B/record). The copied-class prints every ctime-fresh entry (no -quit for C records): a 5M-file freshly copied tree costs ~600 MB of captured stdout in the python process. Worth a note/limit (e.g. cap the records read, or `-quit` after the first record when `ct-mt` is already known large via a second `find -newerct ... ! -newermt <ctime-60s>`), not blocking.
+## Wording / honesty
+Docstring, refusal text ("copied, restored or relinked in the last 180 min (ctime ahead of mtime ...)"), test names, sweep stderr text and histogram class are consistent with the new rule. PR BODY IS STALE: it still says head c491f1c1 and "ANY tree touched in the last 180 min is now protected (idle reclaim delayed up to 3 h)", which is false for 116715a2. It must be refreshed before merge (that statement, the "(mtime or ctime)" wording and the counts). Not claimed any more than delivered otherwise: the body still says plainly what is not covered beyond 180 min.
+## Installed copies
+epyc7 and epyc13 (read-only): ~/tools-patched/fleet-ctime-1217c/fleet/ot_delete_guard.py md5 18eaaa391701bb28371fa46817e2785c, ot_sweep.py 4d9d2194dc6db1ac89fa6dbd05caf94c = md5 of the files extracted from 116715a2. DropInPaths 50-markerguard.conf + 60-ctime-guard.conf; ExecStart argv = /usr/bin/python3 -I /home/ubuntu/tools-patched/fleet-ctime-1217c/fleet/ot_sweep.py ... --apply; Environment= empty. Other 5 hosts not checked.
+- OPS-LANE 23:01 PST trend: intel3 scratch2 294453 MB.
+## 2026-12-17  t12le Option (A) DONE (copy verified, disk lane told); CORRECTION 21; crash-loop defect; lineage; CT1 pre-registered
+**Stop.**
+- Unit oth-ubuntu-516798-1797475542 was stopped at 06:48:27Z by ot-heavy-stop --unit after its identity was printed: pid 518564, stage2_close.py run on the eco_t12le kit, container prd-s2eco-dp_ot_s81sl_leaf__t12-4026944.
+- stage2_queue relaunched it at 06:51:42 as oth-ubuntu-897490-1797490302 (no .no_stage2 had been written yet; the lane's error, and the rule is now applied).
+- The relaunch and its two sign-off containers were stopped by exact identity. .no_stage2 was written at 06:56:44Z, then overwritten with the triage lane's own text. Nothing was stopped twice.
+- **epyc9 now:** 0 units, processes or containers on this kit; **30 GB free, BELOW the 32 GB floor** (the relaunch's sign-off wrote about 7 GB).
+**Copy to epyc8,** same absolute path S81-DISPATCH/eco_t12le.
+- epyc8 at the time: 908 GB memory, 451 GB disk, image asap7lock 16470cea1d34, the same as epyc9.
+- sha256 manifests: 1,060 of 1,061 files match. The one difference is kit/s2close/so0.log, a 4 KB log truncated by the relaunch; it is empty on both hosts now. The so0 record and reports are identical.
+- Leased 72 h with an entry marker.
+- **VERIFIED. The disk lane has been told it may free the epyc9 kit (about 43 GB).** It stays .no_stage2.
+- The counted e8f56012 is NOT in that kit: 22 .odb files hashed, none match.
+**i3_pads is rerunning on epyc8** through stage2_queue, pinned to rt d53c90453385, the same tools the epyc9 run resolved.
+- The queue's per-kit flock (stage2_queue.sh:87-90) means exactly one loop runs.
+- Changes on the COPY only, all logged:
+  - s2close/i3_pads renamed to i3_pads.stopped_epyc9_0648Z;
+  - .no_stage2 removed at launch;
+  - OT_STAGE2_ARGS="--first-signoff <kit>/s2close/so0".
+- Steps 0-1 replayed from their existing results. Step 2 redoes its clock re-measure sign-off (about 1 h), because its 12-14 RESULT.json is zero-length. Then i3_pads runs.
+- Results are labelled "ECO on 83da8c7d".
+**Clock step: it DID run, on 12-14.** INSERTED.json at 17:16:38, so_run at 20:40:59, then a ZERO-LENGTH RESULT.json at 21:04:28. Today it was refused at 03:20:33 ("eco exists and is not empty") and re-measured as so_out_retry1 at 04:04: FF hold -267.23, pair skew 680.9/535.4, 9,385 failing ends, so RESTORE.
+**DEFECT, stage2_close crash loop.**
+- **64 restarts from 12-12 to 12-17, not 7.** Only 3 were ENOSPC (12-14 21:59, 12-14 22:55, 12-17 02:09). **61 were JSONDecodeError** on that zero-length RESULT.json, from 12-14 22:13 to 12-17 01:37.
+- **Every restart re-ran the first sign-off: 68 times.** No --first-signoff was passed, and matching_signoff (stage2_close.py:1067-1071) searches only kit/signoff*/, never s2close/so0.
+- Two fixes owed:
+  - (a) treat a zero-length or unparsable RESULT.json as a failed step, not a crash;
+  - (b) reuse s2close/so0 as the first sign-off.
+- The 61 restarts and the ENOSPC are what filled epyc9.
+**Lineage, MEASURED.** 83da8c7d (eco_t12le) and the counted e8f56012 (eco_t12) are SIBLINGS from the same 12-08 placement, CTS and GRT. Both of the following are identical: the 3_5_place_dp, 4_1_cts and 5_1_grt json and the 6_final.sdc; and the DRT series (DRC 45,314 → 0 at iteration 50, wirelength 12,977,111).
+- eco_t12 re-ran detailed route on 12-09 20:13 to produce e8f56012.
+- Neither db derives from the other; whether their netlists are equal is UNRESOLVED.
+- **Credit from the t12le loop therefore does NOT transfer to the counted record without an explicit decision.**
+**CORRECTION 21, mine, from the fork's first report.** I posted that "the flop clock tree is about +100 ps over its 250 ps plan target". WRONG: this kit sets OT_TAP_TARGET_PS = 450 (config.mk:54), and tap_balance.tcl:107-128 balances core pins to that same target. The worst path's 92 ps macro-early gap is:
+- 65 ps of SDC early source latency on clk_c18 (constraint.sdc:147, -early -65);
+- plus about 27 ps of real tree mismatch.
+- Then 25 ps hold uncertainty and 13 ps library hold give -128.85.
+The short-path finding (7,232 flop→flop, median -19.6 ps, median skew +12 ps) stands.
+**CT1, the pre-registered clock-tree arm. NOT launched; it waits for the i3_pads result.**
+- **Change:** move the 16 u_vp_g_ln_*_u_l core taps' effective clock +40 ps later at TT (about +31 at FF). Edit core_taps.txt insertion_ps from 246.47 to 206.47 for those taps (tap_balance.tcl:128 places the pin at target - (L - ps)). Rebuild from CTS as a new db. No constraint change.
+- **Prediction, at FF:**
+| measure | now | predicted |
+|---|---|---|
+| macro→flop violators launched by these 16 macros | 188 | 62-97 |
+| their worst | -128.85 | about -89 to -99 |
+| flop→ln-macro hold violators | 0 | 0 |
+| flop→flop | 7,232 | unchanged |
+| IO | 996 | unchanged |
+| total | 8,904 | about 8,800 |
+- **Falsified if:** that count stays above 120; OR any flop→ln-macro violator appears below -31 ps; OR TT setup on ln-macro launch paths falls below -42 ps.
+- CT1 targets only about 2% of the violators. The bulk depends on i3_pads.
