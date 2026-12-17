@@ -83093,3 +83093,5 @@ intel3: ot-disk-autoprune.service
   - epyc7 pid 1658195 292 h lane COL-BFT (last post 268 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 291 h lane CODEX-H2 (last post 286 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 291 h lane QC-WAVE (last post 289 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
+- 14:17 DIE-QC epyc14 scratch2 free 69 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 14:17 PST trend: epyc10 scratch2 41912 MB (floor 50 GB), epyc14 scratch2 70364 MB (floor 150 GB). ALARM epyc14 below 90 GB;
