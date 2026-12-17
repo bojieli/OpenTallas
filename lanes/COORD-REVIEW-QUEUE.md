@@ -193411,3 +193411,4 @@ Suites keep_renew + autoscope + mdrc: 49 passed (mutant runs). With test_ot_mark
   - .no_stage2 STAYS in the kit, so stage2_queue.sh cannot start a second, from-scratch loop beside this one. Old s2close/ (i0..i5) is kept untouched for the record.
   - Auto-export stays at its default: a SIGNED stage-2 record of the counted pc goes the normal export path. Nothing is counted by hand.
   - Stop rule, if needed: write nothing, use ot-heavy-stop --unit <unit printed in the log>, then post.
+- 2026-12-16 23:22 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc9 /home/ubuntu/.local/bin/ot-run differs from main tools/fleet/ot-run (live-only copy) ; epyc9: rt/current c239310939af != hub 360547b610a1
