@@ -1436,10 +1436,12 @@ proc so_ckport_of {it} {
 }
 foreach c [all_clocks] { if {[llength [get_property $c sources]]} { set_clock_latency -source 0 $c } }
 set so_ck_err 0
+set so_ck_unclocked 0
 set so_cf [llength [info commands ot_cf_wire]]
 if {$so_cf} { catch {ot_cf_refresh} }
 dict for {i p} $so_regs {
   set cl [get_property $p clocks]
+  if {![llength $cl]} { incr so_ck_unclocked }
   if {[llength $cl] != 1} { incr so_ck_err; continue }
   set a ""
   if {$so_cf} { catch {set a [ot_cf_wire $p [lindex $cl 0]]} }
@@ -1460,6 +1462,7 @@ dict for {i p} $so_regs {
   }
 }
 so CK_ERRORS $so_ck_err
+so CK_UNCLOCKED $so_ck_unclocked
 so DONE 1
 exit
 """
@@ -2297,6 +2300,8 @@ def corner_result(parsed, hard_signed=()):
     if ftd:
         out["ft_die_timed"] = " ".join(ftd)
     out["ck_errors"] = _f(kv.get("CK_ERRORS"))
+    if "CK_UNCLOCKED" in kv:
+        out["ck_unclocked"] = _f(kv["CK_UNCLOCKED"])
     pg = (kv.get("PG") or "").split()
     out["pg_terms"] = _f(pg[0]) if pg else None
     out["pg_open"] = _f(pg[1]) if len(pg) > 1 else None

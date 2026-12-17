@@ -944,9 +944,17 @@ if so:
     corners = d.get("corners") or {}
     measured = {name: {"periods": data["periods"]} for name, data in corners.items()
                 if isinstance(data, dict) and isinstance(data.get("periods"), dict)}
+    for name, data in corners.items():
+        if isinstance(data, dict):
+            if "ck_unclocked" in data:
+                measured.setdefault(name, {})["ck_unclocked"] = data["ck_unclocked"]
+            setup = data.get("check_setup")
+            if isinstance(setup, dict) and "unclocked" in setup:
+                measured.setdefault(name, {})["check_setup"] = {"unclocked": setup["unclocked"]}
     ff = corners.get("ff")
     if isinstance(ff, dict):
         census = {k: ff[k] for k in ("done", "rc", "errors", "std_min_start", "std_wns_min", "std_nviol_min") if k in ff}
+        census.update({k: v for k, v in measured.get("ff", {}).items() if k in ("ck_unclocked", "check_setup")})
         out["signoff"]["ff_census"] = census
         measured.setdefault("ff", {}).update(census)
     if measured:
