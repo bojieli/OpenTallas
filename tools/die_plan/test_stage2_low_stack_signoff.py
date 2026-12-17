@@ -1,0 +1,190 @@
+"""LAYER-DEFAULT 12-17, COORD ruling: a stage-2 sign-off fork of an ALREADY ROUTED unit that sits below M9 is admitted with an auto-recorded reason (an owner-exception
+class created by COORD for sign-off), visibly (one line in lanes/LOW-STACK-SIGNOFF.tsv per fork); a fresh route of the same kit, a fork whose source has no routed
+database and a fork command that does not come from the stage2 launcher are held.
+    python3 -m pytest -q tools/die_plan/test_stage2_low_stack_signoff.py"""
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "fleet"))
+sys.path.insert(0, str(HERE.parent / "autopilot"))
+import low_stack_signoff as LSS  # noqa: E402
+import ot_m12_hold as H  # noqa: E402
+import stage1_resume as S1  # noqa: E402
+import stage2_close as S2  # noqa: E402
+
+M8 = "export MAX_ROUTING_LAYER = M8\n"
+M9 = "export MAX_ROUTING_LAYER = M9\n"
+LOW = ("OT_ALLOW_LOW_STACK", "OT_ALLOW_LOW_STACK_REASON")
+
+
+@pytest.fixture(autouse=True)
+def _env(monkeypatch, tmp_path):
+    for k in LOW + ("OT_LAYER_PROBE",):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setattr(H, "EXCEPTIONS", "/nonexistent")
+    coord = tmp_path / "coord"
+    (coord / "lanes").mkdir(parents=True)
+    monkeypatch.setenv("COORD_DIR", str(coord))
+    return coord
+
+
+def source(tmp_path, cfg=M8, routed=True, db="6_final.odb", size=1):
+    k = tmp_path / "gen" / "unit_a"
+    base = k / "run" / "results" / "asap7" / "top" / "base"
+    base.mkdir(parents=True)
+    (k / "config.mk").write_text(cfg)
+    (k / "stack_ceiling.json").write_text(json.dumps({"effective_signal_max": "M8"}))
+    (base / "4_cts.odb").write_text("x")
+    if routed:
+        (base / db).write_text("x" * size)
+    (tmp_path / "gen" / "run_kit.sh").write_text("#!/bin/bash\n")
+    return k, base
+
+
+class FakePopen:
+    """captures the launcher's `setsid stage1_resume ...` start only; every other process (post.sh, ssh) is real"""
+    calls = []
+    real = subprocess.Popen
+
+    def __new__(cls, argv, **kw):
+        if argv and argv[0] == "setsid":
+            cls.calls.append((argv, kw))
+            return object.__new__(cls)
+        return cls.real(argv, **kw)
+
+
+@pytest.fixture
+def popen(monkeypatch):
+    FakePopen.calls = []
+    monkeypatch.setattr(S2.subprocess, "Popen", FakePopen)
+    return FakePopen
+
+
+def ledger(coord):
+    f = coord / "lanes" / "LOW-STACK-SIGNOFF.tsv"
+    return [ln.split("\t") for ln in f.read_text().splitlines()] if f.exists() else []
+
+
+def job_of(fork_kit, **kw):
+    _, c = S1.plan(fork_kit, **dict(dict(stage=2, mode="cts"), **kw))
+    return c[c.index("--") + 1:]
+
+
+def test_a_stage2_fork_of_a_routed_m8_kit_is_admitted_with_the_reason_and_one_ledger_line(tmp_path, popen, _env):
+    k, base = source(tmp_path)
+    out = S2.affinity_fork(k, base, launch=True)
+    reason = "stage2 sign-off of counted routed unit unit_a (source %s)" % k
+    assert out["low_stack_signoff"] == reason and out["low_stack_signoff_recorded"] == "local"
+    argv, kw = popen.calls[0]
+    assert kw["env"]["OT_ALLOW_LOW_STACK"] == "1" and kw["env"]["OT_ALLOW_LOW_STACK_REASON"] == reason          # the launcher's environment
+    fork = Path(out["fork"])
+    assert json.loads((fork / "stack_ceiling.json").read_text())["low_stack_reason"] == reason                # the fork's own receipt
+    assert "low_stack_reason" not in json.loads((k / "stack_ceiling.json").read_text())                      # the hard-linked source file is untouched
+    rows = ledger(_env)
+    assert rows[0] == list(LSS.COLS) and len(rows) == 2
+    t, unit, kit, forkcol, host, why = rows[1]
+    assert (unit, kit, forkcol, why) == ("unit_a", str(k), out["fork"], reason) and host and t
+    # the real job the launcher queues is admitted by the hold with that environment ...
+    assert H.refusal(out["fork"], job_of(out["fork"]), env=dict(kw["env"])) == ""
+
+
+def test_the_same_kit_as_a_fresh_route_is_held(tmp_path, popen):
+    k, base = source(tmp_path)
+    S2.affinity_fork(k, base, launch=True)
+    fresh = [["bash", "run_kit.sh", str(k), "route"], ["bash", "run_kit.sh", str(k)], ["bash", "run_kit.sh", str(k), "finish"], job_of(str(k), stage=1, mode="eco")]
+    for cmd in fresh:
+        assert H.refusal(str(k), cmd, env={}).startswith("HELD (LAYER-DEFAULT"), cmd                       # the source kit has no reason of its own
+
+
+def test_a_stage2_job_command_without_the_launcher_environment_is_held(tmp_path, popen):
+    """a crafted job: the stage-2 command of another (unforked) kit, queued by hand -- no launcher, no environment, no receipt"""
+    other, _ = source(tmp_path)
+    assert H.refusal(str(other), job_of(str(other)), env={}).startswith("HELD (LAYER-DEFAULT")
+    assert H.refusal(str(other), job_of(str(other)), env={"OT_ALLOW_LOW_STACK": "1"}).startswith("HELD (LAYER-DEFAULT")      # the flag alone is not a reason
+
+
+def test_a_fork_whose_source_has_no_routed_database_gets_no_reason_and_is_held(tmp_path, popen, _env):
+    k, base = source(tmp_path, routed=False)
+    out = S2.affinity_fork(k, base, launch=True)
+    assert "low_stack_signoff" not in out and "OT_ALLOW_LOW_STACK" not in popen.calls[0][1]["env"]
+    assert not (Path(out["fork"]) / "stack_ceiling.json").read_text().count("low_stack_reason") and ledger(_env) == []
+    assert H.refusal(out["fork"], job_of(out["fork"]), env=dict(popen.calls[0][1]["env"])).startswith("HELD (LAYER-DEFAULT")
+
+
+@pytest.mark.parametrize("kw", [dict(routed=True, size=0), dict(routed=True, db="5_2_route.odb"), dict(routed=True, db="5_route.odb")])
+def test_the_routed_database_check_reads_the_kits_own_result_files(tmp_path, kw):
+    k, _ = source(tmp_path, **kw)
+    assert LSS.routed_database(k) is (kw.get("size", 1) > 0)
+
+
+def test_an_unreadable_kit_is_not_routed(tmp_path):
+    assert LSS.routed_database(tmp_path / "gone") is False and LSS.grant(tmp_path / "gone", "u", 2) == {}
+
+
+@pytest.mark.parametrize("stage", [1, 0, None, "x"])
+def test_only_stage_2_is_granted(tmp_path, stage):
+    k, _ = source(tmp_path)
+    assert LSS.grant(k, "unit_a", stage) == {}
+    assert LSS.grant(k, "unit_a", 2)["OT_ALLOW_LOW_STACK"] == "1"
+
+
+def test_an_m9_kit_needs_no_exception_and_leaves_no_ledger_line(tmp_path, popen, _env):
+    k, base = source(tmp_path, cfg=M9)
+    out = S2.affinity_fork(k, base, launch=True)
+    assert "low_stack_signoff" not in out and ledger(_env) == []
+    assert "OT_ALLOW_LOW_STACK" not in popen.calls[0][1]["env"]
+
+
+def test_a_dry_run_grants_the_fork_receipt_but_writes_no_ledger_line(tmp_path, popen, _env):
+    k, base = source(tmp_path)
+    out = S2.affinity_fork(k, base, launch=False)
+    assert out["low_stack_signoff"] and "launched" not in out and not popen.calls and ledger(_env) == []
+
+
+def test_a_ledger_that_cannot_be_written_is_kept_beside_the_fork_and_said(tmp_path, popen, monkeypatch, capsys):
+    k, base = source(tmp_path)
+    monkeypatch.setattr(LSS, "record", lambda *a, **kw: "")                    # the hub unreachable (record() never raises: it returns '')
+    out = S2.affinity_fork(k, base, launch=True)
+    assert out["low_stack_signoff_recorded"] == "" and "could not be recorded" in capsys.readouterr().out
+    local = Path(out["fork"]).parent / "LOW-STACK-SIGNOFF.tsv"
+    assert "stage2 sign-off of counted routed unit unit_a" in local.read_text() and popen.calls            # the sign-off still launches
+
+
+def test_record_writes_a_header_once_posts_with_post_sh_and_never_raises(tmp_path, _env):
+    posts = []
+    post = _env / "bin" / "post.sh"
+    post.parent.mkdir()
+    post.write_text("#!/bin/bash\n")
+    run = lambda argv, **kw: posts.append(argv) or subprocess.CompletedProcess(argv, 0, "", "")      # noqa: E731
+    assert LSS.record("u1", "/k1", "/f1", "r1", host="h1", now=0, run=run) == "local"
+    assert LSS.record("u2", "/k2", "/f2", "r2", host="h2", now=0, run=run) == "local"
+    rows = ledger(_env)
+    assert [r[1] for r in rows] == ["unit", "u1", "u2"] and rows[1][4:] == ["h1", "r1"] and len(posts) == 2
+    assert posts[0][:3] == ["bash", str(post), "LOW-STACK-SIGNOFF"] and posts[0][-1] == "lanes/LOW-STACK-SIGNOFF.tsv"
+    ledger_path = _env / "lanes" / "LOW-STACK-SIGNOFF.tsv"
+    ledger_path.chmod(0o444)
+    try:
+        if os.access(ledger_path, os.W_OK):
+            pytest.skip("running as a user that ignores file modes")
+        assert LSS.record("u3", "/k", "/f", "r", run=run) == ""
+    finally:
+        ledger_path.chmod(0o644)
+
+
+def test_the_hub_is_written_over_ssh_when_this_host_has_no_coord(tmp_path, monkeypatch):
+    monkeypatch.setenv("COORD_DIR", str(tmp_path / "none"))
+    seen = {}
+
+    def run(argv, **kw):
+        seen.update(argv=argv, input=kw.get("input"))
+        return subprocess.CompletedProcess(argv, 0, "", "")
+    assert LSS.record("u1", "/k1", "/f1", "r1", host="h1", now=0, run=run) == "intel2"
+    assert seen["argv"][0] == "ssh" and "LOW-STACK-SIGNOFF.tsv" in seen["argv"][-1] and seen["input"].startswith("1970") is False and "\tu1\t/k1\t/f1\th1\tr1" in seen["input"]
+    assert LSS.record("u1", "/k1", "/f1", "r1", run=lambda argv, **kw: subprocess.CompletedProcess(argv, 255, "", "down")) == ""

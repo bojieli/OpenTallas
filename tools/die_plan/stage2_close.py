@@ -900,9 +900,30 @@ def affinity_fork(kit, base, launch=True):
     cmd = [sys.executable, "-I", str(HERE.parent / "autopilot" / "stage1_resume.py"), str(fkit), "--stage", "2", "--mode", "cts",
            "--from", "cts", "--set", "OT_LEAF_AFFINITY=1", "--priority", "none", "--launch"]
     out = {"fork": str(fkit), "cmd": " ".join(cmd)}
+    # COORD ruling (LAYER-DEFAULT 12-17): a stage-2 sign-off fork of an ALREADY ROUTED kit that sits below M9 is admitted with an auto-recorded reason (an owner-exception
+    # class created by COORD for sign-off).  Decided on the SOURCE kit (its routed database), stage 2 only; the reason is recorded in the fork's stack_ceiling.json, passed
+    # to the launcher, and one line goes to the hub-readable LOW-STACK-SIGNOFF.tsv when the fork launches.
+    env = dict(os.environ)
+    try:
+        sys.path.insert(0, str(HERE.parent / "fleet"))
+        import low_stack_signoff as LSS
+        low = LSS.grant(kit, kit.name, 2)
+    except Exception:
+        low = {}
+    if low:
+        LSS.write_fork_receipt(fkit, low["OT_ALLOW_LOW_STACK_REASON"])
+        env.update(low)
+        out["low_stack_signoff"] = low["OT_ALLOW_LOW_STACK_REASON"]
     if launch:
+        if low:
+            where = LSS.record(kit.name, str(kit), str(fkit), low["OT_ALLOW_LOW_STACK_REASON"])
+            out["low_stack_signoff_recorded"] = where
+            if not where:      # the hub list could not be written: keep the line beside the fork, loudly
+                print("S2CLOSE WARN LOW-STACK-SIGNOFF could not be recorded on the hub; kept in %s" % (fgen / "LOW-STACK-SIGNOFF.tsv"), flush=True)
+                with open(fgen / "LOW-STACK-SIGNOFF.tsv", "a") as fh:
+                    fh.write(LSS._row(kit.name, str(kit), str(fkit), os.uname().nodename, low["OT_ALLOW_LOW_STACK_REASON"], time.time()) + "\n")
         log = open(fgen / "s2_affinity_resume.log", "w")
-        subprocess.Popen(["setsid"] + cmd, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, cwd=str(fgen))
+        subprocess.Popen(["setsid"] + cmd, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, cwd=str(fgen), env=env)
         out["launched"] = str(fgen / "s2_affinity_resume.log")
     return out
 
