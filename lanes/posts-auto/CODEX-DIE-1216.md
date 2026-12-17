@@ -1,0 +1,1 @@
+- 2026-12-17 00:31 PST DONE [CODEX-DIE-1216] ot-run oth-ubuntu-243408-1797495374 on ubuntu: rc=0 after 916 s, ended 00:31:22, log /srv/opentallas-scratch2/claude/CODEX-DIE-1216/s81/q33/go/otrun.log, cmd: --no-spill --hosts epyc7 --mem 13 --threads 4 --disk 4 --dir /srv/opentallas-scratch2/claude/CODEX-DIE-1216/s81/qbench1 -- env OT_STAGE2_CLO
