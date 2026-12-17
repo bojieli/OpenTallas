@@ -508,6 +508,19 @@ def broken_nets(log):
     return sorted(set(re.findall(r"checkConnectivity break, net (\S+)", log)))
 
 
+def empty_setup_repair(ins, log):
+    """Require both setup manifests and the explicit zero-edit report before refusing a route."""
+    zeros = "OT_HEI inserted 0 new, 0 resized, 0 moved cells by setup repair (0 of them changed VT),"
+    reports = [ln for ln in log.splitlines() if ln.startswith("OT_HEI inserted ")]
+    if len(reports) != 1 or not reports[0].startswith(zeros):
+        return False
+    try:
+        return ((ins / "hold_eco_internal_cells.tsv").read_bytes() == b"capture\tstage\tname\tx_um\ty_um\torient\n"
+                and (ins / "setup_repair.tsv").read_bytes() == b"inst\tchange\tmaster_before\tmaster_after\tvt_before\tvt_after\n")
+    except OSError:
+        return False
+
+
 def eco_container(name, pid):
     """a container name the host's victim ranking reads: ot-oom-age scores prd-* (late ECO on a routed database) 0, i.e. last to be
     killed; the route script's own name is not one it knows, so these routes sat at 799, the FIRST earlyoom victim (R22, 12-08)"""
@@ -781,6 +794,9 @@ def main(argv=None):
             return finish(4, "REFUSED: all %d supplied rows were skipped, e.g. %s" % (len(skipped), skipped[0]))
         if "DRV check_placement OK" not in drv_log:
             return finish(3, "check_placement did not pass after the insert (ins/drv.log)")
+        if custom is not None and custom.name == SETUP_INSERT and empty_setup_repair(out / "ins", drv_log):
+            # No route targets. Let the closer try the next step on the original, filled database.
+            return finish(4, "REFUSED: setup repair made no cell edits (empty routing target list)")
     inserted = out / "INSERTED.json"
     pending = inserted.with_suffix(".tmp")
     pending.write_text(json.dumps(res, indent=1) + "\n")

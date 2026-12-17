@@ -1128,3 +1128,71 @@ def test_hei_allow_congestion_option_reaches_the_eco_command(tmp_path, monkeypat
     S2.eco_once("k", "b", "dp_x", "so", tmp_path / "o", 4, "plan")
     assert seen[-1][seen[-1].index("--allow-congestion") + 1] == "3"
     assert "--hei-allow-congestion" in (Path(S2.__file__)).read_text()
+
+
+def _empty_setup_outputs(ins):
+    (ins / "hold_eco_internal_cells.tsv").write_text("capture\tstage\tname\tx_um\ty_um\torient\n")
+    (ins / "setup_repair.tsv").write_text("inst\tchange\tmaster_before\tmaster_after\tvt_before\tvt_after\n")
+    return ("OT_HEI inserted 0 new, 0 resized, 0 moved cells by setup repair (0 of them changed VT), "
+            "removed 4127496 filler cells (setup_repair_insert)\nDRV check_placement OK\n")
+
+
+def test_empty_setup_needs_consistent_reports(tmp_path):
+    log = _empty_setup_outputs(tmp_path)
+    assert HR.empty_setup_repair(tmp_path, log)
+    assert not HR.empty_setup_repair(tmp_path, "")
+    assert not HR.empty_setup_repair(tmp_path, log + log)
+    assert not HR.empty_setup_repair(tmp_path, log.replace("0 moved", "1 moved"))
+    for f, change in (("setup_repair.tsv", "buf1\tREMOVED"), ("hold_eco_internal_cells.tsv", "setup\t0\tu1")):
+        path = tmp_path / f
+        path.write_text(path.read_text() + change + "\n")
+        assert not HR.empty_setup_repair(tmp_path, log)
+        path.unlink()
+        assert not HR.empty_setup_repair(tmp_path, log)
+        _empty_setup_outputs(tmp_path)
+
+
+def test_empty_setup_refused_before_route_and_closer_tries_clock(tmp_path, monkeypatch):
+    kit = tmp_path
+    base, so, out = kit / "base", kit / "so0", kit / "s2close"
+    base.mkdir()
+    odb = base / "6_final.odb"
+    odb.write_bytes(b"original filled database")
+    (kit / "constraint.sdc").touch()
+    for corner in ("tt", "ff"):
+        d = so / corner
+        d.mkdir(parents=True)
+        (d / "session.tcl").touch()
+        (d / "sta.log").write_text(f"SO EP_DUMP {corner} 1\n")
+    (so / "signoff.json").write_text(json.dumps({"inputs": {"odb_sha256": S2.odb_sha256(odb)}}))
+    (so / "tt/libraries.json").write_text(json.dumps({"libraries": [{"path": "/nomcap/tt.lib"}]}))
+    (so / "tt/ep_tt.tsv").write_text("endpoint\ttt_setup_slack_ps\nu1/D\t-47.74\n")
+    (so / "ff/ep_ff.tsv").write_text("endpoint\tstartpoint\tstart_kind\tend_kind\tff_hold_slack_ps\n")
+
+    def insert(cmd, log, *args, **kwargs):
+        assert log.name == "drv.log"  # A route or new signoff is a test failure.
+        log.write_text(_empty_setup_outputs(log.parent))
+        return 0
+
+    def launch(cmd, log):
+        assert Path(cmd[2]).name == "hold_eco_internal_run.py"
+        return HR.main(list(map(str, cmd[3:])))
+
+    def clock(kit_, base_, so_, pairs):
+        assert base_ == base and so_ == so
+        return False, {"rc": 1}
+
+    monkeypatch.setattr(HR, "run", insert)
+    monkeypatch.setattr(S2, "sh", launch)
+    monkeypatch.setattr(S2, "wait_for_memory", lambda need: 0)
+    monkeypatch.setattr(S2, "pairs_dump", clock)
+    rc = S2.main(["run", "--kit", str(kit), "--base", str(base), "--name", "dp_u", "--out", str(out),
+                  "--steps", "setup,clock", "--max-iter", "2", "--no-docker-check", "--first-signoff", str(so)])
+    record = json.loads((out / "S2CLOSE.json").read_text())
+    assert rc == 3 and not record["final"]["passed"]
+    setup, next_step = record["steps"]
+    assert setup["step"] == "setup" and setup["eco_rc"] == 4 and setup["eco_attempts"] == 1
+    assert "no cell edits" in setup["eco_why"]
+    assert next_step["step"] == "clock"
+    assert record["final_base"] == str(base) and odb.read_bytes() == b"original filled database"
+    assert not (out / "i0_setup/eco/INSERTED.json").exists()
