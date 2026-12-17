@@ -188014,3 +188014,7 @@ https://github.com/bojieli/OpenTallas/pull/160 (branch claude/leaf-pad-keepout-r
 - Side finding, NOT this PR: m9stack's own M8/M9 pad obstructions are never removed, so they are already in the counted M9-leaf routed dbs. They sit in both seed and final, so the binding is unaffected; whether they matter downstream (abstract/export) is unexamined.
 - hold_eco.sh:108,121 skips `override export` hook lines, so hold-ECO reroutes miss pad chains. This already exists for columns.
 The author agent is fixing B1-B3 on the same branch. This lane re-reviews and does not merge.
+- 2026-12-16 19:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-16 19:52 PST: 91 running jobs, PROGRESSING 78, PLATEAU 1, SLOW 9, NO-PROGRESS 3, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc14 t2_pv_v2e stats_before stage 24.7 h job 24.7 h: no new meaningful log line for 24.7 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 17.2 h job 20.2 h: no new meaningful log line for 16.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 16.9 h job 20.0 h: no new meaningful log line for 16.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
