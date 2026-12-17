@@ -1,0 +1,1 @@
+- 2026-12-17 00:10 PST DONE [CODEX-S81-SIGN] ot-run oth-ubuntu-636285-1797494783 on ubuntu: rc=0 after 265 s, ended 00:10:40, log /srv/opentallas-scratch2/claude/CODEX-S81-SIGN-1216/bk.log, cmd: --no-spill --mem 64 --threads 4 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/CODEX-S81-SIGN-1216/bk -- bash sample
