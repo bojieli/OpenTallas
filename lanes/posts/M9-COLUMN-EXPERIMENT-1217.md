@@ -77,3 +77,28 @@ S81-OVFSTOP-10 reports every placement in the dsdv bucket fails AUTO-GEOM, and t
 record through kit_wave still fails 12 rules. If these columns' placements also fail that gate, a routing number
 from them says nothing about whether the unit routes, whatever the layer. The outline-sizing question belongs to
 S81-DSDV-OUTLINE.
+
+---
+
+## Addendum 1 — mid-run rt move checked as a confound, and ruled out (2026-12-17 ~02:30 UTC)
+
+`rt/current` moved from `54470e3aba98` (the tree declared in both column specs) to `3edff92a5ec4` while both runs
+were in placement. Because the kit's flow refresh follows `rt/current` per stage, later stages of these runs may
+read the newer tree. That is a potential confound for a layer experiment, so it was measured rather than assumed:
+
+- `physical/common_flow/stack13` — **byte-identical** across the move (tree digest `ced11340bf215e6f` both sides).
+- `physical/common_flow/stack14` — **byte-identical** (`780c6e4acb10ec33`).
+- `tools/die_plan` — 4,793 vs 4,797 files, **10 differing/added**: `conftest.py`, `odb_short_scan.py`,
+  `signoff.py`, `stage2_close.py` and six `test_*.py`. Of those, exactly one matches
+  grt/route/layer/stack/cong/overflow: `test_stack13.py`, which is a **test**, not the flow.
+
+So nothing that affects floorplan, placement, clock tree or global routing changed, and the metal stack the M9
+question turns on is identical. **The move cannot change the layer under these runs.** `odb_short_scan.py` is the
+post-route short scan and acts after routing, so it cannot affect a GRT reading either; it is recorded because it
+is the one flow file in the kit's refreshed set that differs.
+
+Scope note: the KV lanes report "exactly one kit file changes, `odb_short_scan.py`", which is about the kit's
+refreshed subset; the check above is of the whole `die_plan` tool tree and is therefore wider. The two agree.
+
+Per-run trees will be recorded as measured, not as declared: both specs declare `tools_sha`
+`54470e3aba9884887da9ef3aa407bbb21fca7c11`, and any stage observed reading `3edff92a5ec4` will be reported as such.
