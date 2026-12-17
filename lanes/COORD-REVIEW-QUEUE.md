@@ -187850,3 +187850,4 @@ the relay-register RTL arm) stay with S81-DSDV-OUTLINE.
   WORKAROUND IN USE (NOT the fix): kit-local DIEBAY-NUDGE (diebay_nudge.tcl in the same evidence dir): only after the standard retry AND RELEGAL2 fail, movable cells overlapping a hard placement blockage move to the nearest free legal site, every move logged.
   Proofs: tclsh replay of the real injected line -> nudge calls 0/0/0/1 for legal / control / RELEGAL2-fixes / RELEGAL2-fails; on the control's final odb (mus.lowxr2) 0 overlapping cells, moved 0; on the failed odb moved 1 (_413705_ -> ROW_2175_2 site 4779, dx -0.270 dy -0.270 um), check_placement FAIL -> PASS.
   M11 rerun (r3) from floorplan launched with RELEGAL2 + DIEBAY-NUDGE; M11 now differs from the control by layers + RELEGAL2 + DIEBAY-NUDGE (receipt updated). If A' fails DPL the same way it gets the same labelled step.
+- OPS-LANE 19:38 PST trend: epyc10 scratch2 369913 MB (floor 50 GB), epyc14 scratch2 116152 MB (floor 150 GB).
