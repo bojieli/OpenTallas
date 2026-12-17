@@ -151,47 +151,62 @@ def _int(v):
         return None
 
 
+DRC_BOUND = ("BOUND-IDENTICAL", "BOUND-GEOMETRY", "BOUND-RECEIPT", "RECHECKED", "FLOW-UNEDITED")   # route_rule.VERIFIED + FLOW
+
+
 def physical_counts(so):
-    """-> {drc, pairs, real}: the router DRC count, the short scan's different-net pair count, and the set of different-net overlaps
-    (layer, net a, net b) its report lists that do NOT involve an '<open>' shape (None when the report is truncated or unreadable).
-    Each value is None when the record does not carry it."""
+    """-> {drc, drc_bound, short, pairs}.  drc: checks.drc.count; drc_bound: that count is bound to THIS database (route_bind states
+    VERIFIED or FLOW-UNEDITED, with RECHECKED read through 'RECHECKED added=N'); short: the short scan verdict; pairs: the COMPLETE set of
+    different-net overlaps outside the '<open>' class, as (layer, net, net), from the scanner's own uncapped pairs_full list (set() for a
+    PASS).  pairs is None when it cannot be known completely: no report, an unreadable one, or a scanner older than pairs_full (its
+    sites list stops at --max-list, so it is never trusted to be complete)."""
+    out = {"drc": None, "drc_bound": False, "short": None, "pairs": None}
     j, _gap = load_record(so)
     if j is None:
-        return {"drc": None, "pairs": None, "real": None}
+        return out
     c = _d(j.get("checks"))
+    drc = _d(c.get("drc"))
+    out["drc"] = _int(drc.get("count"))
+    out["drc_bound"] = str(drc.get("binding") or "").split(" ")[0] in DRC_BOUND
     sc = _d(c.get("short_scan") or j.get("short_scan"))
-    pairs = _int(sc.get("short_pairs"))
-    if sc.get("verdict") == "PASS" and pairs is None:
-        pairs = 0
-    real = None
-    rep_ = sc.get("report_file") or _d(j.get("short_scan")).get("report_file")
-    if sc.get("verdict") == "PASS":
-        real = set()
-    elif rep_:
-        try:
-            r = json.loads(Path(rep_).read_text())
-            if isinstance(r, dict) and not r.get("truncated") and isinstance(r.get("sites"), list):
-                real = {(x.get("layer"), *sorted((str(x.get("a")), str(x.get("b")))))
-                        for x in r["sites"] if isinstance(x, dict) and "<open>" not in (str(x.get("a")) + str(x.get("b")))}
-        except (OSError, ValueError):
-            real = None
-    return {"drc": _int(_d(c.get("drc")).get("count")), "pairs": pairs, "real": real}
+    out["short"] = sc.get("verdict")
+    if out["short"] == "PASS":
+        out["pairs"] = set()
+        return out
+    rep = sc.get("report_file") or _d(j.get("short_scan")).get("report_file")
+    try:
+        r = json.loads(Path(rep).read_text()) if rep else None
+    except (OSError, ValueError):
+        r = None
+    full = r.get("pairs_full") if isinstance(r, dict) else None
+    if isinstance(full, list):
+        out["pairs"] = {(str(x[0]), *sorted((str(x[1]), str(x[2])))) for x in full
+                        if isinstance(x, (list, tuple)) and len(x) >= 3 and "<open>" not in (str(x[1]) + str(x[2]))}
+    return out
 
 
 def physical_regression(so_base, so_step):
-    """-> why, when an ECO step's database is physically WORSE than the base it was made from, else ''.
-    The old keep check (short_fail(step) and not short_fail(base)) is blind once the base already reads FAIL: on hd_lep0N_w (12-16) a base
-    read by the new scanner as 29,676 'M1 VDD vs <open>' shorts on 2 pairs let pad ECOs be KEPT while they added router DRC 0 -> 46 and 15
-    real different-net shorts.  So compare COUNTS against the base, whatever its verdict: router DRC must not rise, the different-net pair
-    count must not rise, and no different-net overlap (outside the '<open>' class) may appear that the base did not have."""
+    """-> why, when an ECO step's database cannot be shown to be physically no worse than the base it was made from, else ''.
+    The old keep check (short_fail(step) and not short_fail(base)) is blind once the base already reads FAIL: on hd_lep0N_w (12-16) the
+    new scanner read the clean base (router DRC 0) as 29,676 'M1 VDD vs <open>' shorts on 2 pairs, and pad ECOs that added router DRC 46
+    and 15 real different-net shorts were KEPT.  Fail-closed rules, whatever the base's verdict:
+      router DRC: the step's count must be bound to the step's database and must not exceed the base's;
+      shorts: a step whose scan PASSes is fine; otherwise its complete different-net pair set (outside the '<open>' class, which is
+      under review and neither refuses nor excuses a step) must be known, and so must the base's, and the step may add no pair."""
     b, t = physical_counts(so_base), physical_counts(so_step)
-    if b["drc"] is not None and t["drc"] is not None and t["drc"] > b["drc"]:
+    if t["drc"] is None or not t["drc_bound"]:
+        return "the step's router DRC is not measured on its own database (count %s, binding not verified)" % t["drc"]
+    if b["drc"] is not None and t["drc"] > b["drc"]:
         return "router DRC rises %d -> %d" % (b["drc"], t["drc"])
-    if b["pairs"] is not None and t["pairs"] is not None and t["pairs"] > b["pairs"]:
-        return "different-net short pairs rise %d -> %d" % (b["pairs"], t["pairs"])
-    if b["real"] is not None and t["real"] is not None and t["real"] - b["real"]:
-        x = sorted(t["real"] - b["real"])
-        return "%d new different-net overlap(s), e.g. %s: %s vs %s" % (len(x), x[0][0], x[0][1], x[0][2])
+    if t["short"] == "PASS":
+        return ""
+    if t["pairs"] is None:
+        return "the step's short scan %s has no complete different-net pair list (pairs_full): cannot show it adds no short" % t["short"]
+    if b["pairs"] is None:
+        return "the base's short scan %s has no complete different-net pair list (pairs_full): cannot compare" % b["short"]
+    new = sorted(t["pairs"] - b["pairs"], key=str)
+    if new:
+        return "%d new different-net overlap(s), e.g. %s: %s vs %s" % (len(new), new[0][0], new[0][1], new[0][2])
     return ""
 
 
