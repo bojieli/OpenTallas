@@ -186853,3 +186853,6 @@ kit_wave chain still failing 12 rules, so a grown outline that does not fix fill
 (2,074 vs <= 405) will produce routing of a failing placement and answer nothing. That gate, not the layer, is what
 makes or breaks option (a).
 - OPS-LANE 18:49 PST epyc13 canary 256 MB dsync: 5.196595900 s
+- OPS-LANE 18:50 PST trend: intel3 scratch2 517410 MB.
+- 2026-12-16 18:50 PST FLEET epyc8 disk 18:50 PST: 99% used, 97 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-16 18:50 PST FLEET epyc14 scratch2 free 109 GB (< 150): fleet floor alarm
