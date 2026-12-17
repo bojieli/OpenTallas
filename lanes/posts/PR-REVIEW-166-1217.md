@@ -118,3 +118,54 @@ VERDICT: REQUEST-CHANGES, one defect with a repro (test-suite regression). The d
 
 ## To approve
 Fix the three test_bind_plancells failures (fixture `physical/` or a narrower missing-physical refusal), then re-run the neighbour suite on a full-enough tree. The HXK question does not block the PR.
+
+---
+
+# ROUND 3: PR #171 delta d762e266 -> 29140278c4340cae94d4aac6d63455b7524b6274 (verified with gh; OPEN)
+
+VERDICT: APPROVE. The blocking defect from round 2 is fixed. I found no regression, and the remaining gaps are minor and non-blocking. Recommended small follow-ups are listed at the end.
+
+## (1) Tests
+- `test_bind_plancells.py::test_rider_crosses_feedthrough_and_relay_to_intercept`, `test_rider_uses_bound_depth_when_asbuilt_descriptors_differ` and `test_split_rider_carries_both_copies_and_ands_them` pass on the head. The two plancells tests that still fail (`test_pv_split_riders_join_valid_pairs_and_combine_faults`, `test_pv_front_without_split_pieces_binds_identically`) fail identically on the parent in my sparse tree.
+- Neighbour suite, run by me on both trees (parent 8fa0466aed78 and head 29140278c434, path-limited): test_bind*, test_kv*, test_regen_constants, plus the two PR test files. Both give 60 failed, 1 error, 9 skipped. The sorted FAILED/ERROR lists are IDENTICAL (diff empty). Head has 14 more passes: 882 against 868. My sparse tree does not match the author's 225/13/3147 vs 3161 numbers (a bigger suite), but it agrees on the direction: zero new failures, +14 passes.
+
+## (2) Bare-tree skip: can a real bind take it?
+- `check_for_bind` skips only when `BASE/physical` is not a directory. `bind.py` takes its base from `plan_base()`, which is the plan's `asbuilt.base` or else the repository root. So a real die bind can take the skip only when a plan sets `asbuilt.base` to a directory with no `physical/`: a typo or a deliberately sources-only tree. I cannot rule out such plans (I did not scan the plan files).
+  - A die bind that has a `param_regen` hook would fail on its own, because the hook file is resolved under base.
+  - A bind without a hook would silently skip the check, with one `bind: WARNING` line on stdout.
+  - The check was always bypassable on purpose with `OT_CORE_CONST_CHECK=0`, so this is not a new trust boundary. It is still a quiet gap.
+- A stronger hole than a bare tree: I ran `check_for_bind` on a tree with an EMPTY `physical/` directory. It returns `([], None)`, with no finding and no warning. Any tree that has `physical/` but lacks the guarded module's source also passes silently, because no guard is found. A typo that makes the plan point at the wrong tree with a stub `physical/` therefore bypasses the check as easily as a bare one.
+- Judgement: acceptable for approval. The author is right that "refuse when a bound instance's module is not found" is undecidable. Suggested hardening, not required: also refuse (or warn) when a tree has `physical/` but no `*.sv` guards at all, and when the plan sets an explicit `asbuilt.base` that lacks `physical/`.
+
+## (3) Wording
+- The PR body and `param_pending_rules.py` docstring agree: kv_regen.py missing and unequal per-frame round trips are receipt-only (`applied_independent` / `law_rules` `error`), and the stop on a guarded die happens at emit via `CORE_CONST_MISMATCH`. Good.
+- One mismatch: the `core_const_check.py` docstring says the skipped bare tree is reported "with a printed warning and a receipt note". The code only prints once per binder (`bind: WARNING ...`, flag `_core_const_skip_noted`). There is no receipt entry. The PR body says only "printed", which is correct. Fix the docstring or add the receipt entry.
+
+## (4) Instance-regex probes (my own cases, run directly on `check_bound_text` against a tree holding the real guard file)
+- Read and refused correctly:
+  - plain form;
+  - `mod#(` without a space;
+  - an instance after `wire a;` on the same line;
+  - escaped instance name (`\u_e[3]`);
+  - arrayed instance (`u_e [3:0]`);
+  - multi-line head (`mod`, newline, `#(`, newline, name).
+- Not read as instances, as it should be: `module mod #(...)` declaration header, `function #(...)`, `endmodule #(...)`, and `my_mod #(...)`. The latter would be wrong to read.
+- Missed (silent pass, no finding):
+  - a block comment between module name and `#(` (`mod /*c*/ #(...)`);
+  - a line comment inside the parameter list that contains `)` (the list closes early and no instance name follows);
+  - positional parameters `#(19, 0, 91, 80)`;
+  - `defparam u_e.RESPONSE_LAT = 80`;
+  - a package-qualified `pkg.mod #(...)`;
+  - a guard that lives in a `.v` file (the source index reads only `*.sv`).
+- False positives (refuses where there is no instance): text inside `//` comments, `/* */` comments and string literals is read as an instance. A sized literal `32'd91` or an expression such as `37+0` is refused as "not an integer literal" (safe direction).
+- Rating: the missed forms are not emitted by the bind (it writes `.P(<decimal>)` named parameters), so they cannot occur in bound text today. They are gaps for hand-written RTL only. Minor.
+
+## (5) Mutants
+- Author's list: I rebuilt 14 of its 16 from the PR body: success-path law removed, hook/law disagreement silent, law overriding the hook, missing helper silent, missing physical silent, conflicting guards unnoticed, non-literal skipped, unclosed list unnoticed, head only at line start, arrayed not read, escaped not read, bare tree refused, real tree never checked, bind calling a different function name. 14 of 14 went red. Two of the author's 16 I could not reproduce from the text ("missing helper tolerated", "constants read from the repo head instead of the bound tree").
+- My own 5: compare off, CORE_ constant resolution off, finding not turned into an error, frame disagreement check off, and the skip warning removed. 4 of 5 went red.
+  - Green: removing the skip warning. The printed `bind: WARNING ... bare tree` has no test (a bind test stays at the same 2 baseline failures).
+
+## Follow-ups (none blocks)
+1. Fix the docstring "receipt note" or record the skip in the receipt; test the warning.
+2. Treat a tree whose `physical/` holds no guard at all as a finding or warning (the empty-`physical/` hole).
+3. Make the instance reader skip comments and strings, and read positional parameters.

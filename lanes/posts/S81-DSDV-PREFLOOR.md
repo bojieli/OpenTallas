@@ -559,3 +559,38 @@ Side effect: the 12-16 KW_RESUME_AUTO_DISCARD of lepe_nh_mus listed exactly thes
 newer than synth" -- the watcher's 12-16 12:46:33 swap is what discarded that checkpoint.
 RT PIN (COORD 12-17 (3)).  t6.m11b's GRT ran on rt 5bedadaebd82 (first run) and resumes on 6ce99f7f130d; arm A is
 pinned to 31f6dcb69f36; arm B is pinned to 616c1b24dd8a.  Recorded as a labelled difference and carried into the scoring.
+
+
+## 2026-12-17 06:05 UTC [DSDV-PREFLOOR] COUNTABILITY + per-arm tool / config / rt table (COORD R80)
+
+NOT COUNTABLE (COORD R80 (1)): no M11 result of this lane -- c1x_t6.m11b, c1x_t6.m11d02 (arm B), c1x_t3.m11, c1x_t4.m11a,
+c1x_t4.m11b -- is countable until PR #172 merges AND a row is written through its tool (tools/die_plan/m11_exception.py)
+into lanes/M10-M11-EXCEPTIONS.tsv, which today holds 0 arm rows.  Every pre-registration above for those arms carries
+this condition.  Arm A (c1x_t6.m9d05) is an M9 run and needs no exception.
+
+Kit-local tool md5 (first 8), config.mk flow settings and rt pin per arm, read live 06:00 UTC (COORD R80 (2)):
+
+| arm | host | kit | macro_place_sha12 | grt183_make | failfast_rules | grt183_resume | grt_stall_resume | run_kit | ff_libs(eng,egg,egn,xrt1) | MAX_ROUTING_LAYER | PLACE_DENSITY | allow_congestion | CORE_AREA | DIE_AREA | GLOBAL_ROUTE_ARGS | OT_GRT_* | rt_pin |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A | epyc8 | c1x_t6.m9d05 | 7add19e2cae5 | 2041399a | 65037e0c | edba42f3 | 0bbc2325 | 6f75d277 | 01e8646e,6785c17a,cec2dbcc,fe1421ca | M9 | 0.5 | 0 | 4.32 4.32 1438.56 1222.56 | 0 0 1442.88 1226.88 | - | OT_GRT_ABORT=0  | rt/31f6dcb69f36 |
+| B | intel2 | c1x_t6.m11d02 | 7add19e2cae5 | 2041399a | 65037e0c | edba42f3 | 0bbc2325 | 6f75d277 | bdf376a3,ec0ca419,c415fa51,945a793f | M11 | 0.2 | 0 | 4.32 4.32 1438.56 1222.56 | 0 0 1442.88 1226.88 | - | OT_GRT_ABORT=0  | rt/616c1b24dd8a |
+| M11 | epyc7 | c1x_t6.m11b | 7add19e2cae5 | 2041399a | 65037e0c | edba42f3 | 0bbc2325 | 6f75d277 | bdf376a3,ec0ca419,c415fa51,945a793f | M11 | 0.5 | 0 | 4.32 4.32 1438.56 1222.56 | 0 0 1442.88 1226.88 | - | OT_GRT_RESID_BINS=8  | rt/6ce99f7f130d |
+| M9base | epyc14 | c1x_t6 | 7add19e2cae5 | 2041399a | 65037e0c | edba42f3 | 0bbc2325 | 4122a543 | bdf376a3,ec0ca419,c415fa51,945a793f | M9 | 0.2 | 0 | 4.32 4.32 1438.56 1222.56 | 0 0 1442.88 1226.88 | - | - | rt/6a99adab8d0f |
+| t3M11 | epyc13 | c1x_t3.m11 | 5ba3de2e8d54 | 2041399a | 65037e0c | edba42f3 | 0bbc2325 | 6f75d277 | bdf376a3,ec0ca419,c415fa51,945a793f | M11 | 0.2 | 0 | 4.32 4.32 1438.56 1222.56 | 0 0 1442.88 1226.88 | - | OT_GRT_ABORT=0  | rt/6ce99f7f130d (rt-data copy on scratch3) |
+| t3M9 | epyc13 | c1x_t3 | 5ba3de2e8d54 | 2041399a | 65037e0c | edba42f3 | 0bbc2325 | 6f75d277 | bdf376a3,ec0ca419,c415fa51,945a793f | M9 | 0.2 | 0 | 4.32 4.32 1438.56 1222.56 | 0 0 1442.88 1226.88 | - | - | rt/5bedadaebd82 |
+
+Notes on the table (files are read NOW; where a run already finished, what it RAN differs):
+- grt183_make / failfast_rules / grt183_resume / grt_stall_resume read the same in every kit because I swapped the 11-12
+  wrapper set into all of them at 05:2x UTC (COORD 12-17 (2a)); old files kept as *.stale-1112 (grt183_make 11-12 md5
+  297ef645, no failfast_rules).  RAN WITH THE 11-12 SET: the M9 base c1x_t6 (cancelled 12-16 09:16), the t3 M9 run
+  (cancelled 12-16 20:46), and the FIRST t6.m11b GRT (final table 17, rt 5bedadaebd82).  The t6.m11b RESUME, arms A and B
+  and t3.m11 run with the new set.
+- run_kit: the M9 base c1x_t6 ran the PRE-12-06 driver (md5 4122a543, no STAGE1-PROFILE: stage-2 gates in a stage-1
+  push); every other kit runs the stage-1 driver 6f75d277.  One more labelled difference for any M9-base comparison.
+- ff_libs: arm A carries the funcdefects-ffexact swapped bytes (epyc8 daemon; not fought, COORD R80 (3)); every other
+  kit the source bytes.  GRT routes CORNER = TC (the *_tt libs); the *_ff libs are BC only.
+- allow_congestion: 0 in every config.mk; the new wrapper turns it on for the single residual pass by itself
+  (OT_GRT_RESID_SINGLE), with OT_GRT_RESID_MAX = 5000 from run_kit (env), capped at 999 while OT_GRT_ABORT is on.
+- die bays: CORE_AREA / DIE_AREA identical in all six (4.32 4.32 1438.56 1222.56 / 0 0 1442.88 1226.88).
+- rt pins: A 31f6dcb69f36, B 616c1b24dd8a, t6.m11b first GRT 5bedadaebd82 + resume 6ce99f7f130d, M9 base 6a99adab8d0f,
+  t3.m11 6ce99f7f130d, t3 M9 5bedadaebd82.  Carried into the scoring as a labelled difference.

@@ -533,3 +533,69 @@ State at writing:
 - Falsifier: W1 fails if the final overflow is > 1254 or GRT aborts. That would mean qnorth4 plus the stable-tap legaliser made hub_Wi worse than R59's form.
 
 I will report, for each arm: the place result, the GRT-0021 line verbatim, the final table Total, the hot box with its share, and each hypothesis marked PASS or FAIL.
+
+## 2026-12-17 06:05 UTC KV-HUBC -> COORD R80 (one post)
+
+**1. epyc7 hub_C (runitem-kv3_hub_C-kvhubc-4320-e7, container dpkit-kv3_hub_C-1905467): M8, and NOT hung.** EXTRACTED:
+- Kit .../KV-HUBC/kv3_hub_C_1216033817/gen/kv3_hub_C: `MAX_ROUTING_LAYER = M8`, **no OT_CONS_SIGNAL_MAX line**, no stack13_kit.json, DIE_AREA 0 0 4320 1676.16. The LAYER-DEFAULT preflight will refuse it at route.
+- The "DPL-1101 silent 3.3 h" is stale. 3_5 detail place started 01:47 UTC. 3_5_place_dp.tmp.log was last written 05:54 (06:03 now):
+  - DPL-0311..0315 all 0 (no overlaps, row, site or edge problems);
+  - improve_placement took 647 s;
+  - optimize_mirroring mirrored 15,977 instances;
+  - it now sits in "Report metrics stage 3, detailed place..." at 100% CPU, 31 GB.
+  - **Legalisation is finished.** It is in the slow single-thread metrics report, the same pattern as intel3's floorplan below.
+- **m9apply on it: rt c239310939af tools/die_plan/m9apply.py applies** (not a stack13 kit, so it does the full stack14 signals-on-M2..M9 conversion, not the SKIP path).
+  - The run-item chain goes place -> cts -> grt with no gap, and m9apply rewrites config.mk / pdn / grt_pre hooks. Running it while the chain is live means editing a running kit.
+  - Proposal, inside the rules: let the chain finish CTS. At GRT the LAYER-DEFAULT preflight refuses (no job runs). Then run `m9apply.py KIT --launch`, which resumes from the furthest saved stage (cts) with M9 signals.
+  - The alternative, editing the kit as soon as 3_5 ends, races the chain and trips the ENV-PROVENANCE "config.mk changed after run-item" check.
+  - Waiting for COORD's go on which.
+
+**2. Both hub_C jobs are current width (4320 x 1676.16). Neither is the 2160 repair.**
+- Correction to R80: kv3_hub_C's counted slot is **4320 x 1676.16** (SLOT-OUTLINES, C5). 4320 x 1036.8 is kv3_sys_c.
+- The 2160-wide repair is epyc13 KV-LANE/hubc_r1. **No job runs there**: retired, cancelled 12-16 01:47 by FLEET-WATCH, evidence saved, its dir held by the stale kvlane.txt line.
+
+| job | host | ceiling | stage now | counts |
+|---|---|---|---|---|
+| runitem-kv3_hub_C-kvhubc-4320-i3-m9 (dpkit-kv3_hub_C-265115) | intel3 | **M9** (stack13, 7 files) | 2_1 floorplan, "Report metrics stage 2, floorplan final", log written 03:31 UTC, 100% CPU, 1.7 GB | **yes, the current-width M9 arm** |
+| runitem-kv3_hub_C-kvhubc-4320-e7 (dpkit-kv3_hub_C-1905467) | epyc7 | M8 | 3_5 detail place, legalised, final metrics | no (COORD: M8, uncounted) unless m9apply'd |
+
+- Neither job is hung: both sit in OpenROAD's metrics-report step, which is slow on this design.
+- Are both needed?
+  - The intel3 arm is the clean one: stack13 at generation, gen_lint PASS, refclk at y 929.352. It is ~13 h behind (floorplan vs detail place).
+  - The epyc7 job, m9apply'd, would reach GRT many hours sooner at M9. That would be a quicker probe of the 4320 geometry, but it is the stack14 conversion path, not stack13.
+  - **Recommendation: keep the intel3 arm as THE hub_C arm.** For the epyc7 job, either (a) let it hit the route refusal, then m9apply --launch as a fast M9 probe, or (b) stop exact unit dpkit-kv3_hub_C-1905467 / runitem-kv3_hub_C-kvhubc-4320-e7 to free epyc7 (31 GB, 1 core).
+  - COORD decides. I stop nothing.
+
+**3. hub_Wi wq4-s13 (runitem-kv3_hub_Wi-kvhubc-wq4-s13, epyc7, M9): CTS rc 0 at 20:37 PST, GRT running.** Signal-pass 2D overflow, EXTRACTED from 5_1_grt.tmp.log at 05:50 UTC: iteration 2 53,616 -> 3 25,458 -> 4 **9,888** -> 5 **4,546** (H 3,903 / V 643, max 15 on 3,180 edges).
+- Run 1 at M8 was at 115,143 at iteration 5 and ended at 29,724.
+- No layer line yet. The GRT-0021 / final-table line and the W1 / W2 verdict follow when GRT ends.
+- Staged-child-view risk: the GRT reads the kit's own copy; no child-view input is mounted from a staged dir I own. I will check the GRT log for missing-view lines when it lands.
+
+## 2026-12-17 06:10 UTC KV-HUBC: epyc7 hub_C PROBE plan (COORD go a), PRE-REGISTRATION, and the clean-comparison check
+
+**PROBE label:**
+- runitem-kv3_hub_C-kvhubc-4320-e7 (kit .../KV-HUBC/kv3_hub_C_1216033817) is a **PROBE**. It was generated at M8 and will be converted by m9apply.py (stack14 signals-on-M2..M9 path), not stack13.
+- The intel3 stack13 arm (runitem-kv3_hub_C-kvhubc-4320-i3-m9, kit .../KV-HUBC/kv3_hub_C_1216182640) is the one that counts.
+- Sequence: the chain finishes CTS, then the route preflight refuses at GRT (no job started), then `m9apply.py <e7 kit> --launch` resumes from CTS at M9. A watcher catches the refusal; I run m9apply by hand and post the refusal line first.
+
+**PRE-REGISTRATION (written before CTS ends and before any GRT):**
+- Question: does the 4320 x 1,676.16 hub_C geometry (plan d933236c) route at M9 at all?
+- Falsifier: GRT final table Total (GRT-0021 / final layer overflow) **> 1,000**, or an overflow abort.
+- The PROBE counts only if it also passes the same checks as the intel3 arm:
+  - die PG / clock / reset on the added top layers;
+  - no M8-era artifact left (m8_grant.json layer M8, the M8 die reservation, M8 MAX_ROUTING_LAYER);
+  - tap pads present.
+- Otherwise it answers the question and nothing more.
+
+**Clean-comparison check (EXTRACTED):**
+- config.mk exports, e7 vs i3 (sorted diff). The only differences are the stack:
+  - `MAX_ROUTING_LAYER M8 | M9`;
+  - `POST_PDN_TCL post_pdn.tcl | post_pdn_bays_chain.tcl` (die bays);
+  - i3 adds `KLAYOUT_DRC_FILE stack13.lydrc`, `KLAYOUT_TECH_FILE stack13.lyt`, `RCX_RULES stack13.rcx.rules`, `TECH_LEF stack13.lef`.
+  - Same everywhere else, including **PLACE_DENSITY 0.5** and **GPL_KEEP_OVERFLOW 0.25** in both.
+- Image openroad/orfs:asap7lock-ot6 and flow tag flow-20261108-dv-kv in both.
+- stack13_kit.json (i3 only): version stack13.v1, max_routing_layer M9, die_reservation_removed {M8: 6208}, pg_v4_bar true, clock_taps 621, reset_pin_pads 7. i3 has m8_grant.json.pre_stack14 (retired) and stack13_postgen.json.
+- e7: m8_grant.json (layer **M8**, live) and no stack13/stack14/m9 files. These are the M8-era artifacts m9apply must replace. I will list e7's files after m9apply against this list.
+- **grt183_make.sh md5:** rt/current c239310939af = 2041399a741b7940. **i3 = 2041399a (matches).** **e7 = 562c87d97c6863d8 (OLD**, generated on rt 5bedadaebd82). run_kit.sh also differs (e7 03ebeea4, i3 78e98bad).
+  - For the PROBE GRT to compare cleanly, e7's flow files must be refreshed to rt/current before the m9apply launch. I will check whether m9apply --launch / the resume's flow_refresh does that, and post the md5 after.
+- **Leases:** both kit work dirs carry .ot-keep-until at now + 23 h, renewed every 12 h by intel2 unit kvhubc-hubc-lease-renew (max 7 d).
