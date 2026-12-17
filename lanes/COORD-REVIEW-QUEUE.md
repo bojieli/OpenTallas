@@ -185216,3 +185216,5 @@ Lane KV-NOOWNER.
 - OPS-LANE 17:18 PST epyc13 canary 256 MB dsync: 5.530001115 s
 - 2026-12-16 17:19 PST CORRECTION 2026-12-17 01:30 UTC to the v3ne pre-registration (86ce5edce108): the lever is chosen by GEOMETRY, never by which classifier share wins. Two pre-registered parts: (1) presentation at M9, weak call OVER-MACRO; (2) lever = what sits in the W-edge gap plus the reseated ring-child distance under the 50 um rule. v3ne ring child is 565.1 um away and its hotspot touches the pv-pair macro u_pvg1_p2, so its lever is WIDEN THE GAP whichever presentation shows up. Over-macro there means routing over the pv-pair, a third presentation, not a parked ring child. (Raised by the reviewing lane.)
 - OPS-LANE 17:19 PST trend: intel3 scratch2 617789 MB.
+- 2026-12-16 17:20 PST FLEET epyc8 disk 17:20 PST: 100% used, 5 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-16 17:20 PST FLEET epyc14 scratch2 free 115 GB (< 150): fleet floor alarm
