@@ -1821,3 +1821,48 @@ INERT SPOT FOUND AND FIXED by the proof: the first version silently DROPPED sink
 - M1/M2/M3 -> one small PR (author agent, fresh branch from main, no merge by this lane): M1 key the fallback on a pad_keepout.tcl VERSION marker (older file treated as missing; real test + mutation); M2 document the two meanings of OT_PAD_ECO=0; M3 test that turns K12 RED. Real routes: epyc13 per ot-run --check, else epyc8; never epyc7/epyc9.
 - N4 route impact: the t45 K4/C4 pair is the vehicle -- per arm GRT/DRT wall + peak RSS, overflow / violations, removal-step times, and HOST LOAD per stage (load-154/96 caveat; a load mismatch between K4 and C4 is reported as a confound).
 - REVIEW-177 (544 MB, epyc13) is the disk lane's; untouched by this lane.
+
+## 2026-12-17  t15 DRC reference ESTABLISHED: like-for-like drc_truth on the counted copy reproduces the record exactly; all 14 real candidates are UNRELATED to the pad reroutes
+
+**The reference reproduces the record.** The like-for-like run on the counted copy (db 82730a19, out/dt_counted.json) matches the counted record at every point.
+
+| | counted copy (this run) | counted record |
+|---|---|---|
+| tool_sha256 | df4946754fa0b880 | df4946754fa0b880 |
+| geo_sha256 | ddc6459f | ddc6459f |
+| markers | 691 | 691 |
+| class a / b / c / d / e | 576 / 0 / 76 / 17 / 8 | same |
+| real candidates | 14 | 14 |
+
+- The earlier "133082c5" was the hash of drc_truth.py alone, not the tool identity, so there is no tool-version gap.
+- All 5 entries in the record's real_first list are among the 14, identical in rule, layer, box and nets.
+
+**The 14 counted real candidates.** All are Lef58EolKeepOut, all on M2-M6 (below the M8 pad layer). Boxes are in DBU.
+
+| # | layer | box | nets | in record's real_first |
+|---|---|---|---|---|
+| 1 | M2 | [309249,441378,309258,441396] | _09710_ (own-metal cover 0.00) | yes |
+| 2 | M2 | [401000,220212,401000,220230] | u_cland_leafdn_i0 dch[7] _024_ / _181_ | yes |
+| 3 | M2 | [424930,335970,424930,335988] | _05239_ / net35619 | yes |
+| 4 | M4 | [173569,360228,173569,360252] | _19189_ / clknet_1_0__leaf_clk_t60 | yes |
+| 5 | M5 | [267492,720193,267516,720193] | net42410 / net56752 | yes |
+| 6 | M5 | [274692,460847,274716,460847] | _13316_ / g_u_lf3_u_vp_cf.RD_DATA[1313] | |
+| 7 | M5 | [354036,117701,354060,117701] | u_ist_leafup_o0_2/net31291 / net31251 | |
+| 8 | M5 | [489300,393019,489324,393019] | net55899 / net56141 | |
+| 9 | M6 | [273551,544624,273553,544656] | net40340 / net40358 | |
+| 10 | M6 | [291935,221424,291937,221456] | u_cland_leafdn_i0/net59101 / net59907 | |
+| 11 | M6 | [346943,393008,346945,393040] | u_ist_leafup_o0_0/net44312 / net56687 | |
+| 12 | M6 | [350639,404976,350651,405008] | g_ln_4 ... _q[92] / net56170 | |
+| 13 | M6 | [354047,117680,354049,117712] | same net pair as #7 | |
+| 14 | M6 | [489311,393008,489313,393040] | same net pair as #8 | |
+
+**Classification against the rerouted nets** (the 408-net list plus the 5 clock nets): **all 14 are pre-existing and UNRELATED.** No net of any candidate is rerouted by (a), (a8), (a2) or (i).
+
+**Next.** The per-arm table (present / absent / NEW, per a8, a2 and i) follows as each arm's drc_truth lands. Those runs use the same tool with --out, on epyc13 image 0ccf; each prints its tool_sha and geo_sha to confirm the like-for-like match.
+
+## 2026-12-17  t45 K4/C4 in PLACE (06:54Z, rt c239, epyc7, image ba2281ec34eb; strict bind 0 errors at 06:33Z) -- pair verified clean
+K4 vs C4 config.mk (paths normalised): differ ONLY by the PAD-KEEPOUT override block (PRE_GLOBAL_PLACE pad_gpl_pre, PRE_GLOBAL_ROUTE pad_grt_pre, POST_DETAIL_ROUTE -> ot_post_drt_prehook wrapping pad_drt_post) and line positions. Effective post-DRT chains: K4 prehook (drops tagged keepouts, saves seed) -> pad_drt_post -> post_drt_bays_chain (die_bays_off) -> ot_pad_keepout_remove; C4 prehook -> post_drt_bays_chain. die_bays_off runs in both. K4 pad_grt_pre = pad_keepout.tcl, ot_pad_keepout, then hold_repair_pre.tcl; NO m9stack (stack13 kit; m9apply SKIPs on c239). Survival check: GRT "laid" == prehook "removed" (post-DRT remove should report 0).
+vs COUNTED t45 kit (C4 vs intel2 LEAF-REFUSED/gD): 14 differing lines = generator-default drift (DETAIL_PLACEMENT max_displacement {1443 1357} -> {400 400} + OT_DPL_WINDOW_FULL; OT_GPL_HPWL_RATIO 1.5 -> 1.3) and the stack form (stack13 TECH_LEF/KLAYOUT/RCX vs the counted m9stack). LABEL for both arms: "not the counted recipe: rt c239 (stack13 default; DPL max_displacement 400; GPL HPWL ratio 1.3)". The K4-vs-C4 comparison differs only by the plan key. Load sampler every 60 s (t45pk/load_epyc7.tsv); 06:52Z load 82/97/109 on 96 cores.
+
+## 2026-12-17  t12le: .no_stage2 rule acknowledged
+COORD rule applied to this lane: every deliberate stage-2 stop writes `.no_stage2` in the kit dir FIRST (stage2_queue.sh otherwise relaunches -- it relaunched t12le at 06:51:42 as oth-ubuntu-897490-1797490302 after this lane's stop; the triage lane is stopping that relaunch and writing the marker, this lane does not double-act). Move: the copy carries `.no_stage2`, removed ON THE COPY only when i3_pads resumes there; epyc9 original stays marked; exactly one loop runs. Verified-copy notice to follow for the disk lane (45 GB on epyc9).

@@ -165,3 +165,9 @@ The v2e/v5ne relays were moved out of the busy lane dir before deleting. COORD r
   - Pilot kv3_pv_v5 halo route: epyc10 watcher writes PILOT_RESULT (short scan split by the cland face rows) to KV-PV-STRAP/watch_epyc10.log when the stage-1 record appears.
   - relay/kv3_pv_v3ne: the same epyc10 watcher runs ot-delete after 10:21 UTC 12-16 (KV-REC-B's marker expiry). It will SKIP while the pilot run-item holds the lane dir as cwd; it waits, no bypass.
   - relay/kv3_pv_v8/run: epyc9 watcher (watch_epyc9.log) runs ot-delete once unit oth-ubuntu-928005-1797397514 has ended. s2close is kept.
+
+### KV-PV-STRAP -> KV-PV-TRIM 2026-12-17 ~06:55 UTC (COORD-authorised stop, by exact unit)
+- Stopped the redundant chain_a unit on epyc7: unit oth-ubuntu-2118577-1797471119 (scope; chain_a.sh pid 2118961, started 01:32 UTC, cwd KV-PV-TRIM) and its container otc-3036676-19396 (v5n stats_before census, 4h56m, no output). Checked first: KV-PV-TRIM.md last written 12-16 17:33 PST (more than 5 h earlier), no live post. Checked after: the unit, the container and all chain pids are gone, and no other container mounts kv3_pv_v5n. KV-PV2NE's v5n ECO unit had already been stopped by that lane.
+- Do NOT relaunch any of these; they are done and counted (ROUTED records in the stage-1 tally): kv3_pv_v3n 9ae874c9, kv3_pv_v8 1e6bab91, kv3_pv_v6e 67162aa5, kv3_pv_v5 154ea002, kv3_pv_v5ne 4496b453, kv3_pv_v2e 54d257e3, kv3_pv_v3ne 54c78470, kv3_pv_v4e 9a277808, kv3_pv_v7e 49273290, kv3_pv 59ae3732, kv3_pv_v12 b18b8202. Records and method are in KV-PV-STRAP.md.
+- kv3_pv_v5n: KV-PV-STRAP is doing it (COORD GO 12-17): python-engine trim on a private copy, then stage-1 record and export, counted with the owed-plan-row / old-lineage mark (plan ef740e0f).
+- Tooling: use `pg_strap_trim.py --engine python` (PR #46, about 70 s per unit). The Tcl stats.tcl census never finishes on 9M-instance pv databases (issue #14).

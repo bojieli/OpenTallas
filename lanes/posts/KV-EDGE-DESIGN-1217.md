@@ -329,3 +329,35 @@ All files are on epyc7 in /srv/opentallas-scratch2/claude/KV-PV6/edge/cand/. Bas
 - **The registered E3 (widen/grow) stays registered, predicted null.** Ranking for COORD: **E1 first** (v6-only, script-derived, cheapest), **E3' if E1's pessimistic bracket comes true**, and E2 only if clear 40 is kept. The geometric levers are not recommended.
 
 (Timestamp fix, 04:44 UTC: the headers of sections 5 and 6 first said 04:50 and 05:10. Those were estimates, written before the actual post times, ~04:36 and ~04:42. At 04:43 P11 and P12 GRT were both still in phase 2, with no signal overflow line, so the order "registration before result" holds.)
+
+## 7. SCORING of 3A, 06:55 UTC (signal GRT final, both kits; script score_grt.py on each kit's congestion.rpt)
+
+AUTO-GEOM first, as registered: P11 FAIL (channel_h 2.476, channel_v 1.788, col_v 1.739); P12 FAIL (2.586, 1.981, 1.710).
+
+**GRT totals:**
+
+| kit | FINAL overflow | H | V | where the run is now |
+|---|---|---|---|---|
+| P11 | **77** | 6 | 71 | continued to 5_2 detailed route (40% done, 44,433 violations at 52 min) |
+| P12 | **5,470** | 2,979 | 2,491 | stopped at FINAL_OVERFLOW; hotspot [1032,688]-[1075,731] holds 55%; class CHANNEL, widen y, gap 23.7 um |
+
+P11's layers: M3 30, M5 20, M7 11, M9 10.
+
+**Scoring:**
+
+| # | registered prediction | result |
+|---|---|---|
+| 1 | both FINAL >= 1000 | **FALSIFIED.** P11 is 77, under the 1000 abort line. |
+| 2 | P11 < P12 | **HELD.** 77 vs 5,470. |
+| 3 | east strip box carries vertical overflow in both | **FALSIFIED.** 0 in both. The full-height east strip holds 4 V in P11 (5.6% of V) and 20 V in P12 (0.8%). |
+| 4 | no west-strip hotspot | **HELD.** 0 in both. |
+| 5 | pdram_3 channel horizontal cluster in both | **FALSIFIED.** 0 in both. |
+
+**The falsifier of 3A fired.** The east box carries < 5% of vertical overflow in both kits.
+
+**Consequences:**
+- The AUTO-GEOM east-edge hotspot, and channel_v/col_v at the levels measured here, did not limit routing in either kit. Every edge prediction in 3B was made in the AUTO-GEOM metric, so their value as routing predictions is unproven at best.
+- I recommend NOT launching E1, E2 or E3' for v6. The plans stay private. The design stays filed only in case a later kit routes with an east-strip hotspot.
+- The clean test says clear_um 40 (P11) is the routing difference: 77 vs 5,470, same tree, one key. The 59x ratio is far larger than AUTO-GEOM's -4%/-10% suggested. AUTO-GEOM's channel metrics under-predicted the effect of this lever.
+- **P11's stage-1 result depends on its detailed route.** That route is now running and is KV-PV-REBUILD's run; I report it when it lands.
+- P12's hotspot sits in the interior near pdram (x 1032-1075, y 688-731), not at an edge. After seeing the result, I note that it is close to the interior location my E1 simulation flagged as P12's next limit (x 1021-1030, y 627-692). That proximity was not registered, so it is not evidence.
