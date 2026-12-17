@@ -250,3 +250,51 @@ class LanePostGuardIsSaidAloud(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SkewThreshold(Base):
+    """PR-REVIEW-175 round 3: the 60 s skew separating a plain write (ctime ~ mtime) from the copied class (ctime ahead of mtime) is pinned on both sides"""
+    def at(self, minutes_later):
+        old = G.CLOCK
+        G.CLOCK = lambda: time.time() + minutes_later * 60
+        self.addCleanup(setattr, G, "CLOCK", old)
+
+    def file_with_mtime_back(self, seconds):
+        self.dst.mkdir()
+        f = self.dst / "x.odb"
+        f.write_text("x")
+        t = time.time() - seconds
+        os.utime(f, (t, t))                                    # ctime = now, mtime = now - seconds: the skew is `seconds`
+        os.utime(self.dst, (t, t))
+        return f
+
+    def test_a_30_second_skew_is_a_plain_write_and_is_idle_after_15_minutes(self):
+        self.file_with_mtime_back(30)
+        self.at(20)                                            # mtime 20.5 min old: outside the mtime window
+        self.assertIsNone(self.refused())
+
+    def test_a_120_second_skew_is_the_copied_class_and_is_refused(self):
+        self.file_with_mtime_back(120)
+        self.at(20)
+        why = self.refused()
+        self.assertIsNotNone(why)
+        self.assertIn("copied, restored or relinked", why)
+        self.assertIn("ahead of mtime", why)
+
+    def test_the_skew_is_the_configured_constant_and_the_boundary_is_60_seconds(self):
+        self.assertEqual(G.RECENT_CTIME_SKEW_S, 60.0)
+        self.file_with_mtime_back(61)
+        self.at(20)
+        self.assertIsNotNone(self.refused())
+
+    def test_the_evidence_field_of_a_copied_hit_says_hit_and_of_an_idle_scan_says_none(self):
+        self.file_with_mtime_back(120)
+        self.at(20)
+        G.EVID.pop("recent", None)
+        self.assertIsNotNone(self.refused())
+        self.assertEqual(G.EVID["recent"]["result"], "hit")
+        shutil.rmtree(self.dst)
+        self.file_with_mtime_back(30)
+        G.EVID.pop("recent", None)
+        self.assertIsNone(self.refused())
+        self.assertEqual(G.EVID["recent"]["result"], "none")
