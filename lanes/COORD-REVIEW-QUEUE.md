@@ -193879,3 +193879,4 @@ epyc10: ok
 epyc13: s81-t8-armB1_ln11-1217.service,s81-t8-armC_widen-1217.service
 epyc14: ok
 intel3: ok
+- 2026-12-17 00:25 PST DIED [QC-DIE-BIND] ot-run oth-ubuntu-508483-1797495784 on ubuntu: rc=1 after 142 s, ended 00:25:13, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/qcdie/d16/genfixed.log, cmd: --mem 25 --threads 2 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/QC-CL622B/cbf7/replay21_dec16 -- bash genfixed.sh | class=RUNTIME-INPUT-MISSING cause=FileNotFoundError: [Errno 2] No such file or directory: '/srv/opentallas-scratch2/claude/QC-CL622B/cbf7/replay
