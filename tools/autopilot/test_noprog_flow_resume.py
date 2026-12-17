@@ -181,3 +181,13 @@ def test_resume_uses_pinned_hub_scheduler_and_declared_memory(tmp_path, monkeypa
     assert argv[argv.index("--mem")+1] == argv[-2] == "72"
     assert argv[argv.index("--dir")+1] == str(K)
     assert argv[argv.index("--")+1:] == out[0]["cmd"]
+
+
+def test_checkpoint_removed_during_hold_lookup_refuses_before_any_write(tmp_path, monkeypatch):
+    K = _dead(tmp_path, monkeypatch)
+
+    def prune_checkpoint(host):
+        next(K.rglob("3_place.odb")).unlink()
+        return ""
+    monkeypatch.setattr(NW, "_resume_hold", prune_checkpoint)
+    assert "resume stage changed from route to place" in _refusal(K)

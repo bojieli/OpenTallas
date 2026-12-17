@@ -1449,7 +1449,7 @@ def flow_resume_pass(rows, now=None, launch=None, state_dir=None, act=False):
                 cmd = FR.command(K, d, mem=mem, threads=int(v.get("threads") or 8))
                 rec["cmd"] = cmd
                 if mode == "act":
-                    rc, d2 = FR.prepare(K, d["goal"], text, None, auto=True, mem=mem, why="noprog_watchdog dead-kit pass")
+                    rc, d2 = FR.prepare(K, d["goal"], text, None, auto=True, mem=mem, why="noprog_watchdog dead-kit pass", expected_from=d["from"])
                     if rc == 0:
                         cmd = FR.command(K, d2, mem=mem, threads=int(v.get("threads") or 8))
                         rec.update(cmd=cmd, launched=(launch or flow_resume_launch)(K, cmd, int(cmd[-2])))
