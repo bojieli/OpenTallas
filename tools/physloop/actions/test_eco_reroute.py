@@ -250,8 +250,18 @@ def test_refused_truth_note_wide_rung():
     assert "NOT MEASURED" in E.refused_truth_note("box4", 1, -1)
 
 
-def test_ot_hei_max_layer_raises_the_ceiling_and_reaches_the_container(tmp_path, monkeypatch):
-    """OT_HEI_MAX_LAYER set -> ER_MAX_LAYER / MAX_ROUTING_LAYER take it, in Kit.env() AND on the docker command line; unset -> config.mk's"""
+_REAL_KIT = E.Kit
+
+
+def _kit(max_layer=None, src="--max-layer", lo="M2", hi="M8"):
+    k = _REAL_KIT(None, "img", max_layer, src)
+    k.vars = {"MIN_ROUTING_LAYER": lo, "MAX_ROUTING_LAYER": hi}
+    return k
+
+
+def test_max_layer_raises_the_ceiling_and_reaches_the_container(tmp_path, monkeypatch):
+    """the override -> ER_MAX_LAYER / MAX_ROUTING_LAYER (+ its source) in Kit.env() AND on the docker command line; none -> config.mk's;
+    no kit layers -> nothing added"""
     import argparse
     seen = {}
 
@@ -259,32 +269,122 @@ def test_ot_hei_max_layer_raises_the_ceiling_and_reaches_the_container(tmp_path,
         returncode = 0
 
     monkeypatch.setattr(E.subprocess, "run", lambda cmd, **kw: (seen.__setitem__("cmd", cmd), R())[1])
+    monkeypatch.delenv("OT_HEI_ALLOW_ABOVE_M9", raising=False)
     (tmp_path / "in").mkdir()
     db = tmp_path / "in" / "r.odb"
     db.write_text("x")
-    kit = E.Kit(None, "img")
-    kit.vars = {"MIN_ROUTING_LAYER": "M2", "MAX_ROUTING_LAYER": "M8"}
     ns = argparse.Namespace(threads=2, mem=8, sdc=None)
 
     def pairs():
         c = seen["cmd"]
         return {c[i + 1] for i in range(len(c) - 1) if c[i] == "-e"}
 
-    monkeypatch.delenv("OT_HEI_MAX_LAYER", raising=False)
-    e = kit.env()
-    assert e["ER_MAX_LAYER"] == "M8" and e["MAX_ROUTING_LAYER"] == "M8" and e["ER_MIN_LAYER"] == "M2"
-    E.session(kit, db, tmp_path / "o1", "nets", ns)
-    assert {"ER_MAX_LAYER=M8", "MAX_ROUTING_LAYER=M8", "ER_MIN_LAYER=M2"} <= pairs()
+    e = _kit().env()
+    assert e["ER_MAX_LAYER"] == "M8" and e["MAX_ROUTING_LAYER"] == "M8" and e["ER_MIN_LAYER"] == "M2" and e["ER_MAX_LAYER_SRC"] == "config.mk"
+    E.session(_kit(), db, tmp_path / "o1", "nets", ns)
+    assert {"ER_MAX_LAYER=M8", "MAX_ROUTING_LAYER=M8", "ER_MIN_LAYER=M2", "ER_MAX_LAYER_SRC=config.mk"} <= pairs()
 
-    monkeypatch.setenv("OT_HEI_MAX_LAYER", "M9")
-    e = kit.env()
-    assert e["ER_MAX_LAYER"] == "M9" and e["MAX_ROUTING_LAYER"] == "M9" and e["ER_MIN_LAYER"] == "M2" and e["MIN_ROUTING_LAYER"] == "M2"
+    kit = _kit("M9", "OT_HEI_MAX_LAYER")
+    assert kit.ceiling() == ("M9", "OT_HEI_MAX_LAYER (config.mk M8)")
     E.session(kit, db, tmp_path / "o2", "nets", ns)
     p = pairs()
-    assert {"ER_MAX_LAYER=M9", "MAX_ROUTING_LAYER=M9", "ER_MIN_LAYER=M2"} <= p and "ER_MAX_LAYER=M8" not in p and "MAX_ROUTING_LAYER=M8" not in p
-
-    monkeypatch.setenv("OT_HEI_MAX_LAYER", "")          # empty = unset
-    assert kit.env()["ER_MAX_LAYER"] == "M8"
-    nokit = E.Kit(None, "img")                          # no kit layers: the knob alone adds nothing (the tcl keeps its defaults)
-    monkeypatch.setenv("OT_HEI_MAX_LAYER", "M9")
+    assert {"ER_MAX_LAYER=M9", "MAX_ROUTING_LAYER=M9", "ER_MIN_LAYER=M2", "ER_MAX_LAYER_SRC=OT_HEI_MAX_LAYER (config.mk M8)"} <= p
+    assert "ER_MAX_LAYER=M8" not in p and "MAX_ROUTING_LAYER=M8" not in p
+    assert _kit("M8").ceiling() == ("M8", "--max-layer (config.mk M8)")       # the kit's own ceiling: allowed, a no-op
+    assert _kit(" M9 ").ceiling()[0] == "M9"                                 # surrounding blanks are stripped
+    for blank in ("", "   ", None):                                         # blank / whitespace-only = unset
+        assert _kit(blank).ceiling() == ("M8", "config.mk")
+    nokit = _REAL_KIT(None, "img", "M9")                                    # no kit layers: nothing added (the tcl keeps its defaults)
     assert "ER_MAX_LAYER" not in nokit.env() and "MAX_ROUTING_LAYER" not in nokit.env()
+
+
+def test_max_layer_refusals(monkeypatch):
+    """refused loudly: not exactly M1..M13; above M9 without OT_HEI_ALLOW_ABOVE_M9; below config.mk's ceiling; below MIN_ROUTING_LAYER"""
+    monkeypatch.delenv("OT_HEI_ALLOW_ABOVE_M9", raising=False)
+    for bad in ("m9", "9", "M9;x", "M99", "M0", "Metal9", "M14", "M 9"):
+        with pytest.raises(ValueError, match="not a routing layer name M1..M13"):
+            _kit(bad).ceiling()
+    for bad in ("M10", "M11", "M13"):
+        with pytest.raises(ValueError, match="above M9 needs OT_HEI_ALLOW_ABOVE_M9"):
+            _kit(bad).ceiling()
+    for bad in ("M5", "M7"):
+        with pytest.raises(ValueError, match="below config.mk's MAX_ROUTING_LAYER M8"):
+            _kit(bad).ceiling()
+    with pytest.raises(ValueError, match="below MIN_ROUTING_LAYER M6"):
+        _kit("M5", lo="M6", hi="M4").ceiling()                              # a kit whose MAX < MIN: the MIN floor still holds
+    monkeypatch.setenv("OT_HEI_ALLOW_ABOVE_M9", "hd_lep0N_w")
+    assert _kit("M11").ceiling() == ("M11", "--max-layer (config.mk M8) OT_HEI_ALLOW_ABOVE_M9=hd_lep0N_w")
+    monkeypatch.setenv("OT_HEI_ALLOW_ABOVE_M9", "  ")                       # blank exception = no exception
+    with pytest.raises(ValueError, match="above M9"):
+        _kit("M11").ceiling()
+    assert [E.layer_level(x) for x in ("M1", "M9", "M13", "M14", "M0", "m9", "M9 ", "", None)] == [1, 9, 13, None, None, None, None, None, None]
+
+
+def test_max_layer_arg_reads_the_env_for_the_repair_route_only(monkeypatch):
+    """--max-layer wins; OT_HEI_MAX_LAYER only with env=True (run / apply); blank env = unset; main() rejects a malformed value up front"""
+    import argparse
+    monkeypatch.setenv("OT_HEI_MAX_LAYER", "M9")
+    assert E.max_layer_arg(argparse.Namespace(max_layer=None)) == ("M9", "OT_HEI_MAX_LAYER")
+    assert E.max_layer_arg(argparse.Namespace(max_layer=None), env=False) == ("", "")
+    assert E.max_layer_arg(argparse.Namespace(max_layer=" M9 ")) == ("M9", "--max-layer")
+    monkeypatch.setenv("OT_HEI_MAX_LAYER", "  ")
+    assert E.max_layer_arg(argparse.Namespace(max_layer=None)) == ("", "")
+    with pytest.raises(SystemExit):
+        E.main(["run", "--work", "/tmp/x", "--max-layer", "m9"])
+    monkeypatch.setenv("OT_HEI_MAX_LAYER", "M9;x")
+    with pytest.raises(SystemExit):
+        E.main(["run", "--work", "/tmp/x"])
+    src = (Path(__file__).resolve().parent / "eco_reroute.py").read_text()
+    assert "Kit(a.kit, a.image, *max_layer_arg(a))" in src and src.count("Kit(a.kit, a.image, *max_layer_arg(a, env=False))") == 3
+
+
+def test_cmd_run_prints_and_records_the_ceiling_and_refuses_before_any_session(tmp_path, monkeypatch, capsys):
+    """cmd_run prints 'ECO_REROUTE ceiling <layer> from <source>' and puts [layer, source] in the response's tool.ceiling;
+    a refused override stops it before the seed check (no docker run at all)"""
+    import argparse
+    monkeypatch.setattr(E, "Kit", lambda kit, image, max_layer=None, src="--max-layer": _kit(max_layer, src))
+    monkeypatch.delenv("OT_HEI_ALLOW_ABOVE_M9", raising=False)
+    calls = []
+    monkeypatch.setattr(E, "full_check", lambda *x, **k: (_ for _ in ()).throw(RuntimeError("STOP after the ceiling")))
+    (tmp_path / "w").mkdir()
+    db = tmp_path / "6_final.odb"
+    db.write_text("x")
+
+    def args(ml):
+        return argparse.Namespace(work=str(tmp_path / "w"), db=str(db), kit=None, image=None, max_layer=ml, request=None, response=None,
+                                  drc_rpt=None, sdc=None, rungs="nets", threads=2, mem=8, end_iter=1, timing=False, rip_nets=None, rip_only=False)
+    monkeypatch.setenv("OT_HEI_MAX_LAYER", "M9")
+    with pytest.raises(RuntimeError, match="STOP"):
+        E.cmd_run(args(None))
+    assert "ECO_REROUTE ceiling M9 from OT_HEI_MAX_LAYER (config.mk M8)" in capsys.readouterr().out
+    with pytest.raises(ValueError, match="refused"):
+        E.cmd_run(args("M5"))
+    assert "ECO_REROUTE ceiling" not in capsys.readouterr().out and calls == []
+    src = (Path(__file__).resolve().parent / "eco_reroute.py").read_text()
+    assert src.count('"ceiling": ceiling') == 1 and '"ceiling": run["results"][0]["tool"].get("ceiling")' in src
+
+
+def test_apply_remote_forwards_the_ceiling_as_a_flag(tmp_path, monkeypatch):
+    """ssh / ot-run do not carry the caller's environment: the override reaches the kit host as --max-layer"""
+    import argparse
+    cmds = []
+
+    class P:
+        returncode = 0
+        stdout = json.dumps({"results": []}).encode()
+
+    monkeypatch.setattr(E.subprocess, "run", lambda cmd, **kw: (cmds.append(" ".join(map(str, cmd))), P())[1])
+    (tmp_path / "r.json").write_text("{}")
+    base = dict(request=str(tmp_path / "r.json"), threads=2, mem=8, end_iter=4, rungs="nets", timing=False)
+    req = {"die": "d", "type": "t"}
+    monkeypatch.delenv("OT_HEI_MAX_LAYER", raising=False)
+    E.apply_remote(argparse.Namespace(**base, max_layer=None), req, "epyc7", tmp_path)
+    assert any("apply --local" in c for c in cmds) and not any("--max-layer" in c for c in cmds)
+    for ml, env in (("M9", None), (None, "M9")):
+        cmds.clear()
+        if env:
+            monkeypatch.setenv("OT_HEI_MAX_LAYER", env)
+        E.apply_remote(argparse.Namespace(**base, max_layer=ml), req, "epyc7", tmp_path)
+        assert any("apply --local" in c and "--max-layer M9" in c for c in cmds)
+
+
