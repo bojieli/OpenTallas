@@ -1,5 +1,5 @@
 """GRT-FLOW-FIX 12-16: (1) stage1_resume consults kit_resume.VAR_STAGE for a routing-layer change: --from place accepts MAX_ROUTING_LAYER, --from grt refuses and names
---from place; (2) the stage-local GRT knobs (OT_GRT_ABORT*, OT_GRT_RESID_*, OT_GRT_STOP) appended to config.mk after CTS do not invalidate the earlier stages in
+--from place; (2) the stage-local GRT knobs (OT_GRT_ABORT*, OT_GRT_RESID_*) appended to config.mk after CTS do not invalidate the earlier stages in
 kit_resume.auto_plan (before: "inputs newer than synth ... config.mk, no content baseline" = full re-run); any other config.mk edit still does.
 Kits are the real shape of test_kit_resume_auto.kit(): config.mk + hooks + stage results, with the gen-time .kw_inputs.json record.
     python3 -m pytest -q tools/autopilot/test_resume_stage_local_1216.py"""
@@ -51,7 +51,7 @@ def test_stage_local_knobs_resume_from_grt_and_are_read_at_grt(key):
 
 
 # ---- (2) auto_plan with a plain config.mk append
-@pytest.mark.parametrize("line", ["export OT_GRT_ABORT = 0\n", "override export OT_GRT_STOP = 0\n", "export OT_GRT_RESID_MAX = 999\nexport OT_GRT_ABORT_ITER_OVF = 50000\n"])
+@pytest.mark.parametrize("line", ["export OT_GRT_ABORT = 0\n", "override export OT_GRT_ABORT_FALL_PCT = 25   # looser\n", "export OT_GRT_ABORT := 0\n", "export OT_GRT_ABORT = -1\n", "export OT_GRT_RESID_MAX = 999\nexport OT_GRT_ABORT_ITER_OVF = 50000\n"])
 def test_a_stage_local_append_keeps_the_stages_before_grt(tmp_path, line):
     k = gen_kit(tmp_path)
     append(k, line)
@@ -101,6 +101,53 @@ def test_a_config_edited_after_grt_completed_still_restarts_at_grt(tmp_path):
     append(k, "export OT_GRT_ABORT = 0\n", t=T0 + 5000)
     r = KR.auto_plan(str(k), "route")
     assert r and r["start"] == "grt" and r["reused_steps"] == ["synth", "floorplan", "place", "cts"], r
+
+
+@pytest.mark.parametrize("line", [
+    "export OT_GRT_ABORT := $(eval export MAX_ROUTING_LAYER = M11)0\n",       # sets the layer at parse time
+    "export OT_GRT_ABORT = $(shell touch /tmp/x)0\n",                          # runs in every make invocation, synth included
+    "export OT_GRT_ABORT = `touch /tmp/x`\n",
+    "export OT_GRT_ABORT = 0; export MAX_ROUTING_LAYER = M11\n",
+    "export OT_GRT_ABORT = 0 $(eval X=1)\n",
+    "export OT_GRT_ABORT = 0 \\\nexport MAX_ROUTING_LAYER = M11\n",          # continuation
+    "export OT_GRT_ABORT = 0x1\n",
+    "export OT_GRT_ABORT =\n",
+])
+def test_a_knob_line_with_anything_but_a_plain_integer_value_is_refused(tmp_path, line):
+    k = gen_kit(tmp_path)
+    append(k, line)
+    assert KR.auto_plan(str(k), "route") is None, line
+
+
+def test_the_retired_ot_grt_stop_is_not_stage_local():
+    assert "OT_GRT_STOP" not in KR.STAGE_LOCAL_GRT and "OT_GRT_STOP" not in KR.RUNNER_VARS
+
+
+def _sha(text):
+    import hashlib
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def _only_stage_local(tmp_path, old, new, name):
+    k = tmp_path / name
+    k.mkdir()
+    (k / "config.mk").write_text(new)
+    return KR.config_only_stage_local(str(k), {"config.mk": _sha(old)})
+
+
+def test_baseline_files_with_and_without_a_final_newline_or_a_trailing_blank_line(tmp_path):
+    knob = "export OT_GRT_ABORT = 0\n"
+    assert _only_stage_local(tmp_path, "A = 1", "A = 1\n" + knob, "nonl")                  # baseline had no final newline: the append added one
+    assert _only_stage_local(tmp_path, "A = 1\n", "A = 1\n" + knob, "plain")
+    assert _only_stage_local(tmp_path, "A = 1\n", "A = 1\n\n" + knob, "blank_before")       # the append put a blank line before the knob
+    assert _only_stage_local(tmp_path, "A = 1\n\n", "A = 1\n\n" + knob, "trailing_blank")
+    assert not _only_stage_local(tmp_path, "A = 1\n", "A = 2\n" + knob, "changed")
+
+
+def test_the_knob_must_start_its_line(tmp_path):
+    # `Y = bexport OT_GRT_ABORT = 0` is a different VALUE of Y; stripping from the middle of the line would hide it
+    assert not _only_stage_local(tmp_path, "export Y = b\n", "export Y = bexport OT_GRT_ABORT = 0\n", "mid")
+    assert not _only_stage_local(tmp_path, "export Y = b\n", "export Y = b export OT_GRT_ABORT = 0\n", "mid2")
 
 
 def test_the_content_baseline_of_an_earlier_plan_also_proves_the_rest_unchanged(tmp_path):

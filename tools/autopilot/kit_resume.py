@@ -147,9 +147,11 @@ RUNNER_VARS = {
 # failfast_rules.py, which the stage runs, and the Tcl gates it installs in 5_1_grt): changing one cannot change synth / floorplan / place / cts.  STAGE_LOCAL_GRT
 # is the one list: RUNNER_VARS below (var -> grt) and auto_plan's config.mk content check both read it.
 STAGE_LOCAL_GRT = ("OT_GRT_ABORT", "OT_GRT_ABORT_ITER", "OT_GRT_ABORT_ITER_OVF", "OT_GRT_ABORT_FINAL_OVF", "OT_GRT_ABORT_FALL_SPAN", "OT_GRT_ABORT_FALL_PCT",
-                   "OT_GRT_ABORT_LAST_WAIT", "OT_GRT_RESID_MAX", "OT_GRT_RESID_BINS", "OT_GRT_RESID_SINGLE", "OT_GRT_STOP")
+                   "OT_GRT_ABORT_LAST_WAIT", "OT_GRT_RESID_MAX", "OT_GRT_RESID_BINS", "OT_GRT_RESID_SINGLE")
 RUNNER_VARS.update({v: "grt" for v in STAGE_LOCAL_GRT})
-STAGE_LOCAL_LINE_RE = re.compile(r"^[ \t]*(?:override[ \t]+)?export[ \t]+(?:%s)[ \t]*[:?]?=[^\n]*(?:\n|\Z)" % "|".join(STAGE_LOCAL_GRT), re.M)
+STAGE_LOCAL_LINE_RE = re.compile(r"^[ \t]*(?:override[ \t]+)?export[ \t]+(?:%s)[ \t]*[:?]?=[ \t]*-?\d+[ \t]*(?:#[^\n]*)?(?:\n|\Z)" % "|".join(STAGE_LOCAL_GRT), re.M)
+# ... a PLAIN integer value only (the one failfast_rules.config_values reads): a value with make syntax ($(eval ...), $(shell ...), backticks, `;`, a continuation) has side effects
+# on the rest of config.mk or on every make run, so such a line is not stripped and the file no longer equals the known-unchanged sha.
 
 
 def config_without_stage_local(text):
