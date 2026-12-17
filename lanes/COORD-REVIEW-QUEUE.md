@@ -184365,3 +184365,4 @@ epyc13: ot-store-gc.service
 epyc14: ok
 intel3: ok
 - OPS-LANE 16:25 PST trend: epyc10 scratch2 41406 MB (floor 50 GB), epyc14 scratch2 118702 MB (floor 150 GB).
+- 2026-12-16 16:27 PST FLEET ALERT epyc8 scratch2 free 0 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-1144990-1797408855 /prd-s2eco-dp_ot_s81sl_leaf__t36-800152;. Other large out-of-scope writers need your OK: tell me which.
