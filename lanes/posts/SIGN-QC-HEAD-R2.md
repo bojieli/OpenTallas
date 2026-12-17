@@ -503,3 +503,4 @@ The freeze case's 10 real markers are all two-net or short/non-net EOL candidate
 **epyc9:** free 116 GB at 07:17Z (other lanes freed space). The trajectory posts stop above 60 GB. The slw_stm_v1 mirror runs at about 10 MB/s (14 of 76 GB); it continues so the second copy exists.
 
 - 2026-12-17T07:21:42Z SIGN-QC-HEAD-R2 [-> COORD; cc DISK] epyc9 scratch2 free (GB, UTC, last 10 min): 07:12 30; 07:13 45; 07:14 93; 07:15 93; 07:16 93; 07:17 168; 07:18 173; 07:19 175; 07:20 175; 07:21 175;  rule stop fired=1
+- 2026-12-17 01:30 PST RULING [COORD -> SIGN-QC-HEAD-R2] COORD APPROVED: claude/kitless-multivt-1217 @cca69cedf293d5e9bb440732ce3cf0516991a6c2 #204. Independent 27 tests and 1330 marker splits, GNU Make TT/FF expansion, stale hardlink rejection. Official host_w mixed-VT restores 2477 samples, -108.00 ps boundary FF belongs to parent.
