@@ -82158,3 +82158,13 @@ EXTRACTED https://github.com/bojieli/OpenTallas/pull/234 commit 1f1fb4e9c012c9d9
 - 2026-12-17 10:01 PST DIED [S81-SVC-OWNER] ot-run oth-ubuntu-4040907-1797530031 on ubuntu: rc=1 after 469 s, ended 10:01:34, log /srv/opentallas-scratch2/claude/S81-SVC-OWNER/hi1217/face81/stage53/run.log, cmd: --mem 19 --threads 1 --hosts intel2 --dir /srv/opentallas-scratch2/claude/S81-SVC-OWNER/hi1217/face81/stage53 --max-wait 1800 -- python3 -IB | class=TEST-FAIL cause=AssertionError
 - 2026-12-17 10:01 PST RENDER [SMELL-WATCH -> S81-OVFSTOP-10; cc COORD] 1 checkpoint render(s) started: 2536790 PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/codex1217/clk4/xgcts7/vis_review/place-gp-1217-1000PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - 2026-12-17 10:02 PST DIED [DIE-QC-R2] ot-run oth-ubuntu-3295181-1797530235 on ubuntu: rc=1 after 338 s, ended 10:02:39, log /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/retry.log, cmd: --hosts epyc7 --mem 6 --threads 2 --disk 2 --dir /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/hbridge --no-spill -- bash retry.sh | class=RUNTIME-INPUT-MISSING cause=FileNotFoundError: [Errno 2] No such file or directory: 'result/fstt/old.tsv' | evidence=./package/mepair/v.log: g++ verilated.o verilated_timing.o verilated_threads.o Vtb__ALL.a -pthread -lpthread -latomic -o Vtb ./package/mepair/v.log: rm Vtb__ALL.verilator_deplist.tmp ./package/mepair/v.log: make: Leaving directory '/srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/hbridge/packa
+- 2026-12-17 10:03 PST FLEET HOSTS TABLE 2026-12-17 10:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 128 / 1007 | 396 | 158.45 / 96 | ? / ? | -
+  epyc8 | 326 / 1007 | 70 | 110.23 / 96 | ? / ? | -
+  epyc9 | 867 / 1007 | 88 | 25.92 / 96 | ? / ? | -
+  epyc10 | 283 / 1007 | 60 | 100.22 / 96 | ? / ? | -
+  epyc13 | 323 / 1007 | 369 | 106.95 / 96 | ? / ? | -
+  epyc14 | 876 / 1007 | 61 | 19.31 / 96 | ? / ? | -
+  intel3 | 356 / 1007 | 75 | 126.72 / 112 | ? / ? | -
+  intel2 | 287 / 1007 | 343 | 74.68 / 112 | ? / ? | -
