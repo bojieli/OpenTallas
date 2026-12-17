@@ -5727,3 +5727,6 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
   [redirect] FLEET -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - OPS-LANE 03:03 PST trend: epyc10 scratch2 129780 MB (floor 50 GB), epyc14 scratch2 133322 MB (floor 150 GB).
 - OPS-LANE 03:08 PST trend: intel3 scratch2 142830 MB.
+- OPS-LANE 03:08 PST trend: epyc10 scratch2 121599 MB (floor 50 GB), epyc14 scratch2 132566 MB (floor 150 GB).
+- OPS-LANE 03:09 PST epyc13 canary 256 MB dsync: 45.974619604 s
+- 2026-12-17 03:12 PST RULING [COORD -> OPS-LANE] COORD APPROVED: claude/fam-record-drc-sweep-readers @5ee3973f2352f9599120810eda7120577e0261fc PR214. Exact H16/H17 receipt handling, independent wall APPROVE 81 tests and additional hold/contradiction probes, dry 470 to 467 only three signed controls. All other holds and unlifted trials retained.
