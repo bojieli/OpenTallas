@@ -230,6 +230,10 @@ def run(a):
     scan = {"dirs": 0, "markers": 0, "max_dirs": 0}      # R-90 12-16: how much work the marker walk cost this pass, and the worst single entry
     free0 = {r: free_gb(r) for r in roots}
     post_guard = lane_post_guard_active()
+    recent_mode = G.recent_guard_mode()
+    if recent_mode != "mtime+ctime":
+        print("OT-SWEEP WARNING: the recent-write guard runs MTIME-ONLY (OT_GUARD_RECENT_CTIME=0): data copied or restored with its original mtimes "
+              "(cp -p, rsync -a, tar x, hard links) reads as idle and can be deleted at the next pass", file=sys.stderr, flush=True)
     if not post_guard:
         print("OT-SWEEP WARNING: the lane-post protection (a lane with a hub post < 24 h is not swept) is INACTIVE on this host (no ~/coord/lanes/posts): "
               "only .ot-keep-until leases, live processes and the recent-write (mtime or ctime) rule protect a lane's data here", file=sys.stderr, flush=True)
@@ -316,7 +320,8 @@ def run(a):
                 pass
     freed = round(sum(free_gb(r) - free0[r] for r in {os.path.realpath(x): x for x in roots}.values()), 1)
     s = {"t": int(time.time()), "summary": True, "applied": bool(a.apply), "freed_gb": freed, **tot, "seconds": int(time.time() - t0), "refused_why": why_n,
-         "marker_scan": scan, "lane_post_guard": "active" if post_guard else "INACTIVE (no ~/coord/lanes/posts on this host)"}
+         "marker_scan": scan, "lane_post_guard": "active" if post_guard else "INACTIVE (no ~/coord/lanes/posts on this host)",
+         "recent_guard": recent_mode}
     if a.apply:
         G.log_liveness({"t": s["t"], "host": G.self_alias(), "tool": "ot-sweep", "summary": True, **tot, "refused_why": why_n, "marker_scan": scan, "seconds": s["seconds"]},
                        path=os.environ.get("OT_LIVENESS_LOG") or (G.LIVENESS_LOG if any(r.startswith("/srv/") for r in roots) else None) or os.devnull)

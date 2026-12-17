@@ -17,10 +17,10 @@ sys.path.insert(0, str(HERE))
 import ot_delete_guard as G  # noqa: E402
 import ot_sweep as SW  # noqa: E402
 
-OLD = time.time() - 5 * 86400
 
 
 def make_old_source(root):
+    OLD = time.time() - 5 * 86400                      # taken per fixture: a module-level value goes stale during a long suite run
     src = Path(root) / "src"
     (src / "sub").mkdir(parents=True)
     for rel in ("a.odb", "sub/b.def"):
@@ -47,7 +47,7 @@ class Base(unittest.TestCase):
         return G.recent_write_refusal(str(self.dst), minutes=minutes)
 
     def assert_old_mtime_new_ctime(self):
-        self.assertLess(time.time() - newest_mtime(self.dst), 5 * 86400 + 60)       # the fixture really has OLD mtimes ...
+        self.assertLess(time.time() - newest_mtime(self.dst), 6 * 86400)       # the fixture really has OLD mtimes ...
         self.assertGreater(time.time() - newest_mtime(self.dst), 4 * 86400)
         self.assertLess(time.time() - max(os.lstat(os.path.join(dp, f)).st_ctime for dp, _d, fn in os.walk(self.dst) for f in fn), 120)   # ... and a fresh ctime
 
@@ -84,7 +84,7 @@ class CopiedWithOriginalMtimes(Base):
     def test_hard_link_restore_is_refused(self):
         # the SIGN-QC-HEAD-R2 restore: "evidence tar + hard links, same shas"; creating a link updates the inode's ctime
         shutil.copytree(self.src, self.dst, copy_function=os.link)
-        os.utime(self.dst, (OLD, OLD))
+        os.utime(self.dst, (time.time() - 5 * 86400,) * 2)
         self.assert_old_mtime_new_ctime()
         self.assertIsNotNone(self.refused())
 
@@ -99,19 +99,84 @@ class CopiedWithOriginalMtimes(Base):
 
 
 class IdleStillPasses(Base):
-    def test_a_dir_idle_by_mtime_and_ctime_passes(self):
+    def at(self, minutes_later):
+        """the guard's clock moved on by this many minutes (the G.CLOCK seam: ctime cannot be set back)"""
+        old = G.CLOCK
+        G.CLOCK = lambda: time.time() + minutes_later * 60
+        self.addCleanup(setattr, G, "CLOCK", old)
+
+    def test_a_copy_is_protected_for_180_minutes_by_ctime_then_idle(self):
         subprocess.run(["cp", "-a", str(self.src), str(self.dst)], check=True)
-        time.sleep(1.4)
-        self.assertIsNone(self.refused(minutes=0.01))        # 0.6 s window: both times are older than that now
+        self.at(100)                                          # mtime is 5 days old, ctime 100 min old: inside the 180 min ctime window
+        self.assertIn("mtime or ctime", self.refused())
+        self.at(200)                                          # ctime 200 min old: outside it
+        self.assertIsNone(self.refused())
+
+    def test_the_mtime_window_stays_15_minutes(self):
+        self.dst.mkdir()
+        (self.dst / "new.log").write_text("x")
+        os.utime(self.dst / "new.log", None)
+        self.at(10)
+        self.assertIsNotNone(self.refused())                  # mtime 10 min old < 15
+        self.at(200)
+        self.assertIsNone(self.refused())
 
     def test_a_fresh_write_is_refused_as_before(self):
         (self.dst).mkdir()
         (self.dst / "new.log").write_text("x")
         self.assertIn("written in the last", self.refused())
 
+    def test_the_ctime_window_is_never_narrower_than_the_mtime_window(self):
+        subprocess.run(["cp", "-a", str(self.src), str(self.dst)], check=True)
+        self.at(400)
+        self.assertIsNotNone(self.refused(minutes=600))       # an OT_GUARD_RECENT_MIN of 10 h also widens the ctime window
+        self.assertIsNone(self.refused(minutes=15))
+
     def test_the_sweep_histogram_still_classes_the_new_wording_as_recent_write(self):
         subprocess.run(["cp", "-a", str(self.src), str(self.dst)], check=True)
         self.assertEqual(SW._cls(self.refused()), "recent-write")
+
+
+class GuardModeIsRecorded(unittest.TestCase):
+    def test_mode_names(self):
+        old = G.RECENT_CTIME
+        try:
+            G.RECENT_CTIME = True
+            self.assertEqual(G.recent_guard_mode(), "mtime+ctime")
+            G.RECENT_CTIME = False
+            self.assertEqual(G.recent_guard_mode(), "mtime-only")
+        finally:
+            G.RECENT_CTIME = old
+
+    def run_sweep(self, mtime_only):
+        import argparse
+        import contextlib
+        import json
+        with tempfile.TemporaryDirectory() as home:
+            root = Path(home) / "srv" / "claude"
+            (root / "LANE").mkdir(parents=True)
+            log = Path(home) / "log.jsonl"
+            old_home, old_mode = os.environ.get("HOME"), G.RECENT_CTIME
+            os.environ["HOME"] = home
+            G.RECENT_CTIME = not mtime_only
+            try:
+                err = io.StringIO()
+                with contextlib.redirect_stderr(err):
+                    SW.run(argparse.Namespace(roots=str(root), log=str(log), max_seconds=60, apply=False))
+            finally:
+                os.environ["HOME"] = old_home
+                G.RECENT_CTIME = old_mode
+            rows = [json.loads(line) for line in log.read_text().splitlines()]
+            return err.getvalue(), [r for r in rows if r.get("summary")][0]
+
+    def test_summary_row_records_the_mode_and_mtime_only_warns_loudly(self):
+        err, row = self.run_sweep(mtime_only=False)
+        self.assertEqual(row["recent_guard"], "mtime+ctime")
+        self.assertNotIn("MTIME-ONLY", err)
+        err, row = self.run_sweep(mtime_only=True)
+        self.assertEqual(row["recent_guard"], "mtime-only")
+        self.assertIn("MTIME-ONLY", err)
+        self.assertIn("OT_GUARD_RECENT_CTIME=0", err)
 
 
 class LanePostGuardIsSaidAloud(unittest.TestCase):

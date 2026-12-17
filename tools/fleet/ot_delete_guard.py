@@ -935,6 +935,10 @@ def container_mount_text(timeout=None):
 SEALED_MARKERS = (".fork.json", "sealed.json", "SHA256SUMS")      # a tree root (or any ancestor below the lane dir) holding one is a sealed source / reference tree
 RECENT_MIN = float(os.environ.get("OT_GUARD_RECENT_MIN", "15"))
 RECENT_CTIME = os.environ.get("OT_GUARD_RECENT_CTIME", "1") != "0"      # FLEET-FIX 12-17: the recent-write scan tests ctime as well as mtime
+# The ctime-only window (copy / restore / link / chmod / rename with an OLD mtime) is wider than the mtime window: three hourly sweep cycles (PR-REVIEW-175).  Beyond it only a
+# lease / .ot-keep-until protects copied data.  OT_GUARD_RECENT_CTIME_MIN overrides; never narrower than the mtime window.
+RECENT_CTIME_MIN = float(os.environ.get("OT_GUARD_RECENT_CTIME_MIN", "180"))
+CLOCK = time.time        # the guard's "now"; a test seam (tests age fixtures by moving this, not by touching ctime, which os.utime cannot set back)
 
 
 SEALED_FILES = (
@@ -971,6 +975,11 @@ def sealed_refusal(t):
 RECENT_SCAN_S = float(os.environ.get("OT_GUARD_RECENT_SCAN_S", "900"))
 
 
+def recent_guard_mode():
+    """the recent-write rule as configured (recorded in every ot-sweep summary row): both times, or the former mtime-only rule"""
+    return "mtime+ctime" if RECENT_CTIME else "mtime-only"
+
+
 def recent_write_refusal(t, minutes=None, timeout=None):
     """blind-spot insurance (not an age rule): a file under t written in the last 15 min means a job we mis-see is still writing; an idle dir passes after 15 min.
     DELETE-SAFETY 12-06: the scan had a 60 s cap and a scan that hit it read as "idle", so exactly the large trees (the ones a loaded host cannot walk in 60 s)
@@ -993,7 +1002,10 @@ def recent_write_refusal(t, minutes=None, timeout=None):
         # RESTORED with its original mtimes (cp -p, rsync -a, tar x, hard-link restores): nothing "written in the last 15 min" by mtime, yet the copy is
         # brand new.  ctime moves on every copy, link creation, chmod and rename and cannot be set by the copier, so the test is mtime OR ctime
         # (birth time is never newer than ctime, so ctime covers it).  OT_GUARD_RECENT_CTIME=0 restores the mtime-only test (tests, emergencies).
-        times = ["-mmin", "-%g" % mins] + (["-o", "-cmin", "-%g" % mins] if RECENT_CTIME else [])
+        now_c = int(CLOCK())
+        times = ["-newermt", "@%d" % (now_c - int(mins * 60))]
+        if RECENT_CTIME:
+            times += ["-o", "-newerct", "@%d" % (now_c - int(max(mins, RECENT_CTIME_MIN) * 60))]
         cmd += ([","] if want_marks else []) + ["(", "(", *times, ")", "-printf", "R%p\\0", "-quit", ")"]
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=cap)
