@@ -187893,3 +187893,96 @@ SURVIVED (unguarded): (a) `timeout 60 docker ps` -> plain docker ps (a hung dock
 - 2026-12-16 19:47 PST RESULT [AUTO-CLOSE stage2_queue, loved-redfish] dp_kv3_pv_v7: NEEDS RTL STAGE: 88 half-cycle input ends into landing rings (worst -565.7 ps); nothing run, so no padding is redone | timed from fresh (no record of this database) | first {"tt_wns_ps": -1133.85, "setup_ends_below_gate": 1598, "internal_hold_wns_ps": -162.86, "internal_hold_ends": 7425, "port_hold_ends_parent": 641, "passed": false} | final {"tt_wns_ps": -1133.85, "setup_ends_below_gate": 1598, "internal_hold_wns_ps": -162.86, "internal_hold_ends": 7425, "port_hold_ends_parent": 641, "passed": false} | steps:  (/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v7_p9r2/gen/kv3_pv_v7/s2close/S2CLOSE.json)
 - OPS-LANE 19:48 PST trend: epyc10 scratch2 377864 MB (floor 50 GB), epyc14 scratch2 132495 MB (floor 150 GB).
 - 2026-12-16 19:48 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-16T13:30:03-08:00; HEAD: to-run 27, done 29, real 0 13, real>0 11 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 5; QC: to-run 160, done 163, real 0 36, real>0 102 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555', 'sle_su_l1__cl5ea486db', 'slw_su_l0__cl1e5219ea', 'slw_su_l1__clcc9d0155', 'slw_hc1__cl68f9248e__cle683a076', 'slw_su_l1__cla2a78701', 'slw_fe_v1__clfe325744__cldb4efe33', 'sle_su_l1__clc6d66f5b'], failed 25
+- 2026-12-16 19:48 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 1 event(s): sle_su_c FAIL INFRA (infra (INFRA-VIEW-MISSING: the die-owner / counted child view is not on any host) @prov_views: INFRA-VIEW-MISSING: VIEW-FALLBACK sle_su_c qfd_dv_s8x_btab: missi) evid epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_su_c/attempt_5
+# COUNT-AUDIT: dsdv_bksel_q, the fifth signed loss (2026-12-17)
+Read-only; no ledger written. EXTRACTED unless marked.
+## Answer in one line
+Another silent loss, same root cause as P0 but a different file: the committed plan reads `inputs/core_pins/dsdv_bksel_q.json` from git (10-23 version, pins_sha 7cb52bf9eda31884); the hub's source plan has the 11-17 re-pinned version (pins_sha 385e2bd12cb52b63) that the unit's signed records were built against. The records' pins "match no plan design", so the counter dropped the unit's signed credit. PR #159 does not touch this file, so it will not restore it.
+## When
+- STAGE1-SERIES.tsv: S81 signed 118 (18:41) -> 113 (19:05); the first tally on the new plan cache and rt a315866a827d. The drop at 19:05 is 4 pins-id renames + dsdv_bksel_q.
+# PR-REVIEW-151 (REVIEW-151, Sonnet) -- kv_leaf safe pool TQB
+PR #151, head dc8624518a5047e0f5329a5eb135b59c51c46fa3 (verified with gh; base 080a1acc, mergeable clean, open).
+Scope: exactly 2 files (pool_safe_alternate.sv +5/-1, tools/die_plan/test_pool_safe_params.py new). Nothing else touched.
+Work dir: /home/ubuntu/.claude/jobs/7fb75b18/tmp/review-151/ (file-by-file fetch of the PR head, no owner checkout). yosys used: local Yosys 0.9 only.
+## VERDICT: REQUEST-CHANGES (one real defect, one open risk; the RTL edit itself is correct)
+### Defect 1 (repro): pool_safe_alternate.sv is a GENERATED file; the PR hand-edits it and leaves the generator alone
+tools/s81_dv/rtlgap_sukv_1021/pool_safe_source.py renders pool_safe_template.sv into pool_safe_{main,alternate}.sv and writes
+the .json manifest with generated_sha256. The template header is `parameter integer LM = 7, LA = 6, MUT = 0` (no HARD, no TQB).
+Repro: copy template + pool_safe_source.py + rtl/hdc/v41x/ot_hdc_v41x_sfu.sv into a tree, run the script:
+  - output sha256 = 2f559615... = manifest generated_sha256 (so the manifest describes the generator output),
+  - `grep -c -E 'TQB|HARD'` on the regenerated pool_safe_alternate.sv = 0.
+So anyone who regenerates (or any gate that re-derives the file) silently reverts BOTH the HARD fix (fe967e254ae, which has the same
+flaw) and this TQB fix. Committed alternate.sv sha d566db8c... (head) / c2f83242... (main) != manifest 2f559615..., so the
+manifest is stale (already stale on main; this PR widens it). Also the sibling variants pool_safe_main.sv, pool_regional_safe_main.sv,
+pool_regional_safe_alternate.sv still have neither HARD nor TQB (`parameter integer LM = 7, LA = 6, MUT = 0`), so staging any of them
+under kv_leaf reproduces the original `Can't find object for defparam`. Request: put the HARD/TQB parameters + $error guards into
+pool_safe_template.sv (and the regional template if it has one), regenerate all variants and manifests, and add a test that the
+committed file equals generator output (this is the plan-file-fragmentation pattern, memory note 12-14).
+### Risk 2 (not run, needs the kit): the real t2 row asks for KV_CPQ=4 and HARD_RQ=2, both of which the safe pool now rejects
+tools/s81_dv/layer_prog/kv_program_builder.py:39 T2B_V5D = {... KV_CPQ=4 ...} and the unit receipt f6e09fa9... has hard_rq=2.
+kv_leaf passes `.TQB(KV_CPQ)` and `.HARD((HARD_RQ>=2 && CP_MUT==0)?1:0)`. For that row the safe pool gets TQB=4 and HARD=1, hits both
+$error guards: the lint fails loudly instead of with a defparam error, but it still fails. The PR only helps a kit whose KV_CPQ is 3 and
+HARD_RQ<2 (the defaults; slice/slice_w3 default KV_CPQ=3). Please state which KV_CPQ/HARD_RQ the t2 kit carries; if it is the
+A|B seam variant (KV_CPQ=4) this PR does not unblock it. (Also note the safe pool has LM/LA 7/6 vs the real pool 5/4; pre-existing, unrelated.)
+### Weak spot 3 (test): the guard test is textual, default 3->4 survives (mutation M3)
+## Claim checks
+(a) Netlist unchanged for an instantiation not passing TQB: VERIFIED (yosys 0.9, `read_verilog -sv; hierarchy -top w; proc; opt_clean; write_ilang`,
+    src attrs stripped, auto names normalised): base vs head differ only by the added `parameter \TQB` line on the module (no cells/wires).
+    176034 vs 176035 lines. Formal equivalence not run.
+(b) TQB=3 (and default) elaborates: VERIFIED (exit 0, no error). With explicit .TQB(3) yosys makes `$paramod\ot_s81sl_cmp_pool\TQB=3`;
+    body identical to base modulo `parameter \PRIORITY` ids / attribute order (artifacts of autoidx). Not a netlist change.
+(c) TQB != 3 errors: VERIFIED with .TQB(4) and .HARD(1): exit 1, but on yosys 0.9 the message is "Can't resolve task name `$error'"
+    (0.9 has no elaboration $error; it fires only because the branch is taken, so it is loud but cryptic). The message text
+    "only supports TQB=3" is not seen on 0.9. A newer yosys/verilator was not tested (unverified). TQB=3 does NOT trip it.
+(d) Instantiations of the safe pool in the repo (code search of bojieli/OpenTallas, non-results paths):
+    - rtl/dsrom_sys/s81_dv/slice/ot_s81sl_kv_leaf.sv:147 u_pool #(.TQB(KV_CPQ),.MUT(CP_MUT),.HARD(...)): the only RTL instantiation.
+      kv_leaf is instantiated by ot_s81sl_slice.sv:173 (KV_CPQ default 3 passthrough), cap_end/ot_s81sl_slice_w3.sv (default 3),
+      tb_s81sl_kv_leaf_sukv.sv:18 and tb_s81sl_kv_prog_timed.sv:14 (KV_CPQ passthrough), kv_program_builder.py (T2B_V5D KV_CPQ=4, see Risk 2),
+      tools/s81_dv/layer_prog/test_kv_seam.py:115 (KV_CPQ 3).
+    - tools/s81_dv/rtlgap_sukv_1021/tb_pool_native.sv:7 and tb_pool_regional.sv:7: positional-port, no parameter override: unaffected
+      (TQB defaults 3). pool_safe_run.py compiles pool_safe_{main,alternate}.sv with tb_pool_native.sv: no override, unaffected.
+    - Other generated variants (pool_safe_main, pool_regional_safe_*) are separate files, unchanged by the PR (Defect 1).
+    - ot_s81sl_cmp_pool.sv (real pool) has TQB/HARD natively; untouched.
+(e) Counted types using the safe pool: NOT determinable from the repo. The only references are historical asbuilt_*.json bind records that
+    pin frozen copies (e.g. .../rtl_extra/28b04754d/.../pool_safe_alternate.sv) so they do not read the in-tree file; the list of counted
+    types is unverified. The in-tree file hash does change (as with the HARD fix), so any unit that re-stages the file from main gets
+    the new sha but the same netlist (a above).
+## Test run and mutations (work tree = PR files only; 5 tests, all pass on head: 5 passed)
+Tests that fail with the RTL reverted (M1): 3 of 5 (test_kv_leaf_overrides_exist_on_pool[alternate], test_safe_pool_rejects_non_default_hard_and_tqb,
+test_yosys_resolves_kv_leaf_overrides) -> the PR's claim is TRUE.
+| mut | change | result |
+|---|---|---|
+| M1 | revert RTL fully | 3 fail (as claimed) |
+| M2 | drop TQB param, keep $error | 1 fail (override-exists) |
+| M3 | default 3 -> 4 | 5 pass: SURVIVES (guard is text only) |
+| M4 | drop the TQB $error block | 1 fail |
+| M5 | error condition != 3 -> != 4 | 1 fail |
+| M6 | condition inverted (== 3) | 1 fail |
+| M7 | HARD guard disabled (HARD < 0) | 1 fail |
+| M8 | rename TQB -> TQX in decl+use | 3 fail |
+| M9 | `$error` -> `$display` | 1 fail |
+| M10 | TQB declaration commented out | 1 fail |
+| M11 | kv_leaf gains a new override .NEWP | 2 fail (both pools) |
+| M12 | kv_leaf drops .TQB override | 2 fail (anti-vacuity assertion works) |
+Survivor M3 explanation: with default 4 the shipped kv_leaf (KV_CPQ=3) would hit the new $error, but the tests only regex for `TQB != 3 ... $error`
+and the yosys test passes .TQB(3) explicitly, and only asserts the absence of "Can't find object for defparam" (any other elaboration failure,
+incl. the $error, passes). Suggest: assert yosys elaborates with the kv_leaf default (no TQB) and fails for .TQB(4), and compare the default to 3.
+Neighbour tests (tools/die_plan/test_kv_leaf_bank_sites.py etc.) not run (unrelated files; unverified).
+## Not run / unverified
+intel3 yosys (not found in PATH there; used local 0.9); the flow's own yosys/verilator version; the actual t2 kit lint; formal netlist equivalence;
+the counted-type list.
+- COUNT-CHANGES.tsv line 1626 logs it one run late: "2026-12-16 19:10 run 1216191059-f664f373 S81 dsdv_bksel_q stage1 yes signed yes -> stage1 yes signed no, no hold row on the earlier database ac34039bf1b1: reason not recorded". The reason is "not recorded" because change_rows looks only in holds/SIGNED-EXCLUDE/the routed-tier reasons; a signed set change from the plan cache has no source there.
+## What PRIVATE-OUTLINE means here
+Not a rule change. In stage1_tally.py (line ~355) `private = "PRIVATE-OUTLINE"` is assigned only when basis is EVIDENCE and the unit is NOT signed and the citing exports are private-outline exports (or the design is unmatched). It is a consequence of "not signed", not a cause: stage 1 stays "yes" (counted export, db ac34039bf1b1, record 3a374028043f; DB-OUTLINE.tsv 648x648 = SLOT-OUTLINES.tsv 648x648). stage1_tally.py and release_tree_plan.py are byte-identical between rt 8f0bce7f9a01 and a315866a827d, so #85/#89/#93/#109/#116 are not involved; no hold, SIGNED-EXCLUDE or OUTLINE-AGREED row names dsdv_bksel_q.
+## Cause (EXTRACTED)
+- Live plan cache (19:16), plan s81/plan_s81_formG2g_nonsvc_1203_por_33aebeb712b4.json: design dsdv_bksel_q present (pins_sha 7cb52bf9eda31884, 1803 pins) but signed_designs (66 entries) lacks it; design_unmatched[dsdv_bksel_q] lists its 5 signed records (kl_dsdv_bksel_q_vC, e.g. .../archive_dsdv_bksel_q__fx6_hei3_1116/signoff.json) with "SIGNED-NO-TAG (pins match no plan design: 1/1803 pins: moved pin 1 e.g. ck ['M5', 304572, 647760] vs plan ('M3', 304569, 647868); same pin, other convention 598 ...)". The 12-12 backup of the cache had dsdv_bksel_q in signed_designs (DESIGN-MATCH pins).
+- Two versions of the pin table: origin/main physical/die_plan/s81/inputs/core_pins/dsdv_bksel_q.json = 120,183 B, last changed 10-23 (commit b390b3996be, S81-P9-HC plan v4.7b), pins_sha 7cb52bf9eda31884; hub source plan dir /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/die_plan/s81/inputs/core_pins/dsdv_bksel_q.json = 148,759 B, mtime 11-17 17:46, pins_sha 385e2bd12cb52b63 (both 1803 pins; the signed records carry the second).
+- Only this file: of the 114 blob files in origin/main core_pins/, 113 are git-blob-identical to the hub source copy; exactly 1 differs: dsdv_bksel_q.json. The hub copy has 126 entries (incl. subdirs) versus 116 committed; the 10 absent ones are #159's prov1119 files.
+- Why it started at 19:05: PR #88 (merged 18:37) made the S81 plan resolve from the committed .gz and materialize its inputs from git instead of the host source dir (see COUNT-AUDIT-P0-1217.md).
+## Legitimate or silent?
+Silent and, on this evidence, not a real loss: the unit's records are unchanged and the counted export db ac34039bf1b1 still counts at stage 1; only the plan-side pin table moved to a stale committed copy. NOT VERIFIED: which pin table the die actually wants; the kit wave's plan_path (wave_plan_path in the cache) points at the hub source dir, i.e. the 11-17 file, which supports the 11-17 version.
+## Proposed change (COORD to rule)
+1. Extend #159 (or a sibling PR by the same author): commit the hub's 11-17 `dsdv_bksel_q.json` (148,759 B, sha256 prefix bd1dc957cfafa5bb) over the 10-23 copy at physical/die_plan/s81/inputs/core_pins/dsdv_bksel_q.json; the test #159 adds ("every input file the plan names is in git") should also compare content, i.e. each committed core_pins file must equal the wave source copy byte for byte (the 113-of-114 check above, as a test).
+2. Until merged: signed 407 stands as "407 = 412 - 4 pins-id renames (#159) - 1 stale pin table (dsdv_bksel_q)"; after #159 alone it would be 411, not 412.
+3. The "reason not recorded" row: change_rows should name a signed-set change from the plan cache ("counter signed set lost the unit: pins match no plan design") instead of "not recorded"; owner OPS-LANE.
+- 2026-12-16 19:49 PST CORRECTION [S81-DSDV-XSTREET] M11 r3 did NOT rerun from floorplan: make reused synth and r2's floorplan..3_4 placement as up to date and re-ran ONLY 3_5_place_dp (from 03:42). Valid: only the DP-step hook and diebay_nudge.tcl changed since r2, both used only in 3_5; r3 starts from the exact placement the nudge was proven on. Receipt corrected.
