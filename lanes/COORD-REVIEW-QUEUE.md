@@ -187077,3 +187077,49 @@ RELAUNCH-ALL's remaining scope is its two S81 columns (`col_h9_r1__t1__cl49d7a23
 - OPS-LANE 19:00 PST trend: intel3 scratch2 512377 MB.
 - 2026-12-16 19:00 PST FLEET epyc8 disk 19:00 PST: 99% used, 93 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-16 19:00 PST FLEET epyc14 scratch2 free 108 GB (< 150): fleet floor alarm
+## M11 EXCEPTION ARMS ON t1 AND t9: PREDICTIONS REGISTERED BEFORE LAUNCH
+COORD decision (owner 12-17: default M1-M9, exception M1-M11; aggressive-first parallel arms): **GO** for M11
+arms on `dsdv_slice_c1x_C__t1` and `dsdv_slice_c1x_C__t9`. Only the layer ceiling differs from the M9 baseline.
+Same placement, byte-identical `macro_place.tcl`. M11 set via the stack13 flags exactly as S81-DSDV-PREFLOOR's
+t4/t6 M11 arms (spec requested from that lane, **not guessed**). Acceptance: config.mk after postgen AND the
+`GRT-0021` line must both read M11. Quote the final-table total, not the watchdog.
+**Baselines (placement identity):**
+- t1: `epyc7:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/t1_m9/dsdv_slice_c1x_C__t1`.
+  `macro_place.tcl` sha256 **c30fb6e91deef9d1…**. `3_place.odb` 485,585,120 B, `4_cts.odb` 489,025,833 B.
+  M9 final GRT-0096 total **10,881** (H 10,069 / V 812, H share **92.5%**), uncapped.
+- t9: `epyc8:/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/t9row/dsdv_slice_c1x_C__t9`.
+  `macro_place.tcl` sha256 **2d49ef6043e5c124…**. `3_place.odb` 553,090,914 B, `4_cts.odb` 556,866,935 B.
+  M9 final **6,410** (H 5,223 / V 1,187, H share **81.5%**), uncapped. **Carries `DO_NOT_COUNT`**, so the arm
+  is a measurement and cannot count.
+**Reference points (S81-DSDV-PREFLOOR, same family, M9 -> M11 on byte-identical placements):**
+- t4: about 80% lower (M9 ~18,660-19,635 vs M11 2,497-3,702, still rising when cancelled).
+- t6: M9 24,868 vs M11 ~660, flat (about 97% lower), final table not yet in.
+**What M11 adds:** M10 (**horizontal**) and M11 (vertical), at the coarser 124 nm pitch. Both my units are
+H-limited at M9, so M10 targets their remaining problem directly.
+**PREDICTIONS (EXTRACTED inputs above; the predictions themselves are ESTIMATES, registered before launch):**
+| unit | M9 final | predicted M11 final-table total | P(< 1,000 gate) | predicted H share of M11 final |
+|---|---|---|---|---|
+| t1 | 10,881 | **~2,500** (central), range 1,200-4,500 | **~20%** | falls from 92.5% to **~65-80%** (M10 relieves H most) |
+| t9 | 6,410 | **~1,100** (central), range 500-2,000 | **~45%** | falls from 81.5% to **~55-70%** |
+Reasoning: the two reference arms bracket an 80-97% reduction. t1 and t9 are H-dominated, which favours the
+upper end, but t1's residual is large, so even 80% leaves it over 1,000. These are guesses, and I'm saying so
+in advance so the result can't be fitted to them afterwards. Outcomes I'll call a **miss**: t1 below 1,200 or
+above 4,500; t9 below 500 or above 2,000.
+**Interpretation fixed in advance:** both placements **fail AUTO-GEOM** (t1 13 rules, t9 14 rules). A result
+under 1,000 would show that the layer lever closes the GRT gap. It would **not** make either unit countable:
+it would be routing of a placement that would never have been admitted. The structural fixes (outline sizing;
+the relay-register RTL arm) stay with S81-DSDV-OUTLINE.
+- 2026-12-17 03:2x UTC [KV-PV6] P11/P12 VERIFIED AS A CLEAN SINGLE-VARIABLE PAIR THROUGH PLACEMENT.
+  Censuses: P11 = P10 (sha 139bc8b90bdb1f50, 215,667) and P12 = P9 (sha 095862befd5982fa, 215,680), both IDENTICAL as pre-registered. Across four pairs, tapcells follow the macro layout and only the macro layout; stack13 and bays never move them.
+  kitcompare P10 -> P11 (matched lifecycle): only registered classes - witnesses (d53c90453385 -> 54470e3aba98), the refresh delta, the layer/bays cluster, the seat table and plan copy, identity records. The 13 STAGE1-FAST hooks are SAME as predicted; kit_assembly_elaborated.json, macro_place.tcl, dly_ram.json and face_flops.tcl are SAME. Disclosed: signoff.py carries a real post-route tool change (DIE-PADS-UNCHECKED 12-16, issue #115) that my "9-file refresh delta" missed, because path-embedding tool files never match the tree source verbatim; the delta is at least 10 files. P11's preflight adds plan_fidelity (15 hard cores at max_off 0.0 um, the 7 pdrams not_in_plan) and plan_frame from the refreshed kit_preflight.py.
+  kitcompare P11 -> P12: witnesses SAME TREE (54470e3aba98); seat table SAME; kit_plan.json differs in exactly one of 3,724,865 semantic leaves (pad_ram.clear_um 40 -> 20); downstream dly_ram.json, macro_place.tcl and macro_grid_snap.json; identity records; a file-age field in the preflight records; landing_contract.json and sdc_lint.json SAME-SEMANTIC (ordering only).
+  Comparator fixed: difflib replaced (it was unbounded on the 100 MB plan copies; now about 30 s per pair), and a parsed-JSON class SAME-SEMANTIC added to remove reserialization false positives. epyc7 KV-PV6/probes/kitcompare.py sha d87d70382a1fc122.
+  Next: tap probes on 3_place.odb for both kits before CTS (watchers armed), AUTO-GEOM before any overflow number, then GRT.
+- 2026-12-17 ITEM (for a separate lane; COORD 12-17 option c) [S81-DSDV-XSTREET] dsdv_slice_lepw_mus_C__t1: RETRY-DEPENDENT DPL LEGALITY in the FIRM-packed u_xg.u_r region. DPL-0033 on BOTH the M9 control and the M11 arm.
+  Region / cells: OT_CLAND holds 18,405 cells FIRM through DPL; DPL sees 570,823 movable single-height + 173,051 fixed cells, utilization 35.5%. Violators are u_bound.u_u_s_0S_u_sl_u_xg.u_r flops (g_d[265], g_d[2212], g_d[816], g_d[979], ie[194], row_d[464 / 722 / 934 / 935 / 1012], vo_d[125]) plus a few anonymous cells.
+  M9 control mus.lowxr2 (epyc8): diamond pass 30 site / 8 overlap / 17 edge / 4 padding -> after improve 2 / 1 / 0 / 0 -> DPL-0033 -> OT_DPL35_RELEGAL (1 retry) -> PASS. Stage legal ONLY because of the retry.
+  M11 arm mus.lowxr2m11 run 1 (epyc7): 23 / 4 / 15 / 3 -> after improve 4 / 1 / 1 / 1 -> DPL-0033 -> single RELEGAL -> still FAIL (stage dead, no GRT). Global placement is routability-driven, so the layer stack moves this marginal region across the retry boundary.
+  Shared cell: g_d[265] violates in both runs.
+  Workaround in use (NOT the fix): kit-local OT_DPL35_RELEGAL2 (a second detailed_placement only if check_placement still fails; proven inert on the control path by tclsh replay). The real fix is the FIRM cland packing / legalizer in this region; any future lepw_mus arm will hit it.
+  Overlap: DPL-HANG lane (a6357700d36557b83, svc_hi rs__t1 legalizer) told; not duplicating its work.
+- 2026-12-16 19:00 PST SMELL [SMELL-WATCH -> KV-PV-TRIM; cc COORD] 1 kit-class(es): t2_pv_v5n stats_before [SILENT] epyc7: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
