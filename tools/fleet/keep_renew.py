@@ -51,16 +51,20 @@ RENEW_TAG = "[renewed by FLEET keep_renew]"
 #  * the run reports how many auto markers exist and the GB they protect (apparent size, cached, at most AUTO_MEASURE_N entries measured per run).
 AUTO_KEY = "new lane-root entry"
 AUTO_TEXT = "[FLEET keep_renew: new lane-root entry < 24 h, auto marker]"
-AUTO_HOLD_H = float(os.environ.get("KEEP_RENEW_AUTO_HOLD_H", "6"))
-AUTO_WARN_H = float(os.environ.get("KEEP_RENEW_AUTO_WARN_H", "2"))
+# 8 h ahead, renewed under 4 h left (PR-REVIEW-190 N2): a missed run of up to 4 h (the hub cron has failed before) lapses nothing; the worst case is RECENT_H + AUTO_HOLD_H = 32 h
+# after the entry's last write.  A run that finds the previous one more than 60 min ago says so (stderr + "late_run" in the report).
+AUTO_HOLD_H = float(os.environ.get("KEEP_RENEW_AUTO_HOLD_H", "8"))
+AUTO_WARN_H = float(os.environ.get("KEEP_RENEW_AUTO_WARN_H", "4"))
 # the filesystem that matters differs per host (COORD 12-17): on a build host it is the SCRATCH filesystem the entries live on (ROOT; epyc9 scratch2 was at 32 GB while
-# its root was fine), on the hub (it has ~/coord/lanes) it is the ROOT filesystem "/" (112 GB free on 12-17; the hub's scratch2 is a separate 3.5 TB disk).  Defaults:
+# its root was fine), on the hub it is the ROOT filesystem "/" (112 GB free on 12-17; the hub's scratch2 is a separate 3.5 TB disk).  Defaults:
 # build hosts: ROOT, 150 GB (the launch floor); hub: "/", 100 GB (the rt floor).  KEEP_RENEW_DISK_PATH and KEEP_RENEW_DISK_ALARM_GB override per host.
-IS_HUB = os.path.isdir(os.path.expanduser("~/coord/lanes"))
+# The role is EXPLICIT (PR-REVIEW-190 B1: ~/coord/lanes exists on epyc8/9/10/14 too): --role hub|build (keep_renew_all.sh passes it) or KEEP_RENEW_ROLE; default build.
+ROLE = os.environ.get("KEEP_RENEW_ROLE") or (sys.argv[sys.argv.index("--role") + 1] if "--role" in sys.argv and sys.argv.index("--role") + 1 < len(sys.argv) else "build")
+IS_HUB = ROLE == "hub"
 DISK_PATH = os.environ.get("KEEP_RENEW_DISK_PATH") or ("/" if IS_HUB else ROOT)
 DISK_ALARM_GB = float(os.environ.get("KEEP_RENEW_DISK_ALARM_GB") or (100 if IS_HUB else 150))
 AUTO_MEASURE_N = int(os.environ.get("KEEP_RENEW_MEASURE_N", "25"))
-SCRATCH_NAME = re.compile(r"(?i)^review")
+SCRATCH_NAME = re.compile(r"^(?:review|REVIEW)[-_]")      # review-* / REVIEW-* (a separator after the word: reviewed_tiles is a real entry)
 SCRATCH_FLAGS = (".scratch", ".no-auto-keep")
 S = dict(markers=0, renewed=0, clamped=0, removed_scratch=0, skipped_scratch=0, skipped_unregistered=0, skipped_disk=0, protected_gb=0.0, measured=0, unmeasured=0)
 
@@ -90,7 +94,7 @@ def is_scratch(lane, d, lp):
     return any(os.path.lexists(os.path.join(x, f)) for x in (d, lp) for f in SCRATCH_FLAGS)
 
 def is_auto(txt):
-    return AUTO_KEY in (txt or "") and "keep_renew" in (txt or "")
+    return M.is_auto_marker(txt)       # the one definition (ot_marker): guard tag AND the auto phrase
 
 def auto_class(m):
     """classify() with the auto marker's own horizon: expiring when less than AUTO_WARN_H is left"""
@@ -295,6 +299,13 @@ def recently_written(d, may_cache=True):
     return False
 
 registry = live_lanes()
+_lastrun_f = CACHE_F + ".lastrun"
+try: _since = (now - float(open(_lastrun_f).read())) / 60.0
+except (OSError, ValueError): _since = None
+if _since is not None and _since > 60:
+    S["late_run"] = True
+    print("keep_renew WARNING: the previous run was %.0f min ago (> 60 min): auto markers (8 h horizon, renewed under 4 h left) may be close to lapsing" % _since, file=sys.stderr)
+S["since_last_run_min"] = None if _since is None else round(_since, 1)
 _f = free_gb(DISK_PATH)
 low_disk = _f is not None and _f < DISK_ALARM_GB
 auto_dirs = []
@@ -380,5 +391,10 @@ if APPLY:
     except OSError:
         pass
 measure_auto(sorted(set(auto_dirs)))
-S.update(free_gb=None if _f is None else round(_f, 1), disk_path=DISK_PATH, disk_alarm_gb=DISK_ALARM_GB, low_disk=low_disk, hub=IS_HUB, registry=None if registry is None else len(registry))
+if APPLY:
+    try:
+        os.makedirs(os.path.dirname(_lastrun_f), exist_ok=True)
+        open(_lastrun_f, "w").write("%d" % now)
+    except OSError: pass
+S.update(role=ROLE, free_gb=None if _f is None else round(_f, 1), disk_path=DISK_PATH, disk_alarm_gb=DISK_ALARM_GB, low_disk=low_disk, hub=IS_HUB, registry=None if registry is None else len(registry))
 json.dump({"host": host, "now": int(now), "apply": APPLY, "renewed": fixed, "added": added, "auto": S, "rows": rows}, sys.stdout)

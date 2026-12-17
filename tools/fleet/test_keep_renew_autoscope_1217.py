@@ -1,5 +1,5 @@
 """FLEET-FIX 12-17 (COORD, hub disk): keep_renew's AUTO marker ("new lane-root entry < 24 h, auto marker") is a short bridge for work being written, not a lease:
-never on reviewer scratch, at most 30 h after the entry's last write, not under the disk alarm, not in a lane the live-lane registry does not list, and the run
+never on reviewer scratch, at most 32 h after the entry's last write, not under the disk alarm, not in a lane the live-lane registry does not list, and the run
 reports how many auto markers exist and the GB they protect.  Harness as in test_keep_renew.py (ctime cannot be set back: the script runs SHIFT later)."""
 import json, os, subprocess, sys, time
 
@@ -44,11 +44,11 @@ def _rows(out, tag):
 
 
 # ---- creation
-def test_a_new_entry_gets_an_auto_marker_of_6_hours_not_30(tmp_path):
+def test_a_new_entry_gets_an_auto_marker_of_8_hours_not_30(tmp_path):
     d, m = _entry(tmp_path, "LANE", "fresh", 1)
     out = _run(tmp_path, "--apply")
     assert m.exists() and AUTO in m.read_text()
-    assert abs(_until(m) - (NOW + 6 * H)) < 5
+    assert abs(_until(m) - (NOW + 8 * H)) < 5
     assert out["auto"]["markers"] == 1
 
 
@@ -79,24 +79,24 @@ def test_existing_auto_markers_on_scratch_are_removed_but_human_markers_are_not(
 
 
 # ---- renewal horizon
-def test_an_auto_marker_is_renewed_to_6_hours_when_under_2_hours_are_left(tmp_path):
+def test_an_auto_marker_is_renewed_to_8_hours_when_under_4_hours_are_left(tmp_path):
     d, m = _entry(tmp_path, "LANE", "w", 20, (1, AUTO))
     _run(tmp_path, "--apply")
-    assert abs(_until(m) - (NOW + 6 * H)) < 5                                    # not now + 47 h
+    assert abs(_until(m) - (NOW + 8 * H)) < 5                                    # not now + 47 h
 
 
-def test_an_auto_marker_with_more_than_2_hours_left_is_not_rewritten(tmp_path):
-    d, m = _entry(tmp_path, "LANE", "w", 20, (4, AUTO))
+def test_an_auto_marker_with_more_than_4_hours_left_is_not_rewritten(tmp_path):
+    d, m = _entry(tmp_path, "LANE", "w", 20, (6, AUTO))
     before = m.read_text()
     _run(tmp_path, "--apply")
     assert m.read_text() == before
 
 
-def test_the_worst_case_is_30_hours_after_the_last_write(tmp_path):
+def test_the_worst_case_is_32_hours_after_the_last_write(tmp_path):
     d, m = _entry(tmp_path, "LANE", "w", 23.9, (1, AUTO))                        # renewed in the last minutes of its 24 h window
     _run(tmp_path, "--apply")
     last_write = NOW - 23.9 * H
-    assert _until(m) - last_write <= 30 * H + 5
+    assert _until(m) - last_write <= 32 * H + 5
 
 
 def test_an_auto_marker_is_not_renewed_when_the_entry_was_not_written_in_24_hours(tmp_path):
@@ -109,7 +109,7 @@ def test_an_auto_marker_is_not_renewed_when_the_entry_was_not_written_in_24_hour
 def test_a_long_old_auto_marker_on_an_idle_entry_is_clamped(tmp_path):
     d, m = _entry(tmp_path, "LANE", "idle", 40, (40, AUTO))
     out = _run(tmp_path, "--apply")
-    assert abs(_until(m) - (NOW + 6 * H)) < 5
+    assert abs(_until(m) - (NOW + 8 * H)) < 5
     assert out["auto"]["clamped"] == 1
 
 
@@ -201,17 +201,20 @@ def test_keep_renew_all_passes_the_registry_only_when_asked_and_fresh(tmp_path):
     assert reg(KEEP_RENEW_REGISTRY="1", LIVE_LANES_TSV=str(tsv)) == ""           # older than 3 h: fail open
 
 
-def test_the_measured_path_and_the_alarm_default_per_host_and_are_configurable(tmp_path):
+def test_the_role_is_explicit_a_build_host_with_coord_lanes_is_still_a_build_host(tmp_path):
+    # PR-REVIEW-190 B1: ~/coord/lanes exists on epyc8/9/10/14 too; only --role hub / KEEP_RENEW_ROLE=hub measures "/" with the 100 GB hub floor
     home = tmp_path / "home"
     (home / "coord" / "lanes").mkdir(parents=True)
     root = tmp_path / "scratch"
     root.mkdir()
-    base = dict(KEEP_RENEW_DISK_ALARM_GB="", HOME=str(tmp_path / "nohome"))
+    base = dict(KEEP_RENEW_DISK_ALARM_GB="", HOME=str(home))
     build = _run(root, "--apply", **base)["auto"]
-    assert (build["disk_path"], build["disk_alarm_gb"], build["hub"]) == (str(root), 150.0, False)       # build host: the scratch filesystem, the launch floor
-    hub = _run(root, "--apply", **dict(base, HOME=str(home)))["auto"]
-    assert (hub["disk_path"], hub["disk_alarm_gb"], hub["hub"]) == ("/", 100.0, True)                    # hub: the root filesystem, the rt floor
-    over = _run(root, "--apply", **dict(base, HOME=str(home), KEEP_RENEW_DISK_PATH=str(root), KEEP_RENEW_DISK_ALARM_GB="7"))["auto"]
+    assert (build["disk_path"], build["disk_alarm_gb"], build["hub"], build["role"]) == (str(root), 150.0, False, "build")
+    hub = _run(root, "--apply", "--role", "hub", **base)["auto"]
+    assert (hub["disk_path"], hub["disk_alarm_gb"], hub["hub"]) == ("/", 100.0, True)
+    hub2 = _run(root, "--apply", KEEP_RENEW_ROLE="hub", **base)["auto"]
+    assert hub2["hub"] is True
+    over = _run(root, "--apply", "--role", "hub", KEEP_RENEW_DISK_PATH=str(root), KEEP_RENEW_DISK_ALARM_GB="7", HOME=str(home))["auto"]
     assert (over["disk_path"], over["disk_alarm_gb"]) == (str(root), 7.0)
 
 
@@ -221,3 +224,72 @@ def test_the_alarm_reads_the_configured_path_not_the_scratch_root(tmp_path):
     assert out["auto"]["low_disk"] is True and not m.exists()
     out = _run(tmp_path, "--apply", KEEP_RENEW_DISK_PATH=str(tmp_path), KEEP_RENEW_DISK_ALARM_GB="0")
     assert out["auto"]["low_disk"] is False and m.exists()
+
+
+def test_reviewed_tiles_is_not_scratch_but_review_dash_and_REVIEW_underscore_are(tmp_path):
+    # PR-REVIEW-190 N1: the word must be followed by a separator
+    a, ma = _entry(tmp_path, "LANE", "reviewed_tiles", 1)
+    b, mb = _entry(tmp_path, "LANE", "review-x", 1)
+    c, mc = _entry(tmp_path, "LANE", "REVIEW_x", 1)
+    d, md = _entry(tmp_path, "reviewers", "x", 1)
+    _run(tmp_path, "--apply")
+    assert ma.exists() and md.exists() and not mb.exists() and not mc.exists()
+
+
+def test_a_human_marker_that_mentions_keep_renew_and_the_phrase_is_not_an_auto_marker(tmp_path):
+    # PR-REVIEW-190 B2: it was clamped 40 -> 6 h, and one in a review-* lane was deleted
+    text = "owner hold: new lane-root entry kept by hand, see keep_renew notes"
+    a, ma = _entry(tmp_path, "LANE", "idle", 40, (40, text))
+    b, mb = _entry(tmp_path, "review-x", "pinned", 1, (20, text))
+    before = ma.read_text()
+    out = _run(tmp_path, "--apply")
+    assert ma.read_text() == before and mb.exists()
+    assert out["auto"]["clamped"] == 0 and out["auto"]["removed_scratch"] == 0
+
+
+def test_the_auto_marker_needs_both_the_guard_tag_and_the_phrase(tmp_path):
+    sys.path.insert(0, HERE)
+    import ot_marker as M
+    assert M.is_auto_marker("1 " + AUTO)
+    assert M.is_auto_marker("1 " + AUTO + " [renewed by FLEET keep_renew]")
+    assert not M.is_auto_marker("1 owner hold: new lane-root entry")                       # phrase without the tag
+    assert not M.is_auto_marker("1 [FLEET keep_renew: critical lane entry written < 24 h, no marker]")      # tag without the phrase
+    assert not M.is_auto_marker("")
+
+
+def test_the_tag_is_the_one_the_guard_uses():
+    sys.path.insert(0, HERE)
+    import ot_marker as M
+    import ot_delete_guard as G
+    assert M.AUTO_TAG.pattern == G._AUTO_TAG.pattern
+
+
+def test_a_late_run_is_reported(tmp_path):
+    d, m = _entry(tmp_path, "LANE", "x", 1)
+    _run(tmp_path, "--apply")                                                              # records the run time (NOW)
+    later = subprocess.run([sys.executable, "-I", os.path.join(HERE, "keep_renew.py"), "--apply"], capture_output=True, text=True, check=True,
+                           env=dict(os.environ, KEEP_RENEW_ROOT=str(tmp_path), KEEP_RENEW_NOW=str(NOW + 2 * H), KEEP_RENEW_STATE=str(tmp_path / ".state" / "idle.json"),
+                                    KEEP_RENEW_DISK_ALARM_GB="0"))
+    out = json.loads(later.stdout)
+    assert out["auto"]["late_run"] is True and out["auto"]["since_last_run_min"] == 120.0
+    assert "previous run was 120 min ago" in later.stderr
+
+
+def test_keep_renew_all_works_on_hosts_that_only_get_the_script_on_stdin(tmp_path):
+    # the live failure: `ssh host python3 -` has no sibling modules, so `import ot_marker` crashed on every build host since MARKER-READ-1216
+    fake = tmp_path / "bin"
+    fake.mkdir()
+    (fake / "ssh").write_text('#!/bin/bash\nwhile [ "$1" = -o ]; do shift 2; done\nshift\ncd "$FAKE_REMOTE_HOME" && exec bash -c "$*"\n')
+    (fake / "ssh").chmod(0o755)
+    remote = tmp_path / "remote"
+    remote.mkdir()
+    root = tmp_path / "root"
+    d, m = _entry(root, "LANE", "x", 1)
+    env = dict(os.environ, PATH="%s:%s" % (fake, os.environ["PATH"]), FAKE_REMOTE_HOME=str(remote), HOME=str(tmp_path / "hubhome"), TMPDIR=str(tmp_path),
+               KEEP_RENEW_ROOT=str(root), KEEP_RENEW_NOW=str(NOW), KEEP_RENEW_STATE=str(tmp_path / "st" / "idle.json"), KEEP_RENEW_DISK_ALARM_GB="0")
+    r = subprocess.run(["bash", os.path.join(HERE, "keep_renew_all.sh")], capture_output=True, text=True, env=env, timeout=120)
+    lines = [l for l in r.stdout.splitlines() if l.strip()]
+    assert len(lines) == 8, r.stdout + r.stderr
+    assert not any("FAILED" in l for l in lines), r.stdout
+    assert all('"host"' in l for l in lines)
+    assert sum('"role": "hub"' in l for l in lines) == 1 and sum('"role": "build"' in l for l in lines) == 7

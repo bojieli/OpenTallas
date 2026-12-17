@@ -16,12 +16,16 @@ if [ "${KEEP_RENEW_REGISTRY:-0}" = 1 ]; then
   fi
 fi
 out=$(mktemp -d)
+# FLEET-FIX 12-17: keep_renew imports ot_marker, and `ssh host python3 -` has no sibling modules: since MARKER-READ-1216 every build host failed with
+# ModuleNotFoundError (keep-renew-last.json: epyc7 .. intel3 FAILED rc=1) and only the hub renewed anything.  The module travels in front of the script.
+OM="$(dirname "$KR")/ot_marker.py"
+{ printf 'import base64, sys, types\n_m = types.ModuleType("ot_marker")\nexec(compile(base64.b64decode("%s").decode(), "ot_marker.py", "exec"), _m.__dict__)\nsys.modules["ot_marker"] = _m\n' "$(base64 -w0 "$OM")"; cat "$KR"; } > "$out/payload.py"
 trap 'rm -rf "$out"' EXIT
 HOSTS="epyc7 epyc8 epyc9 epyc10 epyc13 epyc14 intel3 hub"
 for h in $HOSTS; do
   (
-    if [ $h = hub ]; then timeout 280 python3 "$KR" ${MODE:+"$MODE"} ${REG:+--live-lanes-csv "$REG"} > "$out/$h" 2> "$out/$h.err"
-    else timeout 280 ssh -o BatchMode=yes $h "python3 - $MODE ${REG:+--live-lanes-csv $REG}" < "$KR" > "$out/$h" 2> "$out/$h.err"; fi
+    if [ $h = hub ]; then timeout 280 python3 "$KR" --role hub ${MODE:+"$MODE"} ${REG:+--live-lanes-csv "$REG"} > "$out/$h" 2> "$out/$h.err"
+    else timeout 280 ssh -o BatchMode=yes $h "python3 - --role build $MODE ${REG:+--live-lanes-csv $REG}" < "$out/payload.py" > "$out/$h" 2> "$out/$h.err"; fi
     echo $? > "$out/$h.rc"
   ) &
 done
