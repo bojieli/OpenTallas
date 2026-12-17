@@ -193628,3 +193628,5 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - OPS-LANE 23:25 PST trend: epyc10 scratch2 373980 MB (floor 50 GB), epyc14 scratch2 132421 MB (floor 150 GB).
+- OPS-LANE 23:26 PST trend: intel3 scratch2 93091 MB.
+- OPS-LANE 23:26 PST epyc13 canary 256 MB dsync: 2.532091179 s
