@@ -186807,3 +186807,49 @@ STILL SURVIVE (3, all minor): (1) own_post ignores time-only (` or bool(time_onl
 Operational risks remaining: (i) alert noise from the now-red catchup unit when a host is down; (ii) DIE-QC/cron writers live (routing of notices to them changes); (iii) live_stash `git checkout -- <file>` with byte save/restore now covers 3 more autopilot files (lost-update window if the autopilot writes mid-merge; same class as kit_wave_state.json); (iv) the 71 pre-existing autopilot failures hide any regression in those files.
 VERDICT: APPROVE. Suggest (not required) adding the 3 missing tests. Not merged, pushed or commented; hub untouched (only read-only reads and a removed /tmp/r150).
 - 2026-12-16 18:48 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-16T13:30:03-08:00; HEAD: to-run 27, done 29, real 0 13, real>0 11 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 5; QC: to-run 160, done 163, real 0 36, real>0 102 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555', 'sle_su_l1__cl5ea486db', 'slw_su_l0__cl1e5219ea', 'slw_su_l1__clcc9d0155', 'slw_hc1__cl68f9248e__cle683a076', 'slw_su_l1__cla2a78701', 'slw_fe_v1__clfe325744__cldb4efe33', 'sle_su_l1__clc6d66f5b'], failed 25
+## Addendum 2 — per-unit family fix and what each needs from the outline owner (2026-12-17 ~02:55 UTC)
+COORD 12-17: the nine S81-OVFSTOP-10 units stay in bucket (c), reason **"GRT overflow / iteration cap at M9, plus
+AUTO-GEOM FAIL on the plan of record"**. No bare relaunch, no experiment registered. Option (a) — per-unit family
+structural arms by plan regeneration at M9 — starts when S81-DSDV-OUTLINE reports. This addendum is the readiness
+list so (a) can start that minute.
+Two of the nine (`t5`, `iq_C__t1`) were running during the earlier census and so were absent from the Rev 2 table.
+Their `NEXT_ITERATION.json` is now read and both pass the carried-file check (internal `utc` equals file mtime and
+precedes the route log's final write by +20 s / +21 s).
+| unit | class / fix | dens | overflow | H/V | hotspot box_um | family | needs from the outline owner |
+|---|---|---|---|---|---|---|---|
+| dsdv_slice_c1x_C__t5 | NOT-CONGESTED / none | 0.2 | 63,637 | 26,383 / **37,254** | [430,215,473,258] 12% | **F2** | grown outline; **V-dominant, unlike t7/t8** |
+| dsdv_slice_c1x_C__t7 | NOT-CONGESTED / none | 0.2 | 60,546 | **35,963** / 24,583 | [387,473,430,516] | **F2** | grown outline; kit is DO_NOT_COUNT |
+| dsdv_slice_c1x_C__t8 | NOT-CONGESTED / none | 0.2 | 47,229 | **27,005** / 20,224 | [473,43,516,86] | **F2** | grown outline; hotspot on the y edge |
+| dsdv_slice_kv512_C__t1 | NOT-CONGESTED / none | 0.5 | 139,997 | 70,187 / 69,810 | [387,387,430,430] | **F3** | target density + is x=387 a plan feature |
+| svc_hi_dsdv_svc_rs__t3 | NOT-CONGESTED / none | 0.5 | 21,998 | **17,599** / 4,399 | [387,1075,430,1118] | **F3** | same; no routed db of its own |
+| svc_hi_dsdv_svc_rs__t4_att | LOCAL-DENSITY / spread-rows | 0.35 | 44,784 | 22,437 / 22,347 | **[0,1075,43,1118]** | **F4** | west-face treatment: hotspot is ON the die edge x=0 |
+| svc_lo_dsdv_svc_rs__t6 | LOCAL-DENSITY / spread-rows | 0.35 | 50,509 | 23,680 / **26,829** | [731,2107,774,2150] | **F4** | may spread-rows alone, or outline change needed |
+| dsdv_slice_c1x_C__t10 | (no NEXT_ITERATION) | — | capped 68,380 / table 709,605 | mixed | — | **F6** | **nothing — needs a reclass first** |
+| dsdv_slice_iq_C__t1 | **OPEN-HOTSPOT / grt-discriminator** | 0.2 | 8,128 | **5,591** / 2,537 | [516,387,559,430] 22% | **not F2-F4** | **nothing — not an outline question** |
+### Two of the nine are NOT blocked on the outline owner
+- **`dsdv_slice_iq_C__t1` is a different class entirely.** Its own evidence line gives the share breakdown:
+  *"report share over macros 0% channels 0% pin faces 1% open 99%"*. Ninety-nine per cent of its overflow is in
+  **open area** — not over macros, not in channels, not at pin faces. Widening a channel or spreading rows would
+  address something that is not happening here, which is why its classifier fix is `grt-discriminator` rather than a
+  geometry move. Its layer profile is the H layers again (M4 1,951, M6 1,419, M8 1,936, against M9 703). This one
+  should go to whoever owns the GRT discriminator, not to outline sizing, and it can start now.
+- **`dsdv_slice_c1x_C__t10` needs `reclass_next_iteration.py` before any fix is chosen**, and that is a
+  prerequisite, not an outline question. Note its kit is S81-OVFSTOP-10's and the reclass writes a
+  `NEXT_ITERATION.json` into it, so that lane should run it or explicitly hand it over — RELAUNCH-ALL will not write
+  into another lane's kit.
+### One family boundary that the new data puts in question
+F2 was defined as *H-dominant* NOT-CONGESTED at density 0.2. `t5` matches on class and density but is
+**V-dominant** (26,383 H / 37,254 V), the opposite of `t7` (35,963/24,583) and `t8` (27,005/20,224). If the F2 fix is
+directional — widening in the starved direction — then `t5` needs the orthogonal growth and does not belong with
+`t7`/`t8`. The honest position is that one arm cannot represent both directions, so F2 should probably be run as
+F2-H (t7, t8) and F2-V (t5), which is three arms across F2-F4 becoming four. Direction here comes from capped sums,
+so it is indicative, not a bound — but the sign is consistent and the two groups disagree on it.
+### What (a) will need on the day
+Per family, from S81-DSDV-OUTLINE: the sanctioned grown outline per type (F2), a target density and a ruling on
+whether x=387 is a plan feature to widen (F3), and whether spread-rows alone is permitted without an outline change
+(F4), plus the west-face treatment for `t4_att`. Independent of all of that: **AUTO-GEOM has to pass on the
+regenerated placement.** S81-OVFSTOP-10 measured `c1x_t4` regenerated from the plan of record through the real
+kit_wave chain still failing 12 rules, so a grown outline that does not fix fill (0.069 vs >= 0.15) and r2r
+(2,074 vs <= 405) will produce routing of a failing placement and answer nothing. That gate, not the layer, is what
+makes or breaks option (a).
+- OPS-LANE 18:49 PST epyc13 canary 256 MB dsync: 5.196595900 s
