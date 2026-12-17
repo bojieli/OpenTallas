@@ -193617,3 +193617,13 @@ listed. Nothing else blocks.
   - Each move goes through rows_kv_station_reseat (receipt), then the legaliser --stable-tap-names (latency repricing / station counts), then TAPREBIND / PRE / G0, bind and kit.
   - I will dry-check the hop reach and band / station clearance next and post the exact coordinates. It launches only if (a) misses.
 - 2026-12-16 23:24 PST DIED [SIGN-QC-HEAD-R2] ot-run oth-ubuntu-2522138-1797491396 on loved-redfish: rc=1 after 880 s, ended 07:24:33 env=wave+0, log /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/hd_lep0N_w_k2/kit/job2_out/so.log, cmd: --mem 96 --threads 16 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/hd_lep0N_w_k2/kit -- env OT_LANE=SIGN-QC-HEAD-R2 O | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./job2_out/so.log: - hold_ff: FAIL WNS -2.77 ps < 0 | evidence=./job2_out/so.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/360547b610a1 (current; TOOLSTALE reference for the whole run) ./job2_out/so.log: ot-heavy: admitted on loved-redfish as oth-ubuntu-2522138-1797491396 after 1 s ./job2_out/so.log: SIGNOFF WARNING no
+- 2026-12-16 23:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 95% 399G; epyc14 99% 130G; epyc9 98% 170G; epyc10 96% 367G; epyc7 87% 1.1T; intel3 98% 91G;
+# UNIT-FAIL 2026-12-16 23:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ot-autoclean.service,runitem-kv3_hub_Wi-kvhubc-wq4-s13.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
