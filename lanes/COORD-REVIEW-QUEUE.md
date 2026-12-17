@@ -82456,3 +82456,4 @@ ESTIMATE favor validating M6 descent first. For six sensitive controls downshift
   epyc14 | 978 / 1007 | 65 | 5.41 / 96 | ? / ? | -
   intel3 | 429 / 1007 | 72 | 115.53 / 112 | ? / ? | -
   intel2 | 384 / 1007 | 343 | 61.28 / 112 | ? / ? | -
+- 2026-12-17 11:05 PST DIED [SIGN-QC-HEAD-R2] ot-run oth-ubuntu-2129399-1797533856 on tolerant-swine: rc=1 after 449 s, ended 11:05:03, log /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/takeover1217/qcvt/current/shift/trial/rsn19/admit, cmd: --no-spill --disk 1 --mem 68 --threads 6 --hosts localhost --dir /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/takeover1217/qcvt/current/s | class=TEST-FAIL cause=AssertionError
