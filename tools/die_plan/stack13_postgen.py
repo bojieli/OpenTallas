@@ -26,6 +26,7 @@ import os
 import re
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -90,26 +91,36 @@ def _backup(kit, names):
     b = kit / BACKUP
     if b.is_dir():                                       # an earlier run died mid-patch: its backup is the only pristine copy; put it back first
         _restore(kit, names, sorted(p.name for p in b.iterdir()))
-    b.mkdir()
     had = []
-    for n in list(names) + list(PATCH_NEW):
-        if (kit / n).is_file():
-            shutil.copy2(kit / n, b / n)
-            had.append(n)
+    # Only a complete snapshot may be used for automatic recovery.
+    with tempfile.TemporaryDirectory(dir=kit, prefix=".stack13-save-") as d:
+        stage = Path(d) / "snapshot"
+        stage.mkdir()
+        for n in list(names) + list(PATCH_NEW):
+            if (kit / n).is_file():
+                shutil.copy2(kit / n, stage / n)
+                had.append(n)
+        os.rename(stage, b)
     return had
 
 
+def _finish_backup(kit):
+    # Detach the snapshot atomically before cleaning up its files.
+    with tempfile.TemporaryDirectory(dir=kit, prefix=".stack13-done-") as d:
+        os.rename(kit / BACKUP, Path(d) / "snapshot")
+
+
 def _restore(kit, names, had):
-    """undo a patch: files the patch created go, every backed-up one (renamed-over or not) comes back"""
-    b = kit / BACKUP
-    for n in list(names) + list(PATCH_NEW):
-        if n not in had and (kit / n).exists():
-            (kit / n).unlink()
-    for n in had:
-        if (kit / n).exists():
-            (kit / n).unlink()
-        os.replace(b / n, kit / n)
-    shutil.rmtree(b, ignore_errors=True)
+    """Keep the entire snapshot until every replacement has succeeded."""
+    with tempfile.TemporaryDirectory(dir=kit, prefix=".stack13-restore-") as d:
+        for n in had:
+            shutil.copy2(kit / BACKUP / n, Path(d) / n)
+        for n in had:
+            os.replace(Path(d) / n, kit / n)
+        for n in list(names) + list(PATCH_NEW):
+            if n not in had and (kit / n).exists():
+                (kit / n).unlink()
+    _finish_backup(kit)
 
 
 def checks(kit, asked_max, layer_budget=None, runner=None):
@@ -247,6 +258,11 @@ def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None
     # cons cap. Repair only the explicit request, never a resumed check_only.
     target = min((max_layer, cons_request), key=_n) if cons_request else None
     lift = target and _n(target) >= 9
+    if lift:
+        cfg = (kit / "config.mk").read_text()
+        assignments = re.findall(r"(?m)^[ \t]*(?:override[ \t]+)?(?:export[ \t]+)?OT_CONS_SIGNAL_MAX[ \t]*[:?+]?=.*$", cfg)
+        if len(assignments) > 1:
+            return _write(kit, dict(verdict="FAIL", reason="ambiguous OT_CONS_SIGNAL_MAX assignments"))
     if present and lift:
         current = stack13.config_ceiling((kit / "config.mk").read_text())["cons_signal_max"]
         lift = current and _n(current) < _n(target)
@@ -293,7 +309,7 @@ def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None
     if bad:
         _restore(kit, names, had)
         return _write(kit, dict(out, verdict="FAIL", reason=f"stack13 patched kit ({via}) fails: " + "; ".join(bad) + "; kit restored"))
-    shutil.rmtree(kit / BACKUP, ignore_errors=True)
+    _finish_backup(kit)
     _receipt(kit, ceil)
     return _write(kit, dict(out, verdict="PATCHED", reason=f"stack13 applied after gen ({via}); checks pass"))
 

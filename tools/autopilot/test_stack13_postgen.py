@@ -577,3 +577,39 @@ def test_generator_already_applied_stack_but_cons_signal_cap_lags(tmp_path, monk
         assert got["verdict"] == ("FAIL" if mode == "rollback" else "PRESENT"), got
         for f in (cfg, meta):
             assert f.read_bytes() == (tmp_path / f.name).read_bytes()
+
+
+def test_partial_save_and_repeated_restore(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(HERE.parent / "die_plan"))
+    import stack13_postgen as pg
+    k = m8_kit(tmp_path)
+    before = snap(k)
+    original = pg.shutil.copy2
+    def fail(src, dst):
+        if src.name == "make_tracks.tcl":
+            raise OSError("no space")
+        return original(src, dst)
+    with monkeypatch.context() as m:
+        m.setattr(pg.shutil, "copy2", fail)
+        with pytest.raises(OSError):
+            pg._backup(k, pg.PATCH_FILES)
+    assert restored(k, before)
+    had = pg._backup(k, pg.PATCH_FILES)
+    (k / "config.mk").write_text("partial")
+    with monkeypatch.context() as m:
+        m.setattr(pg.shutil, "copy2", fail)
+        with pytest.raises(OSError):
+            pg._restore(k, pg.PATCH_FILES, had)
+    pg._restore(k, pg.PATCH_FILES, had)
+    assert restored(k, before)
+
+
+def test_cons_override_does_not_silently_keep_m8(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(HERE.parent / "die_plan"))
+    import stack13_postgen as pg
+    k = m8_kit(tmp_path)
+    with (k / "config.mk").open("a") as f:
+        f.write("override export OT_CONS_SIGNAL_MAX := M8\nexport OT_CONS_SIGNAL_MAX = M9\n")
+    (k / "stack13_kit.json").write_text("{}")
+    got = pg.ensure(k, taps=[], layer_budget={}, cons_request="M9")
+    assert got["verdict"] == "FAIL" and "ambiguous" in got["reason"]
