@@ -58,7 +58,7 @@ class CopiedWithOriginalMtimes(Base):
         self.assert_old_mtime_new_ctime()
         why = self.refused()
         self.assertIsNotNone(why)
-        self.assertIn("mtime or ctime", why)
+        self.assertIn("copied, restored or relinked", why)
 
     def test_cp_p_copy_is_refused(self):
         subprocess.run(["cp", "-rp", str(self.src), str(self.dst)], check=True)
@@ -107,19 +107,49 @@ class IdleStillPasses(Base):
 
     def test_a_copy_is_protected_for_180_minutes_by_ctime_then_idle(self):
         subprocess.run(["cp", "-a", str(self.src), str(self.dst)], check=True)
-        self.at(100)                                          # mtime is 5 days old, ctime 100 min old: inside the 180 min ctime window
-        self.assertIn("mtime or ctime", self.refused())
-        self.at(200)                                          # ctime 200 min old: outside it
+        for m in (20, 100, 170):                              # mtime is 5 days old, ctime m min old: inside the 180 min copied-data window
+            self.at(m)
+            self.assertIn("copied, restored or relinked", self.refused(), "+%d min" % m)
+        self.at(190)                                          # ctime 190 min old: outside it
         self.assertIsNone(self.refused())
+
+    def test_a_plain_write_is_idle_after_15_minutes_not_180(self):
+        # PR-REVIEW-175 round 2: ctime moves WITH mtime on a plain write, so a ctime-only window refused every write for 180 min
+        self.dst.mkdir()
+        (self.dst / "new.log").write_text("x")
+        for m, refused in ((5, True), (14, True), (20, False), (60, False), (170, False), (190, False)):
+            self.at(m)
+            self.assertEqual(self.refused() is not None, refused, "+%d min" % m)
 
     def test_the_mtime_window_stays_15_minutes(self):
         self.dst.mkdir()
         (self.dst / "new.log").write_text("x")
         os.utime(self.dst / "new.log", None)
         self.at(10)
-        self.assertIsNotNone(self.refused())                  # mtime 10 min old < 15
-        self.at(200)
+        self.assertIn("written in the last", self.refused())  # mtime 10 min old < 15: only the mtime clause can refuse a plain write
+        self.at(20)
         self.assertIsNone(self.refused())
+
+    def test_an_old_mtime_set_after_a_write_is_the_copied_class(self):
+        # touch -d <old> / utime after the write: ctime fresh, mtime old -> refused for the copy window, idle after it
+        self.dst.mkdir()
+        f = self.dst / "x.odb"
+        f.write_text("x")
+        os.utime(f, (time.time() - 5 * 86400,) * 2)
+        self.at(20)
+        self.assertIn("copied, restored or relinked", self.refused())
+        self.at(190)
+        self.assertIsNone(self.refused())
+
+    def test_chmod_of_an_old_file_is_the_copied_class(self):
+        self.dst.mkdir()
+        f = self.dst / "x.odb"
+        f.write_text("x")
+        os.utime(f, (time.time() - 5 * 86400,) * 2)
+        os.utime(self.dst, (time.time() - 5 * 86400,) * 2)
+        os.chmod(f, 0o600)                                    # ctime moves, mtime does not
+        self.at(100)
+        self.assertIn("copied, restored or relinked", self.refused())
 
     def test_a_fresh_write_is_refused_as_before(self):
         (self.dst).mkdir()
@@ -129,11 +159,15 @@ class IdleStillPasses(Base):
     def test_the_ctime_window_is_never_narrower_than_the_mtime_window(self):
         subprocess.run(["cp", "-a", str(self.src), str(self.dst)], check=True)
         self.at(400)
-        self.assertIsNotNone(self.refused(minutes=600))       # an OT_GUARD_RECENT_MIN of 10 h also widens the ctime window
+        self.assertIn("copied, restored or relinked", self.refused(minutes=600))       # an OT_GUARD_RECENT_MIN of 10 h also widens the copied-data window
         self.assertIsNone(self.refused(minutes=15))
 
-    def test_the_sweep_histogram_still_classes_the_new_wording_as_recent_write(self):
+    def test_the_sweep_histogram_still_classes_both_wordings_as_recent_write(self):
         subprocess.run(["cp", "-a", str(self.src), str(self.dst)], check=True)
+        self.assertEqual(SW._cls(self.refused()), "recent-write")
+        shutil.rmtree(self.dst)
+        self.dst.mkdir()
+        (self.dst / "n.log").write_text("x")
         self.assertEqual(SW._cls(self.refused()), "recent-write")
 
 

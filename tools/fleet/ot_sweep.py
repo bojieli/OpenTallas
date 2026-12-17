@@ -124,7 +124,7 @@ def _cls(why):
     """refusal reason -> short class for the per-pass histogram"""
     w = why or ""
     for k, pat in (("kit-scope", "kit-scope:"), ("local-live", "running process or container uses"), ("fleet-live", "another host"), ("fleet-list-stale", "fleet live list"),
-                   ("docker-no-answer", "docker did not answer"), ("recent-write", "written in the last"), ("scan-unfinished", "recent-write scan"), ("scan-unfinished", "keep-marker scan"),
+                   ("docker-no-answer", "docker did not answer"), ("recent-write", "written in the last"), ("recent-write", "copied, restored or relinked"), ("scan-unfinished", "recent-write scan"), ("scan-unfinished", "keep-marker scan"),
                    ("sealed", "sealed"), ("keep", "keep marker"), ("spool", "spool"), ("symlink", "symlink"), ("shallow", "too shallow")):
         if pat in w:
             return k
@@ -232,7 +232,7 @@ def run(a):
     post_guard = lane_post_guard_active()
     if not post_guard:
         print("OT-SWEEP WARNING: the lane-post protection (a lane with a hub post < 24 h is not swept) is INACTIVE on this host (no ~/coord/lanes/posts): "
-              "only .ot-keep-until leases, live processes and the recent-write (mtime or ctime) rule protect a lane's data here", file=sys.stderr, flush=True)
+              "only .ot-keep-until leases, live processes and the recent-write rule (mtime 15 min; copied data 180 min) protect a lane's data here", file=sys.stderr, flush=True)
     recent_mode = G.recent_guard_mode()
     if recent_mode != "mtime+ctime":
         print("OT-SWEEP WARNING: the recent-write guard runs MTIME-ONLY (OT_GUARD_RECENT_CTIME=0): data copied or restored with its original mtimes "
