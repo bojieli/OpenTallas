@@ -81002,3 +81002,13 @@ EXTRACTED ot-run E10 654469 rc0, both check_placement calls passed. /srv/opental
 - 2026-12-17 06:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-17 06:07 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 51 GB of 1007, scratch2 free 88 GB, load 138.88 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-17 06:07 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 59 GB of 1007, scratch2 free 107 GB, load 155.35 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-17 06:07 PST FLEET HOSTS TABLE 2026-12-17 06:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 120 / 1007 | 735 | 131.69 / 96 | ? / ? | -
+  epyc8 | 51 / 1007 | 88 | 138.88 / 96 | ? / ? | MEM<100GB
+  epyc9 | 884 / 1007 | 57 | 24.77 / 96 | ? / ? | -
+  epyc10 | 59 / 1007 | 107 | 155.35 / 96 | ? / ? | MEM<100GB
+  epyc13 | 327 / 1007 | 407 | 120.68 / 96 | ? / ? | -
+  epyc14 | 465 / 1007 | 89 | 91.73 / 96 | ? / ? | -
+  intel3 | 360 / 1007 | 117 | 147.41 / 112 | ? / ? | -
+  intel2 | 712 / 1007 | 357 | 50.17 / 112 | ? / ? | -
