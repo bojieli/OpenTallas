@@ -193702,3 +193702,4 @@ intel3: ok
   [redirect] PLACE-S81-LEAF -> S81-LANE (stood down; chain PLACE-S81-LEAF > S81-LANE)
 - OPS-LANE 00:01 PST trend: epyc10 scratch2 391772 MB (floor 50 GB), epyc14 scratch2 139216 MB (floor 150 GB).
 - OPS-LANE 00:01 PST trend: intel3 scratch2 220688 MB.
+- 2026-12-17 00:03 PST DIED [KV-HUBC] ot-run oth-ubuntu-3932454-1797494574 on ubuntu: rc=2 after 16 s, ended 00:03:01, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/dec16-kvh/legal.log, cmd: --no-spill --hosts epyc7 --mem 18 --threads 4 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/dec16-kvh -- bash legal | class=NO-PATTERN cause=ft_regs[6]: ft6 regs_um[2] is [1047.2732, 690.69], not [1047.2732, 686.37]
