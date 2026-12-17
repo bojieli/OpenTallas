@@ -21,5 +21,11 @@ Not classified, honestly: the record keeps only real_first (5 entries: Metal Spa
 - I4 net1454 check on the three columns (cb07f83643a7, b1535bdcab70, 458ea7d87b5e): the two tools live at epyc7 /srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/ (net1454_check.py, net1454_refine.py); they read the final routed 6_final.odb of each column (kits on epyc14, private/S81-NOMOVER/...). I have not run them: they need an openroad container per ODB (not a plain read), which on a build host needs the sweep/disk lane's admission. Request: S81-COLMERGE-R2 or the disk/sweep lane runs both steps on the three ODBs and appends rows to NET1454-SWEEP.tsv.
 - I2 sweep of the 3 counted shas (7e9e4e8583f5..., 2d6ac1eb336c..., 0b1241897b41...): queue through the SIGNED-DRC-SWEEP2 channel; I have not launched anything.
 
+## Status of the placed requests (updated after COORD placement)
+- I2 PARKED by COORD: counted database off-fleet, not sweepable, label unchanged (the label stays at its current DRC status; no change to "unknown" or "fail" on this account). Evidence: KV-PV-REBUILD searched epyc7/8/9/10/13/14 and intel1/2/3 plus /srv /archive /mnt to depth 6; the only hits are two EMPTY dirs on epyc8 explorer-store-r1/incoming/archive (7e9e4e85..., 2d6ac1eb...); nothing for 0b1241897b41. Hub rows (DB-OUTLINE.tsv) cite only /archive/opentallas-signed-1114/qwen_kvsys/<unit>__ax_<sha10>/signoff.json (record json, "no DEF"). KV sign-off is outside the Dec 31 need; stage 1 already counts them as routed.
+- I3 pc_v1: RUNNING on epyc7 (KV-PV-REBUILD): sha-verified copy c7d74a9a... (2,082,988,379 bytes, sha equal on source before/after and on the copy), drc_truth keeping every classified row plus the pins-only sweep. Verdict pending.
+- I4 net1454 on the three col_h9_r2 kits: with the S81 relaunch lane (a479a2b116360fddc); no report yet.
+- I12 slw_st_a_v2__clf4365a62: COORD chose option 2. SIGN-QC-HEAD-R2 runs the merged DRC by hand on epyc7, report-only, net witness on, staged copy of db ee9bc57c97b7 (sha checked), nothing published, hold row 494 untouched. Cause of the refusal to queue: the queue's held() refuses any KNOWN-DEFECT hold matching the record dir (COUNT-DO-NOT-COUNT.tsv line 494); only the logic-empty form is reopened. Split pending.
+
 ## PRs (isolated worktrees from origin/main a315866a827, never merged by me)
 Status in the final report.
