@@ -187337,3 +187337,4 @@ Assignments (existing lanes unless stated):
 - S9 OWNER-RULES-1206.md roster and 12-14..12-17 answers: owner-file; COORD lists the missing answers for the owner.
 - Codex file write: read-only sandbox rejects the REVIEW file write; COORD publishes stdout.
 - 2026-12-16 19:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-16 19:07 PST FLEET load table: 2026-12-17T03:07:21Z | intel2 8.71/112 927GB MemAvailable, disk 89% used | epyc7 56.85/96 439GB MemAvailable, disk 84% used | epyc8 39.03/96 768GB MemAvailable, disk 99% used | epyc9 51.90/96 590GB MemAvailable, disk 100% used | epyc10 30.57/96 699GB MemAvailable, disk 96% used | epyc13 9.08/96 829GB MemAvailable, disk 94% used | epyc14 4.45/96 920GB MemAvailable, disk 99% used | intel3 77.69/112 763GB MemAvailable, disk 86% used
