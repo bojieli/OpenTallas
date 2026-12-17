@@ -7655,3 +7655,5 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - 2026-12-17 09:30 PST SMELL [SMELL-WATCH -> S81-INT-R3, S81-DSDV-PREFLOOR, COORD; cc S81-INT-R3] 1 kit-class(es): pg_route sdc_lint [SILENT] intel2: log silent 1.0 h (> 1 h); render intel2:/srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/parallelSouth1217_lepe_mu/pg_route/gen/dsdv_slice_lepe_mu_C__t1/smell_review/sdc_lint-1217-0930PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
+- 2026-12-17 09:31 PST PLATEAU-REPAIR [SMELL-WATCH -> KV-PV-STRAP, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: kv3_pv_v6n epyc10 oth-ubuntu-2567375-1797497654: DRT plateau at 3 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
