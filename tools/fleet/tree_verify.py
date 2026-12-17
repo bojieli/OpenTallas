@@ -5,7 +5,7 @@
   tree_verify.py scan [--hosts h,...]          per host: every <root>/claude/**/.src-manifest.json (depth <= 6): files in the manifest that are missing on disk
   tree_verify.py restore [--hosts h,...] [--dry]   for each tree with missing files on a host, pick a donor host where the SAME tree has none missing and copy
                                                    exactly the missing files (tar over ssh; read-only sealed dirs are made writable for the copy and put back to the
-                                                   donor's modes), then compare sha256 of the copied files with the donor's and with the manifest entry
+                                                   donor's modes), then compare sha256 of the copied files with the donor's
   Ledger: ~/coord/lanes/TREE-VERIFY-LEDGER.tsv (ts host tree missing donor restored sha_ok).  A tree no host holds intact is reported NO-DONOR (never invented).
   Run hourly from cron on the hub: `tree_verify.py restore`.  Stdlib only."""
 import argparse, json, os, shlex, subprocess, sys, time
@@ -54,6 +54,138 @@ def pick_donor(tree, scans, exclude):
     return None
 
 
+# Sent to both hosts. Scans deliberately still read borrowed manifests, but a
+# thin overlay is neither an automatic restore target nor an authoritative donor.
+GUARD = r"""
+import os, stat, sys, fcntl
+def validate(root, files):
+    seen = set()
+    def check(path, directory=False):
+        if path in seen:
+            return
+        seen.add(path)
+        try:
+            mode = os.lstat(path).st_mode
+        except FileNotFoundError:
+            return
+        if stat.S_ISLNK(mode):
+            sys.exit('symlink in restore path: '+os.fsdecode(path))
+        if not (stat.S_ISDIR(mode) if directory else stat.S_ISREG(mode)):
+            sys.exit('unexpected file type: '+os.fsdecode(path))
+    def parents(path):
+        if path and path not in seen:
+            parents(os.path.dirname(path) if path != b'/' else b'')
+            check(path, True)
+            check(os.path.join(path, b'.src-manifest.json'))
+    parents(root)
+    for rel in files:
+        path = os.path.join(root, rel)
+        parents(os.path.dirname(path))
+        check(path)
+"""
+
+# Extract only ordinary files. Never give tar or chmod a receiver pathname.
+# Pin each directory with O_NOFOLLOW, including during mode restoration.
+RECEIVER = GUARD + r"""
+import hashlib, secrets, shutil, tarfile
+root, required, previous = sys.argv[1:]
+flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+def descend(fd, name, create):
+    try:
+        nxt = os.open(name, flags, dir_fd=fd)
+    except FileNotFoundError:
+        if not create:
+            raise
+        os.mkdir(name, dir_fd=fd)
+        nxt = os.open(name, flags, dir_fd=fd)
+    os.close(fd)
+    return nxt
+
+def owned(fd, sealed=False):
+    try:
+        mode = os.stat('.src-manifest.json', dir_fd=fd, follow_symlinks=False).st_mode
+    except FileNotFoundError:
+        if sealed:
+            sys.exit("missing receiver manifest")
+        return
+    if not stat.S_ISREG(mode):
+        sys.exit('borrowed or invalid manifest')
+
+def digest(fd, name):
+    with os.fdopen(os.open(name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=fd), 'rb') as f:
+        h = hashlib.sha256()
+        for block in iter(lambda: f.read(1024*1024), b''):
+            h.update(block)
+        return h.hexdigest()
+
+def publish(fd, name, member, stream):
+    tmp = '.tree-verify-' + secrets.token_hex(16)
+    out = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=fd)
+    try:
+        with os.fdopen(out, 'wb') as f:
+            shutil.copyfileobj(stream, f, 1024*1024)
+            os.fchmod(f.fileno(), member.mode & 0o777)
+        if previous:
+            if digest(fd, name) != previous:
+                sys.exit('required file changed since scan')
+            os.replace(tmp, name, src_dir_fd=fd, dst_dir_fd=fd)
+        else:
+            # No overwrite, even if another process creates a symlink mid-copy.
+            os.link(tmp, name, src_dir_fd=fd, dst_dir_fd=fd, follow_symlinks=False)
+    finally:
+        try:
+            os.unlink(tmp, dir_fd=fd)
+        except FileNotFoundError:
+            pass
+
+base = os.open('/', flags)
+for component in root.strip('/').split('/'):
+    owned(base)
+    base = descend(base, component, bool(required))
+fcntl.flock(base, fcntl.LOCK_EX | fcntl.LOCK_NB)
+owned(base, sealed=not required)
+
+# Paths arrive in component order. Keep only the current branch's fds open,
+# so cleanup still targets the original directories after a rename or swap.
+stack = []
+def leave():
+    _, fd, mode = stack.pop()
+    try:
+        os.fchmod(fd, mode)
+    finally:
+        os.close(fd)
+
+try:
+    with tarfile.open(fileobj=sys.stdin.buffer, mode='r|') as archive:
+        for member in archive:
+            parts = member.name.split('/')
+            if any(p in ('', '.', '..') for p in parts) or (required and member.name != required):
+                sys.exit('unexpected archive path')
+            while stack and stack[-1][0] != parts[:-1]:
+                leave()
+            if len(stack) != len(parts)-1:
+                sys.exit('missing ancestor in archive')
+            parent = stack[-1][1] if stack else base
+            name = parts[-1]
+            if member.isdir() and not required:
+                fd = descend(os.dup(parent), name, True)
+                owned(fd)
+                stack.append((parts, fd, member.mode & 0o7777))
+                os.fchmod(fd, stat.S_IMODE(os.fstat(fd).st_mode) | stat.S_IWUSR)
+            elif member.isreg():
+                publish(parent, name, member, archive.extractfile(member))
+            else:
+                sys.exit('refusing non-regular archive entry')
+finally:
+    while stack:
+        leave()
+"""
+
+
+def receiver(tree, required="", previous=""):
+    return "python3 -I -c " + shlex.quote(RECEIVER) + " " + shlex.join([tree, required, previous])
+
+
 def admission(tree, miss, donor, host, *, previous_sha=""):
     """Recheck the scan snapshot before chmod. A timed-out ssh can leave tar on the receiver."""
     if host not in ("local", "-"):
@@ -63,20 +195,26 @@ def admission(tree, miss, donor, host, *, previous_sha=""):
                     return "host held"
         except FileNotFoundError:
             pass
+    if not tree.startswith("/") or tree == "/" or ".." in tree.split("/") or not miss or any(
+            any(part in ("", ".", "..") for part in p.split("/")) or "\0" in p for p in miss):
+        return "unsafe restore path"
     listing = "\0".join(miss) + "\0"
     # Use the donor's apparent sizes, since tar can expand sparse files.
-    size = """import os,sys
+    size = GUARD + """
 files = sys.stdin.buffer.read().split(b'\\0')[:-1]
+validate(os.environb[b"PWD"], files)
 print(sum(((os.lstat(p).st_size+4095)//4096+1)*4096 for p in files))
 """
     prefix = f"cd {shlex.quote(tree)} && python3 -I -c "
     r = sh(donor, prefix + shlex.quote(size), inp=listing)
     if r.returncode or not r.stdout.strip().isdigit():
-        return "donor size unavailable"
+        return r.stderr.strip()[:200] or "donor size unavailable"
     need = int(r.stdout)
     floor = 50 * 1024**3 if host not in ("local", "-") else 0
-    check = """import os,sys
+    check = GUARD + """
 root = os.path.abspath(os.fsencode(sys.argv[3]))
+files = sys.stdin.buffer.read().split(b'\\0')[:-1]
+validate(root, files)
 parent = root
 while not os.path.exists(parent):
     parent = os.path.dirname(parent)
@@ -92,7 +230,13 @@ for pid in os.listdir('/proc'):
     except OSError: continue
     if os.path.basename(args[0]) == b'tar' and args[1:4] == [b'-C',root,b'-xpf']:
         sys.exit('active tar receiver pid='+pid)
-if not sys.argv[4] and any(os.path.lexists(os.path.join(root,p)) for p in sys.stdin.buffer.read().split(b'\\0')[:-1]):
+if os.path.isdir(root):
+    fd = os.open(root, os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        sys.exit('active restore receiver')
+if not sys.argv[4] and any(os.path.lexists(os.path.join(root,p)) for p in files):
     sys.exit('stale scan: paths already restored')
 """
     r = sh(host, "python3 -I -c " + shlex.quote(check) +
@@ -100,7 +244,6 @@ if not sys.argv[4] and any(os.path.lexists(os.path.join(root,p)) for p in sys.st
     if r.returncode:
         return r.stderr.strip()[:200] or "receiver check failed"
     return None
-
 
 
 def restore(tree, miss, donor, host, ssh_opts="-o ControlPath=none -o BatchMode=yes -c aes128-gcm@openssh.com"):
@@ -114,24 +257,21 @@ def restore(tree, miss, donor, host, ssh_opts="-o ControlPath=none -o BatchMode=
         q = os.path.dirname(p)
         while q:
             anc.add(q); q = os.path.dirname(q)
-    anc = sorted(anc)
-    modes = dict((l.split(" ", 1)[1], l.split(" ")[0]) for l in sh(donor, f"cd {shlex.quote(tree)} && xargs -0 stat -c '%a %n'", inp="\0".join(anc) + "\0").stdout.split("\n") if l)
-    sh(host, f"cd {shlex.quote(tree)} && while read x; do [ -d \"$x\" ] && chmod u+w \"$x\"; done", inp="\n".join(anc) + "\n")
-    lf = f"/tmp/tree-verify-{os.getpid()}.lst"
-    sh(donor, f"cat > {lf}", inp="\0".join(miss) + "\0")
-    rx = f"flock -n {shlex.quote(tree)} tar -C {shlex.quote(tree)} -xpf - --keep-old-files"
-    tx = f"tar -C {shlex.quote(tree)} --null -T {lf} -cf -"
+    # Send each ancestor once, before its children, to carry the donor modes.
+    # Keep the NUL list on stdin to avoid a predictable temporary file on the donor.
+    rx = receiver(tree)
+    tx = f"tar -C {shlex.quote(tree)} --null --no-recursion --hard-dereference -T - -cf -"
     pipe = f"set -o pipefail; {tx} | " + (f"({rx})" if host in ("local", "-") else f"ssh {ssh_opts} {host} {shlex.quote(rx)}")
-    r = sh(donor, pipe)
-    sh(donor, f"rm -f {lf}")
-    script = "\n".join(f"chmod {modes[a]} {shlex.quote(a)}" for a in sorted(anc, key=lambda x: -x.count("/")) if a in modes)
-    sh(host, f"cd {shlex.quote(tree)} && bash", inp=script + "\n")
+    r = sh(donor, pipe, inp="\0".join(sorted(anc.union(miss), key=lambda p: p.split("/"))) + "\0")
+    if r.returncode:
+        print(f"{host} {tree}: restore failed: {r.stderr[-300:]}", file=sys.stderr, flush=True)
+        return False, False
     a = sums(donor, tree, miss); b = sums(host, tree, miss)
-    return r.returncode == 0, bool(a) and a == b
+    return True, len(a) == len(miss) and a == b
 
 
 def sums(host, tree, rels):
-    r = sh(host, f"cd {shlex.quote(tree)} && xargs -0 sha256sum 2>/dev/null", inp="\0".join(rels) + "\0")
+    r = sh(host, f"cd {shlex.quote(tree)} && xargs -0 sha256sum -- 2>/dev/null", inp="\0".join(rels) + "\0")
     return dict((l.split("  ", 1)[1], l.split("  ", 1)[0]) for l in r.stdout.split("\n") if "  " in l)
 
 
@@ -170,12 +310,8 @@ def check_required(hosts, entries, dry=False, log=print):
                 continue
             # Keep the old digest as a precondition for a required-file repair.
             # Another restore finishing in the meantime must not be overwritten.
-            q = shlex.quote(d)
-            condition = (f'test "$(sha256sum {shlex.quote(path)} | cut -c1-64)" = {shlex.quote(have[h])}'
-                         if have[h] else f"test ! -e {shlex.quote(path)}")
-            unpack = f"{condition} && tar -C {q} -xpf -" + ("" if have[h] else " --keep-old-files")
-            rx = f"mkdir -p {q} && flock -n {q} bash -c {shlex.quote(unpack)}"
-            tx = f"tar -C {shlex.quote(d)} -cf - {shlex.quote(os.path.basename(path))}"
+            rx = receiver(d, os.path.basename(path), have[h])
+            tx = f"tar -C {shlex.quote(d)} --no-recursion --hard-dereference -cf - -- {shlex.quote(os.path.basename(path))}"
             pipe = f"set -o pipefail; {tx} | ssh -o ControlPath=none -o BatchMode=yes {h} {shlex.quote(rx)}"
             r = sh(donor, pipe)
             ok = r.returncode == 0 and sh(h, f"sha256sum {shlex.quote(path)} | cut -c1-64").stdout.strip() == sha
