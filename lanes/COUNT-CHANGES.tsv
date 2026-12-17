@@ -1632,3 +1632,4 @@
 2026-12-17 00:10 run 1217001058-a782978b	KV	kv3_pv_v5n	stage1 no signed no	stage1 yes signed no	new record / database 15eb2c3bef47
 2026-12-17 01:05 run 1217011641-8d13fb63	S81	col_h9_r1__t1__cl49d7a23e__pv36da905c	stage1 no signed no	stage1 yes signed no	new record / database da759d5ef3f3
 2026-12-17 01:05 run 1217011641-8d13fb63	S81	col_h9_r1__t1__cl49d7a23e__pv88891f20	stage1 no signed no	stage1 yes signed no	new record / database 20a03297e3f9
+2026-12-17 02:12 run 1217021203-5b790b4b	S81	serdes__t1__clb45db5be	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: COORD 12-17 record 7e07b901ab74 db f2ba6fd5b97a. Archived 6_final.v c9cdf8f5e166 floating BUFx24 pce_rck_r40_s0 and pce_rck_r42_s0 missing A. 333+398 unclocked FF, matching 731 TT and FF clock errors. Stage 1 retained. CODEX
