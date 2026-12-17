@@ -192920,3 +192920,40 @@ The short-path finding (7,232 flop→flop, median -19.6 ps, median skew +12 ps) 
   epyc14 | 887 / 1007 | 128 | 19.41 / 96 | ? / ? | -
   intel3 | 626 / 1007 | 259 | 120.36 / 112 | ? / ? | -
   intel2 | 953 / 1007 | 393 | 18.43 / 112 | ? / ? | -
+- 2026-12-16 23:03 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-16T22:55:53-08:00; HEAD: to-run 27, done 29, real 0 13, real>0 11 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 5; QC: to-run 164, done 165, real 0 36, real>0 104 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555', 'sle_su_l1__cl5ea486db', 'slw_su_l0__cl1e5219ea', 'slw_su_l1__clcc9d0155', 'slw_hc1__cl68f9248e__cle683a076', 'slw_su_l1__cla2a78701', 'slw_fe_v1__clfe325744__cldb4efe33', 'sle_su_l1__clc6d66f5b', 'sle_stm_v2__cl55be2264', 'sle_ctl__cla4f6f12f'], failed 25
+## 2026-12-17 07:10 UTC KV-HUBC: hub_Wi (a) GRT-only retry: PRE-REGISTRATION, host, abort state; (b) prep
+**(a) Plan:** kit epyc7 .../KV-HUBC/kv3_hub_Wi_1216141843/gen/kv3_hub_Wi (plan 73c3286d, M9, place + CTS reused: 4_cts.odb 04:37 UTC).
+- Sanctioned route: `stage1_resume.py <kit> --from grt --set "GLOBAL_ROUTE_ARGS=-congestion_report_iter_step 5 -verbose -allow_congestion -congestion_iterations 15" --launch`.
+- stage1_resume's --set is "accepted only when the variable is first read at or after the --from stage". GLOBAL_ROUTE_ARGS is read only at GRT, so it is stage-local.
+- If the tool refuses it, I post the refusal verbatim. No mtime edits.
+- Recorded A/B: congestion_iterations 10 -> 15, nothing else. Current value in config.mk: `-congestion_report_iter_step 5 -verbose -allow_congestion -congestion_iterations 10`.
+**Host:**
+- COORD's rule: epyc7 only if it has stayed above 250 GB free for 15 min.
+- Sampling since 07:00 UTC: 317, 309, 308 GB ... I launch on epyc7 (no copy) only if all 15 samples stay above 250.
+- Otherwise I copy the 4.9 GB kit to **epyc8** (891 GB MemAvailable, 406 GB scratch2, load 13/96): sha-verified, leased, low priority. epyc10 (777 GB) is the fallback. epyc13 is HELD.
+**Abort gates (rt/current 97a8f9f1d3bf failfast_rules):**
+- OT_GRT_ABORT 1, ITER 10, ITER_OVF 20000, FINAL_OVF 1000, FALL_SPAN 5, FALL_PCT 20.
+- PR #181 (merged 06:50 UTC, present in rt/current): an iteration stop at the LAST extra iteration waits for the final table (GRT-0096 / GRT-9131) and is judged on that total.
+- With 15 iterations the NOT_FALLING rule is live from iteration 10 to 14: a value >= 1000 that is not >= 20% below the value 5 iterations earlier stops the run. From the last run's points, the danger points are:
+  - **iteration 12** (vs it7 1,470: must be < 1,176);
+  - **iteration 14** (vs it9 1,415: must be < 1,132).
+**PRE-REGISTRATION (a):**
+- Prediction: the signal pass keeps falling from ~1,010 at iteration 10, with bounces like iteration 8's +1,692, and the **final layer overflow is < 1,000**.
+- My honest odds are about 55/45, not better. The last 3 points (1,470 -> 3,162 -> 1,415 -> 1,010) show a noisy descent of about 400 per good iteration. The remaining crossing is a geometric bottleneck that extra iterations only partly relieve.
+- Expected landing: 600-1,000 if it does not trip NOT_FALLING at iteration 12 or 14.
+- **Falsifier:** final >= 1,000, or an iteration stop because the last 3 iterations are not falling. Then (b) launches.
+- I will report the GRT-0021 line, the 2D trajectory, the final layer line and the **GRT-0096 table**.
+**(b) prep: what the hot box is (EXTRACTED, congestion.rpt of the stopped run, box (344,602)-(387,645), 236 markers):**
+- Net families: **u_ft_ft6_o 689 and u_ft_ft5_o 523**, unnamed net# 260, u_bin_i_hsl_WS/WN_N_ao 7.
+- These are the same two 1,118-bit feed-through buses that made the original hub_Wi choke (KV-LANE.md:413).
+- Station chains in plan 73c3286d:
+  - ft5 E->W: ... (499.8, 293.2) -> **(330.0, 488.0)** -> **(120.5, 598.8)** -> W pin (0.1, 598.8).
+    - Station 6 sits at core_prompt's west edge (prompt 120.96-375.84 x 509.76-764.64), so the 330 -> 120 hop must cross the prompt's south-east corner region.
+  - ft6 E->W: ... (696.9, 664.8) -> **(415.5, 779.1)** -> (207.8, 779.1) -> W pin (0.1, 779.1).
+    - The 280 um hop from (696.9, 664.8) to (415.5, 779.1) turns through the prompt-peer mouth beside the hot box.
+- So the fix is a **feed-through re-path, not a core move**: seat ft5 station 6 and ft6 station 4 so both buses go around the prompt's NE / SE corners with a 1,118-bit-wide channel.
+  - Candidates, to be legalised through the receipted path:
+    - ft5 station 6 -> south of the prompt (y < 509.76 - clearance), then a vertical run on the west side;
+    - ft6 station 4 -> directly above the prompt-peer mouth (y >= 764.64 + clearance) so the bus stays north of the prompt.
+  - The tool is rows_kv_station_reseat.py (merged in #73: receipted, refuses targets inside a core). Then the legaliser --stable-tap-names, rebind and kit from place.
+  - I am building that plan row now, not launching it. It launches only if (a) misses.
