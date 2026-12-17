@@ -224,3 +224,107 @@ These are **not** 1,000-gate failures. Their residuals are **34–164**, far bel
 
 Nothing countable. These four are counted-at-routed M8 columns; an M9 GRT result changes their routing evidence,
 not their deck status, and the merged-deck question is separate and unresolved for the whole column family.
+
+## Addendum 4 — the abstract views measured properly; two retractions; the four arms are fresh builds (2026-12-17 ~06:30 UTC)
+
+Written **before any GRT result of the four arms is read**. At the time of writing all four are
+in `1_2_yosys`, no `*.odb` exists in any of the four work dirs, and no routing has happened.
+
+### Retraction 1 — the OBS percentages I published for the two columns were computed against the wrong denominator
+
+Earlier in this post and in my reports I labelled column A "exact-metal, M4 40.2% / M5 38.6%" and
+column B "un-replaced, M4 76.5% / M5 61.9%, M4 just under the 80% trigger". **Those percentages are
+withdrawn.** The union areas behind them were right; the denominator was not. I divided by ~1118.9,
+and the macro's own `SIZE` line is authoritative:
+
+```
+  8: MACRO ot_s81_cfg7_seq_bfp
+ 11:   SIZE 30.24 BY 60.48 ;        -> macro area = 1828.915 um2
+```
+
+1828.915 / 1118.9 = 1.634, which is exactly the factor by which every percentage I published was
+overstated. Re-measured against the SIZE box (exact axis-aligned union, coordinate compression plus
+x-sweep, `/tmp/relaunch-all/obs_pct.py`):
+
+| kit / copy | view sha256-16 | bytes | M4 OBS | M5 OBS | M5 PIN |
+|---|---|---|---|---|---|
+| A `pv88891f20` source view, set **1129** | `4af60998fc5e3300` | 710,923 | 449.839 (24.6%) n=9867 | 419.138 (22.9%) n=4489 | 81.109 n=82 |
+| A `pv88891f20` **staged kit view** | `7e01bc7b4397e747` | 710,901 | 449.839 (24.6%) n=9867 | 431.917 (23.6%) n=4490 | 64.451 n=81 |
+| B `pvb22875c0` source view, set **1125d** | `117d2223099d8556` | 287,411 | 856.783 (46.8%) n=3237 | 675.832 (37.0%) n=445 | 78.911 n=47 |
+| B `pvb22875c0` **staged kit view** | `86982f92a70e2e1a` | 287,389 | 856.783 (46.8%) n=3237 | 693.467 (37.9%) n=446 | 62.254 n=46 |
+
+**Neither view is a blanket view on M4 or M5.** The highest figure in the table is 46.8%. The stated
+ABSTRACT-EXACT trigger is "OBS >= 80% blanket AND real metal < 40%", so on these numbers the
+predicate would not fire for either column on either layer. The "B was left un-replaced because M4
+sat just under the 80% trigger" story is withdrawn with the percentages: B is at 46.8%, not 76.5%,
+and was never near the trigger.
+
+### What actually differs between the two columns: the view *vintage*, not the trigger
+
+A's view comes from `physical/die_plan/s81/pin_eol_fix_views_1129/ot_s81_cfg7_seq_bfp_4af60998/`
+and B's from `physical/die_plan/s81/pin_eol_fix_views_1125d/`. 710,923 B against 287,411 B for the
+same macro, 9,867 M4 rects against 3,237, 4,489 M5 against 445. These are two different generations
+of the same abstract, four days apart, and the 1129 set is the finer one. That is the confound
+between columns A and B, stated correctly. It is not non-determinism and it is not the 80% predicate.
+
+### Retraction 2 — "the two kits' views differ in PIN geometry although abstract_detail calls PINs byte-identical" was the wrong question
+
+The measurement above locates the PIN difference in two places, and neither is a contradiction
+inside one view:
+
+1. **Between vintages.** The 1125d and 1129 *source* views already differ in M5 PIN geometry
+   (82 rects / 81.109 um2 against 47 / 78.911) before any kit is staged.
+2. **At staging, identically for both.** Staging the source view into `gen/<kit>/macros/` removes
+   exactly one M5 PIN rect and adds exactly one M5 OBS rect, in both vintages:
+   A −16.658 um2 PIN / +12.779 um2 OBS; B −16.657 / +17.635. The file shrinks by 22 bytes in both.
+   That is the documented behaviour of `75ad9937e8a` (WING-NM, 2026-12-05, "demote abstract pin
+   slivers to OBS"), not a defect.
+
+So the question to send to the abstract owner is **not** "why do identical inputs yield different
+PINs". It is: *is `pin_eol_fix_views_1125d` superseded by `_1129`, and may a column routed against
+1125d be counted?* Column B is routed against the older, coarser vintage.
+
+### Correction to the per-arm pre-registration in Addendum 3: the four arms are FRESH BUILDS
+
+Addendum 3 described the four confirmed-M8 columns as resumes holding placement fixed. **That
+wording is wrong and is corrected here, before any of their results is read.** Measured in all four
+work dirs:
+
+* no `kit_resume_inputs.json` and no `.kit_resume_inputs.json` — there is no resume baseline, so
+  `kit_resume.auto_plan` has nothing to resume from;
+* zero `*.odb` files;
+* the only stage logs present are `1_1_yosys_canonicalize.log` and `1_2_yosys.log`.
+
+All four are therefore full builds from synthesis — synth, floorplan, place, CTS, GRT — exactly like
+the two columns. **No arm in this experiment holds an M8 placement fixed.** Nothing here routes an
+M8-era placement with an M9 router; every number this experiment will produce is a new build.
+
+### The four arms share one view, and it is column A's
+
+All four staged kit views are byte-identical to each other and to column A's:
+
+| arm | prior M8 residual | staged kit view | M4 OBS | M5 OBS | config |
+|---|---|---|---|---|---|
+| `pvb49c16c8` | 164 | `7e01bc7b4397e747` | 449.839 (24.6%) | 431.917 (23.6%) | `MAX_ROUTING_LAYER = M9` |
+| `pv8c197f8e` | 51 | `7e01bc7b4397e747` | 449.839 (24.6%) | 431.917 (23.6%) | `MAX_ROUTING_LAYER = M9` |
+| `pvb3e2a60a` | 35 | `7e01bc7b4397e747` | 449.839 (24.6%) | 431.917 (23.6%) | `MAX_ROUTING_LAYER = M9` |
+| `pv697f40c9` | 34 | `7e01bc7b4397e747` | 449.839 (24.6%) | 431.917 (23.6%) | `MAX_ROUTING_LAYER = M9` |
+
+Every arm also carries `m8_grant.json.pre_stack14` (the STACK13 rename), `POST_PDN_TCL =
+/work/post_pdn_bays_chain.tcl`, `PLACE_DENSITY = 0.5`, declared rt `54470e3aba98`, plan
+`plan_s81_formG2g_nonsvc_1203.json`, host epyc13. `grt183_make.sh` in the one kit that has it so far
+is md5 `2041399a741b` (45,043 B), matching rt/current `60e5b55f5738`.
+
+**Consequence: the abstract is not a confound inside the four-arm set, and the set is comparable to
+column A but not to column B.** The four arms vary in one thing only, the unit, and each unit's
+prior M8 residual is recorded above as its own control.
+
+### Retraction 3 — the "pv8c197f8e GENERATED AT M8" alarm was a watcher race, not a fact
+
+My watcher reported `*** col_h9_r0_p1__t1__pv8c197f8e GENERATED AT M8 - stop, do not route ***` at
+06:18:04 UTC, reading `MAX_ROUTING_LAYER = M8`, `STACK13blk 0`, `m8_grant.json` unrenamed and
+`grt183_make.sh` absent. The kit's `config.mk` has mtime 06:18:14 — ten seconds *after* the read.
+The watcher sampled a kit mid-generation, before the STACK13 post-processing step rewrote it. The
+file now reads `export MAX_ROUTING_LAYER = M9`, `m8_grant.json.pre_stack14`, and the bays chain, the
+same as the other three. **No arm generated at M8.** The watcher's generated-state check is only
+valid against a kit whose generation has finished, and it did not test for that.
