@@ -81873,3 +81873,4 @@ EXTRACTED E10 /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/dec16-kvh/hg/nea
 - OPS-LANE 09:04 PST epyc13 canary 256 MB dsync: 3.304342321 s
 - OPS-LANE 09:05 PST trend: intel3 scratch2 82564 MB.
 - 2026-12-17 09:05 PST HOST-REPORT 2026-12-17 09:05 | tolera L94.72/112 units0 free356G | loved- L138.58/96 units36 free475G | outgoi L118.47/96 units30 free81G | renewe L17.83/96 units28 free99G | civil- L101.13/96 units33 free77G | mighty L82.00/96 units29 free358G | exact- L29.85/96 units8 free64G | helped L122.94/112 units19 free81G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-17 09:05 PST DIED [KV-HG-V3] ot-run oth-ubuntu-2112798-1797527141 on ubuntu: rc=1 after 9 s, ended 09:05:45, log /home/ubuntu/kvhgv3-clone-scripts/p13_pair_1217/httissue.log, cmd: --hosts intel2 --mem 1 --threads 2 --disk 1 --dir /srv/opentallas-scratch2/claude/KV-HG-V3/p13_pair_1217/httissue -- bash run.sh | class=TOOL-TRACEBACK cause=KeyError: 2
