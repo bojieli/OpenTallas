@@ -7312,3 +7312,5 @@
 - 2026-12-17 05:23 PST RESULT EXTRACTED supersede P0, /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/PCC.md warm 23148 exposes additional REFpb hazard even no ES. Private P6 +512 Q K470 V1320, 144/144 WS8..11 layer-PC trials pass, p6/target6.hex ed6174a5842a. ESTIMATE reset and p0 only, compiler and mixed-user checks open.
 - 2026-12-17 05:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 99G; epyc14 99% 94G; epyc9100% 42G; epyc10 99% 135G; epyc7 90% 743G; intel3 97% 118G;
 - 2026-12-17 05:26 PST FLEET ALERT epyc8 scratch2 free 95 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-17 05:30 PST FLEET epyc8 disk 05:30 PST: 99% used, 96 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-17 05:30 PST FLEET epyc14 scratch2 free 92 GB (< 150): fleet floor alarm
