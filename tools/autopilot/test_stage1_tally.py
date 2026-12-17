@@ -1183,3 +1183,30 @@ def test_a_unit_missing_from_the_snapshot_is_not_also_counted_as_counted_since(t
     x = S.explorer_split(rows, tmp_path)
     assert (x["since"], x["unknown"], x["counted"]) == (1, 1, 3)
     assert "1 counted units were not counted when it was taken" in S.explorer_numbers(rows, tmp_path) and "not in the snapshot 1)" in S.explorer_numbers(rows, tmp_path)
+
+
+def test_cell_pins_state_labels_a_zero_scan_by_what_it_could_see():
+    """COUNT-AUDIT I13: 0 of 728 zero-short scans proved it saw cell pins; 210 had no cells; 518 cannot be told"""
+    assert S.cell_pins_state(None) == "-"
+    assert S.cell_pins_state({"stats": {"cell_pin_shapes": 12, "cell_insts": 5}}) == "CELL-PINS-SEEN"
+    assert S.cell_pins_state({"stats": {"cell_pin_shapes": 0, "cell_insts": 0}}) == "NO-CELLS"
+    assert S.cell_pins_state({"stats": {"cell_pin_shapes": 0, "cell_insts": 7}}) == "CELL-PINS-UNKNOWN"     # cells, no cell pin read: blind-suspect
+    assert S.cell_pins_state({"stats": {"wired": 3}}) == "CELL-PINS-UNKNOWN"                               # field absent (old scanner)
+    assert S.cell_pins_state({"stats": {"cell_pin_shapes": 0}}) == "CELL-PINS-UNKNOWN"                     # no cell count: cannot say the block has no cells
+
+
+def test_evidence_scans_and_summary_carry_the_cell_pin_label(tmp_path):
+    res = tmp_path / "evidence/LAYERS2/pinsweep/results"
+    res.mkdir(parents=True)
+    shas = {"a" * 64: {"shorts": 0, "stats": {"cell_pin_shapes": 4, "cell_insts": 2}, "scanner_version": 3},
+            "b" * 64: {"shorts": 0, "stats": {"cell_pin_shapes": 0, "cell_insts": 0}},
+            "c" * 64: {"shorts": 0, "stats": {"wired": 1}}}
+    for k, v in shas.items():
+        (res / (k + ".json")).write_text(json.dumps(v))
+    rows = [dict(die="KV", unit=u, stage1="yes", basis=S.EVIDENCE, odb_sha256=k) for u, k in zip("xyz", shas)]
+    text = S.evidence_scan_text(rows, tmp_path, "now").splitlines()
+    assert text[1].endswith("scanner_cell_pins\tscanner_version")
+    assert [ln.split("\t")[-2:] for ln in text[2:]] == [["CELL-PINS-SEEN", "3"], ["NO-CELLS", "-"], ["CELL-PINS-UNKNOWN", "-"]]
+    assert "1 CELL-PINS-SEEN, 1 NO-CELLS, 1 CELL-PINS-UNKNOWN" in S.cell_pins_line(rows, tmp_path)
+    import inspect
+    assert "cell_pins_line(rows, lanes)" in inspect.getsource(S._write_locked)                 # the summary carries it
