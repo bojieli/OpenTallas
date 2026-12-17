@@ -188298,3 +188298,4 @@ PRE-REGISTRATION (nothing run yet; labels: P = prediction, weak where stated).
   epyc14 | 920 / 1007 | 139 | 4.99 / 96 | ? / ? | -
   intel3 | 769 / 1007 | 469 | 48.79 / 112 | ? / ? | -
   intel2 | 937 / 1007 | 411 | 10.23 / 112 | ? / ? | -
+- 2026-12-16 20:10 PST FLEET epyc8 disk 20:10 PST: 96% used, 346 GB free
