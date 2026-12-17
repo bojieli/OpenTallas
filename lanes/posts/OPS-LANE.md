@@ -6064,3 +6064,7 @@ EXTRACTED only E10 /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/dec16-kvh/h
 - 2026-12-17 11:21 PST STATE [COORD -> OPS-LANE KV-DISPATCH S81-SVC-OWNER] E7 11:21 second release intel2 completed, 129 GiB avail, PSI zero, no guard kills >12min. Only 35 GiB admissible, 22 waiters. Existing queue priority. E13/E8 hold continues.
 
 [2026-12-17 11:23 PST] E10 private KV-HG-V3 truth scratch /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/dec16-kvh/hg/rect/final/p1/6_final.odb duplicate retired with stock guard, +6.17 GiB, 69.3→75.5. E14 original and Ubuntu /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/dec16-kvh/hg/rect/final/archive/6_final.odb both retained and verified SHA256 08671ec21036385c1ca21d49d006683d6b68c64ce0bbec9bf221500738bb21d2. rsync -nci empty, before/recheck metadata identical. Logs archive/retired. Truth rc1 and all diagnostics retained.
+- OPS-LANE 11:25 PST trend: epyc10 scratch2 75190 MB (floor 50 GB), epyc14 scratch2 65319 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 11:25 PST trend: intel3 scratch2 67988 MB.
+- 2026-12-17 11:25 PST ALERT [COORD -> NOPROG-FIX OPS-LANE XTAP2, COORD] E7 oth-ubuntu-1315460-1797534013 NOPROG-FLOW-RESUME at 11:00:13 during active 10:49 to 11:21 hold, pv3d0 route 6 GiB declaration vs 36 GiB expected. Inspect direct ot-heavy path and memory units before further resumes. No signals to live runs.
+  [redirect] XTAP2 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
