@@ -64,6 +64,37 @@ def _apply(raw, windows):
     return t
 
 
+def test_the_no_cuts_path_keeps_and_rigidly_moves_every_ring_record():
+    """review of #89 re-check: deleting _ring_release left all 52 tests green, because every test passed cuts=.  Under a
+    uniform shift (no cuts) the held bands and collector_local_sources must come BACK (not be dropped with the pop in
+    _ring_hold), in their original key order, each translated by its window's displacement."""
+    raw = _pv_plan()
+    t = raw["partition_types"][TN]
+    old = t["clock"]["landing_contract"]
+    # a key BETWEEN the two ring keys, and one first: popping and re-appending the rings would reorder these
+    t["clock"]["landing_contract"] = {"zz_first": 1, "bands": old["bands"], "pins": [], "collector_local_sources":
+                                      old["collector_local_sources"]}
+    lc0 = copy.deepcopy(t["clock"]["landing_contract"])
+    FS.shift_type(t, 100.0, 100.0, windows=FS.bus_windows(raw)[TN], tname=TN)
+    lc = t["clock"]["landing_contract"]
+    assert list(lc) == list(lc0), "bands / collector_local_sources must be put back where they were"
+    assert set(lc["bands"]) == {BUS, SIB} and [q["name"] for q in lc["collector_local_sources"]] == [BUS, SIB]
+    rect, pin, band_copy, xy = _ring(t, BUS)
+    assert rect == [730.72, 267.84, 819.28, 322.704]                 # +100 rigid, y untouched
+    assert pin == [643.4576, 0.0] and xy == [643.4576, 0.0] and band_copy == rect
+    srect = lc["bands"][SIB]["rects_um"]
+    assert srect == [[1082.8, 241.92, 1120.0, 296.784], [1130.0, 241.92, 1171.36, 296.784]]
+    assert t["outline_um"][0] == 1180.0
+
+
+def test_the_no_cuts_path_with_no_rings_is_a_plain_shift():
+    raw = _pv_plan()
+    t = raw["partition_types"][TN]
+    t["clock"]["landing_contract"] = {}
+    FS.shift_type(t, 100.0, 100.0, windows=None, tname=TN)
+    assert t["clock"]["landing_contract"] == {} and t["outline_um"][0] == 1180.0
+
+
 def _ring(t, bus):
     lc = t["clock"]["landing_contract"]
     src = next(q for q in lc["collector_local_sources"] if q["name"] == bus)
