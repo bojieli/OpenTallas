@@ -193677,3 +193677,8 @@ intel3: ok
 - OPS-LANE 23:51 PST trend: epyc10 scratch2 368667 MB (floor 50 GB), epyc14 scratch2 132418 MB (floor 150 GB).
 - OPS-LANE 23:51 PST trend: intel3 scratch2 220745 MB.
 - 2026-12-16 23:50 PST FLEET epyc14 scratch2 free 130 GB (< 150): fleet floor alarm
+- 2026-12-16 23:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-16 23:52 PST: 72 running jobs, PROGRESSING 59, PLATEAU 1, SLOW 8, NO-PROGRESS 4, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc14 t2_pv_v2e stats_before stage 28.7 h job 28.7 h: no new meaningful log line for 28.7 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 21.2 h job 24.2 h: no new meaningful log line for 20.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 20.9 h job 24.0 h: no new meaningful log line for 20.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc14 t2_pv_v1b stats_before stage 6.3 h job 6.3 h: no new meaningful log line for 6.3 h; last: [INFO ORD-0030] Using 8 thread(s).
