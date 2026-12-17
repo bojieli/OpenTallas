@@ -189,12 +189,6 @@ QC	sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304	keepout	die keepout violated	QC-P
 QC	sle_hc1__cl22c1ff36__pve230954c	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	sle_hc1__cl22c1ff36__pve289215f	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	sle_hc1__cl7d360508__pv97423966	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
-QC	sle_st_a_v1__cl67389ecd	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
-QC	sle_st_a_v1__cl989804f6__cl18eece69	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
-QC	sle_st_a_v1__cl989804f6__cled3c1d7b	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
-QC	sle_st_a_v2__pv30dda31f__pv88773f93	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
-QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
-QC	sle_st_a_v2__pv4242de79	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	sle_stm_v3	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	sle_su_l1__clc6d66f5b	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	slw_fe_v1__cl95cd1d0c	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
@@ -209,7 +203,6 @@ QC	slw_hc1__cl68f9248e__cl144ee7b3	keepout	die keepout violated	QC-PLACE	ECO	die
 QC	slw_hc1__cl68f9248e__cle683a076	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	slw_st_a_v1__clb036e152	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	slw_st_a_v1__clfc5867a6__pvf82a6c28	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
-QC	slw_st_a_v2__cl9f076a5c	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	slw_st_a_v2__clf4365a62	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	slw_su_l1__clcc9d0155	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	cbf_q00__cl1b5a6458	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
@@ -259,7 +252,14 @@ QC	slw_su_l0__cl1e5219ea	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE	QC-PLA
 QC	slw_su_l0__cl76fb247e	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE	QC-STAGE	re-route	replacement layout of the block (owner of the type)	routed
 QC	slw_su_l1__clcc9d0155	layout-to-replace	PD-LINT HIGH: BANK-HUGS-MACRO,CLUMP-AT-PINFACE	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	tt_ctlm	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED,PINFACE-AT-EDGE	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
+QC	cbf_q00__cl1b5a6458	mdrc-recheck	RE-CHECK false	MDRC-CORES	check-only	merged-DRC re-check result (MDRC-CORES)	signed
+QC	cbf_q11	mdrc-recheck	RE-CHECK false	MDRC-CORES	check-only	merged-DRC re-check result (MDRC-CORES)	signed
+QC	cbn_q00__cld7bf7197	mdrc-recheck	RE-CHECK false	MDRC-CORES	check-only	merged-DRC re-check result (MDRC-CORES)	signed
+QC	cbn_q01__cld9ff4c40	mdrc-recheck	RE-CHECK false	MDRC-CORES	check-only	merged-DRC re-check result (MDRC-CORES)	signed
+QC	cbn_q01__cldd6ea846	mdrc-recheck	RE-CHECK false	MDRC-CORES	check-only	merged-DRC re-check result (MDRC-CORES)	signed
+QC	sle_st_a_v1__cl989804f6__cl18eece69	mdrc-recheck	RE-CHECK unknown	MDRC-CORES	check-only	merged-DRC re-check result (MDRC-CORES)	signed
 QC	sle_su_l0__cl7a55c676	mdrc-recheck	RE-CHECK unknown	QC-STAGE	check-only	merged-DRC re-check result (MDRC-CORES)	routed
+QC	sle_su_l1__cl5ea486db	mdrc-recheck	RE-CHECK unknown	MDRC-CORES	check-only	merged-DRC re-check result (MDRC-CORES)	signed
 QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	mdrc-recheck	RE-CHECK unknown	MDRC-CORES	check-only	merged-DRC re-check result (MDRC-CORES)	signed
 QC	cbf_q00_s2	record-DRC-rule FAIL	record DRC rule FAIL: 9 real DRC candidate(s) (class A 958, class B 0) of 1122 markers (router 0)	QC-PLACE	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
 QC	sle_ctl__cla4f6f12f	record-DRC-rule FAIL	record DRC rule FAIL: 27 real DRC candidate(s) (class A 1454, class B 0) of 1864 markers (router 0)	ATTEND	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
@@ -268,8 +268,6 @@ QC	sle_su_c	router-DRC>0	fresh bare check_drc 1384 markers on the post-route-edi
 QC	slw_su_c__cl19bb38ef	router-DRC>0	router DRC 8	ATTEND	ECO	route-step or fresh check_drc violations to repair	routed
 QC	sle_fw_v1__cl9d029624	signed-source-unverified	signed: counter source unverified (2 gone on live hosts; alternative witness: yes: store record 8378cb88e8b0 db 3498a98202c5 verdict SIGNED tier SIGNED-OFF); witness differs from cited record: 8378cb8	SIGN-QC-HEAD	re-sign-off	counter source file gone or on a terminated host: re-sign-off from the archived database	signed
 QC	sle_sc_v1__cl115da35f	signed-source-unverified	signed: counter source unverified (1 gone on live hosts; alternative witness: yes: current archive record b2aa7858e3a7 db 1c4c88463481 tier SIGNED-OFF, router DRC 0, complete internal FF hold 0, merge	SIGN-QC-HEAD	re-sign-off	counter source file gone or on a terminated host: re-sign-off from the archived database	signed
-QC	cbn_q00__cld7bf7197	slot-fit	STRAP-OR-TAP-POSITION: strap / tap positions differ: die tap view pending	QC-PLACE	re-route	outline / slot fit of the counted database against the die plan	signed
-QC	cbn_q01__cldd6ea846	slot-fit	STRAP-OR-TAP-POSITION: strap / tap positions differ: die tap view pending	QC-PLACE	re-route	outline / slot fit of the counted database against the die plan	signed
 QC	coll_ft__cla4a25d77	slot-fit	CLOCK-TAP-ONLY: clock tap pins differ: die tap view pending	QC-PLACE	re-route	outline / slot fit of the counted database against the die plan	signed
 QC	coll_ftc	slot-fit	STRAP-OR-TAP-POSITION: strap / tap positions differ: die tap view pending	QC-PLACE	re-route	outline / slot fit of the counted database against the die plan	signed
 QC	glue	slot-fit	STRAP-OR-TAP-POSITION: strap / tap positions differ: die tap view pending	QC-PLACE	re-route	outline / slot fit of the counted database against the die plan	signed
@@ -1002,6 +1000,7 @@ S81	col_h9_r0_p2__t1__cl0045af7b__pva2793873	record-DRC-rule FAIL	record DRC rul
 S81	col_h9_r0_p2__t1__cl0045af7b__pvd86cb19a	record-DRC-rule FAIL	record DRC rule FAIL: 24 real DRC candidate(s) (class A 1416, class B 0) of 1693 markers (router 0)	COL-CREDIT	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
 S81	col_h9_r0_p2__t1__cl0045af7b__pve183b536	record-DRC-rule FAIL	record DRC rule FAIL: 21 real DRC candidate(s) (class A 1443, class B 0) of 1697 markers (router 0)	COL-CREDIT	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
 S81	col_h9_r0_p2__t1__cl9f71e63d__pv2744f675	record-DRC-rule FAIL	record DRC rule FAIL: 24 real DRC candidate(s) (class A 1263, class B 0) of 1486 markers (router 0)	COL-CREDIT	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
+S81	col_h9_r0_p2__t1__cl9f71e63d__pva4376595	record-DRC-rule FAIL	record DRC rule FAIL: 24 real DRC candidate(s) (class A 1195, class B 2709) of 4135 markers (router 0)	COL-CREDIT	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
 S81	col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e	record-DRC-rule FAIL	record DRC rule FAIL: 31 real DRC candidate(s) (class A 1253, class B 0) of 1512 markers (router 0)	COL-CREDIT	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
 S81	col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84	record-DRC-rule FAIL	record DRC rule FAIL: 20 real DRC candidate(s) (class A 1219, class B 2779) of 4236 markers (router 0)	COL-CREDIT	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
 S81	col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8	record-DRC-rule FAIL	record DRC rule FAIL: 26 real DRC candidate(s) (class A 1245, class B 2277) of 3744 markers (router 0)	COL-CREDIT	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
@@ -1012,6 +1011,7 @@ S81	col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a	record-DRC-rule FAIL	record DRC rul
 S81	col_h9_r0_p4__t1__cl8ef405e8__pv91095415	record-DRC-rule FAIL	record DRC rule FAIL: 17 real DRC candidate(s) (class A 857, class B 2031) of 3016 markers (router 0)	COL-CREDIT	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
 S81	col_h9_r0_p5__t1__pv5c8f2166	record-DRC-rule FAIL	record DRC rule FAIL: 28 real DRC candidate(s) (class A 1275, class B 3300) of 4808 markers (router 0)	COL-CREDIT	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
 S81	col_h9_r0_p5__t1__pvbca8d846	record-DRC-rule FAIL	record DRC rule FAIL: 22 real DRC candidate(s) (class A 1226, class B 0) of 1455 markers (router 0)	COL-CREDIT	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
+S81	col_h9_r0_p5__t1__pvc1b82625	record-DRC-rule FAIL	record DRC rule FAIL: 26 real DRC candidate(s) (class A 1034, class B 2331) of 3506 markers (router 0)	COL-CREDIT	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
 S81	col_h9_r0_p5__t1__pveda1ecc9	record-DRC-rule FAIL	record DRC rule FAIL: 17 real DRC candidate(s) (class A 1024, class B 0) of 1208 markers (router 0)	COL-CREDIT	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
 S81	col_h9_r0_p5__t1__pvee6f8140	record-DRC-rule FAIL	record DRC rule FAIL: 24 real DRC candidate(s) (class A 1022, class B 0) of 1199 markers (router 0)	COL-CREDIT	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
 S81	col_h9_r0_p5__t1__pvf731e6ec	record-DRC-rule FAIL	record DRC rule FAIL: 33 real DRC candidate(s) (class A 1097, class B 0) of 1286 markers (router 0)	COL-CREDIT	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
