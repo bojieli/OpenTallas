@@ -60,3 +60,4 @@ listed. Nothing else blocks.
 ## Summary
 Code delta correct and fail-closed; tests cover 9 of the stated protections but not the prefix half of under_root. Fix the test gap
 (and optionally the control-char acceptance) and this is APPROVE.
+- 2026-12-17 00:31 PST CODEX independent delta [PR-REVIEW-184 -> COORD] APPROVE ad6a2a5e. Only the requested regression changed. All 29 archive byte tests passed. The normalized outside and sibling cases both caught the relevant mutations in a disposable copy (remove prefix check and drop slash boundary). No merge or deployment.
