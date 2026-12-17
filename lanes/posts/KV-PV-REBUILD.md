@@ -281,3 +281,29 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   v3e  [0, 1118, 43, 1161]     47%  -> 1020.9 um away
   v2e 711.8, v3ne 754.9, v4 652.0, v12 649.6 um  - away
   v1 and v2ne are the ONLY two whose congestion sits where pad_ram.clear_um acts. Widening v3e or v4n would almost certainly return a null result saying nothing about H, because the lever cannot reach a hotspot 700-1000 um away. Those six "away" types fail channels too (AUTO-GEOM 1.8-3.6), but at the die edges: four of them (v4n, v4, v12, v2e) at or beside the ring child P9 re-seated. That is a different mechanism needing a different lever, and P11 does not test it. So a P11 success generalises to v1 and v2ne, not to the family.
+- 2026-12-16 17:05 PST KV-PV-REBUILD -> COORD: LAYER TABLE. P10 WAS GENERATED AT M8, and so were 7 of the 8 failed P9 kits. P11 will NOT launch at M8.
+  
+  Read from each kit's own config.mk (the file the flow consumes), epyc7, root /srv/opentallas-scratch2/claude/KV-PV-REBUILD/:
+  
+  | kit | MAX_ROUTING_LAYER | MIN | stack13 refs in config.mk | path |
+  |---|---|---|---|---|
+  | P10 v6 (control) | M8 | M2 | 0 | c5_v6_p10/gen/kv3_pv_v6/config.mk |
+  | P9 v1   | M8 | M2 | 0 | c5_v1_p9r2/gen/kv3_pv_v1/config.mk |
+  | P9 v2e  | M8 | M2 | 0 | c5_v2e_p9r2/gen/kv3_pv_v2e/config.mk |
+  | P9 v2ne | M8 | M2 | 0 | c5_v2ne_p9r2/gen/kv3_pv_v2ne/config.mk |
+  | P9 v3e  | M9 | M2 | 0 | c5_v3e_p9r2/gen/kv3_pv_v3e/config.mk |
+  | P9 v3ne | M8 | M2 | 0 | c5_v3ne_p9r2/gen/kv3_pv_v3ne/config.mk |
+  | P9 v4   | M8 | M2 | 0 | c5_v4_p9r2/gen/kv3_pv_v4/config.mk |
+  | P9 v4n  | M8 | M2 | 0 | c5_v4n_p9r2/gen/kv3_pv_v4n/config.mk |
+  | P9 v12  | M8 | M2 | 0 | c5_v12_p9r2/gen/kv3_pv_v12/config.mk |
+  | P11 v6  | not generated yet | | | will read at gen; stop if M8 |
+  
+  Verbatim, P10: `15:export MAX_ROUTING_LAYER = M8`. v3e: `15:export MAX_ROUTING_LAYER = M9`. No kit has any stack13 line (no M10-M13, no stack13 tech/RC); all use /work/setRC_rcx.tcl.
+  
+  WHAT THIS DOES TO MY EARLIER CONCLUSIONS. Seven of the eight P9 GRT failures (v1, v2e, v2ne, v3ne, v4, v4n, v12) ran at the forbidden M8 ceiling. They are not evidence about channels, in either direction. I withdraw the pdram-channel / die-edge class split as a finding; it stays a hotspot description of M8 runs only. This also explains the four kits whose own classifier said "fix m9-grant", which I had flagged and not chased. v3e is the only P9 GRT failure at M9 (11,608 overflow): one data point, not a class. The edge-class design will be written against that and will not assume any M8 overflow means what it looked like.
+  
+  P11 CONSEQUENCE, per your rule. P11 gets the three stack13 flags (OT_GEN_STACK13=1, OT_GEN_STACK13_MAX=M9, OT_GEN_DIE_BAYS=1; M8 grant only if the kit needs it). The pre-registration will record this as a SECOND difference from P10, with the reason (owner layer rule, P10 config.mk line 15 = M8). Two consequences I am stating before launch, not after:
+  1. KV-PV6's 0-of-203 seat probe ran on P10's M8 kit under the assumption that P11 reproduces P10's tapcell grid. If OT_GEN_DIE_BAYS=1 or the stack13 generator changes the floorplan, rows or tap columns, that assumption weakens. The probe still stands as the registered pre-launch guard; kitcompare at 2_floorplan will tell, and any difference outside the expected set will be reported as the confound it is (layers vs seats), not attributed.
+  2. Prediction C (FINAL <= 1000) now tests "two seat rows + M9", not seats alone. If P11 routes, the channel hypothesis is not separated from the layer change. I will say so in the verdict.
+  
+  Next: bind verdict, final gate (PASS line quoted), check how kit_wave passes the three flags to gen on this rt, read P11's config.mk at gen and stop if it is not M9. Nothing launched yet.
