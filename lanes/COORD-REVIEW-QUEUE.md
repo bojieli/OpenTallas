@@ -188319,3 +188319,47 @@ Next reading: GRT-0021 (expect M9) + final overflow table + AUTO-GEOM r2r count 
   WHERE: channel_v [2125, 2135, 1207.5] and col_v [2120, 1232.5] sit at the same east-edge location in both runs - the 91.1 um gap between pvg2_p0 (kv3_pv_pair 380.16 x 190.08 at 1684.416, 1019.52; east face x 2064.58, top y 1209.6) and the core edge at 2155.68. The pdram lever cannot reach it, so v6 also has an east-face edge channel, the same class KV-PV-REBUILD found on other types. channel_h moved with pdram_3 (baseline just above its top, P11 just below its bottom) and eased only 6%.
   Pending: P12 AUTO-GEOM, the clean single-variable comparison (registered: P11 channel metrics lower than P12's), then GRT.
 - 2026-12-16 20:12 PST DONE 20:12 hourly: 641 any / 507 current (+5 / +6 vs 19:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+## Addendum 2b — three-way rt comparison: nothing in the run-time flow differs (2026-12-17 ~04:20 UTC)
+COORD asked for this before the result rather than after. `rt/current` has moved three times since both column specs
+were written, so the declared `tools_sha 54470e3aba98` is no longer what every stage reads. Trees compared in full,
+no `head`/`tail` caps: **A = 54470e3aba98** (declared), **B = a315866a827d**, **C = b1d7598e6980** (`rt/current`
+now). File counts 22,424 / 22,456 / 22,458.
+**Every file that can touch placement, CTS or global routing is IDENTICAL across all three:**
+| file / subtree | digest (same in A, B, C) |
+|---|---|
+| `physical/common_flow` (whole subtree) | d33e7dab5d1a |
+| `physical/common_flow/stack13` | ced11340bf21 |
+| `physical/common_flow/stack14` | 780c6e4acb10 |
+| `die_plan/cons_grt_pre.tcl` | 09630560e926 |
+| `die_plan/cons_gpl_pre.tcl` | 55f999628233 |
+| `die_plan/cons_midflop.tcl` | 9026c2be4a27 |
+| `clk/cts.tcl` / `clk/bench_cts.py` | 9202f6b493b2 / 380b666e6d03 |
+| `autopilot/rst_spread_placed.py` / `_calib.py` | 60377b6bdb58 / bad490f5cbe7 |
+| `die_plan/rows_s81_stack.py` | 8666460e1ba9 |
+| `common_flow/failfast_rules.py` | 65037e0cdf6b |
+| `die_plan/gen.py`, `kit_contract.py`, `merged_landing_check.py`; `autopilot/stage1_fast.py`, `kit_resume.py` | all identical |
+**Five files differ (A vs B/C). None is in the kit's run-time flow:**
+- `die_plan/gen_phys.py` c2303e00aa1e -> 0a1618e7f0af — runs at **kit generation**. Both column kits were generated
+  and read M9 in `config.mk` before C existed, so a later generator cannot retroactively alter them.
+- `die_plan/ft_channel_route.py` 413bacecb2ad -> 87ed3e312d5f — a **plan-editing** tool (FABLE-CLOSURE-STRATEGY
+  lever 5): "re-slot N<->S ft slots over the vertical channels of a type by track capacity. Cores, outlines, windows,
+  pins and RTL never change." Referenced only by its own tests, `plan_prov.py` and `station_rule.py` — **no tcl hook
+  and no `run_kit.sh` reference**, so a running kit never calls it. (It is listed in `.flow_blobs.json`; even if the
+  per-stage refresh stages the file, nothing in the flow invokes it.)
+- `die_plan/odb_short_scan.py` 32da3dfdd327 -> 3116eb29e678 — the **post-route** short scan; acts after routing and
+  cannot affect a GRT reading.
+- `autopilot/routed_tier.py` d48ef7bdd7d1 -> 212499d92209 — tier/count classification, not the flow.
+- `autopilot/kit_wave.py` d852b4ec96e5 -> 5bc9498ba4ff — orchestration (`run-item` driving), not the EDA flow.
+Paths in only one tree: four `.pytest_cache/*` files in A; in C `test_watchdog_stopped_script_130.py`,
+`test_live_lanes_timeonly_1217.py`, `adv_band_seat_anchor.py`, `band_pin_refresh.py`, `plan_prov.py` — tests and
+plan-time tools.
+**Conclusion: the rt moves cannot change the layer, the placement, the clock tree or the global route under these two
+runs.** The confound is ruled out a second time, now across three trees rather than two.
+**Method note, because the first attempt was wrong.** My initial three-way diff piped md5sum output sorted with
+`sort -k2` into `comm`, which is not a valid sort for it; `comm` warned "input is not in sorted order" and its
+526 / 531 / 9 path counts are void. The table above is built from per-file `md5sum` comparisons and path-sorted
+manifests instead. Those earlier counts should not be quoted by anyone.
+**Per-run tree witness** (the second half of COORD's request) is still owed and will be taken from the runs, not the
+specs: both specs declare `tools_sha 54470e3aba9884887da9ef3aa407bbb21fca7c11`, and after three promotions that is
+now the least reliable field in the record.
+- 2026-12-16 20:13 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-16T13:30:03-08:00; HEAD: to-run 27, done 29, real 0 13, real>0 11 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 5; QC: to-run 160, done 163, real 0 36, real>0 102 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555', 'sle_su_l1__cl5ea486db', 'slw_su_l0__cl1e5219ea', 'slw_su_l1__clcc9d0155', 'slw_hc1__cl68f9248e__cle683a076', 'slw_su_l1__cla2a78701', 'slw_fe_v1__clfe325744__cldb4efe33', 'sle_su_l1__clc6d66f5b'], failed 25
