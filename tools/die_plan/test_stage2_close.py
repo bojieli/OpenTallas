@@ -1134,7 +1134,8 @@ def _empty_setup_outputs(ins):
     (ins / "hold_eco_internal_cells.tsv").write_text("capture\tstage\tname\tx_um\ty_um\torient\n")
     (ins / "setup_repair.tsv").write_text("inst\tchange\tmaster_before\tmaster_after\tvt_before\tvt_after\n")
     return ("OT_HEI inserted 0 new, 0 resized, 0 moved cells by setup repair (0 of them changed VT), "
-            "removed 4127496 filler cells (setup_repair_insert)\nDRV check_placement OK\n")
+            "removed 4127496 filler cells (setup_repair_insert)\n"
+            "OT_SETUPREP placement and connectivity unchanged\nDRV check_placement OK\n")
 
 
 def test_empty_setup_needs_consistent_reports(tmp_path):
@@ -1142,6 +1143,7 @@ def test_empty_setup_needs_consistent_reports(tmp_path):
     assert HR.empty_setup_repair(tmp_path, log)
     assert not HR.empty_setup_repair(tmp_path, "")
     assert not HR.empty_setup_repair(tmp_path, log + log)
+    assert not HR.empty_setup_repair(tmp_path, log.replace("OT_SETUPREP placement and connectivity unchanged", ""))
     assert not HR.empty_setup_repair(tmp_path, log.replace("0 moved", "1 moved"))
     for f, change in (("setup_repair.tsv", "buf1\tREMOVED"), ("hold_eco_internal_cells.tsv", "setup\t0\tu1")):
         path = tmp_path / f
@@ -1196,3 +1198,50 @@ def test_empty_setup_refused_before_route_and_closer_tries_clock(tmp_path, monke
     assert next_step["step"] == "clock"
     assert record["final_base"] == str(base) and odb.read_bytes() == b"original filled database"
     assert not (out / "i0_setup/eco/INSERTED.json").exists()
+
+
+def test_empty_setup_pure_pin_swap_still_routes(tmp_path):
+    """Two nets trade pins on the same gate. Neither cell manifest has any rows."""
+    tcl = HERE / "post_route_drv/setup_repair_insert.tcl"
+    text = tcl.read_text()
+    check = text[text.index("if {$k == 0 && $before eq $after"):]
+    script = tmp_path / "pins.tcl"
+    script.write_text("""
+namespace eval ::s2s { proc __test_only {} {} }
+source [lindex $argv 0]
+proc blk {op} { return {n1 n2} }
+proc net {id op} {
+    switch $op {
+        getName { return $id }
+        getITerms { return $::pin($id) }
+        getBTerms { return {} }
+    }
+}
+proc term {name op} {
+    switch $op {
+        getInst { return gate }
+        getMTerm { return $name }
+        getName { return $name }
+    }
+}
+foreach n {n1 n2} { interp alias {} $n {} net $n }
+foreach p {A B gate} { interp alias {} $p {} term $p }
+set blk blk
+set before {gate {NAND 20 30 R0}}
+set after $before
+set k 0
+set pin(n1) A
+set pin(n2) B
+set s2s_have_wiring 1
+set s2s_wiring [::s2s::wiring $blk]
+switch [lindex $argv 1] {
+    swap { set pin(n1) B; set pin(n2) A }
+    missing { rename n2 {} }
+    flip { set after {gate {NAND 20 30 MX}} }
+}
+""" + check)
+    marker = "OT_SETUPREP placement and connectivity unchanged"
+    log = _empty_setup_outputs(tmp_path)
+    for mode in ("unchanged", "swap", "missing", "flip"):
+        proof = subprocess.check_output(["tclsh", script, tcl, mode], text=True).strip()
+        assert HR.empty_setup_repair(tmp_path, log.replace(marker, proof)) == (mode == "unchanged")

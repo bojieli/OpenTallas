@@ -510,6 +510,8 @@ def broken_nets(log):
 
 def empty_setup_repair(ins, log):
     """Require both setup manifests and the explicit zero-edit report before refusing a route."""
+    if log.splitlines().count("OT_SETUPREP placement and connectivity unchanged") != 1:
+        return False
     zeros = "OT_HEI inserted 0 new, 0 resized, 0 moved cells by setup repair (0 of them changed VT),"
     reports = [ln for ln in log.splitlines() if ln.startswith("OT_HEI inserted ")]
     if len(reports) != 1 or not reports[0].startswith(zeros):
