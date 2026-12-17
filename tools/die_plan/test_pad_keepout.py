@@ -398,7 +398,21 @@ NOFILE_SESSIONS = ("closure_loop/hold_eco.tcl", "die_plan/eco2/eco2_session.tcl"
 
 def _nofile_proc(src):
     i = src.index("proc ot_pad_eco_nofile {step tag} {")
-    return src[i:src.index("\n}\n", i) + 3]
+    j = src.index("proc ot_pad_eco_file_ok {} {")                 # review-177 M1: the version gate, the same text in every session
+    return src[i:src.index("\n}\n", i) + 3] + src[j:src.index("\n}\n", j) + 3]
+
+
+def test_m1_every_session_accepts_pad_keepout_tcl_only_at_version_2():
+    """review-177 M1: each session's loader skips an older pad_keepout.tcl (no ::ot_pad_keepout_version >= 2) and every begin / end
+    decision goes through ot_pad_eco_file_ok, never through the mere presence of a proc name"""
+    assert "set ::ot_pad_keepout_version 2" in TCL.read_text()
+    assert "ot_pad_keepout_version" not in (HERE / "fixtures" / "pad_keepout" / "pad_keepout_pr168.tcl").read_text()
+    for p in NOFILE_SESSIONS:
+        src = (HERE.parent / p).read_text()
+        assert "unset -nocomplain ::ot_pad_keepout_version; source $c" in src, p
+        assert "$::ot_pad_keepout_version >= 2} break" in src, p
+        assert "[info procs ot_pad_eco_begin]]} {" not in src and "[info procs ot_pad_eco_end]]} {" not in src, p
+        assert "info procs ot_pad_eco_$step" not in src, p
 
 
 def test_n3_the_fail_closed_fallback_is_one_proc_in_every_session():

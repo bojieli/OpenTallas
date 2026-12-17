@@ -23,6 +23,9 @@ def _env(monkeypatch, mounts=""):
     monkeypatch.setattr(G, "counted_db_refusal", lambda t, *a, **k: None)      # fail-closed on a missing list; the rule has its own tests
     monkeypatch.setattr(G, "_sudo_find", lambda args, timeout: subprocess.CompletedProcess(["sudo"], 1, "", "sudo: a password is required"))   # no sudo unless a test says so
     G._KIT_HIT.clear()
+    # FLEET-FIX 12-17: _age() ages the fixture with os.utime, which moves the ctime to now, and the 15 min recent-write rule tests ctime too: the fixture is "idle" only if the
+    # guard's clock has moved on (the G.CLOCK seam; the kit-scope rule keeps its own clock, so what these tests check about it is unchanged)
+    monkeypatch.setattr(G, "CLOCK", lambda: time.time() + 2 * 86400)
 
 
 def _age(root, t=OLD):
@@ -221,6 +224,7 @@ def test_recent_file_inside_the_target_only(tmp_path, monkeypatch):
     assert G.kit_scope_refusal(str(run), nobody(), mounts="") is None
     seen(monkeypatch, run / "results")
     assert G.kit_scope_refusal(str(run), mounts="") is None
+    monkeypatch.setattr(G, "CLOCK", time.time)                                # the real clock: the file written above is fresh
     assert "written in the last" in (G.recent_write_refusal(str(run)) or "")   # still refused, by the existing rule
 
 
@@ -471,6 +475,7 @@ def test_unreadable_dir_readable_via_sudo_continues(tmp_path, monkeypatch):
     try:
         why = G.kit_scope_refusal(str(run), nobody(), mounts="")              # a recent file found only by the root walk refuses
         assert why and "was written in the last" in why and "locked/data.log" in why
+        monkeypatch.setattr(G, "CLOCK", time.time)                            # the real clock: data.log was written just now
         assert "written in the last" in (G.recent_write_refusal(str(k / "s2close")) or "")
     finally:
         locked.chmod(0o755)

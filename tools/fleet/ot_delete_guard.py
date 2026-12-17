@@ -1082,6 +1082,14 @@ def container_mount_text(timeout=None):
 
 SEALED_MARKERS = (".fork.json", "sealed.json", "SHA256SUMS")      # a tree root (or any ancestor below the lane dir) holding one is a sealed source / reference tree
 RECENT_MIN = float(os.environ.get("OT_GUARD_RECENT_MIN", "15"))
+RECENT_CTIME = os.environ.get("OT_GUARD_RECENT_CTIME", "1") != "0"      # FLEET-FIX 12-17: the recent-write scan tests ctime as well as mtime
+# The copied-data window (a ctime move that is NOT a plain write: cp -p / cp -a / rsync -a / tar x / hard-link restore / chmod / rename, i.e. ctime more than
+# RECENT_CTIME_SKEW_S AHEAD of mtime) is wider than the mtime window: three hourly sweep cycles (PR-REVIEW-175 round 2).  A plain write moves ctime together with
+# mtime, so it is idle after RECENT_MIN as before.  Beyond the window only a lease / .ot-keep-until protects copied data.  OT_GUARD_RECENT_CTIME_MIN overrides;
+# never narrower than the mtime window.
+RECENT_CTIME_MIN = float(os.environ.get("OT_GUARD_RECENT_CTIME_MIN", "180"))
+RECENT_CTIME_SKEW_S = float(os.environ.get("OT_GUARD_RECENT_CTIME_SKEW_S", "60"))      # ctime this far ahead of mtime = not a plain write
+CLOCK = time.time        # the guard's "now"; a test seam (tests age fixtures by moving this, not by touching ctime, which os.utime cannot set back)
 
 
 SEALED_FILES = (
@@ -1162,8 +1170,15 @@ def run_find(args, cap, ev):
     return None, "%s; sudo -n find rc %s: %s; unreadable: %s" % (first, r2.returncode, (e2[0] if e2 else "no stderr")[:200], "; ".join(ev["sudo"][args[0]]))
 
 
+def recent_guard_mode():
+    """the recent-write rule as configured (recorded in every ot-sweep summary row): both times, or the former mtime-only rule"""
+    return "mtime+ctime" if RECENT_CTIME else "mtime-only"
+
+
 def recent_write_refusal(t, minutes=None, timeout=None):
-    """blind-spot insurance (not an age rule): a file under t written in the last 15 min means a job we mis-see is still writing; an idle dir passes after 15 min.
+    """blind-spot insurance (not an age rule): a file under t written in the last 15 min (mtime) means a job we mis-see is still writing; an idle dir passes after 15 min.
+    FLEET-FIX 12-17: a file whose ctime moved without a plain write (ctime more than 60 s ahead of mtime: copy, restore, link, chmod, rename) is refused for 180 min.
+    A plain write is NOT covered for 180 min: its ctime moves with its mtime.
     DELETE-SAFETY 12-06: the scan had a 60 s cap and a scan that hit it read as "idle", so exactly the large trees (the ones a loaded host cannot walk in 60 s)
     lost this check.  Now the cap is OT_GUARD_RECENT_SCAN_S (900 s; the delete walks the same tree anyway) and a scan that does not finish REFUSES this pass.
     DISK-EPYC10 12-16: the same single walk also lists every .ot-keep-until below t; a valid one (same cap and floor as keep_marker_refusal) refuses t.
@@ -1182,7 +1197,19 @@ def recent_write_refusal(t, minutes=None, timeout=None):
     if want_marks:
         args += ["(", "-name", KEEP_MARK, "-type", "f", "-printf", "K%p\\0", ")"]
     if mins > 0:
-        args += ([","] if want_marks else []) + ["(", "-mmin", "-%g" % mins, "-printf", "R%p\\0", "-quit", ")"]
+        # FLEET-FIX 12-17 (SIGN-QC-HEAD-R2 handoff_stage2_freeze / mdrc_i12 deleted by ot-sweep 05:08Z): mtime alone is blind to data that was COPIED or
+        # RESTORED with its original mtimes (cp -p, rsync -a, tar x, hard-link restores): nothing "written in the last 15 min" by mtime, yet the copy is
+        # brand new.  ctime moves on every copy, link creation, chmod and rename and cannot be set by the copier.  But a plain write moves ctime WITH mtime,
+        # so "ctime in the last 180 min" alone would refuse every write for 180 min (measured +5/+20/+60/+170 refused: PR-REVIEW-175 round 2).  The rule is:
+        #   R  mtime within `mins`                                                 (a job we mis-see is still writing; idle after 15 min)
+        #   C  ctime within the copy window AND ctime more than RECENT_CTIME_SKEW_S ahead of mtime   (the copy / restore / link / chmod / rename class)
+        # find lists the ctime-fresh candidates with both times; the skew test is made here (find cannot compare a file's two times).
+        # OT_GUARD_RECENT_CTIME=0 restores the mtime-only test (tests, emergencies).
+        now_c = int(CLOCK())
+        expr = ["(", "-newermt", "@%d" % (now_c - int(mins * 60)), "-printf", "R%p\\0", "-quit", ")"]
+        if RECENT_CTIME:
+            expr += ["-o", "(", "-newerct", "@%d" % (now_c - int(max(mins, RECENT_CTIME_MIN) * 60)), "-printf", "C%T@ %C@ %p\\0", ")"]
+        args += ([","] if want_marks else []) + ["("] + expr + [")"]
     r, err = run_find(args, cap, ev)
     if err:
         ev["secs"] = round(time.time() - t0, 1)
@@ -1192,10 +1219,17 @@ def recent_write_refusal(t, minutes=None, timeout=None):
                 return "keep-marker scan did not finish in %g s: cannot tell whether a %s below holds it (retried next pass)" % (cap, KEEP_MARK)
             return "recent-write scan did not finish in %g s: cannot tell whether a job still writes here (retried next pass)" % cap
         return "%s could not read the whole tree (%s): cannot tell whether a job still writes here" % (what, err)
-    hit, now = "", time.time()
+    hit, now, copied = "", time.time(), ""
     for rec in r.stdout.split("\0"):
         if rec.startswith("R") and not hit:
             hit = rec[1:]
+        elif rec.startswith("C") and not copied:
+            try:
+                mt, ct, path = rec[1:].split(" ", 2)
+                if float(ct) - float(mt) > RECENT_CTIME_SKEW_S:
+                    copied = "%s (ctime %.0f s ahead of mtime)" % (path, float(ct) - float(mt))
+            except ValueError:
+                pass
         elif rec.startswith("K"):
             d = os.path.dirname(rec[1:])
             if d.rstrip("/") == t.rstrip("/") or is_lane_root(d):
@@ -1205,9 +1239,11 @@ def recent_write_refusal(t, minutes=None, timeout=None):
             if km:
                 ev.update(result="keep-marker", secs=round(time.time() - t0, 1))
                 return km
-    ev.update(result="hit" if hit else "none", secs=round(time.time() - t0, 1))
+    ev.update(result="hit" if (hit or copied) else "none", secs=round(time.time() - t0, 1))
     if hit and mins > 0:
         return "written in the last %g min: %s" % (mins, hit[:200])
+    if copied and mins > 0:
+        return "copied, restored or relinked in the last %g min (ctime ahead of mtime: cp -a / rsync -a / tar x / link / chmod / rename): %s" % (max(mins, RECENT_CTIME_MIN), copied[:200])
     return None
 
 

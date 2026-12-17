@@ -690,8 +690,41 @@ def eco_once(kit, base, name, so, out, threads, plan_file, insert_tcl=None, resu
     if sign_image:                                  # the ECO's own sign-off uses the image the driver signs with (the re-measure does too)
         cmd += ["--sign-image", sign_image]
     rc = sh(cmd, str(out) + ".log")
-    res = json.loads((out / "RESULT.json").read_text()) if (out / "RESULT.json").is_file() else {}
-    return rc, res
+    return read_step_result(out, rc)
+
+
+def read_step_result(out, rc):
+    """-> (rc, res) of one ECO step from OUT/RESULT.json.  STAGE2-RESULT 12-17 (t12le, epyc8): a RESULT.json left at 0 bytes by the 12-14
+    i2_clock step made every later start of this driver die in json.loads (JSONDecodeError: 61 of 64 restarts 12-14 22:13 .. 12-17 01:37),
+    and each restart re-ran the first sign-off.  An empty or unparsable (or non-object) RESULT.json is now a FAILED STEP with its reason:
+    the file is renamed RESULT.json.bad.<epoch> (kept as evidence, never read again) and the loop's failed-step policy goes on (rc 3 when
+    the runner itself said 0 / 1).  No RESULT.json at all keeps the old meaning (res {}, the runner's rc decides)."""
+    f = Path(out) / "RESULT.json"
+    if not f.is_file():
+        return rc, {}
+    try:
+        raw = f.read_bytes()
+    except OSError as e:
+        raw, err = None, e
+    else:
+        try:
+            res = json.loads(raw)
+            if isinstance(res, dict):
+                return rc, res
+            err = ValueError("RESULT.json is a %s, not an object" % type(res).__name__)
+        except ValueError as e:
+            err = e
+    bad = f.with_name("RESULT.json.bad.%d" % time.time_ns())
+    try:
+        os.replace(f, bad)
+        where = "renamed to %s" % bad.name
+    except OSError as e:
+        where = "could not be renamed (%s)" % type(e).__name__
+    why = "step RESULT.json %s (%s bytes, %s: %s); %s: the step is FAILED" % (
+        "empty" if raw == b"" else "unreadable" if raw is None else "unparsable", "?" if raw is None else len(raw),
+        type(err).__name__, str(err)[:120], where)
+    print("S2CLOSE " + why, flush=True)
+    return (3 if rc in (0, 1) else rc), {"why": why, "result_json_bad": str(bad)}
 
 
 def stage_db(base):
@@ -1088,6 +1121,146 @@ def matching_signoff(kit, routed, given=None):
     return None
 
 
+# STAGE2-SO0 12-17 (t12le, epyc8: 68 first sign-offs in OUT/so0 in 64 restarts, which filled epyc9): matching_signoff() looks only in
+# KIT/signoff*/ (or --first-signoff), never in this driver's own OUT/so0, so every start signed off again.  OUT/so0 is now reused when the
+# inputs it was made from match the current ones BY SHA.  The record alone cannot say that: signoff.json "inputs" carries odb_sha256 but
+# the SDC only as a path ("sdc": ".../constraint.sdc", no sha), the image as {"tag", "id"}, "tool_commit" null, and liberty shas only for
+# the clock-endpoint models.  So the driver writes its own manifest, OUT/so0/S2_SO0_INPUTS.json, after a first sign-off that left the
+# timing tables and a trusted record, and reuses so0 only when every entry of it equals the current one.
+SO0_MANIFEST = "S2_SO0_INPUTS.json"
+SIGNOFF_SOURCE = None       # the directory signoff.signoff_bundle_sources() lists (None = the tree signoff.py lives in; tests point it at a copy)
+
+
+def _sha_or_none(p, memo={}):
+    p = Path(p)
+    if not p.is_file():
+        return None
+    st = p.stat()
+    k = (str(p), st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+    if k not in memo:
+        memo[k] = odb_sha256(p)
+    return memo[k]
+
+
+def image_id(image):
+    """the local docker image id of IMAGE (the sign-off image), or None when it cannot be read"""
+    if not image:
+        return None
+    try:
+        r = subprocess.run(["docker", "image", "inspect", "--format", "{{.Id}}", str(image)], capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if r.returncode != 0:
+        return None
+    return r.stdout.strip() or None
+
+
+def kit_libs(kit):
+    """the liberty files the kit's config.mk names inside the kit (/work/... -> KIT/...); platform libraries are in the image"""
+    import signoff as SO
+    cfg, kit = SO.kit_config(kit)
+    if cfg is None:
+        return []
+    out = set()
+    for tok in re.findall(r"(/work/\S+?\.lib(?:\.gz)?)\b", cfg.read_text(errors="replace")):
+        p = Path(kit) / tok[len("/work/"):]
+        if p.is_file():
+            out.add(p)
+    return sorted(out)
+
+
+def signoff_tool_shas(source=None):
+    """-> {bundle file: sha256} of the WHOLE sign-off tool the first sign-off runs: signoff.signoff_bundle_sources() (signoff.py and every
+    file it ships into the sign-off: route_bind.py, route_digest.py, route_geom.py, clock_family.tcl, the PG / bays bundles ...), so a change
+    to any of them forces a new first sign-off (#197 review B1: signoff.py alone let a changed route_bind.py reuse an old so0).  A bundle
+    that cannot be listed is recorded as such (the key then never matches a good manifest, so so0 is signed again)."""
+    import signoff as SO
+    try:
+        paths = SO.signoff_bundle_sources(source or SO.HERE, running=True)
+    except (ValueError, OSError) as e:
+        return {"<bundle>": "unlisted: %s" % e}
+    return {n: _sha_or_none(p) for n, p in sorted(paths.items())}
+
+
+def so0_inputs(kit, base, routed, image, name):
+    """-> the inputs a first sign-off is made from, each by sha256 (None = absent): the routed database, the SDC signoff_cmd passes
+    (KIT/constraint.sdc), the FF overlay and the routed SDC when present, the kit config.mk and every kit liberty it names, every file of
+    the sign-off tool bundle (signoff_tool_shas), and the sign image (tag and LOCAL id: the same tag with another id on another host means
+    another image, so a so0 made on one host is signed again on a host whose id differs); plus the fixed run settings (profile minimal,
+    margin policy nominal, corners tt,ff)"""
+    kit, base = Path(kit), Path(base)
+    sha = {"routed_db": _sha_or_none(routed), "sdc": _sha_or_none(kit / "constraint.sdc"), "ff_overlay_sdc": _sha_or_none(kit / "core_taps_ff.sdc"),
+           "routed_sdc": _sha_or_none(base / "6_final.sdc"), "config_mk": _sha_or_none(kit / "config.mk")}
+    sha.update({"tool:" + n: s for n, s in signoff_tool_shas(SIGNOFF_SOURCE).items()})
+    import signoff as SO
+    cfg, root = SO.kit_config(kit)
+    sha.update({"lib:" + str(p.relative_to(root)): _sha_or_none(p) for p in kit_libs(kit)})
+    sha["effective_config"] = _sha_or_none(cfg) if cfg else None
+    sha["spef"] = _sha_or_none(base / "6_final.spef")
+    for n in ("ft_ports.json", "sdc_lint.json", "core_taps_ff.sdc", "pins.json",
+              "core_latency.txt", "core_latency_ff.txt"):
+        sha["context:" + n] = _sha_or_none(kit / n if (kit / n).is_file() else root / n)
+    hooks = set(SO.KIT_TOOL_DEPENDENCIES)
+    hooks.update(dep for deps in SO.KIT_TOOL_DEPENDENCIES.values() for dep in deps)
+    for n in sorted(hooks | {"core_latency.json", "core_latency.txt", "core_latency_ff.txt", "kit_rtl_paths.json",
+                             "pins.json", "plan_pins.json", "record.json", "KITLESS.json", "NO_SDC.json"}):
+        sha["kit:" + n] = _sha_or_none(kit / n)
+    for view in sorted(set(SO.signed_hard_instances(kit).values())):
+        sha["child:" + view] = _sha_or_none(Path(view) / "signoff.json")
+    return {"schema": "opentallas.stage2_close.so0_inputs.v3", "nomcap": os.environ.get("OT_NOMCAP", "1"), "name": str(name), "profile": "minimal", "margin_policy": "nominal",
+            "corners": "tt,ff", "sign_image": image, "sign_image_id": image_id(image), "sha256": sha}
+
+
+def so0_outputs(so):
+    return {n: _sha_or_none(so / n) for n in ("signoff.json", "tt/ep_tt.tsv", "ff/ep_ff.tsv", "ff/ep_ff_reg.tsv")}
+
+
+def archive_so0(so):
+    # Separate each retry from prior attempts, including those killed between corners.
+    if so.is_symlink():
+        raise ValueError("refusing symlink sign-off directory %s" % so)
+    if so.exists():
+        so.rename(so.with_name("so0.previous.%d" % time.time_ns()))
+
+
+def so0_reuse(so, want):
+    """-> None when the first sign-off in SO may be reused for the inputs WANT, else why not (it is then signed again)"""
+    so = Path(so)
+    if so.is_symlink():
+        return "symlink sign-off directory"
+    mf = so / SO0_MANIFEST
+    if not mf.is_file():
+        return "no %s (a first sign-off that did not finish, or one from before this check): signed again" % SO0_MANIFEST
+    try:
+        have = json.loads(mf.read_text())
+    except (OSError, ValueError) as e:
+        return "%s unreadable (%s): signed again" % (SO0_MANIFEST, type(e).__name__)
+    if not isinstance(have, dict):
+        return "%s is not a record: signed again" % SO0_MANIFEST
+    outputs = have.pop("outputs", None)
+    if not want.get("sign_image_id") or "tool:<bundle>" in want["sha256"]:
+        return "unresolved sign-off image or bundle"
+    for k in sorted(set(want) | set(have)):
+        if k == "sha256":
+            continue
+        if have.get(k) != want.get(k):
+            return "%s changed (%s -> %s): signed again" % (k, have.get(k), want.get(k))
+    hs, ws = _d(have.get("sha256")), _d(want.get("sha256"))
+    for k in sorted(set(hs) | set(ws)):
+        if hs.get(k) != ws.get(k):
+            return "input %s changed by sha (%s -> %s): signed again" % (k, str(hs.get(k))[:12], str(ws.get(k))[:12])
+    if outputs != so0_outputs(so):
+        return "sign-off record or timing tables changed"
+    rec, gap = load_record(so)
+    if rec is None:
+        return "no trusted record (%s): signed again" % (gap or "no signoff.json")
+    if _d(rec.get("inputs")).get("odb_sha256") != ws.get("routed_db"):
+        return "the record names another database (inputs.odb_sha256 %s): signed again" % str(_d(rec.get("inputs")).get("odb_sha256"))[:12]
+    if not ((so / "tt" / "ep_tt.tsv").is_file() and (so / "ff" / "ep_ff.tsv").is_file()) or not read_signoff(so)[1]:
+        return "timing tables missing: signed again"
+    return None
+
+
 RESUME_AFTER = {"4_cts.odb": "grt", "5_1_grt.odb": "route", "3_place.odb": "cts"}
 LATER = {"4_cts.odb": ("5_", "6_"), "5_1_grt.odb": ("5_2", "5_3", "5_route", "6_"), "3_place.odb": ("4_", "5_", "6_")}
 
@@ -1207,7 +1380,13 @@ def run(a):
     found = matching_signoff(kit, routed0, a.first_signoff) if routed0.is_file() else None
     rec["first_signoff"] = str(found) if found else "fresh (no record of this database%s)" % (": --first-signoff is of another database" if a.first_signoff else "")
     so = found.resolve() if found else out / "so0"
-    if not found:
+    so0_want = so0_inputs(kit, base, routed0, a.sign_image, a.name) if not found else None
+    so0_why = so0_reuse(so, so0_want) if not found else None
+    if not found and so0_why is None:
+        rec["first_signoff"] = "reused %s: every input it recorded in %s matches by sha" % (so, SO0_MANIFEST)
+        print("S2CLOSE first sign-off reused: %s (inputs match by sha)" % so, flush=True)
+    elif not found:
+        rec["first_signoff_redo"] = so0_why
         n = stage_nomcap(kit)
         if n:
             print("S2CLOSE staged %d nomcap libraries the kit's config.mk reads but did not carry" % n, flush=True)
@@ -1215,12 +1394,33 @@ def run(a):
             if k:
                 print("S2CLOSE first sign-off stopped without an error (attempt %d of 3)" % k, flush=True)
                 wait_for_memory(64)
-            sh(HR.signoff_cmd(HERE.parent.parent, base, kit, a.name, so, a.sign_image), out / "so0.log",
-               env=dict(os.environ, OT_SIGNOFF_PROFILE="minimal"), cwd=str(HERE.parent.parent))
-            if signoff_error(out / "so0.log", so):
+            try:
+                archive_so0(so)
+            except (OSError, ValueError) as exc:
+                return finish(3, "cannot isolate previous sign-off: %s" % exc)
+            rc = sh(HR.signoff_cmd(HERE.parent.parent, base, kit, a.name, so, a.sign_image), out / "so0.log",
+                    env=dict(os.environ, OT_SIGNOFF_PROFILE="minimal"), cwd=str(HERE.parent.parent))
+            error = signoff_error(out / "so0.log", so)
+            if error:
+                return finish(3, "first sign-off error: %s" % error)
+            # signoff.py returns 1 for a completed NOT SIGNED verdict. ECO needs its tables.
+            if rc not in (0, 1):
+                continue
+            record, gap = load_record(so)
+            if gap or record is None:
+                continue
+            if _d(record.get("inputs")).get("odb_sha256") != so0_want["sha256"]["routed_db"]:
+                return finish(3, "first sign-off record names a different database")
+            outputs = so0_outputs(so)
+            if not outputs["ff/ep_ff.tsv"] or not (so / "ff/ep_ff.tsv").stat().st_size:
+                return finish(3, "first sign-off has no FF table")
+            if read_signoff(so)[1]:
+                manifest = dict(so0_want, outputs=outputs)
+                (so / SO0_MANIFEST).write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
                 break
-            if read_signoff(so)[1] and not load_record(so)[1]:  # #57 review: tables AND a trusted record; a record lost to a kill is run again
-                break
+        else:
+            if rc not in (0, 1) or read_signoff(so)[1]:
+                return finish(3, "first sign-off interrupted or incomplete (rc %s)" % rc)
     ff, tt = read_signoff(so)
     if not tt and not (kit / "constraint.sdc").is_file() and not (base / "6_final.sdc").is_file():
         # R34: a job dir without its constraint.sdc cannot be signed off: name the missing file (the result used to read "first null, final null")

@@ -119,6 +119,16 @@ proc ot_pad_halo {} {
 # ot_pad_eco_begin lays the keepout again (before the session's GRT / DRT); ot_pad_eco_end removes it (before its write_db).  Wanted
 # when the block carries OT_PAD_KEEPOUT_ROUTE (routed with the plan key pad_keepout); OT_PAD_ECO=1 forces it, OT_PAD_ECO=0 opts out.
 # A block routed without the keepout: both are no-ops (nothing listed, created or destroyed).
+# OT_PAD_ECO=0 MEANS TWO DIFFERENT THINGS (review-177 M2, measured on the fixture), depending on whether the session reached this file:
+#   - no usable pad_keepout.tcl (missing, or older than ::ot_pad_keepout_version 2): the session's ot_pad_eco_nofile removes the tagged
+#     keepouts AT BEGIN, so the re-route runs WITHOUT any keepout and may cross the pads (fixture: 8 pg / 4 tap hits);
+#   - this file present: ot_pad_eco_begin does nothing, so a db that came in holding tagged keepouts (hei_grt.odb resume) is re-routed WITH
+#     those stale keepouts still in place (fixture: 0 hits), and ot_pad_eco_end strips them before the write.
+#   Either way no output carries a tagged keepout.  Kept as is on purpose: the file-present form keeps the pads free, and it is the form
+#   the sessions take by default.  ot_pad_keepout_drop_tagged in ot_pad_eco_end is what keeps that output clean (pinned by a real route).
+# ::ot_pad_keepout_version: 2 = ot_pad_eco_end drops tagged leftovers when the keepout is not wanted (review-168 N3).  The ECO sessions
+# accept this file only at version >= 2 and treat an older copy (a kit's /work copy from #168) like a missing one (review-177 M1).
+set ::ot_pad_keepout_version 2
 proc ot_pad_keepout_drop_tagged {{tag eco}} {
   if {[info commands odb::dbIntProperty_find] eq ""} { return 0 }
   set n 0
