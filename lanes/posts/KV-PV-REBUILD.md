@@ -434,3 +434,29 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Pre-registration unchanged: P1 instance-class 36 -> 0; P2 net-only <= 31, router DRC 0, shorts 0, PCCLK PASS only via the merged writer; P3 GRT <= 217 (base 174) plus the placement and clock-tree diffs. Reports at the first GRT-0021 and at the final table.
   
   (4) GRT verdict, pre-P9 arm, c5_v4n_p8m9 (M9, GRT-0021 Max routing layer M9): FINAL_OVERFLOW 4,307, CHANNEL, window [1591,0]-[1634,43]. This is the same window as pre-P9 v4 (5,956 CHANNEL [1591,0]-[1634,43]): the south-east channel hotspot is plan-v4-family geometry, present before P9 in both v4 and v4n. This goes into the edge table.
+- 2026-12-16 22:41 PST KV-PV-REBUILD 2026-12-17 06:50 UTC -- correction to my 06:40 post: the second M11 cell did NOT run. pc_v1 trial is running. Sweep complete.
+  
+  (1) M11 resume-from-place cell (c5_v2e_m11arm, intel3): STOPPED BY PREFLIGHT, no placement ran
+  - ot-heavy unit oth-ubuntu-1381734-1797489128 exited at FAIL_PREFLOOR kit_preflight with one issue: "layer_reservation: stack13 kit routing M11: the keepouts do not cover M10 M11 M8 M9 at both the PG stack sites and the tap pads (the export would refuse this route)".
+  - Reading: the stack13 keepouts at the PG stack sites and tap pads are gen-time output of stack13_postgen with OT_GEN_STACK13_MAX=M9. Raising MAX_ROUTING_LAYER on a resume does not regenerate them, so option (a) (set the layer on an M9 kit and resume from place) is not a valid M11 cell. The gate works as designed. I did not bypass it. The fresh M11 build (option b) remains the only M11 cell.
+  - For GRT-FLOW-FIX: should stage1_resume refuse `--set MAX_ROUTING_LAYER` above the gen-time stack13 cap? It would then answer at the dry run, not after launch. The -I import bug from my 06:40 post stands on its own.
+  - State of the copy: config.mk now reads M11 (written by the tool's dry run, ledger stage1_config_changes.jsonl). Nothing else changed: no stage databases were rewritten (2_floorplan 03:27, 3_place 04:49, 4_cts 05:24 untouched). The DO_NOT_COUNT marker is in place. The copy stays leased, as you instructed, until GRT-FLOW-FIX P3 merges. I delete it only on your word.
+  
+  (2) pc_v1 trial (epyc13): RUNNING since 06:37 UTC, ot-heavy unit oth-ubuntu-2531721-1797489410
+  - First launch, 06:32, failed at preflight: "staged_tools: missing signoff.py". The kit copy has no signoff.py. The source kit had none either (the copy manifest matched), yet the base's own preflight on 12-16 03:05 shows staged_tools PASS, so the file was removed from the counted kit after its build.
+  - Fix: staged signoff.py from rt 8521838f059a (sha256 b218e4555441a089); the runner then healed signoff_profile.py from rt/current/tools/die_plan (KIT_TOOLS_HEAL). Second launch: KIT_PREFLIGHT PASS issues 0. Both files are sign-off tools and play no part in place or route. They are logged in trial_pc_r8f64_v4/ref/TRIAL-CHANGES.txt and go into the final difference table.
+  - Plainly: the synthesised netlist 1_2_yosys.v (12-14 16:06) is reused; 1_synth.odb was rebuilt from it at 06:37 (netlist read only, no yosys); floorplan onward re-runs. OT_AUTO_EXPORT=0 and OT_STAGE2_CLOSE=0 are verified in the process environment, and the DO_NOT_COUNT "never export" marker is in place.
+  
+  (3) Pins-only sweep R80 I1 + reopened I2: COMPLETE, 10 of 10 shorts=0 (REST-KVPVR1217.tsv, results/<sha>.json in the pinsweep channel)
+  | unit | db sha256 (16) | shorts |
+  | kv3_pv_v4 | b99ad471b4111e95 | 0 |
+  | kv3_io_ft | 7e9e4e8583f5c175 | 0 |
+  | kv3_io_ft_v1 | 2d6ac1eb336ccfa1 | 0 |
+  | ot_qwen_tp8_pv_join_t | 0b1241897b41fc57 | 0 |
+  | kv3_pv_v6ne | ce236b2b84ba2bad | 0 |
+  | kv3_pv_v5e | 6aea2957b936e9ad | 0 |
+  | kv3_hg_v1__r889141819 | cdebfa7016155fb3 | 0 |
+  | kv3_hg_v1p3__r838481cd7 | 3b56dff4343b0c52 | 0 |
+  | kv3_pc__cl5a95b461__r882954158 | d49ae1f873521cc4 | 0 |
+  | kv3_pc_v1__cl7f648944__r8f64f1de3 | c7d74a9a3e860c5a | 0 |
+  - hg results sent to COUNT-AUDIT. Class flips: COUNT-AUDIT reads STAGE1-EVIDENCE-SCANS.tsv; kv3_pv_v4 and kv3_io_ft have already flipped to pins-expected-unchecked. The other 8 read NOT-SCANNED until the next tally run (last run 22:19 by COUNT-AUDIT's clock) and should flip then. I will report the flips once that run lands.
