@@ -328,3 +328,69 @@ The watcher sampled a kit mid-generation, before the STACK13 post-processing ste
 file now reads `export MAX_ROUTING_LAYER = M9`, `m8_grant.json.pre_stack14`, and the bays chain, the
 same as the other three. **No arm generated at M8.** The watcher's generated-state check is only
 valid against a kit whose generation has finished, and it did not test for that.
+
+## Addendum 5 — column A's GRT result, and the M9 usage figure that undercuts the layer story (2026-12-17 ~06:40 UTC)
+
+### The result
+
+`pv88891f20`, first M9 build (work dir `..._1216175748`, spec goal `grt`), staged view
+`7e01bc7b4397e747`, `MAX_ROUTING_LAYER = M9`:
+
+* router's own layer line: `[INFO GRT-0021] Max routing layer: M9`, and
+  `OT_GRT_LAYERS: odb signal range = config M2-M9 (no change)` — the router did route to M9;
+* **overflow 0**, on two independent lines:
+  * `[INFO GRT-9131] OT layer overflow final: total 0 :: M2 ovf 0 … M9 ovf 0`
+  * `[INFO GRT-0096] Final congestion report` — Max H / Max V / Total Congestion `0 / 0 / 0` on every
+    layer and on the Total row;
+* `5_1_grt.odb` written 04:25:49, 701,759,905 B, sha1 `fddd85fdfb27f4ab862e`;
+* global routing runtime 00:04:39, total wirelength 8,837,418 um, routed nets 155,135.
+
+Neither figure comes from a `congestion-N.rpt`, so the 10,000-per-direction cap is not involved.
+
+### The usage table, which is the part that matters for the 166 columns
+
+| layer | resource | demand | usage |
+|---|---|---|---|
+| M2 | 22,537,104 | 4,073,808 | 18.08% |
+| M3 | 25,603,017 | 3,434,218 | 13.41% |
+| M4 | 26,030,551 | 3,254,648 | 12.50% |
+| M5 | 22,362,932 | 1,242,588 | 5.56% |
+| M6 | 18,218,193 | 1,641,113 | 9.01% |
+| M7 | 27,753,127 | 736,327 | 2.65% |
+| M8 | 27,694,067 | 582,631 | **2.10%** |
+| M9 | 27,595,468 | 86,645 | **0.31%** |
+| Total | 197,794,459 | 15,051,978 | 7.61% |
+
+**The router used M9 for 0.31% of its capacity and M8 for 2.10%.** The overflow went from 472 to 0
+while the two top signal layers carried almost nothing. Whatever closed this column, the extra layer
+is not a plausible mechanism for most of it: there is no congestion relief worth 472 markers hiding
+in 86,645 units of demand on a 27.6M-unit layer. Design area 854,956 um2 at 49% utilization.
+
+This is consistent with the Addendum 4 finding that A and B differ by view vintage, and it means the
+honest reading of A is **"M9 fresh build on the 1129 view set closed at 0 overflow, with M9 barely
+used"** — not "M9 fixed it". A cell that routes with M9 at 0.31% usage is evidence *against* the
+layer being the lever, and the four arms (same view, same config, four different units) are the test
+that can separate the two, since they hold the view fixed.
+
+### Status of the three later builds, recorded before their results exist
+
+* `pv88891f20` route build, work dir `..._1216212052`, spec `..._1216212150` with `goal=route`,
+  `resume_from` the GRT attempt and `latest_start: place`. **It re-ran synthesis** (`1_synth.odb`
+  05:44:36), so it is a third full build, not a route-only resume; `3_place.odb` reproduces the first
+  build's size byte for byte (275,404,557 B), as do `1_synth.odb` and `3_3_place_gp.odb`. Staged view
+  `7e01bc7b4397e747`, `MAX_ROUTING_LAYER = M9` — identical input to the first build. In CTS at
+  06:36.
+* `pvb22875c0`, work dir `..._1216214606`, in global placement at 06:36.
+* The four arms, all in floorplan at 06:36.
+
+All six live work dirs carry a `.ot-keep-until` marker and a real 72 h `ot_lease.py` lease
+(RELAUNCH-ALL, expiring 2026-12-20 06:37-06:38), since a marker alone is honoured only to
+`mtime + 48 h`.
+
+### Watcher correction
+
+The two watchers I had on the columns were pointed at `..._1216175748` and `..._1216180001`. Both
+runs created **new** work dirs when they resumed (`..._1216212052`, `..._1216214606`), so both
+watchers were watching paths nothing would ever write to again, and neither would have reported the
+absence. Replaced with one watcher over the live dirs, regression-tested: it finds both, with their
+containers identified by mounted kit path rather than by name.

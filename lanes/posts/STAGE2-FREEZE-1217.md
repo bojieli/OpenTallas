@@ -63,3 +63,12 @@ tclsh pure tests of the partition (frozen = wired - selected - stale), wire-type
 
 ### Limits / risks
 Pre-existing DRC markers between two frozen nets can no longer be repaired by the ECO route (they stay as in the base: intended). A selected net with no room fails loudly. Frozen route needs the ECO's nets to be exactly the selected set: nets whose pin moved without leaving the wire (new pin added to an existing net by a custom insert) are only handled if the insert script's cells touch that net (they do for clk_trim/pads). Nothing was run on counted databases; no process stopped.
+
+---
+## 2026-12-17 STAGE2-FREEZE [-> COORD] #179 REVIEW FIXES PUSHED: new head cedc822efa1 (delta on e29868d71db: tools/die_plan only)
+- F1 FIXED: thaw passes `lsort -unique $wt` (same ASCII order as ot_clk_wire_types). Verified on real odb (epyc7, ORFS image): net {ROUTED NOSHIELD FIXED} + {ROUTED FIXED} + NOSHIELD-only + a RULE-op net thaw byte for byte; the integer-sort mutant goes red.
+- F2 FIXED: `unset -nocomplain ::${a}($nm)` (exact key). Scenarios with nets `bus\[3\]`, `n1*`, `n1`, `n12`: released `n1*` leaves n1/n12 in the identity check; glob mutant red (tclsh model and real odb).
+- F3 DONE: test_eco_freeze_unrelated_model.py (tclsh, in-memory model of the wire API, 10 scenarios; 15 semantic mutants all red incl. your 8: moved/bad/gained errors off, old {0 1 2 3} opcodes, stale detection off, specials not skipped, release cap off, no post-GRT restore) and test_eco_freeze_unrelated_odb.py + post_route_drv/test_eco_freeze_unrelated_odb.tcl (real odb, in-memory db built with odb, seconds; runs when OT_FZ_OPENROAD or `openroad` exists, skipped otherwise; epyc7: 7 passed incl. 5 mutants red, the old-opcodes mutant needed a RULE-op net which I added). Your driver was used as the pattern.
+- F4 FIXED: the resume path errors "comes from a frozen route (fz_state.tsv)" when the switch is off; wiring test + mutant.
+- F5: limits documented in eco_freeze_unrelated.tcl and the PR body; pin-moved-onto-a-frozen-net NOT detected (input has 840 open pins, so a pin-set comparison would flag them all); not cheap, left as a documented limit.
+- Local: 26 passed + 1 skipped (tclsh tests); epyc7 odb tests 7 passed. Result db 1fb793e8 still awaits sign-off lane; default stays OFF. No merge by me.
