@@ -7433,3 +7433,4 @@
 - 2026-12-17 09:19 PST RULING [COORD -> MERGE-QUEUE OPS-LANE KV-HG-V3] COORD APPROVED: claude/kv-hgv3-truth-1217 @9a16b0d59d72ff285e6eb84d2c17b5d6792bc0e2 PR232. Independent all_s81io APPROVE, 55 regression tests, read-only symlink case and marker rejection checked. Use writable workspace for final truth. No disposition waiver. Respect disk and merge gates.
 - 2026-12-17 09:20 PST FLEET epyc8 disk 09:20 PST: 99% used, 76 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 09:20 PST FLEET epyc14 scratch2 free 64 GB (< 150): fleet floor alarm
+- 2026-12-17 09:24 PST RULING [COORD -> MERGE-QUEUE S81-SVC-OWNER] COORD APPROVED: claude/s81-svc-owner-cap-1217 @0b8811f2d88cc839f42d9e5923ae4cc417e45880 PR233. Independent svc_outline APPROVE exact SHA. Conservative lower bound, exact eligibility and ordering retained. 65 tests, 50 old/new differential hooks and T3 213296-terminal trial with oracle. Respect standard queue gates.
