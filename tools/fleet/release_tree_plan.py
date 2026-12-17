@@ -1438,7 +1438,14 @@ def repo_lef_shapes(path, module=None):
     return _LEF_SHAPES[k]
 
 
-def plan_designs(P, plan_dir, read=None):
+COMMITTED_POR_RE = re.compile(r'_por_[0-9a-f]{12}\.json(\.gz)?$|_launch_[0-9a-f]{12}\.json(\.gz)?$')   # the PLAN-PIN artefact names (#88)
+
+
+class UnreadablePinsError(RuntimeError):
+    """a design id that depends on a pins table was asked for while that table is not readable"""
+
+
+def plan_designs(P, plan_dir, read=None, strict=False):
     """-> (designs {design id: {module, outline_um, pins_sha, pins_files, entries, instances, types, orients,
     strap_variants}}, rows {design id: canonical pin rows}).  design id = module when the module has one design,
     else module#<outline>/<pins sha>."""
@@ -1503,6 +1510,16 @@ def plan_designs(P, plan_dir, read=None):
     for (m, _, _) in groups: nmod[m] = nmod.get(m, 0) + 1
     D, R = {}, {}
     for (m, ol, ps), g in groups.items():
+        if strict and ps.startswith('file:') and nmod[m] > 1:
+            # COUNT-AUDIT-P0 12-17: an unreadable pins file used to rename the design to file-<12 hex of its NAME>, so the
+            # signed records of the 16-hex id no longer matched and 4 S81 cores silently left routed / signed (412 -> 407).
+            # strict (a plan committed as a *_por_<sha12>.json.gz artefact, whose pins tables MUST be committed beside it): when the
+            # id would depend on that file, the plan cannot be counted -- fail loudly, naming the files.  Not strict for HBM, whose
+            # pins tables are gone from every host by design and whose file-<name> ids are pinned by test_release_tree_designs.
+            raise UnreadablePinsError(
+                'plan_designs: %s has %d designs distinguished by their pins tables and %s cannot be read, so the design id would '
+                'fall back to file-<name hash> and orphan its signed records; commit the pins file(s) next to the plan' %
+                (m, nmod[m], sorted(g['pins_files'])))
         tag = ps if not ps.startswith('file:') else 'file-' + pins_sha({ps: ()})[:12]   # unreadable pins file: its name decides
         did = m if nmod[m] == 1 else '%s#%gx%g/%s' % (m, ol[0] / 1000 if ol else 0, ol[1] / 1000 if len(ol) > 1 else 0, tag)
         assert did not in D, did
@@ -2061,7 +2078,7 @@ def refresh(log=lambda *a: None, old=None):
                     ent['type_blocks'] = {k: b for k, b in type_blocks(P).items() if k not in hip}
                     ent['hard_cores'] = sorted({h.get('module') for v in T.values() for h in (v.get('hard_cores') or []) if h.get('module') and not is_mem_macro(h)})
                     ent['memory_macros'] = sorted({h.get('module') for v in T.values() for h in (v.get('hard_cores') or []) if h.get('module') and is_mem_macro(h)})
-                    ent['designs'], design_rows[d] = plan_designs(P, pj.parent)
+                    ent['designs'], design_rows[d] = plan_designs(P, pj.parent, strict=bool(COMMITTED_POR_RE.search(src)))
                     out = tmp / ('g0c_' + d.replace('/', '_'))
                     # RTP-PAR-1102 (FLOW-22): the five G0C checks run in parallel (sequential 12.8 min > the render
                     # unit's 600 s start timeout since 11-01 21:40, so the cache froze at a0f8f0ad60); materialization
