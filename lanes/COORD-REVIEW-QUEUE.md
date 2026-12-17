@@ -190054,3 +190054,4 @@ DEFECTS (add to list):
   D-b a private spec's run-item driver runs from rt/current unless created with --pin-flow-refresh, so PIN_RT/caller rt does not cover it -- same family as "PIN_RT does not reach ot-run stages" (CORRECTION 19).
 Scratch: attempts 1-2 dirs (armK 14G, armC 6.7G, armK2 13G, armC2 13G) + overlay rt 527M, quiescent, epyc7 scratch2 (real device, 1.19 TB free) -> ot-delete after the 15-min window; attempt-1 bound dirs last (source of K3/C3).
 - 2026-12-16 21:40 PST FLEET epyc8 disk 21:40 PST: 95% used, 427 GB free
+- 2026-12-16 21:40 PST FLEET epyc14 scratch2 free 135 GB (< 150): fleet floor alarm
