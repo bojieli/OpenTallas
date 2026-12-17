@@ -23,6 +23,7 @@ def seed_required_ledgers(coord):
     lanes.mkdir(parents=True, exist_ok=True)
     for name in hub_coord.REQUIRED_LEDGERS:
         if not (lanes / name).exists():
+            (lanes / name).parent.mkdir(parents=True, exist_ok=True)
             (lanes / name).write_text("# seeded by the test: %s\n" % name)
     return lanes
 
@@ -1007,7 +1008,7 @@ def test_counted_bytes_gone_row_through_the_real_publish_path(tmp_path):
     assert (lanes0 / "evidence" / "COUNTED-BYTES-GONE.tsv").read_text() == "die\tunit\tsha256\treason\n"            # created header-only
     seed_required_ledgers(tmp_path / "after")
     ev = tmp_path / "after" / "lanes" / "evidence"
-    ev.mkdir(parents=True)
+    ev.mkdir(parents=True, exist_ok=True)
     (ev / "COUNTED-BYTES-GONE.tsv").write_text("die\tunit\tsha256\treason\nKV\ta\t%s\tverified absent (test)\n" % sha)
     after, lanes1 = _publish(tmp_path / "after", [item("a", odb_sha256=sha)])
     a0, a1 = by_unit(before)["a"], by_unit(after)["a"]

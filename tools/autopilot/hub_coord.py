@@ -114,6 +114,11 @@ REQUIRED_LEDGERS = (
     "LEC-UNIT.tsv",                # the published header because it moves the number, so their absence
     "PCCLK-CHECK.tsv",             # moves it too
     "COLREPAIR-PROVEN.tsv",
+    # The published header hashes the judged sweeps and the advisory FAM rows.
+    "evidence/SIGNED-DRC-SWEEP2/results.tsv",
+    "evidence/SIGNED-DRC-SWEEP2/results-s81-other-lane.tsv",
+    "evidence/S81-DRC-SWEEP-RESULTS.tsv",
+    "evidence/S81-FAM-RECORD-DRC-RESULTS.tsv",
     # found by the partition test below, not by me reading the list: net_line() subtracts old-stack
     # records from "stage 1 that stands" and swallows OSError, so an absent file inflates the net line
     "OLD-STACK.tsv",
