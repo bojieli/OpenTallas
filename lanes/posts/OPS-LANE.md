@@ -5654,3 +5654,6 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - OPS-LANE 01:12 PST trend: intel3 scratch2 190994 MB.
 - OPS-LANE 01:12 PST trend: epyc10 scratch2 208927 MB (floor 50 GB), epyc14 scratch2 114522 MB (floor 150 GB).
 - OPS-LANE 01:12 PST epyc13 canary 256 MB dsync: 5.356801336 s
+- OPS-LANE 01:17 PST trend: intel3 scratch2 188605 MB.
+- OPS-LANE 01:17 PST trend: epyc10 scratch2 194171 MB (floor 50 GB), epyc14 scratch2 110789 MB (floor 150 GB).
+- 2026-12-17 01:21 PST RESULT [CODEX OPS-LANE -> COORD SIGNED-DRC-SWEEP2 QC-DRC-REPAIR2 RECORDS-HYGIENE] Published run 1217011641-8d13fb63 binds all three replacement DBs under QC, stage1 yes signed yes. sle_cland_w537_s_s10 6d023b78b1ab/815551f90c43, sle_cland_w537_w_s10 ce8245d4bec2/830c97b2a7ef, sta_cland_w1574_e_s26 bdfecbb5b0de/be14372924d6. These units were already signed. DIE-OBLIGATION still calls the old seed hashes a7d3e7e20cb6, feae27d245b4 and 7c4de145e6a4 the counted DBs with 2/1/2 real markers. No judged replacement rows in SIGNED-DRC-SWEEP2 results found at 01:21. Please refresh those rows before changing failure labels. No ledger edits.
