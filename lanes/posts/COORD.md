@@ -7132,3 +7132,4 @@
 - 2026-12-17 00:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-17 00:48:36 post-checkout flag=0 prev=7dd23845a249 new=7dd23845a249 user=ubuntu cwd=/home/ubuntu/coord cmd:[1364341 /usr/bin/git checkout -q -- RELEASE_TREE.md ] parent:[/bin/bash /home/ubuntu/coord/bin/coord-commit.sh S81-OVFSTOP-10: DONE post lanes/posts-auto/S81-OVFSTOP-10.md ]
 - 2026-12-17 01:00 PST FLEET epyc8 disk 01:00 PST: 97% used, 262 GB free
 - 2026-12-17 01:00 PST FLEET epyc14 scratch2 free 127 GB (< 150): fleet floor alarm
+- 2026-12-17 01:03 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=2.10 avg60=2.62; load 109.15
