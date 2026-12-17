@@ -2739,15 +2739,20 @@ def main():
         print(release_mode())
         return 0
     if a.cmd == "catchup":
+        bad = []
         for h, ok, note in catchup():
             print(f"{h}: {'ok' if ok else note[:160]}")
+            if not ok and not note.startswith("SKIP"):     # FLEET-FIX 12-17 (R78 C1): a failed copy fails the unit; a disk-floor SKIP is reported above, not a failure
+                bad.append(h)
         try:                                    # FLEET-UTIL 12-06: the push / merge-queue test venv must exist on every host (epyc9 / epyc13 lacked it)
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
             import gate_venv
-            gate_venv.ensure()
-        except Exception as e:                  # noqa: BLE001  never fails the catchup
+            bad += [h for h, _ in gate_venv.failed(gate_venv.ensure())]
+        except Exception as e:                  # noqa: BLE001  an import / ssh problem is reported, the host copies above still decide the exit
             print(f"gate_venv: skipped: {type(e).__name__}: {str(e)[:120]}")
-        return 0
+        if bad:
+            print(f"catchup: FAILED for {' '.join(sorted(set(bad)))}", file=sys.stderr)
+        return 1 if bad else 0
     if a.cmd == "follow":
         return follow(not a.no_hosts)
     if a.cmd == "prune":                       # run ON a build host: prune its rt/ (text naming pinned snapshots arrives on stdin from the hub)
