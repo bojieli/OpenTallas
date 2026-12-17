@@ -36,3 +36,26 @@ SURVIVED: (a) `<=` -> `<` in the touch test (no test has a pin touched flush edg
 
 ## Summary
 Correct for clean cores and keeps the v3 foreign rule; findings F1 (own exact metal inside zone, adjacent-track neighbour) and F2 (two surviving mutants) are non-blocking. Real-data confirmation (ODB, regenerated OBS list) was not possible from intel3 and must be done before any re-route is launched.
+
+---
+# ROUND 2: new head fc584a02439081ea2a838025284c2db4d72a1444 (delta over 233f7b50: grow_merge + 2 tests, +2 files)
+
+## VERDICT (new head): APPROVE. Part of F1 is fixed, the rest is now documented as intended; no new loss of foreign obstruction found.
+
+Delta: an own rect is now cut only by the zones (pin +- grow) of the pins it actually touches (`touched`), not of every signal pin; non-touching rects stay foreign. Two new tests (another pin's own wire stays covered under pin b; edge contact is own). Docstring adds "keep grow_um >= 2 x min width" (fix_slivers regrow bound).
+
+F1 status:
+- F1b (net A's wire opened inside the zone of a pin it does NOT touch; adjacent/near pin b): FIXED. Repro "C wire past pin b (touches pin c)": 3 of 33 sampled foreign-metal points lost under v1 (233f7b50), 0 lost under fc584a02 vs the pre-PR generator.
+- F1a (own wire's exact metal within the 48 nm zone of ITS OWN pin is no longer OBS): NOT changed, now explicitly accepted in the comment. Residual: with adjacent-track pins a,b, b's own stub (x 0.192..0.24) is open for a's router (points (0.23,28.92) old covered, v1 and v2 uncovered). Same low-probability trade-off as before; non-blocking.
+
+Over-cut hunt on the new code (review-162/s/adv2.py, sampled exact-metal points covered by pre-PR generator but not by new):
+- foreign wire beside zone: 0/33 lost. adjacent a/b own wires: foreign 0 lost. pin at macro edge: no out-of-bbox rect.
+- foreign rect flush against a pin: 33/33 lost (classified own) and merged own+foreign rect: 2/33 lost; both are identical to v1 behaviour, both need geometry that is DRC-illegal in a clean core (foreign metal touching a pin / merged different nets). Unchanged, non-blocking.
+- pin with no own wire: output byte-identical to the pre-PR generator (True).
+
+Real LEF (5dda73a7 as input, second-order since pre-grow splice is not on disk; head/RVTN/RVTP/M1-M3/M6/M7 OBS identical, only M4 and M5 OBS differ): M4 133059 -> 132423 rects (v1: 132973), M5 42613 -> 42610 (v1 42606); own_pin_rects 6107/6171; slivers regrown M4 2249 (was 2214), M5 1372 (1361), dropped 0; 2.2 s. M4 loses fewer rects than v1 because foreign-pin zones no longer cut. The true list of removed OBS shapes still needs the pre-grow splice + signed ODB (not found on intel3): UNVERIFIED, as in round 1; blast radius and the new-view-dir/rebind advice from item 5 unchanged.
+
+Tests: 25 passed (test_kvpc_exact_m45 + test_abstract_detail), py3.12.
+
+Mutants on the new code (16 run, 14 killed): killed: touch x `<`, touch y dropped, touch x dropped, near() disabled, `if touched` inverted, zones of ALL pins (the v1 bug), zone = pin only, zones empty, foreign not grown, foreign also cut by zones, own_pin_rects stat, low clamp, high clamp, pins taken from M4 for all layers. SURVIVED: (a) own rect not grown (own growth outside the zone is only loosely asserted); (b) only the first touched pin's zone used (`touched[:1]`): no test has one conductor touching two pins; add one. The v1 survivor `<=` -> `<` is now killed by test_v4_edge_contact_is_own.
+Not run: signed ODB comparison, intel3 regeneration.

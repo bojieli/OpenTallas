@@ -235,7 +235,7 @@ Smaller items beside the south row:
   - The GP-stage readings of the six M9 kits will be appended.
   - Then the P11/P12 GRT scoring against 3A, with AUTO-GEOM quoted first.
 
-## 5. APPEND 04:50 UTC: the M9 kits' placements, GP stage (3_3_place_gp.odb; read after section 3 was posted)
+## 5. APPEND ~04:36 UTC: the M9 kits' placements, GP stage (3_3_place_gp.odb; read after section 3 was posted)
 
 **How this was run.**
 - AUTO-GEOM ran on intel3 copies, with the same rules b1d7598e6980, M9, and the outline taken from each kit's config.mk.
@@ -272,3 +272,60 @@ Smaller items beside the south row:
 - **Not edge** (at GP): v4 (cland_ft landing), v2e, v2ne.
 
 **None of the six reaches col_v <= 1.0 at GP.** channel_h is 1.8-2.3 in every kit, everywhere. The edge class is one of several limits in every type.
+
+## 6. APPEND ~04:42 UTC: E1/E2 private plans, made by script from the plan of record (no plan event)
+
+All files are on epyc7 in /srv/opentallas-scratch2/claude/KV-PV6/edge/cand/. Base: 79c6c7d44ac51b5e (P11's plan, plan_P10_v6_reseat2.json).
+
+### E1: plan_E1_ft0fan.json (cafc0f42310c4ba7), receipt_E1.json (df503cf37b433f3f)
+
+- **Script:** e1_ft0_fan.py. It imports the repo's g3/ft_bit_sites_gen.py (main fd17de9d8a2) for the lattice, face keep and site search.
+- **What it changes:** ft_slots[ft0] gets bit_sites_um for stations 1-6 (6342 sites) and bit_site_cell_um; regs_um is dropped, per the README contract. Nothing else changes.
+- **Turn columns:** fanned over x 2070-2136, the strip only. A turn west of the macro face would put the horizontal leg of bits entering below y 1209.6 over pvg2_p0, where horizontal routing is M8 only.
+- **Checks:**
+  - max per-bit hop is 402.7 um, under the 405 reach (tight);
+  - all 203 dly latch seats are blocked out (no ft0 site lands on a rider);
+  - station-1 x: p10 1988.8, p50 2087.0, p90 2103.7.
+  - max site displacement is 125.1 um, along the travel row (bit 1054, stage 1; ideal x 2112.3, placed x 1987.3).
+- **Prediction from the plan's own sites:** each hop becomes one box per bit (in pin -> face flop at x 2140 -> station 1 -> station 2), fed to the gate's demand_metrics. It equals the uniform-spread numbers in 3B:
+
+| basis | channel_v | col_v |
+|---|---|---|
+| P11 | 1.286 at [2125,2135, y342.5] | 1.213 at [x480, y267.5] |
+| P12 | 1.355 at [1021,1030, y627.5] | 1.332 at [x1020, y692.5] |
+
+  ft0 is no longer the max anywhere.
+- **Caveat, with a bracket.** In P11 the station-1 flops sat at x 1950-2050, yet the hop repeaters hugged the face-flop band at x 2100-2150. E1 cannot move the face flops: station 0 is the face band, and bit sites only cover stations 1+. If repeaters hug the face band again, the pessimistic case is ft0 spread over x 2100-2152 only:
+
+| basis | channel_v | col_v |
+|---|---|---|
+| P11 | 1.286 | **1.358** at [x2120, y1352.5] |
+| P12 | 1.355 | **1.477** at [x2120, y1352.5] |
+
+  The channel_v edge hotspot at y1207.5 is gone in both brackets. **E1's registered col_v range is 1.21-1.36 (P11 basis) and 1.33-1.48 (P12 basis).**
+
+### E2: plan_E2_ft0fan_latchfan.json (fd48978a3fdb9527), receipt_E2.json (c5f86198d2745512)
+
+- **Script:** e2_pdram_latch_fan.py. It works on top of E1.
+- **What it changes:** the 20 east pdram_3 latch seats move from x 2124.5-2130.4 to a fan over x 2073.6-2134.4, keeping each row's y. The largest move is 50.9 um (tap radius 340).
+- **Owed before any launch, as with the earlier reseats:**
+  - the PR #112 latch-on-launch-tap phase check;
+  - per-row reach <= 405;
+  - the kit-level seat occupancy probe (probe_all_sites.tcl) on 2_floorplan. Tapcells are not in the plan, and 3_13/3_10/3_15/3_16 were reseated off a LOCKED tapcell / FIRM seat before.
+- **Prediction:** as in 3B.
+
+### E3 revised (added after the registration in 3B, so marked as an addition, not an edit)
+
+- **What I found.** v6e's ft0 runs east to west along y 1410: regs [2160,1410] ... [112,1410]. It then exits v6e's W face at window 1138.3-1230.8. So the bus goes **down** about 225 um in v6e's west strip to meet the seam window, and **back up** about 225 um in v6's east strip. The seam window is about 225 um off the bus's travel row on both sides.
+- **E3' (seam realign):** move the v6|v6e ft0 seam window to the travel row (about 1364-1456). This removes both legs.
+- **Cost:**
+  - Die width: 0.
+  - It touches two types (v6 and v6e) plus the seam pin contract.
+  - v6's E face at 1300-1460 is already taken: o_pvw__u_ctl_cmd_p (467 pins) and i_astk_E/W (257 + 257). So the windows would have to be swapped, and the swapped buses' own travel rows need the same check.
+- **Status:**
+  - No plan written yet. This needs the face/pin tool, not a site edit, and I am saying so rather than hand-writing it.
+  - Predicted for v6, if the bits stay ordered within the window: same as E1-optimistic (1.286 / 1.213 on P11).
+  - Unmeasured for v6e (no v6e placement read).
+- **The registered E3 (widen/grow) stays registered, predicted null.** Ranking for COORD: **E1 first** (v6-only, script-derived, cheapest), **E3' if E1's pessimistic bracket comes true**, and E2 only if clear 40 is kept. The geometric levers are not recommended.
+
+(Timestamp fix, 04:44 UTC: the headers of sections 5 and 6 first said 04:50 and 05:10. Those were estimates, written before the actual post times, ~04:36 and ~04:42. At 04:43 P11 and P12 GRT were both still in phase 2, with no signal overflow line, so the order "registration before result" holds.)
