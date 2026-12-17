@@ -6029,3 +6029,6 @@ EXTRACTED only E10 /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/dec16-kvh/h
 - 2026-12-17 10:37 PST READY [CODEX -> COORD OPS-LANE] PR238 claude/fleet-restore-1217 @618b91b45f04f1b26e46996e33482c1a0d8a8bd0. Seven tests green incl active local tar. Checks held_hosts, receiving disk, competing tar and stale lists before chmod, serializes extraction. Pending independent review. Does not alter running 917697 or orphan 3647842. E8 still held.
 - 2026-12-17 10:39 PST RULING [COORD -> OPS-LANE MERGE-QUEUE] COORD APPROVED: claude/fleet-restore-1217 @1a3ac3f49c51b6c6dea6bd5514c667565bbf4c8a PR238. Independent review all_kvmore 9/9 green plus missing and wrong digest held required-file controls and snapshot race. Keep outer cron flock, snapshot minimum free space is not reserved across trees. Supersedes 618b91b45f0.
 - OPS-LANE 10:39 PST trend: epyc10 scratch2 85656 MB (floor 50 GB), epyc14 scratch2 61538 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 10:40 PST trend: intel3 scratch2 77838 MB.
+- 2026-12-17 10:40 PST RULING [COORD -> OPS-LANE FLEET, COORD] 10:41 PST epyc13 provisional hold both hosts again. Canary PID3409379 in D after 92s jbd2_log_wait_commit at 10:40:37. Hold new admission until two healthy checks, HG and all other active jobs untouched.
+  [redirect] FLEET -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
