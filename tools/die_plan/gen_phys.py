@@ -11807,6 +11807,13 @@ elif [ "$GOAL" != synth ] && [ "${K#*/kit-wave/}" = "$K" ] && [ -f "${OT_RT_TOOL
   if [ $EPR = 14 ]; then case "${OT_STAGE:-$(head -1 "$K/stage" 2>/dev/null)}" in 2|3) echo "FAIL_PREFLOOR $(echo "$EPV" | grep -m1 'ENV-PROVENANCE FAIL' | cut -c1-500)" | tee -a "$K/FAIL_PREFLOOR"; exit 14;; *) echo "STAGE1-ADVISORY ENV-PROVENANCE: $(echo "$EPV" | grep -m1 'ENV-PROVENANCE FAIL' | cut -c1-300) (provenance record is paperwork: not a stop in stage 1; OT_STAGE=2 restores it)" | tee -a "$K/STAGE1_ADVISORY.log" >&2;; esac; fi
 fi
 # KWRS-END
+# STALE-KIT-TOOL (FLEET-FIX 12-17, COORD): the kit's own copies of flow tools (grt183_make.sh, failfast_rules.py, ...) are only ever copied when MISSING; a kit built from an  # KWRS-BEGIN
+# older source kit keeps the old one (the 11-12 grt183_make.sh has no GRT-0116 retry).  Advisory ONLY: one STAGE1-ADVISORY line per stale copy (md5 vs rt); nothing is replaced
+# during a run. Use the standalone checker before preflight for explicit refresh. Never stops the run.
+if [ "$GOAL" != synth ] && [ -f "${OT_RT_TOOLS:-/srv/opentallas-scratch2/claude/rt/current/tools}/die_plan/stale_kit_tools.py" ]; then
+  OT_STALE_KIT_TOOLS=warn python3 -I "${OT_RT_TOOLS:-/srv/opentallas-scratch2/claude/rt/current/tools}/die_plan/stale_kit_tools.py" check "$K" 2>&1 | sed 's/^STALE-KIT-TOOL/STAGE1-ADVISORY STALE-KIT-TOOL/' >&2 || true
+fi
+# KWRS-END
 if [ -f "$K/signed_parent_source.json" ]; then
   if [ "$GOAL" = synth ] && [ "${OT_SIGNED_PARENT_PREP_SYNTH:-0}" = 1 ]; then
     [ -f "$K/signed_parent_synth_prep.sh" ] || { echo 'HELD: missing explicit SYNTH-only PREP helper'; exit 78; }
