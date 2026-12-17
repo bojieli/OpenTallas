@@ -135,3 +135,15 @@ def test_min_layer_other_variables_non_stack_kits_and_library_use_are_not_judged
     assert R.check_sets(["MAX_ROUTING_LAYER=M11"], "place", plain)[0]       # a non-stack kit keeps the #182 behaviour
     assert R.check_sets(["MAX_ROUTING_LAYER=M8"], "place", plain)[0]
     assert R.check_sets(["MAX_ROUTING_LAYER=M11"], "place", None)[0]
+
+
+def test_an_unparseable_cap_value_on_a_stack_kit_is_refused_and_a_commented_one_is_judged(tmp_path):
+    k = stack_kit(tmp_path)
+    for v in ("$(X)", "metal10", "", "M", "M1O"):
+        ok, bad = R.check_sets(["MAX_ROUTING_LAYER=%s" % v], "place", k)
+        assert not ok and "not a literal M<n>" in bad[0], (v, bad)
+    ok, bad = R.check_sets(["MAX_ROUTING_LAYER=M10 # x"], "place", k)                      # the comment is stripped, then it is judged as the raise it is
+    assert not ok and "OT_GEN_STACK13_MAX=M10 # x" in bad[0] or "raises" in bad[0]
+    assert R.check_sets(["MAX_ROUTING_LAYER=M9 # same"], "place", k)[0]
+    plain = make_kit(tmp_path, PLAIN, name="plain")
+    assert R.check_sets(["MAX_ROUTING_LAYER=$(X)"], "place", plain)[0]                      # a non-stack kit is not judged by this rule

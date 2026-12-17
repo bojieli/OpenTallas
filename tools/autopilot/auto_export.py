@@ -330,6 +330,8 @@ def marker_defect(so, lift=None, rec=None):
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "die_plan"))
 import export_gate as EG   # noqa: E402  EXPORT-GATE 12-11: the one rule shared with signoff.py
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import grt_layer_table as GLT    # noqa: E402  GRT-LAYER 12-17: lanes/evidence/GRT-LAYER-FINDINGS.tsv
 import codex_lift as CL    # noqa: E402  EXPORT-NOW 12-15: the one reader of lanes/CODEX-DNC-LIFT.tsv, shared with signoff.py
 from codex_lift import read_lift, codex_lift_hit, DEFECT_RE   # noqa: E402  (bare names: the same marker_defect text runs in the host probe)
 CODEX_LIFT = None          # None: read the lift file here; the host probe gets the hub's rows instead (probe_script)
@@ -772,6 +774,13 @@ def unit(so, hint=None, counted=False):
         except (OSError, ValueError, AttributeError): continue
         if isinstance(j, dict): nl_cnt.append(dict(instances_in_odb=j.get("instances_in_odb"), recorded_cells=j.get("recorded_cells")))
     o["netlist"] = dict(lec_shas=nl_sha, counts=nl_cnt)
+    # Only carry a check for this routed database's own ORFS design.
+    try:
+        layer = checked_grt_layer(inp, odb)
+        if layer:
+            o["grt_layer"] = layer
+    except (OSError, ValueError, TypeError, AttributeError):
+        pass  # Missing or unreadable evidence never blocks export.
     o["short_sha"] = ((rec.get("checks") or {}).get("short_scan") or rec.get("short_scan") or {}).get("odb_sha256")
     o["routed_ok"] = bool(routed_tier_pass(rec, receipt_ok=True))
     o["drc_count"] = (rec.get("checks") or {}).get("drc", {}).get("count") if isinstance((rec.get("checks") or {}).get("drc"), dict) else None
@@ -786,6 +795,37 @@ def unit(so, hint=None, counted=False):
     o.update(odb=os.path.realpath(odb), odb_size=os.path.getsize(odb), odb_mtime=os.path.getmtime(odb), files=files,
              display=disp, top=top_of(rec, so), tt=tt, ff=ff, drc=((rec.get("route") or {}).get("drc")), lec=lec_info, lec_status=lec_status)
     return o
+def checked_grt_layer(inp, odb):
+    kit, db_sha = inp.get("kit"), inp.get("odb_sha256")
+    if not kit or not db_sha:
+        return None
+    check = os.path.join(kit, "GRT_LAYER_CHECKED.json")
+    if not os.path.isfile(check) or os.path.islink(check):
+        return None
+    parts = os.path.relpath(odb, kit).split(os.sep)
+    if (len(parts) != 6 or parts[:3] != ["run", "results", "asap7"] or parts[4] != "base"
+            or parts[5] != "6_final.odb" or (inp.get("design") and inp["design"] != parts[3])):
+        return None
+    rel = os.path.join("run", "logs", "asap7", parts[3], "base", "5_1_grt.log")
+    log = os.path.join(kit, rel)
+    if glob.glob(os.path.join(glob.escape(kit), "run", "logs", "asap7", "*", "base", "5_1_grt.log")) != [log]:
+        return None
+    if any(os.path.realpath(p) != os.path.join(os.path.realpath(kit), os.path.relpath(p, kit)) for p in (log, odb)):
+        return None
+    with open(check) as fh:
+        g = json.load(fh)
+    if (g.get("schema") != "opentallas.grt_layer_checked.v1" or g.get("checked") != "yes"
+            or g.get("final_odb_sha256") != db_sha
+            or g.get("log_rel") != rel or g.get("log_mtime_ns") != os.stat(log).st_mtime_ns
+            or g["log_mtime_ns"] > os.stat(odb).st_mtime_ns or sha(log, {})[0] != g.get("log_sha256")):
+        return None
+    configs = {name: sha(os.path.join(kit, name), {})[0] for name in ("config.mk", "run_kit.sh")
+               if os.path.isfile(os.path.join(kit, name))}
+    if (not configs or configs != g.get("config_shas")
+            or any(os.stat(os.path.join(kit, name)).st_mtime_ns > g["log_mtime_ns"] for name in configs)):
+        return None
+    return dict(finding=g.get("finding"), effective=g.get("effective"), grt_0021=g.get("grt_0021"),
+                kit=kit, log_sha256=g["log_sha256"], odb_sha256=db_sha)
 def sha(p, cache):
     st = os.stat(p); k = "%%s|%%d|%%d" %% (p, st.st_size, int(st.st_mtime))
     if k not in cache:
@@ -2245,6 +2285,23 @@ def write_guard_exported(L, rows, hosts, push=True, git_dir=None):
     return len(shas)
 
 
+def grt_layer_row(die, element, osha, u):
+    """GRT-LAYER 12-17: append the checked kit's row to lanes/evidence/GRT-LAYER-FINDINGS.tsv (grt_layer_table): die, element, the exported database sha, the finding.  Never blocks an
+    export: any failure is a printed line.  A unit whose kit carried no check has no row"""
+    g = u.get('grt_layer')
+    if not g:
+        return False
+    try:
+        row = GLT.row_of(die, element, osha, g, g.get('kit'))
+        if row is None or g.get('odb_sha256') != osha:
+            say('GRT-LAYER row not written for %s/%s: malformed check record %r' % (die, element, str(g)[:120]))
+            return False
+        return GLT.append_row(row)
+    except (OSError, ValueError, KeyError) as e:
+        say('GRT-LAYER row not written for %s/%s: %s' % (die, element, e))
+        return False
+
+
 # ARCHIVED-BYTES 12-16 (COORD ruling): the delete guard released a counted database when its sha was in exported_records.txt, i.e. when it was an INDEX
 # row.  674 of the 905 counted shas (12-16) were rows of status RTX-FULL-AGI-META only: AGIdock holds the meta, the DB was to be at rtx-pro (rtx_db column)
 # and none of those 674 files exists any more.  The guard now reads archived_dbs.txt instead: a sha is listed only when an archive copy of its BYTES was
@@ -2893,6 +2950,7 @@ def drain(a):
         listed.append(u)
         if a.list_only:
             return
+        grt_layer_row(die, el, osha, u)
         say('export %s/%s from %s:%s' % (die, u['unit'], u['host'], u['signoff']))
         err = export_agi_meta(u)
         if err:
