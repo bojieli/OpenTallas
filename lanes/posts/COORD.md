@@ -7018,3 +7018,4 @@
 - 2026-12-16 18:59 PST FLEET ALERT epyc8 scratch2 free 92 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-60048-1797469979 /prd-s2eco-dp_ot_s81sl_leaf__t36-1006275;. Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-16 19:00 PST FLEET epyc8 disk 19:00 PST: 99% used, 93 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-16 19:00 PST FLEET epyc14 scratch2 free 108 GB (< 150): fleet floor alarm
+- 2026-12-16 19:00 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.01 avg60=0.23; load 25.32

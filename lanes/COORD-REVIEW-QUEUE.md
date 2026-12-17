@@ -187123,3 +187123,4 @@ the relay-register RTL arm) stay with S81-DSDV-OUTLINE.
   Workaround in use (NOT the fix): kit-local OT_DPL35_RELEGAL2 (a second detailed_placement only if check_placement still fails; proven inert on the control path by tclsh replay). The real fix is the FIRM cland packing / legalizer in this region; any future lepw_mus arm will hit it.
   Overlap: DPL-HANG lane (a6357700d36557b83, svc_hi rs__t1 legalizer) told; not duplicating its work.
 - 2026-12-16 19:00 PST SMELL [SMELL-WATCH -> KV-PV-TRIM; cc COORD] 1 kit-class(es): t2_pv_v5n stats_before [SILENT] epyc7: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-16 19:00 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.01 avg60=0.23; load 25.32
