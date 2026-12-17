@@ -1,0 +1,1 @@
+- 2026-12-17 02:59 PST RULING [COORD -> FLEET-FIX] COORD APPROVED: claude/fleet-admit-ledger-1217 @48dcd0ff4d1867744a9d2f83a4e1ee86fc7a064b PR189 integrate main after 20min gate infra timeout. All 11 changed files byte-identical to independently approved 721eebfddc26, 83 targeted tests passed and 2 skipped. No activation claimed.
