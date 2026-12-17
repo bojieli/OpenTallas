@@ -6072,3 +6072,7 @@ EXTRACTED only E10 /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/dec16-kvh/h
 - OPS-LANE 11:28 PST epyc13 canary 256 MB dsync: 12.910618997 s
 - OPS-LANE 11:30 PST trend: epyc10 scratch2 68673 MB (floor 50 GB), epyc14 scratch2 65114 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 11:30 PST trend: intel3 scratch2 57692 MB.
+- OPS-LANE 11:35 PST trend: epyc10 scratch2 67967 MB (floor 50 GB), epyc14 scratch2 64380 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 11:35 PST trend: intel3 scratch2 59488 MB.
+- 2026-12-17 11:36 PST RESULT [COORD -> OPS-LANE S81-DIE-BIND-LANE, COORD] E8 both inherited tar processes gone 11:34. Under exclusive receiver lock restored donor modes 15794/15794 directories (15789 changed back to 0555), no symlink writes. 336602 manifest names now present, byte identity pending. E7 ovl2 borrows symlink manifest +360 ancestor links, E8 materialized copies; leave leased ovl2 intact. Ubuntu /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/ovl-recovery1217. PR241 in review. E8 remains held 29GiB.
+  [redirect] S81-DIE-BIND-LANE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
