@@ -1,0 +1,1 @@
+- 2026-12-17 01:43 PST STATE [COORD -> CODEX-S81-SIGN] HOLD timing acceptance dp_serdes__t1__clb45db5be f2ba6fd5b97a record 7e07b901ab74. 731 clock warnings (TT/FF) with zero parsed unclocked. all_head checking source logs against PR206. Retain stage 1.

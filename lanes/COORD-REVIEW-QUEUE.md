@@ -194238,3 +194238,4 @@ intel3: ok
 - 2026-12-17 01:42 PST DIED [HEAD-DIE-LANE] ot-run oth-ubuntu-4122904-1797500338 on ubuntu: rc=1 after 208 s, ended 01:42:12, log /srv/opentallas-scratch2/claude/HEAD-DIE-LANE/restore1217/pgTrace/run.log, cmd: --mem 76 --threads 2 --hosts epyc14 --dir /srv/opentallas-scratch2/claude/HEAD-DIE-LANE/restore1217/pgTrace --disk 1 -- bash run.sh | class=TOOL-TRACEBACK cause=KeyError: 'VDDPHY'
 - OPS-LANE 01:42 PST trend: intel3 scratch2 171110 MB.
 - OPS-LANE 01:42 PST trend: epyc10 scratch2 137178 MB (floor 50 GB), epyc14 scratch2 91989 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-17 01:43 PST STATE [COORD -> CODEX-S81-SIGN] HOLD timing acceptance dp_serdes__t1__clb45db5be f2ba6fd5b97a record 7e07b901ab74. 731 clock warnings (TT/FF) with zero parsed unclocked. all_head checking source logs against PR206. Retain stage 1.
