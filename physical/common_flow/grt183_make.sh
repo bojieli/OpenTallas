@@ -275,14 +275,27 @@ fi
 # kit args moved exactly those 3 cells by 13 nm and check_placement passed (failed DB replay).  The disposable
 # detail_place.tcl copy runs that pass only when check_placement fails after improve / mirroring; the stage's own
 # check_placement still follows and still fails the stage.  A legal result is untouched.  'export OT_DPL35_RELEGAL = 0' opts out.
+# DPL-WINDOW-CAP 12-16 (S81-NOMOVER-SWEEP, COORD approved): gen_phys now caps the kit's diamond window at
+# budgets.dpl_window_cap_um (400 um) instead of taking the whole outline, and writes the uncapped outline beside it as
+# 'export OT_DPL_WINDOW_FULL = <w> <h>'.  When that line is present this retry ESCALATES to the full window, so the
+# place stage gets the fallback that cts.tcl / global_route.tcl already have (OT_CTS_DPL_ARGS / OT_GRT_DPL_ARGS): the
+# capped pass is the fast path and the exhaustive search is kept for the cells that actually need it.  A kit without
+# that line keeps the retry byte for byte as before (same $dpl_args), so no existing kit changes behaviour.
 DP=$SD/detail_place.tcl
+DPLFULL=$(sed -nE 's/^export OT_DPL_WINDOW_FULL[[:space:]]*=[[:space:]]*([0-9]+[[:space:]]+[0-9]+)[[:space:]]*$/\1/p' "$W/config.mk" 2>/dev/null | tail -1)
 if [ -f "$DP" ] && ! grep -qF "OT_DPL35_RELEGAL" "$DP" && ! grep -Eq '^export OT_DPL35_RELEGAL[[:space:]]*=[[:space:]]*0[[:space:]]*$' "$W/config.mk" 2>/dev/null; then
-  python3 - "$DP" <<'OT_DPL35_PY'
-import re, sys
+  OT_DPL_WINDOW_FULL="$DPLFULL" python3 - "$DP" <<'OT_DPL35_PY'
+import os, re, sys
 from pathlib import Path
 p = Path(sys.argv[1])
-line = ('if {[catch {check_placement}]} { puts "OT_DPL35_RELEGAL: check_placement failed after improve_placement / mirroring, '
-        'one more detailed_placement"; log_cmd detailed_placement {*}$dpl_args } ;# OT_DPL35_RELEGAL')
+full = (os.environ.get("OT_DPL_WINDOW_FULL") or "").strip()
+if full:
+    line = ('if {[catch {check_placement}]} { set da {-use_diamond_legalizer -max_displacement {%s}}; '
+            'puts "OT_DPL35_RELEGAL: check_placement failed after improve_placement / mirroring, '
+            'one more detailed_placement, full window: $da"; log_cmd detailed_placement {*}$da } ;# OT_DPL35_RELEGAL' % full)
+else:
+    line = ('if {[catch {check_placement}]} { puts "OT_DPL35_RELEGAL: check_placement failed after improve_placement / mirroring, '
+            'one more detailed_placement"; log_cmd detailed_placement {*}$dpl_args } ;# OT_DPL35_RELEGAL')
 s, n = re.subn(r'(?m)^( *)(utl::info FLW 12 "Placement violations)', lambda m: m.group(1) + line + '\n' + m.group(1) + m.group(2), p.read_text(), count=1)
 if n == 1:
     p.write_text(s)

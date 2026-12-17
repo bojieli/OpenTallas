@@ -5,7 +5,11 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import hub_coord
+from test_stage1_tally import seed_required_ledgers
 import routed_tier as T
 
 H = "a" * 64
@@ -230,7 +234,8 @@ def test_rate_lines_keep_the_four_counts_apart():
 
 
 def test_cli_rate_row_appends_once_per_identical_counts(tmp_path, monkeypatch):
-    (tmp_path / "lanes").mkdir()
+    seed_required_ledgers(tmp_path)
+    monkeypatch.setenv(hub_coord.NONHUB_ENV, "1")   # PUBLISH-PATH-TRUTH 12-16: a throwaway tree, said deliberately
     monkeypatch.setattr(T, "classify_all", lambda *a, **k: [c(rec(drc=0), clean=True)])
     for _ in range(2):
         assert T.main(["--coord", str(tmp_path), "--index", "x", "--cache", "y", "--rate-row", "2026-12-06 10:05"]) == 0
@@ -249,7 +254,7 @@ def test_merged_drc_is_stage_three_and_never_gates_routed_or_timing():
 
 
 def test_known_short_removes_every_routed_tier(tmp_path):
-    (tmp_path / "lanes").mkdir()
+    seed_required_ledgers(tmp_path)
     (tmp_path / "lanes" / "COUNT-DO-NOT-COUNT.tsv").write_text(
         "h:/d/\tHOLD\tKNOWN-DEFECT[C-CHILD-CORE-SHORT]: child core short (record %s)\n" % R[:12]
         + "h:/e/\tHOLD\tKNOWN-DEFECT[C-MERGED-DRC]: evidence hold (record %s)\n" % ("c" * 12))
@@ -264,3 +269,96 @@ def test_known_short_removes_every_routed_tier(tmp_path):
     assert other["routed"]
     T.drop_known_short(other, (set(), set()), {H: [H, "3", "x"]})
     assert not other["routed"] and "known short" in other["reason"]
+
+
+def stage2_profile(shapes=18817, scan_db=H):
+    """a record of the stage-2 / "minimal" sign-off profile: checks.short_scan holds only a SUMMARY of the scan (first, odb_sha256,
+    report_file, scope, short_pairs, shorts, verdict -- no block_pin_shapes), while the FULL scan, the one that says how many block pin
+    shapes were read, stays at top level.  Same two-place layout pin_metal_missing and auto_export.routed_tier_pass already read."""
+    r = rec(drc=0)
+    r["checks"]["short_scan"] = {"verdict": "PASS", "shorts": 0, "short_pairs": 0, "first": None, "odb_sha256": H,
+                                 "report_file": "6_final.short_scan.json", "scope": "all-layer"}
+    r["short_scan"] = dict(r["checks"]["short_scan"], block_pin_shapes=shapes, odb_sha256=scan_db)
+    return r
+
+
+def test_pin_pair_evidence_is_taken_from_either_place_of_the_record():
+    """BUGFIX 12-16: drop_unswept read `checks.short_scan or short_scan` and stopped at the stage-2 summary, which carries no
+    block_pin_shapes -- so it read 0 and dropped records whose full scan, bound to the very same database, sat in the next key
+    (84 of 105 drops measured on the hub 12-16; 3 KV units never counted).  The sweep sidecar and the candidate guard are untouched."""
+    r = stage2_profile()
+    x = c(r)
+    assert x["routed"] and x["odb_sha256"] == H
+    T.drop_unswept(x, r, swept={})
+    assert x["routed"] and not x["excluded"] and x["reason"] != T.NO_PIN_PAIR
+    lenient = stage2_profile()                                   # a scan that names no database is as lenient as before
+    lenient["short_scan"].pop("odb_sha256")
+    y = c(lenient)
+    T.drop_unswept(y, lenient, swept={})
+    assert y["routed"] and not y["excluded"]
+
+
+def test_pin_pair_gate_still_drops_a_record_with_no_block_pin_evidence_anywhere():
+    for r in (rec(drc=0), stage2_profile(shapes=0), stage2_profile(shapes=None)):
+        x = c(r)
+        assert x["routed"], r
+        T.drop_unswept(x, r, swept={})
+        assert not x["routed"] and x["excluded"] and x["reason"] == T.NO_PIN_PAIR, r
+
+
+def test_pin_pair_evidence_of_another_database_is_not_this_records_evidence():
+    """the binding guard pin_metal_missing uses: the accepted scan must name THIS database, never another one."""
+    r = stage2_profile(scan_db="c" * 64)
+    x = c(r)
+    assert x["routed"]                                           # classify reads the summary, which does name this database
+    T.drop_unswept(x, r, swept={})
+    assert not x["routed"] and x["excluded"] and x["reason"] == T.NO_PIN_PAIR
+
+
+def test_pin_pair_evidence_in_a_stage1_record_is_still_taken_from_checks():
+    """PR-REVIEW-C 12-16: the other layout.  A stage-1 record keeps the FULL scan under checks.short_scan and nothing at top
+    level; reading only the top-level key would drop every one of them.  Breaks if the checks.short_scan place is removed from
+    the loop in drop_unswept."""
+    r = rec(drc=0)
+    r["checks"]["short_scan"]["block_pin_shapes"] = 18817
+    assert "short_scan" not in r
+    x = c(r)
+    assert x["routed"]
+    T.drop_unswept(x, r, swept={})
+    assert x["routed"] and not x["excluded"] and x["reason"] != T.NO_PIN_PAIR
+
+
+@pytest.mark.parametrize("place", ["checks", "top"])
+def test_a_failing_scan_with_block_pin_shapes_is_not_pin_pair_evidence(place):
+    """PR-REVIEW-C 12-16: the evidence is a scan that PASSED and read block pins.  A FAIL scan that read 18,817 pin shapes proves
+    the database was looked at and found bad; it must not buy the record a place in the count.  The candidate is made routed
+    through a passing summary, so the only thing under test is drop_unswept's own verdict test.  Breaks if `verdict == "PASS"`
+    is removed from the loop."""
+    r = stage2_profile()                                        # summary PASS under checks, full scan at top level
+    if place == "checks":
+        r["checks"]["short_scan"] = dict(r["checks"]["short_scan"], verdict="FAIL", shorts=3, block_pin_shapes=18817)
+        r["short_scan"] = dict(r["short_scan"], block_pin_shapes=0)
+    else:
+        r["short_scan"] = dict(r["short_scan"], verdict="FAIL", shorts=3)
+        assert r["short_scan"]["block_pin_shapes"] == 18817
+    x = c(stage2_profile())                                    # routed through the passing form of the same record
+    assert x["routed"]
+    T.drop_unswept(x, r, swept={})
+    assert not x["routed"] and x["excluded"] and x["reason"] == T.NO_PIN_PAIR
+
+
+def test_a_pins_only_sweep_of_the_database_is_evidence_without_any_scan():
+    """the sidecar path: the database's sha is in `swept`.  Breaks if `sha in swept` stops returning early."""
+    r = rec(drc=0)
+    x = c(r)
+    T.drop_unswept(x, r, swept={H: ["sweep"]})
+    assert x["routed"] and not x["excluded"]
+
+
+def test_drop_unswept_leaves_an_already_excluded_record_with_its_own_reason():
+    """an earlier gate's more specific diagnosis is not overwritten.  Breaks if the candidate guard is removed."""
+    r = rec(drc=0)
+    x = c(r)
+    x.update(routed=False, excluded=True, reason="known short (x)")
+    T.drop_unswept(x, r, swept={})
+    assert x["reason"] == "known short (x)"

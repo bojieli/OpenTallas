@@ -4660,7 +4660,39 @@ def retained_publish_negative(j, client, probe=None):
     return {"host": host, "signoff": so, "failed_gates": failed}
 
 
-NEXT_ITERATION = COORD / "lanes" / "NEXT-ITERATION.tsv"     # OVERFLOW-STOP: time, type, host, overflow, stopped_at, hotspot_um, kept_db, owner, source
+NEXT_ITERATION = COORD / "lanes" / "NEXT-ITERATION.tsv"     # OVERFLOW-STOP; columns = NEXT_ITERATION_COLS
+NEXT_ITERATION_COLS = ("time", "type", "host", "overflow", "stopped_at", "hotspot_um", "kept_db", "owner", "source", "cong_class", "fix")
+NEXT_ITERATION_HEADER = "\t".join(NEXT_ITERATION_COLS) + "\n"
+
+
+def tsv_reheader(old, header):
+    """-> (table text whose header row is `header`, data rows padded, data rows still wider than the header).
+
+    A ledger written before a column was added keeps its narrower header while the current writer appends wider rows underneath, so every
+    reader that indexes positionally is silently off by the difference.  Measured on the hub 2026-12-16: lanes/NEXT-ITERATION.tsv declares
+    9 columns and 92 of its 106 data rows carry 11, because `cong_class` and `fix` were added to the writer after the file existed and the
+    writer only ever emits a header for a file that is not there yet.  Re-head and pad instead of appending under the wrong header.
+
+    A row WIDER than the header is never truncated -- that would destroy the evidence the row exists to carry.  It is counted and reported
+    so the mismatch is visible rather than silent.  The first line is treated as a header only when its first field is the header's first
+    column name, so a file with no header keeps all of its rows."""
+    want = header.rstrip("\n").split("\t")
+    lines = (old or "").splitlines()
+    if not lines:
+        return header, 0, 0
+    headed = lines[0].split("\t")[0] == want[0]
+    if headed and lines[0].split("\t") == want:
+        return (old if old.endswith("\n") else old + "\n"), 0, 0
+    out, padded, wider = [], 0, 0
+    for ln in (lines[1:] if headed else lines):
+        f = ln.split("\t")
+        if len(f) < len(want):
+            f += [""] * (len(want) - len(f))
+            padded += 1
+        elif len(f) > len(want):
+            wider += 1
+        out.append("\t".join(f))
+    return header + ("\n".join(out) + "\n" if out else ""), padded, wider
 OVF_LINE_RE = re.compile(r"OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=(\S+) rule=(\S+) overflow=(\d+) hot=(\S+)")
 OVF_CONG_RE = re.compile(r"\bcong_class=(\S+) fix=([^\s;]+)")     # CONG-CLASS 12-07: the kind of congestion and its fix, from the kit's stop line
 
@@ -4693,8 +4725,12 @@ def record_next_iteration(j, reasons, path=None):
     host = j.get("ran_on") or j.get("host") or "?"
     kit = f"{host}:{j.get('path') or '?'}"
     try:
-        old = path.read_text(errors="replace") if path.is_file() else (
-            "time\ttype\thost\toverflow\tstopped_at\thotspot_um\tkept_db\towner\tsource\tcong_class\tfix\n")
+        old = path.read_text(errors="replace") if path.is_file() else NEXT_ITERATION_HEADER
+        # the file may predate a column this writer emits: re-head it instead of appending a wider row under a narrower header
+        old, padded, wider = tsv_reheader(old, NEXT_ITERATION_HEADER)
+        if padded or wider:
+            log("NEXT-ITERATION %s re-headed to %d columns (%s): %d rows padded, %d rows still wider than the header"
+                % (path, len(NEXT_ITERATION_COLS), ",".join(NEXT_ITERATION_COLS), padded, wider))
         cg = OVF_CONG_RE.search(reasons or "")
         cls, fix = (cg[1], cg[2]) if cg else ("UNCLASSIFIED", "")
         scls, stale = cong_stale_line(reasons)

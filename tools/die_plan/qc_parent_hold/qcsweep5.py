@@ -21,7 +21,7 @@ T=[f"read_liberty {l}" for l in libs]+[f"read_verilog {V}/6_final.v",f"link_desi
 for off in [float(x) for x in OFFS.split(",")]:
     o=int(off)
     for (p,k),v in sorted(lat.items()):
-        T.append(f"set_clock_latency -source {("-"+k) if k else ""} {v+off:.4f} -clock [get_clocks {{clk}}] [get_ports {{{p}}}]")
+        T.append(f"set_clock_latency -source {('-'+k) if k else ''} {v+off:.4f} -clock [get_clocks {{clk}}] [get_ports {{{p}}}]")
     T.append(f"puts STEP_{o}")
     T.append(f"report_checks -path_delay min -to $pins -format end -group_path_count 1 > {O}/h_to_{o}.rpt")
     T.append(f"report_checks -path_delay max -to $pins -format end -group_path_count 1 > {O}/s_to_{o}.rpt")

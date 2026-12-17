@@ -6,6 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import stage1_tally as S
 import tally_marks as M
+from test_stage1_tally import seed_required_ledgers
 
 A, B = "a" * 64, "b" * 64
 
@@ -58,7 +59,7 @@ def test_equivalence_pending_without_a_proof_of_this_record_or_database(tmp_path
 
 
 def test_tally_write_has_the_columns_and_the_net_line_keeps_only_unverified_signed(tmp_path):
-    (tmp_path / "lanes").mkdir()
+    seed_required_ledgers(tmp_path)
     cache = tmp_path / "c.json"
     cache.write_text(json.dumps({"plans": {"p": {"die": "qwen_kvsys", "plan_types": {"a": None, "b": None}, "signed_types": {"a": [], "b": []}}}}))
     (tmp_path / "lanes" / "SIGNED-VERIFIED.tsv").write_text("KV\ta\t%s\tyes\t0\tPASS\ta\n" % A)
@@ -89,7 +90,7 @@ def test_a_row_cites_the_unheld_record_not_the_held_one(tmp_path):       # 12-08
 
 def test_a_pin_short_hold_leaves_the_routed_tier_without_a_sidecar_row(tmp_path):      # 12-08: CFG7 open clock
     import routed_tier as T
-    (tmp_path / "lanes").mkdir()
+    seed_required_ledgers(tmp_path)
     (tmp_path / "lanes" / "COUNT-DO-NOT-COUNT.tsv").write_text(
         "db:%s/\tHOLD\tKNOWN-DEFECT[C-ROUTE-DRC-REAL]: PIN-SHORT: x: ODB %s open clock\td\n" % (A[:12], A))
     held = T.known_short_ids(tmp_path)
@@ -100,7 +101,7 @@ def test_a_pin_short_hold_leaves_the_routed_tier_without_a_sidecar_row(tmp_path)
 
 def test_a_wrong_netlist_or_real_drc_hold_drops_until_a_clean_record_exists(tmp_path):      # COORD 12-08: glue, hbm idx_query
     import routed_tier as T
-    (tmp_path / "lanes").mkdir()
+    seed_required_ledgers(tmp_path)
     (tmp_path / "lanes" / "COUNT-DO-NOT-COUNT.tsv").write_text(
         "db:%s/\tHOLD\tKNOWN-DEFECT[C-FUNC-PERIOD]: wrong period\td\nh:/d/\tHOLD\tKNOWN-DEFECT[C-ROUTE-DRC-REAL]: record %s real M3\td\n"
         "RECORD:%s/\tHOLD\tKNOWN-DEFECT[C-PARENT-PAIR]: evidence\td\n" % (A[:12], "3" * 12, "4" * 12))
@@ -113,7 +114,7 @@ def test_a_wrong_netlist_or_real_drc_hold_drops_until_a_clean_record_exists(tmp_
 
 def test_path_keyed_defect_hold_drops_the_export(tmp_path):                       # 12-08: cbf_q01, hd_host_e
     import routed_tier as T
-    (tmp_path / "lanes").mkdir()
+    seed_required_ledgers(tmp_path)
     (tmp_path / "lanes" / "COUNT-DO-NOT-COUNT.tsv").write_text(
         "h:/kit/signoff/\tHOLD\tKNOWN-DEFECT[C-PG-MACRO-UNPOWERED]: x\td\nINDEX:s81_head/e/\tHOLD\tKNOWN-DEFECT[C-ROUTE-DRC-AFTER-TRIM]: y\td\n"
         "h:/other/\tHOLD\tKNOWN-DEFECT[C-MERGED-DRC]: z\td\n")
