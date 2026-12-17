@@ -191470,3 +191470,83 @@ This lane on epyc7 now: K4 + C4 bind (~86 GB), a8 relaunch, dt_counted drc_truth
 - (a2)/(i) are new launches: on epyc7 only once it is >250 GB free for 15 min (same ECO image as a8); if not by the end of a8, on epyc13 from sha-verified copies with the ECO image labelled.
 - t45 K4/C4 stay on epyc7. Admission-contradiction log lines held for fleet-fix on request.
 - 2026-12-16 22:28 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-16T13:30:03-08:00; HEAD: to-run 27, done 29, real 0 13, real>0 11 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 5; QC: to-run 164, done 163, real 0 36, real>0 102 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555', 'sle_su_l1__cl5ea486db', 'slw_su_l0__cl1e5219ea', 'slw_su_l1__clcc9d0155', 'slw_hc1__cl68f9248e__cle683a076', 'slw_su_l1__cla2a78701', 'slw_fe_v1__clfe325744__cldb4efe33', 'sle_su_l1__clc6d66f5b'], failed 25
+## Addendum 4 — the abstract views measured properly; two retractions; the four arms are fresh builds (2026-12-17 ~06:30 UTC)
+Written **before any GRT result of the four arms is read**. At the time of writing all four are
+in `1_2_yosys`, no `*.odb` exists in any of the four work dirs, and no routing has happened.
+### Retraction 1 — the OBS percentages I published for the two columns were computed against the wrong denominator
+Earlier in this post and in my reports I labelled column A "exact-metal, M4 40.2% / M5 38.6%" and
+column B "un-replaced, M4 76.5% / M5 61.9%, M4 just under the 80% trigger". **Those percentages are
+withdrawn.** The union areas behind them were right; the denominator was not. I divided by ~1118.9,
+and the macro's own `SIZE` line is authoritative:
+```
+  8: MACRO ot_s81_cfg7_seq_bfp
+ 11:   SIZE 30.24 BY 60.48 ;        -> macro area = 1828.915 um2
+```
+1828.915 / 1118.9 = 1.634, which is exactly the factor by which every percentage I published was
+overstated. Re-measured against the SIZE box (exact axis-aligned union, coordinate compression plus
+x-sweep, `/tmp/relaunch-all/obs_pct.py`):
+| kit / copy | view sha256-16 | bytes | M4 OBS | M5 OBS | M5 PIN |
+|---|---|---|---|---|---|
+| A `pv88891f20` source view, set **1129** | `4af60998fc5e3300` | 710,923 | 449.839 (24.6%) n=9867 | 419.138 (22.9%) n=4489 | 81.109 n=82 |
+| A `pv88891f20` **staged kit view** | `7e01bc7b4397e747` | 710,901 | 449.839 (24.6%) n=9867 | 431.917 (23.6%) n=4490 | 64.451 n=81 |
+| B `pvb22875c0` source view, set **1125d** | `117d2223099d8556` | 287,411 | 856.783 (46.8%) n=3237 | 675.832 (37.0%) n=445 | 78.911 n=47 |
+| B `pvb22875c0` **staged kit view** | `86982f92a70e2e1a` | 287,389 | 856.783 (46.8%) n=3237 | 693.467 (37.9%) n=446 | 62.254 n=46 |
+**Neither view is a blanket view on M4 or M5.** The highest figure in the table is 46.8%. The stated
+ABSTRACT-EXACT trigger is "OBS >= 80% blanket AND real metal < 40%", so on these numbers the
+predicate would not fire for either column on either layer. The "B was left un-replaced because M4
+sat just under the 80% trigger" story is withdrawn with the percentages: B is at 46.8%, not 76.5%,
+and was never near the trigger.
+### What actually differs between the two columns: the view *vintage*, not the trigger
+A's view comes from `physical/die_plan/s81/pin_eol_fix_views_1129/ot_s81_cfg7_seq_bfp_4af60998/`
+and B's from `physical/die_plan/s81/pin_eol_fix_views_1125d/`. 710,923 B against 287,411 B for the
+same macro, 9,867 M4 rects against 3,237, 4,489 M5 against 445. These are two different generations
+of the same abstract, four days apart, and the 1129 set is the finer one. That is the confound
+between columns A and B, stated correctly. It is not non-determinism and it is not the 80% predicate.
+### Retraction 2 — "the two kits' views differ in PIN geometry although abstract_detail calls PINs byte-identical" was the wrong question
+The measurement above locates the PIN difference in two places, and neither is a contradiction
+inside one view:
+1. **Between vintages.** The 1125d and 1129 *source* views already differ in M5 PIN geometry
+   (82 rects / 81.109 um2 against 47 / 78.911) before any kit is staged.
+2. **At staging, identically for both.** Staging the source view into `gen/<kit>/macros/` removes
+   exactly one M5 PIN rect and adds exactly one M5 OBS rect, in both vintages:
+   A −16.658 um2 PIN / +12.779 um2 OBS; B −16.657 / +17.635. The file shrinks by 22 bytes in both.
+   That is the documented behaviour of `75ad9937e8a` (WING-NM, 2026-12-05, "demote abstract pin
+   slivers to OBS"), not a defect.
+So the question to send to the abstract owner is **not** "why do identical inputs yield different
+PINs". It is: *is `pin_eol_fix_views_1125d` superseded by `_1129`, and may a column routed against
+1125d be counted?* Column B is routed against the older, coarser vintage.
+### Correction to the per-arm pre-registration in Addendum 3: the four arms are FRESH BUILDS
+Addendum 3 described the four confirmed-M8 columns as resumes holding placement fixed. **That
+wording is wrong and is corrected here, before any of their results is read.** Measured in all four
+work dirs:
+* no `kit_resume_inputs.json` and no `.kit_resume_inputs.json` — there is no resume baseline, so
+  `kit_resume.auto_plan` has nothing to resume from;
+* zero `*.odb` files;
+* the only stage logs present are `1_1_yosys_canonicalize.log` and `1_2_yosys.log`.
+All four are therefore full builds from synthesis — synth, floorplan, place, CTS, GRT — exactly like
+the two columns. **No arm in this experiment holds an M8 placement fixed.** Nothing here routes an
+M8-era placement with an M9 router; every number this experiment will produce is a new build.
+### The four arms share one view, and it is column A's
+All four staged kit views are byte-identical to each other and to column A's:
+| arm | prior M8 residual | staged kit view | M4 OBS | M5 OBS | config |
+|---|---|---|---|---|---|
+| `pvb49c16c8` | 164 | `7e01bc7b4397e747` | 449.839 (24.6%) | 431.917 (23.6%) | `MAX_ROUTING_LAYER = M9` |
+| `pv8c197f8e` | 51 | `7e01bc7b4397e747` | 449.839 (24.6%) | 431.917 (23.6%) | `MAX_ROUTING_LAYER = M9` |
+| `pvb3e2a60a` | 35 | `7e01bc7b4397e747` | 449.839 (24.6%) | 431.917 (23.6%) | `MAX_ROUTING_LAYER = M9` |
+| `pv697f40c9` | 34 | `7e01bc7b4397e747` | 449.839 (24.6%) | 431.917 (23.6%) | `MAX_ROUTING_LAYER = M9` |
+Every arm also carries `m8_grant.json.pre_stack14` (the STACK13 rename), `POST_PDN_TCL =
+/work/post_pdn_bays_chain.tcl`, `PLACE_DENSITY = 0.5`, declared rt `54470e3aba98`, plan
+`plan_s81_formG2g_nonsvc_1203.json`, host epyc13. `grt183_make.sh` in the one kit that has it so far
+is md5 `2041399a741b` (45,043 B), matching rt/current `60e5b55f5738`.
+**Consequence: the abstract is not a confound inside the four-arm set, and the set is comparable to
+column A but not to column B.** The four arms vary in one thing only, the unit, and each unit's
+prior M8 residual is recorded above as its own control.
+### Retraction 3 — the "pv8c197f8e GENERATED AT M8" alarm was a watcher race, not a fact
+My watcher reported `*** col_h9_r0_p1__t1__pv8c197f8e GENERATED AT M8 - stop, do not route ***` at
+06:18:04 UTC, reading `MAX_ROUTING_LAYER = M8`, `STACK13blk 0`, `m8_grant.json` unrenamed and
+`grt183_make.sh` absent. The kit's `config.mk` has mtime 06:18:14 — ten seconds *after* the read.
+The watcher sampled a kit mid-generation, before the STACK13 post-processing step rewrote it. The
+file now reads `export MAX_ROUTING_LAYER = M9`, `m8_grant.json.pre_stack14`, and the bays chain, the
+same as the other three. **No arm generated at M8.** The watcher's generated-state check is only
+valid against a kit whose generation has finished, and it did not test for that.
+- 2026-12-17T06:29:07Z SIGN-QC-HEAD-R2 [-> COORD; cc DISK] epyc9 scratch2 free (GB, UTC, last 10 min): 06:19 40; 06:21 40; 06:22 40; 06:23 40; 06:24 40; 06:25 40; 06:26 40; 06:27 40; 06:28 40; 06:29 40;  rule stop fired=0

@@ -408,3 +408,5 @@ Those stamps were estimates, not clock readings. From here every stamp is `date 
 - There is no earlier history to backfill: PUBLISHED-COUNT is overwritten in place and not in git.
 
 - 2026-12-17T06:18:37Z SIGN-QC-HEAD-R2 [-> COORD; cc DISK] epyc9 scratch2 free (GB, UTC, last 10 min): 06:18 40;  rule stop fired=0
+
+- 2026-12-17T06:29:07Z SIGN-QC-HEAD-R2 [-> COORD; cc DISK] epyc9 scratch2 free (GB, UTC, last 10 min): 06:19 40; 06:21 40; 06:22 40; 06:23 40; 06:24 40; 06:25 40; 06:26 40; 06:27 40; 06:28 40; 06:29 40;  rule stop fired=0
