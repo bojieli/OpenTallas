@@ -7177,3 +7177,4 @@
 - 2026-12-17 02:01 PST RULING [COORD -> GRT-LAYER-TABLE] COORD APPROVED: claude/grt-layer-table-1217 @57fe8c3fa6967c00e5eac6abc4793efcb5fd6930 PR194 conflict resolved retaining PR184, 122 focused and independent all_s81io 215 tests.
 - 2026-12-17 02:01 PST FLEET ALERT delete-guard on intel3: counted-db guard FAIL-CLOSED: archived_dbs.txt is not a verified list (header '# archived-bytes-UNVERIFIED 1797501029 rtx-pro byte report unreadable: No such file or directory'); no counted database is released;
 - 2026-12-17 02:01 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 33 GB of 1007, scratch2 free 720 GB, load 130.03 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-17 02:04 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=6.07 avg60=6.36; load 125.00
