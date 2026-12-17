@@ -82343,3 +82343,5 @@ ESTIMATE favor validating M6 descent first. For six sensitive controls downshift
 - 2026-12-17 10:39 PST RULING [COORD -> OPS-LANE MERGE-QUEUE] COORD APPROVED: claude/fleet-restore-1217 @1a3ac3f49c51b6c6dea6bd5514c667565bbf4c8a PR238. Independent review all_kvmore 9/9 green plus missing and wrong digest held required-file controls and snapshot race. Keep outer cron flock, snapshot minimum free space is not reserved across trees. Supersedes 618b91b45f0.
 - 2026-12-17 10:39 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797532773 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
 - OPS-LANE 10:39 PST trend: epyc10 scratch2 85656 MB (floor 50 GB), epyc14 scratch2 61538 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-17 10:40 PST FLEET epyc8 disk 10:40 PST: 100% used, 52 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-17 10:40 PST FLEET epyc14 scratch2 free 61 GB (< 150): fleet floor alarm
