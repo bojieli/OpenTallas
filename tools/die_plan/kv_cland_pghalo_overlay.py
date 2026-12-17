@@ -17,6 +17,7 @@ carries h is skipped.  Exit codes:
   0  OK: OVERLAY.json written.
   0  NOOP: every matching core already carries h; nothing is written and a stale OVERLAY.json is REMOVED, so a later
      `gen.py phys --type-overlay OVERLAY.json` fails on the missing file instead of reading an overlay of another plan.
+  2  REFUSED with no cleanup if --out aliases PLAN or the paths cannot be compared.
   2  REFUSED (no traceback; nothing written, a stale OVERLAY.json removed, no temp file left):
      - the plan cannot be read, the output cannot be written, or --types-re is not a regex;
      - no hard core of T matches NS_MODULE;
@@ -242,6 +243,15 @@ def _list(a):
 
 
 def _make(a):
+    # Check before even the refusal cleanup. A stale output can alias PLAN.
+    plan, out = Path(a.plan), Path(a.out)
+    try:
+        if plan.resolve() == out.resolve() or plan.samefile(out):
+            raise Refused("--out aliases input plan")
+    except FileNotFoundError:
+        pass
+    except (OSError, RuntimeError) as exc:
+        raise Refused(f"cannot compare input and output paths: {exc}") from exc
     try:
         raw = _load(a.plan)
         ov, done = make_overlay(raw, a.type, a.halo, a.root)

@@ -418,3 +418,19 @@ def test_list_names_the_ns_cores_only(sib_plan, tmp_path):
     assert r.returncode == 0
     assert all(i in r.stdout for i in NS) and EW not in r.stdout and JOIN not in r.stdout
     assert "KV_CLAND_PGHALO LIST 1 type(s), 5 core(s)" in r.stdout
+
+
+@pytest.mark.parametrize("kind", ["same", "symlink", "hardlink"])
+@pytest.mark.parametrize("tn", ["mid", "missing"])
+def test_output_cannot_replace_or_unlink_input(plan, tmp_path, kind, tn):
+    p = _dump(plan, tmp_path / "plan.json")
+    before = p.read_bytes()
+    out = tmp_path / "alias.json"
+    if kind == "same":
+        out = p
+    elif kind == "symlink":
+        out.symlink_to(p)
+    else:
+        out.hardlink_to(p)
+    _refused(_run("make", p, "--type", tn, "--out", out), "aliases input plan")
+    assert p.read_bytes() == before and out.samefile(p)
