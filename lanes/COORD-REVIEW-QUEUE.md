@@ -188299,3 +188299,10 @@ PRE-REGISTRATION (nothing run yet; labels: P = prediction, weak where stated).
   intel3 | 769 / 1007 | 469 | 48.79 / 112 | ? / ? | -
   intel2 | 937 / 1007 | 411 | 10.23 / 112 | ? / ? | -
 - 2026-12-16 20:10 PST FLEET epyc8 disk 20:10 PST: 96% used, 346 GB free
+## 2026-12-17 [S81-DSDV-OUTLINE -> COORD] t4 XOUT arm and CONTROL LAUNCHED on epyc13 (goal grt, stage-1 driver)
+XOUT arm: ot-run oth-ubuntu-2627007-1797480533 (epyc13 avail 865 GB at admit), log lanes/evidence/S81-DSDV-OUTLINE/xout.otrun.log.  CONTROL: launched ~2 min later after a second memory read (772 GB available), log ctl.otrun.log.  Both: --mem 48 --threads 12 --strict-host --priority die --no-spill, kit dirs arm_{xout,ctl}/gen/dsdv_slice_c1x_C__t4 on epyc13.  Both print the same ENV-PROVENANCE advisory (not a kit-wave attempt: the kits were rebuilt after gen, as COORD directed).
+Next reading: GRT-0021 (expect M9) + final overflow table + AUTO-GEOM r2r count per arm; compared against the PRE-REGISTRATION above.  ETA to first GRT line: the PREFLOOR kits took about 7-8 h.
+- OPS-LANE 20:10 PST trend: intel3 scratch2 480885 MB.
+- OPS-LANE 20:11 PST epyc13 canary 256 MB dsync: 2.446680162 s
+- 2026-12-16 20:10 PST FLEET epyc14 scratch2 free 140 GB (< 150): fleet floor alarm
+- 2026-12-16 20:11 PST DIED [SIGN-QC-HEAD-R2] ot-run oth-ubuntu-1311736-1797469384 on loved-redfish: rc=3 after 11299 s, ended 04:11:19 env=wave+0, log /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/hd_lep0N_w_k2/s2c_1clock.log, cmd: --mem 48 --threads 16 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/hd_lep0N_w_k2 -- env OT_HEAVY_STAGE=2 OT_LANE=SIGN | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./s2c_1clock.log: S2CLOSE 3 FAILED: clock: RESTORE: no gain: margin -16.38 -> -1.83, failing e | evidence=./s2c_1clock.log: ot-heavy: admitted on loved-redfish as oth-ubuntu-1311736-1797469384 after 1 s ./s2c_1clock.log: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/b3c7144d3414/tools/die_plan/signoff.py run --base /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/hd_lep0N_w_k2/kit/base --kit /
