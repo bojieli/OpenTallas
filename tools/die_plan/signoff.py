@@ -4795,7 +4795,8 @@ def stage1_record(disc, out, image=IMAGE, docker=DOCKER_DEFAULT, name=None, prio
         hooks = _KH.record(disc.get("kit"), (ss or {}).get("spacing_table")) if disc.get("kit") else None
     except Exception as exc:  # noqa: BLE001 - not recorded is not "ok": routed_tier reads a missing section as unchanged, an error as withheld
         hooks = dict(error="%s: %s" % (type(exc).__name__, str(exc)[:160]), prl_ok=False)
-    truth = drc_truth_check(disc, sha, image, docker, default_on=not prior)
+    # Container-owned ODB directories can be read-only. Keep temporary DRC reports and DEF under the writable record directory.
+    truth = drc_truth_check(disc, sha, image, docker, default_on=not prior, work=out.resolve())
     if truth is not None:
         import drc_truth as _DT
         ok, why_t = _DT.count_rule(drc if isinstance(drc, int) else None, truth.get("odb_sha256"), sha, truth)
@@ -4818,7 +4819,7 @@ def stage1_record(disc, out, image=IMAGE, docker=DOCKER_DEFAULT, name=None, prio
     return rec
 
 
-def drc_truth_check(disc, odb_sha, image=IMAGE, docker=DOCKER_DEFAULT, default_on=False):
+def drc_truth_check(disc, odb_sha, image=IMAGE, docker=DOCKER_DEFAULT, default_on=False, work=None):
     """DRC-TRUTH 12-08: the absolute DRC count of THIS database (standalone check_drc with the class A / class B artifacts split
     out, drc_truth.py).  Run when OT_STAGE1_DRC_TRUTH=1 (it costs a check_drc pass), else a result an ECO tool already wrote into
     the run's 5_2_route.json for this very database is reused.  -> dict or None (nothing computed, nothing recorded)
@@ -4834,7 +4835,7 @@ def drc_truth_check(disc, odb_sha, image=IMAGE, docker=DOCKER_DEFAULT, default_o
     if (flag == "1" or (default_on and flag != "0")) and disc.get("odb") and Path(disc["odb"]).is_file():
         heavy = ["/usr/local/bin/ot-heavy", "--mem", "40", "--"] if Path("/usr/local/bin/ot-heavy").is_file() else []
         try:
-            return dt.run(disc["odb"], image=image, docker=tuple(heavy + docker.split()), mem=32)
+            return dt.run(disc["odb"], image=image, docker=tuple(heavy + docker.split()), mem=32, work=work)
         except Exception as exc:  # noqa: BLE001 - a crashed check is reported, never a pass
             return dict(schema="opentallas.drc_truth.v1", error="%s: %s" % (type(exc).__name__, str(exc)[:200]), odb_sha256=odb_sha)
     for p in glob.glob(str(Path(disc.get("base") or ".") / ".." / ".." / ".." / ".." / "logs" / "asap7" / "*" / "base" / "5_2_route.json")):
