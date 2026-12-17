@@ -24,6 +24,16 @@ REAL_ROWS = 145                                   # data rows of the real file (
 UNIT = "dsdv_slice_c1x_C__t6"
 ARM = "c1x_t6.m11b"
 BUILD = ["bash", "run_kit.sh", "route"]
+GRT9 = "run/logs/asap7/dp_x/base/5_1_grt.log"
+# lanes/CANCEL-DESIGN-FAIL.tsv on the hub, its header and real line 415 (the M9 t6 kit cancelled at overflow 10855 -> 24868)
+CANCEL = FIX / "CANCEL-DESIGN-FAIL.l1_l415.tsv"
+# the real pair differs in PLACE_DENSITY (arm 0.5, M9 kit 0.2) and must be refused (test_real_pair_density_is_refused);
+# the accepting fixture is that M9 config with the arm's density -- besides MAX_ROUTING_LAYER the only line in which the two differ
+M9_CFG_REAL = (FIX / "m9_config.mk").read_text()
+M9_CFG = M9_CFG_REAL.replace("export PLACE_DENSITY = 0.2", "export PLACE_DENSITY = 0.5")
+# an M9 GRT log that failed: the real arm log, at M9, with a Total overflow above the 999 gate
+M9_LOG = ((FIX / "m11_5_1_grt.log").read_text().replace("Max routing layer: M11", "Max routing layer: M9")
+          .replace("4 /  0 / 17", "9 /  3 / 24868"))
 
 
 def make_kit(root, arm, config, grt=True, macro=b"place_macro u0 1 2 R0\n", log_name="5_1_grt.log"):
@@ -44,16 +54,17 @@ def make_kit(root, arm, config, grt=True, macro=b"place_macro u0 1 2 R0\n", log_
 def env(tmp_path):
     """an M11 arm + its M9 pair, both from the real files, and a copy of the real exceptions file"""
     m11 = make_kit(tmp_path, ARM, (FIX / "m11_config.mk").read_text())
-    m9 = make_kit(tmp_path, "c1x_t6", (FIX / "m9_config.mk").read_text(), grt=False)
+    m9 = make_kit(tmp_path, "c1x_t6", M9_CFG, grt=M9_LOG)
     exc = tmp_path / "lanes" / "M10-M11-EXCEPTIONS.tsv"
     exc.parent.mkdir()
     shutil.copy(REAL, exc)
     return tmp_path, m11, m9, exc
 
 
-def add(m11, m9, exc, *extra):
+def add(m11, m9, exc, *extra, cite=True, fs9=None):
+    c = ["--m9-fail-cite", "%s/%s:358" % (m9, GRT9)] if cite is True else (["--m9-fail-cite", cite] if cite else [])
     return X.main(["add", "--kit", str(m11), "--m9-kit", str(m9), "--coord-ref", "COORD-12-17-M11EXC",
-                   "--owner", "S81-DSDV-OUTLINE", "--die", "S81", "--file", str(exc), *extra])
+                   "--owner", "S81-DSDV-OUTLINE", "--die", "S81", "--file", str(exc), *c, *extra], fs9=fs9)
 
 
 def refused(capsys, code, rc):
@@ -89,6 +100,13 @@ def test_written_row_admits_the_arm_and_only_it(env, monkeypatch, capsys):
     assert H.refusal(str(root / ARM), BUILD, env={}) == ""                     # launched by the arm root (config under gen/*/)
     held = H.refusal(str(other), BUILD, env={})
     assert held.startswith("HELD") and "EXCEPTIONS" in held                    # not listed: still held
+    # COORD ruling 3: with an arm row present, the 19 legacy names that are path components stay HELD through ot-run's entry
+    legacy = sorted(u for u in X.existing_units(REAL.read_text()) if not any(c in u for c in " /"))
+    assert len(legacy) == 19
+    for u in legacy:
+        k = make_kit(root / "legacy", u, text)                                 # arm dir AND (via rename) kit dir named u
+        k = k.rename(k.parent / u)
+        assert H.refusal(str(k), BUILD, env={}).startswith("HELD"), u
 
 
 def test_default_token_is_the_arm_and_kit_dir_widens(env, capsys):
@@ -112,7 +130,7 @@ def test_remote_read_gives_the_same_row(env, capsys):
         return subprocess.run(["sh", "-c", argv[-1]], capture_output=True)
 
     rc = X.main(["add", "--kit", str(m11), "--host", "hostA", "--m9-kit", str(m9), "--m9-host", "hostB",
-                 "--coord-ref", "R", "--file", str(exc), "--dry-run"], fs=X.Fs("hostA", run), fs9=X.Fs("hostB", run))
+                 "--coord-ref", "R", "--file", str(exc), "--dry-run", "--m9-fail-cite", "%s/%s:358" % (m9, GRT9)], fs=X.Fs("hostA", run), fs9=X.Fs("hostB", run))
     out = capsys.readouterr()
     assert rc == 0, out.err
     assert "hostA:%s/run/logs/asap7/dp_x/base/5_1_grt.log:284" % m11 in out.out and "hostB:%s" % m9 in out.out
@@ -312,3 +330,89 @@ def test_refuse_unknown_header(env, capsys):
     refused(capsys, "HEADER", add(m11, m9, exc))
     exc.write_text("# die\tunit\tlayer\treason\towner\tcounted\tdb_sha12\nKV\ta\tM11\tx\to\tc\t-\n")   # columns in another order
     refused(capsys, "HEADER", add(m11, m9, exc))
+
+
+# COORD 12-17 ruling 4: M9 must have FAILED on the same placement, and the placement includes PLACE_DENSITY -----------------
+def test_real_pair_density_is_refused(env, capsys):
+    """the real t6 pair: same macro_place.tcl, but the arm places at 0.5 and the M9 kit at 0.2"""
+    _, m11, m9, exc = env
+    (m9 / "config.mk").write_text(M9_CFG_REAL)
+    os.utime(m9 / "config.mk", (1_000_000, 1_000_000))
+    err = refused(capsys, "M9-PAIR", add(m11, m9, exc))
+    assert "PLACE_DENSITY differs: arm 0.5, M9 kit 0.2" in err
+    assert exc.read_bytes() == REAL.read_bytes()
+
+
+def test_grt_cite_is_recorded(env, capsys):
+    _, m11, m9, exc = env
+    assert add(m11, m9, exc) == 0, capsys.readouterr().err
+    row = exc.read_text().rstrip("\n").split("\n")[-1].split("\t")
+    assert "M9 failed: GRT-0096 %s/%s:358 Total overflow 24868" % (m9, GRT9) in row[2]
+
+
+def ssh_as(host):
+    def run(argv, capture_output=True, timeout=None):
+        assert argv[0] == "ssh" and argv[-2] == host
+        return subprocess.run(["sh", "-c", argv[-1]], capture_output=True)
+    return X.Fs(host, run)
+
+
+def test_cancel_row_cite_accepted(env, capsys):
+    """the real CANCEL-DESIGN-FAIL row (host epyc14, type dsdv_slice_c1x_C__t6, overflow 10855 -> 24868) cites the M9 kit on epyc14"""
+    _, m11, m9, exc = env
+    assert add(m11, m9, exc, cite="%s:2" % CANCEL, fs9=ssh_as("epyc14")) == 0, capsys.readouterr().err
+    row = exc.read_text().rstrip("\n").split("\n")[-1].split("\t")
+    assert ("M9 failed: %s:2 oth-ubuntu-2956126-1797415368 5_1_grt overflow 24868" % CANCEL) in row[2]
+
+
+def cancel_with(tmp_path, **kw):
+    f = CANCEL.read_text().split("\n")[1].split("\t")
+    for i, v in kw.items():
+        f[int(i[1:])] = v
+    p = tmp_path / "cancel.tsv"
+    p.write_text(CANCEL.read_text().split("\n")[0] + "\n" + "\t".join(f) + "\n")
+    return "%s:2" % p
+
+
+@pytest.mark.parametrize("cite,why", [
+    (None, "no --m9-fail-cite"),
+    ("nocolon", "not PATH:LINE"),
+    ("GRT:357", "is not a '[INFO GRT-0096]"),                                   # a line of the M9 log that is not GRT-0096
+    ("CANCEL:1", "is not a CANCEL-DESIGN-FAIL row"),                            # the header line
+    ("CANCEL:9", "no line 9"),
+    ({"f2": "epyc7"}, "is host epyc7"),                                         # another host
+    ({"f3": "dsdv_slice_c1x_C__t5"}, "type dsdv_slice_c1x_C__t5"),              # another kit type
+    ({"f5": "4_cts"}, "is stage 4_cts"),
+    ({"f7": "GRT-LABEL DESIGN-FAIL: overflow 900 -> 999, no fall"}, "overflow 999 is not above"),
+    ({"f7": "GRT-LABEL DESIGN-FAIL: no overflow number"}, "overflow None"),
+    ({"f7": "GRT-LABEL STALL: overflow 10855 -> 24868"}, "is not a CANCEL-DESIGN-FAIL row"),
+    ({"f0": "999999"}, "it failed another config"),                             # before the M9 config.mk
+])
+def test_refuse_without_m9_failure(env, tmp_path, capsys, cite, why):
+    _, m11, m9, exc = env
+    fs9 = None
+    if cite == "GRT:357":
+        cite = "%s/%s:357" % (m9, GRT9)
+    elif isinstance(cite, str) and cite.startswith("CANCEL"):
+        cite, fs9 = "%s:%s" % (CANCEL, cite.split(":")[1]), ssh_as("epyc14")
+    elif isinstance(cite, dict):
+        cite, fs9 = cancel_with(tmp_path, **cite), ssh_as("epyc14")
+    err = refused(capsys, "M9-FAIL", add(m11, m9, exc, cite=cite or False, fs9=fs9))
+    assert why in err, err
+    assert exc.read_bytes() == REAL.read_bytes()
+
+
+def test_refuse_m9_grt_total_at_or_below_gate(env, capsys):
+    _, m11, m9, exc = env
+    log = m9 / GRT9
+    log.write_text(log.read_text().replace("9 /  3 / 24868", "9 /  3 / 999"))
+    os.utime(log, (2_000_000, 2_000_000))
+    err = refused(capsys, "M9-FAIL", add(m11, m9, exc))
+    assert "overflow 999 is not above the gate 999" in err
+
+
+def test_refuse_m9_grt_log_older_than_m9_config(env, capsys):
+    _, m11, m9, exc = env
+    os.utime(m9 / "config.mk", (3_000_000, 3_000_000))
+    err = refused(capsys, "M9-FAIL", add(m11, m9, exc))
+    assert "not newer than the M9 config.mk" in err

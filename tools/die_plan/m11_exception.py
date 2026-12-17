@@ -6,7 +6,7 @@ tried and failed); tools/fleet/ot_m12_hold.py is the admission hold that reads i
 lanes/OLD-STACK.tsv (tools/die_plan/layers_measured.py) lists counted archived databases, never a stack13 M11 ARM.  This tool
 is the writer for arms, and it writes a row only from evidence it reads itself:
 
-    m11_exception.py add --kit K --host H --m9-kit K9 [--m9-host H9] --coord-ref ID [--unit U] [--owner O] [--die D]
+    m11_exception.py add --kit K --host H --m9-kit K9 [--m9-host H9] --m9-fail-cite PATH:LINE [--m9-fail-host HC] --coord-ref ID [--unit U] [--owner O] [--die D]
                          [--db SHA12] [--file PATH] [--dry-run]
 
 It REFUSES (exit 2, one `REFUSED (<code>): ...` line) unless all of these hold:
@@ -18,7 +18,10 @@ It REFUSES (exit 2, one `REFUSED (<code>): ...` line) unless all of these hold:
   (c) GRT-CONG     after that line, `[INFO GRT-0096] Final congestion report:` is followed by a table with a `Total` line
   (d) M9-PAIR      the M9 comparison kit has MAX_ROUTING_LAYER = M9 and a macro placement file with the SAME sha256; both
                    kits set MACRO_PLACEMENT_TCL to a fixed file, and the M10/M11 kit's file is not newer than its GRT log
-                   (the M9 kit's own GRT result is recorded, not required: COORD decides what M9-tried needs)
+                   and the same PLACE_DENSITY (a mismatch names both values)
+  (e) M9-FAIL      COORD 12-17: --m9-fail-cite PATH:LINE proves M9 FAILED on that placement: a GRT-0096 line of the M9 kit's
+                   own 5_1_grt[.tmp].log whose Total overflow is > 999, or a lanes/CANCEL-DESIGN-FAIL.tsv row whose host and
+                   type are the M9 kit's, stage 5_1_grt, overflow > 999; either newer than the M9 config.mk
   UNIT / DUP       the unit is the arm dir or the kit dir (see below), and no row of the file already has it in column 0
   SSH / RACE       a host that cannot be read, or a file changed by another writer during the append, writes nothing
 
@@ -42,6 +45,7 @@ import importlib.util
 import os
 import re
 import shlex
+import socket
 import subprocess
 import sys
 import tempfile
@@ -69,6 +73,9 @@ GRT_CONG = "[INFO GRT-0096] Final congestion report:"
 TOTAL = re.compile(r"^Total\s+(\d+)\s+(\d+)\s+([\d.]+)%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)\s*$")
 GRT_LOGS = ("run/logs/asap7/*/base/5_1_grt.log", "run/logs/asap7/*/base/5_1_grt.tmp.log")
 GENERIC = frozenset({"gen", "run", "work", "srv", "home", "ubuntu", "claude", "tmp", "logs", "base", "asap7", "results"})
+DENSITY = re.compile(r"^\s*(?:override\s+)?(?:export\s+)?PLACE_DENSITY\s*[:?]?=\s*(\S+)\s*$", re.M)
+OVERFLOW = re.compile(r"overflow (\d+)(?:\s*->\s*(\d+))?")
+M9_FAIL_GATE = 999                  # COORD 12-17: an M9 overflow above this is a failed M9 route
 TABLE_SPAN = 40                     # lines after GRT-0096 in which the Total row must appear (the real table is ~15)
 
 
@@ -208,8 +215,21 @@ def macro_sha(fs, kit, text):
     return (hashlib.sha256(raw).hexdigest() if raw is not None else None), fs.where(p), p
 
 
-def check_m9(fs9, kit9, sha, where):
-    """(d) -> the M9 kit's GRT Total text ('' when it has no finished report)"""
+def density(text):
+    """the last PLACE_DENSITY assignment of a config.mk, as written ('' = unset)"""
+    found = DENSITY.findall(text or "")
+    return found[-1] if found else ""
+
+
+def same_density(a, b):
+    try:
+        return float(a) == float(b)
+    except ValueError:
+        return a == b
+
+
+def check_m9(fs9, kit9, sha, where, text):
+    """(d) the M9 kit is the same placement at M9 -> (M9 config.mk text, M9 config.mk mtime)"""
     text9 = kit_text(fs9, kit9)
     n = HOLD.top_layer(text9)
     if n != 9:
@@ -219,15 +239,75 @@ def check_m9(fs9, kit9, sha, where):
         raise Refused("M9-PAIR", "M9 kit has no macro placement file at %s" % where9)
     if sha9 != sha:
         raise Refused("M9-PAIR", "macro placement differs: %s sha256 %s, M9 %s sha256 %s" % (where, sha, where9, sha9))
+    d, d9 = density(text), density(text9)
+    if not same_density(d, d9):
+        raise Refused("M9-PAIR", "PLACE_DENSITY differs: arm %s, M9 kit %s (%s): not the same placement"
+                      % (d or "unset", d9 or "unset", fs9.where(kit9)))
+    return text9, fs9.mtime(os.path.join(kit9, "config.mk"))
+
+
+def overflow_of(text):
+    """the overflow a watchdog DESIGN-FAIL text reports: 'overflow A -> B' -> B, 'overflow A at round N' -> A"""
+    m = OVERFLOW.search(text or "")
+    return int(m.group(2) or m.group(1)) if m else None
+
+
+def check_m9_fail(fs9, kit9, cfg9_t, cite, fs_cite):
+    """(e) COORD 12-17: a citation that M9 FAILED on this placement -> its evidence text.  Either a GRT-0096 line of the M9 kit's
+    own GRT log whose Total overflow is > M9_FAIL_GATE, or a lanes/CANCEL-DESIGN-FAIL.tsv row for the M9 kit's host and type
+    whose overflow is > M9_FAIL_GATE.  Both must postdate the M9 config.mk."""
+    if not cite:
+        raise Refused("M9-FAIL", "no --m9-fail-cite PATH:LINE: an M10/M11 exception needs the M9 kit's failure on record "
+                      "(its GRT-0096 Total > %d, or its CANCEL-DESIGN-FAIL row)" % M9_FAIL_GATE)
+    path, _, ln = cite.rpartition(":")
+    if not path or not ln.isdigit() or int(ln) < 1:
+        raise Refused("M9-FAIL", "--m9-fail-cite %r is not PATH:LINE" % cite)
+    ln = int(ln)
+    kit9_types = os.path.basename(kit9)
+    if path.startswith(kit9 + "/"):                          # the M9 kit's own GRT log, read where the kit is
+        raw = fs9.read(path)
+        if raw is None:
+            raise Refused("M9-FAIL", "cannot read %s" % fs9.where(path))
+        lines = raw.decode(errors="replace").split("\n")
+        if ln > len(lines) or GRT_CONG not in lines[ln - 1]:
+            raise Refused("M9-FAIL", "%s:%d is not a '%s' line" % (fs9.where(path), ln, GRT_CONG))
+        tot = grt_total(lines, ln - 1)
+        if tot is None or tot[0] != ln:
+            raise Refused("M9-FAIL", "%s:%d has no Total row in its congestion table" % (fs9.where(path), ln))
+        over = int(tot[2][5])
+        if over <= M9_FAIL_GATE:
+            raise Refused("M9-FAIL", "%s:%d M9 GRT Total overflow %d is not above the gate %d: M9 did not fail"
+                          % (fs9.where(path), tot[1], over, M9_FAIL_GATE))
+        log_t = fs9.mtime(path)
+        if cfg9_t is None or log_t is None or not log_t > cfg9_t:
+            raise Refused("M9-FAIL", "%s (mtime %s) is not newer than the M9 config.mk (mtime %s)" % (fs9.where(path), log_t, cfg9_t))
+        return "M9 failed: GRT-0096 %s:%d Total overflow %d (H/V/total %s/%s/%s) %s:%d" % (
+            fs9.where(path), ln, over, tot[2][3], tot[2][4], tot[2][5], fs9.where(path), tot[1])
+    raw = fs_cite.read(path)                                 # a watchdog row: lanes/CANCEL-DESIGN-FAIL.tsv
+    if raw is None:
+        raise Refused("M9-FAIL", "cannot read %s" % fs_cite.where(path))
+    lines = raw.decode(errors="replace").split("\n")
+    if ln > len(lines):
+        raise Refused("M9-FAIL", "%s has %d lines, no line %d" % (fs_cite.where(path), len(lines), ln))
+    f = lines[ln - 1].split("\t")
+    where = "%s:%d" % (fs_cite.where(path), ln)
+    if len(f) < 8 or "DESIGN-FAIL" not in f[7]:
+        raise Refused("M9-FAIL", "%s is not a CANCEL-DESIGN-FAIL row (t, unit, host, type, plan, stage, age_h, evidence ...)" % where)
+    host9 = fs9.host or socket.gethostname()
+    if f[2] != host9 or f[3] != kit9_types:
+        raise Refused("M9-FAIL", "%s is host %s type %s, the M9 kit is host %s type %s" % (where, f[2], f[3], host9, kit9_types))
+    if f[5] != "5_1_grt":
+        raise Refused("M9-FAIL", "%s is stage %s, not 5_1_grt" % (where, f[5]))
+    over = overflow_of(f[7])
+    if over is None or over <= M9_FAIL_GATE:
+        raise Refused("M9-FAIL", "%s overflow %s is not above the gate %d" % (where, over, M9_FAIL_GATE))
     try:
-        log9 = grt_log(fs9, kit9)
-    except Refused:
-        return "no GRT log"
-    lines = (fs9.read(log9) or b"").decode(errors="replace").split("\n")
-    tot = grt_total(lines, 0)
-    if tot is None:
-        return "no GRT-0096 Total in %s" % fs9.where(log9)
-    return "GRT-0096 Total %s/%s %s%% H/V/total %s/%s/%s %s:%d" % (tot[2] + (fs9.where(log9), tot[1]))
+        t = float(f[0])
+    except ValueError:
+        t = None
+    if cfg9_t is None or t is None or not t > cfg9_t:
+        raise Refused("M9-FAIL", "%s (time %s) is not after the M9 config.mk (mtime %s): it failed another config" % (where, t, cfg9_t))
+    return "M9 failed: %s %s %s overflow %d (%s)" % (where, f[1], f[5], over, clean(f[7])[:160])
 
 
 def header_columns(text):
@@ -281,7 +361,8 @@ def build_row(args, fs=None, fs9=None):
     if mp_t is None or log_t is None or mp_t > log_t:
         raise Refused("GRT-STALE", "%s (mtime %s) is newer than %s (mtime %s): the GRT run did not route this placement"
                       % (where, mp_t, fs.where(log), log_t))
-    m9 = check_m9(fs9, kit9, sha, where)
+    _, cfg9_t = check_m9(fs9, kit9, sha, where, text)
+    m9 = check_m9_fail(fs9, kit9, cfg9_t, args.m9_fail_cite, Fs(args.m9_fail_host, fs9.run))
     reason = ("stack13 %s arm vs M9 comparison kit; GRT-0021 Max routing layer %s %s:%d; GRT-0096 %s:%d Total "
               "resource %s demand %s usage %s%% H/V/total %s/%s/%s %s:%d; macro_place sha256 %s; M9 kit %s (%s); coord-ref %s"
               % (layer, layer, fs.where(log), l21, fs.where(log), l96, tot[0], tot[1], tot[2], tot[3], tot[4], tot[5],
@@ -338,6 +419,9 @@ def main(argv=None, fs=None, fs9=None):
     a.add_argument("--host", default="", help="host the kit is on (default: local)")
     a.add_argument("--m9-kit", required=True, help="the M9 comparison kit dir")
     a.add_argument("--m9-host", default=None, help="host of the M9 kit (default: --host)")
+    a.add_argument("--m9-fail-cite", default="", help="PATH:LINE proving M9 failed: a GRT-0096 line of the M9 kit's GRT log, "
+                   "or a lanes/CANCEL-DESIGN-FAIL.tsv row (overflow > %d)" % M9_FAIL_GATE)
+    a.add_argument("--m9-fail-host", default="", help="host of a CANCEL-DESIGN-FAIL file (default: local)")
     a.add_argument("--coord-ref", required=True, help="the COORD ruling / ticket id that approved the arm")
     a.add_argument("--unit", default="", help="admission token (default: the kit dir name); must be a component of --kit")
     a.add_argument("--owner", default=os.environ.get("OT_LANE", ""), help="owning lane (default: $OT_LANE)")
