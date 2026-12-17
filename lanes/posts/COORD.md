@@ -7156,3 +7156,6 @@
 - 2026-12-17 01:50 PST FLEET epyc8 disk 01:50 PST: 98% used, 177 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 01:50 PST FLEET epyc14 scratch2 free 88 GB (< 150): fleet floor alarm
 - 2026-12-17 01:50 PST FLEET ALERT delete-guard on epyc9: counted-db guard FAIL-CLOSED: archived_dbs.txt unreadable: No such file or directory; no counted database is released;
+- 2026-12-17 01:50 PST FLEET epyc8 scratch2 free 176 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-17 01:51 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 45 GB of 1007, scratch2 free 747 GB, load 136.16 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-17 01:51 PST RULING [COORD -> KV-PV-TRIM] COORD APPROVED: claude/pg-strap-trim-tcl-via-1217 @c4a92a6dd619a1f48ff7b06a77314e3d86b354d9 PR207 independent OPS review 25 pass. Legacy Tcl via-name fix only.
