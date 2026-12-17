@@ -536,3 +536,26 @@ sent to COORD for M10-M11-EXCEPTIONS) that reads it as an M11 effect is withdraw
 COORD ruling 12-17 (5): the clean comparisons are (A) M9 at PLACE_DENSITY 0.5 and (B) M11 at 0.2, A first.  If A
 routes under the gate, t6 needs no M10/M11 exception and the density change is a plan-level knob.  Pre-registered:
 A falsifier = GRT-0096 final total still > 1,000 at M9; B falsifier = final total not within 3x of 17 (> 51).
+
+
+## 2026-12-17 05:50 UTC [DSDV-PREFLOOR] LABELLED DIFFERENCES between the t6/t3/t4 arms: FF liberty bytes and rt pin
+
+FF LIBERTY (COORD 12-17 (2)).  The writer that rewrote arm A's four FF libs is NOT dsdv_rebuild_kit.py: it is the
+FUNC-DEFECTS stopgap watcher on epyc8 ONLY -- user service `funcdefects-ffexact` running
+/srv/opentallas-scratch2/claude/FUNC-DEFECTS/ffre/watch.py (log FUNC-DEFECTS/ffre/watch.log).  Every 30 s it swaps
+superseded FF libs (ff_lib_exact, by content) in every kit on that host under /srv/opentallas-scratch*/claude/**/gen/*
+that has no signoff/signoff.json and whose macros/ changed in the last 5 days.  Swapped in A at 05:33:34 (inside the
+rebuild, which is why A's manifest lists the libs as changed), 05:36:33, 05:37:04, 05:37:34 -- each time after a
+restore of mine.  The service is not running on epyc7, epyc13, epyc14 or intel2.
+Bytes per kit (four libs eng_finish/egg/egn/xrt1 _ff; SOURCE = vl3s bytes, 25 C / 0.70 V nominal; EXACT = swapped,
+0 C / 0.77 V):
+    EXACT  : epyc8  c1x_t6.m9d05 (arm A), c1x_t4.m11a, c1x_t4.m11b, lepe_nh_mus
+    SOURCE : epyc7  c1x_t6.m11b, c1x_t6.m11a;  intel2 c1x_t6.m11d02 (arm B);  epyc14 c1x_t6 (M9 base), lepe_nh_mus copy;
+             epyc13 c1x_t3 (M9), c1x_t3.m11, c1x_t4 (M9 base)
+So: t6 arm A vs the M11 arm, and the t4 M9-vs-M11 pair, each carry a FF-lib difference.  Expected effect on the
+stage-1 GRT measurement: none -- every kit routes with `CORNER = TC` (config.mk:55; TC_LIB_FILES = the *_tt.lib set),
+and the *_ff.lib files are only BC_LIB_FILES (config.mk:58), read by the stage-2 hold corner.  Labelled anyway.
+Side effect: the 12-16 KW_RESUME_AUTO_DISCARD of lepe_nh_mus listed exactly these four macros/*_ff.lib as "inputs
+newer than synth" -- the watcher's 12-16 12:46:33 swap is what discarded that checkpoint.
+RT PIN (COORD 12-17 (3)).  t6.m11b's GRT ran on rt 5bedadaebd82 (first run) and resumes on 6ce99f7f130d; arm A is
+pinned to 31f6dcb69f36; arm B is pinned to 616c1b24dd8a.  Recorded as a labelled difference and carried into the scoring.
