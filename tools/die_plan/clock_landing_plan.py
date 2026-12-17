@@ -2491,21 +2491,38 @@ if __name__=="__main__" and len(sys.argv)>1 and sys.argv[1]=="anchor-bands":
     ap.add_argument("--no-sources",action="store_true",help="run WITHOUT as-built corroboration (every band is "
                                                             "repaired from the plan row alone: reported, not silent)")
     ap.add_argument("--out",required=True)
+    ap.add_argument("--allow-partial",action="store_true",help="write --out even when some bands were REFUSED (the repaired "
+                    "ones only; exit stays 1 and the receipt says partial).  Without it a refusal writes no plan at all")
     a=ap.parse_args()
+    # a plan of record is never rewritten in place: the receipt keeps the input's sha, but the bytes it names would be gone
+    import os
+    try:same=Path(a.out).exists() and os.path.samefile(a.plan,a.out)
+    except OSError:same=False
+    if same:
+        print(f"anchor-bands: --out {a.out} is the same file as the input plan {a.plan} (path, symlink or hard link); a plan "
+              f"of record is never overwritten in place -- write to a new path",file=sys.stderr)
+        raise SystemExit(2)
     raw=json.load(open(a.plan))
     plan_sha=hashlib.sha256(open(a.plan,"rb").read()).hexdigest()
     src=json.load(open(a.sources)) if a.sources else None
     new,rep=anchor_hard_bands(raw,a.types.split(",") if a.types else None,sources=src,buses=a.bus,
                               require_sources=not a.no_sources,plan_path=a.plan)
+    refused=any(r.get("verdict")=="REFUSED" for r in rep)
+    for r in rep:print("OT_BAND_ANCHOR",json.dumps(r,sort_keys=True))
+    if refused and not a.allow_partial:
+        # all-or-nothing: a refused run leaves NO candidate plan, so a partly repaired file cannot be mistaken for the output
+        print("OT_BAND_ANCHOR",band_anchor_summary(rep))
+        print("anchor-bands: some bands were REFUSED, so no plan was written (--allow-partial keeps the repaired ones)",
+              file=sys.stderr)
+        raise SystemExit(1)
     body=json.dumps(new,indent=1)
     open(a.out,"w").write(body)
-    for r in rep:print("OT_BAND_ANCHOR",json.dumps(r,sort_keys=True))
     receipt=dict(tool="clock_landing_plan.py anchor-bands",plan_in=str(Path(a.plan).resolve()),plan_in_sha256=plan_sha,
                  out=str(Path(a.out).resolve()),out_sha256=hashlib.sha256(open(a.out,"rb").read()).hexdigest(),
                  sources=str(Path(a.sources).resolve()) if a.sources else None,
                  sources_sha256=hashlib.sha256(open(a.sources,"rb").read()).hexdigest() if a.sources else None,
                  corroborated=not a.no_sources,summary=band_anchor_summary(rep),
-                 counts={k:v for k,v in sorted(Counter(r.get("verdict") for r in rep).items())})
+                 partial=refused,counts={k:v for k,v in sorted(Counter(r.get("verdict") for r in rep).items())})
     open(a.out+".receipt.json","w").write(json.dumps(receipt,indent=1))
     print("OT_BAND_ANCHOR_RECEIPT",json.dumps(receipt,sort_keys=True))
     print("OT_BAND_ANCHOR",band_anchor_summary(rep))

@@ -575,5 +575,133 @@ class Writer(unittest.TestCase):
         self.assertIn("1 REFUSED", s)
 
 
+class ZeroArea(unittest.TestCase):
+    def test_a_zero_or_negative_area_band_is_refused_and_left_alone(self):
+        """review of #116: the zero-area refusal was inert (removing it left every test green)"""
+        for rect in ([10.0, 10.0, 10.0, 50.0], [10.0, 10.0, 5.0, 50.0], [10.0, 10.0, 50.0, 10.0]):
+            p, _side, sources, _core = _hard_plan(rect=list(rect))
+            before = copy.deepcopy(_bands(p)["wide_i"])
+            new, rep = CP.anchor_hard_bands(p, ["a"], sources=sources)
+            row = [r for r in rep if r["bus"] == "wide_i"][0]
+            self.assertEqual(row["verdict"], "REFUSED", rect)
+            self.assertIn("zero or negative area", row["why"])
+            self.assertEqual(_bands(new)["wide_i"], before)
+
+
+class OutputIsReadableByTheNextTool(unittest.TestCase):
+    """review of #116: the repaired plan tripped col_occupancy.UnmodelledKey, because the writer puts band_anchored_from_um in
+    collector_local_sources[]/band (the second copy) and only bands/* was registered."""
+
+    def _repaired(self):
+        p, _side, sources, _core = SecondCopy("test_both_copies_move_together")._p()
+        new, rep = CP.anchor_hard_bands(p, ["a"], sources=sources)
+        self.assertEqual([r["verdict"] for r in rep if r["bus"] == "wide_i"], ["ANCHORED"])
+        return p, new
+
+    def test_check_keys_accepts_the_input_and_the_writers_output(self):
+        import col_occupancy as CO
+        p, new = self._repaired()
+        CO.check_keys(p["partition_types"]["a"])            # control: the input is clean, so only the writer can trip it
+        CO.check_keys(new["partition_types"]["a"])           # raised UnmodelledKey for collector_local_sources[]/band/...
+
+    def test_every_key_the_writer_adds_is_registered(self):
+        """not just the one that was found: any coordinate-bearing key the repair ADDS anywhere in the type must be modelled"""
+        import col_occupancy as CO
+        p, new = self._repaired()
+        added = set(CO.coord_paths(new["partition_types"]["a"])) - set(CO.coord_paths(p["partition_types"]["a"]))
+        self.assertTrue(added, "the repair adds history keys; if it adds none this test is vacuous")
+        unmodelled = sorted("/".join(k) for k in added if not any(CO._match(k, q) for q in CO.REGISTRY))
+        self.assertEqual(unmodelled, [])
+
+    def test_the_second_copy_history_key_is_registered_as_history(self):
+        import col_occupancy as CO
+        key = "clock/landing_contract/collector_local_sources[]/band/band_anchored_from_um"
+        hits = [q for q in CO.REGISTRY if CO._match(tuple(key.split("/")), q)]
+        self.assertTrue(hits, key)
+
+
+class CliWritesSafely(unittest.TestCase):
+    """clock_landing_plan.py anchor-bands: never overwrite the input, never leave a partly repaired plan behind a refusal"""
+
+    def setUp(self):
+        import json
+        import tempfile
+        self.d = Path(tempfile.mkdtemp(prefix="anchor_cli_"))
+        p, _side, sources, _core = _hard_plan(rect=list(HG_DRIFTED_RECT))
+        self.plan = self.d / "plan.json"
+        self.plan.write_text(json.dumps(p))
+        self.src = self.d / "sources.json"
+        self.src.write_text(json.dumps(sources))
+        self.out = self.d / "out.json"
+
+    def tearDown(self):
+        import shutil
+        shutil.rmtree(self.d, ignore_errors=True)
+
+    def _run(self, *extra, plan=None, out=None):
+        import subprocess
+        cmd = [sys.executable, str(Path(CP.__file__)), "anchor-bands", str(plan or self.plan), "--types", "a",
+               "--sources", str(self.src), "--out", str(out or self.out), *extra]
+        return subprocess.run(cmd, capture_output=True, text=True, cwd=str(self.d))
+
+    def _sha(self, p):
+        import hashlib
+        return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+    def test_a_good_run_writes_the_output_and_leaves_the_input_alone(self):
+        before = self._sha(self.plan)
+        r = self._run()
+        self.assertEqual(r.returncode, 0, r.stderr[-400:] + r.stdout[-400:])
+        self.assertEqual(self._sha(self.plan), before)
+        self.assertTrue(self.out.exists() and Path(str(self.out) + ".receipt.json").exists())
+
+    def test_out_equal_to_the_input_is_refused_and_the_plan_is_untouched(self):
+        before = self._sha(self.plan)
+        r = self._run(out=self.plan)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("same file", r.stderr + r.stdout)
+        self.assertEqual(self._sha(self.plan), before)
+        self.assertFalse(Path(str(self.plan) + ".receipt.json").exists())
+
+    def test_out_that_reaches_the_input_by_a_symlink_or_hard_link_is_refused(self):
+        import os
+        before = self._sha(self.plan)
+        link, hard = self.d / "l.json", self.d / "h.json"
+        os.symlink(self.plan, link)
+        os.link(self.plan, hard)
+        for o in (link, hard):
+            r = self._run(out=o)
+            self.assertNotEqual(r.returncode, 0, o)
+            self.assertEqual(self._sha(self.plan), before)
+
+    def _plan_with_one_refusal(self):
+        """the good band plus a second hardened band whose as-built source is missing, so it refuses"""
+        import json
+        p = json.loads(self.plan.read_text())
+        for tn in ("a", "b"):
+            t = p["partition_types"][tn]
+            core = copy.deepcopy([h for h in t["hard_cores"] if h["inst"] == "cl_wide_i"][0])
+            core["inst"] = "cl_other_i"
+            t["hard_cores"].append(core)
+            t["clock"]["landing_contract"]["bands"]["other_i"] = dict(
+                t["clock"]["landing_contract"]["bands"]["wide_i"], hard_core="cl_other_i")
+        self.plan.write_text(json.dumps(p))
+
+    def test_a_refusal_exits_1_and_writes_no_output_plan(self):
+        self._plan_with_one_refusal()
+        r = self._run()
+        self.assertEqual(r.returncode, 1, r.stderr[-400:] + r.stdout[-400:])
+        self.assertIn("REFUSED", r.stdout)
+        self.assertFalse(self.out.exists(), "a refused run must not leave a partly repaired candidate plan behind")
+        self.assertFalse(Path(str(self.out) + ".receipt.json").exists())
+
+    def test_allow_partial_is_the_explicit_way_to_keep_the_repaired_bands(self):
+        self._plan_with_one_refusal()
+        r = self._run("--allow-partial")
+        self.assertEqual(r.returncode, 1, r.stderr[-400:] + r.stdout[-400:])    # still a non-zero exit: a refusal happened
+        self.assertTrue(self.out.exists())
+        self.assertIn("\"partial\": true", Path(str(self.out) + ".receipt.json").read_text())
+
+
 if __name__ == "__main__":
     unittest.main()

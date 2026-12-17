@@ -181,6 +181,9 @@ REGISTRY = {
     "clock/landing_contract/collector_local_sources[]/status_pins_xy_um[]": "pin",
     "clock/landing_contract/collector_local_sources[]/band/rect_um": IGN("sidecar copy of the landing band (the kit reads landing_contract.bands)"),
     "clock/landing_contract/collector_local_sources[]/band/resized_from_um": IGN("history"),
+    # KV-CLAND-CLIP 12-16 review: anchor_hard_bands writes band_anchored_from_um into the SECOND copy as well as bands/*
+    # (418 of 418 hardened bands have a second copy), so the repaired plan raised UnmodelledKey here until this was registered.
+    "clock/landing_contract/collector_local_sources[]/band/band_anchored_from_um": IGN("history"),
     "clock/landing_contract/collector_tree/relays[]/xy": "pt",
     "clock/landing_contract/collector_tree/core_resets[]/xy": "pt",
     "clock/landing_contract/collector_tree/core_resets[]/pin_um": "pin",
