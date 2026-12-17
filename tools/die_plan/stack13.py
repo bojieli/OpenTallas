@@ -544,16 +544,11 @@ def wanted(layer_budget, env):
 def write_ceiling_receipt(kit, res, via):
     """KIT/stack_ceiling.json: the routing ceiling this kit was generated with and, for a low stack, the override reason.  max_layer = config.mk's
     MAX_ROUTING_LAYER the stack13 patch sets; effective_signal_max = the highest layer a SIGNAL may use: below max_layer for a cons kit
-    (cons_kit.json signal_max, the OT_CONS_SIGNAL_MAX that cons_grt_pre.tcl enforces), None when no stack13 patch applies (the receipt then claims no ceiling)."""
+    (the applied cons signal_max = OT_CONS_SIGNAL_MAX, which cons_grt_pre.tcl enforces), None when no stack13 patch applies (the receipt then claims no ceiling)."""
     kit = Path(kit)
     eff = res["max_layer"] if res["wanted"] else None
-    if res.get("cons_cap"):
-        cons = res["cons_cap"]                           # the requested cap, until cons_kit.json (written by gen_phys) says what was applied
-        if (kit / "cons_kit.json").is_file():
-            try:
-                cons = json.loads((kit / "cons_kit.json").read_text())["signal_max_layer"]["signal_max"]
-            except (OSError, ValueError, KeyError) as exc:
-                raise ValueError(f"stack13: {kit}/cons_kit.json unreadable ({exc}): the cons signal ceiling cannot be recorded") from exc
+    if res.get("cons_cap"):                              # gen_phys resolves with the cap cons_kit_apply really applied, so this is the effective one
+        cons = res["cons_cap"]
         eff = cons if eff is None or _layer_n(cons) < _layer_n(eff) else eff
     rec = dict(max_layer=res["max_layer"] if res["wanted"] else None, effective_signal_max=eff, cons_kit=bool(res.get("cons_cap")),
                stack13=bool(res["wanted"]), low_stack_reason=res["low_stack_reason"], exception=res["exception"], asked_low=res["asked"], via=via,

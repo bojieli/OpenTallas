@@ -175,7 +175,7 @@ def test_run_item_resume_judges_the_kit_ceiling_and_never_a_core_kit(tmp_path, m
         assert res["stage"] == "stack13_postgen" and "has no stack13_kit.json" in res["errors"] + res["tail"], res
         assert any("STACK13_RESUME" in c for c in probes)
     else:
-        assert res["stage"] != "stack13_postgen", res
+        assert res["stage"] not in ("stack13_postgen", "stack13_resume"), res
         assert bool(probes) == (kind != "core"), probes                              # a core kit is never probed
 
 
