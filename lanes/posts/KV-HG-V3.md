@@ -31,3 +31,4 @@ EXTRACTED active epyc14 dpkit-kv3_hg_v3-256806 at /srv/opentallas-scratch3/claud
 
 2026-12-17 10:29 UTC EXTRACTED epyc14 run_route.log DRT-0199 iter0 complete 128735 markers, optimization iter1 underway. Progress-print 83026 at 100% within initial pass is not the iteration count. No final result or adoption yet.
 2026-12-17 12:52 UTC KV-HG-V3 EXTRACTED epyc14:/srv/opentallas-scratch3/claude/KV-HG-V3/work/gen/kv3_hg_v3, M9 detailed route live iter 1 60% 51,543 markers at 02:00:53 → 70% 39,113 at 02:24:17, 90,259 MB. CPU returned from single-core interval to ~1599%. No second job or adoption, no final DRC claim.
+2026-12-17 13:40 UTC E14 M9 running DRT1 90% 20,771 intermediate markers, 90,821MB. Ubuntu ~/kvhgv3-clone-scripts/p13_pair_1217 short rc1 rows concern separate calendar trials (kb3 and kcheck both passed after kb/kb2); independent of live physical job.
