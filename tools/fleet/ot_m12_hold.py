@@ -877,19 +877,40 @@ def grt_layer_finding(kit):
     return None
 
 
+def _compared_clean(kit):
+    """True only when a GRT log WAS compared and agrees: a stated, readable effective layer, a 5_1_grt.log with a GRT-0021 line, and the first one equal to it.  A vanished log,
+    an unstated layer or an unreadable override is not 'clean'"""
+    eff = effective_layer(kit)
+    if eff["bad"] or not eff["layer"]:
+        return False
+    logs = sorted(glob.glob(os.path.join(glob.escape(str(kit)), "run", "logs", "asap7", "*", "base", "5_1_grt.log")))
+    if not logs:
+        return False
+    try:
+        with open(logs[-1], errors="replace") as fh:
+            got = GRT_0021.findall(fh.read())
+    except OSError:
+        return False
+    return bool(got) and got[0] == "M%d" % eff["layer"]
+
+
 def write_finding(kit):
-    """print a loud OT_GRT_LAYER_FINDING line and write KIT/GRT_LAYER_FINDING.json for a finding; -> the finding or None.  Never raises"""
+    """print a loud OT_GRT_LAYER_FINDING line and write KIT/GRT_LAYER_FINDING.json for a finding; -> the finding or None.  Never raises.  The record is written to a new file and
+    renamed over the name (a symlink named GRT_LAYER_FINDING.json is replaced, its target is never written); an earlier finding is removed only by a run that was compared and is
+    clean (a vanished log is not a clean run: the finding stays)"""
     try:
         f = grt_layer_finding(kit)
         path = os.path.join(str(kit), FINDING_FILE)
         if f:
             print("OT_GRT_LAYER_FINDING %s: %s" % (f["finding"], f["why"]))
-            with open(path, "w") as fh:
+            tmp = "%s.tmp%d" % (path, os.getpid())
+            with open(tmp, "w") as fh:
                 json.dump(dict(f, schema="opentallas.grt_layer_finding.v1"), fh, indent=1)
                 fh.write("\n")
-        else:
+            os.replace(tmp, path)
+        elif _compared_clean(kit):
             try:
-                os.remove(path)                                # a clean run replaces an earlier run's finding: a stale M8 finding must not survive an M9 re-run
+                os.remove(path)                                # a clean run replaces an earlier run's finding: a stale M8 finding must not survive an M9 re-run (a link is removed, not followed)
             except FileNotFoundError:
                 pass
         return f

@@ -149,19 +149,34 @@ RUNNER_VARS = {
 STAGE_LOCAL_GRT = ("OT_GRT_ABORT", "OT_GRT_ABORT_ITER", "OT_GRT_ABORT_ITER_OVF", "OT_GRT_ABORT_FINAL_OVF", "OT_GRT_ABORT_FALL_SPAN", "OT_GRT_ABORT_FALL_PCT",
                    "OT_GRT_ABORT_LAST_WAIT", "OT_GRT_RESID_MAX", "OT_GRT_RESID_BINS", "OT_GRT_RESID_SINGLE")
 RUNNER_VARS.update({v: "grt" for v in STAGE_LOCAL_GRT})
-STAGE_LOCAL_LINE_RE = re.compile(r"^[ \t]*(?:override[ \t]+)?export[ \t]+(?:%s)[ \t]*[:?]?=[ \t]*-?\d+[ \t]*(?:#[^\n]*)?(?:\n|\Z)" % "|".join(STAGE_LOCAL_GRT), re.M)
-# ... a PLAIN integer value only (the one failfast_rules.config_values reads): a value with make syntax ($(eval ...), $(shell ...), backticks, `;`, a continuation) has side effects
-# on the rest of config.mk or on every make run, so such a line is not stripped and the file no longer equals the known-unchanged sha.
+_KNOB = (r"[ \t]*(?:override[ \t]+)?export[ \t]+(?:%s)[ \t]*[:?]?=[ \t]*-?\d+[ \t]*(?:#[^\n\r]*)?(?<!\\)\r?(?:\n|\Z)" % "|".join(STAGE_LOCAL_GRT))
+# a knob line: a PLAIN integer value only (the one failfast_rules.config_values reads) -- a value with make syntax ($(eval ...), $(shell ...), backticks, `;`, a continuation) has side
+# effects on the rest of config.mk or on every make run, so such a line is not stripped and the file no longer equals the known-unchanged sha.  Its own `# comment` may not end in a
+# backslash (make joins the next line to it), and the line end may be CRLF.
+STAGE_LOCAL_LINE_RE = re.compile("^" + _KNOB, re.M)
+# the same, with the whole-line comments and blank lines directly above it (no-ops for make unless they end in a backslash: then they are not matched and the guard below refuses)
+STAGE_LOCAL_BLOCK_RE = re.compile(r"^(?:[ \t]*(?:#[^\n\r]*)?(?<!\\)\r?\n)*" + _KNOB, re.M)
+_CONTINUED = ("\\\n", "\\\r\n")
 
 
 def config_without_stage_local(text):
-    """config.mk text without its stage-local GRT knob lines: the variants of it an earlier (pre-edit) file can have been (the knob lines appended or edited later)"""
-    # a knob line right after a line that ends in a backslash is that line's CONTINUATION for make (PLACE_DENSITY = "0.4 export OT_GRT_ABORT = 0"): its value changes the
-    # previous variable, so no stripped variant of the file may be offered as the earlier one
-    if any(text[:m.start()].endswith("\\\n") for m in STAGE_LOCAL_LINE_RE.finditer(text)):
-        return []
-    stripped = STAGE_LOCAL_LINE_RE.sub("", text)
-    return [stripped, stripped.rstrip("\n"), stripped.rstrip("\n") + "\n"]
+    """config.mk text without its stage-local GRT knob lines: the variants of it an earlier (pre-edit) file can have been (the knob lines appended or edited later), with or without
+    the comment / blank lines directly above them.  [] when a knob line follows a line ending in a backslash (it is that line's CONTINUATION for make: PLACE_DENSITY = "0.4 export
+    OT_GRT_ABORT = 0"), LF or CRLF: no stripped variant of the file may then be offered as the earlier one"""
+    for rx in (STAGE_LOCAL_LINE_RE, STAGE_LOCAL_BLOCK_RE):
+        if any(text[:m.start()].endswith(_CONTINUED) for m in rx.finditer(text)):
+            return []
+    out = []
+    blocks = list(STAGE_LOCAL_BLOCK_RE.finditer(text))
+    most = max([len(m.group(0).splitlines(True)) - 1 for m in blocks] or [0])
+    for j in range(most + 1):          # j = how many of the comment / blank lines directly above each knob were appended with it (the earlier ones belong to the baseline)
+        def drop(m, j=j):
+            lines = m.group(0).splitlines(True)
+            return "".join(lines[:max(0, len(lines) - 1 - j)])
+        stripped = STAGE_LOCAL_BLOCK_RE.sub(drop, text)
+        base = stripped.rstrip("\r\n")
+        out += [stripped, base, base + "\n"]
+    return list(dict.fromkeys(out))
 
 
 def config_baseline_sha(K, base):
@@ -179,7 +194,7 @@ def config_only_stage_local(K, base):
     import hashlib
     want = config_baseline_sha(K, base)
     try:
-        text = open(os.path.join(K, "config.mk"), errors="surrogateescape").read()
+        text = open(os.path.join(K, "config.mk"), "rb").read().decode("utf-8", "surrogateescape")      # bytes: a CRLF file keeps its CR (text mode would fold it)
     except OSError:
         return False
     return bool(want) and any(hashlib.sha256(v.encode("utf-8", "surrogateescape")).hexdigest() == want for v in config_without_stage_local(text))
@@ -1297,6 +1312,9 @@ def auto_plan(K, goal="route", now=None, why_out=None, prior=None):
             notes.append(f"{len(same)} input(s) with a newer mtime but the baseline content ({','.join(sorted(same)[:3])}) are not counted")
         if newer:
             valid_why = f"inputs newer than {s} and changed or without a content baseline: " + ",".join(sorted(newer)[:6])
+            if "config.mk" in newer and STAGE_LOCAL_LINE_RE.search(open(os.path.join(K, "config.mk"), errors="replace").read()):
+                valid_why += (" (config.mk carries stage-local GRT knob lines, but without them it is not the content recorded as unchanged: the baseline is older than the end of "
+                              "its step or config.mk was edited otherwise; `kit_resume.py rebaseline KIT` BEFORE appending knob lines records the current content)")
             break
         valid = s
         synth_ok = synth_ok or s == "synth"
@@ -1317,7 +1335,14 @@ def auto_plan(K, goal="route", now=None, why_out=None, prior=None):
     try:
         t_last = max(v["end"] for v in ck["steps"].values() if v.get("end"))
         for rel, t in mt.items():
-            if t <= t_last + 2 and rel not in nb and os.path.getsize(os.path.join(K, rel)) <= SHA_MAX:
+            if os.path.getsize(os.path.join(K, rel)) > SHA_MAX:
+                continue
+            # a baseline entry older than the end of the step that reads the input is untrustworthy (the gen-time sha of a config.mk its owner edited before synth ran, with an
+            # older mtime): an input whose mtime is not newer than the end of its own first-reading step is recorded as it is NOW, replacing the entry
+            se = (ck["steps"].get(stage.get(rel)) or {}).get("end")
+            if se and t <= se + 2:
+                nb[rel] = _sha(os.path.join(K, rel))
+            elif t <= t_last + 2 and rel not in nb:
                 nb[rel] = _sha(os.path.join(K, rel))
         if nb != base:
             tmp_ = os.path.join(K, INPUT_SHA_FILE + ".tmp")
@@ -1668,6 +1693,9 @@ def main(argv):
     a = sub.add_parser("auto", help="in-place restart: write K/resume.json from the newest valid stage result (run_kit.sh does this unless OT_RESUME=0)")
     a.add_argument("kit")
     a.add_argument("goal", nargs="?", default="route")
+    a = sub.add_parser("rebaseline", help="record the CURRENT content sha of every input whose mtime is not newer than the end of the step that first reads it (the content baseline "
+                                          "the stage-local knob check compares against); writes only K/.kit_resume_inputs.json.  Run it BEFORE appending a knob line to config.mk")
+    a.add_argument("kit")
     a = sub.add_parser("clean", help="drop stale .kwrs_done.* step markers (run after cp -al of a kit, before launch)")
     a.add_argument("kit")
     a = sub.add_parser("toolcheck", help="FLOW-RESUME: every signoff bundle member the kit's signoff.py declares is in the kit (copied from the run's rt "
@@ -1704,6 +1732,12 @@ def main(argv):
         if r is None:
             quarantine_stale_results(os.path.abspath(a.kit), a.goal)
         print("KW_RESUME_AUTO " + (json.dumps({"start": r["start"], "reused": r["reused_steps"] + (["route"] if r.get("route_reuse") else []), "why": r["why"]}) if r else "none (full flow: nothing past synth is reusable, or the kit has a wave resume plan; reason in K/resume_auto_none.json)"), file=sys.stderr)
+    elif a.cmd == "rebaseline":
+        K = os.path.abspath(a.kit)
+        auto_plan(K, "route", why_out={})              # records the baseline as it plans; writes no resume.json, quarantines nothing
+        rec = _load_baseline(K)
+        print("KW_REBASELINE config.mk sha256 %s (%d inputs recorded in %s)" % (rec.get("config.mk", "none: config.mk is newer than the step that reads it"), len(rec), INPUT_SHA_FILE), file=sys.stderr)
+        return 0
     elif a.cmd == "verify":
         bad = verify(a.kit)
         print("KW_RESUME_VERIFY " + json.dumps({"ok": not bad, "bad": bad[:20]}))
