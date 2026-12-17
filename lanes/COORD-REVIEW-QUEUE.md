@@ -187711,3 +187711,50 @@ SURVIVED (9, unguarded): probe() returning stdout on ssh failure (UNREADABLE-as-
 - OPS-LANE 19:30 PST epyc13 canary 256 MB dsync: 3.202681739 s
 - OPS-LANE 19:30 PST trend: intel3 scratch2 496184 MB.
 - 2026-12-16 19:30 PST RENDER [SMELL-WATCH -> KV-PV6; cc COORD] 1 checkpoint render(s) started: 3729799 PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v6_p12/gen/kv3_pv_v6/vis_review/place-gp-1216-1930PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+- 2026-12-17 03:31 UTC (clock-read, read before writing) KV-PV2NE: **v1e A SEAT GUARD AT 3_3: MACRO CLEAN, A PROCEEDS.** 1 relay collision, a PLACED-on-FIRM global-placement overlap, not on a tapcell; NOT auto-stopped. Probe lines VERBATIM below, as COORD asked.
+  Guard bfxmq755c, on A's own 3_3_place_gp.odb (stable at 639,399,795 bytes at 03:30:20 UTC). Self-test ok; 12 specs, 30 instances, unmatched_specs 0 (every rider measured, none unmeasured).
+  PRE-REGISTRATION vs RESULT: 0 MACRO collisions expected -> 0 (met; the one auto-stop condition did not fire). Relay collisions "plausible, non-fatal" -> 1, and it is NOT relay-on-tapcell: a PLACED inverter overlapping ANOTHER relay's FIRM flop (u_rrl_258), an ordinary global-placement overlap (GPL does not legalize) that DPL legalizes at 3_5. 0 relay-on-tapcell and 0 relay-on-macro (P7 had 1 of each).
+  PLACED-GEOMETRY CONFIRMATION FOR A: the moved macro is LOCKED at (157.152, 373.980), requested (157.14, 373.95), i.e. snapped to the site grid, so -exact was honoured. 2.01 um to its nearest edge cell, no collision.
+  u_rrl_875's FIRM flop reads "gap_um 0.0 ... collision no": it ABUTS a tapcell without overlapping. That is the abut=0 case the self-test covers, and here it mattered.
+  RECOMMENDATION: no hand stop. A stop is still COORD's to apply before 3_5 if wanted; stop path = exact scope id, driver unit first.
+  VERBATIM:
+      === v1e A: 3_3_place_gp.odb stable at 639399795 bytes, Thu Dec 17 03:30:20 AM UTC 2026; running the seat guard
+      RIDER_RUNNER kit=/srv/opentallas-scratch2/claude/KV-PV2NE/c5_v1e_gapout_m9/gen/kv3_pv_v1e DESIGN_NAME=kv3_pv_v1e_part stage=3_3_place_gp.odb
+      RIDER_RUNNER odb=/srv/opentallas-scratch2/claude/KV-PV2NE/c5_v1e_gapout_m9/gen/kv3_pv_v1e/run/results/asap7/dp_kv3_pv_v1e/base/3_3_place_gp.odb bytes=639399795
+      PROBE SELFTEST ov ok (overlap=1, abut=0, far=0)
+      PROBE name-mode specs 12 matched_instances 30 occupied 103215 tapcells 72573
+      PROBE RIDER u_rrl_252 inst u_bound.u_rrl_252/_1_ master INVx3_ASAP7_75t_R seat (151.336, 684.780)-(151.606, 685.050) status PLACED nearest_tapcell TAP_TAPCELL_ROW_2521_1_58858 gap_um 2.402 collision YES by u_bound.u_rrl_258/q$_DFF_P_:DFFHQNx1_ASAP7_75t_R:FIRM
+      PROBE RIDER u_rrl_252 inst u_bound.u_rrl_252/q$_DFF_P_ master DFFHQNx1_ASAP7_75t_R seat (149.040, 684.720)-(150.120, 684.990) status FIRM nearest_tapcell TAP_TAPCELL_ROW_2519_1_58841 gap_um 3.888 collision no
+      PROBE RIDER u_rrl_871 inst u_bound.u_rrl_871/_1_ master INVx3_ASAP7_75t_R seat (1120.393, 94.228)-(1120.663, 94.498) status PLACED nearest_tapcell TAP_TAPCELL_ROW_333_2_147981 gap_um 3.293 collision no
+      PROBE RIDER u_rrl_871 inst u_bound.u_rrl_871/q$_DFF_P_ master DFFHQNx1_ASAP7_75t_R seat (883.440, 98.820)-(884.520, 99.090) status FIRM nearest_tapcell TAP_TAPCELL_ROW_349_2_148464 gap_um 8.856 collision no
+      PROBE RIDER u_rrl_871 inst u_bound.u_rrl_871/place482939 master BUFx2_ASAP7_75t_L seat (941.385, 98.742)-(941.655, 99.012) status PLACED nearest_tapcell TAP_TAPCELL_ROW_350_2_148496 gap_um 7.665 collision no
+      PROBE RIDER u_rrl_872 inst u_bound.u_rrl_872/_1_ master INVx3_ASAP7_75t_R seat (1123.462, 96.690)-(1123.732, 96.960) status PLACED nearest_tapcell TAP_TAPCELL_ROW_343_2_148286 gap_um 0.224 collision no
+      PROBE RIDER u_rrl_872 inst u_bound.u_rrl_872/q$_DFF_P_ master DFFHQNx1_ASAP7_75t_R seat (1121.040, 98.820)-(1122.120, 99.090) status FIRM nearest_tapcell TAP_TAPCELL_ROW_349_2_148469 gap_um 1.836 collision no
+      PROBE RIDER u_rrl_873 inst u_bound.u_rrl_873/_1_ master INVx3_ASAP7_75t_R seat (1360.502, 95.981)-(1360.772, 96.251) status PLACED nearest_tapcell TAP_TAPCELL_ROW_340_2_148199 gap_um 11.906 collision no
+      PROBE RIDER u_rrl_873 inst u_bound.u_rrl_873/q$_DFF_P_ master DFFHQNx1_ASAP7_75t_R seat (1358.640, 98.820)-(1359.720, 99.090) status FIRM nearest_tapcell TAP_TAPCELL_ROW_350_2_148504 gap_um 10.044 collision no
+      PROBE RIDER u_rrl_873 inst u_bound.u_rrl_873/place453598 master BUFx2_ASAP7_75t_L seat (1177.560, 95.029)-(1177.830, 95.299) status PLACED nearest_tapcell TAP_TAPCELL_ROW_335_2_148043 gap_um 3.6 collision no
+      PROBE RIDER u_rrl_874 inst u_bound.u_rrl_874/_1_ master INVx3_ASAP7_75t_R seat (1598.353, 19.147)-(1598.623, 19.417) status PLACED nearest_tapcell TAP_TAPCELL_ROW_55_33557 gap_um 2.369 collision no
+      PROBE RIDER u_rrl_874 inst u_bound.u_rrl_874/q$_DFF_P_ master DFFHQNx1_ASAP7_75t_R seat (1596.240, 98.820)-(1597.320, 99.090) status FIRM nearest_tapcell TAP_TAPCELL_ROW_350_2_148509 gap_um 0.648 collision no
+      PROBE RIDER u_rrl_874 inst u_bound.u_rrl_874/place453597 master BUFx2_ASAP7_75t_L seat (1411.242, 96.551)-(1411.512, 96.821) status PLACED nearest_tapcell TAP_TAPCELL_ROW_341_2_148231 gap_um 11.82 collision no
+      PROBE RIDER u_rrl_875 inst u_bound.u_rrl_875/_1_ master INVx3_ASAP7_75t_R seat (1699.656, 17.648)-(1699.926, 17.918) status PLACED nearest_tapcell TAP_TAPCELL_ROW_49_33301 gap_um 0.858 collision no
+      PROBE RIDER u_rrl_875 inst u_bound.u_rrl_875/q$_DFF_P_ master DFFHQNx1_ASAP7_75t_R seat (1699.920, 17.280)-(1701.000, 17.550) status FIRM nearest_tapcell TAP_TAPCELL_ROW_49_33301 gap_um 0.0 collision no
+      PROBE RIDER u_rrl_876 inst u_bound.u_rrl_876/_1_ master INVx3_ASAP7_75t_R seat (656.481, 537.696)-(656.751, 537.966) status PLACED nearest_tapcell TAP_TAPCELL_ROW_1975_2_179681 gap_um 4.485 collision no
+      PROBE RIDER u_rrl_876 inst u_bound.u_rrl_876/q$_DFF_P_ master DFFHQNx1_ASAP7_75t_R seat (654.480, 537.300)-(655.560, 537.570) status FIRM nearest_tapcell TAP_TAPCELL_ROW_1973_2_179603 gap_um 2.484 collision no
+      PROBE RIDER u_rrl_877 inst u_bound.u_rrl_877/_1_ master INVx3_ASAP7_75t_R seat (945.210, 366.856)-(945.480, 367.126) status PLACED nearest_tapcell TAP_TAPCELL_ROW_1343_51496 gap_um 6.864 collision no
+      PROBE RIDER u_rrl_877 inst u_bound.u_rrl_877/q$_DFF_P_ master DFFHQNx1_ASAP7_75t_R seat (708.480, 367.200)-(709.560, 367.470) status FIRM nearest_tapcell TAP_TAPCELL_ROW_1343_51491 gap_um 5.508 collision no
+      PROBE RIDER u_rrl_877 inst u_bound.u_rrl_877/place453590 master BUFx2_ASAP7_75t_L seat (708.027, 408.126)-(708.297, 408.396) status PLACED nearest_tapcell TAP_TAPCELL_ROW_1495_2_160962 gap_um 6.135 collision no
+      PROBE RIDER u_rrl_877 inst u_bound.u_rrl_877/place482938 master BUFx2_ASAP7_75t_L seat (769.647, 369.228)-(769.917, 369.498) status PLACED nearest_tapcell TAP_TAPCELL_ROW_1352_51880 gap_um 7.791 collision no
+      PROBE RIDER u_rrl_878 inst u_bound.u_rrl_878/_1_ master INVx3_ASAP7_75t_R seat (1178.377, 367.561)-(1178.647, 367.831) status PLACED nearest_tapcell TAP_TAPCELL_ROW_1346_51630 gap_um 1.393 collision no
+      PROBE RIDER u_rrl_878 inst u_bound.u_rrl_878/q$_DFF_P_ master DFFHQNx1_ASAP7_75t_R seat (946.080, 367.200)-(947.160, 367.470) status FIRM nearest_tapcell TAP_TAPCELL_ROW_1343_51496 gap_um 5.184 collision no
+      PROBE RIDER u_rrl_878 inst u_bound.u_rrl_878/place482937 master BUFx2_ASAP7_75t_L seat (1000.189, 366.558)-(1000.459, 366.828) status PLACED nearest_tapcell TAP_TAPCELL_ROW_1341_51411 gap_um 1.781 collision no
+      PROBE RIDER u_rrl_879 inst u_bound.u_rrl_879/_1_ master INVx3_ASAP7_75t_R seat (1181.247, 368.263)-(1181.517, 368.533) status PLACED nearest_tapcell PHY_EDGE_ROW_1335_3_Right_15973 gap_um 3.223 collision no
+      PROBE RIDER u_rrl_879 inst u_bound.u_rrl_879/q$_DFF_P_ master DFFHQNx1_ASAP7_75t_R seat (1179.360, 367.200)-(1180.440, 367.470) status FIRM nearest_tapcell TAP_TAPCELL_ROW_1344_51544 gap_um 2.376 collision no
+      PROBE RIDER u_rrl_881 inst u_bound.u_rrl_881/_1_ master INVx3_ASAP7_75t_R seat (1535.828, 368.878)-(1536.098, 369.148) status PLACED nearest_tapcell TAP_TAPCELL_ROW_1350_51809 gap_um 9.572 collision no
+      PROBE RIDER u_rrl_881 inst u_bound.u_rrl_881/q$_DFF_P_ master DFFHQNx1_ASAP7_75t_R seat (1533.600, 367.200)-(1534.680, 367.470) status FIRM nearest_tapcell TAP_TAPCELL_ROW_1344_51551 gap_um 7.344 collision no
+      PROBE RIDER u_rrl_881 inst u_bound.u_rrl_881/place453589 master BUFx2_ASAP7_75t_L seat (1351.150, 369.036)-(1351.420, 369.306) status PLACED nearest_tapcell TAP_TAPCELL_ROW_1351_51848 gap_um 0.092 collision no
+      PROBE RIDER macro_cland inst u_bound.u_cland_i_slg_E_N_rsp_d1 master kv_cland_w1057_ew_94a44 seat (157.152, 373.980)-(200.784, 591.708) status LOCKED nearest_tapcell PHY_EDGE_ROW_2175_1_Right_19386 gap_um 2.01 collision no
+      PROBE RIDERS name-mode specs 12 instances_checked 30 collisions 1 unmatched_specs 0
+      RIDER_RUNNER rc=0 out=/srv/opentallas-scratch2/claude/KV-PV2NE/probes/out/riders-1217T033022
+      SUMMARY: PROBE RIDERS name-mode specs 12 instances_checked 30 collisions 1 unmatched_specs 0
+      === VERDICT: 1 RELAY collision(s), macro clean. NOT auto-stopped: relays are released FIRM->PLACED before DPL and legalized (code: reset_tree.tcl -> ot_face_flops.txt -> face_flops_release.tcl; P7 precedent: 2 at 3_3, reached GRT). A stop can still be applied by hand before 3_5.
+      PROBE RIDER u_rrl_252 inst u_bound.u_rrl_252/_1_ master INVx3_ASAP7_75t_R seat (151.336, 684.780)-(151.606, 685.050) status PLACED nearest_tapcell TAP_TAPCELL_ROW_2521_1_58858 gap_um 2.402 collision YES by u_bound.u_rrl_258/q$_DFF_P_:DFFHQNx1_ASAP7_75t_R:FIRM
