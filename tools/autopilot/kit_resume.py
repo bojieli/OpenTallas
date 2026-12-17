@@ -156,6 +156,10 @@ STAGE_LOCAL_LINE_RE = re.compile(r"^[ \t]*(?:override[ \t]+)?export[ \t]+(?:%s)[
 
 def config_without_stage_local(text):
     """config.mk text without its stage-local GRT knob lines: the variants of it an earlier (pre-edit) file can have been (the knob lines appended or edited later)"""
+    # a knob line right after a line that ends in a backslash is that line's CONTINUATION for make (PLACE_DENSITY = "0.4 export OT_GRT_ABORT = 0"): its value changes the
+    # previous variable, so no stripped variant of the file may be offered as the earlier one
+    if any(text[:m.start()].endswith("\\\n") for m in STAGE_LOCAL_LINE_RE.finditer(text)):
+        return []
     stripped = STAGE_LOCAL_LINE_RE.sub("", text)
     return [stripped, stripped.rstrip("\n"), stripped.rstrip("\n") + "\n"]
 

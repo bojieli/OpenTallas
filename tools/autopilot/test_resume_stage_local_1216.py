@@ -135,6 +135,20 @@ def _only_stage_local(tmp_path, old, new, name):
     return KR.config_only_stage_local(str(k), {"config.mk": _sha(old)})
 
 
+def test_a_knob_appended_after_a_backslash_ending_line_is_its_continuation_and_is_refused(tmp_path):
+    knob = "export OT_GRT_ABORT = 0\n"
+    old = "export PLACE_DENSITY = 0.4 \\\n"                         # the baseline ends in a backslash: the append is the next line of PLACE_DENSITY for make
+    assert not _only_stage_local(tmp_path, old, old + knob, "cont")
+    assert not _only_stage_local(tmp_path, "A = 1\nB = 2 \\\n", "A = 1\nB = 2 \\\n" + knob + "C = 3\n", "mid")
+    assert _only_stage_local(tmp_path, "A = 1\n", "A = 1\n" + knob, "plain_still_ok")
+    k = gen_kit(tmp_path / "kit")
+    p = Path(k) / "config.mk"
+    p.write_text(p.read_text() + "export PLACE_DENSITY = 0.4 \\\n")
+    KR.write_inputs(str(k))                                          # the gen record now has the trailing-backslash file
+    append(k, knob)
+    assert KR.auto_plan(str(k), "route") is None
+
+
 def test_baseline_files_with_and_without_a_final_newline_or_a_trailing_blank_line(tmp_path):
     knob = "export OT_GRT_ABORT = 0\n"
     assert _only_stage_local(tmp_path, "A = 1", "A = 1\n" + knob, "nonl")                  # baseline had no final newline: the append added one
