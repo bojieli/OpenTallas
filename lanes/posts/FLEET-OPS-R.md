@@ -5008,3 +5008,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-17 00:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-17 00:44 PST ALERT [FLEET-OPS-R -> COORD] lane quota: HEAD-DIE-LANE on epyc9 wrote 47 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-17 01:05 PST HOST-REPORT 2026-12-17 01:05 | tolera L326.91/112 units0 free319G | loved- L137.53/96 units38 free802G | outgoi L132.02/96 units46 free254G | renewe L73.16/96 units30 free93G | civil- L95.91/96 units37 free223G | mighty L108.65/96 units45 free536G | exact- L34.73/96 units10 free125G | helped L102.32/112 units24 free191G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-17 01:05 PST FLEET HOSTS TABLE 2026-12-17 01:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 70 / 1007 | 802 | 133.27 / 96 | ? / ? | MEM<100GB
+  epyc8 | 404 / 1007 | 253 | 127.29 / 96 | ? / ? | -
+  epyc9 | 676 / 1007 | 92 | 76.79 / 96 | ? / ? | -
+  epyc10 | 438 / 1007 | 222 | 96.91 / 96 | ? / ? | -
+  epyc13 | 351 / 1007 | 570 | 108.75 / 96 | ? / ? | -
+  epyc14 | 760 / 1007 | 123 | 33.04 / 96 | ? / ? | -
+  intel3 | 408 / 1007 | 190 | 102.97 / 112 | ? / ? | -
+  intel2 | 172 / 1007 | 318 | 313.96 / 112 | ? / ? | -
