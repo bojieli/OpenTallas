@@ -136,3 +136,8 @@
   G1 identified as the 'relay writer': kv3_pv_v8/kit/s2close is a symlink to relay/kv3_pv_v8/s2close (G1 pid 1492818 start 05:54:47, unit oth-ubuntu-1492082-1797486886, so0 re-measure). Keeper.
   epyc9 free trajectory (GB): 06:04 56.45 | 06:09 46.00 | 06:14 42.94 | 06:32 42.91 | 06:34 42.50 | 06:37 39.83 | 06:40 43.03 | 06:43 39.22 | 06:50 36.12 | 06:56 32.50 | 06:57 31.84 | 06:58 32.14 | 07:09 32.14 (flat).
   31 GB trigger armed (G1 so0 first, then pc if its owner has not stopped it). pc copy script staged (AUTO-CLOSE-TRIAGE/move_pc.sh) but NOT run; target epyc8 (403 GB free at 07:12, 95% used), not intel3 (97%, 130 GB free: an unexplained 391 -> 130 GB fall in 30 min, asked the disk lane).
+
+10. STAND-DOWN 07:18Z (COORD / disk lane)
+  Disk lane freed the t56 s2close dirs (counted base and the one counted eco/in copy untouched, COORD option b), eco_t12le and t29. epyc9 free, EXTRACTED df: 07:12 32.15 GB | 07:14 47.74 | 07:16 99.26 | 07:18 185.49 GB. The 31 GB trigger (fast2.sh) was stopped by exact pid 565961 after the df read at 07:18:01. It never fired.
+  Final epyc9 free trajectory, 06:04-07:18Z: 56.45 -> 42.94 (06:14) -> 42.91 (06:32) -> 39.83 (06:37) -> 43.03 (06:40) -> 39.22 (06:43) -> 36.12 (06:50) -> 31.84 (06:57, minimum) -> 32.15 (07:12) -> 185.49 (07:18).
+  Open items: pc keeper (KV-PV-REBUILD, i5 route running, pc copy to epyc8 staged as move_pc.sh, NOT run; KV-PV-REBUILD already placed a pc rb1 copy on intel3); G1 v8 so0 keeper; v5n and v6e route-to-RTL decisions with their owners; QC slw_stm_v1 finished 06:28Z.

@@ -684,3 +684,14 @@ runitem-kv3_hub_Wi-kvhubc-wq4-s13, kit epyc7 .../KV-HUBC/kv3_hub_Wi_1216141843. 
     - ft6 station 4 -> directly above the prompt-peer mouth (y >= 764.64 + clearance) so the bus stays north of the prompt.
   - The tool is rows_kv_station_reseat.py (merged in #73: receipted, refuses targets inside a core). Then the legaliser --stable-tap-names, rebind and kit from place.
   - I am building that plan row now, not launching it. It launches only if (a) misses.
+- 12-17 07:20 UTC **hub_Wi (a) LAUNCHED on epyc7** (memory window held: 16 one-minute samples 07:00-07:15 UTC, min 289 GB, all > 250 GB).
+  - `stage1_resume.py <kit> --from grt --set "GLOBAL_ROUTE_ARGS=-congestion_report_iter_step 5 -verbose -allow_congestion -congestion_iterations 15" --mem 64 --threads 16 --priority die --launch` (rt 360547b610a1). **The tool accepted it:** `STAGE1-RESUME config changed after stage cts: GLOBAL_ROUTE_ARGS=... -congestion_iterations 15 (first read at grt)`. config.mk now reads that value.
+  - ot-heavy unit **oth-ubuntu-2725504-1797491808**, admitted 0 s. `KW_RESUME_AUTO {"start": "grt", "reused": ["synth", "floorplan", "place", "cts"]}`. No mtime edits.
+  - The prior run's FAIL_route and NEXT_ITERATION.json moved to kit fail_prev/*.s13-grt10-1216 (kept), so a new verdict writes its own marker.
+  - Log: <kit>/../kv3_hub_Wi.stage1_resume.log. Watcher armed; result vs the 07:10 pre-registration with the GRT-0096 table.
+- 12-17 07:30 UTC (b) prep, not launched:
+  - **ft5 station 6** re-seat (120.45, 598.8) -> **(100.0, 495.0)**: SW of core_prompt's corner (prompt x 120.96-375.84, y 509.76-764.64). The 1,118-bit bus then runs west along y ~490 under the prompt and north up its west side, instead of the (330, 488) -> (120.45, 598.8) hop that cuts across the prompt's south-east.
+    - Hops 330->100: 237 um; 100->W pin: 204 um (reach 340 / 405).
+    - Dry-checked with rt 827e8e7d5c2f rows_kv_station_reseat.apply (the tool merged in #73): **accepted**, inside the outline, outside every hard core. Two alternates (108, 480) and (112.32, 495) were also accepted.
+  - **ft6** (689 of the box markers, hop (696.9, 664.8) -> (415.5, 779.1) through the prompt-peer mouth): still being designed. Station 3 sits just under core_peer's bottom edge (699.84), so moving station 4 alone does not reroute it.
+  - Next if (a) misses: ft5 (and ft6 once designed) re-seat through rows_kv_station_reseat (receipt) -> legaliser --stable-tap-names -> TAPREBIND / PRE / G0 vs C5 -> scoped strict bind -> kit at M9 (stack13 flags) from place.
