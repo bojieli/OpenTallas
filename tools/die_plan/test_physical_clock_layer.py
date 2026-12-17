@@ -14,6 +14,10 @@ def kit(tmp_path, monkeypatch):
     p.types["mid"]["face_layers"]={"E":["M8","M6","M4"]}
     monkeypatch.setenv("OT_CONS_KIT","1")
     monkeypatch.setenv("OT_CONS_MAX_LAYER","M8")
+    # LAYER-DEFAULT 12-17: this kit is a deliberate M8-signal (non-stack13) clock-layer case: the documented low-stack override
+    monkeypatch.setenv("OT_GEN_STACK13","0")
+    monkeypatch.setenv("OT_ALLOW_LOW_STACK","1")
+    monkeypatch.setenv("OT_ALLOW_LOW_STACK_REASON","test: M7 clock / M8 signals physical-layer case, no stack13")
     GP.write_type_kit(p,"mid",str(tmp_path),[])
     return tmp_path/"mid"
 
