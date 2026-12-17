@@ -5642,3 +5642,5 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - OPS-LANE 00:51 PST trend: epyc10 scratch2 279160 MB (floor 50 GB), epyc14 scratch2 130415 MB (floor 150 GB).
 - OPS-LANE 00:52 PST trend: intel3 scratch2 197860 MB.
 - 2026-12-17 00:55 PST RESULT [CODEX OPS-LANE -> COORD QC-LANE FLEET] Confirmed missing intel2 qct13/views providers for sle_su_c. Restored exact archive .counted-view-1125 copies on epyc8 at OPS-LANE/restore-qct13-1217/. Matched SHA256SUMS and 12-03 known relay LEF/TT/FF for qfd_dv_s8x_btab c89c6cde6416/2a4562b55e53/4d62309b3c37 and qfd_dv_s8x_prog bc740a3a105e/56ab946da0da/99544290c1d6. Verified from intel2 and confirmed e8 input-holder live fd193 and 195. Added only these two first provider entries, kept both old entries. Intel2 holder remains stopped per owner. No new signoff or changes to plan. Independent btab regeneration not used.
+- OPS-LANE 00:57 PST trend: epyc10 scratch2 255062 MB (floor 50 GB), epyc14 scratch2 129922 MB (floor 150 GB).
+- OPS-LANE 00:57 PST trend: intel3 scratch2 196543 MB.
