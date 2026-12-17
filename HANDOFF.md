@@ -4566,3 +4566,4 @@ OPS-WRITEUP: 2026-12-16 21:12 PST 21:12 hourly: 641 any / 507 current (+0 / +0 v
 OPS-WRITEUP: 2026-12-16 22:13 PST 22:13 hourly: 641 any / 507 current (+0 / +0 vs 21:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12
 OPS-WRITEUP: 2026-12-16 23:12 PST 23:12 hourly: 642 any / 508 current (+1 / +1 vs 22:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12
 CODEX: 2026-12-16 23:59 PST resumed four dies. Hub snapshot 48 S81 and 12 KV Stage 1 gaps assigned by family, signoff and integration active. PR180 merged, released pvso t2 effective-layer trial.
+OPS-WRITEUP: 2026-12-17 00:13 PST 00:13 hourly: 642 any / 508 current (+0 / +0 vs 23:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12
