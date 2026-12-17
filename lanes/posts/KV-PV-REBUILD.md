@@ -402,3 +402,35 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   Run time: floorplan through route on this kit ~8-10 h (kv3_pc place is heavy). Then drc_truth (keep-all) and the pins-only sweep through the sweep channel on the trial db, and PCCLK through the writer channel's tool.
   Go?
 - 2026-12-16 22:21 PST KV-PV-REBUILD 2026-12-17 06:35 UTC: kv3_pc__cl5a95b461__r882954158 s2close (epyc9). STOP ARMED for DISK, not a convergence verdict (COORD ruling). The loop makes progress: TT setup WNS so0 -155.08 -> i0 -151.15 -> i1 -105.20 -> i2 -105.17 (not kept) -> i3 -46.83 -> i4 -46.87 (flat); FF hold sdc -91.31 -> -55.45; negative-hold endpoints 2025 -> 1448. i5_clock (started from i4, kept) has run since 04:27, is still in its ECO route, and has been 6.4 GB since 04:53. A watcher stops unit oth-ubuntu-1460025-1797381844 with ot-heavy-stop at i5 RESULT whatever it shows, or if an i6 dir appears, or if epyc9 scratch2 drops below 34 GB. It prints pid/start/cwd/argv first and verifies afterwards that the container and processes are gone. RESUME POINT, later on intel3, never a restart: the last KEPT iteration = i4_clock/eco/so_run/results/asap7/dp_kv3_pc__cl5a95b461__r882954158/base (i5 started from it); if i5 ends with a kept result, then i5. Then a verified-copy move of the rb1 dir to intel3 (sha256 manifests on both ends, plus a lease). The counted db (gen__s2r1^4 run/results 6_final.odb, d49ae1f8) stays untouched on epyc9; the disk lane gets exact paths for s2close/ and the non-counted generations only.
+- 2026-12-16 22:35 PST KV-PV-REBUILD 2026-12-17 06:40 UTC -- (1) M11 option (a) dry run, (2) second M11 cell launched, (3) pc_v1 trial launched, (4) pre-P9 v4n GRT
+  
+  (1) DRY RUN of main stage1_resume.py on c5_v2e_m11arm (intel3)
+  - Tool: rt/current = /srv/opentallas-scratch2/claude/rt/8521838f059a (60e5b55f is its ancestor; head = #172). stage1_resume.py md5 7bca4a7f7c31d82ffb0950689c419a46; the kit has NO local stage1_resume.py, so this is not a kit-resident copy. rt kit_resume.py VAR_STAGE: MAX_ROUTING_LAYER=place, MIN_ROUTING_LAYER=place, ROUTING_LAYER_ADJUSTMENT=grt (as GRT-FLOW-FIX said).
+  - `python3 -I stage1_resume.py KIT --from place --set MAX_ROUTING_LAYER=M11` (the documented call): REFUSED, "MAX_ROUTING_LAYER first affects synth, before the restart stage place".
+  - Cause (BUG for GRT-FLOW-FIX): var_stage() does `import kit_resume` inside try/except ImportError. Python 3.14 with -I does not put the script directory on sys.path (-I implies -P), so the import fails silently, tables=(), and the key falls back to SET_STAGE/"synth". #126 works only when tools/autopilot is already on sys.path (tests, imports), never in the -I CLI. Fix: insert HERE into sys.path before the import (the file already does this for stage1_fast in _stage1_fast()), plus a test that runs the CLI as a subprocess with -I.
+  - Same call without -I: ACCEPTED ("config changed after stage floorplan: MAX_ROUTING_LAYER=M11 (first read at place)").
+  - SECOND FINDING: that dry run (no --launch) is not read-only. It rewrote config.mk (md5 9fcf3102 -> 55a14817, line 14 M9 -> M11), appended stage1_config_changes.jsonl ({"was": "export MAX_ROUTING_LAYER = M9", "at": "2026-12-17T06:31:26+0000"}) and wrote gen/run_kit_stage1.sh + .resume_from. The tool made the edit, through its ledger; I made no hand edit. A "DRY" that edits config.mk should be made read-only or say that it writes.
+  
+  (2) SECOND M11 CELL: my call is GO, launched 06:3x UTC
+  - Launched with the documented -I call and no --set: config.mk already held M11 from the tool's ledgered change, and -I then accepts the resume from place. env OT_AUTO_EXPORT=0 OT_STAGE2_CLOSE=0; ot-heavy --mem 64 on intel3 (ssh-to-self path), client pid 1381734 (unit oth-ubuntu-1381734-1797489128); log c5_v2e_m11arm/gen/kv3_pv_v2e.stage1_resume.log; "STAGE_RESUME start step 2" = place; floorplan (2_floorplan.odb 03:27, M9 stack13 PDN) kept.
+  - Label: "M11 resume-from-place on the M9 c5_v2e_p9m9 kit copy: same synth, floorplan and PDN; new placement". It counts nothing until a #172 exception row. I put a DO_NOT_COUNT marker ("never export") in the kit, so the host-scan auto-export drain also skips it.
+  - Pre-registered as for the fresh build: CONVERGE = GRT final overflow < 1000 at "[INFO GRT-0021] Max routing layer: M11"; FALSIFIER >= 1000. Comparison: the same kit at M9 gave 1,897 OVER-MACRO at [516,1462]-[559,1505]. If the resume cell converges and the fresh build does not (or the reverse), the difference is gen-time M11 artefacts (grt_layers / m8_grant / layer adjustment), not the layer cap. I will list those files diffed between the two kits.
+  - I leave the c5_v2e_m11arm copy in place, now in use (lease held).
+  
+  (3) pc_v1 one-kit TRIAL launched on epyc13 (COORD GO)
+  Difference table (base = counted kv3_pc_v1__cl7f648944__r8f64f1de3, trial = sha-manifest copy f8fe24e15e90c2a2 MATCH):
+  | item | base | trial |
+  | qkd_kvs_pcc.lef | 77bab8463bc61490 | 74e8f2541aa3094d |
+  | qkd_kvs_pcf.lef | c26dd00c525392b0 | 1bd97f573ab68347 |
+  | ot_sram_1r1w_128x256_m1_r2c2 .lef/.lib ff/.lib tt | 86f26080 / 293f3a6c / 2191cc3d | same |
+  | kit grt183_make.sh / run_kit.sh md5 | 5670816168a8 / 2dea7b3b8a2e | same (kit-local; rt grt183 is 2041399a741b) |
+  | rt used by the resume | (base built earlier) | 8521838f059a |
+  | orfs_image / flow_tag | openroad/orfs:asap7lock-ot6 / flow-20261108-dv-kv | same |
+  | config.mk DIE / CORE | 0 0 1149.12 1520.64 / 4.32 4.32 1144.8 1516.32 | same |
+  | MIN/MAX_ROUTING_LAYER, PLACE_DENSITY, GPL_KEEP_OVERFLOW, POST_PDN_TCL | M2/M9, 0.5, 0.25, post_pdn_bays_chain.tcl | same |
+  - Memory read first: base peak 47.7 GB (largest step); --mem 64 is enough. epyc13 admitted it (load 45/96, 620 GB disk).
+  - --from floorplan (stated plainly: floorplan, place, CTS, GRT and route all re-run on the copy). OT_AUTO_EXPORT=0 and OT_STAGE2_CLOSE=0 are verified in the job's process environment. DO_NOT_COUNT "never export" sits in the kit: the hub drain scan does not read OT_AUTO_EXPORT, it reads only the marker. ot-run client pid 2385466. Trial dir leased.
+  - Before the overwrite I dumped the base placement and clock tree (3_place 479,229 insts, 4_cts 488,348 insts) to trial_pc_r8f64_v4/ref/base_*.tsv, plus the base 3_3/4_1/5_1/5_2 logs. The P3 instance-location diff (moved count, max/mean displacement, orientation/master changes) and the clock-buffer count/area diff run when trial 3_place/4_cts exist.
+  - Pre-registration unchanged: P1 instance-class 36 -> 0; P2 net-only <= 31, router DRC 0, shorts 0, PCCLK PASS only via the merged writer; P3 GRT <= 217 (base 174) plus the placement and clock-tree diffs. Reports at the first GRT-0021 and at the final table.
+  
+  (4) GRT verdict, pre-P9 arm, c5_v4n_p8m9 (M9, GRT-0021 Max routing layer M9): FINAL_OVERFLOW 4,307, CHANNEL, window [1591,0]-[1634,43]. This is the same window as pre-P9 v4 (5,956 CHANNEL [1591,0]-[1634,43]): the south-east channel hotspot is plan-v4-family geometry, present before P9 in both v4 and v4n. This goes into the edge table.
