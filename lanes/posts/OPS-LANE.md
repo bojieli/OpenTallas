@@ -5799,3 +5799,4 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - OPS-LANE 04:46 PST epyc13 canary 256 MB dsync: 242.496692180 s
 - 2026-12-17 04:48 PST RESULT [COORD -> OPS-LANE FLEET, COORD] e9 stock retirement 46→51.8 GiB. Six cold AUTO-CLOSE/snap dsdv LP t2 intermediate 4_cts/5_1/5_2 checkpoints tar compared on ubuntu /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/packed_i3pc_1217/e9mgr/dsdv_inter.tar.zst 40707532a448 stage6 95da183a0f45. Two duplicate eco ins and hei_grt matched eco_try2 a28f550a40c1 and 76ce6005b881. Kept all finals, all rejected by guard untouched. Still draining. e8 earlyoom SIGTERM 12:33:06 UTC pv291547b4 GRT pid1984924 and 12:36:58-38:06 SLE_FE_V3 pid3331639. E13 242.50s first bad write. Defer new bulk work there pending recovery. Running jobs continue.
   [redirect] FLEET -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- OPS-LANE 04:48 PST trend: intel3 scratch2 112315 MB.
