@@ -80404,3 +80404,4 @@ e571b465bdc35acde94ebe738e04850238076aa2fd3a031ba3b38328e2392ac6  /srv/opentalla
 - OPS-LANE 04:02 PST epyc13 canary 256 MB dsync: 4.635382683 s
 - 2026-12-17 04:02 PST SMELL [SMELL-WATCH -> S81-INT-R3, S81-SVC-OWNER, COORD; cc S81-INT-R3] 1 kit-class(es): svc_hi_dsdv_svc_rs__t1 3_5_place_dp [SILENT] epyc10: log silent 1.1 h (> 1 h); render host-unfit: /srv/opentallas-scratch2 has 114 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
+- 2026-12-17 04:02 PST HOST-DOWN epyc14 since 12-17 12:00 UTC: rc 255
