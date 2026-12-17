@@ -7091,3 +7091,5 @@
 - 2026-12-16 22:40 PST FLEET epyc8 disk 22:40 PST: 94% used, 456 GB free
 - 2026-12-16 22:40 PST FLEET epyc14 scratch2 free 133 GB (< 150): fleet floor alarm
 - 2026-12-16 22:41 PST FLEET load table: 2026-12-17T06:41:11Z | intel2 18.08/112 952GB MemAvailable, disk 90% used | epyc7 124.69/96 184GB MemAvailable, disk 86% used | epyc8 22.42/96 854GB MemAvailable, disk 94% used | epyc9 58.98/96 626GB MemAvailable, disk 100% used | epyc10 13.75/96 826GB MemAvailable, disk 95% used | epyc13 45.30/96 802GB MemAvailable, disk 92% used | epyc14 5.19/96 918GB MemAvailable, disk 99% used | intel3 116.00/112 554GB MemAvailable, disk 89% used
+- 2026-12-16 22:50 PST FLEET epyc8 disk 22:50 PST: 94% used, 448 GB free
+- 2026-12-16 22:50 PST FLEET epyc14 scratch2 free 131 GB (< 150): fleet floor alarm
