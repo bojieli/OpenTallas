@@ -83240,3 +83240,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
+- 2026-12-17 15:25 PST DIED [KV-SIGNOFF-LANE] ot-run oth-ubuntu-485256-1797494517 on ubuntu: rc=3 after 55446 s, ended 15:25:55, log /tmp/kv-signoff-c1217/hub_Ei.log, cmd: --no-spill --mem 80 --disk 32 --threads 8 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/KV-SIGNOFF-LANE/s2/hub_Ei/c1217 -- bash resum | class=RUNTIME-INPUT-MISSING cause=df: /srv/opentallas-scratch2/claude/KV-SIGNOFF-LANE/s2/hub_Ei/c1217/..: No such file or directory
