@@ -35,9 +35,8 @@ class Overlay(unittest.TestCase):
                     tx, rx = cmd.split(" | ssh ")
                     cmd = tx.replace(str(self.tree), str(self.donor)) + " | (" + shlex.split(rx)[-1] + ")"
                 else:
-                    cmd = cmd.replace(f"tar -C {self.tree} --null", f"tar -C {self.donor} --null")
-                    for prefix in ("cd ", "sha256sum "):
-                        cmd = cmd.replace(prefix + str(self.tree), prefix + str(self.donor))
+                    tx, sep, rx = cmd.partition(" | (")
+                    cmd = tx.replace(str(self.tree), str(self.donor)) + sep + rx
                 if "set -o pipefail" in cmd:
                     self.sends += 1
                     self.before_send()
@@ -182,3 +181,62 @@ class Overlay(unittest.TestCase):
         self.assertEqual(self.restore(), (False, False))
         self.assertEqual(target.read_bytes(), b"concurrent")
         self.assertEqual(list(target.parent.iterdir()), [target])
+
+    def test_sealed_root_top_level_and_first_directory(self):
+        (self.donor / "top").write_bytes(b"top")
+        (self.donor / "first").mkdir()
+        (self.donor / "first/f").write_bytes(b"f")
+        self.tree.chmod(0o555)
+        self.addCleanup(self.tree.chmod, 0o755)
+        self.assertEqual(self.restore("top", "first/f"), (True, True))
+        self.assertEqual((self.tree / "top").read_bytes(), b"top")
+        self.assertEqual((self.tree / "first/f").read_bytes(), b"f")
+        self.assertEqual(stat.S_IMODE(self.tree.stat().st_mode), 0o555)
+        self.assertEqual(self.restore("alias"), (False, False))
+        self.assertEqual(stat.S_IMODE(self.tree.stat().st_mode), 0o555)
+
+    def test_late_donor_root_swap(self):
+        (self.external / self.rel).write_bytes(b"external")
+        def swap_root():
+            self.donor.rename(self.root / "saved")
+            self.donor.symlink_to(self.external)
+        self.before_send = swap_root
+        self.tree.chmod(0o555)
+        self.addCleanup(self.tree.chmod, 0o755)
+        self.assertEqual(self.restore(), (False, False))
+        self.assertEqual(self.sends, 1)
+        self.assertFalse((self.tree / self.rel).exists())
+        self.assertEqual(stat.S_IMODE(self.tree.stat().st_mode), 0o555)
+
+    def test_late_donor_directory_swap(self):
+        (self.external / self.rel).write_bytes(b"external")
+        def swap_directory():
+            (self.donor / "results").rename(self.root / "saved")
+            (self.donor / "results").symlink_to(self.external / "results")
+        self.before_send = swap_directory
+        self.assertEqual(self.restore(), (False, False))
+        self.assertFalse((self.tree / self.rel).exists())
+
+    def test_late_donor_manifest_swap(self):
+        self.before_send = lambda: self.borrow(self.donor)
+        self.assertEqual(self.restore(), (False, False))
+        self.assertFalse((self.tree / self.rel).exists())
+
+    def test_required_matching_links_are_not_files(self):
+        (self.external / self.rel).write_bytes(b"new")
+        (self.tree / self.rel).symlink_to(self.external / self.rel)
+        self.assertEqual(V.sums("local", str(self.tree), [self.rel]), {})
+        self.assertIn("DEFERRED", self.required())
+        self.swap()
+        self.assertEqual(V.sums("local", str(self.tree), [self.rel]), {})
+        self.assertIn("DEFERRED", self.required())
+        self.assertEqual(self.sends, 0)
+
+    def test_skip_complete_borrowed_donor(self):
+        self.borrow(self.donor)
+        full = V.scan("local", only=[str(self.donor)])
+        self.assertEqual(full[str(self.donor)], [])
+        scans = {"R": {str(self.donor): [self.rel]}, "B": full}
+        self.assertIsNone(V.pick_donor(str(self.donor), scans, "R"))
+        scans["D"] = {str(self.donor): []}
+        self.assertEqual(V.pick_donor(str(self.donor), scans, "R"), "D")

@@ -47,11 +47,11 @@ class TestAdmission(unittest.TestCase):
 
     def test_required_respects_admission_for_missing_and_different(self):
         for old in ["", "c" * 64]:
-            def probe(host, cmd):
-                self.assertTrue(cmd.startswith("sha256sum "))
-                return subprocess.CompletedProcess(cmd, 0, stdout="a" * 64 if host == "D" else old)
+            def probe(host, tree, rels):
+                self.assertEqual((tree, rels), ("/missing", ["file"]))
+                return {"file": "a" * 64 if host == "D" else old}
 
-            with patch.object(V, "sh", probe), patch.object(V, "admission", return_value="host held"):
+            with patch.object(V, "sums", probe), patch.object(V, "admission", return_value="host held"):
                 state = V.check_required(["D", "R"], [("a" * 64, "/missing/file")], log=lambda _: None)
                 self.assertEqual(state, [("R", "/missing/file", "DEFERRED: host held")])
 

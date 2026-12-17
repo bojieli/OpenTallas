@@ -28,6 +28,8 @@ if True:
         try: files = (json.load(open(m)).get("files") or {})
         except Exception: res[d] = None; continue
         res[d] = sorted(rel for rel in files if not os.path.lexists(os.path.join(d, rel)))
+        if os.path.realpath(m) != os.path.abspath(m):
+            res[d] = {"borrowed": res[d]}
 print(json.dumps(res))
 '''
 
@@ -37,11 +39,16 @@ def sh(host, cmd, inp=None, timeout=3000):
     return subprocess.run(argv, input=inp, capture_output=True, text=True, timeout=timeout)
 
 
+class Borrowed(list):
+    """Keep missing paths visible but never promote this inventory to donor."""
+
+
 def scan(host, roots=ROOTS, only=()):
     """-> {tree: [missing rel] | None (unreadable manifest)}; only = scan just these tree dirs (no find)"""
     r = sh(host, "python3 -", inp=SCAN_PY % (roots, list(only)))
     try:
-        return json.loads(r.stdout)
+        return {t: Borrowed(v["borrowed"]) if isinstance(v, dict) else v
+                for t, v in json.loads(r.stdout).items()}
     except ValueError:
         return {}
 
@@ -49,7 +56,7 @@ def scan(host, roots=ROOTS, only=()):
 def pick_donor(tree, scans, exclude):
     """a host whose copy of `tree` has nothing missing (None = no donor)"""
     for h, s in scans.items():
-        if h != exclude and s.get(tree) == []:
+        if h != exclude and s.get(tree) == [] and not isinstance(s[tree], Borrowed):
             return h
     return None
 
@@ -84,11 +91,9 @@ def validate(root, files):
         check(path)
 """
 
-# Extract only ordinary files. Never give tar or chmod a receiver pathname.
-# Pin each directory with O_NOFOLLOW, including during mode restoration.
-RECEIVER = GUARD + r"""
-import hashlib, secrets, shutil, tarfile
-root, required, previous = sys.argv[1:]
+# Pin both sides of a transfer, and every hash read, component by component.
+PINS = r"""
+import os, stat, sys, fcntl, hashlib
 flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
 def descend(fd, name, create):
     try:
@@ -106,17 +111,77 @@ def owned(fd, sealed=False):
         mode = os.stat('.src-manifest.json', dir_fd=fd, follow_symlinks=False).st_mode
     except FileNotFoundError:
         if sealed:
-            sys.exit("missing receiver manifest")
+            sys.exit("missing sealed manifest")
         return
     if not stat.S_ISREG(mode):
         sys.exit('borrowed or invalid manifest')
 
+def parts(path):
+    names = path.split('/')
+    if any(p in ('', '.', '..') for p in names):
+        sys.exit('unsafe path')
+    return names
+
+def directory(base, path, create=False, sealed=False):
+    fd = os.dup(base)
+    for component in path:
+        owned(fd)
+        fd = descend(fd, component, create)
+    owned(fd, sealed)
+    return fd
+
+def open_root(root, **kwargs):
+    if not root.startswith('/'):
+        sys.exit('absolute root required')
+    fs = os.open('/', flags)
+    try:
+        return directory(fs, parts(root.strip('/')), **kwargs)
+    finally:
+        os.close(fs)
+
+def regular(fd, name):
+    src = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
+    if not stat.S_ISREG(os.fstat(src).st_mode):
+        sys.exit('expected regular file')
+    return os.fdopen(src, 'rb')
+
 def digest(fd, name):
-    with os.fdopen(os.open(name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=fd), 'rb') as f:
+    with regular(fd, name) as f:
         h = hashlib.sha256()
         for block in iter(lambda: f.read(1024*1024), b''):
             h.update(block)
         return h.hexdigest()
+
+"""
+
+# Build the stream from the same file descriptors we inspected. A directory
+# entry has a trailing slash in the request and never recurses.
+SENDER = PINS + r"""
+import tarfile
+base = open_root(sys.argv[1], sealed=not sys.argv[2])
+with tarfile.open(fileobj=sys.stdout.buffer, mode='w|') as archive:
+    for raw in sys.stdin.buffer.read().split(b'\0')[:-1]:
+        path = os.fsdecode(raw)
+        isdir = path.endswith('/')
+        names = parts(path[:-1] if isdir else path)
+        fd = directory(base, names if isdir else names[:-1])
+        info = tarfile.TarInfo(path)
+        if isdir:
+            info.type = tarfile.DIRTYPE
+            info.mode = stat.S_IMODE(os.fstat(fd).st_mode)
+            archive.addfile(info)
+        else:
+            with regular(fd, names[-1]) as src:
+                st = os.fstat(src.fileno())
+                info.mode = stat.S_IMODE(st.st_mode)
+                info.size = st.st_size
+                archive.addfile(info, src)
+        os.close(fd)
+"""
+
+RECEIVER = PINS + r"""
+import secrets, shutil, tarfile
+root, required, previous = sys.argv[1:]
 
 def publish(fd, name, member, stream):
     tmp = '.tree-verify-' + secrets.token_hex(16)
@@ -138,10 +203,7 @@ def publish(fd, name, member, stream):
         except FileNotFoundError:
             pass
 
-base = os.open('/', flags)
-for component in root.strip('/').split('/'):
-    owned(base)
-    base = descend(base, component, bool(required))
+base = open_root(root, create=bool(required))
 fcntl.flock(base, fcntl.LOCK_EX | fcntl.LOCK_NB)
 owned(base, sealed=not required)
 
@@ -155,31 +217,42 @@ def leave():
     finally:
         os.close(fd)
 
+original = stat.S_IMODE(os.fstat(base).st_mode)
 try:
+    if not original & stat.S_IWUSR:
+        os.fchmod(base, original | stat.S_IWUSR)
     with tarfile.open(fileobj=sys.stdin.buffer, mode='r|') as archive:
         for member in archive:
-            parts = member.name.split('/')
-            if any(p in ('', '.', '..') for p in parts) or (required and member.name != required):
+            components = parts(member.name)
+            if required and member.name != required:
                 sys.exit('unexpected archive path')
-            while stack and stack[-1][0] != parts[:-1]:
+            while stack and stack[-1][0] != components[:-1]:
                 leave()
-            if len(stack) != len(parts)-1:
+            if len(stack) != len(components)-1:
                 sys.exit('missing ancestor in archive')
             parent = stack[-1][1] if stack else base
-            name = parts[-1]
+            name = components[-1]
             if member.isdir() and not required:
                 fd = descend(os.dup(parent), name, True)
                 owned(fd)
-                stack.append((parts, fd, member.mode & 0o7777))
+                stack.append((components, fd, member.mode & 0o7777))
                 os.fchmod(fd, stat.S_IMODE(os.fstat(fd).st_mode) | stat.S_IWUSR)
             elif member.isreg():
                 publish(parent, name, member, archive.extractfile(member))
             else:
                 sys.exit('refusing non-regular archive entry')
 finally:
-    while stack:
-        leave()
+    try:
+        while stack:
+            leave()
+    finally:
+        if not original & stat.S_IWUSR:
+            os.fchmod(base, original)
 """
+
+
+def sender(tree, required=""):
+    return "python3 -I -c " + shlex.quote(SENDER) + " " + shlex.join([tree, required])
 
 
 def receiver(tree, required="", previous=""):
@@ -260,9 +333,10 @@ def restore(tree, miss, donor, host, ssh_opts="-o ControlPath=none -o BatchMode=
     # Send each ancestor once, before its children, to carry the donor modes.
     # Keep the NUL list on stdin to avoid a predictable temporary file on the donor.
     rx = receiver(tree)
-    tx = f"tar -C {shlex.quote(tree)} --null --no-recursion --hard-dereference -T - -cf -"
+    tx = sender(tree)
     pipe = f"set -o pipefail; {tx} | " + (f"({rx})" if host in ("local", "-") else f"ssh {ssh_opts} {host} {shlex.quote(rx)}")
-    r = sh(donor, pipe, inp="\0".join(sorted(anc.union(miss), key=lambda p: p.split("/"))) + "\0")
+    paths = sorted(anc.union(miss), key=lambda p: p.split("/"))
+    r = sh(donor, pipe, inp="".join(p + ("/" if p in anc else "") + "\0" for p in paths))
     if r.returncode:
         print(f"{host} {tree}: restore failed: {r.stderr[-300:]}", file=sys.stderr, flush=True)
         return False, False
@@ -271,8 +345,25 @@ def restore(tree, miss, donor, host, ssh_opts="-o ControlPath=none -o BatchMode=
 
 
 def sums(host, tree, rels):
-    r = sh(host, f"cd {shlex.quote(tree)} && xargs -0 sha256sum -- 2>/dev/null", inp="\0".join(rels) + "\0")
-    return dict((l.split("  ", 1)[1], l.split("  ", 1)[0]) for l in r.stdout.split("\n") if "  " in l)
+    code = PINS + r"""
+import json
+base = open_root(sys.argv[1])
+out = {}
+for raw in sys.stdin.buffer.read().split(b'\0')[:-1]:
+    rel = os.fsdecode(raw)
+    names = parts(rel)
+    fd = directory(base, names[:-1])
+    out[rel] = digest(fd, names[-1])
+    os.close(fd)
+print(json.dumps(out))
+"""
+    r = sh(host, "python3 -I -c " + shlex.quote(code) + " " + shlex.quote(tree), inp="\0".join(rels) + "\0")
+    if r.returncode:
+        return {}
+    try:
+        return json.loads(r.stdout)
+    except ValueError:
+        return {}
 
 
 REQUIRED = os.path.expanduser("~/coord/policy/required_files.tsv")    # "<sha256>\t<absolute path>" per line: single files every host must hold (e.g. a wave reference record)
@@ -292,10 +383,8 @@ def check_required(hosts, entries, dry=False, log=print):
     """each entry file must exist with its sha256 on every host; a host without it gets it from a host that has the right sha -> [(host, path, state)]"""
     res = []
     for sha, path in entries:
-        have = {}
-        for h in hosts:
-            r = sh(h, f"sha256sum {shlex.quote(path)} 2>/dev/null | cut -c1-64")
-            have[h] = r.stdout.strip()
+        d, name = os.path.split(path)
+        have = {h: sums(h, d, [name]).get(name, "") for h in hosts}
         donor = next((h for h, v in have.items() if v == sha), None)
         for h in hosts:
             if have[h] == sha:
@@ -303,7 +392,6 @@ def check_required(hosts, entries, dry=False, log=print):
             if not donor or dry:
                 res.append((h, path, "NO-DONOR" if not donor else "MISSING-OR-DIFFERENT"))
                 continue
-            d = os.path.dirname(path)
             why = admission(d, [os.path.basename(path)], donor, h, previous_sha=have[h])
             if why:
                 res.append((h, path, f"DEFERRED: {why}"))
@@ -311,10 +399,10 @@ def check_required(hosts, entries, dry=False, log=print):
             # Keep the old digest as a precondition for a required-file repair.
             # Another restore finishing in the meantime must not be overwritten.
             rx = receiver(d, os.path.basename(path), have[h])
-            tx = f"tar -C {shlex.quote(d)} --no-recursion --hard-dereference -cf - -- {shlex.quote(os.path.basename(path))}"
+            tx = sender(d, name)
             pipe = f"set -o pipefail; {tx} | ssh -o ControlPath=none -o BatchMode=yes {h} {shlex.quote(rx)}"
-            r = sh(donor, pipe)
-            ok = r.returncode == 0 and sh(h, f"sha256sum {shlex.quote(path)} | cut -c1-64").stdout.strip() == sha
+            r = sh(donor, pipe, inp=name + "\0")
+            ok = r.returncode == 0 and sums(h, d, [name]).get(name) == sha
             res.append((h, path, f"RESTORED from {donor}" if ok else "RESTORE-FAILED"))
     for r in res:
         log("required file: %s %s %s" % r)
