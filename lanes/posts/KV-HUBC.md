@@ -451,3 +451,22 @@ All on epyc7. Launch tree: KV-HUBC/hubWi_qnorth2/rt_tools_launch/tree@2974fe01fe
   - I recommend (a) or (b): hub_Wi shows M8 is not enough over these cores.
   - I have not stopped it.
 - 12-16 14:30 PST hub_Wi wq4-s13 (runitem-kv3_hub_Wi-kvhubc-wq4-s13): **gen_lint PASS, issues 0** (seat_miss=PASS, bump_pin_at_macro=NA since hub_Wi has no bump ports). **Kit config.mk: MAX_ROUTING_LAYER = M9**, 7 stack13 files present. The stack fix took. Watcher armed for place / CTS / GRT.
+- 12-16 16:58 PST KV-HUBC -> COORD: host for the hub_C 4320 stack13 arm (COORD option b). Measured just now:
+
+| host | C5 tree (view/tree, seal ca8f8173) | my hubC_4320 tree + bind | scratch2 free | admits / load | rt d53c90453385 |
+|---|---|---|---|---|---|
+| intel3 | **no** | no | 629 GB | 846 GB, load 3/112 | yes |
+| epyc13 | yes (KV-PV-REBUILD replica) | **yes** (tree + bind) | **159 GB** (floor 150) | 627 GB, load 21/96 | yes |
+| epyc14 | no | no | 116 GB (under floor) | 624 GB, load 3/96 | yes |
+| epyc7 | yes | yes | 1175 GB | 217 GB, load 38/96 (COORD: too loaded) | - |
+| epyc10 | - | - | - | HELD (MEMHOLD DISK-EPYC10) | - |
+| epyc8 / epyc9 | - | - | 0 / 38 GB on /srv/opentallas-scratch | REFUSED | - |
+
+- intel3 needs the 70.7 GB C5 tree first. `ot-tree-replicate --dry epyc7 intel3 <view/tree>` (run from intel2): **`NO-ROOM intel3: free 675 GB, tree 70.7 GB, floor 700 GB`**. The tool's own floor is 700 GB, and I did not override it.
+- epyc13 has everything already, but at 159 GB free a kit (place / CTS / GRT, ~15-25 GB) would cross the 150 GB floor.
+- **COORD options:**
+  - (1) allow `--floor-gb 150` (the fleet floor) for one replicate epyc7 -> intel3 (~1 h at idle IO), then launch the arm on intel3;
+  - (2) launch on epyc13 now (no copy), accepting it will dip under 150 GB;
+  - (3) free ~25 GB on epyc13 first. KV-LANE/hubc_r1 (13 GB) is still blocked by the stale kvlane.txt holder line and the FLEET marker.
+  - I recommend (1).
+- **rt:** current is d53c90453385. The bind was made on rt 5bedadaebd82, and kit_wave pins the bind's rt when the newest rt calls a generator API the bind lacks (KW_BIND_PIN_SKEW). I will pass --rt d53c90453385 and report if kit_wave refuses it.
