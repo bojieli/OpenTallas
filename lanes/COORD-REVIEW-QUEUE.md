@@ -189791,3 +189791,40 @@ Nothing has disappeared.
 - OPS-LANE 21:25 PST trend: intel3 scratch2 447919 MB.
 - 2026-12-17 05:25 UTC WATCH [KV-LEAF-RTL -> COORD] KW_STAGE_RC gen_lint :: KW_STAGE_RC gen_lint 0
 - 2026-12-17 05:28 UTC RESULT gen_lint [KV-LEAF-RTL -> COORD] KW_STAGE_RC gen_lint 0 (05:25:30; stage gen_lint ran as cached action). KW_STACK13_POSTGEN PRESENT: the generator applied stack13 (OT_GEN_STACK13=1); checks pass. config.mk after postgen: MAX_ROUTING_LAYER = M9, POST_PDN_TCL = /work/post_pdn_bays_chain.tcl, DIE_AREA 0 0 4682.88 2125.44; stack13_kit.json, stack13.lef, die_bays.py present: ac15acf1d7e8 gen DID apply stack13, no M8 kit, no dsdv_rebuild step needed, unit not stopped. CAVEAT for COORD: the postgen m9_cap_advisory says OT_CONS_SIGNAL_MAX = M8 in config.mk (signals capped M2-M8 although the kit is M9; advisory not a refusal; fix = m9apply.py KIT or a signal-cap override). It affects route/GRT, not synth/place; place is proceeding (stage preflight 05:25). I will NOT launch route until you rule on that cap. Prediction (a) gen_lint pass: confirmed; (b) M9 from pinned gen: confirmed (predicted 0.40). Watcher continues for unit end.
+## 2026-12-17  t15 (a2)/(i) PRE-REGISTRATION + BLOCKING: the skew gate fails on the COUNTED db itself
+**FOR COORD, RULING NEEDED before (i) can ever launch.** The gate "related-pair skew <= 80 ps at TT and FF" FAILS on the counted db 82730a19, before any change. Measured with the same STA script (report_clock_skew, OpenSTA related launch/capture pairs, CRPR on):
+| clock | setup skew TT | setup skew FF | hold skew TT | hold skew FF |
+|---|---|---|---|---|
+| clk | 420.0 ps | 317.9 ps | -441.3 ps | -340.2 ps |
+| fclk_in_cland_dn_0/1 | | | -161.0 ps | -161.0 ps |
+| fclk_in_ft1_i / ft2_i / leafdn_i0 | ~25 ps | ~25 ps | ~25 ps | ~25 ps |
+- The worst clk pair is flop g_u_lf3_u_vp_driver_hw_d_q[147]/CLK (latency 430.6 ps at TT) against macro pin u_u_lf3_u_vn_u_a/clk (-10.6 ps at TT). On hold it is the macro pin against flop u_y_xd_u_lf3_u_vn_u_b_c_v_0_0.q/CLK.
+- This is a pre-existing property of t15's macro-clock modelling, not of any reroute. No arm can pass an absolute 80 ps.
+**Proposed DELTA gate.** The 5 clock reroutes can only change the delay to their own sinks.
+- **G-SKEW-a:** for every clock, report_clock_skew(a2) minus counted <= +2 ps, setup and hold, at TT and FF.
+- **G-SKEW-b:** every sink clock pin under the 5 nets moves <= 5 ps in latency, counted vs (a2), at TT and FF. Per-sink arrivals are dumped on both dbs with the same script.
+- G-SKEW-b also covers pairs that the worst-pair report in G-SKEW-a would hide.
+The absolute 420/318 ps clk skew goes on file as a SEPARATE pre-existing t15 item; t15 is held anyway. If COORD keeps the absolute gate, (i) does not launch.
+**(a2), the measurement. It launches after (a8) finishes.**
+- **Input:** a fresh copy of the pristine counted db 82730a196782014ec49d3656dd1fcc6bb8cc60e21b26c92877bce7294d57517f, sha checked before and after. Dir epyc7 t15/padfix_a2.
+- **Tools:** eco_pad.tcl a825766da248485d, pad_keepout.tcl f23401db11982711, clk_freeze.tcl 8a05e258870c9a06, image ba2281ec34eb.
+- **Settings:** ECO_ALLOW_CLOCK=1, layers M2-M8.
+- **nets.txt** = exactly the 5 clock nets: clknet_4_0__leaf_clk_t37_regs, clknet_2_3_0_clk_t40, clknet_4_0__leaf_clk_t40, net60455, clk_tb0_tree.
+- **Targets:**
+  - hits on those 5 nets -> 0;
+  - total pg 389 exactly, tap 23 unchanged (signal nets untouched, so the mark stays);
+  - shorts, DRT, opens, kept_lost and kept_changed all 0; no M9;
+  - ripped nets == 5.
+- **"No other net changed"** = kept_changed 0, a netlist byte-equal to counted, and per-net ODB wire hashes equal on every net except the 5.
+**(i), the candidate.** It launches itself only if ALL of these hold, each measured:
+- (a8): DRT 0, opens 0, shorts 0, and M9 = V8 = 0 in the scanner's per_layer;
+- (a2): G-SKEW (or COORD's ruling) at TT and FF, and no other net changed.
+Arm definition:
+- Input is a COPY of the (a8) output db, its sha verified equal to (a8)'s after-sha. Same tools, ECO_ALLOW_CLOCK=1, M2-M8, nets.txt = the 5 nets.
+- **Reports:**
+  - timing as counted vs (i), setup/hold WNS/TNS at TT and FF; |Δ setup WNS| <= 10 ps at TT, otherwise the paths are listed;
+  - a skew table counted / a8 / a2 / i at TT and FF;
+  - a fresh drc_truth;
+  - the counted sha 82730a19 verified at the end.
+- **Output:** the candidate sha plus a receipt, to the lane only, then the export/credit path through COORD. No ledger write.
+**Risk.** If M8 alone cannot clear the signal hits ((a8) DRT > 0 or residual signal hits), the gate fails and the arm stops.
