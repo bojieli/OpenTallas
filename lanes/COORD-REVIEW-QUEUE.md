@@ -194301,3 +194301,4 @@ intel3: ok
   NO-PROGRESS epyc7 gen 3_5_place_dp stage 22.9 h job 26.0 h: no new meaningful log line for 22.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc14 t2_pv_v1b stats_before stage 8.3 h job 8.3 h: no new meaningful log line for 8.3 h; last: [INFO ORD-0030] Using 8 thread(s).
   NO-PROGRESS intel3 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 7.0 h job 8.6 h: no new meaningful log line for 6.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-17 01:52 PST ALERT guard archived list NOT verified (every counted database stays undeletable): # archived-bytes-UNVERIFIED 1797501029 rtx-pro byte report unreadable: No such file or directory
