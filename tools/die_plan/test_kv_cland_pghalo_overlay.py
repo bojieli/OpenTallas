@@ -434,3 +434,19 @@ def test_output_cannot_replace_or_unlink_input(plan, tmp_path, kind, tn):
         out.hardlink_to(p)
     _refused(_run("make", p, "--type", tn, "--out", out), "aliases input plan")
     assert p.read_bytes() == before and out.samefile(p)
+
+
+@pytest.mark.parametrize("kind", ["same", "symlink", "hardlink"])
+def test_staging_never_claims_an_existing_path(plan, tmp_path, kind):
+    import os
+    out = tmp_path / "overlay.json"
+    old = tmp_path / f".{out.name}.{os.getpid()}.tmp"
+    p = _dump(plan, old if kind == "same" else tmp_path / "plan.json")
+    if kind == "symlink":
+        old.symlink_to(p)
+    elif kind == "hardlink":
+        old.hardlink_to(p)
+    before = p.read_bytes()
+    assert KO.main(["make", str(p), "--type", "mid", "--out", str(out)]) == 0
+    assert p.read_bytes() == before and old.samefile(p)
+    assert json.loads(out.read_bytes())["type"] == "mid"

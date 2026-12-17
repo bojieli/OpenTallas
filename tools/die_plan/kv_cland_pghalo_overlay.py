@@ -41,9 +41,9 @@ import argparse
 import copy
 import json
 import math
-import os
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -209,12 +209,16 @@ def _unlink(path):
 
 def _write(path, ov):
     p = Path(path)
-    tmp = p.with_name(f".{p.name}.{os.getpid()}.tmp")
+    tmp = None
     try:
-        tmp.write_text(json.dumps(ov, indent=1, sort_keys=True) + "\n")
+        with tempfile.NamedTemporaryFile("w", dir=p.parent, prefix=".overlay-", suffix=".tmp", delete=False) as f:
+            tmp = Path(f.name)
+            json.dump(ov, f, indent=1, sort_keys=True)
+            f.write("\n")
         tmp.replace(p)
     finally:
-        _unlink(tmp)
+        if tmp is not None:
+            _unlink(tmp)
 
 
 def _load(path):
