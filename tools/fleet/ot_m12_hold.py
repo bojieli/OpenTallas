@@ -49,13 +49,35 @@ def is_stack13(text):
 
 
 def exceptions(path=None):
-    """unit names allowed on M10 / M11; an unreadable list allows none"""
+    """unit names allowed on M10 / M11 -- COLUMN 0 of each row; an unreadable list allows none.
+
+    The file's header is `# unit<TAB>layer<TAB>reason<TAB>owner<TAB>counted<TAB>die<TAB>db_sha12`.  Until M11-EXC 12-17 this
+    read column 1 (the LAYER: "M10" / "M12"), so judge() granted only a kit whose path had a component literally named
+    M10 / M11 -- in practice no unit.
+    A row grants only when it is an ARM row: layer (column 1) M10 or M11 and counted (column 4) starting with "arm", as
+    tools/die_plan/m11_exception.py writes them from GRT + M9-pair evidence.  The 145 rows the file held on 12-17 are
+    archived OLD-STACK databases (layer M12, or M10 on the superseded plan; counted / unrouted), not arms with an M9 fix
+    tried; read by unit alone, 19 of them (kv3_hgi*, hd_lep0N, six QC tiles) would have admitted any new M10/M11 build of
+    that name.  They keep granting nothing, as before this fix."""
     try:
         with open(path or EXCEPTIONS) as f:
-            rows = [ln.rstrip("\n").split("\t") for ln in f if ln.strip() and not ln.startswith("#")]
+            rows = [[c.strip() for c in ln.rstrip("\n").split("\t")] for ln in f if ln.strip() and not ln.startswith("#")]
     except OSError:
         return set()
-    return {r[1] for r in rows if len(r) > 1 and r[1] != "unit"}
+    return {r[0] for r in rows if len(r) > 4 and r[0] and r[0] != "unit" and r[1] in ("M10", "M11") and r[4].startswith("arm")
+            and grantable(r[0])}
+
+
+# names that are never an exception unit: path components shared by many kits (judge() matches ANY component), and lane dirs
+# (S81-DSDV-PREFLOOR, DIE-QC: upper-case dash names), which hold every kit of a lane
+GENERIC_UNITS = frozenset({"gen", "run", "work", "srv", "home", "ubuntu", "claude", "tmp", "logs", "base", "asap7", "results",
+                           "opentallas-scratch2", "hub-coord", "coord", "lanes", "evidence", "objects", "reports"})
+LANE_DIR = re.compile(r"^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$")
+
+
+def grantable(name):
+    """a name an exception row may grant: not generic, not a lane dir, no space or slash"""
+    return bool(name) and name not in GENERIC_UNITS and not LANE_DIR.match(name) and not re.search(r"[\s/]", name)
 
 
 def is_build(cmd):
