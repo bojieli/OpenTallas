@@ -12,6 +12,10 @@ qk_issue_age) loaded from the tree being bound, so the two cannot drift.  What i
 path (the hook returned nothing) and, since 12-17, on the success path as a gap-fill, so a recompiled pair image cannot return
 the bind to 80 / 91 when the hook chain carries no ECTL code (a hook value that disagrees with the law is an error).
 
+A rule that cannot decide (unequal per-frame round trips, kv_regen.py absent from the bound tree) is NAMED in the receipt
+(applied_independent / law_rules `error`), not a bind error: it leaves the as-built value, and any module with a g_param_mismatch
+guard then refuses that value at emit (core_const_check: CORE_CONST_MISMATCH), so on a guarded die the bind still stops.
+
 Each rule: rule(binder) -> {"params": {leaf path: {param: value}}, "record": {...}} or None (not applicable on this die)."""
 import importlib.util
 import re

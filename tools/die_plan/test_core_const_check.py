@@ -66,7 +66,7 @@ def test_bind_emit_is_wired_to_the_check():
     src = (HERE / "bind.py").read_text()
     i = src.index("import core_const_check")
     seg = src[i - 200:i + 400]
-    assert 'if os.environ.get("OT_CORE_CONST_CHECK", "1") != "0"' in seg and "check_bound_text(self.base" in seg
+    assert 'if os.environ.get("OT_CORE_CONST_CHECK", "1") != "0"' in seg and "check_for_bind(self.base" in seg
     assert 'self.errors.append(f"CORE_CONST_MISMATCH' in seg
 
 
@@ -143,3 +143,34 @@ def test_constants_come_from_the_tree_that_is_bound_not_the_repo_head():
         assert C.check_bound_text(a, BOUND % (37, 26)) == []
         out = C.check_bound_text(b, BOUND % (37, 26))
         assert len(out) == 1 and "HXK bound 15" in out[0] and "is 19" in out[0] and b in out[0], out
+
+
+# ---- review round 2: bare fixture trees, instance forms ---------------------------------------------------------------------------
+def test_bind_entry_skips_a_bare_tree_with_a_note_and_checks_a_real_tree_in_full():
+    with tempfile.TemporaryDirectory() as bare:
+        C._cache.clear()
+        found, note = C.check_for_bind(bare, BOUND % (91, 80))
+        assert found == [] and "skipped" in note and "bare tree" in note
+    with tempfile.TemporaryDirectory() as d:
+        found, note = C.check_for_bind(_tree(d), BOUND % (91, 80))
+        assert note is None and len(found) == 2
+
+
+def test_instance_forms_no_space_after_module_same_line_escaped_and_arrayed():
+    forms = [
+        "    qkd_ectl3_kiss_st_cols#(.HXK(15), .MUT(0), .QK_ISSUE_AGE(91), .RESPONSE_LAT(26)) u_ectl (\n",
+        "  wire a; qkd_ectl3_kiss_st_cols #(.HXK(15), .MUT(0), .QK_ISSUE_AGE(91), .RESPONSE_LAT(26)) u_ectl (\n",
+        "    qkd_ectl3_kiss_st_cols\n      #(.HXK(15), .MUT(0), .QK_ISSUE_AGE(91), .RESPONSE_LAT(26)) u_ectl (\n",
+        "    qkd_ectl3_kiss_st_cols #(.HXK(15), .MUT(0), .QK_ISSUE_AGE(91), .RESPONSE_LAT(26)) \\u_ectl[3] (\n",
+        "    qkd_ectl3_kiss_st_cols #(.HXK(15), .MUT(0), .QK_ISSUE_AGE(91), .RESPONSE_LAT(26)) u_ectl [3:0] (\n",
+    ]
+    for txt in forms:
+        with tempfile.TemporaryDirectory() as d:
+            out = C.check_bound_text(_tree(d), txt)
+            assert len(out) == 1 and "QK_ISSUE_AGE bound 91" in out[0], (txt, out)
+
+
+def test_a_module_declaration_header_is_not_an_instance():
+    with tempfile.TemporaryDirectory() as d:
+        decl = "module qkd_ectl3_kiss_st_cols #(parameter integer QK_ISSUE_AGE = 91) (input wire ck);\nendmodule\n"
+        assert C.check_bound_text(_tree(d), decl) == []

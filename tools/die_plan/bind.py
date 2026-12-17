@@ -4318,8 +4318,12 @@ class Binder:
         # hardened cores were built at; name it here, not as a missing-module yosys error late in gen_lint.  OT_CORE_CONST_CHECK=0 off.
         if os.environ.get("OT_CORE_CONST_CHECK", "1") != "0" and getattr(self, "base", None):
             import core_const_check
-            for _m in core_const_check.check_bound_text(self.base, f.read_text(), f"type {tn} "):
+            _found, _skip = core_const_check.check_for_bind(self.base, f.read_text(), f"type {tn} ")
+            for _m in _found:
                 self.errors.append(f"CORE_CONST_MISMATCH {_m}")
+            if _skip and not getattr(self, "_core_const_skip_noted", False):
+                self._core_const_skip_noted = True
+                print(f"bind: WARNING {_skip}", flush=True)
         # KV-98 11-12 (COORD): port_relays apply AFTER station materialization so a relay can name a native u_ist_* flop
         # (the kit_istations stations only exist in the file once materialize has run).
         port_relays = t.get("reset", {}).get("port_relays")

@@ -9,7 +9,9 @@ legitimately carry different signed sets (e.g. CORE_HXK 15 in the view tree the 
 bound value disagree is refused whichever tree is "right"; WHO sets the value is a plan/core decision, not this check's.
 
 Loud refusals instead of silent passes (each is returned as a finding, and bind.py makes every finding a blocking error):
-  - BASE/physical does not exist (the check cannot look at any guard);
+  - BASE/physical does not exist (the check cannot look at any guard): check_bound_text refuses; bind.py calls check_for_bind
+    instead, which SKIPS a bare fixture tree (no physical/ at all: nothing there could hold a guard) with a printed warning and a
+    receipt note, and checks every real die tree (one with physical/) in full;
   - one module name defined in several files whose guards disagree;
   - a bound parameter of a guarded module that is not an integer literal (cannot be compared);
   - a parameter list that cannot be parsed to its closing parenthesis.
@@ -24,8 +26,8 @@ from pathlib import Path
 _GUARD = re.compile(r"if\s*\((?P<cond>[^;]*?)\)\s*begin\s*:\s*g_param_mismatch\b", re.S)
 _TERM = re.compile(r"\b(?P<p>[A-Za-z_]\w*)\s*!=\s*(?P<c>CORE_\w+|\d+)\b")
 _LOCAL = re.compile(r"\blocalparam\s+(?:integer\s+)?(?P<n>CORE_\w+)\s*=\s*(?P<v>\d+)\s*;")
-_HEAD = re.compile(r"^[ \t]*(?P<mod>[A-Za-z_]\w*)\s*#\s*\(", re.M)
-_TAIL = re.compile(r"\s*(?P<inst>[A-Za-z_]\w*)\s*\(")
+_HEAD = re.compile(r"(?<![\w$.\\])(?P<mod>[A-Za-z_]\w*)\s*#\s*\(")
+_TAIL = re.compile(r"\s*(?P<inst>\\\S+|[A-Za-z_]\w*)\s*(?:\[[^\]]*\]\s*)?\(")
 _PARAM = re.compile(r"\.(\w+)\s*\(\s*([^()]*?)\s*\)", re.S)
 _cache = {}
 
@@ -76,6 +78,14 @@ def _instances(text):
         if t:
             out.append((h["mod"], t["inst"], text[h.end():i - 1], None))
     return out
+
+
+def check_for_bind(base, text, where=""):
+    """bind.py entry: -> (findings, skipped_note|None).  A tree without physical/ (a bare fixture src/) has no module source that
+    could hold a guard: skipped with a note the caller prints and records; a tree WITH physical/ is checked in full."""
+    if not Path(base, "physical").is_dir():
+        return [], f"core-constant check skipped: {Path(base, 'physical')} does not exist (bare tree)"
+    return check_bound_text(base, text, where), None
 
 
 def check_bound_text(base, text, where=""):
