@@ -80636,3 +80636,4 @@ LIMITS. If the source is missing or autocleaned to an empty Make dependency, a n
   NO-PROGRESS epyc14 t2_pv_v1b stats_before stage 11.3 h job 11.3 h: no new meaningful log line for 11.3 h; last: [INFO ORD-0030] Using 8 thread(s).
   NO-PROGRESS intel3 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 10.0 h job 11.6 h: no new meaningful log line for 9.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc7 gen 3_5_place_dp stage 8.3 h job 8.3 h: no new meaningful log line for 7.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-17 04:52 PST DIED [KV-HG-V3] ot-run oth-ubuntu-847296-1797511943 on ubuntu: rc=1 after 7 s, ended 04:52:25, log /home/ubuntu/kvhgv3-clone-scripts/p13_pair_1217/taudit.log, cmd: --hosts intel2 --mem 3 --threads 2 --disk 2 --dir /srv/opentallas-scratch2/claude/KV-HG-V3/p13_pair_1217/taudit -- bash run.sh | class=TOOL-TRACEBACK cause=ModuleNotFoundError: No module named 'hdc_isa'
