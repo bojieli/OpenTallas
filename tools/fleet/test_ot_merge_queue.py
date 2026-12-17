@@ -815,6 +815,35 @@ class SparseResultFiles(unittest.TestCase):
 
 
 class ImportedDirectoryInputs(unittest.TestCase):
+    def test_hbm_coordinator_stages_only_tracked_fixture_files_for_that_test(self):
+        from unittest.mock import patch
+        test = 'tools/test_hbm_die_coordinator.py'
+        other = 'tools/test_other.py'
+        views = 'physical/hbm_accel_die_views'
+        fixture = {
+            'physical/asap7_memory_macros_v2/ot_hbm3e_phy_v41x_aw30_e8p5/ot_hbm3e_phy_v41x_aw30_e8p5.lef',
+            'physical/asap7_v41x_pdie_macros_v2/ot_pdie_serdes/ot_pdie_serdes.lef',
+            f'{views}/phy_bb/ot_hbm_host_phy/ot_hbm_host_phy.lef',
+            'results/uarch/hbm_current_target_portmap_20261005/model_portmap.json',
+            'results/closure_loop/hbm_cmdproc_n_orph2_a75cb556b-ttref-hm25-ioreffix/verdict.json',
+            'rtl/hbm_accel/sm/ot_hbm_accel_sm_v.sv',
+            f'{views}/cmdproc/split/hfd_cmdproc_n/ports.json',
+            f'{views}/svc/split/hfd_svc_SE_s8/ports.json',
+            f'{views}/stations/hfd_gath_r25/route_cl/hfd_gath_r25.lef',
+        }
+        lef = f'{views}/cmdproc/view_n/hfd_cmdproc_n.lef'
+        files = fixture | {lef, 'results/closure_loop/unrelated/verdict.json'}
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / 'tools').mkdir()
+            (root / test).write_text(f"check(ROOT / '{lef}')\n")
+            (root / other).write_text("import hbm_die_views\n")
+            with patch.object(M, '_tops', return_value=['tools', 'physical', 'results', 'rtl']), \
+                 patch.object(M, '_tree_types', side_effect=lambda rev, paths: {p: 'blob' for p in paths if p in files}):
+                self.assertEqual(M.test_deps(root, 'main', [other]), set())
+                entries = M.test_deps(root, 'main', [other, test])
+                self.assertEqual(entries, {'file:' + p for p in fixture} | {f'{views}/cmdproc/view_n'})
+
     def test_unused_module_output_root_is_not_a_fixture_but_exact_file_is(self):
         from unittest.mock import patch
         with tempfile.TemporaryDirectory() as td:
