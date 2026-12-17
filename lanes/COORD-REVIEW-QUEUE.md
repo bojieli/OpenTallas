@@ -83004,3 +83004,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-17 13:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-17 13:32:00 post-checkout flag=0 prev=1fe0275c63e6 new=1fe0275c63e6 user=ubuntu cwd=/home/ubuntu/coord cmd:[584497 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - OPS-LANE 13:56 PST trend: intel3 scratch2 25727 MB.
 - OPS-LANE 13:56 PST trend: epyc10 scratch2 42780 MB (floor 50 GB), epyc14 scratch2 70364 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 13:58 PST epyc13 canary 256 MB dsync: 3.543673899 s
+- 2026-12-17 13:58 PST ALERT NO-PROGRESS s81_head: 6 eligible rows, 0 KIT-WAVE LAUNCH for >24 h (last none in window) and 0 private-spec launches for 60 min (last none in window); NO-LAUNCH x98
