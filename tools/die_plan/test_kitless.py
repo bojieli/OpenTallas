@@ -346,3 +346,17 @@ def test_kitless_routed_thresholds(tmp_path, monkeypatch, tag, expected):
             KL.cached_kit(receipt, sha)
     else:
         assert KL.cached_kit(receipt, sha)["kit"] == str(k)
+
+
+def test_cached_kit_rechecks_odb_with_new_receipt(tmp_path):
+    odb, sha, exp, don, mac = world(tmp_path)
+    k = tmp_path / "kit"
+    KL.build_kit(UNIT, odb, sha, k, [exp / "qwen_compute"], [don], [mac])
+    receipt = k / "KITLESS.json"
+    base = k / "base" / "6_final.odb"
+    base.write_bytes(b"BUF_ASAP7_75t_L")
+    with pytest.raises(KL.KitlessError, match="bytes differ"):
+        KL.cached_kit(receipt, sha)
+    base.unlink()
+    with pytest.raises(KL.KitlessError, match="unreadable"):
+        KL.cached_kit(receipt, sha)

@@ -81,14 +81,20 @@ def timing_vt_config(out, vts):
 
 def cached_kit(path, sha):
     """A pre-fix kitless configuration can silently time mixed-VT logic as black boxes."""
-    made = json.loads(Path(path).read_text())
-    src = made["sources"]
-    if src.get("odb_sha256") != sha:
-        raise KitlessError("cached kitless database differs from requested SHA, use a fresh --out")
-    if "timing_vts" not in src:
-        tags = set()
-        if sha256_file(Path(made["base"]) / "6_final.odb", vt_tags=tags) != sha or tags:
-            raise KitlessError("legacy kitless cache has mixed VT masters or a changed database, use a fresh --out")
+    tags = set()
+    try:
+        made = json.loads(Path(path).read_text())
+        src = made["sources"]
+        if src.get("odb_sha256") != sha:
+            raise KitlessError("cached kitless database differs from requested SHA, use a fresh --out")
+        # The private database can be a hard link. Verify the current bytes even for a new receipt.
+        actual = sha256_file(Path(made["base"]) / "6_final.odb", vt_tags=tags)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        raise KitlessError("unreadable kitless cache %s: %s" % (path, exc)) from exc
+    if actual != sha:
+        raise KitlessError("cached kitless database bytes differ from requested SHA, use a fresh --out")
+    if tags and src.get("timing_vts") != ["RVT", *timing_vts(tags)]:
+        raise KitlessError("cached kitless views do not cover mixed VT masters, use a fresh --out")
     return made
 
 
