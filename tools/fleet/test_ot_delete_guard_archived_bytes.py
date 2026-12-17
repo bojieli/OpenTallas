@@ -530,6 +530,16 @@ def test_f6_dotdot_hint_outside_root_is_not_released(tmp_path, monkeypatch):
     assert "not archived" in w.refusal("out_u1")
 
 
+def test_f6_normalised_outside_paths_are_not_released(tmp_path, monkeypatch):
+    w, real = _outside_world(tmp_path, monkeypatch)
+    w.rtx_report()
+    for path in (str(real), str(w.agi) + "-evil/6_final.odb"):
+        text = w.build(lookup=lambda ss: [[s[0], "ok", path, int(time.time())] for s in ss])
+        assert sha(w.b["out_u1"]) not in text, path
+        w.install(text)
+        assert "not archived" in w.refusal("out_u1"), path
+
+
 def test_f6_real_file_and_hard_link_inside_root_release(tmp_path, monkeypatch):
     w = World(tmp_path, monkeypatch)
     w.unit("hard_u", "RTX-FULL-AGI-META", db_col="", agi_at="plain", agi_bytes=body("hard_u"))
