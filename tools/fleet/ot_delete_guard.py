@@ -1637,14 +1637,27 @@ def live_export(proc="/proc"):
     return sorted(out)
 
 
+_LEGACY_SAID = []
+
+
 def refuse(target, protected=None, ptext=None, why_list=None, current=None, allow=None, trimmed_dirs=None):
     """OWNER 12-06 (COORD relay, hosts being terminated): NO hold-back rule.  Only (a) a symlink / alias, (b) a path too shallow to be a job folder and
     (c) a path a RUNNING process or container uses (cwd, open file, command line, docker mount) is refused.  Listings, protect.d, leases, .keep,
     ages, signed-unexported, ancestor protects: all gone.  Exceptions kept since: sealed trees, the bounded .ot-keep-until marker (R34-1209; since
     DISK-EPYC10 12-16 on the target; an EXPLICIT one (lane / COORD text, not a keep_renew auto marker) also on any dir above it strictly below the lane
     dir, or any dir below a dir target; 48 h cap, 20 GB floor; a lane dir's own
-    marker only makes ot_sweep skip the lane), counted DBs, spool, and the kit around the target (KIT-SCOPE 12-17: a live or 48 h-recent kit protects every part of it).  OT_GUARD_LEGACY=1 restores the old rule set (tests of those rules only)."""
+    marker only makes ot_sweep skip the lane), counted DBs, spool, and the kit around the target (KIT-SCOPE 12-17: a live or 48 h-recent kit protects every part of it).  OT_GUARD_LEGACY=1 restores the old rule set (tests of those rules only)
+    EXCEPT the counted-db rule (ARCHIVED-BYTES 12-16, COORD): legacy mode runs counted_db_refusal first, against the same verified-bytes list, and
+    says so on stderr and in alerts.log whenever it refuses."""
     if os.environ.get("OT_GUARD_LEGACY") == "1":
+        if not _LEGACY_SAID:
+            _LEGACY_SAID.append(1)
+            sys.stderr.write("ot_delete_guard: OT_GUARD_LEGACY=1 is set: legacy rule set active (the counted-db rule still applies)\n")
+        cd_ = counted_db_refusal(os.path.abspath(target))           # the path itself (canon() may name a scratch root this host does not have)
+        if cd_:
+            sys.stderr.write("ot_delete_guard: OT_GUARD_LEGACY=1 is set (legacy rule set active); the counted-db rule still applies: %s\n" % cd_)
+            guard_alert("OT_GUARD_LEGACY=1 active; counted-db rule enforced: " + cd_)
+            return cd_
         return refuse_legacy(target, protected, ptext, why_list, current, allow, trimmed_dirs)
     EVID.clear()
     why = _refuse_running_only(target, ptext)
@@ -1809,13 +1822,21 @@ def stat_isreg(mode):
 
 
 # FLEET 12-11 (COORD, after the kit_start_b / sweep audit: an evidence tarball never holds the routed DB, so a tree delete is irreversible): a tree that
-# holds the routed database of a COUNTED unit (STAGE1-TALLY.tsv stage1=yes, odb_sha256) is refused until that sha is archived (exported_records.txt = the
-# INDEX / AGIdock sha list).  counted_dbs.txt is built on the hub by counted_dbs.py and pushed with the other guard lists; its header says whether the rule is
-# on ("# enabled 1"): the header value is informational, the rule always refuses.  A MISSING or UNPARSEABLE list / INDEX fails CLOSED (any *.odb is refused, with
-# an alert); a STALE but parseable one is still used (only matching shas are refused: the counted set only grows and the archive index only gains shas, so a
-# stale pair can only over-refuse) with an alert once it is older than LIST_WARN_AGE_H.  A pending sha is only searched for in files named *.odb (>= 1 MiB),
+# holds the routed database of a COUNTED unit (STAGE1-TALLY.tsv stage1=yes, odb_sha256) is refused until that sha is archived.
+# ARCHIVED-BYTES 12-16 (COORD ruling): "archived" means VERIFIED BYTES, read from archived_dbs.txt, never from exported_records.txt.  exported_records.txt
+# listed every INDEX ODB sha, and 674 of the 905 counted shas rested only on RTX-FULL-AGI-META rows whose rtx-pro 6_final.odb no longer exists anywhere:
+# the guard released them as "archived".  archived_dbs.txt is written by the hub drain (auto_export.write_guard_archived): one row per INDEX file whose
+# bytes were seen (exists, INDEX size, INDEX sha256) on AGIdock or reported by rtx-pro, under a '# archived-bytes-verified <epoch>' header.  A list
+# without that header (legacy '# built', '# archived-bytes-UNVERIFIED' when a source was unreachable), unparseable, missing or older than
+# ARCHIVED_MAX_AGE_H releases NOTHING: every counted sha is refused, with an alert (archive bytes can vanish, so an old verification is not reused).
+# counted_dbs.txt is built on the hub by counted_dbs.py and pushed with the other guard lists; its header says whether the rule is on ("# enabled 1"): the
+# header value is informational, the rule always refuses.  A MISSING or UNPARSEABLE counted list fails CLOSED (any *.odb is refused, with an alert); a STALE
+# but parseable one is still used (the counted set only grows, so it can only under-list new units) with an alert once it is older than LIST_WARN_AGE_H.  A pending sha is only searched for in files named *.odb (>= 1 MiB),
 # hashed once per (path, size, mtime).
 COUNTED_LIST = os.path.expanduser("~/.local/state/ot-delete-guard/counted_dbs.txt")
+ARCHIVED_LIST = os.path.expanduser("~/.local/state/ot-delete-guard/archived_dbs.txt")
+ARCHIVED_MAX_AGE_H = float(os.environ.get("OT_GUARD_ARCHIVED_MAX_AGE_H", "12"))   # older verified list: releases nothing (bytes may have gone since)
+ARCHIVED_SOURCES = ("agidock", "rtx-pro")
 LIST_WARN_AGE_H = float(os.environ.get("OT_GUARD_LIST_WARN_AGE_H", "12"))      # either list older than this: alert (the list is still used)
 GUARD_ALERTS = os.path.expanduser("~/.local/state/ot-delete-guard/alerts.log")
 ODB_SHA_CACHE = os.path.expanduser("~/.local/state/ot-delete-guard/odb_sha_cache.json")
@@ -1863,16 +1884,31 @@ def load_counted(path=None, now=None):
         return None, "counted_dbs.txt unreadable: %s" % e.strerror, None
 
 
-def _load_exported_any(path=None):
-    """-> (set of exported sha256, built_epoch) of the archive index whatever its age, or (None, None) when missing / unreadable / no header"""
+def load_archived(path=None, now=None):
+    """-> (set of sha256 whose archive bytes were verified, None) or (None, reason) when the list cannot be trusted: missing, unreadable, without the
+    '# archived-bytes-verified <epoch>' header (a legacy '# built' list or an '# archived-bytes-UNVERIFIED' one), dated in the future or older than
+    ARCHIVED_MAX_AGE_H.  Rows: <sha256>\t<agidock|rtx-pro>\t<path>\t<size>\t<seen epoch>; a row seen more than ARCHIVED_MAX_AGE_H ago (or in the future) and any malformed row are ignored."""
+    now = time.time() if now is None else now
     try:
-        with open(path or EXPORTED_LIST) as f:
-            m = re.match(r"# built (\d+)", f.readline())
+        with open(path or ARCHIVED_LIST) as f:
+            head = f.readline().rstrip("\n")
+            m = re.match(r"# archived-bytes-verified (\d+)(\s|$)", head)
             if not m:
-                return None, None
-            return {ln.split("\t")[0].strip() for ln in f if re.match(r"[0-9a-f]{64}", ln)}, int(m.group(1))
-    except OSError:
-        return None, None
+                return None, "archived_dbs.txt is not a verified list (header %r)" % head[:120]
+            built = int(m.group(1))
+            if built > now + 600:
+                return None, "archived_dbs.txt is dated in the future (%d)" % built
+            if now - built > ARCHIVED_MAX_AGE_H * 3600:
+                return None, "archived_dbs.txt is %.1f h old (> %g h)" % ((now - built) / 3600, ARCHIVED_MAX_AGE_H)
+            out = set()
+            for ln in f:
+                a = ln.rstrip("\n").split("\t")
+                if len(a) == 5 and re.fullmatch(r"[0-9a-f]{64}", a[0]) and a[1] in ARCHIVED_SOURCES and a[2].startswith("/") and a[3].isdigit() \
+                        and a[4].isdigit() and -600 <= now - int(a[4]) <= ARCHIVED_MAX_AGE_H * 3600:     # each row's own seen epoch: an old row never releases
+                    out.add(a[0])
+            return out, None
+    except (OSError, UnicodeDecodeError) as e:
+        return None, "archived_dbs.txt unreadable: %s" % (getattr(e, "strerror", None) or e)
 
 
 COUNTED_HASH_MAX_BYTES = int(float(os.environ.get("OT_GUARD_COUNTED_HASH_MAX_GB", "64")) * (1 << 30))   # uncached bytes one delete may hash
@@ -1923,17 +1959,21 @@ def _save_sha_cache(cp, cache):
         pass
 
 
-def warm_odb_cache(roots, cache_path=None):
-    """hash every *.odb under roots into the sha cache so a delete never has to hash on demand; -> number of newly hashed files"""
+def warm_odb_cache(roots, cache_path=None, budget_s=None):
+    """hash every *.odb under roots into the sha cache so a delete never has to hash on demand; -> number of newly hashed files.  budget_s (cron use,
+    ARCHIVED-BYTES 12-16: fewer counted shas are released now, so more deletes need the hash): no new file is started after budget_s seconds and the
+    cache is saved every 20 new hashes, so a bounded run resumes where the last one stopped."""
     cp = cache_path or ODB_SHA_CACHE
     try:
         cache = json.load(open(cp))
     except (OSError, ValueError):
         cache = {}
-    n = 0
+    n, t0 = 0, time.time()
     for r in roots:
         for f, p, st in _odb_files(r):
             if st is None or st.st_size < (1 << 20):
+                continue
+            if budget_s is not None and time.time() - t0 > budget_s and "%s|%d|%d" % (p, st.st_size, st.st_mtime_ns) not in cache:
                 continue
             k = len(cache)
             try:
@@ -1941,16 +1981,19 @@ def warm_odb_cache(roots, cache_path=None):
             except OSError:
                 continue
             n += len(cache) - k
+            if len(cache) != k and n % 20 == 0:
+                _save_sha_cache(cp, cache)
     _save_sha_cache(cp, cache)
     return n
 
 
-def counted_db_refusal(t, counted=None, exported=None, cache_path=None, alert_path=None):
-    """-> reason when t (a tree, or a single file) holds a *.odb that must not be deleted: its sha256 is a counted unit's database that is NOT in the archive
-    index (exported_records.txt).  BLOCKING and FAIL-CLOSED: a missing / unparseable counted list or archive index refuses any *.odb (a stale parseable one is used, with an
-    alert past LIST_WARN_AGE_H), a file that cannot
-    be read or hashed within the per-delete byte bound (warm the cache: counted_dbs.py --warm) is refused, the list header's off / warn values (0, 2) no
-    longer weaken the rule, and there is no environment override: the only release is the same sha in the archive index."""
+def counted_db_refusal(t, counted=None, archived=None, cache_path=None, alert_path=None):
+    """-> reason when t (a tree, or a single file) holds a *.odb that must not be deleted: its sha256 is a counted unit's database whose archive bytes are
+    not VERIFIED (archived_dbs.txt, ARCHIVED-BYTES 12-16).  BLOCKING and FAIL-CLOSED: a missing / unparseable counted list refuses any *.odb (a stale
+    parseable one is used, with an alert past LIST_WARN_AGE_H); an archived list that cannot be trusted (load_archived) releases nothing, so every counted
+    database is refused, with an alert; a file that cannot be read or hashed within the per-delete byte bound (warm the cache: counted_dbs.py --warm) is
+    refused; the counted list header's off / warn values (0, 2) no longer weaken the rule, and there is no environment override: the only release is the
+    same sha in a trusted archived_dbs.txt."""
     if not os.path.lexists(t) or os.path.islink(t):
         return None
     files = list(_odb_files(t))
@@ -1966,14 +2009,13 @@ def counted_db_refusal(t, counted=None, exported=None, cache_path=None, alert_pa
         counted = c
         if now - built > LIST_WARN_AGE_H * 3600:
             guard_alert("counted-db guard: counted_dbs.txt is %.1f h old (> %g h); still used, matching shas refused" % ((now - built) / 3600, LIST_WARN_AGE_H), alert_path)
-    if exported is None:
-        exported, built = _load_exported_any()
-        if exported is None:
-            guard_alert("counted-db guard FAIL-CLOSED: exported_records.txt missing or unparseable (archive index unreadable)", alert_path)
-            return "counted-db guard cannot read the archive index (exported_records.txt missing or unparseable): %s is refused (fail closed)" % first[1]
-        if now - built > LIST_WARN_AGE_H * 3600:
-            guard_alert("counted-db guard: exported_records.txt is %.1f h old (> %g h); still used, unarchived counted shas refused" % ((now - built) / 3600, LIST_WARN_AGE_H), alert_path)
-    pending = {s_: u for s_, u in counted.items() if s_ not in exported}
+    untrusted = ""
+    if archived is None:
+        archived, why = load_archived(now=now)
+        if archived is None:
+            guard_alert("counted-db guard FAIL-CLOSED: %s; no counted database is released" % why, alert_path)
+            archived, untrusted = set(), "; archive list untrusted, nothing released: " + why
+    pending = {s_: u for s_, u in counted.items() if s_ not in archived}
     if not pending:
         return None
     cp = cache_path or ODB_SHA_CACHE
@@ -2003,7 +2045,7 @@ def counted_db_refusal(t, counted=None, exported=None, cache_path=None, alert_pa
             hit = "counted-db guard cannot read database %s (fail closed): %s" % (f, p)
             break
         if sh in pending:
-            hit = "counted unit %s database %s (sha256 %s) is not archived (not in exported_records.txt): %s" % (pending[sh] or "?", f, sh[:12], p)
+            hit = "counted unit %s database %s (sha256 %s) is not archived (no verified archive copy in archived_dbs.txt%s): %s" % (pending[sh] or "?", f, sh[:12], untrusted, p)
             break
     if len(cache) != before:
         _save_sha_cache(cp, cache)
