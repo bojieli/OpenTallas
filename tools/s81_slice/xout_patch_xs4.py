@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """S81-DSDV-OUTLINE 12-17: carry the XOUT relay change (xw_v / xw_d / fault after the output register, opt-in, default 0 = logic
 unchanged) onto an ot_s81sl_xs4.sv of EITHER lineage: current main (has RDQ / HOPS / NARROW / WREG forms) or the S81 die source tree
-(default form only).  Usage: xout_patch_xs4.py IN.sv OUT.sv.  Exits 1 if an anchor is missing or appears more than once, so a base
+(default form only).  Usage: xout_patch_xs4.py IN.sv OUT.sv [DEFAULT_N] (DEFAULT_N 0..4 = depth when no define is given: for a private tree whose kit config.mk cannot carry
+the bare define; default 0).  Exits 1 if an anchor is missing or appears more than once, so a base
 that moved cannot be patched half-way.  Nothing else in the file is touched; in particular nothing is pulled in from the other lineage."""
 import re, sys
 
@@ -73,8 +74,10 @@ def need_one(s, old, what):
         sys.exit(f"xout_patch_xs4: anchor '{what}' found {n} times (need exactly 1); base moved, not patching")
 
 
-def main(a, b):
+def main(a, b, dflt=0):
     s = open(a).read()
+    global DEFS
+    DEFS = DEFS.replace("`else\n`define OT_S81SL_XS4_XOUT 0\n", f"`else\n`define OT_S81SL_XS4_XOUT {dflt}\n")
     if "XOUT" in s:
         sys.exit("xout_patch_xs4: input already carries XOUT")
     # 1 defines, right before the top module
@@ -103,6 +106,6 @@ def main(a, b):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 4):
         sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) == 4 else 0)
