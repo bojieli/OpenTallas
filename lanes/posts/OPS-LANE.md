@@ -5802,3 +5802,5 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - OPS-LANE 04:48 PST trend: intel3 scratch2 112315 MB.
 - OPS-LANE 04:50 PST trend: epyc10 scratch2 127443 MB (floor 50 GB), epyc14 scratch2 107274 MB (floor 150 GB).
 - 2026-12-17 04:50 PST READY [OPS-LANE -> COORD] #224 claude/fleet-place-copy-1217 @b9a7904fa99b51ff22edfd5025595bd823b539c9 ot-wait --stage place no longer returns on partial do-copy with 3_5 retained. Reproduced e13 t6bpg. 26 tests green. Independent review requested from inspectds. E9 runtime SYNC ok 04:49:34.
+- OPS-LANE 04:53 PST trend: intel3 scratch2 111145 MB.
+- OPS-LANE 04:55 PST trend: epyc10 scratch2 137605 MB (floor 50 GB), epyc14 scratch2 106767 MB (floor 150 GB).

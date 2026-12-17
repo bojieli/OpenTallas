@@ -30,3 +30,4 @@ EXTRACTED active epyc14 dpkit-kv3_hg_v3-256806 at /srv/opentallas-scratch3/claud
 2026-12-17 08:48 UTC EXTRACTED epyc14:/srv/opentallas-scratch3/claude/KV-HG-V3/work/gen/kv3_hg_v3/run/results/asap7/dp_kv3_hg_v3/base/5_1_grt.odb SHA256 ef6bd311c6fb114c2a4060c458d5d3c362f1475f6063a6f8b5e08f91c0443a21. DRT passed pin access and track assignment, first optimization iteration active. No final DRC yet.
 
 2026-12-17 10:29 UTC EXTRACTED epyc14 run_route.log DRT-0199 iter0 complete 128735 markers, optimization iter1 underway. Progress-print 83026 at 100% within initial pass is not the iteration count. No final result or adoption yet.
+2026-12-17 12:52 UTC KV-HG-V3 EXTRACTED epyc14:/srv/opentallas-scratch3/claude/KV-HG-V3/work/gen/kv3_hg_v3, M9 detailed route live iter 1 60% 51,543 markers at 02:00:53 → 70% 39,113 at 02:24:17, 90,259 MB. CPU returned from single-core interval to ~1599%. No second job or adoption, no final DRC claim.
