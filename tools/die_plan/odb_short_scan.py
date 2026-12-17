@@ -495,6 +495,23 @@ def die_pads_record(S):
     return got
 
 
+def open_pin_net(term, sigtype, pg_nets):
+    """OPEN-PG 12-17 (REVIEW-R78 P4).  The net a pin metal belongs to when its ITerm has NO net in the database.
+    A POWER / GROUND pin of a cell whose ITerm was never connected (ECO filler / decap cells inserted after global_connect:
+    21,588 of them on hd_lep0N_w base 01914234146b) is still the metal of the supply: it lies on the VDD / VSS rail by design.
+    Filing it under the one owner "<open>" read every such pin as a different-net short against its own rail (29,676 'M1 VDD vs
+    <open>' on a database the router calls DRC 0).  -> the supply net's name (same name as the pin and of the pin's own type, else
+    the only block net of that type), or None when the pin has no unambiguous supply (the caller skips and counts it: an
+    unmapped pin is never a silent pass).  Signal pins stay "<open>" (an unconnected signal pin owns metal no net owns).
+    term: MTerm name, sigtype: its sig type string, pg_nets: {"POWER": [net names], "GROUND": [net names]}."""
+    if sigtype not in ("POWER", "GROUND"):
+        return "<open>"
+    names = pg_nets.get(sigtype, [])
+    if term in names:
+        return term
+    return names[0] if len(names) == 1 else None
+
+
 def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
     import odb
     db = odb.dbDatabase.create()
@@ -609,7 +626,12 @@ def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
     # PIN-SHORT-2 12-08 (REVIEW-R22 B2/B3): every instance pin (standard cell and macro) is metal of its ITerm's net, so a wire,
     # via or strap of another net over it is a SHORT.  An unconnected pin belongs to no net.  Macro obstructions stay class "macro"
     # (an abstract's blanket can surround the net's own pin).
-    stats.update(cell_insts=0, cell_pin_shapes=0, macro_pin_shapes=0, macro_obs_shapes=0, instance_pins=bool(instance_pins))
+    stats.update(cell_insts=0, cell_pin_shapes=0, macro_pin_shapes=0, macro_obs_shapes=0, instance_pins=bool(instance_pins),
+                 open_pg_pins_mapped=0, open_pg_pins_skipped=0, open_signal_pins=0)
+    pg_nets = {"POWER": [], "GROUND": []}
+    for net in block.getNets():
+        if str(net.getSigType()) in pg_nets:
+            pg_nets[str(net.getSigType())].append(net.getName())
     mpins = {}                                   # master name -> {term: [(layer, rect)]} in the master frame, routing layers
 
     def master_pins(m):
@@ -648,7 +670,16 @@ def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
             if not bs:
                 continue
             n = itm.getNet()
-            pid = S.owner(n.getName() if n is not None else "<open>")
+            if n is not None:
+                nn = n.getName()
+            else:
+                mt = itm.getMTerm()
+                nn = open_pin_net(mt.getName(), str(mt.getSigType()), pg_nets)
+                if nn is None:
+                    stats["open_pg_pins_skipped"] += 1
+                    continue
+                stats["open_pg_pins_mapped" if nn != "<open>" else "open_signal_pins"] += 1
+            pid = S.owner(nn)
             for ln, x0, y0, x1, y1 in bs:
                 r = place_rect(inst, x0, y0, x1, y1)
                 S.add(ln, *r, pid)
@@ -1111,7 +1142,7 @@ def main(argv):
     for s in rep["sites"][:40]:
         print("  SHORT %s %s | %s  (%.4f %.4f)-(%.4f %.4f) um  %dx%d nm" % (s["layer"], s["a"], s["b"], *s["bbox_um"], s["w_nm"], s["h_nm"]))
     loaded = {k: stats.get(k) for k in ("wired", "special", "block_pin_shapes", "macros", "macro_pin_shapes", "macro_obs_shapes",
-                                        "cell_insts", "cell_pin_shapes", "unknown_vias") if k in stats}
+                                        "cell_insts", "cell_pin_shapes", "open_pg_pins_mapped", "open_pg_pins_skipped", "open_signal_pins", "unknown_vias") if k in stats}
     print("ODB_SHORT_SCAN LOADED %s %s" % (name, json.dumps(loaded)), flush=True)
     if unrouted:
         print("ODB_SHORT_SCAN FAIL VACUOUS %s: %s; the shorts count above is NOT a result" % (name, unrouted), flush=True)
