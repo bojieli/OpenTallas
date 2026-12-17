@@ -6,10 +6,12 @@ new or restarted block build, by the kit's MAX_ROUTING_LAYER (ot-run and the aut
   M10 / M11 on stack13                   only for a unit listed in ~/coord/lanes/M10-M11-EXCEPTIONS.tsv (M9 fix tried and failed)
   M12 or above on stack13                refused (die layers)
   a stack13 kit marked as a measurement  admitted: a LAYER_PROBE file in the kit, or OT_LAYER_PROBE=1
-LAYER-DEFAULT 12-17 (OWNER: the default routing stack is M1-M9, M1-M8 is never attempted): a ROUTING build (goal grt / route / finish, stage1_resume,
-stage1_fast, run_route) of a kit whose effective signal ceiling -- the lower of config.mk MAX_ROUTING_LAYER and OT_CONS_SIGNAL_MAX -- is below M9 is
-refused unless a low-stack reason is on record: the kit's stack_ceiling.json low_stack_reason, or OT_ALLOW_LOW_STACK=1 + OT_ALLOW_LOW_STACK_REASON in
-the launching environment.  The kit's own config.mk is judged, with or without a receipt: every route job of every path (autopilot submit, private chain,
+LAYER-DEFAULT 12-17 (OWNER: the default routing stack is M1-M9, M1-M8 is never attempted): a ROUTING build of a kit whose effective signal ceiling -- the lower of
+config.mk MAX_ROUTING_LAYER (unset = the platform default M7) and OT_CONS_SIGNAL_MAX -- is below M9 is refused unless a low-stack reason is on record: the kit's
+stack_ceiling.json low_stack_reason, or OT_ALLOW_LOW_STACK=1 + OT_ALLOW_LOW_STACK_REASON in the launching environment.  A routing build is a run_kit*.sh whose goal is
+anything but synth / floorplan / place / geom / cts (NO goal = run_kit.sh's own default, route; case-insensitive; GOAL= / --goal= forms count), or a stage1_resume /
+stage1_fast / run_route step.  The kit's own config.mk is judged, with or without a receipt; a kit that cannot be read (no config.mk here or on any named host)
+is refused (HOLD-UNREADABLE).  There is no exemption: not a DIE-* lane path, not OT_HEAVY_PRIO.  Every route job of every path (autopilot submit, private chain,
 stage1_resume, a lane's own command) passes ot-run admission.  Place / geom / cts builds are not held (a kit may be converted before it routes).
 A LAYER_PROBE at the kit root OR under any gen/<run>/ of it marks the kit; neither place depends on the other, so a kit
 with no gen/ level is marked by the root file alone.  Every stack13 hold names the paths it looked at and the host it
@@ -27,8 +29,6 @@ TECH = re.compile(r"^\s*(?:override\s+)?(?:export\s+)?TECH_LEF\s*[:?]?=\s*(\S+)\
 BUILD = re.compile(r"run_kit\.sh|stage1_fast|stage1_resume|autobf|run_route|\bmake\b")
 NOT_BUILD = re.compile(r"signoff|stage1_bf|backfill|short_scan|pg_connectivity|export|merged_gds|\.lyrdb")
 CONS_SIGNAL = re.compile(r"^\s*(?:override\s+)?(?:export\s+)?OT_CONS_SIGNAL_MAX\s*[:?]?=\s*M(\d+)\s*$", re.M)
-ROUTE_GOALS = {"grt", "route", "finish"}
-ROUTE_STEPS = re.compile(r"stage1_fast|stage1_resume|run_route")
 LOW_STACK_RECEIPT = "stack_ceiling.json"
 EXCEPTIONS = os.path.expanduser("~/coord/lanes/M10-M11-EXCEPTIONS.tsv")
 FREE_TOP, EXCEPTION_TOP, PROBE_FILE = 9, 11, "LAYER_PROBE"
@@ -117,7 +117,7 @@ def read_config(path, hosts, run=subprocess.run):
             except OSError:
                 continue
             return text, probe_marked(path), "local"
-    for h in (hosts or [])[:2]:
+    for h in (hosts or []):
         if h == "localhost":
             continue
         q = shlex.quote(path)
@@ -162,20 +162,71 @@ def judge(text, path, allowed, probe=False, where="", env=None):
     return "HELD (OWNER 12-08): %s [%s]" % (why, path)
 
 
+RUNNER = re.compile(r"^run_kit\w*\.sh$")
+ROUTE_STEP_TOOL = re.compile(r"^(?:stage1_(?:fast|resume)\w*\.py|run_route\w*\.(?:sh|py))$")
+OPT_RUNNER = re.compile(r"^--?[\w-]*runner[\w-]*$", re.I)            # `--runner PATH`: an option that names a runner for another tool
+NON_ROUTE_GOALS = {"synth", "floorplan", "place", "geom", "cts"}   # everything else (route, grt, finish, a typo, no goal at all) is a routing goal
+ASAP7_DEFAULT_TOP = 7                     # MAX_ROUTING_LAYER unset: the ORFS asap7 platform default (kitless.py: "DRT defaulted to M7")
+_SEP = {";", "&&", "||", "|", "&"}
+
+
+def _tokens(cmd):
+    """the command words, shell separators split off and quotes stripped (a `bash -c "a b; c"` payload is read like the words of the command)"""
+    s = " ".join(map(str, cmd))
+    for sep in (";", "&&", "||", "|"):
+        s = s.replace(sep, " %s " % sep)
+    return [t.strip("'\"()") for t in s.split() if t.strip("'\"()")]
+
+
+def _goal_words(args, positional_goal):
+    """-> the goal words a run_kit.sh invocation can mean: its positional goal (run_kit.sh: GOAL=${2:-route}, a default of ROUTE), plus every
+    GOAL=x / --goal=x / --goal x form in the arguments (run_kit.sh ignores those, a hold must not rely on that), lower-cased"""
+    words = [positional_goal if positional_goal is not None else "route"]
+    for i, t in enumerate(args):
+        m = re.fullmatch(r"(?i)(?:--)?goal=(.*)", t)
+        if m:
+            words.append(m.group(1))
+        elif t.lower() == "--goal" and i + 1 < len(args):
+            words.append(args[i + 1])
+    return [w.strip().lower() for w in words]
+
+
+def route_runs(cmd):
+    """-> [(kit or None, routes)] for every runner the command names: run_kit*.sh KIT [GOAL] [MEM] [CPUS] (a missing goal is route, the runner's own
+    default; case-insensitive; GOAL= / --goal= / --goal forms count), stage1_resume / stage1_fast / run_route steps (always routing)"""
+    toks = _tokens(cmd)
+    out = []
+    for i, t in enumerate(toks):
+        base = os.path.basename(t)
+        if RUNNER.match(base) and not (i and OPT_RUNNER.match(toks[i - 1])):      # `--runner PATH` names a runner for another tool, it does not start one
+            args = []
+            for a_ in toks[i + 1:]:
+                if a_ in _SEP:
+                    break
+                args.append(a_)
+            pos = [x for x in args if not x.startswith("-") and "=" not in x]
+            goals = _goal_words(args, pos[1] if len(pos) > 1 else None)
+            out.append((pos[0] if pos else None, any(g not in NON_ROUTE_GOALS for g in goals)))
+        elif ROUTE_STEP_TOOL.match(base) and not (i and OPT_RUNNER.match(toks[i - 1])):
+            kit = next((a_ for a_ in toks[i + 1:] if a_ not in _SEP and a_.startswith("/")), None)
+            out.append((kit, True))
+    return out
+
+
 def is_route(cmd):
-    """a build command that routes: run_kit.sh with goal grt / route / finish, or a route step (stage1_resume, stage1_fast, run_route)"""
-    if not is_build(cmd):
-        return False
-    toks = {t.strip("'\";()") for t in " ".join(cmd).split()}
-    return bool(toks & ROUTE_GOALS) or bool(ROUTE_STEPS.search(" ".join(cmd)))
+    """True when the command routes: any runner of route_runs routes"""
+    return any(r for _, r in route_runs(cmd))
 
 
 def effective_ceiling(text):
-    """-> (effective, MAX_ROUTING_LAYER, OT_CONS_SIGNAL_MAX) as numbers, the lower of the two set ones as effective (0 = none set)"""
+    """-> (effective, MAX_ROUTING_LAYER, OT_CONS_SIGNAL_MAX) as numbers; effective = the lower of the two set ones, MAX_ROUTING_LAYER unset = the
+    platform default M7 (a kit with no MAX_ROUTING_LAYER line is a M7 kit); (0, 0, 0) for no text"""
+    if not (text or "").strip():
+        return 0, 0, 0
     mx = top_layer(text)
     cs = CONS_SIGNAL.findall(text or "")
     cs = int(cs[-1]) if cs else 0
-    return min((x for x in (mx, cs) if x), default=0), mx, cs
+    return min(x for x in (mx or ASAP7_DEFAULT_TOP, cs or 99)), mx, cs
 
 
 def low_stack_reason(path, where="", env=None, run=subprocess.run):
@@ -206,6 +257,12 @@ def low_stack_reason(path, where="", env=None, run=subprocess.run):
         return ""
 
 
+HOW_TO = ("To route it: (1) convert it to the default stack M1-M9 (a cons row that asked M9: m9apply.py KIT or regenerate; any other kit: regenerate with the default "
+          "stack); (2) or record the reason a low stack is accepted: OT_ALLOW_LOW_STACK=1 OT_ALLOW_LOW_STACK_REASON='<owner-accepted reason>' in the environment that "
+          "launches this ot-run, or the low_stack_reason field of KIT/stack_ceiling.json (gen writes it from the row's same two env vars); (3) the only exception above "
+          "M9 is M1-M11 (plan layer_budget.stack_exception + a unit in lanes/M10-M11-EXCEPTIONS.tsv)")
+
+
 def judge_low(text, path, where="", env=None, run=subprocess.run):
     """-> why a ROUTING build of this kit is not admitted for its effective signal ceiling, or ''"""
     eff, mx, cs = effective_ceiling(text)
@@ -214,9 +271,33 @@ def judge_low(text, path, where="", env=None, run=subprocess.run):
     if low_stack_reason(path, where, env, run):
         return ""
     return ("HELD (LAYER-DEFAULT 12-17): the kit would route with effective signal ceiling M%d (config.mk MAX_ROUTING_LAYER %s, OT_CONS_SIGNAL_MAX %s), below the "
-            "default routing stack M1-M9; M1-M8 is never attempted unless a reason is on record (stack_ceiling.json low_stack_reason, or OT_ALLOW_LOW_STACK=1 with "
-            "OT_ALLOW_LOW_STACK_REASON=<reason>); a cons kit that asked M9 is converted by m9apply.py first [%s]"
-            % (eff, "M%d" % mx if mx else "unset", "M%d" % cs if cs else "unset", path))
+            "default routing stack M1-M9: M1-M8 is never attempted. %s [%s]"
+            % (eff, "M%d" % mx if mx else "unset (platform default M%d)" % ASAP7_DEFAULT_TOP, "M%d" % cs if cs else "unset", HOW_TO, path))
+
+
+def low_refusal(d, cmd, hosts=(), run=subprocess.run, env=None):
+    """-> why this ROUTING command is not admitted for the ceiling of its kit(s), or ''.  A routing command whose kit cannot be read (no config.mk here, on
+    none of the named hosts, no kit directory at all) is REFUSED (HOLD-UNREADABLE), never admitted.  There is no exemption (die lanes included)."""
+    runs = route_runs(cmd)
+    if not any(r for _, r in runs):
+        return ""
+    env = os.environ if env is None else env
+    kits = list(dict.fromkeys(k for k in [d] + [k for k, _ in runs] if k))
+    seen, judged = [], 0
+    for k in kits:
+        text, _marked, where = read_config(k, hosts, run)
+        if not text.strip():
+            seen.append(k)
+            continue
+        judged += 1
+        why = judge_low(text, k, where, env, run)
+        if why:
+            return why
+    if not judged:
+        return ("HELD (LAYER-DEFAULT 12-17: HOLD-UNREADABLE): a routing build whose kit config.mk cannot be read is refused, never admitted. Looked at %s (here, and on host(s) "
+                "%s); fix the path / ssh reachability, or pass --hosts naming the host that holds the kit. %s"
+                % (", ".join(seen) or "no kit directory (no --dir, no kit argument)", ", ".join(hosts) or "none passed to ot-run", HOW_TO))
+    return ""
 
 
 DIE_LANES = re.compile(r"/claude/DIE-[A-Z0-9-]+(/|$)")       # DIE-QC, DIE-ASSEMBLY, DIE-S81-KV, DIE-S1-...
@@ -227,8 +308,15 @@ def die_chain(d, cmd):
     return any(DIE_LANES.search(k) for k in kit_dirs(d, cmd))
 
 
-def refusal(d, cmd, hosts=(), die=False, run=subprocess.run, env=None):
-    """-> why this job is not admitted, or ''"""
+def refusal(d, cmd, hosts=(), die=False, run=subprocess.run, env=None, low_hosts=None):
+    """-> why this job is not admitted, or ''.  The M10+ rules (die lanes and OT_HEAVY_PRIO die / plan jobs exempt, as before) and the LAYER-DEFAULT low-stack rule
+    for routing builds (NO exemption: not a die lane, not OT_HEAVY_PRIO).  low_hosts = every host a kit may be read on for the low-stack rule (default: hosts)"""
+    why = m12_refusal(d, cmd, hosts, die, run, env)
+    return why or low_refusal(d, cmd, hosts if low_hosts is None else low_hosts, run, env)
+
+
+def m12_refusal(d, cmd, hosts=(), die=False, run=subprocess.run, env=None):
+    """-> why this job is not admitted by the M10+ rules, or ''"""
     if die or die_chain(d, cmd) or not is_build(cmd):
         return ""
     env = os.environ if env is None else env
@@ -238,8 +326,30 @@ def refusal(d, cmd, hosts=(), die=False, run=subprocess.run, env=None):
         why = judge(text, k, allowed, marked or env.get("OT_LAYER_PROBE") == "1", where, env)
         if why:
             return why
-        if text and is_route(cmd):
-            why = judge_low(text, k, where, env, run)
-            if why:
-                return why
     return ""
+
+
+def main(argv=None):
+    """explain what ot-run admission would say about a command, without launching anything:
+      ot_m12_hold.py [--dir D] [--hosts h1,h2] [--env KEY=VAL ...] -- CMD...      prints ADMITTED or the HELD text; exit 0 admitted, 3 held"""
+    import sys
+    a = list(sys.argv[1:] if argv is None else argv)
+    d, hosts, env = None, [], dict(os.environ)
+    while a and a[0] != "--":
+        t = a.pop(0)
+        if t == "--dir":
+            d = a.pop(0)
+        elif t == "--hosts":
+            hosts = [h for h in a.pop(0).split(",") if h]
+        elif t == "--env":
+            k, _, v = a.pop(0).partition("=")
+            env[k] = v
+    cmd = a[1:] if a[:1] == ["--"] else a
+    why = refusal(d, cmd, hosts, env=env)
+    print(why or "ADMITTED")
+    return 3 if why else 0
+
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(main())

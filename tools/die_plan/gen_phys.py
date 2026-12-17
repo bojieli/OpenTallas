@@ -11666,6 +11666,39 @@ RUN_KIT = r"""#!/bin/bash
 # The FF structural hold gate (OT_HOLD_GATE, rc 4) is unchanged.
 set -uo pipefail
 K=$(cd "$1" && pwd); GOAL=${2:-route}; MEM=${3:-16}; CPUS=${4:-8}
+# LAYER-DEFAULT 12-17 CEILING-GUARD (OWNER: the default routing stack is M1-M9, M1-M8 is never attempted): a refusal check only, no physical step, judged here so a run
+# OUTSIDE ot-run is judged too (ot-run's admission, tools/fleet/ot_m12_hold.py, is the same rule).  Any goal but synth / floorplan / place / geom / cts routes (the
+# default goal is route; the goal is read case-insensitively).  The kit's effective signal ceiling = the lower of config.mk MAX_ROUTING_LAYER (unset = M7, the platform
+# default) and OT_CONS_SIGNAL_MAX; below M9 it stops (exit 17) unless a reason is on record: OT_ALLOW_LOW_STACK=1 + OT_ALLOW_LOW_STACK_REASON in the environment, or
+# K/stack_ceiling.json low_stack_reason.  There is no opt-out switch.  An unreadable config.mk stops too.  # KWRS-BEGIN
+case "$(printf %s "$GOAL" | tr 'A-Z' 'a-z')" in synth|floorplan|place|geom|cts) ;; *)
+  python3 -I - "$K" <<'LSG_EOF' >&2 || { echo "run_kit: CEILING-GUARD refused (LAYER-DEFAULT 12-17): goal $GOAL on a kit below the default stack M1-M9; convert it (m9apply.py / regenerate) or record OT_ALLOW_LOW_STACK=1 OT_ALLOW_LOW_STACK_REASON=<reason>" >&2; exit 17; }
+import json, os, re, sys
+k = sys.argv[1]
+def last(t, key):
+    h = re.findall(r'(?m)^(?:override\s+)?export\s+' + key + r'\s*[:?]?=\s*M(\d+)\s*$', t)
+    return int(h[-1]) if h else None
+try:
+    cfg = open(k + '/config.mk').read()
+except OSError as e:
+    print('CEILING-GUARD: config.mk unreadable (%s)' % e); sys.exit(3)
+mx, cs = last(cfg, 'MAX_ROUTING_LAYER'), last(cfg, 'OT_CONS_SIGNAL_MAX')
+eff = min(mx if mx is not None else 7, cs if cs is not None else 99)
+if eff >= 9:
+    sys.exit(0)
+why = os.environ.get('OT_ALLOW_LOW_STACK_REASON', '').strip() if os.environ.get('OT_ALLOW_LOW_STACK', '').strip() == '1' else ''
+if not why:
+    try:
+        why = str(json.load(open(k + '/stack_ceiling.json')).get('low_stack_reason') or '').strip()
+    except (OSError, ValueError):
+        why = ''
+if why:
+    print('CEILING-GUARD: low-stack override on record: ' + why); sys.exit(0)
+print('CEILING-GUARD: effective signal ceiling M%d (MAX_ROUTING_LAYER %s, OT_CONS_SIGNAL_MAX %s) is below the default stack M1-M9 and no reason is on record' % (eff, mx if mx is not None else 'unset (M7)', cs if cs is not None else 'unset'))
+sys.exit(3)
+LSG_EOF
+  ;; esac
+# KWRS-END
 # AUTO-RESUME block (FLOW-FIX-2045; S81-GEOM-OPUS 39ed0e56: an in-place restart with no resume.json redid floorplan onward): a kit that already has stage results and no wave resume plan gets K/resume.json for
 # the newest valid step (complete, passed, inputs not newer); OT_RESUME=0 opts out; any doubt = the full flow as before.  Refusal-free; no physical step  # KWRS-BEGIN
 # FLEET-OPS 11-25 (F-06): a kit whose physical/ holds a symlink into another lane's scratch tree is reported (1 h), then refused; OT_SEAL_GATE=0 disables
