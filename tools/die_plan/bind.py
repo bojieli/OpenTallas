@@ -9486,7 +9486,13 @@ def _prev_bind_plan(a):
     try:
         prev = a._pre_bind_seed if hasattr(a, "_pre_bind_seed") else _read_bind_seed(a)
         # A retry can seed itself. Let PRE resolve the configured base in that case.
-        if prev and Path(prev).is_file() and Path(prev).resolve() != Path(a.plan).resolve():
+        if prev and Path(prev).is_file():
+            old, current = Path(prev), Path(a.plan)
+            if old.resolve() == current.resolve():
+                return None
+            # remap_base also rejects a copy at a different path as the plan itself.
+            if old.stat().st_size == current.stat().st_size and old.read_bytes() == current.read_bytes():
+                return None
             return prev
     except (OSError, ValueError, TypeError):
         pass

@@ -158,7 +158,7 @@ def test_rows_proofs_env_reaches_pre(fake, monkeypatch, tmp_path):
     assert bind._plan_gate_pre(NS(p, out)) == 0 and seen[-1] == [] and len(seen) == 2       # other key: re-run, no proofs
 
 
-@pytest.mark.parametrize("previous", ["absent", "seeded", "self"])
+@pytest.mark.parametrize("previous", ["absent", "seeded", "self", "copy"])
 def test_parallel_pre_uses_provenance_before_bind(monkeypatch, tmp_path, previous):
     """Force PRE to read its base after the parent has published the new provenance."""
     import os
@@ -170,7 +170,7 @@ def test_parallel_pre_uses_provenance_before_bind(monkeypatch, tmp_path, previou
     base = tmp_path / "base.json"
     base.write_text('{"revision": 0}')
     seed = tmp_path / "seed.json"
-    seed.write_text('{"revision": 1}')
+    seed.write_text(plan.read_text() if previous == "copy" else '{"revision": 1}')
     out = tmp_path / "out"
     out.mkdir()
     prov = out / "provenance_bind.json"
