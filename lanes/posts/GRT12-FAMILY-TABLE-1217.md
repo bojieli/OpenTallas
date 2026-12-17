@@ -285,3 +285,77 @@ floorplan/retiming task owned elsewhere.
 **Host note, since COORD suggested epyc13/epyc14 for placement-heavy work:** S81-DSDV-OUTLINE read epyc13 at
 **126 GB** free and epyc14 at **135 GB**, against intel3's ~585 GB. Both are **below COORD's 150 GB floor**, so
 neither is eligible on disk regardless of memory. Not re-measured by this lane.
+
+---
+
+## Addendum 5 — the corridor is VERIFIED on all three units, and the x is 406.08, not 380.16 (2026-12-17 ~03:35 UTC)
+
+Addendum 4 asserted the corridor "is a plan feature" on S81-DSDV-OUTLINE's evidence. That evidence came from
+**t4's type and t9's kit**, not from the three units this lane reported, and that lane said so explicitly and asked
+for `macro_place.tcl` to be checked before the claim was relied on. It was right to. Checked now, read-only, on each
+unit's own kit:
+
+| unit | hotspot bin x | macro column in its own macro_place.tcl | u_mem x values inside the bin |
+|---|---|---|---|
+| dsdv_slice_kv512_C__t1 | [387, 430] | **x=406.08, n=10 macros** | 406.08 |
+| dsdv_slice_c1x_C__t7 | [387, 430] | **x=406.08, n=5 macros** | 406.08 |
+| svc_hi_dsdv_svc_rs__t3 | [387, 430] | **x=423.47, n=5** (plus columns at 544.43, 604.91) | 397.44, 406.08, 410.40, 423.36 |
+
+**Confirmed: all three carry an SRAM/`u_mem` macro column inside their own reported hotspot bin.** The shared
+coordinate is **x = 406.08 um**, present in all three. S81-DSDV-OUTLINE's x=380.16 is t4's column, a different unit;
+both lie in the 370–480 band it described, so the finding holds while the exact figure for these three is 406.08.
+
+Supporting detail: the `u_mem` y-pitch in kv512 and t7 includes repeated **43.2 um** steps, which is the macro pitch
+that lane described and is the same size as a GRT bin (43 um) — so a column on that pitch lands on bin boundaries,
+which is consistent with the hotspot being one bin wide in every case.
+
+**Why this strengthens rather than merely repeats the observation.** `svc_hi_rs__t3` is an **svc** type, not a dsdv
+slice, and it has 50 `u_mem` instances against the dsdv types' 24 — a different family, a different macro count, and
+the same column x inside the same hotspot bin. Three units across two type families sharing a structural feature at
+one x is a stronger statement than three dsdv siblings sharing an inherited floorplan.
+
+**What it does not establish.** It does not show the column *causes* the overflow; the hotspot shares come from
+capped reports and all three placements fail AUTO-GEOM, so the column could be a common feature of commonly-bad
+placements. And per Addendum 4 the two gates that actually fail (fill, r2r) are not fixable by outline work. The
+honest status is: a verified shared structural feature, offered to the floorplan owner as a candidate, not a
+diagnosis.
+
+---
+
+## Addendum 6 — closing the corridor finding: why 380.16 and 406.08 both appeared, and what the column does (2026-12-17 ~03:50 UTC)
+
+S81-DSDV-OUTLINE has resolved the discrepancy Addendum 5 corrected, and the explanation is worth keeping:
+
+- **The plan of record puts t4's `g_bank[2]` SRAM column at x = 406.08–500.9.** The epyc13 kit that lane analysed
+  has it at **380.16**, so *that kit does not match the plan of record's macro x* — consistent with its separate
+  finding that the kit is built from older source geometry. (It has not diffed the other macros, so 380.16 may not
+  be the only mismatch in that kit.)
+- So **406.08 is the plan-of-record value**, which is what this lane measured independently in all three of its own
+  units' `macro_place.tcl`. The two figures were never in conflict about the feature, only about which artefact was
+  being read — an old-geometry kit versus the plan. That is the same adjacent-artefact trap as the earlier
+  `.rt_pin_run.json` and bind-directory errors, arriving from the other direction.
+
+**And the column is a congestion obstacle, not an r2r cause.** The AUTO-GEOM r2r check measures Manhattan distance
+between **flop centres**, and SRAM macros are not endpoints in it because the memory-reach option is off by default.
+A column that forces detours therefore contributes nothing to r2r; it could only matter by pulling flops toward the
+memories. The long legs run the full die width rather than around the column (`roe_d`→`bout_xring_o0` ≈ 1,100 um to
+the east-face register at x≈1435; `xw_d`→`bout_x_o1` ≈ 1,631 um), and the column's 43.2 um pitch has no relation to
+them.
+
+**Final disposition of this table's fix column.** The two AUTO-GEOM gates that fail have causes outside anything this
+lane proposed: fill cannot be reached by any outline (macro floor y=893 against the H≈760 needed), and r2r is 77%
+soft-logic — 15,269 of 19,869 captures touch the shared `u_xg` ring router/streamer, whose plan seat
+(180x160 um at 225–405, 104–265) is not honoured by the placer, with a further 4,184 `relay_collapse` captures where
+pin-face station chains exist as plan rows but are collapsed into clusters. Those are an RTL pipeline change and a
+placement-fidelity fix respectively, and `relay_depth.py` cannot touch either because it only relays core-to-core
+wires around macro halos. Every open dsdv C type shares `u_xg`, so the defect is expected family-wide.
+
+**COORD 12-17:** the grow-the-plan F2–F4 arms are **retired**; the dsdv relay-register structural arm is with
+S81-DSDV-OUTLINE (`aae73ed763309f32d`), which has accepted it and is awaiting COORD's approval of the source-RTL
+change before building. The nine stay in bucket (c) with the reason "GRT overflow / iteration cap at M9, plus
+AUTO-GEOM FAIL on the plan of record". What this table retains is its **classification** (direction, hotspot class,
+density, per-unit citations) and the **verified x=406.08 column**, both as inputs to lanes that own the fixes.
+
+RELAUNCH-ALL's remaining scope is its two S81 columns (`col_h9_r1__t1__cl49d7a23e__pv88891f20`,
+`col_h9_r0_p5__t1__pvb22875c0`), to the GRT-0021 layer line and the readings pre-registered in
+`M9-COLUMN-EXPERIMENT-1217.md`.

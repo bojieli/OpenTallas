@@ -1212,6 +1212,47 @@ and a name test collapses them into "it's there".
   have spent the shift auditing in others, and the same as taking `$?` from a pipe (which gives the *last*
   command's status, so a `FAIL` line can sit under a green exit).
 
+## M11 EXCEPTION ARMS ON t1 AND t9: PREDICTIONS REGISTERED BEFORE LAUNCH
+
+COORD decision (owner 12-17: default M1-M9, exception M1-M11; aggressive-first parallel arms): **GO** for M11
+arms on `dsdv_slice_c1x_C__t1` and `dsdv_slice_c1x_C__t9`. Only the layer ceiling differs from the M9 baseline.
+Same placement, byte-identical `macro_place.tcl`. M11 set via the stack13 flags exactly as S81-DSDV-PREFLOOR's
+t4/t6 M11 arms (spec requested from that lane, **not guessed**). Acceptance: config.mk after postgen AND the
+`GRT-0021` line must both read M11. Quote the final-table total, not the watchdog.
+
+**Baselines (placement identity):**
+- t1: `epyc7:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/t1_m9/dsdv_slice_c1x_C__t1`.
+  `macro_place.tcl` sha256 **c30fb6e91deef9d1…**. `3_place.odb` 485,585,120 B, `4_cts.odb` 489,025,833 B.
+  M9 final GRT-0096 total **10,881** (H 10,069 / V 812, H share **92.5%**), uncapped.
+- t9: `epyc8:/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/t9row/dsdv_slice_c1x_C__t9`.
+  `macro_place.tcl` sha256 **2d49ef6043e5c124…**. `3_place.odb` 553,090,914 B, `4_cts.odb` 556,866,935 B.
+  M9 final **6,410** (H 5,223 / V 1,187, H share **81.5%**), uncapped. **Carries `DO_NOT_COUNT`**, so the arm
+  is a measurement and cannot count.
+
+**Reference points (S81-DSDV-PREFLOOR, same family, M9 -> M11 on byte-identical placements):**
+- t4: about 80% lower (M9 ~18,660-19,635 vs M11 2,497-3,702, still rising when cancelled).
+- t6: M9 24,868 vs M11 ~660, flat (about 97% lower), final table not yet in.
+
+**What M11 adds:** M10 (**horizontal**) and M11 (vertical), at the coarser 124 nm pitch. Both my units are
+H-limited at M9, so M10 targets their remaining problem directly.
+
+**PREDICTIONS (EXTRACTED inputs above; the predictions themselves are ESTIMATES, registered before launch):**
+
+| unit | M9 final | predicted M11 final-table total | P(< 1,000 gate) | predicted H share of M11 final |
+|---|---|---|---|---|
+| t1 | 10,881 | **~2,500** (central), range 1,200-4,500 | **~20%** | falls from 92.5% to **~65-80%** (M10 relieves H most) |
+| t9 | 6,410 | **~1,100** (central), range 500-2,000 | **~45%** | falls from 81.5% to **~55-70%** |
+
+Reasoning: the two reference arms bracket an 80-97% reduction. t1 and t9 are H-dominated, which favours the
+upper end, but t1's residual is large, so even 80% leaves it over 1,000. These are guesses, and I'm saying so
+in advance so the result can't be fitted to them afterwards. Outcomes I'll call a **miss**: t1 below 1,200 or
+above 4,500; t9 below 500 or above 2,000.
+
+**Interpretation fixed in advance:** both placements **fail AUTO-GEOM** (t1 13 rules, t9 14 rules). A result
+under 1,000 would show that the layer lever closes the GRT gap. It would **not** make either unit countable:
+it would be routing of a placement that would never have been admitted. The structural fixes (outline sizing;
+the relay-register RTL arm) stay with S81-DSDV-OUTLINE.
+
 ## COORD RULINGS (12-16 evening) AND WHAT WAS DONE
 
 1. **No-go** on RELAUNCH-ALL's arms for my nine units (any placement/channel/spreading lever on a failing
