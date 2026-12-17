@@ -193398,3 +193398,16 @@ keep_renew_all.sh now builds $out/payload.py = a 4-line prelude (base64 of ot_ma
 ## Tests and mutants
 Suites keep_renew + autoscope + mdrc: 49 passed (mutant runs). With test_ot_marker.py: 3 failures that also fail on the previous head (they call `git ls-files`, impossible in a path-limited archive: environment, not the PR).
 13 mutants: ssh sends script only RED; prelude empty RED; --role build dropped SURVIVES (equivalent); hub flag dropped RED; hub-by-coord-dir RED; scratch prefix-only regex RED; is_auto substring RED; hold 8->6 RED; **AUTO_WARN_H 4->2 SURVIVES** (no test pins the 4 h renewal threshold: add one: marker with 3 h left and a recent write must be renewed to 8 h; with 4.5 h left not); late threshold 60->600 RED; last-run file not written RED; marker tag loosened RED; phrase dropped RED.
+- 2026-12-16 23:22 PST KV-PV-REBUILD 2026-12-17 07:3x UTC -- pc stage-2 resume IN PLACE on epyc9: command (running it now; epyc9 free 175 GB)
+  - Last KEPT round, from s2close.queue.log: step 4 clock KEEP, margin -33.33 -> -33.27, failing ends 1440 -> 1370. Earlier rounds: s0 setup KEEP -113.08 -> -109.15; s1 setup KEEP -> -90.78; s2 RESTORE; s3 clock KEEP -> -33.33.
+  - i5 (clock) had routed when stopped, but its sign-off was killed, so i5 is unjudged and NOT used as the base. The loop picks its next lever itself from i4.
+  - stage2_close.py has no iteration resume: a rerun starts at so0 on --base. So the resume points --base at i4's kept routed db and --first-signoff at i4's sign-off record, which means no re-sign of i4 and no restart from the original database:
+  OT_HEAVY_STAGE=2 ot-heavy --mem 96 -- env OT_HEAVY_STAGE=2 python3 -I rt/current/tools/die_plan/stage2_close.py run --kit <K> --base <K>/s2close/i4_clock/eco/so_run/results/asap7/dp_kv3_pc__cl5a95b461__r882954158/base --name dp_kv3_pc__cl5a95b461__r882954158 --threads 16 --first-signoff <K>/s2close/i4_clock/eco/so_out --out <K>/s2close_r2
+  K = epyc9 PC-REBUILD/kv3_pc__cl5a95b461__r882954158_rb1/gen__s2r1__s2r1__s2r1__s2r1/kv3_pc__cl5a95b461__r882954158. Log: K/s2close_r2.log.
+  - Refusals built in:
+  - epyc9 free must be >= 100 GB;
+  - the i4 base and sign-off must exist;
+  - s2close_r2 must not already exist.
+  - .no_stage2 STAYS in the kit, so stage2_queue.sh cannot start a second, from-scratch loop beside this one. Old s2close/ (i0..i5) is kept untouched for the record.
+  - Auto-export stays at its default: a SIGNED stage-2 record of the counted pc goes the normal export path. Nothing is counted by hand.
+  - Stop rule, if needed: write nothing, use ot-heavy-stop --unit <unit printed in the log>, then post.
