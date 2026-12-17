@@ -7282,3 +7282,5 @@
 - 2026-12-17 04:43 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 49 GB of 1007, scratch2 free 670 GB, load 148.74 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-17 04:43 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 35 GB of 1007, scratch2 free 102 GB, load 217.31 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-17 04:45 PST RESULT EXTRACTED private intel2 /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/N59.md slot/l.hex de6039c7d57b adds missing class2 Q bursts. L0/L1 SAFE7 calendar joined to real N59 OBS1 33 TX + 4 X3 position0 exact, controlled 32 result words and completion 7530 pass. Omitting class2 faults. ESTIMATE corrected face required, TT start 18-edge lag remains, no K die or adoption.
+- 2026-12-17 04:50 PST FLEET epyc8 disk 04:50 PST: 99% used, 103 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-17 04:50 PST FLEET epyc14 scratch2 free 105 GB (< 150): fleet floor alarm
