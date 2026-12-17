@@ -248,3 +248,28 @@ Job 2 (the pad round for the hold ends) launches only after job 1 passes. It is 
 - sle_stm_v2__cl55be2264 (5b4f03799372) needs no merged DRC: the queue's export record has 0 hard macros (named() excludes it, `list --only` -> pending 0). It is already credited: COUNT-CHANGES 2026-12-16 19:40 "new record / database 5b4f03799372", signed no -> yes.
 - **I12 report-only merged DRC** (slw_st_a_v2__clf4365a62, ee9bc57c): FAIL, 118 new markers at hard cores (M4.S.5 108, M5.S.5 10). NET-WITNESS: SHORT.M5 151, SHORT.M4 1035, all witnessed. Landing check: 0 parent shapes on another net's macro pin. Record (NOT published): epyc7:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/mdrc_i12/out/drc/qwen_compute__slw_st_a_v2__clf4365a62__ee9bc57c/record.json. A same-pin vs physical split will follow.
 - **Watchers:** 3 had a self-matching `pgrep -f` pattern (my bug, they would never end). Their jobs had already ended, so I stopped them by task id. The repair watcher and the re-measure launcher are alive. Nothing of mine was lost to the incident.
+
+## 2026-12-17 ~05:40Z SIGN-QC-HEAD-R2 [-> COORD] hd_lep0N_w: job 1 M9 knob (none, location for the PR); job 2 PRE-REGISTRATION and launch
+
+**Job 1 re-run at M9: NOT launched. eco_reroute has no environment or argument knob for the layer ceiling.** Here is exactly where config.mk's M8 is read (rt 6ce99f7f130d):
+- `tools/physloop/actions/eco_reroute.py`, `class Kit.__init__` (lines ~97-102): it runs `make print-MAX_ROUTING_LAYER` against the --kit's `/work/config.mk` inside the image and stores the result in `self.vars`.
+- `Kit.env()` (lines ~106-108): `e.update(ER_MIN_LAYER=..., ER_MAX_LAYER=v["MAX_ROUTING_LAYER"], ..., MAX_ROUTING_LAYER=v["MAX_ROUTING_LAYER"])`. `session()` (line ~127) builds the container env as `dict(kit.env(), ...)`, so the caller's environment never reaches it.
+- `tools/physloop/actions/eco_reroute.tcl` line ~364 uses them: the platform FASTROUTE_TCL (which reads MAX_ROUTING_LAYER), else `set_routing_layers -signal [env_or ER_MIN_LAYER M2]-[env_or ER_MAX_LAYER M7]`.
+- **Suggested one-line PR:** in `Kit.env()`, take `top = os.environ.get("OT_HEI_MAX_LAYER") or v["MAX_ROUTING_LAYER"]` for both ER_MAX_LAYER and MAX_ROUTING_LAYER. Better still, mirror `hold_eco_internal_route.tcl`'s ROUTE-CEILING rule: raise the ceiling to the highest layer of any kept guide, so a db with M9 wires never hits DRT-0155.
+- **Pre-registration for job 1 stands.** It re-launches unchanged (same rungs, same gates) once the knob is in rt.
+
+**Job 2: frozen-route pad ECO, launched on epyc7 in parallel.** Memory first: epyc7 MemAvailable 266 GB, admits 125 GB; job 2 is 8 threads / 64 GB.
+- **Input:** a COPY of the clock-ECO db d0f4c1a07931 at hd_lep0N_w_k2/kit/job2_base (sha checked). TT -38.38 ps; internal FF hold -1.83 ps on 10 ends; router DRC 61; 8 M3 short pairs. First sign-off reused: kit/s2c_1clock/i0_clock/eco/so_out.
+- **Tool:** stock `hold_eco_internal_run.py` (pads from its planner, its limits, insert, filler, obstruction check, final sign-off), run from a PRIVATE copy of rt 6ce99f7f130d tools/die_plan at hd_lep0N_w_k2/job2_fz/rt. The shared rt is untouched.
+- **The only change in that copy** is HEAD-DRC-REPAIR's fixfz.sh freeze, injected into hold_eco_internal_route.tcl after `set blk` (diff: job2_fz/route_tcl.diff):
+  - every clock-pattern net (CLOCK sigType or clk/clknet/clktrim/fclk/otstb_cnet/cts_/clkbuf) is re-encoded FIXED via clk_freeze.tcl's `ot_clk_fix_wire`;
+  - the 55 nets of job 1's rip list (the db's 61 markers / 8 short pairs) are added to OT_HEI_EXTRA_NETS, ripped with the pads' nets, and excluded from the freeze; names absent from the db are skipped and logged;
+  - the layer ceiling is the stock ROUTE-CEILING, kit M8 raised to the highest kept guide (M9), so DRT-0155 cannot recur.
+- So job 2 can clear what job 1 cannot: it pads the 10 hold ends AND re-routes the marker/short nets in one frozen route.
+
+**PRE-REGISTERED PASS for job 2.** Every item is required before a database is kept:
+- **Physics:** a fresh whole-database drc_truth, real markers 0; route hei_drc.rpt 0. Merged scanner (main): 0 different-net pairs outside '<open>'; open_signal_pins <= 840; overlaps on '<open>' 0. The route log shows OT_FREEZE and OT_FZ lines, and the number of changed nets vs the input (per-net wire hash, HEAD-DRC-REPAIR netdiff) is <= pads' nets + 55 + 20. A larger change means the freeze did not hold and is a FAIL even if the DRC is clean.
+- **Timing (final sign-off by the tool):** TT >= -42 ps (expected about -38 +/- 3); internal FF hold >= 0 on all ends (the 10 padded).
+- **Integrity:** ECO_STRUCT_EQUIV EQUIVALENT vs the input db; PG PASS; obstruction count unchanged (the tool's own check); the input db unmodified.
+- **On FAIL:** nothing is kept; I report the numbers. If job 1 (once re-run at M9) passes, job 2 is redone as a plain frozen pad ECO on job 1's db.
+- **Gate:** by hand. Nothing is exported (OT_AUTO_EXPORT=0); it enters the count only through the sanctioned counter.
