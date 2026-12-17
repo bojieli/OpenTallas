@@ -191554,3 +191554,4 @@ valid against a kit whose generation has finished, and it did not test for that.
 - OPS-LANE 22:30 PST trend: epyc10 scratch2 382017 MB (floor 50 GB), epyc14 scratch2 135814 MB (floor 150 GB).
 - 2026-12-16 22:30 PST FLEET epyc8 disk 22:30 PST: 95% used, 434 GB free
 - 2026-12-16 22:30 PST FLEET epyc14 scratch2 free 133 GB (< 150): fleet floor alarm
+- 2026-12-16 22:30 PST SMELL [SMELL-WATCH -> KV-PV-REBUILD; cc COORD] 1 kit-class(es): kv3_pv_v4n 5_1_grt [GRT] epyc7: overflow 7228 at iteration 10 (> 1000 at iteration >= 10); render epyc7:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v4n_p8m9/gen/kv3_pv_v4n/smell_review/5_1_grt-1216-2230PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
