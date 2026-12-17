@@ -190216,3 +190216,53 @@ Result: one counted database (kv3_hg_v1p3__r838481cd7) and one same-size replica
   NO-PROGRESS epyc14 t2_pv_v2e stats_before stage 26.7 h job 26.7 h: no new meaningful log line for 26.7 h; last: [INFO ORD-0030] Using 8 thread(s).
   NO-PROGRESS epyc7 gen 3_5_place_dp stage 19.2 h job 22.2 h: no new meaningful log line for 18.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc7 gen 3_5_place_dp stage 18.9 h job 22.0 h: no new meaningful log line for 18.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+## LAYER CENSUS: ALL DEAD-AFTER-CTS GRT-OVERFLOW-STOP UNITS (COORD hourly push, 12-16 ~22:0x PST)
+**Read-only.** Population from `GAP-UNITS.tsv` (21:20 PST), class `DEAD-AFTER-CTS-GRT-OVERFLOW-STOP`:
+**22 S81 units + 1 KV** (`kv3_pv_v4ne`, KV-PV-REBUILD, not censused). That is not the 21 in the push; the
+BLOCKERS rows group them 10 + 9 + 1, but GAP-UNITS lists 22 S81 rows. For each unit `census1.sh` walked up from
+the ledger's evidence path to the kit root and read `config.mk` MAX_ROUTING_LAYER, the router's own
+`GRT-0021 Max routing layer` from `5_1_grt*.log`, the LAST GRT-0096 Total after the last extra iteration
+(uncapped), and the final report's per-direction marker counts (cap = 10000).
+| unit | host | config | **router** | final-table total | report markers H/V | ledger overflow / class |
+|---|---|---|---|---|---|---|
+| dsdv_slice_c1x_C__t10 **(b)** | epyc14 | M9 | **M9** | **709,605** | 10000/10000 CAP | — / GRT-0116 |
+| dsdv_slice_c1x_C__t5 | intel3 | M9 | no log (never placed) | — | — | 63,637 NOT-CONGESTED |
+| dsdv_slice_c1x_C__t7 | epyc13 | M9 | **M9** | none (stopped) | 10000/10000 CAP | 60,546 NOT-CONGESTED |
+| dsdv_slice_c1x_C__t8 | epyc7 | M9 | **M9** | none | 10000/10000 CAP | 47,229 NOT-CONGESTED |
+| **dsdv_slice_c3x_C__t1 (a)** | epyc13 | M9 | **M9** | **none: only Total row is clock-only 0/0/0** | 10000/10000 CAP | 78,757 NOT-CONGESTED |
+| dsdv_slice_iq_C__t1 | intel3 | M9 | **M9** | 8,128 | 3526/1269 | 8,128 OPEN-HOTSPOT |
+| dsdv_slice_kv512_C__t1 | epyc7 | M9 | **M9** | none | 10000/10000 CAP | 139,997 NOT-CONGESTED |
+| dsdv_slice_lepe_mu_C__t1 | epyc13 | M9 | **M9** | **565,040** | 10000/10000 CAP | — / GRT-0116 |
+| dsdv_slice_lepw_mu_C__t1 | epyc9 | M9 | **M9** | 12,704 | 5860/1216 | — / GRT-0116 |
+| ot_s81sl_leaf__t29 | epyc13 | M9 | **M9** | none | 2226/7688 | 19,065 OPEN-HOTSPOT |
+| ot_s81sl_leaf__t7 | epyc13 | M9 | **M9** | 6,387 | 1568/388 | 6,387 CHANNEL |
+| ot_s81sl_leaf__t72 | epyc7 | M9 | **M9** | none | 10000/10000 CAP | 49,003 OVER-MACRO |
+| **ot_s81sl_leaf__t8 (c)** | epyc13 | M9 | no log in that kit | — | — | 33,801 CHANNEL |
+| svc_hi_dsdv_svc_pvso_entry__t1_rs | epyc13 | M9 | **M9** | none | 10000/10000 CAP | 262,028 DIE-WIDE |
+| **svc_hi_dsdv_svc_pvso_entry__t2** | epyc13 | **M8** | **M8** | none | 10000/10000 CAP | 33,372 LOCAL-DENSITY |
+| svc_hi_dsdv_svc_rs__t3 | epyc8 | M9 | **M9** | none | 10000/2414 H-CAP | 21,998 NOT-CONGESTED |
+| svc_hi_dsdv_svc_rs__t6 | epyc9 | M9 | **M9** | none | 10000/10000 CAP | 46,257 NOT-CONGESTED |
+| svc_hi_dsdv_svc_rs__t6_rs | epyc14 | M9 | **M9** | none | 10000/10000 CAP | 80,633 OVER-MACRO |
+| **svc_lo_dsdv_svc_rs__t1** | epyc10 | **M8** | no log | — | — | 56,663 OPEN-HOTSPOT |
+| svc_lo_dsdv_svc_rs__t4 | epyc7 | M9 | **M9** | none | 10000/9262 H-CAP | 33,032 NOT-CONGESTED |
+| svc_lo_dsdv_svc_rs__t6 | epyc7 | M9 | **M9** | none | 10000/10000 CAP | 50,509 LOCAL-DENSITY |
+| **svc_lo_dsdv_svc_rs_w__t1** | epyc7 | **M8** | **M8** | none | 10000/10000 CAP | 40,880 LOCAL-DENSITY |
+**What the census says (EXTRACTED):**
+- **The M8 hypothesis does not explain this class.** 19 units have a router log reading **M9**; 2 read **M8** at
+  the router (`pvso_entry__t2`, `rs_w__t1`); 1 is M8 in config with no log (`lo_rs__t1`); 3 have no GRT log at
+  the evidence path (t5, leaf t8, lo rs__t1). The "220 live kits below M9" mass is elsewhere (columns), not in
+  this bucket. **The M9 three-flag rebuild is the lever for at most 3 of 22.**
+- **Class (a), c3x_t1, what the log shows, not the label:** routed at **M9**; stopped by `OT_GRT_STOP` (rc
+  143 -> 21) at `extra iteration 10/10`; **the only `Total` row is the clock-only `0 / 0 / 0` (line 329)**; no
+  phase-2 final table. `NEXT_ITERATION.json`: `cong.total 0`, class NOT-CONGESTED, beside
+  `evidence H 39810 V 38947`. **"NOT-CONGESTED" is the false-zero classifier reading the clock-only table** (the
+  mechanism confirmed on t29/t8/t4_att/t7 earlier). The unit is congested: **>= 78,757**, a lower bound, since
+  both directions are at the report cap. Not a macro/pin-access finding; that question needs an uncapped report.
+- **Class (b), c1x_t10:** M9, real final table **709,605** (uncapped); the capped report shows 68,380.
+- **12 of 22 have no final table at all** (stopped mid-iteration), and **16 of the 19 with reports are at the
+  cap in at least one direction.** Their ledger overflows are capped lower bounds.
+- `auto_geom.json`: none found in any of these kits (depth 4). Their placement verdicts are not on disk here.
+  S81-DSDV-PREFLOOR's roster is 59 FAIL / 0 PASS on hand-built kits.
+- OPS-LANE 21:53 PST epyc13 canary 256 MB dsync: 5.726523643 s
+- 2026-12-16 21:52 PST RESULT [AUTO-CLOSE stage2_queue, renewed-glider] dp_ot_s81sl_leaf__t3: FAILED: clock: RESTORE: no gain: margin -955.52 -> -617.49, failing ends 14699 -> 14703; pads: RESTORE: the step's database is physically worse than its base: the step's scan has no open_signal_pins count (the base has 2059): cannot show it adds none; setup: RESTORE: no gain: margin -955.52 -> -984.38, failing ends 14699 -> 14685 (1978 setup ends, 12721 internal hold ends still open) | timed from fresh (no record of this database) | first {"tt_wns_ps": -997.52, "setup_ends_below_gate": 1978, "internal_hold_wns_ps": -357.68, "internal_hold_ends": 12721, "port_hold_ends_parent": 1117, "passed": false} | final {"tt_wns_ps": -997.52, "setup_ends_below_gate": 1978, "internal_hold_wns_ps": -357.68, "internal_hold_ends": 12721, "port_hold_ends_parent": 1117, "passed": false} | steps: setup -> RESTORE: no gain: margin -955.52 -> -984.38, failing ends 14699 -> 14685; clock -> RESTORE: no gain: margin -955.52 -> -617.49, failing ends 14699 -> 14703; pads -> RESTORE: the step's database is physically worse than its base: the step's scan has no open_signal_pins count (the base has 2059): cannot show it adds none; register -> register stage needed on 1978 setup ends; newest pre-route stage database: None (/srv/opentallas-scratch2/claude/S81-DISPATCH/eco_t3le/kit/s2close/S2CLOSE.json)
+- 2026-12-16 21:53 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-16T13:30:03-08:00; HEAD: to-run 27, done 29, real 0 13, real>0 11 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 5; QC: to-run 160, done 163, real 0 36, real>0 102 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555', 'sle_su_l1__cl5ea486db', 'slw_su_l0__cl1e5219ea', 'slw_su_l1__clcc9d0155', 'slw_hc1__cl68f9248e__cle683a076', 'slw_su_l1__cla2a78701', 'slw_fe_v1__clfe325744__cldb4efe33', 'sle_su_l1__clc6d66f5b'], failed 25
