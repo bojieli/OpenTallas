@@ -544,6 +544,34 @@ def closeness(row):
     return (4, -RANK[st], max(0.0, SETUP_LIMIT - pen.get("grt_tt_est", pen.get("cts_setup", pen.get("place_setup", -1e6)))))
 
 
+def signed_exclusions(coord):
+    """COUNT-AUDIT I9 (R79): {(die short name, unit): why} of lanes/SIGNED-EXCLUDE.tsv -- the rows by which stage1_tally withholds a signed unit
+    (12-08 rulings: counted layout does not fit the die plan, built from older RTL).  The counter's signed set does not know them, so this
+    file counted them as signed (QC header 182 against the published 176)."""
+    out = {}
+    try:
+        with open(os.path.join(coord, "lanes/SIGNED-EXCLUDE.tsv")) as fh:
+            for ln in fh:
+                f = ln.rstrip("\n").split("\t")
+                if ln.strip() and not ln.startswith("#") and len(f) >= 3:
+                    out[(f[0], f[1])] = f[2]
+    except OSError:
+        pass
+    return out
+
+
+def apply_signed_exclude(rows, excluded):
+    """a unit with a SIGNED-EXCLUDE row is not signed (same rule as stage1_tally); marks r["excluded"]; returns the number changed"""
+    short = dict(DIES)
+    n = 0
+    for r in rows:
+        why = excluded.get((short.get(r["die"], r["die"]), r["type"]))
+        if why and r["signed"]:
+            r["signed"], r["any"], r["excluded"] = False, "yes", why
+            n += 1
+    return n
+
+
 def load_universe(here, coord, state_dir):
     """-> (rows {die, type, kind, names, signed, any}, totals) from the counter's cache + AGIdock index"""
     sys.path.insert(0, here)
@@ -585,6 +613,7 @@ def load_universe(here, coord, state_dir):
                 anyp = "no"
             rows.append(dict(die=die, type=name, kind=kind, names=names, signed=signed, any="yes" if signed else anyp, index_hit=bool(names & ix),
                              defect=sorted(set().union(*[defects.get(n, set()) for n in names]))))
+    apply_signed_exclude(rows, signed_exclusions(coord))
     return rows, cache
 
 

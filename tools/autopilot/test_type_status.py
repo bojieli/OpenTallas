@@ -114,3 +114,25 @@ def test_place_setup_ideal_port_macro_artifact(tmp_path):
     (tmp_path / "place_setup_stop.json").write_text('{"wns": -11.29}')
     assert truth(-176.72) == {"place_setup": -11.29}
 
+
+
+def test_signed_exclude_unsigns_a_unit_like_the_tally():
+    """COUNT-AUDIT I9 (R79): 6 QC units carry SIGNED-EXCLUDE rows; the header counted them signed (182 vs the published 176)"""
+    rows = [dict(die="qwen_compute", type="sle_su_l0__cl086d85ba", signed=True, any="yes"),
+            dict(die="qwen_compute", type="other", signed=True, any="yes"),
+            dict(die="qwen_kvsys", type="sle_su_l0__cl086d85ba", signed=True, any="yes")]
+    n = TS.apply_signed_exclude(rows, {("QC", "sle_su_l0__cl086d85ba"): "QC-STAGE R29"})
+    assert n == 1 and [r["signed"] for r in rows] == [False, True, True]
+    assert rows[0]["excluded"] == "QC-STAGE R29" and rows[0]["any"] == "yes"
+
+
+def test_signed_exclusions_reads_the_file(tmp_path):
+    (tmp_path / "lanes").mkdir()
+    (tmp_path / "lanes/SIGNED-EXCLUDE.tsv").write_text("# c\nQC\tu1\twhy one\nKV\tu2\n")
+    assert TS.signed_exclusions(str(tmp_path)) == {("QC", "u1"): "why one"}
+    assert TS.signed_exclusions(str(tmp_path / "none")) == {}
+
+
+def test_load_universe_applies_the_exclusions():
+    import inspect
+    assert "apply_signed_exclude(rows, signed_exclusions(coord))" in inspect.getsource(TS.load_universe)
