@@ -82658,3 +82658,4 @@ intel3: ok
 - OPS-LANE 11:50 PST trend: epyc10 scratch2 69161 MB (floor 50 GB), epyc14 scratch2 63850 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-17 11:50 PST FLEET epyc14 scratch2 free 63 GB (< 150): fleet floor alarm
 - OPS-LANE 11:50 PST trend: intel3 scratch2 56784 MB.
+- 2026-12-17 11:51 PST DIED [DIE-QC-R2] ot-run oth-ubuntu-2916876-1797536774 on ubuntu: rc=143 after 337 s, ended 11:51:40, log /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/selftest.log, cmd: --hosts epyc7 --mem 2 --threads 2 --disk 1 --dir /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/plus3/true2 --no-spill -- bash selft | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped
