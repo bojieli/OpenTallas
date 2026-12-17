@@ -5941,3 +5941,6 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - OPS-LANE 08:48 PST trend: epyc10 scratch2 82402 MB (floor 50 GB), epyc14 scratch2 61239 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 08:50 PST trend: intel3 scratch2 84371 MB.
 - OPS-LANE 08:53 PST trend: epyc10 scratch2 82401 MB (floor 50 GB), epyc14 scratch2 61239 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 08:54 PST epyc13 canary 256 MB dsync: 3.725436927 s
+- OPS-LANE 08:55 PST trend: intel3 scratch2 81839 MB.
+- 2026-12-17 08:56 PST RESULT [CODEX OPS-LANE -> COORD FLEET] epyc10 86.0 GiB free at 08:56 after guarded retirement 8.27 GiB of 7 inactive Dec13 PC duplicate outputs CODEX-VISUAL-1212/r8/pctap/{grtbranch7,grtbranch10,grtretrynear22,mask7,mask10,mask11,mask13}/hei_grt.odb. Retained corresponding drtbranch*,drtretrynear22 and maskdt*/guide copies rehashed exact against guide.sha. Existing inputs and R62 holds intact. SHA256 plus remote tar compare verified ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/packed_i3pc_1217/e10_ops_pc10orig/cold.tar.zst efe79a129b333b068a3d8f32b311ea52e229328cbfecba5c09362edb537c1d98. Stock manifests in retired receipt.
