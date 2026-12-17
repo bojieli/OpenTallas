@@ -1541,3 +1541,108 @@ read. t15 has an owner_override row (written today); the other nine do not.
 `wt-framecuts` 535 MB, `pr16` 218 MB, `rtpin-wt` 202 MB (some written as recently as 05:33, so at least one is
 live). Given the root filled to zero twice today, `wt-bandseat` is worth an owner's attention. I have **not**
 touched any of it — other lanes' trees are read-only to me and the guarded delete tool is build-hosts-only.
+
+---
+
+## 2026-12-17 COORD rulings 1-4 executed, plus a correction to my decision-(1) basis
+
+### Correction: the "M11 cuts 80-97% (t4/t6)" figure is CONFOUNDED; do not quote it
+I gave COORD this figure as the basis for decision (1), and COORD repeated it in its ruling. Per S81-DSDV-PREFLOOR's correction:
+- **t6:** the M11 arm ran at PLACE_DENSITY 0.5 against an M9 baseline at 0.2, so it measures layer and density together.
+- **t4:** the pair differs in four FF corner libraries.
+- **t3:** the clean pair, still in flow.
+- **Deconfound arms:** A (M9 at 0.5) and B (M11 at 0.2) are running.
+
+Ruling (1) does not depend on the number. c1x_t10's 709,605 is far over the gate under any M11 effect.
+
+My own pairs, checked (EXTRACTED):
+- **Density:** t1_m9r and t1_m11 are both at 0.5, from the same source kit, on epyc13. t9_m11 and t9row are both at 0.2.
+- **FF libraries:** FUNC-DEFECTS/ffre/watch.log on epyc8 (612 lines) has 0 lines naming t9row, my lane, c1x_t1 or c1x_t9. No FF-library swap is recorded on either kit.
+- **Remaining t9 confound:** t9row ran on epyc8 and t9_m11 runs on epyc13. The host and the rt it resolves both differ (the earlier rt caveat).
+
+### Ruling 1: (a) and (b) handed to S81-DSDV-OUTLINE; no M11 arm
+- **Hand-off:** both class tables are in posts/S81-OVFSTOP-10-TO-S81-DSDV-OUTLINE.md (12-17 section), plus one SendMessage.
+- **OUTLINE's answer, then its own retraction:**
+  - It first proposed corridor widening with two predictions, then withdrew both. Its only pre/post pair is lepw_mu_t1, 11,278 -> 12,704 (+12.6%, street doubled).
+  - I confirmed both lepw_mu numbers are uncapped (12,704 is a GRT-0096 table; markers 5,860/1,216 and 5,429/1,093 are under the cap).
+- **OUTLINE's plan reading** (in its own post):
+  - Both kits are already at the counter outline (1442.88 x 1226.88), with cores covering 0.240 of the die.
+  - The free full-height gaps are 95 and 69 um, so widening means moving cores or outgrowing the slot.
+  - The plan's own notes say the soft ring router `u_xg.u_r` is not seated where reach_homes/place_regions put it (c3x: 15,096 cells over y 279-981). That is a placement-class question.
+  - OUTLINE proposes an uncapped c3x_t1 baseline first and launches nothing.
+- **t10 table sent to OUTLINE:** final-table lines 1348-1361 of the epyc14 t10rebuild 5_1_grt.log.
+  - Per layer: M2 148,446 / M3 120,432 / M4 136,124 / M5 65,233 / M6 68,268 / M7 60,227 / M8 71,682 / M9 39,193.
+  - Total 709,605, GRT runtime 03:09:20. The overflow is spread across all layers, not concentrated on M8/M9.
+
+**c3x_t1, cost of an uncapped read (asked by COORD): there is no cheap read.**
+- **No GRT database:** the kit's results end at 4_cts.odb, with no 5_1_grt.odb. The stop killed GRT before it wrote one, so a read-only re-report has nothing to read.
+- **What it would take:** one GRT re-run from 4_cts.odb with the overflow stop off, on a copy.
+- **Cost (ESTIMATE from its own run):** the killed run took 16:16 -> 19:43, about 3.5 h, to reach extra iteration 10/10. DRT-0267 peak was 16.4 GB. Finishing to the table adds the final via/report phase. The comparable t10 GRT took 03:09:20.
+- I am not launching it.
+- **S81-DSDV-OUTLINE is preparing this baseline** on its own copy: S81-DSDV-OUTLINE/base_c3x_t1, `OT_GRT_ABORT = 0` only, M9 and density 0.2 unchanged, pre-registered ">= 78,757".
+- **Caution sent to OUTLINE:** dry-run kit_resume first. OT_GRT_ABORT is not in RUNNER_VARS; it resolves to the earliest kit script that names it, or synth if none does.
+
+### Ruling 2: svc_hi_dsdv_svc_pvso_entry__t2 taken
+- **Owner:** S81-SVC-OWNER (a8dfa46) acknowledged and keeps only `__t2_rs` and the two `pvso_entry__t1` arms. Its notes:
+  - the source kit is unleased;
+  - the last record is the M8-era capped 38,171 OVER-MACRO;
+  - 32 hcores and a flush top, so there is no growth route.
+- **Owner row:** inserted ahead of the `svc_*` glob; now effective at L27 as S81-OVFSTOP-10.
+- **Arm: prepared, launch REFUSED by the new LAYER-DEFAULT 12-17 admission hold.** Nothing was admitted: no process, no container.
+- **Prepared on my own copy** epyc13:S81-OVFSTOP-10/pvso_t2_m9:
+  - The copy matches the source in file count (663), bytes (7,844,439,249) and 3_place/4_cts md5. macro_place sha256 is 3adfcfcf10fc5000. Source density is 0.35.
+  - Prior M8 GRT outputs moved to stale_reports/ovfstop10-prior-M8-run-1217.
+  - The run_kit.sh make line carries MAX_ROUTING_LAYER=M9; config.mk is untouched and reads M8.
+  - kit_resume `auto` reports start=grt, reusing synth/floorplan/place/cts.
+  - Memory read at 06:14:45Z: 828 G available on epyc13.
+  - Launch command: ot-run with --mem 64 --threads 12 --hosts epyc13, the three flags, and OT_STAGE=1.
+  - The kit's grt183_make.sh is 5670816168a8, not rt/current's 2041399a741b. The rt diff is the CONG-MACROS-UNKNOWN classifier hook and the DPL-WINDOW-CAP place retry; neither changes GRT routing. It is kept, matching the baseline.
+- **Why it was refused:** ot-run (ot_m12_hold, owner rule 12-17, PRs #146/#164) reads config.mk's MAX_ROUTING_LAYER = M8 and returns `NOT-RUN HELD (LAYER-DEFAULT 12-17): effective signal ceiling M8`. It cannot see the make command-line override, so a run that would route at M9 is judged M8.
+- **Routes the hold offers, and why I took none:**
+  - **m9apply.py:** this is not a stack13 kit. m9apply rewrites pdn.tcl/config.mk, which resumes at floorplan and is no longer same-placement.
+  - **Edit config.mk to M9:** VAR_STAGE (kit-local; PR #126 is unmerged) resolves MAX_ROUTING_LAYER to synth, a full rebuild. Even with #126 it resumes at place, so it is not same-placement.
+  - **OT_ALLOW_LOW_STACK=1 with a reason:** this would be TRUE in effect (the router runs M9), but the waiver's meaning is "a low stack is accepted". It would log this unit as an accepted M8 stack, so I did not use it without COORD's say.
+- **Asked of COORD:** pick one of the three.
+  - (i) OT_ALLOW_LOW_STACK with an exact reason text: "make command-line MAX_ROUTING_LAYER=M9 override; config.mk M8 kept for resume; GRT-0021 must read M9", and the acceptance check that GRT-0021 reads M9.
+  - (ii) Re-place at M9: changes placement, no longer the arm you approved.
+  - (iii) A gate fix so ot_m12_hold reads the run_kit.sh make override. That is a flow PR for the LAYER-DEFAULT lane.
+- **Predictions stay registered:** COORD "converges"; mine "stays above 1,000".
+
+### Owner rows and the records path
+- **c3x_t1:** the false-zero finding is now in the row text. The exact row L81 (S81-DSDV-PREFLOOR, "ALIVE ... 3_5_place_dp") was SHADOWED by the `dsdv_*` glob at L29, so it never resolved, and it still read ALIVE after the run died.
+- **Change:** I inserted a corrected exact row for c3x_t1, keeping its owner (S81-DSDV-PREFLOOR), ahead of the glob. It is now effective at L30.
+- **Backup:** owner_override.tsv.bak-ovfstop10-rows-1217. Lines 129 -> 131; every data row has 8 fields.
+- **Dead row:** L81 is now dead text. I left it unedited because it is not my row.
+
+### Leases
+- **Arms:** ot_lease take, 72 h, owner S81-OVFSTOP-10, host epyc13, on m11arms/t1_m9r, t1_m11 and t9_m11.
+- **Keep markers:** `.ot-keep-until` +48 h on each entry and m11arms; +7 d on the lane dir. None of these existed before today, which was a gap on my side.
+
+### Ruling 4: units with no final GRT table. It is 17 of 22, not 12 (EXTRACTED)
+- **Tally:** census_out.tsv has a final table for only 5 units: c1x_t10 709,605; lepe_mu_t1 565,040; lepw_mu_t1 12,704; iq_t1 8,128; leaf_t7 6,387.
+- **Method:** the reason comes from each kit's 5_1_grt.log iterations plus its run_route/run_grt logs (why_notable.sh, read-only).
+
+| unit | host | reason no final table |
+|---|---|---|
+| dsdv_slice_c1x_C__t7 | epyc13 | OT_GRT_STOP grt_overflow, stage rc 143 -> 21, at extra iteration 10/10 |
+| dsdv_slice_c1x_C__t8 | epyc7 | same |
+| dsdv_slice_c3x_C__t1 | epyc13 | same (no 5_1_grt.odb written) |
+| dsdv_slice_kv512_C__t1 | epyc7 | same |
+| ot_s81sl_leaf__t29 | epyc13 | same (2 GRT rounds in the log) |
+| ot_s81sl_leaf__t72 | epyc7 | same (2 rounds) |
+| svc_hi_dsdv_svc_pvso_entry__t1_rs | epyc13 | same |
+| svc_hi_dsdv_svc_pvso_entry__t2 | epyc13 | same |
+| svc_hi_dsdv_svc_rs__t3 | epyc8 | same (2 rounds) |
+| svc_hi_dsdv_svc_rs__t6 | epyc9 | same (2 rounds) |
+| svc_hi_dsdv_svc_rs__t6_rs | epyc14 | same |
+| svc_lo_dsdv_svc_rs__t4 | epyc7 | same (2 rounds) |
+| svc_lo_dsdv_svc_rs__t6 | epyc7 | same |
+| svc_lo_dsdv_svc_rs_w__t1 | epyc7 | same |
+| dsdv_slice_c1x_C__t5 | intel3 | never reached GRT: no GRT log, no stage odb in that copy |
+| ot_s81sl_leaf__t8 | epyc13 | never reached GRT: results end at 3_place.odb |
+| svc_lo_dsdv_svc_rs__t1 | epyc10 | never reached GRT: results end at 3_2_place_iop.odb |
+
+- **The kill:** all 14 that entered GRT were killed by the overflow stop (`OT_GRT_STOP grt_overflow: stage rc 143 -> 21 (no re-run)`), every one after extra iteration 10/10. That is the last iteration. On c3x_t1 congestion-10.rpt and the log's last write share one second (19:43:08), so the stop fired as the last iteration's report landed, before via filling and the final table. How long that remaining phase takes is NOT measured here.
+- **What the stop decides on:** its input is the capped congestion-N.rpt (failfast_rules.py ITER_OVERFLOW, parse_report total). It stops on a capped number and removes the only uncapped one.
+- **Proposed fleet fix, not built:** spec only, the same handling as my marker-cap knob. When ITER_OVERFLOW fires at the last extra iteration, let GRT finish its final table before stopping (cost: the via-fill and report phase, length unmeasured). Every future stop would then carry an uncapped total. COORD to decide whether this is a flow PR and whose.
+- **Watchdog:** none of these 14 shows a watchdog kill. The `Terminated` lines are the stop's own rc 143.
