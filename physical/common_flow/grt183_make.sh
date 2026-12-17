@@ -453,7 +453,7 @@ pre_clean() { local Rc; Rc=$(ls -d "$W"/run/results/asap7/*/base 2>/dev/null | h
 stall_clean() { local Rc; Rc=$(ls -d "$W"/run/results/asap7/*/base 2>/dev/null | head -1); [ -z "$Rc" ] || rm -f "$Rc/5_1_grt.stall_resume.odb" "$Rc/5_1_grt.stall_resume.shapes"; }
 watch_run "$@"; rc=$?
 if [ -n "$gstop" ]; then stall_clean; pre_clean; echo "OT_GRT_STOP $gstop: stage rc $rc -> 21 (no re-run)"; exit 21; fi
-[ "$rc" != 0 ] || { stall_clean; pre_clean; exit 0; }
+[ "$rc" != 0 ] || { stall_clean; pre_clean; [ ! -f "$W/ot_m12_hold.py" ] || timeout 60 python3 -I "$W/ot_m12_hold.py" grt-layer "$W" 2>/dev/null || true; exit 0; }   # GRT-FLOW-FIX 12-17: GRT-0021 vs the effective layer, a flag
 # OVERFLOW-STOP: the stage ended by itself (a Tcl gate, or GRT-0116) before the watch loop saw it: same class and record, never a re-run
 if [ -f "$FF" ]; then
   oline=""
