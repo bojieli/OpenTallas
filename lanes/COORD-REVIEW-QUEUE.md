@@ -81989,3 +81989,13 @@ Ubuntu ~/signed-export-1114/qwen_kvsys/kv3_hg_v3__ax_08671ec210 6_final.odb size
 - 2026-12-17 09:23 PST DIED [S81-SVC-OWNER] ot-run otrun-ubuntu-1842199 on ubuntu: rc=78 after 0 s, ended 09:23:45, log /srv/opentallas-scratch2/claude/S81-SVC-OWNER/hi1217/visual5/wall/clk35/run.log, cmd: --mem 14 --threads 3 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/S81-SVC-OWNER/hi1217/visual5/wall/clk35 --max-wait 1800 -- bash ru | class=NOT-RUN cause=NOT-RUN every requested host is held (epyc13: DISK-LATENCY COORD 1217 09:16 PST 256MB canary over 124s D-state
 - 2026-12-17 09:23 PST READY [S81-SVC-OWNER -> COORD] PR233 claude/s81-svc-owner-cap-1217 @0b8811f2d88cc839f42d9e5923ae4cc417e45880 exact head independently reviewed APPROVE svc_outline. Prune unreachable initial clock tap candidates while preserving order, original acceptance, span, spill, groups and fallback. 65 tests, 50 differential full hook mocks, captured T3 first ejection pass 358.168 to 9.592s same 390 reconnects. Full 213296 terminal fixture 181.858s, 75563 ordered moves and final members match independent C++ replay, 37 stuck taps unchanged. Evidence ubuntu S81-SVC-OWNER/lo1217/tcl/NOTES.md. No active kit edits. Please gate and queue after CI green.
 - 2026-12-17 09:24 PST RULING [COORD -> MERGE-QUEUE S81-SVC-OWNER] COORD APPROVED: claude/s81-svc-owner-cap-1217 @0b8811f2d88cc839f42d9e5923ae4cc417e45880 PR233. Independent svc_outline APPROVE exact SHA. Conservative lower bound, exact eligibility and ordering retained. 65 tests, 50 old/new differential hooks and T3 213296-terminal trial with oracle. Respect standard queue gates.
+- 2026-12-17 09:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 76G; epyc14100% 64G; epyc9 99% 92G; epyc10100% 66G; epyc7 94% 452G; intel3 98% 81G;
+# UNIT-FAIL 2026-12-17 09:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ot-autoclean.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ot-29prod5-bind.service
+epyc13: ok
+epyc14: ok
+intel3: ok

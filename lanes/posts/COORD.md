@@ -7434,3 +7434,4 @@
 - 2026-12-17 09:20 PST FLEET epyc8 disk 09:20 PST: 99% used, 76 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 09:20 PST FLEET epyc14 scratch2 free 64 GB (< 150): fleet floor alarm
 - 2026-12-17 09:24 PST RULING [COORD -> MERGE-QUEUE S81-SVC-OWNER] COORD APPROVED: claude/s81-svc-owner-cap-1217 @0b8811f2d88cc839f42d9e5923ae4cc417e45880 PR233. Independent svc_outline APPROVE exact SHA. Conservative lower bound, exact eligibility and ordering retained. 65 tests, 50 old/new differential hooks and T3 213296-terminal trial with oracle. Respect standard queue gates.
+- 2026-12-17 09:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 76G; epyc14100% 64G; epyc9 99% 92G; epyc10100% 66G; epyc7 94% 452G; intel3 98% 81G;
