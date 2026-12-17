@@ -142,6 +142,48 @@ def test_default_on_for_a_new_record_off_for_a_backfill_and_by_env(tmp_path, mon
     assert S.drc_truth_check(disc, SHA, default_on=False) is not None and len(calls) == 2         # explicit
 
 
+def test_stage1_truth_uses_writable_record_scratch_and_cleans_up(tmp_path, monkeypatch):
+    """A container may own the ODB directory. Only the Stage 1 output permits scratch writes."""
+    import signoff as S
+    import test_signoff_stage1 as T1
+
+    disc = T1._disc(tmp_path, drc=0)
+    out = tmp_path / "stage1"
+    odb = Path(disc["odb"])
+    sha = T.sha256_file(odb)
+    calls = []
+
+    def docker(cmd, **kw):
+        assert f"{odb.parent}:/d:ro" in cmd
+        scratch = Path(next(s[:-3] for s in cmd if s.endswith(":/w")))
+        calls.append(scratch)
+        assert scratch.parent == out
+        assert "read_db /d/6_final.odb" in (scratch / "c.tcl").read_text()
+        (scratch / "c.rpt").write_text("")
+
+    def scan(*args):
+        return dict(verdict="PASS", shorts=0, odb_sha256=sha, shapes=10)
+
+    monkeypatch.setattr(T.subprocess, "check_call", docker)
+    monkeypatch.delenv("OT_STAGE1_DRC_TRUTH", raising=False)
+    rec = S.stage1_record(disc, out, scan=scan, pg=T1._pg())
+    truth = rec["checks"]["drc_truth"]
+    assert truth["count_rule_ok"] is True and truth["odb_sha256"] == sha
+    assert len(calls) == 1 and not calls[0].exists()
+
+    def failed(cmd, **kw):
+        docker(cmd, **kw)
+        raise PermissionError("fixture: cannot write geometry")
+
+    monkeypatch.setattr(T.subprocess, "check_call", failed)
+    rec = S.stage1_record(disc, out, scan=scan, pg=T1._pg())
+    truth = rec["checks"]["drc_truth"]
+    assert truth["verdict"] == "NOT MEASURED" and not truth["count_rule_ok"]
+    assert "PermissionError" in truth["error"] and "real_candidates" not in truth
+    assert len(calls) == 2 and not calls[1].exists()
+    assert list(odb.parent.iterdir()) == [odb]
+
+
 def test_not_measured_leaves_the_record_routed_and_withholds_only_the_drc_tier(tmp_path, monkeypatch):
     """COORD 12-08 correction: a classifier crash may not drop a routed record out of the routed count"""
     import subprocess
