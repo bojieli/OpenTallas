@@ -163,3 +163,59 @@ def test_collector_mask_child_count_is_not_a_point_list():
     side = {"collector": {"types": {"kv3_hub_C": {"mask": {"children": 4, "up_xy": [10.0, 1.0]}}}}}
     n = X.collector_piecewise(side, {"kv3_hub_C"}, lambda tn, x: x + 8.64)
     assert side["collector"]["types"]["kv3_hub_C"]["mask"] == {"children": 4, "up_xy": [18.64, 1.0]} and n["points"] == 1
+
+
+# ---- the gate WIRING in main() (review of #89: `viol += brv` and the SystemExit after it were inert -- 49 passed) ----
+
+def _main_args(tmp_path, monkeypatch, gate=None):
+    """a plan that grows nothing, so the only way a band violation reaches the exit is through the gate's return value being
+    added to viol by main()"""
+    import json
+    plan = {"partitions": [], "partition_types": {}, "ports": [], "latency": {"lanes": {}},
+            "die": {"outline_um": [1000.0, 1000.0], "io": [], "pg": {"domains": []}},
+            "clock": {"spine": {"root_um": [0.0, 0.0]}, "landing_network": {"edges": []}}}
+    pin, pout, rep = tmp_path / "in.json", tmp_path / "out.json", tmp_path / "rep.json"
+    pin.write_text(json.dumps(plan))
+    X._frame_shift()                                  # import the real frame_shift BEFORE faking schema, so it never binds the fake
+    monkeypatch.setenv("OT_KVS_TOOLS", str(Path(__file__).resolve().parent))
+    # the geometry collaborators are stubbed to "nothing wrong": this exercises main()'s wiring of the band gate, not them
+    monkeypatch.setitem(sys.modules, "rigid_refloor", SimpleNamespace(
+        new_hop_overs=lambda b, p, lim: [], new_station_overs=lambda b, p, lim: [], stations_in_core=lambda p, b: [],
+        drop_stale_die_relays=lambda p: [], content_outside=lambda p, b, g: {}))
+    monkeypatch.setitem(sys.modules, "schema", SimpleNamespace(Plan=lambda raw, path=None: SimpleNamespace(raw=raw),
+                                                               validate_structure=lambda p: []))
+    monkeypatch.setitem(sys.modules, "rows_kv_hgstrip", SimpleNamespace(widen_die_ft_bands=lambda *a: ({}, []),
+                                                                        refit_insert=lambda *a: None))
+    if gate is not None:
+        monkeypatch.setattr(X, "band_reach_gate", gate)
+    return [str(pin), str(pout), str(rep), "--grow-x", "8.64"], rep
+
+
+def test_main_refuses_when_the_band_gate_returns_a_violation(tmp_path, monkeypatch):
+    import pytest
+    argv, _ = _main_args(tmp_path, monkeypatch, gate=lambda base, plan, gtypes, bw=None: ({"stub": 1}, ["BAND-GATE-MARK"]))
+    with pytest.raises(SystemExit) as e:
+        X.main(argv)
+    assert "KV_PCGROW SELF-GATE FAIL" in str(e.value) and "BAND-GATE-MARK" in str(e.value), str(e.value)
+
+
+def test_main_does_not_report_a_band_violation_the_gate_did_not_return(tmp_path, monkeypatch):
+    """the negative control: the mark comes from the gate's return value, and the gate's report lands in the row's report"""
+    import json
+    argv, rep = _main_args(tmp_path, monkeypatch, gate=lambda base, plan, gtypes, bw=None: ({"stub": 1}, []))
+    try:
+        X.main(argv)
+        msg = ""
+    except SystemExit as e:
+        msg = str(e.code)
+    assert "BAND-GATE-MARK" not in msg
+    assert json.loads(rep.read_text())["band_reach"] == {"stub": 1}
+
+
+def test_main_with_the_real_gate_refuses_a_row_that_compared_no_band(tmp_path, monkeypatch):
+    """the unstubbed path: comparing zero bands is the gate's own violation, and main() must carry it to the exit"""
+    import pytest
+    argv, _ = _main_args(tmp_path, monkeypatch)
+    with pytest.raises(SystemExit) as e:
+        X.main(argv)
+    assert "the gate did not run" in str(e.value), str(e.value)
