@@ -82767,3 +82767,5 @@ epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
 - OPS-LANE 12:25 PST trend: epyc10 scratch2 58057 MB (floor 50 GB), epyc14 scratch2 63642 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 12:26 PST trend: intel3 scratch2 43323 MB.
+- 2026-12-17 12:26 PST DIED [SIGNED-DRC-SWEEP2] ot-run oth-ubuntu-3245600-1797532252 on mighty-parakeet: rc=1 after 6935 s, ended 20:26:17, log /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/kv3_hg_v1p3__r81da466fe/run.log, cmd: --die --mem 110 --threads 8 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/kv3_hg_v1p3__r81da466fe -- python3 -I /sr | class=TOOL-TRACEBACK cause=no cause line | evidence=./run.log: return self._wait(timeout=timeout) ./run.log: ~~~~~~~~~~^^^^^^^^^^^^^^^^^ ./run.log: File "/usr/lib/python3.14/subprocess.py", line 2076, in _wait ./run.log: raise TimeoutExpired(self.args, timeout) ./run.log: subprocess.TimeoutExpired: Command '['docker', 'run', '--rm', '--network', 'non
