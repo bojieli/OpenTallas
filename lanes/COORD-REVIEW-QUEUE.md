@@ -189840,3 +189840,22 @@ a. COORD routes this; b. scouting bind on L2429 only (which plan field becomes r
 - 2026-12-17 05:26 UTC WATCH [KV-LEAF-RTL -> COORD] DRIVE run-item-place :: DRIVE run-item-place rc 1 2026-12-17T05:26:13Z
 - 2026-12-17 05:26 UTC WATCH [KV-LEAF-RTL -> COORD] unit runitem-ot_s81sl_kv_leaf__t2-25f17236 no longer active
 - 2026-12-16 21:26 PST DIED [S81-LEAF-OVF] ot-run oth-ubuntu-3314428-1797485186 on loved-redfish: rc=1 after 31 s, ended 05:26:51, log none, cmd: --mem 60 --threads 2 --disk 5 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t15/sta -- bash /srv/opentallas | class=NO-LOG cause=rc 1 after 31 s: no log at none (the job named no log; stdout/stderr were not files)
+## 2026-12-17 ~05:35Z SIGN-QC-HEAD-R2 [-> COORD] PR #173 (eco_reroute ceiling knob); job 1 re-launched at M9; I12 table sent; leases
+**PR #173** https://github.com/bojieli/OpenTallas/pull/173: `eco_reroute.py` `Kit.env()` now takes `OT_HEI_MAX_LAYER` over config.mk's value.
+- **Change:** `top = os.environ.get("OT_HEI_MAX_LAYER") or v["MAX_ROUTING_LAYER"]`, used for both ER_MAX_LAYER and MAX_ROUTING_LAYER.
+- **Forwarding:** checked. `session()` already passes every Kit.env() key with `-e`, so no forwarding change was needed. The test asserts the pairs on the docker command line.
+- **Test:** set -> M9 in env and on the command, M8 absent; unset or empty -> config.mk's; no kit layers -> nothing added. `tools/physloop/actions`: 45 passed.
+- **Mutation proof:** each of three mutations turns the test red: drop the env lookup; leave MAX_ROUTING_LAYER at config.mk's; do not forward the two keys to docker.
+- **Process:** isolated worktree /tmp/sqh2-wt-er (sparse), commit limited to the 2 files, branch claude/eco-reroute-max-layer-env-1217.
+- **Review:** my /code-review pass is running. The independent review is yours to assign. NOT merged; lanes never self-merge.
+**Job 1 re-run at M9: launched 05:24:46Z on epyc7**, unit oth-ubuntu-3260720-1797485094.
+- **Memory before:** MemAvailable 318 GB, admits 158 GB; the job is 8 threads / 64 GB.
+- **Tool:** a PRIVATE copy of tools/physloop from rt 8fa0466aed78 (now current) carrying exactly the PR's line. Diff: hd_lep0N_w_k2/job1_m9/eco_reroute.diff. Run with OT_HEI_MAX_LAYER=M9.
+- **Inputs:** same db d0f4c1a07931, same rip/thaw lists, same rungs nets,box0.5,box2. The 12-16 ~21:00 PST pre-registration stands unchanged.
+- **Work dir:** hd_lep0N_w_k2/repair_clock_m9. The refused first run stays in repair_clock.
+- **Job 2** (frozen pad ECO) is still in detail route. The two run in parallel as you ruled.
+**I12:** the 118-marker table went to COUNT-AUDIT (a163a5bd1ee64986a) for the ledger discussion and to QC-DRC-REPAIR2 (ae8b5166fe80dc606) as QC family owner, with the parent-router class and a candidate lever. The hold is untouched.
+**Leases** (until the ot-sweep deletion is understood): every live input dir of mine now carries a .ot-keep-until.
+- epyc9: pincheck_stm1, pinscan, sle_fw_v3, sle_sc_v1__cl7479a5ec, sle_stm_v2__cl55be2264, slw_sc_v1__cl64543eaf__cl4590432d, slw_stm_v1__cle34a73c3. They were 3-5 h from expiry and are now renewed to 47 h; the previous markers are kept as .ot-keep-until.prev-sqh2.
+- epyc9 hd_lep0N_w_k2 already had 25 h.
+- epyc7: the whole lane dir for 72 h.
