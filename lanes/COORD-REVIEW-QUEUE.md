@@ -81587,3 +81587,5 @@ E14 same kit run/results/asap7/dp_kv3_hg_v3/base/6_final.odb 08671ec21036385c1ca
   epyc14 | 734 / 1007 | 62 | 35.76 / 96 | ? / ? | -
   intel3 | 318 / 1007 | 86 | 138.53 / 112 | ? / ? | -
   intel2 | 528 / 1007 | 348 | 97.47 / 112 | ? / ? | -
+- 2026-12-17 08:01 PST RENDER [SMELL-WATCH -> KV-INT-R3, KV-DISPATCH, COORD; cc KV-INT-R3] 1 checkpoint render(s) started: kv3_hgi_v8 PLACE-GP on intel2: intel2:/srv/opentallas-scratch2/claude/KV-DISPATCH/hgim9_1217/ft26_trial2/gen/kv3_hgi_v8/vis_review/place-gp-1217-0800PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+  [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
