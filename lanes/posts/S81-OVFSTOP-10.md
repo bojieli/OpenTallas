@@ -1646,3 +1646,58 @@ My own pairs, checked (EXTRACTED):
 - **What the stop decides on:** its input is the capped congestion-N.rpt (failfast_rules.py ITER_OVERFLOW, parse_report total). It stops on a capped number and removes the only uncapped one.
 - **Proposed fleet fix, not built:** spec only, the same handling as my marker-cap knob. When ITER_OVERFLOW fires at the last extra iteration, let GRT finish its final table before stopping (cost: the via-fill and report phase, length unmeasured). Every future stop would then carry an uncapped total. COORD to decide whether this is a flow PR and whose.
 - **Watchdog:** none of these 14 shows a watchdog kill. The `Terminated` lines are the stop's own rc 143.
+
+---
+
+## 2026-12-17 06:2x UTC: COORD picked (iii); t2 parked; abstract and flow audit of the t1/t9 pairs
+
+**pvso_entry__t2 is PARKED.**
+- The kit epyc13:S81-OVFSTOP-10/pvso_t2_m9 is kept EXACTLY as is. It is the real-shaped test case for GRT-FLOW-FIX P1: the LAYER-DEFAULT hold should judge the effective ceiling, including make-line overrides.
+- Leased. No launch until COORD says P1 has merged.
+- **P2 is my spec:** let GRT write its final table before the 10/10 stop fires, and let the stop decide on an uncapped total.
+
+**The 80-97% M11 figure is withdrawn everywhere.** The t3 pair is the clean one, and PREFLOOR's arms A/B decide density versus layer.
+
+**17 of 22** was sent to the records lane (ac4534c1). It reports that no row text it wrote carries "12 of 22" or the census figure; it checked owner_override, die_rows, BLOCKERS and its post. It will record the figure only when COORD names a row.
+
+**Renewal:**
+- **Loop:** intel2 runs `coord/lanes/evidence/S81-OVFSTOP-10/renew_ovfstop.sh` (pids 564222/564223). Every 12 h it takes the 72 h leases again and rewrites the keep markers, for the three m11arms entries, m11arms and pvso_t2_m9 at +48 h, and the lane dir at +7 d.
+- **Lifetime:** at most 7 days. Stop it with `touch .../RENEW.stop`. Log: `renew.log`. First pass at 06:17:55Z: 4 leases taken, markers-ok.
+
+### Abstracts and flow settings per kit (EXTRACTED: abs_audit.py, read-only)
+- **OBS % method:** the UNION area of LEF OBS rects on the layer divided by the macro SIZE area. Overlapping rects count once.
+- **Kits read:** t1_m9r, t1_m11, t9_m11 (epyc13) and t9row (epyc8: S81-SVC-DSDV-LANE/t9row).
+
+**Identical in all four kits** (sha256[:16]):
+- stack13.lef e96e8a98aa698091.
+- All 9 macro LEFs:
+
+| LEF | sha | size (um) | OBS % M4 | OBS % M5 | rects M4/M5 |
+|---|---|---|---|---|---|
+| ot_s81sl_capc5r | c26c50e80e4a4a00 | 336.96 x 414.72 | 28.7 | 21.1 | 25176/13583 (real metal) |
+| ot_s81sl_xrt1 | c1f0a4ab6350d4b5 | 207.36 x 164.16 | **100.0** | 12.5 | 1/36951 (blanket M4) |
+| ot_s81sl_egn | c267ce72643325f7 | 129.60 x 146.88 | **93.3** | **93.3** | 1/1 (blanket) |
+| ot_s81sl_egg | 6c4bb870c9c2f00f | 259.20 x 155.52 | **95.6** | **95.6** | 1/1 (blanket) |
+| ot_s81dv_eng_finish | b51d28719ccc0ffa | 181.44 x 190.08 | **93.1** | **93.1** | 1/1 (blanket) |
+| ot_s81dv_norm_finish | 6dedab2a7bbd86c6 | 181.44 x 190.08 | **93.1** | **93.1** | 1/1 (blanket) |
+| ot_sram_1r1w_128x256_m1_r2c2 | 86f2608011f6d590 | 94.82 x 41.06 | 99.8 | 0.0 | 1/0 |
+| ot_rom_4096x72_m8 | 894c15540462d7b5 | 38.04 x 62.95 | 99.6 | 0.0 | 1/0 |
+| ot_sram_1r1w2c_128x64_m1 | 737a650260dfd52a | 33.72 x 27.58 | 99.6 | 0.0 | 1/0 |
+
+- **Within each pair the abstracts are byte-identical**, so the abstract generator's state dependence is NOT a confound inside these pairs.
+- **It is a level fact for every arm:** five of the nine macro types carry a single blanket OBS of 93-100% on M4, and four of them on M5 as well. By the relaunch lane's rule (blanket >= 80% and real metal < 40%), ABSTRACT-EXACT would replace these. These kits route against the blanket versions.
+
+**Flow settings** (config.mk; full diff inside each pair):
+- **t1_m9r vs t1_m11:** the ONLY config.mk difference is `MAX_ROUTING_LAYER M9 -> M11`.
+  - Common: PLACE_DENSITY 0.5, MIN M2, DIE 1442.88 x 1226.88, GLOBAL_ROUTE_ARGS `-congestion_report_iter_step 5 -verbose -congestion_iterations 10`, OT_PG_CELL_KEEPOUT 0, TECH_LEF stack13.lef. No OT_GRT_ABORT, OT_GRT_RESID_MAX, OT_CONS_SIGNAL_MAX or ROUTING_LAYER_ADJUSTMENT set.
+  - The kit-local differences recorded earlier (pdn keepouts, grt_layers clock clamp) are stack13-generated for the M11 top.
+  - Same host (epyc13), same source, same rt.
+- **t9row vs t9_m11:** the ONLY config.mk difference is `MAX_ROUTING_LAYER M9 -> M11`.
+  - Common: PLACE_DENSITY 0.2, DIE 1546.56 x 1226.88, everything else as above.
+  - **Caveat stands:** the host (epyc8 vs epyc13) and the rt it resolved differ. FUNC-DEFECTS/ffre/watch.log names neither kit.
+
+### t1/t9 reads (06:20 UTC)
+- **t9_m11:** in GRT. Fresh `5_1_grt.tmp.log` (birth 1797486515, after the launch at 1797479945). `[INFO GRT-0021] Max routing layer: M11` at line 1364, EXTRACTED. At extra iteration 3/10. No final table yet.
+- **t1_m9r / t1_m11:** in CTS (`4_1_cts.tmp.log`, last write 06:03 / 06:07). Placement is finished (3_place.odb). No GRT log yet.
+- **Watcher bbpt6by7t covers both terminal states:** a container end, and GRT-STOP/GRT-0116/RESID_REFUSE in either 5_1_grt.log or .tmp.log, anchored to launch epochs.
+- **When each arm ends:** I report its GRT-0021 line and the LAST GRT-0096 Total, scored against the registered predictions and labelled "routing of a FAIL-geom placement, blanket abstracts".
