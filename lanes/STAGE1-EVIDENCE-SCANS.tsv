@@ -1,4 +1,4 @@
-# 2026-12-17 06:05 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-17 06:19 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
@@ -478,7 +478,7 @@ QC	cbx_q10__cl89936551	19bd41672305544f786472f7277068ab543269a9760548c69582416ea
 QC	cbx_q10__cl89936551_h	e30c31447553e92a72291b7461074a9ceb37cf5a68fd7d6a218c9255eeb04ba8	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 QC	cbx_q10__cl94a12200_h	90d4757e70e3c371eb768f3ccac78723a1f58450cfd2588b2ca2d8546e6b88a2	0	171406	171543	4466	-	-	0	EVIDENCE	-	pins-expected-unchecked
 QC	coll_core	272454ab8731ecc72ba80beb88e8e3add60b3722b17ee2c0766e482ccf5f0154	0	373099	376541	7512	-	-	0	EVIDENCE	-	pins-expected-unchecked
-QC	coll_ft__cl78c7b300	b5a5a736ad2d4bb6f1e850cf9c2980e935429b7fee44fa3464e37722111b7668	0	84595	84628	4715	-	-	0	EVIDENCE	-	pins-expected-unchecked
+QC	coll_ft__cl78c7b300	31f31d5c3f20be048a8cec631050bc76e0d41249ea2b73f233cc457139cf9ec6	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 QC	coll_ft__cla4a25d77	58a9891160cc238b5f8d699a294494899277c63e2f73b47996da5efe08ff3a6a	0	86417	86418	4708	-	-	0	EVIDENCE	-	pins-expected-unchecked
 QC	coll_ftc	0ef759332d7a463a4552594c2abcb291612c374f675cfb5527b8295cb4b4f072	0	275343	275517	10811	-	-	0	EVIDENCE	-	pins-expected-unchecked
 QC	coll_ftm	f7e5e165a7426fb3247bf0327e3813027137541b57ad742488487a6ffbd31b7e	0	146266	146314	5091	-	-	0	EVIDENCE	-	pins-expected-unchecked
