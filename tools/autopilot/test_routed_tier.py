@@ -420,3 +420,81 @@ def test_the_tiers_tsv_route_carries_the_record_drc_column(tmp_path):
     assert "record_drc" in T.COLS
     head, line = T.to_tsv([dict(record_drc="record DRC NOT MEASURED: PermissionError")]).splitlines()
     assert head.split("\t").index("record_drc") == len(head.split("\t")) - 1 and line.split("\t")[-1] == "record DRC NOT MEASURED: PermissionError"
+
+
+def native_recheck(tmp_path):
+    source = "record:drc; final DB differs from the router DB (nets): check_drc added 0 markers, 0 open nets"
+    r = rec(source=source)
+    seed = dict(sha256="c" * 64, anchor="router receipt")
+    digest = dict(seed_digest="d" * 64, final_digest="e" * 64, equal=False, added_fillers=0)
+    r.update(verdict="SIGNED", schema="opentallas.signoff.v1")
+    r["checks"]["drc"].update(verdict="PASS", binding="RECHECKED added=0", odb_sha256=H, added=0,
+                              seed=seed.copy(), digest=digest.copy(), report_count=0, open_nets=0, antenna_measured=0)
+    r["checks"]["antenna"] = dict(verdict="NOT RUN", count=None, source=None)
+    r["checks"]["drc"]["added_markers"] = "/tmp/added_markers.rpt"
+    digest.update(opens=dict(checked=150, open=0, unresolved=0, first=[]), rejected=0)
+    stem = "route_binding." + H[:16]
+    log, rpt = b"native router log", b""
+    files = dict(log=stem + ".router.log", rpt=stem + ".drc.rpt", log_sha256=hashlib.sha256(log).hexdigest(),
+                 rpt_sha256=hashlib.sha256(rpt).hexdigest())
+    binding = dict(state="RECHECKED", rechecked_state="RECHECKED", schema="opentallas.route_binding.v1",
+                   odb_sha256=H, source=source, seed=seed, digest=digest, added=0, antenna=0, report_drc=0, drc=0,
+                   antenna_source="check_antennas on the final database", receipt=None, iter0=None, reason=None,
+                   report_source="record:drc",
+                   markers=dict(file="/tmp/added_markers.rpt", exempt_first=[], seed=3, final=2, exempt=0, added=[]), evidence=files)
+    r["route"] = dict(antenna_nets=None, antenna_source=None, drc=0, drc_source=source, binding=binding)
+    truth = dict(schema="opentallas.drc_truth.v1", odb_sha256=H, tool_sha256=R, geo_sha256=H,
+                 real_candidates=0, real_first=[], class_a=2, class_b=0, class_c=0, class_d=0, class_e=0,
+                 by_rule={"ARTIFACT-A Rule M3": 2}, report_markers=2)
+    root = tmp_path / "evidence/OPS-LANE/routed-rechecks" / R
+    root.mkdir(parents=True)
+    (root / files["log"]).write_bytes(log)
+    (root / files["rpt"]).write_bytes(rpt)
+    (root / "drc_truth.json").write_text(json.dumps(truth))
+    return r, T.read_recheck(tmp_path, ROW, {R: r})
+
+
+def test_native_recheck_is_optional_bound_and_preserves_other_gates(tmp_path):
+    r, evidence = native_recheck(tmp_path)
+    assert not c(r, clean=True)["routed"] and not c(r, recheck=evidence)["routed"]
+    assert flags(c(r, clean=True, recheck=evidence)) == (True, True, True, True)
+    assert T.read_recheck(tmp_path, ROW, {}) is None
+    assert T.read_recheck(tmp_path, dict(ROW, record="../bad"), {R: r}) is None
+    assert T.read_recheck(tmp_path, dict(ROW, sha256="b" * 64), {R: r}) is None
+    r["checks"]["drc_truth"] = dict(count_rule_ok=False, count_rule="other DRC defect")
+    result = c(r, clean=True, recheck=evidence)
+    assert not result["routed_drc"] and result["record_drc"]
+    r["checks"]["short_scan"]["shorts"] = 1
+    assert not c(r, clean=True, recheck=evidence)["routed"]
+
+
+@pytest.mark.parametrize("field,value", [
+    ("checks.short_scan.odb_sha256", None), ("checks.drc.source", "accidental 5_2_route.json"),
+    ("route.binding.markers.exempt_first", ["marker"]), ("checks.drc.added_markers", ["marker"]),
+    ("checks.antenna.count", 1), ("checks.antenna.verdict", "FAIL"), ("route.antenna_nets", 1),
+    ("route.binding.receipt", {"how":"OTHER"}), ("route.binding.iter0", 1),
+    ("route.binding.state", "UNBOUND"), ("route.binding.rechecked_state", "RECHECKED-ROUTER-ITER0"),
+    ("route.binding.odb_sha256", R), ("inputs.odb_sha256", R), ("checks.drc.odb_sha256", R),
+    ("route.binding.seed.sha256", H), ("route.binding.digest.opens.open", 1), ("route.binding.digest.opens.unresolved", 1),
+    ("route.drc", 1), ("route.binding.drc", None), ("route.binding.antenna", 1), ("route.binding.report_drc", 1),
+    ("route.binding.added", 1), ("checks.drc.added", False), ("checks.drc.count", 1), ("checks.drc.open_nets", 1),
+    ("checks.drc.verdict", "FAIL"), ("checks.drc.antenna_measured", 1), ("route.binding.evidence.log", "../escape"),
+    ("route.binding.evidence.rpt_sha256", H), ("route.binding.markers.exempt", 1), ("verdict", "NOT SIGNED")])
+def test_native_recheck_fails_closed(tmp_path, field, value):
+    r, evidence = native_recheck(tmp_path)
+    obj = r
+    *parts, key = field.split(".")
+    for part in parts:
+        obj = obj[part]
+    obj[key] = value
+    assert not c(r, clean=True, recheck=evidence)["routed"]
+
+
+def test_native_recheck_requires_intact_bytes_and_real_zero(tmp_path):
+    r, (log, rpt, raw) = native_recheck(tmp_path)
+    for ev in ((b"other", rpt, raw), (log, b"bad", raw), (log, rpt, b"")):
+        assert not c(r, clean=True, recheck=ev)["routed"]
+    for changes in (dict(by_rule={"REAL Short M3": 2}), dict(by_rule={"ARTIFACT-C Rule M3": 2}),
+                    dict(by_rule={"ARTIFACT-A": 2}), dict(real_candidates=1), dict(error="timeout"), dict(odb_sha256=R), dict(report_markers=1)):
+        bad = json.dumps(dict(json.loads(raw), **changes)).encode()
+        assert not c(r, clean=True, recheck=(log, rpt, bad))["routed"]
