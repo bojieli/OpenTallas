@@ -11689,8 +11689,12 @@ if eff >= 9:
 why = os.environ.get('OT_ALLOW_LOW_STACK_REASON', '').strip() if os.environ.get('OT_ALLOW_LOW_STACK', '').strip() == '1' else ''
 if not why:
     try:
-        why = str(json.load(open(k + '/stack_ceiling.json')).get('low_stack_reason') or '').strip()
-    except (OSError, ValueError):
+        rec = json.load(open(k + '/stack_ceiling.json'))
+        why = str(rec.get('low_stack_reason') or '').strip()
+        sc = rec.get('low_stack_scope')       # the stage-2 sign-off receipt: this path, under OT_STAGE=2, nothing else
+        if sc is not None and not (os.environ.get('OT_STAGE') == '2' and isinstance(sc, dict) and sc.get('scope') == 'stage2' and os.path.realpath(str(sc.get('path'))) == os.path.realpath(k)):
+            why = ''
+    except (OSError, ValueError, AttributeError):
         why = ''
 if why:
     print('CEILING-GUARD: low-stack override on record: ' + why); sys.exit(0)

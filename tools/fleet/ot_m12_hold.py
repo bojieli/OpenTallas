@@ -178,7 +178,7 @@ INTERPRETER = re.compile(r"^(?:python[0-9.]*|perl|ruby|node)$")
 WRAPPERS = frozenset({"env", "sudo", "nohup", "exec", "command", "time", "setsid", "nice", "ionice", "stdbuf", "timeout", "chrt", "taskset", "unbuffer", "flock"})
 RESERVED = frozenset({"{", "}", "!", "if", "then", "else", "elif", "do", "while", "until"})
 DATA_ONLY = frozenset({"echo", "printf", "true", ":", "cd", "export", "sleep"})       # print / no-op words: their arguments start nothing
-ENV_ASSIGN = re.compile(r"^[A-Za-z_]\w*=")
+ENV_ASSIGN = re.compile(r"^[A-Za-z_]\w*=\S*$")
 REDIR_OP = r"[0-9]*(?:>>|>&|<&|&>|>|<)"
 REDIR = re.compile("^" + REDIR_OP)
 MAKE_ROUTE_TARGET = re.compile(r"(?:^|[_-])(?:grt|route|finish)(?:$|[_-])")
@@ -281,18 +281,22 @@ def simple_commands(cmd):
 
 
 def _exec_of(argv):
-    """-> argv from the executable word on: leading NAME=value words, and the wrappers env / sudo / nohup / timeout N / nice -n N ..., are skipped"""
+    """-> (argv from the executable word on, the NAME=value words skipped on the way): leading NAME=value words, and the wrappers env / sudo / nohup / timeout N / nice -n N ...,
+    are skipped"""
     a = list(argv)
+    assigns = []
     for _ in range(12):
         while a and ENV_ASSIGN.match(a[0]):
-            a.pop(0)
+            assigns.append(a.pop(0))
         if a and os.path.basename(a[0]) in WRAPPERS:
             a.pop(0)
             while a and (a[0].startswith("-") or ENV_ASSIGN.match(a[0]) or re.fullmatch(r"[0-9.]+[smhd]?", a[0])):
+                if ENV_ASSIGN.match(a[0]):
+                    assigns.append(a[0])
                 a.pop(0)
             continue
         break
-    return a
+    return a, assigns
 
 
 def _goal_words(args, positional_goal):
@@ -331,16 +335,54 @@ def _make_run(a):
     return (kit, True) if any(t in ("grt", "route", "finish") or MAKE_ROUTE_TARGET.search(t) for t in tgt) else None
 
 
-def _classify(argv, out, depth=0):
-    """append (kit or None, routes) for every route-class command in this simple command.  The executable decides: a run_kit*.sh runner (goal judged), a
-    stage1_resume / stage1_fast / run_route step (always routing), `make` on a route target, a shell -c payload / script (recursed), an allow-listed ECO executable
-    (arguments are data), echo / printf and friends (data).  Any other executable (docker, ssh, python -c, ot-run ...) is opaque: every runner or route step it
-    names as an argument, and every argument that is itself a command string, counts, so nothing is admitted for what it merely does not look like"""
-    a = _exec_of(argv)
+CODE_FLAGS = {"python": ("-c",), "perl": ("-e", "-E"), "ruby": ("-e",), "node": ("-e", "--eval", "-p", "--print")}
+RUNNER_NAME = re.compile(r"run_kit\w*\.sh|stage1_(?:fast|resume)\w*\.py|run_route\w*\.(?:sh|py)")
+STRING_LITERAL = re.compile(r"\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*'")
+
+
+def _inline_code(exe, opts, a, i):
+    """the code string of `python -c CODE` / `perl -e CODE` / `ruby -e` / `node -e`, or None"""
+    flags = next((f for k, f in CODE_FLAGS.items() if exe.startswith(k)), ())
+    for j, o in enumerate(opts):
+        if o in flags or (o.startswith("-c") and exe.startswith("python") and len(o) > 2):
+            return o[2:] if o.startswith("-c") and len(o) > 2 else (a[j + 2] if j + 2 < len(a) else "")
+    return None
+
+
+def _code_runs(code, out):
+    """a program text given on the command line (python -c / perl -e / ruby -e / node -e): it is not read as a program.  Every string literal that holds a command line is
+    scanned as one, and a runner / route-step name anywhere in the text (a list form ["bash", "run_kit.sh", K, "route"], a concatenation, a format string) holds the command
+    as a route, with the first absolute path literal as its kit.  NOT covered: a name built at run time (chr(), join, base64, environment), a file the code opens and runs"""
+    lits = [m[1:-1] for m in STRING_LITERAL.findall(code)]
+    named = bool(RUNNER_NAME.search(code))
+    if not named:
+        return
+    seen = len(out)
+    for lit in lits:
+        if re.search(r"\s", lit) and RUNNER_NAME.search(lit):
+            for sub in simple_commands(lit):
+                _classify(sub, out, 1)
+    if len(out) == seen:
+        out.append((next((x for x in lits if x.startswith("/") and not RUNNER_NAME.search(os.path.basename(x))), None), True, False))
+
+
+def _classify(argv, out, depth=0, stage2=False):
+    """append (kit or None, routes, stage2) for every route-class command in this simple command (stage2: it is `OT_STAGE=2 ... run_kit_stage1.sh`, the runner the
+    stage-2 launcher queues).  The executable decides: a run_kit*.sh runner (goal judged), a stage1_resume / stage1_fast / run_route step (always routing), `make` on a route
+    target, a shell -c payload / script (recursed), an allow-listed ECO executable (arguments are data), echo / printf and friends (data).  A command word that holds
+    white space (`env -S '...'`, a here-string, python -c 'os.system("...")') is a command line and is scanned as one.  Any other executable (docker, ssh, python -c, ot-run ...)
+    is opaque: every runner or route step it names as an argument, and every argument that is itself a command string, counts, so nothing is admitted for what it merely
+    does not look like"""
+    a, assigns = _exec_of(argv)
     if not a:
         return
     if depth > 6:
-        out.append((None, True))                         # nested too deep to read: fail closed
+        out.append((None, True, False))                  # nested too deep to read: fail closed
+        return
+    stage2 = stage2 or "OT_STAGE=2" in assigns
+    if re.search(r"\s", a[0]):                           # the executable word is itself a command line
+        for sub in simple_commands(a[0]):
+            _classify(sub + a[1:], out, depth + 1, stage2)
         return
     exe = os.path.basename(a[0])
     if exe in SHELLS or INTERPRETER.match(exe):
@@ -350,43 +392,52 @@ def _classify(argv, out, depth=0):
             i += 1
         if exe in SHELLS and any(re.fullmatch(r"-[a-zA-Z]*c[a-zA-Z]*", o) for o in opts) and i < len(a):
             for sub in simple_commands(a[i]):
-                _classify(sub, out, depth + 1)
+                _classify(sub, out, depth + 1, stage2)
             return
-        if not any(o in ("-c", "-e", "-m") or o.startswith("-c") for o in opts):
+        code = _inline_code(exe, opts, a, i) if INTERPRETER.match(exe) else None
+        if code is not None:
+            _code_runs(code, out)
+        elif not any(o in ("-c", "-e", "-m") or o.startswith("-c") for o in opts):
             if i < len(a):
-                _classify(a[i:], out, depth + 1)         # a script: judged as the executable it is
+                _classify(a[i:], out, depth + 1, stage2)  # a script: judged as the executable it is
             return
-        # inline code (python -c ...): opaque, the loop below reads every argument
+        # inline code (python -c ...) and `-m module`: every argument is read below
     elif RUNNER.match(exe):
-        out.append(_runner_run(a[1:]))
+        kit, routes = _runner_run(a[1:])
+        out.append((kit, routes, exe == "run_kit_stage1.sh" and stage2))
         return
     elif ROUTE_STEP_TOOL.match(exe):
-        out.append((next((x for x in a[1:] if x.startswith("/")), None), True))
+        out.append((next((x for x in a[1:] if x.startswith("/")), None), True, False))
         return
     elif exe == "make":
         r = _make_run(a)
         if r:
-            out.append(r)
+            out.append(r + (False,))
         return
     elif exe in ECO_ENTRY_TOOLS or exe in DATA_ONLY:
         return
     for i, t in enumerate(a[1:], 1):                      # opaque executable: look at every argument
         base = os.path.basename(t)
         if (RUNNER.match(base) or ROUTE_STEP_TOOL.match(base)) and not OPT_RUNNER.match(a[i - 1]):
-            _classify(a[i:], out, depth + 1)
+            _classify(a[i:], out, depth + 1, stage2)
         elif re.search(r"[\s;&|`$]", t):
             for sub in simple_commands(t):
-                _classify(sub, out, depth + 1)
+                _classify(sub, out, depth + 1, stage2)
+
+
+def route_runs_ex(cmd):
+    """-> [(kit or None, routes, stage2)]: see route_runs; stage2 is True for `OT_STAGE=2 ... run_kit_stage1.sh` only"""
+    out = []
+    for sc in simple_commands(cmd):
+        _classify(sc, out)
+    return out
 
 
 def route_runs(cmd):
     """-> [(kit or None, routes)] for every runner the command names: run_kit*.sh KIT [GOAL] [MEM] [CPUS] (a missing goal is route, the runner's own
     default; case-insensitive; GOAL= / --goal= / --goal forms count), stage1_resume / stage1_fast / run_route steps (always routing), make on a route target.
     The command is split into simple commands first and each is judged by its executable (see _classify)"""
-    out = []
-    for sc in simple_commands(cmd):
-        _classify(sc, out)
-    return out
+    return [(k, r) for k, r, _ in route_runs_ex(cmd)]
 
 
 def is_route(cmd):
@@ -405,9 +456,18 @@ def effective_ceiling(text):
     return min(x for x in (mx or ASAP7_DEFAULT_TOP, cs or 99)), mx, cs
 
 
-def low_stack_reason(path, where="", env=None, run=subprocess.run):
+def _same_path(a, b):
+    try:
+        return os.path.realpath(str(a)) == os.path.realpath(str(b)) if os.path.exists(str(a)) else os.path.normpath(str(a)) == os.path.normpath(str(b))
+    except (OSError, ValueError):
+        return False
+
+
+def low_stack_reason(path, where="", env=None, run=subprocess.run, stage2=False):
     """the recorded reason a kit may route below M9: OT_ALLOW_LOW_STACK=1 + a non-blank OT_ALLOW_LOW_STACK_REASON in the launching environment, else the
-    kit's stack_ceiling.json low_stack_reason (read where the config was read: here, else over ssh on that host).  '' = none"""
+    kit's stack_ceiling.json low_stack_reason (read where the config was read: here, else over ssh on that host).  '' = none.
+    A receipt that carries a `low_stack_scope` (the stage-2 sign-off launcher writes {"scope": "stage2", "path": FORK}) is honoured ONLY for that exact path and ONLY when the
+    command is a stage-2 runner command (stage2=True: `OT_STAGE=2 ... run_kit_stage1.sh`); for a route / finish / stage-1 resume / a copy of the directory it is no reason"""
     env = os.environ if env is None else env
     if str(env.get("OT_ALLOW_LOW_STACK", "")).strip() == "1" and str(env.get("OT_ALLOW_LOW_STACK_REASON", "")).strip():
         return str(env.get("OT_ALLOW_LOW_STACK_REASON")).strip()
@@ -428,7 +488,12 @@ def low_stack_reason(path, where="", env=None, run=subprocess.run):
         except (OSError, subprocess.SubprocessError):
             return ""
     try:
-        r = json.loads(text).get("low_stack_reason") if text.strip() else None
+        rec = json.loads(text) if text.strip() else {}
+        r = rec.get("low_stack_reason")
+        scope = rec.get("low_stack_scope")
+        if scope is not None and not (stage2 and isinstance(scope, dict) and scope.get("scope") == "stage2" and isinstance(scope.get("path"), str)
+                                      and _same_path(path, scope["path"])):
+            return ""                                        # scoped to a stage-2 sign-off of one path: not a licence for anything else
         return r.strip() if isinstance(r, str) else ""      # a corrupt receipt (not JSON, not an object, a non-string reason) is no recorded reason
     except (ValueError, AttributeError):
         return ""
@@ -440,12 +505,12 @@ HOW_TO = ("To route it: (1) convert it to the default stack M1-M9 (a cons row th
           "M9 is M1-M11 (plan layer_budget.stack_exception + a unit in lanes/M10-M11-EXCEPTIONS.tsv)")
 
 
-def judge_low(text, path, where="", env=None, run=subprocess.run):
+def judge_low(text, path, where="", env=None, run=subprocess.run, stage2=False):
     """-> why a ROUTING build of this kit is not admitted for its effective signal ceiling, or ''"""
     eff, mx, cs = effective_ceiling(text)
     if not eff or eff >= FREE_TOP:
         return ""
-    if low_stack_reason(path, where, env, run):
+    if low_stack_reason(path, where, env, run, stage2):
         return ""
     return ("HELD (LAYER-DEFAULT 12-17): the kit would route with effective signal ceiling M%d (config.mk MAX_ROUTING_LAYER %s, OT_CONS_SIGNAL_MAX %s), below the "
             "default routing stack M1-M9: M1-M8 is never attempted. %s [%s]"
@@ -455,11 +520,12 @@ def judge_low(text, path, where="", env=None, run=subprocess.run):
 def low_refusal(d, cmd, hosts=(), run=subprocess.run, env=None):
     """-> why this ROUTING command is not admitted for the ceiling of its kit(s), or ''.  A routing command whose kit cannot be read (no config.mk here, on
     none of the named hosts, no kit directory at all) is REFUSED (HOLD-UNREADABLE), never admitted.  There is no exemption (die lanes included)."""
-    runs = route_runs(cmd)
-    if not any(r for _, r in runs):
+    runs = route_runs_ex(cmd)
+    if not any(r for _, r, _s in runs):
         return ""
     env = os.environ if env is None else env
-    kits = list(dict.fromkeys(k for k in [d] + [k for k, _ in runs] if k))
+    stage2 = all(s2 for _, r, s2 in runs if r)                  # every route-class command is the stage-2 runner: a scoped (stage-2 sign-off) receipt may apply
+    kits = list(dict.fromkeys(k for k in [d] + [k for k, _, _s in runs] if k))
     seen, judged = [], 0
     for k in kits:
         text, _marked, where = read_config(k, hosts, run)
@@ -467,7 +533,7 @@ def low_refusal(d, cmd, hosts=(), run=subprocess.run, env=None):
             seen.append(k)
             continue
         judged += 1
-        why = judge_low(text, k, where, env, run)
+        why = judge_low(text, k, where, env, run, stage2)
         if why:
             return why
     if not judged:

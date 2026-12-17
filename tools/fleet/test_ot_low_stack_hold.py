@@ -180,6 +180,18 @@ BYPASS = [
     "bash -c 'bash -c \"bash run_kit.sh KIT route\"' eco2.py",
     "ssh h1 eco2.py bash run_kit.sh KIT route",                         # an ECO tool name among the arguments of an opaque executable
     "docker run img eco_loop.py bash run_kit.sh KIT route",
+    # a command word that holds white space is a command line (round 6)
+    "python3 -c 'import os; os.system(\"bash run_kit.sh KIT route\")'",
+    "python3 -I -c 'import subprocess; subprocess.run(\"bash run_kit.sh KIT route\", shell=True)'",
+    "python3 -c 'import subprocess; subprocess.run([\"bash\", \"run_kit.sh\", \"KIT\", \"route\"])'",
+    "python3 -c 'import subprocess as s; s.run([\"bash\", \"run_kit.sh\", \"KIT\", \"route\"])' eco2.py",
+    "env -S 'bash run_kit.sh KIT route'",
+    "env -i -S 'OT_X=1 bash run_kit.sh KIT route'",
+    "bash <<< 'bash run_kit.sh KIT route'",
+    "perl -e 'system(\"bash run_kit.sh KIT route\")'",
+    "ruby -e 'system \"bash run_kit.sh KIT route\"'",
+    "node -e 'require(\"child_process\").execSync(\"bash run_kit.sh KIT route\")'",
+    "bash <<EOF\nbash run_kit.sh KIT route\nEOF",
 ]
 
 
@@ -207,6 +219,30 @@ def test_a_route_nested_too_deep_to_read_is_held_not_admitted(tmp_path):
     for _ in range(9):
         cmd = "bash -c " + shlex.quote(cmd)
     assert H.refusal(k, ["bash", "-c", cmd]).startswith("HELD (LAYER-DEFAULT")
+
+
+@pytest.mark.parametrize("cmd", [
+    "python3 -c 'print(1)'", "python3 -c 'import os; os.system(\"echo hi\")'", "perl -e 'print 1'", "node -e 'console.log(1)'",
+])
+def test_inline_code_that_names_no_runner_is_not_a_route(tmp_path, cmd):
+    k = routed(tmp_path)
+    assert H.refusal(k, ["bash", "-c", cmd], env={}) == "", cmd
+
+
+def test_inline_code_gives_its_first_absolute_path_as_the_kit(tmp_path):
+    k = kit(tmp_path, M8)
+    runs = H.route_runs(["python3", "-c", "import subprocess; subprocess.run(['bash', 'run_kit.sh', %r, 'route'])" % k])
+    assert runs == [(k, True)] or (k, True) in runs
+    assert H.refusal(None, ["python3", "-c", "subprocess.run(['bash', 'run_kit.sh', 'x', 'route'])"]).find("HOLD-UNREADABLE") >= 0     # no kit to read: refused
+
+
+def test_stage2_flag_is_set_only_for_the_stage2_runner_with_ot_stage_2():
+    f = H.route_runs_ex
+    assert f(["bash", "-c", "OT_STAGE=2 bash /g/run_kit_stage1.sh /k route 64 16; rc=$?"]) == [("/k", True, True)]
+    assert f(["env", "OT_STAGE=2", "bash", "/g/run_kit_stage1.sh", "/k", "route"]) == [("/k", True, True)]
+    for c in (["bash", "/g/run_kit_stage1.sh", "/k", "route"], ["bash", "-c", "OT_STAGE=1 bash /g/run_kit_stage1.sh /k route"],
+              ["bash", "-c", "OT_STAGE=2 bash /g/run_kit.sh /k route"], ["bash", "-c", "OT_STAGE=2 python3 stage1_resume.py /k"]):
+        assert all(not s2 for _, _, s2 in f(c)), c
 
 
 def test_make_on_a_route_target_is_a_route_command(tmp_path):

@@ -98,3 +98,16 @@ def test_a_real_generated_default_kit_passes_its_own_guard(tmp_path, monkeypatch
     script.write_text('K=$1; GOAL=${2:-route}\n' + BLOCK + '\necho PASSED-GUARD\n')
     p = subprocess.run(["bash", str(script), str(kit), "route"], capture_output=True, text=True)
     assert "PASSED-GUARD" in p.stdout, p.stderr
+
+
+def test_a_stage2_scoped_receipt_is_honoured_under_ot_stage_2_on_its_own_path_only(tmp_path):
+    k = tmp_path / "kit"
+    scoped = {"low_stack_reason": REASON, "low_stack_scope": {"scope": "stage2", "path": str(k)}}
+    assert guard(tmp_path, M8, rec=scoped).returncode == 17                                          # no OT_STAGE: a plain route of the fork
+    assert guard(tmp_path, M8, rec=scoped, env={"OT_STAGE": "1"}).returncode == 17
+    p = guard(tmp_path, M8, rec=scoped, env={"OT_STAGE": "2"})
+    assert p.returncode == 0 and "PASSED-GUARD" in p.stdout
+    other = dict(scoped, low_stack_scope={"scope": "stage2", "path": str(tmp_path / "elsewhere")})   # a copy of the fork directory carries this receipt
+    assert guard(tmp_path, M8, rec=other, env={"OT_STAGE": "2"}).returncode == 17
+    assert guard(tmp_path, M8, rec=dict(scoped, low_stack_scope="stage2"), env={"OT_STAGE": "2"}).returncode == 17
+    assert guard(tmp_path, M8, rec={"low_stack_reason": REASON}).returncode == 0                      # an unscoped receipt is the documented override, as before
