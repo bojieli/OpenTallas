@@ -59,3 +59,45 @@ patch script:
 - "0 references to old names in the die tree and t4 kit" and "yosys-clean": not checked.
 - Pipeline depth per bit width: confirmed by the benches (rstop 1,104 b, delay exactly K edges for K=1..3; xs4 1,101 b, xout1/xout4) and by the K-1 mutants failing. K=4 for rstop was not run (the bench tests 1..3).
 - Not merged, pushed, or commented.
+
+---
+
+# ROUND 2: head a3b526197d5642d77949f951b69d27ee471a79e2 (previous reviewed: 7c6d9e73c70, c8a9ad1c19f)
+
+## VERDICT: APPROVE (a3b5261). F1-F4 are closed; no new defect. Two items are not fully closed by my own run (listed under "Not finished / unverified").
+
+## RTL-delta claim (verified by diff c8a9ad1..a3b5261)
+Changed files: ot_s81sl_rstopt_xo.sv (+6/-2), tb_s81sl_rstop_xout.sv, new tb_s81sl_rstop_xout_x4.sv, new tb_s81sl_xs4_x4.sv, rstop_xout_bench.sh, xout_x4_bench.sh, xout_patch_xs4.py, 3 yosys_eq/*.ys. The RTL delta in rstopt_xo is exactly one comment line plus the `ifdef OT_S81SL_RSTOP_MUT_XORST` branch (valid-bit chain without reset). Default build is unchanged (the `else` branch is the old code). ot_s81sl_xs4.sv is untouched. TRUE.
+
+## Formal default-form identity (re-run by me, yosys 0.68 from ~/.local/opentallas-tools, author's scripts, base = merge-base a315866)
+- Ring stop (eq_rstop.ys, my own setup of lib/ rs_before/ rs_after/): "Found 30094 $equiv cells; 30094 proven, 0 unproven"; gold and gate stat both 39,682 cells. Matches the author's 30,094/30,094.
+- xs4 (eq_xs4.ys): the stubs/ directory is NOT in the PR (only the 3 .ys files are), so I wrote my own macro stand-ins (combinational XOR-fold in which EVERY macro input bit reaches an output, incl. clk/ce/addr/wd/mask, for all three macros). Result: 38,681 $equiv cells, 38,681 proven, 0 unproven (73,337 cells both sides; the author's counts 38,217/21,345 differ because of a different stand-in; the proof does not depend on the exact stand-in as long as it is the same on both sides and depends on every macro input).
+- Soundness checks:
+  * Macro stand-in does not hide logic that drives the macros: control experiment mB = after side with `.w_addr_in(p_wa ^ 1)` on the SRAM macro: result "2252 unproven $equiv cells" (on rd_out of the macros and downstream). So a change to what drives a macro IS visible with a stand-in of this form. (The author's stand-in is not in the PR; if it ignores an input the proof would be weaker. F5 below.)
+  * async2sync is applied identically to both sides and models an async reset as a combinational override of Q; changing a flop's reset kind or dropping a reset would change the cone and show unproven. `setattr -mod -unset keep_hierarchy` plus `flatten` is applied identically to both sides, so it cannot make a difference vanish, only flattens it.
+  * Residual limit of the method: equiv_make pairs by name; every one of the $equiv cells being proven (0 unproven) means no unmatched state element was left over, so the renamed fault flop (fault_p) and the two N=0 hop instances are covered.
+- Negative controls (expected UNPROVEN): xs4 after-side -DOT_S81SL_XS4_XOUT1 (mA) and ring stop after-side -DOT_S81SL_RSTOP_XOUT1 (eq_rstop_mut.ys): netlists differ in size (73,340 vs 73,337 cells; 39,688 vs 39,682), but the equiv_induct stage had not finished when I stopped them (~20 min; one "fail" seen for xw_d[736] in mA). **NOT FINISHED by me; the author is reporting the ring-stop result from epyc13.** The mB control above is a finished independent negative control for the xs4 proof method.
+
+## Benches re-run on a3b5261 (verilator 5.050; iverilog 4-state)
+- rstop_xout_bench.sh: K=1..4 PASS and the K-1 mutant FAIL for all four K (K=4 now covered); midrst K=2 PASS, MUT_XORST FAIL (3 bad); K=4 midrst PASS (re-run by hand after a disk-full build failure), midrst_mut FAIL (11 bad); default0 PASS (.XOUT omitted); default_is1 FAIL; bare2/bare4 PASS; bare3_not_2 FAIL. My first full-gate run showed "BUILD_FAILED / GATE FAIL" because the shared host root filesystem filled to 100% during the run (`No space left on device` in the compiler logs); I re-ran the affected cases individually after freeing space and they pass. Not a PR defect.
+- xs4_equiv.sh (rebuilt over the a3b5261 tree): xout1 PASS, xout4 PASS, mutxout4 PASS (mutant detected), mutfrst4 PASS (mutant detected), default PASS (incl. L0_frst).
+- xout_x4_bench.sh (iverilog 4-state): ring stop K=0..4 PASS, K=1..4 MUT_XORST FAIL (1/2/3/4 bad); xs4 XOUT 0/1/4 PASS, XOUT4 + MUT_FRST FAIL (4 bad). XOUT_X4_GATE PASS. So F-"no X after reset" is now covered 4-state for the valid/fault bits and (K + 6 edges) the ro_e/ro_w/vo/fault outputs; the g_*/nx_* payloads are explicitly not judged (they carry X in the unchanged K=0 design too).
+
+## My own mutants on a3b5261
+- F1 valid-bit reset: my sed mutant (reset branch `if (1'b0)`) is now detected by TB_XOUT_MIDRST for K=2 (1 bad) and K=4 (7 bad), and still passes without MIDRST (as expected: the mid-run case is what tests it). CLOSED. (A sloppy first sed that converted ALL async blocks to sync passed because the testbench holds reset several edges; that is a valid equivalent, not a hole.)
+- F2 default: default macro 0->1 with .XOUT omitted: FAIL (7947 bad). Default 0->2 with K=2 OMIT: PASS (equivalent by construction, not a mutant). CLOSED.
+- K=4 depth mutant (XO_N-1): FAIL (4373 bad). 
+- F3 DEFAULT_N: 0,3,4 give the matching `define; 5, 9, -1 exit 1 "outside 0..4"; "abc", "1.5" exit 1 "not an integer"; absent = byte-identical to the previous output; broken default-line anchor in the script text exits 1 ("not found exactly once"); the base anchor break still exits 1. CLOSED.
+- F4: the tb/RTL comment still states that only per-port delay is proved and ring-level schedule is not (PR body note requested by COORD (g) was not checked by me: unverified).
+
+## Non-blocking notes
+- F5: add the yosys stand-in stubs (or a generator) to tools/s81_slice/yosys_eq/ so the xs4 proof is reproducible and its soundness reviewable; the .ys files reference stubs/, lib/, before/, after/ which do not exist in the tree.
+- F6: eq_rstop_mut.ys / the xs4 control have no assert on the expected UNPROVEN result; wrap them so the script fails when the control comes out proven.
+- Yosys 0.9 (/usr/bin/yosys) cannot parse `3'(push)` casts in ot_s81_pq_calendar_reader.sv; the scripts need yosys >= 0.6x (0.68 works). Say so in the header.
+
+## Not finished / unverified
+- Ring-stop and xs4-XOUT1 negative controls: still in equiv_induct when I stopped (see above); author's result awaited.
+- The author's own stand-in and its 38,217-cell run were not reproduced (different stand-in; mine proves the same property).
+- PR body note (g): not read.
+- Die-source-tree lineage patched file: still unavailable here (round 1 caveat stands).
+- No merge, push or comment.

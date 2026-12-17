@@ -1425,3 +1425,6 @@ Route-tool drift: 5bedadaebd82 vs d53c90453385 = 54 files, none GRT-stage (route
 WITHDRAWN: "the levers do not add up / combined loses to density alone" as a lever claim. Supported only: armG under rts 3edff92a5ec4/54470e3aba98/a315866a827d = 6,387 (MISS vs pre-registered 2,500-3,312). The CHANNEL reading stays an interpretation.
 DEFECT (add to list): PIN_RT does not reach ot-run-launched stages (bind/place/route); ot-run pins the current rt itself, so a "pinned" arm silently runs on mixed trees. Same family as "the rt pin reaches only one of 5+ consumers".
 FOR COORD: clean test = rebind+route armG with the rt pinned through ot-run itself (OT_TOOLSTALE_RT=5bedadaebd82 at every stage) -- your call; nothing launched. t45 keepout measurement fork warned to pin rt through ot-run and report rt per stage.
+
+## 2026-12-17  Incident check (watchers): t15 (a) watchers unaffected
+Local monitor polls with sleep 120 (not sleep 20). On epyc7 alive: post-check waiter post_a.sh pid 2861729, extended-STA/diff waiter sta_after.v2.sh pid 3355110, ECO openroad (detail-route iteration 2). Nothing re-armed.
