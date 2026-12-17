@@ -187382,3 +187382,36 @@ the kit. Consequences:
 - OPS-LANE 19:10 PST epyc13 canary 256 MB dsync: 3.449326337 s
 - OPS-LANE 19:10 PST trend: intel3 scratch2 508869 MB.
 - 2026-12-16 19:10 PST FLEET epyc14 scratch2 free 108 GB (< 150): fleet floor alarm
+- OPS-LANE 19:12 PST trend: epyc10 scratch2 348233 MB (floor 50 GB), epyc14 scratch2 110544 MB (floor 150 GB).
+- 2026-12-16 19:12 PST DONE 19:12 hourly: 636 any / 501 current (-5 / -5 vs 18:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+## 2026-12-17 ~00:15Z  t15 pad hits: (b) started, plus a premise correction and census
+**PREMISE CORRECTION for (b).** pad_keepout is NOT unwired. On main a315866a827, tools/die_plan/gen_phys.py:8868-8905 `install_pad_keepout` already chains pad_keepout.tcl onto PRE_GLOBAL_PLACE_TCL (ot_pad_halo) and PRE_GLOBAL_ROUTE_TCL (ot_pad_keepout). Two limits:
+- `pad_keepout_wanted` admits **col_* types only**, through the plan key partition_types.<t>.pad_keepout. Leaves can never get it.
+- There is **no post-DRT removal.** Any column kit that opted in writes its M8/M9 keepout obstructions into 5_2_route.odb and everything downstream. This is the same defect as the filed eco_pad.tcl (8e2c21f7…).
+**(b) SCOPE, as now briefed.** It extends the existing mechanism; no new OT_GEN env knob, because the plan key already has a real writer.
+1. An explicit plan key always wins. With the key absent, the default is ON for S81 leaf types and OFF elsewhere. The leaf default is COORD's call and is a one-line revert.
+2. A new POST_DETAIL_ROUTE_TCL chain, sourced after the kit's ot_post_drt_prehook.tcl, removes only the keepout obstructions. It finds them by signature (`ot_pad_keepout_remove`), so it also works when detail route resumes in a fresh process.
+3. Tests T1 (hits 0, and >0 without the keepout), T2 (denominators equal die_pads_of's), T3 (saved odb re-read from disk; pre-existing overlapping obstruction survives) and T4 (gen_phys kit). Mutations M1-M5 go red then green on real OpenROAD.
+The PR opens with "DO NOT MERGE without independent review (S81-LEAF-OVF) and COORD's say-so". This lane reviews it and does not merge.
+- Branch: claude/leaf-pad-keepout-removal-1217.
+- Worktree: sparse /tmp/s81leafovf/wt-padko on this host. The local root is 98% full (94 GB free), so a full checkout (~49 GB) was not possible and the isolated-worktree create failed on disk.
+**CENSUS** (by the fork, read-only; joined to the counted rows of STAGE1-TALLY 18:41 by odb sha): 75 counted leaf units.
+- **46 are UNMEASURED.** No die_pads record exists for their counted db anywhere on the fleet. This is a coverage gap for COORD.
+- 29 are measured, and 25 of those are 0/0 with nonzero denominators.
+- 4 carry pad hits:
+| unit | odb sha | pg hits | tap hits | layer |
+|---|---|---|---|---|
+| t62 | d67a8288e282929b | 612 | 12 | M8 |
+| t15 | 82730a196782014e | 394 | 23 | M8 |
+| t1 | 3869239eef50a3c2 | 291 | 5 | M8 |
+| t45 | 883264caf1d622cc | 0 | 149 | M9 |
+What the pattern says (the mechanism is unproven):
+- pg hits appear only on old M8-envelope kits.
+- The current M9 recipe still leaks TAP hits (t45).
+- No measured kit carries pad_keepout.tcl.
+**FOR COORD:** t62 and t1 are the same class as t15 (counted, M8, pg hits). If (a) passes, the same reroute applies to them. Nothing has been launched for them.
+**(a) status.**
+- **M9:** both checks are kit-file checks, and the counted t15 kit has no M9 reservation. Any M9 use in the result is therefore a FAIL by construction. The M2-M8 rerun is staged at epyc7 /tmp/s81_t15_padfix_a8_setup.sh and launches only if the scan shows M9 metal.
+- **Timing:** the -378 ps is a post-place estimate from a different kit (S81-BIND w15-1210), not a routed number. The delta will be the SAME STA run on both dbs: SDC sha 3a1d5d99, OpenRCX, propagated clocks, CPPR, TT and FF, plus skew.
+- **Netlist:** written from both dbs for the diff.
+- **Baseline STA on the counted db** is running on epyc7 as oth-ubuntu-3123390-1797476904. It reads the db read-only and checks its sha before and after.
