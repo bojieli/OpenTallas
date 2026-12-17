@@ -194903,3 +194903,4 @@ epyc13: ot-leaf-1217-t72-route.service,s81-t8-armB1_ln11-1217r.service,s81-t8-ar
 epyc14: ok
 intel3: ok
 - 2026-12-17 03:25 PST DIED [DIE-QC-R2] ot-run oth-ubuntu-1561788-1797506714 on ubuntu: rc=10 after 7 s, ended 03:25:16, log /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/emb.log, cmd: --hosts intel2 --mem 12 --threads 4 --disk 1 --dir /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/emb --no-spill -- bash run.sh | class=SETUP cause=command could not start (rc 10)
+- 2026-12-17 03:25 PST DIED [DIE-QC-R2] ot-run oth-ubuntu-1571437-1797506728 on ubuntu: rc=1 after 8 s, ended 03:25:30, log /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/emb.log, cmd: --hosts intel2 --mem 12 --threads 4 --disk 1 --dir /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/emb --no-spill -- bash run.sh | class=NO-PATTERN cause=1 error(s) during elaboration.
