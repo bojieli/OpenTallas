@@ -2014,7 +2014,10 @@ def parse_session(text):
             continue
         if ln.startswith("SO_PATH_END"):
             if blk:
-                r["blocks"][blk] = "\n".join(buf)[-20000:]
+                # CHECK_SETUP is input to the coverage counters. Verbose endpoint lists can
+                # exceed the diagnostic tail limit and push all warning headers out of it.
+                body = "\n".join(buf)
+                r["blocks"][blk] = body if blk == "CHECK_SETUP" else body[-20000:]
             blk = None
             continue
         if blk is not None:
@@ -2235,7 +2238,7 @@ def check_setup_counts(text, ft_out=(), static_strap_endpoints=(), hard_signed=(
                     c["unconstrained"] -= len(hv)
                     c["hard_view_unconstrained"] = len(hv)
                     c["hard_view_instances"] = sorted({under_hard(x, hard_signed) for x in hv})
-        m = re.search(r"There (?:are|is) (\d+) register/latch pins? with no clock", ln)
+        m = re.search(r"There (?:are|is) (\d+) (?:register/latch pins? with no clock|unclocked register/latch pins?\b)", ln)
         if m:
             c["unclocked"] = int(m.group(1))
         m = re.search(r"There (?:are|is) (\d+) combinational loops?", ln)
