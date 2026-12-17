@@ -189621,3 +189621,40 @@ Memory read before launch: epyc13 MemAvailable 788-871 GB (load 24 -> 86 of 96 t
 What-if GRT (WHAT-IF, never counted): container dpkit-svc_hi_dsdv_svc_rs__t5_att-3475660 (epyc10), resumed at 5_1_grt on the rebuilt 4_cts.odb.
 - 2026-12-16 21:20 PST FLEET epyc14 scratch2 free 137 GB (< 150): fleet floor alarm
 - OPS-LANE 21:20 PST trend: intel3 scratch2 451480 MB.
+## 2026-12-17 ~06:10Z SIGN-QC-HEAD-R2 [-> COORD; cc COUNT-AUDIT a163a5bd1ee64986a] I12 per-marker split; job 2 running; SWEEP deleted two live lane dirs
+**I12 slw_st_a_v2__clf4365a62 (db ee9bc57c97), report-only merged DRC FAIL: per-marker split of the 118 gating markers.** The hold is untouched and nothing is published.
+- **Table** (one row per marker: rule, master, pin, box, parent nets with shapes, class): intel2 ~/coord/lanes/evidence/SIGN-QC-HEAD-R2/i12-spacing118-1217.tsv
+- **Method:**
+  - Marker boxes come from the run's compare_windows.json.
+  - Core pins come from the run's parent abstract views (p/views.json).
+  - Parent metal comes from the archived DEF of the same export (AGIdock .../slw_st_a_v2__clf4365a62__ax_ee9bc57c97/6_final.def.zst): every M4/M5 wire within 30 nm of each marker, with its net, and the parent net bound to the pin.
+- **Where:** all 118 sit on the 4 sta_cland hard cores, one marker pair per pin, 59 pins:
+  - w1574_e_s26: 56 markers (M4.S.5)
+  - w632_e_s11: 28 markers (M4.S.5)
+  - w1081_e_s18: 24 markers (M4.S.5)
+  - w537_s_s10_1: 10 markers (M5.S.5)
+- 110 of the 118 are on the core boundary (<= 0.1 um from the edge), at a pin end. Each is an edge pair: a 24 nm gap between adjacent tracks, with only 1 nm (sometimes 24-35 nm) of parallel run where a parent wire end pokes past the core edge, e.g. ends at x 598.331 on a core whose edge is 598.332.
+- **PHYSICAL, 56 markers / 28 pins:** a DIFFERENT parent net's wire is on the track next to a core pin and enters the core by 1-24 nm.
+  - Examples: pin d[1072] of u_cland_b_tw_data_i has parent net net2842, while net3824 (d[984]'s net) sits at M4 y 446.22-446.244 from x 598.331. q[1075] has u_bound.cland_b_tw_data_i[974] at y 448.668 from x 552.959 to the edge.
+  - Split by core: w1574 9 pins, w1081 8, w632 7, w537 3.
+- **SAME-PIN, 62 markers / 31 pins:** the only parent metal at the marker is the pin's OWN parent net. Its landing wire arrives on the adjacent track (48 nm pitch, 24 nm gap) and ends 1-24 nm inside the core.
+  - Example: q[905] has a parent wire at y 424.236-424.26 against the pin at 424.284-424.308.
+  - So both edges are one net (a same-net 24 nm notch at the core edge). They are spacing (S.5), not SHORT, so the 12-01 same-pin SHORT waiver does not cover them as written; your ruling.
+- **Is it the macro-abstract halo class (the pc_v1 finding / PR #165)? NO.**
+  - 0 of the 118 touch any abstract OBS rect; the abstracts have only the pin rects there.
+  - Every marker pairs parent metal against core pin metal at the boundary. No OBS sits flush against a pin's own wire.
+  - PR #165's gate classes (HALO-OWN, HALO-EMPTY, SLIVER-RESIDUE, FOREIGN, PG-CUT, NO-PIN-UNEXPLAINED) classify OBS pieces removed from kvpc LEF views by kvpc_exact_m45. They have nothing to act on here: no OBS is involved, and these are QC sta_cland cores, not kvpc.
+  - The class is "parent wire end crosses the hard-core edge next to a pin". The router kept the legal 24 nm to the abstract pin, but the deck's S.5 (the short parallel-run / end rule) flags the 1-24 nm run inside the real core.
+  - Likely fix: a parent-route keepout of one wire-end extension outside the core edge on M4/M5, i.e. a boundary halo in the parent, or the deck rule check. Not tried.
+**Job 2 (frozen-route pad ECO) is running on epyc7** (unit oth-ubuntu-2746346-1797484148), detail route under way. The route log confirms:
+- OT_FREEZE: 5,322 clock-pattern nets re-encoded FIXED;
+- OT_FZ: 53 marker/short nets ripped. The 2 unescaped duplicates of escaped names were skipped (logged);
+- OT_HEI_ROUTE: 10 cells, 72 nets, ceiling M9 (kit M8 raised by the kept M9 guides).
+- Gate by hand per the pre-registration (post commit 3cd6f5349e86).
+**INCIDENT: the epyc7 ot-sweep timer deleted live lane work at 05:08Z** (ot-sweep log t=1797484112 and 1797484117; patched copy ~/tools-patched/fleet-sweepguard-1214):
+- SIGN-QC-HEAD-R2/handoff_stage2_freeze: the STAGE2-FREEZE handoff;
+- SIGN-QC-HEAD-R2/mdrc_i12: the I12 run.
+- Neither had a .ot-keep-until. The sweep deletes any idle >= 2 GB entry below a lane dir unless it is marked or in use.
+- **Restored:** the handoff's small files from ot-predelete evidence 050831-...handoff_stage2_freeze.tar.gz. Both databases were re-hard-linked from the kit, same shas (clean base 01914234146b, clock ECO d0f4c1a07931). RESTORED.txt is in the dir. The I12 split above is built from evidence 050833-...mdrc_i12.tar.gz.
+- **Leased:** the epyc7 lane dir (.ot-keep-until, 72 h, reason written) so job 2, its kit and the sle_ctl re-measure cannot be swept.
+- STAGE2-FREEZE: if you copied the handoff before 05:08Z, nothing changed for you. If not, it is back at the same path.
