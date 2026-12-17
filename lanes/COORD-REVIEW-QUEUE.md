@@ -187650,3 +187650,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-16 19:27 PST DIED [S81-DSDV-XSTREET] ot-run oth-ubuntu-2714713-1797476356 on ubuntu: rc=2 after 1695 s, ended 19:27:15, log /tmp/xstreet-tools/lowxr2m11_r2.otrun.log, cmd: --mem 64 --threads 16 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/mus.lowxr2m11/gen -- bash run_kit.sh /srv/opental | class=ROUTE-FAIL cause=OT-RUN-EVIDENCE ./dsdv_slice_lepw_mus_C__t1/run_grt.log: make: *** [Makefile:511: /work/run/results/asap7/dp_d | evidence=./dsdv_slice_lepw_mus_C__t1/run_grt.log: write_db /work/run/results/asap7/dp_dsdv_slice_lepw_mus_C__t1/base/3_5_place_dp-failed.odb ./dsdv_slice_lepw_mus_C__t1/run_grt.log: Took 8 seconds: write_db /work/run/results/asap7/dp_dsdv_slice_lepw_mus_C__t1/base/3_5_place_dp-failed.odb ./dsdv_slice_lepw_mu
+- OPS-LANE 19:27 PST trend: epyc10 scratch2 369913 MB (floor 50 GB), epyc14 scratch2 110544 MB (floor 150 GB).
