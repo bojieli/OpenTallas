@@ -1,42 +1,53 @@
 #!/usr/bin/env python3
-"""adv_stn_src_hop.py -- ADV-STN-SRC-HOP (KV-PV-REBUILD, COORD 12-17 GO; ADVISORY by default, never a gate unless OT_ADV_STN_SRC_HOP_GATE=1).
+"""adv_stn_src_hop.py -- ADV-STN-SRC-HOP (KV-PV-REBUILD, COORD 12-17 GO; ADVISORY by default, a gate only with OT_ADV_STN_SRC_HOP_GATE=1).
 
-A hop from a SEATED source register to the first plan station that is longer than the reach (cbc_rules.REACH_GATE_UM, 405 um), and a
-leg longer than the reach with no (or too few) stations.  Two real misses it exists for (KV, 12-16):
+Hops from a SEATED source register to the station it feeds, per source and per bit, longer than the reach (cbc_rules.REACH_GATE_UM, 405 um);
+and plan-only legs with no / too few stations.  Two real misses (KV, 12-16):
 
-CASE 1  kv3_pv_v6e (TT -962 ps).  IST row conn=bus:o_astk_E__u_strip_g_er_chain_u_er_g_owner_N__u_owner_response_data_p_2: launch "bus i_astk_E...",
-        from_um (1687.5, 0) on the S face, stations regs_um 1501,170 / 1126,189 / 751,171 / 375,171.  Every plan hop is <= 405 um from
-        from_um (first hop 357 um), so every existing check passed.  The bound RTL shares the first station between THREE sources:
-          ot_dp_st #(.W(768)) u_ist_<conn>_0 (.d({i_astk_E_..._q[127:0], i_astk_E_..._q[255:128], i_vport_E_N_vo_d2_q[127:0],
-                      i_vport_E_N_vo_d2_q[255:128], i_vport_W_N_vo_d2_q[158:31], i_vport_W_N_vo_d2_q[286:159]}), ...)
-        and the astk_E source register u_bin_i_astk_E_... is seated by rs_place_all at about (485, 1451) (relay_sites, N-left): the real
-        first hop is 2,297 um (5.7x the reach).  vport_E sits at (702, 116) -> 853 um, vport_W at (1492, 78) -> 101 um.
-        WHY THE EXISTING CHECKS MISSED IT (verified, see the PR): adv_bitscycle / adv_path_seat / adv_seatgap / leg405_perbit.internal_census
-        measure from the row's from_um (the bus pin), not from the seated source register (leg405_perbit only overrides it with a
-        PLACED geom.tsv, OT_ADV_LEG405_GEOM); adv_hop_gap judges register ends and the u_ist stations carry no relay_sites seat (their
-        seat is regs_um of the row, kit istations.tcl), and its u_bin lookup reads '<inst>/q[0]' while the plan keys are '<inst>.q[i]'.
-        This check takes the d expression of each FIRST station u_ist_<bus>_0 from the bound RTL, splits it per SOURCE register through
-        adv_hop_gap's per-bit concat resolver, seats every source (relay_sites '<inst>.q[i]' bit centroid; a measured seat from
-        OT_ADV_STN_SRC_HOP_SEATS / seats= overrides it) and measures seat -> regs_um[0] (no regs: -> to_um).  Per source:
-          FLAG      hop > reach (stations needed = ceil(hop / reach) - 1, estimated ps over at adv_hop_gap.PS_PER_UM)
-          OK        hop <= reach
-          UNSEATED  no seat for the source register: UNKNOWN, never clean
-        A bound RTL is needed for this part (strict bind out beside the plan / under the tree, as ADV-HOP-GAP); without it a
-        'not checked' line names the gap.  Plan-only part below always runs.
+CASE 1  kv3_pv_v6e (TT -962 ps).  IST row conn=bus:o_astk_E__..._p_2: from_um (1687.5, 0), stations regs_um 1501,170 / 1126,189 / 751,171 / 375,171.
+        Every plan hop from from_um is <= 405 um (first hop 357 um), so every check that starts at from_um passed (adv_bitscycle, adv_path_seat,
+        adv_seatgap, leg405_perbit.internal_census: the last takes a real source only from a PLACED geom.tsv).  adv_hop_gap judged 0 of 7,251 nets:
+        the u_ist_* stations have no relay_sites seat and its u_bin lookup reads '<inst>/q[0]' where the plan keys are '<inst>.q[i]'.
+        The bound RTL shares the first station between THREE sources (one ot_dp_st #(.W(768)) concat); the astk_E source register u_bin_i_astk_E...
+        is seated by rs_place_all at about (485, 1451): the real first hop is 2,297 um.
+        This check takes the d expression of every plan station u_ist_<bus>_<j> from the bound RTL and resolves EVERY d bit to its source register
+        and source bit (adv_hop_gap's expr_bits + SegResolver).  Per source it measures, per bit, seat(source bit) -> the station site of THAT d bit:
+          * the row's bit_sites_um bank j (width + 1 sites per stage, ft_bit_sites.validate_slot; with explicit_stage0 the bank list starts at the
+            face stage) when the row has per-bit sites, else regs_um[j];
+          * a source that is itself a plan station u_ist_<bus>_<k> is seated at its own site (regs_um[k] / bank k).
+        Statuses per source: FLAG (worst seated bit > reach: stations needed = ceil(worst / reach) - 1, est ps over at adv_hop_gap.PS_PER_UM),
+        OK (every bit seated and <= reach), UNSEATED (some bits have no seat: UNKNOWN, never clean; the seated bits are still judged and a FLAG wins).
+        Source bits whose driver is not an ot_dp_st / ot_dp_dly stage (a hard-core pin, logic, an unresolved net) are reported as an
+        UNRESOLVED-BITS row with their count: the resolved bits are compared with the station width, never assumed to be all of it.
+        Station j > 0 judges only sources other than station j-1 of the same chain (a source joining late); the planned regs_um hops are the
+        scope of the other checks.  Only the d path is traced (not eq -> ea).
+        Every plan row and every RTL station that is NOT judged gets an UNKNOWN line, never silence: station names of the kit's other forms
+        (u_ist_<bus>__og<name>_<j>, u_ist_<bus>__<cores>_<g>_<j>; kit_istations.or_group_names / core chains), stations whose bus has no plan row,
+        plan rows (with regs_um) with no u_ist_<bus>_0 in the bound RTL, a type whose bound rtl/<module>.sv is missing.
+        Seats: relay_sites '<inst>.q[i]' (and '<inst>/q...'); a MEASURED seat (seats= / OT_ADV_STN_SRC_HOP_SEATS, JSON {type: {inst: [x, y]}}) is used ONLY
+        for a register the plan has no seat for; where both exist the plan seat is used and a SEAT-DISAGREE WARN names the distance.
+        A bound RTL is needed for this part (strict bind out beside the plan / under the tree, as ADV-HOP-GAP); without it a 'not checked' line says so.
+        The same instance in <module>.sv and <module>__pv*.sv is judged once (the first file).
 
-CASE 2  kv3_pv_v5n (TT -1,582 ps), class C1: lane L2776, receiver leg i_vport_E_N_vo_d3_p (12 bits) -> face:o_vport_E_N_vo_d3 (652 bits),
-        note "routed 1149 um round the hard cores, 0 register stage(s) credited"; no station row exists for the other 640 bits.
-        Plan-only, from the cutroute_stage note ('routed N um', 'street widened the path to N um') of each internal_stations row:
-          ZERO-STATION    the row has 0 stations (regs_um empty) and routed > reach
-          UNDER-STAGED    routed / (stations + 1) > reach
-          UNSTAGED-BITS   an out bus has a station row naming it ('-> face:<bus>') with routed > reach and the rows cover fewer
-                          bits than the bus is wide: the uncovered bits have NO station row, counted as zero stations (never clean)
+CASE 2  kv3_pv_v5n (TT -1,582 ps), lane L2776: receiver leg i_vport_E_N_vo_d3_p (12 bits) -> face:o_vport_E_N_vo_d3 (652 bits); note 'routed 1149 um round
+        the hard cores, 0 register stage(s) credited'.  Plan only, per internal_stations row, on the leg length L (cutroute_stage note: 'street widened the
+        path to N um', else 'routed N um'; else the Manhattan length from_um -> regs_um -> to_um):
+          the count the generator's own rule asks for: need = wire_pipe.hop_need(0, L, {hop_limit_um: reach}) = ceil(L / reach) - 1 (the geometric hop law
+          wire_pipe.plan_hop_limit / cbc REACH_GATE_UM) minus the 'N register stage(s) credited' of the note (cutroute_stage: n = max(0, count - rg)).
+          ZERO-STATION  the row has no station (regs_um empty) and need > 0;  UNDER-STAGED  stations < need.
+        A leg the generator wrote NO row for (it writes none when its count is 0, cutroute_stage.py) cannot be seen here.
+        UNSTAGED-BITS (UNKNOWN WARN, never a FAIL): a station row whose note says '-> face:<bus>' with routed > reach, on a bus wider than the rows' bits.
+        The routed length belongs to the narrow cut piece, not to the other bits, so this is a question (resolve those bits' sources from the bound RTL),
+        not a verdict.
 
-    findings(raw, plan_path, tree=None, bind_out=None, **kw) -> ["WARN ADV-STN-SRC-HOP ..."]   (FAIL lines with OT_ADV_STN_SRC_HOP_GATE=1)
+    findings(raw, plan_path, tree=None, bind_out=None, **kw) -> ["WARN ADV-STN-SRC-HOP ..."]  (FAIL lines for FLAGs with the gate env)
     rows(raw, plan_path, tree=None, bind_out=None, **kw) -> (rows, stats)
-        row = dict(type, kind, status, conn, src, bits, hop_um, plan_hop_um, stations, over_ps, ...); kinds SRC-HOP / LEG / UNSTAGED-BITS.
-    kw: seats = {type: {register instance: (x, y)}} (measured, overrides relay_sites), types = set of type names, max_lines.
-    env: OT_ADV_STN_SRC_HOP_SEATS = JSON file of the same seats; OT_ADV_STN_SRC_HOP_GATE=1 turns FLAG lines into FAIL lines.
+        row = dict(type, kind, status, conn, src, bits, seated, hop_um (worst), mean_hop_um, plan_hop_um, stations, over_ps, ...);
+        kind SRC-HOP / LEG / UNSTAGED-BITS / UNKNOWN-STATION / UNKNOWN-ROW / UNKNOWN-TYPE / SEAT-DISAGREE; status FLAG / OK / UNSEATED / UNKNOWN.
+    kw: seats = {type: {register instance: (x, y)}}, types = set of type names, max_lines.
+    env: OT_ADV_STN_SRC_HOP_SEATS = JSON file of the same seats; OT_ADV_STN_SRC_HOP_GATE=1: FLAG lines (and a failed run) become FAIL lines,
+         never truncated, and main() exits 1.  Runtime: about 0.1 s for the 22 stations of the real kv3_pv_v6e (2.7 MB RTL); under plan_advisory the
+         per-check cap is OT_PLAN_ADVISORY_TIMEOUT_S (120 s), after which the line is 'not checked'.
 """
 import glob
 import json
@@ -54,9 +65,11 @@ REACH_UM = 405.0
 MAX_LINES = 20
 GATE_ENV = "OT_ADV_STN_SRC_HOP_GATE"
 SEATS_ENV = "OT_ADV_STN_SRC_HOP_SEATS"
+DISAGREE_UM = 1.0
 _IST = re.compile(r"^u_ist_(.+)_(\d+)$")
 _ROUTED = re.compile(r"routed\s+(\d+(?:\.\d+)?)\s*um")
 _WIDENED = re.compile(r"widened the path to\s+(\d+(?:\.\d+)?)\s*um")
+_CREDITED = re.compile(r"(\d+)\s+register stage\(s\) credited")
 _FACE = re.compile(r"->\s*face:([A-Za-z_][\w]*)")
 
 
@@ -72,27 +85,21 @@ def _reach():
         return REACH_UM
 
 
-def _src_label(inst):
+def _label(inst):
     m = re.match(r"u_b(?:in|out)_(.+)$", inst)
     return m.group(1) if m else inst
 
 
-def _seat_of(inst, rs, over):
-    """-> ((x, y) or None, how, nbits): a measured seat (seats=), else the centroid of the plan's '<inst>.q[i]' relay_sites seats"""
-    p = H._xy((over or {}).get(inst))
-    if p:
-        return p, "measured", 0
-    pts = []
-    for k, v in (rs or {}).items():
-        if (k.startswith(inst + ".q[") or k.startswith(inst + "/q")) and H._xy(v):
-            pts.append(H._xy(v))
-    if not pts:
-        return None, "none", 0
-    return (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)), "relay_sites", len(pts)
+def _hop_need(L, reach):
+    """wire_pipe.hop_need(0, L, {hop_limit_um: reach}): ceil(L / limit) - 1 internal stages keep every equal-arc hop <= limit"""
+    try:
+        import wire_pipe as WP
+        return int(WP.hop_need(0, L, {"hop_limit_um": reach}))
+    except Exception:  # noqa: BLE001
+        return max(0, math.ceil(L / reach - 1e-9) - 1)
 
 
 def _stage_drivers(insts):
-    """net -> [(inst, port, lo, hi)] of the nets the ot_dp_* stages drive (q / eq): the sources a station's d resolves to"""
     drv = {}
     for name, (mod, _path, conns) in insts.items():
         if H.SKIP_MOD.match(mod) or not H.STAGE_MOD.match(mod):
@@ -106,15 +113,73 @@ def _stage_drivers(insts):
 
 
 def ist_rows(t):
-    """{'bus:<name>': row} of the type's internal_stations rows"""
     return {str(e.get("conn")): e for e in t.get("internal_stations") or [] if isinstance(e, dict) and e.get("conn")}
 
 
-def src_rows(tn, t, files, over, reach, stats):
+def _sites(row, j, width):
+    """-> (list of per-d-bit (x, y) or None, source) of station j of a row: bit_sites_um bank, else regs_um[j]"""
+    regs = [tuple(r[:2]) for r in row.get("regs_um") or [] if H._xy(r)]
+    banks = row.get("bit_sites_um")
+    if banks:
+        off = 1 if (row.get("explicit_stage0") is True and len(banks) == len(regs) + 1) else 0
+        if 0 <= j + off < len(banks):
+            b = banks[j + off]
+            return [H._xy(p) for p in b[:width]] + [None] * max(0, width - len(b)), "bit_sites_um"
+    if j < len(regs):
+        return [regs[j]] * width, "regs_um"
+    return None, "none"
+
+
+def _plan_seats(rs, inst):
+    """{reg bit: (x, y)} of the plan's relay_sites seats of a register ('<inst>.q[i]' / '<inst>/q[i]')"""
+    out = {}
+    for pre in (inst + ".q[", inst + "/q["):
+        for k, v in rs.items():
+            if k.startswith(pre) and k.endswith("]") and H._xy(v):
+                try:
+                    out[int(k[len(pre):-1])] = H._xy(v)
+                except ValueError:
+                    pass
+    return out
+
+
+def src_rows(tn, t, files, over, reach, stats, seen):
     """CASE 1 rows of one type from its bound RTL files"""
     out = []
     rs = t.get("relay_sites") if isinstance(t.get("relay_sites"), dict) else {}
     ists = ist_rows(t)
+    judged0 = set()
+    seat_cache = {}
+
+    def seats_of(inst, nbits):
+        """-> (callable bit -> (x, y) or None, how)"""
+        if inst in seat_cache:
+            return seat_cache[inst]
+        res = None
+        m = _IST.match(inst)
+        if m and ("bus:" + m.group(1)) in ists:                       # a plan station: seated at its own site
+            row = ists["bus:" + m.group(1)]
+            pts, _how = _sites(row, int(m.group(2)), max(nbits, 1) + 64)
+            if pts:
+                res = (lambda b, pts=pts: pts[b] if 0 <= b < len(pts) else None, "plan station")
+        if res is None:
+            ps = _plan_seats(rs, inst)
+            if ps:
+                res = (lambda b, ps=ps: ps.get(b), "relay_sites")
+                o = H._xy(over.get(inst))
+                if o:                                                   # measured seat where the plan has one: plan wins, say so
+                    cx = sum(p[0] for p in ps.values()) / len(ps)
+                    cy = sum(p[1] for p in ps.values()) / len(ps)
+                    d = H._man(o, (cx, cy))
+                    if d > DISAGREE_UM:
+                        out.append(dict(type=tn, kind="SEAT-DISAGREE", status="UNKNOWN", conn="", src=_label(inst), bits=len(ps), hop_um=round(d, 1),
+                                        plan_hop_um=None, stations=0, over_ps=0, measured=o, plan_seat=(round(cx, 1), round(cy, 1))))
+            elif H._xy(over.get(inst)):
+                o = H._xy(over.get(inst))
+                res = (lambda b, o=o: o, "measured")
+        seat_cache[inst] = res or (lambda b: None, "none")
+        return seat_cache[inst]
+
     for fp in files:
         try:
             with open(fp, errors="replace") as f:
@@ -122,37 +187,85 @@ def src_rows(tn, t, files, over, reach, stats):
         except OSError:
             continue
         insts, assigns = H.parse_wrapper(text)
-        drv = _stage_drivers(insts)
-        sources = H.SegResolver(assigns, H.decl_widths(text), drv, H.SKIP_NET).sources
+        widths = H.decl_widths(text)
+        resolver = H.SegResolver(assigns, widths, _stage_drivers(insts), H.SKIP_NET)
         for name, (mod, _path, conns) in insts.items():
+            if not name.startswith("u_ist_") or not H.STAGE_MOD.match(mod):
+                continue
+            if (tn, name) in seen:                                     # <module>.sv and <module>__pv*.sv carry the same instance
+                continue
+            seen.add((tn, name))
             m = _IST.match(name)
-            if not m or not H.STAGE_MOD.match(mod) or int(m.group(2)) != 0:
-                continue                      # the FIRST station only: later hops start at a planned station
-            row = ists.get("bus:" + m.group(1))
-            if row is None or "d" not in conns:
+            row = ists.get("bus:" + m.group(1)) if m else None
+            j = int(m.group(2)) if m else -1
+            if row is None or j >= len([r for r in row.get("regs_um") or [] if H._xy(r)]):
+                out.append(dict(type=tn, kind="UNKNOWN-STATION", status="UNKNOWN", conn="", src=name, bits=0, hop_um=None, plan_hop_um=None,
+                                stations=0, over_ps=0, why="station form / name with no plan row (og / core-chain form, or beyond regs_um): not judged"))
                 continue
+            conn = row["conn"]
+            if j == 0:
+                judged0.add(conn)
             stats["stations"] += 1
-            regs = [tuple(r[:2]) for r in row.get("regs_um") or [] if H._xy(r)]
-            tgt = regs[0] if regs else H._xy(row.get("to_um"))
-            frm = H._xy(row.get("from_um"))
-            plan_hop = H._man(frm, tgt) if frm and tgt else None
-            srcs = sources(conns["d"])
-            if not srcs:
-                out.append(dict(type=tn, kind="SRC-HOP", status="UNSEATED", conn=row["conn"], src="(non-stage source)", bits=0, seat=None,
-                                seat_how="none", hop_um=None, plan_hop_um=plan_hop, stations=0, over_ps=0, station=tgt))
+            dbits = H.expr_bits(conns.get("d", ""), widths) if "d" in conns else None
+            if not dbits:
+                out.append(dict(type=tn, kind="UNKNOWN-STATION", status="UNKNOWN", conn=conn, src=name, bits=0, hop_um=None, plan_hop_um=None,
+                                stations=0, over_ps=0, why="d is not a wiring expression of known nets: not judged"))
                 continue
-            for sn, _sp, _lo, hi in sorted(srcs, key=lambda s: s[0]):
-                seat, how, _n = _seat_of(sn, rs, over)
-                base = dict(type=tn, kind="SRC-HOP", conn=row["conn"], src=_src_label(sn), bits=hi + 1, seat=seat, seat_how=how,
-                            plan_hop_um=plan_hop, station=tgt)
-                if not seat or not tgt:
-                    out.append(dict(base, status="UNSEATED", hop_um=None, stations=0, over_ps=0))
+            W = len(dbits)
+            mw = re.search(r"#\s*\(\s*\.W\((\d+)\)[^)]*\)\s*\)?\s*" + re.escape(name) + r"\s*\(", text)
+            declared = int(mw.group(1)) if mw else None
+            sites, _how = _sites(row, j, W)
+            prev = f"u_ist_{m.group(1)}_{j - 1}" if j > 0 else None
+            tgt0 = sites[0] if sites else None
+            frm = H._xy(row.get("from_um"))
+            plan_hop = H._man(frm, tgt0) if frm and tgt0 and j == 0 else None
+            per = {}                                                    # source inst -> [(d bit, source bit)]
+            unresolved = 0
+            for pos, bs in enumerate(dbits):
+                i = W - 1 - pos                                         # expr_bits is MSB first
+                hit = None
+                for net, b in bs:
+                    if b is None:
+                        continue
+                    r = resolver.resolve(net, b, b)
+                    for (inst, port), _n in r.items():
+                        if port == "q":
+                            hit = (inst, b - next((lo for dn, dp, lo, hi in resolver.drv.get(net, ()) if dn == inst and lo is not None), 0))
+                            break
+                    if hit:
+                        break
+                if hit is None:
+                    unresolved += 1
+                else:
+                    per.setdefault(hit[0], []).append((i, hit[1]))
+            if declared is not None and declared != W:
+                unresolved += abs(declared - W)
+            for inst, bl in sorted(per.items()):
+                if prev and inst == prev:
                     continue
-                d = H._man(seat, tgt)
-                over_reach = d > reach
-                out.append(dict(base, status="FLAG" if over_reach else "OK", hop_um=round(d, 1),
-                                stations=max(0, math.ceil(d / reach) - 1) if over_reach else 0,
-                                over_ps=int(round((d - reach) * H.PS_PER_UM)) if over_reach else 0))
+                seat, how = seats_of(inst, max(b for _i, b in bl) + 1)
+                hops, miss = [], 0
+                for i, b in bl:
+                    s, tpt = seat(b), (sites[i] if sites and i < len(sites) else None)
+                    if s is None or tpt is None:
+                        miss += 1
+                    else:
+                        hops.append(H._man(s, tpt))
+                worst = max(hops) if hops else None
+                base = dict(type=tn, kind="SRC-HOP", conn=conn, station=name, src=_label(inst), bits=len(bl), seated=len(hops), seat_how=how,
+                            plan_hop_um=plan_hop, hop_um=None if worst is None else round(worst, 1),
+                            mean_hop_um=None if not hops else round(sum(hops) / len(hops), 1))
+                if worst is not None and worst > reach:
+                    out.append(dict(base, status="FLAG", stations=max(0, math.ceil(worst / reach) - 1), over_ps=int(round((worst - reach) * H.PS_PER_UM))))
+                else:
+                    out.append(dict(base, status="UNSEATED" if miss else "OK", stations=0, over_ps=0))
+            if unresolved:
+                out.append(dict(type=tn, kind="SRC-HOP", conn=conn, station=name, src="(unresolved bits: not a stage register)", bits=unresolved,
+                                seated=0, seat_how="none", status="UNSEATED", plan_hop_um=plan_hop, hop_um=None, mean_hop_um=None, stations=0, over_ps=0))
+    for conn, row in sorted(ists.items()):
+        if row.get("regs_um") and conn not in judged0:
+            out.append(dict(type=tn, kind="UNKNOWN-ROW", status="UNKNOWN", conn=conn, src=conn[4:], bits=row.get("bits") or 0, hop_um=None,
+                            plan_hop_um=None, stations=0, over_ps=0, why="plan row has no u_ist_<bus>_0 in the bound RTL: not judged"))
     return out
 
 
@@ -166,41 +279,47 @@ def _routed_um(note):
 
 
 def leg_rows(tn, t, reach):
-    """CASE 2 rows of one type, plan only (cutroute_stage notes)"""
+    """CASE 2 rows of one type, plan only"""
     out = []
     buses = {b.get("name"): b for b in t.get("buses") or [] if isinstance(b, dict)}
-    cover = {}                                   # target out bus -> [bits covered, worst routed um, [conns]]
+    cover = {}
     for e in t.get("internal_stations") or []:
         if not isinstance(e, dict):
             continue
-        routed = _routed_um(e.get("note"))
-        if routed is None:
-            continue
-        k = len([r for r in e.get("regs_um") or [] if H._xy(r)])
+        regs = [r[:2] for r in e.get("regs_um") or [] if H._xy(r)]
+        k = len(regs)
         conn = str(e.get("conn"))
+        note = e.get("note")
+        L = _routed_um(note)
+        how = "note"
+        if L is None:
+            pts = [e.get("from_um")] + regs + [e.get("to_um")]
+            if all(H._xy(p) for p in pts):
+                L, how = sum(H._man(a, b) for a, b in zip(pts, pts[1:])), "geometry"
+        if L is None:
+            continue
+        cr = _CREDITED.search(str(note or ""))
+        need = max(0, _hop_need(L, reach) - (int(cr.group(1)) if cr else 0))
         bits = e.get("bits")
         if bits is None:
             bits = (buses.get(conn[4:]) or {}).get("width") or 0
-        hop = routed / (k + 1)
-        if routed > reach and (k == 0 or hop > reach):
+        if need > k and L > reach:
             out.append(dict(type=tn, kind="LEG", status="FLAG", conn=conn, src="ZERO-STATION" if k == 0 else "UNDER-STAGED", bits=bits,
-                            hop_um=round(hop, 1), routed_um=routed, stations_have=k, plan_hop_um=None,
-                            stations=max(0, math.ceil(routed / reach) - 1 - k),
-                            over_ps=int(round((hop - reach) * H.PS_PER_UM)), seat=None, seat_how="note"))
-        m = _FACE.search(str(e.get("note")))
-        if m:
+                            hop_um=round(L / (k + 1), 1), routed_um=L, length_how=how, stations_have=k, need=need, plan_hop_um=None,
+                            stations=need - k, over_ps=int(round((L / (k + 1) - reach) * H.PS_PER_UM))))
+        m = _FACE.search(str(note))
+        if m and how == "note":
             c = cover.setdefault(m.group(1), [0, 0.0, []])
             c[0] += int(bits or 0)
-            c[1] = max(c[1], routed)
+            c[1] = max(c[1], L)
             c[2].append(conn)
     for bus, (covered, routed, conns) in sorted(cover.items()):
         b = buses.get(bus)
         width = int((b or {}).get("width") or 0)
         if b and routed > reach and covered < width:
-            out.append(dict(type=tn, kind="UNSTAGED-BITS", status="FLAG", conn="bus:" + bus, src=bus, bits=width - covered,
-                            width=width, covered=covered, routed_um=routed, via=conns, hop_um=round(routed, 1), plan_hop_um=None,
-                            stations=max(0, math.ceil(routed / reach) - 1), over_ps=int(round((routed - reach) * H.PS_PER_UM)),
-                            seat=None, seat_how="note"))
+            out.append(dict(type=tn, kind="UNSTAGED-BITS", status="UNKNOWN", conn="bus:" + bus, src=bus, bits=width - covered, width=width,
+                            covered=covered, routed_um=routed, via=conns, hop_um=round(routed, 1), plan_hop_um=None,
+                            stations=max(0, math.ceil(routed / reach) - 1), over_ps=0))
     return out
 
 
@@ -214,10 +333,14 @@ def _load_seats(kw):
 
 def rows(raw, plan_path, tree=None, bind_out=None, **kw):
     reach = _reach()
-    stats = dict(types=0, bound=0, stations=0, bind_out=None, reach=reach)
+    stats = dict(types=0, bound=0, stations=0, bind_out=None, reach=reach, seats_file=os.environ.get(SEATS_ENV) if not kw.get("seats") else "seats=",
+                 seats_error=None, plan_rows=0)
     B = H._find_bind_out(raw, plan_path, tree, bind_out)
     stats["bind_out"] = B
-    over = _load_seats(kw)
+    try:
+        over = _load_seats(kw)
+    except (OSError, ValueError) as e:                                  # a bad seats file must not drop the plan-only rows
+        over, stats["seats_error"] = {}, f"{type(e).__name__}: {str(e)[:150]}"
     rtypes, rtl = {}, None
     if B:
         with open(os.path.join(B, "bind_report.json")) as f:
@@ -225,19 +348,23 @@ def rows(raw, plan_path, tree=None, bind_out=None, **kw):
         rtl = os.path.join(B, "rtl")
     used = {p.get("type") for p in raw.get("partitions") or [] if isinstance(p, dict)}
     only = kw.get("types")
-    out = []
+    out, seen = [], set()
     for tn, t in sorted((raw.get("partition_types") or {}).items()):
         if not isinstance(t, dict) or t.get("hard") is True or (used and tn not in used) or (only and tn not in only):
             continue
         stats["types"] += 1
+        stats["plan_rows"] += len([e for e in t.get("internal_stations") or [] if isinstance(e, dict) and e.get("regs_um")])
         out.extend(leg_rows(tn, t, reach))
         if rtl:
             mod = (rtypes.get(tn) or {}).get("module") or t.get("module") or tn
             files = [os.path.join(rtl, mod + ".sv")] + sorted(glob.glob(os.path.join(rtl, glob.escape(mod) + "__pv*.sv")))
-            files = [x for x in files if os.path.isfile(x)]
-            if files:
-                stats["bound"] += 1
-                out.extend(src_rows(tn, t, files, over.get(tn) or {}, reach, stats))
+            if not os.path.isfile(files[0]):
+                if t.get("internal_stations"):
+                    out.append(dict(type=tn, kind="UNKNOWN-TYPE", status="UNKNOWN", conn="", src=mod, bits=0, hop_um=None, plan_hop_um=None, stations=0,
+                                    over_ps=0, why=f"bound rtl/{mod}.sv is missing: the type's stations are not judged"))
+                continue
+            stats["bound"] += 1
+            out.extend(src_rows(tn, t, [x for x in files if os.path.isfile(x)], over.get(tn) or {}, reach, stats, seen))
     out.sort(key=lambda r: (r["status"] != "FLAG", -(r["hop_um"] or 0), r["type"]))
     return out, stats
 
@@ -251,77 +378,102 @@ def _f(v):
 
 
 def findings(raw, plan_path, tree=None, bind_out=None, **kw):
-    """WARN (FAIL with the gate env) ADV-STN-SRC-HOP lines + a summary line; never raises"""
+    """WARN lines (FAIL for FLAGs and for a failed run with the gate env, never truncated) + a summary; never raises"""
+    t0 = time.time()
+    fail = "FAIL" if gate_on() else "WARN"
     try:
-        t0 = time.time()
         if not isinstance(raw, dict) or not raw.get("partition_types"):
-            return [f"WARN {CHECK} not checked: plan has no partition_types"]
+            return [f"{fail} {CHECK} not checked: plan has no partition_types"]
         rr, st = rows(raw, plan_path, tree, bind_out, **kw)
         reach = st["reach"]
         cap = int(kw.get("max_lines") or MAX_LINES)
-        out = []
+        head, flags, warns = [], [], []
         if not st["bind_out"]:
-            out.append(f"WARN {CHECK} source-seat hops not checked: no strict bind out (bind_report.json + rtl/) beside the plan or under the tree "
-                       f"(the leg rows below are plan-only)")
-        by_row = {}
+            head.append(f"WARN {CHECK} source-seat hops not checked: no strict bind out (bind_report.json + rtl/) beside the plan or under the tree "
+                        f"(the leg rows below are plan-only)")
+        if st["seats_error"]:
+            head.append(f"{fail} {CHECK} seats file {st['seats_file']} unreadable ({st['seats_error']}): measured seats not used")
+        groups = {}
         for r in rr:
             if r["kind"] == "SRC-HOP":
-                by_row.setdefault((r["type"], r["conn"]), []).append(r)
-        lines = []
-        unseated = {}                                  # type -> [conn] whose every judged source has no seat (aggregated: one line per type)
-        for (tn, conn), rs_ in sorted(by_row.items()):
-            if not any(r["status"] in ("FLAG", "UNSEATED") for r in rs_):
+                groups.setdefault((r["type"], r["conn"], r["station"]), []).append(r)
+        unseated = {}
+        for (tn, conn, station), g in sorted(groups.items()):
+            bad = [r for r in g if r["status"] in ("FLAG", "UNSEATED")]
+            if not bad:
                 continue
-            if not any(r["status"] == "FLAG" for r in rs_):
-                unseated.setdefault(tn, []).append(conn)
+            if not any(r["status"] == "FLAG" for r in g):
+                unseated.setdefault(tn, []).append(station)
                 continue
             parts = []
-            for r in sorted(rs_, key=lambda r: -(r["hop_um"] or 0)):
-                if r["status"] == "UNSEATED":
-                    parts.append(f"{r['src']} [{r['bits']} b] UNSEATED (no seat for the source register: UNKNOWN, not clean)")
+            for r in sorted(g, key=lambda r: -(r["hop_um"] or 0)):
+                tail = f"{r['seated']}/{r['bits']} bits seated ({r['seat_how']})"
+                if r["status"] == "FLAG":
+                    parts.append(f"{r['src']} worst bit {_f(r['hop_um'])} um (mean {_f(r['mean_hop_um'])}) FLAG, {r['hop_um'] / reach:.1f}x reach, "
+                                 f"+{r['stations']} station(s), ~{r['over_ps']} ps over; {tail}")
+                elif r["status"] == "UNSEATED":
+                    parts.append(f"{r['src']} {tail}: the other bits UNSEATED (UNKNOWN, not clean)")
                 else:
-                    parts.append(f"{r['src']} [{r['bits']} b] seat ({r['seat'][0]:.0f},{r['seat'][1]:.0f}) {r['seat_how']} -> first station "
-                                 f"{_f(r['hop_um'])} um {r['status']}" + (f" ({r['hop_um'] / reach:.1f}x reach, +{r['stations']} station(s), "
-                                                                         f"~{r['over_ps']} ps over)" if r["status"] == "FLAG" else ""))
-            lines.append(("FLAG", f"{_pfx('FLAG')} {CHECK} {tn}: {conn} first station {rs_[0]['station']}: plan hop from_um "
-                                 f"{_f(rs_[0]['plan_hop_um'])} um hides it; per source: " + "; ".join(parts)
-                                 + f"; fix: station <= {reach:g} um from every source seat (re-seat the source or a station per source)"))
-        for tn, conns in sorted(unseated.items()):
-            lines.append(("UNSEATED", f"WARN {CHECK} {tn}: UNSEATED {len(conns)} first station(s) whose source register has no seat in relay_sites "
-                                      f"(and no measured seat): hop UNKNOWN, not clean: " + ", ".join(c[4:] for c in conns[:5])
-                                      + (f" ... +{len(conns) - 5}" if len(conns) > 5 else "")
-                                      + f"; seat the register or pass its measured seat ({SEATS_ENV})"))
+                    parts.append(f"{r['src']} worst bit {_f(r['hop_um'])} um OK; {tail}")
+            flags.append(f"{_pfx('FLAG')} {CHECK} {tn}: {conn} station {station.rsplit('_', 1)[-1]}"
+                         + (f": plan hop from_um {_f(g[0]['plan_hop_um'])} um hides it" if g[0].get("plan_hop_um") is not None else "")
+                         + "; per source: " + "; ".join(parts)
+                         + f"; fix: every source bit <= {reach:g} um from its station site (re-seat the source, or a station / per-bit sites per source)")
         for r in rr:
             if r["kind"] == "LEG":
-                lines.append(("FLAG", f"{_pfx('FLAG')} {CHECK} {r['type']}: {r['src']} {r['conn']} routed {_f(r['routed_um'])} um with "
-                                      f"{r['stations_have']} station(s) = {_f(r['hop_um'])} um/hop > reach {reach:g}; fix: +{r['stations']} station(s)"))
+                flags.append(f"{_pfx('FLAG')} {CHECK} {r['type']}: {r['src']} {r['conn']} leg {_f(r['routed_um'])} um ({r['length_how']}) has "
+                             f"{r['stations_have']} station(s), the hop law needs {r['need']} (wire_pipe.hop_need, reach {reach:g}); fix: +{r['stations']} station(s)")
+        for tn, sts in sorted(unseated.items()):
+            warns.append(f"WARN {CHECK} {tn}: UNSEATED source bits at {len(sts)} station(s) with no seat in relay_sites (and no measured seat): hop UNKNOWN, "
+                         f"not clean: " + ", ".join(s[6:] for s in sts[:5]) + (f" ... +{len(sts) - 5}" if len(sts) > 5 else "")
+                         + f"; seat the register or pass its measured seat ({SEATS_ENV})")
+        for r in rr:
+            if r["kind"] == "SEAT-DISAGREE":
+                warns.append(f"WARN {CHECK} {r['type']}: SEAT-DISAGREE {r['src']}: measured seat {r['measured']} is {_f(r['hop_um'])} um from the plan seat "
+                             f"{r['plan_seat']}; the PLAN seat is used")
             elif r["kind"] == "UNSTAGED-BITS":
-                lines.append(("FLAG", f"{_pfx('FLAG')} {CHECK} {r['type']}: UNSTAGED-BITS {r['src']}: {r['bits']} of {r['width']} bits have no station row "
-                                      f"(counted as zero stations) while its staged leg(s) {','.join(r['via'])} are routed {_f(r['routed_um'])} um > reach "
-                                      f"{reach:g}; fix: station rows (+{r['stations']}) for the other bits or prove their legs <= {reach:g} um"))
-        out += [ln for _s, ln in lines[:cap]]
-        nflag = sum(1 for r in rr if r["status"] == "FLAG")
+                warns.append(f"WARN {CHECK} {r['type']}: UNKNOWN UNSTAGED-BITS {r['src']}: {r['bits']} of {r['width']} bits have no station row; its staged "
+                             f"leg(s) {','.join(r['via'])} are routed {_f(r['routed_um'])} um > reach {reach:g}; resolve those bits' sources from the "
+                             f"bound RTL (the routed length is the narrow piece's own, not a verdict on the other bits)")
+        unk = {}
+        for r in rr:
+            if r["kind"] in ("UNKNOWN-STATION", "UNKNOWN-ROW", "UNKNOWN-TYPE"):
+                unk.setdefault((r["type"], r["kind"], r["why"]), []).append(r["src"])
+        for (tn, kind, why), names in sorted(unk.items()):
+            warns.append(f"WARN {CHECK} {tn}: UNKNOWN {len(names)} {kind.split('-', 1)[1].lower()}(s): {why}: "
+                         + ", ".join(names[:4]) + (f" ... +{len(names) - 4}" if len(names) > 4 else ""))
+        shown = flags if gate_on() else flags[:cap]
+        warns = warns[:max(0, cap - len(shown))] if not gate_on() else warns[:cap]
+        nflag = len(flags)
         nuns = sum(1 for r in rr if r["status"] == "UNSEATED")
+        nunk = sum(1 for r in rr if r["status"] == "UNKNOWN")
         nok = sum(1 for r in rr if r["status"] == "OK")
-        out.append(f"WARN {CHECK} summary: {nflag} FLAG, {nuns} UNSEATED, {nok} OK source/leg row(s) over {st['bound']}/{st['types']} bound types, "
-                   f"{st['stations']} first station(s) judged (bind out {st['bind_out']}) in {time.time() - t0:.1f} s"
-                   f"{' (first ' + str(cap) + ' listed)' if len(lines) > cap else ''}"
-                   f"{'; GATE ON (' + GATE_ENV + '=1)' if gate_on() else '; advisory'}")
-        return out
+        judged = len({(r["type"], r["conn"]) for r in rr if r["kind"] == "SRC-HOP"})
+        summ = (f"WARN {CHECK} summary: {nflag} FLAG group(s), {nuns} UNSEATED, {nunk} UNKNOWN, {nok} OK source row(s); {st['stations']} station(s) judged "
+                f"in {judged} plan row(s) of {st['plan_rows']} with stations; {st['bound']}/{st['types']} bound types (bind out {st['bind_out']}); "
+                f"seats file {st['seats_file'] or 'none'}; {time.time() - t0:.1f} s"
+                f"{' (first ' + str(cap) + ' listed)' if not gate_on() and len(flags) > cap else ''}; "
+                f"{'GATE ON (' + GATE_ENV + '=1)' if gate_on() else 'advisory'}")
+        return head + shown + warns + [summ]
     except Exception as e:  # noqa: BLE001
-        return [f"WARN {CHECK} not checked: {type(e).__name__}: {str(e)[:200]}"]
+        return [f"{fail} {CHECK} not checked: {type(e).__name__}: {str(e)[:200]}"]
 
 
 def main(argv=None):
-    """CLI: PLAN [--bind-out=DIR] [--tree=DIR]; exit 0 always (advisory) unless the gate env is on and a FAIL line exists (-> 1)"""
-    a = [x for x in (argv if argv is not None else sys.argv[1:]) if not x.startswith("--")]
-    opts = dict(x[2:].split("=", 1) for x in (argv if argv is not None else sys.argv[1:]) if x.startswith("--") and "=" in x)
+    """CLI: PLAN [--bind-out=DIR] [--tree=DIR]; exit 0 always (advisory); with the gate env: 1 on any FAIL line (every FLAG, a failed run), never from a cut list"""
+    args = argv if argv is not None else sys.argv[1:]
+    a = [x for x in args if not x.startswith("--")]
+    opts = dict(x[2:].split("=", 1) for x in args if x.startswith("--") and "=" in x)
     if not a:
         print("usage: adv_stn_src_hop.py PLAN [--tree=DIR] [--bind-out=DIR]", file=sys.stderr)
         return 2
-    with open(a[0]) as f:
-        raw = json.load(f)
-    lines = findings(raw, a[0], opts.get("tree"), opts.get("bind-out"))
+    try:
+        with open(a[0]) as f:
+            raw = json.load(f)
+    except (OSError, ValueError) as e:
+        print(f"{'FAIL' if gate_on() else 'WARN'} {CHECK} not checked: cannot read {a[0]}: {e}")
+        return 2 if gate_on() else 0
+    lines = findings(raw, a[0], opts.get("tree"), opts.get("bind-out"), max_lines=100000)
     for ln in lines:
         print(ln)
     return 1 if gate_on() and any(ln.startswith("FAIL ") for ln in lines) else 0
