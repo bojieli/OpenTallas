@@ -27,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 RULE = "Lef58EolKeepOut"
-CLOCK_RE = re.compile(r"^(clk|clknet|fclk|otstb_cnet|cts_|clkbuf)")       # the pattern fixfz.sh freezes
+CLOCK_RE = re.compile(r"(^|/)(clk|clknet|fclk|otstb_cnet|cts_|clkbuf)")       # fixfz.sh freezes the same prefixes at the start of the name; here also after a hierarchy slash (skipping is the safe side)
 DEFAULT_TOP = "M7"
 DRT0155 = re.compile(r"DRT-0155\].*uses layer (M\d+).*outside the allowed routing range \[(M\d+)[^\]]*?(M\d+)")
 
@@ -63,10 +63,10 @@ def real_marker_ids(marks):
 
 def is_clock(name, info):
     i = info.get(name) or {}
-    return bool(i.get("clock")) or bool(CLOCK_RE.match(name))
+    return bool(i.get("clock")) or bool(CLOCK_RE.search(name))
 
 
-def plan(marks, netinfo, allow_clock=False, default_top=DEFAULT_TOP, block=False, drt_log=None, margin=0):
+def plan(marks, netinfo, allow_clock=False, default_top=DEFAULT_TOP, block=False, drt_text=None, margin=0):
     info = netinfo.get("nets", netinfo)
     real = real_marker_ids(marks)
     rows, ripped, skipped = [], [], []
@@ -105,9 +105,14 @@ def plan(marks, netinfo, allow_clock=False, default_top=DEFAULT_TOP, block=False
     if ripped and gtop > ceil:
         notes.append("block has guides up to M%d above the forced ceiling %s: DRT-0155 is possible; if it fires use --drt-log to drop the force" % (gtop, ft))
     fallback = None
-    if drt_log and ft:
-        txt = Path(drt_log).read_text(errors="replace") if os.path.exists(drt_log) else str(drt_log)
-        hit = DRT0155.search(txt)
+    if block and len({r["layer"] for r in rows if r["action"] == "rip"}) > 1:
+        notes.append("--block: the rip markers span several layers; one fixfz run blocks all rows on all layers of its list, so only block_<layer>.tsv per layer are written (no block.tsv)")
+    if drt_text and ft:
+        hit = None
+        for h in DRT0155.finditer(drt_text):
+            if lvl(h.group(1)) > lvl(h.group(3)):            # a guide ABOVE the allowed range (one below it is another problem)
+                hit = h
+                break
         if hit:
             fallback = dict(guide_layer=hit.group(1), range_top=hit.group(3), dropped_force=ft)
             notes.append("DRT-0155 fallback: a guide on %s is outside the allowed range up to %s: FORCE_TOP %s dropped, the kept-guide layer is allowed" % (hit.group(1), hit.group(3), ft))
@@ -133,13 +138,17 @@ def write_outputs(p, outdir):
     (d / "nets.txt").write_text(" ".join(tcl_word(n) for n in p["ripped_nets"]) + "\n")
     (d / "ft.txt").write_text(p["ft"] + ("\n" if p["ft"] else ""))
     (d / "fz_skip.txt").write_text(" ".join(tcl_word(n) for n in p["fz_skip"]) + ("\n" if p["fz_skip"] else ""))
+    for old in list(d.glob("block*.tsv")) + [d / "block_layers.txt"]:
+        old.unlink(missing_ok=True)                           # a rerun never leaves the last run's obstructions behind
     by = collections.defaultdict(list)
-    for s in p["block_spots"]:
-        by[s[0]].append("%.3f %.3f %.3f %.3f" % s[1:])
-    if by:
-        layers = sorted(by)
-        (d / "block.tsv").write_text("\n".join(sorted({r for rs in by.values() for r in rs})) + "\n")
-        (d / "block_layers.txt").write_text(" ".join(layers) + "\n")
+    for sp in p["block_spots"]:
+        by[sp[0]].append("%.3f %.3f %.3f %.3f" % sp[1:])
+    for layer, rows in by.items():
+        (d / ("block_%s.tsv" % layer)).write_text("\n".join(sorted(set(rows))) + "\n")
+    if len(by) == 1:                                          # fixfz.sh blocks every row on EVERY layer of one list: only a one-layer plan maps onto one run
+        layer = next(iter(by))
+        (d / "block.tsv").write_text((d / ("block_%s.tsv" % layer)).read_text())
+        (d / "block_layers.txt").write_text(layer + "\n")
     (d / "plan.json").write_text(json.dumps(p, indent=1) + "\n")
 
 
@@ -163,13 +172,13 @@ def netinfo_from_odb(odb_path, marks):
                 while it.getNextShape(ps):
                     s = ps.shape
                     if not s.isVia():
-                        top = max(top, s.getTechLayer().getRoutingLevel())
-        gt = max([g.getLayer().getRoutingLevel() for g in net.getGuides()] or [0])
-        out[n] = dict(clock=net.getSigType() == "CLOCK", top_wire="M%d" % top if top else "", top_guide="M%d" % gt if gt else "")
+                        top = max(top, lvl(s.getTechLayer().getName()))
+        gt = max([lvl(g.getLayer().getName()) for g in net.getGuides()] or [0])
+        out[n] = dict(clock=str(net.getSigType()) == "CLOCK", top_wire="M%d" % top if top else "", top_guide="M%d" % gt if gt else "")
     mg = 0
     for net in blk.getNets():
         for g in net.getGuides():
-            mg = max(mg, g.getLayer().getRoutingLevel())
+            mg = max(mg, lvl(g.getLayer().getName()))
     return dict(schema="opentallas.eol_netinfo.v1", odb=odb_path, nets=out, max_guide="M%d" % mg if mg else "")
 
 
@@ -184,7 +193,7 @@ def main(argv=None):
     b.add_argument("marks")
     b.add_argument("netinfo")
     b.add_argument("outdir")
-    b.add_argument("--allow-clock", action="store_true", default=bool(os.environ.get("ECO_ALLOW_CLOCK")))
+    b.add_argument("--allow-clock", action="store_true", default=os.environ.get("ECO_ALLOW_CLOCK", "") not in ("", "0"))
     b.add_argument("--block", action="store_true", help="also emit the marker sites as routing obstructions on the marker layer (off: the hand picks used none)")
     b.add_argument("--default-top", default=DEFAULT_TOP)
     b.add_argument("--drt-log", default=None)
@@ -194,8 +203,12 @@ def main(argv=None):
     if ns.cmd == "netinfo":
         json.dump(netinfo_from_odb(ns.odb, marks), open(ns.out, "w"), indent=1)
         return 0
-    p = plan(marks, json.load(open(ns.netinfo)), ns.allow_clock, ns.default_top, ns.block, ns.drt_log, ns.margin)
+    drt_text = Path(ns.drt_log).read_text(errors="replace") if ns.drt_log else None       # a missing file is an error, never "no fallback"
+    p = plan(marks, json.load(open(ns.netinfo)), ns.allow_clock, ns.default_top, ns.block, drt_text, ns.margin)
     write_outputs(p, ns.outdir)
+    if not p["ripped_nets"]:
+        print("EOL_RIPSET nothing to rip (%d markers skipped): exit 3" % len(p["skipped"]))
+        return 3
     print("EOL_RIPSET rip %d nets from %d markers, skipped %d, ft=%s" % (len(p["ripped_nets"]), sum(1 for r in p["markers"] if r["action"] == "rip"), len(p["skipped"]), p["ft"] or "-"))
     return 0
 

@@ -86,10 +86,12 @@ def test_ceiling_from_the_nets_own_wires_and_default_m7():
 def test_drt0155_fallback_drops_the_forced_ceiling_and_says_so():
     marks = FIX["hd_turn_b"][1:]
     log = "[ERROR DRT-0155] Guide in net _01749_ uses layer M8 (16) that is outside the allowed routing range [M2 (4), M7 (14)] with via access on [M1 (2)]."
-    p = E.plan(marks, info(marks), drt_log=log)
+    p = E.plan(marks, info(marks), drt_text=log)
     assert p["ft"] == "" and p["drt0155_fallback"]["guide_layer"] == "M8" and p["drt0155_fallback"]["dropped_force"] == "M7"
     assert any("DRT-0155" in n for n in p["notes"])
-    assert E.plan(marks, info(marks), drt_log="[INFO DRT-0199] Number of violations = 0.")["ft"] == "M7"
+    assert E.plan(marks, info(marks), drt_text="[INFO DRT-0199] Number of violations = 0.")["ft"] == "M7"
+    below = log.replace("layer M8 (16)", "layer M1 (2)")                 # a guide BELOW the range is not the ceiling's problem
+    assert E.plan(marks, info(marks), drt_text=below)["ft"] == "M7"
 
 
 def test_outputs_are_what_fixfz_reads(tmp_path):
@@ -99,10 +101,35 @@ def test_outputs_are_what_fixfz_reads(tmp_path):
     words = (tmp_path / "nets.txt").read_text().split()
     assert len(words) == 7 and all(w.startswith("{") and w.endswith("}") for w in words)
     assert (tmp_path / "ft.txt").read_text().strip() == "M7"
-    rows = [r.split() for r in (tmp_path / "block.tsv").read_text().splitlines()]
+    rows = [r.split() for f in ("block_M2.tsv", "block_M6.tsv") for r in (tmp_path / f).read_text().splitlines()]
     assert len(rows) == 5 and all(len(r) == 4 and float(r[0]) < float(r[2]) and float(r[1]) < float(r[3]) for r in rows)
-    assert set((tmp_path / "block_layers.txt").read_text().split()) == {"M2", "M6"}
+    assert not (tmp_path / "block.tsv").exists() and not (tmp_path / "block_layers.txt").exists()   # two layers: no combined list
+    assert len((tmp_path / "block_M2.tsv").read_text().split("\n")) == 4 and len((tmp_path / "block_M6.tsv").read_text().split("\n")) == 3
+    assert any("span several layers" in n for n in p["notes"])
+    m1 = FIX["hd_turn_b"][1:]
+    E.write_outputs(E.plan(m1, info(m1), block=True), tmp_path / "one")
+    assert (tmp_path / "one/block_layers.txt").read_text().split() == ["M6"] and (tmp_path / "one/block.tsv").exists()
+    E.write_outputs(E.plan(m1, info(m1)), tmp_path / "one")
+    assert not (tmp_path / "one/block.tsv").exists()                    # the stale obstructions of the previous run are gone
     plan_json = json.loads((tmp_path / "plan.json").read_text())
     assert plan_json["schema"] == "opentallas.eol_ripset.v1" and all("why" in r for r in plan_json["markers"])
     E.write_outputs(E.plan(marks, info(marks)), tmp_path / "noblock")
     assert not (tmp_path / "noblock/block.tsv").exists()
+
+
+def test_cli_exit_codes_and_env_flag(tmp_path, monkeypatch):
+    import pytest
+    marks = FIX["hd_turn_b"][1:]
+    (tmp_path / "m.json").write_text(json.dumps(FIX["hd_turn_b"]))
+    (tmp_path / "n.json").write_text(json.dumps(info(marks, clock=("u_ft_t_s1/net5236",))))
+    args = ["plan", str(tmp_path / "m.json"), str(tmp_path / "n.json"), str(tmp_path / "o")]
+    monkeypatch.setenv("ECO_ALLOW_CLOCK", "0")
+    assert E.main(args) == 3                                           # "0" is not allow; nothing to rip -> exit 3
+    monkeypatch.setenv("ECO_ALLOW_CLOCK", "1")
+    assert E.main(args) == 0
+    with pytest.raises(FileNotFoundError):
+        E.main(args + ["--drt-log", str(tmp_path / "missing.log")])
+
+
+def test_hierarchical_clock_name_is_a_clock():
+    assert E.is_clock("u_x/clknet_leaf_3_clk", {}) and not E.is_clock("u_x/net_clkish", {})
