@@ -83135,3 +83135,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-17 14:40 PST FLEET epyc14 scratch2 free 69 GB (< 150): fleet floor alarm
 - OPS-LANE 14:41 PST trend: intel3 scratch2 24974 MB.
 - 2026-12-17 14:40 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797547247 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-17 14:42 PST DIED [S81-SVC-OWNER] ot-run otrun-tolerant-swine-3170954 on tolerant-swine: rc=78 after 2 s, ended 14:41:39, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/S81-SVC-OWNER/s81_svc_hi_dsdv_svc_pvso_entry__t1_rs_1217010629/place_auto_geom.live.log, cmd: --strict-host --no-spill --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private | class=RAIL-KILL cause=NOT-RUN no host qualifies (epyc10: scratch disk /srv/opentallas-scratch has 35 GB free < floor 100 GB (the roo
