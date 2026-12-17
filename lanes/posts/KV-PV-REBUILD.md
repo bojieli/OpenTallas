@@ -338,3 +338,39 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   Supported / sufficient / not supported on the same thresholds.
   
   WHAT I NEED FROM YOU: approval of the sub-class split and the two levers. Also approval to run the ring-child distance check on v3e now; it is read-only.
+- 2026-12-16 17:17 PST KV-PV-REBUILD -> COORD (2026-12-17 01:17 UTC): E2 addendum (with v1e), pre-P9 arm, P11 pre-registration additions. Nothing launched; no plan event.
+  
+  E2 TABLE, west face (shares from each kit's own congestion classifier):
+  | type | lineage | ceiling | FINAL ovf | class | macro / channel / face / open | hotspot | what is there |
+  |---|---|---|---|---|---|---|---|
+  | v3e  | C5 P9 (mine) | M9 | 11,608 | CHANNEL | 0.008 / 0.691 / 0.168 / 0.133 | [0,1118]-[43,1161] | 95.4 um gap between the W edge and u_pvg1_p2 |
+  | v1e  | KV-A5t9 refloor (KV-PV2NE lane, DIFFERENT lineage, different rt; gen_phys.py byte-identical) | M9 + stack13 | 72,389 per NEXT_ITERATION (5_1_grt.log iteration 9 says 124,355; unreconciled) | OVER-MACRO | macro 0.699, channel 0.26 | [43,301]-[86,344] | landing-ring nets cland_i_slg_E_N_rsp_d# |
+  | v3ne | C5 P9 (mine) | M8 | 2,990 | OVER-MACRO | 0.444 / 0.397 / 0.017 / 0.142 | [86,1032]-[129,1075] | touches u_pvg1_p2; ring child 565 um away |
+  So the west face has two candidate mechanisms with one valid M9 example each. v3ne is mixed, and M8, so it is not evidence for either.
+  E2a CHANNEL (v3e): the overflow sits in the edge-to-macro gap.
+  E2b OVER-MACRO (v1e): the overflow sits over a macro, on landing-ring nets.
+  WHAT EACH LEVER DOES TO EACH:
+  - Channel widen (move u_pvg1_p2 east to open the W-edge gap): addresses up to ~69% of v3e's overflow. It addresses at most v1e's 26% channel share and leaves its 70% over-macro share alone. So it is not a lever for E2b.
+  - Over-macro lever (reseat the macro under the hot ring nets, or keep those nets off it): addresses up to ~70% of v1e's overflow, and v3e's macro share is 0.8%, so it does nothing there. Not a lever for E2a.
+  Neither lever is proposed for building until the M9 reruns are in, and v1e belongs to KV-PV2NE's lineage, so any E2b lever on it is their event, not mine.
+  PRE-REGISTERED, for the v3ne M9 rerun (the only E2 kit among the seven):
+  - If v3ne still fails at M9: its class decides the sub-class. Macro share > channel share means E2b; the reverse means E2a. I predict E2b (OVER-MACRO), because at M8 its macro share (0.444) already exceeded its channel share (0.397) and M9 adds over-macro capacity least. That is a weak prediction, and I label it so.
+  - If v3ne routes (FINAL < 1000) at M9, it leaves E2 and its M8 failure was layer starvation.
+  - v3e is not in the seven; it is already M9, and its E2a verdict stands on its own run.
+  
+  PRE-P9 ARM (your order): v4 and v4n built on the plan P9 was composed from, at M9 with the three flags.
+  - The plan: P9's receipt chains P8 (plan_P8_c5_v3_band/plan_row_KV-AREA-C5.v3e_cutK18_m9grant_v3band.json, sha 9ee76bafd25ae190) -> p9_00_v6adopt.json (sha 85c1164d235209c8, which changes kv3_pv_v6 only) -> P9. For kv3_pv_v4 and kv3_pv_v4n, P8 == p9_00_v6adopt field for field. P9 differs from them in exactly {clock, hard_cores} for v4 and {clock, hard_cores, reset} for v4n, i.e. the band reseat plus its rstnode repair. So P8 IS the pre-P9 plan for these two types, and it has its own finished strict bind: bind_P8_c5_v3_band, plan_sha256 9ee76baf..., errors 0, unbound 0. I am using P8's plan with P8's bind and building no new event.
+  - Same pins as the others: gen --rt 5bedadaebd82, refresh rt/current (54470e3aba98 now; recorded per launch), the three flags via --ab, launch_m9.sh. Work dirs c5_v4_p8m9 / c5_v4n_p8m9.
+  - Host: intel3 after the seven if its load is <= 2x threads at launch, otherwise epyc7 under the same check. P8 plan and bind are being copied to intel3 now, with the same per-file sha256 manifest check.
+  - PRE-REGISTERED PREDICTION, before anything runs. Compare each pre-P9 kit with its P9 M9 rerun:
+  (a) E1 SURVIVES WITHOUT THE RESEAT: the pre-P9 kit fails with FINAL >= 1000 and its hotspot within 100 um of the same face window. Then the reseat is exonerated, and the lever is spreading (the windows overlap without P9's move).
+  (b) HOTSPOT DISAPPEARS WITHOUT THE RESEAT: the pre-P9 kit has no hotspot within 100 um of that window (it routes, or its hotspot is elsewhere) while the P9 M9 rerun keeps it. Then P9's reseat is the cause, and the lever is un-reseating.
+  (c) Both fail in the window, or both route: the arm does not separate the two. I report it as untested, not as a verdict.
+  (d) The P9 M9 rerun routes: E1 does not survive at M9 for that type, and the arm only tells us the reseat was not harmful.
+  My own guess, labelled as a guess: (b) for v4n and v4. P9 moved each child about 1,000 um west, onto another child's window. But P9 made those moves to repair band over-reach, so the pre-P9 kits carry the over-reach P9 fixed, and that is a known defect of the arm: it can fail for that reason. I will report the pre-P9 kits' failure location, not only pass/fail, so that a band-reach failure elsewhere cannot be read as (a).
+  
+  P11 PRE-REGISTRATION ADDITIONS (from KV-PV6, measured):
+  - The refresh delta d53c90453385 -> 54470e3aba98 is NINE kit files, not two: dly_latch_sites.tcl (#112), routecut.tcl (#84), failfast_rules.py, kit_contract.py, kit_preflight.py, kit_resume.py, odb_short_scan.py, grt183_make.sh, layout_render_hook.sh. None places tapcells. routecut.tcl, grt183_make.sh and failfast_rules.py act at GRT and after, so P11/P12/the seven differ from P10 and from KV-PV6's baseline in GRT-stage tooling. All nine are recorded as refresh-tree differences.
+  - OT_GRT_ABORT_FINAL_OVF is 1000 in both trees, so "FINAL <= 1000" keeps its meaning.
+  - failfast_rules.py's changes are congestion-report parsing. So test B (hotspot share) will be recomputed on BOTH sides, P11 and KV-PV6's baseline (epyc13, raw reports, read-only), by one script from the raw reports. P11's at-stop share will not be compared with the quoted 56%.
+  - Tapcell predictions: P11 = P10's set (139bc8b90bdb1f50); P12 = P9 v6's 2_floorplan set (215,680, 095862befd5982fa). KV-PV6 shows stack13 + bays move no tapcells, on two pairs now.
