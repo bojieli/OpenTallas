@@ -120,6 +120,8 @@ def check_route_wiring(route, fz):
     resume = route[route.index("if {$resume} {"):route.index("set fh [open $::env(OT_HEI_CELLS) r]")]
     if "ot_fz_load_state" not in resume or "ot_fz_thaw" not in resume or resume.index("ot_fz_thaw") < resume.index("ot_eco_detailed_route"):
         bad.append("the resume path must load the freeze state and thaw after its detail route")
+    if "!$hei_fz && [file exists [file join [file dirname $input] fz_state.tsv]]" not in resume or "comes from a frozen route" not in resume:
+        bad.append("a frozen checkpoint resumed without the switch must be refused (its FIXED wires would leak)")
     for needle, why in (
         ("[ot_fz_crc $raw] ne $::fz_crcF($nm)", "thaw must detect a frozen net the router changed"),
         ("ne $::fz_crc0($nm)} { lappend bad $nm }", "thaw must prove every net carries its input wire byte for byte"),
@@ -142,6 +144,7 @@ def test_route_wiring_mutants_go_red():
     assert check_route_wiring(route.replace("ot_fz_thaw", "list"), fz)                                          # never thaws
     assert check_route_wiring(mutate(route, "if {$hei_fz} { ot_fz_after_grt $out }\n", ""), fz)                # no restore after GRT
     assert check_route_wiring(mutate(route, 'set hei_fz [expr {[info exists ::env(OT_HEI_FREEZE_UNRELATED)] && $::env(OT_HEI_FREEZE_UNRELATED) eq "1"}]', "set hei_fz 1"), fz)  # default on
+    assert check_route_wiring(mutate(route, "!$hei_fz && [file exists", "0 && [file exists"), fz)                    # frozen checkpoint resumed unfrozen
     assert check_route_wiring(route, mutate(fz, "if {[ot_fz_crc $raw] ne $::fz_crcF($nm)} { lappend moved $nm; continue }", ""))
     assert check_route_wiring(route, mutate(fz, "if {$gone} { lappend stale $nm; continue }", ""))
     assert check_route_wiring(route, fz.replace("unrelated wireless nets gained a wire", "x"))

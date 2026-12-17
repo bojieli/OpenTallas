@@ -9,6 +9,9 @@
 #              ripped and routed like a selected net
 #   thaw     = after the route every frozen net gets its ORIGINAL wire-type bytes back; the raw opcode/data stream (crc32 per net) of
 #              every unrelated net must be identical to the input, or the route fails (fail closed)
+# LIMITS: a net is stale only when its wire has an ITERM op naming a pin that is no longer on the net; a pin moved off a net whose wire has
+# no iterm op for it, and a pin moved ONTO an unselected net, are not detected (the old route did not touch such nets either); BTerm moves
+# are not checked.  The input's pre-existing open pins (840 on hd_lep0N_w) forbid a plain pin-set comparison.
 # Needs clk_freeze.tcl procs (ot_clk_wire_ops, ot_clk_wire_tokens, ot_clk_wire_types, ot_clk_encode_wire).
 # Env: OT_HEI_FREEZE_UNRELATED=1 turns the lock on in hold_eco_internal_route.tcl (default off: behaviour unchanged);
 #      OT_HEI_FZ_DIRTY=restore|release (default restore): a frozen net whose wire GlobalRouter::updateDirtyNets destroyed (it destroys
@@ -122,7 +125,7 @@ proc ot_fz_after_grt {out} {
       if {[ot_fz_crc [lindex [ot_fz_scan $n] 0]] ne $::fz_crcF($nm)} { error "OT_FZ FAIL: restored wire of $nm differs from its frozen wire" }
     } else {
       lappend released $nm
-      foreach a {fz_crc0 fz_crcF fz_types} { array unset ::$a $nm }
+      foreach a {fz_crc0 fz_crcF fz_types} { unset -nocomplain ::${a}($nm) }   ;# exact key: array unset would take a net name as a glob
     }
   }
   if {[llength $released] > $cap} { error "OT_FZ FAIL: [llength $released] frozen nets released to the router (cap $cap): [lrange $released 0 19]" }
@@ -162,7 +165,8 @@ proc ot_fz_thaw {} {
       set ops [ot_fz_subst_types [ot_clk_wire_ops $n] $want]
       set wt {}
       foreach t $want { lappend wt [dict get {NONE 0 COVER 32 FIXED 64 ROUTED 96 NOSHIELD 128} $t] }
-      ot_clk_encode_wire $n $ops [ot_clk_wire_tokens $n] [lsort -unique -integer $wt]
+      # same ASCII order as ot_clk_wire_types returns (an integer sort would fail every net that mixes NOSHIELD=128 with another type)
+      ot_clk_encode_wire $n $ops [ot_clk_wire_tokens $n] [lsort -unique $wt]
       incr thawed
     }
     if {[ot_fz_crc [lindex [ot_fz_scan $n] 0]] ne $::fz_crc0($nm)} { lappend bad $nm }

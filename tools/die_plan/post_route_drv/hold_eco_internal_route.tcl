@@ -62,6 +62,9 @@ if {$resume} {
     if {$net eq "NULL" || ![llength [$net getGuides]]} { error "OT_HEI_ROUTE no saved guide for $name" }
   }
   puts "OT_HEI_ROUTE resuming detail route of [llength $resumed_nets] nets from $input"
+  if {!$hei_fz && [file exists [file join [file dirname $input] fz_state.tsv]]} {
+    error "OT_HEI_ROUTE the checkpoint $input comes from a frozen route (fz_state.tsv): resume it with OT_HEI_FREEZE_UNRELATED=1, else its FIXED wires would leak into the routed database"
+  }
   if {$hei_fz} {
     set fz_state [file join [file dirname $input] fz_state.tsv]
     if {![file exists $fz_state]} { error "OT_HEI_ROUTE OT_HEI_FREEZE_UNRELATED=1 but the checkpoint has no fz_state.tsv" }
