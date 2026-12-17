@@ -194902,3 +194902,4 @@ epyc10: oth-ubuntu-1078000-1797502028.scope,oth-ubuntu-843160-1797501627.scope,o
 epyc13: ot-leaf-1217-t72-route.service,s81-t8-armB1_ln11-1217r.service,s81-t8-armC_widen-1217r.service
 epyc14: ok
 intel3: ok
+- 2026-12-17 03:25 PST DIED [DIE-QC-R2] ot-run oth-ubuntu-1561788-1797506714 on ubuntu: rc=10 after 7 s, ended 03:25:16, log /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/emb.log, cmd: --hosts intel2 --mem 12 --threads 4 --disk 1 --dir /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/emb --no-spill -- bash run.sh | class=SETUP cause=command could not start (rc 10)
