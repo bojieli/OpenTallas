@@ -16267,3 +16267,4 @@ Owner returned coordination to Claude. Resume KV-AREA-HUB directly. Other work w
 - h9after_reset2 1689446 drive/h9r1
 - h9r1_markercheck 808728 drive/h9r1
 CODEX: 2026-12-16 23:59 PST resumed four dies. Hub snapshot 48 S81 and 12 KV Stage 1 gaps assigned by family, signoff and integration active. PR180 merged, released pvso t2 effective-layer trial.
+CODEX: 2026-12-17 00:18 PST Stage1 819/878 incl KV v5n (net 813), QC two wrong-die INDEX corrections delivered. T56 i5 signoff intel3 and t36 GRT e8 recovering. PR197 d1fc60d077d passed independent review, PR189 f40373c43ad8 review pending.
