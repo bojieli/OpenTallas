@@ -62,6 +62,19 @@ def test_m10_m11_only_through_the_listed_exception():
     assert S.resolve(EXC11, {})["max_layer"] == "M9"                  # listing the exception never enables it by itself
 
 
+def test_a_cons_kit_cap_is_a_low_stack():
+    with pytest.raises(S.StackCeilingRefused, match="OT_CONS_KIT"):
+        S.resolve({}, {"OT_CONS_KIT": "1"})                                   # default cap M6
+    with pytest.raises(S.StackCeilingRefused, match="OT_CONS_KIT"):
+        S.resolve({}, {"OT_CONS_KIT": "1", "OT_CONS_MAX_LAYER": "M8"})
+    with pytest.raises(S.StackCeilingRefused, match="OT_CONS_KIT"):           # requested M9, applied M7 (clamped to the kit top)
+        S.resolve({}, {"OT_CONS_KIT": "1", "OT_CONS_MAX_LAYER": "M9"}, cons_signal_max="M7")
+    assert S.resolve({}, {"OT_CONS_KIT": "1", "OT_CONS_MAX_LAYER": "M9"})["low_stack_reason"] is None
+    assert S.resolve({}, {"OT_CONS_KIT": "0"})["low_stack_reason"] is None
+    r = S.resolve({}, dict(LOW, OT_CONS_KIT="1"))
+    assert r["wanted"] is True and r["cons_cap"] == "M6" and r["low_stack_reason"] == LOW["OT_ALLOW_LOW_STACK_REASON"]
+
+
 def test_no_block_signal_on_m12_even_with_the_exception():
     with pytest.raises(S.StackCeilingRefused, match="M12 or above"):
         S.resolve({"stack_exception": {"max": "M11", "reason": "x"}}, {"OT_GEN_STACK13_MAX": "M12"})

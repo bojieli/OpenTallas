@@ -15,15 +15,12 @@ import gen_phys  # noqa: E402
 import schema  # noqa: E402
 
 TINY = json.loads((HERE / "examples" / "tiny_plan.json").read_text())
-CONS_KEYS = ("OT_CONS_KIT", "OT_CONS_UTIL", "OT_CONS_MAX_LAYER", "OT_CONS_PIN_LAYER_ADJ", "OT_MIDFLOP_RE")
+CONS_KEYS = ("OT_GEN_STACK13", "OT_ALLOW_LOW_STACK", "OT_ALLOW_LOW_STACK_REASON", "OT_CONS_KIT", "OT_CONS_UTIL", "OT_CONS_MAX_LAYER", "OT_CONS_PIN_LAYER_ADJ", "OT_MIDFLOP_RE")
 
 
-@pytest.fixture(autouse=True)
-def _low_stack_fixture(monkeypatch):
-    """LAYER-DEFAULT 12-17: the default kit is M9 + stack13; this file tests a non-stack13 kit feature, so it pins the documented low-stack override"""
-    monkeypatch.setenv("OT_GEN_STACK13", "0")
-    monkeypatch.setenv("OT_ALLOW_LOW_STACK", "1")
-    monkeypatch.setenv("OT_ALLOW_LOW_STACK_REASON", "test fixture: kit feature independent of stack13")
+# the documented low-stack override (stack13.resolve): a cons kit caps signals below M9, so it needs it; OT_GEN_STACK13=0 keeps the legacy
+# non-stack13 config.mk these feature tests were written against
+OLD = dict(OT_GEN_STACK13="0", OT_ALLOW_LOW_STACK="1", OT_ALLOW_LOW_STACK_REASON="test: cons kit feature, no stack13")
 
 
 @pytest.fixture(autouse=True)
@@ -65,8 +62,8 @@ def test_off_by_default_byte_identical():
 
 def test_caps_apply_and_pin_floor_holds():
     with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
-        base, cons = _cfg(_kit(a)), None
-        kd = _kit(b, OT_CONS_KIT="1")
+        base, cons = _cfg(_kit(a, **OLD)), None
+        kd = _kit(b, OT_CONS_KIT="1", **OLD)
         cons = _cfg(kd)
         top = schema.Plan(copy.deepcopy(TINY)).type_top_layer("src")
         assert base["MAX_ROUTING_LAYER"] == top and base["PLACE_DENSITY"] == "0.5"
@@ -96,9 +93,9 @@ def test_caps_apply_and_pin_floor_holds():
 
 def test_midflop_hook_opt_in():
     with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
-        off = _kit(a, OT_CONS_KIT="1")
+        off = _kit(a, OT_CONS_KIT="1", **OLD)
         assert "POST_GLOBAL_PLACE_TCL" not in _cfg(off) and not (off / "cons_midflop.tcl").exists()
-        kd = _kit(b, OT_CONS_KIT="1", OT_MIDFLOP_RE="u_u_xh[0-9].n_d")
+        kd = _kit(b, OT_CONS_KIT="1", OT_MIDFLOP_RE="u_u_xh[0-9].n_d", **OLD)
         c = _cfg(kd)
         assert c["POST_GLOBAL_PLACE_TCL"] == "/work/cons_midflop.tcl" and c["OT_MIDFLOP_RE"] == "u_u_xh[0-9].n_d"
         assert (kd / "cons_midflop.tcl").is_file()
@@ -106,7 +103,7 @@ def test_midflop_hook_opt_in():
 
 def test_density_cap_is_min_and_layer_override():
     with tempfile.TemporaryDirectory() as a:
-        c = _cfg(_kit(a, util=0.3, OT_CONS_KIT="1", OT_CONS_UTIL="0.4", OT_CONS_MAX_LAYER="M5"))
+        c = _cfg(_kit(a, util=0.3, OT_CONS_KIT="1", OT_CONS_UTIL="0.4", OT_CONS_MAX_LAYER="M5", **OLD))
         assert c["PLACE_DENSITY"] == "0.3"          # min(kit, cap): never raised
         assert c["OT_CONS_SIGNAL_MAX"] == "M5"
 
@@ -187,3 +184,40 @@ def test_over_macro_layers_stay_signal_layers(tmp_path):
                                   ["/work/macros/lane.lef"])
     assert "export MAX_ROUTING_LAYER = M7" in c and "export OT_CONS_SIGNAL_MAX = M7" in c
     assert rec["signal_max_layer"]["pin_access_layers"] == []
+
+
+def test_a_cons_kit_with_the_default_stack_is_refused():
+    """LAYER-DEFAULT 12-17: OT_CONS_KIT=1 caps signals at M6 (cons_grt_pre.tcl): a low stack, refused without the documented override"""
+    from stack13 import StackCeilingRefused
+    with tempfile.TemporaryDirectory() as a:
+        with pytest.raises(StackCeilingRefused, match="OT_CONS_KIT"):
+            _kit(a, OT_CONS_KIT="1")
+    with tempfile.TemporaryDirectory() as a:
+        with pytest.raises(StackCeilingRefused, match="OT_CONS_KIT"):
+            _kit(a, OT_CONS_KIT="1", OT_ALLOW_LOW_STACK="1")
+
+
+def test_a_cons_kit_with_the_override_records_the_effective_signal_ceiling():
+    """the receipt must not say M9 while cons_grt_pre.tcl caps the signals at M6: stack_ceiling.json names the effective signal ceiling"""
+    with tempfile.TemporaryDirectory() as a:
+        kd = _kit(a, OT_CONS_KIT="1", OT_ALLOW_LOW_STACK="1", OT_ALLOW_LOW_STACK_REASON="cons re-kit of a congested row")
+        rec = json.loads((kd / "stack_ceiling.json").read_text())
+        cons = json.loads((kd / "cons_kit.json").read_text())
+        sig = cons["signal_max_layer"]["signal_max"]
+        assert f"export OT_CONS_SIGNAL_MAX = {sig}" in (kd / "config.mk").read_text()
+        assert rec["effective_signal_max"] == sig and sig != "M9", rec
+        assert rec["cons_kit"] is True and rec["low_stack_reason"] == "cons re-kit of a congested row"
+        assert any("OT_CONS_KIT" in w for w in rec["asked_low"]), rec
+
+
+def test_a_cons_kit_is_judged_on_the_cap_cons_applied_not_the_one_requested():
+    """OT_CONS_MAX_LAYER=M9 on a type whose pre-stack13 kit top is M7 is clamped to M7 by cons_kit_apply (the cap only lowers): that is a low
+    stack, refused without the override, and the receipt names M7 (never M9)"""
+    from stack13 import StackCeilingRefused
+    with tempfile.TemporaryDirectory() as a:
+        with pytest.raises(StackCeilingRefused, match="caps signals at M7"):
+            _kit(a, OT_CONS_KIT="1", OT_CONS_MAX_LAYER="M9")
+    with tempfile.TemporaryDirectory() as a:
+        kd = _kit(a, OT_CONS_KIT="1", OT_CONS_MAX_LAYER="M9", OT_ALLOW_LOW_STACK="1", OT_ALLOW_LOW_STACK_REASON="fixture")
+        rec = json.loads((kd / "stack_ceiling.json").read_text())
+        assert rec["effective_signal_max"] == "M7" and rec["max_layer"] == "M9" and rec["cons_kit"] is True

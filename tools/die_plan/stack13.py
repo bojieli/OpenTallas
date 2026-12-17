@@ -470,6 +470,7 @@ def pg_v4_bar(pdn):
 LOW_STACK_ENV = "OT_ALLOW_LOW_STACK"                 # =1 together with a reason: the documented override of the M9 default (no tool sets it)
 LOW_STACK_REASON_ENV = "OT_ALLOW_LOW_STACK_REASON"
 CEILING_RECEIPT = "stack_ceiling.json"
+CONS_DEFAULT_CAP = "M6"                              # gen_phys.CONS_KIT_MAX_LAYER
 
 
 class StackCeilingRefused(ValueError):
@@ -481,7 +482,7 @@ def _layer_n(name):
     return int(m[1]) if m else 0
 
 
-def resolve(layer_budget, env, plan_known=True):
+def resolve(layer_budget, env, plan_known=True, cons_signal_max=None):
     """LAYER-DEFAULT 12-17 (OWNER rule: the default routing stack is M1-M9, M1-M8 is never attempted, the only exception is M1-M11).
     -> dict(wanted, max_layer, low_stack_reason, exception, asked).  No flag and no plan key = stack13 with MAX_ROUTING_LAYER M9.
       - env OT_GEN_STACK13 = 0, OT_GEN_STACK13_MAX below M9, or plan layer_budget.stack_layers other than 13 (when set): a LOW stack.
@@ -489,6 +490,7 @@ def resolve(layer_budget, env, plan_known=True):
         as low_stack_reason for the kit receipt.  OT_GEN_STACK13 = 0 / stack_layers != 13 under the override = no stack13 patch (wanted False).
       - OT_GEN_STACK13_MAX = M10 / M11: only when the plan lists layer_budget.stack_exception = {"max": that layer, "reason": non-blank}.
         Listing the exception alone never raises the default.
+    cons_signal_max: the signal ceiling cons_kit_apply applied (cons_kit.json), judged instead of the requested OT_CONS_MAX_LAYER.
     plan_known=False: the plan's stack_exception is not at hand (a preflight on the env alone): M10 / M11 pass here and are judged where the plan is.
     NOTE: M9 is a VERTICAL layer: lifting the cap from M7/M8 to M9 adds vertical capacity only (horizontal overflow needs wider channels /
     a different placement)."""
@@ -508,7 +510,15 @@ def resolve(layer_budget, env, plan_known=True):
     exc = lb.get("stack_exception")
     if exc is not None and not (isinstance(exc, dict) and exc.get("max") in ("M10", "M11") and str(exc.get("reason") or "").strip()):
         raise StackCeilingRefused(f"stack13: layer_budget.stack_exception must be {{\"max\": \"M10\"|\"M11\", \"reason\": <text>}}, got {exc!r}")
-    asked = [w for w, hit in (("OT_GEN_STACK13=0", off), (f"OT_GEN_STACK13_MAX={mx}", n < 9), (f"plan layer_budget.stack_layers={sl}", plan_low)) if hit]
+    cons_cap = None                                      # OT_CONS_KIT=1 caps the SIGNALS at OT_CONS_MAX_LAYER (default M6): cons_grt_pre.tcl, OT_CONS_SIGNAL_MAX
+    if str(env.get("OT_CONS_KIT", "")).strip() == "1":
+        cons_cap = str(env.get("OT_CONS_MAX_LAYER") or "").strip() or CONS_DEFAULT_CAP
+        if not _layer_n(cons_cap):
+            raise StackCeilingRefused(f"stack13: OT_CONS_MAX_LAYER {cons_cap!r} is not a layer name M<n>")
+        if cons_signal_max:                              # gen_phys: the cap cons_kit_apply really applied (it clamps to the pre-stack13 kit top and floors at the pins)
+            cons_cap = str(cons_signal_max)
+    asked = [w for w, hit in (("OT_GEN_STACK13=0", off), (f"OT_GEN_STACK13_MAX={mx}", n < 9), (f"plan layer_budget.stack_layers={sl}", plan_low),
+                              (f"OT_CONS_KIT=1 caps signals at {cons_cap}", bool(cons_cap) and _layer_n(cons_cap) < 9)) if hit]
     low_reason = None
     if asked:
         reason = str(env.get(LOW_STACK_REASON_ENV, "")).strip()
@@ -522,7 +532,8 @@ def resolve(layer_budget, env, plan_known=True):
     if n >= 10 and plan_known and not (isinstance(exc, dict) and exc.get("max") == mx):
         raise StackCeilingRefused(f"stack13: OT_GEN_STACK13_MAX={mx} needs the plan's listed exception layer_budget.stack_exception = "
                                   f"{{\"max\": \"{mx}\", \"reason\": ...}} (M1-M11 is the only exception to M1-M9)")
-    return dict(wanted=not (off or plan_low), max_layer=mx, low_stack_reason=low_reason, exception=exc if n >= 10 else None, asked=asked)
+    return dict(wanted=not (off or plan_low), max_layer=mx, low_stack_reason=low_reason, exception=exc if n >= 10 else None, asked=asked,
+                cons_cap=cons_cap)
 
 
 def wanted(layer_budget, env):
@@ -531,10 +542,23 @@ def wanted(layer_budget, env):
 
 
 def write_ceiling_receipt(kit, res, via):
-    """KIT/stack_ceiling.json: the routing ceiling this kit was generated with and, for a low stack, the override reason"""
-    rec = dict(max_layer=res["max_layer"] if res["wanted"] else None, stack13=bool(res["wanted"]), low_stack_reason=res["low_stack_reason"],
-               exception=res["exception"], asked_low=res["asked"], via=via, rule="default routing stack M1-M9; M1-M11 only as a listed exception")
-    Path(kit, CEILING_RECEIPT).write_text(json.dumps(rec, indent=1) + "\n")
+    """KIT/stack_ceiling.json: the routing ceiling this kit was generated with and, for a low stack, the override reason.  max_layer = config.mk's
+    MAX_ROUTING_LAYER the stack13 patch sets; effective_signal_max = the highest layer a SIGNAL may use: below max_layer for a cons kit
+    (cons_kit.json signal_max, the OT_CONS_SIGNAL_MAX that cons_grt_pre.tcl enforces), None when no stack13 patch applies (the receipt then claims no ceiling)."""
+    kit = Path(kit)
+    eff = res["max_layer"] if res["wanted"] else None
+    if res.get("cons_cap"):
+        cons = res["cons_cap"]                           # the requested cap, until cons_kit.json (written by gen_phys) says what was applied
+        if (kit / "cons_kit.json").is_file():
+            try:
+                cons = json.loads((kit / "cons_kit.json").read_text())["signal_max_layer"]["signal_max"]
+            except (OSError, ValueError, KeyError) as exc:
+                raise ValueError(f"stack13: {kit}/cons_kit.json unreadable ({exc}): the cons signal ceiling cannot be recorded") from exc
+        eff = cons if eff is None or _layer_n(cons) < _layer_n(eff) else eff
+    rec = dict(max_layer=res["max_layer"] if res["wanted"] else None, effective_signal_max=eff, cons_kit=bool(res.get("cons_cap")),
+               stack13=bool(res["wanted"]), low_stack_reason=res["low_stack_reason"], exception=res["exception"], asked_low=res["asked"], via=via,
+               rule="default routing stack M1-M9; M1-M11 only as a listed exception")
+    (kit / CEILING_RECEIPT).write_text(json.dumps(rec, indent=1) + "\n")
     return rec
 
 
