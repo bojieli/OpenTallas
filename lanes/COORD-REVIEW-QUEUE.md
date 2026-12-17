@@ -187368,3 +187368,13 @@ the kit. Consequences:
 - Who made the edit and why is not recorded anywhere I found; the kit belongs to S81-SVC-DSDV-LANE's tree.
   Reported here, not chased.
 - 2026-12-16 19:09 PST 18:05 hourly: signed any plan 641 | current 506 (was 641/506 at 17:05; +0/+0). Types signed: S81 71 + 47t HEAD 5 + 24t QC 69 + 107t KV 83 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:7,s81:4, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
+- 2026-12-16 19:09 PST FLEET HOSTS TABLE 2026-12-16 19:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 446 / 1007 | 1273 | 80.78 / 96 | ? / ? | -
+  epyc8 | 779 / 1007 | 92 | 38.36 / 96 | ? / ? | -
+  epyc9 | 588 / 1007 | 64 | 53.91 / 96 | ? / ? | -
+  epyc10 | 816 / 1007 | 314 | 26.57 / 96 | ? / ? | -
+  epyc13 | 812 / 1007 | 443 | 7.75 / 96 | ? / ? | -
+  epyc14 | 920 / 1007 | 107 | 4.02 / 96 | ? / ? | -
+  intel3 | 751 / 1007 | 497 | 78.80 / 112 | ? / ? | -
+  intel2 | 928 / 1007 | 411 | 11.08 / 112 | ? / ? | -
