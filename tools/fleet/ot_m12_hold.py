@@ -165,23 +165,134 @@ def judge(text, path, allowed, probe=False, where="", env=None):
 RUNNER = re.compile(r"^run_kit\w*\.sh$")
 ROUTE_STEP_TOOL = re.compile(r"^(?:stage1_(?:fast|resume)\w*\.py|run_route\w*\.(?:sh|py))$")
 OPT_RUNNER = re.compile(r"^--?[\w-]*runner[\w-]*$", re.I)            # `--runner PATH`: an option that names a runner for another tool
-# COORD ruling 12-17 (R79 S1): stage-2 ECO / sign-off repair of an ALREADY-ROUTED counted kit repairs a counted record on the kit's own stack and is not a fresh M8
-# route: it is admitted by the low-stack hold.  EXPLICIT allow-list, derived from the sweep of the entry points that repair a routed database; nothing else is exempt.
-#   entry tools (exact script basenames, run as a script: not `--runner X`, not `X.bak`, not `my_X`):
+# COORD ruling 12-17 (R79 S1) + round 5: stage-2 ECO / sign-off repair of an ALREADY-ROUTED counted kit repairs a counted record on the kit's own stack and is not a fresh
+# M8 route.  The exemption is by the EXECUTABLE that is run (argv[0] after env / wrappers / `bash -c` / interpreter are resolved), never by a word anywhere in the command:
+# a command is judged simple command by simple command, and every route-class command in a chain is held whatever ECO name sits next to it.  An allow-listed ECO
+# executable starts no route itself (it starts its own docker job through ot-run, which is judged on its own command), so its arguments are data, not runners.
 ECO_ENTRY_TOOLS = frozenset({"eco_loop.py", "hold_eco_internal_run.py", "capskew_eco_run.py", "eco2.py", "eco2_run.sh", "stage2_close.py", "pg_connectivity.py", "hold_eco.sh"})
-#   unit / container names (full match): prd-s2eco-<name>-<pid> (hold_eco_internal_run.eco_container), so_<pid>_ff_<tag> / so_<pid>_pg_<tag> (sign-off containers)
-ECO_UNIT_NAMES = (re.compile(r"^prd-s2eco-[A-Za-z0-9_.-]+-[0-9]+$"), re.compile(r"^so_[0-9]+_(?:ff|pg)_[A-Za-z0-9_.-]+$"))
+# container names (prd-s2eco-<name>-<pid>, so_<pid>_ff_<tag>, so_<pid>_pg_<tag>) are DATA: a name is chosen by whoever launches, so it exempts nothing
 NON_ROUTE_GOALS = {"synth", "floorplan", "place", "geom", "cts"}   # everything else (route, grt, finish, a typo, no goal at all) is a routing goal
 ASAP7_DEFAULT_TOP = 7                     # MAX_ROUTING_LAYER unset: the ORFS asap7 platform default (kitless.py: "DRT defaulted to M7")
-_SEP = {";", "&&", "||", "|", "&"}
+SHELLS = frozenset({"bash", "sh", "dash", "zsh", "ksh"})
+INTERPRETER = re.compile(r"^(?:python[0-9.]*|perl|ruby|node)$")
+WRAPPERS = frozenset({"env", "sudo", "nohup", "exec", "command", "time", "setsid", "nice", "ionice", "stdbuf", "timeout", "chrt", "taskset", "unbuffer", "flock"})
+RESERVED = frozenset({"{", "}", "!", "if", "then", "else", "elif", "do", "while", "until"})
+DATA_ONLY = frozenset({"echo", "printf", "true", ":", "cd", "export", "sleep"})       # print / no-op words: their arguments start nothing
+ENV_ASSIGN = re.compile(r"^[A-Za-z_]\w*=")
+REDIR_OP = r"[0-9]*(?:>>|>&|<&|&>|>|<)"
+REDIR = re.compile("^" + REDIR_OP)
+MAKE_ROUTE_TARGET = re.compile(r"(?:^|[_-])(?:grt|route|finish)(?:$|[_-])")
 
 
-def _tokens(cmd):
-    """the command words, shell separators split off and quotes stripped (a `bash -c "a b; c"` payload is read like the words of the command)"""
-    s = " ".join(map(str, cmd))
-    for sep in (";", "&&", "||", "|"):
-        s = s.replace(sep, " %s " % sep)
-    return [t.strip("'\"()") for t in s.split() if t.strip("'\"()")]
+def _scan(s, i, close):
+    """-> (simple commands, index after the scanned text).  A small shell word scanner: quotes, backslashes, `#` comments (only at the start of a word, outside
+    quotes), the separators ; & | ( ) and newline, and every command substitution (also inside double quotes), whose commands are returned too"""
+    cmds, words, n = [], [], len(s)
+    cur = None
+
+    def word_end():
+        nonlocal cur
+        if cur is not None:
+            words.append(cur)
+            cur = None
+
+    def cmd_end():
+        word_end()
+        if words:
+            cmds.append(list(words))
+            words.clear()
+
+    while i < n:
+        c = s[i]
+        if close and c == close:
+            cmd_end()
+            return cmds, i + 1
+        if c in " \t":
+            word_end()
+            i += 1
+        elif c in "\n;&|()":
+            cmd_end()
+            i += 1
+        elif c == "#" and cur is None:
+            j = s.find("\n", i)
+            i = n if j < 0 else j
+        elif c == "\\":
+            if i + 1 < n and s[i + 1] != "\n":
+                cur = (cur or "") + s[i + 1]
+            i += 2
+        elif c == "'":
+            j = s.find("'", i + 1)
+            j = n if j < 0 else j
+            cur = (cur or "") + s[i + 1:j]
+            i = j + 1
+        elif c == '"':
+            i += 1
+            cur = cur or ""
+            while i < n and s[i] != '"':
+                if s[i] == "\\" and i + 1 < n:
+                    cur += s[i + 1]
+                    i += 2
+                elif s[i] == "$" and s[i + 1:i + 2] == "(":
+                    sub, i = _scan(s, i + 2, ")")
+                    cmds.extend(sub)
+                    cur += "SUBST"
+                elif s[i] == "`":
+                    j = s.find("`", i + 1)
+                    j = n if j < 0 else j
+                    cmds.extend(_scan(s[i + 1:j], 0, None)[0])
+                    cur += "SUBST"
+                    i = j + 1
+                else:
+                    cur += s[i]
+                    i += 1
+            i += 1
+        elif c == "`":
+            j = s.find("`", i + 1)
+            j = n if j < 0 else j
+            cmds.extend(_scan(s[i + 1:j], 0, None)[0])
+            cur = (cur or "") + "SUBST"
+            i = j + 1
+        else:
+            cur = (cur or "") + c
+            i += 1
+    cmd_end()
+    return cmds, i
+
+
+def simple_commands(cmd):
+    """-> every simple command (a list of words) of an argv or of a shell string: compound commands, pipelines, subshells and command substitutions are split;
+    comments, quotes and redirections are removed.  Text that follows a `#` is not a command; `route ; run_kit.sh X route` is two commands"""
+    s = cmd if isinstance(cmd, str) else " ".join(shlex.quote(str(t)) for t in cmd)
+    out = []
+    for words in _scan(s, 0, None)[0]:
+        w, skip = [], False
+        for t in words:
+            if skip:
+                skip = False
+            elif REDIR.match(t):
+                skip = bool(re.fullmatch(REDIR_OP, t))
+            else:
+                w.append(t)
+        while w and w[0] in RESERVED:
+            w.pop(0)
+        if w:
+            out.append(w)
+    return out
+
+
+def _exec_of(argv):
+    """-> argv from the executable word on: leading NAME=value words, and the wrappers env / sudo / nohup / timeout N / nice -n N ..., are skipped"""
+    a = list(argv)
+    for _ in range(12):
+        while a and ENV_ASSIGN.match(a[0]):
+            a.pop(0)
+        if a and os.path.basename(a[0]) in WRAPPERS:
+            a.pop(0)
+            while a and (a[0].startswith("-") or ENV_ASSIGN.match(a[0]) or re.fullmatch(r"[0-9.]+[smhd]?", a[0])):
+                a.pop(0)
+            continue
+        break
+    return a
 
 
 def _goal_words(args, positional_goal):
@@ -197,25 +308,84 @@ def _goal_words(args, positional_goal):
     return [w.strip().lower() for w in words]
 
 
+def _runner_run(args):
+    pos = [x for x in args if not x.startswith("-") and "=" not in x]
+    goals = _goal_words(args, pos[1] if len(pos) > 1 else None)
+    return pos[0] if pos else None, any(g not in NON_ROUTE_GOALS for g in goals)
+
+
+def _make_run(a):
+    kit, tgt, i = None, [], 1
+    while i < len(a):
+        t = a[i]
+        if t in ("-C", "--directory") and i + 1 < len(a):
+            kit, i = a[i + 1], i + 2
+            continue
+        if t.startswith("--directory="):
+            kit = t.split("=", 1)[1]
+        elif t.startswith("-C") and len(t) > 2:
+            kit = t[2:]
+        elif not t.startswith("-") and "=" not in t:
+            tgt.append(t.lower())
+        i += 1
+    return (kit, True) if any(t in ("grt", "route", "finish") or MAKE_ROUTE_TARGET.search(t) for t in tgt) else None
+
+
+def _classify(argv, out, depth=0):
+    """append (kit or None, routes) for every route-class command in this simple command.  The executable decides: a run_kit*.sh runner (goal judged), a
+    stage1_resume / stage1_fast / run_route step (always routing), `make` on a route target, a shell -c payload / script (recursed), an allow-listed ECO executable
+    (arguments are data), echo / printf and friends (data).  Any other executable (docker, ssh, python -c, ot-run ...) is opaque: every runner or route step it
+    names as an argument, and every argument that is itself a command string, counts, so nothing is admitted for what it merely does not look like"""
+    a = _exec_of(argv)
+    if not a:
+        return
+    if depth > 6:
+        out.append((None, True))                         # nested too deep to read: fail closed
+        return
+    exe = os.path.basename(a[0])
+    if exe in SHELLS or INTERPRETER.match(exe):
+        opts, i = [], 1
+        while i < len(a) and a[i].startswith("-"):
+            opts.append(a[i])
+            i += 1
+        if exe in SHELLS and any(re.fullmatch(r"-[a-zA-Z]*c[a-zA-Z]*", o) for o in opts) and i < len(a):
+            for sub in simple_commands(a[i]):
+                _classify(sub, out, depth + 1)
+            return
+        if not any(o in ("-c", "-e", "-m") or o.startswith("-c") for o in opts):
+            if i < len(a):
+                _classify(a[i:], out, depth + 1)         # a script: judged as the executable it is
+            return
+        # inline code (python -c ...): opaque, the loop below reads every argument
+    elif RUNNER.match(exe):
+        out.append(_runner_run(a[1:]))
+        return
+    elif ROUTE_STEP_TOOL.match(exe):
+        out.append((next((x for x in a[1:] if x.startswith("/")), None), True))
+        return
+    elif exe == "make":
+        r = _make_run(a)
+        if r:
+            out.append(r)
+        return
+    elif exe in ECO_ENTRY_TOOLS or exe in DATA_ONLY:
+        return
+    for i, t in enumerate(a[1:], 1):                      # opaque executable: look at every argument
+        base = os.path.basename(t)
+        if (RUNNER.match(base) or ROUTE_STEP_TOOL.match(base)) and not OPT_RUNNER.match(a[i - 1]):
+            _classify(a[i:], out, depth + 1)
+        elif re.search(r"[\s;&|`$]", t):
+            for sub in simple_commands(t):
+                _classify(sub, out, depth + 1)
+
+
 def route_runs(cmd):
     """-> [(kit or None, routes)] for every runner the command names: run_kit*.sh KIT [GOAL] [MEM] [CPUS] (a missing goal is route, the runner's own
-    default; case-insensitive; GOAL= / --goal= / --goal forms count), stage1_resume / stage1_fast / run_route steps (always routing)"""
-    toks = _tokens(cmd)
+    default; case-insensitive; GOAL= / --goal= / --goal forms count), stage1_resume / stage1_fast / run_route steps (always routing), make on a route target.
+    The command is split into simple commands first and each is judged by its executable (see _classify)"""
     out = []
-    for i, t in enumerate(toks):
-        base = os.path.basename(t)
-        if RUNNER.match(base) and not (i and OPT_RUNNER.match(toks[i - 1])):      # `--runner PATH` names a runner for another tool, it does not start one
-            args = []
-            for a_ in toks[i + 1:]:
-                if a_ in _SEP:
-                    break
-                args.append(a_)
-            pos = [x for x in args if not x.startswith("-") and "=" not in x]
-            goals = _goal_words(args, pos[1] if len(pos) > 1 else None)
-            out.append((pos[0] if pos else None, any(g not in NON_ROUTE_GOALS for g in goals)))
-        elif ROUTE_STEP_TOOL.match(base) and not (i and OPT_RUNNER.match(toks[i - 1])):
-            kit = next((a_ for a_ in toks[i + 1:] if a_ not in _SEP and a_.startswith("/")), None)
-            out.append((kit, True))
+    for sc in simple_commands(cmd):
+        _classify(sc, out)
     return out
 
 
@@ -258,7 +428,8 @@ def low_stack_reason(path, where="", env=None, run=subprocess.run):
         except (OSError, subprocess.SubprocessError):
             return ""
     try:
-        return str(json.loads(text).get("low_stack_reason") or "").strip() if text.strip() else ""
+        r = json.loads(text).get("low_stack_reason") if text.strip() else None
+        return r.strip() if isinstance(r, str) else ""      # a corrupt receipt (not JSON, not an object, a non-string reason) is no recorded reason
     except (ValueError, AttributeError):
         return ""
 
@@ -281,42 +452,6 @@ def judge_low(text, path, where="", env=None, run=subprocess.run):
             % (eff, "M%d" % mx if mx else "unset (platform default M%d)" % ASAP7_DEFAULT_TOP, "M%d" % cs if cs else "unset", HOW_TO, path))
 
 
-def fresh_restart_step(cmd):
-    """True when the command runs stage1_resume / stage1_fast / run_route: a fresh route restart, never exempt (COORD ruling 12-17), whatever else it names"""
-    toks = _tokens(cmd)
-    return any(ROUTE_STEP_TOOL.match(os.path.basename(t)) and not (i and OPT_RUNNER.match(toks[i - 1])) for i, t in enumerate(toks))
-
-
-def eco_entry(cmd):
-    """-> the ECO allow-list entry the command is (a tool basename or a unit name), or ''.  A tool counts only as the script that is run (the word before it is
-    not an option, so `eco_loop.py --runner X` style references and `--kit eco_loop.py` do not); a unit name counts only as a whole word that fully matches"""
-    toks = _tokens(cmd)
-    for i, t in enumerate(toks):
-        if os.path.basename(t) in ECO_ENTRY_TOOLS and not (i and toks[i - 1].startswith("-") and not toks[i - 1].startswith("-I")):
-            return os.path.basename(t)
-        if any(r.match(t) for r in ECO_UNIT_NAMES):
-            return t
-    return ""
-
-
-def routed_database(path, where="", run=subprocess.run):
-    """True when the kit already holds a routed database (run/results/asap7/*/base/6_final.odb or 5_2_route.odb): an ECO repairs it, a fresh route does not exist yet.
-    Read where the config was read (here, else over ssh on that host)"""
-    pats = ("run/results/asap7/*/base/6_final.odb", "run/results/asap7/*/base/5_2_route.odb")
-    if where == "local":
-        return any(glob.glob(os.path.join(glob.escape(path), p_)) for p_ in pats)
-    if where:
-        try:
-            q = shlex.quote(path)
-            r = run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", where,
-                     "for f in %s; do ls $f >/dev/null 2>&1 && echo ROUTED; done; true" % " ".join(q + "/" + p_ for p_ in pats)],
-                    capture_output=True, text=True, timeout=20)
-            return "ROUTED" in (r.stdout or "")
-        except (OSError, subprocess.SubprocessError):
-            return False
-    return False
-
-
 def low_refusal(d, cmd, hosts=(), run=subprocess.run, env=None):
     """-> why this ROUTING command is not admitted for the ceiling of its kit(s), or ''.  A routing command whose kit cannot be read (no config.mk here, on
     none of the named hosts, no kit directory at all) is REFUSED (HOLD-UNREADABLE), never admitted.  There is no exemption (die lanes included)."""
@@ -324,7 +459,6 @@ def low_refusal(d, cmd, hosts=(), run=subprocess.run, env=None):
     if not any(r for _, r in runs):
         return ""
     env = os.environ if env is None else env
-    eco = "" if fresh_restart_step(cmd) else eco_entry(cmd)
     kits = list(dict.fromkeys(k for k in [d] + [k for k, _ in runs] if k))
     seen, judged = [], 0
     for k in kits:
@@ -334,8 +468,6 @@ def low_refusal(d, cmd, hosts=(), run=subprocess.run, env=None):
             continue
         judged += 1
         why = judge_low(text, k, where, env, run)
-        if why and eco and routed_database(k, where, run):
-            continue                      # an allow-listed ECO entry on a kit whose routed database exists (COORD ruling 12-17): admitted
         if why:
             return why
     if not judged:
