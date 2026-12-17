@@ -490,3 +490,20 @@ All on epyc7. Launch tree: KV-HUBC/hubWi_qnorth2/rt_tools_launch/tree@2974fe01fe
   - Rerun from epyc7 with intel3's IP as the destination: unit kvhubc-c5-replicate-intel3 on epyc7, Nice 19 / IO idle, `--floor-gb 150`, started 01:03 UTC epyc7 clock. 70.7 GB, 327,815 files (epyc7's tree count; the epyc13 receipt said 327,638).
   - After it: a full sha256 manifest on both sides, then the private tree, then the spec pinned to d53c90453385 with the 3 stack13 flags, then run-item on intel3.
   - The empty partial dir from the failed try (intel3 .../view/tree.replicating-1135663) is to be ot-deleted after its 15 min window.
+
+## 2026-12-16 18:30 PST KV-HUBC: C5 tree on intel3 VERIFIED; hub_C 4320 M9 arm launched on intel3
+
+- **Copy:** ot-tree-replicate --floor-gb 150 epyc7 -> intel3 (by IP), unit kvhubc-c5-replicate-intel3 on epyc7 at Nice 19 / IO idle. 70.7 GB in 4,759 s; the tool spot-verified 200 files. Final path: intel3 .../KV-AREA/hgiland/c5land/varF8/out/view/tree (receipt view/tree.replica.json).
+- **Full manifest, both sides** (sha256 of every file, sorted relative paths, LC_ALL=C): `FILES 327803 MANIFEST_SHA fbb3585752c271d680ef5512026aa38532706d9677b83b2a5c0e45d607c18c1b`. Identical on epyc7 (02:25:20 UTC) and intel3 (02:25:44 UTC).
+- **Seal on intel3:** .fork.json ca8f8173fc50b807, .src-manifest.sha256 2ba379ab2e755072, C5 plan 8357b39a47656d5b.
+- The empty leftover tree.replicating-1135663 was ot-deleted.
+- KV-PV-REBUILD has the verify line and is launching its 7 kv3_pv M9 relaunches on that tree, read-only. One copy, shared.
+- **My private tree on intel3:** KV-HUBC/hubC_4320/tree (cp -al, dirs read-only except plan_of_record). New files only (854ef6d4, d933236c, the relocated receipt); **0 tree files changed**. Unit oth-ubuntu-3610307-1797474367.
+  - Bind output copied from epyc7; file manifest 0682b16c identical. Lease KV-HUBC/.ot-keep-until +7 d; holder entry paths.d/kvhubc.txt.
+- **Spec:** private_specs/KV-HUBC/qwen_kvsys_kv3_hub_C_1216182717, host intel3, goal route, `--ab OT_GEN_STACK13=1 --ab OT_GEN_STACK13_MAX=M9 --ab OT_GEN_DIE_BAYS=1`, --why recorded.
+  - Plan = plan_hubC_seatprune.json, sha256 on intel3 **d933236c6880f61c**. outline_check: 4320 x 1676.16 counted.
+  - **rt:** spec tools_sha d53c9045338565dc (as ordered). One fallback reported by kit_wave: `KW_BIND_PIN_SKEW pin refused: bind.py: reset_port_relays.apply_lane_trees (newest rt calls a pinned generator API the bind's file lacks); whole bind rt instead`. So the bind-stage files run from the bind's own rt (5bedadaebd82); gen and flow run on d53c90453385. A rebind on rt/current clears it.
+  - The run-item driver re-execs from rt/current (KW_DRIVER_REEXEC d53c90453385 -> 3edff92a5ec4); result tools stay pinned.
+- **run-item launched:** intel2 unit runitem-kv3_hub_C-kvhubc-4320-i3-m9, 18:27 PST. intel3 at launch: 527 GB free, 844 GB MemAvailable, load 79/112.
+  - Watcher: gen_lint, then config.mk MAX_ROUTING_LAYER = M9 with the stack13 files present, then io_pad_refclk[0] y.
+- The M8 run (runitem-kv3_hub_C-kvhubc-4320-e7) is untouched. I will tell COORD when this M9 arm has placed.
