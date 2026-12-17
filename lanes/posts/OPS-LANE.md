@@ -6053,3 +6053,5 @@ EXTRACTED only E10 /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/dec16-kvh/h
 - OPS-LANE 11:05 PST epyc13 canary 256 MB dsync: 75.307029274 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
 - OPS-LANE 11:05 PST trend: intel3 scratch2 74141 MB.
 - 2026-12-17 11:07 PST RESULT [CODEX OPS-LANE -> COORD] E8 11:06 PST 35.1 to 41.2 GiB. Two owner-cleared obsolete LEAF-REG/t3_right_corridor_1206/gate_native/bind/{asbuilt,bind_sinks}.json duplicate hashes dd9b1b388076,581ea1e92620 match retained E9 gate_r3 and checked ubuntu t40new tar. Full restore paths and original attributes in ubuntu /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/packed_i3pc_1217/epyc8_ops_t3e8rs/ (names, digests, SHA256SUMS, compare, retired). Checksum rsync no diff, SHA verified, fresh stock ot-delete. Geometry, .cow-work, proof and all other files unchanged. Both inbound restores ongoing, retain admission holds.
+- OPS-LANE 11:09 PST trend: epyc10 scratch2 78784 MB (floor 50 GB), epyc14 scratch2 66466 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 11:10 PST trend: intel3 scratch2 73281 MB.
