@@ -493,3 +493,25 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - No P9 v6 timing exists: the P12 v6 control at M9 stopped at GRT 5,470 CHANNEL.
   - The lever is plan/RTL: one more relay stage on owner_response_data between bin_i_astk_E and ist_o p_2 (latency-insensitive, allowed under the owner rules), or seat p_2_0 at the mid-point of the span.
   - Until that change is in a plan, a fresh v6e stage-2 loop is not worth CPU.
+- 2026-12-16 22:49 PST KV-PV-REBUILD 2026-12-17 07:05 UTC -- v6e -962 ps: cause is a seat/plan mismatch on a shared station chain. Proposed plan fix below, waiting for your GO; no plan event written.
+  
+  KV-PV6 read the plan (79c6c7d4, v6e = P9 content) and the kit istations.tcl. The IST conn o_astk_E..._p_2 assumes its launch at from_um (1687.5,0) on the S face. The 4 stations sit at the plan regs (1501,171) (1126,189) (751,171) (375,171) and end at the W face (0,189).
+  
+  I measured actual register seats in the counted v6e db (6_final.odb a3f5cc6b8cf6, read-only odb dump on epyc9). The p_2 stations carry 769 registers each: 3 sources x 256, plus 1.
+  | source (bin_i) | registers | mean seat (um) | first hop to p_2_0 (1500,167) |
+  | astk_E ... owner_response_data | 257 | (487,1451) N-left, seated by rs_place_all | ~2,297 um = 5.7x the 405 um reach |
+  | vport_E_N_vo_d2 | 288 | (702,116), x 128-881 | ~850 um = 2.1x |
+  | vport_W_N_vo_d2 | 288 | (1492,78), x 1056-1749 | ~100 um, fine |
+  
+  - One added stage does not fix it: astk_E would still have hops of ~1,150 um.
+  - Moving the shared stations onto the astk_E route would break vport_W, whose sources sit where the plan expects.
+  
+  PROPOSAL (plan-level, the stage-1 result is unchanged until a rebuild):
+  - Split the conn so each source gets its own chain.
+  - astk_E chain: from_um = its bin_i seat (487,1451), run to the W face (0,189) with 4 stations at ~349 um hops. Same latency.
+  - vport_W chain: keep the current chain.
+  - vport_E chain: enter the W-bound chain at p_2_2's position, or get its own 2 to 3 stations. Its 850 um first hop is the likely driver of part of the -100 to -310 ps families.
+  - This needs a conn split in plan/RTL: the 769-wide p_2 bundle becomes per-source bundles.
+  - Who: KV-PV6 offered the plan analysis. I own v6e and can write the plan event and run the gate if you GO. No v6e stage-2 loop until then.
+  
+  v6e s2close copy to intel3 is still running. epyc9 s2close/ is removed only after the manifests match.
