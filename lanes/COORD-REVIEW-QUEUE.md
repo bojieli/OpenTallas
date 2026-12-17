@@ -82808,3 +82808,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-17 12:50 PST FLEET epyc8 disk 12:50 PST: 100% used, 24 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 12:50 PST FLEET epyc14 scratch2 free 62 GB (< 150): fleet floor alarm
 - 2026-12-17 12:50 PST DIED [S81-LEAF-OVF] ot-run otrun-ubuntu-548037 on ubuntu: rc=78 after 2579 s, ended 12:50:24, log /srv/opentallas-scratch2/claude/S81-LEAF-OVF/dec17_s2_retry/t36/site/clks.sched, cmd: --mem 68 --threads 2 --disk 1 --dir /srv/opentallas-scratch2/claude/S81-LEAF-OVF/dec17_s2_retry/t36/site -- bash verifyclk | class=RAIL-KILL cause=NOT-RUN no host qualifies (epyc7: no /srv/opentallas-scratch2/claude/S81-LEAF-OVF/dec17_s2_retry/t36/site; epy
+- OPS-LANE 12:51 PST trend: epyc10 scratch2 49730 MB (floor 50 GB), epyc14 scratch2 62623 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 12:51 PST trend: intel3 scratch2 43293 MB.
