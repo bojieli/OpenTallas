@@ -8870,18 +8870,22 @@ PAD_KEEPOUT_HOOKS = (("PRE_GLOBAL_PLACE_TCL", "pad_gpl_pre.tcl", "ot_pad_halo"),
 # S81-LEAF-OVF 12-17: the keepout obstructions come off again after detailed routing, before ORFS writes 5_2_route.odb (detail_route.tcl
 # sources POST_DETAIL_ROUTE_TCL, then orfs_write_db).  The kit's own POST_DETAIL_ROUTE_TCL runs first, with the keepouts still in place.
 PAD_KEEPOUT_POST = ("POST_DETAIL_ROUTE_TCL", "pad_drt_post.tcl", "ot_pad_keepout_remove")
-# S81-LEAF-OVF 12-17: S81 leaf types (ot_s81sl_leaf__tNN, ot_s81sl_kv_leaf__tNN; the GPL leaf rule's pattern) take the keepout by default
+# S81-LEAF-OVF 12-17: S81 leaf types (ot_s81sl_leaf__tNN, ot_s81sl_kv_leaf__tNN; the GPL leaf rule's pattern) are the candidates for a
+# key-absent default.  The default stays OFF (review B3, AGENTS.md "opt-in parameter, off by default, until its exact gate passes"): leaves
+# opt in with the plan key.  Turning it on is the one-line follow-up PAD_KEEPOUT_LEAF_DEFAULT = True, after one real leaf route measures
+# runtime, memory, pad hits and the stage-1 binding with ~187k keepout obstructions.
 PAD_KEEPOUT_DEFAULT_RE = re.compile(r"^ot_s81sl_(kv_)?leaf__")
+PAD_KEEPOUT_LEAF_DEFAULT = False
 
 
 def pad_keepout_wanted(tn, t):
     """S81-COL-LANE 12-13 / S81-LEAF-OVF 12-17: the plan type key pad_keepout, when present (true or false), decides for ANY type.  Key absent:
-    on for the S81 leaf types (PAD_KEEPOUT_DEFAULT_RE: leaf t15 / t62 / t1 measured 394 / 612 / 291 PG pad hits and 23 / 12 / 5 tap hits),
-    off for every other type and die (columns included: a column still opts in with the key)."""
+    off, unless PAD_KEEPOUT_LEAF_DEFAULT is on, and then on for the S81 leaf types only (PAD_KEEPOUT_DEFAULT_RE: leaf t15 / t62 / t1 measured
+    394 / 612 / 291 PG pad hits and 23 / 12 / 5 tap hits).  Columns and every other type and die: key absent = off."""
     v = (t or {}).get("pad_keepout")
     if v is not None:
         return bool(v)
-    return bool(tn is not None and PAD_KEEPOUT_DEFAULT_RE.match(str(tn)))
+    return bool(PAD_KEEPOUT_LEAF_DEFAULT and tn is not None and PAD_KEEPOUT_DEFAULT_RE.match(str(tn)))
 
 
 def _last_hook(lines, var):
@@ -8922,7 +8926,7 @@ def install_pad_keepout(kd, tn, t, tool_dir=None):
     add.append(f"override export {var} = /work/{wrapper}")
     out.append((var, wrapper, base))
     with cfgp.open("a") as f:
-        f.write("# PAD-KEEPOUT 12-13 (plan partition_types.<type>.pad_keepout; S81 leaves default on): pad_keepout.tcl halo before GPL, "
+        f.write("# PAD-KEEPOUT 12-13 (plan partition_types.<type>.pad_keepout): pad_keepout.tcl halo before GPL, "
                 "M8/M9 obstructions before GRT, removed after DRT\n"
                 + "\n".join(add) + "\n")
     return out
@@ -11087,7 +11091,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         die_bays.add_macro_halo(kd, _halo)       # also for a kit without a spot list / OT_GEN_DIE_BAYS (the halo gate then verifies, it does not edit)
         (Path(kd) / "die_bays_halo.json").write_text(json.dumps(dict(type=tn, die_bays_macro_halo_um=_halo, config_line="export DIE_BAYS_MACRO_HALO_UM"), indent=1) + "\n")
         print("DIE_BAYS_HALO type %s macro_halo_um %s written to config.mk" % (tn, _halo), flush=True)
-    install_pad_keepout(kd, tn, t)    # PAD-KEEPOUT 12-13: plan key pad_keepout; key absent = on for S81 leaves only (S81-LEAF-OVF 12-17)
+    install_pad_keepout(kd, tn, t)    # PAD-KEEPOUT 12-13: plan key pad_keepout, any type; key absent = off (S81-LEAF-OVF 12-17)
     write_partition_freeze(P, tn, kd, planned_pins, private_clock_mesh=private_clock_info)
     if os.environ.get("OT_HOOK_MANIFEST", "0").strip() == "1":   # GENBUG-4 opt-in: hooks.manifest (kits stay byte-equal without it)
         import hook_manifest   # sha of every hook copied into the kit vs the generating tree (check vs main in the wave preflight)

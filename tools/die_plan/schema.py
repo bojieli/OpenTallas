@@ -1030,7 +1030,7 @@ SCHEMA = {
                     "clock_pin_reconcile": {"type": "object", "additionalProperties": {"type": "string"}},
                     # S81-COL-LANE 12-13 PAD-KEEPOUT: the die pads (PG via sites on M7 straps, clock / reset tap pads) are kept free of
                     # signal M8/M9 at route time (pad_keepout.tcl chained onto PRE_GLOBAL_PLACE / PRE_GLOBAL_ROUTE, removed again at
-                    # POST_DETAIL_ROUTE).  S81-LEAF-OVF 12-17: the key decides for any type; absent = on for S81 leaves, off elsewhere
+                    # POST_DETAIL_ROUTE).  S81-LEAF-OVF 12-17: the key decides for any type; absent = off
                     "pad_keepout": {"type": "boolean"},
                     # hard cores built on PLATFORM tracks (macros inside): a per-core placement offset puts their
                     # boundary pins on the plan tracks (COORD 10-23 08:36; A0: y +0.012)

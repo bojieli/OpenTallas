@@ -104,15 +104,22 @@ KV_LEAF = "ot_s81sl_kv_leaf__t4"
 COL = "col_h9_r0_p5__t1__pv5c8f2166"
 
 
-@pytest.mark.parametrize("tn,t,want", [
-    (LEAF, {}, True), (KV_LEAF, {}, True), (LEAF + "__pv5c8f2166", {}, True),        # S81 leaves: key absent -> on
-    (LEAF, {"pad_keepout": False}, False), (KV_LEAF, {"pad_keepout": False}, False),  # an explicit false wins
-    (COL, {}, False), (COL, {"pad_keepout": True}, True), (COL, {"pad_keepout": False}, False),   # columns unchanged
-    ("hd_serdes_n", {}, False), ("slice_kv_x", {}, False), ("svc_lo_dsdv_svc_rs__t1", {}, False),  # other dies / types: absent -> off
-    ("s81sl_leaf__t15", {}, False), ("xot_s81sl_leaf__t15", {}, False), ("ot_s81sl_leafy__t1", {}, False),
-    ("hd_serdes_n", {"pad_keepout": True}, True), (None, {}, False)])                 # an explicit true wins for any type
-def test_keepout_wanted_rule(tn, t, want):
-    assert G.pad_keepout_wanted(tn, t) is want
+RULE = [  # (tn, t, wanted with the shipped default OFF, wanted after the follow-up PAD_KEEPOUT_LEAF_DEFAULT = True)
+    (LEAF, {}, False, True), (KV_LEAF, {}, False, True), (LEAF + "__pv5c8f2166", {}, False, True),   # S81 leaves, key absent
+    (LEAF, {"pad_keepout": True}, True, True), (KV_LEAF, {"pad_keepout": True}, True, True),         # leaves opt in with the key
+    (LEAF, {"pad_keepout": False}, False, False), (KV_LEAF, {"pad_keepout": False}, False, False),    # an explicit false wins
+    (COL, {}, False, False), (COL, {"pad_keepout": True}, True, True), (COL, {"pad_keepout": False}, False, False),   # columns unchanged
+    ("hd_serdes_n", {}, False, False), ("slice_kv_x", {}, False, False), ("svc_lo_dsdv_svc_rs__t1", {}, False, False),  # other types
+    ("s81sl_leaf__t15", {}, False, False), ("xot_s81sl_leaf__t15", {}, False, False), ("ot_s81sl_leafy__t1", {}, False, False),
+    ("hd_serdes_n", {"pad_keepout": True}, True, True), (None, {}, False, False)]                       # an explicit true wins for any type
+
+
+@pytest.mark.parametrize("tn,t,off,on", RULE)
+def test_keepout_wanted_rule(monkeypatch, tn, t, off, on):
+    assert G.PAD_KEEPOUT_LEAF_DEFAULT is False                     # review B3: shipped default OFF
+    assert G.pad_keepout_wanted(tn, t) is off
+    monkeypatch.setattr(G, "PAD_KEEPOUT_LEAF_DEFAULT", True)       # the one-line follow-up: S81 leaves only
+    assert G.pad_keepout_wanted(tn, t) is on
 
 
 def test_column_type_with_the_key_gets_the_chained_hooks(tmp_path):
@@ -138,7 +145,7 @@ def test_column_type_with_the_key_gets_the_chained_hooks(tmp_path):
 def test_the_post_route_removal_chains_the_kits_last_post_detail_route_hook(tmp_path):
     kd = kit(tmp_path, extra="export POST_DETAIL_ROUTE_TCL = /work/post_drt_chain.tcl\n"
                              "export POST_DETAIL_ROUTE_TCL = /work/ot_post_drt_prehook.tcl\n")
-    rows = G.install_pad_keepout(kd, LEAF, {})
+    rows = G.install_pad_keepout(kd, LEAF, {"pad_keepout": True})
     assert rows[-1] == ("POST_DETAIL_ROUTE_TCL", "pad_drt_post.tcl", "/work/ot_post_drt_prehook.tcl")
     # the kit's own hook first (keepouts still in place), then the removal; nothing after it, so ORFS writes the db next
     assert (kd / "pad_drt_post.tcl").read_text().splitlines()[1:] == ["source /work/ot_post_drt_prehook.tcl", "source /work/pad_keepout.tcl",
@@ -178,11 +185,11 @@ def _tree(kd):
 
 
 def test_generated_leaf_kit_carries_the_three_chained_overrides(tmp_path):
-    """T4: a leaf kit from the real generator, no plan key: PRE_GLOBAL_PLACE / PRE_GLOBAL_ROUTE / POST_DETAIL_ROUTE all go through the
+    """T4: a leaf kit from the real generator, plan key pad_keepout true: PRE_GLOBAL_PLACE / PRE_GLOBAL_ROUTE / POST_DETAIL_ROUTE all go through the
     pad wrappers, each wrapper sources the hook the kit had, pad_keepout.tcl is in the kit; then the generator's last step, the
     SIGNOFF-INTEG prehook wrap, puts the router-database save in front of the removal wrapper."""
     import route_prehook
-    kd = _gen(tmp_path, LEAF, {})
+    kd = _gen(tmp_path, LEAF, {"pad_keepout": True})
     mk = (kd / "config.mk").read_text().splitlines()
     last = {v: G._last_hook(mk, v) for v in ("PRE_GLOBAL_PLACE_TCL", "PRE_GLOBAL_ROUTE_TCL", "POST_DETAIL_ROUTE_TCL")}
     assert last == {"PRE_GLOBAL_PLACE_TCL": "/work/pad_gpl_pre.tcl", "PRE_GLOBAL_ROUTE_TCL": "/work/pad_grt_pre.tcl",
@@ -200,7 +207,27 @@ def test_generated_leaf_kit_carries_the_three_chained_overrides(tmp_path):
     assert (kd / route_prehook.NAME).read_text().splitlines()[-1] == "source /work/pad_drt_post.tcl"
 
 
-@pytest.mark.parametrize("tn,t_extra", [("fa", {}), ("col_h9_r0_p5__t1", {}), (LEAF, {"pad_keepout": False})])
+def test_generated_leaf_kit_then_m9apply_runs_m9stack_before_the_keepout(tmp_path):
+    """T4 + review B2: m9apply.py (the M9 leaf recipe, run on a generated kit) prepends `source /work/m9stack.tcl` to the kit's LAST
+    PRE_GLOBAL_ROUTE file, which is now pad_grt_pre.tcl.  m9stack destroys every M8 / M9 obstruction and lays its own PG (+ tap) pads;
+    the keepout runs AFTER it, so it survives the destroy-all (measured in a real route: test_pad_keepout_route.py b2)."""
+    import route_prehook
+    kd = _gen(tmp_path, LEAF, {"pad_keepout": True})
+    route_prehook.wrap(kd)
+    pdn = (kd / "pdn.tcl").read_text()
+    if "-layer {M7}" not in pdn:                 # the s81_pair example has no M7 die stripe; a leaf kit's pdn.tcl has one
+        (kd / "pdn.tcl").write_text(pdn + "\nadd_pdn_stripe -grid top -layer {M7} -width {0.288} -spacing {9.712} -pitch {20.0} -offset {10.0}\n")
+    r = subprocess.run(["python3", str(HERE / "m9apply.py"), str(kd)], capture_output=True, text=True)
+    assert r.returncode == 0 and "m9stack applied" in r.stdout, r.stdout + r.stderr
+    grt = (kd / "pad_grt_pre.tcl").read_text().splitlines()
+    assert grt[0] == "source /work/m9stack.tcl"
+    assert grt[2:] == ["source /work/pad_keepout.tcl", "ot_pad_keepout", "source /work/grt_pre_nonport.tcl"]
+    assert "source /work/m9stack.tcl" not in (kd / "grt_pre_nonport.tcl").read_text()
+    m9 = (kd / "m9stack.tcl").read_text()
+    assert "odb::dbObstruction_destroy" in m9 and "S81B_TAPPADS" in m9
+
+
+@pytest.mark.parametrize("tn,t_extra", [("fa", {}), ("col_h9_r0_p5__t1", {}), (LEAF, {}), (LEAF, {"pad_keepout": False})])
 def test_generated_kit_without_the_keepout_is_byte_identical(tmp_path, monkeypatch, tn, t_extra):
     """T4: key absent on a non-leaf type, and an explicit false on a leaf: the generated kit is byte for byte the kit generated with
     install_pad_keepout switched off."""
