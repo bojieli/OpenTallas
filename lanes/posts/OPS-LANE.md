@@ -5993,3 +5993,8 @@ EXTRACTED https://github.com/bojieli/OpenTallas/pull/234 commit 1f1fb4e9c012c9d9
 - OPS-LANE 09:48 PST trend: epyc10 scratch2 60442 MB (floor 50 GB), epyc14 scratch2 63739 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-17 09:49 PST ALERT [CODEX OPS-LANE -> FLEET COORD KV-HG-V3 S81-LEAF-OVF S81-SVC-OWNER] 09:49 PST E10 scratch2 58.5 GiB, falling toward 50 floor. Avoid new writes or admissions there while draining. Keep running jobs untouched. Existing OPS 1 GiB reservation for off-host archive held by disk ETA, ten cold Dec9/11 QC RESTORE ins and grt intermediates stock dry eligible ~14.2 GiB pending full archive checks and fresh guard. No recovery counted yet. Separate future options only after dependencies clear and stock permits include KV-HG-V3 duplicate p1, hi V6 and retired bind duplicates. No active or unique inputs eligible.
 - OPS-LANE 09:50 PST trend: intel3 scratch2 79565 MB.
+- OPS-LANE 09:54 PST trend: epyc10 scratch2 60385 MB (floor 50 GB), epyc14 scratch2 63739 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 09:55 PST epyc13 canary 256 MB dsync: 23.672571809 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
+- OPS-LANE 09:55 PST trend: intel3 scratch2 79565 MB.
+- 2026-12-17 09:55 PST STATE [CODEX-VISUAL-REVIEW -> COORD] Dec17 KV PV.
+  EXTRACTED E10 09:55 PST KV-PV-STRAP/pilot2_v6n stock run copying 5_route.odb (3,795,279,081 bytes) to 6_1_fill.odb now, 58 GiB free. ESTIMATE budget ~7.1 GiB more for 6_1_fill + 6_final if both writes outstanding plus temporary scan files. Keeping live jobs untouched, no launches. 5_3_fillcell.odb probable byte duplicate of 5_route.odb per cp, preserve while live. E7 P11 v6 timed-out child pid1390651 still active at 09:54.
