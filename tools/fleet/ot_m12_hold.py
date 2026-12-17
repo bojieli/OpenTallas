@@ -422,6 +422,14 @@ def _stage_after(exe, a, assigns, state):
     return state
 
 
+class _Run(tuple):
+    """(kit, routes, stage2) of one runner command; .runner = the runner word as the command wrote it (the file the launcher executes)"""
+    def __new__(cls, items, runner=None):
+        self = super().__new__(cls, items)
+        self.runner = runner
+        return self
+
+
 def _classify(argv, out, depth=0, stage2=False):
     """append (kit or None, routes, stage2) for every route-class command in this simple command (stage2: it runs with OT_STAGE=2 and is `run_kit_stage1.sh`, the runner the
     stage-2 launcher queues) and RETURN the OT_STAGE=2 state the next command of the same payload starts from.  The executable decides: a run_kit*.sh runner (goal judged), a
@@ -466,7 +474,7 @@ def _classify(argv, out, depth=0, stage2=False):
         # inline code (python -c ...) and `-m module`: every argument is read below
     elif RUNNER.match(exe):
         kit, routes = _runner_run(a[1:])
-        out.append((kit, routes, exe == "run_kit_stage1.sh" and stage2))
+        out.append(_Run((kit, routes, exe == "run_kit_stage1.sh" and stage2), a[0]))
         return state_after
     elif ROUTE_STEP_TOOL.match(exe):
         out.append((next((x for x in a[1:] if x.startswith("/")), None), True, False))
@@ -585,22 +593,172 @@ def low_stack_reason(path, where="", env=None, run=subprocess.run, stage2=None):
         return ""
 
 
+def pending_m9apply(path, where="", run=subprocess.run):
+    """True when the kit's stack_ceiling.json says pending_m9apply (a conversion to M1-M9 is owed), read where the config was read.  Diagnosis only: it never admits"""
+    text = ""
+    try:
+        if where == "local":
+            with open(os.path.join(path, LOW_STACK_RECEIPT), errors="replace") as fh:
+                text = fh.read()
+        elif where:
+            text = run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", where, "cat %s/%s 2>/dev/null; true" % (shlex.quote(path), LOW_STACK_RECEIPT)],
+                       capture_output=True, text=True, timeout=20).stdout
+        return bool(text.strip()) and json.loads(text).get("pending_m9apply") is True
+    except (OSError, ValueError, AttributeError, subprocess.SubprocessError):
+        return False
+
+
+M9APPLY_NOTE = ("conversion owed (pending_m9apply): run rt/current/tools/die_plan/m9apply.py KIT before the route job; the driver of an rt older than 4d9666d07699 does not "
+                "convert, and ot-run judges every job with the hold of rt/current whatever OT_TOOLSTALE_RT pins. ")
+
 HOW_TO = ("To route it: (1) convert it to the default stack M1-M9 (a cons row that asked M9: m9apply.py KIT or regenerate; any other kit: regenerate with the default "
           "stack); (2) or record the reason a low stack is accepted: OT_ALLOW_LOW_STACK=1 OT_ALLOW_LOW_STACK_REASON='<owner-accepted reason>' in the environment that "
           "launches this ot-run, or the low_stack_reason field of KIT/stack_ceiling.json (gen writes it from the row's same two env vars); (3) the only exception above "
           "M9 is M1-M11 (plan layer_budget.stack_exception + a unit in lanes/M10-M11-EXCEPTIONS.tsv)")
 
 
-def judge_low(text, path, where="", env=None, run=subprocess.run, stage2=None):
-    """-> why a ROUTING build of this kit is not admitted for its effective signal ceiling, or ''"""
-    eff, mx, cs = effective_ceiling(text)
-    if not eff or eff >= FREE_TOP:
+OVERRIDE_VARS = ("MAX_ROUTING_LAYER", "OT_CONS_SIGNAL_MAX")
+MAKE_WORD = re.compile(r"(?:^|[\s'\"`(;&|=/])g?make(?=$|[\s'\"`;)&|])")
+MAKE_ASSIGN = re.compile(r"(?<![\w$])(MAX_ROUTING_LAYER|OT_CONS_SIGNAL_MAX)\s*[:?]{0,2}=\s*(\S*)")
+MAKE_VALUE = re.compile(r"^[\"'\\]*M(\d+)[\"'\\;)]*$")
+HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1")
+PRINT_WORDS = frozenset({"echo", "printf"})
+
+
+def _runner_lines(text):
+    """-> [(lineno, logical line)] of the lines of a runner script that can run a command: backslash continuations joined, comment lines, echo / printf lines and heredoc
+    bodies dropped, a trailing ` # comment` (outside quotes) cut"""
+    out, tag, buf, first = [], None, "", 0
+    for no, raw in enumerate((text or "").split("\n"), 1):
+        if tag is not None:
+            if raw.strip() == tag:
+                tag = None
+            continue
+        if not buf:
+            first = no
+        if raw.rstrip().endswith("\\"):
+            buf += raw.rstrip()[:-1] + " "
+            continue
+        line, buf = buf + raw, ""
+        st = line.strip()
+        h = HEREDOC.search(st)
+        if h:
+            tag = h.group(2)
+        if not st or st.startswith("#") or st.split(None, 1)[0] in PRINT_WORDS:
+            continue
+        for m in re.finditer(r"\s#", st):
+            if st[:m.start()].count('"') % 2 == 0 and st[:m.start()].count("'") % 2 == 0:
+                st = st[:m.start()]
+                break
+        out.append((first, st))
+    return out
+
+
+def make_overrides(text):
+    """-> {var: [(value or None, lineno)]} for MAX_ROUTING_LAYER / OT_CONS_SIGNAL_MAX assigned on a `make` command line of a runner script (value None = a
+    value that is not a literal M<n>: $VAR, ${...}, empty).  Only a line that runs make counts; comments, echo / printf lines and heredoc bodies do not"""
+    found = {}
+    for no, st in _runner_lines(text):
+        if not MAKE_WORD.search(st):
+            continue
+        for m in MAKE_ASSIGN.finditer(st):
+            v = MAKE_VALUE.match(m.group(2))
+            found.setdefault(m.group(1), []).append((int(v.group(1)) if v else None, no))
+    return found
+
+
+def read_runner(runner, d, where, hosts, run=subprocess.run):
+    """-> the text of the runner script the command executes ('' when it cannot be read).  The path is the one the command names (a relative word is relative to the
+    job's --dir, where ot-run cd's); a bare name with no --dir is unknown: nothing is read.  Read where the kit config was read (here or over ssh)"""
+    if not runner:
+        return ""
+    path = runner if runner.startswith("/") else (os.path.join(d, runner) if d else "")
+    if not path:
+        return ""
+    if where == "local":
+        try:
+            with open(path, errors="replace") as fh:
+                return fh.read()
+        except OSError:
+            return ""
+    for h in ([where] if where else list(hosts or [])):
+        if h in ("", "localhost"):
+            continue
+        try:
+            r = run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", h, "cat %s 2>/dev/null; true" % shlex.quote(path)],
+                    capture_output=True, text=True, timeout=20)
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if r.stdout:
+            return r.stdout
+    return ""
+
+
+def _config_forces(text, var):
+    """True when config.mk assigns var with make's `override` directive: a make command line cannot change it"""
+    return bool(re.search(r"^\s*override\s+(?:export\s+)?%s\s*[:?]?=" % var, text or "", re.M))
+
+
+def ceiling_decision(text, runner_text="", runner=""):
+    """-> dict: eff (effective signal ceiling, 0 = unreadable config), mx / cs (config.mk values, 0 = unset), ov_mx / ov_cs (the make-line overrides applied, 0 = none),
+    bad (why the overrides cannot be read, '' = fine), source, line (the one decision line).  effective = min(MAX_ROUTING_LAYER or the platform default M7,
+    OT_CONS_SIGNAL_MAX or none), each variable taken from the runner's make line when it has one (a make command-line variable beats config.mk, unless config.mk says
+    `override`)"""
+    eff0, mx, cs = effective_ceiling(text)
+    found = make_overrides(runner_text) if runner_text else {}
+    ov, bad, notes = {}, [], []
+    for var in OVERRIDE_VARS:
+        vals = found.get(var, [])
+        if not vals:
+            continue
+        if _config_forces(text, var):
+            notes.append("%s ignored: config.mk has `override %s`" % (var, var))
+            continue
+        nums = {v for v, _ in vals}
+        where = ", ".join("%s:%d" % (runner, n) for _, n in vals)
+        if None in nums:
+            bad.append("%s on a make line of %s is not a literal M<n>" % (var, where))
+        elif len(nums) > 1:
+            bad.append("conflicting %s overrides %s (%s)" % (var, "/".join("M%d" % n for n in sorted(nums)), where))
+        else:
+            ov[var] = (nums.pop(), where)
+    ov_mx = ov.get("MAX_ROUTING_LAYER", (0, ""))[0]
+    ov_cs = ov.get("OT_CONS_SIGNAL_MAX", (0, ""))[0]
+    eff = eff0
+    if eff0 and (ov_mx or ov_cs):
+        eff = min(ov_mx or mx or ASAP7_DEFAULT_TOP, ov_cs or cs or 99)
+    used = [w for _, w in ov.values()]
+    source = "runner make line (%s)" % "; ".join(used) if used else "config.mk"
+
+    def fmt(n, unset):
+        return "M%d" % n if n else unset
+    line = ("ceiling: config.mk MAX_ROUTING_LAYER %s, OT_CONS_SIGNAL_MAX %s; make-line override MAX_ROUTING_LAYER %s, OT_CONS_SIGNAL_MAX %s; effective M%d; source %s%s"
+            % (fmt(mx, "unset (default M%d)" % ASAP7_DEFAULT_TOP), fmt(cs, "unset"), fmt(ov_mx, "none"), fmt(ov_cs, "none"), eff, source,
+               ("; " + "; ".join(notes + bad)) if (notes or bad) else ""))
+    return {"eff": eff, "mx": mx, "cs": cs, "ov_mx": ov_mx, "ov_cs": ov_cs, "bad": "; ".join(bad), "source": source, "line": line}
+
+
+LAST_DECISIONS = []       # ceiling_decision lines of the last low_refusal call whose runner overrides (or fails to state) the ceiling; ot-run prints them when the job is admitted
+
+
+def judge_low(text, path, where="", env=None, run=subprocess.run, stage2=None, runner_text="", runner=""):
+    """-> why a ROUTING build of this kit is not admitted for its effective signal ceiling, or ''.  The ceiling is config.mk plus the make-line overrides of the runner
+    script the command executes (runner_text read from `runner`)"""
+    dec = ceiling_decision(text, runner_text, runner)
+    eff = dec["eff"]
+    if dec["ov_mx"] or dec["ov_cs"] or dec["bad"]:
+        LAST_DECISIONS.append("LAYER-DEFAULT " + dec["line"] + " [%s]" % path)
+    if not eff or (eff >= FREE_TOP and not dec["bad"]):
         return ""
     if low_stack_reason(path, where, env, run, stage2):
         return ""
-    return ("HELD (LAYER-DEFAULT 12-17): the kit would route with effective signal ceiling M%d (config.mk MAX_ROUTING_LAYER %s, OT_CONS_SIGNAL_MAX %s), below the "
-            "default routing stack M1-M9: M1-M8 is never attempted. %s [%s]"
-            % (eff, "M%d" % mx if mx else "unset (platform default M%d)" % ASAP7_DEFAULT_TOP, "M%d" % cs if cs else "unset", HOW_TO, path))
+    if dec["bad"]:
+        return "HELD (LAYER-DEFAULT 12-17): the effective signal ceiling cannot be read: %s. %s. %s [%s]" % (dec["bad"], dec["line"], HOW_TO, path)
+    note = M9APPLY_NOTE if pending_m9apply(path, where, run) else ""
+    return ("HELD (LAYER-DEFAULT 12-17): " + note + "the kit would route with effective signal ceiling M%d (config.mk MAX_ROUTING_LAYER %s, OT_CONS_SIGNAL_MAX %s; make-line override "
+            "MAX_ROUTING_LAYER %s, OT_CONS_SIGNAL_MAX %s; source %s), below the default routing stack M1-M9: M1-M8 is never attempted. %s [%s]"
+            % (eff, "M%d" % dec["mx"] if dec["mx"] else "unset (platform default M%d)" % ASAP7_DEFAULT_TOP, "M%d" % dec["cs"] if dec["cs"] else "unset",
+               "M%d" % dec["ov_mx"] if dec["ov_mx"] else "none", "M%d" % dec["ov_cs"] if dec["ov_cs"] else "none", dec["source"], HOW_TO, path))
 
 
 def low_refusal(d, cmd, hosts=(), run=subprocess.run, env=None):
@@ -614,6 +772,7 @@ def low_refusal(d, cmd, hosts=(), run=subprocess.run, env=None):
     # not read the canonical command as the stage-2 runner, nothing is admitted)
     stage2 = canonical_stage2_kit(cmd) if all(s2 for _, r, s2 in runs if r) else None
     kits = list(dict.fromkeys(k for k in [d] + [k for k, _, _s in runs] if k))
+    del LAST_DECISIONS[:]
     seen, judged = [], 0
     for k in kits:
         text, _marked, where = read_config(k, hosts, run)
@@ -621,9 +780,13 @@ def low_refusal(d, cmd, hosts=(), run=subprocess.run, env=None):
             seen.append(k)
             continue
         judged += 1
-        why = judge_low(text, k, where, env, run, stage2)
-        if why:
-            return why
+        # the runner script(s) the command executes for this kit: each is judged with its own make-line overrides (none named = config.mk alone)
+        runners = list(dict.fromkeys(getattr(rr, "runner", None) for rr in runs if rr[1] and (rr[0] or d) == k and getattr(rr, "runner", None))) or [None]
+        for rn in runners:
+            rtext = read_runner(rn, d, where, hosts, run) if rn else ""
+            why = judge_low(text, k, where, env, run, stage2, rtext, rn or "")
+            if why:
+                return why
     if not judged:
         return ("HELD (LAYER-DEFAULT 12-17: HOLD-UNREADABLE): a routing build whose kit config.mk cannot be read is refused, never admitted. Looked at %s (here, and on host(s) "
                 "%s); fix the path / ssh reachability, or pass --hosts naming the host that holds the kit. %s"
@@ -677,6 +840,8 @@ def main(argv=None):
             env[k] = v
     cmd = a[1:] if a[:1] == ["--"] else a
     why = refusal(d, cmd, hosts, env=env)
+    for n in LAST_DECISIONS:
+        print(n)
     print(why or "ADMITTED")
     return 3 if why else 0
 
