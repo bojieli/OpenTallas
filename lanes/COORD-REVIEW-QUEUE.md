@@ -82975,3 +82975,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-17 13:40 PST FLEET epyc14 scratch2 free 69 GB (< 150): fleet floor alarm
 - 2026-12-17 13:40 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797543629 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-17 13:41 PST FLEET watch: epyc7 MemAvailable 9.0% (line 10%, level 1). Top 3 by memory: 63 GB /prd-s2eco-dp_kv3_pc_v1__cl7f648944__r825eb3cd0-2808246 paused=false oth-ubuntu-4096835-1797494819;63 GB /prd-s2eco-dp_kv3_pc_v1__cl7f648944__r817e6c402-3660361 paused=false oth-ubuntu-4096807-1797494819;61 GB /prd-s2eco-dp_kv3_pc_v1__cl4ea58a5c__r8ef700d7c-2946455 paused=false oth-ubuntu-185355-1797495261; No action by me.
+- OPS-LANE 13:41 PST trend: intel3 scratch2 27957 MB.
+- OPS-LANE 13:41 PST trend: epyc10 scratch2 44295 MB (floor 50 GB), epyc14 scratch2 70364 MB (floor 150 GB). ALARM epyc14 below 90 GB;
