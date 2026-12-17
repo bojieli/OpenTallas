@@ -4978,3 +4978,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-16 22:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-16 22:14 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 46 GB, falling 12 GB/h, floor 50 GB in 0.0 h (state 3, was 2) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): SIGN-QC-HEAD-R2 14 GB/h; S81-DISPATCH 12 GB/h; KV-PV-STRAP 2 GB/h; PLACE-S81-LEAF 1 GB/h; ATTEND 0 GB/h AUTO-RETIRE rc 0: df before: 40G / df after: 40G; deleted 0,  ALERT top writer lane SIGN-QC-HEAD-R2 (/srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2, 14 GB written in the last hour): no new admission under it on epyc9 until space recovers; running units untouched (cron disk_rate.py; read-only)
 - 2026-12-16 23:00 PST DISK-RATE intel3 /srv/opentallas-scratch2: free 337 GB, falling 117 GB/h, floor 50 GB in 2.5 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel3 (written last hour): SIGNED-DRC-SWEEP2 9 GB/h units oth-ubuntu-1178951-1797488604; KV-PV-REBUILD 8 GB/h units oth-ubuntu-2830506-1797482144,oth-ubuntu-3047317-1797482728,oth-ubuntu-3461357-1797483853,oth-ubuntu-3653484-1797484327 +1; QC-DRC-REPAIR2 8 GB/h; kw43-wave-1109n 6 GB/h units oth-ubuntu-1011863-1796747476,oth-ubuntu-1038492-1797488242,oth-ubuntu-3313730-1797473622,oth-ubuntu-3319201-1797473638 +3; SIGN-QC-HEAD-R2 3 GB/h (cron disk_rate.py; read-only)
+- 2026-12-16 23:02 PST FLEET HOSTS TABLE 2026-12-16 23:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 305 / 1007 | 1068 | 72.08 / 96 | ? / ? | -
+  epyc8 | 883 / 1007 | 403 | 13.44 / 96 | ? / ? | -
+  epyc9 | 925 / 1007 | 29 | 23.23 / 96 | ? / ? | -
+  epyc10 | 719 / 1007 | 363 | 23.40 / 96 | ? / ? | -
+  epyc13 | 794 / 1007 | 620 | 43.07 / 96 | ? / ? | -
+  epyc14 | 887 / 1007 | 128 | 19.41 / 96 | ? / ? | -
+  intel3 | 626 / 1007 | 259 | 120.36 / 112 | ? / ? | -
+  intel2 | 953 / 1007 | 393 | 18.43 / 112 | ? / ? | -

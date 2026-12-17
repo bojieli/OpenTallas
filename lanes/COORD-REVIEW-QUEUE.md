@@ -192910,3 +192910,13 @@ The short-path finding (7,232 flop→flop, median -19.6 ps, median skew +12 ps) 
 (2) Credit: NOTHING moves to the counted record e8f56012; t12le results stay labelled "ECO on 83da8c7d". Plan step added and started: netlist comparison 83da8c7d vs e8f56012 (write_verilog of sha-verified copies on epyc8; instance/net counts, master histogram, structural diff) -- a comparison, not a formal equivalence proof; required before anything could count.
 (3) CT1 stays pre-registered; launched only after the i3_pads result.
 (4) The 250 ps / +100 ps claim is WITHDRAWN: CORRECTION 21 is posted above (target is OT_TAP_TARGET_PS 450, config.mk:54).
+- 2026-12-16 23:02 PST FLEET HOSTS TABLE 2026-12-16 23:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 305 / 1007 | 1068 | 72.08 / 96 | ? / ? | -
+  epyc8 | 883 / 1007 | 403 | 13.44 / 96 | ? / ? | -
+  epyc9 | 925 / 1007 | 29 | 23.23 / 96 | ? / ? | -
+  epyc10 | 719 / 1007 | 363 | 23.40 / 96 | ? / ? | -
+  epyc13 | 794 / 1007 | 620 | 43.07 / 96 | ? / ? | -
+  epyc14 | 887 / 1007 | 128 | 19.41 / 96 | ? / ? | -
+  intel3 | 626 / 1007 | 259 | 120.36 / 112 | ? / ? | -
+  intel2 | 953 / 1007 | 393 | 18.43 / 112 | ? / ? | -
