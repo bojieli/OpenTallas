@@ -1,11 +1,20 @@
-"""PARAM-PENDING-RULES (KV-HG-V3 12-16, COORD ruling option 2): rules of the die param_regen hook that do NOT depend on the step
-that failed, applied when the hook ends PENDING on a stale pair image.
+"""PARAM-PENDING-RULES (KV-HG-V3 12-16 / 12-17): rules derived from the BOUND lane depths and applied by bind.regen_params
+without the die hook's PAIR-IMAGE step.
 
 Why: bind.Binder.regen_params treated a hook that raises 'pair image ... is stale for this bind' as all-or-nothing, so every
 parameter the hook derives stayed at its as-built value.  For the KV ECTL frames that left RESPONSE_LAT 80 / QK_ISSUE_AGE 91 in
 every hg bound RTL while the plan lanes land at 26 / 37 (regen_constants.kv_ectl: 32 of 32 frames), and the hardened quarters'
 CORE_QK / CORE_RL guard then refused elaboration of every hg kit (issue #129).  The ECTL law (RESPONSE_LAT = 8 + D(krq) + D(krs),
-QK_ISSUE_AGE = max(34, RESPONSE_LAT + 11)) reads only the landed krq/krs depths, never the pair image, so it applies on its own.
+QK_ISSUE_AGE = max(34, RESPONSE_LAT + 11)) reads only the landed krq/krs depths, never the pair image.
+
+It is NOT a second implementation of the law: it reuses kv_regen.py's helpers and constants (_legs, _one, LANDING_SEG,
+qk_issue_age) loaded from the tree being bound, so the two cannot drift.  What is new is WHEN it runs: on the stale-pair failure
+path (the hook returned nothing) and, since 12-17, on the success path as a gap-fill, so a recompiled pair image cannot return
+the bind to 80 / 91 when the hook chain carries no ECTL code (a hook value that disagrees with the law is an error).
+
+A rule that cannot decide (unequal per-frame round trips, kv_regen.py absent from the bound tree) is NAMED in the receipt
+(applied_independent / law_rules `error`), not a bind error: it leaves the as-built value, and any module with a g_param_mismatch
+guard then refuses that value at emit (core_const_check: CORE_CONST_MISMATCH), so on a guarded die the bind still stops.
 
 Each rule: rule(binder) -> {"params": {leaf path: {param: value}}, "record": {...}} or None (not applicable on this die)."""
 import importlib.util
@@ -32,7 +41,8 @@ def ectl(binder):
         return None
     KR = _load_kv_regen(binder.base)
     if KR is None:
-        return None
+        # ECTL cells exist but the law's helper module is not in the tree being bound: NAMED in the receipt, never a silent pass
+        raise ValueError(f"ECTL: {KV_REGEN_REL} not found under {binder.base}: the ECTL law cannot be derived")
     legs = KR._legs(binder)
     req_by_src = {}
     for (c, pn, i), (sp, spn, landed, asb) in legs.items():

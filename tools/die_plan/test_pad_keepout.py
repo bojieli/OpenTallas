@@ -2,6 +2,7 @@
 unit itself needs OpenROAD and is not reproduced here; test_pad_keepout_route.py routes a fixture in real OpenROAD) and the gen_phys
 wiring (plan key pad_keepout decides for any type; key absent = on for S81 leaves only; S81-LEAF-OVF 12-17)."""
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -30,6 +31,7 @@ proc ord::get_db_block {} { return BLK }
 proc ord::get_db {} { return DB }
 proc odb::dbObstruction_create {blk lay x0 y0 x1 y1} { lappend ::made [list obs [$lay getName] $x0 $y0 $x1 $y1]; return OBS[llength $::made] }
 proc odb::dbIntProperty_create {o name v} { lappend ::props_made [list $o $name $v] }
+proc odb::dbIntProperty_find {o name} { foreach r $::props_made { if {[lindex $r 0] eq $o && [lindex $r 1] eq $name} { return PROP } }; return NULL }
 proc odb::dbBlockage_create {blk x0 y0 x1 y1} { lappend ::made [list blk $x0 $y0 $x1 $y1] }
 mk DIE {xMin 0 yMin 0 xMax 100000 yMax 100000}
 box W1 L7 10000 0 10400 100000
@@ -59,7 +61,8 @@ puts "OBS [llength [lsearch -all -glob $::made obs*]] BLK [llength [lsearch -all
 puts "M8 [llength [lsearch -all -glob $::made {obs M8 *}]] M9 [llength [lsearch -all -glob $::made {obs M9 *}]]"
 puts "FIRSTBLK [lindex [lsearch -inline -glob $::made blk*] 0]"
 puts "BLK1 [lsearch -inline -glob $::made blk*]"
-puts "MARKED [llength $::props_made] [lsort -unique [lmap r $::props_made {lrange $r 1 2}]]"
+puts "MARKED [llength [lsearch -all -index 1 $::props_made OT_PAD_KEEPOUT]] [lsort -unique [lmap r $::props_made {lrange $r 1 2}]]"
+puts "BLOCKMARK [lsearch -all -inline -index 0 $::props_made BLK]"
 """
 
 
@@ -76,7 +79,8 @@ def test_pad_list_obstruction_and_halo_counts_on_a_fake_database(tmp_path):
     assert "KEEP 46" in out
     assert "OT_PAD_HALO tap pads=2 halo_dbu=500" in out and "HALO 2" in out
     assert "OBS 46 BLK 2" in out and "M8 23 M9 23" in out
-    assert "MARKED 46 {OT_PAD_KEEPOUT 1}" in out           # every keepout carries the property the removal keys on
+    assert "MARKED 46 {OT_PAD_KEEPOUT 1} {OT_PAD_KEEPOUT_ROUTE 1}" in out   # every keepout carries the property the removal keys on
+    assert "BLOCKMARK {BLK OT_PAD_KEEPOUT_ROUTE 1}" in out                # and the block remembers it was routed with the keepout (F5)
     assert "OT_PAD_KEEPOUT_REMOVE removed=0 pad_matched=0 kept=0" in out
 
 
@@ -160,6 +164,44 @@ def test_other_types_and_absent_key_leave_the_kit_byte_identical(tmp_path, tn, t
     before = sorted((p.name, p.read_bytes()) for p in kd.iterdir())
     assert G.install_pad_keepout(kd, tn, t) == []
     assert sorted((p.name, p.read_bytes()) for p in kd.iterdir()) == before
+
+
+@pytest.mark.parametrize("chain", [["source /work/m9stack.tcl", "puts base"],                       # m9apply's prepend on the base
+                                   ["source /work/inner.tcl"]])                                      # ... one file down the chain
+def test_m9apply_before_install_lays_the_keepout_again_after_m9stack(tmp_path, chain):
+    """F4: the reverse order (m9apply already prepended m9stack.tcl to the base chain): the wrapper calls ot_pad_keepout again after
+    the base, because m9stack destroys every M8 / M9 obstruction (measured: test_pad_keepout_route.py f4)."""
+    kd = kit(tmp_path, grt="/work/grt_pre_nonport.tcl")
+    (kd / "grt_pre_nonport.tcl").write_text("\n".join(chain) + "\n")
+    (kd / "inner.tcl").write_text("source /work/m9stack.tcl\n")
+    G.install_pad_keepout(kd, COL, {"pad_keepout": True})
+    grt = (kd / "pad_grt_pre.tcl").read_text().splitlines()
+    assert [x for x in grt if not x.startswith("#")] == ["source /work/pad_keepout.tcl", "ot_pad_keepout", "source /work/grt_pre_nonport.tcl",
+                                                          "ot_pad_keepout"]
+    assert G._hook_sources(kd, "/work/grt_pre_nonport.tcl", G.M9STACK)
+    # PRE_GLOBAL_PLACE is never re-run: m9stack is a GRT hook
+    assert (kd / "pad_gpl_pre.tcl").read_text().splitlines()[1:] == ["source /work/pad_keepout.tcl", "ot_pad_halo", "source /work/face_flops.tcl"]
+
+
+def test_without_m9stack_in_the_chain_the_wrapper_is_unchanged(tmp_path):
+    kd = kit(tmp_path, grt="/work/grt_pre_nonport.tcl")
+    (kd / "grt_pre_nonport.tcl").write_text("source /work/hold_repair_pre.tcl\n")
+    (kd / "hold_repair_pre.tcl").write_text("source /work/grt_pre_nonport.tcl\nputs loop\n")     # a cycle ends, never recurses forever
+    G.install_pad_keepout(kd, COL, {"pad_keepout": True})
+    assert (kd / "pad_grt_pre.tcl").read_text().splitlines()[1:] == ["source /work/pad_keepout.tcl", "ot_pad_keepout",
+                                                                      "source /work/grt_pre_nonport.tcl"]
+
+
+def test_reverse_order_cannot_come_from_the_generator():
+    """F4: write_type_kit writes config.mk afresh and copies / writes every PRE_GLOBAL_ROUTE chain file before install_pad_keepout, so an
+    m9apply prepend from an earlier run of the same kit dir cannot be in the chain the generator wraps; m9apply.py itself only ever runs
+    on a generated kit.  Pinned on the source: the call order in write_type_kit and m9apply never calling install_pad_keepout."""
+    src = (HERE / "gen_phys.py").read_text()
+    body = src[src.index("def write_type_kit("):src.index("def prepare_signed_parent_source(")]
+    i = body.index("install_pad_keepout(kd, tn, t)")
+    assert body.index('(kd / "config.mk").write_text("\\n".join(cfg) + "\\n")') < i
+    assert body.index('shutil.copyfile(Path(__file__).with_name("hold_repair_pre.tcl"), kd / "hold_repair_pre.tcl")') < i
+    assert "install_pad_keepout" not in (HERE / "m9apply.py").read_text() and "gen_phys" not in (HERE / "m9apply.py").read_text()
 
 
 def test_a_kit_without_the_pre_hooks_to_chain_is_refused(tmp_path):
@@ -246,3 +288,38 @@ def test_schema_key_and_generator_call_site():
     src = (HERE / "gen_phys.py").read_text()
     assert src.count("install_pad_keepout(kd, tn, t)") == 1
     assert src.index("install_pad_keepout(kd, tn, t)") < src.index("write_partition_freeze(P, tn, kd, planned_pins")
+
+
+def test_hold_eco_reads_override_export_hooks(tmp_path):
+    """F5 / N1: hold_eco.sh finds the route's PRE_GLOBAL_ROUTE / POST_DETAIL_ROUTE hooks to decide its face-pin keepout and macro-edge
+    guard; a kit's chained hooks are `override export` lines (pad_grt_pre.tcl, grt_pre_nonport.tcl, ...).  Every hook scan in the
+    script runs here, as written, on a config with both forms."""
+    sh = (HERE.parent / "closure_loop" / "hold_eco.sh").read_text()
+    scans = re.findall(r"\$\(sed -n '([^']*PRE_GLOBAL_ROUTE_TCL[^']*)' \"\$RCFG\"\)", sh)
+    assert len(scans) == 2
+    cfg = tmp_path / "config.mk"
+    cfg.write_text("export PRE_GLOBAL_ROUTE_TCL = /work/hold_repair_pre.tcl\noverride export PRE_GLOBAL_ROUTE_TCL = /work/pad_grt_pre.tcl\n"
+                   "override export POST_DETAIL_ROUTE_TCL = /work/pad_drt_post.tcl\nexport POST_DETAIL_ROUTE_TCL := /work/x.tcl\n"
+                   "export PRE_GLOBAL_PLACE_TCL = /work/face_flops.tcl\n#override export PRE_GLOBAL_ROUTE_TCL = /work/no.tcl\n")
+    for expr in scans:
+        r = subprocess.run(["sed", "-n", expr, str(cfg)], capture_output=True, text=True)
+        assert r.stdout.split() == ["/work/hold_repair_pre.tcl", "/work/pad_grt_pre.tcl", "/work/pad_drt_post.tcl", "/work/x.tcl"], expr
+
+
+@pytest.mark.parametrize("path,begin,end", [
+    ("closure_loop/hold_eco.tcl", "ot_pad_eco_begin hold_eco", "ot_pad_eco_end hold_eco"),
+    ("physloop/actions/eco_reroute.tcl", "ot_pad_eco_begin eco_reroute", "ot_pad_eco_end eco_reroute"),
+    ("die_plan/eco2/eco2_session.tcl", "ot_eco2_pad begin", "ot_eco2_pad end"),
+    ("die_plan/post_route_drv/eco_drt_guard.tcl", "ot_edg_pad begin", "ot_edg_pad end"),
+    ("die_plan/post_route_drv/hold_eco_internal_route.tcl", "ot_edg_pad begin", "ot_eco_detailed_route")])
+def test_eco_reroute_paths_bracket_their_router_with_the_pad_keepout(path, begin, end):
+    """F5: each standalone re-route session on a routed db lays the pad keepout before its first global_route / detailed_route and
+    removes it before its first write_db after that (the real ECO is routed in test_pad_keepout_route.py f5 for eco_reroute.tcl)."""
+    src = (HERE.parent / path).read_text()
+    i, j = src.index(begin), src.index(end, src.index(begin) + len(begin))
+    router = [m.start() for m in re.finditer(r"^\s*(global_route|detailed_route|uplevel 1 \[list detailed_route)", src, re.M)]
+    assert router and any(i < r for r in router)
+    if "eco_drt_guard" in path:
+        assert i < src.index("uplevel 1 [list detailed_route") < j
+    writes = [m.start() for m in re.finditer(r"^\s*write_db ", src, re.M) if m.start() > i]
+    assert not writes or j < writes[0] or path.endswith("hold_eco_internal_route.tcl")   # hei_grt.odb: the documented intermediate

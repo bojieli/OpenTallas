@@ -123,7 +123,7 @@ def small_tree(t, limit_mb=None):
 def _cls(why):
     """refusal reason -> short class for the per-pass histogram"""
     w = why or ""
-    for k, pat in (("local-live", "running process or container uses"), ("fleet-live", "another host"), ("fleet-list-stale", "fleet live list"),
+    for k, pat in (("kit-scope", "kit-scope:"), ("local-live", "running process or container uses"), ("fleet-live", "another host"), ("fleet-list-stale", "fleet live list"),
                    ("docker-no-answer", "docker did not answer"), ("recent-write", "written in the last"), ("scan-unfinished", "recent-write scan"), ("scan-unfinished", "keep-marker scan"),
                    ("sealed", "sealed"), ("keep", "keep marker"), ("spool", "spool"), ("symlink", "symlink"), ("shallow", "too shallow")):
         if pat in w:
@@ -230,13 +230,13 @@ def run(a):
     scan = {"dirs": 0, "markers": 0, "max_dirs": 0}      # R-90 12-16: how much work the marker walk cost this pass, and the worst single entry
     free0 = {r: free_gb(r) for r in roots}
     post_guard = lane_post_guard_active()
+    if not post_guard:
+        print("OT-SWEEP WARNING: the lane-post protection (a lane with a hub post < 24 h is not swept) is INACTIVE on this host (no ~/coord/lanes/posts): "
+              "only .ot-keep-until leases, live processes and the recent-write (mtime or ctime) rule protect a lane's data here", file=sys.stderr, flush=True)
     recent_mode = G.recent_guard_mode()
     if recent_mode != "mtime+ctime":
         print("OT-SWEEP WARNING: the recent-write guard runs MTIME-ONLY (OT_GUARD_RECENT_CTIME=0): data copied or restored with its original mtimes "
               "(cp -p, rsync -a, tar x, hard links) reads as idle and can be deleted at the next pass", file=sys.stderr, flush=True)
-    if not post_guard:
-        print("OT-SWEEP WARNING: the lane-post protection (a lane with a hub post < 24 h is not swept) is INACTIVE on this host (no ~/coord/lanes/posts): "
-              "only .ot-keep-until leases, live processes and the recent-write (mtime or ctime) rule protect a lane's data here", file=sys.stderr, flush=True)
     for r in roots:
         for lane in sorted(os.listdir(r)):
             lp = os.path.join(r, lane)

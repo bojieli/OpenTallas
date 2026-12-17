@@ -69,6 +69,20 @@ if {$vt ne ""} {
 }
 foreach c $::corners { foreach f $libs($c) { read_liberty $f } }
 read_db $::env(OT_ECO2_ODB)
+# S81-LEAF-OVF F5: a block routed with the die pad keepout (block property OT_PAD_KEEPOUT_ROUTE) gets it again around every re-route
+# below and loses it before any write_db (pad_keepout.tcl ot_pad_eco_begin / _end); any other block: no-op
+# pad_keepout.tcl from OT_PAD_KEEPOUT_TCL, else the kit's /work copy, else beside this file (eco2_run.sh / eco2.py copy it) or one up
+foreach c [list [env_or OT_PAD_KEEPOUT_TCL ""] /work/pad_keepout.tcl [file join [file dirname [info script]] pad_keepout.tcl] \
+               [file join [file dirname [info script]] .. pad_keepout.tcl]] {
+  if {$c ne "" && [file exists $c]} { source $c; break }
+}
+proc ot_eco2_pad {step} {
+  if {[llength [info procs ot_pad_eco_$step]]} { return [ot_pad_eco_$step eco2] }
+  if {[info commands odb::dbIntProperty_find] ne "" && [odb::dbIntProperty_find [ord::get_db_block] OT_PAD_KEEPOUT_ROUTE] ne "NULL"} {
+    puts "OT_PAD_ECO WARNING: the block was routed with the pad keepout but no pad_keepout.tcl with ot_pad_eco_$step was found: this re-route does NOT keep the pads free"
+  }
+  return 0
+}
 if {$vt ne ""} {
   foreach f [env_or OT_ECO2_VT_LEFS ""] { read_lef -library $f }
   set probe [expr {$vt eq "lvt" ? "BUFx2_ASAP7_75t_L" : "BUFx2_ASAP7_75t_SL"}]
@@ -424,6 +438,7 @@ for {set ::round 1} {$::round <= $rounds} {incr ::round} {
       set w [$n getWire]; if {$w ne "NULL" && $w ne ""} { dict set keep_sig [$n getName] [list [$w length] [$w count]] }
     }
     set_nets_to_route [lmap n $rip {$n getName}]
+    ot_eco2_pad begin
     global_route -allow_congestion -verbose
     ot_clk_freeze_assert eco2_grt
     set noguide {}
@@ -461,6 +476,7 @@ for {set ::round 1} {$::round <= $rounds} {incr ::round} {
     detailed_route -droute_end_iter $::drt_end_iter -verbose 1 -output_drc $out/eco2_drc.rpt {*}[env_or OT_ECO2_DRT_ARGS ""]
     ot_clk_freeze_assert eco2_drt
     set drvs [drt::detailed_route_num_drvs]
+    ot_eco2_pad end
     say "DRT violations $drvs"
     # opens: every ripped net with 2+ terminals has a wire again; kept nets keep theirs (DRC iterations may re-route a
     # kept net near a marker: counted, not an error)

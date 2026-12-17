@@ -364,6 +364,18 @@ if {[env_or ER_KEEPOUTS ""] ne ""} {
 if {[env_or ER_FASTROUTE_TCL ""] ne ""} { source $::env(ER_FASTROUTE_TCL) } else { set_routing_layers -signal [env_or ER_MIN_LAYER M2]-[env_or ER_MAX_LAYER M7] }
 # The rip list already holds exact dbNets. STA pattern lookup can drop escaped bus-bit names.
 foreach n $rip { grt::add_net_to_route $n }
+# S81-LEAF-OVF F5: a block routed with the die pad keepout (block property OT_PAD_KEEPOUT_ROUTE) gets it again for this GRT / DRT and
+# loses it before edited.odb is written (tools/die_plan/pad_keepout.tcl ot_pad_eco_begin / _end); any other block: no-op
+# pad_keepout.tcl from ER_PAD_KEEPOUT_TCL, else beside this file (eco_reroute.py copies it to /out), else the kit's /work copy, else the tree
+foreach c [list [env_or ER_PAD_KEEPOUT_TCL ""] [file join [file dirname [info script]] pad_keepout.tcl] /work/pad_keepout.tcl \
+               [file join [file dirname [info script]] .. .. die_plan pad_keepout.tcl]] {
+  if {$c ne "" && [file exists $c]} { source $c; break }
+}
+if {[llength [info procs ot_pad_eco_begin]]} {
+  ot_pad_eco_begin eco_reroute
+} elseif {[odb::dbIntProperty_find $blk OT_PAD_KEEPOUT_ROUTE] ne "NULL"} {
+  say "WARNING: the block was routed with the pad keepout but no pad_keepout.tcl with ot_pad_eco_begin was found: this re-route does NOT keep the pads free"
+}
 global_route -allow_congestion -verbose
 ot_clk_freeze_assert er_grt
 # a ripped local net GRT gives no guide gets the gcell box on the two lowest layers (as eco2_session, C-ECO2-GRT-NOGUIDE)
@@ -395,6 +407,7 @@ ot_clk_freeze_assert er_drt
 set drvs [drt::detailed_route_num_drvs]
 foreach o $keepout_obs { odb::dbObstruction_destroy $o }
 if {[llength $keepout_obs]} { say "keepouts removed ([llength $keepout_obs])" }
+if {[llength [info procs ot_pad_eco_end]]} { ot_pad_eco_end eco_reroute }
 set open {}
 foreach n $rip { if {[llength [$n getITerms]] + [llength [$n getBTerms]] >= 2 && ([$n getWire] eq "NULL" || [$n getWire] eq "")} { lappend open [$n getName] } }
 set lost 0; set changed 0
