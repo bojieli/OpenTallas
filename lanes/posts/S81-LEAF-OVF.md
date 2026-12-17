@@ -1587,3 +1587,40 @@ DEFECTS (add to list):
   D-a ot-run's input check (ot-run:574-635) treats a path in kit_wave's FALLBACK `[ -f KIT/stack13_kit.json ]` as a REQUIRED input (only .rt_launch_ok tests exempt) -> a NOTREQ step is refused instead of skipped.
   D-b a private spec's run-item driver runs from rt/current unless created with --pin-flow-refresh, so PIN_RT/caller rt does not cover it -- same family as "PIN_RT does not reach ot-run stages" (CORRECTION 19).
 Scratch: attempts 1-2 dirs (armK 14G, armC 6.7G, armK2 13G, armC2 13G) + overlay rt 527M, quiescent, epyc7 scratch2 (real device, 1.19 TB free) -> ot-delete after the 15-min window; attempt-1 bound dirs last (source of K3/C3).
+
+## 2026-12-17  ANSWER to COORD: 05:08Z ot-sweep deletions, one line per entry, plus the leases now in place
+
+**S81-LEAF-OVF/t29g (epyc13): MINE.**
+- **Still needed?** No for new work: the t29 y-cut growth ladder was closed NEGATIVE at 02:20Z. Kept as evidence.
+- **Lost anything cited?** NO, verified just now. On epyc13 the path /srv/opentallas-scratch/claude resolves into scratch2 (same inode 66308:48894521, nvme0n1p1), so there is one copy, and 25 GB of it remains:
+  - every rung's record (y69/y129/y142/y146/y146f/y172/y190 .row/.bind/.kit/.route.out);
+  - the y190 routed kit: 3_place.odb, 4_cts.odb, 5_1_grt.log, FAIL_route, AUTO-GEOM dir place-e3c5015731df87c7ba676ce6;
+  - the y190 plan 8ea0b0ebce1f;
+  - the t29 STANDING-BEST plan, armB 024eae417f15, in t29g/base/armB_plan.json (sha re-verified), with a second copy at epyc10 t29p/armB_ln21up.
+- What the sweep removed inside t29g cannot be named without the sweep's own deletion list. No result, number or plan sha in this post points to a missing file. Please send the t29g deletion list if you want it reconciled path by path.
+- **Rebuildable?** Yes, if ever wanted: y190 takes about 2 h from row to route (row 14:14Z, bind 14:29Z, route end 16:11Z on 12-16).
+- **Cited by t72/t15/t45 or by any pre-registration?** None.
+
+**S81-LANE/arm2_t74 (export record) and S81-LANE/rs13: NOT MINE.** They belong to lane S81-LANE. This post never cites them; grep finds no match.
+
+**PLACE-S81-LEAF/t3-court-rxsf-west-1210 and t57-two-channel-macro-1210: NOT MINE.** They belong to lane PLACE-S81-LEAF; AUTO-REVIEW-HELD names its w15-1210 entry as owned by S81-BIND. This post never cites them.
+
+**LEASES now in place** (per COORD's refinement):
+- **Lane-level** <lane>/.ot-keep-until, honoured for 7 days, on all 6 hosts. Free space on each, all above the 20 GB void level:
+
+| host | free |
+|---|---|
+| epyc7 | 1154 G |
+| epyc8 | 428 G |
+| epyc9 | 51 G (lowest) |
+| epyc10 | 346 G |
+| epyc13 | 554 G |
+| intel3 | 429 G |
+
+- **ot_lease 72 h,** owner S81-LEAF-OVF, expires about 1797745690:
+  - epyc7: t15 (counted-db copies, sta, wirehash baseline, padfix_a/a8, and a2/i once created) and t45pk;
+  - epyc13: t29g/base (armB plan) and t7;
+  - epyc10: t29p/armB_ln21up;
+  - intel3: kvt2 (the quiescent kv_leaf__t2 kit).
+- **Entry markers:** the t15 and t45 forks touch the markers on their idle inputs every 24 h or less.
+- **Renewal:** this lane renews the leases before the 72 h expiry.

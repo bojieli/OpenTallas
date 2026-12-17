@@ -1212,6 +1212,76 @@ and a name test collapses them into "it's there".
   have spent the shift auditing in others, and the same as taking `$?` from a pipe (which gives the *last*
   command's status, so a `FAIL` line can sit under a green exit).
 
+## LAYER CENSUS: ALL DEAD-AFTER-CTS GRT-OVERFLOW-STOP UNITS (COORD hourly push, 12-16 ~22:0x PST)
+
+**Read-only.** Population from `GAP-UNITS.tsv` (21:20 PST), class `DEAD-AFTER-CTS-GRT-OVERFLOW-STOP`:
+**22 S81 units + 1 KV** (`kv3_pv_v4ne`, KV-PV-REBUILD, not censused). That is not the 21 in the push; the
+BLOCKERS rows group them 10 + 9 + 1, but GAP-UNITS lists 22 S81 rows. For each unit `census1.sh` walked up from
+the ledger's evidence path to the kit root and read `config.mk` MAX_ROUTING_LAYER, the router's own
+`GRT-0021 Max routing layer` from `5_1_grt*.log`, the LAST GRT-0096 Total after the last extra iteration
+(uncapped), and the final report's per-direction marker counts (cap = 10000).
+
+| unit | host | config | **router** | final-table total | report markers H/V | ledger overflow / class |
+|---|---|---|---|---|---|---|
+| dsdv_slice_c1x_C__t10 **(b)** | epyc14 | M9 | **M9** | **709,605** | 10000/10000 CAP | — / GRT-0116 |
+| dsdv_slice_c1x_C__t5 | intel3 | M9 | no log (never placed) | — | — | 63,637 NOT-CONGESTED |
+| dsdv_slice_c1x_C__t7 | epyc13 | M9 | **M9** | none (stopped) | 10000/10000 CAP | 60,546 NOT-CONGESTED |
+| dsdv_slice_c1x_C__t8 | epyc7 | M9 | **M9** | none | 10000/10000 CAP | 47,229 NOT-CONGESTED |
+| **dsdv_slice_c3x_C__t1 (a)** | epyc13 | M9 | **M9** | **none: only Total row is clock-only 0/0/0** | 10000/10000 CAP | 78,757 NOT-CONGESTED |
+| dsdv_slice_iq_C__t1 | intel3 | M9 | **M9** | 8,128 | 3526/1269 | 8,128 OPEN-HOTSPOT |
+| dsdv_slice_kv512_C__t1 | epyc7 | M9 | **M9** | none | 10000/10000 CAP | 139,997 NOT-CONGESTED |
+| dsdv_slice_lepe_mu_C__t1 | epyc13 | M9 | **M9** | **565,040** | 10000/10000 CAP | — / GRT-0116 |
+| dsdv_slice_lepw_mu_C__t1 | epyc9 | M9 | **M9** | 12,704 | 5860/1216 | — / GRT-0116 |
+| ot_s81sl_leaf__t29 | epyc13 | M9 | **M9** | none | 2226/7688 | 19,065 OPEN-HOTSPOT |
+| ot_s81sl_leaf__t7 | epyc13 | M9 | **M9** | 6,387 | 1568/388 | 6,387 CHANNEL |
+| ot_s81sl_leaf__t72 | epyc7 | M9 | **M9** | none | 10000/10000 CAP | 49,003 OVER-MACRO |
+| **ot_s81sl_leaf__t8 (c)** | epyc13 | M9 | no log in that kit | — | — | 33,801 CHANNEL |
+| svc_hi_dsdv_svc_pvso_entry__t1_rs | epyc13 | M9 | **M9** | none | 10000/10000 CAP | 262,028 DIE-WIDE |
+| **svc_hi_dsdv_svc_pvso_entry__t2** | epyc13 | **M8** | **M8** | none | 10000/10000 CAP | 33,372 LOCAL-DENSITY |
+| svc_hi_dsdv_svc_rs__t3 | epyc8 | M9 | **M9** | none | 10000/2414 H-CAP | 21,998 NOT-CONGESTED |
+| svc_hi_dsdv_svc_rs__t6 | epyc9 | M9 | **M9** | none | 10000/10000 CAP | 46,257 NOT-CONGESTED |
+| svc_hi_dsdv_svc_rs__t6_rs | epyc14 | M9 | **M9** | none | 10000/10000 CAP | 80,633 OVER-MACRO |
+| **svc_lo_dsdv_svc_rs__t1** | epyc10 | **M8** | no log | — | — | 56,663 OPEN-HOTSPOT |
+| svc_lo_dsdv_svc_rs__t4 | epyc7 | M9 | **M9** | none | 10000/9262 H-CAP | 33,032 NOT-CONGESTED |
+| svc_lo_dsdv_svc_rs__t6 | epyc7 | M9 | **M9** | none | 10000/10000 CAP | 50,509 LOCAL-DENSITY |
+| **svc_lo_dsdv_svc_rs_w__t1** | epyc7 | **M8** | **M8** | none | 10000/10000 CAP | 40,880 LOCAL-DENSITY |
+
+**What the census says (EXTRACTED):**
+- **The M8 hypothesis does not explain this class.** 19 units have a router log reading **M9**; 2 read **M8** at
+  the router (`pvso_entry__t2`, `rs_w__t1`); 1 is M8 in config with no log (`lo_rs__t1`); 3 have no GRT log at
+  the evidence path (t5, leaf t8, lo rs__t1). The "220 live kits below M9" mass is elsewhere (columns), not in
+  this bucket. **The M9 three-flag rebuild is the lever for at most 3 of 22.**
+- **Class (a), c3x_t1, what the log shows, not the label:** routed at **M9**; stopped by `OT_GRT_STOP` (rc
+  143 -> 21) at `extra iteration 10/10`; **the only `Total` row is the clock-only `0 / 0 / 0` (line 329)**; no
+  phase-2 final table. `NEXT_ITERATION.json`: `cong.total 0`, class NOT-CONGESTED, beside
+  `evidence H 39810 V 38947`. **"NOT-CONGESTED" is the false-zero classifier reading the clock-only table** (the
+  mechanism confirmed on t29/t8/t4_att/t7 earlier). The unit is congested: **>= 78,757**, a lower bound, since
+  both directions are at the report cap. Not a macro/pin-access finding; that question needs an uncapped report.
+- **Class (b), c1x_t10:** M9, real final table **709,605** (uncapped); the capped report shows 68,380.
+- **12 of 22 have no final table at all** (stopped mid-iteration), and **16 of the 19 with reports are at the
+  cap in at least one direction.** Their ledger overflows are capped lower bounds.
+- `auto_geom.json`: none found in any of these kits (depth 4). Their placement verdicts are not on disk here.
+  S81-DSDV-PREFLOOR's roster is 59 FAIL / 0 PASS on hand-built kits.
+
+**Launch decisions (none launched), each by COORD's own rule:**
+- **(a) c3x_t1 and (b) c1x_t10:** already **M9** at the router, so the M9 rebuild is not the lever. The next lever
+  (M11) needs an exception GO, which so far covers t1/t9 only. **Held for COORD.**
+- **(c) ot_s81sl_leaf__t8:** CHANNEL class. **Held**: per COORD, wait for the lepw_mus lane's (aa8122b115846ad98)
+  A'-style recipe after Ca scores; do not copy it before.
+- **The two router-confirmed M8 units:**
+  - `svc_lo_dsdv_svc_rs_w__t1` (epyc7): **no `run_kit.sh`** in the kit and carries **DO_NOT_COUNT**, so the
+    same-placement override arm does not apply. Not launched.
+  - `svc_hi_dsdv_svc_pvso_entry__t2` (epyc13): the kit supports it (`run_kit.sh`, `4_cts.odb` 666,134,810 B, no
+    DO_NOT_COUNT, epyc13 551 G free). Exact-name liveness is **0 on all 8 hosts**. A first `grep` found a match on
+    intel3, but it was `svc_hi_dsdv_svc_pvso_entry__t2_rs`, a **different unit** (`_rs` suffix) started 05:30
+    UTC from S81-SVC-OWNER's private wave kit. That is the substring trap again. **Not launched anyway:** its
+    effective owner row is **S81-SVC-DSDV-LANE** (`svc_*`), not this lane, and S81-SVC-OWNER is working its
+    `_rs` sibling tonight. "You own the bucket" and the owner file disagree. **COORD to say whether this lane
+    takes pvso_t2.** If yes, the arm is the t1 method: copy the kit, command-line `MAX_ROUTING_LAYER=M9`,
+    resume at GRT, same placement. **Pre-registration:** COORD's "converges to 0 within the round limit".
+    **Mine: total still > 1,000 at M9** (t1 went 42,908 -> 10,881). 33,372 is a capped lower bound.
+  - `svc_lo_dsdv_svc_rs__t1`: M8 in config, **no GRT log** at the evidence path, so its router layer is unknown.
+
 ## M11 EXCEPTION ARMS ON t1 AND t9: PREDICTIONS REGISTERED BEFORE LAUNCH
 
 COORD decision (owner 12-17: default M1-M9, exception M1-M11; aggressive-first parallel arms): **GO** for M11
