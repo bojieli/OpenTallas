@@ -139,3 +139,77 @@ def test_the_guard_reads_the_record_database_sha(tmp_path, monkeypatch):
     assert ok["verdict"] == "SIGNED" and ok["checks"]["m9_reservation"]["verdict"] == "PASS"
     bad = SO.m9_reservation_guard(rec("cd" * 32))
     assert bad["verdict"] == "NOT SIGNED" and any(r.startswith("m9_reservation:") for r in bad["reasons"])
+
+
+def test_override_export_m9_rejects_unreserved_stage1(tmp_path):
+    k = kit(tmp_path, "M8", M8)
+    with (k / "config.mk").open("a") as f:
+        f.write("override export MAX_ROUTING_LAYER = M9\n")
+    rec = _stage1(tmp_path, k)
+    assert rec["tier"] == "NOT-ROUTED"
+    assert rec["checks"]["m9_reservation"]["verdict"] == "FAIL"
+    assert not auto_export.routed_tier_pass(rec)
+
+
+def test_override_only_enforces_stack_reservations_and_pad_scan(tmp_path):
+    k = kit(tmp_path)
+    (k / "config.mk").write_text("override export MAX_ROUTING_LAYER := M9  # ECO kit\n")
+    (k / "stack13_kit.json").write_text("{}")
+    assert signoff.die_pad_rule(k) == "enforce"
+    assert signoff.m9_reservation_check(k)["verdict"] == "FAIL"
+    assert signoff.route_layer_check(k, {"wire_layers": {"M10": 1}})["verdict"] == "FAIL"
+
+
+def test_literal_override_precedence_consistent_across_layer_checks(tmp_path):
+    k = kit(tmp_path, "M7", GRANT)
+    cfg = k / "config.mk"
+    with cfg.open("a") as f:
+        f.write("override export MAX_ROUTING_LAYER = M9\n"
+                "export MAX_ROUTING_LAYER = M7\n"
+                "override MAX_ROUTING_LAYER ?= M6\n")
+    assert signoff.m9_reservation_check(k)["verdict"] == "PASS"
+    assert signoff.die_pad_rule(k) == "report"
+    assert signoff.route_layer_check(k, {"wire_layers": {"M9": 1}})["verdict"] == "PASS"
+    with cfg.open("a") as f:
+        f.write("override export MAX_ROUTING_LAYER = M7\n")
+    assert signoff.m9_reservation_check(k)["verdict"] == "NA"
+    assert signoff.die_pad_rule(k) is None
+    assert signoff.route_layer_check(k, {"wire_layers": {"M9": 1}})["verdict"] == "FAIL"
+
+
+def test_m9_override_alternate_make_syntax(tmp_path):
+    k = kit(tmp_path, "M8", M8)
+    cfg = k / "config.mk"
+    base = cfg.read_text()
+    for line in ("export override MAX_ROUTING_LAYER = M9",
+                 "override export MAX_ROUTING_LAYER ::= M9",
+                 "override export MAX_ROUTING_LAYER = \\\n M9"):
+        cfg.write_text(base + line + "\n")
+        assert signoff.m9_reservation_check(k)["verdict"] == "FAIL"
+        assert signoff.die_pad_rule(k) == "report"
+
+
+def test_unresolved_layer_blocks_export_and_does_not_skip_pads(tmp_path):
+    k = kit(tmp_path, "M8", M8)
+    cfg = k / "config.mk"
+    for text in ("export MAX_ROUTING_LAYER = M8\nTOP := M9\noverride export MAX_ROUTING_LAYER := $(TOP)",
+                 "export MAX_ROUTING_LAYER = $(strip M9)",
+                 "MAX_ROUTING_LAYER :=\nMAX_ROUTING_LAYER += M9",
+                 "MAX_ROUTING_LAYER = M9\nifeq (a,b)\nMAX_ROUTING_LAYER = M8\nendif"):
+        cfg.write_text(text + "\n")
+        assert signoff.die_pad_rule(k) == "enforce"
+        assert signoff.route_layer_check(k, {})["verdict"] == "FAIL"
+        rec = _stage1(tmp_path, k)
+        assert rec["tier"] == "NOT-ROUTED"
+        assert not auto_export.routed_tier_pass(rec)
+
+
+def test_ignored_assignments_and_undefine(tmp_path):
+    k = kit(tmp_path, "M9", GRANT)
+    cfg = k / "config.mk"
+    cfg.write_text("override MAX_ROUTING_LAYER = M9\nexport MAX_ROUTING_LAYER = $(IGNORED)\n"
+                   "export MAX_ROUTING_LAYER ?= M7\n")
+    assert signoff.m9_reservation_check(k)["verdict"] == "PASS"
+    with cfg.open("a") as f:
+        f.write("override undefine MAX_ROUTING_LAYER\nexport MAX_ROUTING_LAYER = M8\n")
+    assert signoff.m9_reservation_check(k) == dict(verdict="NA", max_routing_layer="M8")

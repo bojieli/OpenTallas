@@ -2782,6 +2782,43 @@ def stack13_keepout_check(kit, cfg, top, n=13):
     return dict(out, verdict="PASS", pg_stack_sites=int(said[-1][0]), evidence="2_4_floorplan_pdn.log")
 
 
+_UNRESOLVED_LAYER = "unresolved"
+
+
+def _kit_max_routing_layer(cfg):
+    """Resolve generated config.mk literals without executing the kit.
+
+    A later override can supersede the original export. Unsupported active
+    assignments must not silently leave an earlier ceiling in force.
+    """
+    layer, overridden, depth = None, False, 0
+    for line in re.sub(r"\\\r?\n", " ", cfg).splitlines():
+        line = line.partition("#")[0].strip()
+        if re.match(r"(?:ifeq|ifneq|ifdef|ifndef)\b", line):
+            depth += 1
+        elif line == "endif":
+            depth = max(0, depth - 1)
+        match = re.fullmatch(r"((?:(?:override|export|private)\s+)*)(?:(undefine|define)\s+)?MAX_ROUTING_LAYER\b(.*)", line)
+        if not match:
+            continue
+        modifiers, directive, rhs = match.groups()
+        override = "override" in modifiers.split()
+        if overridden and not override:
+            continue
+        rhs = rhs.strip()
+        if not directive and (not rhs or (rhs.startswith("?=") and layer is not None)):
+            continue
+        if depth:
+            return _UNRESOLVED_LAYER
+        if directive == "undefine":
+            layer, overridden = None, False
+            continue
+        literal = re.fullmatch(r"(?:\?|:{1,3})?=\s*(M[1-9]\d*)", rhs)
+        layer = literal[1] if literal and not directive else _UNRESOLVED_LAYER
+        overridden = override
+    return layer
+
+
 def m9_reservation_check(kit):
     """M9-RESERVE 12-07 (OWNER "1 yes": a block may use M9 over its own area once the die plan has first reserved the M9 tracks the die's
     power, clock and reset need there; COORD: tonight's M9 arms routed with zero M9 obstructions).  A kit whose config.mk routes up to M9
@@ -2791,12 +2828,14 @@ def m9_reservation_check(kit):
         cfg = (Path(kit) / "config.mk").read_text(errors="replace")
     except (OSError, TypeError):
         return dict(verdict="NA", reason="no kit config.mk")
-    top = re.findall(r"(?m)^export MAX_ROUTING_LAYER\s*=\s*(\S+)", cfg)
+    top = _kit_max_routing_layer(cfg)
+    if top == _UNRESOLVED_LAYER:
+        return dict(verdict="FAIL", reason="unresolved MAX_ROUTING_LAYER assignment in config.mk")
     for n in (13, 14):
-        if top and top[-1] in ("M8", "M9", "M10", "M11") and (Path(kit) / ("stack%d_kit.json" % n)).is_file():
-            return stack13_keepout_check(kit, cfg, top[-1], n)
-    if not top or top[-1] != "M9":
-        return dict(verdict="NA", max_routing_layer=top[-1] if top else None)
+        if top in ("M8", "M9", "M10", "M11") and (Path(kit) / ("stack%d_kit.json" % n)).is_file():
+            return stack13_keepout_check(kit, cfg, top, n)
+    if top != "M9":
+        return dict(verdict="NA", max_routing_layer=top)
     text = ""
     for f in sorted(Path(kit).glob("pdn*.tcl")) + sorted(Path(kit).glob("post_pdn*.tcl")):
         try:
@@ -2860,8 +2899,10 @@ def die_pad_rule(kit):
         cfg = (k / "config.mk").read_text(errors="replace")
     except (OSError, TypeError):
         return None
-    top = re.findall(r"(?m)^export MAX_ROUTING_LAYER\s*=\s*M(\d+)", cfg)
-    if not top or int(top[-1]) < 8:
+    top = _kit_max_routing_layer(cfg)
+    if top == _UNRESOLVED_LAYER:
+        return "enforce"
+    if not top or int(top[1:]) < 8:
         return None
     return "enforce" if any((k / f).is_file() for f in ("stack13_kit.json", "stack14_kit.json")) or die_spot_reserved(k) else "report"
 
@@ -3003,12 +3044,14 @@ def route_layer_check(kit, scan):
         cfg = (Path(kit) / "config.mk").read_text(errors="replace")
     except (OSError, TypeError):
         return dict(verdict="NA", reason="no kit config.mk")
-    top = re.findall(r"(?m)^(?:override\s+)?(?:export\s+)?MAX_ROUTING_LAYER\s*\??=\s*M(\d+)\s*$", cfg)
+    top = _kit_max_routing_layer(cfg)
+    if top == _UNRESOLVED_LAYER:
+        return dict(verdict="FAIL", reason="unresolved MAX_ROUTING_LAYER assignment in config.mk")
     used = (scan or {}).get("wire_layers")
     grt = grt_max_layer(kit)
     if not top or not (isinstance(used, dict) and used or grt):
         return dict(verdict="NA", reason="no MAX_ROUTING_LAYER, or neither a wire-layer census nor a global-route log")
-    top = int(top[-1])
+    top = int(top[1:])
     basis = None
     if head_block(kit, cfg) and top < HEAD_POLICY_TOP:
         top, basis = HEAD_POLICY_TOP, "HEAD policy M%d" % HEAD_POLICY_TOP        # policy-driven, scoped to HEAD blocks only
