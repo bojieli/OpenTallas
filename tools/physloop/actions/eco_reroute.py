@@ -634,7 +634,11 @@ def apply_remote(a, req, host, out):
     rd = "/srv/%s/claude/PHYSLOOP/drcres/auto/%s" % ("opentallas-scratch3" if host == "epyc2" else "opentallas-scratch2", re.sub(r"\W", "_", tag))
     ml, ml_src = max_layer_arg(a, env=env_ok(a))
     allow = allow_arg(a, env=env_ok(a))
-    if ml:                                    # the far side takes only flags: refuse here, before the tool tree is copied or ot-run starts
+    # The far side takes only flags.  Only the checks that need no kit are made here, before the tool tree is copied or ot-run starts: the
+    # name form (M1..M13) and the above-M9 exception.  The checks against the far kit's config.mk (below its MAX_ROUTING_LAYER, below its
+    # MIN_ROUTING_LAYER) can only run on the far side, after the copy and the ot-run start: they fail there loudly (non-zero exit, no
+    # phys_response.json) and this returns 2.
+    if ml:
         lv = layer_level(ml)
         if lv is None or (lv > 9 and not allow):
             raise ValueError("eco_reroute: %s=%r refused before the remote apply: %s" % (
