@@ -4,6 +4,7 @@ carries the override.
     python3 -m pytest -q tools/fleet/test_ot_hold_runner_override_1216.py"""
 import os
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -193,6 +194,32 @@ def test_a_recorded_low_stack_reason_still_admits(tmp_path):
 def test_an_assignment_that_is_not_on_a_make_line_is_ignored(tmp_path):
     k = kit(tmp_path, M8, body=HEAD + "export MAX_ROUTING_LAYER=M9\nMAX_ROUTING_LAYER=M9\n" + make_line(""))
     assert "effective signal ceiling M8" in judge(k, cmd(k))
+
+
+# ---- FLEET-FIX / COORD ruling: the message names the owed conversion; what is admitted does not change
+BOTH_M8 = "export MAX_ROUTING_LAYER = M8\nexport OT_CONS_SIGNAL_MAX = M8\n"
+
+
+def _receipt(k, rec):
+    import json
+    Path(k, "stack_ceiling.json").write_text(json.dumps(rec))
+
+
+def test_pending_m9apply_without_a_reason_is_refused_with_the_conversion_message(tmp_path):
+    k = kit(tmp_path, BOTH_M8, "")
+    _receipt(k, {"pending_m9apply": True, "effective_signal_max": "M8"})
+    why = judge(k, cmd(k))
+    assert why.startswith("HELD (LAYER-DEFAULT 12-17)") and "conversion owed (pending_m9apply)" in why and "m9apply.py KIT" in why and "4d9666d07699" in why, why
+    assert H.refusal(None, cmd(k, goal="place"), env={}) == ""                 # a place build is still not held
+
+
+def test_no_receipt_has_no_conversion_message_and_a_reason_still_admits(tmp_path):
+    k = kit(tmp_path, BOTH_M8, "")
+    assert "conversion owed" not in judge(k, cmd(k))
+    _receipt(k, {"effective_signal_max": "M8"})
+    assert "conversion owed" not in judge(k, cmd(k)) and judge(k, cmd(k)).startswith("HELD")
+    _receipt(k, {"pending_m9apply": True, "low_stack_reason": "owner-accepted test"})
+    assert judge(k, cmd(k)) == ""
 
 
 def test_cli_prints_the_decision_line(tmp_path, capsys):

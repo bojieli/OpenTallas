@@ -571,6 +571,24 @@ def low_stack_reason(path, where="", env=None, run=subprocess.run, stage2=None):
         return ""
 
 
+def pending_m9apply(path, where="", run=subprocess.run):
+    """True when the kit's stack_ceiling.json says pending_m9apply (a conversion to M1-M9 is owed), read where the config was read.  Diagnosis only: it never admits"""
+    text = ""
+    try:
+        if where == "local":
+            with open(os.path.join(path, LOW_STACK_RECEIPT), errors="replace") as fh:
+                text = fh.read()
+        elif where:
+            text = run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", where, "cat %s/%s 2>/dev/null; true" % (shlex.quote(path), LOW_STACK_RECEIPT)],
+                       capture_output=True, text=True, timeout=20).stdout
+        return bool(text.strip()) and json.loads(text).get("pending_m9apply") is True
+    except (OSError, ValueError, AttributeError, subprocess.SubprocessError):
+        return False
+
+
+M9APPLY_NOTE = ("conversion owed (pending_m9apply): run rt/current/tools/die_plan/m9apply.py KIT before the route job; the driver of an rt older than 4d9666d07699 does not "
+                "convert, and ot-run judges every job with the hold of rt/current whatever OT_TOOLSTALE_RT pins. ")
+
 HOW_TO = ("To route it: (1) convert it to the default stack M1-M9 (a cons row that asked M9: m9apply.py KIT or regenerate; any other kit: regenerate with the default "
           "stack); (2) or record the reason a low stack is accepted: OT_ALLOW_LOW_STACK=1 OT_ALLOW_LOW_STACK_REASON='<owner-accepted reason>' in the environment that "
           "launches this ot-run, or the low_stack_reason field of KIT/stack_ceiling.json (gen writes it from the row's same two env vars); (3) the only exception above "
@@ -714,7 +732,8 @@ def judge_low(text, path, where="", env=None, run=subprocess.run, stage2=None, r
         return ""
     if dec["bad"]:
         return "HELD (LAYER-DEFAULT 12-17): the effective signal ceiling cannot be read: %s. %s. %s [%s]" % (dec["bad"], dec["line"], HOW_TO, path)
-    return ("HELD (LAYER-DEFAULT 12-17): the kit would route with effective signal ceiling M%d (config.mk MAX_ROUTING_LAYER %s, OT_CONS_SIGNAL_MAX %s; make-line override "
+    note = M9APPLY_NOTE if pending_m9apply(path, where, run) else ""
+    return ("HELD (LAYER-DEFAULT 12-17): " + note + "the kit would route with effective signal ceiling M%d (config.mk MAX_ROUTING_LAYER %s, OT_CONS_SIGNAL_MAX %s; make-line override "
             "MAX_ROUTING_LAYER %s, OT_CONS_SIGNAL_MAX %s; source %s), below the default routing stack M1-M9: M1-M8 is never attempted. %s [%s]"
             % (eff, "M%d" % dec["mx"] if dec["mx"] else "unset (platform default M%d)" % ASAP7_DEFAULT_TOP, "M%d" % dec["cs"] if dec["cs"] else "unset",
                "M%d" % dec["ov_mx"] if dec["ov_mx"] else "none", "M%d" % dec["ov_cs"] if dec["ov_cs"] else "none", dec["source"], HOW_TO, path))
