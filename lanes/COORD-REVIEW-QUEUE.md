@@ -83174,3 +83174,14 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 14:58 PST epyc13 canary 256 MB dsync: 5.211132495 s
 - 2026-12-17 15:00 PST FLEET epyc8 disk 15:00 PST: 100% used, 7 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 15:00 PST FLEET epyc14 scratch2 free 69 GB (< 150): fleet floor alarm
+- 2026-12-17 15:00 PST FLEET HOSTS TABLE 2026-12-17 15:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 273 / 1007 | 448 | 101.33 / 96 | ? / ? | -
+  epyc8 | 395 / 1007 | 6 | 70.36 / 96 | ? / ? | -
+  epyc9 | 915 / 1007 | 80 | 16.04 / 96 | ? / ? | -
+  epyc10 | 501 / 1007 | 31 | 37.51 / 96 | ? / ? | -
+  epyc13 | 680 / 1007 | 439 | 56.56 / 96 | ? / ? | -
+  epyc14 | 978 / 1007 | 68 | 2.99 / 96 | ? / ? | -
+  intel3 | 388 / 1007 | 24 | 97.24 / 112 | ? / ? | -
+  intel2 | 645 / 1007 | 310 | 21.10 / 112 | ? / ? | -
+- 2026-12-17 15:00 PST DIED [S81-OVFSTOP-10] ot-run oth-ubuntu-1886936-1797497323 on ubuntu: rc=21 after 51092 s, ended 15:00:08, log /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/codex1217/swap6.log, cmd: --strict-host --priority die --no-spill --mem 64 --threads 12 --disk 30 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/ | class=CANCEL cause=OT-RUN-EVIDENCE ./run_grt.log: make: *** [Makefile:585: /work/run/results/asap7/dp_dsdv_slice_c1x_C__t6/base/5 | evidence=./run_grt.log: Terminated ./run_grt.log: Terminated ./run_grt.log: make[1]: *** [Makefile:585: do-5_1_grt] Terminated ./run_grt.log: make: *** [Makefile:585: /work/run/results/asap7/dp_dsdv_slice_c1x_C__t6/base/5_1_grt.odb] Terminated ./run_grt.log: OT_GRT_STOP grt_overflow: stage rc 143 -> 21 (no r
