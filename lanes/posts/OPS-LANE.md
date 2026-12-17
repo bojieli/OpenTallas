@@ -5779,3 +5779,8 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - OPS-LANE 04:14 PST trend: epyc10 scratch2 122922 MB (floor 50 GB), epyc14 scratch2 99832 MB (floor 150 GB).
 - OPS-LANE 04:18 PST trend: intel3 scratch2 108267 MB.
 - OPS-LANE 04:19 PST trend: epyc10 scratch2 118907 MB (floor 50 GB), epyc14 scratch2 98670 MB (floor 150 GB).
+- OPS-LANE 04:22 PST epyc13 canary 256 MB dsync: 3.217491437 s
+- OPS-LANE 04:23 PST trend: intel3 scratch2 100716 MB.
+- OPS-LANE 04:24 PST trend: epyc10 scratch2 130386 MB (floor 50 GB), epyc14 scratch2 100254 MB (floor 150 GB).
+- OPS-LANE 04:25 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc8: 1797510023 SIGTERM pid 1875098 openroad 9878MiB;0;]
+- OPS-LANE 04:28 PST trend: intel3 scratch2 97203 MB.
