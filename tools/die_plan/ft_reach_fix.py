@@ -17,6 +17,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parents[1]))
 import schema as S  # noqa: E402
 import check as C  # noqa: E402
+import plan_prov as PROV  # noqa: E402
 from die_hop_scan import pin_table, first_internal_hops, station_site, input_site, md, explicit_full  # noqa: E402
 from placement_obstacles import placement_boxes  # noqa: E402
 from tools.die_trial.legal_sites import RowAllocator  # noqa: E402
@@ -96,7 +97,7 @@ def main():
                     rec.setdefault("failed_why", []).append(dict(bit=bit, s0_s2=round(md(a, nxt), 1), s0_s1=round(d0, 1),
                                                                  s1_s2=round(md(old, nxt), 1)))
             ledger.append(rec)
-    raw["note"] = "DIE-HBM-75 ft_reach_fix <- " + raw.get("note", "")[:200]
+    PROV.stamp(raw, "DIE-HBM-75", __file__, plan)
     Path(out).write_text(json.dumps(raw) + "\n")
     Path(ledger_f).write_text(json.dumps(ledger, indent=1) + "\n")
     print(f"slots {len(ledger)}; bits moved {sum(r['moved'] for r in ledger)}; failed {sum(len(r['failed']) for r in ledger)}; "
