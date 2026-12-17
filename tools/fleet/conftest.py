@@ -46,3 +46,26 @@ os.environ.setdefault("OT_SWEEP_DEAD_UNIT_HOLD_S", "0")
 
 # DELETE-SAFETY 12-06: ot-push-main runs the suite below /srv (.push-tmp), where the delete tools write the real per-delete liveness log; keep test deletes out of it
 os.environ.setdefault("OT_LIVENESS_LOG", os.path.join(tempfile.gettempdir(), "ot-liveness-test-%d.jsonl" % os.getpid()))
+
+
+import sys as _sys
+import time as _time
+
+import pytest as _pytest
+
+
+@_pytest.fixture(autouse=True)
+def _hermetic_counted_db_lists(monkeypatch, tmp_path):
+    """ARCHIVED-BYTES 12-16: refuse() runs the counted-db rule in legacy mode too (the session default above), and that rule reads this host's live
+    counted_dbs.txt / archived_dbs.txt and writes its live alerts.log and odb sha cache.  Every guard test gets its own: an EMPTY counted list (no
+    counted database: the other rules decide), no archived list, alerts + cache under tmp.  Tests of the rule set their own paths over these."""
+    G = _sys.modules.get("ot_delete_guard")
+    if G is None:
+        return
+    d = tmp_path / "_guard_state"
+    d.mkdir()
+    (d / "counted_dbs.txt").write_text("# built %d enabled 1\n" % _time.time())
+    monkeypatch.setattr(G, "COUNTED_LIST", str(d / "counted_dbs.txt"))
+    monkeypatch.setattr(G, "ARCHIVED_LIST", str(d / "archived_dbs.txt"))
+    monkeypatch.setattr(G, "GUARD_ALERTS", str(d / "alerts.log"))
+    monkeypatch.setattr(G, "ODB_SHA_CACHE", str(d / "odb_sha_cache.json"))

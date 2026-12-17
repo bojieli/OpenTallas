@@ -387,6 +387,40 @@ def test_set_sweep_reads_the_s81_results_file_and_set_dbgone_the_30_list(tmp_pat
     M._SWEEP.clear(); M._GONE.clear()
 
 
+def test_set_sweep_reads_the_s81_lane_mirror_and_fam_record_results(tmp_path):
+    ev = tmp_path / "evidence"
+    sweep = ev / "SIGNED-DRC-SWEEP2"
+    sweep.mkdir(parents=True)
+    a, b, c, d, e = [ch * 64 for ch in "abcde"]
+    (sweep / "results-s81-other-lane.tsv").write_text(f"# mirror\nu1\t{a}\tOK\t0\nu4\t{d}\tOK\t0\n")
+    (sweep / "results.tsv").write_text(f"u4\t{d}\tOK\t1\n")
+    fam = ev / "S81-FAM-RECORD-DRC-RESULTS.tsv"
+    fam.write_text(f"u2\t{b}\tOK\t3\nu3\t{c}\tOK\t0\nu4\t{d}\tOK\t0\nu5\t{e}\tFAILED\t0\n")
+    rows = [row("changed-name", die="S81", signed="yes", odb_sha256=sha) for sha in (a, b, c, d, e)]
+    assert M.set_sweep(tmp_path, rows) == 2
+    assert [M.drc_state(r) for r in rows] == ["proven", "unknown", "unknown", "fail", "unknown"]
+    assert [bool(r["fam_drc"]) for r in rows] == [False, True, True, True, False]
+    assert "UNJUDGED candidates=3" in rows[1]["fam_drc"]
+    assert "UNJUDGED candidates=0" in rows[2]["fam_drc"]
+    assert "FAM-RECORD-DRC UNJUDGED (advisory only)\t3\t0\t0\t0\t3" in M.three_number_table(rows)
+    fam.unlink()
+    M.set_sweep(tmp_path, rows)
+    assert not any(r["fam_drc"] for r in rows)
+    M._SWEEP.clear()
+
+
+def test_unjudged_fam_zero_is_labelled_in_published_tally(tmp_path):
+    from test_stage1_tally import _publish, item
+    sha = "5" * 64
+    ev = tmp_path / "lanes/evidence"
+    ev.mkdir(parents=True)
+    (ev / "S81-FAM-RECORD-DRC-RESULTS.tsv").write_text(f"a\t{sha}\tOK\t0\n")
+    rows, lanes = _publish(tmp_path, [item("a", odb_sha256=sha)])
+    assert M.drc_counts(rows) == (0, 1, 0)
+    assert "UNJUDGED candidates=0" in (lanes / "STAGE1-TALLY.tsv").read_text()
+    assert "FAM-RECORD-DRC UNJUDGED on 1 routed" in (lanes / "PUBLISHED-COUNT.txt").read_text()
+
+
 SYN = "e" * 64                                   # a synthetic second unit: slw_fe_v1 turned out to have bytes on AGIdock (COORD correction 12-17)
 COLL = "58a9891160cc238b5f8d699a294494899277c63e2f73b47996da5efe08ff3a6a"
 

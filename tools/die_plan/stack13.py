@@ -559,14 +559,14 @@ def lift_cons_signal_max(kit, to="M9"):
     if cur is None or _layer_n(cur) >= _layer_n(to):
         return False
     st = os.stat(kit / "config.mk")
-    new = re.sub(r"(?m)^(export\s+OT_CONS_SIGNAL_MAX\s*=\s*)M\d+\s*$", lambda m: m.group(1) + to, cfg)
+    new = re.sub(r"(?m)^((?:override\s+)?export\s+OT_CONS_SIGNAL_MAX\s*[:?]?=\s*)M\d+[ \t]*$", lambda m: m.group(1) + to, cfg)
     _rewrite(kit / "config.mk", new, st)
     cj = kit / "cons_kit.json"
     if cj.is_file():
         rec = json.loads(cj.read_text())
         rec.setdefault("signal_max_layer", {})["signal_max"] = to
         rec["signal_max_layer"]["lifted_from"] = cur
-        cj.write_text(json.dumps(rec, indent=1) + "\n")
+        _rewrite(cj, json.dumps(rec, indent=1) + "\n", st)
     return True
 
 

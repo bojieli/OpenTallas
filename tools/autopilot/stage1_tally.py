@@ -505,6 +505,8 @@ def _append(path, header, lines):
 
 PUBLISH_INPUTS = ("RECORD-PICK-LEGACY.tsv", "COUNT-DO-NOT-COUNT.tsv", "SIGNED-EXCLUDE.tsv", "DIE-BOUND.tsv", "DB-OUTLINE.tsv", "SLOT-OUTLINES.tsv",
                   "LEC-UNIT.tsv", "PCCLK-CHECK.tsv", "COLREPAIR-PROVEN.tsv", "DIE-OBLIGATION.tsv", "EXPORT-HOLD.tsv",   # R50-20: the strict-DRC total reads the marks and the export holds
+                  "evidence/SIGNED-DRC-SWEEP2/results.tsv", "evidence/SIGNED-DRC-SWEEP2/results-s81-other-lane.tsv",
+                  "evidence/S81-DRC-SWEEP-RESULTS.tsv", "evidence/S81-FAM-RECORD-DRC-RESULTS.tsv",
                   # PUBLISH-PATH-TRUTH 12-16: COORD asked for the ledger-row baseline to be committed so a reader can tell WHICH baseline a
                   # number was gated on.  Committing it records the file; hashing it here records WHICH VERSION this particular run gated on,
                   # in the run's own header, which is what the question actually asks.  `absent` until the first publish seeds it.
@@ -743,6 +745,9 @@ def _label_extra(rows, unscanned):
     out = ["OUTLINE COLUMN (EXTRACTED): filled on %d of %d rows (private kit / private outline only); blank means the plan outline is not compared in this column (the OUTLINE MISMATCH hold is the blocker column), NOT outline verified" % (len(act) - blank, len(act))]
     if any(r.get("unit") == "cbf_q00_s2" and r.get("stage1") == "yes" for r in act):
         out.append("QC cbf_q00_s2 (EXTRACTED): counted at stage 1 on a hand-added outline row in DB-OUTLINE.tsv (record short_scan.die_um 1235.52 x 2531.52 vs plan 1952.64 x 3352.32) with real DRC markers; OUTLINE-OWED-LIKE, no count change")
+    fam = sum(bool(r.get("fam_drc")) for r in act)
+    if fam:
+        out.append("FAM-RECORD-DRC UNJUDGED on %d routed units. The fam_drc column reports candidates pending Lef58EolKeepOut review. Only independent evidence determines DRC status." % fam)
     if unscanned:
         out.append("UNSCANNED %s (ESTIMATE of their short state): counted on record evidence (basis EVIDENCE), block-pin short scan not run; no count change" % unscanned)
     return "\n".join(out)
@@ -867,9 +872,9 @@ def _write_locked(items, cache_path, coord, stamp=None):
     sort_series(lanes / "STAGE1-SERIES.tsv")                                   # COORD R37 C1: the series stays in time order whoever stamped the row
     if not rows:
         raise RuntimeError("no plan units in %s: nothing written" % cache_path)
+    tally_marks.set_sweep(lanes, rows)
     _put(lanes / "STAGE1-TALLY.tsv", "# %s tools/autopilot/stage1_tally.py\n" % stamp + "\n".join(
         ["\t".join(COLS)] + ["\t".join(str(r.get(k, "")).replace("\t", " ") for k in COLS) for r in rows]) + "\n")
-    tally_marks.set_sweep(lanes)
     tally_marks.set_dbgone(lanes)
     note = held_note(lanes)
     _put(lanes / ".tally.last", (lanes / "STAGE1-TALLY.tsv").read_text())
