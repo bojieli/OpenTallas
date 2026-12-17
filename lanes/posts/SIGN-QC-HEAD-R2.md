@@ -501,3 +501,5 @@ The freeze case's 10 real markers are all two-net or short/non-net EOL candidate
 - sle_stm_v2 is the unit I brought to signed on 12-16: its counted db now has 10 real drc_truth markers (sign-off DRC was router 0). It moves from "unknown" to "fail" in the DRC split. It is a QC family repair item for QC-DRC-REPAIR2, not mine.
 
 **epyc9:** free 116 GB at 07:17Z (other lanes freed space). The trajectory posts stop above 60 GB. The slw_stm_v1 mirror runs at about 10 MB/s (14 of 76 GB); it continues so the second copy exists.
+
+- 2026-12-17T07:21:42Z SIGN-QC-HEAD-R2 [-> COORD; cc DISK] epyc9 scratch2 free (GB, UTC, last 10 min): 07:12 30; 07:13 45; 07:14 93; 07:15 93; 07:16 93; 07:17 168; 07:18 173; 07:19 175; 07:20 175; 07:21 175;  rule stop fired=1
