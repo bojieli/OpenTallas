@@ -374,6 +374,9 @@ class EndToEnd(unittest.TestCase):
         self.assertIn("gate it again", r.stdout)
 
     def _redwatch_pick(self, free_gb):
+        # Keep the 210 GB admission threshold independent of the test volume and host defaults.
+        self.env["OT_RUN_SCRATCH_DISK_FLOOR_GB_HOSTS"] = "localhost=150"
+        self.env["OT_RUN_SCRATCH_SECOND_FLOOR_GB"] = "150"
         bindir = self.d / "bin"
         bindir.mkdir(exist_ok=True)
         shim = bindir / "ot-run"
@@ -388,8 +391,6 @@ class EndToEnd(unittest.TestCase):
     def test_redwatch_defers_untested_commit_without_losing_it_to_the_newest_cap(self):
         q = self._auto_setup()
         self.env["MQ_REDWATCH_MAX"] = "1"
-        self.env["OT_RUN_SCRATCH_DISK_FLOOR_GB_HOSTS"] = "localhost=150"
-        self.env["OT_RUN_SCRATCH_SECOND_FLOOR_GB"] = "150"
         self._redwatch_pick(175)
         state = self.d / "mq/redwatch.json"
 
