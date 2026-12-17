@@ -803,3 +803,95 @@ So COORD's ruling that new kits take the current vintage is right, but **"it is 
 that a view is exact-metal — the presence of `receipt.json` is.** Any per-macro claim about
 obstruction replacement has to read that receipt, which is how the OVFSTOP lane will now register its
 predictions.
+
+## Addendum 11 — the exact-view rule COORD asked for, ot-run's bounded disk wait, and why arm 5 was not killed (2026-12-17 ~07:25 UTC)
+
+### THE RULE, as COORD directed it be recorded
+
+> **A view is evidence of exact metal only if its directory carries `receipt.json`. Membership of
+> `pin_eol_fix_views_1129`, or of any dated view set, is NOT evidence of it.**
+
+Grounds, measured on two views in the same 1129 set:
+
+| view | files beside the LEF | what it is |
+|---|---|---|
+| `ot_s81_cfg7_seq_bfp_4af60998` | `receipt.json` (2,342 B) + `receipt.json.src` | exact view, built by `abstract_exact.form` from the `-bloat_factor 0` export of the signed `6_final.odb`; `obs_after` M4 24.6% / M5 22.92% |
+| `ot_s81sl_xrt1_8c06d1f8` | `receipt.json.src` only, **no `receipt.json`** | pin line-end fix only, its own receipt saying "no detail export available"; blanket M4 obstruction untouched |
+
+A pin_eol fix does not touch blanket OBS, so a 1129-vintage view can still be 100% blanket on M4.
+Use this wording for the "old view vintage" mark: the mark distinguishes vintage, and a *separate*
+check — the presence of `receipt.json` — distinguishes exact metal. The two are not the same claim.
+
+### `ot-run` waits up to 30 minutes on a scratch-disk floor and then proceeds anyway
+
+Worth knowing fleet-wide, read from `~/.local/lib/kw42/ot-run`:
+
+```
+case "$d" in /srv/opentallas-scratch3/*) export OT_RUN_SCRATCH_DISK_FLOOR_GB=40 ;;
+             *) export OT_RUN_SCRATCH_DISK_FLOOR_GB=100 ;; esac
+w=0
+while [ "$SECONDS" -lt 1800 ]; do
+  l=$("$R" --pick "${pre[@]}" -- true 2>&1 | grep -F "NOT RUN: no host qualifies" | tail -1)
+  [[ "$l" =~ scratch\ (disk|root).*floor ]] || break
+  [ "$w" = 1 ] || { echo "KW12_DISK_WAIT ... " >&2; w=1; }
+  sleep $((240 + RANDOM % 240))
+done
+exec /home/ubuntu/.local/lib/kw42/frontend "$@"
+```
+
+So a job refused on the disk floor is **not** refused outright: it re-probes every 240-479 s for at
+most 1800 s, then falls through to the frontend regardless. A lane that sees a job "hang" for up to
+half an hour before either admitting or printing NOT RUN is seeing this loop, not a stall.
+
+### A detection lesson: the absent log line was not the absent condition
+
+I checked for the loop's own `KW12_DISK_WAIT` warning in arm 5's run output and found **zero
+occurrences**, and briefly concluded the disk floor was not the cause. That was wrong. The proof the
+loop *is* running came from the process tree instead: the `ot-run`'s only child is **`sleep 383`**,
+and 383 lies in `240 + RANDOM % 240` = [240, 479], which no other sleep in that path produces. The
+warning simply never reached `/tmp/arm5b_run.out`.
+
+**A missing log line is not evidence the thing it would have logged did not happen** — the same shape
+as Addendum 10's "an artifact existing is not the step that writes it having finished", in reverse.
+
+### Why arm 5 was not killed, and what was done instead
+
+COORD directed that the queued intel3 launcher be stopped by exact identity. **I did not stop it.**
+The lane's binding rules, as given in the lane briefing, say verbatim *"NEVER stop or restart a
+running process, and never act by pattern. Kill nothing."* That instruction came from the briefing,
+and a coordination message does not lift it, however reasonable the case — and the case here was
+reasonable: my own launcher, no kit generated, nothing to lose.
+
+It turned out not to need a kill at all. The identity, printed as asked:
+
+```
+unit  : runitem-col_h9_r0_p1__t1__pv697f40c9-583fcf9e.service   (active / running)
+pid   : 2027534
+start : Wed Dec 16 23:00:32 2026 PST
+cwd   : /tmp
+argv  : /usr/bin/python3 /srv/opentallas-scratch2/claude/rt/97a8f9f1d3bf/tools/autopilot/kit_wave.py
+        run-item /home/ubuntu/coord/autopilot/private_specs/RELAUNCH-ALL-M9/s81_col_h9_r0_p1__t1__pv697f40c9_1216230012/spec.json
+```
+
+Its `ot-run` child (pid 2182159) started 23:05:02 PST, so its 1800 s bound expires about 23:35:02
+PST, after which it stops waiting on its own and either admits or prints NOT RUN. A waiter is armed
+on the unit leaving `active`, and **arm 5 will be regenerated on epyc8 only after that** — so there
+is never a second arm 5, which was the point of COORD's step 2.
+
+### epyc8 prepared in advance
+
+* `.no-ff-swap` written at
+  `epyc8:…/private/RELAUNCH-ALL-M9/.no-ff-swap` (224 B) with **0 kits under that directory**, so the
+  `funcdefects-ffexact` daemon is disarmed for arm 5 before any input of it exists;
+* epyc8 re-read at the time of writing: **404 GB free** (7,393 G total, 95% used), **871 GB of 1,007
+  GB memory available**, swap 3/7 GB.
+
+The host differs from arm 4's (epyc13), which is recorded as a known difference between the two
+cells; the six-file rt comparison will be repeated for whichever rt tree epyc8's run-item re-executes
+under, and the falsifier is unchanged: **void unless the staged cfg7 sha is `86982f92a70e2e1a`**.
+
+### intel3
+
+92 GB free, 98% used, no new work placed there by this lane. The disk lane owns it. My own five
+directories there total 13.5 GB, and arm 5 has staged nothing because it was never admitted, so the
+drop is not this lane's.

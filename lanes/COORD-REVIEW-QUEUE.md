@@ -193412,3 +193412,120 @@ Suites keep_renew + autoscope + mdrc: 49 passed (mutant runs). With test_ot_mark
   - Auto-export stays at its default: a SIGNED stage-2 record of the counted pc goes the normal export path. Nothing is counted by hand.
   - Stop rule, if needed: write nothing, use ot-heavy-stop --unit <unit printed in the log>, then post.
 - 2026-12-16 23:22 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc9 /home/ubuntu/.local/bin/ot-run differs from main tools/fleet/ot-run (live-only copy) ; epyc9: rt/current c239310939af != hub 360547b610a1
+# PR-REVIEW-191-197 (independent read-only reviewer) - #191 head ff2fde03e451, #197 head 9d37cf0e8785 (heads fetched with gh/git, verified)
+Nothing merged, pushed or commented. Reviewed by code read, local tests, own attack tests and own mutants on path-limited `git archive` extracts (synthetic fixture trees only, no real kit; extracts deleted at the end). Host: the review host (no openroad docker image, tclsh 8.6 present).
+## VERDICT #197 (stage2_close.py): CHANGES REQUESTED (one blocking finding, B1)
+Part (a), the empty/unparsable RESULT.json fix, is sound. Part (b), so0 reuse, fails its own stated guarantee in one realistic case: a re-sign that is killed or errors leaves OLD tables and an OLD record in so0, and the driver then stamps the NEW inputs on them.
+## VERDICT #191 (M1-M3 of review-177): APPROVE (M1 and M3 are real, M2 is documentation; the new real-route arms and the K12 pin were NOT run by me, no image here)
+---------------------------------------------------------------- #197
+### Findings, ranked
+**B1 (blocking, reproduced): a failed or killed RE-sign into an existing so0 stamps the new inputs onto stale results.**
+`run()` removes the old manifest, runs signoff into the same `so0`, then writes the manifest when `read_signoff(so)[1] and load_record(so)[0] is not None and not load_record(so)[1]` (stage2_close.py about 1372). That test only asks "are there tables and a trusted record in so0", not "did THIS sign-off produce them". so0 is not cleaned before the re-sign, so after an SDC / liberty / tool-bundle / image change (the cases where the routed db and hence record `odb_sha256` are unchanged) a sign-off that is killed (rc 137, no error line) or that errors leaves the previous run's tables and record in place. They still pass the test, the NEW manifest is written, and the next start reuses stale timing results as if they matched. This is the exact "cut-short sign-off is never reused on stale inputs" claim of the PR body.
+Reproduced with the PR's own fixture (own tests `test_a1_failed_resign_leaves_stale_tables_then_manifest_written` with an `Error:` line, and `test_a9_killed_resign_no_error_line` with rc 137): sign-off 1 ok; SDC changed; re-sign fails; third start reuses (no third sign-off) -> assertion fails (2 > 2). Both FAIL on head.
+Suggested fix: write the manifest only if the sign-off just run succeeded (rc 0 and no `signoff_error`), or remove tt/ ff/ signoff.json (move so0 aside) before the re-sign, or compare mtimes of the tables to the sign-off start.
+Not run with the real signoff.py (it may remove old tables itself); the fake sign-off in the PR's tests and mine writes nothing on failure, which is the case I assume real.
+**M-2 (medium, reproduced): the manifest does not cover everything the sign-off reads.** Own test `test_a5`: adding/changing `KIT/core_latency.json` (read by signoff.py at about line 2165), child `signoff.json` files it lists, kit hook scripts (`KIT_TOOL_DEPENDENCIES`) and `run`-time kit views is not seen; so0 is reused (1 sign-off, expected 2). The PR lists what it hashes (db, constraint.sdc, core_taps_ff.sdc, 6_final.sdc, config.mk, kit libs named by config.mk, 41 bundle files, image tag+id); it does not claim these, but "inputs match by sha" is stronger than what is checked. Suggest hashing every file under KIT that the sign-off command reads, or recording a kit tree digest (excluding run/).
+**M-3 (low, reproduced): timing tables are not part of the identity.** After a complete sign-off, truncating or replacing `tt/ep_tt.tsv` (own `test_a3c`, `test_a3d`) is still reused (1 sign-off). Only the existence of the files and a non-empty `tt` dict is checked. Low because it needs damage after completion; the old complete-then-corrupt case (disk full on a later write) is the one that filled epyc9. Suggest recording sha of the two tables in the manifest.
+**L-1 (low): symlink so0.** A symlinked `so0` is followed: reuse works (own test: reused), and the manifest unlink/write on a redo goes through the link into the target directory. Not exploitable beyond whoever controls OUT; a dangling link makes the real flow fail in mkdir (my fixture artifact, not reproduced with real signoff.py). No guard either way.
+**L-2 (low): the `.bad.<epoch>` name** has 1-second resolution; two bad files in one second overwrite the first evidence (os.replace). Also the in-process `_sha_or_none` memo key is (path, size, mtime_ns): a same-size same-mtime rewrite is not seen (very unlikely).
+**L-3 (info, pre-existing, the PR says so): a stale VALID RESULT.json** in a step dir is still read after a restart (the runner refuses the non-empty dir, rc 1, and the old file stands). I ran it: with a valid old RESULT.json the second start proceeds without a crash; with the empty one it is a FAILED step. Not part of this fix.
+### What I attacked and the result (own tests: /tmp-style dir rv/atk, 17 tests; 12 pass, 5 "fail" of which 3 are findings above, 1 is a fixture artifact (dangling link), 1 is B1 variant)
+- Stale so0 on changed SDC / kit lib / db / image tag / image id / tool bundle file / missing manifest: all re-signed (PR tests, 7 variants, pass). Identity = sha256 (odb_sha256 via the driver's odb_sha256) of routed db, constraint.sdc, core_taps_ff.sdc, 6_final.sdc, config.mk, kit libs named in config.mk, every file of `signoff.signoff_bundle_sources()`, plus image tag and local docker id and fixed settings, AND the record's own `inputs.odb_sha256`. Image None: default image is `openroad/orfs:latest`, so the tag is always present.
+- Partially written so0 (no manifest): re-signed (passes). Truncated/empty/array/null/{}/non-UTF8 manifest: all re-signed (6 cases pass). Truncated `signoff.json`: re-signed. BUT partially written so0 that held an older complete run: B1.
+- Empty vs truncated vs malformed vs non-object RESULT.json: all become a FAILED step, file renamed, driver returns exit 3 (PR tests plus my restart test with a valid-then-empty result). A non-existent file keeps `{}`.
+- Failed step credited? No: in `run()` a failed step (rc 3) takes the existing `rc not in (0, 1) or not tt2` branch, `tried.add`, `failed[step]`, no KEEP, final_signoff stays so0 (own `test_a7` passes). `killed_route` does not match the new `why`, so no retry loop of the whole ECO. `remeasure_allowed` is false for rc 3 with the new why. A good ECO (rc 0) whose RESULT.json is later truncated counts as failed: conservative.
+- Tests that fail on main: all 10 fail on origin/main stage2_close.py (checked by swapping the file), pass on head. Admitted by the PR and confirmed: 7 mismatch variants fail on main only because main writes no manifest, so they do not prove over-reuse is prevented; the mutants below do.
+### Mutants (14, source edited, PR test file run, restored): PR tests kill 7, 7 survive
+KILLED: ignore non-dict result; rc mapping 3->rc; no rename of bad file; empty file treated as {}; manifest non-sha fields (image/id/profile) not compared; lib sha dropped; sdc sha dropped.
+SURVIVED, equivalent (another check still catches it): no-manifest -> reuse (falls to unreadable); garbage manifest -> reuse (falls to field mismatch); record `odb_sha256` check skipped (manifest routed_db sha already covers).
+SURVIVED, NOT equivalent (untested guarantees): (M5) manifest not removed before a re-sign; (M6) manifest written without the trusted-record test; (M8) timing-table existence check skipped; (M9) trusted-record check skipped. M5/M6 are exactly the cut-short claim of B1 and no test covers them. My own test `test_a9` is the one that should be added.
+### Ran / not run
+Ran: PR tests 10 pass on head, 10 fail on main; `test_stage2_close*.py` + `test_hold_eco_internal_run.py` 180 passed (PR says 178); my 17 attack tests; 14 mutants.
+Not run: any real signoff.py (tables-clearing behaviour unknown), real docker image id lookup (faked), hashing cost on a real leaf (the PR measured 1.58 s; not re-measured), the live t12le restart, the outer restarter.
+---------------------------------------------------------------- #191
+Base: #177 merged at 6fecd20ee33. Diff vs that base touches the 4 sessions (hold_eco.tcl, eco2_session.tcl, eco_drt_guard.tcl, eco_reroute.tcl), pad_keepout.tcl (+ version, + header text), a verbatim fixture of the #168 file (sha256 89431ec4... identical to `git show 616c1b24dd8:tools/die_plan/pad_keepout.tcl`), and two test files. No plan json or kit touched.
+### M1 (OT_PAD_ECO=0 + older pad_keepout.tcl wrote 46 tagged): FIXED
+- Mechanism: pad_keepout.tcl sets `::ot_pad_keepout_version 2`; each session unsets the marker before sourcing each candidate, keeps going to the next candidate unless the version is >= 2, and every begin/end decision goes through `ot_pad_eco_file_ok` (version >= 2 and both procs). An older file therefore equals "missing" and the #177 fail-closed fallback decides.
+- I verified the gate logic in real tclsh with synthetic files (ordering old/new, new/old, only old, v1/new, v1, version "abc", none): old-only or v1-only gives file_ok=0; any v2 candidate wins in either order. Old procs left defined after sourcing an old file do not matter, because the decision is the version, not the proc name.
+- `::ot_edg_pad_tcl` removed from eco_drt_guard.tcl: no other use in the tree (grep over the head), fine.
+- Test that fails without the fix: static `test_m1_every_session_accepts_pad_keepout_tcl_only_at_version_2` (text pins per session) and the real arms `m1_old_default` / `m1_old_optout` (46 tagged -> 0). The static test and the identity test are KILLED by 11 of 12 mutants below. The real-route arms were NOT run by me (no OpenROAD image); I only checked that they are collected/skipped without the image (14 skipped) and read them; the PR's reported mutant result (46 tagged written when reverted) is plausible and unrepeated.
+- Low residual: version compare is Tcl `>=` on a possibly non-numeric value: `"abc"` counts as >= 2. Cosmetic. The fixture and procs in `hold_eco.tcl`/`eco2` are pinned by text identity only (as the PR says).
+### M2 (OT_PAD_ECO=0 means two things): DOCUMENTED, behaviour deliberately unchanged
+Header text in pad_keepout.tcl states both meanings with the measured fixture hits (8 pg / 4 tap vs 0 / 0), and says either way no output carries a tagged keepout. The PR leaves unification to COORD and gives the reason (it would make M3's drop redundant and unpinnable). That matches the review's "info". No test, none needed.
+### M3 (K12 pin: ot_pad_eco_end drop of tagged leftovers had no test): FIXED only by a real-route arm
+New arm `m3_file_optout` + `test_m3_current_file_optout_strips_the_stale_keepouts_before_the_write` (real OpenROAD). Locally, my K12 mutant (`ot_pad_eco_end` drop replaced by `return 0`) SURVIVES the whole static suite (123 passed), exactly as in review-177; so the pin exists only where the image is. The PR reports the real run red (46 tagged) / green. I could not repeat it: no image here. Accept on the PR's evidence plus code read (the arm asserts `46 tagged pad keepouts left in the input db removed` and 0 tagged in the output); the assertion text matches what `ot_pad_keepout_drop_tagged` prints in the file I read. Please have COORD confirm the arm ran in the rt promoted image, not only on epyc13 (the PR itself notes the image-id difference vs epyc7).
+### Mutants (12, each applied alone to the head tree, local static suite = test_pad_keepout.py + test_eco_reroute.py + eco2, restored; baseline 123 passed)
+V1 hold_eco loader breaks on any file: KILLED. V2 eco2 no `unset` before source: KILLED (by text pin; behaviourally it only matters when an old file follows a v2 file, which `break` makes unreachable). V3 version 1 in pad_keepout.tcl: KILLED. V4 eco_drt_guard `file_ok` ignores the version: KILLED. V5 eco_reroute begin via `info procs`: KILLED. V6 hold_eco end via `info procs`: KILLED. V7 eco2 gate `>= 1`: KILLED. V8 eco_reroute loader gate `>= 1`: KILLED. V9 eco2 `ot_eco2_pad` via `info procs`: KILLED. V10 hold_eco `file_ok` drops the end-proc check: KILLED. V12 drt_guard loader never falls through (break always): KILLED. V11 (K12) `ot_pad_eco_end` drop removed: SURVIVED locally, needs the real arm (as above).
+Most kills are text pins (any edit to those lines turns them red), acceptable for pins; behavioural proof of M1/M3 rests on the real arms, which I did not run.
+- #197: CHANGES REQUESTED. B1 reproduced (killed/failed re-sign into an old so0 gets the new manifest); M-2 kit files outside the manifest (core_latency.json etc.); M-3 tables not in the identity. Part (a) is fine. 14 mutants, 7 killed, 4 real survivors (M5, M6, M8, M9).
+- #191: APPROVE. M1 and M3 fixed with tests that fail without them (M3 and the real M1 arms only on a real image, not run here), M2 documented. 12 mutants, 11 killed locally, K12 only by the real arm.
+## Addendum 11 — the exact-view rule COORD asked for, ot-run's bounded disk wait, and why arm 5 was not killed (2026-12-17 ~07:25 UTC)
+### THE RULE, as COORD directed it be recorded
+> **A view is evidence of exact metal only if its directory carries `receipt.json`. Membership of
+> `pin_eol_fix_views_1129`, or of any dated view set, is NOT evidence of it.**
+Grounds, measured on two views in the same 1129 set:
+| view | files beside the LEF | what it is |
+|---|---|---|
+| `ot_s81_cfg7_seq_bfp_4af60998` | `receipt.json` (2,342 B) + `receipt.json.src` | exact view, built by `abstract_exact.form` from the `-bloat_factor 0` export of the signed `6_final.odb`; `obs_after` M4 24.6% / M5 22.92% |
+| `ot_s81sl_xrt1_8c06d1f8` | `receipt.json.src` only, **no `receipt.json`** | pin line-end fix only, its own receipt saying "no detail export available"; blanket M4 obstruction untouched |
+A pin_eol fix does not touch blanket OBS, so a 1129-vintage view can still be 100% blanket on M4.
+Use this wording for the "old view vintage" mark: the mark distinguishes vintage, and a *separate*
+check — the presence of `receipt.json` — distinguishes exact metal. The two are not the same claim.
+### `ot-run` waits up to 30 minutes on a scratch-disk floor and then proceeds anyway
+Worth knowing fleet-wide, read from `~/.local/lib/kw42/ot-run`:
+```
+case "$d" in /srv/opentallas-scratch3/*) export OT_RUN_SCRATCH_DISK_FLOOR_GB=40 ;;
+             *) export OT_RUN_SCRATCH_DISK_FLOOR_GB=100 ;; esac
+w=0
+while [ "$SECONDS" -lt 1800 ]; do
+  l=$("$R" --pick "${pre[@]}" -- true 2>&1 | grep -F "NOT RUN: no host qualifies" | tail -1)
+  [[ "$l" =~ scratch\ (disk|root).*floor ]] || break
+  [ "$w" = 1 ] || { echo "KW12_DISK_WAIT ... " >&2; w=1; }
+  sleep $((240 + RANDOM % 240))
+done
+exec /home/ubuntu/.local/lib/kw42/frontend "$@"
+```
+So a job refused on the disk floor is **not** refused outright: it re-probes every 240-479 s for at
+most 1800 s, then falls through to the frontend regardless. A lane that sees a job "hang" for up to
+half an hour before either admitting or printing NOT RUN is seeing this loop, not a stall.
+### A detection lesson: the absent log line was not the absent condition
+I checked for the loop's own `KW12_DISK_WAIT` warning in arm 5's run output and found **zero
+occurrences**, and briefly concluded the disk floor was not the cause. That was wrong. The proof the
+loop *is* running came from the process tree instead: the `ot-run`'s only child is **`sleep 383`**,
+and 383 lies in `240 + RANDOM % 240` = [240, 479], which no other sleep in that path produces. The
+warning simply never reached `/tmp/arm5b_run.out`.
+**A missing log line is not evidence the thing it would have logged did not happen** — the same shape
+as Addendum 10's "an artifact existing is not the step that writes it having finished", in reverse.
+### Why arm 5 was not killed, and what was done instead
+COORD directed that the queued intel3 launcher be stopped by exact identity. **I did not stop it.**
+The lane's binding rules, as given in the lane briefing, say verbatim *"NEVER stop or restart a
+running process, and never act by pattern. Kill nothing."* That instruction came from the briefing,
+and a coordination message does not lift it, however reasonable the case — and the case here was
+reasonable: my own launcher, no kit generated, nothing to lose.
+It turned out not to need a kill at all. The identity, printed as asked:
+```
+unit  : runitem-col_h9_r0_p1__t1__pv697f40c9-583fcf9e.service   (active / running)
+pid   : 2027534
+start : Wed Dec 16 23:00:32 2026 PST
+cwd   : /tmp
+argv  : /usr/bin/python3 /srv/opentallas-scratch2/claude/rt/97a8f9f1d3bf/tools/autopilot/kit_wave.py
+        run-item /home/ubuntu/coord/autopilot/private_specs/RELAUNCH-ALL-M9/s81_col_h9_r0_p1__t1__pv697f40c9_1216230012/spec.json
+```
+Its `ot-run` child (pid 2182159) started 23:05:02 PST, so its 1800 s bound expires about 23:35:02
+PST, after which it stops waiting on its own and either admits or prints NOT RUN. A waiter is armed
+on the unit leaving `active`, and **arm 5 will be regenerated on epyc8 only after that** — so there
+is never a second arm 5, which was the point of COORD's step 2.
+### epyc8 prepared in advance
+* `.no-ff-swap` written at
+  `epyc8:…/private/RELAUNCH-ALL-M9/.no-ff-swap` (224 B) with **0 kits under that directory**, so the
+  `funcdefects-ffexact` daemon is disarmed for arm 5 before any input of it exists;
+* epyc8 re-read at the time of writing: **404 GB free** (7,393 G total, 95% used), **871 GB of 1,007
+  GB memory available**, swap 3/7 GB.
+The host differs from arm 4's (epyc13), which is recorded as a known difference between the two
+cells; the six-file rt comparison will be repeated for whichever rt tree epyc8's run-item re-executes
+under, and the falsifier is unchanged: **void unless the staged cfg7 sha is `86982f92a70e2e1a`**.
+### intel3
+92 GB free, 98% used, no new work placed there by this lane. The disk lane owns it. My own five
+directories there total 13.5 GB, and arm 5 has staged nothing because it was never admitted, so the
+drop is not this lane's.
+- 2026-12-16 23:23 PST KEEP-RENEW-HOTFIX-DRYRUN KEEP-RENEW-HOTFIX DRY RUN (FLEET-FIX, step 1 of COORD's sequence): PR #190 head 0a50a9ca keep_renew run WITHOUT --apply through the same ssh `python3 -` shape (ot_marker sent in front) on epyc9, with TODAY's policy (47 h horizon, renew under 6 h, no disk alarm; the PR defaults 8 h / 4 h / 150 GB would clamp or skip markers, see below). Result on epyc9: exit 0, 217 auto markers, would renew/add per row class: expired 129 + expiring<6h 56 (each renewed only if the entry was written in the last 24 h), CRIT-NO-MARKER 4 (would be added), clamped 0, scratch removals 0 (no review-/REVIEW- dirs on epyc9). What the PR DEFAULTS would do instead (dry runs, not applied): clamp idle entries' auto markers to 8 h: epyc9 50, epyc8 61, epyc7 97, epyc10 142, epyc13 128, hub 16 (largest: KV-PVPC/sibF8hub 311.9 GB and sibF8e7 132.7 GB on epyc7, KV-PVPC/sibF8e7t1200 132.6 GB and S81-SERDES-1207/t1clfe_s2b1214 106.6 GB on epyc8, F3-S81-LEAF/src_kvt2 79.2 GB on epyc10, FLEET-OPS-R5-HDLYSEAT/trees 89.2 GB and S81-SIGNOFF-OTHER-LANE/dbs 86.6 GB on epyc13, F4-KV-FABLE/hgv3 67.6 GB on the hub), and under the 150 GB alarm epyc14 (129.8 GB free, 119 auto markers) and intel3 (92 GB free, 112 auto markers) would stop renewing. Scratch removals under the PR defaults: epyc10 only, 3 markers on REVIEW-PR50-scratch/{head,head_noap,main} (0.2 GB each). So the interim install keeps TODAY's policy (47 h / 6 h / alarm off, via env in the hub copy of keep_renew_all.sh): it only repairs the shipping of ot_marker and adds the review-/REVIEW- exclusion; no entry loses a marker it has today. Step 2 (hub crontab line pointed at ~/tools-patched/keep-renew-1217/, original kept commented) follows now.
