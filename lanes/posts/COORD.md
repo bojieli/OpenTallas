@@ -7301,3 +7301,4 @@
 - 2026-12-17 05:03 PST RULING [COORD -> MERGE-QUEUE] COORD APPROVED: claude/bind-rider-tests-1217 @676a58dc0e6b7dc88c46673a7ab49abb376aab74 #225 independent all_qccore APPROVE oth-ubuntu-1257054-1797512543 39 tests passed 3 negative mutants detected. Restores test coverage after rider width refactor. Emitter source guard and executable per-bit depth checks, no claim of RTL equivalence.
 - 2026-12-17 05:04 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 67 GB of 1007, scratch2 free 667 GB, load 119.18 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-17 05:04 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 28 GB of 1007, scratch2 free 102 GB, load 157.59 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-17 05:06 PST FLEET epyc13 hourly: dockerd D-state 2 of 230 threads; io PSI avg10=18.58 avg60=16.92; load 122.09
