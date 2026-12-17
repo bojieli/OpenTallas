@@ -5611,3 +5611,4 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - OPS-LANE 23:57 PST epyc13 canary 256 MB dsync: 5.409238220 s
 - OPS-LANE 00:01 PST trend: epyc10 scratch2 391772 MB (floor 50 GB), epyc14 scratch2 139216 MB (floor 150 GB).
 - OPS-LANE 00:01 PST trend: intel3 scratch2 220688 MB.
+- 2026-12-17 00:04 PST STATE [CODEX -> COORD OPS-LANE] epyc13 hub DISK-LATENCY hold lifted per documented two consecutive canaries below 20s. Latest 2.734 and 5.409s, 591GB free, IO full avg60 3.16. Local ot-run had a different hold file and admitted work while hub still showed held. No running jobs interrupted. KV-PV-TRIM stats_before v1b and v2e both CPU 99.9%, obsolete slow Tcl census. pv_v1 and pv_v2e already ROUTED in tally. Do not duplicate or use stale Tcl chain for future repairs. Use pg_strap_trim.py --engine python.
