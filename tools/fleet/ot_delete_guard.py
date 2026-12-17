@@ -1601,14 +1601,27 @@ def live_export(proc="/proc"):
     return sorted(out)
 
 
+_LEGACY_SAID = []
+
+
 def refuse(target, protected=None, ptext=None, why_list=None, current=None, allow=None, trimmed_dirs=None):
     """OWNER 12-06 (COORD relay, hosts being terminated): NO hold-back rule.  Only (a) a symlink / alias, (b) a path too shallow to be a job folder and
     (c) a path a RUNNING process or container uses (cwd, open file, command line, docker mount) is refused.  Listings, protect.d, leases, .keep,
     ages, signed-unexported, ancestor protects: all gone.  Exceptions kept since: sealed trees, the bounded .ot-keep-until marker (R34-1209; since
     DISK-EPYC10 12-16 on the target; an EXPLICIT one (lane / COORD text, not a keep_renew auto marker) also on any dir above it strictly below the lane
     dir, or any dir below a dir target; 48 h cap, 20 GB floor; a lane dir's own
-    marker only makes ot_sweep skip the lane), counted DBs, spool, and the kit around the target (KIT-SCOPE 12-17: a live or 48 h-recent kit protects every part of it).  OT_GUARD_LEGACY=1 restores the old rule set (tests of those rules only)."""
+    marker only makes ot_sweep skip the lane), counted DBs, spool, and the kit around the target (KIT-SCOPE 12-17: a live or 48 h-recent kit protects every part of it).  OT_GUARD_LEGACY=1 restores the old rule set (tests of those rules only)
+    EXCEPT the counted-db rule (ARCHIVED-BYTES 12-16, COORD): legacy mode runs counted_db_refusal first, against the same verified-bytes list, and
+    says so on stderr and in alerts.log whenever it refuses."""
     if os.environ.get("OT_GUARD_LEGACY") == "1":
+        if not _LEGACY_SAID:
+            _LEGACY_SAID.append(1)
+            sys.stderr.write("ot_delete_guard: OT_GUARD_LEGACY=1 is set: legacy rule set active (the counted-db rule still applies)\n")
+        cd_ = counted_db_refusal(os.path.abspath(target))           # the path itself (canon() may name a scratch root this host does not have)
+        if cd_:
+            sys.stderr.write("ot_delete_guard: OT_GUARD_LEGACY=1 is set (legacy rule set active); the counted-db rule still applies: %s\n" % cd_)
+            guard_alert("OT_GUARD_LEGACY=1 active; counted-db rule enforced: " + cd_)
+            return cd_
         return refuse_legacy(target, protected, ptext, why_list, current, allow, trimmed_dirs)
     EVID.clear()
     why = _refuse_running_only(target, ptext)
@@ -1838,7 +1851,7 @@ def load_counted(path=None, now=None):
 def load_archived(path=None, now=None):
     """-> (set of sha256 whose archive bytes were verified, None) or (None, reason) when the list cannot be trusted: missing, unreadable, without the
     '# archived-bytes-verified <epoch>' header (a legacy '# built' list or an '# archived-bytes-UNVERIFIED' one), dated in the future or older than
-    ARCHIVED_MAX_AGE_H.  Rows: <sha256>\t<agidock|rtx-pro>\t<path>\t<size>\t<verified epoch>; any other row is ignored."""
+    ARCHIVED_MAX_AGE_H.  Rows: <sha256>\t<agidock|rtx-pro>\t<path>\t<size>\t<seen epoch>; a row seen more than ARCHIVED_MAX_AGE_H ago (or in the future) and any malformed row are ignored."""
     now = time.time() if now is None else now
     try:
         with open(path or ARCHIVED_LIST) as f:
@@ -1854,7 +1867,8 @@ def load_archived(path=None, now=None):
             out = set()
             for ln in f:
                 a = ln.rstrip("\n").split("\t")
-                if len(a) == 5 and re.fullmatch(r"[0-9a-f]{64}", a[0]) and a[1] in ARCHIVED_SOURCES and a[2].startswith("/") and a[3].isdigit():
+                if len(a) == 5 and re.fullmatch(r"[0-9a-f]{64}", a[0]) and a[1] in ARCHIVED_SOURCES and a[2].startswith("/") and a[3].isdigit() \
+                        and a[4].isdigit() and -600 <= now - int(a[4]) <= ARCHIVED_MAX_AGE_H * 3600:     # each row's own seen epoch: an old row never releases
                     out.add(a[0])
             return out, None
     except (OSError, UnicodeDecodeError) as e:

@@ -1,7 +1,8 @@
-"""ARCHIVED-BYTES 12-16 (COORD ruling): a counted database is released by the delete guard only when an archive copy of its BYTES was verified (exists,
-INDEX size, INDEX sha256).  12-16: 674 of 905 counted shas rested on RTX-FULL-AGI-META rows whose rtx-pro 6_final.odb no longer existed, and the guard
-released them because exported_records.txt listed every INDEX ODB sha.  Fixture: the real INDEX columns and statuses, archive roots under tmp."""
-import hashlib, os, shlex, subprocess, sys, time
+"""ARCHIVED-BYTES 12-16 (COORD ruling): a counted database is released by the delete guard only when an archive copy of its BYTES was verified (a file of
+the INDEX size whose sha256 is the INDEX sha256).  12-16: 674 of 905 counted shas rested on RTX-FULL-AGI-META rows whose rtx-pro 6_final.odb no longer
+existed, and the guard released them because exported_records.txt listed every INDEX ODB sha.  Fixture: the real INDEX columns and statuses, both AGIdock
+layouts (<die>/<unit>__ax_<sha10>/ and the plain <die>/<unit>/), archive roots, hub state and guard lists all under tmp (no live state is read or written)."""
+import hashlib, os, stat, subprocess, sys, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -12,10 +13,11 @@ import ot_delete_guard as G  # noqa: E402
 import auto_export as AE  # noqa: E402
 
 HDR = "die\telement\tkind\trecord\tdb\trtx_db\tsize\tsha256\tpack\tmeta\tstatus\tsrc"
+BIG = 1e6       # budget that never runs out in a test
 
 
 def body(tag):
-    return (b"routed-database-%s-" % tag.encode()) * 60000      # > 1 MiB, one content per unit
+    return (b"routed-database-%s-" % tag.encode()) * 60000      # > 1 MiB; equal-length tags give equal sizes
 
 
 def sha(b):
@@ -26,28 +28,35 @@ class World:
     """an AGIdock root, an rtx-pro root, a build-host tree and the INDEX that ties them (rows as auto_export writes them)"""
 
     def __init__(self, tmp, monkeypatch):
-        self.tmp = tmp
+        self.tmp, self.mp = tmp, monkeypatch
         self.agi, self.rtx = tmp / "archive" / "opentallas-signed-1114", tmp / "home" / "signed-export-1114"
         monkeypatch.setattr(AE, "AGI_ROOT", str(self.agi))
         monkeypatch.setattr(AE, "RTX_ROOT", str(self.rtx))
         monkeypatch.setattr(AE, "STATE", str(tmp / "hub-state"))
+        monkeypatch.setattr(AE, "post", lambda text: None)
+        os.makedirs(AE.STATE, exist_ok=True)
         self.kit = tmp / "srv" / "opentallas-scratch2" / "claude" / "LANE" / "attempt"
-        self.rows, self.counted = [], {}
-        self.b = {}
+        self.rows, self.counted, self.b = [], {}, {}
+        self.budget = BIG
 
-    def unit(self, name, status, counted=True, agi_bytes=None, rtx_bytes=None, on_host=True):
-        """agi_bytes / rtx_bytes: the bytes present at the archive path (None: absent); the INDEX always states the true size + sha of the database"""
+    def ax(self, name):
+        return self.agi / "s81" / ("%s__ax_%s" % (name, sha(self.b[name])[:10])) / "6_final.odb"
+
+    def plain(self, name):
+        return self.agi / "s81" / name / "6_final.odb"
+
+    def unit(self, name, status, counted=True, db_col="plain", agi_at=None, agi_bytes=None, rtx_bytes=None, on_host=True):
+        """db_col: the INDEX db column ('plain', 'ax' or '' as on split RTX-FULL-AGI-META rows); agi_at: where AGIdock really holds agi_bytes ('plain', 'ax',
+        any other path relative to the archive root, or None); rtx_bytes: what sits at the rtx_db path (None: absent, as for the 674)"""
         b = body(name)
         s = sha(b)
         self.b[name] = b
-        sha10 = s[:10]
-        db = ""
-        if status != "RTX-FULL-AGI-META":                       # split units carry an empty AGIdock db column
-            db = str(self.agi / "s81" / name / "6_final.odb")
-            if agi_bytes is not None:
-                Path(db).parent.mkdir(parents=True, exist_ok=True)
-                Path(db).write_bytes(agi_bytes)
-        rdir = self.rtx / "s81" / ("%s__ax_%s" % (name, sha10))
+        db = {"plain": str(self.plain(name)), "ax": str(self.ax(name)), "": ""}[db_col]
+        if agi_bytes is not None:
+            p = self.plain(name) if agi_at == "plain" else self.ax(name) if agi_at == "ax" else self.agi / agi_at
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(agi_bytes)
+        rdir = self.rtx / "s81" / ("%s__ax_%s" % (name, s[:10]))
         rdir.mkdir(parents=True, exist_ok=True)
         (rdir / "signoff.json").write_text("{}")                # what is left in the real dirs: signoff/face_guard/land_slots json
         rtx_db = str(rdir / "6_final.odb")
@@ -67,25 +76,36 @@ class World:
         root.mkdir(parents=True, exist_ok=True)
         (root / "INDEX.tsv").write_text(HDR + "\n" + "".join("\t".join(r) + "\n" for r in self.rows))
 
-    def local_agi(self, items):
-        return AE.verify_bytes(items, str(self.tmp / "agi-cache.json"), 1e9, AE.ARCHIVE_REVERIFY_S)
+    def lookup(self, searches):
+        return AE.archive_lookup(searches, str(self.agi), str(self.tmp / "agi-cache.json"), self.budget, AE.ARCHIVE_REVERIFY_S)
 
-    def publish(self, monkeypatch, verify_agi=None, rtx_report=True, now=None):
-        """hub drain -> archived_dbs.txt; rtx-pro report first (unless rtx_report is False); the guard reads the files the builders wrote"""
+    def rtx_report(self, now=None):
         self.write_index(self.rtx)
-        os.makedirs(AE.STATE, exist_ok=True)
-        if rtx_report:
-            rep = AE.rtx_verified_report(root=str(self.rtx), cache_path=str(self.tmp / "rtx-cache.json"), budget_s=1e9, now=now)
-            Path(AE.STATE, "rtx_verified_dbs.txt").write_text(rep)
-        text = AE.build_guard_archived(AE.parse_index(HDR + "\n" + "".join("\t".join(r) + "\n" for r in self.rows)),
-                                       verify_agi=verify_agi or self.local_agi, counted=set(self.counted), now=now)
+        rep = AE.rtx_verified_report(root=str(self.rtx), cache_path=str(self.tmp / "rtx-cache.json"), budget_s=self.budget, now=now)
+        Path(AE.STATE, "rtx_verified_dbs.txt").write_text(rep)
+        return rep
+
+    def build(self, now=None, lookup=None):
+        return AE.build_guard_archived(AE.parse_index(HDR + "\n" + "".join("\t".join(r) + "\n" for r in self.rows)),
+                                       lookup=lookup or self.lookup, counted=set(self.counted), now=now)
+
+    def install(self, text):
         lst = self.tmp / "guard" / "archived_dbs.txt"
         lst.parent.mkdir(parents=True, exist_ok=True)
         lst.write_text(text)
         cl = self.tmp / "guard" / "counted_dbs.txt"
         cl.write_text("# built %d enabled 1\n" % time.time() + "".join("%s\t%s\ts81\n" % kv for kv in self.counted.items()))
-        monkeypatch.setattr(G, "ARCHIVED_LIST", str(lst))
-        monkeypatch.setattr(G, "COUNTED_LIST", str(cl))
+        self.mp.setattr(G, "ARCHIVED_LIST", str(lst))
+        self.mp.setattr(G, "COUNTED_LIST", str(cl))
+        self.mp.setattr(G, "ODB_SHA_CACHE", str(self.tmp / "odb-cache.json"))
+        self.mp.setattr(G, "GUARD_ALERTS", str(self.tmp / "alerts.log"))
+
+    def publish(self, rtx_report=True, lookup=None, now=None):
+        """rtx-pro report (unless rtx_report is False), hub build, guard lists installed; -> the list text"""
+        if rtx_report:
+            self.rtx_report(now=now)
+        text = self.build(now=now, lookup=lookup)
+        self.install(text)
         return text
 
     def refusal(self, name):
@@ -94,37 +114,39 @@ class World:
 
 def incident_world(tmp_path, monkeypatch):
     w = World(tmp_path, monkeypatch)
-    w.unit("meta_only", "RTX-FULL-AGI-META")                                                       # (a) the 674: rtx_db gone, no AGIdock db
-    w.unit("both_ok", "ARCHIVED-BOTH", agi_bytes=body("both_ok"))                                   # (b) AGIdock bytes verified
-    w.unit("rtx_ok", "RTX-FULL-AGI-META", rtx_bytes=body("rtx_ok"))                                 # (b) rtx-pro bytes verified
-    w.unit("sha_bad", "ARCHIVED-BOTH-NO-VIEWPACK", agi_bytes=body("sha_bax"))                      # (c) same size, other content
-    w.unit("rtx_sha_bad", "RTX-FULL-AGI-META", rtx_bytes=body("rtx_sha_bax"))                      # (c) on rtx-pro
-    w.unit("size_bad", "ARCHIVED-AGIDOCK-1106-RTX-PENDING", agi_bytes=body("size_bad")[:-7])       # size differs
-    w.unit("agi_gone", "ARCHIVED-BOTH")                                                             # (a) AGIdock db path in the row, bytes gone
-    w.unit("not_counted", "RTX-FULL-AGI-META", counted=False)                                       # (f)
+    w.unit("meta_only", "RTX-FULL-AGI-META", db_col="")                                                    # (a) the 674: no bytes anywhere
+    w.unit("both_ok", "ARCHIVED-BOTH", agi_at="plain", agi_bytes=body("both_ok"))                          # (b) AGIdock bytes at the db path
+    w.unit("rtx_ok", "RTX-FULL-AGI-META", db_col="", rtx_bytes=body("rtx_ok"))                             # (b) rtx-pro bytes verified
+    w.unit("sha_bad", "ARCHIVED-BOTH-NO-VIEWPACK", agi_at="plain", agi_bytes=body("sha_bax"))             # (c) same size, other content
+    w.unit("rtx_sha_bad", "RTX-FULL-AGI-META", db_col="", rtx_bytes=body("rtx_sha_bax"))                  # (c) on rtx-pro
+    w.unit("size_bad", "ARCHIVED-AGIDOCK-1106-RTX-PENDING", agi_at="plain", agi_bytes=body("size_bad")[:-7])   # size differs
+    w.unit("agi_gone", "ARCHIVED-BOTH")                                                                     # (a) db path in the row, bytes gone
+    w.unit("not_counted", "RTX-FULL-AGI-META", db_col="", counted=False)                                   # (f)
     return w
 
 
+# ---- (a)-(f) --------------------------------------------------------------------------------------------------------------------------------------------
 def test_a_meta_only_row_with_missing_rtx_db_is_not_released(tmp_path, monkeypatch):
     w = incident_world(tmp_path, monkeypatch)
-    text = w.publish(monkeypatch)
+    text = w.publish()
     assert text.startswith("# archived-bytes-verified ")
-    assert w.counted and all(s not in text for s, n in w.counted.items() if n == "meta_only")
-    why = w.refusal("meta_only")
-    assert why and "meta_only" in why and "not archived" in why and "untrusted" not in why
-    # the incident: exported_records.txt (still built for the signed-record rules) lists it, and the guard no longer reads it for counted databases
+    assert sha(w.b["meta_only"]) not in text and sha(w.b["agi_gone"]) not in text
+    for n in ("meta_only", "agi_gone"):
+        why = w.refusal(n)
+        assert why and n in why and "not archived" in why and "untrusted" not in why
+    # the incident: exported_records.txt (still built for the signed-record rules) lists it; the guard no longer reads it for counted databases
     monkeypatch.setattr(AE, "HOME", str(tmp_path / "hubhome"))
     AE.write_guard_exported(dict(units={}), w.rows, (), push=False, git_dir=str(tmp_path / "no.git"))
-    exl = (tmp_path / "hubhome" / ".local/state/ot-delete-guard/exported_records.txt").read_text()
-    assert sha(w.b["meta_only"]) in exl
-    monkeypatch.setattr(G, "EXPORTED_LIST", str(tmp_path / "hubhome" / ".local/state/ot-delete-guard/exported_records.txt"))
+    exl = tmp_path / "hubhome" / ".local/state/ot-delete-guard/exported_records.txt"
+    assert sha(w.b["meta_only"]) in exl.read_text()
+    monkeypatch.setattr(G, "EXPORTED_LIST", str(exl))
     assert "meta_only" in w.refusal("meta_only")
 
 
 def test_b_verified_bytes_release_on_agidock_and_rtx(tmp_path, monkeypatch):
     w = incident_world(tmp_path, monkeypatch)
-    text = w.publish(monkeypatch)
-    assert "%s\tagidock\t" % sha(w.b["both_ok"]) in text
+    text = w.publish()
+    assert "%s\tagidock\t%s\t" % (sha(w.b["both_ok"]), w.plain("both_ok")) in text
     assert "%s\trtx-pro\t" % sha(w.b["rtx_ok"]) in text
     assert w.refusal("both_ok") is None
     assert w.refusal("rtx_ok") is None
@@ -132,20 +154,21 @@ def test_b_verified_bytes_release_on_agidock_and_rtx(tmp_path, monkeypatch):
 
 def test_c_size_match_but_sha_mismatch_is_not_released(tmp_path, monkeypatch):
     w = incident_world(tmp_path, monkeypatch)
-    w.publish(monkeypatch)
+    text = w.publish()
     assert len(body("sha_bax")) == len(w.b["sha_bad"])
-    for n in ("sha_bad", "rtx_sha_bad", "size_bad", "agi_gone"):
+    for n in ("sha_bad", "rtx_sha_bad", "size_bad"):
+        assert sha(w.b[n]) not in text, n
         why = w.refusal(n)
         assert why and n in why and "not archived" in why, n
 
 
 def test_d_legacy_or_unverified_header_fails_closed(tmp_path, monkeypatch):
     w = incident_world(tmp_path, monkeypatch)
-    text = w.publish(monkeypatch)
+    text = w.publish()
     rows = text.split("\n", 1)[1]
     lst = Path(G.ARCHIVED_LIST)
     for head in ("# built %d (auto_export drain: INDEX record + ODB shas, ledger done, main records)" % time.time(),
-                 "# archived-bytes-UNVERIFIED %d AGIdock byte verification failed" % time.time(),
+                 "# archived-bytes-UNVERIFIED %d AGIdock archive lookup failed" % time.time(),
                  "# archived-bytes-verified %d" % (time.time() - (G.ARCHIVED_MAX_AGE_H + 1) * 3600),
                  "# archived-bytes-verified %d" % (time.time() + 7200),
                  "garbage"):
@@ -161,40 +184,209 @@ def test_d_legacy_or_unverified_header_fails_closed(tmp_path, monkeypatch):
 def test_e_unreachable_source_is_not_marked_verified(tmp_path, monkeypatch):
     w = incident_world(tmp_path, monkeypatch)
 
-    def down(items):
+    def down(searches):
         raise RuntimeError("ssh: connect to host 155.103.253.53 port 22: Connection timed out")
-    text = w.publish(monkeypatch, verify_agi=down)
+    text = w.publish(lookup=down)
     assert text.startswith("# archived-bytes-UNVERIFIED ") and len(text.splitlines()) == 1
     assert "untrusted" in w.refusal("both_ok")
-    # rtx-pro report missing (rtx-pull not reporting) -> unverified as well
-    Path(AE.STATE, "rtx_verified_dbs.txt").unlink()
-    text = w.publish(monkeypatch, rtx_report=False)
+    Path(AE.STATE, "rtx_verified_dbs.txt").unlink()                     # rtx-pro report missing (rtx-pull not reporting)
+    text = w.publish(rtx_report=False)
     assert text.startswith("# archived-bytes-UNVERIFIED ") and "rtx-pro" in text
     assert "untrusted" in w.refusal("both_ok")
-    # rtx-pro report older than its bound -> unverified
-    old = time.time() - (AE.RTX_REPORT_MAX_AGE_H + 1) * 3600
-    w.write_index(w.rtx)
-    Path(AE.STATE, "rtx_verified_dbs.txt").write_text(AE.rtx_verified_report(root=str(w.rtx), cache_path=str(tmp_path / "r.json"), budget_s=1e9, now=old))
-    text = AE.build_guard_archived(w.rows, verify_agi=w.local_agi)
+    w.rtx_report(now=time.time() - (AE.RTX_REPORT_MAX_AGE_H + 1) * 3600)  # rtx-pro report older than its bound
+    text = w.build()
     assert text.startswith("# archived-bytes-UNVERIFIED ") and "h old" in text
 
 
 def test_f_non_counted_odb_unaffected(tmp_path, monkeypatch):
     w = incident_world(tmp_path, monkeypatch)
-    w.publish(monkeypatch)
+    w.publish()
     assert w.refusal("not_counted") is None
 
 
-def test_agidock_verify_runs_the_shipped_source(tmp_path, monkeypatch):
-    """agidock_verify ships verify_bytes as source; run it the way agi() would (a shell on the far side), with a cache under the far side's HOME"""
+# ---- B1: budget cut --------------------------------------------------------------------------------------------------------------------------------------
+def test_b1_file_not_hashed_within_budget_is_not_released(tmp_path, monkeypatch):
+    """uncached copies and a spent budget: nothing is 'pending'-listed; the guard refuses them.  The same copies release once hashed."""
+    w = incident_world(tmp_path, monkeypatch)
+    w.budget = -1
+    text = w.publish()
+    assert text.startswith("# archived-bytes-verified ")
+    assert "pending=" in text and sha(w.b["both_ok"]) not in text and sha(w.b["rtx_ok"]) not in text
+    assert "pending=" in Path(AE.STATE, "rtx_verified_dbs.txt").read_text()
+    for n in ("both_ok", "rtx_ok"):
+        why = w.refusal(n)
+        assert why and n in why and "not archived" in why, n
+    w.budget = BIG
+    w.publish()
+    assert w.refusal("both_ok") is None and w.refusal("rtx_ok") is None
+
+
+# ---- F1: cache identity ----------------------------------------------------------------------------------------------------------------------------------
+def _replace_keep_size_mtime(p, new, rename):
+    st = os.stat(p)
+    if rename:
+        tmp = str(p) + ".tmp"
+        Path(tmp).write_bytes(new)
+        os.utime(tmp, ns=(st.st_atime_ns, st.st_mtime_ns))
+        os.replace(tmp, p)
+    else:
+        with open(p, "r+b") as f:
+            f.write(new)
+        os.utime(p, ns=(st.st_atime_ns, st.st_mtime_ns))
+    st2 = os.stat(p)
+    assert (st2.st_size, st2.st_mtime_ns) == (st.st_size, st.st_mtime_ns)
+
+
+def test_f1_replaced_file_with_same_size_and_mtime_is_hashed_again(tmp_path, monkeypatch):
+    w = World(tmp_path, monkeypatch)
+    w.unit("u", "ARCHIVED-BOTH", agi_at="plain", agi_bytes=body("u"))
+    p = w.plain("u")
+    item = [[str(p), len(w.b["u"]), sha(w.b["u"])]]
+    cp = str(tmp_path / "c.json")
+    for rename in (False, True):                                         # in place (cp -p onto it) and by rename (rsync -a)
+        p.write_bytes(w.b["u"])
+        assert AE.verify_bytes(item, cp, BIG, 3600)[0][0] == "ok"
+        _replace_keep_size_mtime(p, body("x"), rename)
+        assert AE.verify_bytes(item, cp, BIG, 3600)[0][0] == "sha", rename
+
+
+# ---- F2: every row carries its own seen epoch -----------------------------------------------------------------------------------------------------------
+def test_f2_old_row_inside_a_fresh_list_is_not_released(tmp_path, monkeypatch):
+    w = incident_world(tmp_path, monkeypatch)
+    rep = w.rtx_report()
+    s = sha(w.b["rtx_ok"])
+    old = int(time.time() - 13 * 3600)
+    rep = "".join(l if not l.startswith(s) else "\t".join(l.split("\t")[:3] + ["%d\n" % old]) for l in rep.splitlines(True))
+    Path(AE.STATE, "rtx_verified_dbs.txt").write_text(rep)               # fresh report header, one row seen 13 h ago
+    text = w.build()
+    assert text.startswith("# archived-bytes-verified ") and s not in text     # builder drops it
+    w.publish()
+    good = Path(G.ARCHIVED_LIST).read_text()
+    assert s in good and w.refusal("rtx_ok") is None
+    stale = "".join(l if not l.startswith(s) else "\t".join(l.split("\t")[:4] + ["%d\n" % old]) for l in good.splitlines(True))
+    Path(G.ARCHIVED_LIST).write_text(stale)                             # guard: fresh header, old row
+    why = w.refusal("rtx_ok")
+    assert why and "not archived" in why
+    assert w.refusal("both_ok") is None                                  # the fresh rows still release
+
+
+# ---- F3: future dates ----------------------------------------------------------------------------------------------------------------------------------
+def test_f3_future_dated_rtx_report_is_untrusted(tmp_path, monkeypatch):
+    w = incident_world(tmp_path, monkeypatch)
+    w.rtx_report(now=time.time() + 7200)
+    text = w.build()
+    assert text.startswith("# archived-bytes-UNVERIFIED ") and "future" in text
+
+
+def test_f3_future_dated_cache_entry_is_not_reused(tmp_path, monkeypatch):
+    import json
+    w = World(tmp_path, monkeypatch)
+    w.unit("u", "ARCHIVED-BOTH", agi_at="plain", agi_bytes=body("u"))
+    item = [[str(w.plain("u")), len(w.b["u"]), sha(w.b["u"])]]
+    cp = tmp_path / "c.json"
+    assert AE.verify_bytes(item, str(cp), BIG, 3600)[0][0] == "ok"
+    c = json.loads(cp.read_text())
+    (k, v), = c.items()
+    cp.write_text(json.dumps({k: ["0" * 64, time.time() + 3000]}))       # an entry 'hashed' in the future, with a wrong sha
+    assert AE.verify_bytes(item, str(cp), BIG, 3600)[0][0] == "ok"       # not reused: hashed again
+
+
+# ---- F4: push never installs a stale .new ---------------------------------------------------------------------------------------------------------------
+def _fake_tools(tmp_path, monkeypatch, scp_mode):
+    home = tmp_path / "hosthome"
+    (home / ".local/state/ot-delete-guard").mkdir(parents=True)
+    ssh = tmp_path / "fakessh"
+    ssh.write_text('#!/bin/bash\nshift\necho "$1" >> "$HOME/ssh.calls"\ncd "$HOME"\nexec bash -c "$1"\n')
+    scp = tmp_path / "fakescp"
+    scp.write_text('#!/bin/bash\ncase "%s" in fail) exit 1;; noop) exit 0;; esac\ncp "$1" "$HOME/${2#*:}"\n' % scp_mode)
+    for f in (ssh, scp):
+        f.chmod(f.stat().st_mode | stat.S_IEXEC)
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setattr(AE, "SSH", [str(ssh)])
+    monkeypatch.setattr(AE, "SCP", [str(scp)])
+    alerts = []
+    monkeypatch.setattr(AE, "alert", lambda msg, key=None: alerts.append(msg))
+    return home / ".local/state/ot-delete-guard", alerts
+
+
+def test_f4_push_installs_only_this_runs_list(tmp_path, monkeypatch):
+    now = int(time.time())
+    out = tmp_path / "archived_dbs.txt"
+    out.write_text("# archived-bytes-verified %d x\n" % now)
+    for mode in ("fail", "noop"):                                        # copy failed / copy 'succeeded' but left the old .new
+        d, alerts = _fake_tools(tmp_path / mode, monkeypatch, mode)
+        (d / "archived_dbs.txt").write_text("# archived-bytes-verified %d current\n" % (now - 300))
+        (d / "archived_dbs.txt.new").write_text("# archived-bytes-verified %d stale\n" % (now - 86400))
+        bad = AE.push_guard_file(str(out), "archived_dbs.txt", ["h1"], now)
+        assert bad and alerts, mode
+        assert "current" in (d / "archived_dbs.txt").read_text(), mode      # the stale .new was not installed
+        calls = d.parent.parent.parent / "ssh.calls"
+        if mode == "fail":                                               # a failed copy never reaches the install step
+            assert "copy failed" in bad[0][1] and not calls.exists()
+        else:
+            assert "not this run" in bad[0][1] and calls.exists()
+    d, alerts = _fake_tools(tmp_path / "ok", monkeypatch, "copy")
+    assert AE.push_guard_file(str(out), "archived_dbs.txt", ["h1"], now) == [] and not alerts
+    assert (d / "archived_dbs.txt").read_text() == out.read_text()
+
+
+# ---- F5: legacy mode keeps the counted-db rule ----------------------------------------------------------------------------------------------------------
+def test_f5_legacy_mode_still_refuses_counted_db_without_verified_bytes(tmp_path, monkeypatch, capsys):
+    w = incident_world(tmp_path, monkeypatch)
+    w.publish()
+    monkeypatch.setenv("OT_GUARD_LEGACY", "1")
+    monkeypatch.setattr(G, "refuse_legacy", lambda *a, **k: None)       # the legacy rule set itself would allow it
+    why = G.refuse(str(w.kit / "meta_only"))
+    assert why and "meta_only" in why and "not archived" in why
+    assert "OT_GUARD_LEGACY=1" in capsys.readouterr().err
+    assert "OT_GUARD_LEGACY=1" in (tmp_path / "alerts.log").read_text()
+    assert G.refuse(str(w.kit / "both_ok")) is None
+    assert G.refuse(str(w.kit / "not_counted")) is None
+
+
+# ---- F6: one content lookup, any layout ----------------------------------------------------------------------------------------------------------------
+def test_f6_content_lookup_finds_bytes_at_any_path(tmp_path, monkeypatch):
+    w = World(tmp_path, monkeypatch)
+    w.unit("plain_u", "ARCHIVED-BOTH", db_col="ax", agi_at="plain", agi_bytes=body("plain_u"))           # row names __ax_, bytes at the plain path
+    w.unit("meta_agi", "RTX-FULL-AGI-META", db_col="", agi_at="plain", agi_bytes=body("meta_agi"))       # split row, bytes found elsewhere on AGIdock
+    w.unit("odd_u1", "RTX-FULL-AGI-META", db_col="", agi_at="qwen_compute/moved/odd.bin", agi_bytes=body("odd_u1"))   # any other path and name
+    w.unit("mism_u", "ARCHIVED-BOTH", db_col="ax", agi_at="plain", agi_bytes=body("mism_x"))            # size match, sha mismatch
+    w.unit("nobyte", "RTX-FULL-AGI-META", db_col="")
+    text = w.publish()
+    assert "%s\tagidock\t%s\t" % (sha(w.b["plain_u"]), w.plain("plain_u")) in text
+    assert "%s\tagidock\t%s\t" % (sha(w.b["meta_agi"]), w.plain("meta_agi")) in text
+    assert "%s\tagidock\t%s\t" % (sha(w.b["odd_u1"]), w.agi / "qwen_compute/moved/odd.bin") in text
+    assert sha(w.b["mism_u"]) not in text and sha(w.b["nobyte"]) not in text
+    for n in ("plain_u", "meta_agi", "odd_u1"):
+        assert w.refusal(n) is None, n
+    for n in ("mism_u", "nobyte"):
+        assert "not archived" in w.refusal(n), n
+
+
+def test_f6_archive_lookup_cli_uses_the_same_lookup(tmp_path, monkeypatch, capsys):
+    import io
+    w = World(tmp_path, monkeypatch)
+    w.unit("plain_u", "ARCHIVED-BOTH", db_col="ax", agi_at="plain", agi_bytes=body("plain_u"))
+    w.unit("mism_u", "ARCHIVED-BOTH", db_col="ax", agi_at="plain", agi_bytes=body("mism_x"))
+    f = tmp_path / "shas.txt"
+    f.write_text("%s\n%s\n%s\n" % (sha(w.b["plain_u"]), sha(w.b["mism_u"]), "e" * 64))
+    out = io.StringIO()
+    assert AE.archive_lookup_cli(str(f), w.rows, w.lookup, out=out) == 0
+    assert out.getvalue() == "%s\t%s\t%d\t%s" % (sha(w.b["plain_u"]), w.plain("plain_u"), len(w.b["plain_u"]), out.getvalue().split("\t")[3])
+    err = capsys.readouterr().err
+    assert "%s\tsha" % sha(w.b["mism_u"]) in err and "%s\tNOT-IN-INDEX" % ("e" * 64) in err
+
+
+def test_agidock_lookup_runs_the_shipped_source(tmp_path, monkeypatch):
+    """agidock_lookup ships the lookup as source; run it the way agi() would (a shell on the far side), with a cache under the far side's HOME"""
     w = incident_world(tmp_path, monkeypatch)
     home = tmp_path / "agidock-home"
     home.mkdir()
 
     def runner(cmd, input=None, timeout=None):
         return subprocess.run(["bash", "-c", cmd], input=input, capture_output=True, text=True, timeout=timeout, env=dict(os.environ, HOME=str(home)))
-    w.publish(monkeypatch)                                                # the rtx-pro report the hub holds
-    text = AE.build_guard_archived(w.rows, verify_agi=lambda items: AE.agidock_verify(items, 600, runner=runner))
+    w.rtx_report()
+    text = w.build(lookup=lambda s: AE.agidock_lookup(s, 600, runner=runner))
     assert text.startswith("# archived-bytes-verified ")
     assert "%s\tagidock\t" % sha(w.b["both_ok"]) in text
     assert sha(w.b["sha_bad"]) not in text and sha(w.b["size_bad"]) not in text
@@ -202,29 +394,43 @@ def test_agidock_verify_runs_the_shipped_source(tmp_path, monkeypatch):
 
     def failing(cmd, input=None, timeout=None):
         return subprocess.CompletedProcess(cmd, 255, "", "ssh: Could not resolve hostname")
-    assert AE.build_guard_archived(w.rows, verify_agi=lambda items: AE.agidock_verify(items, 600, runner=failing)).startswith("# archived-bytes-UNVERIFIED")
+    assert w.build(lookup=lambda s: AE.agidock_lookup(s, 600, runner=failing)).startswith("# archived-bytes-UNVERIFIED")
 
 
 def test_cache_reverifies_and_notices_vanished_bytes(tmp_path, monkeypatch):
     w = World(tmp_path, monkeypatch)
-    w.unit("u", "ARCHIVED-BOTH", agi_bytes=body("u"))
+    w.unit("u", "ARCHIVED-BOTH", agi_at="plain", agi_bytes=body("u"))
     cp = str(tmp_path / "c.json")
-    item = [[str(w.agi / "s81" / "u" / "6_final.odb"), len(w.b["u"]), sha(w.b["u"])]]
-    assert AE.verify_bytes(item, cp, 1e9, 3600)[0][0] == "ok"
-    assert AE.verify_bytes(item, cp, 0, 3600)[0][0] == "ok"               # cached: no hashing needed within budget 0
-    assert AE.verify_bytes(item, cp, 0, 3600, now=time.time() + 7200)[0][0] == "pending"   # cache entry too old, no budget: not listed
+    item = [[str(w.plain("u")), len(w.b["u"]), sha(w.b["u"])]]
+    assert AE.verify_bytes(item, cp, BIG, 3600)[0][0] == "ok"
+    assert AE.verify_bytes(item, cp, -1, 3600)[0][0] == "ok"               # cached: no hashing needed without budget
+    assert AE.verify_bytes(item, cp, -1, 3600, now=time.time() + 7200)[0][0] == "pending"   # past the window, no budget: not listed
     short = [[item[0][0], item[0][1] + 1, item[0][2]]]
-    assert AE.verify_bytes(short, cp, 0, 3600, now=time.time() + 7200)[0][0] == "size"      # a size mismatch is decided without hashing
+    assert AE.verify_bytes(short, cp, -1, 3600)[0][0] == "size"          # a size mismatch is decided without hashing
     os.unlink(item[0][0])
-    assert AE.verify_bytes(item, cp, 1e9, 3600)[0][0] == "missing"       # a cached sha never outlives the file
+    assert AE.verify_bytes(item, cp, BIG, 3600)[0][0] == "missing"       # a cached sha never outlives the file
+
+
+def test_cache_expiry_is_staggered(tmp_path, monkeypatch):
+    """F8: the reuse window is [0.5, 1] x reverify per key, so a warm-up's entries do not all expire together"""
+    w = World(tmp_path, monkeypatch)
+    items = []
+    for i in range(12):
+        n = "s%02d" % i
+        w.unit(n, "ARCHIVED-BOTH", agi_at="plain", agi_bytes=body(n), on_host=False)
+        items.append([str(w.plain(n)), len(w.b[n]), sha(w.b[n])])
+    cp = str(tmp_path / "c.json")
+    t0 = time.time()
+    assert {r[0] for r in AE.verify_bytes(items, cp, BIG, 1000, now=t0)} == {"ok"}
+    at = [r[0] for r in AE.verify_bytes(items, cp, -1, 1000, now=t0 + 750)]
+    assert "ok" in at and "pending" in at                                 # some expired, some not
+    assert {r[0] for r in AE.verify_bytes(items, cp, -1, 1000, now=t0 + 490)} == {"ok"}
 
 
 def test_full_refuse_path_refuses_the_meta_only_odb(tmp_path, monkeypatch):
     """ot-delete's refuse() (the guard every delete tool calls) refuses the build-host copy of a counted database whose archive bytes are gone"""
     w = incident_world(tmp_path, monkeypatch)
-    w.publish(monkeypatch)
-    monkeypatch.setattr(G, "ODB_SHA_CACHE", str(tmp_path / "odb-cache.json"))
-    monkeypatch.setattr(G, "GUARD_ALERTS", str(tmp_path / "alerts.log"))
+    w.publish()
     monkeypatch.setenv("OT_GUARD_LEGACY", "0")
     monkeypatch.setattr(G, "live_usage_refusal", lambda t, ptext=None: None)
     monkeypatch.setattr(G, "spool_refusal", lambda t: None)
@@ -237,9 +443,18 @@ def test_full_refuse_path_refuses_the_meta_only_odb(tmp_path, monkeypatch):
 def test_rtx_report_line_must_be_an_index_row(tmp_path, monkeypatch):
     """the hub lists an rtx-pro copy only for the very (sha256, rtx_db path, size) of an INDEX row: a report line for another path does not release"""
     w = incident_world(tmp_path, monkeypatch)
-    w.publish(monkeypatch)
-    rep = Path(AE.STATE, "rtx_verified_dbs.txt")
+    rep = w.rtx_report()
     s = sha(w.b["meta_only"])
-    rep.write_text(rep.read_text() + "%s\t%s/s81/elsewhere/6_final.odb\t%d\t%d\n" % (s, w.rtx, len(w.b["meta_only"]), time.time()))
-    text = AE.build_guard_archived(w.rows, verify_agi=w.local_agi)
+    Path(AE.STATE, "rtx_verified_dbs.txt").write_text(rep + "%s\t%s/s81/elsewhere/6_final.odb\t%d\t%d\n" % (s, w.rtx, len(w.b["meta_only"]), time.time()))
+    text = w.build()
     assert text.startswith("# archived-bytes-verified ") and s not in text
+
+
+def test_b1_builder_lists_only_ok_answers(tmp_path, monkeypatch):
+    """whatever the lookup answers with a path, only status ok is listed (a pending / sha / none answer never releases)"""
+    w = incident_world(tmp_path, monkeypatch)
+    w.rtx_report()
+    p = str(w.plain("both_ok"))
+    for st in ("pending", "sha", "none", "missing"):
+        text = w.build(lookup=lambda ss: [[s[0], st, p, int(time.time())] for s in ss])
+        assert text.startswith("# archived-bytes-verified ") and "\tagidock\t" not in text, st
