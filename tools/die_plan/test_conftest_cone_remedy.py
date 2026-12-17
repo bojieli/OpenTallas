@@ -123,3 +123,16 @@ def test_the_suite_command_includes_both_sets_so_one_paste_fixes_both(tmp_path):
     err = guard_error(tmp_path)
     want = " ".join(list(mod.REQUIRED_DIRS) + list(mod.FULL_SUITE_DIRS))
     assert "sparse-checkout add %s" % want in err
+
+def test_shipped_cones_are_pinned_literally_not_read_back_from_the_module(tmp_path):
+    """#99 review: every other test derives its expectation from mod.REQUIRED_DIRS / FULL_SUITE_DIRS, so widening them
+    (the original defect: advising `physical`, 206 MB) stayed green.  Pin the shipped values as literals here."""
+    mod = load_conftest(tmp_path)
+    assert mod.REQUIRED_DIRS == ("physical/common_flow", "tools/autopilot")
+    assert mod.FULL_SUITE_DIRS == ("physical/die_plan", "rtl/common", "tools/fleet", "tools/dft", "tools/qwen_static_kv")
+    err = guard_error(tmp_path)
+    # the minimal remedy never carries a bare `physical` / `tools` / `rtl` path component
+    this_run = err.partition("For the FULL")[0]
+    for bare in ("physical", "tools", "rtl"):
+        assert " %s " % bare not in this_run and not this_run.rstrip(". ").endswith(" " + bare), bare
+    assert "sparse-checkout add physical/common_flow tools/autopilot" in this_run
