@@ -187988,3 +187988,29 @@ Silent and, on this evidence, not a real loss: the unit's records are unchanged 
 - 2026-12-16 19:49 PST CORRECTION [S81-DSDV-XSTREET] M11 r3 did NOT rerun from floorplan: make reused synth and r2's floorplan..3_4 placement as up to date and re-ran ONLY 3_5_place_dp (from 03:42). Valid: only the DP-step hook and diebay_nudge.tcl changed since r2, both used only in 3_5; r3 starts from the exact placement the nudge was proven on. Receipt corrected.
 - 2026-12-16 19:50 PST FLEET epyc8 disk 19:50 PST: 98% used, 211 GB free
 - 2026-12-16 19:50 PST FLEET epyc14 scratch2 free 130 GB (< 150): fleet floor alarm
+- 2026-12-17 03:5x UTC [KV-PV6] P11 PASSED THE CTS LATCH PHASE CHECK (the check that killed my own kit at 4_1): "OT_DLY_LATCH_SITE phase PASS 203 rows: latch on its launch tap, launch and capture on real taps; 64 table tap literal(s) differ from the built tap (advisory, regenerate the plan row)". No FAIL marker. My registered prediction was PASS with up to 60 advisories; 64 reconciles EXACTLY - I counted rows (60) and #112 counts literal fields: 31 + 15 + 5 + 4 capture-only + 3x2 + 1x2 both + 1 launch-only = 64. The pre-CTS probe predicted the flow's own number once the units match. All three stale-record failures on this unit (names, seats, taps) did not recur on P11.
+  NEXT: AUTO-GEOM before any overflow number. Watchers armed on P11 and P12 for a stable 4_cts.odb, running geom_check.sh read-only with outline and MAX_ROUTING_LAYER from each kit's config.mk. Registered for the pair: P11 (clear-40) channel_h / channel_v / col_v LOWER than P12 (clear-20). No prediction on the 1.0 hard bound. Baseline values from my failing placement: channel_h 2.627, channel_v 1.984, col_v 1.702.
+- OPS-LANE 19:50 PST trend: intel3 scratch2 486603 MB.
+- OPS-LANE 19:51 PST epyc13 canary 256 MB dsync: 2.565189405 s
+- 2026-12-16 19:50 PST FLEET epyc8 scratch2 free 210 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+## 2026-12-17  (b) PR #160 open; review: CHANGES REQUESTED (not merged)
+https://github.com/bojieli/OpenTallas/pull/160 (branch claude/leaf-pad-keepout-removal-1217, 5 files, +409/-27). It is OPEN and NOT merged. The review is at https://github.com/bojieli/OpenTallas/pull/160#issuecomment-7794429043.
+**What it does and has proven**
+- Keepout obstructions are tagged with the OT_PAD_KEEPOUT db property, and a new POST_DETAIL_ROUTE wrapper removes them before 5_2_route.odb is written. The order is detail_route.tcl:3 (load 5_1_grt), then :71 (POST hook), then :85 (write_db).
+- The tag survives the fresh detail-route process.
+- Fixture results, real OpenROAD on epyc7, image ba2281ec:
+| test | result |
+|---|---|
+| T1 pad hits, control → keepout | 8/4 → 0/0 on M8 and M9 |
+| T2 covered vs checker | 21/2 equals checker 21/2 |
+| T3 obstructions on disk | 2 → 48 → 2; both pre-existing overlapping obstructions survive |
+| T4 kit generation | wrappers chained; opt-outs byte-identical |
+- Mutations M1-M5 each went red, then green.
+**Blocking findings (mine, from source):**
+- **B1.** The sign-off seed 5_2_route.prehook.odb is saved BEFORE the removal. route_digest covers blockages (route_digest.py:12), so seed ≠ final on every default-on leaf. Those leaves then never get BOUND-GEOMETRY and go to the open-check + double check_drc path (route_bind.py:739-767). That is an untested fleet-wide change to the stage-1 sign-off path.
+- **B2.** The M9 recipe ALREADY obstructs the PG pads. m9apply.py:34-43 prepends m9stack.tcl to the last PRE_GLOBAL_ROUTE file; it destroys all M8/M9 obstructions and then lays PG pad obstructions, plus tap pads with add_tap_pads. None of them is ever removed. This is the likely answer to "why M9 leaves show 0 pg hits". With default-on, M9 leaves would get about 2 × 93k duplicate obstructions, and the real gain is tap pads and M8-envelope kits.
+- **B3.** The change is unmeasured at scale: 46 fixture obstructions vs ~187k on a real leaf. Requested: default OFF with the key absent; leaves opt in through the plan key. The flip to default-on comes after one measured real-leaf route.
+**FOR COORD**
+- Side finding, NOT this PR: m9stack's own M8/M9 pad obstructions are never removed, so they are already in the counted M9-leaf routed dbs. They sit in both seed and final, so the binding is unaffected; whether they matter downstream (abstract/export) is unexamined.
+- hold_eco.sh:108,121 skips `override export` hook lines, so hold-ECO reroutes miss pad chains. This already exists for columns.
+The author agent is fixing B1-B3 on the same branch. This lane re-reviews and does not merge.
