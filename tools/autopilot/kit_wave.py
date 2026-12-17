@@ -13793,7 +13793,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
             except OSError as exc:
                 print(f"KW_RESUME_HOLD not held on {kh_}: {exc}", flush=True)
     _ceil_why = stack13_ceiling_refusal(sp.get("gen_env") or {})
-    if _ceil_why:                                        # LAYER-DEFAULT 12-17: a ceiling below M9 without OT_ALLOW_LOW_STACK + reason never resumes (nor generates: see below)
+    if _ceil_why:                                        # LAYER-DEFAULT 12-17: a ceiling below M9 without OT_ALLOW_LOW_STACK + reason never generates or resumes (every path of run_item passes here)
         return fail("stack13_ceiling", "LAUNCH-REFUSED (routing ceiling): " + _ceil_why)
     _s13mode = stack13_requested(sp)[0]
     if _s13mode == "default" and str(sp.get("kind") or "") == "core":
@@ -14266,9 +14266,6 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         finally:
             resume_release(svc['kit'])
         return chain_after_geom(rc)
-    _ceil_why = stack13_ceiling_refusal(sp.get("gen_env") or {})
-    if _ceil_why:                                        # LAYER-DEFAULT 12-17: a ceiling below M9 without OT_ALLOW_LOW_STACK + reason never generates, resumes or routes
-        return fail("stack13_ceiling", "LAUNCH-REFUSED (routing ceiling): " + _ceil_why)
     if sp.get("private"):                                # FLOW-PROC-A ENV-PROVENANCE: a private spec built from an older die config is refused before gen
         why = private_plan_visual_policy(sp)
         if why:

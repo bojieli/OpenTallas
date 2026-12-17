@@ -61,6 +61,27 @@ def test_private_spec_with_the_override_carries_the_reason_into_the_kit(tmp_path
     assert json.loads((k / "stack_ceiling.json").read_text())["low_stack_reason"] == LOW["OT_ALLOW_LOW_STACK_REASON"]
 
 
+@pytest.mark.parametrize("env", [{"OT_GEN_STACK13_MAX": "M8"}, {"OT_GEN_STACK13": "0"}])
+def test_run_item_refuses_a_low_ceiling_before_any_gen_or_resume(tmp_path, monkeypatch, env):
+    from unittest import mock
+    spec = {"die": "s81", "item": "t", "event": "e", "plan": "/p/plan.json", "gen_host": "intel1", "hub": "intel2",
+            "src": "/src", "root": "/w", "work": "/w/items/t", "kit_rtl": {}, "gen_args": [], "preflight_args": [],
+            "hosts": ["intel1"], "place_prefer": [], "place_mem_gb": 48, "place_threads": 8, "geom_mem_gb": 24,
+            "gen_mem_gb": 16, "bind_mem_gb": 24, "ot_run": "/bin/ot-run", "start_delay_s": 0, "gen_env": env}
+    (tmp_path / "spec.json").write_text(json.dumps(spec))
+    calls = []
+
+    def fake_run(argv, **kw):
+        calls.append(argv[-1])
+        raise AssertionError(f"a refused spec must not run anything: {argv[-1][:120]}")
+
+    with mock.patch.object(KW.subprocess, "run", side_effect=fake_run), mock.patch.object(KW, "repick_stage_hosts", side_effect=lambda s: s):
+        assert KW.run_item(str(tmp_path / "spec.json")) != 0
+    res = json.loads((tmp_path / "result.json").read_text())
+    assert res["stage"] == "stack13_ceiling" and "OT_ALLOW_LOW_STACK" in res["errors"] + res["tail"], res
+    assert calls == []
+
+
 def test_a_spec_edited_to_m8_after_private_spec_is_still_refused_after_gen(tmp_path):
     sp = KW.private_spec(wave_cfg(), D, I, "intel2")
     sp["gen_env"]["OT_GEN_STACK13_MAX"] = "M8"
