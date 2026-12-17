@@ -44,14 +44,16 @@ def log_lines(path):
     return [json.loads(x) for x in open(path).read().splitlines() if x]
 
 
-def status_record(tmp_path, cmd, log="", t_end=None, t_start=None, kind="run", name="otrun-civil-redfish-3883674", age_s=1800.0):
+def status_record(tmp_path, cmd, log="", t_end=None, t_start=None, kind="run", name="otrun-civil-redfish-3883674", age_s=1800.0, state="done"):
     """one ot_status record as ot-run writes it, aged like a unit that ended age_s ago (the record is rewritten at the end, so its mtime is that moment)"""
     d = str(tmp_path / "ot-status")
     os.makedirs(d, exist_ok=True)
     now = time.time()
     rec = {"schema": ST.SCHEMA, "kind": kind, "name": name, "unit": INCIDENT_UNIT, "host": "civil-redfish", "pid": 3883674, "lane": "KV-OVF-hg",
-           "cmd": cmd, "log": log, "t_start": now - 7200 if t_start is None else t_start, "state": "done", "rc": 21,
+           "cmd": cmd, "log": log, "t_start": now - 7200 if t_start is None else t_start, "state": state, "rc": 21,
            "t_end": now - age_s if t_end is None else t_end}
+    if state == "running":
+        rec.pop("rc"), rec.pop("t_end")      # ot_status writes state=running at start; a hard-killed client never rewrites it (no rc, no t_end)
     p = os.path.join(d, name + ".json")
     with open(p, "w") as f:
         json.dump(rec, f)
@@ -171,3 +173,80 @@ def test_sweep_sweeps_the_kit_once_the_hold_expires(monkeypatch, tmp_path):
     status_record(tmp_path, "--mem 110 --dir %s/kv3_hg_v3/work -- bash run.sh" % kit, age_s=5 * 3600)
     S.main(["--roots", root, "--apply"])
     assert not os.path.exists(kit)
+
+
+# ---------------------------------------------------------------- #82 review: the shipped default, the state dimension, N > 1
+
+def _prod_hold(monkeypatch):
+    """production configuration: conftest forces OT_SWEEP_DEAD_UNIT_HOLD_S=0 for the whole session, which made the shipped default unreachable"""
+    monkeypatch.delenv("OT_SWEEP_DEAD_UNIT_HOLD_S", raising=False)
+
+
+def test_the_shipped_hold_is_4h_and_applies_with_the_env_unset(monkeypatch, tmp_path):
+    _prod_hold(monkeypatch)
+    assert S.DEAD_UNIT_HOLD_S == 4 * 3600
+    monkeypatch.setenv("OT_STATUS_DIR", str(tmp_path / "ot-status"))
+    status_record(tmp_path, "--dir %s" % INCIDENT_DIR, age_s=1797423148 - 1797421396)          # the 12-16 incident's own gap: 29.2 min
+    assert len(S.dead_units()) == 1
+    status_record(tmp_path, "--dir %s/gone" % INCIDENT_DIR, name="otrun-civil-redfish-77", age_s=4 * 3600 + 60)
+    assert len(S.dead_units()) == 1                                                            # 4 h 1 min dead: released by the shipped default
+
+
+def test_the_incident_replay_end_to_end_with_the_env_unset(monkeypatch, tmp_path, capsys):
+    root = sweep_root(monkeypatch, tmp_path)
+    _prod_hold(monkeypatch)                                                                     # after sweep_root, which sets it to 0
+    monkeypatch.setattr(G, "SRV", re.compile(re.escape(root) + r"/[A-Za-z0-9._+/@=-]+"))
+    kit = os.path.join(root, "KV-OVF-hg", "v3T4")
+    status_record(tmp_path, "--mem 110 --dir %s/kv3_hg_v3/work -- bash run.sh" % kit, log=kit + "/kv3_hg_v3/launch.log", age_s=1752)
+    S.main(["--roots", root, "--apply"])
+    s = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert os.path.isdir(kit) and s["refused_why"] == {"dead ot-run unit": 1}
+
+
+def test_a_hard_killed_unit_whose_record_still_says_running_is_held(monkeypatch, tmp_path):
+    """ot_status writes state=running at start and rewrites it only on a clean finish: a killed / OOMed client (the incident's class) leaves it
+    running for ever, so dead_units() must not filter on state."""
+    _prod_hold(monkeypatch)
+    monkeypatch.setenv("OT_STATUS_DIR", str(tmp_path / "ot-status"))
+    status_record(tmp_path, "--dir %s" % INCIDENT_DIR, state="running", age_s=600, t_start=time.time() - 3600)
+    units = S.dead_units()
+    assert [p for p, _u, _e in units] == [G.canon(INCIDENT_DIR)]
+    assert S.dead_unit_refusal("/srv/opentallas-scratch3/claude/KV-OVF-hg/v3T4", units)
+
+
+def test_every_dead_unit_path_is_held_not_just_the_first(monkeypatch, tmp_path):
+    _prod_hold(monkeypatch)
+    monkeypatch.setenv("OT_STATUS_DIR", str(tmp_path / "ot-status"))
+    a, b = "/srv/opentallas-scratch3/claude/KV-OVF-hg/v3T4", "/srv/opentallas-scratch3/claude/KV-OVF-hg/v3T9"
+    status_record(tmp_path, "--dir %s/work" % a, name="otrun-civil-redfish-1", age_s=100)
+    status_record(tmp_path, "--dir %s/work" % b, name="otrun-civil-redfish-2", age_s=200)
+    units = S.dead_units()
+    assert len(units) == 2
+    assert S.dead_unit_refusal(a, units) and S.dead_unit_refusal(b, units)                      # the SECOND one too (and in either order)
+    assert S.dead_unit_refusal(b, list(reversed(units))) and S.dead_unit_refusal(a, list(reversed(units)))
+    assert S.dead_unit_refusal("/srv/opentallas-scratch3/claude/KV-OVF-hg/v3T7", units) is None
+
+
+def test_two_dead_units_both_survive_a_sweep_pass(monkeypatch, tmp_path, capsys):
+    root = sweep_root(monkeypatch, tmp_path, entries=("v3T4", "v3T5", "v3T6"))
+    _prod_hold(monkeypatch)
+    monkeypatch.setattr(G, "SRV", re.compile(re.escape(root) + r"/[A-Za-z0-9._+/@=-]+"))
+    for i, e in enumerate(("v3T4", "v3T5")):
+        status_record(tmp_path, "--dir %s/KV-OVF-hg/%s/kv3_hg_v3/work" % (root, e), name="otrun-civil-redfish-%d" % i, age_s=900)
+    S.main(["--roots", root, "--apply"])
+    s = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert os.path.isdir(os.path.join(root, "KV-OVF-hg", "v3T4")) and os.path.isdir(os.path.join(root, "KV-OVF-hg", "v3T5"))
+    assert not os.path.exists(os.path.join(root, "KV-OVF-hg", "v3T6"))
+    assert s["refused_why"]["dead ot-run unit"] == 2 and s["deleted"] == 1
+
+
+def test_every_applied_delete_of_a_pass_gets_its_own_manifest(monkeypatch, tmp_path):
+    """N > 1: the claim is 'a manifest per applied delete', not 'the first one of the pass'"""
+    root = sweep_root(monkeypatch, tmp_path, entries=("v3T1", "v3T2", "v3T3"))
+    logf = str(tmp_path / "sweep.jsonl")
+    S.main(["--roots", root, "--log", logf, "--apply"])
+    deleted = [x for x in log_lines(logf) if "path" in x and not x.get("dry")]
+    assert len(deleted) == 3
+    mf = manifests(tmp_path)
+    assert len(mf) == len(deleted) == 3
+    assert sorted(x["manifest"] for x in deleted) == mf                                         # each log line names a distinct, existing manifest
