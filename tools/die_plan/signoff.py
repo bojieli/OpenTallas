@@ -3108,7 +3108,7 @@ def short_scan_result(report, rc, **info):
     noc = (stats.get("macro_pin_contact") or {}).get("open_no_contact")
     bad = (stack_violation(stats)
            or (land and "macro_pin: %d connection(s) end on abstract metal that is not pin metal (open)" % land)
-           or (noc and "macro_pin: %d routed connection(s) have no wire on the pin's own metal (open)" % noc)
+           or (noc and "macro_pin: %d routed connection(s) have no wire on the pin's own metal (open; LIMIT: unmeasured on abutted dies, a pin joined by abutment on a net wired elsewhere reads the same)" % noc)
            or pad_bad)
     if bad:
         return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="FAIL", shorts=n, reason=bad, wire_layers=stats.get("wire_layers"),
