@@ -1710,3 +1710,21 @@ My own pairs, checked (EXTRACTED):
 - **c3x_t1:** the owner is S81-OVFSTOP-10 and the executor is S81-DSDV-OUTLINE (uncapped baseline).
   - Row text corrected via ow_apply.py (dry run first): it no longer says "owner kept = S81-DSDV-PREFLOOR".
 - **class_override.tsv owner_lane:** the records lane fixes it under COORD.
+
+### 12-17 07:0x UTC RESULT t9_m11 (M11 exception arm): final GRT-0096 total 1,550 (EXTRACTED, uncapped)
+- **Source:** epyc13 `m11arms/t9_m11/.../5_1_grt.tmp.log` lines 2428-2443, GRT runtime 00:54:05, 576,763 nets. `GRT-0021 Max routing layer: M11` at line 1364.
+- **Per layer** (Max H/V; Total): M2 19, M3 63, **M4 1,061**, M5 83, M6 62, M7 24, M8 143, M9 22, M10 67, M11 6. Total **1,550** (Max H 13 / Max V 21).
+- **H vs V:** the H layers (M2/4/6/8/10) carry 1,352, so H share is **87.2%**. The V layers carry 198.
+- **M4 alone is 1,061 (68%).** M4 is exactly the layer where five of the nine macro types carry a 93-100% blanket OBS (xrt1, egn, egg, eng_finish, norm_finish; see the abstract audit above). The residual sits on the blanket-abstract layer, not the top layers.
+- **Score against the registered predictions:**
+  - **Total:** central ~1,100, range 500-2,000. 1,550 is **inside the range, not a miss**. It is above the 1,000 gate; I gave P(<1,000) ~45%, so the gate is not cleared.
+  - **H share:** predicted to fall to 55-70%. It ROSE, 81.5% -> 87.2%. That is a **MISS**: M10 did not relieve H. The remaining H overflow is M4-local.
+- **Change vs the M9 baseline** (t9row, epyc8, final 6,410): 6,410 -> 1,550 (-75.8%).
+- **Confounds (this is NOT a clean layer effect):**
+  - The host and rt differ: t9row ran on epyc8, t9_m11 on epyc13.
+  - t9_m11 was rebuilt with dsdv_rebuild_kit. The macro_place.tcl is byte-identical (sha 2d49ef6043e5c124) and config.mk differs only in MAX_ROUTING_LAYER, but std-cell placement and CTS re-ran, so the std-cell placement is not byte-identical.
+  - The abstracts are identical in both.
+  - The placement FAILs AUTO-GEOM, and the run is DO_NOT_COUNT.
+- **Gate:** 1,550 >= OT_GRT_ABORT_FINAL_OVF 1,000, so this kit does not go on to repair/DRT. It is a measurement.
+- **SMELL-WATCH note (23:00 PST, "1765 at iteration 10"):** that is the iteration-10 report sum (864 H / 95 V markers, below the cap). The final table reads 1,550.
+- **Next lever for t9:** M4 blanket OBS. An ABSTRACT-EXACT pass would replace the blanket abstracts of the five macro types (blanket >= 80%, real metal < 40%). That is for COORD and the abstract owner to decide; I did not launch it.
