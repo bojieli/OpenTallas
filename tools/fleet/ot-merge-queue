@@ -669,6 +669,10 @@ def all_test_files(wt):
 FAIL_RE = re.compile(r"^(FAILED|ERROR) (\S+)")
 
 
+class PytestInfrastructureError(RuntimeError):
+    """The runner failed without reporting a test result."""
+
+
 def pytest(wt, items, tag, n):
     """-> (rc, set(failed nodeids), tail)"""
     bt = WT / "bt" / tag
@@ -691,7 +695,11 @@ def pytest(wt, items, tag, n):
         with record.open("x") as stream:
             stream.write(f"cwd={wt}\ncommand={shlex.join(cmd)}\nrc={p.returncode}\n\n" + out)
         log(f"pytest failure output retained: {record}")
-    fails = {m.group(2) for m in map(FAIL_RE.match, out.splitlines()) if m}
+    # A runner diagnostic such as "ERROR worker unavailable" is not a test ID.
+    # Collection errors name just the file, ordinary failures include ::node.
+    selected = {item.split("::", 1)[0] for item in items}
+    fails = {m.group(2) for m in map(FAIL_RE.match, out.splitlines())
+             if m and m.group(2).split("::", 1)[0] in selected}
     tail = " | ".join(l for l in out.strip().splitlines()[-2:])[:300]
     if p.returncode == 124:
         fails.add(f"TIMEOUT({timeout}s):{' '.join(items)[:120]}")
@@ -700,6 +708,10 @@ def pytest(wt, items, tag, n):
         if miss:
             fails.add("MISSING-SOURCE:" + " ".join(miss[:6]))
     shutil.rmtree(bt, ignore_errors=True)
+    # Exit 1 also covers "No module named pytest". No failure ID means there is
+    # nothing to compare to main or to clear as flaky on a later serial retry.
+    if p.returncode and not fails:
+        raise PytestInfrastructureError(f"pytest {tag} rc {p.returncode} without a failure ID: {tail}")
     return p.returncode, fails, tail
 
 
@@ -1207,6 +1219,13 @@ def widen_dirs(wt, paths, tops=None):
 
 def gate(it, wt, base):
     """compile + tests of the candidate at wt HEAD against base -> it updated with result"""
+    try:
+        return _gate(it, wt, base)
+    except PytestInfrastructureError as exc:
+        return "INFRA", str(exc)
+
+
+def _gate(it, wt, base):
     tip = rev("HEAD", cwd=wt)
     ch = changed_files(wt, base, tip)
     it["changed"] = ch
@@ -1253,8 +1272,10 @@ def gate(it, wt, base):
                          f"{' '.join(m.split(':', 1)[1] for m in miss)[:300]}")
     if infra and not fails:
         return "INFRA", f"pytest rc {infra}: {' / '.join(tails)[:300]}"
-    base_f = baseline(base, fails, it.get("extra", ()), it["id"])
-    wt_drop(f"base-{base[:12]}-{it['id']}")
+    try:
+        base_f = baseline(base, fails, it.get("extra", ()), it["id"])
+    finally:
+        wt_drop(f"base-{base[:12]}-{it['id']}")
     new = sorted(fails - base_f)
     flaky = []
     if new:
@@ -1280,8 +1301,10 @@ def gate(it, wt, base):
                 continue
             fl = {f for f in fl if f not in base_f}
             if fl:
-                bt = baseline(base, fl, it.get("extra", ()), it["id"] + "-t")
-                wt_drop(f"base-{base[:12]}-{it['id']}-t")
+                try:
+                    bt = baseline(base, fl, it.get("extra", ()), it["id"] + "-t")
+                finally:
+                    wt_drop(f"base-{base[:12]}-{it['id']}-t")
                 base_f |= bt
                 fl -= bt
             new += sorted(fl)
