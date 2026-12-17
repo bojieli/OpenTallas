@@ -1,0 +1,3 @@
+# Exact drc_truth receipts for selected NK A0C under 12-17 COORD verified lift, BOUND-RECEIPT. This is a block DRC check only. Merged DRC and die acceptance remain separate. Independent signed_record not populated when checked. Port hold, clock, face, child and PD-LINT debts retained.
+unit	odb_sha256	record	result_sha256	source
+qfd_tile_nk_a0c	f13163598a4b7448f7d5d70f9c2d56cc928ec4ad65a393ff90ebc2cdf2972436	d112bdd4ef6012d7d9a3b94cfa36bddae155f7acd4bd65574db4277af19de88e	6f8afbbecb40ec3e2389ffe22e7df891fc560b46bf83aaa6bb60df3774ff17b4	epyc8:/srv/opentallas-scratch2/claude/QC-DRC-REPAIR2/eol1217/qfd_tile_nk_a0c/m7shift/ver/truth/result.json
