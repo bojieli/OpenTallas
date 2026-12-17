@@ -5,7 +5,12 @@ on M8/M9 (stack14.pad_rects), PLUS 0.4 um pads over every clock-tap / reset pin 
 route; without them the stage-1 record fails "die_pads").  usage: m9apply.py KIT [--launch]   (--launch = resume from the furthest
 saved stage).  Re-running it on a kit made by an older copy adds the missing pin pads and die-bay keepouts (m9_bays.tcl)."""
 import glob, os, re, subprocess, sys
-RT = "/srv/opentallas-scratch2/claude/rt/current"
+# LAYER-DEFAULT 12-17: a stack13 kit (default stack M1-M9) already carries this step (config.mk, pdn.tcl, grt_pre_nonport.tcl, tap pads): applying
+# m9apply on top rewrites them again and adds m9stack.tcl.  Skip, loudly, rc 0, before anything is imported or read.
+if len(sys.argv) > 1 and os.path.exists(os.path.join(sys.argv[1], "stack13_kit.json")):
+    print("m9apply SKIP: %s is a stack13 kit (stack13_kit.json): the M9 step is already part of it, nothing changed" % sys.argv[1].rstrip("/"))
+    sys.exit(0)
+RT ="/srv/opentallas-scratch2/claude/rt/current"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE if os.path.exists(os.path.join(HERE, "stack14.py")) else RT + "/tools/die_plan")
 import stack14 as S14

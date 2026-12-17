@@ -1986,15 +1986,32 @@ def stack13_requested(sp):
     return ("env", mx) if e == "1" else ("default", mx)
 
 
+def stack13_resume_mode(sp):
+    """the stack13 mode a RESUME of this spec is judged under: stack13_requested's, except that a core (hardened leaf) kit on the default stack
+    is not judged at all ('': no core generator applies stack13, a core kit keeps its own ceiling)"""
+    mode = stack13_requested(sp)[0]
+    return "" if mode == "default" and str(sp.get("kind") or "") == "core" else mode
+
+
 def stack13_postgen_cmd(root, kit, plan, T, max_layer, runner=None, plan_opt_in=False, default_stack=False, low_reason="", stack_off=False):
     """ONE shell command: rt ROOT's stack13_postgen.py on KIT; a ROOT without the tool prints a FAIL line and exits 3 (never a silent skip)"""
     q = shlex.quote
     tool = f"{str(root).rstrip('/')}/{STACK13_POSTGEN_TOOL}"
     miss = f"STACK13_POSTGEN FAIL {kit}: no {STACK13_POSTGEN_TOOL} under {root} on this host and no stack13_kit.json: the requested stack13 cannot be applied after gen"
     have = f"STACK13_POSTGEN PRESENT {kit}: stack13_kit.json present (unchecked: no {STACK13_POSTGEN_TOOL} under {root} on this host)"
-    extra = (f" --runner {q(runner)}" if runner else "") + (" --plan-opt-in" if plan_opt_in else "") \
-        + (" --default-stack" if default_stack else "") + (f" --low-stack-reason {q(low_reason)}" if low_reason else "") + (" --stack-off" if stack_off else "")
-    return (f"if [ -f {q(tool)} ]; then python3 -I {q(tool)} {q(kit)} --plan {q(plan)} --type {q(T)} --max-layer {q(max_layer)}{extra}; "
+    base = f"python3 -I {q(tool)} {q(kit)} --plan {q(plan)} --type {q(T)} --max-layer {q(max_layer)}"
+    old = (f" --runner {q(runner)}" if runner else "") + (" --plan-opt-in" if plan_opt_in else "")
+    new_flags = (" --default-stack" if default_stack else "") + (f" --low-stack-reason {q(low_reason)}" if low_reason else "") + (" --stack-off" if stack_off else "")
+    if new_flags:
+        # LAYER-DEFAULT review 4: an rt older than 12-17 (a job pinned with flow_refresh_pin) rejects the new flags (argparse rc 2).  The tool then runs
+        # in the form every rt supports, = the explicit OT_GEN_STACK13=1 OT_GEN_STACK13_MAX=<max> path (stack13 applied, that max layer); the refusals
+        # of a low ceiling were already decided here, before gen.
+        run = (f"if python3 -I {q(tool)} --help 2>&1 | grep -q -e --default-stack; then {base}{old}{new_flags}; "
+               f"else echo {q('KW_NOTE stack13_postgen.py of ' + str(root) + ' predates the default stack flags: run as OT_GEN_STACK13=1 OT_GEN_STACK13_MAX=' + str(max_layer))}; "
+               f"{base}{old}; fi")
+    else:
+        run = f"{base}{old}"
+    return (f"if [ -f {q(tool)} ]; then {run}; "
             f"elif [ -f {q(str(kit).rstrip('/') + '/stack13_kit.json')} ]; then echo {q(have)}; else echo {q(miss)}; exit 3; fi")
 
 
@@ -2065,7 +2082,7 @@ def stack13_receipt_cmd(root, kit, plan=None, runner=None):
     return f"if [ -f {q(tool)} ]; then python3 -I {q(tool)} {q(str(kit))} --check-only{extra}; else echo {q(miss)}; exit 3; fi"
 
 
-def stack13_resume_cmd(kit, plan=None, receipt=True):
+def stack13_resume_cmd(kit, plan=None, receipt=True, m9_config_ok=False):
     """shell for a resumed kit.  STACK13_RESUME_OK only for a VALID stack13 kit: stack13_kit.json, AND (receipt=True) the post-gen receipt
     stack13_postgen.json with verdict PRESENT or PATCHED, AND no .stack13_postgen_backup (COORD review of #40: a gen-applied kit that FAILED
     the post-gen checks keeps stack13_kit.json, and a run killed after stack13.patch wrote it but before the checks leaves it plus the backup;
@@ -2073,7 +2090,10 @@ def stack13_resume_cmd(kit, plan=None, receipt=True):
     STACK13_RESUME_MISSING + exit 3; with PLAN (the row's stack13 is decided by the plan; stack13_plan_wants_cmd: grep, then the die
     layer_budget read as JSON) it is OK when the plan does not ask (STACK13_RESUME_NOTREQ), and an unreadable plan is a loud
     STACK13_RESUME_UNKNOWN that does not refuse (a resume of a row that never asked must not stop on a plan file pruned since its gen).
-    receipt=False (a core kit: no post-gen step runs on it): the record alone."""
+    receipt=False (a core kit: no post-gen step runs on it): the record alone.
+    m9_config_ok (LAYER-DEFAULT 12-17, the default-stack resume): a kit WITHOUT the record whose config.mk already says MAX_ROUTING_LAYER >= M9
+    resumes (STACK13_RESUME_M9CONFIG, exit 0: it is no M8 kit; whether its M9 is a real route is the sign-off's m9_reservation_check); only a
+    kit whose effective ceiling is below M9 (or unreadable) is STACK13_RESUME_MISSING.  An explicit OT_GEN_STACK13=1 row keeps the strict form."""
     kd = str(kit).rstrip("/")
     k = shlex.quote(kd + "/stack13_kit.json")
     if receipt:
@@ -2085,6 +2105,10 @@ def stack13_resume_cmd(kit, plan=None, receipt=True):
     else:
         valid = ""
     head = f"if test -f {k}; then {valid}echo STACK13_RESUME_OK; exit 0; fi; "
+    if m9_config_ok:
+        cfgmk = shlex.quote(kd + "/config.mk")
+        head += (f"mx=$(sed -n 's/^\\(override \\)\\{{0,1\\}}export MAX_ROUTING_LAYER *= *M\\([0-9][0-9]*\\).*$/\\2/p' {cfgmk} 2>/dev/null | tail -1); "
+                 "if [ -n \"$mx\" ] && [ \"$mx\" -ge 9 ]; then echo \"STACK13_RESUME_M9CONFIG config.mk MAX_ROUTING_LAYER M$mx, no stack13_kit.json\"; exit 0; fi; ")
     if plan is None:
         return head + "echo STACK13_RESUME_MISSING; exit 3"
     return (head + f"( {stack13_plan_wants_cmd(plan)} ); r=$?; "
@@ -13795,9 +13819,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
     _ceil_why = stack13_ceiling_refusal(sp.get("gen_env") or {})
     if _ceil_why:                                        # LAYER-DEFAULT 12-17: a ceiling below M9 without OT_ALLOW_LOW_STACK + reason never generates or resumes (every path of run_item passes here)
         return fail("stack13_ceiling", "LAUNCH-REFUSED (routing ceiling): " + _ceil_why)
-    _s13mode = stack13_requested(sp)[0]
-    if _s13mode == "default" and str(sp.get("kind") or "") == "core":
-        _s13mode = ""                                    # a core (hardened leaf) kit keeps its own ceiling: no core generator applies stack13
+    _s13mode = stack13_resume_mode(sp)
     if (resume_from or resume_reviewed) and _s13mode:
         # STACK13-POSTGEN 12-16: a resume skips gen and the post-gen step; a row asking for stack13 (env, or the plan) never resumes an M8 kit
         # (one made before the step).  Only an explicit STACK13_RESUME_MISSING refuses; no answer is an INFRA stop (env) or a loud note (plan).
@@ -13806,7 +13828,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         if _s13mode == "plan":
             _pl = str(res.get("stack13_plan") or sp.get("plan") or "")
             _pl = _pl if _pl.startswith("/") else os.path.join(str(sp.get("src") or ""), _pl)
-        _rc, _txt = (run("stack13_resume", remote_argv(kh_, hub, stack13_resume_cmd(K_, _pl)), idempotent=True) if K_.startswith("/")
+        _rc, _txt = (run("stack13_resume", remote_argv(kh_, hub, stack13_resume_cmd(K_, _pl, m9_config_ok=_s13mode == "default")), idempotent=True) if K_.startswith("/")
                      else (3, "no kit path"))
         _why = "OT_GEN_STACK13=1" if _s13mode == "env" else "the default stack M1-M9, OWNER 12-17"
         if "STACK13_RESUME_NORECEIPT" in (_txt or ""):
@@ -13833,10 +13855,10 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
             return fail("stack13_postgen", f"LAUNCH-REFUSED (kit not resumed): stack13 is requested ({_why}) and the resumed kit {res.get('kit')} has no "
                         "stack13_kit.json (made before STACK13-POSTGEN, or the step failed): regenerate it, or run stack13_postgen.py on it and resynthesise",
                         res.get("kit") or "")
-        if "STACK13_RESUME_UNKNOWN" in (_txt or "") or (not re.search(r"STACK13_RESUME_(OK|NOTREQ)", _txt or "") and _s13mode == "plan"):
+        if "STACK13_RESUME_UNKNOWN" in (_txt or "") or (not re.search(r"STACK13_RESUME_(OK|NOTREQ|M9CONFIG)", _txt or "") and _s13mode == "plan"):
             print(f"KW_STACK13_RESUME_UNKNOWN {res.get('kit')}: whether the plan {_pl} asks for stack13 is unknown on {kh_} "
                   f"(rc {_rc}: {' '.join((_txt or '').split())[-200:]}); the resume goes on", flush=True)
-        elif not re.search(r"STACK13_RESUME_(OK|NOTREQ)", _txt or ""):
+        elif not re.search(r"STACK13_RESUME_(OK|NOTREQ|M9CONFIG)", _txt or ""):
             return fail("stack13_resume", f"INFRA: the stack13 check of the resumed kit {res.get('kit')} got no answer from {kh_} (rc {_rc}): "
                         f"{' '.join((_txt or '').split())[-300:]}", res.get("kit") or "")
     if resume_from:

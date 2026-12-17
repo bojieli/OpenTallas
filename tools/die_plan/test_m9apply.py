@@ -39,6 +39,18 @@ def test_old_kit_gets_the_missing_pads_and_keeps_mtime(tmp_path):
     assert "added" in run(t, k)
     assert "proc s81b_tap_obs" in (k / "m9stack.tcl").read_text() and os.stat(k / "m9stack.tcl").st_mtime == 1000
 
+def test_a_stack13_kit_is_skipped_loudly_and_left_byte_identical(tmp_path):
+    """LAYER-DEFAULT review 5: stack13 already did the M9 step (config.mk / pdn.tcl / grt_pre_nonport.tcl): m9apply on top rewrites them and adds m9stack.tcl"""
+    k, t = make_kit(tmp_path), tool(tmp_path)
+    (k / "stack13_kit.json").write_text("{}")
+    before = {p.name: p.read_bytes() for p in sorted(k.iterdir()) if p.is_file()}
+    out = run(t, k)                                       # check=True: rc 0
+    assert "SKIP" in out and "stack13" in out, out
+    assert {p.name: p.read_bytes() for p in sorted(k.iterdir()) if p.is_file()} == before and not (k / "m9stack.tcl").exists()
+    (k / "stack13_kit.json").unlink()
+    run(t, k)                                             # a kit without it is still converted
+    assert (k / "m9stack.tcl").exists()
+
 def test_pin_name_rules_match_the_record_scan(tmp_path):
     tcl = (HERE / "m9_tappads.tcl").read_text()
     assert r"^(clk|ck)(_[tc]\d+)?(\[\d+\])?$" in tcl and r"(^|_)(a?rst|reset)(_?n)?(_|\[|$)|^rst_o" in tcl and '"M7"' in tcl

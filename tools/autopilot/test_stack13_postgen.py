@@ -380,7 +380,7 @@ def test_run_item_runs_the_guard_after_each_gen_flow_refresh_and_on_resume():
             < src.index('if sp.get("prov_views"):', typ))
     res = src.index("    if (resume_from or resume_reviewed) and _s13mode:")
     blk = src[res:src.index("    if resume_from:\n        kh_, _, K_", res)]
-    assert "stack13_resume_cmd(K_, _pl)" in blk and 'res.get("stack13_plan")' in blk
+    assert "stack13_resume_cmd(K_, _pl, m9_config_ok=" in blk and 'res.get("stack13_plan")' in blk
     assert 'if "STACK13_RESUME_MISSING" in (_txt or ""):' in blk and 'return fail("stack13_resume", f"INFRA:' in blk     # no answer is not a stack13 refusal
     assert 'res["stack13_plan"] = str(plan)' in src[guard:guard + 1500]
 
