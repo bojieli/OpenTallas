@@ -82670,3 +82670,5 @@ intel3: ok
   NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 9.2 h job 11.5 h: no new meaningful log line for 8.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc10 svc_hi_dsdv_svc_pvso_entry__t1_rs 3_5_place_dp stage 8.8 h job 10.5 h: no new meaningful log line for 8.7 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc9 ot_s81sl_leaf__t56 s2close.queue stage 6.1 h job 6.1 h: no new meaningful log line for 6.1 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/827e8e7d5c2f/tools/die_plan/hold_eco_intern
+- 2026-12-17 11:52 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc8: rt/current 244dd0f0c39d != hub 436f8c48328e. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
+- 2026-12-17 11:52 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc8: rt/current 244dd0f0c39d != hub 76993a5fedbf
