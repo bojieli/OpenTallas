@@ -185934,3 +185934,5 @@ S81-DSDV-OUTLINE.
 - 2026-12-16 17:39 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 1 event(s): glue FAIL INFRA (INFRA-RETRY (ot-run NOT-RUN: the command never started; requeued with backoff, not an attempt) @place: NOT-RUN every requested host is held (epyc10: MEMHOLD DIS) evid epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/glue/attempt_17/gen/glue
 - OPS-LANE 17:39 PST epyc13 canary 256 MB dsync: 6.551940658 s
 - OPS-LANE 17:39 PST trend: intel3 scratch2 598584 MB.
+- 2026-12-16 17:40 PST FLEET epyc8 disk 17:40 PST: 100% used, 26 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-16 17:40 PST FLEET epyc14 scratch2 free 114 GB (< 150): fleet floor alarm
