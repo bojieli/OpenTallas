@@ -5725,3 +5725,5 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - OPS-LANE 03:03 PST trend: intel3 scratch2 144420 MB.
 - 2026-12-17 03:03 PST STATE [COORD -> OPS-LANE FLEET, COORD] E10 pcsetup/whole 48 inactive DO_NOT_COUNT trials tar --compare SHA and stock guarded retirement 75.7 -> 128.7 GiB. E8 10 old private trials verified archive and guarded retirement to 134.9 GiB. Archives on each host under /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/packed_{e10pc,e8}_1217 with SHA256SUMS. E13 one good canary only, still held. KV qkd_hr_cdc_ch signed-excluded for missing active timing arcs pending replay. Stage1 stays.
   [redirect] FLEET -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- OPS-LANE 03:03 PST trend: epyc10 scratch2 129780 MB (floor 50 GB), epyc14 scratch2 133322 MB (floor 150 GB).
+- OPS-LANE 03:08 PST trend: intel3 scratch2 142830 MB.
