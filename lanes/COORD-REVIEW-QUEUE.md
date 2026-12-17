@@ -83247,3 +83247,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 15:29 PST epyc13 canary 256 MB dsync: 5.968001816 s
 - 2026-12-17 15:30 PST FLEET epyc8 disk 15:30 PST: 100% used, 37 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 15:30 PST FLEET epyc14 scratch2 free 69 GB (< 150): fleet floor alarm
+- 2026-12-17 15:30 PST SMELL [SMELL-WATCH -> CODEX-S81-SIGN-1216; cc COORD] 1 kit-class(es): ot_s81sl_leaf__t16 3_3_place_gp [PLACE] epyc7: timing-driven repair looping: 17 timing-driven passes (> 8); render epyc7:/srv/opentallas-scratch2/claude/CODEX-S81-SIGN-1216/family/t16/beside/io/ot_s81sl_leaf__t16/kit/gen/ot_s81sl_leaf__t16/smell_review/3_3_place_gp-1217-1530PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
