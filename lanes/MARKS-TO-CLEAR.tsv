@@ -1063,11 +1063,14 @@ KV	kv3_pv_v2e	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (
 KV	kv3_pv_v2n	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v3n	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v3ne	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
+KV	kv3_pv_v4	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v4e	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v5	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
+KV	kv3_pv_v5e	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v5ne	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v6e	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v6n	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
+KV	kv3_pv_v6ne	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v7	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v7e	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v8	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
@@ -1085,7 +1088,6 @@ KV	kv3_hgi_v7	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built 
 KV	kv3_hgi_v8	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
 KV	kv3_hg_v1p2	parameters-default	PARAMETERS DEFAULT: PENDING pair image (KV-AREA-SYSIO 12-08, COORD rule): counted routed, never signed until rebuilt on the recompiled pair image; record 524f1b4cf59a: C3 bind, hook failed (EX_ADD at 	KV-AREA	re-route	rebuild with the die-bound leaf parameters	routed
 KV	kv3_pv_v12e	parameters-default	PARAMETERS DEFAULT: PENDING pair image (KV-AREA census, COORD 12-08): the KV bind dropped every leaf parameter override since the die stretch; counted routed, never signed until rebuilt on the recompi	KV-PV	re-route	rebuild with the die-bound leaf parameters	routed
-KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	pin-moved	PIN-MOVED: signal pins off the plan: routed credit stays; off signed once the die lane confirms	KV-DISPATCH	re-route	signal / clock pins of the cited database off the plan ports (die lane decides plan vs database; fit table lanes/DIE-FIT.tsv, detail slot/pinmoved6.tsv)	routed
 KV	kv3_hg	router-DRC>0	router DRC 3	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hg_v1__r889141819	router-DRC>0	router DRC 21	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hg_v1__r88f4bfb40	router-DRC>0	router DRC 22	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
@@ -1111,11 +1113,14 @@ KV	kv3_pv_v2e	router-DRC>0	router DRC 36	KV-PV	ECO	route-step or fresh check_drc
 KV	kv3_pv_v2n	router-DRC>0	router DRC 75	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pv_v3n	router-DRC>0	router DRC 57	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pv_v3ne	router-DRC>0	router DRC 54	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
+KV	kv3_pv_v4	router-DRC>0	router DRC 22	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pv_v4e	router-DRC>0	router DRC 90	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pv_v5	router-DRC>0	router DRC 3	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
+KV	kv3_pv_v5e	router-DRC>0	router DRC 78	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pv_v5ne	router-DRC>0	router DRC 54	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pv_v6e	router-DRC>0	router DRC 36	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pv_v6n	router-DRC>0	router DRC 75	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
+KV	kv3_pv_v6ne	router-DRC>0	router DRC 25	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pv_v7	router-DRC>0	router DRC 37	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pv_v7e	router-DRC>0	router DRC 54	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pv_v8	router-DRC>0	router DRC 39	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed

@@ -2,6 +2,9 @@
 
 **COORD, 2026-12-16. Applies to every channel-widening / street-widening arm on S81.**
 
+> **SUPERSEDED (later 12-16): promotion resumed — `rt/current` has moved past `5bedadaebd82` (verified on epyc10 at
+> `3edff92a5ec4`). Merges from today now DO reach kits that pick up the new rt. The paragraph below is historical.**
+>
 > **READ FIRST — nothing merged today has reached a kit.** `rt/current -> 5bedadaebd82` on both scratch roots
 > (verified on epyc10; the rt dir holds no newer promotion). The hourly tool promotion has been failing on intel2's
 > rt disk floor — that cause is **relayed, not verified by COORD**: no promotion log was reachable from the hub.
@@ -325,104 +328,3 @@ committed to reporting it as such rather than hunting for an excuse. This note w
 - COORD read arm A's origin from its kit and **assumed** arm B matched — on a channel-widening arm, the kind that
   moves macros. It turned out identical and the result survives, but as a **measurement now, not an assumption**. That
   was luck, not diligence, and is why step 1 of the reproduction is to read the origin per kit.
-
----
-
-## Second family confirmation — S81 leaf `ot_s81sl_leaf__t8` (S81-LEAF-OVF, 2026-12-16)
-
-**COORD asked for this as a second family's confirmation of the one-axis-lever mechanism. Both instances below are on t8,
-measured, and each quotes its metric.**
-
-**The unit.** Live formG outline 1598.4 x 1278.72, class **CHANNEL / widen-channel** (re-judged under main's rules with the
-kit's placed macros: channels 52.6 %, macros 33.8 %, open 13.6 %). Overflow axis **H 92.5 %** — metric (a) GRT final-table
-`FINAL_OVERFLOW 33801`, layers M2 2431 / M4 4376 / M6 12887 / M8 11556 against M3 447 / M5 510 / M7 636 / M9 958.
-
-**Instance 1 — a vertical lever on an H-bound unit (layer class).** Raising the signal cap to M9 took the same outline from
-45,946 / 46,121 (two M8 Codex kits, metric (a)) to **33,801 (-26 %)**, and the remainder is the 92.5 % H above. M9 is a
-vertical layer, which `kit_m9_cap_check` states in its own hint. The cap is now spent: no further vertical capacity can
-reach an H-bound remainder.
-
-**Instance 2 — a widening lever that moved its own axis and worsened the other (geometry class).** Arm `armC_widen`:
-`leaf_grow widen` opened the SRAM `u_b0`|`u_b1` gap 4.86 -> 27.3 um (ADV-MACRO-GAP model: 1046 bits need 27.3), outline
-+25.92 y, `check_rows` ok. Measured on 3_place AUTO-GEOM against this type's own baseline:
-
-| metric | baseline | armC_widen | |
-|---|---|---|---|
-| channel_h | 2.288 | **2.225** | better, -2.8 % (the axis the lever touched) |
-| channel_v | 3.036 | **3.095** | **worse** (the orthogonal axis) |
-| r2r | 720.74 | 747.2 | worse |
-| r2r_count | 3025 | 3325 | worse (+300) |
-| empty | 0.7166 | 0.7279 | worse |
-| fill | 0.0533 | 0.0522 | worse, -2.1 % (structural: +25.92 um of core area) |
-
-**The arm was gate-stopped before route, so it has no GRT number and that is deliberate** — a number off a worse placement
-is not evidence. Same shape as the lepw_mus finding on an unrelated family: *a lever can act on one axis while the binding
-constraint sits on the other, and it will show a real improvement on the axis it touches while making the unit worse.*
-
-**Two method points this arm also produced:**
-
-- **A fourth state for the acceptance ladder: CONFIRMED DELIVERY OF A VALUE ALREADY IN FORCE.** `OT_GPL_SPARSE_UTIL=0` was
-  requested by `--ab`, appears in `spec.json env_ab.keys`, appears in the generated `config.mk:95`, and the place log echoes
-  `SPARSE off (OT_GPL_SPARSE_UTIL=0)`. Delivery worked — and it changed nothing, because `gen_phys.gpl_sparse_util_cfg`
-  already exports 0 for every `ot_s81sl_leaf__*` / `ot_s81sl_kv_leaf__*` (12-02, routability-driven GPL at any utilisation),
-  and the baseline kit, given no `--ab` at all, shows the identical export and echo. **It is indistinguishable from success
-  in every artifact.** Note the sign: `OT_GPL_SPARSE_UTIL=<n>` with n > 0 *restores* the rule, so on the recipe-driven units
-  (t5 t6 t7 t22 t26 t45 t52 t61 t72, which the S81-WIDEN-BIND / PLACE-S81-LEAF recipe gives `0.05`) requesting 0 **is** a real
-  change; on t8, which the recipe does not list, it is not.
-- **A "better" label beside a worse number.** Our own gate script printed `better` whenever a value fell, which is backwards
-  for **fill**, and it labelled 0.0522 as better. The gate never read fill, so no decision moved — but the log line is how a
-  wrong conclusion reaches a post hours later. Fixed (`HIGHER_BETTER = {"fill"}`). **Any metric where higher is better needs
-  its direction declared next to the comparison, not assumed.**
-
-**Fill guard, for the record:** 0.0522 is 0.979x baseline, above the 0.95 floor, so the guard did **not** veto this arm. The
-false-veto worry was real — a strict "fill must rise" gate would have cancelled it before it ran, since +25.92 um of core area
-lowers fill by construction on a type at 0.999 % movable utilisation. Gate on fill **>= 0.95x that type's own baseline**;
-cross-type absolute thresholds do not transfer.
-
-### Third shape of the input-completeness defect — and the first where the remedy would have made it worse
-
-**S81-LEAF-OVF, 2026-12-16. Measured on COORD's order before enabling anything.**
-
-`geom_check.sh` has an opt-in stop, `OT_PLACED_REACH_STOP=1`, which fails a **route**-goal kit when the placed scan shows
-bits over the one-cycle reach. It would have stopped t8's route at place instead of after a three-hour GRT. Before enabling it
-anywhere, the fleet was measured: **325 `placed_scan.json` dumps from the last 7 days, 104 distinct units.**
-
-| | units |
-|---|---|
-| `bits_over_cycle` > 0 — the gate **would stop** | **86** |
-| `bits_over_cycle` = 0 — would pass | 18 |
-
-**83 % of every unit that has a placed scan has bits over one cycle**, across all four die families (`svc_hi_..._pvso_entry__t1`
-21,061 bits; `svc_hi_..._rs__t2_att` 14,250; `kv3_pv_v2ne` 11,719 over 8,993 groups; `kv3_hub_Wi` 8,007; `ot_s81sl_leaf__t43`
-6,337). So the reach problem is **fleet-wide, not a leaf-family quirk**, and t8's 998 bits sit *below the median of the failing
-set* — t8 is typical, not an outlier. **Ruling: per-arm only, never a shared recipe or a global default.**
-
-**The reason a well-intentioned gate would do harm:** its precondition is `[ -s "$OUT/placed_scan.json" ]`. Of the seven live
-route goals at the time of measurement, **four had no `placed_scan.json` at all** — so enabling the gate would have **gated the
-measured units and waved through the unmeasured ones**, which is close to backwards as a safety property.
-
-> **A UNIT WITH NO SCAN IS INDISTINGUISHABLE FROM A CLEAN ONE.**
-
-That is the same input-completeness hole as the undeclared plan pairs, one layer down. The series now has three shapes, and they
-are worth distinguishing because the remedies differ:
-
-1. **The check reads its input wrongly** — e.g. a classifier judging on zero macros, or a stop log renamed so the layer table is
-   never read. Fix the reader.
-2. **The input does not declare the thing** — G0 and R-REACH both pass on t8 while its placement violates reach on 83 groups,
-   because `reach_rules` reads `reach_pairs` off the *type* and the plan never declared those pairs. Nobody ignored a warning;
-   there was no warning. Fix the declaration.
-3. **The input is absent and absence reads as pass** — the gate above. Here adding the gate *increases* the asymmetry, because
-   it binds only where measurement already happened. **Close the no-scan population first, then gate.**
-
-**When the flag is used anywhere, state the precondition beside it**, so nobody reads a pass as a measurement.
-
-Separating tonight's exposure from the standing one is what made it decidable: **zero running routes affected** (all seven were
-already past place, and the gate fires at the post-place scan), **two that would have been caught** (`ot_s81sl_leaf__t7` 4,205
-bits, `ot_s81sl_leaf__t29` 506), and the gate biting only on future launches. A number that conflated those reads as either
-trivial or catastrophic depending on which half you look at.
-
-### Choosing the progress instrument: check the process state first (S81-LEAF-OVF, 2026-12-16)
-
-**Read the process state (`ps -o stat=`, `/proc/PID/wchan`) before choosing a progress measurement.** `R` (running): CPU delta. `D` in `balance_dirty_pages` (writeback throttle): write bytes from `/proc/PID/io` plus the host's `Dirty`/`Writeback` backlog. `S` waiting on a child (`do_wait`, `anon_pipe_read`): measure the child. Any of these applied to the wrong state gives a confident wrong verdict. This extends the host lane's earlier split (byte growth for a stalled writer, CPU for a silent compute phase) to three cases. Measure at the cgroup or scope, not by matching host paths: a containerised or wrapped worker does not carry the arm's path in its cmdline.
-
-**Total vs delta is in the same family as count vs unit.** On t8 armB1 the gen scope showed 404 s of cumulative CPU, which this lane read as "working". The delta over 180 s was 2.1 s (0.01 cores). That misreading came right after this lane had stated the delta rule itself. A cumulative figure says only what happened before the window. The quantity of interest is the rate inside the window.

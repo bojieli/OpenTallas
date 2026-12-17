@@ -429,7 +429,7 @@ against an artefact that is rewritten in place -- a `.tmp.log`, an overwritten r
 hash it first. A number whose source has since been overwritten is unfalsifiable, which is worse than a number known
 to be wrong.**
 
-### NOTHING MERGED TODAY HAS REACHED A KIT, 12-16 -- read this before diagnosing a merged fix
+### [SUPERSEDED later 12-16: promotion resumed, rt/current moved past 5bedadaebd82 -- verified 3edff92a5ec4 on epyc10. Historical.] NOTHING MERGED TODAY HAS REACHED A KIT, 12-16
 
 **EFFECT: VERIFIED by COORD independently on epyc10.** `rt/current -> 5bedadaebd82` on BOTH scratch roots
 (`/srv/opentallas-scratch` and `/srv/opentallas-scratch2`). The rt directory's newest entries are `5bedadaebd82` and
@@ -752,6 +752,33 @@ and as routecut (A 974 < B 1052). The residual sits on u_xr's west face, cut 1, 
 access), which belongs to the cut-1 owner, not to CHANLARGE.**
 
 **Not established:** whether either arm beat the un-widened design -- no valid (a) baseline exists for this unit.
+
+### macro_ride v8 interval bug -- CHANLARGE AFFECTED on the two cancelled growth arms only, 12-16
+
+Bug (lepw_mus lane): v8's JSON pass read `[lo, hi]` intervals as `(x, y)` points and rode one end. Fixed in v9
+(hub `macro_ride.py` sha `3e059b289030a7bd`). Checked by DIRECT COMPARISON against arm A — same type, never touched by
+macro_ride, so an independent reference — rather than by the presence of `*.preride` backups:
+
+| arm | macro_ride ran? | interval leaves differing from A | status |
+|---|---|---|---|
+| **A** | no (no preride, no trace) | reference | finals published — **UNAFFECTED** |
+| **B** | no | 0 window leaves | finals published — **UNAFFECTED** |
+| **C** (+25.92 north) | yes | **3**, hi end only, **+25.92** | CANCELLED 03:45, idle, no GRT ever |
+| **D** (+51.84 north) | yes (`istations.tcl.preride`) | **3**, hi end only, **+51.84** | CANCELLED, idle, no GRT ever |
+
+Same three leaves in both: `buses[10] leafup_i2` (N), `buses[22] leafdn_o1` (N), `buses[27] ctrl_o0` (S) `window_um`,
+e.g. leafup_i2 A `[1153.152, 1298.268]` -> D `[1153.152, 1350.108]`. **Proven corruption, not a legitimate move:** N/S
+face windows run along x, and growing the die NORTH cannot change an x-window at all; the `hi` value was read as a y
+above the original top edge (1226.88) and ridden by the growth amount. The corrupted windows stay inside the 1512 um
+width, so no bounds check flags them — another plausible-but-wrong value no vacuity guard catches.
+
+Effect: **none on any published number.** A and B were never ridden; C and D never produced a GRT. Export-time risk
+only (`abstract_detail.py`, `layout_smells.py` read `window_um`). **NOT repaired:** C and D are cancelled and neither
+has a `kit_plan.json.preride`. The correct values are known exactly — arm A's three windows, since the die width is
+unchanged — so **C or D must have those three leaves restored from arm A before any relaunch.**
+
+Also: the "1 proc" first seen for arm C was COORD's own ssh probe, whose command line contained the arm's path — the
+same self-match that broke the watch, a third time, in a one-line check.
 
 ### COORD's own watch never reported arm A, 12-16 -- one more instance, in the instrument that waited for the result
 

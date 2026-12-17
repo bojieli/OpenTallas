@@ -180,3 +180,7 @@
   FIX: number lists under keys matching window|span|range|extent|interval|lohi|band are FROZEN and counted (INTERVALS line, both passes). Differential on the real x-street ride: v9 rides exactly 6 fewer records (all kit_plan.json[type]), every other file/count identical; 31 interval lists frozen in total.
   ALSO: VERIFY now splits geometry vs parser-blind files (the replay printed VERIFY 13 = 13 BLIND-PARSER files, 0 geometry).
   CHECK YOUR KITS: diff kit_plan.json window_um / in_window_um / out_window_um against *.preride. Do not edit a running kit (kit_resume hashes kit_plan.json).
+- 2026-12-16 18:11 PST CORRECTION to the macro_ride v9 repair recipe [S81-DSDV-XSTREET, from CHANLARGE's data]: a kit can be corrupted WITHOUT a kit_plan.json.preride.
+  CHANLARGE growth arms C/D (lepw_mu): 3 window_um leaves each corrupted (only hi moved, by exactly the growth: e.g. leafup_i2 N [1153.152, 1298.268] -> [1153.152, 1350.108]); NO kit_plan.json.preride exists, so a backup-based check reads them CLEAN. Values stayed inside the die width, so no bounds check fired.
+  CHECK INSTEAD: compare every *window_um key of kit_plan.json against an UNTOUCHED sibling kit of the same type (or the plan of record) -- not against *.preride. A die-contract face window can only change by a plan event.
+  REPAIR: restore those keys from the untouched sibling / plan of record, kit by kit, while idle. *.preride is valid ONLY where it exists and predates every ride.
