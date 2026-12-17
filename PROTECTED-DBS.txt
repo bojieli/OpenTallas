@@ -527,3 +527,9 @@ epyc10	/srv/opentallas-scratch3/claude/rt-data	RT-HOST-DATA-1124 (COORD 05:3x): 
 /srv/opentallas-scratch2/claude/explorer-2-work/store # EXPLORER-STORE-R1 live shared layout store (immutable signed layout objects)
 /srv/opentallas-scratch2/claude/explorer-2/physical # EXPLORER-STORE-R1 source plans and retained Wave pins used by live Explorer
 /srv/opentallas-scratch2/claude/explorer-2/results # EXPLORER-STORE-R1 pinned plan and coverage inputs used by live Explorer
+epyc7	/srv/opentallas-scratch2/claude/KV-PV2NE/c5_v1e_gapout_m9	KV-PV2NE 12-17 (COORD lease): v1e Option A kit + run (landing core moved out of W gap); keep through DRT + control
+epyc7	/srv/opentallas-scratch2/claude/KV-PV2NE/plan_P8_c5_v1e_gapout	KV-PV2NE 12-17 (COORD lease): A plan_row + regen receipt (out_sha256 2398494c2d9f, base POR 8357b39a4765)
+epyc7	/srv/opentallas-scratch2/claude/KV-PV2NE/bind_P8_c5_v1e_gapout	KV-PV2NE 12-17 (COORD lease): A strict bind output + plan_gate_pre evidence
+epyc7	/srv/opentallas-scratch2/claude/KV-PV2NE/probes	KV-PV2NE 12-17 (COORD lease): A rider seat-guard probe + outputs
+epyc7	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-PV2NE/kv3_pv_v5n_1216002621/gen/kv3_pv_v5n/s2close	KV-PV2NE 12-17 (COORD lease): v5n stage-2 so0 sign-off (TT -1581.8 / FF -292.6) + i0_setup plan; loop stopped 06:48 UTC by COORD GO; evidence for RTL/latency finding
+epyc7	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-PV2NE/kv3_pv_v5n_1216002621	KV-PV2NE 12-17 (COORD lease): v5n routed kit, 6_final.odb sha 4ba838fc1ee9 = stage-1 record; awaiting KV-PV-TRIM strap trim (16 shorts) then export
