@@ -7395,3 +7395,5 @@
   2026-12-17 07:32:05 post-checkout flag=0 prev=6808cb64c502 new=6808cb64c502 user=ubuntu cwd=/home/ubuntu/coord cmd:[697476 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
   2026-12-17 07:40:28 ref=refs/heads/coord/state old=171eb4b56a6d new=f9b31204b5fb user=ubuntu cwd=/home/ubuntu/coord chain: <- [1577683 /usr/bin/git commit -q -m CODEX: physical trials, service reset, QC and fleet status -- HANDOFF.md CODEX-LOG.md lanes/CODEX.md ] <- [1564841 bash bin/coord-commit.sh CODEX: physical trials, service reset, QC and fleet status HANDOFF.md CODEX-LOG.md lanes/CODEX.md ] <- [1564674 sshd-se
 - 2026-12-17 07:58 PST FLEET ALERT epyc8 scratch2 free 65 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-17 08:00 PST FLEET epyc8 disk 08:00 PST: 100% used, 66 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-17 08:00 PST FLEET epyc14 scratch2 free 63 GB (< 150): fleet floor alarm
