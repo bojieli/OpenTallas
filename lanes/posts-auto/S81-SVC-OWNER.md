@@ -1,0 +1,1 @@
+- 2026-12-16 20:03 PST DONE [S81-SVC-OWNER] ot-run oth-ubuntu-2394583-1797479922 on mighty-parakeet: rc=0 after 271 s, ended 04:03:09, log /srv/opentallas-scratch2/claude/S81-SVC-OWNER/geom_t5/run.out, cmd: --mem 24 --threads 4 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/S81-SVC-OWNER/geom_t5 -- bash tools/geom_check.sh /srv/opentallas-
