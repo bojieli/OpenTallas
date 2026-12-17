@@ -540,11 +540,13 @@ def test_queue_takes_the_docker_group_and_driver_refuses_without_docker(tmp_path
     assert rc == 3 and not (tmp_path / "o" / "S2CLOSE.json").exists()
 
 
-def test_tcl_undo_drops_the_head_cell_of_the_chain():
-    # KV ec9 12-06: the undo destroyed the newest (head) cell but dropped the LAST list entry, leaving a dead handle that the final
-    # trim then called: Empty command name ""
-    s = TCL.read_text()
-    assert "lrange [dict get $g chain] 0 end-1" not in s and s.count("lrange [dict get $g chain] 1 end") == 2
+@pytest.mark.parametrize("scenario,verdict", [("undo", "MIN-EXCEEDS(98.0)"), ("keep", "OK"), ("final", "OK"), ("retry", "OK")])
+def test_tcl_clock_rollback(tmp_path, scenario, verdict):
+    if not shutil.which("tclsh"):
+        pytest.skip("no tclsh")
+    subprocess.run(["tclsh", TCL.with_name("test_clk_trim_rollback.tcl"), TCL, scenario], cwd=tmp_path, check=True)
+    groups = (tmp_path / "clk_trim_groups.tsv").read_text().splitlines()
+    assert [row.split("\t")[8] for row in groups[1:]] == [verdict, "OK"]
 
 
 def test_queue_memory_follows_the_database_size(tmp_path):
@@ -560,11 +562,6 @@ def test_queue_memory_follows_the_database_size(tmp_path):
     (tmp_path / "heavy.txt").unlink(); (base / "6_final.odb").write_bytes(b"x")
     subprocess.run(["bash", str(HERE / "stage2_queue.sh"), str(kit)], capture_output=True, text=True, timeout=60, env=env)
     assert "--mem 48 --" in (tmp_path / "heavy.txt").read_text()
-
-
-def test_tcl_keeps_growing_with_smaller_cells_after_an_undo():
-    s = TCL.read_text()
-    assert "dict lappend g ban $lc" in s and "dict remove $gmenu $bc" in s and "state SETTLE" not in s
 
 
 def test_reserved_slot_runs_one_stage2_job_while_stage1_waits(tmp_path):
