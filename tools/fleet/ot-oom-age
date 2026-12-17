@@ -227,6 +227,12 @@ def container_owner_in(pid, names, plans):
     return m.group(1) in plans or bool(plan_ancestor(m.group(1), plans))
 
 
+def plan_member(p, names, plans):
+    """a process of a plan job: its oth-/otc- scope or container (plan_key), a marked launcher among its ancestors, or a container named after a marked launcher
+    (container_owner_in; FLEET-FIX 12-17: the adj loop did not have this one, only the guard did)"""
+    return bool(plan_key(p, names) in plans or plan_ancestor(p, plans) or container_owner_in(p, names, plans))
+
+
 def plan_ancestor(pid, plans, depth=12):
     """a build process spawned by a plan job outside its scope / container (a host-side yosys under a bind): a marked launcher among its ancestors"""
     p = str(pid)
@@ -419,7 +425,7 @@ def main(argv=None):
     for p in pids:
         try:
             comm = open(f"/proc/{p}/comm").read().strip()
-            if plans and (comm in comms or comm in PLAN_EXTRA) and (plan_key(p, names) in plans or plan_ancestor(p, plans) or container_owner_in(p, names, plans)):
+            if plans and (comm in comms or comm in PLAN_EXTRA) and plan_member(p, names, plans):
                 # PLANBYPASS_1114 (OWNER 11-14 19:40): plan connectivity jobs are never the earlyoom / kernel victim while any other job can die instead
                 if int(open(f"/proc/{p}/oom_score_adj").read()) != PLAN_ADJ:
                     if not a.dry_run:

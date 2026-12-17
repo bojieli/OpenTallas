@@ -8,8 +8,10 @@ PLAN_DEFAULT_RE lists ONLY the die-level plan classes of the owner rule 11-24 ("
 queued, skip load + mem checks"; DIECLASS_1125 in ot-heavy-reconcile):
   strict-bind / bind-strict      the strict die-plan bind
   die-proto                      the die prototype chain
-  g0                             the G0 connectivity gate
-  chain*.sh                      the gate chain scripts (DIECLASS_1125: "gate chain scripts")
+  g0, g0*.sh                     the G0 connectivity gate (g0c.sh, g0only.sh)
+  chain*.sh                      the gate chain scripts (DIECLASS_1125: "gate chain scripts"; chain_d4g0.sh)
+  run_bind*.sh, run_gate*.sh     the bind / gate launchers (DIECLASS_1125: bind*.sh launchers, run_gate*)
+  launch_strict*.sh              the strict-bind trial launcher
   kit-gen-proof                  the kit-generation proof gate (a gate: PLAN_PRIO 11-14)
 NOT plan class (they were until 12-17, via LATEECO_1114): late ECO / repair / reroute scripts (`run_eco.sh`, `eco_loop.py`, `eco_pad.tcl`,
 `eco ... --from grt`).  They are type-level work like any other job and are subject to memory admission.  `padfix_a8/run_eco.sh` (96 GB) was
@@ -18,7 +20,9 @@ admitted ahead of the growth reserve for that reason and was the proximate cause
 import re
 
 PLAN_DEFAULT_RE = re.compile(
-    r"(?i)(strict[-_ ]?bind|bind[-_]?strict|die[-_]?proto|(?:^|[/_ -])g0(?:[/_. -]|$)|chain[A-Za-z]*\d*\.sh|kit[-_]gen[-_]proof)")
+    r"(?i)(strict[-_ ]?bind|bind[-_]?strict|die[-_]?proto|(?:^|[/_ -])g0(?:[/_. -]|$)|chain[A-Za-z0-9_]*\.sh|kit[-_]gen[-_]proof"
+    # PR-REVIEW-189: die-level launchers that matched neither this nor DIE_LEVEL_RE (DIECLASS_1125 names bind*.sh, run_gate*, gate chain scripts):
+    r"|(?:^|[/\s])run_(?:bind|gate)[A-Za-z0-9_]*\.sh|(?:^|[/\s_-])g0[A-Za-z0-9]*\.sh|(?:^|[/\s])launch_strict[A-Za-z0-9_]*\.sh)")
 
 # DIECLASS_1125 (OWNER 11-24 00:05): die-level tools are die class automatically: plan PRE / gate checks, bind phases, die-plan bind / check (never the
 # per-kit `bind.py kit-rtl` of a wave kit: BYPASS-ENV-1119), plan compose scripts, gate chain scripts, bind*.sh launchers, plan census.

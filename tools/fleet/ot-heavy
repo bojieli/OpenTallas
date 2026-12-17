@@ -166,11 +166,17 @@ while :; do
   if [ "$_dieby" = 1 ]; then
     GATE="OK $MEM die | DIECLASS_1125: die-level job admitted at once (no memory / load / CPU check; no MemoryMax, oom_score_adj -1000, nice 0)"
   else
-  GATE=$(THREAD_CAP_FACTOR="$_thread_cap_factor" timeout -k 2 30 /usr/local/bin/ot-heavy-reconcile --gate "$MEM" -- "$@" 2>/dev/null)
+  _gerr="$D/gate.err.$$"
+  GATE=$(THREAD_CAP_FACTOR="$_thread_cap_factor" timeout -k 2 30 /usr/local/bin/ot-heavy-reconcile --gate "$MEM" -- "$@" 2>"$_gerr"); _grc=$?
   fi
   V=${GATE%% *}; R=${GATE#* }; RES=${R%% *}; R=${R#* }; CLS=${R%% *}; WHY=${GATE#*| }
   case "$RES" in ''|*[!0-9]*) V="";; esac
   if [ "$V" != OK ] && [ "$V" != NO ]; then
+    # PR-REVIEW-189 B1: a gate that cannot run (a missing module, a crash) must not look like a working one: one stderr line, a line in admit.log and a counter
+    # file ($D/gate-unavailable.count) every time the plain rule below is used
+    echo "ot-heavy: GATE UNAVAILABLE on $(hostname): ot-heavy-reconcile --gate rc=$_grc ($(head -c 300 "$_gerr" 2>/dev/null | tail -n 1 | tr -d '\n')): admitting by the plain rule" >&2
+    echo "$(date -Is) $UNIT GATE UNAVAILABLE rc=$_grc: $(head -c 300 "$_gerr" 2>/dev/null | tail -n 1 | tr -d '\n')" >> "$D/admit.log" 2>/dev/null
+    echo $(( $(cat "$D/gate-unavailable.count" 2>/dev/null || echo 0) + 1 )) > "$D/gate-unavailable.count" 2>/dev/null
     # the gate did not answer (python or the size table broken): the plain rule, every unit charged its reservation
     RES=$MEM; CLS="?"; avail=$(awk '/MemAvailable/{print int($2/1048576)}' /proc/meminfo); grow=0
     for f in "$D"/res.*; do
@@ -404,6 +410,8 @@ while :; do
     _prio=ordinary
     case "${OT_HEAVY_PRIO:-}" in plan|die) _prio=$OT_HEAVY_PRIO;; esac
     case "$WHY" in PLAN_BYPASS*) _prio=bypass;; PLAN_PRIO*) _prio=plan;; esac
+    # PR-REVIEW-189 S2: the class the GATE gave the job (die / plan / bypass by command line too) is what the ledger records
+    case "$GATE" in *"class="*) _gc=${GATE##*class=}; _gc=${_gc%%]*}; case "$_gc" in die|plan|bypass) _prio=$_gc;; esac;; esac
     /usr/local/bin/ot-heavy-reconcile --ledger-add "$UNIT" "$MEM" "$CLS" "$_prio" 2>/dev/null || true
     [ "$RES" != "$MEM" ] && echo "$(date -Is) $UNIT DOWNSIZE request ${MEM}G -> reserved ${RES}G (${WHY##*; })" >> "$D/admit.log"
     # FLEET-FIX 12-17: the real figures come from the gate's machine-readable tail [avail=N grow=N ledger=N]; the old text parse printed the literal

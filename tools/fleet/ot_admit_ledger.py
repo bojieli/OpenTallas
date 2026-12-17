@@ -49,8 +49,20 @@ def parse(text):
     return out
 
 
-def read(path, tail=TAIL_BYTES):
-    """text of the last `tail` bytes of the ledger (a partial first line is dropped); '' when absent"""
+def trusted(path, uid=None):
+    """PR-REVIEW-189 (forged entries): the ledger is read only when its owner is the running user or root and no group / other write bit is set;
+    entries another user could append are ignored (fail open: the gate then reads MemAvailable alone)"""
+    try:
+        st = os.stat(path)
+    except OSError:
+        return False
+    return st.st_uid in ((os.getuid() if uid is None else uid), 0) and not (st.st_mode & 0o022)
+
+
+def read(path, tail=TAIL_BYTES, uid=None):
+    """text of the last `tail` bytes of the ledger (a partial first line is dropped); '' when absent or not trusted()"""
+    if not trusted(path, uid):
+        return ""
     try:
         with open(path, "rb") as fh:
             fh.seek(0, os.SEEK_END)
@@ -64,12 +76,13 @@ def read(path, tail=TAIL_BYTES):
     return data
 
 
-def unramped_gb(entries, now, live, prios=DEFAULT_PRIOS, grace_s=GRACE_S):
+def unramped_gb(entries, now, live, prios=DEFAULT_PRIOS, grace_s=GRACE_S, ordinary_min_gb=None):
     """GB that admitted jobs are still going to take.  entries: parse() result; live: {unit: current_gb} of the running scopes;
-    prios: classes that are charged (None = every class).  Returns (total_gb, [(unit, declared, current, charge)])"""
+    prios: classes that are charged (None = every class); ordinary_min_gb: an ordinary entry declaring at least this much is charged too
+    (PR-REVIEW-189 S1: a 96 GB ECO at 5 GB followed by a second 96 GB ECO).  Returns (total_gb, [(unit, declared, current, charge)])"""
     rows, total = [], 0.0
     for u, e in entries.items():
-        if prios is not None and e["prio"] not in prios:
+        if prios is not None and e["prio"] not in prios and not (ordinary_min_gb is not None and e["declared"] >= ordinary_min_gb):
             continue
         if now >= e["expire"]:
             continue
@@ -94,7 +107,7 @@ def append(path, unit, declared_gb, cls, prio, now, ramp_s=RAMP_S, rotate=ROTATE
     except OSError:
         pass
     line = entry_line(unit, declared_gb, cls, prio, now, ramp_s) + "\n"
-    fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o664)
+    fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
     try:
         os.write(fd, line.encode())
     finally:
@@ -102,7 +115,7 @@ def append(path, unit, declared_gb, cls, prio, now, ramp_s=RAMP_S, rotate=ROTATE
     return line
 
 
-def admit_figures(avail_gb, grow_gb, ledger_gb):
+def admit_figures(avail_gb, grow_gb, ledger_gb, cls="-"):
     """the machine-readable tail of a gate line: ot-heavy copies these numbers into admit.log (the literal labels SIMPLE_PEAK:G / PLAN_PRIO:G of
     12-17 came from parsing prose with `${WHY#*available }`)"""
-    return "[avail=%d grow=%d ledger=%d]" % (round(avail_gb), round(grow_gb), round(ledger_gb))
+    return "[avail=%d grow=%d ledger=%d class=%s]" % (round(avail_gb), round(grow_gb), round(ledger_gb), cls)

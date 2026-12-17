@@ -96,7 +96,25 @@ class Charge(unittest.TestCase):
         self.assertEqual(L.unramped_gb(ent, NOW + 10, {"a": 0, "b": 0, "c": 0, "d": 0}, prios=None)[0], 64 + 64 + 8 + 16)
 
     def test_figures_tail(self):
-        self.assertEqual(L.admit_figures(93.4, 12.5, 0), "[avail=93 grow=12 ledger=0]")
+        self.assertEqual(L.admit_figures(93.4, 12.5, 0, "die"), "[avail=93 grow=12 ledger=0 class=die]")
+
+    def test_an_ordinary_entry_of_32_gb_or_more_is_charged_when_a_minimum_is_given(self):
+        ent = self.ent(("big", 96, "ordinary"), ("small", 8, "ordinary"))
+        live = {"big": 5.0, "small": 1.0}
+        self.assertEqual(L.unramped_gb(ent, NOW + 10, live)[0], 0.0)                              # default prios only
+        self.assertEqual(L.unramped_gb(ent, NOW + 10, live, ordinary_min_gb=32.0)[0], 91.0)       # the 96 GB ECO at 5 GB; the 8 GB job is not charged
+
+    def test_a_forged_ledger_is_not_read(self):
+        d = tempfile.mkdtemp()
+        p = f"{d}/ledger.tsv"
+        L.append(p, "u1", 64, "c", "plan", NOW)
+        self.assertIn("u1", L.parse(L.read(p)))
+        self.assertEqual(L.read(p, uid=os.getuid() + 12345), "")                                  # owned by someone else (and not root)
+        os.chmod(p, 0o664)
+        self.assertEqual(L.read(p), "")                                                            # group-writable: another user could have appended
+        os.chmod(p, 0o666)
+        self.assertEqual(L.read(p), "")
+        self.assertEqual(L.read(f"{d}/absent"), "")
 
 
 T = {"run_sim.sh:sim": dict(n=3, live=0, proved=0, peak_gb=30.0, req_gb=96)}
@@ -106,6 +124,7 @@ def gate(avail, mem, cls, env, units=(), ledger_lines=(), now=None, argv=("x",))
     d = tempfile.mkdtemp()
     if ledger_lines:
         open(f"{d}/ledger.tsv", "w").write("\n".join(ledger_lines) + "\n")
+        os.chmod(f"{d}/ledger.tsv", 0o644)
     env = dict({"CHARGE_STATED": "0", "SIMPLE_ADMIT": "1", "INV_HEADROOM_GB": "16", "OT_HEAVY_CONF": "/nonexistent", "DIE_BYPASS_MAX_GB": "16"}, **env)
     with patch.dict(os.environ, env), patch.object(R, "D", d), patch.object(R, "classify", return_value=cls), patch.object(R, "sizes", return_value=T), \
             patch.object(R, "meminfo", return_value=(1000.0, float(avail))), patch.object(R, "read_units", side_effect=AssertionError("books read")), \
@@ -137,19 +156,49 @@ class GateChargesTheLedger(unittest.TestCase):
         ramped = [("oth-k4", 64.0, "bind.sh:x", 64.0), ("oth-c4", 64.0, "bind.sh:x", 66.0)]
         self.assertTrue(gate(130, 96, "never.sh:x", {}, ramped, self.BINDS).startswith("OK "))
 
-    def test_ordinary_entries_are_not_charged_unless_ledger_all(self):
-        ents = [led("oth-k4", 64, "ordinary"), led("oth-c4", 64, "ordinary")]
-        self.assertTrue(gate(130, 96, "never.sh:x", {}, self.UNITS, ents).startswith("OK "))
-        self.assertTrue(gate(130, 96, "never.sh:x", {"LEDGER_ALL": "1"}, self.UNITS, ents).startswith("NO "))
+    def test_a_second_96_gb_eco_queues_behind_a_first_one_that_has_not_ramped(self):
+        # PR-REVIEW-189 S1: the 06:25 padfix was an ECO against an ECO (both ordinary jobs); production runs SIMPLE_PEAK, which charges the request when a class has no history
+        ents = [led("oth-eco1", 96, "ordinary")]
+        units = [("oth-eco1", 96.0, "run_eco.sh:x", 5.0)]
+        peak = {"SIMPLE_PEAK": "1", "PEAK_MIN_N": "3", "PEAK_PCT": "0.9"}
+        out = gate(130, 96, "never.sh:x", peak, units, ents)
+        self.assertTrue(out.startswith("NO "), out)                                                # 130 - 91 (ledger) - 16 = 23 GB < 96
+        self.assertTrue(gate(130, 96, "never.sh:x", dict(peak, LEDGER_ORDINARY_MIN_GB="0"), units, ents).startswith("OK "))   # the threshold is the knob
+        small = [led("oth-s1", 8, "ordinary")]
+        self.assertTrue(gate(130, 96, "never.sh:x", dict(peak, **{"CPU_CHARGE": "0"}), [("oth-s1", 8.0, "x", 1.0)], small).startswith("OK 96"))   # small ordinary jobs are not charged
 
     def test_figures_tail_prints_the_real_numbers(self):
         fig = R.FIG
         gate(130, 96, "never.sh:x", {}, self.UNITS, self.BINDS)
-        self.assertEqual((fig["avail"], fig["ledger"]), (130.0, 118.0))
+        self.assertEqual((fig["avail"], fig["ledger"], fig["class"]), (130.0, 118.0, "ordinary"))
+
+    def test_the_ledger_charges_a_die_or_plan_job_but_never_delays_it(self):
+        # PR-REVIEW-189 S2 / owner rule 11-24: a bind right after another bind is still admitted; the next ORDINARY job is the one that waits
+        env = {"OT_HEAVY_PRIO": "plan", "PLAN_PRIO": "1"}
+        out = gate(70, 64, "bind.sh:x", env, self.UNITS, self.BINDS)
+        self.assertTrue(out.startswith("OK "), out)
+        self.assertEqual(R.FIG["class"], "plan")
+        self.assertTrue(gate(70, 64, "never.sh:x", {}, self.UNITS, self.BINDS).startswith("NO "))
+
+    def test_a_die_level_command_line_without_the_env_is_recorded_as_die(self):
+        gate(130, 64, "bind.sh:x", {}, (), (), argv=("bash", "/x/bind_phases_run.sh"))
+        self.assertEqual(R.FIG["class"], "die")
+        gate(130, 64, "x:y", {}, (), (), argv=("bash", "/x/chain_d4g0.sh"))
+        self.assertEqual(R.FIG["class"], "plan")
+        gate(130, 64, "x:y", {}, (), (), argv=("bash", "/x/padfix_a8/run_eco.sh"))
+        self.assertEqual(R.FIG["class"], "ordinary")
+
+    def test_ledger_add_writes_the_ramp_from_the_config(self):
+        d = tempfile.mkdtemp()
+        with patch.dict(os.environ, {"LEDGER_RAMP_S": "900", "OT_HEAVY_CONF": "/nonexistent"}):
+            self.assertEqual(R.ledger_add("oth-x", "96", "run_eco.sh:x", "ordinary", now=NOW, d=d), 0)
+        e = L.parse(open(f"{d}/ledger.tsv").read())["oth-x"]
+        self.assertEqual((e["expire"] - e["ts"], e["declared"]), (900.0, 96.0))
+        self.assertEqual(oct(os.stat(f"{d}/ledger.tsv").st_mode & 0o777), "0o644")
 
     def test_the_cli_prints_the_figures_tail_on_the_first_line(self):
         src = open(HERE / "ot-heavy-reconcile").read()
-        self.assertIn('_AL.admit_figures(FIG["avail"], FIG["grow"], FIG["ledger"])', src)
+        self.assertIn('_AL.admit_figures(FIG["avail"], FIG["grow"], FIG["ledger"], FIG["class"])', src)
 
 
 class DieLevelBypassIsKept(unittest.TestCase):
@@ -170,6 +219,11 @@ class OneClassifier(unittest.TestCase):
                     ["openroad", "eco", "--from", "grt"], ["bash", "run_reroute.sh"]):
             self.assertFalse(R.plan_like(cmd, "/x"), cmd)
             self.assertFalse(JC.plan_default(" ".join(cmd)), cmd)
+
+    def test_the_die_level_launchers_the_review_found_are_plan_class(self):
+        for cmd in (["bash", "/x/run_bind.sh"], ["bash", "/x/run_gate.sh"], ["bash", "/x/chain_d4g0.sh"], ["bash", "/x/g0c.sh"], ["bash", "/x/g0only.sh"],
+                    ["bash", "/x/launch_strict_trial.sh"], ["bash", "/x/run_gate_pre.sh"]):
+            self.assertTrue(R.plan_like(cmd, "/x"), cmd)
 
     def test_the_die_level_plan_classes_are_kept(self):
         for cmd in (["bash", "strict-bind.sh"], ["bash", "run_bind_strict.sh"], ["bash", "die-proto.sh"], ["bash", "run_g0.sh"], ["bash", "chain3.sh"],
@@ -218,6 +272,21 @@ class OtHeavyShell(unittest.TestCase):
     def test_the_plain_rule_fallback_keeps_its_own_text(self):
         w = "gate unavailable, plain rule: need 64+16 GB, available 130 GB, growth charged 7 GB (every unit at its reservation)"
         self.assertEqual(self.run_fragment("OK 64 ? | " + w, w), "A=130 G=7 LG=0")
+
+    def prio_for(self, why, gate="OK 1 c | x", env_prio=""):
+        a = self.SRC.index("    _prio=ordinary\n")
+        b = self.SRC.index("    /usr/local/bin/ot-heavy-reconcile --ledger-add")
+        r = subprocess.run(["bash", "-c", 'WHY="$1"; GATE="$2"; export OT_HEAVY_PRIO="$3"; ' + self.SRC[a:b] + 'echo "$_prio"', "x", why, gate, env_prio],
+                           capture_output=True, text=True, timeout=20)
+        return r.stdout.strip()
+
+    def test_the_ledger_priority_follows_the_gate_class_not_a_source_grep(self):
+        self.assertEqual(self.prio_for("PLAN_BYPASS: plan job admitted immediately"), "bypass")
+        self.assertEqual(self.prio_for("PLAN_PRIO: plan job admitted ahead"), "plan")
+        self.assertEqual(self.prio_for("SIMPLE_PEAK: x", env_prio="die"), "die")
+        self.assertEqual(self.prio_for("SIMPLE_PEAK: x"), "ordinary")
+        self.assertEqual(self.prio_for("SIMPLE_PEAK: x", gate="OK 1 c | x [avail=1 grow=0 ledger=0 class=die]"), "die")      # die by command line, no env
+        self.assertEqual(self.prio_for("SIMPLE_PEAK: x", gate="OK 1 c | x [avail=1 grow=0 ledger=0 class=ordinary]"), "ordinary")
 
     def test_every_admission_writes_the_ledger_and_a_plan_marker_follows_the_gate_class(self):
         self.assertIn('ot-heavy-reconcile --ledger-add "$UNIT" "$MEM" "$CLS" "$_prio"', self.SRC)

@@ -1,4 +1,5 @@
 """ot-oom-age: youngest build processes get the highest oom_score_adj (killed first), old ones decay to 0."""
+from unittest.mock import patch
 import importlib.machinery, importlib.util, os, pathlib, shutil, subprocess, sys, tempfile, time, unittest
 
 P = str(pathlib.Path(__file__).with_name("ot-oom-age"))
@@ -297,3 +298,19 @@ def test_docker_clients_are_waiters_not_victims():
     assert M.waiter_adj("docker.real", 800, 2) == -100
     assert M.waiter_adj("docker", -100, 18) is None            # already at or below
     assert M.waiter_adj("docker", 500, 400) is None            # above WAITER_RSS_MB: left to the normal rule
+
+
+class PlanMember(unittest.TestCase):
+    """FLEET-FIX 12-17: the adj loop matches a plan job's processes by scope / container (plan_key), by a marked ancestor, AND by a container named after a marked launcher"""
+    def test_a_container_named_after_a_marked_launcher_is_a_plan_member(self):
+        names = {"abc": "dpkit-lepw_mus-4090192"}
+        with patch.object(M, "plan_key", return_value=None), patch.object(M, "plan_ancestor", return_value=None), patch.object(M, "container_id", return_value="abc"):
+            self.assertTrue(M.plan_member("1", names, {"4090192"}))
+            self.assertFalse(M.plan_member("1", names, {"999"}))
+
+    def test_scope_and_ancestor_still_match(self):
+        with patch.object(M, "plan_key", return_value="55"), patch.object(M, "plan_ancestor", return_value=None):
+            self.assertTrue(M.plan_member("1", {}, {"55"}))
+        with patch.object(M, "plan_key", return_value=None), patch.object(M, "plan_ancestor", return_value="55"), patch.object(M, "container_id", return_value=None):
+            self.assertTrue(M.plan_member("1", {}, {"55"}))
+
