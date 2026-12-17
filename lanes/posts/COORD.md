@@ -7143,3 +7143,7 @@
 - 2026-12-17 01:20 PST FLEET epyc14 scratch2 free 108 GB (< 150): fleet floor alarm
 - 2026-12-17 01:20 PST FLEET epyc8 scratch2 free 222 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-17 01:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 212G; epyc14 99% 107G; epyc9 99% 99G; epyc10 98% 164G; epyc7 90% 772G; intel3 95% 180G;
+- 2026-12-17 01:29 PST FLEET watch: epyc7 MemAvailable 4.5% (line 10%, level 2). Top 3 by memory: 87 GB /dpkit-kv3_pv_v1n-3178902 paused=false oth-ubuntu-3152075-1797450757;74 GB /prd-s2eco-dp_kv3_pv_v6n-2945452 paused=false oth-ubuntu-2518721-1797483774;57 GB /dpkit-kv3_pv_v6-3630559 paused=false oth-ubuntu-3616040-1797477883; No action by me.
+- 2026-12-17 01:29 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 41 GB of 1007, scratch2 free 765 GB, load 122.12 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-17 01:30 PST FLEET epyc8 disk 01:30 PST: 98% used, 205 GB free
+- 2026-12-17 01:30 PST FLEET epyc14 scratch2 free 106 GB (< 150): fleet floor alarm
