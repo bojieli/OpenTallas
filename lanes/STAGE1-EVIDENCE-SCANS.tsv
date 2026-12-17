@@ -1,4 +1,4 @@
-# 2026-12-16 20:40 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-16 21:10 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
@@ -690,8 +690,10 @@ KV	kv3_io_cor	7eb9bcf07cd211db8da0e02cb22ef1a20aceadf8d89448d8611be012a96303cb	0
 KV	kv3_io_cor_v1	9f446be56cffce451bdbdd942f0cdebd23394ac419573953a35e3c5c82e3906b	0	163565	163683	6791	-	-	0	EVIDENCE	-	pins-expected-unchecked
 KV	kv3_io_ft	7e9e4e8583f5c175edb57fba51439f01fe6c4211cbc6492c9b8fc20662af3124	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 KV	kv3_io_ft_v1	2d6ac1eb336ccfa11080f681133258bd402825e254a0e769251f521842138f2b	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
+KV	kv3_pc__cl254f2e73__r872e39b5a	80948f3e59bd71dc7a8b07e2cc92b3e3c66b21af7b04077e895f07e695586280	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 KV	kv3_pc__cl254f2e73__r8b421e514	667f4b4c86b59eff73010e4172792ee88231cb0fa3ea38a2a87afb67f6450f26	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 KV	kv3_pc__cl5a95b461__r85c02c25c	40be98be55634ffc9a7ceab834f0b4233a6024d3e6b4387c21bf91d1ea61f7a5	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
+KV	kv3_pc__cl5a95b461__r882954158	d49ae1f873521cc462fd2c0da72de99895770eafc03d2320f1bc0366023b85a9	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 KV	kv3_pc_v1__cl23f6a148	0ef20d0d60c82fea5bf3932faed979f707c804f967f68554a4fbf291bc5d0ce3	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 KV	kv3_pc_v1__cl4ea58a5c__r828e1c2a5	72bff9d57f2789d8332efade594987da8cdce16344a2e7dced0e2ceead7cc01d	0	381200	381750	9943	-	-	0	EVIDENCE	-	pins-expected-unchecked
 KV	kv3_pc_v1__cl4ea58a5c__r84d0332e1	92236583bd0dfd6db0aadbf72cbf1c6351903f0485b9abcd7ece209d9d323118	0	437885	438283	9943	-	-	0	EVIDENCE	-	pins-expected-unchecked

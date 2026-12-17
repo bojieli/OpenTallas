@@ -8,8 +8,8 @@
   "max": 17
  },
  "COUNT-DO-NOT-COUNT.tsv": {
-  "last": 1062,
-  "max": 1062
+  "last": 1063,
+  "max": 1063
  },
  "COUNT-OWNER-RETIRED.tsv": {
   "last": 3,
@@ -40,16 +40,16 @@
   "max": 42
  },
  "MERGED-DRC.tsv": {
-  "last": 568,
-  "max": 568
+  "last": 569,
+  "max": 569
  },
  "OLD-STACK.tsv": {
   "last": 14,
   "max": 14
  },
  "PCCLK-CHECK.tsv": {
-  "last": 31,
-  "max": 31
+  "last": 37,
+  "max": 37
  },
  "RECORD-PICK-LEGACY.tsv": {
   "last": 104,
@@ -64,7 +64,7 @@
   "max": 884
  },
  "TYPE-STATUS.tsv": {
-  "last": 631,
+  "last": 626,
   "max": 631
  }
 }

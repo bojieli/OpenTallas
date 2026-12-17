@@ -1626,3 +1626,5 @@
 2026-12-16 19:10 run 1216191059-f664f373	S81	dsdv_bksel_q	stage1 yes signed yes	stage1 yes signed no	no hold row on the earlier database ac34039bf1b1: reason not recorded
 2026-12-16 19:40 run 1216194054-156befa7	QC	sle_stm_v2__cl55be2264	stage1 yes signed no	stage1 yes signed yes	new record / database 5b4f03799372
 2026-12-16 20:10 run 1216201056-d936734e	S81	dsdv_bksel_q	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database ac34039bf1b1
+2026-12-16 21:10 run 1216211055-f1239017	KV	kv3_pc__cl254f2e73__r872e39b5a	stage1 no signed no	stage1 yes signed no	new record / database 80948f3e59bd
+2026-12-16 21:10 run 1216211055-f1239017	KV	kv3_pc__cl5a95b461__r882954158	stage1 no signed no	stage1 yes signed no	new record / database d49ae1f87352
