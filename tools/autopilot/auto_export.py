@@ -330,6 +330,8 @@ def marker_defect(so, lift=None, rec=None):
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "die_plan"))
 import export_gate as EG   # noqa: E402  EXPORT-GATE 12-11: the one rule shared with signoff.py
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import grt_layer_table as GLT    # noqa: E402  GRT-LAYER 12-17: lanes/evidence/GRT-LAYER-FINDINGS.tsv
 import codex_lift as CL    # noqa: E402  EXPORT-NOW 12-15: the one reader of lanes/CODEX-DNC-LIFT.tsv, shared with signoff.py
 from codex_lift import read_lift, codex_lift_hit, DEFECT_RE   # noqa: E402  (bare names: the same marker_defect text runs in the host probe)
 CODEX_LIFT = None          # None: read the lift file here; the host probe gets the hub's rows instead (probe_script)
@@ -772,6 +774,15 @@ def unit(so, hint=None, counted=False):
         except (OSError, ValueError, AttributeError): continue
         if isinstance(j, dict): nl_cnt.append(dict(instances_in_odb=j.get("instances_in_odb"), recorded_cells=j.get("recorded_cells")))
     o["netlist"] = dict(lec_shas=nl_sha, counts=nl_cnt)
+    # GRT-LAYER 12-17: the kit's own GRT layer check (GRT_LAYER_CHECKED.json, written after a GRT by ot_m12_hold.py grt-layer): carried to the hub, which appends the row to
+    # lanes/evidence/GRT-LAYER-FINDINGS.tsv bound to the exported database sha.  No file = not checked = nothing carried
+    _gk = inp.get("kit")
+    if _gk and os.path.isfile(os.path.join(_gk, "GRT_LAYER_CHECKED.json")) and not os.path.islink(os.path.join(_gk, "GRT_LAYER_CHECKED.json")):
+        try:
+            _gj = json.load(open(os.path.join(_gk, "GRT_LAYER_CHECKED.json")))
+            o["grt_layer"] = dict(finding=_gj.get("finding"), effective=_gj.get("effective"), grt_0021=_gj.get("grt_0021"), kit=_gk)
+        except (OSError, ValueError, AttributeError):
+            pass
     o["short_sha"] = ((rec.get("checks") or {}).get("short_scan") or rec.get("short_scan") or {}).get("odb_sha256")
     o["routed_ok"] = bool(routed_tier_pass(rec, receipt_ok=True))
     o["drc_count"] = (rec.get("checks") or {}).get("drc", {}).get("count") if isinstance((rec.get("checks") or {}).get("drc"), dict) else None
@@ -2245,6 +2256,23 @@ def write_guard_exported(L, rows, hosts, push=True, git_dir=None):
     return len(shas)
 
 
+def grt_layer_row(die, element, osha, u):
+    """GRT-LAYER 12-17: append the checked kit's row to lanes/evidence/GRT-LAYER-FINDINGS.tsv (grt_layer_table): die, element, the exported database sha, the finding.  Never blocks an
+    export: any failure is a printed line.  A unit whose kit carried no check has no row"""
+    g = u.get('grt_layer')
+    if not g:
+        return False
+    try:
+        row = GLT.row_of(die, element, osha, g, g.get('kit'))
+        if row is None:
+            say('GRT-LAYER row not written for %s/%s: malformed check record %r' % (die, element, str(g)[:120]))
+            return False
+        return GLT.append_row(row)
+    except (OSError, ValueError, KeyError) as e:
+        say('GRT-LAYER row not written for %s/%s: %s' % (die, element, e))
+        return False
+
+
 def unreadable(files, hs):
     """-> '' or 'path: reason' of the first record file the host could not hash (probe value [None, reason])"""
     for d, f in files:
@@ -2524,6 +2552,7 @@ def drain(a):
         listed.append(u)
         if a.list_only:
             return
+        grt_layer_row(die, el, osha, u)
         say('export %s/%s from %s:%s' % (die, u['unit'], u['host'], u['signoff']))
         err = export_agi_meta(u)
         if err:

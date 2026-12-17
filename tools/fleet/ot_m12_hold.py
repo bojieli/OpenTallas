@@ -878,21 +878,38 @@ def grt_layer_finding(kit):
     return None
 
 
-def _compared_clean(kit):
-    """True only when a GRT log WAS compared and agrees: a stated, readable effective layer, a 5_1_grt.log with a GRT-0021 line, and the first one equal to it.  A vanished log,
-    an unstated layer or an unreadable override is not 'clean'"""
+def _clean_values(kit):
+    """-> (effective layer number, first GRT-0021 layer text) when a GRT log WAS compared and agrees, else None: a stated, readable effective layer, a 5_1_grt.log with a GRT-0021
+    line, and the first one equal to it.  A vanished log, an unstated layer or an unreadable override is not 'clean'"""
     eff = effective_layer(kit)
     if eff["bad"] or not eff["layer"]:
-        return False
+        return None
     logs = sorted(glob.glob(os.path.join(glob.escape(str(kit)), "run", "logs", "asap7", "*", "base", "5_1_grt.log")))
     if not logs:
-        return False
+        return None
     try:
         with open(logs[-1], errors="replace") as fh:
             got = GRT_0021.findall(fh.read())
     except OSError:
-        return False
-    return bool(got) and got[0] == "M%d" % eff["layer"]
+        return None
+    return (eff["layer"], got[0]) if got and got[0] == "M%d" % eff["layer"] else None
+
+
+def _compared_clean(kit):
+    return _clean_values(kit) is not None
+
+
+CHECKED_FILE = "GRT_LAYER_CHECKED.json"
+
+
+def grt_layer_checked(kit):
+    """-> the record of a kit whose GRT layer WAS checked (a finding of any kind, or a clean comparison), else None (no log / no stated layer = not checked).  This is the evidence the
+    hub findings table is written from (tools/autopilot/grt_layer_table.py): finding = clean | GRT-LAYER-MISMATCH | GRT-LAYER-NO-LINE | GRT-LAYER-UNREADABLE"""
+    f = grt_layer_finding(kit)
+    if f:
+        return {"finding": f["finding"], "effective": f.get("effective") or "", "grt_0021": f.get("grt_0021") or ""}
+    c = _clean_values(kit)
+    return {"finding": "clean", "effective": "M%d" % c[0], "grt_0021": c[1]} if c else None
 
 
 def write_finding(kit):
@@ -902,6 +919,13 @@ def write_finding(kit):
     try:
         f = grt_layer_finding(kit)
         path = os.path.join(str(kit), FINDING_FILE)
+        rec = grt_layer_checked(kit)                          # None = not checked: no CHECKED record is written (a stale one is not refreshed either)
+        if rec:
+            try:
+                _write_json_atomic(os.path.join(str(kit), CHECKED_FILE), dict(rec, schema="opentallas.grt_layer_checked.v1", checked="yes",
+                                                                              utc=time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime())))
+            except OSError as e:
+                print("OT_GRT_LAYER_FINDING WRITE-ERROR %s: %s (the checked record is NOT written)" % (CHECKED_FILE, e))
         if f:
             print("OT_GRT_LAYER_FINDING %s: %s" % (f["finding"], f["why"]))
             try:
