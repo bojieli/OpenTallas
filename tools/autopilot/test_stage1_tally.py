@@ -9,10 +9,22 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import routed_tier as T
 import stage1_tally as S
+import hub_coord
 
 CACHE = {"plans": {"p": {"die": "qwen_kvsys", "plan_types": {"a": None, "b": None, "c": None, "d": "mod_d"}, "signed_types": {"a": [], "c": []},
                          "abutment_credited": {"c": ["tile"]}, "designs": {"core_x": {"module": "core_x"}}, "signed_designs": {}}}}
 
+
+def seed_required_ledgers(coord):
+    """PUBLISH-PATH-TRUTH 12-16: a publish refuses when a required count ledger is missing (a missing
+    hold or exclude list is not an empty one).  A test that publishes therefore has to stand up the
+    ledgers a real hub carries -- that is the contract, not fixture noise."""
+    lanes = Path(coord) / "lanes"
+    lanes.mkdir(parents=True, exist_ok=True)
+    for name in hub_coord.REQUIRED_LEDGERS:
+        if not (lanes / name).exists():
+            (lanes / name).write_text("# seeded by the test: %s\n" % name)
+    return lanes
 
 def item(el, src="", routed=True, **kw):
     return dict(dict(die="qwen_kvsys", element=el, source="INDEX", routed_evidence=routed, record="r" + el, src=src), **kw)
@@ -38,7 +50,7 @@ def test_basis_private_outline_and_remaining():
 
 
 def test_write_makes_the_three_tables(tmp_path):
-    (tmp_path / "lanes").mkdir()
+    seed_required_ledgers(tmp_path)
     cache = tmp_path / "c.json"
     cache.write_text(json.dumps(CACHE))
     S.write([], cache, tmp_path, "now")
@@ -132,7 +144,7 @@ def test_tools_line_uses_a_precomputed_drift_without_recomputing_it(tmp_path, mo
 
 
 def test_write_logs_patched_copy_drift_to_its_own_tsv_and_the_published_header(tmp_path, monkeypatch):
-    (tmp_path / "lanes").mkdir()
+    seed_required_ledgers(tmp_path)
     cache = tmp_path / "c.json"
     cache.write_text(json.dumps(CACHE))
     rt, patched = _rt_and_patched(tmp_path, {"routed_tier.py": "FIXED"}, {"routed_tier.py": "STALE"})
@@ -145,7 +157,7 @@ def test_write_logs_patched_copy_drift_to_its_own_tsv_and_the_published_header(t
 
 
 def test_write_leaves_no_drift_tsv_when_the_patched_copy_matches_rt_current(tmp_path, monkeypatch):
-    (tmp_path / "lanes").mkdir()
+    seed_required_ledgers(tmp_path)
     cache = tmp_path / "c.json"
     cache.write_text(json.dumps(CACHE))
     rt, patched = _rt_and_patched(tmp_path, {"routed_tier.py": "SAME"}, {"routed_tier.py": "SAME"})
@@ -218,7 +230,7 @@ def test_blank_hash_rows_retire_nothing_and_unproven_repairs_are_refused(tmp_pat
 def test_one_published_count_and_an_older_scan_writes_nothing(tmp_path):              # REVIEW-R26
     import json
     import stage1_tally as S
-    (tmp_path / "lanes").mkdir()
+    seed_required_ledgers(tmp_path)
     (tmp_path / "lanes" / ".tally.scan").write_text("200")
     txt = S.published_text([dict(die="QC", stage1="yes", signed="no")], "t", "r1", {"records": "ab"}, "s")
     assert "SIGNED OFF (sign-off counter): 0 " in txt and "ROUTED, stage 1 (NOT a sign-off number): 1 " in txt and "run r1" in txt
@@ -226,7 +238,7 @@ def test_one_published_count_and_an_older_scan_writes_nothing(tmp_path):        
 
 def test_writer_uses_exact_count_alias_and_preserves_hold_precedence(tmp_path):
     lanes = tmp_path / "lanes"
-    lanes.mkdir()
+    seed_required_ledgers(lanes.parent)
     cache = tmp_path / "cache.json"
     cache.write_text(json.dumps(CACHE))
     (lanes / "COUNT-ALIAS.tsv").write_text("qwen_kvsys\tblock_b_top\tb\tarchived under its top\n")
@@ -259,7 +271,7 @@ def test_an_alias_named_record_is_judged_against_its_units_slot(tmp_path):      
 
 def test_change_baseline_survives_a_restored_tally(tmp_path):                         # REVIEW-R27
     lanes = tmp_path / "lanes"
-    lanes.mkdir()
+    seed_required_ledgers(lanes.parent)
     cache = tmp_path / "cache.json"
     cache.write_text(json.dumps(CACHE))
     S.write([item("b", record="a" * 64, odb_sha256="1" * 64)], cache, tmp_path, "t1")
@@ -273,7 +285,7 @@ def test_change_baseline_survives_a_restored_tally(tmp_path):                   
 
 def test_the_same_scan_republishes_after_an_input_change(tmp_path):                   # 12-09: %f rounding blocked it
     lanes = tmp_path / "lanes"
-    lanes.mkdir()
+    seed_required_ledgers(lanes.parent)
     cache = tmp_path / "cache.json"
     cache.write_text(json.dumps(dict(CACHE, generated=1796803503.7095377)))
     S.write([item("b", record="a" * 64, odb_sha256="1" * 64)], cache, tmp_path, "t1")

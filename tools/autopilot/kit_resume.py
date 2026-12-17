@@ -163,7 +163,16 @@ for _s, _vs in (("floorplan", "DIE_AREA CORE_AREA CORE_UTILIZATION CORE_ASPECT_R
                 ("place", "PLACE_DENSITY PLACE_DENSITY_LB_ADDON GPL_TIMING_DRIVEN GPL_ROUTABILITY_DRIVEN "
                           "MIN_PLACE_STEP_COEF MAX_PLACE_STEP_COEF CELL_PAD_IN_SITES_GLOBAL_PLACEMENT "
                           "PRE_GLOBAL_PLACE_TCL POST_GLOBAL_PLACE_TCL PRE_DETAIL_PLACE_TCL POST_DETAIL_PLACE_TCL "
-                          "PRE_RESIZE_TCL POST_RESIZE_TCL PRE_IO_PLACEMENT_TCL POST_IO_PLACEMENT_TCL GPL_KEEP_OVERFLOW"),
+                          "PRE_RESIZE_TCL POST_RESIZE_TCL PRE_IO_PLACEMENT_TCL POST_IO_PLACEMENT_TCL GPL_KEEP_OVERFLOW "
+                          # S81-OVFSTOP-10 12-16: the routing-layer window was unlisted, so an M8 -> M9 retry fell to
+                          # synth and re-synthesised a kit whose netlist was already proved (RESYNTH-GUARD then refuses
+                          # with rc 12, so the cheap retry looks impossible).  place, not grt: the placement-stage RC
+                          # estimate is computed over the router's layer range, and gen_phys.orpatch_post_gpl_lines
+                          # refuses OT_EST_NET_LAYERS=1 without OT_GRT_NET_LAYERS because "an estimate on layers the
+                          # router is not given is a false gain" -- resuming at grt would keep an estimate built for the
+                          # old window.  Same shape as OT_DRT_TOP_WRONGWAY (TOOL-RESUME 12-04) and PRE/POST_PDN_TCL
+                          # (KV-PC-STUCK 12-15) above.
+                          "MIN_ROUTING_LAYER MAX_ROUTING_LAYER"),
                 ("cts", "PRE_CTS_TCL POST_CTS_TCL CTS_BUF_DISTANCE CTS_CLUSTER_SIZE CTS_CLUSTER_DIAMETER CTS_BUF_LIST "
                         "CTS_LIB_NAME CTS_ARGS "
                         # TOOL-RESET T2 11-28: rst_tree.tcl runs inside PRE_CTS, so turning it on resumes a placed kit at CTS

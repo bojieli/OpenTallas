@@ -2900,6 +2900,18 @@ def reservation_geometry(kit, check, scan, db_sha=None):
             return fail("no pad map in the scan: the die keepouts were not checked")
         if not dp.get("pg_pads") or not dp.get("tap_pads"):
             return fail("no PG strap sites or no tap pins found (%s / %s): nothing to check" % (dp.get("pg_pads"), dp.get("tap_pads")))
+        # DIE-PADS-UNCHECKED 12-16 (issue #115): a scan that examined nothing must not read as clean.  checked is False only on records
+        # written by odb_short_scan from 12-16 on; older vacuous records are caught by the pad counts above.
+        if dp.get("checked") is False:
+            return fail("the pad scan examined no pad site: %s" % (dp.get("reason") or "unchecked"))
+        # shapes_checked == 0 WITH upper-layer metal in the same record's own per_layer census = the scan looked nowhere.  Two exclusions,
+        # both measured: a database with no M8-M11 metal at all legitimately checks 0 shapes (nothing can be inside a pad), and a record
+        # from a scanner that predates the field has shapes_checked ABSENT, not 0 -- it probably did look and simply did not count, so
+        # absent must not be read as zero (6 such records on the fleet 12-16, e.g. slw_hc1__cl68f9248e__cle683a076; they stay on the pad
+        # counts above).  `== 0` rather than `not ...` is what separates "examined nothing" from "did not record how much".
+        upper = sum((scan.get("per_layer") or {}).get(l, {}).get("shapes") or 0 for l in ("M8", "M9", "M10", "M11"))
+        if dp.get("shapes_checked") == 0 and upper:
+            return fail("no upper-layer shape was examined although the database carries %d shape(s) on M8-M11: the pad scan looked nowhere" % upper)
         if dp.get("pg_hits") or dp.get("tap_hits"):
             return fail("foreign signal metal in %d PG site(s) and %d clock / reset pad(s)" % (dp["pg_hits"], dp["tap_hits"]))
     if check.get("verdict") == "FAIL" and check.get("evidence_missing"):
@@ -3053,6 +3065,7 @@ def m9_reservation_guard(rec):
 
 SHORT_SCAN_TOOL = "odb_short_scan.py"
 SHORT_SCAN_SCHEMA = "opentallas.signoff_short_scan.v1"
+SHORT_SCAN_SCANNER_VERSION = 2       # = odb_short_scan.SCANNER_VERSION (a test pins the two equal): a stored scan by another scanner is not reused
 SHORT_SCAN_FALLBACK = "/srv/opentallas-scratch2/claude/rt/current/tools/die_plan/odb_short_scan.py"
 
 
@@ -3099,23 +3112,32 @@ def short_scan_result(report, rc, **info):
         info["die_pads_mark"] = "DIE-PAD-HITS pg %d tap %d (kit without die-spot reservation: not failed)" % (hit["pg_hits"], hit["tap_hits"])
     land = (stats.get("macro_pin_landing") or {}).get("open_on_suspect")
     dp = stats.get("die_pads")
+    # DIE-PADS-UNCHECKED 12-16 (issue #115): a pad record that examined nothing must never set a PASS verdict.  `checked` is False only on
+    # records written from 12-16 on; older vacuous ones are caught by the pad counts.  shapes_checked 0 against upper-layer metal in this
+    # same report's per_layer census means the scan looked nowhere.
+    upper = sum((report.get("per_layer") or {}).get(l, {}).get("shapes") or 0 for l in ("M8", "M9", "M10", "M11"))
     pad_bad = dp is not None and info.get("die_pads_mode") != "report" and (
         ("die_pads: signal metal on M8 / M9 inside %d PG site(s) and %d clock / reset pad(s) of the die" % (dp["pg_hits"], dp["tap_hits"]))
         if dp.get("pg_hits") or dp.get("tap_hits") else
-        ("die_pads: no PG strap sites or no tap pins found in the database: the keepout content could not be judged") if not (dp.get("pg_pads") and dp.get("tap_pads")) else None)
+        ("die_pads: the pad scan examined no pad site (%s): not a clean pad result" % (dp.get("reason") or "unchecked"))
+        if dp.get("checked") is False else
+        ("die_pads: no PG strap sites or no tap pins found in the database: the keepout content could not be judged")
+        if not (dp.get("pg_pads") and dp.get("tap_pads")) else
+        ("die_pads: no upper-layer shape examined although the database carries %d shape(s) on M8-M11: the scan looked nowhere" % upper)
+        if dp.get("shapes_checked") == 0 and upper else None)
     # CFG7-CLOCK-OPEN 12-16 (issue #96): the positive form.  macro_pin_landing is silent once the false rectangle has been
     # deleted from the view, because it needs that rectangle to report anything; this asks whether the wire reached the pin.
     noc = (stats.get("macro_pin_contact") or {}).get("open_no_contact")
     bad = (stack_violation(stats)
            or (land and "macro_pin: %d connection(s) end on abstract metal that is not pin metal (open)" % land)
-           or (noc and "macro_pin: %d routed connection(s) have no wire on the pin's own metal (open; LIMIT: unmeasured on abutted dies, a pin joined by abutment on a net wired elsewhere reads the same)" % noc)
+           or (noc and "macro_pin: %d routed connection(s) have no wire on the pin's own metal (open; abutted pins are report-only and not counted here, see macro_pin_contact.limit)" % noc)
            or pad_bad)
     if bad:
-        return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="FAIL", shorts=n, reason=bad, wire_layers=stats.get("wire_layers"),
+        return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="FAIL", shorts=n, reason=bad, scanner_version=report.get("scanner_version"), wire_layers=stats.get("wire_layers"),
                     shapes=report.get("shapes"), nets_wired=stats.get("wired"), die_pads=stats.get("die_pads"),
                     tech_top=stats.get("tech_top"), macro_pin_landing=stats.get("macro_pin_landing"),
                     macro_pin_contact=stats.get("macro_pin_contact"), spacing_table=stats.get("spacing_table"))
-    return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="PASS" if n == 0 else "FAIL", shorts=n, block_pin_shapes=stats.get("block_pin_shapes"),
+    return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="PASS" if n == 0 else "FAIL", shorts=n, scanner_version=report.get("scanner_version"), block_pin_shapes=stats.get("block_pin_shapes"),
                 die_um=stats.get("die_um"),
                 short_pairs=report.get("short_pairs"), shapes=report.get("shapes"), nets_wired=stats.get("wired"),
                 fixed_wired=stats.get("fixed_wired"), layers=sorted(report.get("per_layer") or {}),
@@ -3149,9 +3171,12 @@ def prior_geometry_results(disc):
         # an older PASS never looked where a wire lands on a macro pin (CFG7-CLK 12-08): scan again
         # nor one without the pad map this kit needs (R25 B6)
         pads_ok = die_pad_rule(kit) is None or "own_net_excluded" in (ss.get("die_pads") or {})
+        # nor one by an older scanner (SCANNER-KEY 12-16): the database sha does not change when the scanner is fixed, so without this
+        # number a PASS that read nothing (die_pads unchecked, before #132) was reused for ever
         # nor, for a kit whose keepouts are judged from the database (no floorplan log), one without tap port names (TAP-PORTS 12-16)
         pads_ok = pads_ok and (not names_needed or all(isinstance((ss.get("die_pads") or {}).get(k), list) for k in ("tap_terms", "tap_unpadded_terms", "tap_edge_terms")))
-        if "short_scan" not in out and ss.get("verdict") in ("PASS", "FAIL") and ss.get("odb_sha256") == sha and pads_ok and (ss.get("macro_pin_landing") or {}).get("rule") == 2 and (ss.get("macro_pin_contact") or {}).get("rule") == 1:
+        if "short_scan" not in out and ss.get("verdict") in ("PASS", "FAIL") and ss.get("odb_sha256") == sha and pads_ok and (ss.get("macro_pin_landing") or {}).get("rule") == 2 and (ss.get("macro_pin_contact") or {}).get("rule") == 1 \
+                and ss.get("scanner_version") == SHORT_SCAN_SCANNER_VERSION:
             out["short_scan"] = dict(ss, reused_from=str(f))
         if "pg_connectivity" not in out and pg.get("verdict") in ("PASS", "FAIL"):
             out["pg_connectivity"] = dict(pg, reused_from=str(f))

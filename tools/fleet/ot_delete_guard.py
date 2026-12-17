@@ -17,22 +17,15 @@ import glob, json, math, os, re, sys, time
 import importlib.util as _ilu
 
 
-class NotRegular(OSError):
-    """the path is not (a symlink to) a regular file: a protective record that cannot be read is PROTECTED, never absent"""
-
-
-def open_regular(path, text=False):
-    """open a tree path for reading without ever blocking: O_NONBLOCK (symlinks ARE followed: a symlinked record still protects), then fstat the descriptor
-    and refuse anything that is not a regular file (a FIFO swapped in after a stat check would otherwise block open() for ever: epyc10 39-minute hang).
-    Raises NotRegular (an OSError) for a FIFO / socket / device / directory."""
-    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | getattr(os, "O_CLOEXEC", 0))
-    try:
-        if not stat.S_ISREG(os.fstat(fd).st_mode):
-            raise NotRegular(22, "not a regular file", path)
-        return os.fdopen(fd, "r", errors="replace") if text else os.fdopen(fd, "rb")
-    except BaseException:
-        os.close(fd)
-        raise
+# MARKER-READ-1216 (COORD, after PR #90): the non-blocking open and the marker read live in ot_marker now -- one home for the FIFO, byte,
+# non-directory and message rules, after the same class was fixed four times on one predicate.  Loaded BY PATH, like not_record below: this guard
+# is itself loaded by path by some callers, so a plain import would not find a sibling.  Re-exported here, so every existing caller of
+# G.open_regular / G.NotRegular keeps working unchanged.
+_om = _ilu.spec_from_file_location("ot_marker", os.path.join(os.path.dirname(os.path.realpath(__file__)), "ot_marker.py"))
+_omm = _ilu.module_from_spec(_om); _om.loader.exec_module(_omm)
+NotRegular = _omm.NotRegular
+open_regular = _omm.open_regular
+read_marker_line = _omm.read_marker_line
 _nr = _ilu.spec_from_file_location("not_record", os.path.join(os.path.dirname(os.path.realpath(__file__)), "not_record.py"))   # the shared canary / test predicate, loaded by path (the guard itself is loaded by path)
 _nrm = _ilu.module_from_spec(_nr); _nr.loader.exec_module(_nrm)
 NOT_RECORD = _nrm.NOT_RECORD
@@ -1195,8 +1188,8 @@ def refuse(target, protected=None, ptext=None, why_list=None, current=None, allo
     return why
 
 
-KEEP_MARK = ".ot-keep-until"      # R34-1209 (COORD, DIE-S81-KV t2_att bind loss): a result dir an owner has not exported yet
-KEEP_MAX_S = 48 * 3600           # bounded: the marker never protects for more than 48 h from its own mtime (disk never blocks, OWNER 12-06)
+KEEP_MARK = _omm.KEEP_MARK        # R34-1209 (COORD, DIE-S81-KV t2_att bind loss): a result dir an owner has not exported yet
+KEEP_MAX_S = _omm.KEEP_MAX_S     # bounded: the marker never protects for more than 48 h from its own mtime (disk never blocks, OWNER 12-06)
 # OPS-LANE 12-14 (COORD): the floor was 150 GB, which on hosts at 87-98 % used voided EVERY marker (epyc8 MERGED-DRC-2/mdrc8 swept with a lane marker to 12-28,
 # epyc10 S81-T9-BIND/rows).  A marker is the owner's explicit hold; only a real emergency (free space under this floor) may override it.
 KEEP_DISK_FLOOR_GB = float(os.environ.get("OT_GUARD_KEEP_FLOOR_GB", "20"))
@@ -1240,14 +1233,16 @@ def _read_marker(mk):
         return None                          # absent
     if not stat_isreg(st.st_mode):
         return None, st.st_mtime, False      # a FIFO / symlink / device where the marker should be: PRESENT (protects its own dir, not propagated), never absent
+    line, _mt, state = read_marker_line(mk)   # MARKER-READ-1216: the one safe read (FIFO + byte rules); st.st_mtime is kept as the lstat above saw it
+    if state == _omm.ABSENT:
+        return None
+    if state != _omm.OK:
+        return None, st.st_mtime, False      # unreadable / swapped for a non-regular file: present, fail closed
     try:
-        line = open_regular(mk, text=True).readline()
         first = line.split()
         until = float(first[0]) if first else None
     except ValueError:
         return None
-    except OSError:
-        return None, st.st_mtime, False      # unreadable / swapped for a non-regular file: present, fail closed
     if until is not None and math.isnan(until):
         return None                          # "nan": garbage, like any other unparsable first word (it would make the verdict raise); "inf" -> the cap
     return until, st.st_mtime, marker_is_explicit(line)

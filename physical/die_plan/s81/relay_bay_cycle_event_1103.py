@@ -45,9 +45,9 @@ def inferred_in_window(tn, s):
         a, b = a - base, b - base
         out.append([ext - b, ext - a] if flip else [a, b])
     if not out:
-        raise SystemExit(f"{tn} {s["name"]}: no in_window_um and no port window")
+        raise SystemExit(f"{tn} {s['name']}: no in_window_um and no port window")
     if max(abs(x[0] - out[0][0]) + abs(x[1] - out[0][1]) for x in out) > 1.0:
-        raise SystemExit(f"{tn} {s["name"]}: instances disagree on the in window")
+        raise SystemExit(f"{tn} {s['name']}: instances disagree on the in window")
     return out[0]
 
 

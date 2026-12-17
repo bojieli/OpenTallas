@@ -17,7 +17,9 @@ import odb_short_scan as O  # noqa: E402
 import signoff as SO  # noqa: E402
 
 PIN = ("M5", (15108, 30000, 15156, 30480))           # the genuine stub, macro-local nm
-OFF = (200000, 200000, 200100, 200100)               # nowhere near it
+OFF = (900000, 900000, 900100, 900100)               # nowhere near it
+ORIGIN = (100000, 200000)                            # the instance is NOT at the origin: place_rect has to add this
+PLACED = (PIN[1][0] + ORIGIN[0], PIN[1][1] + ORIGIN[1], PIN[1][2] + ORIGIN[0], PIN[1][3] + ORIGIN[1])
 
 
 class _Named:
@@ -46,8 +48,10 @@ class _Rect:
 
 
 class _Via(_Named):
+    """a via whose layer boxes sit far from their own origin and differ in x and y, so the lower-left subtraction in via_boxes
+    matters: relative to the lowest corner (990, 1990) the M5 cut is (10, 10, 58, 58) and the M6 landing (0, 0, 68, 68)"""
     def getBoxes(self):
-        return [_Rect("M5", (0, 0, 48, 48)), _Rect("M6", (0, 0, 48, 48))]
+        return [_Rect("M5", (1000, 2000, 1048, 2048)), _Rect("M6", (990, 1990, 1058, 2058))]
 
 
 class _MPin:
@@ -77,8 +81,9 @@ class _Master(_Named):
 
 
 class _BBox:
-    def xMin(self): return 0
-    def yMin(self): return 0
+    def __init__(self, origin): self.o = origin
+    def xMin(self): return self.o[0]
+    def yMin(self): return self.o[1]
 
 
 class _ITerm:
@@ -88,15 +93,15 @@ class _ITerm:
 
 
 class _Inst(_Named):
-    def __init__(self, name, master, nets):
+    def __init__(self, name, master, nets, origin=ORIGIN, orient="R0"):
         super().__init__(name)
-        self.master = master
+        self.master, self.origin, self.orient = master, origin, orient
         self.iterms = [_ITerm(t, nets.get(t.getName())) for t in master.terms]
 
     def getMaster(self): return self.master
     def getITerms(self): return self.iterms
-    def getBBox(self): return _BBox()
-    def getOrient(self): return "R0"
+    def getBBox(self): return _BBox(self.origin)
+    def getOrient(self): return self.orient
 
 
 class _Net(_Named):
@@ -105,6 +110,7 @@ class _Net(_Named):
         self.wire = types.SimpleNamespace(shapes=shapes) if shapes is not None else None
 
     def getWire(self): return self.wire
+    def getSigType(self): return "SIGNAL"
     def getSWires(self): return []
 
 
@@ -150,14 +156,14 @@ def fake_odb(block):
     return mod
 
 
-def scan(monkeypatch, wire, signal_pins=(PIN,), extra_nets=(), master_block=True, connected=True, sigtype="SIGNAL"):
+def scan(monkeypatch, wire, signal_pins=(PIN,), extra_nets=(), master_block=True, connected=True, sigtype="SIGNAL", orient="R0"):
     """load_odb over one block macro whose pin `clk` sits on net clk_tree; `wire` = the routed shapes of clk_tree (None: unrouted)"""
     geo = [_Rect(ln, r) for ln, r in signal_pins]
     clk = _MTerm("clk", sigtype, geo)
     vdd = _MTerm("VDD", "POWER", [_Rect("M5", (0, 0, 30240, 60))])
     master = _Master("MAC", master_block, [clk, vdd])
     net = _Net("clk_tree", wire)
-    inst = _Inst("u_mac", master, {"clk": net} if connected else {})
+    inst = _Inst("u_mac", master, {"clk": net} if connected else {}, orient=orient)
     monkeypatch.setitem(sys.modules, "odb", fake_odb(_Block([net, *extra_nets], [inst])))
     S, dbu, stats, name = O.load_odb("x.odb")
     return stats
@@ -168,7 +174,7 @@ def wire_on(layer, r):
 
 
 def test_a_wire_that_lands_on_the_pin_reads_as_contact(monkeypatch):
-    c = scan(monkeypatch, wire_on("M5", PIN[1]))["macro_pin_contact"]
+    c = scan(monkeypatch, wire_on("M5", PLACED))["macro_pin_contact"]
     assert c["checked"] == 1 and c["open_no_contact"] == 0 and c["connected_pins"] == 1 and c["wired_nets"] == 1
 
 
@@ -181,26 +187,26 @@ def test_a_wire_far_from_the_pin_is_an_open(monkeypatch):
 
 def test_a_wire_on_the_wrong_layer_is_an_open(monkeypatch):
     """breaks if the layer match in the overlap test is dropped"""
-    c = scan(monkeypatch, wire_on("M6", PIN[1]))["macro_pin_contact"]
+    c = scan(monkeypatch, wire_on("M6", PLACED))["macro_pin_contact"]
     assert c["open_no_contact"] == 1
 
 
 def test_a_wire_next_to_the_pin_but_not_touching_is_an_open(monkeypatch):
     """breaks if the rectangle overlap test is replaced by `True`: right layer, 1 nm clear of the stub"""
-    x0, y0, x1, y1 = PIN[1]
+    x0, y0, x1, y1 = PLACED
     c = scan(monkeypatch, wire_on("M5", (x1 + 1, y0, x1 + 100, y1)))["macro_pin_contact"]
     assert c["open_no_contact"] == 1
 
 
 def test_a_wire_abutting_the_pin_counts_as_contact(monkeypatch):
     """zero-gap abutment is contact (<=, not <): pins the boundary of the overlap test"""
-    x0, y0, x1, y1 = PIN[1]
+    x0, y0, x1, y1 = PLACED
     c = scan(monkeypatch, wire_on("M5", (x1, y0, x1 + 100, y1)))["macro_pin_contact"]
     assert c["open_no_contact"] == 0
 
 
 def test_a_wire_abutting_the_pin_from_the_left_counts_as_contact(monkeypatch):
-    x0, y0, x1, y1 = PIN[1]
+    x0, y0, x1, y1 = PLACED
     c = scan(monkeypatch, wire_on("M5", (x0 - 100, y0, x0, y1)))["macro_pin_contact"]
     assert c["open_no_contact"] == 0
     assert scan(monkeypatch, wire_on("M5", (x0 - 100, y0, x0 - 1, y1)))["macro_pin_contact"]["open_no_contact"] == 1
@@ -211,14 +217,22 @@ def test_a_wire_abutting_the_pin_from_the_left_counts_as_contact(monkeypatch):
 
 
 def test_a_via_whose_cut_lands_on_the_pin_is_contact(monkeypatch):
-    """the via branch of put(): the via is expanded through via_boxes and each layer box tested"""
-    x0, y0, x1, y1 = PIN[1]
-    via = _Rect(None, (x0, y0, x0 + 48, y0 + 48), via=_Via("VIA56"))
-    via.layer = None
-    c = scan(monkeypatch, [via])["macro_pin_contact"]
-    assert c["open_no_contact"] == 0
-    far = _Rect(None, (OFF[0], OFF[1], OFF[0] + 48, OFF[1] + 48), via=_Via("VIA56"))
-    assert scan(monkeypatch, [far])["macro_pin_contact"]["open_no_contact"] == 1
+    """the via branch of put(): the via is expanded through via_boxes, whose boxes are taken relative to the via's lower-left
+    corner (990, 1990), then placed at the shape's own corner.  The cut is 48 x 48 nm and the pin 48 x 48: only the exact offsets
+    (10, 10) land on it.  Breaks if the x or the y subtraction, the placement, or the layer of the via box is wrong."""
+    pin = ("M5", (50000, 50000, 50048, 50048))
+    via = lambda x, y: _Rect(None, (x, y, x + 68, y + 68), via=_Via("VIA56"))        # noqa: E731
+    def run(v):
+        geo = [_Rect(*pin)]
+        master = _Master("MAC", True, [_MTerm("clk", "SIGNAL", geo)])
+        net = _Net("clk_tree", [v])
+        monkeypatch.setitem(sys.modules, "odb", fake_odb(_Block([net], [_Inst("u", master, {"clk": net}, origin=(0, 0))])))
+        return O.load_odb("x.odb")[2]["macro_pin_contact"]["open_no_contact"]
+    assert run(via(49990, 49990)) == 0               # M5 cut at (50000, 50000)..(50048, 50048): on the pin
+    assert run(via(49990 + 5, 49990)) == 0           # still overlaps by 43 nm
+    assert run(via(49990, 49990 + 60)) == 1          # the y offset moved it off the pin
+    assert run(via(49990 + 60, 49990)) == 1          # the x offset moved it off the pin
+    assert run(via(49990 + 1000, 49990 + 2000)) == 1  # the raw, un-subtracted box position is not where the cut is
 
 
 def test_any_rect_of_a_terminal_touching_is_contact(monkeypatch):
@@ -226,7 +240,7 @@ def test_any_rect_of_a_terminal_touching_is_contact(monkeypatch):
     geo = [_Rect("M5", PIN[1]), _Rect("M5", (50000, 50000, 50048, 50480))]
     clk = _MTerm("clk", "SIGNAL", geo)
     master = _Master("MAC", True, [clk])
-    net = _Net("clk_tree", wire_on("M5", PIN[1]))
+    net = _Net("clk_tree", wire_on("M5", PLACED))
     monkeypatch.setitem(sys.modules, "odb", fake_odb(_Block([net], [_Inst("u", master, {"clk": net})])))
     c = O.load_odb("x.odb")[2]["macro_pin_contact"]
     assert c["checked"] == 1 and c["open_no_contact"] == 0        # one terminal, several rects: any rect touching is contact
@@ -261,6 +275,108 @@ def test_the_limit_is_carried_in_the_result(monkeypatch):
     assert c["limit"] == O.CONTACT_LIMIT and "ABUTTED" in O.CONTACT_LIMIT
 
 
+# ------------------------------------------------------------------------------------------------ placement: orientation and origin
+PIN2 = ("M5", (15108, 10000, 15156, 10480))          # asymmetric in x and y inside the 30240 x 60480 master
+# where PIN2 lands on an instance at ORIGIN (100000, 200000) for each orientation, computed by hand from the LEF orientation rules
+# (x, y are master-frame; w = 30240, h = 60480), NOT by calling place_rect
+PLACED_BY_ORIENT = {
+    "R0": (115108, 210000, 115156, 210480),
+    "R180": (115084, 250000, 115132, 250480),
+    "MX": (115108, 250000, 115156, 250480),
+    "MY": (115084, 210000, 115132, 210480),
+    "R90": (150000, 215108, 150480, 215156),
+    "R270": (110000, 215084, 110480, 215132),
+    "MXR90": (110000, 215108, 110480, 215156),
+    "MYR90": (150000, 215084, 150480, 215132),
+}
+
+
+@pytest.mark.parametrize("orient", sorted(PLACED_BY_ORIENT))
+def test_the_pin_is_placed_by_the_instance_origin_and_orientation(monkeypatch, orient):
+    """breaks if place_rect drops the origin, or gets any one orientation's transform wrong: the wire sits exactly on the placed
+    pin of THIS orientation and must read as contact, while the same wire on another orientation's pin must read as open"""
+    here = PLACED_BY_ORIENT[orient]
+    c = scan(monkeypatch, wire_on("M5", here), signal_pins=(PIN2,), orient=orient)["macro_pin_contact"]
+    assert c["open_no_contact"] == 0 and c["checked"] == 1
+    for other, rect in PLACED_BY_ORIENT.items():
+        if not (rect[0] <= here[2] and here[0] <= rect[2] and rect[1] <= here[3] and here[1] <= rect[3]):     # a rect that does not touch this pin
+            assert scan(monkeypatch, wire_on("M5", rect), signal_pins=(PIN2,), orient=orient)["macro_pin_contact"]["open_no_contact"] == 1, (orient, other)
+
+
+# ------------------------------------------------------------------------------------------------ abutment: the report-only class
+def two_macros(monkeypatch, gap, wire):
+    """macros A and B, the same master, side by side: B's pin starts `gap` nm right of the end of A's pin (0 = abutting).  Both are
+    connected to net clk_tree.  A third macro C, far away, is connected to the same net; `wire` is where the routed wire is."""
+    pinA = ("M5", (30000, 30000, 30048, 30480))
+    master = _Master("MAC", True, [_MTerm("clk", "SIGNAL", [_Rect(*pinA)])])
+    net = _Net("clk_tree", wire)
+    a = _Inst("u_a", master, {"clk": net}, origin=(0, 0))
+    b = _Inst("u_b", master, {"clk": net}, origin=(48 + gap, 0))
+    c = _Inst("u_c", master, {"clk": net}, origin=(500000, 0))
+    monkeypatch.setitem(sys.modules, "odb", fake_odb(_Block([net], [a, b, c])))
+    return O.load_odb("x.odb")[2]
+
+
+C_PIN = (530000, 30000, 530048, 30480)               # macro C's pin, where the wire lands
+
+
+def test_two_macros_whose_pins_abut_are_not_an_open_on_a_net_wired_to_a_third(monkeypatch):
+    """the re-review's case: A and B abut on net clk_tree, the wire reaches only C.  Before: open_no_contact 2 and a FAIL."""
+    c = two_macros(monkeypatch, 0, wire_on("M5", C_PIN))["macro_pin_contact"]
+    assert c["open_no_contact"] == 0 and c["abutted_unjudged"] == 2 and c["checked"] == 1      # C judged and touched; A, B reported only
+
+
+def test_macros_whose_pins_do_not_touch_are_still_an_open(monkeypatch):
+    """1 nm apart is not abutment: A and B are opens again.  Breaks if the overlap test in mark_abutted is loosened"""
+    c = two_macros(monkeypatch, 1, wire_on("M5", C_PIN))["macro_pin_contact"]
+    assert c["open_no_contact"] == 2 and c["abutted_unjudged"] == 0
+
+
+def test_abutment_on_another_layer_is_not_abutment(monkeypatch):
+    """pin metal on M5 against pin metal on M6 is not contact in this check: the layer is part of the key"""
+    pinA, pinB = ("M5", (30000, 30000, 30048, 30480)), ("M6", (30048, 30000, 30096, 30480))
+    ma = _Master("MA", True, [_MTerm("clk", "SIGNAL", [_Rect(*pinA)])])
+    mb = _Master("MB", True, [_MTerm("clk", "SIGNAL", [_Rect(*pinB)])])
+    net = _Net("clk_tree", wire_on("M5", (900000, 900000, 900100, 900100)))
+    insts = [_Inst("u_a", ma, {"clk": net}, origin=(0, 0)), _Inst("u_b", mb, {"clk": net}, origin=(0, 0))]
+    monkeypatch.setitem(sys.modules, "odb", fake_odb(_Block([net], insts)))
+    c = O.load_odb("x.odb")[2]["macro_pin_contact"]
+    assert c["open_no_contact"] == 2 and c["abutted_unjudged"] == 0
+
+
+def test_two_pins_of_one_instance_are_not_abutment(monkeypatch):
+    """a macro's own two terminals on the same net are not joined to another macro"""
+    geo1, geo2 = [_Rect("M5", (30000, 30000, 30048, 30480))], [_Rect("M5", (30048, 30000, 30096, 30480))]
+    master = _Master("MAC", True, [_MTerm("clk", "SIGNAL", geo1), _MTerm("clk2", "SIGNAL", geo2)])
+    net = _Net("clk_tree", wire_on("M5", (900000, 900000, 900100, 900100)))
+    monkeypatch.setitem(sys.modules, "odb", fake_odb(_Block([net], [_Inst("u", master, {"clk": net, "clk2": net}, origin=(0, 0))])))
+    c = O.load_odb("x.odb")[2]["macro_pin_contact"]
+    assert c["open_no_contact"] == 2 and c["abutted_unjudged"] == 0
+
+
+def test_a_wire_that_reaches_an_abutted_pin_is_contact_not_unjudged(monkeypatch):
+    """an abutted pin the wire also reaches is judged (hit), not hidden in the report-only count"""
+    c = two_macros(monkeypatch, 0, wire_on("M5", (30000, 30000, 30047, 30480)) + wire_on("M5", C_PIN))["macro_pin_contact"]
+    assert c["open_no_contact"] == 0 and c["abutted_unjudged"] == 1 and c["checked"] == 2
+
+
+def test_the_judge_counts_abutted_pins_and_never_fails_them():
+    p = dict(inst="a", pin="clk", rects=[PIN], hit=False, abutted=True)
+    v = O.judge_contacts({"n": [p, dict(p, inst="b", abutted=False)]}, {"n"})
+    assert v["abutted_unjudged"] == 1 and v["open_no_contact"] == 1 and v["checked"] == 1 and v["first"][0]["inst"] == "b"
+
+
+def test_main_reports_the_abutted_class_and_does_not_fail_on_it(monkeypatch, tmp_path, capsys):
+    stats = two_macros(monkeypatch, 0, wire_on("M5", C_PIN))
+    S = O.Shapes()
+    S.add("M5", 0, 0, 100, 100, S.owner("n"))
+    stats.update(nets=10, wired=10)
+    monkeypatch.setattr(O, "load_odb", lambda *a, **k: (S, 1000, stats, "blk"))
+    rc = O.main([str(tmp_path / "x.odb"), "--out", str(tmp_path / "o.json"), "--fail-exit"])
+    out = capsys.readouterr().out
+    assert rc == 0 and "ABUTTED-UNJUDGED blk: 2" in out and "REPORT-ONLY" in out
+
+
 # ------------------------------------------------------------------------------------------------ main(): the exit code
 def _main(monkeypatch, tmp_path, wire, *flags):
     stats = scan(monkeypatch, wire)
@@ -284,7 +400,7 @@ def test_main_exits_0_without_fail_exit_but_still_says_so(monkeypatch, tmp_path,
 
 
 def test_main_exits_0_when_the_wire_reaches_the_pin(monkeypatch, tmp_path, capsys):
-    rc = _main(monkeypatch, tmp_path, wire_on("M5", PIN[1]), "--fail-exit")
+    rc = _main(monkeypatch, tmp_path, wire_on("M5", PLACED), "--fail-exit")
     assert rc == 0 and "NO-CONTACT" not in capsys.readouterr().out
 
 
@@ -301,7 +417,7 @@ def stats_with(noc):
 def test_a_contact_open_turns_the_record_verdict_to_fail():
     """breaks if the `noc and "macro_pin: ..."` term is dropped from short_scan_result"""
     r = SO.short_scan_result(stats_with(2), 0, odb_sha256="ab" * 32)
-    assert r["verdict"] == "FAIL" and "macro_pin: 2 routed connection(s) have no wire" in r["reason"] and "abutted" in r["reason"]
+    assert r["verdict"] == "FAIL" and "macro_pin: 2 routed connection(s) have no wire" in r["reason"] and "abutted pins are report-only" in r["reason"]
     assert r["macro_pin_contact"]["open_no_contact"] == 2
 
 
@@ -322,7 +438,7 @@ def _cached(tmp_path, contact):
     odb.write_bytes(b"routed")
     sha = SO._sha_file(odb)
     (tmp_path / "stage1").mkdir(exist_ok=True)
-    ss = dict(verdict="PASS", shorts=0, odb_sha256=sha, macro_pin_landing=dict(rule=2))
+    ss = dict(verdict="PASS", shorts=0, odb_sha256=sha, macro_pin_landing=dict(rule=2), scanner_version=SO.SHORT_SCAN_SCANNER_VERSION)
     if contact is not None:
         ss["macro_pin_contact"] = contact
     (tmp_path / "stage1" / "signoff.json").write_text(json.dumps(dict(inputs=dict(odb_sha256=sha), checks=dict(short_scan=ss))))
