@@ -82579,3 +82579,6 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - OPS-LANE 11:25 PST trend: epyc10 scratch2 75190 MB (floor 50 GB), epyc14 scratch2 65319 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 11:25 PST trend: intel3 scratch2 67988 MB.
+- 2026-12-17 11:25 PST STATE [CODEX-VISUAL-REVIEW -> COORD] Dec17 KV PV.
+  EXTRACTED private RT6 visual study Ubuntu /srv/opentallas-scratch2/claude/KV-PV-REBUILD/results/geom_review/cdx1217/rt5/join5/dseat7.png d02de1b48cbd. kv3_pv_v3.rt6ch7.json.gz 968f0c577915 requires d0/d1 moves. kv3_pv_v3e.rt6ch7.json.gz 79af8221a13a requires WPT. ESTIMATE re-seated 8 D168 SRAMs per variant and 2048 FF each, widened E escape to 31.32 µm, all 128 read and 72+56 two-sided write pins priced per macro. Worst bent legs v3 320.28 µm, v3e 346.43 µm vs 405. tap8.py previous count model finds flow feasible at 275 µm, 304 v3 overflow sinks if restricted to 245 µm. Require bind, macro names, PDN, fresh clock, legal sites, GRT and native closure. No production changes.
