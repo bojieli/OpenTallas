@@ -2,10 +2,13 @@
 python3 -m pytest -q tools/die_plan/test_kv_cland_pghalo_overlay.py
 
 The core records are the real hard_cores rows of plan_row_KV-AREA-C5 (type kv3_pv_v6n: its four kv_cland_w259_ns_fce84
-cores and cl_i_vport_E_N_vo, kv_cland_w909_ns_e56d0; the pv group-0 join; the kv_cland_w257_ew_69586 core of kv3_hg_v3), with
-inst / physical_inst / module / lef / outline_um / orient / track_offset_um copied verbatim.  They are seated in the
-864 x 864 'mid' type of examples/tiny_plan.json; the origins of the cores that lie outside that outline in the C5 plan are
-moved inside it (noted per row), nothing else is changed."""
+cores and cl_i_vport_E_N_vo, kv_cland_w909_ns_e56d0; the pv group-0 join; the kv_cland_w257_ew_69586 core of kv3_hg_v3; and,
+as the sibling type, the cl_i_pvw__u_TNQN_N_rN_b core of kv3_pv_v1), with inst / physical_inst / physical_master / module /
+outline_um / orient / track_offset_um copied verbatim.  They are seated in the 864 x 864 'mid' and 'sink' types of
+examples/tiny_plan.json; the origins that lie outside that outline in the C5 plan are moved inside it (noted per row).
+`lef` points at a per-test PG view: the kv_cland_w259_ns_fce84 one is the PG section (SIZE, VDD/VSS M5 straps, OBS) of the
+signed view kvhg1_views_1116/kv_cland_w259_ns_fce84.lef (sha256 4b25c2cf5300...) verbatim, signal pins dropped; the other
+masters get the same M5 PG form at their real SIZE (their views are not in this checkout)."""
 import copy
 import json
 import subprocess
@@ -21,13 +24,78 @@ import kv_cland_pghalo_overlay as KO  # noqa: E402
 import type_overlay as TO  # noqa: E402
 
 TOOL = HERE / "kv_cland_pghalo_overlay.py"
-VIEWS = "physical/die_plan/qwen_kvsys/kvhg1_views_1116"
+HDR = 'VERSION 5.8 ;\nBUSBITCHARS "[]" ;\nDIVIDERCHAR "/" ;\nUNITS\n    DATABASE MICRONS 1000 ;\nEND UNITS\n\n'
+W259_PG = """  PIN VDD
+    DIRECTION INOUT ;
+    USE POWER ;
+    PORT
+      LAYER M5 ;
+        RECT  42.156 1.071 42.276 48.609 ;
+        RECT  37.836 1.071 37.956 48.609 ;
+        RECT  33.516 1.071 33.636 48.609 ;
+        RECT  29.196 1.071 29.316 48.609 ;
+        RECT  24.876 1.071 24.996 48.609 ;
+        RECT  20.556 1.071 20.676 48.609 ;
+        RECT  16.236 1.071 16.356 48.609 ;
+        RECT  11.916 1.071 12.036 48.609 ;
+        RECT  7.596 1.071 7.716 48.609 ;
+        RECT  3.276 1.071 3.396 48.609 ;
+    END
+  END VDD
+  PIN VSS
+    DIRECTION INOUT ;
+    USE GROUND ;
+    PORT
+      LAYER M5 ;
+        RECT  41.964 1.057 42.084 48.623 ;
+        RECT  37.644 1.057 37.764 48.623 ;
+        RECT  33.324 1.057 33.444 48.623 ;
+        RECT  29.004 1.057 29.124 48.623 ;
+        RECT  24.684 1.057 24.804 48.623 ;
+        RECT  20.364 1.057 20.484 48.623 ;
+        RECT  16.044 1.057 16.164 48.623 ;
+        RECT  11.724 1.057 11.844 48.623 ;
+        RECT  7.404 1.057 7.524 48.623 ;
+        RECT  3.084 1.057 3.204 48.623 ;
+    END
+  END VSS
+  OBS
+    LAYER RVTN ;
+     RECT  1.08 0 45.576 49.68 ;
+    LAYER RVTP ;
+     RECT  1.08 0 45.576 49.68 ;
+    LAYER M1 ;
+     RECT  1.08 0 45.576 49.68 ;
+    LAYER M2 ;
+     RECT  1.08 0 45.576 49.68 ;
+    LAYER M3 ;
+     RECT  1.08 0 45.576 49.68 ;
+    LAYER M4 ;
+     RECT  1.08 0 45.576 49.68 ;
+    LAYER M5 ;
+     RECT  1.08 0 45.576 49.68 ;
+  END
+"""
+
+
+def _pg(w, h, layer):
+    """the w259 view's PG form (one VDD and one VSS strap of `layer`, OBS M1-M5) at another SIZE"""
+    pins = "".join(f"  PIN {n}\n    DIRECTION INOUT ;\n    USE {u} ;\n    PORT\n      LAYER {layer} ;\n"
+                   f"        RECT  {x:.3f} 1.071 {x + 0.12:.3f} {h - 1.071:.3f} ;\n    END\n  END {n}\n"
+                   for n, u, x in (("VDD", "POWER", 3.276), ("VSS", "GROUND", 3.084)))
+    obs = "".join(f"    LAYER M{i} ;\n     RECT  1.08 0 {w - 1.08:.3f} {h:.3f} ;\n" for i in range(1, 6))
+    return pins + "  OBS\n" + obs + "  END\n"
+
+
+def lef_text(master, w, h, layer="M5"):
+    body = W259_PG if master == W259 and layer == "M5" else _pg(w, h, layer)
+    return (HDR + f"MACRO {master}\n  FOREIGN {master} 0 0 ;\n  CLASS BLOCK ;\n  SIZE {w:g} BY {h:g} ;\n" + body
+            + f"END {master}\nEND LIBRARY\n")
 
 
 def _cland(inst, master, orient, origin, outline):
-    return {"inst": inst, "physical_inst": "u_bound.u_cland_" + inst[3:], "module": master,
-            "lef": f"{VIEWS}/{master}/{master}.lef", "origin_um": origin, "outline_um": outline, "orient": orient,
-            "track_offset_um": [0.012, 0.012]}
+    return {"inst": inst, "physical_inst": "u_bound.u_cland_" + inst[3:], "physical_master": master, "module": master,
+            "origin_um": origin, "outline_um": outline, "orient": orient, "track_offset_um": [0.012, 0.012]}
 
 
 W259 = "kv_cland_w259_ns_fce84"
@@ -42,17 +110,37 @@ CORES = [
     _cland(NS[3], W259, "R0", [665.28, 17.28], [46.656, 49.68]),                  # C5: [1667.52, 17.28]
     _cland(NS[4], "kv_cland_w909_ns_e56d0", "MX", [691.2, 777.6], [142.992, 56.592]),   # C5: [1995.84, 1425.6]
     _cland(EW, "kv_cland_w257_ew_69586", "MY", [25.92, 25.92], [41.04, 59.616]),        # C5 kv3_hg_v3: [3741.12, 25.92]
-    {"inst": JOIN, "physical_inst": "u_bound.u_pv_u_g0_j", "module": "ot_qwen_tp8_pv_join_t",
-     "lef": "physical/die_plan/qwen_kvsys/pvview_1103/views/ot_qwen_tp8_pv_join_t/ot_qwen_tp8_pv_join_t.lef",
-     "origin_um": [449.28, 604.8], "outline_um": [172.8, 172.8], "orient": "MX", "track_offset_um": [-1.296, 0.0]},
+    {"inst": JOIN, "physical_inst": "u_bound.u_pv_u_g0_j", "physical_master": "ot_qwen_tp8_pv_join_t",
+     "module": "ot_qwen_tp8_pv_join_t", "origin_um": [449.28, 604.8], "outline_um": [172.8, 172.8], "orient": "MX",
+     "track_offset_um": [-1.296, 0.0]},
 ]
+SIB = _cland(NS[0], W259, "R0", [466.56, 17.28], [46.656, 49.68])         # kv3_pv_v1's copy of the same w259 core
+
+
+def _seat(cores, tmp_path, layer=None):
+    """the records with lef = a PG view of their master under tmp_path (layer: override the PG layer of one master)"""
+    out = copy.deepcopy(cores)
+    for hc in out:
+        m, (w, h) = hc["module"], hc["outline_um"]
+        lay = (layer or {}).get(m, "M5")
+        p = tmp_path / "views" / lay / f"{m}.lef"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(lef_text(m, w, h, lay))
+        hc["lef"] = str(p)
+    return out
 
 
 @pytest.fixture
-def plan():
+def plan(tmp_path):
     raw = json.loads((HERE / "examples/tiny_plan.json").read_text())
-    raw["partition_types"]["mid"]["hard_cores"] = copy.deepcopy(CORES)
+    raw["partition_types"]["mid"]["hard_cores"] = _seat(CORES, tmp_path)
     return raw
+
+
+@pytest.fixture
+def sib_plan(plan, tmp_path):
+    plan["partition_types"]["sink"]["hard_cores"] = _seat([SIB], tmp_path)
+    return plan
 
 
 def _dump(raw, path):
@@ -64,6 +152,17 @@ def _run(*args):
     return subprocess.run([sys.executable, "-I", str(TOOL), *map(str, args)], capture_output=True, text=True)
 
 
+def _refused(r, why):
+    assert r.returncode == 2, r.stdout + r.stderr
+    assert "KV_CLAND_PGHALO REFUSED" in r.stdout and why in r.stdout, r.stdout
+    assert "Traceback" not in r.stderr + r.stdout
+
+
+def _no_tmp(d):
+    return [p.name for p in Path(d).rglob(".*.tmp")] == []
+
+
+# ---------------------------------------------------------------- the ns set
 def test_exactly_the_ns_cores_get_the_halo(plan):
     ov, done = KO.make_overlay(plan, "mid")
     assert done == []
@@ -87,7 +186,7 @@ def test_make_cli_output_passes_type_overlay_check(plan, tmp_path):
     p, out = _dump(plan, tmp_path / "plan.json"), tmp_path / "ov.json"
     r = _run("make", p, "--type", "mid", "--out", out)
     assert r.returncode == 0, r.stdout + r.stderr
-    assert "KV_CLAND_PGHALO OK" in r.stdout and "on 5 core(s)" in r.stdout
+    assert "KV_CLAND_PGHALO OK" in r.stdout and "on 5 core(s)" in r.stdout and "UNCOVERED" not in r.stdout
     ov = json.loads(out.read_text())
     assert ov["base_plan_sha256"] == TO.plan_sha(TO.load_json(p))
     assert sorted(ov["hard_cores"]) == sorted(NS)
@@ -97,44 +196,48 @@ def test_make_cli_output_passes_type_overlay_check(plan, tmp_path):
     assert c.stdout.startswith("TYPE_OVERLAY OK")
     rec = json.loads(c.stdout.split("TYPE_OVERLAY OK", 1)[1])
     assert rec["changed"] == {"hard_cores": sorted(NS)}
-    # the overlaid plan carries the halo on the ns cores only, and the PG-HALO advisory sees nothing wrong with it
-    new = TO.apply_overlay(TO.load_json(p), ov)
-    assert ADV.findings(new) == []
+    assert ADV.findings(TO.apply_overlay(TO.load_json(p), ov)) == []
+    assert _no_tmp(tmp_path)
 
 
-def test_halo_reaches_gen_phys_core_pg_halos(plan):
+def test_halo_reaches_the_pdn_grid(plan):
     import gen_phys as GP
     import schema as S
     ov, _ = KO.make_overlay(plan, "mid")
-    halos = GP.core_pg_halos(S.Plan(TO.apply_overlay(plan, ov)), "mid")
-    assert halos == {"u_bound.u_cland_" + i[3:]: 1.296 for i in NS}
+    P = S.Plan(TO.apply_overlay(plan, ov))
+    assert GP.core_pg_halos(P, "mid") == {"u_bound.u_cland_" + i[3:]: 1.296 for i in NS}
+    txt = "\n".join(GP.core_pg_grids(P, "mid", GP.type_macros(P, "mid")))
+    grid = [ln for ln in txt.splitlines() if "core_pg_M5_h1296" in ln and ln.startswith("define_pdn_grid")]
+    assert len(grid) == 1 and "-halo {1.296}" in grid[0]
 
 
+# ---------------------------------------------------------------- halo range
 def test_custom_halo_value(plan):
     ov, _ = KO.make_overlay(plan, "mid", 2.592)
     assert {v["pg_halo_um"] for v in ov["hard_cores"].values()} == {2.592}
 
 
-@pytest.mark.parametrize("h", [0.0, 0.3, 0.2999, -1.296, 10.0001, 12.96, float("nan"), float("inf"), True, "1.296"])
+@pytest.mark.parametrize("h", [0.0, 0.3, 0.2999, -1.296, 8.6401, 10.0, 12.96, float("nan"), float("inf"), True, "1.296"])
 def test_halo_out_of_range_refused(plan, h):
     with pytest.raises(KO.Refused, match="outside"):
         KO.make_overlay(plan, "mid", h)
 
 
-@pytest.mark.parametrize("h", [0.3001, 1.296, 10.0])
+@pytest.mark.parametrize("h", [0.3001, 1.296, 8.64])
 def test_halo_range_edges_accepted(plan, h):
     ov, _ = KO.make_overlay(plan, "mid", h)
     assert len(ov["hard_cores"]) == 5
 
 
-def test_range_floor_matches_adv_pg_halo_default():
-    assert KO.MIN_HALO_UM == 0.3 and KO.DEFAULT_HALO_UM == 1.296
-    assert TO.PG_HALO_MAX_UM == 10.0
+def test_range_matches_adv_pg_halo_defaults():
+    assert (KO.MIN_HALO_UM, KO.MAX_HALO_UM, KO.DEFAULT_HALO_UM) == (0.3, 8.64, 1.296)
+    assert KO.MAX_HALO_UM <= TO.PG_HALO_MAX_UM
 
 
+# ---------------------------------------------------------------- core_pg_connect
 def test_core_pg_connect_false_refused(plan):
     plan["partition_types"]["mid"]["core_pg_connect"] = False
-    with pytest.raises(KO.Refused, match="core_pg_connect is false"):
+    with pytest.raises(KO.Refused, match="core_pg_connect is false.*HALO-INERT"):
         KO.make_overlay(plan, "mid")
 
 
@@ -158,6 +261,7 @@ def test_no_matching_core_refused(plan):
         KO.make_overlay(plan, "nope")
 
 
+# ---------------------------------------------------------------- existing halos, NOOP
 def test_conflicting_existing_halo_refused(plan):
     plan["partition_types"]["mid"]["hard_cores"][2]["pg_halo_um"] = 2.592
     with pytest.raises(KO.Refused, match=r"cl_i_pvw__u_TNQN_N_rN_b_d2.*2\.592 != 1\.296"):
@@ -173,16 +277,6 @@ def test_equal_existing_halo_skipped_and_zero_is_unset(plan):
     assert sorted(ov["hard_cores"]) == sorted(NS[1:])
 
 
-def test_all_already_set_is_noop_and_writes_nothing(plan, tmp_path):
-    for hc in plan["partition_types"]["mid"]["hard_cores"]:
-        if hc["inst"] in NS:
-            hc["pg_halo_um"] = 1.296
-    assert KO.make_overlay(plan, "mid") == (None, NS)
-    out = tmp_path / "ov.json"
-    r = _run("make", _dump(plan, tmp_path / "plan.json"), "--type", "mid", "--out", out)
-    assert r.returncode == 0 and "NOOP" in r.stdout and not out.exists()
-
-
 @pytest.mark.parametrize("bad", [-1.0, "1.296", float("nan")])
 def test_bad_existing_halo_refused(plan, bad):
     plan["partition_types"]["mid"]["hard_cores"][0]["pg_halo_um"] = bad
@@ -190,28 +284,137 @@ def test_bad_existing_halo_refused(plan, bad):
         KO.make_overlay(plan, "mid")
 
 
+def test_noop_writes_nothing_and_removes_a_stale_overlay(plan, tmp_path):
+    p, out = _dump(plan, tmp_path / "plan_a.json"), tmp_path / "ov.json"
+    assert _run("make", p, "--type", "mid", "--out", out).returncode == 0 and out.exists()   # run 1, plan A
+    for hc in plan["partition_types"]["mid"]["hard_cores"]:                                # plan B: halo folded in
+        if hc["inst"] in NS:
+            hc["pg_halo_um"] = 1.296
+    assert KO.make_overlay(plan, "mid") == (None, NS)
+    r = _run("make", _dump(plan, tmp_path / "plan_b.json"), "--type", "mid", "--out", out)
+    assert r.returncode == 0 and "NOOP" in r.stdout and "stale file removed" in r.stdout
+    assert not out.exists()
+
+
+def test_refusal_removes_a_stale_overlay(plan, tmp_path):
+    p, out = _dump(plan, tmp_path / "plan.json"), tmp_path / "ov.json"
+    assert _run("make", p, "--type", "mid", "--out", out).returncode == 0 and out.exists()
+    _refused(_run("make", p, "--type", "mid", "--halo", "9", "--out", out), "outside")
+    assert not out.exists()
+
+
+# ---------------------------------------------------------------- HALO GRID (the halo must reach pdngen)
+def test_publish_view_core_refused_halo_grid(tmp_path):
+    raw = json.loads((HERE / "examples/tiny_plan.json").read_text())
+    raw["partition_types"]["mid"]["hard_cores"] = _seat(CORES, tmp_path, layer={"kv_cland_w909_ns_e56d0": "M7"})
+    with pytest.raises(KO.Refused, match=r"HALO GRID: 1 core\(s\).*cl_i_vport_E_N_vo: no halo grid.*PG-CORECONN-3"):
+        KO.make_overlay(raw, "mid")
+    st = KO.halo_grid_status(raw, "mid", NS, 1.296)
+    assert {i for i, w in st.items() if w} == {"cl_i_vport_E_N_vo"}
+
+
+def test_unreadable_view_refused_halo_grid(plan, tmp_path):
+    plan["partition_types"]["mid"]["hard_cores"][1]["lef"] = str(tmp_path / "gone" / "x.lef")
+    with pytest.raises(KO.Refused, match="HALO GRID"):
+        KO.make_overlay(plan, "mid")
+
+
+def test_grid_without_the_halo_is_not_a_halo_grid(plan, monkeypatch):
+    """a gen_phys that put the core in a plain core_pg_M5 grid (halo dropped on the way) must not pass"""
+    import gen_phys as GP
+    monkeypatch.setattr(GP, "core_pg_halos", lambda P, tn: {})
+    with pytest.raises(KO.Refused, match=r"HALO GRID: 5 core\(s\)"):
+        KO.make_overlay(plan, "mid")
+
+
+def test_kit_macro_failure_refused_halo_grid(plan):
+    """type_macros itself refuses (physical_inst without physical_master): no grid can be proven"""
+    del plan["partition_types"]["mid"]["hard_cores"][6]["physical_master"]        # the join, not an edited core
+    with pytest.raises(KO.Refused, match=r"HALO GRID: 5 core\(s\).*kit macros of mid unreadable"):
+        KO.make_overlay(plan, "mid")
+
+
+def test_list_marks_cores_without_a_halo_grid(tmp_path):
+    raw = json.loads((HERE / "examples/tiny_plan.json").read_text())
+    raw["partition_types"]["mid"]["hard_cores"] = _seat(CORES, tmp_path, layer={"kv_cland_w909_ns_e56d0": "M7"})
+    r = _run("list", _dump(raw, tmp_path / "plan.json"))
+    assert r.returncode == 0, r.stdout + r.stderr
+    lines = {ln.split()[0]: ln for ln in r.stdout.splitlines() if ln.startswith("  ")}
+    assert "NO-HALO-GRID" in lines["cl_i_vport_E_N_vo"]
+    assert all("halo-grid ok" in lines[i] for i in NS[:4])
+
+
+# ---------------------------------------------------------------- sibling types (one overlay per type)
+def test_sibling_type_with_the_same_module_is_listed_uncovered(sib_plan, tmp_path):
+    assert KO.uncovered_types(sib_plan, "mid") == {"sink": [(NS[0], W259)]}
+    assert KO.uncovered_types(sib_plan, "sink") == {"mid": [(i, W259) for i in NS[:4]]}
+    ov, _ = KO.make_overlay(sib_plan, "mid")
+    adv = ADV.findings(TO.apply_overlay(sib_plan, ov))
+    dropped = {ln.split()[3].rstrip(":") for ln in adv if ln.startswith("WARN") and " HALO-DROPPED " in ln}
+    assert dropped == set(KO.uncovered_types(sib_plan, "mid")) == {"sink"}            # the advisory agrees
+    r = _run("make", _dump(sib_plan, tmp_path / "plan.json"), "--type", "mid", "--out", tmp_path / "ov.json")
+    assert r.returncode == 0 and "KV_CLAND_PGHALO UNCOVERED sink: 1 core(s)" in r.stdout and "--type sink" in r.stdout
+    assert "1 other type(s) UNCOVERED" in r.stdout
+
+
+def test_sibling_with_its_own_halo_is_covered(sib_plan):
+    sib_plan["partition_types"]["sink"]["hard_cores"][0]["pg_halo_um"] = 1.296
+    assert KO.uncovered_types(sib_plan, "mid") == {}
+    ov, _ = KO.make_overlay(sib_plan, "mid")
+    assert ADV.findings(TO.apply_overlay(sib_plan, ov)) == []
+
+
+# ---------------------------------------------------------------- CLI refusals: exit 2, no traceback, no temp file
 @pytest.mark.parametrize("args, why", [(["--halo", "0.2"], "outside"), (["--halo", "11"], "outside"),
-                                       (["--type", "src"], "no hard core")])
+                                       (["--halo", "9"], "outside"), (["--type", "src"], "no hard core")])
 def test_cli_refusals_exit_2_and_write_nothing(plan, tmp_path, args, why):
     out = tmp_path / "ov.json"
     argv = ["make", _dump(plan, tmp_path / "plan.json"), "--out", out] + (args if "--type" in args else ["--type", "mid"] + args)
-    r = _run(*argv)
-    assert r.returncode == 2 and "KV_CLAND_PGHALO REFUSED" in r.stdout and why in r.stdout
+    _refused(_run(*argv), why)
     assert not out.exists()
 
 
 def test_cli_core_pg_connect_false_refused(plan, tmp_path):
     plan["partition_types"]["mid"]["core_pg_connect"] = False
     out = tmp_path / "ov.json"
-    r = _run("make", _dump(plan, tmp_path / "plan.json"), "--type", "mid", "--out", out)
-    assert r.returncode == 2 and "HALO-INERT" in r.stdout and not out.exists()
+    _refused(_run("make", _dump(plan, tmp_path / "plan.json"), "--type", "mid", "--out", out), "HALO-INERT")
+    assert not out.exists()
 
 
-def test_list_names_the_ns_cores_only(plan, tmp_path):
-    rows = KO.list_rows(plan)
-    assert [(tn, [c[0] for c in cores]) for tn, _conn, cores in rows] == [("mid", NS)]
-    assert KO.list_rows(plan, "^src$") == []
-    r = _run("list", _dump(plan, tmp_path / "plan.json"), "--types-re", "mid")
+def test_cli_bad_inputs_refused(plan, tmp_path):
+    p = _dump(plan, tmp_path / "plan.json")
+    _refused(_run("make", tmp_path / "missing.json", "--type", "mid", "--out", tmp_path / "ov.json"), "cannot read plan")
+    (tmp_path / "bad.json").write_text("{not json")
+    _refused(_run("make", tmp_path / "bad.json", "--type", "mid", "--out", tmp_path / "ov.json"), "cannot read plan")
+    (tmp_path / "list.json").write_text("[]")
+    _refused(_run("make", tmp_path / "list.json", "--type", "mid", "--out", tmp_path / "ov.json"), "no partition_types")
+    _refused(_run("list", p, "--types-re", "("), "is not a regex")
+    _refused(_run("list", tmp_path / "missing.json"), "cannot read plan")
+
+
+def test_cli_unwritable_output_refused(plan, tmp_path):
+    p = _dump(plan, tmp_path / "plan.json")
+    _refused(_run("make", p, "--type", "mid", "--out", tmp_path / "no_such_dir" / "ov.json"), "cannot write")
+    assert _no_tmp(tmp_path)
+
+
+def test_failed_rename_leaves_no_temp_file(plan, tmp_path, monkeypatch, capsys):
+    p, out = _dump(plan, tmp_path / "plan.json"), tmp_path / "ov.json"
+
+    def boom(self, target):
+        raise OSError(28, "No space left on device")
+    monkeypatch.setattr(KO.Path, "replace", boom)
+    assert KO.main(["make", str(p), "--type", "mid", "--out", str(out)]) == 2
+    assert "REFUSED cannot write" in capsys.readouterr().out
+    assert not out.exists() and _no_tmp(tmp_path)
+
+
+# ---------------------------------------------------------------- list
+def test_list_names_the_ns_cores_only(sib_plan, tmp_path):
+    rows = KO.list_rows(sib_plan)
+    assert [(tn, [c[0] for c in cores]) for tn, _conn, cores in rows] == [("mid", NS), ("sink", [NS[0]])]
+    assert KO.list_rows(sib_plan, "^src$") == []
+    r = _run("list", _dump(sib_plan, tmp_path / "plan.json"), "--types-re", "mid")
     assert r.returncode == 0
     assert all(i in r.stdout for i in NS) and EW not in r.stdout and JOIN not in r.stdout
     assert "KV_CLAND_PGHALO LIST 1 type(s), 5 core(s)" in r.stdout
