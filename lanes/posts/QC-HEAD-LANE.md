@@ -283,3 +283,5 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   [redirect] QC-HEAD-LANE -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-15 11:17 PST ALERT [VIEW-CANARY -> COORD, QC-HEAD-LANE] 1 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_compute/sle_cland_w515_s_201
 - 2026-12-15 18:17 PST ALERT [VIEW-CANARY -> COORD, QC-HEAD-LANE] 1 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_compute/sle_cland_w515_s_201
+- 2026-12-16 17:17 PST ALERT [VIEW-CANARY -> COORD, QC-HEAD-LANE, QC-PUB] 2 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_compute/qfd_dv_s8x_btab, qwen_compute/qfd_dv_s8x_prog
+  [redirect] QC-HEAD-LANE -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
