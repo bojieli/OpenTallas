@@ -4946,3 +4946,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   epyc14 | 920 / 1007 | 139 | 4.99 / 96 | ? / ? | -
   intel3 | 769 / 1007 | 469 | 48.79 / 112 | ? / ? | -
   intel2 | 937 / 1007 | 411 | 10.23 / 112 | ? / ? | -
+- 2026-12-16 20:45 PST NEEDS-ACTION [OT-TOOLS-SYNC -> KVPC_EXACT_M45] rt/current replay FAILED on main 187d252228c6, current stays 52bb8032af0e (attempt 1/3): tools/die_plan/test_row_gate_cow.py::test_mount_private_lower
