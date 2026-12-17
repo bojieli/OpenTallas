@@ -507,3 +507,29 @@ All on epyc7. Launch tree: KV-HUBC/hubWi_qnorth2/rt_tools_launch/tree@2974fe01fe
 - **run-item launched:** intel2 unit runitem-kv3_hub_C-kvhubc-4320-i3-m9, 18:27 PST. intel3 at launch: 527 GB free, 844 GB MemAvailable, load 79/112.
   - Watcher: gen_lint, then config.mk MAX_ROUTING_LAYER = M9 with the stack13 files present, then io_pad_refclk[0] y.
 - The M8 run (runitem-kv3_hub_C-kvhubc-4320-e7) is untouched. I will tell COORD when this M9 arm has placed.
+- 12-16 18:52 PST **hub_C 4320 M9 arm (runitem-kv3_hub_C-kvhubc-4320-i3-m9, intel3) cleared gen_lint.** `GEN_LINT PASS issues 0`: bump_pin_at_macro=PASS, seat_miss=PASS, every other check PASS or NA. **Kit config.mk: MAX_ROUTING_LAYER = M9**, 7 stack13 files present. **io_pad_refclk[0] at (2386.8120, 929.3520)**, on the PLL refclk pin. Watcher armed for place; I report to COORD when it has placed so COORD can rule on the M8 unit runitem-kv3_hub_C-kvhubc-4320-e7.
+
+## 2026-12-16 18:55 PST KV-HUBC PRE-REGISTRATION (written before the results; judge the M9 arms against this)
+
+COORD ruling recorded: runitem-kv3_hub_C-kvhubc-4320-e7 (M8) is left alone and is **not evidence**. If it finishes it is recorded as "M8, uncounted, superseded by the M9 arm" and nothing more. Its overflow is not reported as a control or a result. The only counting hub routes are **runitem-kv3_hub_C-kvhubc-4320-i3-m9** and **runitem-kv3_hub_Wi-kvhubc-wq4-s13**.
+
+State at writing:
+- hub_C i3-m9: gen_lint PASS (18:52), now in preflight, not placed.
+- hub_Wi s13: placed, in CTS since 18:40; no GRT yet.
+
+**hub_C 4320 M9 arm** (plan d933236c, intel3):
+- H1. Place completes: 3_5 detail place, no DPL-00xx error.
+- H2. GRT completes layer assignment with no OT_GRT_OVERFLOW_ABORT. The **final layer overflow (GRT-0021 / final table Total) is < 1000**, so the FINAL_OVERFLOW gate passes.
+- H3. The old 2160 pocket does not return: no GRT hot box inside x 200-260, y 1480-1540 um. The 4320 plan re-seats rN_b_d2, rN_b_d3, ft28_i and ft29_i.
+  - If a residual hot spot exists, I expect it beside u_cland_i_pvw_N__u_TNQN_N_rN_b_d1 (207.37, 1563.85), the one pocket macro the 4320 plan keeps, above the qkd_ahub NW corner, at no more than a few hundred overflow.
+- H4. No DRT-0421 / DRT-0255 on io_pad_refclk[0] at detail route. The pin is at (2386.812, 929.352), on the PLL refclk pin.
+- Falsifiers:
+  - H2 fails if GRT aborts or the final overflow is >= 1000. Then I report the hot box, layer table and reclass, as a geometry problem the M9 stack does not cure.
+  - H3 fails if any hot box lands in the old pocket window.
+
+**hub_Wi wq4 M9 arm (s13)** (plan 73c3286d, epyc7):
+- W1. GRT completes layer assignment with no abort. **Final layer overflow <= 1254**, the R59 M9 kit on the pre-qnorth4 geometry. qnorth4 widened cdc_pc | core_queue 34.56 -> 60.48 um.
+- W2. The run-1 (M8) hot box (344,645)-(387,688), over core_prompt, falls well below its run-1 share (11%). Prompt blocks M1-M5, so M6-M9 are now free above it instead of M6-M8.
+- Falsifier: W1 fails if the final overflow is > 1254 or GRT aborts. That would mean qnorth4 plus the stable-tap legaliser made hub_Wi worse than R59's form.
+
+I will report, for each arm: the place result, the GRT-0021 line verbatim, the final table Total, the hot box with its share, and each hypothesis marked PASS or FAIL.
