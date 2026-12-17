@@ -80717,3 +80717,5 @@ LIMITS. If the source is missing or autocleaned to an empty Make dependency, a n
   epyc14 | 565 / 1007 | 103 | 97.68 / 96 | ? / ? | -
   intel3 | 391 / 1007 | 99 | 148.99 / 112 | ? / ? | -
   intel2 | 665 / 1007 | 364 | 42.66 / 112 | ? / ? | -
+- OPS-LANE 05:05 PST trend: epyc10 scratch2 143408 MB (floor 50 GB), epyc14 scratch2 106119 MB (floor 150 GB).
+- 2026-12-17 05:05 PST HOST-REPORT 2026-12-17 05:05 | tolera L44.17/112 units0 free365G | loved- L119.08/96 units26 free668G | outgoi L161.91/96 units40 free103G | renewe L36.19/96 units27 free46G | civil- L160.29/96 units40 free141G | mighty L106.53/96 units36 free400G | exact- L98.44/96 units16 free104G | helped L154.55/112 units29 free100G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
