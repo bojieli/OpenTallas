@@ -241,6 +241,8 @@ def test_the_receipt_reads_the_effective_signal_ceiling_from_config_mk(tmp_path)
     rec = S.write_ceiling_receipt(tmp_path, res, "unit")
     assert rec["effective_signal_max"] == "M7" and rec["pending_m9apply"] is True
     assert S.config_ceiling((tmp_path / "config.mk").read_text()) == dict(max_layer="M9", cons_signal_max="M7", effective="M7")
-    S.lift_cons_signal_max(tmp_path, "M9")
+    (tmp_path / "cons_kit.json").write_text(json.dumps({"signal_max_layer": {"signal_max": "M7"}}))
+    assert S.lift_cons_signal_max(tmp_path, "M9") is True
+    assert json.loads((tmp_path / "cons_kit.json").read_text())["signal_max_layer"] == {"signal_max": "M9", "lifted_from": "M7"}
     assert S.config_ceiling((tmp_path / "config.mk").read_text())["effective"] == "M9"
     assert S.lift_cons_signal_max(tmp_path, "M9") is False                         # nothing left to lift

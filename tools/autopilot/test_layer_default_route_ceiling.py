@@ -102,8 +102,10 @@ class _Stop(Exception):
     pass
 
 
-@pytest.mark.parametrize("goal,refused", [("route", True), ("grt", True), ("finish", True), ("cts", False)])
-def test_private_chain_refuses_a_routing_goal_on_a_low_kit(tmp_path, goal, refused):
+@pytest.mark.parametrize("goal,refused,env", [("route", True, {}), ("grt", True, {}), ("finish", True, {}), ("cts", False, {}),
+                                              ("route", False, {"OT_ALLOW_LOW_STACK": "1", "OT_ALLOW_LOW_STACK_REASON": "spec override"}),
+                                              ("route", True, {"OT_ALLOW_LOW_STACK_REASON": "no flag"})])
+def test_private_chain_refuses_a_routing_goal_on_a_low_kit(tmp_path, goal, refused, env):
     """KW.private_chain itself: the routing goals read the ceiling and fail the stage, cts does not"""
     k = kit(tmp_path, "export MAX_ROUTING_LAYER = M9\nexport OT_CONS_SIGNAL_MAX = M7\n", {"pending_m9apply": True})
     probe = {"exists": True, "config": True, "runner": "run_kit.sh", "routed": [], "signoff_dirs": [], "fail_marks": [], "signoff_goals": []}
@@ -114,7 +116,7 @@ def test_private_chain_refuses_a_routing_goal_on_a_low_kit(tmp_path, goal, refus
         failed.append((stage, txt))
         return 1
 
-    sp = {"hub": "intel2", "work": str(tmp_path / "work"), "gen_env": {}, "private": True}
+    sp = {"hub": "intel2", "work": str(tmp_path / "work"), "gen_env": env, "private": True}
     res = {"kit": f"intel1:{k}"}
     try:
         KW.private_chain(sp, res, tmp_path, goal, run, fail, set())
