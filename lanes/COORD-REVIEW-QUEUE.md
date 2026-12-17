@@ -193776,3 +193776,6 @@ EXTRACTED e7 C probe pre-route issue u_hp_v32_7 to _8 and _11 to _12 is a 14-sta
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - OPS-LANE 00:16 PST trend: epyc10 scratch2 331028 MB (floor 50 GB), epyc14 scratch2 139010 MB (floor 150 GB).
 - 2026-12-17 00:16 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797495374 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
+- 00:16 DIE-QC epyc14 scratch2 free 136 GB, falling -11 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 00:16 PST trend: intel3 scratch2 216088 MB.
+- 2026-12-17 00:16 PST SMELL [SMELL-WATCH -> S81-DSDV-PREFLOOR; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: dsdv_slice_c1x_C__t6 PLACE-GP: WNS -973.1 ps, TNS -1236518, 3077 endpoints < -150; epyc8:/srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/c1x_t6.m9d05/gen/dsdv_slice_c1x_C__t6/vis_review/place-gp-1216-2345PST. Early trigger: start the structural fix now; the kit keeps running.
