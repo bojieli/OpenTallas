@@ -210,14 +210,37 @@ def test_a_cons_kit_with_the_override_records_the_effective_signal_ceiling():
         assert any("OT_CONS_KIT" in w for w in rec["asked_low"]), rec
 
 
-def test_a_cons_kit_is_judged_on_the_cap_cons_applied_not_the_one_requested():
-    """OT_CONS_MAX_LAYER=M9 on a type whose pre-stack13 kit top is M7 is clamped to M7 by cons_kit_apply (the cap only lowers): that is a low
-    stack, refused without the override, and the receipt names M7 (never M9)"""
+def test_a_cons_kit_asking_m9_on_the_default_stack_is_m9_without_an_override():
+    """LAYER-DEFAULT review 2 (leaf rows): OT_CONS_MAX_LAYER=M9 used to be clamped to the pre-stack13 kit top (M7); the default stack lifts the kit top to
+    M9, so the cons cap is M9 (config OT_CONS_SIGNAL_MAX, cons_kit.json, receipt agree) and nothing is owed to m9apply"""
+    with tempfile.TemporaryDirectory() as a:
+        kd = _kit(a, OT_CONS_KIT="1", OT_CONS_MAX_LAYER="M9")
+        cfg = _cfg(kd)
+        assert cfg["MAX_ROUTING_LAYER"] == "M9" and cfg["OT_CONS_SIGNAL_MAX"] == "M9"
+        assert json.loads((kd / "cons_kit.json").read_text())["signal_max_layer"]["signal_max"] == "M9"
+        rec = json.loads((kd / "stack_ceiling.json").read_text())
+        assert rec["effective_signal_max"] == "M9" and rec["low_stack_reason"] is None and rec["pending_m9apply"] is False and rec["cons_kit"] is True
+
+
+def test_a_cons_kit_asking_m9_with_stack13_off_is_clamped_and_refused():
+    """with the documented low-stack form the clamp to the kit top is real: a low stack, refused without the override"""
     from stack13 import StackCeilingRefused
     with tempfile.TemporaryDirectory() as a:
-        with pytest.raises(StackCeilingRefused, match="caps signals at M7"):
-            _kit(a, OT_CONS_KIT="1", OT_CONS_MAX_LAYER="M9")
+        with pytest.raises(StackCeilingRefused, match="OT_GEN_STACK13=0"):
+            _kit(a, OT_CONS_KIT="1", OT_CONS_MAX_LAYER="M9", OT_GEN_STACK13="0")
     with tempfile.TemporaryDirectory() as a:
-        kd = _kit(a, OT_CONS_KIT="1", OT_CONS_MAX_LAYER="M9", OT_ALLOW_LOW_STACK="1", OT_ALLOW_LOW_STACK_REASON="fixture")
+        kd = _kit(a, OT_CONS_KIT="1", OT_CONS_MAX_LAYER="M9", **OLD)
         rec = json.loads((kd / "stack_ceiling.json").read_text())
-        assert rec["effective_signal_max"] == "M7" and rec["max_layer"] == "M9" and rec["cons_kit"] is True
+        assert rec["effective_signal_max"] == "M7" and rec["pending_m9apply"] is True and rec["low_stack_reason"]
+
+
+def test_the_receipt_reads_the_effective_signal_ceiling_from_config_mk(tmp_path):
+    import stack13 as S
+    (tmp_path / "config.mk").write_text("export MAX_ROUTING_LAYER = M9\nexport OT_CONS_SIGNAL_MAX = M7\n")
+    res = S.resolve({}, dict(OT_CONS_KIT="1", OT_CONS_MAX_LAYER="M9", OT_ALLOW_LOW_STACK="1", OT_ALLOW_LOW_STACK_REASON="x"), cons_signal_max="M7")
+    rec = S.write_ceiling_receipt(tmp_path, res, "unit")
+    assert rec["effective_signal_max"] == "M7" and rec["pending_m9apply"] is True
+    assert S.config_ceiling((tmp_path / "config.mk").read_text()) == dict(max_layer="M9", cons_signal_max="M7", effective="M7")
+    S.lift_cons_signal_max(tmp_path, "M9")
+    assert S.config_ceiling((tmp_path / "config.mk").read_text())["effective"] == "M9"
+    assert S.lift_cons_signal_max(tmp_path, "M9") is False                         # nothing left to lift

@@ -191,8 +191,17 @@ def check_only(kit, plan=None, layer_budget=None, runner=None):
     return _write(kit, dict(out, verdict="PRESENT", reason="stack13 kit checked after the fact (check-only receipt); checks pass"))
 
 
+def _receipt(kit, ceil):
+    """KIT/stack_ceiling.json (the ceiling the kit ended with, read from its config.mk); a write failure is no reason to refuse the kit"""
+    import stack13
+    try:
+        stack13.write_ceiling_receipt(kit, ceil, "stack13_postgen")
+    except (OSError, ValueError):
+        pass
+
+
 def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None, runner=None, plan_opt_in=False,
-           default_stack=False, low_reason=None, stack_off=False):
+           default_stack=False, low_reason=None, stack_off=False, cons_request=None):
     """-> {verdict: PRESENT | PATCHED | NOTREQ | FAIL | ERROR, reason, ...}.  taps / layer_budget: given (tests) or from the plan's type TN.
     FAIL (a definite failed check) is written to the receipt; ERROR (transient: the check could not run) is not, so the next attempt retries.
     LAYER-DEFAULT 12-17: the ceiling is judged by stack13.resolve (default M9; below M9 / OT_GEN_STACK13=0 / a plan stack_layers != 13 only with
@@ -212,6 +221,8 @@ def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None
     except Exception as exc:
         return _error(f"plan unreadable: {type(exc).__name__}: {exc}")
     renv = {"OT_GEN_STACK13_MAX": max_layer}
+    if cons_request:                                     # the row is a cons kit that asked this signal cap (OT_CONS_MAX_LAYER)
+        renv.update({"OT_CONS_KIT": "1", "OT_CONS_MAX_LAYER": cons_request})
     if stack_off:
         renv["OT_GEN_STACK13"] = "0"
     if low_reason:
@@ -220,11 +231,8 @@ def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None
         ceil = stack13.resolve(layer_budget, renv)
     except stack13.StackCeilingRefused as exc:
         return _write(kit, dict(verdict="FAIL", reason=f"routing ceiling refused (OWNER 12-17: default stack M1-M9): {exc}"))
-    try:
-        stack13.write_ceiling_receipt(kit, ceil, "stack13_postgen")
-    except OSError as exc:
-        return _error(f"{stack13.CEILING_RECEIPT} could not be written: {exc}")
     if not ceil["wanted"]:
+        _receipt(kit, ceil)
         return dict(verdict="NOTREQ", reason=f"low stack by the documented override ({'; '.join(ceil['asked'])}): {ceil['low_stack_reason']}")
     via = ("plan layer_budget.stack_layers = 13" if plan_opt_in else
            "default stack M1-M9 (OWNER 12-17)" if default_stack else "OT_GEN_STACK13=1")
@@ -241,6 +249,7 @@ def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None
             return _error(f"stack13 kit ({via}): checks could not run: {type(exc).__name__}: {exc}")
         if bad:
             return _write(kit, dict(out, verdict="FAIL", reason=f"stack13 kit ({via}) fails: " + "; ".join(bad)))
+        _receipt(kit, ceil)
         return _write(kit, dict(out, verdict="PRESENT", reason=f"the generator applied stack13 ({via}); checks pass"))
     names = PATCH_FILES + tuple(sorted(p.name for p in stack13.FILES.glob("stack13.*")))
     try:
@@ -253,8 +262,10 @@ def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None
                 raise ValueError("no --type: the die clock tap pads cannot be listed")
             taps = stack13.taps_of(P, tn)
         rec = stack13.patch(kit, taps, max_layer)
+        if cons_request and _n(cons_request) >= 9 and stack13.lift_cons_signal_max(kit, max_layer):
+            rec = dict(rec, cons_signal_max_lifted=f"OT_CONS_SIGNAL_MAX -> {max_layer} (the cons row asked {cons_request})")
         out = dict(die_reservation_removed=rec.get("die_reservation_removed"), clock_taps=rec.get("clock_taps"),
-                   reset_pin_pads=rec.get("reset_pin_pads"))
+                   reset_pin_pads=rec.get("reset_pin_pads"), cons_signal_max_lifted=rec.get("cons_signal_max_lifted"))
         if not (kit / "stack13_kit.json").is_file():
             raise ValueError("stack13 patch returned but wrote no stack13_kit.json")
         bad, chk = checks(kit, max_layer, layer_budget, runner)
@@ -268,6 +279,7 @@ def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None
         _restore(kit, names, had)
         return _write(kit, dict(out, verdict="FAIL", reason=f"stack13 patched kit ({via}) fails: " + "; ".join(bad) + "; kit restored"))
     shutil.rmtree(kit / BACKUP, ignore_errors=True)
+    _receipt(kit, ceil)
     return _write(kit, dict(out, verdict="PATCHED", reason=f"stack13 applied after gen ({via}); checks pass"))
 
 
@@ -281,14 +293,15 @@ def main(argv=None):
     ap.add_argument("--plan-opt-in", action="store_true", help="legacy: the row did not set OT_GEN_STACK13 (the plan decided)")
     ap.add_argument("--default-stack", action="store_true", help="the row did not set OT_GEN_STACK13: the default stack M1-M9 applies (OWNER 12-17)")
     ap.add_argument("--low-stack-reason", help="the row's OT_ALLOW_LOW_STACK_REASON (a ceiling below M9 is refused without it)")
+    ap.add_argument("--cons-request", help="the row is a cons kit (OT_CONS_KIT=1) that asked this signal cap (OT_CONS_MAX_LAYER): M9+ lifts OT_CONS_SIGNAL_MAX")
     ap.add_argument("--stack-off", action="store_true", help="the row set OT_GEN_STACK13=0 (a low stack: needs --low-stack-reason)")
     ap.add_argument("--check-only", action="store_true", help="a kit with stack13_kit.json: check and write the receipt, never patch")
     a = ap.parse_args(argv)
     r = (check_only(a.kit, a.plan, runner=a.runner) if a.check_only
          else ensure(a.kit, a.plan, a.tn, a.max_layer, runner=a.runner, plan_opt_in=a.plan_opt_in,
-                  default_stack=a.default_stack, low_reason=a.low_stack_reason, stack_off=a.stack_off))
+                  default_stack=a.default_stack, low_reason=a.low_stack_reason, stack_off=a.stack_off, cons_request=a.cons_request))
     keys = ("max_routing_layer", "die_reservation_removed", "clock_taps", "reset_pin_pads", "m9_cap_advisory", "runner_warning", "m9_reservation_note",
-            "plan_note")
+            "plan_note", "cons_signal_max_lifted")
     print(f"STACK13_POSTGEN {r['verdict']} {a.kit}: {r['reason']}"
           + ("  " + json.dumps({k: r[k] for k in keys if k in r}) if r["verdict"] in ("PATCHED", "PRESENT") else ""), flush=True)
     return 3 if r["verdict"] in ("FAIL", "ERROR") else 0

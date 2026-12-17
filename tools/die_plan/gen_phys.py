@@ -1285,8 +1285,9 @@ def _lef_obs_top(path):
     return top
 
 
-def cons_kit_apply(cfg, kd, cons, io_text, top, mlef=()):
-    """rewrite the kit config lines in place for the conservative form; write cons_kit.json + the two hook wrappers."""
+def cons_kit_apply(cfg, kd, cons, io_text, top, mlef=(), cap_top=None):
+    """rewrite the kit config lines in place for the conservative form; write cons_kit.json + the two hook wrappers.
+    cap_top (LAYER-DEFAULT 12-17): the layer the signal cap may reach; the kit top `top` (M7 / M8) unless the stack13 patch will lift the kit to M9 or above."""
     pins, obs = {}, {}
     for ln in _CONS_PLACE_PIN_LAYER.findall(io_text):
         pins.setdefault(ln, "io.tcl place_pin")
@@ -1303,11 +1304,12 @@ def cons_kit_apply(cfg, kd, cons, io_text, top, mlef=()):
     # CONS-OVERMACRO-1: one routing layer pair above the highest macro OBS stays a signal layer (no pin-access cut)
     over = f"M{_lnum(max(obs.values(), key=_lnum)) + 2}" if obs else None
     sig = max(want, over, key=_lnum) if over else want
-    if _lnum(sig) > _lnum(top):
-        sig = top
+    ctop = cap_top or top
+    if _lnum(sig) > _lnum(ctop):
+        sig = ctop
     new_max = max(sig, floor, key=_lnum)
-    if _lnum(new_max) > _lnum(top):        # the cap only lowers; a ceiling above the kit top is the kit top
-        new_max = top
+    if _lnum(new_max) > _lnum(ctop):       # the cap only lowers; a ceiling above the kit top (the stack13 top when it lifts the kit) is that top
+        new_max = ctop
     access = [f"M{k}" for k in range(_lnum(sig) + 1, _lnum(new_max) + 1)]
     i_max = cfg.index(f"export MAX_ROUTING_LAYER = {top}")
     cfg[i_max] = f"export MAX_ROUTING_LAYER = {new_max}"
@@ -1343,7 +1345,7 @@ def cons_kit_apply(cfg, kd, cons, io_text, top, mlef=()):
            "cland_strip_rows": strip,
            "place_density": {"kit": pd0, "cap": cons["util"], "used": pd,
                              "floor": "GPL uniform-density lower bound + 0.01 (cons_gpl_pre.tcl, logged OT_CONS_KIT)"},
-           "signal_max_layer": {"requested": want, "kit_top": top, "pin_floor": floor,
+           "signal_max_layer": {"requested": want, "kit_top": top, "cap_top": ctop, "pin_floor": floor,
                                 "macro_obs_top": {k: obs[k] for k in sorted(obs)}, "over_macro_floor": over,
                                 "signal_max": sig,
                                 "pin_layers": {k: pins[k] for k in sorted(pins, key=_lnum)},
@@ -10212,7 +10214,9 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     PC.write_contract(P, tn, kd)
     cons = cons_kit_settings()
     if cons:
-        cons_kit_apply(cfg, kd, cons, io_text, top, mlef)
+        import stack13 as _S13
+        _pre = _S13.resolve(P.layer_budget, os.environ)   # LAYER-DEFAULT 12-17: the default stack lifts the kit top to M9: a cons row asking M9 gets M9, not the M7 clamp
+        cons_kit_apply(cfg, kd, cons, io_text, top, mlef, cap_top=_pre["max_layer"] if _pre["wanted"] else None)
     cfg += explicit_pg_cfg(cfg)  # Explicit PG intent survives an ordinary RFLOW=0 profile.
     cfg += txl_mid_exports(cfg, kd, defines=type_verilog_defines(t, kit_defines))
     install_head_post_gpl_reseat(cfg, kd, P.name, tn, P.raw)
@@ -11040,7 +11044,6 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     import stack13
     _cs = json.loads((kd / "cons_kit.json").read_text())["signal_max_layer"]["signal_max"] if (kd / "cons_kit.json").is_file() else None
     _ceil = stack13.resolve(P.layer_budget, os.environ, cons_signal_max=_cs)   # LAYER-DEFAULT 12-17: default M1-M9; refuses a low stack / M10-M11 without the documented override / listed exception
-    stack13.write_ceiling_receipt(kd, _ceil, "gen_phys")
     if _ceil["wanted"]:   # OWNER 12-08: THE adopted stack (ASAP7 + 4), per kit at generation (the default since 12-17)
         stack13.patch(kd, stack13.taps_of(P, tn), _ceil["max_layer"], pins=planned_pins)
         if P.layer_budget.get("require_signal_m9"):
@@ -11048,6 +11051,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
             _mf = _M9C.kit_findings(kd)
             if _mf:
                 raise ValueError(f"type {tn}: " + "; ".join(_mf))
+    stack13.write_ceiling_receipt(kd, _ceil, "gen_phys")      # after the patch: the receipt reads the kit's own config.mk
     if os.environ.get("OT_GEN_STACK14", "0").strip() == "1" and os.environ.get("OT_ALLOW_STACK14") != "1":
         raise SystemExit("gen phys: stack14 is superseded (OWNER 12-08): use OT_GEN_STACK13=1")
     if os.environ.get("OT_GEN_STACK14", "0").strip() == "1":   # OWNER 12-07 14-layer stack, opt-in per kit at generation:
