@@ -7399,3 +7399,5 @@
 - 2026-12-17 08:00 PST FLEET epyc14 scratch2 free 63 GB (< 150): fleet floor alarm
 - 2026-12-17 08:07 PST RESULT EXTRACTED private intel2 /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/KAUTH.md two-H K DCal→MU→LP 16 launches and synthetic POST, 576 CTRL/K/V, 2304 slots status000. Independent active SYS status D4/D5 tears 256/256, D5/D5 passes. WN0 WQ35 restores D114 at 8192. ESTIMATE still needs peer pin, stage37 identity, actual HEAD terminal. No adoption.
 - 2026-12-17 08:07 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=9.75 avg60=11.78; load 41.32
+- 2026-12-17 08:10 PST FLEET epyc8 disk 08:10 PST: 100% used, 66 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-17 08:10 PST FLEET epyc14 scratch2 free 63 GB (< 150): fleet floor alarm
