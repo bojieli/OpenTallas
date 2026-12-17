@@ -80,3 +80,66 @@ def test_cli_exit_code(tmp_path):
     f.write_text(BOUND % (37, 26))
     r = subprocess.run([sys.executable, str(HERE / "core_const_check.py"), str(tmp_path), str(f)], capture_output=True, text=True)
     assert r.returncode == 0 and "PASS" in r.stdout
+
+
+# ---- 12-17 follow-up: loud refusals instead of silent passes, constants from the tree actually bound --------------------------------
+MULTI = ("module top;\n    qkd_ectl3_kiss_st_cols #(\n        .HXK(15),\n        .MUT(0),\n        .QK_ISSUE_AGE(91),\n"
+         "        .RESPONSE_LAT(80)\n    ) u_ectl (\n    .ck(ck));\nendmodule\n")
+
+
+def test_multiline_parameter_list_is_read():
+    with tempfile.TemporaryDirectory() as d:
+        out = C.check_bound_text(_tree(d), MULTI)
+        assert len(out) == 2 and any("QK_ISSUE_AGE bound 91" in m for m in out), out
+
+
+def test_missing_physical_dir_is_a_loud_finding_not_a_pass():
+    with tempfile.TemporaryDirectory() as d:
+        C._cache.clear()
+        out = C.check_bound_text(d, BOUND % (91, 80))
+        assert len(out) == 1 and "could not run" in out[0] and "physical" in out[0], out
+
+
+def test_same_module_name_in_two_files_with_different_guards_is_refused():
+    with tempfile.TemporaryDirectory() as d:
+        _tree(d)
+        other = Path(d) / "physical" / "die_plan" / "qwen_kvsys" / "cores" / "harden" / "old"
+        other.mkdir(parents=True)
+        (other / "qkd_ectl3_kiss_st_cols.sv").write_text(GUARD.replace("CORE_QK = 37", "CORE_QK = 34"))
+        C._cache.clear()
+        out = C.check_bound_text(d, BOUND % (37, 26))
+        assert any("several files whose guards disagree on QK_ISSUE_AGE" in m for m in out), out
+
+
+def test_same_module_name_in_two_identical_copies_is_fine():
+    with tempfile.TemporaryDirectory() as d:
+        _tree(d)
+        other = Path(d) / "physical" / "copy"
+        other.mkdir(parents=True)
+        (other / "qkd_ectl3_kiss_st_cols.sv").write_text(GUARD)
+        C._cache.clear()
+        assert C.check_bound_text(d, BOUND % (37, 26)) == []
+
+
+def test_non_literal_bound_parameter_is_refused_not_skipped():
+    with tempfile.TemporaryDirectory() as d:
+        txt = "    qkd_ectl3_kiss_st_cols #(.HXK(15), .MUT(0), .QK_ISSUE_AGE(QK), .RESPONSE_LAT(26)) u_ectl (\n"
+        out = C.check_bound_text(_tree(d), txt)
+        assert len(out) == 1 and "not an integer literal" in out[0], out
+
+
+def test_unclosed_parameter_list_is_refused():
+    with tempfile.TemporaryDirectory() as d:
+        out = C.check_bound_text(_tree(d), "    qkd_ectl3_kiss_st_cols #(.HXK(15), .MUT(0)\n")
+        assert len(out) == 1 and "does not close" in out[0], out
+
+
+def test_constants_come_from_the_tree_that_is_bound_not_the_repo_head():
+    # view tree CORE_HXK 15 vs main's 19: the same bound .HXK(15) passes against the first and is refused against the second, naming the file
+    with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+        _tree(a)
+        _tree(b, guard=GUARD.replace("CORE_HXK = 15", "CORE_HXK = 19"))
+        C._cache.clear()
+        assert C.check_bound_text(a, BOUND % (37, 26)) == []
+        out = C.check_bound_text(b, BOUND % (37, 26))
+        assert len(out) == 1 and "HXK bound 15" in out[0] and "is 19" in out[0] and b in out[0], out
