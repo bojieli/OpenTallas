@@ -7073,3 +7073,4 @@
 - 2026-12-16 21:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-16 21:21:05 ref=refs/heads/coord/state old=c96c5c6bfc36 new=412c738df9a2 user=ubuntu cwd=/home/ubuntu/coord chain: <- [2906011 /usr/bin/git commit -q -m SIGN-QC-HEAD-R2: I12 118-marker split (not halo class); job2 running; sweep deleted handoff+mdrc_i12, restored, lane leased -- lanes/posts/SIGN-QC-HEAD-R2.md lanes/evidence/S] <- [2900330 /bin/bash bin/coord-commit.sh SIGN-QC-HEAD-R2: I12 118-marker split (no
 - 2026-12-16 22:00 PST FLEET epyc8 disk 22:00 PST: 95% used, 430 GB free
 - 2026-12-16 22:00 PST FLEET epyc14 scratch2 free 134 GB (< 150): fleet floor alarm
+- 2026-12-16 22:00 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 88 GB of 1007, scratch2 free 1149 GB, load 112.50 (hw threads 96), job threads ?/?. Redirect the next launches.

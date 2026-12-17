@@ -190437,3 +190437,4 @@ Launch asymmetry: K4 route launched by a watcher (driver delivery gate expects t
 ## 2026-12-17  t15 G-NOCHANGE tool VALIDATED before use as a gate
 Per-net fingerprint = sha1 of the raw dbWire stream (getOpcode/getData per entry). Counted copy vs (a) output: 132,217 nets compared each (132,131 wired = scanner "wired" count). Changed = exactly 403, all on the 408-net list; the missing 5 = exactly the FROZEN-CLOCK-SKIP nets; changed OTHER nets = 0. Sees every rerouted net and nothing else; denominator matches -> not vacuous.
 Status: (a8) in detail-route iteration 0 (epyc7). STA for (a) + counted2 re-run waiting for memory admission (epyc7 91 GB available vs 200 GB request) -- admission, not failure. (a) drc_truth running. Entry markers touched each monitor cycle.
+- 2026-12-16 22:00 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 88 GB of 1007, scratch2 free 1149 GB, load 112.50 (hw threads 96), job threads ?/?. Redirect the next launches.
