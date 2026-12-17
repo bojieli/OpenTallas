@@ -45,11 +45,14 @@ git() { command git "$@" 9>&-; }
 # --out) and lanes/posts/<LANE>.md (post.sh appends, then commits; a post left between the two, or a lane appending by hand); both are lane
 # text the hub may commit, and the failure line now names each refused file's mtime and any process holding it open
 # TABLE-HYGIENE 12-05: automated posts use the same append semantics under lanes/posts-auto/.
-APPEND_RE='^(HANDOFF\.md|CODEX-LOG\.md|CODEX-HANDOFF\.md|lanes/[^/]+\.md|lanes/posts(-auto)?/[^/]+\.md|lanes/[A-Za-z0-9._-]+\.tsv|lanes/handoff/[^/]+\.(md|json)|lanes/SIGN-RATE\.tsv|[A-Za-z0-9._]+-FIX-[A-Za-z0-9._-]+\.md|autopilot/(queue|resolved|auto_resign)\.tsv|autopilot/WATCHDOG\.skip|OWNER-RULES-[0-9]+\.md|lanes/evidence/[A-Za-z0-9._/-]+\.(tsv|md|txt))$'
+APPEND_RE='^(HANDOFF\.md|CODEX-LOG\.md|CODEX-HANDOFF\.md|lanes/[^/]+\.md|lanes/posts(-auto)?/[^/]+\.md|lanes/[A-Za-z0-9._-]+\.tsv|lanes/handoff/[^/]+\.(md|json)|lanes/SIGN-RATE\.tsv|lanes/\.count-ledger-rows\.json|[A-Za-z0-9._]+-FIX-[A-Za-z0-9._-]+\.md|autopilot/(queue|resolved|auto_resign)\.tsv|autopilot/WATCHDOG\.skip|OWNER-RULES-[0-9]+\.md|lanes/evidence/[A-Za-z0-9._/-]+\.(tsv|md|txt))$'
 # FLOW-HEALTH-1 11-15 (FABLE-FLOW-2000 d): lanes/NOPROG*.tsv, FLOW-HEALTH.tsv, STALE.tsv, VISUAL-QUEUE.tsv are rewritten on the hub by timers that commit them
 # themselves; a dirty copy between the write and the commit raised HUB-SYNC-FAILED 494 times (19:02-20:22), so they are generated files too
 GENERATED_RE='^(RELEASE_TREE\.md|lanes/(NOPROG|NOPROG-ACTIONS|FLOW-HEALTH|STALE|VISUAL-QUEUE)\.tsv|lanes/NOPROG-TABLE\.md)$'
-LIVE_RE='^autopilot/kit_wave_state\.json$'
+# FLEET-FIX 12-17 (R78 C12): autopilot/OWNERS.tsv, kit_wave_stages.tsv and tick_hosts.tsv are rewritten by the autopilot every tick (hundreds of changed
+# lines each, not appended) and sat in OTHER: SYNC-FAILED read 'since 12-10 22:42' while the sync itself worked.  They are live state like kit_wave_state.json.
+# lanes/.count-ledger-rows.json (a count input, no timer commits it) is in APPEND_RE so the hub commits it instead of leaving it dirty for days.
+LIVE_RE='^autopilot/(kit_wave_state\.json|OWNERS\.tsv|kit_wave_stages\.tsv|tick_hosts\.tsv)$'
 FLEET_AFTER_MIN=${HUB_SYNC_FLEET_AFTER_MIN:-30}
 say() { echo "hub-git-sync $1: $2"; }
 now() { date '+%Y-%m-%d %H:%M %Z'; }

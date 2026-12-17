@@ -302,6 +302,23 @@ exec "$REAL_GIT" "$@"
         self.assertEqual((self.hub / "RELEASE_TREE.md").read_text(), "t1\ncoordinator body\n")
         self.assertIn("discarded local edit of generated RELEASE_TREE.md", r.stdout)
 
+    def test_autopilot_rewritten_state_and_count_ledger_do_not_fail_the_sync(self):
+        # R78 C12: SYNC-FAILED since 12-10 on autopilot/OWNERS.tsv, kit_wave_stages.tsv, tick_hosts.tsv and lanes/.count-ledger-rows.json
+        for f in ("autopilot/OWNERS.tsv", "autopilot/kit_wave_stages.tsv", "autopilot/tick_hosts.tsv", "lanes/.count-ledger-rows.json"):
+            (self.hub / f).write_text("v1\n")
+        self.git(self.hub, "add", "-A")
+        self.git(self.hub, "commit", "-qm", "state v1")
+        self.assertEqual(self.sync().returncode, 0)
+        for f in ("autopilot/OWNERS.tsv", "autopilot/kit_wave_stages.tsv", "autopilot/tick_hosts.tsv"):
+            (self.hub / f).write_text("rewritten, not appended\n")
+        (self.hub / "lanes/.count-ledger-rows.json").write_text("{\"rows\": 2}\n")
+        r = self.sync()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse((self.hub / "autopilot/HUB-SYNC-FAILED").exists())
+        self.assertEqual((self.hub / "autopilot/OWNERS.tsv").read_text(), "rewritten, not appended\n")   # live: kept, not committed, not discarded
+        self.assertEqual(self.remote_file("autopilot/OWNERS.tsv"), "v1\n")
+        self.assertEqual(self.remote_file("lanes/.count-ledger-rows.json"), "{\"rows\": 2}\n")        # append class: committed and pushed
+
     def test_timer_written_lane_tsv_is_generated_not_a_failure(self):
         # FABLE-FLOW-2000 (d): lanes/NOPROG.tsv dirty between the stage timer's write and its commit raised HUB-SYNC-FAILED 494 times
         (self.hub / "lanes/NOPROG.tsv").write_text("v1\n")
