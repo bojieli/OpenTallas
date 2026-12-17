@@ -194209,3 +194209,4 @@ intel3: ok
   [redirect] PLACE-S81-SVC -> S81-LANE (stood down; chain PLACE-S81-SVC > S81-LANE)
 - OPS-LANE 01:32 PST trend: epyc10 scratch2 151981 MB (floor 50 GB), epyc14 scratch2 107490 MB (floor 150 GB).
 - 2026-12-17 01:32 PST DIED [KV-HG-V3] ot-run oth-ubuntu-3134433-1797499968 on ubuntu: rc=1 after 15 s, ended 01:32:51, log /home/ubuntu/kvhgv3-clone-scripts/p13_pair_1217/qcrom.log, cmd: --hosts epyc13 --mem 3 --threads 2 --disk 2 --dir /srv/opentallas-scratch2/claude/KV-HG-V3/p13_pair_1217/qcrom -- bash run.sh | class=SETUP cause=FileNotFoundError: [Errno 2] No such file or directory: '/srv/opentallas-scratch2/claude/KV-HG-V3/p13_pair_121
+- OPS-LANE 01:33 PST epyc13 canary 256 MB dsync: 39.843037463 s
