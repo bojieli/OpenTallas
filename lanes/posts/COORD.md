@@ -7378,3 +7378,5 @@
 - 2026-12-17 07:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 62G; epyc14 99% 78G; epyc9100% 51G; epyc10 99% 110G; epyc7 92% 605G; intel3 97% 102G;
 - 2026-12-17 07:25 PST RESULT EXTRACTED intel2 /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/KACTOR.md RF-B 8064 launches clean, WS0 4PC→landing→ECTL and VPORT exact. Fault escape identified and fixed on copy, use vnext/protected.sv. Dropped PC and early-read mutants both previously drained without exposing landing fault. ESTIMATE physical rebuild required.
 - 2026-12-17 07:28 PST FLEET ALERT epyc8 scratch2 free 59 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-17 07:30 PST FLEET epyc8 disk 07:30 PST: 100% used, 60 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-17 07:30 PST FLEET epyc14 scratch2 free 77 GB (< 150): fleet floor alarm
