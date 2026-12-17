@@ -2163,7 +2163,7 @@ def kit_nice_sweep(apply=True, nice=None):
     return pids
 
 
-DIE_RE = re.compile(r"(?i)(die[_-]?(sta|gen\d*|grt\d*|chain|trial|place|bind)|(sta|gen\d*|grt\d*)[_-]die\b)")
+DIE_RE = re.compile(r"(?i)(die[_-]?(sta|gen\d*|grt\d*|chain(?!_[a-z0-9_]*\.sh\b)|trial|place|bind)|(sta|gen\d*|grt\d*)[_-]die\b)")
 # DIECLASS_1125 (OWNER 11-24 00:05): die-level tools are die class automatically: plan PRE / gate checks, bind phases, die-plan bind / check (never the
 # per-kit `bind.py kit-rtl` of a wave kit: BYPASS-ENV-1119), plan compose scripts, gate chain scripts, bind*.sh launchers, plan census.
 DIE_LEVEL_RE = _JC.DIE_LEVEL_RE

@@ -19,16 +19,21 @@ admitted ahead of the growth reserve for that reason and was the proximate cause
 """
 import re
 
+# Only match a complete launcher basename. A type-level ECO must not acquire
+# priority simply because its wrapper shares a prefix with a gate launcher.
+_LAUNCH = r"(?:^|[/\s])(?!(?:[^/\s]*)(?:eco|repair|reroute|padfix))"
 PLAN_DEFAULT_RE = re.compile(
-    r"(?i)(strict[-_ ]?bind|bind[-_]?strict|die[-_]?proto|(?:^|[/_ -])g0(?:[/_. -]|$)|chain[A-Za-z0-9_]*\.sh|kit[-_]gen[-_]proof"
-    # PR-REVIEW-189: die-level launchers that matched neither this nor DIE_LEVEL_RE (DIECLASS_1125 names bind*.sh, run_gate*, gate chain scripts):
-    r"|(?:^|[/\s])run_(?:bind|gate)[A-Za-z0-9_]*\.sh|(?:^|[/\s_-])g0[A-Za-z0-9]*\.sh|(?:^|[/\s])launch_strict[A-Za-z0-9_]*\.sh)")
+    r"(?i)" + _LAUNCH +
+    r"(?:(--)?strict[-_ ]?bind|bind[-_]?strict|die[-_]?proto|(?:run_)?g0|kit[-_]gen[-_]proof)(?=$|[/_.\s-])"
+    r"|" + _LAUNCH +
+    r"(?:chain(?:[a-z0-9]*|_d[0-9]+g0[a-z0-9_]*)|run_(?:bind|gate)[a-z0-9_]*|g0[a-z0-9]*|launch_strict[a-z0-9_]*)\.sh(?=$|\s)")
 
 # DIECLASS_1125 (OWNER 11-24 00:05): die-level tools are die class automatically: plan PRE / gate checks, bind phases, die-plan bind / check (never the
 # per-kit `bind.py kit-rtl` of a wave kit: BYPASS-ENV-1119), plan compose scripts, gate chain scripts, bind*.sh launchers, plan census.
-DIE_LEVEL_RE = re.compile(r"(?i)(plan_gate_pre\.py|bind_phases|die_plan/bind\.py\s+(?!kit-rtl\b)[a-z]|die_plan/check\.py|plan_census|"
-                          r"(?:^|[/\s])[A-Za-z0-9_]*compose[A-Za-z0-9_]*\.(?:py|sh)\b|(?:^|[/\s])(?:run_)?gate_[A-Za-z0-9_]*\.sh\b|(?:^|[/\s])run_[A-Za-z0-9_]*_gate\.sh\b|"
-                          r"(?:^|[/\s])bind[A-Za-z0-9_]*\.sh\b)")
+DIE_LEVEL_RE = re.compile(
+    r"(?i)(?:die_plan/bind\.py\s+(?!kit-rtl\b)[a-z]|die_plan/check\.py|" + _LAUNCH +
+    r"(?:plan_gate_pre\.py|bind_phases|plan_census|[a-z0-9_]*compose[a-z0-9_]*\.(?:py|sh)\b|"
+    r"(?:run_)?gate_[a-z0-9_]*\.sh\b|run_[a-z0-9_]*_gate\.sh\b|bind[a-z0-9_]*\.sh\b))")
 
 SCRIPT_DIE_RE = re.compile(r"plan_gate_pre\.py|die_plan/bind\.py\s+(?!kit-rtl\b)[a-z]|die_plan/check\.py|bind_phases|plan_census")
 

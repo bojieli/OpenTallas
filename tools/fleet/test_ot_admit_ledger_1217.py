@@ -220,6 +220,16 @@ class OneClassifier(unittest.TestCase):
             self.assertFalse(R.plan_like(cmd, "/x"), cmd)
             self.assertFalse(JC.plan_default(" ".join(cmd)), cmd)
 
+    def test_type_wrappers_do_not_inherit_gate_priority(self):
+        for stem in ("run_chain_eco", "chain_release", "chain_meta", "chain_mut", "chain_gated",
+                     "chain_halo", "die_chain_reuse", "run_lg_chain_banklat", "chain_eco",
+                     "run_gate_eco", "x_g0eco", "run_bind_repair", "launch_strict_reroute",
+                     "bind_padfix", "run_gate_repair", "g0eco", "chain3.sh.bak", "strict-bind_eco"):
+            cmd = ["bash", "/x/" + stem + ".sh"]
+            self.assertFalse(R.plan_like(cmd, "/x"), cmd)
+            self.assertFalse(JC.die_level(" ".join(cmd)), cmd)
+            self.assertFalse(R.die_like(cmd, "/x"), cmd)
+
     def test_the_die_level_launchers_the_review_found_are_plan_class(self):
         for cmd in (["bash", "/x/run_bind.sh"], ["bash", "/x/run_gate.sh"], ["bash", "/x/chain_d4g0.sh"], ["bash", "/x/g0c.sh"], ["bash", "/x/g0only.sh"],
                     ["bash", "/x/launch_strict_trial.sh"], ["bash", "/x/run_gate_pre.sh"]):
