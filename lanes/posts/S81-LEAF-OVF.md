@@ -1250,3 +1250,117 @@
   - Verified from source, not taken on report: diff shows the executed version records the pre-existing obstructions (set ::obs0, line 47), adds the pad keepouts, then destroys ONLY the added ones before write_db (line 54). The filed version just calls ot_pad_keepout and writes the db (line 85), baking the M8/M9 keepouts in as PERMANENT blockages. Authoritative source: epyc7 .../LEAF-T15-PAD-HITS/epyc7/eco_out/eco_pad.tcl; the filed copy equals the top-level epyc7 and epyc10 copies, which did NOT run.
   - ANNOTATED, NOT REPLACED: the original eco_pad.tcl is untouched (evidence is never overwritten); eco_pad.EXECUTED.tcl and EVIDENCE_NOTE.txt were ADDED beside it, and the copied sha was re-checked on the hub.
   - (b) must use the EXECUTED behaviour, with a test that the saved db carries no leftover added blockages; mutation: skip the removal step -> the test must go RED.
+
+## 2026-12-17 ~00:15Z  t15 pad hits: (b) started, plus a premise correction and census
+
+**PREMISE CORRECTION for (b).** pad_keepout is NOT unwired. On main a315866a827, tools/die_plan/gen_phys.py:8868-8905 `install_pad_keepout` already chains pad_keepout.tcl onto PRE_GLOBAL_PLACE_TCL (ot_pad_halo) and PRE_GLOBAL_ROUTE_TCL (ot_pad_keepout). Two limits:
+- `pad_keepout_wanted` admits **col_* types only**, through the plan key partition_types.<t>.pad_keepout. Leaves can never get it.
+- There is **no post-DRT removal.** Any column kit that opted in writes its M8/M9 keepout obstructions into 5_2_route.odb and everything downstream. This is the same defect as the filed eco_pad.tcl (8e2c21f7…).
+
+**(b) SCOPE, as now briefed.** It extends the existing mechanism; no new OT_GEN env knob, because the plan key already has a real writer.
+1. An explicit plan key always wins. With the key absent, the default is ON for S81 leaf types and OFF elsewhere. The leaf default is COORD's call and is a one-line revert.
+2. A new POST_DETAIL_ROUTE_TCL chain, sourced after the kit's ot_post_drt_prehook.tcl, removes only the keepout obstructions. It finds them by signature (`ot_pad_keepout_remove`), so it also works when detail route resumes in a fresh process.
+3. Tests T1 (hits 0, and >0 without the keepout), T2 (denominators equal die_pads_of's), T3 (saved odb re-read from disk; pre-existing overlapping obstruction survives) and T4 (gen_phys kit). Mutations M1-M5 go red then green on real OpenROAD.
+
+The PR opens with "DO NOT MERGE without independent review (S81-LEAF-OVF) and COORD's say-so". This lane reviews it and does not merge.
+- Branch: claude/leaf-pad-keepout-removal-1217.
+- Worktree: sparse /tmp/s81leafovf/wt-padko on this host. The local root is 98% full (94 GB free), so a full checkout (~49 GB) was not possible and the isolated-worktree create failed on disk.
+
+**CENSUS** (by the fork, read-only; joined to the counted rows of STAGE1-TALLY 18:41 by odb sha): 75 counted leaf units.
+- **46 are UNMEASURED.** No die_pads record exists for their counted db anywhere on the fleet. This is a coverage gap for COORD.
+- 29 are measured, and 25 of those are 0/0 with nonzero denominators.
+- 4 carry pad hits:
+
+| unit | odb sha | pg hits | tap hits | layer |
+|---|---|---|---|---|
+| t62 | d67a8288e282929b | 612 | 12 | M8 |
+| t15 | 82730a196782014e | 394 | 23 | M8 |
+| t1 | 3869239eef50a3c2 | 291 | 5 | M8 |
+| t45 | 883264caf1d622cc | 0 | 149 | M9 |
+
+What the pattern says (the mechanism is unproven):
+- pg hits appear only on old M8-envelope kits.
+- The current M9 recipe still leaks TAP hits (t45).
+- No measured kit carries pad_keepout.tcl.
+
+**FOR COORD:** t62 and t1 are the same class as t15 (counted, M8, pg hits). If (a) passes, the same reroute applies to them. Nothing has been launched for them.
+
+**(a) status.**
+- **M9:** both checks are kit-file checks, and the counted t15 kit has no M9 reservation. Any M9 use in the result is therefore a FAIL by construction. The M2-M8 rerun is staged at epyc7 /tmp/s81_t15_padfix_a8_setup.sh and launches only if the scan shows M9 metal.
+- **Timing:** the -378 ps is a post-place estimate from a different kit (S81-BIND w15-1210), not a routed number. The delta will be the SAME STA run on both dbs: SDC sha 3a1d5d99, OpenRCX, propagated clocks, CPPR, TT and FF, plus skew.
+- **Netlist:** written from both dbs for the diff.
+- **Baseline STA on the counted db** is running on epyc7 as oth-ubuntu-3123390-1797476904. It reads the db read-only and checks its sha before and after.
+
+## 2026-12-17  t15 counted-db STA, first numbers (candidate, NOT sign-off)
+
+These were run by the fork on a read-only copy of the counted t15 db (sha 82730a196782014e), at the TT corner. Setup: the kit's own stage2_kit, constraint.sdc 3a1d5d99, setRC_rcx.tcl, its TT libs, OpenRCX on the routed wires, propagated clocks, CPPR on.
+
+| check | WNS | TNS |
+|---|---|---|
+| setup | **+19.1 ps (MET)** | 0.0 |
+| hold | -193.9 ps | -679,582 ps |
+
+- The hold gate is hold at FF, which is still extracting. The TT hold number is informational only, but its large TNS is noted.
+- report_clock_skew -setup on clk gives 420 ps, CRPR 0. That figure runs from a flop to the u_lf3_u_vn_u_a macro clk pin, so it is NOT the related flop-pair metric the skew gate uses. It is not a skew verdict.
+
+**FOR COORD:** t15 is held in AUTO-REVIEW-HELD on "-378 ps". That number is a post-PLACE estimate from a different kit (S81-BIND w15-1210). On the routed counted db, setup at TT is MET under this analysis, so the held reason is a candidate STALE reason.
+- This is a reconstruction of the stage-2 STA, not the official stage-2 runner, and has no I/O-delay audit.
+- Recommend the official stage-2 runner on 82730a19 to confirm. Hold at FF decides.
+
+**(a)** Detail route is still running on epyc7. The post-checks and the same-script STA/netlist diff (TT+FF) are armed to run on the rerouted db when it finishes.
+
+## 2026-12-17  t15 counted-db STA at FF, plus a CORRECTION 18
+
+**CORRECTION 18.** My last entry called t15's held reason a "candidate STALE reason" on the strength of TT setup alone. That was premature. At FF the counted db **fails setup by -2.0 ps** and fails hold. The -378 ps number is still the wrong evidence, because it is a post-place estimate from another kit. But **t15 is NOT timing-clean on the routed counted db**, so the hold on it stands on routed numbers.
+
+**FF results.** Same analysis as TT: SDC 3a1d5d99, OpenRCX, propagated clocks, CPPR. The db sha was 82730a196782014e before and after the run.
+
+| check | WNS | TNS |
+|---|---|---|
+| setup | **-2.0 ps** | -279.8 ps |
+| hold | **-201.1 ps** | -1,047,288 ps |
+
+Worst hold endpoints, top 20 per group (these are NOT totals):
+
+| group | endpoints | slack |
+|---|---|---|
+| vclk | leafup_o0[*] output ports | -201.1 to -197.9 ps |
+| clk | flop D pins: xwd_q[*] in u_vp_g_wr1_u_w.g_xr, g_ln_9/g_ln_2 u_cst_hi q[*], u_cland_reset_rst_rl_151/q | -161.9 to -146.2 ps |
+| async (reset removal) | ...u_rr.rst_n[16]..._rtap_clk_t65/RESETN | -107.9 ps |
+| fclk_* (five groups) | | MET; worst shown +29.7 ps |
+
+- **vclk group:** the fork reads these as a boundary artifact, an ideal vclk set against roughly 430 ps of propagated latency. That is an INTERPRETATION until the SDC lines that set vclk and the output delays are quoted.
+- **Endpoints:** none of the top-20 endpoints is a macro pin.
+- **Not yet measured:** start points, total violator counts, and the setup paths at FF.
+
+**Next.** The full-path report (worst 5 per group with start points, violator counts, and setup at FF) is folded into the post-(a) STA, so the counted and rerouted dbs get the identical report.
+
+## 2026-12-17  t15 vclk hold: SDC lines quoted, "artifact" WITHDRAWN
+
+The kit constraint.sdc (sha 3a1d5d99) sets up the vclk check as follows:
+
+| line | content |
+|---|---|
+| 1 | `set cland_data_outputs [get_ports {leafup_o0[*] ft0_o[*] ... cland_up_fault}]` |
+| 16 | `create_clock -name vclk -period 833.0000` |
+| 17 | `set_clock_latency -source 450.0000 [get_clocks vclk]` |
+| 58 | `set_clock_uncertainty -from [get_clocks clk] -to [get_clocks vclk] -hold 12.5000` |
+| 144 | `set_output_delay -min 10.0000 -clock vclk $cland_data_outputs` |
+
+The hold required time on leafup_o0[401] is 450 + 12.5 - 10 = 452.5 ps, which matches the report exactly. The arrival is 251.4 ps, so the slack is -201.1 ps.
+
+**Reading (interpretation):** this is not a tool artifact. It is the block's IO-hold CONTRACT: the receiving die-side flop is modelled on an ideal vclk with 450 ps source latency, and the leaf's outputs arrive about 200 ps early against it.
+
+**FOR COORD / die lane:** two die-level questions decide whether this group is a real block defect.
+- Does the die actually clock the receiver at about 450 ps?
+- Is this hold check closed at the seam instead of in the block?
+
+The internal clk-group hold failures (-161.9 ps on flop D pins) are separate and are block-internal.
+
+**STA plan.** One extended report script runs on both the rerouted db (reroute_a) and the counted db (counted2, read-only, sha recorded) at TT and FF, with no analysis setting changed. It reports:
+- the worst 5 paths per group, min and max, with start points;
+- violator counts per group for hold and setup;
+- the total endpoint violation count;
+- netlists for the diff.
+
+It starts when the (a) detail route finishes.
