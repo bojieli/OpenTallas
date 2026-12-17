@@ -7332,3 +7332,5 @@
 - 2026-12-17 05:56 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 80 GB of 1007, scratch2 free 88 GB, load 154.60 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-17 05:57 PST FLEET ALERT epyc8 scratch2 free 88 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-17 05:59 PST RESULT EXTRACTED private intel2 /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/LAND.md K416 cc2 narrow controls 8064/8064 writing-PC starts pass corrected WP +1, first actual landing SRAM K/V→QK/PV→paired 64 DR exact segmented. New issuer fault actual req7+landing9+rsp11=27 vs bound RL26, two simulators, req6 clears. ESTIMATE all 32 groups susceptible. Testing corrective options. No live edits.
+- 2026-12-17 06:00 PST FLEET epyc8 disk 06:00 PST: 99% used, 89 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-17 06:00 PST FLEET epyc14 scratch2 free 90 GB (< 150): fleet floor alarm
