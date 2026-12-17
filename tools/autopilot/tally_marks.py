@@ -353,26 +353,45 @@ def set_dbgone(lanes):
 
 
 BYTES_GONE = ("COUNTED-BYTES-GONE.tsv", "S81-SIGNED-DB-GONE-30.tsv")
+BYTES_GONE_HEADER = "die\tunit\tsha256\treason\n"
 
 
 def bytes_gone_read(lanes):
-    """COUNT-AUDIT (R80): {(die, unit): (counted db sha256, reason)} of counted units whose database bytes are on no fleet host and not in AGIdock.
+    """COUNT-AUDIT (R80): {(die, unit): {sha256: reason}} of counted units whose database bytes are on no fleet host and not in AGIdock.
     lanes/evidence/COUNTED-BYTES-GONE.tsv (die, unit, sha256, reason; a header row is ignored) written by the lane that measured it; the legacy
-    S81-SIGNED-DB-GONE-30.tsv (unit, sha256, reason) counts for S81.  The mark binds to the sha: a replacement database un-marks the unit by itself."""
-    out = {}
+    S81-SIGNED-DB-GONE-30.tsv (unit, sha256, reason) counts for S81.  The mark binds to the sha: a replacement database un-marks the unit by itself.
+    A SET of shas per unit (#183 review: a stale-sha row after the counted-sha row used to replace it); malformed rows are logged, never silent."""
+    out, bad = {}, []
     for name, die in (BYTES_GONE[1], "S81"), (BYTES_GONE[0], None):
         try:
             text = (Path(lanes) / "evidence" / name).read_text()
         except OSError:
             continue
-        for ln in text.split("\n"):
-            c = ln.split("\t")
+        for n, ln in enumerate(text.split("\n"), 1):
             if not ln.strip() or ln.startswith("#"):
                 continue
+            c = ln.split("\t")
             c = ([die] + c) if die else c
             if len(c) >= 4 and re.fullmatch(r"[0-9a-f]{64}", c[2]):
-                out[(c[0], c[1])] = (c[2], c[3])
+                out.setdefault((c[0], c[1]), {})[c[2]] = c[3]
+            elif not (c[2:3] == ["sha256"] or ln.startswith(("die\t", "unit\t"))):        # the header row
+                bad.append("%s:%d" % (name, n))
+    if bad:
+        print("tally_marks: %s: %d malformed row(s) skipped (first 3: %s)" % ("/".join(BYTES_GONE), len(bad), ", ".join(bad[:3])), file=sys.stderr)
     return out
+
+
+def ensure_bytes_gone_file(lanes):
+    """COUNT-AUDIT (#183 review): the writer creates lanes/evidence/COUNTED-BYTES-GONE.tsv with its header when it is missing (no rows: the disk lane's
+    verified-absent census writes them); an existing file is never touched"""
+    p = Path(lanes) / "evidence" / BYTES_GONE[0]
+    if not p.exists():
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_name(p.name + ".tmp")
+        tmp.write_text(BYTES_GONE_HEADER)
+        os.replace(tmp, p)
+        return True
+    return False
 
 
 def db_gone(r):
@@ -703,8 +722,8 @@ def apply(rows, lanes):
             elif n_ > 0 and not r["router_drc"]:
                 r["router_drc"] = "router DRC %g (%s)" % (n_, src_)
         r["old_stack"] = "yes" if (r.get("odb_sha256") or "") in old else ""
-        g = gone.get((r["die"], r["unit"]))
-        r["bytes_gone"] = ("counted bytes not on the fleet: " + g[1]) if g and g[0] == (r.get("odb_sha256") or "") else ""
+        why = gone.get((r["die"], r["unit"]), {}).get(r.get("odb_sha256") or "")
+        r["bytes_gone"] = ("counted bytes not on the fleet: " + why) if why else ""
         r["equivalence"] = next((v for v in ("NOT-EQUIVALENT", "UNPROVEN", "EQUIVALENT") if v in found), "PENDING")
         said = unit.get((r["die"], r["unit"], r.get("odb_sha256") or "-")) or unit.get((r["die"], r["unit"], ""))
         if said:

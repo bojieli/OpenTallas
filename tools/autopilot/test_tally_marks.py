@@ -423,3 +423,30 @@ def test_the_legacy_s81_list_is_read_for_the_mark_too(tmp_path):
     (ev / "S81-SIGNED-DB-GONE-30.tsv").write_text("unit\tsha256\treason\nu_gone\t%s\tno signed-store record\n" % B)
     rows = M.apply([row("u_gone", die="S81", odb_sha256=B, signed="yes")], tmp_path)
     assert rows[0]["bytes_gone"] == "counted bytes not on the fleet: no signed-store record"
+
+
+def test_a_stale_sha_row_after_the_counted_sha_row_does_not_clear_the_mark(tmp_path):
+    """#183 review hole: the loader kept only the LAST row per (die, unit), so a later row with an old sha silently cleared the mark"""
+    ev = tmp_path / "evidence"; ev.mkdir()
+    (ev / "COUNTED-BYTES-GONE.tsv").write_text("die\tunit\tsha256\treason\nQC\tcoll_ft__cla4a25d77\t%s\tcounted sha row\nQC\tcoll_ft__cla4a25d77\t%s\tolder database\n" % (COLL, SYN))
+    r = M.apply([row("coll_ft__cla4a25d77", odb_sha256=COLL, signed="yes")], tmp_path)[0]
+    assert r["bytes_gone"] == "counted bytes not on the fleet: counted sha row"
+    r2 = M.apply([row("coll_ft__cla4a25d77", odb_sha256=SYN, signed="yes")], tmp_path)[0]       # and each sha binds only its own row
+    assert r2["bytes_gone"].endswith("older database")
+
+
+def test_malformed_rows_are_logged_not_skipped_silently(tmp_path, capsys):
+    ev = tmp_path / "evidence"; ev.mkdir()
+    (ev / "COUNTED-BYTES-GONE.tsv").write_text("die\tunit\tsha256\treason\nQC\tu1\tnot-a-sha\tx\nQC\tu2\n" + "QC\tu3\t" + COLL.upper() + "\tupper\n"
+                                               "QC\tok\t" + COLL + "\tfine\n")
+    assert M.bytes_gone_read(tmp_path) == {("QC", "ok"): {COLL: "fine"}}
+    err = capsys.readouterr().err
+    assert "3 malformed row(s) skipped" in err and "COUNTED-BYTES-GONE.tsv:2" in err and "header" not in err
+
+
+def test_the_writer_creates_the_file_header_only_and_never_touches_an_existing_one(tmp_path):
+    assert M.ensure_bytes_gone_file(tmp_path) is True
+    p = tmp_path / "evidence" / "COUNTED-BYTES-GONE.tsv"
+    assert p.read_text() == "die\tunit\tsha256\treason\n" and M.bytes_gone_read(tmp_path) == {}
+    p.write_text("die\tunit\tsha256\treason\nQC\tx\t%s\tkept\n" % COLL)
+    assert M.ensure_bytes_gone_file(tmp_path) is False and "kept" in p.read_text()
