@@ -423,7 +423,8 @@ def test_cmd_apply_local_copies_the_ceiling_and_ignores_the_far_side_env(tmp_pat
 
 def test_apply_remote_forwards_value_and_exception_and_refuses_before_any_copy(tmp_path, clean_env):
     """ssh / ot-run do not carry the caller's env and the far side ignores its own: the override AND the above-M9 exception travel as
-    flags; an override the far side would refuse is refused here, before the tool tree is copied (no subprocess at all)"""
+    flags; a malformed override, or one above M9 without the exception, is refused here, before the tool tree is copied (no subprocess
+    at all).  The checks against the far kit's config.mk (raise only, MIN floor) run only on the far side, after the copy."""
     import argparse
     cmds = []
 
