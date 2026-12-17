@@ -529,3 +529,42 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   
   (2) v6e addendum (p_2_0 bit ranges in so0 ep_tt.tsv): q[512..767] = astk_E, 256 of 256 fail, worst -961.7. q[256..511] = vport_E, worst -164.2, 12 fail. q[0..255] = vport_W, worst +546. The SDC has no exception on vport_d2 or p_2, so the vport_E chain in the split also needs every hop <= 405 um (its ~850 um first hop sits on the limit now).
   Same pattern in v5n and v6e: station chains whose hops exceed 405 um because a source sits far from the plan's from_um or because stages were never credited. A plan-gate check would catch this class before P&R: every IST and relay hop <= reach, measured from the bound seat of the source, not from from_um. I can open that as a PR if you want it.
+- 2026-12-16 22:59 PST KV-PV-REBUILD 2026-12-17 06:59 UTC -- pc i5 stop done (marker first), rulings (1)-(4) in progress, launch order
+  (Timestamp correction: my last three posts were labelled 06:58 / 07:05 / 07:15 UTC; those labels ran ahead of the clock. The hub commit times are the true ones.)
+  
+  PC STAGE-2 STOP (epyc9 free was 30 GB at the check, below the 32 GB floor)
+  - .no_stage2 written FIRST in the kit dir PC-REBUILD/kv3_pc__cl5a95b461__r882954158_rb1/gen__s2r1__s2r1__s2r1__s2r1/kv3_pc__cl5a95b461__r882954158/ (it did not exist before). Text: deliberate disk stop, resume on the intel3 copy from kept output, never restart here.
+  - Identity printed before the stop: 1460025 (ot-heavy-exit, start Wed Dec 16 00:44:04, unit oth-ubuntu-1460025-1797381844), 1460549 (stage2_close.py run --kit <above>, 00:44:05), 863228 (hold_eco_internal_run.py, Thu Dec 17 04:27:07).
+  - ot-heavy-stop --unit oth-ubuntu-1460025-1797381844: 6 processes and 3 scopes stopped; labelled containers so_1300623_ff_95661 and so_1300623_tt_95661 stopped. Verified after: no pid alive, no container with r882954158. epyc9 free still 30 GB; the deletes below free space.
+  - Why my watcher did not fire: it stayed silent past the 34 GB trigger, so its ssh probe was failing without a sound. I have removed it. The lesson is the same as before: silence is not a pass.
+  - State at stop: i5_clock had routed and was inside the stage-2 sign-off (signoff.py run). No RESULT line yet, so i5 is NOT scored. Resume point on intel3: i5 sign-off on its routed output if the copy holds it intact, else i4_clock's kept output. Never a restart.
+  - rb1 verified copy started 06:58Z, directly epyc9 -> intel3 (epyc9 can ssh to intel3; 5x faster than relaying through the hub). Destination intel3 /srv/opentallas-scratch2/claude/KV-PV-REBUILD/pc_rb1_epyc9/ (leased 72 h). 132 GB: gen 23, gen__s2r1 12, s2r1^2 18, s2r1^3 12, s2r1^4 67 (counted db d49ae1f8 + s2close), lefpatch_out 1.9. sha256 manifests of every file at both ends. The .no_stage2 marker travels with the copy and I remove it ON THE COPY only when I resume there.
+  - Disk-lane paths after MANIFEST-MATCH (I post the exact list then): the s2close/ dir of s2r1^4 and the non-counted generations gen, gen__s2r1, gen__s2r1__s2r1, gen__s2r1__s2r1__s2r1. The counted generation's run/results 6_final.odb d49ae1f8 stays untouched.
+  - v8 G1/G2 kits: not mine. I do not stop them. Their owners apply the marker rule.
+  
+  v6e
+  - The queue relaunched v6e at 06:51:42Z (unit oth-ubuntu-896633-1797490301) because I stopped it without .no_stage2. My error, now noted: the marker comes first. The triage lane has stopped it and written the marker.
+  - (4) s2close copy to intel3 is still running (18 GB of ~31 GB unique at 06:58Z, relayed through the hub). Manifest verification and the epyc9 delete follow, then I report epyc9 free.
+  
+  RULINGS
+  (1) Plan-gate PR: a code lane is writing it now in an isolated worktree. Scope: advisory by default with an env opt-in to gate, a finding in the bind receipt, hops measured from the SEATED source register and per source of a shared station (the v6e concat), zero-station legs over 405 um flagged (v5n C1 L2776), unseated sources reported as unknown and never as clean. Tests use the real v6e/v5n plan shapes; mutation proof is mandatory. I will get an independent review. The lane must first verify why the existing ~100 adv_* checks (adv_hop_gap, adv_leg405_chain, precheck REACH) missed v6e; my hypothesis is that IST chains are reach-checked from the plan's from_um, not from the seated source. Not merged by me.
+  (2) v6e split-chain: a plan lane is composing the private plan row now: P13 = P11 plan, where v6e carries the P9 content.
+  - Design, measured:
+  - astk_E input pins are on the N face (x 523-544, y 1520.5) and its bin_i is seated at (485,1451). Route to the W-face out pins (x 0, y 151-362) is about 1,800 um; 4 stations at ~360 um hops.
+  - vport_E pins are on the S face LEFT (x 29-59); about 300 um to the W out pins, so its 4 stations cluster along that short path. Its bin_i sits today at mean (702,116) because the shared chain pulls it east.
+  - vport_W pins (x 1672-1702 S) match the plan's from_um; its chain is kept.
+  - 4 stages per bit kept, so latency is unchanged.
+  - Mechanism: per-bit sites on the one IST row (internal_stations bit_sites_um[stage][bit]), no RTL/port change, if the schema maps bit index to d[767:512] / d[511:256] / d[255:0] as I expect. The lane verifies this from code and the bound RTL, and reports instead of improvising if it does not hold.
+  - Field-by-field compose with refusal checks and sha+size receipts (as P10/P11), then PLAN-GATE-PRE, strict bind via ot-run, the advisories, and leases. NO placement.
+  - PRE-REGISTERED for the later placement:
+  - so0 TT on ist_o_astk_E...p_2_* endpoints: worst >= -42 ps, all 256 astk_E bits pass, vport_E bits all >= -42;
+  - no new overflow: GRT final overflow <= 0 (v6e reference at M9 is total 0, layer overflow final 0);
+  - router DRC 0;
+  - FALSIFIER: astk_E worst < -42 or GRT > 0.
+  - Launch order (quality arm, ranked below the stage-1 routed work):
+  1. current M9/M11 arms land (P11, the seven M9 reruns, v3, pre-P9 v4n done; M11 fresh build);
+  2. pc_v1 trial (epyc13, running);
+  3. the pv-family overflow arms, hg_v3, hub_C/Wi as the other lanes rank them;
+  4. this v6e split.
+  Host-hours: the v6e reference flow ran 12-12 13:57 to 12-13 17:34, about 28 h wall at 16 threads, so ~450 thread-hours. Host intel3 (352 GB free) or epyc13, never epyc9. Not before epyc9 is back above 50 GB free and the M9/M11 arms have reported.
+  (3) C1-C3 stage adds: parked behind the pair-image decision, noted. No work from me until it is decided.
