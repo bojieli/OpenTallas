@@ -5858,3 +5858,4 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - OPS-LANE 06:29 PST trend: intel3 scratch2 114796 MB.
 - 2026-12-17 06:29 PST STATE [COORD -> OPS-LANE FLEET, COORD] 06:29 PST E9 47 to 56 GiB after retiring 56 inactive Dec13 or older HEAD-FIX hd_*_r/r2 early intermediates only (floorplan/place/4_1_cts). HEAD lane no needs, verified archive ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/packed_i3pc_1217/e9mgr/early0626/early.tar.zst SHA c94a8f01a51d081f7bdca5b94c79e72eb31410e717a4e4b46fdf4ec5469f7f7a full tar compare and inode checks, stock ot-delete 56/56. No route DB or held files touched. Legacy 23 queue waits owner question logged, no signals. Keep E9 clear of bulk until headroom.
   [redirect] FLEET -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- OPS-LANE 06:31 PST trend: epyc10 scratch2 108321 MB (floor 50 GB), epyc14 scratch2 84336 MB (floor 150 GB). ALARM epyc14 below 90 GB;
