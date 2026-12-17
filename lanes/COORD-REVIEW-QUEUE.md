@@ -189002,3 +189002,5 @@ Tests: 23 passed (test_kvpc_exact_m45.py + test_abstract_detail.py), py3.12.
 Mutations of the new code (each run on test_kvpc_exact_m45.py), 14:
 KILLED: touch-y condition dropped; touch-x condition dropped; near(r) disabled; own/foreign swapped; zones = pins only (no grow); zones empty; foreign not grown; foreign also cut by zones; own_pin_rects stat; low-clamp max(0,..) removed; high-clamp to bbox removed; pins taken from M4 for all layers.
 SURVIVED: (a) `<=` -> `<` in the touch test (no test has a pin touched flush edge to edge, only overlap); (b) own wire not grown (own region only asserted loosely: "still covered by something wide enough"). Recommend adding a flush-touch case and an exact-rect assertion for own growth beyond the zone.
+- 2026-12-16 20:40 PST FLEET epyc8 disk 20:40 PST: 95% used, 402 GB free
+- 2026-12-16 20:40 PST FLEET epyc14 scratch2 free 139 GB (< 150): fleet floor alarm
