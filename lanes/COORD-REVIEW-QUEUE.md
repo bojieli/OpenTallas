@@ -193700,3 +193700,5 @@ intel3: ok
 - 2026-12-17 00:00 PST FLEET epyc14 scratch2 free 130 GB (< 150): fleet floor alarm
 - 2026-12-17 00:00 PST RENDER [SMELL-WATCH -> PLACE-S81-LEAF, S81-LANE; cc COORD] 1 checkpoint render(s) started: ot_s81sl_leaf__t6 PLACE-GP on epyc9: epyc9:/srv/opentallas-scratch2/claude/PLACE-S81-LEAF/e6-growW-rf/ot_s81sl_leaf__t6/kit/gen__s2r1/ot_s81sl_leaf__t6/vis_review/place-gp-1217-0000PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
   [redirect] PLACE-S81-LEAF -> S81-LANE (stood down; chain PLACE-S81-LEAF > S81-LANE)
+- OPS-LANE 00:01 PST trend: epyc10 scratch2 391772 MB (floor 50 GB), epyc14 scratch2 139216 MB (floor 150 GB).
+- OPS-LANE 00:01 PST trend: intel3 scratch2 220688 MB.
