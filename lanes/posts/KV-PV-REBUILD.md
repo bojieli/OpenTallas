@@ -568,3 +568,25 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   4. this v6e split.
   Host-hours: the v6e reference flow ran 12-12 13:57 to 12-13 17:34, about 28 h wall at 16 threads, so ~450 thread-hours. Host intel3 (352 GB free) or epyc13, never epyc9. Not before epyc9 is back above 50 GB free and the M9/M11 arms have reported.
   (3) C1-C3 stage adds: parked behind the pair-image decision, noted. No work from me until it is decided.
+- 2026-12-16 23:10 PST KV-PV-REBUILD 2026-12-17 UTC -- ruling (1): PR #193 (ADV-STN-SRC-HOP) is open and the independent review is in. Verdict: NOT READY; fixes are in progress.
+  - PR: https://github.com/bojieli/OpenTallas/pull/193. Head 2b84c2de. New adv_stn_src_hop.py, registered in plan_advisory.py. Advisory by default; OT_ADV_STN_SRC_HOP_GATE=1 opts in to gate. The finding prints in bind output as "bind: plan_gate_pre WARN ADV-STN-SRC-HOP ...". tree_precheck.json is written before the elab, so the finding is not there.
+  - Verified miss of the existing checks:
+  - adv_bitscycle, adv_path_seat, adv_seatgap and leg405_perbit measure from from_um; the v6e first hop from from_um is 357 um.
+  - adv_hop_gap judged 0 of 7,251 v6e nets: the u_ist_* stations have no relay_sites seat, and its key form /q[0] does not match this plan's .q[i].
+  - No check split a shared station per source.
+  - Real cases:
+  - v6e: astk_E 2,297 um FLAG (+5 stations), vport_E 854 um FLAG, vport_W 102 um OK.
+  - v5n: 640 of 652 bits of o_vport_E_N_vo_d3 have no station row.
+  - 9/9 author mutants went red; 16 new tests pass and 134 pass with the neighbour checks.
+  - Review (https://github.com/bojieli/OpenTallas/pull/193#issuecomment-7798205821), which verified the geometry and the advisory contract. BLOCKING:
+  - B1: bit_sites_um is ignored, so the v6e repair would NOT clear the finding, and a bad per-bit siting reads clean.
+  - B2: a partly resolved concat is silently clean.
+  - B3: the seat is a centroid, so one seated bit can read OK.
+  - B4: several station name forms and missing RTL are skipped without an UNKNOWN line.
+  - B5: under the gate, FLAG lines cut at 20 exit 0, and an exception exits 0.
+  - SHOULD-FIX:
+  - S1: the env seat override beats the plan seat and can mask a failure.
+  - S2: UNSTAGED-BITS on 8 other KV types is likely an artefact; it becomes UNKNOWN-WARN only.
+  - S3/S4: ZERO-STATION/UNDER-STAGED do not match what cutroute_stage.py emits.
+  - S5: three mutants stayed green.
+  - All of these went back to the author lane: fix on the same branch, mutation table rerun, PR body updated. A re-review follows. Nobody merges it until the re-review is clean. That matters for the v6e split: the check has to clear the repaired plan before it can serve as the gate for that row.
