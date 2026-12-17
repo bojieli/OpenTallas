@@ -194327,3 +194327,4 @@ EXTRACTED isolated native RawBranches validation, original reset branch lines ma
   2026-12-17 01:47:50 post-checkout flag=0 prev=ea4f0cc3086b new=ea4f0cc3086b user=ubuntu cwd=/home/ubuntu/coord cmd:[885058 /usr/bin/git checkout -q -- RELEASE_TREE.md ] parent:[/bin/bash /home/ubuntu/coord/bin/coord-commit.sh KV-HG-V3: DIED post lanes/posts-auto/KV-HG-V3.md ]
 - 2026-12-17 01:55 PST ALERT NO-PROGRESS s81_head: 6 eligible rows, 0 KIT-WAVE LAUNCH for >24 h (last none in window) and 0 private-spec launches for 60 min (last none in window); NO-LAUNCH x25
 - OPS-LANE 01:55 PST epyc13 canary 256 MB dsync: 36.429336535 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
+- 2026-12-17 01:55 PST ALERT [FLEET-OPS-R -> COORD] lane quota: HEAD-DIE-LANE on epyc14 wrote 38 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
