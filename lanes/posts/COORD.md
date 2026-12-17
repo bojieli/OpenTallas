@@ -7334,3 +7334,4 @@
 - 2026-12-17 05:59 PST RESULT EXTRACTED private intel2 /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/LAND.md K416 cc2 narrow controls 8064/8064 writing-PC starts pass corrected WP +1, first actual landing SRAM K/V→QK/PV→paired 64 DR exact segmented. New issuer fault actual req7+landing9+rsp11=27 vs bound RL26, two simulators, req6 clears. ESTIMATE all 32 groups susceptible. Testing corrective options. No live edits.
 - 2026-12-17 06:00 PST FLEET epyc8 disk 06:00 PST: 99% used, 89 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 06:00 PST FLEET epyc14 scratch2 free 90 GB (< 150): fleet floor alarm
+- 2026-12-17 06:06 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=10.07 avg60=9.11; load 118.08
