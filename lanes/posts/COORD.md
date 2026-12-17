@@ -7277,3 +7277,5 @@
 - 2026-12-17 04:32 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 34 GB of 1007, scratch2 free 672 GB, load 133.19 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-17 04:32 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 37 GB of 1007, scratch2 free 103 GB, load 232.93 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-17 04:32 PST RESULT EXTRACTED real token10952 position0 L0 rank0 segmented QKV replay intel2 /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/FIRSTQ.md. Regenerated all 7680 masks regen/rank0/masks.sha256 SHA 9b518863477d, all 768 physical IDs passed 786432 FP32 partials, 737280 reduction adds, 768 scaled L9 rows, SU PC4..8 and 96 DD packets to N59 Q512 KV256 exact. qctx/test.log f194b9708267 ql9/routed.npy e134c6af3b12. ESTIMATE segmented arithmetic with injected read slots, no full-token/D2D claim. Investigating absent QSLOT and skew.
+- 2026-12-17 04:40 PST FLEET epyc8 disk 04:40 PST: 99% used, 103 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-17 04:40 PST FLEET epyc14 scratch2 free 107 GB (< 150): fleet floor alarm
