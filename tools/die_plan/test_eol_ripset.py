@@ -123,8 +123,10 @@ def test_cli_exit_codes_and_env_flag(tmp_path, monkeypatch):
     (tmp_path / "m.json").write_text(json.dumps(FIX["hd_turn_b"]))
     (tmp_path / "n.json").write_text(json.dumps(info(marks, clock=("u_ft_t_s1/net5236",))))
     args = ["plan", str(tmp_path / "m.json"), str(tmp_path / "n.json"), str(tmp_path / "o")]
-    monkeypatch.setenv("ECO_ALLOW_CLOCK", "0")
-    assert E.main(args) == 3                                           # "0" is not allow; nothing to rip -> exit 3
+    for disabled in ("0", "false", "off", "yes", "2", ""):
+        monkeypatch.setenv("ECO_ALLOW_CLOCK", disabled)
+        assert E.main(args) == 3
+    assert E.main(args + ["--allow-clock"]) == 0
     monkeypatch.setenv("ECO_ALLOW_CLOCK", "1")
     assert E.main(args) == 0
     with pytest.raises(FileNotFoundError):
@@ -133,3 +135,13 @@ def test_cli_exit_codes_and_env_flag(tmp_path, monkeypatch):
 
 def test_hierarchical_clock_name_is_a_clock():
     assert E.is_clock("u_x/clknet_leaf_3_clk", {}) and not E.is_clock("u_x/net_clkish", {})
+
+
+def test_empty_plan_cleans_only_generated_block_lists(tmp_path):
+    keep = ["block_floorplan.tsv", "block_M2_notes.tsv", "block_M.tsv"]
+    stale = ["block_M2.tsv", "block_M11.tsv", "block.tsv", "block_layers.txt"]
+    for name in keep + stale:
+        (tmp_path / name).write_text("previous")
+    E.write_outputs(E.plan([], {}), tmp_path)
+    assert all((tmp_path / name).read_text() == "previous" for name in keep)
+    assert all(not (tmp_path / name).exists() for name in stale)

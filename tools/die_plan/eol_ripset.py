@@ -3,7 +3,7 @@
 
 Class handled: the TWO-NET Lef58EolKeepOut marker that drc_truth keeps as a real candidate (the EOL net and the blocker net are both
 named in the marker's srcs).  Rule (COORD 12-16): rip BOTH nets of the marker; a marker with a clock net is SKIPPED with the reason (the clock
-is frozen) unless ECO_ALLOW_CLOCK is set deliberately (env or --allow-clock).  Same-net keep-out markers (own-metal cover) are not this tool's
+is frozen) unless ECO_ALLOW_CLOCK=1 is set deliberately (env or --allow-clock).  Same-net keep-out markers (own-metal cover) are not this tool's
 class; they are reported as `not_this_class` and never ripped.
 
 Two steps, because only the second one needs OpenROAD:
@@ -88,7 +88,7 @@ def plan(marks, netinfo, allow_clock=False, default_top=DEFAULT_TOP, block=False
             continue
         clk = [n for n in ns if is_clock(n, info)]
         if clk and not allow_clock:
-            row.update(action="skipped", why="clock net %s is frozen (set ECO_ALLOW_CLOCK to rip it deliberately)" % ",".join(clk))
+            row.update(action="skipped", why="clock net %s is frozen (set ECO_ALLOW_CLOCK=1 to rip it deliberately)" % ",".join(clk))
             skipped.append(row)
             rows.append(row)
             continue
@@ -138,7 +138,8 @@ def write_outputs(p, outdir):
     (d / "nets.txt").write_text(" ".join(tcl_word(n) for n in p["ripped_nets"]) + "\n")
     (d / "ft.txt").write_text(p["ft"] + ("\n" if p["ft"] else ""))
     (d / "fz_skip.txt").write_text(" ".join(tcl_word(n) for n in p["fz_skip"]) + ("\n" if p["fz_skip"] else ""))
-    for old in list(d.glob("block*.tsv")) + [d / "block_layers.txt"]:
+    layers = [f for f in d.glob("block_M*.tsv") if re.fullmatch(r"block_M[0-9]+\.tsv", f.name)]
+    for old in [d / "block.tsv", d / "block_layers.txt", *layers]:
         old.unlink(missing_ok=True)                           # a rerun never leaves the last run's obstructions behind
     by = collections.defaultdict(list)
     for sp in p["block_spots"]:
@@ -193,7 +194,7 @@ def main(argv=None):
     b.add_argument("marks")
     b.add_argument("netinfo")
     b.add_argument("outdir")
-    b.add_argument("--allow-clock", action="store_true", default=os.environ.get("ECO_ALLOW_CLOCK", "") not in ("", "0"))
+    b.add_argument("--allow-clock", action="store_true", default=os.environ.get("ECO_ALLOW_CLOCK") == "1")
     b.add_argument("--block", action="store_true", help="also emit the marker sites as routing obstructions on the marker layer (off: the hand picks used none)")
     b.add_argument("--default-top", default=DEFAULT_TOP)
     b.add_argument("--drt-log", default=None)
