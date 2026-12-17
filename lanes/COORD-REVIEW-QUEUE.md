@@ -194038,3 +194038,13 @@ intel3: ok
 - 2026-12-17 01:05 PST HOST-REPORT 2026-12-17 01:05 | tolera L326.91/112 units0 free319G | loved- L137.53/96 units38 free802G | outgoi L132.02/96 units46 free254G | renewe L73.16/96 units30 free93G | civil- L95.91/96 units37 free223G | mighty L108.65/96 units45 free536G | exact- L34.73/96 units10 free125G | helped L102.32/112 units24 free191G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-17 01:05 PST DIED [HEAD-DIE-LANE] ot-run oth-ubuntu-954912-1797498328 on ubuntu: rc=1 after 10 s, ended 01:05:32, log /srv/opentallas-scratch2/claude/HEAD-DIE-LANE/restore1217/repaired.strap.launch, cmd: --mem 74 --threads 2 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/HEAD-DIE-LANE/restore1217 -- bash screen.sh repaired strap | class=SETUP cause=OT-RUN-EVIDENCE ./repaired/strap/check.log: ValueError: strap obligations /s/qc_strap_extra_ties.json: [Errno  | evidence=./repaired/strap/check.log: return check_die() ./repaired/strap/check.log: File "/s/strap_tie.py", line 444, in check_die ./repaired/strap/check.log: obligations = load_obligations() ./repaired/strap/check.log: File "/s/strap_tie.py", line 369, in load_obligations ./repaired/strap/check.log: raise V
 - 2026-12-17 01:05 PST DIED [KV-HG-V3] ot-run oth-ubuntu-1754593-1797498215 on ubuntu: rc=1 after 131 s, ended 01:05:33, log /home/ubuntu/kvhgv3-clone-scripts/p13_pair_1217/column.log, cmd: --hosts epyc7 --mem 8 --threads 2 --disk 2 --dir /srv/opentallas-scratch2/claude/KV-HG-V3/p13_pair_1217/column -- python3 -I -B check.py | class=TEST-FAIL cause=AssertionError
+- 2026-12-17 01:05 PST FLEET HOSTS TABLE 2026-12-17 01:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 70 / 1007 | 802 | 133.27 / 96 | ? / ? | MEM<100GB
+  epyc8 | 404 / 1007 | 253 | 127.29 / 96 | ? / ? | -
+  epyc9 | 676 / 1007 | 92 | 76.79 / 96 | ? / ? | -
+  epyc10 | 438 / 1007 | 222 | 96.91 / 96 | ? / ? | -
+  epyc13 | 351 / 1007 | 570 | 108.75 / 96 | ? / ? | -
+  epyc14 | 760 / 1007 | 123 | 33.04 / 96 | ? / ? | -
+  intel3 | 408 / 1007 | 190 | 102.97 / 112 | ? / ? | -
+  intel2 | 172 / 1007 | 318 | 313.96 / 112 | ? / ? | -
