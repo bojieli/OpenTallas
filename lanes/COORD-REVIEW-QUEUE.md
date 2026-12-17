@@ -81695,3 +81695,4 @@ epyc10: ot-29prod2-bind.service,ot-29prod3-bind.service,ot-29prod3-bind2.service
 epyc13: ok
 epyc14: ok
 intel3: oth-ubuntu-1225206-1797519472.scope
+- 2026-12-17 08:25 PST DIED [DIE-QC-R2] ot-run oth-ubuntu-266951-1797524712 on ubuntu: rc=1 after 9 s, ended 08:25:15, log /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/pt2.log, cmd: --hosts intel2 --mem 4 --threads 2 --disk 1 --dir /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/peertime --no-spill -- bash run.sh | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./m0.log: - Verilator: cpu 22.783 s on 1 threads; allocated 7 MB; job log tail: ./m0.log: RESULT t8382897 id00124a001280240 gen0 ./m0.log: M0 auth16 dispatch16 sent32 accepted32 due16 result16 post16 ./m0.log: - rt.sv:128: Verilog $finish ./m0.log: - S i m u l a t i o n R e p o r t: Verilator 5.050 2026-07-01 ./m0.log:
