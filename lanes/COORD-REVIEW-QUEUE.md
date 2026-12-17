@@ -81321,3 +81321,4 @@ FAILED [AUTOPILOT cf975ba6356c] 2026-12-17 07:00:02 PST AUTOPILOT -> KIT-WAVE-12
 - OPS-LANE 07:06 PST trend: epyc10 scratch2 117674 MB (floor 50 GB), epyc14 scratch2 78428 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-17 07:06 PST DIED [CODEX-DIE-1216] ot-run oth-ubuntu-3495427-1797519995 on ubuntu: rc=1 after 20 s, ended 07:06:49, log /srv/opentallas-scratch2/claude/CODEX-DIE-1216/s81/mutate/second.log, cmd: --plan-job latcheck --no-spill --mem 12 --threads 2 --disk 1 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/CODEX-DIE-1216/s81/mutate  | class=SETUP cause=FileNotFoundError: [Errno 2] No such file or directory: 'check.py'
 - 2026-12-17 07:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-17 07:07 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=15.32 avg60=16.47; load 105.15
