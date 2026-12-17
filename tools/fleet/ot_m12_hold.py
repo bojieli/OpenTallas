@@ -23,6 +23,7 @@ import os
 import re
 import shlex
 import subprocess
+import time
 
 LAYER = re.compile(r"^\s*(?:override\s+)?(?:export\s+)?MAX_ROUTING_LAYER\s*[:?]?=\s*M(\d+)\s*$", re.M)
 TECH = re.compile(r"^\s*(?:override\s+)?(?:export\s+)?TECH_LEF\s*[:?]?=\s*(\S+)\s*$", re.M)
@@ -903,11 +904,10 @@ def write_finding(kit):
         path = os.path.join(str(kit), FINDING_FILE)
         if f:
             print("OT_GRT_LAYER_FINDING %s: %s" % (f["finding"], f["why"]))
-            tmp = "%s.tmp%d" % (path, os.getpid())
-            with open(tmp, "w") as fh:
-                json.dump(dict(f, schema="opentallas.grt_layer_finding.v1"), fh, indent=1)
-                fh.write("\n")
-            os.replace(tmp, path)
+            try:
+                _write_json_atomic(path, dict(f, schema="opentallas.grt_layer_finding.v1"))
+            except OSError as e:                              # e.g. the name is a directory: the finding stands, loudly not recorded
+                print("OT_GRT_LAYER_FINDING WRITE-ERROR %s: %s (the finding above is NOT recorded)" % (path, e))
         elif _compared_clean(kit):
             try:
                 os.remove(path)                                # a clean run replaces an earlier run's finding: a stale M8 finding must not survive an M9 re-run (a link is removed, not followed)
@@ -919,11 +919,110 @@ def write_finding(kit):
         return None
 
 
+def _write_json_atomic(path, obj):
+    """write obj as JSON to a fresh temp file of the same directory (tempfile.mkstemp: O_EXCL, a planted name or symlink is never followed) and rename it over `path` (a symlink
+    at `path` is replaced, its target untouched).  The temp file is removed when the rename fails (e.g. `path` is a directory), and the error is raised"""
+    import tempfile
+    fd, tmp = tempfile.mkstemp(prefix=os.path.basename(path) + ".tmp", dir=os.path.dirname(path) or ".")
+    try:
+        with os.fdopen(fd, "w") as fh:
+            json.dump(obj, fh, indent=1)
+            fh.write("\n")
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+ACCEPT_FILE = "GRT_LAYER_ACCEPTED.json"
+ALLOW_ENV = "OT_ALLOW_LAYER_MISMATCH"
+
+
+def _layer_n(text):
+    m = re.fullmatch(r"M(\d+)", str(text or "").strip())
+    return int(m.group(1)) if m else 0
+
+
+def _accepted(kit, f):
+    """-> the recorded reason when KIT/GRT_LAYER_ACCEPTED.json accepts THIS mismatch (same GRT-0021 layer and effective layer), else ''.  A resume after the override does not re-trip"""
+    try:
+        with open(os.path.join(str(kit), ACCEPT_FILE)) as fh:
+            rec = json.load(fh)
+        if rec.get("grt_0021") == f.get("grt_0021") and rec.get("effective") == f.get("effective") and str(rec.get("reason", "")).strip():
+            return str(rec["reason"]).strip()
+    except (OSError, ValueError, AttributeError):
+        pass
+    return ""
+
+
+def accept_mismatch(kit, f, reason, how):
+    """record the reason a GRT-0021 layer below the effective one is accepted (written to a new file and renamed over the name)"""
+    _write_json_atomic(os.path.join(str(kit), ACCEPT_FILE),
+                       {"schema": "opentallas.grt_layer_accept.v1", "grt_0021": f.get("grt_0021"), "effective": f.get("effective"), "reason": reason.strip(), "how": how,
+                        "utc": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime())})
+
+
+def grt_layer_gate(kit, env=None):
+    """the pre-detailed-route hold (COORD 12-17: default routing M1-M9, never M8; a global route that really ran below the layer the kit asked for must not spend hours of
+    detail route first).  -> (rc, text): rc 3 = HOLD, only for a real MISMATCH whose GRT-0021 layer is BELOW the effective layer; everything else prints (advisory) and continues:
+    no finding (silent), NO-LINE / UNREADABLE (a log without GRT-0021 may be a legitimate early state), a router layer ABOVE the effective one.  Exemptions, each recorded: a recorded
+    low-stack reason of the kit, an accepted M10-M11 exception unit (effective M10 / M11, GRT at M9 or above), OT_ALLOW_LAYER_MISMATCH=<reason> (a non-blank reason is recorded in
+    KIT/GRT_LAYER_ACCEPTED.json; a blank value is no override), an earlier acceptance of the same mismatch.  Writes the finding file"""
+    env = os.environ if env is None else env
+    f = grt_layer_finding(kit)
+    path = os.path.join(str(kit), FINDING_FILE)
+    if not f:
+        return 0, ""
+    try:
+        _write_json_atomic(path, dict(f, schema="opentallas.grt_layer_finding.v1"))
+    except OSError as e:
+        print("OT_GRT_LAYER_FINDING WRITE-ERROR %s: %s (the finding below is NOT recorded)" % (path, e))
+    head = "OT_GRT_LAYER_GATE %s: %s" % (f["finding"], f["why"])
+    if f["finding"] != "GRT-LAYER-MISMATCH":
+        return 0, head + " (advisory: detailed route continues)"
+    got, eff = _layer_n(f.get("grt_0021")), _layer_n(f.get("effective"))
+    if not got or not eff:
+        return 0, head + " (advisory: a layer is not M<n>; detailed route continues)"
+    if got >= eff:
+        return 0, head + " (advisory: the router ran at or above the layer the kit asked for)"
+    why = _accepted(kit, f)
+    if why:
+        return 0, head + " (accepted earlier: %s)" % why
+    low = low_stack_reason(str(kit), "local", env)
+    if low:
+        return 0, head + " (accepted: the kit records a low-stack reason: %s)" % low
+    if eff in (EXCEPTION_TOP - 1, EXCEPTION_TOP) and got >= FREE_TOP and exceptions() & set(str(kit).rstrip("/").split("/")):
+        return 0, head + " (accepted: M10-M11 exception unit, router at M%d)" % got
+    reason = str(env.get(ALLOW_ENV, "")).strip()
+    if reason:
+        accept_mismatch(kit, f, reason, "env " + ALLOW_ENV)
+        return 0, head + " (accepted by %s: %s; recorded in %s)" % (ALLOW_ENV, reason, ACCEPT_FILE)
+    return 3, ("OT_GRT_LAYER_HOLD GRT-LAYER-MISMATCH: %s: the global route ran at M%d, below the layer the kit asked for (M%d): detailed route refused before it starts.  To go on: regenerate / "
+               "re-floorplan with the layer set (the ODB keeps the floorplan layer), or accept it with a reason: %s='<reason>' in the environment of the launch, or "
+               "`ot_m12_hold.py grt-layer-accept KIT '<reason>'`" % (f["why"], got, eff, ALLOW_ENV))
+
+
 def main(argv=None):
     """explain what ot-run admission would say about a command, without launching anything:
       ot_m12_hold.py [--dir D] [--hosts h1,h2] [--env KEY=VAL ...] -- CMD...      prints ADMITTED or the HELD text; exit 0 admitted, 3 held"""
     import sys
     a = list(sys.argv[1:] if argv is None else argv)
+    if a[:1] == ["grt-layer-gate"] and len(a) == 2:         # ot_m12_hold.py grt-layer-gate KIT: sourced at the top of detail_route.tcl; exit 3 = hold
+        rc, text = grt_layer_gate(a[1])
+        if text:
+            print(text)
+        return rc
+    if a[:1] == ["grt-layer-accept"] and len(a) >= 2:       # ot_m12_hold.py grt-layer-accept KIT REASON...: record the reason the mismatch of this kit's log is accepted
+        f = grt_layer_finding(a[1])
+        if not f or f.get("finding") != "GRT-LAYER-MISMATCH" or not " ".join(a[2:]).strip():
+            print("grt-layer-accept: nothing to accept (no MISMATCH finding for %s) or a blank reason" % a[1])
+            return 2
+        accept_mismatch(a[1], f, " ".join(a[2:]), "grt-layer-accept")
+        print("GRT_LAYER_ACCEPTED recorded in %s: %s" % (os.path.join(a[1], ACCEPT_FILE), " ".join(a[2:]).strip()))
+        return 0
     if a[:1] == ["grt-layer"] and len(a) == 2:              # ot_m12_hold.py grt-layer KIT: the run-time GRT-0021 check (grt183_make.sh, after a successful GRT); exit 0 always
         write_finding(a[1])
         return 0

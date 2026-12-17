@@ -64,7 +64,7 @@ def test_a_kit_resume_that_cannot_be_imported_is_a_loud_refusal_not_synth(tmp_pa
 def test_var_stage_raises_instead_of_answering_synth(monkeypatch):
     monkeypatch.setattr(R, "HERE", Path("/nonexistent-dir"))
     monkeypatch.delitem(sys.modules, "kit_resume", raising=False)
-    monkeypatch.setattr(sys, "path", [p for p in sys.path if p != str(HERE)])
+    monkeypatch.setattr(sys, "path", [p for p in sys.path if not (Path(p or ".") / "kit_resume.py").exists()])      # no entry anywhere carries kit_resume.py
     with pytest.raises(R.KitResumeUnavailable):
         R.var_stage("MAX_ROUTING_LAYER")
 
@@ -82,24 +82,56 @@ def test_a_dry_run_writes_nothing_anywhere(tmp_path):
     assert "would gate kit hook" in run_script(SCRIPT, k, "--from", "cts").stdout
 
 
-# ---- (3) stack13: a layer change is a regeneration
-@pytest.mark.parametrize("key,val", [("MAX_ROUTING_LAYER", "M11"), ("MIN_ROUTING_LAYER", "M2")])
-def test_a_layer_change_on_a_stack13_kit_is_refused_up_front(tmp_path, key, val):
-    k = make_kit(tmp_path, STACK13)
+# ---- (3) stack13 / stack14: raising the cap is a regeneration (the preflight keys on stack13_kit.json / stack14_kit.json)
+def stack_kit(tmp_path, cfg=PLAIN, which="stack13_kit.json", name="out"):
+    k = make_kit(tmp_path, cfg, name=name)
+    (k / which).write_text("{}")
+    return k
+
+
+@pytest.mark.parametrize("which", ["stack13_kit.json", "stack14_kit.json"])
+def test_raising_the_cap_of_a_stack_kit_is_refused_up_front(tmp_path, which):
+    k = stack_kit(tmp_path, which=which)
     for start in ("place", "grt"):
-        ok, bad = R.check_sets(["%s=%s" % (key, val)], start, k)
-        assert not ok and len(bad) == 1 and "OT_GEN_STACK13_MAX=%s" % val in bad[0] and "cannot change the stack13 keepout set" in bad[0], bad
-    r = run_script(SCRIPT, k, "--set", "%s=%s" % (key, val), "--from", "place")
+        ok, bad = R.check_sets(["MAX_ROUTING_LAYER=M11"], start, k)
+        assert not ok and len(bad) == 1 and "OT_GEN_STACK13_MAX=M11" in bad[0] and "cannot change the stack13 keepout set" in bad[0] and "above M9" in bad[0], bad
+    r = run_script(SCRIPT, k, "--set", "MAX_ROUTING_LAYER=M11", "--from", "place")
     assert r.returncode == 5 and "OT_GEN_STACK13_MAX" in r.stdout, r.stdout
-    assert (k / "config.mk").read_text() == STACK13                         # nothing written
+    assert (k / "config.mk").read_text() == PLAIN                           # nothing written
 
 
-def test_stack13_refusal_is_narrow(tmp_path):
-    k = make_kit(tmp_path, STACK13)
-    assert R.check_sets(["MAX_ROUTING_LAYER=M9"], "place", k)[0]            # the value it already has is not a change
-    assert R.check_sets(["PLACE_DENSITY=0.4"], "place", k)[0]               # other variables are judged by VAR_STAGE as before
+def test_the_stack_kit_is_found_by_its_json_not_by_config_text(tmp_path):
+    # TECH_LEF through an indirection, a quoted path, a trailing comment: config.mk text says nothing; the preflight's own file does
+    k = stack_kit(tmp_path, "export TECH_LEF = $(S13)\nexport MAX_ROUTING_LAYER = M9 # cap\n")
+    assert R.check_sets(["MAX_ROUTING_LAYER=M11"], "place", k)[1]
+    k2 = stack_kit(tmp_path, 'export TECH_LEF = "/w/stack14.lef"\nexport MAX_ROUTING_LAYER = M9\n', "stack14_kit.json", name="b")
+    assert R.check_sets(["MAX_ROUTING_LAYER=M11"], "place", k2)[1]
+    # a kit whose config.mk says stack13.lef but which has no stack json is not judged by the keepout rule
+    only_text = make_kit(tmp_path, "export TECH_LEF = /work/tech/stack13.lef\nexport MAX_ROUTING_LAYER = M9\n", name="c")
+    assert R.check_sets(["MAX_ROUTING_LAYER=M11"], "place", only_text)[0]
+
+
+def test_the_equal_value_is_not_a_change_even_with_a_trailing_comment_or_quotes(tmp_path):
+    for cfg in ("export MAX_ROUTING_LAYER = M9 # cap\n", 'export MAX_ROUTING_LAYER = "M9"\n', "override export MAX_ROUTING_LAYER := M9\t# x\n"):
+        k = stack_kit(tmp_path, cfg, name="eq%d" % hash(cfg))
+        assert R.check_sets(["MAX_ROUTING_LAYER=M9"], "place", k)[0], cfg
+
+
+def test_lowering_is_allowed_to_m9_and_refused_below_with_the_layer_default_reason(tmp_path):
+    k = stack_kit(tmp_path, "export MAX_ROUTING_LAYER = M11\n")
+    assert R.check_sets(["MAX_ROUTING_LAYER=M9"], "place", k)[0]            # M11 -> M9: fewer layers pass the keepout check, and M9 is the default stack
+    ok, bad = R.check_sets(["MAX_ROUTING_LAYER=M8"], "place", k)
+    assert not ok and "M8 is refused by LAYER-DEFAULT admission" in bad[0] and "keepout" not in bad[0], bad
+    k2 = stack_kit(tmp_path, PLAIN, name="b")
+    ok, bad = R.check_sets(["MAX_ROUTING_LAYER=M8"], "place", k2)
+    assert not ok and "LAYER-DEFAULT" in bad[0] and "keepout" not in bad[0]
+
+
+def test_min_layer_other_variables_non_stack_kits_and_library_use_are_not_judged_by_the_keepout_rule(tmp_path):
+    k = stack_kit(tmp_path)
+    assert R.check_sets(["MIN_ROUTING_LAYER=M2"], "place", k)[0]
+    assert R.check_sets(["PLACE_DENSITY=0.4"], "place", k)[0]
     plain = make_kit(tmp_path, PLAIN, name="plain")
-    assert R.check_sets(["MAX_ROUTING_LAYER=M11"], "place", plain)[0]       # a non-stack13 kit keeps the #182 behaviour
-    assert R.check_sets(["MAX_ROUTING_LAYER=M11"], "place", None)[0]        # no kit given (library use): unchanged
-    bad = make_kit(tmp_path, "export TECH_LEF = /work/tech/stack14.lef\n", name="s14")
-    assert R.check_sets(["MAX_ROUTING_LAYER=M11"], "place", bad)[0]
+    assert R.check_sets(["MAX_ROUTING_LAYER=M11"], "place", plain)[0]       # a non-stack kit keeps the #182 behaviour
+    assert R.check_sets(["MAX_ROUTING_LAYER=M8"], "place", plain)[0]
+    assert R.check_sets(["MAX_ROUTING_LAYER=M11"], "place", None)[0]

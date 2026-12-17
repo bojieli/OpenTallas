@@ -190,6 +190,7 @@ def test_the_refusal_names_the_rebaseline_step_and_the_cli_records_without_plann
     append(k, KNOB)
     why = {}
     assert KR.auto_plan(str(k), "route", why_out=why) is None
+    assert "kit_resume.py rebaseline KIT" in why["why"] and "BEFORE appending knob lines" in why["why"], why      # the refusal names the sanctioned re-baseline step
     r = subprocess.run([sys.executable, "-I", str(HERE_KR), "rebaseline", str(k)], capture_output=True, text=True)
     assert r.returncode == 0 and "KW_REBASELINE" in r.stderr and not (Path(k) / "resume.json").exists(), (r.stdout, r.stderr)
 
@@ -246,3 +247,22 @@ def test_the_content_baseline_of_an_earlier_plan_also_proves_the_rest_unchanged(
     append(k, "export OT_GRT_ABORT = 0\n")
     r = KR.auto_plan(str(k), "route")
     assert r and r["start"] == "grt", r
+
+
+def test_a_knob_inside_a_define_or_conditional_block_is_refused_but_one_after_it_is_not(tmp_path):
+    knob = "export OT_GRT_ABORT = 0\n"
+    d_old = "define MACRO\nbody\nendef\nA = 1\n"
+    assert not _only_stage_local(tmp_path, d_old, "define MACRO\nbody\n" + knob + "endef\nA = 1\n", "in_define")
+    assert _only_stage_local(tmp_path, d_old, d_old + knob, "after_define")
+    i_old = "ifeq ($(X),1)\nA = 1\nendif\nB = 2\n"
+    assert not _only_stage_local(tmp_path, i_old, "ifeq ($(X),1)\nA = 1\n" + knob + "endif\nB = 2\n", "in_ifeq")
+    assert _only_stage_local(tmp_path, i_old, i_old + knob, "after_ifeq")
+    for kw in ("ifneq ($(X),1)", "ifdef X", "ifndef X", "override define M", "export define M"):
+        old = kw + "\nA = 1\n" + ("endef\n" if "define" in kw else "endif\n")
+        assert not _only_stage_local(tmp_path, old, kw + "\n" + knob + "A = 1\n" + ("endef\n" if "define" in kw else "endif\n"), "in_" + kw.split()[0] + str(len(kw)))
+    # unbalanced file: a knob appended at the end is inside the still open block
+    assert not _only_stage_local(tmp_path, "ifeq ($(X),1)\nA = 1\n", "ifeq ($(X),1)\nA = 1\n" + knob, "open_block")
+    # nested: closed inner, open outer
+    assert not _only_stage_local(tmp_path, "ifdef A\nifdef B\nX = 1\nendif\n", "ifdef A\nifdef B\nX = 1\nendif\n" + knob, "nested")
+    # a comment that looks like a block opener is not one
+    assert _only_stage_local(tmp_path, "# ifeq (a,b)\nA = 1\n", "# ifeq (a,b)\nA = 1\n" + knob, "comment_opener")

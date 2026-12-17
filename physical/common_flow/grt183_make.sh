@@ -123,6 +123,20 @@ OT_OVF_TCL
   fi
 fi
 # OT_GRT_ABORT end
+# GRT-FLOW-FIX 12-17 (COORD: default routing is M1-M9, never M8): a global route whose first GRT-0021 layer is below the layer the kit asked for (config.mk + the make-line override) holds
+# detailed route before it starts (error, no DRT hours spent).  NO-LINE / UNREADABLE / a layer above the effective one are printed and continue.  Override: OT_ALLOW_LAYER_MISMATCH=<reason>
+# in the launch environment, or `ot_m12_hold.py grt-layer-accept KIT '<reason>'` (recorded in GRT_LAYER_ACCEPTED.json; a resume does not re-trip).  Sourced AFTER the abort gate (line 2 when
+# the abort gate holds line 1).
+if [ -f "$W/ot_m12_hold.py" ] && [ -f "$SD/detail_route.tcl" ] && ! grep -qF "OT_GRT_LAYER gate" "$SD/detail_route.tcl"; then
+  cat > "$W/grt_layer_gate.tcl" <<OT_LAYER_TCL
+if {[catch {exec python3 -I $W/ot_m12_hold.py grt-layer-gate $W} ot_lg_out ot_lg_opts]} {
+  puts \$ot_lg_out
+  if {[lindex [dict get \$ot_lg_opts -errorcode] 2] == 3} { error "OT_GRT_LAYER_HOLD global route layer below the kit's layer: detailed route refused" }
+} else { if {\$ot_lg_out ne ""} { puts \$ot_lg_out } }
+OT_LAYER_TCL
+  if head -n 1 "$SD/detail_route.tcl" | grep -qF "OT_GRT_ABORT gate"; then LGL=2; else LGL=1; fi
+  sed -i "${LGL}i source $W/grt_layer_gate.tcl ;# OT_GRT_LAYER gate" "$SD/detail_route.tcl"
+fi
 # CONG-MACROS-UNKNOWN 12-16: a kit with macro LEFs and no review/macros.tsv gets its macros from its placed ODB at the top of the GRT
 # stage (placement final, the GRT has not loaded its design yet): failfast_rules.py cong-macros -> run/results/.../ot_cong_macros.tsv.
 # The overflow judge reads that file and never starts OpenROAD itself; without it the class of an overflow stop is UNLOCATED
