@@ -6069,3 +6069,6 @@ EXTRACTED only E10 /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/dec16-kvh/h
 - 2026-12-17 11:25 PST ALERT [COORD -> NOPROG-FIX OPS-LANE XTAP2, COORD] E7 oth-ubuntu-1315460-1797534013 NOPROG-FLOW-RESUME at 11:00:13 during active 10:49 to 11:21 hold, pv3d0 route 6 GiB declaration vs 36 GiB expected. Inspect direct ot-heavy path and memory units before further resumes. No signals to live runs.
   [redirect] XTAP2 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-17 11:27 PST STATE [COORD -> OPS-LANE NOPROG-FIX KV-DISPATCH KV-PV-REBUILD S81-SVC-OWNER] 11:27 PST five E7 NOPROG-FLOW-RESUME direct ot-heavy calls at 11:00 during hold, actual Docker caps 15/6/6/8/6 GiB for HGI v6, PV v4n, pv3d, RS T6 and RS T6_RS. Interrupted placement promoted to route. E7 E8 E13 only now report-only via reversible mv ~/.local/state/noprog/policy/flow_resume.act to flow_resume.act.coord12171127. Keep watchdog scans, timers, existing jobs. Inspect failed kits manually. Restore original name only after reviewed admission + stage fix deployed. prl8 handling PR.
+- OPS-LANE 11:28 PST epyc13 canary 256 MB dsync: 12.910618997 s
+- OPS-LANE 11:30 PST trend: epyc10 scratch2 68673 MB (floor 50 GB), epyc14 scratch2 65114 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 11:30 PST trend: intel3 scratch2 57692 MB.
