@@ -4,6 +4,7 @@ database and a fork command that does not come from the stage2 launcher are held
     python3 -m pytest -q tools/die_plan/test_stage2_low_stack_signoff.py"""
 import json
 import os
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -360,3 +361,61 @@ def test_the_row_is_one_clean_line_even_for_a_hostile_or_non_utf8_name(tmp_path,
 def test_record_never_raises(tmp_path, monkeypatch):
     monkeypatch.setattr(LSS.time, "strftime", lambda *a: (_ for _ in ()).throw(ValueError("x")))
     assert LSS.record("u", "/k", "/f", "r") == ""
+
+
+@pytest.mark.parametrize("last", ["OT_STAGE=1", "OT_STAGE=", "OT_STAGE=3"])
+@pytest.mark.parametrize("form", ["OT_STAGE=2 %s bash /g/run_kit_stage1.sh {f} route 64 16", "env OT_STAGE=2 %s bash /g/run_kit_stage1.sh {f} route 64 16",
+                                  "OT_STAGE=2 env %s bash /g/run_kit_stage1.sh {f} route 64 16"])
+def test_the_last_ot_stage_assignment_decides(tmp_path, popen, form, last):
+    fork, _ = forked(tmp_path, popen)
+    cmd = ["bash", "-c", (form % last).format(f=fork)]
+    assert H.refusal(fork, cmd, env={}).startswith("HELD (LAYER-DEFAULT"), cmd
+    ok = ["bash", "-c", (form % "OT_STAGE=2").format(f=fork).replace("OT_STAGE=2 OT_STAGE=2", "OT_STAGE=1 OT_STAGE=2", 1)]
+    assert H.refusal(fork, ok, env={}) == "", ok                                       # a later OT_STAGE=2 wins over an earlier one
+
+
+def test_the_launcher_command_typed_by_hand_for_the_exact_fork_is_admitted(tmp_path, popen):
+    """stated plainly in the PR: `OT_STAGE=2 bash run_kit_stage1.sh FORK route` for the exact fork dir IS what the launcher queues, byte for byte, and is admitted"""
+    fork, _ = forked(tmp_path, popen)
+    queued = job_of(fork)[-1]
+    assert "OT_STAGE=2 bash " in queued
+    hand = ["bash", "-c", "OT_STAGE=2 bash %s/run_kit_stage1.sh %s route 64 16" % (Path(fork).parent, fork)]
+    assert H.refusal(fork, hand, env={}) == ""
+
+
+def test_the_non_regular_database_is_no_route(tmp_path, monkeypatch):
+    """a directory (or any non-regular file) named 6_final.odb is no database even when its size and date pass"""
+    k, base = source(tmp_path)
+    assert LSS.routed_database(k) is True
+    real = os.lstat
+
+    def lstat(path, *a, **kw):
+        st = real(path, *a, **kw)
+        if str(path).endswith("6_final.odb"):
+            t = int(st.st_mtime)
+            return os.stat_result((stat.S_IFDIR | 0o755, st.st_ino, st.st_dev, 1, 0, 0, 1 << 20, t, t, t))
+        return st
+    monkeypatch.setattr(LSS.os, "lstat", lstat)
+    assert LSS.routed_database(k) is False
+
+
+@pytest.mark.parametrize("rec", [{"tier": "SIGNED"}, {"tier": "routed"}, {"tier": None}, {}, [], "ROUTED", None])
+def test_only_a_routed_tier_stage1_record_counts(tmp_path, rec):
+    k, _ = source(tmp_path)
+    assert LSS.routed_database(k) is True
+    (k / "stage1_a" / "signoff.json").write_text(json.dumps(rec))
+    assert LSS.routed_database(k) is False and LSS.grant(k, "unit_a", 2) == {}
+    (k / "stage1_a" / "signoff.json").write_text("{not json")
+    assert LSS.routed_database(k) is False
+
+
+def test_the_same_directory_reached_through_a_symlink_is_the_same_path(tmp_path, popen):
+    fork, _ = forked(tmp_path, popen)
+    link = tmp_path / "link_to_fork"
+    link.symlink_to(fork)
+    assert H.refusal(str(link), job_of(fork), env={}) == ""                              # the receipt names the real path; the hold was given the symlink
+    other = tmp_path / "another_dir"
+    other.mkdir()
+    (other / "config.mk").write_text(M8)
+    (other / "stack_ceiling.json").write_text((Path(fork) / "stack_ceiling.json").read_text())
+    assert H.refusal(str(other), job_of(str(other)), env={}).startswith("HELD (LAYER-DEFAULT")

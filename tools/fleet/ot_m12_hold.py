@@ -379,7 +379,9 @@ def _classify(argv, out, depth=0, stage2=False):
     if depth > 6:
         out.append((None, True, False))                  # nested too deep to read: fail closed
         return
-    stage2 = stage2 or "OT_STAGE=2" in assigns
+    last = next((x for x in reversed(assigns) if x.startswith("OT_STAGE=")), None)       # the LAST assignment wins (prefix words and env words, in command order)
+    if last is not None:
+        stage2 = last.split("=", 1)[1] == "2"
     if re.search(r"\s", a[0]):                           # the executable word is itself a command line
         for sub in simple_commands(a[0]):
             _classify(sub + a[1:], out, depth + 1, stage2)

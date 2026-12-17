@@ -192,6 +192,11 @@ BYPASS = [
     "ruby -e 'system \"bash run_kit.sh KIT route\"'",
     "node -e 'require(\"child_process\").execSync(\"bash run_kit.sh KIT route\")'",
     "bash <<EOF\nbash run_kit.sh KIT route\nEOF",
+    # inline code with no white space inside (only the code scan can see these)
+    "perl -e 'system(\"bash\",\"run_kit.sh\",\"KIT\",\"route\")'",
+    "ruby -e 'system(\"bash\",\"run_kit.sh\",\"KIT\",\"route\")'",
+    "node -e 'require(\"child_process\").execFileSync(\"bash\",[\"run_kit.sh\",\"KIT\",\"route\"])'",
+    "python3 -c 'import subprocess;subprocess.run([\"bash\",\"run_kit.sh\",\"KIT\",\"route\"])'",
 ]
 
 
@@ -240,7 +245,14 @@ def test_stage2_flag_is_set_only_for_the_stage2_runner_with_ot_stage_2():
     f = H.route_runs_ex
     assert f(["bash", "-c", "OT_STAGE=2 bash /g/run_kit_stage1.sh /k route 64 16; rc=$?"]) == [("/k", True, True)]
     assert f(["env", "OT_STAGE=2", "bash", "/g/run_kit_stage1.sh", "/k", "route"]) == [("/k", True, True)]
-    for c in (["bash", "/g/run_kit_stage1.sh", "/k", "route"], ["bash", "-c", "OT_STAGE=1 bash /g/run_kit_stage1.sh /k route"],
+    # the LAST OT_STAGE assignment decides, whichever way it is written
+    assert f(["bash", "-c", "OT_STAGE=1 OT_STAGE=2 bash /g/run_kit_stage1.sh /k route"]) == [("/k", True, True)]
+    assert f(["bash", "-c", "env OT_STAGE=1 OT_STAGE=2 bash /g/run_kit_stage1.sh /k route"]) == [("/k", True, True)]
+    assert f(["bash", "-c", "OT_STAGE=1 env OT_STAGE=2 bash /g/run_kit_stage1.sh /k route"]) == [("/k", True, True)]
+    for c in (["bash", "-c", "OT_STAGE=2 OT_STAGE=1 bash /g/run_kit_stage1.sh /k route"], ["bash", "-c", "OT_STAGE=2 OT_STAGE= bash /g/run_kit_stage1.sh /k route"],
+              ["bash", "-c", "env OT_STAGE=2 OT_STAGE=1 bash /g/run_kit_stage1.sh /k route"], ["bash", "-c", "OT_STAGE=2 env OT_STAGE=1 bash /g/run_kit_stage1.sh /k route"],
+              ["bash", "-c", "OT_STAGE=2 OT_STAGE=3 bash /g/run_kit_stage1.sh /k route"],
+              ["bash", "/g/run_kit_stage1.sh", "/k", "route"], ["bash", "-c", "OT_STAGE=1 bash /g/run_kit_stage1.sh /k route"],
               ["bash", "-c", "OT_STAGE=2 bash /g/run_kit.sh /k route"], ["bash", "-c", "OT_STAGE=2 python3 stage1_resume.py /k"]):
         assert all(not s2 for _, _, s2 in f(c)), c
 
