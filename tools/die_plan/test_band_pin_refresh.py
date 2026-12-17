@@ -361,6 +361,58 @@ def test_apply_refuses_every_band_and_writes_nothing(tmp_path, capsys):
     assert not os.path.exists(out)
 
 
+def _sha(p):
+    import hashlib
+    return hashlib.sha256(open(p, "rb").read()).hexdigest()
+
+
+def test_apply_refuses_an_out_that_is_the_input_and_leaves_the_plan_untouched(tmp_path, capsys):
+    """review of #109: `apply P --out P` rewrote the plan of record in place (rc 0, sha changed)"""
+    src = _write(tmp_path / "p.json", _plan(pin=[2144.7134, 0.0]))
+    before = _sha(src)
+    assert B.main(["apply", src, "--no-tree", "--out", src]) == 2
+    assert "is the input plan" in capsys.readouterr().err
+    assert _sha(src) == before and not os.path.exists(src + ".receipt.json")
+
+
+def test_apply_refuses_an_out_that_reaches_the_input_by_another_path(tmp_path, capsys):
+    src = _write(tmp_path / "p.json", _plan(pin=[2144.7134, 0.0]))
+    before = _sha(src)
+    link, hard, rel = tmp_path / "l.json", tmp_path / "h.json", str(tmp_path / "sub" / ".." / "p.json")
+    (tmp_path / "sub").mkdir()
+    os.symlink(src, link)
+    os.link(src, hard)
+    for out in (str(link), str(hard), rel):
+        assert B.main(["apply", src, "--no-tree", "--out", out]) == 2, out
+        assert "is the input plan" in capsys.readouterr().err
+        assert _sha(src) == before
+
+
+def test_apply_to_a_different_path_still_works_and_leaves_the_input_alone(tmp_path, capsys):
+    src = _write(tmp_path / "p.json", _plan(pin=[2144.7134, 0.0]))
+    before = _sha(src)
+    assert B.main(["apply", src, "--no-tree", "--out", str(tmp_path / "o.json")]) == 0
+    assert _sha(src) == before and _sha(tmp_path / "o.json") != before
+
+
+def test_a_derivation_artifact_in_the_plan_to_be_written_is_refused_and_nothing_is_written(tmp_path, capsys, monkeypatch):
+    """the backstop behind the pristine re-parse: if a `_`-keyed derivation artifact ever reaches the plan about to be written
+    (here injected by a stand-in apply), the write is refused.  Removing the `if stray:` guard went unnoticed (37 passed)."""
+    src = _write(tmp_path / "p.json", _plan(pin=[2144.7134, 0.0]))
+    real = B.apply
+
+    def leaky(pristine, C_, sel, *a, **k):
+        changed, refused = real(pristine, C_, sel, *a, **k)
+        pristine["partition_types"]["kv3_pv_v3"]["_cland_geom"] = {"leak": True}
+        return changed, refused
+    monkeypatch.setattr(B, "apply", leaky)
+    out = str(tmp_path / "o.json")
+    assert B.main(["apply", src, "--no-tree", "--out", out]) == 1
+    err = capsys.readouterr().err
+    assert "derivation artifacts" in err and "_cland_geom" in err
+    assert not os.path.exists(out) and not os.path.exists(out + ".receipt.json")
+
+
 def test_gate_cli_reports_pre_existing_and_fails_only_on_a_finding(tmp_path, capsys):
     base = _write(tmp_path / "b.json", _plan(pin=[2144.7134, 0.0]))
     same = _write(tmp_path / "s.json", _plan(pin=[2144.7134, 0.0]))

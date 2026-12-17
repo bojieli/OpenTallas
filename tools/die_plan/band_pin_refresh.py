@@ -88,6 +88,16 @@ def _bytes(path, label):
     return b
 
 
+def _same_file(a, b):
+    """True when two paths name one file: the same resolved path (symlinks followed) or the same inode (hard link)."""
+    if os.path.realpath(a) == os.path.realpath(b):
+        return True
+    try:
+        return os.path.samefile(a, b)
+    except OSError:
+        return False                    # the output does not exist yet, so it cannot be the input
+
+
 def load_plan(path, label="plan"):
     """-> (raw, sha256, nbytes, compact).  `compact` keeps the input's own json style on write."""
     b = _bytes(path, label)
@@ -452,6 +462,10 @@ def main(argv=None):
             errs.append(str(e))
     if a.mode == "apply" and not a.out:
         errs.append("out: apply mode needs --out")
+    elif a.mode == "apply" and _same_file(a.plan, a.out):
+        # a plan of record is never rewritten in place: the receipt keeps the input's sha, but the bytes it names would be gone
+        errs.append(f"out: --out {a.out} is the input plan {a.plan} (same file); a plan of record is never overwritten in "
+                    f"place -- write to a new path")
     if errs:
         for e in errs:
             print(f"FAIL INPUT {e}", file=sys.stderr)
