@@ -186676,3 +186676,62 @@ SURVIVED (guard inert): (1) catchup SKIP counted as failure (ot-tools-sync); (2)
 - Running: slw_stm_v1__cle34a73c3 at 1 end -0.81 ps; sle_fw_v3 at 4 ends -13.59 ps (both epyc9, at risk from the full disk); hd_lep0N_w clean-base clock step on epyc7 (fine, 1.1 TB free). hd_lep0N_w reference under the merged scanner (#147 + #143, main 3edff92a5ec): base 01914234146b reads shorts 0, pairs 0, open_signal_pins 840, open overlaps 0; router DRC 0.
 - 2026-12-16 18:40 PST ALERT [SIGN-QC-HEAD-R2 -> OPS-LANE; cc COORD] epyc9 /srv/opentallas-scratch2 is at 0 GB free (7,022 of 7,393 G used). Running jobs on it will hit ENOSPC. Details and my ~215 GB share: lanes/posts/SIGN-QC-HEAD-R2.md 18:40.
 - 2026-12-16 18:37 PST FLEET load table: 2026-12-17T02:36:55Z | intel2 11.02/112 943GB MemAvailable, disk 89% used | epyc7 40.99/96 390GB MemAvailable, disk 85% used | epyc8 13.05/96 759GB MemAvailable, disk 99% used | epyc9 28.44/96 681GB MemAvailable, disk 100% used | epyc10 26.18/96 682GB MemAvailable, disk 96% used | epyc13 22.00/96 776GB MemAvailable, disk 95% used | epyc14 4.01/96 920GB MemAvailable, disk 99% used | intel3 91.45/112 808GB MemAvailable, disk 85% used
+# PR-REREVIEW-B 1217 (lane RE-REVIEW-B, Sonnet) -- die_plan / KV plan, seven fixed PRs
+Nothing merged, pushed, commented. Work in isolated `git archive` extractions of each head (tools, physical/common_flow,
+schemas, testdata, plus the four plan artefacts for #88/#93) under /home/ubuntu/.claude/jobs/7fb75b18/tmp/rereview-B/<N>.x
+(clone with alternates to the shared object store; no checkout of the repo; no run inside /home/ubuntu/OpenTallas).
+Python 3.10.12, numpy 2.2.6, system pytest. Heads re-read at start: all seven match the shas given (none moved).
+Mutation harness: one exact-count source replacement, pytest -x, restore, __pycache__ wiped (mut.py, specs spec*.json beside this file).
+| PR | head | verdict | reason | mutations red/applied |
+|---|---|---|---|---|
+| 88 | f10b37c38c75 | APPROVE | stripping the stamp now goes red (reproduced); all 10 tools covered (2 behavioural, 10 AST); artefact filename-sha test live | 15/15 (+ a wrongly named artefact copy goes red) |
+| 93 | 007e1e241bbc | REQUEST-CHANGES (small, test-only) | qc_s1_reach `n=` and `slots=` are not pinned: fixture has 0 moved / 0 slots, so replacing the real count by 0 stays green | 13/15 |
+| 85 | 450653c8ad1c | REQUEST-CHANGES (small, test-only) | two-MACRO case now fixed; but the CLI hop `form --require-cuts` -> `form(require_cuts=)` is untested: drop `a.require_cuts` from the call and all 33 tests stay green while the CLI publishes a cut-blind view (rc 0) | 12/13 |
+| 89 | c8a57d0b4eef | REQUEST-CHANGES (small, test-only) | `viol += brv` / SystemExit wiring now fixed and pinned; new hole: the uniform (no-cuts) branch of shift_type, `if held: _ring_release(...)`, is untested: delete it and 52 pass while every landing band/collector source of a uniformly shifted type vanishes (reproduced) | 14/16 (other green: contract key-order restore, cosmetic) |
+| 92 | 1ba9d8265ea5 | APPROVE (one follow-up noted) | tier miscount fixed (claimed COPY/SPLIT now counted under copy/split, reproduced); clean plan prints a size-bearing summary | 14/15 (green: copy-side zero-area FAIL line) |
+| 109 | b86b0c9ebfe3 | APPROVE | `--out` same path / symlink / hard link / `sub/../p` refuses rc 2, plan sha unchanged, no receipt; `if stray:` now pinned | 14/14 (13 + the two-site no-selection guard) |
+| 116 | 2609965d2fc2 | APPROVE | col_occupancy.check_keys accepts the repaired plan (second-copy key registered); out==input refused (path/symlink/hard link, subprocess end-to-end); refusal writes nothing; --allow-partial writes, exits 1, receipt partial:true | 18/18 |
+## Merge order / combined suites (throwaway merges via plumbing in a scratch clone, never pushed)
+- main 041352ec29a + #88 + #93: merged with no conflict (#93 sits on #88's old head bab4c689300, so #88's new commit f10b37c is not in #93; merging #88 first then #93 is clean). 117 passed (plan_prov*, drop_dead, fit_phy, qc_s1_reach, the ten converted tools' own suites).
+- main + #85: no conflict; 47 passed (the three #85 files + test_abstract_exact_cuts).
+- main + all seven (88, 93, 85, 89, 92, 109, 116 in that order): no conflict, no file touched by two PRs; 340 passed over 19 files (all seven PRs' suites + test_plan_advisory + col_occupancy*).
+- UNVERIFIED: a wider run of ~177 die_plan test files against main vs the stack was started and stopped. One of them spawns fleet tooling (ot-fleet-hold on /srv/opentallas-scratch3 paths) and hung; I killed it (my own pids only; the spawned hold process was already gone). No broader regression comparison exists.
+## Per PR
+### #88 f10b37c38c75
+- Earlier finding "stripping the stamp stays green" reproduced as fixed: `ft_hop_fix` stamp -> `pass` red (integration test drives main); stamping `a.out` red; same for reset_long_hops (driven), and nudge, throat, channel_route, seam, reach_fix, add_station, core_pins_orient, core_face_repin (AST test asserts one PROV.stamp over the input arg that is read).
+- plan_prov: zero-size check, SHA width, argv truncation, history keep all red.
+- Artefacts: the four committed .json.gz pass the filename-sha test; a copy named with a wrong 12-hex suffix goes red.
+- 99 tests over the ten tools' own suites + prov suites pass.
+### #93 007e1e241bbc
+- Mutations red: qc stamp stripped, argv dropped, stamp of a.out, argv fallback to sys.argv, drop_dead input/n, fit_phy prior/changed-guard/input, KEEP, whitespace collapse, field truncation, n=0 recorded.
+- GREEN (defect): qc_s1_reach `n=sum(...)` -> `n=0` and `slots=len(changed)` -> `slots=0`. test_qc_s1_reach stubs scan so moved=0, slots=0; the test asserts ` n=0 slots=0 `. The PR claims the counts the old prose carried are preserved; nothing proves it for qc_s1_reach. Fix: one fixture with a non-zero resite.
+- Base note: PR base branch moved (f10b37c); #93 still on bab4c68. Merge order #88 then #93 is clean (above).
+### #85 450653c8ad1c
+- Repro: two-MACRO LEF, core cut-blind, sibling declares V4/V5 OBS: cut_lint now flags {V4,V5} (was {}); `existing_cut_obs` is first-macro scoped; deleting the `if seen: break` goes red.
+- Other formerly untested pieces now pinned and red when broken: abstract_via_obs (REFUSED branch, cut_missing, cut_obs_error, NA when receipt absent), registration in lint(), kit_wave FLOW row, gen_phys `--require-cuts` text/ordering test.
+- GREEN (defect): in abstract_exact.main(), `form(..., a.pin_stack, a.cuts, a.require_cuts)` -> without `a.require_cuts`: 33 passed. Reproduced end to end with a small subprocess script: `abstract_exact.py form ... --require-cuts` with no --cuts returns rc 2 and no output on the head; with the argument dropped it returns rc 0 and writes the cut-blind view. gen_phys relies on exactly this CLI path. Fix: one subprocess/`main(["form",... "--require-cuts"])` test expecting 2.
+- Still true (not a regression, not a blocker): one receipt path is reused for every LEF in the gen_phys loop (last wins); on rc 2 the shell restores the blanket view and only the (now tested) lint stands.
+- main merged into it: m85+main is conflict-free, 47 passed.
+### #89 c8a57d0b4eef
+- Earlier finding fixed: removing `viol += brv` and the `if viol: raise SystemExit` both red (test drives main() with a stubbed gate; unstubbed zero-band path too).
+- Red: rigid width, low-edge anchor, window-vs-pin-vs-uniform dispatch, stretch refusal, AREA_TOL, areas==0, pin snapshot alias, rects_um, pin sub-key, monitor pin fallback, replica conflict, base_windows.
+- GREEN (defect): `if held: _ring_release(...)` in the uniform branch of shift_type. Repro (uni.py): uniform shift_type on a type with bands + collector_local_sources + pins: real head returns the contract with bands moved +10; with the release removed the contract is `{'pins': [...]}` only, bands and collector_local_sources silently gone; test suite still 52 passed. Production code is correct; this is the path every non-cut grown type takes in shifted_base, so it should be pinned. Also green: `_ring_release` key-order restore (cosmetic).
+- 52 passed.
+### #92 1ba9d8265ea5
+- Repro of the old bug (record with a CLAIM key plus split): now `split on-a-record-that-claims-repair` and the summary counts it under "two copies disagree" (previously misfiled as anchor). 15 mutations incl. the claim-suffix strip: 14 red.
+- Behaviour change: a clean plan now prints one summary line carrying the size examined (checked; test pins it). Sane.
+- Follow-up (not blocking, pre-existing mechanism): plan_advisory._norm caps each check at 25 lines and the summary is the LAST line, so with >25 findings the default run replaces it by "... N more line(s) (plan_advisory.py --checks NAME for all)"; I reproduced 81 lines -> 26, summary dropped. The message is also misleading: all lines need `--all`, not `--checks NAME`. On C5 (hundreds of findings) the tier counts are visible only with --all; emitting the summary first would fix it.
+### #109 b86b0c9ebfe3
+- `apply P --out P`, symlink to P, hard link to P, `sub/../p.json`: rc 2, plan sha unchanged, no receipt written (tests assert; `_same_file` -> abspath compare goes red on symlink/hard link; guard deletion red; OSError->True red).
+- `if stray:` backstop now has a test and goes red. XY/TAP/PORT refusals, TOL, all-refused-writes-nothing, no-selection, empty input, fullmatch, ALREADY-AGREES, pristine-for-write: red.
+- 41 passed.
+### #116 2609965d2fc2
+- Original failing case: repaired plan passes `col_occupancy.check_keys` (input control + writer output), and a test asserts every key the writer adds is registered; removing either registration (bands/* or collector_local_sources[]/band/) goes red.
+- CLI (subprocess end to end): out==input, symlink and hard link refuse (rc 2, sha unchanged, no receipt); a run with any refused band exits 1 and writes neither plan nor receipt; `--allow-partial` writes the repaired bands, still exits 1, receipt `"partial": true`. Behaviour is sane and deliberate: a default run over the 26-repaired / 43-refused census would now produce no plan, so the operator must pass --allow-partial knowingly.
+- The earlier inert zero-area refusal is now red. 63 passed.
+- Not run: the 26/43 census on a real plan of record (no plan available to me): unverified.
+- No OpenROAD/real-kit run; CI does not run tools/die_plan. All numbers are local pytest runs on extractions.
+- #89's "213 bad bands / 1,471 bands at 1.0x" and #116's census counts: PR-body claims, unverified.
+- Wide die_plan regression comparison (see above): not completed.
+- 2026-12-16 18:37 PST DIED [S81-DSDV-XSTREET] ot-run oth-ubuntu-1332358-1797475044 on ubuntu: rc=2 after 18 s, ended 18:37:26, log /tmp/xstreet-tools/bind_Ap.otrun.log, cmd: --mem 64 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/Ap -- bash bind_Ap.sh | class=SETUP cause=usage: bind.py [-h] | evidence=./plan_gate_pre_CONTROL.log: WARN SCHEMA-KEYS $.budgets.ft_polarity_local_group_by_type x1 unknown to gate tree /srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/Ap/src schema.py fa371bfc0f20: unknown to the launch rt schema too (first $.budgets.ft_polarity_local_group_by_type) ./plan_gate_pre_CONTRO
+- OPS-LANE 18:37 PST trend: epyc10 scratch2 326658 MB (floor 50 GB), epyc14 scratch2 110551 MB (floor 150 GB).
