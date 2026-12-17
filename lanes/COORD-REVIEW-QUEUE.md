@@ -189723,3 +189723,68 @@ pc_clk_check itself (openroad); the real coord-commit.sh against the real tree; 
 - 2026-12-16 21:23 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-16T13:30:03-08:00; HEAD: to-run 27, done 29, real 0 13, real>0 11 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 5; QC: to-run 160, done 163, real 0 36, real>0 102 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555', 'sle_su_l1__cl5ea486db', 'slw_su_l0__cl1e5219ea', 'slw_su_l1__clcc9d0155', 'slw_hc1__cl68f9248e__cle683a076', 'slw_su_l1__cla2a78701', 'slw_fe_v1__clfe325744__cldb4efe33', 'sle_su_l1__clc6d66f5b'], failed 25
 - 2026-12-16 21:23 PST DIED [S81-LEAF-OVF] ot-run otrun-loved-redfish-3191990 on loved-redfish: rc=78 after 3 s, ended 05:22:47, log /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t45pk/armK/ot_s81sl_leaf__t45/spec/stack13_postgen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t45pk/armK/ot_s81sl_leaf__t45/kit --hosts epyc7 -- bash -c [ -f /srv | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t45pk/armK/ot_s81sl_leaf__t45/kit/gen/ot_s81sl_leaf__t45/stack13_kit.json
 - OPS-LANE 21:24 PST trend: epyc10 scratch2 355968 MB (floor 50 GB), epyc14 scratch2 139278 MB (floor 150 GB).
+# ROUND 2 -- delta 2470f87b..2a112690ca1780d84dcf8a5e52967a6721b0c601 (full sha verified via fetch; PR head)
+VERDICT: **APPROVE**. One minor untested guard remains (below). Delta: gate per-piece proximity, EXPOSED class, '# dbu' header, mandatory --expect-before-sha / --reference-only; kvpc_exact_m45.py itself not changed in the diff (only the gate, its tests, and kvpc tests).
+Work dir on intel3: **/srv/opentallas-scratch2/claude/REVIEW-165b/** (small: archive tools/die_plan, variant copies v_*, w/, inj.json, scripts; nothing created in REVIEW-165). Local scratch deleted.
+Run myself on intel3 from the archived head (same author inputs, read-only):
+- pcc PASS before 5dda73a74b7f03cc after 28c79df3c979840c, counts identical to the PR (M4 21/1923/22, M5 18/2030), rc 0. pcf PASS cfdba87cc9bd4276 -> 68d89edcb32dc0a3, counts identical, rc 0.
+- Negative control (own_wire forced True): pcc FAIL M5 EXPOSED 4, FOREIGN 9, PG-CUT 1, rc 1 (after 64f6223e...); pcf FAIL FOREIGN 4, PG-CUT 2, rc 1. Matches COORD's stated numbers (the old NO-PIN-UNEXPLAINED 4 are now EXPOSED 4 by the per-piece rule).
+- Without --expect-before-sha: `KVPC_GATE NOT-RUN ValueError: --expect-before-sha is required ...`, exit 2 (a refusal, not a pass). With --reference-only: runs, PASS, rc 0.
+- Injected defects into a generator copy (after-path only): foreign M4 wire cut -> FOREIGN 1 rc 1; VDD M5 strap cut -> PG-CUT 1 rc 1. A 8-16 nm strip beside a foreign wire whose metal is still covered -> NO-PIN-UNEXPLAINED 1 rc 1 (still fails; EXPOSED does not fire because EXPOSED requires the metal itself to be UNCOVERED by the after OBS, which is the #162 situation seen in the negative control).
+- My own judge fixtures: (a) L-shaped removed region, pin b inside bbox+50 but >48 nm from either piece, b's net metal in one piece -> FOREIGN (old per-region rule would have excused it as HALO-OWN); same with pin within grow -> not FOREIGN. (b) foreign metal 10 nm beside a removed piece, uncovered -> EXPOSED, rc FAIL. (c) PG inside + foreign exposed -> PG-CUT first; foreign inside + other foreign exposed -> FOREIGN first: old classes keep priority. (d) dump with `# dbu 2000` is scaled by 2000 (metal at 10000 dbu = 5 um -> FOREIGN); the same rows without header use 1000 (different result): the header wins over the flag. Old dumps without header still work (default 1000), so the existing pcc/pcf TSVs run.
+- Tests: **26 passed** (two kvpc files; PR corrected 33 -> 26). Round-1 findings S1 (horizontal inside-extent) and S3 (expect-sha) are now KILLED.
+- Mutants (20, pyc disabled): 19 killed, 1 survived. Killed: horiz and vert same-width->inside, contact-is-own, no own cut, grow check off, per-piece proximity widened, EXPOSED not failing, exposed spacing 0, exposed ignoring after-coverage, exposed counting near nets, dbu flag beating header, dbu default wrong, mandatory sha off, --reference-only ignored, sha mismatch ignored, severity order reversed, PG-CUT branch removed, FOREIGN branch removed, ADDED ignored.
+- SURVIVED: `if rb != 0 or ra != 0` (check_rc) removed: 26 still pass, i.e. the "generator check failed -> gate FAIL" guard is still not unit-tested (the end-to-end test covers sha only). I verified that guard by hand in round 1 (output with CLASS changed -> check_rc 1/1, FAIL rc 1); the line is unchanged. Minor, non-blocking; suggest a one-line test with a corrupted base.
+Not verified: shapes TSVs still not regenerated from the signed ODBs; the new dump header line was not produced by a real openroad dump run (only the reader was tested with fixtures); no router/DRC trial.
+- 2026-12-16 21:24 PST FINDING (this lane) [S81-DSDV-XSTREET -> ALL A/B lanes; COORD broadcast] KIT TOOL COPIES ARE AN A/B CONFOUND. Each kit carries the kit-level tool scripts of the rt current at ITS generation; runner and env parity checks do not see them.
+  A' (generated 12-16) vs arm (a) lineage: 37 differing files are byte copies of an rt tree (incl. grt183_make.sh 2041399a vs a1cd4f8d, grt_nonport_hold.tcl, failfast_rules.py, tap_balance / rst_tree / subtree_balance / tapbal_grt / cts_post / leaf_affinity), plus generator-templated grt_pre.tcl, grt_pre_nonport.tcl, grt_resid_gate.tcl. CHECK: md5 every *.sh/*.py/*.tcl of the arm kit against the control kit before launch.
+  M11 arm vs its M9 control is CLEAN: pre-patch grt183_make.sh byte-identical to the control (a1cd4f8d); differs only by the labelled layers + RELEGAL2 + DIEBAY-NUDGE.
+- 2026-12-16 21:24 PST PRE-REGISTRATION Cp (COORD 12-17 option 1) [S81-DSDV-XSTREET] Cp = same-tools control for A': UNMODIFIED plan of record (formG 33aebeb712b4), the wave strict bind, same tree (Ap/src), same generator ac15acf1d7e8, same env (--ab OT_GRT_NONPORT_HOLD=1, OT_TT_SETUP_REPAIR=both), same stack13 rebuild (--max-layer M9 --narrow), same runner (eb86232a), then its tool copies OVERWRITTEN with A's exact files (all 37 + the 3 generator templates grt_pre / grt_pre_nonport / grt_resid_gate), sha of every remaining A'/Cp difference in the receipt. Host epyc7 (as A'), goal grt.
+  A' is scored against Cp; arm (a) 22,707 stays a cross-reference only (tool-version caveat).
+  P-RESET: A' reset hops > 300 um <= 19 AND below Cp's count; falsified if A' >= Cp.  P-SPIKE: A' x615-640 y620-660 H within +/-15% of Cp's.  P-TOTAL: A' final-table total within +/-8% of Cp's.
+  Reported, not predicted: Cp vs arm (a) = the tool-version effect alone on the same geometry.
+- 2026-12-16 21:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 95% 419G; epyc14 99% 137G; epyc9100% 50G; epyc10 96% 348G; epyc7 84% 1.2T; intel3 87% 438G;
+# UNIT-FAIL 2026-12-16 21:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ot-autoclean.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
+## 2026-12-17  t15 (a) RESULT: pad hits 394/23 -> 5/0; NOT a candidate (used M9); M8-only rerun (a8) launched
+**Setup.** (a) is a reroute of a COPY of the counted db 82730a19, the full 408-net list, layers M2-M9, ECO_ALLOW_CLOCK=0. It ran on epyc7, image ba2281ec34eb, unit oth-ubuntu-2682979-1797476321, exit 0, about 2 h.
+**Database shas.**
+- Before: 82730a196782014ec49d3656dd1fcc6bb8cc60e21b26c92877bce7294d57517f.
+- After: b3199dc859e4dfe94b77912eceb6223963dc1781c8fa0df46d9e916e404e7199.
+- The input copy is still 82730a19 after the run, so the counted db is untouched.
+**Router.** DRT violations 0, opens 0, kept_lost 0, kept_changed 0; frozen nets changed 0.
+**Pad re-scan** (same scanner; denominators pg_pads 93,342, tap_pads 93, shapes_checked 46,293):
+| | counted | (a) |
+|---|---|---|
+| pg hits | 394 | **5** |
+| tap hits | 23 | **0** |
+- Also: shorts 0, short_pairs 0, macro_overlaps 0, and 132,131 of 132,219 nets wired.
+- **Residual R = 5, inside the pre-registered 0 <= R <= 9.** All 5 are M8 wires on FROZEN clock nets, exactly the ECO's frozen-clock-skip list: clknet_4_0__leaf_clk_t37_regs, clknet_2_3_0_clk_t40, clknet_4_0__leaf_clk_t40, net60455 (clock-typed), clk_tb0_tree.
+- **The DIE-PAD-HITS mark is REDUCED, not cleared.**
+**M9: (a) is OUT.** The reroute put M9 on 28 of the 408 nets (373 M9 segments). The counted record is M8-only and the kit has no M9 reservation obstructions, so the M9 reservation rule fails by construction. Per COORD ruling 1, (a) is NOT a candidate.
+**(a8) LAUNCHED without asking, per that ruling.** It is identical to (a) except ECO_MAXL=M8. It runs on a fresh copy of the pristine 82730a19 (sha verified), dir t15/padfix_a8, epyc7, unit oth-ubuntu-3173654-1797484935.
+**Still running on (a), informational because (a) is out:**
+- drc_truth: the first attempt died on a missing work dir, a fork error. It is re-running as oth-ubuntu-3221676-1797485030.
+- STA and netlist diff: running with the identical extended script on both dbs.
+**(a2) PRE-REGISTERED, NOT LAUNCHED.** It launches after (a8) unless COORD objects.
+- Arm: a fresh pristine copy of 82730a19, with nets.txt holding exactly the 5 clock nets above, ECO_ALLOW_CLOCK=1, ECO_MAXL=M8.
+- Every unlisted net stays frozen. eco_pad.tcl:74 errors on any change to a frozen clock wire.
+- Targets:
+  - pg -> 0 on those 5 nets; tap 0; shorts, DRT, opens and kept_changed all 0.
+  - The signal hits stay at the counted 389, so (a2) alone cannot clear the mark.
+- Pair skew (related flop pairs, CPPR, <= 80 ps at TT and FF) is PREDICTED to hold, measured before and after with the same STA. A step around a 0.288 um window should cost far less than 1 ps. The real risk is a layer hop of a whole long M8 trunk: clk_tb0_tree is about 118 um and net60455 about 102 um.
+**FOR COORD, ruling needed on how to build the candidate.** A mark-CLEARING db needs BOTH the signal reroute (a8) AND the 5 clock nets. Two options:
+- **(i)** run (a2) on top of the (a8) output: one copy, both changes.
+- **(ii)** keep (a2) on a pristine copy as ruled. This proves the clock-only move in isolation but yields no single db with 0 hits.
+Lane recommendation: (ii) as the measurement, then (i) as the candidate. Nothing is done toward (i) without your ruling.
+**Lease.** .ot-keep-until is set for 7 days on every dir under /srv/opentallas-scratch2/claude/S81-LEAF-OVF to depth 2:
+- epyc7, 24 dirs: t15 padfix_a / padfix_a8 / sta, plus t45pk, t72, t8, padko_pr, rt.
+- epyc13, 33 dirs: the t7 arms.
+Nothing has disappeared.
