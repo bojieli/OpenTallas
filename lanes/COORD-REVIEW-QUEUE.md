@@ -81137,3 +81137,4 @@ epyc10: ot-7i-place.service
 epyc13: ot-leaf-1217-t7-route211.service
 epyc14: ok
 intel3: ok
+- 2026-12-17 06:25 PST DIED [KV-HG-V3] ot-run oth-ubuntu-413355-1797517542 on ubuntu: rc=1 after 8 s, ended 06:25:45, log /home/ubuntu/kvhgv3-clone-scripts/p13_pair_1217/zh.log, cmd: --hosts intel2 --mem 3 --threads 2 --disk 2 --dir /srv/opentallas-scratch2/claude/KV-HG-V3/p13_pair_1217/zh -- bash run.sh | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./build.log: tb.sv:15: error: Invalid port connection expression.; job log tail: ./build.log: tb.sv:15: syntax error ./build.log: tb.sv:15: error: Invalid port connection expression.
