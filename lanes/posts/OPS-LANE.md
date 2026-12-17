@@ -5972,3 +5972,6 @@ https://github.com/bojieli/OpenTallas/pull/232 commit 9a16b0d59d72ff285e6eb84d2c
 - OPS-LANE 09:28 PST trend: epyc10 scratch2 73393 MB (floor 50 GB), epyc14 scratch2 65206 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 09:30 PST trend: intel3 scratch2 82535 MB.
 - OPS-LANE 09:31 PST epyc13 canary 256 MB dsync: 206.711962196 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
+- OPS-LANE 09:33 PST trend: epyc10 scratch2 71916 MB (floor 50 GB), epyc14 scratch2 64677 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 09:35 PST trend: intel3 scratch2 81952 MB.
+- 2026-12-17 09:37 PST STATE COORD 09:37 intel2 363GiB free after retirement of 10 verified cold intermediates only from inactive AUTO-CLOSE S81 columns. Restore instructions /srv/opentallas-scratch2/claude/AUTO-CLOSE/retained1217col/RESTORE.txt cd99597e4a71, SHA256SUMS indexes source.sha d9350034fb70 archives.sha c00be00691bc. All routed DBs, receipts, scripts and signs preserved. Continue conserving disk.
