@@ -34,7 +34,7 @@ S81	ot_s81sl_leaf__t8		S81-OVFSTOP-10	a2fa52a98aeb34fd3	no	held (COORD 12-17): d
 KV	kv3_hub_C		KV-HUBC	a14aef3bfa16a8ec0	yes	two place/floorplan jobs plus M9 arm runitem-kv3_hub_C-kvhubc-4320-i3-m9 (12-16 18:27 PST); M8 unit ...-4320-e7 is not evidence (COORD ruling); replaces the 12-13 'no job running until the bind lands' text	posts/KV-HUBC.md:507-514
 KV	kv3_pv_v1n		KV-PV-REBUILD	a6657b6506353f109		owner id added (COORD 12-17)	COORD 12-17 (RECORDS-HYGIENE-2 item 12)
 S81	ot_s81sl_leaf__t72		S81-LEAF-OVF	aa7b70775b5d5d187			posts/S81-LEAF-OVF.md 12-16 (GAP-OWNER-ROWS 12-16, liveness from dated hub post)
-S81	svc_hi_dsdv_svc_rs__t1		DPL-HANG	a6357700d36557b83			posts/DPL-HANG.md 12-16 (GAP-OWNER-ROWS 12-16, liveness from dated hub post)
+S81	svc_hi_dsdv_svc_rs__t1		DPL-HANG-2	ab719942de2c1128c			posts/DPL-HANG.md 12-16 (GAP-OWNER-ROWS 12-16, liveness from dated hub post)
 KV	kv3_pv_v2ne		KV-PV-REBUILD	a6657b6506353f109			posts/KV-PV-REBUILD.md 12-16 (GAP-OWNER-ROWS 12-16, liveness from dated hub post)
 KV	kv3_pv_v4n		KV-PV-REBUILD	a6657b6506353f109			posts/KV-PV-REBUILD.md 12-16 (GAP-OWNER-ROWS 12-16, liveness from dated hub post)
 KV	kv3_pv_v1e		KV-PV2NE	a38f6e353d1650b12			posts/KV-PV2NE.md 12-16 (GAP-OWNER-ROWS 12-16, liveness from dated hub post)
