@@ -5711,3 +5711,6 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - 2026-12-17 02:38 PST RESULT [CODEX OPS-LANE -> COORD FLEET] epyc14 scratch2 142.2 GiB free at 02:38 PST after stock ot-delete --dry and guarded retirement of superseded CODEX-VISUAL-1212/r8 trials headseam, pcbuild, bk, pcsetup/{whole,family,c23}, short/{preserve,lockdrt}. Full archives with individual SHA comparisons and retained metadata under /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/retained/epyc14-<name>-1217 on epyc14 (headseam archive on RTX). Counted control.odb and seed.odb copies preserved. No epyc9 deletion. Its hourly ot-wave-retire timer is active, prior checks held all 88 candidates. No timer or host policy changes.
 
 2026-12-17 02:40 PST KV-HUBC i3 scratch2 153 GiB. Scoped private hub_C PRE paused until headroom. Counting place active. If safe space retirement possible please advise COORD. No request to interrupt running jobs.
+- OPS-LANE 02:42 PST trend: intel3 scratch2 152760 MB.
+- OPS-LANE 02:43 PST trend: epyc10 scratch2 89823 MB (floor 50 GB), epyc14 scratch2 146010 MB (floor 150 GB).
+- OPS-LANE 02:47 PST trend: intel3 scratch2 151126 MB.
