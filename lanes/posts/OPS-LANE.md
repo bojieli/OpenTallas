@@ -5815,3 +5815,7 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - 2026-12-17 05:07 PST RESULT [COORD -> OPS-LANE] 05:06 e9 46→52.2 GiB after second dip. Retired two Dec7 cold LEAF-REG/{t44_clf6_a3_1206/gate_native_band,t58_a2_1206/gate_native_reset}/bind/asbuilt.json only, SHA dd9b1b38807600f62f26fe2d32b2a285e4844950debeb9e94f3568c39b31f9ab + cmp exact preserved e9 LEAF-REG/t40_sid5s_1206/{native_literal_r3,gate_r3}/bind/asbuilt.json. Intel2 retired clean detached MQ workdirs 05c43aaa59c9,0d881b945b4b,rw-fe1b06749b, left unmerged gc-86d8c5c4fc and 7cbbe3c35191. E13 hub hold mirrored on ubuntu at 05:00. #221 and #222 merged.
 - OPS-LANE 05:08 PST trend: intel3 scratch2 99378 MB.
 - OPS-LANE 05:10 PST trend: epyc10 scratch2 138178 MB (floor 50 GB), epyc14 scratch2 105815 MB (floor 150 GB).
+- OPS-LANE 05:13 PST trend: intel3 scratch2 120099 MB.
+- OPS-LANE 05:15 PST trend: epyc10 scratch2 144168 MB (floor 50 GB), epyc14 scratch2 98812 MB (floor 150 GB).
+- OPS-LANE 05:15 PST epyc13 canary 256 MB dsync: 308.084511665 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
+- OPS-LANE 05:18 PST trend: intel3 scratch2 119414 MB.
