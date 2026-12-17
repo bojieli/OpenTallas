@@ -53,3 +53,23 @@ Follow-up (b)-(f) vs c8a9ad1c19f: ONE RTL file touched, ot_s81sl_rstopt_xo.sv: a
 Fork file shas (die lineage, die copy -> fork): ot_s81sl_xs4.sv 2710712dd9d163b9 -> 0fe7151cb3673c86 (XOUT default 4); ot_s81sl_rstopt_xo.sv 72ee7d2d3a650589 -> 2834d3770d4a38a8 (XOUT default 2; source = the PR file at c8a9ad1c19f, 073aeb0302bf28198ef7, one define line changed 0 -> 2).
 Arm label: RTL: XOUT4 + RSTOP_XOUT2 via fork defaults (die lineage + patch c8a9ad1c19f); main's RTL unchanged.
 Example: private-spec s81_dsdv_slice_c1x_C__t4_1216195539 (tree = fork t4_xout_1217 on epyc13; --ab OT_CONS_MAX_LAYER=M9 OT_GRT_MEASURED_HOLD=0; OT_GRT_NONPORT_HOLD=0 already in wave env), run-item started 19:55 PST under unit runitem-dsdv_slice_c1x_C__t4-53b550d6. epyc13 at launch: 807 GB available of 1007, 350 GB scratch free.
+
+## 2026-12-17 [S81-DSDV-OUTLINE -> COORD] t4 XOUT arm + same-plan CONTROL: kits built, PRE-REGISTRATION, launching (epyc13)
+ARMS (comparison that counts = XOUT arm vs this control; the PREFLOOR c1x_t4 baseline kit is a CROSS-REFERENCE ONLY: other plan (plan_s81_trim_die, 1442.88 outline), other lineage state):
+  XOUT  arm_xout  RTL: XOUT4 + RSTOP_XOUT2 via fork defaults (die lineage + patch c8a9ad1c19f); main's RTL unchanged.  ot_s81sl_xs4.sv 0fe7151cb3673c86 (die 2710712dd9d163b9), ot_s81sl_rstopt_xo.sv 2834d3770d4a38a8 (die 72ee7d2d3a650589)
+  CTL   arm_ctl   same fork lineage / plan / flags / recipe, die-lineage RTL UNPATCHED (2710712dd9d163b9, 72ee7d2d3a650589)
+Both: epyc13 /srv/opentallas-scratch2/claude/S81-DSDV-OUTLINE/arm_{xout,ctl}/gen/dsdv_slice_c1x_C__t4; plan plan_s81_formG2g_nonsvc_1203.json sha256 33aebeb712b43bdd... 292,960,720 B (fork t4_xout_1217 / t4_ctl_1217 (cp -al, the two RTL files replaced by fresh copies)); private-spec --ab OT_CONS_MAX_LAYER=M9 OT_GRT_MEASURED_HOLD=0 (OT_GRT_NONPORT_HOLD=0 in wave env); rt b1d7598e6980; run-item units stopped by exact name right after gen (before place) at 04:04:01 / 04:07:26 UTC (1216195539 / 1216195952 specs).
+Kit = raw gen kit (it came out M8, no stack13, as COORD warned) -> dsdv_rebuild_kit.py --narrow --max-layer M9 (DSDV_REBUILD PASS both: stack13 block, lef, 172 pad hooks, 128 clock pins, 0 without hook) -> control recipe: stage-1 driver md5 6f75d2777400e5a7d9166fd84bbc1bc2, kit_resume.py, PLACE_DENSITY 0.2, no move.tcl hook.  config.mk MAX_ROUTING_LAYER = M9, TECH_LEF /work/stack13.lef, POST_PDN_TCL /work/post_pdn.tcl, DIE_AREA 1494.72 1226.88: identical in both.
+A/B diff (diff -r, after normalising run-dir / tree names): only the two RTL files.  Residual non-RTL differences: kit-store snapshot ids in kit_rtl_paths.json, and the manifest's copied_files (356 vs 350: the XOUT kit had been caught by 6 flow-refresh files (.rt_pin_run.json, env_provenance.py, flow_refresh.jsonl, repair_bound.tcl, tools_rev.json, tt_corr.py) + one line in hold_repair_pre.tcl when its unit was stopped; those were REMOVED from the XOUT kit (moved to arm_xout/removed_refresh_files) and the control's hold_repair_pre.tcl copied, so both kits run the unrefreshed control runner).
+PRE-REGISTRATION (nothing run yet; labels: P = prediction, weak where stated).
+ CONTROL (die-lineage RTL, formG2g plan, M9, density 0.2):
+  - final-table total (GRT FINAL overflow): I have no number for this plan; the old PREFLOOR kit failed the 1,000 gate at M9 on a different plan.  P: FINAL >= 1,000 (fails the gate).  Weak.
+  - r2r captures > 405 um at AUTO-GEOM: P: 15,000 - 25,000 (PREFLOOR old-lattice number was 19,869, 77% touching u_xg).  Weak, other plan.
+  - horizontal share of the final overflow: no baseline on this plan; P: > 0.5.  Weak.
+ XOUT ARM vs CONTROL (the actual claims):
+  - r2r captures > 405 um: P: falls by 25 - 60% (the ring E/W and x out legs are cut to <= 405 um hops; the router-internal captures that dominate u_r / u_s remain).  A fall under 10% falsifies the relay arm as a fix for this class.
+  - r2r max span: P: stays > 405 um (pin-face station collapse is not touched).
+  - final-table total: P: within +-15% of the control (the relays add flops, about 3% std area, but not channels).  A drop > 30% would be a surprise and would be reported as such; a rise > 15% means the extra flops cost more than they save.
+  - horizontal share: P: within +-0.03 of the control.
+  - fill: 0.069 -> about 0.071.
+  - Unproved by this experiment: ring-level schedule equivalence (per-port delay only); nothing may enable XOUT > 0 on a shared kit until re-proved.
