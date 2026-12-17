@@ -13,7 +13,10 @@ It REFUSES (exit 2, one `REFUSED (<code>): ...` line) unless all of these hold:
   (a) STACK13      the kit config.mk's last MAX_ROUTING_LAYER is M10 or M11 (ot_m12_hold.LAYER), and it carries a
                    `# STACK13 BEGIN` .. `# STACK13 END` block whose TECH_LEF is stack13.lef, which is also the last
                    TECH_LEF of the file (ot_m12_hold.is_stack13)
-  (b) GRT-LOG      run/logs/asap7/*/base/5_1_grt.log (else 5_1_grt.tmp.log) exists, newer than config.mk   [GRT-STALE]
+  (b) GRT-LOG      run/logs/asap7/*/base/5_1_grt.log (else 5_1_grt.tmp.log) exists
+      GRT-STALE    and routed THIS config: the log is newer than config.mk, or (COORD 12-17) config.mk differs from a
+                   config.mk.pre-armsetting-* snapshot older than the log ONLY by `# ARM-SETTING` comment + `export KEY = VAL`
+                   pairs on keys outside PROTECTED (check_fresh); every excluded line and the sha256 of the set go in the row
       GRT-LAYER    and its last `[INFO GRT-0021] Max routing layer: Mn` names the config.mk layer
   (c) GRT-CONG     after that line, `[INFO GRT-0096] Final congestion report:` is followed by a table with a `Total` line
   (d) M9-PAIR      the M9 comparison kit has MAX_ROUTING_LAYER = M9 and a macro placement file with the SAME sha256; both
@@ -76,6 +79,13 @@ GENERIC = frozenset({"gen", "run", "work", "srv", "home", "ubuntu", "claude", "t
 DENSITY = re.compile(r"^\s*(?:override\s+)?(?:export\s+)?PLACE_DENSITY\s*[:?]?=\s*(\S+)\s*$", re.M)
 OVERFLOW = re.compile(r"overflow (\d+)(?:\s*->\s*(\d+))?")
 M9_FAIL_GATE = 999                  # COORD 12-17: an M9 overflow above this is a failed M9 route
+ARM_LABEL = "# ARM-SETTING"
+ARM_EXPORT = re.compile(r"^\s*export\s+([A-Za-z_]\w*)\s*=\s*\S.*$")
+ASSIGN_KEY = re.compile(r"^\s*(?:override\s+)?(?:export\s+)?([A-Za-z_]\w*)\s*[:?+]?=")
+# never excludable by an ARM-SETTING label: they define the layer stack GRT routed on and the placement the M9 pair is judged on
+PROTECTED = frozenset({"MAX_ROUTING_LAYER", "MIN_ROUTING_LAYER", "TECH_LEF", "KLAYOUT_TECH_FILE", "KLAYOUT_DRC_FILE", "RCX_RULES",
+                       "PLACE_DENSITY", "MACRO_PLACEMENT_TCL", "MAKE_TRACKS", "CORE_AREA", "DIE_AREA", "CORE_UTILIZATION",
+                       "ROUTING_LAYER_ADJUSTMENT", "PDN_TCL", "IO_CONSTRAINTS"})
 TABLE_SPAN = 40                     # lines after GRT-0096 in which the Total row must appear (the real table is ~15)
 
 
@@ -178,13 +188,74 @@ def grt_total(lines, start):
     return None
 
 
-def check_grt(fs, kit, layer):
-    """(b) + (c) -> (log path, GRT-0021 line, GRT-0096 line, Total line, Total numbers)"""
+def assignments(text):
+    """the routing-relevant lines of a config.mk: EVERY non-blank, non-comment line, whitespace-normalised, in order.
+    Every export can be read by a flow script (GRT, placement, the pre/post GRT hooks read OT_* names), so no export is
+    assumed irrelevant; comments are not read by make and do not count (the STACK13 markers are checked on their own)."""
+    return [" ".join(ln.split()) for ln in (text or "").split("\n") if ln.strip() and not ln.lstrip().startswith("#")]
+
+
+def arm_settings(text, where):
+    """the ARM-SETTING-labelled pairs of a config.mk -> [(comment line, export line, key)].  A pair is a `# ARM-SETTING ...`
+    comment IMMEDIATELY followed by one `export KEY = VAL` line; any other shape is refused (a label must never hide a line
+    it does not sit directly on).  A label on a protected key (layer stack, placement) is refused: never excludable."""
+    lines = (text or "").split("\n")
+    out = []
+    for i, ln in enumerate(lines):
+        if not ln.lstrip().startswith(ARM_LABEL):
+            continue
+        nxt = lines[i + 1] if i + 1 < len(lines) else ""
+        m = ARM_EXPORT.match(nxt)
+        if not m:
+            raise Refused("GRT-STALE", "%s line %d: an ARM-SETTING label not followed by one 'export KEY = VAL' line (%r)"
+                          % (where, i + 1, nxt[:80]))
+        if m.group(1) in PROTECTED:
+            raise Refused("GRT-STALE", "%s line %d: ARM-SETTING on %s, which is never excludable (layer stack / placement "
+                          "the GRT run and the M9 pair are judged on)" % (where, i + 2, m.group(1)))
+        out.append((ln.rstrip(), nxt.rstrip(), m.group(1)))
+    return out
+
+
+def check_fresh(fs, kit, log, text):
+    """(b) GRT-STALE: did the GRT run route THIS config? -> evidence text for the row.
+    1. file time: the GRT log is newer than config.mk -> fresh.
+    2. else content: a snapshot kit/config.mk.pre-armsetting-* whose mtime predates the GRT log (so its content is what the
+       run read) must equal the current config.mk once the ARM-SETTING pairs are removed from the current file and the lines
+       of their keys from the snapshot.  No such snapshot: the content at GRT time cannot be proven -> refused."""
+    cfg = os.path.join(kit, "config.mk")
+    cfg_t, log_t = fs.mtime(cfg), fs.mtime(log)
+    if log_t is None:
+        raise Refused("GRT-STALE", "no mtime for %s" % fs.where(log))
+    if cfg_t is not None and log_t > cfg_t:
+        return "config.mk mtime %d < GRT log mtime %d" % (cfg_t, log_t)
+    pairs = arm_settings(text, fs.where(cfg))
+    head = "%s (mtime %s) is not newer than config.mk (mtime %s)" % (fs.where(log), log_t, cfg_t)
+    if not pairs:
+        raise Refused("GRT-STALE", "%s and config.mk has no ARM-SETTING lines: it did not route this config" % head)
+    snaps = [(fs.mtime(f), f) for f in fs.glob("config.mk.pre-armsetting-*", kit)]
+    snaps = sorted((t, f) for t, f in snaps if t is not None and t < log_t)
+    if not snaps:
+        raise Refused("GRT-STALE", "%s, and no config.mk.pre-armsetting-* older than the GRT log proves what it routed" % head)
+    snap_t, snap = snaps[-1]
+    raw = fs.read(snap)
+    keys = {k for _, _, k in pairs}
+    excluded = {" ".join(e.split()) for _, e, _ in pairs}
+    now = [a for a in assignments(text) if a not in excluded]
+    then = [a for a in assignments(raw.decode(errors="replace")) if not (ASSIGN_KEY.match(a) and ASSIGN_KEY.match(a).group(1) in keys)]
+    if now != then:
+        diff = [a for a in now if a not in then][:2] + ["-" + a for a in then if a not in now][:2]
+        raise Refused("GRT-STALE", "%s, and beyond its ARM-SETTING lines config.mk differs from %s (mtime %d, what the GRT run "
+                      "read): %s" % (head, fs.where(snap), snap_t, "; ".join(diff) or "line order"))
+    blob = "\n".join("%s\n%s" % (c, e) for c, e, _ in pairs) + "\n"
+    return ("config.mk mtime %s >= GRT log mtime %s; content equals %s (mtime %d, sha256 %s) except %d ARM-SETTING line(s) "
+            "[%s] excluded-set sha256 %s" % (cfg_t, log_t, fs.where(snap), snap_t, hashlib.sha256(raw).hexdigest(), len(pairs),
+                                             " | ".join("%s / %s" % (c, e) for c, e, _ in pairs), hashlib.sha256(blob.encode()).hexdigest()))
+
+
+def check_grt(fs, kit, layer, text=""):
+    """(b) + (c) -> (log path, GRT-0021 line, GRT-0096 line, Total line, Total numbers, freshness evidence)"""
     log = grt_log(fs, kit)
-    cfg_t, log_t = fs.mtime(os.path.join(kit, "config.mk")), fs.mtime(log)
-    if cfg_t is None or log_t is None or not log_t > cfg_t:
-        raise Refused("GRT-STALE", "%s (mtime %s) is not newer than config.mk (mtime %s): it did not route this config"
-                      % (fs.where(log), log_t, cfg_t))
+    fresh = check_fresh(fs, kit, log, text)
     raw = fs.read(log)
     lines = (raw or b"").decode(errors="replace").split("\n")
     hits = [(i, m.group(1)) for i, ln in enumerate(lines) for m in [GRT_LAYER.search(ln)] if m]
@@ -196,7 +267,7 @@ def check_grt(fs, kit, layer):
     tot = grt_total(lines, i21 + 1)
     if tot is None:
         raise Refused("GRT-CONG", "%s has no '%s' with a Total row after GRT-0021 (line %d)" % (fs.where(log), GRT_CONG, i21 + 1))
-    return log, i21 + 1, tot[0], tot[1], tot[2]
+    return log, i21 + 1, tot[0], tot[1], tot[2], fresh
 
 
 def macro_sha(fs, kit, text):
@@ -353,7 +424,7 @@ def build_row(args, fs=None, fs9=None):
                       "every M10/M11 kit" % (unit, kit, ", ".join(tokens)))
     text = kit_text(fs, kit)
     layer = check_stack13(text, fs.where(os.path.join(kit, "config.mk")))
-    log, l21, l96, ltot, tot = check_grt(fs, kit, layer)
+    log, l21, l96, ltot, tot, fresh = check_grt(fs, kit, layer, text)
     sha, where, mp = macro_sha(fs, kit, text)
     if sha is None:
         raise Refused("M9-PAIR", "kit has no macro placement file at %s" % where)
@@ -363,9 +434,9 @@ def build_row(args, fs=None, fs9=None):
                       % (where, mp_t, fs.where(log), log_t))
     _, cfg9_t = check_m9(fs9, kit9, sha, where, text)
     m9 = check_m9_fail(fs9, kit9, cfg9_t, args.m9_fail_cite, Fs(args.m9_fail_host, fs9.run))
-    reason = ("stack13 %s arm vs M9 comparison kit; GRT-0021 Max routing layer %s %s:%d; GRT-0096 %s:%d Total "
+    reason = ("stack13 %s arm vs M9 comparison kit; GRT freshness: %s; GRT-0021 Max routing layer %s %s:%d; GRT-0096 %s:%d Total "
               "resource %s demand %s usage %s%% H/V/total %s/%s/%s %s:%d; macro_place sha256 %s; M9 kit %s (%s); coord-ref %s"
-              % (layer, layer, fs.where(log), l21, fs.where(log), l96, tot[0], tot[1], tot[2], tot[3], tot[4], tot[5],
+              % (layer, fresh, layer, fs.where(log), l21, fs.where(log), l96, tot[0], tot[1], tot[2], tot[3], tot[4], tot[5],
                  fs.where(log), ltot, sha, fs9.where(kit9), m9, args.coord_ref))
     vals = {"unit": unit, "layer": layer, "reason": reason, "owner": args.owner or "-", "counted": "arm (not counted)",
             "die": args.die or "-", "db_sha12": args.db or "-"}

@@ -4,6 +4,7 @@ Contract, not snapshot: the fixtures are the REAL lanes/M10-M11-EXCEPTIONS.tsv (
 fetched 12-17) and the REAL config.mk / 5_1_grt.log of the first intended arm (epyc7 S81-DSDV-PREFLOOR/c1x_t6.m11b) and the
 M9 config.mk of its comparison kit (epyc14 c1x_t6).  A row the tool writes must be read back by exceptions() and admitted by
 judge() / refusal(); a kit not listed must stay HELD; every refusal must fire on its own broken condition."""
+import hashlib
 import os
 import shutil
 import subprocess
@@ -416,3 +417,88 @@ def test_refuse_m9_grt_log_older_than_m9_config(env, capsys):
     os.utime(m9 / "config.mk", (3_000_000, 3_000_000))
     err = refused(capsys, "M9-FAIL", add(m11, m9, exc))
     assert "not newer than the M9 config.mk" in err
+
+
+# COORD 12-17 GRT-STALE ruling: a post-GRT change made only of ARM-SETTING pairs is not stale, and is recorded -------------
+ARMSET = (FIX / "m11_config_armsetting.mk").read_text()       # the real arm config.mk after the 12-17 ARM-SETTING edit
+PAIR = ("# ARM-SETTING 12-17 (COORD ruling; S81-DSDV-PREFLOOR): FLOW-GRT-RESID concentration bins 3->8 for this arm only: "
+        "final residual 17 lies in 8 43-um bins, top-3 share 59%\nexport OT_GRT_RESID_BINS = 8")
+
+
+def armset(m11, config=ARMSET, snap=True, snap_t=1_000_000, snap_text=None):
+    """the real fleet shape: config.mk edited AFTER the GRT log, the pre-edit file kept as config.mk.pre-armsetting-1217"""
+    if snap:
+        p = m11 / "config.mk.pre-armsetting-1217"
+        p.write_text(snap_text if snap_text is not None else (FIX / "m11_config.mk").read_text())
+        os.utime(p, (snap_t, snap_t))
+    (m11 / "config.mk").write_text(config)
+    os.utime(m11 / "config.mk", (3_000_000, 3_000_000))          # newer than the GRT log (2_000_000)
+
+
+def test_real_arm_setting_shape_is_not_stale_and_is_recorded(env, capsys):
+    _, m11, m9, exc = env
+    assert ARMSET.endswith(PAIR + "\n") and ARMSET.replace("\n" + PAIR + "\n", "") == (FIX / "m11_config.mk").read_text()
+    armset(m11)
+    assert add(m11, m9, exc) == 0, capsys.readouterr().err
+    row = exc.read_text().rstrip("\n").split("\n")[-1].split("\t")
+    blob = PAIR + "\n"
+    assert "config.mk mtime 3000000.0 >= GRT log mtime 2000000.0" in row[2]              # the file-time check, reported
+    assert "1 ARM-SETTING line(s) [%s]" % PAIR.replace("\n", " / ") in row[2]
+    assert "excluded-set sha256 %s" % hashlib.sha256(blob.encode()).hexdigest() in row[2]
+    assert "sha256 %s" % hashlib.sha256((FIX / "m11_config.mk").read_bytes()).hexdigest() in row[2]
+
+
+def test_real_arm_setting_pair_with_real_m9_still_refused_on_density(env, capsys):
+    _, m11, m9, exc = env
+    armset(m11)
+    (m9 / "config.mk").write_text(M9_CFG_REAL)
+    os.utime(m9 / "config.mk", (1_000_000, 1_000_000))
+    assert "PLACE_DENSITY differs: arm 0.5, M9 kit 0.2" in refused(capsys, "M9-PAIR", add(m11, m9, exc))
+
+
+def test_labelled_replacement_of_an_unprotected_key_is_not_stale(env, capsys):
+    _, m11, m9, exc = env
+    snap = (FIX / "m11_config.mk").read_text()
+    cfg = snap.replace("export OT_MAXWIRE_UM = 100", "# ARM-SETTING 12-17 (test): maxwire 100->80\nexport OT_MAXWIRE_UM = 80")
+    armset(m11, cfg)
+    assert add(m11, m9, exc) == 0, capsys.readouterr().err
+
+
+@pytest.mark.parametrize("change,why", [
+    # an UNLABELLED line changed / added after GRT
+    (lambda c: c.replace("export OT_MAXWIRE_UM = 100", "export OT_MAXWIRE_UM = 80"), "differs from"),
+    (lambda c: c + "export OT_NEW_KNOB = 1\n", "differs from"),
+    (lambda c: c.replace("export OT_TAP_PAIR_UM = 60\n", ""), "differs from"),                  # a line removed
+    # an unlabelled second assignment of the labelled key: the label must not cover it
+    (lambda c: c + "export OT_GRT_RESID_BINS = 3\n", "differs from"),
+    # malformed labels
+    (lambda c: c.replace(PAIR, PAIR.replace("\nexport", "\n\nexport")), "not followed by one 'export KEY = VAL'"),
+    (lambda c: c + "# ARM-SETTING 12-17 (test): dangling label\n", "not followed by one 'export KEY = VAL'"),
+    (lambda c: c.replace(PAIR, PAIR.replace("export OT_GRT", "OT_GRT")), "not followed by one 'export KEY = VAL'"),
+    # labels on protected keys are never excludable
+    (lambda c: c.replace("export MAX_ROUTING_LAYER = M11", "# ARM-SETTING 12-17 (test)\nexport MAX_ROUTING_LAYER = M11"), "ARM-SETTING on MAX_ROUTING_LAYER"),
+    (lambda c: c.replace("export PLACE_DENSITY = 0.5", "# ARM-SETTING 12-17 (test)\nexport PLACE_DENSITY = 0.5"), "ARM-SETTING on PLACE_DENSITY"),
+    (lambda c: c + "# ARM-SETTING 12-17 (test)\nexport TECH_LEF = /work/stack13.lef\n", "ARM-SETTING on TECH_LEF"),
+])
+def test_post_grt_change_beyond_arm_settings_is_stale(env, capsys, change, why):
+    _, m11, m9, exc = env
+    armset(m11, change(ARMSET))
+    assert why in refused(capsys, "GRT-STALE", add(m11, m9, exc))
+    assert exc.read_bytes() == REAL.read_bytes()
+
+
+@pytest.mark.parametrize("kw,why", [
+    ({"snap": False}, "no config.mk.pre-armsetting-* older than the GRT log"),
+    ({"snap_t": 2_500_000}, "no config.mk.pre-armsetting-* older than the GRT log"),          # snapshot taken after GRT
+    ({"snap_text": (FIX / "m11_config.mk").read_text().replace("M11", "M10")}, "differs from"),  # GRT saw another config
+])
+def test_content_at_grt_time_must_be_proven(env, capsys, kw, why):
+    _, m11, m9, exc = env
+    armset(m11, **kw)
+    assert why in refused(capsys, "GRT-STALE", add(m11, m9, exc))
+
+
+def test_newer_config_without_labels_is_stale_even_with_a_snapshot(env, capsys):
+    _, m11, m9, exc = env
+    armset(m11, (FIX / "m11_config.mk").read_text())                  # touched, unlabelled, identical content
+    assert "has no ARM-SETTING lines" in refused(capsys, "GRT-STALE", add(m11, m9, exc))
