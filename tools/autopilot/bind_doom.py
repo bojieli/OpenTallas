@@ -24,7 +24,7 @@ from pathlib import Path
 SWEEP_S = 600                 # a new bind is checked within ~10 min of its start
 RECHECK_S = 3600              # every live bind at least hourly
 CHECK_TIMEOUT_S = 3600        # COORD 11-22: a cold QC TAPNAME density solve took > 900 s (2 of 5 epyc10 QC binds were left unchecked)
-CHECK_PAR = 4                 # checks run in parallel per host; binds of the same (plan sha, tree) share one check
+CHECK_PAR = 4                 # checks run in parallel per host; binds of the same (plan path, sha, tree, asbuilt) share one check
 RUN_STALE_S = 4 * 3600
 STATE = "bind_doom.json"
 RUNFILE = "bind_doom.run"
@@ -69,7 +69,7 @@ for p in os.listdir("/proc"):
         if x in ("--asbuilt", "--out"):
             opt[x[2:]] = rest[k + 1]
     ab = lambda f: f if not f or os.path.isabs(f) else os.path.join(cwd, f)
-    plan_abs = ab(plan)
+    plan_abs = os.path.abspath(ab(plan))
     try:
         sha = hashlib.sha256(open(plan_abs, "rb").read()).hexdigest()
     except OSError:
@@ -90,12 +90,13 @@ for p in os.listdir("/proc"):
 jobs = {}
 for b in out["binds"]:
     if b["key"] + "|" + b["plan_sha"] + "|" + rt not in a["skip"] and out["has_pgp"]:
-        jobs.setdefault((b["plan_sha"], b["tree"], b["asbuilt"]), []).append(b)
+        # Equal JSON in different directories may use distinct adjacent remap bases.
+        jobs.setdefault((b["plan_sha"], b["tree"], b["asbuilt"], b["plan"]), []).append(b)
 
 
 def check(job):
-    sha, cwd, asb = job
-    b = {"cwd": cwd, "plan": jobs[job][0]["plan"], "asbuilt": asb}
+    sha, cwd, asb, plan_abs = job
+    b = {"cwd": cwd, "plan": plan_abs, "asbuilt": asb}
     if True:
         plan_abs = b["plan"]
         cmd = [sys.executable, "-I", "-B", pgp, "check", "--tree", cwd, "--plan", plan_abs, "--quiet"]
