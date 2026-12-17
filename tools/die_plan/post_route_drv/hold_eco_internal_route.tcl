@@ -121,6 +121,9 @@ pin_access
 # OT_HEI_ALLOW_CONGESTION=N (AUTO-CLOSE2 12-11, opt-in, unset = unchanged): global_route -allow_congestion, then fail when the congestion report
 # counts more than N overflows (one capacity-0 gcell under a kept wire must not stop the step; detail route and the DRC check decide).
 set hei_allow 0
+# S81-LEAF-OVF F5: a block routed with the die pad keepout gets it again for this GRT too (eco_drt_guard.tcl ot_edg_pad; the DRT lays it
+# again, idempotent, and removes it before hei_routed.odb; the intermediate hei_grt.odb holds it)
+if {[llength [info procs ot_edg_pad]]} { ot_edg_pad begin }
 if {[info exists ::env(OT_HEI_ALLOW_CONGESTION)] && [string is integer -strict $::env(OT_HEI_ALLOW_CONGESTION)] && $::env(OT_HEI_ALLOW_CONGESTION) > 0} { set hei_allow $::env(OT_HEI_ALLOW_CONGESTION) }
 if {$hei_allow > 0} {
   # FAIL CLOSED: never count 0 on an unusable report.  OpenROAD writes NO report file when global routing has no congestion (measured,

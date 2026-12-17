@@ -63,6 +63,7 @@ proc ot_pad_list {block} {
   return $out
 }
 set ::ot_pad_keepout_prop OT_PAD_KEEPOUT
+set ::ot_pad_route_prop OT_PAD_KEEPOUT_ROUTE
 proc ot_pad_keepout {} {
   set block [ord::get_db_block]
   set tech [[ord::get_db] getTech]
@@ -77,6 +78,9 @@ proc ot_pad_keepout {} {
       incr n
     }
   }
+  # S81-LEAF-OVF F5: the block remembers that it was routed with the pad keepout (a block property, kept in every later .odb), so a
+  # re-route session on 5_2_route / 6_final (hold / ECO: ot_pad_eco_begin) lays the keepout again although the obstructions are gone
+  if {[odb::dbIntProperty_find $block $::ot_pad_route_prop] eq "NULL"} { odb::dbIntProperty_create $block $::ot_pad_route_prop 1 }
   puts "OT_PAD_KEEPOUT pads=[llength $pads] pg=[llength [lsearch -all -glob $pads {* pg}]] tap=[llength [lsearch -all -glob $pads {* tap}]] obstructions=$n"
   return $n
 }
@@ -109,4 +113,24 @@ proc ot_pad_halo {} {
   }
   puts "OT_PAD_HALO tap pads=$n halo_dbu=$halo"
   return $n
+}
+# S81-LEAF-OVF F5: re-route sessions on a ROUTED database (hold ECO, eco2, physloop eco_reroute, post_route_drv direct router calls).
+# The keepout obstructions were removed before 5_2_route.odb was written, so such a session would route through the pads again.
+# ot_pad_eco_begin lays the keepout again (before the session's GRT / DRT); ot_pad_eco_end removes it (before its write_db).  Wanted
+# when the block carries OT_PAD_KEEPOUT_ROUTE (routed with the plan key pad_keepout); OT_PAD_ECO=1 forces it, OT_PAD_ECO=0 opts out.
+# A block routed without the keepout: both are no-ops (nothing listed, created or destroyed).
+proc ot_pad_eco_wanted {} {
+  if {[info exists ::env(OT_PAD_ECO)] && $::env(OT_PAD_ECO) ne ""} { return [expr {$::env(OT_PAD_ECO) ? 1 : 0}] }
+  if {[info commands odb::dbIntProperty_find] eq ""} { return 0 }       ;# no OpenDB in this interpreter (unit-test tclsh)
+  return [expr {[odb::dbIntProperty_find [ord::get_db_block] $::ot_pad_route_prop] ne "NULL"}]
+}
+proc ot_pad_eco_begin {{tag eco}} {
+  if {![ot_pad_eco_wanted]} { return 0 }
+  puts "OT_PAD_ECO $tag: pad keepout laid again for this re-route"
+  return [ot_pad_keepout]
+}
+proc ot_pad_eco_end {{tag eco}} {
+  if {![ot_pad_eco_wanted]} { return 0 }
+  puts "OT_PAD_ECO $tag: pad keepout removed before the database is written"
+  return [ot_pad_keepout_remove]
 }

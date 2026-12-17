@@ -123,6 +123,8 @@ def session(kit, db, out, mode, a, extra=None):
     out.mkdir(parents=True, exist_ok=True)
     shutil.copy2(HERE / "eco_reroute.tcl", out / "eco_reroute.tcl")
     shutil.copy2(HERE.parent.parent / "die_plan" / "clk_freeze.tcl", out / "clk_freeze.tcl")
+    # S81-LEAF-OVF F5: the die pad keepout of a block routed with it (eco_reroute.tcl ot_pad_eco_begin / _end; other blocks: no-op)
+    shutil.copy2(HERE.parent.parent / "die_plan" / "pad_keepout.tcl", out / "pad_keepout.tcl")
     db = Path(db).resolve()
     env = dict(kit.env(), ER_DB="/db/" + db.name, ER_OUT="/out", ER_MODE=mode, ER_THREADS=str(a.threads), **(extra or {}))
     # R37 (HEAD die clock spots, QC clock/reset pads): keepout boxes the incremental route must not enter, and extra nets to rip without a marker
