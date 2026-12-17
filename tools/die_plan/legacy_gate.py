@@ -261,6 +261,18 @@ def grt_layer_check(kit):
     if not want:
         return None
     want = want[-1]
+    src = 'config.mk'
+    # GRT-FLOW-FIX 12-17: a make-line override of the runner (MAX_ROUTING_LAYER=M9 on the make line of run_kit.sh) is what the router gets, so it is the effective layer
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'fleet'))
+        import ot_m12_hold
+        eff = ot_m12_hold.effective_layer(kit)
+        if eff['bad']:
+            raise ValueError(f"GRT layer check: the effective layer cannot be read: {eff['bad']}")
+        if eff['override']:
+            want, src = f"M{eff['layer']}", 'effective (config.mk plus the make-line override of run_kit.sh)'
+    except ImportError:
+        pass
     logs = sorted((kit / 'run/logs/asap7').glob('*/base/5_1_grt.log'))
     if not logs:
         raise ValueError(f'GRT layer check: no 5_1_grt.log (config.mk MAX_ROUTING_LAYER {want})')
@@ -268,7 +280,7 @@ def grt_layer_check(kit):
     if not got:
         raise ValueError(f'GRT layer check: {logs[-1].name} has no GRT-0021 Max routing layer line')
     if got[-1] != want:
-        raise ValueError(f'GRT-0021 Max routing layer {got[-1]} != config.mk MAX_ROUTING_LAYER {want}: the ODB keeps '
+        raise ValueError(f'GRT-0021 Max routing layer {got[-1]} != {src} MAX_ROUTING_LAYER {want}: the ODB keeps '
                          f'the floorplan layer; set the layer at floorplan and rebuild from floorplan')
     return dict(config=want, grt=got[-1], log=str(logs[-1]))
 

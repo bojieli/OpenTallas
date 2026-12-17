@@ -823,11 +823,83 @@ def m12_refusal(d, cmd, hosts=(), die=False, run=subprocess.run, env=None):
     return ""
 
 
+GRT_0021 = re.compile(r"\[INFO GRT-0021\] Max routing layer:\s*(\S+?)\.?\s*$", re.M)
+FINDING_FILE = "GRT_LAYER_FINDING.json"
+
+
+def effective_layer(kit):
+    """-> dict(layer = effective MAX_ROUTING_LAYER as a number (0 = none stated / unreadable), config, override, source, bad) for a kit directory on this host: config.mk
+    plus the make-line override of KIT/run_kit.sh (the runner of the kit; the one that ran is not recorded after the fact).  One function for the admission hold, the sign-off
+    gate (legacy_gate.grt_layer_check) and the run-time GRT-0021 check"""
+    kit = str(kit)
+    try:
+        with open(os.path.join(kit, "config.mk"), errors="replace") as fh:
+            text = fh.read()
+    except OSError:
+        return {"layer": 0, "config": 0, "override": 0, "source": "no config.mk", "bad": ""}
+    rtext, rpath = "", os.path.join(kit, "run_kit.sh")
+    try:
+        with open(rpath, errors="replace") as fh:
+            rtext = fh.read()
+    except OSError:
+        pass
+    dec = ceiling_decision(text, rtext, rpath)
+    if dec["bad"]:
+        return {"layer": 0, "config": dec["mx"], "override": 0, "source": dec["source"], "bad": dec["bad"]}
+    return {"layer": dec["ov_mx"] or dec["mx"], "config": dec["mx"], "override": dec["ov_mx"],
+            "source": dec["source"] if dec["ov_mx"] else "config.mk", "bad": ""}
+
+
+def grt_layer_finding(kit):
+    """-> a finding dict when the FIRST GRT-0021 `Max routing layer` of the kit's 5_1_grt.log is not the effective MAX_ROUTING_LAYER, else None (also None when there is no log
+    or no stated layer: nothing to compare).  GRT keeps the layer baked into the floorplan ODB, so a make-line / config.mk layer that never reached the router is otherwise
+    silent.  Flag only: it never stops a run"""
+    eff = effective_layer(kit)
+    logs = sorted(glob.glob(os.path.join(glob.escape(str(kit)), "run", "logs", "asap7", "*", "base", "5_1_grt.log")))
+    if not logs:
+        return None
+    try:
+        with open(logs[-1], errors="replace") as fh:
+            got = GRT_0021.findall(fh.read())
+    except OSError:
+        return None
+    if eff["bad"]:
+        return {"finding": "GRT-LAYER-UNREADABLE", "why": "the effective layer cannot be read: " + eff["bad"], "log": logs[-1], "grt_0021": got[0] if got else None}
+    if not eff["layer"]:
+        return None
+    if not got:
+        return {"finding": "GRT-LAYER-NO-LINE", "why": "%s has no GRT-0021 Max routing layer line" % logs[-1], "log": logs[-1], "effective": "M%d" % eff["layer"]}
+    if got[0] != "M%d" % eff["layer"]:
+        return {"finding": "GRT-LAYER-MISMATCH", "log": logs[-1], "effective": "M%d" % eff["layer"], "grt_0021": got[0], "config": eff["config"], "override": eff["override"],
+                "source": eff["source"],
+                "why": "first GRT-0021 Max routing layer %s != effective M%d (config.mk M%s, make-line override %s; source %s): the router did not get the layer the kit asked for "
+                       "(the ODB keeps the floorplan layer)" % (got[0], eff["layer"], eff["config"] or "unset", "M%d" % eff["override"] if eff["override"] else "none", eff["source"])}
+    return None
+
+
+def write_finding(kit):
+    """print a loud OT_GRT_LAYER_FINDING line and write KIT/GRT_LAYER_FINDING.json for a finding; -> the finding or None.  Never raises"""
+    try:
+        f = grt_layer_finding(kit)
+        if f:
+            print("OT_GRT_LAYER_FINDING %s: %s" % (f["finding"], f["why"]))
+            with open(os.path.join(str(kit), FINDING_FILE), "w") as fh:
+                json.dump(dict(f, schema="opentallas.grt_layer_finding.v1"), fh, indent=1)
+                fh.write("\n")
+        return f
+    except Exception as e:                                   # a flag, never a stop
+        print("OT_GRT_LAYER_FINDING CHECK-ERROR %s: %s" % (type(e).__name__, e))
+        return None
+
+
 def main(argv=None):
     """explain what ot-run admission would say about a command, without launching anything:
       ot_m12_hold.py [--dir D] [--hosts h1,h2] [--env KEY=VAL ...] -- CMD...      prints ADMITTED or the HELD text; exit 0 admitted, 3 held"""
     import sys
     a = list(sys.argv[1:] if argv is None else argv)
+    if a[:1] == ["grt-layer"] and len(a) == 2:              # ot_m12_hold.py grt-layer KIT: the run-time GRT-0021 check (grt183_make.sh, after a successful GRT); exit 0 always
+        write_finding(a[1])
+        return 0
     d, hosts, env = None, [], dict(os.environ)
     while a and a[0] != "--":
         t = a.pop(0)
