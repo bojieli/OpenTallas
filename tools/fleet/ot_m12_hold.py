@@ -49,13 +49,19 @@ def is_stack13(text):
 
 
 def exceptions(path=None):
-    """unit names allowed on M10 / M11; an unreadable list allows none"""
+    """unit names allowed on M10 / M11 -- COLUMN 0 of each row; an unreadable list allows none.
+
+    The file's header is `# unit<TAB>layer<TAB>reason<TAB>owner<TAB>counted<TAB>die<TAB>db_sha12`.  Until M11-EXC 12-17 this
+    read column 1 (the LAYER: "M10" / "M12"), so judge() granted only a kit whose path had a component literally named
+    M10 / M11 -- in practice no unit.  judge() matches a name against the kit path's components, so a column-0 value with
+    a space or a slash (e.g. "QC tile t9_38") can never match a path and grants nothing; tools/die_plan/m11_exception.py
+    writes rows whose column 0 is a path component of the evidenced kit."""
     try:
         with open(path or EXCEPTIONS) as f:
             rows = [ln.rstrip("\n").split("\t") for ln in f if ln.strip() and not ln.startswith("#")]
     except OSError:
         return set()
-    return {r[1] for r in rows if len(r) > 1 and r[1] != "unit"}
+    return {r[0].strip() for r in rows if r[0].strip() and r[0].strip() != "unit"}
 
 
 def is_build(cmd):
