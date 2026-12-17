@@ -94,6 +94,70 @@ def test_the_cli_always_exits_zero_even_with_a_finding_and_an_unreadable_kit(tmp
     assert "OT_GRT_LAYER_FINDING GRT-LAYER-MISMATCH" in subprocess.run([sys.executable, "-I", str(HERE / "ot_m12_hold.py"), "grt-layer", k], capture_output=True, text=True).stdout
 
 
+def test_a_symlinked_finding_file_is_replaced_not_followed(tmp_path):
+    k = kit(tmp_path, M8, "MAX_ROUTING_LAYER=M9 ")
+    grt_log(k, "M8")
+    victim = tmp_path / "victim.txt"
+    victim.write_text("precious\n")
+    os.symlink(victim, Path(k) / H.FINDING_FILE)
+    assert H.write_finding(k)["finding"] == "GRT-LAYER-MISMATCH"
+    assert victim.read_text() == "precious\n"                                      # the target is untouched
+    assert not (Path(k) / H.FINDING_FILE).is_symlink() and json.loads((Path(k) / H.FINDING_FILE).read_text())["finding"] == "GRT-LAYER-MISMATCH"
+    assert not list(Path(k).glob("GRT_LAYER_FINDING.json.tmp*"))
+    # a clean run removes a symlinked finding by unlinking the link only
+    grt_log(k, "M9")
+    os.remove(Path(k) / H.FINDING_FILE)
+    os.symlink(victim, Path(k) / H.FINDING_FILE)
+    assert H.write_finding(k) is None and not os.path.lexists(Path(k) / H.FINDING_FILE) and victim.read_text() == "precious\n"
+
+
+def test_a_planted_symlink_at_the_old_temp_name_is_never_written(tmp_path):
+    k = kit(tmp_path, M8, "MAX_ROUTING_LAYER=M9 ")
+    grt_log(k, "M8")
+    victim = tmp_path / "victim2.txt"
+    victim.write_text("precious\n")
+    os.symlink(victim, Path(k) / ("%s.tmp%d" % (H.FINDING_FILE, os.getpid())))          # the name the old writer used
+    assert H.write_finding(k)["finding"] == "GRT-LAYER-MISMATCH"
+    assert victim.read_text() == "precious\n"
+    assert [p.name for p in Path(k).glob("GRT_LAYER_FINDING.json.tmp*")] == [("%s.tmp%d" % (H.FINDING_FILE, os.getpid()))]       # only the planted link: ours was renamed away
+
+
+def test_a_directory_at_the_finding_name_is_a_loud_write_error_not_a_lost_finding(tmp_path, capsys):
+    k = kit(tmp_path, M8, "MAX_ROUTING_LAYER=M9 ")
+    grt_log(k, "M8")
+    (Path(k) / H.FINDING_FILE).mkdir()
+    capsys.readouterr()
+    f = H.write_finding(k)
+    out = capsys.readouterr().out
+    assert f and f["finding"] == "GRT-LAYER-MISMATCH" and "OT_GRT_LAYER_FINDING GRT-LAYER-MISMATCH" in out and "WRITE-ERROR" in out and "CHECK-ERROR" not in out, out
+    assert not list(Path(k).glob("GRT_LAYER_FINDING.json.tmp*"))                          # the temp file was cleaned
+
+
+def test_a_vanished_log_or_an_unstated_layer_is_not_a_clean_run_and_keeps_the_finding(tmp_path, capsys):
+    k = kit(tmp_path, M8, "MAX_ROUTING_LAYER=M9 ")
+    grt_log(k, "M8")
+    assert H.write_finding(k)
+    (Path(k) / "run" / "logs" / "asap7" / "u" / "base" / "5_1_grt.log").unlink()           # the log vanished
+    assert H.write_finding(k) is None and (Path(k) / H.FINDING_FILE).exists()
+    grt_log(k, "M8")
+    (Path(k) / "config.mk").write_text("# no layer\n")
+    (Path(k) / "run_kit.sh").write_text(HEAD + make_line(""))                               # nothing stated any more
+    assert H.write_finding(k) is None and (Path(k) / H.FINDING_FILE).exists()
+    (Path(k) / "run_kit.sh").write_text(HEAD + make_line("MAX_ROUTING_LAYER=$X "))         # unreadable
+    assert H.write_finding(k)["finding"] == "GRT-LAYER-UNREADABLE"                          # an unreadable layer is itself a finding, never 'clean'
+    assert json.loads((Path(k) / H.FINDING_FILE).read_text())["finding"] == "GRT-LAYER-UNREADABLE"
+
+
+def test_a_clean_run_with_no_finding_file_prints_nothing(tmp_path, capsys):
+    k = kit(tmp_path, M8, "MAX_ROUTING_LAYER=M9 ")
+    grt_log(k, "M9")
+    capsys.readouterr()
+    assert H.write_finding(k) is None
+    assert capsys.readouterr().out == "" and not (Path(k) / H.FINDING_FILE).exists()
+    r = subprocess.run([sys.executable, "-I", str(HERE / "ot_m12_hold.py"), "grt-layer", k], capture_output=True, text=True)
+    assert r.returncode == 0 and r.stdout == "" and r.stderr == ""
+
+
 def test_a_crash_inside_the_check_is_a_printed_error_not_an_exception(monkeypatch, capsys):
     def boom(_k):
         raise RuntimeError("boom")
@@ -146,8 +210,8 @@ def test_the_resume_preflight_reaches_the_same_function(tmp_path):
 # ---- wiring
 def test_the_stage_runs_the_check_after_a_successful_grt_and_the_kit_carries_the_file():
     sh = (HERE.parents[1] / "physical" / "common_flow" / "grt183_make.sh").read_text()
-    line = next(ln for ln in sh.splitlines() if "grt-layer" in ln)
-    assert line.startswith('[ "$rc" != 0 ] || {') and "|| true; exit 0" in line, line
+    line = next(ln for ln in sh.splitlines() if "ot_m12_hold.py\" grt-layer \"$W\"" in ln)
+    assert line.startswith('[ "$rc" != 0 ] || {') and "|| true; else echo" in line and "fi; exit 0; }" in line, line
     assert "ot_m12_hold.py" in (HERE.parents[0] / "die_plan" / "core_flow.py").read_text()
 
 

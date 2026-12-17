@@ -299,6 +299,12 @@ GUIDED = {        # review-168 N3 / N4b: post_route_drv/capskew_eco_route.tcl (e
     "n3_optout": ("keepout", False, {"OT_PAD_ECO": "0"}),  # the same, opted out: the tagged leftovers removed by property, none written
     "n4b_guided_on": ("control", True, {"OT_PAD_ECO": "1"}),  # guides made WITHOUT the keepout, DRT WITH it (capskew / serdes / fwd form)
     "n4b_guided_off": ("control", True, {}),              # the same guided db, no keepout (block without the property): control
+    # review-177 M1: a #168-era pad_keepout.tcl (begin / end, no tagged drop, no ::ot_pad_keepout_version) is treated like a missing one
+    "m1_old_default": ("keepout", "pr168", {}),           # -> REFUSED, no output db
+    "m1_old_optout": ("keepout", "pr168", {"OT_PAD_ECO": "0"}),   # -> the tagged keepouts dropped by property, 0 written
+    # review-177 M3 / M2: the CURRENT file, OT_PAD_ECO=0, a db that holds tagged keepouts: routed WITH the stale keepouts, stripped by
+    # ot_pad_eco_end before the write (the drop K12 removes)
+    "m3_file_optout": ("keepout", True, {"OT_PAD_ECO": "0"}),
 }
 ECO_N3 = {"eco_n3_refuse": ("keepout", {}), "eco_n3_optout": ("keepout", {"OT_PAD_ECO": "0"})}   # eco_reroute.tcl, no pad_keepout.tcl
 
@@ -316,7 +322,10 @@ def run_guided(root, src, name, pad, extra):
     (out / "census.tcl").write_text(STAGES["census"])
     env = dict(X_IN="/w/in.odb", X_OUT="/w/out.odb", X_DIR="/w", X_THREADS="4", **extra)
     mounts = [(ro, "/ro:ro")]
-    if pad:
+    if pad == "pr168":                       # the file as #168 shipped it (fixtures/pad_keepout/pad_keepout_pr168.tcl)
+        mounts.append((HERE / "fixtures" / "pad_keepout", "/padko:ro"))
+        env["OT_PAD_KEEPOUT_TCL"] = "/padko/pad_keepout_pr168.tcl"
+    elif pad:
         mounts.append((HERE, "/padko:ro"))
         env["OT_PAD_KEEPOUT_TCL"] = "/padko/pad_keepout.tcl"
     r = _openroad(out, work, "/ro/capskew_eco_route.tcl", env, mounts=mounts, check=False)
@@ -574,3 +583,24 @@ def test_n4b_guides_made_without_the_keepout_then_drt_with_it(guided):
     assert "OT_PAD_ECO eco_drt: pad keepout laid again" in on["log"]
     assert _clean(on["scan"]), on["scan"]                                       # DRT kept off the pads despite the guides
     assert not any(o.endswith(" 1") for o in on["census"]["obstructions"])
+
+
+def test_m1_an_older_pad_keepout_tcl_counts_as_missing(guided):
+    """review-177 M1: with the #168-era pad_keepout.tcl the only one reachable (OT_PAD_KEEPOUT_TCL; /work empty), a db holding 46 tagged
+    keepouts is REFUSED by default and, under OT_PAD_ECO=0, written with 0 tagged.  Before the version gate the old file's
+    ot_pad_eco_end ran (no drop) and 46 tagged were written (review measurement)."""
+    a, b = need(guided, "m1_old_default", "m1_old_optout")
+    assert a["rc"] != 0 and "OT_PAD_ECO REFUSED" in a["log"] and not a["written"], a["log"][-2000:]
+    assert b["rc"] == 0 and b["written"] and "46 tagged pad keepouts removed (no pad_keepout.tcl)" in b["log"], b["log"][-2000:]
+    assert not any(o.endswith(" 1") for o in b["census"]["obstructions"]) and len(b["census"]["obstructions"]) == len(PRE_OBS)
+
+
+def test_m3_current_file_optout_strips_the_stale_keepouts_before_the_write(guided):
+    """review-177 M3 (K12) and M2: the current pad_keepout.tcl with OT_PAD_ECO=0 on a db that holds 46 tagged keepouts: begin lays
+    nothing, the route runs WITH the stale keepouts (pads free: M2's file-present meaning), and ot_pad_eco_end drops them by property
+    before the write: 0 tagged in the output."""
+    (g,) = need(guided, "m3_file_optout")
+    assert g["rc"] == 0 and g["written"], g["log"][-2000:]
+    assert "46 tagged pad keepouts left in the input db removed" in g["log"]
+    assert not any(o.endswith(" 1") for o in g["census"]["obstructions"]) and len(g["census"]["obstructions"]) == len(PRE_OBS)
+    assert _clean(g["scan"]), g["scan"]

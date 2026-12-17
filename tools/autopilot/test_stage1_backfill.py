@@ -56,7 +56,8 @@ def test_real_predicate_reads_a_stage1_record(tmp_path):
     assert B.state(B.locate(k3))[0] == "NEEDS"            # the SPINE-H10 L1b case: routed, no scan in the record, PG NOT RUN
 
 
-def test_launch_goes_through_ot_run_with_the_kit_dir(tmp_path, capsys):
+def test_launch_goes_through_ot_run_with_the_kit_dir(tmp_path, capsys, monkeypatch):
+    monkeypatch.delenv("OT_AUTO_EXPORT", raising=False)
     k, base = _kit(tmp_path)
     loc = B.locate(k)
     seen = []
@@ -69,3 +70,21 @@ def test_launch_goes_through_ot_run_with_the_kit_dir(tmp_path, capsys):
     assert B.launch(loc, None, local=True, call=lambda cmd, env: seen.append(cmd) or 0) == 0 and seen[0][3] == "stage1" and "--record" not in seen[0]
     assert B.launch(loc, None, dry=True, call=lambda *a, **k: 1 / 0) == 0
     assert B.main(["plan", str(k)]) == 0 and "STAGE1-BACKFILL NEEDS" in capsys.readouterr().out
+
+
+def test_launch_preserves_explicit_export_opt_out_across_ot_run(tmp_path, monkeypatch):
+    k, _ = _kit(tmp_path)
+    loc = B.locate(k)
+    seen = []
+    monkeypatch.setenv("OT_AUTO_EXPORT", "0")
+    B.launch(loc, None, call=lambda cmd, env: seen.append(cmd) or 0)
+    cmd = seen.pop()
+    # ot-run builds a new environment over SSH. The opt-out must be in the remote command.
+    remote = cmd[cmd.index("--") + 1:]
+    assert remote[:6] == ["env", "OT_AUTO_EXPORT=0", "python3", "-I", str(B.SIGNOFF), "stage1"]
+
+    monkeypatch.delenv("OT_AUTO_EXPORT")
+    B.launch(loc, None, call=lambda cmd, env: seen.append(cmd) or 0)
+    cmd = seen.pop()
+    remote = cmd[cmd.index("--") + 1:]
+    assert remote[:4] == ["python3", "-I", str(B.SIGNOFF), "stage1"]

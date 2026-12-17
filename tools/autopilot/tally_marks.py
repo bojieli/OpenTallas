@@ -34,6 +34,8 @@ ACTIVE = ("S81", "HEAD", "QC", "KV")
 COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "gate_check", "open_pins", "slot_unchecked", "archive_pending", "record_drc", "bytes_gone")
 MARK_COLS = ("layout_replace", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "open_pins", "record_drc", "bytes_gone")   # slot_unchecked is a label, not a mark
 
+COLS += ("fam_drc",)  # Advisory FAM candidates are excluded from MARK_COLS.
+
 
 def is_marked(r):
     """a row carries a mark: any mark column, or equivalence unproven / not equivalent"""
@@ -312,19 +314,32 @@ def drc_fail_line(rows):
 _SWEEP = {}          # odb sha256 -> real marker count of the newest OK SIGNED-DRC-SWEEP2 row of that exact database (R56 C1)
 
 
-def set_sweep(lanes):
-    """R56 C1 (OPS-LANE 12-12): load lanes/evidence/SIGNED-DRC-SWEEP2/results.tsv (unit, sha, status, real, ...); only status OK rows count.
-    R58 item 4 (OPS-LANE 12-13): also lanes/evidence/S81-DRC-SWEEP-RESULTS.tsv (same first four columns): the S81 sign-off lane results bound to the counted sha."""
+def _sweep_rows(path):
+    """Yield (database SHA, candidate count) from completed sweep rows."""
+    try:
+        lines = path.read_text().splitlines()
+    except OSError:
+        return
+    for line in lines:
+        c = line.split("\t")
+        if len(c) > 3 and re.fullmatch(r"[0-9a-f]{64}", c[1]) and c[2] == "OK" and c[3].isdigit():
+            yield c[1], int(c[3])
+
+
+def set_sweep(lanes, rows=()):
+    """Bind judged sweeps and advisory FAM evidence separately by full database SHA."""
+    ev = Path(lanes) / "evidence"
     _SWEEP.clear()
-    for rel in (("SIGNED-DRC-SWEEP2", "results.tsv"), ("S81-DRC-SWEEP-RESULTS.tsv",)):
-        f = Path(lanes).joinpath("evidence", *rel)
-        try:
-            for l in f.read_text().split("\n"):
-                c = l.split("\t")
-                if len(c) > 3 and re.fullmatch(r"[0-9a-f]{64}", c[1]) and c[2] == "OK" and c[3].isdigit():
-                    _SWEEP[c[1]] = int(c[3])
-        except OSError:
-            pass
+    # Prefer the main result files over the mirror if both contain a SHA.
+    for name in ("SIGNED-DRC-SWEEP2/results-s81-other-lane.tsv", "SIGNED-DRC-SWEEP2/results.tsv", "S81-DRC-SWEEP-RESULTS.tsv"):
+        _SWEEP.update(_sweep_rows(ev / name))
+    # FAM has not adjudicated two-net Lef58EolKeepOut markers on M4-M7.
+    # Even a zero here cannot establish a DRC verdict or replace a judged row.
+    fam = dict(_sweep_rows(ev / "S81-FAM-RECORD-DRC-RESULTS.tsv"))
+    for row in rows:
+        count = fam.get(row.get("odb_sha256"))
+        row["fam_drc"] = ("UNJUDGED candidates=%d (Lef58EolKeepOut M4-M7)" % count
+                          if count is not None and row.get("stage1") == "yes" else "")
     return len(_SWEEP)
 
 
@@ -421,13 +436,14 @@ def three_number_table(rows):
     cell = lambda xs, d: sum(r["die"] == d for r in xs)
     out = ["THREE-NUMBER TABLE (strict, per die; routing = stage-1 routed, timing = count-rule timing pass (DRC 0, TT >= -42 ps, internal FF >= 0), "
            "DRC = timing pass with no fresh real marker (the owner's third number = proven + unknown); of which DRC proven = fresh drc_truth real 0 on the counted database, "
-           "DRC unknown = no sweep result for that database yet (see the swept row), DRC fail = a real marker (mark or sweep real > 0))",
+           "DRC unknown = no judged sweep result for that database yet (see the swept row), DRC fail = a real marker (mark or sweep real > 0))",
            "number\t" + "\t".join(ACTIVE) + "\ttotal"]
     drc = st["proven"] + st["unknown"]                 # COORD 12-12: the owner's third number keeps its row: timing pass with no fresh real marker (= proven + unknown)
     for name, xs in (("routing", one), ("timing", tm), ("DRC", drc), ("DRC proven", st["proven"]), ("DRC unknown", st["unknown"]), ("DRC fail", st["fail"]),
                      ("routed under the current gate (no die-pad-hit label)", current_gate_routed(rows)),
                      ("signed with no database (db_gone)", [r for r in tm if db_gone(r)]),
-                     ("swept (sweep result bound to the counted sha)", [r for r in tm if (r.get("odb_sha256") or "") in _SWEEP])):
+                     ("swept (sweep result bound to the counted sha)", [r for r in tm if (r.get("odb_sha256") or "") in _SWEEP]),
+                     ("FAM-RECORD-DRC UNJUDGED (advisory only)", [r for r in tm if r.get("fam_drc")])):
         out.append(name + "\t" + "\t".join(str(cell(xs, d)) for d in ACTIVE) + "\t%d" % len(xs))
     return "\n".join(out) + "\n"
 

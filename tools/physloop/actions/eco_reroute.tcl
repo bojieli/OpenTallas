@@ -369,7 +369,13 @@ foreach n $rip { grt::add_net_to_route $n }
 # pad_keepout.tcl from ER_PAD_KEEPOUT_TCL, else beside this file (eco_reroute.py copies it to /out), else the kit's /work copy, else the tree
 foreach c [list [env_or ER_PAD_KEEPOUT_TCL ""] [file join [file dirname [info script]] pad_keepout.tcl] /work/pad_keepout.tcl \
                [file join [file dirname [info script]] .. .. die_plan pad_keepout.tcl]] {
-  if {$c ne "" && [file exists $c]} { source $c; break }
+  if {$c ne "" && [file exists $c]} { unset -nocomplain ::ot_pad_keepout_version; source $c
+    if {[info exists ::ot_pad_keepout_version] && $::ot_pad_keepout_version >= 2} break }   ;# review-177 M1: an older copy -> next candidate
+}
+# review-177 M1: a pad_keepout.tcl counts only at ::ot_pad_keepout_version >= 2 (its ot_pad_eco_end drops tagged leftovers); an older copy
+# (a kit's /work copy from #168: begin / end without the drop) is treated like a missing file, so the fallback below decides.
+proc ot_pad_eco_file_ok {} {
+  expr {[info exists ::ot_pad_keepout_version] && $::ot_pad_keepout_version >= 2 && [llength [info procs ot_pad_eco_begin]] && [llength [info procs ot_pad_eco_end]]}
 }
 # S81-LEAF-OVF N3 (same proc in hold_eco.tcl, eco2_session.tcl, eco_drt_guard.tcl, eco_reroute.tcl): no pad_keepout.tcl reachable.
 # FAIL CLOSED: a block that wants the keepout (OT_PAD_KEEPOUT_ROUTE) or already holds tagged keepouts is refused at begin, before
@@ -388,7 +394,7 @@ proc ot_pad_eco_nofile {step tag} {
   if {[llength $tagged]} { puts "OT_PAD_ECO $tag: [llength $tagged] tagged pad keepouts removed (no pad_keepout.tcl)" }
   return [llength $tagged]
 }
-if {[llength [info procs ot_pad_eco_begin]]} { ot_pad_eco_begin eco_reroute } else { ot_pad_eco_nofile begin eco_reroute }
+if {[ot_pad_eco_file_ok]} { ot_pad_eco_begin eco_reroute } else { ot_pad_eco_nofile begin eco_reroute }
 global_route -allow_congestion -verbose
 ot_clk_freeze_assert er_grt
 # a ripped local net GRT gives no guide gets the gcell box on the two lowest layers (as eco2_session, C-ECO2-GRT-NOGUIDE)
@@ -420,7 +426,7 @@ ot_clk_freeze_assert er_drt
 set drvs [drt::detailed_route_num_drvs]
 foreach o $keepout_obs { odb::dbObstruction_destroy $o }
 if {[llength $keepout_obs]} { say "keepouts removed ([llength $keepout_obs])" }
-if {[llength [info procs ot_pad_eco_end]]} { ot_pad_eco_end eco_reroute } else { ot_pad_eco_nofile end eco_reroute }
+if {[ot_pad_eco_file_ok]} { ot_pad_eco_end eco_reroute } else { ot_pad_eco_nofile end eco_reroute }
 set open {}
 foreach n $rip { if {[llength [$n getITerms]] + [llength [$n getBTerms]] >= 2 && ([$n getWire] eq "NULL" || [$n getWire] eq "")} { lappend open [$n getName] } }
 set lost 0; set changed 0

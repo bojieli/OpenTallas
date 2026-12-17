@@ -84,7 +84,9 @@ def test_current_trees_snap_prefix(tmp_path):
     assert ct["qwen_compute_"]["tree"] == "qwen_compute_v2r10" and ct["src_qc_"]["tree"] == "qwen_compute_v2r10"
 
 
-def test_snap_tree_roots():
+def test_snap_tree_roots(tmp_path, monkeypatch):
+    # The hub's live kit_wave.txt can still list this example snapshot.
+    monkeypatch.setenv("OT_PROTECT_D", str(tmp_path))
     m = G.TREE_ROOT.match(K + "snap_qwen_compute/qwen_compute_n43_s3")
     assert m and not m.group("rest")
     m = G.TREE_ROOT.match(K + "snap_qwen_compute/qwen_compute_n43_s3/physical")
@@ -94,6 +96,9 @@ def test_snap_tree_roots():
     assert G.refuse(K + "snap_qwen_compute/qwen_compute_v2r10", protected=prot, ptext="", current={}, allow=set()).startswith("protected")
     assert G.refuse(K + "snap_qwen_compute", protected=prot, ptext="", current={}, allow=set()).startswith("protected")
     assert G.refuse(K + "snap_qwen_compute/qwen_compute_n43_s3/physical", protected=prot, ptext="", current={}, allow=set()).startswith("partial")
+    old = K + "snap_qwen_compute/qwen_compute_n43_s3"
+    (tmp_path / "kit_wave.txt").write_text(old + "\n")
+    assert G.refuse(old, protected=prot, ptext="", current={}, allow=set()).startswith("listed in protect.d/kit_wave.txt")
 
 
 def test_routed_unsigned_grace(tmp_path, monkeypatch):

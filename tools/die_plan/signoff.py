@@ -1436,10 +1436,12 @@ proc so_ckport_of {it} {
 }
 foreach c [all_clocks] { if {[llength [get_property $c sources]]} { set_clock_latency -source 0 $c } }
 set so_ck_err 0
+set so_ck_unclocked 0
 set so_cf [llength [info commands ot_cf_wire]]
 if {$so_cf} { catch {ot_cf_refresh} }
 dict for {i p} $so_regs {
   set cl [get_property $p clocks]
+  if {![llength $cl]} { incr so_ck_unclocked }
   if {[llength $cl] != 1} { incr so_ck_err; continue }
   set a ""
   if {$so_cf} { catch {set a [ot_cf_wire $p [lindex $cl 0]]} }
@@ -1460,6 +1462,7 @@ dict for {i p} $so_regs {
   }
 }
 so CK_ERRORS $so_ck_err
+so CK_UNCLOCKED $so_ck_unclocked
 so DONE 1
 exit
 """
@@ -2014,7 +2017,10 @@ def parse_session(text):
             continue
         if ln.startswith("SO_PATH_END"):
             if blk:
-                r["blocks"][blk] = "\n".join(buf)[-20000:]
+                # CHECK_SETUP is input to the coverage counters. Verbose endpoint lists can
+                # exceed the diagnostic tail limit and push all warning headers out of it.
+                body = "\n".join(buf)
+                r["blocks"][blk] = body if blk == "CHECK_SETUP" else body[-20000:]
             blk = None
             continue
         if blk is not None:
@@ -2235,7 +2241,7 @@ def check_setup_counts(text, ft_out=(), static_strap_endpoints=(), hard_signed=(
                     c["unconstrained"] -= len(hv)
                     c["hard_view_unconstrained"] = len(hv)
                     c["hard_view_instances"] = sorted({under_hard(x, hard_signed) for x in hv})
-        m = re.search(r"There (?:are|is) (\d+) register/latch pins? with no clock", ln)
+        m = re.search(r"There (?:are|is) (\d+) (?:register/latch pins? with no clock|unclocked register/latch pins?\b)", ln)
         if m:
             c["unclocked"] = int(m.group(1))
         m = re.search(r"There (?:are|is) (\d+) combinational loops?", ln)
@@ -2297,6 +2303,8 @@ def corner_result(parsed, hard_signed=()):
     if ftd:
         out["ft_die_timed"] = " ".join(ftd)
     out["ck_errors"] = _f(kv.get("CK_ERRORS"))
+    if "CK_UNCLOCKED" in kv:
+        out["ck_unclocked"] = _f(kv["CK_UNCLOCKED"])
     pg = (kv.get("PG") or "").split()
     out["pg_terms"] = _f(pg[0]) if pg else None
     out["pg_open"] = _f(pg[1]) if len(pg) > 1 else None
@@ -2779,6 +2787,43 @@ def stack13_keepout_check(kit, cfg, top, n=13):
     return dict(out, verdict="PASS", pg_stack_sites=int(said[-1][0]), evidence="2_4_floorplan_pdn.log")
 
 
+_UNRESOLVED_LAYER = "unresolved"
+
+
+def _kit_max_routing_layer(cfg):
+    """Resolve generated config.mk literals without executing the kit.
+
+    A later override can supersede the original export. Unsupported active
+    assignments must not silently leave an earlier ceiling in force.
+    """
+    layer, overridden, depth = None, False, 0
+    for line in re.sub(r"\\\r?\n", " ", cfg).splitlines():
+        line = line.partition("#")[0].strip()
+        if re.match(r"(?:ifeq|ifneq|ifdef|ifndef)\b", line):
+            depth += 1
+        elif line == "endif":
+            depth = max(0, depth - 1)
+        match = re.fullmatch(r"((?:(?:override|export|private)\s+)*)(?:(undefine|define)\s+)?MAX_ROUTING_LAYER\b(.*)", line)
+        if not match:
+            continue
+        modifiers, directive, rhs = match.groups()
+        override = "override" in modifiers.split()
+        if overridden and not override:
+            continue
+        rhs = rhs.strip()
+        if not directive and (not rhs or (rhs.startswith("?=") and layer is not None)):
+            continue
+        if depth:
+            return _UNRESOLVED_LAYER
+        if directive == "undefine":
+            layer, overridden = None, False
+            continue
+        literal = re.fullmatch(r"(?:\?|:{1,3})?=\s*(M[1-9]\d*)", rhs)
+        layer = literal[1] if literal and not directive else _UNRESOLVED_LAYER
+        overridden = override
+    return layer
+
+
 def m9_reservation_check(kit):
     """M9-RESERVE 12-07 (OWNER "1 yes": a block may use M9 over its own area once the die plan has first reserved the M9 tracks the die's
     power, clock and reset need there; COORD: tonight's M9 arms routed with zero M9 obstructions).  A kit whose config.mk routes up to M9
@@ -2788,12 +2833,14 @@ def m9_reservation_check(kit):
         cfg = (Path(kit) / "config.mk").read_text(errors="replace")
     except (OSError, TypeError):
         return dict(verdict="NA", reason="no kit config.mk")
-    top = re.findall(r"(?m)^export MAX_ROUTING_LAYER\s*=\s*(\S+)", cfg)
+    top = _kit_max_routing_layer(cfg)
+    if top == _UNRESOLVED_LAYER:
+        return dict(verdict="FAIL", reason="unresolved MAX_ROUTING_LAYER assignment in config.mk")
     for n in (13, 14):
-        if top and top[-1] in ("M8", "M9", "M10", "M11") and (Path(kit) / ("stack%d_kit.json" % n)).is_file():
-            return stack13_keepout_check(kit, cfg, top[-1], n)
-    if not top or top[-1] != "M9":
-        return dict(verdict="NA", max_routing_layer=top[-1] if top else None)
+        if top in ("M8", "M9", "M10", "M11") and (Path(kit) / ("stack%d_kit.json" % n)).is_file():
+            return stack13_keepout_check(kit, cfg, top, n)
+    if top != "M9":
+        return dict(verdict="NA", max_routing_layer=top)
     text = ""
     for f in sorted(Path(kit).glob("pdn*.tcl")) + sorted(Path(kit).glob("post_pdn*.tcl")):
         try:
@@ -2857,8 +2904,10 @@ def die_pad_rule(kit):
         cfg = (k / "config.mk").read_text(errors="replace")
     except (OSError, TypeError):
         return None
-    top = re.findall(r"(?m)^export MAX_ROUTING_LAYER\s*=\s*M(\d+)", cfg)
-    if not top or int(top[-1]) < 8:
+    top = _kit_max_routing_layer(cfg)
+    if top == _UNRESOLVED_LAYER:
+        return "enforce"
+    if not top or int(top[1:]) < 8:
         return None
     return "enforce" if any((k / f).is_file() for f in ("stack13_kit.json", "stack14_kit.json")) or die_spot_reserved(k) else "report"
 
@@ -3000,12 +3049,14 @@ def route_layer_check(kit, scan):
         cfg = (Path(kit) / "config.mk").read_text(errors="replace")
     except (OSError, TypeError):
         return dict(verdict="NA", reason="no kit config.mk")
-    top = re.findall(r"(?m)^(?:override\s+)?(?:export\s+)?MAX_ROUTING_LAYER\s*\??=\s*M(\d+)\s*$", cfg)
+    top = _kit_max_routing_layer(cfg)
+    if top == _UNRESOLVED_LAYER:
+        return dict(verdict="FAIL", reason="unresolved MAX_ROUTING_LAYER assignment in config.mk")
     used = (scan or {}).get("wire_layers")
     grt = grt_max_layer(kit)
     if not top or not (isinstance(used, dict) and used or grt):
         return dict(verdict="NA", reason="no MAX_ROUTING_LAYER, or neither a wire-layer census nor a global-route log")
-    top = int(top[-1])
+    top = int(top[1:])
     basis = None
     if head_block(kit, cfg) and top < HEAD_POLICY_TOP:
         top, basis = HEAD_POLICY_TOP, "HEAD policy M%d" % HEAD_POLICY_TOP        # policy-driven, scoped to HEAD blocks only

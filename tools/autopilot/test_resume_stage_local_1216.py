@@ -3,7 +3,9 @@
 kit_resume.auto_plan (before: "inputs newer than synth ... config.mk, no content baseline" = full re-run); any other config.mk edit still does.
 Kits are the real shape of test_kit_resume_auto.kit(): config.mk + hooks + stage results, with the gen-time .kw_inputs.json record.
     python3 -m pytest -q tools/autopilot/test_resume_stage_local_1216.py"""
+import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -11,6 +13,7 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit_resume as KR  # noqa: E402
+HERE_KR = Path(KR.__file__)
 import stage1_resume as S1  # noqa: E402
 from test_kit_resume_auto import T0, kit, put  # noqa: E402
 
@@ -119,6 +122,79 @@ def test_a_knob_line_with_anything_but_a_plain_integer_value_is_refused(tmp_path
     assert KR.auto_plan(str(k), "route") is None, line
 
 
+# ---- 12-17 follow-ups: CRLF, a knob comment ending in a backslash, comment lines above a knob, a stale baseline
+KNOB = "export OT_GRT_ABORT = 0\n"
+
+
+def test_crlf_backslash_continuation_is_refused_and_a_crlf_file_is_otherwise_accepted(tmp_path):
+    assert not _only_stage_local(tmp_path, "export PLACE_DENSITY = 0.4 \\\r\n", "export PLACE_DENSITY = 0.4 \\\r\n" + KNOB.replace("\n", "\r\n"), "crlf_cont")
+    assert not _only_stage_local(tmp_path, "export PLACE_DENSITY = 0.4 \\\r\n", "export PLACE_DENSITY = 0.4 \\\r\n# note\r\n" + KNOB.replace("\n", "\r\n"), "crlf_cont_comment")
+    assert _only_stage_local(tmp_path, "A = 1\r\nB = 2\r\n", "A = 1\r\nB = 2\r\n" + KNOB.replace("\n", "\r\n"), "crlf_ok")
+
+
+def test_a_knob_whose_own_comment_ends_in_a_backslash_is_not_stripped(tmp_path):
+    assert not _only_stage_local(tmp_path, "A = 1\n", "A = 1\nexport OT_GRT_ABORT = 0 # arm \\\nexport MAX_ROUTING_LAYER = M11\n", "bs_comment")
+    assert not _only_stage_local(tmp_path, "A = 1\n", "A = 1\nexport OT_GRT_ABORT = 0 # arm \\\r\nexport MAX_ROUTING_LAYER = M11\r\n", "bs_comment_crlf")
+    assert _only_stage_local(tmp_path, "A = 1\n", "A = 1\nexport OT_GRT_ABORT = 0   # arm, no backslash\n", "comment_ok")
+    # inserted before an existing line: make joins that line to the comment, so the baseline line B is swallowed although stripping the knob gives the baseline back
+    assert not _only_stage_local(tmp_path, "A = 1\nB = 2\n", "A = 1\nexport OT_GRT_ABORT = 0 # arm \\\nB = 2\n", "swallows_next")
+    assert not _only_stage_local(tmp_path, "A = 1\r\nB = 2\r\n", "A = 1\r\nexport OT_GRT_ABORT = 0 # arm \\\r\nB = 2\r\n", "swallows_next_crlf")
+
+
+def test_comment_and_blank_lines_directly_above_a_knob_are_stripped_with_it(tmp_path):
+    assert _only_stage_local(tmp_path, "A = 1\n", "A = 1\n# ARM-SETTING aborts off\n" + KNOB, "above")
+    assert _only_stage_local(tmp_path, "A = 1\n", "A = 1\n\n# ARM-SETTING\n# second line\n\n" + KNOB, "above_many")
+    assert _only_stage_local(tmp_path, "A = 1\n# kit note\n", "A = 1\n# kit note\n# ARM-SETTING\n" + KNOB, "baseline_comment_kept")
+    assert not _only_stage_local(tmp_path, "A = 1\n", "A = 1\n# ARM-SETTING \\\n" + KNOB, "comment_with_backslash_above")
+    assert not _only_stage_local(tmp_path, "A = 1\n", "A = 2\n# ARM-SETTING\n" + KNOB, "other_edit")
+    assert not _only_stage_local(tmp_path, "A = 1\n", "A = 1\n# ARM-SETTING\nexport OT_GRT_ABORT = 0\nB = 3\n", "edit_after")
+
+
+def edit_before_synth(k, text):
+    """the owning lane edits config.mk after gen with an OLD mtime (before synth ran): the gen-time record is stale"""
+    p = Path(k) / "config.mk"
+    p.write_text(text)
+    os.utime(p, (T0, T0))
+
+
+@pytest.mark.parametrize("append_text", ["# ARM-SETTING aborts off\nexport OT_GRT_ABORT = 0\n", "export OT_GRT_ABORT = 0  # ARM-SETTING aborts off\n"])
+def test_a_config_edited_before_synth_with_an_old_mtime_still_resumes_at_grt(tmp_path, append_text):
+    k = gen_kit(tmp_path)                                   # .kw_inputs.json = the gen-time sha
+    edit_before_synth(k, (Path(k) / "config.mk").read_text() + "export PLACE_DENSITY = 0.35\n")
+    assert KR.auto_plan(str(k), "route")["start"] == "grt"  # a plan before the append records the content baseline as it is now
+    append(k, append_text)
+    r = KR.auto_plan(str(k), "route")
+    assert r and r["start"] == "grt" and r["reused_steps"] == ["synth", "floorplan", "place", "cts"], r
+
+
+def test_the_stale_entry_is_replaced_but_only_for_an_input_not_newer_than_its_own_step(tmp_path):
+    k = gen_kit(tmp_path)
+    KR.auto_plan(str(k), "route")
+    gen_sha = json.loads((Path(k) / KR.INPUT_SHA_FILE).read_text())["config.mk"]
+    edit_before_synth(k, (Path(k) / "config.mk").read_text() + "export PLACE_DENSITY = 0.35\n")
+    KR.auto_plan(str(k), "route")
+    assert json.loads((Path(k) / KR.INPUT_SHA_FILE).read_text())["config.mk"] != gen_sha          # refreshed: the mtime is older than the end of synth
+    # an edit AFTER synth is not recorded as unchanged content: it must keep invalidating
+    k2 = gen_kit(tmp_path / "b")
+    KR.auto_plan(str(k2), "route")
+    old = json.loads((Path(k2) / KR.INPUT_SHA_FILE).read_text())["config.mk"]
+    append(k2, "export PLACE_DENSITY = 0.35\n", t=T0 + 250)
+    assert KR.auto_plan(str(k2), "route") is None
+    assert json.loads((Path(k2) / KR.INPUT_SHA_FILE).read_text())["config.mk"] == old
+
+
+def test_the_refusal_names_the_rebaseline_step_and_the_cli_records_without_planning(tmp_path):
+    k = gen_kit(tmp_path)
+    edit_before_synth(k, (Path(k) / "config.mk").read_text() + "export PLACE_DENSITY = 0.35\n")
+    (Path(k) / KR.INPUT_SHA_FILE).write_text(json.dumps({"config.mk": "0" * 64}))              # a stale baseline that the refresh did not get to correct
+    append(k, KNOB)
+    why = {}
+    assert KR.auto_plan(str(k), "route", why_out=why) is None
+    assert "kit_resume.py rebaseline KIT" in why["why"] and "BEFORE appending knob lines" in why["why"], why      # the refusal names the sanctioned re-baseline step
+    r = subprocess.run([sys.executable, "-I", str(HERE_KR), "rebaseline", str(k)], capture_output=True, text=True)
+    assert r.returncode == 0 and "KW_REBASELINE" in r.stderr and not (Path(k) / "resume.json").exists(), (r.stdout, r.stderr)
+
+
 def test_the_retired_ot_grt_stop_is_not_stage_local():
     assert "OT_GRT_STOP" not in KR.STAGE_LOCAL_GRT and "OT_GRT_STOP" not in KR.RUNNER_VARS
 
@@ -171,3 +247,22 @@ def test_the_content_baseline_of_an_earlier_plan_also_proves_the_rest_unchanged(
     append(k, "export OT_GRT_ABORT = 0\n")
     r = KR.auto_plan(str(k), "route")
     assert r and r["start"] == "grt", r
+
+
+def test_a_knob_inside_a_define_or_conditional_block_is_refused_but_one_after_it_is_not(tmp_path):
+    knob = "export OT_GRT_ABORT = 0\n"
+    d_old = "define MACRO\nbody\nendef\nA = 1\n"
+    assert not _only_stage_local(tmp_path, d_old, "define MACRO\nbody\n" + knob + "endef\nA = 1\n", "in_define")
+    assert _only_stage_local(tmp_path, d_old, d_old + knob, "after_define")
+    i_old = "ifeq ($(X),1)\nA = 1\nendif\nB = 2\n"
+    assert not _only_stage_local(tmp_path, i_old, "ifeq ($(X),1)\nA = 1\n" + knob + "endif\nB = 2\n", "in_ifeq")
+    assert _only_stage_local(tmp_path, i_old, i_old + knob, "after_ifeq")
+    for kw in ("ifneq ($(X),1)", "ifdef X", "ifndef X", "override define M", "export define M"):
+        old = kw + "\nA = 1\n" + ("endef\n" if "define" in kw else "endif\n")
+        assert not _only_stage_local(tmp_path, old, kw + "\n" + knob + "A = 1\n" + ("endef\n" if "define" in kw else "endif\n"), "in_" + kw.split()[0] + str(len(kw)))
+    # unbalanced file: a knob appended at the end is inside the still open block
+    assert not _only_stage_local(tmp_path, "ifeq ($(X),1)\nA = 1\n", "ifeq ($(X),1)\nA = 1\n" + knob, "open_block")
+    # nested: closed inner, open outer
+    assert not _only_stage_local(tmp_path, "ifdef A\nifdef B\nX = 1\nendif\n", "ifdef A\nifdef B\nX = 1\nendif\n" + knob, "nested")
+    # a comment that looks like a block opener is not one
+    assert _only_stage_local(tmp_path, "# ifeq (a,b)\nA = 1\n", "# ifeq (a,b)\nA = 1\n" + knob, "comment_opener")

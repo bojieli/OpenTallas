@@ -1082,6 +1082,14 @@ def container_mount_text(timeout=None):
 
 SEALED_MARKERS = (".fork.json", "sealed.json", "SHA256SUMS")      # a tree root (or any ancestor below the lane dir) holding one is a sealed source / reference tree
 RECENT_MIN = float(os.environ.get("OT_GUARD_RECENT_MIN", "15"))
+RECENT_CTIME = os.environ.get("OT_GUARD_RECENT_CTIME", "1") != "0"      # FLEET-FIX 12-17: the recent-write scan tests ctime as well as mtime
+# The copied-data window (a ctime move that is NOT a plain write: cp -p / cp -a / rsync -a / tar x / hard-link restore / chmod / rename, i.e. ctime more than
+# RECENT_CTIME_SKEW_S AHEAD of mtime) is wider than the mtime window: three hourly sweep cycles (PR-REVIEW-175 round 2).  A plain write moves ctime together with
+# mtime, so it is idle after RECENT_MIN as before.  Beyond the window only a lease / .ot-keep-until protects copied data.  OT_GUARD_RECENT_CTIME_MIN overrides;
+# never narrower than the mtime window.
+RECENT_CTIME_MIN = float(os.environ.get("OT_GUARD_RECENT_CTIME_MIN", "180"))
+RECENT_CTIME_SKEW_S = float(os.environ.get("OT_GUARD_RECENT_CTIME_SKEW_S", "60"))      # ctime this far ahead of mtime = not a plain write
+CLOCK = time.time        # the guard's "now"; a test seam (tests age fixtures by moving this, not by touching ctime, which os.utime cannot set back)
 
 
 SEALED_FILES = (
@@ -1162,8 +1170,15 @@ def run_find(args, cap, ev):
     return None, "%s; sudo -n find rc %s: %s; unreadable: %s" % (first, r2.returncode, (e2[0] if e2 else "no stderr")[:200], "; ".join(ev["sudo"][args[0]]))
 
 
+def recent_guard_mode():
+    """the recent-write rule as configured (recorded in every ot-sweep summary row): both times, or the former mtime-only rule"""
+    return "mtime+ctime" if RECENT_CTIME else "mtime-only"
+
+
 def recent_write_refusal(t, minutes=None, timeout=None):
-    """blind-spot insurance (not an age rule): a file under t written in the last 15 min means a job we mis-see is still writing; an idle dir passes after 15 min.
+    """blind-spot insurance (not an age rule): a file under t written in the last 15 min (mtime) means a job we mis-see is still writing; an idle dir passes after 15 min.
+    FLEET-FIX 12-17: a file whose ctime moved without a plain write (ctime more than 60 s ahead of mtime: copy, restore, link, chmod, rename) is refused for 180 min.
+    A plain write is NOT covered for 180 min: its ctime moves with its mtime.
     DELETE-SAFETY 12-06: the scan had a 60 s cap and a scan that hit it read as "idle", so exactly the large trees (the ones a loaded host cannot walk in 60 s)
     lost this check.  Now the cap is OT_GUARD_RECENT_SCAN_S (900 s; the delete walks the same tree anyway) and a scan that does not finish REFUSES this pass.
     DISK-EPYC10 12-16: the same single walk also lists every .ot-keep-until below t; a valid one (same cap and floor as keep_marker_refusal) refuses t.
@@ -1182,7 +1197,19 @@ def recent_write_refusal(t, minutes=None, timeout=None):
     if want_marks:
         args += ["(", "-name", KEEP_MARK, "-type", "f", "-printf", "K%p\\0", ")"]
     if mins > 0:
-        args += ([","] if want_marks else []) + ["(", "-mmin", "-%g" % mins, "-printf", "R%p\\0", "-quit", ")"]
+        # FLEET-FIX 12-17 (SIGN-QC-HEAD-R2 handoff_stage2_freeze / mdrc_i12 deleted by ot-sweep 05:08Z): mtime alone is blind to data that was COPIED or
+        # RESTORED with its original mtimes (cp -p, rsync -a, tar x, hard-link restores): nothing "written in the last 15 min" by mtime, yet the copy is
+        # brand new.  ctime moves on every copy, link creation, chmod and rename and cannot be set by the copier.  But a plain write moves ctime WITH mtime,
+        # so "ctime in the last 180 min" alone would refuse every write for 180 min (measured +5/+20/+60/+170 refused: PR-REVIEW-175 round 2).  The rule is:
+        #   R  mtime within `mins`                                                 (a job we mis-see is still writing; idle after 15 min)
+        #   C  ctime within the copy window AND ctime more than RECENT_CTIME_SKEW_S ahead of mtime   (the copy / restore / link / chmod / rename class)
+        # find lists the ctime-fresh candidates with both times; the skew test is made here (find cannot compare a file's two times).
+        # OT_GUARD_RECENT_CTIME=0 restores the mtime-only test (tests, emergencies).
+        now_c = int(CLOCK())
+        expr = ["(", "-newermt", "@%d" % (now_c - int(mins * 60)), "-printf", "R%p\\0", "-quit", ")"]
+        if RECENT_CTIME:
+            expr += ["-o", "(", "-newerct", "@%d" % (now_c - int(max(mins, RECENT_CTIME_MIN) * 60)), "-printf", "C%T@ %C@ %p\\0", ")"]
+        args += ([","] if want_marks else []) + ["("] + expr + [")"]
     r, err = run_find(args, cap, ev)
     if err:
         ev["secs"] = round(time.time() - t0, 1)
@@ -1192,10 +1219,17 @@ def recent_write_refusal(t, minutes=None, timeout=None):
                 return "keep-marker scan did not finish in %g s: cannot tell whether a %s below holds it (retried next pass)" % (cap, KEEP_MARK)
             return "recent-write scan did not finish in %g s: cannot tell whether a job still writes here (retried next pass)" % cap
         return "%s could not read the whole tree (%s): cannot tell whether a job still writes here" % (what, err)
-    hit, now = "", time.time()
+    hit, now, copied = "", time.time(), ""
     for rec in r.stdout.split("\0"):
         if rec.startswith("R") and not hit:
             hit = rec[1:]
+        elif rec.startswith("C") and not copied:
+            try:
+                mt, ct, path = rec[1:].split(" ", 2)
+                if float(ct) - float(mt) > RECENT_CTIME_SKEW_S:
+                    copied = "%s (ctime %.0f s ahead of mtime)" % (path, float(ct) - float(mt))
+            except ValueError:
+                pass
         elif rec.startswith("K"):
             d = os.path.dirname(rec[1:])
             if d.rstrip("/") == t.rstrip("/") or is_lane_root(d):
@@ -1205,9 +1239,11 @@ def recent_write_refusal(t, minutes=None, timeout=None):
             if km:
                 ev.update(result="keep-marker", secs=round(time.time() - t0, 1))
                 return km
-    ev.update(result="hit" if hit else "none", secs=round(time.time() - t0, 1))
+    ev.update(result="hit" if (hit or copied) else "none", secs=round(time.time() - t0, 1))
     if hit and mins > 0:
         return "written in the last %g min: %s" % (mins, hit[:200])
+    if copied and mins > 0:
+        return "copied, restored or relinked in the last %g min (ctime ahead of mtime: cp -a / rsync -a / tar x / link / chmod / rename): %s" % (max(mins, RECENT_CTIME_MIN), copied[:200])
     return None
 
 
@@ -1601,14 +1637,27 @@ def live_export(proc="/proc"):
     return sorted(out)
 
 
+_LEGACY_SAID = []
+
+
 def refuse(target, protected=None, ptext=None, why_list=None, current=None, allow=None, trimmed_dirs=None):
     """OWNER 12-06 (COORD relay, hosts being terminated): NO hold-back rule.  Only (a) a symlink / alias, (b) a path too shallow to be a job folder and
     (c) a path a RUNNING process or container uses (cwd, open file, command line, docker mount) is refused.  Listings, protect.d, leases, .keep,
     ages, signed-unexported, ancestor protects: all gone.  Exceptions kept since: sealed trees, the bounded .ot-keep-until marker (R34-1209; since
     DISK-EPYC10 12-16 on the target; an EXPLICIT one (lane / COORD text, not a keep_renew auto marker) also on any dir above it strictly below the lane
     dir, or any dir below a dir target; 48 h cap, 20 GB floor; a lane dir's own
-    marker only makes ot_sweep skip the lane), counted DBs, spool, and the kit around the target (KIT-SCOPE 12-17: a live or 48 h-recent kit protects every part of it).  OT_GUARD_LEGACY=1 restores the old rule set (tests of those rules only)."""
+    marker only makes ot_sweep skip the lane), counted DBs, spool, and the kit around the target (KIT-SCOPE 12-17: a live or 48 h-recent kit protects every part of it).  OT_GUARD_LEGACY=1 restores the old rule set (tests of those rules only)
+    EXCEPT the counted-db rule (ARCHIVED-BYTES 12-16, COORD): legacy mode runs counted_db_refusal first, against the same verified-bytes list, and
+    says so on stderr and in alerts.log whenever it refuses."""
     if os.environ.get("OT_GUARD_LEGACY") == "1":
+        if not _LEGACY_SAID:
+            _LEGACY_SAID.append(1)
+            sys.stderr.write("ot_delete_guard: OT_GUARD_LEGACY=1 is set: legacy rule set active (the counted-db rule still applies)\n")
+        cd_ = counted_db_refusal(os.path.abspath(target))           # the path itself (canon() may name a scratch root this host does not have)
+        if cd_:
+            sys.stderr.write("ot_delete_guard: OT_GUARD_LEGACY=1 is set (legacy rule set active); the counted-db rule still applies: %s\n" % cd_)
+            guard_alert("OT_GUARD_LEGACY=1 active; counted-db rule enforced: " + cd_)
+            return cd_
         return refuse_legacy(target, protected, ptext, why_list, current, allow, trimmed_dirs)
     EVID.clear()
     why = _refuse_running_only(target, ptext)
@@ -1773,13 +1822,21 @@ def stat_isreg(mode):
 
 
 # FLEET 12-11 (COORD, after the kit_start_b / sweep audit: an evidence tarball never holds the routed DB, so a tree delete is irreversible): a tree that
-# holds the routed database of a COUNTED unit (STAGE1-TALLY.tsv stage1=yes, odb_sha256) is refused until that sha is archived (exported_records.txt = the
-# INDEX / AGIdock sha list).  counted_dbs.txt is built on the hub by counted_dbs.py and pushed with the other guard lists; its header says whether the rule is
-# on ("# enabled 1"): the header value is informational, the rule always refuses.  A MISSING or UNPARSEABLE list / INDEX fails CLOSED (any *.odb is refused, with
-# an alert); a STALE but parseable one is still used (only matching shas are refused: the counted set only grows and the archive index only gains shas, so a
-# stale pair can only over-refuse) with an alert once it is older than LIST_WARN_AGE_H.  A pending sha is only searched for in files named *.odb (>= 1 MiB),
+# holds the routed database of a COUNTED unit (STAGE1-TALLY.tsv stage1=yes, odb_sha256) is refused until that sha is archived.
+# ARCHIVED-BYTES 12-16 (COORD ruling): "archived" means VERIFIED BYTES, read from archived_dbs.txt, never from exported_records.txt.  exported_records.txt
+# listed every INDEX ODB sha, and 674 of the 905 counted shas rested only on RTX-FULL-AGI-META rows whose rtx-pro 6_final.odb no longer exists anywhere:
+# the guard released them as "archived".  archived_dbs.txt is written by the hub drain (auto_export.write_guard_archived): one row per INDEX file whose
+# bytes were seen (exists, INDEX size, INDEX sha256) on AGIdock or reported by rtx-pro, under a '# archived-bytes-verified <epoch>' header.  A list
+# without that header (legacy '# built', '# archived-bytes-UNVERIFIED' when a source was unreachable), unparseable, missing or older than
+# ARCHIVED_MAX_AGE_H releases NOTHING: every counted sha is refused, with an alert (archive bytes can vanish, so an old verification is not reused).
+# counted_dbs.txt is built on the hub by counted_dbs.py and pushed with the other guard lists; its header says whether the rule is on ("# enabled 1"): the
+# header value is informational, the rule always refuses.  A MISSING or UNPARSEABLE counted list fails CLOSED (any *.odb is refused, with an alert); a STALE
+# but parseable one is still used (the counted set only grows, so it can only under-list new units) with an alert once it is older than LIST_WARN_AGE_H.  A pending sha is only searched for in files named *.odb (>= 1 MiB),
 # hashed once per (path, size, mtime).
 COUNTED_LIST = os.path.expanduser("~/.local/state/ot-delete-guard/counted_dbs.txt")
+ARCHIVED_LIST = os.path.expanduser("~/.local/state/ot-delete-guard/archived_dbs.txt")
+ARCHIVED_MAX_AGE_H = float(os.environ.get("OT_GUARD_ARCHIVED_MAX_AGE_H", "12"))   # older verified list: releases nothing (bytes may have gone since)
+ARCHIVED_SOURCES = ("agidock", "rtx-pro")
 LIST_WARN_AGE_H = float(os.environ.get("OT_GUARD_LIST_WARN_AGE_H", "12"))      # either list older than this: alert (the list is still used)
 GUARD_ALERTS = os.path.expanduser("~/.local/state/ot-delete-guard/alerts.log")
 ODB_SHA_CACHE = os.path.expanduser("~/.local/state/ot-delete-guard/odb_sha_cache.json")
@@ -1827,16 +1884,31 @@ def load_counted(path=None, now=None):
         return None, "counted_dbs.txt unreadable: %s" % e.strerror, None
 
 
-def _load_exported_any(path=None):
-    """-> (set of exported sha256, built_epoch) of the archive index whatever its age, or (None, None) when missing / unreadable / no header"""
+def load_archived(path=None, now=None):
+    """-> (set of sha256 whose archive bytes were verified, None) or (None, reason) when the list cannot be trusted: missing, unreadable, without the
+    '# archived-bytes-verified <epoch>' header (a legacy '# built' list or an '# archived-bytes-UNVERIFIED' one), dated in the future or older than
+    ARCHIVED_MAX_AGE_H.  Rows: <sha256>\t<agidock|rtx-pro>\t<path>\t<size>\t<seen epoch>; a row seen more than ARCHIVED_MAX_AGE_H ago (or in the future) and any malformed row are ignored."""
+    now = time.time() if now is None else now
     try:
-        with open(path or EXPORTED_LIST) as f:
-            m = re.match(r"# built (\d+)", f.readline())
+        with open(path or ARCHIVED_LIST) as f:
+            head = f.readline().rstrip("\n")
+            m = re.match(r"# archived-bytes-verified (\d+)(\s|$)", head)
             if not m:
-                return None, None
-            return {ln.split("\t")[0].strip() for ln in f if re.match(r"[0-9a-f]{64}", ln)}, int(m.group(1))
-    except OSError:
-        return None, None
+                return None, "archived_dbs.txt is not a verified list (header %r)" % head[:120]
+            built = int(m.group(1))
+            if built > now + 600:
+                return None, "archived_dbs.txt is dated in the future (%d)" % built
+            if now - built > ARCHIVED_MAX_AGE_H * 3600:
+                return None, "archived_dbs.txt is %.1f h old (> %g h)" % ((now - built) / 3600, ARCHIVED_MAX_AGE_H)
+            out = set()
+            for ln in f:
+                a = ln.rstrip("\n").split("\t")
+                if len(a) == 5 and re.fullmatch(r"[0-9a-f]{64}", a[0]) and a[1] in ARCHIVED_SOURCES and a[2].startswith("/") and a[3].isdigit() \
+                        and a[4].isdigit() and -600 <= now - int(a[4]) <= ARCHIVED_MAX_AGE_H * 3600:     # each row's own seen epoch: an old row never releases
+                    out.add(a[0])
+            return out, None
+    except (OSError, UnicodeDecodeError) as e:
+        return None, "archived_dbs.txt unreadable: %s" % (getattr(e, "strerror", None) or e)
 
 
 COUNTED_HASH_MAX_BYTES = int(float(os.environ.get("OT_GUARD_COUNTED_HASH_MAX_GB", "64")) * (1 << 30))   # uncached bytes one delete may hash
@@ -1887,17 +1959,21 @@ def _save_sha_cache(cp, cache):
         pass
 
 
-def warm_odb_cache(roots, cache_path=None):
-    """hash every *.odb under roots into the sha cache so a delete never has to hash on demand; -> number of newly hashed files"""
+def warm_odb_cache(roots, cache_path=None, budget_s=None):
+    """hash every *.odb under roots into the sha cache so a delete never has to hash on demand; -> number of newly hashed files.  budget_s (cron use,
+    ARCHIVED-BYTES 12-16: fewer counted shas are released now, so more deletes need the hash): no new file is started after budget_s seconds and the
+    cache is saved every 20 new hashes, so a bounded run resumes where the last one stopped."""
     cp = cache_path or ODB_SHA_CACHE
     try:
         cache = json.load(open(cp))
     except (OSError, ValueError):
         cache = {}
-    n = 0
+    n, t0 = 0, time.time()
     for r in roots:
         for f, p, st in _odb_files(r):
             if st is None or st.st_size < (1 << 20):
+                continue
+            if budget_s is not None and time.time() - t0 > budget_s and "%s|%d|%d" % (p, st.st_size, st.st_mtime_ns) not in cache:
                 continue
             k = len(cache)
             try:
@@ -1905,16 +1981,19 @@ def warm_odb_cache(roots, cache_path=None):
             except OSError:
                 continue
             n += len(cache) - k
+            if len(cache) != k and n % 20 == 0:
+                _save_sha_cache(cp, cache)
     _save_sha_cache(cp, cache)
     return n
 
 
-def counted_db_refusal(t, counted=None, exported=None, cache_path=None, alert_path=None):
-    """-> reason when t (a tree, or a single file) holds a *.odb that must not be deleted: its sha256 is a counted unit's database that is NOT in the archive
-    index (exported_records.txt).  BLOCKING and FAIL-CLOSED: a missing / unparseable counted list or archive index refuses any *.odb (a stale parseable one is used, with an
-    alert past LIST_WARN_AGE_H), a file that cannot
-    be read or hashed within the per-delete byte bound (warm the cache: counted_dbs.py --warm) is refused, the list header's off / warn values (0, 2) no
-    longer weaken the rule, and there is no environment override: the only release is the same sha in the archive index."""
+def counted_db_refusal(t, counted=None, archived=None, cache_path=None, alert_path=None):
+    """-> reason when t (a tree, or a single file) holds a *.odb that must not be deleted: its sha256 is a counted unit's database whose archive bytes are
+    not VERIFIED (archived_dbs.txt, ARCHIVED-BYTES 12-16).  BLOCKING and FAIL-CLOSED: a missing / unparseable counted list refuses any *.odb (a stale
+    parseable one is used, with an alert past LIST_WARN_AGE_H); an archived list that cannot be trusted (load_archived) releases nothing, so every counted
+    database is refused, with an alert; a file that cannot be read or hashed within the per-delete byte bound (warm the cache: counted_dbs.py --warm) is
+    refused; the counted list header's off / warn values (0, 2) no longer weaken the rule, and there is no environment override: the only release is the
+    same sha in a trusted archived_dbs.txt."""
     if not os.path.lexists(t) or os.path.islink(t):
         return None
     files = list(_odb_files(t))
@@ -1930,14 +2009,13 @@ def counted_db_refusal(t, counted=None, exported=None, cache_path=None, alert_pa
         counted = c
         if now - built > LIST_WARN_AGE_H * 3600:
             guard_alert("counted-db guard: counted_dbs.txt is %.1f h old (> %g h); still used, matching shas refused" % ((now - built) / 3600, LIST_WARN_AGE_H), alert_path)
-    if exported is None:
-        exported, built = _load_exported_any()
-        if exported is None:
-            guard_alert("counted-db guard FAIL-CLOSED: exported_records.txt missing or unparseable (archive index unreadable)", alert_path)
-            return "counted-db guard cannot read the archive index (exported_records.txt missing or unparseable): %s is refused (fail closed)" % first[1]
-        if now - built > LIST_WARN_AGE_H * 3600:
-            guard_alert("counted-db guard: exported_records.txt is %.1f h old (> %g h); still used, unarchived counted shas refused" % ((now - built) / 3600, LIST_WARN_AGE_H), alert_path)
-    pending = {s_: u for s_, u in counted.items() if s_ not in exported}
+    untrusted = ""
+    if archived is None:
+        archived, why = load_archived(now=now)
+        if archived is None:
+            guard_alert("counted-db guard FAIL-CLOSED: %s; no counted database is released" % why, alert_path)
+            archived, untrusted = set(), "; archive list untrusted, nothing released: " + why
+    pending = {s_: u for s_, u in counted.items() if s_ not in archived}
     if not pending:
         return None
     cp = cache_path or ODB_SHA_CACHE
@@ -1967,7 +2045,7 @@ def counted_db_refusal(t, counted=None, exported=None, cache_path=None, alert_pa
             hit = "counted-db guard cannot read database %s (fail closed): %s" % (f, p)
             break
         if sh in pending:
-            hit = "counted unit %s database %s (sha256 %s) is not archived (not in exported_records.txt): %s" % (pending[sh] or "?", f, sh[:12], p)
+            hit = "counted unit %s database %s (sha256 %s) is not archived (no verified archive copy in archived_dbs.txt%s): %s" % (pending[sh] or "?", f, sh[:12], untrusted, p)
             break
     if len(cache) != before:
         _save_sha_cache(cp, cache)

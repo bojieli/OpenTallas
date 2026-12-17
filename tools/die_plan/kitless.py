@@ -9,7 +9,7 @@ database.  When the kit is gone, this module rebuilds the minimum of it from wha
   kit/sdc_lint.json       a donor's file when one survives; else written from the archived signoff.json (insertion bound, clock ports,
                           inputs, outputs, policy uncertainty) -- the same context the original kit carried
   kit/config.mk           PLATFORM / DESIGN_NAME and TC_LIB_FILES / BC_LIB_FILES naming the child macro libraries the archived record
-                          was timed with (macro_libs of corners tt / ff), as retime_parent_v2.py wrote them
+                          was timed with (macro_libs of corners tt / ff), plus the ASAP7 threshold families in the routed database
   kit/macros/             the child .lib / .lef files found by name under --macro-root directories
   kit/face_guard.json, land_slots.json, pins.json, straps.json ...   copied from the donors when present
   kit/record.json         {"drc": N} the DRC count of the archived record (route metrics are gone), source named
@@ -42,12 +42,60 @@ class KitlessError(Exception):
     pass
 
 
-def sha256_file(path, block=8 << 20):
+def sha256_file(path, block=8 << 20, vt_tags=None):
+    """Optionally detect loaded ASAP7 master families during the existing ODB hash pass.
+    OpenDB serializes master names, including unused masters. This is a conservative
+    library selection, not an instance census. Keep overlap for split names."""
+    tags = {b"_ASAP7_75t_L": "LVT", b"_ASAP7_75t_SL": "SLVT"}
+    overlap = max(map(len, tags)) - 1
+    tail = b""
     h = hashlib.sha256()
     with open(path, "rb") as f:
         for data in iter(lambda: f.read(block), b""):
             h.update(data)
+            if vt_tags is not None and tags:
+                boundary = tail + data[:overlap]
+                for marker in list(tags):
+                    if marker in data or marker in boundary:
+                        vt_tags.add(tags.pop(marker))
+                tail = (tail + data[-overlap:])[-overlap:]
     return h.hexdigest()
+
+
+def timing_vts(tags):
+    # The project supports lvt and lvt+slvt. Include LVT for an SLVT-only master table too.
+    return ("LVT", "SLVT") if "SLVT" in tags else ("LVT",) if "LVT" in tags else ()
+
+
+def timing_vt_config(out, vts):
+    """Match gen_phys nominal clock loads and multi-VT library selection for a swept kit."""
+    if not vts:
+        return ""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import multivt
+    import nomcap
+    lines = nomcap.config_mk_lines() if nomcap.enabled() else []
+    lines += multivt.stage(out, vts)
+    return "\n".join(lines) + "\n"
+
+
+def cached_kit(path, sha):
+    """A pre-fix kitless configuration can silently time mixed-VT logic as black boxes."""
+    tags = set()
+    try:
+        made = json.loads(Path(path).read_text())
+        src = made["sources"]
+        if src.get("odb_sha256") != sha:
+            raise KitlessError("cached kitless database differs from requested SHA, use a fresh --out")
+        # The private database can be a hard link. Verify the current bytes even for a new receipt.
+        actual = sha256_file(Path(made["base"]) / "6_final.odb", vt_tags=tags)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        raise KitlessError("unreadable kitless cache %s: %s" % (path, exc)) from exc
+    if actual != sha:
+        raise KitlessError("cached kitless database bytes differ from requested SHA, use a fresh --out")
+    if tags and src.get("timing_vts") != ["RVT", *timing_vts(tags)]:
+        raise KitlessError("cached kitless views do not cover mixed VT masters, use a fresh --out")
+    return made
 
 
 def link_or_copy(src, dst):
@@ -321,7 +369,8 @@ def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), s
     odb, out = Path(odb), Path(out)
     if not odb.is_file():
         raise KitlessError("routed database missing: %s" % odb)
-    got = sha256_file(odb)
+    vt_tags = set()
+    got = sha256_file(odb, vt_tags=vt_tags)
     if got != sha:
         raise KitlessError("database sha256 %s is not the requested %s" % (got, sha))
     rec, recdir = (record, None) if record else find_record(unit, sha, export_roots)
@@ -422,6 +471,10 @@ def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), s
     if missing:        # --no-sdc: no timing is run from this kit (eco_reroute reads libs only with an SDC): the gap is recorded, not fatal
         src["missing_macro_libs"] = sorted(missing)
     cfg_text = config_mk(design, libs)
+    if not no_sdc:
+        vts = timing_vts(vt_tags)
+        cfg_text += timing_vt_config(out, vts)
+        src["timing_vts"] = ["RVT", *vts]
     if (no_sdc if stack13_cfg is None else stack13_cfg):
         cfg_text += stack13_config(out)          # the 13-layer routing/RC environment of a real stack13 kit (eco_reroute without MAX_ROUTING_LAYER routes to M7 and dies)
         src["stack13_config"] = "MIN/MAX_ROUTING_LAYER M2/M9, setRC_rcx.tcl, stack13.rcx.rules, OT_DRT_TOP_WRONGWAY=1"

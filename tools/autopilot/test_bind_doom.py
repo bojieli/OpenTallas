@@ -1,5 +1,6 @@
 """BIND-DOOM-1122 (FABLE-FLOW-0350 B1): live binds are re-checked with rt/current plan_gate_pre; a TAPNAME / EMITNAME FAIL posts once."""
 import json
+import pytest
 import subprocess
 import sys
 from pathlib import Path
@@ -137,3 +138,40 @@ def test_no_sweep_from_tests_or_a_non_hub_dir(tmp_path):
     a = B.single_flight(str(tmp_path / "l"))
     assert a is not None and B.single_flight(str(tmp_path / "l")) is None
     a.close()
+
+
+@pytest.mark.parametrize("shared", [True, False])
+def test_one_bounded_check_per_repo_and_plan_path(tmp_path, shared):
+    import os
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    rt = tmp_path / "rt"
+    dp = rt / "tools" / "die_plan"
+    dp.mkdir(parents=True)
+    fake = dp / "bind.py"
+    fake.write_text("import time; time.sleep(60)")
+    (dp / "plan_gate_pre.py").write_text(
+        "import os, sys\n"
+        f"with open({str(tmp_path / 'checks')!r}, 'a') as f:\n"
+        "    print(sys.argv[sys.argv.index('--tree') + 1], os.getenv('OT_RESET_POOL_J'), sys.argv[sys.argv.index('--plan') + 1], file=f)\n"
+        "print('PLAN-GATE-PRE PASS')\n")
+    workers = []
+    try:
+        for wd in (repo, tmp_path):
+            (wd / "p.json").write_text("{}")
+            plan = str(repo / "p.json") if shared else "p.json"
+            workers.append(subprocess.Popen([sys.executable, "-I", str(fake), "bind", plan, "--out", "o"],
+                                            cwd=wd, env=dict(os.environ, OT_REPO_ROOT=str(repo))))
+        arg = json.dumps(dict(rt=str(rt), classes=B.ONLY, all_classes=B.ALL_CLASSES, skip=[], timeout=30, par=4))
+        data = json.loads(subprocess.check_output([sys.executable, "-I", "-c", B.REMOTE, arg],
+                                                env=dict(os.environ, OT_RESET_POOL_J="64"), timeout=60))
+        ours = [b for b in data["binds"] if b["pid"] in {w.pid for w in workers}]
+        expected = [str(repo / "p.json")] if shared else [str(wd / "p.json") for wd in (repo, tmp_path)]
+        assert len(ours) == 2 and {b["plan"] for b in ours} == set(expected)
+        assert all(b["rc"] == 0 for b in ours)
+        checks = (tmp_path / "checks").read_text().splitlines()
+        assert sorted(s for s in checks if s.startswith(str(tmp_path))) == sorted(f"{repo} 2 {p}" for p in expected)
+    finally:
+        for w in workers:
+            w.kill()
+            w.wait()

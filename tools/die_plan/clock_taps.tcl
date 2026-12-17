@@ -1268,7 +1268,9 @@ if {[llength [info commands ::ot_tap_assign::checkpoint]]} { ::ot_tap_assign::ch
 # would pass the cap), and every other sink on a pin-face port moves to its nearest ordinary tap, so the pin-face trees carry
 # boundary registers only (light, shallow trees near the bound insertion; pinreg_pad.tcl can then pad, never trim).
 if {[llength $ct_taps] >= 2 && [info exists ::env(OT_PINREG_TAPS)] && [string trim $::env(OT_PINREG_TAPS)] ne ""} {
-  set ct_prre [expr {[info exists ::env(OT_PINREG_TAP_RE)] && $::env(OT_PINREG_TAP_RE) ne "" ? $::env(OT_PINREG_TAP_RE) : {(?:^|[/.])(u_b(?:in|out)_[A-Za-z0-9_]+)[/.](?:q\[([0-9]+)\])?}}]
+  # OpenDB may return q\[bit\] or q[bit]. Missing the index folds a whole
+  # boundary bus into its scalar control group and defeats OT_PINREG_CHUNK.
+  set ct_prre [expr {[info exists ::env(OT_PINREG_TAP_RE)] && $::env(OT_PINREG_TAP_RE) ne "" ? $::env(OT_PINREG_TAP_RE) : {(?:^|[/.])(u_b(?:in|out)_[A-Za-z0-9_]+)[/.](?:q\\?\[([0-9]+)\\?\])?}}]
   set ct_prch [expr {[info exists ::env(OT_PINREG_CHUNK)] ? int($::env(OT_PINREG_CHUNK)) : 32}]
   if {$ct_prch < 1} {error "OT_PINREG_CHUNK must be >= 1"}
   set ct_prp {}; set ct_pro {}

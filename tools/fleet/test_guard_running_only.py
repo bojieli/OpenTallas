@@ -24,6 +24,13 @@ def _old(path):
     os.utime(path, (1, 1))
 
 
+def _later(monkeypatch, days=2):
+    """os.utime ages the mtime but its own call moves the ctime to now, and the recent-write guard tests ctime too (FLEET-FIX 12-17): the fixture is idle
+    only if the guard's clock has moved on.  Move the guard's clock (the G.CLOCK seam), never the guard's rule."""
+    import time
+    monkeypatch.setattr(G, "CLOCK", lambda: time.time() + days * 86400)
+
+
 def test_idle_dirs_with_every_old_keep_marker_are_allowed(monkeypatch, tmp_path):
     _env(monkeypatch)
     d = _dir(tmp_path)
@@ -70,6 +77,7 @@ def test_recent_write_and_sealed_markers(monkeypatch, tmp_path):
     (d / "log").write_text("x")
     assert "written in the last" in G.refuse(str(d), ptext="")           # fresh file: a job we mis-see
     _old(d)
+    _later(monkeypatch)
     assert G.refuse(str(d), ptext="") is None                            # idle after 15 min
     (tmp_path / "a" / "b" / "kit-wave" / "s81").joinpath(".fork.json").write_text("{}")
     _old(tmp_path / "a")

@@ -2698,3 +2698,19 @@ def test_archive_consumes_resolved_variant_for_export_and_provenance(monkeypatch
     ap.archive({}, job)
     assert recorded == variants
     assert job["archive"].endswith(":" + variants[0])
+
+
+def test_probe_classify_preserves_missing_clocks(tmp_path):
+    import subprocess
+    import autopilot as ap
+
+    out = tmp_path / "signoff"
+    out.mkdir()
+    corners = {"tt": {"check_setup": {"unclocked": 731, "loops": 0}},
+               "ff": {"done": True, "ck_unclocked": 731, "check_setup": {"unclocked": 0}}}
+    (out / "signoff.json").write_text(json.dumps({"corners": corners}))
+    result = subprocess.run([sys.executable, "-I", "-c", ap.PROBE_CLASSIFY, json.dumps({"kit": str(tmp_path)})],
+                            capture_output=True, text=True, check=True)
+    summary = json.loads(result.stdout.split("AP_JSON ")[-1])["signoff"]
+    assert summary["corners"]["tt"]["check_setup"]["unclocked"] == 731
+    assert summary["corners"]["ff"]["ck_unclocked"] == summary["ff_census"]["ck_unclocked"] == 731

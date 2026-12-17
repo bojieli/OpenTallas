@@ -1,0 +1,489 @@
+"""ADV-STN-SRC-HOP: first-station hop measured from the SEATED source register, per source; zero / missing station legs (KV-PV-REBUILD, COORD 12-17).
+
+Fixtures (fixtures/stn_src_hop/) are cut from the real KV inputs, keys and values unchanged:
+  v6e_plan.json / kv3_pv_v6e_part.sv  kv3_pv_v6e (TT -962 ps) from plan_P11_c5_v6 + its bound RTL: the IST row of bus o_astk_E..._p_2
+      (from_um (1687.5, 0), stations (1501.2,170.6) (1125.9,189.0) (750.6,170.6) (375.3,170.6)), the 257 relay_sites seats of the source register
+      u_bin_i_astk_E... (mean (485,1451)) and the three real source registers + the shared u_ist_..._p_2_0 concat.  The plan has NO relay_sites seat
+      for u_bin_i_vport_E/W_N_vo_d2: their MEASURED routed-db means ((702,116) and (1492,78), COORD brief) enter as seats=, as the kit side does.
+  v5n_plan.json  kv3_pv_v5n (TT -1,582 ps): the IST row of the 12-bit receiver leg i_vport_E_N_vo_d3_p (note 'routed 1149 um ... 0 register stage(s)
+      credited', widened to 1151.111 um with 3 regs) and the 652-bit bus o_vport_E_N_vo_d3 it feeds, lane L2776.
+"""
+import copy
+import json
+import os
+import sys
+import types
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import adv_stn_src_hop as S  # noqa: E402
+import plan_advisory as PA  # noqa: E402
+
+FX = Path(__file__).resolve().parent / "fixtures" / "stn_src_hop"
+AST = "i_astk_E__u_strip_g_er_chain_u_er_g_owner_N__u_owner_response_data"
+CONN = "bus:o_" + AST[2:] + "_p_2"
+TYPE = "kv3_pv_v6e"
+MEASURED = {TYPE: {"u_bin_i_vport_E_N_vo_d2": [702.0, 116.0], "u_bin_i_vport_W_N_vo_d2": [1492.0, 78.0]}}   # routed-db means, COORD brief
+
+
+def _plan(**over):
+    fx = json.loads((FX / "v6e_plan.json").read_text())
+    t = {"outline_um": fx["outline_um"], "hard": False, "module": "kv3_pv_v6e_part", "internal_stations": fx["internal_stations"],
+         "relay_sites": fx["relay_sites"], "buses": fx["buses"]}
+    t.update(over)
+    return {"die": {"name": "kv"}, "partitions": [{"type": TYPE}], "partition_types": {TYPE: t}}
+
+
+def _bind_out(tmp, under_tree=False, sv=None, with_sv=True):
+    out = (tmp / "physical" / "die_plan" / "kv" / "plan_of_record" / "native_bind" / "out") if under_tree else (tmp / "bind_out")
+    (out / "rtl").mkdir(parents=True)
+    (out / "bind_report.json").write_text(json.dumps({"die": "kv", "types": {TYPE: {"module": "kv3_pv_v6e_part"}}}))
+    if with_sv:
+        (out / "rtl" / "kv3_pv_v6e_part.sv").write_text(sv if sv is not None else (FX / "kv3_pv_v6e_part.sv").read_text())
+    return str(out)
+
+
+def _by_src(rows, station=None):
+    return {r["src"]: r for r in rows if r["kind"] == "SRC-HOP" and (station is None or r["station"].endswith(station))}
+
+
+SRCSEG = [("i_astk", 767, 640, AST, 127), ("i_astk", 639, 512, AST, 255), ("vE", 511, 384, "i_vport_E_N_vo_d2", 127),
+          ("vE", 383, 256, "i_vport_E_N_vo_d2", 255), ("vW", 255, 128, "i_vport_W_N_vo_d2", 158), ("vW", 127, 0, "i_vport_W_N_vo_d2", 286)]
+
+
+def _dsrc(i):
+    """d bit i of the real shared station -> (source register, source bit) from the real concat (first item = MSB)"""
+    for _t, hi, lo, inst, top in SRCSEG:
+        if lo <= i <= hi:
+            return inst, top - (hi - i)
+    raise AssertionError(i)
+
+
+def _seats_q(inst, pts):
+    return {f"u_bin_{inst}.q[{b}]": list(p) for b, p in pts.items()}
+
+
+def _near(v, want, tol=0.05):
+    return v is not None and abs(v - want) <= tol * want
+
+
+# ----------------------------------------------------------------------------------------------- case 1
+def test_case1_per_source_hops_from_the_seat(tmp_path):
+    raw = _plan()
+    rr, st = S.rows(raw, "plan.json", None, _bind_out(tmp_path), seats=MEASURED)
+    by = _by_src(rr)
+    assert set(by) == {AST, "i_vport_E_N_vo_d2", "i_vport_W_N_vo_d2"}                      # the shared station is split per source
+    a, e, w = by[AST], by["i_vport_E_N_vo_d2"], by["i_vport_W_N_vo_d2"]
+    assert a["status"] == "FLAG" and _near(a["hop_um"], 2297)
+    assert e["status"] == "FLAG" and _near(e["hop_um"], 850)
+    assert w["status"] == "OK" and _near(w["hop_um"], 100)
+    assert a["bits"] == e["bits"] == w["bits"] == 256
+    assert a["seat_how"] == "relay_sites" and e["seat_how"] == "measured"
+    assert _near(a["hop_um"] / st["reach"], 5.7)                                           # 5.7x the reach
+
+
+def test_case1_plan_from_um_hides_it(tmp_path):
+    """every plan hop from from_um is <= 405 um (the old checks' view), yet the seated source is 2,297 um away"""
+    rr, _ = S.rows(_plan(), "plan.json", None, _bind_out(tmp_path), seats=MEASURED)
+    a = _by_src(rr)[AST]
+    assert a["plan_hop_um"] <= S.REACH_UM < a["hop_um"]
+    row = _plan()["partition_types"][TYPE]["internal_stations"][0]
+    pts = [row["from_um"]] + row["regs_um"] + [row["to_um"]]
+    assert max(abs(p[0] - q[0]) + abs(p[1] - q[1]) for p, q in zip(pts, pts[1:])) <= S.REACH_UM
+
+
+def test_case1_finding_lines(tmp_path):
+    lines = S.findings(_plan(), "plan.json", None, _bind_out(tmp_path), seats=MEASURED)
+    row = [x for x in lines if CONN in x]
+    assert len(row) == 1 and row[0].startswith("WARN ADV-STN-SRC-HOP kv3_pv_v6e:")
+    assert "FLAG" in row[0] and "OK" in row[0] and "i_vport_W_N_vo_d2" in row[0] and "hides it" in row[0]
+    assert lines[-1].startswith("WARN ADV-STN-SRC-HOP summary:") and "advisory" in lines[-1]
+
+
+def test_unseated_source_is_unknown_never_clean(tmp_path):
+    rr, _ = S.rows(_plan(), "plan.json", None, _bind_out(tmp_path))                         # no measured seats: the vports have no relay_sites seat
+    by = _by_src(rr)
+    for k in ("i_vport_E_N_vo_d2", "i_vport_W_N_vo_d2"):
+        assert by[k]["status"] == "UNSEATED" and by[k]["hop_um"] is None
+    assert by[AST]["status"] == "FLAG"
+    txt = "\n".join(S.findings(_plan(), "plan.json", None, _bind_out(tmp_path / "y")))
+    assert "UNSEATED" in txt and "UNKNOWN, not clean" in txt
+
+
+def test_every_source_unseated_row_is_reported_not_silent(tmp_path):
+    raw = _plan(relay_sites={})                                                             # nothing seated at all
+    lines = S.findings(raw, "plan.json", None, _bind_out(tmp_path))
+    assert any("UNSEATED source bits at 1 station(s)" in x and CONN[4:] in x for x in lines)
+    assert "0 OK" in lines[-1] and "3 UNSEATED" in lines[-1] and "0 FLAG" in lines[-1]
+
+
+def _near_seats():
+    return {TYPE: {"u_bin_" + AST: [1500.0, 300.0], "u_bin_i_vport_E_N_vo_d2": [1400.0, 100.0], "u_bin_i_vport_W_N_vo_d2": [1492.0, 78.0]}}
+
+
+def test_clean_from_relay_sites_seats_only(tmp_path):
+    """every source seated by the PLAN's relay_sites (no measured seats), every bit within reach: no finding but the summary"""
+    rs = {}
+    for inst, pt in (("i_vport_E_N_vo_d2", (1400.0, 100.0)), ("i_vport_W_N_vo_d2", (1492.0, 78.0)), (AST, (1500.0, 300.0))):
+        rs.update(_seats_q(inst, {b: pt for b in range(287 if "vport" in inst else 256)}))
+    raw = _plan(relay_sites=rs)
+    lines = S.findings(raw, "plan.json", None, _bind_out(tmp_path))
+    assert len(lines) == 1 and "0 FLAG group(s), 0 UNSEATED, 0 UNKNOWN, 3 OK" in lines[0]
+    rr, _ = S.rows(raw, "plan.json", None, _bind_out(tmp_path / "b"))
+    assert rr and all(r["status"] == "OK" and r["seat_how"] == "relay_sites" and r["seated"] == r["bits"] == 256 for r in rr)
+
+
+def test_measured_seat_used_only_where_plan_has_none_and_disagreement_is_named(tmp_path):
+    seats = {TYPE: {"u_bin_" + AST: [1500.0, 300.0]}}                                       # the plan seats astk_E at (485, 1451)
+    rr, _ = S.rows(_plan(), "plan.json", None, _bind_out(tmp_path), seats=seats)
+    a = _by_src(rr)[AST]
+    assert a["status"] == "FLAG" and a["seat_how"] == "relay_sites" and _near(a["mean_hop_um"], 2297)   # the PLAN seat wins
+    dis = [r for r in rr if r["kind"] == "SEAT-DISAGREE"]
+    assert len(dis) == 1 and dis[0]["hop_um"] > 2000
+    lines = S.findings(_plan(), "plan.json", None, _bind_out(tmp_path / "b"), seats=seats)
+    assert any("SEAT-DISAGREE" in x and "PLAN seat is used" in x for x in lines)
+    assert "seats file seats=" in lines[-1]
+
+
+def test_summary_names_the_seats_file(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_ADV_STN_SRC_HOP_SEATS", _seats_file(tmp_path))
+    assert "seats file " + str(tmp_path / "seats.json") in S.findings(_plan(), "p.json", None, _bind_out(tmp_path))[-1]
+
+
+def _banked(seat_of, sx=None):
+    """bit_sites_um for the v6e row: bank 0 (the shared station) one site per d bit (+ epoch); other banks at their regs_um"""
+    row = _plan()["partition_types"][TYPE]["internal_stations"][0]
+    W = 768
+    bank0 = [list(seat_of(i)) for i in range(W)] + [list(row["regs_um"][0])]
+    banks = [bank0] + [[list(r)] * (W + 1) for r in row["regs_um"][1:]]
+    return dict(row, bit_sites_um=banks, bit_site_cell_um=[1.4, 0.27])
+
+
+def _plan_with_row(row):
+    raw = _plan()
+    raw["partition_types"][TYPE]["internal_stations"] = [row]
+    return raw
+
+
+def _all_seats():
+    rs = _plan()["partition_types"][TYPE]["relay_sites"]
+    pts = {AST: {b: tuple(rs[f"u_bin_{AST}.q[{b}]"]) for b in range(256)}}
+    pts["i_vport_E_N_vo_d2"] = {b: (702.0, 116.0) for b in range(287)}
+    pts["i_vport_W_N_vo_d2"] = {b: (1492.0, 78.0) for b in range(287)}
+    return pts
+
+
+def test_bit_sites_repaired_row_clears_the_finding_and_badly_sited_flags(tmp_path):
+    pts = _all_seats()
+    good = _banked(lambda i: pts[_dsrc(i)[0]][_dsrc(i)[1]])                                  # every d bit sited on its own source seat
+    rr, _ = S.rows(_plan_with_row(good), "p.json", None, _bind_out(tmp_path / "a"), seats=MEASURED)
+    by = _by_src(rr)
+    assert len(by) == 3 and all(r["status"] == "OK" and r["hop_um"] == 0.0 and r["seated"] == 256 for r in by.values())
+    # regs_um[0] is still 2,297 um from astk_E, yet the repaired row is clean: the per-bit bank is what is measured
+    bad = _banked(lambda i: (100.0, 1400.0) if _dsrc(i)[0] != AST else tuple(pts[AST][_dsrc(i)[1]]))
+    rr, _ = S.rows(_plan_with_row(bad), "p.json", None, _bind_out(tmp_path / "b"), seats=MEASURED)
+    by = _by_src(rr)
+    assert by[AST]["status"] == "OK" and by["i_vport_E_N_vo_d2"]["status"] == "FLAG" and by["i_vport_W_N_vo_d2"]["status"] == "FLAG"
+    assert _near(by["i_vport_W_N_vo_d2"]["hop_um"], 1392 + 1322, 0.02)
+
+
+def test_bit_sites_per_bit_range_of_its_own_source(tmp_path):
+    """only the d-bit range of ONE source is sited far: only that source flags (the pairing is per d bit, not per row)"""
+    pts = _all_seats()
+    row = _banked(lambda i: (100.0, 1400.0) if _dsrc(i)[0] == "i_vport_W_N_vo_d2" else tuple(pts[_dsrc(i)[0]][_dsrc(i)[1]]))
+    by = _by_src(S.rows(_plan_with_row(row), "p.json", None, _bind_out(tmp_path), seats=MEASURED)[0])
+    assert {k: v["status"] for k, v in by.items()} == {AST: "OK", "i_vport_E_N_vo_d2": "OK", "i_vport_W_N_vo_d2": "FLAG"}
+
+
+def test_partly_seated_source_is_unknown_not_clean(tmp_path):
+    rs = _seats_q(AST, {0: (1500.0, 300.0)})                                                # 1 of 256 bits seated, next to the station
+    rr, _ = S.rows(_plan(relay_sites=rs), "p.json", None, _bind_out(tmp_path), seats=MEASURED)
+    a = _by_src(rr)[AST]
+    assert a["status"] == "UNSEATED" and a["seated"] == 1 and a["bits"] == 256
+
+
+def test_spread_is_not_hidden_by_a_centroid(tmp_path):
+    rs = {}
+    rs.update(_seats_q(AST, {b: (1451.0 if b < 128 else 2501.0, 170.64) for b in range(256)}))   # 128 bits 50 um left, 128 bits 1,000 um right: the first bit and the mean look fine
+    rr, _ = S.rows(_plan(relay_sites=rs), "p.json", None, _bind_out(tmp_path), seats=MEASURED)
+    a = _by_src(rr)[AST]
+    assert a["status"] == "FLAG" and _near(a["hop_um"], 1000, 0.02) and a["seated"] == 256 and a["mean_hop_um"] < 1100
+
+
+def test_partly_resolved_concat_reports_unresolved_bits(tmp_path):
+    sv = (FX / "kv3_pv_v6e_part.sv").read_text().replace("i_vport_E_N_vo_d2_q[127:0], i_vport_E_N_vo_d2_q[255:128]", "foo[127:0], foo[255:128]")
+    sv = sv.replace("endmodule", "    wire [255:0] foo;\nendmodule")
+    rr, _ = S.rows(_plan(), "p.json", None, _bind_out(tmp_path, sv=sv), seats=MEASURED)
+    by = _by_src(rr)
+    assert "i_vport_E_N_vo_d2" not in by
+    un = [r for r in rr if r["src"].startswith("(unresolved bits")]
+    assert len(un) == 1 and un[0]["bits"] == 256 and un[0]["status"] == "UNSEATED"
+    assert any("(unresolved bits" in x and "UNSEATED" in x for x in S.findings(_plan(), "p.json", None, _bind_out(tmp_path / "b", sv=sv), seats=MEASURED))
+
+
+def test_skipped_station_forms_and_rows_get_unknown_lines(tmp_path):
+    base = (FX / "kv3_pv_v6e_part.sv").read_text()
+    conn = CONN[4:]
+    og = base.replace(f"u_ist_{conn}_0 ", f"u_ist_{conn}__ogx_0 ")
+    lines = S.findings(_plan(), "p.json", None, _bind_out(tmp_path / "og", sv=og), seats=MEASURED)
+    assert any("UNKNOWN 1 station(s)" in x and f"u_ist_{conn}__ogx_0" in x for x in lines)
+    assert any("UNKNOWN 1 row(s)" in x and "no u_ist_<bus>_0" in x for x in lines)           # the plan row lost its station 0
+    cores = base.replace(f"u_ist_{conn}_0 ", f"u_ist_{conn}__pvg1_p0_3_0 ")
+    assert any("UNKNOWN 1 station(s)" in x for x in S.findings(_plan(), "p.json", None, _bind_out(tmp_path / "cores", sv=cores), seats=MEASURED))
+    lines = S.findings(_plan(), "p.json", None, _bind_out(tmp_path / "norf", with_sv=False), seats=MEASURED)
+    assert any("UNKNOWN 1 type(s)" in x and "rtl/kv3_pv_v6e_part.sv is missing" in x for x in lines)
+    assert "0/1 bound types" in lines[-1] or "0/1 bound" in lines[-1]
+
+
+def test_source_joining_at_a_later_station_is_judged(tmp_path):
+    sv = (FX / "kv3_pv_v6e_part.sv").read_text()
+    sv = sv.replace("endmodule", f"    ot_dp_st #(.W(256)) u_ist_{CONN[4:]}_1 (.clk(clk), .rst_n(rst_n), .d({AST}_q[255:0]), .ea(rst_n), .q(x1_q), .eq(x1_eq));\nendmodule")
+    rr, _ = S.rows(_plan(), "p.json", None, _bind_out(tmp_path, sv=sv), seats=MEASURED)
+    late = _by_src(rr, "_1")
+    assert late[AST]["status"] == "FLAG" and _near(late[AST]["mean_hop_um"], 1881 + 1262 - 1262 + 0, 5)   # (485,1451) -> regs_um[1] (1125.9, 189)
+
+
+def test_planned_chain_hops_are_not_this_checks_scope(tmp_path):
+    """a station fed by the previous station of its own chain is judged by the other checks, never here (first-station / own-chain filter)"""
+    sv = (FX / "kv3_pv_v6e_part.sv").read_text()
+    sv = sv.replace("endmodule", f"    ot_dp_st #(.W(768)) u_ist_{CONN[4:]}_1 (.clk(clk), .rst_n(rst_n), .d(o_x_is0_q), .ea(rst_n), .q(x1_q), .eq(x1_eq));\n"
+                    "    wire [767:0] o_x_is0_q;\nendmodule").replace(
+        f".q({'o_' + AST[2:] + '_p_2_is0_q'})", ".q(o_x_is0_q)")
+    row = _plan()["partition_types"][TYPE]["internal_stations"][0]
+    row = dict(row, regs_um=[row["regs_um"][0], [100.0, 1500.0]] + row["regs_um"][2:])        # hop 0 -> 1 is 2,900 um
+    rr, _ = S.rows(_plan_with_row(row), "p.json", None, _bind_out(tmp_path, sv=sv), seats=MEASURED)
+    assert not _by_src(rr, "_1")
+
+
+def test_no_bind_out_names_the_gap(tmp_path):
+    lines = S.findings(_plan(), "plan.json", None, None)
+    assert "not checked: no strict bind out" in lines[0]
+
+
+def test_never_raises():
+    assert S.findings({}, "x")[0].startswith("WARN ADV-STN-SRC-HOP not checked")
+    assert S.findings({"partition_types": {"t": {"internal_stations": [None, {"conn": "bus:x", "note": 5}]}}}, "x")[-1].startswith("WARN ADV-STN-SRC-HOP")
+
+
+# ----------------------------------------------------------------------------------------------- case 2
+def _v5n(**row_over):
+    fx = json.loads((FX / "v5n_plan.json").read_text())
+    row = fx["internal_stations"][0]
+    row.update(row_over)
+    t = {"outline_um": fx["outline_um"], "hard": False, "internal_stations": [row], "buses": fx["buses"]}
+    return {"die": {"name": "kv"}, "partition_types": {"kv3_pv_v5n": t}}, fx
+
+
+def test_case2_zero_station_1149_leg_flagged():
+    """the leg before the station insert: the cutroute_stage note says 'routed 1149 um ... 0 register stage(s)'; no stations = FLAG ZERO-STATION"""
+    raw, _ = _v5n(regs_um=[], note=_v5n()[1]["internal_stations"][0]["note"].split(" | ")[0])
+    rr, _ = S.rows(raw, "p.json")
+    z = [r for r in rr if r["kind"] == "LEG"]
+    assert len(z) == 1 and z[0]["src"] == "ZERO-STATION" and z[0]["status"] == "FLAG" and _near(z[0]["routed_um"], 1149, 0.01)
+    assert z[0]["stations_have"] == 0 and z[0]["stations"] == 2
+    assert any("ZERO-STATION" in x and "1,149 um" in x for x in S.findings(raw, "p.json"))
+
+
+def test_case2_staged_leg_ok_but_the_other_640_bits_have_no_station_row():
+    raw, fx = _v5n()
+    assert fx["lanes"][0]["id"] == "L2776"
+    rr, _ = S.rows(raw, "p.json")
+    assert not [r for r in rr if r["kind"] == "LEG"]                                        # 3 stations on 1151 um = 288 um/hop: fine
+    u = [r for r in rr if r["kind"] == "UNSTAGED-BITS"]
+    assert len(u) == 1 and u[0]["src"] == "o_vport_E_N_vo_d3" and u[0]["bits"] == 640 and u[0]["width"] == 652 and u[0]["covered"] == 12
+    assert _near(u[0]["routed_um"], 1149, 0.01) and u[0]["status"] == "UNKNOWN"          # a question, never a verdict
+    assert any("UNSTAGED-BITS" in x and "640 of 652" in x and "no station row" in x for x in S.findings(raw, "p.json"))
+
+
+def test_case2_under_staged_leg_flagged():
+    raw, _ = _v5n(regs_um=[[2090.88, 790.56]])                                               # 1 station on 1151 um: 576 um/hop
+    rr, _ = S.rows(raw, "p.json")
+    leg = [r for r in rr if r["kind"] == "LEG"]
+    assert len(leg) == 1 and leg[0]["src"] == "UNDER-STAGED" and leg[0]["stations_have"] == 1 and _near(leg[0]["hop_um"], 576, 0.01)
+
+
+def test_case2_fully_covered_bus_and_short_leg_are_clean():
+    raw, _ = _v5n()
+    raw["partition_types"]["kv3_pv_v5n"]["buses"][0]["width"] = 12                           # the staged rows cover the whole bus
+    assert not S.rows(raw, "p.json")[0]
+    raw, _ = _v5n(note="KV-LANDREACH ... -> face:o_vport_E_N_vo_d3, routed 300 um round the hard cores, 0 register stage(s) credited")
+    assert not S.rows(raw, "p.json")[0]
+
+
+# ----------------------------------------------------------------------------------------------- registration / receipt / gate
+def test_registered_and_runs_through_plan_advisory(tmp_path):
+    assert ("STN-SRC-HOP", "adv_stn_src_hop") in PA.CHECKS
+    tree = tmp_path / "tree"
+    _bind_out(tree, under_tree=True)
+    os.environ["OT_ADV_STN_SRC_HOP_SEATS"] = _seats_file(tmp_path)
+    try:
+        lines = PA.run(_plan(), "plan.json", str(tree), checks=["STN-SRC-HOP"], jobs=1)
+    finally:
+        os.environ.pop("OT_ADV_STN_SRC_HOP_SEATS")
+    assert any(CONN in x and x.startswith("WARN ADV-STN-SRC-HOP ") for x in lines)
+
+
+def _seats_file(tmp):
+    p = tmp / "seats.json"
+    p.write_text(json.dumps(MEASURED))
+    return str(p)
+
+
+def test_finding_reaches_the_bind_receipt(tmp_path, monkeypatch, capsys):
+    """plan_gate_pre.advisory_lines is what the PRE (standalone, or in-bind with OT_PLAN_GATE_ADVISORY=on) runs; bind prints every finding as
+    'bind: plan_gate_pre <line>' and a standalone PRE record keeps them"""
+    import bind
+    import plan_gate_pre as G
+    tree = tmp_path / "tree"
+    _bind_out(tree, under_tree=True)
+    plan = tmp_path / "plan.json"
+    plan.write_text(json.dumps(_plan()))
+    monkeypatch.setenv("OT_ADV_STN_SRC_HOP_SEATS", _seats_file(tmp_path))
+    monkeypatch.delenv("OT_PLAN_GATE_PRE", raising=False)
+    monkeypatch.delenv("OT_PLAN_GATE_BASELINE", raising=False)
+    monkeypatch.setenv("OT_PLAN_GATE_ADVISORY", "on")
+    monkeypatch.setenv("OT_PLAN_GATE_PRE_REUSE", "0")
+    monkeypatch.setattr(bind.E, "REPO", tree, raising=False)
+
+    def check(tree_, plan_, asbuilt=None, baseline=None, skip=(), **_kw):
+        assert "ADVISORY" not in skip                                                         # OT_PLAN_GATE_ADVISORY=on keeps the class
+        return G.advisory_lines(str(tree), plan_)
+
+    fake = types.ModuleType("plan_gate_pre")
+    fake.check, fake.advisory_lines = check, G.advisory_lines
+    monkeypatch.setitem(sys.modules, "plan_gate_pre", fake)
+    a = types.SimpleNamespace(plan=str(plan), out=str(tmp_path / "out"), asbuilt=None, cmd="bind")
+    assert bind._plan_gate_pre(a) == 0                                                        # advisory: the bind is never refused
+    txt = capsys.readouterr().out
+    hit = [x for x in txt.splitlines() if x.startswith("bind: plan_gate_pre WARN ADV-STN-SRC-HOP ") and CONN in x]
+    assert len(hit) == 1 and "FLAG" in hit[0]
+
+
+def test_advisory_never_changes_exit_status_gate_env_opt_in(tmp_path, monkeypatch, capsys):
+    plan = tmp_path / "plan.json"
+    plan.write_text(json.dumps(_plan()))
+    bo = _bind_out(tmp_path)
+    monkeypatch.setenv("OT_ADV_STN_SRC_HOP_SEATS", _seats_file(tmp_path))
+    monkeypatch.delenv("OT_ADV_STN_SRC_HOP_GATE", raising=False)
+    assert S.main([str(plan), "--bind-out=" + bo]) == 0                                       # flags present, still 0
+    assert "FLAG" in capsys.readouterr().out
+    lines = S.findings(_plan(), str(plan), None, bo, seats=MEASURED)
+    assert not any(x.startswith("FAIL ") for x in lines)
+    monkeypatch.setenv("OT_ADV_STN_SRC_HOP_GATE", "1")
+    assert S.main([str(plan), "--bind-out=" + bo]) == 1
+    gl = S.findings(_plan(), str(plan), None, bo, seats=MEASURED)
+    assert any(x.startswith("FAIL ADV-STN-SRC-HOP ") and CONN in x for x in gl)
+    assert PA._norm("STN-SRC-HOP", gl)[0].startswith("FAIL ADV-STN-SRC-HOP ")               # plan_advisory keeps the FAIL line
+    clean = S.findings(_plan(relay_sites={}), str(plan), None, _bind_out(tmp_path / "c"),
+                       seats={TYPE: {"u_bin_" + AST: [1500.0, 300.0], "u_bin_i_vport_E_N_vo_d2": [1400.0, 100.0], "u_bin_i_vport_W_N_vo_d2": [1492.0, 78.0]}})
+    assert not any(x.startswith("FAIL ") for x in clean)
+    monkeypatch.delenv("OT_ADV_STN_SRC_HOP_SEATS")
+    plan.write_text(json.dumps(_plan(relay_sites={})))
+    assert S.main([str(plan), "--bind-out=" + _bind_out(tmp_path / "d")]) == 0        # UNSEATED alone never fails the gate
+
+
+# ----------------------------------------------------------------------------------------------- review fixes: gate, legs
+def _many_legs(n):
+    row = json.loads((FX / "v5n_plan.json").read_text())["internal_stations"][0]
+    rows = [dict(row, conn=f"bus:x{i}", regs_um=[], note=row["note"].split(" | ")[0]) for i in range(n)]
+    return {"die": {"name": "kv"}, "partition_types": {"t": {"outline_um": [2160, 1520], "internal_stations": rows, "buses": []}}}
+
+
+def test_gate_never_truncates_flags_and_exits_1(tmp_path, monkeypatch, capsys):
+    raw = _many_legs(30)
+    plan = tmp_path / "p.json"
+    plan.write_text(json.dumps(raw))
+    monkeypatch.delenv("OT_ADV_STN_SRC_HOP_GATE", raising=False)
+    adv = S.findings(raw, str(plan))
+    assert len([x for x in adv if "ZERO-STATION" in x]) == S.MAX_LINES and "30 FLAG" in adv[-1]       # advisory: capped, counted
+    assert S.main([str(plan)]) == 0
+    monkeypatch.setenv("OT_ADV_STN_SRC_HOP_GATE", "1")
+    g = S.findings(raw, str(plan))
+    assert len([x for x in g if x.startswith("FAIL ")]) == 30                                      # nothing cut away
+    assert S.main([str(plan)]) == 1
+
+
+def test_gate_failed_run_exits_nonzero_and_keeps_leg_rows(tmp_path, monkeypatch):
+    raw = _many_legs(2)
+    plan = tmp_path / "p.json"
+    plan.write_text(json.dumps(raw))
+    bad = tmp_path / "seats.json"
+    bad.write_text("{not json")
+    monkeypatch.setenv("OT_ADV_STN_SRC_HOP_SEATS", str(bad))
+    monkeypatch.delenv("OT_ADV_STN_SRC_HOP_GATE", raising=False)
+    adv = S.findings(raw, str(plan))
+    assert any("unreadable" in x and x.startswith("WARN") for x in adv) and any("ZERO-STATION" in x for x in adv) and S.main([str(plan)]) == 0
+    monkeypatch.setenv("OT_ADV_STN_SRC_HOP_GATE", "1")
+    g = S.findings(raw, str(plan))
+    assert any("unreadable" in x and x.startswith("FAIL") for x in g) and sum("ZERO-STATION" in x for x in g) == 2   # plan-only rows survive
+    assert S.main([str(plan)]) == 1
+    plan.write_text("{broken")
+    assert S.main([str(plan)]) == 2
+    assert S.findings({}, "x")[0].startswith("FAIL ADV-STN-SRC-HOP not checked")
+
+
+def test_unstaged_bits_is_unknown_even_under_the_gate(monkeypatch):
+    monkeypatch.setenv("OT_ADV_STN_SRC_HOP_GATE", "1")
+    raw, _ = _v5n()
+    lines = S.findings(raw, "p.json")
+    assert any("UNKNOWN UNSTAGED-BITS" in x and x.startswith("WARN") for x in lines) and not any(x.startswith("FAIL ") for x in lines)
+
+
+def test_zero_station_from_geometry_when_the_row_has_no_note():
+    """cutroute_stage writes no row for a 0-station leg; a row with regs_um=[] and no routed note is judged on from_um -> to_um"""
+    raw = _many_legs(1)
+    row = raw["partition_types"]["t"]["internal_stations"][0]
+    row.pop("note")
+    row.update(from_um=[2160.0, 1081.08], to_um=[2091.79, 0.0], regs_um=[])
+    rr, _ = S.rows(raw, "p.json")
+    leg = [r for r in rr if r["kind"] == "LEG"]
+    assert len(leg) == 1 and leg[0]["src"] == "ZERO-STATION" and leg[0]["length_how"] == "geometry" and _near(leg[0]["routed_um"], 1149, 0.02)
+
+
+def test_same_instance_in_module_and_pv_variant_is_judged_once(tmp_path):
+    bo = _bind_out(tmp_path)
+    (Path(bo) / "rtl" / "kv3_pv_v6e_part__pv0123456789ab.sv").write_text((FX / "kv3_pv_v6e_part.sv").read_text())
+    one, _ = S.rows(_plan(), "p.json", None, _bind_out(tmp_path / "one"), seats=MEASURED)
+    two, st = S.rows(_plan(), "p.json", None, bo, seats=MEASURED)
+    assert len(two) == len(one) == 3 and st["stations"] == 1
+
+
+def test_under_staged_follows_the_generators_own_hop_law():
+    import wire_pipe as WP
+    raw, _ = _v5n(regs_um=[[2090.88, 790.56]])
+    row = raw["partition_types"]["kv3_pv_v5n"]["internal_stations"][0]
+    need = WP.hop_need(0, 1151.111, {"hop_limit_um": 405.0})
+    assert need == 2
+    leg = [r for r in S.rows(raw, "p.json")[0] if r["kind"] == "LEG"]
+    assert len(leg) == 1 and leg[0]["src"] == "UNDER-STAGED" and leg[0]["need"] == need and leg[0]["stations"] == 1
+    row["note"] = row["note"].replace("0 register stage(s) credited", "1 register stage(s) credited")     # a credited reader register counts (n = count - rg)
+    assert not [r for r in S.rows(raw, "p.json")[0] if r["kind"] == "LEG"]
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("lhs", ["bank_q", "{bank_q[255:128], bank_q[127:0]}"])
+def test_source_index_follows_repacked_assign(tmp_path, reverse, lhs):
+    # Alias bit 0 can be q[128]. Tracing just the register name hides that displacement.
+    q = AST + "_q"
+    sv = (FX / "kv3_pv_v6e_part.sv").read_text()
+    sv = sv.replace(q + "[127:0], " + q + "[255:128]", "bank_q[127:0], bank_q[255:128]")
+    sv = sv.replace("    ot_dp_st", "    wire [255:0] bank_q;\n    assign " + lhs + " = {" + q + "[127:0], " + q + "[255:128]};\n    ot_dp_st", 1)
+    pts = _all_seats()
+    pts[AST] = {b: ((100, 200) if b < 128 else (1050, 200)) for b in range(256)}
+
+    def target(i):
+        src, bit = _dsrc(i)
+        return pts[src][bit ^ 128 if src == AST and reverse else bit]
+
+    raw = _plan_with_row(_banked(target))
+    raw["partition_types"][TYPE]["relay_sites"] = _seats_q(AST, pts[AST])
+    row = _by_src(S.rows(raw, "p.json", None, _bind_out(tmp_path, sv=sv), seats=MEASURED)[0])[AST]
+    assert (row["status"], row["hop_um"]) == (("OK", 0) if reverse else ("FLAG", 950))
+
+
+def test_assigns_from_two_drivers_still_unresolved():
+    widths = {"dst": (0, 7), "src": (0, 7)}
+    resolver = S.H.SegResolver([("dst", "src"), ("dst", "src")], widths, {}, S.H.SKIP_NET)
+    assert S._source_bit(resolver, {"src": [("u", 0, 8, 0)]}, "dst", 1) is None

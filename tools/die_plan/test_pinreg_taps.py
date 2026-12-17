@@ -58,3 +58,21 @@ def test_exports():
         gen_phys.pinreg_tap_exports(_t({"ports": ["clk", "clk_t900"]}))
     with pytest.raises(ValueError):
         gen_phys.pinreg_tap_exports(_t({"ports": ["clk_t900"], "re": "a b(c)"}))
+
+
+@pytest.mark.parametrize('prefix', ['u_bin', 'u_bout'])
+@pytest.mark.parametrize('escape', ['', '\\'])
+def test_pinreg_default_chunk_boundaries(tmp_path, prefix, escape):
+    # Keep Tcl mock command handles simple, but return actual OpenDB names from getName.
+    data = ''.join(f'mkflop f{i} {0 if i < 60 else 1000}\n' for i in range(120))
+    for bit in (0, 31, 32, 63):
+        data += f'mkflop d{bit} 100\nrename d{bit} orig{bit}\n'
+        name = f'u_bound.{prefix}_leafdn_o2/q{escape}[{bit}{escape}]$_DFF_P_'
+        data += (f'proc d{bit} {{m args}} {{if {{$m eq "getName"}} {{return {{{name}}}}}\n'
+                 f'orig{bit} $m {{*}}$args}}\n')
+    data += f'mkflop {prefix}_leafdn_o2/eq 100\n'
+    p = run(tmp_path, data, env='set ::env(OT_PINREG_TAPS) clk_t1\nset ::env(OT_PINREG_CHUNK) 32')
+    assert p.returncode == 0, p.stderr
+    assert 'OT_PINREG_TAPS 1 pin-face taps, 3 register chunks' in p.stdout
+    for bit in (0, 31, 32, 63):
+        assert f'NET ck_d{bit} nt1' in p.stdout
