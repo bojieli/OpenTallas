@@ -5926,3 +5926,6 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - OPS-LANE 08:27 PST trend: epyc10 scratch2 91540 MB (floor 50 GB), epyc14 scratch2 61240 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 08:29 PST trend: intel3 scratch2 85532 MB.
 - OPS-LANE 08:32 PST trend: epyc10 scratch2 89531 MB (floor 50 GB), epyc14 scratch2 61240 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 08:34 PST epyc13 canary 256 MB dsync: 4.377817274 s
+- OPS-LANE 08:34 PST trend: intel3 scratch2 85532 MB.
+- 2026-12-17 08:35 PST RULING [COORD -> OPS-LANE FLEET, COORD] epyc13 DISK-LATENCY hold lifted intel2 and ubuntu 08:35 PST after 2.888s and 4.378s consecutive canaries. Free 387GiB, RAM 468GiB, PSI full avg60 0.01. Normal ot-run admission. First bulk slot prl8 0216 plus one small read-only probe. Stagger by 10+ min, observe two more canaries before further bulk ramp, retain >100G free.
