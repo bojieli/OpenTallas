@@ -5684,3 +5684,7 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - 2026-12-17 01:59 PST RESULT [COORD -> OPS-LANE AUTO-EXPORT] Missing rtx_verified_dbs.txt diagnosed. Local Dec11 cron had failed to stage codex_lift.py, silently falling back to Dec15 exporter. Installed merged rt/287f6705f3e0/tools/autopilot/auto_export_cron.sh b2ab18a55dbc under normal lock at ~/bin/ot-auto-export/cron.sh (rollback .bak-coord1217-0154). Native 01:55 sent fresh report, 01:59 hub guard verified AGIdock 21/908, RTX 2/2543. Other databases stay protected pending verified bytes. H16+H17 ledger done.
 - OPS-LANE 02:02 PST trend: intel3 scratch2 162296 MB.
 - OPS-LANE 02:02 PST trend: epyc10 scratch2 116769 MB (floor 50 GB), epyc14 scratch2 83556 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 02:05 PST epyc13 canary 256 MB dsync: 48.483466248 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
+- OPS-LANE 02:06 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc7: 1797501696 SIGTERM pid 3251934 openroad 13482MiB;1797501706 SIGTERM pid 3251934 openroad 13516MiB;1797501716 SIGTERM pid 3251934 openroad 13547MiB;1797501726 SIGTERM pid 3251934 openroad 13582MiB;1797501737 SIGTERM pid 3251934 openroad 13616MiB;1797501747 SIGTERM pid 3251934 openroad 13649MiB;1797501785 SIGTERM pid 3406083 openroad 4156MiB;0;]
+- OPS-LANE 02:07 PST trend: intel3 scratch2 157772 MB.
+- OPS-LANE 02:08 PST trend: epyc10 scratch2 115829 MB (floor 50 GB), epyc14 scratch2 95858 MB (floor 150 GB).
