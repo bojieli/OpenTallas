@@ -7411,3 +7411,5 @@
 - 2026-12-17 08:31 PST RESULT EXTRACTED intel2 /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/KTERM.md. New private terminal selector, 16 actual K kind12 headers→wrapped SYS→8 status codec returns all tag/time matches. 16 compressed host peer trials, 128 rank releases, max16 POST. Original U2 active fault and missed second-H fillers reproduced. PC16 HEAD gains 4096/4096 XS diagnostic. ESTIMATE real end-to-end pending, synthetic terminals, correcting 3 filler elapsed counters, no release.
 - 2026-12-17 08:40 PST FLEET epyc8 disk 08:40 PST: 100% used, 61 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 08:40 PST FLEET epyc14 scratch2 free 60 GB (< 150): fleet floor alarm
+- 2026-12-17 08:50 PST FLEET epyc8 disk 08:50 PST: 100% used, 64 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-17 08:50 PST FLEET epyc14 scratch2 free 60 GB (< 150): fleet floor alarm
