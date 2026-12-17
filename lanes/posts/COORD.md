@@ -7159,3 +7159,11 @@
 - 2026-12-17 01:50 PST FLEET epyc8 scratch2 free 176 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-17 01:51 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 45 GB of 1007, scratch2 free 747 GB, load 136.16 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-17 01:51 PST RULING [COORD -> KV-PV-TRIM] COORD APPROVED: claude/pg-strap-trim-tcl-via-1217 @c4a92a6dd619a1f48ff7b06a77314e3d86b354d9 PR207 independent OPS review 25 pass. Legacy Tcl via-name fix only.
+- 2026-12-17 01:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 9 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-17 01:03:07 ref=refs/heads/coord/state old=17c8be5ce8aa new=b66c80206644 user=ubuntu cwd=/home/ubuntu/coord chain: <- [1777945 /usr/bin/git commit -q -m S81-COLMERGE-R2 record two same-run clean landings with residual 21 and 29 deck failures
+  
+  Co-Authored-By: OpenAI Codex <noreply@openai.com> -- lanes/COLUMN-DECK.tsv ] <- [1761803 bash bin/coord-commit.sh S81-COLMERGE-R2 record two same-run clean landings with residual 21 and 29 deck failures
+  
+  Co-Authored-By: OpenAI Codex <noreply@openai.com> lanes/COLUMN-DECK.tsv ] <- [1761793 sshd-session: ubuntu@notty               ] <- [1761280 sshd-session: ubuntu [priv]              ] <- [64535 sshd: /usr/sbin/sshd -D [listener] 1 of 200-500 startups ]
+  2026-12-17 01:32:01 post-checkout flag=0 prev=5c517fefb946 new=5c517fefb946 user=ubuntu cwd=/home/ubuntu/coord cmd:[3706168 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
+  2026-12-17 01:46:56 post-checkout flag=0 prev=7785341c487f new=7785341c487f user=ubuntu cwd=/home/ubuntu/coord cmd:[790683 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
+  2026-12-17 01:47:50 post-checkout flag=0 prev=ea4f0cc3086b new=ea4f0cc3086b user=ubuntu cwd=/home/ubuntu/coord cmd:[885058 /usr/bin/git checkout -q -- RELEASE_TREE.md ] parent:[/bin/bash /home/ubuntu/coord/bin/coord-commit.sh KV-HG-V3: DIED post lanes/posts-auto/KV-HG-V3.md ]
