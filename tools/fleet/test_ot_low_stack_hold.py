@@ -416,3 +416,52 @@ def test_existing_m10_m11_rules_are_unchanged(tmp_path):
     (k / "config.mk").write_text("export MAX_ROUTING_LAYER = M11\noverride export TECH_LEF = /work/stack13.lef\n")
     why = H.refusal(str(k), route(str(k)))
     assert "needs the unit" in why or "M10-M11-EXCEPTIONS" in why
+
+
+# ---- the OT_STAGE=2 state (stage-2 scoped receipt): the effective value, exactly "2", as the shell that runs the runner has it
+RUNNER2 = "/g/run_kit_stage1.sh /k route 64 16"
+STAGE_TRUE = [
+    "OT_STAGE=2 bash %s",
+    "env OT_STAGE=2 bash %s",
+    "OT_STAGE=2 bash -c 'bash %s'",                                   # the payload inherits the stage 2 of the shell that runs it
+    "OT_STAGE=2 bash -c 'rc=1; bash %s'",                             # an unrelated assignment does not clear it
+    "OT_STAGE=2 bash -c 'echo hi; bash %s; rc=$?'",
+    "export OT_STAGE=2; bash %s",
+    "OT_STAGE=1 bash -c 'OT_STAGE=2 bash %s'",                        # the inner assignment wins ... in both directions
+    "OT_STAGE=1 OT_STAGE=2 bash %s",
+    "env -i OT_STAGE=2 bash %s",                                      # an assignment AFTER env -i stands
+    "env -u OT_STAGE OT_STAGE=2 bash %s",
+    "OT_STAGE=2 env PATH=/x bash %s",
+]
+STAGE_FALSE = [
+    "OT_STAGE=2 bash -c 'OT_STAGE=1 bash %s'",                        # an outer 2 overridden by the inner shell
+    "OT_STAGE=2 bash -c 'OT_STAGE= bash %s'",
+    "OT_STAGE=02 bash %s", "OT_STAGE=2x bash %s", "OT_STAGE=22 bash %s", "OT_STAGE=' 2' bash %s", "OT_STAGE=2.0 bash %s",     # not a prefix match
+    "OT_STAGEX=2 bash %s", "XOT_STAGE=2 bash %s", "OT_STAGE_=2 bash %s", "MY_OT_STAGE=2 bash %s",                             # nor a prefix match of the NAME
+    "bash %s", "OT_STAGE=1 bash %s", "OT_STAGE=3 bash %s",
+    "env -u OT_STAGE bash %s", "OT_STAGE=2 env -u OT_STAGE bash %s", "OT_STAGE=2 env --unset=OT_STAGE bash %s", "OT_STAGE=2 env --unset OT_STAGE bash %s",
+    "OT_STAGE=2 env -uOT_STAGE bash %s", "OT_STAGE=2 env -i bash %s", "OT_STAGE=2 env - bash %s", "OT_STAGE=2 env -i PATH=/x bash %s",
+    "OT_STAGE=2 bash -c 'export OT_STAGE=1; bash %s'",                # residual gaps, fail closed: the payload changes the variable
+    "OT_STAGE=2 bash -c 'unset OT_STAGE; bash %s'",
+    "OT_STAGE=2 bash -c 'OT_STAGE=1; bash %s'",
+    "OT_STAGE=2 bash -c 'export -n OT_STAGE; bash %s'",
+    "OT_STAGE=2 bash -c 'declare OT_STAGE=1; bash %s'", "OT_STAGE=2 bash -c 'local OT_STAGE=1; bash %s'", "OT_STAGE=2 bash -c 'readonly OT_STAGE=1; bash %s'",
+    "OT_STAGE=2 bash -c 'eval OT_STAGE=1; bash %s'",
+    "export OT_STAGE=2; unset OT_STAGE; bash %s", "export OT_STAGE=2; export OT_STAGE=1; bash %s",
+    "OT_STAGE=2 xargs bash %s",                                       # opaque wrappers: the environment may be anything
+    "OT_STAGE=2 xargs -I{} bash %s",
+    "OT_STAGE=2 ssh h1 'bash %s'", "OT_STAGE=2 docker run img bash %s", "OT_STAGE=2 setsid xargs bash %s",
+    "OT_STAGE=2 bash -c 'xargs bash %s'",
+]
+
+
+@pytest.mark.parametrize("cmd", STAGE_TRUE)
+def test_stage_2_is_the_effective_ot_stage(cmd):
+    runs = H.route_runs_ex(["bash", "-c", cmd % RUNNER2])
+    assert runs and all(r and s2 for _, r, s2 in runs), (cmd, runs)
+
+
+@pytest.mark.parametrize("cmd", STAGE_FALSE)
+def test_anything_else_is_not_stage_2(cmd):
+    runs = H.route_runs_ex(["bash", "-c", cmd % RUNNER2])
+    assert runs and all(r and not s2 for _, r, s2 in runs), (cmd, runs)

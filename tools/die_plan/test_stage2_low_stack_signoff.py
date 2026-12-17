@@ -419,3 +419,21 @@ def test_the_same_directory_reached_through_a_symlink_is_the_same_path(tmp_path,
     (other / "config.mk").write_text(M8)
     (other / "stack_ceiling.json").write_text((Path(fork) / "stack_ceiling.json").read_text())
     assert H.refusal(str(other), job_of(str(other)), env={}).startswith("HELD (LAYER-DEFAULT")
+
+
+@pytest.mark.parametrize("form", [
+    "OT_STAGE=2 bash -c 'OT_STAGE=1 bash {r} {f} route 64 16'", "OT_STAGE=02 bash {r} {f} route 64 16", "OT_STAGE=2x bash {r} {f} route 64 16",
+    "OT_STAGEX=2 bash {r} {f} route 64 16", "OT_STAGE=2 env -u OT_STAGE bash {r} {f} route 64 16", "OT_STAGE=2 env --unset=OT_STAGE bash {r} {f} route 64 16",
+    "OT_STAGE=2 env -i bash {r} {f} route 64 16", "OT_STAGE=2 bash -c 'export OT_STAGE=1; bash {r} {f} route 64 16'",
+    "OT_STAGE=2 bash -c 'unset OT_STAGE; bash {r} {f} route 64 16'", "OT_STAGE=2 xargs bash {r} {f} route 64 16"])
+def test_the_scoped_receipt_needs_the_effective_stage_2(tmp_path, popen, form):
+    fork, _ = forked(tmp_path, popen)
+    runner = str(Path(fork).parent / "run_kit_stage1.sh")
+    assert H.refusal(fork, ["bash", "-c", form.format(r=runner, f=fork)], env={}).startswith("HELD (LAYER-DEFAULT"), form
+
+
+def test_stage_2_inherited_into_a_payload_is_admitted(tmp_path, popen):
+    fork, _ = forked(tmp_path, popen)
+    runner = str(Path(fork).parent / "run_kit_stage1.sh")
+    for form in ("OT_STAGE=2 bash -c 'bash {r} {f} route 64 16'", "OT_STAGE=1 bash -c 'OT_STAGE=2 bash {r} {f} route 64 16'", "env -i OT_STAGE=2 bash {r} {f} route 64 16"):
+        assert H.refusal(fork, ["bash", "-c", form.format(r=runner, f=fork)], env={}) == "", form
