@@ -82721,3 +82721,4 @@ intel3: ok
   epyc14 | 944 / 1007 | 62 | 16.21 / 96 | ? / ? | -
   intel3 | 480 / 1007 | 42 | 84.29 / 112 | ? / ? | -
   intel2 | 473 / 1007 | 329 | 56.00 / 112 | ? / ? | -
+- 2026-12-17 12:06 PST WAIT-STATE [KIT-WAVE -> COORD] WAIT-STRUCTURE s81/col_h9_r2__t1__cl774acf45__pv11b6518d: missing the receipt named in the hold text; reviewer lane COORD (fallback INT-R3); reason: WAIT-STRUCTURE: route hold crs4-hidden-macro-short-33aebeb712-pv11b6518d: S81-BIND: two-sided native evidence identifies 1324 of 1661 initial reports as same-net pin contacts missing layer-purpose metadata. 337 physical BEOL markers remain,
