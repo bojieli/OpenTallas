@@ -193529,3 +193529,56 @@ under, and the falsifier is unchanged: **void unless the staged cfg7 sha is `869
 directories there total 13.5 GB, and arm 5 has staged nothing because it was never admitted, so the
 drop is not this lane's.
 - 2026-12-16 23:23 PST KEEP-RENEW-HOTFIX-DRYRUN KEEP-RENEW-HOTFIX DRY RUN (FLEET-FIX, step 1 of COORD's sequence): PR #190 head 0a50a9ca keep_renew run WITHOUT --apply through the same ssh `python3 -` shape (ot_marker sent in front) on epyc9, with TODAY's policy (47 h horizon, renew under 6 h, no disk alarm; the PR defaults 8 h / 4 h / 150 GB would clamp or skip markers, see below). Result on epyc9: exit 0, 217 auto markers, would renew/add per row class: expired 129 + expiring<6h 56 (each renewed only if the entry was written in the last 24 h), CRIT-NO-MARKER 4 (would be added), clamped 0, scratch removals 0 (no review-/REVIEW- dirs on epyc9). What the PR DEFAULTS would do instead (dry runs, not applied): clamp idle entries' auto markers to 8 h: epyc9 50, epyc8 61, epyc7 97, epyc10 142, epyc13 128, hub 16 (largest: KV-PVPC/sibF8hub 311.9 GB and sibF8e7 132.7 GB on epyc7, KV-PVPC/sibF8e7t1200 132.6 GB and S81-SERDES-1207/t1clfe_s2b1214 106.6 GB on epyc8, F3-S81-LEAF/src_kvt2 79.2 GB on epyc10, FLEET-OPS-R5-HDLYSEAT/trees 89.2 GB and S81-SIGNOFF-OTHER-LANE/dbs 86.6 GB on epyc13, F4-KV-FABLE/hgv3 67.6 GB on the hub), and under the 150 GB alarm epyc14 (129.8 GB free, 119 auto markers) and intel3 (92 GB free, 112 auto markers) would stop renewing. Scratch removals under the PR defaults: epyc10 only, 3 markers on REVIEW-PR50-scratch/{head,head_noap,main} (0.2 GB each). So the interim install keeps TODAY's policy (47 h / 6 h / alarm off, via env in the hub copy of keep_renew_all.sh): it only repairs the shipping of ot_marker and adds the review-/REVIEW- exclusion; no entry loses a marker it has today. Step 2 (hub crontab line pointed at ~/tools-patched/keep-renew-1217/, original kept commented) follows now.
+# PR-REVIEW-184 DELTA2 (dabf705f..ffe57ab2) - 1217
+Reviewer: independent, read-only. Head verified: `gh pr view 184` headRefOid = ffe57ab27a8cce114b31b7a987d560bdaad9232f.
+Delta: tools/autopilot/auto_export.py (+7/-3), tools/fleet/test_ot_delete_guard_archived_bytes.py (+104).
+## VERDICT: REQUEST-CHANGES (test-only, ~6 lines; the code change itself is correct)
+Reason: delta claim (3) says "outside path answered ok not released" is covered by a RED-on-mutation test. It is not. Deleting the
+prefix half of `under_root` (`p.startswith(root.rstrip('/') + '/')`) or weakening it to no trailing slash
+(`/archive/opentallas-signed-1114-evil/x` sibling) leaves the whole file GREEN (28 passed). The only "outside" test uses a `root/../..`
+hint, which `normpath` alone already rejects, so the prefix half is an inert guard (the pattern in the 21-inert-guards note). Add one test:
+an `ok` answer whose path is a normalised absolute path outside the root (`/etc/x`, and the sibling-prefix `<root>-evil/x`) must not be
+listed. Nothing else blocks.
+- Extracted only tools/fleet, tools/autopilot, tools/die_plan (export_gate import) of ffe57ab2 via path-limited git archive into
+  $CLAUDE_JOB_DIR/tmp/r184 (223 MB incl. die_plan), python3.10 -I for my scripts.
+- PR focused test file test_ot_delete_guard_archived_bytes.py: 28 passed.
+- 11 mutants of auto_export.py against that file:
+  | mutant | result |
+  |---|---|
+  | os.walk followlinks=True | RED test_f6_dir_symlink_is_not_walked |
+  | bytes_check lstat->stat | RED test_f6_bytes_check_refuses_a_symlink_itself |
+  | walk lstat->stat | RED test_f6_file_symlink_to_outside_bytes_is_not_a_copy |
+  | walk drop S_ISREG | RED test_f6_fifo_is_not_a_candidate |
+  | bytes_check drop S_ISREG | RED (symlink_itself) |
+  | under_root drop normpath | RED test_f6_dotdot_hint_outside_root_is_not_released |
+  | under_root drop prefix | **GREEN (gap)** |
+  | under_root prefix without trailing slash | **GREEN (gap)** |
+  | row_fresh drop -600 lower bound | RED test_future_dated_rows_are_not_released |
+  | hints added as candidates | RED dotdot test |
+  | revert builder to old bare-prefix check | RED dotdot test |
+  (guard-side future-dated row bound and the positive hard-link test were not separately mutated.)
+- Synthetic edge script (own tmp dirs, deleted): under_root and archive_lookup behaviour below.
+- Not run: the rest of the fleet/autopilot suites, AGIdock/real hosts (not contacted), any other Python version (only 3.10.12 here).
+## Attack results
+- under_root: rejects trailing slash, `//`, `/./`, `/../`, wrong case, relative, sibling-prefix `root-evil`, root itself, bytes, None.
+  Root given with trailing slash(es) works (rstrip). An unnormalised AGI_ROOT (`/a//b`) fails closed (nothing released).
+  Note (non-blocking): a path ending in `\n` (or containing `\t`/`\n`) passes under_root; the builder formats it into a TSV line, so a
+  hostile filename inside the archive could split/forge a row. Needs a hostile file written into the archive root, so low severity;
+  suggest rejecting control characters in under_root.
+- Path hints: only reorder candidates; they never add one (mutant adding them goes RED). A direct `root/../outside` hint is never listed
+  because the result path comes from the walk, and the builder's under_root re-check rejects any non-normalised path.
+- Symlinked intermediate dirs: os.walk(followlinks=False) lists a symlink-to-dir in dirnames only, never descends, and never puts it in
+  filenames. Verified empirically (dir link at top and nested): lookup with and without hints never returned the link path; nothing under
+  a symlinked dir was found. So a path through a symlinked dir cannot be produced by the walk. The removed `ds[:] = ...islink` filter was
+  redundant on every Python >= 3.x: followlinks=False is the documented default and long-standing; the dir link itself is not a file
+  candidate (lstat/S_ISREG would also drop it). No protection lost; only the bytes_check lstat covers the final component, which is
+  enough because callers are the walk (no intermediate links) and index_db_items (rtx side, local root, has its own '/../' '/./' filter;
+  untouched by this delta).
+- Root itself a symlink: walk follows the top, results are under `rootlink/...`; fine if AGI_ROOT is the operator's own link. Root with
+  `..` inside gives `root/real/../real/x`, which the hub under_root then refuses (fail closed). Not a risk.
+- Hard link: a regular file inside root whose other link is outside is reported ok. My view: acceptable, it is the same inode, the
+  bytes survive deleting the outside name, and hard links cannot span filesystems. Only a copy-on-another-fs would matter and that is a
+  real separate file. The positive test pins this behaviour.
+- TOCTOU: file hashed at time T, row valid for ARCHIVED_ROW_MAX_AGE_H, delete happens later; a replace/removal in between is possible but
+  bounded by row freshness and the cache key (inode, ctime_ns). Pre-existing design, unchanged by the delta; not a finding.
+- 2026-12-16 23:23 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-16T23:12:50-08:00; HEAD: to-run 27, done 29, real 0 13, real>0 11 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 5; QC: to-run 164, done 167, real 0 36, real>0 106 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555', 'sle_su_l1__cl5ea486db', 'slw_su_l0__cl1e5219ea', 'slw_su_l1__clcc9d0155', 'slw_hc1__cl68f9248e__cle683a076', 'slw_su_l1__cla2a78701', 'slw_fe_v1__clfe325744__cldb4efe33', 'sle_su_l1__clc6d66f5b', 'sle_stm_v2__cl55be2264', 'sle_ctl__cla4f6f12f', 'sle_fw_v2__cl6740750e', 'slw_fw_v1__clf51c11d8__cl592e3d37'], failed 25
