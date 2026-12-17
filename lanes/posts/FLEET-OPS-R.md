@@ -4963,3 +4963,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-16 21:05 PST HOST-REPORT 2026-12-16 21:05 | tolera L7.05/112 units0 free409G | loved- L192.03/96 units26 free1238G | outgoi L32.19/96 units16 free414G | renewe L94.12/96 units39 free58G | civil- L49.49/96 units13 free349G | mighty L36.91/96 units18 free590G | exact- L7.88/96 units6 free138G | helped L61.88/112 units13 free441G | HOST-CAPS ok (0 owned caps) | TOOL-COPY 1 copies (1 ALERT > 24 h): intel2:keep_renew_all.sh[PINNED-RT,25 h]
 - 2026-12-16 21:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-16 21:13 PST DISK-RATE epyc13 /srv/opentallas-scratch2: free 626 GB, falling 122 GB/h, floor 50 GB in 4.7 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc13 (written last hour): MERGED-DRC 24 GB/h units oth-ubuntu-3442366-1797482991,oth-ubuntu-3457336-1797483016,oth-ubuntu-3463252-1797483025,oth-ubuntu-3466656-1797483033; S81-OVFSTOP-10 10 GB/h units oth-ubuntu-1947245-1797478444,oth-ubuntu-1973921-1797478523,oth-ubuntu-2401812-1797479945; S81-DSDV-OUTLINE 2 GB/h units oth-ubuntu-2627007-1797480533,oth-ubuntu-2641263-1797480602; S81-SVC-OWNER 1 GB/h units oth-ubuntu-3915016-1797484345; KV-LEAF-RTL 0 GB/h units oth-ubuntu-3917942-1797484348 (cron disk_rate.py; read-only)
+- 2026-12-16 22:01 PST FLEET HOSTS TABLE 2026-12-16 22:01 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 88 / 1007 | 1149 | 112.50 / 96 | ? / ? | MEM<100GB
+  epyc8 | 851 / 1007 | 428 | 21.17 / 96 | ? / ? | -
+  epyc9 | 611 / 1007 | 51 | 75.06 / 96 | ? / ? | -
+  epyc10 | 691 / 1007 | 341 | 29.15 / 96 | ? / ? | -
+  epyc13 | 802 / 1007 | 542 | 61.70 / 96 | ? / ? | -
+  epyc14 | 914 / 1007 | 133 | 6.65 / 96 | ? / ? | -
+  intel3 | 780 / 1007 | 422 | 40.69 / 112 | ? / ? | -
+  intel2 | 953 / 1007 | 404 | 11.00 / 112 | ? / ? | -
