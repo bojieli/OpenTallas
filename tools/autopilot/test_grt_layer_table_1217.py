@@ -86,6 +86,21 @@ def test_concurrent_appenders_lose_and_tear_nothing(tmp_path):
     assert sum(got) == 20 and len(rows) == 20 and not bad and len({r["unit"] for r in rows}) == 20
 
 
+def test_first_visible_header_is_complete_even_if_an_appender_wins(tmp_path, monkeypatch):
+    p = tmp_path / "t.tsv"
+    link = os.link
+
+    def race(src, dest):
+        assert Path(src).read_text() == T.HEADER
+        monkeypatch.setattr(os, "link", link)
+        assert T.append_row(row(1), p)
+        link(src, dest)
+
+    monkeypatch.setattr(os, "link", race)
+    assert not T.ensure_file(p)
+    assert T.read_rows(p) == ([row(1)], [])
+
+
 def test_an_appender_waits_for_the_lock_holder(tmp_path):
     import threading
     import time
@@ -144,11 +159,23 @@ def test_a_compared_run_writes_the_checked_record_clean_or_not_and_an_unchecked_
 
 
 # ---- the probe carries it, the hub writes the row
+def routed_kit(tmp):
+    so, orig = build(tmp, host=None, carried=SHA)
+    rec = json.loads(so.read_text())
+    kit = Path(rec["inputs"]["kit"])
+    odb = kit / "run/results/asap7/u/base/6_final.odb"
+    odb.parent.mkdir(parents=True)
+    orig.rename(odb)
+    rec["inputs"].update(odb=str(odb), design="u")
+    so.write_text(json.dumps(rec))
+    set_config(kit)
+    os.utime(kit / "config.mk", (OLD - 1, OLD - 1))
+    return so, odb, kit
+
+
 def checked_kit(tmp, layer="M8", name="a"):
     """a kit as the harness builds it, with its GRT log (older than the database) and the record the kit's own check writes"""
-    so, odb = build(tmp / name, host=None)
-    kit = Path(json.loads(so.read_text())["inputs"]["kit"])
-    set_config(kit)
+    so, odb, kit = routed_kit(tmp / name)
     grt_log(kit, layer, OLD)
     H.write_finding(kit)
     return so, odb, kit
@@ -194,10 +221,63 @@ def test_a_database_older_than_the_compared_log_is_not_attached(tmp_path):
     assert "grt_layer" not in probe_unit(tmp_path / "old", so)
 
 
+@pytest.mark.parametrize("case", ["sibling", "outside", "no_sha", "override", "regenerated", "same_bytes", "newer", "legacy", "link"])
+def test_unbound_evidence_is_omitted_without_blocking_export(tmp_path, case):
+    so, odb, kit = checked_kit(tmp_path)
+    rec = json.loads(so.read_text())
+    log = kit / "run/logs/asap7/u/base/5_1_grt.log"
+    if case in ("sibling", "outside"):
+        dst = (kit / "run/results/asap7/a/base" if case == "sibling" else tmp_path / "other") / odb.name
+        dst.parent.mkdir(parents=True)
+        odb.rename(dst)
+        rec["inputs"].update(odb=str(dst), design="a")
+        if case == "sibling":
+            other = kit / "run/logs/asap7/a/base/5_1_grt.log"
+            other.parent.mkdir(parents=True)
+            other.write_bytes(log.read_bytes())
+            os.utime(other, (OLD, OLD))
+    elif case == "no_sha":
+        del rec["inputs"]["odb_sha256"]
+    elif case == "override":
+        (kit / "run_kit.sh").write_text("make MAX_ROUTING_LAYER=M8\n")
+        os.utime(kit / "run_kit.sh", (OLD - 1, OLD - 1))
+    elif case == "regenerated":
+        set_config(kit, M9.replace("M9", "M8"))
+        H.write_finding(kit)
+    elif case == "same_bytes":
+        grt_log(kit, "M8", OLD + 1)
+    elif case == "newer":
+        grt_log(kit, "M8", odb.stat().st_mtime + 1)
+        H.write_finding(kit)
+    elif case == "legacy":
+        check = json.loads((kit / H.CHECKED_FILE).read_text())
+        check.pop("log_rel", None)
+        (kit / H.CHECKED_FILE).write_text(json.dumps(check))
+    elif case == "link":
+        log.rename(tmp_path / "external")
+        log.symlink_to(tmp_path / "external")
+    so.write_text(json.dumps(rec))
+    unit = probe_unit(tmp_path / "a", so)
+    assert "err" not in unit and "grt_layer" not in unit
+
+
+def test_ambiguous_log_and_changed_database_have_no_row(tmp_path, monkeypatch):
+    so, odb, kit = checked_kit(tmp_path)
+    u = probe_unit(tmp_path / "a", so)
+    tbl = tmp_path / "findings.tsv"
+    monkeypatch.setenv("OT_GRT_LAYER_TABLE", str(tbl))
+    assert not AE.grt_layer_row("S81", "u", "0" * 64, u) and not tbl.exists()
+    other = kit / "run/logs/asap7/a/base/5_1_grt.log"
+    other.parent.mkdir(parents=True)
+    other.write_text("[INFO GRT-0021] Max routing layer: M9\n")
+    assert H.grt_layer_checked(kit) is None
+    assert "grt_layer" not in probe_unit(tmp_path / "a", so)
+
+
 def test_the_hub_appends_a_row_bound_to_the_exported_sha_and_never_blocks(tmp_path, monkeypatch, capsys):
     tbl = tmp_path / "ev" / "GRT-LAYER-FINDINGS.tsv"
     monkeypatch.setenv("OT_GRT_LAYER_TABLE", str(tbl))
-    u = {"grt_layer": {"finding": "GRT-LAYER-MISMATCH", "effective": "M9", "grt_0021": "M8", "kit": "/k/x"}}
+    u = {"grt_layer": {"odb_sha256": SHA, "finding": "GRT-LAYER-MISMATCH", "effective": "M9", "grt_0021": "M8", "kit": "/k/x"}}
     assert AE.grt_layer_row("S81", "unit_a", SHA, u) is True
     assert AE.grt_layer_row("S81", "unit_a", SHA, u) is False                                    # a repeated export does not repeat the row
     rows, bad = T.read_rows(tbl)
@@ -218,9 +298,7 @@ def test_end_to_end_kit_check_probe_and_hub_row(tmp_path, monkeypatch):
     monkeypatch.setenv("OT_GRT_LAYER_TABLE", str(tbl))
     outs = {}
     for name, layer in (("mismatch", "M8"), ("clean", "M9"), ("unchecked", None)):
-        so, odb = build(tmp_path / name, host=None)
-        kit = Path(json.loads(so.read_text())["inputs"]["kit"])
-        set_config(kit)
+        so, odb, kit = routed_kit(tmp_path / name)
         if layer:
             grt_log(kit, layer, OLD)
             r = subprocess.run([sys.executable, "-I", str(HERE.parent / "fleet" / "ot_m12_hold.py"), "grt-layer", str(kit)], capture_output=True, text=True)

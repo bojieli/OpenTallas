@@ -878,12 +878,6 @@ def grt_layer_finding(kit):
     return None
 
 
-def _grt_log(kit):
-    """-> the path of the kit's 5_1_grt.log that every GRT-layer check compares (the last of the sorted logs), or ''"""
-    logs = sorted(glob.glob(os.path.join(glob.escape(str(kit)), "run", "logs", "asap7", "*", "base", "5_1_grt.log")))
-    return logs[-1] if logs else ""
-
-
 def _file_sha(path):
     import hashlib
     h = hashlib.sha256()
@@ -920,17 +914,30 @@ CHECKED_FILE = "GRT_LAYER_CHECKED.json"
 def grt_layer_checked(kit):
     """-> the record of a kit whose GRT layer WAS checked (a finding of any kind, or a clean comparison), else None (no log / no stated layer = not checked).  This is the evidence the
     hub findings table is written from (tools/autopilot/grt_layer_table.py): finding = clean | GRT-LAYER-MISMATCH | GRT-LAYER-NO-LINE | GRT-LAYER-UNREADABLE"""
+    # A kit-wide check cannot select between multiple designs. Keep the existing
+    # diagnostic behavior separate and only publish an unambiguous comparison.
+    def snapshot():
+        logs = glob.glob(os.path.join(glob.escape(str(kit)), "run", "logs", "asap7", "*", "base", "5_1_grt.log"))
+        if len(logs) != 1:
+            return None
+        log = logs[0]
+        configs = {name: _file_sha(os.path.join(kit, name)) for name in ("config.mk", "run_kit.sh")
+                   if os.path.isfile(os.path.join(kit, name))}
+        return dict(log=log, log_rel=os.path.relpath(log, kit), log_sha256=_file_sha(log),
+                    log_mtime_ns=os.stat(log).st_mtime_ns, config_shas=configs)
+
+    before = snapshot()
+    if not before:
+        return None
     f = grt_layer_finding(kit)
     if f:
         rec = {"finding": f["finding"], "effective": f.get("effective") or "", "grt_0021": f.get("grt_0021") or ""}
     else:
         c = _clean_values(kit)
         rec = {"finding": "clean", "effective": "M%d" % c[0], "grt_0021": c[1]} if c else None
-    log = _grt_log(kit)
-    if rec and log:
-        # bound to the compared run: the exporter attaches the record only to a kit whose 5_1_grt.log still has this sha (a later GRT run, or a vanished log, leaves it unattached)
-        rec.update(log=log, log_sha256=_file_sha(log), log_mtime=os.path.getmtime(log))
-    return rec if rec and log else None
+    if rec and before == snapshot():
+        return dict(rec, **before, log_mtime=before["log_mtime_ns"] / 1e9)
+    return None
 
 
 def write_finding(kit):

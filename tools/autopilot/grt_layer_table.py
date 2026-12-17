@@ -9,6 +9,7 @@ import fcntl
 import os
 import re
 import sys
+import tempfile
 
 COLUMNS = ("die", "unit", "odb_sha256", "finding", "effective", "grt_0021", "kit", "checked")
 HEADER = "\t".join(COLUMNS) + "\n"
@@ -22,13 +23,20 @@ def table_path():
 def ensure_file(path=None):
     """create the table with its header when it is missing (exclusive create: a racing writer cannot truncate rows); an existing file is never touched.  -> True when created"""
     path = path or table_path()
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    try:
-        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
-    except FileExistsError:
+    directory = os.path.dirname(path) or "."
+    if os.path.lexists(path):
         return False
-    with os.fdopen(fd, "w") as fh:
+    os.makedirs(directory, exist_ok=True)
+    # Publish the complete header at once. Creating the visible file before
+    # writing the header lets another appender lock an empty table and lose row 1.
+    with tempfile.NamedTemporaryFile(mode="w", dir=directory) as fh:
         fh.write(HEADER)
+        fh.flush()
+        os.fchmod(fh.fileno(), 0o644)
+        try:
+            os.link(fh.name, path)
+        except FileExistsError:
+            return False
     return True
 
 
