@@ -1127,3 +1127,19 @@ def test_fgs_the_receipt_carries_what_was_scanned(tmp_path):
     assert F.main(["apply", str(k2)]) == 3
     rec = json.loads((k2 / F.RECEIPT).read_text().splitlines()[-1])
     assert {s["file"] for s in rec["scanned"]} >= {"config.mk", "chain.tcl", "channel_reseat_a.tcl"}
+
+
+def test_fgs_a_glob_in_a_file_outside_the_kit_scopes_too(tmp_path):
+    """the outside file globs the directory; the kit's own code only sources it and writes a .tcl"""
+    out = tmp_path / "shared_loader.tcl"
+    out.write_text("foreach f [glob /work/fixes/*] {\n  eval [read [open $f]]\n}\n")
+    k = _chained_kit(tmp_path, "outglob", CHAIN, {"chain.tcl": WRITES_TCL + "source %s\n" % out, "fixes/reseat": FIX, "NOTE": FIX})
+    assert _names(k) == ["fixes/reseat"]
+
+
+def test_fgs_a_relative_glob_is_matched_on_the_file_name_too(tmp_path):
+    """a pattern without a directory (the flow's working directory is not the kit root) matches a nested file by its name"""
+    k = _chained_kit(tmp_path, "relglob", CHAIN, {
+        "chain.tcl": WRITES_TCL + "foreach f [glob ab*.fix] {\n  eval [read [open $f]]\n}\n",
+        "sub/abc.fix": FIX, "NOTE": FIX})
+    assert _names(k) == ["sub/abc.fix"]

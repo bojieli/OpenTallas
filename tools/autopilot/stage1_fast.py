@@ -654,7 +654,7 @@ def code_globs(text):
         lists = bool(LISTS_DIR.search(ln))
         for tok in GLOB_TOKEN.findall(ln):
             rel = _kit_relative(tok)
-            if rel is None or not rel:
+            if rel is None:
                 continue
             if lists or re.search(r"[A-Za-z0-9_.+]", rel):
                 out.add(rel)
