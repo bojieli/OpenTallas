@@ -80825,3 +80825,4 @@ LIMITS. If the source is missing or autocleaned to an empty Make dependency, a n
 - 2026-12-17 05:20 PST FLEET epyc8 disk 05:20 PST: 99% used, 101 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 05:20 PST FLEET epyc14 scratch2 free 95 GB (< 150): fleet floor alarm
 - OPS-LANE 05:20 PST trend: epyc10 scratch2 140962 MB (floor 50 GB), epyc14 scratch2 96207 MB (floor 150 GB).
+- 2026-12-17 05:21 PST DIED [KV-HG-V3] ot-run oth-ubuntu-2026573-1797513678 on ubuntu: rc=1 after 19 s, ended 05:21:32, log /home/ubuntu/kvhgv3-clone-scripts/p13_pair_1217/k672.log, cmd: --hosts intel2 --mem 3 --threads 2 --disk 2 --dir /srv/opentallas-scratch2/claude/KV-HG-V3/p13_pair_1217/k672 -- bash run.sh | class=TOOL-TRACEBACK cause=tools.qwen_static_schedule.calendar.ScheduleError: user 3: no whole token fits the frame (F = 5)
