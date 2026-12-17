@@ -5502,3 +5502,5 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - OPS-LANE 20:18 PST trend: epyc10 scratch2 392229 MB (floor 50 GB), epyc14 scratch2 142972 MB (floor 150 GB).
 - OPS-LANE 20:20 PST trend: intel3 scratch2 474041 MB.
 - OPS-LANE 20:21 PST epyc13 canary 256 MB dsync: 2.537361142 s
+- OPS-LANE 20:23 PST trend: epyc10 scratch2 387554 MB (floor 50 GB), epyc14 scratch2 142974 MB (floor 150 GB).
+- OPS-LANE 20:25 PST trend: intel3 scratch2 467348 MB.
