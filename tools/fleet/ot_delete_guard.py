@@ -171,11 +171,14 @@ SCRATCH_DATASET = re.compile(r"/srv/opentallas-scratch[0-9]*/claude/[^/]+(?:/[^/
 
 
 class LiveText(str):
-    """The usual process text plus separate canonical service datasets for overlap checks."""
+    """The usual process text plus separate canonical service datasets for overlap checks.
+    kit_paths (KIT-SCOPE 12-17): the cwd and open-file paths of every process the scan could read, EXCEPT input holders (ot_input_holder.py:
+    they pin only their exact path, owner rule 6) and the caller's own process chain (the delete request is not a consumer of the kit)."""
 
-    def __new__(cls, text, datasets):
+    def __new__(cls, text, datasets, kit_paths=()):
         entry = super().__new__(cls, text)
         entry.datasets = frozenset(datasets)
+        entry.kit_paths = frozenset(kit_paths)
         return entry
 
 
@@ -239,13 +242,22 @@ def ancestor_pids(pid=None, proc="/proc"):
     return out
 
 
+INPUT_HOLDER = "ot_input_holder.py"
+
+
+def input_holder_process(cmdline):
+    """True when the process runs ot_input_holder.py (interpreter + script, or the script itself): an input holder is not a consumer of a kit"""
+    return any(os.path.basename(os.fsdecode(a)) == INPUT_HOLDER for a in cmdline.split(b"\0", 3)[:3])
+
+
 def _live_text(skip=()):
-    t, datasets, me = [], set(), {os.getpid(), os.getppid(), *skip}
+    t, datasets, kit_paths, me = [], set(), set(), {os.getpid(), os.getppid(), *skip}
     anc = ancestor_pids()
     for p in glob.glob("/proc/[0-9]*"):
         pid = int(p[6:])
         if pid in me:
             continue
+        own = []
         try:
             cmdline = b""
             if pid not in anc:            # an ancestor's cmdline is the delete request itself; its cwd / open files still count
@@ -253,7 +265,7 @@ def _live_text(skip=()):
                     cmdline = f.read()
                 t.append(cmdline.decode("latin1").replace("\0", "\n"))   # RETIRE-FIX 12-06: argv is NUL separated; an argument that IS the dir was never matched
             cwd = os.readlink(p + "/cwd")
-            t.append(cwd)
+            t.append(cwd); own.append(cwd)
             if b".py" in cmdline and explorer_process(cmdline, cwd):
                 datasets.update(explorer_datasets(p))
         except OSError:
@@ -261,13 +273,16 @@ def _live_text(skip=()):
         try:
             for f in os.listdir(p + "/fd"):
                 try:
-                    t.append(os.readlink(p + "/fd/" + f))
+                    x = os.readlink(p + "/fd/" + f)
+                    t.append(x); own.append(x)
                 except OSError:
                     pass
         except OSError:
             pass
+        if pid not in anc and not input_holder_process(cmdline):
+            kit_paths.update(canon_text(x[:-len(" (deleted)")] if x.endswith(" (deleted)") else x) for x in own if x.startswith("/"))
     _CACHE["n"] = len(t)
-    return LiveText("\n".join(t).replace("opentallas-scratch3", "opentallas-scratch2"), datasets)
+    return LiveText("\n".join(t).replace("opentallas-scratch3", "opentallas-scratch2"), datasets, kit_paths)
 
 
 def load_allow_exact(path=None, now=None):
@@ -1026,6 +1041,90 @@ def canon_text(text):
     return re.sub(r"opentallas-scratch[0-9]*(?=/)", "opentallas-scratch2", text)
 
 
+# KIT-SCOPE (DISK-EPYC10 12-17): epyc9 02:45:27Z, a lane watcher ran `ot-delete .../KV-PV-STRAP/relay/kv3_pv_v8/run` and the guard said "delete" -- no process in
+# run/, no write in run/ for 15 min, no counted sha.  But run/ was the INPUT of the kit's running stage-2 chain: the sibling s2close/ queued signoff.py and
+# hold_eco_internal_run.py with --base .../run/results/asap7/dp_kv3_pv_v8/base, and s2close was being written that hour.  The guard only looked at the path
+# it was handed.  Now a target inside a KIT is judged with the kit around it:
+#   kit root = the nearest dir from the target up (target included, at most KIT_SCOPE_MAX_UP levels, never above the lane dir) holding config.mk, s2close/
+#   or a *.queue.log;  refused when, anywhere in the kit root OUTSIDE the target, (a) a past-dated regular file was written in the last KIT_SCOPE_RECENT_H
+#   (a future-dated file is not "recent") or (b) a live path: the cwd / an open file of a process (input holders excluded: they pin only their exact path)
+#   or a container mount at, above or below the kit root.  No kit root: nothing changes.  The target's own recency / liveness stays the other checks' job.
+KIT_SCOPE = "kit-scope"
+KIT_SCOPE_RECENT_H = 48.0
+KIT_SCOPE_MAX_UP = 4
+KIT_MARK_FILE, KIT_MARK_DIR, KIT_MARK_GLOB = "config.mk", "s2close", "*.queue.log"
+
+
+def is_kit_root(d):
+    return (os.path.isfile(os.path.join(d, KIT_MARK_FILE)) or os.path.isdir(os.path.join(d, KIT_MARK_DIR))
+            or bool(glob.glob(os.path.join(glob.escape(d), KIT_MARK_GLOB))))
+
+
+def kit_root_of(t):
+    """-> the kit root of t (see KIT-SCOPE above), or None"""
+    parts = t.rstrip("/").split("/")
+    low = _lane_root_n(parts)
+    for n in range(len(parts), max(len(parts) - KIT_SCOPE_MAX_UP, low) - 1, -1):
+        d = "/".join(parts[:n])
+        if os.path.isdir(d) and not os.path.islink(d) and is_kit_root(d):
+            return d
+    return None
+
+
+def _under(p, d):
+    return p == d or p.startswith(d + "/")
+
+
+def kit_scope_refusal(t, ptext=None, mounts=None, now=None, timeout=None):
+    """-> "kit-scope: ..." when t lies in a kit whose other parts are live or were written in the last KIT_SCOPE_RECENT_H, else None.
+    t is the real filesystem path.  ptext: a LiveText (its kit_paths are used) or plain text (one path per line, tests); default the cached scan.
+    mounts: container mount text; default container_mount_text() (no docker answer = refused, as live_usage_refusal).  The tree walk has the
+    recent-write scan's cap (RECENT_SCAN_S) and a walk that does not finish refuses this pass."""
+    k = kit_root_of(t)
+    if not k or k == t.rstrip("/") or not os.path.lexists(t):
+        return None                      # no kit, or the target IS the kit root (nothing outside it: the other checks decide)
+    ev = EVID.setdefault("kit_scope", {})
+    ev["kit"] = k
+    kc, tc = canon(k), canon(t)
+    pt = ptext if hasattr(ptext, "kit_paths") else live_text()
+    live = pt.kit_paths if hasattr(pt, "kit_paths") else {canon_text(x.strip()) for x in str(pt).splitlines() if x.startswith("/")}
+    for p in sorted(live):
+        p = p.rstrip("/")
+        if _under(p, kc) and not _under(p, tc):
+            ev["result"] = "live"
+            return "%s: kit %s is in use outside the target (process cwd / open file %s)" % (KIT_SCOPE, k, p[:200])
+    mounts = container_mount_text() if mounts is None else mounts
+    if mounts is None:
+        ev["result"] = "no docker answer"
+        return "%s: docker did not answer: cannot tell whether a container uses kit %s (retried next pass)" % (KIT_SCOPE, k)
+    for m in canon_text(mounts).split("\n"):
+        m = m.strip().rstrip("/")
+        if not m.startswith("/") or len(m.split("/")) < _lane_root_n(m.split("/")):
+            continue                     # above the lane dir: too broad to name one kit (as live_dir_above)
+        if (_under(m, kc) and not _under(m, tc)) or kc.startswith(m + "/"):
+            ev["result"] = "mount"
+            return "%s: a running container mounts %s (kit %s)" % (KIT_SCOPE, m[:200], k)
+    now = time.time() if now is None else now
+    cap = RECENT_SCAN_S if timeout is None else timeout
+    cut = now - KIT_SCOPE_RECENT_H * 3600      # window (cut, now]: a file dated in the future (skewed clock, restored archive) is not a recent write
+    cmd = ["find", k, "(", "-samefile", t, "-prune", ")", "-o",
+           "(", "-type", "f", "-newermt", "@%d" % int(cut), "!", "-newermt", "@%d" % (int(now) + 1), "-printf", "%p\\0", "-quit", ")"]
+    t0 = time.time()
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=cap)
+    except subprocess.TimeoutExpired:
+        ev.update(result="timeout", secs=round(time.time() - t0, 1))
+        return "%s: kit scan of %s did not finish in %g s: cannot tell whether the kit is still in use (retried next pass)" % (KIT_SCOPE, k, cap)
+    except Exception as e:  # noqa: BLE001
+        ev.update(result="error %s" % type(e).__name__, secs=round(time.time() - t0, 1))
+        return "%s: kit scan of %s failed (%s): cannot tell whether the kit is still in use" % (KIT_SCOPE, k, type(e).__name__)
+    hit = r.stdout.split("\0", 1)[0]
+    ev.update(result="recent" if hit else "none", secs=round(time.time() - t0, 1))
+    if hit:
+        return "%s: kit %s was written in the last %g h outside the target: %s" % (KIT_SCOPE, k, KIT_SCOPE_RECENT_H, hit[:200])
+    return None
+
+
 def live_dir_above(text, t, min_comps=4, rx=None):
     """a live directory (docker mount source, process cwd, directory named in a command line) that CONTAINS t protects it: P3-OVERFLOW/v1/run was removed
     under a job whose mount / --dir was an ancestor.  Directories above the lane level (/srv/<scratch>/claude) are too broad to count."""
@@ -1179,7 +1278,7 @@ def refuse(target, protected=None, ptext=None, why_list=None, current=None, allo
     ages, signed-unexported, ancestor protects: all gone.  Exceptions kept since: sealed trees, the bounded .ot-keep-until marker (R34-1209; since
     DISK-EPYC10 12-16 on the target; an EXPLICIT one (lane / COORD text, not a keep_renew auto marker) also on any dir above it strictly below the lane
     dir, or any dir below a dir target; 48 h cap, 20 GB floor; a lane dir's own
-    marker only makes ot_sweep skip the lane), counted DBs, spool.  OT_GUARD_LEGACY=1 restores the old rule set (tests of those rules only)."""
+    marker only makes ot_sweep skip the lane), counted DBs, spool, and the kit around the target (KIT-SCOPE 12-17: a live or 48 h-recent kit protects every part of it).  OT_GUARD_LEGACY=1 restores the old rule set (tests of those rules only)."""
     if os.environ.get("OT_GUARD_LEGACY") == "1":
         return refuse_legacy(target, protected, ptext, why_list, current, allow, trimmed_dirs)
     EVID.clear()
@@ -1569,7 +1668,10 @@ def _refuse_running_only(target, ptext=None):
     sp_ = spool_refusal(t)
     if sp_:
         return sp_
-    return recent_write_refusal(rp)
+    rw_ = recent_write_refusal(rp)
+    if rw_:
+        return rw_
+    return kit_scope_refusal(rp, ptext)      # last: the target's own checks first, then the kit around it (KIT-SCOPE 12-17)
 
 
 def refuse_legacy(target, protected=None, ptext=None, why_list=None, current=None, allow=None, trimmed_dirs=None):
