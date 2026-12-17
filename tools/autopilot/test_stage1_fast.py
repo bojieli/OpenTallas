@@ -1143,3 +1143,61 @@ def test_fgs_a_relative_glob_is_matched_on_the_file_name_too(tmp_path):
         "chain.tcl": WRITES_TCL + "foreach f [glob ab*.fix] {\n  eval [read [open $f]]\n}\n",
         "sub/abc.fix": FIX, "NOTE": FIX})
     assert _names(k) == ["sub/abc.fix"]
+
+
+# ---------------------------------------------- PR #106 re-review (12-17): the directory or the file name lives in a variable
+def test_fgs_a_glob_over_a_directory_held_in_a_variable_still_refuses(tmp_path):
+    """re-review repro: `set d /work/fixes; foreach f [glob $d/*] { source $f }` was refused on main, launched on the head"""
+    k = _chained_kit(tmp_path, "var1", CHAIN, {
+        "chain.tcl": WRITES_TCL + "set d /work/fixes\nforeach f [glob $d/*] { source $f }\n",
+        "fixes/reseat": FIX, "EVIDENCE_ONLY": EVIDENCE_ONLY})
+    assert _names(k) == ["fixes/reseat"]
+
+
+def test_fgs_a_variable_directory_the_file_does_not_resolve_admits_every_text_file(tmp_path):
+    """the directory comes from the environment: it may be anything, so the glob's pattern is `*` -- generous on purpose,
+    being scanned costs nothing and not being scanned costs a skipped fix"""
+    k = _chained_kit(tmp_path, "var2", CHAIN, {
+        "chain.tcl": WRITES_TCL + "foreach f [glob $::env(FIXDIR)/*] { source $f }\n", "fixes/reseat": FIX})
+    assert _names(k) == ["fixes/reseat"]
+
+
+def test_fgs_a_file_name_built_from_a_variable_still_refuses(tmp_path):
+    """`${n}_fix` and `[file join /work/fixes $n]`: the name is computed, the directory and the suffix are not"""
+    k = _chained_kit(tmp_path, "var3", CHAIN, {
+        "chain.tcl": WRITES_TCL + "foreach n {a b} { source /work/fixes/${n}_fix }\n", "fixes/a_fix": FIX, "fixes/NOTE": FIX})
+    assert _names(k) == ["fixes/a_fix"]
+    k = _chained_kit(tmp_path, "var4", CHAIN, {
+        "chain.tcl": WRITES_TCL + "foreach n {a b} { source [file join /work/fixes $n] }\n", "fixes/a": FIX, "NOTE": FIX})
+    assert _names(k) == ["fixes/a"]
+
+
+def test_fgs_a_bare_variable_names_no_path_and_admits_nothing(tmp_path):
+    """the narrowing survives: `source $f` and `[glob ...]` with a bare variable argument admit nothing by themselves"""
+    k = _chained_kit(tmp_path, "var5", CHAIN, {
+        "chain.tcl": WRITES_TCL + "foreach f $files { source $f }\n", "EVIDENCE_ONLY": EVIDENCE_ONLY, "NOTE": FIX})
+    assert _names(k) == []
+
+
+def test_fgs_python_computed_names_are_a_stated_limit(tmp_path):
+    """STATED LIMIT, pinned so it cannot change unnoticed: a file name a PYTHON line builds with os.path.join or an f-string is
+    not a `$var` reference and is not resolved; a template read that way is not scanned.  (The generous pattern route is closed
+    for Tcl and shell, where names are `$var` words.)"""
+    k = _chained_kit(tmp_path, "var6", CHAIN, {
+        "chain.tcl": "exec python3 /work/gen.py\nsource /work/out.tcl\n",
+        "gen.py": "import os, sys\nn = sys.argv[1]\nopen('/work/out.tcl', 'w').write(open(os.path.join('/work/tmpl', n)).read())\n",
+        "tmpl/x": FIX})
+    assert _names(k) == []
+
+
+@pytest.mark.parametrize("text, want", [
+    ("set d /work/fixes\nforeach f [glob $d/*] { source $f }\n", {"fixes/*"}),
+    ("d=/work/fixes\nfor f in $d/*; do . $f; done\n", {"fixes/*"}),
+    ("foreach f [glob $d/*] { source $f }\n", {"*"}),
+    ("source /work/fixes/${n}_fix\n", {"fixes/*_fix"}),
+    ("source [file join /work/fixes $n]\n", {"fixes/*"}),
+    ("foreach f [glob [file join /work/fixes *]] { x }\n", {"fixes/*"}),
+    ("source $f\n", set()),
+])
+def test_fgs_code_globs_variables_table(text, want):
+    assert F.code_globs(text) == want

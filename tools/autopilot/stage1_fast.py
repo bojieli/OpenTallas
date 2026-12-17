@@ -645,17 +645,54 @@ def _kit_relative(tok):
     return tok
 
 
+VAR_REF = re.compile(r"\$\{[A-Za-z_]\w*\}|\$::env\(\w+\)|\$[A-Za-z_]\w*")
+VAR_ASSIGN = re.compile(r"""^(?:set\s+(\w+)\s+|(\w+)=)["']?([^\s"'$\[]+)["']?$""")
+PATH_VAR = re.compile(r"(?<=[\w./-])(?:\$\{[A-Za-z_]\w*\}|\$::env\(\w+\)|\$[A-Za-z_]\w*)|(?:\$\{[A-Za-z_]\w*\}|\$::env\(\w+\)|\$[A-Za-z_]\w*)(?=[\w./-])")
+FILE_JOIN = re.compile(r"\[file join ([^\]]+)\]")
+
+
+def _expanded_lines(text):
+    """the code lines of `text` with variables resolved as far as the file itself says: `set d /work/fixes` / `d=/work/fixes`
+    (a literal, whole-line assignment) is substituted; any other variable reference becomes `*` (it may be anything), and
+    `[file join a b]` becomes `a/b`.  So `glob $d/*` is `glob /work/fixes/*` when the file sets d, and `glob */*` when it does
+    not; `source /work/fixes/${n}_fix` is `/work/fixes/*_fix`.  (PR #106 re-review: a directory or a file name held in a variable
+    named nothing, and the kit launched.)  NOT covered, documented in test_fgs_python_computed_names_are_a_stated_limit: a name a
+    Python line builds with os.path.join / an f-string -- Python is not Tcl or shell, and its names are not `$var` references."""
+    known, lines = {}, code_lines(text)
+    for ln in lines:
+        m = VAR_ASSIGN.match(ln)
+        if m:
+            known[m.group(1) or m.group(2)] = m.group(3)
+
+    def sub(m):
+        name = m.group(0).lstrip("$").strip("{}")
+        return known.get(name, "*")
+    for ln in lines:
+        # inside [file join ...] every argument is a path part, so every variable there is a wildcard
+        ln = FILE_JOIN.sub(lambda m: "/".join(VAR_REF.sub(sub, a) for a in m.group(1).split()), ln)
+        # elsewhere only a variable that is PART of a path word counts (`$d/*`, `${n}_fix`); a bare `$f` names no path
+        ln = PATH_VAR.sub(sub, ln)
+        yield ln
+
+
+def _strip_star_dirs(rel):
+    while rel.startswith("*/"):
+        rel = rel[2:]
+    return rel
+
+
 def code_globs(text):
     """THE SCOPE RULE, rule 5 for a directory: the fnmatch patterns (kit-relative) of the files a CODE line globs or lists.
     `glob /work/fixes/*` -> fixes/* ; `glob /work/*.fix` -> *.fix ; `os.listdir('/work/fixes')` -> fixes/* .  A wildcard
     with no name in it (`*`, `/*`) counts only on a line that lists a directory, so `expr {$a * $b}` admits nothing."""
     out = set()
-    for ln in code_lines(text):
+    for ln in _expanded_lines(text):
         lists = bool(LISTS_DIR.search(ln))
         for tok in GLOB_TOKEN.findall(ln):
             rel = _kit_relative(tok)
             if rel is None:
                 continue
+            rel = _strip_star_dirs(rel)
             if lists or re.search(r"[A-Za-z0-9_.+]", rel):
                 out.add(rel)
         if lists:
