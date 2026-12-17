@@ -129,3 +129,29 @@ def test_gen_phys_passes_require_cuts_to_every_form_call_after_the_export_attemp
     assert len(req) == 1, "AC must be given --require-cuts exactly once (found %d)" % len(req)
     assert export_ok < req[0] < form[0], "--require-cuts must be added AFTER the cut export attempt and BEFORE the form call"
     assert "\\$AC >> /work/abstract_exact.log" in src[form[0]:form[0] + 400], "form must be called with $AC"
+
+
+# ------------------------------------------------------------ the CLI hop (main -> form)
+
+def test_cli_form_require_cuts_refuses_a_cut_blind_view_with_rc_2(tmp_path):
+    """dropping `a.require_cuts` from main()'s form() call kept every test green and the CLI published a cut-blind view rc 0"""
+    from test_abstract_exact_cuts import files
+    b, d, _ = files(tmp_path)
+    out, r = tmp_path / "out.lef", tmp_path / "r.json"
+    rc = AE.main(["form", "--base", str(b), "--detail", str(d), "--out", str(out), "--receipt", str(r), "--require-cuts"])
+    assert rc == 2 and not out.exists()
+    assert json.loads(r.read_text())["verdict"] == "REFUSED"
+
+
+def test_cli_form_without_require_cuts_still_publishes(tmp_path):
+    from test_abstract_exact_cuts import files
+    b, d, _ = files(tmp_path)
+    out = tmp_path / "out.lef"
+    assert AE.main(["form", "--base", str(b), "--detail", str(d), "--out", str(out)]) == 0 and out.exists()
+
+
+def test_cli_form_require_cuts_accepts_an_offered_cut_file(tmp_path):
+    from test_abstract_exact_cuts import files
+    b, d, c = files(tmp_path)
+    out = tmp_path / "out.lef"
+    assert AE.main(["form", "--base", str(b), "--detail", str(d), "--out", str(out), "--cuts", str(c), "--require-cuts"]) == 0
