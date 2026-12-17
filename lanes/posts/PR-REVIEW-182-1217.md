@@ -37,3 +37,24 @@ Real stage1_resume.check_sets at head: `MAX_ROUTING_LAYER=M11` accepted for --fr
 
 ### Not done
 No end-to-end resume on a real kit or host; no OpenROAD binary inspection. Path-limited archive only (tools/autopilot, tools/fleet, physical/common_flow, tools/die_plan/*.py), deleted afterwards. Nothing merged, pushed or commented.
+
+---
+# ROUND 2 (delta 52eb5abe -> 207c40f25cbc9d386396621951497ffa985818a4, head confirmed with gh)
+
+## VERDICT: APPROVE (one non-blocking edge case below, recommended follow-up)
+
+Delta: kit_resume.py +6/-4 (value now `-?\d+[ \t]*(?:#[^\n]*)?`, OT_GRT_STOP removed), test file +51. Path-limited archive, deleted afterwards.
+
+### Round-1 findings
+- BLOCKING value-stripping bypass: FIXED. auto_plan on the test kit shape, appended line -> result: `$(eval export MAX_ROUTING_LAYER = M11)0` refuse; `1$(eval ...)` refuse; `$(shell ...)` refuse; backticks refuse; `0; export MAX_ROUTING_LAYER = M11` refuse; `0 export X = ..` refuse; continuation refuse; comment ending in `\` plus next line refuse; `0x1` refuse; empty value refuse; two-line (knob then MAX_ROUTING_LAYER line) refuse. ACCEPT (all benign): plain, `-0`, tabs, CRLF (file is read in text mode so it normalises), unicode digit value (Python \d; make just stores the string, verified), and `:= 1 # $(eval MAX_ROUTING_LAYER = M11)`: real make parsed config.mk with `MAX_ROUTING_LAYER = M9` then that line and printed layer=M9 abort=[1 ] (make drops the comment before expansion), so the comment part cannot hide an assignment.
+- MINOR OT_GRT_STOP: FIXED (not in STAGE_LOCAL_GRT or RUNNER_VARS; a test asserts it).
+- Test gaps: FIXED. Both round-1 survivors (rstrip variants, `^` anchor) are now killed (1 red each).
+
+### Tests
+PR file 35 passed (was 23). Neighbour set: same 4 failures as round 1 / main (TestImageScope, test_launch_queues..., and the two sparse-checkout artefacts); no regression.
+
+### Mutations (12, mine, against the new file)
+Killed (1 red each unless noted): variants reduced to [stripped]; drop rstrip("\n") variant; drop add-newline variant; drop `^`; any-value regex (7 red); drop `-?`; drop comment alternative; drop `override`; OT_GRT_STOP put back in list; drop `[:?]` before `=`; digits made optional `\d*`. SURVIVED: drop the leading `[ \t]*` before export (an indented knob line is then not stripped -> file differs -> refuse): conservative, safe, only an untested accept path. I did not have the author's 7 delta mutants; mine overlap them in kind.
+
+### New finding (non-blocking, edge)
+A pre-existing baseline line ending in a backslash swallows the appended knob line as its continuation. Verified in real make: `export PLACE_DENSITY = 0.4 \` followed by `export OT_GRT_ABORT = 0` gives PLACE_DENSITY="0.4 export OT_GRT_ABORT = 0" and OT_GRT_ABORT empty, yet auto_plan on that shape ACCEPTS (start=grt) because the stripped file equals the baseline sha. Needs a config.mk whose last (or any preceding) line ends in `\`; I did not check whether any generated config.mk does. Suggested fix: refuse when the text immediately before a stripped line ends in a backslash. Not run: end-to-end resume on a real kit; patched OpenROAD binary.

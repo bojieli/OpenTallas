@@ -394,3 +394,86 @@ runs created **new** work dirs when they resumed (`..._1216212052`, `..._1216214
 watchers were watching paths nothing would ever write to again, and neither would have reported the
 absence. Replaced with one watcher over the live dirs, regression-tested: it finds both, with their
 containers identified by mounted kit path rather than by name.
+
+## Addendum 6 — the view vintage is in the plan of record, 72 cfg7 instances deep; COORD's ruling; arm 5 pre-registered (2026-12-17 ~06:50 UTC)
+
+### OPEN QUESTION (recorded as COORD directed; not sent to anyone outside the programme)
+
+*Is `pin_eol_fix_views_1129` the supersedor of `pin_eol_fix_views_1125d`, and may a column routed
+against 1125d be counted?*
+
+Evidence behind the question, all measured:
+
+* the two vintages are different generations of the same abstract, four days apart. For
+  `ot_s81_cfg7_seq_bfp`: 1129 is 710,923 B with 9,867 M4 OBS rects and 4,489 M5; 1125d is 287,411 B
+  with 3,237 M4 and 445 M5. Same macro, same `SIZE 30.24 BY 60.48`;
+* they differ in PIN geometry before any staging: M5 PIN 82 rects / 81.109 um2 (1129) against
+  47 / 78.911 (1125d);
+* `tools/die_plan/abstract_exact.py` has 15 commits, 12 by Bojie Li, including the PIN-STACK,
+  PIN-METAL, PIN-VIA and PIN-EOL work of 11-26 and the 11-29 binned-rect rewrite — i.e. the
+  generations between 1125d and 1129 are exactly those commits;
+* a third vintage exists in the tree, `pin_eol_fix_views_1203`, so 1129 is itself probably not the
+  current one.
+
+**COORD's ruling, 2026-12-17, recorded here as the answer:** columns routed against the 1125d view
+**stay COUNTED, carrying an "old view vintage" mark** (per the 12-14 rule that old-lineage records
+count with a mark). The 1129-vintage builds are the better inputs for new work, and **view vintage is
+a plan-level input: new column kits take the current vintage.** No message was sent outside the
+programme; the maintainer is the programme owner.
+
+### The scale of the mark: the plan of record mixes vintages
+
+`plan_s81_formG2g_nonsvc_1203.json` (292,960,720 B, the plan both columns and all four arms were
+generated from) references three vintages at once:
+
+| vintage | references in the plan | of which bind ot_s81_cfg7_seq_bfp |
+|---|---|---|
+| `pin_eol_fix_views_1129` | 1,724 | **156** |
+| `pin_eol_fix_views_1125d` | 504 | **72** |
+| `pin_eol_fix_views_1125b` | 288 | 0 |
+
+So **72 of the 228 cfg7 instances in the live plan (31.6%) are bound to the old 1125d view**, and
+column B (`pvb22875c0`) is one of them. That is the population the "old view vintage" mark applies
+to, and it is a plan-level fact, not a per-run accident: the same plan hands one column the 1129
+view and another the 1125d view. Nothing was edited in the plan of record.
+
+### Arm 5, pre-registered before it is launched
+
+**Design.** A one-unit 2x1 that isolates the view at a fixed layer, as COORD specified:
+
+| arm | unit | layer | cfg7 view | staged LEF sha256-16 |
+|---|---|---|---|---|
+| 4 (running) | `pv697f40c9` | M9 | 1129 | `7e01bc7b4397e747` |
+| **5 (this one)** | `pv697f40c9` | M9 | **1125d** | expected `86982f92a70e2e1a` |
+
+`pv697f40c9` is the unit with the smallest prior M8 residual of the four (34), as directed.
+
+**Prediction, stated in advance.** If the view vintage is the lever rather than the layer, arm 5
+closes materially worse than arm 4 on the same unit at the same layer — a non-zero GRT final-table
+total where arm 4 reaches 0. If the layer is the lever, arm 5 also reaches 0 and the view is
+exonerated. Either way the comparison is read from the `GRT-0096` final table and the `GRT-9131`
+line, never from a capped `congestion-N.rpt`.
+
+**Falsification.** If arm 5's router layer line is not `Max routing layer: M9`, or its staged cfg7
+LEF sha is not the 1125d bytes, the arm answers nothing and will be reported as void, not as a
+result.
+
+**Method, fixed in advance.** The view is a plan-level input, so arm 5 is generated from a **private
+copy** of the plan with the single `ot_s81_cfg7_seq_bfp` entry for this column switched from the
+1129 path to the 1125d path. The plan of record is not touched, and the private copy's sha will
+differ from the record's `33aebeb712…` by construction: **arm 5 is a diagnostic and is not countable**,
+whatever it shows.
+
+**Cost, as asked.** One full build of one column: on the measured precedent of the column A builds,
+roughly 2 h to GRT (synth ~7 min, floorplan ~16, place ~23, CTS ~35, GRT ~17 wall), about 24 GB peak
+memory and ~610 MB of kit plus ~700 MB of stage databases, plus a 293 MB private plan copy. It
+occupies one host slot at `--mem 48 --threads 8`.
+
+**Host.** intel3 (555 GB available at launch). **Not epyc13** — COORD reports it DISK-LATENCY held.
+**Not epyc8**, although it has the most free memory: the `funcdefects-ffexact` daemon runs there and
+swaps `macros/*_ff.lib` every 30 s in any kit that has not started, which would mutate an input of
+this arm mid-generation; avoiding the host is cheaper than racing it with a marker.
+**Not epyc10**: `~/.config/ot-run/held_hosts` is now empty and its memory has recovered to 171/1007
+GB used, so the hold I was briefed on has been lifted by another lane, but its swap still reads 7/7
+GB fully consumed, and I would rather not put a diagnostic that must not be lost on the host that
+OOM-killed three jobs today. I did not change the hold file either way.

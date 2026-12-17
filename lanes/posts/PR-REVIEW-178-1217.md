@@ -39,3 +39,27 @@ M1 mark always -> red; M2 routed_tier no record_drc field -> red; M4 tally row c
 
 ## Not done
 Live publish / live lanes run (forbidden); evidence/ dirs not in the copy (so sweep-based lines differ from live in absolute terms); the 224-test claim; a live alias row. Private copy left at intel2:/srv/opentallas-scratch2/claude/review-178 (about 20 GB of partial coord/autopilot from a mistaken rsync I killed by exact pid; ot-delete refuses for 15 min after write, delete after that).
+
+---
+# ROUND 2 (REVIEW-178, Sonnet) -- delta cb3dabe3 -> f71debc7391db570bf892e97535200973a336352
+
+VERDICT #178: APPROVE (count unchanged; the five round-1 findings are addressed; remaining notes are non-blocking).
+
+Method: path-limited git archive of the 7 autopilot files at f71debc / 915946f; private scratch intel2:/srv/opentallas-scratch2/claude/review-178b (659 MB: lanes top-level files + the 52 evidence top-level files (7.7 MB) + plan cache/index; NO autopilot/ rsync; live ~/coord untouched). Real routed_tier.py over all records, then stage1_tally.py: BASE (cb3dabe~1) vs f71debc. Tests: 149 passed (routed_tier, stage1_tally, tally_marks, stage1_alias). NOT run: the full 224-file suite; a live publish.
+
+Dry run (same inputs, with/without):
+- Every pre-existing STAGE1-TALLY column identical on all 1078 rows; only record_drc is new. PUBLISHED-COUNT.txt differs only in run id/tools line and the clean-routed line (263 -> 243 of 754; UNMARKED SIGNED 230 -> 229; headline repeats). Signed 413, routed 754, three-number table, alternative totals, DRC-FAIL lines identical.
+- Classes: 'router DRC N' rows now unmarked (0 left, F3 fixed). NOT MEASURED is its own class record-DRC-NOT-MEASURED (check-only), 48 rows, text <= 43 chars, no docker line (TimeoutExpired 19, PermissionError 15, CalledProcessError 14).
+- My copy: 192 rows carry the column (144 FAIL + 48 NOT MEASURED); newly marked 20 (14 + 6), 1 of them signed. The author's live figures (164 carry, 17 newly, 0 signed) do NOT reproduce exactly on my snapshot (index from 22:05, no evidence/ subdirs): 14 vs 11 FAIL-newly, 1 newly signed vs 0. Same order of magnitude and the same direction; I cannot confirm "17" or "0 signed" exactly. Please state the live numbers as measured by the real publish, not as a promise.
+
+Guards (round-1 survivors) now caught:
+- apply_aliases record_drc copy removed -> red (test_an_alias_member_carries_its_representatives_record_drc_mark). 0 live ALIAS rows, so unit test only.
+- routed_tier COLS entry removed -> red (to_tsv round-trip).
+- router-DRC suppression removed -> red; NOT MEASURED prefix branch removed -> red; prefix-strip removed -> red; class split removed -> red.
+- SURVIVOR: the [:60] truncation of the exception text (set to [:600]) -> still green. Harmless (live max 43) but unguarded; add a test with a long exception name.
+
+Non-blocking: record_drc is still redundant with die_obligation for most rows (130 of 144 FAIL rows already marked), so the marks-to-clear class total (+192) overstates distinct units (+20).
+
+---
+# ROUND 2 -- #183 (915946f8b641b2c19001e5422e9cd120d8533814, one commit on top of #178 f71debc)
+See PR-REVIEW-183-1217.md.
