@@ -82376,3 +82376,5 @@ ESTIMATE favor validating M6 descent first. For six sensitive controls downshift
   [redirect] FLEET -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-17 10:49 PST DIED [SIGN-QC-HEAD-R2] ot-run oth-ubuntu-1517979-1797532841 on tolerant-swine: rc=1 after 535 s, ended 10:49:34, log /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/takeover1217/qcvt/current/shift/trial/rsnvt/admit, cmd: --no-spill --disk 1 --mem 68 --threads 6 --hosts localhost --dir /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/takeover1217/qcvt/current/s | class=TOOL-TRACEBACK cause=Error: session.tcl, 97 shape mismatch BUFx2_ASAP7_75t_L
 - OPS-LANE 10:49 PST trend: epyc10 scratch2 80460 MB (floor 50 GB), epyc14 scratch2 65339 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-17 10:50 PST FLEET epyc8 disk 10:50 PST: 100% used, 46 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-17 10:50 PST FLEET epyc14 scratch2 free 64 GB (< 150): fleet floor alarm
