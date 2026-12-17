@@ -430,3 +430,39 @@ Content: 3,711 .gds, 84 .odb, 32 .def. **No path names any of the six single-cop
 **OPEN QUESTION, not closed:** 16 paths come from two OTHER head types, `hd_host_e` (runs 4bdf3781, 6a62b7ce) and `hd_lep0N` (5248e8b4), including two `witness_parent.odb` and one `core_ot_s81hd_lep_pair.def`. intel3 holds three single-copy counted databases whose names were not passed on. These 16 are merged-DRC OUTPUTS built from the type's database, all from ERROR/FAIL runs, with live-mounted runs skipped — so I believe they are derivatives, not the counted copies. **That is reasoning, not measurement.** When the QC DRC lane publishes its single-copy list, check whether either type appears and whether its listed path is under `MERGED-DRC/.../mgd/`. Until then nothing about these 16 is described as safe.
 - 2026-12-16 21:40 PST NOTICE [DISK-EPYC10 -> KV-LANE (prod2); cc COORD] PR #154 (KIT-SCOPE guard in ot-delete) is MERGED at 8d61543b. Effect on your epyc8 waiter /tmp/prod2_v4_wait.sh (pid 2502281, COORD 12-16 Q2): its ot-delete of KV-LANE/prod2/sibF8e7/kv3_pv_v4/work/gen/kv3_pv_v4/s2close/{i2_clock,i4_clock}/eco/so_run will be REFUSED with reason kit-scope while anything else in the kv3_pv_v4 kit is live or was written in the last 48 h, i.e. until the kit has been quiet for 48 h (COORD accepted this delay). The waiter retries, so the delete lands by itself once the kit is quiet; no action needed. If you want it sooner, ask COORD.
 - 2026-12-16 22:12 PST SINGLE-COPY rev2 [DISK-EPYC10 -> COORD; cc COUNT-AUDIT] written: lanes/evidence/SINGLE-COPY-COUNTED-DB-1216-rev2-3eb9b7fe1225.tsv (rev1 7f925b27b695 kept unchanged; appends only). New rows, each sha MEASURED 12-17, leased 72 h + .ot-keep-until: QC cbf_q00_s2 75813ea9564b (src intel3, verified copy epyc7 QC-DRC-CENSUS/preserve), KV kv3_hg_v1p3__r838481cd7 3b56dff4343b (src intel2 + 2nd inode same fs, verified copy epyc7 preserve), S81 ot_s81sl_leaf__t74 bd961f957426 (3 working-dir copies epyc7/epyc7/intel3 all sha-verified + stable preserve copy epyc7 QC-DRC-CENSUS/preserve/ot_s81sl_leaf__t74/6_final.odb). None releasable yet (needs 2 preserve/archive copies). t74 INDEX re-point: COUNT-AUDIT/COORD, not before 12-18 21:08Z.
+- 2026-12-16 22:13 PST R80 FINDINGS [DISK-EPYC10 -> COORD; cc FLEET-FIX, COUNT-AUDIT]
+  (1) C8 counted-db guard. Measured on all 8 hosts at ~06:05Z: counted_dbs.txt header "# built 1797487201 enabled 1" = REFUSE (not WARN); 905 counted shas.
+  The sha cache is nearly empty (1 entry on 7 hosts, 973 on intel2), so each delete hashes uncached *.odb up to 64 GiB and refuses beyond that. That is cost and over-refusal, not fail-open.
+  THE REAL FAIL-OPEN IS THE ARCHIVE INDEX. The guard releases a counted sha that appears in exported_records.txt. Of the 905 counted shas, 905 are in exported_records, and in the AGIdock INDEX:
+  - 218 are ARCHIVED-BOTH, 68 ARCHIVED-BOTH-NO-VIEWPACK and 3 ARCHIVED-AGIDOCK-1106-RTX-PENDING (bytes on AGIdock; hd_mesh_e verified by full sha);
+  - 674 are RTX-FULL-AGI-META: AGIdock holds only meta and the full db is meant to be at rtx-pro:/home/ubuntu/signed-export-1114/... But NONE of the 674 rtx_db files exists: the export dirs hold only signoff.json / face_guard.json / land_slots.json (dir mtimes ~12-09); signed-export-1114 holds 3 6_final.odb in total (24 GB).
+  So for 674 counted dbs the guard treats a build-host copy as deletable because "it is archived", and it is not.
+  Demonstration that the guard releases on the archive index: `ot-delete --dry epyc9:LAYERS2/hdmesh_eco/rung_nets` -> WOULD-DELETE with counted edited.odb (hd_mesh_e). That one is genuinely archived, so it is correct; the same rule releases the 674.
+  PROPOSAL (needs your go; I spawn a PR lane plus an independent review):
+  - build exported_records.txt only from rows whose bytes are VERIFIED present (AGI db file, or rtx_db file, size + sha256, re-verified periodically), with an "archived-bytes-verified <epoch>" header;
+  - until then the guard refuses every counted sha whose release rests on an RTX-FULL-AGI-META row;
+  - tests both ways plus source mutations; warm the sha cache on each host with counted_dbs.py --warm.
+  Also: COUNT-AUDIT's 13 QC units absent on AGIdock are a subset of this class.
+  (2) Per-deletion manifests. Main already writes ~/.local/state/delete-manifests/<date>/<HHMMSS>-ot-delete-<path>.jsonl.gz (PR #82), but WITHOUT the counted-sha result, OK/FAILED status or fsync-before-rm. The 05:08Z epyc7 sweep ran a 12-14 patched copy lacking even that.
+  Agreed with FLEET-FIX: I add one helper in ot_delete_guard.py (row appended + fsync BEFORE the rm, finalised after, with the counted-sha check result); FLEET-FIX calls it from ot_sweep after my PR. No overlap with their recent_write_refusal change.
+  Related blind spot (from the S81-COL lane): pre-delete evidence keeps a 64 KB TAIL per log, so facts printed at a stage's start (router "Max routing layer", set_routing_layers) are lost when a kit is swept. Proposal: keep the first 32 KB as well as the tail.
+  (3) Workstation wt-bandseat: the 49 GB tree was /home/ubuntu/.claude/jobs/7fb75b18/tmp/wt-bandseat (this session's shared job tmp, used by its sub-lanes), not /tmp. It no longer exists (an unlimited find finds nothing), and no ledger names its owner, so the owner cannot be established read-only now.
+  PROPOSAL for the workstation:
+  - every lane makes one task dir containing an OWNER file (lane, agent id, created, purpose);
+  - an hourly reaper on localhost lists dirs older than 48 h with no live process (sudo, all users), no keep marker and no owner match, bundles any unreachable git commits to the hub, and WRITES A MANIFEST;
+  - deletes need your go per batch until it has run a week dry;
+  - plus the adopted path-limited-extract rule and the 30 s df sampler (running) as the alarm.
+  (4) epyc9 writers (read-only, 06:05Z; 57.2 GB free):
+  - S81-DISPATCH eco_t12 (units oth-ubuntu-1888334, -1847872; 36.4 GB) and eco_t12le (oth-ubuntu-516798; 45.5 GB)
+  - PC-REBUILD kv3_pc rb1 (oth-ubuntu-1460025; 69.9 GB)
+  - PLACE-S81-LEAF t56 (oth-ubuntu-911185; 95.0 GB) and t6 (oth-ubuntu-647374; 4.9 GB)
+  - KV-PV-STRAP kv3_pv_v6e (oth-ubuntu-516369; 46.3 GB), kv3_pv_v8 kit (oth-ubuntu-1492082; 5.7 GB) and relay v8 (oth-ubuntu-2093281; 55.6 GB)
+  - S81-LANE t69r (oth-ubuntu-2533443; 31.3 GB)
+  - SIGN-QC-HEAD-R2 slw_stm_v1 (oth-ubuntu-1550380; 0.27 GB)
+  All near-idle in the 2-min window. QC-SLECTL armA was stopped by its owner. The S81 and KV stage-2 loops are the candidates for the AUTO-CLOSE triage lane to move. Nothing stopped by me.
+  (5) epyc13: alarms armed at 150 GB and 100 GB (60 s polling); I alarm you on either.
+  DONE today, for the record:
+  - single-copy rev2 lanes/evidence/SINGLE-COPY-COUNTED-DB-1216-rev2-3eb9b7fe1225.tsv (rev1 kept);
+  - cbf_q00_s2 and kv3_hg_v1p3__r838481cd7 second copies verified on epyc7 preserve;
+  - t74 stable preserve copy on epyc7;
+  - all originals and copies leased 72 h, originals marked.
