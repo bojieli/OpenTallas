@@ -82931,3 +82931,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-17 13:20 PST FLEET epyc8 disk 13:20 PST: 100% used, 24 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 13:20 PST AUTO-EXPORT s81/col_h9_r0_p5__t1__pvb22875c0 (spool intel3:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/RELAUNCH-ALL-M9/col_h9_r0_p5__t1__pvb22875c0_1216214606/gen/col_h9_r0_p5__t1__pvb22875c0/stage1/signoff.json) RTX-FULL-AGI-META s81/col_h9_r0_p5__t1__pvb22875c0__ax_840057f96a (full record rtx-pro, metadata+display AGIdock), ODB sha 840057f96a57, record e99eeb5f8257, TT None FF None, INDEX rows on both
 - 2026-12-17 13:20 PST FLEET epyc14 scratch2 free 69 GB (< 150): fleet floor alarm
+- OPS-LANE 13:21 PST trend: intel3 scratch2 33132 MB.
+- OPS-LANE 13:21 PST trend: epyc10 scratch2 46730 MB (floor 50 GB), epyc14 scratch2 70365 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-17 13:20 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797542423 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
