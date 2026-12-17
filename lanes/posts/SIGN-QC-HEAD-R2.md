@@ -221,3 +221,30 @@ Job 2 (the pad round for the hold ends) launches only after job 1 passes. It is 
 - DISK: s2close holds 39 GB (so0 21, i0_setup 18). i0_setup's sign-off so_out has 7.1 GB of so0's 21 GB, so about 14 GB more before this step even reports. Each further step costs about 40 GB (ECO about 18 + sign-off about 21), up to 5 more iterations (about 200 GB). epyc9 now has 42 GB free (floor 40): the current step alone crosses the floor in under an hour at about 21 GB/h.
 - RISK: this is the hd_lep0N_w pattern. A pads step for 26k ends runs through the same incremental route that re-routes about 2,200 unrelated nets (STAGE2-FREEZE's PR not yet in rt), so expect added DRC on a DRC-0 base.
 - RECOMMENDATION: it will write well over 15 GB with no demonstrated progress, and the next 14 GB breaks the floor. Stop it by exact unit oth-ubuntu-1500871-1797428962 (yours to rule). Resume later, not restart: re-measure the i0_setup ECO db (s2close/i0_setup/eco/so_run/.../base, already routed) on epyc7 with the cron-equivalent sign-off; that gives the setup step's real gain. Continue stage2_close from there only once STAGE2-FREEZE's frozen-route ECO is in rt, and only with base and out under the kit.
+
+## 2026-12-17 05:10Z sle_ctl armA stopped (COORD ruling); hd_lep0N_w repair job 1 result; watcher incident check
+
+**sle_ctl__cla4f6f12f arm A: STOPPED** at 04:55:57Z on epyc9, by exact unit name (`systemctl --user stop oth-ubuntu-1500871-1797428962.scope`, then `docker stop` on the one container labelled ot.unit=<that unit>; no pattern).
+- Checked before the stop: the unit's cgroup held the QC-SLECTL-1215/armA_H8D stage2_close chain (1501353 -> 4038140 hold_eco_internal_run -> 2609116 signoff, container so_2609116_tt_72359). Its parent was stage2_queue.sh 570428 (same kit). No other process used the run dir.
+- Checked after: scope inactive, 0 labelled containers, 0 processes. stage2_queue.sh logged "stage2_close exit 143" and ended.
+- `.no_stage2` was written in the kit so the queue cannot re-take the kit. Remove that file to resume.
+- **Routed setup-ECO db is untouched:** s2close/i0_setup/eco/ins/route/hei_routed.odb == so_run/results/asap7/dp_sle_ctl__cla4f6f12f/base/6_final.odb, sha256 0af46234c68350e7e31af099f1e6afad103e915d3a539bede84c63065561bb47, 2,334,986,770 bytes. Same sha and mtime before and after.
+- All outputs stay (s2close 39 GB). Log: epyc9 /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/stop_slectl_armA_1217.log
+- **Reason:** TT -413.04 ps vs -42 gate (868 ends); internal FF hold -220.58 ps on 26,142 ends; no measured progress in 15 h; about 14 GB still to write before the step reports; epyc9 would go under the 40 GB floor within the hour; the 2,200-net incremental-reroute pattern is still pending STAGE2-FREEZE.
+- **RESUME PLAN** (resume, never restart): after the frozen-route fix (STAGE2-FREEZE) is in rt, remove `.no_stage2` and continue from the routed setup-ECO db (sha 0af46234c683) as the base of the next step. Do not redo so0 or the setup step.
+- **Re-measure, running now** (timing only, on a COPY): epyc7 /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/slectl_armA_setup_remeasure/.
+  - Kit copied without run/ and s2close/; the db copy sha matches.
+  - signoff.py tt+ff, OT_AUTO_EXPORT=0, DO_NOT_COUNT marker; unit oth-ubuntu-2487591-1797483727; rt 4d9666d07699.
+  - The setup step's real gain vs so0 will be posted when it ends.
+
+**hd_lep0N_w repair job 1 (eco_reroute rip-only, unit oth-ubuntu-998297-1797480873): FAIL vs pre-registration, no db kept.** The tool refused the job as STUCK: DRC-RESIDUAL x8.
+- That verdict is NOT a physical result: all 3 rungs (nets, box0.5, box2) died at guide read with `[ERROR DRT-0155] Guide in net u_rg2.u_txl.g_tx\[2\].g_safe_write.u_m.q\[295\] uses layer M9 (18) that is outside the allowed routing range [M2, M8]`.
+- Cause: the stage-2 clock-step db carries M9 routing, but eco_reroute.py takes ER_MAX_LAYER from the kit's config.mk (MAX_ROUTING_LAYER = M8).
+- Seed is unchanged (input_unchanged true; seed sha d0f4c1a07931).
+- **Code change for COORD, not made by me:** eco_reroute.py should take the range from the db, or accept --max-layer, when the db holds wires above MAX_ROUTING_LAYER. Today any repair of a db with M9 wires fails this way.
+- **Next, awaiting your call:** (a) re-run job 1 with the range set to M9 (kit-copy config override) under the same pre-registration; or (b) go straight to job 2, the frozen-route pad ECO via fixfz.sh.
+
+**Merged-DRC / I12 / watchers (after the localhost sleep-20 incident):**
+- sle_stm_v2__cl55be2264 (5b4f03799372) needs no merged DRC: the queue's export record has 0 hard macros (named() excludes it, `list --only` -> pending 0). It is already credited: COUNT-CHANGES 2026-12-16 19:40 "new record / database 5b4f03799372", signed no -> yes.
+- **I12 report-only merged DRC** (slw_st_a_v2__clf4365a62, ee9bc57c): FAIL, 118 new markers at hard cores (M4.S.5 108, M5.S.5 10). NET-WITNESS: SHORT.M5 151, SHORT.M4 1035, all witnessed. Landing check: 0 parent shapes on another net's macro pin. Record (NOT published): epyc7:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/mdrc_i12/out/drc/qwen_compute__slw_st_a_v2__clf4365a62__ee9bc57c/record.json. A same-pin vs physical split will follow.
+- **Watchers:** 3 had a self-matching `pgrep -f` pattern (my bug, they would never end). Their jobs had already ended, so I stopped them by task id. The repair watcher and the re-measure launcher are alive. Nothing of mine was lost to the incident.
