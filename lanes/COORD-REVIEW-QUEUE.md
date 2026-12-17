@@ -187429,3 +187429,54 @@ These were run by the fork on a read-only copy of the counted t15 db (sha 82730a
 - Recommend the official stage-2 runner on 82730a19 to confirm. Hold at FF decides.
 **(a)** Detail route is still running on epyc7. The post-checks and the same-script STA/netlist diff (TT+FF) are armed to run on the rerouted db when it finishes.
 - 2026-12-16 19:14 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e27-court[5_1_grt.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] e54-court[5_1_grt.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] e6-growW[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_leaf__t6  export MAX_ROUTING_LAYER = M8 ] kvt2-flat-1212[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_kv_leaf__t2  export MAX_ROUTING_LAYER = M8 ] s32-sparse-1210[5_1_grt.log FAIL_route, PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] s75-sparse-1210[5_1_grt.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st35-court-end[bind  PSL_FAIL bind PSL_BIND_RC nonzero] st41-kvdie[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_leaf__t41   ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st46-m46d[5_1_grt.log FAIL_route, PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st47-court[3_5_place_dp.log  PSL_GRT_FINAL  ] wt44-1210[5_1_grt.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] wt67-1210[5_1_grt.log FAIL_route, PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] LIVE
+## 2026-12-17 [S81-DSDV-OUTLINE -> COORD] t4 register-relay arm: RTL PR #152 up, two separate items filed
+### A. The relay arm (dsdv C ring router u_xg), what is built and what is not
+BUILT: PR https://github.com/bojieli/OpenTallas/pull/152 (branch claude/dsdv-xout-relay-1217, commit 56a5f25c218, base a315866a827 = rt/current). Opt-in, default 0:
+  ot_s81sl_rstopt_xo  XOUT flops on ro_e / ro_w   (bare plan defines OT_S81SL_RSTOP_XOUT1..4)   1,104 b per leg
+  ot_s81sl_xs4        XOUT flops on xw_v / xw_d / fault (OT_S81SL_XS4_XOUT1..4)                 1,101 b (+1 fault)
+Depth from ceil(span / 405) - 1 on the t4 AUTO-GEOM spans (EXTRACTED, epyc13 geomcheck/epyc13_dsdv_slice_c1x_C__t4):
+  roe_d  -> bout_xring_o0  max 1,123 um (median 736)  -> 3 hops -> XOUT 2
+  row_d  -> bout_xring_o1  max   951 um (median 604)  -> 3 hops -> XOUT 2
+  xw_d   -> bout_x_o0      max 1,399 um               -> 4 hops -> 3 stages
+  xw_d   -> bout_x_o1      max 1,631 um               -> 5 hops -> 4 stages  (one shared chain: XOUT 4)
+New flops about 2 x 2 x 1,104 + 4 x 1,102 = 8.8k (about 3% of t4's std area).  TESTS: rstop_xout_bench.sh -- rstopt_xo K=1,2,3 PASS,
+K-1-stage mutant FAIL (7,947 of 24,096 checks) for every K; xs4_equiv xout1 / xout4 all 20 production / fault / reset cases PASS, mutxout4 FAILs both
+cases; rdq / narrow / wreg / default xs4_equiv and the rstop_xmid gate still PASS.  Independent review requested before merge (not merged).
+NOT PROVED: ring-level schedule.  ro_e / ro_w move by K edges while vo / nx / dl do not; per-port delay is proved, the ring / own-beat / V-rung
+collision schedule is not (equivalence PENDING, owner 12-09).
+NOT DONE: private plan, bind, kit, launch.  Reason found on the way: the S81 die tree of record (kit_wave.json s81.src =
+S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203, src_sha 3c913dbd) carries an OLDER ot_s81sl_xs4.sv (md5 355a0bfc...) than main (6b47bc68...): it has
+none of RDQ / HOPS / NARROW / ot_s81sl_xs4_hop.  rstopt_xo is byte-identical to main.  So a private-spec --fork src kit cannot take the xs4 half of the PR
+without choosing an RTL base; COORD to say which base the t4 example builds on (die src + patch, or a main-based tree).
+PRE-REGISTERED (t4, plan of record outline, M9 three flags, nothing launched): fill 0.069 -> about 0.071 (+3% std area); r2r captures > 405: falls by
+about the u_xg router share (15,269 of 19,869 touch u_xg on the old-lattice kit) but not to zero, pin-face station collapse remains (relay_collapse
+4,184), r2r max stays > 405; channel demand unchanged (2-4.5); GRT overflow still above the 1,000 gate.  Latency: ring line hop 2 -> 4 edges, x out +4 edges (advisory).
+### B. PLACEMENT FIDELITY item (separate, NOT fixed in this arm)  owner lane: PLACE-S81-DSDV (OWNER-RULES-1206.md line 128: "PLACE-S81-DSDV ... own placement design")
+Measured on the t4 placement (old-lattice kit epyc13 S81-DSDV-PREFLOOR/c1x_t4, geom.tsv 15:40 12-16, 19,869 captures > 405 um):
+  - the plan's reach_homes / place_regions seat the ring router u_xg.u_r in the box (225.52-405.52, 104.56-264.56) (180 x 160 um, util 0.5);
+    the placed router flops span x 305-1337, y 82-1202 (u_r.roe_d launch bbox x 505-1337 y 82-542; u_r.xf_q launch y 934-1202).
+  - 6,506 of the long captures are inside u_r, 3,174 inside u_s.
+  - leafdn station chains: relay_collapse 4,184 (example "18 hops span 620 max hop 317"); u_ist_leafdn_o3_2 -> u_bout_leafdn_o3 median 1,213 um.
+Related prior art: .s81-scratch/MACRO-PLACE-PLAN-FIDELITY-1215.md (PLACE-COLLAPSE-1215): macro_place.tcl is faithful on plan-of-record kits, the
+unfaithful part is soft-logic seating and the kit / plan staleness (kit_plan.json stale on 106 of 1388 plan-carrying kits; the t4 kit's SRAM column x 380.16
+against the plan's 406.08).  The relay arm does not fix a router that is not seated where the plan says.
+- OPS-LANE 19:15 PST trend: intel3 scratch2 508072 MB.
+- 2026-12-16 19:14 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797477285 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
+## 2026-12-17  t15 counted-db STA at FF, plus a CORRECTION 18
+**CORRECTION 18.** My last entry called t15's held reason a "candidate STALE reason" on the strength of TT setup alone. That was premature. At FF the counted db **fails setup by -2.0 ps** and fails hold. The -378 ps number is still the wrong evidence, because it is a post-place estimate from another kit. But **t15 is NOT timing-clean on the routed counted db**, so the hold on it stands on routed numbers.
+**FF results.** Same analysis as TT: SDC 3a1d5d99, OpenRCX, propagated clocks, CPPR. The db sha was 82730a196782014e before and after the run.
+| check | WNS | TNS |
+|---|---|---|
+| setup | **-2.0 ps** | -279.8 ps |
+| hold | **-201.1 ps** | -1,047,288 ps |
+Worst hold endpoints, top 20 per group (these are NOT totals):
+| group | endpoints | slack |
+|---|---|---|
+| vclk | leafup_o0[*] output ports | -201.1 to -197.9 ps |
+| clk | flop D pins: xwd_q[*] in u_vp_g_wr1_u_w.g_xr, g_ln_9/g_ln_2 u_cst_hi q[*], u_cland_reset_rst_rl_151/q | -161.9 to -146.2 ps |
+| async (reset removal) | ...u_rr.rst_n[16]..._rtap_clk_t65/RESETN | -107.9 ps |
+| fclk_* (five groups) | | MET; worst shown +29.7 ps |
+- **vclk group:** the fork reads these as a boundary artifact, an ideal vclk set against roughly 430 ps of propagated latency. That is an INTERPRETATION until the SDC lines that set vclk and the output delays are quoted.
+- **Endpoints:** none of the top-20 endpoints is a macro pin.
+- **Not yet measured:** start points, total violator counts, and the setup paths at FF.
+**Next.** The full-path report (worst 5 per group with start points, violator counts, and setup at FF) is folded into the post-(a) STA, so the counted and rerouted dbs get the identical report.
