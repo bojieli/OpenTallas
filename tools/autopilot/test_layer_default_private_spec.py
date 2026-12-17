@@ -61,6 +61,25 @@ def test_private_spec_with_the_override_carries_the_reason_into_the_kit(tmp_path
     assert json.loads((k / "stack_ceiling.json").read_text())["low_stack_reason"] == LOW["OT_ALLOW_LOW_STACK_REASON"]
 
 
+def test_postgen_tool_stack_off_needs_the_reason_and_is_logged(tmp_path, monkeypatch):
+    r = rt(tmp_path)
+    monkeypatch.syspath_prepend(str(r / "tools" / "die_plan"))
+    for m in ("signoff", "stack13", "stack13_postgen", "kit_m9_cap_check", "schema"):
+        monkeypatch.delitem(sys.modules, m, raising=False)
+    import importlib
+    PG = importlib.import_module("stack13_postgen")
+    k = m8_kit(tmp_path)
+    got = PG.ensure(k, str(plan(tmp_path)), "s81_t", stack_off=True)
+    assert got["verdict"] == "FAIL" and "OT_ALLOW_LOW_STACK" in got["reason"], got
+    got = PG.ensure(k, str(plan(tmp_path)), "s81_t", stack_off=True, low_reason="fixture reason")
+    assert got["verdict"] == "NOTREQ" and "fixture reason" in got["reason"], got
+    assert "MAX_ROUTING_LAYER = M8" in (k / "config.mk").read_text() and not (k / "stack13_kit.json").exists()
+    rec = json.loads((k / "stack_ceiling.json").read_text())
+    assert rec["stack13"] is False and rec["low_stack_reason"] == "fixture reason"
+    for m in ("signoff", "stack13", "stack13_postgen", "kit_m9_cap_check", "schema"):
+        sys.modules.pop(m, None)
+
+
 @pytest.mark.parametrize("env", [{"OT_GEN_STACK13_MAX": "M8"}, {"OT_GEN_STACK13": "0"}])
 def test_run_item_refuses_a_low_ceiling_before_any_gen_or_resume(tmp_path, monkeypatch, env):
     from unittest import mock

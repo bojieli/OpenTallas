@@ -62,6 +62,13 @@ def test_m10_m11_only_through_the_listed_exception():
     assert S.resolve(EXC11, {})["max_layer"] == "M9"                  # listing the exception never enables it by itself
 
 
+def test_no_block_signal_on_m12_even_with_the_exception():
+    with pytest.raises(S.StackCeilingRefused, match="M12 or above"):
+        S.resolve({"stack_exception": {"max": "M11", "reason": "x"}}, {"OT_GEN_STACK13_MAX": "M12"})
+    with pytest.raises(S.StackCeilingRefused, match="M12 or above"):
+        S.resolve({}, {"OT_GEN_STACK13_MAX": "M13"}, plan_known=False)
+
+
 def test_the_plan_schema_carries_the_listed_exception_key():
     import copy
     import schema
