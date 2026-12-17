@@ -7216,3 +7216,6 @@
 - 2026-12-17 03:00 PST FLEET epyc14 scratch2 free 129 GB (< 150): fleet floor alarm
 - 2026-12-17 03:05 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 89 GB of 1007, scratch2 free 707 GB, load 144.63 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-17 03:05 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=8.08 avg60=7.49; load 120.72
+- 2026-12-17 03:10 PST FLEET epyc8 disk 03:10 PST: 99% used, 129 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-17 03:10 PST FLEET epyc14 scratch2 free 130 GB (< 150): fleet floor alarm
+- 2026-12-17 03:10 PST FLEET watch: epyc8 MemAvailable 7.5% (line 10%, level 1). Top 3 by memory: 72 GB /otc-2150031-21058 paused=false oth-ubuntu-2147461-1797495494;59 GB /prd-s2eco-dp_ot_s81sl_leaf__t36-1963368 paused=false oth-ubuntu-1962236-1797495243;56 GB /prd-s2eco-dp_kv3_pc_v1__cl7f648944__r8e08b358d-2645710 paused=false oth-ubuntu-2522529-1797495952; No action by me.
