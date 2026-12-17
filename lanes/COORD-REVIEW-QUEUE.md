@@ -194892,3 +194892,13 @@ EXTRACTED scoped r56 private e10 attempt1 elab + R8 exact 5964/5964. 439 collect
 - OPS-LANE 03:24 PST trend: epyc10 scratch2 110580 MB (floor 50 GB), epyc14 scratch2 127243 MB (floor 150 GB).
 - 2026-12-17 03:24 PST DIED [DIE-QC-R2] ot-run oth-ubuntu-1515775-1797506644 on ubuntu: rc=1 after 8 s, ended 03:24:06, log /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/rope.log, cmd: --hosts intel2 --mem 12 --threads 4 --disk 1 --dir /srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/rope --no-spill -- bash run.sh | class=NO-PATTERN cause=ERROR: tb.sv:46: $fscanf argument 3 (a vpiConstant) is not assignable.
 - 2026-12-17 03:24 PST DISK-RATE epyc14 /srv/opentallas-scratch2: free 135 GB, falling 26 GB/h, floor 50 GB in 3.2 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc14 (written last hour): HEAD-DRC-C 6 GB/h units oth-ubuntu-859041-1797506031; HEAD-DRC-B 5 GB/h units oth-ubuntu-316269-1797502800,oth-ubuntu-860532-1797506043,oth-ubuntu-879646-1797506147; CODEX-S81-SIGN-1216 3 GB/h; HEAD-DIE-LANE 2 GB/h units oth-ubuntu-364460-1797503068,oth-ubuntu-954346-1797506552; CODEX-VISUAL-1212 1 GB/h (cron disk_rate.py; read-only)
+- 2026-12-17 03:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 119G; epyc14 99% 124G; epyc9100% 67G; epyc10 99% 107G; epyc7 91% 692G; intel3 97% 130G;
+# UNIT-FAIL 2026-12-17 03:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ot-autoclean.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: oth-ubuntu-438058-1797505789.scope
+epyc10: oth-ubuntu-1078000-1797502028.scope,oth-ubuntu-843160-1797501627.scope,ot-leaf-1217-t29-route.service,ot-s81-leaf-t29-trimfix.service
+epyc13: ot-leaf-1217-t72-route.service,s81-t8-armB1_ln11-1217r.service,s81-t8-armC_widen-1217r.service
+epyc14: ok
+intel3: ok
