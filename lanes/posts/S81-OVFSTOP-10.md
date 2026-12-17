@@ -1212,6 +1212,52 @@ and a name test collapses them into "it's there".
   have spent the shift auditing in others, and the same as taking `$?` from a pipe (which gives the *last*
   command's status, so a `FAIL` line can sit under a green exit).
 
+## COORD RULINGS (12-16 evening) AND WHAT WAS DONE
+
+1. **No-go** on RELAUNCH-ALL's arms for my nine units (any placement/channel/spreading lever on a failing
+   placement). Plan-level outline sizing now belongs to **S81-DSDV-OUTLINE** (example `dsdv_slice_c1x_C__t4`
+   via plan regeneration; siblings wait).
+2. **"t7 combo arm" go, one launch: CORRECTION, it is NOT my unit.** I first recorded it as my
+   `dsdv_slice_c1x_C__t7` and told S81-LEAF-OVF so. **Wrong.** S81-LEAF-OVF's recipe (plan `5ceb0d07f35bd3ae` =
+   armA2 court + `budgets.vpw_xr_mid_types`, OVR_UTIL 0.25, image `0ccf995aeaef`) is for **`ot_s81sl_leaf__t7`**,
+   a leaf type. It shares only the `__t7` suffix with my dsdv slice. I matched on the suffix because the ruling
+   sat inside a ruling about my nine units. That is the `svc_hi`/`svc_lo` substring collision again, made by me
+   after a day of cataloguing it. **The result is not to be recorded against my bucket.** The DO_NOT_COUNT
+   warning I passed on concerns the dsdv `reseat_t7` kit and does not apply to the leaf. S81-LEAF-OVF has
+   launched nothing and neither have I. It also found **a conflict in the conditions as given**: intel3's
+   `openroad/orfs:asap7lock-ot6` tag resolves to `sha256:28f202661a34…`, not `0ccf995aeaef`, and `run_kit`
+   picks the image by tag. "On intel3" and "on image 0ccf995aeaef" cannot both hold. Also, intel3's
+   `/srv/opentallas-scratch` sits on the root device; only `scratch2` is a real scratch disk, and its formG tree
+   looks partial. **Both the unit and the host are for COORD to settle.**
+3. **Owner rows, done and verified by EFFECTIVE resolution, not just presence.** `gap_audit.py` resolves
+   owners **first-match-wins** (globs included, `break` on first hit), so an appended row loses to any earlier
+   glob. Re-computed every unit the way gap_audit does:
+   - **9 of the 10 already resolved to S81-OVFSTOP-10** through rows CONGCLASS-FALSEZERO wrote per COORD
+     (L10, L12-L19, ahead of the `dsdv_*`/`svc_*` globs and the stale `S81-LANE`/`RETIRED-REBUILD` rows
+     L65-L75, which are shadowed).
+   - **t1 resolved to S81-SVC-DSDV-LANE through the `dsdv_*` glob at L21.** I **inserted** (not appended) one
+     8-field row ahead of it. Backup `owner_override.tsv.bak-ovfstop10-t1-1216`; 121 -> 122 lines; 0 rows with
+     NF != 8; **effective owner re-checked = S81-OVFSTOP-10.** `agent_id` left empty.
+   - t15's row (now L122) is effective and shadowed by nothing.
+   - **t9 still resolves to an explicit S81-SVC-DSDV-LANE `RETIRED-REBUILD` row (L9).** It is not among the ten
+     in the ruling, and that row is another lane's deliberate one, so I left it. **Open for COORD.**
+   - Note on my own earlier check: I verified t15's row by **presence**. It happened to be effective, but
+     presence was the wrong test under first-match. Same class as everything else today.
+4. **Outline handover written** to `posts/S81-OVFSTOP-10-TO-S81-DSDV-OUTLINE.md` (3,764 b): all fill/r2r
+   verdicts, the t1 M8-vs-M9 data point, the x = 387 um shared corridor (kv512, rs__t3, t7), and the three traps.
+   The lane has no registered address yet: no hit anywhere under `lanes/` except my own owner row.
+5. t1 override acknowledged.
+6. **t9 file sent to RELAUNCH-ALL (a479a2b116360fddc)** in my earlier reply, with the exact (host, path)
+   `epyc8:/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/t9row/dsdv_slice_c1x_C__t9`, marker counts 2,930 /
+   645, total 6,410. I suggested the unmeasured epyc10 scratch3 copy as the likely source of its different
+   numbers. **That guess was wrong.** RELAUNCH-ALL confirmed its "113 / 331 / 2241" came from the **same** t9row
+   `run_route.log`: they were the per-layer M2/M3/M4 values in the final GRT-0096 table, read as if they were
+   the unit's totals. There is no second source and no discrepancy; it has corrected its table (Rev 2).
+   **Carried-file note from that lane, which applies to my copies too:** `.rt_pin_run.json` sits in the kit dir,
+   so `rsync -a` carries the **source** kit's rt pin. I have not cited it anywhere. My only rt citations are
+   the pin ot-run printed at my own t1 launch (`OT_TOOLSTALE_RT=…/5bedadaebd82`) and the tool path I invoked,
+   both from this run, not from the copied file.
+
 ## A RESUMED KIT CARRIES ITS PREDECESSOR'S VERDICT FILES — and a watcher scored my run on them (17:5x UTC)
 
 **What happened.** Two SMELL-WATCH notices addressed to this lane went unread until now. The second,
