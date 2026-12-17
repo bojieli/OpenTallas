@@ -82047,3 +82047,4 @@ EXTRACTED ot-run E10 359658 rc0, /srv/opentallas-scratch2/claude/CODEX-VISUAL-12
 - 2026-12-17 09:40 PST FLEET epyc8 disk 09:40 PST: 99% used, 76 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 09:40 PST FLEET epyc14 scratch2 free 63 GB (< 150): fleet floor alarm
 - OPS-LANE 09:40 PST trend: intel3 scratch2 81458 MB.
+- 2026-12-17 09:41 PST DIED [KV-HG-V3] ot-run oth-ubuntu-3563458-1797529283 on ubuntu: rc=1 after 9 s, ended 09:41:26, log /home/ubuntu/kvhgv3-clone-scripts/p13_pair_1217/wmask.log, cmd: --hosts intel2 --mem 2 --threads 2 --disk 1 --dir /srv/opentallas-scratch2/claude/KV-HG-V3/p13_pair_1217/wmask -- bash run.sh | class=TEST-FAIL cause=AssertionError
