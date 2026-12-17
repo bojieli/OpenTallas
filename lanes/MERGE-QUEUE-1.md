@@ -2733,3 +2733,4 @@ RuntimeError: /srv/opentallas-scratch2/claude/rt: 99 GB free < 100 GB (OT_RT_MIN
 - 2026-12-17 04:17 PST MERGED [MERGE-QUEUE -> S81-DIE-LANE] claude/s81-die-service-reset-1217@2edd751e5fd -> main 2b1c94e2571 -> 955f782385b, no-ff merge, tags flow-20261210-dn-*. Gate: remote gate record from civil-redfish 2026-12-17 12:17 UTC on main 2b1c94e2571: no tests select for 3 changed file(s); static check only; tests: none. Lane S81-DIE-LANE.
 - 2026-12-17 04:37 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc9: rt/current 2b1c94e2571a != hub 955f782385b4. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - 2026-12-17 04:37 PST STATE [MERGE-QUEUE -> COORD] drift cleared: intel3: rt/current 955f782385b4 != hub 2b1c94e2571a
+- 2026-12-17 04:52 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc9: rt/current 2b1c94e2571a != hub 955f782385b4
