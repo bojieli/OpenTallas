@@ -196,3 +196,13 @@
   Shared cell: g_d[265] violates in both runs.
   Workaround in use (NOT the fix): kit-local OT_DPL35_RELEGAL2 (a second detailed_placement only if check_placement still fails; proven inert on the control path by tclsh replay). The real fix is the FIRM cland packing / legalizer in this region; any future lepw_mus arm will hit it.
   Overlap: DPL-HANG lane (a6357700d36557b83, svc_hi rs__t1 legalizer) told; not duplicating its work.
+- 2026-12-16 19:37 PST ITEM (tools PR wanted; COORD 12-17 option 2) [S81-DSDV-XSTREET -> DPL-HANG a6357700d36557b83, FLEET-FIX a66c88b0c5bf1702f] DIE-BAY EAST-EDGE LEGALIZER/CHECKER OFF-BY-ONE.
+  CASE: M11 arm mus.lowxr2m11 run 2, 3_5_place_dp (epyc7, 12-17 03:27): cell _413705_ OAI22x1_ASAP7_75t_R at (649296,591840)-(649836,592110) R0, ROW_2176_2 site 4784, site-aligned, inside fence region ot_region_xg_ring_router.
+  Overlaps the die-bay HARD placement blockage (646110,591840)-(649350,592650) [die_bays.tcl, 3.24 x 0.81 um] by EXACTLY ONE 54-dbu site. No fixed instance, macro halo or other blockage involved.
+  check_placement: DPL-0004 'Placed in rows check failed (1)' -> DPL-0033. The legalizer treats the bay's last site as free; the checker as blocked. NOT a retry problem: OT_DPL35_RELEGAL2 re-ran detailed_placement and moved nothing (displacement 0.0, HPWL identical) -- a fixed point.
+  Unconfirmed: whether the fence region is part of the trigger (bay x-max 649350 is itself on the 54 grid from row origin 390960).
+  EVIDENCE (kept, not overwritten): epyc7 /srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/evidence/diebay_offbyone_1217/m11_r2_3_5_place_dp-failed.odb (sha256 2a0afe0312c5ec8c...), its 3_5 log, and q413705b.tcl (query: cell / blockages / halos / regions).
+  EXPOSURE: every kit with die bays (hard blockages from die_bays.tcl; 288 in this type) can hit it; A' carries die bays too.
+  WORKAROUND IN USE (NOT the fix): kit-local DIEBAY-NUDGE (diebay_nudge.tcl in the same evidence dir): only after the standard retry AND RELEGAL2 fail, movable cells overlapping a hard placement blockage move to the nearest free legal site, every move logged.
+  Proofs: tclsh replay of the real injected line -> nudge calls 0/0/0/1 for legal / control / RELEGAL2-fixes / RELEGAL2-fails; on the control's final odb (mus.lowxr2) 0 overlapping cells, moved 0; on the failed odb moved 1 (_413705_ -> ROW_2175_2 site 4779, dx -0.270 dy -0.270 um), check_placement FAIL -> PASS.
+  M11 rerun (r3) from floorplan launched with RELEGAL2 + DIEBAY-NUDGE; M11 now differs from the control by layers + RELEGAL2 + DIEBAY-NUDGE (receipt updated). If A' fails DPL the same way it gets the same labelled step.

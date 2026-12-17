@@ -1248,6 +1248,28 @@ upper end, but t1's residual is large, so even 80% leaves it over 1,000. These a
 in advance so the result can't be fitted to them afterwards. Outcomes I'll call a **miss**: t1 below 1,200 or
 above 4,500; t9 below 500 or above 2,000.
 
+**BUILT AND LAUNCHED (12-16 ~19:2x PST / 12-17 03:2x UTC):**
+- **Method.** S81-DSDV-PREFLOOR's own `build_one.sh` / `launch.sh`, copied with only lane, paths and
+  `--mem 64` (vs 48) changed. Memory is an admission cap, not a design variable. Same
+  `dsdv_rebuild_kit --max-layer`, same dsdv stage-1 driver (md5 `6f75d2777400e5a7…`, the driver t9row ran),
+  `ot-run --strict-host --priority die --no-spill`, `OT_STAGE=1`, goal `grt`, df>150G check.
+- **Plan.** This lane's own copy, `epyc13:…/S81-OVFSTOP-10/plandir/plan_s81_trim_die.json`, verified after the
+  mv: sha `6688cc8d…`, 293,313,007 B, parses.
+- **t1: a pair, both from the same source** (`intel2:…/S81-DSDV-PUSH/cont_t1/…`), not narrow, density 0.5 (t1's
+  own lineage; `--narrow` would change the RTL). t1's original M9 run used a make override on a kit with no
+  STACK13 and no `stack13.lef`, so it cannot be raised to M11 the same way. Building both halves the same way
+  makes the layer the only variable. My override run's 10,881 becomes a cross-check on the M9 rebuild.
+  - Both kits: `DSDV_REBUILD PASS`; `macro_place.tcl` sha **c30fb6e91deef9d1** (= baseline); STATE CLEAN.
+  - **`diff -r` of the two kits** (excluding provenance and manifest): `config.mk` differs in exactly one line
+    (`MAX_ROUTING_LAYER M9 -> M11`). `pdn.tcl` keepouts go `{M8 M9} -> {M8 M9 M10 M11}`. `grt_layers.tcl`: the
+    M9 kit adds a LAYER-CEIL clock clamp, and the M11 kit's file is byte-identical to the M9 kit's `.preceil`
+    (the unclamped original). `stack13_kit.json`: 2 lines. **Every difference follows from the layer ceiling.**
+  - Launched **t1_m9r** `oth-ubuntu-1947245-1797478444` and **t1_m11** `oth-ubuntu-1973921-1797478523`, epyc13,
+    79 s apart, **both pinned to rt `a315866a827d`**.
+- **rt note.** rt/current moved to `a315866a827d` at 02:51:50 UTC 12-17. **The promotion that failed all day has
+  succeeded.** The reference arms (t4/t6) ran on `5bedadaebd82`, so they are cross-rt references, not controls.
+- **t9:** building from t9row itself (see the hand-edit finding), `--narrow`, density 0.2. Not yet launched.
+
 **Interpretation fixed in advance:** both placements **fail AUTO-GEOM** (t1 13 rules, t9 14 rules). A result
 under 1,000 would show that the layer lever closes the GRT gap. It would **not** make either unit countable:
 it would be routing of a placement that would never have been admitted. The structural fixes (outline sizing;
