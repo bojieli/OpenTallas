@@ -1253,6 +1253,37 @@ under 1,000 would show that the layer lever closes the GRT gap. It would **not**
 it would be routing of a placement that would never have been admitted. The structural fixes (outline sizing;
 the relay-register RTL arm) stay with S81-DSDV-OUTLINE.
 
+## FINDING: t9row's MACROS WERE HAND-EDITED AFTER ITS REBUILD, AND ITS MANIFEST DOES NOT SAY SO
+
+Found while choosing the source for t9's M11 arm. t9row's `dsdv_rebuild_manifest.json` names its source as
+`/srv/opentallas-scratch2/claude/S81-DSDV/t9.split/gen/dsdv_slice_c1x_C__t9` (on epyc13). Its `changed` list is
+`["config.mk", "make_tracks.tcl", "pdn.tcl", "setRC_rcx.tcl"]`, which does **not** include `macro_place.tcl`, and
+`dsdv_rebuild_kit` copies `macro_place.tcl` verbatim. Yet:
+
+| file | mtime | sha256 |
+|---|---|---|
+| `t9.split/.../macro_place.tcl` (source) | 2026-12-08 13:26 | `f6c54757c40951f9…` |
+| t9row manifest written | **2026-12-13 07:08** | — |
+| `t9row/.../macro_place.tcl` | **2026-12-13 19:08** (12 h after the rebuild) | `2d49ef6043e5c124…` |
+
+`diff` (both 6,236 B; the equal size is a coincidence of digit counts):
+- `u_bound.u_u_s_6N_u_lp_u_xr`: y **69.276 -> 97.356** (+28.08 um)
+- `…xf_g_cp_2_u_e`: x 855.372 -> 870.492; `…xf_g_cp_3_u_e`: x 1097.292 -> 1112.412 (+15.12 um each)
+
+So **a copied kit's macros were changed by hand after its rebuild, and its manifest still reads as if the kit
+came straight from t9.split.** That is a face-patch of a copied kit, which the standing rule forbids. It is
+also the same shape as today's plan-of-origin records: a record true when written that no longer describes
+the kit. Consequences:
+- t9's M9 result (6,410) and its AUTO-GEOM FAIL describe the **hand-edited** placement, which exists only in
+  t9row.
+- Rebuilding "from the original source", as the manifest implies, would silently change the macros. u_xr is
+  the macro my west-face funnel finding sits on.
+- The M11 arm is therefore rebuilt **from t9row itself**. `stack13.patch` strips any existing STACK13 block
+  before writing (read in the code, not assumed), so this is safe, and it is the only way to keep the macros
+  byte-identical.
+- Who made the edit and why is not recorded anywhere I found; the kit belongs to S81-SVC-DSDV-LANE's tree.
+  Reported here, not chased.
+
 ## COORD RULINGS (12-16 evening) AND WHAT WAS DONE
 
 1. **No-go** on RELAUNCH-ALL's arms for my nine units (any placement/channel/spreading lever on a failing
