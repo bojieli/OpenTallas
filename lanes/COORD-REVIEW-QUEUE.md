@@ -81179,3 +81179,4 @@ intel3: ok
 - 2026-12-17 06:39 PST DIED [KV-HG-V3] ot-run oth-ubuntu-920884-1797518347 on ubuntu: rc=1 after 8 s, ended 06:39:10, log /home/ubuntu/kvhgv3-clone-scripts/p13_pair_1217/f57.log, cmd: --hosts intel2 --mem 6 --threads 2 --disk 2 --dir /srv/opentallas-scratch2/claude/KV-HG-V3/p13_pair_1217/f57 -- bash run.sh | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./build.log: %Error: Exiting due to 1 error(s); job log tail: ./build.log: | ^~~ ./build.log: tb.sv:8:11: ... Location of original declaration ./build.log: 8 | wire good,bad,oldgood,oldbad; ./build.log: | ^~~ ./build.log: ... See the manual at https://verilator.org/verilator_doc.html?v=5.050 for more 
 - OPS-LANE 06:39 PST trend: intel3 scratch2 110862 MB.
 - 2026-12-17 06:40 PST FLEET epyc8 disk 06:40 PST: 99% used, 80 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-17 06:40 PST FLEET epyc14 scratch2 free 82 GB (< 150): fleet floor alarm
