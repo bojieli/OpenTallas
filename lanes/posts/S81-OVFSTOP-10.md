@@ -1268,7 +1268,22 @@ above 4,500; t9 below 500 or above 2,000.
     79 s apart, **both pinned to rt `a315866a827d`**.
 - **rt note.** rt/current moved to `a315866a827d` at 02:51:50 UTC 12-17. **The promotion that failed all day has
   succeeded.** The reference arms (t4/t6) ran on `5bedadaebd82`, so they are cross-rt references, not controls.
-- **t9:** building from t9row itself (see the hand-edit finding), `--narrow`, density 0.2. Not yet launched.
+- **t9: launched** `oth-ubuntu-2401812-1797479945`, epyc13. Built **from t9row itself** (see the hand-edit
+  finding), `--narrow`, density 0.2. Checks:
+  - `DSDV_REBUILD PASS`; `macro_place.tcl` sha **2d49ef6043e5c124** (= baseline).
+  - **Exactly one STACK13 block.** The strip-before-append in `stack13.patch` worked as read in the code.
+  - **`config.mk` differs from t9row's in exactly one line** (`MAX_ROUTING_LAYER M9 -> M11`).
+  - `pdn.tcl` (200,847 lines) differs only in the keepout layer list `{M8 M9} -> {M8 M9 M10 M11}`, with the
+    **same 241 clock tap pads**, so the plan-derived taps match the baseline.
+  - `resume_auto_none.json`, a record from t9row's own 12-13 run, was moved aside to
+    `stale_reports/ovfstop10-from-t9row-1213/` before launch; state clean.
+  - **Caveat: t9 is NOT a strict one-variable test.** rt moved again before this launch, and the arm is pinned
+    to **`b1d7598e6980`**. t9row's baseline (12-13) records no rt pin I can find, and a carried
+    `.rt_pin_run.json` would not be trustworthy anyway. So baseline and arm may differ in tool version by an
+    unknown amount. The macros and `config.mk` are controlled; the rt is not. The t1 pair is the clean test:
+    both halves on `a315866a827d`.
+  - Std-cell placement and CTS re-run fresh in every arm (as in the reference arms). "Same placement" means
+    byte-identical **macro** placement.
 
 **Interpretation fixed in advance:** both placements **fail AUTO-GEOM** (t1 13 rules, t9 14 rules). A result
 under 1,000 would show that the layer lever closes the GRT gap. It would **not** make either unit countable:
