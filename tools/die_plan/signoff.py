@@ -2779,6 +2779,26 @@ def stack13_keepout_check(kit, cfg, top, n=13):
     return dict(out, verdict="PASS", pg_stack_sites=int(said[-1][0]), evidence="2_4_floorplan_pdn.log")
 
 
+def _kit_max_routing_layer(cfg):
+    """Read literal MAX_ROUTING_LAYER assignments from generated config.mk files.
+
+    An ECO kit may append an override to the original export. Make keeps that
+    override until another override replaces it. A conditional default never
+    replaces an existing value.
+    """
+    layer = None
+    overridden = False
+    for line in cfg.splitlines():
+        match = re.fullmatch(r"\s*(?:(override)\s+)?(?:export\s+)?MAX_ROUTING_LAYER\s*([:?]?=)\s*(M\d+)\s*(?:#.*)?", line)
+        if not match:
+            continue
+        override, op, value = match.groups()
+        if (overridden and not override) or (layer is not None and op == "?="):
+            continue
+        layer, overridden = value, bool(override)
+    return layer
+
+
 def m9_reservation_check(kit):
     """M9-RESERVE 12-07 (OWNER "1 yes": a block may use M9 over its own area once the die plan has first reserved the M9 tracks the die's
     power, clock and reset need there; COORD: tonight's M9 arms routed with zero M9 obstructions).  A kit whose config.mk routes up to M9
@@ -2788,12 +2808,12 @@ def m9_reservation_check(kit):
         cfg = (Path(kit) / "config.mk").read_text(errors="replace")
     except (OSError, TypeError):
         return dict(verdict="NA", reason="no kit config.mk")
-    top = re.findall(r"(?m)^export MAX_ROUTING_LAYER\s*=\s*(\S+)", cfg)
+    top = _kit_max_routing_layer(cfg)
     for n in (13, 14):
-        if top and top[-1] in ("M8", "M9", "M10", "M11") and (Path(kit) / ("stack%d_kit.json" % n)).is_file():
-            return stack13_keepout_check(kit, cfg, top[-1], n)
-    if not top or top[-1] != "M9":
-        return dict(verdict="NA", max_routing_layer=top[-1] if top else None)
+        if top in ("M8", "M9", "M10", "M11") and (Path(kit) / ("stack%d_kit.json" % n)).is_file():
+            return stack13_keepout_check(kit, cfg, top, n)
+    if top != "M9":
+        return dict(verdict="NA", max_routing_layer=top)
     text = ""
     for f in sorted(Path(kit).glob("pdn*.tcl")) + sorted(Path(kit).glob("post_pdn*.tcl")):
         try:
@@ -2857,8 +2877,8 @@ def die_pad_rule(kit):
         cfg = (k / "config.mk").read_text(errors="replace")
     except (OSError, TypeError):
         return None
-    top = re.findall(r"(?m)^export MAX_ROUTING_LAYER\s*=\s*M(\d+)", cfg)
-    if not top or int(top[-1]) < 8:
+    top = _kit_max_routing_layer(cfg)
+    if not top or int(top[1:]) < 8:
         return None
     return "enforce" if any((k / f).is_file() for f in ("stack13_kit.json", "stack14_kit.json")) or die_spot_reserved(k) else "report"
 
@@ -3000,12 +3020,12 @@ def route_layer_check(kit, scan):
         cfg = (Path(kit) / "config.mk").read_text(errors="replace")
     except (OSError, TypeError):
         return dict(verdict="NA", reason="no kit config.mk")
-    top = re.findall(r"(?m)^(?:override\s+)?(?:export\s+)?MAX_ROUTING_LAYER\s*\??=\s*M(\d+)\s*$", cfg)
+    top = _kit_max_routing_layer(cfg)
     used = (scan or {}).get("wire_layers")
     grt = grt_max_layer(kit)
     if not top or not (isinstance(used, dict) and used or grt):
         return dict(verdict="NA", reason="no MAX_ROUTING_LAYER, or neither a wire-layer census nor a global-route log")
-    top = int(top[-1])
+    top = int(top[1:])
     basis = None
     if head_block(kit, cfg) and top < HEAD_POLICY_TOP:
         top, basis = HEAD_POLICY_TOP, "HEAD policy M%d" % HEAD_POLICY_TOP        # policy-driven, scoped to HEAD blocks only
