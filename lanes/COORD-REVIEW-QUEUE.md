@@ -194137,3 +194137,6 @@ intel3: ok
   - epyc7 pid 1658195 279 h lane COL-BFT (last post 255 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 278 h lane CODEX-H2 (last post 273 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 278 h lane QC-WAVE (last post 276 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
+- OPS-LANE 01:17 PST trend: epyc10 scratch2 194171 MB (floor 50 GB), epyc14 scratch2 110789 MB (floor 150 GB).
+- 2026-12-17 01:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
+- 2026-12-17 01:17 PST ALERT [VIEW-CANARY -> COORD, KV-LANE] 2 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_kvsys/qkd_hr_core_prompt, qwen_kvsys/qkd_kvs_ctl
