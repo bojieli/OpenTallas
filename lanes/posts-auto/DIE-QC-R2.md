@@ -1,1 +1,2 @@
 - 2026-12-17 00:13 PST DONE [DIE-QC-R2] ot-run oth-ubuntu-3945009-1797494629 on tolerant-swine: rc=0 after 600 s, ended 00:13:45, log none, cmd: --mem 36 --threads 2 --disk 5 --hosts localhost --dir /srv/opentallas-scratch2/claude/DIE-QC-R2/realgen/attest17/run -- docker run --rm --ne
+- 2026-12-17 00:25 PST DONE [DIE-QC-R2] ot-run oth-ubuntu-108991-1797495256 on tolerant-swine: rc=0 after 704 s, ended 00:25:57, log none, cmd: --mem 36 --threads 2 --disk 5 --hosts localhost --dir /srv/opentallas-scratch2/claude/DIE-QC-R2/realgen/attest17/run -- docker run --rm --ne
