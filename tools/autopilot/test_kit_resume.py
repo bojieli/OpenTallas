@@ -133,6 +133,16 @@ class Fingerprint(unittest.TestCase):
             self.assertEqual((dec, start), ("resume", stage), (var, d))
             self.assertEqual(KR.config_var_stages({var: val}, {}, {})[var], stage)
 
+    def test_routing_layer_window_resumes_at_place_not_synth(self):
+        """S81-OVFSTOP-10 12-16: MIN/MAX_ROUTING_LAYER were unmapped, so the owner's 12-07 "retry the failed types at
+        M9" fell to synth and re-synthesised an already-proved netlist (RESYNTH-GUARD then refuses with rc 12).
+        They resume at place, not grt: the placement-stage RC estimate is built over the router's layer range."""
+        for var, val in (("MAX_ROUTING_LAYER", "M9"), ("MIN_ROUTING_LAYER", "M3")):
+            dec, start, d = self.start(
+                lambda f, var=var, val=val: f.__setitem__("config.mk", f["config.mk"] + f"export {var} = {val}\n"))
+            self.assertEqual((dec, start), ("resume", "place"), (var, d))
+            self.assertEqual(KR.config_var_stages({var: val}, {}, {})[var], "place")
+
     def test_change_at_each_step(self):
         def cfg(var, val):
             return lambda f: f.__setitem__("config.mk", re.sub(rf"(?m)^(export {var} = ).*$", rf"\g<1>{val}", f["config.mk"]))
