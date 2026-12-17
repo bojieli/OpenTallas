@@ -1639,3 +1639,61 @@ Launch asymmetry: K4 route launched by a watcher (driver delivery gate expects t
 ## 2026-12-17  t15 G-NOCHANGE tool VALIDATED before use as a gate
 Per-net fingerprint = sha1 of the raw dbWire stream (getOpcode/getData per entry). Counted copy vs (a) output: 132,217 nets compared each (132,131 wired = scanner "wired" count). Changed = exactly 403, all on the 408-net list; the missing 5 = exactly the FROZEN-CLOCK-SKIP nets; changed OTHER nets = 0. Sees every rerouted net and nothing else; denominator matches -> not vacuous.
 Status: (a8) in detail-route iteration 0 (epyc7). STA for (a) + counted2 re-run waiting for memory admission (epyc7 91 GB available vs 200 GB request) -- admission, not failure. (a) drc_truth running. Entry markers touched each monitor cycle.
+
+## 2026-12-17  PR #177 (review-168 N1-N4) reviewed: no blocking findings; MAIN IS RED on a #160 test (#177 fixes it); t15 drc_truth baseline finding
+
+**PR #177:** https://github.com/bojieli/OpenTallas/pull/177, head 036b97f0276, 9 files, +301/-21. It is OPEN and NOT merged. The review is at https://github.com/bojieli/OpenTallas/pull/177#issuecomment-7796965619
+
+**N1, hold_eco.sh hook parsing.** I ran the exact old and new detection logic, read-only, on 8 hosts. **No ECO_PK/ECO_MEG flips.**
+- Counted kits: 297 of 917 counted units located (333 kit rows).
+- All config.mk files: 192,225 files, of which 13,427 carry override or := hook lines.
+- The note now calls this a behaviour change for every kit.
+
+**N2, pinning tests.** Mutants M16-M20, plus one variant each of M16, M17, M18 and M20: every one went red, then green.
+
+**N3, fail closed.** When pad_keepout.tcl is missing and the block wants the keepout, the session REFUSES before any route or write. OT_PAD_ECO=0 strips only tagged obstructions. At end, tagged leftovers are dropped. The procedure is identical in all 4 sessions.
+- Real runs, capskew and eco_reroute on 46 tagged obstructions: default exits 1 with no output db; opt-out writes 0 tagged; the warn-only mutant writes 46 tagged (red), then green after restore.
+
+**N4a, cost on a copy of t15 82730a19.**
+
+| step | count | time |
+|---|---|---|
+| ot_pad_keepout | 93,435 pads → 186,870 obstructions | 20.6 s (repeat call 30.5 s) |
+| ot_pad_keepout_remove | 186,870 removed | 12.8 s |
+
+RSS rose 2.8 → 5.3 GB, so each ECO session or eco2 round costs about 33-44 s and +2.5 GB.
+
+**N4b.** capskew guides made without the keepout, then DRT with it: 0/0 hits, 0 violations, 13/13 nets wired (without the keepout: 8/4). This is fixture scale only.
+
+**My local run at 036b97f0276:** 270 passed, 12 skipped (the real-route arms; the author ran 62/62 on epyc7).
+
+**FOR COORD**
+- **(1) MAIN IS RED.** On origin/main 60e5b55f573, `test_pad_keepout.py::test_generated_leaf_kit_then_m9apply_runs_m9stack_before_the_keepout` FAILS, because #146 (bdf4df1b920) made new kits stack13 and m9apply now skips them. #177 adapts that test.
+- **(2) stack13 already obstructs the PG, clock-tap and reset pads at PDN,** so the plan key pad_keepout duplicates it on new kits. With the measured cost above, the t45 K4/C4 pair decides: if C4 (stack13 only, no keepout) already has 0 hits, keep the key off for stack13 kits, or have gen_phys refuse it there.
+
+**t15 drc_truth: BASELINE FINDING (read by the fork from the counted record; the path is being requested for my own check).**
+
+| db | report_markers | class_a | class_b | real_candidates | other |
+|---|---|---|---|---|---|
+| COUNTED t15 82730a19 (stage1 signoff.json checks.drc_truth, tool df4946754fa0) | 691 | 576 | 0 | **14** | class_c 76, class_d 17, class_e 8, router_drc 0, **count_rule_ok False** ("14 real DRC candidate(s)") |
+| fresh drc_truth on (a) b3199dc859e4 (same tool family) | 708 | 587 | 0 | **14** | ot-run exit 1, because real > 0 |
+
+- **The counted t15 db already fails its own DRC count rule** with 14 real candidates; the pad reroute did not introduce them. (a) moved markers by +17 and class_a by +11, and real stayed at 14.
+- Whether (a)'s 14 are the SAME 14 is not yet checked at marker level; that will be done on the candidate.
+
+**QUESTIONS FOR COORD**
+- **(i)** Should a counted unit with count_rule_ok False (t15, 14 real DRC candidates) stay counted? This is separate from the pads.
+- **(ii)** Proposed candidate DRC target, to replace "drc_truth real 0", which pad work cannot meet: **router DRT 0 at every step AND real_candidates <= 14 AND the same real-candidate marker set as counted (no new real candidate).** Confirm or correct.
+
+## 2026-12-17  VERIFIED by this lane: counted t15 record fails its own DRC count rule, and the tally carries NO mark for it
+Record intel2:/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/ot_s81sl_leaf__t15-route-tolerant-swine-787668-1796973892/stage1/signoff.json, sha256 abbfece4c0df75c4c078ad4b16a42c456c46f03d61615ed8d4769d145eb0ba9c (= STAGE1-TALLY.tsv t15 row record column, row counted "yes", odb 82730a196782...). checks.drc_truth: count_rule_ok False, real_candidates 14, report_markers 691, class_a 576, router_drc 0, tool df4946754fa0 (my own read).
+The t15 tally row (stage1_tally.py 2026-12-16 21:40) lists PD-LINT NARROW-CHANNEL, equivalence PENDING and DIE-PAD-HITS -- but contains NO drc / real-candidate / count_rule field or mark. So a counted unit failing its own drc_truth count rule is invisible in the tally.
+FOR COORD: (i) as asked above, should t15 stay counted; (ii) tally gap: stage1_tally.py does not surface checks.drc_truth.count_rule_ok=False -- other counted units may be in the same state; a census of count_rule_ok over the counted records is a fleet question (not run by this lane; say if you want it).
+Marker-level diff: like-for-like drc_truth (same drc_truth.py 133082c59240e46a, --out) launched on the counted copy (epyc7 t15/sta/out/dt_counted.json); every arm (a8, a2, i) gets the same tool with --out; set diff of real candidates (rule/layer/bbox/nets) vs counted and vs the record real_first.
+
+## 2026-12-17  COORD DRC rulings applied (t15)
+(1) t15 stays counted; the drc_truth count-rule FAIL is a MARK, no count change; the fleet census + tally-mark fix is owned by count-audit (this lane does not sweep). (2) (i) gate ADDS: no NEW real DRC candidate vs the counted record own real_first (signoff.json sha abbfece4), same drc_truth.py with --out on counted copy / a8 / a2 / i. Table to come: each of the 14 counted real candidates (rule, layer, bbox, nets) present/absent/moved per arm, any NEW per arm, classified pre-existing-unrelated vs on a rerouted net (408 list or 5 clock nets); plus dt_counted.json vs record real_first to show the tool versions (133082c5 vs df4946754fa0) give the same 14.
+
+## 2026-12-17  t15 DRC gate: the counted record lists only 5 of its 14 real candidates
+checks.drc_truth.real_first in the counted signoff.json (sha abbfece4) holds the FIRST 5 of 14 real candidates (all Lef58EolKeepOut: M2 _09710_ own-metal cover; M2 u_cland_leafdn_i0 dch[7] _024_/_181_; M2 _05239_/net35619; M4 _19189_/clknet_1_0__leaf_clk_t60; M5 net42410/net56752). So "no NEW candidate vs the record own list" is checkable against the record for those 5 only; the full 14 reference = like-for-like run on the counted copy (dt_counted.json, running). Tool-version check: the 5 record entries must appear in dt_counted, and its count must be 14 -- otherwise reported. Per-arm table (a8/a2/i) will use dt_counted as reference with the 5 record entries flagged.
+Record-format note for count-audit: real_first is truncated (5 of 14), so a stage-1 record cannot by itself support a marker-level "no new DRC" comparison.

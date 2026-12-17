@@ -45,5 +45,28 @@ Method: the three ~/.local/state/ot-predelete/log.jsonl lines (epyc7 line 1686, 
 Other sign-off shas in the epyc7 hg3_r838 line: b21f134c5725 (record of KV kv_cland_w1057_ew_94a44, counted, signed yes) and 7b579e03e254, 3b7d5a177548, db4f94197251, 79f5db0fcb36, cdd93cedfc02, 81b9446fdfcc (signed_record of kv_cland_w268_ns_87877, w573_ns_a0a9f, w523_ns_23deb, w1063_ew_dbe00, w652_ns_2a350, w257_ns_69586, all KV, counted and signed). Those are copies of sign-off JSONs sitting in the deleted directory, not databases (the dir's routed_dbs list is only the two kv3_hg_v1p3 files); the counter's signed store and INDEX carry those records (b21f134c has an INDEX row; the other six have no tier_record_cache file, so I did not confirm their record bodies are retained elsewhere). 134899b3 and e9166f1b (the recurring shas) match no counted record, tally, SIGNED-VERIFIED, COUNT-CHANGES or INDEX row: none counted.
 Result: one counted database (kv3_hg_v1p3__r838481cd7) and one same-size replica (cbf_q00_s2) were in the deleted directories; for both the counted bytes still exist elsewhere (intel2 sha-verified; intel3 same size). arm2_t74: none counted.
 
+## Counted records' own DRC rule vs the tally's DRC marks (read-only census, t15 finding)
+Scope: every stage-1-counted unit of the four dies in the live STAGE1-TALLY.tsv (S81 426, HEAD 32, QC 195, KV 163 + 2 = 165 rows read; HBM excluded). The record's own DRC count rule = checks.drc_truth.count_rule_ok of the cited record's body in tier_record_cache (the same field routed_tier.drc_truth_gate reads). Tally side = "DRC FAIL:" in the die_obligation column, or a real > 0 in SIGNED-DRC-SWEEP2 / S81-DRC-SWEEP-RESULTS on the counted sha. Unit list: lanes/posts/COUNT-AUDIT-1217-DRC-CENSUS.tsv (187 rows).
+
+| die | record drc_truth PASS | record drc_truth FAIL | no drc_truth: checks.drc PASS | no drc_truth: checks.drc INFO | no drc_truth: checks.drc FAIL | record body not in cache | tally DRC mark or sweep real>0 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| S81 | 0 | 154 | 86 | 148 | 0 | 38 | 9 |
+| HEAD | 0 | 0 | 26 | 2 | 0 | 4 | 15 |
+| QC | 0 | 4 | 136 | 14 | 0 | 41 | 131 |
+| KV | 0 | 33 | 44 | 38 | 3 | 47 | 41 |
+| total | 0 | 191 | 292 | 202 | 3 | 130 | 196 |
+
+- Records carry the rule only from the classifier on (12-08): 191 of the counted records have it and every one of them says FAIL (no record has count_rule_ok True; a record with a passing rule is not distinguishable here from a record without the section, because none exists). 627 counted records have no drc_truth section (older, or body not cached).
+- INVISIBLE in the tally (record rule FAIL, no DRC FAIL mark, no sweep real > 0): 187 of the 191 units: S81 151, QC 3, KV 33, signed 0 (all counted at routed only). ot_s81sl_leaf__t15 (record abbfece4c0df, db 82730a196782, 14 real candidates of 691 markers, router 0) is one of them. The 4 that are visible are already covered by a mark or sweep. The record's drc_truth is bound to the counted odb sha in all 191 cases (0 mismatches).
+- The 3 KV records whose checks.drc verdict is FAIL (kv3_pv_v4 22, kv3_pv_v5e 78, kv3_pv_v6ne 25 router violations) are visible: the tally's router_drc column carries them ("router DRC 22 / 78 / 25").
+- The other direction (tally/sweep says fail, record's own rule does not): 0 where the record says PASS; 192 of the 196 tally/sweep fails have NO drc_truth section in their record (these come from fresh drc_truth sweeps on the counted sha, S81 6, HEAD 15, QC 128, KV 8 by arithmetic); they are not disagreements, the record simply predates the field.
+- Why invisible: routed_tier.drc_truth_gate (routed_tier.py:160) already computes the rule per record and withholds tier ROUTED+DRC with the note "absolute DRC count: N real DRC candidate(s) ..." (routed_tier.py:223-233), but the tier ROUTED stays true and nothing carries the note into the tally: tally_marks.COLS/MARK_COLS have router_drc and die_obligation only, and drc_state() reads only the die_obligation "DRC FAIL:" mark and the sweep files.
+
+Proposed fix (PR to tools/autopilot/routed_tier.py + stage1_tally.py + tally_marks.py; NOT written yet, as COORD asked; I will write it on your word):
+1. routed_tier.classify: when drc_truth_gate returns not ok and the tier is ROUTED, put the note in a new tier field record_drc ("record DRC rule FAIL: 14 real DRC candidate(s) of 691 markers (router 0)").
+2. stage1_tally.tally copies record_drc from the cited record's tier row (same path as deck_mark); tally_marks.COLS and MARK_COLS get record_drc, marks_to_clear gets a class "record-DRC-rule FAIL" (mark only, no count change), and drc_state() treats a non-empty record_drc as "fail" for the strict-DRC split. All of it written by the tally writer; nothing by hand.
+3. Test: a fixture built from the real t15 record body (abbfece4c0df, 3.4 KB gz: checks.drc_truth with count_rule_ok False, real_candidates 14, report_markers 691, router_drc 0) must give a row with record_drc set and a marks_to_clear entry; a record with count_rule_ok True and a record without the section must give none. Mutations: dropping the field copy, and treating a missing section as FAIL.
+Expected effect on the published numbers once merged: +187 marks (no count change); the strict-DRC "fail" split grows only for timing-pass (signed) units, which are 0 of the 187.
+
 ## PRs (isolated worktrees from origin/main a315866a827, never merged by me)
 Status in the final report.

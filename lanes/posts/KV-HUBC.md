@@ -599,3 +599,22 @@ I will report, for each arm: the place result, the GRT-0021 line verbatim, the f
 - **grt183_make.sh md5:** rt/current c239310939af = 2041399a741b7940. **i3 = 2041399a (matches).** **e7 = 562c87d97c6863d8 (OLD**, generated on rt 5bedadaebd82). run_kit.sh also differs (e7 03ebeea4, i3 78e98bad).
   - For the PROBE GRT to compare cleanly, e7's flow files must be refreshed to rt/current before the m9apply launch. I will check whether m9apply --launch / the resume's flow_refresh does that, and post the md5 after.
 - **Leases:** both kit work dirs carry .ot-keep-until at now + 23 h, renewed every 12 h by intel2 unit kvhubc-hubc-lease-renew (max 7 d).
+- 12-16 22:15 PST KV-HUBC: e7 PROBE flow-file refresh + leases (COORD ruling)
+  - **Does m9apply --launch refresh flow files itself?** No. Read from rt c239310939af m9apply.py:93-101. `--launch` picks start = grt if 4_cts.odb exists (else cts / place), removes FAIL_* and 5_* / 6_* results, and runs `stage1_resume.py KIT --from <start> ... --launch`. stage1_resume writes `<KIT>/../run_kit_stage1.sh` derived from the kit's OWN run_kit.sh. Neither tool touches grt183_make.sh or run_kit.sh, so the refresh is mine.
+  - **Which files:** the kits' flow files came from whichever rt their run-item's flow_files_refresh stage used at launch, not from the spec --rt.
+    - e7 now: grt183_make.sh 562c87d9 and run_kit.sh 03ebeea4. These are byte-equal to rt d53c90453385's grt183_make.sh and gen_phys.RUN_KIT, both rendered by me.
+    - i3: grt183_make.sh **2041399a741b7940797eb7b4a2500606** (= rt/current c239310939af physical/common_flow/grt183_make.sh) and run_kit.sh **78e98badd2f76b2fb1e20b9993aaa8db**.
+    - rt/current's gen_phys.RUN_KIT is already newer (c49e057f). So I copy **the intel3 arm's exact two files** (grt183_make.sh = rt/current's; run_kit.sh = the one the counting arm runs, no kit-specific strings) and the PROBE's flow files equal i3's byte for byte. Staged on epyc7 KV-HUBC/grt183_make_from_i3.sh (2041399a) and run_kit_from_i3.sh (78e98bad).
+  - **Order** (script epyc7 KV-HUBC/e7_m9apply_refresh.sh, run by me after the route refusal):
+    1. Refuse to run if 5_1_grt.odb exists.
+    2. `m9apply.py KIT` (convert only).
+    3. Refresh both files (new file + rename; old kept as `.stale-20261217`) and record the md5s.
+    4. List config.mk stack keys and m9/stack files against the i3 kit.
+    5. `m9apply.py KIT --launch`.
+  - **Pre-registration addendum:** after the refresh, the PROBE kit differs from the intel3 arm only by:
+    - (a) the stack: stack14 via m9apply (m9stack.tcl, tap pads, M8/M9 die reservation removed by m9apply) vs stack13 (stack13.lef/.lyt/.lydrc/.rcx.rules, stack13_kit.json);
+    - (b) the post_pdn script: post_pdn.tcl vs post_pdn_bays_chain.tcl.
+    - It also carries its own placement (same plan d933236c, same bind, same PLACE_DENSITY 0.5 / GPL_KEEP_OVERFLOW 0.25 / image / flow tag) and CTS. Any other difference I find after m9apply gets posted before its GRT result.
+  - **Leases confirmed:** unit kvhubc-hubc-lease-renew restarted with ot_lease.
+    - Each 12 h cycle writes `.ot-keep-until` = now + 23 h (MARKER epyc7 1797570440, intel3 1797570441) AND runs `ot_lease.py take --owner KV-HUBC --ttl-h 72 --host <h> <kit dir>`.
+    - `ot_lease.py list` shows both kit dirs leased by KV-HUBC until **2026-12-19 22:07** (epyc7 ...kv3_hub_C_1216033817, intel3 ...kv3_hub_C_1216182640).
