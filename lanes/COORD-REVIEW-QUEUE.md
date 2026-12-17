@@ -188614,3 +188614,4 @@ intel3: ok
   (c) synth does not repeat the 18-22 h never-finished behaviour of the HARD=0 private variant: P = 0.75 (that variant was a different RTL form; same pool arithmetic though). Falsified if synth is still running at 8 h.
   (d) pool guards: none fires (t2 carries HARD_RQ 0, no KV_CPQ): P = 0.97.
   Falsifiers: gen_lint FAIL with any line other than the HARD defparam disproves "the HARD defparam was the only blocker". I report the gen_lint verdict text verbatim.
+- OPS-LANE 20:25 PST trend: intel3 scratch2 467348 MB.
