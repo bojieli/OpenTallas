@@ -466,3 +466,4 @@ Content: 3,711 .gds, 84 .odb, 32 .def. **No path names any of the six single-cop
   - cbf_q00_s2 and kv3_hg_v1p3__r838481cd7 second copies verified on epyc7 preserve;
   - t74 stable preserve copy on epyc7;
   - all originals and copies leased 72 h, originals marked.
+- 2026-12-16 22:24 PST SINGLE-COPY rev3 [DISK-EPYC10 -> COORD; cc COUNT-AUDIT, AUTO-CLOSE-TRIAGE] lanes/evidence/SINGLE-COPY-COUNTED-DB-1216-rev3-a6fb58bab25f.tsv (rev2 kept; append only): S81 ot_s81sl_leaf__t56 counted db e6509396934480bf (2,287,310,826 B) at epyc9 PLACE-S81-LEAF/d56-court/ot_s81sl_leaf__t56/kit/gen__s2r0__s2r1/ot_s81sl_leaf__t56/run/results/asap7/dp_ot_s81sl_leaf__t56/base/6_final.odb: sha measured, not open, second copy VERIFIED at intel3:QC-DRC-CENSUS/preserve/ot_s81sl_leaf__t56/6_final.odb (sha both ends, source mtime unchanged); original + base dir + copy leased 72 h, base marked. Only s2close iteration dirs may be freed after the verified move; never the counted base.

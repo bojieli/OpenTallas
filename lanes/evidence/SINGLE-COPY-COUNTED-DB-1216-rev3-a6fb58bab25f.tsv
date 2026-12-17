@@ -1,0 +1,70 @@
+# DO NOT DELETE until a second copy is verified
+#
+# Single-copy counted HEAD/QC sign-off databases, 2026-12-16, lane QC-DRC-CENSUS, COORD authorised.
+# Each src_path below was, at the time of the probe, the ONLY physical copy of a database that a
+# COUNTED, SIGNED HEAD or QC unit cites. The archive cannot replace them: 2,003 of 2,621 rows in
+# /archive/opentallas-signed-1114/INDEX.tsv are meta-only with the database reclaimed, and all 28
+# counted HEAD/QC databases are in that state. Delete a source before its copy is verified and that
+# unit's DRC verdict becomes unreproducible.
+#
+# A SOURCE PATH'S DIRECTORY NAME DOES NOT TELL YOU THE WORK IS FINISHED. If you clean a build host
+# by lane or directory name, read this file first. hd_mesh_e -- a COUNTED HEAD database -- has its
+# sole copy under epyc9:/srv/opentallas-scratch2/claude/AUTO-CLOSE/resign_mesh_e_eco/base/. A
+# directory called AUTO-CLOSE is not spent scratch. Others sit under HEAD-FIX, QC-PLACE, SIGN-HQ-DRC
+# and kw43-wave-1109n paths that look equally disposable. None of them is.
+#
+# HOW TO READ THIS FILE, including its limits:
+#   * "only copy" means: of the 8 fleet hosts probed (all 8 returned a PROBE-END sentinel, so an
+#     empty result is distinguishable from an unfinished one), exactly one physical copy was found,
+#     searching /srv/opentallas-scratch2, /srv/opentallas-scratch3 and /home/ubuntu for 6_final.odb
+#     files whose byte size matched. Hardlinks are collapsed by (host, dev, inode): a link is not
+#     a second copy.
+#   * A BYTE-SIZE MATCH IS A CANDIDATE COPY, NOT A VERIFIED ONE. The probe matched on size. The
+#     src_sha_verified column says whether that path's sha256 was afterwards confirmed equal to the
+#     unit's counted database sha256.
+#   * verified_copy_hosts lists the hosts that hold a copy whose sha256 was MEASURED at publication
+#     time (not inferred from a log) and equals the counted sha. Copies live at
+#     /srv/opentallas-scratch2/claude/QC-DRC-CENSUS/preserve/<unit>/6_final.odb
+#   * A row whose verified_copy_hosts is empty or names one host is NOT counted-as-safe. No row is
+#     safe to delete: this file exists so the source is kept until someone other than this lane
+#     confirms the copy.
+#   * intel3 is both a source (3 rows) and the sink for most copies, and it reached 0 MB free this
+#     afternoon, so every row also gets a copy on epyc7: no database depends on intel3 alone.
+#     Where the source is intel3, the epyc7 copy IS the second copy and no third is made.
+#   * The preserved copies carry .ot-keep-until at the lane and entry level
+#     (/srv/opentallas-scratch2/claude/QC-DRC-CENSUS/). That marker is BOUNDED: 7 days from its mtime
+#     at lane level, 48 h at entry level (tools/fleet/ot_delete_guard.py KEEP_MAX_S), and it stops
+#     protecting below 20 GB free (KEEP_DISK_FLOOR_GB -- not the 150 GB the ot_sweep comment states).
+#     THIS IS NOT PERMANENT STORAGE.
+#
+# Hosts to read this before cleaning: epyc9 (8 source rows), intel3 (3), epyc14 (2), epyc10 (1).
+#
+# REV2 2026-12-17 (lane DISK-EPYC10, COORD 12-17 instruction; rev1 SINGLE-COPY-COUNTED-DB-1216-7f925b27b695.tsv kept unchanged).
+# Appends only: three counted databases found by COUNT-AUDIT outside rev1. Every sha below was MEASURED by sha256sum on 12-17;
+# copies were made with source-mtime unchanged across the copy and sha256 verified at both ends before rename.
+# Originals are leased 72 h (ot_lease, owner DISK-EPYC10) and carry .ot-keep-until (bounded to 48 h from mtime by KEEP_MAX_S).
+# None of these rows has two PRESERVE/archive copies yet, so none is releasable under COORD's 12-17 status-column rule.
+# The INDEX re-point for t74 is COUNT-AUDIT's/COORD's, not before 12-18 21:08Z under the earlier rule.
+# REV3 2026-12-17 (DISK-EPYC10, COORD 12-17; rev2 kept unchanged). Appends: S81 ot_s81sl_leaf__t56 (COUNTED at stage 1, record df38c87ba187),
+# whose counted base sits inside the 134 GB epyc9 t56 tree that AUTO-CLOSE-TRIAGE will move: sha MEASURED, second copy verified on intel3 before any move.
+# Only the s2close iteration dirs may be freed after the verified move; the counted base never.
+# columns: die, unit, counted_db_sha256, bytes, src_host, src_path, src_sha_verified,
+#          verified_copy_hosts, protection
+HEAD	hd_ctl	2504eecda99a59007d8598b7305e11f6d6fde3e8547f06684b4ef876b97eed12	561500468	epyc10	/srv/opentallas-scratch2/claude/SIGN-HQ-DRC/hdctl_arma/base/6_final.odb	yes	epyc7,intel3	two-verified-copies
+HEAD	hd_mesh_e	19b42862ae4e0cdff37702d205d50ab99706b22dc3fe5e3a1bd03da303c74463	81300285	epyc9	/srv/opentallas-scratch2/claude/AUTO-CLOSE/resign_mesh_e_eco/base/6_final.odb	yes	epyc7,intel3	two-verified-copies
+HEAD	hd_spn_eshim_rx	cce5171cc52df30bc254198f3f1c0d202166869234032fa272645f73f5ea9cce	130162515	epyc9	/srv/opentallas-scratch2/claude/HEAD-FIX/hd_spn_eshim_rx_r/hd_spn_eshim_rx/s2close_hq/w1/i0_pads/eco/so_run/results/asap7/dp_hd_spn_eshim_rx/base/6_final.odb	yes	epyc7,intel3	two-verified-copies
+HEAD	hd_spn_wshim_rx	2876fb6bb3894a2b71b6536090bfed1df7bd15ec29b7c37a3c79a00177b9e98c	841364867	epyc9	/srv/opentallas-scratch2/claude/HEAD-FIX/clkspot-v2/hd_spn_wshim_rx/hd_spn_wshim_rx/s2close_hq/r2_spots/i0_pads/eco/so_run/results/asap7/dp_hd_spn_wshim_rx/base/6_final.odb	yes	epyc7,intel3	two-verified-copies
+HEAD	hd_turn_a	1e604561ba5b182613d1cc223ad67fd8faa23bba1431632c93f3ea7e7006182f	227471247	epyc9	/srv/opentallas-scratch2/claude/HEAD-FIX/hd_turn_a_r2/hd_turn_a/s2close_hq/w1/i1_pads/eco/so_run/results/asap7/dp_hd_turn_a/base/6_final.odb	yes	epyc7,intel3	two-verified-copies
+HEAD	hd_turn_b	5aa3c8cabf9ccaaa96cb979d526279ea89898430086391e74c708d7e98842110	158858348	epyc9	/srv/opentallas-scratch2/claude/HEAD-FIX/hd_turn_b_r/hd_turn_b/s2close_hq/w1/i0_pads/eco/so_run/results/asap7/dp_hd_turn_b/base/6_final.odb	yes	epyc7,intel3	two-verified-copies
+QC	sle_sc_v2	85583f4ccb19dc2fda76e1f7d0a8d3e26cd7de910dacc46bf72d48cce1b4f1c8	1740722644	intel3	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/sle_sc_v2_1208070033/gen/sle_sc_v2/s2close/i4_pads/eco/so_run/results/asap7/dp_sle_sc_v2/base/6_final.odb	yes	epyc7	two-verified-copies
+QC	sle_sc_v3	1d09c5f62d595b0f93c8ac631eeb715ddca69d375e246a5c648c85a52c187860	1688417573	intel3	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/sle_sc_v3_1208195014/gen/sle_sc_v3/s2close/i3_pads/eco/so_run/results/asap7/dp_sle_sc_v3/base/6_final.odb	yes	epyc7	two-verified-copies
+QC	sle_stm_v1__clbe630b9c	2e8d46819a0a83735afc6274806544d641143ec225126ec194c2b8a31e86d0c5	1791518354	epyc9	/srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/pincheck_stm1/pad/6_final.odb	yes	epyc7,intel3	two-verified-copies
+QC	slw_fe_v1__clfe325744__cldb4efe33	0773fb1a29b5ceb0db87855acab6a4604448f29ca413c44e36d447acb601ac8a	1778496201	epyc9	/srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/slw_fe_v1__clfe325744__cldb4efe33/6_final.odb	yes	epyc7,intel3	two-verified-copies
+QC	slw_sc_v1__cl63e5a7a2	4fe56771b3d7f077b74314eda8cfd696dbc8927cfbaed31abcbdf3af99cd4e9c	1749333525	epyc14	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/slw_sc_v1__cl63e5a7a2_1208173442/gen/slw_sc_v1__cl63e5a7a2/SIGNOFF-BACKLOG-1214-eco4/so_run/results/asap7/dp_slw_sc_v1__cl63e5a7a2/base/6_final.odb	yes	epyc7,intel3	two-verified-copies
+QC	slw_sc_v1__cl64543eaf__cl4590432d	6dce7e14bb5e3bec9c54a987ddd1c80684ef9ac27be53f9c1496b02b5a49d889	1747341679	epyc9	/srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/slw_sc_v1__cl64543eaf__cl4590432d/s2close/i0_pads/eco/so_run/results/SIGN-QC-HEAD-R2/slw_sc_v1__cl64543eaf__cl4590432d/base/6_final.odb	yes	epyc7,intel3	two-verified-copies
+QC	slw_sc_v2	0770787d88acd1b0f2f7b767aacd2e603b91e98e68a5a0f61aea59e799ed96d0	1731771321	intel3	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/slw_sc_v2_1208195215/gen/slw_sc_v2/s2close/i4_pads/eco/so_run/results/asap7/dp_slw_sc_v2/base/6_final.odb	yes	epyc7	two-verified-copies
+QC	slw_sc_v3	f41b0d20bec3ed95e026bea8f21dd7144584614272138852b73019200e5a73c7	1729576561	epyc14	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/slw_sc_v3_1208173444/gen/slw_sc_v3/SIGNOFF-BACKLOG-1214/eco5/so_run/results/asap7/dp_slw_sc_v3/base/6_final.odb	yes	epyc7,intel3	two-verified-copies
+QC	cbf_q00_s2	75813ea9564bb1f047c685d18c88dde823bacd48b9e35251a21c209a670cb4d2	1977567210	intel3	/srv/opentallas-scratch2/claude/F6-QC-FABLE/cbf_e_drt/gen-native-entry/cbf_q00_s2/run/results/asap7/dp_cbf_q00_s2/base/6_final.odb	yes	epyc7	one-verified-copy (epyc7:QC-DRC-CENSUS/preserve/cbf_q00_s2/6_final.odb; record 9fefb82522c0)
+KV	kv3_hg_v1p3__r838481cd7	3b56dff4343b0c5256f89dc7366696a8dab8446611ff2d2f63f39aa9606e9ae3	6551052183	intel2	/srv/opentallas-scratch2/claude/KV-HG-REBUILD/sibF5d/kv3_hg_v1p3__r838481cd7/work/gen/kv3_hg_v1p3__r838481cd7/run/results/asap7/dp_kv3_hg_v1p3__r838481cd7/base/6_final.odb	yes	epyc7	one-verified-copy (epyc7:QC-DRC-CENSUS/preserve/kv3_hg_v1p3__r838481cd7/6_final.odb; intel2 also holds a 2nd inode on the SAME fs: s2close/i0_setup/eco/in/6_final.odb; the epyc7 working copy was swept)
+S81	ot_s81sl_leaf__t74	bd961f957426767b00d955d510aff11975d378bd9e44acc83b6b61b635736413	944928410	epyc7	/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/rec/s81__ot_s81sl_leaf__t74__bd961f95/6_final.odb	yes	epyc7,intel3	working-dir copies + one preserve (epyc7:OPS-LANE/t74scan/db/6_final.odb, intel3:MERGED-DRC/rec/s81__ot_s81sl_leaf__t74__bd961f95/6_final.odb, stable epyc7:QC-DRC-CENSUS/preserve/ot_s81sl_leaf__t74/6_final.odb)
+S81	ot_s81sl_leaf__t56	e6509396934480bf986b0a7312cc17489c7434fed21c4f7c49691ba375713db8	2287310826	epyc9	/srv/opentallas-scratch2/claude/PLACE-S81-LEAF/d56-court/ot_s81sl_leaf__t56/kit/gen__s2r0__s2r1/ot_s81sl_leaf__t56/run/results/asap7/dp_ot_s81sl_leaf__t56/base/6_final.odb	yes	intel3	one-verified-copy (intel3:QC-DRC-CENSUS/preserve/ot_s81sl_leaf__t56/6_final.odb; original leased 72 h + marked)
