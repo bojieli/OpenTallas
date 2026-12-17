@@ -5908,3 +5908,6 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - OPS-LANE 07:54 PST trend: intel3 scratch2 90377 MB.
 - OPS-LANE 07:57 PST trend: epyc10 scratch2 96763 MB (floor 50 GB), epyc14 scratch2 63599 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 07:59 PST trend: intel3 scratch2 90078 MB.
+- OPS-LANE 08:02 PST trend: epyc10 scratch2 96212 MB (floor 50 GB), epyc14 scratch2 63599 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 08:03 PST epyc13 canary 256 MB dsync: 42.458371257 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
+- OPS-LANE 08:04 PST trend: intel3 scratch2 86974 MB.
