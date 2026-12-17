@@ -5971,3 +5971,4 @@ https://github.com/bojieli/OpenTallas/pull/232 commit 9a16b0d59d72ff285e6eb84d2c
 - OPS-LANE 09:25 PST trend: intel3 scratch2 82539 MB.
 - OPS-LANE 09:28 PST trend: epyc10 scratch2 73393 MB (floor 50 GB), epyc14 scratch2 65206 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 09:30 PST trend: intel3 scratch2 82535 MB.
+- OPS-LANE 09:31 PST epyc13 canary 256 MB dsync: 206.711962196 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
