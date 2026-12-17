@@ -3437,11 +3437,27 @@ class Binder:
                                               plan_leaf_params=sorted({k for ps in plan_params.values() for k in ps}))
                     if os.environ.get("OT_BIND_PARAM_STRICT") == "1":
                         self.errors.append(f"PARAM_HOOK_PENDING {f.name}: hook parameters left at module defaults (pair image stale)")
-                    if not plan_params:
+                    # KV-HG-V3 12-16 (COORD option 2): the rules that never read the failed step (KV ECTL RESPONSE_LAT /
+                    # QK_ISSUE_AGE from the landed krq / krs depths) apply on their own; before, every hg bound RTL kept
+                    # the as-built 80 / 91 while the lanes land at 26 / 37 and the hardened quarters refuse 80 / 91.
+                    pend_params, pend_record = {}, {}
+                    import latency_policy
+                    if latency_policy.is_pair_stale(msg):
+                        import param_pending_rules
+                        pend_params, pend_record = param_pending_rules.apply_pending(self)
+                        if pend_record:
+                            self.param_pending["applied_independent"] = pend_record
+                    pend_status = "PENDING: pair image stale"
+                    if pend_params:
+                        pend_status += " (independent rules applied: %s)" % ",".join(
+                            sorted(k for k, v in pend_record.items() if "error" not in v))
+                    if not plan_params and not pend_params:
                         self.param_regen = dict(file=str(spec.get("file", "")), changed=[], derived=[],
-                                                record=dict(hook_failed=msg[:300], status="PENDING: pair image stale"))
+                                                record=dict(hook_failed=msg[:300], status=pend_status,
+                                                            independent=pend_record))
                         return
-                    r = dict(params={}, record=dict(hook_failed=msg[:300], status="PENDING: pair image stale"))
+                    r = dict(params=pend_params, record=dict(hook_failed=msg[:300], status=pend_status,
+                                                             independent=pend_record))
             finally:
                 sys.path[:] = saved_path
         else:
@@ -4282,6 +4298,12 @@ class Binder:
         import hard_core_param
         for _m in hard_core_param.check_bound_text(tn, f.read_text(), t.get("hard_cores")):
             self.errors.append(f"HARD_CORE_PARAM_WRAP {_m}")
+        # KV-HG-V3 12-16 (issue #129): a bound instance of a module with a g_param_mismatch guard must carry the values its
+        # hardened cores were built at; name it here, not as a missing-module yosys error late in gen_lint.  OT_CORE_CONST_CHECK=0 off.
+        if os.environ.get("OT_CORE_CONST_CHECK", "1") != "0" and getattr(self, "base", None):
+            import core_const_check
+            for _m in core_const_check.check_bound_text(self.base, f.read_text(), f"type {tn} "):
+                self.errors.append(f"CORE_CONST_MISMATCH {_m}")
         # KV-98 11-12 (COORD): port_relays apply AFTER station materialization so a relay can name a native u_ist_* flop
         # (the kit_istations stations only exist in the file once materialize has run).
         port_relays = t.get("reset", {}).get("port_relays")
