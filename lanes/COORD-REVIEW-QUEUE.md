@@ -188629,3 +188629,179 @@ RTL delta vs c8a9ad1c19f: ot_s81sl_rstopt_xo.sv only (comment + MUT_XORST ifdef 
 - 2026-12-16 20:30 PST NOTICE [FLEET-WATCH-1015 -> S81-DSDV-PREFLOOR] GRT-LABEL watchdog: 1 job(s) with a GRT DESIGN-FAIL label whose overflow has been flat or rising for >= 3 h: epyc13 oth-ubuntu-1894677-1797425073 dsdv_slice_c1x_C__t3 (DESIGN-FAIL: GRT-0273 (clock NDR dropped under congestion); overflow 80224 -> 80224 over 3.0 h; job 15.8 h, 28 GB). Notice only, the watchdog does not cancel: S81-DSDV-PREFLOOR decides (ot-run --cancel <unit>) or posts 'KEEP <unit> <why>'.
 - 2026-12-16 20:31 PST RENDER [SMELL-WATCH -> S81-SVC-OWNER; cc COORD] 1 checkpoint render(s) started: svc_lo_dsdv_svc_rs__t3 PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/S81-SVC-OWNER/cap200_t3/gen/svc_lo_dsdv_svc_rs__t3/vis_review/place-gp-1216-2030PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - 2026-12-16 20:31 PST DIED [S81-SVC-HPWL-ARMS] ot-run oth-ubuntu-811229-1797402288 on loved-redfish: rc=21 after 79718 s, ended 04:31:18, log /srv/opentallas-scratch2/claude/S81-SVC-HPWL-ARMS/armD/armD.otrun.log, cmd: --mem 64 --dir /srv/opentallas-scratch2/claude/S81-SVC-HPWL-ARMS/armD --hosts epyc7 --priority die -- bash run svc_lo_dsdv_svc_rs_w__t1 rout | class=CANCEL cause=OT-RUN-EVIDENCE ./armD.otrun.log: make: *** [Makefile:585: /work/run/results/asap7/dp_svc_lo_dsdv_svc_rs_w__t1 | evidence=./armD.otrun.log: Terminated ./armD.otrun.log: Terminated ./armD.otrun.log: make[1]: *** [Makefile:585: do-5_1_grt] Terminated ./armD.otrun.log: make: *** [Makefile:585: /work/run/results/asap7/dp_svc_lo_dsdv_svc_rs_w__t1/base/5_1_grt.odb] Terminated ./armD.otrun.log: OT_GRT_STOP grt_overflow: stage
+# KV-EDGE-DESIGN-1217: kv3_pv edge class (lane KV-PV6)
+Design only. Nothing launched, no plan event on the record. Written 2026-12-17 ~04:40 UTC. At that time, P11 GRT was in
+phase 2 (signal nets, after clock-first) and no signal overflow line had been written. P12 GRT was also running. The
+pre-registration in section 3 is therefore locked before any P11/P12 signal GRT number exists.
+All AUTO-GEOM numbers below come from rules rt b1d7598e6980 with `--max-layer M9`. The demand model is the gate's own
+code (geom_rules.demand_metrics: M2-M9, derate 0.75, cut step 5 um, window 10 um).
+Scripts are on epyc7 at /srv/opentallas-scratch2/claude/KV-PV6/edge/. All are read-only and run under ot-run.
+| script | sha | what it does |
+|---|---|---|
+| edge_decomp.py | de39a86d8bb8f8cb | Per-cut edge-strip load, plus per-owner attribution in a chosen window. |
+| edge_cells.py | 31d2f83c521b6834 | Cells, pins and local nets in a strip. |
+| edge_sim.py | 53aa18795fcde053 | Runs the gate's demand_metrics on edited net boxes. |
+| edge_plan_scan.py | d46c19291b71ba9f | Plan-level edge signature per type. |
+## 1. P12 vs P11, the clean single-variable test (pad_ram.clear_um 20 vs 40), AUTO-GEOM at 4_cts
+| metric | P11 (clear 40, plan 79c6c7d4) | P12 (clear 20, plan 9b6d8225) | registered "P11 lower" |
+|---|---|---|---|
+| channel_h | 2.476 at [660,670, y1172.5] | 2.586 at [714,724, y1177.5] | yes (-4.3%) |
+| channel_v | 1.788 at [2125,2135, y1207.5] | 1.981 at [2125,2135, y1207.5] | yes (-9.7%) |
+| col_v | 1.739 at [x2120, y1232.5] | 1.710 at [x2120, y1232.5] | **no (+1.7%)** |
+| r2r_count / relay_collapse | 4933 / 360 | 5121 / 297 | (not registered) |
+- **Verdict:** 2 of 3 as registered. col_v went the other way by 0.029.
+- **All three FAIL in both kits.** clear_um 40 helps a little; it closes nothing.
+- **East-edge bins:** they are identical across the pair, as KV-PV-REBUILD predicted. channel_v and col_v sit at the same x/y in both kits.
+- **Where the P12-P11 difference comes from:** it is not geometry (section 2).
+## 2. Measurement: what occupies the edge bands
+### Geometry is the same in every type
+The plan scans cover:
+- P11 and P12 kit_plan.json for v6.
+- The seven M9 kits' kit_plan.json on intel3: v1, v2e, v2ne, v3ne, v4, v4n, v12.
+- v3e (c5_v3e_p9r2).
+In all of them:
+- **Gap width:** the E gap and the W gap are both 90.72 um (plan; 91.1 um as placed, after the track offset).
+- **pv-pair rows beside each gap:** y 172.8-362.88 and y 1019.52-1209.6. v4's rows sit 8.64 um lower.
+A gap that is identical everywhere cannot explain why only some kits fail at the edge.
+### Supply
+Vertical tracks per um, derated, M2-M9:
+| layer | tracks/um |
+|---|---|
+| M3 | 20.83 |
+| M5 | 15.63 |
+| M7 | 11.72 |
+| M9 | 9.38 |
+| **total** | **57.55** |
+- **East strip** (gate bins, from the macro face at 2064.58 to the die edge): 5477 vertical tracks. By layer: M3 1988, M5 1491, M7 1118, M9 895.
+- **One 10 um window:** 575.5 tracks.
+- **Over kv3_pv_pair** (its obstructions cover M1-M7): vertical is M9 only, 9.38/um; horizontal is M8 only.
+The gate's demand model does not split demand by layer. Per-layer demand will come from the 5_1_grt layer lines.
+### v6 east strip at cut y1207.5
+| | P11 | P12 |
+|---|---|---|
+| crossings in the whole strip | 2503 | 2615 |
+| strip utilisation | 0.46 | 0.48 |
+| share from nets entirely inside the strip | 97% | 98% |
+| crossings in hot window [2125,2135] | 1029 | 1140 |
+| hot window utilisation | **1.788** | **1.981** |
+The hot-window values reproduce the gate's numbers exactly. The strip has capacity: the overload is concentration, not supply.
+**Hot-window attribution** (crossings, P11 / P12):
+| owner | P11 | P12 |
+|---|---|---|
+| **ft0 stations** u_ft_ft0_o_* | **777** | **770** |
+| pdram relay chains u_fl_pd4_ram_pdram_3_*_sg* | 137 | 251 |
+| ist_o_pvw T*Q* | 48 | 48 |
+| ft0_i port buffers | 28 | 28 |
+| vport_E_N | 14 | 16 |
+| rest | ~25 | ~27 |
+So the P12-P11 delta in this window (+111) comes entirely from the pdram sg chains (+114). The ft0 share is constant.
+### ft0 is the mechanism
+ft0 is a 1056-bit feedthrough:
+- It enters the E face at y 1138.3-1230.8. That window overlaps the top of the pvg2_p0 row at 1209.6.
+- Its first internal station is at (2029.8, 1409.9).
+From the P11 placement:
+| cells | count | x | y |
+|---|---|---|---|
+| station-0 face flops | 1058 (all) | 2100-2150 | 1100-1250 |
+| hop repeaters | 2053 of 6021 | 2100-2150 | 1200-1450 |
+| station-1 flops | 1058 | 1950-2050 | 1350-1450 |
+So the 0->1 hop of all 1057 bits runs north in one ~10-20 um column beside pvg2_p0. It crosses y1207.5 (the channel_v bin) and y1232.5 (the col_v bin).
+Strip-local nets are x-narrow (median width 1.1 um) and ~60 um tall. The strip holds 61,719 cells, which is only 7.8% of its area.
+### Other strips and signatures
+- **v6 west strip:** the worst window is 0.285 (P11) / 0.282 (P12). There is no west problem in v6.
+- **ft0's signature is unique to v6 among the eight types.** The signature is a wide bus entering beside the pv-pair row and running north inside the strip.
+| type | wide edge bus | where it sits |
+|---|---|---|
+| v4, v4n | ft0 enters E at y 1282-1372 | above the row; 83 um run |
+| v2e, v2ne | ft0 leaves W at y 1304-1393 | 61 um run; not beside a row |
+| v1, v3ne, v12, v3e | none | no wide ft bus on the E or W face |
+Smaller items beside the south row:
+- v4/v4n: ft3 (56 bits) and ft6/ft8 (15 bits each).
+- cland hard cores inside the strips:
+| type | hard core | box (um) |
+|---|---|---|
+| v1 E | cl_i_vport_E_N_vo_d1 | 2091-2139 x 1378-1428 |
+| v2e/v2ne W | cl_i_vport_E_N_vo | 17-84 x 1447-1500 |
+| v12 W | cl_i_pvw T*Q* | 17-64 x 17-67 |
+| v12 W | cl_i_astk_W | 17-64 x 605-654 |
+- **KV-PV-REBUILD's v3e west-face hotspot** (vport buses, per their table) is a different mechanism from v6's ft0.
+- **Placements of the seven M9 kits:**
+  - None has reached 3_place or 4_cts yet.
+  - I am running AUTO-GEOM plus edge_decomp on six 3_3_place_gp.odb copies on intel3 now: v1, v2e, v2ne, v4, v4n, v12. v3ne has no 3_3 yet.
+  - Results will be appended here as a GP-stage reading, labelled as such.
+## 3. Pre-registration (written before any P11/P12 signal GRT number)
+### A. P12 vs P11 GRT (the clean test)
+1. Both kits finish FINAL >= 1000 (FAIL).
+2. P11 total overflow < P12 total overflow.
+3. Both kits have a vertical overflow cluster in the east strip box x 2064-2156, y 1150-1300. P12's share there is >= P11's.
+4. Neither kit has a GRT hotspot in the west strip (x < 95.4).
+5. Both kits have a horizontal overflow cluster at the pdram_3 channel, x 640-740, y 1150-1200.
+**Falsifiers:**
+- If the east box carries < 5% of total vertical overflow in both kits, the AUTO-GEOM east hotspot is not a routing limiter, and E1/E2 lose priority.
+- If 2 fails, clear_um 40 is not better for routing, whatever AUTO-GEOM says.
+### B. Edge candidates
+**How the predictions are made.** Each number comes from the gate's own demand_metrics, run on P11's or P12's placed net boxes after one edit.
+**Controls:**
+- **identity:** reproduces 1.788 / 1.739 (P11) and 1.981 / 1.710 (P12) exactly.
+- **squeeze:** ft0 narrowed to 5 um. It must rise, and it does: 2.248 / 1.975 (P11) and 2.452 / 2.125 (P12).
+**Assumption** stated for each candidate: the placer follows the declared sites.
+**Base:** the plan of record, P11's plan 79c6c7d4. The E1 and E2 deltas touch only ft_slots[ft0] and dly_latch_sites, so they apply unchanged to 9b6d8225 if COORD picks clear 20.
+#### E1: ft0 station fan (v6 only; die cost 0)
+- **Change:** declare ft_slots[ft0].bit_sites_um for stations 1-6, which is the README contract for per-bit sites.
+  - Station-1 sites fan across x 1995-2136 at the ~1410 row, with bits nested in face order.
+  - Every hop stays <= 405 um: hop 0->1 <= 390, hop 1->2 <= 348.
+  - Stations 2-6 follow the existing row, using the repo's ft_bit_sites_gen.py lattice rules.
+- **Effect:** the 0->1 hop no longer shares one column.
+- **Predicted** (ft0 strip nets spread over the strip, widths kept):
+| basis | channel_v | col_v | channel_h |
+|---|---|---|---|
+| P11 | 1.788 -> **1.286**, still in the E strip but moved to y342.5 (the south row) | 1.739 -> **1.213**, moved to the interior at [x480, y267.5] | 2.476 (no change) |
+| P12 | 1.981 -> **1.355**, moved to the interior at [1021,1030, y627.5] | 1.710 -> **1.332**, at [x1020, y692.5] | 2.586 (no change) |
+- **Still FAIL.** The east-edge hotspot is gone, but the next limits are not edge limits.
+#### E2: E1, plus reseating the 20 east pdram dly latch seats across the strip width (v6 only; die cost 0)
+- **The seats today:** x 2124.5-2130.4, y 557-563, all inside the hot column.
+- **Predicted:**
+| basis | channel_v | col_v |
+|---|---|---|
+| P11 | **1.076**, interior [476,486, y362.5] | **1.213** |
+| P12 | **1.355** (no gain over E1; its limit is already interior) | **1.332** |
+- **Still FAIL** on col_v, whose hard bound is 1.0.
+#### E3: widen the edge channel (grow v6 east by D, equivalent to moving the pv-pair column inward relative to the edge)
+- **Prediction: no improvement.** The demand is x-narrow and inside the strip, so extra width only adds empty windows.
+- **Assumption:** the ft0 blob keeps its offset from the face.
+- **Simulated:**
+| basis | D = 43.2 um: channel_v / col_v | D = 86.4 um: channel_v / col_v |
+|---|---|---|
+| P11 | 1.856 / 1.812 | 1.228 / 1.931 |
+| P12 | 2.006 / 1.977 | 1.355 / 2.139 |
+  The swing in channel_v is window alignment; col_v gets worse.
+- **Cost:**
+  - Row slack is 103.68 um: pv_S_6 sits in a row ending at 18973.44, inside the 19077.12 outline. So D <= 86.4 needs no die growth.
+  - It does shift pv_S_6e, hgi_ES_6, hg_ES_6, pc_ES_6 and phy_ES_6 east by D, and phy_ES_6's HBM io rect moves with them.
+- **Reticle:** the KV die is 19077.12 x 27043.2 um against 26000 x 33000. The margin is **6922.88 um (x) and 5956.8 um (y)**, unchanged for D <= 103.68.
+- **Recommendation:** do not launch E3, except as a falsification arm for the gap hypothesis.
+#### Considered, not proposed
+- **Abutting the column to the edge:** this removes the face band that ft0's station 0 needs beside the row. Over the macro, vertical routing is M9 only, and 1057 bits would need >= 113 um of M9-only width at 1.0.
+- **Changing the pair-column pitch:** it does not touch the ft0 column.
+- **Lifting ft0's window above the row:**
+  - This is a seam change: v6 plus v6e.
+  - The prediction is fragile. With bits kept within 4 um, col_v is 1.213; with a 16 um band, col_v is 4.7.
+  - Kept as a fallback only.
+### C. Seven M9 kits (edge class)
+- **Prediction:** none of v1, v2e, v2ne, v3ne, v4, v4n or v12 will show the v6 mechanism, i.e. a GRT edge hotspot from a wide ft bus running north beside the pv-pair row. The plan signature is absent in all seven.
+- **Where any edge hotspot will be instead:** at the cland hard cores listed in section 2, or on vport through-buses.
+## 4. Bottom line for COORD's ruling
+- **Cause.** The east-edge FAIL in v6 is a bus-shape concentration, not the 90.7 um gap: ft0's 1057-bit station 0->1 hop runs in one column beside pvg2_p0, plus pdram sg chains in the same column.
+- **Geometric levers (widen, grow, shift, pitch)** are predicted not to help.
+- **Recommended edge lever: E1** (E2 if clear 40 is kept).
+  - No die cost; single type; script-derived.
+  - Predicted to remove the edge hotspot.
+- **E1/E2 are necessary, not sufficient.** AUTO-GEOM stays FAIL on:
+  - col_v at interior hotspots: 1.21-1.33;
+  - channel_h at the pdram_3 channel: 2.48 / 2.59.
+- **Next:**
+  - The E1/E2 private plans and their receipts follow as an append, made by script from 79c6c7d4 with no plan event.
+  - The GP-stage readings of the six M9 kits will be appended.
+  - Then the P11/P12 GRT scoring against 3A, with AUTO-GEOM quoted first.
+- OPS-LANE 20:32 PST epyc13 canary 256 MB dsync: 47.167331431 s
+- 2026-12-16 20:33 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-16T13:30:03-08:00; HEAD: to-run 27, done 29, real 0 13, real>0 11 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 5; QC: to-run 160, done 163, real 0 36, real>0 102 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555', 'sle_su_l1__cl5ea486db', 'slw_su_l0__cl1e5219ea', 'slw_su_l1__clcc9d0155', 'slw_hc1__cl68f9248e__cle683a076', 'slw_su_l1__cla2a78701', 'slw_fe_v1__clfe325744__cldb4efe33', 'sle_su_l1__clc6d66f5b'], failed 25
