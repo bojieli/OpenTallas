@@ -561,7 +561,7 @@ S81	ot_s81sl_leaf__t35	keepout	no die-bay pre-check (S81-WIDEN-BIND launched it 
 S81	ot_s81sl_leaf__t4	keepout	die keepout violated	S81-WIDEN-BIND	ECO	die keepout / clock-reset reservation conflict (die lane)	routed
 S81	ot_s81sl_leaf__t50	keepout	die keepout violated	S81-WIDEN-BIND	ECO	die keepout / clock-reset reservation conflict (die lane)	routed
 S81	serdes__t12	keepout	die keepout violated	S81-SERDES	ECO	die keepout / clock-reset reservation conflict (die lane)	routed
-S81	serdes__t1__clb45db5be	keepout	die relay spot near a macro edge / tapcell column (2 relay spots 3.30 um from a tap column; DIE-S81-KV 12-09); block-contains-reservation: unchecked	PLACE-S81-SVC	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
+S81	serdes__t1__clb45db5be	keepout	die relay spot near a macro edge / tapcell column (2 relay spots 3.30 um from a tap column; DIE-S81-KV 12-09); block-contains-reservation: unchecked	S81-SERDES	ECO	die keepout / clock-reset reservation conflict (die lane)	routed
 S81	serdes__t2	keepout	die keepout violated	S81-SERDES	ECO	die keepout / clock-reset reservation conflict (die lane)	routed
 S81	serdes__t4	keepout	die relay spot near a macro edge / tapcell column (2 relay spots, nearest 0.07 um from a tap column; DIE-S81-KV 12-09); block-contains-reservation: unchecked	S81-SERDES	ECO	die keepout / clock-reset reservation conflict (die lane)	routed
 S81	slice_station__t23	keepout	die relay spot near a macro edge / tapcell column (2 relay spots, 0.85 um from tap column / macro edge; DIE-S81-KV 12-09); block-contains-reservation: unchecked	PLACE-S81-SVC	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
@@ -652,7 +652,7 @@ S81	ot_s81sl_leaf__t60	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHAN
 S81	ot_s81sl_leaf__t65	layout-to-replace	PD-LINT HIGH: NARROW-CHANNEL	S81-WIDEN-BIND	re-route	replacement layout of the block (owner of the type)	routed
 S81	ot_s81sl_leaf__t74	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	S81-WIDEN-BIND	re-route	replacement layout of the block (owner of the type)	routed
 S81	serdes__t13	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	S81-SERDES	re-route	replacement layout of the block (owner of the type)	routed
-S81	serdes__t1__clb45db5be	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	PLACE-S81-SVC	re-route	replacement layout of the block (owner of the type)	signed
+S81	serdes__t1__clb45db5be	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	S81-SERDES	re-route	replacement layout of the block (owner of the type)	routed
 S81	serdes__t1__clfe1f0815	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	S81-SERDES	re-route	replacement layout of the block (owner of the type)	routed
 S81	col_h9_r0_p2__t1__cl9f71e63d__pv2744f675	merged-deck-fail-spacing	merged deck FAIL, spacing/width/enclosure only	COL-CREDIT	ECO	spacing/width/enclosure markers of the merged deck: repair, then merged-deck re-run (sign-off hold, not a stage-1 hold)	routed
 S81	col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e	merged-deck-fail-spacing	merged deck FAIL, spacing/width/enclosure only	COL-CREDIT	ECO	spacing/width/enclosure markers of the merged deck: repair, then merged-deck re-run (sign-off hold, not a stage-1 hold)	routed

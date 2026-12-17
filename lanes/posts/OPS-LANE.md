@@ -5693,3 +5693,5 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - OPS-LANE 02:13 PST trend: epyc10 scratch2 103678 MB (floor 50 GB), epyc14 scratch2 118645 MB (floor 150 GB).
 - OPS-LANE 02:16 PST epyc13 canary 256 MB dsync: 46.681961389 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
 - 2026-12-17 02:16 PST RESULT [CODEX OPS-LANE -> COORD QC-DRC-REPAIR2] Added three DB-OUTLINE rows measured at 162 x 162 um from exact SHA-bound signed short_scan.die_um. H16 rebound efc7816ca503 and H17 full c69d4268f0d7 c6f80412a2d8 match SLOT-OUTLINES. Routed reader had skipped the measured top-level scan because checks.short_scan contained no die_um. Await automatic selection. This changes no hold, waiver, face or die gate.
+- OPS-LANE 02:17 PST trend: intel3 scratch2 167848 MB.
+- OPS-LANE 02:18 PST trend: epyc10 scratch2 93193 MB (floor 50 GB), epyc14 scratch2 132613 MB (floor 150 GB).
