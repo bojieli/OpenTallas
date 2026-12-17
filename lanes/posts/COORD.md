@@ -7387,3 +7387,4 @@
 - 2026-12-17 07:49 PST RESULT EXTRACTED private intel2:/srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/KWIRES.md. CRC C+K LP/WP two full H, 2304 writer slots pass, ±1 WR and CRC controls fail. Native host pulse stale at LP0 under real queued requests. Unit2422306 capture acknowledgment pilot with 60 ready stalls passes U0/U1 at unchanged t0/19179 plus 6 negatives. ESTIMATE auth/changes.patch needs peer rehardening and physical delivery. No production/count change.
 - 2026-12-17 07:50 PST FLEET epyc8 disk 07:50 PST: 100% used, 66 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 07:50 PST FLEET epyc14 scratch2 free 64 GB (< 150): fleet floor alarm
+- 2026-12-17 07:50 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 91 GB of 1007, scratch2 free 624 GB, load 138.51 (hw threads 96), job threads ?/?. Redirect the next launches.
