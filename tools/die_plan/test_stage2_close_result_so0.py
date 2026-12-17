@@ -203,3 +203,41 @@ def test_extra_inputs_and_outputs(tmp_path, fake, name):
         (kit / name).write_text("{}")
     S2.run(a)
     assert f.signoffs == 2
+
+
+@pytest.mark.parametrize("case", ["spef", "reg", "badbytes", "wrongdb", "noff", "sdc_lint.json", "ft_ports.json"])
+def test_timing_inputs_and_missing_evidence(tmp_path, fake, monkeypatch, case):
+    kit, base, f = fake
+    out = tmp_path / "out"
+    so = out / "so0"
+    a = args(kit, base, out, steps="register")
+    f.hold_fail = False
+
+    def sign(cmd, log, **kwargs):
+        rc = f(cmd, log, **kwargs)
+        if cmd[0] == "signoff-fake":
+            if case == "reg":
+                (so / "ff/ep_ff_reg.tsv").write_text(FF_HDR + "u_b/q_reg/D\tu_a/r_reg/CLK\treg\treg\t-6.0\n")
+            if case == "wrongdb":
+                record = json.loads((so / "signoff.json").read_text())
+                record["inputs"]["odb_sha256"] = "other"
+                (so / "signoff.json").write_text(json.dumps(record))
+            if case == "noff":
+                (so / "ff/ep_ff.tsv").unlink()
+        return rc
+
+    monkeypatch.setattr(S2, "sh", sign)
+    rc = S2.run(a)
+    if case in ("wrongdb", "noff"):
+        assert rc == 3 and not (so / MANIFEST).exists()
+        return
+    if case == "spef":
+        (base / "6_final.spef").write_text("SPEF")
+    elif case == "reg":
+        (so / "ff/ep_ff_reg.tsv").unlink()
+    elif case == "badbytes":
+        (so / "tt/ep_tt.tsv").write_bytes(b"\xff")
+    else:
+        (kit / case).write_text("{}")
+    S2.run(a)
+    assert f.signoffs == 2

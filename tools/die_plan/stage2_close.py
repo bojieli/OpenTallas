@@ -1157,8 +1157,9 @@ def image_id(image):
 
 def kit_libs(kit):
     """the liberty files the kit's config.mk names inside the kit (/work/... -> KIT/...); platform libraries are in the image"""
-    cfg = Path(kit) / "config.mk"
-    if not cfg.is_file():
+    import signoff as SO
+    cfg, kit = SO.kit_config(kit)
+    if cfg is None:
         return []
     out = set()
     for tok in re.findall(r"(/work/\S+?\.lib(?:\.gz)?)\b", cfg.read_text(errors="replace")):
@@ -1191,8 +1192,13 @@ def so0_inputs(kit, base, routed, image, name):
     sha = {"routed_db": _sha_or_none(routed), "sdc": _sha_or_none(kit / "constraint.sdc"), "ff_overlay_sdc": _sha_or_none(kit / "core_taps_ff.sdc"),
            "routed_sdc": _sha_or_none(base / "6_final.sdc"), "config_mk": _sha_or_none(kit / "config.mk")}
     sha.update({"tool:" + n: s for n, s in signoff_tool_shas(SIGNOFF_SOURCE).items()})
-    sha.update({"lib:" + str(p.relative_to(kit)): _sha_or_none(p) for p in kit_libs(kit)})
     import signoff as SO
+    cfg, root = SO.kit_config(kit)
+    sha.update({"lib:" + str(p.relative_to(root)): _sha_or_none(p) for p in kit_libs(kit)})
+    sha["effective_config"] = _sha_or_none(cfg) if cfg else None
+    sha["spef"] = _sha_or_none(base / "6_final.spef")
+    for n in ("ft_ports.json", "sdc_lint.json", "core_taps_ff.sdc", "pins.json"):
+        sha["context:" + n] = _sha_or_none(kit / n if (kit / n).is_file() else root / n)
     hooks = set(SO.KIT_TOOL_DEPENDENCIES)
     hooks.update(dep for deps in SO.KIT_TOOL_DEPENDENCIES.values() for dep in deps)
     for n in sorted(hooks | {"core_latency.json", "core_latency.txt", "core_latency_ff.txt", "kit_rtl_paths.json",
@@ -1200,12 +1206,12 @@ def so0_inputs(kit, base, routed, image, name):
         sha["kit:" + n] = _sha_or_none(kit / n)
     for view in sorted(set(SO.signed_hard_instances(kit).values())):
         sha["child:" + view] = _sha_or_none(Path(view) / "signoff.json")
-    return {"schema": "opentallas.stage2_close.so0_inputs.v2", "name": str(name), "profile": "minimal", "margin_policy": "nominal",
+    return {"schema": "opentallas.stage2_close.so0_inputs.v3", "nomcap": os.environ.get("OT_NOMCAP", "1"), "name": str(name), "profile": "minimal", "margin_policy": "nominal",
             "corners": "tt,ff", "sign_image": image, "sign_image_id": image_id(image), "sha256": sha}
 
 
 def so0_outputs(so):
-    return {n: _sha_or_none(so / n) for n in ("signoff.json", "tt/ep_tt.tsv", "ff/ep_ff.tsv")}
+    return {n: _sha_or_none(so / n) for n in ("signoff.json", "tt/ep_tt.tsv", "ff/ep_ff.tsv", "ff/ep_ff_reg.tsv")}
 
 
 def archive_so0(so):
@@ -1242,6 +1248,8 @@ def so0_reuse(so, want):
     for k in sorted(set(hs) | set(ws)):
         if hs.get(k) != ws.get(k):
             return "input %s changed by sha (%s -> %s): signed again" % (k, str(hs.get(k))[:12], str(ws.get(k))[:12])
+    if outputs != so0_outputs(so):
+        return "sign-off record or timing tables changed"
     rec, gap = load_record(so)
     if rec is None:
         return "no trusted record (%s): signed again" % (gap or "no signoff.json")
@@ -1249,8 +1257,6 @@ def so0_reuse(so, want):
         return "the record names another database (inputs.odb_sha256 %s): signed again" % str(_d(rec.get("inputs")).get("odb_sha256"))[:12]
     if not ((so / "tt" / "ep_tt.tsv").is_file() and (so / "ff" / "ep_ff.tsv").is_file()) or not read_signoff(so)[1]:
         return "timing tables missing: signed again"
-    if outputs != so0_outputs(so):
-        return "sign-off record or timing tables changed"
     return None
 
 
@@ -1397,17 +1403,23 @@ def run(a):
             if error:
                 return finish(3, "first sign-off error: %s" % error)
             # signoff.py returns 1 for a completed NOT SIGNED verdict. ECO needs its tables.
-            if rc in (0, 1) and read_signoff(so)[1] and not load_record(so)[1]:
-                record = load_record(so)[0]
-                if record is not None and _d(record.get("inputs")).get("odb_sha256") == so0_want["sha256"]["routed_db"]:
-                    outputs = so0_outputs(so)
-                    if all(outputs.values()):
-                        manifest = dict(so0_want, outputs=outputs)
-                        (so / SO0_MANIFEST).write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
+            if rc not in (0, 1):
+                continue
+            record, gap = load_record(so)
+            if gap or record is None:
+                continue
+            if _d(record.get("inputs")).get("odb_sha256") != so0_want["sha256"]["routed_db"]:
+                return finish(3, "first sign-off record names a different database")
+            outputs = so0_outputs(so)
+            if not outputs["ff/ep_ff.tsv"] or not (so / "ff/ep_ff.tsv").stat().st_size:
+                return finish(3, "first sign-off has no FF table")
+            if read_signoff(so)[1]:
+                manifest = dict(so0_want, outputs=outputs)
+                (so / SO0_MANIFEST).write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
                 break
         else:
-            if rc not in (0, 1):
-                return finish(3, "first sign-off interrupted (rc %s)" % rc)
+            if rc not in (0, 1) or read_signoff(so)[1]:
+                return finish(3, "first sign-off interrupted or incomplete (rc %s)" % rc)
     ff, tt = read_signoff(so)
     if not tt and not (kit / "constraint.sdc").is_file() and not (base / "6_final.sdc").is_file():
         # R34: a job dir without its constraint.sdc cannot be signed off: name the missing file (the result used to read "first null, final null")
