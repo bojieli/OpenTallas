@@ -187986,3 +187986,5 @@ Silent and, on this evidence, not a real loss: the unit's records are unchanged 
 2. Until merged: signed 407 stands as "407 = 412 - 4 pins-id renames (#159) - 1 stale pin table (dsdv_bksel_q)"; after #159 alone it would be 411, not 412.
 3. The "reason not recorded" row: change_rows should name a signed-set change from the plan cache ("counter signed set lost the unit: pins match no plan design") instead of "not recorded"; owner OPS-LANE.
 - 2026-12-16 19:49 PST CORRECTION [S81-DSDV-XSTREET] M11 r3 did NOT rerun from floorplan: make reused synth and r2's floorplan..3_4 placement as up to date and re-ran ONLY 3_5_place_dp (from 03:42). Valid: only the DP-step hook and diebay_nudge.tcl changed since r2, both used only in 3_5; r3 starts from the exact placement the nudge was proven on. Receipt corrected.
+- 2026-12-16 19:50 PST FLEET epyc8 disk 19:50 PST: 98% used, 211 GB free
+- 2026-12-16 19:50 PST FLEET epyc14 scratch2 free 130 GB (< 150): fleet floor alarm
