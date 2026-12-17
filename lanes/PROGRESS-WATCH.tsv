@@ -1270,3 +1270,4 @@ time	die	class	state	posted	text
 2026-12-16 16:02:51	qwen_compute	NO-ADVANCE	alert	yes	NO-ADVANCE qwen_compute: 2 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (glue x6@place, sle_ctl__cla4f6f12f x5@place)
 2026-12-16 22:24:01	hbm	PARKED	parked	no	PARKED hbm: DIE-OFF is intentional (parked), not alerting
 2026-12-17 01:55:00	s81_head	NO-PROGRESS	alert	yes	NO-PROGRESS s81_head: 6 eligible rows, 0 KIT-WAVE LAUNCH for >24 h (last none in window) and 0 private-spec launches for 60 min (last none in window); NO-LAUNCH x25
+2026-12-17 06:46:17	qwen_compute	NO-PROGRESS	alert	yes	NO-PROGRESS qwen_compute: 7 eligible rows, 0 KIT-WAVE LAUNCH for 263 min (last 02:22) and 0 private-spec launches for 60 min (last 03:34 private_specs/AUTO-CLOSE/qwen_compute_slw_su_c__cl19bb38ef_1217033422); 81 hold(s): 0 without eta, 68 overdue, next eta 12-31 12:00; NO-LAUNCH x4
