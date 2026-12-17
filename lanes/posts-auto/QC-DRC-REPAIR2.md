@@ -1,0 +1,1 @@
+- 2026-12-17 00:05 PST DONE [QC-DRC-REPAIR2] ot-run oth-ubuntu-868617-1797494530 on ubuntu: rc=0 after 213 s, ended 00:05:39, log /srv/opentallas-scratch2/claude/QC-DRC-REPAIR2/eol1217/sle_cland_w537_w_s10/m9a-launch.log, cmd: --no-spill --hosts epyc10 --dir /srv/opentallas-scratch2/claude/QC-DRC-REPAIR2/eol1217 --max-wait 28800 --mem 36 --disk 16 --threads 8 -- ba
