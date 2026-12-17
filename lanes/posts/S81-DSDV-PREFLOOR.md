@@ -516,3 +516,23 @@ that would have cancelled it.
 `ot-heavy-exit` is not the way out either -- it runs INSIDE the scope as a wrapper, not as a management CLI.  The
 scope is the unit of control: `systemctl --user list-units --type=scope | grep <unit id>` finds it, `systemctl --user
 stop <unit>.scope` ends it, and counting the host's scopes before and after is how you prove you ended exactly one.
+
+
+## 2026-12-17 05:35 UTC [DSDV-PREFLOOR] CORRECTION: the t6 M9-vs-M11 comparison is CONFOUNDED by PLACE_DENSITY
+
+My t6 layer-arm result -- M9 baseline overflow 10,855 -> 24,868 (watchdog cancel, `lanes/CANCEL-DESIGN-FAIL.tsv:415`)
+against the M11 arm's GRT-0096 final-table total 17 (`epyc7 .../c1x_t6.m11b/gen/dsdv_slice_c1x_C__t6/run/logs/asap7/
+dp_dsdv_slice_c1x_C__t6/base/5_1_grt.log:373`) -- is NOT a layer-only comparison.  The two kits share macro_place.tcl
+(sha256 7add19e2cae52f336d0da66535814f329f9a9cc6264c0bf2dcbb93d1c032f282) but NOT the standard-cell density:
+
+    epyc7  c1x_t6.m11b (M11 arm)    config.mk:16  export PLACE_DENSITY = 0.5
+    epyc14 c1x_t6      (M9 base)    config.mk:16  export PLACE_DENSITY = 0.2
+
+The arm was built before build_one.sh started rewriting 0.5 -> 0.2.  So "24,868 -> 17" measures M11 AND density 0.5
+together; no part of the drop can be credited to M11 alone.  Every earlier line in this post (and the row-(5) evidence
+sent to COORD for M10-M11-EXCEPTIONS) that reads it as an M11 effect is withdrawn as such.  The c1x_t3 pair is clean
+(both 0.2; only MAX_ROUTING_LAYER differs).  Found while reviewing PR #172's fixtures.
+
+COORD ruling 12-17 (5): the clean comparisons are (A) M9 at PLACE_DENSITY 0.5 and (B) M11 at 0.2, A first.  If A
+routes under the gate, t6 needs no M10/M11 exception and the density change is a plan-level knob.  Pre-registered:
+A falsifier = GRT-0096 final total still > 1,000 at M9; B falsifier = final total not within 3x of 17 (> 51).
