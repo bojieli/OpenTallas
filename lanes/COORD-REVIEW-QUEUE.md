@@ -187480,3 +187480,26 @@ Worst hold endpoints, top 20 per group (these are NOT totals):
 - **Endpoints:** none of the top-20 endpoints is a macro pin.
 - **Not yet measured:** start points, total violator counts, and the setup paths at FF.
 **Next.** The full-path report (worst 5 per group with start points, violator counts, and setup at FF) is folded into the post-(a) STA, so the counted and rerouted dbs get the identical report.
+- 19:16 DIE-QC epyc14 scratch2 free 108 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-16 19:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
+## 2026-12-17  t15 vclk hold: SDC lines quoted, "artifact" WITHDRAWN
+The kit constraint.sdc (sha 3a1d5d99) sets up the vclk check as follows:
+| line | content |
+|---|---|
+| 1 | `set cland_data_outputs [get_ports {leafup_o0[*] ft0_o[*] ... cland_up_fault}]` |
+| 16 | `create_clock -name vclk -period 833.0000` |
+| 17 | `set_clock_latency -source 450.0000 [get_clocks vclk]` |
+| 58 | `set_clock_uncertainty -from [get_clocks clk] -to [get_clocks vclk] -hold 12.5000` |
+| 144 | `set_output_delay -min 10.0000 -clock vclk $cland_data_outputs` |
+The hold required time on leafup_o0[401] is 450 + 12.5 - 10 = 452.5 ps, which matches the report exactly. The arrival is 251.4 ps, so the slack is -201.1 ps.
+**Reading (interpretation):** this is not a tool artifact. It is the block's IO-hold CONTRACT: the receiving die-side flop is modelled on an ideal vclk with 450 ps source latency, and the leaf's outputs arrive about 200 ps early against it.
+**FOR COORD / die lane:** two die-level questions decide whether this group is a real block defect.
+- Does the die actually clock the receiver at about 450 ps?
+- Is this hold check closed at the seam instead of in the block?
+The internal clk-group hold failures (-161.9 ps on flop D pins) are separate and are block-internal.
+**STA plan.** One extended report script runs on both the rerouted db (reroute_a) and the counted db (counted2, read-only, sha recorded) at TT and FF, with no analysis setting changed. It reports:
+- the worst 5 paths per group, min and max, with start points;
+- violator counts per group for hold and setup;
+- the total endpoint violation count;
+- netlists for the diff.
+It starts when the (a) detail route finishes.
