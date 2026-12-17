@@ -506,11 +506,32 @@ def _same_path(a, b):
         return False
 
 
-def low_stack_reason(path, where="", env=None, run=subprocess.run, stage2=False):
+_PATH_WORD = r"[A-Za-z0-9_@%+=:,./-]+"
+CANONICAL_STAGE2 = re.compile(r"OT_STAGE=2 bash (?P<runner>%s) (?P<kit>%s) route (?P<mem>[0-9]+) (?P<threads>[0-9]+); rc=\$\?; exit \$rc" % (_PATH_WORD, _PATH_WORD))
+
+
+def canonical_stage2_kit(cmd):
+    """-> the fork directory when the command is EXACTLY what `stage1_resume.plan(stage=2, mode="cts")` queues through ot-run (and stage2_close.affinity_fork launches), else None:
+    argv ["bash", "-c", "OT_STAGE=2 bash <dir>/run_kit_stage1.sh <FORK> route <mem> <threads>; rc=$?; exit $rc"] with the runner sitting next to the fork directory.  Compared after
+    collapsing runs of spaces / tabs; ONE simple command plus the two fixed tail words: no other operator, subshell, substitution, eval / source, variable other than the launcher's
+    own `$?` / `$rc`, no extra word, no newline, no quoting (a path that needs quotes is not canonical: held).  The stage-2 scoped receipt is honoured for nothing else"""
+    if not (isinstance(cmd, (list, tuple)) and len(cmd) == 3 and cmd[0] == "bash" and cmd[1] == "-c" and isinstance(cmd[2], str)):
+        return None
+    m = CANONICAL_STAGE2.fullmatch(re.sub(r"[ \t]+", " ", cmd[2].strip(" \t")))      # a newline / NUL / any other character is not in the pattern: no match
+    if not m:
+        return None
+    kit = m.group("kit")
+    if not kit.startswith("/") or m.group("runner") != os.path.dirname(kit.rstrip("/")) + "/run_kit_stage1.sh":
+        return None
+    return m.group("kit")
+
+
+def low_stack_reason(path, where="", env=None, run=subprocess.run, stage2=None):
     """the recorded reason a kit may route below M9: OT_ALLOW_LOW_STACK=1 + a non-blank OT_ALLOW_LOW_STACK_REASON in the launching environment, else the
     kit's stack_ceiling.json low_stack_reason (read where the config was read: here, else over ssh on that host).  '' = none.
     A receipt that carries a `low_stack_scope` (the stage-2 sign-off launcher writes {"scope": "stage2", "path": FORK}) is honoured ONLY for that exact path and ONLY when the
-    command is a stage-2 runner command (stage2=True: `OT_STAGE=2 ... run_kit_stage1.sh`); for a route / finish / stage-1 resume / a copy of the directory it is no reason"""
+    command is EXACTLY the stage-2 launcher command for that fork (stage2 = the fork directory canonical_stage2_kit() read out of the command; anything else, whatever
+    state of OT_STAGE it would run with, is no reason: a denylist of shell state forms is never complete); for a route / finish / stage-1 resume / a copy of the directory it is no reason"""
     env = os.environ if env is None else env
     if str(env.get("OT_ALLOW_LOW_STACK", "")).strip() == "1" and str(env.get("OT_ALLOW_LOW_STACK_REASON", "")).strip():
         return str(env.get("OT_ALLOW_LOW_STACK_REASON")).strip()
@@ -535,7 +556,7 @@ def low_stack_reason(path, where="", env=None, run=subprocess.run, stage2=False)
         r = rec.get("low_stack_reason")
         scope = rec.get("low_stack_scope")
         if scope is not None and not (stage2 and isinstance(scope, dict) and scope.get("scope") == "stage2" and isinstance(scope.get("path"), str)
-                                      and _same_path(path, scope["path"])):
+                                      and _same_path(path, scope["path"]) and _same_path(stage2, scope["path"])):
             return ""                                        # scoped to a stage-2 sign-off of one path: not a licence for anything else
         return r.strip() if isinstance(r, str) else ""      # a corrupt receipt (not JSON, not an object, a non-string reason) is no recorded reason
     except (ValueError, AttributeError):
@@ -548,7 +569,7 @@ HOW_TO = ("To route it: (1) convert it to the default stack M1-M9 (a cons row th
           "M9 is M1-M11 (plan layer_budget.stack_exception + a unit in lanes/M10-M11-EXCEPTIONS.tsv)")
 
 
-def judge_low(text, path, where="", env=None, run=subprocess.run, stage2=False):
+def judge_low(text, path, where="", env=None, run=subprocess.run, stage2=None):
     """-> why a ROUTING build of this kit is not admitted for its effective signal ceiling, or ''"""
     eff, mx, cs = effective_ceiling(text)
     if not eff or eff >= FREE_TOP:
@@ -567,7 +588,9 @@ def low_refusal(d, cmd, hosts=(), run=subprocess.run, env=None):
     if not any(r for _, r, _s in runs):
         return ""
     env = os.environ if env is None else env
-    stage2 = all(s2 for _, r, s2 in runs if r)                  # every route-class command is the stage-2 runner: a scoped (stage-2 sign-off) receipt may apply
+    # a scoped (stage-2 sign-off) receipt may apply only to the canonical launcher command; the OT_STAGE state machine is a tripwire here (it can only ADD a hold: if it does
+    # not read the canonical command as the stage-2 runner, nothing is admitted)
+    stage2 = canonical_stage2_kit(cmd) if all(s2 for _, r, s2 in runs if r) else None
     kits = list(dict.fromkeys(k for k in [d] + [k for k, _, _s in runs] if k))
     seen, judged = [], 0
     for k in kits:

@@ -16,8 +16,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import low_stack_signoff as LSS  # noqa: E402
 
-DEFAULT_ROOTS = ("/srv/opentallas-scratch2/claude", "/srv/opentallas-scratch/claude")
-MAX_DEPTH = 8
+DEFAULT_ROOTS = ("/srv/opentallas-scratch2/claude", "/srv/opentallas-scratch3/claude", "/srv/opentallas-scratch/claude")
+MAX_DEPTH = 5                            # <root>/<die>/<type>/<gen>__s2aff/LOW-STACK-SIGNOFF.tsv sits at depth 3-4; a deeper find timed out on epyc8
+CONNECT_TIMEOUT = 90                     # fleet guidance
+HOST_TIMEOUT = 180                       # seconds for one host (find + cat), then the host is reported unreadable
 HEADER = "\t".join(LSS.COLS)
 
 
@@ -28,29 +30,33 @@ def remote_command(roots, depth=MAX_DEPTH):
 
 
 def parse_rows(text):
-    """-> the well formed rows of a ledger text: 6 tab-separated cells, not the header, no blank line"""
+    """-> the well formed rows of a ledger text: 6 tab-separated cells, not the header, no blank line, no NUL, a unit and a kit named"""
     rows = []
     for ln in (text or "").splitlines():
         ln = ln.rstrip("\r")
-        if not ln.strip() or ln == HEADER:
+        if not ln.strip() or ln == HEADER or "\0" in ln:
             continue
-        if len(ln.split("\t")) == len(LSS.COLS):
+        cells = ln.split("\t")
+        if len(cells) == len(LSS.COLS) and cells[1].strip() and cells[2].strip():          # a row names its unit and its kit; an all-empty row names nothing
             rows.append(ln)
     return rows
 
 
-def fetch(host, roots, run=subprocess.run):
-    """-> the rows read from the host, or None when the host could not be read"""
+def fetch(host, roots, run=subprocess.run, timeout=HOST_TIMEOUT):
+    """-> the rows read from the host, or None when the host could not be read (down, ssh failure, timeout).  The output is read as BYTES and decoded with errors='replace',
+    so a stray non-UTF-8 byte in one file costs that character, not the host's rows (a row with a replaced character is a different, stable text: idempotent as any other)"""
     try:
-        r = run(["ssh", "-n", "-o", "ControlPath=none", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", host, remote_command(roots)],
-                capture_output=True, text=True, timeout=300)
-    except (OSError, subprocess.SubprocessError):
+        r = run(["ssh", "-n", "-o", "ControlPath=none", "-o", "BatchMode=yes", "-o", "ConnectTimeout=%d" % CONNECT_TIMEOUT, host, remote_command(roots)],
+                capture_output=True, timeout=timeout)
+        out = r.stdout if isinstance(r.stdout, str) else (r.stdout or b"").decode("utf-8", "replace")
+    except Exception:
         return None
-    return parse_rows(r.stdout) if r.returncode == 0 else None
+    return parse_rows(out) if r.returncode == 0 else None
 
 
-def sweep(hosts, roots=DEFAULT_ROOTS, coord=None, run=subprocess.run, dry_run=False):
-    """-> {"hosts": {host: rows read or None}, "appended": [rows], "error": str}.  Appends through this host's coord only when it is the hub (bin/post.sh present)"""
+def sweep(hosts, roots=DEFAULT_ROOTS, coord=None, run=subprocess.run, dry_run=False, timeout=HOST_TIMEOUT):
+    """-> {"hosts": {host: rows read or None}, "appended": [rows], "error": str}.  Appends through this host's coord only when it is the hub (bin/post.sh present), under the
+    list's flock, re-reading the list under the lock right before the append: a row any writer put there meanwhile is not appended again"""
     coord = coord or os.environ.get("COORD_DIR") or os.path.expanduser("~/coord")
     post = os.path.join(coord, "bin", "post.sh")
     res = {"hosts": {}, "appended": [], "error": ""}
@@ -58,33 +64,27 @@ def sweep(hosts, roots=DEFAULT_ROOTS, coord=None, run=subprocess.run, dry_run=Fa
         res["error"] = "%s is not the hub (no lanes/ or bin/post.sh): nothing swept" % coord
         return res
     path = os.path.join(coord, LSS.LEDGER)
-    try:
-        with open(path, encoding="utf-8") as fh:
-            have = set(fh.read().splitlines())
-    except OSError:
-        have = set()
-    fresh = []
+    rows = []
     for h in hosts:
-        rows = fetch(h, roots, run)
-        res["hosts"][h] = None if rows is None else len(rows)
-        for ln in rows or ():
-            if ln not in have:
-                have.add(ln)
-                fresh.append(ln)
-    res["appended"] = fresh
-    if fresh and not dry_run:
-        try:
-            new = not os.path.exists(path)
-            with open(path, "a", encoding="utf-8") as fh:
-                if new:
-                    fh.write(HEADER + "\n")
-                for ln in fresh:
-                    fh.write(ln + "\n")
-            run(["bash", post, "LOW-STACK-SIGNOFF", "LOW-STACK-SIGNOFF sweep: %d row(s) from %s" % (len(fresh), ",".join(h for h, n in res["hosts"].items() if n)), LSS.LEDGER],
+        got = fetch(h, roots, run, timeout)
+        res["hosts"][h] = None if got is None else len(got)
+        rows.extend(got or ())
+    try:
+        if dry_run:
+            try:
+                with open(path, "rb") as fh:
+                    have = set(fh.read().decode("utf-8", "replace").splitlines())
+            except OSError:
+                have = set()
+            res["appended"] = list(dict.fromkeys(r for r in rows if r not in have))
+            return res
+        res["appended"] = LSS.append_rows_locked(path, rows, HEADER, dedupe=True) if rows else []
+        if res["appended"]:
+            run(["bash", post, "LOW-STACK-SIGNOFF", "LOW-STACK-SIGNOFF sweep: %d row(s) from %s" % (len(res["appended"]), ",".join(h for h, n in res["hosts"].items() if n)), LSS.LEDGER],
                 capture_output=True, text=True, timeout=120, stdin=subprocess.DEVNULL)
-        except (OSError, subprocess.SubprocessError) as e:
-            res["error"] = "could not write the hub list: %s" % e
-            res["appended"] = []
+    except (OSError, subprocess.SubprocessError) as e:
+        res["error"] = "could not write the hub list: %s" % e
+        res["appended"] = []
     return res
 
 
@@ -93,8 +93,9 @@ def main(argv=None):
     ap.add_argument("--hosts", required=True, help="comma separated hosts whose fork-side rows are collected")
     ap.add_argument("--roots", default=",".join(DEFAULT_ROOTS))
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--timeout", type=int, default=HOST_TIMEOUT, help="seconds allowed per host")
     a = ap.parse_args(argv)
-    r = sweep([h for h in a.hosts.split(",") if h], [x for x in a.roots.split(",") if x], dry_run=a.dry_run)
+    r = sweep([h for h in a.hosts.split(",") if h], [x for x in a.roots.split(",") if x], dry_run=a.dry_run, timeout=a.timeout)
     for h, n in r["hosts"].items():
         print("%s: %s" % (h, "UNREADABLE" if n is None else "%d row(s) read" % n))
     print("appended %d row(s)%s" % (len(r["appended"]), " (dry run)" if a.dry_run else ""))

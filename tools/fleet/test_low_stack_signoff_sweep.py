@@ -3,6 +3,8 @@
 import os
 import subprocess
 import sys
+import threading
+import time
 
 import pytest
 
@@ -137,3 +139,112 @@ def test_the_launcher_fallback_file_is_what_the_sweep_reads(tmp_path):
     """the file stage2_close writes beside the fork is parsed as rows by the sweep (same columns, same row text)"""
     line = LSS._row("unit_a", "/srv/k/unit_a", "/srv/k__s2aff/unit_a", "epyc14", "stage2 sign-off of counted routed unit unit_a (source /srv/k/unit_a)", 0)
     assert SW.parse_rows(line + "\n") == [line]
+
+
+# ---- round 2 of the review of #164
+def fakeb(files, on_ssh=None, calls=None):
+    """like fake(), but stdout is BYTES (the sweep reads bytes); on_ssh(host) runs when a host is read (a concurrent writer)"""
+    def run(argv, **kw):
+        if argv[0] == "ssh":
+            host = [a for a in argv if a in files][0]
+            if calls is not None:
+                calls.append((argv, kw))
+            if on_ssh:
+                on_ssh(host)
+            v = files[host]
+            if v is None:
+                raise subprocess.TimeoutExpired(argv, kw.get("timeout", 0))
+            return subprocess.CompletedProcess(argv, 0, v if isinstance(v, bytes) else v.encode(), b"")
+        return subprocess.CompletedProcess(argv, 0, "", "")
+    return run
+
+
+def test_a_non_utf8_byte_costs_that_character_not_the_hosts_rows(hub):
+    bad = (row("u1") + "\n").encode().replace(b"u1", b"u\xff1") + (row("u2") + "\n").encode()
+    files = {"epyc14": bad, "intel3": (row("u3", "intel3") + "\n").encode()}
+    r = SW.sweep(["epyc14", "intel3"], ["/srv/s"], coord=str(hub), run=fakeb(files))
+    assert r["hosts"] == {"epyc14": 2, "intel3": 1} and len(r["appended"]) == 3 and row("u2") in ledger(hub) and row("u3", "intel3") in ledger(hub)
+    assert any("u\ufffd1" in ln for ln in ledger(hub))
+    again = SW.sweep(["epyc14", "intel3"], ["/srv/s"], coord=str(hub), run=fakeb(files))                  # the replaced row is stable: idempotent
+    assert again["appended"] == []
+
+
+def test_a_non_utf8_byte_in_the_hub_list_does_not_stop_the_sweep(hub):
+    orig = (HEAD + "\n").encode() + row("old").encode().replace(b"old", b"o\xfeld") + b"\n"
+    (hub / "lanes" / "LOW-STACK-SIGNOFF.tsv").write_bytes(orig)
+    r = SW.sweep(["epyc14"], ["/srv/s"], coord=str(hub), run=fakeb({"epyc14": row("u1") + "\n"}))
+    assert r["appended"] == [row("u1")] and r["error"] == ""
+    assert (hub / "lanes" / "LOW-STACK-SIGNOFF.tsv").read_bytes().startswith(orig)                                # the old bytes are untouched
+
+
+def test_a_row_written_between_the_read_and_the_append_is_not_appended_again(hub):
+    """a concurrent writer puts u2 on the hub list while the second host is being read: the append re-reads under the lock"""
+    def writer(host):
+        if host == "intel3":
+            with open(hub / "lanes" / "LOW-STACK-SIGNOFF.tsv", "a") as fh:
+                fh.write(row("u2") + "\n")
+    files = {"epyc14": row("u1") + "\n" + row("u2") + "\n", "intel3": row("u3", "intel3") + "\n"}
+    (hub / "lanes" / "LOW-STACK-SIGNOFF.tsv").write_text(HEAD + "\n")
+    r = SW.sweep(["epyc14", "intel3"], ["/srv/s"], coord=str(hub), run=fakeb(files, on_ssh=writer))
+    assert ledger(hub) == [HEAD, row("u2"), row("u1"), row("u3", "intel3")] and r["appended"] == [row("u1"), row("u3", "intel3")]
+
+
+def test_the_append_waits_for_the_lock_and_two_sweeps_in_parallel_write_each_row_once(hub):
+    import fcntl
+    path = str(hub / "lanes" / "LOW-STACK-SIGNOFF.tsv")
+    files = {"epyc14": row("u1") + "\n" + row("u2") + "\n"}
+    lk = open(path + ".lock", "a")
+    fcntl.flock(lk, fcntl.LOCK_EX)                                                                       # somebody else holds the list
+    done = []
+    t = threading.Thread(target=lambda: done.append(SW.sweep(["epyc14"], ["/srv/s"], coord=str(hub), run=fakeb(files))))
+    t.start()
+    time.sleep(0.4)
+    assert not done and ledger(hub) == []                                                                # blocked, nothing written without the lock
+    fcntl.flock(lk, fcntl.LOCK_UN)
+    lk.close()
+    t.join(10)
+    assert done and ledger(hub) == [HEAD, row("u1"), row("u2")]
+    results = []
+    ths = [threading.Thread(target=lambda: results.append(SW.sweep(["epyc14"], ["/srv/s"], coord=str(hub), run=fakeb({"epyc14": row("u9") + "\n" + row("u8") + "\n"})))) for _ in range(6)]
+    [x.start() for x in ths]
+    [x.join(20) for x in ths]
+    assert ledger(hub).count(row("u9")) == 1 and ledger(hub).count(row("u8")) == 1 and ledger(hub).count(HEAD) == 1
+    assert sum(len(x["appended"]) for x in results) == 2
+
+
+def test_a_list_without_its_final_newline_and_an_empty_list_are_handled_under_the_lock(hub):
+    f = hub / "lanes" / "LOW-STACK-SIGNOFF.tsv"
+    f.write_text(HEAD + "\n" + row("u0"))                                                                # no final newline
+    SW.sweep(["epyc14"], ["/srv/s"], coord=str(hub), run=fakeb({"epyc14": row("u1") + "\n"}))
+    assert ledger(hub) == [HEAD, row("u0"), row("u1")]
+    f.write_text("")                                                                                     # exists but empty: the header comes first
+    SW.sweep(["epyc14"], ["/srv/s"], coord=str(hub), run=fakeb({"epyc14": row("u1") + "\n"}))
+    assert ledger(hub) == [HEAD, row("u1")]
+
+
+def test_the_scan_is_shallow_bounded_and_covers_scratch3(hub):
+    calls = []
+    SW.sweep(["epyc14"], None or SW.DEFAULT_ROOTS, coord=str(hub), run=fakeb({"epyc14": ""}, calls=calls), timeout=77)
+    argv, kw = calls[0]
+    assert "-maxdepth 5" in argv[-1] and "-maxdepth 8" not in argv[-1] and "/srv/opentallas-scratch3/claude" in argv[-1] and "/srv/opentallas-scratch2/claude" in argv[-1]
+    assert "ConnectTimeout=90" in argv and kw["timeout"] == 77
+    assert SW.MAX_DEPTH == 5 and "/srv/opentallas-scratch3/claude" in SW.DEFAULT_ROOTS and SW.HOST_TIMEOUT <= 300
+
+
+def test_a_host_that_times_out_is_unreadable_and_the_others_still_land(hub):
+    r = SW.sweep(["epyc14", "intel3"], ["/srv/s"], coord=str(hub), run=fakeb({"epyc14": None, "intel3": row("u3", "intel3") + "\n"}))
+    assert r["hosts"] == {"epyc14": None, "intel3": 1} and ledger(hub) == [HEAD, row("u3", "intel3")]
+
+
+def test_empty_and_nul_rows_are_not_rows():
+    nul = row("u1").replace("u1", "u\x001")
+    cells = row("u2").split("\t")
+    no_unit, no_kit = "\t".join(cells[:1] + [""] + cells[2:]), "\t".join(cells[:2] + [" "] + cells[3:])
+    assert SW.parse_rows("\t\t\t\t\t\n \t \t\t\t\t \n" + nul + "\n" + no_unit + "\n" + no_kit + "\n" + row("u2") + "\n") == [row("u2")]
+
+
+def test_record_uses_the_same_locked_appender(hub):
+    LSS.record("u1", "/k", "/f", "r", host="h", now=0, coord=str(hub), run=lambda argv, **kw: subprocess.CompletedProcess(argv, 0, "", ""))
+    LSS.record("u1", "/k", "/f", "r", host="h", now=0, coord=str(hub), run=lambda argv, **kw: subprocess.CompletedProcess(argv, 0, "", ""))
+    assert len(ledger(hub)) == 3 and ledger(hub)[0] == HEAD                                              # two identical events are two rows (no dedupe for record)
+    assert (hub / "lanes" / "LOW-STACK-SIGNOFF.tsv.lock").exists()
