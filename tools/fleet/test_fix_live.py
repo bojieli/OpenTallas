@@ -127,7 +127,7 @@ def test_a_record_with_no_pin_is_UNKNOWN_not_live(tmp_path, repo, capsys):
     m = load()
     p, sha = repo
     d = records(tmp_path, ("otrun-h1-5", "", "done"))
-    assert run(m, "--fix", sha["fix"], "--repo", str(p), "--records", str(d)) == 0
+    assert run(m, "--fix", sha["fix"], "--repo", str(p), "--records", str(d)) == 3
     out = capsys.readouterr().out
     assert "UNKNOWN" in out and "no rt pin recorded" in out
 
@@ -139,7 +139,7 @@ def test_a_commit_this_repo_does_not_have_is_UNKNOWN_not_live(tmp_path, repo, ca
     rt = tmp_path / "rt"
     (rt / "deadbeefcafe" / "tools").mkdir(parents=True)
     d = records(tmp_path, ("otrun-h1-6", str(rt / "deadbeefcafe"), "running"))
-    assert run(m, "--fix", sha["fix"], "--repo", str(p), "--records", str(d)) == 0
+    assert run(m, "--fix", sha["fix"], "--repo", str(p), "--records", str(d)) == 3
     out = capsys.readouterr().out
     assert "UNKNOWN" in out and "not in" in out and "LIVE " not in out
 
@@ -151,7 +151,9 @@ def test_an_empty_record_set_is_an_error_not_a_pass(tmp_path, repo, capsys):
     d = tmp_path / "status-empty"
     d.mkdir()
     assert run(m, "--fix", sha["fix"], "--repo", str(p), "--records", str(d)) == 2
-    assert "nothing to check is not a pass" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert "nothing to check is not a pass" in err
+    assert "no run records found" in err and "none matched" not in err    # the zero-files branch, not the empty-selection one
 
 
 def test_a_missing_record_directory_is_an_error(tmp_path, repo, capsys):
@@ -274,7 +276,7 @@ def test_a_spec_with_no_tools_rt_is_UNKNOWN_not_live(tmp_path, repo, capsys):
     m = load()
     p, sha = repo
     root = specs(tmp_path, ("L/a_1", "", "s81", "gunit__t1"))
-    assert run(m, "--fix", sha["fix"], "--repo", str(p), "--specs", "--spec-dirs", str(root)) == 0
+    assert run(m, "--fix", sha["fix"], "--repo", str(p), "--specs", "--spec-dirs", str(root)) == 3
     o = capsys.readouterr().out
     assert "UNKNOWN" in o and "runs its own tools" in o and "LIVE " not in o
 
@@ -342,3 +344,45 @@ def test_bad_repo_or_bad_fix_is_a_usage_error(tmp_path, repo, capsys):
     assert run(m, "--fix", "zzzznotasha", "--repo", str(p), "--records", str(d)) == 2
     assert run(m, "--fix", sha["fix"], "--repo", str(tmp_path / "norepo"), "--records", str(d)) == 2
     assert "is not a directory" in capsys.readouterr().err
+
+
+def test_all_unknown_is_not_a_pass_exit_3_but_a_live_row_makes_it_0(tmp_path, repo, capsys):
+    """#107 review: 'could not tell' must not read as rc 0 to a script that gates on it."""
+    m = load()
+    p, sha = repo
+    rt = tmp_path / "rt"
+    (rt / sha["after"][:12] / "tools").mkdir(parents=True)
+    d = records(tmp_path, ("otrun-h1-u1", "", "done"), ("otrun-h1-u2", "", "done"))
+    assert run(m, "--fix", sha["fix"], "--repo", str(p), "--records", str(d)) == 3
+    assert "UNKNOWN=2" in capsys.readouterr().err
+    (tmp_path / "b").mkdir()
+    d2 = records(tmp_path / "b", ("otrun-h1-u1", "", "done"), ("otrun-h1-l1", str(rt / sha["after"][:12]), "running"))
+    assert run(m, "--fix", sha["fix"], "--repo", str(p), "--records", str(d2)) == 0
+    err = capsys.readouterr().err
+    assert "LIVE=1" in err and "UNKNOWN=1" in err
+
+
+def _stub_ssh(tmp_path, body):
+    s = tmp_path / "ssh"
+    s.write_text("#!/bin/sh\n" + body + "\n")
+    s.chmod(0o755)
+    return [str(s)]
+
+
+def test_remote_path_reads_records_through_ssh_and_fails_closed(tmp_path, repo, capsys, monkeypatch):
+    """#107 review: the --hosts path had no test.  A stub ssh runs the shipped script locally (host arg dropped)."""
+    m = load()
+    p, sha = repo
+    rt = tmp_path / "rt"
+    (rt / sha["after"][:12] / "tools").mkdir(parents=True)
+    d = records(tmp_path, ("otrun-h1-r1", str(rt / sha["after"][:12]), "running"),
+                ("otrun-h1-r2", str(rt / sha["base"][:12]), "running"))
+    monkeypatch.setenv("OT_STATUS_DIR", str(d))
+    monkeypatch.setattr(m, "SSH", _stub_ssh(tmp_path, 'shift; exec sh -c "$1"'))
+    assert run(m, "--fix", sha["fix"], "--repo", str(p), "--hosts", "hostA") == 1      # r2 is GONE (tree absent)
+    o = capsys.readouterr()
+    assert "hostA" in o.out and "LIVE" in o.out and "GONE" in o.out
+    assert "hostA:2" in o.err and "examined 2 run record(s) of 2 found" in o.err
+    monkeypatch.setattr(m, "SSH", _stub_ssh(tmp_path, "echo boom >&2; exit 255"))      # an unreachable host is an error
+    assert run(m, "--fix", sha["fix"], "--repo", str(p), "--hosts", "hostA") == 2
+    assert "reading run records failed" in capsys.readouterr().err

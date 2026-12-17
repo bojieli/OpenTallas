@@ -28,8 +28,9 @@ Verdicts, per run:
                 promotion cannot reach it either (it needs a relaunch, not a sync)
     UNKNOWN     no pin recorded, or the named commit is not in this repository -- never reported as LIVE
 
-Exit 0 only when at least one run was examined and none is NOT-LIVE or GONE; 1 when a run is NOT-LIVE or GONE; 2 on a
-usage/input error OR when nothing could be examined.  A check that cannot tell "nothing to check" from "the thing is
+Exit 0 only when at least one run is LIVE and none is NOT-LIVE or GONE; 1 when a run is NOT-LIVE or GONE; 2 on a
+usage/input error OR when nothing could be examined; 3 when runs were examined but none is LIVE (every one UNKNOWN:
+"could not tell" is not a pass, so a script that gates on rc 0 cannot read it as one).  A check that cannot tell "nothing to check" from "the thing is
 missing" is a failing check, so an empty record set is an error, never a pass, and every run reports the SIZE of what
 was read (bytes of its record).  stdlib only.
 """
@@ -366,7 +367,9 @@ def main(argv=None):
           + f"  (examined {len(rows)} {what}(s) of {files} found [{' '.join(scanned)}]; {unreadable} unreadable"
           + ("" if a.specs else f"; {stale} record(s) say running with no live client)") + (")" if a.specs else ""),
           file=sys.stderr)
-    return 1 if counts.get("NOT-LIVE") or counts.get("GONE") else 0
+    if counts.get("NOT-LIVE") or counts.get("GONE"):
+        return 1
+    return 0 if counts.get("LIVE") else 3
 
 
 if __name__ == "__main__":
