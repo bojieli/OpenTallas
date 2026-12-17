@@ -238,14 +238,16 @@ def findings(raw, plan_path=None, tree=None, **_kw):
     for ln in lines:
         head, rest = ln.split(" ", 1)
         name, rest = (rest.split(" ", 1) + [""])[:2] if " " in rest else (rest, "")
+        claim = name.endswith("-CLAIMED")
+        base = name[:-len("-CLAIMED")] if claim else name       # _claim_tag appends -CLAIMED AFTER -COPY / -SPLIT
         tier = ("unreadable" if head == "FAIL" else
-                "split" if name.endswith("-SPLIT") else
-                "copy" if name.endswith("-COPY") else "anchor")
-        if name.endswith("-CLAIMED"):
+                "split" if base.endswith("-SPLIT") else
+                "copy" if base.endswith("-COPY") else "anchor")
+        if claim:
             tier += " on-a-record-that-claims-repair"
             claimed += 1
         out.append(f"WARN ADV-BAND-SEAT-ANCHOR {tier} {rest}".rstrip())
-    if out:
+    if out or examined:       # a clean plan still reports the size examined: a zero with no denominator proves nothing
         n = {k: sum(x.startswith(f"WARN ADV-BAND-SEAT-ANCHOR {k} ")
                     or x.startswith(f"WARN ADV-BAND-SEAT-ANCHOR {k}:")
                     or x.startswith(f"WARN ADV-BAND-SEAT-ANCHOR {k} on-a-record") for x in out)

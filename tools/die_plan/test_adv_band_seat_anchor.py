@@ -108,7 +108,9 @@ def test_both_families_conventions_pass():
           "clock": {"landing_contract": {"bands": {
               "i_vport_E_N_vo_d1": {"width": 48, "rect_um": [100.0, 200.0, 150.0, 280.0]}}}}}
     out = A.findings({"partition_types": {"kv3_pv_v4n": pv}}, "p.json")
-    assert out == [], out                                   # exact form: gap 0, nothing flagged
+    # exact form: gap 0, nothing flagged -- and the clean result still carries the size it examined (1), not a bare silence
+    assert len(out) == 1 and out[0].startswith("WARN ADV-BAND-SEAT-ANCHOR summary: 1 hardened landing band(s) examined; "
+                                               "0 not anchored to their ring child, 0 whose"), out
     # and the abutting form, from the same plan, is accepted by the same test
     out = A.findings(plan(), "p.json")
     assert not any("i_slg_Q_N_krsp" in x or "u_ctl_qo" in x for x in out)
@@ -224,6 +226,39 @@ def test_a_record_that_claims_repair_and_is_not_is_marked():
     assert "1 of those finding(s) are on records that CLAIM to have been re-anchored" in out[-1]
     # and the tier it belongs to is still counted in that tier, not moved out of it
     assert "1 not anchored to their ring child" in out[-1]
+
+
+def _claimed_adrift(extra):
+    p = copy.deepcopy(plan())
+    p = _with_copy(p, "ft2_i", [900.0, 900.0, 943.632, 1117.728], hop=119.4)   # both copies adrift, and different
+    p["partition_types"]["kv3_hg"]["clock"]["landing_contract"]["bands"]["ft2_i"].update(extra)
+    return A.findings(p, "p.json")
+
+
+def test_claimed_copy_and_split_findings_keep_their_own_tier():
+    """review of #92: every '-CLAIMED' COPY and SPLIT finding was filed under 'anchor', so the summary under-counted copy and
+    split exactly on the records that claim a repair (the records #116 reads these counts for)."""
+    out = _claimed_adrift({"band_anchored_from_um": [1.0, 2.0, 3.0, 4.0]})
+    tiers = {t: [x for x in out if x.startswith(f"WARN ADV-BAND-SEAT-ANCHOR {t} on-a-record-that-claims-repair")]
+             for t in ("anchor", "copy", "split")}
+    assert [len(v) for v in tiers.values()] == [1, 1, 1], tiers
+    assert "collector_local_sources copy" in tiers["copy"][0] and "different boxes" in tiers["split"][0]
+    assert "1 not anchored to their ring child, 1 whose collector_local_sources copy is not anchored, " \
+           "1 whose two copies disagree with each other, 0 unreadable or zero-area; 3 of those finding(s)" in out[-1], out[-1]
+
+
+def test_the_summary_counts_are_the_same_with_and_without_a_repair_claim():
+    """the claim marker moves a finding between 'marked' and 'unmarked', never between tiers"""
+    plain = _claimed_adrift({})[-1].split(";")[:2]
+    claimed = _claimed_adrift({"band_anchor": "some repair"})[-1].split(";")[:2]
+    assert plain == claimed, (plain, claimed)
+
+
+def test_a_clean_plan_still_reports_how_many_bands_it_examined():
+    p = copy.deepcopy(plan())
+    p["partition_types"]["kv3_hg"]["hard_cores"].pop()                  # drop the broken ft2_i child
+    out = A.findings(p, "p.json")
+    assert len(out) == 1 and "2 hardened landing band(s) examined; 0 not anchored" in out[0], out
 
 
 def test_an_unclaimed_finding_is_not_marked():
