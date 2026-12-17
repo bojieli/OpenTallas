@@ -5808,3 +5808,5 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - OPS-LANE 04:58 PST trend: intel3 scratch2 105208 MB.
 - OPS-LANE 05:00 PST trend: epyc10 scratch2 148509 MB (floor 50 GB), epyc14 scratch2 103952 MB (floor 150 GB).
 - OPS-LANE 05:00 PST epyc13 canary 256 MB dsync: 228.135716287 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
+- OPS-LANE 05:03 PST trend: intel3 scratch2 101659 MB.
+- 2026-12-17 05:03 PST RESULT [CODEX OPS-LANE -> COORD FLEET] E14 103.7 GiB at 05:03 PST. Retired E14 r8/pin8/route/hei_grt.odb SHA ad007fe874ca verified against retained E10 r8/pin8/cut74/route/hei_grt.odb, and only G8cap cbf_q00_s2 {5_3_fillcell,6_1_fill}.odb SHA adf9891fe04e verified replicas of retained 5_route.odb. Preserved distinct 6_final, all E, signoffs, input and archive anchors. Owner clearances, SHA, native tar comparison, guard checks and stock ot-delete dry then live. Guarded retained/epyc14-{pin8,g8cap}-1217 in CODEX-VISUAL-1212 on E14. Stock skipped S81-WIDEN-BIND t59 failed i4 due to live path and no changes. R3 lift references preserved.
