@@ -259,3 +259,23 @@ def test_eco_inherited_pair_target(tmp_path, fake, corner):
     assert SO.pair_target_file({"kit": str(eco)}, corner) == path
     S2.run(a)
     assert runner.signoffs == 2
+
+
+def test_retry_keeps_interrupted_eco_and_uses_new_step_dir(tmp_path, fake):
+    kit, base, f = fake
+    out = tmp_path / "out"
+    stale = out / "i0_pads" / "eco"
+    stale.mkdir(parents=True)
+    (stale / "RESULT.json").write_bytes(b"")
+    (stale.parent / "eco.log").write_text("previous interruption")
+    (out / "i0_pads_retry1").symlink_to(tmp_path / "absent")
+    (out / "i0_pads_retry2.log").write_text("prior log")
+    assert S2.run(args(kit, base, out)) == 3
+    rec = json.loads((out / "S2CLOSE.json").read_text())
+    fresh = out / "i0_pads_retry3"
+    assert rec["steps"][0]["step_dir"] == str(fresh)
+    assert f.ecos == 1 and len(list((fresh / "eco").glob("RESULT.json.bad.*"))) == 1
+    assert (stale / "RESULT.json").read_bytes() == b""
+    assert (stale.parent / "eco.log").read_text() == "previous interruption"
+    assert (out / "i0_pads_retry2.log").read_text() == "prior log"
+    assert not (tmp_path / "absent").exists()

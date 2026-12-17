@@ -1333,6 +1333,22 @@ def reroute_fork(kit, base, sd, acl, n, launch=True):
     return out
 
 
+def fresh_step_dir(out, it, step):
+    """Keep interrupted step records and sibling logs intact across queue retries."""
+    stem = "i%d_%s" % (it, step)
+    retry = 0
+    while True:
+        d = out / (stem if retry == 0 else "%s_retry%d" % (stem, retry))
+        retry += 1
+        if os.path.lexists(str(d) + ".log"):
+            continue
+        try:
+            d.mkdir()
+        except FileExistsError:
+            continue
+        return d
+
+
 def run(a):
     os.environ.setdefault("OT_HEAVY_STAGE", "2")            # every container of this driver starts at stage-2 CPU priority
     if not a.no_docker_check and subprocess.run(["docker", "ps", "-q"], capture_output=True).returncode:
@@ -1448,8 +1464,8 @@ def run(a):
         step = choose(cur, rows, unpaid, tried, a.clock_first, can_register=can_register(kit, base), can_affinity=can_affinity(kit, base, a.name), can_setup=True)
         if step is None:
             break
-        d = out / ("i%d_%s" % (it, step))
-        st = {"iter": it, "step": step, "before": summary(cur)}
+        d = fresh_step_dir(out, it, step)
+        st = {"iter": it, "step": step, "before": summary(cur), "step_dir": str(d)}
         rec["steps"].append(st)
         if step == "affinity":
             tried.add("affinity")
@@ -1482,7 +1498,8 @@ def run(a):
                     # again with the cut target raised by that gap, so the same paths are cut
                     tgt = register_target(fw, cur["tt_wns"])
                     st["frame"] = {"stage_frame_wns_ps": fw, "extracted_wns_ps": cur["tt_wns"], "cut_target_ps": tgt}
-                    d = out / ("i%d_register_guard" % it)
+                    d = fresh_step_dir(out, it, "register_guard")
+                    st["guard_dir"] = str(d)
                     d.mkdir(parents=True, exist_ok=True)
                     st["rc"] = sh(["bash", HERE / "autoclose_run.sh", kit, "/work/%s/%s" % (rel, sd), d, 6], str(d) + ".log", env=dict(env, ACL_TARGET="%.1f" % tgt))
                     fw, added = acl_iters(d / "iters.tsv")
