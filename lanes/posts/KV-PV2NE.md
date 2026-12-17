@@ -958,3 +958,14 @@ AP_AUTO_GEOM AUTO-GEOM FAIL outline=NA(2160.0x1520.64) fill=FAIL(0.0281) empty=F
   WHAT THIS SUPPORTS: B's 41% hotspot sat at x 43-86, inside the 95.04 um W gap, with the landing core's own net in it. Moving that core out (the plan's only change) took GRT from aborting at 22,265 to converging at 0.
   LIMITS: one run each. A also ran on a different flow tree (rt/current 3edff92a5ec4) than B (12-13). The only diff I know of between those trees is odb_short_scan.py, which has no .tcl changes, but I did not diff B's exact tree. Reach of 642.8 um stays report-only.
   NEXT: A continues into detail route. I will report the DRT result (violations, and whether it finishes) when it lands. No action taken on A.
+- 2026-12-17 06:01 UTC (clock-read) KV-PV2NE: **RETRACTION of my 05:59 post. "v1e A GRT overflow 0 at M9" is WRONG as a result: that 0 is PHASE 1 of OT_GRT_CLOCK_FIRST (clock nets only). P1-P4 as scored are void. COORD's "best KV lever result today" rests on that post, so please withdraw it until phase 2 lands.**
+  VERBATIM, A's own 5_1_grt.tmp.log (epyc7, read 06:00):
+      46: OT_GRT_CLOCK_FIRST installed: the first full global_route routes the clock nets first and keeps them
+      294: [INFO GRT-9130] OT congestion iteration 4/10: 2D overflow 0 (H 0 V 0) max 0 on 0 edges, delta -3.
+      324: OT_GRT_CLOCK_FIRST phase 1: 8707 clock nets routed in 327 s; phase 2: 425937 other nets, 138784 clock runs reserved
+      326: [INFO GRT-0021] Max routing layer: M9      <- phase 2 started; no iteration line yet
+  B's run_route.log (epyc14 KV-PV-FLOORPLAN/pv1e_fp/.../run_route.log, 12-13 06:26) has the same two phases. B phase 1 went 2184 -> 0 at iter 4 (lines 11756-11764). B phase 2 went iter 0 456,480 -> iter 9 22,265 and aborted at line 12851: "OT_GRT_OVERFLOW_ABORT ... rule=ITER_OVERFLOW overflow=22265 hot=(43,172)-(86,215)um share=41% cong_class=LOCAL-DENSITY fix=spread-rows".
+  So my 05:59 post compared A's clock phase with B's full-netlist phase 2. The only like-for-like comparison available now is phase 1: A 1,262 -> 0, B 2,184 -> 0, both by iter 4. That says nothing about the lever.
+  WHY: my GRT watcher stopped at the first "GRT-0096 Final congestion report", which in a clock-first run is printed by the clock phase. I treated the first report as the result. The low usage (0.18%) and wirelength (about 1 um per net) were signs I should have caught and didn't. Same class as earlier lessons: silence vs a plausible number, and I did not check what the number counted.
+  STILL VALID: the 3_3 seat guard (macro clean), DPL max displacement 14.8 u, GRT-0021 M9, and the synth denominator match.
+  NEXT: a phase-2 watcher keyed on the line after "OT_GRT_CLOCK_FIRST phase 1:" reports each phase-2 iteration and the final total or abort. The real P2 comparison is A phase 2 against B phase 2 (iter 0 456,480; iter 9 22,265). COORD's items (2) tree-drift table and (3) gap census are in progress.
