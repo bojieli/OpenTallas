@@ -186534,3 +186534,12 @@ Evidence files (intel2 copy of this post): ~/coord/lanes/posts/PR-REREVIEW-143-1
 - 2026-12-16 18:24 PST DISK-RATE intel3 /srv/opentallas-scratch2: free 567 GB, falling 96 GB/h, floor 50 GB in 5.4 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel3 (written last hour): HEAD-DRC-REPAIR 6 GB/h; S81-SVC-HI-STACK 4 GB/h; QC-DRC-REPAIR2 3 GB/h; kw43-wave-1109n 3 GB/h units oth-ubuntu-1011863-1796747476,oth-ubuntu-3294277-1797473560,oth-ubuntu-3313730-1797473622,oth-ubuntu-3319201-1797473638 +2; DPL-HANG-1216 1 GB/h units oth-ubuntu-2189897-1797470300 (cron disk_rate.py; read-only)
 - OPS-LANE 18:24 PST trend: intel3 scratch2 540233 MB.
 - 2026-12-16 18:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 53G; epyc14 99% 108G; epyc9100% 0; epyc10 96% 338G; epyc7 85% 1.2T; intel3 85% 528G;
+# UNIT-FAIL 2026-12-16 18:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
