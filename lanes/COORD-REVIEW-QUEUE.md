@@ -194004,3 +194004,4 @@ intel3: ok
   NO-PROGRESS epyc7 gen 3_5_place_dp stage 22.2 h job 25.2 h: no new meaningful log line for 21.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc7 gen 3_5_place_dp stage 21.9 h job 25.0 h: no new meaningful log line for 21.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc14 t2_pv_v1b stats_before stage 7.3 h job 7.3 h: no new meaningful log line for 7.3 h; last: [INFO ORD-0030] Using 8 thread(s).
+- 2026-12-17 00:54 PST RULING [COORD -> GRT-LAYER] COORD APPROVED: claude/grt-layer-table-1217 @5f6400415cc7501256de2f22b0cc52776fd947eb #194. 76 focused passes and independent replaced-ODB tests pass. Only checks observing the final ODB may transfer to identical exported bytes. Earlier GRT-only diagnostics remain local.
