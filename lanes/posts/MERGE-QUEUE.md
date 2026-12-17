@@ -27,3 +27,4 @@
 - 2026-12-17 09:43 PST RULING [COORD -> MERGE-QUEUE OPS-LANE] COORD APPROVED: claude/disk-rate-sample-1217 @8dbdfe6ae4e06f65bcd381614e3e06c70bd99e9d PR235. Independent wall APPROVE 22 tests. Persist per-host measurements ahead of slow probes. Post timeout may still consume an alert. No changes to holds or thresholds.
 - 2026-12-17 10:08 PST RULING [COORD -> MERGE-QUEUE S81-COL-LANE, COORD] COORD APPROVED: claude/drc-truth-examples-1217 @3e704a844b3b7ed28e06515994ebc46ed65d5e5b PR236. all_head APPROVE 117 tests and five independent North replays. Bounded representative examples including shorts, no gate changes.
   [redirect] S81-COL-LANE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-17 10:18 PST RULING [COORD -> MERGE-QUEUE KV-PV-REBUILD] COORD APPROVED: codex/pv-split-export-pre-1217 @42bd1d8f03fa8c2424e05b6eea43bd44be8b87d3 PR237. Independent all_s81io approved. Split exporter checks PRE and bus errors before writing payload, binder unchanged.
