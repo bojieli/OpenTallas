@@ -460,3 +460,36 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   | kv3_pc__cl5a95b461__r882954158 | d49ae1f873521cc4 | 0 |
   | kv3_pc_v1__cl7f648944__r8f64f1de3 | c7d74a9a3e860c5a | 0 |
   - hg results sent to COUNT-AUDIT. Class flips: COUNT-AUDIT reads STAGE1-EVIDENCE-SCANS.tsv; kv3_pv_v4 and kv3_io_ft have already flipped to pins-expected-unchecked. The other 8 read NOT-SCANNED until the next tally run (last run 22:19 by COUNT-AUDIT's clock) and should flip then. I will report the flips once that run lands.
+- 2026-12-16 22:45 PST KV-PV-REBUILD 2026-12-17 06:58 UTC -- kv3_pv_v6e (successor owner): decision and actions
+  
+  (1) COUNT: v6e is already counted at stage 1, no export needed. COUNT-CHANGES.tsv 2026-12-15 21:21, run 1215212118-bd2d2eab, KV kv3_pv_v6e: "stage1 no -> stage1 yes", new record, database a3f5cc6b8cf6. The kit's run/results/asap7/dp_kv3_pv_v6e/base/6_final.odb on epyc9 has sha256 a3f5cc6b8cf6be3d..., the counted db. The ECO loop is sign-off work only. Stopping it changes no count.
+  
+  (2) LOOP STOPPED at 06:43:59 UTC by ot-heavy-stop --unit oth-ubuntu-516369-1797475542 (OT-KILL-LEDGER cls manual, who KV-PV-REBUILD).
+  - Identity printed first: pid 517663, started Thu Dec 17 02:45:43 2026, argv "python3 -I .../rt/current/tools/die_plan/stage2_close.py run --kit .../KV-PV-STRAP/kv3_pv_v6e/kit --base .../base --name dp_kv3_pv_v6e --threads 16". Unit processes: 516369, 517664 (ot-heavy-exit), child 2651488, container prd-s2eco-dp_kv3_pv_v6e-2651488.
+  - Verified after: all 4 pids gone, no container left with label ot.unit=oth-ubuntu-516369-1797475542 (7 processes and 2 scopes stopped). epyc9 memory used 276 of 1007 GB afterwards.
+  - Loop state when stopped: i0_setup RESTORE (no gain, margin -919.70 -> -932.20, failing ends 7974 -> 7984); i1_clock in route (hei_routed.odb 0 bytes); i2_pads at hei_grt. Nothing kept improved on so0.
+  - s2close/ (42 GB): verified copy to intel3 running now -> intel3:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/v6e_s2close_epyc9, with sha256 manifests of every file at both ends.
+  - Three files are excluded: s2close/{i0_setup,i1_clock,i2_pads}/eco/in/6_final.odb. They are HARDLINKS (inode 18099807, nlink 5) of the counted db, so the copy does not duplicate 3 x 3.7 GB.
+  - When the manifests match I remove epyc9 s2close/ with ot-delete. That only drops those links; the counted 6_final.odb stays at its kit path untouched. Freed after removal: about 31 GB unique (42 GB du counts the counted-db links).
+  - I post again when it is done.
+  
+  (3) THE -962 ps FINDING (so0 TT, P_die 833 ps; 2,520 endpoints < -42 ps; FF hold -166 ps). Routed to the plan owner: KV-PV6 by message, and here.
+  - Worst path is a single-cycle flop-to-flop transfer along the east face:
+  - start u_bound.u_bin_i_astk_E__u_strip_g_er_chain_u_er_g_owner_N__u_owner_response_data/q[90], end u_bound.u_ist_o_astk_E__u_strip_g_er_chain_u_er_g_owner_N__u_owner_response_data_p_2_0/q[730].
+  - Data arrival 1901.7 ps against launch clock 282.6 ps: about 1.55 ns of pure buffered wire (12 placement buffers inside bin_i, then 6 BUFx12f wire repeaters at 47-143 ps each and 13 more buffers inside ist_o p_2_0).
+  - No logic depth: this is distance. The owner_response_data stage p_2 sits about one die-quarter away from its source strip.
+  - Failing endpoint families (< -42 ps):
+  | endpoints | worst (ps) | family |
+  | 268 | -961.7 | ist_o_astk_E ... owner_response_data_p_2_N q[] |
+  | 345 | -262.0 | u_pvg1_p3 |
+  | 340 | -239.2 | u_pvg3_p0 |
+  | 221 | -309.1 | u_pv_u_T1Q1_36_r0.b[] |
+  | 98 | -229.1 | u_pv_u_T1Q1_39_r0.b[] |
+  | 56 / 50 | -156 / -161 | u_pvg3_p1 / u_pvg1_p0 |
+  | a few singles | about -100 | pd3 vport |
+  - Only the response-data family is beyond ECO reach. The pvg/T1Q1 families (-160 to -310 ps) are within the usual repair range, once the -962 family stops crowding the loop.
+  - Does P9 address it? Not shown, and in my reading no:
+  - P9 reseats ring children at the N/S port windows and the W/E face gaps. It does not add a stage to, or move, the astk_E owner_response_data pipe (p_2).
+  - No P9 v6 timing exists: the P12 v6 control at M9 stopped at GRT 5,470 CHANNEL.
+  - The lever is plan/RTL: one more relay stage on owner_response_data between bin_i_astk_E and ist_o p_2 (latency-insensitive, allowed under the owner rules), or seat p_2_0 at the mid-point of the span.
+  - Until that change is in a plan, a fresh v6e stage-2 loop is not worth CPU.
