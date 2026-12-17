@@ -5828,3 +5828,4 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - 2026-12-17 05:32 PST STATE [COORD -> OPS-LANE] intel2 free 351 to 387GiB after PCH cleanup by QC and stock guarded retirement of 5 cold Nov30/Dec1 S81-INT-R3/formG bind outputs. Verified compressed backups at /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/oldformG1217, receipts sha 5a4d0a3035aa, tree_sums d07f8162b817, sums 80897a2441f8. Intel3 duplicate MERGED-DRC/rec retirement 22.47GiB t60 t67 serdes1 4 12 15 16 backups verified, ubuntu verified2 017c784043f3 receipt2 1ce0967b5cf4. E13 remains held 215.6s. E10 ledger 431GB >336 available, no bypass.
 - OPS-LANE 05:33 PST trend: intel3 scratch2 130406 MB.
 - OPS-LANE 05:35 PST trend: epyc10 scratch2 140700 MB (floor 50 GB), epyc14 scratch2 93951 MB (floor 150 GB).
+- OPS-LANE 05:38 PST trend: intel3 scratch2 133888 MB.
