@@ -234,3 +234,24 @@ def test_held_type_has_no_row():
     1-3 tracks away: the exact view belongs to a different design vintage. HELD (no row) until a view of the matching ODB/pin set exists."""
     rows = json.loads((Path(L.__file__).parent / "lef_overrides" / "map.json").read_text())
     assert "ot_dsrom_su_hcpost_lane_pr.lef" not in rows
+
+
+def test_pg_precheck_keeps_real_advisories_but_not_the_expected_second_select_noise(tmp_path, monkeypatch):
+    import types as T
+    import pg_precheck as PP
+    import schema as S
+    import lef_override as LO
+    gp = T.SimpleNamespace(type_macros=lambda P, tn: [("u_m", "m", "a/m.lef", None, 0.0, 0.0, "R0")],
+                           phy_pg_domains=lambda P, tn: [], core_pg_tile_pdn=lambda t: (None, (0.0, 0.0)), pg_top_stripes=lambda p: {})
+    monkeypatch.setattr(PP, "_gp", lambda: gp)
+    monkeypatch.setattr(S, "Plan", lambda raw, path: T.SimpleNamespace(types={"t": {}}))
+    plan = tmp_path / "plan.json"; plan.write_text("{}")
+    (tmp_path / "a").mkdir(); (tmp_path / "a" / "m.lef").write_text("MACRO m\n  SIZE 1 BY 1 ;\nEND m\n")
+
+    def sel(lef, resolve, log=print):
+        log('OT_LEF_OVERRIDE {"lef": "m.lef", "action": "not applied: plan LEF is not the base of this correction"}')
+        log('OT_LEF_OVERRIDE ADVISORY {"action": "NOT APPLIED: corrected view absent on this host, plan view kept"}')
+        return lef
+    monkeypatch.setattr(LO, "select", sel)
+    why = PP.judge_plan(plan, root=tmp_path)["t"]["macros"][0]["why"]
+    assert any("NOT APPLIED" in w for w in why) and not any("is not the base" in w for w in why), why
