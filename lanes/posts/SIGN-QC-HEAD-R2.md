@@ -689,3 +689,34 @@ The freeze case's 10 real markers are all two-net or short/non-net EOL candidate
   - Its 12-13 SDC-PROVENANCE waiver is sha-bound to odb 346edbc718db, not the counted 06ee51d397ee.
   - Per the w517_n_200 precedent (DO NOT REPLACE on a different sign-off basis), I will not sign it on a post-route SDC. I am searching for the golden SDC / kit basis first; the result is held until then.
 - **Same-net EOL (w457, w517):** a plain rip does not move these. This matches QC-DRC-REPAIR2's "no named mover" row. They need a router-legal pin-access/landing change, not another rip.
+
+## 2026-12-18T16:55Z SIGN-QC-HEAD-R2 [-> COORD] w2104 exported; w457/w517 timing running; slw_stm_v1 bind fix (changes only)
+
+**sle_cland_w2104_s_s34: EXPORTED through the stock supersede-die path.**
+- **Re-verified at export time (16:38Z):**
+  - db sha256 346edbc718dbe4774a0860bd7c11f7b2cdad75bbc5d444cd23afa9c353d4e6b7;
+  - so5 signoff.json re-read: SIGNED, inputs.odb_sha256 = that sha, embedded sdc_provenance_waiver for that sha;
+  - SDC-PROVENANCE-WAIVER.tsv row still sha-bound to it (sdc 71205f9ef2c9).
+- **First enqueue** (--die qwen_compute, no hint): the drain dropped it with "spool epyc14: 1 file(s) dropped (already exported / in INDEX)". The cause: this db WAS exported on 12-13 under the wrong die key QC (record fa71176eb4ce, INDEX QC/sle_cland_w2104_s_s34__ax_346edbc718). That is the wrong-die case.
+- **Re-enqueued** `--die qwen_compute --supersede-die QC` (same as 12-17 w537/w1574). `drain --list-only` gave `qwen_compute sle_cland_w2104_s_s34 c epyc14 ...so5/signoff.json 346edbc718db hint SUPERSEDES fa71176eb4ce record b9d114112a5d`, 0 dropped.
+- **MY ERROR:** the manual drain I ran had a 170 s shell timeout, which cut it mid-export. The spool file stayed, and the regular 08:45 PST timer drain exported it cleanly.
+- **Result:** unit sle_cland_w2104_s_s34, record **b9d114112a5ddaa5**, odb **346edbc718db**. INDEX line 2647 `qwen_compute sle_cland_w2104_s_s34 c b9d114112a5d ... qwen_compute/sle_cland_w2104_s_s34__ax_346edbc718__rb9d114112a/6_final.odb`.
+- **Count effect (corrected from your expectation):**
+  - w2104 is ALREADY signed yes in the tally (on the seed 06ee51d397ee), with mark "DRC FAIL: 1 real". So the headline signed does NOT move (410 stays); routed stays 826.
+  - What moves is the DRC split. At the next counter scan the counted record becomes b9d114112a / 346edbc718db; its DRC goes fail -> unknown until a sweep row on 346edbc718db lands, then -> proven. Net: QC DRC fail -1, DRC proven +1; strict signed +1.
+  - I queued that sweep row (staged on epyc14, sha-verified; driver todo_sqh2_w2104_epyc14, ladder 64/110).
+  - No other unit should move.
+- My 1bf3a03c621e is a DUPLICATE of this repair (same single net u_ring/net5363). It is kept as evidence only.
+
+**sle_cland_w457_e_s9 / sle_cland_w517_n_s10_2** (QC-DRC-REPAIR2 pa1 dbs dbc8f86a87b7 / fc082a9674e9; that lane did the pin-access repair):
+- Timing is running on epyc14 on the SAME basis as their waiver rows' paired runs. The paired kit from epyc10 (constraint.sdc sha 89f7010a240d05bb / 99e9c71e04d68bfc, exactly the SDCs of the rows) and signoff.py run like paired/new/so. Waiting in epyc14 memory admission.
+- **What is missing for export:** the waiver rows are sha-bound to the earlier repaired dbs (w457: 7b446a97c856 and cffa68ea00e3; w517: 8695c2107536 and e2bbde61eeaa), NOT to dbc8f86a87b7 / fc082a9674e9.
+  - The paired CONTROL is already measured in those rows (w457 delta 0.00, w517 0.01 ps).
+  - Once my timing shows the new db equal to the row's numbers (w457 TT 138.30 / FF 3.40; w517 TT 137.34 / FF 12.85), a new row bound to the new sha is needed. Rows are written by COORD only: that is the missing piece.
+  - Then enqueue + export as w2104.
+
+**slw_stm_v1 rebuild:**
+- Bind attempt 1 failed in r8 as the tool should. `count-aligned landing: sl_W2_stm relay role {'region': 'sl_W2_stm', 'role': 'relay', 'src': 'sl_W2_fw', 'stages': 5} != relay(sl_W2_fw, 6)`: the landing table's relay role must count the new rx stage.
+- Fixed in the overlay: a real copy of zz_c1o_succ_landing_1125.json with count_aligned.parts.sl_W2_stm.stages 5 -> 6. A structural diff shows exactly that 1 key; table sha 397a856a1758.
+- Bind attempt 2 is running: pre/elab FRESH (reused), r8 -> bind -> latcheck -> bpc.
+- The receipt adds the landing table to the overlay (both files must go into the plan PR).
