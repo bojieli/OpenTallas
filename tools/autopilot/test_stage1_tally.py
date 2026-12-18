@@ -1424,3 +1424,45 @@ def test_a_trim_spacing_mark_takes_a_proven_unit_back_to_unknown():
         assert TM.drc_state(dict(row, trim_spacing="x")) == "fail"                      # a real marker still outranks the trim mark
     finally:
         TM._SWEEP.clear()
+
+
+def _trim_file(tmp_path, *rows):
+    (tmp_path / "evidence").mkdir(exist_ok=True)
+    (tmp_path / "evidence" / "KV-TRIM-SPACING.tsv").write_text(TRIM_HEAD + "".join(r + "\n" for r in rows))
+
+
+def test_the_last_of_two_marking_rows_of_one_sha_wins(tmp_path):
+    """#269 follow-up (the surviving mutant): two marking rows with different counts: the LAST row is the measurement"""
+    import tally_marks as TM
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tfirst" % T1, "KV\tu\t%s\t8\t13\t5\tsecond" % T1)
+    assert "5 new M5" in TM.trim_spacing_read(tmp_path)[T1] and "second" in TM.trim_spacing_read(tmp_path)[T1] and "3 new" not in TM.trim_spacing_read(tmp_path)[T1]
+
+
+def test_a_zero_row_must_not_have_gained_markers_and_measured_by_is_required(tmp_path, capsys):
+    """#269 follow-up: a zero-new-marker row with markers_after > markers_before is contradictory: malformed, the earlier mark stays"""
+    import tally_marks as TM
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tfirst" % T1, "KV\tu\t%s\t2562\t2600\t0\tcontradictory" % T1)
+    assert T1 in TM.trim_spacing_read(tmp_path) and "1 malformed row(s) skipped" in capsys.readouterr().err
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tfirst" % T1, "KV\tu\t%s\t8\t8\t0\t " % T1)                      # a zero row needs measured_by like every row
+    assert T1 in TM.trim_spacing_read(tmp_path) and "1 malformed row(s) skipped" in capsys.readouterr().err
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tfirst" % T1, "KV\tu\t%s\t8\t8\t0\tok" % T1)                       # equal counts: a valid re-measure clears
+    assert TM.trim_spacing_read(tmp_path) == {}
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tfirst" % T1, "KV\tu\t%s\t8\t7\t0\tok" % T1)                       # fewer markers after: clears
+    assert TM.trim_spacing_read(tmp_path) == {}
+
+
+def test_measured_at_orders_rows_when_both_carry_it(tmp_path, capsys):
+    import tally_marks as TM
+    a, b = "2026-12-18T09:05:00Z", "2026-12-18T10:05:00Z"
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tlater\t%s" % (T1, b), "KV\tu\t%s\t5\t9\t4\tolder-appended-after\t%s" % (T1, a))
+    assert "3 new" in TM.trim_spacing_read(tmp_path)[T1]                                                       # the older measurement appended later does not override
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tfirst\t%s" % (T1, a), "KV\tu\t%s\t5\t9\t4\tsecond\t%s" % (T1, b))
+    assert "4 new" in TM.trim_spacing_read(tmp_path)[T1]
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tlater\t%s" % (T1, b), "KV\tu\t%s\t8\t8\t0\told-zero\t%s" % (T1, a))
+    assert T1 in TM.trim_spacing_read(tmp_path)                                                                # an older zero row does not clear a newer mark
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tno-time" % T1, "KV\tu\t%s\t5\t9\t4\twith-time\t%s" % (T1, a))
+    assert "4 new" in TM.trim_spacing_read(tmp_path)[T1]                                                       # only one carries it: file order
+    capsys.readouterr()
+    for bad_at in ("2026-12-18 09:05:00Z", "2026-12-18T09:05Z", "2026-12-18T09:05:00+01:00", "yesterday", "２０２６-12-18T09:05:00Z"):
+        _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tm\t%s" % (T1, bad_at))
+        assert TM.trim_spacing_read(tmp_path) == {} and "1 malformed row(s) skipped" in capsys.readouterr().err, bad_at
