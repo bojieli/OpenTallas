@@ -1433,8 +1433,10 @@ def kit_live_refusal(target, ptext=None, mounts=None, levels=None):
 
 
 # KIT-CONSUMER (COORD 12-18, replaces the 48 h hold by STATE; owner rule 6: only a running thing keeps a path).  A kit root K above the target is held by:
-#   (1) a LIVE STAGE-2 HOLDER: K/.stage2-queue.lock is flock-held (stage2_queue.sh takes it after the stage-1 record wait and holds it for the whole stage 2; a holder the
-#       process scan cannot see -- another user, another namespace -- still shows here), unless stage 2 is terminal;
+#   (1) a LIVE STAGE-2 HOLDER: K/.stage2-queue.lock is held (read from /proc/locks: nothing is locked by the probe; stage2_queue.sh takes the lock after the stage-1 record
+#       wait and holds it for the whole stage 2; a holder the process scan cannot see -- another user, another namespace -- still shows here).  A held lock protects whatever
+#       the queue log says (the holder is RUNNING, owner rule 6); the log's terminal state is only recorded in the evidence.  Checked for every kit root ABOVE, AT or BELOW
+#       (<= KIT_CONSUMER_DEPTH levels) a directory target;
 #   (2) a LIVE UNIT NAMING THE KIT: a process command line or container mount that names K (ot-run / ot-heavy / stage2_close.py --kit K / --base K/...).
 # stage2_queue.sh marks a step done in these ways, all TERMINAL: K/s2close/S2CLOSE.json exists (stage 2 finished), K/.no_stage2 exists, or the last STAGE2-QUEUE line of a
 # *.queue.log says "stage2_close exit N", "dropped from stage 2", "HELD by", "already went through stage 2", "no routed database" or "gives the kit up".  A
@@ -1466,38 +1468,90 @@ def stage2_terminal(k):
     return bool(last) and any(x in last for x in S2_TERMINAL)
 
 
-def stage2_lock_held(k):
-    """True when K/.stage2-queue.lock is flock-held by a live holder (probe: a non-blocking exclusive flock fails).  An unreadable lock is NOT held."""
-    import fcntl
+KIT_CONSUMER_DEPTH = 4               # how far below a directory target the kit roots are looked for
+KIT_CONSUMER_MAX_DIRS = 50000        # more directories than this below the target: cannot tell, refuse (fail closed)
+
+
+def _proc_locks():
+    """{(major, minor, inode)} of every file with a POSIX / flock / OFD lock held anywhere on the host (/proc/locks), or None when it cannot be read"""
+    out = set()
+    try:
+        with open("/proc/locks") as fh:
+            for ln in fh:
+                f = ln.split()
+                for tok in f:
+                    if tok.count(":") == 2 and all(re.fullmatch(r"[0-9a-fA-F]+", x) for x in tok.split(":")):
+                        mj, mn, ino = tok.split(":")
+                        out.add((int(mj, 16), int(mn, 16), int(ino)))
+                        break
+    except OSError:
+        return None
+    return out
+
+
+def stage2_lock_held(k, locks=None):
+    """True when K/.stage2-queue.lock is held by a live holder.  NON-INTRUSIVE (PR-REVIEW-276): the lock file's inode is looked up in /proc/locks; nothing is locked here,
+    so a probe that lands while stage2_queue.sh runs its own `flock -n` cannot make that run drop its stage 2 ("already has a stage-2 holder").  An absent lock file is not
+    held; /proc/locks unreadable with a lock file present is HELD (fail closed)."""
     p = os.path.join(k, S2_LOCK)
     try:
-        fd = os.open(p, os.O_RDONLY | os.O_NONBLOCK)
+        st = os.stat(p)
     except OSError:
         return False
-    try:
+    held = _proc_locks() if locks is None else locks
+    if held is None:
+        return True
+    return (os.major(st.st_dev), os.minor(st.st_dev), st.st_ino) in held
+
+
+def kits_at_or_below(t):
+    """-> (kit roots at or below directory t down to KIT_CONSUMER_DEPTH levels, True when more than KIT_CONSUMER_MAX_DIRS directories had to be looked at)"""
+    out, n = [], [0]
+
+    def walk(d, depth):
+        n[0] += 1
+        if n[0] > KIT_CONSUMER_MAX_DIRS:
+            return
+        if is_kit_root(d):
+            out.append(d)
+        if depth >= KIT_CONSUMER_DEPTH:
+            return
         try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            with os.scandir(d) as it:
+                subs = [e.path for e in it if e.is_dir(follow_symlinks=False)]
         except OSError:
-            return True
-        fcntl.flock(fd, fcntl.LOCK_UN)
-        return False
-    finally:
-        os.close(fd)
+            return
+        for s in subs:
+            walk(s, depth + 1)
+    t = t.rstrip("/")
+    if os.path.isdir(t) and not os.path.islink(t):
+        walk(t, 0)
+    return out, n[0] > KIT_CONSUMER_MAX_DIRS
 
 
-def kit_consumer_refusal(t, ptext=None, mounts=None):
-    """-> "kit-consumer: ..." when a kit root above t is held by a live stage-2 holder or a live unit that names it (see the block above), else None"""
-    kits = [k for k in kit_roots_of(t) if k != t.rstrip("/")]
-    if not kits:
-        return None
+def kit_consumer_refusal(t, ptext=None, mounts=None, fresh=False):
+    """-> "kit-consumer: ..." when (a) a kit root AT or BELOW the directory target (the kit itself, or its parent such as <lane>/relay) has a live stage-2 holder, or (b) a kit root
+    ABOVE the target has one or is named by a live process / container (see the block above), else None.  A held lock protects whatever the queue log says: the holder is
+    RUNNING (rule 6).  fresh: a process scan taken now (ot_sweep / ot-delete repeat this check right before the delete)."""
     ev = EVID.setdefault("kit_consumer", {})
+    t = t.rstrip("/")
+    inner, capped = kits_at_or_below(t)
+    if capped:
+        ev["result"] = "too many dirs"
+        return "kit-consumer: more than %d directories below %s: cannot tell whether a kit with a live stage-2 holder is inside (fail closed)" % (KIT_CONSUMER_MAX_DIRS, t)
+    locks = _proc_locks()
+    for k in inner:
+        if stage2_lock_held(k, locks):
+            ev.update(kit=k, result="lock-inside", terminal=stage2_terminal(k))
+            return "kit-consumer: stage-2 holder alive on kit %s inside the target (%s is held)" % (k, S2_LOCK)
+    kits = [k for k in kit_roots_of(t) if k != t]
     txt = None
     for k in kits:
-        if not stage2_terminal(k) and stage2_lock_held(k):
-            ev.update(kit=k, result="lock")
-            return "kit-consumer: stage-2 holder alive on kit %s (%s is flock-held and stage 2 is not finished)" % (k, S2_LOCK)
+        if stage2_lock_held(k, locks):
+            ev.update(kit=k, result="lock", terminal=stage2_terminal(k))
+            return "kit-consumer: stage-2 holder alive on kit %s (%s is held)" % (k, S2_LOCK)
         if txt is None:
-            pt = ptext if ptext is not None else live_text()
+            pt = ptext if ptext is not None else live_text(ttl=0 if fresh else 20)
             m = mounts if mounts is not None else container_mount_text()
             if m is None:
                 ev["result"] = "no docker answer"

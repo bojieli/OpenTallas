@@ -307,7 +307,7 @@ def run(a):
                     continue
                 PX.record(cp)            # <= 60 s, never blocks the delete
                 mf = manifest(cp)        # per-file record of the tree before it goes (DISK-EPYC10 12-16); never blocks the delete
-                now = G.live_usage_refusal(cp, fresh=True)      # DELETE-SAFETY: the first look can be 20 s (cache) + 60 s (record) + the manifest walk old by now
+                now = G.live_usage_refusal(cp, fresh=True) or G.kit_consumer_refusal(cp, fresh=True)      # DELETE-SAFETY: the first look can be 20 s (cache) + 60 s (record) + the manifest walk old by now; a stage-2 holder that took its lock meanwhile is seen too (PR-REVIEW-276)
                 if now:
                     tot["refused"] += 1
                     why_n[_cls(now)] = why_n.get(_cls(now), 0) + 1

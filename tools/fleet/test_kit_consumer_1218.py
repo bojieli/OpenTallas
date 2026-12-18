@@ -85,13 +85,16 @@ def test_a_unit_naming_a_different_kit_does_not(tmp_path, monkeypatch):
 @pytest.mark.parametrize("line", ["STAGE2-QUEUE t dp stage2_close exit 0", "STAGE2-QUEUE /k/.no_stage2: dropped from stage 2", "STAGE2-QUEUE /k: HELD by stage2_hold.txt",
                                   "STAGE2-QUEUE /k/s2close/S2CLOSE.json exists: this routed database already went through stage 2", "STAGE2-QUEUE no routed database under /k/run/results",
                                   "STAGE2-QUEUE dp gives the kit up: disk 90% full, stage 2 not run"])
-def test_a_terminal_queue_log_line_releases_a_held_lock(tmp_path, line):
+def test_a_held_lock_protects_whatever_the_queue_log_says(tmp_path, line):
+    """PR-REVIEW-276 M4: a holder still finishing its tail steps is RUNNING (rule 6); the log's terminal state is only evidence"""
     k, run = T.kit(tmp_path)
     queue_log(k, "STAGE2-QUEUE t dp starts after 1 min", line)
     assert G.stage2_terminal(str(k)) is True
     p = holder(k)
     try:
-        assert G.refuse(str(run)) is None
+        why = G.refuse(str(run))
+        assert why and why.startswith("kit-consumer:"), why
+        assert G.EVID["kit_consumer"]["terminal"] is True
     finally:
         p.kill(); p.wait()
 
@@ -114,24 +117,43 @@ def test_waiting_and_starting_log_lines_are_not_terminal(tmp_path):
     assert G.stage2_terminal(str(k)) is False
 
 
-def test_the_lock_probe_does_not_leave_the_lock_held(tmp_path):
+def test_the_lock_probe_is_non_intrusive(tmp_path):
+    """PR-REVIEW-276 M2: the probe must never take the lock (stage2_queue.sh does `flock -n` and DROPS its stage 2 when the lock is busy)"""
+    import inspect
+    src = inspect.getsource(G.stage2_lock_held)
+    assert "fcntl" not in src and "LOCK_" not in src and "flock(" not in src
     k, _ = T.kit(tmp_path)
     (k / G.S2_LOCK).write_text("")
-    assert G.stage2_lock_held(str(k)) is False
-    assert G.stage2_lock_held(str(k)) is False             # a second probe: the first released its flock
+    for _ in range(50):
+        assert G.stage2_lock_held(str(k)) is False
+        assert subprocess.run(["flock", "-n", str(k / G.S2_LOCK), "true"]).returncode == 0      # the queue script's own try-lock still wins right after a probe
     p = holder(k)
     try:
         assert G.stage2_lock_held(str(k)) is True
+        assert subprocess.run(["flock", "-n", str(k / G.S2_LOCK), "true"]).returncode != 0      # the real holder still holds it: the probe took nothing and released nothing
     finally:
         p.kill(); p.wait()
     assert G.stage2_lock_held(str(k)) is False
 
 
-def test_an_absent_or_unreadable_lock_is_not_held(tmp_path):
+def test_an_absent_lock_is_not_held_and_unreadable_proc_locks_fails_closed(tmp_path, monkeypatch):
     k, _ = T.kit(tmp_path)
-    assert G.stage2_lock_held(str(k)) is False
-    os.symlink("/nonexistent/x", k / G.S2_LOCK)
-    assert G.stage2_lock_held(str(k)) is False
+    assert G.stage2_lock_held(str(k)) is False                                  # no lock file
+    (k / G.S2_LOCK).write_text("")
+    monkeypatch.setattr(G, "_proc_locks", lambda: None)                        # /proc/locks cannot be read: with a lock file present, held
+    assert G.stage2_lock_held(str(k)) is True
+    assert G.stage2_lock_held(str(k), locks=set()) is False
+
+
+def test_proc_locks_parsing_reads_major_minor_inode_of_flock_lines(tmp_path):
+    k, _ = T.kit(tmp_path)
+    (k / G.S2_LOCK).write_text("")
+    p = holder(k)
+    try:
+        st = os.stat(k / G.S2_LOCK)
+        assert (os.major(st.st_dev), os.minor(st.st_dev), st.st_ino) in G._proc_locks()
+    finally:
+        p.kill(); p.wait()
 
 
 # ---- rule 6: what the default path no longer keeps
@@ -221,3 +243,168 @@ def test_kit_consumer_itself_names_a_live_unit_and_not_another_kit(tmp_path):
     other = "python3 stage2_close.py run --kit %s" % (k.parent / "kv3_pv_v9")
     assert G.kit_consumer_refusal(str(run), G.LiveText(other, (), set()), "") is None
     assert G.kit_consumer_refusal(str(run), G.LiveText("", (), set()), "%s/run" % k) is not None      # a container mount of the kit
+
+
+# ---- PR-REVIEW-276 H1: the kit root itself and a PARENT of a kit as target
+def test_the_kit_root_itself_as_target_is_held_by_its_live_holder(tmp_path):
+    k, run = T.kit(tmp_path)
+    p = holder(k)
+    try:
+        why = G.refuse(str(k))
+        assert why and why.startswith("kit-consumer:") and "inside the target" in why, why
+    finally:
+        p.kill(); p.wait()
+    assert G.refuse(str(k)) is None
+
+
+def test_a_parent_of_a_kit_is_held_by_its_live_holder(tmp_path):
+    """<lane>/relay is the common sweep entry shape: the kit is its child"""
+    k, run = T.kit(tmp_path)
+    relay = k.parent
+    p = holder(k)
+    try:
+        why = G.refuse(str(relay))
+        assert why and why.startswith("kit-consumer:") and str(k) in why, why
+    finally:
+        p.kill(); p.wait()
+    assert G.refuse(str(relay)) is None
+
+
+def test_a_sibling_dir_without_a_kit_is_not_held(tmp_path):
+    k, run = T.kit(tmp_path)
+    other = k.parent / "plain"
+    (other / "x").mkdir(parents=True)
+    (other / "x" / "f").write_text("x")
+    p = holder(k)
+    try:
+        assert G.refuse(str(other)) is None
+    finally:
+        p.kill(); p.wait()
+
+
+def test_kits_below_are_found_to_the_depth_bound_only(tmp_path, monkeypatch):
+    k, run = T.kit(tmp_path)
+    assert G.kits_at_or_below(str(k.parent))[0] == [str(k)]
+    deep = tmp_path / "srv" / "scratch2" / "claude" / "LANE" / "a" / "b" / "c" / "d" / "e" / "kit"
+    deep.mkdir(parents=True)
+    (deep / "config.mk").write_text("x")
+    top = tmp_path / "srv" / "scratch2" / "claude" / "LANE" / "a"
+    assert G.kits_at_or_below(str(top))[0] == []                              # 6 levels down: beyond KIT_CONSUMER_DEPTH (4)
+    monkeypatch.setattr(G, "KIT_CONSUMER_DEPTH", 8)
+    assert G.kits_at_or_below(str(top))[0] == [str(deep)]
+
+
+def test_too_many_dirs_below_the_target_fails_closed(tmp_path, monkeypatch):
+    k, run = T.kit(tmp_path)
+    monkeypatch.setattr(G, "KIT_CONSUMER_MAX_DIRS", 2)
+    why = G.refuse(str(k.parent))
+    assert why and "cannot tell" in why and "fail closed" in why, why
+
+
+def test_a_file_target_has_no_kits_below(tmp_path):
+    k, run = T.kit(tmp_path)
+    assert G.kits_at_or_below(str(run / "results" / "asap7" / "dp_kv3_pv_v8" / "base" / "5_route.odb")) == ([], False)
+
+
+# ---- PR-REVIEW-276 M3: the fresh re-check before the delete
+def test_the_consumer_check_takes_a_fresh_scan_when_asked(tmp_path, monkeypatch):
+    k, run = T.kit(tmp_path)
+    seen = []
+    monkeypatch.setattr(G, "live_text", lambda *a, **kw: (seen.append(kw.get("ttl")) or G.LiveText("", (), set())))
+    G.kit_consumer_refusal(str(run), mounts="")
+    G.kit_consumer_refusal(str(run), mounts="", fresh=True)
+    assert seen == [20, 0]
+
+
+def test_docker_not_answering_is_fail_closed_in_the_consumer_check(tmp_path, monkeypatch):
+    k, run = T.kit(tmp_path)
+    monkeypatch.setattr(G, "container_mount_text", lambda timeout=None: None)
+    why = G.kit_consumer_refusal(str(run), G.LiveText("", (), set()), None)
+    assert why and "docker did not answer" in why
+
+
+def test_the_sweep_repeats_the_consumer_check_right_before_the_delete(tmp_path, monkeypatch, capsys):
+    """a holder that takes the lock during the record / manifest walk: the first check says free, the fresh one says held"""
+    import json
+    import ot_sweep as S
+    import pre_delete_export as PX
+    k, run = T.kit(tmp_path)
+    root = k.parents[2]                                                        # <tmp>/srv/scratch2/claude
+    monkeypatch.setenv("OT_SWEEP_MIN_MB", "0")
+    monkeypatch.setattr(PX, "record", lambda p: None)
+    monkeypatch.setattr(G, "container_mount_text", lambda timeout=8: "")
+    monkeypatch.setattr(G, "CLOCK", lambda: time.time() + 3 * 86400)
+    monkeypatch.setattr(G, "kit_consumer_refusal", lambda t, ptext=None, mounts=None, fresh=False: "kit-consumer: held now" if fresh else None)
+    S.main(["--roots", str(root), "--apply"])
+    s = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert (k.parent).exists() and s["deleted"] == 0, s
+
+
+def test_the_sweep_honours_a_guard_refusal(tmp_path, monkeypatch, capsys):
+    import json
+    import ot_sweep as S
+    import pre_delete_export as PX
+    k, run = T.kit(tmp_path)
+    root = k.parents[2]
+    monkeypatch.setenv("OT_SWEEP_MIN_MB", "0")
+    monkeypatch.setattr(PX, "record", lambda p: None)
+    monkeypatch.setattr(G, "refuse", lambda cp, *a, **kw: "guard says no")
+    S.main(["--roots", str(root), "--apply"])
+    s = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert k.parent.exists() and s["deleted"] == 0 and s["refused"] >= 1
+
+
+def test_the_sweep_leaves_a_small_tree_alone(tmp_path, monkeypatch, capsys):
+    import json
+    import ot_sweep as S
+    import pre_delete_export as PX
+    k, run = T.kit(tmp_path)
+    root = k.parents[2]
+    monkeypatch.setenv("OT_SWEEP_MIN_MB", "1")
+    monkeypatch.setattr(PX, "record", lambda p: None)
+    monkeypatch.setattr(G, "container_mount_text", lambda timeout=8: "")
+    monkeypatch.setattr(G, "CLOCK", lambda: time.time() + 3 * 86400)
+    S.main(["--roots", str(root), "--apply"])
+    s = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert k.parent.exists() and s["refused_why"].get("small", 0) >= 1, s
+
+
+# ---- PR-REVIEW-276 M5: the counted-db rule is wired into the DEFAULT path (the suite's conftest runs with OT_GUARD_LEGACY=1, which is blind to it)
+def test_counted_db_refusal_is_wired_into_the_default_path(tmp_path, monkeypatch):
+    k, run = T.kit(tmp_path)
+    calls = []
+    monkeypatch.setattr(G, "counted_db_refusal", lambda t, *a, **kw: (calls.append(t) or "counted unit X: database not archived"))
+    monkeypatch.setenv("OT_GUARD_LEGACY", "0")
+    assert G.refuse(str(run)) == "counted unit X: database not archived"
+    assert calls
+    monkeypatch.setattr(G, "counted_db_refusal", lambda t, *a, **kw: None)
+    assert G.refuse(str(run)) is None
+
+
+def test_ot_delete_repeats_the_consumer_check_just_before_the_rm(tmp_path, monkeypatch, capsys):
+    """a stage-2 holder that takes its lock AFTER refuse() (cwd elsewhere, only the lock shows it): ot-delete's pre-rm re-check skips the delete"""
+    import importlib.machinery
+    import importlib.util
+    k, run = T.kit(tmp_path)
+    sp = importlib.util.spec_from_loader("ot_delete_1218", importlib.machinery.SourceFileLoader("ot_delete_1218", str(Path(G.__file__).with_name("ot-delete"))))
+    od = importlib.util.module_from_spec(sp)
+    sp.loader.exec_module(od)
+    monkeypatch.setattr(od, "manifest", lambda t: None)
+    monkeypatch.setattr(od, "predelete", lambda t: None)
+    procs = []
+
+    class Late:
+        def __getattr__(self, name):
+            return getattr(G, name)
+
+        def refuse(self, t, *a, **kw):
+            why = G.refuse(t, *a, **kw)
+            procs.append(holder(k))
+            return why
+    removed = []
+    try:
+        assert od.main([str(run)], guard=Late(), rmtree=removed.append) == 0
+    finally:
+        for p in procs:
+            p.kill(); p.wait()
+    assert removed == [] and "kit-consumer:" in capsys.readouterr().out

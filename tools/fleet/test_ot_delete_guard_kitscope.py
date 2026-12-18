@@ -584,7 +584,7 @@ def test_ot_delete_rechecks_the_kit_before_rm(tmp_path, monkeypatch, capsys):
         for p in procs:
             p.kill(); p.wait()
     out = capsys.readouterr().out
-    assert removed == [] and "SKIP %s: kit-scope:" % run in out, out
+    assert removed == [] and ("SKIP %s: kit-scope:" % run in out or "SKIP %s: kit-consumer:" % run in out), out      # the consumer check (PR-REVIEW-276) also repeats before the rm
 
 
 # the root re-walk is non-interactive (sudo -n, as sudo_rm) and only a clean exit counts (U1, U5)
