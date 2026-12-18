@@ -24,7 +24,7 @@ INPUTS = tuple("lanes/" + n for n in (
     # edit) did not cover them.  They are tracked in coord git, but committed later and by someone
     # else, which is precisely the 12-08 flap that created this module.  Committing a clean file is a
     # no-op: dirty() only ever lists the modified and untracked ones.
-    "EXPORT-HOLD.tsv", "RECORD-PICK-LEGACY.tsv", "TYPE-STATUS.tsv", "UNIT-LEFT-ACK.tsv", "evidence/COUNTED-BYTES-GONE.tsv",
+    "EXPORT-HOLD.tsv", "RECORD-PICK-LEGACY.tsv", "TYPE-STATUS.tsv", "UNIT-LEFT-ACK.tsv", "evidence/COUNTED-BYTES-GONE.tsv", "evidence/KV-TRIM-SPACING.tsv",
     "evidence/SIGNED-DRC-SWEEP2/results.tsv", "evidence/SIGNED-DRC-SWEEP2/results-s81-other-lane.tsv",
     "evidence/S81-DRC-SWEEP-RESULTS.tsv", "evidence/S81-FAM-RECORD-DRC-RESULTS.tsv",
     # COORD 12-16 (PUBLISH-PATH-TRUTH): the ledger-row baseline the collapse gate checks against is a

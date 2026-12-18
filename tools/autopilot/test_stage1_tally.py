@@ -1334,3 +1334,63 @@ def test_the_publish_appends_the_drc_series_and_prints_both_lines(tmp_path):
         t = (lanes / f).read_text()
         assert "STAGE 1 PER DAY" in t and "HEAD+QC DRC PROVEN PER DAY" in t and "12-18" in t
     assert (lanes / "STAGE1-SUMMARY.txt").read_text().splitlines()[0].startswith("NET stage 1")                     # line 1 stays the NET line
+
+
+T1, T2, T3 = "7a" * 32, "7b" * 32, "7c" * 32
+TRIM_HEAD = "die\tunit\todb_sha256\tmarkers_before\tmarkers_after\tnew_m5_spacing\tmeasured_by\n"
+
+
+def test_trim_spacing_mark_through_the_real_publish_path_loses_proven_and_clean_but_no_count(tmp_path):
+    """COORD 12-18 (KV-PV-STRAP): KV records trimmed by pg_strap_trim show new M5 spacing markers the router's count (5_2_route.json) hides.  Mark only: routed
+    and signed stay, the unit loses DRC-proven and clean-routed until the halo rebuild replaces the database (a new sha clears the mark)"""
+    import tally_marks as TM
+    seed_required_ledgers(tmp_path)
+    (tmp_path / "lanes" / "evidence").mkdir(exist_ok=True)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    items = [item("mod_d", src="x:/ECTLK/q3__302.4x172.8/signoff.json", odb_sha256=T1, drc_router="0.0"), item("core_x", odb_sha256=T2, drc_router="0.0")]
+    base = by_unit(S.write(items, cache, tmp_path, "now"))
+    sweep = {T1: 0, T2: 0}
+    (tmp_path / "lanes" / "evidence" / "KV-TRIM-SPACING.tsv").write_text(
+        TRIM_HEAD + "KV\tmod_d\t%s\t2562\t2562\t23\tKV-PV-STRAP drt::check_drc 12-18\n" % T1                     # marks
+        + "KV\tcore_x\t%s\t10\t10\t0\tKV-PV-STRAP\n" % T2                                                          # zero new markers: no mark
+        + "KV\tother\t%s\t1\t2\t5\t\n" % T3)                                                                       # no measured_by: malformed
+    after = by_unit(S.write(items, cache, tmp_path, "now"))
+    assert base["d"]["trim_spacing"] == "" and after["d"]["trim_spacing"].startswith("post-route strap trim: 23 new M5 Metal Spacing marker(s)")
+    assert after["core_x"]["trim_spacing"] == ""
+    assert [(after[u]["stage1"], after[u]["signed"]) for u in ("d", "core_x")] == [(base[u]["stage1"], base[u]["signed"]) for u in ("d", "core_x")]    # no count change
+    assert ("trim-spacing", after["d"]["trim_spacing"]) in TM.mark_classes(after["d"]) and TM.class_fix("trim-spacing") != TM.UNCLASSIFIED
+    TM._SWEEP.clear()
+    TM._SWEEP.update(sweep)
+    try:
+        assert TM.drc_state(base["d"]) in ("proven", "unknown") and TM.drc_state(after["d"]) == "unknown"            # a marked unit is never DRC-proven
+        assert TM.drc_state(dict(after["d"], trim_spacing="")) != "fail"
+    finally:
+        TM._SWEEP.clear()
+    assert TM.is_marked(after["d"]) and not TM.is_marked(dict(after["d"], trim_spacing=""))                       # it loses clean-routed
+    assert "trim-spacing" in (tmp_path / "lanes" / "MARKS-TO-CLEAR.tsv").read_text()
+
+
+def test_trim_spacing_rows_are_sha_bound_and_malformed_rows_logged(tmp_path, capsys):
+    import tally_marks as TM
+    (tmp_path / "evidence").mkdir()
+    (tmp_path / "evidence" / "KV-TRIM-SPACING.tsv").write_text(
+        TRIM_HEAD + "KV\ta\t%s\t1\t2\t3\tm\n" % T1 + "KV\tb\t%s\t1\t2\t3\tm\n" % T1.upper() + "KV\tc\t%s\t1\t2\tx\tm\n" % T2 + "KV\td\t%s\t1\t2\t-1\tm\n" % T2
+        + "KV\te\t%s\tx\t2\t3\tm\n" % T2 + "KV\tf\t%s\t1\t2\t3\t \n" % T3 + "KV\tshort\n")
+    got = TM.trim_spacing_read(tmp_path)
+    assert list(got) == [T1] and "6 malformed row(s) skipped" in capsys.readouterr().err
+    assert TM.trim_spacing_read(tmp_path / "nowhere") == {}
+
+
+def test_a_trim_spacing_mark_takes_a_proven_unit_back_to_unknown():
+    import tally_marks as TM
+    sha = "a" * 64
+    row = dict(stage1="yes", signed="yes", die="KV", unit="u", die_obligation="", drc_router="0.0", odb_sha256=sha)
+    TM._SWEEP.clear()
+    TM._SWEEP[sha] = 0
+    try:
+        assert TM.drc_state(row) == "proven" and TM.drc_state(dict(row, trim_spacing="post-route strap trim: 23 new")) == "unknown"
+        TM._SWEEP[sha] = 4
+        assert TM.drc_state(dict(row, trim_spacing="x")) == "fail"                      # a real marker still outranks the trim mark
+    finally:
+        TM._SWEEP.clear()
