@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 
 DIR = Path(__file__).resolve().with_name("lef_overrides")
-# A row with "external": true keeps its corrected LEF OUT of git, in a content-addressed store <STORE>/<sha256>.lef shipped to
+# A row with "external": true keeps its corrected LEF OUT of git, in a content-addressed store <STORE>/<sha256>/<plan LEF name> shipped to
 # every kit-gen host (ABSTRACT-EXPORT 12-18: exact M4-M6 views are ~10 MB each).  The pinned sha256 + md5 are checked on every
 # use (a mismatch stops the gen); a view absent on this host falls back to the plan view with a loud advisory, never silently,
 # and the kit receipt lists the fallback.
@@ -33,7 +33,7 @@ def strict():
     return os.environ.get("OT_LEF_STRICT", "") not in ("", "0")
 
 
-# The store is populated by write <sha>.lef.partial, sha-check, rename, then chmod a-w (read-only); a use re-hashes the file against
+# The store is populated by write <name>.partial, sha-check, rename, then chmod a-w (read-only); a use re-hashes the file against
 # the pinned sha256 + md5 every time the kit takes it, so a truncated or edited file stops the gen at staging.
 def store_dir():
     return Path(os.environ.get("OT_LEF_VIEW_STORE") or STORE_DEFAULT)
@@ -68,7 +68,7 @@ def select(lef, resolve, log=print):
     if (plan.parent / "landing_evidence").exists():
         raise ValueError(f"LEF override {name}: the view carries hard landing evidence, which proves the signed LEF by hash")
     if row.get("external"):
-        f = store_dir() / (_hex(row, "sha256", 64, name) + ".lef")
+        f = store_dir() / _hex(row, "sha256", 64, name) / name      # same file name as the plan LEF: the kit stages it under resolve(lef).name
         _hex(row, "md5", 32, name); _hex(row, "base_sha256", 64, name)
         if not f.is_file() and strict():
             raise ValueError(f"LEF override {name}: OT_LEF_STRICT=1 and the corrected view {f} is absent on this host")

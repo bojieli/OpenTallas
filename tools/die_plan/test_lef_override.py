@@ -81,6 +81,7 @@ def setup_external(tmp_path, monkeypatch, base="BASE\n", new="NEW\n"):
     d, p = setup(tmp_path, monkeypatch, base, new)
     store = tmp_path / "store"; store.mkdir()
     sha = hashlib.sha256(new.encode()).hexdigest()
+    (store / sha).mkdir()
     (d / "m.lef").unlink()                                   # the corrected view is NOT in the repo dir
     m = json.loads((d / "map.json").read_text()); m["m.lef"]["external"] = True
     (d / "map.json").write_text(json.dumps(m))
@@ -90,13 +91,13 @@ def setup_external(tmp_path, monkeypatch, base="BASE\n", new="NEW\n"):
 
 def test_external_view_applied_from_store(tmp_path, monkeypatch):
     store, sha, p = setup_external(tmp_path, monkeypatch)
-    (store / (sha + ".lef")).write_text("NEW\n")
-    assert L.select(str(p), Path) == str(store / (sha + ".lef")) and not L.FALLBACK
+    (store / sha / "m.lef").write_text("NEW\n")
+    assert L.select(str(p), Path) == str(store / sha / "m.lef") and not L.FALLBACK
 
 
 def test_external_view_sha_mismatch_stops(tmp_path, monkeypatch):
     store, sha, p = setup_external(tmp_path, monkeypatch)
-    (store / (sha + ".lef")).write_text("TAMPERED\n")
+    (store / sha / "m.lef").write_text("TAMPERED\n")
     with pytest.raises(ValueError, match="pinned sha256"):
         L.select(str(p), Path)
 
@@ -135,10 +136,10 @@ def test_external_row_with_non_hex_sha_is_refused(tmp_path, monkeypatch):
 
 def test_external_view_truncated_file_stops(tmp_path, monkeypatch):
     store, sha, p = setup_external(tmp_path, monkeypatch)
-    (store / (sha + ".lef")).write_text("NEW\n"[:2])          # a half-copied store file (right name, short bytes)
+    (store / sha / "m.lef").write_text("NEW\n"[:2])          # a half-copied store file (right name, short bytes)
     with pytest.raises(ValueError, match="pinned sha256"):
         L.select(str(p), Path)
-    (store / (sha + ".lef")).write_text("")                   # and an empty one
+    (store / sha / "m.lef").write_text("")                   # and an empty one
     with pytest.raises(ValueError, match="pinned sha256"):
         L.select(str(p), Path)
 
