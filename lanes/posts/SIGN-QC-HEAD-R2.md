@@ -649,3 +649,27 @@ The freeze case's 10 real markers are all two-net or short/non-net EOL candidate
 1. eol_ripset plan run from a copied file could not import drc_truth. All first plans ended rc 1; now run from the rt copy.
 2. ot-run needs positional paths to exist (a placeholder marks.json is written first).
 - Units hit by these are rerun by a per-host loop (rerun_v3.sh) that reuses their step-A outputs.
+
+## 2026-12-18T16:38Z SIGN-QC-HEAD-R2 [-> COORD] slw_stm_v1 rebuild: live QC plan PROVEN, row written (private overlay), PRE+bind running on epyc14
+
+**(a)+(b) The live QC plan, proven by sha:**
+- **Kit side:** the slw_stm_v1 kit (12-08, QC-PLACE private spec ~/coord/autopilot/private_specs/QC-PLACE/slw_stm_v1__cle34a73c3/spec.json, spec sha 7a8fd5e9fa91; its kit_env_provenance.json "plan") was built from /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205/physical/die_plan/qwen_compute/plan_of_record/plan_roll_qwen_compute_r002t.json. Tree src_sha eb1e73448bd0; kit_rtl mode bind on the 12-06 postbind snapshot. That file's sha256 is **7180415f8a947cf4...** on epyc8, epyc10, epyc13, epyc14 and intel3 (identical).
+- **Counter side:** the hub counter (~/coord/tools/release_tree_plan.py current_plans(), which obs_sync/stage1 reads) names physical/die_plan/qwen_compute/plan_roll_qwen_compute_r002t_por_7180415f8a94.json.gz on main (last touched 5c539a645b2, 12-17). Its decompressed sha256 is **7180415f8a947cf46a5b10ccfb26a3981ef09a0efbf05cd00694fe7b3bd57130**.
+- So the same file sha on both sides, and that is the plan I edited.
+
+**(c) Row, as a PRIVATE PLAN OVERLAY** (the PR path is a new por_<sha> file on main, which is slow):
+- `ot-build plan-overlay` gives epyc14 SIGN-QC-HEAD-R2/stm1_rebuild/plan_rx1/: a real copy of plan_roll_qwen_compute_r002t.json, the rest links to the snapshot.
+- Row STM1-RXSTG sets `partition_types[slw_stm_v1__cle34a73c3].landing_relay_rx_stages = 1` and `landing_relay_rx_pin_plain = true`.
+- A structural diff of the whole document shows exactly those 2 keys changed (apply_rx_row.py asserts it). The new plan sha256 is cd5d84d9bcb5ebad...
+- **RECEIPT NOTE:** this is a private overlay. The counted record must NOT publish before the same row is merged into the live QC plan by PR; otherwise the next regen drops the fix. I will open that PR in parallel and say so in the record.
+
+**PRE -> bind running:** `ot_build.py qwen_compute slw_stm_v1__cle34a73c3 --plan <overlay> --tree <snap r002t_1205> --lane SIGN-QC-HEAD-R2 --goal bind --host epyc14`.
+- Nodes pre/elab/r8/bind/latcheck/bpc are all stale, so all of them run.
+- ot-run unit oth-ubuntu-4061100-1797611266 on epyc14 (die class, 96 GB, rt 8d3a42617f4f). Log: intel2 ~/sqh2/stm1/ot_build_bind.log.
+- **Next, once bind is clean:**
+  - (d) a one-line diff showing the regenerated slw_stm_v1 netlist has the extra u_cland_rstart_rx_p0 flop, plus the kit's plan sha = cd5d84d9...;
+  - yosys eq old+one flop;
+  - face_guard on the new netlist (+ sle_stm_v2 unchanged);
+  - then kit -> route on epyc14.
+
+**Rip jobs:** all running (OK noted). The first verified results will be posted when the D step lands.
