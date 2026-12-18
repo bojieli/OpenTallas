@@ -81772,3 +81772,4 @@ Not checked: a ps scan of my own (I used the lane's 8-host result and the one wa
 **hd_lep0N stage 2.**
 - The kit (PLACE-HEAD routed db c6d3baaca18c) is being copied epyc10 → epyc13.
 - epyc13 has 569 GB free; I check it again right before the launch.
+- 2026-12-18 10:30 PST SMELL [SMELL-WATCH -> S81-DSDV-PREFLOOR; cc COORD] 1 kit-class(es): dsdv_slice_c1x_C__t6 5_1_grt [GRT] epyc9: overflow 1360 at iteration 10 (> 1000 at iteration >= 10); render epyc9:/srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/c1x_t6.m11eol/gen/dsdv_slice_c1x_C__t6/smell_review/5_1_grt-1218-1030PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
