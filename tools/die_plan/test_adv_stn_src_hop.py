@@ -932,10 +932,10 @@ def test_postbind_is_time_capped_and_a_timeout_fails_under_the_gate(tmp_path, mo
     monkeypatch.setattr(S, "findings", lambda *a, **k: _t.sleep(3) or [])
     t0 = _t.time()
     info = S.postbind(_plan(), "p.json", _bind_out(tmp_path))
-    assert _t.time() - t0 < 2.5 and info["verdict"] == "FAIL" and any("timed out after 0.2 s" in e for e in info["errors"])
+    assert _t.time() - t0 < 2.5 and info["verdict"] == "FAIL" and any("TIMED OUT after 0.2 s" in e for e in info["errors"])
     monkeypatch.setenv("OT_ADV_STN_SRC_HOP_POSTBIND", "warn")
     info = S.postbind(_plan(), "p.json", _bind_out(tmp_path / "w"))
-    assert info["verdict"] == "ADVISORY" and not info["errors"] and any("timed out" in x for x in info["lines"])
+    assert info["verdict"] == "ADVISORY" and not info["errors"] and any("TIMED OUT" in x for x in info["lines"])
 
 
 def test_postbind_errors_name_their_type_so_bind_can_refuse_only_that_type(tmp_path, monkeypatch):
@@ -959,3 +959,60 @@ def test_postbind_skip_reasons():
     assert "--strict" in S.postbind_skip(False, False, False)
     assert "already has errors" in S.postbind_skip(True, True, False)
     assert "scoped" in S.postbind_skip(True, False, True) and "NOT checked" in S.postbind_skip(True, False, True)
+
+
+# ----------------------------------------------------------------------------------------------- re-review (#258): S5 / N6 / N8
+def test_declared_ws_reads_a_file_once_and_matches_the_per_name_answer():
+    text = "".join(f"ot_dp_st #(.W({100 + k})) u_a{k} (.d(x));\n" for k in range(50)) + "ot_dp_st #(.R(1)) u_nowidth (.d(x));\nfoo #(.W( 7 )) \\u_esc (.d(y));\n"
+    S._declared_ws.cache_clear()
+    assert S._declared_w(text, "u_a3") == 103 and S._declared_w(text, "u_nowidth") is None and S._declared_w(text, "u_esc") == 7 and S._declared_w(text, "\\u_esc") == 7
+    assert S._declared_ws.cache_info().misses == 1 and S._declared_ws.cache_info().hits >= 3         # ONE pass over the file, then lookups
+
+
+def test_declared_w_runtime_is_linear_in_stations_not_in_stations_times_file():
+    import time as _t
+    S._declared_ws.cache_clear()
+    text = "".join(f"    ot_dp_st #(.W({100 + k % 50})) u_ist_b{k}_0 (.clk(clk), .d({{a[{k}:0], b[3:0]}}), .q(q{k}));\n" for k in range(6000))
+    t0 = _t.time()
+    for k in range(6000):
+        assert S._declared_w(text, f"u_ist_b{k}_0") == 100 + k % 50
+    assert _t.time() - t0 < 2.0                                                                        # a whole-file regex per station is far slower at this size
+
+
+@pytest.mark.parametrize("bad", ["0", "-5", "inf", "nan", "abc", "-inf"])
+def test_invalid_timeout_value_falls_back_with_a_line_naming_env_and_value(tmp_path, monkeypatch, bad):
+    monkeypatch.delenv("OT_ADV_STN_SRC_HOP_POSTBIND", raising=False)
+    monkeypatch.setenv("OT_ADV_STN_SRC_HOP_POSTBIND_TIMEOUT_S", bad)
+    assert S._timeout_s()[0] == 120.0
+    info = S.postbind(_seat_all_at(100.0), "p.json", _bind_out(tmp_path))
+    first = info["lines"][0]
+    assert first.startswith("WARN ") and "OT_ADV_STN_SRC_HOP_POSTBIND_TIMEOUT_S=" + repr(bad) in first and "default 120 s" in first
+    assert info["verdict"] == "PASS" and not info["errors"]                                           # a bad cap value never fails a bind by itself
+
+
+def test_valid_and_unset_timeout_have_no_note(monkeypatch):
+    monkeypatch.delenv("OT_ADV_STN_SRC_HOP_POSTBIND_TIMEOUT_S", raising=False)
+    assert S._timeout_s() == (120.0, None)
+    monkeypatch.setenv("OT_ADV_STN_SRC_HOP_POSTBIND_TIMEOUT_S", "7.5")
+    assert S._timeout_s() == (7.5, None)
+
+
+def test_unwritable_receipt_is_a_bind_error_under_the_gate(tmp_path, monkeypatch):
+    monkeypatch.delenv("OT_ADV_STN_SRC_HOP_POSTBIND", raising=False)
+    bo = _bind_out(tmp_path)
+    os.mkdir(os.path.join(bo, "adv_stn_src_hop.json"))                                                 # a directory where the receipt goes
+    info = S.postbind(_seat_all_at(100.0), "p.json", bo)
+    assert info["verdict"] == "FAIL" and info["receipt"] is None and any(e.startswith("ADV_STN_SRC_HOP receipt not written") for e in info["errors"])
+    monkeypatch.setenv("OT_ADV_STN_SRC_HOP_POSTBIND", "warn")
+    w = S.postbind(_seat_all_at(100.0), "p.json", bo)
+    assert w["verdict"] == "ADVISORY" and not w["errors"] and any("receipt not written" in x for x in w["lines"])
+
+
+def test_bind_types_win_over_a_stale_bind_report_in_a_reused_out(tmp_path, monkeypatch):
+    monkeypatch.delenv("OT_ADV_STN_SRC_HOP_POSTBIND", raising=False)
+    bo = _bind_out(tmp_path)
+    Path(bo, "bind_report.json").write_text(json.dumps({"die": "kv", "types": {TYPE: {"module": "a_module_of_the_previous_bind"}}}))
+    stale = S.postbind(_plan(), "p.json", bo)                                                          # report only: the stale module is not on disk
+    assert any("UNKNOWN" in x and "is missing" in x for x in stale["lines"]) and stale["n_fail"] == 0
+    fresh = S.postbind(_plan(), "p.json", bo, bind_types={TYPE: {"module": "kv3_pv_v6e_part"}})         # this bind's own types: judged
+    assert fresh["verdict"] == "FAIL" and not any("is missing" in x for x in fresh["lines"])

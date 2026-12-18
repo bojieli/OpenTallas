@@ -70,6 +70,7 @@ CASE 2  kv3_pv_v5n (TT -1,582 ps), lane L2776: receiver leg i_vport_E_N_vo_d3_p 
          per-check cap is OT_PLAN_ADVISORY_TIMEOUT_S (120 s), after which the line is 'not checked'.
 """
 import contextvars
+import functools
 import glob
 import json
 import math
@@ -111,13 +112,24 @@ def _norm_ws(expr):
     return re.sub(r"\s+", "", str(expr or ""))
 
 
+_W_INST = re.compile(r"#\s*\(((?:[^()]|\([^()]*\))*)\)\s*\\?([A-Za-z_][\w$]*)\s*\(")      # `#( params ) name (`, one nesting level inside the list
+_W_PARAM = re.compile(r"\.\s*W\s*\(\s*(?:\d+\s*'\s*[sS]?[dD]\s*)?(\d+)\s*\)")                  # .W(768), . W ( 768 ), .W(32'd768), after other parameters
+
+
+@functools.lru_cache(maxsize=16)
+def _declared_ws(text):
+    """{instance name: declared W} of EVERY `ot_dp_st #(...) name (` of a file, read in ONE pass (a whole-file regex per station was 59% of a full KV run)"""
+    out = {}
+    for m in _W_INST.finditer(text):
+        w = _W_PARAM.search(m.group(1))
+        if w and m.group(2) not in out:
+            out[m.group(2)] = int(w.group(1))
+    return out
+
+
 def _declared_w(text, name):
-    """the W of `ot_dp_st #(.W(n)) <name> (`, whitespace-tolerant inside the parentheses (`.W( 768 )` is `.W(768)`); None when not declared"""
-    m = re.search(r"#\s*\(((?:[^()]|\([^()]*\))*)\)\s*" + re.escape(name) + r"\s*\(", text)       # the #( ... ) parameter list, one nesting level
-    if not m:
-        return None
-    w = re.search(r"\.\s*W\s*\(\s*(?:\d+\s*'\s*[sS]?[dD]\s*)?(\d+)\s*\)", m.group(1))           # .W(768), . W ( 768 ), .W(32'd768), after other parameters
-    return int(w.group(1)) if w else None
+    """the W of `ot_dp_st #(.W(n)) <name> (`, whitespace-tolerant (see _W_PARAM); None when not declared.  One cached pass per file."""
+    return _declared_ws(text).get(str(name).lstrip("\\"))
 
 
 def _reach():
@@ -586,10 +598,18 @@ def postbind_skip(strict, has_errors, scoped):
 
 
 def _timeout_s():
+    """-> (seconds, note): the cap from OT_ADV_STN_SRC_HOP_POSTBIND_TIMEOUT_S; a value that is not a finite number > 0 (0, -5, inf, nan, text) falls back
+    to the default 120 s and the note names the env and the value (it is logged as a WARN line)"""
+    raw = os.environ.get(POSTBIND_TIMEOUT_ENV, "")
+    if not raw.strip():
+        return POSTBIND_TIMEOUT_S, None
     try:
-        return float(os.environ.get(POSTBIND_TIMEOUT_ENV, "") or POSTBIND_TIMEOUT_S)
+        v = float(raw)
+        if math.isfinite(v) and v > 0:
+            return v, None
     except ValueError:
-        return POSTBIND_TIMEOUT_S
+        pass
+    return POSTBIND_TIMEOUT_S, f"WARN {CHECK} {POSTBIND_TIMEOUT_ENV}={raw!r} is not a finite number > 0: using the default {POSTBIND_TIMEOUT_S:g} s"
 
 
 def postbind(raw, plan_path, bind_out, bind_types=None):
@@ -599,7 +619,9 @@ def postbind(raw, plan_path, bind_out, bind_types=None):
     Gate ON: every FAIL line (FLAG group, plan-only LEG flag, REACH-MISMATCH, a source beyond its banks, a failed / timed-out / raising run) is returned
     in `errors`, each starting `ADV_STN_SRC_HOP <type>:` where the line names a type, so bind attributes it to that type only.
     UNSEATED / UNKNOWN stay WARN.  The run is capped at OT_ADV_STN_SRC_HOP_POSTBIND_TIMEOUT_S (120 s, as the in-bind PRE): a timeout is a FAIL under
-    the gate.  The gate is a contextvar of this run; the process env is not touched.  Receipt OUT/adv_stn_src_hop.json whatever the mode.
+    the gate (an invalid cap value falls back to 120 s with a logged WARN naming the env and the value).  The gate is a contextvar of this run; the process env is not touched.  Receipt OUT/adv_stn_src_hop.json whatever the mode.
+    CONSEQUENCE: the gate refuses the bind (exit 1, n_errors > 0) of every die, so a flow that needs exit 0 / errors == 0 (kit_wave.py's bind stage without
+    bind_stream_launch; a die prep of `bind --strict && errors == 0`) fails for EVERY item until the plan is repaired or POSTBIND=warn is in that flow's environment.
     -> dict(mode, gate, verdict PASS / FAIL / ADVISORY / OFF, n_fail, n_warn, lines, errors, receipt); never raises."""
     mode = (os.environ.get(POSTBIND_ENV, "") or "gate").strip().lower()
     gate = mode not in ("warn", "off")
@@ -609,7 +631,9 @@ def postbind(raw, plan_path, bind_out, bind_types=None):
     if mode == "off":
         info["lines"] = [f"WARN {CHECK} post-bind check OFF ({POSTBIND_ENV}=off): the source-seat hops of this bind were not checked"]
     else:
-        pre = [f"WARN {CHECK} post-bind gate OPT-OUT ({POSTBIND_ENV}=warn): findings are advisory and this bind is NOT refused for them"] if mode == "warn" else []
+        cap, tnote = _timeout_s()
+        pre = [tnote] if tnote else []
+        pre += [f"WARN {CHECK} post-bind gate OPT-OUT ({POSTBIND_ENV}=warn): findings are advisory and this bind is NOT refused for them"] if mode == "warn" else []
         res = []
         ctx = contextvars.copy_context()
         ctx.run(_GATE_CV.set, gate)
@@ -622,10 +646,9 @@ def postbind(raw, plan_path, bind_out, bind_types=None):
         try:
             th = threading.Thread(target=work, daemon=True, name="adv_stn_src_hop_postbind")
             th.start()
-            cap = _timeout_s()
             th.join(cap)
             if th.is_alive() or not res:
-                lines = [f"{fail} {CHECK} not checked: timed out after {cap:g} s ({POSTBIND_TIMEOUT_ENV} raises the cap)"]
+                lines = [f"{fail} {CHECK} post-bind check TIMED OUT after {cap:g} s, not checked ({POSTBIND_TIMEOUT_ENV} raises the cap)"]
             else:
                 lines = res[0]
         except BaseException as e:  # noqa: BLE001
