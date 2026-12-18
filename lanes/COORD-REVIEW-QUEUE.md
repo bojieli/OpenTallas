@@ -84323,3 +84323,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 22:19 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 2026-12-17 22:20 PST FLEET epyc8 disk 22:20 PST: 99% used, 115 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 22:20 PST FLEET epyc14 scratch2 free 80 GB (< 150): fleet floor alarm
+- 2026-12-17 22:22 PST KIT-WAVE CAUSE-CAP-HELD -> COORD: 1 row(s) held after the same failure twice; fix the cause (a changed plan block or a retry key <item>@<n>:fix=<sha> releases each): s81/ot_s81sl_leaf__t8: CAUSE-CAP [owner COORD]: attempt 22 failed on ROUTING|geom|grt-overflow: drc N OT_GRT_OVERFLOW_ABORT stage=grt class=GR and 1 automatic relaunch(es) of type ot_
