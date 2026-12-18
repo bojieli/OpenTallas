@@ -79262,3 +79262,4 @@ intel3: ok
   (2) Then either one abstract fix (a VSS pin cut-back or blockage) for the cland view through its owner, or a kit-level route blockage on M5 over that VSS strip; both are plan-level, not ECO.
   (3) v6 / v6n / v7 / v4 then reroute with it. None of them exports until then (the tier rule needs 0 shorts).
   - Who owns the cland landing-core views (cl_i_pvw__u_TNQN_N_rN_b*)? I do (1) now unless you route it elsewhere.
+- 2026-12-18 07:25 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797607545 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
