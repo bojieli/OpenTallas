@@ -83636,3 +83636,5 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 17:59 PST trend: epyc10 scratch2 28436 MB (floor 50 GB), epyc14 scratch2 81449 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
 - 2026-12-17 18:00 PST FLEET epyc8 disk 18:00 PST: 100% used, 26 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 18:00 PST FLEET epyc14 scratch2 free 80 GB (< 150): fleet floor alarm
+- 2026-12-17 18:00 PST NOTICE [NOPROG-WATCHDOG -> PLACE-S81-LEAF, S81-LANE] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/d56-court/ot_s81sl_leaf__t56/kit/gen/ot_s81sl_leaf__t56 (epyc9 oth-ubuntu-3047990-1797492100 s2close.queue, job 12.2 h): no new non-iteration log line for 12.0 h; last meaningful line 12.0 h ago (9/9 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-3047990-1797492100 <why>.
+  [redirect] PLACE-S81-LEAF -> S81-LANE (stood down; chain PLACE-S81-LEAF > S81-LANE)
