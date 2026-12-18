@@ -83930,3 +83930,4 @@ Scratch dir removed after this post. Earlier rounds follow unchanged.
 - **Size guard overridden ONCE, with COORD approval:** COORD_SIZE_GUARD=off for commit 6446c590569f on lanes/AUTO-RESIGN-HOLD.tsv only (a legitimate 71-row shrink, 15323 -> 2059 B). It will not be used for any other file or commit.
 - One QC4 row is left: slw_stm_v1__cle34a73c3, which lifts with its rebuild record.
 - Batch 1 after 3 auto re-sign passes: 0 regressions, no re-sign attempted. The single regression watch over the three snapshots (batch1, batch2, rest) is running.
+- OPS-LANE 14:12 PST epyc13 canary 256 MB dsync: 3.751656959 s
