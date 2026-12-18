@@ -11,6 +11,7 @@ signed view kvhg1_views_1116/kv_cland_w259_ns_fce84.lef (sha256 4b25c2cf5300...)
 masters get the same M5 PG form at their real SIZE (their views are not in this checkout)."""
 import copy
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -292,8 +293,11 @@ def test_noop_writes_nothing_and_removes_a_stale_overlay(plan, tmp_path):
             hc["pg_halo_um"] = 1.296
     assert KO.make_overlay(plan, "mid") == (None, NS)
     r = _run("make", _dump(plan, tmp_path / "plan_b.json"), "--type", "mid", "--out", out)
-    assert r.returncode == 0 and "NOOP" in r.stdout and "stale file removed" in r.stdout
+    assert r.returncode == KO.EXIT_NOOP == 3, r.stdout + r.stderr          # distinct from OK: `make && gen.py phys` stops
+    assert "NOOP" in r.stdout and "stale file removed" in r.stdout
     assert not out.exists()
+    r = _run("make", tmp_path / "plan_b.json", "--type", "mid", "--out", out)             # nothing stale: still 3
+    assert r.returncode == 3 and "NOOP" in r.stdout and "stale" not in r.stdout and not out.exists()
 
 
 def test_refusal_removes_a_stale_overlay(plan, tmp_path):
@@ -450,3 +454,107 @@ def test_staging_never_claims_an_existing_path(plan, tmp_path, kind):
     assert KO.main(["make", str(p), "--type", "mid", "--out", str(out)]) == 0
     assert p.read_bytes() == before and old.samefile(p)
     assert json.loads(out.read_bytes())["type"] == "mid"
+
+
+# ---------------------------------------------------------------- review follow-ups (#195)
+def _relative_views(plan, root):
+    """the same views, moved under `root` and named repo-relative (views/M5/<master>.lef), as a plan in a tree names them"""
+    for hc in plan["partition_types"]["mid"]["hard_cores"]:
+        src = Path(hc["lef"])
+        rel = Path("views") / src.parent.name / src.name
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(src.read_text())
+        hc["lef"] = str(rel)
+    return plan
+
+
+def test_default_root_is_write_phys_root():
+    """gen_phys.write_phys: root = Path(rtl_root) if rtl_root else Path(__file__).resolve().parent.parent.parent"""
+    import gen_phys as GP
+    assert KO.default_root() == Path(GP.__file__).resolve().parent.parent.parent == HERE.parent.parent
+    src = Path(GP.__file__).read_text()
+    assert "root = Path(rtl_root) if rtl_root else Path(__file__).resolve().parent.parent.parent" in src
+
+
+def test_root_default_ignores_ot_repo_root_like_the_kit(plan, tmp_path):
+    """views only under OT_REPO_ROOT: the kit (write_phys without --rtl-root) does not find them, so make must refuse;
+    --root (= gen.py phys --rtl-root) finds them, and the root used is printed"""
+    root = tmp_path / "tree"
+    p, out = _dump(_relative_views(plan, root), tmp_path / "plan.json"), tmp_path / "ov.json"
+    env = {**os.environ, "OT_REPO_ROOT": str(root)}
+    r = subprocess.run([sys.executable, "-I", str(TOOL), "make", str(p), "--type", "mid", "--out", str(out)],
+                       capture_output=True, text=True, env=env)
+    _refused(r, "HALO GRID: 5 core(s)")
+    assert not out.exists()
+    r = _run("make", p, "--type", "mid", "--out", out, "--root", root)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "KV_CLAND_PGHALO OK type mid" in r.stdout and r.stdout.rstrip().endswith(f"; view root {root}")
+    r = _run("list", p, "--root", root)
+    assert r.returncode == 0 and f"; view root {root}" in r.stdout
+    assert all("halo-grid ok" in ln for ln in r.stdout.splitlines() if ln.startswith("  "))
+    r = _run("list", p)                                                          # default root: the tool checkout
+    assert f"; view root {HERE.parent.parent}" in r.stdout and "NO-HALO-GRID" in r.stdout
+
+
+def test_make_evaluates_the_overlaid_plan_not_a_simulation(plan, monkeypatch):
+    """the grid check reads what type_overlay.apply_overlay returns: an apply step that dropped the halo must not pass"""
+    real = TO.apply_overlay
+    monkeypatch.setattr(KO.TO, "apply_overlay", lambda raw, ov: (real(raw, ov), copy.deepcopy(raw))[1])
+    with pytest.raises(KO.Refused, match=r"HALO GRID: 5 core\(s\)"):
+        KO.make_overlay(plan, "mid")
+    assert all(w is None for w in KO.halo_grid_status(plan, "mid", NS, 1.296).values())   # `list` simulates: ok
+    assert all(w for w in KO.grid_status(plan, "mid", NS, 1.296).values())                # the base plan has no halo
+
+
+def _phy_plan(plan):
+    """a die PHY domain around cl_i_vport_E_N_vo (type box [691.2, 777.6, 834.192, 834.192]) in both mid instances"""
+    plan["die"]["pg"]["domains"] = [{"name": f"phy_{x:g}", "nets": ["VDDPHY", "VSS"],
+                                     "rect_um": [x + 682.56, 768.96, x + 842.4, 842.4]} for x in (864.0, 1728.0)]
+    return plan
+
+
+def test_phy_domain_core_refused_like_the_kit_excludes_it(plan):
+    import gen_phys as GP
+    import schema as S
+    _phy_plan(plan)
+    doms = GP.phy_pg_domains(S.Plan(plan), "mid")
+    assert {i for d in doms for i in d[4]} == {"u_bound.u_cland_i_vport_E_N_vo"}                # the kit's phy_insts
+    with pytest.raises(KO.Refused, match=r"HALO GRID: 1 core\(s\).*cl_i_vport_E_N_vo: u_bound\.u_cland_i_vport_E_N_vo "
+                                         r"is a PHY-domain macro"):
+        KO.make_overlay(plan, "mid")
+    st = KO.halo_grid_status(plan, "mid", NS, 1.296)
+    assert {i for i, w in st.items() if w} == {"cl_i_vport_E_N_vo"}
+
+
+@pytest.mark.parametrize("bad", ["missing", None, 5, "", ["x"]])
+@pytest.mark.parametrize("row", [0, 6])                                          # an ns core / the join (not edited)
+def test_hard_core_without_string_inst_refused(plan, tmp_path, bad, row):
+    hc = plan["partition_types"]["mid"]["hard_cores"][row]
+    if bad == "missing":
+        del hc["inst"]
+    else:
+        hc["inst"] = bad
+    with pytest.raises(KO.Refused, match=rf"hard_cores\[{row}\] has no non-empty string inst"):
+        KO.make_overlay(plan, "mid")
+    p, out = _dump(plan, tmp_path / "plan.json"), tmp_path / "ov.json"
+    out.write_text("stale")
+    _refused(_run("make", p, "--type", "mid", "--out", out), "has no non-empty string inst")
+    assert not out.exists()
+    _refused(_run("list", p), "has no non-empty string inst")
+
+
+def test_ns_contents_reported_uncovered(plan, tmp_path):
+    ct = plan["partition_types"]["sink"]["contents"]
+    ct += [{"inst": "u_ns_mod", "module": W259, "lef": "views/x.lef"},
+           {"inst": "u_ns_pm", "module": "wrap_t", "physical_master": "kv_cland_w909_ns_e56d0", "lef": "views/y.lef"},
+           {"inst": "u_ns_nolef", "module": W259},
+           {"inst": "u_ew", "module": "kv_cland_w257_ew_69586", "lef": "views/z.lef"}]
+    assert KO.uncovered_contents(plan) == {"sink": [("u_ns_mod", W259), ("u_ns_pm", "kv_cland_w909_ns_e56d0")]}
+    p, out = _dump(plan, tmp_path / "plan.json"), tmp_path / "ov.json"
+    want = "KV_CLAND_PGHALO UNCOVERED-CONTENT sink: 2 contents[] row(s)"
+    r = _run("make", p, "--type", "mid", "--out", out)
+    assert r.returncode == 0 and want in r.stdout and "u_ns_nolef" not in r.stdout and "u_ew" not in r.stdout, r.stdout
+    r = _run("list", p)
+    assert r.returncode == 0 and want in r.stdout
+    del ct[-4:-2]
+    assert "UNCOVERED-CONTENT" not in _run("make", _dump(plan, p), "--type", "mid", "--out", out).stdout
