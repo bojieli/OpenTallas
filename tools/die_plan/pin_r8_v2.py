@@ -8,7 +8,7 @@ usage: pin_r8_v2.py DERIVED PRE OUT EXTRA     (PRE may be .json or .json.gz)
 Importable: apply_pin(derived_table, pre_table, extra) -> pinned table.  land_r8_derive.py calls it from the derive step
 (--pin-pre PRE --pin-extra N) and its check step re-applies it, so a derive that drops the pin fails the check.
 PIN_MARK is written into the table note; land_r8_derive.py check refuses a marked table when --pin-pre is missing."""
-import gzip, json, re, sys, collections
+import gzip, hashlib, json, re, sys, collections
 
 PIN_MARK = "pin_r8_v2.py"
 
@@ -17,7 +17,7 @@ def load(p):
     return json.load(gzip.open(p, "rt") if str(p).endswith(".gz") else open(p))
 
 
-def apply_pin(b, a, extra, log=print):
+def apply_pin(b, a, extra, log=print, pre_sha256=None):
     k = lambda m: (m["sink"], m["sink_port"], str(m["sink_bits"]), re.sub(r"\$\d+", "", m["source"]))
     am = {k(m): m for m in a["members"]}
     c = collections.Counter()
@@ -49,12 +49,13 @@ def apply_pin(b, a, extra, log=print):
                     n += 1
         log(s, "pre_diff", dpre, "derived_diff", dnow, "+", kk, "on", n, "members")
     b["note"] = b.get("note", "") + (f" | DIE-QC-102 {PIN_MARK} extra={extra}: su-lane sink pads pinned (COORD option A); "
-                                     "st_a->ctl lane bundle padded so region-0 r_d/r_v land latest")
+                                     "st_a->ctl lane bundle padded so region-0 r_d/r_v land latest") + \
+        (f" | pre_sha256={pre_sha256}" if pre_sha256 else "")
     log(dict(c))
     return b
 
 
 if __name__ == "__main__":
     der, pre, out, extra = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4])
-    b = apply_pin(load(der), load(pre), extra)
+    b = apply_pin(load(der), load(pre), extra, pre_sha256=hashlib.sha256(open(pre, "rb").read()).hexdigest())
     open(out, "w").write(json.dumps(b, indent=1) + "\n")
