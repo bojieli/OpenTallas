@@ -317,8 +317,13 @@ def drc_fail_line(rows):
 _SWEEP = {}          # odb sha256 -> real marker count of the newest OK SIGNED-DRC-SWEEP2 row of that exact database (R56 C1)
 
 
+CAVEAT_TOKEN = "caveat=UNJUDGED_EOL"     # a sweep row carrying this token (any column after the 4th) is advisory: Lef58EolKeepOut two-net M4-M7 markers have no classifier rule
+_CAVEAT = {}         # odb sha256 -> real-candidate count of an advisory (caveat) row; never in _SWEEP, never DRC proven
+_CONFLICTS = {}      # odb sha256 -> sorted {(file, count)} when two result files give different counts for one database
+
+
 def _sweep_rows(path):
-    """Yield (database SHA, candidate count) from completed sweep rows."""
+    """Yield (database SHA, candidate count, caveated) from completed sweep rows; the caveat is a labelled column, not a file name."""
     try:
         lines = path.read_text().splitlines()
     except OSError:
@@ -326,24 +331,44 @@ def _sweep_rows(path):
     for line in lines:
         c = line.split("\t")
         if len(c) > 3 and re.fullmatch(r"[0-9a-f]{64}", c[1]) and c[2] == "OK" and c[3].isdigit():
-            yield c[1], int(c[3])
+            yield c[1], int(c[3]), CAVEAT_TOKEN in c[4:]
 
 
 def set_sweep(lanes, rows=()):
-    """Bind judged sweeps and advisory FAM evidence separately by full database SHA."""
+    """Bind judged sweeps and advisory (caveated) rows separately by full database SHA; report every sha two files disagree on."""
     ev = Path(lanes) / "evidence"
-    _SWEEP.clear()
+    _SWEEP.clear(); _CAVEAT.clear(); _CONFLICTS.clear()
+    seen = {}
     # Prefer the main result files over the mirror if both contain a SHA.
-    for name in ("SIGNED-DRC-SWEEP2/results-s81-other-lane.tsv", "SIGNED-DRC-SWEEP2/results.tsv", "S81-DRC-SWEEP-RESULTS.tsv"):
-        _SWEEP.update(_sweep_rows(ev / name))
-    # FAM has not adjudicated two-net Lef58EolKeepOut markers on M4-M7.
-    # Even a zero here cannot establish a DRC verdict or replace a judged row.
-    fam = dict(_sweep_rows(ev / "S81-FAM-RECORD-DRC-RESULTS.tsv"))
+    for name in ("SIGNED-DRC-SWEEP2/results-s81-other-lane.tsv", "SIGNED-DRC-SWEEP2/results.tsv", "S81-DRC-SWEEP-RESULTS.tsv", "S81-FAM-RECORD-DRC-RESULTS.tsv"):
+        for sha, n, cav in _sweep_rows(ev / name):
+            # FAM has not adjudicated two-net Lef58EolKeepOut markers on M4-M7: that file is advisory whatever its rows say
+            if cav or name == "S81-FAM-RECORD-DRC-RESULTS.tsv":
+                _CAVEAT[sha] = n
+            else:
+                _SWEEP[sha] = n
+            seen.setdefault(sha, {})[name] = n
+    for sha, by in seen.items():
+        if len(set(by.values())) > 1:
+            _CONFLICTS[sha] = sorted(by.items())
+    if _CONFLICTS:
+        print("TALLY WARNING: %d database sha(s) have different sweep counts in two result files (the later file wins): %s" % (
+            len(_CONFLICTS), "; ".join("%s %s" % (k[:12], v) for k, v in sorted(_CONFLICTS.items()))), file=sys.stderr)
     for row in rows:
-        count = fam.get(row.get("odb_sha256"))
+        count = _CAVEAT.get(row.get("odb_sha256"))
         row["fam_drc"] = ("UNJUDGED candidates=%d (Lef58EolKeepOut M4-M7)" % count
                           if count is not None and row.get("stage1") == "yes" else "")
     return len(_SWEEP)
+
+
+def sweep_conflict_line():
+    return "SWEEP CONFLICTS (EXTRACTED): %d database sha(s) with different counts in two result files%s" % (
+        len(_CONFLICTS), "".join("; %s %s" % (k[:12], v) for k, v in sorted(_CONFLICTS.items())))
+
+
+def router_bound(r):
+    """the counted router DRC 0 is bound to this database: a recorded router count of 0 (drc_router) or a PASS database check (db_verified)"""
+    return (r.get("drc_router") or "") in ("0", "0.0") or (r.get("db_verified") or "") == "PASS"
 
 
 def drc_state(r):
@@ -352,6 +377,8 @@ def drc_state(r):
     real = _SWEEP.get(r.get("odb_sha256") or "")
     if "DRC FAIL:" in (r.get("die_obligation") or "") or (real or 0) > 0:
         return "fail"
+    if real == 0 and not router_bound(r):
+        return "unknown"            # real 0 alone is not proof: the router DRC must be bound to this database too (count_rule)
     return "proven" if real == 0 else "unknown"
 
 

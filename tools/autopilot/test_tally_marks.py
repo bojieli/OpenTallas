@@ -12,7 +12,7 @@ A, B = "a" * 64, "b" * 64
 
 
 def row(unit, die="QC", stage1="yes", basis="EVIDENCE", **kw):
-    return dict(dict(die=die, unit=unit, stage1=stage1, basis=basis, signed="no", record="", odb_sha256=""), **kw)
+    return dict(dict(die=die, unit=unit, stage1=stage1, basis=basis, signed="no", record="", odb_sha256="", drc_router="0.0"), **kw)
 
 
 def lanes_dir(tmp_path, **files):
@@ -342,7 +342,7 @@ def test_drc_fail_signed_units_are_counted_apart():
 def test_three_number_table_per_die_and_drc_three_way():
     sha = lambda c: c * 64
     M._SWEEP.clear(); M._SWEEP.update({sha("a"): 0, sha("b"): 3})
-    base = dict(stage1="yes", signed="no", die_obligation="", odb_sha256="")
+    base = dict(stage1="yes", signed="no", die_obligation="", odb_sha256="", drc_router="0.0")
     rows = [dict(base, die="QC", signed="yes", odb_sha256=sha("a")), dict(base, die="QC", signed="yes", die_obligation="DRC FAIL: 2 real markers", odb_sha256=sha("a")),
             dict(base, die="QC", signed="yes", odb_sha256=sha("b")), dict(base, die="QC", signed="yes", odb_sha256=sha("c")),
             dict(base, die="KV"), dict(base, die="S81", signed="yes"), dict(base, die="HBM", signed="yes")]
@@ -369,7 +369,7 @@ def test_provisional_waiver_line_lists_only_coord_provisional_rows(tmp_path):
 def test_one_drc_fail_set_and_db_gone_and_headline_counts():
     sha = lambda c: c * 64
     M._SWEEP.clear(); M._SWEEP.update({sha("a"): 0, sha("b"): 3}); M._GONE.clear(); M._GONE.add("u_gone")
-    base = dict(stage1="yes", signed="yes", die_obligation="", odb_sha256="")
+    base = dict(stage1="yes", signed="yes", die_obligation="", odb_sha256="", drc_router="0.0")
     rows = [dict(base, die="QC", unit="q1", odb_sha256=sha("a")), dict(base, die="QC", unit="q2", odb_sha256=sha("b")),
             dict(base, die="S81", unit="u_gone", odb_sha256=sha("c")), dict(base, die="S81", unit="s2", die_obligation="DIE-PAD-HITS 5 pg")]
     assert M.drc_counts(rows) == (1, 2, 1)
@@ -530,3 +530,26 @@ def test_an_old_stack_unit_is_not_marked_twice_by_the_grt_layer_mark(tmp_path):
     _grt_file(tmp_path, ("KV", "kv3_x", G1, "GRT-LAYER-MISMATCH", "M11", "M9", "/k", "yes"))
     r = M.apply([row("x", die="KV", odb_sha256=G1)], tmp_path)[0]
     assert r["old_stack"] == "yes" and r["grt_layer"] == ""
+
+
+def test_caveat_column_conflict_and_unbound_router_are_not_proven(tmp_path):      # FAM-RECORD-DRC 12-18 (COORD)
+    ev = tmp_path / "evidence"; (ev / "SIGNED-DRC-SWEEP2").mkdir(parents=True)
+    a, b, c = "a" * 64, "b" * 64, "c" * 64
+    (ev / "SIGNED-DRC-SWEEP2" / "results.tsv").write_text(f"u1\t{a}\tOK\t0\t5\t.\t1\t64\tfinal\tcaveat=UNJUDGED_EOL\nu2\t{b}\tOK\t0\t5\nu3\t{c}\tOK\t0\t5\n")
+    (ev / "S81-DRC-SWEEP-RESULTS.tsv").write_text(f"u3\t{c}\tOK\t2\t9\n")
+    rows = [row("x1", odb_sha256=a, signed="yes"), row("x2", odb_sha256=b, signed="yes", drc_router=""), row("x3", odb_sha256=b, signed="yes", drc_router="", db_verified="PASS")]
+    M.set_sweep(tmp_path, rows)
+    assert a not in M._SWEEP and M._CAVEAT[a] == 0 and rows[0]["fam_drc"] and M.drc_state(rows[0]) == "unknown"     # labelled caveat column, any file
+    assert M.drc_state(rows[1]) == "unknown" and M.drc_state(rows[2]) == "proven"                                    # router not bound -> not proven
+    assert list(M._CONFLICTS) == [c] and "SWEEP CONFLICTS (EXTRACTED): 1" in M.sweep_conflict_line()
+    M._SWEEP.clear(); M._CAVEAT.clear(); M._CONFLICTS.clear()
+
+
+def test_conflict_and_caveat_reach_the_published_files(tmp_path):
+    from test_stage1_tally import _publish, item
+    sha = "6" * 64
+    ev = tmp_path / "lanes/evidence"; (ev / "SIGNED-DRC-SWEEP2").mkdir(parents=True)
+    (ev / "SIGNED-DRC-SWEEP2" / "results.tsv").write_text(f"a\t{sha}\tOK\t0\n")
+    (ev / "S81-DRC-SWEEP-RESULTS.tsv").write_text(f"a\t{sha}\tOK\t3\n")
+    rows, lanes = _publish(tmp_path, [item("a", odb_sha256=sha)])
+    assert "SWEEP CONFLICTS (EXTRACTED): 1" in (lanes / "PUBLISHED-COUNT.txt").read_text()

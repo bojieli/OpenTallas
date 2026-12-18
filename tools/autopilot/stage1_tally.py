@@ -748,6 +748,8 @@ def _label_extra(rows, unscanned):
     fam = sum(bool(r.get("fam_drc")) for r in act)
     if fam:
         out.append("FAM-RECORD-DRC UNJUDGED on %d routed units. The fam_drc column reports candidates pending Lef58EolKeepOut review. Only independent evidence determines DRC status." % fam)
+    if tally_marks._CONFLICTS:
+        out.append(tally_marks.sweep_conflict_line())
     if unscanned:
         out.append("UNSCANNED %s (ESTIMATE of their short state): counted on record evidence (basis EVIDENCE), block-pin short scan not run; no count change" % unscanned)
     return "\n".join(out)
