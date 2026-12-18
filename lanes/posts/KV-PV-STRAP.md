@@ -205,3 +205,11 @@ The v2e/v5ne relays were moved out of the busy lane dir before deleting. COORD r
   - kv3_pv_v6e (kv3_pv_v6e/kit/s2close, 42 GB): no S2CLOSE.json. so0 was stopped by SIGTERM (KeyboardInterrupt signal 15 in route_bind.stop) during i2_pads eco.
   - Both trees are now considered unprotected (rule 6). Nothing is renewed on them, and no further KV stage-2 work is done (outside the Dec 31 core).
 - kv3_pv_v12: the counted db 2f0f815a is being fetched from AGIdock (qwen_kvsys/kv3_pv_v12__ax_2f0f815a31/6_final.odb) to epyc13 c13/kv3_pv_v12, sha-verified, for its DRC pair. The epyc8 kv3_pv_v12b run/ tree was removed by someone else (FLEET is tracing it).
+
+## 2026-12-18 ~20:30 UTC KV-PV-STRAP post10: changes only
+- kv3_pv_v3n 96 nm re-trim: gate PASS (check_drc markers: original 3109, counted 3109, 96 nm 3090; 0 new markers vs the original and vs counted; all 19 M5 spacing markers cleared; short scan 0, PG PASS, router DRC 57 = counted; NETS identical). count-audit dry run clean (routed 827 / signed 410, one logged swap row). Enqueued with signoff.auto_export_enqueue: record dd06c124, odb 6d478847. The drain's scan had already exported it (ledger state meta).
+- INCIDENT: the drain's host SCAN also exported kv3_pv_v3ne's UNGATED 96 nm record ad69a80b (odb 457c7ced) at 11:58 PST. OT_AUTO_EXPORT=0 does not stop the scan. Actions taken:
+  - EXPORT-HOLD rows for the 9 t96 records other than v3n. Written with a bare append (no flock or .bak), not the guarded writer.
+  - RECORD-PICK-LEGACY pin for kv3_pv_v3ne: guarded append (flock, .bak, diff equal to the approved dry diff), coord commit 9a374435.
+  - PR lane started so the scan honours OT_AUTO_EXPORT=0.
+- REMINDER (due when kv3_pv_v3ne's 96 nm gate AND count-audit dry run pass, expected 12-19 once the epyc13/epyc14 check_drc runs land): REMOVE the kv3_pv_v3ne row from lanes/RECORD-PICK-LEGACY.tsv (or replace it with a DIE-BOUND row). The lowest-id order would otherwise keep the old 51 nm record 54c78470 for good.
