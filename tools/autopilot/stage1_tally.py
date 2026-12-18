@@ -956,6 +956,16 @@ def write(items, cache_path, coord, stamp=None):
         return rows
 
 
+PIN_SCAN_REASONS = ("no pin-pair scan of this database", "scanner version changed: re-scan pending",
+                    "scanner version changed: re-scan pending (no version recorded)")      # = routed_tier.NO_PIN_PAIR* (a test pins it)
+
+
+def pin_scan_wanted(items):
+    """-> sorted [(die, element, db sha256)] of the current-plan exports dropped for want of a pins-only scan (PIN-SCAN-WANTED.tsv)"""
+    return sorted({(c.get("die") or "", c.get("element") or "", c.get("odb_sha256") or "") for c in items
+                   if c.get("reason") in PIN_SCAN_REASONS and c.get("plan", "current") == "current"})
+
+
 def _write_locked(items, cache_path, coord, stamp=None):
     stamp = stamp or time.strftime("%Y-%m-%d %H:%M")
     lanes = hub_coord.lanes(coord)
@@ -1016,8 +1026,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
     _put(pp, tally_marks.marks_progress(pp.read_text() if pp.exists() else "", mcnt, stamp, tally_marks.marks_jobs(lanes)))
     _put(lanes / "STAGE1-EVIDENCE-SCANS.tsv", evidence_scan_text(rows, lanes, stamp))
     _put(lanes / "SIGNED-DAILY.tsv", daily_signed(lanes))
-    wanted = sorted({(c.get("die") or "", c.get("element") or "", c.get("odb_sha256") or "") for c in items
-                     if c.get("reason") in ("no pin-pair scan of this database", "scanner version changed: re-scan pending", "scanner version changed: re-scan pending (no version recorded)") and c.get("plan", "current") == "current"})
+    wanted = pin_scan_wanted(items)
     _put(lanes / "PIN-SCAN-WANTED.tsv", "# %s exports not taken in until a pins-only scan of the database is in the sweep results: die element db_sha256\n" % stamp
          + "".join("\t".join(w) + "\n" for w in wanted))
     unread = sorted({(c.get("die") or "", c.get("element") or "", c.get("odb_sha256") or "") for c in items
