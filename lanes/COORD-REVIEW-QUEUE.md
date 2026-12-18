@@ -84482,3 +84482,30 @@ intel3: ok
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-18 15:45 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 9 flagged of 112 containers {'NO-PROGRESS': 5, 'GRT-LABEL': 4, 'YOUNG': 56, 'NO-DATA': 17, 'KEEP': 16, 'PROGRESS': 14}; full table lanes/NOPROG-TABLE.md; flagged: epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp [NO-PROGRESS: no new non-iteration log line for 20.2 h] REPORT-ONLY: lane-own kit (S; epyc10 svc_lo_dsdv_svc_rs__t3 4_1_cts [NO-PROGRESS: no new non-iteration log line for 20.0 h] REPORT-ONLY: lane-own kit (S; epyc7 kv3_pv_v6 5_2_route [NO-PROGRESS: drt_violations best 3162 vs 1499 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (K; epyc7 svc_lo_dsdv_svc_rs__t3 3_5_place_dp [NO-PROGRESS: no new non-iteration log line for 20.2 h] REPORT-ONLY: lane-own kit (S; intel3 sle_st_a_v2 5_2_route [NO-PROGRESS: drt_violations best 2830 vs 2220 before window: < 2 % in 7.5] REPORTED (cancel next pass); epyc14 dsdv_slice_c1x_C__t3 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 34258 at round 10 > 1000] ; epyc7 kv3_hub_Wi 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 1010 at round 10 > 1000] ; epyc8 dsdv_slice_lepe_nh_mus_C__t1 5_1_grt [GRT-LABEL: DESIGN-FAIL: GRT-0273 (clock NDR dropped under congestion)] ; epyc9 dsdv_slice_c1x_C__t6 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 1360 at round 10 > 1000] 
 - 2026-12-18 15:47 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] kvt2-flat-1212[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_kv_leaf__t2  export MAX_ROUTING_LAYER = M8 ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st41-kvdie[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_leaf__t41   ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st47-court[3_5_place_dp.log  PSL_GRT_FINAL  ] LIVE
+### 12-18 COORD STANDING RULING (M11 regens) + iq_C__t1 resumed (intel2)
+- **Ruling, recorded:** the owner's gate is the TOTAL <= 999. The concentration refusal (GRT-0116) is advisory for M11 units.
+  - A unit with a final total <= 999 resumes with OT_GRT_RESID_BINS = the smallest N <= 12 for which the top-N share >= 60%; record N and the shares in the label. If no N <= 12 reaches 60%, ask COORD.
+  - Safety net: DRT iteration-10 violations <= 3,000, else cancel the route by exact id and report.
+- **iq_C__t1:** resumed on intel2 as oth-ubuntu-1220611-1797637558, goal route.
+  - Kit: sha-verified copy, 617 files, manifest 05f8ecc8eef941d4.
+  - config.mk +1 `export OT_GRT_RESID_BINS = 8  # COORD 12-18: blanket views, M11, GRT 770, residual concentration widened to 8 bins (smallest N=6 at 60.4%; top-8 69.0%)`. COORD named 8 explicitly for iq; the smallest N under the standing rule would be 6.
+  - kit_resume.py already had the stage-local stripping (f34a59be0a13, no refresh). kit_resume start=grt before and after.
+  - Guard OK: 4_cts.odb 8384a196b7370f7e unchanged at 120 s.
+- **DRT iteration-10 watch:** armed for t9 (intel2), iq (intel2) and t1_m11 (epyc13).
+- 2026-12-18 15:48 PST INTEL3-SWEEP-NOTICE 2026-12-18 23:48Z (FLEET-FIX, COORD R83, rule 6). intel3 scratch2 is 153 GB (95%) free. Read-only dry pass of the rt/current ot-sweep: 29 316.801 GB, none held by a running process or container at scan time (about 3 h old: the apply re-checks each entry right before deleting). They go at 00:18Z unless the owner claims the exact path here or by message to FLEET-FIX. Sizes in GB, under /srv/opentallas-scratch*/claude/.
+  T56-S2CLOSE-MOVE-1217: PLACE-S81-LEAF 138.9
+  SIGN-QC-HEAD-R2: rip 25.3, gate_freeze_1fb793e8 3.7
+  CODEX-VISUAL-1212: dec16-kvh 17.5, hgi-reset-1217 7.8
+  S81-SVC-OWNER: v1 14.1, m9_w__t1 8.6
+  SIGNED-DRC-SWEEP2: kv3_hg_v1p6 6.2, kv3_hg_v1p3__r8c662a835 6.1, kv3_hg_v1__r889141819 6.1
+  S81-DSDV-REVIVE: spread1217_iq 6.6, clearWest1217 5.1, resetRows1217 4.9
+  QC-DRC-REPAIR2: slw_hc3__cld86a7ad4__pv6c2c33ed 5.3, slw_st_a_v1__clfc5867a6__pvf82a6c28 4.0, cbn_q01__cld9ff4c40 3.7, qfd_tile_nl_a0c 2.0, coll_ft__cl78c7b300 1.5
+  QC-DRC-CENSUS: preserve 12.2
+  HEAD-DRC-REPAIR: hd_st_n3_turn 8.9, hd_host_e 2.5
+  SIGN-QC-HEAD: cbf-q01-f3f45-selected-1210 3.8, cbf-q01-native-ff-grt-1210 3.2
+  S81-SVC-HI-STACK: bind_G 6.2, bind_L 0.1
+  HEAD-DRC-C: takeover1217 4.6
+  CODEX-DIE-1216: s81 2.9
+  KV-PV-REBUILD: c5_v12_p9m9 2.8
+  HEAD-DRC-A: takeover1217 2.0
+  Silence from a lane with no live agent means unclaimed. Push irreproducible small evidence (< 1 GB) to AGIdock first (-i ~/.ssh/agidock_ot -o IdentitiesOnly=yes, from intel2).

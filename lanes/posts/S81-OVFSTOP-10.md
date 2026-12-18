@@ -2122,3 +2122,14 @@ My own pairs, checked (EXTRACTED):
   - The total is under the 999 cap. The refusal is concentration: congestion-10 report total 991 in **42 bins**, top-3 share 44.2% < 60%; top-8 69.0%, top-20 94.1%.
 - **Same case as the t9 arm.** It would pass with OT_GRT_RESID_BINS=8 (top-8 69% >= 60%), the knob COORD authorised for t9.
 - **Not resumed without COORD's word:** this regen carries blanket views; the stage-1 kit_resume needs the same tool-copy refresh. Asking COORD.
+
+### 12-18 COORD STANDING RULING (M11 regens) + iq_C__t1 resumed (intel2)
+- **Ruling, recorded:** the owner's gate is the TOTAL <= 999. The concentration refusal (GRT-0116) is advisory for M11 units.
+  - A unit with a final total <= 999 resumes with OT_GRT_RESID_BINS = the smallest N <= 12 for which the top-N share >= 60%; record N and the shares in the label. If no N <= 12 reaches 60%, ask COORD.
+  - Safety net: DRT iteration-10 violations <= 3,000, else cancel the route by exact id and report.
+- **iq_C__t1:** resumed on intel2 as oth-ubuntu-1220611-1797637558, goal route.
+  - Kit: sha-verified copy, 617 files, manifest 05f8ecc8eef941d4.
+  - config.mk +1 `export OT_GRT_RESID_BINS = 8  # COORD 12-18: blanket views, M11, GRT 770, residual concentration widened to 8 bins (smallest N=6 at 60.4%; top-8 69.0%)`. COORD named 8 explicitly for iq; the smallest N under the standing rule would be 6.
+  - kit_resume.py already had the stage-local stripping (f34a59be0a13, no refresh). kit_resume start=grt before and after.
+  - Guard OK: 4_cts.odb 8384a196b7370f7e unchanged at 120 s.
+- **DRT iteration-10 watch:** armed for t9 (intel2), iq (intel2) and t1_m11 (epyc13).
