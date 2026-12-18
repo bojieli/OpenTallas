@@ -81698,3 +81698,41 @@ Note on the first one: the text carries a "live obligation" (parent held after t
 - Posts since 12-15 naming the units: COORD, DIE-QC, OPS-LANE, MILESTONES, SIGN-QC-HEAD-R2 and others (grep): the only substantive recent line for cbf_q00_s2 is OPS-LANE 12-17 05:03 about retired E14 / `G8cap cbf_q00_s2` fillcell ODB replicas (disk accounting, not a live build); CODEX-VISUAL-REVIEW 12-12 compared private cbf_q00_s2 trials A/B (finished). No post since 12-15 reports a build of cbx_q10__cl94a12200_h, cbf_q01_s2 or cbn_q00__cldbcda913; no post under the name QC-PLACE after 12-13.
 Not checked: a ps scan of my own (I used the lane's 8-host result and the one watcher process I could see on intel2); the spec files under autopilot/private_specs for cbf_q01_s2 / cbn_q00 (no spec dir names them).
 - 2026-12-18 10:28 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-17T18:09:03-08:00; HEAD: to-run 27, done 29, real 0 13, real>0 11 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 5; QC: to-run 164, done 170, real 0 45, real>0 101 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555', 'sle_su_l1__cl5ea486db', 'slw_su_l0__cl1e5219ea', 'slw_su_l1__clcc9d0155', 'slw_hc1__cl68f9248e__cle683a076', 'slw_su_l1__cla2a78701', 'sle_su_l1__clc6d66f5b', 'sle_stm_v2__cl55be2264', 'sle_ctl__cla4f6f12f', 'sle_fw_v2__cl6740750e', 'slw_fw_v1__clf51c11d8__cl592e3d37', 'slw_su_c__cl92142dac', 'slw_su_c__cl19bb38ef', 'sle_fw_v2__cl69f5e854'], failed 24
+- 2026-12-18 10:29 PST EPYC10-SWEEP-NOTICE (FLEET-FIX, COORD 12-18): epyc10 is at ~58 GB free. At 18:59Z (30 min window from 18:29Z) ONE ot-sweep pass runs on epyc10 with rt/current (owner rule 6: only a running process / container / live stage-2 holder protects; no marker, no age, no lease). These 31 entries (383 GB) are what a DRY pass listed. Claim an entry by replying to FLEET-FIX / COORD with its path (unexported work, unposted results) and it is excluded. The 4 KV-PV-REBUILD c5_*_cdx17* dirs are excluded in any case (they read live after the dry pass; holder not found):
+  31 entries, 383 GB
+  85.8 GB CODEX-VISUAL-1212/dec16-kvh
+  67.2 GB S81-OVFSTOP-10/codex1217
+  32.7 GB S81-SVC-OWNER/hi1217
+  15.5 GB S81-SVC-OWNER/v1
+  14.5 GB QC-DRC-REPAIR2/eol1217
+  13.8 GB KV-SIGNOFF-LANE/kv3_pc_v1__cl4ea58a5c__r8afe1e027
+  12.4 GB DIE-QC-R2/pghigh17
+  12.4 GB S81-LEAF-OVF/dec17_s2_retry
+  11.8 GB KV-SIGNOFF-LANE/kv3_pc_v1__cl4ea58a5c__r84d0332e1
+  8.3 GB CODEX-VISUAL-1212/retained
+  7.9 GB S81-DSDV-CHANLARGE/nativeRows1217
+  7.8 GB LEC-R3/s81_head
+  6.3 GB S81-SVC-OWNER/m9_t6
+  6.3 GB LEC-AUTOFILL/q9
+  6.2 GB S81-SVC-OWNER/m9_t1
+  6.2 GB KV-PV-STRAP/codex_v5n_96
+  6.2 GB KV-PV-STRAP/kv3_pv_v5n
+  5.9 GB S81-DSDV-CHANLARGE/spread1217_lepw_mu
+  5.7 GB S81-SVC-OWNER/whatif_t5att_m4
+  5.5 GB S81-DSDV-CHANLARGE/xrEast1217
+  4.8 GB KV-PV-REBUILD/c5_v3_cdx17em9
+  4.7 GB KV-PV-REBUILD/c5_v2ne_cdx17em9
+  4.6 GB S81-DSDV-CHANLARGE/inputRows1217_mu
+  4.5 GB KV-PV-REBUILD/c5_v4n_cdx17cm9
+  4.4 GB S81-DSDV-CHANLARGE/xrEastRows1217
+  4.3 GB KV-PV-REBUILD/c5_v4ne_cdx17cm9
+  4.2 GB /srv/opentallas-scratch3/claude/KV-HG-V3/p13_pair_1217
+  4.2 GB auto-resign/tools
+  3.3 GB S81-OVFSTOP-10/pvso_t2_m9_1217codex
+  2.9 GB LEC-R3/r4
+  2.8 GB S81-SVC-OWNER/point_1217
+- 2026-12-18 10:29 PST NEEDS-LANE [UNCLASSIFIED -> QC-INT-R3] qwen_compute/sle_su_l0__cl086d85ba@1: unclassified failure @stack13_ceiling (see log): LAUNCH-REFUSED (routing ceiling): stack13: OT_CONS_KIT=1 caps signals at M7 asks for a routing ceiling below M9; the default routing stack is M1-M9 and | no rule names this error; classify it (kit_wave.py classify-fail --die qwen_compute --item sle_su_l0__cl086d85ba --class ...) or fix the check to print OT_CLASS:
+- 2026-12-18 10:29 PST NEEDS-LANE [UNCLASSIFIED -> QC-INT-R3] qwen_compute/sle_su_l0__cl7a55c676@1: unclassified failure @stack13_ceiling (see log): LAUNCH-REFUSED (routing ceiling): stack13: OT_CONS_KIT=1 caps signals at M7 asks for a routing ceiling below M9; the default routing stack is M1-M9 and | no rule names this error; classify it (kit_wave.py classify-fail --die qwen_compute --item sle_su_l0__cl7a55c676 --class ...) or fix the check to print OT_CLASS:
+- 2026-12-18 10:29 PST NEEDS-LANE [UNCLASSIFIED -> QC-INT-R3] qwen_compute/slw_su_l0__cl1a1c1f8f@1: unclassified failure @stack13_ceiling (see log): LAUNCH-REFUSED (routing ceiling): stack13: OT_CONS_KIT=1 caps signals at M6 asks for a routing ceiling below M9; the default routing stack is M1-M9 and | no rule names this error; classify it (kit_wave.py classify-fail --die qwen_compute --item slw_su_l0__cl1a1c1f8f --class ...) or fix the check to print OT_CLASS:
+- 2026-12-18 10:29 PST NEEDS-LANE [UNCLASSIFIED -> QC-INT-R3] qwen_compute/slw_su_l0__cl1e5219ea@1: unclassified failure @stack13_ceiling (see log): LAUNCH-REFUSED (routing ceiling): stack13: OT_CONS_KIT=1 caps signals at M6 asks for a routing ceiling below M9; the default routing stack is M1-M9 and | no rule names this error; classify it (kit_wave.py classify-fail --die qwen_compute --item slw_su_l0__cl1e5219ea --class ...) or fix the check to print OT_CLASS:
+- 2026-12-18 10:29 PST NEEDS-LANE [UNCLASSIFIED -> QC-INT-R3] qwen_compute/slw_su_l0__cl76fb247e@1: unclassified failure @stack13_ceiling (see log): LAUNCH-REFUSED (routing ceiling): stack13: OT_CONS_KIT=1 caps signals at M7 asks for a routing ceiling below M9; the default routing stack is M1-M9 and | no rule names this error; classify it (kit_wave.py classify-fail --die qwen_compute --item slw_su_l0__cl76fb247e --class ...) or fix the check to print OT_CLASS:

@@ -5438,3 +5438,36 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   epyc14 | 406 / 1007 | 2545 | 87.30 / 96 | ? / ? | -
   intel3 | 433 / 1007 | 233 | 77.49 / 112 | ? / ? | -
   intel2 | 843 / 1007 | 328 | 16.57 / 112 | ? / ? | -
+- 2026-12-18 10:29 PST EPYC10-SWEEP-NOTICE (FLEET-FIX, COORD 12-18): epyc10 is at ~58 GB free. At 18:59Z (30 min window from 18:29Z) ONE ot-sweep pass runs on epyc10 with rt/current (owner rule 6: only a running process / container / live stage-2 holder protects; no marker, no age, no lease). These 31 entries (383 GB) are what a DRY pass listed. Claim an entry by replying to FLEET-FIX / COORD with its path (unexported work, unposted results) and it is excluded. The 4 KV-PV-REBUILD c5_*_cdx17* dirs are excluded in any case (they read live after the dry pass; holder not found):
+  31 entries, 383 GB
+  85.8 GB CODEX-VISUAL-1212/dec16-kvh
+  67.2 GB S81-OVFSTOP-10/codex1217
+  32.7 GB S81-SVC-OWNER/hi1217
+  15.5 GB S81-SVC-OWNER/v1
+  14.5 GB QC-DRC-REPAIR2/eol1217
+  13.8 GB KV-SIGNOFF-LANE/kv3_pc_v1__cl4ea58a5c__r8afe1e027
+  12.4 GB DIE-QC-R2/pghigh17
+  12.4 GB S81-LEAF-OVF/dec17_s2_retry
+  11.8 GB KV-SIGNOFF-LANE/kv3_pc_v1__cl4ea58a5c__r84d0332e1
+  8.3 GB CODEX-VISUAL-1212/retained
+  7.9 GB S81-DSDV-CHANLARGE/nativeRows1217
+  7.8 GB LEC-R3/s81_head
+  6.3 GB S81-SVC-OWNER/m9_t6
+  6.3 GB LEC-AUTOFILL/q9
+  6.2 GB S81-SVC-OWNER/m9_t1
+  6.2 GB KV-PV-STRAP/codex_v5n_96
+  6.2 GB KV-PV-STRAP/kv3_pv_v5n
+  5.9 GB S81-DSDV-CHANLARGE/spread1217_lepw_mu
+  5.7 GB S81-SVC-OWNER/whatif_t5att_m4
+  5.5 GB S81-DSDV-CHANLARGE/xrEast1217
+  4.8 GB KV-PV-REBUILD/c5_v3_cdx17em9
+  4.7 GB KV-PV-REBUILD/c5_v2ne_cdx17em9
+  4.6 GB S81-DSDV-CHANLARGE/inputRows1217_mu
+  4.5 GB KV-PV-REBUILD/c5_v4n_cdx17cm9
+  4.4 GB S81-DSDV-CHANLARGE/xrEastRows1217
+  4.3 GB KV-PV-REBUILD/c5_v4ne_cdx17cm9
+  4.2 GB /srv/opentallas-scratch3/claude/KV-HG-V3/p13_pair_1217
+  4.2 GB auto-resign/tools
+  3.3 GB S81-OVFSTOP-10/pvso_t2_m9_1217codex
+  2.9 GB LEC-R3/r4
+  2.8 GB S81-SVC-OWNER/point_1217
