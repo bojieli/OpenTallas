@@ -86,11 +86,31 @@ def test_write_appends_only_and_verifies(env):
     assert len(got) == 1 and got[0]["sdc_sha256"] == env.sha and got[0]["date"] == "2026-12-18"       # the sign-off reader sees it
 
 
-def test_write_adds_newline_when_ledger_lacks_one(env):
+def test_ledger_without_final_newline_refused(env):
     env.led.write_bytes(env.led.read_bytes().rstrip(b"\n"))
-    before = env.led.read_bytes()
-    put(env, [row(env)], write=True)
-    assert env.led.read_bytes() == before + b"\n" + (row(env) + "\n").encode()
+    assert "newline" in refused(env, [row(env)], write=True)
+
+
+def test_crlf_ledger_refused(env):
+    env.led.write_bytes(env.led.read_bytes().replace(b"\n", b"\r\n"))
+    assert "CR" in refused(env, [row(env)])
+
+
+def test_missing_and_non_utf8_ledger_are_clean_errors(env):
+    env.led.write_bytes(b"\xff\xfe\n")
+    assert "UTF-8" in refused(env, [row(env)])
+    env.led.unlink()
+    with pytest.raises(W.Refused, match="unreadable"):
+        put(env, [row(env)])
+    with pytest.raises(W.Refused, match="unreadable"):
+        W.read_rows(env.tmp / "nope.tsv")
+
+
+def test_crlf_rows_file_refused(env):
+    f = env.tmp / "r.tsv"
+    f.write_bytes((row(env) + "\r\n").encode())
+    with pytest.raises(W.Refused, match="CR"):
+        W.read_rows(f)
 
 
 @pytest.mark.parametrize("mut", [lambda r: r + "\textra", lambda r: r.rsplit("\t", 1)[0]])
@@ -123,7 +143,7 @@ def test_sdc_path_must_be_an_absolute_existing_file(env, p):
 
 
 @pytest.mark.parametrize("v,ok", [("5.0", True), ("-5.0", True), ("0", True), ("5.01", False), ("-5.01", False), ("12.0", False),
-                                  ("nan", False), ("inf", False), ("x", False)])
+                                  ("nan", False), ("inf", False), ("x", False), ("0_5", False), ("\u0663", False), ("1e0", False)])
 def test_control_delta_threshold(env, v, ok):
     r = row(env, control_delta_ps=v)
     if ok:
@@ -134,7 +154,7 @@ def test_control_delta_threshold(env, v, ok):
 
 
 @pytest.mark.parametrize("col", ["overlay_in_min_ps", "overlay_out_min_ps"])
-@pytest.mark.parametrize("v", ["abc", "nan", "1,5"])
+@pytest.mark.parametrize("v", ["abc", "nan", "1,5", "0_5", "1e1", "+3", "\u0663", "1.", ".5"])
 def test_overlay_columns_must_be_numbers(env, col, v):
     assert col in refused(env, [row(env, **{col: v})])
 
@@ -177,7 +197,7 @@ def test_drc_truth_directory_does_not_count(env):
     assert "names no file" in refused(env, [row(env, drc_truth_sha256="0123456789abcdef")])
 
 
-@pytest.mark.parametrize("d", ["2026-13-01", "12-18-2026", "2026-12-1", ""])
+@pytest.mark.parametrize("d", ["2026-13-01", "12-18-2026", "2026-12-1", "", "\u0662026-12-18"])
 def test_date_must_be_iso(env, d):
     assert "date" in refused(env, [row(env, date=d)])
 
@@ -226,7 +246,7 @@ def test_write_takes_the_flock(env):
     before = env.led.read_bytes()
     lk = open(str(env.led) + ".lock", "w")
     fcntl.flock(lk, fcntl.LOCK_EX)
-    p = subprocess.Popen([sys.executable, os.path.join(HERE, "waiver_append.py"), str(rows), "--ledger", str(env.led), "--truth-dir", str(env.truth), "--write"],
+    p = subprocess.Popen([sys.executable, os.path.join(HERE, "waiver_append.py"), str(rows), "--ledger", str(env.led), "--truth-dir", str(env.truth), "--write", "--i-mean-it"],
                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     try:
         time.sleep(1.5)
@@ -281,7 +301,7 @@ def test_dry_run_never_commits_even_with_commit(env):
 def run_cli(env, rows, *args):
     f = env.tmp / "rows.tsv"
     f.write_text("\n".join(rows) + "\n")
-    return subprocess.run([sys.executable, os.path.join(HERE, "waiver_append.py"), str(f), "--ledger", str(env.led), "--truth-dir", str(env.truth), *args],
+    return subprocess.run([sys.executable, os.path.join(HERE, "waiver_append.py"), str(f), "--ledger", str(env.led), "--truth-dir", str(env.truth), "--i-mean-it", *args],
                           capture_output=True, text=True)
 
 
@@ -310,3 +330,105 @@ def test_relative_sdc_path_refused_even_when_it_resolves(env, monkeypatch):
 
 def test_empty_batch_refused(env):
     assert "no rows" in refused(env, [])
+
+
+# ---- crash safety: any failure after the .bak puts the old ledger back, byte for byte, and no temp file survives
+
+def clean_after(env, before):
+    assert env.led.read_bytes() == before
+    assert not list(env.led.parent.glob("*.tmp.*"))
+
+
+def test_enospc_while_writing_the_temp_file(env, monkeypatch):
+    before = env.led.read_bytes()
+    real = os.fsync
+
+    def full(fd):
+        raise OSError(28, "No space left on device")
+    monkeypatch.setattr(os, "fsync", full)
+    with pytest.raises(OSError):
+        put(env, [row(env)], write=True)
+    monkeypatch.setattr(os, "fsync", real)
+    clean_after(env, before)
+
+
+def test_failed_rename_leaves_the_ledger_alone(env, monkeypatch):
+    before = env.led.read_bytes()
+    monkeypatch.setattr(os, "replace", lambda *a: (_ for _ in ()).throw(OSError(5, "EIO")))
+    with pytest.raises(OSError):
+        put(env, [row(env)], write=True)
+    monkeypatch.undo()
+    clean_after(env, before)
+
+
+def test_crash_inside_verify_restores(env, monkeypatch):
+    before = env.led.read_bytes()
+    monkeypatch.setattr(W, "verify", lambda *a: (_ for _ in ()).throw(RuntimeError("boom")))
+    with pytest.raises(RuntimeError):
+        put(env, [row(env)], write=True)
+    clean_after(env, before)
+
+
+def test_keyboard_interrupt_after_the_rename_restores(env, monkeypatch):
+    before = env.led.read_bytes()
+    monkeypatch.setattr(W, "verify", lambda *a: (_ for _ in ()).throw(KeyboardInterrupt()))
+    with pytest.raises(KeyboardInterrupt):
+        put(env, [row(env)], write=True)
+    clean_after(env, before)
+
+
+def test_verify_refusal_restores(env, monkeypatch):
+    before = env.led.read_bytes()
+    monkeypatch.setattr(W, "verify", lambda *a: (_ for _ in ()).throw(W.Refused("verify: forced")))
+    with pytest.raises(W.Refused):
+        put(env, [row(env)], write=True)
+    clean_after(env, before)
+
+
+def test_the_write_is_never_in_place(env, monkeypatch):
+    inode = env.led.stat().st_ino
+    put(env, [row(env)], write=True)
+    assert env.led.stat().st_ino != inode                      # temp file renamed over, not appended to
+    assert not list(env.led.parent.glob("*.tmp.*"))
+
+
+def test_mode_is_kept(env):
+    os.chmod(env.led, 0o640)
+    put(env, [row(env)], write=True)
+    assert env.led.stat().st_mode & 0o777 == 0o640
+
+
+def test_path_and_sha_printed_before_the_write(env, monkeypatch):
+    seen = []
+    monkeypatch.setattr(W, "atomic_write", lambda *a, **k: seen.append(list(out)) or (_ for _ in ()).throw(RuntimeError("stop")))
+    out = []
+    with pytest.raises(RuntimeError):
+        W.append(env.led, [row(env)], [str(env.truth)], write=True, out=out.append)
+    assert seen and "LEDGER %s sha256 %s" % (env.led.resolve(), hashlib.sha256(env.led.read_bytes()).hexdigest()) in seen[0][0]
+
+
+def test_cli_write_needs_explicit_ledger(env):
+    f = env.tmp / "r.tsv"
+    f.write_text(row(env) + "\n")
+    r = subprocess.run([sys.executable, os.path.join(HERE, "waiver_append.py"), str(f), "--truth-dir", str(env.truth), "--write", "--i-mean-it"], capture_output=True, text=True)
+    assert r.returncode == 2 and "explicit --ledger" in r.stderr
+
+
+def test_cli_write_outside_coord_lanes_needs_i_mean_it(env):
+    f = env.tmp / "r.tsv"
+    f.write_text(row(env) + "\n")
+    before = env.led.read_bytes()
+    r = subprocess.run([sys.executable, os.path.join(HERE, "waiver_append.py"), str(f), "--ledger", str(env.led), "--truth-dir", str(env.truth), "--write"],
+                       capture_output=True, text=True)
+    assert r.returncode == 2 and "outside" in r.stderr and env.led.read_bytes() == before
+    assert "LEDGER " + os.path.realpath(env.led) in subprocess.run([sys.executable, os.path.join(HERE, "waiver_append.py"), str(f), "--ledger", str(env.led),
+                                                                  "--truth-dir", str(env.truth)], capture_output=True, text=True).stderr
+
+
+def test_commit_failure_is_reported_honestly(env):
+    c = env.tmp
+    (c / "bin").mkdir()
+    (c / "bin" / "coord-commit.sh").write_text("echo nope\nexit 1\n")
+    r = run_cli(env, [row(env)], "--write", "--commit", "--coord", str(c))
+    assert r.returncode == 3 and "APPENDED AND VERIFIED" in r.stderr and "FAILED" in r.stderr and "nothing appended" not in r.stderr
+    assert row(env) in env.led.read_text()
