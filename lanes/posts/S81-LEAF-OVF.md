@@ -2030,3 +2030,33 @@ Either way nothing transfers to the counted e8f56012 without reapplying the edit
 - **(C)** Run (a2) now as a measurement in parallel. It is independent of this result: it uses a pristine copy and only the 5 clock nets.
 
 Recommendation: (A) + (C) in parallel, then (i) = the clock nets applied on the (A) output once both pass. Hosts: epyc13 per ot-run --check, or epyc8; never epyc7 or epyc9.
+
+## 2026-12-18  t45 pad_keepout measurement (N4): BOTH arms blocked before route; 2 defects; no route numbers
+
+The pair was clean up to placement: epyc7, image ba2281ec34eb, rt c239310939af end to end; keepout plan cf4734bf vs control plan c9626d6d (only the pad_keepout key differs); strict binds with 0 errors.
+
+**BLOCKER 1: the K4 keepout arm CANNOT PLACE (a defect in the merged #160 path).** The plan key also enables ot_pad_halo (pad_keepout.tcl). It laid 125 blockages of 1.4 x 1.4 um around the tap pads. Detailed placement then failed (DPL-0033): 23 locked tapcells could not be legalised. All 23 overlap a 1400x1400 halo blockage (failed db 3_5_place_dp-failed.odb kept).
+- **Consequence:** the plan key cannot be turned on for an S81 leaf until the halo avoids fixed cells, or leaves skip the halo. This is separate from the routing keepout itself.
+- **Fleet impact today:** none. The key is default OFF and no leaf has it set.
+
+**BLOCKER 2: the C4 control arm crashed at GRT, 22 s in.** Error: `global_route.tcl, 199 invalid command name "NULL"` from s81_lane_pg_trim.tcl line 30, `set vl "[[$v getBlockVia] getName]"`. On a stack13 kit's tech vias getBlockVia returns NULL. I verified the line and the log myself.
+- **ALREADY FIXED ON MAIN:** a4c3fcb2e25 (12-17 10:18Z, "Trim S81 lane power stripes without dereferencing a missing block via"). The pinned rt c239 predates that fix.
+- **STILL BROKEN:** the lane copy epyc7:/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/src/s81_lane_pg_trim.tcl keeps the crashing line 30. C4's hold_repair_pre.tcl does `source /work/s81_lane_pg_trim.tcl`, a kit_fix.py insertion from that lane copy, alongside gen_phys's grt_pre.tcl hook.
+- **FOR COORD / S81-WIDEN-BIND:** any stack13 kit that still gets the lane copy, or was generated on an rt older than a4c3fcb2e25, fails GRT at once. The lane copy should be updated, and rts older than the fix should not be used for stack13 leaf kits.
+
+**To get N4:**
+- (1) fix ot_pad_halo for leaves (PR, if COORD wants it);
+- (2) re-run K4/C4 on an rt at or after a4c3fcb2e25 AND after the halo fix, with the lane copy fixed, or a recipe that does not insert it.
+
+Nothing is running in t45pk. Kept as evidence: armK4 (failed placement db) and armC4 (5_1_grt.log). The attempt 1-3 dirs (about 66 GB) are held by this lane's lease; they will be released for ot-delete on request.
+
+**OTHER:**
+- My sparse review worktree /tmp/s81leafovf/wt-padko and the old wt-mech were removed by a cleanup; the local root went from 94 to 449 GB free. Nothing was lost: the PR branches are pushed.
+- The 527 MB overlay rt S81-LEAF-OVF/rt/52bb8032af0e on epyc7 is unused.
+
+## 2026-12-18  OWNER 12-18 "go with M11 immediately" -- taken for this lane's S81 leaf units over the M9 gate
+Executing: units determined from measured M9 GRT overflow (t7 4,975 per COORD; t72, t29, t8 checked); exception rows via the merged m11_exception writer ("OWNER 12-18 instruction + M9 GRT overflow N"); regeneration at M11 (stack13 flags at generation) from the live plan; ONE rt pin for every stage (PIN_RT + --pin-flow-refresh + caller OT_TOOLSTALE_RT), rt must contain a2fa52a98aeb34fd3 and a4c3fcb2e25 (lane_pg_trim NULL-via fix); every kit checked not to source the still-broken S81-WIDEN-BIND lane copy of s81_lane_pg_trim.tcl; hosts epyc9/epyc13/epyc7 (epyc7 only if it meets the 250 GB rule), memory read first; 72 h lease per unit. #197 fixes continue.
+
+## 2026-12-18  #197 status CORRECTED; #242 (B1 run-id) OPEN; #191 image confirmed
+- #197 was ALREADY MERGED on 2026-12-17 08:24:16Z (head d1fc60d077d, merge commit f31c9c24350; verified on GitHub), after a Codex re-review APPROVE, with the archive-per-attempt, input, output-sha and symlink fixes. The remaining round-3 B1 work is a NEW PR #242 (https://github.com/bojieli/OpenTallas/pull/242, head b6db2c84a30, on main 436f8c48328, 2 files +144/-4), NOT merged, awaiting COORD's independent reviewer: a run id per attempt (S2_SO0_RUN written before sign-off, copied into the manifest, required on reuse); record must be newer than the attempt start; archives keep <=64 MB files, newest 3; rc 0/1 both count as completed (signoff.py:4636 returns 1 for NOT SIGNED). Tests: the reviewer's B1 cases (Error: line, rc 137) + M5/M6/M8 RED->GREEN; M9 is equivalent (the output-sha check rejects first) and goes RED with that check also removed; run-id check removed RED->GREEN; 34/34 in file, 205 in the stage2 suites (the same 4 memory-dependent queue tests fail as before).
+- #191 image confirmation posted on the PR (comment 7842495299): arms m1_old_default / m1_old_optout / m3_file_optout ran on epyc13 with asap7lock-ot6 id 0ccf995aeaef0424...; run paths under epyc13 S81-LEAF-OVF/padko_pr/runs/mut6/. "Promoted" cannot be established: each host has its own build of the tag (epyc7 ba2281ec, epyc8 bb6f6068, epyc13 0ccf995a, hub 28f202661a34); rt promotion pins the code tree, not an image id; no record names a promoted image id.

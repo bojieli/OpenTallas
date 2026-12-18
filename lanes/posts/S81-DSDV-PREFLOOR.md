@@ -621,3 +621,89 @@ iteration 14 (rc 21, 12-18 06:26 UTC).  Class of the 5,623 (iteration-13 table, 
 - The rest: 143 Metal Spacing, 47 SpacingEndOfLine, 36 Short, 6 Cut Spacing, 2 Min Step.
 So this is PIN ACCESS to xrt1's edge pins under the stack13 LEF58_EOLKEEPOUT rules, not routing space: the markers are
 inside the macro, so growing or widening the t6 plan cannot move them.
+
+
+## 2026-12-18 15:00 UTC [DSDV-PREFLOOR] STEP 1 (COORD 12-18, read-only): every routed stack13 kit on the fleet with ot_s81sl_xrt1
+
+Census script /tmp/s81preflo/xrt1_census.sh (8 hosts; kits carrying macros/ot_s81sl_xrt1.lef that reached detailed route):
+
+| host | kit | tech | MAX_ROUTING_LAYER | xrt1 LEF sha12 | u_xr orient | xr insts | DRC report | total markers | EolKeepOut on u_xr | of which inside, <1 um from edge |
+|---|---|---|---|---|---|---|---|---|---|---|
+| epyc7 | S81-DSDV-PREFLOOR/c1x_t6.m11b/gen/dsdv_slice_c1x_C__t6 | stack13 | M11 | 88d1ce731189 | MX | 1 | 5_route_drc.rpt-10.rpt | 5633 | 5379 | 5379 |
+| epyc8 | S81-DSDV-XSTREET/spread1217_lepw_mus/pg_route/gen/dsdv_slice_lepw_mus_C__t1 | stack13 | M9 | c1f0a4ab6350 | R0 | 1 | 5_route_drc.rpt | 22 | 0 | 0 |
+| epyc8 | S81-DSDV-XSTREET/parallelLeaf1217/pg_route/gen/dsdv_slice_lepw_mus_C__t1 | stack13 | M9 | c1f0a4ab6350 | R0 | 1 | 5_route_drc.rpt | 16 | 0 | 0 |
+| epyc7 | S81-DSDV-XSTREET/nearPins1217_mus/pg_route/gen/dsdv_slice_lepw_mus_C__t1 | stack13 | M9 | c1f0a4ab6350 | R0 | 1 | 5_route_drc.rpt | 14 | 0 | 0 |
+| epyc7 | S81-DSDV-XSTREET/turnPair1217_mus/pg_route/gen/dsdv_slice_lepw_mus_C__t1 | stack13 | M9 | c1f0a4ab6350 | R0 | 1 | 5_route_drc.rpt | 13 | 0 | 0 |
+
+- Only t6.m11b fails, and it differs from the four clean kits in BOTH the xrt1 view and the orientation:
+  - VIEW: t6.m11b carries xrt1 LEF sha 88d1ce731189 (Nov-12 vl3s source).  Its M5/M6 PIN and OBS rect counts (M5 1,761 pins /
+    35,353 OBS, M6 2,112 / 11,258) equal S81-OVFSTOP-10's bloat-0 export of the SIGNED xrt1 ODB 6a1fb6f8764a -- i.e. it has NO
+    11-30 pin line-end treatment.  The four clean kits carry c1f0a4ab6350 = view_eol_views_1130 (pin_eol_fix_views), which per
+    OVFSTOP-10 has 35 more M5 pin rects (1,796), ~1,600 more M5 and ~1,075 more M6 OBS rects (own-wire stubs moved into pins).
+  - ORIENTATION: t6 u_xr is MX; all four clean kits R0.  (Also M11 vs M9; M5/M6 are routed in both.)
+- Marker map (xr_eol_map.py, t6 LEF): all 5,389 EOL markers on u_xr touch BOTH a pin rect and an OBS rect of that layer
+  (M5 3,328, M6 2,061; 4 touch neither) -- the edge-pin line ends, exactly the class the 11-30 fix treated.
+- Signed xrt1 core itself (FAM-RECORD-DRC/ot_s81sl_xrt1/drc.json, intel3): 455 markers, 8 real candidates; EolKeepOut there is
+  ARTIFACT-A and spread M2-M5 (M5 27, M3 153) -- not the same class or scale as the 5,379 edge-pin markers.
+- OVFSTOP-10's new exact xrt1 view changes M4 only (M5/M6 pins/OBS byte-identical to c1f0a4ab), so it is not the M5/M6 lever.
+
+
+## 2026-12-18 16:00 UTC [DSDV-PREFLOOR] OLD xrt1 VIEW: how the t6 kit got it, and every kit that still stages it
+
+The t6 M11 kit (c1x_t6.m11b) carried ot_s81sl_xrt1.lef sha 88d1ce731189: the view WITHOUT the 11-30 pin line-end fix
+(view_eol_views_1130 = c1f0a4ab6350).  Same SIZE 207.36 x 164.16, same 7,565 pins, same directions and pin layers; 37 pins
+differ in rect count (the line-end treatment); xrt1_tt.lib identical (9a3e65bdbc92) in both.
+HOW: the vl3s Nov-12 source kits (vl3s/b/C1, C1b, C1s, C1bs; built 11-12, before the 11-30 view set) staged the old LEF,
+and tools/die_plan/dsdv_rebuild_kit.py copies the source kit's macros/ verbatim (its manifests list only config.mk,
+make_tracks.tcl, pdn.tcl, setRC_rcx.tcl as changed; macros/*.lef never re-resolved from the plan).  So every kit this lane
+rebuilt from vl3s inherited the old view, whatever the plan's view source says.  Fix belongs in the rebuild (re-stage macro
+views from the plan's resolved view source), not per kit.
+FLEET CENSUS (/tmp/s81preflo/xrt1_views.sh, 8 hosts, 172 kits staging xrt1): c1f0a4ab (11-30) 116; aaece3e8 (OVFSTOP-10 exact)
+13; 88d1ce73 (OLD) 43 -- 25 vl3s source kits + 18 kits under S81-DSDV-PREFLOOR.  Every OLD-view kit, by name (stage =
+whether a GRT/DRT result exists now):
+    epyc13 pre-grt S81-DSDV-PREFLOOR/c1x_t3.m11/gen/dsdv_slice_c1x_C__t3
+    epyc13 pre-grt S81-DSDV-PREFLOOR/c1x_t3/gen/dsdv_slice_c1x_C__t3
+    epyc8 pre-grt S81-DSDV-PREFLOOR/c1x_t4.m11a/gen/dsdv_slice_c1x_C__t4
+    epyc8 pre-grt S81-DSDV-PREFLOOR/c1x_t4.m11b/gen/dsdv_slice_c1x_C__t4
+    epyc13 pre-grt S81-DSDV-PREFLOOR/c1x_t4/gen/dsdv_slice_c1x_C__t4
+    epyc7 pre-grt S81-DSDV-PREFLOOR/c1x_t6.m11a/gen/dsdv_slice_c1x_C__t6
+    epyc7 drt     S81-DSDV-PREFLOOR/c1x_t6.m11b/gen/dsdv_slice_c1x_C__t6
+    intel2 pre-grt S81-DSDV-PREFLOOR/c1x_t6.m11d02/gen/dsdv_slice_c1x_C__t6
+    epyc8 pre-grt S81-DSDV-PREFLOOR/c1x_t6.m9d05/gen/dsdv_slice_c1x_C__t6
+    epyc14 pre-grt S81-DSDV-PREFLOOR/c1x_t6/gen/dsdv_slice_c1x_C__t6
+    epyc8 pre-grt S81-DSDV-PREFLOOR/lepe_nh_mus/gen/dsdv_slice_lepe_nh_mus_C__t1
+    epyc14 pre-grt S81-DSDV-PREFLOOR/lepe_nh_mus/gen/dsdv_slice_lepe_nh_mus_C__t1
+    intel2 pre-grt S81-DSDV-PREFLOOR/nativeRF11217_nh/gen/dsdv_slice_lepe_nh_mus_C__t1
+    intel2 pre-grt S81-DSDV-PREFLOOR/nativeRF1Cold1217_nh/gen/dsdv_slice_lepe_nh_mus_C__t1
+    epyc7 pre-grt S81-DSDV-PREFLOOR/parallelLeaf1217_nh/gen/dsdv_slice_lepe_nh_mus_C__t1
+    epyc8 pre-grt S81-DSDV-PREFLOOR/parallelLeaf1217_nh/gen/dsdv_slice_lepe_nh_mus_C__t1
+    epyc7 pre-grt S81-DSDV-PREFLOOR/xrLift1217_lepe_nh_mus/gen/dsdv_slice_lepe_nh_mus_C__t1
+    epyc8 pre-grt S81-DSDV-PREFLOOR/xrLift1217_lepe_nh_mus/gen/dsdv_slice_lepe_nh_mus_C__t1
+    epyc7 pre-grt vl3s/b/C1/dsdv_slice_c1x_C__t1/gen/dsdv_slice_c1x_C__t1
+    epyc7 pre-grt vl3s/b/C1/dsdv_slice_c1x_C__t10/gen/dsdv_slice_c1x_C__t10
+    epyc7 pre-grt vl3s/b/C1/dsdv_slice_c1x_C__t3/gen/dsdv_slice_c1x_C__t3
+    epyc7 pre-grt vl3s/b/C1/dsdv_slice_c1x_C__t4/gen/dsdv_slice_c1x_C__t4
+    epyc7 pre-grt vl3s/b/C1/dsdv_slice_c1x_C__t5/gen/dsdv_slice_c1x_C__t5
+    epyc7 pre-grt vl3s/b/C1/dsdv_slice_c1x_C__t7/gen/dsdv_slice_c1x_C__t7
+    epyc7 pre-grt vl3s/b/C1/dsdv_slice_c1x_C__t8/gen/dsdv_slice_c1x_C__t8
+    epyc7 pre-grt vl3s/b/C1/dsdv_slice_c1x_C__t9/gen/dsdv_slice_c1x_C__t9
+    epyc7 pre-grt vl3s/b/C1/dsdv_slice_kv512_C__t1/gen/dsdv_slice_kv512_C__t1
+    epyc7 pre-grt vl3s/b/C1/dsdv_slice_lepw_mu_C__t1/gen/dsdv_slice_lepw_mu_C__t1
+    epyc7 pre-grt vl3s/b/C1/dsdv_slice_lepw_mus_C__t1/gen/dsdv_slice_lepw_mus_C__t1
+    epyc7 pre-grt vl3s/b/C1b/dsdv_slice_c1x_C__t6/gen/dsdv_slice_c1x_C__t6
+    epyc7 pre-grt vl3s/b/C1b/dsdv_slice_lepe_nh_mus_C__t1/gen/dsdv_slice_lepe_nh_mus_C__t1
+    epyc7 pre-grt vl3s/b/C1bs/dsdv_slice_c1x_C__t6/gen/dsdv_slice_c1x_C__t6
+    epyc7 pre-grt vl3s/b/C1bs/dsdv_slice_lepe_nh_mus_C__t1/gen/dsdv_slice_lepe_nh_mus_C__t1
+    epyc7 pre-grt vl3s/b/C1s/dsdv_slice_c1x_C__t1/gen/dsdv_slice_c1x_C__t1
+    epyc7 pre-grt vl3s/b/C1s/dsdv_slice_c1x_C__t10/gen/dsdv_slice_c1x_C__t10
+    epyc7 pre-grt vl3s/b/C1s/dsdv_slice_c1x_C__t3/gen/dsdv_slice_c1x_C__t3
+    epyc7 pre-grt vl3s/b/C1s/dsdv_slice_c1x_C__t4/gen/dsdv_slice_c1x_C__t4
+    epyc7 pre-grt vl3s/b/C1s/dsdv_slice_c1x_C__t5/gen/dsdv_slice_c1x_C__t5
+    epyc7 pre-grt vl3s/b/C1s/dsdv_slice_c1x_C__t7/gen/dsdv_slice_c1x_C__t7
+    epyc7 pre-grt vl3s/b/C1s/dsdv_slice_c1x_C__t8/gen/dsdv_slice_c1x_C__t8
+    epyc7 pre-grt vl3s/b/C1s/dsdv_slice_c1x_C__t9/gen/dsdv_slice_c1x_C__t9
+    epyc7 pre-grt vl3s/b/C1s/dsdv_slice_kv512_C__t1/gen/dsdv_slice_kv512_C__t1
+    epyc7 pre-grt vl3s/b/C1s/dsdv_slice_lepw_mu_C__t1/gen/dsdv_slice_lepw_mu_C__t1
+Owners: the vl3s trees are sources (no owner routes them directly; anything rebuilt from them inherits the old view).  The
+S81-DSDV-PREFLOOR/{nativeRF11217_nh, nativeRF1Cold1217_nh, parallelLeaf1217_nh, xrLift1217_lepe_nh_mus} kits are not arms
+of mine -- their builders should swap to c1f0a4ab before routing.
