@@ -20,6 +20,25 @@ def side():
     return {"count_aligned": {"parts": {"sl_W2_stm": dict(R.SIDECAR_BASE), "sl_W2_fw": {"stages": 4}}}, "other": [1]}
 
 
+def test_row_constants_are_pinned():
+    """the row is about ONE type and ONE region: a renamed constant must fail here, not silently retarget the row"""
+    assert R.TYPE == "slw_stm_v1__cle34a73c3"
+    assert R.REGION == "sl_W2_stm"
+    assert R.PLAN_KEYS == {"landing_relay_rx_stages": 1, "landing_relay_rx_pin_plain": True}
+    assert R.SIDECAR_BASE == {"region": "sl_W2_stm", "role": "relay", "src": "sl_W2_fw", "stages": 5}
+    assert R.SIDECAR_STAGES == 6
+
+
+def test_lone_sidecar_flag_is_a_usage_error(tmp_path):
+    pi = tmp_path / "p.json"
+    pi.write_text(json.dumps(plan()))
+    for flags in (["--sidecar-in", str(tmp_path / "s.json")], ["--sidecar-out", str(tmp_path / "so.json")]):
+        with pytest.raises(SystemExit) as e:
+            R.main([str(pi), str(tmp_path / "po.json")] + flags)
+        assert e.value.code == 2
+        assert not (tmp_path / "po.json").exists()
+
+
 def test_plan_gets_exactly_the_two_keys():
     p = plan()
     out, changed = R.edit_plan(p)

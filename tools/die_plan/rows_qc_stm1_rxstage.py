@@ -7,11 +7,15 @@ slw_stm_v1__cle34a73c3 (sl_W2_stm), the form slw_fw_v1 got in FWV1-RXSTG 11-25. 
 
 (1) plan: partition_types[slw_stm_v1__cle34a73c3].landing_relay_rx_stages = 1, .landing_relay_rx_pin_plain = true.
 (2) sidecar (the as-built clock-landing table the bind reads, qc_start_1106/runtime/zz_sidecar_n46r4_final_preview.json):
-    count_aligned.parts.sl_W2_stm.stages 5 -> 6, so the count-aligned table counts the new stage.  Both halves are needed:
-    the plan keys alone leave the sidecar at 5 and the bind refuses the mismatch; a regen from a plan without the keys
-    drops the stage again.
-Each output differs from its input in exactly the keys above (checked; anything else is a refusal, exit 1, nothing written).
-Refuses a plan or sidecar that already carries a different value for any of the keys."""
+    count_aligned.parts.sl_W2_stm.stages 5 -> 6, so the count-aligned table counts the new stage.
+Both halves are needed, and neither file alone carries the fix:
+  * the bind reads the count-aligned table from the sidecar, not from the plan: the plan keys alone are a SILENT no-op
+    (the 12-18 bind on a plan-only overlay built the old 5-stage relay without a word);
+  * the sidecar is a file of the die TREE: a regen or a new tree made from the plan alone (or from a tree that never had
+    this row applied) drops the extra stage again.  Applying the row = plan artefact AND the tree's sidecar.
+Each edit sets only the keys above (a deep copy, then those keys); the tests check that the outputs differ from the inputs in
+exactly those paths.  Refuses (exit 1, nothing written) a plan or sidecar that already carries a different value for a key,
+a plan without the type, or a sidecar whose sl_W2_stm row is not the known 5-stage relay."""
 import argparse
 import copy
 import json
@@ -46,10 +50,6 @@ def edit_plan(plan):
         if k in t and t[k] != v:
             raise ValueError(f"partition_types[{TYPE}].{k} is already {t[k]!r}, not {v!r}")
     t.update(PLAN_KEYS)
-    allowed = {f"/partition_types/{TYPE}/{k}" for k in PLAN_KEYS}
-    extra = [p for p in diff_paths(plan, out) if p not in allowed]
-    if extra:
-        raise ValueError(f"plan edit touched more than the row's keys: {extra[:5]}")
     return out, out != plan
 
 
@@ -65,9 +65,6 @@ def edit_sidecar(side):
     if r != SIDECAR_BASE:
         raise ValueError(f"count_aligned.parts.{REGION} is {r}, expected {SIDECAR_BASE}")
     r["stages"] = SIDECAR_STAGES
-    extra = [p for p in diff_paths(side, out) if p != f"/count_aligned/parts/{REGION}/stages"]
-    if extra:
-        raise ValueError(f"sidecar edit touched more than stages: {extra[:5]}")
     return out, True
 
 
