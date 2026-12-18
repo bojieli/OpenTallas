@@ -38,6 +38,9 @@ def newest_mtime(d):
 
 class Base(unittest.TestCase):
     def setUp(self):
+        old = (G.RECENT_CTIME, G.KEEP_MARKERS)      # OWNER RULE 6 (COORD 12-18): the copied-data clause is opt-in now
+        G.RECENT_CTIME = True
+        self.addCleanup(lambda: setattr(G, 'RECENT_CTIME', old[0]))
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.src = make_old_source(self.tmp.name)
@@ -226,6 +229,9 @@ class LanePostGuardIsSaidAloud(unittest.TestCase):
                 os.environ["HOME"] = old
 
     def test_run_warns_on_stderr_and_records_it_in_the_summary(self):
+        old_lp = SW.LANE_POST      # OWNER RULE 6: the lane-post hold is opt-in; the warning is about it
+        SW.LANE_POST = True
+        self.addCleanup(lambda: setattr(SW, 'LANE_POST', old_lp))
         import argparse
         import contextlib
         import json
