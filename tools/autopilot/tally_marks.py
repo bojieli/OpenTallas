@@ -359,43 +359,40 @@ _GONE = set()        # S81 signed units whose counted database no longer exists 
 
 
 def set_dbgone(lanes):
+    """COUNT-AUDIT 12-18 (disk lane by-bytes census: all 905 counted shas have verified bytes): lanes/evidence/S81-SIGNED-DB-GONE-30.tsv is NO LONGER read.
+    Its 30 rows came from a name/__ax_ lookup and every one has 2-41 verified copies (plain <die>/<unit>/6_final.odb layout, one .odb.zst).  Kept as a
+    no-op so callers do not change; db_gone() now means a census-verified bytes_gone row only."""
     _GONE.clear()
-    try:
-        for l in (Path(lanes) / "evidence" / "S81-SIGNED-DB-GONE-30.tsv").read_text().split("\n")[1:]:
-            c = l.split("\t")
-            if c and c[0]:
-                _GONE.add(c[0])
-    except OSError:
-        pass
-    return len(_GONE)
+    return 0
 
 
-BYTES_GONE = ("COUNTED-BYTES-GONE.tsv", "S81-SIGNED-DB-GONE-30.tsv")
-BYTES_GONE_HEADER = "die\tunit\tsha256\treason\n"
+BYTES_GONE = ("COUNTED-BYTES-GONE.tsv",)
+BYTES_GONE_COLUMNS = ("die", "unit", "sha256", "reason", "census_date", "method")
+BYTES_GONE_HEADER = "\t".join(BYTES_GONE_COLUMNS) + "\n"
 
 
 def bytes_gone_read(lanes):
-    """COUNT-AUDIT (R80): {(die, unit): {sha256: reason}} of counted units whose database bytes are on no fleet host and not in AGIdock.
-    lanes/evidence/COUNTED-BYTES-GONE.tsv (die, unit, sha256, reason; a header row is ignored) written by the lane that measured it; the legacy
-    S81-SIGNED-DB-GONE-30.tsv (unit, sha256, reason) counts for S81.  The mark binds to the sha: a replacement database un-marks the unit by itself.
-    A SET of shas per unit (#183 review: a stale-sha row after the counted-sha row used to replace it); malformed rows are logged, never silent."""
+    """COUNT-AUDIT: {(die, unit): {sha256: text}} of counted units whose database has ZERO verified copies in the disk lane's by-bytes census
+    (fleet, rtx-pro, AGIdock under any path form incl. .odb.zst, by size then sha256; evidence lanes/evidence/COUNTED-BYTES-CENSUS-1218.tsv).
+    lanes/evidence/COUNTED-BYTES-GONE.tsv, columns die, unit, sha256, reason, census_date, method; a row WITHOUT census_date and method is malformed
+    (no census evidence = not checked, never gone).  The legacy S81-SIGNED-DB-GONE-30.tsv is no longer read (12-18: its 30 rows were a lookup gap).
+    The mark binds to the sha; a SET of shas per unit; malformed rows are logged, never silent."""
     out, bad = {}, []
-    for name, die in (BYTES_GONE[1], "S81"), (BYTES_GONE[0], None):
-        try:
-            text = (Path(lanes) / "evidence" / name).read_text()
-        except OSError:
+    name = BYTES_GONE[0]
+    try:
+        text = (Path(lanes) / "evidence" / name).read_text()
+    except OSError:
+        return out
+    for n, ln in enumerate(text.split("\n"), 1):
+        if not ln.strip() or ln.startswith(("#", "die\t")):
             continue
-        for n, ln in enumerate(text.split("\n"), 1):
-            if not ln.strip() or ln.startswith("#"):
-                continue
-            c = ln.split("\t")
-            c = ([die] + c) if die else c
-            if len(c) >= 4 and re.fullmatch(r"[0-9a-f]{64}", c[2]):
-                out.setdefault((c[0], c[1]), {})[c[2]] = c[3]
-            elif not (c[2:3] == ["sha256"] or ln.startswith(("die\t", "unit\t"))):        # the header row
-                bad.append("%s:%d" % (name, n))
+        c = ln.split("\t")
+        if len(c) >= 6 and re.fullmatch(r"[0-9a-f]{64}", c[2]) and c[3].strip() and c[4].strip() and c[5].strip():
+            out.setdefault((c[0], c[1]), {})[c[2]] = "%s [census %s, %s]" % (c[3].strip(), c[4].strip(), c[5].strip())
+        else:
+            bad.append("%s:%d" % (name, n))
     if bad:
-        print("tally_marks: %s: %d malformed row(s) skipped (first 3: %s)" % ("/".join(BYTES_GONE), len(bad), ", ".join(bad[:3])), file=sys.stderr)
+        print("tally_marks: %s: %d malformed row(s) skipped (first 3: %s)" % (name, len(bad), ", ".join(bad[:3])), file=sys.stderr)
     return out
 
 
@@ -763,7 +760,7 @@ def apply(rows, lanes):
                 r["router_drc"] = "router DRC %g (%s)" % (n_, src_)
         r["old_stack"] = "yes" if (r.get("odb_sha256") or "") in old else ""
         why = gone.get((r["die"], r["unit"]), {}).get(r.get("odb_sha256") or "")
-        r["bytes_gone"] = ("counted bytes not on the fleet: " + why) if why else ""
+        r["bytes_gone"] = ("counted bytes have zero verified copies: " + why) if why else ""
         r["grt_layer"] = "" if r["old_stack"] else grt.get(r.get("odb_sha256") or "", "")      # an old-stack unit (router at M10+) already carries the old-stack mark: no double mark
         r["equivalence"] = next((v for v in ("NOT-EQUIVALENT", "UNPROVEN", "EQUIVALENT") if v in found), "PENDING")
         said = unit.get((r["die"], r["unit"], r.get("odb_sha256") or "-")) or unit.get((r["die"], r["unit"], ""))

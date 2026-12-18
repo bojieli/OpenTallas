@@ -383,7 +383,7 @@ def test_set_sweep_reads_the_s81_results_file_and_set_dbgone_the_30_list(tmp_pat
     (ev / "S81-DRC-SWEEP-RESULTS.tsv").write_text("unit\tsha256\tstatus\treal\nu1\t" + "b" * 64 + "\tOK\t4\nu2\t" + "c" * 64 + "\tFAILED\t0\n")
     (ev / "S81-SIGNED-DB-GONE-30.tsv").write_text("unit\tsha256\treason\nu_gone\t" + "d" * 64 + "\tx\n")
     assert M.set_sweep(tmp_path) == 2 and M._SWEEP["b" * 64] == 4 and "c" * 64 not in M._SWEEP     # only status OK rows
-    assert M.set_dbgone(tmp_path) == 1 and "u_gone" in M._GONE
+    assert M.set_dbgone(tmp_path) == 0 and not M._GONE                       # 12-18: the legacy 30-row list is no longer read (census: all 30 have verified bytes)
     M._SWEEP.clear(); M._GONE.clear()
 
 
@@ -421,68 +421,71 @@ def test_unjudged_fam_zero_is_labelled_in_published_tally(tmp_path):
     assert "FAM-RECORD-DRC UNJUDGED on 1 routed" in (lanes / "PUBLISHED-COUNT.txt").read_text()
 
 
-SYN = "e" * 64                                   # a synthetic second unit: slw_fe_v1 turned out to have bytes on AGIdock (COORD correction 12-17)
+SYN = "e" * 64                                   # a synthetic unit with zero verified copies in the census
 COLL = "58a9891160cc238b5f8d699a294494899277c63e2f73b47996da5efe08ff3a6a"
+CEN = "2026-12-18\tfleet+rtx-pro+AGIdock all path forms+zst, size then sha256"
+HEAD6 = "die\tunit\tsha256\treason\tcensus_date\tmethod\n"
 
 
-def _gone_file(tmp_path):
+def _gone_file(tmp_path, *lines):
     ev = tmp_path / "evidence"
     ev.mkdir(exist_ok=True)
-    (ev / "COUNTED-BYTES-GONE.tsv").write_text(
-        "die\tunit\tsha256\treason\nQC\tsynthetic_gone_unit\t%s\tsynthetic second row\n"
-        "QC\tcoll_ft__cla4a25d77\t%s\tnot on AGIdock (plain dir holds 410e8ce44e30), no fleet copy of 58a9891160cc (COUNT-AUDIT 12-17)\n" % (SYN, COLL))
+    (ev / "COUNTED-BYTES-GONE.tsv").write_text(HEAD6 + "".join(lines))
 
 
-def test_counted_bytes_not_on_the_fleet_is_a_mark_bound_to_the_sha_and_no_count_change(tmp_path):
-    """COORD 12-17: coll_ft__cla4a25d77 is counted AND signed with no verified bytes anywhere (the one real unit; a synthetic second row)"""
-    _gone_file(tmp_path)
+def test_zero_copy_census_row_is_a_mark_bound_to_the_sha_and_no_count_change(tmp_path):
+    """12-18: only a sha with ZERO verified copies in the by-bytes census marks (none exist today); coll_ft has bytes after all"""
+    _gone_file(tmp_path, "QC\tsynthetic_gone_unit\t%s\tzero verified copies\t%s\n" % (SYN, CEN))
     rows = M.apply([row("synthetic_gone_unit", odb_sha256=SYN, signed="yes"), row("coll_ft__cla4a25d77", odb_sha256=COLL, signed="yes"),
-                    row("other", odb_sha256=A, signed="yes"), row("coll_ft__cla4a25d77", die="KV", odb_sha256=COLL)], tmp_path)
-    assert rows[0]["bytes_gone"].startswith("counted bytes not on the fleet: synthetic second row") and rows[1]["bytes_gone"]
-    assert rows[2]["bytes_gone"] == "" and rows[3]["bytes_gone"] == ""                    # other units, other die: no mark
+                    row("synthetic_gone_unit", die="KV", odb_sha256=SYN)], tmp_path)
+    assert rows[0]["bytes_gone"] == "counted bytes have zero verified copies: zero verified copies [census 2026-12-18, fleet+rtx-pro+AGIdock all path forms+zst, size then sha256]"
+    assert rows[1]["bytes_gone"] == "" and rows[2]["bytes_gone"] == ""                    # absent from the census = not checked, never gone; other die: no mark
     assert [(r["stage1"], r["signed"]) for r in rows[:2]] == [("yes", "yes")] * 2           # counted and signed stay
     assert ("counted-bytes-not-found", rows[0]["bytes_gone"]) in M.mark_classes(rows[0])
     assert M.class_fix("counted-bytes-not-found") != M.UNCLASSIFIED and "bytes_gone" in M.MARK_COLS
-    assert M.db_gone(rows[0]) and not M.db_gone(rows[2])                                  # joins the 'signed with no database' count
+    assert M.db_gone(rows[0]) and not M.db_gone(rows[1])
 
 
 def test_a_replacement_database_unmarks_the_unit_by_itself(tmp_path):
-    _gone_file(tmp_path)
-    rows = M.apply([row("coll_ft__cla4a25d77", odb_sha256="c" * 64, signed="yes")], tmp_path)     # the QC repair lane re-routed it: new counted sha
+    _gone_file(tmp_path, "QC\tx\t%s\tzero verified copies\t%s\n" % (SYN, CEN))
+    rows = M.apply([row("x", odb_sha256="c" * 64, signed="yes")], tmp_path)                   # re-routed: new counted sha
     assert rows[0]["bytes_gone"] == "" and not M.db_gone(rows[0])
 
 
-def test_the_legacy_s81_list_is_read_for_the_mark_too(tmp_path):
+def test_the_legacy_s81_list_is_no_longer_read(tmp_path):
+    """12-18 census: all 30 rows of S81-SIGNED-DB-GONE-30.tsv have 2-41 verified copies (the old lookup checked only the __ax_ path)"""
     ev = tmp_path / "evidence"; ev.mkdir()
     (ev / "S81-SIGNED-DB-GONE-30.tsv").write_text("unit\tsha256\treason\nu_gone\t%s\tno signed-store record\n" % B)
     rows = M.apply([row("u_gone", die="S81", odb_sha256=B, signed="yes")], tmp_path)
-    assert rows[0]["bytes_gone"] == "counted bytes not on the fleet: no signed-store record"
+    assert rows[0]["bytes_gone"] == "" and not M.db_gone(rows[0]) and M.bytes_gone_read(tmp_path) == {}
+    M.set_dbgone(tmp_path)
+    assert not M._GONE and not M.db_gone(rows[0])
 
 
 def test_a_stale_sha_row_after_the_counted_sha_row_does_not_clear_the_mark(tmp_path):
     """#183 review hole: the loader kept only the LAST row per (die, unit), so a later row with an old sha silently cleared the mark"""
-    ev = tmp_path / "evidence"; ev.mkdir()
-    (ev / "COUNTED-BYTES-GONE.tsv").write_text("die\tunit\tsha256\treason\nQC\tcoll_ft__cla4a25d77\t%s\tcounted sha row\nQC\tcoll_ft__cla4a25d77\t%s\tolder database\n" % (COLL, SYN))
-    r = M.apply([row("coll_ft__cla4a25d77", odb_sha256=COLL, signed="yes")], tmp_path)[0]
-    assert r["bytes_gone"] == "counted bytes not on the fleet: counted sha row"
-    r2 = M.apply([row("coll_ft__cla4a25d77", odb_sha256=SYN, signed="yes")], tmp_path)[0]       # and each sha binds only its own row
-    assert r2["bytes_gone"].endswith("older database")
+    _gone_file(tmp_path, "QC\tu\t%s\tcounted sha row\t%s\nQC\tu\t%s\tolder database\t%s\n" % (COLL, CEN, SYN, CEN))
+    r = M.apply([row("u", odb_sha256=COLL, signed="yes")], tmp_path)[0]
+    assert r["bytes_gone"].startswith("counted bytes have zero verified copies: counted sha row")
+    r2 = M.apply([row("u", odb_sha256=SYN, signed="yes")], tmp_path)[0]                       # and each sha binds only its own row
+    assert "older database" in r2["bytes_gone"]
 
 
-def test_malformed_rows_are_logged_not_skipped_silently(tmp_path, capsys):
-    ev = tmp_path / "evidence"; ev.mkdir()
-    (ev / "COUNTED-BYTES-GONE.tsv").write_text("die\tunit\tsha256\treason\nQC\tu1\tnot-a-sha\tx\nQC\tu2\n" + "QC\tu3\t" + COLL.upper() + "\tupper\n"
-                                               "QC\tok\t" + COLL + "\tfine\n")
-    assert M.bytes_gone_read(tmp_path) == {("QC", "ok"): {COLL: "fine"}}
+def test_a_row_without_census_date_and_method_is_malformed_not_a_mark(tmp_path, capsys):
+    """no census evidence = not checked, never gone; malformed rows are logged"""
+    _gone_file(tmp_path, "QC\tu1\tnot-a-sha\tx\t%s\n" % CEN, "QC\tu2\n", "QC\tu3\t%s\tupper\t%s\n" % (COLL.upper(), CEN),
+               "QC\tu4\t%s\tno census\n" % COLL, "QC\tu5\t%s\tblank date\t\tm\n" % COLL, "QC\tok\t%s\tfine\t%s\n" % (COLL, CEN))
+    got = M.bytes_gone_read(tmp_path)
+    assert list(got) == [("QC", "ok")]
     err = capsys.readouterr().err
-    assert "3 malformed row(s) skipped" in err and "COUNTED-BYTES-GONE.tsv:2" in err and "header" not in err
+    assert "5 malformed row(s) skipped" in err and "COUNTED-BYTES-GONE.tsv:2" in err and "header" not in err
 
 
 def test_the_writer_creates_the_file_header_only_and_never_touches_an_existing_one(tmp_path):
     assert M.ensure_bytes_gone_file(tmp_path) is True
     p = tmp_path / "evidence" / "COUNTED-BYTES-GONE.tsv"
-    assert p.read_text() == "die\tunit\tsha256\treason\n" and M.bytes_gone_read(tmp_path) == {}
-    p.write_text("die\tunit\tsha256\treason\nQC\tx\t%s\tkept\n" % COLL)
+    assert p.read_text() == HEAD6 and M.bytes_gone_read(tmp_path) == {}
+    p.write_text(HEAD6 + "QC\tx\t%s\tkept\t%s\n" % (COLL, CEN))
     assert M.ensure_bytes_gone_file(tmp_path) is False and "kept" in p.read_text()
 
 

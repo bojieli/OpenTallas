@@ -1009,25 +1009,38 @@ def test_record_drc_is_a_mark_column_and_has_a_fix_route():
     assert M.class_fix("record-DRC-NOT-MEASURED")[0] == "check-only" and M.class_fix("record-DRC-NOT-MEASURED") != M.UNCLASSIFIED
 
 
-def test_counted_bytes_gone_row_through_the_real_publish_path(tmp_path):
-    """#183: a COUNTED-BYTES-GONE row on a counted+signed unit marks it, raises 'signed units with no database' by one, and moves no count;
-    the writer creates the evidence file header-only when it is missing"""
+def test_counted_bytes_gone_census_rows_through_the_real_publish_path(tmp_path):
+    """12-18: every class of evidence row goes through S.write on a copy of the inputs: a census zero-copy row marks (+1 'signed units with no database'),
+    a row with no census date/method does not, the legacy S81 list no longer does, an absent sha is not checked; no count ever moves"""
     sha = "5" * 64
-    before, lanes0 = _publish(tmp_path / "before", [item("a", odb_sha256=sha)])
-    assert (lanes0 / "evidence" / "COUNTED-BYTES-GONE.tsv").read_text() == "die\tunit\tsha256\treason\n"            # created header-only
-    seed_required_ledgers(tmp_path / "after")
-    ev = tmp_path / "after" / "lanes" / "evidence"
-    ev.mkdir(parents=True, exist_ok=True)
-    (ev / "COUNTED-BYTES-GONE.tsv").write_text("die\tunit\tsha256\treason\nKV\ta\t%s\tverified absent (test)\n" % sha)
-    after, lanes1 = _publish(tmp_path / "after", [item("a", odb_sha256=sha)])
-    a0, a1 = by_unit(before)["a"], by_unit(after)["a"]
-    assert (a0["stage1"], a0["signed"]) == (a1["stage1"], a1["signed"]) == ("yes", "yes") and a0["bytes_gone"] == "" and a1["bytes_gone"].endswith("verified absent (test)")
+    CENS = "2026-12-18\tfleet+rtx-pro+AGIdock, size then sha256"
+    head = "die\tunit\tsha256\treason\tcensus_date\tmethod\n"
+    base, lanes0 = _publish(tmp_path / "base", [item("a", odb_sha256=sha)])
+    assert (lanes0 / "evidence" / "COUNTED-BYTES-GONE.tsv").read_text() == head                                   # created header-only
     count = lambda rs: (sum(r["stage1"] == "yes" for r in rs), sum(r["signed"] == "yes" for r in rs))
-    assert count(before) == count(after)
-    assert "counted-bytes-not-found" in (lanes1 / "MARKS-TO-CLEAR.tsv").read_text() and "counted-bytes-not-found" not in (lanes0 / "MARKS-TO-CLEAR.tsv").read_text()
-    pub = lambda lanes: (lanes / "PUBLISHED-COUNT.txt").read_text()
-    nodb = lambda lanes: [ln for ln in pub(lanes).splitlines() if "signed units with no database" in ln][0]
-    assert "signed units with no database 0" in nodb(lanes0) and "signed units with no database 1" in nodb(lanes1)
+    nodb = lambda lanes: [ln for ln in (lanes / "PUBLISHED-COUNT.txt").read_text().splitlines() if "signed units with no database" in ln][0]
+    cases = {"census": head + "KV\ta\t%s\tzero verified copies\t%s\n" % (sha, CENS), "no-census-columns": head + "KV\ta\t%s\tverified absent (test)\n" % sha,
+             "other-sha": head + "KV\ta\t%s\tzero verified copies\t%s\n" % ("6" * 64, CENS)}
+    got = {}
+    for name, text in cases.items():
+        d = tmp_path / name
+        seed_required_ledgers(d)
+        (d / "lanes" / "evidence").mkdir(parents=True, exist_ok=True)
+        (d / "lanes" / "evidence" / "COUNTED-BYTES-GONE.tsv").write_text(text)
+        rows, lanes = _publish(d, [item("a", odb_sha256=sha)])
+        got[name] = (by_unit(rows)["a"]["bytes_gone"], lanes, rows)
+        assert count(rows) == count(base)                                                                         # never a count change
+    assert got["census"][0].startswith("counted bytes have zero verified copies: zero verified copies [census 2026-12-18")
+    assert got["no-census-columns"][0] == "" and got["other-sha"][0] == ""                                         # not checked is never gone
+    assert "counted-bytes-not-found" in (got["census"][1] / "MARKS-TO-CLEAR.tsv").read_text()
+    assert "counted-bytes-not-found" not in (got["other-sha"][1] / "MARKS-TO-CLEAR.tsv").read_text()
+    assert "signed units with no database 1" in nodb(got["census"][1]) and "signed units with no database 0" in nodb(got["other-sha"][1])
+    leg = tmp_path / "legacy"                                                                                       # the legacy 30-row list: read no more
+    seed_required_ledgers(leg)
+    (leg / "lanes" / "evidence").mkdir(parents=True, exist_ok=True)
+    (leg / "lanes" / "evidence" / "S81-SIGNED-DB-GONE-30.tsv").write_text("unit\tsha256\treason\nmod_d\t%s\tfile no longer in AGIdock\n" % sha)
+    rows, lanesl = _publish(leg, [item("mod_d", src="x:/ECTLK/q3__302.4x172.8/signoff.json", odb_sha256=sha)])
+    assert by_unit(rows)["d"]["bytes_gone"] == "" and "signed units with no database 0" in nodb(lanesl)
 
 
 def test_grt_layer_mismatch_row_through_the_real_publish_path(tmp_path):
