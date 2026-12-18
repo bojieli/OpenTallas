@@ -2044,3 +2044,30 @@ My own pairs, checked (EXTRACTED):
   - It fails resid_decide's CONCENTRATION test: 29 bins of 43 um, top-3 share 50.3% < 60%.
   - Recomputed with the kit's own failfast_rules.py on congestion-10.rpt: top-8 share 82.6%, top-20 98.9%.
   - The knob that would pass it is OT_GRT_RESID_BINS=8 (config.mk only; not on the pass-through list). Asked COORD.
+
+### 12-18 t9 arm resume: GO (COORD) for OT_GRT_RESID_BINS=8; pre-registration; the GRT residual rule written down
+- **Label:** "M11 + 5 exact views, GRT 968, residual concentration widened to 8 bins by COORD 12-18".
+- **Plan:**
+  - Copy ae_t9_arm epyc9 -> epyc13, path-same, sha-verified (in progress).
+  - Tool-copy refresh of kit_resume.py: the kit-local copy a5dfb8f5745e has no STAGE_LOCAL_GRT stripping; the old one is kept .stale-20261218.
+  - Append ONE config.mk line: `export OT_GRT_RESID_BINS = 8` with a same-line comment.
+  - Dry run: must say start=grt, else restore byte-for-byte and refuse.
+  - Launch goal route with OT_ALLOW_RESYNTH=0 and a cancel guard (120 s: 4_cts.odb sha 652dc23532734a72 unchanged and no 1_-4_ stage log newer than launch).
+  - GRT re-runs from 4_cts (the failed stage wrote no 5_1_grt.odb), then detailed route.
+- **PRE-REGISTERED (ESTIMATE; t1_m11's DRT has no iterations logged yet, so N is not taken from it):**
+  - GRT reproduces about 968 and passes the residual rule.
+  - Detailed route: violations at DRT iteration 10 <= 3,000, and DRT completes without a stop.
+  - Falsified if iteration 10 > 3,000 or the route stops or stalls.
+- **Overflow location** (congestion-10 markers mapped to placed macro footprints; 17 of 47 masters resolved; EXTRACTED):
+  - capc5r (u_cap) 595 / 1,156 (51.5%, all H); its abstract is real-metal OBS, NOT blanket.
+  - xrt1 (u_xr) 292 (25.3%).
+  - Outside the resolved macros 260 (22.5%, mostly V; may include SRAM/ROM footprints).
+  - So the next lever is NOT another abstract for capc5r. ABSTRACT-EXPORT judges xrt1's 64.7% to be real blockage (metal plus spacing halo), not loosenable.
+- **THE GRT RESIDUAL RULE** (so the next arm does not rediscover it): failfast_rules.py resid_decide plus the stage-1 driver.
+  - (a) The stage-1 profile of run_kit.sh passes OT_GRT_RESID_MAX=${OT_GRT_RESID_MAX:-5000} into the container (the failfast DEFAULT of 500 applies only outside stage 1).
+  - (b) With aborts on, the cap is min(RESID_MAX, OT_GRT_ABORT_FINAL_OVF - 1) = 999. That is the "1,000 gate".
+  - (c) The total must ALSO be CONCENTRATED: in <= OT_GRT_RESID_BINS (default 3) 43-um bins, or the top-3 bins must hold >= 60%.
+  - (d) Only then does GRT finish with -allow_congestion and go to detailed route. Otherwise GRT-0116, logged as "OT_GRT_RESID_REFUSE total overflow N is above the residual rule", which is misleading when the cause is concentration.
+  - (e) OT_GRT_RESID_BINS is stage-local but NOT on run_kit.sh's pass-through list, so it reaches the flow only via config.mk.
+  - Measured: t1_m11 646 / 13 bins / top-3 77% = PASS; t9 arm 968 / 29 bins / top-3 50.3% = REFUSE.
+  - PR #181 (final table before the stop) is separate: it concerns ITER_OVERFLOW at iteration 10, not this post-table rule.
