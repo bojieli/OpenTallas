@@ -90,12 +90,69 @@ def test_scan_collects_an_ordinary_record(tmp_path, monkeypatch):
     assert units[0]["tier"] == "ROUTED" and not units[0].get("lane_hold")
 
 
-def test_routed_kit_pass_and_counted_list_also_skip_it(tmp_path, monkeypatch):
+def test_routed_kit_pass_also_skips_it(tmp_path, monkeypatch):
     so, _ = _stage1(tmp_path, monkeypatch, gated=True)
     st = _probe(tmp_path, "stage1", dict(paths=[str(tmp_path / "kit")]))
-    assert st and st[0].get("lane_hold") and "err" in st[0]
-    ct = _probe(tmp_path, "counted", dict(paths=[str(so)]))
-    assert ct and ct[0].get("lane_hold") and "err" in ct[0]
+    assert len(st) == 1 and st[0]["lane_hold"] == "OT_AUTO_EXPORT=0" and "err" in st[0], st
+
+
+def _counted_probe(tmp_path):
+    return lambda h, mode, arg: _probe(tmp_path, mode, arg)
+
+
+def test_counted_sweep_exports_a_marked_record_the_scan_skips(tmp_path, monkeypatch):
+    """review 306 (2): a counted name whose only ref is a marked stage-1 record is still exported by the counted sweep; the scan still skips it"""
+    so, _ = _stage1(tmp_path, monkeypatch, gated=True)
+    assert _scan(tmp_path, so)[0].get("lane_hold")                                       # scan direction: held
+    L = dict(units={})
+    got = AE.collect_counted(L, ["h1"], refs={("kv", "kv3_pv_v3ne", "t"): [("h1", str(so))]}, probe_fn=_counted_probe(tmp_path))
+    assert len(got) == 1, got                                                           # counted direction: exported
+    u = got[0]
+    assert "err" not in u and not u.get("lane_hold") and u["via"] == "count" and u["tier"] == "ROUTED"
+    assert u["record"] == hashlib.sha256(so.read_bytes()).hexdigest()
+
+
+def test_evidence_backfill_of_an_exported_marked_record_still_lists_its_files(tmp_path, monkeypatch):
+    """review 306 (1): the evidence backfill probes records already exported (via the spool); the marker must not empty their file list"""
+    so, _ = _stage1(tmp_path, monkeypatch, gated=True)
+    (tmp_path / "kit" / "land_slots.json").write_text("{}")
+    ev = _probe(tmp_path, "evidence", dict(signoff=str(so)))
+    assert len(ev) == 1 and ev[0]["err"] is None, ev
+    assert any(f[1] == "land_slots.json" for f in ev[0]["files"]), ev
+
+
+@pytest.mark.parametrize("marker", [dict(reason="OT_AUTO_EXPORT=0"), dict(scan=True, reason="x"), dict(scan=0), dict(scan=None), "scan false"])
+def test_only_an_explicit_scan_false_holds(tmp_path, monkeypatch, marker):
+    """review 306 (6): a marker dict without scan, with a truthy / other falsy scan value, or a non-dict marker does not hold the record"""
+    so, _ = _stage1(tmp_path, monkeypatch, gated=True)
+    r = json.loads(so.read_text())
+    r["auto_export"] = marker
+    so.write_text(json.dumps(r))
+    units = _scan(tmp_path, so)
+    assert len(units) == 1 and "err" not in units[0] and not units[0].get("lane_hold"), units
+
+
+# ---- the drain's log line (pick) -------------------------------------------------------------------------------------------------------
+def test_lane_hold_is_logged_once_per_record_and_spool_skips_every_tick():
+    """review 306 (3): pick() names a lane-held record once (ledger lane_hold_said by record sha), not on every tick"""
+    L = dict(units={})
+    held = dict(via="scan", host="epyc14", signoff="/k/stage1_bf/signoff.json", record="ab" * 32, lane_hold="OT_AUTO_EXPORT=0",
+                err="not enqueued by its lane (OT_AUTO_EXPORT=0): the host scan does not export it; the lane's own enqueue does")
+    line = AE.skip_note(L, dict(held), now=1000.0)
+    assert line and "epyc14:/k/stage1_bf/signoff.json" in line and "not enqueued by its lane (OT_AUTO_EXPORT=0)" in line and "abababab" in line
+    assert AE.skip_note(L, dict(held, via="stage1"), now=1300.0) is None                # same record, next tick / other pass: quiet
+    assert AE.skip_note(L, dict(held, record="cd" * 32), now=1300.0)                    # another held record: named once too
+    assert AE.skip_note(L, dict(held), now=1000.0 + AE.LANE_HOLD_SAY_S + 1)             # still held a week later: reminded
+    sp = dict(via="spool", host="h1", signoff="/s/signoff.json", err="no routed DB")
+    assert AE.skip_note(L, sp) == "spool h1:/s/signoff.json skipped: no routed DB"
+    assert AE.skip_note(L, sp) == "spool h1:/s/signoff.json skipped: no routed DB"       # spool skips: every tick, as before
+    assert AE.skip_note(L, dict(via="scan", host="h1", signoff="/x", err="not R-MINIMAL SIGNED")) is None     # ordinary scan skips: silent, as before
+
+
+def test_pick_logs_through_skip_note():
+    src = open(AE.__file__).read()
+    body = src[src.index("    def pick(cands):"):src.index("    def export_one(u):")]
+    assert "_line = skip_note(L, u)" in body and "say(_line)" in body
 
 
 # ---- the lane's own enqueue still exports it -------------------------------------------------------------------------------------------

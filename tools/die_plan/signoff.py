@@ -4952,11 +4952,13 @@ def stage2_kit_capsule(kit, out, max_file=96 << 20, max_total=2 << 30):
 
 
 def auto_export_scan_mark(rec):
-    """SCAN-HOLD 12-18: a stage-1 record written with OT_AUTO_EXPORT=0 says so in its own bytes, so the drain's host scan (auto_export.py PROBE
-    unit: scan / stage1 / counted modes) does not export it either.  Before, OT_AUTO_EXPORT=0 only kept the record off the spool, and the scan
-    exported it anyway (kv3_pv_v3ne 96 nm re-trim, epyc14 .../t96/kv3_pv_v3ne/kit/stage1_bf_20261218_165719, exported 12-18 11:58 PST before its
-    gate).  The marker blocks only the scan: the lane releases the record by calling auto_export_enqueue on it after its gate (the spool path
-    never reads the marker).  Written into the record before it is hashed, so only new records change; existing records are never rewritten."""
+    """SCAN-HOLD 12-18: a stage-1 record written with OT_AUTO_EXPORT=0 says so in its own bytes, so the drain's host scans (auto_export.py PROBE
+    unit(scan_hold=True): the periodic scan, mode scan, and the ROUTED-kit pass, mode stage1, which looks only at a kit's newest stage-1 record) do
+    not export it either.  Before, OT_AUTO_EXPORT=0 only kept the record off the spool, and the scan exported it anyway (kv3_pv_v3ne 96 nm re-trim,
+    epyc14 .../t96/kv3_pv_v3ne/kit/stage1_bf_20261218_165719, exported 12-18 11:58 PST before its gate).  The marker never holds the spool (the
+    lane releases the record by calling auto_export_enqueue on it after its gate, with OT_AUTO_EXPORT unset), the counted list (a record the
+    release counter credits is exported) or the evidence backfill of an exported record.  Stage-1 records only (R-MINIMAL records are not marked).
+    Written into the record before it is hashed, so only new records change; existing records are never rewritten."""
     if os.environ.get("OT_AUTO_EXPORT", "1") == "0":
         rec["auto_export"] = dict(scan=False, reason="OT_AUTO_EXPORT=0",
                                   release="the lane enqueues this record (signoff.auto_export_enqueue) after its gate; the host scan never exports it")
