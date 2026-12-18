@@ -83458,3 +83458,4 @@ Not applicable: "db sha not compared": the row names only the record id (a 64-he
 Scratch tests I added (not part of the PR) reproduced findings 1, 2 and the HELD/SAME-DB/LEGACY behaviours.
 Scratch dir removed after this post.
 - 2026-12-18 13:27 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797629260 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-18 13:28 PST FLEET ALERT epyc8 scratch2 free 84 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
