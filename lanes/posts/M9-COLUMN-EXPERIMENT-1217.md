@@ -1259,3 +1259,98 @@ tar, which moves mtimes earlier — the safe direction. Its accepted plan is `st
 synth, floorplan and placement, with CTS and GRT redone; `kit_resume clean` was not used, and the
 guard that watches it was **pattern-tested** (5 discard cases fire, 6 start-at-cts cases do not)
 because the previous `resume_route.sh` carried no cancel patterns at all.
+
+## Addendum 16 — deck verdicts, the guarded COLUMN-DECK dry run, and the record swaps (2026-12-18 ~16:10 UTC)
+
+### The verdicts: 15 FAIL, 2 ERROR, 0 PASS
+
+All 17 decks of the first wave finished. **Rate: mean 163 minutes per deck, median 161, min 139, max
+206**, measured from the `ot-heavy` admit epoch in each container name to the `record.json` mtime.
+(My first attempt at this used `deck_run.log`'s mtime as the start and produced a nonsensical 0 min:
+that log is appended to throughout, so its mtime is the *finish*.)
+
+The four counted M9 rebuilds fail with the **same classes as the M8 baseline, at slightly higher
+counts** — 29 markers at M8 against 31-42 at M9:
+
+| unit | counted sha | N | classes |
+|---|---|---|---|
+| `pv88891f20` | `6a8a2440` | 33 | V4.S.1-2-3 28, V4.M5.AUX.2 3, M4.W.3 2 |
+| `pvb22875c0` | `840057f9` | 31 | V4.S.1-2-3 26, M4.W.3 2, V4.M5.AUX.2 3 |
+| `pv8c197f8e` | `ef96afb3` | 40 | V4.S.1-2-3 35, M4.W.3 2, V4.M5.AUX.2 3 |
+| `pvb3e2a60a` | `e26b34e1` | 42 | V4.S.1-2-3 37, M4.W.3 2, V4.M5.AUX.2 3 |
+| M8 baseline | `20a03297` | 29 | V4.M5.AUX.2 3, V4.S.1-2-3 24, M4.W.3 2 |
+
+**So an M9 rebuild does not clear these classes.** COUNT-AUDIT established why a waiver cannot help
+either: **V4.S.1-2-3 is a via SPACING rule, not a SHORT class**, and the 12-01 same-pin waiver only
+examines `SHORT.*` markers. Every class here matches `routed_tier.DECK_MARK_CLASS`, so a FAIL in the
+exact note form is a **spacing-only deck mark**: the unit stays counted at stage 1, loses routed+DRC
+and sign-off, and shows as `merged-deck-fail-spacing`. The fix is a route ECO that repairs spacing,
+not a layer change, not a waiver, and not a rebuild.
+
+**Two corrections to what this lane said earlier:** M4.S.5/M5.S.5 (262-360 markers on three units) is
+**the same spacing family at higher counts**, not a separate defect as I first reported; and my guess
+that "most of these are a witness run from passing" was wrong, because the witness never sees a
+spacing class.
+
+### The two ERROR units are a different problem, and they are not in the 15
+
+| unit | host | marker census |
+|---|---|---|
+| `pv0713a75a` | epyc13 | **1,846 SHORT** (SHORT.M4 1,333, SHORT.M5 513) + 26 spacing (V4.S.1-2-3 20, M4.W.3 3, V4.M5.AUX.2 3); 1,872 lines, **all zone HARDCORE**; top masters ot_v41_bf_col3_c 827, ot_s81_cfg7_seq 559, dsfd_node_NNfd 233, ot_s81_cfg7_seq_bfp 137 |
+| `pv69c7e9a6` | epyc7 | ERROR, not yet censused |
+
+`pv0713a75a` crashed with *"same-pin witness failed (OT_MDRC_NET_WITNESS=0 turns it off)"*. The
+witness only runs when SHORT markers exist, which is consistent with its census. **Whether those
+1,846 SHORTs are same-pin (waivable) or physical (blocking) is unresolved** — the witness died before
+deciding, and `mgd/witness_run.log` holds the failure. Physical SHORTs block, so this unit must not
+be published as a mark, and it is excluded from the 15 both by this lane's scoping and by the publish
+code, which drops `ERROR` verdicts by construction.
+
+### The guarded COLUMN-DECK append: dry run, verified, awaiting COORD's glance
+
+No tool writes `lanes/COLUMN-DECK.tsv`. `merged_drc_queue.py publish` appends only to
+`MERGED-DRC.tsv` and `COUNT-DO-NOT-COUNT.tsv`, and its own export index
+(`MDRC_EXPORT/INDEX.tsv`) has been gone fleet-wide since the 12-14 BUG-2 sweep — I searched six
+hosts. Every COLUMN-DECK row since 12-14 was a lane append committed with `coord-commit.sh`, so
+COORD directed this lane to write it as a **guarded** append and gated it on a posted dry run.
+
+Dry run, on a scratch copy, live file untouched:
+
+```
+live          : 69,060 B, 205 lines, md5 dcd19ff53891
+dry           : 220 lines           (delta exactly +15)
+unified diff  : 16 '+' lines = 15 rows + the '+++' header
+                 1 '-' line  = the '---' header only, no old row removed
+first 205 lines of dry vs live : BYTE-IDENTICAL (md5 dcd19ff538913d57884bd94fe9252a61 both)
+appended tail                  : exactly 15 lines, byte-identical to the rows file
+duplicate shas against live    : 0
+trailing newline on live       : present (so the append cannot corrupt the last row)
+```
+
+Two units of the 15 already carry rows on **different** databases, which the no-duplicate rule
+allows: `pvb095fa2f` (2 rows) and `pv88891f20` (2 rows).
+
+Every row was generated from this lane's own `record.json` files — **no hand-typed counts** — and
+each is re-checked for `N == sum(counts)`, the landing phrase present exactly once, a 64-hex sha, and
+all classes matching the mark pattern. The landing phrase is **byte-identical** to the sanctioned
+`b5694b8a8c8` rows:
+`landing check: 0 parent shapes on a macro pin of another net; 0 macro pins whose net never reaches the real pin metal`.
+Host is stamped with the ssh alias (`epyc13`, `epyc7`) to match precedent; my first pass wrote the
+hostname `mighty-parakeet` and was regenerated.
+
+**Why the form matters so much:** COUNT-AUDIT's first copy-run put a free-text provenance tail on the
+notes, the tally read the rows as **HOLDS** instead of marks, and **ROUTED fell 827 -> 816**. A note
+whose dict total does not equal the sum of its counts does the same. That is the failure this dry run
+exists to prevent.
+
+### Record swaps, from the ledgers rather than from memory (for COUNT-AUDIT's change rows)
+
+| unit | old counted sha | new counted sha | what changed |
+|---|---|---|---|
+| `col_h9_r1__t1__cl49d7a23e__pv88891f20` | `20a03297e3f94f` (2 COLUMN-DECK rows + 1 MERGED-DRC row) | `6a8a2440b61eadf7` | the M8-ceiling routed database of 12-10 was replaced as the counted record by this lane's M9 fresh build of 12-17 |
+| `col_h9_r0_p1__t1__pv8c197f8e` | `82b0930145a12275` (MERGED-DRC row only, **no** COLUMN-DECK row) | `ef96afb3acdf5435` | same, and its only prior ledger trace was a merged-DRC row |
+| `col_h9_r0_p1__t1__pvb3e2a60a` | **none** | `e26b34e1859dd017` | **not a swap**: this unit had no prior row in either ledger, so its M9 record is a first entry |
+
+`pvb22875c0` (`840057f96a571689`) is also counted on this lane's M9 build but was not in COORD's swap
+list; `pv697f40c9` is **not** affected — the tally counts `83bc475c5f82` for it, not this lane's
+`8b61df33`.
