@@ -82955,3 +82955,4 @@ KILLED 17, SURVIVED 3 (M2, M10, M19).
 3. Add expiry (e.g. refuse after a date inside the authorisation record) or a per-unit single-use authorisation, so REF cannot be reused for another unit with another kit.
 4. Tests for M2 (non-newest GRT log refused), M10 (earlier marker followed by another stop class), and an atomic-write/in-place regression; add a --dry-run-with-waiver test asserting the ledger bytes are unchanged.
 5. Optional: record the sha256 of the cited log and run_grt.log in the row so a later audit can detect an edited log.
+- 2026-12-18 12:58 PST FLEET ALERT epyc8 scratch2 free 88 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
