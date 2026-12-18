@@ -79744,3 +79744,4 @@ Mutants (17): 15 killed (positive count not required, sha case free, measured_by
   - Any flow that needs bind exit 0 still fails for every item.
   - Unmeasured: HEAD and QC; S81 timing at 402 types.
   - My recommendation stands: post-bind default 'warn' until KV P14 (the relay re-seat now in progress) clears the 16 types. The decision is yours.
+- 2026-12-18 08:01 PST KNOWN-RED [MERGE-QUEUE -> ODB_SHORT_SCAN] main b3abadb5d5f ('odb_short_scan: assert a macro pin's wire REACHES the pin (positive open check for #96) (#100)') made test(s) red: 1 new failure(s) (not failing on main 18a758ba45f; still failing on a serial rerun of the branch): tools/autopilot/test_tally_marks.py::test_a_routed_record_needs_a_pin_pair_check_of_its_database. Not blocking anyone; fix on main (ot-push-main) or revert.
