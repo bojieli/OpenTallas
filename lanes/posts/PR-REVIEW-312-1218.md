@@ -70,3 +70,31 @@ E6 NFS-like shared storage: claims are created on $H through ssh, so atomicity i
 E7 MISMATCH-GIVEN-UP is permanent and keyed by sha: a stager that delivered a corrupt/partial copy for 30 passes (~1 h at POLL 120 s) makes unit+sha done in both modes; a later correct restage of the SAME sha is never measured. Make it expire when the staged file is newer than the row, or document that the stager must change the sha.
 
 Required before approve: E1 and E2, with tests (two takeovers racing; live old owner not stolen), plus tests for M19 and M20. E3-E7: header notes.
+
+---
+# DELTA 3 on head 7b657302b4616939d0d05283c56aec3edfa03852 (gh-verified full sha; previous 68db563b)
+
+VERDICT on 7b65730: REQUEST-CHANGES (two small real defects: F1 stuck empty-owner claim, F2 sweep_clear can drop driver rows and delete any status; plus test gaps). E1-E7 are otherwise fixed as claimed.
+
+Verified on stubbed runs (tmp HOME, fake ssh, no hub): 34 tests pass (26 s); shellcheck 5 warnings, no errors.
+E1 CAS: a harness that sources the real claim/takeover/unclaim functions from driver.sh and races THREE contenders on one stale claim, 200 rounds with random 0-40 ms delays: 200/200 rounds exactly one CLAIMED, the owner file always names the winner, no takeover lock left behind. A crashed .takeover lock: older than 600 s it is removed and the next pass takes over (stubbed run finished, 1 row); a fresh one (< 600 s) makes the driver wait (expected, bounded 10 min, not forever). A garbage epoch in the owner file is treated as stale cross-host and taken over (stubbed run finished).
+E2: same-host liveness is checked first through /proc (EPERM-safe); a live same-host owner is never stolen by age; age decides only cross-host.
+Done re-check under the claim: present (M24 red).
+Tally: unchanged format; GIVEN-UP / MISMATCH-GIVEN-UP / SHA-MISMATCH have status != OK and are skipped by _sweep_rows.
+
+Mutants: 28 (my 20 re-expressed + 8 new): 23 killed, 5 survived.
+ - Killed (new): CAS compare removed, takeover mkdir lock removed, unclaim without owner check, done re-check under claim removed, same-host /proc liveness removed, plus all earlier ones including M19 (MISMATCH-GIVEN-UP done) and M20 (trap release), now red.
+ - SURVIVED M22: refresh_claim before every rung removed (34 pass).
+ - SURVIVED M23: refresh_claim in the admission poll removed (34 pass). So the E2 claim "refreshed every poll and rung" is not pinned by any test.
+ - SURVIVED M25: the 600 s expiry of a crashed .takeover lock removed (34 pass).
+ - SURVIVED M27: refresh without the owner check (a taken-over driver would overwrite the new owner's epoch) (34 pass).
+ - SURVIVED M28: `trap 'exit 143' TERM INT` removed (34 pass; the EXIT trap still fires, so only the exit status changes).
+
+Findings:
+F1 (real, rare): a claim dir with NO owner file (driver died between `mkdir` and the owner write) is never taken over. claim() reports "HELD ? ? <dir mtime> <age>"; once older than the TTL the driver tries takeover with expected owner "? ? <mtime>", but the CAS reads the owner file (empty) and compares it to that string: never equal, so every pass logs "takeover lost to another driver: waiting" and the unit stays LEFT forever. Reproduced (claim dir 40000 s old, no owner: still waiting, 0 rows). Fix: in takeover treat an empty/missing owner as matching the "? ? t" expectation (or compare the directory mtime), or write the owner inside the mkdir step (mkdir a temp dir containing owner, then rename).
+F2 (sweep_clear.sh, real): (a) it takes `flock R.lock`, but driver.sh `row()` is a plain `>> results.tsv` with no flock, so a row appended between clear's copy/awk and the final `mv` is lost (the mv replaces the inode). The lock protects nothing against the drivers it is meant to coexist with. Put the same flock around every driver append (and around the done-check/count reads), or have sweep_clear refuse while any driver runs. (b) the STATUS argument is not restricted: `sweep_clear.sh R u <sha> OK` removes the OK row (and `FAILED-rc1` rows too): verified, backup is made but the guarded tool can erase a measured result; whitelist GIVEN-UP, MISMATCH-GIVEN-UP, SHA-MISMATCH only. (c) the backup name has one-second resolution, two clears in the same second overwrite the first backup (verified: one backup file for two clears); use nanoseconds or mktemp. (d) fixed tmp name R.tmp-clear. What is right: exact full-string match on unit, sha and status (prefix sha refused, other unit's row and other sha's row untouched, verified), refuses when nothing matches, content-count check aborts (a file without a final newline is refused), writes via tmp+mv.
+F3 (note): ME_HOST is `hostname -s`; this workstation's short name is the generic "ubuntu". Two driver machines with the same short hostname would be judged "same host" and checked against the wrong /proc: use a host id that is unique per machine (hostname -f or machine-id).
+F4 (note): the cross-host refresh is check-then-write (owner_is_me, then mv) and not under the .takeover lock, so an owner's refresh can overwrite a taker's fresh owner in a narrow window; only reachable cross-host where the owner is slow; low.
+F5 (note): the 600 s expiry of a .takeover lock compares the remote mtime with the local clock (skew applies).
+
+Required before approve: F1 and F2(a,b) with tests; test pins for M22, M23, M25, M27 (an assertion that the owner epoch advances between rungs and during an admission wait, and that a crashed takeover lock is cleared after 600 s).
