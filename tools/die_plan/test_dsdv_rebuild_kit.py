@@ -425,3 +425,59 @@ def test_kit_macro_files_reads_every_config_list(tmp_path):
     (k / "config.mk").write_text(MACRO_CFG + "export ADDITIONAL_GDS = /work/macros/ot_m.gds \\\n  /work/macros/ot_n.gds\n")
     (k / "macros/ot_m.gds.json").write_text("{}")
     assert D.kit_macro_files(k) == ["ot_m.gds", "ot_m.gds.json", "ot_m.lef", "ot_m_ff.lib", "ot_m_tt.lib", "ot_n.gds"]
+
+
+# ---- FF-lib daemon (COORD 12-18): --no-ff-swap is explicit, default off prints the risk and the probed daemon state; the probe is stubbed ----
+def probe(monkeypatch, sc, pr):
+    monkeypatch.setattr(D, "_ff_systemctl", lambda: sc)
+    monkeypatch.setattr(D, "_ff_process", lambda: pr)
+
+
+def test_ff_daemon_state_combines_the_two_probes_and_never_raises(monkeypatch):
+    for sc, pr, want in (("active", None, "active"), (None, True, "active"), ("inactive", True, "active"), ("inactive", False, "inactive"),
+                         (None, False, "inactive"), ("inactive", None, "unknown"), (None, None, "unknown")):
+        probe(monkeypatch, sc, pr)
+        assert D.ff_daemon_state()["state"] == want, (sc, pr)
+
+    def boom():
+        raise RuntimeError("no proc")
+    monkeypatch.setattr(D, "_ff_process", boom)
+    assert D.ff_daemon_state() == dict(state="unknown", systemctl="unknown", process="unknown")
+
+
+def test_without_no_ff_swap_no_marker_and_the_risk_is_printed_and_recorded(tmp_path, monkeypatch, capsys):
+    for i, (sc, pr, want) in enumerate((("active", True, "active"), ("inactive", False, "inactive"), (None, None, "unknown"))):
+        src = old_kit(tmp_path / ("a%d" % i), PINS)
+        (src / D.FF_OPTOUT).write_text("an old lane's opt-out\n")                       # an inherited marker is not an opt-out of this rebuild
+        monkeypatch.setattr(S, "plan_taps", lambda plan, tn: TAPS)
+        probe(monkeypatch, sc, pr)
+        plan = tmp_path / "plan.json"
+        plan.write_text("{}")
+        out = tmp_path / ("o%d" % i) / "kit"
+        out.parent.mkdir()
+        ok, man = D.rebuild(src, out, plan, "dp_x", narrow=True)
+        err = capsys.readouterr().err
+        f = man["ff_swap"]
+        assert ok and not (out / D.FF_OPTOUT).exists() and (src / D.FF_OPTOUT).is_file()
+        assert f["no_ff_swap"] is False and f["daemon"]["state"] == want and f["inherited_marker_dropped"] is True and f["markers_effective"] == []
+        assert f["started"] is False                                                     # --narrow dropped the netlist: nothing under base/
+        assert "DSDV_REBUILD FF-SWAP RISK: an unstarted kit's *_ff.lib may be replaced by the funcdefects-ffexact daemon" in err
+        assert "daemon on this host: %s" % want in err
+        assert json.loads((out / "dsdv_rebuild_manifest.json").read_text())["ff_swap"]["daemon"]["state"] == want
+
+
+def test_no_ff_swap_writes_the_marker_with_a_reason_and_records_it(tmp_path, monkeypatch, capsys):
+    src = old_kit(tmp_path / "a", PINS)
+    monkeypatch.setattr(S, "plan_taps", lambda plan, tn: TAPS)
+    probe(monkeypatch, "active", True)
+    plan = tmp_path / "plan.json"
+    plan.write_text("{}")
+    out = tmp_path / "o" / "kit"
+    out.parent.mkdir()
+    assert D.main([str(src), str(out), "--plan", str(plan), "--type", "dp_x", "--no-ff-swap"]) == 0
+    err = capsys.readouterr().err
+    m = (out / D.FF_OPTOUT).read_text()
+    assert m.startswith("DSDV_REBUILD --no-ff-swap: dsdv_rebuild_kit rebuild of %s from %s at " % (out, src.resolve())) and "funcdefects-ffexact opt-out" in m
+    f = json.loads((out / "dsdv_rebuild_manifest.json").read_text())["ff_swap"]
+    assert f["no_ff_swap"] is True and f["marker"] == str(out / D.FF_OPTOUT) and f["markers_effective"] == [str(out / D.FF_OPTOUT)]
+    assert f["daemon"]["state"] == "active" and "FF-SWAP RISK" not in err and "DSDV_REBUILD FF-SWAP opt-out marker written" in err

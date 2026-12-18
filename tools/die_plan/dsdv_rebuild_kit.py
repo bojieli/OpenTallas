@@ -2,7 +2,7 @@
 """dsdv_rebuild_kit.py -- rebuild an old-stack dsdv kit into a current kit: stack13 + exact pads (0.005 um) + narrow RTL defines.
 
   dsdv_rebuild_kit.py SRC_KIT OUT_KIT --plan PLAN.json [--type T] [--max-layer M9] [--narrow] [--keep-run]
-  (views: [--keep-source-views] [--allow-view-design-change] [--accept-lib-change REASON] [--view-root DIR])
+  (views: [--keep-source-views] [--allow-view-design-change] [--accept-lib-change REASON] [--view-root DIR] [--no-ff-swap])
   (also: [--driver run_kit.sh] [--rt RT])  the flow driver run_kit.sh beside OUT_KIT is installed and must be stage-1 safe (step 5)
   dsdv_rebuild_kit.py check KIT [--keep-run]          the result checks only (exit 1 = fail; a kit still carrying stale state fails)
 
@@ -22,6 +22,9 @@ What it does (the steps S81-DSDV-REVIVE did by hand for iq_C, 12-10):
     rewrites in place, a .lib whose bytes differ from the kit's current one (a timing change: --accept-lib-change REASON takes it, the reason
     and both shas go into macro_views.lib_changes; every such lib is printed, DSDV_REBUILD LIB-CHANGE).  --keep-source-views keeps the old macros/
     and records mode keep_source_views.  Same SIZE + pin set = an allowed swap; the pin-rect deltas are logged.
+  3c FF-lib daemon (COORD 12-18): --no-ff-swap writes OUT_KIT/.no-ff-swap (reason line: this rebuild + time).  Default off: a marker copied from
+    the source is dropped, and "DSDV_REBUILD FF-SWAP RISK" prints that the funcdefects-ffexact daemon may replace an unstarted kit's *_ff.lib after
+    the rebuild, with the daemon state on this host (active / inactive / unknown; never fails the rebuild).  Manifest ff_swap records both.
   4 writes OUT_KIT/dsdv_rebuild_manifest.json (source kit, plan sha, every file changed / added / removed vs SRC_KIT with sha256) and runs check()
   5 flow driver: <dir>/gen/run_kit.sh beside the kit.  --driver PATH, else one already beside OUT_KIT, else <rt>/tools/die_plan/run_kit.sh (--rt / env
     OT_TOOLSTALE_RT) is installed beside OUT_KIT.  A driver is stage-1 safe when it has the OT_S1 token or never runs hold_gate.tcl (spelling-independent); a sibling / --driver that is not is refused ("DSDV_REBUILD REFUSE driver", non-zero).  A pre-12-06 driver ran the post-CTS
@@ -440,8 +443,86 @@ def apply_views(out, rec):
     return rec
 
 
+# ---- FF-lib daemon (COORD 12-18): funcdefects-ffexact (FUNC-DEFECTS/ffre/watch.py, user service on epyc8/epyc9) swaps superseded _ff.lib files by
+# content in every kit under */gen/* without a signoff.json, unless the kit has started (a file under run/results/*/*/base/ or run/logs/*/*/base/)
+# or an opt-out marker .no-ff-swap sits in the kit dir or one or two levels above it.  The swap is a deliberate fix: the rebuild never opts out on its
+# own; --no-ff-swap writes the marker, otherwise the risk and the probed daemon state are printed and recorded.
+FF_OPTOUT = ".no-ff-swap"
+FF_SERVICE = "funcdefects-ffexact.service"
+FF_WATCH = "FUNC-DEFECTS/ffre/watch.py"
+
+
+def _ff_systemctl():
+    """-> 'active' / 'inactive' / None (cannot tell) from systemctl --user is-active"""
+    import subprocess
+    try:
+        r = subprocess.run(["systemctl", "--user", "is-active", FF_SERVICE], capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    s = r.stdout.strip()
+    return "active" if s == "active" else ("inactive" if s in ("inactive", "failed", "dead") else None)
+
+
+def _ff_process():
+    """-> True / False / None (cannot tell): a process whose command line names FF_WATCH (read from /proc, never this probe itself)"""
+    try:
+        pids = [p for p in os.listdir("/proc") if p.isdigit()]
+    except OSError:
+        return None
+    me = str(os.getpid())
+    for p in pids:
+        if p == me:
+            continue
+        try:
+            with open("/proc/%s/cmdline" % p, "rb") as f:
+                if FF_WATCH.encode() in f.read():
+                    return True
+        except OSError:
+            continue
+    return False
+
+
+def ff_daemon_state():
+    """-> dict(state=active|inactive|unknown, systemctl, process).  active when either probe sees it; inactive only when the process scan ran and
+    found none and systemctl does not say active; otherwise unknown.  Never raises."""
+    try:
+        sc, pr = _ff_systemctl(), _ff_process()
+    except Exception:                               # noqa: BLE001 - a probe never fails the rebuild
+        sc, pr = None, None
+    st = "active" if (sc == "active" or pr is True) else ("inactive" if pr is False else "unknown")
+    return dict(state=st, systemctl=sc or "unknown", process={True: "running", False: "none", None: "unknown"}[pr])
+
+
+def ff_swap(out, no_ff_swap, src):
+    """--no-ff-swap: write OUT_KIT/.no-ff-swap with a reason line.  Off: a marker copied from the source kit is dropped (an inherited silent opt-out),
+    the daemon-swap risk is printed with the probed daemon state, and markers above the kit (which the daemon also honours) are reported."""
+    out = Path(out)
+    mk = out / FF_OPTOUT
+    rec = dict(no_ff_swap=bool(no_ff_swap), marker=None, inherited_marker_dropped=False)
+    if no_ff_swap:
+        import datetime
+        mk.write_text("DSDV_REBUILD --no-ff-swap: dsdv_rebuild_kit rebuild of %s from %s at %s keeps its staged _ff.lib bytes (funcdefects-ffexact opt-out)\n"
+                      % (out, src, datetime.datetime.now().astimezone().isoformat(timespec="seconds")))
+        rec["marker"] = str(mk)
+        print("DSDV_REBUILD FF-SWAP opt-out marker written %s (--no-ff-swap)" % mk, file=sys.stderr)
+    elif mk.exists():
+        mk.unlink()
+        rec["inherited_marker_dropped"] = True
+        print("DSDV_REBUILD FF-SWAP dropped %s copied from the source kit (no --no-ff-swap)" % mk, file=sys.stderr)
+    rec["markers_effective"] = [str(d / FF_OPTOUT) for d in (out, out.parent, out.parent.parent) if os.path.lexists(d / FF_OPTOUT)]
+    rec["started"] = bool(list(out.glob("run/results/*/*/base/*")) + list(out.glob("run/logs/*/*/base/*")))
+    rec["daemon"] = ff_daemon_state()
+    if not no_ff_swap:
+        print("DSDV_REBUILD FF-SWAP RISK: an unstarted kit's *_ff.lib may be replaced by the funcdefects-ffexact daemon (%s) after this rebuild, so the "
+              "manifest's FF shas may stop matching the bytes; daemon on this host: %s (systemctl %s, process %s); kit started (daemon skips): %s; "
+              "opt-out markers in effect: %s; --no-ff-swap opts out" % (FF_WATCH, rec["daemon"]["state"], rec["daemon"]["systemctl"],
+                                                                        rec["daemon"]["process"], rec["started"], rec["markers_effective"] or "none"),
+              file=sys.stderr)
+    return rec
+
+
 def rebuild(src, out, plan, tn=None, max_layer="M9", narrow=False, keep_run=False, driver=None, rt=None, keep_source_views=False,
-            allow_view_change=False, view_root=None, accept_lib_change=None):
+            allow_view_change=False, view_root=None, accept_lib_change=None, no_ff_swap=False):
     src, out = Path(src).resolve(), Path(out).resolve()
     new, srcdrv = pick_driver(src, out, driver, rt)
     tn = tn or src.name
@@ -459,6 +540,7 @@ def rebuild(src, out, plan, tn=None, max_layer="M9", narrow=False, keep_run=Fals
     taps = S13.plan_taps(plan, tn)
     rec = S13.patch(out, taps, max_layer)
     narrow_changed, defines = (set_narrow(out) if narrow else (False, None))
+    ffs = ff_swap(out, no_ff_swap, src)
     after = tree_shas(out)
     changed = sorted(k for k in after if k in before and after[k] != before[k])
     added = sorted(k for k in after if k not in before)
@@ -467,7 +549,7 @@ def rebuild(src, out, plan, tn=None, max_layer="M9", narrow=False, keep_run=Fals
     man = dict(schema="dsdv_rebuild_kit.v1", source_kit=str(src), out_kit=str(out), type=tn, plan=str(plan), plan_sha256=sha(plan),
                max_routing_layer=max_layer, copied_files=ncopied, plan_taps=len(taps), stack13=dict(clock_taps=rec["clock_taps"], reset_pin_pads=rec["reset_pin_pads"]),
                narrow_requested=narrow, narrow_defines_added=narrow_changed, verilog_defines=defines,
-               driver=dict(installed=new, source=srcdrv), macro_views=views, stripped_stale=stripped, changed=changed, added=added, removed_outside_run=removed, run_tree="kept" if keep_run else "synthesis outputs only", check=chk)
+               driver=dict(installed=new, source=srcdrv), macro_views=views, ff_swap=ffs, stripped_stale=stripped, changed=changed, added=added, removed_outside_run=removed, run_tree="kept" if keep_run else "synthesis outputs only", check=chk)
     (out / "dsdv_rebuild_manifest.json").write_text(json.dumps(man, indent=1) + "\n")
     return ok, man
 
@@ -492,10 +574,12 @@ def main(argv=None):
     ap.add_argument("--allow-view-design-change", action="store_true", help="take a plan view whose SIZE / MACRO / pin-name set differs from the source kit's")
     ap.add_argument("--accept-lib-change", metavar="REASON", help="take plan .lib files that differ from the kit's current ones (a timing change); "
                     "the reason and both sha256s per lib go into the manifest")
+    ap.add_argument("--no-ff-swap", action="store_true", help="write OUT_KIT/.no-ff-swap (reason line) so the funcdefects-ffexact daemon keeps "
+                    "this kit's _ff.lib bytes; default off: the daemon-swap risk and the daemon state are printed and recorded")
     ap.add_argument("--view-root", help="repository root of the plan's relative view paths (default: gen_phys.view_root(): $OT_REPO_ROOT, else this checkout)")
     n = ap.parse_args(a)
     ok, man = rebuild(n.src, n.out, n.plan, n.type, n.max_layer, n.narrow, n.keep_run, n.driver, n.rt, n.keep_source_views, n.allow_view_design_change,
-                      n.view_root, n.accept_lib_change)
+                      n.view_root, n.accept_lib_change, n.no_ff_swap)
     c = man["check"]
     print("DSDV_REBUILD %s %s: changed %d added %d; stack13 block %s lef %s; pad hooks %s clock pins %s without hook %s" % (
         "PASS" if ok else "FAIL", n.out, len(man["changed"]), len(man["added"]), c["config_has_stack13_block"], c["stack13_lef"],
