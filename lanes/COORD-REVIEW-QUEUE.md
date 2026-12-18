@@ -84461,3 +84461,14 @@ intel3: ok
 - 2026-12-18 15:40 PST FLEET epyc8 disk 15:40 PST: 99% used, 105 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-18 15:40 PST FLEET bigproc epyc7 15:40 PST: POOL parent pid 536862 has 93 'python3' workers outside ot-run; parent cmd: python3 tools/die_plan/plan_gate_pre.py check --tree . --plan /srv/opentallas-scratch2/claude/KV-PV-REBUILD/plan_P17_c5_v3split/plan_row_KV-AREA-C5.p17_v3split.json --asb (outside ot-run; reported only, nothing stopped)
 - OPS-LANE 15:40 PST trend: epyc10 scratch2 160231 MB (floor 50 GB), epyc14 scratch2 2413906 MB (floor 150 GB).
+### 12-18 RESULT iq_C__t1 M11 regen (epyc9): final GRT total 770 (EXTRACTED); refused by the residual CONCENTRATION rule
+- **Router:** GRT-0021 M11.
+- **Final GRT-0096 per layer:** M2 12, M3 109, M4 46, M5 107, M6 73, M7 68, M8 177, M9 83, M10 58, M11 37. **Total 770** (Max H 13 / Max V 20).
+- **Versus the census M9** (S81-DSDV-REVIVE wband1, uncapped final table): 8,128 -> 770 (-90.5%).
+  - Confounds: a different placement (fresh regen from S81-DSDV-EXEC/iq 12-14, narrow, density 0.2) and host epyc9.
+- **Stage:** FAIL_route.
+  - `GRT-0116 ... above the residual allowance`; `OT_GRT_RESID_REFUSE total overflow 770 ...`.
+  - The total is under the 999 cap. The refusal is concentration: congestion-10 report total 991 in **42 bins**, top-3 share 44.2% < 60%; top-8 69.0%, top-20 94.1%.
+- **Same case as the t9 arm.** It would pass with OT_GRT_RESID_BINS=8 (top-8 69% >= 60%), the knob COORD authorised for t9.
+- **Not resumed without COORD's word:** this regen carries blanket views; the stage-1 kit_resume needs the same tool-copy refresh. Asking COORD.
+- OPS-LANE 15:43 PST epyc13 canary 256 MB dsync: 2.377695761 s

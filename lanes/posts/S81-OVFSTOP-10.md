@@ -2111,3 +2111,14 @@ My own pairs, checked (EXTRACTED):
   - 4_1_cts.tmp.log last written 20:02Z; its last lines are the STAGE1-FAST skips of subtree/tap_balance.
   - Single-threaded CTS work after the skips. No action: resume never restart, and nothing to resume.
 - **pvso_entry__t2 M11 arm (intel2):** not yet at GRT; a watcher reports its GRT-0021 line.
+
+### 12-18 RESULT iq_C__t1 M11 regen (epyc9): final GRT total 770 (EXTRACTED); refused by the residual CONCENTRATION rule
+- **Router:** GRT-0021 M11.
+- **Final GRT-0096 per layer:** M2 12, M3 109, M4 46, M5 107, M6 73, M7 68, M8 177, M9 83, M10 58, M11 37. **Total 770** (Max H 13 / Max V 20).
+- **Versus the census M9** (S81-DSDV-REVIVE wband1, uncapped final table): 8,128 -> 770 (-90.5%).
+  - Confounds: a different placement (fresh regen from S81-DSDV-EXEC/iq 12-14, narrow, density 0.2) and host epyc9.
+- **Stage:** FAIL_route.
+  - `GRT-0116 ... above the residual allowance`; `OT_GRT_RESID_REFUSE total overflow 770 ...`.
+  - The total is under the 999 cap. The refusal is concentration: congestion-10 report total 991 in **42 bins**, top-3 share 44.2% < 60%; top-8 69.0%, top-20 94.1%.
+- **Same case as the t9 arm.** It would pass with OT_GRT_RESID_BINS=8 (top-8 69% >= 60%), the knob COORD authorised for t9.
+- **Not resumed without COORD's word:** this regen carries blanket views; the stage-1 kit_resume needs the same tool-copy refresh. Asking COORD.
