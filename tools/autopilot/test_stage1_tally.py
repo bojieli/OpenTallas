@@ -1649,3 +1649,20 @@ def test_a_drc_fail_obligation_mark_binds_to_the_database_it_names(tmp_path, cap
     base, _ = _obligation_run(tmp_path / "base", "die ties 105 straps", counted)
     stale_row, _ = _obligation_run(tmp_path / "stale2", stale, counted)
     assert (base["stage1"], base["signed"]) == (stale_row["stage1"], stale_row["signed"])
+
+
+def test_the_strict_drc_alternative_shows_the_unknown_after_drop_count(tmp_path):
+    """review of #308: the strict-DRC alternative is more optimistic by the units never re-measured on the counted database: say how many, beside it"""
+    lanes = seed_required_ledgers(tmp_path)
+    (lanes / "DIE-OBLIGATION.tsv").write_text("# seeded\nKV\ta\tDRC FAIL: 1 real marker (fresh drc_truth, odb 06ee51d397ee = the counted database)\n")
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    rows = S.write([item("a", src="x:/ECTLK/q3__302.4x172.8/signoff.json", odb_sha256="346edbc7" + "1" * 56)], cache, tmp_path, "now")
+    a = by_unit(rows)["a"]
+    assert (a["stage1"], a["signed"]) == ("yes", "yes") and a["die_obligation"].startswith("DRC FAIL MARK DROPPED")
+    for name in ("STAGE1-SUMMARY.txt", "PUBLISHED-COUNT.txt"):
+        text = (lanes / name).read_text()
+        line = [ln for ln in text.splitlines() if ln.startswith("STRICT-DRC UNKNOWN AFTER DROP")]
+        assert len(line) == 1 and "1 of the signed units kept in the strict-DRC total have DRC unknown" in line[0], name
+        assert ", 1 of them because their DRC FAIL mark named another database" in line[0], name
+    assert text.index("STRICT-DRC SIGNED TOTAL") < text.index("STRICT-DRC UNKNOWN AFTER DROP")                 # PUBLISHED-COUNT: shown beside the strict total
