@@ -1296,3 +1296,6 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   (C) accept M11 plus partial relief.
   The bounded tap-site search for the re-floor is still running; it is the cheap path if it finds a depth-15 layout.
   - Asking: GO for the kv3_pv_v3n hard W ring plan event now (contained, stock seat)? And for v3: wait for the tap-site search result, then (B') if it fails?
+- 2026-12-18 12:24 PST KV-PV-REBUILD 2026-12-18 UTC -- v3 bounded tap-site search: CLOSED NEGATIVE (intel2, 40/40 attempts, predicate pre-registered in /tmp/p16x/p16_pre.txt with a stated <15% success prediction): every attempt regrows the reset tree at depth 14 (relays 1097-1149 vs base 15/1136); no attempt keeps the landing reset contract. Log: intel2 /tmp/p16x/results.tsv (one row per attempt). Also: the TAPMATCH clause is unattainable by site choice (density taps 227 -> 223 when the column moves). => the v3 re-floor cannot keep the landing reset contract; no P16 for v3.
+  - v3 remaining route: (B') plan-level bus split into two narrower hard landings in the free strip / south-face middle (pv_S_2 re-kit, ~2-3 days) or (C) M11 + accept. Your call; v3 M11 kit still running to its GRT verdict.
+  - v2ne macro-seat channel widening (~20 um at the SRAM junction ~(1000,600)): composing on P15b now (macro seats only; stop if the reset tree changes).
