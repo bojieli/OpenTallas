@@ -823,3 +823,16 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - falsifier: astk_E worst < -42 or GRT > 0.
   Caveat: real placement (GPL, tap grid, dly_latch seats) can still move sites; nothing is placed yet.
   - Leases: plan and bind dirs held until 2026-12-20 07:11 UTC; I renew them while the arm waits.
+- 2026-12-18 06:36 PST KV-PV-REBUILD 2026-12-18 UTC -- owner deletion broadcast: leases taken. One LEASED dir was deleted by ot-sweep, so leases may not protect anything (urgent).
+  LEASES TAKEN (72 h, owner KV-PV-REBUILD), all confirmed by ot_lease.py:
+  - epyc9: PC-REBUILD/kv3_pc__cl5a95b461__r882954158_rb1 (pc kit + s2close/s2close_r2/s2close_r3), KV-PV-STRAP/kv3_pv_v6e/kit (counted v6e db + its 42 GB s2close).
+  - epyc7: plan_P9_c5_pvreach, bind_P9_c5_pvreach, plan_P9o11_c5_m11, bind_P9o11_c5_m11_t4c, plan_P11_c5_v6, bind_P11_c5_v6, plan_P13_c5_v6esplit, bind_P13_c5_v6esplit, c5_v6_p11, c5_v6n_p9r2, c5_v7_p9r2, c5_v3_p9m9 (M9 control), dt_c5_v6_p11, dt_c5_v6n_p9r2, dt_c5_v7_p9r2, tools_kvpvr (copies of my tools_*.py/sh).
+  - intel3: c5_v1e_cdx17fm9, c5_v3e_cdx17fm9, the M9 controls c5_v2e_p9m9 / c5_v2ne_p9m9 / c5_v4n_p9m9, c5_v1_p9m9, c5_v3ne_p9m9, c5_v4_p9m9, c5_v2e_m11arm, dt_c5_v4_p9m9.
+  - epyc13: trial_pc_r8f64_v4.
+  DELETED although leased: intel3 KV-PV-REBUILD/v6e_s2close_epyc9 (31 GB copy of the stopped v6e stage-2 loop).
+  - ot_lease.py list on intel3 still shows the lease: "/srv/opentallas-scratch2/claude/KV-PV-REBUILD/v6e_s2close_epyc9  KV-PV-REBUILD  2026-12-20 06:45:59".
+  - intel3 ~/.local/state/ot-liveness/log.jsonl: tool ot-sweep (pid 1661894, guard 42ae0bbadb23, rt "tools-patched"), path "/srv/opentallas-scratch/claude/KV-PV-REBUILD/v6e_s2close_epyc9" (note: opentallas-scratch, NOT scratch2), verdict delete, at 1797580984 = 2026-12-18 08:03 UTC. saw.lease absent, why null. ot-predelete records 27037b23782b9caf / 84c2100d611a9eab name the same /srv/opentallas-scratch/... path.
+  - On intel3, /srv/opentallas-scratch is a separate empty dir; the data lived under /srv/opentallas-scratch2. So ot-sweep judged the tree under a path spelling the lease does not match (scratch vs scratch2, or a container mount view), and it deleted a leased tree. If the fleet-wide sweep running now uses the same path view, leases do not protect anything it judges that way. Please have the disk/fleet lane check ot-sweep's lease lookup (path normalisation to the lease's spelling) before the owner's deletion proceeds further.
+  - Loss for this item is small: the source epyc9 KV-PV-STRAP/kv3_pv_v6e/kit/s2close (42 GB) still exists and is now leased. What is lost: the original completed so0 sign-off files (ep_ff_reg.tsv, the original cmd/corner/sta logs); epyc9's so0 holds the killed 06:51 relaunch. ep_tt.tsv, with the -961.7 ps data, was identical at both ends and survives on epyc9.
+  - intel3 pc_rb1_epyc9 is also gone. That one was expected (the disk lane deleted it under its ruling after I released the lease).
+  Nothing else of mine is missing among the dirs I checked (everything above leased OK).
