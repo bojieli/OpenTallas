@@ -78053,3 +78053,68 @@ once — six times the whole usable pool.
   - 46 tests pass; 22 mutants all red.
   - An independent review (Fable) is running.
 - 2026-12-18 06:16 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] kvt2-flat-1212[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_kv_leaf__t2  export MAX_ROUTING_LAYER = M8 ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st41-kvdie[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_leaf__t41   ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st46-m46d[5_1_grt.log FAIL_route, PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st47-court[3_5_place_dp.log  PSL_GRT_FINAL  ] LIVE
+## Addendum 14 — wave 1 HELD: the 24 "never-built" columns are already counted, and no column is tile-composed (2026-12-18 ~06:40 UTC)
+### No column is tile-composed, so the exclusion subtracts nothing
+COUNT-AUDIT answered the question COORD authorised me to ask, with the mechanism rather than an
+opinion, and published `intel2:~/coord/lanes/posts/COUNT-AUDIT-COLUMN-COMPOSED-1218.tsv` (23,319 B,
+217 lines, all 216 live-tally `col_` rows):
+* **composed = no for all 216.** The tally decides composition from `abutment_credited` in
+  `~/.local/state/fleet-viz/release_tree_plan_cache.json`, written by
+  `release_tree_plan.abutment_credit`; a type in that map is removed from signed and reported as
+  `PROVISIONAL tile-composed`. Measured now: **0 entries in all five plans**, and STAGE1-SUMMARY
+  reads `PROVISIONAL tile-composed: 0`.
+* They independently confirm `__cl<hex>` is a cluster id, not a compose marker.
+So the batch population stays at 171 with nothing subtracted, and the composed caveat in Addendum 13
+is resolved rather than pending.
+### Wave 1's premise is wrong: all 24 are already counted
+COORD approved wave 1 as "the 24 never-built columns (nothing to lose)". **Measured against the live
+tally, every one of the 24 is already counted at stage 1**, basis EVIDENCE, unsigned:
+```
+of the 24 wave-1 units: counted=24  not-counted=0  absent-from-tally=0
+```
+COUNT-AUDIT confirms the same from their side: the tally holds an exported routed record for each,
+so **"never built" in my census means "no M8-ceiling build in my census", not "uncounted"**. My
+census was scoped to M8-ceiling kit copies, so it never saw the records these units are counted on.
+That is a limitation of my own population measurement, and it is mine, not the tally's.
+The three S81 columns that are genuinely **not** counted are a different set entirely:
+`col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97`, `col_h10_r0_p1__t1__cl911743eb` and
+`col_h9_r0_p2__t1__cl9f71e63d__pv291547b4` — none of them in wave 1.
+### Why that changes the decision, not just the wording
+Per COUNT-AUDIT, a rebuild at M9 **cannot add a unit to the count**, and it **can replace the counted
+record** if the new record wins record selection (evidence flags, then outline match, then newest).
+So wave 1 as approved would:
+* add **zero** to the stage-1 count, and
+* put 24 currently-counted records at risk of being displaced by a new record whose deck verdict is
+  unknown — the M8 baseline deck was **FAIL with 29 markers**, and no M9 deck verdict exists yet.
+"Nothing to lose" was the rationale for running wave 1 ahead of the deck verdicts. That rationale
+does not survive the measurement, so **wave 1 is held and nothing was launched.** Its own gate should
+be the one COORD set for the other 146: start only when at least 3 of the 5 decks PASS. If the decks
+FAIL, wave 1 is not merely waste, it is a risk to 24 counted records.
+Nothing was launched, no kit generated, no lease taken for wave 1, and no existing column database was
+touched.
+### COORD's revision, which replaces the rebuild batch entirely
+On this measurement COORD cancelled the rebuild batch and renamed the problem:
+**`COLUMNS COUNTED AT ROUTED WITH NO VALID DECK: 213`**. The 213 counted columns do not lack a routed
+build — they lack a *valid merged deck*, and a merged deck needs only a `6_final.odb` plus the core
+cache. The revised plan:
+1. **Deck the existing exports first** — the 146 that reached `final`, with no rebuild at all. This is
+   cheap next to a 13 TB rebuild: no synthesis, no placement, no routing, just the deck against the
+   72-entry core cache.
+2. **Rebuild at M9 only the FAIL ones** whose markers are the M8-era classes (`V4.S.1-2-3`,
+   `V4.M5.AUX.2`, `M4.W.3`), and only once the five M9 decks in flight show that an M9 rebuild
+   actually clears those classes.
+3. **Keep a build step for the 24 only if they have no deck-able `6_final`** at all. Since every one
+   of them is counted on an exported routed record, the likely answer is that none needs a build —
+   confirmation requested from COUNT-AUDIT.
+4. **Ingest rule, theirs and now mine explicitly:** only `run/results/.../base/6_final.odb` shas,
+   **never** anything under `s2close/`. The five shas staged today are all from that path.
+The declared rt pin, if any build is released later, should be **`54470e3aba98`** — the pin all five
+of the columns that routed clean at M9 declared, so a build reproduces a proven recipe. `rt/current`
+has since moved to `436f8c48328e`, and I would not introduce that as a second change in the same
+batch.
+### The five M9 decks are running, not stalled
+Their logs hold only the admission line, which is not evidence of progress, so I checked the work
+instead: one run has a live container (`e600e6a760f1`), is writing per-core exact exports
+(`cores/ot_v41_rom_elem_q_qxpq_w10_gb_he__8096babd/exact.part.lef.1`, 14.7 MB, 1 s old), and epyc13
+carries 31 `merged_drc_record.py` processes across the five. The deck regenerates an exact view per
+core as it goes, which is why it is slow.
