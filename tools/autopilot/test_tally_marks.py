@@ -553,3 +553,30 @@ def test_conflict_and_caveat_reach_the_published_files(tmp_path):
     (ev / "S81-DRC-SWEEP-RESULTS.tsv").write_text(f"a\t{sha}\tOK\t3\n")
     rows, lanes = _publish(tmp_path, [item("a", odb_sha256=sha)])
     assert "SWEEP CONFLICTS (EXTRACTED): 1" in (lanes / "PUBLISHED-COUNT.txt").read_text()
+
+
+def test_router_bound_accepts_numeric_zero_and_not_bool():                          # FAM-RECORD-DRC 12-18 follow-up (1)
+    assert M.router_bound(dict(drc_router=0)) and M.router_bound(dict(drc_router=0.0)) and M.router_bound(dict(drc_router="0.0"))
+    assert not M.router_bound(dict(drc_router=3)) and not M.router_bound(dict(drc_router=False)) and not M.router_bound(dict(drc_router=""))
+    assert M.router_bound(dict(drc_router="", db_verified="PASS"))
+
+
+def test_same_file_duplicate_sha_with_different_counts_is_a_conflict_and_warns_on_stderr(tmp_path, capsys):      # (2) (3)
+    ev = tmp_path / "evidence"; (ev / "SIGNED-DRC-SWEEP2").mkdir(parents=True)
+    a, b = "a" * 64, "b" * 64
+    (ev / "SIGNED-DRC-SWEEP2" / "results.tsv").write_text(f"u1\t{a}\tOK\t0\nu1\t{a}\tOK\t2\nu2\t{b}\tOK\t1\nu2\t{b}\tOK\t1\n")
+    M.set_sweep(tmp_path)
+    err = capsys.readouterr().err
+    assert list(M._CONFLICTS) == [a] and "TALLY WARNING: 1 database sha(s)" in err and a[:12] in err           # agreeing repeats are not a conflict
+    assert "a judged row beats a caveat/FAM row" in err and "the later file wins):" not in err                  # (5) wording
+    M._SWEEP.clear(); M._CAVEAT.clear(); M._CONFLICTS.clear()
+
+
+def test_caveat_token_is_matched_whole_word_inside_any_later_column(tmp_path):                                # (4)
+    ev = tmp_path / "evidence"; (ev / "SIGNED-DRC-SWEEP2").mkdir(parents=True)
+    a, b, c = "a" * 64, "b" * 64, "c" * 64
+    (ev / "SIGNED-DRC-SWEEP2" / "results.tsv").write_text(
+        f"u1\t{a}\tOK\t0\t5\tfoo,caveat=UNJUDGED_EOL\nu2\t{b}\tOK\t0\t5\txcaveat=UNJUDGED_EOLy\nu3\t{c}\tOK\t0\t5\tcaveat=UNJUDGED_EOL\n")
+    M.set_sweep(tmp_path)
+    assert a in M._CAVEAT and a not in M._SWEEP and c in M._CAVEAT and b in M._SWEEP and b not in M._CAVEAT
+    M._SWEEP.clear(); M._CAVEAT.clear(); M._CONFLICTS.clear()
