@@ -33,7 +33,7 @@ def _plan(**over):
     t = {"outline_um": fx["outline_um"], "hard": False, "module": "kv3_pv_v6e_part", "internal_stations": fx["internal_stations"],
          "relay_sites": fx["relay_sites"], "buses": fx["buses"]}
     t.update(over)
-    return {"die": {"name": "kv"}, "partitions": [{"type": TYPE}], "partition_types": {TYPE: t}}
+    return {"die": {"name": "kv", "reach_um": 405.0}, "partitions": [{"type": TYPE}], "partition_types": {TYPE: t}}
 
 
 def _bind_out(tmp, under_tree=False, sv=None, with_sv=True):
@@ -506,7 +506,7 @@ def test_gate_without_bind_out_refuses_but_advisory_warns(tmp_path, monkeypatch,
     assert adv[0].startswith("WARN ") and "no strict bind out" in adv[0] and not any(x.startswith("FAIL ") for x in adv)
     assert S.main([str(plan)]) == 0
     _gate(monkeypatch, True)
-    g = S.findings(_plan(), str(plan), None, None)
+    g = S.findings(_plan(), str(plan), None, None, require_bind=True)
     assert g[0].startswith("FAIL ADV-STN-SRC-HOP source-seat hops not checked: no strict bind out") and "refuses" in g[0]
     assert S.main([str(plan)]) == 1
     capsys.readouterr()
@@ -517,7 +517,7 @@ def test_gate_without_bind_out_refuses_but_advisory_warns(tmp_path, monkeypatch,
 
 def test_gate_without_bind_out_keeps_plan_only_leg_rows(monkeypatch):
     _gate(monkeypatch, True)
-    g = S.findings(_many_legs(2), "p.json")
+    g = S.findings(_many_legs(2), "p.json", require_bind=True)
     assert g[0].startswith("FAIL ") and "no strict bind out" in g[0] and sum("ZERO-STATION" in x and x.startswith("FAIL") for x in g) == 2
 
 
@@ -582,32 +582,32 @@ def test_declared_width_mismatch_counts_unresolved_bits(tmp_path):
     assert [r["bits"] for r in rr if r["src"].startswith("(unresolved bits")] == [68]
 
 
-def _stage0_row(flag):
-    """real-shaped explicit_stage0 row (boundary_reg / adv_bitsite_seat): len(bit_sites_um) == stations + 1, bank 0 = the face stage S0 (far),
-    bank j + 1 = station j: every d bit sited on its own source seat"""
+def _kit_row(extra_banks=0, flag=False):
+    """the shape the kit accepts (kit_istations.py:313, ist_rows.py:85): one bank per regs_um entry, bank j = station j, width + 1 sites each;
+    every d bit of station 0 sited on its own source seat.  explicit_stage0 is an ft_slots key: an internal row's flag is never read."""
     pts = _all_seats()
     row = _plan()["partition_types"][TYPE]["internal_stations"][0]
     W = 768
-    far = [[100.0, 1400.0]] * (W + 1)
     st0 = [list(pts[_dsrc(i)[0]][_dsrc(i)[1]]) for i in range(W)] + [list(row["regs_um"][0])]
-    banks = [far, st0] + [[list(r)] * (W + 1) for r in row["regs_um"][1:]]
-    assert len(banks) == len(row["regs_um"]) + 1
+    banks = [st0] + [[list(r)] * (W + 1) for r in row["regs_um"][1:]]
+    if extra_banks > 0:
+        banks = [[[100.0, 1400.0]] * (W + 1)] + banks                    # a len+1 table with a far face stage in front
+    elif extra_banks < 0:
+        banks = banks[:extra_banks]
     return dict(row, bit_sites_um=banks, bit_site_cell_um=[1.4, 0.27], **({"explicit_stage0": True} if flag else {}))
 
 
-def test_explicit_stage0_bank_offset(tmp_path):
-    ok, _ = S.rows(_plan_with_row(_stage0_row(True)), "p.json", None, _bind_out(tmp_path / "a"), seats=MEASURED)
-    by = _by_src(ok)
-    assert len(by) == 3 and all(r["status"] == "OK" and r["hop_um"] == 0.0 for r in by.values())     # station 0 reads bank 1, not the face stage
-    no, _ = S.rows(_plan_with_row(_stage0_row(False)), "p.json", None, _bind_out(tmp_path / "b"), seats=MEASURED)
-    assert {r["status"] for r in _by_src(no).values()} == {"FLAG"}                                    # same banks without the flag: bank 0 is station 0
-    row = _stage0_row(True)
-    row["bit_sites_um"] = row["bit_sites_um"][1:]                                                      # flag set but len == stations: no offset
-    bys = _by_src(S.rows(_plan_with_row(row), "p.json", None, _bind_out(tmp_path / "c"), seats=MEASURED)[0])
-    assert all(r["status"] == "OK" for r in bys.values())
-    row = _stage0_row(True)
-    row["explicit_stage0"] = "yes"                                                                     # only the literal True counts (adv_bitsite_seat)
-    assert {r["status"] for r in _by_src(S.rows(_plan_with_row(row), "p.json", None, _bind_out(tmp_path / "d"), seats=MEASURED)[0]).values()} == {"FLAG"}
+def test_bank_count_follows_the_kit_not_explicit_stage0(tmp_path):
+    for n, flag in (("a", False), ("b", True)):                            # the flag changes nothing on an internal row
+        by = _by_src(S.rows(_plan_with_row(_kit_row(0, flag)), "p.json", None, _bind_out(tmp_path / n), seats=MEASURED)[0])
+        assert len(by) == 3 and all(r["status"] == "OK" and r["hop_um"] == 0.0 for r in by.values()), n
+    for n, extra in (("c", 1), ("d", -1)):                                 # any other bank count: UNKNOWN, never guessed
+        for flag in (False, True):
+            rr, _ = S.rows(_plan_with_row(_kit_row(extra, flag)), "p.json", None, _bind_out(tmp_path / f"{n}{flag}"), seats=MEASURED)
+            u = [r for r in rr if r["kind"] == "UNKNOWN-STATION" and "bank count" in r["why"]]
+            assert len(u) == 1 and u[0]["status"] == "UNKNOWN" and not _by_src(rr), (n, flag)
+    lines = S.findings(_plan_with_row(_kit_row(1, True)), "p.json", None, _bind_out(tmp_path / "e"), seats=MEASURED)
+    assert any(x.startswith("WARN") and "bank count != regs_um count" in x for x in lines)
 
 
 def test_d_not_a_wiring_expression_is_an_unknown_row(tmp_path, monkeypatch):
@@ -658,3 +658,72 @@ def test_pv_only_module_is_judged_from_its_pv_file(tmp_path):
     # neither file: UNKNOWN-TYPE, never silence
     rr, _ = S.rows(_plan(), "p.json", None, _bind_out(tmp_path / "c", with_sv=False), seats=MEASURED)
     assert [r["kind"] for r in rr] == ["UNKNOWN-TYPE"]
+
+
+# ----------------------------------------------------------------------------------------------- review of #246
+def test_pre_run_through_plan_advisory_keeps_missing_bind_warn_under_the_gate(tmp_path, monkeypatch):
+    """the in-bind / standalone PRE runs before the bind out exists: the gate must not refuse the first bind of a plan"""
+    raw = _seat_all_at(100.0)
+    _gate(monkeypatch, True)
+    pre = PA.run(raw, "p.json", None, checks=["STN-SRC-HOP"], cap=False)
+    assert pre and not any(x.startswith("FAIL ") for x in pre) and any("no strict bind out" in x and x.startswith("WARN") for x in pre)
+    assert S.findings(raw, "p.json", None, None, require_bind=True)[0].startswith("FAIL ")            # the post-bind CLI refuses
+    flagged = PA.run(_plan(), "p.json", None, checks=["STN-SRC-HOP"], cap=False, bind_out=_bind_out(tmp_path), seats=MEASURED)
+    assert any(x.startswith("FAIL ADV-STN-SRC-HOP ") and CONN in x for x in flagged)                  # FLAGs still FAIL through the PRE
+
+
+def test_reach_not_cross_checked_when_die_reach_is_absent_or_not_numeric(tmp_path, monkeypatch):
+    _gate(monkeypatch, True)
+    for bad in ("absent", None, "405", True, [405]):
+        raw = _seat_all_at(100.0)
+        if bad == "absent":
+            del raw["die"]["reach_um"]
+        else:
+            raw["die"]["reach_um"] = bad
+        lines = S.findings(raw, "p.json", None, _bind_out(tmp_path / ("b" + str(abs(hash(repr(bad)))))))
+        hit = [x for x in lines if "reach not cross-checked" in x]
+        assert len(hit) == 1 and hit[0].startswith("WARN "), bad                                    # WARN even under the gate (documented)
+        assert not any(x.startswith("FAIL ") for x in lines)
+    raw = _seat_all_at(100.0)
+    del raw["die"]
+    assert any("reach not cross-checked" in x for x in S.findings(raw, "p.json", None, _bind_out(tmp_path / "nodie")))
+    assert not any("reach not cross-checked" in x for x in S.findings(_seat_all_at(100.0), "p.json", None, _bind_out(tmp_path / "ok")))
+
+
+def test_real_plans_of_record_carry_the_reach_this_check_uses():
+    root = Path(__file__).resolve().parents[2] / "physical" / "die_plan"
+    found = []
+    for f in sorted(root.glob("*/plan_of_record/*.json")):
+        try:
+            d = json.loads(f.read_text())
+        except ValueError:
+            continue
+        if isinstance(d, dict) and d.get("partition_types") and isinstance(d.get("die"), dict):
+            found.append((f.name, d["die"].get("reach_um")))
+    assert found, "no plan_of_record plan found to read die.reach_um from"
+    assert {r for _n, r in found} == {S._reach()}, found
+
+
+def test_two_pv_files_that_disagree_are_reported(tmp_path):
+    sv = (FX / "kv3_pv_v6e_part.sv").read_text()
+    bo = _bind_out(tmp_path, with_sv=False)
+    Path(bo, "rtl", "kv3_pv_v6e_part__pv1.sv").write_text(sv)
+    Path(bo, "rtl", "kv3_pv_v6e_part__pv2.sv").write_text(sv.replace("#(.W(768)) u_ist_", "#(.W(770)) u_ist_"))
+    rr, _ = S.rows(_plan(), "p.json", None, bo, seats=MEASURED)
+    d = [r for r in rr if "PV-DISAGREE" in r.get("why", "")]
+    assert len(d) == 1 and d[0]["status"] == "UNKNOWN" and "pv2" in d[0]["why"]
+    assert not [r for r in rr if r["src"].startswith("(unresolved bits")]                           # the first file is the verdict
+    bo3 = _bind_out(tmp_path / "dd", with_sv=False)                                                 # same W, different d
+    Path(bo3, "rtl", "kv3_pv_v6e_part__pv1.sv").write_text(sv)
+    Path(bo3, "rtl", "kv3_pv_v6e_part__pv2.sv").write_text(sv.replace("q[127:0], i_astk", "q[126:0], i_astk", 1))
+    d3 = [r for r in S.rows(_plan(), "p.json", None, bo3, seats=MEASURED)[0] if "PV-DISAGREE" in r.get("why", "")]
+    assert len(d3) == 1
+    bo2 = _bind_out(tmp_path / "same", with_sv=False)                                               # identical pv files: no disagreement
+    for k in ("1", "2"):
+        Path(bo2, "rtl", f"kv3_pv_v6e_part__pv{k}.sv").write_text(sv)
+    assert not [r for r in S.rows(_plan(), "p.json", None, bo2, seats=MEASURED)[0] if "PV-DISAGREE" in r.get("why", "")]
+
+
+def test_hard_is_judged_by_identity_not_truthiness(tmp_path):
+    rr, st = S.rows(_plan(hard="no"), "p.json", None, _bind_out(tmp_path), seats=MEASURED)
+    assert st["types"] == 1 and rr                                                                   # only the literal True skips a type
