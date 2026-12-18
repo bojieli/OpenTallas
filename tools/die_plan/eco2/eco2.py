@@ -184,7 +184,8 @@ def refresh_route_record(d):
     if (b / "5_2_route.odb").is_file() and log is not None:
         try:
             import route_bind as RB
-            RB.router_receipt(b / "5_2_route.odb", rp, "eco2 incremental route", log, antenna=int(r["antenna_nets"]), drc=int(r["drvs"]))
+            RB.router_receipt(b / "5_2_route.odb", rp, "eco2 incremental route", log, antenna=int(r["antenna_nets"]), drc=int(r["drvs"]),
+                              obstructions=RB.obstruction_count(b / "5_2_route.odb", os.environ.get("OT_ORFS_IMAGE", "openroad/orfs:asap7lock")))
         except Exception as exc:  # noqa: BLE001 - the sign-off then measures by itself; never an ECO error
             print(f"ECO2_ROUTE_BIND no receipt: {type(exc).__name__}: {exc}", flush=True)
     return dict(json=str(lg), drc_rpt=str(rp), drc=int(r["drvs"]), antenna_nets=int(r["antenna_nets"]))
