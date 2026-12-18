@@ -7366,6 +7366,11 @@ def core_pg_grids(P, tn, macros, root=None, exclude=()):
                 skipped.append((inst, f"{path}: {lo} PG pins buried under OBS on {hi}; no landing for core_pg_connect"))
                 continue
         groups.setdefault(mode[1:] + (halo.get(inst, 0.0),), []).append(inst)
+    dset = set(core_pg_halo_defaults(P, tn))
+    dflt = [i for g in groups.values() for i in g if i in dset]
+    if dflt:
+        print(f"PG-EDGE-HALO-2 type {tn}: pg_halo_um defaulted to {KV_CLAND_NS_HALO_UM:g} um on {len(dflt)} kv_cland _ns core(s); "
+              "set pg_halo_um explicitly (0 = off) to override", file=sys.stderr)
     t = [f"# PG-CORECONN-2 (default-on): macro {i} skipped, view has no landable PG geometry: {e[:200]}"
          for i, e in skipped]
     t += [f"# PG-CORECONN-3: macro {i} M7 PG straps published as tile VDD/VSS pins (pg_publish.tcl); die M8 lands them"
@@ -7390,14 +7395,34 @@ def _fmt_um(v):
 # edge (st_a regions, cland S cores) otherwise land ~2/15 of those pins under the 4.32-um tile M5 VDD/VSS stripes, whose
 # ends sit 0.1 um off the edge under an M6 strap: the pins have no escape and DRT leaves Short/Spacing (st_a: 72 DRC,
 # all M5).  The M6 straps over the core (its M5 PG pins -> M6 connect) are unchanged.  Unset/0 = kit bytes unchanged.
+# PG-EDGE-HALO-2 12-18 (KV-PV-REBUILD): the halo above was opt-in per kit (type overlay via kit_wave --overlay), and the KV kits
+# were generated without it.  Measured on routed kv3_pv_v4 (and v6, v6n, v7, v3e): 4-24 M5 VSS/signal Shorts of 20-24 x 35-40 nm at
+# the cland _ns top face; the VSS shape is the tile M5 strap (0.12 um, pitch 4.32) that pdngen -halo 0 starts 96 nm above the macro
+# (strap [1712.724, 66.684, ..] over macro top 66.588), touching the signal wire to the face pin.  Pilot kv3_pv_v5 with halo 1.296:
+# strap shorts 13 -> 0, router DRC 57 -> 3.  So a kv_cland_w<W>_ns_* hard core whose row has NO pg_halo_um key gets KV_CLAND_NS_HALO_UM;
+# any explicit value (an overlay's, or 0 = opt out) wins.  Other cores and modules are unchanged.
+KV_CLAND_NS_MODULE = re.compile(r"^kv_cland_w[0-9]+_ns_")
+KV_CLAND_NS_HALO_UM = 1.296
+
+
+def _halo_defaulted(c):
+    return "pg_halo_um" not in c and bool(KV_CLAND_NS_MODULE.match(str(c.get("module") or "")))
+
+
 def core_pg_halos(P, tn):
-    """{placed macro inst (physical_inst or inst): pg_halo_um} of the type's hard_cores with pg_halo_um > 0."""
+    """{placed macro inst (physical_inst or inst): pg_halo_um} of the type's hard_cores with pg_halo_um > 0, plus the
+    PG-EDGE-HALO-2 default (KV_CLAND_NS_HALO_UM) for kv_cland _ns cores that carry no pg_halo_um key."""
     out = {}
     for c in P.types[tn].get("hard_cores", []):
-        h = float(c.get("pg_halo_um") or 0.0)
+        h = KV_CLAND_NS_HALO_UM if _halo_defaulted(c) else float(c.get("pg_halo_um") or 0.0)
         if h > 0:
             out[c.get("physical_inst") or c["inst"]] = h
     return out
+
+
+def core_pg_halo_defaults(P, tn):
+    """[placed inst] whose halo comes from the PG-EDGE-HALO-2 default (for the pdn.tcl comment and the log line)"""
+    return [c.get("physical_inst") or c["inst"] for c in P.types[tn].get("hard_cores", []) if _halo_defaulted(c)]
 
 
 def core_pg_unconnected(pdn, macros, root=None, exclude=(), strict=True, published=()):

@@ -498,6 +498,8 @@ def test_root_default_ignores_ot_repo_root_like_the_kit(plan, tmp_path):
 
 def test_make_evaluates_the_overlaid_plan_not_a_simulation(plan, monkeypatch):
     """the grid check reads what type_overlay.apply_overlay returns: an apply step that dropped the halo must not pass"""
+    for hc in plan["partition_types"]["mid"]["hard_cores"]:
+        hc["pg_halo_um"] = 0                     # explicit 0 = off: the base plan has no halo (PG-EDGE-HALO-2 default would add one)
     real = TO.apply_overlay
     monkeypatch.setattr(KO.TO, "apply_overlay", lambda raw, ov: (real(raw, ov), copy.deepcopy(raw))[1])
     with pytest.raises(KO.Refused, match=r"HALO GRID: 5 core\(s\)"):
@@ -558,3 +560,44 @@ def test_ns_contents_reported_uncovered(plan, tmp_path):
     assert r.returncode == 0 and want in r.stdout
     del ct[-4:-2]
     assert "UNCOVERED-CONTENT" not in _run("make", _dump(plan, p), "--type", "mid", "--out", out).stdout
+
+
+# ------------------------------------------- PG-EDGE-HALO-2: the default (KV-PV-REBUILD 12-18)
+def _pi(hc):
+    return hc.get("physical_inst") or hc["inst"]
+
+
+def _halos(plan):
+    import gen_phys as GP
+    import schema as S
+    return GP.core_pg_halos(S.Plan(plan), "mid")
+
+
+def test_default_halo_on_ns_cores_without_overlay(plan, capsys):
+    """routed kv3_pv_v4: halo {0} left the tile M5 VSS strap 96 nm above the cland _ns top face -> M5 VSS/signal shorts"""
+    import gen_phys as GP
+    import schema as S
+    P = S.Plan(plan)
+    assert GP.core_pg_halos(P, "mid") == {"u_bound.u_cland_" + i[3:]: 1.296 for i in NS}     # EW and JOIN stay out
+    txt = "\n".join(GP.core_pg_grids(P, "mid", GP.type_macros(P, "mid")))
+    assert [ln for ln in txt.splitlines() if ln.startswith("define_pdn_grid") and "core_pg_M5_h1296" in ln and "-halo {1.296}" in ln]
+    assert "PG-EDGE-HALO-2 type mid: pg_halo_um defaulted to 1.296 um on 5 kv_cland _ns core(s)" in capsys.readouterr().err
+
+
+def test_explicit_halo_value_wins_over_default(plan, capsys):
+    import gen_phys as GP
+    import schema as S
+    ns = [hc for hc in plan["partition_types"]["mid"]["hard_cores"] if KO.NS_MODULE.match(hc["module"])]
+    ns[0]["pg_halo_um"] = 0          # opt out
+    ns[1]["pg_halo_um"] = 2.16       # an overlay value
+    got = _halos(plan)
+    assert _pi(ns[0]) not in got and got[_pi(ns[1])] == 2.16
+    assert sorted(got.values()) == [1.296, 1.296, 1.296, 2.16]
+    GP.core_pg_grids(S.Plan(plan), "mid", GP.type_macros(S.Plan(plan), "mid"))
+    assert "defaulted to 1.296 um on 3 kv_cland _ns core(s)" in capsys.readouterr().err
+
+
+def test_default_never_touches_other_modules(plan):
+    for hc in plan["partition_types"]["mid"]["hard_cores"]:
+        if not KO.NS_MODULE.match(hc["module"]):
+            assert _pi(hc) not in _halos(plan)
