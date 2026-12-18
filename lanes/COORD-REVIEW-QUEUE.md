@@ -82921,3 +82921,14 @@ The 12:41 publish swapped six counted KV dbs to drain-scanned 96 nm re-trim reco
 - No KV-TRIM-SPACING rows for these: the newly counted dbs have no new markers, and the rows for the old 51 nm shas stop binding once those dbs are no longer counted.
 - kv3_pv_v2e 96 nm: gate FAIL. 1 NEW M5 Metal Spacing marker at (1807.716, 1501.007)-(1807.764, 1501.055) that neither the original nor the counted db has. Not swapped (held). Next: a 144 nm re-trim (COORD GO), then the full gate again.
 - OPS-LANE 12:50 PST epyc13 canary 256 MB dsync: 3.098500256 s
+- 2026-12-18 12:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-18 12:52 PST: 134 running jobs, PROGRESSING 118, PLATEAU 1, SLOW 4, NO-PROGRESS 10, PAUSED 1 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc14 t2_pv_v2e stats_before stage 65.7 h job 65.7 h: no new meaningful log line for 65.7 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 58.2 h job 61.2 h: no new meaningful log line for 57.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc14 t2_pv_v1b stats_before stage 43.3 h job 43.3 h: no new meaningful log line for 43.3 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS intel3 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 42.0 h job 43.6 h: no new meaningful log line for 41.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 40.3 h job 40.3 h: no new meaningful log line for 39.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 36.0 h job 36.0 h: no new meaningful log line for 35.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 34.2 h job 36.5 h: no new meaningful log line for 33.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 gen 4_1_cts stage 31.9 h job 32.0 h: no new meaningful log line for 20.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc9 ot_s81sl_leaf__t6 s2close.queue stage 7.4 h job 7.4 h: no new meaningful log line for 7.4 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/cc6dec63fd05/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc9 in launch stage 6.8 h job 6.8 h: no new meaningful log line for 6.6 h; last: ot-run: RAN on epyc9 (unit oth-ubuntu-201535-1797602042): exit 0
