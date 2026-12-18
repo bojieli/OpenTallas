@@ -451,7 +451,9 @@ def _bg(su_bound, r0=4):
     for s in _SL:
         lane = f"sl_{s}_st_a__x_st_a_ctl"
         land.append(dict(sink=f"dvs_{s}.u_core.u_sub.u_ctl", sink_part=f"sl_{s}_ctl", src_part=f"sl_{s}_st_a",
-                         members=[_m("r_d", [[0, 255]], f"u_{s}.d", r0, lane), _m("r_d", [[256, 511]], f"u_{s}.d", 1, lane)]))
+                         members=[_m("r_d", [[0, 255]], f"u_{s}.d", r0, lane)]))
+        land.append(dict(sink=f"dvs_{s}.u_core.u_sub.u_ctl", sink_part=f"sl_{s}_ctlb", src_part=f"sl_{s}_st_b",
+                         members=[_m("r_d", [[256, 511]], f"u_{s}.d2", 1, f"sl_{s}_st_b__x_st_b_ctl")]))
     land.append(dict(sink="u_su", sink_part="x_su_l0", src_part="tap", members=[_m("x", [[0, 7]], "u_tap.x", su_bound, "Ls")]))
     land.append(dict(sink="u_su2", sink_part="y_other", src_part="tap", members=[_m("x", [[0, 7]], "u_tap.x", 5, "Ls2")]))
     rep = [dict(source="u_tap.x", source_bits=[[0, 7]], asbuilt_stages=0, sink_parts=["x_su_l0", "y_other"])]
@@ -666,3 +668,55 @@ def test_pin_r8_v2_cli_writes_both_shas(real, tmp_path):
     note = json.loads(out.read_text())["note"]
     assert f"pre_sha256={hashlib.sha256(prep.read_bytes()).hexdigest()}" in note
     assert f"pre_members_sha256={real['P'].members_sha(json.loads(prep.read_text()))}" in note
+
+
+def _decoy_pre(real, r0, tag):
+    p = real["tmp"] / f"decoy_{tag}.json"
+    t, _ = real["r8"].write_pads(_RAW, _bg(2, r0=r0), real["tmp"] / f"dd_{tag}", "all")
+    p.write_text(Path(t).read_text())
+    return str(p)
+
+
+@pytest.mark.parametrize("r0", [5, 10, 14])             # the reviewer's +6 / +10 r_d lo0 decoys: same su-lane pads, different W-slice padding
+def test_real_rd_decoy_passes_su_pads_but_stops_on_the_slice_invariant(real, capsys, r0):
+    real["setup"](_bg(4), _bg(2))
+    decoy = _decoy_pre(real, r0, r0)
+    before = (real["pd"] / "r8.json").read_text()
+    assert real["go"](_bg(4, r0=5), "--r8-pin-pre", decoy, "--r8-pin-extra", "2") != 0      # stale bus_groups: a refresh WOULD run
+    out = "".join(capsys.readouterr())
+    assert "slice W5 carried r_d depth difference" in out and "nothing was refreshed" in out
+    assert (real["pd"] / "r8.json").read_text() == before
+
+
+def test_real_warn_path_runs_the_real_check_and_refuses_a_different_pre(real, capsys):
+    pre = real["setup"](_bg(4), _bg(2))
+    t = json.loads((real["pd"] / "r8.json").read_text())
+    t["note"] += f" pre_sha256={'1' * 64} pre_members_sha256={'2' * 64}"          # names a sha no candidate has
+    (real["pd"] / "r8.json").write_text(json.dumps(t))
+    before = (real["pd"] / "r8.json").read_text()
+    other = _decoy_pre(real, 3, "m1")                    # r0 3: the invariant holds, su pads equal, but the pin it yields differs
+    assert real["go"](_bg(4), "--r8-pin-pre", other, "--r8-pin-extra", "2") != 0
+    out = "".join(capsys.readouterr())
+    assert "WARNING R8 pin" in out and "re-pin explicitly" in out
+    assert (real["pd"] / "r8.json").read_text() == before
+    assert real["go"](_bg(4), "--r8-pin-pre", pre, "--r8-pin-extra", "2") == 0         # the right pre with the wrong shas: warn, check clean, continue
+    assert "WARNING R8 pin" in "".join(capsys.readouterr())
+
+
+def test_pre_with_an_extra_su_lane_member_is_a_key_set_mismatch(env, capsys):
+    pre = _pad_fixture(env, [_su("a", 1), dict(_su("b", 1), sink="u_su2", id="b")], [_su("a", 1)])
+    assert _stub_pin_run(env, pre, "--r8-pin-pre", pre, "--r8-pin-extra", "0") != 0
+    assert "1 of 1 su-lane members" in "".join(capsys.readouterr())
+
+
+def test_sha_less_note_logs_no_sha_line_at_all(env, capsys):
+    pre = _pin_setup(env, note="pin_r8_v2.py extra=0")
+    assert _stub_pin_run(env, pre, "--r8-pin-pre", pre, "--r8-pin-extra", "0") == 0
+    out = "".join(capsys.readouterr())
+    assert "WARNING" not in out and "R8 pin:" not in out and "pre_sha256" not in out
+
+
+def test_stub_warn_path_stale_check_stops(env, capsys):
+    pre = _pin_setup(env, note=f"pin_r8_v2.py extra=0 pre_sha256={'0' * 64}")
+    assert _stub_pin_run(env, pre, "--r8-pin-pre", pre, "--r8-pin-extra", "0", depth=4) != 0           # table depth 3 vs plan 4: check rc 1
+    assert "re-pin explicitly" in "".join(capsys.readouterr())
