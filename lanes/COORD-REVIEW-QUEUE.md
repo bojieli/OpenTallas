@@ -79389,3 +79389,11 @@ No other command can kill the script silently after the jobs have run.
 Yosys 0.68, before = `6ce99f7f130^`, after = tree at the PR head: rstop PROVEN (30093 / 0), xs4 PROVEN (38217 / 0), rstop_ctl UNPROVEN (2208), xs4_ctl UNPROVEN (1103), `YOSYS_EQ_GATE PASS`, exit 0. Identical to my earlier run and to the #176 PR text.
 No live state, count or COUNT-CHANGES effect (writes only to the fresh outdir).
 - OPS-LANE 07:41 PST epyc13 canary 256 MB dsync: 2.443862729 s
+## FINAL 12-18 (all 45 exported; PR2 binds the rest)
+- Final manifest (EXTRACTED, 50 rows = 45 + 5 ovr re-forms, all receipt verdict OK, source DB full sha256 resolved from the counted-copies index): lanes/evidence/ABSTRACT-EXACT-MANIFEST-ABSTRACT-EXPORT-1218-final45.tsv. Views: intel2:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/abstract_exact_s81_1218/ (SHA256SUMS 217 files). Supersedes the partial28 file.
+- PR2 (branch claude/abstract-exact-views-1218b, head ad7679b4f04): 22 more rows; the 5 types with old override rows are re-formed on the corrected LEF and replace those rows (plan-sha gate unchanged). Not route-probed: DRT-0073 / PWR-PRECHECK for those 5; hand-checked only coll_lane_e ck[0] window (kept open).
+- qbank_S (288 refs), front_roots (72), bf16_half (288): the live view is already non-blanket (M4 11.6-23.6 %, M5 7.5-34.2 %); re-form = nothing to do, no second key needed.
+- Instances changed by #260 + PR2 (hash-matched): 8074 in 334 of 403 partition types: lanes/evidence/ABSTRACT-EXPORT-STALE-KITS-1218-final45.txt. Those kits staged the blanket view and rebuild with the invocation above.
+- Pin-section mismatch ("detailed export PIN section != base"): per view in the manifest column pin_section_mismatch (view-vintage condition: base has the 11-30 EOL stubs, the signed DB does not).
+- OPS-LANE 07:42 PST trend: intel3 scratch2 350332 MB.
+- 2026-12-18 07:43 PST FLEET load table: 2026-12-18T15:43:21Z | intel2 27.09/112 859GB MemAvailable, disk 89% used | epyc7 59.13/96 505GB MemAvailable, disk 96% used | epyc8 26.73/96 762GB MemAvailable, disk 99% used | epyc9 88.62/96 609GB MemAvailable, disk 82% used | epyc10 10.74/96 753GB MemAvailable, disk 100% used | epyc13 55.86/96 830GB MemAvailable, disk 94% used | epyc14 6.02/96 946GB MemAvailable, disk 56% used | intel3 26.11/112 806GB MemAvailable, disk 90% used
