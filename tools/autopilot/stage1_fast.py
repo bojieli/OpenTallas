@@ -656,8 +656,7 @@ def _expanded_lines(text):
     (a literal, whole-line assignment) is substituted; any other variable reference becomes `*` (it may be anything), and
     `[file join a b]` becomes `a/b`.  So `glob $d/*` is `glob /work/fixes/*` when the file sets d, and `glob */*` when it does
     not; `source /work/fixes/${n}_fix` is `/work/fixes/*_fix`.  (PR #106 re-review: a directory or a file name held in a variable
-    named nothing, and the kit launched.)  NOT covered, documented in test_fgs_python_computed_names_are_a_stated_limit: a name a
-    Python line builds with os.path.join / an f-string -- Python is not Tcl or shell, and its names are not `$var` references."""
+    named nothing, and the kit launched.)  A name a Python line builds (os.path.join, f-string) is not a `$var`: reads_unnamed() admits every text file for it."""
     known, lines = {}, code_lines(text)
     for ln in lines:
         m = VAR_ASSIGN.match(ln)
@@ -701,6 +700,23 @@ def code_globs(text):
                 if rel:
                     out.add(rel.rstrip("/") + "/*")
     return out
+
+
+# THE UNNAMED-READ FALLBACK (PR #106 round 3).  A code line that reads files it cannot NAME -- `for f in *` after a `cd`, a Python
+# f-string / os.path.join / `+` / .format path -- hands every file of some directory to the code that reads them, and neither
+# code_names nor code_globs can say which.  Main scanned every text file, so a narrowing that gives up here would launch a kit
+# main refused.  On such a line the scope is every text file ("being scanned costs nothing, not being scanned costs a skipped fix").
+FOR_STAR = re.compile(r"\bfor\s+\w+\s+in\s+(?:[^;]*\s)?\*(?=\s|;|$)")
+PY_READER = re.compile(r"\bopen\(|\bglob\b|\blistdir\b|\biterdir\b|\bscandir\b|\bwalk\b|\bread_text\b|\bread_bytes\b|\bPath\(")
+PY_COMPUTED = re.compile(r"""\bf['"]|os\.path\.join|\bjoinpath\b|\.format\(|['"]\s*%\s|['"]\s*\+|\+\s*['"]|\bPath\([^)]*\)\s*/""")
+
+
+def reads_unnamed(text):
+    """True when a CODE line of `text` reads files by a name or pattern this scope rule cannot resolve (see above)"""
+    for ln in code_lines(text):
+        if FOR_STAR.search(ln) or (PY_READER.search(ln) and PY_COMPUTED.search(ln)):
+            return True
+    return False
 
 
 def _admitted(rel, fn, named, globs):
@@ -782,9 +798,13 @@ def scan(kit, sizes=None):
             if rel in texts:
                 named |= code_names(texts[rel])
                 globs |= code_globs(texts[rel])
+                if reads_unnamed(texts[rel]):
+                    globs.add("*")
         for text in outside.values():
             named |= code_names(text)
             globs |= code_globs(text)
+            if reads_unnamed(text):
+                globs.add("*")
         items += [(rel, path, text, True, "named-text") for rel, path, text in _text_files(kit, files, record, named, globs)]
     for rel, p, text, is_live, scope in items:
         if sizes is not None:

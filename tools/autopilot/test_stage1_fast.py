@@ -1179,15 +1179,71 @@ def test_fgs_a_bare_variable_names_no_path_and_admits_nothing(tmp_path):
     assert _names(k) == []
 
 
-def test_fgs_python_computed_names_are_a_stated_limit(tmp_path):
-    """STATED LIMIT, pinned so it cannot change unnoticed: a file name a PYTHON line builds with os.path.join or an f-string is
-    not a `$var` reference and is not resolved; a template read that way is not scanned.  (The generous pattern route is closed
-    for Tcl and shell, where names are `$var` words.)"""
+def test_fgs_python_computed_names_admit_every_text_file(tmp_path):
+    """round 3: a file name a PYTHON line builds with os.path.join is not resolved, so the fallback scans every text file
+    (it was a stated limit; main refused this kit)"""
     k = _chained_kit(tmp_path, "var6", CHAIN, {
         "chain.tcl": "exec python3 /work/gen.py\nsource /work/out.tcl\n",
         "gen.py": "import os, sys\nn = sys.argv[1]\nopen('/work/out.tcl', 'w').write(open(os.path.join('/work/tmpl', n)).read())\n",
         "tmpl/x": FIX})
-    assert _names(k) == []
+    assert _names(k) == ["tmpl/x"]
+
+
+def test_fgs_python_fstring_glob_admits_every_text_file(tmp_path):
+    k = _chained_kit(tmp_path, "fstr", CHAIN, {
+        "chain.tcl": "exec python3 /work/gen.py\nsource /work/out.tcl\n",
+        "gen.py": "import glob\nd = 'fixes'\nfor f in glob.glob(f'/work/{d}/*'):\n    open('/work/out.tcl', 'a').write(open(f).read())\n",
+        "fixes/reseat": FIX})
+    assert _names(k) == ["fixes/reseat"]
+
+
+def test_fgs_cd_then_for_star_admits_every_text_file(tmp_path):
+    """`cd /work/fixes; for f in *; do . $f; done`: no line names a file"""
+    k = _chained_kit(tmp_path, "cdstar", CHAIN, {
+        "chain.tcl": WRITES_TCL + "exec sh /work/run.sh\n",
+        "run.sh": "cd /work/fixes\nfor f in *; do . $f; done\n", "fixes/reseat": FIX})
+    assert _names(k) == ["fixes/reseat"]
+
+
+def test_fgs_an_outside_loader_with_unnamed_reads_admits_every_text_file(tmp_path):
+    out = tmp_path / "shared_loader2.tcl"
+    out.write_text("cd /work/fixes\nfor f in *; do . $f; done\n")
+    k = _chained_kit(tmp_path, "outfall", CHAIN, {"chain.tcl": WRITES_TCL + "source %s\n" % out, "fixes/reseat": FIX})
+    assert _names(k) == ["fixes/reseat"]
+
+
+def test_fgs_the_fallback_does_not_widen_a_kit_that_names_static_paths(tmp_path):
+    k = _chained_kit(tmp_path, "static", CHAIN, {
+        "chain.tcl": WRITES_TCL + "set n [expr {$a * $b}]\nsource /work/a.fix\n", "a.fix": FIX, "NOTE": FIX})
+    assert _names(k) == ["a.fix"]
+
+
+@pytest.mark.parametrize("text, want", [
+    ("for f in *; do . $f; done\n", True),
+    ("for f in a *; do . $f; done\n", True),
+    ("for f in /work/fixes/*; do . $f; done\n", False),
+    ("glob.glob(f'/work/{d}/*')\n", True),
+    ("open(os.path.join('/work', n))\n", True),
+    ("open('/work/' + n)\n", True),
+    ("open('/work/%s' % n)\n", True),
+    ("open('/work/a.txt')\n", False),
+    ("x = os.path.join('a', 'b')\n", False),            # joins, reads nothing
+    ("# for f in *; do . $f; done\n", False),
+    ("set n [expr {$a * $b}]\n", False),
+])
+def test_fgs_reads_unnamed_table(text, want):
+    assert F.reads_unnamed(text) is want
+
+
+def test_fgs_receipt_scope_labels_named_text_and_outside(tmp_path):
+    """round 3: pin the two scope labels this PR adds"""
+    out = tmp_path / "shared_gen.tcl"
+    out.write_text("eval [read [open /work/tmpl.in]]\n")
+    k = _chained_kit(tmp_path, "scopes", CHAIN, {"chain.tcl": WRITES_TCL + "source %s\n" % out, "tmpl.in": FIX})
+    sizes = []
+    F.scan(k, sizes)
+    by = {s["file"]: s["scope"] for s in sizes}
+    assert by["tmpl.in"] == "named-text" and by[str(out)] == "outside" and by["chain.tcl"] == "source"
 
 
 @pytest.mark.parametrize("text, want", [
