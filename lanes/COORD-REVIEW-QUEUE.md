@@ -83916,3 +83916,6 @@ Scratch dir removed after this post. Earlier rounds follow unchanged.
 - OPS-LANE 14:09 PST trend: intel3 scratch2 171952 MB.
 - OPS-LANE 14:09 PST trend: epyc10 scratch2 159558 MB (floor 50 GB), epyc14 scratch2 2474435 MB (floor 150 GB).
 - 2026-12-18 14:10 PST FLEET epyc8 disk 14:10 PST: 100% used, 55 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 12-18 14:12 PST KV-HUBC: **hub_C M11 arm (LAYER_PROBE) had stopped at stack13_postgen rc 78 (14:08 PST), before any build.**
+  - Cause: the M10/M11 hold (ot_m12_hold) checks the kit `kv3_hub_C_1218133634/gen/kv3_hub_C` for LAYER_PROBE at its root or `gen/*/`. My LAYER_PROBE sits two levels up at the wave dir, so it was not seen. Refusal: `STACK13_POSTGEN FAIL no verdict line (rc 78): ... gen/kv3_hub_C/gen/*/LAYER_PROBE (checked epyc7), OT_LAYER_PROBE=unset`.
+  - Action: the same run-item and spec were relaunched with `OT_LAYER_PROBE=1` in the unit environment, a marker the hold accepts. Nothing else changed: M11, same plan and bind, epyc7 (2.5 TB free, 335 GB MemAvailable). It is running at src_manifest. No exception row is written; that still waits for the arm's own GRT and goes to you as a dry-run diff first.
