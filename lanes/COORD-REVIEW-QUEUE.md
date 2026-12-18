@@ -83424,3 +83424,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-17 16:40 PST FLEET epyc8 disk 16:40 PST: 100% used, 11 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - OPS-LANE 16:40 PST epyc13 canary 256 MB dsync: 5.542898716 s
 - 2026-12-17 16:40 PST FLEET epyc14 scratch2 free 74 GB (< 150): fleet floor alarm
+- 2026-12-17 16:41 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 81 GB of 1007, scratch2 free 417 GB, load 121.78 (hw threads 96), job threads ?/?. Redirect the next launches.
