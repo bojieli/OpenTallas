@@ -79339,3 +79339,4 @@ Finding (medium, unchanged by this delta but sharper with the new layout): gen_p
 Ran vs not: tests and 22 mutants; not run: real store, full die_plan suite, any rebuild with real views.
 - OPS-LANE 07:29 PST trend: epyc10 scratch2 75344 MB (floor 50 GB), epyc14 scratch2 3231089 MB (floor 150 GB).
 - 2026-12-18 07:30 PST FLEET epyc8 disk 07:30 PST: 99% used, 137 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-18 07:30 PST SMELL [SMELL-WATCH -> SIGNOFF-S81-KV; cc COORD] 1 kit-class(es): eng_t1_m9grant launch [SILENT] epyc9: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
