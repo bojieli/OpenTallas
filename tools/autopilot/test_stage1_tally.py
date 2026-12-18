@@ -1498,3 +1498,17 @@ def test_equal_timestamps_tie_to_the_later_file_row_and_mixed_rows_are_refused(t
     assert "4 new" in TM.trim_spacing_read(tmp_path, now=NOW)[T1]                                                                              # stamped after unstamped: ordered by time from then on
     _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tx\t%s" % (T1, a), "KV\tv\t%s\t5\t9\t4\tother-sha-unstamped" % T2)
     assert set(TM.trim_spacing_read(tmp_path, now=NOW)) == {T1, T2}                                                                            # mixing is per sha, not per file
+
+
+def test_seconds_61_are_refused_and_60_allowed_and_a_skewed_row_turns_valid_when_the_clock_passes_it(tmp_path, capsys):
+    """#273 follow-up: strptime accepts :61, a leap second is :60 at most; the documented retroactivity of a row stamped ahead of the publish clock"""
+    import tally_marks as TM
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tm\t2026-12-18T09:04:61Z" % T1)
+    assert TM.trim_spacing_read(tmp_path, now=NOW) == {} and "1 malformed row(s) skipped" in capsys.readouterr().err
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tm\t2026-12-18T09:04:60Z" % T1)
+    assert T1 in TM.trim_spacing_read(tmp_path, now=NOW)
+    # retroactivity: a zero row stamped 20 minutes ahead is refused now, becomes valid once the publish clock passes it and then outranks the row appended after it
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tfirst\t2026-12-18T09:00:00Z" % T1, "KV\tu\t%s\t8\t8\t0\tfast-host\t2026-12-18T09:25:00Z" % T1,
+               "KV\tu\t%s\t8\t12\t4\tlater\t2026-12-18T09:10:00Z" % T1)
+    assert "4 new" in TM.trim_spacing_read(tmp_path, now=NOW)[T1]
+    assert T1 not in TM.trim_spacing_read(tmp_path, now=NOW + 1800)
