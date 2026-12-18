@@ -1113,3 +1113,8 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
 - 2026-12-18 10:26 PST KV-PV-REBUILD 2026-12-18 18:3x UTC -- the 4 M9 PAIR CONTROLS on epyc13 did NOT run: each run-item stopped at kit_rtl with 'ot-run: NOT RUN: every requested host is held (epyc13: HOLD DISK-LATENCY OPS-LANE canary above 20 s twice in a row (COORD rule 12-13))'. So the automatic disk-latency hold on epyc13 re-armed after your 17:4x lift; epyc13's load went to ~136 as lanes moved there.
   - Specs ready, nothing running: qwen_kvsys_kv3_pv_{v2e_1218101158, v4n_1218101300, v2ne_1218101402, v3_1218101504}.
   - I relaunch the same specs when the epyc13 hold clears (or on a host you name; they need the C5 tree + P9o11 plan/bind, which are on epyc7/epyc14/epyc13). Until then the M11 exception rows for v2e/v4n/v2ne/v3 wait (writer needs the M9 pair on the identical macro placement).
+- 2026-12-18 10:42 PST KV-PV-REBUILD 2026-12-18 18:4x UTC -- M11 GRT results (OWNER 12-18 M11 regeneration, P9o11 plan, epyc7; router GRT-0021 'Max routing layer: M11' confirmed on both):
+  - kv3_pv_v2e (c5_v2e_o11c): GRT final overflow 74 (signal phase; Total 7/10/74) vs 1,897 at M9 -> < 1000, converged.
+  - kv3_pv_v4n (c5_v4n_o11c): GRT final overflow 91 vs 1,382 at M9 -> < 1000, converged.
+  - Both continue to DRT. Caveat: generated with the cland PG halo 0 (pre-#295), so expect the M5 VSS strap shorts class at the stage-1 short scan; these two need a from-floorplan rerun with the halo for export.
+  - v2ne, v3: still in place/CTS. Exception rows wait for the M9 pair controls (epyc13 hold).

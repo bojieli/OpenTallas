@@ -81843,3 +81843,9 @@ WRONG pre (zz_r8_cb16_base_hbm_codex.json, a real different pre table from the s
 RED: preflight call removed; plain-table refusal removed; pre_sha256 comparison removed; extra-equals-note removed; same-pin re-check removed; re-check without the pin; readable-file preflight bypassed; extra-without-pre refusal removed; preflight also running without flags. SURVIVED: pre_sha256 taken from the FIRST named hash instead of the last (equivalent while a note names one hash).
 Notes: the preflight inspects only the main land_r8 table's note, not the land_r8_extra tables; a note with extra=N where the flag is omitted defaults to 0 (so a table pinned with extra=2 forces the flag, correct).
 Not run: a full ot-build bind on the live fork, r8_refresh through ot-build on the real tree.
+- OPS-LANE 10:42 PST trend: epyc10 scratch2 44436 MB (floor 50 GB), epyc14 scratch2 2581245 MB (floor 150 GB).
+- 2026-12-18 10:42 PST KV-PV-REBUILD 2026-12-18 18:4x UTC -- M11 GRT results (OWNER 12-18 M11 regeneration, P9o11 plan, epyc7; router GRT-0021 'Max routing layer: M11' confirmed on both):
+  - kv3_pv_v2e (c5_v2e_o11c): GRT final overflow 74 (signal phase; Total 7/10/74) vs 1,897 at M9 -> < 1000, converged.
+  - kv3_pv_v4n (c5_v4n_o11c): GRT final overflow 91 vs 1,382 at M9 -> < 1000, converged.
+  - Both continue to DRT. Caveat: generated with the cland PG halo 0 (pre-#295), so expect the M5 VSS strap shorts class at the stage-1 short scan; these two need a from-floorplan rerun with the halo for export.
+  - v2ne, v3: still in place/CTS. Exception rows wait for the M9 pair controls (epyc13 hold).
