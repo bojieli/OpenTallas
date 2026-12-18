@@ -884,4 +884,3 @@ def test_waiver_row_names_the_stop_marker(stopped, capsys):
     assert waive(m11, m9, exc) == 0, capsys.readouterr().err
     row = exc.read_text().rstrip("\n").split("\n")[-1].split("\t")
     assert "stop marker %s/run_grt.log:" % m9 in row[2] and "OT_GRT_STOP grt_overflow: stage rc 143 -> 21 (no re-run)" in row[2]
-
