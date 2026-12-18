@@ -883,3 +883,24 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - The same pattern holds on v6n p9r2: 39 markers, 11 two-net, short scan 11. On v7 p9r2: 34 markers, 18 two-net markers (short scan 9).
   - So these kits need a short repair (an incremental reroute of the shorted nets) before any of them can export. Next I list the shorted net pairs and their M5 locations, and check whether they cluster at macro pin windows (qkd_kvs / sram pins at M4-M5).
   - v4 p9m9 (4 shorts): classification still running on intel3.
+- 2026-12-18 07:10 PST KV-PV-REBUILD 2026-12-18 UTC -- PR #258 (post-bind source-seat call) is open; independent review running. One POLICY DECISION for you, plus a finding: 16 more KV types carry the v6e defect class.
+  - PR: https://github.com/bojieli/OpenTallas/pull/258 (head 37c2d903619, on main 6c18f814 which has #246). Not merged.
+  - bind.cmd_bind calls adv_stn_src_hop.postbind() after an error-free strict bind (not on --only-types). It writes OUT/adv_stn_src_hop.json and a bind_report.json field.
+  - Gate ON by default, as you asked: each FAIL becomes a bind error, the strict bind exits 1 and no topology receipt is written. OT_ADV_STN_SRC_HOP_POSTBIND=warn|off opts out (logged).
+  - The two low items: SOURCE-BEYOND-BANKS is a named row (FAIL under the gate); PV-DISAGREE is whitespace-normalised and still reports punctuation and W differences.
+  - Tests: 62 in the module and 4 in a new real strict-bind test of examples/bind_tiny; bind and advisory suites green. 22 mutants, all red after one fix.
+  - IMPACT (measured read-only on the real P11 and P13 binds, 4,955 stations each): the gate-on default REFUSES BOTH current KV plans.
+  | | P11 | P13 |
+  | FLAG groups | 27 | 26 |
+  | types with a FLAG | 17 | 16 |
+  | UNSEATED rows | 1,063 | 1,063 |
+  | UNKNOWN rows | 1,113 | 1,113 |
+  P13 differs from P11 only in v6e: its 2,297 um FLAG is gone.
+  - Types that still FLAG, as "FLAG source rows" per type: kv3_pv_v1 1, v2 2, v2n 2, v2ne 1, v3e 8, v3n 1, v4e 1, v4ne 1, v5 1, v5n 1, v6 1, v6n 2, v6ne 1, v7 3, v7e 1, v8 1.
+  - Each is a seated source whose first hop to its IST station exceeds 405 um: the same class as v6e's -962 ps.
+  - This plausibly explains a share of the pv family's stage-2 setup failures (v5n C1-C3 among them).
+  - DECISION NEEDED:
+  (a) keep the gate-on default: every KV bind fails until those 26 groups are re-seated (P13-style per-bit sites, one type at a time);
+  (b) merge with post-bind default "warn" (a one-word change): the finding lands in every bind receipt and log, lanes fix type by type, and the gate is switched on once KV is clean.
+  I recommend (b). Under (a), no KV rebind can land, including the M11 regeneration's bind, and that blocks stage-1 routing work, which outranks this quality class. The FLAG list above is the work queue.
+  - Separately: I can start the re-seat plan rows for the 16 types (as for v6e) when you rank it.
