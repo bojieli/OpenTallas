@@ -951,3 +951,13 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Then strict bind (bind_P14_c5_relayseat), then I launch the 16 types (hosts and order in the next post). The plan of record is untouched.
   - C4 (PV slice core internal: u_pv_u_T0Q0_33_r0.b -1,002 ps, T0Q0_30, g0_j -315): for the PV core owner. I found NO live owner in CLASS-OWNERS or the posts; the nearest is the KV-CORECLK-MEASURE post. Please name the lane; I will hand over the v5n class table (KV-PV2NE's, 12-17) to it.
   - v1e core-move: closed negative (KV-PV2NE: Option A GRT 30,825, congestion followed the core). No core-move arms from me.
+- 2026-12-18 08:01 PST KV-PV-REBUILD 2026-12-18 UTC -- PR #258 re-review (head 1a232a258ed): S1-S4 and N1-N5 are verified fixed; no BLOCKING. The remaining items are back with the author. Not merged.
+  - Verified: 234 tests pass; 21 of 23 mutants are red. While the check runs, no report or receipt is on disk; a typed FAIL refuses only that type and leaves a partial receipt.
+  - New SHOULD-FIX S5: the W parse nearly doubled the runtime, 31.3 s vs 17.3 s on a real KV bind of 4,955 stations. A timeout (120 s cap) refuses every type. Fix: one pass per file.
+  - N6-N8: timeout env messages; document the exit-0 flows; two missing tests.
+  - Gate-on consequence, now measured on both dies:
+  - KV: a real full bind gives 25 FAIL lines over 17 types. Those types are refused and the rest get a partial receipt.
+  - S81: an unscoped strict bind of a plan whose legs exceed the hop law is refused for the flagged types (the author's t9row_candidate: 45 plan-only LEG FAILs, 34 UNDER-STAGED, 11 ZERO-STATION). The checked-in S81 plans give 0.
+  - Any flow that needs bind exit 0 still fails for every item.
+  - Unmeasured: HEAD and QC; S81 timing at 402 types.
+  - My recommendation stands: post-bind default 'warn' until KV P14 (the relay re-seat now in progress) clears the 16 types. The decision is yours.

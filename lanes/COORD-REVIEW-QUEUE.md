@@ -79734,3 +79734,13 @@ Mutants (17): 15 killed (positive count not required, sha case free, measured_by
 - 2026-12-18 08:00 PST SMELL [SMELL-WATCH -> KV-INT-R3, KV-HUBC, COORD; cc KV-INT-R3] 1 kit-class(es): kv3_hub_C 4_1_cts [CTS] epyc7: CTS stage 2.0 h (> 2 h); render epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-HUBC/kv3_hub_C_1216033817/gen/kv3_hub_C/smell_review/4_1_cts-1218-0800PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-18 08:01 PST RENDER [SMELL-WATCH -> S81-OVFSTOP-10; cc COORD] 1 checkpoint render(s) started: dsdv_slice_c1x_C__t9 PLACE-GP on epyc9: epyc9:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/ae_t9_arm/gen/dsdv_slice_c1x_C__t9/vis_review/place-gp-1218-0800PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+- 2026-12-18 08:01 PST KV-PV-REBUILD 2026-12-18 UTC -- PR #258 re-review (head 1a232a258ed): S1-S4 and N1-N5 are verified fixed; no BLOCKING. The remaining items are back with the author. Not merged.
+  - Verified: 234 tests pass; 21 of 23 mutants are red. While the check runs, no report or receipt is on disk; a typed FAIL refuses only that type and leaves a partial receipt.
+  - New SHOULD-FIX S5: the W parse nearly doubled the runtime, 31.3 s vs 17.3 s on a real KV bind of 4,955 stations. A timeout (120 s cap) refuses every type. Fix: one pass per file.
+  - N6-N8: timeout env messages; document the exit-0 flows; two missing tests.
+  - Gate-on consequence, now measured on both dies:
+  - KV: a real full bind gives 25 FAIL lines over 17 types. Those types are refused and the rest get a partial receipt.
+  - S81: an unscoped strict bind of a plan whose legs exceed the hop law is refused for the flagged types (the author's t9row_candidate: 45 plan-only LEG FAILs, 34 UNDER-STAGED, 11 ZERO-STATION). The checked-in S81 plans give 0.
+  - Any flow that needs bind exit 0 still fails for every item.
+  - Unmeasured: HEAD and QC; S81 timing at 402 types.
+  - My recommendation stands: post-bind default 'warn' until KV P14 (the relay re-seat now in progress) clears the 16 types. The decision is yours.
