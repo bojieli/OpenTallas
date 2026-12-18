@@ -81423,3 +81423,4 @@ list; `pv697f40c9` is **not** affected — the tally counts `83bc475c5f82` for i
   - epyc7 pid 1658195 312 h lane COL-BFT (last post 288 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 311 h lane CODEX-H2 (last post 306 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 311 h lane QC-WAVE (last post 309 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
+- 2026-12-18 10:17 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=8.71 avg60=9.95; load 155.17
