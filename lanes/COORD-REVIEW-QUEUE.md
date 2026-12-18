@@ -77358,3 +77358,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 05:49 PST epyc13 canary 256 MB dsync: 5.368562996 s
 - 2026-12-18 05:50 PST FLEET epyc8 disk 05:50 PST: 99% used, 90 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-18 05:50 PST FLEET epyc14 scratch2 free 80 GB (< 150): fleet floor alarm
+- OPS-LANE 05:51 PST trend: intel3 scratch2 57663 MB.
