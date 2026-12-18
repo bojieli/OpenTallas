@@ -1602,3 +1602,35 @@ def test_a_missing_or_corrupt_baseline_is_loud_and_never_stops_the_publish(tmp_p
     (lanes / "STAGE1-TALLY.tsv").write_text("")
     assert S.write([item("a", record="1" * 64, odb_sha256=X)], cache, tmp_path, "t4")
     assert "no baseline tally (.tally.last has no tally rows; STAGE1-TALLY.tsv has no tally rows)" in capsys.readouterr().err
+
+
+def _obligation_run(tmp_path, text, sha):
+    """real publish path (S.write) of unit KV d with a DIE-OBLIGATION row `text`; the counted database is `sha`"""
+    lanes = seed_required_ledgers(tmp_path)
+    (lanes / "DIE-OBLIGATION.tsv").write_text("# seeded\nKV\td\t%s\n" % text)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    rows = S.write([item("mod_d", src="x:/ECTLK/q3__302.4x172.8/signoff.json", odb_sha256=sha)], cache, tmp_path, "now")
+    return by_unit(rows)["d"], lanes
+
+
+def test_a_drc_fail_obligation_mark_binds_to_the_database_it_names(tmp_path, capsys):
+    """COORD R83 (w2104): the mark text names odb 06ee51d397ee, the counted database is 346edbc7: the mark asserted a binding it never checked"""
+    counted = "346edbc7" + "1" * 56
+    stale = "DRC FAIL: 1 real marker (fresh drc_truth, odb 06ee51d397ee = the counted database; EXTRACTED)"
+    d, lanes = _obligation_run(tmp_path / "stale", stale, counted)
+    assert d["stage1"] == "yes" and d["die_obligation"] == ""                              # dropped, count unchanged
+    assert "names odb 06ee51d397ee, counted database is 346edbc71111" in capsys.readouterr().err
+    assert "DRC FAIL" not in (lanes / "MARKS-TO-CLEAR.tsv").read_text()
+    good = "DRC FAIL: 1 real marker (fresh drc_truth, odb 346edbc71111 = the counted database; EXTRACTED)"
+    d, _ = _obligation_run(tmp_path / "good", good, counted)
+    assert d["die_obligation"] == good                                                       # names the counted database: kept
+    nameless = "DRC FAIL: 1 real marker (fresh drc_truth, EXTRACTED)"
+    d, _ = _obligation_run(tmp_path / "nameless", nameless, counted)
+    assert d["die_obligation"] == nameless                                                   # names none: not checked, kept
+    other = "die ties 105 straps (odb 06ee51d397ee)"
+    d, _ = _obligation_run(tmp_path / "other", other, counted)
+    assert d["die_obligation"] == other                                                      # only the DRC FAIL mark is bound
+    base, _ = _obligation_run(tmp_path / "base", "die ties 105 straps", counted)
+    stale_row, _ = _obligation_run(tmp_path / "stale2", stale, counted)
+    assert (base["stage1"], base["signed"]) == (stale_row["stage1"], stale_row["signed"])

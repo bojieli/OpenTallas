@@ -890,6 +890,23 @@ def outline_said(routed_tier, outlines, r):
     return routed_tier.outline_verdict(outlines, r["die"], r["unit"], r.get("odb_sha256") or "", wh)
 
 
+ODB_NAMED = re.compile(r"\bodb ([0-9a-f]{8,64})\b")
+
+
+def bound_obligation(text, sha, die="", unit=""):
+    """COORD R83 (w2104): a 'DRC FAIL:' die_obligation mark names the database its fresh drc_truth ran on ('odb 06ee51d397ee = the counted database').
+    A mark that asserts a binding must check it: when the first database it names is not the counted one (prefix of the counted sha) the mark is
+    about another database and is dropped, loudly (stderr), never carried onto the new one.  A text that names no database is kept (not checked
+    is not clean); other obligation texts are unchanged.  A mark is never a count change."""
+    if not text.startswith("DRC FAIL:") or not sha:
+        return text
+    m = ODB_NAMED.search(text)
+    if not m or sha.startswith(m.group(1)):
+        return text
+    print("tally_marks: die_obligation DRC FAIL of %s %s names odb %s, counted database is %s: mark dropped (stale)" % (die, unit, m.group(1), sha[:12]), file=sys.stderr)
+    return ""
+
+
 def apply(rows, lanes):
     """set layout_replace / db_verified / equivalence on every row (in place)"""
     layout, ver, lec, mdrc = layout_marks(lanes), verified(lanes), proofs(lanes), rechecks(lanes)
@@ -951,7 +968,7 @@ def apply(rows, lanes):
                 r["odb_sha256"] = sha
         ids = [x[:12] for x in (r.get("record"), r.get("odb_sha256"), ver.get(k, ("",))[0]) if x]
         found = {lec[i] for i in ids if i in lec}
-        r["die_obligation"] = owed.get((r["die"], r["unit"]), "")
+        r["die_obligation"] = bound_obligation(owed.get((r["die"], r["unit"]), ""), r.get("odb_sha256") or "", r["die"], r["unit"])
         if (r["die"], r["unit"]) in outline_owed and not r["die_obligation"]:
             r["die_obligation"] = outline_owed[(r["die"], r["unit"])] + "; die assembly needs the slot size (OWNER 12-13)"
         r["param_default"] = pardef.get((r["die"], r["unit"]), "")
