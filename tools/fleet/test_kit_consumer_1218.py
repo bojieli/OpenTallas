@@ -303,7 +303,7 @@ def test_a_cut_off_walk_tests_the_held_locks_directly_and_never_refuses_forever(
     p = holder(k)
     try:
         why = G.refuse(str(k.parent))
-        assert why and why.startswith("kit-consumer:") and "found through /proc/locks" in why, why
+        assert why and why.startswith("kit-consumer:") and "open lock descriptor" in why, why
         other = k.parent / "plain"
         (other / "a" / "b").mkdir(parents=True)
         assert G.refuse(str(other)) is None                                    # a held lock elsewhere does not hold an unrelated entry
@@ -605,3 +605,44 @@ def test_the_kits_the_partial_walk_found_are_still_checked_after_a_cut_off(tmp_p
     monkeypatch.setattr(G, "held_stage2_kits", lambda *a, **kw: ([], [], 0))     # the direct test finds nothing ...
     monkeypatch.setattr(G, "stage2_lock_held", lambda kk, locks=None: kk == str(k))   # ... but the partial walk's kit has a held lock
     assert (G.kit_consumer_refusal(str(k.parent), G.LiveText("", (), set()), "") or "").startswith("kit-consumer:")
+
+
+
+# ---- PR-REVIEW-276 R4 follow-ups
+@pytest.mark.parametrize("which", ["kit", "relay", "lane", "run"])
+def test_a_holder_whose_lock_file_was_unlinked_still_holds_in_the_uncut_walk(tmp_path, which):
+    k, run = T.kit(tmp_path)
+    target = {"kit": k, "relay": k.parent, "lane": k.parents[1], "run": run}[which]
+    p = bash_holder(k)
+    try:
+        os.unlink(k / G.S2_LOCK)
+        why = G.refuse(str(target))
+        assert why and why.startswith("kit-consumer:") and "lock descriptor" in why, (which, why)
+    finally:
+        p.kill(); p.wait()
+    assert G.refuse(str(target)) is None
+
+
+def test_the_fd_scan_result_is_used_for_kits_above_the_target_too(tmp_path):
+    k, run = T.kit(tmp_path)
+    deep = run / "results" / "asap7" / "dp_kv3_pv_v8" / "base"
+    p = bash_holder(k)
+    try:
+        os.unlink(k / G.S2_LOCK)
+        why = G.kit_consumer_refusal(str(deep), G.LiveText("", (), set()), "")
+        assert why and "above the target" in why, why
+    finally:
+        p.kill(); p.wait()
+
+
+def test_the_inode_look_up_stays_on_the_targets_filesystem(tmp_path, monkeypatch):
+    k, run = T.kit(tmp_path)
+    monkeypatch.setattr(G, "KIT_CONSUMER_MAX_DIRS", 2)
+    st = os.stat(k)
+    monkeypatch.setattr(G, "_proc_lock_rows", lambda path="/proc/locks": [(1, (os.major(st.st_dev), os.minor(st.st_dev), 999999999))])
+    seen = []
+    real = G.run_find
+    monkeypatch.setattr(G, "run_find", lambda args, cap, ev: (seen.append(list(args)) or real(args, cap, ev)))
+    G.kit_consumer_refusal(str(k.parent), G.LiveText("", (), set()), "")
+    inum_calls = [a for a in seen if "-inum" in a]
+    assert inum_calls and all("-xdev" in a for a in inum_calls)
