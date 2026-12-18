@@ -81104,3 +81104,46 @@ lane's arms (c3x_t1 is S81-OVFSTOP-10's since 12-17).
   - Note: c5_v2e_p9m9 / v2ne_p9m9 / v4n_p9m9 / v3_p9m9 are the M9 controls cited for the M11 exception rows. The rows need their GRT logs (path:line), not the dbs. The log lines are quoted in my posts.
   - epyc13: pcclk 1G (input copies; results are on intel2).
   Running and therefore protected: the o11c M11 kits (epyc7), the 14 P14 kits + c5_v1n_sp1 (epyc14), P15a/P15b plan+bind (epyc7, plan lane), c5_v1e/c5_v3e_cdx17fm9 (intel3).
+## 2026-12-18 ~18:10 UTC KV-PV-STRAP post9: changes only
+- Stage-2 outputs, which are failed attempts and are not exported or reproducible: their logs and results (136 files of 2 MB or less: *.json / *.log / *.txt / *.md / *.rpt, 0.68 MB tgz) are saved at hub lanes/evidence/KV-PV-STRAP/s2close_failed_v8_v6e_1218.tgz.
+  - kv3_pv_v8 (relay/kv3_pv_v8/s2close, 59 GB): S2CLOSE FAILED. The clock and pads steps wrote an empty RESULT.json; setup left 317 setup ends and 5257 internal hold ends open.
+  - kv3_pv_v6e (kv3_pv_v6e/kit/s2close, 42 GB): no S2CLOSE.json. so0 was stopped by SIGTERM (KeyboardInterrupt signal 15 in route_bind.stop) during i2_pads eco.
+  - Both trees are now considered unprotected (rule 6). Nothing is renewed on them, and no further KV stage-2 work is done (outside the Dec 31 core).
+- kv3_pv_v12: the counted db 2f0f815a is being fetched from AGIdock (qwen_kvsys/kv3_pv_v12__ax_2f0f815a31/6_final.odb) to epyc13 c13/kv3_pv_v12, sha-verified, for its DRC pair. The epyc8 kv3_pv_v12b run/ tree was removed by someone else (FLEET is tracing it).
+### 12-18 R82 items + rule-6 tree list (S81-OVFSTOP-10)
+**P4, detailed route of c1x_t1:**
+- The plain t1_m11 database passed GRT: final 646 <= 999, OT_GRT_RESID allow, 13 bins.
+- It is RESUMED to detailed route on epyc13 (kit_resume start=route, reusing synth..grt): unit oth-ubuntu-3545876-1797617229, goal route, OT_STAGE=1, label "blanket views, FAIL-geom (AUTO-GEOM advisory per owner 12-16)".
+- The exact-view t1 arm (oth-ubuntu-3009482-1797616413) runs in parallel.
+**P4, regens:**
+- No third blanket batch.
+- **lepw_mu** (the only regen built with --keep-source-views, still in synth) is REGENERATED from live plan 33aebeb712b4 on epyc13. Recipe: rt c6dd94471745 kit_wave private-spec, --ab OT_LEF_STRICT=1, host epyc13. Spec: hub ~/coord/autopilot/private_specs/S81-OVFSTOP-10/s81_dsdv_slice_lepw_mu_C__t1_1218100845. run-item started.
+- The other 8 regens (built from source kits, plan copy 6688cc8d) continue and route with the "blanket views" label once past GRT.
+**P7, codex1217 exact-view GRT tables (EXTRACTED, read-only):**
+- **t9ae** (epyc8; dsdv_rebuild --narrow, M9, five exact LEFs from my ae_t9 set; 5_1_grt.log 12-17 15:07): GRT-0021 M9. Final GRT-0096 per layer: M2 60, M3 337, **M4 4,741**, M5 578, M6 1,391, M7 211, M8 2,085, M9 309. **Total 9,712** (Max H 19 / Max V 25).
+  - With exact views at M9, M4 still carries 49%. Compare: t9_m11 (blanket, M11) 1,550 / M4 1,061; t9row (blanket, M9, epyc8) 6,410.
+  - Different placement (fresh rebuild), so this is not a clean abstract effect.
+- **t5ae, t7ae, t8ae:** NO GRT result. Each stopped after DSDV_REBUILD PASS; run_grt.log ends before any stage, and there is no run/ dir. Nothing to post.
+- **Rest of codex1217:** clk4, cluster, *pg, pg*, hot*, xr8, layout, cas*, advisory*, source; ~290 G across epyc7/8/10/13/14 + intel2 (90 G).
+  - Reproducible from their job scripts and posted inputs (each dir holds its `job` script and config.diff), except unposted measurements.
+  - No other result of value found. Their clk4/hotcts8 and xgcts7 CTS runs completed CTS only.
+**Rule 6: my trees with NO running process** (host:path, size, reproducible, what exports or protects it):
+- epyc13:m11arms/t1_m9r 6.6G, Y (result posted 13,957).
+- epyc13:m11arms/t9_m11 15G, Y (posted 1,550).
+- epyc13:pvso_t2_m9 7.4G, Y (sha-identical copy runs on epyc9).
+- epyc13:plandir 280M, Y (plan copy 6688cc8d).
+- epyc13:tools, epyc7:tools, epyc8:tools, epyc9:tools, epyc10:tools, epyc14:tools, intel2:tools: KB each, Y (scripts also on intel2 evidence).
+- epyc7:t1_m9 3.1G, Y (posted 10,881).
+- epyc7:t1_geom 64M, epyc7:t15_gen 154M, epyc8:t9_geom 71M: Y (geometry checks posted).
+- epyc7:seal_latpkg.json, epyc7:reap.log: 4K, Y.
+- epyc8:ae_t9 700M and epyc9:ae_s81 5.7G: Y. The views and receipts are in lef_view_store on 8 hosts and on AGIdock (ABSTRACT-EXPORT).
+- epyc8:signed_odb 859M and epyc9:signed_odb 7.3G: Y (copies; the counted originals are on AGIdock per the disk lane manifests).
+- intel2:abstract_exact_s81_1218 532M: Y (= store + AGIdock).
+- epyc9:lepw_mu_gen 225M: Y (spec on hub).
+- epyc9:m11regen/lepw_mu_t1_m11 40M: Y (failed build, junk).
+- intel2:lepw_mu_fresh 64K: Y (failed gen, junk).
+- codex1217 (epyc7 75G, epyc8 27G, epyc10 68G + pvso_t2_m9_1217codex 3.3G, epyc13 25G, epyc14 325M, intel2 90G): not mine.
+  - The only result of value (t9ae) is posted above. The rest is reproducible or empty.
+  - Leased under CODEX-1217-UNCLAIMED by my renew_cx loop; after #276 that protects nothing, which is what COORD wants.
+**Running processes protect:** epyc9 m11regen/{t10,c3x_t1,t5,t7,t8,kv512,iq,lepe_mu,lepw_mu_m11b}, ae_t9_arm, pvso_t2_m9; epyc13 ae_t1_arm, m11arms/t1_m11 (route).
+**No tree needs a new export:** every result of value is posted as text above or in earlier entries.
