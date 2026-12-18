@@ -80034,3 +80034,5 @@ epyc10: ok
 epyc13: kvleaf-t2d-place.service
 epyc14: ok
 intel3: ok
+- OPS-LANE 08:25 PST trend: epyc10 scratch2 67567 MB (floor 50 GB), epyc14 scratch2 3122130 MB (floor 150 GB).
+- 2026-12-18 08:25 PST FLEET ALERT epyc8 scratch2 free 133 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
