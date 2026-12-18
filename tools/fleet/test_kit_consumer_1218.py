@@ -490,7 +490,118 @@ def test_a_cut_off_walk_ignores_locks_on_other_files(tmp_path, monkeypatch):
     p = subprocess.Popen([sys.executable, "-c", code, str(k / "some_other.lock")], stdout=subprocess.PIPE, cwd="/")
     try:
         assert p.stdout.readline().strip() == b"held"
-        assert G.held_stage2_kits() == []
+        assert G.held_stage2_kits()[0] == []
         assert G.refuse(str(k.parent)) is None
     finally:
         p.kill(); p.wait()
+
+
+# ---- PR-REVIEW-276 R3: the REAL holder shape of stage2_queue.sh: `exec {fd}>lock; flock -n $fd` -- the flock(1) child takes the lock and exits, the shell keeps the file open
+BASH_HOLDER = 'exec {fd}>"$1"; flock -n $fd || exit 3; echo held; sleep 60'
+
+
+def bash_holder(k):
+    p = subprocess.Popen(["bash", "-c", BASH_HOLDER, "x", str(k / G.S2_LOCK)], stdout=subprocess.PIPE, cwd="/")
+    assert p.stdout.readline().strip() == b"held"
+    return p
+
+
+def test_the_lock_rows_pid_of_the_real_holder_shape_is_a_dead_child(tmp_path):
+    k, _ = T.kit(tmp_path)
+    p = bash_holder(k)
+    try:
+        st = os.stat(k / G.S2_LOCK)
+        rows = [r for r in G._proc_lock_rows() if r[1] == (os.major(st.st_dev), os.minor(st.st_dev), st.st_ino)]
+        assert rows and all(pid != p.pid for pid, _k in rows)                 # the row names the exited flock(1) child, not the shell
+        assert G.held_stage2_kits()[0] == [str(k)]                             # found through the descriptor scan anyway
+    finally:
+        p.kill(); p.wait()
+
+
+@pytest.mark.parametrize("which", ["kit", "relay", "lane", "run"])
+def test_a_cut_off_walk_sees_the_real_bash_holder_on_kit_relay_lane_and_run(tmp_path, monkeypatch, which):
+    k, run = T.kit(tmp_path)
+    monkeypatch.setattr(G, "KIT_CONSUMER_MAX_DIRS", 2)
+    target = {"kit": k, "relay": k.parent, "lane": k.parents[1], "run": run}[which]
+    assert G.refuse(str(target)) is None
+    p = bash_holder(k)
+    try:
+        why = G.refuse(str(target))
+        assert why and why.startswith("kit-consumer:"), (which, why)
+    finally:
+        p.kill(); p.wait()
+    assert G.refuse(str(target)) is None
+
+
+def test_a_descriptor_on_another_kits_lock_file_without_the_lock_does_not_count(tmp_path):
+    """the fd's (dev, inode) must be the HELD lock's: an open but unlocked .stage2-queue.lock elsewhere is not a holder"""
+    k, run = T.kit(tmp_path)
+    k2 = k.parent / "kv3_pv_v9"
+    k2.mkdir()
+    (k2 / "config.mk").write_text("x")
+    (k2 / G.S2_LOCK).write_text("")
+    p = bash_holder(k)
+    code = "import os,sys,time\nfd=os.open(sys.argv[1],os.O_RDONLY)\nprint('open',flush=True)\ntime.sleep(60)"
+    q = subprocess.Popen([sys.executable, "-c", code, str(k2 / G.S2_LOCK)], stdout=subprocess.PIPE, cwd="/")
+    try:
+        assert q.stdout.readline().strip() == b"open"
+        assert G.held_stage2_kits()[0] == [str(k)]
+    finally:
+        p.kill(); p.wait(); q.kill(); q.wait()
+
+
+def test_a_holder_whose_lock_file_was_unlinked_is_still_found(tmp_path):
+    k, _ = T.kit(tmp_path)
+    p = bash_holder(k)
+    try:
+        os.unlink(k / G.S2_LOCK)
+        assert G.held_stage2_kits()[0] == [str(k)]                             # readlink ends in " (deleted)"
+    finally:
+        p.kill(); p.wait()
+
+
+def test_a_held_lock_no_readable_descriptor_shows_is_looked_up_by_inode_in_the_target(tmp_path, monkeypatch):
+    k, run = T.kit(tmp_path)
+    monkeypatch.setattr(G, "KIT_CONSUMER_MAX_DIRS", 2)
+    st = os.stat(k)
+    dev = (os.major(st.st_dev), os.minor(st.st_dev))
+    alerts = []
+    monkeypatch.setattr(G, "guard_alert", lambda msg, *a, **kw: alerts.append(msg))
+    # (a) an unrelated unresolved lock on the same device (a root-owned container's file elsewhere): the target is NOT held for ever
+    monkeypatch.setattr(G, "_proc_lock_rows", lambda path="/proc/locks": [(1, dev + (999999999,))])
+    assert G.refuse(str(k.parent)) is None and not alerts
+    # (b) the unresolved lock IS a file inside the target: refused, loudly
+    ino = os.stat(k / "config.mk").st_ino
+    monkeypatch.setattr(G, "_proc_lock_rows", lambda path="/proc/locks": [(1, dev + (ino,))])
+    why = G.refuse(str(k.parent))
+    assert why and "held by a process no readable descriptor shows" in why and "fail closed" in why, why
+    assert alerts and "no readable descriptor shows" in alerts[0]
+    # (c) on another device it says nothing about this tree
+    monkeypatch.setattr(G, "_proc_lock_rows", lambda path="/proc/locks": [((dev[0] + 1, dev[1], ino))] and [(1, (dev[0] + 1, dev[1], ino))])
+    assert G.refuse(str(k.parent)) is None
+
+
+def test_too_many_unresolved_locks_or_a_failed_lookup_refuse_loudly(tmp_path, monkeypatch):
+    k, run = T.kit(tmp_path)
+    monkeypatch.setattr(G, "KIT_CONSUMER_MAX_DIRS", 2)
+    st = os.stat(k)
+    dev = (os.major(st.st_dev), os.minor(st.st_dev))
+    alerts = []
+    monkeypatch.setattr(G, "guard_alert", lambda msg, *a, **kw: alerts.append(msg))
+    monkeypatch.setattr(G, "_proc_lock_rows", lambda path="/proc/locks": [(1, dev + (900000000 + i,)) for i in range(60)])
+    why = G.refuse(str(k.parent))
+    assert why and "too many to look up" in why and alerts
+    monkeypatch.setattr(G, "_proc_lock_rows", lambda path="/proc/locks": [(1, dev + (999999999,))])
+    monkeypatch.setattr(G, "run_find", lambda *a, **kw: (None, "did not finish in 60 s"))
+    why = G.kit_consumer_refusal(str(k.parent), G.LiveText("", (), set()), "")
+    assert why and "look-up for them in the tree failed" in why
+
+
+def test_the_kits_the_partial_walk_found_are_still_checked_after_a_cut_off(tmp_path, monkeypatch):
+    k, run = T.kit(tmp_path)
+    monkeypatch.setattr(G, "KIT_CONSUMER_MAX_DIRS", 3)                        # lane dir, relay, kit are visited; the kit's children are cut off
+    inner, capped = G.kits_at_or_below(str(k.parent))
+    assert capped is True and inner == [str(k)]
+    monkeypatch.setattr(G, "held_stage2_kits", lambda *a, **kw: ([], [], 0))     # the direct test finds nothing ...
+    monkeypatch.setattr(G, "stage2_lock_held", lambda kk, locks=None: kk == str(k))   # ... but the partial walk's kit has a held lock
+    assert (G.kit_consumer_refusal(str(k.parent), G.LiveText("", (), set()), "") or "").startswith("kit-consumer:")

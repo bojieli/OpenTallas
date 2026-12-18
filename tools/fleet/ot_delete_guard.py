@@ -1471,6 +1471,7 @@ def stage2_terminal(k):
 KIT_CONSUMER_DEPTH = 4               # how far below a directory target the kit roots are looked for
 KIT_CONSUMER_MAX_DIRS = 2000000      # PR-REVIEW-276 R2: the walk is cheap (48,000 dirs in 0.26 s); past this many dirs, or KIT_CONSUMER_WALK_S seconds, the held locks are tested directly
 KIT_CONSUMER_WALK_S = 5.0
+KIT_CONSUMER_MAX_UNRESOLVED = 50     # held locks on the target's device no readable descriptor shows: looked up by inode in the tree up to this many, else refuse
 
 
 def _proc_lock_rows(path="/proc/locks"):
@@ -1512,30 +1513,42 @@ def stage2_lock_held(k, locks=None):
 
 
 def held_stage2_kits(rows=None, proc="/proc"):
-    """-> [kit dir] of every K whose K/.stage2-queue.lock is held right now, found WITHOUT walking any tree: each lock in /proc/locks is mapped to a path through the
-    holder's /proc/<pid>/fd (cheap in the number of locks); only a lock whose fd path is named .stage2-queue.lock counts.  None when /proc/locks cannot be read"""
+    """-> ([kit dir of every held .stage2-queue.lock], [(major, minor, inode) of held locks no readable fd could be matched to], unlistable pid count), found WITHOUT walking any
+    tree.  The pid column of /proc/locks is NOT trusted (PR-REVIEW-276 R3: stage2_queue.sh does `exec {fd}>lock; flock -n $fd`: the flock(1) CHILD takes the lock and exits,
+    the shell keeps the open file, so the row's pid is dead): every readable /proc/<pid>/fd is scanned for a descriptor whose (st_dev, st_ino) is a held lock's and whose
+    path is named .stage2-queue.lock ("(deleted)" suffix stripped).  A held lock no readable descriptor matches (a root-owned container, an unlistable pid) is returned
+    in the second list.  None when /proc/locks cannot be read."""
     rows = _proc_lock_rows() if rows is None else rows
     if rows is None:
         return None
-    out = []
-    for pid, key in rows:
+    wanted = {k for _p, k in rows}
+    found, other, unlistable = {}, set(), 0
+    try:
+        pids = [d for d in os.listdir(proc) if d.isdigit()]
+    except OSError:
+        return None
+    for pid in pids:
         try:
-            fds = os.listdir("%s/%d/fd" % (proc, pid))
+            fds = os.listdir("%s/%s/fd" % (proc, pid))
         except OSError:
+            unlistable += 1
             continue
         for fd in fds:
-            p = "%s/%d/fd/%s" % (proc, pid, fd)
+            p = "%s/%s/fd/%s" % (proc, pid, fd)
             try:
                 st = os.stat(p)
-                if (os.major(st.st_dev), os.minor(st.st_dev), st.st_ino) != key:
+                key = (os.major(st.st_dev), os.minor(st.st_dev), st.st_ino)
+                if key not in wanted:
                     continue
-                real = os.readlink(p)
+                real = os.readlink(p).replace(" (deleted)", "")
             except OSError:
                 continue
-            if os.path.basename(real.replace(" (deleted)", "")) == S2_LOCK:
-                out.append(os.path.dirname(real.replace(" (deleted)", "")))
-                break
-    return out
+            if os.path.basename(real) == S2_LOCK:
+                found[key] = os.path.dirname(real)
+            else:
+                other.add(key)
+    unresolved = sorted(wanted - set(found) - other)
+    return sorted(set(found.values())), unresolved, unlistable
 
 
 def kits_at_or_below(t):
@@ -1577,18 +1590,47 @@ def kit_consumer_refusal(t, ptext=None, mounts=None, fresh=False):
     inner, capped = kits_at_or_below(t)
     locks = _proc_locks()
     if capped:
-        # the walk was cut off: test the held stage-2 locks directly (no tree walk).  Refuse ONLY when one is at or below the target; if even that cannot be read, refuse and SAY so
-        held = held_stage2_kits()
+        # the walk was cut off: test the held stage-2 locks directly (no tree walk) and KEEP the kits the partial walk found (they are checked below).  Refuse when a held
+        # .stage2-queue.lock is at or below the target, or when a held lock on the target's device cannot be matched to any readable descriptor (fail closed, with an alert)
+        res = held_stage2_kits()
         ev["capped"] = True
-        if held is None:
+        if res is None:
             msg = "kit-consumer: %s is too big to walk (cap %d dirs / %g s) and /proc/locks cannot be read: cannot tell whether a stage-2 holder is inside (fail closed)" % (t, KIT_CONSUMER_MAX_DIRS, KIT_CONSUMER_WALK_S)
             guard_alert(msg)
             return msg
+        held, unresolved, unlistable = res
         for k in held:
             if _under(k, t):
                 ev.update(kit=k, result="lock-inside (direct)")
                 return "kit-consumer: stage-2 holder alive on kit %s inside the target (found through /proc/locks; the tree was too big to walk)" % k
-        inner = []
+        try:
+            sd = os.stat(t).st_dev
+            tdev = (os.major(sd), os.minor(sd))
+        except OSError:
+            tdev = None
+        same = [u for u in unresolved if tdev is None or (u[0], u[1]) == tdev]
+        if same:
+            # held locks on the target's device that no readable descriptor shows (a root-owned container, an unlistable pid): most are unrelated, so ask whether any of THEM
+            # is a file inside the target (find -inum, one pass); a hit, a find that cannot finish or too many to ask about refuses, loudly
+            inums = sorted({u[2] for u in same})
+            fev = {}
+            why = None
+            if len(inums) > KIT_CONSUMER_MAX_UNRESOLVED:
+                why = "%d held locks on its device cannot be matched to a readable process descriptor (too many to look up)" % len(inums)
+            else:
+                expr = []
+                for n in inums:
+                    expr += (["-o"] if expr else []) + ["-inum", str(n)]
+                r, err = run_find([t, "(", *expr, ")", "-printf", "%p\\0", "-quit"], RECENT_SCAN_S, fev)
+                if err:
+                    why = "%d held lock(s) on its device cannot be matched to a readable process descriptor and the look-up for them in the tree failed (%s)" % (len(inums), err)
+                elif r.stdout.strip("\0"):
+                    why = "a lock file %s inside it is held by a process no readable descriptor shows" % r.stdout.split("\0")[0][:200]
+            if why:
+                msg = "kit-consumer: %s is too big to walk and %s (%d pids unlistable): cannot tell whether a stage-2 holder is inside (fail closed)" % (t, why, unlistable)
+                ev.update(result="unresolved lock", unresolved=len(inums))
+                guard_alert(msg)
+                return msg
     for k in inner:
         if stage2_lock_held(k, locks):
             ev.update(kit=k, result="lock-inside", terminal=stage2_terminal(k))
