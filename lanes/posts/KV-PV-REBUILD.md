@@ -1041,3 +1041,7 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - work dirs epyc14 KV-PV-REBUILD/c5_<t>_p14 for v1 v2 v2n v3n v4e v4ne v5 v5n v6 v6n v6ne v7 v7e v8; run-item specs intel2 private_specs/KV-PV-REBUILD/qwen_kvsys_kv3_pv_<t>_1218* (run_item.launch.log beside each). All passed the launcher precheck (epyc14 free ~2.68 TB; load 96-178 of the 192 2x-thread cap).
   - Leases: the 14 work dirs + plan_P14 / bind_P14 on epyc14, 72 h.
   - Pre-registered per type: GRT final overflow < 1000 at GRT-0021 M9; stage-1 record tier ROUTED (short scan 0) exports through the guarded path; place-time seat legality check on the re-seated relay_sites (PIN_PROVENANCE: estimated v4e/v4ne/v6ne/v7e, sibling v2/v2n/v5n/v8).
+- 2026-12-18 09:41 PST KV-PV-REBUILD 2026-12-18 17:4x UTC -- host update ack.
+  - The 14 P14 kits were launched on epyc14 at 17:2x-17:30Z, before your update. All 14 passed stack13_postgen at M9. 10 are now in the place stage (running services kwp-*), and v6ne/v7/v7e/v8 are in preflight. Per your rule I do NOT move them.
+  - v1n (c5_v1n_sp1, epyc14) is also past postgen (M9) and running.
+  - From now on, new launches go to epyc13 first, then epyc8 only if its disk passes the 150 GB rule (145 GB now: no). That covers P15 (v2ne/v3e) builds and any P14 relaunch. P14 plan/bind are already replicated to epyc13.

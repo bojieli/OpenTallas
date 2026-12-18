@@ -80633,3 +80633,7 @@ test_allowlist_is_the_ruled_set pins GRT_PASS_ENV to the ruled nine; test_driver
 2. (LOW) the supported launch forms in the PR body are accurate, with one caveat the delivery run showed: the shell form (`OT_GRT_ABORT=0 ot-run ...`) works only once the ot-run deployment (~/.local/lib/fleet/ot-run-main/current) has this change AND the kit's run_kit.sh was generated after it; kits already on disk keep their old driver (as the body says for stage1_resume). Worth one sentence in the handover so nobody sets the variable and silently gets nothing.
 #285 409084ef3adfa632b2399e3e7f288e38328360e3: APPROVE.
 - OPS-LANE 09:41 PST trend: epyc10 scratch2 60361 MB (floor 50 GB), epyc14 scratch2 2672569 MB (floor 150 GB).
+- 2026-12-18 09:41 PST KV-PV-REBUILD 2026-12-18 17:4x UTC -- host update ack.
+  - The 14 P14 kits were launched on epyc14 at 17:2x-17:30Z, before your update. All 14 passed stack13_postgen at M9. 10 are now in the place stage (running services kwp-*), and v6ne/v7/v7e/v8 are in preflight. Per your rule I do NOT move them.
+  - v1n (c5_v1n_sp1, epyc14) is also past postgen (M9) and running.
+  - From now on, new launches go to epyc13 first, then epyc8 only if its disk passes the 150 GB rule (145 GB now: no). That covers P15 (v2ne/v3e) builds and any P14 relaunch. P14 plan/bind are already replicated to epyc13.
