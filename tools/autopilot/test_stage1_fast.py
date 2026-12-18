@@ -1463,3 +1463,44 @@ def test_fgs_a_file_with_thousands_of_path_constants_scans_fast():
     F.code_globs(body)
     F.reads_unnamed(body)
     assert time.time() - t0 < 4.0
+
+
+# PR #277 review: the substitution rule pinned input by input (an independent differential showed old == new; these make the
+# guards of PY_NAME -- not after a word char, `.` / `$`, a quote or `/`; not an assignment target `=` but `==` is -- red when loosened)
+_SUBST_SETUP = "d = '/work/fixes'"
+
+
+@pytest.mark.parametrize("line, want", [
+    ("os.listdir(d)", "os.listdir('/work/fixes')"),
+    ("print(d, d)", "print('/work/fixes', '/work/fixes')"),
+    ("os.listdir(d2)", "os.listdir(d2)"),                           # a name that is a prefix of another
+    ("x.d.glob('*')", "x.d.glob('*')"),                             # attribute access
+    ("base.d", "base.d"),
+    ("print('d')", "print('d')"),                                   # a name inside a string: the quote guard
+    ('print("d")', 'print("d")'),
+    ("f'{d}/x'", "f'{'/work/fixes'}/x'"),                           # an f-string field is a use
+    ("f(d=d)", "f(d='/work/fixes')"),                               # a keyword is not a use, its value is
+    ("d\u00e9 = 1", "d\u00e9 = 1"),                                 # a unicode identifier is one token
+    ("\u00e9d = 1", "\u00e9d = 1"),
+    ("d = d + '/x'", "d = '/work/fixes' + '/x'"),                   # assignment and use on one line: the target stays
+    ("d == 1", "'/work/fixes' == 1"),                               # == is a comparison, a use
+    ("d != 1", "'/work/fixes' != 1"),
+    ("d += 1", "'/work/fixes' += 1"),
+    ("x == d", "x == '/work/fixes'"),
+    ("echo $d", "echo $d"),                                         # a shell variable
+    ("os.listdir(x/d)", "os.listdir(x/d)"),                         # a path component
+    ("os.listdir('/work/d')", "os.listdir('/work/d')"),             # the literal contains the name
+    ("1d", "1d"), ("d1", "d1"), ("_d", "_d"), ("d_", "d_"),         # word characters either side
+])
+def test_fgs_python_substitution_edge_table(line, want):
+    assert F._py_literals_substituted([_SUBST_SETUP, line])[1] == want
+
+
+@pytest.mark.parametrize("setup, line, want", [
+    (["d = '/work/fixes'", "e = os.path.join(d, 'x')"], "os.listdir(e)", "os.listdir('/work/fixes/x')"),   # chain order
+    (["s = '/work/my dir'"], "os.listdir(s)", "os.listdir('/work/my dir')"),                                 # a space
+    ([r"b = '/work/a\\b'"], "os.listdir(b)", r"os.listdir('/work/a\\b')"),                                  # a backslash
+    (["a = '/work'; d = os.path.join(a,'fixes')"], "os.listdir(d)", "os.listdir(d)"),                        # known limit: a same-line chain
+])
+def test_fgs_python_substitution_chain_table(setup, line, want):
+    assert F._py_literals_substituted(setup + [line])[-1] == want
