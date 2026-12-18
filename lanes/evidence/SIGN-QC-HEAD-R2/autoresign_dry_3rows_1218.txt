@@ -1,0 +1,9 @@
+--- AUTO-RESIGN-HOLD.tsv
++++ AUTO-RESIGN-HOLD.tsv (after)
+@@ -9 +8,0 @@
+-qwen_compute	cbf_q00_s2	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+@@ -11 +9,0 @@
+-qwen_compute	cbf_q01_s2	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+@@ -15 +12,0 @@
+-qwen_compute	cbn_q00__cldbcda913	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+DRY RUN: nothing written; would remove 3 line(s)
