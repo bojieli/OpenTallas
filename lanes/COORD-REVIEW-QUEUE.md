@@ -84339,3 +84339,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
+- 2026-12-17 22:26 PST DIED [S81-DSDV-PREFLOOR] ot-run oth-ubuntu-2506856-1797483752 on tolerant-swine: rc=21 after 91436 s, ended 22:26:11, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/S81-DSDV-PREFLOOR/c1x_t6.m11b.route.otrun.log, cmd: --mem 48 --threads 12 --hosts epyc7 --strict-host --priority die --no-spill --dir /srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/c1x_t6.m | class=CANCEL cause=OT-RUN-EVIDENCE ./dsdv_slice_c1x_C__t6/run_route.log: make: *** [Makefile:589: /work/run/results/asap7/dp_dsdv | evidence=./dsdv_slice_c1x_C__t6/run_route.log: OT_DRT_NO_PROGRESS stage=route class=DRT_STALL: iteration 14 has 5623 violations and none of the last 6 iterations beat the earlier best 5669 by 1%: 5659 5645 5633 5631 5627 5623; stopping the stage (FLOW-GRT-RESID: GRT finished with a residual and detailed rout
