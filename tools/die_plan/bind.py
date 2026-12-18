@@ -7717,6 +7717,25 @@ def cmd_bind(a):
         if rep["leaf_sources"].get("missing"):
             print(f"bind: WARN leaf modules without a source (report only, kit_rtl will refuse them): {rep['leaf_sources']['missing'][:10]}",
                   flush=True)
+    try:                                     # ADV-STN-SRC-HOP post-bind (KV-PV-REBUILD), decided HERE: before the error attribution and the one final bind_report.json write
+        import adv_stn_src_hop as _SH
+        _why = _SH.postbind_skip(getattr(a, "strict", False), bool(B.errors), bool(only_types_requested()))
+        if _why:
+            print(f"bind: ADV_STN_SRC_HOP post-bind check SKIPPED: {_why}", flush=True)
+        else:
+            _sh = _SH.postbind(raw, a.plan, out, bind_types=rep.get("types"))
+            for _l in _sh["lines"]:
+                print(f"bind: ADV_STN_SRC_HOP {_l}", flush=True)
+            rep["adv_stn_src_hop"] = {k: _sh[k] for k in ("mode", "gate", "verdict", "n_fail", "n_warn", "receipt")}
+            if _sh["errors"]:                # a FAIL is a bind error naming its type: attributed below, only those types are refused
+                B.errors.extend(_sh["errors"])
+                rep["errors"], rep["n_errors"] = B.errors[:2000], len(B.errors)
+    except Exception as exc:                 # the check could not run: an error under the default gate, a log line under an explicit opt-out
+        if os.environ.get("OT_ADV_STN_SRC_HOP_POSTBIND", "").strip().lower() in ("warn", "off"):
+            print(f"bind: WARN ADV_STN_SRC_HOP post-bind check could not run ({type(exc).__name__}: {exc})", flush=True)
+        else:
+            B.errors.append(f"ADV_STN_SRC_HOP not checked: {type(exc).__name__}: {str(exc)[:200]}")
+            rep["errors"], rep["n_errors"] = B.errors[:2000], len(B.errors)
     _refused, _unatt = {}, []
     if B.errors:                             # BIND-TYPE-RECEIPT 11-24: attribute every error to its types (receipt per type below)
         try:
@@ -7743,21 +7762,6 @@ def cmd_bind(a):
     rep["n_advisories"] = len(B.advisories)
     rep["advisory_by_class"] = _count_cls(B.advisories)
     _fresh_write_text(out / "bind_report.json", json.dumps(_stamp_plan(rep), indent=1))
-    if getattr(a, "strict", False) and not B.errors and not only_types_requested():     # ADV-STN-SRC-HOP post-bind (KV-PV-REBUILD): gate ON; OT_ADV_STN_SRC_HOP_POSTBIND=warn|off opts out
-        import adv_stn_src_hop as _SH
-        _sh = _SH.postbind(raw, a.plan, out)
-        for _l in _sh["lines"]:
-            print(f"bind: ADV_STN_SRC_HOP {_l}", flush=True)
-        rep["adv_stn_src_hop"] = {k: _sh[k] for k in ("mode", "gate", "verdict", "n_fail", "n_warn", "receipt")}
-        if _sh["errors"]:                    # a FLAG fails the bind: the report names it as errors, so no consumer reads this out as a valid bind
-            B.errors.extend(_sh["errors"])
-            rep["errors"], rep["n_errors"] = B.errors[:2000], len(B.errors)
-            try:
-                import bind_stream
-                bind_stream.finish(getattr(B, "_stream", None), _sh["errors"])
-            except Exception as exc:
-                print(f"bind: WARN BIND_STREAM finish (adv_stn_src_hop): {type(exc).__name__}: {exc}", flush=True)
-        _fresh_write_text(out / "bind_report.json", json.dumps(_stamp_plan(rep), indent=1))
     try:                                     # BIND-STREAM-ENDED 11-25: the end marker a kit-store snapshot keeps (blob mtimes do not)
         import bind_stream
         bind_stream.mark_ended(getattr(B, "_stream", None))

@@ -867,3 +867,95 @@ def test_postbind_failed_run_is_an_error_under_the_gate_never_a_raise(tmp_path, 
     monkeypatch.setattr(S, "rows", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom")))
     info = S.postbind(_plan(), "p.json", _bind_out(tmp_path))
     assert info["verdict"] == "FAIL" and any("not checked: RuntimeError" in e for e in info["errors"])
+
+
+# ----------------------------------------------------------------------------------------------- review follow-up (#258)
+def test_declared_w_reads_every_spelling_of_the_parameter():
+    for spelled in ("#(.W(768))", "#( .W( 768 ) )", "#(. W (768))", "#(.R(1), .W(768))", "#(.W(32'd768))", "#(.R(2), .W(768), .X(2))"):
+        assert S._declared_w(f"ot_dp_st {spelled} u_x (", "u_x") == 768, spelled
+    assert S._declared_w("ot_dp_st u_x (", "u_x") is None and S._declared_w("ot_dp_st #(.R(1)) u_x (", "u_x") is None
+
+
+def test_pv_disagree_sees_a_w_difference_after_another_parameter(tmp_path):
+    _rr, d = _pv_pair(tmp_path, lambda sv: sv.replace("#(.W(768))", "#(.R(1), .W(770))"))
+    assert len(d) == 1
+
+
+def test_a_bank_that_is_not_a_list_is_a_named_row_not_a_whole_run_failure(tmp_path, monkeypatch):
+    _gate(monkeypatch, True)
+    row = _banked(lambda i: (1501.2, 170.64))
+    row["bit_sites_um"][0] = None
+    lines = S.findings(_plan_with_row(row), "p.json", None, _bind_out(tmp_path), seats=MEASURED)
+    assert not any("TypeError" in x for x in lines)
+    assert any("bit_sites_um has a bank that is not a list" in x for x in lines)
+    raw, sv = _plan_station_source(1)                                                              # as a SOURCE station's bank: the named FAIL row
+    [r for r in raw["partition_types"][TYPE]["internal_stations"] if r["conn"] == "bus:bb"][0]["bit_sites_um"] = [None]
+    lines = S.findings(raw, "p.json", None, _bind_out(tmp_path / "s", sv=sv), seats=MEASURED)
+    assert any(x.startswith("FAIL ") and "SOURCE-BEYOND-BANKS" in x and "width 0" in x for x in lines) and not any("TypeError" in x for x in lines)
+
+
+def test_beyond_banks_warn_lines_are_capped_in_advisory_mode_only(monkeypatch):
+    rows_ = [dict(type=TYPE, kind="UNKNOWN-STATION", status="UNKNOWN", conn="bus:bb", src=f"u_ist_bb_{k} <- u_ist_bb_9", bits=1, hop_um=None, plan_hop_um=None,
+                  stations=0, over_ps=0, gate_fail=True, index=9, width=1, why="SOURCE-BEYOND-BANKS: x") for k in range(30)]
+    monkeypatch.setattr(S, "rows", lambda *a, **k: (rows_, dict(types=1, bound=1, stations=1, bind_out="x", reach=405.0, seats_file=None, seats_error=None, plan_rows=1)))
+    _gate(monkeypatch, False)
+    capped = [x for x in S.findings(_plan(), "p.json", None, "x", max_lines=5) if "SOURCE-BEYOND-BANKS" in x or "more SOURCE" in x]
+    assert len(capped) == 6 and "+25 more" in capped[-1] and all(x.startswith("WARN ") for x in capped)
+    _gate(monkeypatch, True)
+    assert sum(x.startswith("FAIL ") and "SOURCE-BEYOND-BANKS" in x for x in S.findings(_plan(), "p.json", None, "x", max_lines=5)) == 30
+
+
+def test_postbind_warn_names_the_env_and_off_names_the_env(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_ADV_STN_SRC_HOP_POSTBIND", "warn")
+    w = S.postbind(_plan(), "p.json", _bind_out(tmp_path))
+    assert w["lines"][0].startswith("WARN ADV-STN-SRC-HOP post-bind gate OPT-OUT (OT_ADV_STN_SRC_HOP_POSTBIND=warn)")
+    monkeypatch.setenv("OT_ADV_STN_SRC_HOP_POSTBIND", "off")
+    assert "OT_ADV_STN_SRC_HOP_POSTBIND=off" in S.postbind(_plan(), "p.json", _bind_out(tmp_path / "o"))["lines"][0]
+
+
+def test_postbind_sets_the_receipt_and_does_not_touch_the_process_env(tmp_path, monkeypatch):
+    monkeypatch.delenv("OT_ADV_STN_SRC_HOP_POSTBIND", raising=False)
+    monkeypatch.setenv("OT_ADV_STN_SRC_HOP_GATE", "0")
+    bo = _bind_out(tmp_path)
+    seen = []
+    real = S.findings
+    monkeypatch.setattr(S, "findings", lambda *a, **k: seen.append((S.gate_on(), os.environ["OT_ADV_STN_SRC_HOP_GATE"])) or real(*a, **k))
+    info = S.postbind(_plan(), "p.json", bo)
+    assert info["receipt"] == os.path.join(bo, "adv_stn_src_hop.json") and seen == [(True, "0")]      # gate on by the contextvar; the env stays "0"
+    assert S.gate_on() is False
+
+
+def test_postbind_is_time_capped_and_a_timeout_fails_under_the_gate(tmp_path, monkeypatch):
+    import time as _t
+    monkeypatch.delenv("OT_ADV_STN_SRC_HOP_POSTBIND", raising=False)
+    monkeypatch.setenv("OT_ADV_STN_SRC_HOP_POSTBIND_TIMEOUT_S", "0.2")
+    monkeypatch.setattr(S, "findings", lambda *a, **k: _t.sleep(3) or [])
+    t0 = _t.time()
+    info = S.postbind(_plan(), "p.json", _bind_out(tmp_path))
+    assert _t.time() - t0 < 2.5 and info["verdict"] == "FAIL" and any("timed out after 0.2 s" in e for e in info["errors"])
+    monkeypatch.setenv("OT_ADV_STN_SRC_HOP_POSTBIND", "warn")
+    info = S.postbind(_plan(), "p.json", _bind_out(tmp_path / "w"))
+    assert info["verdict"] == "ADVISORY" and not info["errors"] and any("timed out" in x for x in info["lines"])
+
+
+def test_postbind_errors_name_their_type_so_bind_can_refuse_only_that_type(tmp_path, monkeypatch):
+    monkeypatch.delenv("OT_ADV_STN_SRC_HOP_POSTBIND", raising=False)
+    info = S.postbind(_plan(), "p.json", _bind_out(tmp_path))
+    assert info["errors"] and all(e.startswith(f"ADV_STN_SRC_HOP {TYPE}: ") for e in info["errors"])
+
+
+def test_postbind_uses_the_bind_types_without_a_report_file(tmp_path, monkeypatch):
+    monkeypatch.delenv("OT_ADV_STN_SRC_HOP_POSTBIND", raising=False)
+    bo = _bind_out(tmp_path)
+    os.remove(os.path.join(bo, "bind_report.json"))                                                   # the bind has not written it yet
+    info = S.postbind(_plan(), "p.json", bo, bind_types={TYPE: {"module": "kv3_pv_v6e_part"}})
+    assert info["verdict"] == "FAIL" and info["n_fail"] >= 1 and not any("no strict bind out" in x for x in info["lines"])
+    info = S.postbind(_plan(), "p.json", bo)                                                          # without the types: no bind out is found -> FAIL, never a silent PASS
+    assert info["verdict"] == "FAIL" and any("no strict bind out" in x for x in info["lines"])
+
+
+def test_postbind_skip_reasons():
+    assert S.postbind_skip(True, False, False) is None
+    assert "--strict" in S.postbind_skip(False, False, False)
+    assert "already has errors" in S.postbind_skip(True, True, False)
+    assert "scoped" in S.postbind_skip(True, False, True) and "NOT checked" in S.postbind_skip(True, False, True)

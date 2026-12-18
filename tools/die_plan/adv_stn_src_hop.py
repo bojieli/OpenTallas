@@ -69,12 +69,14 @@ CASE 2  kv3_pv_v5n (TT -1,582 ps), lane L2776: receiver leg i_vport_E_N_vo_d3_p 
          never truncated, and main() exits 1.  Runtime: about 0.1 s for the 22 stations of the real kv3_pv_v6e (2.7 MB RTL); under plan_advisory the
          per-check cap is OT_PLAN_ADVISORY_TIMEOUT_S (120 s), after which the line is 'not checked'.
 """
+import contextvars
 import glob
 import json
 import math
 import os
 import re
 import sys
+import threading
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -86,6 +88,8 @@ MAX_LINES = 20
 GATE_ENV = "OT_ADV_STN_SRC_HOP_GATE"
 SEATS_ENV = "OT_ADV_STN_SRC_HOP_SEATS"
 POSTBIND_ENV = "OT_ADV_STN_SRC_HOP_POSTBIND"
+POSTBIND_TIMEOUT_ENV = "OT_ADV_STN_SRC_HOP_POSTBIND_TIMEOUT_S"
+POSTBIND_TIMEOUT_S = 120.0
 DISAGREE_UM = 1.0
 _IST = re.compile(r"^u_ist_(.+)_(\d+)$")
 _ROUTED = re.compile(r"routed\s+(\d+(?:\.\d+)?)\s*um")
@@ -94,8 +98,12 @@ _CREDITED = re.compile(r"(\d+)\s+register stage\(s\) credited")
 _FACE = re.compile(r"->\s*face:([A-Za-z_][\w]*)")
 
 
+_GATE_CV = contextvars.ContextVar("adv_stn_src_hop_gate", default=None)      # postbind() sets it for its own run: the process env is never touched
+
+
 def gate_on():
-    return os.environ.get(GATE_ENV, "") == "1"
+    v = _GATE_CV.get()
+    return v if v is not None else os.environ.get(GATE_ENV, "") == "1"
 
 
 def _norm_ws(expr):
@@ -105,8 +113,11 @@ def _norm_ws(expr):
 
 def _declared_w(text, name):
     """the W of `ot_dp_st #(.W(n)) <name> (`, whitespace-tolerant inside the parentheses (`.W( 768 )` is `.W(768)`); None when not declared"""
-    m = re.search(r"#\s*\(\s*\.W\(\s*(\d+)\s*\)[^)]*\)\s*\)?\s*" + re.escape(name) + r"\s*\(", text)
-    return int(m.group(1)) if m else None
+    m = re.search(r"#\s*\(((?:[^()]|\([^()]*\))*)\)\s*" + re.escape(name) + r"\s*\(", text)       # the #( ... ) parameter list, one nesting level
+    if not m:
+        return None
+    w = re.search(r"\.\s*W\s*\(\s*(?:\d+\s*'\s*[sS]?[dD]\s*)?(\d+)\s*\)", m.group(1))           # .W(768), . W ( 768 ), .W(32'd768), after other parameters
+    return int(w.group(1)) if w else None
 
 
 def _reach():
@@ -175,6 +186,8 @@ def _sites(row, j, width):
     regs = [tuple(r[:2]) for r in row.get("regs_um") or [] if H._xy(r)]
     banks = row.get("bit_sites_um")
     if banks:
+        if not all(isinstance(b, (list, tuple)) for b in banks):
+            return None, "bank-type"                                       # a bank that is not a list of sites: named by the caller, never a TypeError
         if len(banks) != len(regs):                                        # kit_istations.py:313: never guessed, for a station AND for a source that is one
             return None, "bank-count"
         if 0 <= j < len(banks):                # kit_istations.py:313: one bank per regs_um entry
@@ -290,6 +303,10 @@ def src_rows(tn, t, files, over, reach, stats, seen):
             if banks and len(banks) != len([r for r in row.get("regs_um") or [] if H._xy(r)]):
                 out.append(dict(type=tn, kind="UNKNOWN-STATION", status="UNKNOWN", conn=conn, src=name, bits=0, hop_um=None, plan_hop_um=None,
                                 stations=0, over_ps=0, why="bit_sites_um bank count != regs_um count (kit_istations requires one bank per station): not judged"))
+                continue
+            if banks and not all(isinstance(b, (list, tuple)) for b in banks):
+                out.append(dict(type=tn, kind="UNKNOWN-STATION", status="UNKNOWN", conn=conn, src=name, bits=0, hop_um=None, plan_hop_um=None,
+                                stations=0, over_ps=0, why="bit_sites_um has a bank that is not a list of sites: not judged"))
                 continue
             stats["stations"] += 1
             dbits = H.expr_bits(conns.get("d", ""), widths) if "d" in conns else None
@@ -415,7 +432,8 @@ def rows(raw, plan_path, tree=None, bind_out=None, **kw):
     reach = _reach()
     stats = dict(types=0, bound=0, stations=0, bind_out=None, reach=reach, seats_file=os.environ.get(SEATS_ENV) if not kw.get("seats") else "seats=",
                  seats_error=None, plan_rows=0)
-    B = H._find_bind_out(raw, plan_path, tree, bind_out)
+    bt = kw.get("bind_types")                                           # postbind: the bind's own rep["types"], before bind_report.json is written
+    B = bind_out if (bt is not None and bind_out and os.path.isdir(os.path.join(bind_out, "rtl"))) else H._find_bind_out(raw, plan_path, tree, bind_out)
     stats["bind_out"] = B
     try:
         over = _load_seats(kw)
@@ -423,8 +441,11 @@ def rows(raw, plan_path, tree=None, bind_out=None, **kw):
         over, stats["seats_error"] = {}, f"{type(e).__name__}: {str(e)[:150]}"
     rtypes, rtl = {}, None
     if B:
-        with open(os.path.join(B, "bind_report.json")) as f:
-            rtypes = json.load(f).get("types") or {}
+        if bt is not None:
+            rtypes = bt if isinstance(bt, dict) else {}
+        else:
+            with open(os.path.join(B, "bind_report.json")) as f:
+                rtypes = json.load(f).get("types") or {}
         rtl = os.path.join(B, "rtl")
     used = {p.get("type") for p in raw.get("partitions") or [] if isinstance(p, dict)}
     only = kw.get("types")
@@ -525,6 +546,8 @@ def findings(raw, plan_path, tree=None, bind_out=None, **kw):
         idx = [f"{fail} {CHECK} {r['type']}: UNKNOWN {r['conn']} station {r['src'].split(' <- ')[0]}: {r['why']}; index {r['index']}, width {r['width']}; "
                f"fix: name a source station / bit that the row's regs_um and bit_sites_um carry"
                for r in rr if r.get("gate_fail")]
+        if not gate_on() and len(idx) > cap:                                   # advisory: capped like every WARN; under the gate a FAIL is never cut
+            idx = idx[:cap] + [f"WARN {CHECK} ... +{len(idx) - cap} more SOURCE-BEYOND-BANKS row(s) (cap {cap}; the receipt / CLI list them all)"]
         unk = {}
         for r in rr:
             if r.get("gate_fail"):
@@ -551,36 +574,68 @@ def findings(raw, plan_path, tree=None, bind_out=None, **kw):
         return [f"{fail} {CHECK} not checked: {type(e).__name__}: {str(e)[:200]}"]
 
 
-def postbind(raw, plan_path, bind_out, tree=None):
-    """POST-BIND call (bind.py, end of a successful STRICT bind): the check against the plan and the FRESH bind out, with the gate ON unless
-    OT_ADV_STN_SRC_HOP_POSTBIND=warn (advisory, FAIL lines become WARN) or =off (not run; logged).  Any other value is the gate.
-    Gate ON means: every FAIL line (FLAG group, plan-only LEG flag, REACH-MISMATCH, a source named beyond its banks, a failed run, a bind out that
-    cannot be read) is returned in `errors` for bind to count as bind errors (bind_report.json n_errors > 0, strict exit 1, no topology receipt).
-    UNSEATED / UNKNOWN stay WARN, as in the CLI.  The receipt OUT/adv_stn_src_hop.json (written here, whatever the mode) holds every line.
+def postbind_skip(strict, has_errors, scoped):
+    """-> the reason bind.py does NOT make the post-bind call (it logs it), or None when the call is made"""
+    if not strict:
+        return "not a --strict bind"
+    if has_errors:
+        return "the bind already has errors (it fails on those)"
+    if scoped:
+        return "scoped bind (--types / OT_BIND_ONLY_TYPES): a probe out, never a die bind; its source-seat hops are NOT checked"
+    return None
+
+
+def _timeout_s():
+    try:
+        return float(os.environ.get(POSTBIND_TIMEOUT_ENV, "") or POSTBIND_TIMEOUT_S)
+    except ValueError:
+        return POSTBIND_TIMEOUT_S
+
+
+def postbind(raw, plan_path, bind_out, bind_types=None):
+    """POST-BIND call (bind.py, strict full bind with no errors, BEFORE the final bind_report.json is written): the check against the plan and the
+    FRESH bind out (rtl/ is on disk; `bind_types` = the bind's own rep["types"], so no report file is read), with the gate ON unless
+    OT_ADV_STN_SRC_HOP_POSTBIND=warn (advisory; logged) or =off (not run; logged).  Any other value is the gate.
+    Gate ON: every FAIL line (FLAG group, plan-only LEG flag, REACH-MISMATCH, a source beyond its banks, a failed / timed-out / raising run) is returned
+    in `errors`, each starting `ADV_STN_SRC_HOP <type>:` where the line names a type, so bind attributes it to that type only.
+    UNSEATED / UNKNOWN stay WARN.  The run is capped at OT_ADV_STN_SRC_HOP_POSTBIND_TIMEOUT_S (120 s, as the in-bind PRE): a timeout is a FAIL under
+    the gate.  The gate is a contextvar of this run; the process env is not touched.  Receipt OUT/adv_stn_src_hop.json whatever the mode.
     -> dict(mode, gate, verdict PASS / FAIL / ADVISORY / OFF, n_fail, n_warn, lines, errors, receipt); never raises."""
     mode = (os.environ.get(POSTBIND_ENV, "") or "gate").strip().lower()
-    info = dict(schema="opentallas.adv_stn_src_hop_postbind.v1", env=POSTBIND_ENV, mode=mode, gate=mode not in ("warn", "off"), bind_out=str(bind_out),
+    gate = mode not in ("warn", "off")
+    info = dict(schema="opentallas.adv_stn_src_hop_postbind.v1", env=POSTBIND_ENV, mode=mode, gate=gate, bind_out=str(bind_out),
                 verdict="OFF", n_fail=0, n_warn=0, lines=[], errors=[], receipt=None)
+    fail = "FAIL" if gate else "WARN"
     if mode == "off":
         info["lines"] = [f"WARN {CHECK} post-bind check OFF ({POSTBIND_ENV}=off): the source-seat hops of this bind were not checked"]
-        info["n_warn"] = 1
     else:
-        old = os.environ.get(GATE_ENV)
-        os.environ[GATE_ENV] = "1" if info["gate"] else "0"                # the post-bind mode decides; restored below
+        pre = [f"WARN {CHECK} post-bind gate OPT-OUT ({POSTBIND_ENV}=warn): findings are advisory and this bind is NOT refused for them"] if mode == "warn" else []
+        res = []
+        ctx = contextvars.copy_context()
+        ctx.run(_GATE_CV.set, gate)
+
+        def work():
+            try:
+                res.append(ctx.run(findings, raw, plan_path, None, str(bind_out), max_lines=100000, require_bind=True, bind_types=bind_types))
+            except BaseException as e:  # noqa: BLE001
+                res.append([f"{fail} {CHECK} not checked: {type(e).__name__}: {str(e)[:200]}"])
         try:
-            lines = findings(raw, plan_path, None, str(bind_out), max_lines=100000, require_bind=True)
-        except Exception as e:  # noqa: BLE001
-            lines = [f"{'FAIL' if info['gate'] else 'WARN'} {CHECK} not checked: {type(e).__name__}: {str(e)[:200]}"]
-        finally:
-            if old is None:
-                os.environ.pop(GATE_ENV, None)
+            th = threading.Thread(target=work, daemon=True, name="adv_stn_src_hop_postbind")
+            th.start()
+            cap = _timeout_s()
+            th.join(cap)
+            if th.is_alive() or not res:
+                lines = [f"{fail} {CHECK} not checked: timed out after {cap:g} s ({POSTBIND_TIMEOUT_ENV} raises the cap)"]
             else:
-                os.environ[GATE_ENV] = old
-        info["lines"] = lines
-        fails = [x for x in lines if x.startswith("FAIL ")]
-        info["n_fail"], info["n_warn"] = len(fails), len(lines) - len(fails)
+                lines = res[0]
+        except BaseException as e:  # noqa: BLE001
+            lines = [f"{fail} {CHECK} not checked: {type(e).__name__}: {str(e)[:200]}"]
+        info["lines"] = pre + lines
+        fails = [x for x in info["lines"] if x.startswith("FAIL ")]
         info["errors"] = [f"ADV_STN_SRC_HOP {x[len('FAIL ' + CHECK) + 1:]}" for x in fails]
-        info["verdict"] = "FAIL" if fails else ("PASS" if info["gate"] else "ADVISORY")
+        info["verdict"] = "FAIL" if fails else ("PASS" if gate else "ADVISORY")
+    info["n_fail"] = len(info["errors"])
+    info["n_warn"] = len(info["lines"]) - info["n_fail"]
     try:
         rp = os.path.join(str(bind_out), "adv_stn_src_hop.json")
         tmp = f"{rp}.{os.getpid()}.tmp"
@@ -589,7 +644,10 @@ def postbind(raw, plan_path, bind_out, tree=None):
         os.replace(tmp, rp)
         info["receipt"] = rp
     except OSError as e:
-        info["lines"] = info["lines"] + [f"WARN {CHECK} receipt not written: {e}"]
+        info["lines"] = info["lines"] + [f"{fail} {CHECK} receipt not written: {e}"]
+        if gate:
+            info["errors"].append(f"ADV_STN_SRC_HOP receipt not written: {e}")
+            info["verdict"], info["n_fail"] = "FAIL", len(info["errors"])
     return info
 
 
