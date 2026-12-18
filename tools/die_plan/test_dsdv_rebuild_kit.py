@@ -487,7 +487,9 @@ def test_without_no_ff_swap_no_marker_and_the_risk_is_printed_and_recorded(tmp_p
         assert f["started"] is False                                                     # --narrow dropped the netlist: nothing under base/
         assert "DSDV_REBUILD FF-SWAP RISK: an unstarted kit's *_ff.lib may be replaced by the funcdefects-ffexact daemon" in err
         assert "daemon on this host: %s" % want in err
-        assert json.loads((out / "dsdv_rebuild_manifest.json").read_text())["ff_swap"]["daemon"]["state"] == want
+        written = json.loads((out / "dsdv_rebuild_manifest.json").read_text())["ff_swap"]       # COORD 12-18: the drop is in the written receipt
+        assert written["daemon"]["state"] == want and written["inherited_marker_dropped"] is True and written["no_ff_swap"] is False
+        assert "DSDV_REBUILD FF-SWAP dropped %s copied from the source kit (no --no-ff-swap)" % (out / D.FF_OPTOUT) in err
 
 
 def test_no_ff_swap_writes_the_marker_with_a_reason_and_records_it(tmp_path, monkeypatch, capsys):
@@ -504,6 +506,7 @@ def test_no_ff_swap_writes_the_marker_with_a_reason_and_records_it(tmp_path, mon
     assert m.startswith("DSDV_REBUILD --no-ff-swap: dsdv_rebuild_kit rebuild of %s from %s at " % (out, src.resolve())) and "funcdefects-ffexact opt-out" in m
     f = json.loads((out / "dsdv_rebuild_manifest.json").read_text())["ff_swap"]
     assert f["no_ff_swap"] is True and f["marker"] == str(out / D.FF_OPTOUT) and f["markers_effective"] == [str(out / D.FF_OPTOUT)]
+    assert f["inherited_marker_dropped"] is False
     assert f["daemon"]["state"] == "active" and "FF-SWAP RISK" not in err and "DSDV_REBUILD FF-SWAP opt-out marker written" in err
 
 
