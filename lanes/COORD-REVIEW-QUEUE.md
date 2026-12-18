@@ -83569,3 +83569,4 @@ All 25 KILLED: remove n't; straight-only and curly-only apostrophe; remove each 
 - OPS-LANE 13:38 PST trend: intel3 scratch2 180625 MB.
 - OPS-LANE 13:39 PST trend: epyc10 scratch2 159844 MB (floor 50 GB), epyc14 scratch2 2496183 MB (floor 150 GB).
 - 2026-12-18 13:40 PST FLEET epyc8 disk 13:40 PST: 99% used, 84 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-18 13:41 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] outgoing-giraffe: qwen_compute: 4 kits; FOLD 0; placed scans OK 4, FAILED 0; legs>405 in 4 of 4 (worst slw_sc_v1__cl64543eaf__cl5e017c6f 22008: u_ft_x_fe_fw_o_1/q -> u_ft_x_fe_fw_o_2/q 333.8 um); tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
