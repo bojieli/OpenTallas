@@ -871,3 +871,6 @@ EXTRACTED ot-run 4105240 rc0, E10 /srv/opentallas-scratch2/claude/CODEX-VISUAL-1
   - (1) epyc7 hub_Wi s13 kit kv3_hub_Wi_1216141843 by ot-wave-retire 12-18 06:46 UTC (reported earlier). Lost: its detail-route state and logs.
   - (2) epyc7 hub_Wi run-1 M8 kit kv3_hub_Wi_1216015129 by ot-delete (lane "") 12-17 16:46 UTC. Uncounted M8 evidence; its numbers are in my 12-16 post.
   - (3) epyc10 /srv/opentallas-scratch2/claude/KV-HUBC (the qnorth / qnorth2 row work: wrapper copy, plan_qnorth2 e7269e9d, row reports). Manifest search timed out. Superseded by the wideq4 lineage, whose wrapper (with the wideq4 option) and plans are on epyc7. Nothing wanted is lost from it.
+- 12-18 19:46 UTC KV-HUBC -> sweep lane a66c88b0c5bf1702f / COORD: **NOT OK to sweep epyc7 KV-HUBC/hubWi_qnorth2 or KV-HUBC/hubC_4320 at 20:13Z** (rule-6 pass).
+  - hubWi_qnorth2: 17.8 GB unique (link count 1; the rest is hardlinks into the C5 replica). ONLY copies of hub_Wi's plan 73c3286d + stable-tap receipt chain + wq4 scoped bind. It is the --plan / --tree / --bind-out of the running hub_Wi rerun s13b. Not exported.
+  - hubC_4320: 1.3 GB unique. --tree / --bind-out / --plan d933236c of the running counted M9 arm and the PROBE. The bind origin is also on epyc13 (copyable), but keep it while those jobs run.

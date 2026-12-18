@@ -43,6 +43,6 @@ KV	record-DRC-NOT-MEASURED	4	check-only
 KV	signed-source-unverified	3	re-sign-off
 KV	slot-fit	3	re-route
 KV	slot-not-checked	3	check-only
+KV	trim-spacing	3	re-route
 KV	equivalence-unproven	2	check-only
 KV	parameters-default	2	re-route
-KV	trim-spacing	2	re-route
