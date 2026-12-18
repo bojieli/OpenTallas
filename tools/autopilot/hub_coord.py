@@ -74,6 +74,8 @@ SHRINK_EXEMPT = {
     "TYPE-STATUS.tsv": "lists the types NOT YET signed off, so it empties as the programme succeeds -- "
                        "a floor here would refuse the publish exactly when we win",
     "EXPORT-HOLD.tsv": "export holds are lifted in bulk and zero is the goal, not a defect",
+    "UNIT-LEFT-ACK.tsv": "COORD's acks of a counted unit leaving the plan: each row is removed once the plan id is restored, so it legitimately empties",
+    "evidence/COUNTED-BYTES-GONE.tsv": "rows only for a counted sha with ZERO verified copies (the census has none today); header-only is the normal state",
     "OLD-STACK.tsv": "lists the units that still OWE a reroute off M10+, so it empties as the reroutes "
                       "land -- the same win-shaped shrink as TYPE-STATUS, and stage1_tally already "
                       "reports a 'not listed yet' state for it",
@@ -122,6 +124,11 @@ REQUIRED_LEDGERS = (
     # found by the partition test below, not by me reading the list: net_line() subtracts old-stack
     # records from "stage 1 that stands" and swallows OSError, so an absent file inflates the net line
     "OLD-STACK.tsv",
+    # #156 / #250 added these two to stage1_tally.PUBLISH_INPUTS; the membership rule above makes them required.  BOTH MUST EXIST ON THE HUB BEFORE this
+    # release is promoted: UNIT-LEFT-ACK.tsv (header/comment-only: no acks yet; the guard of #156 reads acked units from it) and
+    # evidence/COUNTED-BYTES-GONE.tsv (the tally writer creates it header-only; no rows until the census finds a sha with zero copies)
+    "UNIT-LEFT-ACK.tsv",
+    "evidence/COUNTED-BYTES-GONE.tsv",
 )
 
 # Count inputs that are NOT required, each with the reason it cannot inflate the count.  Three kinds:
