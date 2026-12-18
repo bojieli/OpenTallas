@@ -79338,3 +79338,4 @@ Finding (medium, unchanged by this delta but sharper with the new layout): gen_p
 - Expected consequence: an exact M4-M6 abstract differs from the blanket view in OBS (per-layer rect count / area), so lef_compare flags a design change and the rebuild refuses without --allow-view-design-change, and the sibling-GDS point above applies to the rebuild too (plan_only_gds WARN). Not a defect; the rebuild author should know.
 Ran vs not: tests and 22 mutants; not run: real store, full die_plan suite, any rebuild with real views.
 - OPS-LANE 07:29 PST trend: epyc10 scratch2 75344 MB (floor 50 GB), epyc14 scratch2 3231089 MB (floor 150 GB).
+- 2026-12-18 07:30 PST FLEET epyc8 disk 07:30 PST: 99% used, 137 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
