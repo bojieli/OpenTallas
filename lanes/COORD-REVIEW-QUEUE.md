@@ -84067,3 +84067,14 @@ intel3: ot-disk-autoprune.service
 - 2026-12-17 20:50 PST FLEET epyc8 disk 20:50 PST: 99% used, 130 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 20:50 PST FLEET epyc14 scratch2 free 80 GB (< 150): fleet floor alarm
 - OPS-LANE 20:51 PST trend: epyc10 scratch2 61792 MB (floor 50 GB), epyc14 scratch2 81454 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-17 20:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-17 20:52 PST: 47 running jobs, PROGRESSING 30, PLATEAU 2, SLOW 5, NO-PROGRESS 10, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc14 t2_pv_v2e stats_before stage 49.7 h job 49.7 h: no new meaningful log line for 49.7 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 42.2 h job 45.2 h: no new meaningful log line for 41.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 41.9 h job 45.0 h: no new meaningful log line for 41.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc14 t2_pv_v1b stats_before stage 27.3 h job 27.3 h: no new meaningful log line for 27.3 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS intel3 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 26.0 h job 27.6 h: no new meaningful log line for 25.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 24.3 h job 24.3 h: no new meaningful log line for 23.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 20.0 h job 20.0 h: no new meaningful log line for 19.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel2 gen 5_1_grt stage 18.8 h job 23.2 h: no new meaningful log line for 14.6 h; last: [INFO GRT-0102] Start extra iteration 21/30
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 18.2 h job 20.5 h: no new meaningful log line for 17.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc9 ot_s81sl_leaf__t56 s2close.queue stage 15.1 h job 15.1 h: no new meaningful log line for 15.1 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/827e8e7d5c2f/tools/die_plan/hold_eco_intern
