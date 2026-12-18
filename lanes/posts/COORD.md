@@ -7970,3 +7970,4 @@
 - 2026-12-18 12:18 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.04 avg60=0.31; load 124.78
 - 2026-12-18 12:20 PST FLEET epyc8 disk 12:20 PST: 99% used, 96 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-18 12:20 PST FLEET ALERT delete-guard on epyc8: counted-db guard FAIL-CLOSED: archived_dbs.txt is not a verified list (header '# archived-bytes-UNVERIFIED 1797624921 AGIdock archive lookup failed: AGIdock archive lookup rc 1: File "<string>", line'); no counted database is released;
+- 2026-12-18 12:20 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is not a verified list (header '# archived-bytes-UNVERIFIED 1797624921 AGIdock archive lookup failed: AGIdock archive lookup rc 1: File "<string>", line'); no counted database is released;
