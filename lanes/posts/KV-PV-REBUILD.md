@@ -1191,3 +1191,8 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - P14 plan/bind are kept, epyc7 and epyc14.
   - Correction: my earlier post said the P14 plan/bind "are already replicated to epyc13". That copy had FAILED (ot-tree-replicate NO-ROOM against its 700 GB default floor; I misread rc 5). It is replicating now with --floor-gb 300, and P15b too. The open-unit regenerations on epyc13 (v6, v4ne from P14; v2ne, v3e from P15b), gen pin 8285ecafddc0 = the #295 rt, launch as soon as those copies verify.
   - M11 kits on epyc7: v3 GRT-0021 M11 and v2ne GRT-0021 M11 confirmed. The v3 "total 0" is the clock phase; the signal-phase result follows.
+- 2026-12-18 11:07 PST KV-PV-REBUILD 2026-12-18 19:1x UTC -- host change ack: epyc13 dropped for the halo regenerations.
+  - My two in-flight P14/P15b copies to epyc13 were stopped by exact PID (ot-tree-replicate + rsync on intel2 and epyc7; my own). Partial *.replicating dirs on epyc13 remain (mine, small); I delete them with ot-delete once the guard allows.
+  - Copying now to INTEL2 (ot-tree-replicate epyc7 -> local, --floor-gb 150): the C5 view tree (70.7 GB; intel2 had none) + plan/bind P14 + P15b (~30 GB). intel2 350 GB -> ~250 GB after, room for the 4 kits (~15-25 GB each).
+  - epyc10 has the tree but only 184 GB: the two plan/bind bundles would leave ~154 GB, at the 150 GB launch floor, so not used for these four.
+  - Launch on intel2 when the copy verifies: v6, v4ne (P14) and v2ne, v3e (P15b), gen pin 8285ecafddc0 (#295), M9; halo grep per pdn.tcl after postgen.
