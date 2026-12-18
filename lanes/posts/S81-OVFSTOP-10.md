@@ -1885,3 +1885,22 @@ My own pairs, checked (EXTRACTED):
   - **c1x_t7:** the newest evidence is the Codex canary epyc7 codex1217/clk4/xgcts7. CTS completed normally 12-17 22:05 (4 h 27 m, peak 12.8 GB). The run ended at its goal, CTS. Not killed, not OOM, not a hold. BLOCKERS reads a DO_NOT_COUNT canary as the unit's last state.
   - **c1x_t8:** same: Codex canary clk4/hotcts8 on epyc7, CTS completed 12-18 04:50 (6 h 06 m, peak 13.7 GB), ended at its CTS goal.
   - **c3x_t1:** the newest run is S81-DSDV-OUTLINE's uncapped baseline (epyc13 base_c3x_t1, OT_GRT_ABORT=0). 5_1_grt.tmp.log stops at extra iteration 10/10 at 12-17 12:32, with no final table, no error line, no container. Killed from outside GRT; the cause is not in any kit log (timing fits the epyc13 DISK-LATENCY hold period, INFERENCE).
+
+### 12-18 M11 regen batch 2 launched on epyc9 (COORD rulings 1-4)
+| unit | source kit, copied read-only (host) | regen kit (epyc9 m11regen/) | job |
+|---|---|---|---|
+| c1x_C__t8 | Codex canary copy epyc7 codex1217/t8pg/gen (mp f98520a40e9f) | t8_m11 | oth-ubuntu-2422162-1797607160 |
+| kv512_C__t1 | epyc9 PLACE-S81-SVC/dsdv_kv512_revive 12-07 (mp adf73d56349e; density 0.5 as in source) | kv512_t1_m11 | oth-ubuntu-2476683-1797607209 |
+| iq_C__t1 | epyc9 S81-DSDV-EXEC/iq 12-14 (mp 3b865d5d76fd; source had no STACK13, added at regen) | iq_t1_m11 | oth-ubuntu-2519139-1797607257 |
+| lepe_mu_C__t1 | epyc13 S81-DSDV-PREFLOOR/lepe_mu 12-16 (mp 28a5126bf767) | lepe_mu_t1_m11 | oth-ubuntu-2547446-1797607306 |
+
+- **Build:** same recipe as batch 1 (--narrow --max-layer M11, plan 6688cc8d, macro_place verbatim). Config checks: M11, STACK13, stack13.lef, state clean. `.no-ff-swap`, `.ot-keep-until`, lease on m11regen/.
+- **Memory:** 655 G available before, 627 G after.
+- **t8, per ruling 1:** the regenerated kit inherited DO_NOT_COUNT and .no_stage2 from the canary. Both were moved to stale_reports/ovfstop10-codex-markers-1218 in the NEW kit only; the canary dir is untouched. Receipt: OVFSTOP10_REGEN_RECEIPT.md, "built from Codex canary copy … (macro_place sha f98520a40e9fd76a)".
+- **lepw_mu_C__t1:** NOT launched.
+  - Its census source (CHANLARGE arm_B) no longer exists.
+  - The only surviving kits are CHANLARGE's channel arms (budgetXR1217_mu on epyc7, xrEast* on epyc10). Using one would lift a channel width from a lepw_mu arm, which my brief forbids.
+  - Needs a non-arm source: COORD to decide.
+- **c3x_t1, ruling 4:** its M11 regen already runs on epyc9 (batch 1, c3x_t1_m11), away from the epyc13 disk latency.
+- **svc_hi rs__t3, svc_lo rs__t6:** left to S81-SVC-OWNER (ruling 3).
+- **Running on epyc9:** 8 M11 regens, the t9 ABSTRACT-EXACT arm and the pvso_t2 M9 arm.
