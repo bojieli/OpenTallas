@@ -18,9 +18,12 @@ What it does (the steps S81-DSDV-REVIVE did by hand for iq_C, 12-10):
   1b macro views (COORD 12-18): every /work/macros/<file> the kit config lists is re-staged from the plan (gen_phys.type_macros + cores.resolve,
     gen_phys's staging names).  Manifest macro_views.files[]: source_sha256, resolved_sha256, resolved_path, changed.  Refused (exit 2, nothing
     written): a listed file the plan does not resolve, a resolved file missing / unreadable, a LEF whose SIZE / MACRO / pin-name set differs
-    (--allow-view-design-change takes it; pins ADDED with USE POWER/GROUND are allowed and recorded), a master whose staged LEF gen_phys
-    rewrites in place, a .lib whose bytes differ from the kit's current one (a timing change: --accept-lib-change REASON takes it, the reason
-    and both shas go into macro_views.lib_changes; every such lib is printed, DSDV_REBUILD LIB-CHANGE).  --keep-source-views keeps the old macros/
+    (--allow-view-design-change takes it; pins ADDED with USE POWER/GROUND and a supply name VDD*/VSS*/VCC*/GND*/VPWR*/VGND* are allowed and
+    recorded), a pin whose USE or DIRECTION differs, an OBS summary (per-layer rect/polygon count + area) that differs, a GDS / .gds.json whose
+    bytes differ (DSDV_REBUILD GDS-CHANGE; same flag), a master whose staged LEF gen_phys rewrites in place, a .lib whose bytes differ from the kit's current one (a timing change: --accept-lib-change REASON takes it, the reason
+    and both shas go into macro_views.lib_changes; every such lib is printed, DSDV_REBUILD LIB-CHANGE).  macros/ files config.mk does not
+    name are held to the same rules when the plan resolves them (macro_views.unlisted); unlisted *_tt/_typ/_ff/_ss.lib the plan does not resolve
+    and plan GDS the kit lacks are WARN lines.  --keep-source-views cannot be combined with --accept-lib-change / --allow-view-design-change.  --keep-source-views keeps the old macros/
     and records mode keep_source_views.  Same SIZE + pin set = an allowed swap; the pin-rect deltas are logged.
   3c FF-lib daemon (COORD 12-18): --no-ff-swap writes OUT_KIT/.no-ff-swap (reason line: this rebuild + time).  Default off: a marker copied from
     the source is dropped, and "DSDV_REBUILD FF-SWAP RISK" prints that the funcdefects-ffexact daemon may replace an unstarted kit's *_ff.lib after
@@ -316,34 +319,94 @@ def lef_shape(text):
 
 
 POWER_USES = {"POWER", "GROUND"}
+# a power-only pin addition (COORD 12-18 ruling 1, review 12-18): USE POWER / GROUND AND a supply name; a signal-like name with a power USE is not one
+SUPPLY_NAME = re.compile(r"^(VDD|VSS|VCC|GND|VPWR|VGND)\w*$", re.I)
+
+
+def lef_pin_attrs(text):
+    """-> {pin: (USE, DIRECTION)} of every PIN block of a LEF (USE defaults to SIGNAL, as in LEF; a missing DIRECTION stays None)"""
+    out = {}
+    for m in re.finditer(r"(?ms)^\s*PIN\s+(\S+)\s*$(.*?)^\s*END\s+\1\s*$", text):
+        u = re.search(r"(?m)^\s*USE\s+(\w+)", m.group(2))
+        d = re.search(r"(?m)^\s*DIRECTION\s+(\w+)", m.group(2))
+        out[m.group(1)] = ((u.group(1).upper() if u else "SIGNAL"), (d.group(1).upper() if d else None))
+    return out
 
 
 def lef_pin_uses(text):
-    """-> {pin: USE value or None} of every PIN block of a LEF"""
-    return {m.group(1): (re.search(r"(?m)^\s*USE\s+(\w+)", m.group(2)) or [None, None])[1]
-            for m in re.finditer(r"(?ms)^\s*PIN\s+(\S+)\s*$(.*?)^\s*END\s+\1\s*$", text)}
+    """-> {pin: USE} of every PIN block of a LEF"""
+    return {k: v[0] for k, v in lef_pin_attrs(text).items()}
+
+
+def lef_obs_summary(text):
+    """-> dict(layers={layer: [rects, polygons, area um2]}, sha) of the OBS blocks of the first MACRO: a per-layer count + total area summary,
+    hashed, so an OBS change is seen even where view_sources.parse_lef gives up (POLYGON / ITERATE)"""
+    toks = re.sub(r"#[^\n]*", "", text).replace(";", " ; ").split()
+    lay, layer, i, n = {}, None, 0, len(toks)
+    while i < n:
+        if toks[i] != "OBS":
+            i += 1
+            continue
+        i += 1
+        while i < n and toks[i] != "END":
+            t = toks[i]
+            j = i + 1
+            while j < n and toks[j] != ";":
+                j += 1
+            args = [a for a in toks[i + 1:j]]
+            if t == "LAYER" and args:
+                layer = args[0]
+            elif t in ("RECT", "POLYGON"):
+                if args and args[0] == "MASK":
+                    args = args[2:]
+                try:
+                    v = [float(a) for a in args]
+                except ValueError:
+                    v = []
+                row = lay.setdefault(layer, [0, 0, 0.0])
+                if t == "RECT" and len(v) == 4:
+                    row[0] += 1
+                    row[2] += abs((v[2] - v[0]) * (v[3] - v[1]))
+                elif t == "POLYGON" and len(v) >= 6:
+                    xs, ys = v[0::2], v[1::2]
+                    row[1] += 1
+                    row[2] += abs(sum(xs[k] * ys[k - 1] - xs[k - 1] * ys[k] for k in range(len(xs)))) / 2.0
+            i = j + 1
+        i += 1
+    layers = {str(k): [r[0], r[1], round(r[2], 6)] for k, r in sorted(lay.items(), key=lambda kv: str(kv[0]))}
+    return dict(layers=layers, sha=hashlib.sha256(json.dumps(layers, sort_keys=True).encode()).hexdigest())
 
 
 def lef_compare(old_text, new_text):
-    """-> dict(design_change, reasons, power_pins_added, pins_rects_changed, sample): SIZE, MACRO name or pin-name set differ = a design change,
-    except pins ADDED with USE POWER / GROUND (COORD 12-18 ruling 1: power-only additions such as VDD/VSS are allowed, and recorded)"""
+    """-> dict(design_change, reasons, power_pins_added, pin_attr_changes, obs, pins_rects_changed, sample).  A design change: SIZE, MACRO name,
+    pin-name set, a pin's USE or DIRECTION, or the OBS summary (per-layer rect / polygon count + area) differ.  Pins ADDED with USE POWER /
+    GROUND and a supply name (SUPPLY_NAME) are a power-only addition: allowed and recorded (COORD 12-18 ruling 1)."""
     om, osz, op = lef_shape(old_text)
     nm, nsz, np_ = lef_shape(new_text)
-    nuse = lef_pin_uses(new_text)
+    oat, nat = lef_pin_attrs(old_text), lef_pin_attrs(new_text)
     why = []
     if om != nm:
         why.append("MACRO %s -> %s" % (om, nm))
     if osz != nsz:
         why.append("SIZE %s -> %s" % (osz, nsz))
     gone, new = sorted(set(op) - set(np_)), sorted(set(np_) - set(op))
-    power_new = [k for k in new if (nuse.get(k) or "").upper() in POWER_USES]
+    power_new = [k for k in new if nat.get(k, ("SIGNAL", None))[0] in POWER_USES and SUPPLY_NAME.match(k)]
     sig_new = [k for k in new if k not in power_new]
     if gone or sig_new:
         why.append("pin set: %d removed %s, %d added %s" % (len(gone), gone[:5], len(sig_new), sig_new[:5]))
     both = sorted(set(op) & set(np_))
+    attr = [dict(pin=k, use=[oat.get(k, (None, None))[0], nat.get(k, (None, None))[0]], direction=[oat.get(k, (None, None))[1], nat.get(k, (None, None))[1]])
+            for k in both if oat.get(k) != nat.get(k)]
+    if attr:
+        why.append("pin USE/DIRECTION: %d pins changed %s" % (len(attr), [a["pin"] for a in attr[:5]]))
+    oo, no = lef_obs_summary(old_text), lef_obs_summary(new_text)
+    obs = dict(source=oo, plan=no, changed=oo["sha"] != no["sha"])
+    if obs["changed"]:
+        why.append("OBS summary %s -> %s (layers %s)" % (oo["sha"][:12], no["sha"][:12],
+                                                         sorted(k for k in set(oo["layers"]) | set(no["layers"]) if oo["layers"].get(k) != no["layers"].get(k))[:6]))
     moved = [k for k in both if op[k] is not None and np_[k] is not None and op[k] != np_[k]]
-    return dict(design_change=bool(why), reasons=why, power_pins_added=power_new, pins=len(np_), pins_rects_changed=len(moved),
-                rects_known=all(op[k] is not None and np_[k] is not None for k in both),
+    return dict(design_change=bool(why), reasons=why, power_pins_added=power_new, pin_attr_changes=attr[:50], pin_attr_changed=len(attr), obs=obs,
+                pins=len(np_), pins_rects_changed=len(moved), rects_known=all(op[k] is not None and np_[k] is not None for k in both),
                 sample=[dict(pin=k, rects_source=len(op[k]), rects_plan=len(np_[k])) for k in moved[:10]])
 
 
@@ -355,16 +418,20 @@ def resolve_views(src, plan, tn, root=None, keep_source_views=False, allow_view_
     Every comparison is against the bytes actually in the source kit now: the funcdefects-ffexact daemon (FUNC-DEFECTS/ffre/watch.py on
     epyc8/epyc9) swaps _ff.lib files of unsigned kits by content, so a kit's current _ff.lib may be the daemon's, not the generator's."""
     src = Path(src)
+    if keep_source_views and (allow_view_change or accept_lib_change is not None):
+        # review 12-18: with --keep-source-views nothing is re-staged, so an accept / allow flag would be recorded as if it had been applied
+        refuse_views(["--keep-source-views re-stages nothing; it cannot be combined with --accept-lib-change / --allow-view-design-change"])
     if accept_lib_change is not None and not str(accept_lib_change).strip():
         refuse_views(["--accept-lib-change needs a non-empty reason"])
     names = kit_macro_files(src)
     rec = dict(mode="keep_source_views" if keep_source_views else "plan", allow_view_design_change=allow_view_change,
-               accept_lib_change=accept_lib_change, lib_changes=[], files=[])
+               accept_lib_change=accept_lib_change, lib_changes=[], gds_changes=[], unlisted=[], unresolved_unlisted=[], plan_only_gds=[], files=[])
     if keep_source_views:
         rec["files"] = [dict(name=n, source_sha256=sha(src / "macros" / n) if (src / "macros" / n).is_file() else None, changed=False) for n in names]
         print("DSDV_REBUILD VIEWS kept from the source kit (--keep-source-views): %d macro files NOT re-staged from the plan" % len(names), file=sys.stderr)
         return rec
-    if not names:
+    kit_files = sorted(p.name for p in (src / "macros").iterdir() if p.is_file()) if (src / "macros").is_dir() else []
+    if not names and not kit_files:
         return rec
     try:
         P = load_plan(plan)
@@ -376,9 +443,19 @@ def resolve_views(src, plan, tn, root=None, keep_source_views=False, allow_view_
         refuse_views(["plan %s type %s: macro views not resolved (%s: %s)" % (plan, tn, type(e).__name__, e)])
     rec["view_root"] = str(base)
     bad = []
-    for n in names:
+    # review 12-18 item 4: macros/ files the config does not name are checked too when the plan resolves them (a stale _ff.lib the config never
+    # lists is listed and re-staged under the same rules); unlisted timing libs the plan does not resolve are reported (WARN), never silently kept
+    listed = set(names)
+    rec["unlisted"] = [n for n in kit_files if n not in listed and n in pv]
+    rec["unresolved_unlisted"] = [n for n in kit_files if n not in listed and n not in pv and LIB_CORNER.match(n)]
+    for n in rec["unresolved_unlisted"]:
+        print("DSDV_REBUILD WARN %s: in the source kit's macros/, not named by config.mk, not resolved by plan type %s: kept as is" % (n, tn), file=sys.stderr)
+    rec["plan_only_gds"] = sorted(n for n, v in pv.items() if v["kind"] in ("gds", "gds.json") and n not in listed and n not in kit_files)
+    for n in rec["plan_only_gds"]:
+        print("DSDV_REBUILD WARN %s: the plan view ships it, the source kit has none and its config does not list it: not staged" % n, file=sys.stderr)
+    for n in sorted(listed | set(rec["unlisted"])):
         sf = src / "macros" / n
-        row = dict(name=n, source_sha256=sha(sf) if sf.is_file() else None)
+        row = dict(name=n, source_sha256=sha(sf) if sf.is_file() else None, listed=n in listed)
         v = pv.get(n)
         if v is None:
             bad.append("%s: listed by the kit config, not resolved by plan type %s (masters %s)" % (n, tn, sorted({x["master"] for x in pv.values()})))
@@ -399,6 +476,18 @@ def resolve_views(src, plan, tn, root=None, keep_source_views=False, allow_view_
                   lc["kit_current_sha256"] or "absent", lc["resolved_sha256"], lc["resolved_path"]), file=sys.stderr)
             if not lc["accepted"]:
                 bad.append("%s: plan lib %s differs from the kit's current lib (kit %s, plan %s): a timing change; --accept-lib-change REASON to take it"
+                           % (n, v["path"], (row["source_sha256"] or "absent")[:12], row["resolved_sha256"][:12]))
+                continue
+        if row["changed"] and v["kind"] in ("gds", "gds.json"):
+            # review 12-18 item 3: a changed core GDS changes the merged-layout DRC input; refused like any design change
+            gc = dict(name=n, kit_current_sha256=row["source_sha256"], resolved_sha256=row["resolved_sha256"], resolved_path=str(v["path"]),
+                      allowed=bool(allow_view_change))
+            row["gds_change"] = gc
+            rec["gds_changes"].append(gc)
+            print("DSDV_REBUILD GDS-CHANGE %s %s kit %s -> plan %s (%s)" % ("re-stage" if allow_view_change else "WOULD re-stage", n,
+                  gc["kit_current_sha256"] or "absent", gc["resolved_sha256"], gc["resolved_path"]), file=sys.stderr)
+            if not allow_view_change:
+                bad.append("%s: plan GDS %s differs from the kit's (kit %s, plan %s); --allow-view-design-change to take it"
                            % (n, v["path"], (row["source_sha256"] or "absent")[:12], row["resolved_sha256"][:12]))
                 continue
         if row["changed"] and v["kind"] == "lef":
