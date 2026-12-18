@@ -83568,3 +83568,4 @@ All 25 KILLED: remove n't; straight-only and curly-only apostrophe; remove each 
 2. Fail-closed on legit wording containing hold/stop/wait/if/but near the allowing sentence; a second clean allowing line is the workaround.
 - OPS-LANE 13:38 PST trend: intel3 scratch2 180625 MB.
 - OPS-LANE 13:39 PST trend: epyc10 scratch2 159844 MB (floor 50 GB), epyc14 scratch2 2496183 MB (floor 150 GB).
+- 2026-12-18 13:40 PST FLEET epyc8 disk 13:40 PST: 99% used, 84 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)

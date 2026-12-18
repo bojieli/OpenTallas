@@ -880,3 +880,32 @@ EXTRACTED ot-run 4105240 rc0, E10 /srv/opentallas-scratch2/claude/CODEX-VISUAL-1
   - epyc7__hubWi_wq4_bind: 53 files, 3ffe87222fd48985. The hub_Wi scoped strict bind, whole (585 MB).
   - epyc7__hubC_prune_d933236c: 4 files, b78c291adf61c872. 854ef6d4, pruned d933236c + receipt + ledger.
   - After the KV-HUBC jobs reading epyc7 KV-HUBC/hubWi_qnorth2 and KV-HUBC/hubC_4320 end, both dirs are free to go.
+
+## 2026-12-18 21:40 UTC KV-HUBC: hub_C counted M9 arm GRT FAILED the gate (1,270); M11 arm launched (OWNER 12-18)
+
+**Counted M9 stack13 arm** (kit epyc7 .../KV-HUBC/kv3_hub_C_1216182640, unit oth-ubuntu-1452116-1797603177, exit 21). EXTRACTED from 5_1_grt.log:
+- Clock pass: final 0 (`Total 1078141306 1373217 0.13% 0 / 0 / 0`).
+- `[INFO GRT-0021] Max routing layer: M9` (line 396).
+- Signal 2D by iteration: 778,215 -> 495,453 -> 301,269 -> 171,228 -> 131,069 -> 94,744 -> 70,970 -> 54,257 -> 4,438 -> 1,976 -> **1,270**.
+- Final layers: M2 281, M3 30, M4 489, M5 48, M6 196, M7 25, M8 183, M9 18.
+- **GRT-0096 (line 1473): `Total 1077059351 78930950 7.33% 18 / 14 / 1270`**.
+- `OT_GRT_OVERFLOW_ABORT ... rule=FINAL_OVERFLOW overflow=1270 hot=(301,1548)-(344,1591)um share=72% cong_class=OVER-MACRO fix=widen-channel`.
+- Reclass (rt current): OVER-MACRO / widen-channel. Over macros 68%, channels 19%, open 13%; H 1,149 / V 121. Worst macro kv_cland_w32_ns_58467 (obstructs M1-M5). "routing already reaches M9".
+
+**Against the 12-16 18:55 PST pre-registration:**
+- **H2 FAIL**: final 1,270 >= 1,000.
+- **H3: the letter passes, the substance fails.** No hot box inside the old pocket window x 200-260 / y 1480-1540, but the residual hot spot sits just east of it at (301-344, 1548-1591), beside the cland cluster above the qkd_ahub top edge (rN_b_d1 at (207.37, 1563.85) and its neighbours). It holds **72%** of 1,270 (~915), not "a few hundred".
+- H1 (place) PASS earlier. H4 (refclk) not reached.
+
+**M11 arm, per OWNER 12-18 ("go with M11 immediately") + M9 GRT result 1,270:**
+- Spec private_specs/KV-HUBC/qwen_kvsys_kv3_hub_C_1218133657: same plan d933236c, tree and bind (epyc7 KV-HUBC/hubC_4320), rt 5bedadaebd82, host epyc7. `--ab OT_GEN_STACK13=1 OT_GEN_STACK13_MAX=M11 OT_GEN_DIE_BAYS=1`, congestion iterations left at 10 so only the stack ceiling changes; --why recorded.
+- Unit **runitem-kv3_hub_C-kvhubc-4320-m11**; kit dir .../KV-HUBC/kv3_hub_C_1218133634, leased (KV-HUBC@epyc7, 72 h).
+- **Admission path:** ot_m12_hold admits M10 / M11 stack13 builds only for a unit in M10-M11-EXCEPTIONS.tsv, or for a kit marked as a measurement. m11_exception.py writes the row only from the M11 kit's OWN GRT: (b) GRT-0021 names M11, (c) a GRT-0096 table, (d) the same macro placement file and PLACE_DENSITY as the M9 kit, (e) the M9 failure cite.
+  - So the kit carries a **LAYER_PROBE** file (reason written in it) and runs as a measurement through GRT.
+  - Then: `m11_exception.py add --kit <M11 kit> --host epyc7 --m9-kit <kit kv3_hub_C_1216182640> --m9-fail-cite <its 5_1_grt.log>:1473 --coord-ref "OWNER 12-18 + M9 GRT result 1270"`, and route.
+  - If the tool refuses (e.g. (d) macro placement sha), I post the exact REFUSED line.
+- Watcher on gen_lint + config.mk MAX_ROUTING_LAYER = M11 + the stack13 block.
+
+**Proposal (not launched):** the counted M9 arm ended at 1,270 while still falling 706 per iteration. hub_Wi went 1,010 -> 215 on a 15-iteration GRT-only retry. A `stage1_resume --from grt --set GLOBAL_ROUTE_ARGS=... -congestion_iterations 15` on the M9 kit (reuses its CTS, ~5 h) would show whether M9 suffices, in parallel with the M11 arm. COORD go / no-go.
+
+**PROBE (e7, m9apply stack14):** still in CTS final metrics. Uncounted.
