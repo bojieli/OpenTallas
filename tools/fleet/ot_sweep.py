@@ -217,13 +217,14 @@ def roots_default():
     for r in sorted(glob.glob("/srv/opentallas-scratch*/claude")):
         rp = os.path.realpath(r)
         if rp not in seen:
-            seen.add(rp); out.append(r)
+            seen.add(rp); out.append(rp)      # FLEET-FIX 12-18: the REAL spelling (the alias /srv/opentallas-scratch/claude sorted first and was walked, so every candidate was judged under its alias path)
     return out
 
 
 def run(a):
     t0 = time.time()
     roots = [r for r in a.roots.split(",") if r] or roots_default()
+    roots = list(dict.fromkeys(os.path.realpath(r) for r in roots))      # FLEET-FIX 12-18: never walk an alias spelling, never walk one real root twice
     log = open(a.log, "a") if a.log else None
     tot = {"deleted": 0, "refused": 0, "failed": 0}
     why_n = {}                           # refusal reasons of this pass by class (over-protection and "cannot tell" passes must be visible)

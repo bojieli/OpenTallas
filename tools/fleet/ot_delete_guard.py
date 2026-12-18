@@ -2178,9 +2178,12 @@ def lease_refusal(t):
         if here not in sys.path:
             sys.path.insert(0, here)
         import ot_lease
-    except ImportError:
-        return None
-    r = ot_lease.covering(t, ot_lease.leases())
+    except ImportError as e:
+        return "lease check unavailable (ot_lease not importable: %s): refused (fail closed)" % e
+    try:
+        r = ot_lease.covering(t, ot_lease.leases_strict())
+    except ot_lease.LeaseListUnreadable as e:
+        return "lease list unreadable (%s): refused (fail closed)" % e
     if r:
         return "leased by %s until %s: %s" % (r.get("owner"), time.strftime("%F %T", time.localtime(float(r.get("expires") or 0))), r.get("path"))
     return None

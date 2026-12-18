@@ -87,6 +87,12 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
     if any(a in ("-h", "--help") for a in argv[:argv.index("--")] if True) if "--" in argv else any(a in ("-h", "--help") for a in argv):
         print(__doc__); return 0
     opts, rest = (argv[:argv.index("--")], argv[argv.index("--") + 1:]) if "--" in argv else (argv, [])
+    who = os.environ.get("OT_DELETE_WHO", "")                # FLEET-FIX 12-18 (an ot-delete with no lane recorded removed a wanted run, epyc7 12-17 16:46Z): the caller is recorded
+    if "--who" in opts:
+        i = opts.index("--who")
+        if i + 1 >= len(opts) or opts[i + 1].startswith("-"):
+            print("ot-delete: --who needs a name (the lane or tool asking)", file=sys.stderr); return 2
+        who = opts[i + 1]; opts = opts[:i] + opts[i + 2:]
     bad = [a for a in opts if a.startswith("-") and a != "--dry"]
     if bad:
         print("ot-delete: unknown option %s (nothing deleted; usage: ot-delete [--dry] [--] TREE...; a path that starts with '-' goes after --)" % ", ".join(bad), file=sys.stderr)
@@ -95,6 +101,11 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
     targets = [a for a in opts if a != "--dry"] + rest
     if not targets:
         print(__doc__); return 2
+    caller = _caller()
+    if not dry and not who and (not caller or os.path.basename(caller.split()[0]) in ("bash", "sh", "dash", "zsh", "-bash") and len(caller.split()) == 1):
+        print("ot-delete: refused: no caller recorded (no --who NAME / OT_DELETE_WHO, and the parent process is %s); nothing deleted.  Say who asks: ot-delete --who LANE TREE..." % (repr(caller) if caller else "unknown"), file=sys.stderr)
+        return 2
+    who = who or ""
     g = guard or load_guard()
     rm = rmtree or shutil.rmtree
     lst = os.environ.get("OT_GUARD_LIST")
@@ -131,7 +142,7 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
         if live_now(t):
             continue
         if hasattr(g, "log_liveness"):
-            g.log_liveness(g.liveness_row(t, "ot-delete", "delete", caller=_caller()))      # fsynced before the delete
+            g.log_liveness(g.liveness_row(t, "ot-delete", "delete", caller=((("who=%s; " % who) if who else "") + caller)[:200]))      # fsynced before the delete
         try:
             if os.path.isfile(t) and not os.path.islink(t):
                 os.unlink(t)

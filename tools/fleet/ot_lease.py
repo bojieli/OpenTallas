@@ -12,7 +12,7 @@ inside or contains a LIVE lease; an expired lease protects nothing, so everythin
 
 Lease files: OT_LEASE_DIR (default ~/.local/state/ot-leases), one json per path+owner.  The hub copy of a lease reaches the other hosts through the
 protected list (build_protected_live: live hub leases written host-scoped when --host is given)."""
-import argparse, hashlib, json, os, re, sys, time
+import argparse, hashlib, json, os, re, socket, sys, time
 
 DEFAULT_DIR = os.path.expanduser("~/.local/state/ot-leases")
 MAX_TTL_H = 72.0
@@ -26,8 +26,35 @@ def _norm(p):
     return os.path.normpath(os.path.abspath(p))
 
 
-def _file(d, path, owner):
-    return os.path.join(d, hashlib.sha1(("%s\0%s" % (path, owner)).encode()).hexdigest()[:20] + ".json")
+def _real(p):
+    """FLEET-FIX 12-18 (ot-sweep deleted leased trees through /srv/opentallas-scratch/claude, a symlink to scratch2/claude): the REAL path"""
+    return os.path.realpath(_norm(p))
+
+
+_SCRATCH = re.compile(r"opentallas-scratch[0-9]*(?=/|$)")
+
+
+def _spellings(p):
+    """every spelling of one path a lease / a candidate may be compared under: as written, real, and each with scratch / scratch3 read as scratch2
+    (guard.canon does the same for protected text; over-protecting a distinct scratch3 tree is the safe side)"""
+    n = _norm(p)
+    out = {n, _real(n)}
+    out |= {_SCRATCH.sub("opentallas-scratch2", x) for x in list(out)}
+    return out
+
+
+def _host(host=None):
+    return host or os.environ.get("OT_HOST_ALIAS") or socket.gethostname().split(".")[0]
+
+
+def _file(d, path, owner, host=None):
+    """one record per HOST + real path + owner (it was path + owner: the same path leased on two hosts collapsed into one record, the last writer's)"""
+    return os.path.join(d, hashlib.sha1(("%s\0%s\0%s" % (_host(host), path, owner)).encode()).hexdigest()[:20] + ".json")
+
+
+def _legacy_files(d, path, owner):
+    """records written before 12-18 were keyed by the path as spelled + owner"""
+    return {os.path.join(d, hashlib.sha1(("%s\0%s" % (p, owner)).encode()).hexdigest()[:20] + ".json") for p in _spellings(path)}
 
 
 def take(path, owner, ttl_h=6.0, host=None, d=None, now=None):
@@ -36,19 +63,56 @@ def take(path, owner, ttl_h=6.0, host=None, d=None, now=None):
     ttl_h = min(float(ttl_h), MAX_TTL_H)
     d = lease_dir(d); os.makedirs(d, exist_ok=True)
     now = time.time() if now is None else now
-    rec = {"path": _norm(path), "owner": owner, "expires": now + ttl_h * 3600, "taken": now, "host": host or None}
-    f = _file(d, rec["path"], owner); tmp = f + ".tmp%d" % os.getpid()
+    rec = {"path": _norm(path), "real": _real(path), "owner": owner, "expires": now + ttl_h * 3600, "taken": now, "host": host or None}      # the record keeps host=None as before (None = protects on every host; a host row is host-scoped by build_protected_live)
+    f = _file(d, rec["real"], owner, host); tmp = f + ".tmp%d" % os.getpid()
     with open(tmp, "w") as fh:
         json.dump(rec, fh)
     os.replace(tmp, f)
     return rec
 
 
-def release(path, owner, d=None):
+def release(path, owner, d=None, host=None):
+    """removes this host's record and the pre-12-18 record of the same path + owner (never another host's)"""
+    d = lease_dir(d); gone = False
+    for f in {_file(d, _real(path), owner, host)} | _legacy_files(d, path, owner):
+        try:
+            if f in _legacy_files(d, path, owner):
+                r = json.load(open(f))
+                if r.get("host") not in (None, _host(host)):
+                    continue                       # a legacy file written for another host stays
+            os.unlink(f); gone = True
+        except (OSError, ValueError, TypeError):
+            continue
+    return gone
+
+
+class LeaseListUnreadable(Exception):
+    """the lease directory or one of its records cannot be read: a caller that protects data must refuse (fail closed)"""
+
+
+def leases_strict(d=None, now=None, live_only=True):
+    """leases(), but a directory that exists and cannot be listed, or a record that is not valid, raises LeaseListUnreadable (an absent directory = no leases)"""
+    d = lease_dir(d); now = time.time() if now is None else now
     try:
-        os.unlink(_file(lease_dir(d), _norm(path), owner)); return True
+        names = os.listdir(d)
     except FileNotFoundError:
-        return False
+        return []
+    except OSError as e:
+        raise LeaseListUnreadable("%s: %s" % (d, e))
+    out = []
+    for n in names:
+        if not n.endswith(".json"):
+            continue
+        try:
+            r = json.load(open(os.path.join(d, n)))
+            if not isinstance(r, dict) or not str(r.get("path", "")).startswith("/"):
+                raise ValueError("not a lease record")
+            if live_only and float(r.get("expires") or 0) <= now:
+                continue
+        except (OSError, ValueError, TypeError) as e:
+            raise LeaseListUnreadable("%s: %s" % (os.path.join(d, n), e))
+        out.append(r)
+    return out
 
 
 def leases(d=None, now=None, live_only=True):
@@ -90,12 +154,15 @@ def _container(r):
 
 
 def covering(target, lease_list):
-    """the first live lease that protects target: target is the leased path, inside it, or contains it"""
-    t = _norm(target)
+    """the first live lease that protects target: target is the leased path, inside it, or contains it.  FLEET-FIX 12-18: both sides are compared under EVERY
+    spelling (as written, realpath, scratch / scratch3 read as scratch2), so a candidate reached through an alias root meets a lease keyed on the real path"""
+    ts = _spellings(target)
     for r in lease_list:
-        p = r["path"]
-        if p == t or p.startswith(t + "/") or (t.startswith(p + "/") and not _container(r)):
-            return r
+        for p in _spellings(r["path"]) | ({_norm(r["real"])} if isinstance(r.get("real"), str) and r["real"].startswith("/") else set()):
+            rr = dict(r, path=p)
+            for t in ts:
+                if p == t or p.startswith(t + "/") or (t.startswith(p + "/") and not _container(rr)):
+                    return r
     return None
 
 
