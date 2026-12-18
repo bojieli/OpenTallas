@@ -1,0 +1,205 @@
+"""Receipt guard 12-18: a sign-off believes a router receipt only when route_bind.py wrote it for these database bytes.
+
+Unit tests for each refusal (route_bind.fault / refusals / find_receipt), the obstruction-free check-only pass (route_bind.check_only
+with a fake router session) and ONE test through the real sign-off path (signoff.py run, fake docker) with a hand-written receipt.
+A lane running as the same uid can still forge route_binding.json: these tests pin what is DETECTED, not what is impossible."""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import route_bind as RB  # noqa: E402
+from test_route_bind import MARK, Kit, drc_clear, odb, sha  # noqa: E402
+
+CLEAN_LOG = "routed\n[INFO DRT-0199]   Number of violations = 0.\n"
+OBS_MARK = "violation type: Metal Spacing\n\tsrcs: net:a obstruction\n\tbbox = (1.0000, 2.0000) - (1.1000, 2.0000) on Layer M3\n"
+
+
+def tool_receipt(tmp, rpt="", log=CLEAN_LOG, **kw):
+    """a receipt the tool wrote -> (directory, database, entry)"""
+    d = tmp / "base"
+    p = odb(d / "6_final.odb")
+    (tmp / "r.rpt").write_text(rpt)
+    (tmp / "r.log").write_text(log)
+    RB.router_receipt(p, tmp / "r.rpt", "t", tmp / "r.log", **kw)
+    return d, p, RB.receipts(d)[0]
+
+
+def rewrite(d, **change):
+    """edit the receipt file by hand (what a lane could do), keeping everything else"""
+    f = d / RB.RECEIPT
+    doc = json.loads(f.read_text())
+    for k, v in change.items():
+        if v is KeyError:
+            doc["entries"][0].pop(k, None)
+        else:
+            doc["entries"][0][k] = v
+    f.write_text(json.dumps(doc))
+    return RB.receipts(d)[0]
+
+
+def test_a_receipt_the_tool_wrote_for_these_bytes_stands(tmp_path):
+    d, p, e = tool_receipt(tmp_path)
+    assert e["written_by"] == "route_bind" and e["violations"] == 0 and e["report_sha256"] == e["evidence"]["rpt_sha256"]
+    assert RB.fault(d, e) is None and RB.verified_entry(d, e)
+    assert RB.find_receipt(d, None, sha(p))["drc"] == 0 and RB.refusals(d, sha(p)) == []
+
+
+@pytest.mark.parametrize("by", [KeyError, "SIGN-QC-HEAD-R2", "", "Route_Bind"])
+def test_refuses_a_receipt_without_written_by_route_bind(tmp_path, by):
+    d, p, e = tool_receipt(tmp_path)
+    e = rewrite(d, written_by=by)
+    field, f, why = RB.fault(d, e)
+    assert field == "written_by" and f == str(d / "route_binding.json")
+    assert RB.find_receipt(d, None, sha(p)) is None
+    assert [r["field"] for r in RB.refusals(d, sha(p))] == ["written_by"]
+
+
+def test_refuses_a_missing_report(tmp_path):
+    d, p, e = tool_receipt(tmp_path)
+    (d / e["evidence"]["rpt"]).unlink()
+    field, f, why = RB.fault(d, e)
+    assert field == "evidence.rpt" and f.endswith(".drc.rpt") and "missing" in why
+    assert RB.find_receipt(d, None, sha(p)) is None
+
+
+def test_refuses_an_empty_report_the_router_log_does_not_vouch_for(tmp_path):
+    d, p, e = tool_receipt(tmp_path, log="routed\n")
+    field, f, why = RB.fault(d, e)
+    assert field == "evidence.rpt" and "empty report" in why
+    assert RB.find_receipt(d, None, sha(p)) is None
+
+
+def test_refuses_a_report_without_a_violation_table(tmp_path):
+    d, p, e = tool_receipt(tmp_path, rpt="all clean, trust me\n")
+    field, f, why = RB.fault(d, e)
+    assert (field, why) == ("evidence.rpt", "no violation table")
+
+
+def test_refuses_a_report_whose_sha256_differs_from_the_receipt(tmp_path):
+    d, p, e = tool_receipt(tmp_path, rpt=MARK % 1)
+    (d / e["evidence"]["rpt"]).write_text(MARK % 2)
+    field, f, why = RB.fault(d, e)
+    assert field == "evidence.rpt_sha256" and f.endswith(".drc.rpt")
+    assert RB.find_receipt(d, None, sha(p)) is None
+
+
+def test_refuses_a_receipt_that_names_another_report_hash(tmp_path):
+    d, p, e = tool_receipt(tmp_path, rpt=MARK % 1)
+    e = rewrite(d, report_sha256="0" * 64)
+    assert RB.fault(d, e)[0] == "report_sha256"
+
+
+def test_refuses_a_count_the_report_does_not_hold(tmp_path):
+    d, p, e = tool_receipt(tmp_path, rpt=MARK % 1)
+    e = rewrite(d, drc=0, violations=0)
+    assert RB.fault(d, e)[0] == "drc"
+    e = rewrite(d, drc=1, violations=0)
+    assert RB.fault(d, e)[0] == "violations"
+
+
+def test_refuses_a_receipt_for_other_database_bytes_and_says_which(tmp_path):
+    d, p, e = tool_receipt(tmp_path)
+    p.write_text(p.read_text() + " ")                                # the database being signed is not the one the receipt names
+    assert RB.find_receipt(d, None, sha(p)) is None
+    got = RB.refusals(d, sha(p))
+    assert [r["field"] for r in got] == ["odb_sha256"] and got[0]["file"].endswith("route_binding.json")
+
+
+def test_refuses_a_report_that_shows_an_obstruction_the_final_database_lacks(tmp_path):
+    d, p, e = tool_receipt(tmp_path, rpt=OBS_MARK, obstructions=0)
+    field, f, why = RB.fault(d, e)
+    assert field == "obstructions" and f.endswith(".drc.rpt") and "obstruction" in why
+    assert RB.find_receipt(d, None, sha(p)) is None
+    d2, p2, e2 = tool_receipt(tmp_path / "unmeasured", rpt=OBS_MARK)               # not measured is not "the database holds it"
+    assert RB.fault(d2, e2)[0] == "obstructions"
+
+
+def test_a_report_that_shows_an_obstruction_the_database_still_holds_is_a_count_not_a_refusal(tmp_path):
+    d, p, e = tool_receipt(tmp_path, rpt=OBS_MARK, obstructions=2)
+    assert RB.fault(d, e) is None and RB.find_receipt(d, None, sha(p))["drc"] == 1
+
+
+def test_a_signoff_entry_of_the_sign_off_itself_carries_the_writer_and_is_believed(tmp_path):
+    k = Kit(tmp_path)
+    k.router()
+    odb(k.base / "6_final.odb", fillers=1)
+    rec, c = k.signoff()
+    assert c["binding"] == "BOUND-GEOMETRY"
+    e = next(x for x in RB.receipts(k.base) if x["kind"] == "signoff")
+    assert e["written_by"] == "route_bind" and RB.fault(k.base, e) is None
+
+
+# ---- the obstruction-free check-only pass ----------------------------------------------------------------------------
+def fake_router(obstructions, report="", clean=True):
+    def run(cmd, log):
+        work = Path(next(a.split("source=")[1].split(",")[0] for a in cmd if "target=/w" in a))
+        (work / "check.drc.rpt").write_text(report)
+        Path(log).write_text("OT_OBSTRUCTIONS %d\n%sOT_CHECK_DONE\n" % (obstructions, CLEAN_LOG if clean else ""))
+        return 0
+    return run
+
+
+def test_check_only_leaves_a_receipt_for_a_database_without_obstructions(tmp_path):
+    p = odb(tmp_path / "base" / "6_final.odb")
+    got = RB.check_only(p, "img", runner=fake_router(0), mem=8)
+    e = RB.receipts(tmp_path / "base")[0]
+    assert Path(got).name == "route_binding.json" and e["obstructions"] == 0 and e["odb_sha256"] == sha(p)
+    assert RB.fault(tmp_path / "base", e) is None
+
+
+def test_check_only_refuses_a_database_that_still_holds_an_obstruction(tmp_path):
+    p = odb(tmp_path / "base" / "6_final.odb")
+    with pytest.raises(ValueError, match="obstruction"):
+        RB.check_only(p, "img", runner=fake_router(3), mem=8)
+    assert RB.receipts(tmp_path / "base") == []
+
+
+# ---- through the real sign-off path --------------------------------------------------------------------------------------
+def test_signoff_refuses_a_hand_written_receipt_and_measures_instead(tmp_path):
+    """the receipt a lane wrote by hand (make_receipt*.py style): evidence files, hashes and a zero count all consistent, no written_by"""
+    k = Kit(tmp_path)
+    p = odb(k.base / "6_final.odb", iter0=MARK % 1)
+    d, s = k.base, RB.sha256(p)
+    (d / "hand.rpt").write_text("")
+    (d / "hand.log").write_text(CLEAN_LOG)
+    ev = dict(rpt="hand.rpt", rpt_sha256=RB.sha256(d / "hand.rpt"), log="hand.log", log_sha256=RB.sha256(d / "hand.log"))
+    (d / "route_binding.json").write_text(json.dumps(dict(schema=RB.SCHEMA, entries=[
+        dict(kind="router", odb=p.name, odb_sha256=s, drc=0, violations=0, tool="make_receipt", evidence=ev,
+             report="hand.rpt", report_sha256=ev["rpt_sha256"], obstructions=0)])))
+    rec, c = k.signoff()
+    b = rec["route"]["binding"]
+    assert c["binding"] == "RECHECKED-ROUTER-ITER0" and c["iter0"]["bad"] == 1             # measured, the zero was not believed
+    assert [(r["field"], r["file"]) for r in b["receipt_refusals"]] == [("written_by", str(d / "route_binding.json"))]
+    # the same files written by the tool are believed (control: the refusal is the written_by field alone)
+    doc = json.loads((d / "route_binding.json").read_text())
+    doc["entries"][0]["written_by"] = "route_bind"
+    (d / "route_binding.json").write_text(json.dumps(doc))
+    (k.out / "signoff.json").unlink()
+    rec, c = k.signoff()
+    assert (c["binding"], c["verdict"]) == ("BOUND-RECEIPT", "PASS") and drc_clear(rec)
+    assert rec["route"]["binding"]["receipt_refusals"] == []
+
+
+def test_an_earlier_signoff_record_is_read_as_it_was_written(tmp_path):
+    """existing SIGNED records (their receipts written before the guard, by hand or tool) are not re-judged: the guard is for the
+    receipt file beside a database, i.e. for NEW sign-offs.  A re-sign that finds the earlier record binds from it."""
+    k = Kit(tmp_path)
+    p = odb(k.base / "6_final.odb")
+    (tmp_path / "r.rpt").write_text("")
+    (tmp_path / "r.log").write_text(CLEAN_LOG)
+    RB.router_receipt(p, tmp_path / "r.rpt", "t", tmp_path / "r.log", antenna=0)
+    rec, c = k.signoff()
+    assert c["binding"] == "BOUND-RECEIPT"
+    first = k.kit / "signoff"
+    first.mkdir()
+    for x in k.out.glob("*"):
+        if x.is_file():
+            (first / x.name).write_bytes(x.read_bytes())
+    for x in k.base.glob("route_binding*"):
+        x.unlink()                                                  # the receipt file is gone (or was hand-written and removed)
+    rec, c = k.signoff()
+    assert (c["verdict"], c["binding"]) == ("PASS", "BOUND-RECEIPT") and drc_clear(rec)
