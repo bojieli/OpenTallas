@@ -463,6 +463,12 @@ class BindStage:
         node.extra = dict(files=files)
         return 0
 
+    def _r8_pin_args(self):
+        a = self.a
+        if not a.r8_pin_pre:
+            return []
+        return ["--pin-pre", a.r8_pin_pre] + (["--pin-extra", a.r8_pin_extra] if a.r8_pin_extra is not None else [])
+
     def run_r8(self, node):
         a = self.a
         self._tool("bind.py", ["r8-prepass", self.plan, "--out", self.out, "--r8-out", self.out / "r8_derived.json"] + self._ab_args(),
@@ -472,7 +478,14 @@ class BindStage:
         if main is None:
             raise G.BuildError("asbuilt land_align is r8 but it names no land_r8 table")
         bg = self.out / "bus_groups.json"
-        rc, lf = self._tool("land_r8_derive.py", ["check", self.plan, bg, "--table", main], "r8_check.log", ok=(0, 1))
+        pin = self._r8_pin_args()
+        try:
+            rc, lf = self._tool("land_r8_derive.py", ["check", self.plan, bg, "--table", main] + pin, "r8_check.log", ok=(0, 1))
+        except G.BuildError as e:
+            if "PIN MISSING" in str(e) and not pin:
+                raise G.BuildError(str(e) + "\n    the land_r8 table carries a deliberate pin: pass --r8-pin-pre PATH_TO_PRE_TABLE --r8-pin-extra N "
+                                   "(forwarded to land_r8_derive.py check and r8_refresh.py)") from None
+            raise
         eff = dict(plan=str(self.plan), asbuilt=str(self.asbuilt) if self.asbuilt else None, tree=str(self.src), rt=str(self.rt_dir),
                    r8="carried table equals the derivation")
         if rc == 1:
@@ -487,8 +500,7 @@ class BindStage:
             else:
                 tgt_ab, tgt_main, root, where = self._r8_overlay(tables)
             argv = [self.plan, bg, tgt_main, "--asbuilt", tgt_ab, "--root", root]
-            if a.r8_pin_pre:
-                argv += ["--pin-pre", a.r8_pin_pre] + (["--pin-extra", a.r8_pin_extra] if a.r8_pin_extra is not None else [])
+            argv += pin
             _, lf2 = self._tool("r8_refresh.py", argv, "r8_refresh.log")
             last = [ln for ln in lf2.read_text(errors="replace").splitlines() if ln.startswith("R8_REFRESH")][-1:]
             log(f"ot-build:   R8 tables were STALE against this plan: refreshed {where}: {last[0][:300] if last else ''}")
