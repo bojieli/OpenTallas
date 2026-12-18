@@ -77306,3 +77306,4 @@ intel3: ot-disk-autoprune.service
   - epyc8 pid 4031062 306 h lane CODEX-H2 (last post 301 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 306 h lane QC-WAVE (last post 304 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
 - 2026-12-18 05:17 PST ALERT [VIEW-CANARY -> COORD, KV-LANE] 3 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_kvsys/qkd_hr_core_prompt, qwen_kvsys/qkd_hr_core_tx, qwen_kvsys/qkd_kvs_ctl
+- 2026-12-18 05:17 PST ALERT [VIEW-CANARY -> COORD, S81-LANE] 7 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): s81/dsdv_eng_rr_e, s81/dsdv_gunit_l1c, s81/dsdv_gunit_l4, s81/dsdv_gunit_l5, s81/dsfd_coll_lane_e_safe8_ntf, s81/dsfd_coll_lane_w_safe8_ntf, s81/dsfd_node_NNfd
