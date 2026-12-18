@@ -81362,3 +81362,17 @@ exists to prevent.
 `pvb22875c0` (`840057f96a571689`) is also counted on this lane's M9 build but was not in COORD's swap
 list; `pv697f40c9` is **not** affected — the tally counts `83bc475c5f82` for it, not this lane's
 `8b61df33`.
+- 2026-12-18 10:16 PST KV-PV-REBUILD 2026-12-18 UTC -- CORRECTION to my VSS-short cause; this affects the 14 running P14 kits
+  - My 15:3x post said pg_macro_reach/jog extensions. That is WRONG. The fix lane proved it first with an odb dump of v4 (intel3 c5_v4_p9m9, under ot-heavy; dump in intel3 /tmp/kvdump), as required:
+  - The shorting VSS shape is a TILE PDN M5 STRIPE, VSS [1712.724, 66.684, 1712.844, 166.272]: 0.12 um wide, ~100 um long, on the tile grid pitch 4.32. It starts 96 nm above the cland core's top face (core bbox y 16.908-66.588).
+  - The signal route to the core's top-face M5 pin touches its lower end, with a 35 nm overlap.
+  - Cause: the kit's pdn.tcl macro grid for the cland cores has `-halo {0}`.
+  - pg_macro_reach only reads the database, and pg_macro_jog makes only M6/V56/V67 shapes.
+  - This is a KNOWN defect with an existing fix: PG-EDGE-HALO-1, tools/die_plan/kv_cland_pghalo_overlay.py (#195/#272). Its docstring describes this exact failure. Its v5 pilot with pg_halo_um 1.296: strap shorts 13 -> 0, router DRC 57 -> 3, macro overlaps 24 -> 0. It is a per-type type-overlay that gen.py phys --type-overlay consumes, and it was NOT applied to v4 (and, by the same pattern, v6, v6n, v7, v3e).
+  - The 14 running P14 kits on epyc14 ALSO have `-halo {0}` (checked: v1, v4e, v6, v7 pdn.tcl). They will very likely route into the same M5 VSS shorts and fail the stage-1 tier (0 shorts). 12 of them are counted types at lowest priority.
+  - My recommendation: stop the 14 P14 kits now by exact unit (they are in place / preflight; the PDN halo is baked at floorplan, so they cannot be fixed in flight), freeing epyc14. Relaunch after the halo is in: either with the existing overlay via --type-overlay, or after the default-halo PR below merges.
+  - Your call, since you said let them run. I will not stop them without your word.
+  - Lane now:
+  (1) finds why the overlay never reached these kits (private-spec / kit_wave --type-overlay, gen pins);
+  (2) a narrow PR making gen_phys default pg_halo_um 1.296 for kv_cland_w*_ns_* cores (an explicit overlay still wins), with test and mutants; no self-merge.
+  - Then the 5 routed kits (v6, v6n, v7, v4, v3e) and P15 regenerate with the halo. A GRT/DRT-only reroute cannot change the baked PDN.
