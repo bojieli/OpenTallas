@@ -56,7 +56,14 @@ STUB_DERIVE = r'''
 import json, sys
 from pathlib import Path
 a = sys.argv[1:]
+import os
 bg = json.loads(Path(a[2]).read_text()); t = json.loads(Path(a[a.index("--table") + 1]).read_text())
+open(os.environ["STUB_ARGV"], "a").write("derive " + " ".join(a[:1] + a[3:]) + "\n")
+if "PIN" in t.get("note", ""):
+    if "--pin-pre" not in a:
+        print("LAND_R8 PIN MISSING x: deliberate pin but check got no --pin-pre"); sys.exit(2)
+    if json.loads(Path(a[a.index("--pin-pre") + 1]).read_text())["depth"] != t["depth"]:
+        print("LAND_R8 PIN MISMATCH"); sys.exit(2)
 sys.exit(0 if bg["depth"] == t["depth"] else 1)
 '''
 STUB_REFRESH = r'''
@@ -64,6 +71,7 @@ import json, os, sys
 from pathlib import Path
 a = sys.argv[1:]
 open(os.environ["STUB_LOG"], "a").write("r8_refresh.py\n")
+open(os.environ["STUB_ARGV"], "a").write("refresh " + " ".join(a[3:]) + "\n")
 bg = json.loads(Path(a[1]).read_text())
 ab = json.loads(Path(a[a.index("--asbuilt") + 1]).read_text()); root = Path(a[a.index("--root") + 1])
 for p in [Path(a[2])] + [Path(x) if Path(x).is_absolute() else root / x for x in ab.get("land_r8_extra", [])]:
@@ -85,6 +93,7 @@ def repo_file(name):
 def env(tmp_path, monkeypatch):
     monkeypatch.setenv("OT_BUILD_HASH_CACHE", "off")
     monkeypatch.setenv("STUB_LOG", str(tmp_path / "calls.log"))
+    monkeypatch.setenv("STUB_ARGV", str(tmp_path / "argv.log"))
     rt = tmp_path / "rt" / "abcdef012345"
     dp = rt / "tools" / "die_plan"
     dp.mkdir(parents=True)
@@ -319,3 +328,44 @@ def test_probe_without_new_report_is_stale(env, capsys, monkeypatch):
     assert run(env, extra=["--only-types", "t"]) == 1
     assert "BIND-REPORT-STALE" in capsys.readouterr().out
     assert [probe] == list(env["root"].glob("b_*/probe_*")) and (probe / "bind_report.json.prev").exists()
+
+
+def _argv(e):
+    p = e["tmp"] / "argv.log"
+    return p.read_text().splitlines() if p.exists() else []
+
+
+def _pin_setup(e, pre_depth=3, plan_depth=3):
+    (e["pd"] / "r8.json").write_text(json.dumps({"die": "d", "depth": plan_depth, "note": "DIE-QC-102 PIN pin_r8_v2.py extra=0"}))
+    pre = e["tmp"] / "pre.json"
+    pre.write_text(json.dumps({"depth": pre_depth}))
+    return str(pre)
+
+
+def test_r8_pin_flags_reach_check_and_refresh(env):
+    pre = _pin_setup(env, 3)
+    plan = env["tmp"] / "plan4.json"
+    plan.write_text(json.dumps({**json.loads((env["pd"] / "plan.json").read_text()), "depth": 4}))
+    run(env, plan=plan, extra=["--upto", "r8", "--r8-pin-pre", pre, "--r8-pin-extra", "0"])
+    lines = _argv(env)
+    assert lines[0].startswith("derive check --table ") and lines[0].endswith(f"--pin-pre {pre} --pin-extra 0")
+    assert lines[1].startswith("refresh ") and f"--pin-pre {pre} --pin-extra 0" in lines[1]
+
+
+def test_r8_pin_absent_argv_unchanged(env):
+    assert run(env, extra=["--upto", "r8"]) == 0
+    lines = _argv(env)
+    assert len(lines) == 1 and lines[0].startswith("derive check --table ") and "--pin" not in lines[0]
+
+
+def test_r8_pin_missing_names_the_flags(env, capsys):
+    _pin_setup(env)
+    assert run(env, extra=["--upto", "r8"]) != 0
+    err = capsys.readouterr()
+    assert "--r8-pin-pre" in err.out + err.err and "--r8-pin-extra" in err.out + err.err
+
+
+def test_r8_pin_pre_mismatch_fails_check(env, capsys):
+    pre = _pin_setup(env, pre_depth=2)
+    assert run(env, extra=["--upto", "r8", "--r8-pin-pre", pre, "--r8-pin-extra", "0"]) != 0
+    assert "PIN MISMATCH" in "".join(capsys.readouterr())
