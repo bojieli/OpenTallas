@@ -890,6 +890,31 @@ def outline_said(routed_tier, outlines, r):
     return routed_tier.outline_verdict(outlines, r["die"], r["unit"], r.get("odb_sha256") or "", wh)
 
 
+ODB_NAMED = re.compile(r"\bodb ([0-9a-f]{8,64})\b")
+DRC_FAIL_TEXT = "DRC FAIL:"                 # the consumers (drc_state, drc_fail_line) match this with `in`, anywhere in the text: so does the guard
+OBLIGATION_DROPPED = "DRC FAIL MARK DROPPED: named db %s != counted %s"
+OBLIGATION_UNBOUND = "DRC FAIL MARK UNBOUND (names no db)"
+
+
+def bound_obligation(text, sha, die="", unit=""):
+    """COORD R83 (w2104, review of #308): a die_obligation text carrying a 'DRC FAIL:' mark names the database(s) its fresh drc_truth ran on ('odb
+    06ee51d397ee = the counted database').  A mark that asserts a binding must check it.  Matched like the consumers do (`in`, not startswith).
+      * some database it names is a prefix of the counted sha -> kept unchanged ('odb OLD ... odb NEW = counted' is not a false drop);
+      * it names databases and none is the counted one -> the mark is about another database: dropped and replaced by the visible label
+        'DRC FAIL MARK DROPPED: named db X != counted Y' (no 'DRC FAIL:' in it, so drc_state does not read it as a FAIL), and named on stderr;
+      * it names no database -> kept, prefixed 'DRC FAIL MARK UNBOUND (names no db); ' (not checked is not clean).
+    No counted database (empty sha) -> unchanged.  A mark is never a count change."""
+    if DRC_FAIL_TEXT not in text or not sha:
+        return text
+    named = ODB_NAMED.findall(text)
+    if not named:
+        return OBLIGATION_UNBOUND + "; " + text
+    if any(sha.startswith(x) for x in named):
+        return text
+    print("tally_marks: die_obligation DRC FAIL of %s %s names odb %s, counted database is %s: mark dropped (stale)" % (die, unit, named[0], sha[:12]), file=sys.stderr)
+    return OBLIGATION_DROPPED % (named[0], sha[:12])
+
+
 def apply(rows, lanes):
     """set layout_replace / db_verified / equivalence on every row (in place)"""
     layout, ver, lec, mdrc = layout_marks(lanes), verified(lanes), proofs(lanes), rechecks(lanes)
@@ -951,7 +976,7 @@ def apply(rows, lanes):
                 r["odb_sha256"] = sha
         ids = [x[:12] for x in (r.get("record"), r.get("odb_sha256"), ver.get(k, ("",))[0]) if x]
         found = {lec[i] for i in ids if i in lec}
-        r["die_obligation"] = owed.get((r["die"], r["unit"]), "")
+        r["die_obligation"] = bound_obligation(owed.get((r["die"], r["unit"]), ""), r.get("odb_sha256") or "", r["die"], r["unit"])
         if (r["die"], r["unit"]) in outline_owed and not r["die_obligation"]:
             r["die_obligation"] = outline_owed[(r["die"], r["unit"])] + "; die assembly needs the slot size (OWNER 12-13)"
         r["param_default"] = pardef.get((r["die"], r["unit"]), "")
