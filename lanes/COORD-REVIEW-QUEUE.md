@@ -77796,3 +77796,15 @@ S81-OVFSTOP-10 (agent a2fa52a98aeb34fd3, abstract owner): exact view set NOT pub
 - t7 (epyc13), t29 and t8 (epyc9) in bind on rt 436f8c48328e, leased; the watcher (pid 74799) polls every 5 min, nothing has finished place yet. Child-view lists ("M11 on blanket views (pre view-rebind)") will be read from each kit config.mk after gen.
 - OPS-LANE 06:06 PST trend: intel3 scratch2 102154 MB.
 - 2026-12-18 06:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+## 2026-12-18  t72: COORD decision in execution
+(a) t72 M11 arm launching now as a measurement, identical setup to t7/t29/t8 (rt 436f8c48328e, all pins, stack_exception with the latest watchdog-stop N, M11 caps, lease, "blanket views" label); its row is written after its own M11 GRT. (b) One t72 M9 GRT launched through the hub ot-run client path (compute on epyc9/13/7; hub holds the status record) so the hub watchdog cancels it and writes the CANCEL-DESIGN-FAIL row itself; resumed at GRT via .resume_from, leased, ~1-2 h. (c) If the writer still refuses t72 or t8: exact refusal line to COORD, and a guarded `--owner-waiver <instruction ref>` PR to m11_exception.py (loud label, tests, no self-merge) -- never a hand row.
+- 2026-12-18 06:07 PST FLEET HOSTS TABLE 2026-12-18 06:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 566 / 1007 | 421 | 32.35 / 96 | ? / ? | -
+  epyc8 | 818 / 1007 | 141 | 11.16 / 96 | ? / ? | -
+  epyc9 | 815 / 1007 | 975 | 28.53 / 96 | ? / ? | -
+  epyc10 | 753 / 1007 | 104 | 22.19 / 96 | ? / ? | -
+  epyc13 | 849 / 1007 | 601 | 14.57 / 96 | ? / ? | -
+  epyc14 | 977 / 1007 | 92 | 5.16 / 96 | ? / ? | -
+  intel3 | 935 / 1007 | 101 | 7.06 / 112 | ? / ? | -
+  intel2 | 830 / 1007 | 408 | 21.90 / 112 | ? / ? | -
