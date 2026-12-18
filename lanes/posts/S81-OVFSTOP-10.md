@@ -2094,3 +2094,8 @@ My own pairs, checked (EXTRACTED):
 - **Variant:** aborts ON at defaults, as recorded. Host epyc9 differs from the baseline (epyc13).
 - **Conclusion:** M9 alone does not bring this unit (32 hcores, flush top, no growth route) near the gate.
 - **Remaining levers:** M11 (exception) or the exact abstracts. Its macros include xrt1/egn/egg-class views; the exact-view binding is in #264.
+- **CORRECTION to the line above:** pvso_entry__t2's macros are NOT xrt1/egn/egg-class. Its kit stages:
+  - ot_s81c_attn_hcore (in the exact-view set: M4 and M5 blanket replaced);
+  - four ot_hdc_v41x_attn_tr_x_xoff* views and ot_s81_svc_merge_h4 (not in the 45-type blanket list);
+  - four generated SRAMs (no signed DB).
+  - So the exact-view lever for this unit is attn_hcore only (EXTRACTED from the kit's macros/).
