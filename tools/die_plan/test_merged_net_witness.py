@@ -235,3 +235,77 @@ def test_openroad_reads_the_padded_def_and_rejects_the_original(tmp_path):
         res[name] = p.stdout + p.stderr
     assert "ODB-0421" in res["orig"] and "ODB-0387" in res["orig"]
     assert "ODB-0421" not in res["pad"] and "ODB-0387" not in res["pad"]
+
+
+def _run_witness(tmp_path, monkeypatch, defpath, out):
+    """NW.run with the container call replaced: it 'succeeds' (writes the done marker and an empty ownership table)"""
+    from types import SimpleNamespace
+    macro = tmp_path / "m.lef"; macro.touch()
+    (out / "new_markers.jsonl").write_text("")
+
+    def fake(cmd, stdout=None, stderr=None, **kw):
+        (out / "net_ownership.json").write_text("[]")
+        stdout.write("OT_NW_DONE\n"); stdout.flush()
+        return 0
+    monkeypatch.setattr(NW.subprocess, "call", fake)
+    args = SimpleNamespace(out=str(out), parent_def=str(defpath), core=[], lef=[str(macro)], local=False, image="t", mem_gb=1)
+    return NW.run(args)
+
+
+def test_witness_is_bound_to_the_original_def_sha_not_the_padded_copy(tmp_path, monkeypatch):
+    """verdict binding: merged_gds_drc compares net_witness.json parent_def_sha256 with the sha of the DEF it was given; a witness computed on
+    the padded copy must still carry the ORIGINAL sha (a mutant taking it from the padded copy survived the suite before this test)"""
+    out = tmp_path / "o"; out.mkdir()
+    M.stage_stack(out)
+    d = tmp_path / "p.def"
+    d.write_text(NDR_DEF % (1, NDR_M1_M9))
+    assert _run_witness(tmp_path, monkeypatch, d, out) == 0
+    padded = out / "parent_ndrpad.def"
+    assert padded.is_file() and NW.sha256_file(padded) != NW.sha256_file(d)
+    rec = json.loads((out / "net_witness.json").read_text())
+    assert rec["parent_def_sha256"] == NW.sha256_file(d) != NW.sha256_file(padded)
+    assert json.loads((out / "ndr_pad.json").read_text())["source_def_sha256"] == NW.sha256_file(d)
+    # the same function the merged-DRC judge uses to accept or ignore a witness
+    assert NW.load_valid(out, NW.sha256_file(d)) is not None and NW.load_valid(out, NW.sha256_file(padded)) is None
+
+
+def test_stale_pad_files_are_removed_when_the_next_run_needs_no_pad(tmp_path, monkeypatch):
+    out = tmp_path / "o"; out.mkdir()
+    M.stage_stack(out)
+    d = tmp_path / "p.def"
+    d.write_text(NDR_DEF % (1, NDR_M1_M9))
+    assert _run_witness(tmp_path, monkeypatch, d, out) == 0
+    assert (out / "ndr_pad.json").is_file() and (out / "parent_ndrpad.def").is_file()
+    layers = [r[0] for r in NW.tech_routing_rules((out / "stack.lef").read_text())]
+    d.write_text(NDR_DEF % (1, "    - CTS_NDR_0\n" + "".join("      + LAYER %s WIDTH 18 SPACING 36\n" % l for l in layers) + "    ;"))
+    assert _run_witness(tmp_path, monkeypatch, d, out) == 0
+    assert not (out / "ndr_pad.json").exists() and not (out / "parent_ndrpad.def").exists()
+    assert "read_def /pdef/p.def" in (out / "witness_parent.tcl").read_text()
+
+
+def test_semicolon_on_the_last_layer_line_is_padded_not_silently_skipped(tmp_path):
+    inline = NDR_M1_M9.rsplit("\n    ;", 1)[0] + " ;"                 # '+ LAYER Pad WIDTH 40 SPACING 80 ;'
+    assert inline.endswith("SPACING 80 ;")
+    d = tmp_path / "p.def"
+    d.write_text(NDR_DEF % (1, inline))
+    pad = NW.pad_ndr(d, tmp_path / "pad.def", _tech(tmp_path))
+    assert pad and pad["blocks"] == {"CTS_NDR_0": ["M10", "M11", "M12", "M13"]}
+    new = (tmp_path / "pad.def").read_text()
+    assert new != d.read_text() and "LAYER M13 WIDTH 360" in new and "WIDTH 40 SPACING 80\n" in new and "\n    ;\nEND NONDEFAULTRULES" in new
+    assert new.count(";") == d.read_text().count(";")                 # exactly one terminator per rule, moved not duplicated
+
+
+def test_a_pad_that_was_not_made_is_refused_loudly(tmp_path):
+    d = tmp_path / "p.def"
+    d.write_text((NDR_DEF % (1, NDR_M1_M9)).replace("\n    ;", "\n      + MINCUTS V1 2"))       # block never terminated: nothing can be inserted
+    with pytest.raises(ValueError, match="refusing to read a copy that is not padded"):
+        NW.pad_ndr(d, tmp_path / "pad.def", _tech(tmp_path))
+
+
+def test_spacing_falls_back_to_pitch_minus_width_and_prefers_a_plain_spacing():
+    lef = ("LAYER Ma\n TYPE ROUTING ;\n PITCH 0.100 0.100 ;\n WIDTH 0.030 ;\nEND Ma\n"
+           "LAYER Mb\n TYPE ROUTING ;\n PITCH 0.100 0.100 ;\n WIDTH 0.030 ;\n SPACING 0.045 ;\nEND Mb\n"
+           "LAYER Vc\n TYPE CUT ;\n WIDTH 0.030 ;\nEND Vc\n"
+           "  LAYER LEF58_X STRING ;\n")
+    r = {n: (w, s) for n, w, s in NW.tech_routing_rules(lef)}
+    assert r == {"Ma": (0.03, pytest.approx(0.07)), "Mb": (0.03, 0.045)}

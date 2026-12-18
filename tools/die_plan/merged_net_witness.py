@@ -101,6 +101,7 @@ def pad_ndr(def_path, out_path, tech_text):
     w = {r[0]: r[1:] for r in rules}
     cur = None
     in_ndr = False
+    done = set()
     with open(def_path, errors="replace") as src, open(out_path, "w") as out:
         for ln in src:
             if ln.startswith("NONDEFAULTRULES"):
@@ -111,11 +112,22 @@ def pad_ndr(def_path, out_path, tech_text):
                 m = re.match(r"\s+-\s+(\S+)", ln)
                 if m:
                     cur = m.group(1)
-                elif ln.strip() == ";" and cur in todo:
+                elif cur in todo and ln.rstrip().endswith(";"):
+                    eol = "\r\n" if ln.endswith("\r\n") else "\n"
+                    alone = ln.strip() == ";"
+                    if not alone:                       # the rule's ';' sits on its last layer line: move it to its own line after the new layers
+                        out.write(ln.rstrip()[:-1].rstrip() + eol)
                     for l in todo[cur]:
-                        out.write("      + LAYER %s WIDTH %d SPACING %d\n" % (l, round(w[l][0] * dbu), round(w[l][1] * dbu)))
+                        out.write("      + LAYER %s WIDTH %d SPACING %d%s" % (l, round(w[l][0] * dbu), round(w[l][1] * dbu), eol))
+                    done.add(cur)
                     cur = None
+                    if not alone:
+                        out.write("    ;" + eol)
+                        continue
             out.write(ln)
+    if set(todo) != done:   # never report a pad that was not made
+        raise ValueError("NDR pad requested for %s but no terminating ';' was found for %s: refusing to read a copy that is not padded"
+                         % (sorted(todo), sorted(set(todo) - done)))
     return dict(blocks=todo, path=str(out_path), dbu=dbu)
 
 
