@@ -1297,9 +1297,41 @@ def test_fgs_code_globs_noise_table(line, want):
     assert F.code_globs(line + "\n") == want
 
 
+PY_HEAD = "import os, sys, glob\nfrom pathlib import Path\n"
+PY_LOADERS = {                     # every one is refused on main; round 7: a Python loader that assigns a /work literal or reads the environment
+    "listdir_var": "d = '/work/fixes'\nfor n in os.listdir(d):\n    exec(open(os.path.join(d, n)).read())\n",
+    "walk_var": "d = '/work/fixes'\nfor r, ds, fs in os.walk(d):\n    for n in fs:\n        exec(open(os.path.join(r, n)).read())\n",
+    "path_glob_var": "d = '/work/fixes'\nfor p in Path(d).glob('*'):\n    exec(p.read_text())\n",
+    "glob_join_var": "d = \"/work/fixes\"\nfor p in glob.glob(os.path.join(d, '*')):\n    exec(open(p).read())\n",
+    "rglob_path_var": "d = Path('/work/fixes')\nfor p in d.rglob('*'):\n    exec(p.read_text())\n",
+    "glob_plain_var": "d = '/work/fixes'\nfor p in glob.glob(d + '/*'):\n    exec(open(p).read())\n",
+    "join_assigned_var": "d = os.path.join('/work', 'fixes')\nfor n in os.listdir(d):\n    exec(open(os.path.join(d, n)).read())\n",
+    "env_var_no_work": "d = os.environ.get('FIXDIR')\nfor n in os.listdir(d):\n    exec(open(os.path.join(d, n)).read())\n",
+    "env_direct": "for n in os.listdir(os.environ['FIXDIR']):\n    exec(open(n).read())\n",
+    "argv_scandir": "for e in os.scandir(sys.argv[1]):\n    exec(open(e.path).read())\n",
+}
+
+
+@pytest.mark.parametrize("name", sorted(PY_LOADERS))
+def test_fgs_a_python_loader_main_refused_is_still_refused(tmp_path, name):
+    k = _chained_kit(tmp_path, "pyl_" + name, CHAIN, {
+        "chain.tcl": WRITES_TCL + "exec python3 /work/l.py\n", "l.py": PY_HEAD + PY_LOADERS[name], "fixes/reseat": FIX})
+    assert "fixes/reseat" in _names(k)
+
+
+def test_fgs_a_python_literal_assignment_is_substituted_into_later_uses_only(tmp_path):
+    lines = F._py_literals_substituted(F.code_lines("d = '/work/fixes'\nx = os.listdir(d)\ny = os.listdir(kd)\nd2 = d\n"))
+    assert lines[1] == "x = os.listdir('/work/fixes')" and lines[2] == "y = os.listdir(kd)"
+    lines = F._py_literals_substituted(F.code_lines("d = os.path.join('/work', 'fixes')\nglob.glob(d + '/*')\n"))
+    assert lines[1] == "glob.glob('/work/fixes' + '/*')"
+    # a name never assigned a /work literal stays a name (the stale kit_contract.py: `kd.glob('*')` with kd a parameter)
+    assert F._py_literals_substituted(F.code_lines("def f(kd):\n    return kd.glob('*')\n"))[1].strip() == "return kd.glob('*')"
+
+
 def test_fgs_python_listing_of_a_variable_directory_is_a_stated_limit(tmp_path):
-    """STATED LIMIT (round 5): `Path(kd).glob('*')` / `glob.glob(os.path.join(d, '*'))` with a directory held in a variable and no
-    /work on the line cannot be told from the stale tools' own listings (kit_contract.py does exactly this); it is not scanned."""
+    """STATED LIMIT (rounds 5-7, narrowed): a directory held in a variable that is NOT assigned a /work literal or an environment
+    value in the file (a parameter, `kd`, an argv slice) cannot be told from the stale tools' own listings (kit_contract.py does
+    exactly this); it is not scanned.  A /work literal assignment and an environment value ARE resolved (tests above)."""
     k = _chained_kit(tmp_path, "pylimit", CHAIN, {
         "chain.tcl": "exec python3 /work/gen.py\nsource /work/out.tcl\n",
         "gen.py": "import sys\nfrom pathlib import Path\nd = Path(sys.argv[1])\ntext = ''.join(p.read_text() for p in d.glob('*'))\nopen('/work/out.tcl', 'w').write(text)\n",

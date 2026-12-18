@@ -652,13 +652,35 @@ PATH_VAR = re.compile(r"(?<=[\w./-])(?:\$\{[A-Za-z_]\w*\}|\$::env\(\w+\)|\$[A-Za
 FILE_JOIN = re.compile(r"\[file join ([^\]]+)\]")
 
 
+PY_LITERAL_ASSIGN = re.compile(r"""^\s*(\w+)\s*=\s*(?:Path\(|os\.path\.join\()?\s*['"](/work[^'"]*)['"]((?:\s*,\s*['"][^'"]*['"])*)\s*\)?\s*$""")
+
+
+def _py_literals_substituted(lines):
+    """PR #106 round 7: the Python spelling of `set d /work/fixes` / `d=/work/fixes`.  `d = '/work/fixes'` (also Path('/work/..'),
+    os.path.join('/work', 'fixes')) is substituted into every LATER use of `d` in the file, so `os.listdir(d)`, `os.walk(d)`,
+    `Path(d).glob('*')`, `glob.glob(os.path.join(d, '*'))`, `d.rglob('*')`, `glob.glob(d + '/*')` read as the /work directory they
+    list.  A name that is never assigned a /work literal (a parameter, kd) stays a name: the stale tools' own listings stay quiet."""
+    known, out = {}, []
+    for ln in lines:
+        m = PY_LITERAL_ASSIGN.match(ln)
+        if m:
+            parts = [m.group(2).rstrip("/")] + [a.strip("/") for a in re.findall(r"""['"]([^'"]*)['"]""", m.group(3) or "")]
+            known[m.group(1)] = "'%s'" % "/".join(p for p in parts if p)
+            out.append(ln)
+            continue
+        for v, lit in known.items():
+            ln = re.sub(r"(?<![\w.$'\"/])%s\b(?!\s*=[^=])" % re.escape(v), lit, ln)
+        out.append(ln)
+    return out
+
+
 def _expanded_lines(text):
     """the code lines of `text` with variables resolved as far as the file itself says: `set d /work/fixes` / `d=/work/fixes`
     (a literal, whole-line assignment) is substituted; any other variable reference becomes `*` (it may be anything), and
     `[file join a b]` becomes `a/b`.  So `glob $d/*` is `glob /work/fixes/*` when the file sets d, and `glob */*` when it does
     not; `source /work/fixes/${n}_fix` is `/work/fixes/*_fix`.  (PR #106 re-review: a directory or a file name held in a variable
     named nothing, and the kit launched.)  A name a Python line builds (os.path.join, f-string) is not a `$var`: reads_unnamed() admits every text file for it."""
-    known, lines = {}, code_lines(text)
+    known, lines = {}, _py_literals_substituted(code_lines(text))
     for ln in lines:
         m = VAR_ASSIGN.match(ln)
         if m:
@@ -721,31 +743,32 @@ FOR_STAR = re.compile(r"\bfor\s+\w+\s+in\s+(?:[^;]*\s)?\*(?=\s|;|$)")
 PY_LISTER = re.compile(r"\blistdir\b|\biterdir\b|\bscandir\b|\bglob\b|\brglob\b|\bwalk\b|\bfind\b|\bls\b")
 PY_READER = re.compile(r"\bopen\(|\bread_text\b|\bread_bytes\b|" + PY_LISTER.pattern)   # a word that lists or reads: a bare `Path(x) / y` or a prefix strip does neither
 ENV_ASSIGN = re.compile(r"^\s*(\w+)\s*=.*(?:\benviron\b|\bgetenv\b)")
+ENV_WORD = re.compile(r"\benviron\b|\bgetenv\b|\bsys\.argv\b")
 PY_COMPUTED = re.compile(r"""\bf['"]|os\.path\.join|\bjoinpath\b|\.format\(|['"]\s*%\s|['"]\s*\+|\+\s*['"]|\bPath\([^)]*\)\s*/""")
 
 
 CD_LINE = re.compile(r"\b(?:cd|pushd)\s+\S")
 
 
-def reads_unnamed(text):
+def reads_unnamed(text, env_only=False):
     """-> the first CODE line of `text` that reads files by a name or pattern this scope rule cannot resolve (see above), else ''.
     Narrow on purpose (PR #106 round 4: 11 of 18 real kits were falsely refused when any computed path counted): `for f in *`
     counts after a `cd` / `pushd` (or when the line itself names /work), and a Python computed path counts only on a line that
     names /work -- the kit's own directory is the thing an unnamed read can hand over."""
     cd_seen, env_vars = False, set()
-    for ln in code_lines(text):
+    for ln in _py_literals_substituted(code_lines(text)):
         m = ENV_ASSIGN.match(ln)
         if m:
             env_vars.add(m.group(1))
         if CD_LINE.search(ln):
             cd_seen = True
-        if FOR_STAR.search(ln) and (cd_seen or "/work" in ln):
+        if not env_only and FOR_STAR.search(ln) and (cd_seen or "/work" in ln):
             return ln.strip()
-        if "/work" in ln and PY_READER.search(ln) and PY_COMPUTED.search(ln):
+        if not env_only and "/work" in ln and PY_READER.search(ln) and PY_COMPUTED.search(ln):
             return ln.strip()
         # a directory taken from the environment is as unnamed as a computed one: it may be the kit's own
         for call in re.findall(r"\b(?:listdir|scandir|iterdir|glob|rglob|walk)\(([^)]*)\)?", ln):
-            if re.search(r"\benviron\b|\bgetenv\b", call) or any(re.search(r"\b%s\b" % re.escape(v), call) for v in env_vars):
+            if ENV_WORD.search(call) or any(re.search(r"\b%s\b" % re.escape(v), call) for v in env_vars):
                 return ln.strip()
     return ""
 
@@ -782,9 +805,12 @@ def _own_names(path, text):
 def unnamed_read_trigger(path, text):
     """the line that makes this REACHED file a loader of unnamed files, or ''.  Needs a /work or writer context (the kit's own
     scripts name /work; a stdlib helper that only joins paths does not) and a file that is not a shipped tool unchanged."""
-    if "/work" not in text and not any(makes_code(path, ln) for ln in code_lines(text)):
-        return ""
     if shipped_identical(path):
+        return ""
+    env = reads_unnamed(text, env_only=True)        # a lister fed from the environment / argv is no stdlib helper: no /work gate
+    if env:
+        return env
+    if "/work" not in text and not any(makes_code(path, ln) for ln in code_lines(text)):
         return ""
     return reads_unnamed(text)
 
