@@ -83915,3 +83915,4 @@ Scratch dir removed after this post. Earlier rounds follow unchanged.
 ----------------------------------------------------------------
 - OPS-LANE 14:09 PST trend: intel3 scratch2 171952 MB.
 - OPS-LANE 14:09 PST trend: epyc10 scratch2 159558 MB (floor 50 GB), epyc14 scratch2 2474435 MB (floor 150 GB).
+- 2026-12-18 14:10 PST FLEET epyc8 disk 14:10 PST: 100% used, 55 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
