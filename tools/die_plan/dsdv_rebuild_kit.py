@@ -2,6 +2,7 @@
 """dsdv_rebuild_kit.py -- rebuild an old-stack dsdv kit into a current kit: stack13 + exact pads (0.005 um) + narrow RTL defines.
 
   dsdv_rebuild_kit.py SRC_KIT OUT_KIT --plan PLAN.json [--type T] [--max-layer M9] [--narrow] [--keep-run]
+  (views: [--keep-source-views] [--allow-view-design-change] [--view-root DIR])
   (also: [--driver run_kit.sh] [--rt RT])  the flow driver run_kit.sh beside OUT_KIT is installed and must be stage-1 safe (step 5)
   dsdv_rebuild_kit.py check KIT [--keep-run]          the result checks only (exit 1 = fail; a kit still carrying stale state fails)
 
@@ -14,6 +15,11 @@ What it does (the steps S81-DSDV-REVIVE did by hand for iq_C, 12-10):
     synthesised netlist (1_2_yosys.*) so the flow re-synthesises
   3b strips run-time state the source carried (resume.json, .resume_from, .kit_resume_inputs.json, .kwrs_done.*, .ot-job-*.json, FAIL_*, armed lec_async.* flags, lec/,
     lec_run.log, the old manifest), one "DSDV_REBUILD STRIP" line each; check() refuses a kit that still has any of them
+  1b macro views (COORD 12-18): every /work/macros/<file> the kit config lists is re-staged from the plan (gen_phys.type_macros + cores.resolve,
+    gen_phys's staging names).  Manifest macro_views.files[]: source_sha256, resolved_sha256, resolved_path, changed.  Refused (exit 2, nothing
+    written): a listed file the plan does not resolve, a resolved file missing / unreadable, a LEF whose SIZE / MACRO / pin-name set differs
+    (--allow-view-design-change takes it), a master whose staged LEF gen_phys rewrites in place.  --keep-source-views keeps the old macros/
+    and records mode keep_source_views.  Same SIZE + pin set = an allowed swap; the pin-rect deltas are logged.
   4 writes OUT_KIT/dsdv_rebuild_manifest.json (source kit, plan sha, every file changed / added / removed vs SRC_KIT with sha256) and runs check()
   5 flow driver: <dir>/gen/run_kit.sh beside the kit.  --driver PATH, else one already beside OUT_KIT, else <rt>/tools/die_plan/run_kit.sh (--rt / env
     OT_TOOLSTALE_RT) is installed beside OUT_KIT.  A driver is stage-1 safe when it has the OT_S1 token or never runs hold_gate.tcl (spelling-independent); a sibling / --driver that is not is refused ("DSDV_REBUILD REFUSE driver", non-zero).  A pre-12-06 driver ran the post-CTS
@@ -199,13 +205,219 @@ def tree_shas(root):
     return {str(p.relative_to(root)): sha(p) for p in sorted(root.rglob("*")) if p.is_file() and "__pycache__" not in p.parts}
 
 
-def rebuild(src, out, plan, tn=None, max_layer="M9", narrow=False, keep_run=False, driver=None, rt=None):
+# ---- step 1b: macro views from the plan (COORD 12-18) ----------------------------------------------------------------------------------
+# S81-DSDV-PREFLOOR 12-18: the vl3s source kits (built 11-12) carry ot_s81sl_xrt1.lef 88d1ce73 (no 11-30 pin line-end fix); the plan names
+# view_eol_views_1130 (c1f0a4ab).  copy_kit kept the source macros/ verbatim, so 43 rebuilt kits inherited the old view and one routed arm
+# stalled in DRT on 5,379 Lef58EolKeepOut markers at those edge pins.  Every /work/macros/<file> the kit config lists is now re-staged from the
+# plan through the kit generator's own resolver (gen_phys.type_macros + cores.resolve, its staging names: <lef>, <lef>.gds[.gz -> .gds],
+# <lef>.gds.json, <lib> and its _tt/_typ/_ff siblings).
+MACRO_TOK = re.compile(r"/work/macros/([^\s\\'\")]+)")
+LIB_CORNER = re.compile(r"^(.*)_(tt|typ|ff|ss)(\.lib(?:\.gz)?)$")          # gen_phys macro staging: the per-corner sibling rule
+CFG7_MASTER = "ot_s81_cfg7_seq_bfp"                                         # view_lef.repair_cfg7_clock_port + clock_pin_access NET1454 OBS
+
+
+def refuse_views(lines):
+    for ln in lines:
+        print("DSDV_REBUILD REFUSE view %s" % ln, file=sys.stderr)
+    raise SystemExit(2)
+
+
+def kit_macro_files(kit):
+    """-> sorted names of the macros/ files the kit config lists (/work/macros/<name>), plus <x>.gds.json beside a listed <x>.gds"""
+    cfg = Path(kit, "config.mk")
+    names = set(MACRO_TOK.findall(cfg.read_text())) if cfg.is_file() else set()
+    names |= {n[:-4] + ".gds.json" for n in names if n.endswith(".gds") and Path(kit, "macros", n[:-4] + ".gds.json").is_file()}
+    return sorted(names)
+
+
+def load_plan(plan):
+    import schema
+    return schema.Plan(schema.load(plan), Path(plan))
+
+
+def plan_view_files(P, tn, root=None):
+    """-> ({kit file name: dict(master, kind, path, gz)}, base) for type tn, resolved exactly as the kit generator stages them.  Two plan
+    sources for one kit file name with different bytes are refused (one staged file per name)."""
+    import gen_phys as G
+    base = Path(root).absolute() if root else G.view_root()
+    out, clash = {}, []
+
+    def add(name, master, kind, path, gz=False):
+        row = dict(master=master, kind=kind, path=path, gz=gz)
+        old = out.setdefault(name, row)
+        if old is not row and Path(old["path"]) != Path(path) and not (old["path"].is_file() and path.is_file() and sha(old["path"]) == sha(path)):
+            clash.append("%s: the plan resolves it to both %s and %s" % (name, old["path"], path))
+    for _inst, mod, lef, lib, *_r in G.type_macros(P, tn, base):
+        if lef:
+            f = G._CR.resolve(lef, base)
+            add(f.name, mod, "lef", f)
+            if f.with_suffix(".gds").is_file():
+                add(f.with_suffix(".gds").name, mod, "gds", f.with_suffix(".gds"))
+            elif f.with_suffix(".gds.gz").is_file():
+                add(f.with_suffix(".gds").name, mod, "gds", f.with_suffix(".gds.gz"), gz=True)
+            if f.with_suffix(".gds.json").is_file():
+                add(f.with_suffix(".gds.json").name, mod, "gds.json", f.with_suffix(".gds.json"))
+        if lib:
+            f = G._CR.resolve(lib, base)
+            add(f.name, mod, "lib", f)
+            m = LIB_CORNER.match(f.name)
+            for corner in ("tt", "typ", "ff") if m else ():
+                s = f.with_name("%s_%s%s" % (m[1], corner, m[3]))
+                if s.is_file() and s != f:
+                    add(s.name, mod, "lib", s)
+    if clash:
+        refuse_views(clash)
+    return out, base
+
+
+def transformed_masters(P, tn):
+    """{master: reason} whose staged LEF gen_phys rewrites in place after copying the plan view (a raw plan view would drop that rewrite)"""
+    t = P.types[tn]
+    r = {}
+    for c in (t.get("hard_cores") or []) + (t.get("contents") or []):
+        if c.get("clock_entry_access"):
+            r[c.get("physical_master") or c.get("module")] = "hard_cores[].clock_entry_access"
+    if t.get("core_cut_keepout"):
+        for c in t.get("hard_cores") or []:
+            r.setdefault(c.get("physical_master") or c.get("module"), "core_cut_keepout")
+    for m in (t.get("clock_pin_reconcile") or {}):
+        r.setdefault(m, "clock_pin_reconcile")
+    r.setdefault(CFG7_MASTER, "cfg7 clock port repair / NET1454 OBS")
+    return r
+
+
+def stream_sha(path, gz=False):
+    import gzip
+    h = hashlib.sha256()
+    with (gzip.open if gz else open)(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 22), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def lef_shape(text):
+    """-> (macro, size, {pin: rect set or None}) of the first MACRO in a LEF (rects None when view_sources.parse_lef cannot read it)"""
+    import view_sources as VS
+    m = re.search(r"(?m)^\s*MACRO\s+(\S+)", text)
+    if not m:
+        return None, None, {}
+    master = m.group(1)
+    p = VS.parse_lef(text, master)
+    if p is not None:
+        return master, tuple(p[0]), {k: frozenset(v) for k, v in p[2].items()}
+    body = text[m.end():]
+    s = re.search(r"(?m)^\s*SIZE\s+(\S+)\s+BY\s+(\S+)", body)
+    return master, (float(s.group(1)), float(s.group(2))) if s else None, {k: None for k in re.findall(r"(?m)^\s*PIN\s+(\S+)", body)}
+
+
+def lef_compare(old_text, new_text):
+    """-> dict(design_change, reasons, pins_rects_changed, sample): SIZE, MACRO name or pin-name set differ = a design change"""
+    om, osz, op = lef_shape(old_text)
+    nm, nsz, np_ = lef_shape(new_text)
+    why = []
+    if om != nm:
+        why.append("MACRO %s -> %s" % (om, nm))
+    if osz != nsz:
+        why.append("SIZE %s -> %s" % (osz, nsz))
+    if set(op) != set(np_):
+        gone, new = sorted(set(op) - set(np_)), sorted(set(np_) - set(op))
+        why.append("pin set: %d removed %s, %d added %s" % (len(gone), gone[:5], len(new), new[:5]))
+    both = sorted(set(op) & set(np_))
+    moved = [k for k in both if op[k] is not None and np_[k] is not None and op[k] != np_[k]]
+    return dict(design_change=bool(why), reasons=why, pins=len(np_), pins_rects_changed=len(moved),
+                rects_known=all(op[k] is not None and np_[k] is not None for k in both),
+                sample=[dict(pin=k, rects_source=len(op[k]), rects_plan=len(np_[k])) for k in moved[:10]])
+
+
+def resolve_views(src, plan, tn, root=None, keep_source_views=False, allow_view_change=False):
+    """-> views record for the manifest; refuses (exit 2, nothing written) when a kit-listed macro file is not resolved by the plan, its resolved
+    file is missing / unreadable, its LEF is a design change (SIZE / MACRO / pin-name set) without allow_view_change, or gen_phys rewrites the
+    master's staged LEF in place.  keep_source_views: the source kit's macros/ are kept as they are and the record says so."""
+    src = Path(src)
+    names = kit_macro_files(src)
+    rec = dict(mode="keep_source_views" if keep_source_views else "plan", allow_view_design_change=allow_view_change, files=[])
+    if keep_source_views:
+        rec["files"] = [dict(name=n, source_sha256=sha(src / "macros" / n) if (src / "macros" / n).is_file() else None, changed=False) for n in names]
+        print("DSDV_REBUILD VIEWS kept from the source kit (--keep-source-views): %d macro files NOT re-staged from the plan" % len(names), file=sys.stderr)
+        return rec
+    if not names:
+        return rec
+    try:
+        P = load_plan(plan)
+        pv, base = plan_view_files(P, tn, root)
+        xform = transformed_masters(P, tn)
+    except SystemExit:
+        raise
+    except Exception as e:                         # the generator's own refusals (STALE-CORE-VIEW, a lef without origin_um, ...)
+        refuse_views(["plan %s type %s: macro views not resolved (%s: %s)" % (plan, tn, type(e).__name__, e)])
+    rec["view_root"] = str(base)
+    bad = []
+    for n in names:
+        sf = src / "macros" / n
+        row = dict(name=n, source_sha256=sha(sf) if sf.is_file() else None)
+        v = pv.get(n)
+        if v is None:
+            bad.append("%s: listed by the kit config, not resolved by plan type %s (masters %s)" % (n, tn, sorted({x["master"] for x in pv.values()})))
+            continue
+        row.update(master=v["master"], kind=v["kind"], resolved_path=str(v["path"]))
+        try:
+            row["resolved_sha256"] = stream_sha(v["path"], v["gz"])
+        except OSError as e:
+            bad.append("%s: plan view %s missing or unreadable (%s)" % (n, v["path"], e))
+            continue
+        row["changed"] = row["resolved_sha256"] != row["source_sha256"]
+        if row["changed"] and v["kind"] == "lef":
+            if v["master"] in xform:
+                bad.append("%s: gen_phys rewrites the staged LEF of %s in place (%s); the raw plan view would drop that: regenerate the kit or "
+                           "--keep-source-views" % (n, v["master"], xform[v["master"]]))
+                continue
+            if row["source_sha256"] is not None:
+                c = lef_compare(sf.read_text(errors="replace"), Path(v["path"]).read_text(errors="replace"))
+                row["lef_compare"] = c
+                if c["design_change"] and not allow_view_change:
+                    bad.append("%s: plan view %s is a design change vs the source kit (%s); --allow-view-design-change to take it"
+                               % (n, v["path"], "; ".join(c["reasons"])))
+                    continue
+        rec["files"].append(row)
+    if bad:
+        refuse_views(bad)
+    return rec
+
+
+def apply_views(out, rec):
+    """write every changed plan view into OUT/macros (gz views decompressed, as gen_phys stages them); one DSDV_REBUILD VIEW line each"""
+    import gzip
+    for row in rec["files"]:
+        if not row.get("changed") or rec["mode"] != "plan":
+            continue
+        dst = Path(out) / "macros" / row["name"]
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dst.with_name(dst.name + ".dsdv_tmp")
+        with (gzip.open if row["resolved_path"].endswith(".gz") else open)(row["resolved_path"], "rb") as fi, open(tmp, "wb") as fo:
+            shutil.copyfileobj(fi, fo)
+        if sha(tmp) != row["resolved_sha256"]:
+            tmp.unlink()
+            refuse_views(["%s: %s changed while staging" % (row["name"], row["resolved_path"])])
+        os.replace(tmp, dst)
+        c = row.get("lef_compare") or {}
+        print("DSDV_REBUILD VIEW %s %s -> %s (%s)%s" % (row["name"], (row["source_sha256"] or "absent")[:12], row["resolved_sha256"][:12], row["resolved_path"],
+              "; %d of %d pins differ in rects%s" % (c["pins_rects_changed"], c["pins"], "" if c["rects_known"] else " (some pins unparsed)") if c else ""),
+              file=sys.stderr)
+    return rec
+
+
+def rebuild(src, out, plan, tn=None, max_layer="M9", narrow=False, keep_run=False, driver=None, rt=None, keep_source_views=False,
+            allow_view_change=False, view_root=None):
     src, out = Path(src).resolve(), Path(out).resolve()
     new, srcdrv = pick_driver(src, out, driver, rt)
     tn = tn or src.name
+    if out.exists():
+        raise SystemExit("dsdv_rebuild_kit: refusing an existing %s" % out)
+    views = resolve_views(src, plan, tn, view_root, keep_source_views, allow_view_change)
     before = tree_shas(src)
     stripped = []
     ncopied = copy_kit(src, out, keep_run, stripped)
+    apply_views(out, views)
     if new:
         install_driver(new, out)
     if srcdrv and not srcdrv["stage1_ok"] and new:
@@ -221,7 +433,7 @@ def rebuild(src, out, plan, tn=None, max_layer="M9", narrow=False, keep_run=Fals
     man = dict(schema="dsdv_rebuild_kit.v1", source_kit=str(src), out_kit=str(out), type=tn, plan=str(plan), plan_sha256=sha(plan),
                max_routing_layer=max_layer, copied_files=ncopied, plan_taps=len(taps), stack13=dict(clock_taps=rec["clock_taps"], reset_pin_pads=rec["reset_pin_pads"]),
                narrow_requested=narrow, narrow_defines_added=narrow_changed, verilog_defines=defines,
-               driver=dict(installed=new, source=srcdrv), stripped_stale=stripped, changed=changed, added=added, removed_outside_run=removed, run_tree="kept" if keep_run else "synthesis outputs only", check=chk)
+               driver=dict(installed=new, source=srcdrv), macro_views=views, stripped_stale=stripped, changed=changed, added=added, removed_outside_run=removed, run_tree="kept" if keep_run else "synthesis outputs only", check=chk)
     (out / "dsdv_rebuild_manifest.json").write_text(json.dumps(man, indent=1) + "\n")
     return ok, man
 
@@ -242,8 +454,12 @@ def main(argv=None):
     ap.add_argument("--keep-run", action="store_true")
     ap.add_argument("--driver")
     ap.add_argument("--rt")
+    ap.add_argument("--keep-source-views", action="store_true", help="keep the source kit's macros/ (reproduce an old arm); recorded in the manifest")
+    ap.add_argument("--allow-view-design-change", action="store_true", help="take a plan view whose SIZE / MACRO / pin-name set differs from the source kit's")
+    ap.add_argument("--view-root", help="repository root of the plan's relative view paths (default: gen_phys.view_root(): $OT_REPO_ROOT, else this checkout)")
     n = ap.parse_args(a)
-    ok, man = rebuild(n.src, n.out, n.plan, n.type, n.max_layer, n.narrow, n.keep_run, n.driver, n.rt)
+    ok, man = rebuild(n.src, n.out, n.plan, n.type, n.max_layer, n.narrow, n.keep_run, n.driver, n.rt, n.keep_source_views, n.allow_view_design_change,
+                      n.view_root)
     c = man["check"]
     print("DSDV_REBUILD %s %s: changed %d added %d; stack13 block %s lef %s; pad hooks %s clock pins %s without hook %s" % (
         "PASS" if ok else "FAIL", n.out, len(man["changed"]), len(man["added"]), c["config_has_stack13_block"], c["stack13_lef"],

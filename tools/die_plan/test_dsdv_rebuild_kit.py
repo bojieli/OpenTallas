@@ -221,3 +221,130 @@ def test_rt_driver_is_used_when_present_and_missing_is_not_an_error(tmp_path, mo
     (rt / "tools/die_plan/run_kit.sh").write_text(NEW_DRV)
     ok, man = D.rebuild(src, gen / "kit2", plan, "dp_x")
     assert ok and (gen / "run_kit.sh").read_text() == NEW_DRV and man["driver"]["installed"]["stage1_ok"]
+
+
+# ---- macro views from the plan (COORD 12-18; S81-DSDV-PREFLOOR: vl3s kits carried xrt1.lef 88d1ce73, the plan names view_eol_views_1130 c1f0a4ab) ----
+# The plan is a real partition type run through the real resolver (gen_phys.type_macros + cores.resolve); only the plan loader is replaced.
+import types as _types  # noqa: E402
+
+
+def lef_text(pins, size=(20.0, 10.0), master="ot_m", y1=1.2):
+    body = "".join("  PIN %s\n    PORT\n      LAYER M5 ;\n        RECT %.3f 1.0 %.3f %.3f ;\n    END\n  END %s\n" % (p, i * 1.0, i * 1.0 + 0.1, y1, p)
+                   for i, p in enumerate(pins))
+    return "VERSION 5.8 ;\nMACRO %s\n  CLASS BLOCK ;\n  ORIGIN 0 0 ;\n  SIZE %g BY %g ;\n%s  OBS\n    LAYER M1 ;\n      RECT 0 0 1 1 ;\n  END\nEND %s\nEND LIBRARY\n" % (
+        master, size[0], size[1], body, master)
+
+
+MPINS = ["a", "b", "clk"]
+OLD_LEF = lef_text(MPINS)                       # the stale view the source kit carries
+NEW_LEF = lef_text(MPINS, y1=1.4)               # the plan view: same SIZE, same pins, pin rects changed (the line-end fix shape)
+MACRO_CFG = "export ADDITIONAL_LEFS = /work/macros/ot_m.lef\nexport ADDITIONAL_LIBS = /work/macros/ot_m_tt.lib\nexport BC_LIB_FILES = /work/macros/ot_m_ff.lib\n"
+
+
+def view_setup(tmp_path, monkeypatch, plan_lef=NEW_LEF, plan_lef_rel="views/eol_1130/ot_m.lef", extra_type=None):
+    src = old_kit(tmp_path / "a", PINS)
+    (src / "config.mk").write_text((src / "config.mk").read_text() + MACRO_CFG)
+    (src / "macros").mkdir()
+    (src / "macros/ot_m.lef").write_text(OLD_LEF)
+    (src / "macros/ot_m_tt.lib").write_text("library(old_tt) {}\n")
+    (src / "macros/ot_m_ff.lib").write_text("library(old_ff) {}\n")
+    root = tmp_path / "repo"
+    (root / "views/signed_1104").mkdir(parents=True)
+    (root / "views/signed_1104/ot_m_tt.lib").write_text("library(old_tt) {}\n")          # TT unchanged
+    (root / "views/signed_1104/ot_m_ff.lib").write_text("library(regen_ff) {}\n")        # FF regenerated (FF-LIB-REGEN 11-24 class)
+    if plan_lef is not None:
+        (root / plan_lef_rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / plan_lef_rel).write_text(plan_lef)
+    t = dict(hard_cores=[dict(inst="u_m", module="ot_m", lef=plan_lef_rel, lib="views/signed_1104/ot_m_tt.lib", origin_um=[1.0, 1.0])], **(extra_type or {}))
+    monkeypatch.setattr(D, "load_plan", lambda plan: _types.SimpleNamespace(types={"dp_x": t}))
+    monkeypatch.setattr(S, "plan_taps", lambda plan, tn: TAPS)
+    monkeypatch.delenv("OT_SIGNED_VIEW_SHA", raising=False)
+    plan = tmp_path / "plan.json"
+    plan.write_text("{}")
+    out = tmp_path / "o" / "kit"
+    out.parent.mkdir()
+    return src, plan, out, root
+
+
+def sha_t(t):
+    return hashlib.sha256(t.encode()).hexdigest()
+
+
+def refused(capsys, fn):
+    try:
+        fn()
+    except SystemExit as e:
+        assert e.code not in (0, None)
+        return capsys.readouterr().err
+    assert False, "not refused"
+
+
+def test_stale_source_view_is_replaced_by_the_plan_view_and_recorded(tmp_path, monkeypatch, capsys):
+    src, plan, out, root = view_setup(tmp_path, monkeypatch)
+    ok, man = D.rebuild(src, out, plan, "dp_x", view_root=root)
+    err = capsys.readouterr().err
+    assert ok, man["check"]
+    assert (out / "macros/ot_m.lef").read_text() == NEW_LEF and (src / "macros/ot_m.lef").read_text() == OLD_LEF      # source untouched
+    assert (out / "macros/ot_m_ff.lib").read_text() == "library(regen_ff) {}\n"
+    v = {r["name"]: r for r in man["macro_views"]["files"]}
+    assert man["macro_views"]["mode"] == "plan" and sorted(v) == ["ot_m.lef", "ot_m_ff.lib", "ot_m_tt.lib"]
+    lef = v["ot_m.lef"]
+    assert lef["source_sha256"] == sha_t(OLD_LEF) and lef["resolved_sha256"] == sha_t(NEW_LEF) and lef["changed"] is True
+    assert lef["resolved_path"] == str(root / "views/eol_1130/ot_m.lef") and lef["master"] == "ot_m"
+    assert lef["lef_compare"]["design_change"] is False and lef["lef_compare"]["pins_rects_changed"] == 3
+    assert v["ot_m_tt.lib"]["changed"] is False and v["ot_m_ff.lib"]["changed"] is True
+    assert "macros/ot_m.lef" in man["changed"] and "macros/ot_m_ff.lib" in man["changed"] and "macros/ot_m_tt.lib" not in man["changed"]
+    assert "DSDV_REBUILD VIEW ot_m.lef %s -> %s" % (sha_t(OLD_LEF)[:12], sha_t(NEW_LEF)[:12]) in err and "3 of 3 pins differ in rects" in err
+
+
+def test_a_kit_macro_the_plan_does_not_resolve_is_refused(tmp_path, monkeypatch, capsys):
+    src, plan, out, root = view_setup(tmp_path, monkeypatch)
+    (src / "config.mk").write_text((src / "config.mk").read_text() + "export ADDITIONAL_LEFS += /work/macros/ot_orphan.lef\n")
+    (src / "macros/ot_orphan.lef").write_text(lef_text(["x"], master="ot_orphan"))
+    err = refused(capsys, lambda: D.rebuild(src, out, plan, "dp_x", view_root=root))
+    assert "DSDV_REBUILD REFUSE view ot_orphan.lef: listed by the kit config, not resolved by plan type dp_x" in err and not out.exists()
+
+
+def test_a_missing_resolved_view_is_refused_never_the_stale_copy_kept(tmp_path, monkeypatch, capsys):
+    src, plan, out, root = view_setup(tmp_path, monkeypatch, plan_lef=None)            # the plan names a LEF the view root does not carry
+    err = refused(capsys, lambda: D.rebuild(src, out, plan, "dp_x", view_root=root))
+    assert "DSDV_REBUILD REFUSE view ot_m.lef: plan view %s missing or unreadable" % (root / "views/eol_1130/ot_m.lef") in err and not out.exists()
+
+
+def test_size_or_pin_set_change_is_refused_without_the_flag(tmp_path, monkeypatch, capsys):
+    cases = ((lef_text(MPINS, size=(21.6, 10.0)), "SIZE (20.0, 10.0) -> (21.6, 10.0)"), (lef_text(MPINS + ["d"]), "pin set: 0 removed [], 1 added ['d']"),
+             (lef_text(MPINS[:2]), "pin set: 1 removed ['clk'], 0 added []"))
+    for i, (plan_lef, why) in enumerate(cases):
+        sub = tmp_path / ("c%d" % i)
+        src, plan, out, root = view_setup(sub, monkeypatch, plan_lef=plan_lef)
+        err = refused(capsys, lambda: D.rebuild(src, out, plan, "dp_x", view_root=root))
+        assert "DSDV_REBUILD REFUSE view ot_m.lef: plan view" in err and why in err and "--allow-view-design-change" in err and not out.exists(), why
+        ok, man = D.rebuild(src, out, plan, "dp_x", view_root=root, allow_view_change=True)
+        row = {r["name"]: r for r in man["macro_views"]["files"]}["ot_m.lef"]
+        assert ok and (out / "macros/ot_m.lef").read_text() == plan_lef and row["lef_compare"]["design_change"] and man["macro_views"]["allow_view_design_change"]
+
+
+def test_keep_source_views_keeps_the_old_view_and_says_so(tmp_path, monkeypatch, capsys):
+    src, plan, out, root = view_setup(tmp_path, monkeypatch, plan_lef=None)            # even an unresolvable plan: nothing is resolved
+    ok, man = D.rebuild(src, out, plan, "dp_x", view_root=root, keep_source_views=True)
+    err = capsys.readouterr().err
+    assert ok and (out / "macros/ot_m.lef").read_text() == OLD_LEF and (out / "macros/ot_m_ff.lib").read_text() == "library(old_ff) {}\n"
+    mv = man["macro_views"]
+    assert mv["mode"] == "keep_source_views" and all(r["changed"] is False for r in mv["files"]) and len(mv["files"]) == 3
+    assert {r["name"]: r["source_sha256"] for r in mv["files"]}["ot_m.lef"] == sha_t(OLD_LEF)
+    assert "--keep-source-views" in err and not any(k.startswith("macros/") for k in man["changed"])
+    assert json.loads((out / "dsdv_rebuild_manifest.json").read_text())["macro_views"]["mode"] == "keep_source_views"
+
+
+def test_a_master_gen_phys_rewrites_in_place_is_refused(tmp_path, monkeypatch, capsys):
+    src, plan, out, root = view_setup(tmp_path, monkeypatch, extra_type=dict(core_cut_keepout=True))
+    err = refused(capsys, lambda: D.rebuild(src, out, plan, "dp_x", view_root=root))
+    assert "DSDV_REBUILD REFUSE view ot_m.lef: gen_phys rewrites the staged LEF of ot_m in place (core_cut_keepout)" in err and not out.exists()
+
+
+def test_kit_macro_files_reads_every_config_list(tmp_path):
+    k = tmp_path / "k"
+    (k / "macros").mkdir(parents=True)
+    (k / "config.mk").write_text(MACRO_CFG + "export ADDITIONAL_GDS = /work/macros/ot_m.gds \\\n  /work/macros/ot_n.gds\n")
+    (k / "macros/ot_m.gds.json").write_text("{}")
+    assert D.kit_macro_files(k) == ["ot_m.gds", "ot_m.gds.json", "ot_m.lef", "ot_m_ff.lib", "ot_m_tt.lib", "ot_n.gds"]
