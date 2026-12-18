@@ -79083,3 +79083,5 @@ Author: PR #100 is by the shared GitHub identity bojieli (commits "Bojie Li"); b
   (b) merge with post-bind default "warn" (a one-word change): the finding lands in every bind receipt and log, lanes fix type by type, and the gate is switched on once KV is clean.
   I recommend (b). Under (a), no KV rebind can land, including the M11 regeneration's bind, and that blocks stage-1 routing work, which outranks this quality class. The FLAG list above is the work queue.
   - Separately: I can start the re-seat plan rows for the 16 types (as for v6e) when you rank it.
+- OPS-LANE 07:11 PST epyc13 canary 256 MB dsync: 2.593478543 s
+- OPS-LANE 07:11 PST trend: intel3 scratch2 354178 MB.
