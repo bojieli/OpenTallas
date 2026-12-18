@@ -78174,3 +78174,5 @@ blanket abstracts on the other macros.  COORD 12-18 (a).
   (their GRT is running; a swap needs a stop).
 - PR #248 (dsdv_rebuild_kit.py takes macro views from the plan's resolved source, refuses unresolvable/missing/design-changing
   views, --keep-source-views opt-out): open, not merged, head 7dc5b4ab7fec; awaiting COORD's independent review.
+- 2026-12-18 06:20 PST FLEET epyc8 disk 06:20 PST: 98% used, 150 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-18 06:20 PST FLEET epyc14 scratch2 free 102 GB (< 150): fleet floor alarm
