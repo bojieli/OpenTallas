@@ -77690,3 +77690,5 @@ S81-DSDV-PREFLOOR/{nativeRF11217_nh, nativeRF1Cold1217_nh, parallelLeaf1217_nh, 
 of mine -- their builders should swap to c1f0a4ab before routing.
 - 2026-12-18 06:00 PST FLEET epyc8 disk 06:00 PST: 99% used, 115 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-18 06:00 PST FLEET epyc14 scratch2 free 80 GB (< 150): fleet floor alarm
+- 2026-12-18 06:00 PST RENDER [SMELL-WATCH -> KV-INT-R3, KV-HUBC, COORD; cc KV-INT-R3] 1 checkpoint render(s) started: kv3_hub_C PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-HUBC/kv3_hub_C_1216033817/gen/kv3_hub_C/vis_review/place-gp-1218-0600PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+  [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
