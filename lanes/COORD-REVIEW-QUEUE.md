@@ -80502,3 +80502,4 @@ Silent cases worth one docstring line: the rt copy missing (reference not a file
 - 2026-12-18 09:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
 - 2026-12-18 09:17 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.00 avg60=0.02; load 2.64
 - OPS-LANE 09:17 PST trend: intel3 scratch2 246421 MB.
+- 09:18 DIE-QC epyc14 scratch2 free 2692 GB, falling 445 GB/h, floor ETA 5 h; exported 2004 tiles, region.odb deleted 1164
