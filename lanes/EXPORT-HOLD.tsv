@@ -15,5 +15,4 @@ signed-db:ce672dce7213	COORD 12-12 sta_cland_w515_s_s10: same
 42fb1f741e81af1a	OPS2 12-13 (COORD): export id of the retracted ot_s81sl_leaf__t3 eco_t3le record (db 639d24fc6815fcd3), stretched outline; never export
 86a94636010cefeacebd22410122ecb0bb3d0db39099bbb5e11155e6abec1931	KV-PV-STRAP 12-18 (COORD): kv3_pv_v2e 96 nm re-trim t96 record (odb bd8f632c), not gated/dry-run yet: no export by any path until its gate + count-audit batch dry run pass
 51517348e46ea0162c9a956fabdf36591124017922b7170de502f71c57186bc9	KV-PV-STRAP 12-18 (COORD): kv3_pv_v4e 96 nm re-trim t96 record (odb 1eb7d79a), not gated/dry-run yet
-cadce7c8963f52979920824b23356e9f4d2aa3fccff34f9831aded30f2521ff2	KV-PV-STRAP 12-18 (COORD): kv3_pv_v2e 144 nm re-trim t144 record (epyc13), not gated/dry-run yet: no export by any path until its gate + count-audit dry run pass
 811e83e28b8904cee81b4e6557087c212f15c14ee88906413e160b6c644a9148	KV-PV-STRAP 12-18 (COORD): kv3_pv_v4e 144 nm re-trim t144 record (epyc13), not gated/dry-run yet: no export by any path until its gate + count-audit dry run pass
