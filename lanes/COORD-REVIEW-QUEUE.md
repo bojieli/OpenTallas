@@ -80353,3 +80353,29 @@ Handed to the kit_resume fix lane (COORD 12-18).
 - 2026-12-18 09:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-18 09:07 PST DIED [S81-LEAF-OVF] ot-run oth-ubuntu-632269-1797603321 on tolerant-swine: rc=21 after 10334 s, ended 09:07:31, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/S81-LEAF-OVF/t72_m9_hubgrt_epyc9.otrun.log, cmd: --mem 74 --threads 8 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t72/armN_ft1north/hubgrt/gen  | class=CANCEL cause=OT-RUN-EVIDENCE ./ot_s81sl_leaf__t72/run_grt.log: make: *** [Makefile:603: do-grt] Terminated | evidence=./ot_s81sl_leaf__t72/run_grt.log: [INFO GRT-0102] Start extra iteration 10/10 ./ot_s81sl_leaf__t72/run_grt.log: OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=ot_s81sl_leaf__t72 rule=ITER_OVERFLOW overflow=67816 hot=(1161,344)-(1204,387)um share=17% cong_total=67816 cong_class=OVER-MACRO f
 - OPS-LANE 09:07 PST trend: intel3 scratch2 247957 MB.
+- 2026-12-18 09:08 PST FLEET HOSTS TABLE 2026-12-18 09:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 259 / 1007 | 303 | 109.47 / 96 | ? / ? | -
+  epyc8 | 748 / 1007 | 131 | 21.02 / 96 | ? / ? | -
+  epyc9 | 437 / 1007 | 1134 | 138.04 / 96 | ? / ? | -
+  epyc10 | 781 / 1007 | 58 | 20.42 / 96 | ? / ? | -
+  epyc13 | 938 / 1007 | 495 | 4.42 / 96 | ? / ? | -
+  epyc14 | 253 / 1007 | 2740 | 114.87 / 96 | ? / ? | -
+  intel3 | 519 / 1007 | 243 | 93.32 / 112 | ? / ? | -
+  intel2 | 838 / 1007 | 383 | 14.98 / 112 | ? / ? | -
+## 2026-12-18 17:35 UTC [DSDV-PREFLOOR] c1x_t3.m11ex RE-REGISTERED against ITERATION 10 (COORD 12-18 (a)) -- registered before launch
+Arm: M11 + exact xrt1 view (aaece3e8) swapped into 4_cts.odb (4be55fdafc95); kit UNMODIFIED otherwise: config.mk = baseline
+(sha256 8a54ff8076df..., mtime 12-17 05:10:51), kit-local kit_resume.py (a5dfb8f5) restored, kit_resume auto = start grt.
+The overflow abort is ON at its defaults (OT_GRT_ABORT cannot be passed: run_kit.sh's docker -e list has no OT_GRT_ABORT;
+PR to add it is being opened).  So the run may stop at extra iteration 10 (> 20,000) -- the stop's own congestion-10 report
+is the measurement.  PR #181 (final-table wait at the last iteration) is merged (1d23ec8e4430) and in rt 002cfacfe531's
+failfast_rules.py, but NOT in this kit's kit-local failfast_rules.py / grt183_make.sh (copied 12-17 05:2x, before #181).
+BASELINE (c1x_t3.m11, same placement, old xrt1 view, congestion-10.rpt, cong_class.py): total 36,952 (H 26,609 / V 10,343);
+attributed to u_xr (over it or nearest within 20 um) 12,666 = 34.3%; over-macro 11,800, channel 3,335, open area 21,817.
+PREDICTION at iteration 10: total <= 28,000 and overflow attributed to u_xr <= 6,966 (55% of 12,666).
+FALSIFIED if total >= 36,000, or u_xr overflow >= 11,400 (within 10% of the baseline = unchanged).
+ROOT CAUSE of the three refusals (with OVFSTOP-10 and the fix lane ad6780a09a949a692): run_kit.sh calls the KIT-LOCAL
+kit_resume.py; this kit's copy (12-17 05:10, md5 a5dfb8f5, written by build_one.sh from rt/current at build time) predates
+PR #182's stage-local strip, so any knob appended to config.mk discards the checkpoint.  The t6 swap arm's kit has no
+kit-local copy (run_kit then skips the in-run auto and follows the hand-written resume.json), which is why it resumed.
+Every kit build_one.sh made on 12-17 carries the same stale copy.
