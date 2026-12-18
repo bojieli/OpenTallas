@@ -594,3 +594,30 @@ Notes on the table (files are read NOW; where a run already finished, what it RA
 - die bays: CORE_AREA / DIE_AREA identical in all six (4.32 4.32 1438.56 1222.56 / 0 0 1442.88 1226.88).
 - rt pins: A 31f6dcb69f36, B 616c1b24dd8a, t6.m11b first GRT 5bedadaebd82 + resume 6ce99f7f130d, M9 base 6a99adab8d0f,
   t3.m11 6ce99f7f130d, t3 M9 5bedadaebd82.  Carried into the scoring as a labelled difference.
+
+
+## 2026-12-18 14:20 UTC [DSDV-PREFLOOR] t6 layer/density arms scored; t6 M11 detailed-route stall classified
+
+Every number below is routing of a placement that FAILS AUTO-GEOM, against blanket macro abstracts; none is countable.
+
+| arm | layer | density | result | kind |
+|---|---|---|---|---|
+| t6 M9 base (epyc14 c1x_t6) | M9 | 0.2 | 10,855 -> 24,868, watchdog cancel | trend, no final table |
+| arm A (epyc8 c1x_t6.m9d05) | M9 | 0.5 | 12,188 (it10) -> 7,543 (it15) -> 6,764 (it20); NDR-drop restart; 28,317 (it5); watchdog cancel 12-17 17:30 PST | trend, no final table |
+| arm B (intel2 c1x_t6.m11d02) | M11 | 0.2 | overflow 2 at iteration 20 (congestion-20.rpt, 06:10 UTC 12-17) | DIAGNOSTIC (COORD 12-18): iteration-20 report, NOT a GRT-0096 final; it 21 silent since 06:19 UTC 12-17, still running |
+| t6 M11 (epyc7 c1x_t6.m11b) | M11 | 0.5 | GRT-0096 final 17 (5_1_grt.log:376), accepted by FLOW-GRT-RESID (:384) | final table |
+
+Reading: the layer is the lever (M11: 2 / 17; M9: thousands at either density); density 0.2 -> 0.5 at M9 is minor.
+Arm A falsifier (final > 1,000 at M9) and arm B (final within 3x of 17) are met only on trend / iteration-20 data.
+
+t6 M11 DETAILED ROUTE: stalled, FAIL_route.  DRT started 5_2_route.log:428 (`Start 0th optimization iteration`);
+violations 399,918 -> 78,065 -> 59,467 -> 8,087 -> 5,933 -> ... -> 5,623 at iteration 13; OT_DRT_NO_PROGRESS stopped it at
+iteration 14 (rc 21, 12-18 06:26 UTC).  Class of the 5,623 (iteration-13 table, 5_route_drc.rpt-10.rpt):
+- 5,399 (96%) Lef58EolKeepOut, M5 3,328 + M6 2,069; 5,379 of them name ONE instance, u_bound.u_u_s_5S_u_lp_u_xr
+  (ot_s81sl_xrt1, 207.36 x 164.16 um, at 449.388 993.636 MX).
+- ALL 5,379 lie INSIDE the u_xr outline within 1 um of its edge: M5 on the two horizontal edges (1,728 + 1,600),
+  M6 on one vertical edge (2,044) -- exactly where xrt1's pins sit (1,669 of its 1,761 M5 pin rects and all 2,112 M6 pin
+  rects are within 1 um of the macro edge).  About 2 markers per M5 pin, 1 per M6 pin.
+- The rest: 143 Metal Spacing, 47 SpacingEndOfLine, 36 Short, 6 Cut Spacing, 2 Min Step.
+So this is PIN ACCESS to xrt1's edge pins under the stack13 LEF58_EOLKEEPOUT rules, not routing space: the markers are
+inside the macro, so growing or widening the t6 plan cannot move them.

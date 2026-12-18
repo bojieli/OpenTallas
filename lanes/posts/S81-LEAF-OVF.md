@@ -1993,3 +1993,40 @@ Process note (mine): I had checked out PR heads in the author's shared review wo
 - **(b) Discard i3_pads** and choose another hold lever.
 
 Either way nothing transfers to the counted e8f56012 without reapplying the edits or re-measuring there (ruling 2). Nothing is launched while you decide.
+
+## 2026-12-18  t15 (a8) RESULT (M8-only reroute): pads 394/23 → 5/0, clean on everything EXCEPT 3 NEW real DRC candidates; STOPPED before (a2)/(i)
+
+**Run.** Unit oth-ubuntu-1125894-1797488710 on epyc7, exit 0 at 08:30Z. The output db is sha 60276a3eae2e738c, and the input copy is still 82730a19. Its checks ran on epyc13 with image 0ccf and the frozen STA script (0d00135d).
+
+| check | result |
+|---|---|
+| router | DRT 0 (final iteration 0 violations), opens 0, kept_lost 0, kept_changed 0, frozen nets changed 0 |
+| pads (pg_pads 93,342 / tap_pads 93 / shapes 45,382) | pg 394 → **5**, tap 23 → **0**. The 5 residuals are exactly the 5 frozen clock nets |
+| M9 | NONE (M9 and V8 absent; 0 of 408 nets on M9) |
+| shorts / macro overlaps | 0 / 0 |
+| wire fingerprints | exactly 403 nets changed, all on the list; OTHER nets changed 0 |
+| netlist | write_verilog byte-identical to counted (b1addf34fedebdfc) |
+| STA, counted_f vs a8 | identical to 0.1 ps at TT and FF (TT setup +19.1, hold -193.9; FF setup -2.0, hold -201.1; violator counts unchanged) |
+| skew | clk 420.0/-441.3 (TT) and 317.9/-340.2 (FF), unchanged; the 296 sinks under the 5 clock nets moved 0.00 ps |
+| drc_truth (same tool df4946754fa0 and geo ddc6459f) | markers 691 → 711, class_a 576 → 588, **REAL 14 → 17** |
+
+**drc_truth detail.**
+- All 14 counted candidates are unchanged.
+- **3 NEW** real candidates, each a Corner Spacing violation on a REROUTED net:
+
+| layer | box | nets | dx / dy |
+|---|---|---|---|
+| M3 | [447858,393977,447876,393988] | net55378 / net56159 | 18 / 11 |
+| M4 | [330725,206772,330760,206796] | u_cland_leafdn_i0/net59123 / dch[3].u_dsel/_411_ | 35 / 24 |
+| M4 | [335114,213588,335137,213612] | dch[3].u_dsel/_234_ / u_ist_leafup_o0_1/net51197 | 23 / 24 |
+
+- The detail router reports 0 violations, but drc_truth's independent geometry check finds these corner-to-corner spacings on the newly routed M3/M4 segments (interpretation).
+
+**GATE.** (a8) FAILS the provisional "no NEW real DRC candidate" gate and passes every other check. Per the stop rule, neither (a2) nor (i) was launched.
+
+**FOR COORD, decision:**
+- **(A) Lane recommendation.** A short ECO on a COPY of the (a8) output: rip and reroute only net55378, net59123 and net51197 (plus partner nets if needed), with the same eco_pad.tcl, M2-M8, then re-run drc_truth, pads, fingerprint and STA. It is cheap, and if it is clean the (a8) result becomes gate-clean.
+- **(B)** Accept the 3 Corner Spacing candidates as marks.
+- **(C)** Run (a2) now as a measurement in parallel. It is independent of this result: it uses a pristine copy and only the 5 clock nets.
+
+Recommendation: (A) + (C) in parallel, then (i) = the clock nets applied on the (A) output once both pass. Hosts: epyc13 per ot-run --check, or epyc8; never epyc7 or epyc9.
