@@ -1944,3 +1944,17 @@ My own pairs, checked (EXTRACTED):
   - All stopped at extra iteration 10/10 of a 10-iteration GRT, with phase-2 capped totals from 21,998 to >= 78,757.
   - The bucket's class stands: real overflow, with lower bounds where the report is capped.
 - **Why PREFLOOR's c1x_t3 case differs:** INFERENCE from its post: an M9/M11 arm with a longer iteration budget (iterations 15 and 21 cited), where an NDR drop restarted the count mid-run. Units with 10 iterations and no GRT-0273 cannot show it.
+
+### 12-18 c1x_t1 M11 + ABSTRACT-EXACT arm LAUNCHED on epyc13 (COORD 12-18); epyc13 holds released
+- **Hold release:** both epyc13 lines were removed from intel2 `~/.config/ot-run/held_hosts`, on COORD's GO.
+  - That file is read by ot-run (`HELD_FILE`, tools/fleet/ot-run:3546). There is no release verb for DISK-LATENCY lines: only ot-headroute-hold has one, for FLEET-HEADROUTE. The lines themselves say "Revert: delete this line".
+  - Method: flock on held_hosts.lock, backup `held_hosts.bak-ovfstop10-epyc13-1218`, `grep -v` of exactly the two lines (8 -> 6 lines).
+  - Removed: `epyc13 DISK-LATENCY COORD 1217 10:41 PST ...` and `epyc13 HOLD DISK-LATENCY OPS-LANE canary above 20 s twice in a row (COORD rule 12-13) ...`.
+  - Dry run after: `ot-run --check: OK on epyc13`.
+- **Arm:** epyc13 ae_t1_arm/gen, unit oth-ubuntu-3009482-1797616413, container dpkit-dsdv_slice_c1x_C__t1-3009888.
+  - Admission: epyc13 admits 445 GB (566 available), 642 GB disk.
+  - Launch: three flags, OT_STAGE=1, goal grt.
+  - Kit: t1_m11 inputs (macro_place c30fb6e91deef9d1, M11, density 0.5) plus the five exact LEFs from the hub set (sha-checked; xrt1 carries the PIN-section label). Full flow from synth. Lease 72 h, .no-ff-swap.
+- **Comparison point:** t1_m11 (same source, M11, blanket views): final 646, M4 254.
+- **Prediction (ESTIMATE, registered now):** M4 falls below 150 and the total below 600. Falsified if the total is above 800.
+- **Labels:** placement still FAILs AUTO-GEOM (fill ~0.07), so this is a measurement, not a countable unit.
