@@ -68,3 +68,26 @@ def test_die_layer_grant_with_reservation_pass_stays_signed_and_low_grants_are_u
     k2 = kit(tmp_path, "export MAX_ROUTING_LAYER = M5\nexport OT_GRANTED_LAYERS = M6\n")
     assert "grant_used" not in S.route_layer_check(k2, SCAN)
     assert S.route_layer_guard(dict(verdict="SIGNED", inputs=dict(kit=k2), short_scan=SCAN, reasons=[]))["verdict"] == "SIGNED"
+
+
+def test_stack13_m11_ceiling_kit_is_unaffected_by_the_grant_guard(tmp_path):         # the 12-18 M11 exception is MAX_ROUTING_LAYER = M11 (stack13.py patches it), not grant lines
+    cfg = "export MIN_ROUTING_LAYER = M2\nexport MAX_ROUTING_LAYER = M11\nexport OT_CONS_SIGNAL_MAX = M11\nexport DETAIL_PLACEMENT_ARGS = -use_diamond_legalizer\n"
+    k = kit(tmp_path, cfg)
+    scan = dict(wire_layers={"M2": 9, "M9": 4, "M10": 3, "M11": 2}, pin_layers=[])
+    c = S.route_layer_check(k, scan)
+    assert c["verdict"] == "PASS" and "grant_used" not in c
+    rec = S.route_layer_guard(dict(verdict="SIGNED", inputs=dict(kit=k), short_scan=scan, reasons=[]))
+    assert rec["verdict"] == "SIGNED" and not rec["reasons"]
+
+
+def test_grant_lines_with_lists_m10_m11_and_case(tmp_path):
+    scan = dict(wire_layers={"M2": 9, "M9": 4, "M10": 3}, pin_layers=[])
+    k = kit(tmp_path, "export MAX_ROUTING_LAYER = M8\nexport OT_GRANTED_LAYERS = M9, M10\n")
+    assert S.route_layer_check(k, scan)["grant_used"] == ["M10", "M9"]
+    assert S.route_layer_guard(dict(verdict="SIGNED", inputs=dict(kit=k), short_scan=scan, reasons=[], checks={}))["verdict"] == "NOT SIGNED"
+    k = kit(tmp_path, "export MAX_ROUTING_LAYER = M8\nOT_GRANTED_LAYERS ?= M11 M10 M9\n")
+    assert S.route_layer_check(k, dict(scan, wire_layers={"M11": 1}))["grant_used"] == ["M11"]
+    k = kit(tmp_path, "export MAX_ROUTING_LAYER = M8\nexport OT_GRANTED_LAYERS = m9\n")                 # lower case is not a grant: the wires fail as above-ceiling (fail safe)
+    assert S.route_layer_check(k, scan)["verdict"] == "FAIL"
+    k = kit(tmp_path, "export MAX_ROUTING_LAYER = M8\nexport OT_GRANTED_LAYERS = M9\n")
+    assert S.route_layer_check(k, dict(scan, pin_layers=["M9", "M10"]))["verdict"] == "PASS" and "grant_used" not in S.route_layer_check(k, dict(scan, pin_layers=["M9", "M10"]))
