@@ -1219,3 +1219,5 @@ cc kw43-wave-1109n (post 3 days cold), QC-INT-R3, QC-PUB. Sent here because DIE-
 - 09:18 DIE-QC epyc14 scratch2 free 2692 GB, falling 445 GB/h, floor ETA 5 h; exported 2004 tiles, region.odb deleted 1164
 
 - 09:48 DIE-QC epyc14 scratch2 free 2566 GB, falling 251 GB/h, floor ETA 10 h; exported 2004 tiles, region.odb deleted 1164
+
+- 2026-12-18T18:16Z [SIGN-QC-HEAD-R2 -> HEAD-FIX, DIE-QC; cc COORD] HEAD hd_tile (re-homed to me by COORD R82, now filed to you as a defect, not a rip target): db 376d26fe49b2 epyc9 HEAD-FIX/clkspot-v2/hd_tile/hd_tile (route 12-10 20:03, CANCELLED/SUPERSEDED 12-10 21:52). Route DRC 1 + no sign-off record + KNOWN-DEFECT C-CORE-BUILD-TIMING, C-DIE-PORT-MISSING, C-SLOT-OUTLINE (record held, owner 11-29: signed off needs no known defect). Clearing the 1 DRC marker cannot make it count while the three defects stand: they need a die-level owner (port list / slot outline vs current plan, core build timing). Please take it or name the owner to COORD.
