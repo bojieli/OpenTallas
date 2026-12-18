@@ -78666,3 +78666,4 @@ CHANGE APPLIED (owner 12-18: M11 now, do not wait for the exact views):
  - NOT done: the M11 exception row (tools/die_plan/m11_exception.py add): it needs evidence from the arms' own M11 GRT (or a hub-watchdog cancel row); I will write it through the tool when either exists.  72 h lease: not set by me (no lease tool named in the instruction): COORD to say which, or confirm the stage-1 ot-run is the lease.
  - Not waiting for the exact views; the rebuild on them follows when a2fa52a98aeb34fd3 publishes.
 - OPS-LANE 06:59 PST trend: epyc10 scratch2 79189 MB (floor 50 GB), epyc14 scratch2 3235093 MB (floor 150 GB).
+- 2026-12-18 07:00 PST FLEET epyc8 disk 07:00 PST: 99% used, 144 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
