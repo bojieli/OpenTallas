@@ -5732,3 +5732,33 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   epyc14 | 558 / 1007 | 2388 | 65.59 / 96 | ? / ? | -
   intel3 | 633 / 1007 | 153 | 50.21 / 112 | ? / ? | -
   intel2 | 692 / 1007 | 703 | 38.54 / 112 | ? / ? | -
+- 2026-12-18 15:05 PST EPYC8-SWEEP-NOTICE 2026-12-18 23:05Z (FLEET-FIX, COORD, rule 6). epyc8 scratch2 is 100% full (37 GB free) and ot-run refuses all work there. Read-only dry pass of the rt/current ot-sweep: 46 entries, 1,039 GB, none held by a running process or container at scan time (the apply re-checks each one right before deleting). They go at 23:35Z unless the owner claims the exact path here or by message to FLEET-FIX. Sizes in GB, under /srv/opentallas-scratch2/claude/.
+  CODEX-Q: btstream 5.7
+  CODEX-S81-SIGN-1216: family 11.1, via40 1.9
+  CODEX-VISUAL-1212: validate 37.8, r6 3.6
+  DIE-S81-KV: kv-v8-eligible2 7.7
+  HGI-WIDEN: gP1c 5.4
+  KV-AREA: gateC5 334.1, gateC1 120.8, pcstg 7.3
+  KV-CHANNELS: pvB 6.9, pvA 6.9
+  KV-PV-STRAP: kv3_pv 6.2
+  KV-PV1: kv3_pv_v1e_por_1215 2.3
+  KV-SIGNOFF-LANE: kv3_pc_v1__cl4ea58a5c__r877307f5d 36.5, kv3_pc_v1__cl4ea58a5c__r8c9cba7ae 18.6
+  LEAF-REG: RAD 4.2, RAD4 2.9, RAD2 2.3, RAD5 2.1
+  MERGED-DRC-2: mdrc8 7.7
+  QC-DRC-REPAIR2: eol1217 18.6
+  QC-INT-R2-COMBINE: staged_next 37.0
+  QC-R3-SULANE: p9row 3.0
+  S81-DIEBAYS-RERUN: col_h9_r0_p1__t1__pva2e3974f 5.1
+  S81-DISPATCH: eco_t12le 61.5
+  S81-DSDV-PREFLOOR: c1x_t4.m11b 5.6, xrLift1217_lepe_nh_mus 5.1, parallelLeaf1217_nh 3.4
+  S81-DSDV-XSTREET: mus.lowxr2 9.6, evidence 8.2, mus.lowxr 2.0
+  S81-LEAF-OVF: dec17_s2_retry 79.6, t36 65.6, t5 14.3, t12cmp 2.2
+  S81-RESEAT-REAL2: rs__t3 6.0
+  S81-SVC-HI-RELAUNCH: rowspread 4.8
+  S81-SVC-HPWL-ARMS: armB 9.1
+  S81-SVC-OWNER: pmem_t4 9.7, m9_t5 6.3, m9_t4 6.3, m9_t2 6.0
+  SIGN-QC-HEAD-R2: slectl_armA_setup_remeasure 6.5
+  auto-resign: tools 4.4
+  mq-gate: slot0 27.1
+  Silence from a lane with no live agent means unclaimed. Push any irreproducible small evidence (< 1 GB) to AGIdock first (explicit -i ~/.ssh/agidock_ot -o IdentitiesOnly=yes form, from intel2).
+- 2026-12-18 15:05 PST HOST-REPORT 2026-12-18 15:05 | tolera L36.87/112 units0 free714G | loved- L54.71/96 units15 free2569G | outgoi L20.68/96 units20 free37G | renewe L108.26/96 units41 free992G | civil- L44.42/96 units14 free140G | mighty L48.36/96 units18 free468G | exact- L54.15/96 units17 free2388G | helped L49.74/112 units15 free154G | HOST-CAPS ok (0 owned caps) | TOOL-COPY 1 copies (1 ALERT > 24 h): intel2:keep_renew_all.sh[PINNED-RT,67 h]
