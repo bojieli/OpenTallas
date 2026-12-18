@@ -261,13 +261,6 @@
   "external": true,
   "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 4491a8aa8e79 for dsfd_rstg (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
  },
- "ot_dsrom_su_hcpost_lane_pr.lef": {
-  "base_sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a",
-  "sha256": "7dde3e79e2e7c4cd8ea12454a1e3f14252ccf5f5cd74f03c1ffa9c9ad5b37c9d",
-  "md5": "03804dc6d05fc65c159c5882972ad14c",
-  "external": true,
-  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB ae9461d88bbb for ot_dsrom_su_hcpost_lane_pr (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
- },
  "ot_s81_mu72_lnland.lef": {
   "base_sha256": "ffda109aeb2993191617082565305d816c021fb4093ea6a3bb99d1e6e3e3a325",
   "sha256": "4d4c05c9236068da1d6ee08fa3e9880e4e89663a08c0425ed7a87726cfc1f2ed",

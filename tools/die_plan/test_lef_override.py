@@ -120,7 +120,7 @@ def test_map_external_rows_are_pinned_and_do_not_shadow_existing_rows():
     here = Path(L.__file__).parent / "lef_overrides"
     rows = json.loads((here / "map.json").read_text())
     ext = {k: v for k, v in rows.items() if v.get("external")}
-    assert len(ext) >= 40
+    assert len(ext) >= 39
     for k, v in ext.items():
         assert len(v["sha256"]) == 64 and len(v["md5"]) == 32 and len(v["base_sha256"]) == 64 and v["sha256"] != v["base_sha256"], k
         assert not (here / k).exists(), k
@@ -218,11 +218,40 @@ def test_every_external_row_matches_the_extraction_manifest_so_a_typo_cannot_nev
     rows = json.loads((here / "map.json").read_text())
     man = {}
     for ln in (here / "EXTERNAL-VIEWS.tsv").read_text().splitlines()[1:]:
-        v, b, db, t, _src = ln.split("\t")
+        v, md5, b, db, t, _src = ln.split("\t")
         assert v not in man
-        man[v] = (b, db, t)
+        man[v] = (b, db, t, md5)
     ext = {k: r for k, r in rows.items() if r.get("external")}
     assert set(man) == {r["sha256"] for r in ext.values()}
     for k, r in ext.items():
         assert man[r["sha256"]][0] == r["base_sha256"], f"{k}: base_sha256 is not the sha of the plan LEF the view was formed from"
         assert len(man[r["sha256"]][1]) == 64
+        assert man[r["sha256"]][3] == r["md5"], f"{k}: md5 differs from the manifest (the loader checks sha256 AND md5)"
+
+
+def test_held_type_has_no_row():
+    """ot_dsrom_su_hcpost_lane_pr: the plan view has 343 pins, the counted ODB exports 279 (64 r0..r3[0..15] pins absent) and 6 c*[] M3 pins sit
+    1-3 tracks away: the exact view belongs to a different design vintage. HELD (no row) until a view of the matching ODB/pin set exists."""
+    rows = json.loads((Path(L.__file__).parent / "lef_overrides" / "map.json").read_text())
+    assert "ot_dsrom_su_hcpost_lane_pr.lef" not in rows
+
+
+def test_pg_precheck_keeps_real_advisories_but_not_the_expected_second_select_noise(tmp_path, monkeypatch):
+    import types as T
+    import pg_precheck as PP
+    import schema as S
+    import lef_override as LO
+    gp = T.SimpleNamespace(type_macros=lambda P, tn: [("u_m", "m", "a/m.lef", None, 0.0, 0.0, "R0")],
+                           phy_pg_domains=lambda P, tn: [], core_pg_tile_pdn=lambda t: (None, (0.0, 0.0)), pg_top_stripes=lambda p: {})
+    monkeypatch.setattr(PP, "_gp", lambda: gp)
+    monkeypatch.setattr(S, "Plan", lambda raw, path: T.SimpleNamespace(types={"t": {}}))
+    plan = tmp_path / "plan.json"; plan.write_text("{}")
+    (tmp_path / "a").mkdir(); (tmp_path / "a" / "m.lef").write_text("MACRO m\n  SIZE 1 BY 1 ;\nEND m\n")
+
+    def sel(lef, resolve, log=print):
+        log('OT_LEF_OVERRIDE {"lef": "m.lef", "action": "not applied: plan LEF is not the base of this correction"}')
+        log('OT_LEF_OVERRIDE ADVISORY {"action": "NOT APPLIED: corrected view absent on this host, plan view kept"}')
+        return lef
+    monkeypatch.setattr(LO, "select", sel)
+    why = PP.judge_plan(plan, root=tmp_path)["t"]["macros"][0]["why"]
+    assert any("NOT APPLIED" in w for w in why) and not any("is not the base" in w for w in why), why
