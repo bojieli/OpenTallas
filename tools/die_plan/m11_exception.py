@@ -41,7 +41,9 @@ free-text flag proved nothing, so the writer now checks what the flag names):
   REF              the flag value is ONLY the pinned form `OWNER MM-DD`, and the HUB's OWNER-RULES-1206.md must hold (anywhere in the
                    file: it is append-only, an entry does not age out) a one-line entry `- YYYY-MM-DD OWNER ...` of that date with a
                    sentence that ALLOWS M10 / M11 (`go with M10|M11`, `M10|M11 is allowed`, `M10-M11 allowed`) and no allowing
-                   sentence of it carries a negation (not / never / no / forbid ...)
+                   sentence of it, nor any of the two sentences before and after it, carries a negation or a deferral / condition (not / never
+                   / no / forbid / hold / stop / wait / later / but / once / after / if / until / unless ...).  This FAILS CLOSED: a future legitimate
+                   entry that words the allowance with such a word is refused, so its author words it plainly (`go with M11 for <unit>`)
   AUTH             and the HUB's lanes/M11-WAIVER-AUTH.tsv (append-only, written by COORD, never by this tool) must hold a row
                    `unit, m9_cite, m9_log_sha256, m9_ot_unit, expiry_utc, ref` for THIS unit, THIS --m9-stop-cite string, THIS ref and
                    THIS sha256 of the cited log, whose expiry has not passed.  The row's m9_ot_unit is bound to the M9 kit by its ot-run
@@ -130,7 +132,8 @@ HUB_OT_STATUS = "/home/ubuntu/.local/state/ot-status"
 AUTH_COLUMNS = ("unit", "m9_cite", "m9_log_sha256", "m9_ot_unit", "expiry_utc", "ref")
 HOST_OK = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")             # used with fullmatch: a trailing newline is not a host name
 ALLOW = re.compile(r"\bgo with M1[01]\b|\bM1[01] (?:is )?allowed\b|\bM10-M11 allowed\b", re.I)
-NEGATION = re.compile(r"\b(?:not|never|no|none|cannot|\w+n['’]t|without|against|hold|stop|only if|forbid\w*|den(?:y|ied)|disallow\w*|prohibit\w*|refus\w*|ban(?:ned)?|bar(?:red)?|reject\w*|unless|except|yet)\b", re.I)
+NEG_WINDOW = 2                       # sentences each side of the allowing one; NOT the whole entry (the real 12-18 entry ends in `never requested` / `not`)
+NEGATION = re.compile(r"\b(?:not|never|no|none|cannot|\w+n['’]t|without|against|hold|stop|wait|later|but|once|after|if|until|forbid\w*|den(?:y|ied)|disallow\w*|prohibit\w*|refus\w*|ban(?:ned)?|bar(?:red)?|reject\w*|unless|except|yet)\b", re.I)
 WAIVER_BASIS = "basis=OWNER-WAIVER"
 WAIVER_COUNTED = "arm (not counted; %s)" % WAIVER_BASIS
 ARM_LABEL = "# ARM-SETTING"
@@ -626,8 +629,8 @@ def check_owner_ref(fs_hub, ref):
             continue
         seen += 1
         sents = [t for t in re.split(r"[.!?]+", x) if t.strip()]
-        for i, sent in enumerate(sents):                 # the allowing sentence and the one before and after it carry no negation
-            if ALLOW.search(sent) and not any(NEGATION.search(sents[j]) for j in range(max(0, i - 1), min(len(sents), i + 2))):
+        for i, sent in enumerate(sents):                 # the allowing sentence and the NEG_WINDOW before / after it carry no negation
+            if ALLOW.search(sent) and not any(NEGATION.search(sents[j]) for j in range(max(0, i - NEG_WINDOW), min(len(sents), i + NEG_WINDOW + 1))):
                 return "%s entry '%s'" % (where, x[:60])
     raise Refused("OWNER-WAIVER", "%s has %s for %s with a sentence that allows M10 / M11 (go with M11 / M11 is allowed / M10-M11 allowed) "
                   "and no negation: %r names nothing the hub allows" % (where, "%d entries" % seen if seen else "no entry", m.group(0), ref))
