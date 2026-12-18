@@ -82064,3 +82064,14 @@ Not run: a full ot-build bind on the live fork.
 - 2026-12-18 11:09 PST DIED [S81-SVC-OWNER] ot-run otrun-tolerant-swine-1504596 on tolerant-swine: rc=78 after 0 s, ended 11:08:29, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/S81-SVC-OWNER/s81_svc_lo_dsdv_svc_rs__t5_1218101010/kit_rtl.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsd | class=NOT-RUN cause=NOT-RUN every requested host is held (epyc13: HOLD DISK-LATENCY OPS-LANE canary above 20 s twice in a row (COO
 - 2026-12-18 11:09 PST DIED [S81-SVC-OWNER] ot-run otrun-tolerant-swine-1513864 on tolerant-swine: rc=78 after 0 s, ended 11:08:40, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/S81-SVC-OWNER/s81_svc_hi_dsdv_svc_rs__t4_att_1218100806/kit_rtl.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsd | class=NOT-RUN cause=NOT-RUN every requested host is held (epyc13: HOLD DISK-LATENCY OPS-LANE canary above 20 s twice in a row (COO
 - 2026-12-18 11:09 PST DIED [S81-SVC-OWNER] ot-run otrun-tolerant-swine-1519611 on tolerant-swine: rc=78 after 0 s, ended 11:08:44, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/S81-SVC-OWNER/s81_svc_hi_dsdv_svc_rs__t5_1218100905/kit_rtl.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsd | class=NOT-RUN cause=NOT-RUN every requested host is held (epyc13: HOLD DISK-LATENCY OPS-LANE canary above 20 s twice in a row (COO
+- 2026-12-18 11:09 PST FLEET HOSTS TABLE 2026-12-18 11:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 267 / 1007 | 544 | 83.83 / 96 | ? / ? | -
+  epyc8 | 749 / 1007 | 115 | 47.19 / 96 | ? / ? | -
+  epyc9 | 199 / 1007 | 1079 | 121.89 / 96 | ? / ? | -
+  epyc10 | 748 / 1007 | 186 | 24.17 / 96 | ? / ? | -
+  epyc13 | 316 / 1007 | 519 | 136.39 / 96 | ? / ? | -
+  epyc14 | 305 / 1007 | 2499 | 103.86 / 96 | ? / ? | -
+  intel3 | 441 / 1007 | 224 | 75.06 / 112 | ? / ? | -
+  intel2 | 864 / 1007 | 339 | 11.30 / 112 | ? / ? | -
+- 2026-12-18 11:09 PST DIED [S81-SVC-OWNER] ot-run otrun-tolerant-swine-1525024 on tolerant-swine: rc=78 after 0 s, ended 11:08:49, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/S81-SVC-OWNER/s81_svc_lo_dsdv_svc_rs__t1_1218101137/kit_rtl.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsd | class=NOT-RUN cause=NOT-RUN every requested host is held (epyc13: HOLD DISK-LATENCY OPS-LANE canary above 20 s twice in a row (COO
