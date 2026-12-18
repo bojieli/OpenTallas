@@ -7903,3 +7903,4 @@
   2026-12-18 07:31:17 post-checkout flag=0 prev=6025bcef16e2 new=6025bcef16e2 user=ubuntu cwd=/home/ubuntu/coord cmd:[2639643 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - 2026-12-18 07:55 PST FLEET ALERT epyc8 scratch2 free 138 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-18 08:00 PST FLEET epyc8 disk 08:00 PST: 99% used, 137 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-18 08:10 PST FLEET epyc8 disk 08:10 PST: 99% used, 136 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
