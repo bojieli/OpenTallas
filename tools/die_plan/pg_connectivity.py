@@ -374,9 +374,12 @@ def join_groups(obligations, receipts, lef_sha):
 
 def join_details(obligations, receipts, lef_sha):
     """-> [dict(inst, net, master, receipt_lef_sha256, receipt_odb_sha256, members=[(obligation index, box index), ...])]:
-    the obligation boxes one receipt joins into one conductor.  Per (inst, net) of a single-macro obligation on a supply net,
-    ONE translation T (macro frame -> block frame, R0 only) is inferred: the one that maps most boxes onto receipt rects of the
-    same net and layer (every corner within 0.001 um).  Boxes T does not map stay out; groups of fewer than 2 boxes are dropped."""
+    the obligation boxes one receipt joins into one conductor.  The join is a net-level proof: the receipt says all pin stripes
+    of the net are one conductor inside the macro.  Per (inst, net) of a single-macro obligation on a supply net, ONE translation
+    T (macro frame -> block frame) is inferred: the one that maps most boxes onto receipt rects of the same net and layer (every
+    corner within 0.001 um).  There is no orientation check: boxes of a mirrored or rotated instance that do not map onto receipt
+    rects under T stay out of the group and keep needing their own ties, so mirroring can only make the check stricter, never
+    looser.  Groups of fewer than 2 boxes are dropped."""
     lef_sha = lef_sha or {}
     cand = {}
     for oi, o in enumerate(obligations or []):
@@ -495,6 +498,11 @@ def apply_obligation(res, kit=None):
         joins = _obligation_joins(res["die_obligations"], kit)
         bad = judge_evidence(ev["content"], res["die_obligations"], res.get("die_obligation_binding"),
                              groups=[g["members"] for g in joins] or None)
+        if isinstance(ev["content"], dict):     # evidence that names a database must name the one this result judged
+            for k in ("record_odb_sha256", "odb_sha256"):
+                if ev["content"].get(k) is not None and ev["content"][k] != res.get("odb_sha256"):
+                    bad.append(f"evidence is for another database ({k} {str(ev['content'][k])[:12]} != "
+                               f"{str(res.get('odb_sha256'))[:12]})")
     except (OSError, ValueError) as exc:
         bad, joins = [str(exc)[:200]], []
     res.pop("die_obligation_joined", None)

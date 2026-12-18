@@ -279,10 +279,15 @@ def routed_tier_pass(rec, receipt_ok=False):
         # PER-RECORD RULING (COORD 12-07, kv3_sys_c): this one database's die obligation is proven by DIE-S81-KV on the gP1c die
         # (lanes/evidence/DIE-S81-KV/kv3_sys_c, 92/92 boxes TIED; only the kit's older plan sha differed).  Not a general rule.
         # PG-SUPPLY-JOIN 12-18: in general a PASS-WITH-DIE-OBLIGATION verdict counts when it carries the die evidence it was accepted
-        # with (pg_connectivity.apply_obligation embeds die_obligation_evidence = dict(file, sha256, content) only on acceptance)
+        # with (pg_connectivity.apply_obligation embeds die_obligation_evidence = dict(file, sha256, content) only on acceptance), bound to
+        # THIS database: the PG result's odb_sha256 is the short-scan sha, and evidence content that names a database names this one.
         evid = d(pgc.get("die_obligation_evidence"))
+        body = d(evid.get("content"))
+        bound = (ok_hex(evid.get("sha256")) and body.get("schema") == "opentallas.pg_die_obligation.v1" and bool(body.get("die_plan_sha256"))
+                 and ok_hex(pgc.get("odb_sha256")) and pgc.get("odb_sha256") == h
+                 and all(body.get(k) in (None, h) for k in ("odb_sha256", "record_odb_sha256")))
         ruled = pgc.get("verdict") == "PASS-WITH-DIE-OBLIGATION" and (
-            ok_hex(evid.get("sha256")) or h in ("f948c5ee885352a71d6d667bcb92ba2effbe66c2516a4bf97420974536ddfb5a",))
+            bound or h in ("f948c5ee885352a71d6d667bcb92ba2effbe66c2516a4bf97420974536ddfb5a",))
         if not (pgc.get("verdict") == "PASS" or rail or ruled) or pgc.get("macros_without_supply_pin") or pgc.get("open_macro_supply_iterms"):
             return False
     elif not (pg and pg.get("verdict") == "PASS" and not pg.get("open_terms")):

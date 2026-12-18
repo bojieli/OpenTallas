@@ -231,3 +231,66 @@ def test_load_receipts_sources(tmp_path, monkeypatch):
     (tmp_path / "dup.json").write_text(RECEIPT_FILE.read_text())
     monkeypatch.setenv("OT_PG_SUPPLY_JOIN", str(tmp_path))
     assert len(PGC.load_receipts()[MASTER]) == 1                                        # duplicates fold, junk skipped
+
+
+# ---- review conditions 12-18: pin count, layer match, database binding ----------------------------------------------
+def test_proof_with_fewer_pins_in_the_component_than_listed_is_refused_for_that_net():
+    r = receipt()
+    r["proof"]["result"]["VSS"]["pin_rects_in_component"] = 30          # lists 31 VSS pins, proves only 30 are one conductor
+    bad, groups = judge({MASTER: [r]})
+    assert len(groups) == 1 and untied_count(bad) == 8
+    assert set(PGC._receipt_nets(r, LEF_SHA)) == {"VDD"}
+
+
+def test_layer_must_match():
+    """the receipt lists VSS rects on M7 and, for ONE stripe, an M5 rect at the same xy.  An M5 obligation box over that
+    stripe joins (positive control); an M5 box over another stripe, where the receipt has only M7, stays unjoined."""
+    obl, binding, ev = real()
+    obl, ev = copy.deepcopy(obl), copy.deepcopy(ev)
+    r = receipt()
+    vss = next(n for n in r["nets"] if n["net"] == "VSS")
+    pins = sorted(vss["pins"], key=lambda p: p["rect_um"][0])
+    boxes = sorted((o["boxes"][0]["bbox_um"] for o in obl if o["net"] == "VSS"), key=lambda b: b[0])
+    t = (boxes[0][0] - pins[0]["rect_um"][0], boxes[0][1] - pins[0]["rect_um"][1])     # 31 stripes, same order
+    at = lambda p: [round(p["rect_um"][0] + t[0], 4), round(p["rect_um"][1] + t[1], 4),
+                    round(p["rect_um"][2] + t[0], 4), round(p["rect_um"][3] + t[1], 4)]
+    assert all(abs(a - b) <= 0.001 for p, bx in zip(pins, boxes) for a, b in zip(at(p), bx))
+    vss["pins"].append(dict(pins[0], layer="M5"))
+    r["proof"]["result"]["VSS"]["pin_rects_in_component"] = len(vss["pins"])
+    on_m5, off_m5 = at(pins[0]), at(pins[5])
+    o = next(x for x in obl if x["net"] == "VSS")
+    evss = next(n for n in ev["nets"] if n["net"] == "VSS")
+    for bb in (on_m5, off_m5):
+        obl.append(dict(o, island=len(obl), bbox_um=bb, boxes=[dict(layer="M5", bbox_um=bb)]))
+        evss["boxes"].append(dict(layer="M5", bbox_um=bb, result="NOT_TIED"))
+    bad, groups = judge({MASTER: [r]}, obligations=obl, evidence=ev)
+    joined = {tuple(m) for g in groups for m in g}
+    assert (len(obl) - 2, 0) in joined                                  # M5 box on the receipt's M5 rect: joined
+    assert (len(obl) - 1, 0) not in joined                              # M5 box where the receipt has only M7: not
+    assert len(bad) == 1 and untied_count(bad) == 1 and "M5" in bad[0] and str(off_m5[0]) in bad[0]
+
+
+def test_evidence_for_another_database_is_refused(tmp_path):
+    k, _ = kit_with(tmp_path)
+    base = load("lepw_mus_base_pg_connectivity.json")
+    good = PGC.apply_obligation(base, k)
+    assert good["verdict"] == PGC.PASS_DIE and good["odb_sha256"] == base["odb_sha256"]
+    for key in ("record_odb_sha256", "odb_sha256"):
+        e = json.loads((k / PGC.OBLIGATION_NAME).read_text())
+        e[key] = "e" * 64
+        (k / PGC.OBLIGATION_NAME).write_text(json.dumps(e))
+        r = PGC.apply_obligation(base, k)
+        assert r["verdict"] == "FAIL" and "evidence is for another database" in r["reason"]
+        assert r["odb_sha256"] == base["odb_sha256"] and "die_obligation_evidence" not in r
+        (k / PGC.OBLIGATION_NAME).write_text((DATA / "lepw_mus_base_pg_die_obligation.json").read_text())
+    other = dict(base, odb_sha256="e" * 64)                             # the result judged another database
+    assert "evidence is for another database" in PGC.apply_obligation(other, k)["reason"]
+
+
+def test_rejudgement_of_embedded_evidence_keeps_the_database_sha(tmp_path):
+    k, _ = kit_with(tmp_path)
+    once = PGC.apply_obligation(load("lepw_mus_base_pg_connectivity.json"), k)
+    (k / PGC.OBLIGATION_NAME).unlink()                                  # re-judged from the embedded evidence only
+    twice = PGC.apply_obligation(once, k)
+    assert twice["verdict"] == PGC.PASS_DIE and twice["odb_sha256"] == once["odb_sha256"]
+    assert twice["die_obligation_evidence"]["sha256"] == once["die_obligation_evidence"]["sha256"]
