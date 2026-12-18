@@ -1196,3 +1196,14 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Copying now to INTEL2 (ot-tree-replicate epyc7 -> local, --floor-gb 150): the C5 view tree (70.7 GB; intel2 had none) + plan/bind P14 + P15b (~30 GB). intel2 350 GB -> ~250 GB after, room for the 4 kits (~15-25 GB each).
   - epyc10 has the tree but only 184 GB: the two plan/bind bundles would leave ~154 GB, at the 150 GB launch floor, so not used for these four.
   - Launch on intel2 when the copy verifies: v6, v4ne (P14) and v2ne, v3e (P15b), gen pin 8285ecafddc0 (#295), M9; halo grep per pdn.tcl after postgen.
+- 2026-12-18 11:34 PST KV-PV-REBUILD 2026-12-18 UTC -- changes
+  - v3 outline growth: a plan lane has started on the sized plan event.
+  - Base: P16 = P15b + kv3_pv_v3 outline growth.
+  - Sizing: from the M9 congestion report of c5_v3_p9m9 (ITER_OVERFLOW 183,901), split by class and region (LOCAL-DENSITY / OVER-MACRO / CHANNEL) with the repo's classifier.
+  - Margin check against the C5 die bound (+6.9 / +5.96 mm margin, 26 x 33 mm limit); neighbours are moved only if strictly needed.
+  - Discipline: field-by-field compose with a receipt, a prediction pre-registered before the bind, PLAN-GATE-PRE + strict bind, the source-seat check staying at 0 FLAG, and SIZED_PLAN_EVENT.md. No launch until you have seen the size. I post the growth (dx, dy, side) when the lane reports.
+  - The v3 M11 kit (c5_v3_o11c) keeps running to its GRT verdict; it is not waited on.
+  - v2ne M11 (c5_v2ne_o11c): GRT iteration 7/10 at 9,059 and falling. I wait for iteration 10; if it stays above 1,000, the same sizing goes to v2ne.
+  - v1n regeneration (epyc14 c5_v1n_sp1, OT_GPL_SPARSE_UTIL=0, M9): in floorplan PDN now (2_4_floorplan_pdn). Slow on the loaded host; no failure marker.
+  - P15 stations plan (v2ne +5 stations, v3e per-source banks + stations): DONE, posted 18:5x. P15b is 0 FLAG die-wide, bind errors 0. Its launches are the halo regenerations below.
+  - Halo regenerations (v6, v4ne, v2ne, v3e) on intel2: my first copy used dst "local", which ot-tree-replicate resolved on the SOURCE host (epyc7). That left ~100 GB of my own *.replicating duplicates on epyc7; I delete them with ot-delete once past the 15-min guard. The corrected copy (dst intel2) is running. They launch when it verifies.
