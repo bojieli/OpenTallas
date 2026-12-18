@@ -724,11 +724,16 @@ def obstruction_count(odb, image, docker=None, runner=run_logged, mem=None):
         rc, log = s.run("probe", [(Path(odb).resolve(), "/in/final.odb", True)], ["-no_init", "-exit", "/w/probe.tcl"],
                         size=os.path.getsize(odb), kind="iter0")
         n = re.findall(r"^OT_OBSTRUCTIONS (\d+)\s*$", log, re.M)
-        return int(n[-1]) if not rc and "OT_PROBE_DONE" in log and n else None
-    except Exception:  # noqa: BLE001 - a missing count only costs the receipt its belief
-        return None
+        if not rc and "OT_PROBE_DONE" in log and n:
+            return int(n[-1])
+        why = "rc %s, %s" % (rc, "no OT_OBSTRUCTIONS line" if not n else "probe did not finish")
+    except Exception as exc:  # noqa: BLE001 - a missing count only costs the receipt its belief
+        why = "%s: %s" % (type(exc).__name__, str(exc)[:200])
     finally:
         shutil.rmtree(work, ignore_errors=True)
+    print("ROUTE_BIND obstruction probe of %s gave no count (%s, image %s): the receipt is written but NOT believed" % (odb, why, image),
+          flush=True)
+    return None
 
 
 CHECK_TCL = ITER0_TCL.replace("read_db /in/final.odb\n", 'read_db /in/final.odb\nputs "OT_OBSTRUCTIONS [llength [[ord::get_db_block] getObstructions]]"\n', 1) \

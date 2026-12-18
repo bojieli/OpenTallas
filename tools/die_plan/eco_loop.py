@@ -1045,7 +1045,7 @@ def pass_route_receipt(pd):
             if not (odb.is_file() and rpt.is_file() and isinstance(drc, int)):
                 return dict(skipped="routed database, DRC report or route metrics missing under %s" % base)
             bind.router_receipt(odb, rpt, "eco_loop prd route", log, antenna=m.get("detailedroute__antenna__violating__nets"), drc=drc,
-                                obstructions=bind.obstruction_count(odb, kit_image(pd, IMAGE)))
+                                obstructions=bind.obstruction_count(odb, kit_image(pd, IMAGE), docker=docker()))
             return dict(odb=str(odb), drc=drc)
         return dict(skipped="no routed results base under %s" % pd)
     except Exception as exc:  # noqa: BLE001 - never an ECO result
