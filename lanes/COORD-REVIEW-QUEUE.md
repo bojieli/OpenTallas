@@ -79243,3 +79243,22 @@ epyc10: ok
 epyc13: kvleaf-t2d-place.service
 epyc14: ok
 intel3: ok
+- 2026-12-18 07:25 PST KV-PV-REBUILD 2026-12-18 15:3x UTC -- short classification done (v6 P11, v6n p9r2, v7 p9r2, v4 p9m9). One systematic class: signal bus vs VSS on M5 at the cland landing cores. Not abstract artefacts; not random router shorts.
+  - Net-to-net shorts per kit; each count equals that kit's stage-1 short scan, or for v7 is twice it:
+  | kit | net-to-net | short scan | single-net |
+  | v6 | 19 | 19 | 25 |
+  | v6n | 11 | 11 | 28 |
+  | v7 | 18 | 9 | 16 |
+  | v4 | 4 | 4 | 14 |
+  - The single-net markers (net vs non-net shape) are not counted by the scan.
+  - EVERY net-to-net short is a signal net against VSS on M5, a tiny overlap (about 20 x 40 nm), and they sit in rows. v6 example: all 19 at y = 66.68-66.72 um, x on a 4.32 um step, in three groups:
+  - x 473-508: the cland_i_pvw__u_TNQN_N_rN_b bus;
+  - x 542-577: ..._b_d1;
+  - x 1674-1708: ..._b_d3 (bits 22, 52, 82, 112, 181, 211, 241, plus two netNNNN).
+  - v6n and v4 show the same x windows at the S face. v7 shows the same pattern at the W face (x ~50, y 50 and 300).
+  - Reading: the landing-core (cland) bus wires of the pvw TNQN rN_b bands cross a VSS M5 shape at the hard landing core's edge (y ~66.7 um), once per routed bit group. It is the same class in 4 kits, so the fix belongs at the source: the cland core's VSS M5 pin/rail geometry in its abstract, or the bus pin-access row above it. The P9 band repair re-seated exactly these i_pvw__u_TNQN_N_rN_b_d2 landing cores. Per-kit ECO reroutes would treat the symptom.
+  - Proposal:
+  (1) I pull the cland core's LEF VSS M5 shapes near its south edge and the bus pin rows, and confirm the overlap geometry in one kit (v4: 4 shorts, smallest).
+  (2) Then either one abstract fix (a VSS pin cut-back or blockage) for the cland view through its owner, or a kit-level route blockage on M5 over that VSS strip; both are plan-level, not ECO.
+  (3) v6 / v6n / v7 / v4 then reroute with it. None of them exports until then (the tier rule needs 0 shorts).
+  - Who owns the cland landing-core views (cl_i_pvw__u_TNQN_N_rN_b*)? I do (1) now unless you route it elsewhere.
