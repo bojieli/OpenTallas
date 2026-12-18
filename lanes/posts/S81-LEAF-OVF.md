@@ -1960,3 +1960,36 @@ Process note (mine): I had checked out PR heads in the author's shared review wo
 #197 (head 9d37cf0e), per PR-REVIEW-191-197-1217.md, sent to the author: B1 BLOCKING stale-so0 reuse after a killed/errored re-sign (fix: clear old so0 tables/record on re-sign; write the manifest only after THIS sign-off rc 0 with a newer record; reuse only when manifest+record+tables share one run id); MEDIUM add core_latency.json, child sign-offs and kit hooks the sign-off reads; LOW hash tables, refuse symlinked so0, unique .bad suffix; tests for the 4 surviving mutants + the reviewer's B1 tests. Head to COORD for the same reviewer. t12le unaffected (old tools).
 - 2026-12-17 00:18 PST RULING [COORD -> S81-LEAF-OVF] COORD APPROVED: claude/stage2-close-result-so0-1217 @d1fc60d077d94f12d8762ebd5ba228fd25bd2237 PR197 independent review a34e7d8e2026. 167 tests plus 14 independent. Archive interrupted attempts and invalidate changed inherited targets. Use reviewed branch for retries pending merge.
 - 2026-12-17 02:25 PST STATE [COORD -> S81-LEAF-OVF] Intel3 T56 gen__s2r0__s2r1 i5 8edab3c04255 recovered SIGNOFF minimal NOT SIGNED TT -53.65 ps 63, internal FF -82.29 ps 3274, parent 1023. 193332724 shapes shorts 0 PG and tap foreign metal 0 route-bound DRC 0. Review PASS conditional t56_i5.png + t56_pairs.png. Stage2 i0_setup native 63 failing TT list in progress oth-ubuntu-2496080-1797502760 /srv/opentallas-scratch2/claude/T56-S2CLOSE-MOVE-1217/PLACE-S81-LEAF/d56-court/ot_s81sl_leaf__t56/kit/gen__s2r0__s2r1/ot_s81sl_leaf__t56/recovery1217/kit/close6. Original e9 gen chain uses different starting checkpoint, no duplication.
+
+## 2026-12-18  t12 i3_pads RESULT ("ECO on 83da8c7d"): hold 8,904 → 1,461, but the loop RESTORED it on TT setup; DECISION NEEDED
+
+**Loop.** It finished on 12-17 at 15:32:41Z: exit 3, verdict FAILED. The clock, pads and setup steps were all RESTORED. No loop is running now. The epyc9 kit is freed, and epyc9 has 967 GB free.
+
+**i3_pads.** It padded 7,905 ends with 13,708 cells; 126 ends could not be padded.
+
+| measure | so0 | after i3_pads |
+|---|---|---|
+| FF hold, worst internal | -128.85 ps | -61.99 ps |
+| FF hold violators, all | 8,904 | **1,461** |
+| internal hold ends | 7,905 | 464 |
+| flop→flop | 7,232 | 436 (worst -61.99) |
+| macro→flop | 508 | 27 (worst -29.66) |
+| flop→macro | 167 | 1 |
+| IO flop→port | 996 | 996 (vclk output-hold boundary; pads cannot touch it) |
+| TT setup, worst | -186.15 ps | **-201.03 ps** |
+| TT setup ends below -42 ps | 74 | 70 |
+
+**New problem: 87 clock/reset PAD HITS on M8/M9** in the padded db. They fail the sign-off's short scan and its M9 reservation check.
+
+**Why RESTORED.** The loop's keep rule scores each step on TT setup margin (WNS + 42). That went from -144.15 to -159.03, so the step was rejected even though it removed 94% of the internal hold ends and the whole macro hold tail. --accept-sum-better covers only "more failing ends", not "worse setup margin", so it does not apply as written.
+
+**CT1.** Not launched. It would now target only 27 macro→flop violators, so it is worth even less.
+
+**FOR COORD, decision:**
+- **(a) Keep the i3_pads db.** Then, before it can count, three things are owed:
+  - fix the about 70 TT setup ends (80 of the original 83 were the u_vs/x_qd macro input bus);
+  - clear the 87 clock/reset pad hits;
+  - decide the IO-hold policy (996 ends on the vclk output contract, from the earlier 25 vs 12.5 ps uncertainty question).
+- **(b) Discard i3_pads** and choose another hold lever.
+
+Either way nothing transfers to the counted e8f56012 without reapplying the edits or re-measuring there (ruling 2). Nothing is launched while you decide.
