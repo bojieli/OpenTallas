@@ -1806,3 +1806,25 @@ My own pairs, checked (EXTRACTED):
 - **Host differs from the baseline:** the M8 baseline ran on epyc13, this arm on epyc9.
 - **Predictions (registered 12-17):** COORD "converges", mine "stays above 1,000". Scored on the last GRT-0096 table, or on the capped lower bound if the 10/10 stop fires.
 - **Acceptance:** GRT-0021 must read M9. If it reads M8, COORD is told at once.
+
+### 12-18 LAUNCHED t9 ABSTRACT-EXACT arm on epyc9 (OWNER/COORD 12-18; diagnostic, not countable)
+- **Job:** epyc9 ot-run oth-ubuntu-506143-1797603027, container dpkit-dsdv_slice_c1x_C__t9-506925.
+- **Launch settings:** --mem 64 --threads 12, three flags, OT_STAGE=1, goal grt, rt pinned 436f8c48328e. Admission check OK; at launch epyc9 had 762 GB available (peak 227), 966 GB disk.
+- **Kit:** epyc9:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/ae_t9_arm/gen.
+  - Copy of t9_m11's kit inputs from epyc13, without run/: 603 files identical by sha. The one extra destination file is stale_f2/FAIL_route, which is also in the source; my manifest filter excluded it at depth.
+  - `.no-ff-swap` was written before the copy; leased 72 h.
+- **The ONLY change vs t9_m11:** five macro LEFs (staged sha -> exact sha; receipts beside, in stale_reports/ovfstop10-blanket-views-1218/):
+  - egn c267ce72643325f7 -> ec9ded748360149c
+  - egg 6c4bb870c9c2f00f -> 465077c08cec00f9
+  - xrt1 c1f0a4ab6350d4b5 -> aaece3e8b30176a7
+  - eng_finish b51d28719ccc0ffa -> 1c380c720c490bf5
+  - norm_finish 6dedab2a7bbd86c6 -> 556d1a06e57bdcde
+- **xrt1 label stays:** receipt "detailed export PIN section != base (different ODB?)". The base is the 11-30 view c1f0a4ab; the signed ODB is 6a1fb6f8764a.
+- **Full flow from synth:** ADDITIONAL_LEFS are synth-stage inputs (kit_resume: none), so placement and CTS are re-run. Same macro_place.tcl (2d49ef6043e5c124), M11, PLACE_DENSITY 0.2.
+- **Confounds:**
+  - Host epyc9 differs from t9_m11 (epyc13) and from the baseline t9row (epyc8).
+  - The std-cell placement is fresh.
+  - The placement class FAILs AUTO-GEOM.
+- **Registered (COORD's, unchanged):** M4 overflow < 500 AND total < 1,000. Falsifier: M4 >= 800.
+- **Comparison point:** t9_m11 at M11 = total 1,550, M4 1,061.
+- **My own expectation (ESTIMATE, registered now):** M4 falls to 200-600; total 500-1,200. Five of nine macro types lose most of their M4 blanket, but xrt1 keeps 64.7% M4 OBS and eng_finish 47%.

@@ -77903,3 +77903,24 @@ because the `funcdefects-ffexact` daemon is live on epyc9 too (pid 3606570), not
 - OPS-LANE 06:10 PST epyc13 canary 256 MB dsync: 3.377782036 s
 - 2026-12-18 06:10 PST FLEET epyc14 scratch2 free 93 GB (< 150): fleet floor alarm
 - 2026-12-18 06:10 PST DIED [S81-DSDV-PREFLOOR] ot-run oth-ubuntu-502705-1797603024 on tolerant-swine: rc=12 after 7 s, ended 06:10:26, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/S81-DSDV-PREFLOOR/c1x_t6.m11eol.otrun.log, cmd: --mem 48 --threads 12 --hosts epyc9 --strict-host --priority die --no-spill --dir /srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/c1x_t6.m | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./dsdv_slice_c1x_C__t6/eolswap/openroad.log: --- stderr ---; job log tail: ./dsdv_slice_c1x_C__t6/eolswap/openroad.log: EOLSWAP_DUMP before insts 615280 xrt1_insts 1 u_bound.u_u_s_5S_u_lp_u_xr ./dsdv_slice_c1x_C__t6/eolswap/openroad.log: [INFO ODB-0227] LEF file: /work/eolswap/ot_s81sl_xrt1__eol1130.lef, created 1
+### 12-18 LAUNCHED t9 ABSTRACT-EXACT arm on epyc9 (OWNER/COORD 12-18; diagnostic, not countable)
+- **Job:** epyc9 ot-run oth-ubuntu-506143-1797603027, container dpkit-dsdv_slice_c1x_C__t9-506925.
+- **Launch settings:** --mem 64 --threads 12, three flags, OT_STAGE=1, goal grt, rt pinned 436f8c48328e. Admission check OK; at launch epyc9 had 762 GB available (peak 227), 966 GB disk.
+- **Kit:** epyc9:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/ae_t9_arm/gen.
+  - Copy of t9_m11's kit inputs from epyc13, without run/: 603 files identical by sha. The one extra destination file is stale_f2/FAIL_route, which is also in the source; my manifest filter excluded it at depth.
+  - `.no-ff-swap` was written before the copy; leased 72 h.
+- **The ONLY change vs t9_m11:** five macro LEFs (staged sha -> exact sha; receipts beside, in stale_reports/ovfstop10-blanket-views-1218/):
+  - egn c267ce72643325f7 -> ec9ded748360149c
+  - egg 6c4bb870c9c2f00f -> 465077c08cec00f9
+  - xrt1 c1f0a4ab6350d4b5 -> aaece3e8b30176a7
+  - eng_finish b51d28719ccc0ffa -> 1c380c720c490bf5
+  - norm_finish 6dedab2a7bbd86c6 -> 556d1a06e57bdcde
+- **xrt1 label stays:** receipt "detailed export PIN section != base (different ODB?)". The base is the 11-30 view c1f0a4ab; the signed ODB is 6a1fb6f8764a.
+- **Full flow from synth:** ADDITIONAL_LEFS are synth-stage inputs (kit_resume: none), so placement and CTS are re-run. Same macro_place.tcl (2d49ef6043e5c124), M11, PLACE_DENSITY 0.2.
+- **Confounds:**
+  - Host epyc9 differs from t9_m11 (epyc13) and from the baseline t9row (epyc8).
+  - The std-cell placement is fresh.
+  - The placement class FAILs AUTO-GEOM.
+- **Registered (COORD's, unchanged):** M4 overflow < 500 AND total < 1,000. Falsifier: M4 >= 800.
+- **Comparison point:** t9_m11 at M11 = total 1,550, M4 1,061.
+- **My own expectation (ESTIMATE, registered now):** M4 falls to 200-600; total 500-1,200. Five of nine macro types lose most of their M4 blanket, but xrt1 keeps 64.7% M4 OBS and eng_finish 47%.
