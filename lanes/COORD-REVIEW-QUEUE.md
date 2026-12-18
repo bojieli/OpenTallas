@@ -84000,3 +84000,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-17 20:09 PST DIED [KV-SIGNOFF-LANE] ot-run oth-ubuntu-185587-1797495261 on ubuntu: rc=1 after 71747 s, ended 20:09:58, log /tmp/kv-signoff-c1217/pvlaunch/kv3_pc_v1__cl4ea58a5c__r828e1c2a5.log, cmd: --no-spill --mem 88 --disk 48 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/KV-SIGNOFF-LANE/kv3_pc_v1__cl4ea58a5c__r828e1c | class=DESIGN-FAIL cause=S2CLOSE step 1 clock RESTORE: the step's database has 1 shorts (short scan FAIL)
 - 2026-12-17 20:10 PST FLEET epyc8 disk 20:10 PST: 99% used, 143 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 20:10 PST FLEET epyc14 scratch2 free 80 GB (< 150): fleet floor alarm
+- OPS-LANE 20:11 PST trend: epyc10 scratch2 63959 MB (floor 50 GB), epyc14 scratch2 81450 MB (floor 150 GB). ALARM epyc14 below 90 GB;
