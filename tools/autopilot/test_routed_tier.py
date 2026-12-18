@@ -303,7 +303,7 @@ def test_pin_pair_gate_still_drops_a_record_with_no_block_pin_evidence_anywhere(
         x = c(r)
         assert x["routed"], r
         T.drop_unswept(x, r, swept={})
-        assert not x["routed"] and x["excluded"] and x["reason"] == T.NO_PIN_PAIR, r
+        assert not x["routed"] and x["excluded"] and x["reason"] == T.NO_PIN_PAIR_RESCAN_NOVER, r
 
 
 def test_pin_pair_evidence_of_another_database_is_not_this_records_evidence():
@@ -312,7 +312,7 @@ def test_pin_pair_evidence_of_another_database_is_not_this_records_evidence():
     x = c(r)
     assert x["routed"]                                           # classify reads the summary, which does name this database
     T.drop_unswept(x, r, swept={})
-    assert not x["routed"] and x["excluded"] and x["reason"] == T.NO_PIN_PAIR
+    assert not x["routed"] and x["excluded"] and x["reason"] == T.NO_PIN_PAIR_RESCAN_NOVER   # its stored scan has no version
 
 
 def test_pin_pair_evidence_in_a_stage1_record_is_still_taken_from_checks():
@@ -344,7 +344,7 @@ def test_a_failing_scan_with_block_pin_shapes_is_not_pin_pair_evidence(place):
     x = c(stage2_profile())                                    # routed through the passing form of the same record
     assert x["routed"]
     T.drop_unswept(x, r, swept={})
-    assert not x["routed"] and x["excluded"] and x["reason"] == T.NO_PIN_PAIR
+    assert not x["routed"] and x["excluded"] and x["reason"] == T.NO_PIN_PAIR_RESCAN_NOVER
 
 
 def test_a_pins_only_sweep_of_the_database_is_evidence_without_any_scan():
