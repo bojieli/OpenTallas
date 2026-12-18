@@ -78456,3 +78456,4 @@ Flip count -- is the author's partial count sufficient? NO as proof, YES as risk
   - so0/signoff.json from the first run (inputs show the kit base, generated 2026-12-17T02:45:44Z).
   To rebuild the original so0 sign-off, re-sign the counted db, a3f5cc6b8cf6, about 1 h of stage-2 sign-off. I do not plan to: v6e's stage-2 loop is stopped on the plan finding (-962 ps is a station-seat problem, fixed in P13, not by ECO).
   Leases: epyc9 KV-PV-STRAP/kv3_pv_v6e/kit is leased (72 h, taken 12-18). I keep it renewed. No intel3 re-run is planned; if one happens I lease the exact path first.
+- 2026-12-18 06:40 PST FLEET epyc8 disk 06:40 PST: 99% used, 148 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)

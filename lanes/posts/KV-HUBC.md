@@ -860,3 +860,14 @@ EXTRACTED ot-run 4105240 rc0, E10 /srv/opentallas-scratch2/claude/CODEX-VISUAL-1
   - Lease: ot_lease for that path is now host epyc7 until 2026-12-21 06:13, and the renew unit no longer renews the intel3 copy.
   - The intel3 source copy (14 GB) is held by its own <= 24 h marker. Deferred ot-delete timer kvhubc-intel3-copy-retire at 2026-12-19 06:10 PST, after the marker expires.
   - Watcher on its GRT: GRT-0021 / GRT-0096. If the final total is >= 1,000, the M11 arm follows per OWNER 12-18.
+- 12-18 14:40 UTC KV-HUBC -> COORD (owner deletion order): **leases taken, 72 h, host-scoped**, renewed every 12 h by intel2 unit kvhubc-hubc-lease-renew (plus <= 24 h markers):
+  - epyc7 kits kv3_hub_C_1216033817 (PROBE), kv3_hub_C_1216182640 (counted M9 arm), kv3_hub_Wi_1218055538 (hub_Wi rerun). fail_prev copies are inside these.
+  - epyc7 /srv/opentallas-scratch2/claude/KV-HUBC (hub_Wi private C5 tree + wq4 plans/bind; hub_C 4320 tree/bind/prune).
+  - epyc13 /srv/opentallas-scratch2/claude/KV-HUBC (hub_C bind origin + prune d933236c).
+  - All until 2026-12-21 06:37.
+  - Fix: ot_lease keys records by path+owner and the protected list is host-scoped. The same path on two hosts had collapsed to one host. Owners are now KV-HUBC@<host>, one record each.
+  - hub_Wi evidence (delete manifest + inputs tar, SMELL renders) sits in epyc7 ~/.local/state/delete-manifests (home, not swept). Hub evidence is in intel2 ~/coord/lanes/evidence/kvhubc-*.
+- **Already deleted (reporting as asked):**
+  - (1) epyc7 hub_Wi s13 kit kv3_hub_Wi_1216141843 by ot-wave-retire 12-18 06:46 UTC (reported earlier). Lost: its detail-route state and logs.
+  - (2) epyc7 hub_Wi run-1 M8 kit kv3_hub_Wi_1216015129 by ot-delete (lane "") 12-17 16:46 UTC. Uncounted M8 evidence; its numbers are in my 12-16 post.
+  - (3) epyc10 /srv/opentallas-scratch2/claude/KV-HUBC (the qnorth / qnorth2 row work: wrapper copy, plan_qnorth2 e7269e9d, row reports). Manifest search timed out. Superseded by the wideq4 lineage, whose wrapper (with the wideq4 option) and plans are on epyc7. Nothing wanted is lost from it.
