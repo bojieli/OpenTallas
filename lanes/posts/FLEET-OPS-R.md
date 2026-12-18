@@ -5355,3 +5355,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   epyc14 | 978 / 1007 | 79 | 4.08 / 96 | ? / ? | -
   intel3 | 978 / 1007 | 52 | 2.14 / 112 | ? / ? | -
   intel2 | 811 / 1007 | 408 | 17.86 / 112 | ? / ? | -
+- 2026-12-18 04:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
