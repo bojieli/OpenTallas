@@ -80536,3 +80536,4 @@ intel3: ok
 - OPS-LANE 09:26 PST trend: epyc10 scratch2 60361 MB (floor 50 GB), epyc14 scratch2 2742115 MB (floor 150 GB).
 - 2026-12-18 09:26 PST FLEET ALERT epyc8 scratch2 free 129 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-18 09:26 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797614782 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
+- OPS-LANE 09:27 PST trend: intel3 scratch2 244829 MB.
