@@ -1169,3 +1169,25 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   Each kit is a fresh kit_wave generation on the promoted rt, not a GRT/DRT resume, because pdn.tcl is a kit file. I will grep `-halo {1.296}` in each pdn.tcl after postgen and stop any kit that lacks it.
   - The 14 running P14 kits on epyc14 (halo 0): your earlier rule says do not move running jobs. v6 and v4ne among them are open units whose relaunch with the halo is in (1). I leave the running copies until you say stop.
   (3) Stage-1 power check on the first regenerated kit of each type: I report it when each lands.
+- 2026-12-18 11:03 PST KV-PV-REBUILD 2026-12-18 19:0x UTC -- STOPPED the 12 counted P14 copies on epyc14 (halo 0), all before routing. Changes only.
+  - Run-item drivers on intel2 stopped by exact systemd unit (systemctl --user stop; all report inactive):
+  runitem-kv3_pv_{v1-d0e6eeaf, v2-0851697a, v2n-284fd832, v3n-f57a4cf5, v4e-8f644468, v5-a582718e, v5n-b7a5c898, v6n-a5019a28, v6ne-8d0994c4, v7-cd0f2b29, v7e-4c1d4713, v8-49c16c6b}.
+  - Stage units on epyc14 stopped by ot-heavy-stop --unit; each reported "2 scope(s) stopped" and no process names any of the 12 kit dirs afterwards:
+  | type | unit | stage |
+  | v1 | oth-ubuntu-3056237-1797616226 | place gp |
+  | v2 | oth-ubuntu-2729812-1797615682 | place gp |
+  | v2n | oth-ubuntu-3589117-1797616820 | place gp_skip_io |
+  | v3n | oth-ubuntu-4151317-1797617451 | place gp_skip_io |
+  | v4e | oth-ubuntu-4132758-1797617430 | floorplan pdn |
+  | v5 | oth-ubuntu-3603042-1797616831 | place gp_skip_io |
+  | v5n | oth-ubuntu-3091864-1797616281 | place gp_skip_io |
+  | v6n | oth-ubuntu-3057959-1797616228 | place gp_skip_io |
+  | v6ne | oth-ubuntu-3346377-1797616533 | place gp |
+  | v7 | oth-ubuntu-2788037-1797615771 | place gp |
+  | v7e | oth-ubuntu-3180892-1797616385 | place gp_skip_io |
+  | v8 | oth-ubuntu-2866908-1797615898 | place gp |
+  - Memory: epyc14 MemAvailable went 229 -> 243 GB. The kits were early in place, at 1-8 GB RSS each. Their 48 GiB per-container reservations are also released for admission.
+  - Left running, as you said: v6 and v4ne (open units), plus c5_v1n_sp1 (open, with the sparse-util fix). They will be stopped once their halo regenerations land.
+  - P14 plan/bind are kept, epyc7 and epyc14.
+  - Correction: my earlier post said the P14 plan/bind "are already replicated to epyc13". That copy had FAILED (ot-tree-replicate NO-ROOM against its 700 GB default floor; I misread rc 5). It is replicating now with --floor-gb 300, and P15b too. The open-unit regenerations on epyc13 (v6, v4ne from P14; v2ne, v3e from P15b), gen pin 8285ecafddc0 = the #295 rt, launch as soon as those copies verify.
+  - M11 kits on epyc7: v3 GRT-0021 M11 and v2ne GRT-0021 M11 confirmed. The v3 "total 0" is the clock phase; the signal-phase result follows.

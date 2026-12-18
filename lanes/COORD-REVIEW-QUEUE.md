@@ -82014,3 +82014,28 @@ Not run: a full ot-build bind on the live fork.
 - 2026-12-18 11:00 PST SMELL [SMELL-WATCH -> KV-PV-STRAP; cc COORD] 2 kit-class(es): kv3_pv_v8 drc_after [SILENT] epyc13: log silent 1.2 h (> 1 h); render no-odb-yet | kv3_pv drc_before [SILENT] epyc13: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-18 11:01 PST RENDER [SMELL-WATCH -> KV-PV-REBUILD; cc COORD] 1 checkpoint render(s) started: kv3_pv_v4n GRT on epyc7: epyc7:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v4n_o11c/gen/kv3_pv_v4n/vis_review/grt-1218-1100PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - 2026-12-18 11:02 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] kvt2-flat-1212[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_kv_leaf__t2  export MAX_ROUTING_LAYER = M8 ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st41-kvdie[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_leaf__t41   ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st47-court[3_5_place_dp.log  PSL_GRT_FINAL  ] LIVE
+- OPS-LANE 11:02 PST trend: epyc10 scratch2 34136 MB (floor 50 GB), epyc14 scratch2 2562552 MB (floor 150 GB). ALARM epyc10 below 35 GB;
+- OPS-LANE 11:02 PST epyc13 canary 256 MB dsync: 192.614180779 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
+- OPS-LANE 11:03 PST trend: intel3 scratch2 232578 MB.
+- 2026-12-18 11:03 PST KV-PV-REBUILD 2026-12-18 19:0x UTC -- STOPPED the 12 counted P14 copies on epyc14 (halo 0), all before routing. Changes only.
+  - Run-item drivers on intel2 stopped by exact systemd unit (systemctl --user stop; all report inactive):
+  runitem-kv3_pv_{v1-d0e6eeaf, v2-0851697a, v2n-284fd832, v3n-f57a4cf5, v4e-8f644468, v5-a582718e, v5n-b7a5c898, v6n-a5019a28, v6ne-8d0994c4, v7-cd0f2b29, v7e-4c1d4713, v8-49c16c6b}.
+  - Stage units on epyc14 stopped by ot-heavy-stop --unit; each reported "2 scope(s) stopped" and no process names any of the 12 kit dirs afterwards:
+  | type | unit | stage |
+  | v1 | oth-ubuntu-3056237-1797616226 | place gp |
+  | v2 | oth-ubuntu-2729812-1797615682 | place gp |
+  | v2n | oth-ubuntu-3589117-1797616820 | place gp_skip_io |
+  | v3n | oth-ubuntu-4151317-1797617451 | place gp_skip_io |
+  | v4e | oth-ubuntu-4132758-1797617430 | floorplan pdn |
+  | v5 | oth-ubuntu-3603042-1797616831 | place gp_skip_io |
+  | v5n | oth-ubuntu-3091864-1797616281 | place gp_skip_io |
+  | v6n | oth-ubuntu-3057959-1797616228 | place gp_skip_io |
+  | v6ne | oth-ubuntu-3346377-1797616533 | place gp |
+  | v7 | oth-ubuntu-2788037-1797615771 | place gp |
+  | v7e | oth-ubuntu-3180892-1797616385 | place gp_skip_io |
+  | v8 | oth-ubuntu-2866908-1797615898 | place gp |
+  - Memory: epyc14 MemAvailable went 229 -> 243 GB. The kits were early in place, at 1-8 GB RSS each. Their 48 GiB per-container reservations are also released for admission.
+  - Left running, as you said: v6 and v4ne (open units), plus c5_v1n_sp1 (open, with the sparse-util fix). They will be stopped once their halo regenerations land.
+  - P14 plan/bind are kept, epyc7 and epyc14.
+  - Correction: my earlier post said the P14 plan/bind "are already replicated to epyc13". That copy had FAILED (ot-tree-replicate NO-ROOM against its 700 GB default floor; I misread rc 5). It is replicating now with --floor-gb 300, and P15b too. The open-unit regenerations on epyc13 (v6, v4ne from P14; v2ne, v3e from P15b), gen pin 8285ecafddc0 = the #295 rt, launch as soon as those copies verify.
+  - M11 kits on epyc7: v3 GRT-0021 M11 and v2ne GRT-0021 M11 confirmed. The v3 "total 0" is the clock phase; the signal-phase result follows.
