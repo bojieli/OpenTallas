@@ -102,3 +102,4 @@ S81	slice_station__t6__cl0755c26e	R49-21 newest-record pick would change this un
 S81	slice_station__t7__cl362204c4	R49-21 newest-record pick would change this unit published row; old pick kept until RECORDS-HYGIENE binds it with DIE-BOUND (unit, record, evidence, date)
 S81	slice_station__t7__cl503f4913	R49-21 newest-record pick would change this unit published row; old pick kept until RECORDS-HYGIENE binds it with DIE-BOUND (unit, record, evidence, date)
 S81	slice_station__t8	R49-21 newest-record pick would change this unit published row; old pick kept until RECORDS-HYGIENE binds it with DIE-BOUND (unit, record, evidence, date)
+KV	kv3_pv_v3ne	KV-PV-STRAP 12-18 (COORD): keep counted record 54c78470 (db b292c0e7, 51 nm trim) over the drain-scanned UNGATED 96 nm candidate ad69a80b (db 457c7ced) until its gate + count-audit dry run pass; lowest-id order keeps 54c78470. Remove this row (or replace with DIE-BOUND) when the candidate is cleared.
