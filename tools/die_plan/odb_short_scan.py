@@ -21,6 +21,19 @@ intersection has positive area and whose owners differ are an overlap:
                    abstract can be a blanket around the net's own pin: reported, judged on the real macro layout)
 Zero-area contact (abutting shapes) is not an overlap.  Same-owner overlaps are never reported.
 
+CFG7-CLOCK-OPEN 12-16 (issue #96): "macro_pin_contact" is the POSITIVE form of the macro-pin open check.  macro_pin_landing asks
+whether a pin's wire sits on a SUSPECT rectangle instead of pin metal, and macro_landings only records a pin whose master still
+HAS suspect rectangles -- so a view whose false rectangle has since been deleted, routed while it was still there, produces no
+suspects, no landing record and no verdict: that check needs the lie still present to detect the consequence of the lie.
+macro_pin_contact instead asks, of every connected macro pin on a routed net, whether the wire TOUCHES the pin's own metal, and
+reports "open_no_contact" when it does not -- whatever the abstract looks like now.  Pin metal only is held in memory; the wire is
+tested as it streams past.
+  LIMIT (stated, not resolved; see CONTACT_LIMIT): the check is untested on an ABUTTED die.  A macro pin that is joined to
+  another macro's pin by abutment while its net is wired elsewhere would read as open_no_contact, because no routed wire touches
+  it.  It was measured on two routed multi-macro databases only (45,320 pin connections, 0 opens) and neither is shown to contain
+  that construct, so a FAIL here is a defect claim on an unabutted unit and a SUSPECT on an abutted one until the abutment
+  class is counted.
+
   OT_SHORT_SCAN_ARGS="DB.odb [--out OUT.json] [--max-list N] [--no-macro] [--no-special]" openroad -python -exit odb_short_scan.py
   python3 odb_short_scan.py --def 6_final.def --tech-lef TECH.lef [--out OUT.json]     the same scan on DEF text (nets and special
                    nets; no macro shapes; needs no container: used for the fleet-wide scan of the signed store)
@@ -304,10 +317,10 @@ def place_rect(inst, x0, y0, x1, y1):
 
 
 LANDING_RULE = 2            # bump when what counts as suspect changes: older results are then not reused
-SCANNER_VERSION = 1         # bump when this scanner's CONCLUSION about the same database changes (a new gate, an unchecked read no
+SCANNER_VERSION = 2         # bump when this scanner's CONCLUSION about the same database changes (a new gate, an unchecked read no
                             # longer clean): a stored result without this number, or with another, is not reused -- the database sha
                             # is unchanged by a scanner fix, so only this number tells a vacuous old PASS from a measured one.
-                            # 1 = die_pads: an unchecked pad scan is not a clean one (#132).  Absent = scanned before that.
+                            # 1 = die_pads: an unchecked pad scan is not a clean one (#132).  2 = macro_pin_contact gate (#100).  Absent = scanned before #132.
 
 
 def suspect_rects(pins, supply, unit=1.0, size=None):
@@ -385,6 +398,107 @@ def judge_landings(landings, boxes):
             if not touches(real, wire) and touches(sus, wire):
                 bad.append(dict(inst=inst, pin=pin, net=net))
     return dict(rule=LANDING_RULE, checked=checked, open_on_suspect=len(bad), first=bad[:20])
+
+
+CONTACT_RULE = 1            # bump when what counts as a contact changes: older results are then not reused
+CONTACT_LIMIT = ("ABUTTED PINS ARE REPORT-ONLY: a macro pin whose own metal touches another macro's pin metal on the same net is "
+                 "joined by abutment, is not judged open (counted in abutted_unjudged) and is NOT shown connected to the wire. "
+                 "Measured on no abutted database (none was available); the two routed multi-macro databases scanned "
+                 "(45,320 connections, 0 opens) are not shown to contain the construct. Not judged either: a pin joined by "
+                 "abutment to a block pin, a cell pin or PG metal")
+
+
+def mark_abutted(contacts, cell=8192):
+    """a connected macro pin whose own metal overlaps or abuts the pin metal of a DIFFERENT macro instance on the same net is joined
+    to it by abutment: no routed wire has to touch it.  Sets p["abutted"] on both.  Spatial hash, so a clock net with thousands of
+    macro pins is not quadratic.  Report-only class: judge_contacts counts these in abutted_unjudged and never fails them."""
+    for net, pins in contacts.items():
+        if len(pins) < 2:
+            continue
+        grid = {}
+        for i, p in enumerate(pins):
+            for ln, r in p["rects"]:
+                for gx in range(r[0] // cell, r[2] // cell + 1):
+                    for gy in range(r[1] // cell, r[3] // cell + 1):
+                        grid.setdefault((ln, gx, gy), []).append((i, r))
+        for items in grid.values():
+            for a in range(len(items)):
+                for b in range(a + 1, len(items)):
+                    (i, r), (j, q) = items[a], items[b]
+                    if pins[i]["inst"] != pins[j]["inst"] and r[0] <= q[2] and q[0] <= r[2] and r[1] <= q[3] and q[1] <= r[3]:
+                        pins[i]["abutted"] = pins[j]["abutted"] = True
+
+
+def mark_contact(pins, ln, box):
+    """one streamed wire box (layer name, (x0, y0, x1, y1)) against the connected macro pins of its net: a pin whose own metal on
+    that layer overlaps or abuts the box is touched.  Mutates pins[i]["hit"]."""
+    for p in pins:
+        if not p["hit"] and any(l == ln and r[0] <= box[2] and box[0] <= r[2] and r[1] <= box[3] and box[1] <= r[3]
+                                for l, r in p["rects"]):
+            p["hit"] = True
+
+
+def mark_contact_shape(pins, sh, via_boxes):
+    """the wire shape `sh` of a routed net (a plain wire, or a via expanded through via_boxes) against the net's macro pins"""
+    if sh.isVia():
+        v = sh.getTechVia() or sh.getVia()
+        for (ln, x0, y0, x1, y1) in via_boxes(v):
+            mark_contact(pins, ln, (sh.xMin() + x0, sh.yMin() + y0, sh.xMin() + x1, sh.yMin() + y1))
+    elif sh.getTechLayer() is not None:
+        mark_contact(pins, sh.getTechLayer().getName(), (sh.xMin(), sh.yMin(), sh.xMax(), sh.yMax()))
+
+
+def macro_contacts(block):
+    """CFG7-CLOCK-OPEN 12-16 (issue #96): every connected macro pin, with its REAL pin metal placed, so the scan can assert the
+    net's wire TOUCHES that metal.
+
+    judge_landings answers the opposite question -- it reports a pin whose wire touches a SUSPECT rect and not pin metal -- and
+    macro_landings only records a pin at all when its master currently has suspect rects (`if not sus: continue`).  So a view whose
+    false rectangle has since been deleted, routed while it was still there, has no suspects, no landing record and no verdict: the
+    check needs the lie still present to detect the consequence of the lie.  This one needs nothing but the pin and the wire.
+
+    -> {net name: [{inst, pin, rects: [(layer, (x0, y0, x1, y1))], hit: False}]} for signal pins of BLOCK masters whose iterm has
+    a net.  Only the pin's own metal is stored (no wire boxes), so memory is O(connected macro pins), not O(routed shapes)."""
+    views, out = {}, {}
+    for inst in block.getInsts():
+        m = inst.getMaster()
+        if not m.isBlock():
+            continue
+        v = views.get(m.getName())
+        if v is None:
+            v = views[m.getName()] = {
+                t.getName(): [(g.getTechLayer().getName(), (g.xMin(), g.yMin(), g.xMax(), g.yMax()))
+                              for mp in t.getMPins() for g in mp.getGeometry()
+                              if not g.isVia() and g.getTechLayer() is not None and g.getTechLayer().getName().startswith("M")]
+                for t in m.getMTerms() if str(t.getSigType()) not in ("POWER", "GROUND")}
+        for it in inst.getITerms():
+            rs = v.get(it.getMTerm().getName())
+            net = it.getNet()
+            if not rs or net is None:
+                continue
+            out.setdefault(net.getName(), []).append(dict(
+                inst=inst.getName(), pin=it.getMTerm().getName(),
+                rects=[(ln, place_rect(inst, *r)) for ln, r in rs], hit=False, abutted=False))
+    mark_abutted(out)
+    return out
+
+
+def judge_contacts(contacts, wired):
+    """-> the verdict.  A connected macro pin whose net IS routed and whose wire touches none of the pin's own metal is an open,
+    whatever the abstract looks like now.  A net with no wire is left to the connectivity checks, as in judge_landings."""
+    checked, bad, abutted = 0, [], 0
+    for net, pins in sorted(contacts.items()):
+        if net not in wired:
+            continue
+        for p in pins:
+            if not p["hit"] and p.get("abutted"):
+                abutted += 1                     # joined by abutment to another macro's pin: report-only, never an open
+                continue
+            checked += 1
+            if not p["hit"]:
+                bad.append(dict(inst=p["inst"], pin=p["pin"], net=net))
+    return dict(rule=CONTACT_RULE, checked=checked, open_no_contact=len(bad), abutted_unjudged=abutted, first=bad[:20],
+                limit=CONTACT_LIMIT)
 
 
 CLOCK_TAP_RE = re.compile(r"^(clk|ck)(_[tc]\d+)?(\[\d+\])?$")
@@ -554,8 +668,13 @@ def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
     landings = macro_landings(block, seen) if macro else {}
     landed = {}                                   # net -> routed boxes, kept only for nets on a pin with suspect rects
     keep = [None]
+    contacts = macro_contacts(block) if macro else {}
+    cwired = set()                                # nets that carry a wire, so an unrouted net is not called open
+    touch = [None]                                # the current net's connected macro pins, or None
 
     def put(sh, oid):
+        if touch[0] is not None:                  # positive contact test, streamed: no wire box is retained
+            mark_contact_shape(touch[0], sh, via_boxes)
         if keep[0] is not None:
             if sh.isVia():
                 v = sh.getTechVia() or sh.getVia()
@@ -609,6 +728,9 @@ def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
             itr.begin(w)
             used = set()
             keep[0] = landed.setdefault(nm, []) if nm in landings else None
+            touch[0] = contacts.get(nm)
+            if touch[0] is not None:
+                cwired.add(nm)
             while itr.getNextPath(path):
                 while itr.getNextShape(pshape):
                     sh = pshape.shape
@@ -704,6 +826,9 @@ def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
     if macro:
         stats["macro_pin_landing"] = dict(judge_landings(landings, landed), macro_masters=len(seen["masters"]),
                                           suspect_masters=len(seen["suspect_masters"]), macro_connections=seen["connections"])
+        # the positive form (issue #96): not "no wire on a suspect rect" but "the wire reaches the pin's own metal"
+        stats["macro_pin_contact"] = dict(judge_contacts(contacts, cwired),
+                                          connected_pins=sum(len(v) for v in contacts.values()), wired_nets=len(cwired))
     stats["wire_layers"] = {k: n for k, n in sorted(wire_layers.items()) if k.startswith("M")}
     try:                                                   # the M4 / M5 spacing table the database really carries (PRL rule: 25 vs stock 24)
         stats["spacing_table"] = {n: db.getTech().findLayer(n).findV55Spacing(24, 20) for n in ("M4", "M5")}
@@ -1172,6 +1297,16 @@ def main(argv):
     opens = (stats.get("macro_pin_landing") or {}).get("open_on_suspect", 0)
     if opens:
         print("ODB_SHORT_SCAN OPEN %s: %d macro pin connections end on abstract metal that is not pin metal" % (name, opens), flush=True)
+    ab = (stats.get("macro_pin_contact") or {}).get("abutted_unjudged", 0)
+    if ab:
+        print("ODB_SHORT_SCAN ABUTTED-UNJUDGED %s: %d macro pin(s) touch another macro's pin on their net and no wire; "
+              "REPORT-ONLY, not an open and not shown connected to the wire" % (name, ab), flush=True)
+    noc = (stats.get("macro_pin_contact") or {}).get("open_no_contact", 0)
+    if noc:
+        c = stats["macro_pin_contact"]
+        print("ODB_SHORT_SCAN NO-CONTACT %s: %d of %d routed macro pin connection(s) have no wire on the pin's own metal: %s"
+              % (name, noc, c["checked"], ", ".join("%s %s (%s)" % (b["inst"], b["pin"], b["net"]) for b in c["first"][:6])), flush=True)
+        print("ODB_SHORT_SCAN NO-CONTACT LIMIT %s: %s" % (name, CONTACT_LIMIT), flush=True)
     dp = stats.get("die_pads")
     if dp is not None:
         print("ODB_SHORT_SCAN DIE-PADS %s: %d PG sites, %d tap pads, %d upper-layer shapes checked, %d of the tap net itself excluded; foreign metal inside: %d / %d"
@@ -1182,7 +1317,7 @@ def main(argv):
     # A pad record is clean only when it looked: sites AND shapes examined, then no hits.  shapes_checked joins the gate because pads
     # with zero upper-layer shapes examined is also "looked nowhere" (issue #115); pg_hits == 0 alone never means clean.
     pad_bad = die_pads_bad(dp)
-    return 1 if a.fail_exit and (rep["shorts"] or rep["macro_overlaps"] or opens or pad_bad) else 0
+    return 1 if a.fail_exit and (rep["shorts"] or rep["macro_overlaps"] or opens or noc or pad_bad) else 0
 
 
 if __name__ == "__main__":

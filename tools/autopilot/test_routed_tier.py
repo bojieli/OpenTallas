@@ -303,7 +303,7 @@ def test_pin_pair_gate_still_drops_a_record_with_no_block_pin_evidence_anywhere(
         x = c(r)
         assert x["routed"], r
         T.drop_unswept(x, r, swept={})
-        assert not x["routed"] and x["excluded"] and x["reason"] == T.NO_PIN_PAIR, r
+        assert not x["routed"] and x["excluded"] and x["reason"] == T.NO_PIN_PAIR_RESCAN_NOVER, r
 
 
 def test_pin_pair_evidence_of_another_database_is_not_this_records_evidence():
@@ -312,7 +312,7 @@ def test_pin_pair_evidence_of_another_database_is_not_this_records_evidence():
     x = c(r)
     assert x["routed"]                                           # classify reads the summary, which does name this database
     T.drop_unswept(x, r, swept={})
-    assert not x["routed"] and x["excluded"] and x["reason"] == T.NO_PIN_PAIR
+    assert not x["routed"] and x["excluded"] and x["reason"] == T.NO_PIN_PAIR_RESCAN_NOVER   # its stored scan has no version
 
 
 def test_pin_pair_evidence_in_a_stage1_record_is_still_taken_from_checks():
@@ -344,7 +344,7 @@ def test_a_failing_scan_with_block_pin_shapes_is_not_pin_pair_evidence(place):
     x = c(stage2_profile())                                    # routed through the passing form of the same record
     assert x["routed"]
     T.drop_unswept(x, r, swept={})
-    assert not x["routed"] and x["excluded"] and x["reason"] == T.NO_PIN_PAIR
+    assert not x["routed"] and x["excluded"] and x["reason"] == T.NO_PIN_PAIR_RESCAN_NOVER
 
 
 def test_a_pins_only_sweep_of_the_database_is_evidence_without_any_scan():
@@ -363,6 +363,33 @@ def test_drop_unswept_leaves_an_already_excluded_record_with_its_own_reason():
     T.drop_unswept(x, r, swept={})
     assert x["reason"] == "known short (x)"
 
+
+def test_a_stale_scanner_version_scan_is_dropped_as_rescan_pending_not_as_no_scan():
+    """PR #100: SCANNER_VERSION 2 re-runs stored scans; a record whose scan is of an older scanner (and carries no usable
+    pin-shape evidence) says so, and a record with no scan at all keeps the old reason"""
+    r = stage2_profile()
+    r["short_scan"].update(verdict="FAIL", scanner_version=1)
+    r["checks"]["short_scan"].update(verdict="FAIL", scanner_version=1)
+    x = c(r)
+    T.drop_unswept(x, r, swept={})
+    assert x["excluded"] and x["reason"] == "scanner version changed: re-scan pending"
+    r = stage2_profile()
+    r["short_scan"].update(verdict="FAIL", scanner_version=T.SCAN_SCANNER_VERSION)
+    r["checks"]["short_scan"].update(verdict="FAIL", scanner_version=T.SCAN_SCANNER_VERSION)
+    x = c(r)
+    T.drop_unswept(x, r, swept={})
+    assert x["excluded"] and x["reason"] == T.NO_PIN_PAIR
+    r = stage2_profile()
+    r["short_scan"] = r["checks"]["short_scan"] = None
+    x = c(r)
+    T.drop_unswept(x, r, swept={})
+    assert x["reason"] == T.NO_PIN_PAIR
+
+
+def test_the_scanner_version_here_is_the_scanners():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "die_plan"))
+    import odb_short_scan
+    assert T.SCAN_SCANNER_VERSION == odb_short_scan.SCANNER_VERSION
 
 def _t15():
     """the REAL ot_s81sl_leaf__t15 record the S81 leaf lane found counted while failing its own DRC rule (abbfece4c0df, db 82730a196782)"""

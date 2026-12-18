@@ -3170,7 +3170,7 @@ def m9_reservation_guard(rec):
 
 SHORT_SCAN_TOOL = "odb_short_scan.py"
 SHORT_SCAN_SCHEMA = "opentallas.signoff_short_scan.v1"
-SHORT_SCAN_SCANNER_VERSION = 1       # = odb_short_scan.SCANNER_VERSION (a test pins the two equal): a stored scan by another scanner is not reused
+SHORT_SCAN_SCANNER_VERSION = 2       # = odb_short_scan.SCANNER_VERSION (a test pins the two equal): a stored scan by another scanner is not reused
 SHORT_SCAN_FALLBACK = "/srv/opentallas-scratch2/claude/rt/current/tools/die_plan/odb_short_scan.py"
 
 
@@ -3230,16 +3230,24 @@ def short_scan_result(report, rc, **info):
         if not (dp.get("pg_pads") and dp.get("tap_pads")) else
         ("die_pads: no upper-layer shape examined although the database carries %d shape(s) on M8-M11: the scan looked nowhere" % upper)
         if dp.get("shapes_checked") == 0 and upper else None)
-    bad = stack_violation(stats) or (land and "macro_pin: %d connection(s) end on abstract metal that is not pin metal (open)" % land) or pad_bad
+    # CFG7-CLOCK-OPEN 12-16 (issue #96): the positive form.  macro_pin_landing is silent once the false rectangle has been
+    # deleted from the view, because it needs that rectangle to report anything; this asks whether the wire reached the pin.
+    noc = (stats.get("macro_pin_contact") or {}).get("open_no_contact")
+    bad = (stack_violation(stats)
+           or (land and "macro_pin: %d connection(s) end on abstract metal that is not pin metal (open)" % land)
+           or (noc and "macro_pin: %d routed connection(s) have no wire on the pin's own metal (open; abutted pins are report-only and not counted here, see macro_pin_contact.limit)" % noc)
+           or pad_bad)
     if bad:
         return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="FAIL", shorts=n, reason=bad, scanner_version=report.get("scanner_version"), wire_layers=stats.get("wire_layers"),
                     shapes=report.get("shapes"), nets_wired=stats.get("wired"), die_pads=stats.get("die_pads"),
-                    tech_top=stats.get("tech_top"), macro_pin_landing=stats.get("macro_pin_landing"), spacing_table=stats.get("spacing_table"))
+                    tech_top=stats.get("tech_top"), macro_pin_landing=stats.get("macro_pin_landing"),
+                    macro_pin_contact=stats.get("macro_pin_contact"), spacing_table=stats.get("spacing_table"))
     return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="PASS" if n == 0 else "FAIL", shorts=n, scanner_version=report.get("scanner_version"), block_pin_shapes=stats.get("block_pin_shapes"),
                 die_um=stats.get("die_um"),
                 short_pairs=report.get("short_pairs"), shapes=report.get("shapes"), nets_wired=stats.get("wired"),
                 fixed_wired=stats.get("fixed_wired"), layers=sorted(report.get("per_layer") or {}),
-                macro_pin_landing=stats.get("macro_pin_landing"), die_pads=stats.get("die_pads"), tech_top=stats.get("tech_top"), spacing_table=stats.get("spacing_table"),
+                macro_pin_landing=stats.get("macro_pin_landing"), macro_pin_contact=stats.get("macro_pin_contact"),
+                die_pads=stats.get("die_pads"), tech_top=stats.get("tech_top"), spacing_table=stats.get("spacing_table"),
                 wire_layers=stats.get("wire_layers"), pin_layers=stats.get("pin_layers"),
                 first=[dict(layer=x["layer"], a=x["a"], b=x["b"], bbox_um=x["bbox_um"]) for x in sites[:20]])
 
@@ -3272,7 +3280,7 @@ def prior_geometry_results(disc):
         # number a PASS that read nothing (die_pads unchecked, before #132) was reused for ever
         # nor, for a kit whose keepouts are judged from the database (no floorplan log), one without tap port names (TAP-PORTS 12-16)
         pads_ok = pads_ok and (not names_needed or all(isinstance((ss.get("die_pads") or {}).get(k), list) for k in ("tap_terms", "tap_unpadded_terms", "tap_edge_terms")))
-        if "short_scan" not in out and ss.get("verdict") in ("PASS", "FAIL") and ss.get("odb_sha256") == sha and pads_ok and (ss.get("macro_pin_landing") or {}).get("rule") == 2 \
+        if "short_scan" not in out and ss.get("verdict") in ("PASS", "FAIL") and ss.get("odb_sha256") == sha and pads_ok and (ss.get("macro_pin_landing") or {}).get("rule") == 2 and (ss.get("macro_pin_contact") or {}).get("rule") == 1 \
                 and ss.get("scanner_version") == SHORT_SCAN_SCANNER_VERSION:
             out["short_scan"] = dict(ss, reused_from=str(f))
         if "pg_connectivity" not in out and pg.get("verdict") in ("PASS", "FAIL"):
