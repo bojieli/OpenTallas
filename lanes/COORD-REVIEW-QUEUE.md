@@ -82075,3 +82075,4 @@ Not run: a full ot-build bind on the live fork.
   intel3 | 441 / 1007 | 224 | 75.06 / 112 | ? / ? | -
   intel2 | 864 / 1007 | 339 | 11.30 / 112 | ? / ? | -
 - 2026-12-18 11:09 PST DIED [S81-SVC-OWNER] ot-run otrun-tolerant-swine-1525024 on tolerant-swine: rc=78 after 0 s, ended 11:08:49, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/S81-SVC-OWNER/s81_svc_lo_dsdv_svc_rs__t1_1218101137/kit_rtl.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsd | class=NOT-RUN cause=NOT-RUN every requested host is held (epyc13: HOLD DISK-LATENCY OPS-LANE canary above 20 s twice in a row (COO
+- 2026-12-18 11:09 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 2 event(s): cbn_q00__cldbcda913 unstarted waiter RESTAGED (epyc8 -> epyc10); cbx_q10__cl94a12200_h unstarted waiter RESTAGED (epyc8 -> epyc10)
