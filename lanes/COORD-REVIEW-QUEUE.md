@@ -78571,3 +78571,22 @@ Findings, ranked (none blocking):
 - 2026-12-18 06:46 PST FLEET [hub-git-sync tolerant-swine] HUB-SYNC-FAILED for 35 min (since 2026-12-18 06:11 PST): non-log local edits (COMMIT them; never git checkout/restore/stash this checkout) in the hub checkout, not touched; the append logs were committed and synced first: lanes/ALERTS-DISK.txt (writers: lanes/ALERTS-DISK.txt[mtime 06:45:06]). The autopilot reads a stale coord checkout until it clears.
 - OPS-LANE 06:46 PST trend: intel3 scratch2 357867 MB.
 - 2026-12-18 06:46 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] kvt2-flat-1212[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_kv_leaf__t2  export MAX_ROUTING_LAYER = M8 ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st41-kvdie[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_leaf__t41   ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st47-court[3_5_place_dp.log  PSL_GRT_FINAL  ] LIVE
+- 06:48 DIE-QC epyc14 scratch2 free 3161 GB, falling -6111 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+## 2026-12-18  epyc13 t29p loss (fleet-fix audit): what it held; armB INTACT
+- armB (t29 standing best) INTACT: epyc10 S81-LEAF-OVF/t29p/armB_ln21up/plan/route-plan.json, sha 024eae417f155fbe, 150,787,616 B, mtime 12-16 05:32 (re-verified now; leased to 12-21).
+- epyc13 t29p held armA_ln2up (~15-17 GB): a sha-manifest copy (1076 files, manifest 1074a86519d9) of the epyc10 armA bound dir, moved 12-16 and routed THERE from CTS (oth-ubuntu-3969923-...) -> the in-outline armA result 17,089 @ GRT it10. UNIQUE and LOST: that copy's CTS/GRT outputs (4_cts, 5_1_grt.log). Still elsewhere: epyc10 t29p/armA_ln2up (plan 240e373aec90, bound inputs; no route outputs). The armA number and verdict are in this post (superseded by armB 16,780). epyc13 t29p currently still holds armD_lddeep (12-17).
+- Effect on reported results: none (armA is not the standing best and not cited by any row; the t29 M11 exception row cites epyc10 t29p/armC_ft2align, intact and leased). Rebuild: NONE.
+- 2026-12-18 06:48 PST KV-PV-REBUILD 2026-12-18 UTC -- intel3 KV-PV-REBUILD/pcclk (9.7 GB, deleted while leased): what it held, and nothing unique is lost.
+  - What it held: sha-verified WORKING COPIES of the routed databases I checked with pc_clk_check on 12-17 (rt 4d9666d07699, pc_clk_check 1b27f21e64e9a4b8). These are the five kv3_pc__cl5a95b461__r882954158 rb1 generations:
+  | gen | db sha |
+  | gen | 4c310d10 |
+  | gen__s2r1 | 10dcaae9 |
+  | s2r1^2 | b780680c |
+  | s2r1^3 | 5947b02f |
+  | s2r1^4 | d49ae1f8, the counted one |
+  Each copy was taken because the checker had to run on intel3. Plus the checker's scratch output.
+  - The results did not live there:
+  - lanes/PCCLK-CHECK.tsv on intel2 (37 lines; 6 PASS rows written through the merged pcclk_record writer);
+  - intel2 ~/kvpvr/pcclk_manifest.json and pcclk_run_1217.log, which hold each PCCLK verdict line and the record sign-off path.
+  - Sources still exist (checked just now): all five 6_final.odb under epyc9 PC-REBUILD/kv3_pc__cl5a95b461__r882954158_rb1/<gen>/... (that tree is leased since 12-18). The sixth PCCLK row (kv3_pc__cl254f2e73__r872e39b5a, db 80948f3e) was checked in place on epyc13 KV-PC-STUCK and its db is present.
+  - So nothing unique is lost. If the PCCLK rows ever need re-proof, re-run pc_clk_check on the epyc9 sources (minutes each).

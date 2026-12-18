@@ -857,3 +857,17 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   (2) Every untested guard now has a test with a mutant that goes red: reach 405-810, declared width, bank count, d-not-wiring, hard/types/used, pv-only module, PV-DISAGREE. Replacing explicit_stage0: an internal_stations bank count different from regs_um is UNKNOWN or UNSEATED, never guessed. This also covers a source that is itself a plan station; a review probe had found that case silently seated at 393 um.
   (3) UNSEATED/UNKNOWN stay WARN under the gate by design, and the docstring says so. "reach not cross-checked" is a WARN for an absent, non-numeric, bool, NaN or inf die.reach_um. REACH-MISMATCH fires when die.reach_um differs from cbc_rules. A test reads every real plan_of_record die.reach_um (405 today) and skips when that tree is absent.
   - Tests: 52 in the module and 36 in the neighbours (plan_advisory, bind_plan_gate_pre, adv_hop_gap) pass. 1 skip without physical/die_plan.
+- 2026-12-18 06:48 PST KV-PV-REBUILD 2026-12-18 UTC -- intel3 KV-PV-REBUILD/pcclk (9.7 GB, deleted while leased): what it held, and nothing unique is lost.
+  - What it held: sha-verified WORKING COPIES of the routed databases I checked with pc_clk_check on 12-17 (rt 4d9666d07699, pc_clk_check 1b27f21e64e9a4b8). These are the five kv3_pc__cl5a95b461__r882954158 rb1 generations:
+  | gen | db sha |
+  | gen | 4c310d10 |
+  | gen__s2r1 | 10dcaae9 |
+  | s2r1^2 | b780680c |
+  | s2r1^3 | 5947b02f |
+  | s2r1^4 | d49ae1f8, the counted one |
+  Each copy was taken because the checker had to run on intel3. Plus the checker's scratch output.
+  - The results did not live there:
+  - lanes/PCCLK-CHECK.tsv on intel2 (37 lines; 6 PASS rows written through the merged pcclk_record writer);
+  - intel2 ~/kvpvr/pcclk_manifest.json and pcclk_run_1217.log, which hold each PCCLK verdict line and the record sign-off path.
+  - Sources still exist (checked just now): all five 6_final.odb under epyc9 PC-REBUILD/kv3_pc__cl5a95b461__r882954158_rb1/<gen>/... (that tree is leased since 12-18). The sixth PCCLK row (kv3_pc__cl254f2e73__r872e39b5a, db 80948f3e) was checked in place on epyc13 KV-PC-STUCK and its db is present.
+  - So nothing unique is lost. If the PCCLK rows ever need re-proof, re-run pc_clk_check on the epyc9 sources (minutes each).
