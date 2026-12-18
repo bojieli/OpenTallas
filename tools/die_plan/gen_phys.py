@@ -9382,7 +9382,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     if gpl_plain and not t.get("ft_slots"):
         raise ValueError(f"type {tn}: --gpl-plain is for pure-FT corridor kits; the type has no ft_slots")
     plain_optin = False
-    if not gpl_plain and not t.get("ft_slots") and gpl_plain_optin_on():     # OT_GPL_PLAIN_OPTIN: explicit opt-in, non-FT type only
+    if not gpl_plain and gpl_plain_optin_on():     # OT_GPL_PLAIN_OPTIN: explicit opt-in, any type (with or without ft_slots)
         gpl_plain = plain_optin = True
     import core_clock_groups as CG
     grouped = CG.network_manifest(P, tn)  # reject incomplete endpoint/network data before writing a kit
@@ -10021,7 +10021,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
            # KV-KITS-5 10-27 (opt-in gen.py phys --gpl-plain TYPES): pure-FT corridor kits (stations FIRM at their
            # plan sites, ~3k um2 movable vs 200k fixed) place on plain wirelength; routability-driven GPL inflated
            # +1495% and diverged on kv3_hub_Ei (GPL-0305 after 2h25m), plain GPL converged in 438 s
-           *(["# OT_GPL_PLAIN_OPTIN=1 effective: plain GPL on a type without ft_slots (opt-in, not the default)"] if plain_optin else []),
+           *(["# OT_GPL_PLAIN_OPTIN=1 effective: plain GPL (opt-in, not the default)"] if plain_optin else []),
            *(["export GPL_ROUTABILITY_DRIVEN = 0", "export GPL_TIMING_DRIVEN = 0"] if gpl_plain else []),
            *(["export SKIP_INCREMENTAL_REPAIR = 1   # proof kit: seam / abutment proof, partition IO budgets not "
               "closed (the post-GRT repair loop otherwise runs for hours on the IO paths)"] if proof else []),
@@ -11580,13 +11580,13 @@ def gpl_sparse_overflow(die=None, tn=None, env=None):
 SVC_LO_RECIPE_FLAG = "OT_GPL_SVC_LO_RECIPE"
 
 
-# OT_GPL_PLAIN_OPTIN: explicit opt-in that lets a type WITHOUT ft_slots take plain global placement (as --gpl-plain does for pure-FT
-# corridor kits).  Off by default: plain GPL drops timing-driven repair-buffer keeping, so the --gpl-plain refusal stays for ordinary kits.
+# OT_GPL_PLAIN_OPTIN: explicit opt-in that lets ANY type (with or without ft_slots) take plain global placement (as --gpl-plain does for pure-FT
+# corridor kits).  Off by default: plain GPL drops timing-driven repair-buffer keeping, so the explicit --gpl-plain refusal stays for non-FT kits.
 GPL_PLAIN_OPTIN_FLAG = "OT_GPL_PLAIN_OPTIN"
 
 
 def gpl_plain_optin_on(env=None):
-    """True when the gen env opts a non-FT type into plain GPL (OT_GPL_PLAIN_OPTIN=1)."""
+    """True when the gen env opts a type (any) into plain GPL (OT_GPL_PLAIN_OPTIN=1)."""
     env = os.environ if env is None else env
     return str(env.get(GPL_PLAIN_OPTIN_FLAG, "")).strip().lower() in ("1", "true", "on", "yes")
 
