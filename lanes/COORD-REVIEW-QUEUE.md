@@ -78616,3 +78616,14 @@ Findings, ranked: 1 no timeout on the file lock (publish hang); 2 no inode check
 - OPS-LANE 06:50 PST epyc13 canary 256 MB dsync: 4.315086198 s
 - 2026-12-18 06:51 PST DIED [KV-PV-REBUILD] ot-run oth-ubuntu-659484-1797568204 on tolerant-swine: rc=21 after 37241 s, ended 06:50:30, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/KV-PV-REBUILD/qwen_kvsys_kv3_pv_v1n_1217071358/chain_a1.live.log, cmd: --mem 48 --threads 16 --dir /srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v1n_cdx17tm9/gen/kv3_pv_v1n --stage /srv/opentallas-scratch2/cl | class=CANCEL cause=OT-RUN-EVIDENCE ./run_route.log: make: *** [Makefile:603: do-grt] Terminated | evidence=./run_route.log: [INFO GRT-0102] Start extra iteration 10/10 ./run_route.log: OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=kv3_pv_v1n rule=ITER_OVERFLOW overflow=130682 hot=(2193,688)-(2236,731)um share=19% cong_total=130682 cong_class=LOCAL-DENSITY fix=spread-rows; overflow 130682 at it
 - OPS-LANE 06:51 PST trend: intel3 scratch2 357639 MB.
+- 2026-12-18 06:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-18 06:52 PST: 72 running jobs, PROGRESSING 59, PLATEAU 1, SLOW 2, NO-PROGRESS 10, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc14 t2_pv_v2e stats_before stage 59.7 h job 59.7 h: no new meaningful log line for 59.7 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 52.2 h job 55.2 h: no new meaningful log line for 51.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 51.9 h job 55.0 h: no new meaningful log line for 51.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc14 t2_pv_v1b stats_before stage 37.3 h job 37.3 h: no new meaningful log line for 37.3 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS intel3 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 36.0 h job 37.6 h: no new meaningful log line for 35.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 34.3 h job 34.3 h: no new meaningful log line for 33.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 30.0 h job 30.0 h: no new meaningful log line for 29.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel2 gen 5_1_grt stage 28.8 h job 33.2 h: no new meaningful log line for 24.5 h; last: [INFO GRT-0102] Start extra iteration 21/30
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 28.2 h job 30.5 h: no new meaningful log line for 27.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 gen 4_1_cts stage 25.9 h job 26.0 h: no new meaningful log line for 14.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
