@@ -435,6 +435,17 @@ def test_a_rule_that_did_not_run_is_marked_not_measured_with_a_short_text():
     assert T.record_drc_mark(_dt()) == "record DRC NOT MEASURED: no count rule recorded"
 
 
+def test_a_timed_out_record_drc_is_not_printed_as_a_plain_router_drc_zero():
+    """COORD R82 N5: kv3_pv_v1e counted with record DRC 'TimeoutExpired' while its reason read 'router DRC 0.0 recorded' alone"""
+    r, row = _t15()
+    r["checks"]["drc_truth"].update(count_rule_ok=False, count_rule="NOT MEASURED (absolute DRC count did not run: TimeoutExpired: Command)", router_drc=0)
+    x = T.classify_record(r, row)
+    assert x["routed"] and x["record_drc"] == "record DRC NOT MEASURED: TimeoutExpired"
+    assert "router count only" in x["reason"] and "NOT MEASURED: TimeoutExpired" in x["reason"] and "a re-run is owed" in x["reason"]
+    r["checks"]["drc_truth"]["count_rule_ok"] = True
+    assert "router count only" not in T.classify_record(r, row)["reason"]
+
+
 def test_router_violations_are_not_marked_twice():
     """#178 review F3: 28 live rows carried 'router DRC N' as the count rule; the router_drc column already marks them"""
     assert T.record_drc_mark(_dt(count_rule="router DRC 60", router_drc=60)) == ""
