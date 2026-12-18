@@ -83650,3 +83650,13 @@ intel3: ot-disk-autoprune.service
 - 2026-12-17 18:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 8 flagged of 85 containers {'NO-PROGRESS': 7, 'DRT-BOX-STALL': 2, 'GRT-LABEL': 1, 'YOUNG': 33, 'NO-DATA': 13, 'KEEP': 13, 'PROGRESS': 16}; full table lanes/NOPROG-TABLE.md; flagged: epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp [NO-PROGRESS: no new non-iteration log line for 15.0 h] REPORT-ONLY: lane-own kit (S; epyc14 3468503 stats_before [NO-PROGRESS: no new non-iteration log line for 25.4 h] REPORT-ONLY: lane-own kit (K; epyc14 3566731 stats_before [NO-PROGRESS: no new non-iteration log line for 20.9 h] REPORT-ONLY: lane-own kit (K; epyc7 svc_lo_dsdv_svc_rs__t3 3_5_place_dp [NO-PROGRESS: no new non-iteration log line for 16.5 h] REPORT-ONLY: lane-own kit (S; epyc8 svc_lo_dsdv_svc_rs__t2 3_3_place_gp [NO-PROGRESS: overflow best 0.3568 vs 0.3003 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (S; epyc9 4181327 s2close.queue [NO-PROGRESS: no new non-iteration log line for 12.0 h] REPORT-ONLY: lane-own kit (P; intel3 sle_st_a_v2 5_2_route [NO-PROGRESS: drt_violations best 2830 vs 2220 before window: < 2 % in 7.5] REPORTED (cancel next pass); epyc8 dsdv_slice_lepe_nh_mus_C__t1 5_1_grt [GRT-LABEL: DESIGN-FAIL: GRT-0273 (clock NDR dropped under congestion)] 
 - 2026-12-17 18:00 PST NOTICE [NOPROG-WATCHDOG -> PLACE-S81-LEAF] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/d56-court/ot_s81sl_leaf__t56/kit/gen/ot_s81sl_leaf__t56 (epyc9 oth-ubuntu-3047990-1797492100 s2close.queue, job 12.2 h): no new non-iteration log line for 12.0 h; last meaningful line 12.0 h ago (9/9 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-3047990-1797492100 <why>.
 - 2026-12-17 18:01 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797559307 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-17 18:02 PST FLEET HOSTS TABLE 2026-12-17 18:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 206 / 1007 | 416 | 96.03 / 96 | ? / ? | -
+  epyc8 | 507 / 1007 | 26 | 43.23 / 96 | ? / ? | -
+  epyc9 | 962 / 1007 | 995 | 6.77 / 96 | ? / ? | -
+  epyc10 | 561 / 1007 | 40 | 39.75 / 96 | ? / ? | -
+  epyc13 | 608 / 1007 | 538 | 58.56 / 96 | ? / ? | -
+  epyc14 | 978 / 1007 | 79 | 3.84 / 96 | ? / ? | -
+  intel3 | 621 / 1007 | 1 | 31.71 / 112 | ? / ? | -
+  intel2 | 809 / 1007 | 307 | 8.76 / 112 | ? / ? | -
