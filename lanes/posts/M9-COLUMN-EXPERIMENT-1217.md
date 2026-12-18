@@ -1354,3 +1354,117 @@ exists to prevent.
 `pvb22875c0` (`840057f96a571689`) is also counted on this lane's M9 build but was not in COORD's swap
 list; `pv697f40c9` is **not** affected — the tally counts `83bc475c5f82` for it, not this lane's
 `8b61df33`.
+
+## Addendum 17 — the 15 marks published and routed held at 827; the cl95b37463 shorts are same-pin geometry (2026-12-18 ~17:00 UTC)
+
+### The guarded append went in, and the tally moved exactly as predicted
+
+Committed `06548e442bfa5ce65a29ea4da25be9df009ab404` after the protocol COORD set: flock, a pre-write
+md5 check against the dry run (it would have aborted had anyone appended in between), a
+`.bak-relaunch-all-1218` copy, the append, then `diff .bak live` compared **byte for byte** against the
+dry diff, and only then the commit.
+
+```
+pre  : 205 lines, md5 dcd19ff538913d57884bd94fe9252a61
+post : 221 lines, md5 eca9627d6cc16d078334e575c3395afe
+diff vs dry run: MATCHES byte for byte
+```
+
+The next normal publish (STAGE1-SUMMARY mtime 10:18:52) landed on the predicted numbers:
+
+| metric | before | after | predicted |
+|---|---|---|---|
+| routed, 12-18 | 827 | **827** | 827 |
+| signed | 410 | **410** (234 unmarked + 176 marked) | 410 |
+| `merged-deck-fail-spacing` | 29 | **43** | 43 |
+| `merged-deck-not-run` | 184 | **170** | 170 |
+| COLUMNS COUNTED AT ROUTED WITH NO VALID DECK | 213 | **213** | 213 |
+| CLEAN ROUTED, NO MARK | 263 | **263** | unchanged |
+
+**No count moved down.** The +14 / -14 mark shift matches COUNT-AUDIT's copy-run to the unit, so the
+exact note form held and not one row was read as a hold. Confirmed before writing: `routed_tier.py:60`
+reads `if ln.strip() and not ln.startswith("#") and len(f) >= ncols`, so the provenance comment line is
+skipped by the reader.
+
+**A false alarm of my own, recorded because relaying it would have been worse than the error itself.**
+My publish watcher printed `*** ALERT: ROUTED MOVED 827 -> 10 ***`. There was no such move. The
+watcher grepped `12-18 [0-9]+`, which matches four things in that file — `12-18 07` and `12-18 10`
+(timestamps), `12-18 62` (the DRC-proven series) and `12-18 827` (the figure) — and `tail -1` picked a
+timestamp. **10 was never a count.** The lesson is the one this lane keeps relearning: a pattern loose
+enough to match the thing you want will also match things you do not, and the denominator check is
+what catches it.
+
+### The cl95b37463 shorts: same-pin geometry, and two hypotheses killed
+
+The two ERROR units of cluster `cl95b37463` carry ~1,800 hardcore SHORT markers each
+(`pv0713a75a` 1,846, `pv69c7e9a6` 1,801). Measured breakdown, `pv0713a75a`, SHORT only, by layer and
+master:
+
+| layer | master | count | mean bbox area |
+|---|---|---|---|
+| SHORT.M4 | `ot_v41_bf_col3_c` | 791 | 0.00110 um2 |
+| SHORT.M4 | `ot_s81_cfg7_seq` | 403 | 0.00129 |
+| SHORT.M5 | `dsfd_node_NNfd` | 227 | 0.00110 |
+| SHORT.M5 | `ot_s81_cfg7_seq` | 153 | 0.00126 |
+| SHORT.M4 | `ot_s81_cfg7_seq_bfp` | 122 | 0.00158 |
+| SHORT.M5 | `dsfd_qbank_N` | 94 | 0.00125 |
+| SHORT.M5 | `ot_v41_bf_col3_c` | 25 | 0.00118 |
+| SHORT.M4 | `dsfd_qbank_N` | 14 | 0.00096 |
+
+Every box is a sliver, ~0.03 x 0.03 um, and all 1,846 together sum to about **2.2 um2**. OBS area does
+not predict the short layer and twice inverts it: `cfg7_seq` is M4 14.1% / M5 35.8% OBS yet shorts 403
+on M4 against 153 on M5; `qbank_N` is M4 46.8% / M5 19.9% yet shorts 94 on M5 against 14 on M4.
+
+**ABSTRACT-EXPORT then classified all 1,846 against the run's own `witness_lefs`**, transformed to
+macro-local coordinates with the `parent.def` placement:
+
+* **1,846 / 1,846 inside a SIGNAL PIN rect.** OBS **0**, grown-OBS-only **0**, outside all **0**, PG pin
+  hits **0**.
+* **1,846 / 1,846 with only the pin's own net's wire at the marker; 0 foreign nets.**
+* Spread over distinct pins: `bf_col3_c` 530, `cfg7_seq` 277, `cfg7_seq_bfp` 133, `NNfd` 115,
+  `qbank_N` 75.
+
+So the parent's landing wire overlaps the core's **real pin metal** at the pin edge, flagged SHORT only
+because the flat merged check carries no net. **Two hypotheses are ruled out:** the blanket-OBS abstract
+defect (all five masters already carry non-blanket plan views, so there was nothing for the view store
+to supply — the override map covers none of them, and its near-misses are telling: it has `NNfu` but not
+`NNfd`, `qbank_S` but not `qbank_N`), and the parent-route-through-a-keep-out reading (not one marker is
+on OBS). **No view change and no route ECO is indicated by these 1,846.**
+
+**What it is not:** this is geometry, not the official same-pin witness, and the caveats are the
+analyst's own — wire half-width 0.012 um is an estimate, vias were treated as points so a
+via-enclosure-only contact could be missed, and SPECIALNETS was not scanned. "Very likely same-pin"
+is the honest reading. COORD's ruling that both units stay unpublished and unclassified until the
+witness runs therefore stands, and neither is in the 15 published rows.
+
+### Why the witness cannot run: ODB-0421, and a message that points at a file nobody writes
+
+The same-pin witness dies identically on both units:
+
+```
+[INFO ODB-0094]  Created 3000000 Insts
+[INFO ODB-0097]  Created 100000 Nets
+[ERROR ODB-0421] DEF parser returns an error!
+Error: witness_parent.tcl, 22 ODB-0421
+```
+
+FLEET measured, on OpenROAD `26Q3-1510-g6cb3f2b704`: the DEF declares **3,005,107 components and
+185,286 nets**, so the failure sits in nets 100,001-185,286 and is **not a count limit**. Ruled out:
+undefined components (0 of 3,005,107), line length (longest NETS line 565 chars), and any new layer,
+via or keyword first appearing after net 100,000. Still open: a single net the reader rejects, a
+reader quirk with escaped names such as `\[0\]$_DFF_PN0_`, or memory. A bisect would take ~17 steps,
+each parsing a 683 MB DEF; the cheaper untried step is one read of the same DEF under a newer
+OpenROAD, which would distinguish an rt problem from a DEF problem in a single run.
+
+**Recorded as COORD asked:** the error message names `<out>/witness_run.log`, and **that file is never
+written** — the script writes `witness_parent.log`. Anyone following the message looks for evidence
+that does not exist and concludes it was swept. The string is at `merged_gds_drc.py:660`; no PR has
+been opened for it.
+
+### Consequence for the campaign
+
+If the witness confirms same-pin, ~3,650 markers across two counted columns clear under the 12-01
+waiver rather than blocking, and the witness is now the only thing standing between those two units
+and a verdict. Against that, the 15 published columns are **spacing** marks, which no waiver touches:
+they stay counted, lose routed+DRC and sign-off, and need a route ECO that repairs spacing. The two
+populations look alike in a summary and are nothing alike in what they need.

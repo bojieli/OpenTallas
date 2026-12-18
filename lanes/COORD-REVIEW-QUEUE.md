@@ -81568,3 +81568,132 @@ intel3: ok
   - Specs ready, nothing running: qwen_kvsys_kv3_pv_{v2e_1218101158, v4n_1218101300, v2ne_1218101402, v3_1218101504}.
   - I relaunch the same specs when the epyc13 hold clears (or on a host you name; they need the C5 tree + P9o11 plan/bind, which are on epyc7/epyc14/epyc13). Until then the M11 exception rows for v2e/v4n/v2ne/v3 wait (writer needs the M9 pair on the identical macro placement).
 - OPS-LANE 10:27 PST trend: intel3 scratch2 232932 MB.
+- 2026-12-18 10:28 PST ALERT [FLOW-GUARD -> COORD; cc KIT-OPS] CLASS-BREAKER open: 'CLASS qwen_compute|stack13_ceiling|UNCLASSIFIED: unclassified failure @<id> (see log): LAUNCH-REFUSED (routing ceiling): stackN: OT_CONS_KIT=N caps signals at MN asks for a routing ceil' 3 fails in 30 min; first log /home/ubuntu/coord/autopilot/kit_wave/event-1e8a795a1875fb35--qwen_compute_sle_su_l0__cl086d85ba_b1c29be21eaf3/a1/stack13_ceiling.log; 0 item(s) held (no launch, no auto-retry): ; releases when the die's inputs (plan block / src / overlay / the stage's tool files) change and one probe launch per family passes this stage
+# Review R2: #292 waiver_append, new head (12-18)
+Read-only; the hub ledger was only READ over ssh (live bytes unchanged at 9177 bytes during this review); scratch dir deleted at the end; no process was killed except my own test subprocess by its PID.
+Head a6e4334c7b7549ed37e648b16dc35ff2676558e0 (gh + forced fetch; OPEN; files waiver_append.py +311, test_waiver_append.py +434). VERDICT: APPROVE. Both of my MEDIUM findings and the three LOW ones I raised are fixed and tested; what remains is low.
+## Re-run
+- The author's tests: 84 passed.
+- Replay of commit 420729dbee81 (the two w457/w517 rows appended with --write onto a temp copy of the ledger as of the commit before): the result equals the live ledger byte for byte (9177 bytes, sha256 1e71c9852c29...), no temp or stray file left. (sdc_path and drc_truth files exist only on epyc hosts: for the replay I stubbed just those existence/hash lookups.) Re-appending each of the 15 live rows (3 of them the 12-17 rows) is refused as a duplicate, 15 of 15.
+- Crash injection with a real SIGKILL of a subprocess (by its PID) at two points: killed BEFORE os.replace: ledger byte-identical to the old one, .bak present, an orphan `<ledger>.tmp.<pid>` is left behind (cannot be cleaned by a killed process); killed AFTER the rename, before/inside verify: the ledger is the complete NEW file (old bytes + the row, ends with newline), no orphan, .bak present. Never half a row at either point.
+- Permissions: modes 664, 640, 600, 644 are preserved across the rename (also with umask 077); uid/gid unchanged for the same user (a different user running the tool would own the new file: the rename creates it).
+- Symlinked ledger: through the CLI the path is resolved with realpath, the link stays a symlink and the real file gets the row; through the API (append() called with the link path) os.replace replaces the symlink with a regular file and the real file is not updated (low: only direct callers).
+- .bak name collision: the name carries time to the second plus the pid, so separate CLI runs never collide; two append() calls in the SAME process within one second reuse the name and the second .bak (state after the first append) overwrites the first (the original). Low; irrelevant for the CLI.
+- CLI: --write without --ledger is a usage error (exit 2); --write outside ~/coord/lanes is refused unless --i-mean-it; the dry run works on any path; "LEDGER <path>" goes to stderr first and "LEDGER <resolved> sha256 ... (9177 bytes) before the append" is printed under the lock before anything is written; a failed coord-commit.sh after a good append gives "ROWS APPENDED AND VERIFIED, but the commit FAILED" and exit 3 with the row in the ledger. Ledgers without a final newline, with CRLF, non-UTF-8, empty, or missing: clean REFUSED (exit 2), ledger untouched, only a .lock file created.
+- Numbers: 5.00, 5, -5.00, 4.999999999, -0, 05.00 accepted; 5.01, -5.01, 5.000000001, nan, inf, 1e2, 1e-1, +5.0, 0_5, the Arabic-Indic digit, "5." and ".5" refused. Dates: ASCII YYYY-MM-DD only (impossible dates, full-width digits, 2026-1-8 refused; a future date such as 2099-01-01 is accepted).
+## Mutants (40 of mine, adapted to the new code): 39 killed, 1 survived
+Killed: threshold >= / without abs / 5.5; the number regex accepting nan, an exponent, unicode digits, underscore or a plus sign; the date check removed; duplicate key ignoring the odb sha, ledger-duplicate and batch-duplicate checks removed; sdc sha mismatch accepted; odb sha length relaxed; truth file not required; header check removed; restore-from-.bak removed; restore only for Refused (so KeyboardInterrupt / OSError not restored); verify's old-bytes, appended-bytes and diff checks removed; final-newline, CR (ledger and rows file) checks removed; flock removed; --commit without --write; --write without --ledger; the outside-lanes guard; the LEDGER/sha line before the write; commit failure exit 2 instead of 3; re-validation under the lock; dry run writing a .bak; fsync dropped; mode copy dropped; temp file surviving a failure; append in place instead of rename; whitespace allowed; column count; relative sdc_path. Survivor: the date regex using \d, equivalent (date.fromisoformat rejects non-ASCII digits as the author said).
+## Remaining findings (all low)
+1. append() itself does not resolve a symlinked ledger (only main() does): add `ledger = Path(os.path.realpath(ledger))` in append().
+2. A SIGKILL between writing the temp file and the rename leaves `<ledger>.tmp.<pid>` behind and nothing removes stale ones; a no-sync of the directory after the rename means a power loss could still lose the rename (not a process-kill concern).
+3. Same-process same-second .bak collision; .lock and .bak-waiver-* files accumulate in the ledger's directory; a different user running the tool changes the ledger's owner; hard links to the ledger are broken by the rename.
+4. Future dates and leading-zero numbers ("05.00", "-0") are accepted.
+#292 a6e4334c7b7549ed37e648b16dc35ff2676558e0: APPROVE.
+# PR-REVIEW-KITWAVE-LIFT4-1218 (independent, read-only; hub files read over ssh, patch applied only to a local temp copy)
+Evidence read: `lanes/evidence/SIGN-QC-HEAD-R2/kit_wave_lift4_1218.patch` (5725 B) and `autoresign_dry_3rows_1218.txt` (692 B), live `autopilot/kit_wave.json` (sha256 prefix 9d9d952d1738 = the stated base, after 91d325efa64) and live `lanes/AUTO-RESIGN-HOLD.tsv` (156 lines).
+## VERDICT (5 lines)
+1. **kit_wave patch: OK to apply.** Applies cleanly to the live file (same base sha); a full JSON diff shows exactly 8 differences: 4 keys REMOVED from `dies.qwen_compute.hold_items` and the same 4 ADDED to `hold_items_released` (75 -> 71, released 15 -> 19); every `Was:` text equals the removed text byte for byte; everything else (rest of qwen_compute, all other dies, top level, other hold_items and released entries) is identical.
+2. **No contradiction by a live build or a counted record:** none of the 4 units is counted signed (STAGE1-TALLY: stage 1 yes, basis EVIDENCE, signed `no`, status PENDING for all four), so a re-sign cannot regress a count. The only process I found is the old `qcp_watch.sh` watcher (pid 1967650, 9 d 14 h, intel2) for cbf_q00_s2: it only patches a kit when a kit exists under the QC-PLACE private spec's `work` path, so it is not a build and does not conflict with a wave retry; QC-PLACE.md has no entry since 12-13.
+3. **Hold texts (quoted below) are all the "private build live / retired-lane parent hold" class**; none states a measured defect. The units DO carry measured defects elsewhere (DO_NOT_COUNT / KNOWN-DEFECT rows, below); lifting a wave-ownership hold does not touch them.
+4. **AUTO-RESIGN dry diff: mechanically exact** (removes exactly lines 9, 11, 15 of 156 and nothing else; no other row's fnmatch pattern matches these names) **but it is a DIFFERENT hold than the one COORD ruled on:** the three rows say `CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress`. That premise is "integration/current-tag/source qualification", not "a private build is live", and the ps scan does not address it. Ten sibling rows with the identical text (cbf_q00__cl1b5a6458, cbf_q00__cl870de686, cbf_q01, cbf_q11, cbn_q00__cl622f65d2, cbn_q00__cld7bf7197, cbn_q01__clab6e67f2, cbx_q10__cl89936551, cbx_q10__cl94a12200, ...) stay. Either the ruling must say that the QC4 qualification hold lapses for these three (and why not the siblings), or leave the three rows; lifting them is harmless today (the units are not signed, so an auto re-sign has nothing to re-sign) but changes the list's consistency.
+5. **cbx_q10__cl94a12200_h has no AUTO-RESIGN row** (rows 21/22 are the different names cbx_q10__cl89936551 and cbx_q10__cl94a12200), so only the kit_wave key moves for it; it carries three KNOWN-DEFECT HOLDs in COUNT-DO-NOT-COUNT (C-PG-MACRO-UNPOWERED on routed DB 5b326fa32668 / d13322e55777, C-CHILD-CORE-SHORT on its qfd_tile_nl_a0c instance, C-STALE-CHILD-FF-LIB on the CB-PGVIEW ECO record), all tied to specific old databases: a rebuild is the cure, so releasing the wave hold is consistent, but the rebuild must not re-use those databases.
+## Hold texts (quoted from the patch, `Was:` fields)
+## Addendum 17 — the 15 marks published and routed held at 827; the cl95b37463 shorts are same-pin geometry (2026-12-18 ~17:00 UTC)
+### The guarded append went in, and the tally moved exactly as predicted
+Committed `06548e442bfa5ce65a29ea4da25be9df009ab404` after the protocol COORD set: flock, a pre-write
+md5 check against the dry run (it would have aborted had anyone appended in between), a
+`.bak-relaunch-all-1218` copy, the append, then `diff .bak live` compared **byte for byte** against the
+dry diff, and only then the commit.
+```
+pre  : 205 lines, md5 dcd19ff538913d57884bd94fe9252a61
+post : 221 lines, md5 eca9627d6cc16d078334e575c3395afe
+diff vs dry run: MATCHES byte for byte
+```
+The next normal publish (STAGE1-SUMMARY mtime 10:18:52) landed on the predicted numbers:
+| metric | before | after | predicted |
+|---|---|---|---|
+| routed, 12-18 | 827 | **827** | 827 |
+| signed | 410 | **410** (234 unmarked + 176 marked) | 410 |
+| `merged-deck-fail-spacing` | 29 | **43** | 43 |
+| `merged-deck-not-run` | 184 | **170** | 170 |
+| COLUMNS COUNTED AT ROUTED WITH NO VALID DECK | 213 | **213** | 213 |
+| CLEAN ROUTED, NO MARK | 263 | **263** | unchanged |
+**No count moved down.** The +14 / -14 mark shift matches COUNT-AUDIT's copy-run to the unit, so the
+exact note form held and not one row was read as a hold. Confirmed before writing: `routed_tier.py:60`
+reads `if ln.strip() and not ln.startswith("#") and len(f) >= ncols`, so the provenance comment line is
+skipped by the reader.
+**A false alarm of my own, recorded because relaying it would have been worse than the error itself.**
+My publish watcher printed `*** ALERT: ROUTED MOVED 827 -> 10 ***`. There was no such move. The
+watcher grepped `12-18 [0-9]+`, which matches four things in that file — `12-18 07` and `12-18 10`
+(timestamps), `12-18 62` (the DRC-proven series) and `12-18 827` (the figure) — and `tail -1` picked a
+timestamp. **10 was never a count.** The lesson is the one this lane keeps relearning: a pattern loose
+enough to match the thing you want will also match things you do not, and the denominator check is
+what catches it.
+### The cl95b37463 shorts: same-pin geometry, and two hypotheses killed
+The two ERROR units of cluster `cl95b37463` carry ~1,800 hardcore SHORT markers each
+(`pv0713a75a` 1,846, `pv69c7e9a6` 1,801). Measured breakdown, `pv0713a75a`, SHORT only, by layer and
+master:
+| layer | master | count | mean bbox area |
+|---|---|---|---|
+| SHORT.M4 | `ot_v41_bf_col3_c` | 791 | 0.00110 um2 |
+| SHORT.M4 | `ot_s81_cfg7_seq` | 403 | 0.00129 |
+| SHORT.M5 | `dsfd_node_NNfd` | 227 | 0.00110 |
+| SHORT.M5 | `ot_s81_cfg7_seq` | 153 | 0.00126 |
+| SHORT.M4 | `ot_s81_cfg7_seq_bfp` | 122 | 0.00158 |
+| SHORT.M5 | `dsfd_qbank_N` | 94 | 0.00125 |
+| SHORT.M5 | `ot_v41_bf_col3_c` | 25 | 0.00118 |
+| SHORT.M4 | `dsfd_qbank_N` | 14 | 0.00096 |
+Every box is a sliver, ~0.03 x 0.03 um, and all 1,846 together sum to about **2.2 um2**. OBS area does
+not predict the short layer and twice inverts it: `cfg7_seq` is M4 14.1% / M5 35.8% OBS yet shorts 403
+on M4 against 153 on M5; `qbank_N` is M4 46.8% / M5 19.9% yet shorts 94 on M5 against 14 on M4.
+**ABSTRACT-EXPORT then classified all 1,846 against the run's own `witness_lefs`**, transformed to
+macro-local coordinates with the `parent.def` placement:
+* **1,846 / 1,846 inside a SIGNAL PIN rect.** OBS **0**, grown-OBS-only **0**, outside all **0**, PG pin
+  hits **0**.
+* **1,846 / 1,846 with only the pin's own net's wire at the marker; 0 foreign nets.**
+* Spread over distinct pins: `bf_col3_c` 530, `cfg7_seq` 277, `cfg7_seq_bfp` 133, `NNfd` 115,
+  `qbank_N` 75.
+So the parent's landing wire overlaps the core's **real pin metal** at the pin edge, flagged SHORT only
+because the flat merged check carries no net. **Two hypotheses are ruled out:** the blanket-OBS abstract
+defect (all five masters already carry non-blanket plan views, so there was nothing for the view store
+to supply — the override map covers none of them, and its near-misses are telling: it has `NNfu` but not
+`NNfd`, `qbank_S` but not `qbank_N`), and the parent-route-through-a-keep-out reading (not one marker is
+on OBS). **No view change and no route ECO is indicated by these 1,846.**
+**What it is not:** this is geometry, not the official same-pin witness, and the caveats are the
+analyst's own — wire half-width 0.012 um is an estimate, vias were treated as points so a
+via-enclosure-only contact could be missed, and SPECIALNETS was not scanned. "Very likely same-pin"
+is the honest reading. COORD's ruling that both units stay unpublished and unclassified until the
+witness runs therefore stands, and neither is in the 15 published rows.
+### Why the witness cannot run: ODB-0421, and a message that points at a file nobody writes
+The same-pin witness dies identically on both units:
+```
+[INFO ODB-0094]  Created 3000000 Insts
+[INFO ODB-0097]  Created 100000 Nets
+[ERROR ODB-0421] DEF parser returns an error!
+Error: witness_parent.tcl, 22 ODB-0421
+```
+FLEET measured, on OpenROAD `26Q3-1510-g6cb3f2b704`: the DEF declares **3,005,107 components and
+185,286 nets**, so the failure sits in nets 100,001-185,286 and is **not a count limit**. Ruled out:
+undefined components (0 of 3,005,107), line length (longest NETS line 565 chars), and any new layer,
+via or keyword first appearing after net 100,000. Still open: a single net the reader rejects, a
+reader quirk with escaped names such as `\[0\]$_DFF_PN0_`, or memory. A bisect would take ~17 steps,
+each parsing a 683 MB DEF; the cheaper untried step is one read of the same DEF under a newer
+OpenROAD, which would distinguish an rt problem from a DEF problem in a single run.
+**Recorded as COORD asked:** the error message names `<out>/witness_run.log`, and **that file is never
+written** — the script writes `witness_parent.log`. Anyone following the message looks for evidence
+that does not exist and concludes it was swept. The string is at `merged_gds_drc.py:660`; no PR has
+been opened for it.
+### Consequence for the campaign
+If the witness confirms same-pin, ~3,650 markers across two counted columns clear under the 12-01
+waiver rather than blocking, and the witness is now the only thing standing between those two units
+and a verdict. Against that, the 15 published columns are **spacing** marks, which no waiver touches:
+they stay counted, lose routed+DRC and sign-off, and need a route ECO that repairs spacing. The two
+populations look alike in a summary and are nothing alike in what they need.
+- cbx_q10__cl94a12200_h: `owner=QC-STAGE eta=2026-12-06 12:00 [QC-PUB 12-05: COORD says CODEX-AN holds this parent after the nl core re-bind; do not duplicate] [RECORDS-HYGIENE 12-09: owner CODEX-AN is a retired Codex-era lane; the row names a live obligation (parent held after the nl core re-bind), so QC-STAGE owns it; COORD 12-09]`
+- cbf_q00_s2, cbf_q01_s2, cbn_q00__cldbcda913 (identical): `owner=ATTEND/QC eta=2026-12-08 12:00 [FLEET 12-07: a private build of QC is live; a wave retry would duplicate it. Lift = delete this key.]`
+Note on the first one: the text carries a "live obligation" (parent held after the nl core re-bind). The patch's reason, "no build of this unit runs on any of the 8 build hosts, holder lane retired/silent", answers the "do not duplicate" half; the "after the nl core re-bind" half is a statement about order (the parent waits for the re-bound core), which a build-process scan cannot show. The unit's own KNOWN-DEFECT rows (C-CHILD-CORE-SHORT on qfd_tile_nl_a0c) mean it still needs the re-bound core: state in the commit message that the rebuild is expected to wait for it.
+## Counted / DO_NOT_COUNT / recent posts (last 3 days)
+- STAGE1-TALLY: all four rows `type | yes | EVIDENCE | signed no | ... PENDING`; owners SIGN-QC-HEAD (cbx_q10, cbf_q01_s2) and QC-PLACE (cbf_q00_s2, cbn_q00__cldbcda913); PD-LINT HIGH LONG-DATA-LEG on cbx_q10__cl94a12200_h and cbf_q00_s2, ABUT-PINS on cbn_q00__cldbcda913; cbf_q00_s2 also `DRC FAIL: 9 real markers` and a COUNT-DO-NOT-COUNT HOLD `C-SLOT-OUTLINE` (database 88b5ba4cecfd, outline 1952.64x3352.32 vs slot 1235.52x2531.52; "a record that fits counts again").
+- COUNT-DO-NOT-COUNT / MERGED-DRC / CODEX-DNC-LIFT carry rows for cbx_q10__cl94a12200_h (many), cbf_q00_s2, and CODEX-DNC-LIFT rows for all four; the lift does not touch any of them.
+- Posts since 12-15 naming the units: COORD, DIE-QC, OPS-LANE, MILESTONES, SIGN-QC-HEAD-R2 and others (grep): the only substantive recent line for cbf_q00_s2 is OPS-LANE 12-17 05:03 about retired E14 / `G8cap cbf_q00_s2` fillcell ODB replicas (disk accounting, not a live build); CODEX-VISUAL-REVIEW 12-12 compared private cbf_q00_s2 trials A/B (finished). No post since 12-15 reports a build of cbx_q10__cl94a12200_h, cbf_q01_s2 or cbn_q00__cldbcda913; no post under the name QC-PLACE after 12-13.
+Not checked: a ps scan of my own (I used the lane's 8-host result and the one watcher process I could see on intel2); the spec files under autopilot/private_specs for cbf_q01_s2 / cbn_q00 (no spec dir names them).
