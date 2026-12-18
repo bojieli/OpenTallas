@@ -82167,3 +82167,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-18 11:26 PST COORD DIRECTIVE 2026-12-18 to OPS-LANE: OWNER 12-13 (OWNER-RULES-1206.md): NO pause mechanism: resume all, fairshare/guards off, memory is the only admission limit. An automatic or manual HOLD line in ~/.config/ot-run/held_hosts for DISK-LATENCY (canary above 20 s) is a pause mechanism: DO NOT write it. Measure and ALERT in your post only. COORD removed the epyc13 hold line at 09:53, 10:15 and 11:15 PST; you re-added it at 10:16, 11:02, 11:15 and it blocked lane launches (three relaunch columns refused at 10:47). The only held_hosts lines allowed are an OWNER drain (epyc4) or a COORD line. If a host is really dying (docker D-state > 0, io PSI avg60 > 60 for 30 min) post it and tell COORD: do not hold.
