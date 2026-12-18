@@ -718,10 +718,29 @@ def stopped(tmp_path):
     """the M11 arm and an M9 pair whose GRT was STOPPED (no GRT-0096, no CANCEL-DESIGN-FAIL row)"""
     m11 = make_kit(tmp_path, ARM, (FIX / "m11_config.mk").read_text())
     m9 = make_kit(tmp_path, "c1x_t6", M9_CFG, grt=M9_STOP_LOG)
+    write_runlog(m9)
     exc = tmp_path / "lanes" / "M10-M11-EXCEPTIONS.tsv"
     exc.parent.mkdir()
     shutil.copy(REAL, exc)
     return tmp_path, m11, m9, exc
+
+
+# KIT/run_grt.log of the t72 hub run (epyc9 .../ot_s81sl_leaf__t72/run_grt.log lines 1382-1388): the same iteration lines, then the
+# overflow gate's class line and grt183_make.sh's stop marker
+T72_RUNLOG_TAIL = ("[INFO GRT-0102] Start extra iteration 10/10\n"
+                   "OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=ot_s81sl_leaf__t72 rule=ITER_OVERFLOW overflow=67816 "
+                   "hot=(1161,344)-(1204,387)um share=17% cong_total=67816 cong_class=OVER-MACRO fix=widen-channel; overflow 67816\n"
+                   "Terminated\n"
+                   "make[1]: *** [Makefile:585: do-5_1_grt] Terminated\n"
+                   "make: *** [Makefile:603: do-grt] Terminated\n")
+T72_MARK = "OT_GRT_STOP grt_overflow: stage rc 143 -> 21 (no re-run)\n"
+
+
+def write_runlog(m9, body=None, mtime=2_000_100):
+    f = m9 / "run_grt.log"
+    f.write_text(body if body is not None else M9_STOP_LOG.replace("[INFO GRT-0102] Start extra iteration 10/10\n", "") + T72_RUNLOG_TAIL + T72_MARK)
+    os.utime(f, (mtime, mtime))
+    return f
 
 
 def waive(m11, m9, exc, *extra, ref=REF, line=STOP_LINE, overflow="228,650"):
@@ -828,3 +847,41 @@ def test_without_the_flag_a_stopped_m9_run_is_still_refused(stopped, capsys):
     refused(capsys, "M9-FAIL", add(m11, m9, exc, cite=False))
     refused(capsys, "M9-FAIL", add(m11, m9, exc, cite="%s/%s:%d" % (m9, GRT9, STOP_LINE)))
     assert exc.read_bytes() == REAL.read_bytes()
+
+
+@pytest.mark.parametrize("case,why", [
+    ("absent", "the overflow-stop marker"),
+    ("oom", "not stopped by its overflow gate"),                       # killed by the kernel: no marker
+    ("manual", "not stopped by its overflow gate"),                    # stopped by hand (rc 143), no marker
+    ("noconverge", "not stopped by its overflow gate"),                # another stop class
+    ("other_run", "another run"),                                      # the runner log of a different run
+    ("older", "is older than the cited GRT log"),
+])
+def test_waiver_needs_the_overflow_stop_marker_of_the_same_run(stopped, capsys, case, why):
+    """#287 review: a run that ended WITHOUT the overflow stop (OOM, manual stop, lost host) looks the same in the GRT log; the waiver
+    needs grt183_make.sh's 'OT_GRT_STOP grt_overflow ... -> 21' in KIT/run_grt.log, of the SAME run as the cited GRT log"""
+    root, m11, m9, exc = stopped
+    base = M9_STOP_LOG.replace("[INFO GRT-0102] Start extra iteration 10/10\n", "")
+    if case == "absent":
+        (m9 / "run_grt.log").unlink()
+    elif case == "oom":
+        write_runlog(m9, base + "Killed\nmake: *** [Makefile:603: do-grt] Error 137\n")
+    elif case == "manual":
+        write_runlog(m9, base + "Terminated\nmake: *** [Makefile:603: do-grt] Terminated\n")
+    elif case == "noconverge":
+        write_runlog(m9, base + T72_RUNLOG_TAIL + "OT_GRT_STOP noconverge: stage rc 143 -> 21 (no re-run)\n")
+    elif case == "other_run":
+        write_runlog(m9, base.replace("delta -14930", "delta -14931") + T72_RUNLOG_TAIL + T72_MARK)
+    else:
+        write_runlog(m9, mtime=1_999_000)
+    err = refused(capsys, "WAIVER-EVIDENCE", waive(m11, m9, exc))
+    assert why in err, err
+    assert exc.read_bytes() == REAL.read_bytes()
+
+
+def test_waiver_row_names_the_stop_marker(stopped, capsys):
+    root, m11, m9, exc = stopped
+    assert waive(m11, m9, exc) == 0, capsys.readouterr().err
+    row = exc.read_text().rstrip("\n").split("\n")[-1].split("\t")
+    assert "stop marker %s/run_grt.log:" % m9 in row[2] and "OT_GRT_STOP grt_overflow: stage rc 143 -> 21 (no re-run)" in row[2]
+

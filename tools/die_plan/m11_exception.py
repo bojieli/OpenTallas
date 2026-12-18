@@ -33,7 +33,10 @@ has nothing to cite.  `--owner-waiver REF` (a non-empty owner instruction refere
   (e') M9-STOP     --m9-stop-cite PATH:LINE and --m9-stop-overflow N: PATH is the M9 kit's own newest GRT log; LINE is its LAST
                    `[INFO GRT-913x] OT congestion iteration i/n: 2D overflow X` line, X == N and X > 999, no GRT-0096 report after
                    it (the run stopped; a finished run is cited with --m9-fail-cite), the last GRT-0021 before it names M9, and the
-                   log is newer than the M9 config.mk.
+                   log is newer than the M9 config.mk; AND (#287 review) the kit's runner log KIT/run_grt.log shows WHY it
+                   stopped: its last OT_GRT_STOP line is `OT_GRT_STOP grt_overflow: stage rc N -> 21 (no re-run)` (the overflow
+                   gate of grt183_make.sh, not an OOM, a manual stop or a lost host), its last congestion iteration before that
+                   marker is byte-equal to the cited line (same run), and it is not older than the cited GRT log.
 Every other check (a)-(d), UNIT and DUP still applies.  The row is LABELLED: counted `arm (not counted; basis=OWNER-WAIVER)`
 (still an ARM row, so ot_m12_hold grants it, and still not counted by tally_marks) and its reason starts
 `basis=OWNER-WAIVER ref=<REF>; M9 stop evidence <path:line>`, so count / audit tools can tell a waiver from an evidenced M9 failure.
@@ -96,6 +99,8 @@ DENSITY = re.compile(r"^\s*(?:override\s+)?(?:export\s+)?PLACE_DENSITY\s*[:?]?=\
 OVERFLOW = re.compile(r"overflow (\d+)(?:\s*->\s*(\d+))?")
 M9_FAIL_GATE = 999                  # COORD 12-17: an M9 overflow above this is a failed M9 route
 M9_STOP = re.compile(r"^\[INFO GRT-913[02]\] OT congestion iteration (\d+)/(\d+): 2D overflow (\d+) ")   # anchored: the tool's own line
+STOP_MARK = re.compile(r"^OT_GRT_STOP grt_overflow: stage rc -?\d+ -> 21 \(no re-run\)$")   # grt183_make.sh's overflow-stop line
+RUN_GRT_LOG = "run_grt.log"             # the stage runner log beside config.mk (run_kit.sh: the grt183_make.sh output)
 WAIVER_BASIS = "basis=OWNER-WAIVER"
 WAIVER_COUNTED = "arm (not counted; %s)" % WAIVER_BASIS
 ARM_LABEL = "# ARM-SETTING"
@@ -510,8 +515,38 @@ def check_m9_stop(fs9, kit9, cfg9_t, cite, overflow):
     log_t = fs9.mtime(path)
     if cfg9_t is None or log_t is None or not log_t > cfg9_t:
         raise Refused("WAIVER-EVIDENCE", "%s (mtime %s) is not newer than the M9 config.mk (mtime %s)" % (fs9.where(path), log_t, cfg9_t))
-    return "M9 stopped by the overflow stop: %s iteration %s/%s 2D overflow %d (GRT-0021 M9 at line %d)" % (
-        where, m.group(1), m.group(2), got, l21[0] + 1)
+    marker = check_stop_marker(fs9, kit9, lines[ln - 1], log_t)
+    return "M9 stopped by the overflow stop: %s iteration %s/%s 2D overflow %d (GRT-0021 M9 at line %d); %s" % (
+        where, m.group(1), m.group(2), got, l21[0] + 1, marker)
+
+
+def check_stop_marker(fs9, kit9, cited, log_t):
+    """#287 review: WHY the run stopped.  A run killed by OOM, by hand or by a lost host also ends with no GRT-0096 after its last
+    iteration; only the kit's own overflow stop prints, in the stage runner log KIT/run_grt.log (physical/common_flow/grt183_make.sh:
+    `echo "OT_GRT_STOP $gstop: stage rc $rc -> 21 (no re-run)"` with gstop=grt_overflow from an OT_GRT_OVERFLOW_ABORT class line),
+    STOP_MARK.  It must be the runner log's LAST OT_GRT_STOP line, and that log must be the SAME run as the cited GRT log: its last
+    congestion-iteration line is byte-equal to the cited one (2D overflow, H / V split, max, edges, delta), it comes before the marker,
+    and the runner log is not older than the GRT log.  -> evidence text"""
+    runlog = os.path.join(kit9, RUN_GRT_LOG)
+    raw = fs9.read(runlog)
+    if raw is None:
+        raise Refused("WAIVER-EVIDENCE", "no %s: the overflow-stop marker (OT_GRT_STOP grt_overflow ... -> 21) cannot be read, so "
+                      "nothing shows the run was stopped by its overflow gate (OOM, a manual stop or a lost host look the same)"
+                      % fs9.where(runlog))
+    rl = raw.decode(errors="replace").split("\n")
+    stops = [i for i, x in enumerate(rl) if x.startswith("OT_GRT_STOP ")]
+    if not stops or not STOP_MARK.match(rl[stops[-1]].rstrip()):
+        raise Refused("WAIVER-EVIDENCE", "%s has no 'OT_GRT_STOP grt_overflow: stage rc N -> 21 (no re-run)' as its last OT_GRT_STOP "
+                      "line (%s): the run was not stopped by its overflow gate" % (fs9.where(runlog), rl[stops[-1]].strip() if stops else "none"))
+    mark = stops[-1]
+    iters = [i for i, x in enumerate(rl[:mark]) if M9_STOP.match(x)]
+    if not iters or rl[iters[-1]].rstrip() != cited.rstrip():
+        raise Refused("WAIVER-EVIDENCE", "%s: the last congestion iteration before its stop marker (%s) is not the cited line: "
+                      "another run" % (fs9.where(runlog), rl[iters[-1]].strip()[:120] if iters else "none"))
+    run_t = fs9.mtime(runlog)
+    if run_t is None or log_t is None or run_t < log_t:
+        raise Refused("WAIVER-EVIDENCE", "%s (mtime %s) is older than the cited GRT log (mtime %s): another run" % (fs9.where(runlog), run_t, log_t))
+    return "stop marker %s:%d '%s'" % (fs9.where(runlog), mark + 1, rl[mark].strip())
 
 
 def bind_unit(fs, unit, kit9, host9):
