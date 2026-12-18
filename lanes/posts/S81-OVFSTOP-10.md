@@ -2016,3 +2016,26 @@ My own pairs, checked (EXTRACTED):
 | epyc9__plandir | 1 | 691514e66ce6f803 | plan_s81_trim_die.json (sha256 6688cc8d…, 293,313,007 B). PREFLOOR reports no other source for this sealed plan copy. |
 
 - **Remainder of my rule-6 list:** reproducible or already posted, so no push needed.
+
+### 12-18 RESULT t9 ABSTRACT-EXACT arm (M11 + five exact views, epyc9): final GRT total 968, M4 567 (EXTRACTED)
+- **Source:** ae_t9_arm 5_1_grt.log (18:39Z). `GRT-0021 Max routing layer: M11`.
+- **Final GRT-0096 per layer:** M2 10, M3 66, **M4 567**, M5 72, M6 63, M7 34, M8 73, M9 22, M10 52, M11 9. **Total 968** (Max H 12 / Max V 21).
+- **Congestion reports:** congestion-5 H 4,110 / V 328 -> congestion-10 H 567 / V 85.
+- **Stage verdict: FAIL_route.**
+  - `GRT-0116 ... above the residual allowance`; `OT_GRT_RESID_REFUSE total overflow 968 is above the residual rule (FLOW-GRT-RESID)`.
+  - This kit's failfast_rules sets OT_GRT_RESID_MAX = 500, so its effective GRT gate is 500, not 1,000.
+  - t1_m11's 646 passed under its own kit's residual setting (13 bins, top-3 77%).
+- **Versus t9_m11** (same M11, blanket views, epyc13): total 1,550 -> 968 (-37.5%); M4 1,061 -> 567 (-46.6%); H share 87% -> 81%.
+- **Scored against the registered predictions:**
+  - COORD's "M4 < 500 AND total < 1,000": total MET (968); M4 MISSED (567 > 500). Prediction not met as a whole.
+  - Falsifier "M4 >= 800": NOT falsified.
+  - My ESTIMATE (M4 200-600, total 500-1,200): inside.
+- **Confounds:**
+  - Fresh std-cell placement (full flow from synth).
+  - Host epyc9 vs epyc13.
+  - xrt1 view carries the PIN-section (view-vintage) label.
+  - Placement FAILs AUTO-GEOM.
+  - Measurement only.
+- **Remaining M4:** M4 still dominates (59% of 968).
+  - xrt1 keeps 64.7% M4 OBS (its real metal is 20%; the grown OBS covers 65%) and eng_finish 47%.
+  - Those two views, and the 4 generated SRAM/ROM types at 99.6-99.8% M4 blanket with no signed DB, are the M4 obstruction left in this kit (INFERENCE: not localised per bin yet).
