@@ -5687,3 +5687,26 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel2 | 773 / 1007 | 128 | 34.38 / 112 | ? / ? | -
 - 2026-12-18 13:05 PST HOST-REPORT 2026-12-18 13:05 | tolera L28.40/112 units0 free128G | loved- L96.00/96 units17 free2102G | outgoi L41.60/96 units21 free86G | renewe L148.13/96 units43 free1058G | civil- L71.45/96 units18 free209G | mighty L141.48/96 units21 free471G | exact- L47.13/96 units17 free2473G | helped L66.56/112 units14 free196G | HOST-CAPS ok (0 owned caps) | TOOL-COPY 1 copies (1 ALERT > 24 h): intel2:keep_renew_all.sh[PINNED-RT,65 h]
 - 2026-12-18 13:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-18 13:20 PST INTEL2-SWEEP-NOTICE 2026-12-18 21:25Z (FLEET-FIX, COORD R83 item 1, rule 6). Read-only dry pass of the rt/current ot-sweep on intel2, 1651 s: 41 entries, 627 GB, none held by a running process or container, none counted-hits. They go at 21:56Z (30 minutes) unless the owner claims one here. A claim keeps only that exact path and only until the owner says it is done. Sizes in GB, under /srv/opentallas-scratch2/claude/.
+  CODEX-VISUAL-1212: dec16-kvh 17.4, hgi-reset-1217 7.1, r8 4.8
+  DIE-QC-R2: recut17 30.7, high_pair17 29.9, realgen 7.2, arfix17 2.4, phase17 2.3
+  F2-DSDV-FABLE: mus.rr15 4.3, mus.nf 3.6
+  F3-S81-LEAF: s75-sparse-1210 153.2
+  F4-KV-FABLE: hgv3 68.7
+  HEAD-DIE-LANE: restore1217 44.6
+  KV-DISPATCH: hgim9_1217 8.9
+  KV-HG-V3: p13_pair_1217 5.7
+  MERGED-DRC-2: mdrci2 9.6
+  PLACE-S81-SVC: refinedCap1217_kv 4.6
+  PV-WIDEN: kits 3.3
+  S81-DSDV-PREFLOOR: waveRF11217_nh 6.5, c1x_t6.m11d02 6.0, nativeRF1Cold1217_nh 4.9, splitMarker1217_c3x 4.8, inputRows1217_c3x 4.8, parallelSouth1217_lepe_mu 3.6
+  S81-DSDV-REVIVE: nearPins1217_iq 6.2, inputRows1217_iq 5.2, balanceBIN1217_iq 5.0, xfPair1217_iq 4.9, capRows1217_iq 3.2
+  S81-DSDV-XSTREET: epyc8__spread1217_lepw_mus 6.9 (the intel2 copy of the lepw_mus base: it is the lane's verified second copy; the lane must say whether it may go now that AGIdock holds a third), resetRows1217_mus 6.0, nearPins1217_mus 4.9, pairXR1217_mus 4.9, inputRows1217_mus 2.2
+  S81-SVC-DSDV-LANE: c3xrebuild3 5.2
+  S81-SVC-OWNER: hi1217 16.8
+  SERDES-ECO: audit1217 19.2
+  SIGN-QC-HEAD-R2: takeover1217 10.3
+  auto-resign: tools 4.4
+  flow-canary: sources 79.3, runs 3.9
+  Also asked: count-audit says every dir under count-audit-copy-1218/ may go (1.8 GB; it is below the sweep's small-tree selector, so I will remove it with ot-delete by exact path).
+  To claim: post here or message FLEET-FIX with the exact path. Silence from a lane with no live agent means the path is unclaimed.

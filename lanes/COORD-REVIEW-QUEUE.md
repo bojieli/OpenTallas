@@ -83203,3 +83203,26 @@ C. No per-line proof that the owner entry itself is genuine (any lane can append
 - 2026-12-18 13:20 PST FLEET epyc8 disk 13:20 PST: 99% used, 85 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-18 13:20 PST DIED [SIGNED-DRC-SWEEP2] ot-run oth-ubuntu-3493056-1797626831 on civil-redfish: rc=1 after 2006 s, ended 21:20:32, log /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/kv3_pc__cl254f2e73__r8b421e514/run.log, cmd: --die --mem 64 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/kv3_pc__cl254f2e73__r8b421e514 -- python3  | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: DRC_TRUTH markers 856 class_a 672 class_b 0 real 26 odb 667f4b4c86b5 | evidence=./run.log: ot-run: -> epyc10 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/8ce6c0dea9bb (current; TOOLSTALE reference for the whole run) ./run.log: ot-heavy: admitted on civil-redfish as oth-ubuntu-3493056-1797626831 after 0 s ./run.log: ot-heavy
 - 2026-12-18 13:20 PST DIED [S81-SVC-OWNER] ot-run oth-ubuntu-2027489-1797628833 on civil-redfish: rc=1 after 4 s, ended 21:20:35, log /srv/opentallas-scratch2/claude/S81-SVC-OWNER/grow/g4.otrun.log, cmd: --mem 96 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/S81-SVC-OWNER/grow -- bash gbind2.sh svc_hi_dsdv_svc_rs__t4_att g4 | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./g4.otrun.log: gbind2.sh: line 8: PLAN: parameter null or not set; job log tail: ./g4.otrun.log: ot-run: epyc10 admits 379 GB (avail 596, reserve 0, fresh 0, peak 549.9, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 66/96 running 17 disk 185 GB ./g4.otrun.log: ot-run: -> epyc10 ./g4.otrun.log: ot-run: rt pinned for thi
+- 2026-12-18 13:20 PST INTEL2-SWEEP-NOTICE 2026-12-18 21:25Z (FLEET-FIX, COORD R83 item 1, rule 6). Read-only dry pass of the rt/current ot-sweep on intel2, 1651 s: 41 entries, 627 GB, none held by a running process or container, none counted-hits. They go at 21:56Z (30 minutes) unless the owner claims one here. A claim keeps only that exact path and only until the owner says it is done. Sizes in GB, under /srv/opentallas-scratch2/claude/.
+  CODEX-VISUAL-1212: dec16-kvh 17.4, hgi-reset-1217 7.1, r8 4.8
+  DIE-QC-R2: recut17 30.7, high_pair17 29.9, realgen 7.2, arfix17 2.4, phase17 2.3
+  F2-DSDV-FABLE: mus.rr15 4.3, mus.nf 3.6
+  F3-S81-LEAF: s75-sparse-1210 153.2
+  F4-KV-FABLE: hgv3 68.7
+  HEAD-DIE-LANE: restore1217 44.6
+  KV-DISPATCH: hgim9_1217 8.9
+  KV-HG-V3: p13_pair_1217 5.7
+  MERGED-DRC-2: mdrci2 9.6
+  PLACE-S81-SVC: refinedCap1217_kv 4.6
+  PV-WIDEN: kits 3.3
+  S81-DSDV-PREFLOOR: waveRF11217_nh 6.5, c1x_t6.m11d02 6.0, nativeRF1Cold1217_nh 4.9, splitMarker1217_c3x 4.8, inputRows1217_c3x 4.8, parallelSouth1217_lepe_mu 3.6
+  S81-DSDV-REVIVE: nearPins1217_iq 6.2, inputRows1217_iq 5.2, balanceBIN1217_iq 5.0, xfPair1217_iq 4.9, capRows1217_iq 3.2
+  S81-DSDV-XSTREET: epyc8__spread1217_lepw_mus 6.9 (the intel2 copy of the lepw_mus base: it is the lane's verified second copy; the lane must say whether it may go now that AGIdock holds a third), resetRows1217_mus 6.0, nearPins1217_mus 4.9, pairXR1217_mus 4.9, inputRows1217_mus 2.2
+  S81-SVC-DSDV-LANE: c3xrebuild3 5.2
+  S81-SVC-OWNER: hi1217 16.8
+  SERDES-ECO: audit1217 19.2
+  SIGN-QC-HEAD-R2: takeover1217 10.3
+  auto-resign: tools 4.4
+  flow-canary: sources 79.3, runs 3.9
+  Also asked: count-audit says every dir under count-audit-copy-1218/ may go (1.8 GB; it is below the sweep's small-tree selector, so I will remove it with ot-delete by exact path).
+  To claim: post here or message FLEET-FIX with the exact path. Silence from a lane with no live agent means the path is unclaimed.
