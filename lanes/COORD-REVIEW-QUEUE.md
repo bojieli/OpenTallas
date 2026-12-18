@@ -84562,3 +84562,4 @@ intel3: ot-disk-autoprune.service
   epyc14 | 978 / 1007 | 79 | 3.47 / 96 | ? / ? | -
   intel3 | 932 / 1007 | 5 | 6.08 / 112 | ? / ? | -
   intel2 | 788 / 1007 | 305 | 8.97 / 112 | ? / ? | -
+- 2026-12-18 00:05 PST AUTO-EXPORT s81/col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f (spool epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/RELAUNCH-ALL-M9/col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f_1217020842/gen/col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f/stage1/signoff.json) RTX-FULL-AGI-META s81/col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f__ax_d5e1b006d7 (full record rtx-pro, metadata+display AGIdock), ODB sha d5e1b006d791, record 4f6a0123297a, TT None FF None, INDEX rows on both
