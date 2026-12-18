@@ -1651,3 +1651,6 @@
 2026-12-18 12:41 run 1218124115-1edf85ad	KV	kv3_pv_v6e	stage1 yes signed no	stage1 yes signed no	counted database swapped: database a3f5cc6b8cf6 -> 846df5ca9b50, record 67162aa550f2 -> 0b21fa998469 (count unchanged)
 2026-12-18 12:41 run 1218124115-1edf85ad	KV	kv3_pv_v7e	stage1 yes signed no	stage1 yes signed no	counted database swapped: database a6029367288a -> 362766d5e376, record 49273290528a -> d70b3bc76cf9 (count unchanged)
 2026-12-18 12:41 run 1218124115-1edf85ad	KV	kv3_pv_v8	stage1 yes signed no	stage1 yes signed no	counted database swapped: database a680015b3b2d -> 3f96c1f9aa03, record 1e6bab9150ec -> f8ad8974796a (count unchanged)
+2026-12-18 13:11 run 1218131105-876f1901	KV	kv3_pv_v3n	stage1 yes signed no	stage1 yes signed no	counted database swapped: database 0e8e51be34e7 -> 6d4788474567, record 9ae874c990e1 -> dd06c1244845 (count unchanged)
+2026-12-18 13:11 run 1218131105-876f1901	KV	kv3_pv_v4e	stage1 yes signed no	stage1 yes signed no	counted database swapped: database 1eb7d79a1682 -> d5cedea3b555, record 51517348e46e -> 9a277808c988 (count unchanged)
+2026-12-18 13:11 run 1218131105-876f1901	KV	kv3_pv_v7e	stage1 yes signed no	stage1 yes signed no	counted database swapped: database 362766d5e376 -> a6029367288a, record d70b3bc76cf9 -> 49273290528a (count unchanged)
