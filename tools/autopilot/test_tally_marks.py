@@ -368,23 +368,23 @@ def test_provisional_waiver_line_lists_only_coord_provisional_rows(tmp_path):
 
 def test_one_drc_fail_set_and_db_gone_and_headline_counts():
     sha = lambda c: c * 64
-    M._SWEEP.clear(); M._SWEEP.update({sha("a"): 0, sha("b"): 3}); M._GONE.clear(); M._GONE.add("u_gone")
+    M._SWEEP.clear(); M._SWEEP.update({sha("a"): 0, sha("b"): 3})
     base = dict(stage1="yes", signed="yes", die_obligation="", odb_sha256="", drc_router="0.0")
     rows = [dict(base, die="QC", unit="q1", odb_sha256=sha("a")), dict(base, die="QC", unit="q2", odb_sha256=sha("b")),
             dict(base, die="S81", unit="u_gone", odb_sha256=sha("c")), dict(base, die="S81", unit="s2", die_obligation="DIE-PAD-HITS 5 pg")]
     assert M.drc_counts(rows) == (1, 2, 1)
     assert M.drc_fail_alt(rows) == (3, 1) and (M.drc_fail_line(rows)[0], M.drc_fail_line(rows)[1].split(";")[0]) == (1, "QC 1")      # strict total = signed - fail = the table's DRC number
+    rows[2]["bytes_gone"] = "counted bytes have zero verified copies: x"
     assert [r["unit"] for r in rows if M.db_gone(r)] == ["u_gone"] and len(M.current_gate_routed(rows)) == 3
-    M._SWEEP.clear(); M._GONE.clear()
+    M._SWEEP.clear()
 
-def test_set_sweep_reads_the_s81_results_file_and_set_dbgone_the_30_list(tmp_path):         # R58 item 4
+def test_set_sweep_reads_the_s81_results_file(tmp_path):         # R58 item 4
     ev = tmp_path / "evidence"; (ev / "SIGNED-DRC-SWEEP2").mkdir(parents=True)
     (ev / "SIGNED-DRC-SWEEP2" / "results.tsv").write_text("a\t" + "a" * 64 + "\tOK\t0\n")
     (ev / "S81-DRC-SWEEP-RESULTS.tsv").write_text("unit\tsha256\tstatus\treal\nu1\t" + "b" * 64 + "\tOK\t4\nu2\t" + "c" * 64 + "\tFAILED\t0\n")
     (ev / "S81-SIGNED-DB-GONE-30.tsv").write_text("unit\tsha256\treason\nu_gone\t" + "d" * 64 + "\tx\n")
     assert M.set_sweep(tmp_path) == 2 and M._SWEEP["b" * 64] == 4 and "c" * 64 not in M._SWEEP     # only status OK rows
-    assert M.set_dbgone(tmp_path) == 0 and not M._GONE                       # 12-18: the legacy 30-row list is no longer read (census: all 30 have verified bytes)
-    M._SWEEP.clear(); M._GONE.clear()
+    M._SWEEP.clear()
 
 
 def test_set_sweep_reads_the_s81_lane_mirror_and_fam_record_results(tmp_path):
@@ -423,8 +423,8 @@ def test_unjudged_fam_zero_is_labelled_in_published_tally(tmp_path):
 
 SYN = "e" * 64                                   # a synthetic unit with zero verified copies in the census
 COLL = "58a9891160cc238b5f8d699a294494899277c63e2f73b47996da5efe08ff3a6a"
-CEN = "2026-12-18\tfleet+rtx-pro+AGIdock all path forms+zst, size then sha256"
-HEAD6 = "die\tunit\tsha256\treason\tcensus_date\tmethod\n"
+CEN = "2026-12-18\tfleet+rtx-pro+AGIdock all path forms+zst, size then sha256\t0"
+HEAD6 = "die\tunit\tsha256\treason\tcensus_date\tmethod\tverified_copies\n"
 
 
 def _gone_file(tmp_path, *lines):
@@ -458,8 +458,7 @@ def test_the_legacy_s81_list_is_no_longer_read(tmp_path):
     (ev / "S81-SIGNED-DB-GONE-30.tsv").write_text("unit\tsha256\treason\nu_gone\t%s\tno signed-store record\n" % B)
     rows = M.apply([row("u_gone", die="S81", odb_sha256=B, signed="yes")], tmp_path)
     assert rows[0]["bytes_gone"] == "" and not M.db_gone(rows[0]) and M.bytes_gone_read(tmp_path) == {}
-    M.set_dbgone(tmp_path)
-    assert not M._GONE and not M.db_gone(rows[0])
+    assert not M.db_gone(rows[0]) and not hasattr(M, "_GONE") and not hasattr(M, "set_dbgone")      # the dead path is gone, not just empty
 
 
 def test_a_stale_sha_row_after_the_counted_sha_row_does_not_clear_the_mark(tmp_path):
@@ -471,14 +470,17 @@ def test_a_stale_sha_row_after_the_counted_sha_row_does_not_clear_the_mark(tmp_p
     assert "older database" in r2["bytes_gone"]
 
 
-def test_a_row_without_census_date_and_method_is_malformed_not_a_mark(tmp_path, capsys):
-    """no census evidence = not checked, never gone; malformed rows are logged"""
-    _gone_file(tmp_path, "QC\tu1\tnot-a-sha\tx\t%s\n" % CEN, "QC\tu2\n", "QC\tu3\t%s\tupper\t%s\n" % (COLL.upper(), CEN),
-               "QC\tu4\t%s\tno census\n" % COLL, "QC\tu5\t%s\tblank date\t\tm\n" % COLL, "QC\tok\t%s\tfine\t%s\n" % (COLL, CEN))
-    got = M.bytes_gone_read(tmp_path)
-    assert list(got) == [("QC", "ok")]
+def test_a_row_without_census_evidence_or_with_copies_is_malformed_not_a_mark(tmp_path, capsys):
+    """no census evidence = not checked, never gone; a row saying the sha HAS verified copies must never mark (#245 review: the reader trusted the row)"""
+    m = "fleet+AGIdock"
+    _gone_file(tmp_path, "QC\tu1\tnot-a-sha\tx\t2026-12-18\t%s\t0\n" % m, "QC\tu2\n", "QC\tu3\t%s\tupper\t2026-12-18\t%s\t0\n" % (COLL.upper(), m),
+               "QC\tu4\t%s\tno census\n" % COLL, "QC\tu5\t%s\tblank date\t\t%s\t0\n" % (COLL, m), "QC\tu6\t%s\tblank method\t2026-12-18\t \t0\n" % COLL,
+               "QC\tu7\t%s\tthree copies\t2026-12-18\t%s\t3\n" % (COLL, m), "QC\tu8\t%s\tcopies not a number\t2026-12-18\t%s\tzero\n" % (COLL, m),
+               "QC\tu9\t%s\tblank copies\t2026-12-18\t%s\t\n" % (COLL, m), "QC\tu10\t%s\tsix columns only\t2026-12-18\t%s\n" % (COLL, m),
+               "QC\tu11\t%s\t\t2026-12-18\t%s\t0\n" % (COLL, m), "QC\tu12\t%s\tone copy\t2026-12-18\t%s\t1\n" % (COLL, m), "QC\tok\t%s\tfine\t2026-12-18\t%s\t0\n" % (COLL, m))
+    assert list(M.bytes_gone_read(tmp_path)) == [("QC", "ok")]
     err = capsys.readouterr().err
-    assert "5 malformed row(s) skipped" in err and "COUNTED-BYTES-GONE.tsv:2" in err and "header" not in err
+    assert "12 malformed row(s) skipped" in err and "COUNTED-BYTES-GONE.tsv:2" in err and "header" not in err
 
 
 def test_the_writer_creates_the_file_header_only_and_never_touches_an_existing_one(tmp_path):
