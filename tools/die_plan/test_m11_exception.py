@@ -941,6 +941,29 @@ def test_waiver_ref_must_be_an_entry_of_the_hubs_owner_rules(stopped, capsys):
                  '- 2026-12-18 OWNER (via COORD): go with M11? no.\n',
                  '- 2026-12-18 OWNER (via COORD): M11 is banned. go with M11 on t72 only.\n',      # the negation in the sentence BEFORE                            # the negation AFTER it
                  '- 2026-12-18 OWNER (via COORD): go with M11 unless the M9 route closes.\n',
+                 '- 2026-12-18 OWNER (via COORD): I am against it. Really. Still: go with M11.\n',
+                 '- 2026-12-18 OWNER (via COORD): hold M11. wait. go with M11 later.\n',
+                 '- 2026-12-18 OWNER (via COORD): go with M11 but on t72.\n',
+                 '- 2026-12-18 OWNER (via COORD): go with M11 wait for it.\n',
+                 '- 2026-12-18 OWNER (via COORD): go with M11 later.\n',
+                 '- 2026-12-18 OWNER (via COORD): go with M11 once the gate passes.\n',
+                 '- 2026-12-18 OWNER (via COORD): go with M11 after the review.\n',
+                 '- 2026-12-18 OWNER (via COORD): go with M11 if the sky is green.\n',
+                 '- 2026-12-18 OWNER (via COORD): go with M11 until M9 closes.\n',
+                 '- 2026-12-18 OWNER (via COORD): go with M11 NOT now.\n',
+                 '- 2026-12-18 OWNER (via COORD): NEVER go with M11.\n',
+                 '- 2026-12-18 OWNER (via COORD): It is banned. Fine. go with M11.\n',
+                 '- 2026-12-18 OWNER (via COORD): go with M11. Fine. It is banned.\n',
+                 "- 2026-12-18 OWNER (via COORD): go with M11 won't happen yet.\n",
+                 "- 2026-12-18 OWNER (via COORD): go with M11 shouldn't be done.\n",
+                 "- 2026-12-18 OWNER (via COORD): M11 isn't allowed.\n",
+                 '- 2026-12-18 OWNER (via COORD): go with M11 wouldn’t be right.\n',
+                 '- 2026-12-18 OWNER (via COORD): go with M11 without a GRT cite.\n',
+                 '- 2026-12-18 OWNER (via COORD): go with M11 against the M9 result.\n',
+                 '- 2026-12-18 OWNER (via COORD): hold go with M11.\n',
+                 '- 2026-12-18 OWNER (via COORD): stop: go with M11.\n',
+                 '- 2026-12-18 OWNER (via COORD): go with M11 only if M9 fails.\n',
+                 '- 2026-12-18 OWNER (via COORD): go with M11 except on t72.\n',
                  '- 2026-12-18 OWNER (via COORD): M11 is not allowed.\n',
                  '- 2026-12-18 OWNER (via COORD): go with M11 is never to be done.\n',
                  '- 2026-12-18 OWNER (via COORD): the M11 views are rebuilt from the signed databases.\n',
@@ -1175,3 +1198,10 @@ def test_waiver_hub_paths_ignore_the_callers_home(stopped, monkeypatch, tmp_path
 def test_ssh_host_with_a_newline_is_refused(host):
     with pytest.raises(X.Refused):
         X.Fs(host)
+
+
+def test_negation_window_is_two_sentences_not_the_whole_entry(stopped, capsys):
+    root, m11, m9, exc = stopped
+    far = "- 2026-12-18 OWNER (via COORD): It is banned. Fine. Fine. go with M11 for t72.\n"          # 3 sentences away: outside the window
+    (root / "hub" / "OWNER-RULES-1206.md").write_text("# R\n" + far)
+    assert waive(m11, m9, exc, "--dry-run") == 0, capsys.readouterr().err
