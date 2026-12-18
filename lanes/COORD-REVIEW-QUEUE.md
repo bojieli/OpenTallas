@@ -78183,3 +78183,35 @@ blanket abstracts on the other macros.  COORD 12-18 (a).
 - 2026-12-18 06:23 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-17T18:09:03-08:00; HEAD: to-run 27, done 29, real 0 13, real>0 11 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 5; QC: to-run 164, done 170, real 0 45, real>0 101 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555', 'sle_su_l1__cl5ea486db', 'slw_su_l0__cl1e5219ea', 'slw_su_l1__clcc9d0155', 'slw_hc1__cl68f9248e__cle683a076', 'slw_su_l1__cla2a78701', 'sle_su_l1__clc6d66f5b', 'sle_stm_v2__cl55be2264', 'sle_ctl__cla4f6f12f', 'sle_fw_v2__cl6740750e', 'slw_fw_v1__clf51c11d8__cl592e3d37', 'slw_su_c__cl92142dac', 'slw_su_c__cl19bb38ef', 'sle_fw_v2__cl69f5e854'], failed 24
 - OPS-LANE 06:23 PST trend: epyc10 scratch2 95157 MB (floor 50 GB), epyc14 scratch2 103440 MB (floor 150 GB).
 - 2026-12-18 06:24 PST FLEET ALERT epyc8 scratch2 free 149 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+# PR-REVIEW-243-DELTA-1218: delta review of PR #243, head fa60dde51e6b9056f0a76bed2c2424c4cee8b4a8 (OPEN)
+## VERDICT: APPROVE
+All 7 earlier findings are fixed in the diff (244f2cc..fa60dde) and in the tests. 65 tests pass (3 GRT suites).
+## Findings status
+1. Wrong reason: fixed. ot_m12_hold records `final_odb_why` per cause (symlink / absent / older than log / changed while hashed); the hub prints it; old records print "no reason recorded". Mutating each cause is red.
+2. Symlinked CHECKED.json has its own reason; log symlink and db symlink are split too. Red when mutated.
+3. Tests cover every reason branch and the err file; 31 mutants, 29 red, 2 survive (both benign, below).
+4. Silent case: probe `else:` and a default text in grt_layer_row; kitless and old-probe records now print a line. Red when reverted.
+5. Cap 1800 s and stat-failure fallback to 60 s: present and tested; cap_off and cap_2x red.
+6. mktemp stderr file: fixed-name mutant red (symlink or dir at the old name is harmless).
+7. Docstring fixed.
+## Mutants against the new head (31)
+The 20 earlier ones (adapted to the new text) are all KILLED; the 7 round-1 survivors are now killed.
+New and killed: why_absent_wrong, why_older_dropped, why_symlink_dropped, why_changed_dropped, older_cmp_flip, cap_off, cap_2x, mktemp_fixed_name, no_reason_default_dropped, kit_less_silent.
+SURVIVED (2): stat_guard_off (dropping `[ "$LS" -ge 0 ]`: `LS=$(stat ...) &&` already guards a failing stat; near-equivalent) and mktemp_fallback_noerr (a no-op mutant, equivalent).
+## Leftover-mutation check
+Diff 244f2cc..fa60dde shows only the intended hunks in grt183_make.sh, auto_export.py, grt_layer_table.py, ot_m12_hold.py and the tests; the race guards (`before == snapshot()`, `samestat`) are intact. Added lines of the whole PR diff (gh pr diff 243) grepped for my mutation tokens (if False, and False, if True, elif False, = 125, 20000000000, || true, LT=$((0): none. The claim that a killed run left a mutation, later restored, is consistent with the final state: no leftover found.
+## Minor, non-blocking
+- mktemp leaves one grt_layer_check.err.XXXXXX per run in $W (empty files accumulate on reruns); the /dev/null fallback prints "(stderr in /dev/null)".
+## Post check
+PR-REVIEW-243-1218.md is on intel2 (6218 bytes, Dec 18 06:05).
+Ran: 65 tests, 31 mutants, diff and token check. Not run: real export drain, real kit.
+- 2026-12-18 06:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 150G; epyc14 99% 102G; epyc9 87% 969G; epyc10 99% 93G; epyc7 95% 419G; intel3 97% 113G;
+# UNIT-FAIL 2026-12-18 06:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ot-autoclean.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
