@@ -77359,3 +77359,14 @@ intel3: ot-disk-autoprune.service
 - 2026-12-18 05:50 PST FLEET epyc8 disk 05:50 PST: 99% used, 90 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-18 05:50 PST FLEET epyc14 scratch2 free 80 GB (< 150): fleet floor alarm
 - OPS-LANE 05:51 PST trend: intel3 scratch2 57663 MB.
+### 12-18 RESULT t1 pair (M9 vs M11, clean pair: same source/host/rt/density 0.5; EXTRACTED final GRT-0096 tables, epyc13)
+| arm | GRT-0021 | final total | M4 | H share | GRT runtime |
+|---|---|---|---|---|---|
+| t1_m9r | M9 | **13,957** | 5,866 | 83.7% | 02:52:07 |
+| t1_m11 | M11 | **646** | 254 | 92.0% | 01:38:53 |
+- Result: M11 cuts 95.4% on this pair. The two arms differ only in MAX_ROUTING_LAYER (config diff = 1 line, identical abstracts).
+- Scored against the registered predictions (t1: ~2,500, range 1,200-4,500, P(<1,000) ~20%; H share 65-80%):
+  - Total: **MISS low**. 646 is below the range, and the 1,000 gate is cleared.
+  - H share: **MISS high**. It rose to 92%.
+- Labels: routing of a FAIL-geom placement, blanket abstracts, measurement only.
+- The 13,957 of t1_m9r is not the old epyc7 M9 10,881: the std-cell placement is re-built.
