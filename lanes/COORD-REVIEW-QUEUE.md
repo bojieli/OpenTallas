@@ -82229,3 +82229,4 @@ INERT 2 real test gaps: (a) **`pin_rects_in_component != len(pins)` removed** le
 ### Other notes
 - The join holds only while the kit keeps `macros/<master>.lef` with the receipt's LEF sha (the judge hashes the kit's LEF: a different LEF means no join).
 - The evidence is still plan-bound (`die_plan_sha256` vs the kit's plan) and box-by-box, not database-bound; unchanged by this PR.
+- OPS-LANE 11:37 PST trend: epyc10 scratch2 273557 MB (floor 50 GB), epyc14 scratch2 2555510 MB (floor 150 GB).
