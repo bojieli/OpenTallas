@@ -1,0 +1,329 @@
+{
+ "schema": "opentallas.tap_resite_input.v1",
+ "type": "dsdv_slice_lepw_mus_C__t1",
+ "made": "2026-12-18 S81-DSDV-XSTREET (COORD 12-18: file the illegal-tap legality fix for the plan regeneration)",
+ "applies_to": "any regeneration of this type that carries the 12-09 macro array (the geometry every counted lepw_mus kit and arm (a) run; u_cap ot_s81sl_capc5r at (51.948, 207.372) R0). NOT needed for the plan of record formG 33aebeb712b4: its macro positions differ and its explicit taps already pass the rule (measured: Cp kit clk_t87 clear of macro metal).",
+ "rule": "tools/die_plan/taps.py explicit_tap_sites: tap strictly outside every placement box inflated by the type tap clear, outline margin, tap spacing",
+ "clear_um": 8.64,
+ "geometry_source": "arm (a) plan (12-09 array + x-street edits): plan_adopt_a.json -> plan_adopt_a_resite.json; nearest legal point (Manhattan), taps processed in table order",
+ "moves": [
+  {
+   "tap": "clk_t25",
+   "old_xy": [
+    175.968,
+    1209.632
+   ],
+   "new_xy": [
+    175.968,
+    1211.268
+   ],
+   "move_um": 1.636
+  },
+  {
+   "tap": "clk_t34",
+   "old_xy": [
+    205.216,
+    492.704
+   ],
+   "new_xy": [
+    205.216,
+    630.732
+   ],
+   "move_um": 138.028
+  },
+  {
+   "tap": "clk_t38",
+   "old_xy": [
+    743.52,
+    280.8
+   ],
+   "new_xy": [
+    743.52,
+    216.156
+   ],
+   "move_um": 64.644
+  },
+  {
+   "tap": "clk_t40",
+   "old_xy": [
+    605.28,
+    242.752
+   ],
+   "new_xy": [
+    604.908,
+    242.752
+   ],
+   "move_um": 0.372
+  },
+  {
+   "tap": "clk_t41",
+   "old_xy": [
+    646.624,
+    280.8
+   ],
+   "new_xy": [
+    604.908,
+    280.8
+   ],
+   "move_um": 41.716
+  },
+  {
+   "tap": "clk_t46",
+   "old_xy": [
+    390.112,
+    528.544
+   ],
+   "new_xy": [
+    397.548,
+    528.544
+   ],
+   "move_um": 7.436
+  },
+  {
+   "tap": "clk_t47",
+   "old_xy": [
+    396.96,
+    405.664
+   ],
+   "new_xy": [
+    397.548,
+    405.664
+   ],
+   "move_um": 0.588
+  },
+  {
+   "tap": "clk_t48",
+   "old_xy": [
+    396.96,
+    369.888
+   ],
+   "new_xy": [
+    397.548,
+    369.888
+   ],
+   "move_um": 0.588
+  },
+  {
+   "tap": "clk_t52",
+   "old_xy": [
+    272.672,
+    492.512
+   ],
+   "new_xy": [
+    397.548,
+    492.512
+   ],
+   "move_um": 124.876
+  },
+  {
+   "tap": "clk_t53",
+   "old_xy": [
+    396.96,
+    422.432
+   ],
+   "new_xy": [
+    397.548,
+    422.432
+   ],
+   "move_um": 0.588
+  },
+  {
+   "tap": "clk_t56",
+   "old_xy": [
+    390.304,
+    475.616
+   ],
+   "new_xy": [
+    397.548,
+    475.616
+   ],
+   "move_um": 7.244
+  },
+  {
+   "tap": "clk_t57",
+   "old_xy": [
+    257.056,
+    663.648
+   ],
+   "new_xy": [
+    257.056,
+    648.012
+   ],
+   "move_um": 15.636
+  },
+  {
+   "tap": "clk_t59",
+   "old_xy": [
+    396.96,
+    351.136
+   ],
+   "new_xy": [
+    397.548,
+    351.136
+   ],
+   "move_um": 0.588
+  },
+  {
+   "tap": "clk_t62",
+   "old_xy": [
+    181.92,
+    597.344
+   ],
+   "new_xy": [
+    181.92,
+    630.732
+   ],
+   "move_um": 33.388
+  },
+  {
+   "tap": "clk_t70",
+   "old_xy": [
+    411.36,
+    1002.4
+   ],
+   "new_xy": [
+    397.44,
+    1002.4
+   ],
+   "move_um": 13.92
+  },
+  {
+   "tap": "clk_t73",
+   "old_xy": [
+    693.536,
+    221.792
+   ],
+   "new_xy": [
+    693.536,
+    216.156
+   ],
+   "move_um": 5.636
+  },
+  {
+   "tap": "clk_t75",
+   "old_xy": [
+    1054.56,
+    566.048
+   ],
+   "new_xy": [
+    1054.56,
+    509.76
+   ],
+   "move_um": 56.288
+  },
+  {
+   "tap": "clk_t76",
+   "old_xy": [
+    181.92,
+    519.072
+   ],
+   "new_xy": [
+    43.308,
+    519.072
+   ],
+   "move_um": 138.612
+  },
+  {
+   "tap": "clk_t87",
+   "old_xy": [
+    314.4,
+    492.512
+   ],
+   "new_xy": [
+    314.4,
+    630.732
+   ],
+   "move_um": 138.22
+  },
+  {
+   "tap": "clk_t96",
+   "old_xy": [
+    752.16,
+    216.16
+   ],
+   "new_xy": [
+    752.16,
+    216.156
+   ],
+   "move_um": 0.004
+  },
+  {
+   "tap": "clk_t98",
+   "old_xy": [
+    390.944,
+    456.288
+   ],
+   "new_xy": [
+    397.548,
+    456.288
+   ],
+   "move_um": 6.604
+  },
+  {
+   "tap": "clk_t99",
+   "old_xy": [
+    396.96,
+    378.528
+   ],
+   "new_xy": [
+    397.548,
+    378.528
+   ],
+   "move_um": 0.588
+  },
+  {
+   "tap": "clk_t106",
+   "old_xy": [
+    194.912,
+    492.512
+   ],
+   "new_xy": [
+    194.912,
+    630.732
+   ],
+   "move_um": 138.22
+  },
+  {
+   "tap": "clk_t107",
+   "old_xy": [
+    596.96,
+    933.152
+   ],
+   "new_xy": [
+    596.96,
+    950.004
+   ],
+   "move_um": 16.852
+  },
+  {
+   "tap": "clk_t108",
+   "old_xy": [
+    396.96,
+    326.688
+   ],
+   "new_xy": [
+    397.548,
+    326.688
+   ],
+   "move_um": 0.588
+  },
+  {
+   "tap": "clk_t112",
+   "old_xy": [
+    396.96,
+    359.776
+   ],
+   "new_xy": [
+    397.548,
+    359.776
+   ],
+   "move_um": 0.588
+  }
+ ],
+ "evidence": {
+  "real_short": "clk_t87 at (314.400, 492.512) M7 pin 0.032 x 0.768 um lies inside u_cap's VSS M7 pin rect (local x 262.216-262.504, y 2.151-412.569): short scan FAIL 'clk_t87 | VSS' on routed databases parallelLeaf1217 / spread1217_lepw_mus pg_route (epyc8, base 55691c390efb3233 / e2f68ef9a813de0d)",
+  "census_12_18": "read-only check of every dsdv_slice_lepw_mus_C__t1 kit on 7 build hosts: every 12-09-array kit carries the clk_t87/VSS overlap (35 kits, 4 of them routed); plan-of-record-geometry kits and A' (re-sited) are clear",
+  "other_25": "the other 25 taps sit inside inflated macro placement boxes (illegal by the rule) but do not land on supply metal; 25 of the 26 tap sites are EMPTY (no sinks)"
+ },
+ "stopgap_in_use": "routed copies: clk_t87 pin shifted 0.128 um to the next free M7 track (owed plan row 't87 < 1 um'), clk_t87 re-routed only; this file is the plan-level fix"
+}
