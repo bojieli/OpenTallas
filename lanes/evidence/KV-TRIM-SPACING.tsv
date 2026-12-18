@@ -6,3 +6,4 @@ qwen_kvsys	kv3_pv_v8	a680015b3b2de9bd99bdd1189d38a3ed5f686f64204752ff7c6cfd19434
 qwen_kvsys	kv3_pv_v12	2f0f815a31e288a766d5d373310b8090bab552d916069ed694dec5fb63b5133f	2458	2458	21	KV-PV-STRAP drt::check_drc before/after (pg_strap_trim drc.tcl, openroad/orfs:asap7lock, rt a67037d4869d) 2026-12-18
 qwen_kvsys	kv3_pv_v4e	d5cedea3b555a5284901df9b769fc0c078d1986811df223e29504d24ba1107a5	1925	1923	52	KV-PV-STRAP drt::check_drc before/after (pg_strap_trim drc.tcl, openroad/orfs:asap7lock, rt 3f7f4c31ace2) 2026-12-18
 qwen_kvsys	kv3_pv_v7e	a6029367288a2116895d6a275db33fc7bc4f74c7cea15a470ce9159d369d58c4	1538	1538	24	KV-PV-STRAP drt::check_drc before/after (pg_strap_trim drc.tcl, openroad/orfs:asap7lock, rt 127c332c9cbd) 2026-12-18
+qwen_kvsys	kv3_pv_v3ne	b292c0e790b399c9f8525d6fe90a28d244b5a7aada18305e19143145825635f6	1983	1983	23	KV-PV-STRAP drt::check_drc before/after (pg_strap_trim drc.tcl, openroad/orfs:asap7lock, rt 8ce6c0dea9bb) 2026-12-18
