@@ -1,5 +1,7 @@
 """DISK-EPYC10 12-16: in the default (running-only) guard a valid .ot-keep-until holds its dir as a TREE: a file or subdir below it, and any dir above it
 (up to the lane dir), is refused.  Expired markers, the 48 h cap and the free-disk floor behave exactly as for the exact-target marker; .keep stays ignored."""
+import pytest
+import pytest
 import os, sys, time, types
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ot_delete_guard as G
@@ -307,3 +309,12 @@ def test_cut_off_renew_tag_and_number_like_words_are_not_lane_text(monkeypatch, 
     (rec / G.KEEP_MARK).write_text("%d %s\n" % (time.time() + 3600, cut.split(None, 1)[1]))
     assert "keep marker" in (refuse(rec) or "")                       # own dir: held as on main
     assert refuse(rec / "6_final.odb") is None                         # not propagated
+
+
+# OWNER RULE 6 (COORD 12-18): the default delete guard no longer applies the marker / 48 h kit recency / copied-data ctime holds.  These tests exercise those rules as
+# the opt-in rules they now are (G.KEEP_MARKERS, G.KIT_SCOPE_RECENT_H, G.RECENT_CTIME; OT_GUARD_KEEP_MARKERS=1 etc. in the environment).
+@pytest.fixture(autouse=True)
+def _rule6_opt_in(monkeypatch):
+    monkeypatch.setattr(G, "KEEP_MARKERS", True)
+    monkeypatch.setattr(G, "KIT_SCOPE_RECENT_H", 48.0)
+    monkeypatch.setattr(G, "RECENT_CTIME", True)

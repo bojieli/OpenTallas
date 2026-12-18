@@ -90,3 +90,15 @@ def test_gpl_plain_optin_is_inert_on_ft_type(monkeypatch):
     monkeypatch.setenv("OT_GPL_PLAIN_OPTIN", "1")
     assert _kit_cfg("mid") == base and "GPL_ROUTABILITY_DRIVEN" not in base
     assert _kit_cfg("mid", gpl_plain=True) == _kit_cfg("mid", gpl_plain=True)
+
+
+MARK = "# OT_GPL_PLAIN_OPTIN=1 effective: plain GPL on a type without ft_slots (opt-in, not the default)"
+
+
+def test_gpl_plain_optin_marker_only_when_effective(monkeypatch):
+    """the counted record: the marker is in config.mk exactly when the opt-in took effect (not off, not on a ft_slots type, not --gpl-plain)"""
+    monkeypatch.delenv("OT_GPL_PLAIN_OPTIN", raising=False)
+    assert MARK not in _kit_cfg("src")
+    monkeypatch.setenv("OT_GPL_PLAIN_OPTIN", "1")
+    assert _kit_cfg("src").count(MARK) == 1
+    assert MARK not in _kit_cfg("mid") and MARK not in _kit_cfg("mid", gpl_plain=True)

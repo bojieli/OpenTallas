@@ -6,6 +6,7 @@ import gzip, hashlib, json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ot_delete_guard as G
 import ot_status as ST
+import pytest
 import ot_sweep as S
 
 BODY = b"STAGE 1 route rc=21\n"
@@ -250,3 +251,12 @@ def test_every_applied_delete_of_a_pass_gets_its_own_manifest(monkeypatch, tmp_p
     mf = manifests(tmp_path)
     assert len(mf) == len(deleted) == 3
     assert sorted(x["manifest"] for x in deleted) == mf                                         # each log line names a distinct, existing manifest
+
+
+# OWNER RULE 6 (COORD 12-18): the sweep's lane marker / lane post / marker-below / dead-unit holds are opt-in now (see ot_sweep.py); these tests exercise them as such.
+@pytest.fixture(autouse=True)
+def _rule6_opt_in(monkeypatch):
+    monkeypatch.setattr(S, "LANE_MARKER", True)
+    monkeypatch.setattr(S, "LANE_POST", True)
+    monkeypatch.setattr(S, "MARKER_BELOW", True)
+    monkeypatch.setattr(S, "DEAD_UNIT_HOLD_S", 4 * 3600)

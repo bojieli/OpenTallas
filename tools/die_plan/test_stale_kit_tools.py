@@ -87,6 +87,22 @@ class Warn(Base):
         self.assertEqual((self.kit / "grt183_make.sh").read_bytes(), OLD)
         self.assertEqual(sorted(p.name for p in self.kit.iterdir()), ["grt183_make.sh"])
 
+    def test_a_stale_kit_resume_copy_warns_and_is_never_replaced(self):
+        rr = self.ref / "rt_kit_resume.py"
+        rr.write_bytes(NEW)
+        (self.kit / "kit_resume.py").write_bytes(OLD)
+        rc, lines = self.run_check({"OT_STALE_KIT_RESUME_REF": str(rr)})
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(lines), 1)
+        self.assertRegex(lines[0], r"^STALE-KIT-TOOL kit_resume.py md5 [0-9a-f]{32} != rt [0-9a-f]{32}")
+        rc, lines = self.run_check({"OT_STALE_KIT_RESUME_REF": str(rr), "OT_STALE_KIT_TOOLS": "replace"})
+        self.assertTrue(any("NOT replaced: warn only" in x for x in lines))
+        self.assertEqual((self.kit / "kit_resume.py").read_bytes(), OLD)
+        (self.kit / "kit_resume.py").write_bytes(NEW)
+        self.assertEqual(self.run_check({"OT_STALE_KIT_RESUME_REF": str(rr)}), (0, []))
+        (self.kit / "kit_resume.py").write_bytes(OLD)
+        self.assertEqual(self.run_check(), (0, []))          # no resume reference named and OT_STALE_KIT_REF set: kit_resume.py is not compared
+
     def test_a_current_copy_is_silent(self):
         (self.kit / "grt183_make.sh").write_bytes(NEW)
         (self.kit / "failfast_rules.py").write_bytes(b"print(1)\n")
