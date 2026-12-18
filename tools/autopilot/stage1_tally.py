@@ -666,6 +666,7 @@ def explorer_split(rows, lanes):
     try:
         snap = {(f[0], f[1]): f for f in (ln.split("\t") for ln in p.read_text().splitlines()) if len(f) >= 6}
         when = time.strftime("%m-%d %H:%M", time.localtime(p.stat().st_mtime))
+        age_days = (time.time() - p.stat().st_mtime) / 86400.0
     except OSError:
         return None
     one = [r for r in rows if r["stage1"] == "yes" and r["die"] != "HBM"]
@@ -673,15 +674,18 @@ def explorer_split(rows, lanes):
     miss = sum(g is None for g in got)
     resolved = sum(g is not None and g[4] not in ("not served", "ERR") for g in got)
     view = sum(g is not None and g[5] == "Y" for g in got)
-    return dict(counted=len(one), resolved=resolved, viewable=view, awaiting=len(one) - view - miss, unknown=miss, when=when)
+    # COUNT-AUDIT I10 (R79): the snapshot lists EVERY plan unit, so "resolved" only means the unit has a row; `since` = counted now, not counted in the snapshot
+    since = sum(g is not None and g[2] != "yes" for g in got)
+    return dict(counted=len(one), resolved=resolved, viewable=view, awaiting=len(one) - view - miss, unknown=miss, when=when, age_days=age_days, since=since)
 
 
 def explorer_numbers(rows, lanes):
     x = explorer_split(rows, lanes)
     if x is None:
         return "THREE NUMBERS: explorer table not found\n"
-    return "THREE NUMBERS (counted / resolved on explorer / layout viewable, same selected set as the headline, explorer searched %s): %d / %d / %d (awaiting pack %d, not in the snapshot %d)\n" % (
-        x["when"], x["counted"], x["resolved"], x["viewable"], x["awaiting"], x["unknown"])
+    return ("THREE NUMBERS (counted / listed in the explorer snapshot / layout viewable, same selected set as the headline; SNAPSHOT of %s, %.1f days old, "
+            "%d counted units were not counted when it was taken; \"listed\" means the unit has a row, not that it is served now): %d / %d / %d (awaiting pack %d, not in the snapshot %d)\n") % (
+        x["when"], x["age_days"], x["since"], x["counted"], x["resolved"], x["viewable"], x["awaiting"], x["unknown"])
 
 
 def alias_line(lanes):

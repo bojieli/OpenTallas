@@ -1155,3 +1155,31 @@ def test_a_blocked_run_publishes_nothing_records_no_baseline_and_main_exits_nonz
 
 def test_unit_left_ack_is_a_publish_input():
     assert "UNIT-LEFT-ACK.tsv" in S.PUBLISH_INPUTS
+
+
+def test_explorer_numbers_print_the_snapshot_age_and_units_counted_since(tmp_path):
+    """COUNT-AUDIT I10 (R79): a 6-day-old snapshot that lists every plan unit made '816 / 816 resolved' true by construction"""
+    import os
+    import time
+    snap = tmp_path / "evidence/RECORDS-HYGIENE/ROUTED-EXPLORER-1210.tsv"
+    snap.parent.mkdir(parents=True)
+    snap.write_text("KV\told\tyes\tsigned\tsigned\tY\nKV\told2\tyes\tsigned\tsigned\tY\nKV\tnew\tno\twaiting\twaiting\tN\n")
+    old = time.time() - 6 * 86400
+    os.utime(snap, (old, old))
+    rows = [dict(die="KV", unit="old", stage1="yes"), dict(die="KV", unit="old2", stage1="yes"), dict(die="KV", unit="new", stage1="yes")]
+    x = S.explorer_split(rows, tmp_path)
+    assert x["since"] == 1 and 5.9 < x["age_days"] < 6.1
+    txt = S.explorer_numbers(rows, tmp_path)
+    assert "listed in the explorer snapshot" in txt and "resolved on explorer" not in txt
+    assert "days old" in txt and "1 counted units were not counted when it was taken" in txt
+
+
+def test_a_unit_missing_from_the_snapshot_is_not_also_counted_as_counted_since(tmp_path):
+    """#157 review: 'since' (in the snapshot, not counted then) and 'not in the snapshot' are disjoint; a mutant counting missing rows in both survived"""
+    snap = tmp_path / "evidence/RECORDS-HYGIENE/ROUTED-EXPLORER-1210.tsv"
+    snap.parent.mkdir(parents=True)
+    snap.write_text("KV\told\tyes\tsigned\tsigned\tY\nKV\tnew\tno\twaiting\twaiting\tN\n")
+    rows = [dict(die="KV", unit="old", stage1="yes"), dict(die="KV", unit="new", stage1="yes"), dict(die="KV", unit="not_listed", stage1="yes")]
+    x = S.explorer_split(rows, tmp_path)
+    assert (x["since"], x["unknown"], x["counted"]) == (1, 1, 3)
+    assert "1 counted units were not counted when it was taken" in S.explorer_numbers(rows, tmp_path) and "not in the snapshot 1)" in S.explorer_numbers(rows, tmp_path)
