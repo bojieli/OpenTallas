@@ -1373,6 +1373,7 @@ KV-OWN-PV-R2	KV		-	2026-11-25 08:06	dead	COORD	no heartbeat, no recent post, no 
 KV-OWN-PV	KV		-	2026-11-24 04:55	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-OWN-RSTREACH	KV		-	2026-11-25 03:36	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-PAIR	KV		-	2026-12-06 06:45	dead	COORD	no heartbeat, no recent post, no running unit or container
+KV-PAIRIMAGE-1217	KV		-	2026-12-17 10:34	idle	COORD	no unit or container running, last post 2026-12-17 10:34 (under 24 h): wake or replace if work is expected
 KV-PC-A1	KV		-	2026-12-14 11:11	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-PC-BANK	KV		-	2026-11-26 10:02	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-PC-DELTA-1115	KV		-	2026-11-17 20:38	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2097,6 +2098,7 @@ REFLOOR-KV	KV		-	2026-12-04 06:39	dead	COORD	no heartbeat, no recent post, no ru
 REFLOOR-QC	QC		-	2026-12-03 23:12	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 REFLOOR-S81	S81		-	2026-12-04 01:27	dead	COORD	no heartbeat, no recent post, no running unit or container
 REGISTER-CLEAN			-	2026-11-29 22:48	dead	COORD	no heartbeat, no recent post, no running unit or container
+RELAUNCH-ALL-M9			-	2026-12-17 10:54	idle	COORD	no unit or container running, last post 2026-12-17 10:54 (under 24 h): wake or replace if work is expected
 RELEC-1122			-	2026-11-24 10:27	dead	COORD	no heartbeat, no recent post, no running unit or container
 RELEC-R2			-	2026-11-25 07:02	dead	COORD	no heartbeat, no recent post, no running unit or container
 REP-KV	KV		-	2026-12-03 21:35	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2357,6 +2359,7 @@ S81-DSDV-PUSH	S81		-	2026-12-15 06:12	dead	COORD	no heartbeat, no recent post, n
 S81-DSDV-REBUILD	S81		-	2026-12-12 09:13	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-DSDV-REP	S81		-	2026-12-05 03:23	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-DSDV-RESEAT-R5	S81		-	2026-12-16 10:20	dead	COORD	no heartbeat, no recent post, no running unit or container
+S81-DSDV-REVIVE	S81		-		dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-DSDV	S81		-	2026-12-10 05:24	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-DSDVDENS	S81		-	2026-12-05 16:49	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-ENG-RR	S81		-	2026-12-08 17:43	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2612,7 +2615,7 @@ SONNET-FIX-S81-COLH9R1	S81		-	2026-11-19 03:41	dead	COORD	no heartbeat, no recen
 SPINE-HARDCORE			-	2026-12-07 20:13	dead	COORD	no heartbeat, no recent post, no running unit or container
 SRC-TREE-1115			-	2026-11-15 14:09	dead	COORD	no heartbeat, no recent post, no running unit or container
 SSH-CLEAN			-		dead	COORD	no heartbeat, no recent post, no running unit or container
-STACK-TOOLS			-	2026-12-16 17:05	idle	COORD	no unit or container running, last post 2026-12-16 17:05 (under 24 h): wake or replace if work is expected
+STACK-TOOLS			-	2026-12-16 17:05	dead	COORD	no heartbeat, no recent post, no running unit or container
 STAGE1-PROFILE			-	2026-12-06 16:30	dead	COORD	no heartbeat, no recent post, no running unit or container
 STAGE1-SPEED			-	2026-12-07 18:00	dead	COORD	no heartbeat, no recent post, no running unit or container
 STAGE2-FREEZE-1217			-		dead	COORD	no heartbeat, no recent post, no running unit or container
