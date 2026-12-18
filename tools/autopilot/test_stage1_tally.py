@@ -1013,14 +1013,15 @@ def test_counted_bytes_gone_census_rows_through_the_real_publish_path(tmp_path):
     """12-18: every class of evidence row goes through S.write on a copy of the inputs: a census zero-copy row marks (+1 'signed units with no database'),
     a row with no census date/method does not, the legacy S81 list no longer does, an absent sha is not checked; no count ever moves"""
     sha = "5" * 64
-    CENS = "2026-12-18\tfleet+rtx-pro+AGIdock, size then sha256"
-    head = "die\tunit\tsha256\treason\tcensus_date\tmethod\n"
+    CENS = "2026-12-18\tfleet+rtx-pro+AGIdock, size then sha256\t0"
+    head = "die\tunit\tsha256\treason\tcensus_date\tmethod\tverified_copies\n"
     base, lanes0 = _publish(tmp_path / "base", [item("a", odb_sha256=sha)])
     assert (lanes0 / "evidence" / "COUNTED-BYTES-GONE.tsv").read_text() == head                                   # created header-only
     count = lambda rs: (sum(r["stage1"] == "yes" for r in rs), sum(r["signed"] == "yes" for r in rs))
     nodb = lambda lanes: [ln for ln in (lanes / "PUBLISHED-COUNT.txt").read_text().splitlines() if "signed units with no database" in ln][0]
     cases = {"census": head + "KV\ta\t%s\tzero verified copies\t%s\n" % (sha, CENS), "no-census-columns": head + "KV\ta\t%s\tverified absent (test)\n" % sha,
-             "other-sha": head + "KV\ta\t%s\tzero verified copies\t%s\n" % ("6" * 64, CENS)}
+             "other-sha": head + "KV\ta\t%s\tzero verified copies\t%s\n" % ("6" * 64, CENS),
+             "has-copies": head + "KV\ta\t%s\tcensus found copies\t2026-12-18\tfleet\t3\n" % sha}
     got = {}
     for name, text in cases.items():
         d = tmp_path / name
@@ -1031,9 +1032,10 @@ def test_counted_bytes_gone_census_rows_through_the_real_publish_path(tmp_path):
         got[name] = (by_unit(rows)["a"]["bytes_gone"], lanes, rows)
         assert count(rows) == count(base)                                                                         # never a count change
     assert got["census"][0].startswith("counted bytes have zero verified copies: zero verified copies [census 2026-12-18")
-    assert got["no-census-columns"][0] == "" and got["other-sha"][0] == ""                                         # not checked is never gone
+    assert got["no-census-columns"][0] == "" and got["other-sha"][0] == "" and got["has-copies"][0] == ""      # a row that says the bytes exist never marks                                         # not checked is never gone
     assert "counted-bytes-not-found" in (got["census"][1] / "MARKS-TO-CLEAR.tsv").read_text()
     assert "counted-bytes-not-found" not in (got["other-sha"][1] / "MARKS-TO-CLEAR.tsv").read_text()
+    assert "evidence/COUNTED-BYTES-GONE.tsv" in S.PUBLISH_INPUTS                                                   # its hash is in the run header
     assert "signed units with no database 1" in nodb(got["census"][1]) and "signed units with no database 0" in nodb(got["other-sha"][1])
     leg = tmp_path / "legacy"                                                                                       # the legacy 30-row list: read no more
     seed_required_ledgers(leg)
