@@ -83780,3 +83780,13 @@ Required before approve: E1 and E2, with tests (two takeovers racing; live old o
 - 2026-12-18 14:00 PST DIED [KV-PV-REBUILD] ot-run oth-ubuntu-1913902-1797630592 on loved-redfish: rc=2 after 637 s, ended 22:00:25, log /srv/opentallas-scratch2/claude/KV-PV-REBUILD/bind_P17_c5_v3split/soft2/ot-run.log, cmd: --mem 320 --threads 32 --disk 20 --dir /srv/opentallas-scratch2/claude/KV-PV-REBUILD/bind_P17_c5_v3split/soft2 --hosts epyc7 -- bash -c expo | class=BIND-FAIL cause=OT-RUN-EVIDENCE ./bind.log: LIST ELAB-PORT-WIDTH checked 74 masters / 50819 cells / 50846 instances; mismatche | evidence=./bind.log: bind: plan_gate_pre running beside the bind (pid 2248624, log /srv/opentallas-scratch2/claude/KV-PV-REBUILD/bind_P17_c5_v3split/soft2/out/plan_gate_pre.log) ./bind.log: bind: HEAD loaded netlist and topology 6.5 s ./bind.log: bind: HEAD built die graph 45.4 s ./bind.log: LIST ELAB-PORT-W
 - 2026-12-18 14:00 PST SMELL [SMELL-WATCH -> S81-INT-R3, S81-SVC-OWNER, COORD; cc S81-INT-R3] 1 kit-class(es): t6_ov030 3_5_place_dp [SILENT] intel2: log silent 1.2 h (> 1 h); render intel2:/srv/opentallas-scratch2/claude/S81-SVC-OWNER/gplplain/t6_ov030/gen/svc_lo_dsdv_svc_rs__t6/smell_review/3_5_place_dp-1218-1400PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
+- 2026-12-18 14:00 PST FLEET HOSTS TABLE 2026-12-18 14:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 346 / 1007 | 2566 | 78.48 / 96 | ? / ? | -
+  epyc8 | 730 / 1007 | 56 | 20.07 / 96 | ? / ? | -
+  epyc9 | 324 / 1007 | 1017 | 113.20 / 96 | ? / ? | -
+  epyc10 | 585 / 1007 | 158 | 51.38 / 96 | ? / ? | -
+  epyc13 | 379 / 1007 | 491 | 96.55 / 96 | ? / ? | -
+  epyc14 | 436 / 1007 | 2417 | 74.93 / 96 | ? / ? | -
+  intel3 | 607 / 1007 | 170 | 35.07 / 112 | ? / ? | -
+  intel2 | 713 / 1007 | 380 | 60.10 / 112 | ? / ? | -
