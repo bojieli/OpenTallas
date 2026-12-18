@@ -587,9 +587,10 @@ def known_defect(rec, sod, kit, dbd, sha_of):
     if v == "KEEP FAIL":
         return "C-KEPT-REGISTER-MISSING", "%%s: KEEP FAIL (kept registers missing from the netlist)" %% q
     return "", ""
-def unit(so, hint=None, counted=False):
+def unit(so, hint=None, counted=False, spooled=False):
     # counted=True: the release counter already credits this record (its pending-archive list, or a released hold), so the export judges only the
     # record's own numbers (OWNER 11-29: routed + viewable + passing timing; verdict string / probe-through / port hold / LEC are metadata).
+    # spooled=True: the unit comes from a spool row, i.e. the lane (or its run) enqueued this record itself.
     if not counted and marker_defect(so):
         return dict(signoff=so, err="marker names a defect / canary: " + marker_defect(so))
     try:
@@ -598,6 +599,14 @@ def unit(so, hint=None, counted=False):
         return dict(signoff=so, err="unreadable: %%s" %% str(e)[:120])
     o = dict(signoff=so, record=hashlib.sha256(raw).hexdigest(), name=rec.get("name"), generated=rec.get("generated"),
              rec_host=rec.get("host"), profile=rec.get("profile"), verdict=rec.get("verdict"), hint=hint or {})
+    # SCAN-HOLD 12-18: a record written with OT_AUTO_EXPORT=0 (signoff.py auto_export_scan_mark: auto_export.scan false) is exported only through
+    # the spool, i.e. after its lane enqueues it; the host scan, the ROUTED-kit pass and the counted list leave it alone (kv3_pv_v3ne 12-18: the scan
+    # exported a gated record).  Hashed first, so the drain log names the exact record.
+    _ae = rec.get("auto_export") if isinstance(rec, dict) else None
+    if not spooled and isinstance(_ae, dict) and _ae.get("scan") is False:
+        o["lane_hold"] = str(_ae.get("reason") or "auto_export.scan false")
+        o["err"] = "not enqueued by its lane (" + o["lane_hold"] + "): the host scan does not export it; the lane's own enqueue does"
+        return o
     if not counted:       # EXPORT-NOW 12-15: passed the marker check on the Codex lift; the hub checks the hashed database against it (codex_lift_export_err)
         _hit = codex_lift_hit(os.path.dirname(os.path.realpath(so)), rec, codex_lift_rows())
         if _hit:
@@ -857,7 +866,7 @@ if mode == "spool":
         if not f.endswith(".json"): continue
         try: s = json.load(open(os.path.join(SPOOL, f)))
         except Exception: continue
-        u = unit(s["signoff"], {k: s.get(k) for k in ("die", "element", "kind", "supersede_die", "regate_supersede") if s.get(k) is not None or k not in ("supersede_die", "regate_supersede")}) if os.path.isfile(s.get("signoff", "")) else dict(signoff=s.get("signoff"), err="signoff.json gone")
+        u = unit(s["signoff"], {k: s.get(k) for k in ("die", "element", "kind", "supersede_die", "regate_supersede") if s.get(k) is not None or k not in ("supersede_die", "regate_supersede")}, spooled=True) if os.path.isfile(s.get("signoff", "")) else dict(signoff=s.get("signoff"), err="signoff.json gone")
         u["spool"] = f
         try: u["spool_age_s"] = round(time.time() - os.path.getmtime(os.path.join(SPOOL, f)), 1)
         except OSError: pass
@@ -881,7 +890,7 @@ elif mode == "scan":
             if b'"minimal"' not in head and b'"stage1"' not in head: continue      # STAGE1-PROFILE: stage-1 records (profile stage1, tier ROUTED) are export candidates too
         except OSError: continue
         u = unit(so)
-        if "err" not in u: print(json.dumps(u), flush=True)
+        if "err" not in u or u.get("lane_hold"): print(json.dumps(u), flush=True)     # SCAN-HOLD: a lane-held record is reported (the drain logs why), never exported
 elif mode == "stage1":
     # STAGE1-PROFILE 12-06 (COORD: a ROUTED kit must always become an exported record without any lane action): for each ROUTED kit path of the
     # wave, the newest stage-1 record as a unit; a routed database with no stage-1 record (the sealed runner could not write / spool it) is
@@ -2888,8 +2897,8 @@ def drain(a):
                 if _why:
                     u['err'] = _why
             if 'err' in u:
-                if u.get('via') == 'spool':
-                    say('spool %s:%s skipped: %s' % (u['host'], u.get('signoff'), u['err']))
+                if u.get('via') == 'spool' or u.get('lane_hold'):     # SCAN-HOLD 12-18: a lane-held record says why the scan left it
+                    say('%s %s:%s skipped: %s' % (u.get('via'), u['host'], u.get('signoff'), u['err']))
                 continue
             key = '%s:%s' % (u['host'], u['odb'])
             prev = L['units'].get(key, {})
