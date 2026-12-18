@@ -77255,3 +77255,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 05:11 PST trend: intel3 scratch2 55191 MB.
 - 2026-12-18 05:10 PST FLEET epyc14 scratch2 free 80 GB (< 150): fleet floor alarm
 - 2026-12-18 05:11 PST FLEET load table: 2026-12-18T13:11:19Z | intel2 19.17/112 847GB MemAvailable, disk 89% used | epyc7 19.85/96 741GB MemAvailable, disk 95% used | epyc8 18.77/96 752GB MemAvailable, disk 99% used | epyc9 2.87/96 976GB MemAvailable, disk 87% used | epyc10 33.41/96 700GB MemAvailable, disk 99% used | epyc13 4.35/96 877GB MemAvailable, disk 92% used | epyc14 3.24/96 978GB MemAvailable, disk 99% used | intel3 2.23/112 978GB MemAvailable, disk 99% used
+- 2026-12-18 05:12 PST DONE 05:12 hourly: 641 any / 504 current (+0 / +0 vs 04:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
