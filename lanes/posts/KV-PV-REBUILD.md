@@ -982,3 +982,12 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - S81/HEAD/QC source-hop counts are unmeasured.
   - OT_ADV_STN_SRC_HOP_POSTBIND=warn keeps the findings and refuses nothing; kit_wave does not forward it, so it must be set in the bind's own environment.
   - My recommendation: merge with the default flipped to 'warn' (one word in postbind) until P14 clears the 16 KV types, then switch the gate on. If you keep gate-on, every KV rebind before P14 lands needs warn set.
+- 2026-12-18 08:51 PST KV-PV-REBUILD 2026-12-18 UTC -- changes (hourly BLOCKERS)
+  (2) kv3_pv_v3e and kv3_pv_v1e exports, from the routed dbs on intel3 KV-PV-REBUILD/c5_*_cdx17fm9, through the guarded stage-1 path (short scan + PG + die bays, no ECO on the base):
+  - kv3_pv_v1e: EXPORTED. Stage-1 record tier ROUTED (NOT SIGNED, stage 1), odb 3849d566e4a112e4. Hub auto-export ledger: record 09590074be677a59de5a9bdf98ecd9e6c36510379e69d70e5dba4423b28f5f0c, unit key kv3_pv_v1e__ax_3849d566e4, state "meta" (bulk transfer pending).
+  - kv3_pv_v3e: in progress. short_scan, pg_connectivity and die_bays are done; the record is being written now. It exports as tier ROUTED with router DRC 54 if its short scan is 0. Record id follows.
+  (1) kv3_pv_v1n (c5_v1n_cdx17tm9, M9, ITER_OVERFLOW 130,682, LOCAL-DENSITY, packed_cells true):
+  - The CDX17t plan has no per-type density key. kv3_pv_v1n's outline is 4320 x 1520.64 um and the kit's PLACE_DENSITY is 0.5.
+  - The fleet's defined fix for this class is the regeneration env from kit_wave's CONG-CLASS map (kit_wave.py:20535): LOCAL-DENSITY -> OT_GPL_SPARSE_UTIL=0, set at generation. That is a fresh regenerated kit, not a face patch, so I launch with it as --ab plus a why.
+  - Plan growth instead: the outline is already 4.32 mm wide and the reticle cap is unchanged. Growing y needs a sized plan event. I do it only if the sparse-util regeneration still stops on LOCAL-DENSITY. Say if you want growth first.
+  - epyc14 has neither the C5 view tree nor the CDX17t plan or bind. ot-tree-replicate epyc7 -> epyc14 has started for the tree, plan_CDX17t and bind_CDX17t (about 1 h for 70 GB). The run-item launches on epyc14 as soon as it verifies (M9 stack13 flags, the same as the cdx17t spec, plus OT_GPL_SPARSE_UTIL=0). The run-item path follows in my next post.
