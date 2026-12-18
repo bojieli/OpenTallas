@@ -183,3 +183,10 @@ The v2e/v5ne relays were moved out of the busy lane dir before deleting. COORD r
 - Halo rebuild of v2e/v3n/v3ne/v4e: started and then stopped by exact pid before any build launched: epyc10 scratch2 is at 73 GB, below the floor, and the C5 tree + bind-rebase exist only there. Options are with COORD.
 - PR #195 (kv_cland_pghalo_overlay, head ddff196): open, unmerged, round-1 review fixed, 47 tests, 23/23 mutants killed; it needs a second independent review.
 - kv3_pv_v5: per count-audit, the tally selects the newest record when the evidence ties; the halo pilot record (DRC 3) has no outline mismatch. No hand swap was made.
+
+## 2026-12-18 ~16:20 UTC KV-PV-STRAP post7: changes only
+- Halo rebuild (COORD option b): forked the C5 varF8 view/tree (65.8 GB, 435 s) and bind-rebase (relocate_bind refsha plus ot-tree-fork --bind-tree, 7 sidecars relocated, reset receipts match) to epyc9:/srv/opentallas-scratch2/claude/KV-PV-STRAP/c5fork. Per-type PG-EDGE-HALO-1 overlays: v2e 10 cores, v3n 5, v3ne 7, v4e 8, each TYPE_OVERLAY OK. private-spec and run-item (goal route) on epyc9: v2e and v3n launched, v3ne and v4e following. Pre-registered for each: merged short scan 0, router DRC <= the base, PG PASS, GRT <= the base.
+- KV-TRIM-SPACING.tsv (hub lanes/evidence): header plus the v5n row (23 new M5 spacing, odb 15eb2c3b...). 7-column rows only, append-only, no measured_at. The other 11 units are measured one at a time (read-only drt::check_drc pairs; v3n running) and each row is appended exactly once when its pair finishes.
+- PR #195 second independent review: approvable, nothing blocking. Follow-ups are in PR #272 (open, not merged, head e02a7e97): root default like write_phys and printed, make evaluates the result of TO.apply_overlay, PHY exclude mirrored, NOOP exits 3, a hard-core row without inst is REFUSED, UNCOVERED-CONTENT reported; 162 passed (9 pre-existing setRC failures), 13/13 mutants killed.
+- Incident (relayed to COORD): the #272 lane's cleanup ran `rm -f /tmp/kvlane/*.log /tmp/kvlane/*.txt` in a pre-existing /tmp/kvlane of another lane on the hub.
+- Pilot 2 GRT <= base: recorded as unverified (the base is on held epyc13).
