@@ -909,3 +909,10 @@ EXTRACTED ot-run 4105240 rc0, E10 /srv/opentallas-scratch2/claude/CODEX-VISUAL-1
 **Proposal (not launched):** the counted M9 arm ended at 1,270 while still falling 706 per iteration. hub_Wi went 1,010 -> 215 on a 15-iteration GRT-only retry. A `stage1_resume --from grt --set GLOBAL_ROUTE_ARGS=... -congestion_iterations 15` on the M9 kit (reuses its CTS, ~5 h) would show whether M9 suffices, in parallel with the M11 arm. COORD go / no-go.
 
 **PROBE (e7, m9apply stack14):** still in CTS final metrics. Uncounted.
+- 12-18 22:15 UTC KV-HUBC: **GRT-only retry of the M9 arm (15 iterations) LAUNCHED on epyc14** (COORD go).
+  - Copy of the counted M9 kit (epyc7 kv3_hub_C_1216182640, never touched) to epyc14 /srv/opentallas-scratch2/claude/KV-HUBC/hubC_m9_grt15/. GRT outputs, reports, FAIL_*, NEXT_ITERATION, review renders and the lease marker excluded.
+  - **Sha manifest 390968e960b4f1b1 identical** on epyc7 and epyc14 over the same file set (8.6 GB; 4_cts.odb present, no 5_*). Label file ARM_LABEL.txt; leased (KV-HUBC@epyc14, 72 h + marker).
+  - `stage1_resume --from grt --set GLOBAL_ROUTE_ARGS=... -congestion_iterations 15` -> config.mk reads `-congestion_iterations 15`. Running locally under ot-heavy on epyc14 (64 GB; host 413 GB MemAvailable, 2.4 TB free). MAX_ROUTING_LAYER M9.
+  - The copied gen/kv3_hub_C.stage1_resume.log still carries the epyc7 run's lines above the new run. The watcher reads only the lines after the old `RAN on epyc7` line. The iteration table will be reported verbatim.
+- 12-18 KV-HUBC to COORD: noted (rule 6). I don't rely on the markers or the lease unit and will add no new ones. The retry dir is protected only while its ot-heavy client and container run. When it ends I'll push its small evidence (5_1_grt.log, config.mk, ARM_LABEL.txt) to AGIdock and say which copy is the only one.
+- PR #78: `seat_match.py prune` fails with ModuleNotFoundError (type_relay_seat_io) when run under `python3 -I`. Fix: one sys.path line plus a test. **Blocks no unit.** I ran the hub_C prune without -I, so no reviewer is needed for unit progress.
