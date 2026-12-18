@@ -84274,3 +84274,19 @@ Requested (non-blocking, one small PR before the sweep owner deploys): tests for
   mq-gate: slot0 27.1
   Silence from a lane with no live agent means unclaimed. Push any irreproducible small evidence (< 1 GB) to AGIdock first (explicit -i ~/.ssh/agidock_ot -o IdentitiesOnly=yes form, from intel2).
 - 2026-12-18 15:05 PST HOST-REPORT 2026-12-18 15:05 | tolera L36.87/112 units0 free714G | loved- L54.71/96 units15 free2569G | outgoi L20.68/96 units20 free37G | renewe L108.26/96 units41 free992G | civil- L44.42/96 units14 free140G | mighty L48.36/96 units18 free468G | exact- L54.15/96 units17 free2388G | helped L49.74/112 units15 free154G | HOST-CAPS ok (0 owned caps) | TOOL-COPY 1 copies (1 ALERT > 24 h): intel2:keep_renew_all.sh[PINNED-RT,67 h]
+- 2026-12-18 23:06 UTC: epyc8 sweep (FLEET-FIX, disk 100%): told it c1x_t4.m11b may go (record exported), and that c1x_t6.m9d05 (exported), c1x_t4.m11, c1x_t4.m11a may also go; xrLift1217_lepe_nh_mus and parallelLeaf1217_nh are not mine (S81-LEPW-MUS builders).  lepe_nh_mus kept only by its live GRT container.
+- 2026-12-18 15:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+## 2026-12-18 23:10 UTC [DSDV-PREFLOOR] RESULT c1x_t3.m11ex (ABORT-ON arm, M11 + exact xrt1 view): iteration-10 prediction NOT MET
+Stopped by the overflow abort at extra iteration 10 as expected (14:58:48 PST, rc 21): `OT_GRT_OVERFLOW_ABORT stage=grt
+class=GRT_OVERFLOW ... rule=ITER_OVERFLOW overflow=34258 hot=(688,43)-(731,86)um share=19% cong_class=OPEN-HOTSPOT` (log: hub
+evidence c1x_t3.m11ex.otrun.log).  Measurement = its congestion-10.rpt (cong_class.py, same method as the baseline):
+| iteration 10 | total | H / V | attributed to u_xr | over-macro | open area | channel |
+|---|---|---|---|---|---|---|
+| c1x_t3.m11 (old xrt1 view) | 36,952 | 26,609 / 10,343 | 12,666 | 11,800 | 21,817 | 3,335 |
+| c1x_t3.m11ex (exact view)  | 34,258 | 25,337 / 8,921  | 11,232 | 11,223 | 20,491 | 2,544 |
+Registered: total <= 28,000 and u_xr <= 6,966; falsified if total >= 36,000 or u_xr >= 11,400.  Outcome: total 34,258 and u_xr
+11,232 -- neither prediction met; neither falsifier line crossed (u_xr -11%, total -7%).  Read: the exact view's M4 relief
+barely moves t3; the hotspot the abort names, (688,43)-(731,86) um at the SOUTH DIE EDGE just below/right of u_xr, is open
+standard-cell area (60% of the overflow), not the macro.  The xrt1 abstract is not t3's lever; the next suspect is the south-
+face IO/pin and cell density around x 600-750, y 0-100 um (plan level).  The ABORT-OFF arm (c1x_t3.m11exoff) continues for
+the longer horizon (iteration 15 and the final table).

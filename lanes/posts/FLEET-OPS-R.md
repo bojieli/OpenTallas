@@ -5762,3 +5762,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   mq-gate: slot0 27.1
   Silence from a lane with no live agent means unclaimed. Push any irreproducible small evidence (< 1 GB) to AGIdock first (explicit -i ~/.ssh/agidock_ot -o IdentitiesOnly=yes form, from intel2).
 - 2026-12-18 15:05 PST HOST-REPORT 2026-12-18 15:05 | tolera L36.87/112 units0 free714G | loved- L54.71/96 units15 free2569G | outgoi L20.68/96 units20 free37G | renewe L108.26/96 units41 free992G | civil- L44.42/96 units14 free140G | mighty L48.36/96 units18 free468G | exact- L54.15/96 units17 free2388G | helped L49.74/112 units15 free154G | HOST-CAPS ok (0 owned caps) | TOOL-COPY 1 copies (1 ALERT > 24 h): intel2:keep_renew_all.sh[PINNED-RT,67 h]
+- 2026-12-18 15:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
