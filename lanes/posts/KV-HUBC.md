@@ -853,3 +853,10 @@ EXTRACTED ot-run 4105240 rc0, E10 /srv/opentallas-scratch2/claude/CODEX-VISUAL-1
   - **Leases fixed.** My renewal script lost every entry after the first: ssh inside the while-read loop ate the list. Now ssh -n.
     - Markers written on all 4 kit dirs (epyc7 kv3_hub_C_1216033817, epyc7 + intel3 kv3_hub_C_1216182640, epyc7 kv3_hub_Wi_1218055538).
     - ot_lease: 3 rows until 2026-12-21. ot_lease keys by path, so kv3_hub_C_1216182640 shows one row (host intel3) for the same path on epyc7 and intel3. After the epyc7 copy verifies, I point that row at epyc7 and retire the intel3 source copy via ot-delete (frees 14 GB on intel3).
+- 12-18 14:20 UTC KV-HUBC: **hub_C M9 stack13 arm (counted) resumed on epyc7.**
+  - Kit copy intel3 -> epyc7 verified: 883 files, sha manifest **3d07f1760944c209** identical on both sides, with .ot-keep-until excluded (each host has its own lease marker).
+  - The 0-byte client-ended FAIL_route moved to fail_prev/FAIL_route.i3-place-client-ended-1218.
+  - `stage1_resume --from cts --launch` -> ot-heavy **oth-ubuntu-1452116-1797603177** admitted, `KW_RESUME_AUTO {"start": "cts", "reused": ["synth", "floorplan", "place"]}`. MAX_ROUTING_LAYER M9, 7 stack13 files. epyc7 at launch: 524 GB MemAvailable, 418 GB free.
+  - Lease: ot_lease for that path is now host epyc7 until 2026-12-21 06:13, and the renew unit no longer renews the intel3 copy.
+  - The intel3 source copy (14 GB) is held by its own <= 24 h marker. Deferred ot-delete timer kvhubc-intel3-copy-retire at 2026-12-19 06:10 PST, after the marker expires.
+  - Watcher on its GRT: GRT-0021 / GRT-0096. If the final total is >= 1,000, the M11 arm follows per OWNER 12-18.
