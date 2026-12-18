@@ -83890,3 +83890,4 @@ intel3: ot-disk-autoprune.service
   - epyc8 pid 4031062 296 h lane CODEX-H2 (last post 291 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 296 h lane QC-WAVE (last post 294 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
 - 2026-12-17 19:17 PST DIED [PC-REBUILD] ot-run oth-ubuntu-2522529-1797495952 on ubuntu: rc=1 after 67890 s, ended 19:17:18, log /tmp/kv-signoff-c1217/kv3_pc_v1__cl7f648944__r8e08b358d.log, cmd: --no-spill --mem 88 --disk 48 --threads 8 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/PC-REBUILD/kv3_pc_v1__cl7f648944__r8e08b358d_r | class=DESIGN-FAIL cause=cmd.sh does not mount /srv/opentallas-scratch2/claude/PC-REBUILD/kv3_pc_v1__cl7f648944__r8e08b358d_rb1/c1217/k
+- 19:17 DIE-QC epyc14 scratch2 free 80 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
