@@ -1,0 +1,4 @@
+# unit	m9_cite	m9_log_sha256	m9_ot_unit	expiry_utc	ref
+# COORD 12-18 authorisations for the m11_exception.py --owner-waiver path (PR #287/#314). Detective control, not access control: every row is audited hourly by COORD.
+# pvso_entry__t2: M9 arm stopped at extra iteration 10/10 (GRT-9130 uncapped 2D overflow 146782 at iteration 9, line 1351); run_grt.log sha256 5ff12dc249a44d0246b5737ad41dba14aace1c179d70bbba3482ab718fd3b45b (OT_GRT_STOP at run_grt.log:1373); M11 arm same macro_place 3adfcfcf10fc5000. Authorised by S81-OVFSTOP-10 request, COORD 12-18.
+svc_hi_dsdv_svc_pvso_entry__t2	epyc9:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/pvso_t2_m9/svc_hi_dsdv_svc_pvso_entry__t2/run/logs/asap7/dp_svc_hi_dsdv_svc_pvso_entry__t2/base/5_1_grt.log:1351	8da039b5c7552fdabe75c49d9897be07065fc6b9bce3b878dd6b5e0ed2f3f26a	oth-ubuntu-359402-1797602597	2026-12-21T23:59Z	OWNER 12-18
