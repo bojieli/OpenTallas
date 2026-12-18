@@ -79802,3 +79802,13 @@ All 16 earlier applicable mutants RED (positive count required, sha case, measur
 - (5) The 6 queued rip units moved to epyc9: hd_st_turn, qfd_tile_nl_a0c, sle_cland_w2104_s_s34, sle_cland_w457_e_s9, sle_cland_w517_n_s10_2, sta_region_nb0_h17_n7_s8_bt3. Bases were copied intel3 -> epyc9 and sha-verified 6/6; all started at once (epyc9 SIGN-QC-HEAD-R2/rip/<unit>/rip.log). The intel3 launcher was stopped by its exact pid (958034). intel3 keeps hd_mesh, hd_ctl_n, hd_host_w, hd_spn_end, hd_lep0N_w_fz (+ slw_stm_v1_try2 after its copy, 1.3 of 1.8 GB). epyc9 shows MemAvailable ~111 GB now, so ot-heavy admits the 6 as memory frees; none is refused.
 - (1) The 3 large KV units (kv3_hg_v1__r8dffc461a, kv3_hg_v1p3__r81da466fe, kv3_hg_v1__r889141819) are being staged to epyc9 (sha-verified stager) with a retry driver (~/sweep2/driver_sqh2_retry.sh): memory ladder 220 -> 320 GB; a unit is done only on an OK row; after a failed ladder it renames STAGED.ok so it does not loop.
 - (3) slw_stm_v1 face_guard shared x2, in 3 lines: (a) face inputs cland_rstart_in[0] and cland_tstart_in[0] each have 2 loads behind the face (u_bound.u_cland_rstart_rx/d, u_bound.u_cland_origin/p_start): the face rule is one capture load per face input bit. (b) It is on the SYNTHESIZED netlist (1_2_yosys.v) and is identical in so0 of the stage-2 base bca22e50a9f1 and in i0/i1/i2: the counted record lineage has the same two. (c) A post-route pad cannot fix it, because face_guard reads the synthesized netlist. Fix: a 1-load re-synthesis of the u_bound face stations (or a COORD ruling that a 2-load same-cycle capture is acceptable). Gate: face_guard PASS on the new netlist + LEC EQUIVALENT + the unchanged DRC/timing gates. It stays NOT counted until then. Its DRC gate (drc_truth keep-all on c0899d3fe2bf) runs once the copy lands.
+- 2026-12-18 08:08 PST FLEET HOSTS TABLE 2026-12-18 08:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 266 / 1007 | 327 | 121.85 / 96 | ? / ? | -
+  epyc8 | 779 / 1007 | 135 | 24.37 / 96 | ? / ? | -
+  epyc9 | 191 / 1007 | 1186 | 176.61 / 96 | ? / ? | -
+  epyc10 | 759 / 1007 | 70 | 23.63 / 96 | ? / ? | -
+  epyc13 | 878 / 1007 | 480 | 44.67 / 96 | ? / ? | -
+  epyc14 | 912 / 1007 | 3119 | 7.71 / 96 | ? / ? | -
+  intel3 | 519 / 1007 | 305 | 122.19 / 112 | ? / ? | -
+  intel2 | 832 / 1007 | 389 | 21.52 / 112 | ? / ? | -
