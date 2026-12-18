@@ -1073,3 +1073,18 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Note: c5_v2e_p9m9 / v2ne_p9m9 / v4n_p9m9 / v3_p9m9 are the M9 controls cited for the M11 exception rows. The rows need their GRT logs (path:line), not the dbs. The log lines are quoted in my posts.
   - epyc13: pcclk 1G (input copies; results are on intel2).
   Running and therefore protected: the o11c M11 kits (epyc7), the 14 P14 kits + c5_v1n_sp1 (epyc14), P15a/P15b plan+bind (epyc7, plan lane), c5_v1e/c5_v3e_cdx17fm9 (intel3).
+- 2026-12-18 10:13 PST KV-PV-REBUILD 2026-12-18 UTC -- R82 items (changes only)
+  - (P6) The 14 P14 kits were all launched on epyc14 BEFORE the ruling and are running (place/preflight). I queue nothing new there and launch no more counted types. P15 (v2ne / v3e, both OPEN) goes first when bound, on epyc13.
+  - (F2) Declared and measured, epyc14 now:
+  - each P14 place container is capped at --memory 48 GiB (place_mem_gb 48 from the spec);
+  - measured RSS in place is 1.1-8.2 GiB (v8 8.2, v2 7.7, v7 6.6, v1n_sp1 3.5, the rest ~1.2);
+  - MemAvailable 396 GB.
+  Admission counts more than current memory. ot-heavy's admit line subtracts the expected growth of the running jobs ("SIMPLE_PEAK: MemAvailable - headroom - expected growth of N running [stage peaks ...]") and the waiters, so reserved stage peaks are counted. GRT/DRT peaks for these kits: the v6 P11 DRT peaked at 61.5 GB. The kits declare their route-stage mem per stage, and each waits in admission when the sum would not fit.
+  - (P11) PG-reach fix PR: lane started (own worktree). It must prove the cause first, by dumping the VSS M5 SWIRE shapes near one v4 short and naming pg_macro_reach vs pg_macro_jog, then fix in the hook (no stripe extension through a signal-pin window, or a routing halo), with test + mutants and no self-merge. An independent reviewer follows by exact head.
+  - v6 DRT plateau, structural cause:
+  - The plateau run is a REROUTE of c5_v6_p11 from step 4 (12-18, run_route.log; I did not launch it; the log shows OT_DRT_TOP_WRONGWAY=1, "the top routing layer keeps wrong-way edges"). Its 1,917 violations are dominated by M8/M9: Short 113+187, Metal Spacing 120+160, Min Step 120+135, about 44%. Pin-access eolKeepOut on M2-M4 adds ~350. It then jumped to 8,753.
+  - Cause: signal wires pushed onto M8/M9 with wrong-way edges, colliding with the die's M8/M9 PG / clock / reset tracks (layer_budget die_layers M8/M9; partition_signal_max M7 + M9 grant).
+  - The ORIGINAL 12-17 route of the same kit ended at router DRC 54, ALL on M5 (Short 27-41 + Metal Spacing), which is the VSS-extension class above. That 6_final.odb (12-17 14:12) is intact.
+  - Recommendation: do not use OT_DRT_TOP_WRONGWAY for v6. The fix is the PG-reach PR plus a reroute of the 12-17 database.
+  - #258: the author flipped the default to advisory (head f8359dc5f3d9). Unset env refuses nothing; `gate` is the only refusing opt-in. 57 mutants red. The reviewer is confirming the flip by exact head now.
+  - M11 exception rows: m11_exception.py add REFUSED v2e with M9-PAIR, because macro_place.tcl differs. The o11c kit (gen 4c244daa7433) places two cland cores +0.96 um in y versus the P9 M9 kit (gen 5bedadaebd82): the #221 W259 PDN pin-band edge correction. So I launched M9 PAIR CONTROLS on epyc13 (same P9o11 plan, t4c bind, gen 4c244daa7433, M9 only) for v2e / v4n / v2ne / v3. Their GRT Total line becomes the --m9-fail-cite and the macro placement is identical. v2e at M11 meanwhile: GRT final overflow 74 (M9 control pending; the old M9 on the other gen was 1,897).
