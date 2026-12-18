@@ -81553,3 +81553,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-18 10:25 PST DIED [KV-PV-REBUILD] ot-run otrun-tolerant-swine-3787990 on tolerant-swine: rc=78 after 0 s, ended 10:24:29, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/KV-PV-REBUILD/qwen_kvsys_kv3_pv_v2ne_1218101402/kit_rtl.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v2ne_m9pair --hosts epyc13 --stage /srv/opentallas-scratch2/claud | class=NOT-RUN cause=NOT-RUN every requested host is held (epyc13: HOLD DISK-LATENCY OPS-LANE canary above 20 s twice in a row (COO
