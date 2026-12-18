@@ -84498,3 +84498,5 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 23:29 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 2026-12-17 23:30 PST FLEET epyc8 disk 23:30 PST: 99% used, 116 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 23:30 PST FLEET epyc14 scratch2 free 80 GB (< 150): fleet floor alarm
+- 2026-12-17 23:30 PST PLATEAU-REPAIR [SMELL-WATCH -> S81-DSDV-XSTREET, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: dsdv_slice_lepw_mus_C__t1 epyc7 oth-ubuntu-2309248-1797535753: DRT plateau at 13 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
