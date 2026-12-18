@@ -84832,3 +84832,5 @@ intel3: ot-disk-autoprune.service
   intel3 | 978 / 1007 | 49 | 1.55 / 112 | ? / ? | -
   intel2 | 767 / 1007 | 305 | 19.70 / 112 | ? / ? | -
 - OPS-LANE 02:05 PST trend: epyc10 scratch2 40922 MB (floor 50 GB), epyc14 scratch2 81454 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 02:06 PST epyc13 canary 256 MB dsync: 11.025342468 s
+- 2026-12-18 02:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
