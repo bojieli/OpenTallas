@@ -77688,3 +77688,5 @@ whether a GRT/DRT result exists now):
 Owners: the vl3s trees are sources (no owner routes them directly; anything rebuilt from them inherits the old view).  The
 S81-DSDV-PREFLOOR/{nativeRF11217_nh, nativeRF1Cold1217_nh, parallelLeaf1217_nh, xrLift1217_lepe_nh_mus} kits are not arms
 of mine -- their builders should swap to c1f0a4ab before routing.
+- 2026-12-18 06:00 PST FLEET epyc8 disk 06:00 PST: 99% used, 115 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-18 06:00 PST FLEET epyc14 scratch2 free 80 GB (< 150): fleet floor alarm
