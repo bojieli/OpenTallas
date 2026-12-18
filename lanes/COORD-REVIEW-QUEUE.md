@@ -79948,3 +79948,4 @@ Findings: (1, MEDIUM, caveat) clock skew is not sticky but it is retroactive. A 
   - epyc7 pid 1658195 310 h lane COL-BFT (last post 286 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 309 h lane CODEX-H2 (last post 304 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 309 h lane QC-WAVE (last post 307 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
+- OPS-LANE 08:17 PST trend: intel3 scratch2 270100 MB.
