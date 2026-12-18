@@ -6781,3 +6781,5 @@ EXTRACTED only E10 /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/dec16-kvh/h
 - OPS-LANE 11:15 PST epyc13 canary 256 MB dsync: 158.780558330 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
 - OPS-LANE 11:17 PST trend: epyc10 scratch2 263637 MB (floor 50 GB), epyc14 scratch2 2558115 MB (floor 150 GB).
 - OPS-LANE 11:18 PST trend: intel3 scratch2 228864 MB.
+- OPS-LANE 11:22 PST trend: epyc10 scratch2 255306 MB (floor 50 GB), epyc14 scratch2 2557917 MB (floor 150 GB).
+- OPS-LANE 11:23 PST trend: intel3 scratch2 228864 MB.
