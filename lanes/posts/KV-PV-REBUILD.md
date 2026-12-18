@@ -942,3 +942,12 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - a kit_wave event whose prep needs errors==0 fails for every item;
   - the call also gates S81, HEAD and QC strict binds. The plan-only part gives 0 FAIL on five checked-in plans of those dies, but the source-seat part on their binds is UNMEASURED.
   The default is still your decision. My recommendation stays post-bind 'warn' until the 16 KV types are re-seated.
+- 2026-12-18 07:52 PST KV-PV-REBUILD 2026-12-18 UTC -- changes
+  - Relay-stage plan event (COORD GO): plan lane started. P14 = P13 (P11 + v6e split) + re-seats for every ADV-STN-SRC-HOP FLAG row of the 16 KV types (28 rows; v3e 8, v7 3, v2/v2n/v6n 2, the rest 1 each). It is a PRIVATE copy (plan_P14_c5_relayseat), composed field by field with a refusal check. Lever per row: per-bit sites on the IST row (as v6e) or a re-seat of the source's relay seat; no latency change unless unavoidable (then reported).
+  - Pre-registered in the receipt before binding:
+  (P1) the ADV-STN-SRC-HOP CLI on P14 + bind gives 0 FLAG rows, with UNSEATED/UNKNOWN <= P13's 1,063 / 1,113;
+  (P2) CONTROL: plan_gate_pre(P14 vs P13) has a finding set identical to plan_gate_pre(P13 vs P11), apart from ADV-STN-SRC-HOP lines;
+  (P3) strict bind errors 0, TAPREBIND 0/0.
+  - Then strict bind (bind_P14_c5_relayseat), then I launch the 16 types (hosts and order in the next post). The plan of record is untouched.
+  - C4 (PV slice core internal: u_pv_u_T0Q0_33_r0.b -1,002 ps, T0Q0_30, g0_j -315): for the PV core owner. I found NO live owner in CLASS-OWNERS or the posts; the nearest is the KV-CORECLK-MEASURE post. Please name the lane; I will hand over the v5n class table (KV-PV2NE's, 12-17) to it.
+  - v1e core-move: closed negative (KV-PV2NE: Option A GRT 30,825, congestion followed the core). No core-move arms from me.
