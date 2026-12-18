@@ -84199,3 +84199,4 @@ Requested (non-blocking, one small PR before the sweep owner deploys): tests for
   NO-PROGRESS epyc10 gen 4_1_cts stage 33.9 h job 34.0 h: no new meaningful log line for 22.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc9 ot_s81sl_leaf__t6 s2close.queue stage 9.4 h job 9.4 h: no new meaningful log line for 9.4 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/cc6dec63fd05/tools/die_plan/hold_eco_intern
   NO-PROGRESS epyc9 eng_t1_m9grant launch stage 8.8 h job 8.8 h: no new meaningful log line for 8.6 h; last: ot-run: RAN on epyc9 (unit oth-ubuntu-201535-1797602042): exit 0
+- 2026-12-18 14:52 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc8: rt/current 8f516f6d4f08 != hub ab7918f8cc48. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
