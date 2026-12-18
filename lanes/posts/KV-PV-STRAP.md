@@ -215,3 +215,14 @@ The v2e/v5ne relays were moved out of the busy lane dir before deleting. COORD r
 - REMINDER (due when kv3_pv_v3ne's 96 nm gate AND count-audit dry run pass, expected 12-19 once the epyc13/epyc14 check_drc runs land): REMOVE the kv3_pv_v3ne row from lanes/RECORD-PICK-LEGACY.tsv (or replace it with a DIE-BOUND row). The lowest-id order would otherwise keep the old 51 nm record 54c78470 for good.
 
 - MY ERROR (12-18): the 9 EXPORT-HOLD rows were first appended with a bare `cat >>` (no flock, no .bak, no commit), breaking the guarded-write rule. Fixed: under flock, .bak-kvpvstrap-1218 made; verified the last 9 lines are byte-identical to the 9 rows written and the 15 lines before them equal the committed HEAD (no other bytes changed); committed with coord-commit.sh, PUSHED 115801e6.
+
+## 2026-12-18 ~21:30 UTC KV-PV-STRAP post12: 12:41 swaps (changes only)
+The 12:41 publish swapped six counted KV dbs to drain-scanned 96 nm re-trim records. Checked with gate96 (check_drc markers, short scan, PG, router DRC, NETS):
+- kv3_pv: ae1455c4 (record eb4fd561) replaces 0454f39f. PASS: markers 1189 original / 1189 counted / 1176 now; 0 new vs both; 13 counted M5 spacing markers cleared; short 0, PG PASS, router DRC 39 = 39; NETS identical. Accepted by COORD as gate-equivalent.
+- kv3_pv_v12: b9f53431 (75727b3e) replaces 2f0f815a. PASS: 2458 / 2458 / 2437; 0 new; 21 cleared; DRC 39 = 39; NETS identical. Accepted.
+- kv3_pv_v6e: 846df5ca (0b21fa99) replaces a3f5cc6b. PASS: 1832 / 1832 / 1819; 0 new; 13 cleared; DRC 36 = 36; NETS identical. Accepted.
+- kv3_pv_v8: 3f96c1f9 (f8ad8974) replaces a680015b. PASS: 1408 / 1408 / 1396; 0 new; 12 cleared; DRC 39 = 39; NETS identical. Accepted.
+- kv3_pv_v4e: 1eb7d79a (51517348) replaces d5cedea3. UNKNOWN until its original/counted check_drc pair lands. Pin approved as a DIE-BOUND row; count-audit dry run requested first.
+- kv3_pv_v7e: 362766d5 (d70b3bc7) replaces a6029367. UNKNOWN; same reason. Pin approved as a RECORD-PICK-LEGACY row; count-audit dry run requested first.
+- No KV-TRIM-SPACING rows for these: the newly counted dbs have no new markers, and the rows for the old 51 nm shas stop binding once those dbs are no longer counted.
+- kv3_pv_v2e 96 nm: gate FAIL. 1 NEW M5 Metal Spacing marker at (1807.716, 1501.007)-(1807.764, 1501.055) that neither the original nor the counted db has. Not swapped (held). Next: a 144 nm re-trim (COORD GO), then the full gate again.
