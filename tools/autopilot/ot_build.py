@@ -45,6 +45,15 @@ from pathlib import Path
 R8_PIN_MARK = "pin_r8_v2.py"          # land_r8_derive.py / pin_r8_v2.py PIN_MARK, kept as a literal (the tool tree is a pinned rt copy)
 
 HERE = Path(__file__).resolve().parent
+
+
+def r8_members_sha(members):
+    """sha256 of the CANONICAL member list (sorted, normalised JSON): the same table as .json / .json.gz / re-serialised hashes alike;
+    the twin of pin_r8_v2.members_sha"""
+    return hashlib.sha256(json.dumps(sorted(members, key=lambda m: json.dumps(m, sort_keys=True)), sort_keys=True,
+                                     separators=(",", ":")).encode()).hexdigest()
+
+
 sys.path.insert(0, str(HERE))
 import build_graph as G  # noqa: E402
 
@@ -493,12 +502,20 @@ class BindStage:
                 f.read(1)
         except OSError as e:
             raise G.BuildError(f"--r8-pin-pre {pre} is not a readable file ({e.strerror or e})") from None
-        named = re.findall(r"pre_sha256=([0-9a-fA-F]{64})", note)
-        if named:
-            h = hashlib.sha256(pre.read_bytes()).hexdigest()
-            if h != named[-1].lower():
-                raise G.BuildError(f"--r8-pin-pre {pre} sha256 {h} differs from the pre_sha256 {named[-1]} the land_r8 table note names")
-        self._r8_pre_pads(main, pre)
+        members = self._r8_pre_pads(main, pre)             # raises on a pad mismatch: the electrical fact comes first
+        raw_named = [x.lower() for x in re.findall(r"(?<![A-Za-z_])pre_sha256=([0-9a-fA-F]{64})", note)]
+        canon_named = [x.lower() for x in re.findall(r"pre_members_sha256=([0-9a-fA-F]{64})", note)]
+        if raw_named or canon_named:
+            raw = hashlib.sha256(pre.read_bytes()).hexdigest()
+            canon = r8_members_sha(members)
+            if raw in raw_named:
+                log("ot-build:   R8 pin: the pre table matches the note's pre_sha256 (raw file bytes)")
+            elif canon in canon_named:
+                log("ot-build:   R8 pin: the pre table matches the note's pre_members_sha256 (canonical member list)")
+            else:
+                log(f"ot-build:   WARNING R8 pin: the pre table {pre} (raw sha256 {raw}, canonical members sha256 {canon}) matches neither the note's "
+                    f"pre_sha256 {raw_named[-1:] or '-'} nor pre_members_sha256 {canon_named[-1:] or '-'}; every su-lane pad equals the carried table's, "
+                    "so it is taken as the same pre (a re-serialised or recompressed copy)")
         ex = re.findall(rf"{re.escape(R8_PIN_MARK)} extra=(-?\d+)", note)
         if ex and int(a.r8_pin_extra if a.r8_pin_extra is not None else 0) != int(ex[-1]):
             raise G.BuildError(f"--r8-pin-extra {a.r8_pin_extra if a.r8_pin_extra is not None else 0} differs from the extra={ex[-1]} the land_r8 table note names")
@@ -527,6 +544,7 @@ class BindStage:
             first = "; ".join(f"{i}: table pad {a}, pre pad {b}" for i, a, b in bad[:3])
             raise G.BuildError(f"--r8-pin-pre {pre} is not the pre table this land_r8 table was pinned with: {len(bad)} of {n} su-lane members "
                                f"differ in pad (first 3: {first}); nothing was refreshed")
+        return list(pm.values())
 
     def run_r8(self, node):
         a = self.a

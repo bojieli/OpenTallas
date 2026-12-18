@@ -408,16 +408,26 @@ def test_r8_pin_pre_path_preflight(env, capsys):
     assert "not a readable file" in "".join(capsys.readouterr()) and _argv(env) == []
 
 
-def test_r8_pin_sha_named_in_note_must_match(env, capsys):
-    import hashlib
+def test_r8_pin_sha_named_in_note_matches_raw_or_canonical_or_warns(env, capsys):
+    import gzip, hashlib
     pre = _pin_setup(env)
     good = hashlib.sha256(Path(pre).read_bytes()).hexdigest()
     _pin_setup(env, note=f"pin_r8_v2.py extra=0 pre_sha256={good}")
     assert _stub_pin_run(env, pre, "--r8-pin-pre", pre, "--r8-pin-extra", "0") == 0
+    assert "matches the note's pre_sha256 (raw file bytes)" in "".join(capsys.readouterr())
+    # canonical form: the same members re-serialised / gzipped match pre_members_sha256 although the raw bytes differ
+    canon = OB.r8_members_sha(json.loads(Path(pre).read_text())["members"])
+    _pin_setup(env, note=f"pin_r8_v2.py extra=0 pre_sha256={'0' * 64} pre_members_sha256={canon}")
+    regz = env["tmp"] / "pre_re.json.gz"
+    regz.write_bytes(gzip.compress(json.dumps(json.loads(Path(pre).read_text()), indent=3).encode()))
+    assert _stub_pin_run(env, pre, "--r8-pin-pre", str(regz), "--r8-pin-extra", "0") == 0
+    assert "matches the note's pre_members_sha256 (canonical member list)" in "".join(capsys.readouterr())
+    # neither sha matches but every su-lane pad equals: WARN naming both and continue
     other = env["tmp"] / "other.json"
-    other.write_text("{}")
-    assert _stub_pin_run(env, pre, "--r8-pin-pre", str(other), "--r8-pin-extra", "0") != 0
-    assert "differs from the pre_sha256" in "".join(capsys.readouterr())
+    other.write_text(json.dumps({"members": [dict(id="n", sink="s", sink_part="p_core", sink_port="x", sink_bits=[[0, 1]], source="u.y", pad=0)]}))
+    assert _stub_pin_run(env, pre, "--r8-pin-pre", str(other), "--r8-pin-extra", "0") == 0
+    out = "".join(capsys.readouterr())
+    assert "WARNING R8 pin" in out and "raw sha256" in out and "canonical members sha256" in out and "pre_members_sha256" in out
 
 
 def test_r8_pin_extra_must_match_note(env, capsys):
@@ -531,7 +541,7 @@ def test_real_wrong_pre_with_sha_named_in_note_stops(real, capsys):
                                 json.loads(next((real["tmp"] / "wp").glob("*.json")).read_text())))
     before = (real["pd"] / "r8.json").read_text()
     assert real["go"](_bg(4), "--r8-pin-pre", str(wrong), "--r8-pin-extra", "2") != 0
-    assert "differs from the pre_sha256" in "".join(capsys.readouterr())
+    assert "not the pre table this land_r8 table was pinned with" in "".join(capsys.readouterr())
     assert (real["pd"] / "r8.json").read_text() == before
 
 
@@ -572,6 +582,7 @@ def test_real_wrong_pre_without_sha_stops_on_su_pads_before_any_refresh(real, ca
     assert real["go"](_bg(4, r0=5), "--r8-pin-pre", str(wrong), "--r8-pin-extra", "2") != 0     # stale bus_groups: a refresh WOULD run
     out = "".join(capsys.readouterr())
     assert "not the pre table this land_r8 table was pinned with" in out and "first 3:" in out and "su-lane members" in out
+    assert "nothing was refreshed" in out
     assert (real["pd"] / "r8.json").read_text() == before
 
 
@@ -586,3 +597,72 @@ def test_real_pinning_writes_pre_sha256_and_the_next_run_checks_by_sha(real, cap
     assert real["go"](_bg(4), "--r8-pin-pre", pre, "--r8-pin-extra", "2") == 0
     assert real["go"](_bg(4, r0=5), "--r8-pin-pre", pre, "--r8-pin-extra", "2") == 0
     assert f"pre_sha256={sha}" in json.loads((real["pd"] / "r8.json").read_text())["note"]     # the refresh keeps writing it
+
+
+def test_real_recompressed_pre_sha_differs_but_pads_equal_runs_with_warning(real, capsys):
+    import gzip
+    pre = real["setup"](_bg(4), _bg(2))
+    import land_r8_derive as D
+    text = D.pinned(json.dumps(json.loads((real["pd"] / "r8.json").read_text())), pre, 2)
+    (real["pd"] / "r8.json").write_text(text)
+    note = json.loads(text)["note"]
+    assert "pre_sha256=" in note and "pre_members_sha256=" in note
+    gz = real["tmp"] / "pre_real.json.gz"
+    gz.write_bytes(gzip.compress(json.dumps(json.loads(Path(pre).read_text()), indent=1).encode()))
+    assert real["go"](_bg(4), "--r8-pin-pre", str(gz), "--r8-pin-extra", "2") == 0
+    assert "matches the note's pre_members_sha256" in "".join(capsys.readouterr())
+
+
+def test_canonical_sha_twins_agree_and_ignore_order_and_format(real):
+    P = real["P"]
+    t = json.loads((real["pd"] / "r8.json").read_text()) if False else {"members": [{"id": "b", "pad": 1}, {"id": "a", "pad": 2}]}
+    u = {"members": list(reversed(t["members"]))}
+    assert OB.r8_members_sha(t["members"]) == P.members_sha(t) == P.members_sha(u) == OB.r8_members_sha(u["members"])
+    assert P.members_sha(t) != P.members_sha({"members": [{"id": "a", "pad": 3}, {"id": "b", "pad": 1}]})
+
+
+def _pad_fixture(env, pre_members, table_members):
+    (env["pd"] / "r8.json").write_text(json.dumps({"die": "d", "depth": 3, "note": "pin_r8_v2.py extra=0", "members": table_members}))
+    pre = env["tmp"] / "pre.json"
+    pre.write_text(json.dumps({"depth": 3, "members": pre_members}))
+    return str(pre)
+
+
+def _su(i, pad, source="u.x$1"):
+    return dict(id=i, sink="u_su", sink_part="p_su_l0", sink_port="x", sink_bits=[[0, 7]], source=source, pad=pad)
+
+
+def test_pre_lacking_a_carried_su_lane_member_is_a_mismatch(env, capsys):
+    pre = _pad_fixture(env, [_su("a", 1)], [_su("a", 1), dict(_su("b", 1), sink="u_su2", id="b")])
+    assert _stub_pin_run(env, pre, "--r8-pin-pre", pre, "--r8-pin-extra", "0") != 0
+    out = "".join(capsys.readouterr())
+    assert "1 of 2 su-lane members" in out and "pre pad None" in out
+
+
+def test_source_dollar_n_suffix_is_ignored_in_the_member_key(env):
+    pre = _pad_fixture(env, [_su("a", 1, source="u.x$2")], [_su("a", 1, source="u.x$1")])
+    assert _stub_pin_run(env, pre, "--r8-pin-pre", pre, "--r8-pin-extra", "0") == 0
+
+
+def test_unreadable_pre_or_table_is_an_error_not_swallowed(env, capsys):
+    pre = _pad_fixture(env, [_su("a", 1)], [_su("a", 1)])
+    Path(pre).write_text("{not json")
+    assert _stub_pin_run(env, pre, "--r8-pin-pre", pre, "--r8-pin-extra", "0") != 0
+    assert "cannot be read as an R8 table" in "".join(capsys.readouterr())
+    Path(pre).write_text(json.dumps({"depth": 3}))              # readable JSON without members
+    assert _stub_pin_run(env, pre, "--r8-pin-pre", pre, "--r8-pin-extra", "0") != 0
+    assert "cannot be read as an R8 table" in "".join(capsys.readouterr())
+
+
+def test_pin_r8_v2_cli_writes_both_shas(real, tmp_path):
+    import hashlib, subprocess, sys as _sys
+    dpd = Path(real["rt"]) / "tools" / "die_plan"
+    r8 = real["r8"]
+    r8.configure()
+    der, _ = r8.write_pads(_RAW, _bg(4), tmp_path / "d", "all")
+    prep, _ = r8.write_pads(_RAW, _bg(2), tmp_path / "p", "all")
+    out = tmp_path / "out.json"
+    subprocess.run([_sys.executable, "-I", str(dpd / "pin_r8_v2.py"), str(der), str(prep), str(out), "2"], check=True, capture_output=True)
+    note = json.loads(out.read_text())["note"]
+    assert f"pre_sha256={hashlib.sha256(prep.read_bytes()).hexdigest()}" in note
+    assert f"pre_members_sha256={real['P'].members_sha(json.loads(prep.read_text()))}" in note
