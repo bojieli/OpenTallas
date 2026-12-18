@@ -79982,3 +79982,42 @@ Findings: (1, MEDIUM, caveat) clock skew is not sticky but it is retroactive. A 
 - 2026-12-18 08:20 PST FLEET epyc8 disk 08:20 PST: 99% used, 135 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - OPS-LANE 08:20 PST trend: epyc10 scratch2 69523 MB (floor 50 GB), epyc14 scratch2 3161994 MB (floor 150 GB).
 #272 e02a7e97175bd5e5675ca770dabe51ced606de95 (OPEN): APPROVE. Tests: test_kv_cland_pghalo_overlay.py 71 passed on a path-limited archive of the head (I did not re-run the author's 13 mutants nor the 9 setRC_rcx.tcl failures of test_type_overlay, which are pre-existing). Real C5 data (read-only copy of plan_row_KV-AREA-C5.json from intel2 KV-PV-REBUILD/plan_CDX17f plus the needed qwen_kvsys / kv_pll view dirs from the F4-KV-FABLE view tree, --root = that tree; note I had not run these types in the earlier #195 review, only synthetic plans): make on kv3_pv_v6n -> OK 5 cores, kv3_hgi_v8 -> OK 6 cores, kv3_hub_C -> OK 24 cores, all exit 0 with the root printed, and for hub_C (cpc None) the overlay is byte-identical to the #195/main tool's; v6n and v8 (core_pg_connect true) pass with the type-wide core_pg_grids call, so no false refusal on these three. Strictness judged NOT too strict: gen_phys.core_pg_grids with an explicit core_pg_connect true raises on any macro view without a connect layer (strict = _core_pg_strict; docstring 'Explicit true raises on a view without a connect layer'), so a type where one unrelated macro lacks a connect layer fails kit generation regardless of the halo; the tool now mirrors that. Suggest only wording: the per-core refusal text repeats 'core_pg_grids of T raised ...' for every core; say once that the kit fails on this type independent of the halo. First-run note: the tool needs every view of the type to resolve under --root (hub_C needed 5 view dirs, absent from git; missing views give REFUSED, exit 2, not a pass). Exit-code consumers: no script or workflow in the repo (origin/main and the PR head) calls kv_cland_pghalo_overlay outside its own tests, and the lane notes on intel2 mention it only in prose (KV-PV-STRAP.md, queues), so NOOP exit 3 breaks no caller; it only stops the documented 'make && gen.py phys' chain on purpose, which operators must know (a non-zero exit is not an error, the stale --out is removed).
+# PR-REVIEW-106-GLANCE5-1218 (independent, read-only)
+Head verified with gh: #106 = 52cf5fe9bb3bc4a86c2585cbddc161823550466e (OPEN). Path-limited git archive of that sha; the same 18 hub kit directories (12 families) as the last four rounds; synthetic loader kits built with the repo's own `_chained_kit`. Extracts deleted at the end.
+## VERDICT: APPROVE (with two stated limits to record in the PR text)
+- Tests: `test_stage1_fast.py` 279 passed.
+- **18-kit measurement (12-16 marker dropped into each real kit, same method): 0 of 18 newly refused**; the fallback fires on 0 kits (`scanned[].fallback` empty everywhere). Stays at the target after the new literal-substitution and environment rules.
+- **Loader probes, my 25-probe list rebuilt (plus 8 new Python shapes), main refuses every one of them** (hand fix `fixes/reseat`, extensionless, mode 644, reached by a loader the kit runs). The previous seven regressions are closed: all six `d = '/work/fixes'` + `os.listdir(d)` / `os.walk(d)` / `Path(d).glob('*')` / `glob.glob(os.path.join(d,'*'))` / `d.rglob('*')` / `glob.glob(d + '/*')` forms now REFUSE, and so do `os.environ[..]` inline, `d = os.environ[..]`, `d = os.environ.get(..)`, `d = os.getenv(..)` and `os.scandir(sys.argv[1])` with no file-level /work gate. Everything from earlier rounds still refuses: cd/pushd + `for f in *`, `for f in /work/fixes/*`, `cat DIR/* | tclsh`, Tcl `glob -directory`, Tcl `cd DIR; glob *`, `iterdir`, `glob(os.path.join('/work',..))`, f-string, `.format`, `+`, `$(ls /work/fixes)`, `find /work ... | while read`, `source $(ls /work/fixes/* | head -1)`, Tcl `set d` + `glob $d/*`, sh `d=` + `for f in $d/*`, `d = os.path.join('/work','fixes')`, `d = '/tmp/x'; d = '/work/fixes'` (last assignment wins).
+## Probes that launch where main refuses (the remaining limit, 4)
+| probe | verdict |
+|---|---|
+| `d = sys.argv[1]` then `os.listdir(d)` | launches. Same shape the author deliberately lets through for a stale tool (argv-fed run dir). `sys.argv` counts only directly in the lister call, not through a variable. Record as a stated limit; a fix would need to tell a run-dir argument from a fix-dir argument, which is not decidable here. |
+| `base = Path('/work'); d = base / 'fixes'; d.iterdir()` | launches. A literal chained through a second variable is not substituted (one level only). Cheap to fix (substitute transitively) or pin as a limit. |
+| `run = sys.argv[1:]` + `os.listdir('.')` | launches by design (the stale-tool shape the author names); main would refuse only because it scans every text file. |
+| `def load(kd): ... Path(kd).glob('*')` (a parameter, never assigned a /work literal or an env value) | launches by design (stale `kit_contract.py` shape); a loader hidden behind a parameter is the true false-negative left. |
+So against main: 4 of 33 probes launch, all in one family (a directory held only in a function parameter, an argv value, an argv slice, or a two-hop literal). Zero of the shapes that real kits' loaders use in Tcl, shell or direct Python.
+## Notes
+- The remaining limit is stated and pinned by the author for the parameter and argv-slice shapes; I would add the two-hop literal (`base = Path('/work'); d = base / 'fixes'`) and `d = sys.argv[1]` to the pinned list or fix the first.
+- No count, ledger or live-state effect. Mutation of the new substitution/environment rules was not re-run by me (author reports 7 of 9 red, 2 equivalent).
+- OPS-LANE 08:22 PST trend: intel3 scratch2 267528 MB.
+## 2026-12-18T16:25Z SIGN-QC-HEAD-R2 [-> COORD] rip jobs: started count and plan results (changes only)
+**Started: 12 of 12** (10 units + hd_lep0N_w job 3 + the slw_stm_v1 DRC gate). None is stalled in admission.
+| state | host | units |
+|---|---|---|
+| step C, frozen route running | epyc14 | qfd_tile_nl_a0c, sle_cland_w2104_s_s34, sle_cland_w457_e_s9, sle_cland_w517_n_s10_2, sta_region_nb0_h17_n7_s8_bt3 |
+| step C, frozen route running | intel3 | hd_lep0N_w_fz (job 3 step 1), hd_host_w |
+| step A, drc_truth on the large HEAD dbs (~30+ min) | intel3 | hd_mesh, hd_ctl_n, hd_spn_end, slw_stm_v1_try2 |
+| step A | epyc9 | hd_st_turn |
+**Plan results:**
+- hd_lep0N_w (freeze base 1fb793e8): 9 of the 10 real markers are the two-net EOL class (eol_ripset, 17 nets, ceiling M8).
+- The 5 QC units and hd_host_w have NO two-net EOL marker:
+  - qfd_tile_nl_a0c: 1 same-net EOL + 1 Metal Spacing;
+  - sle_cland_w2104/w457/w517: same-net EOL;
+  - sta_region bt3: Corner Spacing;
+  - hd_host_w: 1 non-EOL marker.
+- **New for those:** a fallback rip set (rip_scripts/real_nets.py). It rips the signal nets of every drc_truth REAL marker of ANY rule, judged exactly as eol_ripset judges one; clock/supply nets are never ripped. The same frozen route and the same D gate (drc_truth, merged short scan, netdiff) follow.
+- This is the "same-net / no named mover" class from QC-DRC-REPAIR2's table, so these are measurements of whether a plain rip clears them.
+**Tool defects found and fixed in my scripts** (no design data touched):
+1. eol_ripset plan run from a copied file could not import drc_truth. All first plans ended rc 1; now run from the rt copy.
+2. ot-run needs positional paths to exist (a placeholder marks.json is written first).
+- Units hit by these are rerun by a per-host loop (rerun_v3.sh) that reuses their step-A outputs.

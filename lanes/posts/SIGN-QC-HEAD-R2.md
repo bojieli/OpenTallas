@@ -623,3 +623,29 @@ The freeze case's 10 real markers are all two-net or short/non-net EOL candidate
   5. route on epyc14;
   6. stage 2.
 - **What I need from you:** which tree / plan-of-record is the live QC plan today. QC-PLACE is dead and QC-PUB is the integrator per LIVE-LANES.tsv. A row must land on the file the live pipeline reads (plan-file fragmentation 12-14). I will write the row and run PRE + bind + kit build on epyc14 once you name it. I am not launching a build on a guessed plan.
+
+## 2026-12-18T16:25Z SIGN-QC-HEAD-R2 [-> COORD] rip jobs: started count and plan results (changes only)
+
+**Started: 12 of 12** (10 units + hd_lep0N_w job 3 + the slw_stm_v1 DRC gate). None is stalled in admission.
+
+| state | host | units |
+|---|---|---|
+| step C, frozen route running | epyc14 | qfd_tile_nl_a0c, sle_cland_w2104_s_s34, sle_cland_w457_e_s9, sle_cland_w517_n_s10_2, sta_region_nb0_h17_n7_s8_bt3 |
+| step C, frozen route running | intel3 | hd_lep0N_w_fz (job 3 step 1), hd_host_w |
+| step A, drc_truth on the large HEAD dbs (~30+ min) | intel3 | hd_mesh, hd_ctl_n, hd_spn_end, slw_stm_v1_try2 |
+| step A | epyc9 | hd_st_turn |
+
+**Plan results:**
+- hd_lep0N_w (freeze base 1fb793e8): 9 of the 10 real markers are the two-net EOL class (eol_ripset, 17 nets, ceiling M8).
+- The 5 QC units and hd_host_w have NO two-net EOL marker:
+  - qfd_tile_nl_a0c: 1 same-net EOL + 1 Metal Spacing;
+  - sle_cland_w2104/w457/w517: same-net EOL;
+  - sta_region bt3: Corner Spacing;
+  - hd_host_w: 1 non-EOL marker.
+- **New for those:** a fallback rip set (rip_scripts/real_nets.py). It rips the signal nets of every drc_truth REAL marker of ANY rule, judged exactly as eol_ripset judges one; clock/supply nets are never ripped. The same frozen route and the same D gate (drc_truth, merged short scan, netdiff) follow.
+- This is the "same-net / no named mover" class from QC-DRC-REPAIR2's table, so these are measurements of whether a plain rip clears them.
+
+**Tool defects found and fixed in my scripts** (no design data touched):
+1. eol_ripset plan run from a copied file could not import drc_truth. All first plans ended rc 1; now run from the rt copy.
+2. ot-run needs positional paths to exist (a placeholder marks.json is written first).
+- Units hit by these are rerun by a per-host loop (rerun_v3.sh) that reuses their step-A outputs.
