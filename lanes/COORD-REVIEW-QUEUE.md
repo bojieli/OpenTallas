@@ -78216,3 +78216,52 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-18 06:25 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797603928 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
+# Independent review: count-tooling PRs #245, #155, #156, #157, #158 (12-18)
+Reviewer: read-only, synthetic data only, nothing merged, pushed, commented or published.
+Heads verified with refs/pull: 245 d9bf1845, 155 4aee5a93, 156 df8933d2, 157 2f5c1e83, 158 2c3c5f60 (all match, all OPEN).
+Note: #245 is based on 436f8c4 (before #244 merged); #155-#158 are based on a315866. The raw `git diff origin/main..pr` therefore shows #244's tests as "deleted" in #245. That is a stale-base artefact, not a deletion (3-way merge keeps them).
+- Path-limited `git archive` of tools/autopilot (10 MB) at each head and both merge bases, plus tools/fleet, tools/die_plan/cell_cap.py, tools/explorer/tools/record_meta.py, tools/conftest.py from main only as import dependencies. Scratch dir only, deleted at end.
+- Combined tree = origin/main (002cfac, includes #196/#244/#194) + 3-way merge (diff3) of the five heads. Source files merged with 0 conflicts. test_stage1_tally.py: #156/#157/#158 all append at the same end-of-file spot (conflict markers only, content both kept; resolve by keeping all three). No semantic conflicts.
+- Combined tests: test_stage1_tally + test_tally_marks + test_type_status + test_stage1_alias = 141 passed; test_routed_tier 72 passed. NOT run: test_count_hourly / count_unified (need tools/fleet signoff profile files not in the path-limited tree), anything outside tools/autopilot.
+- 46 mutants (script mut.py), run against the combined tree: 33 killed, 13 survived (per PR below). Attack script for #245 (8 cases).
+- NOT done: no run against live hub inputs, so the body's expected-effect numbers (CLEAN ROUTED 234 -> 263, UNMARKED SIGNED 205 -> 234) are not independently reproduced. No check that COUNTED-BYTES-CENSUS-1218.tsv says what the PR says (file not available to me).
+## #245 tally: legacy DB-GONE list no longer marks -- APPROVE (with two non-blocking requests)
+Claims hold: set_dbgone is a no-op, the legacy S81 list is not read, db_gone is true only for a bytes_gone mark, the reader needs 6 columns with a 64-hex lowercase sha, non-blank reason/date/method. Mark is bound to (die, unit, counted sha), a replacement sha clears it, malformed rows are logged. Attack results: 0-copy well-formed row marks; unit not listed (incl. dsdv_eng_rr_h1/.zst, the 49 FAM-RECORD-DRC, the 4 hdc units: none can mark because the legacy list is dead and the file is header-only); row for another die/sha/stage1=no does not mark; the old 4-column #183-era row (coll_ft) is logged malformed and does not mark; CRLF and extra columns are accepted; sha missing from the file = unmarked ("not checked").
+Count safety: signed/routed unchanged (tested through S.write, three file variants plus legacy list, with count equality asserted). Real publish path used, with a real-shaped row of each class.
+Findings, ranked:
+1. (medium, design) The reader trusts the row, not the census. It never reads COUNTED-BYTES-CENSUS-1218.tsv, and it cannot tell a 0-copy row from an N-copy row: a well-formed row with reason "census found 3 verified copies" still marks and prints "counted bytes have zero verified copies". Any free-text date/method ("foo","bar") passes. The only guard is the convention that the disk lane writes 0-copy rows only. Suggest a numeric `copies` column that must be 0 (or have the reader cross-check the census file), so a dump of the whole census into this file cannot mark 905 units. Not blocking: the file is header-only today.
+2. (low, count visibility) The headline moves without a COUNT-CHANGES row: CLEAN ROUTED, UNMARKED SIGNED, "signed units with no database" 30 -> 0 (COUNT-CHANGES logs only stage1/signed changes, so nothing is logged). Body says it will confirm real numbers after the first publish; please make that post mandatory.
+3. (low) Dead mechanism left: `_GONE` and the S81 clause in db_gone remain, so a future `_GONE.add` revives the old mark path; COUNTED-BYTES-GONE.tsv is not in PUBLISH_INPUTS (its hash is not in the run header).
+4. (low, test gap) mutant "census_date only, method not required" survives: no test row with blank method (blank date is tested).
+Mutants (10): 9 killed, 1 survived (above).
+## #155 type_status: SIGNED-EXCLUDE unit is not signed -- REQUEST-CHANGES (small)
+Logic matches stage1_tally (die short name, unit key, tab file, die mapping via DIES), sets signed False, any "yes", records `excluded`. Header total is computed from rows (line ~787), so QC 182 -> 176 follows if unit names equal tally unit names (not verifiable here; cores with a "#core" suffix are handled by the tally via _unit, not here).
+Finding 1 (blocking, inert guard): test_load_universe_applies_the_exclusions only checks that a source string is inside inspect.getsource(load_universe). Mutant "call moved after `return rows, cache`" (dead code) SURVIVES: the string is still there, the exclusion never runs. Needs a behavioural test: call load_universe with a fixture cache + a lanes/SIGNED-EXCLUDE.tsv, or at least assert order/position. The same string-in-source pattern appears in #158.
+Finding 2 (low): mutant "apply to unsigned rows too" survives (sets any/excluded on unsigned rows; no test). Comment-line mutant is equivalent (comment has <3 fields).
+Mutants (10): 7 killed, 3 survived (1 equivalent).
+## #156 a counted unit that leaves the plan is logged, nothing published -- REQUEST-CHANGES
+Claims hold in the tests (S.write real path, rename of a counted unit: tally file untouched, COUNT-CHANGES row logged once, ack publishes). Findings:
+1. (medium) Three of the four conditions of units_left_plan have no test: "no same-database successor", "counted (stage1 or signed) only", and "successor must be a stage1 yes row" all survive mutation (mutants: successor check removed, no counted check, stage1-only instead of signed, successor from non-stage1 rows). The successor rule is the one that decides whether a legitimate rename blocks the publish, so it is the one that most needs a test (a rename with the same counted database must publish; a rename whose sha is not counted must not).
+2. (medium, behaviour) The blocked run returns `rows`, which is truthy, so write() then calls hub_coord.record_rows(coord) (ledger floor baseline recorded as if a publish happened) and main() prints summary_text of the unpublished rows and exits 0 (cron sees success, number on stdout is the lower, unpublished one). The existing "scan older" path has the same shape, but this one is meant as a hard stop. Return [] (as the uncommitted-inputs branch does) or raise.
+3. (low) UNIT-LEFT-ACK.tsv is not in PUBLISH_INPUTS, so an ack changes publishing without being in the run's input hashes. Operational risk stated in the body: any legitimate plan change blocks all publication until an ack row exists; the tests do not assert PUBLISHED-COUNT.txt / other files stay untouched while blocked (only STAGE1-TALLY.tsv).
+Mutants (9): 5 killed, 4 survived.
+## #157 explorer number says "listed", with snapshot age and units counted since -- APPROVE
+Wording/age/since all tested (mutants: inverted since, hours instead of days, old wording, age not printed, since printed as 0, age from now: all killed). I found no consumer of the old "resolved on explorer" text on main (git grep). Snapshot column 2 = counted-then matches explorer_split's documented format. Non-blocking: mutant "since counts rows missing from the snapshot too" survives (double counts with "not in the snapshot"); test uses explorer_numbers directly, not through S.write (text-only change, acceptable). Does not change a count.
+Mutants (7): 6 killed, 1 survived.
+## #158 label every zero-short scan by what it could see -- APPROVE (test gaps noted)
+Field names (stats.cell_pin_shapes, stats.cell_insts, scanner_version) exist in tools/die_plan/odb_short_scan.py on main. Label only, no count change; no reader of STAGE1-EVIDENCE-SCANS.tsv found on main, so two appended columns are safe. Real-shaped JSON through evidence_scan_text is tested.
+Findings (low): 5 survivors. The summary line's filters are untested: counting all scans not only shorts==0, counting units without stage1 yes, and including HBM all survive (the test rows are all KV, stage1 yes, shorts 0). The "NO-CELLS without cell_pin_shapes field" mutant survives (old-scanner block with no cells would read NO-CELLS; arguably acceptable but untested). The summary wiring test is again `inspect.getsource` string matching, not a real S.write publish (add one S.write call and read STAGE1-SUMMARY.txt).
+Mutants (10): 6 killed, 4 survived (NO-CELLS-field, shorts filter, stage1 filter, HBM).
+## Cross-PR
+- No source conflicts among the five or with #196/#244/#194 (diff3, 0 conflicts in tally_marks.py, type_status.py, stage1_tally.py). Only the test file tail of test_stage1_tally.py conflicts textually (3 appenders). Combined suite green.
+- #156 + #158 + #157 all edit _write_locked/STAGE1-SUMMARY region of stage1_tally.py; compatible.
+- Merge order advice: #245 first (rebase on main; it is behind #244), then the others rebased; ask #156 to change its return before merge.
+- #245 APPROVE (finding 1 as follow-up or fold in a copies column)
+- #155 REQUEST-CHANGES (inert wiring test; dead-code mutant survives)
+- #156 REQUEST-CHANGES (successor rule untested; blocked run still records ledger baseline and exits 0)
+- #157 APPROVE
+- #158 APPROVE (add filter tests and one S.write summary check)
+## Mutant summary
+46 total: 33 killed, 13 survived (245: 1, 155: 3 [1 equivalent], 156: 4, 157: 1, 158: 4).
+- 06:27 DIE-QC resumed the same 0 containers (free 2667 GB > 700)
+- OPS-LANE 06:26 PST trend: intel3 scratch2 115109 MB.
