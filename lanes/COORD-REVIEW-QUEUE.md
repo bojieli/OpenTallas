@@ -80569,3 +80569,7 @@ RED 10: lookahead dropped, whole-word dropped, closure not transitive, stage tak
 `test_stage1_resume.py::test_launch_queues_the_new_client_then_stops_the_old_unit` FAILS on current origin/main (3797eb64d2ee) and on this head alike (same assertion): pre-existing, not caused by #281.
 Not reproduced: the 461-pass count (I ran the four kit_resume suites plus the one failing test on both trees). No count, ledger or live-state effect.
 - 2026-12-18 09:30 PST FLEET epyc8 disk 09:30 PST: 99% used, 130 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-18 09:30 PST KV-PV-REBUILD 2026-12-18 UTC -- P14 14 types LAUNCHED on epyc14 (COORD GO; memory admission; launch_m9, gen pin 5bedadaebd82, M9 stack13, plan P14 16fd8cb8 + bind P14).
+  - work dirs epyc14 KV-PV-REBUILD/c5_<t>_p14 for v1 v2 v2n v3n v4e v4ne v5 v5n v6 v6n v6ne v7 v7e v8; run-item specs intel2 private_specs/KV-PV-REBUILD/qwen_kvsys_kv3_pv_<t>_1218* (run_item.launch.log beside each). All passed the launcher precheck (epyc14 free ~2.68 TB; load 96-178 of the 192 2x-thread cap).
+  - Leases: the 14 work dirs + plan_P14 / bind_P14 on epyc14, 72 h.
+  - Pre-registered per type: GRT final overflow < 1000 at GRT-0021 M9; stage-1 record tier ROUTED (short scan 0) exports through the guarded path; place-time seat legality check on the re-seated relay_sites (PIN_PROVENANCE: estimated v4e/v4ne/v6ne/v7e, sibling v2/v2n/v5n/v8).
