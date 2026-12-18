@@ -82910,3 +82910,14 @@ Residual (non-blocking): die_plan test_signoff* suites not run (slow); the ledge
   - Belt and braces anyway: when each stage-1 record exists I add EXPORT-HOLD.tsv rows by record sha through the guarded writer (flock, .bak, coord-commit). rt/current carries #306 (8ce6c0de), so further launches of these arms can also run with OT_AUTO_EXPORT=0.
 - 2026-12-18 12:50 PST FLEET epyc8 disk 12:50 PST: 99% used, 91 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-18 12:50 PST AUTO-EXPORT qwen_kvsys/kv3_pv_v2e (scan epyc14:/srv/opentallas-scratch2/claude/KV-PV-STRAP/t96/kv3_pv_v2e/kit/stage1_bf_20261218_163056/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pv_v2e__ax_bd8f632c26 (full record rtx-pro, metadata+display AGIdock), ODB sha bd8f632c26ab, record 86a94636010c, TT None FF None, INDEX rows on both
+## 2026-12-18 ~21:30 UTC KV-PV-STRAP post12: 12:41 swaps (changes only)
+The 12:41 publish swapped six counted KV dbs to drain-scanned 96 nm re-trim records. Checked with gate96 (check_drc markers, short scan, PG, router DRC, NETS):
+- kv3_pv: ae1455c4 (record eb4fd561) replaces 0454f39f. PASS: markers 1189 original / 1189 counted / 1176 now; 0 new vs both; 13 counted M5 spacing markers cleared; short 0, PG PASS, router DRC 39 = 39; NETS identical. Accepted by COORD as gate-equivalent.
+- kv3_pv_v12: b9f53431 (75727b3e) replaces 2f0f815a. PASS: 2458 / 2458 / 2437; 0 new; 21 cleared; DRC 39 = 39; NETS identical. Accepted.
+- kv3_pv_v6e: 846df5ca (0b21fa99) replaces a3f5cc6b. PASS: 1832 / 1832 / 1819; 0 new; 13 cleared; DRC 36 = 36; NETS identical. Accepted.
+- kv3_pv_v8: 3f96c1f9 (f8ad8974) replaces a680015b. PASS: 1408 / 1408 / 1396; 0 new; 12 cleared; DRC 39 = 39; NETS identical. Accepted.
+- kv3_pv_v4e: 1eb7d79a (51517348) replaces d5cedea3. UNKNOWN until its original/counted check_drc pair lands. Pin approved as a DIE-BOUND row; count-audit dry run requested first.
+- kv3_pv_v7e: 362766d5 (d70b3bc7) replaces a6029367. UNKNOWN; same reason. Pin approved as a RECORD-PICK-LEGACY row; count-audit dry run requested first.
+- No KV-TRIM-SPACING rows for these: the newly counted dbs have no new markers, and the rows for the old 51 nm shas stop binding once those dbs are no longer counted.
+- kv3_pv_v2e 96 nm: gate FAIL. 1 NEW M5 Metal Spacing marker at (1807.716, 1501.007)-(1807.764, 1501.055) that neither the original nor the counted db has. Not swapped (held). Next: a 144 nm re-trim (COORD GO), then the full gate again.
+- OPS-LANE 12:50 PST epyc13 canary 256 MB dsync: 3.098500256 s
