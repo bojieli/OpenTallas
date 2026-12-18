@@ -7912,3 +7912,4 @@
 - 2026-12-18 08:30 PST FLEET epyc8 disk 08:30 PST: 99% used, 134 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-18 08:40 PST FLEET epyc8 disk 08:40 PST: 99% used, 133 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-18 08:43 PST FLEET hourly rt/current promotion: ff259ea40774 -> 9424d855edaa (rc 0); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-18 08:44 PST FLEET load table: 2026-12-18T16:44:09Z | intel2 13.40/112 861GB MemAvailable, disk 89% used | epyc7 120.95/96 288GB MemAvailable, disk 96% used | epyc8 23.40/96 751GB MemAvailable, disk 99% used | epyc9 188.26/96 301GB MemAvailable, disk 84% used | epyc10 23.12/96 705GB MemAvailable, disk 100% used | epyc13 15.83/96 923GB MemAvailable, disk 94% used | epyc14 92.00/96 471GB MemAvailable, disk 59% used | intel3 101.27/112 528GB MemAvailable, disk 93% used
