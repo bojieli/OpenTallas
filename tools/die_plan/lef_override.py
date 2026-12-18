@@ -6,11 +6,22 @@ touched.  A plan LEF other than base_sha256 is left alone (a different view of t
 match its md5 stops the gen.  A kit that took a correction carries lef_override.json with both hashes."""
 import hashlib
 import json
+import os
 from pathlib import Path
 
 DIR = Path(__file__).resolve().with_name("lef_overrides")
+# A row with "external": true keeps its corrected LEF OUT of git, in a content-addressed store <STORE>/<sha256>.lef shipped to
+# every kit-gen host (ABSTRACT-EXPORT 12-18: exact M4-M6 views are ~10 MB each).  The pinned sha256 + md5 are checked on every
+# use (a mismatch stops the gen); a view absent on this host falls back to the plan view with a loud advisory, never silently,
+# and the kit receipt lists the fallback.
+STORE_DEFAULT = "/srv/opentallas-scratch2/claude/lef_view_store"
 _map = None
 APPLIED = {}
+FALLBACK = {}
+
+
+def store_dir():
+    return Path(os.environ.get("OT_LEF_VIEW_STORE") or STORE_DEFAULT)
 
 
 def _hash(path, name):
@@ -41,7 +52,17 @@ def select(lef, resolve, log=print):
         return lef
     if (plan.parent / "landing_evidence").exists():
         raise ValueError(f"LEF override {name}: the view carries hard landing evidence, which proves the signed LEF by hash")
-    f = DIR / name
+    if row.get("external"):
+        f = store_dir() / (row["sha256"] + ".lef")
+        if not f.is_file():
+            FALLBACK[str(lef)] = dict(lef=name, plan_lef=str(lef), base_sha256=row["base_sha256"], sha256=row["sha256"],
+                                      store=str(store_dir()), action="NOT APPLIED: corrected view absent on this host, plan view kept")
+            log("OT_LEF_OVERRIDE ADVISORY " + json.dumps(FALLBACK[str(lef)]))
+            return lef
+        if _hash(f, "sha256") != row["sha256"] or _hash(f, "md5") != row["md5"]:
+            raise ValueError(f"LEF override {name}: stored view {f} does not match its pinned sha256 {row['sha256']} / md5 {row['md5']}")
+    else:
+        f = DIR / name
     if not f.is_file() or _hash(f, "md5") != row["md5"] or _hash(f, "sha256") != row["sha256"]:
         raise ValueError(f"LEF override {name}: {f} does not match its recorded md5 {row['md5']}")
     if str(f) not in APPLIED:
@@ -54,6 +75,9 @@ def select(lef, resolve, log=print):
 def write_receipt(kd, macros):
     """kd/lef_override.json for the corrected LEFs this kit staged; nothing written when none (byte-identical kits)"""
     used = {str(m[2]) for m in macros} & set(APPLIED)
-    if used:
-        (Path(kd) / "lef_override.json").write_text(json.dumps(dict(
-            schema="opentallas.lef_override.v1", rows=[APPLIED[u] for u in sorted(used)]), indent=2) + "\n")
+    fell = {str(m[2]) for m in macros} & set(FALLBACK)
+    if used or fell:
+        out = dict(schema="opentallas.lef_override.v1", rows=[APPLIED[u] for u in sorted(used)])
+        if fell:
+            out["fallbacks"] = [FALLBACK[u] for u in sorted(fell)]
+        (Path(kd) / "lef_override.json").write_text(json.dumps(out, indent=2) + "\n")

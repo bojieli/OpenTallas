@@ -75,3 +75,50 @@ def test_receipt_only_when_used(tmp_path, monkeypatch):
     L.write_receipt(kd, [("i", "m", f, None, 0, 0, "R0")])
     r = json.loads((kd / "lef_override.json").read_text())
     assert r["rows"][0]["lef"] == "m.lef" and r["rows"][0]["md5"]
+
+
+def setup_external(tmp_path, monkeypatch, base="BASE\n", new="NEW\n"):
+    d, p = setup(tmp_path, monkeypatch, base, new)
+    store = tmp_path / "store"; store.mkdir()
+    sha = hashlib.sha256(new.encode()).hexdigest()
+    (d / "m.lef").unlink()                                   # the corrected view is NOT in the repo dir
+    m = json.loads((d / "map.json").read_text()); m["m.lef"]["external"] = True
+    (d / "map.json").write_text(json.dumps(m))
+    monkeypatch.setenv("OT_LEF_VIEW_STORE", str(store)); monkeypatch.setattr(L, "FALLBACK", {})
+    return store, sha, p
+
+
+def test_external_view_applied_from_store(tmp_path, monkeypatch):
+    store, sha, p = setup_external(tmp_path, monkeypatch)
+    (store / (sha + ".lef")).write_text("NEW\n")
+    assert L.select(str(p), Path) == str(store / (sha + ".lef")) and not L.FALLBACK
+
+
+def test_external_view_sha_mismatch_stops(tmp_path, monkeypatch):
+    store, sha, p = setup_external(tmp_path, monkeypatch)
+    (store / (sha + ".lef")).write_text("TAMPERED\n")
+    with pytest.raises(ValueError, match="pinned sha256"):
+        L.select(str(p), Path)
+
+
+def test_external_view_absent_falls_back_loudly_and_is_receipted(tmp_path, monkeypatch):
+    store, sha, p = setup_external(tmp_path, monkeypatch)
+    logs = []
+    assert L.select(str(p), Path, log=logs.append) == str(p)
+    assert len(logs) == 1 and "ADVISORY" in logs[0] and "NOT APPLIED" in logs[0]
+    kd = tmp_path / "kit"; kd.mkdir()
+    L.write_receipt(kd, [("i", "m", str(p), None, 0, 0, "R0")])
+    r = json.loads((kd / "lef_override.json").read_text())
+    assert r["rows"] == [] and r["fallbacks"][0]["sha256"] == sha
+
+
+def test_map_external_rows_are_pinned_and_do_not_shadow_existing_rows():
+    here = Path(L.__file__).parent / "lef_overrides"
+    rows = json.loads((here / "map.json").read_text())
+    ext = {k: v for k, v in rows.items() if v.get("external")}
+    assert len(ext) >= 20
+    for k, v in ext.items():
+        assert len(v["sha256"]) == 64 and len(v["md5"]) == 32 and len(v["base_sha256"]) == 64 and v["sha256"] != v["base_sha256"], k
+        assert not (here / k).exists(), k
+    for k in ("dsdv_bksel_c.lef", "dsdv_bksel_q.lef", "dsdv_gunit_l1f_bf.lef", "dsfd_coll_lane_e_safe8_ntf.lef", "dsfd_coll_lane_w_safe8_ntf.lef"):
+        assert not rows[k].get("external"), k      # COORD 12-18: the plain-view exact view must not replace these corrected views
