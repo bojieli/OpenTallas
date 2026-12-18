@@ -402,7 +402,7 @@ def main(argv=None):
     try:                                  # route binding: this copy is the database the ECO's router wrote
         sys.path.append(str(HERE))
         import route_bind as RB
-        RB.router_receipt(b2 / "6_final.odb", drc, "capskew ECO incremental route", out / "ins" / "route.log")
+        RB.router_receipt(b2 / "6_final.odb", drc, "capskew ECO incremental route", out / "ins" / "route.log", obstructions=obs_out)
     except Exception as exc:  # noqa: BLE001 - the sign-off then measures by itself
         print("ROUTE_BIND no receipt: %s: %s" % (type(exc).__name__, exc), flush=True)
     os.environ.setdefault("OT_ROUTE_BIND_BUDGET_S", "10800")    # an edited database: the re-measurement gets a larger budget

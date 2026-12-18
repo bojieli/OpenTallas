@@ -494,10 +494,11 @@ def test_keep_routed_carries_the_anchored_checkpoint_or_says_it_cannot(tmp_path)
     assert "SystemExit" not in m4[m4.index("RB.keep_routed"):m4.index('(B / "5_2_route.odb").unlink()')]              # it only warns
 
 
-def test_eco2_refresh_writes_a_router_receipt_with_its_report_and_log(tmp_path):
+def test_eco2_refresh_writes_a_router_receipt_with_its_report_and_log(tmp_path, monkeypatch):
     sys.path.insert(0, str(HERE / "eco2"))
     import eco2
     import route_bind as RB
+    monkeypatch.setattr(RB, "obstruction_count", lambda odb, image, **kw: 3)          # the probe session (a container) is faked
     b = tmp_path / "run/results/asap7/x/base"
     b.mkdir(parents=True)
     odb(b / "5_2_route.odb")
@@ -506,9 +507,9 @@ def test_eco2_refresh_writes_a_router_receipt_with_its_report_and_log(tmp_path):
     (tmp_path / "eco2.log").write_text("OT_ECO2 DRT violations 0\n")
     eco2.refresh_route_record(tmp_path)
     e = RB.receipts(b)[0]
-    assert e["kind"] == "router" and e["antenna"] == 0 and RB.fault(b, e)[0] == "obstructions"   # written, but its obstructions are not measured: not believed (receipt guard)
+    assert e["kind"] == "router" and e["antenna"] == 0 and RB.verified_entry(b, e) and e["obstructions"] == 3 and isinstance(e["obstructions"], int)
     for tool in ("capskew_eco_run.py", "hold_eco_internal_run.py"):
-        assert re.search(r'RB\.router_receipt\(b2 / "6_final\.odb".*\n?.*route\.log', (HERE / tool).read_text()), tool
+        assert re.search(r'RB\.router_receipt\(b2 / "6_final\.odb".*\n?.*route\.log.*(\n\s*)?.*obstructions=obs_out\)', (HERE / tool).read_text()), tool
 
 
 # ---- failures (S1-10, S3) -------------------------------------------------------------------------------------------
@@ -964,15 +965,16 @@ def test_a_new_kit_whose_hook_cannot_be_wrapped_is_reported_and_still_generated(
 
 
 @pytest.mark.parametrize("prehook", [True, False])
-def test_a_late_eco_pass_leaves_a_router_receipt_the_signoff_verifies(tmp_path, prehook):
+def test_a_late_eco_pass_leaves_a_router_receipt_the_signoff_verifies(tmp_path, prehook, monkeypatch):
     import eco_loop as E
     import route_bind as RB
+    monkeypatch.setattr(RB, "obstruction_count", lambda odb, image, **kw: 0)
     k = Kit(tmp_path, config="export POST_DETAIL_ROUTE_TCL = /work/edit.tcl\n")
     (k.kit / "edit.tcl").write_text("set x 1\n")
     p = odb(k.base / "5_2_route.odb", extra_path="NEW M2 ( 270 135 ) RECT ( -23 -9 0 9 )")     # as the hook left it
     if prehook:
         q = odb(k.base / "5_2_route.prehook.odb")
-        k.log(p, prehook=q)
+        k.log(p, "[INFO DRT-0199]   Number of violations = 0.\n", prehook=q)
     else:
         k.log(p)
     got = E.pass_route_receipt(k.kit)
@@ -980,6 +982,8 @@ def test_a_late_eco_pass_leaves_a_router_receipt_the_signoff_verifies(tmp_path, 
         assert "edits and no pre-hook" in got["skipped"]
         return
     assert got["odb"].endswith("5_2_route.prehook.odb") and got["drc"] == 0
+    e = RB.receipts(k.base)[0]
+    assert e["obstructions"] == 0 and RB.verified_entry(k.base, e)                         # eco_loop measures the count it passes
     f = odb(k.base / "6_final.odb", fillers=1)
     rec, c = k.signoff()
     assert (c["verdict"], c["binding"]) == ("PASS", "BOUND-GEOMETRY") and drc_clear(rec)

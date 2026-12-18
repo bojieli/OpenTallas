@@ -312,7 +312,8 @@ def fault(directory, e):
         return "evidence.rpt", str(paths["rpt"]), "no violation table"
     if not isinstance(e.get("drc"), int) or n_markers(text) != e["drc"]:
         return "drc", str(paths["rpt"]), "the report holds %d violations, the receipt says %r" % (n_markers(text), e.get("drc"))
-    if e.get("kind") == "router" and (not isinstance(e.get("obstructions"), int) or isinstance(e.get("obstructions"), bool)):
+    if e.get("kind") == "router" and (not isinstance(e.get("obstructions"), int) or isinstance(e.get("obstructions"), bool)
+                                    or e["obstructions"] < 0):
         return "obstructions", f, "%r: no measured count of the database's obstructions (only route_bind.py check measures it)" % (
             e.get("obstructions"),)
     if e.get("kind") == "router":
@@ -706,6 +707,28 @@ def iter0(s, odb, odb_sha):
                     antenna=int(a[-1]) if a else None, digest=d, image=s.image, top_layer=used[-1] if used else None)
     finally:
         after.unlink(missing_ok=True)
+
+
+PROBE_TCL = 'read_db /in/final.odb\nputs "OT_OBSTRUCTIONS [llength [[ord::get_db_block] getObstructions]]"\nputs OT_PROBE_DONE\n'
+
+
+def obstruction_count(odb, image, docker=None, runner=run_logged, mem=None):
+    """block-level obstructions (blockages) of a database, counted in the ORFS image on a read-only mount -> int, or None when the
+    count could not be taken (the receipt then carries None and is not believed).  For the tools that write a router receipt
+    after their own router run (eco2, eco_loop): the same probe as CHECK_TCL, no router."""
+    import tempfile
+    work = Path(tempfile.mkdtemp(prefix="route_bind_obs."))
+    try:
+        (work / "probe.tcl").write_text(PROBE_TCL)
+        s = Session(work, image, docker or os.environ.get("SIGNOFF_DOCKER", "docker"), runner, mem or mem_cap_gb())
+        rc, log = s.run("probe", [(Path(odb).resolve(), "/in/final.odb", True)], ["-no_init", "-exit", "/w/probe.tcl"],
+                        size=os.path.getsize(odb), kind="iter0")
+        n = re.findall(r"^OT_OBSTRUCTIONS (\d+)\s*$", log, re.M)
+        return int(n[-1]) if not rc and "OT_PROBE_DONE" in log and n else None
+    except Exception:  # noqa: BLE001 - a missing count only costs the receipt its belief
+        return None
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
 
 
 CHECK_TCL = ITER0_TCL.replace("read_db /in/final.odb\n", 'read_db /in/final.odb\nputs "OT_OBSTRUCTIONS [llength [[ord::get_db_block] getObstructions]]"\n', 1) \

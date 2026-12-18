@@ -394,3 +394,56 @@ def test_the_carried_count_line_is_the_last_one_of_the_whole_log(tmp_path, first
     d, p, e = tool_receipt(tmp_path, log=log)
     assert (RB.fault(d, e) is None) is ok
     assert (d / e["evidence"]["log"]).read_text().rstrip().endswith("= %d." % last)
+
+
+# ---- rollout: the tools that write router receipts pass the count they measured -------------------------------------------
+@pytest.mark.parametrize("n", [-1, -5])
+def test_a_negative_obstruction_count_is_refused(tmp_path, n):
+    d, p, e = tool_receipt(tmp_path, obstructions=n)
+    assert RB.fault(d, e)[0] == "obstructions"
+
+
+def probe_runner(text, rc=0, seen=None):
+    def run(cmd, log):
+        if seen is not None:
+            seen.append(cmd)
+        Path(log).write_text(text)
+        return rc
+    return run
+
+
+def test_the_obstruction_probe_counts_blockages_on_a_read_only_mount(tmp_path):
+    p = odb(tmp_path / "x.odb")
+    seen = []
+    assert RB.obstruction_count(p, "img", docker="docker", runner=probe_runner("OT_OBSTRUCTIONS 4\nOT_PROBE_DONE\n", seen=seen), mem=8) == 4
+    assert next(a for a in seen[0] if "target=/in/final.odb" in a).endswith(",readonly")
+
+
+@pytest.mark.parametrize("text, rc", [("OT_PROBE_DONE\n", 0), ("OT_OBSTRUCTIONS 4\n", 0), ("OT_OBSTRUCTIONS 4\nOT_PROBE_DONE\n", 1), ("", 0)])
+def test_the_obstruction_probe_gives_none_when_it_could_not_count(tmp_path, text, rc):
+    p = odb(tmp_path / "x.odb")
+    assert RB.obstruction_count(p, "img", docker="docker", runner=probe_runner(text, rc), mem=8) is None
+
+
+def test_every_receipt_writing_tool_passes_a_measured_count():
+    for tool, needle in (("eco2/eco2.py", "obstructions=RB.obstruction_count("), ("eco_loop.py", "obstructions=bind.obstruction_count("),
+                         ("capskew_eco_run.py", "obstructions=obs_out)"), ("hold_eco_internal_run.py", "obstructions=obs_out)")):
+        src = (HERE / tool).read_text()
+        assert src.count("router_receipt(") == 1 and needle in src.split("router_receipt(")[1].split("\n    except")[0].split("\n            return")[0], tool
+
+
+def test_the_obstruction_probe_never_raises_and_reads_the_mounted_database(tmp_path):
+    p = odb(tmp_path / "x.odb")
+
+    def boom(cmd, log):
+        raise OSError("docker is gone")
+    assert RB.obstruction_count(p, "img", docker="docker", runner=boom, mem=8) is None
+    assert "read_db /in/final.odb" in RB.PROBE_TCL and "[llength [[ord::get_db_block] getObstructions]]" in RB.PROBE_TCL
+    seen = []
+
+    def run(cmd, log):
+        work = Path(next(a.split("source=")[1].split(",")[0] for a in cmd if "target=/w" in a))
+        seen.append((work / "probe.tcl").read_text())
+        Path(log).write_text("OT_OBSTRUCTIONS 1\nOT_PROBE_DONE\n")
+        return 0
+    assert RB.obstruction_count(p, "img", docker="docker", runner=run, mem=8) == 1 and seen == [RB.PROBE_TCL]
