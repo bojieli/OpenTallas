@@ -83751,3 +83751,4 @@ epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
 - OPS-LANE 18:25 PST trend: epyc10 scratch2 40272 MB (floor 50 GB), epyc14 scratch2 81449 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-17 18:26 PST DIED [KV-SIGNOFF-LANE] ot-run oth-ubuntu-3942915-1797498007 on ubuntu: rc=1 after 62812 s, ended 18:26:54, log /tmp/kv-signoff-c1217/pvnext/c9new.log, cmd: --no-spill --mem 88 --disk 48 --threads 8 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/KV-SIGNOFF-LANE/kv3_pc_v1__cl4ea58a5c__r8c9cba | class=DESIGN-FAIL cause=S2CLOSE step 1 clock RESTORE: the step's database has 1 shorts (short scan FAIL)
