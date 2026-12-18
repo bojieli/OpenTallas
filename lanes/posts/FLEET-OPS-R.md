@@ -5197,3 +5197,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-17 15:05 PST HOST-REPORT 2026-12-17 15:05 | tolera L21.73/112 units0 free311G | loved- L109.77/96 units35 free448G | outgoi L70.52/96 units26 free42G | renewe L16.89/96 units24 free118G | civil- L45.98/96 units15 free35G | mighty L59.58/96 units20 free441G | exact- L3.28/96 units4 free69G | helped L109.33/112 units18 free25G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-17 15:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-17 15:54 PST INFO [AUTO-CLEAN -> COORD] 4-hourly cleanup report: intel2 freed 33 GB, top writers 4 h: AUTO-CLOSE 15 GB, QC-DRC-REPAIR2 12 GB, flow-canary 5 GB, S81-OVFSTOP-10 4 GB, S81-DSDV-PREFLOOR 3 GB | epyc7 freed 50 GB, top writers 4 h: CODEX-S81-SIGN-1216 21 GB, kw43-wave-1109 10 GB, KV-DISPATCH 10 GB, PC-REBUILD 7 GB, kw43-wave-1109n 6 GB | epyc8 freed 0 GB, top writers 4 h: KV-SIGNOFF-LANE 18 GB, KV-PVPC 16 GB, S81-LEAF-OVF 15 GB, S81-SVC-OWNER 1 GB, explorer-2-work 0 GB | epyc9 freed 0 GB, top writers 4 h: PC-REBUILD 7 GB, PLACE-S81-LEAF 5 GB, ATTEND 0 GB, AUTO-CLOSE 0 GB, AUTO-CLOSE-TRIAGE 0 GB | epyc10 freed 6 GB, top writers 4 h: PC-REBUILD 21 GB, KV-LANE 11 GB, KV-PC 9 GB, KV-PV-STRAP 4 GB, S81-OVFSTOP-10 2 GB | epyc13 freed 8 GB, top writers 4 h: kw43-wave-1109n 35 GB, KV-SIGNOFF-LANE 23 GB, KV-PV-REBUILD 11 GB, MERGED-DRC 10 GB, KV-LEAF-RTL 3 GB | epyc14 freed 0 GB, top writers 4 h: S81-LEAF-OVF 1 GB, autopilot 0 GB, ADOPT-LANE 0 GB, AUTO-CLOSE 0 GB, CHANNEL-AUDIT 0 GB | intel3 freed 0 GB, top writers 4 h: KV-PV-REBUILD 15 GB, T56-S2CLOSE-MOVE-1217 7 GB, kw43-wave-1109n 7 GB, KV-SIGNOFF-LANE 4 GB, S81-SVC-OWNER 2 GB | FAILED UNITS: intel2: ot-autoclean.service; intel3: ot-disk-autoprune.service
+- 2026-12-17 16:00 PST FLEET HOSTS TABLE 2026-12-17 16:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 209 / 1007 | 428 | 138.34 / 96 | ? / ? | -
+  epyc8 | 454 / 1007 | 20 | 79.89 / 96 | ? / ? | -
+  epyc9 | 942 / 1007 | 111 | 6.56 / 96 | ? / ? | -
+  epyc10 | 515 / 1007 | 18 | 51.22 / 96 | ? / ? | -
+  epyc13 | 692 / 1007 | 536 | 50.69 / 96 | ? / ? | -
+  epyc14 | 978 / 1007 | 73 | 4.07 / 96 | ? / ? | -
+  intel3 | 484 / 1007 | 31 | 107.97 / 112 | ? / ? | -
+  intel2 | 709 / 1007 | 310 | 15.15 / 112 | ? / ? | -

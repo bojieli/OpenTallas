@@ -83299,3 +83299,13 @@ intel3: ot-disk-autoprune.service
 - 2026-12-17 16:00 PST FLEET epyc8 disk 16:00 PST: 100% used, 21 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 16:00 PST FLEET epyc14 scratch2 free 74 GB (< 150): fleet floor alarm
 - 2026-12-17 16:00 PST DIED [S81-SVC-OWNER] ot-run otrun-tolerant-swine-2419884 on tolerant-swine: rc=1 after 29584 s, ended 16:00:40, log none, cmd: --no-spill --hosts intel3 --mem 2 --threads 1 --disk 1 --priority die --dir /srv/opentallas-scratch2/claude/S81-SVC-OWNER/taps3c -- bash /sr | class=NO-LOG cause=rc 1 after 29584 s: no log at none (the job named no log; stdout/stderr were not files)
+- 2026-12-17 16:00 PST FLEET HOSTS TABLE 2026-12-17 16:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 209 / 1007 | 428 | 138.34 / 96 | ? / ? | -
+  epyc8 | 454 / 1007 | 20 | 79.89 / 96 | ? / ? | -
+  epyc9 | 942 / 1007 | 111 | 6.56 / 96 | ? / ? | -
+  epyc10 | 515 / 1007 | 18 | 51.22 / 96 | ? / ? | -
+  epyc13 | 692 / 1007 | 536 | 50.69 / 96 | ? / ? | -
+  epyc14 | 978 / 1007 | 73 | 4.07 / 96 | ? / ? | -
+  intel3 | 484 / 1007 | 31 | 107.97 / 112 | ? / ? | -
+  intel2 | 709 / 1007 | 310 | 15.15 / 112 | ? / ? | -
