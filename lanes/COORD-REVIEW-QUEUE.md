@@ -82049,3 +82049,4 @@ Not run: a full ot-build bind on the live fork.
   - Copying now to INTEL2 (ot-tree-replicate epyc7 -> local, --floor-gb 150): the C5 view tree (70.7 GB; intel2 had none) + plan/bind P14 + P15b (~30 GB). intel2 350 GB -> ~250 GB after, room for the 4 kits (~15-25 GB each).
   - epyc10 has the tree but only 184 GB: the two plan/bind bundles would leave ~154 GB, at the 150 GB launch floor, so not used for these four.
   - Launch on intel2 when the copy verifies: v6, v4ne (P14) and v2ne, v3e (P15b), gen pin 8285ecafddc0 (#295), M9; halo grep per pdn.tcl after postgen.
+- OPS-LANE 11:07 PST trend: epyc10 scratch2 191942 MB (floor 50 GB), epyc14 scratch2 2560242 MB (floor 150 GB).
