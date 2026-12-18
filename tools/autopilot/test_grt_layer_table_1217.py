@@ -284,7 +284,8 @@ def test_the_hub_appends_a_row_bound_to_the_exported_sha_and_never_blocks(tmp_pa
     assert len(rows) == 1 and not bad and rows[0]["odb_sha256"] == SHA and rows[0]["unit"] == "unit_a" and rows[0]["kit"] == "/k/x" and rows[0]["checked"] == "yes"
     capsys.readouterr()
     assert AE.grt_layer_row("S81", "unit_b", SHA, {}) is False and len(T.read_rows(tbl)[0]) == 1   # no check carried: no row, and no noise
-    assert capsys.readouterr().out == ""
+    out = capsys.readouterr().out
+    assert "GRT-LAYER NOT-CHECKED S81/unit_b" in out and "no reason carried" in out          # even a record from an older probe is said, not silent
     assert AE.grt_layer_row("S81", "unit_b", "bad", u) is False                                  # a malformed record is said, not written
     assert "malformed check record" in capsys.readouterr().out
     monkeypatch.setenv("OT_GRT_LAYER_TABLE", str(tmp_path / "file" / "t.tsv"))

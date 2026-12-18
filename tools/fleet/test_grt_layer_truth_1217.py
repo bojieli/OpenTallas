@@ -211,7 +211,7 @@ def test_the_resume_preflight_reaches_the_same_function(tmp_path):
 def test_the_stage_runs_the_check_after_a_successful_grt_and_the_kit_carries_the_file():
     sh = (HERE.parents[1] / "physical" / "common_flow" / "grt183_make.sh").read_text()
     line = next(ln for ln in sh.splitlines() if "ot_m12_hold.py\" grt-layer \"$W\"" in ln)
-    assert line.startswith('[ "$rc" != 0 ] || {') and "|| true; else echo" in line and "fi; exit 0; }" in line, line
+    assert line.startswith('[ "$rc" != 0 ] || {') and "; else echo" in line and "fi; exit 0; }" in line and "OT_GRT_LAYER_CHECK NOT-RUN" in line, line
     assert "ot_m12_hold.py" in (HERE.parents[0] / "die_plan" / "core_flow.py").read_text()
 
 
