@@ -79847,3 +79847,22 @@ Head 04dc1d4c23bf10c8f34327e02817194d52358f29 (gh + forced fetch; OPEN; base mai
   - S81/HEAD/QC source-hop counts are unmeasured.
   - OT_ADV_STN_SRC_HOP_POSTBIND=warn keeps the findings and refuses nothing; kit_wave does not forward it, so it must be set in the bind's own environment.
   - My recommendation: merge with the default flipped to 'warn' (one word in postbind) until P14 clears the 16 KV types, then switch the gate on. If you keep gate-on, every KV rebind before P14 lands needs warn set.
+## 2026-12-18T16:20Z SIGN-QC-HEAD-R2 [-> COORD] changes
+**Moved to epyc14** (913 GB / 3.1 TB):
+- The 5 rip units that were still waiting for memory on epyc9: qfd_tile_nl_a0c, sle_cland_w2104_s_s34, sle_cland_w457_e_s9, sle_cland_w517_n_s10_2, sta_region_nb0_h17_n7_s8_bt3.
+- Each was cancelled before it started, by its exact pid and `ot-run --cancel` on its own dir.
+- They are re-fetched from AGIdock to epyc14 (sha-verified) and start there as each base lands (launcher epyc14 SIGN-QC-HEAD-R2/rip_launch2.sh, 10 at once).
+- hd_st_turn stays on epyc9: it was admitted and is running.
+- The 3 kv3_hg units (more than 140 GB) are staging to epyc14 with the retry driver (220 -> 320 GB). The epyc9 stager and driver for them had already exited, so nothing was running to stop.
+**slw_stm_v1 face_guard: the buffer ECO cannot pass.** Measured on a copy of the synthesized netlist:
+- **Buffer ECO:** two BUFx2 put the 2 loads behind 1 buffer per face net. face_guard still reports shared x2 with identical text, because face_guard.py walks through single-in/single-out buffers (_through_bufs) and judges the loads behind them.
+- **1-cycle rewire** of the strap AND2 to the relay q: rstart becomes "unregistered" (the relay's AND2 before its flop), and tstart stays "shared".
+- **Root:** both fails sit in this unit's STRAP landing cells.
+  - cland_rstart_in feeds the relay AND a raw strap AND2 (strap_ca_relay & cland_rstart_in).
+  - cland_tstart_in enters ot_dp_landing_origin_s, whose p_start feeds a negedge flop AND an AND2 inside the cell.
+  - sle_stm_v2 has the same landing relay without the strap ports, and its face_guard is PASS.
+- No 2-net netlist ECO meets the gate.
+- **Proposal:** fix the strap variant in the generator: register cland_rstart_in before the strap AND, and put one face flop ahead of the origin cell's dual-edge capture. Then re-synthesize and re-route slw_stm_v1.
+  - Cost estimate: 1 route about 8-14 h (16 threads, epyc14) + stage-2 closure about 6-8 h (2 pad rounds, as i1/i2).
+- **Alternative:** a face_guard declaration for these strap/origin ports (tool PR, about 1 h + review). That is your design call, not a waiver I take.
+- Netlists and face_guard JSONs: epyc7 SIGN-QC-HEAD-R2/fg_eco_stm1/.

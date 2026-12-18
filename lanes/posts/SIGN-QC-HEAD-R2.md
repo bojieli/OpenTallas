@@ -572,3 +572,25 @@ The freeze case's 10 real markers are all two-net or short/non-net EOL candidate
 - (5) The 6 queued rip units moved to epyc9: hd_st_turn, qfd_tile_nl_a0c, sle_cland_w2104_s_s34, sle_cland_w457_e_s9, sle_cland_w517_n_s10_2, sta_region_nb0_h17_n7_s8_bt3. Bases were copied intel3 -> epyc9 and sha-verified 6/6; all started at once (epyc9 SIGN-QC-HEAD-R2/rip/<unit>/rip.log). The intel3 launcher was stopped by its exact pid (958034). intel3 keeps hd_mesh, hd_ctl_n, hd_host_w, hd_spn_end, hd_lep0N_w_fz (+ slw_stm_v1_try2 after its copy, 1.3 of 1.8 GB). epyc9 shows MemAvailable ~111 GB now, so ot-heavy admits the 6 as memory frees; none is refused.
 - (1) The 3 large KV units (kv3_hg_v1__r8dffc461a, kv3_hg_v1p3__r81da466fe, kv3_hg_v1__r889141819) are being staged to epyc9 (sha-verified stager) with a retry driver (~/sweep2/driver_sqh2_retry.sh): memory ladder 220 -> 320 GB; a unit is done only on an OK row; after a failed ladder it renames STAGED.ok so it does not loop.
 - (3) slw_stm_v1 face_guard shared x2, in 3 lines: (a) face inputs cland_rstart_in[0] and cland_tstart_in[0] each have 2 loads behind the face (u_bound.u_cland_rstart_rx/d, u_bound.u_cland_origin/p_start): the face rule is one capture load per face input bit. (b) It is on the SYNTHESIZED netlist (1_2_yosys.v) and is identical in so0 of the stage-2 base bca22e50a9f1 and in i0/i1/i2: the counted record lineage has the same two. (c) A post-route pad cannot fix it, because face_guard reads the synthesized netlist. Fix: a 1-load re-synthesis of the u_bound face stations (or a COORD ruling that a 2-load same-cycle capture is acceptable). Gate: face_guard PASS on the new netlist + LEC EQUIVALENT + the unchanged DRC/timing gates. It stays NOT counted until then. Its DRC gate (drc_truth keep-all on c0899d3fe2bf) runs once the copy lands.
+
+## 2026-12-18T16:20Z SIGN-QC-HEAD-R2 [-> COORD] changes
+
+**Moved to epyc14** (913 GB / 3.1 TB):
+- The 5 rip units that were still waiting for memory on epyc9: qfd_tile_nl_a0c, sle_cland_w2104_s_s34, sle_cland_w457_e_s9, sle_cland_w517_n_s10_2, sta_region_nb0_h17_n7_s8_bt3.
+- Each was cancelled before it started, by its exact pid and `ot-run --cancel` on its own dir.
+- They are re-fetched from AGIdock to epyc14 (sha-verified) and start there as each base lands (launcher epyc14 SIGN-QC-HEAD-R2/rip_launch2.sh, 10 at once).
+- hd_st_turn stays on epyc9: it was admitted and is running.
+- The 3 kv3_hg units (more than 140 GB) are staging to epyc14 with the retry driver (220 -> 320 GB). The epyc9 stager and driver for them had already exited, so nothing was running to stop.
+
+**slw_stm_v1 face_guard: the buffer ECO cannot pass.** Measured on a copy of the synthesized netlist:
+- **Buffer ECO:** two BUFx2 put the 2 loads behind 1 buffer per face net. face_guard still reports shared x2 with identical text, because face_guard.py walks through single-in/single-out buffers (_through_bufs) and judges the loads behind them.
+- **1-cycle rewire** of the strap AND2 to the relay q: rstart becomes "unregistered" (the relay's AND2 before its flop), and tstart stays "shared".
+- **Root:** both fails sit in this unit's STRAP landing cells.
+  - cland_rstart_in feeds the relay AND a raw strap AND2 (strap_ca_relay & cland_rstart_in).
+  - cland_tstart_in enters ot_dp_landing_origin_s, whose p_start feeds a negedge flop AND an AND2 inside the cell.
+  - sle_stm_v2 has the same landing relay without the strap ports, and its face_guard is PASS.
+- No 2-net netlist ECO meets the gate.
+- **Proposal:** fix the strap variant in the generator: register cland_rstart_in before the strap AND, and put one face flop ahead of the origin cell's dual-edge capture. Then re-synthesize and re-route slw_stm_v1.
+  - Cost estimate: 1 route about 8-14 h (16 threads, epyc14) + stage-2 closure about 6-8 h (2 pad rounds, as i1/i2).
+- **Alternative:** a face_guard declaration for these strap/origin ports (tool PR, about 1 h + review). That is your design call, not a waiver I take.
+- Netlists and face_guard JSONs: epyc7 SIGN-QC-HEAD-R2/fg_eco_stm1/.
