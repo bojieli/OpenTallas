@@ -408,10 +408,14 @@ _GLOB_RE = re.compile(r"[\w.\-/]*[*?\[][\w.\-/*?\[\]]*")
 
 
 def _glob_forms(token):
-    """the basename patterns a glob token can mean: as written, and without the closing ']' of a Tcl [glob ...] (quotes, braces and parentheses never enter the token): the
-    token regex keeps a trailing ']' because a bracket expression may end a glob (stage1_fast.[a-z])"""
-    base = token.split("/")[-1]
-    return {base, base.rstrip("]")}
+    """the basename patterns a glob token can mean, or [] when it cannot name a stamp.  The stamp lives in the kit root, so the glob's directory must be empty, '.' or /work (a
+    glob over /work/fixes/ or /work/rpt/ never reaches it).  CHOICE (12-18): a pattern made only of wildcards (/work/*, /work/??) does NOT count: a hook that globs the whole kit root
+    reads whatever is there and is not a reader of the stamp the tool writes after every run; a pattern with a literal stem or tail that matches the name (stage1_fast.*, *.on) does.
+    Forms: as written, and without the closing ']' of a Tcl [glob ...]; the token regex keeps it because a bracket expression may end a glob (stage1_fast.o[n])"""
+    d, _, base = token.rpartition("/")
+    if d not in ("", ".", "/work"):
+        return []
+    return [f for f in dict.fromkeys((base, base.rstrip("]"))) if f.replace("*", "").replace("?", "")]
 
 
 def drop_fast_stamps(K, files):

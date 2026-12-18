@@ -68,9 +68,34 @@ def test_glob_in_tcl_bracket_paren_and_quote_forms_names_the_stamp(tmp_path):
     assert KR.auto_write(str(k), "route")["start"] == "grt"
 
 
-def test_past_the_variable_cap_the_per_variable_check_is_skipped_loudly(tmp_path, capsys):
-    k = base_kit(tmp_path, "".join("export V_%d = 1\n" % i for i in range(KR.CONFIG_VARS_CAP + 1)))
+def test_the_variable_cap_is_400_and_exactly_400_variables_are_still_checked(tmp_path, capsys):
+    assert KR.CONFIG_VARS_CAP == 400
+    # the kit has 2 variables, the edit adds GLOBAL_ROUTE_ARGS: n filler variables make 3 + n in all
+    k = base_kit(tmp_path / "at", "".join("export V_%d = 1\n" % i for i in range(KR.CONFIG_VARS_CAP - 3)))
     capsys.readouterr()
-    cfg(k, (k / "config.mk").read_text() + "export GLOBAL_ROUTE_ARGS = -verbose\n")      # kept by the variable rule below the cap (test_later_stage_variable...)
+    cfg(k, (k / "config.mk").read_text() + "export GLOBAL_ROUTE_ARGS = -verbose\n")      # a later-stage variable: kept below / at the cap
+    assert KR.auto_write(str(k), "route")["start"] == "grt"
+    assert "KW_RESUME_CONFIG_CAP" not in capsys.readouterr().err
+    k = base_kit(tmp_path / "over", "".join("export V_%d = 1\n" % i for i in range(KR.CONFIG_VARS_CAP - 2)))
+    capsys.readouterr()
+    cfg(k, (k / "config.mk").read_text() + "export GLOBAL_ROUTE_ARGS = -verbose\n")      # one more: over the cap, loud, discarded
     assert KR.auto_write(str(k), "route") is None
     assert "KW_RESUME_CONFIG_CAP" in capsys.readouterr().err
+
+
+def test_globs_that_cannot_name_the_stamp_keep_the_checkpoint(tmp_path):
+    for i, form in enumerate(("foreach f [glob /work/fixes/*] {source $f}", "foreach f [glob /work/*] {puts $f}", "set l [lsort [glob -nocomplain /work/rpt/*]]",
+                              "foreach f [glob /work/*.tcl] {source $f}", "foreach f [glob /work/clock_*.tcl] {source $f}", "if {[file exists /work/x?]} {puts 1}",
+                              "glob /work/fixes/stage1_fast.*", "glob /work/rpt/*.on")):
+        k = base_kit(tmp_path / str(i))
+        put(k / "cts_post.tcl", T0, "# cts hook\n" + form + "\n")
+        assert KR.auto_write(str(k), "route")
+        put(k / "stage1_fast.on", T0 + 900, "written after the run\n")
+        assert KR.auto_write(str(k), "route")["start"] == "grt", form
+    # a literal stem or tail that matches the name counts; the as-written form matters for a bracket expression at the end
+    for i, form in enumerate(("glob /work/stage1_fast.*", "glob /work/*.on", "glob stage1_fast.o[n]", "glob ./stage1_fast.?n")):
+        k = base_kit(tmp_path / ("p%d" % i))
+        put(k / "cts_post.tcl", T0, "# cts hook\n" + form + "\n")
+        assert KR.drop_fast_stamps(str(k), ["cts_post.tcl", "stage1_fast.on"]) == ["cts_post.tcl", "stage1_fast.on"], form
+    assert KR._glob_forms("/work/*") == [] and KR._glob_forms("/work/??") == []
+    assert KR._glob_forms("/work/stage1_fast.o[n]") == ["stage1_fast.o[n]", "stage1_fast.o[n"]
