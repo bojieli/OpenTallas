@@ -84410,3 +84410,6 @@ intel3: ot-disk-autoprune.service
   epyc14 | 978 / 1007 | 79 | 3.40 / 96 | ? / ? | -
   intel3 | 942 / 1007 | 0 | 4.64 / 112 | ? / ? | -
   intel2 | 789 / 1007 | 305 | 8.04 / 112 | ? / ? | -
+- OPS-LANE 23:04 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 23:04 PST epyc13 canary 256 MB dsync: 2.584123686 s
+- 2026-12-17 23:05 PST HOST-REPORT 2026-12-17 23:05 | tolera L9.73/112 units0 free306G | loved- L40.82/96 units13 free425G | outgoi L26.07/96 units18 free116G | renewe L3.84/96 units24 free1004G | civil- L37.32/96 units8 free52G | mighty L35.70/96 units14 free736G | exact- L3.59/96 units4 free80G | helped L4.38/112 units3 free0G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
