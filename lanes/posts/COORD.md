@@ -7948,3 +7948,4 @@
   keys=["sle_su_l0__cl086d85ba","sle_su_l0__cl7a55c676","slw_sc_v1__cl64543eaf__cl5e017c6f","slw_su_l0__cl1a1c1f8f","slw_su_l0__cl1e5219ea","slw_su_l0__cl76fb247e"]
   for k in keys:
 - 2026-12-18 10:56 PST FLEET ALERT epyc8 scratch2 free 119 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-18 11:00 PST FLEET epyc8 disk 11:00 PST: 99% used, 119 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
