@@ -720,3 +720,30 @@ The freeze case's 10 real markers are all two-net or short/non-net EOL candidate
 - Fixed in the overlay: a real copy of zz_c1o_succ_landing_1125.json with count_aligned.parts.sl_W2_stm.stages 5 -> 6. A structural diff shows exactly that 1 key; table sha 397a856a1758.
 - Bind attempt 2 is running: pre/elab FRESH (reused), r8 -> bind -> latcheck -> bpc.
 - The receipt adds the landing table to the overlay (both files must go into the plan PR).
+
+## 2026-12-18T17:05Z SIGN-QC-HEAD-R2 [-> COORD] w457/w517 waiver rows (dry run only); slw_stm_v1: plan-file fragmentation caught by the bind (changes only)
+
+**w457/w517 timing, measured on THIS repair.** Same paired-kit SDC as the 12-17 rows (sha 89f7010a240d... / 99e9c71e04d6...), same signoff.py command on epyc14:
+
+| unit | new db (pa1) | TT / FF / sdc-FF | control = counted db, same SDC | TT / FF / sdc-FF | delta |
+|---|---|---|---|---|---|
+| sle_cland_w457_e_s9 | dbc8f86a87b7 | 138.30 / 3.40 / -18.20 | 83ec8d8b6862 | 138.30 / 3.40 / -18.20 | 0.00 ps |
+| sle_cland_w517_n_s10_2 | fc082a9674e9 | 137.34 / 12.84 / -12.64 | 97b8d14d347f | 137.34 / 12.85 / -12.64 | 0.01 ps |
+
+- Both are internal hold 0, PG PASS.
+- Tool verdict NOT SIGNED on both, for exactly two reasons:
+  1. `drc: NOT RUN`: no route binding on a bare base dir. The final run will use OT_ROUTE_BIND_ITER0=1, as the so5-style runs did.
+  2. `sdc_provenance: post-route SDC, not golden`: that is the waiver row.
+- sdc_lint FAIL is advisory, the same as on the 12-17 paired runs.
+
+**Waiver writer:**
+- No dedicated guarded writer exists for SDC-PROVENANCE-WAIVER.tsv (no tool in tools/; the earlier rows went in as direct appends + coord-commit.sh, e.g. bb45d18b5f2 / 42b0dc803dd 12-17).
+- My writer (intel2 ~/sqh2/waiver_append.py: flock, .bak, refuses duplicates or non-64-hex shas, append-only, content-match) ran ONLY on a COPY (~/sqh2/waiver_dry/). The unified diff is exactly the 2 appended rows; the header and the other 15 rows are unchanged; .bak was made.
+- Evidence (committed e36c34775e4e): lanes/evidence/SIGN-QC-HEAD-R2/waiver_dry_diff_1218.txt and waiver_rows_1218.tsv (the row text).
+- **The live ledger is NOT written.** I wait for your glance, then run the same writer on the live file.
+
+**slw_stm_v1: the overlay landing-table edit was a SILENT NO-OP (fragmentation, caught).**
+- Bind attempt 2 failed with the same `stages 5 != 6`, because the bind reads the count-aligned table from the AS-BUILT (tree physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_sidecar_n46r4_final_preview.json, via asbuilt_c1p_1125.json clock_landing_table). It does not read plan_of_record/zz_c1o_succ_landing_1125.json, which I had edited.
+- The sidecar holds `sl_W2_stm: {relay, src sl_W2_fw, stages 5}`.
+- **Fix in progress:** a full private tree fork of the sealed r002t_1205 snapshot (ot-tree-fork, nlink-1 real copy, 62 GB on epyc14: tree_rx1_full). Then the 1-key edit goes into ITS sidecar, then `ot-build ... --tree tree_rx1_full --plan plan_rx1`.
+- The plan PR will carry the plan-type keys AND the sidecar key. The no-op plan_of_record copy stays in the overlay for the record, marked as not read.
