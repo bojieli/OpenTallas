@@ -62,9 +62,10 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import type_overlay as TO  # noqa: E402
+import pg_halo_default as PHD  # noqa: E402
 
-NS_MODULE = re.compile(r"^kv_cland_w[0-9]+_ns_")
-DEFAULT_HALO_UM = 1.296
+NS_MODULE = PHD.NS_MODULE        # one class and value with gen_phys.core_pg_halos (PG-EDGE-HALO-2 default)
+DEFAULT_HALO_UM = PHD.HALO_UM
 MIN_HALO_UM = 0.3                 # adv_pg_halo_applied.MIN_HALO_UM default (that one is env-overridable; these are not)
 MAX_HALO_UM = 8.64                # adv_pg_halo_applied.MAX_HALO_UM default (2 M5 pairs x 1 M7 stripe pitch)
 EPS = 1e-9
@@ -235,7 +236,7 @@ def uncovered_types(raw, tn):
             continue
         for hc in ns_cores(t):
             try:
-                h = _halo(hc)
+                h = PHD.effective_halo_um(hc) if PHD.defaulted(hc) else _halo(hc)    # PG-EDGE-HALO-2: keyless = defaulted
             except Refused:
                 h = 0.0
             if hc.get("module") in mods and h == 0:

@@ -7339,14 +7339,19 @@ def core_pg_grids(P, tn, macros, root=None, exclude=()):
     supply at this placement (core_pg_unreached; reported by core_pg_findings, never an error).  Explicit true raises
     on a view without a connect layer."""
     if not core_pg_on(P, tn):
+        for ln in _halo_default_census(P, tn, set(), {i: "core_pg_connect is false: no macro grid, the halo is inert"
+                                                      for i in core_pg_halo_defaults(P, tn)}):
+            print(ln, file=sys.stderr)
         return []
     import cores as C
     groups, skipped, published = {}, [], []
+    why = {}                       # placed inst -> reason it is in no macro grid (PG-EDGE-HALO-2 receipt)
     halo = core_pg_halos(P, tn)
     strict = _core_pg_strict(P, tn)
     for m in macros:
         inst, lef = m[0], m[2]
         if inst in exclude:
+            why[inst] = "PHY-domain macro: landed in the PHY region grid with -halo 0"
             continue
         try:
             path = C.resolve(lef, root)
@@ -7355,22 +7360,22 @@ def core_pg_grids(P, tn, macros, root=None, exclude=()):
             if strict:
                 raise
             skipped.append((inst, str(ex)))
+            why[inst] = f"skipped, no landable PG geometry: {str(ex)[:100]}"
             continue
         if mode[0] == "publish":
             published.append(inst)
+            why[inst] = "M7 publish path (PG-CORECONN-3): no macro grid"
             continue
         lo, hi = mode[1:]
         if not strict and hi in macro_obs_layers(path):
             pdn, ll = core_pg_tile_pdn(P.types[tn])
             if core_pg_unreached(pdn, [m], ll, root)[0]:
                 skipped.append((inst, f"{path}: {lo} PG pins buried under OBS on {hi}; no landing for core_pg_connect"))
+                why[inst] = f"skipped, {lo} PG pins buried under OBS on {hi}"
                 continue
         groups.setdefault(mode[1:] + (halo.get(inst, 0.0),), []).append(inst)
-    dset = set(core_pg_halo_defaults(P, tn))
-    dflt = [i for g in groups.values() for i in g if i in dset]
-    if dflt:
-        print(f"PG-EDGE-HALO-2 type {tn}: pg_halo_um defaulted to {KV_CLAND_NS_HALO_UM:g} um on {len(dflt)} kv_cland _ns core(s); "
-              "set pg_halo_um explicitly (0 = off) to override", file=sys.stderr)
+    for ln in _halo_default_census(P, tn, {i for g in groups.values() for i in g}, why):
+        print(ln, file=sys.stderr)
     t = [f"# PG-CORECONN-2 (default-on): macro {i} skipped, view has no landable PG geometry: {e[:200]}"
          for i, e in skipped]
     t += [f"# PG-CORECONN-3: macro {i} M7 PG straps published as tile VDD/VSS pins (pg_publish.tcl); die M8 lands them"
@@ -7399,30 +7404,47 @@ def _fmt_um(v):
 # were generated without it.  Measured on routed kv3_pv_v4 (and v6, v6n, v7, v3e): 4-24 M5 VSS/signal Shorts of 20-24 x 35-40 nm at
 # the cland _ns top face; the VSS shape is the tile M5 strap (0.12 um, pitch 4.32) that pdngen -halo 0 starts 96 nm above the macro
 # (strap [1712.724, 66.684, ..] over macro top 66.588), touching the signal wire to the face pin.  Pilot kv3_pv_v5 with halo 1.296:
-# strap shorts 13 -> 0, router DRC 57 -> 3.  So a kv_cland_w<W>_ns_* hard core whose row has NO pg_halo_um key gets KV_CLAND_NS_HALO_UM;
+# strap shorts 13 -> 0, router DRC 57 -> 3.  So a kv_cland_w<W>_ns_* hard core whose row has no (or null) pg_halo_um gets KV_CLAND_NS_HALO_UM;
 # any explicit value (an overlay's, or 0 = opt out) wins.  Other cores and modules are unchanged.
-KV_CLAND_NS_MODULE = re.compile(r"^kv_cland_w[0-9]+_ns_")
-KV_CLAND_NS_HALO_UM = 1.296
-
-
-def _halo_defaulted(c):
-    return "pg_halo_um" not in c and bool(KV_CLAND_NS_MODULE.match(str(c.get("module") or "")))
+import pg_halo_default as _PHD  # noqa: E402  (PG-EDGE-HALO-2: one class + value, shared with kv_cland_pghalo_overlay)
+KV_CLAND_NS_MODULE = _PHD.NS_MODULE
+KV_CLAND_NS_HALO_UM = _PHD.HALO_UM
+_halo_defaulted = _PHD.defaulted
 
 
 def core_pg_halos(P, tn):
-    """{placed macro inst (physical_inst or inst): pg_halo_um} of the type's hard_cores with pg_halo_um > 0, plus the
-    PG-EDGE-HALO-2 default (KV_CLAND_NS_HALO_UM) for kv_cland _ns cores that carry no pg_halo_um key."""
+    """{placed macro inst (physical_inst or inst): pg_halo_um} of the type's hard_cores with a halo > 0, the PG-EDGE-HALO-2
+    default (kv_cland _ns cores with no / null pg_halo_um) included."""
     out = {}
     for c in P.types[tn].get("hard_cores", []):
-        h = KV_CLAND_NS_HALO_UM if _halo_defaulted(c) else float(c.get("pg_halo_um") or 0.0)
+        h = _PHD.effective_halo_um(c)
         if h > 0:
             out[c.get("physical_inst") or c["inst"]] = h
     return out
 
 
 def core_pg_halo_defaults(P, tn):
-    """[placed inst] whose halo comes from the PG-EDGE-HALO-2 default (for the pdn.tcl comment and the log line)"""
+    """[placed inst] whose halo comes from the PG-EDGE-HALO-2 default"""
     return [c.get("physical_inst") or c["inst"] for c in P.types[tn].get("hard_cores", []) if _halo_defaulted(c)]
+
+
+def _halo_default_census(P, tn, landed, reasons):
+    """PG-EDGE-HALO-2 receipt lines (stderr; pdn.tcl stays byte-identical to the overlay kit).  Denominator = every core that
+    takes the default plus every contents[] row placing an _ns master (which no pg_halo_um reaches); each one that did not land in
+    a halo grid is named with its reason."""
+    dset = core_pg_halo_defaults(P, tn)
+    rows = [(c.get("inst"), "contents[] row places an _ns master: pg_halo_um is a hard_cores[] key, the default does not reach it")
+            for c in P.types[tn].get("contents", []) or []
+            if isinstance(c, dict) and c.get("lef")
+            and any(KV_CLAND_NS_MODULE.match(str(c.get(k) or "")) for k in ("physical_master", "module"))]
+    if not dset and not rows:
+        return []
+    miss = [(i, reasons.get(i, "not among the type's placed macros")) for i in dset if i not in landed] + rows
+    n = len(dset) + len(rows)
+    out = [f"PG-EDGE-HALO-2 type {tn}: pg_halo_um defaulted to {KV_CLAND_NS_HALO_UM:g} um: {n - len(miss)} of {n} kv_cland _ns "
+           "core(s) landed in a halo grid; set pg_halo_um explicitly (0 = off) to override"]
+    out += [f"PG-EDGE-HALO-2 type {tn}: NOT LANDED {i}: {why}" for i, why in miss]
+    return out
 
 
 def core_pg_unconnected(pdn, macros, root=None, exclude=(), strict=True, published=()):

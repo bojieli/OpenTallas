@@ -141,6 +141,7 @@ def plan(tmp_path):
 @pytest.fixture
 def sib_plan(plan, tmp_path):
     plan["partition_types"]["sink"]["hard_cores"] = _seat([SIB], tmp_path)
+    plan["partition_types"]["sink"]["hard_cores"][0]["pg_halo_um"] = 0     # explicit off: a keyless sibling takes the PG-EDGE-HALO-2 default
     return plan
 
 
@@ -350,6 +351,8 @@ def test_list_marks_cores_without_a_halo_grid(tmp_path):
 
 # ---------------------------------------------------------------- sibling types (one overlay per type)
 def test_sibling_type_with_the_same_module_is_listed_uncovered(sib_plan, tmp_path):
+    for hc in sib_plan["partition_types"]["mid"]["hard_cores"]:
+        hc["pg_halo_um"] = 0                     # explicit off on both types: nothing is covered by the PG-EDGE-HALO-2 default
     assert KO.uncovered_types(sib_plan, "mid") == {"sink": [(NS[0], W259)]}
     assert KO.uncovered_types(sib_plan, "sink") == {"mid": [(i, W259) for i in NS[:4]]}
     ov, _ = KO.make_overlay(sib_plan, "mid")
@@ -581,7 +584,7 @@ def test_default_halo_on_ns_cores_without_overlay(plan, capsys):
     assert GP.core_pg_halos(P, "mid") == {"u_bound.u_cland_" + i[3:]: 1.296 for i in NS}     # EW and JOIN stay out
     txt = "\n".join(GP.core_pg_grids(P, "mid", GP.type_macros(P, "mid")))
     assert [ln for ln in txt.splitlines() if ln.startswith("define_pdn_grid") and "core_pg_M5_h1296" in ln and "-halo {1.296}" in ln]
-    assert "PG-EDGE-HALO-2 type mid: pg_halo_um defaulted to 1.296 um on 5 kv_cland _ns core(s)" in capsys.readouterr().err
+    assert "PG-EDGE-HALO-2 type mid: pg_halo_um defaulted to 1.296 um: 5 of 5 kv_cland _ns core(s) landed in a halo grid" in capsys.readouterr().err
 
 
 def test_explicit_halo_value_wins_over_default(plan, capsys):
@@ -594,10 +597,135 @@ def test_explicit_halo_value_wins_over_default(plan, capsys):
     assert _pi(ns[0]) not in got and got[_pi(ns[1])] == 2.16
     assert sorted(got.values()) == [1.296, 1.296, 1.296, 2.16]
     GP.core_pg_grids(S.Plan(plan), "mid", GP.type_macros(S.Plan(plan), "mid"))
-    assert "defaulted to 1.296 um on 3 kv_cland _ns core(s)" in capsys.readouterr().err
+    assert "defaulted to 1.296 um: 3 of 3 kv_cland _ns core(s) landed" in capsys.readouterr().err
 
 
 def test_default_never_touches_other_modules(plan):
     for hc in plan["partition_types"]["mid"]["hard_cores"]:
         if not KO.NS_MODULE.match(hc["module"]):
             assert _pi(hc) not in _halos(plan)
+
+
+def test_keyless_sibling_is_covered_by_the_default(plan):
+    """overlay `uncovered_types` and the HALO-DROPPED advisory read the default too: a keyless sibling is not uncovered"""
+    plan["partition_types"]["sink"]["hard_cores"] = _seat([SIB], Path(plan["partition_types"]["mid"]["hard_cores"][0]["lef"]).parents[2])
+    assert KO.uncovered_types(plan, "mid") == {}
+    ov, _ = KO.make_overlay(plan, "mid")
+    assert ADV.findings(TO.apply_overlay(plan, ov)) == []
+
+
+# ------------------------------------------- PG-EDGE-HALO-2: receipt denominator, null, module key, kit level
+def test_null_halo_is_absent_like_the_overlay_tool(plan):
+    """pg_halo_um: null = absent in kv_cland_pghalo_overlay._halo, so it takes the default; 0 stays an explicit off"""
+    ns = [hc for hc in plan["partition_types"]["mid"]["hard_cores"] if KO.NS_MODULE.match(hc["module"])]
+    for hc in ns:
+        hc["pg_halo_um"] = None
+    assert len(_halos(plan)) == 5
+    assert KO._halo(ns[0]) == 0.0
+    ns[0]["pg_halo_um"] = 0
+    assert _pi(ns[0]) not in _halos(plan)
+
+
+def test_default_keys_on_module_not_physical_master(plan):
+    for hc in plan["partition_types"]["mid"]["hard_cores"]:
+        if hc["inst"] == NS[0]:
+            hc["physical_master"], hc["module"] = "other_master", "ot_something_else"
+        if hc["inst"] == JOIN:
+            hc["physical_master"] = W259          # an ns physical_master on a non-ns module: not matched
+    got = _halos(plan)
+    assert "u_bound.u_cland_" + NS[0][3:] not in got and "u_bound.u_pv_u_g0_j" not in got and len(got) == 4
+
+
+def _census(plan, tn="mid", landed=(), why=None):
+    import gen_phys as GP
+    import schema as S
+    return GP._halo_default_census(S.Plan(plan), tn, set(landed), why or {})
+
+
+def test_census_names_every_defaulted_core_that_did_not_land(plan, capsys):
+    """the receipt denominator is every defaulted core plus every _ns contents[] row: a silently inert default must show"""
+    import gen_phys as GP
+    import schema as S
+    plan["partition_types"]["mid"]["contents"] = [{"inst": "cx", "module": W259, "lef": "x.lef"},
+                                                  {"inst": "cy", "physical_master": W259, "lef": "y.lef"},
+                                                  {"inst": "cn", "module": W259}]          # no lef: not placed, not counted
+    lines = _census(plan)
+    assert lines[0].startswith("PG-EDGE-HALO-2 type mid: pg_halo_um defaulted to 1.296 um: 0 of 7 kv_cland _ns core(s) landed")
+    assert len([ln for ln in lines if "NOT LANDED" in ln]) == 7
+    assert any("NOT LANDED cx: contents[] row" in ln for ln in lines) and not any("NOT LANDED cn" in ln for ln in lines)
+    del plan["partition_types"]["mid"]["contents"]
+    lines = _census(plan)
+    assert lines[0].startswith("PG-EDGE-HALO-2 type mid: pg_halo_um defaulted to 1.296 um: 0 of 5 ")
+    # core_pg_connect false: the early return still logs, with the reason
+    plan["partition_types"]["mid"]["core_pg_connect"] = False
+    assert GP.core_pg_grids(S.Plan(plan), "mid", GP.type_macros(S.Plan(plan), "mid")) == []
+    err = capsys.readouterr().err
+    assert "0 of 5 kv_cland _ns core(s) landed" in err and err.count("core_pg_connect is false") == 5
+    # a PHY-domain macro (exclude) is named with its reason
+    plan["partition_types"]["mid"]["core_pg_connect"] = True
+    P = S.Plan(plan)
+    pi = "u_bound.u_cland_" + NS[0][3:]
+    GP.core_pg_grids(P, "mid", GP.type_macros(P, "mid"), exclude=(pi,))
+    err = capsys.readouterr().err
+    assert "4 of 5 kv_cland _ns core(s) landed" in err and f"NOT LANDED {pi}: PHY-domain macro" in err
+
+
+def test_census_is_silent_without_ns_cores(plan, capsys):
+    import gen_phys as GP
+    import schema as S
+    plan["partition_types"]["mid"]["hard_cores"] = [hc for hc in plan["partition_types"]["mid"]["hard_cores"]
+                                                    if not KO.NS_MODULE.match(hc["module"])]
+    P = S.Plan(plan)
+    GP.core_pg_grids(P, "mid", GP.type_macros(P, "mid"))
+    assert "PG-EDGE-HALO-2" not in capsys.readouterr().err
+
+
+def _kit_pdn(plan, out, **kw):
+    import gen_phys as GP
+    GP.write_phys(copy.deepcopy(plan), out, trial=True, skip_ir=True, types=["mid"], **kw)
+    return (out / "mid" / "pdn.tcl").read_bytes().replace(str(out).encode(), b"<OUT>")
+
+
+def test_kit_level_keyless_pdn_equals_overlay_kit_pdn(plan, tmp_path):
+    """the default is locked at kit level: a keyless plan's pdn.tcl is byte-identical to the one built from the overlay"""
+    for hc in plan["partition_types"]["mid"]["hard_cores"]:
+        lib = tmp_path / f"{hc['module']}_tt.lib"
+        txt = "library(x) {\n cell(%s) { area : 200; }\n}\n" % hc["module"]
+        lib.write_text(txt)
+        (tmp_path / f"{hc['module']}_ff.lib").write_text(txt)
+        hc["lib"] = str(lib)
+    ov, _ = KO.make_overlay(plan, "mid")
+    ovp = tmp_path / "ov.json"
+    ovp.write_text(json.dumps(ov))
+    keyless = _kit_pdn(plan, tmp_path / "a")
+    overlaid = _kit_pdn(plan, tmp_path / "b", type_overlay=str(ovp))
+    assert keyless == overlaid
+    assert b"-halo {1.296}" in keyless
+    off = copy.deepcopy(plan)
+    for hc in off["partition_types"]["mid"]["hard_cores"]:
+        hc["pg_halo_um"] = 0
+    legacy = _kit_pdn(off, tmp_path / "c")                    # explicit 0 = the legacy -halo {0} kit
+    assert legacy != keyless and b"-halo {1.296}" not in legacy
+
+
+def test_shared_class_and_value_exist_once():
+    import gen_phys as GP
+    import pg_halo_default as PHD
+    assert KO.NS_MODULE is PHD.NS_MODULE and GP.KV_CLAND_NS_MODULE is PHD.NS_MODULE
+    assert KO.DEFAULT_HALO_UM == GP.KV_CLAND_NS_HALO_UM == PHD.HALO_UM == 1.296
+    import inspect                      # re.compile caches equal patterns, so identity alone cannot see a copied regex
+    for mod in (KO, GP):
+        assert 're.compile(r"^kv_cland' not in inspect.getsource(mod)
+
+
+def test_adv_pg_edge_pin_skips_defaulted_cores(plan, monkeypatch):
+    """ADV-PG-EDGE-PIN reads the raw pg_halo_um: a core that takes the default is haloed and must not be checked as 'no halo'"""
+    import adv_geom_static as AG
+    seen = []
+    monkeypatch.setattr(AG, "pg_edge_pins", lambda hc, pdir: (seen.append(hc["inst"]), (0, []))[1])
+    AG._pg_edge_pin(plan, None)
+    assert NS[0] not in seen and EW in seen and JOIN in seen
+    seen.clear()
+    next(hc for hc in plan["partition_types"]["mid"]["hard_cores"] if hc["inst"] == NS[0])["pg_halo_um"] = 0
+    AG._pg_edge_pin(plan, None)
+    assert NS[0] in seen
