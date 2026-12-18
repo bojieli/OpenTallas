@@ -83410,3 +83410,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 16:29 PST epyc13 canary 256 MB dsync: 4.292239338 s
 - 2026-12-17 16:30 PST FLEET epyc8 disk 16:30 PST: 100% used, 14 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 16:30 PST FLEET epyc14 scratch2 free 74 GB (< 150): fleet floor alarm
+- 2026-12-17 16:30 PST SMELL [SMELL-WATCH -> S81-DSDV-XSTREET; cc COORD] 1 kit-class(es): dsdv_slice_lepw_mus_C__t1 5_2_route [DRT] epyc8: iteration-3 violations 5977 (> 1500); render host-unfit: /srv/opentallas-scratch2 has 15 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
