@@ -7339,9 +7339,6 @@ def core_pg_grids(P, tn, macros, root=None, exclude=()):
     supply at this placement (core_pg_unreached; reported by core_pg_findings, never an error).  Explicit true raises
     on a view without a connect layer."""
     if not core_pg_on(P, tn):
-        for ln in _halo_default_census(P, tn, set(), {i: "core_pg_connect is false: no macro grid, the halo is inert"
-                                                      for i in core_pg_halo_defaults(P, tn)}):
-            print(ln, file=sys.stderr)
         return []
     import cores as C
     groups, skipped, published = {}, [], []
@@ -9703,6 +9700,10 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         cg = core_pg_grids(P, tn, macros, root)
         if cg:
             pdn += "\n".join(cg) + "\n"
+    if not core_pg_on(P, tn):      # PG-EDGE-HALO-2 receipt: core_pg_grids is not called, so the inert default is reported here
+        for ln in _halo_default_census(P, tn, set(), {i: "core_pg_connect is false: no macro grid, the halo is inert"
+                                                      for i in core_pg_halo_defaults(P, tn)}):
+            print(ln, file=sys.stderr)
     pg_pub = core_pg_published(P, tn, macros, root, exclude={i for d in phy_doms for i in d[4]})
     if pg_die_phase_on():
         pdn = pdn_die_phase(pdn, kit_core_area(t))

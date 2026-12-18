@@ -656,13 +656,8 @@ def test_census_names_every_defaulted_core_that_did_not_land(plan, capsys):
     del plan["partition_types"]["mid"]["contents"]
     lines = _census(plan)
     assert lines[0].startswith("PG-EDGE-HALO-2 type mid: pg_halo_um defaulted to 1.296 um: 0 of 5 ")
-    # core_pg_connect false: the early return still logs, with the reason
-    plan["partition_types"]["mid"]["core_pg_connect"] = False
-    assert GP.core_pg_grids(S.Plan(plan), "mid", GP.type_macros(S.Plan(plan), "mid")) == []
-    err = capsys.readouterr().err
-    assert "0 of 5 kv_cland _ns core(s) landed" in err and err.count("core_pg_connect is false") == 5
+    plan["partition_types"]["mid"].pop("core_pg_connect", None)
     # a PHY-domain macro (exclude) is named with its reason
-    plan["partition_types"]["mid"]["core_pg_connect"] = True
     P = S.Plan(plan)
     pi = "u_bound.u_cland_" + NS[0][3:]
     GP.core_pg_grids(P, "mid", GP.type_macros(P, "mid"), exclude=(pi,))
@@ -729,3 +724,43 @@ def test_adv_pg_edge_pin_skips_defaulted_cores(plan, monkeypatch):
     next(hc for hc in plan["partition_types"]["mid"]["hard_cores"] if hc["inst"] == NS[0])["pg_halo_um"] = 0
     AG._pg_edge_pin(plan, None)
     assert NS[0] in seen
+
+
+def test_receipt_core_pg_connect_false_prints_through_write_phys(plan, tmp_path, capsys):
+    """write_type_kit never calls core_pg_grids when core_pg_connect is false: the receipt must come from the kit path"""
+    plan["partition_types"]["mid"]["core_pg_connect"] = False
+    for hc in plan["partition_types"]["mid"]["hard_cores"]:
+        lib = tmp_path / f"{hc['module']}_tt.lib"
+        txt = "library(x) {\n cell(%s) { area : 200; }\n}\n" % hc["module"]
+        lib.write_text(txt)
+        (tmp_path / f"{hc['module']}_ff.lib").write_text(txt)
+        hc["lib"] = str(lib)
+    _kit_pdn(plan, tmp_path / "k")
+    err = capsys.readouterr().err
+    assert "PG-EDGE-HALO-2 type mid: pg_halo_um defaulted to 1.296 um: 0 of 5 kv_cland _ns core(s) landed" in err
+    assert err.count("core_pg_connect is false: no macro grid") == 5
+
+
+def test_receipt_names_the_m7_publish_core(tmp_path, capsys):
+    import gen_phys as GP
+    import schema as S
+    raw = json.loads((HERE / "examples/tiny_plan.json").read_text())
+    raw["partition_types"]["mid"]["hard_cores"] = _seat(CORES, tmp_path, layer={"kv_cland_w909_ns_e56d0": "M7"})
+    P = S.Plan(raw)
+    GP.core_pg_grids(P, "mid", GP.type_macros(P, "mid"))
+    err = capsys.readouterr().err
+    pi = "u_bound.u_cland_" + NS[4][3:]
+    assert "4 of 5 kv_cland _ns core(s) landed" in err and f"NOT LANDED {pi}: M7 publish path (PG-CORECONN-3)" in err
+
+
+def test_halo_dropped_counts_a_defaulted_core_as_haloed(plan, tmp_path):
+    """HALO-DROPPED needs a haloed sibling: the only haloed row is a keyless (defaulted) ns core, the other type's core has
+    an explicit 0.  Without the default in the `haloed` map the advisory would stay silent."""
+    plan["partition_types"]["sink"]["hard_cores"] = _seat([SIB], tmp_path)
+    plan["partition_types"]["sink"]["hard_cores"][0]["pg_halo_um"] = 0
+    for hc in plan["partition_types"]["mid"]["hard_cores"]:
+        if KO.NS_MODULE.match(hc["module"]):
+            hc["pg_halo_um"] = 0
+    next(hc for hc in plan["partition_types"]["mid"]["hard_cores"] if hc["inst"] == NS[0]).pop("pg_halo_um")
+    adv = [ln for ln in ADV.findings(plan) if " HALO-DROPPED " in ln]
+    assert len(adv) == 2 and any(" sink" in ln for ln in adv)       # sink's core and mid's explicit-0 siblings share the module
