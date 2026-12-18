@@ -91,3 +91,18 @@ def test_grant_lines_with_lists_m10_m11_and_case(tmp_path):
     assert S.route_layer_check(k, scan)["verdict"] == "FAIL"
     k = kit(tmp_path, "export MAX_ROUTING_LAYER = M8\nexport OT_GRANTED_LAYERS = M9\n")
     assert S.route_layer_check(k, dict(scan, pin_layers=["M9", "M10"]))["verdict"] == "PASS" and "grant_used" not in S.route_layer_check(k, dict(scan, pin_layers=["M9", "M10"]))
+
+
+def test_grant_at_or_below_the_kit_ceiling_is_not_a_used_grant(tmp_path):             # reviewer gap: the `> top` condition
+    k = kit(tmp_path, "export MAX_ROUTING_LAYER = M9\nexport OT_GRANTED_LAYERS = M8 M9\n")
+    c = S.route_layer_check(k, SCAN9)
+    assert c["verdict"] == "PASS" and "grant_used" not in c
+    rec = S.route_layer_guard(_rec(k))                                                 # no reservation evidence, but the wires are inside the ceiling
+    assert rec["verdict"] == "SIGNED" and not rec["reasons"]
+
+
+def test_guard_sets_the_route_layer_check_to_fail_with_the_reason(tmp_path):          # reviewer gap: checks.route_layer.verdict after the guard
+    k = kit(tmp_path, "export MAX_ROUTING_LAYER = M8\nexport OT_GRANTED_LAYERS = M9\n")
+    rec = S.route_layer_guard(_rec(k))
+    assert rec["checks"]["route_layer"]["verdict"] == "FAIL" and rec["checks"]["route_layer"]["reason"].startswith("GRANT-UNVERIFIED")
+    assert rec["reasons"] == [("route_layer: FAIL " + rec["checks"]["route_layer"]["reason"])[:420]]
