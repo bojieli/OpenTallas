@@ -83665,3 +83665,4 @@ PR #311 "auto_export: the host scan does not export a second database of an alre
 Head reviewed: 260a33b8b83c11c2812e9d5a73417969afb4ecdf (tools/autopilot/auto_export.py +25, test_auto_export_counted_name.py +65)
 Method: read-only; path-limited git archive of the head (tools/autopilot, tools/die_plan, tools/fleet for imports) in a per-task temp dir, deleted at the end. No hub, ledger or INDEX touched; real drain never run.
 - OPS-LANE 13:49 PST trend: epyc10 scratch2 164156 MB (floor 50 GB), epyc14 scratch2 2485863 MB (floor 150 GB).
+- 2026-12-18 13:50 PST FLEET epyc8 disk 13:50 PST: 99% used, 77 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
