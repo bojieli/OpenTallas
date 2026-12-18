@@ -98,3 +98,26 @@ F4 (note): the cross-host refresh is check-then-write (owner_is_me, then mv) and
 F5 (note): the 600 s expiry of a .takeover lock compares the remote mtime with the local clock (skew applies).
 
 Required before approve: F1 and F2(a,b) with tests; test pins for M22, M23, M25, M27 (an assertion that the owner epoch advances between rungs and during an admission wait, and that a crashed takeover lock is cleared after 600 s).
+
+---
+# DELTA 4 on head 8cf4ac5ec773fbeb79b2af83b6d3adbb704f3072 (gh-verified full sha; previous 7b657302)
+
+VERDICT on 8cf4ac5: APPROVE with non-blocking test follow-ups (the F1/F2/F3 defects are fixed and verified; the remaining survivors are test pins, not behaviour bugs I could demonstrate).
+
+Verified on stubbed runs (tmp HOME, fake ssh, no hub, no real ledger): 43 tests pass (32 s); shellcheck 5 warnings, no errors.
+F1 ownerless claim: the CAS accepts an empty owner only when the expected owner is the "? ? <mtime>" placeholder. Stubbed driver runs, ownerless claim dir by age: 1 s old -> waits; 1 h -> waits; 7.8 h (< TTL 28800) -> waits; 8.05 h (> TTL) -> taken over, 1 row; with CLAIM_TTL_S=0 a 1 s old one is taken (config, as expected). So a taker cannot steal a claim in the mkdir->owner-write window: the dir mtime is fresh there and a claim is only taken after TTL; a driver that dies in that window blocks that unit up to 8 h (no pid is known): bounded, acceptable, note it in the header.
+F2 row() flock: `( flock 9; printf >> R ) 9>>R.lock`. A holder that is alive blocks row() (it has no -w timeout: a hung sweep_clear would stall every driver append, rc 124 in my test); once the holder is killed (exact pid) the next row() proceeds at once: the kernel releases flock on process death. A leftover empty R.lock file with no holder never blocks (verified). Caveat for any test harness: killing only `flock` and not its child leaves the child holding the inherited fd, and the lock stays held.
+sweep_clear vs row() race: the real row() extracted from driver.sh against the real sweep_clear.sh, 200 rounds, each: 25 appended rows in one process while a second process alternately appends and clears a GIVEN-UP row 15 times: 0 rounds with a lost row, 3000 clears succeeded.
+sweep_clear whitelist: statuses OK, FAILED-rc1, ok, final and empty all exit 2 and write nothing; SHA-MISMATCH is cleared and other rows kept. Backup name <ns>-<pid>, mktemp tmp.
+F3: ME_HOST = ${SWEEP_HOST_ID:-<hostname -s>-<machine-id first 8>} (here ubuntu-6176db94): no longer the bare generic name.
+Tally: unchanged; no new status values in this round.
+
+Mutants: 37 (my 28 + 9 new): 31 killed, 6 survived.
+ - M22, M23, M27, M29 (ownerless CAS placeholder), M30 (row flock), M31 (whitelist), M33 (ns backup name) now killed. M25 killed with a proper mutant (-gt 99999999999; my first one, 99999999, was equivalent because the test uses mtime 1000).
+ - SURVIVED M28: `trap 'exit 143' TERM INT` removed (exit status only).
+ - SURVIVED M32: sweep_clear without `flock 9` (the lock line removed): 43 pass, so the sweep_clear side of the lock is not pinned (the 200x race above is not a test).
+ - SURVIVED M34: the sweep_clear content-count check removed.
+ - SURVIVED M35: the machine-id part of the host id removed.
+ - SURVIVED M36: mktemp replaced by the fixed name R.tmp-clear.
+ - SURVIVED M37: sweep_clear matching on unit+status only (the sha condition removed from the filter, so it would delete the rows of OTHER shas of the same unit): 43 pass. This is the exact-row-match property the owner asked for and it is unpinned; add a test with two shas of one unit.
+Requested (non-blocking, one small PR before the sweep owner deploys): tests for M37 (other sha of the same unit untouched), M32 (a concurrent row() cannot be lost: run my race loop at 20 rounds), M35, M34/M36; add -w to row()'s flock (e.g. flock -w 60, log and retry) so a hung clear cannot freeze every driver.
