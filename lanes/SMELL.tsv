@@ -7805,3 +7805,6 @@ t	kit	die	type	stage	trigger	value	render	owner
 1797624005	/srv/opentallas-scratch2/claude/KV-PV-STRAP/drcmeas13/kv3_pv_v12	?	kv3_pv_v12	drc_after	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	KV-PV-STRAP
 1797624005	/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/iq_t1_m11/gen/dsdv_slice_iq_C__t1	?	dsdv_slice_iq_C__t1	4_1_cts	CTS	CTS stage 2.1 h (> 2 h)	epyc9:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/iq_t1_m11/gen/dsdv_slice_iq_C__t1/smell_review/4_1_cts-1218-1200PST (rendering)	S81-OVFSTOP-10
 1797624005	/srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/hd_lep0N_s2/kit	HEAD	kit	GRT	CHECKPOINT	GRT render rendering	intel2:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/hd_lep0N_s2/kit/vis_review/grt-1218-1200PST	SIGN-QC-HEAD-R2
+1797624904	/srv/opentallas-scratch2/claude/KV-PV-STRAP/t96/kv3_pv_v8	?	kv3_pv_v8	drc_t96	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	KV-PV-STRAP
+1797624904	/srv/opentallas-scratch2/claude/KV-PV-STRAP/t96/kv3_pv	?	kv3_pv	drc_t96	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	KV-PV-STRAP
+1797624904	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v6_p11/gen__s2r1/kv3_pv_v6	?	kv3_pv_v6	5_2_route	SILENT	log silent 1.0 h (> 1 h)	epyc7:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v6_p11/gen__s2r1/kv3_pv_v6/smell_review/5_2_route-1218-1215PST (rendering)	KV-PV-REBUILD
