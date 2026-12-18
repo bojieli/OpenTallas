@@ -1765,3 +1765,21 @@ My own pairs, checked (EXTRACTED):
   - H share: **MISS high**. It rose to 92%.
 - Labels: routing of a FAIL-geom placement, blanket abstracts, measurement only.
 - The 13,957 of t1_m9r is not the old epyc7 M9 10,881: the std-cell placement is re-built.
+
+### 12-18 t9 ABSTRACT-EXACT: views exported (epyc8 ae_t9/), arm NOT built (no admissible host)
+- **Inputs:** my sha-verified read-only copies of the counted signed ODBs (from intel3 FAM-RECORD-DRC; shas match STAGE1-TALLY). Base views = the LEFs the t9_m11 kit stages (shas match the kit).
+- **Tooling:** rt 827e8e7d5c2f abstract_exact.py (md5 80cb0eacbe74), image asap7lock-grtoff.
+- **The blanket rule fired on all five** (receipts EXTRACTED; OBS % before -> after):
+
+| core | M4 OBS | M5 OBS | real metal M4/M5 | new LEF sha |
+|---|---|---|---|---|
+| egn | 93.3 -> 11.9 | 93.3 -> 11.0 | 2.3 / 5.4 | ec9ded748360149c |
+| egg | 95.6 -> 14.2 | 95.6 -> 11.0 | 3.0 / 5.6 | 465077c08cec00f9 |
+| xrt1 | 100 -> 64.7 | 12.5 (unchanged) | 20.3 / 12.5 | aaece3e8b30176a7 |
+| eng_finish | 93.1 -> 47.3 | 93.1 -> 37.4 | 14.5 / 12.8 | 1c380c720c490bf5 |
+| norm_finish | 93.1 -> 22.8 | 93.1 -> 20.2 | 6.4 / 8.2 | 556d1a06e57bdcde |
+
+- **xrt1 receipt problem:** "detailed export PIN section != base (different ODB?)". This is the view-vintage confound. The kit stages view_eol_views_1130/xrt1_c1f0a4ab, and the counted ODB is 6a1fb6f8764a. Recorded as the tool's condition, not resolved. The 1129 xrt1 view (8c06d1f8) is pin_eol only, with no exact export.
+- **Arm not built:**
+  - Every allowed host is held or full: epyc8 DISK-SPACE hold (COORD 12-17 10:34 PST, 90 G free); intel3 57 G; epyc13 DISK-LATENCY hold; epyc9/epyc7 excluded.
+  - Before any build on epyc8 I will write `.no-ff-swap` (PREFLOOR warning: the patched ffexact daemon swaps FF libs in unsigned kits with an empty run/).

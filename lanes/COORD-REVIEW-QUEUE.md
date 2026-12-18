@@ -77381,3 +77381,70 @@ intel3: ot-disk-autoprune.service
   NO-PROGRESS intel2 gen 5_1_grt stage 27.8 h job 32.2 h: no new meaningful log line for 23.5 h; last: [INFO GRT-0102] Start extra iteration 21/30
   NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 27.2 h job 29.5 h: no new meaningful log line for 26.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc10 gen 4_1_cts stage 24.9 h job 25.0 h: no new meaningful log line for 13.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
+## 2026-12-18  t12 i3_pads RESULT ("ECO on 83da8c7d"): hold 8,904 → 1,461, but the loop RESTORED it on TT setup; DECISION NEEDED
+**Loop.** It finished on 12-17 at 15:32:41Z: exit 3, verdict FAILED. The clock, pads and setup steps were all RESTORED. No loop is running now. The epyc9 kit is freed, and epyc9 has 967 GB free.
+**i3_pads.** It padded 7,905 ends with 13,708 cells; 126 ends could not be padded.
+| measure | so0 | after i3_pads |
+|---|---|---|
+| FF hold, worst internal | -128.85 ps | -61.99 ps |
+| FF hold violators, all | 8,904 | **1,461** |
+| internal hold ends | 7,905 | 464 |
+| flop→flop | 7,232 | 436 (worst -61.99) |
+| macro→flop | 508 | 27 (worst -29.66) |
+| flop→macro | 167 | 1 |
+| IO flop→port | 996 | 996 (vclk output-hold boundary; pads cannot touch it) |
+| TT setup, worst | -186.15 ps | **-201.03 ps** |
+| TT setup ends below -42 ps | 74 | 70 |
+**New problem: 87 clock/reset PAD HITS on M8/M9** in the padded db. They fail the sign-off's short scan and its M9 reservation check.
+**Why RESTORED.** The loop's keep rule scores each step on TT setup margin (WNS + 42). That went from -144.15 to -159.03, so the step was rejected even though it removed 94% of the internal hold ends and the whole macro hold tail. --accept-sum-better covers only "more failing ends", not "worse setup margin", so it does not apply as written.
+**CT1.** Not launched. It would now target only 27 macro→flop violators, so it is worth even less.
+**FOR COORD, decision:**
+- **(a) Keep the i3_pads db.** Then, before it can count, three things are owed:
+  - fix the about 70 TT setup ends (80 of the original 83 were the u_vs/x_qd macro input bus);
+  - clear the 87 clock/reset pad hits;
+  - decide the IO-hold policy (996 ends on the vclk output contract, from the earlier 25 vs 12.5 ps uncertainty question).
+- **(b) Discard i3_pads** and choose another hold lever.
+Either way nothing transfers to the counted e8f56012 without reapplying the edits or re-measuring there (ruling 2). Nothing is launched while you decide.
+## 2026-12-18  t15 (a8) RESULT (M8-only reroute): pads 394/23 → 5/0, clean on everything EXCEPT 3 NEW real DRC candidates; STOPPED before (a2)/(i)
+**Run.** Unit oth-ubuntu-1125894-1797488710 on epyc7, exit 0 at 08:30Z. The output db is sha 60276a3eae2e738c, and the input copy is still 82730a19. Its checks ran on epyc13 with image 0ccf and the frozen STA script (0d00135d).
+| check | result |
+|---|---|
+| router | DRT 0 (final iteration 0 violations), opens 0, kept_lost 0, kept_changed 0, frozen nets changed 0 |
+| pads (pg_pads 93,342 / tap_pads 93 / shapes 45,382) | pg 394 → **5**, tap 23 → **0**. The 5 residuals are exactly the 5 frozen clock nets |
+| M9 | NONE (M9 and V8 absent; 0 of 408 nets on M9) |
+| shorts / macro overlaps | 0 / 0 |
+| wire fingerprints | exactly 403 nets changed, all on the list; OTHER nets changed 0 |
+| netlist | write_verilog byte-identical to counted (b1addf34fedebdfc) |
+| STA, counted_f vs a8 | identical to 0.1 ps at TT and FF (TT setup +19.1, hold -193.9; FF setup -2.0, hold -201.1; violator counts unchanged) |
+| skew | clk 420.0/-441.3 (TT) and 317.9/-340.2 (FF), unchanged; the 296 sinks under the 5 clock nets moved 0.00 ps |
+| drc_truth (same tool df4946754fa0 and geo ddc6459f) | markers 691 → 711, class_a 576 → 588, **REAL 14 → 17** |
+**drc_truth detail.**
+- All 14 counted candidates are unchanged.
+- **3 NEW** real candidates, each a Corner Spacing violation on a REROUTED net:
+| layer | box | nets | dx / dy |
+|---|---|---|---|
+| M3 | [447858,393977,447876,393988] | net55378 / net56159 | 18 / 11 |
+| M4 | [330725,206772,330760,206796] | u_cland_leafdn_i0/net59123 / dch[3].u_dsel/_411_ | 35 / 24 |
+| M4 | [335114,213588,335137,213612] | dch[3].u_dsel/_234_ / u_ist_leafup_o0_1/net51197 | 23 / 24 |
+- The detail router reports 0 violations, but drc_truth's independent geometry check finds these corner-to-corner spacings on the newly routed M3/M4 segments (interpretation).
+**GATE.** (a8) FAILS the provisional "no NEW real DRC candidate" gate and passes every other check. Per the stop rule, neither (a2) nor (i) was launched.
+**FOR COORD, decision:**
+- **(A) Lane recommendation.** A short ECO on a COPY of the (a8) output: rip and reroute only net55378, net59123 and net51197 (plus partner nets if needed), with the same eco_pad.tcl, M2-M8, then re-run drc_truth, pads, fingerprint and STA. It is cheap, and if it is clean the (a8) result becomes gate-clean.
+- **(B)** Accept the 3 Corner Spacing candidates as marks.
+- **(C)** Run (a2) now as a measurement in parallel. It is independent of this result: it uses a pristine copy and only the 5 clock nets.
+Recommendation: (A) + (C) in parallel, then (i) = the clock nets applied on the (A) output once both pass. Hosts: epyc13 per ot-run --check, or epyc8; never epyc7 or epyc9.
+### 12-18 t9 ABSTRACT-EXACT: views exported (epyc8 ae_t9/), arm NOT built (no admissible host)
+- **Inputs:** my sha-verified read-only copies of the counted signed ODBs (from intel3 FAM-RECORD-DRC; shas match STAGE1-TALLY). Base views = the LEFs the t9_m11 kit stages (shas match the kit).
+- **Tooling:** rt 827e8e7d5c2f abstract_exact.py (md5 80cb0eacbe74), image asap7lock-grtoff.
+- **The blanket rule fired on all five** (receipts EXTRACTED; OBS % before -> after):
+| core | M4 OBS | M5 OBS | real metal M4/M5 | new LEF sha |
+|---|---|---|---|---|
+| egn | 93.3 -> 11.9 | 93.3 -> 11.0 | 2.3 / 5.4 | ec9ded748360149c |
+| egg | 95.6 -> 14.2 | 95.6 -> 11.0 | 3.0 / 5.6 | 465077c08cec00f9 |
+| xrt1 | 100 -> 64.7 | 12.5 (unchanged) | 20.3 / 12.5 | aaece3e8b30176a7 |
+| eng_finish | 93.1 -> 47.3 | 93.1 -> 37.4 | 14.5 / 12.8 | 1c380c720c490bf5 |
+| norm_finish | 93.1 -> 22.8 | 93.1 -> 20.2 | 6.4 / 8.2 | 556d1a06e57bdcde |
+- **xrt1 receipt problem:** "detailed export PIN section != base (different ODB?)". This is the view-vintage confound. The kit stages view_eol_views_1130/xrt1_c1f0a4ab, and the counted ODB is 6a1fb6f8764a. Recorded as the tool's condition, not resolved. The 1129 xrt1 view (8c06d1f8) is pin_eol only, with no exact export.
+- **Arm not built:**
+  - Every allowed host is held or full: epyc8 DISK-SPACE hold (COORD 12-17 10:34 PST, 90 G free); intel3 57 G; epyc13 DISK-LATENCY hold; epyc9/epyc7 excluded.
+  - Before any build on epyc8 I will write `.no-ff-swap` (PREFLOOR warning: the patched ffexact daemon swaps FF libs in unsigned kits with an empty run/).
