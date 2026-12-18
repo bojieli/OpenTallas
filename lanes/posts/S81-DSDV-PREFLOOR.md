@@ -832,3 +832,25 @@ NOT running, NOT exported (host:path under /srv/opentallas-scratch2/claude/S81-D
 Other directories under this lane root (nativeRF*, parallelLeaf*, xrLift*, *_c3x, spread1217_*, inputRows1217_*,
 alignEast*, checkEight*, resetRows*, southFan*, waveRF*, liftRF*, checkCap*, splitMarker*, westTurn*, c3x_t1) are NOT this
 lane's arms (c3x_t1 is S81-OVFSTOP-10's since 12-17).
+
+
+## 2026-12-18 18:30 UTC [DSDV-PREFLOOR] RULE 16 exports to AGIdock (COORD 12-18) -- pushed and sha256-VERIFIED on AGIdock
+
+Archive root: ubuntu@155.103.253.53:/archive/opentallas-localhost-backup/lane-evidence-1218/S81-DSDV-PREFLOOR/
+Each dir carries SHA256SUMS; pushed with rsync --ignore-existing from the hub (intel2) and checked with `sha256sum -c` ON
+AGIdock.  Tools: /tmp/s81preflo/stage_evidence.sh (build host -> hub stage, small files only: configs, macro_place.tcl,
+manifests/receipts, logs, reports; no .odb/.v/.def/.gds/.lib/.lef, every file < 1 GB), intel2 ~/lane-evidence-stage/push_agidock.sh.
+
+| dir | files | bytes | SHA256SUMS sha256 |
+|---|---|---|---|
+| epyc7__plandir (plan_s81_trim_die.json 6688cc8d..., 293,313,007 B) | 1 | 293,313,007 | d345c62a7c988b6a8318e17b8e9204b9e811511d938e4b0859faa2657a354f74 |
+| epyc7__c1x_t6.m11b | 62 | 15,543,079 | 11de960efe6415dca0cebf6f101266c28e8995045bf74e242f29f857774ecba6 |
+| epyc14__c1x_t6 (t6 M9 base) | 45 | 31,119,899 | 7f1ee45dbd3b5bb88bc0ff0d420c9de009c434793fc0efb3a9c47f767bf37751 |
+| epyc13__c1x_t3 (t3 M9) | 49 | 55,449,593 | 3665169f93e4a5a523b15734415c25158ba71d8447f45fdba67ac86572819847 |
+| epyc13__c1x_t3.m11 | 51 | 59,527,827 | fdad9cf18c2133024b097c8647df5910c19e6e96671a27953a2da26f41b0ec8e |
+| epyc8__c1x_t6.m9d05 (arm A) | 50 | 19,106,540 | 39dddf70751ce2f516d72716a701171150620067ba36b14f15579f6ac6510b47 |
+| epyc8__c1x_t4.m11b | 45 | 7,551,248 | 2fc83a735d97150a015d3dfa2c64918e973fb13a95f34f9c214fe89ea4476a7b |
+| epyc13__c1x_t4 (t4 M9) | 49 | 16,091,090 | c2dfd81ecfdac482748cf8d79334c17b75ec28f866f7eb8927d48314362bffb7 |
+
+NOT exported (over the 1 GB single-file rule): c1x_t6.m11b's 5_1_grt.odb (~1.3 GB) and 5_1_grt-failed.odb (1.30 GB) -- the
+t6 M11 GRT/DRT result survives only as logs/reports in the record above plus the epyc7 tree.  Nothing deleted.

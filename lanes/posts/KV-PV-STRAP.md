@@ -198,3 +198,10 @@ The v2e/v5ne relays were moved out of the busy lane dir before deleting. COORD r
 - The kv3_pv_v5 check_drc pair (its counted db is not a trim) was stopped on epyc7 by exact id (container otc-63701-1736, unit oth-ubuntu-4149837-1797614838 and its drc1/ot-run pids). Nothing else on epyc7 was touched.
 - The remaining 9 counted 51 nm dbs (kv3_pv, v12, v2e, v3ne, v4e, v5ne, v6e, v7e, v8) are measured on epyc14, 3 pairs in parallel, in gate-readiness order (v2e and v5ne first). Each counted db is pushed to epyc14 KV-PV-STRAP/c51/<unit> with its sha verified; the originals are in r14/ or are local. Rows are appended automatically (7 columns, counted shas only).
 - 96 nm re-trims on epyc14: v2e (odb bd8f632c) and v5ne (odb 40ef8080) are STAGE1 ROUTED with shorts 0, PG PASS and router DRC equal to the counted record. They are gated, NOT exported; no export happens before count-audit's dry run on v3n.
+
+## 2026-12-18 ~18:10 UTC KV-PV-STRAP post9: changes only
+- Stage-2 outputs, which are failed attempts and are not exported or reproducible: their logs and results (136 files of 2 MB or less: *.json / *.log / *.txt / *.md / *.rpt, 0.68 MB tgz) are saved at hub lanes/evidence/KV-PV-STRAP/s2close_failed_v8_v6e_1218.tgz.
+  - kv3_pv_v8 (relay/kv3_pv_v8/s2close, 59 GB): S2CLOSE FAILED. The clock and pads steps wrote an empty RESULT.json; setup left 317 setup ends and 5257 internal hold ends open.
+  - kv3_pv_v6e (kv3_pv_v6e/kit/s2close, 42 GB): no S2CLOSE.json. so0 was stopped by SIGTERM (KeyboardInterrupt signal 15 in route_bind.stop) during i2_pads eco.
+  - Both trees are now considered unprotected (rule 6). Nothing is renewed on them, and no further KV stage-2 work is done (outside the Dec 31 core).
+- kv3_pv_v12: the counted db 2f0f815a is being fetched from AGIdock (qwen_kvsys/kv3_pv_v12__ax_2f0f815a31/6_final.odb) to epyc13 c13/kv3_pv_v12, sha-verified, for its DRC pair. The epyc8 kv3_pv_v12b run/ tree was removed by someone else (FLEET is tracing it).
