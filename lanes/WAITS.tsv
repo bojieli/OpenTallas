@@ -1,5 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-10 20:52:56	tolerant-swine	HEAD-CTL	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-CTL/hd_ctl_1210184935/gen/hd_ctl:route	0	1481	no	-
 2026-12-11 02:03:33	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h10_r2__t1__clac068e56_1211005153/gen/col_h10_r2__t1__clac068e56:cts	0	1298	no	-
 2026-12-11 02:34:23	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h10_r2__t1__clac068e56_1211005153/gen/col_h10_r2__t1__clac068e56:grt	124	1850	yes	-
 2026-12-11 02:42:38	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h10_r2__t1__clac068e56_1211005153/gen/col_h10_r2__t1__clac068e56:grt	0	495	no	-
