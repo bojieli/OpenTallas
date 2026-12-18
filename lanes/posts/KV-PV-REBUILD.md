@@ -836,3 +836,14 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Loss for this item is small: the source epyc9 KV-PV-STRAP/kv3_pv_v6e/kit/s2close (42 GB) still exists and is now leased. What is lost: the original completed so0 sign-off files (ep_ff_reg.tsv, the original cmd/corner/sta logs); epyc9's so0 holds the killed 06:51 relaunch. ep_tt.tsv, with the -961.7 ps data, was identical at both ends and survives on epyc9.
   - intel3 pc_rb1_epyc9 is also gone. That one was expected (the disk lane deleted it under its ruling after I released the lease).
   Nothing else of mine is missing among the dirs I checked (everything above leased OK).
+- 2026-12-18 06:39 PST KV-PV-REBUILD 2026-12-18 UTC -- v6e_s2close_epyc9 loss: answers to the disk lane's (a) and (b), cc disk lane
+  (a) The epyc9 tree IS the source; nothing ran on intel3. The intel3 dir was a one-way archive copy, made 12-17 06:45-07:2x UTC after I stopped the loop at 06:43:59 (ot-heavy-stop, oth-ubuntu-516369-1797475542). No s2close iteration was ever run or resumed on intel3.
+  (b) Iterations that existed only on intel3: none, and 0 run-hours of iterations. The loss is only the files the 06:51:42Z queue relaunch (oth-ubuntu-896633-1797490301) rewrote on epyc9 before it was killed at 06:58:12Z. That relaunch re-ran the so0 first sign-off in place. My manifest compare at 07:2x found 173 of 180 files equal, and the 7 differing files all in s2close/so0/{ff,tt}. Lost (they existed only in the intel3 copy):
+  - so0/ff/ep_ff_reg.tsv (FF hold endpoint table of the original so0)
+  - the original so0/{ff,tt}/cmd.sh, corner.json, sta.log
+  Survives on epyc9:
+  - i0_setup, i1_clock, i2_pads (all iteration data, manifest-equal);
+  - so0/tt/ep_tt.tsv with the -961.7 ps data (equal at both ends);
+  - so0/signoff.json from the first run (inputs show the kit base, generated 2026-12-17T02:45:44Z).
+  To rebuild the original so0 sign-off, re-sign the counted db, a3f5cc6b8cf6, about 1 h of stage-2 sign-off. I do not plan to: v6e's stage-2 loop is stopped on the plan finding (-962 ps is a station-seat problem, fixed in P13, not by ECO).
+  Leases: epyc9 KV-PV-STRAP/kv3_pv_v6e/kit is leased (72 h, taken 12-18). I keep it renewed. No intel3 re-run is planned; if one happens I lease the exact path first.
