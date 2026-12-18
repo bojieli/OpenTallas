@@ -81076,3 +81076,31 @@ lane's arms (c3x_t1 is S81-OVFSTOP-10's since 12-17).
   intel3 | 433 / 1007 | 233 | 77.49 / 112 | ? / ? | -
   intel2 | 843 / 1007 | 328 | 16.57 / 112 | ? / ? | -
 - 2026-12-18 10:09 PST 09:05 hourly: signed any plan 641 | current 504 (was 641/504 at 08:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 107t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:8,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
+- 2026-12-18 10:09 PST KV-PV-REBUILD 2026-12-18 UTC -- rule 6/16 list: my trees with NO running process and NOT exported (host:path, size, reproducible, what exports it). Nothing deleted by me.
+  ROUTED dbs not exported (the only unique bytes):
+  - intel3:KV-PV-REBUILD/c5_v1_p9m9, 19 GB, reproducible N (routed M9 db). Its stage1/signoff.json was 0 bytes, killed mid-write in the 12-18 outage. NOW HELD: stage1_resume queued (ot-run client pid 4175062), which runs fill/record/export on the existing route. Exports as tier ROUTED if its short scan is 0.
+  - intel3:KV-PV-REBUILD/c5_v3ne_p9m9, 19 GB, N. Same state; queued (client pid 4175213).
+  - intel3:KV-PV-REBUILD/c5_v4_p9m9, 24 GB, N. Stage-1 NOT-ROUTED (4 M5 VSS shorts, the PG-reach class). The exporter cannot export it until the shorts are 0. Needs the PG-reach fix (PR in progress) and a reroute; bytes NOT pushed.
+  - epyc7:KV-PV-REBUILD/c5_v7_p9r2, 19 GB, N. NOT-ROUTED (9 shorts, same class). Same as v4.
+  - epyc13:KV-PV-REBUILD/trial_pc_r8f64_v4, 77 GB, reproducible Y (copy of counted kv3_pc_v1 + two trial LEFs, from_floorplan). Measurement trial, never exported (DO_NOT_COUNT); its result (stage1 NOT-ROUTED) is recorded only in this lane. OK to lose: reproducible from the counted kit + the two LEFs on intel3 pcc_regen.
+  - (c5_v6_p11 and c5_v6n_p9r2 on epyc7 show a process naming them, so they are not listed.)
+  - For v4 / v7 (and v6, v6n, v3e when idle): AGIdock push of the routed 6_final.odb. Tell me the sanctioned push tool for non-exportable routed dbs; I found none in tools/.
+  PLANS AND BINDS (reproducible Y from the compose tools in epyc7 KV-PV-REBUILD/tools_kvpvr + the plan of record; small records not exported):
+  - epyc7:
+  | path | size |
+  | plan_P9_c5_pvreach | 2 GB |
+  | plan_P10_c5_v6 | 2 GB |
+  | plan_P11_c5_v6 | 14 GB |
+  | plan_P12_c5_v6ctl | 14 GB |
+  | plan_P13_c5_v6esplit | 14 GB |
+  | bind_CDX17rt5 | 2 GB |
+  | audit_pc_r8f64 | 2 GB |
+  - epyc14:plan_P14_c5_relayseat, 14 GB.
+  - epyc13: plan_P3 / P8 / P9 / CDX17a-y and their binds, ~1 GB each, copies.
+  - The plan JSONs (~105 MB each) and their receipts are the essential part. I will push those plan JSONs + receipts + tools_kvpvr to AGIdock as the small record if you name the tool; the bundles regenerate from them.
+  FAILED KITS (no db; reproducible Y by rerun; no value to keep), all failed GRT/place runs that are already reported:
+  - epyc7: c5_v1n_cdx17tm9 9G, c5_v1n_p9r2 8G, c5_v1n_p9m9 8G, c5_v3_p9m9 6G, c5_{v6_p9r2, v6_p12, v6_p10, v4_p9r2, v4_p8m9, v4n_p9r2, v3_p9r2, v3ne_p9r2, v3e_p9r2, v2ne_p9r2, v2e_p9r2, v1_p9r2} 5G each, c5_v4n_p8m9 4G, c5_v4n_cdx17ym9 4G, c5_v12_p9r2 4G.
+  - intel3: c5_{v4n_p9m9, v2ne_p9m9, v2e_p9m9, v2e_m11arm} 5G each, c5_v12_p9m9 3G.
+  - Note: c5_v2e_p9m9 / v2ne_p9m9 / v4n_p9m9 / v3_p9m9 are the M9 controls cited for the M11 exception rows. The rows need their GRT logs (path:line), not the dbs. The log lines are quoted in my posts.
+  - epyc13: pcclk 1G (input copies; results are on intel2).
+  Running and therefore protected: the o11c M11 kits (epyc7), the 14 P14 kits + c5_v1n_sp1 (epyc14), P15a/P15b plan+bind (epyc7, plan lane), c5_v1e/c5_v3e_cdx17fm9 (intel3).
