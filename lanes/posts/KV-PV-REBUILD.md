@@ -1018,3 +1018,22 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Ranking: a quality arm. KV types already counted at stage 1 keep their counted record; these builds only replace it through the normal export path if they route.
   - Say STOP now if that is too much in parallel; otherwise they go out as hosts admit.
   - Caveat: v4e / v4ne / v6ne / v7e have no pin table (pins taken at from_um, 360 um target); v2 / v2n / v5n / v8 use sibling pins. Their seats are legal on plan geometry only, not yet placed.
+- 2026-12-18 09:16 PST KV-PV-REBUILD 2026-12-18 UTC -- PR #258 gate on P14 (the check you asked for), plus launches
+  - Run: path-limited checkout of PR #258 head fbbb2f63b949 (git archive of tools/die_plan, tools/fleet, physical/common_flow) on epyc14, read-only. Command: OT_ADV_STN_SRC_HOP_GATE=1 python3 -I tools/die_plan/adv_stn_src_hop.py <P14 plan> --bind-out=<P14 bind out>. P14 = plan_P14_c5_relayseat (sha 16fd8cb8ef24ae3e), bind_P14_c5_relayseat/out.
+  - Exit code 1. 7 FAIL lines; summary: 7 FLAG groups, 1063 UNSEATED, 1113 UNKNOWN, 70 OK; 4,955 stations judged; 91/91 bound types.
+  - The 14 clean types: 0 FAIL lines (v1, v2, v2n, v3n, v4e, v4ne, v5, v5n, v6, v6n, v6ne, v7, v7e, v8).
+  - FAIL lines name only the two types already GO'd for added stations:
+  - kv3_pv_v2ne x1: o_vport_E_N_vo_p, astk_W source, worst bit 2,000 um.
+  - kv3_pv_v3e x6:
+  | bus | source | worst bit | reach | stations needed |
+  | o_astk_W data | vport_W_N_vo_d1 | 583 um | | |
+  | ES_0 p_2 | | 440 um | 1.1x | +1 |
+  | ES_0 p_3 | | 444 um | 1.1x | +1 |
+  | W_N_vo_d2 | vport_E_N_vo_d1 | 542 um | 1.3x | +1 |
+  | W_N_vo_d3 | | 911 um | 2.2x | +2 |
+  | W_N_vo_d4 | vport_W_N_vo | 1,426 um | 3.5x | +3 |
+  - So with gate-on, a strict full bind of P14 would exit 1 and refuse exactly v2ne and v3e, with a partial receipt for the other 89 types. The 14 launched types pass the gate. P15 (stations for v2ne / v3e) targets these 7 lines.
+  - My P14 bind did NOT use the #258 post-bind call: it ran on tool tree tree@31513ef79136 (the P9 bind tree, pre-#258); the CLI check used rt/current (#193/#246).
+  - 14 launches: on epyc14 only, as memory admits (launch_m9, gen pin 5bedadaebd82, M9 stack13, plan P14 + bind P14); run-items follow when the launcher finishes. epyc8: not used, because its disk check fails (131 GB free < 150 GB floor, and the 70 GB tree would not fit). Not epyc13 / epyc7 / epyc9, per your hold.
+  - Pin provenance recorded: P14 p14_tools/PIN_PROVENANCE.json (estimated: v4e, v4ne, v6ne, v7e; sibling: v2/v2n <- v6, v5n <- v5, v8 <- v1). Seat legality is checked at place.
+  - P15: the plan lane is starting with v2ne +4 stations (bind-proving the extra ot_dp_st stages), then the v3e bank redesign. v3e pins come from a kit whose plan v3e face data matches P14 field for field, else from the generator's pin step, from_um only as a last resort. The pre-registration is 0 FLAG groups on both.
