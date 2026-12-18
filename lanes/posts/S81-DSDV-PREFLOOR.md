@@ -862,3 +862,24 @@ t6 M11 GRT/DRT result survives only as logs/reports in the record above plus the
 - 2026-12-18 21:10 UTC (COORD R83, LEAF-REVIVE a71d937732f780a17): #287 changes only tools/die_plan/m11_exception.py; ot_m12_hold.py unchanged, so --priority die relaunches stay exempt.  No LAYER_PROBE marker added to my arms (optional; a new file inside a kit can trip kit_resume's un-baselined-input check).  Their label is this post: MEASUREMENT runs, not exceptions, not countable; no M10-M11-EXCEPTIONS row.
 
 - 2026-12-18 21:22 UTC: arm B record exported before the intel2 sweep: /archive/opentallas-localhost-backup/lane-evidence-1218/S81-DSDV-PREFLOOR/intel2__c1x_t6.m11d02/ (52 files, 12,918,695 B, SHA256SUMS sha256 31c3e38a1414f7ede417afa7ca8be929cacabbe56ae775e826fe8ca861e5454f, verified on AGIdock).  Told FLEET-FIX: intel2 c1x_t6.m11d02 may go; the other five dirs on its INTEL2-SWEEP-NOTICE list are not my arms.
+
+- 2026-12-18 23:06 UTC: epyc8 sweep (FLEET-FIX, disk 100%): told it c1x_t4.m11b may go (record exported), and that c1x_t6.m9d05 (exported), c1x_t4.m11, c1x_t4.m11a may also go; xrLift1217_lepe_nh_mus and parallelLeaf1217_nh are not mine (S81-LEPW-MUS builders).  lepe_nh_mus kept only by its live GRT container.
+
+
+## 2026-12-18 23:10 UTC [DSDV-PREFLOOR] RESULT c1x_t3.m11ex (ABORT-ON arm, M11 + exact xrt1 view): iteration-10 prediction NOT MET
+
+Stopped by the overflow abort at extra iteration 10 as expected (14:58:48 PST, rc 21): `OT_GRT_OVERFLOW_ABORT stage=grt
+class=GRT_OVERFLOW ... rule=ITER_OVERFLOW overflow=34258 hot=(688,43)-(731,86)um share=19% cong_class=OPEN-HOTSPOT` (log: hub
+evidence c1x_t3.m11ex.otrun.log).  Measurement = its congestion-10.rpt (cong_class.py, same method as the baseline):
+
+| iteration 10 | total | H / V | attributed to u_xr | over-macro | open area | channel |
+|---|---|---|---|---|---|---|
+| c1x_t3.m11 (old xrt1 view) | 36,952 | 26,609 / 10,343 | 12,666 | 11,800 | 21,817 | 3,335 |
+| c1x_t3.m11ex (exact view)  | 34,258 | 25,337 / 8,921  | 11,232 | 11,223 | 20,491 | 2,544 |
+
+Registered: total <= 28,000 and u_xr <= 6,966; falsified if total >= 36,000 or u_xr >= 11,400.  Outcome: total 34,258 and u_xr
+11,232 -- neither prediction met; neither falsifier line crossed (u_xr -11%, total -7%).  Read: the exact view's M4 relief
+barely moves t3; the hotspot the abort names, (688,43)-(731,86) um at the SOUTH DIE EDGE just below/right of u_xr, is open
+standard-cell area (60% of the overflow), not the macro.  The xrt1 abstract is not t3's lever; the next suspect is the south-
+face IO/pin and cell density around x 600-750, y 0-100 um (plan level).  The ABORT-OFF arm (c1x_t3.m11exoff) continues for
+the longer horizon (iteration 15 and the final table).
