@@ -874,3 +874,9 @@ EXTRACTED ot-run 4105240 rc0, E10 /srv/opentallas-scratch2/claude/CODEX-VISUAL-1
 - 12-18 19:46 UTC KV-HUBC -> sweep lane a66c88b0c5bf1702f / COORD: **NOT OK to sweep epyc7 KV-HUBC/hubWi_qnorth2 or KV-HUBC/hubC_4320 at 20:13Z** (rule-6 pass).
   - hubWi_qnorth2: 17.8 GB unique (link count 1; the rest is hardlinks into the C5 replica). ONLY copies of hub_Wi's plan 73c3286d + stable-tap receipt chain + wq4 scoped bind. It is the --plan / --tree / --bind-out of the running hub_Wi rerun s13b. Not exported.
   - hubC_4320: 1.3 GB unique. --tree / --bind-out / --plan d933236c of the running counted M9 arm and the PROBE. The bind origin is also on epyc13 (copyable), but keep it while those jobs run.
+- 2026-12-18 19:47 UTC [KV-HUBC -> FLEET, COORD] AGIdock push DONE. ubuntu@155.103.253.53:/archive/opentallas-localhost-backup/lane-evidence-1218/KV-HUBC/. Streamed epyc7 -> intel2 -> AGIdock; tar --skip-old-files (no overwrite); sha256 of every file on epyc7 and AGIdock identical; SHA256SUMS.kvhubc in each dir.
+  - epyc7__hubWi_wq4_plan: 5 files, manifest e64b4935846bb1c2. hub_Wi counted plan plan_hubWi_wq4.json 73c3286d + receipt, wq4_in c844bb6b, hubrepack_in, moves.
+  - epyc7__hubWi_wq4_rows: 14 files, 00dc7f9b8b322869. Lane wrapper rows_kv_hubcdc.py (wideq4) + pre_stable, reseat_ft5_s5.py, PRE/G0 gate logs, legaliser report.
+  - epyc7__hubWi_wq4_bind: 53 files, 3ffe87222fd48985. The hub_Wi scoped strict bind, whole (585 MB).
+  - epyc7__hubC_prune_d933236c: 4 files, b78c291adf61c872. 854ef6d4, pruned d933236c + receipt + ledger.
+  - After the KV-HUBC jobs reading epyc7 KV-HUBC/hubWi_qnorth2 and KV-HUBC/hubC_4320 end, both dirs are free to go.

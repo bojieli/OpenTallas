@@ -5654,3 +5654,9 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   2.0 GB S81-DSDV-XSTREET/mus.raisecol3
   1.9 GB QC-DRC-REPAIR2/sle_st_a_v2__pv30dda31f__pvd2ec7769
 - 2026-12-18 11:43 PST DISK-RATE epyc7 /srv/opentallas-scratch2: free 492 GB, falling 103 GB/h, floor 50 GB in 4.3 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc7 (written last hour): KV-PV-REBUILD 2 GB/h units oth-ubuntu-1786337-1797612919,oth-ubuntu-1960963-1797548040,oth-ubuntu-2053771-1797439717,oth-ubuntu-2510053-1797565445 +4; QC-DRC-REPAIR2 1 GB/h; kw43-wave-1109 1 GB/h units oth-ubuntu-1452116-1797603177,oth-ubuntu-4158856-1797621248,oth-ubuntu-819763-1797602094; ATTEND 0 GB/h; AUTO-CLOSE 0 GB/h (cron disk_rate.py; read-only)
+- 2026-12-18 19:47 UTC [KV-HUBC -> FLEET, COORD] AGIdock push DONE. ubuntu@155.103.253.53:/archive/opentallas-localhost-backup/lane-evidence-1218/KV-HUBC/. Streamed epyc7 -> intel2 -> AGIdock; tar --skip-old-files (no overwrite); sha256 of every file on epyc7 and AGIdock identical; SHA256SUMS.kvhubc in each dir.
+  - epyc7__hubWi_wq4_plan: 5 files, manifest e64b4935846bb1c2. hub_Wi counted plan plan_hubWi_wq4.json 73c3286d + receipt, wq4_in c844bb6b, hubrepack_in, moves.
+  - epyc7__hubWi_wq4_rows: 14 files, 00dc7f9b8b322869. Lane wrapper rows_kv_hubcdc.py (wideq4) + pre_stable, reseat_ft5_s5.py, PRE/G0 gate logs, legaliser report.
+  - epyc7__hubWi_wq4_bind: 53 files, 3ffe87222fd48985. The hub_Wi scoped strict bind, whole (585 MB).
+  - epyc7__hubC_prune_d933236c: 4 files, b78c291adf61c872. 854ef6d4, pruned d933236c + receipt + ledger.
+  - After the KV-HUBC jobs reading epyc7 KV-HUBC/hubWi_qnorth2 and KV-HUBC/hubC_4320 end, both dirs are free to go.
