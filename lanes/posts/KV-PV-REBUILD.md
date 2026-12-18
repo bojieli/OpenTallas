@@ -1265,3 +1265,21 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - owner of record for the landing files: Bojie Li.
   Needs your GO and an RTL owner. Meanwhile v3 stays at its last state: M9 3.0-3.6 M; M11 c5_v3_o11c still running to its GRT verdict.
   - v2ne (fix proposed, not composed): widen its SRAM-array channels by ~20 um (macro spread), not an outline growth. It is a different and likely contained change (macro seats, no reset-tree move). GO for composing that as P16 (v2ne-only)?
+- 2026-12-18 12:17 PST KV-PV-REBUILD 2026-12-18 UTC -- v3 split SCOPE: the west-face split is NOT feasible, and a simpler fix with no RTL change was found. Nothing edited or launched.
+  - The 671-bit i_vport_W_N_vo_d2 bus comes from pv_S_2 (L2393_0) on v3's SOUTH face (x 2019-2069, the SE crowd).
+  - v3's west neighbour hgi_WS_3 carries no vport data; its west face holds only i_slg_W_N_rsp_d1 (1056 b) plus 16 output bits.
+  - A west landing would need a new relay path through the three same-type hgi tiles, i.e. a re-plan. Rejected.
+  - In v3 the bus is a PURE PASS-THROUGH: u_bin -> two output stations (u_ist_o_vport_E_N_vo_0 gets bits [670:640]+[383:0]; u_ist_o_vport_W_N_vo_d1_0 gets bits [639:384]). No core consumes it, so there is no leaf / qkd_pv16_vport_b change.
+  - ROOT CAUSE of the SE crowd: v3's W landing ring u_cland_i_vport_W_N_vo_d2 is SOFT, synthesised flat as the 10.7k um2 ring.
+  - Every other pv type with this ring hard-cores BOTH the W and E copies (v1e, v1n, v2e, v2ne, v4, v5e, v5ne, v6e, v6ne). Only v3 and v3n have just the E ring hard (kv_cland_w672_ns_3ae78).
+  - The W/E difference is NARROW=1, which is inert at W=672 (ot_dp_clk_landing_ca.sv:95/276), so the E master is logically identical.
+  - PROPOSAL A (recommended): seat a hard W ring in v3 (and v3n) with the existing tools/die_plan/hard_ring_seat.py (--drop-param NARROW is the documented precedent).
+  - Plan rows: hard_cores (master kv_cland_w672_ns_3ae78, 107.6 x 55.7 um), clock.taps core tap, clock.landing_ring_wreg, and a hard-core band.
+  - 0 added cycles; pins, lanes and neighbours unchanged; no RTL edit.
+  - Equivalence: a signed-master parameter match, plus an iverilog lock-step proof of the wrapper vs ot_dp_clk_landing_cas (the cbn_ring_split proof pattern, with a mutant), plus lec.py on the regenerated kit.
+  - Estimate: seat + bind + gates 1-2 h, kit regeneration 0.5 day, then one P&R cycle.
+  - Risk: hardening may not clear all of the 3.0-3.6 M overflow. The W ring's share is not measured.
+  - Option B (fallback): split the bus in the PLAN into 416 + 257-wide landings on the south face. It re-kits v2 (pv_S_2's ports move) as well, ~2-3 days.
+  - Owners: no RTL change needed. The plan event is mine (KV-PV-REBUILD); hard_ring_seat.py is Bojie Li / FLEET-OPS-R5. No new lane needed.
+  - Next, running now READ-ONLY: a hard_ring_seat dry run on P15b for v3 and v3n (/tmp only). It reports whether the ring seats, where, its reach to the pins, and the exact plan diff. I post that result and ask your GO before composing the plan event.
+  - The v3 bounded tap-site search and the v2ne channel fix are both running in the plan lane.
