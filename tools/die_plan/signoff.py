@@ -3100,6 +3100,7 @@ def route_layer_check(kit, scan):
             return dict(out, verdict="FAIL", reason="global route ran to M%d (GRT-0021) above the kit MAX_ROUTING_LAYER M%d" % (grt, top))
         return dict(verdict="NA", reason="no wire-layer census in the short scan")
     granted = {x for line in re.findall(r"(?m)^(?:export\s+)?OT_GRANTED_LAYERS\s*\??=\s*(.*)$", cfg) for x in re.findall(r"M\d+", line)}
+    explicit_granted = set(granted)
     granted |= set((scan or {}).get("pin_layers") or [])
     above = {k: n for k, n in used.items() if k[1:].isdigit() and int(k[1:]) > top and k not in granted}
     out = dict(max_routing_layer="M%d" % top, wire_layers=used, allowed_above=sorted(granted), **({"basis": basis} if basis else {}))
@@ -3108,7 +3109,13 @@ def route_layer_check(kit, scan):
     if above:
         return dict(out, verdict="FAIL", above=above, reason="routed above the kit MAX_ROUTING_LAYER M%d: %s" % (
             top, ", ".join("%s on %d net(s)" % kv for kv in sorted(above.items()))))
-    return dict(out, verdict="PASS")
+    # GRANT-UNVERIFIED 12-18: wires on a die-owned layer (M8 and above) that only an explicit OT_GRANTED_LAYERS line of the kit lets through
+    gu = sorted(k for k in used if k[1:].isdigit() and int(k[1:]) >= DIE_LAYER_FROM and int(k[1:]) > top and k in explicit_granted
+                and k not in set((scan or {}).get("pin_layers") or []))
+    return dict(out, verdict="PASS", **({"grant_used": gu} if gu else {}))
+
+
+DIE_LAYER_FROM = 8      # the die owns M8 / M9 (METHODOLOGY 12.1): a grant on these needs the die reservation as evidence
 
 
 def route_layer_guard(rec):
@@ -3119,6 +3126,19 @@ def route_layer_guard(rec):
     if c["verdict"] == "NA":
         return rec
     rec.setdefault("checks", {})["route_layer"] = c
+    if c["verdict"] == "PASS" and c.get("grant_used"):
+        res = (rec.get("checks") or {}).get("m9_reservation")
+        if not (isinstance(res, dict) and res.get("verdict") == "PASS"):          # no die reservation evidence: the grant passes without being looked at
+            c["verdict"] = "FAIL"
+            c["reason"] = ("GRANT-UNVERIFIED: OT_GRANTED_LAYERS lets %s wires through but the die M9 reservation check has no PASS (m9_reservation: %s)"
+                           % (", ".join(c["grant_used"]), (res or {}).get("verdict") if isinstance(res, dict) else "did not run"))
+            why = f"route_layer: FAIL {c['reason']}"[:420]
+            rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("route_layer:")] + [why]
+            rec["verdict"] = "NOT SIGNED"
+            for k in ("local_verdict", "release_qualified"):
+                if k in rec:
+                    rec[k] = False if k == "release_qualified" else "NOT SIGNED"
+            return rec
     if c["verdict"] == "FAIL":
         why = f"route_layer: FAIL {c['reason']}"[:420]
         rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("route_layer:")] + [why]
