@@ -995,3 +995,10 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - run-item spec: intel2 /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/KV-PV-REBUILD/qwen_kvsys_kv3_pv_v1n_1218090152 (run_item.launch.log beside it); work epyc14 KV-PV-REBUILD/c5_v1n_sp1 (leased 72 h, with plan_CDX17t and bind_CDX17t).
   - Regenerated kit (no face patch): CDX17t plan + bind, gen pin 4c244daa7433, M9 stack13 flags, plus the LOCAL-DENSITY class fix OT_GPL_SPARSE_UTIL=0 as --ab (spec gen_env verified). Inputs replicated by ot-tree-replicate epyc7->epyc14 (tree 70.7 GB, 200 files verified; plan, bind verified).
   - Pre-registered: GRT final overflow < 1000 at GRT-0021 M9; falsifier: a LOCAL-DENSITY stop again -> plan growth event next.
+- 2026-12-18 09:04 PST KV-PV-REBUILD 2026-12-18 UTC -- kv3_pv_v3e: NOT exported. The guarded path ran and its stage-1 record is NOT-ROUTED: "short_scan: FAIL shorts 11" (odb 0a2dbf5e33dc2d9a, M9, GRT 92, router DRC 54). The tier rule needs 0 shorts, so the exporter does not spool it. No override.
+  - Class: all 11 are M5 VSS-vs-signal overlaps of 24 x 35 nm, the same class as v6, v6n, v7 and v4. Examples:
+  - u_bound.cland_i_pvw__u_TNQN_N_rN_b_d2[151] at (88.48, 66.68);
+  - net5890 / net5981 at (1699.8 / 1730.1, 1500.9), the N face.
+  This is the landing-core bus against the VSS extensions over cland supply stripes (pg_macro_reach / pg_macro_jog). Per my 15:3x post, the fix belongs in the PG reach tooling, not per kit. That makes 5 kits with this class: v6, v6n, v7, v4, v3e. The short-scan macro column on M5 also shows 22 macro overlaps.
+  - kv3_pv_v1e: EXPORTED, record 09590074be677a59, spool /home/ubuntu/.local/state/ot-auto-export/spool/09590074be677a59.json, as posted.
+  - Do you want the pg_macro_reach fix (no supply-stripe extension through a signal-pin window, or a routing halo on the extension) as a PR from me? It is the one change that unblocks all 5 exports.
