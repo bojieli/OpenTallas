@@ -78118,3 +78118,4 @@ instead: one run has a live container (`e600e6a760f1`), is writing per-core exac
 (`cores/ot_v41_rom_elem_q_qxpq_w10_gb_he__8096babd/exact.part.lef.1`, 14.7 MB, 1 s old), and epyc13
 carries 31 `merged_drc_record.py` processes across the five. The deck regenerates an exact view per
 core as it goes, which is why it is slow.
+- 2026-12-18 06:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
