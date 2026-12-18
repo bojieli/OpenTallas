@@ -317,9 +317,12 @@ def drc_fail_line(rows):
 _SWEEP = {}          # odb sha256 -> real marker count of the newest OK SIGNED-DRC-SWEEP2 row of that exact database (R56 C1)
 
 
-CAVEAT_TOKEN = "caveat=UNJUDGED_EOL"     # a sweep row carrying this token (any column after the 4th) is advisory: Lef58EolKeepOut two-net M4-M7 markers have no classifier rule
+CAVEAT_TOKEN = "caveat=UNJUDGED_EOL"     # a sweep row carrying this whole-word token inside any column after the 4th (e.g. "foo,caveat=UNJUDGED_EOL") is advisory: Lef58EolKeepOut two-net M4-M7 markers have no classifier rule
 _CAVEAT = {}         # odb sha256 -> real-candidate count of an advisory (caveat) row; never in _SWEEP, never DRC proven
-_CONFLICTS = {}      # odb sha256 -> sorted {(file, count)} when two result files give different counts for one database
+_CONFLICTS = {}      # odb sha256 -> sorted [(file, count)] when two rows (in one file or in two) give different counts for one database
+_BAD_CAVEAT = []     # (file, sha12, token) of every caveat= token that is not the known one (a misspelling would silently count as judged)
+_CAVEAT_ANY = re.compile(r"(?<![A-Za-z0-9_])caveat=[A-Za-z0-9_]*")
+_CAVEAT_RE = re.compile(r"(?<![A-Za-z0-9_])" + re.escape(CAVEAT_TOKEN) + r"(?![A-Za-z0-9_])")
 
 
 def _sweep_rows(path):
@@ -331,29 +334,36 @@ def _sweep_rows(path):
     for line in lines:
         c = line.split("\t")
         if len(c) > 3 and re.fullmatch(r"[0-9a-f]{64}", c[1]) and c[2] == "OK" and c[3].isdigit():
-            yield c[1], int(c[3]), CAVEAT_TOKEN in c[4:]
+            for x in c[4:]:
+                for t in _CAVEAT_ANY.findall(x):
+                    if t != CAVEAT_TOKEN:
+                        _BAD_CAVEAT.append((path.name, c[1][:12], t))
+            yield c[1], int(c[3]), any(_CAVEAT_RE.search(x) for x in c[4:])
 
 
 def set_sweep(lanes, rows=()):
     """Bind judged sweeps and advisory (caveated) rows separately by full database SHA; report every sha two files disagree on."""
     ev = Path(lanes) / "evidence"
-    _SWEEP.clear(); _CAVEAT.clear(); _CONFLICTS.clear()
+    _SWEEP.clear(); _CAVEAT.clear(); _CONFLICTS.clear(); _BAD_CAVEAT.clear()
     seen = {}
-    # Prefer the main result files over the mirror if both contain a SHA.
+    # Judged files fill _SWEEP (a sha two judged rows disagree on takes the worse count); a caveat row or the FAM file only fills _CAVEAT, so a judged row always beats it.
     for name in ("SIGNED-DRC-SWEEP2/results-s81-other-lane.tsv", "SIGNED-DRC-SWEEP2/results.tsv", "S81-DRC-SWEEP-RESULTS.tsv", "S81-FAM-RECORD-DRC-RESULTS.tsv"):
         for sha, n, cav in _sweep_rows(ev / name):
             # FAM has not adjudicated two-net Lef58EolKeepOut markers on M4-M7: that file is advisory whatever its rows say
             if cav or name == "S81-FAM-RECORD-DRC-RESULTS.tsv":
                 _CAVEAT[sha] = n
             else:
-                _SWEEP[sha] = n
-            seen.setdefault(sha, {})[name] = n
+                _SWEEP[sha] = max(n, _SWEEP.get(sha, n))      # two judged rows that disagree resolve to the WORSE count, never the last
+            seen.setdefault(sha, []).append((name, n))
     for sha, by in seen.items():
-        if len(set(by.values())) > 1:
-            _CONFLICTS[sha] = sorted(by.items())
+        if len({n for _, n in by}) > 1:                       # two files, or two rows of one file
+            _CONFLICTS[sha] = sorted(set(by))
     if _CONFLICTS:
-        print("TALLY WARNING: %d database sha(s) have different sweep counts in two result files (the later file wins): %s" % (
+        print("TALLY WARNING: %d database sha(s) have different sweep counts in two result rows (the worse count is used; a judged row beats a caveat/FAM row): %s" % (
             len(_CONFLICTS), "; ".join("%s %s" % (k[:12], v) for k, v in sorted(_CONFLICTS.items()))), file=sys.stderr)
+    if _BAD_CAVEAT:
+        print("TALLY WARNING: %d unknown caveat= token(s) in sweep rows (counted as JUDGED; known token %s): %s" % (
+            len(_BAD_CAVEAT), CAVEAT_TOKEN, "; ".join("%s %s %s" % x for x in _BAD_CAVEAT[:10])), file=sys.stderr)
     for row in rows:
         count = _CAVEAT.get(row.get("odb_sha256"))
         row["fam_drc"] = ("UNJUDGED candidates=%d (Lef58EolKeepOut M4-M7)" % count
@@ -362,13 +372,15 @@ def set_sweep(lanes, rows=()):
 
 
 def sweep_conflict_line():
-    return "SWEEP CONFLICTS (EXTRACTED): %d database sha(s) with different counts in two result files%s" % (
+    return "SWEEP CONFLICTS (EXTRACTED): %d database sha(s) with different counts in two result rows%s" % (
         len(_CONFLICTS), "".join("; %s %s" % (k[:12], v) for k, v in sorted(_CONFLICTS.items())))
 
 
 def router_bound(r):
     """the counted router DRC 0 is bound to this database: a recorded router count of 0 (drc_router) or a PASS database check (db_verified)"""
-    return (r.get("drc_router") or "") in ("0", "0.0") or (r.get("db_verified") or "") == "PASS"
+    v = r.get("drc_router")
+    zero = (v == 0 and not isinstance(v, bool)) if isinstance(v, (int, float)) else (str(v or "").strip() in ("0", "0.0"))     # a numeric 0 from a caller is bound too
+    return zero or (r.get("db_verified") or "") == "PASS"
 
 
 def drc_state(r):
