@@ -82158,3 +82158,12 @@ Not run: a full ot-build bind on the live fork; the land_r8_derive check on the 
 # PR-REVIEW-302-1218 (independent, read-only)
 Head verified with gh: #302 = 034d5073b7d4ba0e8b9bee0392ae66a2dca13278 (OPEN, base main 8c4ab809d62a, one commit). One fresh per-task dir, path-limited git archive of the two plan artefacts and the tool (deleted at the end); no live plan or pointer touched.
 - 2026-12-18 11:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 112G; epyc14 65% 2.5T; epyc9 85% 1.1T; epyc10 97% 246G; epyc7 94% 485G; intel3 94% 223G;
+# UNIT-FAIL 2026-12-18 11:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
