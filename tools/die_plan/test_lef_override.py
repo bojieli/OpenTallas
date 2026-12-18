@@ -172,6 +172,7 @@ def test_pg_precheck_does_not_judge_the_old_view_when_the_override_stops(tmp_pat
     monkeypatch.setattr(PP, "_gp", lambda: gp)
     monkeypatch.setattr(S, "Plan", lambda raw, path: T.SimpleNamespace(types={"t": {}}))
     plan = tmp_path / "plan.json"; plan.write_text("{}")
+    (tmp_path / "a").mkdir(); (tmp_path / "a" / "m.lef").write_text("MACRO m\n  SIZE 1 BY 1 ;\nEND m\n")   # resolvable: without the stop it WOULD be judged
 
     def boom(lef, resolve, log=print):
         log("OT_LEF_OVERRIDE ADVISORY x")
@@ -180,3 +181,28 @@ def test_pg_precheck_does_not_judge_the_old_view_when_the_override_stops(tmp_pat
     rec = PP.judge_plan(plan, root=tmp_path)["t"]
     m = rec["macros"][0]
     assert m["verdict"] == "UNJUDGED" and any("lef_override stopped" in w for w in m["why"]) and any("ADVISORY" in w for w in m["why"])
+    assert any("could not be taken" in w for w in m["why"]), m["why"]     # the stop branch ran: nothing was read from the plan view
+    assert not any("no VDD/VSS pin" in w for w in m["why"]), m["why"]          # the plan view was not read and judged in the override's place
+
+
+def test_external_row_with_non_hex_md5_or_base_sha_is_refused(tmp_path, monkeypatch):
+    store, sha, p = setup_external(tmp_path, monkeypatch)
+    for key in ("md5", "base_sha256"):
+        for bad in ("../x", "G" * (32 if key == "md5" else 64), "ab"):
+            m = json.loads((L.DIR / "map.json").read_text()); good = m["m.lef"][key]
+            m["m.lef"][key] = bad
+            (L.DIR / "map.json").write_text(json.dumps(m)); monkeypatch.setattr(L, "_map", None)
+            with pytest.raises(ValueError, match="lowercase hex"):
+                L.select(str(p), Path)
+            m["m.lef"][key] = good; (L.DIR / "map.json").write_text(json.dumps(m)); monkeypatch.setattr(L, "_map", None)
+
+
+def test_plan_view_with_sibling_gds_is_refused_for_an_external_view(tmp_path, monkeypatch):
+    store, sha, p = setup_external(tmp_path, monkeypatch)
+    (store / sha / "m.lef").write_text("NEW\n")
+    assert L.select(str(p), Path) == str(store / sha / "m.lef")          # control: no sibling, applied
+    for suf in (".gds", ".gds.gz", ".gds.json"):
+        q = p.with_suffix(suf); q.write_text("x")
+        with pytest.raises(ValueError, match="sibling"):
+            L.select(str(p), Path)
+        q.unlink()

@@ -59,6 +59,8 @@ def select(lef, resolve, log=print):
     row = rows().get(name)
     if not row:
         return lef
+    if row.get("external"):
+        _hex(row, "sha256", 64, name); _hex(row, "md5", 32, name); _hex(row, "base_sha256", 64, name)
     plan = Path(resolve(lef))
     if not plan.is_file():
         return lef
@@ -69,7 +71,11 @@ def select(lef, resolve, log=print):
         raise ValueError(f"LEF override {name}: the view carries hard landing evidence, which proves the signed LEF by hash")
     if row.get("external"):
         f = store_dir() / _hex(row, "sha256", 64, name) / name      # same file name as the plan LEF: the kit stages it under resolve(lef).name
-        _hex(row, "md5", 32, name); _hex(row, "base_sha256", 64, name)
+        # gen_phys copies <stem>.gds / .gds.gz / .gds.json found BESIDE the resolved LEF (the store dir for an applied view): a plan view that
+        # has such siblings would silently lose its GDS, so refuse (none of the 23 bound views has one, checked 12-18)
+        for suf in (".gds", ".gds.gz", ".gds.json"):
+            if plan.with_suffix(suf).exists():
+                raise ValueError(f"LEF override {name}: the plan view has a sibling {plan.with_suffix(suf).name} that the store dir does not carry")
         if not f.is_file() and strict():
             raise ValueError(f"LEF override {name}: OT_LEF_STRICT=1 and the corrected view {f} is absent on this host")
         if not f.is_file():
