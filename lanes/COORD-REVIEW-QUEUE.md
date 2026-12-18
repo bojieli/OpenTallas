@@ -84505,3 +84505,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 23:33 PST trend: epyc10 scratch2 52743 MB (floor 50 GB), epyc14 scratch2 81454 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 23:34 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 23:34 PST epyc13 canary 256 MB dsync: 2.516449414 s
+- 2026-12-17 23:37 PST FLEET load table: 2026-12-18T07:37:01Z | intel2 6.21/112 775GB MemAvailable, disk 92% used | epyc7 45.35/96 615GB MemAvailable, disk 95% used | epyc8 16.87/96 784GB MemAvailable, disk 99% used | epyc9 21.27/96 955GB MemAvailable, disk 86% used | epyc10 40.41/96 647GB MemAvailable, disk 100% used | epyc13 32.65/96 820GB MemAvailable, disk 91% used | epyc14 3.81/96 978GB MemAvailable, disk 99% used | intel3 5.44/112 932GB MemAvailable, disk 100% used
