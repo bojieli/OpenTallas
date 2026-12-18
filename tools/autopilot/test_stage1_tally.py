@@ -1652,17 +1652,29 @@ def test_a_drc_fail_obligation_mark_binds_to_the_database_it_names(tmp_path, cap
 
 
 def test_the_strict_drc_alternative_shows_the_unknown_after_drop_count(tmp_path):
-    """review of #308: the strict-DRC alternative is more optimistic by the units never re-measured on the counted database: say how many, beside it"""
+    """review of #308 / #316: five units: proven, failed, never-marked unknown, stale-dropped unknown (all signed) and a NON-signed unit with a dropped mark.  The exact
+    counts are asserted in both files, so a count of every unit, of the proven or failed ones, of every unknown as dropped, or of non-signed rows is caught"""
     lanes = seed_required_ledgers(tmp_path)
-    (lanes / "DIE-OBLIGATION.tsv").write_text("# seeded\nKV\ta\tDRC FAIL: 1 real marker (fresh drc_truth, odb 06ee51d397ee = the counted database)\n")
+    ev = lanes / "evidence" / "SIGNED-DRC-SWEEP2"
+    ev.mkdir(parents=True, exist_ok=True)
+    sha = {n: "%d" % i * 64 for i, n in enumerate(("u1", "u2", "u3", "u4", "u5"), 1)}
+    (ev / "results.tsv").write_text("# seeded\n" + "".join("x\t%s\tOK\t%d\n" % (sha["u1"], 0) + "x\t%s\tOK\t%d\n" % (sha["u2"], 5) for _ in (0,)))     # u1 judged 0, u2 judged 5
+    stale = "DRC FAIL: 1 real marker (fresh drc_truth, odb 06ee51d397ee = the counted database)"
+    (lanes / "DIE-OBLIGATION.tsv").write_text("# seeded\nKV\tu4\t%s\nKV\tu5\t%s\n" % (stale, stale))
     cache = tmp_path / "c.json"
-    cache.write_text(json.dumps(CACHE))
-    rows = S.write([item("a", src="x:/ECTLK/q3__302.4x172.8/signoff.json", odb_sha256="346edbc7" + "1" * 56)], cache, tmp_path, "now")
-    a = by_unit(rows)["a"]
-    assert (a["stage1"], a["signed"]) == ("yes", "yes") and a["die_obligation"].startswith("DRC FAIL MARK DROPPED")
+    names = {n: None for n in sha}
+    cache.write_text(json.dumps({"plans": {"p": {"die": "qwen_kvsys", "plan_types": names, "signed_types": {n: [] for n in ("u1", "u2", "u3", "u4")},
+                                                  "abutment_credited": {}, "designs": {}, "signed_designs": {}}}}))
+    src = "x:/ECTLK/q3__302.4x172.8/signoff.json"
+    rows = S.write([item(n, src=src, odb_sha256=sha[n], drc_router=0) for n in sha], cache, tmp_path, "now")
+    by = by_unit(rows)
+    assert [(n, by[n]["stage1"], by[n]["signed"]) for n in sha] == [(n, "yes", "yes" if n != "u5" else "no") for n in sha]
+    assert by["u4"]["die_obligation"].startswith("DRC FAIL MARK DROPPED") and by["u5"]["die_obligation"].startswith("DRC FAIL MARK DROPPED")
     for name in ("STAGE1-SUMMARY.txt", "PUBLISHED-COUNT.txt"):
         text = (lanes / name).read_text()
         line = [ln for ln in text.splitlines() if ln.startswith("STRICT-DRC UNKNOWN AFTER DROP")]
-        assert len(line) == 1 and "1 of the signed units kept in the strict-DRC total have DRC unknown" in line[0], name
-        assert ", 1 of them because their DRC FAIL mark named another database" in line[0], name
-    assert text.index("STRICT-DRC SIGNED TOTAL") < text.index("STRICT-DRC UNKNOWN AFTER DROP")                 # PUBLISHED-COUNT: shown beside the strict total
+        # signed: u1 proven, u2 failed (withheld), u3 unknown never marked, u4 unknown stale-dropped; u5 is not signed: it is not counted anywhere here
+        assert line == ["STRICT-DRC UNKNOWN AFTER DROP: 2 signed units kept in the strict-DRC total are DRC unknown (no judged sweep on the counted database); 1 of these had a "
+                        "stale DRC FAIL mark dropped (die_obligation 'DRC FAIL MARK DROPPED'): the strict total is more optimistic only about those 1"], (name, line)
+    text = (lanes / "PUBLISHED-COUNT.txt").read_text()
+    assert text.index("STRICT-DRC SIGNED TOTAL") < text.index("STRICT-DRC UNKNOWN AFTER DROP")                 # shown beside the strict total

@@ -681,9 +681,8 @@ def unknown_after_drop_line(rows):
     bad = drc_fail_signed(rows)
     unknown = [r for r in sg if drc_state(r) == "unknown" and r not in bad]
     dropped = [r for r in unknown if (r.get("die_obligation") or "").startswith("DRC FAIL MARK DROPPED")]
-    return ("STRICT-DRC UNKNOWN AFTER DROP: %d of the signed units kept in the strict-DRC total have DRC unknown (no judged sweep on the counted database), %d of them because their "
-            "DRC FAIL mark named another database and was dropped (die_obligation 'DRC FAIL MARK DROPPED'): the strict total is more optimistic by units never re-measured on the "
-            "counted database\n" % (len(unknown), len(dropped)))
+    return ("STRICT-DRC UNKNOWN AFTER DROP: %d signed units kept in the strict-DRC total are DRC unknown (no judged sweep on the counted database); %d of these had a stale "
+            "DRC FAIL mark dropped (die_obligation 'DRC FAIL MARK DROPPED'): the strict total is more optimistic only about those %d\n" % (len(unknown), len(dropped), len(dropped)))
 
 
 def gate_unverifiable(rows):
