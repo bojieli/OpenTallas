@@ -247,3 +247,55 @@ def test_the_receipt_reads_the_effective_signal_ceiling_from_config_mk(tmp_path)
     assert json.loads((tmp_path / "cons_kit.json").read_text())["signal_max_layer"] == {"signal_max": "M9", "lifted_from": "M7"}
     assert S.config_ceiling((tmp_path / "config.mk").read_text())["effective"] == "M9"
     assert S.lift_cons_signal_max(tmp_path, "M9") is False                         # nothing left to lift
+
+
+# OWNER 12-18 ("go with M11 immediately"): OT_CONS_MAX_LAYER M10 / M11 only on a stack13 kit lifted to that layer by the
+# plan's listed exception; the cons-kit density clamp is unchanged (the m11_exception M9-PAIR needs the M9 arm's density).
+_EXC = {"stack_exception": {"max": "M11", "reason": "OWNER 12-18 instruction + M9 GRT overflow 4975"}}
+_M11 = {"OT_CONS_KIT": "1", "OT_CONS_UTIL": "0.10", "OT_CONS_MAX_LAYER": "M11", "OT_GEN_STACK13": "1", "OT_GEN_STACK13_MAX": "M11"}
+
+
+def test_cons_m11_accepted_with_stack13_exception():
+    s = gen_phys.cons_kit_settings(_M11, _EXC)
+    assert s == dict(util=0.10, max_layer="M11", pin_layer_adj=0.9)
+
+
+@pytest.mark.parametrize("lb, env", [
+    (None, _M11),                                                         # no plan exception at all
+    ({}, _M11),                                                           # plan without stack_exception
+    ({"stack_exception": {"max": "M10", "reason": "r"}}, _M11),           # exception names another layer
+    (_EXC, dict(_M11, OT_GEN_STACK13_MAX="M9")),                          # stack13 not lifted to M11
+    (_EXC, dict(_M11, OT_GEN_STACK13="0")),                               # stack13 off
+])
+def test_cons_m11_refused_without_matching_stack13_exception(lb, env):
+    with pytest.raises(ValueError):
+        gen_phys.cons_kit_settings(env, lb)
+
+
+def test_cons_m10_same_rule():
+    lb = {"stack_exception": {"max": "M10", "reason": "r"}}
+    env = dict(_M11, OT_CONS_MAX_LAYER="M10", OT_GEN_STACK13_MAX="M10")
+    assert gen_phys.cons_kit_settings(env, lb)["max_layer"] == "M10"
+    with pytest.raises(ValueError):
+        gen_phys.cons_kit_settings(env, None)
+
+
+@pytest.mark.parametrize("layer", ["M12", "M13", "M1", "M10x", "M011"])
+def test_cons_layer_m12_and_junk_always_refused(layer):
+    lb = {"stack_exception": {"max": "M11", "reason": "r"}}
+    with pytest.raises(ValueError):
+        gen_phys.cons_kit_settings(dict(_M11, OT_CONS_MAX_LAYER=layer), lb)
+
+
+def test_cons_m11_density_clamp_unchanged(tmp_path):
+    cfg = ["export MAX_ROUTING_LAYER = M7", "export PLACE_DENSITY = 0.5",
+           "export PRE_GLOBAL_PLACE_TCL = /work/face_flops.tcl", "export PRE_GLOBAL_ROUTE_TCL = /work/hold_repair_pre.tcl"]
+    c = list(cfg)
+    gen_phys.cons_kit_apply(c, tmp_path, gen_phys.cons_kit_settings(_M11, _EXC), "", "M7", cap_top="M11")
+    assert "export PLACE_DENSITY = 0.1" in c                       # min(kit 0.5, OT_CONS_UTIL 0.10), as for the M9 arm
+    assert "export OT_CONS_SIGNAL_MAX = M11" in c and "export MAX_ROUTING_LAYER = M11" in c
+
+
+def test_generator_passes_the_plan_layer_budget():
+    src = Path(__file__).with_name("gen_phys.py").read_text()
+    assert "cons_kit_settings(layer_budget=P.layer_budget)" in src

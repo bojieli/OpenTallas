@@ -1222,8 +1222,12 @@ CONS_KIT_PIN_LAYER_ADJ = 0.9
 _CONS_PLACE_PIN_LAYER = re.compile(r"^\s*place_pin\b[^\n]*?\s-layer\s+(M\d+)\b", re.M)
 
 
-def cons_kit_settings(env=None):
-    """OT_CONS_* env -> dict(util, max_layer, pin_layer_adj), or None when OT_CONS_KIT is unset / 0."""
+def cons_kit_settings(env=None, layer_budget=None):
+    """OT_CONS_* env -> dict(util, max_layer, pin_layer_adj), or None when OT_CONS_KIT is unset / 0.
+    OT_CONS_MAX_LAYER is a routing layer M2..M9.  OWNER 12-18 ("go with M11 immediately"): M10 / M11 also, but ONLY when
+    stack13.resolve(layer_budget, env) lifts this kit to that very layer through the plan's listed exception
+    (layer_budget.stack_exception max = that layer, OT_GEN_STACK13_MAX = that layer).  The density clamp (OT_CONS_UTIL)
+    is unchanged, so an M11 arm keeps the placement density of its failed M9 cons arm (m11_exception M9-PAIR)."""
     env = os.environ if env is None else env
     on = str(env.get("OT_CONS_KIT", "")).strip()
     if on in ("", "0"):
@@ -1234,8 +1238,19 @@ def cons_kit_settings(env=None):
     if not 0.0 < util <= 1.0:
         raise ValueError(f"OT_CONS_UTIL={util}: must be in (0, 1]")
     layer = str(env.get("OT_CONS_MAX_LAYER") or CONS_KIT_MAX_LAYER)
-    if not re.fullmatch(r"M[2-9]", layer):
-        raise ValueError(f"OT_CONS_MAX_LAYER={layer!r}: a routing layer M2..M9")
+    if re.fullmatch(r"M1[01]", layer):
+        import stack13 as _S13
+        try:
+            r = _S13.resolve(layer_budget, env)
+        except _S13.StackCeilingRefused as e:
+            raise ValueError(f"OT_CONS_MAX_LAYER={layer!r}: {e}")
+        exc = r.get("exception") or {}
+        if not (r.get("wanted") and r.get("max_layer") == layer and exc.get("max") == layer):
+            raise ValueError(f"OT_CONS_MAX_LAYER={layer!r}: M10 / M11 only on a stack13 kit lifted to {layer} by the plan's listed "
+                             f"exception (layer_budget.stack_exception max {layer}, OT_GEN_STACK13_MAX={layer}); stack13 resolves "
+                             f"wanted={r.get('wanted')} max {r.get('max_layer')} exception {exc or None} (OWNER 12-18)")
+    elif not re.fullmatch(r"M[2-9]", layer):
+        raise ValueError(f"OT_CONS_MAX_LAYER={layer!r}: a routing layer M2..M9 (M10 / M11 only with the stack13 exception)")
     adj = float(env.get("OT_CONS_PIN_LAYER_ADJ") or CONS_KIT_PIN_LAYER_ADJ)
     if not 0.0 <= adj < 1.0:
         raise ValueError(f"OT_CONS_PIN_LAYER_ADJ={adj}: in [0, 1) (1 leaves no track for the pin access itself)")
@@ -10263,7 +10278,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     cfg += rck_early_exports(P, tn)
     import pad_clock as PC
     PC.write_contract(P, tn, kd)
-    cons = cons_kit_settings()
+    cons = cons_kit_settings(layer_budget=P.layer_budget)
     if cons:
         import stack13 as _S13
         _pre = _S13.resolve(P.layer_budget, os.environ)   # LAYER-DEFAULT 12-17: the default stack lifts the kit top to M9: a cons row asking M9 gets M9, not the M7 clamp
