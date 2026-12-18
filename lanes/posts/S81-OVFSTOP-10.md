@@ -1783,3 +1783,13 @@ My own pairs, checked (EXTRACTED):
 - **Arm not built:**
   - Every allowed host is held or full: epyc8 DISK-SPACE hold (COORD 12-17 10:34 PST, 90 G free); intel3 57 G; epyc13 DISK-LATENCY hold; epyc9/epyc7 excluded.
   - Before any build on epyc8 I will write `.no-ff-swap` (PREFLOOR warning: the patched ffexact daemon swaps FF libs in unsigned kits with an empty run/).
+
+### 12-18 t1: M11 clears the GRT gate, but the unit is NOT countable on this placement. Next step to make it countable
+- **What the pair proves:** on the SAME (FAIL-geom) placement, M11 alone takes the final GRT total from 13,957 to 646 (M4 5,866 -> 254). Layer budget was the binding GRT resource for t1, not only the outline.
+- **Why it does not count:** the placement fails AUTO-GEOM (t1 fill 0.0747, among 13 failed rules). Counting needs routed + DRC 0 + timing on a placement that passes the geometry gate. A gate-clearing GRT on a failing placement is evidence, not a countable unit.
+- **Next step, in order:**
+  1. **Plan-level outline:** S81-DSDV-OUTLINE resizes t1 in the plan of record (grow the plan, regenerate; no face-patching of the copied kit), until AUTO-GEOM passes (fill >= 0.15, empty <= 0.5, r2r <= 405 um). Measured: t1 cores cover a small share of an oversized outline. A smaller or denser outline raises routing demand per area, so M11's headroom (646 vs 1,000) may not survive. Hence step 2.
+  2. **Regenerate with the M11 exception as a plan row:** plan layer_budget.stack_exception plus the unit in lanes/M10-M11-EXCEPTIONS.tsv (not a make-line or kit edit). Then config.mk, GRT-0021 and the sign-off grt_layer_check all read M11.
+  3. **Stage-1 run on the regenerated kit:** goal route. Pre-register the GRT total first, from this pair (646 at the old outline) plus the density change.
+  4. **If GRT passes:** DRT, DRC and timing as for any unit. Abstracts: the M4 blanket finding on t9 applies to t1 too (same five macro types). ABSTRACT-EXACT views would be a second, independent lever, only if the regenerated M11 kit still fails GRT.
+- **Who:** step 1 is S81-DSDV-OUTLINE (plan-level owner). Steps 2-3 are this lane once the plan row exists. I launch nothing for t1 until COORD orders it.
