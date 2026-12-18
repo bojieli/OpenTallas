@@ -681,18 +681,28 @@ def _strip_star_dirs(rel):
     return rel
 
 
+NOT_FILES = re.compile(r"\blsearch\b|\bstring\s+match\b|\bregexp\b|\bregsub\b|\blsort\b.*-glob|\bswitch\b|^\s*def\s|\blambda\b")
+PY_GLOBISH = re.compile(r"\.r?glob\(|\bglob\.glob\(|\bos\.path\.join\(|\bPath\(")
+
+
 def code_globs(text):
     """THE SCOPE RULE, rule 5 for a directory: the fnmatch patterns (kit-relative) of the files a CODE line globs or lists.
     `glob /work/fixes/*` -> fixes/* ; `glob /work/*.fix` -> *.fix ; `os.listdir('/work/fixes')` -> fixes/* .  A wildcard
     with no name in it (`*`, `/*`) counts only on a line that lists a directory, so `expr {$a * $b}` admits nothing."""
     out = set()
     for ln in _expanded_lines(text):
+        if NOT_FILES.search(ln):
+            continue                                              # `lsearch -glob`, `string match`, `regexp`: a pattern over a list or a string
         lists = bool(LISTS_DIR.search(ln))
         for tok in GLOB_TOKEN.findall(ln):
             rel = _kit_relative(tok)
             if rel is None:
                 continue
             rel = _strip_star_dirs(rel)
+            if re.fullmatch(r"\*{2,}/?", rel):                     # `**kw`, `**opts`: not a pattern
+                continue
+            if re.fullmatch(r"[*?]/?", rel) and PY_GLOBISH.search(ln) and "/work" not in ln:
+                continue                                           # `kit/'rtl').rglob('*')`: a Python listing of a directory this rule cannot tie to /work
             if lists or ("/" in rel and re.search(r"[A-Za-z0-9_.+]", rel)):    # `$w*h`, `*_*`, a regex: not a path, not on a listing line
                 out.add(rel)
         if lists:
@@ -708,7 +718,9 @@ def code_globs(text):
 # code_names nor code_globs can say which.  Main scanned every text file, so a narrowing that gives up here would launch a kit
 # main refused.  On such a line the scope is every text file ("being scanned costs nothing, not being scanned costs a skipped fix").
 FOR_STAR = re.compile(r"\bfor\s+\w+\s+in\s+(?:[^;]*\s)?\*(?=\s|;|$)")
-PY_READER = re.compile(r"\bopen\(|\bglob\b|\blistdir\b|\biterdir\b|\bscandir\b|\bwalk\b|\bread_text\b|\bread_bytes\b|\bPath\(")
+PY_LISTER = re.compile(r"\blistdir\b|\biterdir\b|\bscandir\b|\bglob\b|\brglob\b|\bwalk\b|\bfind\b|\bls\b")
+PY_READER = re.compile(r"\bopen\(|\bread_text\b|\bread_bytes\b|" + PY_LISTER.pattern)   # a word that lists or reads: a bare `Path(x) / y` or a prefix strip does neither
+ENV_ASSIGN = re.compile(r"^\s*(\w+)\s*=.*(?:\benviron\b|\bgetenv\b)")
 PY_COMPUTED = re.compile(r"""\bf['"]|os\.path\.join|\bjoinpath\b|\.format\(|['"]\s*%\s|['"]\s*\+|\+\s*['"]|\bPath\([^)]*\)\s*/""")
 
 
@@ -720,14 +732,21 @@ def reads_unnamed(text):
     Narrow on purpose (PR #106 round 4: 11 of 18 real kits were falsely refused when any computed path counted): `for f in *`
     counts after a `cd` / `pushd` (or when the line itself names /work), and a Python computed path counts only on a line that
     names /work -- the kit's own directory is the thing an unnamed read can hand over."""
-    cd_seen = False
+    cd_seen, env_vars = False, set()
     for ln in code_lines(text):
+        m = ENV_ASSIGN.match(ln)
+        if m:
+            env_vars.add(m.group(1))
         if CD_LINE.search(ln):
             cd_seen = True
         if FOR_STAR.search(ln) and (cd_seen or "/work" in ln):
             return ln.strip()
         if "/work" in ln and PY_READER.search(ln) and PY_COMPUTED.search(ln):
             return ln.strip()
+        # a directory taken from the environment is as unnamed as a computed one: it may be the kit's own
+        for call in re.findall(r"\b(?:listdir|scandir|iterdir|glob|rglob|walk)\(([^)]*)\)?", ln):
+            if re.search(r"\benviron\b|\bgetenv\b", call) or any(re.search(r"\b%s\b" % re.escape(v), call) for v in env_vars):
+                return ln.strip()
     return ""
 
 

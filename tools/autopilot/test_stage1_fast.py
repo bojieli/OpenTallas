@@ -1238,18 +1238,20 @@ STALE_KIT = Path(__file__).resolve().parent / "fixtures" / "stale_kit"
 
 
 def _stale_files():
-    return {p.name[:-4]: p.read_text() for p in sorted(STALE_KIT.glob("*.txt"))}
+    """{kit file name: text}; `<kit>__name.txt` is `name` of that kit (two kits carry their own stale signoff.py / kit_contract.py)"""
+    return {p.name[:-4].split("__")[-1]: p.read_text() for p in sorted(STALE_KIT.glob("*.txt"))}
 
 
 def test_fgs_a_real_stale_generated_kit_tool_set_plus_the_prose_marker_still_launches(tmp_path):
     """round 4, measured on 18 real hub kits: generated kits carry OLDER copies of the flow tools (bytes differ from the shipped
-    ones, so a hash skip cannot help) and kit scripts with `*` arithmetic, regexes and computed paths.  These seven files are copied
-    unchanged from S81-DSDV-PREFLOOR/nativeRF1Cold1217_nh/gen/dsdv_slice_lepe_nh_mus_C__t1 (stored as .txt so the shipped-tool
+    ones, so a hash skip cannot help) and kit scripts with `*` arithmetic, regexes and computed paths.  These files are copied
+    unchanged from S81-DSDV-PREFLOOR/nativeRF1Cold1217_nh/gen/dsdv_slice_lepe_nh_mus_C__t1, S81-OVFSTOP-10/codex1217/cluster/place1 (stale
+    signoff.py, kit_contract.py: they name /work in prefix-strips) and S81-ENG-RR/e-source-spread-1208 (lec_async.sh) (stored as .txt so the shipped-tool
     index does not see them).  With the writer tier open and the 12-16 prose marker added the kit must launch."""
     files = _stale_files()
-    assert len(files) == 7
+    assert len(files) == 10 and {"signoff.py", "kit_contract.py", "lec_async.sh"} <= set(files)
     chain = WRITES_TCL + "".join("source /work/%s\n" % n for n in files if n.endswith(".tcl")) + \
-        "".join("exec python3 /work/%s\n" % n for n in files if n.endswith(".py"))
+        "".join("exec python3 /work/%s\n" % n for n in files if n.endswith(".py")) + "exec sh /work/lec_async.sh\n"
     k = _chained_kit(tmp_path, "stale", CHAIN, dict(files, **{"chain.tcl": chain, "EVIDENCE_ONLY": EVIDENCE_ONLY, "NOTE": FIX}))
     for n in files:                                                 # none of them is a byte copy of a shipped tool
         assert not F.shipped_identical(k / n), n
@@ -1265,6 +1267,44 @@ def test_fgs_the_stale_tool_set_does_not_hide_a_real_loader(tmp_path):
     k = _chained_kit(tmp_path, "stale2", CHAIN, dict(_stale_files(), **{
         "chain.tcl": chain, "load.sh": "cd /work/fixes\nfor f in *; do . $f; done\n", "fixes/reseat": FIX, "NOTE": FIX}))
     assert "fixes/reseat" in _names(k)
+
+
+@pytest.mark.parametrize("text, want", [
+    ('p = Path(kit) / w[len("/work/"):]\n', False),                      # a bare /work prefix strip (stale signoff.py)
+    ('p = Path(kd) / value.replace("/work/", "", 1)\n', False),         # (stale kit_contract.py)
+    ('if not all(hook=="/work/"+n or "source /work/"+n in hooktext for n in names):\n', False),
+    ('for f in os.listdir(os.environ["FIXDIR"]):\n', True),             # main refused: an environment-derived directory counts
+    ('d = os.environ.get("FIXDIR")\nfor f in os.listdir(d):\n', True),
+    ('for f in glob.glob(os.path.join(d, "*")):\n', False),             # a name `d` we know nothing about: a stated limit below
+    ('d = os.environ.get("X")\nprint(d)\nfor f in os.listdir("/work/fixes"):\n', False),
+    ('for f in glob.glob(os.path.join(os.environ["D"], "fixes", "*")):\n', True),
+    ('open(os.path.join("/work", n)).read()\n', True),
+])
+def test_fgs_reads_unnamed_needs_a_reading_word_with_the_work_path_or_an_env_dir(text, want):
+    assert bool(F.reads_unnamed(text)) is want
+
+
+@pytest.mark.parametrize("line, want", [
+    ("set i [lsearch -glob $names *s]", set()),                  # a pattern over a list
+    ("def f(*args, **kw): return find(**kw)", set()),
+    ("g = lambda *a: walk(*a)", set()),
+    ("for f in sorted((k / 'rtl').rglob('*')):", set()),         # Python listing of a directory not tied to /work
+    ("for f in glob.glob(os.path.join(root, '*', 'base')):", set()),
+    ("for f in sorted(Path('/work/fixes').rglob('*')):", {"*", "fixes/*"}),
+    ("foreach f [glob *] { source $f }", {"*"}),                 # Tcl: unchanged
+])
+def test_fgs_code_globs_noise_table(line, want):
+    assert F.code_globs(line + "\n") == want
+
+
+def test_fgs_python_listing_of_a_variable_directory_is_a_stated_limit(tmp_path):
+    """STATED LIMIT (round 5): `Path(kd).glob('*')` / `glob.glob(os.path.join(d, '*'))` with a directory held in a variable and no
+    /work on the line cannot be told from the stale tools' own listings (kit_contract.py does exactly this); it is not scanned."""
+    k = _chained_kit(tmp_path, "pylimit", CHAIN, {
+        "chain.tcl": "exec python3 /work/gen.py\nsource /work/out.tcl\n",
+        "gen.py": "import sys\nfrom pathlib import Path\nd = Path(sys.argv[1])\ntext = ''.join(p.read_text() for p in d.glob('*'))\nopen('/work/out.tcl', 'w').write(text)\n",
+        "fixes/reseat": FIX})
+    assert _names(k) == []
 
 
 def test_fgs_a_format_built_python_path_still_refuses(tmp_path):
