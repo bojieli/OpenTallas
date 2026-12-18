@@ -84436,3 +84436,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - OPS-LANE 15:25 PST trend: epyc10 scratch2 164028 MB (floor 50 GB), epyc14 scratch2 2434673 MB (floor 150 GB).
+- 2026-12-18 15:26 PST DIED [S81-DSDV-XSTREET] ot-run oth-ubuntu-4069536-1797618232 on ubuntu: rc=137 after 18170 s, ended 15:26:31, log /tmp/xstreet-tools/t87_resume13.otrun.log, cmd: --mem 160 --threads 8 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/t87fix -- bash t87_resume.sh | class=OOM cause=OT-RUN-EVIDENCE ./route_resume.log: elapsed time = 00:19:35, memory = 70892.34 (MB). | evidence=./route_resume.log: ./route_resume.log: ./route_resume.log: [INFO DRT-0195] Start 1st optimization iteration. ./route_resume.log: Completing 10% with 2 violations. ./route_resume.log: elapsed time = 00:19:35, memory = 70892.34 (MB). ./route_resume.log: T87_ROUTE_EXIT 137
