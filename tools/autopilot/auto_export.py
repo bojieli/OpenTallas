@@ -427,6 +427,67 @@ def export_hold(path=None):
         return []
 
 
+RETIRED_STATUS = ('RETIRED', 'RETRACTED')
+MARKER_TIMEOUT_S = 20      # the refusal marker is best effort: a serial 120 s per refusal stalled the drain on an unreachable host
+
+
+def index_row_retired(r):
+    """an INDEX row whose STATUS column is exactly RETIRED / RETRACTED does not hold a unit name; free text (the src column, a note that mentions 'retired')
+    never retires a live row"""
+    return len(r) > 10 and str(r[10]).strip().upper() in RETIRED_STATUS
+
+
+def counted_name_blocker(u, rows, osha):
+    """-> the INDEX row that makes this scan record a SECOND database of an already exported name, else None.
+    COORD R83 (4): a record the host SCAN / ROUTED-kit pass found by itself (via scan / stage1, not counted) whose HASHED database is not one the unit's
+    name (die + element) already has an INDEX row for is not exported: a second database of a counted name is a swap and must be explicit, by its lane's
+    own enqueue (spool) or the counter (via count).  Rule: ANY INDEX row of the die + element blocks, a ROUTED-tier row too, except a retired / retracted
+    row.  kv3_pv_v3ne / v4e 12-18: the scan exported newer ungated 96 nm databases over counted ones.  The SAME database at a new path (the
+    SUPERSEDE-RECORD flow) and a first export (no INDEX row of that name) are unaffected.  Repaired databases of a counted name go in by enqueue
+    (spool), not by the scan."""
+    if u.get('via') not in ('scan', 'stage1') or u.get('counted'):
+        return None
+    die, el, _kind, _how = infer(u, rows)
+    same = [r for r in rows if r[0] == die and r[1] == el and not index_row_retired(r)]
+    if same and not any(len(r) > 7 and r[7] == osha for r in same):
+        return same[0]
+    return None
+
+
+def counted_name_err(u, rows, osha):
+    """-> '' or the reason a scan record is refused as a second database of an exported name (see counted_name_blocker)"""
+    r = counted_name_blocker(u, rows, osha)
+    if r is None:
+        return ''
+    return 'unit %s %s already has an exported record %s on another database: the host scan does not export a second database; its lane enqueues it explicitly' % (
+        r[0], r[1], str(r[3])[:12])
+
+
+def refusal_text(u, rows, osha):
+    """the text a lane needs: the reason, the blocking INDEX row and the exact enqueue command for this record"""
+    r = counted_name_blocker(u, rows, osha)
+    die, el, _k, _h = infer(u, rows)
+    cmd = 'python3 -I %s enqueue %s --die %s --element %s' % (os.path.abspath(__file__), u.get('signoff'), die, el)
+    return ('REFUSED-COUNTED-NAME: record %s (database %s) is a second database of %s %s, which already has INDEX record %s (database %s); the host scan does not '
+            'export it.  To export it deliberately, on %s: %s   (a lane that wants it counted also needs its SWAP-ALLOWED.tsv / DIE-BOUND row from COORD)'
+            % (str(u.get('record'))[:16], str(osha)[:12], die, el, str(r[3]) if r else '-', str(r[7])[:12] if r else '-', u.get('host'), cmd))
+
+
+def prune_counted_name_blocked(L, rows):
+    """drop the ledger's counted_name_blocked entries that must be re-evaluated: the record has an INDEX row now, or the blocking row retired / left"""
+    blocked = L.get('counted_name_blocked') or {}
+    for rec in list(blocked):
+        ent = blocked[rec]
+        if not isinstance(ent, dict):                        # an old-format entry is re-evaluated, never trusted
+            del blocked[rec]
+            continue
+        blocker = ent.get('blocker')
+        # an entry whose blocking row has an EMPTY record column cannot be matched back to a row: it is kept (pruning it re-hashed and re-logged every tick);
+        # it is re-evaluated when the record gains its own INDEX row
+        if any(r[3] == rec for r in rows) or (blocker and not any(r[3] == blocker and not index_row_retired(r) for r in rows)):
+            del blocked[rec]
+
+
 def export_hold_err(u, held=None):
     """-> '' or the reason.  An entry is a record sha256 prefix (that record) or "signed-db:<db sha prefix>" (any SIGNED record of that database,
     present or future: a rerun writes new bytes, so a record prefix alone cannot hold it)."""
@@ -1052,6 +1113,13 @@ elif mode == "asidespool":
         if re.fullmatch(r"[0-9a-f]{16}\.json", f) and os.path.isfile(os.path.join(SPOOL, f)):
             os.replace(os.path.join(SPOOL, f), os.path.join(fd, f))
             open(os.path.join(fd, f + ".reason"), "w").write(json.dumps(dict(reason=why, at=time.strftime("%%Y-%%m-%%dT%%H:%%M:%%S%%z"))) + "\n")
+    print("{}")
+elif mode == "refusal":
+    so = arg["signoff"]
+    if os.path.basename(so) == "signoff.json" and os.path.isfile(so):
+        tmp = os.path.join(os.path.dirname(so), ".REFUSED-COUNTED-NAME.tmp")
+        open(tmp, "w").write(str(arg["text"])[:4000] + "\n")
+        os.replace(tmp, os.path.join(os.path.dirname(so), "REFUSED-COUNTED-NAME.txt"))
     print("{}")
 elif mode == "rmspool":
     for f in arg["files"]:
@@ -2921,9 +2989,12 @@ def drain(a):
             if repoll:
                 poll_spool()
 
+    marker_dead = set()      # hosts whose refusal marker probe already failed in this drain: not tried again (an unreachable host stalled every refusal)
+
     def pick(cands):
         todo = []
         named, held_ = receipt_handover(), export_hold()
+        prune_counted_name_blocked(L, rows)
         for u in cands:
             if 'err' not in u:
                 _why = export_hold_err(u, held_) or receipt_scope_err(u, named)
@@ -2934,6 +3005,8 @@ def drain(a):
                 if _line:
                     say(_line)
                 continue
+            if u.get('via') in ('scan', 'stage1') and str(u.get('record')) in (L.get('counted_name_blocked') or {}):
+                continue          # COORD R83 (4): already refused as a second database of a counted name; only a lane's spool enqueue reaches it
             key = '%s:%s' % (u['host'], u['odb'])
             prev = L['units'].get(key, {})
             k2 = supersede_key(key, u['record']) if isinstance(u.get('record'), str) else None
@@ -3004,6 +3077,24 @@ def drain(a):
         k2 = supersede_key(key, u['record']) if isinstance(u.get('record'), str) else None
         sup = superseded_records(L, u, osha, rows)
         own = L['units'].get(k2) or {} if k2 else {}
+        _why = counted_name_err(u, rows, osha)
+        if _why:
+            # {record: {odb, blocker}}: pick() skips the record from now on (no re-hash on every scan tick of the 72 h window, no second log line, no second
+            # marker); a spool enqueue is not affected.  Saved BEFORE the log line and the marker, so a crash after them cannot repeat them.
+            _blk = counted_name_blocker(u, rows, osha)
+            L.setdefault('counted_name_blocked', {})[str(u.get('record'))] = dict(odb=osha, blocker=str(_blk[3]) if _blk else '')
+            if not a.list_only:
+                save_ledger(L)
+            _text = refusal_text(u, rows, osha)
+            say('%s %s:%s: %s' % (u.get('via'), u.get('host'), u.get('signoff'), _text))
+            if not a.list_only:
+                if u['host'] not in marker_dead:
+                    try:        # LANE-VISIBLE: the kit's own stage1 dir gets the same text (the lane that owns the kit reads it there); best effort, short timeout
+                        probe(u['host'], 'refusal', dict(signoff=u['signoff'], text=_text), timeout=MARKER_TIMEOUT_S)
+                    except Exception as e:      # noqa: BLE001
+                        marker_dead.add(u['host'])
+                        say('refusal marker %s: %s (no more marker tries on %s in this drain)' % (u.get('signoff'), e, u['host']))
+            return
         wd = None
         if (u.get('hint') or {}).get('supersede_die'):
             wd, _why = wrongdie_supersedes(L, u, osha, rows)
