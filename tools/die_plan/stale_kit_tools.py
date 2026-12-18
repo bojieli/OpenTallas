@@ -169,7 +169,8 @@ def check(kits, env=None, out=print):
             if name == "abc_kit.script" and km == rm:
                 out("STALE-KIT-TOOL abc_kit.script unresolved raw template in %s" % kit)
                 continue
-            out("STALE-KIT-TOOL %s md5 %s != rt %s (kit %d B, rt %d B) in %s" % (name, km, rm, kb, rb, kit))
+            out("STALE-KIT-TOOL %s md5 %s != rt %s (kit %d B, rt %d B) in %s%s" % (name, km, rm, kb, rb, kit,
+                                                                                  " (differs from rt; the kit copy may be newer)" if name in (extra or {}) else ""))
             if replace and name in (extra or {}):
                 out("STALE-KIT-TOOL %s NOT replaced: warn only (copy it from rt by hand)" % name)
             elif replace:

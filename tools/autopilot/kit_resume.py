@@ -29,6 +29,7 @@ a source on a host we cannot reach) -> full rebuild.  Stdlib only: the same file
 fleet host (python3 - <args> < kit_resume.py).
 """
 import errno
+import fnmatch
 import hashlib
 import glob
 import json
@@ -224,8 +225,19 @@ def config_change_after(base, config, texts, stage, s):
     # a changed value is ignored only as plain tokens: $(..) ${..} backticks, a backslash continuation or anything else make could evaluate may set another variable
     if not all(PLAIN_VALUE_RE.fullmatch(v) for k in changed for v in (str(old.get(k, "")), str(config.get(k, "")))):
         return False
-    st = config_var_stages({k: config.get(k, "") for k in changed}, texts, stage)
-    return all(st[k] == GATE or (st[k] in IDX and IDX[st[k]] > IDX[s]) for k in changed)
+    # a variable whose (unchanged, so old == new) value mentions a changed one ($(N), ${N}, a bare name) is affected by the change: judged by ITS stage too, transitively
+    affected = set(changed)
+    grew = True
+    while grew:
+        grew = False
+        for u in set(old) | set(config):
+            if u in affected:
+                continue
+            if any(re.search(r"(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % re.escape(n), str(v)) for n in affected for v in (config.get(u, ""),)):
+                affected.add(u)
+                grew = True
+    st = config_var_stages({k: config.get(k, "") for k in affected}, texts, stage)
+    return all(st[k] == GATE or (st[k] in IDX and IDX[st[k]] > IDX[s]) for k in affected)
 
 
 def config_baseline_sha(K, base):
@@ -384,6 +396,9 @@ FAST_STAMPS = ("stage1_fast.on", "abstract_exact.py.s1deferred")
 _FAST_GUARD_RE = re.compile(r"(?ms)^[ \t]*# STAGE1-FAST-BEGIN\b.*?^[ \t]*# STAGE1-FAST-END[^\n]*\n?")
 
 
+_GLOB_RE = re.compile(r"[\w.\-/]*[*?\[][\w.\-/*?\[\]]*")
+
+
 def drop_fast_stamps(K, files):
     """files without the two stage1_fast.py outputs, unless some other kit text (guard blocks removed: they name the flag by design) mentions the name: then it is read, an input"""
     cand = [f for f in files if f in FAST_STAMPS]
@@ -400,7 +415,7 @@ def drop_fast_stamps(K, files):
             txt = _FAST_GUARD_RE.sub("", open(p, errors="replace").read())
         except OSError:
             continue
-        named.update(n for n in cand if n in txt)
+        named.update(n for n in cand if n in txt or any(fnmatch.fnmatchcase(n, g.split("/")[-1]) for g in _GLOB_RE.findall(txt)))   # a glob (/work/stage1_fast.*) names it too
     return [f for f in files if f not in FAST_STAMPS or f in named]
 
 
