@@ -82790,3 +82790,17 @@ live_usage_refusal(partial) covers: blind/hidden other-user processes (fail clos
 - 2026-12-18 12:24 PST KV-PV-REBUILD 2026-12-18 UTC -- v3 bounded tap-site search: CLOSED NEGATIVE (intel2, 40/40 attempts, predicate pre-registered in /tmp/p16x/p16_pre.txt with a stated <15% success prediction): every attempt regrows the reset tree at depth 14 (relays 1097-1149 vs base 15/1136); no attempt keeps the landing reset contract. Log: intel2 /tmp/p16x/results.tsv (one row per attempt). Also: the TAPMATCH clause is unattainable by site choice (density taps 227 -> 223 when the column moves). => the v3 re-floor cannot keep the landing reset contract; no P16 for v3.
   - v3 remaining route: (B') plan-level bus split into two narrower hard landings in the free strip / south-face middle (pv_S_2 re-kit, ~2-3 days) or (C) M11 + accept. Your call; v3 M11 kit still running to its GRT verdict.
   - v2ne macro-seat channel widening (~20 um at the SRAM junction ~(1000,600)): composing on P15b now (macro seats only; stop if the reset tree changes).
+- 2026-12-18 12:25 PST AUTO-EXPORT qwen_kvsys/kv3_pv (scan epyc14:/srv/opentallas-scratch2/claude/KV-PV-STRAP/t96/kv3_pv/kit/stage1_bf_20261218_163227/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pv__ax_ae1455c4bf (full record rtx-pro, metadata+display AGIdock), ODB sha ae1455c4bfa8, record eb4fd5616225, TT None FF None, INDEX rows on both
+  AUTO-EXPORT qwen_kvsys/kv3_pv_v8 (scan epyc14:/srv/opentallas-scratch2/claude/KV-PV-STRAP/t96/kv3_pv_v8/kit/stage1_bf_20261218_163337/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pv_v8__ax_3f96c1f9aa (full record rtx-pro, metadata+display AGIdock), ODB sha 3f96c1f9aa03, record f8ad8974796a, TT None FF None, INDEX rows on both
+  AUTO-EXPORT qwen_kvsys/kv3_pv_v6e (scan epyc14:/srv/opentallas-scratch2/claude/KV-PV-STRAP/t96/kv3_pv_v6e/kit/stage1_bf_20261218_162741/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pv_v6e__ax_846df5ca9b (full record rtx-pro, metadata+display AGIdock), ODB sha 846df5ca9b50, record 0b21fa998469, TT None FF None, INDEX rows on both
+  AUTO-EXPORT qwen_kvsys/kv3_pv_v7e (scan epyc14:/srv/opentallas-scratch2/claude/KV-PV-STRAP/t96/kv3_pv_v7e/kit/stage1_bf_20261218_164233/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pv_v7e__ax_362766d5e3 (full record rtx-pro, metadata+display AGIdock), ODB sha 362766d5e376, record d70b3bc76cf9, TT None FF None, INDEX rows on both
+- 2026-12-18 12:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 96G; epyc14 65% 2.5T; epyc9 85% 1.1T; epyc10 97% 239G; epyc7 91% 726G; intel3 94% 206G;
+# UNIT-FAIL 2026-12-18 12:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: oth-ubuntu-3852176-1797623954.scope,oth-ubuntu-3852184-1797623954.scope
+epyc13: ok
+epyc14: ok
+intel3: ok
