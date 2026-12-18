@@ -84460,3 +84460,4 @@ intel3: ok
 - OPS-LANE 15:39 PST trend: intel3 scratch2 152585 MB.
 - 2026-12-18 15:40 PST FLEET epyc8 disk 15:40 PST: 99% used, 105 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-18 15:40 PST FLEET bigproc epyc7 15:40 PST: POOL parent pid 536862 has 93 'python3' workers outside ot-run; parent cmd: python3 tools/die_plan/plan_gate_pre.py check --tree . --plan /srv/opentallas-scratch2/claude/KV-PV-REBUILD/plan_P17_c5_v3split/plan_row_KV-AREA-C5.p17_v3split.json --asb (outside ot-run; reported only, nothing stopped)
+- OPS-LANE 15:40 PST trend: epyc10 scratch2 160231 MB (floor 50 GB), epyc14 scratch2 2413906 MB (floor 150 GB).
