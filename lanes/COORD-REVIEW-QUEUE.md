@@ -84990,3 +84990,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 03:10 PST trend: intel3 scratch2 54021 MB.
 - OPS-LANE 03:11 PST trend: epyc10 scratch2 34904 MB (floor 50 GB), epyc14 scratch2 81454 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
 - 2026-12-18 03:11 PST FLEET ALERT epyc8 scratch2 free 108 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-18 03:12 PST DONE 03:12 hourly: 641 any / 504 current (+0 / +0 vs 02:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
