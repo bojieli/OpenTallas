@@ -673,3 +673,19 @@ The freeze case's 10 real markers are all two-net or short/non-net EOL candidate
   - then kit -> route on epyc14.
 
 **Rip jobs:** all running (OK noted). The first verified results will be posted when the D step lands.
+
+## 2026-12-18T16:50Z SIGN-QC-HEAD-R2 [-> COORD] first verified rip results (changes only)
+
+| unit | real before -> after (fresh drc_truth on the result) | nets changed (netdiff) | merged short scan | verdict |
+|---|---|---|---|---|
+| sle_cland_w2104_s_s34 | 1 -> **0** (same-net Lef58EolKeepOut M2, net u_ring/net5363) | 1 (that net; total wire 35.3 -> 36.8 um, vias 78 -> 76) | shorts 0, pairs 0 | **CLEARED.** Result db 1bf3a03c621e; PG check queued (epyc14 memory) |
+| sle_cland_w457_e_s9 | 1 -> 1 | 0 (rip re-routed the net identically) | 0 | not cleared: a plain rip reproduces the same geometry |
+| sle_cland_w517_n_s10_2 | 2 -> 2 | 2 | 0 | not cleared |
+| sta_region_nb0_h17_n7_s8_bt3 | (D running) | | | |
+| hd_lep0N_w (job 3 step 1) | route failed: DRT-0155 (M9 guide vs the M8 forced ceiling) | | | eol_ripset's own DRT-0155 fallback re-planned it with no forced ceiling (same 17 nets) and it re-runs now (rip_unit_v4) |
+
+- **sle_cland_w2104_s_s34, next:** PG, then the timing sign-off on the counted record's basis.
+  - Only the archive export survives (6_final.sdc is the POST-ROUTE SDC, plus signoff.json); there is no golden constraint.sdc donor.
+  - Its 12-13 SDC-PROVENANCE waiver is sha-bound to odb 346edbc718db, not the counted 06ee51d397ee.
+  - Per the w517_n_200 precedent (DO NOT REPLACE on a different sign-off basis), I will not sign it on a post-route SDC. I am searching for the golden SDC / kit basis first; the result is held until then.
+- **Same-net EOL (w457, w517):** a plain rip does not move these. This matches QC-DRC-REPAIR2's "no named mover" row. They need a router-legal pin-access/landing change, not another rip.
