@@ -669,7 +669,8 @@ def _py_literals_substituted(lines):
     name that is never assigned a /work literal or an environment value -- `d = sys.argv[1]` then `os.listdir(d)`; `run =
     sys.argv[1:]` then `os.listdir('.')`; a function parameter (`Path(kd).glob('*')`, which the stale kit_contract.py does in every
     generated kit, so counting it would bring the 12-16 false refusals back).  A lister that takes sys.argv / os.environ DIRECTLY
-    on the line (`os.scandir(sys.argv[1])`) does count (reads_unnamed)."""
+    on the line (`os.scandir(sys.argv[1])`) does count (reads_unnamed).  Also a known limit (it existed on main): a same-line chain
+    `a = '/work'; d = os.path.join(a, 'fixes')` is not resolved -- only a whole-line assignment is."""
     known, out = {}, []
     for ln in lines:
         # ONE pass over the line's identifiers, however many names are tracked (a file with thousands of path constants took
