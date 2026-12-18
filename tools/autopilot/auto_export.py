@@ -278,7 +278,11 @@ def routed_tier_pass(rec, receipt_ok=False):
                 and bool(ob.get("accepted")) and ob.get("rejected") == 0)
         # PER-RECORD RULING (COORD 12-07, kv3_sys_c): this one database's die obligation is proven by DIE-S81-KV on the gP1c die
         # (lanes/evidence/DIE-S81-KV/kv3_sys_c, 92/92 boxes TIED; only the kit's older plan sha differed).  Not a general rule.
-        ruled = pgc.get("verdict") == "PASS-WITH-DIE-OBLIGATION" and h in ("f948c5ee885352a71d6d667bcb92ba2effbe66c2516a4bf97420974536ddfb5a",)
+        # PG-SUPPLY-JOIN 12-18: in general a PASS-WITH-DIE-OBLIGATION verdict counts when it carries the die evidence it was accepted
+        # with (pg_connectivity.apply_obligation embeds die_obligation_evidence = dict(file, sha256, content) only on acceptance)
+        evid = d(pgc.get("die_obligation_evidence"))
+        ruled = pgc.get("verdict") == "PASS-WITH-DIE-OBLIGATION" and (
+            ok_hex(evid.get("sha256")) or h in ("f948c5ee885352a71d6d667bcb92ba2effbe66c2516a4bf97420974536ddfb5a",))
         if not (pgc.get("verdict") == "PASS" or rail or ruled) or pgc.get("macros_without_supply_pin") or pgc.get("open_macro_supply_iterms"):
             return False
     elif not (pg and pg.get("verdict") == "PASS" and not pg.get("open_terms")):
