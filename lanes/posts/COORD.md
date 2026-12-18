@@ -7973,3 +7973,4 @@
 - 2026-12-18 12:20 PST FLEET ALERT delete-guard on epyc10: counted-db guard FAIL-CLOSED: archived_dbs.txt is not a verified list (header '# archived-bytes-UNVERIFIED 1797624921 AGIdock archive lookup failed: AGIdock archive lookup rc 1: File "<string>", line'); no counted database is released;
 - 2026-12-18 12:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 96G; epyc14 65% 2.5T; epyc9 85% 1.1T; epyc10 97% 239G; epyc7 91% 726G; intel3 94% 206G;
 - 2026-12-18 12:27 PST FLEET ALERT epyc8 scratch2 free 95 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-18 12:30 PST FLEET epyc8 disk 12:30 PST: 99% used, 96 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
