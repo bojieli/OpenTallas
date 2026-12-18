@@ -1904,3 +1904,19 @@ My own pairs, checked (EXTRACTED):
 - **c3x_t1, ruling 4:** its M11 regen already runs on epyc9 (batch 1, c3x_t1_m11), away from the epyc13 disk latency.
 - **svc_hi rs__t3, svc_lo rs__t6:** left to S81-SVC-OWNER (ruling 3).
 - **Running on epyc9:** 8 M11 regens, the t9 ABSTRACT-EXACT arm and the pvso_t2 M9 arm.
+
+### 12-18 lepw_mu_C__t1: FRESH from the plan of record, M11 regen launched on epyc9 (COORD ruling; no channel arm used)
+- **Step 1, generation:** a bare `gen.py phys` on plan 33aebeb712b4 refuses ("bus xring_i0 is not bound to any leaf port"). Per S81-DSDV-XSTREET this is not a plan defect: the binding lives in the wave's strict-bind output, which a bare gen never reads.
+- **Step 2, the recipe used** (XSTREET's plan-of-record Cp recipe with the type swapped):
+  - `kit_wave.py private-spec s81 dsdv_slice_lepw_mu_C__t1 --plan plan_s81_formG2g_nonsvc_1203.json (sha 33aebeb712b43bdd…, 292,960,720 B) --host epyc9 --bind-out S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203_postbind_1203103800/_postbind/out --rt ac15acf1d7e8 --lane S81-OVFSTOP-10 --work S81-OVFSTOP-10/lepw_mu_gen --goal place`, then run-item.
+  - Spec: hub ~/coord/autopilot/private_specs/S81-OVFSTOP-10/s81_dsdv_slice_lepw_mu_C__t1_1218073708/spec.json.
+  - gen + gen_kit passed. It stopped at stack13_postgen (rc 78) as expected: the formG rt predates stack13.
+  - Generated kit: macro_place 4e88365ba401 (47 macros), DIE 1512 x 1226.88, PLACE_DENSITY 0.5, M8, no STACK13.
+- **Step 3, the M11 build** with dsdv_rebuild_kit:
+  - The first try on my plan copy 6688cc8d REFUSED. rt now resolves views from the plan (PR #248), and the plan copy does not resolve this kit's views. The failed dir is left with a FAILED_BUILD_NOTE.
+  - The second try is the current recipe: --plan 33aebeb712b4 (the plan this kit was generated from) --narrow --max-layer M11 --keep-source-views. The source views ARE the plan-of-record views of a fresh generation.
+  - Result: m11regen/lepw_mu_t1_m11b. MAX_ROUTING_LAYER M11, STACK13, stack13.lef, state clean, macro_place sha = source.
+- **Density:** 0.5, from the plan of record, not changed. The siblings' 0.2 came from their own source kits.
+- **XSTREET's clk_t87 short check** (on the 12-09 array clk_t87 sat on capc5r VSS M7): here clk_t87 is at M7 (1078.56, 1156.51). The single capc5r u_cap is at (34.668, 69.132) R0, 336.96 x 414.72, so it spans x 34.7-371.6. No overlap (EXTRACTED).
+- **Launched:** oth-ubuntu-3543904-1797608982 on epyc9, three flags, OT_STAGE=1, goal grt. Memory read: 597 G available.
+- **Abstracts:** this kit carries the plan-of-record (blanket) views. The exact views bind through PR #260 (merged) and #264 (open). This run measures M11 alone.
