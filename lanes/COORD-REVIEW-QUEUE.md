@@ -78148,3 +78148,29 @@ core as it goes, which is why it is slow.
 - 2026-12-18 06:19 PST DIED [FAM-RECORD-DRC-OUT] ot-run oth-ubuntu-669676-1797603442 on renewed-glider: rc=2 after 128 s, ended 14:19:27, log /srv/opentallas-scratch2/claude/FAM-RECORD-DRC-OUT/4889224bfc96/run.log, cmd: --mem 64 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/FAM-RECORD-DRC-OUT/4889224bfc96 -- env OT_HEAVY_STAGE=2 python3 -I  | class=SETUP cause=OT-RUN-EVIDENCE ./run.log: usage: drc_truth.py [-h] --odb ODB [--image IMAGE] [--threads THREADS] | evidence=./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/002cfacfe531 (current; TOOLSTALE reference for the whole run) ./run.log: ot-heavy: waiting for memory on renewed-glider: SIMPLE_PEAK: MemAvailable 116 - 48 headroom - 40 expected growth of 36 running [stag
 - 2026-12-18 06:19 PST DIED [FAM-RECORD-DRC-OUT] ot-run oth-ubuntu-672156-1797603445 on renewed-glider: rc=1 after 127 s, ended 14:19:30, log /srv/opentallas-scratch2/claude/FAM-RECORD-DRC-OUT/b1717dab03b3/run.log, cmd: --mem 64 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/FAM-RECORD-DRC-OUT/b1717dab03b3 -- env OT_HEAVY_STAGE=2 python3 -I  | class=RUNTIME-INPUT-MISSING cause=OT-RUN-EVIDENCE ./run.log: FileNotFoundError: [Errno 2] No such file or directory: '/srv/opentallas-scratch2/c | evidence=./run.log: File "/srv/opentallas-scratch2/claude/rt/5bedadaebd82/tools/die_plan/drc_truth.py", line 255, in run ./run.log: sha = sha256_file(odb) ./run.log: File "/srv/opentallas-scratch2/claude/rt/5bedadaebd82/tools/die_plan/drc_truth.py", line 243, in sha256_file ./run.log: with open(p, "rb") as f
 - 2026-12-18 06:19 PST DIED [FAM-RECORD-DRC-OUT] ot-run oth-ubuntu-694693-1797603509 on renewed-glider: rc=1 after 66 s, ended 14:19:32, log /srv/opentallas-scratch2/claude/FAM-RECORD-DRC-OUT/9601dd59ebf8/run.log, cmd: --mem 64 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/FAM-RECORD-DRC-OUT/9601dd59ebf8 -- env OT_HEAVY_STAGE=2 python3 -I  | class=RUNTIME-INPUT-MISSING cause=OT-RUN-EVIDENCE ./run.log: FileNotFoundError: [Errno 2] No such file or directory: '/srv/opentallas-scratch2/c | evidence=./run.log: File "/srv/opentallas-scratch2/claude/rt/5bedadaebd82/tools/die_plan/drc_truth.py", line 255, in run ./run.log: sha = sha256_file(odb) ./run.log: File "/srv/opentallas-scratch2/claude/rt/5bedadaebd82/tools/die_plan/drc_truth.py", line 243, in sha256_file ./run.log: with open(p, "rb") as f
+## 2026-12-18 14:30 UTC [DSDV-PREFLOOR] PRE-REGISTERED: t6 M11 arm with the 11-30 xrt1 view swapped into the CTS database (c1x_t6.m11eol)
+LABEL: view swapped inside the CTS database (renamed macro), measurement only, NOT countable.  Placement FAILS AUTO-GEOM;
+blanket abstracts on the other macros.  COORD 12-18 (a).
+- Kit: epyc9:/srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/c1x_t6.m11eol/gen/dsdv_slice_c1x_C__t6 = a copy of
+  c1x_t6.m11b through CTS (4_cts.odb sha256 615ab7f3e3a4... identical before the swap; no 5_* files).  Lease 72 h, .no-ff-swap
+  marker, in the 24 h renewal loop.  Unit oth-ubuntu-686148-1797603480, rt 002cfacfe531.
+- Swap: lanes/evidence/S81-DSDV-PREFLOOR/tools/eolswap/{eolswap.py sha256 6e0b6122b741..., eolswap_dump.tcl 4814fb86da80...},
+  posted before it ran, run through ot-run on epyc9 (unit oth-ubuntu-477091-1797602946, exit 0).  Receipt
+  (moved_out_of_kit/eolswap_receipt.json): u_bound.u_u_s_5S_u_lp_u_xr ot_s81sl_xrt1 -> ot_s81sl_xrt1__eol1130; old LEF
+  88d1ce731189..., 11-30 LEF c1f0a4ab6350..., renamed copy a10424449d70... (differs only in the MACRO and END lines);
+  4_cts.odb 615ab7f3e3a4 -> 76dd6a3459e8; instances 615,280 before = after; xyz hash (name, x, y, orient, status of every
+  instance) 5f08f3b07cd0 before = after; u_xr pin-to-net rows 7,565 identical before/after, all 7,565 connected = view pins.
+- Resume: config.mk restored to the pre-setting copy (sha256 2770040d...), `kit_resume.py rebaseline`, then the labelled
+  OT_GRT_RESID_BINS = 8 pair re-appended (same as m11b's resume).  First relaunch was refused by RESYNTH-GUARD (exit 12, nothing
+  ran); kit_resume then flagged un-baselined non-inputs inside the kit (my eolswap/ files and receipts, 1_synth_odb.v,
+  review/nets.tsv), which I moved to the arm's moved_out_of_kit/ (MOVED.txt; none is read by stage-1 GRT/DRT).  `kit_resume
+  auto` then: start grt, reused synth/floorplan/place/cts.  Relaunched under the restart guard (cancel on discard/full restart).
+- Differences from c1x_t6.m11b's resume: ONLY the u_xr master (11-30 view) -- plus host epyc9 and rt 002cfacfe531 (m11b's
+  resume: epyc7, rt 6ce99f7f130d).  Orientation MX unchanged.
+- PREDICTION: Lef58EolKeepOut on u_xr <= 100 (m11b: 5,379) and total detailed-route violations <= 500 by iteration 14
+  (m11b: 5,623).  FALSIFIED if u_xr EolKeepOut > 1,000.  If falsified, orientation MX is the next suspect.
+- Other running kits on the OLD view: arm B c1x_t6.m11d02 (u_xr MX; at GRT iteration 21 with overflow 2 -- if it ever reaches
+  detailed route it carries the same edge-pin class) and lepe_nh_mus (u_xr R0, still in GRT).  Both mine; neither swapped
+  (their GRT is running; a swap needs a stop).
+- PR #248 (dsdv_rebuild_kit.py takes macro views from the plan's resolved source, refuses unresolvable/missing/design-changing
+  views, --keep-source-views opt-out): open, not merged, head 7dc5b4ab7fec; awaiting COORD's independent review.
