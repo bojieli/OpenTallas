@@ -81810,3 +81810,19 @@ Not run: a copy-run of the whole hub input set (needs the live counter cache and
 - 2026-12-18 10:39 PST DIED [S81-OVFSTOP-10] ot-run oth-ubuntu-506143-1797603027 on tolerant-swine: rc=2 after 16123 s, ended 10:39:05, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/S81-OVFSTOP-10/ae_t9.otrun.log, cmd: --mem 64 --threads 12 --hosts epyc9 --strict-host --priority die --no-spill --dir /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/ae_t9_arm/g | class=ROUTE-FAIL cause=OT-RUN-EVIDENCE ./dsdv_slice_c1x_C__t9/run_grt.log: make: *** [Makefile:585: /work/run/results/asap7/dp_dsdv_s | evidence=./dsdv_slice_c1x_C__t9/run_grt.log: OT_GRT_RESID_REFUSE total overflow 968 is above the residual rule (FLOW-GRT-RESID) ./dsdv_slice_c1x_C__t9/run_grt.log: child process exited abnormally ./dsdv_slice_c1x_C__t9/run_grt.log: Error: global_route.tcl, 198 GRT-0116 global route finished with congestion a
 - 2026-12-18 10:40 PST FLEET epyc8 disk 10:40 PST: 99% used, 127 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-18 10:40 PST DIED [S81-DSDV-XSTREET] ot-run oth-ubuntu-997818-1797619082 on ubuntu: rc=1 after 132 s, ended 10:40:02, log /tmp/xstreet-tools/pic2.otrun.log, cmd: --mem 40 --threads 4 --hosts epyc14 --dir /srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/t87fix/pg -- bash pic2_run.sh | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./pic2.log: ValueError: invalid literal for int() with base 10: 'wire337381' | evidence=./pic2.log: ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^ ./pic2.log: File "/srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/t87fix/pg/pic2.py", line 90, in handle_route ./pic2.log: x = prev[0] if vals[0] == "*" else int(vals[0]) ./pic2.log: ~~~^^^^^^^^^ ./pic2.log: ValueError: invalid literal for int() 
+### 12-18 RESULT t9 ABSTRACT-EXACT arm (M11 + five exact views, epyc9): final GRT total 968, M4 567 (EXTRACTED)
+- **Source:** ae_t9_arm 5_1_grt.log (18:39Z). `GRT-0021 Max routing layer: M11`.
+- **Final GRT-0096 per layer:** M2 10, M3 66, **M4 567**, M5 72, M6 63, M7 34, M8 73, M9 22, M10 52, M11 9. **Total 968** (Max H 12 / Max V 21).
+- **Congestion reports:** congestion-5 H 4,110 / V 328 -> congestion-10 H 567 / V 85.
+- **Stage verdict: FAIL_route.**
+  - `GRT-0116 ... above the residual allowance`; `OT_GRT_RESID_REFUSE total overflow 968 is above the residual rule (FLOW-GRT-RESID)`.
+  - This kit's failfast_rules sets OT_GRT_RESID_MAX = 500, so its effective GRT gate is 500, not 1,000.
+  - t1_m11's 646 passed under its own kit's residual setting (13 bins, top-3 77%).
+- **Versus t9_m11** (same M11, blanket views, epyc13): total 1,550 -> 968 (-37.5%); M4 1,061 -> 567 (-46.6%); H share 87% -> 81%.
+- **Scored against the registered predictions:**
+  - COORD's "M4 < 500 AND total < 1,000": total MET (968); M4 MISSED (567 > 500). Prediction not met as a whole.
+  - Falsifier "M4 >= 800": NOT falsified.
+  - My ESTIMATE (M4 200-600, total 500-1,200): inside.
+- **Remaining M4:** M4 still dominates (59% of 968).
+  - xrt1 keeps 64.7% M4 OBS (its real metal is 20%; the grown OBS covers 65%) and eng_finish 47%.
+  - Those two views, and the 4 generated SRAM/ROM types at 99.6-99.8% M4 blanket with no signed DB, are the M4 obstruction left in this kit (INFERENCE: not localised per bin yet).
