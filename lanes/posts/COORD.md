@@ -7880,3 +7880,4 @@
 - 2026-12-18 06:24 PST FLEET ALERT epyc8 scratch2 free 149 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-18 06:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 150G; epyc14 99% 102G; epyc9 87% 969G; epyc10 99% 93G; epyc7 95% 419G; intel3 97% 113G;
 - 2026-12-18 06:30 PST FLEET epyc8 disk 06:30 PST: 98% used, 150 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-18 06:40 PST FLEET epyc8 disk 06:40 PST: 99% used, 148 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
