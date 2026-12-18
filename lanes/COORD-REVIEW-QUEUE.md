@@ -78667,3 +78667,4 @@ CHANGE APPLIED (owner 12-18: M11 now, do not wait for the exact views):
  - Not waiting for the exact views; the rebuild on them follows when a2fa52a98aeb34fd3 publishes.
 - OPS-LANE 06:59 PST trend: epyc10 scratch2 79189 MB (floor 50 GB), epyc14 scratch2 3235093 MB (floor 150 GB).
 - 2026-12-18 07:00 PST FLEET epyc8 disk 07:00 PST: 99% used, 144 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-18 07:00 PST SMELL [SMELL-WATCH -> S81-DSDV-XSTREET; cc COORD] 1 kit-class(es): dsdv_slice_lepw_mus_C__t1 s2close.queue [SILENT] epyc8: log silent 1.2 h (> 1 h); render host-unfit: /srv/opentallas-scratch2 has 143 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
