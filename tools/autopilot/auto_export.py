@@ -776,11 +776,14 @@ def unit(so, hint=None, counted=False):
     o["netlist"] = dict(lec_shas=nl_sha, counts=nl_cnt)
     # Only carry a check for this routed database's own ORFS design.
     try:
-        layer = checked_grt_layer(inp, odb)
+        _why = []
+        layer = checked_grt_layer(inp, odb, _why)
         if layer:
             o["grt_layer"] = layer
-    except (OSError, ValueError, TypeError, AttributeError):
-        pass  # Missing or unreadable evidence never blocks export.
+        elif inp.get("kit"):
+            o["grt_layer_not_checked"] = _why[0] if _why else "not checked"
+    except (OSError, ValueError, TypeError, AttributeError) as _e:
+        o["grt_layer_not_checked"] = "the check record could not be read: " + type(_e).__name__   # Missing or unreadable evidence never blocks export.
     o["short_sha"] = ((rec.get("checks") or {}).get("short_scan") or rec.get("short_scan") or {}).get("odb_sha256")
     o["routed_ok"] = bool(routed_tier_pass(rec, receipt_ok=True))
     o["drc_count"] = (rec.get("checks") or {}).get("drc", {}).get("count") if isinstance((rec.get("checks") or {}).get("drc"), dict) else None
@@ -795,35 +798,41 @@ def unit(so, hint=None, counted=False):
     o.update(odb=os.path.realpath(odb), odb_size=os.path.getsize(odb), odb_mtime=os.path.getmtime(odb), files=files,
              display=disp, top=top_of(rec, so), tt=tt, ff=ff, drc=((rec.get("route") or {}).get("drc")), lec=lec_info, lec_status=lec_status)
     return o
-def checked_grt_layer(inp, odb):
+def checked_grt_layer(inp, odb, why=None):
+    why = why if why is not None else []
+    def no(r):
+        why.append(r)
+        return None
     kit, db_sha = inp.get("kit"), inp.get("odb_sha256")
     if not kit or not db_sha:
-        return None
+        return no('no kit or no odb sha256 in the record')
     check = os.path.join(kit, "GRT_LAYER_CHECKED.json")
     if not os.path.isfile(check) or os.path.islink(check):
-        return None
+        return no('the kit has no GRT_LAYER_CHECKED.json (the wrapped make ended before 6_final.odb existed or the check did not run, or the kit predates the check)')
     parts = os.path.relpath(odb, kit).split(os.sep)
     if (len(parts) != 6 or parts[:3] != ["run", "results", "asap7"] or parts[4] != "base"
             or parts[5] != "6_final.odb" or (inp.get("design") and inp["design"] != parts[3])):
-        return None
+        return no('the exported database is not run/results/asap7/<design>/base/6_final.odb of the kit')
     rel = os.path.join("run", "logs", "asap7", parts[3], "base", "5_1_grt.log")
     log = os.path.join(kit, rel)
     if glob.glob(os.path.join(glob.escape(kit), "run", "logs", "asap7", "*", "base", "5_1_grt.log")) != [log]:
-        return None
+        return no('the kit does not have exactly one 5_1_grt.log for this design')
     if any(os.path.realpath(p) != os.path.join(os.path.realpath(kit), os.path.relpath(p, kit)) for p in (log, odb)):
-        return None
+        return no('the log or the database is reached through a symlink')
     with open(check) as fh:
         g = json.load(fh)
+    if g.get("schema") == "opentallas.grt_layer_checked.v1" and not g.get("final_odb_sha256"):
+        return no('the check ran before 6_final.odb existed (the wrapped make stopped at GRT): the record names no database')
     if (g.get("schema") != "opentallas.grt_layer_checked.v1" or g.get("checked") != "yes"
             or g.get("final_odb_sha256") != db_sha
             or g.get("log_rel") != rel or g.get("log_mtime_ns") != os.stat(log).st_mtime_ns
             or g["log_mtime_ns"] > os.stat(odb).st_mtime_ns or sha(log, {})[0] != g.get("log_sha256")):
-        return None
+        return no('the record does not match the exported database or the log (6_final.odb replaced after the check, a later GRT run, or mtimes not preserved by a copy)')
     configs = {name: sha(os.path.join(kit, name), {})[0] for name in ("config.mk", "run_kit.sh")
                if os.path.isfile(os.path.join(kit, name))}
     if (not configs or configs != g.get("config_shas")
             or any(os.stat(os.path.join(kit, name)).st_mtime_ns > g["log_mtime_ns"] for name in configs)):
-        return None
+        return no('config.mk / run_kit.sh differ from the compared run or are newer than its log')
     return dict(finding=g.get("finding"), effective=g.get("effective"), grt_0021=g.get("grt_0021"),
                 kit=kit, log_sha256=g["log_sha256"], odb_sha256=db_sha)
 def sha(p, cache):
@@ -2290,6 +2299,8 @@ def grt_layer_row(die, element, osha, u):
     export: any failure is a printed line.  A unit whose kit carried no check has no row"""
     g = u.get('grt_layer')
     if not g:
+        if u.get('grt_layer_not_checked'):
+            say('GRT-LAYER NOT-CHECKED {}/{}: no row (a missing row means not checked, never clean): {}'.format(die, element, u['grt_layer_not_checked']))
         return False
     try:
         row = GLT.row_of(die, element, osha, g, g.get('kit'))
