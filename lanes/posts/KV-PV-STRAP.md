@@ -213,3 +213,5 @@ The v2e/v5ne relays were moved out of the busy lane dir before deleting. COORD r
   - RECORD-PICK-LEGACY pin for kv3_pv_v3ne: guarded append (flock, .bak, diff equal to the approved dry diff), coord commit 9a374435.
   - PR lane started so the scan honours OT_AUTO_EXPORT=0.
 - REMINDER (due when kv3_pv_v3ne's 96 nm gate AND count-audit dry run pass, expected 12-19 once the epyc13/epyc14 check_drc runs land): REMOVE the kv3_pv_v3ne row from lanes/RECORD-PICK-LEGACY.tsv (or replace it with a DIE-BOUND row). The lowest-id order would otherwise keep the old 51 nm record 54c78470 for good.
+
+- MY ERROR (12-18): the 9 EXPORT-HOLD rows were first appended with a bare `cat >>` (no flock, no .bak, no commit), breaking the guarded-write rule. Fixed: under flock, .bak-kvpvstrap-1218 made; verified the last 9 lines are byte-identical to the 9 rows written and the 15 lines before them equal the committed HEAD (no other bytes changed); committed with coord-commit.sh, PUSHED 115801e6.
