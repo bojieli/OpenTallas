@@ -18,3 +18,4 @@ ad69a80bd93cd0ecedcef6425e75e653c70cc290155fd4271fe41a5e638a7be7	KV-PV-STRAP 12-
 51517348e46ea0162c9a956fabdf36591124017922b7170de502f71c57186bc9	KV-PV-STRAP 12-18 (COORD): kv3_pv_v4e 96 nm re-trim t96 record (odb 1eb7d79a), not gated/dry-run yet
 c3a8830cf9cf761a84bcac5c67dc6b041e85218a87758710ad4615164a24809f	KV-PV-STRAP 12-18 (COORD): kv3_pv_v5ne 96 nm re-trim t96 record (odb 40ef8080), not gated/dry-run yet
 d70b3bc76cf9a6dddb81503912b683c7333b0d62688de23e6e03f1cb01e25941	KV-PV-STRAP 12-18 (COORD): kv3_pv_v7e 96 nm re-trim t96 record (odb 362766d5), not gated/dry-run yet
+cadce7c8963f52979920824b23356e9f4d2aa3fccff34f9831aded30f2521ff2	KV-PV-STRAP 12-18 (COORD): kv3_pv_v2e 144 nm re-trim t144 record (epyc13), not gated/dry-run yet: no export by any path until its gate + count-audit dry run pass
