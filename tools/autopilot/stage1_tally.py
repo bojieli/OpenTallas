@@ -153,6 +153,41 @@ def pin_scan_line(rows, lanes):
         len(one), covered, len(one) - covered - nodb, nodb)
 
 
+def cell_pins_state(j):
+    """COUNT-AUDIT I13 (COORD scanner addendum): a scanner before 484811d937a (12-08 03:12) cannot see cell pins at all, and the result JSON of such a
+    scan carries no version.  CELL-PINS-SEEN = the scan read cell pin shapes (stats.cell_pin_shapes > 0); NO-CELLS = the field is there and the block has no
+    std cells (stats.cell_insts == 0: nothing to be blind to); CELL-PINS-UNKNOWN = the field is absent or zero on a block with cells, so a 0-shorts result
+    cannot be told from a blind one.  '-' = not scanned.  A label only, no count change."""
+    if not j:
+        return "-"
+    st = j.get("stats") or {}
+    if (st.get("cell_pin_shapes") or 0) > 0:
+        return "CELL-PINS-SEEN"
+    if "cell_pin_shapes" in st and "cell_insts" in st and not st.get("cell_insts"):
+        return "NO-CELLS"
+    return "CELL-PINS-UNKNOWN"
+
+
+def _scan_json(lanes, sha):
+    import json
+    try:
+        return json.loads((Path(lanes) / "evidence/LAYERS2/pinsweep/results" / (sha + ".json")).read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def cell_pins_line(rows, lanes):
+    """headline split of the counted units whose scan read shorts 0 by cell_pins_state"""
+    c = Counter()
+    for r in rows:
+        if r["stage1"] == "yes" and r["die"] != "HBM" and r["odb_sha256"]:
+            j = _scan_json(lanes, r["odb_sha256"])
+            if j and j.get("shorts") == 0:
+                c[cell_pins_state(j)] += 1
+    return "SHORT SCAN 0 BY CELL PINS (label only, no count change; a scan before 12-08 03:12 could not see cell pins): %d CELL-PINS-SEEN, %d NO-CELLS, %d CELL-PINS-UNKNOWN\n" % (
+        c["CELL-PINS-SEEN"], c["NO-CELLS"], c["CELL-PINS-UNKNOWN"])
+
+
 OLD_STACK = "OLD-STACK.tsv"                  # odb sha256, die, unit, top signal layer (STACK-TOOLS); OWNER 12-08: M10+ is the old stack
 
 
@@ -712,7 +747,7 @@ def evidence_scan_text(rows, lanes, stamp):
         if len(f) >= 3:
             wit[(f[0], f[1])] = f[2]
     out = ["# %s EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)" % stamp,
-           "die\tunit\todb_sha256\tshorts\twired\tnets\tpins_inspected\tpins_expected\tpg\tpowered_macros\tbasis\tmerged_drc_witness_sha_run\tscan_flag"]
+           "die\tunit\todb_sha256\tshorts\twired\tnets\tpins_inspected\tpins_expected\tpg\tpowered_macros\tbasis\tmerged_drc_witness_sha_run\tscan_flag\tscanner_cell_pins\tscanner_version"]
     for r in rows:
         if r["stage1"] != "yes" or (r["basis"] != EVIDENCE and (r["die"], r["unit"]) not in wit) or not r["odb_sha256"] or r["die"] == "HBM":
             continue
@@ -722,7 +757,8 @@ def evidence_scan_text(rows, lanes, stamp):
             j = None
         st = (j or {}).get("stats") or {}
         out.append("\t".join(str(x) for x in (r["die"], r["unit"], r["odb_sha256"], j["shorts"] if j else "not scanned", st.get("wired", "-"), st.get("nets", "-"),
-                   j.get("pin_shapes", "-") if j else "-", "-", pg.get(r["odb_sha256"], "-"), st.get("macros", "-") if j else "-", r["basis"], wit.get((r["die"], r["unit"]), "-"), _scan_flag(j, st))))
+                   j.get("pin_shapes", "-") if j else "-", "-", pg.get(r["odb_sha256"], "-"), st.get("macros", "-") if j else "-", r["basis"], wit.get((r["die"], r["unit"]), "-"), _scan_flag(j, st),
+                   cell_pins_state(j), (j or {}).get("scanner_version", "-"))))
     return "\n".join(out) + "\n"
 
 
@@ -922,7 +958,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
         ["\t".join(COLS)] + ["\t".join(str(r.get(k, "")).replace("\t", " ") for k in COLS) for r in rows]) + "\n")
     note = held_note(lanes)
     _put(lanes / ".tally.last", (lanes / "STAGE1-TALLY.tsv").read_text())
-    _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + pin_scan_line(rows, lanes) + explorer_numbers(rows, lanes) + alias_line(lanes) + old_stack_line(rows, lanes)
+    _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + pin_scan_line(rows, lanes) + cell_pins_line(rows, lanes) + explorer_numbers(rows, lanes) + alias_line(lanes) + old_stack_line(rows, lanes)
          + tally_marks.provisional_waiver_line(lanes) + tally_marks.summary_lines(rows) + tally_marks.three_number_table(rows) + summary_text(rows, stamp) + note)
     _put(lanes / "EQUIVALENCE-PENDING.tsv", tally_marks.pending_text(rows, lanes, stamp))
     mtc, msum, mcnt = tally_marks.marks_to_clear(rows)                       # OWNER 12-10: other marks are fixed and re-routed; refreshed every count run

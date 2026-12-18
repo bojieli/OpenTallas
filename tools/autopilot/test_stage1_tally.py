@@ -1183,3 +1183,61 @@ def test_a_unit_missing_from_the_snapshot_is_not_also_counted_as_counted_since(t
     x = S.explorer_split(rows, tmp_path)
     assert (x["since"], x["unknown"], x["counted"]) == (1, 1, 3)
     assert "1 counted units were not counted when it was taken" in S.explorer_numbers(rows, tmp_path) and "not in the snapshot 1)" in S.explorer_numbers(rows, tmp_path)
+
+
+def test_cell_pins_state_labels_a_zero_scan_by_what_it_could_see():
+    """COUNT-AUDIT I13: 0 of 728 zero-short scans proved it saw cell pins; 210 had no cells; 518 cannot be told"""
+    assert S.cell_pins_state(None) == "-"
+    assert S.cell_pins_state({"stats": {"cell_pin_shapes": 12, "cell_insts": 5}}) == "CELL-PINS-SEEN"
+    assert S.cell_pins_state({"stats": {"cell_pin_shapes": 0, "cell_insts": 0}}) == "NO-CELLS"
+    assert S.cell_pins_state({"stats": {"cell_pin_shapes": 0, "cell_insts": 7}}) == "CELL-PINS-UNKNOWN"     # cells, no cell pin read: blind-suspect
+    assert S.cell_pins_state({"stats": {"wired": 3}}) == "CELL-PINS-UNKNOWN"                               # field absent (old scanner)
+    assert S.cell_pins_state({"stats": {"cell_pin_shapes": 0}}) == "CELL-PINS-UNKNOWN"                     # no cell count: cannot say the block has no cells
+
+
+def test_evidence_scans_and_summary_carry_the_cell_pin_label(tmp_path):
+    res = tmp_path / "evidence/LAYERS2/pinsweep/results"
+    res.mkdir(parents=True)
+    shas = {"a" * 64: {"shorts": 0, "stats": {"cell_pin_shapes": 4, "cell_insts": 2}, "scanner_version": 3},
+            "b" * 64: {"shorts": 0, "stats": {"cell_pin_shapes": 0, "cell_insts": 0}},
+            "c" * 64: {"shorts": 0, "stats": {"wired": 1}}}
+    for k, v in shas.items():
+        (res / (k + ".json")).write_text(json.dumps(v))
+    rows = [dict(die="KV", unit=u, stage1="yes", basis=S.EVIDENCE, odb_sha256=k) for u, k in zip("xyz", shas)]
+    text = S.evidence_scan_text(rows, tmp_path, "now").splitlines()
+    assert text[1].endswith("scanner_cell_pins\tscanner_version")
+    assert [ln.split("\t")[-2:] for ln in text[2:]] == [["CELL-PINS-SEEN", "3"], ["NO-CELLS", "-"], ["CELL-PINS-UNKNOWN", "-"]]
+    assert "1 CELL-PINS-SEEN, 1 NO-CELLS, 1 CELL-PINS-UNKNOWN" in S.cell_pins_line(rows, tmp_path)
+
+
+def test_cell_pins_line_filters_shorts_zero_stage1_yes_and_no_hbm(tmp_path):
+    """#158 review: the summary line counts only counted (stage1 yes), non-HBM units whose scan read shorts == 0; three mutants survived"""
+    res = tmp_path / "evidence/LAYERS2/pinsweep/results"
+    res.mkdir(parents=True)
+    seen = {"shorts": 0, "stats": {"cell_pin_shapes": 4, "cell_insts": 2}}
+    for k, v in {"a" * 64: seen, "b" * 64: dict(seen, shorts=2), "c" * 64: seen, "d" * 64: seen}.items():
+        (res / (k + ".json")).write_text(json.dumps(v))
+    rows = [dict(die="KV", unit="counted", stage1="yes", odb_sha256="a" * 64), dict(die="KV", unit="has_shorts", stage1="yes", odb_sha256="b" * 64),
+            dict(die="KV", unit="not_counted", stage1="no", odb_sha256="c" * 64), dict(die="HBM", unit="hbm", stage1="yes", odb_sha256="d" * 64),
+            dict(die="KV", unit="no_db", stage1="yes", odb_sha256="")]
+    assert "1 CELL-PINS-SEEN, 0 NO-CELLS, 0 CELL-PINS-UNKNOWN" in S.cell_pins_line(rows, tmp_path)
+
+
+def test_no_cells_needs_the_cell_pin_field_too():
+    """#158 review: a result of an old scanner (no cell_pin_shapes field) must not read NO-CELLS just because it has a zero cell count"""
+    assert S.cell_pins_state({"stats": {"cell_insts": 0}}) == "CELL-PINS-UNKNOWN"
+    assert S.cell_pins_state({"stats": {"cell_insts": 0, "cell_pin_shapes": 0}}) == "NO-CELLS"
+
+
+def test_the_summary_carries_the_cell_pin_line_through_the_real_publish(tmp_path):
+    """#158 review: the wiring is run, not grepped: S.write must put the line into STAGE1-SUMMARY.txt"""
+    seed_required_ledgers(tmp_path)
+    res = tmp_path / "lanes" / "evidence" / "LAYERS2" / "pinsweep" / "results"
+    res.mkdir(parents=True)
+    sha = "9" * 64
+    (res / (sha + ".json")).write_text(json.dumps({"shorts": 0, "stats": {"cell_pin_shapes": 3, "cell_insts": 1}}))
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    S.write([item("mod_d", src="x:/ECTLK/q3__302.4x172.8/signoff.json", odb_sha256=sha)], cache, tmp_path, "now")
+    summ = (tmp_path / "lanes" / "STAGE1-SUMMARY.txt").read_text()
+    assert "SHORT SCAN 0 BY CELL PINS" in summ and "1 CELL-PINS-SEEN, 0 NO-CELLS, 0 CELL-PINS-UNKNOWN" in summ
