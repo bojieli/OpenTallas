@@ -66,6 +66,7 @@ def _finishes(monkeypatch):
 
 
 def test_clean_strict_bind_decides_before_the_report_is_written(tiny, monkeypatch, capsys):
+    monkeypatch.setenv("OT_ADV_STN_SRC_HOP_POSTBIND", "gate")                                   # the gate is an explicit opt-in
     pf, out = tiny
     seen = _fake(monkeypatch, "clean")
     assert _strict(pf, out) == 0
@@ -78,7 +79,8 @@ def test_clean_strict_bind_decides_before_the_report_is_written(tiny, monkeypatc
     assert "bind: ADV_STN_SRC_HOP WARN ADV-STN-SRC-HOP summary" in capsys.readouterr().out
 
 
-def test_real_findings_through_cmd_bind(tiny, capsys):
+def test_real_findings_through_cmd_bind(tiny, monkeypatch, capsys):
+    monkeypatch.setenv("OT_ADV_STN_SRC_HOP_POSTBIND", "gate")                                   # the gate is an explicit opt-in
     pf, out = tiny
     assert _strict(pf, out) == 0                                     # NOT injected: the real check on the real bind out
     rec = json.loads((out / "adv_stn_src_hop.json").read_text())
@@ -88,6 +90,7 @@ def test_real_findings_through_cmd_bind(tiny, capsys):
 
 
 def test_a_flag_naming_no_bound_type_refuses_every_type(tiny, monkeypatch, capsys):
+    monkeypatch.setenv("OT_ADV_STN_SRC_HOP_POSTBIND", "gate")                                   # the gate is an explicit opt-in
     pf, out = tiny
     _fake(monkeypatch, "flag", typ="not_a_type")
     assert _strict(pf, out) == 1
@@ -98,6 +101,7 @@ def test_a_flag_naming_no_bound_type_refuses_every_type(tiny, monkeypatch, capsy
 
 
 def test_a_flag_on_one_type_refuses_only_that_type(tiny, monkeypatch):
+    monkeypatch.setenv("OT_ADV_STN_SRC_HOP_POSTBIND", "gate")                                   # the gate is an explicit opt-in
     pf, out = tiny
     _fake(monkeypatch, "flag", typ="ta")
     fin = _finishes(monkeypatch)
@@ -161,6 +165,7 @@ def test_a_bind_that_already_has_errors_does_not_call_it(tiny, monkeypatch, caps
 
 
 def test_an_exception_in_the_check_is_a_bind_error_under_the_gate(tiny, monkeypatch):
+    monkeypatch.setenv("OT_ADV_STN_SRC_HOP_POSTBIND", "gate")                                   # the gate is an explicit opt-in
     pf, out = tiny
 
     def boom(*a, **k):
@@ -171,6 +176,7 @@ def test_an_exception_in_the_check_is_a_bind_error_under_the_gate(tiny, monkeypa
 
 
 def test_postbind_itself_raising_is_a_bind_error_not_a_clean_report(tiny, monkeypatch):
+    monkeypatch.setenv("OT_ADV_STN_SRC_HOP_POSTBIND", "gate")                                   # the gate is an explicit opt-in
     pf, out = tiny
     monkeypatch.setattr(S, "postbind", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("dead")))
     assert _strict(pf, out) == 1
@@ -178,3 +184,22 @@ def test_postbind_itself_raising_is_a_bind_error_not_a_clean_report(tiny, monkey
     assert rep["n_errors"] == 1 and rep["errors"][0].startswith("ADV_STN_SRC_HOP not checked: RuntimeError: dead")
     monkeypatch.setenv("OT_ADV_STN_SRC_HOP_POSTBIND", "warn")                # an explicit opt-out: logged, the bind passes
     assert _strict(pf, out) == 0
+
+
+def test_default_unset_env_refuses_nothing_even_with_a_flag(tiny, monkeypatch, capsys):
+    pf, out = tiny
+    seen = _fake(monkeypatch, "flag", typ="ta")
+    assert _strict(pf, out) == 0                                     # env unset: a FLAG is logged, the bind passes
+    rep = _rep(out)
+    assert seen[0][0] is False and rep["n_errors"] == 0 and rep["adv_stn_src_hop"]["verdict"] == "ADVISORY" and rep["adv_stn_src_hop"]["mode"] == "warn"
+    txt = capsys.readouterr().out
+    assert "ADVISORY by default" in txt and "bind: ADV_STN_SRC_HOP WARN ADV-STN-SRC-HOP ta" in txt
+    assert not json.loads((out / "native_topology.json").read_text()).get("partial")
+    assert "ADV-STN-SRC-HOP ta" in "".join(json.loads((out / "adv_stn_src_hop.json").read_text())["lines"])      # in the receipt too
+
+
+def test_default_check_that_cannot_run_is_logged_not_an_error(tiny, monkeypatch, capsys):
+    pf, out = tiny
+    monkeypatch.setattr(S, "postbind", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("dead")))
+    assert _strict(pf, out) == 0 and _rep(out)["n_errors"] == 0
+    assert "post-bind check could not run (RuntimeError: dead)" in capsys.readouterr().out

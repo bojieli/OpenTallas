@@ -59,8 +59,8 @@ CASE 2  kv3_pv_v5n (TT -1,582 ps), lane L2776: receiver leg i_vport_E_N_vo_d3_p 
         row = dict(type, kind, status, conn, src, bits, seated, hop_um (worst), mean_hop_um, plan_hop_um, stations, over_ps, ...);
         kind SRC-HOP / LEG / UNSTAGED-BITS / UNKNOWN-STATION / UNKNOWN-ROW / UNKNOWN-TYPE / SEAT-DISAGREE; status FLAG / OK / UNSEATED / UNKNOWN.
     postbind(raw, plan_path, bind_out) -> info: the ONE post-bind call, made by bind.py at the end of a successful strict bind (the first bind of a plan
-        has no bind out for the in-bind PRE, so this is where the real bug class is judged).  Gate ON by default there (a FAIL line is a bind error,
-        bind_report.json n_errors > 0, exit 1); OT_ADV_STN_SRC_HOP_POSTBIND=warn is the logged opt-out (advisory), =off skips it.  Receipt OUT/adv_stn_src_hop.json.
+        has no bind out for the in-bind PRE, so this is where the real bug class is judged).  ADVISORY by default there (owner rule: only sign-off-blocking defects block a build); OT_ADV_STN_SRC_HOP_POSTBIND=gate is the explicit opt-in (a FAIL line is then a bind error,
+        bind_report.json n_errors > 0, exit 1); =warn / unset is advisory, =off skips it.  Receipt OUT/adv_stn_src_hop.json.
     SOURCE-BEYOND-BANKS: a source register that is a plan station u_ist_<bus>_<k> named beyond the row (k >= regs_um, or a bit >= its bank width) is a
         row naming station, index and width: FAIL under the gate, UNKNOWN WARN otherwise.
     PV-DISAGREE compares the d expression with whitespace removed and the declared W (whitespace-tolerant); nothing else is normalised.
@@ -614,17 +614,19 @@ def _timeout_s():
 
 def postbind(raw, plan_path, bind_out, bind_types=None):
     """POST-BIND call (bind.py, strict full bind with no errors, BEFORE the final bind_report.json is written): the check against the plan and the
-    FRESH bind out (rtl/ is on disk; `bind_types` = the bind's own rep["types"], so no report file is read), with the gate ON unless
-    OT_ADV_STN_SRC_HOP_POSTBIND=warn (advisory; logged) or =off (not run; logged).  Any other value is the gate.
-    Gate ON: every FAIL line (FLAG group, plan-only LEG flag, REACH-MISMATCH, a source beyond its banks, a failed / timed-out / raising run) is returned
+    FRESH bind out (rtl/ is on disk; `bind_types` = the bind's own rep["types"], so no report file is read).  DEFAULT (env unset) and =warn: ADVISORY
+    (findings logged and in the receipt, nothing refused; unset logs one line saying so, =warn logs the opt-out line).  =gate is the explicit opt-in;
+    =off does not run (logged).  Any other value is treated as the default (advisory) with a logged WARN naming the env and the value.
+    Gate ON (=gate only): every FAIL line (FLAG group, plan-only LEG flag, REACH-MISMATCH, a source beyond its banks, a failed / timed-out / raising run) is returned
     in `errors`, each starting `ADV_STN_SRC_HOP <type>:` where the line names a type, so bind attributes it to that type only.
     UNSEATED / UNKNOWN stay WARN.  The run is capped at OT_ADV_STN_SRC_HOP_POSTBIND_TIMEOUT_S (120 s, as the in-bind PRE): a timeout is a FAIL under
     the gate (an invalid cap value falls back to 120 s with a logged WARN naming the env and the value).  The gate is a contextvar of this run; the process env is not touched.  Receipt OUT/adv_stn_src_hop.json whatever the mode.
     CONSEQUENCE: the gate refuses the bind (exit 1, n_errors > 0) of every die, so a flow that needs exit 0 / errors == 0 (kit_wave.py's bind stage without
-    bind_stream_launch; a die prep of `bind --strict && errors == 0`) fails for EVERY item until the plan is repaired or POSTBIND=warn is in that flow's environment.
+    bind_stream_launch; a die prep of `bind --strict && errors == 0`) fails for EVERY item until the plan is repaired or POSTBIND is not `gate` in that flow's environment (the default is advisory, so this only applies to an explicit =gate).
     -> dict(mode, gate, verdict PASS / FAIL / ADVISORY / OFF, n_fail, n_warn, lines, errors, receipt); never raises."""
-    mode = (os.environ.get(POSTBIND_ENV, "") or "gate").strip().lower()
-    gate = mode not in ("warn", "off")
+    given = (os.environ.get(POSTBIND_ENV, "") or "").strip().lower()
+    mode = given if given in ("gate", "warn", "off") else "warn"          # unset / unknown: advisory, nothing is refused
+    gate = mode == "gate"
     info = dict(schema="opentallas.adv_stn_src_hop_postbind.v1", env=POSTBIND_ENV, mode=mode, gate=gate, bind_out=str(bind_out),
                 verdict="OFF", n_fail=0, n_warn=0, lines=[], errors=[], receipt=None)
     fail = "FAIL" if gate else "WARN"
@@ -633,7 +635,12 @@ def postbind(raw, plan_path, bind_out, bind_types=None):
     else:
         cap, tnote = _timeout_s()
         pre = [tnote] if tnote else []
-        pre += [f"WARN {CHECK} post-bind gate OPT-OUT ({POSTBIND_ENV}=warn): findings are advisory and this bind is NOT refused for them"] if mode == "warn" else []
+        if given == "warn":
+            pre.append(f"WARN {CHECK} post-bind gate OPT-OUT ({POSTBIND_ENV}=warn): findings are advisory and this bind is NOT refused for them")
+        elif not given:
+            pre.append(f"WARN {CHECK} post-bind check is ADVISORY by default: findings are logged and in the receipt, this bind is NOT refused for them ({POSTBIND_ENV}=gate refuses a bind on a FAIL finding)")
+        elif given != "gate":
+            pre.append(f"WARN {CHECK} {POSTBIND_ENV}={given!r} is not gate / warn / off: using the advisory default")
         res = []
         ctx = contextvars.copy_context()
         ctx.run(_GATE_CV.set, gate)

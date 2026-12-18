@@ -7730,8 +7730,8 @@ def cmd_bind(a):
             if _sh["errors"]:                # a FAIL is a bind error naming its type: attributed below, only those types are refused
                 B.errors.extend(_sh["errors"])
                 rep["errors"], rep["n_errors"] = B.errors[:2000], len(B.errors)
-    except Exception as exc:                 # the check could not run: an error under the default gate, a log line under an explicit opt-out
-        if os.environ.get("OT_ADV_STN_SRC_HOP_POSTBIND", "").strip().lower() in ("warn", "off"):
+    except Exception as exc:                 # the check could not run: an error under an explicit =gate, a log line otherwise (the default is advisory)
+        if os.environ.get("OT_ADV_STN_SRC_HOP_POSTBIND", "").strip().lower() != "gate":
             print(f"bind: WARN ADV_STN_SRC_HOP post-bind check could not run ({type(exc).__name__}: {exc})", flush=True)
         else:
             B.errors.append(f"ADV_STN_SRC_HOP not checked: {type(exc).__name__}: {str(exc)[:200]}")
