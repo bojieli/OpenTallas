@@ -338,7 +338,7 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
             # COORD R83 (3): a counted unit's record changes only when SWAP-ALLOWED.tsv names the NEW record (a gate result cited); otherwise the
             # counted record stays and the candidate is reported as waiting.  A counted record that is no longer among the candidates cannot be kept.
             counted = (keep or {}).get((short, key))
-            if counted and best and best.get("record") != counted and (short, key) not in {(d, u) for d, u, _ in allowed}:
+            if counted and best and best.get("record") != counted and (short, key, best.get("record") or "") not in allowed:
                 prev = [c for c in cite if c.get("record") == counted]
                 if prev:
                     if waiting is not None:
