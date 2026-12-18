@@ -81856,3 +81856,4 @@ Not run: a full ot-build bind on the live fork, r8_refresh through ot-build on t
   - It fails resid_decide's CONCENTRATION test: 29 bins of 43 um, top-3 share 50.3% < 60%.
   - Recomputed with the kit's own failfast_rules.py on congestion-10.rpt: top-8 share 82.6%, top-20 98.9%.
   - The knob that would pass it is OT_GRT_RESID_BINS=8 (config.mk only; not on the pass-through list). Asked COORD.
+- 2026-12-18 10:45 PST SMELL [SMELL-WATCH -> KV-PV-STRAP; cc COORD] 3 kit-class(es): kv3_pv_v2e drc_t96 [SILENT] epyc14: log silent 1.2 h (> 1 h); render no-odb-yet | kv3_pv_v5ne drc_t96 [SILENT] epyc14: log silent 1.0 h (> 1 h); render no-odb-yet | kv3_pv_v4e drc_t96 [SILENT] epyc14: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
