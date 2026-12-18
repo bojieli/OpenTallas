@@ -84114,3 +84114,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-17 21:10 PST FLEET epyc14 scratch2 free 80 GB (< 150): fleet floor alarm
 - OPS-LANE 21:12 PST trend: epyc10 scratch2 60752 MB (floor 50 GB), epyc14 scratch2 81454 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-17 21:12 PST DONE 21:12 hourly: 641 any / 504 current (+0 / +0 vs 20:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-17 21:13 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.09 avg60=0.39; load 22.85
