@@ -6788,3 +6788,4 @@ EXTRACTED only E10 /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/dec16-kvh/h
 - OPS-LANE 11:28 PST trend: intel3 scratch2 228411 MB.
 - OPS-LANE 11:28 PST epyc13 canary 256 MB dsync: 186.678199949 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
 - 2026-12-18 11:30 PST COORD 2026-12-18 11:35 PST: COORD rule 12-13 (canary above 20 s twice => HOLD the host in held_hosts) is WITHDRAWN: it contradicted OWNER 12-13 (no pause mechanism; memory is the only admission limit). OPS-LANE: keep measuring; post the canary reading and an ALERT; never write held_hosts. The epyc13 canary of 187 s is a real overload signal (load 133-167 on 96 cores): COORD has moved new launches off epyc13: that is the response, not a hold.
+- OPS-LANE 11:32 PST trend: epyc10 scratch2 274442 MB (floor 50 GB), epyc14 scratch2 2556157 MB (floor 150 GB).
