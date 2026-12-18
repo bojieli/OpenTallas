@@ -95,8 +95,13 @@ def test_any_index_row_blocks_except_a_retired_one_and_entries_are_re_evaluated(
     assert AE.counted_name_blocker(_scan(), [tier], OTHER) is not None                                   # a ROUTED-tier row blocks too
     retired = list(irow()); retired[10] = 'RETIRED'
     assert AE.counted_name_blocker(_scan(), [retired], OTHER) is None and AE.index_row_retired(retired)  # a retired row does not
-    retracted = list(irow()); retracted[11] = 'AUTO-EXPORT-1118 RETRACTED by the lane'
+    retracted = list(irow()); retracted[10] = 'RETRACTED'
     assert AE.counted_name_blocker(_scan(), [retracted], OTHER) is None
+    chatty = list(irow()); chatty[11] = 'AUTO-EXPORT-1118 the earlier row was retired / retracted by the lane; this one is live'
+    assert not AE.index_row_retired(chatty) and AE.counted_name_blocker(_scan(), [chatty], OTHER) is not None      # free text never retires a live row
+    lower = list(irow()); lower[10] = ' retired '
+    assert AE.index_row_retired(lower)                                                                          # the status itself: exact, case and blanks aside
+    assert not AE.index_row_retired(list(irow()[:10]))
     # prune: the blocking row retired, or the record gained an INDEX row of its own, or no blocker was recorded -> re-evaluated on the next tick
     L = dict(counted_name_blocked={REC: dict(odb=OTHER, blocker=OLD)})
     AE.prune_counted_name_blocked(L, [irow()])
@@ -139,3 +144,46 @@ def test_the_refusal_is_saved_before_the_log_line_and_the_marker(tmp_path, monke
     with pytest.raises(Crash):
         AE.drain(argparse.Namespace(hosts='h1', evidence=False, scan=False, list_only=False, budget_s=60))
     assert AE.load_ledger()['counted_name_blocked'] == {REC: dict(odb=OTHER, blocker=OLD)}
+
+
+def test_the_first_blocking_live_row_is_the_one_named_and_an_empty_blocker_entry_is_kept():
+    """follow-up of #311: several rows block -> the first non-retired row is named; an entry whose blocking row has an empty record column is not pruned on every pick"""
+    retired = list(irow(rec='a' * 64)); retired[10] = 'RETIRED'
+    first, second = irow(rec=OLD), irow(rec='b' * 64)
+    assert AE.counted_name_blocker(_scan(), [retired, first, second], OTHER)[3] == OLD
+    assert AE.counted_name_blocker(_scan(), [retired, second, first], OTHER)[3] == 'b' * 64
+    assert 'already has an exported record %s' % OLD[:12] in AE.counted_name_err(_scan(), [retired, first, second], OTHER)
+    nameless = irow(rec='')
+    L = dict(counted_name_blocked={REC: dict(odb=OTHER, blocker='')})
+    AE.prune_counted_name_blocked(L, [nameless])
+    assert L['counted_name_blocked'] == {REC: dict(odb=OTHER, blocker='')}                                   # kept: nothing to match it back to
+    AE.prune_counted_name_blocked(L, [nameless, irow(rec=REC)])
+    assert L['counted_name_blocked'] == {}                                                                  # still re-evaluated once the record has its own row
+
+
+def test_the_marker_probe_is_best_effort_with_a_short_timeout(tmp_path, monkeypatch, capsys):
+    calls = []
+
+    def probe(h, mode, arg, timeout=0):
+        if mode == 'hash':
+            return [{p: ((OTHER if p.endswith('6_final.odb') else 'sha-' + p), 10) for p in arg['paths']}]
+        if mode == 'refusal':
+            calls.append((h, timeout))
+            raise TimeoutError('host unreachable')
+        return []
+    monkeypatch.setattr(AE, 'STATE', str(tmp_path))
+    for f in ('write_guard_exported', 'finish', 'kick_view_packs', 'save_ledger'):
+        monkeypatch.setattr(AE, f, lambda *a, **k: None)
+    L = ledger()
+    monkeypatch.setattr(AE, 'load_ledger', lambda: L)
+    monkeypatch.setattr(AE, 'agi_index', lambda: [irow()])
+    monkeypatch.setattr(AE, 'infer', lambda u, rows: ('s81', 'wing', 't', 'INDEX element'))
+    monkeypatch.setattr(AE, 'collect_counted', lambda L, hosts, **k: [])
+    monkeypatch.setattr(AE, 'release_held', lambda L, **k: False)
+    monkeypatch.setattr(AE, 'probe', probe)
+    two = [_scan(rec='9' * 64), dict(_scan(rec='8' * 64), odb='/t96b/base/6_final.odb', signoff='/t96b/signoff/signoff.json')]
+    monkeypatch.setattr(AE, 'collect', lambda hosts, scan, spool=True: [dict(c) for c in two] if spool else [])
+    assert AE.drain(argparse.Namespace(hosts='h1', evidence=False, scan=False, list_only=False, budget_s=60)) == 0
+    assert calls == [('h1', AE.MARKER_TIMEOUT_S)] and AE.MARKER_TIMEOUT_S <= 30                           # one try, short timeout; the dead host is not tried again
+    assert set(L['counted_name_blocked']) == {'9' * 64, '8' * 64}                                           # both refusals are still recorded and logged
+    assert capsys.readouterr().out.count('REFUSED-COUNTED-NAME') == 2

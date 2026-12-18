@@ -427,10 +427,14 @@ def export_hold(path=None):
         return []
 
 
+RETIRED_STATUS = ('RETIRED', 'RETRACTED')
+MARKER_TIMEOUT_S = 20      # the refusal marker is best effort: a serial 120 s per refusal stalled the drain on an unreachable host
+
+
 def index_row_retired(r):
-    """an INDEX row its lane retired / retracted (status or src text) does not hold a unit name"""
-    t = (' '.join(str(x) for x in r[10:12]) if len(r) > 10 else '').upper()
-    return 'RETRACT' in t or 'RETIRED' in t
+    """an INDEX row whose STATUS column is exactly RETIRED / RETRACTED does not hold a unit name; free text (the src column, a note that mentions 'retired')
+    never retires a live row"""
+    return len(r) > 10 and str(r[10]).strip().upper() in RETIRED_STATUS
 
 
 def counted_name_blocker(u, rows, osha):
@@ -474,8 +478,13 @@ def prune_counted_name_blocked(L, rows):
     blocked = L.get('counted_name_blocked') or {}
     for rec in list(blocked):
         ent = blocked[rec]
-        blocker = ent.get('blocker') if isinstance(ent, dict) else None
-        if any(r[3] == rec for r in rows) or not blocker or not any(r[3] == blocker and not index_row_retired(r) for r in rows):
+        if not isinstance(ent, dict):                        # an old-format entry is re-evaluated, never trusted
+            del blocked[rec]
+            continue
+        blocker = ent.get('blocker')
+        # an entry whose blocking row has an EMPTY record column cannot be matched back to a row: it is kept (pruning it re-hashed and re-logged every tick);
+        # it is re-evaluated when the record gains its own INDEX row
+        if any(r[3] == rec for r in rows) or (blocker and not any(r[3] == blocker and not index_row_retired(r) for r in rows)):
             del blocked[rec]
 
 
@@ -2980,6 +2989,8 @@ def drain(a):
             if repoll:
                 poll_spool()
 
+    marker_dead = set()      # hosts whose refusal marker probe already failed in this drain: not tried again (an unreachable host stalled every refusal)
+
     def pick(cands):
         todo = []
         named, held_ = receipt_handover(), export_hold()
@@ -3077,10 +3088,12 @@ def drain(a):
             _text = refusal_text(u, rows, osha)
             say('%s %s:%s: %s' % (u.get('via'), u.get('host'), u.get('signoff'), _text))
             if not a.list_only:
-                try:        # LANE-VISIBLE: the kit's own stage1 dir gets the same text (the lane that owns the kit reads it there)
-                    probe(u['host'], 'refusal', dict(signoff=u['signoff'], text=_text), timeout=120)
-                except Exception as e:      # noqa: BLE001
-                    say('refusal marker %s: %s' % (u.get('signoff'), e))
+                if u['host'] not in marker_dead:
+                    try:        # LANE-VISIBLE: the kit's own stage1 dir gets the same text (the lane that owns the kit reads it there); best effort, short timeout
+                        probe(u['host'], 'refusal', dict(signoff=u['signoff'], text=_text), timeout=MARKER_TIMEOUT_S)
+                    except Exception as e:      # noqa: BLE001
+                        marker_dead.add(u['host'])
+                        say('refusal marker %s: %s (no more marker tries on %s in this drain)' % (u.get('signoff'), e, u['host']))
             return
         wd = None
         if (u.get('hint') or {}).get('supersede_die'):
