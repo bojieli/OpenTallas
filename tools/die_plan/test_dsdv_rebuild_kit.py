@@ -2,6 +2,7 @@
     python3 -m pytest -q tools/die_plan/test_dsdv_rebuild_kit.py"""
 import hashlib
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -228,9 +229,10 @@ def test_rt_driver_is_used_when_present_and_missing_is_not_an_error(tmp_path, mo
 import types as _types  # noqa: E402
 
 
-def lef_text(pins, size=(20.0, 10.0), master="ot_m", y1=1.2):
-    body = "".join("  PIN %s\n    PORT\n      LAYER M5 ;\n        RECT %.3f 1.0 %.3f %.3f ;\n    END\n  END %s\n" % (p, i * 1.0, i * 1.0 + 0.1, y1, p)
-                   for i, p in enumerate(pins))
+def lef_text(pins, size=(20.0, 10.0), master="ot_m", y1=1.2, uses=None):
+    uses = uses or {}
+    body = "".join("  PIN %s\n%s    PORT\n      LAYER M5 ;\n        RECT %.3f 1.0 %.3f %.3f ;\n    END\n  END %s\n" % (
+                   p, "    USE %s ;\n" % uses[p] if p in uses else "", i * 1.0, i * 1.0 + 0.1, y1, p) for i, p in enumerate(pins))
     return "VERSION 5.8 ;\nMACRO %s\n  CLASS BLOCK ;\n  ORIGIN 0 0 ;\n  SIZE %g BY %g ;\n%s  OBS\n    LAYER M1 ;\n      RECT 0 0 1 1 ;\n  END\nEND %s\nEND LIBRARY\n" % (
         master, size[0], size[1], body, master)
 
@@ -241,7 +243,7 @@ NEW_LEF = lef_text(MPINS, y1=1.4)               # the plan view: same SIZE, same
 MACRO_CFG = "export ADDITIONAL_LEFS = /work/macros/ot_m.lef\nexport ADDITIONAL_LIBS = /work/macros/ot_m_tt.lib\nexport BC_LIB_FILES = /work/macros/ot_m_ff.lib\n"
 
 
-def view_setup(tmp_path, monkeypatch, plan_lef=NEW_LEF, plan_lef_rel="views/eol_1130/ot_m.lef", extra_type=None):
+def view_setup(tmp_path, monkeypatch, plan_lef=NEW_LEF, plan_lef_rel="views/eol_1130/ot_m.lef", extra_type=None, ff_regen=True):
     src = old_kit(tmp_path / "a", PINS)
     (src / "config.mk").write_text((src / "config.mk").read_text() + MACRO_CFG)
     (src / "macros").mkdir()
@@ -251,7 +253,7 @@ def view_setup(tmp_path, monkeypatch, plan_lef=NEW_LEF, plan_lef_rel="views/eol_
     root = tmp_path / "repo"
     (root / "views/signed_1104").mkdir(parents=True)
     (root / "views/signed_1104/ot_m_tt.lib").write_text("library(old_tt) {}\n")          # TT unchanged
-    (root / "views/signed_1104/ot_m_ff.lib").write_text("library(regen_ff) {}\n")        # FF regenerated (FF-LIB-REGEN 11-24 class)
+    (root / "views/signed_1104/ot_m_ff.lib").write_text("library(regen_ff) {}\n" if ff_regen else "library(old_ff) {}\n")   # FF regenerated (FF-LIB-REGEN 11-24)
     if plan_lef is not None:
         (root / plan_lef_rel).parent.mkdir(parents=True, exist_ok=True)
         (root / plan_lef_rel).write_text(plan_lef)
@@ -281,11 +283,15 @@ def refused(capsys, fn):
 
 def test_stale_source_view_is_replaced_by_the_plan_view_and_recorded(tmp_path, monkeypatch, capsys):
     src, plan, out, root = view_setup(tmp_path, monkeypatch)
-    ok, man = D.rebuild(src, out, plan, "dp_x", view_root=root)
+    ok, man = D.rebuild(src, out, plan, "dp_x", view_root=root, accept_lib_change="FF-LIB-REGEN 11-24 exact FF")
     err = capsys.readouterr().err
     assert ok, man["check"]
     assert (out / "macros/ot_m.lef").read_text() == NEW_LEF and (src / "macros/ot_m.lef").read_text() == OLD_LEF      # source untouched
     assert (out / "macros/ot_m_ff.lib").read_text() == "library(regen_ff) {}\n"
+    assert man["macro_views"]["lib_changes"] == [dict(name="ot_m_ff.lib", kit_current_sha256=sha_t("library(old_ff) {}\n"),
+                                                      resolved_sha256=sha_t("library(regen_ff) {}\n"), resolved_path=str(root / "views/signed_1104/ot_m_ff.lib"),
+                                                      accepted=True, reason="FF-LIB-REGEN 11-24 exact FF")]
+    assert "DSDV_REBUILD LIB-CHANGE re-stage ot_m_ff.lib kit %s -> plan %s" % (sha_t("library(old_ff) {}\n"), sha_t("library(regen_ff) {}\n")) in err
     v = {r["name"]: r for r in man["macro_views"]["files"]}
     assert man["macro_views"]["mode"] == "plan" and sorted(v) == ["ot_m.lef", "ot_m_ff.lib", "ot_m_tt.lib"]
     lef = v["ot_m.lef"]
@@ -316,12 +322,83 @@ def test_size_or_pin_set_change_is_refused_without_the_flag(tmp_path, monkeypatc
              (lef_text(MPINS[:2]), "pin set: 1 removed ['clk'], 0 added []"))
     for i, (plan_lef, why) in enumerate(cases):
         sub = tmp_path / ("c%d" % i)
-        src, plan, out, root = view_setup(sub, monkeypatch, plan_lef=plan_lef)
+        src, plan, out, root = view_setup(sub, monkeypatch, plan_lef=plan_lef, ff_regen=False)
         err = refused(capsys, lambda: D.rebuild(src, out, plan, "dp_x", view_root=root))
         assert "DSDV_REBUILD REFUSE view ot_m.lef: plan view" in err and why in err and "--allow-view-design-change" in err and not out.exists(), why
         ok, man = D.rebuild(src, out, plan, "dp_x", view_root=root, allow_view_change=True)
         row = {r["name"]: r for r in man["macro_views"]["files"]}["ot_m.lef"]
         assert ok and (out / "macros/ot_m.lef").read_text() == plan_lef and row["lef_compare"]["design_change"] and man["macro_views"]["allow_view_design_change"]
+
+
+def test_power_only_pin_additions_are_allowed_and_recorded_other_additions_are_not(tmp_path, monkeypatch, capsys):
+    """COORD 12-18 ruling 1: pins ADDED with USE POWER / GROUND are not a design change; the same names without a power USE are"""
+    pwr = lef_text(MPINS + ["VDD", "VSS"], uses=dict(VDD="POWER", VSS="GROUND"))
+    src, plan, out, root = view_setup(tmp_path / "p", monkeypatch, plan_lef=pwr, ff_regen=False)
+    ok, man = D.rebuild(src, out, plan, "dp_x", view_root=root)
+    err = capsys.readouterr().err
+    c = {r["name"]: r for r in man["macro_views"]["files"]}["ot_m.lef"]["lef_compare"]
+    assert ok and (out / "macros/ot_m.lef").read_text() == pwr and c["design_change"] is False and c["power_pins_added"] == ["VDD", "VSS"]
+    assert "DSDV_REBUILD VIEW ot_m.lef power pins added (allowed): ['VDD', 'VSS']" in err
+    sig = lef_text(MPINS + ["VDD", "VSS"], uses=dict(VDD="SIGNAL"))
+    src, plan, out, root = view_setup(tmp_path / "s", monkeypatch, plan_lef=sig, ff_regen=False)
+    err = refused(capsys, lambda: D.rebuild(src, out, plan, "dp_x", view_root=root))
+    assert "pin set: 0 removed [], 2 added ['VDD', 'VSS']" in err and not out.exists()
+
+
+def test_a_lib_change_is_refused_without_a_reason_and_listed(tmp_path, monkeypatch, capsys):
+    """COORD 12-18 rulings 2-3: a TT/FF .lib that differs from the kit's current bytes is a timing change; refused without --accept-lib-change
+    REASON (non-empty), and every such lib is printed with both shas either way"""
+    src, plan, out, root = view_setup(tmp_path, monkeypatch, plan_lef=OLD_LEF)            # only the FF lib differs
+    err = refused(capsys, lambda: D.rebuild(src, out, plan, "dp_x", view_root=root))
+    old, new = sha_t("library(old_ff) {}\n"), sha_t("library(regen_ff) {}\n")
+    assert "DSDV_REBUILD LIB-CHANGE WOULD re-stage ot_m_ff.lib kit %s -> plan %s" % (old, new) in err
+    assert "DSDV_REBUILD REFUSE view ot_m_ff.lib: plan lib" in err and "a timing change; --accept-lib-change REASON" in err and not out.exists()
+    for blank in ("", "   "):
+        err = refused(capsys, lambda: D.rebuild(src, out, plan, "dp_x", view_root=root, accept_lib_change=blank))
+        assert "--accept-lib-change needs a non-empty reason" in err and not out.exists()
+    assert D.main([str(src), str(out), "--plan", str(plan), "--type", "dp_x", "--view-root", str(root), "--accept-lib-change", "ffexact regen"]) == 0
+    m = json.loads((out / "dsdv_rebuild_manifest.json").read_text())["macro_views"]
+    assert m["accept_lib_change"] == "ffexact regen" and [(x["name"], x["kit_current_sha256"], x["resolved_sha256"], x["reason"]) for x in m["lib_changes"]] == [
+        ("ot_m_ff.lib", old, new, "ffexact regen")]
+
+
+REAL_T6 = HERE / "fixtures/dsdv_c1x_C__t6_hard_cores.json"
+REPO = HERE.parent.parent
+OLD_NF = "physical/die_plan/s81/cores/views/xfin_signed_1104/ot_s81dv_norm_finish/"      # the vl3s kit's norm_finish bytes (3c20c9ef / 9e1f1f4d / 4d02cc6b)
+OLD_XR = "physical/die_plan/s81/cores/views/xrt_rfj_1104/ot_s81sl_xrt1/"                  # the vl3s kit's xrt1 LEF (88d1ce73) and TT lib
+
+
+def test_real_t6_type_stays_refused_on_norm_finish_until_the_lib_flag(tmp_path, monkeypatch, capsys):
+    """COORD 12-18 ruling 4, real data: the real dsdv_slice_c1x_C__t6 hard_cores (fixture, verbatim from the 12-08 plan) and the committed view
+    files.  The source kit carries the vl3s bytes; the plan names xfin_signed_1126sgn for norm_finish (VDD/VSS added, new TT and FF libs) and
+    view_eol_views_1130 for xrt1.  No flag: refused, naming the lib change.  With the flag: taken, the record carries flag, reason, both shas."""
+    src = old_kit(tmp_path / "a", PINS)
+    (src / "macros").mkdir()
+    files = {"ot_s81dv_norm_finish.lef": OLD_NF, "ot_s81dv_norm_finish_tt.lib": OLD_NF, "ot_s81dv_norm_finish_ff.lib": OLD_NF,
+             "ot_s81sl_xrt1.lef": OLD_XR, "ot_s81sl_xrt1_tt.lib": OLD_XR, "ot_s81sl_xrt1_ff.lib": OLD_XR}
+    for n, d in files.items():
+        shutil.copyfile(REPO / d / n, src / "macros" / n)
+    (src / "config.mk").write_text((src / "config.mk").read_text() + "".join("export ADDITIONAL_LEFS += /work/macros/%s\n" % n for n in files))
+    t = json.loads(REAL_T6.read_text())
+    monkeypatch.setattr(D, "load_plan", lambda plan: _types.SimpleNamespace(types={t["type"]: dict(hard_cores=t["hard_cores"])}))
+    monkeypatch.setattr(S, "plan_taps", lambda plan, tn: TAPS)
+    monkeypatch.delenv("OT_SIGNED_VIEW_SHA", raising=False)
+    plan = tmp_path / "plan.json"
+    plan.write_text("{}")
+    out = tmp_path / "o" / "kit"
+    out.parent.mkdir()
+    err = refused(capsys, lambda: D.rebuild(src, out, plan, t["type"], view_root=REPO))
+    assert "DSDV_REBUILD REFUSE view ot_s81dv_norm_finish_tt.lib: plan lib" in err and "DSDV_REBUILD REFUSE view ot_s81dv_norm_finish_ff.lib: plan lib" in err
+    assert "REFUSE view ot_s81dv_norm_finish.lef" not in err and "REFUSE view ot_s81sl_xrt1" not in err and not out.exists()
+    ok, man = D.rebuild(src, out, plan, t["type"], view_root=REPO, accept_lib_change="take xfin_signed_1126sgn norm_finish")
+    v = {r["name"]: r for r in man["macro_views"]["files"]}
+    assert ok and v["ot_s81sl_xrt1.lef"]["resolved_sha256"].startswith("c1f0a4ab6350") and v["ot_s81sl_xrt1.lef"]["lef_compare"]["pins_rects_changed"] == 37
+    assert v["ot_s81dv_norm_finish.lef"]["lef_compare"]["power_pins_added"] == ["VDD", "VSS"] and not v["ot_s81dv_norm_finish.lef"]["lef_compare"]["design_change"]
+    lc = {x["name"]: x for x in man["macro_views"]["lib_changes"]}
+    assert sorted(lc) == ["ot_s81dv_norm_finish_ff.lib", "ot_s81dv_norm_finish_tt.lib"]
+    assert lc["ot_s81dv_norm_finish_tt.lib"]["kit_current_sha256"].startswith("9e1f1f4d544d") and lc["ot_s81dv_norm_finish_tt.lib"]["resolved_sha256"].startswith("322d149e80d3")
+    assert all(x["accepted"] and x["reason"] == "take xfin_signed_1126sgn norm_finish" for x in lc.values())
+    assert json.loads((out / "dsdv_rebuild_manifest.json").read_text())["macro_views"]["accept_lib_change"] == "take xfin_signed_1126sgn norm_finish"
 
 
 def test_keep_source_views_keeps_the_old_view_and_says_so(tmp_path, monkeypatch, capsys):

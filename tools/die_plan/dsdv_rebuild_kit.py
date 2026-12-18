@@ -2,7 +2,7 @@
 """dsdv_rebuild_kit.py -- rebuild an old-stack dsdv kit into a current kit: stack13 + exact pads (0.005 um) + narrow RTL defines.
 
   dsdv_rebuild_kit.py SRC_KIT OUT_KIT --plan PLAN.json [--type T] [--max-layer M9] [--narrow] [--keep-run]
-  (views: [--keep-source-views] [--allow-view-design-change] [--view-root DIR])
+  (views: [--keep-source-views] [--allow-view-design-change] [--accept-lib-change REASON] [--view-root DIR])
   (also: [--driver run_kit.sh] [--rt RT])  the flow driver run_kit.sh beside OUT_KIT is installed and must be stage-1 safe (step 5)
   dsdv_rebuild_kit.py check KIT [--keep-run]          the result checks only (exit 1 = fail; a kit still carrying stale state fails)
 
@@ -18,7 +18,9 @@ What it does (the steps S81-DSDV-REVIVE did by hand for iq_C, 12-10):
   1b macro views (COORD 12-18): every /work/macros/<file> the kit config lists is re-staged from the plan (gen_phys.type_macros + cores.resolve,
     gen_phys's staging names).  Manifest macro_views.files[]: source_sha256, resolved_sha256, resolved_path, changed.  Refused (exit 2, nothing
     written): a listed file the plan does not resolve, a resolved file missing / unreadable, a LEF whose SIZE / MACRO / pin-name set differs
-    (--allow-view-design-change takes it), a master whose staged LEF gen_phys rewrites in place.  --keep-source-views keeps the old macros/
+    (--allow-view-design-change takes it; pins ADDED with USE POWER/GROUND are allowed and recorded), a master whose staged LEF gen_phys
+    rewrites in place, a .lib whose bytes differ from the kit's current one (a timing change: --accept-lib-change REASON takes it, the reason
+    and both shas go into macro_views.lib_changes; every such lib is printed, DSDV_REBUILD LIB-CHANGE).  --keep-source-views keeps the old macros/
     and records mode keep_source_views.  Same SIZE + pin set = an allowed swap; the pin-rect deltas are logged.
   4 writes OUT_KIT/dsdv_rebuild_manifest.json (source kit, plan sha, every file changed / added / removed vs SRC_KIT with sha256) and runs check()
   5 flow driver: <dir>/gen/run_kit.sh beside the kit.  --driver PATH, else one already beside OUT_KIT, else <rt>/tools/die_plan/run_kit.sh (--rt / env
@@ -310,32 +312,51 @@ def lef_shape(text):
     return master, (float(s.group(1)), float(s.group(2))) if s else None, {k: None for k in re.findall(r"(?m)^\s*PIN\s+(\S+)", body)}
 
 
+POWER_USES = {"POWER", "GROUND"}
+
+
+def lef_pin_uses(text):
+    """-> {pin: USE value or None} of every PIN block of a LEF"""
+    return {m.group(1): (re.search(r"(?m)^\s*USE\s+(\w+)", m.group(2)) or [None, None])[1]
+            for m in re.finditer(r"(?ms)^\s*PIN\s+(\S+)\s*$(.*?)^\s*END\s+\1\s*$", text)}
+
+
 def lef_compare(old_text, new_text):
-    """-> dict(design_change, reasons, pins_rects_changed, sample): SIZE, MACRO name or pin-name set differ = a design change"""
+    """-> dict(design_change, reasons, power_pins_added, pins_rects_changed, sample): SIZE, MACRO name or pin-name set differ = a design change,
+    except pins ADDED with USE POWER / GROUND (COORD 12-18 ruling 1: power-only additions such as VDD/VSS are allowed, and recorded)"""
     om, osz, op = lef_shape(old_text)
     nm, nsz, np_ = lef_shape(new_text)
+    nuse = lef_pin_uses(new_text)
     why = []
     if om != nm:
         why.append("MACRO %s -> %s" % (om, nm))
     if osz != nsz:
         why.append("SIZE %s -> %s" % (osz, nsz))
-    if set(op) != set(np_):
-        gone, new = sorted(set(op) - set(np_)), sorted(set(np_) - set(op))
-        why.append("pin set: %d removed %s, %d added %s" % (len(gone), gone[:5], len(new), new[:5]))
+    gone, new = sorted(set(op) - set(np_)), sorted(set(np_) - set(op))
+    power_new = [k for k in new if (nuse.get(k) or "").upper() in POWER_USES]
+    sig_new = [k for k in new if k not in power_new]
+    if gone or sig_new:
+        why.append("pin set: %d removed %s, %d added %s" % (len(gone), gone[:5], len(sig_new), sig_new[:5]))
     both = sorted(set(op) & set(np_))
     moved = [k for k in both if op[k] is not None and np_[k] is not None and op[k] != np_[k]]
-    return dict(design_change=bool(why), reasons=why, pins=len(np_), pins_rects_changed=len(moved),
+    return dict(design_change=bool(why), reasons=why, power_pins_added=power_new, pins=len(np_), pins_rects_changed=len(moved),
                 rects_known=all(op[k] is not None and np_[k] is not None for k in both),
                 sample=[dict(pin=k, rects_source=len(op[k]), rects_plan=len(np_[k])) for k in moved[:10]])
 
 
-def resolve_views(src, plan, tn, root=None, keep_source_views=False, allow_view_change=False):
+def resolve_views(src, plan, tn, root=None, keep_source_views=False, allow_view_change=False, accept_lib_change=None):
     """-> views record for the manifest; refuses (exit 2, nothing written) when a kit-listed macro file is not resolved by the plan, its resolved
-    file is missing / unreadable, its LEF is a design change (SIZE / MACRO / pin-name set) without allow_view_change, or gen_phys rewrites the
-    master's staged LEF in place.  keep_source_views: the source kit's macros/ are kept as they are and the record says so."""
+    file is missing / unreadable, its LEF is a design change (SIZE / MACRO / signal pin-name set) without allow_view_change, gen_phys rewrites
+    the master's staged LEF in place, or a .lib differs from the kit's current one without accept_lib_change (a TIMING change, COORD 12-18
+    ruling 2; the reason is required).  keep_source_views: the source kit's macros/ are kept as they are and the record says so.
+    Every comparison is against the bytes actually in the source kit now: the funcdefects-ffexact daemon (FUNC-DEFECTS/ffre/watch.py on
+    epyc8/epyc9) swaps _ff.lib files of unsigned kits by content, so a kit's current _ff.lib may be the daemon's, not the generator's."""
     src = Path(src)
+    if accept_lib_change is not None and not str(accept_lib_change).strip():
+        refuse_views(["--accept-lib-change needs a non-empty reason"])
     names = kit_macro_files(src)
-    rec = dict(mode="keep_source_views" if keep_source_views else "plan", allow_view_design_change=allow_view_change, files=[])
+    rec = dict(mode="keep_source_views" if keep_source_views else "plan", allow_view_design_change=allow_view_change,
+               accept_lib_change=accept_lib_change, lib_changes=[], files=[])
     if keep_source_views:
         rec["files"] = [dict(name=n, source_sha256=sha(src / "macros" / n) if (src / "macros" / n).is_file() else None, changed=False) for n in names]
         print("DSDV_REBUILD VIEWS kept from the source kit (--keep-source-views): %d macro files NOT re-staged from the plan" % len(names), file=sys.stderr)
@@ -366,6 +387,17 @@ def resolve_views(src, plan, tn, root=None, keep_source_views=False, allow_view_
             bad.append("%s: plan view %s missing or unreadable (%s)" % (n, v["path"], e))
             continue
         row["changed"] = row["resolved_sha256"] != row["source_sha256"]
+        if row["changed"] and v["kind"] == "lib":
+            lc = dict(name=n, kit_current_sha256=row["source_sha256"], resolved_sha256=row["resolved_sha256"], resolved_path=str(v["path"]),
+                      accepted=accept_lib_change is not None, reason=accept_lib_change)
+            row["lib_change"] = lc
+            rec["lib_changes"].append(lc)
+            print("DSDV_REBUILD LIB-CHANGE %s %s kit %s -> plan %s (%s)" % ("re-stage" if lc["accepted"] else "WOULD re-stage", n,
+                  lc["kit_current_sha256"] or "absent", lc["resolved_sha256"], lc["resolved_path"]), file=sys.stderr)
+            if not lc["accepted"]:
+                bad.append("%s: plan lib %s differs from the kit's current lib (kit %s, plan %s): a timing change; --accept-lib-change REASON to take it"
+                           % (n, v["path"], (row["source_sha256"] or "absent")[:12], row["resolved_sha256"][:12]))
+                continue
         if row["changed"] and v["kind"] == "lef":
             if v["master"] in xform:
                 bad.append("%s: gen_phys rewrites the staged LEF of %s in place (%s); the raw plan view would drop that: regenerate the kit or "
@@ -374,6 +406,8 @@ def resolve_views(src, plan, tn, root=None, keep_source_views=False, allow_view_
             if row["source_sha256"] is not None:
                 c = lef_compare(sf.read_text(errors="replace"), Path(v["path"]).read_text(errors="replace"))
                 row["lef_compare"] = c
+                if c["power_pins_added"]:
+                    print("DSDV_REBUILD VIEW %s power pins added (allowed): %s" % (n, c["power_pins_added"]), file=sys.stderr)
                 if c["design_change"] and not allow_view_change:
                     bad.append("%s: plan view %s is a design change vs the source kit (%s); --allow-view-design-change to take it"
                                % (n, v["path"], "; ".join(c["reasons"])))
@@ -407,13 +441,13 @@ def apply_views(out, rec):
 
 
 def rebuild(src, out, plan, tn=None, max_layer="M9", narrow=False, keep_run=False, driver=None, rt=None, keep_source_views=False,
-            allow_view_change=False, view_root=None):
+            allow_view_change=False, view_root=None, accept_lib_change=None):
     src, out = Path(src).resolve(), Path(out).resolve()
     new, srcdrv = pick_driver(src, out, driver, rt)
     tn = tn or src.name
     if out.exists():
         raise SystemExit("dsdv_rebuild_kit: refusing an existing %s" % out)
-    views = resolve_views(src, plan, tn, view_root, keep_source_views, allow_view_change)
+    views = resolve_views(src, plan, tn, view_root, keep_source_views, allow_view_change, accept_lib_change)
     before = tree_shas(src)
     stripped = []
     ncopied = copy_kit(src, out, keep_run, stripped)
@@ -456,10 +490,12 @@ def main(argv=None):
     ap.add_argument("--rt")
     ap.add_argument("--keep-source-views", action="store_true", help="keep the source kit's macros/ (reproduce an old arm); recorded in the manifest")
     ap.add_argument("--allow-view-design-change", action="store_true", help="take a plan view whose SIZE / MACRO / pin-name set differs from the source kit's")
+    ap.add_argument("--accept-lib-change", metavar="REASON", help="take plan .lib files that differ from the kit's current ones (a timing change); "
+                    "the reason and both sha256s per lib go into the manifest")
     ap.add_argument("--view-root", help="repository root of the plan's relative view paths (default: gen_phys.view_root(): $OT_REPO_ROOT, else this checkout)")
     n = ap.parse_args(a)
     ok, man = rebuild(n.src, n.out, n.plan, n.type, n.max_layer, n.narrow, n.keep_run, n.driver, n.rt, n.keep_source_views, n.allow_view_design_change,
-                      n.view_root)
+                      n.view_root, n.accept_lib_change)
     c = man["check"]
     print("DSDV_REBUILD %s %s: changed %d added %d; stack13 block %s lef %s; pad hooks %s clock pins %s without hook %s" % (
         "PASS" if ok else "FAIL", n.out, len(man["changed"]), len(man["added"]), c["config_has_stack13_block"], c["stack13_lef"],
