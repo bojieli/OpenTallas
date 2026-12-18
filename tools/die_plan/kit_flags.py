@@ -45,8 +45,8 @@ KIT_FLAGS = {
         "budgets": (), "config": "OT_GPL_RECIPE", "consumer": "face_flops.tcl",
         "default": "off: no class recipe, kit byte-identical (gate = one matched unit on this recipe at routed export + DRC 0 + timing pass)"},
     "OT_GPL_PLAIN_OPTIN": {
-        "set": "OPT-IN: gen env or a private-spec --ab; =1 puts a type WITHOUT ft_slots on plain GPL as --gpl-plain does (gen_phys.gpl_plain_optin_on); "
-               "the explicit --gpl-plain argument still refuses a type without ft_slots; no effect on a type with ft_slots",
+        "set": "OPT-IN: gen env or a private-spec --ab; =1 puts any type (with or without ft_slots) on plain GPL as --gpl-plain does (gen_phys.gpl_plain_optin_on); "
+               "the explicit --gpl-plain argument still refuses a type without ft_slots",
         "budgets": (), "config": "GPL_ROUTABILITY_DRIVEN", "consumer": "gen_phys.py",
         "default": "off: kit byte-identical (plain GPL drops timing-driven repair-buffer keeping)"},
     "OT_GPL_RECIPE": {
