@@ -12,8 +12,9 @@ CASE 1  kv3_pv_v6e (TT -962 ps).  IST row conn=bus:o_astk_E__..._p_2: from_um (1
         is seated by rs_place_all at about (485, 1451): the real first hop is 2,297 um.
         This check takes the d expression of every plan station u_ist_<bus>_<j> from the bound RTL and resolves EVERY d bit to its source register
         and source bit (adv_hop_gap's expr_bits + SegResolver).  Per source it measures, per bit, seat(source bit) -> the station site of THAT d bit:
-          * the row's bit_sites_um bank j (width + 1 sites per stage, ft_bit_sites.validate_slot; with explicit_stage0 the bank list starts at the
-            face stage) when the row has per-bit sites, else regs_um[j];
+          * the row's bit_sites_um bank j (one bank per regs_um entry, width + 1 sites per stage: kit_istations.py:313 validates len(banks) == len(regs_um)
+            for internal_stations; explicit_stage0 is an ft_slots key only and is not read here) when the row has per-bit sites, else regs_um[j].
+            A row whose bank count differs from its regs_um count is UNKNOWN (UNKNOWN-STATION line), never guessed;
           * a source that is itself a plan station u_ist_<bus>_<k> is seated at its own site (regs_um[k] / bank k).
         Statuses per source: FLAG (worst seated bit > reach: stations needed = ceil(worst / reach) - 1, est ps over at adv_hop_gap.PS_PER_UM),
         OK (every bit seated and <= reach), UNSEATED (some bits have no seat: UNKNOWN, never clean; the seated bits are still judged and a FLAG wins).
@@ -23,11 +24,24 @@ CASE 1  kv3_pv_v6e (TT -962 ps).  IST row conn=bus:o_astk_E__..._p_2: from_um (1
         scope of the other checks.  Only the d path is traced (not eq -> ea).
         Every plan row and every RTL station that is NOT judged gets an UNKNOWN line, never silence: station names of the kit's other forms
         (u_ist_<bus>__og<name>_<j>, u_ist_<bus>__<cores>_<g>_<j>; kit_istations.or_group_names / core chains), stations whose bus has no plan row,
-        plan rows (with regs_um) with no u_ist_<bus>_0 in the bound RTL, a type whose bound rtl/<module>.sv is missing.
+        plan rows (with regs_um) with no u_ist_<bus>_0 in the bound RTL, a type with neither bound rtl/<module>.sv nor rtl/<module>__pv*.sv,
+        a row whose bit_sites_um bank count differs from regs_um, the same station differing between two pv files (PV-DISAGREE).
         Seats: relay_sites '<inst>.q[i]' (and '<inst>/q...'); a MEASURED seat (seats= / OT_ADV_STN_SRC_HOP_SEATS, JSON {type: {inst: [x, y]}}) is used ONLY
         for a register the plan has no seat for; where both exist the plan seat is used and a SEAT-DISAGREE WARN names the distance.
         A bound RTL is needed for this part (strict bind out beside the plan / under the tree, as ADV-HOP-GAP); without it a 'not checked' line says so.
-        The same instance in <module>.sv and <module>__pv*.sv is judged once (the first file).
+        The same instance in <module>.sv and <module>__pv*.sv is judged once (the first file in sort order); if a later file carries the same station
+        with a different d expression or declared W, an UNKNOWN PV-DISAGREE line says so (no silent first-file verdict).  Nothing ties rtl/<module>__pv*.sv
+        to the current bind_report.json: a stale pv file is judged as bound (same exposure as adv_hop_gap).
+        GATE SCOPE, by design: under OT_ADV_STN_SRC_HOP_GATE=1 only FLAG rows (a measured hop over the reach), a failed run, an unreadable seats file,
+        a plan/die reach disagreement and (post-bind runs only) a MISSING strict bind out (the source-seat check could not run at all: FAIL, plan-only leg rows still run) fail.
+        UNSEATED and UNKNOWN rows stay WARN: a gated run with 0 of 256 source bits seated still PASSES, and so does a bind out whose rtl/ is empty
+        (UNKNOWN-TYPE WARN, 0 stations judged).
+        The missing-bind FAIL applies only to a post-bind run (the CLI main(), findings(require_bind=True)).  Through plan_advisory (the in-bind and
+        standalone PRE, which run BEFORE the bind out exists) the same line stays WARN even under the gate, so the gate never refuses the first bind of
+        a plan; FLAG lines FAIL there as before.  The gate certifies the hops it could measure,
+        not that every source was measured; read the UNSEATED / UNKNOWN lines and the summary counts.
+        The reach is cbc_rules.REACH_GATE_UM (405 um), not die.reach_um; a plan whose die.reach_um differs gets a REACH-MISMATCH line (WARN, FAIL under the gate); a die.reach_um that is absent or not a number gets a
+        'reach not cross-checked' WARN (WARN also under the gate: an invalid plan is the schema gate's to refuse, this check only says it did not cross-check).
 
 CASE 2  kv3_pv_v5n (TT -1,582 ps), lane L2776: receiver leg i_vport_E_N_vo_d3_p (12 bits) -> face:o_vport_E_N_vo_d3 (652 bits); note 'routed 1149 um round
         the hard cores, 0 register stage(s) credited'.  Plan only, per internal_stations row, on the leg length L (cutroute_stage note: 'street widened the
@@ -44,7 +58,7 @@ CASE 2  kv3_pv_v5n (TT -1,582 ps), lane L2776: receiver leg i_vport_E_N_vo_d3_p 
     rows(raw, plan_path, tree=None, bind_out=None, **kw) -> (rows, stats)
         row = dict(type, kind, status, conn, src, bits, seated, hop_um (worst), mean_hop_um, plan_hop_um, stations, over_ps, ...);
         kind SRC-HOP / LEG / UNSTAGED-BITS / UNKNOWN-STATION / UNKNOWN-ROW / UNKNOWN-TYPE / SEAT-DISAGREE; status FLAG / OK / UNSEATED / UNKNOWN.
-    kw: seats = {type: {register instance: (x, y)}}, types = set of type names, max_lines.
+    kw: seats = {type: {register instance: (x, y)}}, types = set of type names, max_lines, require_bind (default False; main() passes True).
     env: OT_ADV_STN_SRC_HOP_SEATS = JSON file of the same seats; OT_ADV_STN_SRC_HOP_GATE=1: FLAG lines (and a failed run) become FAIL lines,
          never truncated, and main() exits 1.  Runtime: about 0.1 s for the 22 stations of the real kv3_pv_v6e (2.7 MB RTL); under plan_advisory the
          per-check cap is OT_PLAN_ADVISORY_TIMEOUT_S (120 s), after which the line is 'not checked'.
@@ -143,9 +157,10 @@ def _sites(row, j, width):
     regs = [tuple(r[:2]) for r in row.get("regs_um") or [] if H._xy(r)]
     banks = row.get("bit_sites_um")
     if banks:
-        off = 1 if (row.get("explicit_stage0") is True and len(banks) == len(regs) + 1) else 0
-        if 0 <= j + off < len(banks):
-            b = banks[j + off]
+        if len(banks) != len(regs):                                        # kit_istations.py:313: never guessed, for a station AND for a source that is one
+            return None, "bank-count"
+        if 0 <= j < len(banks):                # kit_istations.py:313: one bank per regs_um entry
+            b = banks[j]
             return [H._xy(p) for p in b[:width]] + [None] * max(0, width - len(b)), "bit_sites_um"
     if j < len(regs):
         return [regs[j]] * width, "regs_um"
@@ -215,9 +230,14 @@ def src_rows(tn, t, files, over, reach, stats, seen):
         for name, (mod, _path, conns) in insts.items():
             if not name.startswith("u_ist_") or not H.STAGE_MOD.match(mod):
                 continue
+            mw0 = re.search(r"#\s*\(\s*\.W\((\d+)\)[^)]*\)\s*\)?\s*" + re.escape(name) + r"\s*\(", text)
+            sig = (re.sub(r"\s+", "", conns.get("d", "")), mw0.group(1) if mw0 else None)
             if (tn, name) in seen:                                     # <module>.sv and <module>__pv*.sv carry the same instance
+                if seen[(tn, name)] != sig:
+                    out.append(dict(type=tn, kind="UNKNOWN-STATION", status="UNKNOWN", conn="", src=name, bits=0, hop_um=None, plan_hop_um=None,
+                                    stations=0, over_ps=0, why=f"PV-DISAGREE: {os.path.basename(fp)} carries this station with a different d / W than the first file: only the first is judged"))
                 continue
-            seen.add((tn, name))
+            seen[(tn, name)] = sig
             m = _IST.match(name)
             row = ists.get("bus:" + m.group(1)) if m else None
             j = int(m.group(2)) if m else -1
@@ -228,6 +248,11 @@ def src_rows(tn, t, files, over, reach, stats, seen):
             conn = row["conn"]
             if j == 0:
                 judged0.add(conn)
+            banks = row.get("bit_sites_um")
+            if banks and len(banks) != len([r for r in row.get("regs_um") or [] if H._xy(r)]):
+                out.append(dict(type=tn, kind="UNKNOWN-STATION", status="UNKNOWN", conn=conn, src=name, bits=0, hop_um=None, plan_hop_um=None,
+                                stations=0, over_ps=0, why="bit_sites_um bank count != regs_um count (kit_istations requires one bank per station): not judged"))
+                continue
             stats["stations"] += 1
             dbits = H.expr_bits(conns.get("d", ""), widths) if "d" in conns else None
             if not dbits:
@@ -361,7 +386,7 @@ def rows(raw, plan_path, tree=None, bind_out=None, **kw):
         rtl = os.path.join(B, "rtl")
     used = {p.get("type") for p in raw.get("partitions") or [] if isinstance(p, dict)}
     only = kw.get("types")
-    out, seen = [], set()
+    out, seen = [], {}
     for tn, t in sorted((raw.get("partition_types") or {}).items()):
         if not isinstance(t, dict) or t.get("hard") is True or (used and tn not in used) or (only and tn not in only):
             continue
@@ -370,14 +395,14 @@ def rows(raw, plan_path, tree=None, bind_out=None, **kw):
         out.extend(leg_rows(tn, t, reach))
         if rtl:
             mod = (rtypes.get(tn) or {}).get("module") or t.get("module") or tn
-            files = [os.path.join(rtl, mod + ".sv")] + sorted(glob.glob(os.path.join(rtl, glob.escape(mod) + "__pv*.sv")))
-            if not os.path.isfile(files[0]):
+            files = [x for x in [os.path.join(rtl, mod + ".sv")] + sorted(glob.glob(os.path.join(rtl, glob.escape(mod) + "__pv*.sv"))) if os.path.isfile(x)]
+            if not files:                                               # a module that exists ONLY as <module>__pv*.sv is judged from it
                 if t.get("internal_stations"):
                     out.append(dict(type=tn, kind="UNKNOWN-TYPE", status="UNKNOWN", conn="", src=mod, bits=0, hop_um=None, plan_hop_um=None, stations=0,
-                                    over_ps=0, why=f"bound rtl/{mod}.sv is missing: the type's stations are not judged"))
+                                    over_ps=0, why=f"bound rtl/{mod}.sv is missing (and no {mod}__pv*.sv): the type's stations are not judged"))
                 continue
             stats["bound"] += 1
-            out.extend(src_rows(tn, t, [x for x in files if os.path.isfile(x)], over.get(tn) or {}, reach, stats, seen))
+            out.extend(src_rows(tn, t, files, over.get(tn) or {}, reach, stats, seen))
     out.sort(key=lambda r: (r["status"] != "FLAG", -(r["hop_um"] or 0), r["type"]))
     return out, stats
 
@@ -401,9 +426,16 @@ def findings(raw, plan_path, tree=None, bind_out=None, **kw):
         reach = st["reach"]
         cap = int(kw.get("max_lines") or MAX_LINES)
         head, flags, warns = [], [], []
+        nb = fail if kw.get("require_bind") else "WARN"                  # PRE runs (plan_advisory) precede the bind out: never refuse the first bind
         if not st["bind_out"]:
-            head.append(f"WARN {CHECK} source-seat hops not checked: no strict bind out (bind_report.json + rtl/) beside the plan or under the tree "
-                        f"(the leg rows below are plan-only)")
+            head.append(f"{nb} {CHECK} source-seat hops not checked: no strict bind out (bind_report.json + rtl/) beside the plan or under the tree "
+                        f"(the leg rows below are plan-only)" + (f"; {GATE_ENV}=1 refuses a post-bind run that did not check the source seats" if nb == "FAIL" else ""))
+        dr = raw["die"].get("reach_um") if isinstance(raw.get("die"), dict) else None
+        if isinstance(dr, bool) or not isinstance(dr, (int, float)) or not math.isfinite(dr):
+            head.append(f"WARN {CHECK} die.reach_um absent or not a number ({dr!r}): reach not cross-checked against cbc_rules.REACH_GATE_UM {reach:g}")
+        elif abs(float(dr) - reach) > 1e-6:
+            head.append(f"{fail} {CHECK} REACH-MISMATCH: die.reach_um {dr:g} != cbc_rules.REACH_GATE_UM {reach:g} (this check uses {reach:g}); "
+                        f"reconcile before trusting the hop verdicts")
         if st["seats_error"]:
             head.append(f"{fail} {CHECK} seats file {st['seats_file']} unreadable ({st['seats_error']}): measured seats not used")
         groups = {}
@@ -473,7 +505,7 @@ def findings(raw, plan_path, tree=None, bind_out=None, **kw):
 
 
 def main(argv=None):
-    """CLI: PLAN [--bind-out=DIR] [--tree=DIR]; exit 0 always (advisory); with the gate env: 1 on any FAIL line (every FLAG, a failed run), never from a cut list"""
+    """CLI: PLAN [--bind-out=DIR] [--tree=DIR]; exit 0 always (advisory); with the gate env: 1 on any FAIL line (every FLAG, a failed run, a missing bind out, a reach mismatch), never from a cut list"""
     args = argv if argv is not None else sys.argv[1:]
     a = [x for x in args if not x.startswith("--")]
     opts = dict(x[2:].split("=", 1) for x in args if x.startswith("--") and "=" in x)
@@ -486,7 +518,7 @@ def main(argv=None):
     except (OSError, ValueError) as e:
         print(f"{'FAIL' if gate_on() else 'WARN'} {CHECK} not checked: cannot read {a[0]}: {e}")
         return 2 if gate_on() else 0
-    lines = findings(raw, a[0], opts.get("tree"), opts.get("bind-out"), max_lines=100000)
+    lines = findings(raw, a[0], opts.get("tree"), opts.get("bind-out"), max_lines=100000, require_bind=True)
     for ln in lines:
         print(ln)
     return 1 if gate_on() and any(ln.startswith("FAIL ") for ln in lines) else 0

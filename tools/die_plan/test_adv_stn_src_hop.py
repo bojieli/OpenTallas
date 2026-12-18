@@ -33,7 +33,7 @@ def _plan(**over):
     t = {"outline_um": fx["outline_um"], "hard": False, "module": "kv3_pv_v6e_part", "internal_stations": fx["internal_stations"],
          "relay_sites": fx["relay_sites"], "buses": fx["buses"]}
     t.update(over)
-    return {"die": {"name": "kv"}, "partitions": [{"type": TYPE}], "partition_types": {TYPE: t}}
+    return {"die": {"name": "kv", "reach_um": 405.0}, "partitions": [{"type": TYPE}], "partition_types": {TYPE: t}}
 
 
 def _bind_out(tmp, under_tree=False, sv=None, with_sv=True):
@@ -401,7 +401,7 @@ def test_gate_never_truncates_flags_and_exits_1(tmp_path, monkeypatch, capsys):
     assert S.main([str(plan)]) == 0
     monkeypatch.setenv("OT_ADV_STN_SRC_HOP_GATE", "1")
     g = S.findings(raw, str(plan))
-    assert len([x for x in g if x.startswith("FAIL ")]) == 30                                      # nothing cut away
+    assert len([x for x in g if x.startswith("FAIL ") and "ZERO-STATION" in x]) == 30             # nothing cut away
     assert S.main([str(plan)]) == 1
 
 
@@ -428,7 +428,8 @@ def test_unstaged_bits_is_unknown_even_under_the_gate(monkeypatch):
     monkeypatch.setenv("OT_ADV_STN_SRC_HOP_GATE", "1")
     raw, _ = _v5n()
     lines = S.findings(raw, "p.json")
-    assert any("UNKNOWN UNSTAGED-BITS" in x and x.startswith("WARN") for x in lines) and not any(x.startswith("FAIL ") for x in lines)
+    assert any("UNKNOWN UNSTAGED-BITS" in x and x.startswith("WARN") for x in lines)
+    assert not any(x.startswith("FAIL ") and "no strict bind out" not in x for x in lines)      # only the missing bind out refuses
 
 
 def test_zero_station_from_geometry_when_the_row_has_no_note():
@@ -487,3 +488,271 @@ def test_assigns_from_two_drivers_still_unresolved():
     widths = {"dst": (0, 7), "src": (0, 7)}
     resolver = S.H.SegResolver([("dst", "src"), ("dst", "src")], widths, {}, S.H.SKIP_NET)
     assert S._source_bit(resolver, {"src": [("u", 0, 8, 0)]}, "dst", 1) is None
+
+
+# ----------------------------------------------------------------------------------------------- follow-up to #193: gate hole, guard contracts
+def _gate(monkeypatch, on):
+    if on:
+        monkeypatch.setenv("OT_ADV_STN_SRC_HOP_GATE", "1")
+    else:
+        monkeypatch.delenv("OT_ADV_STN_SRC_HOP_GATE", raising=False)
+
+
+def test_gate_without_bind_out_refuses_but_advisory_warns(tmp_path, monkeypatch, capsys):
+    plan = tmp_path / "plan.json"
+    plan.write_text(json.dumps(_plan()))
+    _gate(monkeypatch, False)
+    adv = S.findings(_plan(), str(plan), None, None)
+    assert adv[0].startswith("WARN ") and "no strict bind out" in adv[0] and not any(x.startswith("FAIL ") for x in adv)
+    assert S.main([str(plan)]) == 0
+    cli = S.findings(_plan(), str(plan), None, None, require_bind=True)
+    assert cli[0].startswith("WARN ") and "no strict bind out" in cli[0] and not any(x.startswith("FAIL ") for x in cli)   # gate off: the CLI path WARNs too
+    _gate(monkeypatch, True)
+    g = S.findings(_plan(), str(plan), None, None, require_bind=True)
+    assert g[0].startswith("FAIL ADV-STN-SRC-HOP source-seat hops not checked: no strict bind out") and "refuses" in g[0]
+    assert S.main([str(plan)]) == 1
+    capsys.readouterr()
+    plan.write_text(json.dumps(_seat_all_at(100.0)))
+    assert S.main([str(plan), "--bind-out=" + _bind_out(tmp_path)]) == 0                       # bind out present, every hop within reach: passes
+    capsys.readouterr()
+
+
+def test_gate_without_bind_out_keeps_plan_only_leg_rows(monkeypatch):
+    _gate(monkeypatch, True)
+    g = S.findings(_many_legs(2), "p.json", require_bind=True)
+    assert g[0].startswith("FAIL ") and "no strict bind out" in g[0] and sum("ZERO-STATION" in x and x.startswith("FAIL") for x in g) == 2
+
+
+def test_gate_unseated_and_unknown_stay_warn_by_design(tmp_path, monkeypatch):
+    """0 of 256 source bits seated: UNSEATED is UNKNOWN, never a FAIL, even under the gate (documented in the module docstring)"""
+    _gate(monkeypatch, True)
+    plan = tmp_path / "p.json"
+    plan.write_text(json.dumps(_plan(relay_sites={})))
+    lines = S.findings(_plan(relay_sites={}), str(plan), None, _bind_out(tmp_path))
+    assert not any(x.startswith("FAIL ") for x in lines) and any("UNSEATED" in x for x in lines)
+    assert S.main([str(plan), "--bind-out=" + str(tmp_path / "bind_out")]) == 0
+    assert "GATE SCOPE" in S.__doc__ and "still PASSES" in S.__doc__
+
+
+def _seat_all_at(dx, dy=0.0):
+    """every source bit seated (dx, dy) from station 0's site regs_um[0] (1501.2, 170.64)"""
+    rs = {}
+    for inst, n in ((AST, 256), ("i_vport_E_N_vo_d2", 287), ("i_vport_W_N_vo_d2", 287)):
+        rs.update(_seats_q(inst, {b: (1501.2 + dx, 170.64 + dy) for b in range(n)}))
+    return _plan(relay_sites=rs)
+
+
+def test_reach_threshold_hop_between_405_and_810_flags(tmp_path):
+    """reach doubled (810) would pass every hop in (405, 810]; the hop law says FLAG"""
+    for hop, want in ((400.0, "OK"), (404.0, "OK"), (406.0, "FLAG"), (600.0, "FLAG"), (800.0, "FLAG"), (820.0, "FLAG")):
+        rr, st = S.rows(_seat_all_at(hop), "p.json", None, _bind_out(tmp_path / f"h{int(hop)}"))
+        assert st["reach"] == 405.0
+        assert {r["status"] for r in rr if r["kind"] == "SRC-HOP"} == {want}, hop
+    rr, _ = S.rows(_seat_all_at(600.0), "p.json", None, _bind_out(tmp_path / "x"))
+    assert all(_near(r["hop_um"], 600, 0.01) and r["stations"] == 1 for r in rr)               # ceil(600/405) - 1
+    leg = _v5n(regs_um=[[2090.88, 790.56]])[0]                                                 # leg of ~1151 um: 576 um per hop
+    assert [r["src"] for r in S.rows(leg, "p.json")[0] if r["kind"] == "LEG"] == ["UNDER-STAGED"]
+
+
+def test_reach_equals_the_plan_die_reach(tmp_path, monkeypatch):
+    """the check reads cbc_rules.REACH_GATE_UM, not die.reach_um: a divergence must go red (REACH-MISMATCH)"""
+    import cbc_rules as C
+    assert S.REACH_UM == C.REACH_GATE_UM == S._reach() == 405.0
+    raw = _seat_all_at(100.0)
+    raw["die"]["reach_um"] = C.REACH_GATE_UM
+    bo = _bind_out(tmp_path)
+    assert not any("REACH-MISMATCH" in x for x in S.findings(raw, "p.json", None, bo))
+    raw["die"]["reach_um"] = 450.0
+    adv = [x for x in S.findings(raw, "p.json", None, bo) if "REACH-MISMATCH" in x]
+    assert len(adv) == 1 and adv[0].startswith("WARN ") and "450" in adv[0] and "405" in adv[0]
+    _gate(monkeypatch, True)
+    assert [x for x in S.findings(raw, "p.json", None, bo) if "REACH-MISMATCH" in x][0].startswith("FAIL ")
+    monkeypatch.setattr(C, "REACH_GATE_UM", 450.0)                                             # the other way round: the kit changed, die did not
+    raw["die"]["reach_um"] = 405.0
+    assert any("REACH-MISMATCH" in x for x in S.findings(raw, "p.json", None, bo))
+
+
+def test_declared_width_mismatch_counts_unresolved_bits(tmp_path):
+    sv = (FX / "kv3_pv_v6e_part.sv").read_text()
+    assert sv.count("#(.W(768)) u_ist_") == 1
+    rr, _ = S.rows(_plan(), "p.json", None, _bind_out(tmp_path / "ok"), seats=MEASURED)
+    assert not [r for r in rr if r["src"].startswith("(unresolved bits")]                      # declared 768 == 768 resolved d bits
+    rr, _ = S.rows(_plan(), "p.json", None, _bind_out(tmp_path / "w", sv=sv.replace("#(.W(768)) u_ist_", "#(.W(770)) u_ist_")), seats=MEASURED)
+    un = [r for r in rr if r["src"].startswith("(unresolved bits")]
+    assert len(un) == 1 and un[0]["bits"] == 2 and un[0]["status"] == "UNSEATED"               # |770 - 768|: never assumed to be all of it
+    rr, _ = S.rows(_plan(), "p.json", None, _bind_out(tmp_path / "n", sv=sv.replace("#(.W(768)) u_ist_", "#(.W(700)) u_ist_")), seats=MEASURED)
+    assert [r["bits"] for r in rr if r["src"].startswith("(unresolved bits")] == [68]
+
+
+def _kit_row(extra_banks=0, flag=False):
+    """the shape the kit accepts (kit_istations.py:313, ist_rows.py:85): one bank per regs_um entry, bank j = station j, width + 1 sites each;
+    every d bit of station 0 sited on its own source seat.  explicit_stage0 is an ft_slots key: an internal row's flag is never read."""
+    pts = _all_seats()
+    row = _plan()["partition_types"][TYPE]["internal_stations"][0]
+    W = 768
+    st0 = [list(pts[_dsrc(i)[0]][_dsrc(i)[1]]) for i in range(W)] + [list(row["regs_um"][0])]
+    banks = [st0] + [[list(r)] * (W + 1) for r in row["regs_um"][1:]]
+    if extra_banks > 0:
+        banks = [[[100.0, 1400.0]] * (W + 1)] + banks                    # a len+1 table with a far face stage in front
+    elif extra_banks < 0:
+        banks = banks[:extra_banks]
+    return dict(row, bit_sites_um=banks, bit_site_cell_um=[1.4, 0.27], **({"explicit_stage0": True} if flag else {}))
+
+
+def test_bank_count_follows_the_kit_not_explicit_stage0(tmp_path):
+    for n, flag in (("a", False), ("b", True)):                            # the flag changes nothing on an internal row
+        by = _by_src(S.rows(_plan_with_row(_kit_row(0, flag)), "p.json", None, _bind_out(tmp_path / n), seats=MEASURED)[0])
+        assert len(by) == 3 and all(r["status"] == "OK" and r["hop_um"] == 0.0 for r in by.values()), n
+    for n, extra in (("c", 1), ("d", -1)):                                 # any other bank count: UNKNOWN, never guessed
+        for flag in (False, True):
+            rr, _ = S.rows(_plan_with_row(_kit_row(extra, flag)), "p.json", None, _bind_out(tmp_path / f"{n}{flag}"), seats=MEASURED)
+            u = [r for r in rr if r["kind"] == "UNKNOWN-STATION" and "bank count" in r["why"]]
+            assert len(u) == 1 and u[0]["status"] == "UNKNOWN" and not _by_src(rr), (n, flag)
+    lines = S.findings(_plan_with_row(_kit_row(1, True)), "p.json", None, _bind_out(tmp_path / "e"), seats=MEASURED)
+    assert any(x.startswith("WARN") and "bank count != regs_um count" in x for x in lines)
+
+
+def test_d_not_a_wiring_expression_is_an_unknown_row(tmp_path, monkeypatch):
+    sv = (FX / "kv3_pv_v6e_part.sv").read_text()
+    i = sv.index("u_ist_" + CONN[4:] + "_0 ")
+    j = sv.index(".d(", i)
+    k = sv.index(", .ea(", j)
+    bad = sv[:j] + ".d(not_wiring(x))" + sv[k:]
+    rr, _ = S.rows(_plan(), "p.json", None, _bind_out(tmp_path, sv=bad), seats=MEASURED)
+    u = [r for r in rr if r["kind"] == "UNKNOWN-STATION" and "not a wiring expression" in r["why"]]
+    assert len(u) == 1 and u[0]["status"] == "UNKNOWN" and u[0]["conn"] == CONN and not _by_src(rr)
+    lines = S.findings(_plan(), "p.json", None, _bind_out(tmp_path / "f", sv=bad), seats=MEASURED)
+    assert any("UNKNOWN 1 station(s): d is not a wiring expression" in x and x.startswith("WARN") for x in lines)
+    _gate(monkeypatch, True)
+    assert not any(x.startswith("FAIL ") for x in S.findings(_plan(), "p.json", None, _bind_out(tmp_path / "g", sv=bad), seats=MEASURED))
+
+
+def test_hard_types_and_the_types_used_filters(tmp_path):
+    bo = _bind_out(tmp_path)
+    rr, st = S.rows(_plan(), "p.json", None, bo, seats=MEASURED)
+    assert st["types"] == 1 and rr
+    rr, st = S.rows(_plan(hard=True), "p.json", None, bo, seats=MEASURED)                       # a hard macro has no stations of ours
+    assert st["types"] == 0 and st["stations"] == 0 and rr == []
+    raw = _plan()
+    raw["partitions"] = [{"type": "some_other_type"}]                                           # the type is not instantiated on this die
+    rr, st = S.rows(raw, "p.json", None, bo, seats=MEASURED)
+    assert st["types"] == 0 and rr == []
+    raw["partitions"] = [{"type": TYPE}, {"type": "some_other_type"}]
+    assert S.rows(raw, "p.json", None, bo, seats=MEASURED)[1]["types"] == 1
+    raw["partitions"] = []                                                                      # no partition list: every type counts
+    assert S.rows(raw, "p.json", None, bo, seats=MEASURED)[1]["types"] == 1
+    rr, st = S.rows(_plan(), "p.json", None, bo, types={"some_other_type"}, seats=MEASURED)
+    assert st["types"] == 0 and rr == []
+    rr, st = S.rows(_plan(), "p.json", None, bo, types={TYPE}, seats=MEASURED)
+    assert st["types"] == 1 and rr
+
+
+def test_pv_only_module_is_judged_from_its_pv_file(tmp_path):
+    sv = (FX / "kv3_pv_v6e_part.sv").read_text()
+    bo = _bind_out(tmp_path / "a", with_sv=False)
+    Path(bo, "rtl", "kv3_pv_v6e_part__pv1.sv").write_text(sv)                                   # the module exists ONLY as a pv file
+    rr, st = S.rows(_plan(), "p.json", None, bo, seats=MEASURED)
+    assert st["bound"] == 1 and not [r for r in rr if r["kind"] == "UNKNOWN-TYPE"] and _by_src(rr)[AST]["status"] == "FLAG"
+    # base file without the station + a pv file carrying it: the glob reaches it
+    bo2 = _bind_out(tmp_path / "b", sv="module kv3_pv_v6e_part (input clk, input rst_n);\nendmodule\n")
+    Path(bo2, "rtl", "kv3_pv_v6e_part__pv2.sv").write_text(sv)
+    assert _by_src(S.rows(_plan(), "p.json", None, bo2, seats=MEASURED)[0])[AST]["status"] == "FLAG"
+    # neither file: UNKNOWN-TYPE, never silence
+    rr, _ = S.rows(_plan(), "p.json", None, _bind_out(tmp_path / "c", with_sv=False), seats=MEASURED)
+    assert [r["kind"] for r in rr] == ["UNKNOWN-TYPE"]
+
+
+# ----------------------------------------------------------------------------------------------- review of #246
+def test_pre_run_through_plan_advisory_keeps_missing_bind_warn_under_the_gate(tmp_path, monkeypatch):
+    """the in-bind / standalone PRE runs before the bind out exists: the gate must not refuse the first bind of a plan"""
+    raw = _seat_all_at(100.0)
+    _gate(monkeypatch, True)
+    pre = PA.run(raw, "p.json", None, checks=["STN-SRC-HOP"], cap=False)
+    assert pre and not any(x.startswith("FAIL ") for x in pre) and any("no strict bind out" in x and x.startswith("WARN") for x in pre)
+    assert S.findings(raw, "p.json", None, None, require_bind=True)[0].startswith("FAIL ")            # the post-bind CLI refuses
+    flagged = PA.run(_plan(), "p.json", None, checks=["STN-SRC-HOP"], cap=False, bind_out=_bind_out(tmp_path), seats=MEASURED)
+    assert any(x.startswith("FAIL ADV-STN-SRC-HOP ") and CONN in x for x in flagged)                  # FLAGs still FAIL through the PRE
+
+
+def test_reach_not_cross_checked_when_die_reach_is_absent_or_not_numeric(tmp_path, monkeypatch):
+    _gate(monkeypatch, True)
+    for bad in ("absent", None, "405", True, [405], float("nan"), float("inf")):
+        raw = _seat_all_at(100.0)
+        if bad == "absent":
+            del raw["die"]["reach_um"]
+        else:
+            raw["die"]["reach_um"] = bad
+        lines = S.findings(raw, "p.json", None, _bind_out(tmp_path / ("b" + str(abs(hash(repr(bad)))))))
+        hit = [x for x in lines if "reach not cross-checked" in x]
+        assert len(hit) == 1 and hit[0].startswith("WARN "), bad                                    # WARN even under the gate (documented)
+        assert not any(x.startswith("FAIL ") for x in lines)
+    raw = _seat_all_at(100.0)
+    del raw["die"]
+    assert any("reach not cross-checked" in x for x in S.findings(raw, "p.json", None, _bind_out(tmp_path / "nodie")))
+    assert not any("reach not cross-checked" in x for x in S.findings(_seat_all_at(100.0), "p.json", None, _bind_out(tmp_path / "ok")))
+
+
+def test_real_plans_of_record_carry_the_reach_this_check_uses():
+    root = Path(__file__).resolve().parents[2] / "physical" / "die_plan"
+    if not root.is_dir():
+        pytest.skip("physical/die_plan is not in this checkout (sparse cone too narrow; conftest FULL_SUITE_DIRS names it): no real plan to read")
+    found = []
+    for f in sorted(root.glob("*/plan_of_record/*.json")):
+        try:
+            d = json.loads(f.read_text())
+        except ValueError:
+            continue
+        if isinstance(d, dict) and d.get("partition_types") and isinstance(d.get("die"), dict):
+            found.append((f.name, d["die"].get("reach_um")))
+    assert found, "no plan_of_record plan found to read die.reach_um from"
+    assert {r for _n, r in found} == {S._reach()}, found
+
+
+def test_two_pv_files_that_disagree_are_reported(tmp_path):
+    sv = (FX / "kv3_pv_v6e_part.sv").read_text()
+    bo = _bind_out(tmp_path, with_sv=False)
+    Path(bo, "rtl", "kv3_pv_v6e_part__pv1.sv").write_text(sv)
+    Path(bo, "rtl", "kv3_pv_v6e_part__pv2.sv").write_text(sv.replace("#(.W(768)) u_ist_", "#(.W(770)) u_ist_"))
+    rr, _ = S.rows(_plan(), "p.json", None, bo, seats=MEASURED)
+    d = [r for r in rr if "PV-DISAGREE" in r.get("why", "")]
+    assert len(d) == 1 and d[0]["status"] == "UNKNOWN" and "pv2" in d[0]["why"]
+    assert not [r for r in rr if r["src"].startswith("(unresolved bits")]                           # the first file is the verdict
+    bo3 = _bind_out(tmp_path / "dd", with_sv=False)                                                 # same W, different d
+    Path(bo3, "rtl", "kv3_pv_v6e_part__pv1.sv").write_text(sv)
+    Path(bo3, "rtl", "kv3_pv_v6e_part__pv2.sv").write_text(sv.replace("q[127:0], i_astk", "q[126:0], i_astk", 1))
+    d3 = [r for r in S.rows(_plan(), "p.json", None, bo3, seats=MEASURED)[0] if "PV-DISAGREE" in r.get("why", "")]
+    assert len(d3) == 1
+    bo2 = _bind_out(tmp_path / "same", with_sv=False)                                               # identical pv files: no disagreement
+    for k in ("1", "2"):
+        Path(bo2, "rtl", f"kv3_pv_v6e_part__pv{k}.sv").write_text(sv)
+    assert not [r for r in S.rows(_plan(), "p.json", None, bo2, seats=MEASURED)[0] if "PV-DISAGREE" in r.get("why", "")]
+
+
+def test_hard_is_judged_by_identity_not_truthiness(tmp_path):
+    rr, st = S.rows(_plan(hard="no"), "p.json", None, _bind_out(tmp_path), seats=MEASURED)
+    assert st["types"] == 1 and rr                                                                   # only the literal True skips a type
+
+
+def _plan_station_source(banks, nregs=1):
+    """station 1 of the real row is fed by u_ist_bb_0, itself a plan station of row bus:bb (1 regs_um entry, `banks` banks of 257 sites)"""
+    raw = _plan()
+    site = [1501.2, 170.64]
+    raw["partition_types"][TYPE]["internal_stations"].append(
+        {"conn": "bus:bb", "from_um": [1400.0, 170.0], "to_um": [1600.0, 170.0], "regs_um": [site] * nregs, "bits": 256,
+         "bit_sites_um": [[site] * 257 for _ in range(banks)]})
+    sv = (FX / "kv3_pv_v6e_part.sv").read_text()
+    add = (f"    wire [255:0] bbq;\n    ot_dp_st #(.W(256)) u_ist_bb_0 (.clk(clk), .rst_n(rst_n), .d({AST}_q[255:0]), .ea(rst_n), .q(bbq), .eq(bbeq));\n"
+           f"    ot_dp_st #(.W(256)) u_ist_{CONN[4:]}_1 (.clk(clk), .rst_n(rst_n), .d(bbq[255:0]), .ea(rst_n), .q(x1_q), .eq(x1_eq));\nendmodule")
+    return raw, sv.replace("endmodule", add)
+
+
+def test_plan_station_source_with_a_bank_count_mismatch_is_unseated_not_guessed(tmp_path):
+    raw, sv = _plan_station_source(1)                                                                  # kit shape: 1 bank per regs_um entry
+    ok = _by_src(S.rows(raw, "p.json", None, _bind_out(tmp_path / "a", sv=sv), seats=MEASURED)[0], "_1")["u_ist_bb_0"]
+    assert ok["status"] == "OK" and ok["seat_how"] == "plan station" and _near(ok["hop_um"], 393, 0.02)
+    raw, sv = _plan_station_source(2)                                                                  # len(regs_um) + 1 banks: refused by the kit
+    bad = _by_src(S.rows(raw, "p.json", None, _bind_out(tmp_path / "b", sv=sv), seats=MEASURED)[0], "_1")["u_ist_bb_0"]
+    assert bad["status"] == "UNSEATED" and bad["hop_um"] is None and bad["seated"] == 0
+    raw, sv = _plan_station_source(1, nregs=2)                                                         # FEWER banks than regs_um entries
+    few = _by_src(S.rows(raw, "p.json", None, _bind_out(tmp_path / "c", sv=sv), seats=MEASURED)[0], "_1")["u_ist_bb_0"]
+    assert few["status"] == "UNSEATED" and few["hop_um"] is None
