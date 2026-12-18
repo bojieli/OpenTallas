@@ -24,6 +24,7 @@ def tool_receipt(tmp, rpt="", log=CLEAN_LOG, **kw):
     p = odb(d / "6_final.odb")
     (tmp / "r.rpt").write_text(rpt)
     (tmp / "r.log").write_text(log)
+    kw.setdefault("obstructions", 0)                          # as `check` leaves it: measured
     RB.router_receipt(p, tmp / "r.rpt", "t", tmp / "r.log", **kw)
     return d, p, RB.receipts(d)[0]
 
@@ -114,7 +115,7 @@ def test_refuses_a_report_that_shows_an_obstruction_the_final_database_lacks(tmp
     field, f, why = RB.fault(d, e)
     assert field == "obstructions" and f.endswith(".drc.rpt") and "obstruction" in why
     assert RB.find_receipt(d, None, sha(p)) is None
-    d2, p2, e2 = tool_receipt(tmp_path / "unmeasured", rpt=OBS_MARK)               # not measured is not "the database holds it"
+    d2, p2, e2 = tool_receipt(tmp_path / "unmeasured", rpt=OBS_MARK, obstructions=None)               # not measured is not "the database holds it"
     assert RB.fault(d2, e2)[0] == "obstructions"
 
 
@@ -148,9 +149,18 @@ def fake_router(obstructions, report="", clean=True, seen=None, after=True):
     return run
 
 
+CLEAN_DIGEST = dict(equal=True, opens=dict(open=0, unresolved=0), unserialised=dict(n=0))
+
+
 @pytest.fixture
 def digest_equal(monkeypatch):
-    monkeypatch.setattr(RB.Session, "digest", lambda self, *a, **k: dict(equal=True))
+    calls = []
+
+    def digest(self, seed, final, seed_sha, **kw):
+        calls.append((Path(seed), Path(final), seed_sha, kw))
+        return dict(CLEAN_DIGEST)
+    monkeypatch.setattr(RB.Session, "digest", digest)
+    return calls
 
 
 def test_check_only_leaves_a_receipt_for_a_database_without_obstructions(tmp_path, digest_equal):
@@ -246,7 +256,7 @@ def test_an_earlier_signoff_record_is_read_as_it_was_written(tmp_path):
     p = odb(k.base / "6_final.odb")
     (tmp_path / "r.rpt").write_text("")
     (tmp_path / "r.log").write_text(CLEAN_LOG)
-    RB.router_receipt(p, tmp_path / "r.rpt", "t", tmp_path / "r.log", antenna=0)
+    RB.router_receipt(p, tmp_path / "r.rpt", "t", tmp_path / "r.log", antenna=0, obstructions=0)
     rec, c = k.signoff()
     assert c["binding"] == "BOUND-RECEIPT"
     first = k.kit / "signoff"
@@ -332,7 +342,55 @@ def test_a_receipt_without_a_writer_never_anchors_a_seed(tmp_path):
     k.log()                                                         # a route log that names no database: only a receipt could anchor
     (tmp_path / "r.rpt").write_text("")
     (tmp_path / "r.log").write_text(CLEAN_LOG)
-    RB.router_receipt(p, tmp_path / "r.rpt", "t", tmp_path / "r.log")
+    RB.router_receipt(p, tmp_path / "r.rpt", "t", tmp_path / "r.log", obstructions=0)
     assert RB.find_seed(k.base, k.kit)[0]["anchor"].startswith("router receipt")
     rewrite(k.base, written_by=KeyError)
     assert RB.find_seed(k.base, k.kit)[0] is None
+
+
+def test_check_only_digests_the_database_against_the_iteration_copy_with_the_open_check_and_metal(tmp_path, digest_equal):
+    p = odb(tmp_path / "base" / "6_final.odb")
+    RB.check_only(p, "img", runner=fake_router(0), mem=8)
+    (seed, final, seed_sha, kw), = digest_equal
+    assert seed == p.resolve() and final.name == "after.odb" and final != seed and seed_sha == sha(p)
+    assert kw["opens"] == "always" and kw["metal"] is True
+
+
+@pytest.mark.parametrize("digest, field", [
+    (dict(CLEAN_DIGEST, opens=dict(open=5, unresolved=0)), "opens"),
+    (dict(CLEAN_DIGEST, opens=dict(open=0, unresolved=2, first="net x")), "opens"),
+    (dict(CLEAN_DIGEST, opens=None), "opens"),
+    (dict(CLEAN_DIGEST, opens=dict(open=None, unresolved=0)), "opens"),
+    (dict(CLEAN_DIGEST, unserialised=dict(n=3, first=["w"])), "unserialised")])
+def test_check_only_applies_the_open_net_and_hidden_metal_rules_of_the_binding(tmp_path, monkeypatch, digest, field):
+    monkeypatch.setattr(RB.Session, "digest", lambda self, *a, **k: dict(digest))
+    p = odb(tmp_path / "base" / "6_final.odb")
+    with pytest.raises(ValueError, match="field " + field):
+        RB.check_only(p, "img", runner=fake_router(0), mem=8)
+    assert RB.receipts(tmp_path / "base") == [] and not list((tmp_path / "base").rglob("after.odb"))
+
+
+def test_check_only_without_the_iteration_copy_is_not_a_receipt(tmp_path, digest_equal):
+    p = odb(tmp_path / "base" / "6_final.odb")
+    with pytest.raises(RuntimeError, match="no database copy"):
+        RB.check_only(p, "img", runner=fake_router(0, after=False), mem=8)
+    assert RB.receipts(tmp_path / "base") == [] and digest_equal == []
+
+
+def test_a_router_receipt_with_no_measured_obstruction_count_is_refused_from_any_caller(tmp_path):
+    d, p, e = tool_receipt(tmp_path, obstructions=None)
+    field, f, why = RB.fault(d, e)
+    assert field == "obstructions" and "check" in why and RB.find_receipt(d, None, sha(p)) is None
+    d, p, e = tool_receipt(tmp_path / "b", obstructions=True)
+    assert RB.fault(d, e)[0] == "obstructions"
+
+
+@pytest.mark.parametrize("first, last, ok", [(5, 0, True), (0, 5, False)])
+def test_the_carried_count_line_is_the_last_one_of_the_whole_log(tmp_path, first, last, ok):
+    pad = "later output line of a long log\n" * 3000
+    log = ("[INFO DRT-0199]   Number of violations = %d.\n" % first + pad + "[INFO DRT-0199]   Number of violations = %d.\n" % last
+           + pad)
+    assert log.index("= %d" % last) < len(log) - RB.LOG_TAIL
+    d, p, e = tool_receipt(tmp_path, log=log)
+    assert (RB.fault(d, e) is None) is ok
+    assert (d / e["evidence"]["log"]).read_text().rstrip().endswith("= %d." % last)

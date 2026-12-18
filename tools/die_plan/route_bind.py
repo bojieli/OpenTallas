@@ -312,8 +312,9 @@ def fault(directory, e):
         return "evidence.rpt", str(paths["rpt"]), "no violation table"
     if not isinstance(e.get("drc"), int) or n_markers(text) != e["drc"]:
         return "drc", str(paths["rpt"]), "the report holds %d violations, the receipt says %r" % (n_markers(text), e.get("drc"))
-    if e.get("kind") == "router" and e.get("via") == "cli" and not isinstance(e.get("obstructions"), int):
-        return "obstructions", f, "written by the receipt command, which cannot measure obstructions: use route_bind.py check"
+    if e.get("kind") == "router" and (not isinstance(e.get("obstructions"), int) or isinstance(e.get("obstructions"), bool)):
+        return "obstructions", f, "%r: no measured count of the database's obstructions (only route_bind.py check measures it)" % (
+            e.get("obstructions"),)
     if e.get("kind") == "router":
         cited = [x for x in re.findall(r"^\s*srcs:(.*)$", text, re.M) if OBSTRUCTION_SRC.search(x)]
         if cited and not e.get("obstructions"):
@@ -371,7 +372,7 @@ def add_receipt(base, entry):
     return p
 
 
-def router_receipt(odb, drc_rpt, tool, log, antenna=None, drc=None, obstructions=None, via=None, how=None):
+def router_receipt(odb, drc_rpt, tool, log, antenna=None, drc=None, obstructions=None, how=None):
     """a tool that ran the router on `odb` (the exact bytes it wrote) names them, with the router's report and log.
     obstructions = blockages the database holds (None: not measured)"""
     odb = Path(odb)
@@ -381,7 +382,7 @@ def router_receipt(odb, drc_rpt, tool, log, antenna=None, drc=None, obstructions
     s = sha256(odb)
     ev = write_evidence(odb.parent, s, text, log)
     return add_receipt(odb.parent, dict(kind="router", odb=odb.name, odb_sha256=s, drc=n_markers(text), antenna=antenna, tool=tool,
-                                        how=how or "detailed route of exactly this database; count = its DRC report", via=via,
+                                        how=how or "detailed route of exactly this database; count = its DRC report",
                                         written_by=WRITER, report=ev["rpt"], report_sha256=ev["rpt_sha256"], violations=n_markers(text),
                                         obstructions=obstructions, evidence=ev))
 
@@ -739,9 +740,16 @@ def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, t
         # the iteration runs on a copy and may REPAIR what it finds: its report then under-counts the original.  Receipt only when
         # the copy is geometrically the original (as iter0() accepts a zero count)
         d = s.digest(odb, after, sha256(odb), opens="always", tag="check_digest", metal=True)
+        o = d.get("opens") or {}
+        if hidden_metal(d):                                   # the same rules as iter0() / bind: metal the check does not see
+            raise ValueError("%s: field unserialised: %s" % (odb, hidden_metal(d)))
         if not d.get("equal"):
             raise ValueError("the router iteration changed the geometry of %s (%s): its report does not count the original; "
                              "repair first, then check" % (odb, d.get("difference") or "digest differs"))
+        if o.get("unresolved") or not isinstance(o.get("open"), int):
+            raise ValueError("%s: field opens: the open check of the database is incomplete (%s)" % (odb, o.get("first") or "no result"))
+        if o["open"]:
+            raise ValueError("%s: field opens: %d signal net(s) are open: a clean router count is not a clean database" % (odb, o["open"]))
     finally:
         after.unlink(missing_ok=True)
     return router_receipt(odb, rpt, tool, work / "check.log", obstructions=0, how="router check-only (detailed_route -droute_end_iter 0 "
@@ -1050,7 +1058,7 @@ def main(argv=None):
     s.add_argument("--kit")
     a = ap.parse_args(argv)
     if a.cmd == "receipt":
-        print(router_receipt(a.odb, a.drc_rpt, a.tool, a.log, via="cli"))
+        print(router_receipt(a.odb, a.drc_rpt, a.tool, a.log))
         return 0
     if a.cmd == "check":
         print(check_only(a.odb, a.image, a.docker))

@@ -409,7 +409,7 @@ def test_receipt_for_these_bytes_binds_only_while_its_evidence_verifies(tmp_path
     p = odb(k.base / "6_final.odb")
     (tmp_path / "r.rpt").write_text("")
     (tmp_path / "r.log").write_text("routed\n[INFO DRT-0199]   Number of violations = 0\n")
-    RB.router_receipt(p, tmp_path / "r.rpt", "t", tmp_path / "r.log", antenna=0)
+    RB.router_receipt(p, tmp_path / "r.rpt", "t", tmp_path / "r.log", antenna=0, obstructions=0)
     rec, c = k.signoff()
     assert (c["verdict"], c["binding"]) == ("PASS", "BOUND-RECEIPT") and drc_clear(rec)
     rpt = next(k.base.glob("route_binding.*.drc.rpt"))
@@ -506,7 +506,7 @@ def test_eco2_refresh_writes_a_router_receipt_with_its_report_and_log(tmp_path):
     (tmp_path / "eco2.log").write_text("OT_ECO2 DRT violations 0\n")
     eco2.refresh_route_record(tmp_path)
     e = RB.receipts(b)[0]
-    assert e["kind"] == "router" and RB.verified_entry(b, e) and e["antenna"] == 0
+    assert e["kind"] == "router" and e["antenna"] == 0 and RB.fault(b, e)[0] == "obstructions"   # written, but its obstructions are not measured: not believed (receipt guard)
     for tool in ("capskew_eco_run.py", "hold_eco_internal_run.py"):
         assert re.search(r'RB\.router_receipt\(b2 / "6_final\.odb".*\n?.*route\.log', (HERE / tool).read_text()), tool
 
