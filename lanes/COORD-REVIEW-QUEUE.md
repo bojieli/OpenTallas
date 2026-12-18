@@ -82078,3 +82078,12 @@ Not run: a full ot-build bind on the live fork.
 - 2026-12-18 11:09 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 2 event(s): cbn_q00__cldbcda913 unstarted waiter RESTAGED (epyc8 -> epyc10); cbx_q10__cl94a12200_h unstarted waiter RESTAGED (epyc8 -> epyc10)
 - 2026-12-18 11:10 PST FLEET epyc8 disk 11:10 PST: 99% used, 116 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-18 11:10 PST DIED [S81-SVC-OWNER] ot-run otrun-tolerant-swine-1558686 on tolerant-swine: rc=78 after 0 s, ended 11:09:24, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/S81-SVC-OWNER/s81_svc_lo_dsdv_svc_rs__t5_1218101010/kit_rtl.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsd | class=NOT-RUN cause=NOT-RUN every requested host is held (epyc13: HOLD DISK-LATENCY OPS-LANE canary above 20 s twice in a row (COO
+### 12-18 LAUNCHED t9 resume on intel2 (COORD host update: epyc13 saturated)
+- **Kit:** ae_t9_arm copied epyc9 -> intel2, path-same: 762 files, manifest e9b119b986232f9c on both ends. The partial epyc13 copy was stopped by exact PID; it is unused.
+- **Prep:**
+  - kit_resume.py tool-copy refresh a5dfb8f5745e -> 32b640866ea6 (rt 3f7f4c31ace2); old kept .stale-20261218.
+  - config.mk +1 line `export OT_GRT_RESID_BINS = 8  # COORD 12-18: M11 + 5 exact views, GRT 968, residual concentration widened to 8 bins by COORD 12-18`.
+  - kit_resume auto: start=grt both before and after the append.
+- **Launch:** unit oth-ubuntu-1526273-1797620929 on intel2, goal route, OT_STAGE=1, OT_ALLOW_RESYNTH=0. 860 G memory available.
+- **Cancel guard:** OK after 120 s. 4_cts.odb 652dc23532734a72 unchanged, no stage 1-4 log newer than launch.
+- **Prediction:** as registered above.

@@ -2071,3 +2071,13 @@ My own pairs, checked (EXTRACTED):
   - (e) OT_GRT_RESID_BINS is stage-local but NOT on run_kit.sh's pass-through list, so it reaches the flow only via config.mk.
   - Measured: t1_m11 646 / 13 bins / top-3 77% = PASS; t9 arm 968 / 29 bins / top-3 50.3% = REFUSE.
   - PR #181 (final table before the stop) is separate: it concerns ITER_OVERFLOW at iteration 10, not this post-table rule.
+
+### 12-18 LAUNCHED t9 resume on intel2 (COORD host update: epyc13 saturated)
+- **Kit:** ae_t9_arm copied epyc9 -> intel2, path-same: 762 files, manifest e9b119b986232f9c on both ends. The partial epyc13 copy was stopped by exact PID; it is unused.
+- **Prep:**
+  - kit_resume.py tool-copy refresh a5dfb8f5745e -> 32b640866ea6 (rt 3f7f4c31ace2); old kept .stale-20261218.
+  - config.mk +1 line `export OT_GRT_RESID_BINS = 8  # COORD 12-18: M11 + 5 exact views, GRT 968, residual concentration widened to 8 bins by COORD 12-18`.
+  - kit_resume auto: start=grt both before and after the append.
+- **Launch:** unit oth-ubuntu-1526273-1797620929 on intel2, goal route, OT_STAGE=1, OT_ALLOW_RESYNTH=0. 860 G memory available.
+- **Cancel guard:** OK after 120 s. 4_cts.odb 652dc23532734a72 unchanged, no stage 1-4 log newer than launch.
+- **Prediction:** as registered above.
