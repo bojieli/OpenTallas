@@ -77725,3 +77725,15 @@ of mine -- their builders should swap to c1f0a4ab before routing.
   - The c5_v2e_p9m11 kit generated 12-17 on intel3 (HELD at stack13_postgen) is superseded by c5_v2e_o11. I do not launch it.
   - PR #193 follow-up (gate hole when there is no strict bind output, the untested guards, and the cbc_rules == die.reach_um assertion): noted, lower priority than the M11 push. Sonnet and Fable lanes are on the weekly limit until Dec 23, so I write it myself after the M11 arms are running.
   - Shorts classification for v6/v4/v6n/v7: I asked the S81 overflow lane for its exact-view tool and receipts.
+### 12-18 LAUNCHED pvso_entry__t2 M9 same-placement arm on epyc9 (COORD 12-18)
+- **Job:** ot-run on epyc9, oth-ubuntu-359402-1797602597, container dpkit-svc_hi_dsdv_svc_pvso_entry__t2-360006.
+- **Launch settings:** --mem 64 --threads 12 --strict-host --priority die --no-spill, OT_STAGE=1, goal grt, rt pinned 436f8c48328e.
+- **Admission:** "effective M9; source runner make line"; epyc9 admits 719 GB (895 avail, peak 140.5).
+- **Kit:** epyc9:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/pvso_t2_m9.
+  - Sha-verified copy of the parked epyc13 kit: 667 files, manifest b60f6b54fe42b67a on both ends.
+  - The copy script's log labels the destination "intel3": a stale variable name. The copy went to epyc9.
+  - Leased 72 h on epyc9; `.no-ff-swap` written.
+- **Kit settings:** resume start=grt (reuses synth/floorplan/place/cts, same placement as the M8 baseline). Wrapper a0716dcdaae6 (tool-copy refresh), ot_m12_hold.py 56cd75c439ef. Aborts ON at defaults (the variant recorded 12-17).
+- **Host differs from the baseline:** the M8 baseline ran on epyc13, this arm on epyc9.
+- **Predictions (registered 12-17):** COORD "converges", mine "stays above 1,000". Scored on the last GRT-0096 table, or on the capped lower bound if the 10/10 stop fires.
+- **Acceptance:** GRT-0021 must read M9. If it reads M8, COORD is told at once.

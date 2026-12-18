@@ -1793,3 +1793,16 @@ My own pairs, checked (EXTRACTED):
   3. **Stage-1 run on the regenerated kit:** goal route. Pre-register the GRT total first, from this pair (646 at the old outline) plus the density change.
   4. **If GRT passes:** DRT, DRC and timing as for any unit. Abstracts: the M4 blanket finding on t9 applies to t1 too (same five macro types). ABSTRACT-EXACT views would be a second, independent lever, only if the regenerated M11 kit still fails GRT.
 - **Who:** step 1 is S81-DSDV-OUTLINE (plan-level owner). Steps 2-3 are this lane once the plan row exists. I launch nothing for t1 until COORD orders it.
+
+### 12-18 LAUNCHED pvso_entry__t2 M9 same-placement arm on epyc9 (COORD 12-18)
+- **Job:** ot-run on epyc9, oth-ubuntu-359402-1797602597, container dpkit-svc_hi_dsdv_svc_pvso_entry__t2-360006.
+- **Launch settings:** --mem 64 --threads 12 --strict-host --priority die --no-spill, OT_STAGE=1, goal grt, rt pinned 436f8c48328e.
+- **Admission:** "effective M9; source runner make line"; epyc9 admits 719 GB (895 avail, peak 140.5).
+- **Kit:** epyc9:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/pvso_t2_m9.
+  - Sha-verified copy of the parked epyc13 kit: 667 files, manifest b60f6b54fe42b67a on both ends.
+  - The copy script's log labels the destination "intel3": a stale variable name. The copy went to epyc9.
+  - Leased 72 h on epyc9; `.no-ff-swap` written.
+- **Kit settings:** resume start=grt (reuses synth/floorplan/place/cts, same placement as the M8 baseline). Wrapper a0716dcdaae6 (tool-copy refresh), ot_m12_hold.py 56cd75c439ef. Aborts ON at defaults (the variant recorded 12-17).
+- **Host differs from the baseline:** the M8 baseline ran on epyc13, this arm on epyc9.
+- **Predictions (registered 12-17):** COORD "converges", mine "stays above 1,000". Scored on the last GRT-0096 table, or on the capped lower bound if the 10/10 stop fires.
+- **Acceptance:** GRT-0021 must read M9. If it reads M8, COORD is told at once.
