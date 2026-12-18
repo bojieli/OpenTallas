@@ -83476,3 +83476,4 @@ intel3: ot-disk-autoprune.service
   epyc14 | 978 / 1007 | 73 | 3.43 / 96 | ? / ? | -
   intel3 | 546 / 1007 | 8 | 64.84 / 112 | ? / ? | -
   intel2 | 797 / 1007 | 302 | 9.43 / 112 | ? / ? | -
+- 2026-12-17 17:01 PST FLEET load table: 2026-12-18T01:01:51Z | intel2 9.43/112 797GB MemAvailable, disk 92% used | epyc7 110.84/96 78GB MemAvailable, disk 95% used | epyc8 48.26/96 555GB MemAvailable, disk 100% used | epyc9 5.21/96 963GB MemAvailable, disk 86% used | epyc10 58.50/96 402GB MemAvailable, disk 100% used | epyc13 48.94/96 626GB MemAvailable, disk 93% used | epyc14 3.52/96 978GB MemAvailable, disk 99% used | intel3 64.77/112 546GB MemAvailable, disk 100% used
