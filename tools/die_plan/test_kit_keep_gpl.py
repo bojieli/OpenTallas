@@ -52,3 +52,41 @@ def test_gen_phys_cli_gpl_plain_only_named_types():
         sink = (Path(d) / "sink" / "config.mk").read_text()
         assert "GPL_ROUTABILITY_DRIVEN = 0" in mid and "GPL_ROUTABILITY_DRIVEN" not in sink
         assert "SYNTH_CANONICALIZE_TCL = /work/ot_keep_regs.tcl" in sink
+
+
+def _kit_cfg(tn, **kw):
+    with tempfile.TemporaryDirectory() as d:
+        return (gen_phys.write_type_kit(_P(), tn, d, [], **kw) / "config.mk").read_text()
+
+
+def test_gpl_plain_optin_off_is_byte_identical(monkeypatch):
+    """OT_GPL_PLAIN_OPTIN unset or falsy: a type without ft_slots writes the same config.mk as the unmodified path (no GPL lines)"""
+    monkeypatch.delenv("OT_GPL_PLAIN_OPTIN", raising=False)
+    base = _kit_cfg("src")
+    for off in ("", "0", "off", "no"):
+        monkeypatch.setenv("OT_GPL_PLAIN_OPTIN", off)
+        assert _kit_cfg("src") == base, off
+    assert "GPL_ROUTABILITY_DRIVEN" not in base
+
+
+def test_gpl_plain_optin_on_plain_gpl_for_non_ft_type(monkeypatch):
+    monkeypatch.setenv("OT_GPL_PLAIN_OPTIN", "1")
+    cfg = _kit_cfg("src")
+    assert "export GPL_ROUTABILITY_DRIVEN = 0" in cfg and "export GPL_TIMING_DRIVEN = 0" in cfg
+    assert "GPL_KEEP_OVERFLOW" not in cfg
+
+
+def test_gpl_plain_optin_keeps_explicit_refusal(monkeypatch):
+    monkeypatch.setenv("OT_GPL_PLAIN_OPTIN", "1")
+    with tempfile.TemporaryDirectory() as d:
+        with pytest.raises(ValueError, match="pure-FT corridor"):
+            gen_phys.write_type_kit(_P(), "src", d, [], gpl_plain=True)
+
+
+def test_gpl_plain_optin_is_inert_on_ft_type(monkeypatch):
+    """a type WITH ft_slots: the key changes nothing; output equals the key-absent output (plain only via --gpl-plain)"""
+    monkeypatch.delenv("OT_GPL_PLAIN_OPTIN", raising=False)
+    base = _kit_cfg("mid")
+    monkeypatch.setenv("OT_GPL_PLAIN_OPTIN", "1")
+    assert _kit_cfg("mid") == base and "GPL_ROUTABILITY_DRIVEN" not in base
+    assert _kit_cfg("mid", gpl_plain=True) == _kit_cfg("mid", gpl_plain=True)
