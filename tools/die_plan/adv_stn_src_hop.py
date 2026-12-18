@@ -28,6 +28,11 @@ CASE 1  kv3_pv_v6e (TT -962 ps).  IST row conn=bus:o_astk_E__..._p_2: from_um (1
         for a register the plan has no seat for; where both exist the plan seat is used and a SEAT-DISAGREE WARN names the distance.
         A bound RTL is needed for this part (strict bind out beside the plan / under the tree, as ADV-HOP-GAP); without it a 'not checked' line says so.
         The same instance in <module>.sv and <module>__pv*.sv is judged once (the first file).
+        GATE SCOPE, by design: under OT_ADV_STN_SRC_HOP_GATE=1 only FLAG rows (a measured hop over the reach), a failed run, an unreadable seats file,
+        a plan/die reach disagreement and a MISSING strict bind out (the source-seat check could not run at all: FAIL, plan-only leg rows still run) fail.
+        UNSEATED and UNKNOWN rows stay WARN: a gated run with 0 of 256 source bits seated still PASSES.  The gate certifies the hops it could measure,
+        not that every source was measured; read the UNSEATED / UNKNOWN lines and the summary counts.
+        The reach is cbc_rules.REACH_GATE_UM (405 um), not die.reach_um; a plan whose die.reach_um differs gets a REACH-MISMATCH line (WARN, FAIL under the gate).
 
 CASE 2  kv3_pv_v5n (TT -1,582 ps), lane L2776: receiver leg i_vport_E_N_vo_d3_p (12 bits) -> face:o_vport_E_N_vo_d3 (652 bits); note 'routed 1149 um round
         the hard cores, 0 register stage(s) credited'.  Plan only, per internal_stations row, on the leg length L (cutroute_stage note: 'street widened the
@@ -370,14 +375,14 @@ def rows(raw, plan_path, tree=None, bind_out=None, **kw):
         out.extend(leg_rows(tn, t, reach))
         if rtl:
             mod = (rtypes.get(tn) or {}).get("module") or t.get("module") or tn
-            files = [os.path.join(rtl, mod + ".sv")] + sorted(glob.glob(os.path.join(rtl, glob.escape(mod) + "__pv*.sv")))
-            if not os.path.isfile(files[0]):
+            files = [x for x in [os.path.join(rtl, mod + ".sv")] + sorted(glob.glob(os.path.join(rtl, glob.escape(mod) + "__pv*.sv"))) if os.path.isfile(x)]
+            if not files:                                               # a module that exists ONLY as <module>__pv*.sv is judged from it
                 if t.get("internal_stations"):
                     out.append(dict(type=tn, kind="UNKNOWN-TYPE", status="UNKNOWN", conn="", src=mod, bits=0, hop_um=None, plan_hop_um=None, stations=0,
-                                    over_ps=0, why=f"bound rtl/{mod}.sv is missing: the type's stations are not judged"))
+                                    over_ps=0, why=f"bound rtl/{mod}.sv is missing (and no {mod}__pv*.sv): the type's stations are not judged"))
                 continue
             stats["bound"] += 1
-            out.extend(src_rows(tn, t, [x for x in files if os.path.isfile(x)], over.get(tn) or {}, reach, stats, seen))
+            out.extend(src_rows(tn, t, files, over.get(tn) or {}, reach, stats, seen))
     out.sort(key=lambda r: (r["status"] != "FLAG", -(r["hop_um"] or 0), r["type"]))
     return out, stats
 
@@ -402,8 +407,12 @@ def findings(raw, plan_path, tree=None, bind_out=None, **kw):
         cap = int(kw.get("max_lines") or MAX_LINES)
         head, flags, warns = [], [], []
         if not st["bind_out"]:
-            head.append(f"WARN {CHECK} source-seat hops not checked: no strict bind out (bind_report.json + rtl/) beside the plan or under the tree "
-                        f"(the leg rows below are plan-only)")
+            head.append(f"{fail} {CHECK} source-seat hops not checked: no strict bind out (bind_report.json + rtl/) beside the plan or under the tree "
+                        f"(the leg rows below are plan-only)" + (f"; {GATE_ENV}=1 refuses a run that did not check the source seats" if gate_on() else ""))
+        dr = raw["die"].get("reach_um") if isinstance(raw.get("die"), dict) else None
+        if isinstance(dr, (int, float)) and not isinstance(dr, bool) and abs(float(dr) - reach) > 1e-6:
+            head.append(f"{fail} {CHECK} REACH-MISMATCH: die.reach_um {dr:g} != cbc_rules.REACH_GATE_UM {reach:g} (this check uses {reach:g}); "
+                        f"reconcile before trusting the hop verdicts")
         if st["seats_error"]:
             head.append(f"{fail} {CHECK} seats file {st['seats_file']} unreadable ({st['seats_error']}): measured seats not used")
         groups = {}
