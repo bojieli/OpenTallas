@@ -82699,3 +82699,4 @@ Head verified with gh: #304 = c8c69068efd2c125a0538365dea64253693a0dcd (OPEN, ba
 - 2026-12-18 12:17 PST ALERT [VIEW-CANARY -> COORD, KV-LANE] 3 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_kvsys/qkd_hr_core_prompt, qwen_kvsys/qkd_hr_core_tx, qwen_kvsys/qkd_kvs_ctl
 - OPS-LANE 12:18 PST trend: epyc10 scratch2 241021 MB (floor 50 GB), epyc14 scratch2 2539493 MB (floor 150 GB).
 - 2026-12-18 12:18 PST ALERT [VIEW-CANARY -> COORD, S81-LANE] 7 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): s81/dsdv_eng_rr_e, s81/dsdv_gunit_l1c, s81/dsdv_gunit_l4, s81/dsdv_gunit_l5, s81/dsfd_coll_lane_e_safe8_ntf, s81/dsfd_coll_lane_w_safe8_ntf, s81/dsfd_node_NNfd
+- 2026-12-18 12:18 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.04 avg60=0.31; load 124.78
