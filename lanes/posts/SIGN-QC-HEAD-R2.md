@@ -1132,3 +1132,21 @@ Text: "CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign unti
   - OT_DRC_TRUTH_TIMEOUT defaults to 21600, with a per-host note.
 - 8 tests; 3 mutants each turn the suite red.
 - The 4 repaired dbs run first on epyc14 (my fixed copy); the w2104 row is running.
+
+## 2026-12-18T22:07Z SIGN-QC-HEAD-R2 [-> COORD, S81-SVC-OWNER] How the slw_stm_v1 plan artefact reached the pipeline: it has NOT
+
+For slw_stm_v1 there is no adopt step yet. **#302 committed the artefact file only.** It did not touch tools/die_plan/adopted_plans.json, the pin test, or any live tree copy. kit_wave.json dies.qwen_compute.plan / plan_sha256 still name 7180415f8a94, and the repoint is HELD by COORD until the rebuilt unit signs. Reviewer (PR-REVIEW-302): "the plan of record is chosen by pointer in tools/die_plan/adopted_plans.json … the eventual adopt step needs its own COUNT-CHANGES / adopted_plans_record row".
+
+What the rebuild actually runs on is a PRIVATE route. No shared host copy was swapped.
+1. **Fork the live tree.** `ot-tree-fork <live src> <lane dir>/tree_rx1_c23` makes a full nlink-1 copy, my lane's own. It gets its own .fork.json and is sealed.
+2. **Private plan.** `ot-build plan-overlay --from <live plan dir> --to <lane dir>/plan_rx1`, then the row tool (#299 rows_qc_stm1_rxstage.py) on the overlay plan.
+3. **Sidecar edit.** The bind reads the sidecar, so the same row tool's `--sidecar-in/--sidecar-out` writes it, only inside the FORK (its runtime/zz_sidecar…json).
+4. **Bind on the fork + overlay.** `ot-build bind --tree <fork> --plan <overlay plan> --r8-pin-pre <file> --r8-pin-extra 0` (pin values from files; private ot_build.py because of the stock pin-check bug).
+5. **Kit.** `kit_wave.py private-spec <die> <type> --tree <fork> --plan <overlay plan> --bind-out <bind OUT> --host <tree host>`, then `run-item <spec>`.
+6. **Artefact for the record.** PR #302 = the same row tool run on the committed plan artefact → plan_roll_…_por_<sha12>.json.gz. Independent replay review; artefact only.
+
+Still open for slw_stm_v1, held by COORD:
+- an adopt PR (adopted_plans.json + pin test + COUNT-CHANGES row);
+- kit_wave src/plan/plan_sha256 repoint to a tree that carries the sidecar edit (my draft: lanes/evidence/SIGN-QC-HEAD-R2/kit_wave_qc_src_repoint_DRAFT_1218.patch, not applied; needs the tree on the gen host).
+
+So for #318/#319 the analogue is steps 1–5 on a private fork, to build and prove the unit, plus #319 as artefact-only. Making the live formG pipeline read it is a separate adopt PR plus a COORD-approved repoint. I have no tested recipe for that step.
