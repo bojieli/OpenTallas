@@ -1241,3 +1241,96 @@ def test_the_summary_carries_the_cell_pin_line_through_the_real_publish(tmp_path
     S.write([item("mod_d", src="x:/ECTLK/q3__302.4x172.8/signoff.json", odb_sha256=sha)], cache, tmp_path, "now")
     summ = (tmp_path / "lanes" / "STAGE1-SUMMARY.txt").read_text()
     assert "SHORT SCAN 0 BY CELL PINS" in summ and "1 CELL-PINS-SEEN, 0 NO-CELLS, 0 CELL-PINS-UNKNOWN" in summ
+
+
+EXC_HEAD = "# unit\tlayer\treason\towner\tcounted\tdie\tdb_sha12\n"
+S11, S10, S12, SU = "a1" * 32, "b2" * 32, "c3" * 32, "d4" * 32
+
+
+def _old_stack_rows(tmp_path, cache):
+    return by_unit(S.write([item("mod_d", src="x:/ECTLK/q3__302.4x172.8/signoff.json", odb_sha256=S11), item("core_x", odb_sha256=S10), item("b", odb_sha256=S12),
+                            item("c", odb_sha256=SU)], cache, tmp_path, "now"))
+
+
+def test_granted_m10_m11_exceptions_are_not_old_stack_through_the_real_publish_path(tmp_path):
+    """COORD 12-18 (R81 D3): a listed M10/M11 exception carries no old-stack mark; an unlisted M10+ unit, any M12 unit and a layer above the grant stay marked.
+    Real row shapes (OLD-STACK.tsv: sha, die, unit, top layer; M10-M11-EXCEPTIONS.tsv: unit, layer, reason, owner, counted, die, db_sha12)"""
+    seed_required_ledgers(tmp_path)
+    lanes = tmp_path / "lanes"
+    (lanes / "OLD-STACK.tsv").write_text("# odb sha256\tdie\tunit\ttop signal layer\n" + "".join("%s\tKV\t%s\t%s\n" % (sha, u, lay) for sha, u, lay in (
+        (S11, "mod_d", "M11"), (S10, "core_x", "M10"), (S12, "b", "M12"), (SU, "c", "M11"))))
+    (lanes / "M10-M11-EXCEPTIONS.tsv").write_text(
+        EXC_HEAD
+        + "mod_d\tM11\tstack13 M11 comparison kit\tKV-DSDV\tcounted at stage 1 (cited db)\tkv\t%s\n" % S11[:12]                      # listed, sha matches
+        + "core_x\tM10\tdata net on M10: physical fix tried and failed\tKV\tcounted (baseline route)\tKV\t-\n"                       # listed, no sha: matches by unit + die
+        + "b\tM12\tsignal metal above M9 on the superseded 13-layer-stack plan\tKV\tcounted at stage 1 (cited db)\tKV\t%s\n" % S12[:12]   # M12 is never excepted
+        + "c\tM10\tgranted at M10 only\tKV\tcounted\tKV\t%s\n" % SU[:12])                                            # unit listed at M10, the database is at M11: above the grant
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    rows = _old_stack_rows(tmp_path, cache)
+    assert [rows[u]["old_stack"] for u in ("d", "core_x", "b", "c")] == ["", "", "yes", "yes"]
+    assert all(rows[u]["stage1"] == "yes" for u in ("d", "core_x", "b", "c"))                                       # a mark, no count change
+    assert "reroute pending; counted below, shown apart): stage 1 2," in (lanes / "STAGE1-SUMMARY.txt").read_text()
+    (lanes / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_HEAD)                                                          # nothing granted: all four are marked again
+    assert [_old_stack_rows(tmp_path, cache)[u]["old_stack"] for u in ("d", "core_x", "b", "c")] == ["yes"] * 4
+
+
+def test_the_net_line_subtracts_old_stack_units_but_not_granted_exceptions(tmp_path):
+    """#259 review (surviving mutant): the NET line shares the one old-stack reader; a granted M10/M11 exception stays in 'stage 1 that stands'.
+    Also pins the intended rule for rows that owe no reroute: an OLD-STACK row below M10 or with an unparseable layer is not old stack"""
+    sha = lambda c: c * 64
+    rows = [dict(die="KV", unit=u, stage1="yes", basis="EVIDENCE", odb_sha256=sha(c)) for u, c in (("exc", "1"), ("m12", "2"), ("m9", "3"), ("dash", "4"))]
+    (tmp_path / "OLD-STACK.tsv").write_text("# h\n%s\tKV\texc\tM11\n%s\tKV\tm12\tM12\n%s\tKV\tm9\tM9\n%s\tKV\tdash\t-\n" % (sha("1"), sha("2"), sha("3"), sha("4")))
+    assert S.net_line(rows, tmp_path).startswith("NET stage 1 (active four): 2 = 4 - 2 old-stack - 0 signed-flag-only unverified")        # exc (no grant yet) and m12; m9 and the unparseable layer owe no reroute
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_HEAD + "exc\tM11\tr\to\tcounted\tKV\t%s\n" % sha("1")[:12])
+    assert S.net_line(rows, tmp_path).startswith("NET stage 1 (active four): 3 = 4 - 1 old-stack")                                       # the grant takes exc out
+    (tmp_path / "OLD-STACK.tsv").write_text("# h\n%s\tKV\texc\tM11\n%s\tKV\tm12\tM12\n" % (sha("1"), sha("2")))
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_HEAD)
+    assert S.net_line(rows, tmp_path).startswith("NET stage 1 (active four): 2 = 4 - 2 old-stack")                                   # no grant: exc counts as old stack again
+
+
+def test_per_day_lines_take_the_last_row_of_each_day_and_the_newest_seven_days(tmp_path):
+    """COORD 12-18 (R81): stage 1 per day and HEAD+QC DRC proven per day, from the series files"""
+    ser = tmp_path / "STAGE1-SERIES.tsv"
+    days = ["2026-12-%02d" % d for d in range(8, 18)]                                    # ten days: only the newest seven are printed
+    ser.write_text("# h\n" + "".join("%s 10:05\t%d\t10\t20\t30\t0\t0\t0\t0\t0\t0\t0\t0\n%s 23:05\t%d\t10\t20\t30\t0\t0\t0\t0\t0\t0\t0\t0\n" % (d, 100 + i, d, 101 + i)
+                                      for i, d in enumerate(days)))
+    (tmp_path / S.DRC_SERIES).write_text("# h\n2026-12-16 10:05\t11\t40\t51\n2026-12-16 23:05\t11\t42\t53\n2026-12-17 23:05\t12\t45\t57\n")
+    txt = S.per_day_lines(tmp_path)
+    s1, drc = txt.splitlines()
+    assert s1.startswith("STAGE 1 PER DAY") and s1.endswith("12-11 164, 12-12 165 (+1), 12-13 166 (+1), 12-14 167 (+1), 12-15 168 (+1), 12-16 169 (+1), 12-17 170 (+1)")
+    assert "12-08" not in s1 and "12-10" not in s1                                       # the last row of a day, newest 7 days only: 12-11 .. 12-17
+    assert drc.startswith("HEAD+QC DRC PROVEN PER DAY") and "series starts 2026-12-16 10:05" in drc and drc.endswith("12-16 53, 12-17 57 (+4)")
+    empty = S.per_day_lines(tmp_path / "nowhere")
+    assert "no data" in empty and "at the next publish" in empty
+
+
+def test_drc_proven_line_counts_signed_proven_head_and_qc_only():
+    import tally_marks as TM
+    sha = lambda c: c * 64
+    TM._SWEEP.clear()
+    TM._SWEEP.update({sha("a"): 0, sha("b"): 0, sha("c"): 0, sha("d"): 3, sha("e"): 0})
+    base = dict(stage1="yes", signed="yes", die_obligation="", drc_router="0.0")
+    rows = [dict(base, die="HEAD", unit="h1", odb_sha256=sha("a")), dict(base, die="QC", unit="q1", odb_sha256=sha("b")), dict(base, die="QC", unit="q2", odb_sha256=sha("c")),
+            dict(base, die="KV", unit="k1", odb_sha256=sha("a")),                                  # proven but not HEAD/QC
+            dict(base, die="QC", unit="q3", odb_sha256=sha("d")),                                  # real markers: fail
+            dict(base, die="QC", unit="q4", odb_sha256=sha("f")),                                  # not swept: unknown
+            dict(base, die="HEAD", unit="h2", odb_sha256=sha("e"), signed="no"),                   # not signed
+            dict(base, die="HEAD", unit="h3", odb_sha256=sha("e"), stage1="no")]                   # not counted
+    try:
+        assert S.drc_proven_line(rows, "T") == "T\t1\t2\t3"
+    finally:
+        TM._SWEEP.clear()
+
+
+def test_the_publish_appends_the_drc_series_and_prints_both_lines(tmp_path):
+    seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    S.write([item("mod_d", src="x:/ECTLK/q3__302.4x172.8/signoff.json")], cache, tmp_path, "2026-12-18 09:05")
+    lanes = tmp_path / "lanes"
+    assert (lanes / S.DRC_SERIES).read_text().splitlines()[1].startswith("2026-12-18 09:05\t0\t0\t0")
+    for f in ("PUBLISHED-COUNT.txt", "STAGE1-SUMMARY.txt"):
+        t = (lanes / f).read_text()
+        assert "STAGE 1 PER DAY" in t and "HEAD+QC DRC PROVEN PER DAY" in t and "12-18" in t
+    assert (lanes / "STAGE1-SUMMARY.txt").read_text().splitlines()[0].startswith("NET stage 1")                     # line 1 stays the NET line
