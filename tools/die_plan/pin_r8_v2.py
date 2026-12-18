@@ -17,6 +17,14 @@ def load(p):
     return json.load(gzip.open(p, "rt") if str(p).endswith(".gz") else open(p))
 
 
+def members_sha(t):
+    """sha256 of the canonical member list of a table (sorted, normalised JSON): stable across .json/.json.gz/re-serialisation;
+    ot_build.r8_members_sha is the twin"""
+    import hashlib
+    return hashlib.sha256(json.dumps(sorted(t["members"], key=lambda m: json.dumps(m, sort_keys=True)), sort_keys=True,
+                                     separators=(",", ":")).encode()).hexdigest()
+
+
 def apply_pin(b, a, extra, log=print, pre_sha256=None):
     k = lambda m: (m["sink"], m["sink_port"], str(m["sink_bits"]), re.sub(r"\$\d+", "", m["source"]))
     am = {k(m): m for m in a["members"]}
@@ -50,7 +58,7 @@ def apply_pin(b, a, extra, log=print, pre_sha256=None):
         log(s, "pre_diff", dpre, "derived_diff", dnow, "+", kk, "on", n, "members")
     b["note"] = b.get("note", "") + (f" | DIE-QC-102 {PIN_MARK} extra={extra}: su-lane sink pads pinned (COORD option A); "
                                      "st_a->ctl lane bundle padded so region-0 r_d/r_v land latest") + \
-        (f" | pre_sha256={pre_sha256}" if pre_sha256 else "")
+        (f" | pre_sha256={pre_sha256} pre_members_sha256={members_sha(a)}" if pre_sha256 else "")
     log(dict(c))
     return b
 
