@@ -31,8 +31,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ACTIVE = ("S81", "HEAD", "QC", "KV")
-COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "gate_check", "open_pins", "slot_unchecked", "archive_pending", "record_drc", "bytes_gone", "grt_layer")
-MARK_COLS = ("layout_replace", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "open_pins", "record_drc", "bytes_gone", "grt_layer")   # slot_unchecked is a label, not a mark
+COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "gate_check", "open_pins", "slot_unchecked", "archive_pending", "record_drc", "bytes_gone", "grt_layer", "trim_spacing")
+MARK_COLS = ("layout_replace", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "open_pins", "record_drc", "bytes_gone", "grt_layer", "trim_spacing")   # slot_unchecked is a label, not a mark
 
 COLS += ("fam_drc",)  # Advisory FAM candidates are excluded from MARK_COLS.
 
@@ -77,6 +77,7 @@ CLASS_FIX = {   # class: (fix route, blocking item)
     "record-DRC-rule FAIL": ("ECO", "the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify"),
     "record-DRC-NOT-MEASURED": ("check-only", "the record's own drc_truth classifier did not run (infrastructure error): re-run it, then classify"),
     "grt-layer-mismatch": ("re-route", "router layer differs from the kit's effective layer (the ODB keeps the floorplan layer): regenerate with the layer set at floorplan, re-route"),
+    "trim-spacing": ("re-route", "KV post-route strap trim moved strap starts: fresh check_drc shows new M5 Metal Spacing markers the router's count does not see; the halo rebuild replaces the record"),
     "counted-bytes-not-found": ("check-only", "the counted database's bytes are not on the fleet or in AGIdock: re-export or rebuild if a re-check is wanted; the unit stays counted on its exported record (OWNER: archive is bulk)"),
     "slot-fit": ("re-route", "outline / slot fit of the counted database against the die plan"),
     "keepout": ("ECO", "die keepout / clock-reset reservation conflict (die lane)"),
@@ -174,6 +175,8 @@ def mark_classes(r):
         out.append(("counted-bytes-not-found", r["bytes_gone"]))
     if r.get("grt_layer"):
         out.append(("grt-layer-mismatch", r["grt_layer"]))
+    if r.get("trim_spacing"):
+        out.append(("trim-spacing", r["trim_spacing"]))
     if r.get("slot_fit"):
         out.append(("pin-moved" if r["slot_fit"].startswith("PIN-MOVED") else "slot-fit", r["slot_fit"]))
     if r.get("die_keepout"):
@@ -389,6 +392,8 @@ def drc_state(r):
     real = _SWEEP.get(r.get("odb_sha256") or "")
     if "DRC FAIL:" in (r.get("die_obligation") or "") or (real or 0) > 0:
         return "fail"
+    if r.get("trim_spacing"):
+        return "unknown"           # a post-route trim added spacing markers a fresh check_drc sees: not proven until the rebuild replaces the record
     if real == 0 and not router_bound(r):
         return "unknown"            # real 0 alone is not proof: the router DRC must be bound to this database too (count_rule)
     return "proven" if real == 0 else "unknown"
@@ -418,6 +423,43 @@ def bytes_gone_read(lanes):
         c = ln.split("\t")
         if len(c) >= 7 and re.fullmatch(r"[0-9a-f]{64}", c[2]) and all(x.strip() for x in c[3:6]) and c[6].strip() == "0":
             out.setdefault((c[0], c[1]), {})[c[2]] = "%s [census %s, %s]" % (c[3].strip(), c[4].strip(), c[5].strip())
+        else:
+            bad.append("%s:%d" % (name, n))
+    if bad:
+        print("tally_marks: %s: %d malformed row(s) skipped (first 3: %s)" % (name, len(bad), ", ".join(bad[:3])), file=sys.stderr)
+    return out
+
+
+TRIM_SPACING_FILE = "KV-TRIM-SPACING.tsv"
+TRIM_SPACING_COLUMNS = ("die", "unit", "odb_sha256", "markers_before", "markers_after", "new_m5_spacing", "measured_by")
+
+
+def trim_spacing_read(lanes):
+    """COUNT-AUDIT (KV-PV-STRAP, COORD 12-18): {odb sha256: mark text} from lanes/evidence/KV-TRIM-SPACING.tsv (die, unit, odb_sha256, markers_before, markers_after,
+    new_m5_spacing, measured_by).  The trimmed KV records keep the router DRC of 5_2_route.json, which the trim does not change; a fresh drt::check_drc shows
+    new M5 Metal Spacing markers at the moved strap starts.  A row is well formed with a 64-hex lower-case sha, ASCII-digit integers in markers_before,
+    markers_after and new_m5_spacing (no sign, space, underscore, decimal point or non-ASCII digit: those would raise ValueError in int() and abort the
+    publish) and a non-blank measured_by; anything else is malformed: logged (count and first 3), never a mark.  new_m5_spacing > 0 marks; 0 is a valid
+    re-measure of the SAME database and clears an earlier mark of that sha (the latest row of a sha wins; file order is time order).  Binding is by the counted
+    sha ALONE (unit and die are labels, not keys): the halo rebuild is a new database and clears the mark.  An absent file = nothing measured."""
+    out, bad = {}, []
+    name = TRIM_SPACING_FILE
+    try:
+        text = (Path(lanes) / "evidence" / name).read_text(errors="replace")
+    except OSError:
+        return out
+    for n, ln in enumerate(text.split("\n"), 1):
+        if not ln.strip() or ln.startswith(("#", "die\t")):
+            continue
+        raw = ln.split("\t")
+        c = [x.strip() for x in raw]
+        ints = raw[3:6] if len(raw) >= 7 else []                  # the integers are NOT stripped: ' 5' is malformed
+        if (len(c) >= 7 and re.fullmatch(r"[0-9a-f]{64}", c[2]) and c[6] and all(re.fullmatch(r"[0-9]+", x, re.ASCII) for x in ints)):    # ASCII digits only: '\u00b2' passes isdigit() and fails int()
+            before, after, new = (int(x) for x in ints)
+            if new > 0:
+                out[c[2]] = "post-route strap trim: %d new M5 Metal Spacing marker(s) in a fresh check_drc (markers %d -> %d; measured by %s)" % (new, before, after, c[6])
+            else:
+                out.pop(c[2], None)               # a re-measure of the SAME database found no new marker: the latest row of a sha wins (file order = time order)
         else:
             bad.append("%s:%d" % (name, n))
     if bad:
@@ -816,6 +858,7 @@ def apply(rows, lanes):
     drc_read = router_drc_read(lanes)
     gone = bytes_gone_read(lanes)
     grt = grt_layer_read(lanes)
+    trim = trim_spacing_read(lanes)
     for r in rows:
         rdrc = r.get("record_drc", "")                       # COUNT-AUDIT: set by tally() from the cited record's own drc_truth; the reset below must not drop it
         r.update({c: "" for c in COLS})
@@ -872,6 +915,7 @@ def apply(rows, lanes):
         why = gone.get((r["die"], r["unit"]), {}).get(r.get("odb_sha256") or "")
         r["bytes_gone"] = ("counted bytes have zero verified copies: " + why) if why else ""
         r["grt_layer"] = "" if r["old_stack"] else grt.get(r.get("odb_sha256") or "", "")      # an old-stack unit (router at M10+) already carries the old-stack mark: no double mark
+        r["trim_spacing"] = trim.get(r.get("odb_sha256") or "", "")
         r["equivalence"] = next((v for v in ("NOT-EQUIVALENT", "UNPROVEN", "EQUIVALENT") if v in found), "PENDING")
         said = unit.get((r["die"], r["unit"], r.get("odb_sha256") or "-")) or unit.get((r["die"], r["unit"], ""))
         if said:

@@ -139,6 +139,7 @@ REQUIRED_LEDGERS = (
 OPTIONAL_LEDGERS = {
     "CODEX-DNC-LIFT.tsv": "absent, private control holds remain in force for all records",
     "STAGE1-SERIES.tsv": "an OUTPUT of the count, appended by stage1_tally; never read as credit",
+    "evidence/KV-TRIM-SPACING.tsv": "KV-PV-STRAP's measured new M5 spacing markers of trimmed records; absent = nothing measured, no mark (it can only make the count stricter)",
     "DRC-PROVEN-SERIES.tsv": "an OUTPUT of the count (one row per publish: HEAD/QC DRC proven), appended by stage1_tally; never read as credit",
     "COUNT-CHANGES.tsv": "an OUTPUT of the count, appended by stage1_tally; never read as credit",
     FLOOR_FILE: "the collapse baseline itself; absent by design until the first successful publish",
