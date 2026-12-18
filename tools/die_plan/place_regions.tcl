@@ -58,6 +58,8 @@ if {![info exists ::env(OT_PLACE_REGION_BAYCUT)] || $::env(OT_PLACE_REGION_BAYCU
   }
 }
 set pr_macros {}
+set pr_hardum {}
+foreach pr_h $pr_hard { lassign $pr_h a b c d; lappend pr_hardum [list [expr {$a/$pr_dbu}] [expr {$b/$pr_dbu}] [expr {$c/$pr_dbu}] [expr {$d/$pr_dbu}]] }
 foreach pr_p $pr_insts { set i [lindex $pr_p 1]; if {[[$i getMaster] isBlock]} { set b [$i getBBox]; lappend pr_macros [list [expr {[$b xMin]/$pr_dbu-2.0}] [expr {[$b yMin]/$pr_dbu-2.0}] [expr {[$b xMax]/$pr_dbu+2.0}] [expr {[$b yMax]/$pr_dbu+2.0}]] } }
 foreach pr_row $::ot_place_regions {
   lassign $pr_row pr_name pr_re pr_util pr_x pr_y pr_near pr_kind pr_box pr_rad pr_cone
@@ -151,7 +153,8 @@ foreach pr_row $::ot_place_regions {
     if {$pr_h > $pr_cy1-$pr_cy0} { set pr_h [expr {$pr_cy1-$pr_cy0}]; set pr_w [expr {min($pr_area/$pr_h, $pr_cx1-$pr_cx0)}] }
     set pr_x0 [expr {max($pr_cx0, min($pr_x-$pr_w/2.0, $pr_cx1-$pr_w))}]; set pr_y0 [expr {max($pr_cy0, min($pr_y-$pr_h/2.0, $pr_cy1-$pr_h))}]
     set pr_blk_a 0.0
-    foreach pr_mb $pr_macros {
+    # the area the cut will remove (hard blockages) is not free either: grow the box for it, or the cells no longer fit (DPL-0016)
+    foreach pr_mb [concat $pr_macros $pr_hardum] {
       lassign $pr_mb a0 b0 a1 b1
       set ox [expr {min($a1, $pr_x0+$pr_w) - max($a0, $pr_x0)}]; set oy [expr {min($b1, $pr_y0+$pr_h) - max($b0, $pr_y0)}]
       if {$ox > 0 && $oy > 0} { set pr_blk_a [expr {$pr_blk_a + $ox*$oy}] }

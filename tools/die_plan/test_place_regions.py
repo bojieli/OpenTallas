@@ -272,3 +272,9 @@ def test_hook_cuts_only_hard_blockages_and_can_be_switched_off():
     assert "$pr_k isSoft" in t and "OT_PLACE_REGION_BAYCUT" in t and 'env(OT_PLACE_REGION_BAYCUT) ne "0"' in t
     assert t.index("ot_pr_cut [list") < t.index("odb::dbBox_create $pr_r {*}$pr_pc")
     assert "foreach pr_pc $pr_pieces { odb::dbBox_create" in t
+
+
+def test_region_growth_counts_the_blockage_area_the_cut_removes():
+    t = (HERE / "place_regions.tcl").read_text()
+    assert "foreach pr_mb [concat $pr_macros $pr_hardum]" in t
+    assert t.index("set pr_hardum {}") < t.index("foreach pr_mb")
