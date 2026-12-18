@@ -31,6 +31,7 @@
 
 Exit codes of the hub form: 0 goal reached, 1 failed (message), 2 usage, 3 --dry found work."""
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -40,6 +41,8 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+
+R8_PIN_MARK = "pin_r8_v2.py"          # land_r8_derive.py / pin_r8_v2.py PIN_MARK, kept as a literal (the tool tree is a pinned rt copy)
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -469,6 +472,36 @@ class BindStage:
             return []
         return ["--pin-pre", a.r8_pin_pre] + (["--pin-extra", a.r8_pin_extra] if a.r8_pin_extra is not None else [])
 
+    def _r8_pin_preflight(self, main):
+        """R8-PIN-GUARD 12-18 (review of #293): the pin flags are only valid for a table that declares the deliberate pin, with a readable
+        pre table whose sha and extra agree with what the table note names; a wrong pin must stop here, not be healed into the tables"""
+        a = self.a
+        if not a.r8_pin_pre and a.r8_pin_extra is None:
+            return
+        try:
+            note = str(json.loads(Path(main).read_text()).get("note", ""))
+        except (OSError, ValueError, AttributeError):
+            note = ""
+        if R8_PIN_MARK not in note:
+            raise G.BuildError("--r8-pin-pre/--r8-pin-extra given but the as-built's land_r8 table declares no deliberate pin "
+                               f"(no {R8_PIN_MARK} mark in the note of {main}): refusing to turn a pin on")
+        if not a.r8_pin_pre:
+            raise G.BuildError(f"--r8-pin-extra given without --r8-pin-pre: the land_r8 table {main} is a deliberate pin, pass --r8-pin-pre PATH")
+        pre = Path(a.r8_pin_pre)
+        try:
+            with open(pre, "rb") as f:
+                f.read(1)
+        except OSError as e:
+            raise G.BuildError(f"--r8-pin-pre {pre} is not a readable file ({e.strerror or e})") from None
+        named = re.findall(r"pre_sha256=([0-9a-fA-F]{64})", note)
+        if named:
+            h = hashlib.sha256(pre.read_bytes()).hexdigest()
+            if h != named[-1].lower():
+                raise G.BuildError(f"--r8-pin-pre {pre} sha256 {h} differs from the pre_sha256 {named[-1]} the land_r8 table note names")
+        ex = re.findall(rf"{re.escape(R8_PIN_MARK)} extra=(-?\d+)", note)
+        if ex and int(a.r8_pin_extra if a.r8_pin_extra is not None else 0) != int(ex[-1]):
+            raise G.BuildError(f"--r8-pin-extra {a.r8_pin_extra if a.r8_pin_extra is not None else 0} differs from the extra={ex[-1]} the land_r8 table note names")
+
     def run_r8(self, node):
         a = self.a
         self._tool("bind.py", ["r8-prepass", self.plan, "--out", self.out, "--r8-out", self.out / "r8_derived.json"] + self._ab_args(),
@@ -479,6 +512,7 @@ class BindStage:
             raise G.BuildError("asbuilt land_align is r8 but it names no land_r8 table")
         bg = self.out / "bus_groups.json"
         pin = self._r8_pin_args()
+        self._r8_pin_preflight(main)
         try:
             rc, lf = self._tool("land_r8_derive.py", ["check", self.plan, bg, "--table", main] + pin, "r8_check.log", ok=(0, 1))
         except G.BuildError as e:
@@ -502,6 +536,12 @@ class BindStage:
             argv = [self.plan, bg, tgt_main, "--asbuilt", tgt_ab, "--root", root]
             argv += pin
             _, lf2 = self._tool("r8_refresh.py", argv, "r8_refresh.log")
+            if pin:                                  # the refreshed table must check clean under the same pin: a wrong pin is not healed
+                try:
+                    self._tool("land_r8_derive.py", ["check", self.plan, bg, "--table", tgt_main] + pin, "r8_recheck.log", ok=(0,))
+                except G.BuildError as e:
+                    raise G.BuildError("R8 pin re-check failed after the refresh (the pin does not reproduce the table: wrong --r8-pin-pre/--r8-pin-extra?)\n    "
+                                       + str(e)) from None
             last = [ln for ln in lf2.read_text(errors="replace").splitlines() if ln.startswith("R8_REFRESH")][-1:]
             log(f"ot-build:   R8 tables were STALE against this plan: refreshed {where}: {last[0][:300] if last else ''}")
             eff.update(asbuilt=str(tgt_ab), r8=f"refreshed {where}")
