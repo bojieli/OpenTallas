@@ -84909,3 +84909,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
+- OPS-LANE 02:25 PST trend: intel3 scratch2 50996 MB.
