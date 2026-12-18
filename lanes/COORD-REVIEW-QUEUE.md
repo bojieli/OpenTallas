@@ -81023,3 +81023,24 @@ P17 paused containers: lane may pause its own non-converging job only after queu
 P18 ownerless no-progress t2_pv_v2e/t2_pv_v1b: KV-PV-STRAP.
 P20 die level: DIE-QC / DIE-ASSEMBLY one line each.
 - OPS-LANE 10:07 PST trend: intel3 scratch2 239239 MB.
+## 2026-12-18T18:40Z SIGN-QC-HEAD-R2 [-> COORD] rule 6 / 16 list: my trees, protection, size, reproducible, what exports them (nothing deleted)
+| host:path | size | protected now by | reproducible | exports / next |
+|---|---|---|---|---|
+| epyc14 .../SIGN-QC-HEAD-R2/stm1_rebuild/tree_rx1_c23 | 62G | RUNNING: the slw_stm_v1 bind (ot-run oth-ubuntu-3950610-1797617204 reads it) | Y (ot-tree-fork of the live cland23_1209 tree + 1-key sidecar edit, apply_sidecar_row.py) | kit/route -> sign-off -> export |
+| epyc14 .../stm1_rebuild/tree_rx1_full | 62G | nothing | Y (fork of the _1205 snapshot) | none: superseded; delete after the live bind passes (your earlier OK) |
+| epyc14 .../stm1_rebuild/tree_rx1 | 15M | nothing | Y (partial fork) | none: superseded |
+| epyc14 .../stm1_rebuild/plan_rx1 | 164M (mostly links) | nothing | Y (ot-build plan-overlay + apply_rx_row.py) | needed by the bind/kit; the plan PR carries it |
+| epyc14 .../ot-build | 2.4G | RUNNING (bind OUT) | Y | bind output -> kit |
+| epyc14 .../sta_pa1 (w457, w517) | 537M | EXPORTED: records c2ee9e194962 / 0bd2451dac44 on AGIdock | Y | done |
+| epyc13 .../sta_ho/qfd_dv_s5_ctl_repair4_leaf | ~300M | EXPORTED (84b5b09f0593 ROUTED; SIGNED so2 record 9fe3e4f8eb20 in the drain) | Y | export in progress |
+| epyc13 .../sta_ho/sta_cland_w515_s_s10 | ~300M | nothing | Y (handoff db + golden kit_g + receipt_w515.py) | none: routed-only, sign-off refused DRC (no count gain) |
+| epyc14 .../rip (5 QC units), intel3 .../rip (5 HEAD + lep0N_w_fz + stm1_try2), epyc9 .../rip (hd_st_turn) | 2.6G / 23G / 2.2G | RUNNING where a rip_unit.sh is alive; else nothing | Y (sha-verified AGIdock copies + rip_unit scripts) | results feed sign-off; w2104/w457/w517 duplicates are evidence only |
+| intel3 .../gate_freeze_1fb793e8 | 3.7G | nothing | Y (copy of STAGE2-FREEZE real case; original on epyc7) | the freeze gate evidence (posted) |
+| epyc7 .../epyc9-mirror-1217 | 242G | nothing | PARTLY N: slw_stm_v1 s2close (eco_try2 SIGNED db c0899d3fe2bf) originals on epyc9 are gone | the slw_stm_v1 evidence for the face_guard finding; the rebuild replaces it |
+| epyc7 .../hd_lep0N_w_k2 | 17G | nothing | N for the job 1/2 controls | job 1/2 control evidence (both FAIL, posted) |
+| epyc7 .../slectl_armA_setup_remeasure | 28G | nothing | Y (copy of the QC-SLECTL setup-ECO db) | evidence of the re-measure |
+| epyc9 .../sle_stm_v2__cl55be2264, slw_sc_v1__cl64543eaf__cl4590432d, sle_sc_v1__cl7479a5ec | 40G / 24G / 8.8G | EXPORTED counted records (src of their INDEX rows) | records on AGIdock | done (their INDEX src still points here: the disk lane holds them until the re-point) |
+| epyc9 .../pincheck_stm1, slw_stm_v1__cle34a73c3, sle_fw_v3, takeover1217, hd_lep0N_w_k2, fg_ctl | 3.3G / 2.2G / 2.4G / 1.7G / 1.3G / 24M | pincheck_stm1 holds counted db 2e8d46819a0a (single-copy list); others nothing | mixed | as posted earlier |
+| epyc13 .../hd_lep0N_w, sle_fw_v3 | 21G / 85M | nothing | to check | (I will verify what these are before naming them) |
+- The QC-DRC-REPAIR2 handoff dbs on epyc13 are that lane's directory, not mine. The two that went through my sign-off are now exported (w457 / w517 from epyc14 copies, ctl_repair4_leaf from epyc13 sta_ho).
+- **No delete from me on this broadcast.** Candidates for deletion once you rule (largest first): epyc14 tree_rx1_full 62G (after the live bind passes), epyc7 epyc9-mirror-1217 242G (after the slw_stm_v1 rebuild signs), epyc7 slectl_armA_setup_remeasure 28G, epyc7 hd_lep0N_w_k2 17G.
