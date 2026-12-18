@@ -780,7 +780,7 @@ def unit(so, hint=None, counted=False):
         layer = checked_grt_layer(inp, odb, _why)
         if layer:
             o["grt_layer"] = layer
-        elif inp.get("kit"):
+        else:
             o["grt_layer_not_checked"] = _why[0] if _why else "not checked"
     except (OSError, ValueError, TypeError, AttributeError) as _e:
         o["grt_layer_not_checked"] = "the check record could not be read: " + type(_e).__name__   # Missing or unreadable evidence never blocks export.
@@ -807,8 +807,10 @@ def checked_grt_layer(inp, odb, why=None):
     if not kit or not db_sha:
         return no('no kit or no odb sha256 in the record')
     check = os.path.join(kit, "GRT_LAYER_CHECKED.json")
-    if not os.path.isfile(check) or os.path.islink(check):
-        return no('the kit has no GRT_LAYER_CHECKED.json (the wrapped make ended before 6_final.odb existed or the check did not run, or the kit predates the check)')
+    if os.path.islink(check):
+        return no('GRT_LAYER_CHECKED.json is a symlink (not read)')
+    if not os.path.isfile(check):
+        return no('the kit has no GRT_LAYER_CHECKED.json (the check did not run or did not finish, or the kit predates the check)')
     parts = os.path.relpath(odb, kit).split(os.sep)
     if (len(parts) != 6 or parts[:3] != ["run", "results", "asap7"] or parts[4] != "base"
             or parts[5] != "6_final.odb" or (inp.get("design") and inp["design"] != parts[3])):
@@ -817,12 +819,14 @@ def checked_grt_layer(inp, odb, why=None):
     log = os.path.join(kit, rel)
     if glob.glob(os.path.join(glob.escape(kit), "run", "logs", "asap7", "*", "base", "5_1_grt.log")) != [log]:
         return no('the kit does not have exactly one 5_1_grt.log for this design')
-    if any(os.path.realpath(p) != os.path.join(os.path.realpath(kit), os.path.relpath(p, kit)) for p in (log, odb)):
-        return no('the log or the database is reached through a symlink')
+    if os.path.realpath(log) != os.path.join(os.path.realpath(kit), os.path.relpath(log, kit)):
+        return no('the GRT log is reached through a symlink')
+    if os.path.realpath(odb) != os.path.join(os.path.realpath(kit), os.path.relpath(odb, kit)):
+        return no('the exported database is reached through a symlink')
     with open(check) as fh:
         g = json.load(fh)
     if g.get("schema") == "opentallas.grt_layer_checked.v1" and not g.get("final_odb_sha256"):
-        return no('the check ran before 6_final.odb existed (the wrapped make stopped at GRT): the record names no database')
+        return no('the check recorded no database hash: ' + str(g.get('final_odb_why') or 'no reason recorded (a check older than the reason field)'))
     if (g.get("schema") != "opentallas.grt_layer_checked.v1" or g.get("checked") != "yes"
             or g.get("final_odb_sha256") != db_sha
             or g.get("log_rel") != rel or g.get("log_mtime_ns") != os.stat(log).st_mtime_ns
@@ -2299,8 +2303,8 @@ def grt_layer_row(die, element, osha, u):
     export: any failure is a printed line.  A unit whose kit carried no check has no row"""
     g = u.get('grt_layer')
     if not g:
-        if u.get('grt_layer_not_checked'):
-            say('GRT-LAYER NOT-CHECKED {}/{}: no row (a missing row means not checked, never clean): {}'.format(die, element, u['grt_layer_not_checked']))
+        say('GRT-LAYER NOT-CHECKED {}/{}: no row (a missing row means not checked, never clean): {}'.format(
+            die, element, u.get('grt_layer_not_checked') or 'no reason carried (a record from a probe older than the reason field)'))
         return False
     try:
         row = GLT.row_of(die, element, osha, g, g.get('kit'))

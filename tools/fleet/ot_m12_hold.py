@@ -940,13 +940,21 @@ def grt_layer_checked(kit):
     if rec:
         design = before["log_rel"].split(os.sep)[3]
         final = os.path.join(kit, "run", "results", "asap7", design, "base", "6_final.odb")
-        if os.path.isfile(final) and not os.path.islink(final):
+        if os.path.islink(final):
+            rec["final_odb_why"] = "6_final.odb is a symlink"
+        elif not os.path.isfile(final):
+            rec["final_odb_why"] = "6_final.odb did not exist when the check ran (the wrapped make stopped at GRT)"
+        else:
             st = os.stat(final)
-            if st.st_mtime_ns >= before["log_mtime_ns"]:
+            if st.st_mtime_ns < before["log_mtime_ns"]:
+                rec["final_odb_why"] = "6_final.odb is older than the GRT log (not made by this run)"
+            else:
                 digest = _file_sha(final)
                 now = os.stat(final)
                 if os.path.samestat(st, now) and st.st_ctime_ns == now.st_ctime_ns:
                     rec["final_odb_sha256"] = digest
+                else:
+                    rec["final_odb_why"] = "6_final.odb changed while it was hashed"
     if rec and before == snapshot():
         return dict(rec, **before, log_mtime=before["log_mtime_ns"] / 1e9)
     return None
