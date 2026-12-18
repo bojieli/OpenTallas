@@ -891,20 +891,28 @@ def outline_said(routed_tier, outlines, r):
 
 
 ODB_NAMED = re.compile(r"\bodb ([0-9a-f]{8,64})\b")
+DRC_FAIL_TEXT = "DRC FAIL:"                 # the consumers (drc_state, drc_fail_line) match this with `in`, anywhere in the text: so does the guard
+OBLIGATION_DROPPED = "DRC FAIL MARK DROPPED: named db %s != counted %s"
+OBLIGATION_UNBOUND = "DRC FAIL MARK UNBOUND (names no db)"
 
 
 def bound_obligation(text, sha, die="", unit=""):
-    """COORD R83 (w2104): a 'DRC FAIL:' die_obligation mark names the database its fresh drc_truth ran on ('odb 06ee51d397ee = the counted database').
-    A mark that asserts a binding must check it: when the first database it names is not the counted one (prefix of the counted sha) the mark is
-    about another database and is dropped, loudly (stderr), never carried onto the new one.  A text that names no database is kept (not checked
-    is not clean); other obligation texts are unchanged.  A mark is never a count change."""
-    if not text.startswith("DRC FAIL:") or not sha:
+    """COORD R83 (w2104, review of #308): a die_obligation text carrying a 'DRC FAIL:' mark names the database(s) its fresh drc_truth ran on ('odb
+    06ee51d397ee = the counted database').  A mark that asserts a binding must check it.  Matched like the consumers do (`in`, not startswith).
+      * some database it names is a prefix of the counted sha -> kept unchanged ('odb OLD ... odb NEW = counted' is not a false drop);
+      * it names databases and none is the counted one -> the mark is about another database: dropped and replaced by the visible label
+        'DRC FAIL MARK DROPPED: named db X != counted Y' (no 'DRC FAIL:' in it, so drc_state does not read it as a FAIL), and named on stderr;
+      * it names no database -> kept, prefixed 'DRC FAIL MARK UNBOUND (names no db); ' (not checked is not clean).
+    No counted database (empty sha) -> unchanged.  A mark is never a count change."""
+    if DRC_FAIL_TEXT not in text or not sha:
         return text
-    m = ODB_NAMED.search(text)
-    if not m or sha.startswith(m.group(1)):
+    named = ODB_NAMED.findall(text)
+    if not named:
+        return OBLIGATION_UNBOUND + "; " + text
+    if any(sha.startswith(x) for x in named):
         return text
-    print("tally_marks: die_obligation DRC FAIL of %s %s names odb %s, counted database is %s: mark dropped (stale)" % (die, unit, m.group(1), sha[:12]), file=sys.stderr)
-    return ""
+    print("tally_marks: die_obligation DRC FAIL of %s %s names odb %s, counted database is %s: mark dropped (stale)" % (die, unit, named[0], sha[:12]), file=sys.stderr)
+    return OBLIGATION_DROPPED % (named[0], sha[:12])
 
 
 def apply(rows, lanes):
