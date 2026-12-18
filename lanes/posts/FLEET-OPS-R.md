@@ -5471,3 +5471,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   3.3 GB S81-OVFSTOP-10/pvso_t2_m9_1217codex
   2.9 GB LEC-R3/r4
   2.8 GB S81-SVC-OWNER/point_1217
+- 2026-12-18 10:56 PST ALERT [FLEET-OPS-R -> COORD] lane quota: KV-PV-REBUILD on epyc14 wrote 35 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
