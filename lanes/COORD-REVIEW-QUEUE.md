@@ -79567,3 +79567,91 @@ Not run: pilot evidence (kv3_pv_v6n route), real plan, type_overlay.py check on 
 #268 45eb222316b82f521abc8a7ef932b347efef3de7 (OPEN): APPROVE. Diff vs origin/main (which already holds merged #265, 18a758ba) is test_cons_kit.py only (+29, no gen_phys change); 43 passed (path-limited archive). Re-run of my #265 survivors: 'wanted' dropped now RED; M[2-9]\d* relaxation RED (4); M10-on-an-M11-lift: the single terms 'max_layer == layer' and 'exception max == layer' each still survive alone because they cover each other, but dropping BOTH turns 2 tests red (so the new M10-on-M11 test does pin the rule); M12/M13 regex widening and fullmatch->match still survive (resolve refuses >M11, and the exception/max_layer terms refuse 'M10x'; also with match + max_layer dropped), plus the author's M1[01]->M1[0-9]: all redundant guards, no behavioural hole. Not run: real route, full die_plan suite.
 - OPS-LANE 07:57 PST trend: intel3 scratch2 334603 MB.
 - 2026-12-18 07:57 PST RESULT [AUTO-CLOSE stage2_queue, outgoing-giraffe] dp_dsdv_slice_lepw_mus_C__t1: FAILED: setup: RESTORE: the step's database is physically worse than its base: 1 different-net pair(s) appear or grow, e.g. M7: VDD vs net394610 0 -> 1 overlaps (4678 setup ends, 19853 internal hold ends still open) | timed from fresh (no record of this database) | first {"tt_wns_ps": -1036.93, "setup_ends_below_gate": 4678, "internal_hold_wns_ps": -290.32, "internal_hold_ends": 19853, "port_hold_ends_parent": 3963, "passed": false} | final {"tt_wns_ps": -1036.93, "setup_ends_below_gate": 4678, "internal_hold_wns_ps": -290.32, "internal_hold_ends": 19853, "port_hold_ends_parent": 3963, "passed": false} | steps: setup -> RESTORE: the step's database is physically worse than its base: 1 different-net pair(s) appear or grow, e.g. M7: VDD vs net394610 0 -> 1 overlaps; register -> registers inserted on 4_cts.odb; route resumed in /srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/spread1217_lepw_mus/pg_route/gen__s2r1/dsdv_slice_lepw_mus_C__t1 (/srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/spread1217_lepw_mus/pg_route/gen/dsdv_slice_lepw_mus_C__t1/s2close/S2CLOSE.json)
+## Addendum 15 — the deck campaign, the prune, and what protects what (2026-12-18 ~15:40 UTC)
+### The tally adopted four of this lane's M9 rebuilds as the counted databases
+Measured against COUNT-AUDIT's live-tally table:
+| unit | counted sha256-16 | is it this lane's M9 export? |
+|---|---|---|
+| `pv88891f20` | `6a8a2440b61eadf7` | **yes** |
+| `pvb22875c0` | `840057f96a571689` | **yes** |
+| `pv8c197f8e` | `ef96afb3acdf5435` | **yes** |
+| `pvb3e2a60a` | `e26b34e1859dd017` | **yes** |
+| `pv697f40c9` | `83bc475c5f821a90` | no — this lane's is `8b61df33` |
+So four of the decks now running are decking **the counted record itself**, and the M8-era baseline
+(`20a03297`, FAIL with 29 markers) is no longer what those four columns are counted on. Their verdicts
+land on the count directly, not on a candidate replacement.
+### What the batch actually is, after two corrections
+The rebuild batch was cancelled. COUNT-AUDIT established that all 171 M8-ceiling units are already
+counted (basis EVIDENCE) and that **no column is tile-composed** (`abutment_credited` holds 0 entries
+in all five plans; `PROVISIONAL tile-composed: 0`). What the 213 counted columns lack is a **valid
+merged deck**, not a routed build — so the work is decking existing exports, at a measured
+**~8 GB and no rebuild** per column instead of **76 GB and ~7 h**.
+Deck state of the 213 before this campaign: 111 with no `COLUMN-DECK` row, 70 OPEN-only, 29 FAIL,
+3 PASS-then-OPEN; `MERGED-DRC.tsv` 172 none, 34 FAIL, 7 UNVERIFIABLE, **0 PASS**.
+**202 of 213 are deck-able from their recorded path**; 11 are not, their bytes having moved (epyc13 3,
+epyc14 3, intel2 3, intel3 2). All 11 have verified AGIdock copies. The recorded path is where the
+record says the build ran, so **every source is sha-verified against the counted database before it is
+staged** — three attempts have been refused on that check so far rather than decked on the wrong bytes.
+**25 decks are running** (epyc13 11, epyc9 8, epyc7 6) at the concurrency COORD's formula gives,
+which is memory-bound at `--mem 80` rather than disk-bound. They grind through a per-window
+merged-GDS DRC sweep — one was at window index 38 after nine hours — which is why no verdict has
+landed yet.
+### Sizing numbers, including two of my own that were wrong
+| quantity | measured |
+|---|---|
+| rebuild of one column | **76.3 / 75.5 GB**, GRT peak 25.9 GB, 6 h 41 m |
+| deck of one column, in flight | **7.5-8.8 GB** |
+| deck of one column, completed | **4.13 GB** |
+| staged `6_final` in `rec/` | ~1.7 GB |
+| core cache (per deck host) | 7.72 GB, 72 entries, 216 files |
+* I first quoted **3.4-4.3 GB** for a column build. That was measured mid-build, before route and
+  final wrote their databases; the finished figure is ~76 GB, a factor of ~19.
+* I then quoted **5.8 GB** per deck from completed dirs. In-flight dirs hold 7.5-8.8 GB and shrink
+  when the window intermediates go, so a running wave needs ~8 GB per concurrent deck.
+### The prune, and the two defects COUNT-AUDIT caught in it
+87 dirs pruned for **92.3 GB**, logged per dir to `lanes/evidence/DECK-PRUNE-1218.tsv`: intel3 76
+dirs / 85.9 GB (282 -> 349 GB free), epyc7 11 / 6.35 GB. **epyc13: 0 eligible** — 24 of its 27
+verdict-bearing dirs are younger than COORD's 48 h rule and the other 3 already hold nothing large.
+My earlier "epyc13: 101.1 GB prune-able" counted by verdict alone and ignored the age rule stated in
+the same message; ~101 GB becomes eligible as those dirs age.
+Before running it I asked COUNT-AUDIT what the ledger readers need, and the answer caught two defects
+that would have destroyed evidence silently:
+1. **`p/views.json` is 12.7 MB.** My rule kept `*.json` only *under* 10 MB, so it would have deleted
+   the file `merged_drc_queue.py`'s PASS/NA audit reads to rebuild which database a verdict judged.
+2. **`new_markers.jsonl` does not match `*.json`** — my glob missed it entirely, and it is the only
+   per-marker evidence, the thing a later same-pin-vs-physical classification of a FAIL depends on.
+   `run_meta.json` and `verdict.json` also live *inside* `mgd/`, which was to be bulk-deleted.
+Keep is now **by name, size-independent**, and the fix was proven rather than asserted: in the first
+dir, 10 files are >= 10 MB and the dry run deletes **9** — the one protected being `p/views.json`.
+### What protects what, now that leases do not
+The owner's rule 6 removed leases and markers as protection. I had taken **292 leases across five
+hosts** on COORD's "lease everything" broadcast and reported them as this lane's protection; **that
+was void**, and the disk lane's earlier push had already destroyed three runs under three live
+leases. What holds now: a running process with the path open, the preserve/anchor list, and a 24 h
+write grace. COORD then made **`MERGED-DRC/rec/s81__col_*` an anchor** (188 GB fleet-wide), with the
+duty that this lane prunes its own rec dirs once each verdict is recorded.
+All five of this lane's deck sources have verified AGIdock copies, `8b61df33` included, so the bytes
+survive whatever happens to the fleet copies. Nothing of this lane's has been lost: all four arm work
+dirs, both column work dirs, both lane dirs, the private plan and all five staged sources verified
+present at expected sizes.
+### Arm 5, and a discard that was the mechanism rather than the fault
+Arm 5's `--goal geom` stop landed **after placement** — 12 ODBs and 12 stage logs, all built on the
+1129 view — so pinning the view could not slot in ahead of placement. The pin
+(`7e01bc7b4397e747` -> `86982f92a70e2e1a`, original kept as `.pre_1125d_pin`) therefore invalidates
+that checkpoint on purpose, and `auto_plan` confirms it:
+```
+PLAN: None   (nothing to reuse -> full rebuild from synthesis)
+why : checkpoint complete through place but inputs newer than synth and changed
+      or without a content baseline: macros/ot_s81_cfg7_seq_bfp.lef
+```
+**A discard here is wanted** — the opposite of `pvb49c16c8`, where a discard is the thing to cancel
+on — and the receipt says so, so nobody later reads it as a resume failure. The arm remains **void
+unless the staged cfg7 sha at route time is `86982f92a70e2e1a`**, and a watcher reports that sha the
+moment the new work dir has a kit.
+`pvb49c16c8` was moved epyc13 -> epyc9 (epyc13 is held, `HOLD DISK-LATENCY`, canary above 20 s twice;
+my own canary read 17.2 s under `ionice -c3`). The copy preserved mtimes: 824 files,
+4,831,070,196 B, **0 differences on size + integer mtime + path**, sub-second fractions truncated by
+tar, which moves mtimes earlier — the safe direction. Its accepted plan is `start: cts`, reusing
+synth, floorplan and placement, with CTS and GRT redone; `kit_resume clean` was not used, and the
+guard that watches it was **pattern-tested** (5 discard cases fire, 6 start-at-cts cases do not)
+because the previous `resume_route.sh` carried no cancel patterns at all.
