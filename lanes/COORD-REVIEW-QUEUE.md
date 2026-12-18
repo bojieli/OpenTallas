@@ -84238,3 +84238,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 21:59 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 2026-12-17 22:00 PST FLEET epyc8 disk 22:00 PST: 99% used, 113 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 22:00 PST FLEET epyc14 scratch2 free 80 GB (< 150): fleet floor alarm
+- 2026-12-17 22:00 PST SMELL [SMELL-WATCH -> S81-DSDV-XSTREET; cc COORD] 1 kit-class(es): pg_route 5_2_route [DRT] epyc7: fell < 70 % from iteration 3 to 6: 695 -> 323; render epyc7:/srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/turnPair1217_mus/pg_route/gen/dsdv_slice_lepw_mus_C__t1/smell_review/5_2_route-1217-2200PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
