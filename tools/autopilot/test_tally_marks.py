@@ -1,5 +1,6 @@
 """tally_marks: layout-to-be-replaced, signed-flag database verification and equivalence-pending marks (RECORDS-HYGIENE 12-08)."""
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -543,6 +544,104 @@ def test_the_header_upgrade_waits_for_the_flock_and_keeps_a_locked_appenders_row
     t.join()
     assert released.is_set() and waited >= 0.3                  # it really waited for the lock
     assert got is False and p.read_text() == "die\tunit\tsha256\treason\n" + row      # the row survived, the old header was not rewritten over it
+
+
+OLD4 = "die\tunit\tsha256\treason\n"
+
+
+def _old_file(tmp_path, text=OLD4):
+    p = tmp_path / "evidence" / "COUNTED-BYTES-GONE.tsv"
+    p.parent.mkdir(exist_ok=True)
+    p.write_text(text)
+    return p
+
+
+def test_a_held_lock_costs_one_skipped_upgrade_not_a_hung_publish(tmp_path, capsys):
+    """#253 review: no timeout on the flock let one hung holder hang every publish; a SHARED holder must also block the exclusive writer"""
+    import fcntl
+    import time
+    p = _old_file(tmp_path)
+    with open(p) as holder:
+        fcntl.flock(holder.fileno(), fcntl.LOCK_SH)
+        t0 = time.time()
+        assert M.ensure_bytes_gone_file(tmp_path, wait_s=0.3) is False                   # a shared lock excludes an exclusive one: skipped
+        assert 0.25 <= time.time() - t0 < 5
+    assert p.read_text() == OLD4 and "header upgrade skipped" in capsys.readouterr().err
+    assert M.ensure_bytes_gone_file(tmp_path, wait_s=0.3) is True and p.read_text() == HEAD6        # lock free: upgraded
+
+
+def test_a_file_renamed_over_the_path_is_not_upgraded_through_its_orphan(tmp_path):
+    """#253 review: the path was replaced between open and flock: the writer locked the orphaned inode but reported True"""
+    import fcntl
+    import threading
+    import time
+    p = _old_file(tmp_path)
+    new = tmp_path / "evidence" / "other"
+    new.write_text("# replaced by another writer\n")
+    with open(p) as holder:
+        fcntl.flock(holder.fileno(), fcntl.LOCK_EX)
+        out = []
+        t = threading.Thread(target=lambda: out.append(M.ensure_bytes_gone_file(tmp_path, wait_s=5)))
+        t.start()
+        time.sleep(0.3)
+        os.replace(new, p)                                    # swapped while the writer waits on the old inode's lock
+        fcntl.flock(holder.fileno(), fcntl.LOCK_UN)
+    t.join()
+    assert out == [False] and p.read_text() == "# replaced by another writer\n"
+
+
+def test_an_unlocked_append_after_the_read_survives(tmp_path):
+    """#253 review (size check dropped): a writer that appends WITHOUT the lock between our read and our write must not lose its row"""
+    p = _old_file(tmp_path)
+    row = "QC\tx\t%s\tr\t2026-12-18\tm\t0\n" % COLL
+
+    def hook(stage):
+        if stage == "after_read":
+            with open(p, "a") as fh:
+                fh.write(row)
+    assert M.ensure_bytes_gone_file(tmp_path, _hook=hook) is False and p.read_text() == OLD4 + row
+
+
+def test_the_read_happens_after_the_lock(tmp_path):
+    """#253 review (read before lock): content replaced under the lock by something of the SAME length must be seen, not the stale header"""
+    import fcntl
+    import threading
+    import time
+    p = _old_file(tmp_path)
+    same_len = "#" + "x" * (len(OLD4) - 2) + "\n"
+    assert len(same_len) == len(OLD4)
+    started = threading.Event()
+    with open(p, "r+") as holder:
+        fcntl.flock(holder.fileno(), fcntl.LOCK_EX)
+        out = []
+        t = threading.Thread(target=lambda: (started.set(), out.append(M.ensure_bytes_gone_file(tmp_path, wait_s=5))))
+        t.start()
+        started.wait(5)
+        time.sleep(0.3)
+        holder.seek(0)
+        holder.write(same_len)
+        holder.flush()
+        fcntl.flock(holder.fileno(), fcntl.LOCK_UN)
+    t.join()
+    assert out == [False] and p.read_text() == same_len
+
+
+def test_the_lock_is_held_until_the_header_is_written(tmp_path):
+    """#253 review (unlock before write): while the header is being written the lock must still be held"""
+    import fcntl
+    p = _old_file(tmp_path)
+    seen = []
+
+    def hook(stage):
+        with open(p) as other:
+            try:
+                fcntl.flock(other.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                seen.append((stage, "free"))
+                fcntl.flock(other.fileno(), fcntl.LOCK_UN)
+            except OSError:
+                seen.append((stage, "held"))
+    assert M.ensure_bytes_gone_file(tmp_path, _hook=hook) is True
+    assert seen == [("after_read", "held"), ("after_write", "held")]
 
 
 G1 = "1" * 64
