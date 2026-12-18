@@ -147,7 +147,10 @@ def test_a_routed_record_needs_a_pin_pair_check_of_its_database():              
         res = new()
         T.drop_unswept(res, rec, swept)
         assert res["routed"] is routed, (rec, swept)
-        assert routed or res["reason"] == T.NO_PIN_PAIR
+        # PR #100: a stored scan with no scanner_version is older than any current scanner, so a dropped record carrying one says "re-scan pending"
+        # (no version recorded) instead of "no pin-pair scan"; a record with no scan at all still says NO_PIN_PAIR
+        has_old_scan = isinstance((rec.get("checks") or {}).get("short_scan") or rec.get("short_scan"), dict)
+        assert routed or res["reason"] == (T.NO_PIN_PAIR_RESCAN_NOVER if has_old_scan else T.NO_PIN_PAIR), (rec, res["reason"])
     # COUNT-CHANGES flap fix (12-15): the gate must run in the early window too -- hash_bound True, routed False, reason
     # still one of stage1_tally.EXPORT_ONLY_OK's own allowed soft labels because this record's OWN router-DRC evidence
     # simply has not landed yet (this is exactly the live state ~20 kv3_pc/kv3_pc_v1 records flapped through, 10-15x/day)
