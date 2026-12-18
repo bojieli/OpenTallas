@@ -84579,3 +84579,4 @@ intel3: ok
   - GRT: M9 final overflow 182 (pre-registered P3: <= 217 -> MET; base 174). Router DRC 0 (P2 router DRC 0 -> MET). All-layer short scan 0 shorts (P2 shorts -> MET).
   - Stage-1 record tier NOT-ROUTED only on 'die_bays: FAIL 0 of 341 declared bays hold block metal or cells' (a die-bay read-back check, not routing). Not measured before the dir goes: the drc_truth instance-class P1 (36 -> 0) and PCCLK, and the placement/clock-tree diff (P3 second half).
   - Evidence kept: intel2 ~/coord/lanes/evidence/KVPVR-pcv1-trial-r8f64-v4-1218.tgz (sha f9388f24f43423a6: stage1 signoff.json, short_scan.json, GRT/DRT summaries, 6_final sha, trial changes). The 22 counted kv3_pc units' re-route question stays open on this partial evidence: the trial LEFs route clean on one kit.
+- 2026-12-18 15:50 PST FLEET epyc8 disk 15:50 PST: 95% used, 425 GB free
