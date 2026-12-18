@@ -27,6 +27,8 @@ import sys
 import time
 from pathlib import Path
 
+# the die names the tally, the reader and this ledger use -> the die names of the archive index (stage1_tally.DIES)
+TALLY_TO_ARCHIVE = {"S81": "s81", "HEAD": "s81_head", "QC": "qwen_compute", "KV": "qwen_kvsys", "HBM": "hbm"}
 HEX64 = re.compile(r"[0-9a-f]{64}\Z", re.ASCII)
 PATHLIKE = re.compile(r"[\w.-]+/[\w./-]+")
 NAME = "SWAP-ALLOWED.tsv"
@@ -73,16 +75,20 @@ def check(die, unit, record, gate, index):
     die, unit, record, gate = die.strip(), unit.strip(), record.strip(), " ".join(gate.split())
     if not (die and unit) or "\t" in die + unit:
         raise ValueError("die and unit are required")
+    if die not in TALLY_TO_ARCHIVE:
+        by_archive = {v: k for k, v in TALLY_TO_ARCHIVE.items()}
+        raise ValueError("the die is the tally's name (%s)%s" % ("/".join(TALLY_TO_ARCHIVE), "; use %s, not the archive name %s" % (by_archive[die], die) if die in by_archive else ""))
     if not HEX64.match(record):
         raise ValueError("the record must be 64 lowercase hex")
     if len(gate) < MIN_GATE or not PATHLIKE.search(gate):
         raise ValueError("the gate result must be >= %d chars and cite the gate / evidence path (a path with a '/')" % MIN_GATE)
     if index is not None:
         names, recs = index_rows(index)
-        if (die, unit) not in names:
-            raise ValueError("%s %s is not a unit of the archive index" % (die, unit))
-        if (die, unit, record) not in recs:
-            raise ValueError("record %s is not in the archive index for %s %s" % (record[:12], die, unit))
+        adie = TALLY_TO_ARCHIVE[die]
+        if (adie, unit) not in names:
+            raise ValueError("%s %s is not a unit of the archive index (die %s)" % (die, unit, adie))
+        if (adie, unit, record) not in recs:
+            raise ValueError("record %s is not in the archive index for %s %s (die %s)" % (record[:12], die, unit, adie))
     return die, unit, record, gate
 
 

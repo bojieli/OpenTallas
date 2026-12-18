@@ -1741,7 +1741,7 @@ def test_the_swap_allowed_writer_is_dry_run_validated_and_atomic(tmp_path):
     import pytest
     r2 = "2" * 64
     gate = "96 nm gate: 0 new markers, lanes/evidence/KV-TRIM-GATE-v3n.tsv"
-    idx = _index(tmp_path, [("KV", "a", r2)])
+    idx = _index(tmp_path, [("qwen_kvsys", "a", r2)])
     lanes = tmp_path / "lanes"
     row, bak = swap_allowed.append(lanes, "KV", "a", r2, gate, index=idx, write=False, author="t")
     assert bak is None and not (lanes / "SWAP-ALLOWED.tsv").exists()                              # dry run writes nothing
@@ -1756,12 +1756,12 @@ def test_the_swap_allowed_writer_is_dry_run_validated_and_atomic(tmp_path):
             swap_allowed.append(lanes, *bad, index=idx)
     with pytest.raises(ValueError, match="already allowed"):
         swap_allowed.append(lanes, "KV", "a", r2, gate, index=idx)
-    idx2 = _index(tmp_path, [("KV", "a", r2), ("KV", "a", "6" * 64)])
+    idx2 = _index(tmp_path, [("qwen_kvsys", "a", r2), ("qwen_kvsys", "a", "6" * 64)])
     row2, bak = swap_allowed.append(lanes, "KV", "a", "6" * 64, gate, index=idx2, now=5)
     assert bak is not None and bak.read_text().count("\n") == 2 and len((lanes / "SWAP-ALLOWED.tsv").read_text().splitlines()) == 3      # backup of the old, one row added
     (lanes / "SWAP-ALLOWED.tsv").write_text((lanes / "SWAP-ALLOWED.tsv").read_text().rstrip("\n"))                                       # a torn last row
     with pytest.raises(ValueError, match="torn last row"):
-        swap_allowed.append(lanes, "KV", "a", "7" * 64, gate, index=_index(tmp_path, [("KV", "a", "7" * 64)]))
+        swap_allowed.append(lanes, "KV", "a", "7" * 64, gate, index=_index(tmp_path, [("qwen_kvsys", "a", "7" * 64)]))
 
 
 def test_a_pin_to_the_counted_database_does_not_authorise_a_newer_record_of_it(tmp_path, capsys):
@@ -1775,3 +1775,90 @@ def test_a_pin_to_the_counted_database_does_not_authorise_a_newer_record_of_it(t
     rows = S.write([item("a", record="1" * 64, odb_sha256=X, generated="1"), item("a", record="3" * 64, odb_sha256=X, generated="2")], cache, tmp_path, "t2")
     a, err = by_unit(rows)["a"], capsys.readouterr().err
     assert (a["record"], a["odb_sha256"]) == ("1" * 64, X) and "candidate waiting: KV a" in err and "SWAP VIA DIE-BOUND PIN" not in err
+
+
+def test_the_writer_takes_the_tally_die_names_and_refuses_the_archive_names(tmp_path):
+    """review of #310 P1: the archive index names dies s81 / s81_head / qwen_compute / qwen_kvsys, the tally and the reader KV / S81 / HEAD / QC: a row the writer
+    accepts must be a row the reader matches"""
+    import swap_allowed
+    import pytest
+    r2 = "2" * 64
+    gate = "96 nm gate: 0 new markers, lanes/evidence/KV-TRIM-GATE-v3n.tsv"
+    for tally, archive in (("KV", "qwen_kvsys"), ("QC", "qwen_compute"), ("HEAD", "s81_head"), ("S81", "s81")):
+        (tmp_path / tally).mkdir()
+        idx = _index(tmp_path / tally, [(archive, "u", r2)])
+        row, _ = swap_allowed.append(tmp_path / tally / "lanes", tally, "u", r2, gate, index=idx)
+        assert row.split("\t")[0] == tally and (tally, "u", r2) in swap_allowed.read(tmp_path / tally / "lanes")[0]        # what the writer wrote is what the reader reads
+        with pytest.raises(ValueError, match="use %s, not the archive name %s" % (tally, archive)):
+            swap_allowed.append(tmp_path / tally / "lanes2", archive, "u", r2, gate, index=idx)
+    with pytest.raises(ValueError, match="tally's name"):
+        swap_allowed.append(tmp_path / "x", "XX", "u", r2, gate)
+
+
+def _blank_the_record(lanes, unit):
+    """the live baseline of 59 units: counted, record column blank (the database sha is the identity)"""
+    for name in ("STAGE1-TALLY.tsv", ".tally.last"):
+        p = lanes / name
+        out, head = [], None
+        for ln in p.read_text().split("\n"):
+            f = ln.split("\t")
+            if ln and not ln.startswith("#"):
+                if head is None:
+                    head = f
+                elif f[1] == unit:
+                    f[head.index("record")] = ""
+            out.append("\t".join(f))
+        p.write_text("\n".join(out))
+
+
+def test_a_unit_counted_with_a_blank_record_is_guarded_by_its_database(tmp_path, capsys):
+    """review of #310 P1 (2): 59 live units are counted with a blank record; the guard used the record id and was off for them (no pin label, no header note, no cause)"""
+    lanes = seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    S.write([item("a", record="1" * 64, odb_sha256=X, generated="1")], cache, tmp_path, "t1")
+    _blank_the_record(lanes, "a")
+    capsys.readouterr()
+    # a candidate on ANOTHER database waits (it is newer and would have been picked)
+    rows = S.write([item("a", record="1" * 64, odb_sha256=X, generated="1"), item("a", record="2" * 64, odb_sha256=Y, generated="2")], cache, tmp_path, "t2")
+    a, err = by_unit(rows)["a"], capsys.readouterr().err
+    assert a["odb_sha256"] == X and "candidate waiting: KV a" in err
+    # a DIE-BOUND pin to that database moves the unit, and says so
+    _blank_the_record(lanes, "a")
+    (lanes / "DIE-BOUND.tsv").write_text("# seeded\nKV\ta\t%s\tCOORD R83 pin (test)\n" % Y)
+    capsys.readouterr()
+    rows = S.write([item("a", record="1" * 64, odb_sha256=X, generated="1"), item("a", record="2" * 64, odb_sha256=Y, generated="2")], cache, tmp_path, "t3")
+    a, err = by_unit(rows)["a"], capsys.readouterr().err
+    assert (a["record"], a["odb_sha256"]) == ("2" * 64, Y) and "SWAP VIA DIE-BOUND PIN: unit KV a counted record %s" % X[:12] in err
+    assert "; SWAP VIA DIE-BOUND PIN" in (lanes / "COUNT-CHANGES.tsv").read_text() and "SWAP VIA DIE-BOUND PIN: 1 unit(s)" in (lanes / "PUBLISHED-COUNT.txt").read_text()
+    # a newer record of the SAME database is no change of identity: not held
+    lanes2 = seed_required_ledgers(tmp_path / "same")
+    cache2 = tmp_path / "same" / "c.json"
+    cache2.write_text(json.dumps(CACHE))
+    S.write([item("a", record="1" * 64, odb_sha256=X, generated="1")], cache2, tmp_path / "same", "t1")
+    _blank_the_record(lanes2, "a")
+    rows = S.write([item("a", record="1" * 64, odb_sha256=X, generated="1"), item("a", record="3" * 64, odb_sha256=X, generated="2")], cache2, tmp_path / "same", "t2")
+    assert by_unit(rows)["a"]["odb_sha256"] == X
+
+
+def test_a_baseline_row_that_was_not_counted_is_never_held(tmp_path, capsys):
+    """review of #310 survivor M5: a baseline row with stage1=no that still carries a record must not be held"""
+    lanes = seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    S.write([item("a", record="1" * 64, odb_sha256=X, generated="1")], cache, tmp_path, "t1")
+    for name in ("STAGE1-TALLY.tsv", ".tally.last"):
+        p = lanes / name
+        head, out = None, []
+        for ln in p.read_text().split("\n"):
+            f = ln.split("\t")
+            if ln and not ln.startswith("#"):
+                if head is None:
+                    head = f
+                elif f[1] == "a":
+                    f[head.index("stage1")] = "no"                 # not counted before, record id still there
+            out.append("\t".join(f))
+        p.write_text("\n".join(out))
+    capsys.readouterr()
+    rows = S.write([item("a", record="1" * 64, odb_sha256=X, generated="1"), item("a", record="2" * 64, odb_sha256=Y, generated="2")], cache, tmp_path, "t2")
+    assert by_unit(rows)["a"]["record"] == "2" * 64 and "candidate waiting" not in capsys.readouterr().err

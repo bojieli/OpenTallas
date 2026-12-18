@@ -339,18 +339,20 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
             # COORD R83 (3): a counted unit's record changes only when SWAP-ALLOWED.tsv names the NEW record (a gate result cited); otherwise the
             # counted record stays and the candidate is reported as waiting.  A counted record that is no longer among the candidates cannot be kept.
             counted = (keep or {}).get((short, key))              # (record, odb sha) of the previously counted record
-            if counted and best and best.get("record") != counted[0] and (short, key, best.get("record") or "") not in allowed:
-                prev = [c for c in cite_all if c.get("record") == counted[0]]
+            # identity of the counted record: its record id, or -- 59 live units are counted with a blank record -- its database sha
+            changed = counted and best and ((best.get("record") != counted[0]) if counted[0] else (bool(counted[1]) and (best.get("odb_sha256") or "") != counted[1]))
+            if changed and (short, key, best.get("record") or "") not in allowed:
+                prev = [c for c in cite_all if ((c.get("record") == counted[0]) if counted[0] else ((c.get("odb_sha256") or "") == counted[1]))]
                 if not prev:                                 # the counted record left the candidates (evidence lost, a hold, an index flap): announced, the unit swaps
                     if left is not None:
-                        left.append((short, key, counted[0], best.get("record") or ""))
+                        left.append((short, key, counted[0] or counted[1], best.get("record") or ""))
                 elif want and (best.get("odb_sha256") or "") == want and want != counted[1]:
                     # COORD R83 ruling (F1): a DIE-BOUND row is itself an explicit, guarded COORD ledger row = the authorisation to move the unit to that database
                     if via_pin is not None:
-                        via_pin.append((short, key, counted[0], best.get("record") or "", want))
+                        via_pin.append((short, key, counted[0] or counted[1], best.get("record") or "", want))
                 else:
                     if waiting is not None:
-                        waiting.append((short, key, counted[0], best.get("record") or "", best.get("odb_sha256") or ""))
+                        waiting.append((short, key, counted[0] or counted[1], best.get("record") or "", best.get("odb_sha256") or ""))
                     best = prev[0]
             private = ""
             if best and is_held(best, held):
@@ -1045,7 +1047,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
     allowed, bad_swaps = swap_allowed.read(lanes)
     waiting, via_pin, left = [], [], []
     rows = tally(items, cache, table(lanes / "TYPE-STATUS.tsv"), table(lanes / "CLASS-OWNERS.tsv"), held, bound, aliases, legacy_pick=legacy_picks(lanes / "RECORD-PICK-LEGACY.tsv"),
-                 keep={k: (v.get("record"), v.get("odb_sha256") or "") for k, v in before.items() if v.get("stage1") == "yes" and v.get("record")},
+                 keep={k: (v.get("record") or "", v.get("odb_sha256") or "") for k, v in before.items() if v.get("stage1") == "yes" and (v.get("record") or v.get("odb_sha256"))},
                  allowed=allowed, waiting=waiting, via_pin=via_pin, left=left)
     try:
         ap = Path(coord) / "autopilot"
