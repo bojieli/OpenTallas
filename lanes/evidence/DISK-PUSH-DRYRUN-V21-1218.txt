@@ -17,3 +17,66 @@ intel3 helped-puma      1226929 bash /tmp/push_delete_after_walk.sh (14:35:51)  
 (16 killed, 0 skipped, 0 gone)
 
 ## Per-host dry-run results: appended when all 8 hosts finish
+
+## 2026-12-18T15:55:52Z v2.2 walk finished on all 8 hosts; delete-time recheck (v2.3 deleter) running
+epyc7 loved-redfish: leases 0; ELIGIBLE 2550 (2551.5 GB); DEFERRED 352 (4376.5 GB); marker-blocked 0; counted without safe copy 0
+epyc8 outgoing-giraffe: leases 0; ELIGIBLE 1580 (3841.0 GB); DEFERRED 147 (3967.3 GB); marker-blocked 0; counted without safe copy 0
+epyc9 renewed-glider: leases 0; ELIGIBLE 502 (530.5 GB); DEFERRED 243 (1459.6 GB); marker-blocked 0; counted without safe copy 0
+epyc10 civil-redfish: leases 0; ELIGIBLE 7606 (2098.9 GB); DEFERRED 7203 (8752.7 GB); marker-blocked 0; counted without safe copy 0
+epyc13 mighty-parakeet: leases 0; ELIGIBLE 826 (1961.7 GB); DEFERRED 207 (7524.8 GB); marker-blocked 0; counted without safe copy 0
+epyc14 exact-sole: leases 0; ELIGIBLE 768 (592.9 GB); DEFERRED 457 (815.6 GB); marker-blocked 0; counted without safe copy 0
+intel2 tolerant-swine: leases 0; ELIGIBLE 12828 (842.5 GB); DEFERRED 283 (3134.2 GB); marker-blocked 0; counted without safe copy 0
+intel3 helped-puma: leases 0; ELIGIBLE 626 (160.9 GB); DEFERRED 146 (1167.3 GB); marker-blocked 0; counted without safe copy 0
+
+epyc10 v2.2 walk (finished): eligible 7606 / 2098.9 GB (path-sum; hardlinks inflate ~20%); 24h-grace 7203 / 8752.7 GB; counted-no-copy 0
+first 50 candidates (largest first): GB, age_h (newest max(mtime,ctime)), path
+   248.6     79  COL-CREDIT/cfg7
+   164.2    103  S81-WIDEN-BIND/chanJ
+   110.9    108  AUTO-CLOSE/snap/ot_s81sl_leaf__t62-route-civil-redfish-1856051-1796999357
+    89.3     59  KV-DISPATCH/s14c
+    77.4     97  PLACE-HEAD/v8-respot-1210
+    59.8     37  KV-DIEPLAN-R/src_li31d
+    58.9     32  KV-DIE-1201/tree_row6d
+    58.9     32  KV-DIE-1201/tree_row6e
+    58.9     32  KV-DIE-1201/tree_row6c
+    53.0     24  autopilot/admission_tools
+    45.2    105  AUTO-CLOSE/snap/cbn_q01__cld9ff4c40-route-civil-redfish-3896941-1797005324
+    43.8     82  KV-HG-REBUILD/congfix
+    40.9     95  KV-AREA-R59/varR59
+    35.5     79  GRT-TOOLING/repo
+    34.0    174  AUTO-CLOSE/snap/cbx_q10__cl89936551_h-route-civil-redfish-2155319-1796831124
+    29.9     59  KV-PVPC/sibF8e7d35
+    29.2     59  S81-COL-LANE/rr_pva2e3974f
+    27.1     77  CODEX-VISUAL-1212/drive
+    24.6     63  KV-PC-A1/kv3_pc_v1__cl4ea58a5c__r877307f5d_rb1
+    20.4     26  KV-SIGNOFF-LANE/kv3_pc_v1__cl4ea58a5c__r8afe1e027
+    18.9    106  AUTO-CLOSE/snap/kv3_pc__cl254f2e73__r872e39b5a-route-civil-redfish-1563481-1796636096
+    18.6     27  KV-SIGNOFF-LANE/kv3_pc_v1__cl4ea58a5c__r84d0332e1
+    18.1     63  KV-PVPC/sibP6
+    13.4     29  DIE-QC-R2/pghigh17
+    13.3    106  AUTO-CLOSE/snap/sle_hc2__cl9c4c4509__cl3edce1b8-route-civil-redfish-2160372-1796831131
+    12.4     61  S81-PARENT-CLIP/epyc10
+    12.2    180  AUTO-CLOSE/snap/slw_st_a_v1__clfc5867a6__pvf82a6c28-route-civil-redfish-2185081-1796831172
+    12.0     83  KV-AREA-R59/kitwork_kv3_hub_Eo
+    11.6    240  SIGNOFF-INTEG/a-code-suite2/old4_partial
+    10.9     56  KV-PV-STRAP/kv3_pv_v4e
+    10.9    180  AUTO-CLOSE/snap/sle_st_a_v2__pv30dda31f__pv88773f93-route-civil-redfish-2164338-1796831138
+    10.7     56  KV-PV-STRAP/kv3_pv_v7e
+    10.2     32  KV-PC-STUCK/kv3_pc__cl254f2e73__r8b421e514
+    10.1     56  KV-PV-STRAP/kv3_pv_v5ne
+    10.1     34  S81-DSDV-XSTREET/mus.xw164
+    10.0     56  KV-PV-STRAP/kv3_pv_v3ne
+    10.0     56  KV-PV-STRAP/kv3_pv_v2e
+     8.9     26  CODEX-VISUAL-1212/retained
+     8.8     28  CODEX-VISUAL-1212/packed_e10pc_1217
+     8.5     32  S81-LEAF-OVF/t36
+     8.0     51  ARMD-PUBLISH/gate_r2
+     7.8     81  BLK-S81-LPADRST/v2_1201
+     7.8     47  S81-DSDV-CHANLARGE/arm_A
+     7.8     32  KV-PV3/pv3w
+     7.7     32  S81-SVC-HI-RELAUNCH/t5att_s13
+     7.6     25  KV-PV-REBUILD/c5_b2_v3e_m9_ot6drt_p1
+     7.6     25  KV-PV-REBUILD/c5_a2_v4ne_m9_ot6drt_p1
+     7.6     83  LEAF-FTSTRIP/gate_t60b
+     7.6     83  LEAF-FTSTRIP/gate_t60
+     7.5     84  S10-SVC/svchi-fanout-pad-1201
