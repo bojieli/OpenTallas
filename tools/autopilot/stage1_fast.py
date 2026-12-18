@@ -655,6 +655,7 @@ FILE_JOIN = re.compile(r"\[file join ([^\]]+)\]")
 PY_LITERAL_ASSIGN = re.compile(r"""^\s*(\w+)\s*=\s*(?:Path\(|os\.path\.join\()?\s*['"](/work[^'"]*)['"]((?:\s*,\s*['"][^'"]*['"])*)\s*\)?\s*$""")
 
 
+PY_NAME = re.compile(r"""(?<![\w.$'"/])(\w+)\b(?!\s*=[^=])""")
 PY_DIV_ASSIGN = re.compile(r"""^\s*(\w+)\s*=\s*(?:Path\()?\s*['"](/work[^'"]*)['"]\s*\)?((?:\s*/\s*['"][^'"]*['"])+)\s*$""")
 
 
@@ -671,9 +672,9 @@ def _py_literals_substituted(lines):
     on the line (`os.scandir(sys.argv[1])`) does count (reads_unnamed)."""
     known, out = {}, []
     for ln in lines:
-        sub = ln
-        for v, lit in known.items():
-            sub = re.sub(r"(?<![\w.$'\"/])%s\b(?!\s*=[^=])" % re.escape(v), lit, sub)
+        # ONE pass over the line's identifiers, however many names are tracked (a file with thousands of path constants took
+        # seconds with one regex per name); same rule as before: a whole identifier not preceded by `. $ ' " /` and not assigned
+        sub = PY_NAME.sub(lambda m: known.get(m.group(1), m.group(1)), ln) if known else ln
         m = PY_LITERAL_ASSIGN.match(sub)
         d = PY_DIV_ASSIGN.match(sub)
         if m or d:

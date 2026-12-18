@@ -1448,3 +1448,18 @@ def test_fgs_receipt_scope_labels_named_text_and_outside(tmp_path):
 ])
 def test_fgs_code_globs_variables_table(text, want):
     assert F.code_globs(text) == want
+
+
+def test_fgs_a_file_with_thousands_of_path_constants_scans_fast():
+    """one pass per line, not one regex per tracked name: 5,000 /work constants used 3 s per 400 before; must be < 2 s"""
+    import time
+    body = "".join("p%d = '/work/d%d'\nq%d = os.path.join(p%d, 'x')\n" % (i, i, i, i) for i in range(2500))
+    body += "".join("print(os.listdir(p%d))\n" % i for i in range(0, 2500, 5))
+    t0 = time.time()
+    lines = F._py_literals_substituted(F.code_lines(body))
+    assert time.time() - t0 < 2.0
+    assert "print(os.listdir('/work/d5'))" in lines and "q7 = os.path.join(p7, 'x')" in lines
+    t0 = time.time()
+    F.code_globs(body)
+    F.reads_unnamed(body)
+    assert time.time() - t0 < 4.0
