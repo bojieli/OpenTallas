@@ -1,32 +1,41 @@
 #!/usr/bin/env python3
 """lanes/SWAP-ALLOWED.tsv: the permission list for a COUNTED unit to change its record (COORD R83 (3)).
 
-  die <tab> unit <tab> record sha256 (64 hex, the NEW record) <tab> gate result (text: the gate and its measured result that cleared it)
+  die <tab> unit <tab> record sha256 (64 hex, the NEW record) <tab> gate result (text citing the gate and its evidence path) <tab> author <tab> UTC time
 
-stage1_tally keeps the previously counted record of a unit whose pick would change the record or the database unless a row here names the new
-record; the candidate is reported as 'candidate waiting'.  Absent file = no swap is allowed (every candidate waits): it can only keep a count
-and its marks, never add credit.  A row with a short record, a non-hex record, or no gate text is malformed: never a permission.
+stage1_tally keeps the previously counted record of a unit whose pick would change the record unless a row here names the new record (or a DIE-BOUND
+row pins the unit to another database: that row is itself the explicit, guarded COORD authorisation); the candidate is reported as 'candidate waiting'.
+Absent file = no swap is allowed (every candidate waits): it can only keep a count and its marks, never add credit.  A row with a short record, a
+non-hex record, or no gate text is malformed: never a permission.  Rows written before the author / time columns existed (4 columns) still read.
 
-Writer (guarded): python3 swap_allowed.py add --coord DIR --die KV --unit kv3_pv_v3n --record <64hex> --gate "<text>"   flock on the file itself,
-append only, one row per (die, unit, record); prints the row it wrote or why it refused."""
+Writer (guarded; DRY RUN unless --write):
+  python3 swap_allowed.py add --die KV --unit kv3_pv_v3n --record <64hex> --gate "<text, >= 20 chars, citing a gate / evidence path>" [--coord DIR] [--index F] [--write]
+  * the coord tree resolves through hub_coord like every other writer (the hub unless COUNT_COORD / --coord names another tree on a non-hub host);
+  * the unit and the candidate record must be in the archive index (die + element, record id);
+  * one row per (die, unit, record); a torn last row is refused; flock on a lock file, the old file is kept as SWAP-ALLOWED.tsv.bak-<UTC>, the new file is
+    written beside it and renamed over it (atomic).
+A lane running under the same uid can still append a row by hand: this is a detective control (git history of the ledger + the hourly COORD audit), not a
+preventive one."""
 import argparse
 import fcntl
+import getpass
+import json
+import os
 import re
+import shutil
 import sys
+import time
 from pathlib import Path
 
 HEX64 = re.compile(r"[0-9a-f]{64}\Z", re.ASCII)
+PATHLIKE = re.compile(r"[\w.-]+/[\w./-]+")
 NAME = "SWAP-ALLOWED.tsv"
-HEADER = "# die\tunit\trecord sha256 (new)\tgate result (the gate and its measured result)\n"
+HEADER = "# die\tunit\trecord sha256 (new)\tgate result (the gate and its evidence path)\tauthor\tUTC time\n"
+MIN_GATE = 20
 
 
-def read(lanes):
-    """-> ({(die, unit, record)}, [malformed lines]); an unreadable or absent file allows nothing"""
+def read_text(text):
     allowed, bad = set(), []
-    try:
-        text = (Path(lanes) / NAME).read_text()
-    except OSError:
-        return allowed, bad
     for n, ln in enumerate(text.split("\n"), 1):
         if not ln.strip() or ln.startswith("#"):
             continue
@@ -38,55 +47,99 @@ def read(lanes):
     return allowed, bad
 
 
-def append(lanes, die, unit, record, gate):
-    """guarded append; -> the row written; raises ValueError on a malformed or duplicate request"""
+def read(lanes):
+    """-> ({(die, unit, record)}, [malformed lines]); an unreadable or absent file allows nothing"""
+    try:
+        return read_text((Path(lanes) / NAME).read_text())
+    except OSError:
+        return set(), []
+
+
+def index_rows(index):
+    """-> {(die, element)} and {(die, element, record)} of the archive index"""
+    a = json.loads(Path(index).read_text())
+    lines = (a.get("agidock_index_tsv") or "").splitlines()
+    head = lines[0].split("\t")
+    names, recs = set(), set()
+    for ln in lines[1:]:
+        r = dict(zip(head, ln.split("\t")))
+        names.add((r.get("die"), r.get("element")))
+        recs.add((r.get("die"), r.get("element"), r.get("record")))
+    return names, recs
+
+
+def check(die, unit, record, gate, index):
+    """-> the cleaned (die, unit, record, gate); ValueError says why a row is refused"""
     die, unit, record, gate = die.strip(), unit.strip(), record.strip(), " ".join(gate.split())
-    if not (die and unit and HEX64.match(record) and gate) or "\t" in die + unit:
-        raise ValueError("die, unit, a 64-hex record and a gate result are all required")
-    p = Path(lanes) / NAME
-    p.parent.mkdir(parents=True, exist_ok=True)
-    with open(p, "a+") as f:
-        fcntl.flock(f, fcntl.LOCK_EX)
-        f.seek(0)
-        old = f.read()
-        if (die, unit, record) in read_text(old):
+    if not (die and unit) or "\t" in die + unit:
+        raise ValueError("die and unit are required")
+    if not HEX64.match(record):
+        raise ValueError("the record must be 64 lowercase hex")
+    if len(gate) < MIN_GATE or not PATHLIKE.search(gate):
+        raise ValueError("the gate result must be >= %d chars and cite the gate / evidence path (a path with a '/')" % MIN_GATE)
+    if index is not None:
+        names, recs = index_rows(index)
+        if (die, unit) not in names:
+            raise ValueError("%s %s is not a unit of the archive index" % (die, unit))
+        if (die, unit, record) not in recs:
+            raise ValueError("record %s is not in the archive index for %s %s" % (record[:12], die, unit))
+    return die, unit, record, gate
+
+
+def append(lanes, die, unit, record, gate, index=None, author=None, write=True, now=None):
+    """-> (the row, the .bak path or None).  Guarded: validates, takes the lock, refuses a duplicate or a torn last row; with write=False nothing is touched"""
+    die, unit, record, gate = check(die, unit, record, gate, index)
+    lanes = Path(lanes)
+    row = "\t".join((die, unit, record, gate, author or getpass.getuser(), time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now))))
+    p = lanes / NAME
+    lanes.mkdir(parents=True, exist_ok=True)
+    with open(lanes / (".swap-allowed.lock"), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        old = p.read_text() if p.exists() else ""
+        if (die, unit, record) in read_text(old)[0]:
             raise ValueError("already allowed: %s %s %s" % (die, unit, record[:12]))
         if old and not old.endswith("\n"):
             raise ValueError("%s does not end with a newline: refusing to append to a torn last row" % NAME)
-        row = "\t".join((die, unit, record, gate))
-        f.write(("" if old else HEADER) + row + "\n")
-        f.flush()
-    return row
+        if not write:
+            return row, None
+        bak = None
+        if p.exists():
+            bak = lanes / ("%s.bak-%s" % (NAME, time.strftime("%Y%m%dT%H%M%SZ", time.gmtime(now))))
+            shutil.copy2(p, bak)
+        tmp = lanes / (".%s.tmp" % NAME)
+        tmp.write_text((old or HEADER) + row + "\n")
+        os.replace(tmp, p)
+    return row, bak
 
 
-def read_text(text):
-    out = set()
-    for ln in text.split("\n"):
-        f = ln.split("\t")
-        if not ln.startswith("#") and len(f) >= 4 and HEX64.match(f[2].strip()) and f[3].strip():
-            out.add((f[0].strip(), f[1].strip(), f[2].strip()))
-    return out
+def default_index():
+    return Path(os.environ.get("COUNT_INDEX") or (Path.home() / ".local/state/fleet-viz/agidock_archive_index.json"))
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=("add", "list"))
-    ap.add_argument("--coord", required=True, help="the coord tree (its lanes/ directory holds the ledger)")
+    ap.add_argument("--coord", default=None, help="coord tree (default: $COUNT_COORD, else the hub, through hub_coord.resolve)")
+    ap.add_argument("--index", default=None, help="archive index json (default: $COUNT_INDEX, else the fleet-viz state copy)")
     ap.add_argument("--die")
     ap.add_argument("--unit")
     ap.add_argument("--record")
     ap.add_argument("--gate")
+    ap.add_argument("--write", action="store_true", help="really write; without it the row is validated and printed only")
     a = ap.parse_args(argv)
-    lanes = Path(a.coord) / "lanes"
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import hub_coord
+    lanes = hub_coord.lanes(hub_coord.resolve(a.coord))
     if a.cmd == "list":
         allowed, bad = read(lanes)
         print("\n".join("\t".join(x) for x in sorted(allowed)), "malformed: %s" % bad if bad else "")
         return 0
     try:
-        print(append(lanes, a.die or "", a.unit or "", a.record or "", a.gate or ""))
-    except ValueError as e:
+        row, bak = append(lanes, a.die or "", a.unit or "", a.record or "", a.gate or "", index=Path(a.index) if a.index else default_index(), write=a.write)
+    except (ValueError, OSError) as e:
         print("swap_allowed: refused: %s" % e, file=sys.stderr)
         return 2
+    print(("WROTE" if a.write else "DRY RUN (add --write to append)") + ": " + row + ("   (backup %s)" % bak if bak else ""))
     return 0
 
 
