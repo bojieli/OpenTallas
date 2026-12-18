@@ -1101,3 +1101,55 @@ def test_an_acked_loss_publishes(tmp_path):
     assert "a_renamed" in (lanes / "STAGE1-TALLY.tsv").read_text()
     cc = lanes / "COUNT-CHANGES.tsv"
     assert S.LEFT_PLAN not in (cc.read_text() if cc.exists() else "")
+
+
+X, Y = "7" * 64, "8" * 64
+
+
+def _left(before, rows, tmp_path):
+    return [(d, u) for d, u, _ in S.units_left_plan(before, rows, tmp_path)]
+
+
+def test_units_left_plan_rules_each_condition(tmp_path):
+    """#156 review: the successor / counted / stage1-yes rules each decide whether a rename blocks the publish; mutants of each survived"""
+    old = lambda **kw: {("KV", "a"): dict(dict(stage1="yes", signed="no", odb_sha256=X), **kw)}
+    gone = [dict(die="KV", unit="other", stage1="yes", signed="no", odb_sha256=Y)]
+    assert _left(old(), gone, tmp_path) == [("KV", "a")]                                                         # vanished, no successor: blocks
+    succ = lambda **kw: gone + [dict(dict(die="KV", unit="a_renamed", stage1="yes", signed="no", odb_sha256=X), **kw)]
+    assert _left(old(), succ(), tmp_path) == []                                                                  # same counted database under a new id: a rename, publishes
+    assert _left(old(), succ(odb_sha256=Y), tmp_path) == [("KV", "a")]                                           # a successor with another sha is not a successor
+    assert _left(old(), succ(stage1="no", signed="yes"), tmp_path) == [("KV", "a")]                             # the successor must itself be a STAGE-1 row
+    assert _left(old(), succ(stage1="no", signed="no"), tmp_path) == [("KV", "a")]
+    assert _left(old(odb_sha256=""), succ(odb_sha256=""), tmp_path) == [("KV", "a")]                             # no database to follow: no successor can be matched
+    assert _left(old(stage1="no", signed="no"), gone, tmp_path) == []                                            # never counted: nothing was lost
+    assert _left(old(stage1="no", signed="yes"), gone, tmp_path) == [("KV", "a")]                                # signed only still counts as counted
+    assert _left(old(stage1="yes", signed="no"), gone, tmp_path) == [("KV", "a")]
+    assert _left(old(), gone + [dict(die="KV", unit="a", stage1="no", signed="no", odb_sha256="")], tmp_path) == []   # the id is still in the plan
+    (tmp_path / "UNIT-LEFT-ACK.tsv").write_text("KV\ta\tCOORD ack\n")
+    assert _left(old(), gone, tmp_path) == []
+
+
+def test_a_blocked_run_publishes_nothing_records_no_baseline_and_main_exits_nonzero(tmp_path, monkeypatch, capsys):
+    """#156 review: a blocked run used to return rows (write() then recorded the ledger baseline) and main() printed the unpublished lower number and exited 0"""
+    seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    assert S.write([], cache, tmp_path, "t1")
+    lanes = tmp_path / "lanes"
+    keep = {n: (lanes / n).read_text() for n in ("STAGE1-TALLY.tsv", "PUBLISHED-COUNT.txt", "STAGE1-SUMMARY.txt")}
+    floor = lanes / hub_coord.FLOOR_FILE
+    base = floor.read_text() if floor.exists() else None
+    cache.write_text(json.dumps(_renamed(CACHE, "a", "a_renamed")))
+    assert S.write([], cache, tmp_path, "t2") == []                                                              # nothing published
+    assert {n: (lanes / n).read_text() for n in keep} == keep                                                    # no published file touched
+    assert (floor.read_text() if floor.exists() else None) == base                                              # no baseline recorded for a publish that did not happen
+    tiers = tmp_path / "tiers.tsv"
+    tiers.write_text("die\telement\n")
+    monkeypatch.setenv(hub_coord.NONHUB_ENV, "1")
+    assert S.main(["--tiers", str(tiers), "--coord", str(tmp_path), "--cache", str(cache)]) == 3                 # cron sees a failure
+    out = capsys.readouterr()
+    assert "nothing published" in out.err and "ROUTED" not in out.out                                           # and no unpublished number on stdout
+
+
+def test_unit_left_ack_is_a_publish_input():
+    assert "UNIT-LEFT-ACK.tsv" in S.PUBLISH_INPUTS

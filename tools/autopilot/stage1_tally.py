@@ -536,7 +536,7 @@ def _append(path, header, lines):
         f.write((header + "\n" if new else "") + "".join(x + "\n" for x in lines))
 
 
-PUBLISH_INPUTS = ("RECORD-PICK-LEGACY.tsv", "COUNT-DO-NOT-COUNT.tsv", "SIGNED-EXCLUDE.tsv", "DIE-BOUND.tsv", "DB-OUTLINE.tsv", "SLOT-OUTLINES.tsv",
+PUBLISH_INPUTS = ("RECORD-PICK-LEGACY.tsv", "COUNT-DO-NOT-COUNT.tsv", "SIGNED-EXCLUDE.tsv", "UNIT-LEFT-ACK.tsv", "DIE-BOUND.tsv", "DB-OUTLINE.tsv", "SLOT-OUTLINES.tsv",
                   "LEC-UNIT.tsv", "PCCLK-CHECK.tsv", "COLREPAIR-PROVEN.tsv", "DIE-OBLIGATION.tsv", "EXPORT-HOLD.tsv",   # R50-20: the strict-DRC total reads the marks and the export holds
                   "evidence/SIGNED-DRC-SWEEP2/results.tsv", "evidence/SIGNED-DRC-SWEEP2/results-s81-other-lane.tsv",
                   "evidence/S81-DRC-SWEEP-RESULTS.tsv", "evidence/S81-FAM-RECORD-DRC-RESULTS.tsv",
@@ -906,7 +906,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
         _append(lanes / "COUNT-CHANGES.tsv", "# time\tdie\tunit\tbefore\tafter\treason", left_plan_rows(lost, lanes, "%s run %s" % (stamp, run)))
         print("stage1_tally: NOT PUBLISHED, %d counted unit(s) left the plan (first: %s %s); restore the plan id or ack in UNIT-LEFT-ACK.tsv" % (
             len(lost), lost[0][0], lost[0][1]), file=sys.stderr)
-        return rows
+        return []                                      # a hard stop: no rows = write() records no ledger baseline and main() exits non-zero (#156 review)
     _append(lanes / "COUNT-CHANGES.tsv", "# time\tdie\tunit\tbefore\tafter\treason", change_rows(before, rows, lanes, "%s run %s" % (stamp, run), items))
     _append(lanes / "STAGE1-SERIES.tsv", "# time\tstage1 S81 HEAD QC KV\t\t\t\tsigned S81 HEAD QC KV\t\t\t\told-stack S81 HEAD QC KV",
             [series_line(rows, stamp)])
@@ -961,6 +961,9 @@ def main(argv=None):
     with open(a.tiers) as fh:
         items = list(csv.DictReader(fh, delimiter="\t", quoting=csv.QUOTE_NONE))
     rows = write(items, cache, coord)
+    if not rows:                                        # nothing published (counted unit left the plan, or inputs not committed): cron must see a failure, and no unpublished number is printed
+        print("stage1_tally: nothing published (see the messages above)", file=sys.stderr)
+        return 3
     print(summary_text(rows, time.strftime("%Y-%m-%d %H:%M")), end="")
     return 0
 
