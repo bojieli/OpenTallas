@@ -96,11 +96,65 @@ def load_element_alias(path=None):
 
 
 
+def _calendar_day(value):
+    from datetime import date
+    try:
+        return date.fromisoformat(value) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value) else None
+    except ValueError:
+        return None
+
+
+def verified_sources(coord):
+    """Optional, exact releases of private controls. The export reader applies withdrawals first.
+    A database lift alone never releases a held record from the count."""
+    import importlib.util
+    path = tools.parent / "die_plan/codex_lift.py"
+    if not path.is_file():
+        return {}
+    try:
+        spec = importlib.util.spec_from_file_location("counter_codex_lift", path)
+        reader = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(reader)
+        ledger = Path(coord) / "lanes" / reader.LIFT_NAME
+        raw = ledger.read_bytes()
+        rows = reader.read_lift_file(ledger)
+        if raw != ledger.read_bytes():
+            return {}
+        lines = raw.decode().splitlines()
+    except (OSError, UnicodeError):
+        return {}
+    by_hash = {}
+    for line in lines:
+        if line.strip():
+            by_hash.setdefault(line.split()[0].lower(), []).append(line)
+    out = {}
+    for db, row in (rows or {}).items():
+        ref = row["ref"]
+        if by_hash.get(db) != ["\t".join((db, row["unit"], ref))] or len(re.findall(r"WRITTEN\s+LIFT", ref, re.I)) != 1:
+            continue
+        if any(ref.count(k) != 1 for k in ("VERIFIED-RECORD=", "VERIFIED-SOURCE=", "VERIFIED-DIE=")):
+            continue
+        m = re.fullmatch(r"COORD (\d{4}-\d{2}-\d{2}) WRITTEN LIFT YES [^\t]*? VERIFIED-RECORD=([0-9a-f]{64}) "
+                         r"VERIFIED-SOURCE=([\w.-]+):(/[\w./-]+/signoff\.json) VERIFIED-DIE=([\w.-]+)", ref)
+        if not m or not row["unit"]:
+            continue
+        stamp, rid, host, so, die = m.groups()
+        day = _calendar_day(stamp)
+        if not day:
+            continue
+        if set(so.split("/")[1:]) & {"", ".", ".."}:
+            continue
+        out[die, row["unit"], rid, db] = (host, so), day
+    return out
+
+
 def dnc_held_units(coord, index_lines, ledger=None):
     """COORD ruling 11-29: the any-plan count honours lanes/COUNT-DO-NOT-COUNT.tsv HOLD rows, like the current-plan count.  -> the INDEX
     record ids that are held: a HOLD dir covers any copy of the record (signed-store aliases, the INDEX src, the export ledger entry).
     Nothing is deleted; a PENDING / CLEARED row holds nothing."""
     holds = []
+    controls = {}
+    releases = verified_sources(coord)
     sup = merged_drc_gate.superseded_holds(Path(coord) / "lanes" / merged_drc_gate.VERDICTS)
     try:
         for ln in (Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv").read_text().splitlines():
@@ -111,7 +165,12 @@ def dnc_held_units(coord, index_lines, ledger=None):
                 continue                    # COUNT-INTEG 12-05: a filled merged-DRC PASS ends a logic-empty evidence hold
             if not ln.startswith("#") and len(f) >= 2 and f[1].strip() == "HOLD" and ":" in f[0]:
                 h, _, d = f[0].strip().partition(":")
-                holds.append((h, d.rstrip("/") + "/"))
+                prefix = d.rstrip("/") + "/"
+                stamp = _calendar_day(f[3]) if len(f) == 4 else None
+                if d.startswith("/") and stamp and f[2].strip() in ("Codex private canary, never export", "private controls only"):
+                    controls.setdefault(h, []).append((prefix, stamp))
+                else:
+                    holds.append((h, prefix))
     except OSError:
         return set()
     by_host = {}
@@ -166,7 +225,16 @@ def dnc_held_units(coord, index_lines, ledger=None):
         m = re.search(r"(?:^|\s)([\w.-]+):(/\S+)", f[11] if len(f) > 11 else "")
         if m:
             places.append((m.group(1), m.group(2)))
-        if any(path.startswith(d) for h, path in places for d in by_host.get(h, ())):
+        # Require the INDEX source itself, and apply the exception only to the identical
+        # signed-store or ledger place. A different held alias still vetoes this record.
+        allowed, lifted = releases.get((f[0], f[1], rid, f[7]), (None, None))
+        if (not m or m.groups() != allowed or len(f) != 12
+                or not f[11].startswith("AUTO-EXPORT-1118 %s:%s " % m.groups())
+                or len(re.findall(r"(?:^|\s)[\w.-]+:/\S+", f[11])) != 1):
+            allowed = None
+        if (any(path.startswith(d) for h, path in places for d in by_host.get(h, ()))
+                or any(path.startswith(d) and ((h, path) != allowed or stamp > lifted)
+                       for h, path in places for d, stamp in controls.get(h, ()))):
             out.add(rid or "%s/%s" % (f[0], f[1]))      # a blank record id must never stand for every blank-id row
         if "%s/%s/" % (f[0], f[1]) in identity:      # COORD 11-29: a row with no host path is held by INDEX identity
             out.add(rid or "%s/%s" % (f[0], f[1]))

@@ -3437,15 +3437,47 @@ class Binder:
                                               plan_leaf_params=sorted({k for ps in plan_params.values() for k in ps}))
                     if os.environ.get("OT_BIND_PARAM_STRICT") == "1":
                         self.errors.append(f"PARAM_HOOK_PENDING {f.name}: hook parameters left at module defaults (pair image stale)")
-                    if not plan_params:
+                    # KV-HG-V3 12-16 (COORD option 2): the rules whose inputs do not include the failed step (KV ECTL RESPONSE_LAT /
+                    # QK_ISSUE_AGE from the landed krq / krs depths) apply on their own; before, every hg bound RTL kept
+                    # the as-built 80 / 91 while the lanes land at 26 / 37 and the hardened quarters refuse 80 / 91.
+                    pend_params, pend_record = {}, {}
+                    import latency_policy
+                    if latency_policy.is_pair_stale(msg):
+                        import param_pending_rules
+                        pend_params, pend_record = param_pending_rules.apply_pending(self)
+                        if pend_record:
+                            self.param_pending["applied_independent"] = pend_record
+                    pend_status = "PENDING: pair image stale"
+                    if pend_params:
+                        pend_status += " (pair-image-independent rules applied: %s)" % ",".join(
+                            sorted(k for k, v in pend_record.items() if "error" not in v))
+                    if not plan_params and not pend_params:
                         self.param_regen = dict(file=str(spec.get("file", "")), changed=[], derived=[],
-                                                record=dict(hook_failed=msg[:300], status="PENDING: pair image stale"))
+                                                record=dict(hook_failed=msg[:300], status=pend_status,
+                                                            independent=pend_record))
                         return
-                    r = dict(params={}, record=dict(hook_failed=msg[:300], status="PENDING: pair image stale"))
+                    r = dict(params=pend_params, record=dict(hook_failed=msg[:300], status=pend_status,
+                                                             independent=pend_record))
             finally:
                 sys.path[:] = saved_path
         else:
             spec = {}
+        if spec and getattr(self, "param_pending", None) is None:
+            # KV-HG-V3 12-17: the hook SUCCEEDED (e.g. the pair image was recompiled).  Nothing in the die hook chain is
+            # guaranteed to set the ECTL law, and a bound RTL left at 80 / 91 would fail the core-constant check on every
+            # hg type, so the law fills what the hook did not set (unconditional for qkd_ectl3_kiss_st cells) and a hook
+            # value that contradicts it is an error.
+            import param_pending_rules
+            gap_params, gap_record = param_pending_rules.apply_pending(self)
+            hp = {p: dict(ps) for p, ps in (r.get("params") or {}).items()}
+            for path, ps in gap_params.items():
+                for k, v in ps.items():
+                    cur = hp.get(path, {}).get(k)
+                    if cur is None:
+                        hp.setdefault(path, {})[k] = v
+                    elif str(cur) != str(v):
+                        self.errors.append(f"PARAM_REGEN {path}.{k}: die hook {cur} != the ECTL law {v}")
+            r = dict(r, params=hp, record=dict(r.get("record") or {}, law_rules=gap_record))
         if plan_params:
             # PLAN-LEAF-PARAMS: a plan-type leaf parameter and a die hook value for the same leaf parameter must agree
             hp = {p: dict(ps) for p, ps in (r.get("params") or {}).items()}
@@ -4282,6 +4314,16 @@ class Binder:
         import hard_core_param
         for _m in hard_core_param.check_bound_text(tn, f.read_text(), t.get("hard_cores")):
             self.errors.append(f"HARD_CORE_PARAM_WRAP {_m}")
+        # KV-HG-V3 12-16 (issue #129): a bound instance of a module with a g_param_mismatch guard must carry the values its
+        # hardened cores were built at; name it here, not as a missing-module yosys error late in gen_lint.  OT_CORE_CONST_CHECK=0 off.
+        if os.environ.get("OT_CORE_CONST_CHECK", "1") != "0" and getattr(self, "base", None):
+            import core_const_check
+            _found, _skip = core_const_check.check_for_bind(self.base, f.read_text(), f"type {tn} ")
+            for _m in _found:
+                self.errors.append(f"CORE_CONST_MISMATCH {_m}")
+            if _skip and not getattr(self, "_core_const_skip_noted", False):
+                self._core_const_skip_noted = True
+                print(f"bind: WARNING {_skip}", flush=True)
         # KV-98 11-12 (COORD): port_relays apply AFTER station materialization so a relay can name a native u_ist_* flop
         # (the kit_istations stations only exist in the file once materialize has run).
         port_relays = t.get("reset", {}).get("port_relays")
@@ -9424,6 +9466,13 @@ def _plan_expect(B, p, a):
     return None
 
 
+def _read_bind_seed(a):
+    try:
+        return json.loads((Path(a.out) / "provenance_bind.json").read_text())["provenance"]["plan"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
 def _prev_bind_plan(a):
     """REMAP-BASE-1122: the plan of OUT/provenance_bind.json (a seeded / re-used out dir), else None (plan_gate_pre then falls back to
     <plan dir>/bind_of_record/provenance_bind.json itself)"""
@@ -9435,10 +9484,19 @@ def _prev_bind_plan(a):
     except Exception:  # noqa: BLE001 - the checker resolves (and fails closed on) a broken chain itself
         pass
     try:
-        prev = json.loads((Path(a.out) / "provenance_bind.json").read_text())["provenance"]["plan"]
-        return prev if prev and Path(prev).is_file() else None
-    except (OSError, ValueError, KeyError, TypeError):
-        return None
+        prev = a._pre_bind_seed if hasattr(a, "_pre_bind_seed") else _read_bind_seed(a)
+        # A retry can seed itself. Let PRE resolve the configured base in that case.
+        if prev and Path(prev).is_file():
+            old, current = Path(prev), Path(a.plan)
+            if old.resolve() == current.resolve():
+                return None
+            # remap_base also rejects a copy at a different path as the plan itself.
+            if old.stat().st_size == current.stat().st_size and old.read_bytes() == current.read_bytes():
+                return None
+            return prev
+    except (OSError, ValueError, TypeError):
+        pass
+    return None
 
 
 def _landremap_prev(a, G):
@@ -9732,6 +9790,9 @@ def _plan_gate_pre_start(a):
     try:
         Path(a.out).mkdir(parents=True, exist_ok=True)
         log = Path(a.out) / "plan_gate_pre.log"
+        # The parent can replace provenance_bind.json before the child runs.
+        # Snapshot even an absent seed so a late reader cannot select this bind.
+        seed = _read_bind_seed(a)
         sys.stdout.flush()
         sys.stderr.flush()
         pid = os.fork()
@@ -9745,6 +9806,7 @@ def _plan_gate_pre_start(a):
             os.dup2(f.fileno(), 1)
             os.dup2(f.fileno(), 2)
             sys.stdout = sys.stderr = f                  # a wrapped stdout (pytest capture, a pipe wrapper) writes to the log too
+            a._pre_bind_seed = seed
             rc = _plan_gate_pre(a)
         except BaseException as e:                       # noqa: BLE001 -- any crash is a gate that could not judge
             try:

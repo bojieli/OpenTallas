@@ -195,13 +195,22 @@ def level(hours):
     return 0 if hours is None else 3 if hours <= STOP_HOURS else 2 if hours <= AUTO_HOURS else 1 if hours <= HORIZON_H else 0
 
 
+def save_history(history):
+    """Keep the previous sample intact even if the cron deadline interrupts a write."""
+    os.makedirs(os.path.dirname(HIST), exist_ok=True)
+    tmp = f"{HIST}.{os.getpid()}.tmp"
+    with open(tmp, "w") as f:
+        json.dump(history, f)
+    os.replace(tmp, HIST)
+
+
 def main(post=True, now=None, pusher=None, stopper=None, clearer=None, holder=None, writers=None):
     now = now or time.time()
     try:
         h = json.load(open(HIST))
     except (OSError, ValueError):
         h = {"pts": {}, "alerted": {}}
-    alerts = []
+    pending = []
     for host in HOSTS:
         for disk, free in sample(host).items():
             k = host + "|" + disk
@@ -213,15 +222,24 @@ def main(post=True, now=None, pusher=None, stopper=None, clearer=None, holder=No
                     (clearer or clear_lane_hold)(host)        # recovered (or never held): the lane hold ends
             lv = level(pr[0] if pr else None)
             prev = h.setdefault("level", {}).get(k, 0)
-            h["level"][k] = lv
-            if lv > prev:                                   # one alert per state change (entering or escalating), never a repeat
-                h["alerted"][k] = now
-                alerts.append("DISK-RATE %s %s: free %.0f GB, falling %.0f GB/h, floor 50 GB in %.1f h (state %d, was %d)" % (host, disk, free / 1e9, pr[1], pr[0], lv, prev)
-                              + (holder or holders_text)(host, disk) + (writers or writers_text)(host) + auto_retire(host, disk, pr[0])
-                              + ((stopper or hold_top_lane)(host) if pr[0] <= STOP_HOURS and disk.endswith("scratch2") else ""))
-    os.makedirs(os.path.dirname(HIST), exist_ok=True)
-    json.dump(h, open(HIST, "w"))
-    for a in alerts:
+            if lv > prev:
+                pending.append((k, host, disk, free, pr, lv, prev))
+            else:
+                h["level"][k] = lv
+
+    # The 300 s cron budget can expire during a single lane scan. Publish every
+    # host's rate and persist its samples before starting any alert-side work.
+    # Keep the previous level for unfinished alerts so they remain eligible.
+    save_history(h)
+    alerts = []
+    for k, host, disk, free, pr, lv, prev in pending:
+        a = ("DISK-RATE %s %s: free %.0f GB, falling %.0f GB/h, floor 50 GB in %.1f h (state %d, was %d)" % (host, disk, free / 1e9, pr[1], pr[0], lv, prev)
+             + (holder or holders_text)(host, disk) + (writers or writers_text)(host) + auto_retire(host, disk, pr[0])
+             + ((stopper or hold_top_lane)(host) if pr[0] <= STOP_HOURS and disk.endswith("scratch2") else ""))
+        h["level"][k] = lv
+        h["alerted"][k] = now
+        save_history(h)
+        alerts.append(a)
         print(a)
         if post:
             subprocess.run(["bash", os.path.expanduser("~/coord/bin/post.sh"), "FLEET-OPS-R", a + " (cron disk_rate.py; read-only)"], capture_output=True, timeout=120)

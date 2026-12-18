@@ -217,6 +217,29 @@ def test_check_setup_counts():
     assert c["unconstrained"] == 12 and c["unclocked"] == 1 and c["loops"] == 2
 
 
+def test_large_check_setup_keeps_warning_headers_and_exclusions():
+    # QC slw_su_l0: each verbose list by itself can exceed the 20,000-character path tail.
+    report = ("SO_PATH_BEGIN CHECK_SETUP\n"
+              "Warning: There are 2709 unclocked register/latch pins.\n"
+              + "".join(f"  reg_{i}/CLK\n" for i in range(2709))
+              + "Warning: There are 3885 unconstrained endpoints.\n"
+              + "".join(f"  out_{i}\n" for i in range(3885))
+              + "SO_PATH_END\nSO_PATH_BEGIN DRV\n" + "x" * 22000 + "\nSO_PATH_END\n")
+    parsed = signoff.parse_session(report)
+    counts = signoff.corner_result(parsed)["check_setup"]
+    assert counts["unclocked"] == 2709
+    assert counts["unconstrained"] == 3885
+    assert len(parsed["blocks"]["DRV"]) == 20000
+    # The declared port is at the beginning of the list. Count it only once.
+    counts = signoff.check_setup_counts(parsed["blocks"]["CHECK_SETUP"], ["out_0"], ["out_0", "out_1"])
+    assert counts["unconstrained"] == 3883
+    assert counts["ft_die_timed"] == counts["static_strap_endpoints"] == 1
+
+
+def test_check_setup_current_singular_unclocked_warning():
+    assert signoff.check_setup_counts("Warning: There is 1 unclocked register/latch pin.")["unclocked"] == 1
+
+
 def test_session_tcl_spef_vs_rcx_and_no_verdict_derate():
     t = signoff.session_tcl("ss", ["/ml0/m_ss.lib"], spef="/x/6_final.spef")
     assert "read_spef /base/6_final.spef" in t and "ot_lib_load SS /out/libraries.json" in t
@@ -648,3 +671,73 @@ def test_final_routed_signoff_requires_matching_odb_and_spef(tmp_path):
     other.mkdir()
     (other / spef.name).touch()
     assert not final_routed_inputs({"odb": str(odb), "spef": str(other / spef.name)})
+
+
+@pytest.mark.parametrize("corner", ["tt", "ff"])
+def test_session_rejects_missing_functional_liberty(tmp_path, corner):
+    """Exercise the generated Tcl against a minimal ODB and Liberty interface."""
+    import shutil
+    import subprocess
+
+    tclsh = shutil.which("tclsh")
+    if not tclsh:
+        pytest.skip("tclsh unavailable")
+    session = signoff.session_tcl(corner, [], spef=True)
+    start, stop = session.index("proc so_check_model"), session.index("so PG $so_pg_terms")
+    assert session.index("read_db /base/") < start < stop < session.index("read_spef")
+    mocks = r"""
+namespace eval ord {proc get_db_block {} {return block}}
+proc block {op} {return $::instances}
+proc get_lib_cells {quiet pattern} {
+    if {$quiet ne "-quiet"} {error "expected quiet query"}
+    incr ::queries($pattern)
+    if {$pattern eq "*/BUF_ASAP7_75t_R"} {return linked}
+    return {}
+}
+proc mock {name type pins op} {
+    switch $op {
+        getName {return $name}
+        getType {return $type}
+        getMTerms {return {}}
+        getMaster {return $name}
+        getITerms {return $pins}
+        default {error "unexpected $op"}
+    }
+}
+proc pin {name sig dir net op} {
+    switch $op {
+        getMTerm {return $name}
+        getSigType {return $sig}
+        getIoType {return $dir}
+        getNet {return $net}
+        default {error "unexpected $op"}
+    }
+}
+foreach {p sig dir net} {
+    a SIGNAL INPUT n1 y SIGNAL OUTPUT n2 ck CLOCK INPUT n3
+    vss GROUND INPUT g vdd POWER INPUT p open SIGNAL OUTPUT NULL
+} {interp alias {} $p {} pin $p $sig $dir $net}
+foreach {inst master type pins} {
+    good BUF_ASAP7_75t_R CORE {a y}
+    filler FILL_ASAP7_75t_L CORE_SPACER {vss vdd}
+    decap DECAP_ASAP7_75t_SL CORE {vss vdd}
+    spare BUF_ASAP7_75t_L CORE {a open vss vdd}
+    macro memory BLOCK {a y}
+    bad BUF_ASAP7_75t_L CORE {a y}
+    clock BUF_ASAP7_75t_SL CORE {ck y}
+} {
+    interp alias {} $inst {} mock $master $type $pins
+    interp alias {} $master {} mock $master $type {}
+}
+set instances {good good filler decap spare macro}
+"""
+    script = tmp_path / "guard.tcl"
+    for inst, vt in [("", None), ("bad", "L"), ("clock", "SL")]:
+        script.write_text(mocks + f"\nlappend instances {inst}\n" + session[start:stop]
+                          + '\nif {$queries(*/BUF_ASAP7_75t_R) != 1} {error "uncached"}\n')
+        proc = subprocess.run([tclsh, str(script)], capture_output=True, text=True)
+        if not inst:
+            assert proc.returncode == 0, proc.stderr
+        else:
+            assert proc.returncode != 0
+            assert f"OT_TIMING_LIBS {corner.upper()}: missing Liberty cell BUF_ASAP7_75t_{vt}" in proc.stderr

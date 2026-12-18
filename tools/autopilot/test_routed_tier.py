@@ -390,3 +390,148 @@ def test_the_scanner_version_here_is_the_scanners():
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "die_plan"))
     import odb_short_scan
     assert T.SCAN_SCANNER_VERSION == odb_short_scan.SCANNER_VERSION
+
+def _t15():
+    """the REAL ot_s81sl_leaf__t15 record the S81 leaf lane found counted while failing its own DRC rule (abbfece4c0df, db 82730a196782)"""
+    r = json.loads((Path(__file__).resolve().parent / "fixtures" / "t15_record_abbfece4.json").read_text())
+    row = {"die": "s81", "element": "ot_s81sl_leaf__t15", "record": "abbfece4c0df75c4c078ad4b16a42c456c46f03d61615ed8d4769d145eb0ba9c",
+           "sha256": r["inputs"]["odb_sha256"], "db": "/a/6_final.odb", "status": "ARCHIVED-BOTH"}
+    return r, row
+
+
+def test_real_t15_record_counts_at_routed_and_carries_the_record_drc_mark():
+    r, row = _t15()
+    x = T.classify_record(r, row)
+    assert (x["routed"], x["routed_drc"], x["tier"]) == (True, False, "ROUTED")                 # counting does not change
+    assert x["record_drc"] == "record DRC rule FAIL: 14 real DRC candidate(s) (class A 576, class B 0) of 691 markers (router 0)"
+
+
+def test_a_passing_rule_or_no_section_carries_no_record_drc_mark():
+    r, row = _t15()
+    r["checks"]["drc_truth"]["count_rule_ok"] = True
+    assert T.classify_record(r, row)["record_drc"] == ""
+    del r["checks"]["drc_truth"]
+    x = T.classify_record(r, row)
+    assert x["routed"] and x["record_drc"] == ""                                               # a record from before the classifier: unchanged
+    assert T.record_drc_mark(None) == "" and T.record_drc_mark({"checks": {"drc_truth": "x"}}) == ""
+
+
+LIVE_NOT_MEASURED = ("NOT MEASURED (absolute DRC count did not run: CalledProcessError: Command '['/usr/local/bin/ot-heavy', '--mem', '40', '--', 'docker', "
+                     "'run', '--rm', '--network', 'none', '--memory', '32g', '--user', '1000:1000', '-v', '/srv/opentallas-scratch2/claude/S81-LANE/bksel_) ")
+LIVE_PERMISSION = ("NOT MEASURED (absolute DRC count did not run: PermissionError: [Errno 13] Permission denied: '/srv/opentallas-scratch2/claude/kw43-wave-1109n/"
+                   "runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h10_r0_p4__t1__pv07945c1e_1210225447/gen/col_h10_r0_p4__t1__pv07945c1) ")
+
+
+def _dt(**kw):
+    return {"checks": {"drc_truth": dict({"count_rule_ok": False}, **kw)}}
+
+
+def test_a_rule_that_did_not_run_is_marked_not_measured_with_a_short_text():
+    """#178 review F3: 48 live rows (live strings below) were labelled FAIL with a docker command line as the fix text"""
+    for live, said in ((LIVE_NOT_MEASURED, "CalledProcessError"), (LIVE_PERMISSION, "PermissionError")):
+        x = T.record_drc_mark(_dt(count_rule=live, router_drc=0))
+        assert x == "record DRC NOT MEASURED: " + said and "docker" not in x and len(x) < 80
+    assert T.record_drc_mark(_dt(error="timeout")) == "record DRC NOT MEASURED: timeout"          # no count_rule at all
+    assert T.record_drc_mark(_dt()) == "record DRC NOT MEASURED: no count rule recorded"
+
+
+def test_router_violations_are_not_marked_twice():
+    """#178 review F3: 28 live rows carried 'router DRC N' as the count rule; the router_drc column already marks them"""
+    assert T.record_drc_mark(_dt(count_rule="router DRC 60", router_drc=60)) == ""
+    assert T.record_drc_mark(_dt(count_rule="19 real DRC candidate(s) (class A 1273, class B 2087)", report_markers=3566, router_drc=0)) == (
+        "record DRC rule FAIL: 19 real DRC candidate(s) (class A 1273, class B 2087) of 3566 markers (router 0)")
+
+
+def test_the_tiers_tsv_route_carries_the_record_drc_column(tmp_path):
+    """#178 review F5: `stage1_tally.py --tiers` reads this TSV; without the column the mark vanished on that route"""
+    assert "record_drc" in T.COLS
+    head, line = T.to_tsv([dict(record_drc="record DRC NOT MEASURED: PermissionError")]).splitlines()
+    assert head.split("\t").index("record_drc") == len(head.split("\t")) - 1 and line.split("\t")[-1] == "record DRC NOT MEASURED: PermissionError"
+
+
+def native_recheck(tmp_path):
+    source = "record:drc; final DB differs from the router DB (nets): check_drc added 0 markers, 0 open nets"
+    r = rec(source=source)
+    seed = dict(sha256="c" * 64, anchor="router receipt")
+    digest = dict(seed_digest="d" * 64, final_digest="e" * 64, equal=False, added_fillers=0)
+    r.update(verdict="SIGNED", schema="opentallas.signoff.v1")
+    r["checks"]["drc"].update(verdict="PASS", binding="RECHECKED added=0", odb_sha256=H, added=0,
+                              seed=seed.copy(), digest=digest.copy(), report_count=0, open_nets=0, antenna_measured=0)
+    r["checks"]["antenna"] = dict(verdict="NOT RUN", count=None, source=None)
+    r["checks"]["drc"]["added_markers"] = "/tmp/added_markers.rpt"
+    digest.update(opens=dict(checked=150, open=0, unresolved=0, first=[]), rejected=0)
+    stem = "route_binding." + H[:16]
+    log, rpt = b"native router log", b""
+    files = dict(log=stem + ".router.log", rpt=stem + ".drc.rpt", log_sha256=hashlib.sha256(log).hexdigest(),
+                 rpt_sha256=hashlib.sha256(rpt).hexdigest())
+    binding = dict(state="RECHECKED", rechecked_state="RECHECKED", schema="opentallas.route_binding.v1",
+                   odb_sha256=H, source=source, seed=seed, digest=digest, added=0, antenna=0, report_drc=0, drc=0,
+                   antenna_source="check_antennas on the final database", receipt=None, iter0=None, reason=None,
+                   report_source="record:drc",
+                   markers=dict(file="/tmp/added_markers.rpt", exempt_first=[], seed=3, final=2, exempt=0, added=[]), evidence=files)
+    r["route"] = dict(antenna_nets=None, antenna_source=None, drc=0, drc_source=source, binding=binding)
+    truth = dict(schema="opentallas.drc_truth.v1", odb_sha256=H, tool_sha256=R, geo_sha256=H,
+                 real_candidates=0, real_first=[], class_a=2, class_b=0, class_c=0, class_d=0, class_e=0,
+                 by_rule={"ARTIFACT-A Rule M3": 2}, report_markers=2)
+    root = tmp_path / "evidence/OPS-LANE/routed-rechecks" / R
+    root.mkdir(parents=True)
+    (root / files["log"]).write_bytes(log)
+    (root / files["rpt"]).write_bytes(rpt)
+    (root / "drc_truth.json").write_text(json.dumps(truth))
+    return r, T.read_recheck(tmp_path, ROW, {R: r})
+
+
+def test_native_recheck_is_optional_bound_and_preserves_other_gates(tmp_path):
+    r, evidence = native_recheck(tmp_path)
+    assert not c(r, clean=True)["routed"] and not c(r, recheck=evidence)["routed"]
+    assert flags(c(r, clean=True, recheck=evidence)) == (True, True, True, True)
+    assert T.read_recheck(tmp_path, ROW, {}) is None
+    assert T.read_recheck(tmp_path, dict(ROW, record="../bad"), {R: r}) is None
+    assert T.read_recheck(tmp_path, dict(ROW, sha256="b" * 64), {R: r}) is None
+    r["checks"]["drc_truth"] = dict(count_rule_ok=False, count_rule="other DRC defect")
+    result = c(r, clean=True, recheck=evidence)
+    assert not result["routed_drc"] and result["record_drc"]
+    r["checks"]["short_scan"]["shorts"] = 1
+    assert not c(r, clean=True, recheck=evidence)["routed"]
+
+
+@pytest.mark.parametrize("field,value", [
+    ("checks.short_scan.odb_sha256", None), ("checks.drc.source", "accidental 5_2_route.json"),
+    ("route.binding.markers.exempt_first", ["marker"]), ("checks.drc.added_markers", ["marker"]),
+    ("checks.antenna.count", 1), ("checks.antenna.verdict", "FAIL"), ("route.antenna_nets", 1),
+    ("route.binding.receipt", {"how":"OTHER"}), ("route.binding.iter0", 1),
+    ("route.binding.state", "UNBOUND"), ("route.binding.rechecked_state", "RECHECKED-ROUTER-ITER0"),
+    ("route.binding.odb_sha256", R), ("inputs.odb_sha256", R), ("checks.drc.odb_sha256", R),
+    ("route.binding.seed.sha256", H), ("route.binding.digest.opens.open", 1), ("route.binding.digest.opens.unresolved", 1),
+    ("route.drc", 1), ("route.binding.drc", None), ("route.binding.antenna", 1), ("route.binding.report_drc", 1),
+    ("route.binding.added", 1), ("checks.drc.added", False), ("checks.drc.count", 1), ("checks.drc.open_nets", 1),
+    ("checks.drc.verdict", "FAIL"), ("checks.drc.antenna_measured", 1), ("route.binding.evidence.log", "../escape"),
+    ("route.binding.evidence.rpt_sha256", H), ("route.binding.markers.exempt", 1), ("verdict", "NOT SIGNED")])
+def test_native_recheck_fails_closed(tmp_path, field, value):
+    r, evidence = native_recheck(tmp_path)
+    obj = r
+    *parts, key = field.split(".")
+    for part in parts:
+        obj = obj[part]
+    obj[key] = value
+    assert not c(r, clean=True, recheck=evidence)["routed"]
+
+
+def test_native_recheck_requires_intact_bytes_and_real_zero(tmp_path):
+    r, (log, rpt, raw) = native_recheck(tmp_path)
+    for ev in ((b"other", rpt, raw), (log, b"bad", raw), (log, rpt, b"")):
+        assert not c(r, clean=True, recheck=ev)["routed"]
+    for changes in (dict(by_rule={"REAL Short M3": 2}), dict(by_rule={"ARTIFACT-C Rule M3": 2}),
+                    dict(by_rule={"ARTIFACT-A": 2}), dict(real_candidates=1), dict(error="timeout"), dict(odb_sha256=R), dict(report_markers=1)):
+        bad = json.dumps(dict(json.loads(raw), **changes)).encode()
+        assert not c(r, clean=True, recheck=(log, rpt, bad))["routed"]
+
+
+def test_recheck_with_existing_native_router_source_preserved(tmp_path):
+    r, _ = native_recheck(tmp_path)
+    route, drc = r["route"], r["checks"]["drc"]
+    drc["source"] = drc["source"].replace("record:drc", "5_2_route.json")
+    route["drc_source"] = route["binding"]["source"] = drc["source"]
+    assert not c(r, clean=True)["routed"]
+    route["binding"]["report_source"] = "5_2_route.json"
+    assert c(r)["routed"]

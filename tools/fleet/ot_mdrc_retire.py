@@ -15,7 +15,9 @@ A job dir is a retirement CANDIDATE only when a POSITIVE, FRESH record says its 
     row (PASS or FAIL) of lanes/MERGED-DRC.tsv counts.  UNVERIFIABLE / ERROR rows do NOT: no verdict was reached, so the klayout
     scratch + merged.gds is what a post-mortem or re-run needs, and merged_drc_recorded.py never lists their sha).
   rec/<job>: the job's own *.odb file is hashed directly (sha256, cached by path+size+mtime+inode so a finished file is never re-hashed) and
-    must appear in exported_records.txt (the auto_export / AGIdock archive ledger ot_delete_guard.py already reads for the same reason).
+    must appear in exported_records.txt (the auto_export INDEX ledger: every AGIdock INDEX ODB sha, NOT proof that archive bytes exist -- an
+    RTX-FULL-AGI-META row is listed with no DB copy anywhere; ARCHIVED-BYTES 12-16).  A COUNTED database is still refused at delete time by
+    ot_delete_guard.counted_db_refusal, which releases only shas whose archive bytes were verified (archived_dbs.txt).
 record.json missing / unreadable / without a 64-hex odb_sha256, or no matching *.odb file, means KEEP: this tool never guesses an identity.
 A missing or stale durable-record list (merged_drc_recorded.txt / exported_records.txt, "# built <epoch>" header older than its max-age)
 means KEEP for every candidate it would have gated: fail closed, same convention as ot_delete_guard.load_exported/load_counted.

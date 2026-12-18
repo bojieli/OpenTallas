@@ -123,6 +123,31 @@ OT_OVF_TCL
   fi
 fi
 # OT_GRT_ABORT end
+# GRT-FLOW-FIX 12-17 (COORD: default routing is M1-M9, never M8): a global route whose first GRT-0021 layer is below the layer the kit asked for (config.mk + the make-line override) holds
+# detailed route before it starts (error, no DRT hours spent).  NO-LINE / UNREADABLE / a layer above the effective one are printed and continue.  Override: OT_ALLOW_LAYER_MISMATCH=<reason>
+# in the launch environment, or `ot_m12_hold.py grt-layer-accept KIT '<reason>'` (recorded in GRT_LAYER_ACCEPTED.json; a resume does not re-trip).  Sourced AFTER the abort gate (line 2 when
+# the abort gate holds line 1).
+if [ ! -f "$W/ot_m12_hold.py" ] && [ -f "$SD/detail_route.tcl" ]; then
+  echo "OT_GRT_LAYER_GATE NOT-RUN: ot_m12_hold.py is not in this kit (generated before the gate shipped): detailed route is not held on the router layer"
+fi
+if [ -f "$W/ot_m12_hold.py" ] && [ -f "$SD/detail_route.tcl" ] && ! grep -qF "OT_GRT_LAYER gate" "$SD/detail_route.tcl"; then
+  cat > "$W/grt_layer_gate.tcl" <<OT_LAYER_TCL
+proc ot_lg_notrun {why} {
+  puts "OT_GRT_LAYER_GATE NOT-RUN: \$why (the layer check did not run; detailed route continues)"
+  catch { set fh [open $W/grt_layer_gate_notrun.log a]; puts \$fh "[clock format [clock seconds]] \$why"; close \$fh }
+}
+if {[catch {exec python3 -I $W/ot_m12_hold.py grt-layer-gate $W} ot_lg_out ot_lg_opts]} {
+  puts \$ot_lg_out
+  if {[lindex [dict get \$ot_lg_opts -errorcode] 2] == 3} { error "OT_GRT_LAYER_HOLD global route layer below the kit's layer: detailed route refused" }
+  ot_lg_notrun "the gate command failed with a status other than 3"
+} else {
+  if {\$ot_lg_out ne ""} { puts \$ot_lg_out }
+  if {\$ot_lg_out ne "" && ![string match "OT_GRT_LAYER*" \$ot_lg_out]} { ot_lg_notrun "this kit's ot_m12_hold.py has no grt-layer-gate verb (old copy)" }
+}
+OT_LAYER_TCL
+  if head -n 1 "$SD/detail_route.tcl" | grep -qF "OT_GRT_ABORT gate"; then LGL=2; else LGL=1; fi
+  sed -i "${LGL}i source $W/grt_layer_gate.tcl ;# OT_GRT_LAYER gate" "$SD/detail_route.tcl"
+fi
 # CONG-MACROS-UNKNOWN 12-16: a kit with macro LEFs and no review/macros.tsv gets its macros from its placed ODB at the top of the GRT
 # stage (placement final, the GRT has not loaded its design yet): failfast_rules.py cong-macros -> run/results/.../ot_cong_macros.tsv.
 # The overflow judge reads that file and never starts OpenROAD itself; without it the class of an overflow stop is UNLOCATED
@@ -453,7 +478,7 @@ pre_clean() { local Rc; Rc=$(ls -d "$W"/run/results/asap7/*/base 2>/dev/null | h
 stall_clean() { local Rc; Rc=$(ls -d "$W"/run/results/asap7/*/base 2>/dev/null | head -1); [ -z "$Rc" ] || rm -f "$Rc/5_1_grt.stall_resume.odb" "$Rc/5_1_grt.stall_resume.shapes"; }
 watch_run "$@"; rc=$?
 if [ -n "$gstop" ]; then stall_clean; pre_clean; echo "OT_GRT_STOP $gstop: stage rc $rc -> 21 (no re-run)"; exit 21; fi
-[ "$rc" != 0 ] || { stall_clean; pre_clean; exit 0; }
+[ "$rc" != 0 ] || { stall_clean; pre_clean; if [ -f "$W/ot_m12_hold.py" ]; then LT=60; for lf in "$W"/run/results/asap7/*/base/6_final.odb; do [ -f "$lf" ] || continue; LS=$(stat -c %s "$lf" 2>/dev/null) && [ "$LS" -ge 0 ] 2>/dev/null && LT=$((60 + LS / 20000000)); done; [ "$LT" -le 1800 ] || LT=1800; ERRF=$(mktemp "$W/grt_layer_check.err.XXXXXX" 2>/dev/null) || ERRF=/dev/null; timeout "$LT" python3 -I "$W/ot_m12_hold.py" grt-layer "$W" 2>"$ERRF"; lrc=$?; [ "$lrc" = 0 ] || echo "OT_GRT_LAYER_CHECK NOT-RUN: the check ended with rc $lrc$([ "$lrc" = 124 ] && echo " (timeout after ${LT}s: 60 s plus 6_final.odb size at 20 MB/s, capped at 1800 s)") (stderr in $ERRF): the router layer was not compared, no record is written"; else echo "OT_GRT_LAYER_CHECK NOT-RUN: ot_m12_hold.py is not in this kit (generated before the check shipped): the router layer was not compared"; fi; exit 0; }   # GRT-FLOW-FIX 12-17: GRT-0021 vs the effective layer, a flag
 # OVERFLOW-STOP: the stage ended by itself (a Tcl gate, or GRT-0116) before the watch loop saw it: same class and record, never a re-run
 if [ -f "$FF" ]; then
   oline=""

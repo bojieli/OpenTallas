@@ -906,7 +906,13 @@ class TestArchiveDriver(Base):
                 "--compress", "zstd" if shutil.which("zstd") else "none", "--roots", self.root, "--tools-dir", tools,
                 "--remote-state", rstate, "--design-export-hook", "",   # the export gate has its own tests (test_ot_autoclean_dx.py)
                 f"--run-args=--roots {self.root} --docker '{self.docker}' --aliases {self.aliases} --min-protected 1 --wt-reaper '' --design-export off"]
-        env = dict(os.environ, OT_AUTOCLEAN_OFF_FILES=os.path.join(self.t, "OFF"))
+        # ARCHIVED-BYTES 12-16: the guard's counted-db rule runs in legacy mode too and reads ~/.local/state/ot-delete-guard; the run gets its own HOME
+        # with an empty counted list (no counted database here), never this host's live lists and alerts.log
+        ghome = os.path.join(self.t, "guardhome")
+        os.makedirs(os.path.join(ghome, ".local/state/ot-delete-guard"))
+        with open(os.path.join(ghome, ".local/state/ot-delete-guard/counted_dbs.txt"), "w") as f:
+            f.write("# built %d enabled 1\n" % time.time())
+        env = dict(os.environ, OT_AUTOCLEAN_OFF_FILES=os.path.join(self.t, "OFF"), HOME=ghome)
         r = subprocess.run([sys.executable, "-I", SCRIPT] + base, capture_output=True, text=True, env=env, timeout=600)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("WOULD-ARCHIVE hx:" + unit, r.stdout)

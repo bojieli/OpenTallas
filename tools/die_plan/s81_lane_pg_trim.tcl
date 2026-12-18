@@ -27,7 +27,7 @@ set blk [ord::get_db_block]; set u [$blk getDbUnitsPerMicron]
       foreach c $cuts { lassign $c sb nx1 ny1 nx2 ny2 zx1 zy1 zx2 zy2; lappend dead [list $zx1 $zy1 $zx2 $zy2] }
       foreach v $vias {
         set cx [expr {([$v xMin]+[$v xMax])/2}]; set cy [expr {([$v yMin]+[$v yMax])/2}]
-        set vl "[[$v getBlockVia] getName]"
+        # Only the center matters. Technology vias have no block-via handle.
         foreach z $dead {
           lassign $z zx1 zy1 zx2 zy2
           if {$cx >= $zx1 && $cx <= $zx2 && $cy >= $zy1 && $cy <= $zy2} { odb::dbSBox_destroy $v; incr nvia; break }

@@ -23,6 +23,18 @@ MARK = "# OT_PREHOOK_WRAPPER (SIGNOFF-INTEG A)"
 SNIPPET = """# OT_PREHOOK (SIGNOFF-INTEG A): at POST_DETAIL_ROUTE keep the router's database before any hook edits it; the sign-off compares with it
 if {![info exists ::ot_prehook_saved] && [info exists ::all_args] && [lsearch -exact $::all_args -output_drc] >= 0} {
   set ::ot_prehook_saved 1
+  # S81-LEAF-OVF 12-17: the pad keepouts (pad_keepout.tcl, obstructions with the property OT_PAD_KEEPOUT) are route-time scaffolding the
+  # kit removes before 5_2_route.odb is written; take them off before this save too, so seed and final carry the same blockages.
+  # Only marked obstructions are destroyed (no wire, via or other obstruction is touched); no marked obstruction -> no-op.
+  if {[info commands odb::dbIntProperty_find] ne "" && [catch {
+    set ot_pk_n 0
+    foreach ot_pk_o [[ord::get_db_block] getObstructions] {
+      if {[odb::dbIntProperty_find $ot_pk_o OT_PAD_KEEPOUT] ne "NULL"} { odb::dbObstruction_destroy $ot_pk_o; incr ot_pk_n }
+    }
+    if {$ot_pk_n} { puts "OT_PREHOOK pad keepouts (OT_PAD_KEEPOUT) removed before the save: $ot_pk_n" }
+  } ot_pk_error]} {
+    puts "OT_PREHOOK pad keepout removal failed, the save goes on: $ot_pk_error"
+  }
   if {[catch {
     write_db $::env(RESULTS_DIR)/5_2_route.prehook.odb
     puts "OT_PREHOOK_ODB sha1 [lindex [exec sha1sum $::env(RESULTS_DIR)/5_2_route.prehook.odb] 0] 5_2_route.prehook.odb"

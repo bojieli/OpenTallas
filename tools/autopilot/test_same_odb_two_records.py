@@ -123,3 +123,48 @@ def test_explorer_defect_field_follows_the_same_match(tmp_path):
     geo = lec.replace("C-LEC-PROVEN-DIFF]:", "C-ROUTE-DRC-REAL]: short (record 2c87809913ebd936 / ODB ee06d5df92cb)")
     got = m.defects(coord(tmp_path, geo), tsv, held, set())
     assert set(got) == {"s81/%s__ax_ee06d5df92" % EL, "s81/%s__ax_ee06d5df92__r7458e2d025" % EL}
+
+
+PRIVATE = "epyc8:/W/s1\tHOLD\tCodex private canary, never export \t2026-12-17\n"
+CONTROL = "epyc8:/W/s1/wing\tHOLD\tprivate controls only \t2026-12-17\n"
+LIFT = (f"{ODB}\t{EL}\tCOORD 2026-12-17 WRITTEN LIFT YES assigned receipt only. VERIFIED-RECORD={NEW} "
+        f"VERIFIED-SOURCE=epyc8:{NEW_SO} VERIFIED-DIE=s81\n")
+
+
+def test_only_exact_private_receipt_released(tmp_path):
+    c = coord(tmp_path, PRIVATE + CONTROL)
+    lifts = c / "lanes/CODEX-DNC-LIFT.tsv"
+    led = ledger(tmp_path, ("new", "old"))
+
+    def held(row=ROW_NEW):
+        return C.dnc_held_units(c, [ROW_OLD, row], ledger=led)
+
+    assert held() == {OLD, NEW}
+    lifts.write_text(LIFT)
+    assert held() == {OLD}
+    for row in (ROW_NEW + " epyc8:" + OLD_SO, ROW_NEW.replace(EL, "another"), ROW_NEW.replace("s81", "other"), ROW_NEW.replace(ODB, "a" * 64),
+                ROW_NEW.replace(NEW_SO, OLD_SO), ROW_NEW.replace("epyc8", "epyc10")):
+        assert held(row) == {OLD, NEW}
+    for bad in (LIFT.replace("assigned", "WRITTEN LIFT NO"), LIFT.rstrip() + "\tVERIFIED-RECORD=" + OLD + "\n",
+                LIFT + LIFT.replace(NEW, OLD), LIFT.replace("12-17", "12-16"), LIFT.replace("12-17", "13-20"),
+                LIFT.replace(NEW, NEW[:12]), LIFT.replace(ODB, ODB[:12]), LIFT.replace("YES", "NO"),
+                LIFT.replace(NEW, OLD), LIFT.replace(NEW_SO, OLD_SO), LIFT.replace("epyc8", "epyc10"),
+                LIFT + ODB[:12] + "\tname\tWITHDRAWN\n", LIFT.replace("COORD", "UNVERIFIED"),
+                LIFT.replace("assigned", "VERIFIED-RECORD=" + OLD)):
+        lifts.write_text(bad)
+        assert held() == {OLD, NEW}
+    lifts.write_text(LIFT)
+    for extra in (PRIVATE.replace("12-17", "12-18"), CONTROL.replace("12-17", "02-31"),
+                  PRIVATE.replace("private", "KNOWN-DEFECT private"), CONTROL.replace("only", "only defect"),
+                  "INDEX:s81/" + EL + "/\tHOLD\tprivate controls only\t2026-12-17\n"):
+        coord(tmp_path, PRIVATE + CONTROL + extra)
+        assert held() == {OLD, NEW}
+    coord(tmp_path, PRIVATE + CONTROL)
+    doc = json.loads(led.read_text())
+    unit = next(u for u in doc["units"].values() if u["record"] == NEW)
+    unit["signoff"] = OLD_SO
+    led.write_text(json.dumps(doc))
+    assert held() == {OLD, NEW}
+    unit.update(signoff=NEW_SO, known_defect=True)
+    led.write_text(json.dumps(doc))
+    assert held() == {OLD, NEW}

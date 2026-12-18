@@ -434,7 +434,7 @@ def test_scan_defers_paused_containers_before_side_effects(monkeypatch, tmp_path
     import json
 
     containers = [
-        dict(Id="by-docker", Name="/dpkit-paused-123", State=dict(Pid=123, Paused=True, StartedAt="2001-09-09T00:00:00"),
+        dict(Id="by-docker", HostConfig=dict(Memory=48 << 30), Name="/dpkit-paused-123", State=dict(Pid=123, Paused=True, StartedAt="2001-09-09T00:00:00"),
              Config=dict(Cmd=[], Image="asap7")),
         dict(Id="by-kernel", Name="/dpkit-frozen-124", State=dict(Pid=124, Paused=False, StartedAt="2001-09-09T00:00:00"),
              Config=dict(Cmd=[], Image="asap7")),
@@ -468,6 +468,7 @@ def test_scan_defers_paused_containers_before_side_effects(monkeypatch, tmp_path
         monkeypatch.setattr(nw, name, assert_paused)
     rows, actions = nw.scan(now=NOW, act=True, probe_s=0)
     assert not actions
+    assert rows[0]["limit_gb"] == 48 and rows[0]["gb"] == 0
     assert "Docker" in rows[0]["why"]
     assert "cgroup" in rows[1]["why"]
     assert "ot-fairshare" in rows[2]["why"]

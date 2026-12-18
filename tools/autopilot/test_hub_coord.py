@@ -47,6 +47,7 @@ def _hub(tmp_path, name=hub_coord.HUB_NAME):
 def _fill(lanes, rows=3, skip=()):
     for n in hub_coord.REQUIRED_LEDGERS:
         if n not in skip:
+            (lanes / n).parent.mkdir(parents=True, exist_ok=True)
             (lanes / n).write_text("".join("r%d\n" % i for i in range(rows)))
 
 

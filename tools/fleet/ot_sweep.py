@@ -3,17 +3,22 @@
 No selector, age, keep, lease, listing or signed rule.  This sweep deletes every entry one level below each lane dir of the scratch claude roots
 (and the lane dir itself once empty) unless ot_delete_guard.refuse (running-only) says a live process / container uses it.
 Infrastructure dirs (the runtime snapshots the units run from, hub coordination, job spool, archive spool) are not job folders and are skipped.
+DISK-EPYC10 12-16 (COORD): every applied delete writes a per-file delete manifest first (manifest(), named in the log line), and the kit of an ot-run
+unit that died less than OT_SWEEP_DEAD_UNIT_HOLD_S (4 h) ago is refused so its logs can still be read (dead_units()).
 OPS-LANE 12-14 (COORD B1), until now only in the ~/tools-patched/fleet-sweepguard-1214 fork every host's ot-sweep.service drop-in points at: a live
 EXPLICIT .ot-keep-until at or up to 4 levels below an entry (no free-disk floor, marker_below) and a lane post under 24 h old (hub only) also refuse.
 Dry unless --apply.  usage: ot_sweep.py [--roots R1,R2] [--max-seconds N] [--log F] [--apply]"""
 import argparse, glob, json, os, shutil, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import delete_manifest as MF
 import ot_delete_guard as G
+import ot_status as ST
 import ot_marker as M                    # MARKER-READ-1216: the one safe marker read (FIFO, byte, non-directory and message rules)
 import pre_delete_export as PX
 
 LANE_KEEP_MAX_S = 7 * 86400
+DEAD_UNIT_HOLD_S = 4 * 3600      # DISK-EPYC10 12-16 (COORD): a dead ot-run unit's kit stays readable for hours, not ~15 min (OT_SWEEP_DEAD_UNIT_HOLD_S)
 INFRA = {"rt", "rt-data", "hub-coord", "autopilot", "ot-jobs", "ot-job-failed-logs", "_ot_autoclean_ctl", "signed-keep", "fleet-ops-r", ".push-tmp", "lost+found"}
 
 
@@ -28,6 +33,72 @@ def rm(t):
         shutil.rmtree(t)
     else:
         os.unlink(t)
+
+
+def manifest(t):
+    """DISK-EPYC10 12-16 (COORD): the 12:12:28 pass on epyc10 deleted KV-OVF-hg/v3T4 (the kv3_hg_v3 T4 arm kit, its container gone minutes earlier) and the
+    only trace left was this tool's bare path line in log.jsonl -- no file list, no sizes, no shas -- so the lane's post-mortem had nothing to read.
+    Every APPLIED delete now writes the same per-file record ot-delete writes (tools/fleet/delete_manifest.py, FLOW-OPS-0900): same module, same
+    OT_DELETE_MANIFEST_SHA_MAX_MB bound, tool name "ot-sweep".  A record only, never a stop: a failure is printed and the delete goes on."""
+    try:
+        return MF.write(t, "ot-sweep")
+    except Exception as e:               # noqa: BLE001 - a record, never a stop
+        print("ot-sweep: manifest not written for %s: %s" % (t, e), file=sys.stderr)
+        return None
+
+
+def dead_units(now=None, hold_s=None, sdir=None):
+    """DISK-EPYC10 12-16 (COORD: "a dead unit's kit must stay readable for a few hours, not 15 minutes"): -> [(path, unit, ended)] of the /srv paths
+    of THIS host's ot-run units whose status record (ot_status: $OT_STATUS_DIR/otrun-<host>-<client pid>.json) was last written less than the hold ago.
+    Signal: the record is the only host-local trace that maps a DEAD unit to a path (/var/tmp/ot-heavy/completions/<unit> knows the unit ended but not
+    where it ran, and the scope, its cwd and the container are gone the moment it dies).  The paths are the ones the record's command line and log name
+    (ot_delete_guard.SRV), exactly what the guard reads from a RUNNING client's command line (live_export), so a dir no job was ever pointed at is never
+    held.  The record is rewritten when the unit ends, so its mtime is when the unit last changed state: the hold runs from the unit's death, not from
+    the kit's own mtime (an unrelated write must not extend it, and a live unit is the liveness checks' business, not this one's).
+    OT_SWEEP_DEAD_UNIT_HOLD_S overrides (0 = off)."""
+    hold = DEAD_UNIT_HOLD_S if hold_s is None else hold_s
+    try:
+        hold = float(os.environ.get("OT_SWEEP_DEAD_UNIT_HOLD_S", hold))
+    except ValueError:
+        pass
+    if hold <= 0:
+        return []
+    now = time.time() if now is None else now
+    out = []
+    try:
+        it = os.scandir(sdir or ST.status_dir())
+    except OSError:
+        return out                       # no records on this host (a host whose lanes submit from elsewhere): nothing to hold
+    with it:
+        for e in it:
+            if not (e.name.startswith("otrun-") and e.name.endswith(".json")):
+                continue
+            try:
+                mtime = e.stat().st_mtime
+                if now - mtime >= hold:
+                    continue
+                with open(e.path) as f:
+                    r = json.load(f)
+            except (OSError, ValueError):
+                continue
+            if r.get("kind") != "run":
+                continue
+            ended = r.get("t_end") or r.get("t_start") or int(mtime)
+            for m in G.SRV.finditer("%s\n%s" % (r.get("cmd") or "", r.get("log") or "")):
+                out.append((G.canon(m.group(0).rstrip("/")), r.get("unit") or e.name, ended))
+    return out
+
+
+def dead_unit_refusal(cp, units, now=None):
+    """-> reason when cp IS, or HOLDS, the dir of a recently ended ot-run unit (dead_units).  Only a path AT or BELOW cp counts: a client that named the
+    LANE dir (MERGED-DRC passes `--dir <lane dir>` on every job) must not hold every entry of that lane for hours (DISK-RECLAIM-R2 12-15)."""
+    t = G.canon(cp.rstrip("/"))
+    now = time.time() if now is None else now
+    for p, unit, ended in units:
+        if p == t or p.startswith(t + "/"):
+            return "dead ot-run unit kit: %s last changed state %d min ago and names %s (a dead unit's kit keeps its logs; DISK-EPYC10 12-16)" % (
+                unit, (now - ended) / 60, p)
+    return None
 
 
 def small_tree(t, limit_mb=None):
@@ -52,8 +123,8 @@ def small_tree(t, limit_mb=None):
 def _cls(why):
     """refusal reason -> short class for the per-pass histogram"""
     w = why or ""
-    for k, pat in (("local-live", "running process or container uses"), ("fleet-live", "another host"), ("fleet-list-stale", "fleet live list"),
-                   ("docker-no-answer", "docker did not answer"), ("recent-write", "written in the last"), ("scan-unfinished", "recent-write scan"), ("scan-unfinished", "keep-marker scan"),
+    for k, pat in (("kit-scope", "kit-scope:"), ("local-live", "running process or container uses"), ("fleet-live", "another host"), ("fleet-list-stale", "fleet live list"),
+                   ("docker-no-answer", "docker did not answer"), ("recent-write", "written in the last"), ("recent-write", "copied, restored or relinked"), ("scan-unfinished", "recent-write scan"), ("scan-unfinished", "keep-marker scan"),
                    ("sealed", "sealed"), ("keep", "keep marker"), ("spool", "spool"), ("symlink", "symlink"), ("shallow", "too shallow")):
         if pat in w:
             return k
@@ -126,6 +197,12 @@ def marker_below(cp, now, depth=4, cap_s=None, stats=None):
     return None
 
 
+def lane_post_guard_active():
+    """FLEET-FIX 12-17: lane_post_recent reads ~/coord/lanes/posts, which exists on the HUB only; on a build host the 24 h lane-post protection is a no-op
+    (the 12-17 05:08Z epyc7 deletion of SIGN-QC-HEAD-R2/handoff_stage2_freeze was protected by it on the hub and by nothing on epyc7).  run() says so loudly."""
+    return os.path.isdir(os.path.expanduser("~/coord/lanes/posts"))
+
+
 def lane_post_recent(lane, hours=24):
     """hub only (the posts dir exists): a lane with a post written in the last `hours` is not swept"""
     pp = os.path.expanduser("~/coord/lanes/posts/%s.md" % lane)
@@ -152,6 +229,14 @@ def run(a):
     why_n = {}                           # refusal reasons of this pass by class (over-protection and "cannot tell" passes must be visible)
     scan = {"dirs": 0, "markers": 0, "max_dirs": 0}      # R-90 12-16: how much work the marker walk cost this pass, and the worst single entry
     free0 = {r: free_gb(r) for r in roots}
+    post_guard = lane_post_guard_active()
+    if not post_guard:
+        print("OT-SWEEP WARNING: the lane-post protection (a lane with a hub post < 24 h is not swept) is INACTIVE on this host (no ~/coord/lanes/posts): "
+              "only .ot-keep-until leases, live processes and the recent-write rule (mtime 15 min; copied data 180 min) protect a lane's data here", file=sys.stderr, flush=True)
+    recent_mode = G.recent_guard_mode()
+    if recent_mode != "mtime+ctime":
+        print("OT-SWEEP WARNING: the recent-write guard runs MTIME-ONLY (OT_GUARD_RECENT_CTIME=0): data copied or restored with its original mtimes "
+              "(cp -p, rsync -a, tar x, hard links) reads as idle and can be deleted at the next pass", file=sys.stderr, flush=True)
     for r in roots:
         for lane in sorted(os.listdir(r)):
             lp = os.path.join(r, lane)
@@ -168,6 +253,7 @@ def run(a):
             if lane_post_recent(lane):
                 why_n["lane post < 24 h"] = why_n.get("lane post < 24 h", 0) + 1
                 continue
+            units = dead_units()             # re-read per lane: a unit that dies during a 3000 s pass still holds its kit in this pass
             for c in sorted(os.listdir(lp)):
                 if time.time() - t0 > a.max_seconds:
                     break
@@ -195,6 +281,11 @@ def run(a):
                     tot["refused"] += 1
                     why_n[_cls(why)] = why_n.get(_cls(why), 0) + 1
                     continue
+                dead = dead_unit_refusal(cp, units)      # checked before the size walk: it is O(units) and tells the truer reason
+                if dead:
+                    tot["refused"] += 1
+                    why_n["dead ot-run unit"] = why_n.get("dead ot-run unit", 0) + 1
+                    continue
                 if small_tree(cp):
                     tot["refused"] += 1
                     why_n["small"] = why_n.get("small", 0) + 1
@@ -205,17 +296,18 @@ def run(a):
                         log.write(json.dumps({"t": int(time.time()), "path": cp, "dry": True}) + "\n")
                     continue
                 PX.record(cp)            # <= 60 s, never blocks the delete
-                now = G.live_usage_refusal(cp, fresh=True)      # DELETE-SAFETY: the first look can be 20 s (cache) + 60 s (record) old by now
+                mf = manifest(cp)        # per-file record of the tree before it goes (DISK-EPYC10 12-16); never blocks the delete
+                now = G.live_usage_refusal(cp, fresh=True)      # DELETE-SAFETY: the first look can be 20 s (cache) + 60 s (record) + the manifest walk old by now
                 if now:
                     tot["refused"] += 1
                     why_n[_cls(now)] = why_n.get(_cls(now), 0) + 1
                     continue
-                G.log_liveness(G.liveness_row(cp, "ot-sweep", "delete"))       # fsynced BEFORE the delete: a killed pass still says what it removed
+                G.log_liveness(G.liveness_row(cp, "ot-sweep", "delete", manifest=mf))   # fsynced BEFORE the delete: a killed pass still says what it removed
                 try:
                     rm(cp)
                     tot["deleted"] += 1
                     if log:
-                        log.write(json.dumps({"t": int(time.time()), "path": cp}) + "\n"); log.flush()
+                        log.write(json.dumps({"t": int(time.time()), "path": cp, "manifest": mf}) + "\n"); log.flush()
                 except OSError as e:
                     tot["failed"] += 1
                     G.log_liveness(G.liveness_row(cp, "ot-sweep", "delete-failed", str(e)))
@@ -228,7 +320,8 @@ def run(a):
                 pass
     freed = round(sum(free_gb(r) - free0[r] for r in {os.path.realpath(x): x for x in roots}.values()), 1)
     s = {"t": int(time.time()), "summary": True, "applied": bool(a.apply), "freed_gb": freed, **tot, "seconds": int(time.time() - t0), "refused_why": why_n,
-         "marker_scan": scan}
+         "marker_scan": scan, "lane_post_guard": "active" if post_guard else "INACTIVE (no ~/coord/lanes/posts on this host)",
+         "recent_guard": recent_mode}
     if a.apply:
         G.log_liveness({"t": s["t"], "host": G.self_alias(), "tool": "ot-sweep", "summary": True, **tot, "refused_why": why_n, "marker_scan": scan, "seconds": s["seconds"]},
                        path=os.environ.get("OT_LIVENESS_LOG") or (G.LIVENESS_LOG if any(r.startswith("/srv/") for r in roots) else None) or os.devnull)

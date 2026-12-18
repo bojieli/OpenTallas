@@ -151,6 +151,7 @@ sigtimedwait, so the message names the SENDER (pid + command line), and one line
 """
 import base64, concurrent.futures as cf, json, os, re, shlex, signal, socket, subprocess, sys, threading, time
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import ot_job_class as _JC      # FLEET-FIX 12-17: the plan / die class definition shared with ot-heavy-reconcile (what ot-run predicts is what ot-heavy does)
 try:
     import ot_status as _OTS       # WAITER-STD-1600: exit-status file per client + DONE/DIED post; a host without it just runs unrecorded
 except ImportError:
@@ -1336,7 +1337,7 @@ def host_load_cap(r):
 
 SHORT_MAX_GB, SHORT_MAX_THREADS = 10, 2                                     # = ot-heavy short pool (bypasses the cap)
 SPILL_MAX_DIE_GB = int(os.environ.get("OT_RUN_SPILL_MAX_DIE_GB", "400"))   # v10: die lanes spill too (incremental copy)
-DIE_RE = re.compile(r"(?i)(die[_-]?(sta|gen\d*|grt\d*|chain|trial|place|bind)|(sta|gen\d*|grt\d*)[_-]die\b|mu-die|die[_-]case|kvs14r-|dv2f\d)")  # COORD 10-19: MU die cases (mu-die-*, die-case, kvs14r-*, dv2f*) are die jobs (FLEET-DISK gap)
+DIE_RE = re.compile(r"(?i)(die[_-]?(sta|gen\d*|grt\d*|chain(?!_[a-z0-9_]*\.sh\b)|trial|place|bind)|(sta|gen\d*|grt\d*)[_-]die\b|mu-die|die[_-]case|kvs14r-|dv2f\d)")  # COORD 10-19: MU die cases (mu-die-*, die-case, kvs14r-*, dv2f*) are die jobs (FLEET-DISK gap)
 
 
 CONF_NAMES = ("HOSTS", "HOST_ROLE", "HOST_MAX_DIE", "NO_AVX512", "HOST_RESERVE")
@@ -1672,9 +1673,7 @@ def gate_workdir(cmd, d):
 # DIECLASS_1125 (COORD 11-25 Fable (45): 24 die-level jobs ran without --die / --priority): the same command patterns as ot-heavy-reconcile's
 # DIE_LEVEL_RE (PRE / gate checks, bind phases, die-plan bind / check, plan census, compose, gate_*.sh, bind*.sh), on the command only; a per-kit
 # `bind.py kit-rtl` is not die class.
-DIE_LEVEL_RE = re.compile(r"(?i)(plan_gate_pre\.py|bind_phases|die_plan/bind\.py\s+(?!kit-rtl\b)[a-z]|die_plan/check\.py|plan_census|"
-                          r"(?:^|[/\s])[A-Za-z0-9_]*compose[A-Za-z0-9_]*\.(?:py|sh)\b|(?:^|[/\s])(?:run_)?gate_[A-Za-z0-9_]*\.sh\b|(?:^|[/\s])run_[A-Za-z0-9_]*_gate\.sh\b|"
-                          r"(?:^|[/\s])bind[A-Za-z0-9_]*\.sh\b)")
+DIE_LEVEL_RE = _JC.DIE_LEVEL_RE
 
 
 def pipe_lint(cmd, d=None):
@@ -1714,7 +1713,7 @@ def die_like(cmd, d):
     text = " ".join(cmd)
     if DIE_LEVEL_RE.search(text) and not re.search(r"\bkit-rtl\b", text):
         return True
-    return bool(DIE_RE.search(text + " " + (d or "")))
+    return bool(DIE_RE.search(_JC.legacy_die_text(text + " " + (d or ""))))
 
 
 def ratio(r, threads):
@@ -1909,18 +1908,20 @@ def plan_job_rt_floor(kind, words, exempt="", real=None, rt_root=None, cfg=None)
     return r["verdict"], r.get("why", "")
 
 
+PLAN_TEXT = [""]     # FLEET-FIX 12-17: the command line + cwd of this job, set in main() before placement
+
+
 def plan_job():
-    """PLANBYPASS_1114 (OWNER 11-14 19:40): ot-run --priority plan"""
-    return "OT_HEAVY_PRIO=plan" in os.environ.get("OT_RUN_PRIO_ENV", "")
+    """PLANBYPASS_1114 (OWNER 11-14 19:40): ot-run --priority plan.  FLEET-FIX 12-17: also a command that ot-heavy-reconcile classes as plan by its command line / cwd
+    (ot_job_class.PLAN_DEFAULT_RE: the die-level plan classes only), so ot-run no longer says "will queue" for a job ot-heavy admits 1 s later (epyc7 06:22)"""
+    return "OT_HEAVY_PRIO=plan" in os.environ.get("OT_RUN_PRIO_ENV", "") or _JC.plan_default(PLAN_TEXT[0])
 
 
 # DIECLASS_1125 (COORD 11-25 00:3x): die-class jobs (--die / --priority die|plan / --plan-job, or a die-level command: the ot-heavy-reconcile DIE_LEVEL_RE
 # set) go to the first of OT_RUN_DIE_PREFER (default epyc13, epyc10, epyc9: the live big hosts; terminated hosts in the variable are dropped) that qualifies (has --dir / inputs / disk);
 # ot-heavy admits die class at once there.  None qualifies -> the normal choice.  OT_RUN_DIE_PREFER= (empty) turns it off.
 DIE_PREFER = drop_terminated([h.strip() for h in os.environ.get("OT_RUN_DIE_PREFER", "epyc14,epyc13,epyc10,epyc9,intel3").split(",") if h.strip()], "OT_RUN_DIE_PREFER")
-DIE_LEVEL_RE = re.compile(r"(?i)(plan_gate_pre\.py|bind_phases|die_plan/bind\.py\s+(?!kit-rtl\b)[a-z]|die_plan/check\.py|plan_census|"
-                          r"(?:^|[/\s])[A-Za-z0-9_]*compose[A-Za-z0-9_]*\.(?:py|sh)\b|(?:^|[/\s])(?:run_)?gate_[A-Za-z0-9_]*\.sh\b|(?:^|[/\s])run_[A-Za-z0-9_]*_gate\.sh\b|"
-                          r"(?:^|[/\s])bind[A-Za-z0-9_]*\.sh\b)")
+DIE_LEVEL_RE = _JC.DIE_LEVEL_RE
 PREFER_DIE = [False]
 
 
@@ -3982,12 +3983,22 @@ def main():
     _ew = emit_mem_refusal(os.environ.get("OT_RUN_PLAN_JOB", ""), a[1:], mem)
     if _ew:
         not_run(_ew)
-    try:     # OWNER 12-08 (ASAP7+4): a block build with MAX_ROUTING_LAYER M12 or above is not admitted
+    try:     # OWNER 12-08 (ASAP7+4): a block build with MAX_ROUTING_LAYER M12 or above is not admitted; LAYER-DEFAULT 12-17: nor a routing build below M9
         import ot_m12_hold as _M12
         _mw = _M12.refusal(d, cmd, [h for h in hosts if hosts is not HOSTS],
-                                          die=os.environ.get("OT_RUN_PRIO_ENV", "").startswith(("OT_HEAVY_PRIO=die", "OT_HEAVY_PRIO=plan")))
-    except Exception:
-        _mw = ""
+                                          die=os.environ.get("OT_RUN_PRIO_ENV", "").startswith(("OT_HEAVY_PRIO=die", "OT_HEAVY_PRIO=plan")),
+                                          low_hosts=[h for h in hosts if h != "localhost"])
+    except Exception as _he:
+        # LAYER-DEFAULT 12-17 (fail loud): a hold that cannot run is never a silent admit.  A command that names a runner or a route step is REFUSED; anything
+        # else is admitted with a loud HOLD-ERROR line on stderr (and in the job log).
+        _joined = " ".join(map(str, cmd))
+        if _re.search(r"run_kit\w*\.sh|stage1_(?:fast|resume)|run_route", _joined):
+            _mw = "HELD (LAYER-DEFAULT 12-17: HOLD-ERROR): the admission hold raised %s: %s; a routing build is refused rather than admitted unjudged" % (type(_he).__name__, _he)
+        else:
+            _mw = ""
+            print("ot-run: HOLD-ERROR the layer admission hold raised %s: %s (not a runner / route command: admitted)" % (type(_he).__name__, _he), file=sys.stderr)
+    for _dl in (list(getattr(sys.modules.get("ot_m12_hold"), "LAST_DECISIONS", [])) if sys.modules.get("ot_m12_hold") else []):
+        print("ot-run: " + _dl, file=sys.stderr)      # GRT-FLOW-FIX 12-16: config value, make-line override, effective ceiling and source of a kit whose runner overrides it
     if _mw:
         not_run(_mw)
     try:     # P-LAUNCH-SETUP-FAIL (COORD 2.12): a literal $PWD / ${...} in --dir or a path argument, and the repeat guard
@@ -4189,6 +4200,7 @@ def main():
         return _hk
     hosts = _img_keep(hosts, True)
     die = "OT_HEAVY_PRIO=die" in os.environ.get("OT_RUN_PRIO_ENV", "")
+    PLAN_TEXT[0] = " ".join(map(str, cmd or ())) + " " + str(d or os.getcwd())      # FLEET-FIX 12-17: same text ot-heavy-reconcile's plan_like reads
     PREFER_DIE[0] = die or plan_job() or die_level_cmd(cmd)      # DIECLASS_1125: placement preference only (disk floor unchanged)
     disk_explicit = disk is not None
     disk = disk if disk is not None else die_disk_ask(cmd, PREFER_DIE[0], die)     # DIEDISK_KIND_1125: kind ask; explicit --disk wins

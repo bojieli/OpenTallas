@@ -24,6 +24,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import plan_prov as PROV  # noqa: E402
+
 
 def stale_entries(raw, tn):
     """[(index, bus)] of bus: entries whose bus is not a bus or ft slot port of the type."""
@@ -127,9 +130,9 @@ def main(argv=None):
     raw = json.load(open(a.plan_in))
     types = set(x for x in a.types.split(",") if x)
     raw, ledger = apply(raw, a.bound_rtl, types)
-    note = (f"DIE-HBM-90-ISTA drop_dead_istations ({ledger['entries']} dead entries on {ledger['buses']} type buses, "
-            f"{len(ledger['types'])} types)")
-    raw["note"] = note + " <- " + raw.get("note", "") if raw.get("note") else note
+    note = PROV.stamp(raw, "DIE-HBM-90-ISTA", __file__, a.plan_in, argv,
+                      n=ledger["entries"],
+                      fields=dict(buses=ledger["buses"], types=len(ledger["types"])))
     Path(a.plan_out).write_text(json.dumps(raw))
     Path(a.ledger).write_text(json.dumps(ledger, indent=1, sort_keys=True) + "\n")
     print(note)

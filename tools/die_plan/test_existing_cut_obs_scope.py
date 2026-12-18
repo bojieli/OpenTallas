@@ -51,13 +51,20 @@ def test_the_fixture_really_builds_two_macros_and_only_the_sibling_has_the_cut()
     assert "LAYER V4 ;" in sibling_body
 
 
-def test_existing_cut_obs_reads_every_macro_in_the_file():
-    """CURRENT behaviour: whole-file scope. A sibling's cut is reported for a core that has none."""
+def test_existing_cut_obs_reads_only_the_first_macro():
+    """DELIBERATELY UPDATED by the #85 fix: first-macro scope.  A sibling's cut is NOT credited to a core that has none;
+    before the fix this asserted {"V4": {CUT_NM}} and a two-MACRO LEF defeated cut_lint and add_cut_obs."""
     one = AE.existing_cut_obs(F.one_macro_no_cut().splitlines(keepends=True))
     two = AE.existing_cut_obs(F.two_macros_only_sibling_has_the_cut().splitlines(keepends=True))
     assert one == {}, "the core alone declares no cut OBS"
-    assert two == {"V4": {CUT_NM}}, (
-        "existing_cut_obs credits the view with the SIBLING macro's cut; it does not stop at the first macro")
+    assert two == {}, "the sibling macro's cut must not be credited to the core"
+
+
+def test_existing_cut_obs_still_reads_the_cuts_of_the_first_macro():
+    """the other side: a core that DOES declare the cut keeps it, with a sibling after it"""
+    core = F.macro("core", pins=[F.pin("a", "M2", F.PIN_BOX)], obs_section=F.obs(("V4", [F.CUT_BOX])))
+    text = F.lef(core, F.sibling_with_cut(cut="V5"))
+    assert AE.existing_cut_obs(text.splitlines(keepends=True)) == {"V4": {CUT_NM}}
 
 
 def test_non_pg_pin_rects_reads_only_the_first_macro():
@@ -68,16 +75,10 @@ def test_non_pg_pin_rects_reads_only_the_first_macro():
     assert one == {"M2": [CUT_NM]}, one
 
 
-def test_the_two_scanners_disagree_about_scope():
-    """The asymmetry itself, stated in one place so a future reader does not have to derive it from two loops.
-
-    This is the record of the thing the mutation sweep found. If someone macro-scopes existing_cut_obs, this test
-    fails and that is correct -- update it, do not delete it.
-    """
+def test_the_two_scanners_agree_about_scope():
+    """DELIBERATELY UPDATED by the #85 fix (was ..._disagree_...): both scanners are first-macro scoped, so adding a
+    sibling changes neither.  If existing_cut_obs is widened back to the whole file this fails and cut_lint is blind again."""
     lines = F.two_macros_only_sibling_has_the_cut().splitlines(keepends=True)
-    pins_scope_changed = AE.non_pg_pin_rects(lines) != AE.non_pg_pin_rects(
-        F.one_macro_no_cut().splitlines(keepends=True))
-    obs_scope_changed = AE.existing_cut_obs(lines) != AE.existing_cut_obs(
-        F.one_macro_no_cut().splitlines(keepends=True))
-    assert not pins_scope_changed, "pin scan is first-macro scoped"
-    assert obs_scope_changed, "OBS scan is whole-file scoped"
+    one = F.one_macro_no_cut().splitlines(keepends=True)
+    assert AE.non_pg_pin_rects(lines) == AE.non_pg_pin_rects(one), "pin scan is first-macro scoped"
+    assert AE.existing_cut_obs(lines) == AE.existing_cut_obs(one), "OBS scan is first-macro scoped"

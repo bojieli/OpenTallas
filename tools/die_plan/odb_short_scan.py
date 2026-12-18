@@ -168,7 +168,7 @@ class PinSink(Shapes):
         mc = [x for x in sites if x["cls"] == "macro"]
         return dict(schema=SCHEMA, mode="pins-only", shapes=self.count(), pin_shapes=self.npins, shorts=len(net),
                     short_pairs=len({(x["a"], x["b"]) for x in net}), macro_overlaps=len(mc), per_layer={}, sites=net[:max_list],
-                    macro_sites=mc[:max_list], truncated=len(net) > max_list or len(mc) > max_list)
+                    macro_sites=mc[:max_list], truncated=len(net) > max_list or len(mc) > max_list, pairs_full=pairs_full(net))
 
 
 def add_pin_shape(S, layer, x0, y0, x1, y1, owner_id):
@@ -241,6 +241,17 @@ def merge_boxes(boxes):
     return sorted(groups)
 
 
+def pairs_full(net):
+    """every distinct (layer, net a, net b) of the different-net overlaps with its overlap COUNT, as [layer, a, b, count] rows, UNCAPPED:
+    `sites` stops at --max-list, so a reader that must know whether an ECO added or grew a short (stage2_close physical_regression)
+    cannot use it.  Pairs are few even when overlaps are many (hd_lep0N_w 12-16: 29,676 overlaps on 2 pairs)."""
+    n = {}
+    for x in net:
+        k = (x["layer"], *sorted((str(x["a"]), str(x["b"]))))
+        n[k] = n.get(k, 0) + 1
+    return [[*k, n[k]] for k in sorted(n, key=str)]
+
+
 def scan(shapes, dbu=1000, max_list=2000, kind=None):
     """-> report dict.  kind(owner_name) -> 'net' | 'macro:<inst>' ; default: names starting 'inst:' are macro shapes
     ('inst:<instance>:OBS' or 'inst:<instance>:PIN:<net>')."""
@@ -289,7 +300,7 @@ def scan(shapes, dbu=1000, max_list=2000, kind=None):
     mac = [s for s in sites if s["cls"] == "macro"]
     return dict(schema=SCHEMA, shapes=shapes.count(), shorts=len(net), short_pairs=len({(s["a"], s["b"]) for s in net}),
                 macro_overlaps=len(mac), macro_pin_cover=covered, per_layer=per_layer, sites=net[:max_list], macro_sites=mac[:max_list],
-                truncated=len(net) > max_list or len(mac) > max_list)
+                truncated=len(net) > max_list or len(mac) > max_list, pairs_full=pairs_full(net))
 
 
 # ---------------------------------------------------------------- database side (inside openroad -python)

@@ -28,6 +28,7 @@ def test_plan_launches_nothing(tmp_path, monkeypatch, capsys):
     (tmp_path / "lanes").mkdir()
     monkeypatch.setenv(hub_coord.NONHUB_ENV, "1")   # PUBLISH-PATH-TRUTH 12-16: a throwaway tree, said deliberately
     for n in hub_coord.REQUIRED_LEDGERS:
+        (tmp_path / "lanes" / n).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / "lanes" / n).write_text("# seeded by the test\n")
     called = []
     monkeypatch.setattr(B, "scan_one", lambda *a: called.append(1))

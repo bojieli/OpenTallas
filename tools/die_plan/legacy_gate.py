@@ -253,14 +253,30 @@ def grt_layer_check(kit):
     config.mk M7).  -> None (config.mk names no layer: nothing to compare), else {config, grt, log}; raises ValueError
     when 5_1_grt.log has no GRT-0021 line or its layer differs from config.mk (fail closed)."""
     kit = Path(kit)
+    want, src = None, 'config.mk'
+    # GRT-FLOW-FIX 12-17: the layer the router gets is the EFFECTIVE one (config.mk plus the make-line override of run_kit.sh); the run-time flag (ot_m12_hold.grt_layer_finding)
+    # reads the same function, so gate and flag agree, also for a kit whose config.mk names no layer but whose runner overrides one
     try:
-        cfg = (kit / 'config.mk').read_text(errors='replace')
-    except OSError:
-        return None
-    want = CFG_LAYER_RE.findall(cfg)
-    if not want:
-        return None
-    want = want[-1]
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'fleet'))
+        import ot_m12_hold
+        eff = ot_m12_hold.effective_layer(kit)
+        if eff['bad']:
+            raise ValueError(f"GRT layer check: the effective layer cannot be read: {eff['bad']}")
+        if eff['layer']:
+            want = f"M{eff['layer']}"
+            if eff['override']:
+                src = 'effective (config.mk plus the make-line override of run_kit.sh)'
+    except ImportError:
+        pass
+    if want is None:
+        try:
+            cfg = (kit / 'config.mk').read_text(errors='replace')
+        except OSError:
+            return None
+        found = CFG_LAYER_RE.findall(cfg)
+        if not found:
+            return None
+        want = found[-1]
     logs = sorted((kit / 'run/logs/asap7').glob('*/base/5_1_grt.log'))
     if not logs:
         raise ValueError(f'GRT layer check: no 5_1_grt.log (config.mk MAX_ROUTING_LAYER {want})')
@@ -268,7 +284,7 @@ def grt_layer_check(kit):
     if not got:
         raise ValueError(f'GRT layer check: {logs[-1].name} has no GRT-0021 Max routing layer line')
     if got[-1] != want:
-        raise ValueError(f'GRT-0021 Max routing layer {got[-1]} != config.mk MAX_ROUTING_LAYER {want}: the ODB keeps '
+        raise ValueError(f'GRT-0021 Max routing layer {got[-1]} != {src} MAX_ROUTING_LAYER {want}: the ODB keeps '
                          f'the floorplan layer; set the layer at floorplan and rebuild from floorplan')
     return dict(config=want, grt=got[-1], log=str(logs[-1]))
 

@@ -944,9 +944,17 @@ if so:
     corners = d.get("corners") or {}
     measured = {name: {"periods": data["periods"]} for name, data in corners.items()
                 if isinstance(data, dict) and isinstance(data.get("periods"), dict)}
+    for name, data in corners.items():
+        if isinstance(data, dict):
+            if "ck_unclocked" in data:
+                measured.setdefault(name, {})["ck_unclocked"] = data["ck_unclocked"]
+            setup = data.get("check_setup")
+            if isinstance(setup, dict) and "unclocked" in setup:
+                measured.setdefault(name, {})["check_setup"] = {"unclocked": setup["unclocked"]}
     ff = corners.get("ff")
     if isinstance(ff, dict):
         census = {k: ff[k] for k in ("done", "rc", "errors", "std_min_start", "std_wns_min", "std_nviol_min") if k in ff}
+        census.update({k: v for k, v in measured.get("ff", {}).items() if k in ("ck_unclocked", "check_setup")})
         out["signoff"]["ff_census"] = census
         measured.setdefault("ff", {}).update(census)
     if measured:
@@ -3039,18 +3047,28 @@ def private_build_of(j, ps=None):
 
 
 def layer_held(j):
-    """OWNER 12-08: admission by routing layer and tech (ot_m12_hold).  The answer is kept on the job so the kit is read once per
-    exception list"""
+    """OWNER 12-08: admission by routing layer and tech (ot_m12_hold), judged for the job's REAL goal (a cts / place job on a below-M9 kit is not a routing build and is
+    not held; a route / finish / grt / auto job is).  The answer is cached on the job only while nothing it was read from has changed: the exception list, the goal, the
+    kit's config.mk / stack_ceiling.json (size + mtime, when the kit is on this host) and a 5-minute bucket (a kit on another host cannot be stat'ed cheaply), so a
+    kit converted to M9 is released at the next tick that sees it"""
     try:
         sys.path.insert(0, str(HERE.parent / "fleet"))
         import ot_m12_hold as H
-        key = "|".join(sorted(H.exceptions())) or "none"
+        goal = str(j.get("goal") or "route")
+        sig = []
+        for f in ("config.mk", "stack_ceiling.json"):
+            try:
+                st = os.stat(os.path.join(j["path"], f))
+                sig.append(f"{st.st_size}:{int(st.st_mtime)}")
+            except OSError:
+                sig.append("-")
+        key = "|".join(["|".join(sorted(H.exceptions())) or "none", goal, ",".join(sig), str(int(time.time() // 300))])
         seen = j.get("layer_hold") or {}
         if seen.get("from") != key:
-            why = H.refusal(j["path"], ["run_kit.sh"], [j.get("host")] if j.get("host") else [])
-            j["layer_hold"] = seen = {"from": key, "why": why}
-            if why:
+            why = H.refusal(j["path"], ["bash", "run_kit.sh", j["path"], goal], [j.get("host")] if j.get("host") else [])
+            if why and why != seen.get("why"):                    # one line per queued job and per change of verdict, not one per 5-minute re-read
                 log(f"SUBMIT-HELD {j['id']} {j.get('die')}/{j.get('type')}: {why}")
+            j["layer_hold"] = seen = {"from": key, "why": why}
         return bool(seen.get("why"))
     except (ImportError, OSError, KeyError):
         return False

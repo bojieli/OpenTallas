@@ -38,6 +38,7 @@ sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parents[1]))
 import schema as S  # noqa: E402
 import check as C  # noqa: E402
 import ft_spread as FS  # noqa: E402
+import plan_prov as PROV  # noqa: E402
 import ft_seam_fix as SF  # noqa: E402
 import ft_throat_fix as TF  # noqa: E402
 
@@ -480,7 +481,7 @@ def main(argv=None):
     if a.rows_only:
         Path(a.out).write_text(json.dumps({tn: raw["partition_types"][tn] for tn in done}) + "\n")
     else:
-        raw["note"] = "FT-CHANNEL-ROUTE-1 ft_channel_route <- " + raw.get("note", "")[:200]
+        PROV.stamp(raw, "FT-CHANNEL-ROUTE-1", __file__, a.plan, argv)
         Path(a.out).write_text(json.dumps(raw) + "\n")
     Path(a.ledger).write_text(json.dumps(led, indent=1) + "\n")
     print("types over %.2f: %d, fixed %d" % (a.max, len(led), len(done)))

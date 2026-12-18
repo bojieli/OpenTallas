@@ -11,6 +11,12 @@ metal or its spacing (v2 cut a 48 nm zone around every pin, which uncovered real
 uses abstract_detail's --pin-clear zone either.  OBS slivers below the layer's minimum width (24 nm on M4/M5; residue of the
 pin cuts and of the slab decomposition) are regrown to the minimum width (in place, never over a pin shape or outside the macro) or dropped when it cannot grow; the grown shapes are clipped to the macro outline.
 
+v4 (12-17, own-wire halo): a pin's OWN wire (meets the pin, same track AND same width: own_wire) no longer grows into the
+pin's zone (pin +- grow); it wrapped pins in OBS where the core has no metal (router Short / EOL / spacing markers against
+the macro at the pin edge).  Contact alone does not make metal own: stubs and false ports in the published pin shapes cross
+foreign wires and PG straps (#162 used contact and was reverted in #163).  grow_um must be >= 2 x min width.  Real-data
+gate before any merge: kvpc_exact_m45_gate.py (FOREIGN = 0, PG-CUT = 0 on the signed pcc / pcf inputs).
+
 v2 guardrails (COORD 11-25): zero-bloat exact OBS risks DRC against the real internal metal and leaves unusable slivers, so
 after the splice every M4/M5 OBS shape is GROWN by max(min spacing, merge gap / 2) per side and the union is merged (gaps
 < --merge-gap-um, default 2 x track pitch, close), then the signal pins' own shapes are cut out again so pin access stays open.  PG pins stay PIN, the PG strap metal stays OBS (grown); PIN, PG, SIZE and
@@ -216,11 +222,29 @@ def fix_slivers(res, clear, minw, bbox):
     return out, dict(slivers_found=found, regrown=regrown, dropped=dropped)
 
 
-def grow_merge(lef_in, lef_out, grow_um, layers=("M4", "M5"), min_width_um=MIN_WIDTH_UM):
-    """grow the M4/M5 OBS of lef_in by grow_um per side, merge, cut ONLY the signal pins' own shapes, fix slivers -> stats"""
+def own_wire(r, p):
+    """r is pin p's OWN wire: r meets p (overlap or shared edge) AND r has exactly p's narrow-axis extent -- the same track and
+    the same width, i.e. the pin's metal continued.  Contact alone is NOT enough: the published kvpc pin shapes include
+    abstract stubs and false ports that are not real metal (pcc ft_ck_i_1 M5 stub 90.06 63.749 93.036 63.803 crossing foreign
+    clock / data wires and the VSS/VDD straps; pcf ck[0] false ports, 0.816 x 1.49 um blocks with foreign wires and both
+    straps inside their x-extent).  With "touch = own" (#162, reverted in #163) that foreign and PG metal lost its OBS."""
+    if not (p[0] <= r[2] and r[0] <= p[2] and p[1] <= r[3] and r[1] <= p[3]):
+        return False
+    horiz = (p[2] - p[0]) >= (p[3] - p[1])
+    vert = (p[3] - p[1]) >= (p[2] - p[0])
+    return (horiz and (r[1], r[3]) == (p[1], p[3])) or (vert and (r[0], r[2]) == (p[0], p[2]))
+
+
+def grow_merge(lef_in, lef_out, grow_um, layers=("M4", "M5"), min_width_um=MIN_WIDTH_UM, own_cut=True):
+    """grow the M4/M5 OBS of lef_in by grow_um per side, merge, cut the signal pins' own shapes, keep each pin's OWN wire
+    (own_wire) out of that pin's zone (pin +- grow), fix slivers -> stats.  own_cut=False gives the pre-v4 output (the gate's
+    reference, kvpc_exact_m45_gate.py)."""
     text = Path(lef_in).read_text()
     lines, obs_start, obs, pins, (W, H) = _parse(text)
     g, mw, stats = _nm(grow_um), _nm(min_width_um), {}
+    if 0 < g < 2 * mw:
+        # fix_slivers regrows a residue at a zone edge by up to one min width: below 2 x min width it could land flush on the pin
+        raise ValueError(f"grow_um {grow_um} below 2 x min width {2 * min_width_um}: a regrown sliver could touch the pin")
     bbox = (0, 0, _nm(W), _nm(H))
     # drop the old M4/M5 OBS lines (layer header + its rects), keep every other line
     keep, lay, i = [], None, obs_start + 1
@@ -238,23 +262,46 @@ def grow_merge(lef_in, lef_out, grow_um, layers=("M4", "M5"), min_width_um=MIN_W
             continue
         keep.append(lines[j])
     new_blocks = []
+
+    def grow(r):
+        return (max(0, r[0] - g), max(0, r[1] - g), min(bbox[2], r[2] + g), min(bbox[3], r[3] + g))
+
     for L in layers:
         old = obs.get(L, [])
-        grown = [(max(0, r[0] - g), max(0, r[1] - g), min(bbox[2], r[2] + g), min(bbox[3], r[3] + g)) for r in old]
         clear = list(pins.get(L, []))
+        # OWN-PIN v4 (kv3_pc_v1 r8f64f1de3: 3 Short M4 + 33 EOL / spacing / corner markers, all at pin edges): a pin's own
+        # wire, grown like any OBS, wrapped the pin in a 48 nm halo where the core has no metal (signed pcc ODB c303603e: under
+        # pc__land_es[187] only the pin and its own wire), and a parent wire landing on the pin met it.  An own wire is cut
+        # by the zone (pin +- grow) of each pin it is the own wire OF, and only those: to every other pin it is foreign and
+        # keeps its whole grown shape.  Inside its pin's zone the own wire's exact core leaves the OBS too (accepted trade-off,
+        # abstract_detail: metal under a signal pin is that pin's own conductor; it is the pin's net on the pin's track, and a
+        # parent wire landing on the pin overlaps it by design).  Everything else -- foreign metal, PG straps, metal merely
+        # crossing a stub or false port -- keeps its whole grown shape inside every zone (v3 rule).
+        # Known residual (harmless, it never uncovers metal): a same-net jog that touches only the own wire, not the pin,
+        # is not own_wire and still grows a halo back onto the pin (leaves markers, as before v4).
+        pin_ix = RectIndex(clear)
+        grown, nown = [], 0
+        for r in old:
+            mine = [clear[k] for k in pin_ix.near(r) if own_wire(r, clear[k])] if own_cut else []
+            if mine:
+                nown += 1
+                grown += union_minus([grow(r)], [grow(p) for p in mine])
+            else:
+                grown.append(grow(r))
         res, sl = fix_slivers(union_minus(grown, clear), clear, mw, bbox)
         res = sorted(res)
         new_blocks.append(f"    LAYER {L} ;")
         new_blocks += [f"     RECT  {a / 1000:.3f} {b / 1000:.3f} {c / 1000:.3f} {d / 1000:.3f} ;" for a, b, c, d in res]
         stats[L] = dict(rects_before=len(old), rects_after=len(res), obs_area_pct_before=round(100 * _area(old) / (W * H), 2),
-                        blocked_area_pct_after=round(100 * _area(res) / (W * H), 2), **sl)
+                        blocked_area_pct_after=round(100 * _area(res) / (W * H), 2), own_wire_rects=nown, **sl)
     Path(lef_out).write_text("\n".join(keep + new_blocks + lines[end:]))
     stats["lef_bytes_before"] = Path(lef_in).stat().st_size
     stats["lef_bytes_after"] = Path(lef_out).stat().st_size
     return stats
 
 
-def run(base, detail, out, receipt=None, grow_um=None, merge_gap_um=None, min_space_um=MIN_SPACE_UM, pitch_um=PITCH_UM):
+def run(base, detail, out, receipt=None, grow_um=None, merge_gap_um=None, min_space_um=MIN_SPACE_UM, pitch_um=PITCH_UM,
+        own_cut=True):
     """splice + (grow/merge) + check; 0 iff the output differs from base only in the M4/M5 OBS"""
     import contextlib
     import io
@@ -272,8 +319,8 @@ def run(base, detail, out, receipt=None, grow_um=None, merge_gap_um=None, min_sp
     if (rc not in (0, 1)) or problems:
         return 2
     if grow > 0:
-        rec["grow_merge"] = dict(grow_um=grow, merge_gap_um=merge_gap_um, min_space_um=min_space_um,
-                                 min_width_um=MIN_WIDTH_UM, stats=grow_merge(exact, out, grow))
+        rec["grow_merge"] = dict(grow_um=grow, merge_gap_um=merge_gap_um, min_space_um=min_space_um, own_cut=own_cut,
+                                 min_width_um=MIN_WIDTH_UM, stats=grow_merge(exact, out, grow, own_cut=own_cut))
         exact.unlink()
     if receipt:
         Path(receipt).write_text(json.dumps(rec, indent=1))
@@ -290,8 +337,11 @@ def main(argv=None):
     ap.add_argument("--pitch-um", type=float, default=PITCH_UM)
     ap.add_argument("--merge-gap-um", type=float, help="close gaps below this (default 2 x pitch)")
     ap.add_argument("--grow-um", type=float, help="per-side growth (default max(min space, merge gap / 2)); 0 = v1 exact")
+    ap.add_argument("--no-own-cut", action="store_true",
+                    help="reference output without the v4 own-wire cut (kvpc_exact_m45_gate.py's BEFORE); never for a published view")
     a = ap.parse_args(argv)
-    return run(a.base, a.detail, a.out, a.receipt, a.grow_um, a.merge_gap_um, a.min_space_um, a.pitch_um)
+    return run(a.base, a.detail, a.out, a.receipt, a.grow_um, a.merge_gap_um, a.min_space_um, a.pitch_um,
+               own_cut=not a.no_own_cut)
 
 
 if __name__ == "__main__":

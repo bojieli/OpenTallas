@@ -1,0 +1,658 @@
+{
+ "backfill_of": null,
+ "checks": {
+  "drc": {
+   "count": 0,
+   "source": "5_2_route.json",
+   "verdict": "INFO"
+  },
+  "drc_truth": {
+   "by_rule": {
+    "ARTIFACT-A Lef58EolKeepOut M2": 21,
+    "ARTIFACT-A Lef58EolKeepOut M3": 194,
+    "ARTIFACT-A Lef58EolKeepOut M4": 81,
+    "ARTIFACT-A Lef58EolKeepOut M5": 63,
+    "ARTIFACT-A Lef58EolKeepOut M6": 24,
+    "ARTIFACT-A Lef58EolKeepOut M7": 18,
+    "ARTIFACT-A Lef58SpacingEndOfLine M2": 4,
+    "ARTIFACT-A Lef58SpacingEndOfLine M3": 27,
+    "ARTIFACT-A Lef58SpacingEndOfLine M4": 21,
+    "ARTIFACT-A Lef58SpacingEndOfLine M5": 21,
+    "ARTIFACT-A Lef58SpacingEndOfLine M6": 8,
+    "ARTIFACT-A Lef58SpacingEndOfLine M7": 6,
+    "ARTIFACT-A Metal Spacing M2": 7,
+    "ARTIFACT-A Metal Spacing M3": 42,
+    "ARTIFACT-A Metal Spacing M4": 8,
+    "ARTIFACT-A Metal Spacing M5": 17,
+    "ARTIFACT-A Metal Spacing M6": 8,
+    "ARTIFACT-A Metal Spacing M7": 6,
+    "ARTIFACT-C Corner Spacing M2": 16,
+    "ARTIFACT-C Corner Spacing M3": 21,
+    "ARTIFACT-C Corner Spacing M4": 22,
+    "ARTIFACT-C Corner Spacing M5": 9,
+    "ARTIFACT-C Corner Spacing M6": 6,
+    "ARTIFACT-C Corner Spacing M7": 2,
+    "ARTIFACT-D Min Step M8": 2,
+    "ARTIFACT-D Min Width M3": 9,
+    "ARTIFACT-D Min Width M4": 1,
+    "ARTIFACT-D Min Width M5": 4,
+    "ARTIFACT-D Min Width M8": 1,
+    "ARTIFACT-E Lef58EolKeepOut M3": 8,
+    "REAL-CANDIDATE Lef58EolKeepOut M2": 3,
+    "REAL-CANDIDATE Lef58EolKeepOut M4": 1,
+    "REAL-CANDIDATE Lef58EolKeepOut M5": 4,
+    "REAL-CANDIDATE Lef58EolKeepOut M6": 6
+   },
+   "class_a": 576,
+   "class_b": 0,
+   "class_c": 76,
+   "class_d": 17,
+   "class_e": 8,
+   "count_rule": "14 real DRC candidate(s) (class A 576, class B 0)",
+   "count_rule_ok": false,
+   "geo_sha256": "ddc6459f2062132498907d8a72f2cefad636899e747ae2e7d2ad48f4188a56a4",
+   "odb_sha256": "82730a196782014ec49d3656dd1fcc6bb8cc60e21b26c92877bce7294d57517f",
+   "real_candidates": 14,
+   "real_first": [
+    {
+     "box": [
+      309249,
+      441378,
+      309258,
+      441396
+     ],
+     "layer": "M2",
+     "nets": [
+      "_09710_"
+     ],
+     "rule": "Lef58EolKeepOut",
+     "verdict": "REAL-CANDIDATE",
+     "why": "own-metal cover 0.00"
+    },
+    {
+     "box": [
+      401000,
+      220212,
+      401000,
+      220230
+     ],
+     "layer": "M2",
+     "nets": [
+      "u_bound.u_cland_leafdn_i0/u_ring.dch\\[7\\].u_dsel/_024_",
+      "u_bound.u_cland_leafdn_i0/u_ring.dch\\[7\\].u_dsel/_181_"
+     ],
+     "rule": "Lef58EolKeepOut",
+     "verdict": "REAL-CANDIDATE",
+     "why": "two-net EOL keep-out"
+    },
+    {
+     "box": [
+      424930,
+      335970,
+      424930,
+      335988
+     ],
+     "layer": "M2",
+     "nets": [
+      "_05239_",
+      "net35619"
+     ],
+     "rule": "Lef58EolKeepOut",
+     "verdict": "REAL-CANDIDATE",
+     "why": "two-net EOL keep-out"
+    },
+    {
+     "box": [
+      173569,
+      360228,
+      173569,
+      360252
+     ],
+     "layer": "M4",
+     "nets": [
+      "_19189_",
+      "clknet_1_0__leaf_clk_t60"
+     ],
+     "rule": "Lef58EolKeepOut",
+     "verdict": "REAL-CANDIDATE",
+     "why": "two-net EOL keep-out"
+    },
+    {
+     "box": [
+      267492,
+      720193,
+      267516,
+      720193
+     ],
+     "layer": "M5",
+     "nets": [
+      "net42410",
+      "net56752"
+     ],
+     "rule": "Lef58EolKeepOut",
+     "verdict": "REAL-CANDIDATE",
+     "why": "two-net EOL keep-out"
+    }
+   ],
+   "report_markers": 691,
+   "router_drc": 0,
+   "schema": "opentallas.drc_truth.v1",
+   "tool_sha256": "df4946754fa0b880461c4a9e67e03cf10c80eb07dfeef94759e3457b649b2248"
+  },
+  "kit_hooks": {
+   "missing": [],
+   "prl_in_database": false,
+   "prl_ok": true,
+   "prl_required": false,
+   "referenced": [
+    {
+     "file": "pdn.tcl",
+     "present": true,
+     "var": "PDN_TCL"
+    },
+    {
+     "file": "post_pdn.tcl",
+     "present": true,
+     "var": "POST_PDN_TCL"
+    },
+    {
+     "file": "face_keep.tcl",
+     "present": true,
+     "var": "PRE_SYNTH_TCL"
+    },
+    {
+     "file": "face_keep_release.tcl",
+     "present": true,
+     "var": "POST_SYNTH_TCL"
+    },
+    {
+     "file": "ot_keep_regs.tcl",
+     "present": true,
+     "var": "SYNTH_CANONICALIZE_TCL"
+    },
+    {
+     "file": "cons_gpl_pre.tcl",
+     "present": true,
+     "var": "PRE_GLOBAL_PLACE_TCL"
+    },
+    {
+     "file": "face_flops_release.tcl",
+     "present": true,
+     "var": "PRE_DETAIL_PLACE_TCL"
+    },
+    {
+     "file": "pre_floorplan_type.tcl",
+     "present": true,
+     "var": "PRE_FLOORPLAN_TCL"
+    },
+    {
+     "file": "pre_cts.tcl",
+     "present": true,
+     "var": "PRE_CTS_TCL"
+    },
+    {
+     "file": "cts_post.tcl",
+     "present": true,
+     "var": "POST_CTS_TCL"
+    },
+    {
+     "file": "setRC_rcx.tcl",
+     "present": true,
+     "var": "SET_RC_TCL"
+    },
+    {
+     "file": "macro_place.tcl",
+     "present": true,
+     "var": "MACRO_PLACEMENT_TCL"
+    },
+    {
+     "file": "gp_noconverge_gate.tcl",
+     "present": true,
+     "var": "PRE_RESIZE_TCL"
+    },
+    {
+     "file": "hold_repair_pre.tcl",
+     "present": true,
+     "var": "PRE_GLOBAL_ROUTE_TCL"
+    },
+    {
+     "file": "grt_post.tcl",
+     "present": true,
+     "var": "POST_GLOBAL_ROUTE_TCL"
+    },
+    {
+     "file": "rc_wire_cal.tcl",
+     "present": true,
+     "var": "OT_RC_WIRE_CAL_TCL"
+    },
+    {
+     "file": "latch_restore_post_floorplan.tcl",
+     "present": true,
+     "var": "POST_FLOORPLAN_TCL"
+    },
+    {
+     "file": "latch_restore_post_resize.tcl",
+     "present": true,
+     "var": "POST_RESIZE_TCL"
+    },
+    {
+     "file": "multivt_platform.tcl",
+     "present": true,
+     "var": "PLATFORM_TCL"
+    },
+    {
+     "file": "post_dpl_stnreach_chain.tcl",
+     "present": true,
+     "var": "POST_DETAIL_PLACE_TCL"
+    },
+    {
+     "file": "dpl_unstick_chain.tcl",
+     "present": true,
+     "var": "PRE_DETAIL_PLACE_TCL"
+    },
+    {
+     "file": "pg_pin_check_hook.tcl",
+     "present": true,
+     "var": "POST_PDN_TCL > post_pdn.tcl"
+    },
+    {
+     "file": "pg_rail_check_hook.tcl",
+     "present": true,
+     "var": "POST_PDN_TCL > post_pdn.tcl"
+    },
+    {
+     "file": "loop_strip.tcl",
+     "present": true,
+     "var": "PRE_DETAIL_PLACE_TCL > face_flops_release.tcl"
+    },
+    {
+     "file": "native_cell_cap.tcl",
+     "present": true,
+     "var": "PRE_FLOORPLAN_TCL > pre_floorplan_type.tcl"
+    },
+    {
+     "file": "prects_estimate.tcl",
+     "present": true,
+     "var": "PRE_FLOORPLAN_TCL > pre_floorplan_type.tcl"
+    },
+    {
+     "file": "fp_recovery_off.tcl",
+     "present": true,
+     "var": "PRE_FLOORPLAN_TCL > pre_floorplan_type.tcl"
+    },
+    {
+     "file": "hold_cap.tcl",
+     "present": true,
+     "var": "PRE_CTS_TCL > pre_cts.tcl"
+    },
+    {
+     "file": "clock_taps.tcl",
+     "present": true,
+     "var": "PRE_CTS_TCL > pre_cts.tcl"
+    },
+    {
+     "file": "reset_taps.tcl",
+     "present": true,
+     "var": "PRE_CTS_TCL > pre_cts.tcl"
+    },
+    {
+     "file": "stage_balance.tcl",
+     "present": true,
+     "var": "PRE_RESIZE_TCL > gp_noconverge_gate.tcl"
+    },
+    {
+     "file": "core_final_repair.tcl",
+     "present": true,
+     "var": "POST_GLOBAL_ROUTE_TCL > grt_post.tcl"
+    },
+    {
+     "file": "stn_reach_dpl.tcl",
+     "present": true,
+     "var": "POST_DETAIL_PLACE_TCL > post_dpl_stnreach_chain.tcl"
+    },
+    {
+     "file": "face_flops_release.tcl",
+     "present": true,
+     "var": "PRE_DETAIL_PLACE_TCL > dpl_unstick_chain.tcl"
+    },
+    {
+     "file": "dpl_unstick.tcl",
+     "present": true,
+     "var": "PRE_DETAIL_PLACE_TCL > dpl_unstick_chain.tcl"
+    }
+   ],
+   "spacing_table_w24_prl20": {
+    "M4": 24,
+    "M5": 24
+   }
+  },
+  "pg_connectivity": {
+   "blocking": false,
+   "errors": [],
+   "image": "openroad/orfs:asap7lock",
+   "instances": 3837482,
+   "log": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t15/gen/ot_s81sl_leaf__t15/stage1/pg_connectivity/pg_check.log",
+   "macros": 27,
+   "macros_without_supply_pin": 0,
+   "nets": {
+    "VDD": {
+     "bterms": 1,
+     "iterms": 3837482,
+     "psm": {
+      "mode": "bterm",
+      "msg": "fast union-find: one network, every supply pin on it",
+      "rc": 0
+     },
+     "sshapes": 2100786,
+     "type": "POWER"
+    },
+    "VSS": {
+     "bterms": 1,
+     "iterms": 3837482,
+     "psm": {
+      "mode": "bterm",
+      "msg": "fast union-find: one network, every supply pin on it",
+      "rc": 0
+     },
+     "sshapes": 2093917,
+     "type": "GROUND"
+    }
+   },
+   "odb": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t15/gen/ot_s81sl_leaf__t15/run/results/asap7/dp_ot_s81sl_leaf__t15/base/6_final.odb",
+   "odb_sha256": "82730a196782014ec49d3656dd1fcc6bb8cc60e21b26c92877bce7294d57517f",
+   "open_after": 0,
+   "open_before_global_connect": 0,
+   "open_by_master": {},
+   "open_macro_supply_iterms": 0,
+   "open_stdcell_supply_iterms": 0,
+   "pin_coverage": {
+    "checked": true,
+    "miswired": [],
+    "miswired_count": 0,
+    "nets": {
+     "VDD": {
+      "partial_pins": 0,
+      "pieces": 3838338,
+      "pin_rects": 3838338,
+      "pins": 3838338,
+      "unreached_pieces": 0,
+      "untouched": 0
+     },
+     "VSS": {
+      "partial_pins": 0,
+      "pieces": 3838356,
+      "pin_rects": 3838356,
+      "pins": 3838356,
+      "unreached_pieces": 0,
+      "untouched": 0
+     }
+    },
+    "unreached_pieces": 0,
+    "untouched_pins": 0
+   },
+   "rc": 0,
+   "reason": null,
+   "schema": "opentallas.pg_connectivity.v1",
+   "supply_iterms_connected_by_signoff": 0,
+   "tcl_reasons": [],
+   "tcl_verdict": "PASS",
+   "unconnected_instance_messages": 0,
+   "unconnected_instances": [],
+   "unconnected_node_messages": 0,
+   "unconnected_nodes": [],
+   "verdict": "PASS",
+   "wall_s": 262.5
+  },
+  "route_layer": {
+   "allowed_above": [
+    "M4",
+    "M5",
+    "M7"
+   ],
+   "grt_max_layer": "M8",
+   "max_routing_layer": "M8",
+   "verdict": "PASS",
+   "wire_layers": {
+    "M1": 130482,
+    "M2": 130594,
+    "M3": 126900,
+    "M4": 61944,
+    "M5": 44264,
+    "M6": 24286,
+    "M7": 17018,
+    "M8": 8327
+   }
+  },
+  "short_scan": {
+   "block_pin_shapes": 3105,
+   "die_pads": {
+    "first": [
+     {
+      "layer": "M8",
+      "net": "u_bound.u_ist_leafup_o0_1/net31870",
+      "pad": "pg"
+     },
+     {
+      "layer": "M8",
+      "net": "u_bound.u_ist_leafup_o0_2/net31431",
+      "pad": "pg"
+     },
+     {
+      "layer": "M8",
+      "net": "u_bound.u_ist_leafup_o0_2/net31429",
+      "pad": "pg"
+     },
+     {
+      "layer": "M8",
+      "net": "u_bound.u_ist_leafup_o0_2/net31375",
+      "pad": "pg"
+     },
+     {
+      "layer": "M8",
+      "net": "u_bound.u_ist_leafup_o0_2/net31373",
+      "pad": "pg"
+     },
+     {
+      "layer": "M8",
+      "net": "u_bound.u_ist_leafup_o0_2/net31341",
+      "pad": "pg"
+     },
+     {
+      "layer": "M8",
+      "net": "u_bound.u_ist_leafup_o0_2/net31334",
+      "pad": "pg"
+     },
+     {
+      "layer": "M8",
+      "net": "u_bound.u_ist_leafup_o0_2/net31325",
+      "pad": "pg"
+     },
+     {
+      "layer": "M8",
+      "net": "u_bound.u_ist_leafup_o0_2/net31317",
+      "pad": "pg"
+     },
+     {
+      "layer": "M8",
+      "net": "u_bound.u_ist_leafup_o0_2/net31313",
+      "pad": "pg"
+     }
+    ],
+    "own_net_excluded": 0,
+    "pg_hits": 394,
+    "pg_pads": 93342,
+    "shapes_checked": 47967,
+    "tap_hits": 23,
+    "tap_pads": 93
+   },
+   "die_pads_mark": "DIE-PAD-HITS pg 394 tap 23 (kit without die-spot reservation: not failed)",
+   "die_pads_mode": "report",
+   "die_um": [
+    1442.88,
+    1226.88
+   ],
+   "first": [],
+   "fixed_wired": 0,
+   "image": "openroad/orfs:asap7lock",
+   "layers": [
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "M7",
+    "M8",
+    "RVTN",
+    "RVTP",
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7"
+   ],
+   "log": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t15/gen/ot_s81sl_leaf__t15/stage1/short_scan/scan.log",
+   "macro_pin_landing": {
+    "checked": 0,
+    "first": [],
+    "macro_connections": 12750,
+    "macro_masters": 11,
+    "open_on_suspect": 0,
+    "rule": 2,
+    "suspect_masters": 0
+   },
+   "nets_wired": 132131,
+   "odb": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t15/gen/ot_s81sl_leaf__t15/run/results/asap7/dp_ot_s81sl_leaf__t15/base/6_final.odb",
+   "odb_sha256": "82730a196782014ec49d3656dd1fcc6bb8cc60e21b26c92877bce7294d57517f",
+   "pin_layers": [
+    "M4",
+    "M5",
+    "M7"
+   ],
+   "pins_expected": "pins.json",
+   "report_file": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t15/gen/ot_s81sl_leaf__t15/stage1/short_scan/short_scan.json",
+   "schema": "opentallas.signoff_short_scan.v1",
+   "scope": "net/net (signal and supply), every layer, database geometry",
+   "shapes": 145799229,
+   "short_pairs": 0,
+   "shorts": 0,
+   "spacing_table": {
+    "M4": 24,
+    "M5": 24
+   },
+   "tech_top": 9,
+   "tool": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t15/gen/ot_s81sl_leaf__t15/_ext/645b0710_odb_short_scan.py",
+   "tool_sha256": "6504cd161f6e61c03d745a9b1d901faf7652d0a53c9aa9ebbea9b2752ea100b6",
+   "verdict": "PASS",
+   "wall_s": 1178.6,
+   "wire_layers": {
+    "M1": 130482,
+    "M2": 130594,
+    "M3": 126900,
+    "M4": 61944,
+    "M5": 44264,
+    "M6": 24286,
+    "M7": 17018,
+    "M8": 8327
+   }
+  }
+ },
+ "generated": "2026-12-11T05:38:37-08:00",
+ "host": "tolerant-swine",
+ "inputs": {
+  "base": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t15/gen/ot_s81sl_leaf__t15/run/results/asap7/dp_ot_s81sl_leaf__t15/base",
+  "design": "dp_ot_s81sl_leaf__t15",
+  "kit": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t15/gen/ot_s81sl_leaf__t15",
+  "odb": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t15/gen/ot_s81sl_leaf__t15/run/results/asap7/dp_ot_s81sl_leaf__t15/base/6_final.odb",
+  "odb_sha256": "82730a196782014ec49d3656dd1fcc6bb8cc60e21b26c92877bce7294d57517f"
+ },
+ "max_layer_used": "M8",
+ "name": "dp_ot_s81sl_leaf__t15",
+ "pg_connectivity": {
+  "blocking": false,
+  "errors": [],
+  "image": "openroad/orfs:asap7lock",
+  "instances": 3837482,
+  "log": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t15/gen/ot_s81sl_leaf__t15/stage1/pg_connectivity/pg_check.log",
+  "macros": 27,
+  "macros_without_supply_pin": 0,
+  "nets": {
+   "VDD": {
+    "bterms": 1,
+    "iterms": 3837482,
+    "psm": {
+     "mode": "bterm",
+     "msg": "fast union-find: one network, every supply pin on it",
+     "rc": 0
+    },
+    "sshapes": 2100786,
+    "type": "POWER"
+   },
+   "VSS": {
+    "bterms": 1,
+    "iterms": 3837482,
+    "psm": {
+     "mode": "bterm",
+     "msg": "fast union-find: one network, every supply pin on it",
+     "rc": 0
+    },
+    "sshapes": 2093917,
+    "type": "GROUND"
+   }
+  },
+  "odb": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t15/gen/ot_s81sl_leaf__t15/run/results/asap7/dp_ot_s81sl_leaf__t15/base/6_final.odb",
+  "odb_sha256": "82730a196782014ec49d3656dd1fcc6bb8cc60e21b26c92877bce7294d57517f",
+  "open_after": 0,
+  "open_before_global_connect": 0,
+  "open_by_master": {},
+  "open_macro_supply_iterms": 0,
+  "open_stdcell_supply_iterms": 0,
+  "pin_coverage": {
+   "checked": true,
+   "miswired": [],
+   "miswired_count": 0,
+   "nets": {
+    "VDD": {
+     "partial_pins": 0,
+     "pieces": 3838338,
+     "pin_rects": 3838338,
+     "pins": 3838338,
+     "unreached_pieces": 0,
+     "untouched": 0
+    },
+    "VSS": {
+     "partial_pins": 0,
+     "pieces": 3838356,
+     "pin_rects": 3838356,
+     "pins": 3838356,
+     "unreached_pieces": 0,
+     "untouched": 0
+    }
+   },
+   "unreached_pieces": 0,
+   "untouched_pins": 0
+  },
+  "rc": 0,
+  "reason": null,
+  "schema": "opentallas.pg_connectivity.v1",
+  "supply_iterms_connected_by_signoff": 0,
+  "tcl_reasons": [],
+  "tcl_verdict": "PASS",
+  "unconnected_instance_messages": 0,
+  "unconnected_instances": [],
+  "unconnected_node_messages": 0,
+  "unconnected_nodes": [],
+  "verdict": "PASS",
+  "wall_s": 262.5
+ },
+ "profile": "stage1",
+ "reasons": [
+  "stage 1 record: timing, LEC and merged DRC not run (stage 2 / 3)"
+ ],
+ "schema": "opentallas.signoff.v1",
+ "stage": 1,
+ "tier": "ROUTED",
+ "verdict": "NOT SIGNED"
+}

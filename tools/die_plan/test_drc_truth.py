@@ -142,6 +142,83 @@ def test_default_on_for_a_new_record_off_for_a_backfill_and_by_env(tmp_path, mon
     assert S.drc_truth_check(disc, SHA, default_on=False) is not None and len(calls) == 2         # explicit
 
 
+def test_stage1_truth_uses_writable_record_scratch_and_cleans_up(tmp_path, monkeypatch):
+    """A container may own the ODB directory. Only the Stage 1 output permits scratch writes."""
+    import signoff as S
+    import test_signoff_stage1 as T1
+
+    disc = T1._disc(tmp_path, drc=0)
+    out = tmp_path / "stage1"
+    odb = Path(disc["odb"])
+    sha = T.sha256_file(odb)
+    calls = []
+
+    def docker(cmd, **kw):
+        assert f"{odb.parent}:/d:ro" in cmd
+        scratch = Path(next(s[:-3] for s in cmd if s.endswith(":/w")))
+        calls.append(scratch)
+        assert scratch.parent == out
+        assert "read_db /d/6_final.odb" in (scratch / "c.tcl").read_text()
+        (scratch / "c.rpt").write_text("")
+
+    def scan(*args):
+        return dict(verdict="PASS", shorts=0, odb_sha256=sha, shapes=10)
+
+    monkeypatch.setattr(T.subprocess, "check_call", docker)
+    monkeypatch.delenv("OT_STAGE1_DRC_TRUTH", raising=False)
+    rec = S.stage1_record(disc, out, scan=scan, pg=T1._pg())
+    truth = rec["checks"]["drc_truth"]
+    assert truth["count_rule_ok"] is True and truth["odb_sha256"] == sha
+    assert len(calls) == 1 and not calls[0].exists()
+
+    def failed(cmd, **kw):
+        docker(cmd, **kw)
+        raise PermissionError("fixture: cannot write geometry")
+
+    monkeypatch.setattr(T.subprocess, "check_call", failed)
+    rec = S.stage1_record(disc, out, scan=scan, pg=T1._pg())
+    truth = rec["checks"]["drc_truth"]
+    assert truth["verdict"] == "NOT MEASURED" and not truth["count_rule_ok"]
+    assert "PermissionError" in truth["error"] and "real_candidates" not in truth
+    assert len(calls) == 2 and not calls[1].exists()
+    assert list(odb.parent.iterdir()) == [odb]
+
+
+def test_stage1_preserves_late_short_examples_without_changing_prefix_or_count(tmp_path, monkeypatch):
+    import signoff as S
+    import test_signoff_stage1 as T1
+
+    marks = [mk("Corner Spacing", B_MARK, "M2", ["obstruction:"], [])] * 21
+    marks += [mk("Short", B_MARK, "M5", ["net:n1", "net:n2"], []),
+              mk("Short", A_GAP, "M5", ["net:n3"], []),
+              mk("Short", A_GAP, "M6", ["net:n4"], [])]
+    full = T.classify(marks)
+    assert len(full["real_first"]) == 20
+    monkeypatch.setattr(T, "run", lambda *a, **k: dict(full, odb_sha256=T1.SHA))
+    monkeypatch.setenv("OT_STAGE1_DRC_TRUTH", "1")
+    S.stage1_record(T1._disc(tmp_path, drc=0), tmp_path / "s", scan=T1._scan(), pg=T1._pg())
+    rec = json.loads((tmp_path / "s/signoff.json").read_text())
+    t = rec["checks"]["drc_truth"]
+    assert t["real_first"] == full["real_first"][:5]
+    assert rec["tier"] == "ROUTED" and not t["count_rule_ok"] and t["real_candidates"] == 24
+    assert t["real_rule_layers_omitted"] == 0
+    examples = t["real_rule_layer_examples"]
+    assert [(r["rule"], r["layer"]) for r in examples] == [("Short", "M5"), ("Short", "M6"), ("Corner Spacing", "M2")]
+    assert examples[0]["box"] == B_MARK and examples[0]["nets"] == ["n1", "n2"]
+
+
+def test_bounded_real_examples_prioritize_shorts_and_exclude_artifacts():
+    marks = [mk("Lef58EolKeepOut", A_GAP, "M5", ["net:n1"], A_OWN)]
+    marks += [mk("Corner Spacing", A_GAP, "M%d" % n, ["obstruction:"], []) for n in range(35)]
+    marks += [mk("Short", B_MARK, "M5", ["net:n1", "net:n2"], [])]
+    t = T.classify(marks)
+    examples = t["real_rule_layer_examples"]
+    assert len(examples) == 32 and t["real_rule_layers_omitted"] == 4
+    assert examples[0]["rule"] == "Short"
+    assert all(r["verdict"] == "REAL-CANDIDATE" for r in examples)
+    assert t["class_a"] == 1 and t["real_candidates"] == 36
+
+
 def test_not_measured_leaves_the_record_routed_and_withholds_only_the_drc_tier(tmp_path, monkeypatch):
     """COORD 12-08 correction: a classifier crash may not drop a routed record out of the routed count"""
     import subprocess
@@ -232,6 +309,7 @@ def test_real_site_and_planted_twin(want, m):
 
 def test_e_needs_its_class_d_patch_and_never_above_m3():
     got = T.classify(E_SET)
+    assert got["real_rule_layer_examples"] == got["real_first"]
     assert [got["class_d"], got["class_e"], got["real_candidates"]] == [2, 1, 1]      # D, E, and the M4 twin stays real
     alone = T.classify([E_SET[1]])                                                   # without the patch in the report: real
     assert alone["class_e"] == 0 and alone["real_candidates"] == 1
@@ -244,3 +322,63 @@ def test_def_rect_patches_are_read_with_their_path_point():
     lines = ["VERSION 5.8 ;", "NETS 2 ;", net, "- n2 ( u0 B ) + ROUTED M2 ( 0 0 ) ( 10 0 ) ;", "END NETS"]
     assert D.parse_def_rects(lines, lambda layer, box: layer == "M3") == [("M3", [91, 200, 109, 205], "n1")]
     assert D.parse_def_rects(["NETS 1 ;", "END NETS"], lambda *a: True) == []
+
+
+# ---- two-net Lef58EolKeepOut on M4-M7 (HEAD-DRC-REPAIR 12-16): measured on the counted databases hd_turn_b 4acee67e5567, hd_host_e 3bc2808210f1, qfd_tile_nk_a0c 5a5bf603105a:
+# 21 of 21 such markers (M4-M6) have a merged-metal EOL edge whose keep-out window holds other-net metal; none is an artifact.  The rule only names the geometry
+# (CONFIRMED) or refuses (UNJUDGED); the verdict stays REAL-CANDIDATE either way.
+EOL_M6 = M("Lef58EolKeepOut", "M6", [7247, 556592, 7249, 556624], ["net:a", "net:b"],        # hd_turn_b net5236 / net8366: a's via pad ends at x 7247, b's pad starts at 7249 one track below (gap 32 < side 32.25)
+           [S([5904, 556560, 7288, 556592], "wire", "b"), S([6160, 556688, 7336, 556720], "wire", "c"), S([6200, 556624, 7240, 556656], "wire", "a"),
+            S([7201, 556624, 7247, 556656], "via", "a"), S([7249, 556560, 7295, 556592], "via", "b"), S([7297, 556688, 7343, 556720], "via", "c")])
+EOL_M5 = M("Lef58EolKeepOut", "M5", [182520, 381045, 182544, 381045], ["net:a", "net:b"],   # qfd_tile_nk_a0c, a vertical layer (the geometry is transposed)
+           [S([182496, 381045, 182520, 381099], "via", "a"), S([182496, 381060, 182520, 381276], "wire", "a"), S([182544, 380947, 182568, 380988], "rect", "b"),
+            S([182544, 380965, 182568, 381011], "via", "b"), S([182544, 380976, 182568, 381020], "wire", "b"), S([182544, 380981, 182568, 381035], "via", "b"),
+            S([182544, 381035, 182568, 381046], "rect", "b"), S([182592, 381045, 182616, 381061], "rect", "c")])
+
+
+def _shift(m, owner, dy):
+    n = dict(m)
+    n["near"] = [dict(s, box=[s["box"][0], s["box"][1] + dy, s["box"][2], s["box"][3] + dy]) if s["owner"] == owner else s for s in m["near"]]
+    return n
+
+
+def _mirror(m):          # the same site seen in a mirrored die: the EOL edge becomes a LEFT edge
+    n = dict(m, box=[-m["box"][2], m["box"][1], -m["box"][0], m["box"][3]])
+    n["near"] = [dict(s, box=[-s["box"][2], s["box"][1], -s["box"][0], s["box"][3]]) for s in m["near"]]
+    return n
+
+
+@pytest.mark.parametrize("m", [EOL_M6, EOL_M5, _mirror(EOL_M6)])
+def test_m4_m7_two_net_eol_is_confirmed_on_the_real_markers_and_stays_real(m):
+    got = T.classify([m])
+    assert got["real_candidates"] == 1 and got["eol_m4_m7_confirmed"] == 1 and got["eol_m4_m7_unjudged"] == 0
+    assert got["class_a"] == got["class_b"] == got["class_c"] == got["class_d"] == got["class_e"] == 0
+    assert "CONFIRMED" in T.judge(m)[1]
+
+
+def test_m6_blocker_moved_out_of_the_window_is_not_confirmed():
+    far = _shift(_shift(EOL_M6, "b", -2), "c", 2)     # b and the track above (c) moved 2 nm away: the gaps of 34 nm are outside the 32.25 nm side extension -> nothing in the window
+    v, why = T.judge(far)
+    assert v == "REAL-CANDIDATE" and "UNJUDGED" in why and "CONFIRMED" not in why
+    assert T.classify([far])["eol_m4_m7_unjudged"] == 1
+
+
+def test_a_blocker_that_only_touches_the_window_or_sits_at_another_edge_is_not_confirmed():
+    far = _shift(_shift(EOL_M6, "b", -100), "c", 100)             # nothing near the marker ...
+    touch = dict(far, near=far["near"] + [S([7295, 556600, 7341, 556660], "wire", "d")])     # ... a shape that only touches the window edge x = 7295 (7247 + 48)
+    other_edge = dict(far, near=far["near"] + [S([6200, 556600, 6240, 556620], "wire", "d")])     # ... a shape in the window of net a's OTHER end (x 6200), not the marker's
+    for m in (far, touch, other_edge):
+        assert T.eol_keepout_check(m)[0] == "UNJUDGED", T.eol_keepout_check(m)
+
+
+@pytest.mark.parametrize("m", [
+    dict(EOL_M6, near=[]),                                                         # no geometry dump
+    dict(EOL_M6, near=[s for s in EOL_M6["near"] if s["owner"] != "b"]),           # a net of the marker has no shape
+    dict(EOL_M6, srcs=["net:a", "net:b", "inst:u1"]),                              # an instance source: never judged here
+    dict(EOL_M6, srcs=["net:a"]),                                                  # one net
+    dict(EOL_M6, layer="M8"),                                                      # layer without a rule here
+])
+def test_the_eol_rule_refuses_when_it_cannot_decide(m):
+    v, why = T.judge(m)
+    assert v == "REAL-CANDIDATE" and "CONFIRMED" not in why
+    assert T.eol_keepout_check(m)[0] == "UNJUDGED"

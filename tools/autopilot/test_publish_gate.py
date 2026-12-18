@@ -120,6 +120,20 @@ def mk_tree(td, plan_obj=None, with_view=True):
     return tree, plan
 
 
+def mk_publishable_tree(td):
+    """Use the actual tiny die RTL and the checked-in plan as the unchanged parent for PRE."""
+    tree, plan = mk_tree(td)
+    rtl = tree / "generated"
+    subprocess.run([sys.executable, "-I", str(tree / "tools/die_plan/gen.py"), "rtl", str(plan),
+                    "--rtl-root", str(tree), "--out", str(rtl)], check=True)
+    files = [str(f.relative_to(tree)) for f in sorted(rtl.glob("*.sv")) if f.name != "tiny_top.sv"]
+    files.append("tools/die_plan/examples/tiny_leaves.sv")
+    (tree / "asbuilt_run_tiny.json").write_text(json.dumps({
+        "top": "tiny_top", "base": ".", "netlist": ["generated/tiny_top.sv"], "files": files, "rtl_roots": [],
+    }))
+    return tree, plan
+
+
 def mk_coord(td):
     c = Path(td) / "coord"
     (c / "autopilot").mkdir(parents=True)
@@ -135,7 +149,8 @@ def cand(tree, plan):
 
 
 def local_static(host, tree, plan, asbuilt, plan_sha):
-    return PG.run_static(tree, plan, asbuilt, plan_sha, tempfile.mkdtemp(prefix="pgt-"))
+    return PG.run_static(tree, plan, asbuilt, plan_sha, tempfile.mkdtemp(prefix="pgt-"),
+                         remap_base=str(PLAN))
 
 
 def hash_static(host, tree, plan, asbuilt, plan_sha):
@@ -169,7 +184,7 @@ class Gate(unittest.TestCase):
         return A.apply_marker(self.c, cand(tree, plan), "/x/old", "E0", pilot_item="t1", TC=TC)
 
     def test_good_tree_passes_and_applies(self):
-        tree, plan = mk_tree(self.td)
+        tree, plan = mk_publishable_tree(self.td)
         rec = self.gate(tree, plan, static=local_static)
         self.assertEqual(rec["verdict"], "PASS", json.dumps(rec["checks"])[:900])
         self.assertTrue(all(rec["checks"][c]["verdict"] == "PASS" for c in PG.CHECKS))
@@ -762,7 +777,7 @@ def test_inline_static_reads_bound_param_checker_from_candidate(tmp_path, monkey
     """The shipped python -I -c program has no __file__ on its execution host."""
     # static_remote ships this function as its launcher; fleet admission is covered separately.
     monkeypatch.setattr(PG, "_admit_static_host", _admit_static_host)
-    tree, plan = mk_tree(tmp_path)
+    tree, plan = mk_publishable_tree(tmp_path)
     (tree / "rtl").mkdir()
     (tree / "rtl" / "ring.sv").write_text("module ring #(parameter W=1) (input clk); endmodule\n")
     bind_out = tmp_path / "bind_out"
@@ -770,7 +785,7 @@ def test_inline_static_reads_bound_param_checker_from_candidate(tmp_path, monkey
     rtl.mkdir(parents=True)
     (rtl / "part.sv").write_text("module part(input clk); ring #(.W(1), .LITE(1)) u_r(.clk(clk)); endmodule\n")
     results = PG.static_remote("localhost", str(tmp_path / "gate"), str(tree), str(plan), None,
-                               sha(plan.read_bytes()), bind_out=bind_out)
+                               sha(plan.read_bytes()), bind_out=bind_out, remap_base=str(PLAN))
     assert results["schema"]["verdict"] == results["pre_g0"]["verdict"] == "PASS"
     assert results["bound_params"]["verdict"] == "ADVISORY"
     assert results["bound_params"]["n"] == 1

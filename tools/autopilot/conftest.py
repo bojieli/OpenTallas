@@ -79,3 +79,16 @@ def _no_remote_generation_holder(monkeypatch):
     import kit_wave as wave
 
     monkeypatch.setattr(wave, "hold_generation_directory", lambda *_: nullcontext(SimpleNamespace(poll=lambda: None)))
+
+
+@pytest.fixture(autouse=True)
+def _no_real_archive_verify(monkeypatch):
+    """ARCHIVED-BYTES 12-16: drain() rebuilds archived_dbs.txt (AGIdock hashing over ssh, the live ~/.local/state, a push to every host) and rtx_pull() hashes
+    the live rtx-pro store and reports it to the hub; AE.HOME / AE.STATE are bound at import, so a drain test would write the real files.  The builders
+    have their own tests (tools/fleet/test_ot_delete_guard_archived_bytes.py) with explicit paths."""
+    import sys as _sys
+    _AE = _sys.modules.get("auto_export")       # only tests that imported it (at collection) can reach drain / rtx_pull
+    if _AE is None:
+        return
+    monkeypatch.setattr(_AE, "write_guard_archived", lambda *a, **k: None)
+    monkeypatch.setattr(_AE, "send_rtx_verified", lambda *a, **k: False)

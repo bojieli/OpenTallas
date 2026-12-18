@@ -110,6 +110,21 @@ def check_drt_legacy(kit):
     return []
 
 
+def grt_layer_finding_advisories(kit):
+    """-> [advisory line]: the kit's GRT_LAYER_FINDING.json (written by `ot_m12_hold.py grt-layer` after a GRT whose first GRT-0021 layer is not the effective one).  An
+    advisory, never a problem: the job is not refused.  An unreadable record is itself reported"""
+    if not kit:
+        return []
+    p = Path(kit) / "GRT_LAYER_FINDING.json"
+    if not p.is_file():
+        return []
+    try:
+        rec = json.loads(p.read_text())
+        return ["ADVISORY GRT-LAYER-FINDING %s: %s (%s)" % (rec["finding"], rec["why"], p)]
+    except (OSError, ValueError, KeyError, TypeError):
+        return ["ADVISORY GRT-LAYER-FINDING record unreadable: %s" % p]
+
+
 def preflight(a):
     """-> [problem]; every check runs regardless of earlier failures, so the caller sees the complete list."""
     out = []
@@ -130,6 +145,8 @@ def main(argv=None):
     ap.add_argument("--tool", action="append", help="name that must resolve on PATH (repeatable)")
     ap.add_argument("--kit", help="kit dir: check its MAX_ROUTING_LAYER against an already-floorplanned ODB's GRT layer")
     a = ap.parse_args(argv)
+    for adv in grt_layer_finding_advisories(a.kit):
+        print("OT-RUN-PREFLIGHT " + adv)                  # loud, not a refusal
     problems = preflight(a)
     if problems:
         print("OT-RUN-PREFLIGHT REFUSED, %d problem(s):" % len(problems))

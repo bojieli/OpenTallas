@@ -25,6 +25,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parents[1]))
 import schema as S  # noqa: E402
 import check as C  # noqa: E402
+import plan_prov as PROV  # noqa: E402
 
 import os as _os_cbc, sys as _sys_cbc
 _sys_cbc.path.insert(0, _os_cbc.path.dirname(_os_cbc.path.abspath(__file__)))
@@ -315,7 +316,7 @@ def main(argv=None):
         rest = seam_hops(P, a.limit, a.lane)
         ledger["after"] = [list(x) for x in rest]
         ok = ok and not rest
-        raw["note"] = "S81-LEAF-PLAN ft_seam_fix <- " + raw.get("note", "")[:200]
+        PROV.stamp(raw, "S81-LEAF-PLAN", __file__, a.plan, argv)
         Path(a.out).write_text(json.dumps(raw) + "\n")
     Path(a.ledger).write_text(json.dumps(ledger, indent=1) + "\n")
     print("seam hops %d on %d slots; %s" % (len(found), len(by), "dry" if a.dry else

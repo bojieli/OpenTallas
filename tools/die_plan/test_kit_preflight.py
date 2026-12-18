@@ -21,7 +21,7 @@ def test_port_bits_missing_extra_and_scalar():
 
 @pytest.mark.parametrize('gate,code', [('kit_preflight',1),('sdc_lint',1),('selrange_gate',1),('selrange_gate',2),
                                       ('port_bind_gate',1),('face_guard',1),('hold_gate',1)])
-def test_runner_stops_before_costly_stage(tmp_path,gate,code):
+def test_runner_stops_before_costly_stage(tmp_path,gate,code,low_stack_optin):
     kit=tmp_path/'kit'; kit.mkdir(); fake=tmp_path/'bin'; fake.mkdir()
     (kit/'config.mk').write_text('export OT_FACE_GUARD_GATE = 1\n' if gate=='face_guard' else '')
     out=kit/'run/results/asap7/top/base';out.mkdir(parents=True)
@@ -117,3 +117,15 @@ def test_stage_only_clock_estimate_keeps_golden_and_core_contract(tmp_path,monke
     assert 'clk_c0' not in gen_phys.clock_phase_tcl(p,'src')
     assert 'clk_c0' not in gen_phys.clock_phase_tcl(p,'src',before_cts=True)
     assert '-source' not in gen_phys.clock_phase_tcl(p,'src',before_cts=True)
+
+
+def test_runner_refuses_low_stack_kit_without_optin(tmp_path,monkeypatch):
+    """LAYER-DEFAULT 12-17 CEILING-GUARD: the same fake M7 kit, no opt-in: the run script stops with exit 17 before any stage."""
+    for k in ('OT_ALLOW_LOW_STACK','OT_ALLOW_LOW_STACK_REASON'): monkeypatch.delenv(k,raising=False)
+    kit=tmp_path/'kit'; kit.mkdir(); (kit/'config.mk').write_text('')
+    run=tmp_path/'run.sh'; run.write_text(gen_phys.RUN_KIT)
+    env={k:v for k,v in os.environ.items() if k!='BASH_ENV'}
+    p=subprocess.run(['bash',str(run),str(kit),'route','16','2'],env=env,capture_output=True,text=True)
+    assert p.returncode==17, p.stdout+p.stderr
+    assert 'CEILING-GUARD refused' in p.stderr
+    assert not (kit/'make.log').exists()

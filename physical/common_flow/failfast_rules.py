@@ -60,6 +60,10 @@ DEFAULTS = {
     # a single threshold = 0 turns that test off.  Independent of OT_FAILFAST.
     "OT_GRT_ABORT": 1, "OT_GRT_ABORT_ITER": 10, "OT_GRT_ABORT_ITER_OVF": 20000, "OT_GRT_ABORT_FINAL_OVF": 1000,
     "OT_GRT_ABORT_FALL_SPAN": 5, "OT_GRT_ABORT_FALL_PCT": 20,
+    # GRT-FLOW-FIX 12-16 (R80 P2): an iteration stop that would fire AT THE LAST extra iteration (n/N, n = N) waits for GRT to write its final table (GRT-0096 /
+    # GRT-9131, the uncapped layer overflow) and is then judged by the final-overflow rule on that total; the wait ends (the iteration stop fires as before)
+    # when the log has been silent for OT_GRT_ABORT_LAST_WAIT seconds without the table.  0 = the old immediate stop.
+    "OT_GRT_ABORT_LAST_WAIT": 900,
     "OT_FF_RT": 1, "OT_FF_RT_ROWS": 100, "OT_FF_RT_PASSES": 2, "OT_FF_RT_MIN_GAIN_PCT": 5,
 }
 
@@ -531,6 +535,29 @@ def ovf_scan(lines, detail=False):
     return (pts, final, final_clock, clock) if detail else (pts, final)
 
 
+LAST_ITER_RE = re.compile(r"OT congestion iteration (\d+)/(\d+)")
+
+
+def ovf_last_iteration(lines):
+    """-> True when the last congestion iteration line of the pass still running (after the last table) is the LAST extra iteration of its loop (n >= N)"""
+    last = None
+    for ln in lines:
+        if "OT congestion iteration" in ln:
+            m = LAST_ITER_RE.search(ln)
+            if m:
+                last = (int(m[1]), int(m[2]))
+        elif ln.startswith("Total") and OVF_TOTAL_RE.match(ln.rstrip("\n")):
+            last = None
+    return bool(last) and last[0] >= last[1]
+
+
+def ovf_defer_last(d, lines, c, idle_s):
+    """True when an iteration decision d fires at the last extra iteration and the final table is still to come: the stop waits for it (the final-overflow rule then
+    decides on the uncapped total).  idle_s = seconds since the log was last written; a log silent longer than OT_GRT_ABORT_LAST_WAIT stops as before"""
+    wait = c.get("OT_GRT_ABORT_LAST_WAIT", 0)
+    return bool(d) and d["rule"] in ("ITER_OVERFLOW", "NOT_FALLING") and idle_s < wait and ovf_last_iteration(lines)
+
+
 def ovf_iter_decide(pts, c):
     """(e) points [(iteration, overflow)] -> None or {rule, iteration, overflow, why}"""
     if not c["OT_GRT_ABORT"] or c["OT_GRT_ABORT_ITER"] <= 0 or not pts:
@@ -604,19 +631,27 @@ def ovf_work(work, t0=0.0, c=None, env=None, route=False, settle_s=20, now=None)
         logs = sorted(logs, key=os.path.getmtime)[-1:]
     else:
         logs = sorted(_fresh(glob.glob(os.path.join(lg, "*grt*.log")), t0), key=os.path.getmtime)
-    d, in_clock = None, False
+    d, in_clock, wait_final = None, False, False
     for p in logs:
-        pts, final, final_clock, open_clock = ovf_scan(_read_lines(p), detail=True)
+        lines = list(_read_lines(p))
+        pts, final, final_clock, open_clock = ovf_scan(lines, detail=True)
         in_clock = in_clock or open_clock
         d = ovf_final_decide(final, c)
         if d and final_clock:
             d["pass"] = "clock"
             d["why"] = "clock-only pass of clock-first GRT: " + d["why"]
-        d = d or (None if route else ovf_iter_decide(pts, c))
+        if not d and not route:
+            d = ovf_iter_decide(pts, c)
+            try:
+                idle = (time.time() if now is None else now) - os.path.getmtime(p)
+            except OSError:
+                idle = 1e9
+            if ovf_defer_last(d, lines, c, idle):
+                d, wait_final = None, True      # GRT is writing its final table: stop on that total, not on the capped iteration count
         if d:
             d["log"] = os.path.basename(p)
             break
-    if not d and not route and not in_clock:      # clock-only pass running: its reports are not the signal route
+    if not d and not route and not in_clock and not wait_final:      # clock-only pass running: its reports are not the signal route
         now = time.time() if now is None else now
         pts = []
         for n, _mt, p in reports_now(rp, t0, settle_s, now):

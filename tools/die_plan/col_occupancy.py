@@ -165,6 +165,13 @@ REGISTRY = {
     "clock/landing_contract/bands/*/rect_um": "soft (hard_core band: the core record)",
     "clock/landing_contract/bands/*/rects_um[]": "soft",
     "clock/landing_contract/bands/*/resized_from_um": IGN("history"),
+    # KV-CLAND-CLIP 12-16: the other three band-history rects.  band_anchored_from_um is this lane's;
+    # halo_repaired_from_um and repaired_from_um were never registered, and they are present on 19 and 24 bands of
+    # the counted KV plan of record (plan_row_KV-AREA-C5, sha 8357b39a47656d5b...), so UnmodelledKey would refuse
+    # that plan today.  All four are history: the live geometry is rect_um / rects_um.
+    "clock/landing_contract/bands/*/halo_repaired_from_um": IGN("history"),
+    "clock/landing_contract/bands/*/repaired_from_um": IGN("history"),
+    "clock/landing_contract/bands/*/band_anchored_from_um": IGN("history"),
     "clock/landing_contract/bands/*/shape/outline_um": IGN("ring child shape request (the core record carries it)"),
     "clock/landing_contract/group_rects_um/*": IGN("grouping hint"),
     "clock/landing_contract/collector_children[]/xy_um": "pt",
@@ -174,6 +181,9 @@ REGISTRY = {
     "clock/landing_contract/collector_local_sources[]/status_pins_xy_um[]": "pin",
     "clock/landing_contract/collector_local_sources[]/band/rect_um": IGN("sidecar copy of the landing band (the kit reads landing_contract.bands)"),
     "clock/landing_contract/collector_local_sources[]/band/resized_from_um": IGN("history"),
+    # KV-CLAND-CLIP 12-16 review: anchor_hard_bands writes band_anchored_from_um into the SECOND copy as well as bands/*
+    # (418 of 418 hardened bands have a second copy), so the repaired plan raised UnmodelledKey here until this was registered.
+    "clock/landing_contract/collector_local_sources[]/band/band_anchored_from_um": IGN("history"),
     "clock/landing_contract/collector_tree/relays[]/xy": "pt",
     "clock/landing_contract/collector_tree/core_resets[]/xy": "pt",
     "clock/landing_contract/collector_tree/core_resets[]/pin_um": "pin",

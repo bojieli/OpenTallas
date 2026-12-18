@@ -401,7 +401,7 @@ def declared_constant(want, got):
 
 def split_leaves(t, mods, idx):
     """the leaf masters a partition module file instantiates (u_<n>), plus the bind's own native glue cells (g_<n>)"""
-    leafm = set(re.findall(r"^\s+(\w+)\s+(?:#\(.*?\)\s+)?u_\w+\s*\(", t, re.M))
+    leafm = set(re.findall(r"^\s+(?:\(\*[^\n]*?\*\)\s*)*(\w+)\s+(?:#\(.*?\)\s+)?u_\w+\s*\(", t, re.M))
     if isinstance(idx, LintSources):
         leafm |= {m for m in E.instantiated(E._strip(t), idx.idx) if idx.added.get(m) == "bind"}
     return sorted(leafm - set(mods) - BIND_CELLS)

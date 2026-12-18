@@ -1,4 +1,5 @@
 """LATCH-SWAP-0045: resizer latch -> flop swaps are restored after every repair pass and fail sign-off if left in 6_final.v."""
+import inspect
 import re
 import sys
 from pathlib import Path
@@ -32,7 +33,8 @@ def test_pass_and_not_run(tmp_path):
     assert signoff.latch_swap_check(dict(synth=syn, final_v=None))["verdict"] == "NOT RUN"
 
 
-def test_evaluate_blocks_fail_only():
+def test_evaluate_blocks_fail_only(monkeypatch):
+    monkeypatch.setenv("OT_SIGNOFF_PROFILE", "legacy")
     def rec(v):
         r = dict(corners={}, latch_swap=dict(verdict=v))
         signoff.evaluate(r)
@@ -72,6 +74,8 @@ def test_restore_tcl_targets():
 
 
 def test_genphys_writes_hook_before_config():
-    src = (HERE / "gen_phys.py").read_text()
-    i = src.index("    cfg += latch_restore_hook_lines(cfg, kd)\n")
-    assert src.index('(kd / "config.mk").write_text("\\n".join(cfg) + "\\n")', i) - i < 80
+    src = inspect.getsource(gen_phys.write_type_kit)
+    hook = src.index("    cfg += latch_restore_hook_lines(cfg, kd)\n")
+    write = src.index('(kd / "config.mk").write_text("\\n".join(cfg) + "\\n")')
+    assert hook < write
+    assert not re.search(r"^    cfg\s*=", src[hook:write], re.MULTILINE)

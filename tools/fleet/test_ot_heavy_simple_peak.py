@@ -93,7 +93,10 @@ class PlanPrio(unittest.TestCase):
         self.assertTrue(R.plan_like(["x"], "", ["OT_HEAVY_PRIO=plan"]))
         self.assertTrue(R.plan_like(["x"], "", ["OT_HEAVY_PRIO=die"]))
         self.assertFalse(R.plan_like(["bash", "run_kit.sh", "route"], "/srv/x/tl-colh9"))
-        self.assertTrue(R.plan_like(["bash", "/x/eco_w.sh"]) and R.plan_like(["python3", "eco_loop.py", "run"]) and R.plan_like(["t", "late_eco", "--from", "grt"]))   # LATEECO_1114
+        # FLEET-FIX 12-17 (COORD, epyc7 OOM 06:22): a late ECO / repair script is ordinary type-level work, no longer plan class (it was LATEECO_1114; padfix_a8 run_eco.sh, 96 GB,
+        # was admitted ahead of the growth reserve for that reason)
+        self.assertFalse(R.plan_like(["bash", "/x/eco_w.sh"]) or R.plan_like(["python3", "eco_loop.py", "run"]) or R.plan_like(["t", "late_eco", "--from", "grt"]))
+        self.assertFalse(R.plan_like(["bash", "/x/padfix_a8/run_eco.sh"]))
 
     def gate(self, avail, argv, running=0, waiting=(), mem=120, cls="chainR92.sh", env=None):
         import contextlib, io

@@ -397,7 +397,7 @@ class SegResolver:
         for lhs, rhs in assigns:
             m = _SLICE.match(lhs.strip())
             names = [m.group(1)] if m else [nm for nm, lo, hi in _idents(lhs)]
-            for nm in names:
+            for nm in dict.fromkeys(names):  # one entry per assignment, even when LHS slices share a net
                 self.by_net.setdefault(nm, []).append((lhs, rhs))
 
     def _map(self, nm):
