@@ -84563,3 +84563,5 @@ intel3: ot-disk-autoprune.service
   intel3 | 932 / 1007 | 5 | 6.08 / 112 | ? / ? | -
   intel2 | 788 / 1007 | 305 | 8.97 / 112 | ? / ? | -
 - 2026-12-18 00:05 PST AUTO-EXPORT s81/col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f (spool epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/RELAUNCH-ALL-M9/col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f_1217020842/gen/col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f/stage1/signoff.json) RTX-FULL-AGI-META s81/col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f__ax_d5e1b006d7 (full record rtx-pro, metadata+display AGIdock), ODB sha d5e1b006d791, record 4f6a0123297a, TT None FF None, INDEX rows on both
+- OPS-LANE 00:05 PST epyc13 canary 256 MB dsync: 4.615952198 s
+- 2026-12-18 00:05 PST HOST-REPORT 2026-12-18 00:05 | tolera L9.09/112 units0 free306G | loved- L38.47/96 units13 free430G | outgoi L19.32/96 units18 free110G | renewe L17.84/96 units24 free999G | civil- L36.72/96 units8 free48G | mighty L24.15/96 units14 free693G | exact- L3.27/96 units4 free80G | helped L5.40/112 units3 free6G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
