@@ -7760,3 +7760,5 @@
 - 2026-12-18 00:00 PST FLEET epyc14 scratch2 free 80 GB (< 150): fleet floor alarm
 - 2026-12-18 00:07 PST FLEET load table: 2026-12-18T08:07:24Z | intel2 11.46/112 760GB MemAvailable, disk 92% used | epyc7 35.27/96 643GB MemAvailable, disk 95% used | epyc8 18.92/96 754GB MemAvailable, disk 99% used | epyc9 18.24/96 914GB MemAvailable, disk 86% used | epyc10 38.38/96 688GB MemAvailable, disk 100% used | epyc13 23.37/96 781GB MemAvailable, disk 91% used | epyc14 3.77/96 978GB MemAvailable, disk 99% used | intel3 4.82/112 931GB MemAvailable, disk 100% used
 - 2026-12-18 00:09 PST FLEET ALERT epyc8 scratch2 free 109 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-18 00:10 PST FLEET epyc8 disk 00:10 PST: 99% used, 110 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-18 00:10 PST FLEET epyc14 scratch2 free 80 GB (< 150): fleet floor alarm
