@@ -507,7 +507,15 @@ def change_rows(before, rows, lanes, stamp, items=()):
     excluded = {(f[0], f[1]): f[2] for f in tally_marks._lines(Path(lanes) / "SIGNED-EXCLUDE.tsv") if len(f) >= 3}
     for r in rows:
         old = before.get((r["die"], r["unit"]))
-        if old is None or (old.get("stage1"), old.get("signed")) == (r["stage1"], r["signed"]):
+        if old is None:
+            continue
+        if (old.get("stage1"), old.get("signed")) == (r["stage1"], r["signed"]):
+            # COORD R82 P9/N1: a counted unit whose selected record or database changed is a credit that moved: log it (no count change)
+            if r["stage1"] == "yes" and ((old.get("record") or "-", old.get("odb_sha256") or "-") != (r.get("record") or "-", r.get("odb_sha256") or "-")):
+                out.append("\t".join([stamp, r["die"], r["unit"], "stage1 yes signed %s" % r["signed"], "stage1 yes signed %s" % r["signed"],
+                                      ("counted record swapped: record %s -> %s, database %s -> %s (count unchanged)"
+                                       % ((old.get("record") or "-")[:12], (r.get("record") or "-")[:12],
+                                          (old.get("odb_sha256") or "-")[:12], (r.get("odb_sha256") or "-")[:12]))]))
             continue
         why = next((t for recs, odbs, t in holds if merged_drc_gate.id_match(old.get("record"), recs)
                     or merged_drc_gate.id_match(old.get("odb_sha256"), odbs)), "")

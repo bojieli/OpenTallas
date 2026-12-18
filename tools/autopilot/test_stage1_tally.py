@@ -1512,3 +1512,26 @@ def test_seconds_61_are_refused_and_60_allowed_and_a_skewed_row_turns_valid_when
                "KV\tu\t%s\t8\t12\t4\tlater\t2026-12-18T09:10:00Z" % T1)
     assert "4 new" in TM.trim_spacing_read(tmp_path, now=NOW)[T1]
     assert T1 not in TM.trim_spacing_read(tmp_path, now=NOW + 1800)
+
+
+def test_a_counted_record_swap_is_logged_and_changes_no_count(tmp_path):
+    """COORD R82 P9/N1: kv3_pv_v5n, pv88891f20, pv8c197f8e, pvb3e2a60a had their selected record / database replaced with no COUNT-CHANGES row"""
+    seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    r1, r2 = "1" * 64, "2" * 64
+    swaps = lambda: [ln for ln in (cc.read_text().splitlines() if cc.exists() else []) if "swapped" in ln]
+    lanes = tmp_path / "lanes"
+    cc = lanes / "COUNT-CHANGES.tsv"
+    S.write([item("a", record=r1, odb_sha256=X)], cache, tmp_path, "t1")
+    assert swaps() == []
+    S.write([item("a", record=r1, odb_sha256=X)], cache, tmp_path, "t2")                       # same record: no row
+    assert swaps() == []
+    rows = S.write([item("a", record=r2, odb_sha256=Y)], cache, tmp_path, "t3")
+    a = by_unit(rows)["a"]
+    assert (a["stage1"], a["signed"]) == ("yes", "yes")
+    assert len(swaps()) == 1 and "\ta\t" in swaps()[0] and "database %s -> %s" % (X[:12], Y[:12]) in swaps()[0] and "count unchanged" in swaps()[0]
+    S.write([item("a", record=r2, odb_sha256=Y)], cache, tmp_path, "t4")                       # a retry does not repeat it
+    assert len(swaps()) == 1
+    S.write([item("a", record=r1, odb_sha256=Y)], cache, tmp_path, "t5")                       # record alone changes: also logged
+    assert len(swaps()) == 2
