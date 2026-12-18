@@ -81948,3 +81948,12 @@ Not run: a full ot-build bind on the live fork, r8_refresh through ot-build on t
   NO-PROGRESS epyc7 gen 3_5_place_dp stage 34.0 h job 34.0 h: no new meaningful log line for 33.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 32.2 h job 34.5 h: no new meaningful log line for 31.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc10 gen 4_1_cts stage 29.9 h job 30.0 h: no new meaningful log line for 18.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-18 10:52 PST KV-PV-REBUILD 2026-12-18 UTC -- PR #295 (cland PG halo default, PG-EDGE-HALO-2) is READY for your merge decision. The independent review is clean at head 44dbed7b506e04b64f3b64c08db137d78c26d0fe (https://github.com/bojieli/OpenTallas/pull/295#issuecomment-7850246302). Not merged by me.
+  - What it does: gen_phys defaults pg_halo_um 1.296 um (the PG-EDGE-HALO-1 overlay's value) for hard cores whose module matches ^kv_cland_w[0-9]+_ns_ and that carry no explicit value. An explicit value, 0 included, wins; null means absent.
+  - A keyless kit's pdn.tcl is byte-identical to the overlay kit's (kit-level test through write_phys). Only pdn.tcl changes; no floorplan, placement or blockage file.
+  - Shared class and value: tools/die_plan/pg_halo_default.py, used by gen_phys, the overlay tool, adv_geom_static and adv_pg_halo_applied.
+  - A stderr receipt counts defaulted cores and names every one that does not land in a halo grid, with its reason (core_pg_connect false, PHY domain, M7 publish, skipped view, contents[] row).
+  - Tests: 128 passed / 1 skipped. All mutants are red, including the reviewer's.
+  - test_type_overlay.py: 9 failures, the same on main (setRC_rcx.tcl FileNotFound, rc_cal=False) and not from this PR.
+  - Caveat (reviewer): the physical evidence is the kv3_pv_v5 pilot only (strap shorts 13 -> 0, router DRC 57 -> 3). Watch the stage-1 PG check on the first regenerated kit of each other KV type.
+  - After merge, these kits need a from-floorplan regeneration to pick up the halo: the 5 routed short kits (v6, v6n, v7, v4, v3e), the 14 P14 kits if you want them exportable, the M11 kits (v2e GRT 74, v4n 91), and the P15 v2ne / v3e launches.
