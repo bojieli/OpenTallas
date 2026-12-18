@@ -83516,3 +83516,39 @@ Two surviving window mutants are exactly the fix for finding 1: the tests pin th
 - OPS-LANE 13:33 PST trend: intel3 scratch2 180605 MB.
 - OPS-LANE 13:34 PST trend: epyc10 scratch2 170942 MB (floor 50 GB), epyc14 scratch2 2480447 MB (floor 150 GB).
 - 2026-12-18 13:34 PST DIED [KV-HUBC] ot-run oth-ubuntu-1452116-1797603177 on loved-redfish: rc=21 after 26506 s, ended 21:34:37 env=wave+3, log /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-HUBC/kv3_hub_C_1216182640/gen/kv3_hub_C.stage1_resume.log, cmd: --mem 64 --threads 16 --priority die --hosts epyc7 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/ | class=CANCEL cause=OT-RUN-EVIDENCE ./run_route.log: make: *** [Makefile:603: do-grt] Terminated | evidence=./run_route.log: OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=kv3_hub_C rule=FINAL_OVERFLOW overflow=1270 hot=(301,1548)-(344,1591)um share=72% cong_total=1270 cong_class=OVER-MACRO fix=widen-channel; final global route overflow 1270 >= 1000: no repair or detailed route (-allow_congestio
+# PR-REVIEW-308-1218 -- DELTA at head 176d80e9eaadf8e92e325002a460fa16101b5016 (supersedes the verdict below)
+## VERDICT: APPROVE (head 176d80e9eaad). The blocking items 1-4 of the review of 09a50ca207b6 are fixed.
+Verified (path-limited git archive of 176d80e9, fresh read-only copy of intel2 STAGE1-TALLY.tsv (13:19) + SIGNED-DRC-SWEEP2/S81 sweep result files; real tally_marks.bound_obligation / drc_state / set_sweep driven over the 410 signed rows):
+- Matcher uses `in` (DRC_FAIL_TEXT): cbn_q00__cld7bf7197, cbn_q01__cldd6ea846, sle_st_a_v1__cl67389ecd now drop. Keep-if-ANY-named-db-is-prefix: tested both orders (two-old-first, two-new-first), 64/12/8-hex, prefixed, 'odb 12' (not a name), empty sha (unchanged).
+- Copy run: 14 drops (author: 16). All 14 named db != counted db, no false drop (0 kept-correct marks dropped; all 88 marks that name the counted db untouched): hd_turn_b, cbf_q01, cbn_q00, cbn_q01, sle_cland_w2104_s_s34, sle_st_a_v1__cl67389ecd, sle_st_a_v1__cl989804f6__cl18eece69 / __cled3c1d7b, sle_st_a_v2__pv30dda31f__pv88773f93 / __pvd2ec7769, sle_st_a_v2__pv4242de79, sle_stm_v1__cl27746664, slw_st_a_v2__cl9f076a5c, slw_su_l1__cla2a78701 (signed no). The author's 2 extra are w457/w517, which name the CURRENT counted db today (83ec8d8b6862, cec1348818e9) and drop only after the P1 pins change the counted db: not reproducible from this tally, consistent with the author's note, NOT verified by me.
+- New state of the dropped: 'unknown' for 13 (no sweep row on the counted sha), 'proven' only for sle_cland_w2104_s_s34 (fresh sweep real 0 on 346edbc7 at 13:21 + router DRC 0 bound). None became proven/clean otherwise. 7 nameless marks now carry the 'DRC FAIL MARK UNBOUND (names no db); ' prefix and still read as FAIL (still contain 'DRC FAIL:').
+- Numbers on my copy: signed-with-DRC-FAIL 206 -> 193 (author 191 with w457/w517: 2 more), strict-DRC alternative 204 -> 217 (author 219), proven 123 -> 124, unknown 81 -> 93 (author 122 -> 126 / 82 -> 93 on a slightly newer tally and P1 pins; my baseline drifts by one proven/unknown from the 13:19 tally). Headline signed 410 unchanged. Direction as before: alternative total UP, by units now UNKNOWN: report 'unknown' beside it.
+- Tests: 107 passed. My 20 mutants (the 15 earlier, incl. all 6 previous survivors, plus first-only, label contains 'DRC FAIL:', unbound label unprefixed, label wrong sha, max hex 12): 20 KILLED, 0 survived.
+Non-blocking notes:
+a. A dropped composed mark replaces the whole text, losing the other text (cbn_q00, cbn_q01, sle_st_a_v1__cl67389ecd: 'signed: counter source verified epyc...signoff.json ...'). Only 'counter source unverified' is read by consumers (tally_marks.py:293/294/669) and none of the 14 carries it, so no count changes today, but a future composed mark with 'unverified' would lose that flag; better to keep the non-DRC part and replace only the DRC FAIL segment.
+b. The dropped label is non-empty, so the outline_owed fallback (`not r["die_obligation"]`, tally_marks.py:980) no longer adds the outline text for such a unit; none of the 14 is in outline_owed today.
+c. The 2 w457/w517 drops are claimed, not verified here.
+---- earlier review (head 09a50ca207b6), kept for the record ----
+## 2026-12-18 21:40 UTC KV-HUBC: hub_C counted M9 arm GRT FAILED the gate (1,270); M11 arm launched (OWNER 12-18)
+**Counted M9 stack13 arm** (kit epyc7 .../KV-HUBC/kv3_hub_C_1216182640, unit oth-ubuntu-1452116-1797603177, exit 21). EXTRACTED from 5_1_grt.log:
+- Clock pass: final 0 (`Total 1078141306 1373217 0.13% 0 / 0 / 0`).
+- `[INFO GRT-0021] Max routing layer: M9` (line 396).
+- Signal 2D by iteration: 778,215 -> 495,453 -> 301,269 -> 171,228 -> 131,069 -> 94,744 -> 70,970 -> 54,257 -> 4,438 -> 1,976 -> **1,270**.
+- Final layers: M2 281, M3 30, M4 489, M5 48, M6 196, M7 25, M8 183, M9 18.
+- **GRT-0096 (line 1473): `Total 1077059351 78930950 7.33% 18 / 14 / 1270`**.
+- `OT_GRT_OVERFLOW_ABORT ... rule=FINAL_OVERFLOW overflow=1270 hot=(301,1548)-(344,1591)um share=72% cong_class=OVER-MACRO fix=widen-channel`.
+- Reclass (rt current): OVER-MACRO / widen-channel. Over macros 68%, channels 19%, open 13%; H 1,149 / V 121. Worst macro kv_cland_w32_ns_58467 (obstructs M1-M5). "routing already reaches M9".
+**Against the 12-16 18:55 PST pre-registration:**
+- **H2 FAIL**: final 1,270 >= 1,000.
+- **H3: the letter passes, the substance fails.** No hot box inside the old pocket window x 200-260 / y 1480-1540, but the residual hot spot sits just east of it at (301-344, 1548-1591), beside the cland cluster above the qkd_ahub top edge (rN_b_d1 at (207.37, 1563.85) and its neighbours). It holds **72%** of 1,270 (~915), not "a few hundred".
+- H1 (place) PASS earlier. H4 (refclk) not reached.
+**M11 arm, per OWNER 12-18 ("go with M11 immediately") + M9 GRT result 1,270:**
+- Spec private_specs/KV-HUBC/qwen_kvsys_kv3_hub_C_1218133657: same plan d933236c, tree and bind (epyc7 KV-HUBC/hubC_4320), rt 5bedadaebd82, host epyc7. `--ab OT_GEN_STACK13=1 OT_GEN_STACK13_MAX=M11 OT_GEN_DIE_BAYS=1`, congestion iterations left at 10 so only the stack ceiling changes; --why recorded.
+- Unit **runitem-kv3_hub_C-kvhubc-4320-m11**; kit dir .../KV-HUBC/kv3_hub_C_1218133634, leased (KV-HUBC@epyc7, 72 h).
+- **Admission path:** ot_m12_hold admits M10 / M11 stack13 builds only for a unit in M10-M11-EXCEPTIONS.tsv, or for a kit marked as a measurement. m11_exception.py writes the row only from the M11 kit's OWN GRT: (b) GRT-0021 names M11, (c) a GRT-0096 table, (d) the same macro placement file and PLACE_DENSITY as the M9 kit, (e) the M9 failure cite.
+  - So the kit carries a **LAYER_PROBE** file (reason written in it) and runs as a measurement through GRT.
+  - Then: `m11_exception.py add --kit <M11 kit> --host epyc7 --m9-kit <kit kv3_hub_C_1216182640> --m9-fail-cite <its 5_1_grt.log>:1473 --coord-ref "OWNER 12-18 + M9 GRT result 1270"`, and route.
+  - If the tool refuses (e.g. (d) macro placement sha), I post the exact REFUSED line.
+- Watcher on gen_lint + config.mk MAX_ROUTING_LAYER = M11 + the stack13 block.
+**Proposal (not launched):** the counted M9 arm ended at 1,270 while still falling 706 per iteration. hub_Wi went 1,010 -> 215 on a 15-iteration GRT-only retry. A `stage1_resume --from grt --set GLOBAL_ROUTE_ARGS=... -congestion_iterations 15` on the M9 kit (reuses its CTS, ~5 h) would show whether M9 suffices, in parallel with the M11 arm. COORD go / no-go.
+**PROBE (e7, m9apply stack14):** still in CTS final metrics. Uncounted.
