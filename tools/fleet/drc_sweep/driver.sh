@@ -9,9 +9,16 @@
 #   * RETRY=1 (the retry variant): only an OK row is done; a database whose ladder failed is tried again, at most
 #     MAX_LADDERS (3) ladders per unit+sha, then GIVEN-UP (one results row, status GIVEN-UP) so the loop ends.  A failed
 #     ladder also sets the staged copy aside (STAGED.ok -> STAGED.failed-retry).
-#   * CLAIM (driver3's guard): before a ladder the driver claims HOST:$B/<unit>/claim.<sha>.<mode> with mkdir (atomic); a
-#     second driver on the same unit+sha skips it instead of double-launching.  REVERSE=1 reads the todo bottom-up (tac),
-#     so two drivers on one todo start at opposite ends.
+#   * CLAIM (driver3's guard): before a ladder the driver claims HOST:$B/<unit>/claim.<sha> with mkdir (atomic) and writes
+#     owner = "<driver host> <pid> <epoch>" into it.  One claim per unit+sha whatever the mode, so a final-mode and a
+#     retry-mode driver never run the same database at once.  A held claim keeps the unit LEFT (the loop waits; it never
+#     reports success while claimed units remain); a claim older than CLAIM_TTL_S (28800 s > the 6 h step timeout), or one
+#     whose owner pid is dead on this driver host, is stale and taken over; a mkdir that fails for any other reason (ssh
+#     drop, full disk) is logged as an ERROR and the unit stays LEFT.  The driver frees each claim after its ladder and all
+#     of its own claims on exit (trap).  REVERSE=1 reads the todo bottom-up (tac), so two drivers start at opposite ends.
+#   * SHA-MISMATCH (the staged copy is not the todo sha, e.g. a stager still copying) does not consume the ladder budget:
+#     only OK / FAILED-* ladder rows count toward MAX_LADDERS; mismatches are bounded separately (MISMATCH_MAX 30 passes,
+#     then one MISMATCH-GIVEN-UP row).
 #   * MINFREE is WARN-ONLY (owner 12-13: memory is the only admission limit): below MINFREE GB free the driver logs a
 #     warning and goes on; only below the hard floor HARDFLOOR (20 GB) does it wait, so a sweep never fills a disk.
 #     A non-numeric MINFREE / HARDFLOOR falls back to the defaults (500 / 20) with a warning.
@@ -28,7 +35,8 @@ B=${SWEEP_B:-/srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2}; R=${SWEEP_R:-$H
 LOG=${SWEEP_LOG:-$HOME/sweep2/driver.log}; PEAK=${SWEEP_PEAK:-$HOME/sweep2/peak.py}
 T=${SWEEP_T:-/srv/opentallas-scratch2/claude/rt/current/tools/die_plan/drc_truth.py}
 OTRUN_REMOTE=${OTRUN_REMOTE:-'~/.local/bin/ot-run'}; POLL=${SWEEP_POLL:-120}
-RETRY=${RETRY:-0}; MAX_LADDERS=${MAX_LADDERS:-3}; REVERSE=${REVERSE:-0}
+RETRY=${RETRY:-0}; MAX_LADDERS=${MAX_LADDERS:-3}; REVERSE=${REVERSE:-0}; MISMATCH_MAX=${MISMATCH_MAX:-30}; CLAIM_TTL_S=${CLAIM_TTL_S:-28800}
+ME_HOST=$(hostname -s); MINE=()
 DONE="$(cd "$(dirname "$0")" && pwd)/sweep_done.sh"; DRC_TO=${OT_DRC_TRUTH_TIMEOUT:-21600}
 MODE=final; [ "$RETRY" = 1 ] && MODE=ok
 ROSTER=$HOME/sweep2/roster.tsv; touch "$R"
@@ -79,6 +87,31 @@ print("HOURLY; newest result row "+newest+"; "+"; ".join(out))
 P
   ssh -n -T intel2 "~/coord/bin/post.sh SIGNED-DRC-SWEEP2 \"STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] $(tr '"' "'" < ~/sweep2/hourly.txt)\"" >/dev/null 2>&1 </dev/null
 }
+claim(){ # unit sha -> prints CLAIMED | HELD <owner> | STALE <owner> | ERR
+  local c="$B/$1/claim.$2" now; now=$(date +%s)
+  ssh -n "$H" "if mkdir '$c' 2>/dev/null; then echo '$ME_HOST $$ $now' > '$c/owner' && echo CLAIMED || echo ERR;
+    elif [ -d '$c' ]; then o=\$(cat '$c/owner' 2>/dev/null); t=\$(echo \"\$o\" | awk '{print \$3}'); [ -n \"\$t\" ] || t=\$(stat -c %Y '$c');
+      if [ \$(( $now - t )) -gt $CLAIM_TTL_S ]; then echo \"STALE \$o\"; else echo \"HELD \$o\"; fi
+    else echo ERR; fi" 2>/dev/null || echo ERR
+}
+unclaim(){ ssh -n "$H" "rm -rf '$B/$1/claim.$2'" 2>/dev/null; }
+release_mine(){ local x; for x in "${MINE[@]}"; do [ -n "$x" ] && unclaim ${x%% *} ${x##* }; done; }
+trap release_mine EXIT
+take_claim(){ # unit sha -> 0 when this driver now owns the claim
+  local r o_host o_pid; r=$(claim "$1" "$2")
+  case "$r" in
+    CLAIMED) MINE+=("$1 $2"); return 0;;
+    STALE*) log "$1 $2 stale claim (${r#STALE }) older than $CLAIM_TTL_S s: taking over"; unclaim "$1" "$2"
+            [ "$(claim "$1" "$2")" = CLAIMED ] && { MINE+=("$1 $2"); return 0; }; return 1;;
+    HELD*) read -r _ o_host o_pid _ <<<"$r"
+           if [ "$o_host" = "$ME_HOST" ] && [ -n "$o_pid" ] && ! kill -0 "$o_pid" 2>/dev/null; then
+             log "$1 $2 claim of dead driver $o_host:$o_pid: taking over"; unclaim "$1" "$2"
+             [ "$(claim "$1" "$2")" = CLAIMED ] && { MINE+=("$1 $2"); return 0; }; return 1
+           fi
+           log "$1 $2 claimed by another driver ($o_host:$o_pid): waiting"; return 1;;
+    *) log "ERROR claim of $1 $2 on $H failed (ssh / disk): retry later"; return 1;;
+  esac
+}
 todo(){ if [ "$REVERSE" = 1 ]; then tac "$TODOF"; else cat "$TODOF"; fi; }
 last=0
 while :; do
@@ -88,7 +121,7 @@ while :; do
     [ -n "$u" ] && [ -n "$sha" ] || continue
     bash "$DONE" "$R" "$u" "$sha" "$MODE" && continue
     if [ "$RETRY" = 1 ]; then          # bounded retry: MAX_LADDERS final rows on this unit+sha -> GIVEN-UP, done
-      n=$(awk -F'\t' -v u="$u" -v s="$sha" '$1==u && $2==s && $9=="final"' "$R" | wc -l)
+      n=$(awk -F'\t' -v u="$u" -v s="$sha" '$1==u && $2==s && $9=="final" && ($3=="OK" || $3 ~ /^FAILED/)' "$R" | wc -l)
       if [ "$n" -ge "$MAX_LADDERS" ]; then
         row "$u" "$sha" GIVEN-UP "" "" "$(date -Is)" "$n" "" final "" "$H"; log "$u $sha GIVEN-UP after $n ladders"; continue
       fi
@@ -100,10 +133,14 @@ while :; do
       continue
     fi
     got=$(ssh -n "$H" "sha256sum '$B/$u/6_final.odb' | cut -c1-64")
-    [ "$got" = "$sha" ] || { row "$u" "$sha" SHA-MISMATCH "" "" "$(date -Is)" 0 "" final "" "$H"; left=1; continue; }
-    # a claimed unit+sha belongs to another driver: skip it and do not wait for it
-    ssh -n "$H" "mkdir '$B/$u/claim.$sha.$MODE'" 2>/dev/null || { log "$u $sha claimed by another driver: skip"; continue; }
+    if [ "$got" != "$sha" ]; then    # not a ladder: bounded on its own
+      m=$(awk -F'\t' -v u="$u" -v s="$sha" '$1==u && $2==s && $3=="SHA-MISMATCH"' "$R" | wc -l)
+      if [ "$m" -ge "$MISMATCH_MAX" ]; then row "$u" "$sha" MISMATCH-GIVEN-UP "" "" "$(date -Is)" "$m" "" final "" "$H"; log "$u $sha MISMATCH-GIVEN-UP after $m passes"
+      else row "$u" "$sha" SHA-MISMATCH "" "" "$(date -Is)" 0 "" "" "" "$H"; left=1; fi
+      continue
+    fi
     left=1
+    take_claim "$u" "$sha" || continue
     guard
     n=0; set -- $LADDER; lastmem=${!#}; st=""
     for mem in $LADDER; do
@@ -113,8 +150,9 @@ while :; do
       [ "$st" = OK ] && break
     done
     if [ "$st" = OK ]; then ssh -n "$H" "rm -f '$B/$u/6_final.odb' '$B/$u/STAGED.ok'"
-    elif [ "$RETRY" = 1 ]; then ssh -n "$H" "mv '$B/$u/STAGED.ok' '$B/$u/STAGED.failed-retry'; rmdir '$B/$u/claim.$sha.$MODE'"   # retry: set aside; free the claim for the next ladder
+    elif [ "$RETRY" = 1 ]; then ssh -n "$H" "mv '$B/$u/STAGED.ok' '$B/$u/STAGED.failed-retry'"   # retry: set aside
     fi
+    unclaim "$u" "$sha"; MINE=("${MINE[@]/"$u $sha"/}")    # ladder over: free the claim (a re-staged copy can be claimed again)
   done < <(todo)
   [ "$left" = 0 ] && break
   sleep "$POLL"

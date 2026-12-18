@@ -97,7 +97,7 @@ print("DRC_TRUTH real 0 markers 3")
 '''
 
 
-def run_driver(tmp_path, todo_rows, staged, env_extra=None, results=()):
+def run_driver(tmp_path, todo_rows, staged, env_extra=None, results=(), timeout=60):
     b = tmp_path / "stage"
     b.mkdir(exist_ok=True)
     bindir = tmp_path / "bin"
@@ -122,7 +122,10 @@ def run_driver(tmp_path, todo_rows, staged, env_extra=None, results=()):
                OTRUN_REMOTE=str(bindir / "otrun-remote"), SWEEP_POLL="0", HOURLY="0", STUB_LOG=str(tmp_path / "ssh.log"),
                MINFREE="1", HARDFLOOR="0")
     env.update(env_extra or {})
-    p = subprocess.run(["bash", str(DRIVER), "h", str(todo), "1 2"], env=env, capture_output=True, text=True, timeout=60)
+    try:
+        p = subprocess.run(["bash", str(DRIVER), "h", str(todo), "1 2"], env=env, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        p = None                                 # the driver was still waiting (a held claim): caller checks
     rows = [ln.split("\t") for ln in res.read_text().splitlines() if ln]
     return p, rows, b
 
@@ -166,21 +169,85 @@ def test_driver_without_retry_does_not_move_aside(tmp_path):
     assert (b / "u" / "STAGED.ok").exists() and not (b / "u" / "STAGED.failed-retry").exists()
 
 
-def test_driver_skips_a_claimed_unit(tmp_path):
+def claim_dir(tmp_path, unit, s, owner):
+    c = tmp_path / "stage" / unit / f"claim.{s}"
+    c.mkdir(parents=True)
+    (c / "owner").write_text(owner + "\n")
+    return c
+
+
+def test_driver_waits_on_a_fresh_foreign_claim_and_never_reports_success(tmp_path):
+    """a claim held by another live driver: no launch, the unit stays LEFT, no 'all units have final rows'"""
+    import time
     db = b"x"
-    stage = tmp_path / "stage" / "u"
-    stage.mkdir(parents=True)
-    (stage / f"claim.{sha(db)}.final").mkdir()
+    claim_dir(tmp_path, "u", sha(db), f"otherhost 4242 {int(time.time())}")
+    p, rows, _ = run_driver(tmp_path, [("u", sha(db))], {"u": db}, timeout=4)
+    assert p is None, "the driver must keep waiting while a claimed unit remains"
+    assert rows == []
+    log = (tmp_path / "driver.log").read_text()
+    assert "claimed by another driver (otherhost:4242)" in log and "all units have final rows" not in log
+
+
+def test_driver_takes_over_a_stale_claim(tmp_path):
+    db = b"x"
+    claim_dir(tmp_path, "u", sha(db), "otherhost 4242 1000")          # epoch 1000: far older than CLAIM_TTL_S
+    p, rows, b = run_driver(tmp_path, [("u", sha(db))], {"u": db})
+    assert p is not None and p.returncode == 0, p and p.stderr
+    assert rows and rows[0][2] == "OK"
+    assert "stale claim" in (tmp_path / "driver.log").read_text()
+    assert not (b / "u" / f"claim.{sha(db)}").exists(), "the claim is freed after the ladder"
+
+
+def test_driver_takes_over_a_dead_local_driver_claim(tmp_path):
+    import socket
+    import time
+    db = b"x"
+    host = subprocess.run(["hostname", "-s"], capture_output=True, text=True).stdout.strip() or socket.gethostname()
+    claim_dir(tmp_path, "u", sha(db), f"{host} 4194303 {int(time.time())}")   # pid that does not exist
     p, rows, _ = run_driver(tmp_path, [("u", sha(db))], {"u": db})
-    assert p.returncode == 0, p.stderr
-    assert rows == [], "a unit claimed by another driver must not be launched again"
-    assert "claimed by another driver" in (tmp_path / "driver.log").read_text()
+    assert p is not None and p.returncode == 0, p and p.stderr
+    assert rows and rows[0][2] == "OK"
+    assert "claim of dead driver" in (tmp_path / "driver.log").read_text()
 
 
-def test_driver_sha_mismatch_ends(tmp_path):
-    p, rows, _ = run_driver(tmp_path, [("u", NEW)], {"u": b"other"}, {"RETRY": "1"})
+def test_driver_reclaims_after_a_failed_ladder(tmp_path):
+    """retry: the failed ladder frees its claim, so a re-staged copy can be claimed and run again"""
+    db = b"bad"
+    p, rows, b = run_driver(tmp_path, [("u", sha(db))], {"u": db}, {"RETRY": "1", "FAKE_FAIL": "1"})
     assert p.returncode == 0, p.stderr
-    assert [r[2] for r in rows] == ["SHA-MISMATCH"] * 3 + ["GIVEN-UP"]
+    assert not (b / "u" / f"claim.{sha(db)}").exists()
+    (b / "u" / "STAGED.failed-retry").rename(b / "u" / "STAGED.ok")          # the stager re-stages it
+    p2, rows2, _ = run_driver(tmp_path, [("u", sha(db))], {}, {"RETRY": "1"}, results=["\t".join(r) for r in rows])
+    assert p2.returncode == 0, p2.stderr
+    assert rows2[-1][2] == "OK" and len(rows2) == len(rows) + 1
+
+
+def test_driver_sha_mismatch_does_not_consume_ladders(tmp_path):
+    db = b"good"
+    prior = [row("u", sha(db), "SHA-MISMATCH", "final")] * 5   # the old driver marked mismatch rows final
+    p, rows, _ = run_driver(tmp_path, [("u", sha(db))], {"u": db}, {"RETRY": "1"}, results=prior)
+    assert p.returncode == 0, p.stderr
+    assert rows[-1][2] == "OK", "earlier mismatch passes must not count toward MAX_LADDERS"
+
+
+def test_driver_sha_mismatch_is_bounded_separately(tmp_path):
+    for mode in ({"RETRY": "1"}, {}):
+        d = tmp_path / ("r" if mode else "f")
+        d.mkdir()
+        p, rows, _ = run_driver(d, [("u", NEW)], {"u": b"other"}, dict(mode, MISMATCH_MAX="3"))
+        assert p.returncode == 0, p.stderr
+        assert [r[2] for r in rows] == ["SHA-MISMATCH"] * 3 + ["MISMATCH-GIVEN-UP"]
+
+
+def test_driver_reverse_order(tmp_path):
+    a, c = b"a", b"c"
+    p, rows, _ = run_driver(tmp_path, [("ua", sha(a)), ("uc", sha(c))], {"ua": a, "uc": c}, {"REVERSE": "1"})
+    assert p.returncode == 0, p.stderr
+    assert [r[0] for r in rows] == ["uc", "ua"]
+    d = tmp_path / "fwd"
+    d.mkdir()
+    p, rows, _ = run_driver(d, [("ua", sha(a)), ("uc", sha(c))], {"ua": a, "uc": c})
+    assert [r[0] for r in rows] == ["ua", "uc"]
 
 
 def test_driver_minfree_is_warn_only(tmp_path):
