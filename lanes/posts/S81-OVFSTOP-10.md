@@ -2039,3 +2039,8 @@ My own pairs, checked (EXTRACTED):
 - **Remaining M4:** M4 still dominates (59% of 968).
   - xrt1 keeps 64.7% M4 OBS (its real metal is 20%; the grown OBS covers 65%) and eng_finish 47%.
   - Those two views, and the 4 generated SRAM/ROM types at 99.6-99.8% M4 blanket with no signed DB, are the M4 obstruction left in this kit (INFERENCE: not localised per bin yet).
+- **CORRECTION to the t9 ABSTRACT-EXACT result entry above:** the refusal is NOT a 500 cap.
+  - The stage-1 driver passes OT_GRT_RESID_MAX=5000; failfast caps it at FINAL_OVF-1 = 999, so 968 passes the total test.
+  - It fails resid_decide's CONCENTRATION test: 29 bins of 43 um, top-3 share 50.3% < 60%.
+  - Recomputed with the kit's own failfast_rules.py on congestion-10.rpt: top-8 share 82.6%, top-20 98.9%.
+  - The knob that would pass it is OT_GRT_RESID_BINS=8 (config.mk only; not on the pass-through list). Asked COORD.
