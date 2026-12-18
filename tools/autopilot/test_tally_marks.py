@@ -505,18 +505,56 @@ def test_a_header_only_file_with_an_old_header_gets_the_current_header_and_nothi
         assert M.ensure_bytes_gone_file(tmp_path) is False and p.read_text() == keep               # rows, comments, anything else: never touched
 
 
+EXC_H = "# unit\tlayer\treason\towner\tcounted\tdie\tdb_sha12\n"
+CNT = "counted at stage 1 (cited db)"
+
+
+def _old_stack_file(tmp_path, *rows):
+    (tmp_path / "OLD-STACK.tsv").write_text("# h\n" + "".join("%s\t%s\t%s\t%s\n" % r for r in rows))
+
+
 def test_old_stack_exception_binds_to_unit_die_and_database(tmp_path):
     """COORD 12-18: an exception row excepts only its own unit (and die, and database when it names one)"""
     a, b, c = "1" * 64, "2" * 64, "3" * 64
-    (tmp_path / "OLD-STACK.tsv").write_text("# h\n%s\tKV\tu1\tM11\n%s\tKV\tu2\tM10\n%s\tQC\tu3\tM10\n" % (a, b, c))
-    head = "# unit\tlayer\treason\towner\tcounted\tdie\tdb_sha12\n"
+    _old_stack_file(tmp_path, (a, "KV", "u1", "M11"), (b, "KV", "u2", "M10"), (c, "QC", "u3", "M10"))
     (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(
-        head + "u1\tM11\tr\to\tc\tKV\t%s\n" % ("9" * 12)             # right unit and die, a DIFFERENT database: not excepted
-        + "other\tM10\tr\to\tc\tKV\t-\n"                             # another unit at the same layer and die: u2 stays marked
-        + "u3\tM10\tr\to\tc\tKV\t-\n")                               # right unit, other die (u3 is QC): stays marked
+        EXC_H + "u1\tM11\tr\to\t%s\tKV\t%s\n" % (CNT, "9" * 12)             # right unit and die, a DIFFERENT database: not excepted
+        + "other\tM10\tr\to\t%s\tKV\t-\n" % CNT                              # another unit at the same layer and die: u2 stays marked
+        + "u3\tM10\tr\to\t%s\tKV\t-\n" % CNT)                                # right unit, other die (u3 is QC): stays marked
     assert M.old_stack(tmp_path) == {a, b, c}
-    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(head + "u1\tM11\tr\to\tc\tKV\t%s\n" % a[:12] + "u2\tM10\tr\to\tc\tkv\t-\n" + "u3\tM10\tr\to\tc\tQC\t-\n")
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\tKV\t%s\n" % (CNT, a[:12]) + "u2\tM10\tr\to\t%s\tkv\t-\n" % CNT + "u3\tM10\tr\to\t%s\tQC\t-\n" % CNT)
     assert M.old_stack(tmp_path) == set()
+
+
+def test_a_malformed_db_sha12_is_refused_and_logged_never_a_wildcard(tmp_path, capsys):
+    """#259 review HIGH: a malformed db_sha12 acted as a wildcard and excepted the unit for ANY database, including a re-route above the grant"""
+    a = "ab" * 32
+    _old_stack_file(tmp_path, (a, "KV", "u1", "M11"))
+    for bad in ("abc", a[:11], a[:12].upper(), "zz" * 6, a[:16], "ab cd ef gh "):
+        (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\tKV\t%s\n" % (CNT, bad))
+        assert M.old_stack(tmp_path) == {a}, bad                                       # still marked: the row excepts nothing
+        assert "1 refused row(s)" in capsys.readouterr().err
+    for ok in ("-", "", a[:12]):                                                       # blank or '-' = any database; the exact 12 hex digits = that one
+        (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\tKV\t%s\n" % (CNT, ok))
+        assert M.old_stack(tmp_path) == set(), repr(ok)
+
+
+def test_only_counted_exception_rows_except_and_die_dash_is_a_wildcard(tmp_path, capsys):
+    """#259 review: m11_exception.py writes ARM rows ('arm (not counted)'); the `counted` column must start with 'counted'; die '-' is the writer's default;
+    a row with fewer than six columns (no die) is refused"""
+    a = "cd" * 32
+    _old_stack_file(tmp_path, (a, "S81", "u1", "M11"))
+    for col in ("arm (not counted)", "unrouted", "not the cited database", "", "not counted"):
+        (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\ts81\t-\n" % col)
+        assert M.old_stack(tmp_path) == {a}, col
+    for col in ("counted", "counted (baseline route)", CNT):
+        (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\t-\t-\n" % col)             # die '-' and sha '-': both wildcards
+        assert M.old_stack(tmp_path) == set(), col
+    capsys.readouterr()
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\n")                                           # two columns: unit + layer only
+    assert M.old_stack(tmp_path) == {a} and "1 refused row(s)" in capsys.readouterr().err
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\n" % CNT)                        # five columns: no die
+    assert M.old_stack(tmp_path) == {a}
 
 
 def test_a_non_utf8_file_is_left_untouched_not_a_crash(tmp_path):

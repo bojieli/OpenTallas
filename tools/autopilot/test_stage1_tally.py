@@ -1261,9 +1261,9 @@ def test_granted_m10_m11_exceptions_are_not_old_stack_through_the_real_publish_p
         (S11, "mod_d", "M11"), (S10, "core_x", "M10"), (S12, "b", "M12"), (SU, "c", "M11"))))
     (lanes / "M10-M11-EXCEPTIONS.tsv").write_text(
         EXC_HEAD
-        + "mod_d\tM11\tstack13 M11 arm vs M9 comparison kit\tKV-DSDV\tarm\tkv\t%s\n" % S11[:12]                      # listed, sha matches
-        + "core_x\tM10\tdata net on M10: physical fix tried and failed\tKV\tcounted\tKV\t-\n"                       # listed, no sha: matches by unit + die
-        + "b\tM12\tsignal metal above M9 on the superseded 13-layer-stack plan\tKV\tcounted\tKV\t%s\n" % S12[:12]   # M12 is never excepted
+        + "mod_d\tM11\tstack13 M11 comparison kit\tKV-DSDV\tcounted at stage 1 (cited db)\tkv\t%s\n" % S11[:12]                      # listed, sha matches
+        + "core_x\tM10\tdata net on M10: physical fix tried and failed\tKV\tcounted (baseline route)\tKV\t-\n"                       # listed, no sha: matches by unit + die
+        + "b\tM12\tsignal metal above M9 on the superseded 13-layer-stack plan\tKV\tcounted at stage 1 (cited db)\tKV\t%s\n" % S12[:12]   # M12 is never excepted
         + "c\tM10\tgranted at M10 only\tKV\tcounted\tKV\t%s\n" % SU[:12])                                            # unit listed at M10, the database is at M11: above the grant
     cache = tmp_path / "c.json"
     cache.write_text(json.dumps(CACHE))
@@ -1273,6 +1273,20 @@ def test_granted_m10_m11_exceptions_are_not_old_stack_through_the_real_publish_p
     assert "reroute pending; counted below, shown apart): stage 1 2," in (lanes / "STAGE1-SUMMARY.txt").read_text()
     (lanes / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_HEAD)                                                          # nothing granted: all four are marked again
     assert [_old_stack_rows(tmp_path, cache)[u]["old_stack"] for u in ("d", "core_x", "b", "c")] == ["yes"] * 4
+
+
+def test_the_net_line_subtracts_old_stack_units_but_not_granted_exceptions(tmp_path):
+    """#259 review (surviving mutant): the NET line shares the one old-stack reader; a granted M10/M11 exception stays in 'stage 1 that stands'.
+    Also pins the intended rule for rows that owe no reroute: an OLD-STACK row below M10 or with an unparseable layer is not old stack"""
+    sha = lambda c: c * 64
+    rows = [dict(die="KV", unit=u, stage1="yes", basis="EVIDENCE", odb_sha256=sha(c)) for u, c in (("exc", "1"), ("m12", "2"), ("m9", "3"), ("dash", "4"))]
+    (tmp_path / "OLD-STACK.tsv").write_text("# h\n%s\tKV\texc\tM11\n%s\tKV\tm12\tM12\n%s\tKV\tm9\tM9\n%s\tKV\tdash\t-\n" % (sha("1"), sha("2"), sha("3"), sha("4")))
+    assert S.net_line(rows, tmp_path).startswith("NET stage 1 (active four): 2 = 4 - 2 old-stack - 0 signed-flag-only unverified")        # exc (no grant yet) and m12; m9 and the unparseable layer owe no reroute
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_HEAD + "exc\tM11\tr\to\tcounted\tKV\t%s\n" % sha("1")[:12])
+    assert S.net_line(rows, tmp_path).startswith("NET stage 1 (active four): 3 = 4 - 1 old-stack")                                       # the grant takes exc out
+    (tmp_path / "OLD-STACK.tsv").write_text("# h\n%s\tKV\texc\tM11\n%s\tKV\tm12\tM12\n" % (sha("1"), sha("2")))
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_HEAD)
+    assert S.net_line(rows, tmp_path).startswith("NET stage 1 (active four): 2 = 4 - 2 old-stack")                                   # no grant: exc counts as old stack again
 
 
 def test_per_day_lines_take_the_last_row_of_each_day_and_the_newest_seven_days(tmp_path):

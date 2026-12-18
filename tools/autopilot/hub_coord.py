@@ -132,6 +132,7 @@ REQUIRED_LEDGERS = (
 OPTIONAL_LEDGERS = {
     "CODEX-DNC-LIFT.tsv": "absent, private control holds remain in force for all records",
     "STAGE1-SERIES.tsv": "an OUTPUT of the count, appended by stage1_tally; never read as credit",
+    "DRC-PROVEN-SERIES.tsv": "an OUTPUT of the count (one row per publish: HEAD/QC DRC proven), appended by stage1_tally; never read as credit",
     "COUNT-CHANGES.tsv": "an OUTPUT of the count, appended by stage1_tally; never read as credit",
     FLOOR_FILE: "the collapse baseline itself; absent by design until the first successful publish",
     "PWR-PRECHECK.tsv": "genuinely absent on the live hub and correctly treated as empty there",

@@ -713,14 +713,31 @@ def unit_verdicts(lanes):
 
 
 def m10_m11_exceptions(lanes):
-    """lanes/M10-M11-EXCEPTIONS.tsv (unit, layer, reason, owner, counted, die, db_sha12): -> [(unit, die lower-case or '', layer number, db_sha12 or '')] of the rows
-    granted at M10 or M11 (OWNER 12-08: signal metal on M10-M11 only by exception; M12-M13 is never excepted: those rows stay old-stack)"""
-    out = []
-    for f in _lines(Path(lanes) / "M10-M11-EXCEPTIONS.tsv"):
+    """lanes/M10-M11-EXCEPTIONS.tsv (unit, layer, reason, owner, counted, die, db_sha12): -> [(unit, die lower-case or '' = any die, layer number, db_sha12 or '' = any
+    database)] of the COUNTED exceptions granted at M10 or M11 (OWNER 12-08: signal metal on M10-M11 only by exception; M12-M13 is never excepted).
+    Rules (#259 review): the `counted` column must START with 'counted' ('counted (baseline route)', 'counted at stage 1 (cited db)', ...): an ARM row
+    ('arm (not counted)', written by m11_exception.py), 'unrouted' and 'not the cited database' except nothing; die and layer are required (a row of
+    fewer than six columns is refused); die '-' and db_sha12 blank or '-' are wildcards; a db_sha12 that is not exactly 12 lower-case hex digits is
+    MALFORMED: the row is refused and logged, never a wildcard (a malformed sha used to except the unit for ANY database, including a re-route)"""
+    out, bad = [], []
+    for n, f in enumerate(_lines(Path(lanes) / "M10-M11-EXCEPTIONS.tsv"), 1):
         lay = (f[1] if len(f) > 1 else "").strip().lstrip("M")
-        if len(f) >= 2 and lay.isdigit() and int(lay) in (10, 11):
-            sha12 = (f[6].strip() if len(f) > 6 else "")
-            out.append((f[0].strip(), (f[5].strip().lower() if len(f) > 5 else ""), int(lay), sha12 if re.fullmatch(r"[0-9a-f]{12}", sha12) else ""))
+        if f and f[0].strip() == "unit":
+            continue                                                   # the header row
+        if not (len(f) >= 6 and lay.isdigit() and int(lay) in (10, 11)):
+            if len(f) > 1 and lay.isdigit() and int(lay) in (10, 11):
+                bad.append("%s (fewer than 6 columns)" % f[0].strip())
+            continue
+        sha12 = f[6].strip() if len(f) > 6 else ""
+        if sha12 not in ("", "-") and not re.fullmatch(r"[0-9a-f]{12}", sha12):
+            bad.append("%s (db_sha12 %r)" % (f[0].strip(), sha12[:20]))
+            continue
+        if not re.match(r"counted\b", f[4].strip()):
+            continue
+        die = f[5].strip().lower()
+        out.append((f[0].strip(), "" if die in ("", "-") else die, int(lay), "" if sha12 in ("", "-") else sha12))
+    if bad:
+        print("tally_marks: M10-M11-EXCEPTIONS.tsv: %d refused row(s) (first 3: %s)" % (len(bad), "; ".join(bad[:3])), file=sys.stderr)
     return out
 
 
