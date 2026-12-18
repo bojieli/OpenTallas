@@ -1602,3 +1602,59 @@ def test_a_missing_or_corrupt_baseline_is_loud_and_never_stops_the_publish(tmp_p
     (lanes / "STAGE1-TALLY.tsv").write_text("")
     assert S.write([item("a", record="1" * 64, odb_sha256=X)], cache, tmp_path, "t4")
     assert "no baseline tally (.tally.last has no tally rows; STAGE1-TALLY.tsv has no tally rows)" in capsys.readouterr().err
+
+
+def _two(tmp_path, cands, allow=None, first=None):
+    """publish unit KV a: first with its counted record (r1/X), then with `cands` (a list of (record, db, generated)) through the real publish path"""
+    import swap_allowed
+    lanes = seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    S.write([item("a", record="1" * 64, odb_sha256=X, generated="1")], cache, tmp_path, "t1")
+    for rec, db, gen in (first or ()):
+        pass
+    if allow is not None:
+        (lanes / "SWAP-ALLOWED.tsv").write_text(allow)
+    items = [item("a", record="1" * 64, odb_sha256=X, generated="1")] + [item("a", record=r, odb_sha256=d, generated=g) for r, d, g in cands]
+    rows = S.write(items, cache, tmp_path, "t2")
+    return by_unit(rows)["a"], lanes
+
+
+def test_a_waiting_candidate_does_not_replace_the_counted_record(tmp_path, capsys):
+    """COORD R83 (3): a newer record for a counted unit is only a candidate; it waits (loudly) until SWAP-ALLOWED.tsv names it"""
+    r2 = "2" * 64
+    capsys.readouterr()
+    a, lanes = _two(tmp_path, [(r2, Y, "2")])
+    err = capsys.readouterr().err
+    assert (a["record"], a["odb_sha256"], a["stage1"]) == ("1" * 64, X, "yes")                  # the counted record stays
+    assert "candidate waiting: KV a counted record %s" % ("1" * 12) in err and "CANDIDATE WAITING: 1 counted unit(s)" in err
+    assert "CANDIDATE WAITING" in (lanes / "PUBLISHED-COUNT.txt").read_text()
+    cc = lanes / "COUNT-CHANGES.tsv"
+    assert S.SWAP_TEXT not in (cc.read_text() if cc.exists() else "")                          # nothing swapped, nothing logged
+
+
+def test_a_swap_allowed_row_lets_the_named_record_in(tmp_path, capsys):
+    import swap_allowed
+    r2 = "2" * 64
+    gate = "96 nm gate: 0 new markers vs counted (KV-PV-STRAP 12-18)"
+    row = "KV\ta\t%s\t%s\n" % (r2, gate)
+    a, lanes = _two(tmp_path, [(r2, Y, "2")], allow=row)
+    assert (a["record"], a["odb_sha256"]) == (r2, Y)                                            # named: it replaces the counted record
+    assert S.SWAP_TEXT + "database %s -> %s" % (X[:12], Y[:12]) in (lanes / "COUNT-CHANGES.tsv").read_text()
+    assert "CANDIDATE WAITING" not in (lanes / "PUBLISHED-COUNT.txt").read_text()
+    # a row that names another record, or is malformed (short record, no gate text), is no permission
+    for allow in ("KV\ta\t%s\t%s\n" % ("3" * 64, gate), "KV\ta\t%s\t%s\n" % (r2[:12], gate), "KV\ta\t%s\t\n" % r2, "QC\ta\t%s\t%s\n" % (r2, gate)):
+        a, _ = _two(tmp_path / ("n%d" % hash(allow)), [(r2, Y, "2")], allow=allow)
+        assert a["record"] == "1" * 64, allow
+    for allow in ("KV\ta\t%s\t%s\n" % (r2[:12], gate), "KV\ta\t%s\t\n" % r2):                  # malformed rows are reported and are no permission
+        (tmp_path / "m").mkdir(exist_ok=True)
+        (tmp_path / "m" / "SWAP-ALLOWED.tsv").write_text(allow)
+        assert swap_allowed.read(tmp_path / "m") == (set(), ["SWAP-ALLOWED.tsv:1"])
+    # the guarded writer: validates, one row per (die, unit, record), append only
+    d = tmp_path / "w"
+    assert swap_allowed.append(d, "KV", "a", r2, gate).startswith("KV\ta\t" + r2)
+    import pytest
+    for bad in (("KV", "a", r2, gate), ("KV", "a", "x" * 64, gate), ("KV", "a", "4" * 64, "  "), ("", "a", "4" * 64, gate)):
+        with pytest.raises(ValueError):
+            swap_allowed.append(d, *bad)
+    assert swap_allowed.read(d)[0] == {("KV", "a", r2)}

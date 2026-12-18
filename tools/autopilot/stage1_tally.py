@@ -41,6 +41,7 @@ import count_inputs  # noqa: E402
 import hub_coord  # noqa: E402
 import merged_drc_gate  # noqa: E402
 import owner_list  # noqa: E402
+import swap_allowed  # noqa: E402
 import tally_marks  # noqa: E402
 
 VARIANT = re.compile(r"__(a\d+_\d{4}|legalrows_\d+)$")
@@ -288,7 +289,8 @@ def counter_signed_dbs(cache):
     return out
 
 
-def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), frozenset()), bound=None, aliases=None, legacy_pick=frozenset()):
+def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), frozenset()), bound=None, aliases=None, legacy_pick=frozenset(),
+          keep=None, allowed=frozenset(), waiting=None):
     """-> list of one dict per current-plan unit"""
     type_status, class_owners = type_status or {}, class_owners or {}
     aliases = aliases or {}
@@ -333,6 +335,15 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
                     cite, basis = alt, SIGNOFF
             cite = [c for c in cite if want and (c.get("odb_sha256") or "") == want] or cite
             best = pick_record(cite, legacy=(short, key) in legacy_pick)
+            # COORD R83 (3): a counted unit's record changes only when SWAP-ALLOWED.tsv names the NEW record (a gate result cited); otherwise the
+            # counted record stays and the candidate is reported as waiting.  A counted record that is no longer among the candidates cannot be kept.
+            counted = (keep or {}).get((short, key))
+            if counted and best and best.get("record") != counted and (short, key) not in {(d, u) for d, u, _ in allowed}:
+                prev = [c for c in cite if c.get("record") == counted]
+                if prev:
+                    if waiting is not None:
+                        waiting.append((short, key, counted, best.get("record") or "", best.get("odb_sha256") or ""))
+                    best = prev[0]
             private = ""
             if best and is_held(best, held):
                 private = "CITES-HELD-RECORD"
@@ -1021,7 +1032,11 @@ def _write_locked(items, cache_path, coord, stamp=None):
     held = merged_drc_gate.hold_identities(lanes / "COUNT-DO-NOT-COUNT.tsv")
     bound = {(f[0], f[1]): f[2] for f in tally_marks._lines(lanes / "DIE-BOUND.tsv") if len(f) >= 3}     # die <tab> unit <tab> db sha256 <tab> evidence
     aliases = count_alias.aliases(lanes / "COUNT-ALIAS.tsv")
-    rows = tally(items, cache, table(lanes / "TYPE-STATUS.tsv"), table(lanes / "CLASS-OWNERS.tsv"), held, bound, aliases, legacy_pick=legacy_picks(lanes / "RECORD-PICK-LEGACY.tsv"))
+    before, baseline_warn = baseline(lanes)
+    allowed, bad_swaps = swap_allowed.read(lanes)
+    waiting = []
+    rows = tally(items, cache, table(lanes / "TYPE-STATUS.tsv"), table(lanes / "CLASS-OWNERS.tsv"), held, bound, aliases, legacy_pick=legacy_picks(lanes / "RECORD-PICK-LEGACY.tsv"),
+                 keep={k: v.get("record") for k, v in before.items() if v.get("stage1") == "yes" and v.get("record")}, allowed=allowed, waiting=waiting)
     try:
         ap = Path(coord) / "autopilot"
         cfg = json.loads((ap / "kit_wave.json").read_text())
@@ -1045,7 +1060,15 @@ def _write_locked(items, cache_path, coord, stamp=None):
     drift = _patched_copy_drift(_here())                # OPS-LANE 12-15: logged every run it is seen, not just in the header, so its start time is on record
     _append(lanes / "PATCHED-COPY-DRIFT.tsv", "# time\trun\tnote", [("%s\t%s\t%s" % (stamp, run, drift))] if drift else [])
     last_tally = lanes / ".tally.last"                  # REVIEW-R27: untracked baseline; a hub sync restored the tracked tally and re-logged old rows
-    before, baseline_warn = baseline(lanes)
+    if bad_swaps:
+        print("stage1_tally: malformed rows in %s (ignored, never a permission): %s" % (swap_allowed.NAME, ", ".join(bad_swaps[:5])), file=sys.stderr)
+    if waiting:                                        # COORD R83 (3): loud, in the header line too, never a publish gate
+        note = "CANDIDATE WAITING: %d counted unit(s) keep their counted record, a newer candidate has no row in %s (first: %s %s candidate %s db %s)" % (
+            len(waiting), swap_allowed.NAME, waiting[0][0], waiting[0][1], waiting[0][3][:12], waiting[0][4][:12])
+        print("stage1_tally: " + note, file=sys.stderr)
+        for w in waiting:
+            print("stage1_tally: candidate waiting: %s %s counted record %s, candidate record %s db %s" % (w[0], w[1], w[2][:12], w[3][:12], w[4][:12]), file=sys.stderr)
+        drift = (drift + "; " if drift else "") + note
     if baseline_warn:                                  # COORD R82 (C): never silent, never a publish gate
         print("stage1_tally: ADVISORY " + baseline_warn, file=sys.stderr)
         drift = (drift + "; " if drift else "") + "ADVISORY " + baseline_warn
