@@ -6183,6 +6183,11 @@ def gen_env_scrub(gen_env):
     return "".join(f"unset {k}; " for k in GEN_ENV_SCRUB_KEYS if k not in named)
 
 
+def gen_env_exports(gen_env, quote=shlex.quote):
+    """the one place the generator's env prefix is built (type gen and core gen): scrub of unnamed opt-in keys, then the spec's exports"""
+    return gen_env_scrub(gen_env) + "".join(f"export {k}={quote(v)}; " for k, v in sorted((gen_env or {}).items()))
+
+
 def wave_gen_env(cfg, die, item):
     """the gen env a wave attempt of die/item gets now: die flow_tag -> OT_FLOW_TAG, die_gen_env + item_env (validated), stops_off cell waiver,
     the multi-VT die default (multivt_default), the tap_assign die opt-in (tap_assign_default, off by default), the tool-placed relay default (toolplace_default), the QC pad-chain siting default (pad_chain_site_default).  spec_for and private-spec / run-item's
@@ -14927,7 +14932,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         rgp, rga = region_guide_cmd(sp, True)
         # WAVE-ENV-CORE-1122 (COORD, FABLE-KV-DIE): the core generator gets the row's gen env exactly as the type gen does (it
         # writes the env-only knobs into the core kit's config.mk); before this a kind=core row generated with no gen env at all
-        cenv = gen_env_scrub(sp.get("gen_env")) + "".join(f"export {k}={q(v)}; " for k, v in sorted((sp.get("gen_env") or {}).items())) + "export OT_KIT_WAVE=1; "
+        cenv = gen_env_exports(sp.get("gen_env"), q) + "export OT_KIT_WAVE=1; "
         rc, txt = run("gen", otrun(sp["gen_mem_gb"], 2, W, f"cd {q(tsrc)} && {cenv}{rgp}{gcmd}{rga}", gh, action="gen"))
         if rc:
             return fail("gen", txt)
@@ -15135,7 +15140,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         if plan is None:
             return prc
     if not core:
-        genv = gen_env_scrub(sp.get("gen_env")) + "".join(f"export {k}={q(v)}; " for k, v in sorted((sp.get("gen_env") or {}).items()))
+        genv = gen_env_exports(sp.get("gen_env"), q)
         # FLOW-NOADV-R3 11-20: PLACE-SETUP-STOP applies to kit-wave gens only (shell exports, not part of the spec / input hashes); re-sign picks are exempt
         genv += "export OT_KIT_WAVE=1; " + ("export OT_RESIGN=1; " if sp.get("resign") else "")
         if reviewed_station:
