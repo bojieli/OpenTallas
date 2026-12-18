@@ -84607,3 +84607,5 @@ epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
 - OPS-LANE 00:25 PST epyc13 canary 256 MB dsync: 2.619330634 s
+- 2026-12-18 00:27 PST KIT-WAVE CAUSE-CAP-HELD -> COORD: 1 row(s) held after the same failure twice; fix the cause (a changed plan block or a retry key <item>@<n>:fix=<sha> releases each): s81/ot_s81sl_leaf__t8: CAUSE-CAP [owner COORD]: attempt 22 failed on ROUTING|geom|grt-overflow: drc N OT_GRT_OVERFLOW_ABORT stage=grt class=GR and 1 automatic relaunch(es) of type ot_
+- 2026-12-18 00:27 PST KIT-WAVE CAUSE-CAP-HELD -> QC-INT-R3: 2 row(s) held after the same failure twice; fix the cause (a changed plan block or a retry key <item>@<n>:fix=<sha> releases each): qwen_compute/cbn_q00__cl622f65d2: CAUSE-CAP [owner QC-INT-R3]: attempt 4 failed on ROUTING|geom|grt-overflow: drc N OT_GRT_OVERFLOW_ABORT stage=grt class=GR and 1 automatic relaunch(es) of type  | qwen_compute/coll_core: CAUSE-CAP [owner QC-INT-R3]: attempt 4 failed on ROUTING|geom|grt-overflow: drc N OT_GRT_OVERFLOW_ABORT stage=grt class=GR and 1 automatic relaunch(es) of type 
