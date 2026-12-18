@@ -505,6 +505,8 @@ def test_gate_without_bind_out_refuses_but_advisory_warns(tmp_path, monkeypatch,
     adv = S.findings(_plan(), str(plan), None, None)
     assert adv[0].startswith("WARN ") and "no strict bind out" in adv[0] and not any(x.startswith("FAIL ") for x in adv)
     assert S.main([str(plan)]) == 0
+    cli = S.findings(_plan(), str(plan), None, None, require_bind=True)
+    assert cli[0].startswith("WARN ") and "no strict bind out" in cli[0] and not any(x.startswith("FAIL ") for x in cli)   # gate off: the CLI path WARNs too
     _gate(monkeypatch, True)
     g = S.findings(_plan(), str(plan), None, None, require_bind=True)
     assert g[0].startswith("FAIL ADV-STN-SRC-HOP source-seat hops not checked: no strict bind out") and "refuses" in g[0]
@@ -674,7 +676,7 @@ def test_pre_run_through_plan_advisory_keeps_missing_bind_warn_under_the_gate(tm
 
 def test_reach_not_cross_checked_when_die_reach_is_absent_or_not_numeric(tmp_path, monkeypatch):
     _gate(monkeypatch, True)
-    for bad in ("absent", None, "405", True, [405]):
+    for bad in ("absent", None, "405", True, [405], float("nan"), float("inf")):
         raw = _seat_all_at(100.0)
         if bad == "absent":
             del raw["die"]["reach_um"]
@@ -692,6 +694,8 @@ def test_reach_not_cross_checked_when_die_reach_is_absent_or_not_numeric(tmp_pat
 
 def test_real_plans_of_record_carry_the_reach_this_check_uses():
     root = Path(__file__).resolve().parents[2] / "physical" / "die_plan"
+    if not root.is_dir():
+        pytest.skip("physical/die_plan is not in this checkout (sparse cone too narrow; conftest FULL_SUITE_DIRS names it): no real plan to read")
     found = []
     for f in sorted(root.glob("*/plan_of_record/*.json")):
         try:
@@ -727,3 +731,28 @@ def test_two_pv_files_that_disagree_are_reported(tmp_path):
 def test_hard_is_judged_by_identity_not_truthiness(tmp_path):
     rr, st = S.rows(_plan(hard="no"), "p.json", None, _bind_out(tmp_path), seats=MEASURED)
     assert st["types"] == 1 and rr                                                                   # only the literal True skips a type
+
+
+def _plan_station_source(banks, nregs=1):
+    """station 1 of the real row is fed by u_ist_bb_0, itself a plan station of row bus:bb (1 regs_um entry, `banks` banks of 257 sites)"""
+    raw = _plan()
+    site = [1501.2, 170.64]
+    raw["partition_types"][TYPE]["internal_stations"].append(
+        {"conn": "bus:bb", "from_um": [1400.0, 170.0], "to_um": [1600.0, 170.0], "regs_um": [site] * nregs, "bits": 256,
+         "bit_sites_um": [[site] * 257 for _ in range(banks)]})
+    sv = (FX / "kv3_pv_v6e_part.sv").read_text()
+    add = (f"    wire [255:0] bbq;\n    ot_dp_st #(.W(256)) u_ist_bb_0 (.clk(clk), .rst_n(rst_n), .d({AST}_q[255:0]), .ea(rst_n), .q(bbq), .eq(bbeq));\n"
+           f"    ot_dp_st #(.W(256)) u_ist_{CONN[4:]}_1 (.clk(clk), .rst_n(rst_n), .d(bbq[255:0]), .ea(rst_n), .q(x1_q), .eq(x1_eq));\nendmodule")
+    return raw, sv.replace("endmodule", add)
+
+
+def test_plan_station_source_with_a_bank_count_mismatch_is_unseated_not_guessed(tmp_path):
+    raw, sv = _plan_station_source(1)                                                                  # kit shape: 1 bank per regs_um entry
+    ok = _by_src(S.rows(raw, "p.json", None, _bind_out(tmp_path / "a", sv=sv), seats=MEASURED)[0], "_1")["u_ist_bb_0"]
+    assert ok["status"] == "OK" and ok["seat_how"] == "plan station" and _near(ok["hop_um"], 393, 0.02)
+    raw, sv = _plan_station_source(2)                                                                  # len(regs_um) + 1 banks: refused by the kit
+    bad = _by_src(S.rows(raw, "p.json", None, _bind_out(tmp_path / "b", sv=sv), seats=MEASURED)[0], "_1")["u_ist_bb_0"]
+    assert bad["status"] == "UNSEATED" and bad["hop_um"] is None and bad["seated"] == 0
+    raw, sv = _plan_station_source(1, nregs=2)                                                         # FEWER banks than regs_um entries
+    few = _by_src(S.rows(raw, "p.json", None, _bind_out(tmp_path / "c", sv=sv), seats=MEASURED)[0], "_1")["u_ist_bb_0"]
+    assert few["status"] == "UNSEATED" and few["hop_um"] is None

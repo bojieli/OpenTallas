@@ -157,7 +157,9 @@ def _sites(row, j, width):
     regs = [tuple(r[:2]) for r in row.get("regs_um") or [] if H._xy(r)]
     banks = row.get("bit_sites_um")
     if banks:
-        if len(banks) == len(regs) and 0 <= j < len(banks):                # kit_istations.py:313: one bank per regs_um entry
+        if len(banks) != len(regs):                                        # kit_istations.py:313: never guessed, for a station AND for a source that is one
+            return None, "bank-count"
+        if 0 <= j < len(banks):                # kit_istations.py:313: one bank per regs_um entry
             b = banks[j]
             return [H._xy(p) for p in b[:width]] + [None] * max(0, width - len(b)), "bit_sites_um"
     if j < len(regs):
@@ -429,7 +431,7 @@ def findings(raw, plan_path, tree=None, bind_out=None, **kw):
             head.append(f"{nb} {CHECK} source-seat hops not checked: no strict bind out (bind_report.json + rtl/) beside the plan or under the tree "
                         f"(the leg rows below are plan-only)" + (f"; {GATE_ENV}=1 refuses a post-bind run that did not check the source seats" if nb == "FAIL" else ""))
         dr = raw["die"].get("reach_um") if isinstance(raw.get("die"), dict) else None
-        if isinstance(dr, bool) or not isinstance(dr, (int, float)):
+        if isinstance(dr, bool) or not isinstance(dr, (int, float)) or not math.isfinite(dr):
             head.append(f"WARN {CHECK} die.reach_um absent or not a number ({dr!r}): reach not cross-checked against cbc_rules.REACH_GATE_UM {reach:g}")
         elif abs(float(dr) - reach) > 1e-6:
             head.append(f"{fail} {CHECK} REACH-MISMATCH: die.reach_um {dr:g} != cbc_rules.REACH_GATE_UM {reach:g} (this check uses {reach:g}); "
