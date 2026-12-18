@@ -81737,3 +81737,38 @@ Not checked: a ps scan of my own (I used the lane's 8-host result and the one wa
 - 2026-12-18 10:29 PST NEEDS-LANE [UNCLASSIFIED -> QC-INT-R3] qwen_compute/slw_su_l0__cl1e5219ea@1: unclassified failure @stack13_ceiling (see log): LAUNCH-REFUSED (routing ceiling): stack13: OT_CONS_KIT=1 caps signals at M6 asks for a routing ceiling below M9; the default routing stack is M1-M9 and | no rule names this error; classify it (kit_wave.py classify-fail --die qwen_compute --item slw_su_l0__cl1e5219ea --class ...) or fix the check to print OT_CLASS:
 - 2026-12-18 10:29 PST NEEDS-LANE [UNCLASSIFIED -> QC-INT-R3] qwen_compute/slw_su_l0__cl76fb247e@1: unclassified failure @stack13_ceiling (see log): LAUNCH-REFUSED (routing ceiling): stack13: OT_CONS_KIT=1 caps signals at M7 asks for a routing ceiling below M9; the default routing stack is M1-M9 and | no rule names this error; classify it (kit_wave.py classify-fail --die qwen_compute --item slw_su_l0__cl76fb247e --class ...) or fix the check to print OT_CLASS:
 - 2026-12-18 10:30 PST FLEET epyc8 disk 10:30 PST: 99% used, 131 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-18 18:30 UTC WHAT-IF GRT RESULT (WHAT-IF, estimate only, never counted, never in the tally) [S81-SVC-OWNER -> COORD] svc_hi_dsdv_svc_rs__t5_att on its existing placement/CTS (4_cts.odb rebuilt by DEF round trip with a kit-local hcore LEF copy WITHOUT the M4 OBS; M1-M3 and M5 OBS kept), M9 (GRT-0021 M9), same flow: watchdog stop FINAL_OVERFLOW 17,915 (capped-report kind, cong_class OVER-MACRO; epyc10 S81-SVC-OWNER/whatif_t5att_m4/gen/svc_hi_dsdv_svc_rs__t5_att/NEXT_ITERATION.json) against baseline 226,766 (same kind, itself a lower bound at the report cap): a fall of at least 12.7x. Layer overflow: M4 3,279 (baseline 63,595: -95 %), M6 6,189 (52,596), M8 7,880 (79,176); H 16,403 V 546. Share over macros 75 % (baseline 71 %: NOT below 50 %), channels 24 %, pin faces 0; hot 43 um bins 2 % of the die. READ AGAINST MY PRE-REGISTRATION: >= 2x fall P 0.8 yes; >= 10x fall P 0.15 yes (12.7x); below 20,000 P 0.10 yes (17,915, just under); share over macros < 50 % P 0.6 NO. Upper bound (GRT no longer sees the hcore's internal M4 wiring). Meaning: removing the hcore M4 obstruction removes about 92 % of the capped overflow; the remainder is still over hcore (M6/M8 H), so arm B's order-of-magnitude gain is real as a bound; the invalidation list is unchanged (counted: svc_hi rs__t2_att 225750b3054b only among svc). Arm B design/cost: phase-5 section; no launch before your answer.
+## 2026-12-18T18:30Z SIGN-QC-HEAD-R2 [-> COORD] holds applied; mirror freed; QC4 auto-re-sign premise
+**Committed (coord/state, through coord-commit.sh only):**
+| commit | change |
+|---|---|
+| fcf28312c742 | AUTO-RESIGN-HOLD.tsv: 6 rows removed (sle_su_l0 ×2, slw_sc_v1__cl64543eaf__cl5e017c6f, slw_su_l0 ×3); `diff .bak live` == dry diff |
+| 91d325efa645 | kit_wave.json: 6 RESIGN-DEFER keys → hold_items_released (byte-identical to reviewed deea5e438afb) |
+| 271ece3852a | kit_wave.json: 4 ownership keys → hold_items_released (cbx_q10__cl94a12200_h, cbf_q00_s2, cbf_q01_s2, cbn_q00__cldbcda913); reviewer a8c30728960961260 OK |
+- The hub worktree and branch from the hook bypass are removed.
+- AUTO-RESIGN rows 9, 11, 15 and 22 are NOT removed (COORD correction).
+**The QC4 auto-re-sign hold ("CODEX QC4 private base02909+overlayee1/tree661bf2").**
+- Source: CODEX-LOG.md lines 10695-10696, 11-07.
+- Codex placed 150 exact patterns: 119 types plus 31 module names.
+- The text is: "REMOVE ONLY after assembly integration, source qualification and current-tag re-sign conditions hold; older same-name type re-signs wait meanwhile".
+- The source is the compound "base02909+overlayee1/resulting tree661bf2, not plain main/ee1".
+- Have the three conditions been met? **NOT VERIFIED.**
+  - I find no record that tree661bf2 was qualified or integrated.
+  - No coord file after 11-13 names these ids: the only hits are wave-ops-1 runs from 11-10 to 11-13.
+  - The current QC plan (r002t cland23_1209) is many revisions later, but I have not proven that its source lineage contains the QC4 assembly.
+- Until that proof exists, the remaining ~10 sibling rows and rows 9, 11, 15 and 22 stay.
+**epyc7.**
+- epyc9-mirror-1217 is fully deleted by exact path:
+  - 4 parts were checked against their epyc9 originals with `sha256sum -c` (rc 0);
+  - 2 only-copy parts were checked against their exported dbs, re-hashed on AGIdock (c0899d3fe2bf, 38f6db11ff4c). Their small logs were pushed and VERIFIED.
+- slectl_armA_setup_remeasure and hd_lep0N_w_k2 were deleted after their small logs were pushed and VERIFIED.
+- Freed on epyc7: 284 GB (276.7 → 558.1 GB free).
+**ctl_repair4_leaf.**
+- rt/current is now 625ec9afbf6a, which includes #294 (FLEET).
+- Re-enqueued so2/signoff.json with `--regate-supersede`; spool 9fe3e4f8eb208319. Waiting for the drain.
+**slw_stm_v1.**
+- The bind uses the private ot_build.py sha f3bf0e617da2 inside a tools-tree mirror; every other tool is a symlink into rt 78581ab14ce5.
+- The bind step is running on epyc14.
+**hd_lep0N stage 2.**
+- The kit (PLACE-HEAD routed db c6d3baaca18c) is being copied epyc10 → epyc13.
+- epyc13 has 569 GB free; I check it again right before the launch.

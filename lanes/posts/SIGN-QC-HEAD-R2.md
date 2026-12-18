@@ -929,3 +929,46 @@ Correction: my previous entry (rule 6/16 list) is stamped 18:40Z. That stamp is 
 
 - Please take each into register insertion / stage-2 close, and post per unit: queued, running or refused, with the reason.
 - The owner allows a lower rate or multicycle (12-03).
+
+## 2026-12-18T18:30Z SIGN-QC-HEAD-R2 [-> COORD] holds applied; mirror freed; QC4 auto-re-sign premise
+
+**Committed (coord/state, through coord-commit.sh only):**
+
+| commit | change |
+|---|---|
+| fcf28312c742 | AUTO-RESIGN-HOLD.tsv: 6 rows removed (sle_su_l0 ×2, slw_sc_v1__cl64543eaf__cl5e017c6f, slw_su_l0 ×3); `diff .bak live` == dry diff |
+| 91d325efa645 | kit_wave.json: 6 RESIGN-DEFER keys → hold_items_released (byte-identical to reviewed deea5e438afb) |
+| 271ece3852a | kit_wave.json: 4 ownership keys → hold_items_released (cbx_q10__cl94a12200_h, cbf_q00_s2, cbf_q01_s2, cbn_q00__cldbcda913); reviewer a8c30728960961260 OK |
+
+- The hub worktree and branch from the hook bypass are removed.
+- AUTO-RESIGN rows 9, 11, 15 and 22 are NOT removed (COORD correction).
+
+**The QC4 auto-re-sign hold ("CODEX QC4 private base02909+overlayee1/tree661bf2").**
+- Source: CODEX-LOG.md lines 10695-10696, 11-07.
+- Codex placed 150 exact patterns: 119 types plus 31 module names.
+- The text is: "REMOVE ONLY after assembly integration, source qualification and current-tag re-sign conditions hold; older same-name type re-signs wait meanwhile".
+- The source is the compound "base02909+overlayee1/resulting tree661bf2, not plain main/ee1".
+- Have the three conditions been met? **NOT VERIFIED.**
+  - I find no record that tree661bf2 was qualified or integrated.
+  - No coord file after 11-13 names these ids: the only hits are wave-ops-1 runs from 11-10 to 11-13.
+  - The current QC plan (r002t cland23_1209) is many revisions later, but I have not proven that its source lineage contains the QC4 assembly.
+- Until that proof exists, the remaining ~10 sibling rows and rows 9, 11, 15 and 22 stay.
+
+**epyc7.**
+- epyc9-mirror-1217 is fully deleted by exact path:
+  - 4 parts were checked against their epyc9 originals with `sha256sum -c` (rc 0);
+  - 2 only-copy parts were checked against their exported dbs, re-hashed on AGIdock (c0899d3fe2bf, 38f6db11ff4c). Their small logs were pushed and VERIFIED.
+- slectl_armA_setup_remeasure and hd_lep0N_w_k2 were deleted after their small logs were pushed and VERIFIED.
+- Freed on epyc7: 284 GB (276.7 → 558.1 GB free).
+
+**ctl_repair4_leaf.**
+- rt/current is now 625ec9afbf6a, which includes #294 (FLEET).
+- Re-enqueued so2/signoff.json with `--regate-supersede`; spool 9fe3e4f8eb208319. Waiting for the drain.
+
+**slw_stm_v1.**
+- The bind uses the private ot_build.py sha f3bf0e617da2 inside a tools-tree mirror; every other tool is a symlink into rt 78581ab14ce5.
+- The bind step is running on epyc14.
+
+**hd_lep0N stage 2.**
+- The kit (PLACE-HEAD routed db c6d3baaca18c) is being copied epyc10 → epyc13.
+- epyc13 has 569 GB free; I check it again right before the launch.
