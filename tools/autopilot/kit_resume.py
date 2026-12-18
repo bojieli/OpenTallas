@@ -204,11 +204,16 @@ def config_without_stage_local(text):
 CONFIG_VARS_KEY = "__config_vars__"     # in the baseline: {"sha": sha of config.mk, "vars": parse_config of it} = the variables the checkpoint was built with
 
 
+CONFIG_VARS_CAP = 400
 PLAIN_VALUE_RE = re.compile(r"[A-Za-z0-9_.+\-/:=,@% #\n]*")
 
 
 def config_change_after(base, config, texts, stage, s):
-    """FALSE-DISCARD 12-17: True when config.mk differs from the baseline ONLY in variables whose first reader is a step after s (or a gate).  config_only_stage_local needs
+    """KNOWN LIMITS (the safe direction is always a discard; these are the cases where this keeps a checkpoint it could not prove): a COMPUTED name (K = ABORT, then
+    PLACE_DENSITY = $(OT_GRT_$(K))) never mentions the changed name literally, and a variable first read by a hook through a name built at run time is not seen.  The reference
+    closure is cubic in the number of variables (100 variables 0.07 s, 600 variables 18.6 s): real configs are far smaller, and past CONFIG_VARS_CAP variables the file is a
+    synth input again (printed, never silent).
+    FALSE-DISCARD 12-17: True when config.mk differs from the baseline ONLY in variables whose first reader is a step after s (or a gate).  config_only_stage_local needs
     the knob lines to be ABSENT from the baseline text; a knob that was already there with another value (OT_GRT_ABORT = 1 -> 0), or any other later-stage variable, fails it.  The
     baseline keeps the parsed variables beside the sha.  False when no snapshot matches the baseline sha (the file is then a synth input, as before), when only comments or
     spacing differ; a free-form (non-assignment) line is a synth variable (config_var_stages), so it discards."""
@@ -224,6 +229,9 @@ def config_change_after(base, config, texts, stage, s):
         return False        # only comments / spacing differ: the sha said changed, keep the strict answer
     # a changed value is ignored only as plain tokens: $(..) ${..} backticks, a backslash continuation or anything else make could evaluate may set another variable
     if not all(PLAIN_VALUE_RE.fullmatch(v) for k in changed for v in (str(old.get(k, "")), str(config.get(k, "")))):
+        return False
+    if len(set(old) | set(config)) > CONFIG_VARS_CAP:
+        print("KW_RESUME_CONFIG_CAP config.mk has %d variables (cap %d): the per-variable check is skipped, config.mk counts as a synth input" % (len(set(old) | set(config)), CONFIG_VARS_CAP), file=sys.stderr)
         return False
     # a variable whose (unchanged, so old == new) value mentions a changed one ($(N), ${N}, a bare name) is affected by the change: judged by ITS stage too, transitively
     affected = set(changed)
@@ -399,6 +407,13 @@ _FAST_GUARD_RE = re.compile(r"(?ms)^[ \t]*# STAGE1-FAST-BEGIN\b.*?^[ \t]*# STAGE
 _GLOB_RE = re.compile(r"[\w.\-/]*[*?\[][\w.\-/*?\[\]]*")
 
 
+def _glob_forms(token):
+    """the basename patterns a glob token can mean: as written, and without the closing ']' of a Tcl [glob ...] (quotes, braces and parentheses never enter the token): the
+    token regex keeps a trailing ']' because a bracket expression may end a glob (stage1_fast.[a-z])"""
+    base = token.split("/")[-1]
+    return {base, base.rstrip("]")}
+
+
 def drop_fast_stamps(K, files):
     """files without the two stage1_fast.py outputs, unless some other kit text (guard blocks removed: they name the flag by design) mentions the name: then it is read, an input"""
     cand = [f for f in files if f in FAST_STAMPS]
@@ -415,7 +430,7 @@ def drop_fast_stamps(K, files):
             txt = _FAST_GUARD_RE.sub("", open(p, errors="replace").read())
         except OSError:
             continue
-        named.update(n for n in cand if n in txt or any(fnmatch.fnmatchcase(n, g.split("/")[-1]) for g in _GLOB_RE.findall(txt)))   # a glob (/work/stage1_fast.*) names it too
+        named.update(n for n in cand if n in txt or any(fnmatch.fnmatchcase(n, h) for g in _GLOB_RE.findall(txt) for h in _glob_forms(g)))   # a glob (/work/stage1_fast.*) names it too
     return [f for f in files if f not in FAST_STAMPS or f in named]
 
 

@@ -51,3 +51,26 @@ def test_a_glob_that_names_a_stage1_fast_file_makes_it_an_input(tmp_path):
     assert KR.drop_fast_stamps(str(k), ["config.mk", "abstract_exact.py.s1deferred"]) == ["config.mk"]
     k2 = base_kit(tmp_path / "n")
     assert KR.drop_fast_stamps(str(k2), ["config.mk", "stage1_fast.on"]) == ["config.mk"]
+
+
+def test_glob_in_tcl_bracket_paren_and_quote_forms_names_the_stamp(tmp_path):
+    forms = ("foreach f [glob /work/stage1_fast.*] {source $f}", "x (/work/stage1_fast.*)", 'x "/work/stage1_fast.*"', "x {/work/stage1_fast.*}", "[glob stage1_fast.?n]")
+    for i, form in enumerate(forms):
+        k = base_kit(tmp_path / str(i))
+        put(k / "cts_post.tcl", T0, "# cts hook\n" + form + "\n")
+        assert KR.auto_write(str(k), "route")
+        put(k / "stage1_fast.on", T0 + 900, "edited after cts\n")
+        r = KR.auto_write(str(k), "route")
+        assert r is None or r["start"] != "grt", form                 # a hook reads the stamp: an input, not bookkeeping
+        assert KR.drop_fast_stamps(str(k), ["cts_post.tcl", "stage1_fast.on"]) == ["cts_post.tcl", "stage1_fast.on"], form
+    k = base_kit(tmp_path / "plain")
+    put(k / "stage1_fast.on", T0 + 900, "x\n")
+    assert KR.auto_write(str(k), "route")["start"] == "grt"
+
+
+def test_past_the_variable_cap_the_per_variable_check_is_skipped_loudly(tmp_path, capsys):
+    k = base_kit(tmp_path, "".join("export V_%d = 1\n" % i for i in range(KR.CONFIG_VARS_CAP + 1)))
+    capsys.readouterr()
+    cfg(k, (k / "config.mk").read_text() + "export GLOBAL_ROUTE_ARGS = -verbose\n")      # kept by the variable rule below the cap (test_later_stage_variable...)
+    assert KR.auto_write(str(k), "route") is None
+    assert "KW_RESUME_CONFIG_CAP" in capsys.readouterr().err
