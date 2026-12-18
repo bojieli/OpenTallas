@@ -2099,3 +2099,10 @@ My own pairs, checked (EXTRACTED):
   - four ot_hdc_v41x_attn_tr_x_xoff* views and ot_s81_svc_merge_h4 (not in the 45-type blanket list);
   - four generated SRAMs (no signed DB).
   - So the exact-view lever for this unit is attn_hcore only (EXTRACTED from the kit's macros/).
+
+### 12-18 pvso_entry__t2: uncapped M9 overflow ~146,782; M11 measurement arm launched (intel2)
+- **Correction to the M9 result above:** the M9 log carries the patched router's UNCAPPED per-iteration 2D overflow (GRT-9130). Iterations 7/8/9 = 164,118 / 176,651 / **146,782** (H 146,436, V 346), line 1351. The capped 15,845 was only a lower bound; the true figure is ~146,782 (EXTRACTED). My prediction holds a fortiori.
+- **M11 arm:**
+  - Kit: intel2 m11regen/pvso_t2_m11, built with dsdv_rebuild_kit --max-layer M11 --keep-source-views, plan 33aebeb712b4. Same macro_place 3adfcfcf10fc5000 as the M9 arm; density 0.35 and DIE unchanged.
+  - Launch: unit oth-ubuntu-2535062-1797633686, goal grt, OT_LAYER_PROBE=1 in the env. Labelled as a measurement run.
+- **Exception row (waiver path):** the dry run is REFUSED until the M11 GRT log exists. The auth row text (cite line 1351, log sha256 8da039b5…, run_grt.log sha256 5ff12dc2…, unit oth-ubuntu-359402-1797602597) went to COORD.
