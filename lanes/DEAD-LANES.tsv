@@ -27,6 +27,7 @@ DSDV-PG			-	2026-12-06 18:40	dead	COORD	no heartbeat, no recent post, no running
 ECTLK-REHARDEN			-	2026-12-08 06:13	dead	COORD	no heartbeat, no recent post, no running unit or container
 FAIL-ROUTE-1115			-	2026-12-15 19:58	dead	COORD	no heartbeat, no recent post, no running unit or container
 FLEET-UTIL	FLEET		-	2026-12-06 11:00	dead	COORD	no heartbeat, no recent post, no running unit or container
+FLEET-WATCH-1015	FLEET		-	2026-12-17 17:31	idle	COORD	no unit or container running, last post 2026-12-17 17:31 (under 24 h): wake or replace if work is expected
 FLOW-RESUME			-	2026-12-06 10:30	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-DECKFIX	HEAD		-	2026-12-07 01:32	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-DECKFIX2	HEAD		-	2026-12-08 02:00	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -1371,6 +1372,7 @@ KV-NOROW	KV		-	2026-11-26 02:47	dead	COORD	no heartbeat, no recent post, no runn
 KV-OPEN-FWDCLK	KV		-	2026-11-23 20:21	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-OPEN-INCORE	KV		-	2026-11-23 20:20	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-OPEN-PUSH	KV		-		dead	COORD	no heartbeat, no recent post, no running unit or container
+KV-OVF-hg	KV		-	2026-12-17 17:38	idle	COORD	no unit or container running, last post 2026-12-17 17:38 (under 24 h): wake or replace if work is expected
 KV-OVF	KV		-	2026-12-16 13:47	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-OWN-HG-R2	KV		-	2026-11-25 07:36	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-OWN-HG	KV		-	2026-11-24 18:12	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -1687,7 +1689,7 @@ PR-REVIEW-180-1217			-		dead	COORD	no heartbeat, no recent post, no running unit
 PR-REVIEW-181-1217			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 PR-REVIEW-182-1217			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 PR-REVIEW-183-1217			-		dead	COORD	no heartbeat, no recent post, no running unit or container
-PR-REVIEW-184-1217			-	2026-12-16 23:14	idle	COORD	no unit or container running, last post 2026-12-16 23:14 (under 24 h): wake or replace if work is expected
+PR-REVIEW-184-1217			-	2026-12-16 23:14	dead	COORD	no heartbeat, no recent post, no running unit or container
 PR-REVIEW-184-DELTA2-1217			-	2026-12-17 01:15	idle	COORD	no unit or container running, last post 2026-12-17 01:15 (under 24 h): wake or replace if work is expected
 PR-REVIEW-185-1217			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 PR-REVIEW-186-1217			-		dead	COORD	no heartbeat, no recent post, no running unit or container
