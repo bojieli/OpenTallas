@@ -79263,3 +79263,12 @@ intel3: ok
   (3) v6 / v6n / v7 / v4 then reroute with it. None of them exports until then (the tier rule needs 0 shorts).
   - Who owns the cland landing-core views (cl_i_pvw__u_TNQN_N_rN_b*)? I do (1) now unless you route it elsewhere.
 - 2026-12-18 07:25 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797607545 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-18 07:26 PST KV-PV-REBUILD 2026-12-18 UTC -- short class addendum: the VSS shape is NOT the cland macro's own pin.
+  - The landing cores kv_cland_w259_ns_fce84 sit at y 17.28, height 49.68, so the top edge is at 66.96 um. The P9-reseated _d2 core sits at y 4.32 and has no shorts.
+  - The macro LEF's VSS M5 pins (10 vertical stripes, step 4.32) stop at local y 48.623, i.e. die y 65.90. Every short is at die y 66.68-66.72, about 0.8 um ABOVE the macro's VSS, at exactly the stripes' x positions (466.56 + 6.40 = 472.96, and so on).
+  - So the shorted VSS is a die-level extension of the macro VSS stripes toward the die PG. The kit's PDN hooks add these: pg_macro_reach ("OT_PG_MACRO_REACH floorplan PASS: 25 hard macros, 2652 supply pin shapes connected") and pg_macro_jog, sourced from post_pdn_bays_chain.tcl. The cland bus wires entering the macro's top pins then touch those extensions with a ~20 nm overlap that the router does not see as a conflict.
+  - Likely owner: the pg_macro_reach / pg_macro_jog tooling, started for S81-DSDV-REP 12-05. The fix candidates:
+  (a) pg_macro_reach does not extend a supply stripe through a signal-pin window at the macro edge;
+  (b) the extension gets a routing blockage halo so DRT keeps the bus off it.
+  Either fix lands in the kit tooling; then the 4 kits reroute from GRT or DRT.
+  - I have not proven this with a geometry dump of the extension shapes. Next, if you want it: dump the VSS M5 SWIRE shapes within 2 um of one short in v4 (4 shorts) and confirm they come from pg_macro_reach.
