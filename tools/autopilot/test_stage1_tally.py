@@ -1376,10 +1376,40 @@ def test_trim_spacing_rows_are_sha_bound_and_malformed_rows_logged(tmp_path, cap
     (tmp_path / "evidence").mkdir()
     (tmp_path / "evidence" / "KV-TRIM-SPACING.tsv").write_text(
         TRIM_HEAD + "KV\ta\t%s\t1\t2\t3\tm\n" % T1 + "KV\tb\t%s\t1\t2\t3\tm\n" % T1.upper() + "KV\tc\t%s\t1\t2\tx\tm\n" % T2 + "KV\td\t%s\t1\t2\t-1\tm\n" % T2
-        + "KV\te\t%s\tx\t2\t3\tm\n" % T2 + "KV\tf\t%s\t1\t2\t3\t \n" % T3 + "KV\tshort\n")
+        + "KV\te\t%s\tx\t2\t3\tm\n" % T2 + "KV\tf\t%s\t1\t2\t3\t \n" % T3 + "KV\tg\t%s\t1\tx\t3\tm\n" % T2 + "KV\tshort\n")
     got = TM.trim_spacing_read(tmp_path)
-    assert list(got) == [T1] and "6 malformed row(s) skipped" in capsys.readouterr().err
+    assert list(got) == [T1] and "7 malformed row(s) skipped" in capsys.readouterr().err       # incl. a non-numeric markers_after (review gap)
     assert TM.trim_spacing_read(tmp_path / "nowhere") == {}
+
+
+def test_non_ascii_or_oddly_formed_integers_are_malformed_rows_and_never_abort_the_publish(tmp_path, capsys):
+    """#269 review HIGH: '\u00b2' passes str.isdigit() but int() raises ValueError, which escaped the reader and aborted the WHOLE publish"""
+    import tally_marks as TM
+    (tmp_path / "evidence").mkdir()
+    shapes = ["\u00b2", "\u0661\u0662", "1_0", " 5", "+5", "5.0", "", "\uff15", "-5", "0x5", "5e1"]
+    lines = []
+    for field in (3, 4, 5):
+        for bad in shapes:
+            cols = ["1", "2", "3"]
+            cols[field - 3] = bad
+            lines.append("KV\tu\t%s\t%s\tm\n" % (T1, "\t".join(cols)))
+    (tmp_path / "evidence" / "KV-TRIM-SPACING.tsv").write_text(TRIM_HEAD + "".join(lines))
+    assert TM.trim_spacing_read(tmp_path) == {}                                                       # no exception, no mark
+    assert "%d malformed row(s) skipped" % len(lines) in capsys.readouterr().err
+    (tmp_path / "evidence" / "KV-TRIM-SPACING.tsv").write_text(TRIM_HEAD + "KV\tu\t%s\t12\t35\t23\tm\n" % T1)
+    assert "23 new M5 Metal Spacing marker(s)" in TM.trim_spacing_read(tmp_path)[T1] and "markers 12 -> 35" in TM.trim_spacing_read(tmp_path)[T1]
+
+
+def test_a_zero_marker_remeasure_of_the_same_sha_clears_the_mark_and_the_latest_row_wins(tmp_path, capsys):
+    import tally_marks as TM
+    (tmp_path / "evidence").mkdir()
+    f = tmp_path / "evidence" / "KV-TRIM-SPACING.tsv"
+    f.write_text(TRIM_HEAD + "KV\tu\t%s\t5\t8\t3\tfirst\n" % T1 + "KV\tu\t%s\t8\t8\t0\tre-measure\n" % T1)
+    assert TM.trim_spacing_read(tmp_path) == {} and capsys.readouterr().err == ""                    # a valid zero row is not malformed
+    f.write_text(TRIM_HEAD + "KV\tu\t%s\t8\t8\t0\tfirst\n" % T1 + "KV\tu\t%s\t8\t11\t3\tlater\n" % T1)
+    assert "3 new M5" in TM.trim_spacing_read(tmp_path)[T1]                                        # and a later marking row re-marks
+    f.write_text(TRIM_HEAD + "KV\tu\t%s\t5\t8\t3\tx\n" % T1 + "KV\tother\t%s\t8\t8\t0\ty\n" % T2)
+    assert list(TM.trim_spacing_read(tmp_path)) == [T1]                                           # a zero row of ANOTHER sha clears nothing
 
 
 def test_a_trim_spacing_mark_takes_a_proven_unit_back_to_unknown():

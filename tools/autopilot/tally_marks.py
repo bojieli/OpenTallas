@@ -437,9 +437,11 @@ TRIM_SPACING_COLUMNS = ("die", "unit", "odb_sha256", "markers_before", "markers_
 def trim_spacing_read(lanes):
     """COUNT-AUDIT (KV-PV-STRAP, COORD 12-18): {odb sha256: mark text} from lanes/evidence/KV-TRIM-SPACING.tsv (die, unit, odb_sha256, markers_before, markers_after,
     new_m5_spacing, measured_by).  The trimmed KV records keep the router DRC of 5_2_route.json, which the trim does not change; a fresh drt::check_drc shows
-    new M5 Metal Spacing markers at the moved strap starts.  A row marks only when the sha is 64 lower-case hex, new_m5_spacing is a positive integer and
-    measured_by is non-blank; anything else is malformed: logged (count and first 3), never a mark.  Bound by the counted sha, so the halo rebuild (a new
-    database) clears it.  An absent file = nothing measured."""
+    new M5 Metal Spacing markers at the moved strap starts.  A row is well formed with a 64-hex lower-case sha, ASCII-digit integers in markers_before,
+    markers_after and new_m5_spacing (no sign, space, underscore, decimal point or non-ASCII digit: those would raise ValueError in int() and abort the
+    publish) and a non-blank measured_by; anything else is malformed: logged (count and first 3), never a mark.  new_m5_spacing > 0 marks; 0 is a valid
+    re-measure of the SAME database and clears an earlier mark of that sha (the latest row of a sha wins; file order is time order).  Binding is by the counted
+    sha ALONE (unit and die are labels, not keys): the halo rebuild is a new database and clears the mark.  An absent file = nothing measured."""
     out, bad = {}, []
     name = TRIM_SPACING_FILE
     try:
@@ -449,9 +451,15 @@ def trim_spacing_read(lanes):
     for n, ln in enumerate(text.split("\n"), 1):
         if not ln.strip() or ln.startswith(("#", "die\t")):
             continue
-        c = [x.strip() for x in ln.split("\t")]
-        if len(c) >= 7 and re.fullmatch(r"[0-9a-f]{64}", c[2]) and c[5].isdigit() and int(c[5]) > 0 and c[3].isdigit() and c[4].isdigit() and c[6]:
-            out[c[2]] = "post-route strap trim: %s new M5 Metal Spacing marker(s) in a fresh check_drc (markers %s -> %s; measured by %s)" % (c[5], c[3], c[4], c[6])
+        raw = ln.split("\t")
+        c = [x.strip() for x in raw]
+        ints = raw[3:6] if len(raw) >= 7 else []                  # the integers are NOT stripped: ' 5' is malformed
+        if (len(c) >= 7 and re.fullmatch(r"[0-9a-f]{64}", c[2]) and c[6] and all(re.fullmatch(r"[0-9]+", x, re.ASCII) for x in ints)):    # ASCII digits only: '\u00b2' passes isdigit() and fails int()
+            before, after, new = (int(x) for x in ints)
+            if new > 0:
+                out[c[2]] = "post-route strap trim: %d new M5 Metal Spacing marker(s) in a fresh check_drc (markers %d -> %d; measured by %s)" % (new, before, after, c[6])
+            else:
+                out.pop(c[2], None)               # a re-measure of the SAME database found no new marker: the latest row of a sha wins (file order = time order)
         else:
             bad.append("%s:%d" % (name, n))
     if bad:
