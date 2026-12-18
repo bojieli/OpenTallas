@@ -77,6 +77,9 @@ def test_receipt_only_when_used(tmp_path, monkeypatch):
     assert r["rows"][0]["lef"] == "m.lef" and r["rows"][0]["md5"]
 
 
+FIVE_OVERRIDDEN = ("dsdv_bksel_c.lef", "dsdv_bksel_q.lef", "dsdv_gunit_l1f_bf.lef", "dsfd_coll_lane_e_safe8_ntf.lef", "dsfd_coll_lane_w_safe8_ntf.lef")
+
+
 def setup_external(tmp_path, monkeypatch, base="BASE\n", new="NEW\n"):
     d, p = setup(tmp_path, monkeypatch, base, new)
     store = tmp_path / "store"; store.mkdir()
@@ -117,19 +120,12 @@ def test_map_external_rows_are_pinned_and_do_not_shadow_existing_rows():
     here = Path(L.__file__).parent / "lef_overrides"
     rows = json.loads((here / "map.json").read_text())
     ext = {k: v for k, v in rows.items() if v.get("external")}
-    assert len(ext) >= 45
+    assert len(ext) >= 40
     for k, v in ext.items():
         assert len(v["sha256"]) == 64 and len(v["md5"]) == 32 and len(v["base_sha256"]) == 64 and v["sha256"] != v["base_sha256"], k
         assert not (here / k).exists(), k
-    # COORD 12-18: the 5 types that had a corrected-LEF row are bound ONLY to a view re-formed on that corrected base (ovr/), never to the
-    # plain-view exact view; the row is still gated by the PLAN view sha (unchanged) and the old corrected file stays in the repo as history
-    plain_view_shas = {"dsdv_bksel_c.lef": "04efe2d18196c3d3", "dsdv_bksel_q.lef": "e3f4503739177761", "dsdv_gunit_l1f_bf.lef": "8260a80b19a0a91c"}
-    ovr = {"dsdv_bksel_c.lef": ("30d472575082edf3", "339aaf8bb813fe96"), "dsdv_bksel_q.lef": ("11447d06bb79742f", "49a6d702c2fba218"),
-           "dsdv_gunit_l1f_bf.lef": ("34e6eb67639471426eae4b6353b5844f17e59fe1", "43ee63558d151bb4"),
-           "dsfd_coll_lane_e_safe8_ntf.lef": ("7dd372f620449413", "efed0859240cc1e3"), "dsfd_coll_lane_w_safe8_ntf.lef": ("5774eb26b80a8a59", "bd711bad210bbc92")}
-    for k, (base, new) in ovr.items():
-        assert rows[k]["external"] and rows[k]["base_sha256"].startswith(base[:16]) and rows[k]["sha256"].startswith(new), k
-        assert not rows[k]["sha256"].startswith(plain_view_shas.get(k, "-")), k
+    for k in FIVE_OVERRIDDEN:
+        assert not rows[k].get("external"), k      # COORD 12-18: kept on their corrected-LEF rows until re-formed views are probed (follow-up PR)
 
 
 def test_external_row_with_non_hex_sha_is_refused(tmp_path, monkeypatch):
@@ -213,3 +209,20 @@ def test_plan_view_with_sibling_gds_is_refused_for_an_external_view(tmp_path, mo
         with pytest.raises(ValueError, match="sibling"):
             L.select(str(p), Path)
         q.unlink()
+
+
+def test_every_external_row_matches_the_extraction_manifest_so_a_typo_cannot_never_match():
+    """EXTERNAL-VIEWS.tsv is written from the abstract_exact receipts (base_sha256 = sha of the plan LEF the view was formed from, taken from
+    the live plan source tree): a typo in a map row's base_sha256 or sha256 no longer finds its manifest row"""
+    here = Path(L.__file__).parent / "lef_overrides"
+    rows = json.loads((here / "map.json").read_text())
+    man = {}
+    for ln in (here / "EXTERNAL-VIEWS.tsv").read_text().splitlines()[1:]:
+        v, b, db, t, _src = ln.split("\t")
+        assert v not in man
+        man[v] = (b, db, t)
+    ext = {k: r for k, r in rows.items() if r.get("external")}
+    assert set(man) == {r["sha256"] for r in ext.values()}
+    for k, r in ext.items():
+        assert man[r["sha256"]][0] == r["base_sha256"], f"{k}: base_sha256 is not the sha of the plan LEF the view was formed from"
+        assert len(man[r["sha256"]][1]) == 64
