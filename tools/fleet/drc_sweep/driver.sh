@@ -1,37 +1,65 @@
 #!/bin/bash
-# SIGNED-DRC-SWEEP2 driver v2. Restart: nohup ~/sweep2/driver.sh >> ~/sweep2/driver.log 2>&1 &   (skips units that already have a final row)
-# results.tsv columns: unit sha status real markers iso_time attempt mem
-# Repo copy (SIGN-QC-HEAD-R2 12-18, COORD R83) of ~/sweep2/driver.sh merged with its two lane variants:
-#   * a todo row is skipped only when the results hold a finished row for the same UNIT AND SHA (sweep_done.sh); it was keyed by
-#     unit alone, so a repaired database of an already-measured unit was never measured;
-#   * MINFREE (fleet disk floor, GB) may come from the environment (driver_sqh2.sh);
-#   * RETRY=1 (driver_sqh2_retry.sh): only an OK row is done, and a database that failed its whole ladder is set aside
-#     (STAGED.ok -> STAGED.failed-retry) instead of being re-run forever;
-#   * OT_DRC_TRUTH_TIMEOUT (seconds per drc_truth container step) is passed to the run, default 21600 here (drc_truth's own
-#     default is 5400).  Per host: on a saturated host (epyc13 12-18, load 167/96) the OpenROAD DRC step ran past 5400 s and
-#     every row there ended FAILED-rc1 with subprocess.TimeoutExpired (PEAK_RSS_MB 53 = the wrapper, not memory); an idle host
-#     finishes the same database well inside 5400 s, so raise it per host with the environment, not per unit.
-H=${1:-epyc9}; TODOF=${2:-$HOME/sweep2/todo.tsv}; LADDER=${3:-"64 110 140"}; HOURLY=${HOURLY:-1}; B=/srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2; R=~/sweep2/results.tsv; LOGF=~/sweep2/driver.$1.log; MINFREE=${MINFREE:-500}; RETRY=${RETRY:-0}
+# SIGNED-DRC-SWEEP2 driver (repo copy, SIGN-QC-HEAD-R2 12-18, COORD R83) of ~/sweep2/driver.sh merged with its lane variants
+# (driver_sqh2.sh, driver_sqh2_retry.sh, driver3.sh).
+#   driver.sh HOST TODO.tsv ["LADDER GB ..."]      todo rows: unit <TAB> sha256 [<TAB> ...]
+# results.tsv columns: unit sha status real markers iso_time attempt mem final peak host
+#
+#   * DONE is keyed by UNIT AND SHA (sweep_done.sh).  It was keyed by unit alone, so a repaired database (new sha) of an
+#     already-measured unit was never measured (w2104 / w457 / w517 / qfd_dv_s5_ctl_repair4_leaf, COORD R83 P1).
+#   * RETRY=1 (the retry variant): only an OK row is done; a database whose ladder failed is tried again, at most
+#     MAX_LADDERS (3) ladders per unit+sha, then GIVEN-UP (one results row, status GIVEN-UP) so the loop ends.  A failed
+#     ladder also sets the staged copy aside (STAGED.ok -> STAGED.failed-retry).
+#   * CLAIM (driver3's guard): before a ladder the driver claims HOST:$B/<unit>/claim.<sha>.<mode> with mkdir (atomic); a
+#     second driver on the same unit+sha skips it instead of double-launching.  REVERSE=1 reads the todo bottom-up (tac),
+#     so two drivers on one todo start at opposite ends.
+#   * MINFREE is WARN-ONLY (owner 12-13: memory is the only admission limit): below MINFREE GB free the driver logs a
+#     warning and goes on; only below the hard floor HARDFLOOR (20 GB) does it wait, so a sweep never fills a disk.
+#     A non-numeric MINFREE / HARDFLOOR falls back to the defaults (500 / 20) with a warning.
+#   * OT_DRC_TRUTH_TIMEOUT (seconds per drc_truth container step) is passed to every run, default 21600 here (drc_truth's
+#     own default is 5400) ON EVERY HOST.  Why: on a saturated host (epyc13 12-18, load 167/96) the OpenROAD DRC step ran
+#     past 5400 s and every row ended FAILED-rc1 with subprocess.TimeoutExpired (PEAK_RSS_MB 53 = the wrapper, not
+#     memory).  Cost: a hung step holds its memory reservation up to 6 h before it is killed; lower it per host through
+#     the environment where hosts are idle.
+# Test seams (environment): SWEEP_B (staging root on HOST), SWEEP_R (results), SWEEP_LOG (driver log), SWEEP_PEAK
+# (peak.py), SWEEP_T (drc_truth.py), OTRUN_REMOTE (ot-run on HOST), SWEEP_POLL (seconds between passes).
+set -u
+H=${1:-epyc9}; TODOF=${2:-$HOME/sweep2/todo.tsv}; LADDER=${3:-"64 110 140"}; HOURLY=${HOURLY:-1}
+B=${SWEEP_B:-/srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2}; R=${SWEEP_R:-$HOME/sweep2/results.tsv}
+LOG=${SWEEP_LOG:-$HOME/sweep2/driver.log}; PEAK=${SWEEP_PEAK:-$HOME/sweep2/peak.py}
+T=${SWEEP_T:-/srv/opentallas-scratch2/claude/rt/current/tools/die_plan/drc_truth.py}
+OTRUN_REMOTE=${OTRUN_REMOTE:-'~/.local/bin/ot-run'}; POLL=${SWEEP_POLL:-120}
+RETRY=${RETRY:-0}; MAX_LADDERS=${MAX_LADDERS:-3}; REVERSE=${REVERSE:-0}
 DONE="$(cd "$(dirname "$0")" && pwd)/sweep_done.sh"; DRC_TO=${OT_DRC_TRUTH_TIMEOUT:-21600}
-T=/srv/opentallas-scratch2/claude/rt/current/tools/die_plan/drc_truth.py
-ROSTER=~/sweep2/roster.tsv; touch $R
-log(){ echo "$(date -Is) $H $*" >> ~/sweep2/driver.log; }
-# disk guard (logic of SIGN-HQ pgfree.sh): unreadable -> retry 5x/20s, then ALERT and go on; numeric below limit -> wait, never stop
-free_gb(){ local i v; for i in 1 2 3 4 5; do v=$(ssh -n -o ConnectTimeout=20 $H "df -BG --output=avail $B | tail -1" 2>/dev/null | tr -dc 0-9); [ -n "$v" ] && { echo $v; return 0; }; sleep 20; done; return 1; }
-guard(){ local g; while :; do g=$(free_gb) || { log "ALERT disk-free unreadable on $H after 5 tries; continuing"; return 0; }; [ "$g" -ge $MINFREE ] && return 0; log "disk $g GB < $MINFREE on $H; waiting"; sleep 600; done; }
+MODE=final; [ "$RETRY" = 1 ] && MODE=ok
+ROSTER=$HOME/sweep2/roster.tsv; touch "$R"
+log(){ echo "$(date -Is) $H $*" >> "$LOG"; }
+num(){ case "$1" in ''|*[!0-9]*) return 1;; esac; return 0; }
+MINFREE=${MINFREE:-500}; HARDFLOOR=${HARDFLOOR:-20}
+num "$MINFREE" || { log "WARN MINFREE '$MINFREE' is not a number: using 500"; MINFREE=500; }
+num "$HARDFLOOR" || { log "WARN HARDFLOOR '$HARDFLOOR' is not a number: using 20"; HARDFLOOR=20; }
+# disk: unreadable -> retry 5x/20s, then ALERT and go on; below MINFREE -> WARN and go on; below HARDFLOOR -> wait
+free_gb(){ local i v; for i in 1 2 3 4 5; do v=$(ssh -n -o ConnectTimeout=20 "$H" "df -BG --output=avail '$B' | tail -1" 2>/dev/null | tr -dc 0-9); [ -n "$v" ] && { echo "$v"; return 0; }; sleep 20; done; return 1; }
+guard(){ local g; while :; do
+    g=$(free_gb) || { log "ALERT disk-free unreadable on $H after 5 tries; continuing"; return 0; }
+    [ "$g" -lt "$HARDFLOOR" ] && { log "disk $g GB < hard floor $HARDFLOOR on $H; waiting"; sleep 600; continue; }
+    [ "$g" -lt "$MINFREE" ] && log "WARN disk $g GB < $MINFREE on $H (warn only: memory is the only admission limit)"
+    return 0; done; }
 admits(){ ot-run --status 2>&1 | tr '|' '\n' | sed -n "s/^ *$H admits \([0-9]*\) GB.*/\1/p" | head -1; }
-attempt(){ # unit sha mem  -> prints status;real;markers
-  local u=$1 sha=$2 mem=$3 d=$B/$1 a; scp -q ~/sweep2/peak.py $H:$d/peak.py 2>/dev/null || { ssh -n $H "mkdir -p $d"; scp -q ~/sweep2/peak.py $H:$d/peak.py; }; ssh -n $H "mkdir -p $d/work"
-  while :; do a=$(admits); [ -n "$a" ] && [ "$a" -ge "$mem" ] && break; log "$u waiting admission: $H admits '${a:-?}' GB, need $mem"; sleep 120; done
-  ssh -n $H "cd $d && ~/.local/bin/ot-run --die --mem $mem --threads 8 --hosts $H --dir $d -- env OT_DRC_TRUTH_TIMEOUT=$DRC_TO python3 -I $d/peak.py python3 -I $T --odb $d/6_final.odb --threads 8 --mem $((mem*3/4)) --work $d/work --out $d/result.json > $d/run.log 2>&1; echo \$? > $d/rc"
-  local line=$(ssh -n $H "grep -E 'DRC_TRUTH' $d/run.log | tail -1"); local rc=$(ssh -n $H "cat $d/rc")
-  local mk=$(echo "$line" | sed -n 's/.*markers \([0-9]*\).*/\1/p') rl=$(echo "$line" | sed -n 's/.*real \([0-9]*\).*/\1/p')
-  local pk=$(ssh -n $H "grep -h PEAK_RSS_MB $d/run.log | tail -1 | awk '{print \$2}'")
+row(){ printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" "$@" >> "$R"; }
+attempt(){ # unit sha mem  -> prints status;real;markers;peak
+  local u=$1 sha=$2 mem=$3 d="$B/$1" a
+  ssh -n "$H" "mkdir -p '$d/work'"; scp -q "$PEAK" "$H:$d/peak.py"
+  while :; do a=$(admits); [ -n "$a" ] && [ "$a" -ge "$mem" ] && break; log "$u waiting admission: $H admits '${a:-?}' GB, need $mem"; sleep "$POLL"; done
+  ssh -n "$H" "cd '$d' && $OTRUN_REMOTE --die --mem $mem --threads 8 --hosts $H --dir '$d' -- env OT_DRC_TRUTH_TIMEOUT=$DRC_TO python3 -I '$d/peak.py' python3 -I '$T' --odb '$d/6_final.odb' --threads 8 --mem $((mem*3/4)) --work '$d/work' --out '$d/result.json' > '$d/run.log' 2>&1; echo \$? > '$d/rc'"
+  local line rc mk rl pk
+  line=$(ssh -n "$H" "grep -E 'DRC_TRUTH' '$d/run.log' | tail -1"); rc=$(ssh -n "$H" "cat '$d/rc'")
+  mk=$(echo "$line" | sed -n 's/.*markers \([0-9]*\).*/\1/p'); rl=$(echo "$line" | sed -n 's/.*real \([0-9]*\).*/\1/p')
+  pk=$(ssh -n "$H" "grep -h PEAK_RSS_MB '$d/run.log' | tail -1 | awk '{print \$2}'")
   if [ -n "$rl" ]; then echo "OK;$rl;$mk;$pk"; else echo "FAILED-rc$rc;;;$pk"; fi
 }
-hourly(){ # per die summary post
+hourly(){ # per die summary post (unchanged from ~/sweep2/driver.sh)
   python3 - <<'P' > ~/sweep2/hourly.txt
-import csv,collections
+import collections
 die={l.split('\t')[1]:l.split('\t')[0] for l in open('/home/ubuntu/sweep2/roster.tsv')}
 todo=collections.Counter(); fin={}
 for l in open('/home/ubuntu/sweep2/roster.tsv'):
@@ -49,30 +77,46 @@ for d in ('HEAD','QC'):
     out.append(f"{d}: to-run {todo[d]}, done {len(rs)}, real 0 {z}, real>0 {len(p)} {p}, failed {fl}")
 print("HOURLY; newest result row "+newest+"; "+"; ".join(out))
 P
-  ssh -n -T intel2 "~/coord/bin/post.sh SIGNED-DRC-SWEEP2 \"STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] $(cat ~/sweep2/hourly.txt | tr '"' "'")\"" >/dev/null 2>&1 </dev/null
+  ssh -n -T intel2 "~/coord/bin/post.sh SIGNED-DRC-SWEEP2 \"STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] $(tr '"' "'" < ~/sweep2/hourly.txt)\"" >/dev/null 2>&1 </dev/null
 }
+todo(){ if [ "$REVERSE" = 1 ]; then tac "$TODOF"; else cat "$TODOF"; fi; }
 last=0
 while :; do
   left=0
-  staged=$(ssh -n -o ConnectTimeout=30 $H "ls $B/*/STAGED.ok 2>/dev/null")
+  staged=$(ssh -n -o ConnectTimeout=30 "$H" "ls '$B'/*/STAGED.ok '$B'/*/STAGED.failed-retry 2>/dev/null")
   while IFS=$'\t' read -r u sha _; do
-    bash "$DONE" $R $u $sha $([ "$RETRY" = 1 ] && echo ok || echo final) && continue
-    left=1
+    [ -n "$u" ] && [ -n "$sha" ] || continue
+    bash "$DONE" "$R" "$u" "$sha" "$MODE" && continue
+    if [ "$RETRY" = 1 ]; then          # bounded retry: MAX_LADDERS final rows on this unit+sha -> GIVEN-UP, done
+      n=$(awk -F'\t' -v u="$u" -v s="$sha" '$1==u && $2==s && $9=="final"' "$R" | wc -l)
+      if [ "$n" -ge "$MAX_LADDERS" ]; then
+        row "$u" "$sha" GIVEN-UP "" "" "$(date -Is)" "$n" "" final "" "$H"; log "$u $sha GIVEN-UP after $n ladders"; continue
+      fi
+    fi
     [ "$HOURLY" = 1 ] && [ $(( $(date +%s) - last )) -ge 3600 ] && { hourly; last=$(date +%s); }
-    grep -q "/$u/STAGED.ok" <<<"$staged" || continue
-    got=$(ssh -n $H "sha256sum $B/$u/6_final.odb | cut -c1-64")
-    [ "$got" = "$sha" ] || { printf "%s\t%s\tSHA-MISMATCH\t\t\t%s\t0\t\tfinal\n" $u $sha "$(date -Is)" >> $R; continue; }
+    if ! grep -q "/$u/STAGED.ok" <<<"$staged"; then
+      # set aside after a failed ladder: nothing to wait for in this run (re-staging starts the next ladder)
+      grep -q "/$u/STAGED.failed-retry" <<<"$staged" || left=1      # not staged yet: wait for the stager
+      continue
+    fi
+    got=$(ssh -n "$H" "sha256sum '$B/$u/6_final.odb' | cut -c1-64")
+    [ "$got" = "$sha" ] || { row "$u" "$sha" SHA-MISMATCH "" "" "$(date -Is)" 0 "" final "" "$H"; left=1; continue; }
+    # a claimed unit+sha belongs to another driver: skip it and do not wait for it
+    ssh -n "$H" "mkdir '$B/$u/claim.$sha.$MODE'" 2>/dev/null || { log "$u $sha claimed by another driver: skip"; continue; }
+    left=1
     guard
-    n=0; set -- $LADDER; lastmem=${!#}; for mem in $LADDER; do
-      n=$((n+1)); r=$(attempt $u $sha $mem); IFS=';' read -r st rl mk pk <<<"$r"
-      fin=""; { [ "$st" = OK ] || [ $mem = $lastmem ]; } && fin=final
-      printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" $u $sha "$st" "$rl" "$mk" "$(date -Is)" $n $mem "$fin" "$pk" $H >> $R
+    n=0; set -- $LADDER; lastmem=${!#}; st=""
+    for mem in $LADDER; do
+      n=$((n+1)); r=$(attempt "$u" "$sha" "$mem"); IFS=';' read -r st rl mk pk <<<"$r"
+      fin=""; { [ "$st" = OK ] || [ "$mem" = "$lastmem" ]; } && fin=final
+      row "$u" "$sha" "$st" "$rl" "$mk" "$(date -Is)" "$n" "$mem" "$fin" "$pk" "$H"
       [ "$st" = OK ] && break
     done
-    [ "$st" = OK ] && ssh -n $H "rm -f $B/$u/6_final.odb $B/$u/STAGED.ok"
-    [ "$st" = OK ] || [ "$RETRY" != 1 ] || ssh -n $H "mv $B/$u/STAGED.ok $B/$u/STAGED.failed-retry"   # retry: no endless re-run of a failed ladder
-  done < $TODOF
-  [ $left = 0 ] && break
-  sleep 120
+    if [ "$st" = OK ]; then ssh -n "$H" "rm -f '$B/$u/6_final.odb' '$B/$u/STAGED.ok'"
+    elif [ "$RETRY" = 1 ]; then ssh -n "$H" "mv '$B/$u/STAGED.ok' '$B/$u/STAGED.failed-retry'; rmdir '$B/$u/claim.$sha.$MODE'"   # retry: set aside; free the claim for the next ladder
+    fi
+  done < <(todo)
+  [ "$left" = 0 ] && break
+  sleep "$POLL"
 done
-hourly; log "all HEAD units have final rows"
+[ "$HOURLY" = 1 ] && hourly; log "all units have final rows"
