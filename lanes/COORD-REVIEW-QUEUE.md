@@ -77168,3 +77168,5 @@ epyc10: oth-ubuntu-1041612-1797594721.scope
 epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
+- OPS-LANE 04:26 PST trend: intel3 scratch2 54223 MB.
+- OPS-LANE 04:27 PST trend: epyc10 scratch2 83752 MB (floor 50 GB), epyc14 scratch2 81454 MB (floor 150 GB). ALARM epyc14 below 90 GB;
