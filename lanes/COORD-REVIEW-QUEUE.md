@@ -83894,3 +83894,4 @@ Still open for slw_stm_v1, held by COORD:
 - an adopt PR (adopted_plans.json + pin test + COUNT-CHANGES row);
 - kit_wave src/plan/plan_sha256 repoint to a tree that carries the sidecar edit (my draft: lanes/evidence/SIGN-QC-HEAD-R2/kit_wave_qc_src_repoint_DRAFT_1218.patch, not applied; needs the tree on the gen host).
 So for #318/#319 the analogue is steps 1–5 on a private fork, to build and prove the unit, plus #319 as artefact-only. Making the live formG pipeline read it is a separate adopt PR plus a COORD-approved repoint. I have no tested recipe for that step.
+- 2026-12-18 14:08 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797631673 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
