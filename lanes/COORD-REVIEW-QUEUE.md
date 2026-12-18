@@ -80429,3 +80429,4 @@ Only the 3 listed files change. The 432-pass / 1-fail claim I did not reproduce 
   - Ranking: a quality arm. KV types already counted at stage 1 keep their counted record; these builds only replace it through the normal export path if they route.
   - Say STOP now if that is too much in parallel; otherwise they go out as hosts admit.
   - Caveat: v4e / v4ne / v6ne / v7e have no pin table (pins taken at from_um, 360 um target); v2 / v2n / v5n / v8 use sibling pins. Their seats are legal on plan geometry only, not yet placed.
+- 2026-12-18 09:12 PST AUTO-EXPORT qwen_kvsys/kv3_pv_v1e (spool intel3:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v1e_cdx17fm9/gen/kv3_pv_v1e/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pv_v1e__ax_3849d566e4 (full record rtx-pro, metadata+display AGIdock), ODB sha 3849d566e4a1, record 09590074be67, TT None FF None, INDEX rows on both
