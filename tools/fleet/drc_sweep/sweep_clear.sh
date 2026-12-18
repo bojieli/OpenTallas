@@ -18,7 +18,7 @@ n=$(awk -F'\t' -v u="$U" -v s="$S" -v t="$ST" '$1==u && $2==s && $3==t' "$R" | w
 bak="$R.bak-clear-$(date +%s%N)-$$"; cp -p "$R" "$bak"
 tmp=$(mktemp "$R.tmp-clear.XXXXXX") || exit 1
 awk -F'\t' -v u="$U" -v s="$S" -v t="$ST" '!($1==u && $2==s && $3==t)' "$R" > "$tmp"
-before=$(wc -l < "$R"); after=$(wc -l < "$tmp")
+before=$(awk 'END{print NR}' "$R"); after=$(awk 'END{print NR}' "$tmp")
 [ $((before - after)) -eq "$n" ] || { rm -f "$tmp"; echo "sweep_clear: content check failed: nothing written" >&2; exit 1; }
 mv "$tmp" "$R"
 echo "sweep_clear: removed $n $ST row(s) of $U $S; backup $bak"

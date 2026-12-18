@@ -539,3 +539,77 @@ def test_refresh_only_while_the_owner_names_this_driver(tmp_path):
     p = subprocess.run(argv, env=env, capture_output=True, text=True, timeout=60)
     assert p.returncode == 0, p.stderr
     assert (c / "owner").read_text().startswith("newhost 777"), "refresh overwrote another driver's owner"
+
+
+# ---- follow-up to #312 (reviewer's surviving mutants M32 / M35 / M36 / M37, row lock wait) --------------------------------------
+def test_sweep_clear_keeps_the_other_sha_of_the_unit(tmp_path):
+    """M37: clearing one sha of a unit must not touch the same status on another sha of that unit"""
+    r = tmp_path / "results.tsv"
+    other = row("u", OLD, "MISMATCH-GIVEN-UP", "final")
+    r.write_text(row("u", NEW, "MISMATCH-GIVEN-UP", "final") + "\n" + other + "\n")
+    assert subprocess.run(["bash", str(CLEAR), str(r), "u", NEW, "MISMATCH-GIVEN-UP"]).returncode == 0
+    assert r.read_text().splitlines() == [other]
+
+
+def test_sweep_clear_waits_for_the_results_lock(tmp_path):
+    """M32: sweep_clear holds RESULTS.lock for its read-filter-replace (a held lock makes it wait)"""
+    import fcntl
+    import time
+    r = tmp_path / "results.tsv"
+    r.write_text(row("u", NEW, "SHA-MISMATCH", "") + "\n")
+    lk = open(str(r) + ".lock", "a")
+    fcntl.flock(lk, fcntl.LOCK_EX)
+    p = subprocess.Popen(["bash", str(CLEAR), str(r), "u", NEW, "SHA-MISMATCH"])
+    time.sleep(2)
+    assert p.poll() is None and r.read_text() != "", "sweep_clear ran without the lock"
+    fcntl.flock(lk, fcntl.LOCK_UN)
+    lk.close()
+    assert p.wait(timeout=30) == 0 and r.read_text() == ""
+
+
+def test_sweep_clear_temp_file_is_unique(tmp_path):
+    """M36: the temp file comes from mktemp, so a leftover at a fixed name cannot break or be reused"""
+    r = tmp_path / "results.tsv"
+    r.write_text(row("u", NEW, "SHA-MISMATCH", "") + "\n")
+    (tmp_path / "results.tsv.tmp-clear").mkdir()               # a fixed-name temp path that is in the way
+    assert subprocess.run(["bash", str(CLEAR), str(r), "u", NEW, "SHA-MISMATCH"]).returncode == 0
+    assert r.read_text() == ""
+
+
+def test_sweep_clear_file_without_trailing_newline(tmp_path):
+    r = tmp_path / "results.tsv"
+    keep = row("v", NEW, "OK", "final")
+    r.write_text(row("u", NEW, "SHA-MISMATCH", "") + "\n" + keep)  # no newline at the end
+    assert subprocess.run(["bash", str(CLEAR), str(r), "u", NEW, "SHA-MISMATCH"]).returncode == 0
+    assert r.read_text().splitlines() == [keep]
+
+
+def test_host_id_carries_the_machine_id(tmp_path):
+    """M35: without SWEEP_HOST_ID the owner is '<hostname -s>-<machine-id prefix>' (two 'ubuntu' boxes stay distinct)"""
+    mid = Path("/etc/machine-id").read_text()[:8] if Path("/etc/machine-id").exists() else None
+    if not mid:
+        import pytest
+        pytest.skip("no /etc/machine-id")
+    short = subprocess.run(["hostname", "-s"], capture_output=True, text=True).stdout.strip()
+    db = b"x"
+    argv, env, res, b = setup_driver(tmp_path, [("u", sha(db))], {"u": db})
+    env.pop("SWEEP_HOST_ID")
+    assert subprocess.run(argv, env=env, capture_output=True, text=True, timeout=60).returncode == 0
+    assert f"'{short}-{mid} " in (tmp_path / "ssh.log").read_text()
+
+
+def test_row_waits_with_a_bounded_lock_and_logs(tmp_path):
+    """row() waits ROW_LOCK_WAIT_S per try, logs the busy lock, retries, and the row still lands"""
+    import fcntl
+    import time
+    db = b"x"
+    argv, env, res, _ = setup_driver(tmp_path, [("u", sha(db))], {"u": db}, {"ROW_LOCK_WAIT_S": "1"})
+    lk = open(str(res) + ".lock", "a")
+    fcntl.flock(lk, fcntl.LOCK_EX)
+    p = subprocess.Popen(argv, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(4)
+    fcntl.flock(lk, fcntl.LOCK_UN)
+    lk.close()
+    assert p.wait(timeout=60) == 0
+    assert "OK" in res.read_text()
+    assert "results lock" in (tmp_path / "driver.log").read_text()

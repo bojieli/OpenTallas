@@ -30,7 +30,8 @@
 #         window a slow owner's refresh can overwrite a taker's fresh owner (cross-host only, low);
 #       - the 600 s expiry of a crashed .takeover lock compares the remote mtime with the driver clock (skew applies);
 #       - a claim dir with no owner file (driver died between mkdir and the write) carries the placeholder owner "? ?" and
-#         is taken over once its mtime is older than CLAIM_TTL_S;
+#         is taken over once its mtime is older than CLAIM_TTL_S: such a unit is blocked for up to CLAIM_TTL_S (8 h), bounded;
+#       - row() waits at most ROW_LOCK_WAIT_S (60 s) per try for RESULTS.lock, then logs a WARN and retries;
 #       - do not share one staging root between hosts over NFS unless it is mounted actimeo=0 (attribute caching breaks
 #         mkdir atomicity as seen by another client).
 #   * MISMATCH-GIVEN-UP is permanent for that unit+sha: a later correct restage with the SAME sha is never measured.  To
@@ -55,7 +56,7 @@ B=${SWEEP_B:-/srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2}; R=${SWEEP_R:-$H
 LOG=${SWEEP_LOG:-$HOME/sweep2/driver.log}; PEAK=${SWEEP_PEAK:-$HOME/sweep2/peak.py}
 T=${SWEEP_T:-/srv/opentallas-scratch2/claude/rt/current/tools/die_plan/drc_truth.py}
 OTRUN_REMOTE=${OTRUN_REMOTE:-'~/.local/bin/ot-run'}; POLL=${SWEEP_POLL:-120}
-RETRY=${RETRY:-0}; MAX_LADDERS=${MAX_LADDERS:-3}; REVERSE=${REVERSE:-0}; MISMATCH_MAX=${MISMATCH_MAX:-30}; CLAIM_TTL_S=${CLAIM_TTL_S:-28800}
+RETRY=${RETRY:-0}; MAX_LADDERS=${MAX_LADDERS:-3}; REVERSE=${REVERSE:-0}; MISMATCH_MAX=${MISMATCH_MAX:-30}; CLAIM_TTL_S=${CLAIM_TTL_S:-28800}; ROW_LOCK_WAIT_S=${ROW_LOCK_WAIT_S:-60}
 ME_HOST=${SWEEP_HOST_ID:-$(hostname -s)-$(head -c 8 /etc/machine-id 2>/dev/null || hostname -f)}; MINE=()
 DONE="$(cd "$(dirname "$0")" && pwd)/sweep_done.sh"; DRC_TO=${OT_DRC_TRUTH_TIMEOUT:-21600}
 MODE=final; [ "$RETRY" = 1 ] && MODE=ok
@@ -73,7 +74,13 @@ guard(){ local g; while :; do
     [ "$g" -lt "$MINFREE" ] && log "WARN disk $g GB < $MINFREE on $H (warn only: memory is the only admission limit)"
     return 0; done; }
 admits(){ ot-run --status 2>&1 | tr '|' '\n' | sed -n "s/^ *$H admits \([0-9]*\) GB.*/\1/p" | head -1; }
-row(){ ( flock 9; printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" "$@" >> "$R" ) 9>>"$R.lock"; }   # same lock as sweep_clear.sh
+row(){ # append under RESULTS.lock (the lock sweep_clear.sh holds); wait at most ROW_LOCK_WAIT_S per try, log and retry, so a
+  # hung sweep_clear is visible in the log instead of silently freezing every driver append
+  while :; do
+    ( flock -w "$ROW_LOCK_WAIT_S" 9 || exit 75; printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" "$@" >> "$R" ) 9>>"$R.lock" && return 0
+    log "WARN results lock $R.lock busy > ${ROW_LOCK_WAIT_S} s (a hung sweep_clear?): retrying the append of $1 $2 $3"
+  done
+}
 attempt(){ # unit sha mem  -> prints status;real;markers;peak
   local u=$1 sha=$2 mem=$3 d="$B/$1" a
   ssh -n "$H" "mkdir -p '$d/work'"; scp -q "$PEAK" "$H:$d/peak.py"
