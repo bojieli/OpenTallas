@@ -82110,3 +82110,4 @@ Inputs: the committed artefact physical/die_plan/qwen_compute/plan_roll_qwen_com
 #299 81665c17c62bdec8b1215e17fb02794debfb4d7a: APPROVE (tool and tests correct on the real data; requests 1-3 above).
 - OPS-LANE 11:12 PST trend: epyc10 scratch2 190100 MB (floor 50 GB), epyc14 scratch2 2559271 MB (floor 150 GB).
 - 2026-12-18 11:12 PST DONE 11:12 hourly: 641 any / 504 current (+0 / +0 vs 10:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- OPS-LANE 11:13 PST trend: intel3 scratch2 228488 MB.
