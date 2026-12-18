@@ -932,3 +932,13 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   (b) the extension gets a routing blockage halo so DRT keeps the bus off it.
   Either fix lands in the kit tooling; then the 4 kits reroute from GRT or DRT.
   - I have not proven this with a geometry dump of the extension shapes. Next, if you want it: dump the VSS M5 SWIRE shapes within 2 um of one short in v4 (4 shorts) and confirm they come from pg_macro_reach.
+- 2026-12-18 07:28 PST KV-PV-REBUILD 2026-12-18 UTC -- PR #258 review: no blocking code defect; 4 SHOULD-FIX sent back to the author (same branch). Not merged.
+  - S1: bind_report.json says n_errors 0 while the check runs, and permanently if the process dies inside it. bind_stream, kit_wave and kit-rtl accept that state. Fix: decide before the first final write.
+  - S2: one FAIL refuses all 91 types although only 17 are flagged. Fix: per-type refusal with a partial receipt, as the bind already does.
+  - S3: 6 of the reviewer's 12 mutants survive. Fix: tests through cmd_bind, including one real (uninjected) run.
+  - S4: the =warn opt-out is not logged, and a strict --types bind skips the check silently.
+  The consequence of the gate-on default, precisely (reviewer):
+  - every strict full bind of P11/P13 exits 1 with 27/26 errors, no receipt, all 91 types refused;
+  - a kit_wave event whose prep needs errors==0 fails for every item;
+  - the call also gates S81, HEAD and QC strict binds. The plan-only part gives 0 FAIL on five checked-in plans of those dies, but the source-seat part on their binds is UNMEASURED.
+  The default is still your decision. My recommendation stays post-bind 'warn' until the 16 KV types are re-seated.
