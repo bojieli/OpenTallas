@@ -310,7 +310,8 @@ def test_driver_passes_the_drc_timeout(tmp_path):
 
 def test_driver_source_pins():
     src = DRIVER.read_text()
-    assert re.search(r'bash "\$DONE" "\$R" "\$u" "\$sha" "\$MODE"', src)
+    assert re.search(r'bash "\$DONE" "\$R" "\$1" "\$2" "\$MODE"', src)      # is_done(): results first, then spill files
+    assert 'is_done "$u" "$sha" && continue' in src
     assert "DRC_TO=${OT_DRC_TRUTH_TIMEOUT:-21600}" in src
     assert subprocess.run(["bash", "-n", str(DRIVER)]).returncode == 0
 
@@ -612,4 +613,46 @@ def test_row_waits_with_a_bounded_lock_and_logs(tmp_path):
     lk.close()
     assert p.wait(timeout=60) == 0
     assert "OK" in res.read_text()
-    assert "results lock" in (tmp_path / "driver.log").read_text()
+    assert "results append of u" in (tmp_path / "driver.log").read_text()
+
+
+# ---- #321 review R1: bounded, sleeping retry with a spill file ---------------------------------------------------------------
+def test_unopenable_lock_ends_within_the_bound_and_spills(tmp_path):
+    """R.lock is a directory: every append fails; the driver must not spin, must end, and must keep the row in a spill file"""
+    import time
+    db = b"x"
+    argv, env, res, _ = setup_driver(tmp_path, [("u", sha(db))], {"u": db},
+                                     {"ROW_LOCK_TRIES": "3", "ROW_RETRY_SLEEP_S": "1", "ROW_LOCK_WAIT_S": "1"})
+    (tmp_path / "results.tsv.lock").mkdir()
+    t0 = time.time()
+    p = subprocess.run(argv, env=env, capture_output=True, text=True, timeout=60)
+    assert p.returncode == 0, p.stderr
+    log = (tmp_path / "driver.log").read_text()
+    warns = log.count("WARN results append of u")
+    assert warns == 3, f"{warns} failed tries logged: the retry must be bounded and must sleep"
+    assert time.time() - t0 >= 3, "no sleep between failed tries"
+    assert "SPILLED" in log
+    spills = list(tmp_path.glob("results.tsv.pending.*"))
+    assert len(spills) == 1 and "\tOK\t" in spills[0].read_text()
+
+
+def test_spilled_rows_are_merged_by_a_later_pass(tmp_path):
+    db = b"x"
+    spill = tmp_path / "results.tsv.pending.otherhost.42"
+    argv, env, res, _ = setup_driver(tmp_path, [("u", sha(db))], {"u": db})
+    spill.write_text(row("w", NEW, "OK", "final") + "\n")
+    assert subprocess.run(argv, env=env, capture_output=True, text=True, timeout=60).returncode == 0
+    assert not spill.exists()
+    units = [ln.split("\t")[0] for ln in res.read_text().splitlines()]
+    assert "w" in units and "u" in units
+
+
+def test_bad_row_lock_settings_fall_back(tmp_path):
+    for bad in ("abc", "0"):
+        d = tmp_path / bad
+        d.mkdir()
+        db = b"x"
+        argv, env, res, _ = setup_driver(d, [("u", sha(db))], {"u": db}, {"ROW_LOCK_WAIT_S": bad})
+        assert subprocess.run(argv, env=env, capture_output=True, text=True, timeout=60).returncode == 0
+        assert f"ROW_LOCK_WAIT_S '{bad}' is not a positive integer: using 60" in (d / "driver.log").read_text()
+        assert "\tOK\t" in res.read_text()

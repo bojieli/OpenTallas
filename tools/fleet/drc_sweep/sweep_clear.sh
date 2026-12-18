@@ -7,7 +7,9 @@
 #     so no row appended by a running driver can be lost between the read and the replace;
 #   * backup RESULTS.bak-clear-<ns>-<pid> (unique per call), temp file from mktemp next to RESULTS;
 #   * refuses (exit 1, nothing written) when no row matches; exit 2 on usage (empty argument, status not whitelisted);
-#   * content check: the new table equals the old one minus exactly the matched rows, else nothing is replaced.
+#   * content check: the new table equals the old one minus exactly the matched rows, else nothing is replaced;
+#   * a CRLF line whose STATUS is its last field is not matched (the trailing CR is part of the field): exit 1, nothing
+#     written.  Real results rows have 11 columns, so their status is never the last field.
 set -u
 R=${1:-}; U=${2:-}; S=${3:-}; ST=${4:-}
 [ -n "$R" ] && [ -n "$U" ] && [ -n "$S" ] && [ -n "$ST" ] && [ -f "$R" ] || { echo "usage: sweep_clear.sh RESULTS UNIT SHA STATUS" >&2; exit 2; }
