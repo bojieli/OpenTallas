@@ -83624,3 +83624,44 @@ VERDICT on 67bf63bd39eb1ad2908e20ada25d63a8114ec7f9: APPROVE
 - 2026-12-18 13:48 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-18T13:26:44-08:00; HEAD: to-run 27, done 29, real 0 13, real>0 11 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 5; QC: to-run 164, done 170, real 0 48, real>0 98 ['sta_cland_w259_s_s6', 'sle_cland_w515_s_201', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555', 'sle_su_l1__cl5ea486db', 'slw_su_l0__cl1e5219ea', 'slw_su_l1__clcc9d0155', 'slw_hc1__cl68f9248e__cle683a076', 'slw_su_l1__cla2a78701', 'sle_su_l1__clc6d66f5b', 'sle_stm_v2__cl55be2264', 'sle_ctl__cla4f6f12f', 'sle_fw_v2__cl6740750e', 'slw_fw_v1__clf51c11d8__cl592e3d37', 'slw_su_c__cl92142dac', 'slw_su_c__cl19bb38ef', 'sle_fw_v2__cl69f5e854'], failed 24
 - OPS-LANE 13:49 PST trend: intel3 scratch2 181642 MB.
 - 2026-12-18 13:49 PST KV-PV-REBUILD 2026-12-18 UTC -- incident record addendum: KV-HUBC reports its epyc7 work was unaffected: the bad write replaced only the shared view tree's directory entry (new inode), so cp -al copies of the tree (e.g. KV-HUBC/hubC_4320/tree, original inode 73748901, sha 3c1b7044) kept the original bytes throughout. S81-LEAF-REVIVE: not affected. Only my own P16 bind was in the window; it is being rerun.
+# PR-REVIEW-311-1218 (UPDATED: delta review)
+## DELTA VERDICT: APPROVE on head 41ce55a7123584358c3956d9df552b47cfdf0bfe (previous review: REQUEST-CHANGES on 260a33b8b83c11c2812e9d5a73417969afb4ecdf)
+Read-only; path-limited archive of the head (tools/autopilot, die_plan, fleet) in a temp dir, deleted afterwards. No hub/ledger/INDEX touched; marker attacks ran the real probe script against local temp dirs.
+Tests: test_auto_export_counted_name.py 5 passed; all test_auto_export*.py except pg_supply_join (fixtures outside the extraction) 222 passed, 0 failed (the 4 scan_hold failures of my first run were my extraction, confirmed gone).
+## Author claims, verified
+- Persistence through the real ledger: TRUE (mutant: save_ledger removed -> killed).
+- Named once; scan AND stage1 tested: TRUE (stage1-dropped mutant killed).
+- `not signoff` clause dropped: TRUE (note infer() would raise on a missing signoff, but export_one's per-unit try catches it and such candidates carry err).
+- Log line carries enqueue command + blocking INDEX record: TRUE (mutants dropping --die or the blocker text killed). Same text to REFUSED-COUNTED-NAME.txt via the new `refusal` probe: TRUE.
+- Any INDEX row blocks except retired/retracted: TRUE. Pruned when the blocker retires/leaves or the record gains its own row: TRUE (4 prune mutants killed).
+- Enqueue rule in the PR body: seen; "w457/w517/w2104/ctl were exported by enqueue" is the author's claim, not checkable from code.
+- Refusal saved before log line and marker: TRUE (save-after-marker mutant killed).
+## Marker write attacks (real probe code, run locally)
+- normal dir: written atomically (.tmp then os.replace).
+- symlinked kit dir: written into the real dir, fine.
+- kit dir gone / signoff.json missing: silent no-op, prints {}.
+- read-only kit dir: probe raises PermissionError, rc != 0 -> probe() raises RuntimeError -> caught in drain ("refusal marker ...: ..."); refusal already saved in the ledger first. Not lost, no crash.
+- REFUSED-COUNTED-NAME.txt is a directory: IsADirectoryError, same handling (a stale .REFUSED-COUNTED-NAME.tmp may be left behind; harmless).
+- Cost: the marker probe has timeout=120 s, serial per refusal; an unreachable host with many refusals stalls the drain 120 s each (budget only checked between units). Non-blocking.
+## Prune logic (attacked by calling prune_counted_name_blocked with crafted rows)
+- Retired blocker, own-record row: dropped as designed.
+- Legacy entry (string value from the first head): dropped once (one re-hash); fine.
+- Blocking INDEX row with an EMPTY record column: blocker '' -> `not blocker` -> entry pruned on every pick -> record re-hashed, re-logged and marker rewritten EVERY tick (memory defeated for that name). A '-' placeholder is kept correctly. Matters only if real INDEX rows can have an empty record column.
+- Fail-open: index_row_retired matches the substring RETRACT/RETIRED anywhere in columns 10-11 (status + src free text), so a live row whose src text merely mentions "retired" no longer blocks.
+- An entry whose database was later exported under another record id stays until the blocker retires (scan skips it; harmless, the lane enqueues anyway).
+- A stale entry cannot block a spool enqueue (pick skip is scan/stage1 only).
+## Mutants: 22 valid on the new head, 20 killed, 2 survived
+Killed: check removed; db ignored; pick skip off; block never stored; spool refused; first export refused; same db refused; counted not exempt; save_ledger removed; pick skip also spool; stage1 not covered; retired rows block; retired never recognised; no prune call; prune ignores own record; prune ignores blocker retired; marker probe not called; command drops --die; blocker not named in text; save after marker.
+Survived: (n7) marker exception handler narrowed (outer per-unit try still catches it: behaviour-equivalent); (n12) blocker taken as the last row instead of the first (which row is named is untested). One no-op mutant discarded.
+All 14 mutants of the first review are now killed or equivalent.
+## Non-blocking follow-ups
+1. Prune: treat an empty blocker record as keep (key the entry on the row's db sha), or show INDEX rows never have an empty record column.
+2. index_row_retired: match the status column exactly, not substrings of free text.
+3. Test which row is named when several rows block (n12).
+4. Make the marker probe best-effort with a shorter timeout.
+---
+# Original review (head 260a33b8), kept for the record
+PR #311 "auto_export: the host scan does not export a second database of an already exported unit name (R83 4)"
+Head reviewed: 260a33b8b83c11c2812e9d5a73417969afb4ecdf (tools/autopilot/auto_export.py +25, test_auto_export_counted_name.py +65)
+Method: read-only; path-limited git archive of the head (tools/autopilot, tools/die_plan, tools/fleet for imports) in a per-task temp dir, deleted at the end. No hub, ledger or INDEX touched; real drain never run.
+- OPS-LANE 13:49 PST trend: epyc10 scratch2 164156 MB (floor 50 GB), epyc14 scratch2 2485863 MB (floor 150 GB).
