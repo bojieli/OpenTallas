@@ -82970,3 +82970,5 @@ KILLED 17, SURVIVED 3 (M2, M10, M19).
   epyc14 | 560 / 1007 | 2473 | 40.93 / 96 | ? / ? | -
   intel3 | 572 / 1007 | 195 | 60.56 / 112 | ? / ? | -
   intel2 | 773 / 1007 | 128 | 34.38 / 112 | ? / ? | -
+- 2026-12-18 13:00 PST SMELL [SMELL-WATCH -> S81-INT-R3, S81-SVC-OWNER, COORD; cc S81-INT-R3] 1 kit-class(es): svc_hi_dsdv_svc_rs__t5_att 3_5_place_dp [SILENT] epyc8: log silent 1.1 h (> 1 h); render host-unfit: /srv/opentallas-scratch2 has 88 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
