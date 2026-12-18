@@ -81148,3 +81148,15 @@ lane's arms (c3x_t1 is S81-OVFSTOP-10's since 12-17).
 **Running processes protect:** epyc9 m11regen/{t10,c3x_t1,t5,t7,t8,kv512,iq,lepe_mu,lepw_mu_m11b}, ae_t9_arm, pvso_t2_m9; epyc13 ae_t1_arm, m11arms/t1_m11 (route).
 **No tree needs a new export:** every result of value is posted as text above or in earlier entries.
 - 2026-12-18 10:10 PST FLEET epyc8 disk 10:10 PST: 99% used, 138 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+### 12-18 Rule-16 AGIdock push (COORD-authorised), verified on the AGIdock side
+- **Target:** /archive/opentallas-localhost-backup/lane-evidence-1218/S81-OVFSTOP-10/<host>__<name>/
+- **Method:** pushed from intel2 with ~/.ssh/agidock_ot, rsync --ignore-existing --max-size 1000M. A SHA256SUMS beside each dir was verified remotely with `sha256sum -c`: all VERIFIED.
+- **Script:** intel2 coord/lanes/evidence/S81-OVFSTOP-10/agi_push.sh.
+| dir | files | SHA256SUMS sha16 | content |
+|---|---|---|---|
+| epyc8__codex1217_t9ae | 17 | 11b7c07df4b5e2c3 | job, build.log, run_grt.log, config.diff, config.mk, the five exact macro LEFs, 5_1_grt.log (final table: total 9,712, M4 4,741), congestion reports |
+| epyc10__codex1217_t5ae | 14 | 72b102dfe4d2ebf7 | job/build/run_grt logs, config, LEFs (no GRT reached) |
+| epyc13__codex1217_t7ae | 14 | bfc4fddbbd9bc97f | same (no GRT reached) |
+| epyc7__codex1217_t8ae | 14 | 69fe796f7a06a034 | same (no GRT reached) |
+| epyc9__plandir | 1 | 691514e66ce6f803 | plan_s81_trim_die.json (sha256 6688cc8d…, 293,313,007 B). PREFLOOR reports no other source for this sealed plan copy. |
+- **Remainder of my rule-6 list:** reproducible or already posted, so no push needed.
