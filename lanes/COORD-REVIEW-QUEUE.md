@@ -80632,3 +80632,4 @@ test_allowlist_is_the_ruled_set pins GRT_PASS_ENV to the ruled nine; test_driver
 1. (LOW) ot-run falls back to a startswith("OT_GRT_ABORT") guess when grt_env_pass.py is missing (stale deployment): it then names every set OT_GRT_ABORT* key as not passed, which is the safe direction, but that branch has no test.
 2. (LOW) the supported launch forms in the PR body are accurate, with one caveat the delivery run showed: the shell form (`OT_GRT_ABORT=0 ot-run ...`) works only once the ot-run deployment (~/.local/lib/fleet/ot-run-main/current) has this change AND the kit's run_kit.sh was generated after it; kits already on disk keep their old driver (as the body says for stage1_resume). Worth one sentence in the handover so nobody sets the variable and silently gets nothing.
 #285 409084ef3adfa632b2399e3e7f288e38328360e3: APPROVE.
+- OPS-LANE 09:41 PST trend: epyc10 scratch2 60361 MB (floor 50 GB), epyc14 scratch2 2672569 MB (floor 150 GB).
