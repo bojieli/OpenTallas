@@ -7813,3 +7813,6 @@
 - 2026-12-18 02:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-18 02:15:36 post-checkout flag=0 prev=36208125eeab new=36208125eeab user=ubuntu cwd=/home/ubuntu/coord cmd:[9789 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - 2026-12-18 03:00 PST FLEET epyc8 disk 03:00 PST: 99% used, 114 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-18 03:00 PST FLEET epyc14 scratch2 free 80 GB (< 150): fleet floor alarm
+- 2026-12-18 03:10 PST FLEET epyc8 disk 03:10 PST: 99% used, 109 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-18 03:10 PST FLEET epyc14 scratch2 free 80 GB (< 150): fleet floor alarm
+- 2026-12-18 03:10 PST FLEET load table: 2026-12-18T11:10:00Z | intel2 18.41/112 758GB MemAvailable, disk 89% used | epyc7 11.74/96 720GB MemAvailable, disk 94% used | epyc8 23.03/96 768GB MemAvailable, disk 99% used | epyc9 16.33/96 914GB MemAvailable, disk 87% used | epyc10 27.25/96 774GB MemAvailable, disk 100% used | epyc13 34.13/96 750GB MemAvailable, disk 92% used | epyc14 2.69/96 978GB MemAvailable, disk 99% used | intel3 2.31/112 978GB MemAvailable, disk 99% used
