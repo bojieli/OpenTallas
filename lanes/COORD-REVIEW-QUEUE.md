@@ -84019,3 +84019,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-17 20:20 PST FLEET epyc8 disk 20:20 PST: 99% used, 140 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 20:20 PST FLEET epyc14 scratch2 free 80 GB (< 150): fleet floor alarm
 - 2026-12-17 20:21 PST DIED [CODEX-S81-SIGN] ot-run oth-ubuntu-132923-1797526921 on ubuntu: rc=1 after 40765 s, ended 20:21:14, log /srv/opentallas-scratch2/claude/CODEX-S81-SIGN-1216/base.log, cmd: --no-spill --mem 128 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/CODEX-S81-SIGN-1216/base -- bash deck | class=VERDICT-FAIL cause=MDRC_RECORD FAIL {"design": "col_h9_r1__t1__clf32cde8d__pv3b9ba75c", "why": "178 new markers at hard cores {'M | evidence=./report/mgd/witness_run.log: OT_NW_DONE
+- OPS-LANE 20:21 PST trend: epyc10 scratch2 63951 MB (floor 50 GB), epyc14 scratch2 81450 MB (floor 150 GB). ALARM epyc14 below 90 GB;
