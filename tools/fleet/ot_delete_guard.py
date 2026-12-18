@@ -1126,7 +1126,7 @@ def sealed_refusal(t):
             break
     if skip_from is not None:
         partial = "/".join(parts[:skip_from])
-        held = live_usage_refusal(partial)
+        held = live_usage_refusal(partial, fresh=True)      # a fresh process list: the 20 s cache could miss an rsync started a moment ago
         if held:
             return "sealed source tree partial %s is in use (%s)" % (partial, held)
     for n in range(len(parts), 4, -1):          # t itself .. the lane dir (/srv/<scratch>/claude/<lane> = 5 parts incl. leading '')

@@ -100,3 +100,58 @@ def test_only_the_exact_partial_name_pattern_is_ignored(lane, name):
 def test_the_shipped_pattern(lane):
     assert G.REPLICATING.match("tree.replicating-1441504") and G.REPLICATING.match("a.b.replicating-1")
     assert not G.REPLICATING.match(".replicating-1")
+
+
+def test_the_holder_scan_is_asked_fresh_not_from_the_20s_cache(lane, monkeypatch):
+    p = mk(lane / "tree.replicating-3")
+    got = []
+    monkeypatch.setattr(G, "live_usage_refusal", lambda t, *a, **kw: (got.append(kw) or None))
+    G.sealed_refusal(str(p))
+    assert got and got[0].get("fresh") is True
+
+
+@pytest.mark.parametrize("marker", [".fork.json", "sealed.json", "SHA256SUMS"])
+def test_each_marker_on_its_own_on_a_sealed_root_directly_containing_the_partial_refuses(lane, marker):
+    root = mk(lane / "tree", marks=(marker,))
+    p = mk(root / "x.replicating-1", marks=(marker,))
+    assert G.sealed_refusal(str(p)) is not None
+    assert G.sealed_refusal(str(p / "payload.bin")) is not None
+
+
+@pytest.mark.parametrize("marker", [".fork.json", "sealed.json", "SHA256SUMS"])
+def test_each_marker_on_its_own_inside_a_bare_partial_is_ignored(lane, marker):
+    p = mk(lane / "tree.replicating-1", marks=(marker,))
+    assert G.sealed_refusal(str(p)) is None
+
+
+def test_two_nested_partials_the_outer_decides_and_a_marker_between_them_is_ignored(lane):
+    outer = mk(lane / "a.replicating-1")
+    inner = mk(outer / "b.replicating-2")
+    assert G.sealed_refusal(str(inner)) is None            # markers at or below the SHALLOWEST partial are ignored
+    assert G.sealed_refusal(str(inner / "payload.bin")) is None
+
+
+def test_two_nested_partials_under_a_sealed_completed_tree_refuse(lane):
+    root = mk(lane / "tree")
+    outer = mk(root / "a.replicating-1")
+    inner = mk(outer / "b.replicating-2")
+    assert G.sealed_refusal(str(inner)) is not None
+
+
+def test_a_holder_on_the_inner_partial_does_not_hide_behind_the_outer(lane, monkeypatch):
+    outer = mk(lane / "a.replicating-1")
+    inner = mk(outer / "b.replicating-2")
+    monkeypatch.setattr(G, "live_text", lambda *a, **kw: "rsync %s/\n" % inner)
+    assert G.sealed_refusal(str(inner)) is not None         # live_dir_above/names_path: the outer holds a process below it
+
+
+def test_uppercase_name_is_not_a_partial(lane):
+    p = mk(lane / "tree.REPLICATING-1")
+    assert G.sealed_refusal(str(p)) is not None
+
+
+def test_the_shallowest_component_is_the_boundary_not_the_deepest(lane):
+    root = mk(lane / "x.replicating-1" / "mid", marks=())
+    (lane / "x.replicating-1" / "SHA256SUMS").write_text("")
+    deep = mk(root / "y.replicating-2")
+    assert G.sealed_refusal(str(deep)) is None
