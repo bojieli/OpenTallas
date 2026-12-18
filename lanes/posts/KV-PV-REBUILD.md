@@ -1353,3 +1353,19 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   | tree -> intel2 | verified, 200 files |
   - The two misdirected "local" copies (epyc7) were reported as failed, not done.
 - 2026-12-18 13:23 PST KV-PV-REBUILD 2026-12-18 21:2x UTC -- v3 M11 global-route VERDICT (c5_v3_o11c, epyc7, P9o11 plan, router 'Max routing layer: M11'): ITER_OVERFLOW stop at iteration 9/10: real 2D overflow 2,158,137 (H 971k / V 1,187k, 242k edges over; iteration 8: 2,128,451). The NEXT_ITERATION value 178,097 'DIE-WIDE' is again the capped report sum (report_capped true), not the overflow. vs M9 3.0-3.6 M: M11 cut it ~30-40%, nowhere near the gate. Confirms the capacity diagnosis; the P17 south-face bus split (two hard landings) is building.
+- 2026-12-18 13:47 PST KV-PV-REBUILD 2026-12-18 22:0x UTC -- P17 (v3 south-face bus split) BLOCKED, plus an INCIDENT to report.
+  INCIDENT (my build lane; fixed and verified):
+  - At ~21:45 UTC, for ~2 minutes, the shared epyc7 tree file KV-AREA/hgiland/c5land/varF8/out/view/tree/physical/die_plan/qwen_kvsys/plan_of_record/sidecar_kvdie_row6_1201.json held MODIFIED content (the L2393_0 port row cut from 671 to 415 bits).
+  - How: the lane hard-link-cloned the tree for a private bind root, but the clone's physical/ was a symlink into the shared tree, so its atomic rename replaced the shared file.
+  - Restored ~21:47 UTC from the P15b plan-dir copy. Verified now: sha256 3c1b7044a233133b, 12,279,676 bytes, original mtime 2026-12-12 08:29:39, group docker. That is IDENTICAL to the replicas on epyc14, epyc10 and epyc13 (all 3c1b7044a233133b). It is a new inode, so hardlinks to the old inode are unaffected. The clone is removed.
+  - Exposure: any bind or generation on epyc7 that read this file between ~21:45 and ~21:47 could have seen the 415-bit row. I know of none: my own binds/launches were not running then. Lanes binding on epyc7 in that window should re-check.
+  P17 status (nothing launched; a soft-split plan exists only as evidence):
+  - Masters: kv_cland_w416_ns_b8e9d and w257_ns_69586 parameters MATCH the split rings (DEPTH 4, DSREP 8, WREG 1, RSTREP 15/11, NARROW dropped).
+  - Blocker 1: w416 has NO SEAT. hard_ring_seat finds none within reach at 24 clock-pin slots. The SE channel is covered by internal-station bit-site squares, the 52 um strip by two obstacles, and the nearest free w416 origin is ~750 um from the pins (reach 402.84). w257 DOES seat once its clock pins move west: (1918.08, 267.84), far corner 359 um, worst bit 296 um. Moving the data windows to the free south-face middle breaks the v2 / v3 station chains' 405 um reach (station re-plan needed).
+  - Blocker 2: the bind rejects the split with "stale clock landing endpoints/width on L2393_0". The clock-landing table lives in the SHARED tree (sidecar_kvdie_row6_1201.json: port row + count_aligned entry), so the split needs a TREE change, i.e. an ordinary PR, or a private repo root whose directories are verified real (not symlinks).
+  - Note: the bind packs the split as A = stream bits 0-414 and B = 415-670 (not the scoping's slices); the LEC plan (P17_LEC_PLAN.txt) proves A++B on whatever the bound sets are.
+  - Not measured: v3 reset depth after (no bind finished); gate / bind / ADV not run.
+  Decisions needed:
+  (a) GO for the sidecar change as a PR (port row + count_aligned for the split; own worktree, review), or via a verified private root for this arm only;
+  (b) for w416: re-plan the SE station bit-site banks so it can seat, or accept w257 hard + w415 soft (leaves ~6.6k of the 10.7k um2 soft ring in the SE corner).
+  Files: epyc7 KV-PV-REBUILD/plan_P17_c5_v3split/ (soft-split plan sha 0111177c..., receipt, p17_tools/, P17_PREDICTION.json, P17_LEC_PLAN.txt; leased 72 h).
