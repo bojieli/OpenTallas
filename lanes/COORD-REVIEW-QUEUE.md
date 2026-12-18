@@ -77139,3 +77139,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-18 04:10 PST FLEET epyc14 scratch2 free 80 GB (< 150): fleet floor alarm
 - 2026-12-18 04:10 PST FLEET load table: 2026-12-18T12:10:33Z | intel2 21.46/112 831GB MemAvailable, disk 89% used | epyc7 10.96/96 692GB MemAvailable, disk 95% used | epyc8 19.52/96 758GB MemAvailable, disk 99% used | epyc9 16.38/96 914GB MemAvailable, disk 87% used | epyc10 32.76/96 701GB MemAvailable, disk 99% used | epyc13 11.31/96 808GB MemAvailable, disk 92% used | epyc14 3.68/96 978GB MemAvailable, disk 99% used | intel3 2.61/112 978GB MemAvailable, disk 99% used
 - OPS-LANE 04:11 PST trend: intel3 scratch2 54223 MB.
+- OPS-LANE 04:12 PST trend: epyc10 scratch2 83752 MB (floor 50 GB), epyc14 scratch2 81454 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-18 04:12 PST FLEET ALERT epyc8 scratch2 free 96 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-18 04:12 PST DONE 04:12 hourly: 641 any / 504 current (+0 / +0 vs 03:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
