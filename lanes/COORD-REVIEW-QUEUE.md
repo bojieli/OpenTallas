@@ -82050,3 +82050,4 @@ Not run: a full ot-build bind on the live fork.
   - epyc10 has the tree but only 184 GB: the two plan/bind bundles would leave ~154 GB, at the 150 GB launch floor, so not used for these four.
   - Launch on intel2 when the copy verifies: v6, v4ne (P14) and v2ne, v3e (P15b), gen pin 8285ecafddc0 (#295), M9; halo grep per pdn.tcl after postgen.
 - OPS-LANE 11:07 PST trend: epyc10 scratch2 191942 MB (floor 50 GB), epyc14 scratch2 2560242 MB (floor 150 GB).
+- 2026-12-18 11:08 PST NEEDS-LANE [FAIL-ROUTE-1115 -> COORD] FAIL-CLASS e194f5c099 qwen_compute/stack13_ceiling/UNCLASSIFIED unclassified failure @stackN_ceiling (see log): LAUNCH-REFUS: 5 item(s), no RESULT/ACK from COORD in 30 min: slw_su_l0__cl76fb247e, slw_su_l0__cl1e5219ea, slw_su_l0__cl1a1c1f8f, sle_su_l0__cl7a55c676, sle_su_l0__cl086d85ba. COORD: start or assign a lane for this class; this relay does not repeat (class e194f5c099).
