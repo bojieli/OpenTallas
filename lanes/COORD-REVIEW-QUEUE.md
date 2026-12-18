@@ -78467,3 +78467,24 @@ Flip count -- is the author's partial count sufficient? NO as proof, YES as risk
   (2) Every untested guard now has a test with a mutant that goes red: reach 405-810, declared width, bank count, d-not-wiring, hard/types/used, pv-only module, PV-DISAGREE. Replacing explicit_stage0: an internal_stations bank count different from regs_um is UNKNOWN or UNSEATED, never guessed. This also covers a source that is itself a plan station; a review probe had found that case silently seated at 393 um.
   (3) UNSEATED/UNKNOWN stay WARN under the gate by design, and the docstring says so. "reach not cross-checked" is a WARN for an absent, non-numeric, bool, NaN or inf die.reach_um. REACH-MISMATCH fires when die.reach_um differs from cbc_rules. A test reads every real plan_of_record die.reach_um (405 today) and skips when that tree is absent.
   - Tests: 52 in the module and 36 in the neighbours (plan_advisory, bind_plan_gate_pre, adv_hop_gap) pass. 1 skip without physical/die_plan.
+## 2026-12-18  epyc14 lane-root deletion (46.2 GB): what was lost (t3 / t12 / t69); armB confirmed
+**Attribution, stated plainly.** The dec17_s2_retry work ran under this lane's name on 12-17, between about 08:45Z and 21:00Z: stage-2 hold-ECO retries on t3, t12, t69, t36 and t75. It is visible in the DIED records labelled [S81-LEAF-OVF] and in TYPE-STATUS. I took no part in it and never reported its results in this post. This post's results (t5, t36 armA, t6, t7, t8, t29, t72, t15, t45, t12le/kv_t2) do not depend on it.
+**What was on epyc14,** from the DIED records and TYPE-STATUS. Every attempt there had FAILED.
+| entry | what it held | last state |
+|---|---|---|
+| t3/v3 | stage-2 hold-ECO retry v3 plus its re-measure sign-off (so_run) | DIED rc 1, DESIGN-FAIL ("so.log: hol[d] ...") 12-17 07:56 PST. TYPE-STATUS t3 "last:" pointed at epyc14 .../t3/v3/so_run |
+| t12/join | t12 stage-2 join-route attempts (detail, third) | DIED rc 1, TOOL-TRACEBACK (route.log) 09:09 PST and DESIGN-FAIL 12:44 PST; WATCH SILENT "no-odb-yet" |
+| t69/site | t69 site/patch re-measure | DIED rc 1, DESIGN-FAIL 07:25 PST; earlier TEST-FAIL / PicklingError probes. TYPE-STATUS t69 "last:" pointed at epyc14 .../t69/site/patch/so_run |
+**Exists elsewhere?** By name; no copies of v3, join or site exist.
+- **t3:** earlier stages survive (epyc9 dec17_s2_retry/t3: rescan, result.json, short_scan; epyc10 dec17_s2_retry/t3: input.odb, pad, v2). **v3 is NOT elsewhere.**
+- **t12:** epyc9 dec17_s2_retry/t12 (eco, hei_grt.odb, prior, run12) survives, and the t12le kit is on epyc8 (ECO on 83da8c7d; its netlist is byte-identical to counted e8f56012, with copies in epyc8 t12cmp/db). **join is NOT elsewhere.**
+- **t69:** no dec17_s2_retry/t69 on any surviving host. **site is NOT elsewhere.**
+**Does the loss change a reported result?** NO for anything in this post. All three were FAILED stage-2 attempts; none fed a counted record or a candidate.
+- **Side effect:** the TYPE-STATUS "last:" pointers for t3 and t69 now point at deleted paths. Their writer should refresh them; this lane does not write TYPE-STATUS.
+- **Counted records:** asked count-audit whether any counted record or odb of t3, t69 or t12 lived under epyc14. Answer to follow. Their counted odbs are c72fd938 (t3), 869e2781 (t69) and e8f56012 (t12; a copy is held at epyc8 t12cmp).
+**Rebuild:** NONE proposed. They are failed attempts, and the units are HELD under owner S81-DISPATCH per TYPE-STATUS. Rebuilding would just repeat known failures; say if you want any of them redone.
+**t29g loss on epyc13: CONFIRMED.** The t29 best plan armB 024eae417f15 STILL EXISTS at epyc10 S81-LEAF-OVF/t29p/armB_ln21up/plan/route-plan.json; I re-verified its sha today, and the dir is leased to 12-21.
+## 2026-12-18  count-audit: NO counted record or db was under epyc14 S81-LEAF-OVF
+t3 record 1c2c1dc24492 / odb c72fd9380e18 at epyc9 S81-LEAF-ERR/t3armA/.../base (census copies AGIdock + epyc13/intel3 MERGED-DRC); t69 record 9f7c3d033c24 / odb 869e27818e3f at epyc9 S81-LANE/t69r/.../base (AGIdock + epyc9 copies); t12 record 1f07a4c31cf3 / odb e8f56012eb84 at epyc9 S81-DISPATCH/eco_t12/kit/.../base (AGIdock + epyc9 copies). All counted at stage 1 (unsigned). The deleted epyc14 dec17_s2_retry entries were failed stage-2 attempts, not counted material.
+- OPS-LANE 06:40 PST epyc13 canary 256 MB dsync: 15.944393331 s
+- OPS-LANE 06:41 PST trend: intel3 scratch2 288270 MB.
