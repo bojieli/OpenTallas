@@ -4166,3 +4166,14 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS intel2 gen 5_1_grt stage 28.8 h job 33.2 h: no new meaningful log line for 24.5 h; last: [INFO GRT-0102] Start extra iteration 21/30
   NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 28.2 h job 30.5 h: no new meaningful log line for 27.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc10 gen 4_1_cts stage 25.9 h job 26.0 h: no new meaningful log line for 14.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-18 07:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-18 07:52 PST: 95 running jobs, PROGRESSING 82, PLATEAU 0, SLOW 3, NO-PROGRESS 10, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc14 t2_pv_v2e stats_before stage 60.7 h job 60.7 h: no new meaningful log line for 60.7 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 53.2 h job 56.2 h: no new meaningful log line for 52.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 52.9 h job 56.0 h: no new meaningful log line for 52.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc14 t2_pv_v1b stats_before stage 38.3 h job 38.3 h: no new meaningful log line for 38.3 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS intel3 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 37.0 h job 38.6 h: no new meaningful log line for 36.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 35.3 h job 35.3 h: no new meaningful log line for 34.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 31.0 h job 31.0 h: no new meaningful log line for 30.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel2 gen 5_1_grt stage 29.8 h job 34.2 h: no new meaningful log line for 25.5 h; last: [INFO GRT-0102] Start extra iteration 21/30
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 29.2 h job 31.5 h: no new meaningful log line for 28.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 gen 4_1_cts stage 26.9 h job 27.0 h: no new meaningful log line for 15.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
