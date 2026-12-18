@@ -83322,3 +83322,4 @@ intel3: ot-disk-autoprune.service
 | utc | HEAD timing | HEAD DRC proven | HEAD unknown | HEAD fail | QC timing | QC DRC proven | QC unknown | QC fail | HEAD+QC proven | change |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-18T00:05Z | 29 | 11 | 3 | 15 | 176 | 51 | 6 | 119 | 62 | +9 |
+- 2026-12-17 16:05 PST HOST-REPORT 2026-12-17 16:05 | tolera L12.17/112 units0 free311G | loved- L136.27/96 units32 free429G | outgoi L78.99/96 units26 free21G | renewe L5.61/96 units24 free112G | civil- L53.86/96 units15 free24G | mighty L43.92/96 units17 free535G | exact- L2.77/96 units4 free74G | helped L103.14/112 units16 free29G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
