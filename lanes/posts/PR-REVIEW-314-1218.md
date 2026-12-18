@@ -27,3 +27,15 @@ All 25 KILLED: remove n't; straight-only and curly-only apostrophe; remove each 
 ## Residual (not blocking)
 1. A negation or deferral three or more sentences from the allowing sentence is not seen (by design; the real entry's negation sits there). Unlisted deferral phrasings ("as long as the gate passes", "pending review") are accepted; add them if the owner's wording ever drifts.
 2. Fail-closed on legit wording containing hold/stop/wait/if/but near the allowing sentence; a second clean allowing line is the workaround.
+
+## Round 3: conflict-resolution glance
+Head: 67bf63bd39eb1ad2908e20ada25d63a8114ec7f9 (verified with gh and git fetch; origin/main 79b6576469785f3a120e150793e1a441470e858b; previous approved head 412d8dfe).
+
+VERDICT on 67bf63bd39eb1ad2908e20ada25d63a8114ec7f9: APPROVE
+
+1. `diff origin/main..67bf63bd` (own path-limited git archive of both refs, the two files):
+   - m11_exception.py: exactly 3 hunks, all the intended #314 change: the docstring REF paragraph (window and fails-closed wording), `NEG_WINDOW = 2` plus the longer NEGATION list (replacing `can't|don't` with `\w+n['’]t`, adding without/against/hold/stop/wait/later/but/once/after/if/until), and the window expression in check_owner_ref using NEG_WINDOW. Nothing else differs.
+   - test_m11_exception.py: 0 lines removed, 28 added (purely additive).
+   - So the #287 content on main is intact: pinned absolute HUB_OWNER_RULES / HUB_WAIVER_AUTH / HUB_OT_STATUS, HOST_OK.fullmatch, hub_fs/HUB_HOST pinning, bind_unit in the waiver branch, the auth-ledger checks (unit, cite, ref, m9_log_sha256, expiry, ot-unit form), the atomic write with fsync, RACE check and os.replace.
+2. Tests: 137 passed on the head.
+3. Mutants on the head, 18 run, 18 killed. #287 guards: hub OWNER-RULES / AUTH / ot-status paths switched to ~ ($HOME), HOST_OK fullmatch -> match, host check off, bind_unit skipped, auth m9_log_sha256 ignored, auth ref ignored, cite ignored, unit ignored, expiry ignored, hub not pinned (fs9 used), atomic replace -> plain write, RACE check off, waiver + --m9-fail-cite exclusivity off. #314 guards: NEG_WINDOW 2 -> 1, remove `wait`, remove `if`.
