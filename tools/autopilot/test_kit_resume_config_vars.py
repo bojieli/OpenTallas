@@ -78,7 +78,7 @@ def test_files_written_by_stage1_fast_are_not_inputs(tmp_path):
     put(k / "abstract_exact.py.s1deferred", T0 + 900, "# deferred\n")
     r = KR.auto_write(str(k), "route")
     assert r and r["start"] == "grt" and r["reused_steps"][-1] == "cts"
-    assert KR.is_stamp("stage1_fast.on") and KR.is_stamp("abstract_exact.py.s1deferred") and not KR.is_stamp("sub/stage1_fast.on")
+    assert KR.drop_fast_stamps(str(k), ["stage1_fast.on", "a.tcl"]) == ["a.tcl"]
 
 
 def test_any_other_new_file_still_discards(tmp_path):
@@ -96,3 +96,71 @@ def test_a_snapshot_that_is_not_the_recorded_content_is_not_used(tmp_path):
     (k / KR.INPUT_SHA_FILE).write_text(json.dumps(base))
     cfg(k, (k / "config.mk").read_text() + "export OT_GRT_ABORT = 0\n")
     assert KR.auto_write(str(k), "route") is None
+
+
+def test_make_syntax_in_a_changed_value_discards(tmp_path):
+    for i, line in enumerate(("export OT_GRT_ABORT = $(eval export PLACE_DENSITY=0.9)1", "export GLOBAL_ROUTE_ARGS = $(eval export CORE_UTILIZATION=50)-a",
+                              "export OT_GRT_ABORT = `echo 1`", "export OT_GRT_ABORT = 1 \\", "export OT_GRT_ABORT = ${X}")):
+        k = base_kit(tmp_path / str(i))
+        cfg(k, (k / "config.mk").read_text() + line + "\n")
+        assert KR.auto_write(str(k), "route") is None, line
+    k = base_kit(tmp_path / "plain")
+    cfg(k, (k / "config.mk").read_text() + "export GLOBAL_ROUTE_ARGS = -allow_congestion -verbose # note\n")
+    assert KR.auto_write(str(k), "route")["start"] == "grt"
+
+
+def test_make_blocks_in_the_file_discard_even_for_a_later_variable(tmp_path):
+    k = base_kit(tmp_path / "a")
+    cfg(k, (k / "config.mk").read_text() + "ifeq ($(X),1)\nexport OT_GRT_ABORT = 0\nendif\n")
+    assert KR.auto_write(str(k), "route") is None
+    k2 = base_kit(tmp_path / "b", "include other.mk\nexport OT_GRT_ABORT = 1\n")      # value change of a knob already recorded: only the variable rule could keep it
+    cfg(k2, (k2 / "config.mk").read_text().replace("OT_GRT_ABORT = 1", "OT_GRT_ABORT = 0"))
+    assert KR.auto_write(str(k2), "route") is None
+
+
+def test_unmapped_orfs_variable_defaults_to_synth_and_a_gate_only_variable_is_ignored(tmp_path):
+    k = base_kit(tmp_path / "a")
+    cfg(k, (k / "config.mk").read_text() + "export SOME_UNMAPPED_ORFS_VAR = 1\n")     # not OT_*, in no table: read at synth
+    assert KR.auto_write(str(k), "route") is None
+    k2 = base_kit(tmp_path / "b")
+    put(k2 / "failfast_rules.py", T0, "# a gate root: names OT_MY_GATE_KNOB\nx = 'OT_MY_GATE_KNOB'\n")
+    assert KR.auto_write(str(k2), "route")["start"] == "grt"
+    cfg(k2, (k2 / "config.mk").read_text() + "export OT_MY_GATE_KNOB = 1\n")        # read by a gate only: never forces a rebuild
+    assert KR.auto_write(str(k2), "route")["start"] == "grt"
+
+
+def test_a_removed_variable_is_judged_by_its_own_stage(tmp_path):
+    k = base_kit(tmp_path / "a", "export OT_GRT_ABORT = 1\n")
+    cfg(k, (k / "config.mk").read_text().replace("export OT_GRT_ABORT = 1\n", ""))
+    assert KR.auto_write(str(k), "route")["start"] == "grt"
+    k2 = base_kit(tmp_path / "b", "export CORE_UTILIZATION = 40\n")
+    cfg(k2, (k2 / "config.mk").read_text().replace("export CORE_UTILIZATION = 40\n", ""))
+    assert KR.auto_write(str(k2), "route") is None
+
+
+def test_the_snapshot_is_never_taken_from_an_edited_config(tmp_path):
+    k = base_kit(tmp_path)
+    (k / KR.RESUME_FILE).unlink()
+    base = KR._load_baseline(str(k))
+    base.pop(KR.CONFIG_VARS_KEY)                                     # an older baseline: sha only
+    (k / KR.INPUT_SHA_FILE).write_text(__import__("json").dumps(base))
+    cfg(k, (k / "config.mk").read_text() + "export CORE_UTILIZATION = 40\n")        # a real floorplan edit: discard, and no snapshot of THIS content
+    assert KR.auto_write(str(k), "route") is None
+    assert KR.CONFIG_VARS_KEY not in KR._load_baseline(str(k))
+    cfg(k, (k / "config.mk").read_text() + "export OT_GRT_ABORT = 0\n")
+    assert KR.auto_write(str(k), "route") is None
+
+
+def test_a_hook_named_like_a_stage1_fast_output_is_an_input_when_config_sources_it(tmp_path):
+    k = base_kit(tmp_path, "export POST_CTS_TCL = /work/abstract_exact.py.s1deferred\n")
+    put(k / "abstract_exact.py.s1deferred", T0, "# hook\n")
+    assert KR.auto_write(str(k), "route")["start"] in ("grt", "cts")
+    put(k / "abstract_exact.py.s1deferred", T0 + 900, "# hook EDITED\n")
+    r = KR.auto_write(str(k), "route")
+    assert r is None or r["start"] in ("cts", "floorplan", "place", "synth") and r["reused_steps"][-1] != "cts"
+    # while the guard blocks a hook carries (the flag name) are not references
+    k2 = base_kit(tmp_path / "g")
+    put(k2 / "cts_post.tcl", T0, "# cts hook\n# STAGE1-FAST-BEGIN\nif {[file exists stage1_fast.on]} {return}\n# STAGE1-FAST-END\n")
+    assert KR.auto_write(str(k2), "route")
+    put(k2 / "stage1_fast.on", T0 + 900, "x\n")
+    assert KR.auto_write(str(k2), "route")["start"] == "grt"

@@ -62,9 +62,10 @@ SKIP_TOP |= {"FAIL_PREFLOOR"}
 # P-STAGE-REFRESH-REWRITES-CONSUMED-INPUT (2.14, SHARED-LAUNCH 11-29): every top-level stamp the flow tooling rewrites at a stage is bookkeeping, never a
 # kit input (ot-tools-sync KIT_STAMP_RE: .rt_launch_ok, rt_pin*, kit_env_provenance.json, *stamp*).  RUN_BIND_FILE alone was named; the next stamp would
 # have refused every reviewed resume the same way.  Atomic-write temp names of a stamp (.<stamp>.<pid>) are covered too.
-# FALSE-DISCARD 12-17: stage1_fast.py's own outputs (the stage1_fast.on flag, an abstract_exact.py renamed to *.s1deferred) are written after the stages ran and are inert for
-# every stage database: counted as inputs they were "newer than synth, no baseline" and threw a good checkpoint away.
-STAMP_RE = re.compile(r"^\.?(?:rt_launch_ok|rt_pin.*|kit_env_provenance\.json|.*stamp.*|stage1_fast\.on|.*\.s1deferred)$", re.I)
+# FALSE-DISCARD 12-17: stage1_fast.py's own outputs (the stage1_fast.on flag, an abstract_exact.py renamed to abstract_exact.py.s1deferred) are written after the stages ran and
+# are inert for every stage database: counted as inputs they were "newer than synth, no baseline" and threw a good checkpoint away.  Only those two exact names, and only while no
+# kit file outside the guard blocks names them (a hook config.mk sources under that name is a real input): see fast_stamp_names / drop_fast_stamps.
+STAMP_RE = re.compile(r"^\.?(?:rt_launch_ok|rt_pin.*|kit_env_provenance\.json|.*stamp.*)$", re.I)
 
 
 def is_stamp(rel):
@@ -202,6 +203,9 @@ def config_without_stage_local(text):
 CONFIG_VARS_KEY = "__config_vars__"     # in the baseline: {"sha": sha of config.mk, "vars": parse_config of it} = the variables the checkpoint was built with
 
 
+PLAIN_VALUE_RE = re.compile(r"[A-Za-z0-9_.+\-/:=,@% #\n]*")
+
+
 def config_change_after(base, config, texts, stage, s):
     """FALSE-DISCARD 12-17: True when config.mk differs from the baseline ONLY in variables whose first reader is a step after s (or a gate).  config_only_stage_local needs
     the knob lines to be ABSENT from the baseline text; a knob that was already there with another value (OT_GRT_ABORT = 1 -> 0), or any other later-stage variable, fails it.  The
@@ -211,10 +215,16 @@ def config_change_after(base, config, texts, stage, s):
     if not isinstance(snap, dict) or not base.get("config.mk") or snap.get("sha") != base["config.mk"] or not isinstance(snap.get("vars"), dict):
         return False
     old = snap["vars"]
+    # make syntax anywhere in the file ($(eval ...), ifeq, define, include, a continuation: all non-assignment lines) can move an assignment's effect to another variable
+    if any(k.startswith("__line__") for k in set(old) | set(config)):
+        return False
     changed = [k for k in set(old) | set(config) if old.get(k) != config.get(k)]
     if not changed:
         return False        # only comments / spacing differ: the sha said changed, keep the strict answer
-    st = config_var_stages({k: config.get(k, old.get(k, "")) for k in changed}, texts, stage)
+    # a changed value is ignored only as plain tokens: $(..) ${..} backticks, a backslash continuation or anything else make could evaluate may set another variable
+    if not all(PLAIN_VALUE_RE.fullmatch(v) for k in changed for v in (str(old.get(k, "")), str(config.get(k, "")))):
+        return False
+    st = config_var_stages({k: config.get(k, "") for k in changed}, texts, stage)
     return all(st[k] == GATE or (st[k] in IDX and IDX[st[k]] > IDX[s]) for k in changed)
 
 
@@ -370,6 +380,30 @@ def parse_config(text):
     return out
 
 
+FAST_STAMPS = ("stage1_fast.on", "abstract_exact.py.s1deferred")
+_FAST_GUARD_RE = re.compile(r"(?ms)^[ \t]*# STAGE1-FAST-BEGIN\b.*?^[ \t]*# STAGE1-FAST-END[^\n]*\n?")
+
+
+def drop_fast_stamps(K, files):
+    """files without the two stage1_fast.py outputs, unless some other kit text (guard blocks removed: they name the flag by design) mentions the name: then it is read, an input"""
+    cand = [f for f in files if f in FAST_STAMPS]
+    if not cand:
+        return files
+    named = set()
+    for rel in files:
+        if rel in FAST_STAMPS or os.path.basename(rel).startswith(".kit_resume"):
+            continue
+        p = os.path.join(K, rel)
+        try:
+            if os.path.islink(p) or os.path.getsize(p) > TEXT_MAX or rel.endswith((".odb", ".lef", ".lib", ".gz", ".def", ".gds")):
+                continue
+            txt = _FAST_GUARD_RE.sub("", open(p, errors="replace").read())
+        except OSError:
+            continue
+        named.update(n for n in cand if n in txt)
+    return [f for f in files if f not in FAST_STAMPS or f in named]
+
+
 def input_files(K, cutoff=None):
     """kit input files (rel paths): K/.kw_inputs.json when gen recorded it, else files not newer than cutoff"""
     rec = os.path.join(K, INPUTS_FILE)
@@ -378,7 +412,7 @@ def input_files(K, cutoff=None):
             d = _load(rec)
             # TOOL-MULTIVT 11-29: kits recorded before RUN_BIND_FILE joined SKIP_TOP list the stamp; every stage rewrites it, so a
             # reviewed resume was refused "inputs newer than synth ... .rt_pin_run.json" (QC glue / S81 t12 private A/B, 12:39 UTC)
-            return sorted(f for f in d["files"] if not is_stamp(f)), "recorded"
+            return drop_fast_stamps(K, sorted(f for f in d["files"] if not is_stamp(f))), "recorded"
         except (OSError, ValueError, KeyError):
             pass
     out = []
@@ -397,7 +431,7 @@ def input_files(K, cutoff=None):
             if cutoff is not None and os.path.getmtime(p) > cutoff + 2:
                 continue
             out.append(rel)
-    return sorted(out), ("mtime<=gen_end" if cutoff is not None else "all")
+    return drop_fast_stamps(K, sorted(out)), ("mtime<=gen_end" if cutoff is not None else "all")
 
 
 LANDING_CONTRACT = "landing_contract.json"
