@@ -791,3 +791,16 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - One conflict with the owner 12-18 rule sits in the WRITER, not the tally. m11_exception.py:537 hard-codes the counted column of every row it writes as "arm (not counted)" (docstring :40). ot_m12_hold.exceptions() (:68) grants a row only when that column starts with "arm", so admission works. But the row TEXT says "not counted" for an owner-listed unit that should count if it routes. Today no count code reads that column (count_inputs.py:18 lists the file as an input only). A reader of the ledger will still take it at its word. Ask for a fix: a --counted/--owner-instruction option on `add` that writes e.g. "arm (counted: OWNER 12-18)", with a test that exceptions() still grants it. That is for the count-audit lane or the M11-EXC owner, not my lane. Until it lands, my rows carry "OWNER 12-18 instruction + M9 GRT overflow N" in the reason, plus the writer's fixed counted text.
   - v4n (M9 1,382) and v2e (M9 1,897): I will report the M11 GRT totals either way.
   - #193 follow-up PR: delegated to a Sonnet lane now (no self-merge).
+- 2026-12-18 06:16 PST KV-PV-REBUILD 2026-12-18 14:3x UTC -- M11 regeneration: a plan step is needed. PR #246 opened.
+  - The first o11 launches stopped at stack13_postgen. Two causes:
+  (1) LAYER_PROBE must sit in the KIT dir (c5_<t>_o11/gen/kv3_pv_<t>/), not the work root. I fixed this by copying the probe there.
+  (2) With the probe found, stack13.resolve REFUSES M11 unless the PLAN lists die.layer_budget.stack_exception = {max: M11, reason} (stack13.py:509-531, schema.py:314): "OT_GEN_STACK13_MAX=M11 needs the plan's listed exception ... (M1-M11 is the only exception to M1-M9)". This is plan-level (die.layer_budget), so M11 needs a plan event.
+  - P9o11 written (epyc7 KV-PV-REBUILD/plan_P9o11_c5_m11/plan_row_KV-AREA-C5.p9o11_m11.json, sha256 d0681e896cd225b9, 105,117,763 bytes, receipt beside it with P9 and P9o11 sha+size; leased). It is P9 (9bb59217) plus EXACTLY one key, die.layer_budget.stack_exception = {"max": "M11", "reason": "OWNER 12-18 instruction 'go with M11 immediately for all these types' (COORD 12-18); M9 fix tried and failed on this P9 placement: v2ne GRT 38476, v3 183901, v4n 1382, v2e 1897 (p9m9 kits)"}. Tool tools_p9o11_make.py refuses unless the recursive diff is exactly that key. Bundle: plain copies, links followed.
+  - Strict bind of P9o11 launched under ot-run on epyc7 (same tool tree tree@31513ef79136 as P9). Then PLAN-GATE-PRE (baseline P9), then the 4 types regenerate at M11 from P9o11 + its bind, with the probe placed in each kit dir, and the exception rows after GRT. The P9 bind records P9's plan sha256, so a rebind is needed.
+  - The old o11 kits (P9 plan) cannot run at M11. I leave them stopped (leased); they get deleted after the new arms run.
+  - PR #246 (#193 follow-up, Sonnet lane): opened, head e5710d22, not merged.
+  - Gate hole fixed: gate + no bind output now FAILs with exit 1.
+  - Tests added for 2a-2f, with a code fix for pv-only modules (they were UNKNOWN-TYPE before).
+  - UNSEATED/UNKNOWN-stay-WARN is documented. A REACH-MISMATCH line covers cbc_rules vs die.reach_um.
+  - 46 tests pass; 22 mutants all red.
+  - An independent review (Fable) is running.
