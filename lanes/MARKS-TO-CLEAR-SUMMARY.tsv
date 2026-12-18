@@ -22,7 +22,6 @@ S81	open-pins-cfg7_seq	66	ECO
 S81	repair-controls-unproven	38	check-only
 S81	PRL	37	re-route
 S81	record-DRC-NOT-MEASURED	36	check-only
-S81	counted-bytes-not-found	30	check-only
 S81	merged-deck-fail-spacing	29	ECO
 S81	router-DRC>0	24	ECO
 S81	keepout	22	ECO
