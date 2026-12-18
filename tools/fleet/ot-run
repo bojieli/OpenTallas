@@ -1542,6 +1542,9 @@ def die_disk_reserved(host, dev=None):
 
 ETA_HORIZON_H = float(os.environ.get("OT_RUN_ETA_HORIZON_H", "1"))     # FABLE-FLOW-1900 (C): hours of the measured fall that must still fit above the floor
 ETA_MAX_AGE_S = 2700
+# FLEET-FIX 12-18 (COORD R83, OWNER 12-13: memory is the only admission limit): the fall-rate / lane hold is ADVISORY by default -- it says so and admits.  The absolute
+# floors (drop_low_disk, place --disk, HARD_SCRATCH_FLOOR_GB) still apply.  OT_RUN_ETA_HOLD=1 restores the hold (opt-in).
+ETA_HOLD = os.environ.get("OT_RUN_ETA_HOLD", "0") == "1"
 
 
 def eta_refusal(row, need_gb, now=None):
@@ -1582,7 +1585,10 @@ def drop_eta(ok, need_gb, say=None, now=None, d=None, plan=False):
         return out, held
     for h, r in ok.items():
         why = lane_hold_refusal(r, d, now) or eta_refusal(r, need_gb, now)
-        if why:
+        if why and not ETA_HOLD:
+            if say:
+                say(f"ot-run: ADVISORY {h} (admitted, not held; disk is not an admission limit): {why}")
+        elif why:
             out.pop(h); held[h] = why
             if say:
                 say(f"ot-run: HOLD {h}: {why}")
