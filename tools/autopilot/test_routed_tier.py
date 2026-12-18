@@ -535,3 +535,47 @@ def test_recheck_with_existing_native_router_source_preserved(tmp_path):
     assert not c(r, clean=True)["routed"]
     route["binding"]["report_source"] = "5_2_route.json"
     assert c(r)["routed"]
+
+
+def test_pin_scan_wanted_lists_every_reason_drop_unswept_writes():
+    """the writer of PIN-SCAN-WANTED.tsv must list each reason drop_unswept can give, and only current-plan items"""
+    import stage1_tally as S
+    assert set(S.PIN_SCAN_REASONS) == {T.NO_PIN_PAIR, T.NO_PIN_PAIR_RESCAN, T.NO_PIN_PAIR_RESCAN_NOVER}
+    items = [dict(die="s81", element="a", odb_sha256="1" * 64, reason=T.NO_PIN_PAIR),
+             dict(die="s81", element="b", odb_sha256="2" * 64, reason=T.NO_PIN_PAIR_RESCAN),
+             dict(die="kv", element="c", odb_sha256="3" * 64, reason=T.NO_PIN_PAIR_RESCAN_NOVER),
+             dict(die="kv", element="d", odb_sha256="4" * 64, reason=T.NO_PIN_PAIR, plan="old"),
+             dict(die="kv", element="e", odb_sha256="5" * 64, reason="outline of this database not read")]
+    assert S.pin_scan_wanted(items) == [("kv", "c", "3" * 64), ("s81", "a", "1" * 64), ("s81", "b", "2" * 64)]
+
+
+def test_a_scan_of_another_database_is_not_stale_scan_evidence():
+    """the stored-scan db-sha filter: a stale scan that names ANOTHER database does not make this record 're-scan pending'"""
+    r = stage2_profile()
+    for sc in (r["short_scan"], r["checks"]["short_scan"]):
+        sc.update(verdict="FAIL", odb_sha256="c" * 64)
+    x = c(stage2_profile())
+    T.drop_unswept(x, r, swept={})
+    assert x["excluded"] and x["reason"] == T.NO_PIN_PAIR
+
+
+def test_a_scan_with_no_verdict_is_not_stale_scan_evidence():
+    """the PASS/FAIL verdict filter: only a finished scan can be 'of an older scanner'"""
+    r = stage2_profile()
+    for sc in (r["short_scan"], r["checks"]["short_scan"]):
+        sc.update(verdict="PENDING", scanner_version=1)
+    x = c(stage2_profile())
+    T.drop_unswept(x, r, swept={})
+    assert x["excluded"] and x["reason"] == T.NO_PIN_PAIR
+
+
+def test_a_stale_scan_of_this_database_is_re_scan_pending_in_either_place():
+    for place in ("checks", "top"):
+        r = stage2_profile()
+        sc = r["checks"]["short_scan"] if place == "checks" else r["short_scan"]
+        other = r["short_scan"] if place == "checks" else r["checks"]["short_scan"]
+        sc.update(verdict="FAIL", scanner_version=1)
+        other.update(verdict="PENDING")
+        x = c(stage2_profile())
+        T.drop_unswept(x, r, swept={})
+        assert x["reason"] == T.NO_PIN_PAIR_RESCAN, place
