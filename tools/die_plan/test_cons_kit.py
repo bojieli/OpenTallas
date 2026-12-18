@@ -299,3 +299,32 @@ def test_cons_m11_density_clamp_unchanged(tmp_path):
 def test_generator_passes_the_plan_layer_budget():
     src = Path(__file__).with_name("gen_phys.py").read_text()
     assert "cons_kit_settings(layer_budget=P.layer_budget)" in src
+
+
+# #265 review follow-ups (COORD 12-18): the M10 / M11 rule refuses every near miss, and the M2..M9 branch stays exact.
+def test_cons_m10_requested_on_a_kit_lifted_to_m11_refused():
+    with pytest.raises(ValueError):
+        gen_phys.cons_kit_settings(dict(_M11, OT_CONS_MAX_LAYER="M10"), _EXC)
+
+
+def test_cons_m11_with_stack13_off_under_the_low_stack_override_refused():
+    env = dict(_M11, OT_GEN_STACK13="0", OT_ALLOW_LOW_STACK="1", OT_ALLOW_LOW_STACK_REASON="test override")
+    with pytest.raises(ValueError):
+        gen_phys.cons_kit_settings(env, _EXC)
+
+
+@pytest.mark.parametrize("layer", ["M20", "M99", "M90", "M29"])
+def test_cons_two_digit_layers_outside_m10_m11_refused(layer):
+    with pytest.raises(ValueError):
+        gen_phys.cons_kit_settings(dict(_M11, OT_CONS_MAX_LAYER=layer), _EXC)
+
+
+def test_cons_m10x_under_an_m10_lift_refused():
+    lb = {"stack_exception": {"max": "M10", "reason": "r"}}
+    with pytest.raises(ValueError):
+        gen_phys.cons_kit_settings(dict(_M11, OT_CONS_MAX_LAYER="M10x", OT_GEN_STACK13_MAX="M10"), lb)
+
+
+@pytest.mark.parametrize("layer", [f"M{k}" for k in range(2, 10)])
+def test_cons_m2_to_m9_still_need_no_plan(layer):
+    assert gen_phys.cons_kit_settings({"OT_CONS_KIT": "1", "OT_CONS_MAX_LAYER": layer})["max_layer"] == layer
