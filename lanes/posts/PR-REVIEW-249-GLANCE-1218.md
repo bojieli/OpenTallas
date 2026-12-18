@@ -1,0 +1,11 @@
+# PR #249 glance (12-18) -- VERDICT: APPROVE at head 0792dd74327333263bd4a7b45693afd6dfe70f4a (OPEN)
+- Delta vs 795b0ca0: tests only. `git diff` shows one file, tools/die_plan/test_route_layer_check.py, +15 lines, no signoff.py change.
+- Tests: test_route_layer_check.py = 9 passed (path-limited archive, scratch dir, deleted).
+- My 3 surviving mutants re-run (9 mutants total, each alone, file restored byte-identical):
+  - `> top` dropped: now RED (test_grant_at_or_below_the_kit_ceiling_is_not_a_used_grant).
+  - guard leaves checks.route_layer.verdict PASS: now RED (test_guard_sets_the_route_layer_check_to_fail_with_the_reason).
+  - granted vs explicit_granted: still SURVIVES (equivalent: pin layers are excluded separately). Harmless; could simply drop the variable.
+  - Other 6 applied mutants RED (the 9th pattern, release_qualified, matches twice and was not run).
+- Flip measure judged: sufficient. 410 of 410 counted signed records read is the right population (my earlier objection was the sample). 27 inside ceiling and 13 on ceiling M9 are not grant-used by definition (wires at or below the ceiling are never grant_used; the 13 also have m9_reservation PASS). 61 kit grep: no grant line. The guard runs when a record is built (signoff pipeline); it does not rewrite stored signed records, so nothing counted flips on merge; the exposure is only a future re-sign of a kit that has a grant line, and grant lines are hand-written only (no generator emits OT_GRANTED_LAYERS, verified earlier).
+- Residual 4 'no ceiling recorded' + 3 QC units (sle_fw_v2__cl6740750e, sle_fw_v2__cl69f5e854, slw_fw_v1__clf51c11d8__cl592e3d37): real but low risk. Unknown means no evidence either way, not a measured flip; these are generated QC kits, and a generated kit carries no grant line. Not a merge blocker. Suggested follow-up (non-blocking): when any of these 7 is next re-signed, check route_layer.grant_used in the new record; if it appears, the unit needs reservation evidence or a COUNT-CHANGES row.
+- Ran vs not: ran tests, mutants, diff. Not run: full tools/die_plan suite; the 7 residual units not inspected (no access to their kits/records).
