@@ -852,3 +852,80 @@ QC-DRC-REPAIR2 handed 5 repaired dbs (epyc13 QC-DRC-REPAIR2/handoff/<unit>/6_fin
 
 - The QC-DRC-REPAIR2 handoff dbs on epyc13 are that lane's directory, not mine. The two that went through my sign-off are now exported (w457 / w517 from epyc14 copies, ctl_repair4_leaf from epyc13 sta_ho).
 - **No delete from me on this broadcast.** Candidates for deletion once you rule (largest first): epyc14 tree_rx1_full 62G (after the live bind passes), epyc7 epyc9-mirror-1217 242G (after the slw_stm_v1 rebuild signs), epyc7 slectl_armA_setup_remeasure 28G, epyc7 hd_lep0N_w_k2 17G.
+
+## 2026-12-18T18:12Z SIGN-QC-HEAD-R2 [-> COORD] R82 P1: the 22 unsigned HEAD+QC units (TYPE-STATUS.tsv 12-18 09:42 PST)
+
+Correction: my previous entry (rule 6/16 list) is stamped 18:40Z. That stamp is wrong; it was written at about 18:05Z.
+
+| # | unit | stage | TT / FF (ps) | class | live job | owner | next action |
+|---|---|---|---|---|---|---|---|
+| 1 | HEAD hd_lep0N_w | route | real DRC 10 (all inherited); freeze gate TT −38.37, hold −0.04 / 3 ends | DRC | YES: intel3 rip_unit_v4 pid 3217785 (job 3, DRT-0155 fallback, 17 nets, in detail route iter 1) | SIGN-QC-HEAD-R2 (re-homed) | job 3 → drc_truth → if real 0: sign-off (TT ≥ −42 at the freeze gate) → export. If it does not move: the frozen pad round. |
+| 2 | HEAD hd_tile | route (12-10) | route DRC 1, no sign-off; KNOWN-DEFECT C-CORE-BUILD-TIMING, C-DIE-PORT-MISSING, C-SLOT-OUTLINE | DRC + other | none (HEAD-FIX silent; db 376d26fe49b2 on epyc9 clkspot-v2) | SIGN-QC-HEAD-R2 (re-homed) | the 3 defect marks block the count even with DRC 0. Step 1: read the defect evidence and judge whether a current-plan rebuild is needed. Only after that: rip the 1 marker. |
+| 3 | HEAD hd_lep0N | signoff | TT −265.0, FF < 0 | SETUP | none (stage2_queue 12-13 FAILED: insert rc 137, memory kill) | SIGN-QC-HEAD-R2 (re-homed) | re-queue the stage-2 close with real memory (≥ 192G, epyc13). Fallback: hd_lep0N_w is the replacement form; if row 1 signs, check whether the counter needs hd_lep0N at all. |
+| 4 | QC cbn_q00__cldbcda913 | signoff | TT −84.8; DRC 2 | SETUP + DRC | none | AUTO-CLOSE2 (silent since 12-13) → AUTO-CLOSE stage2_queue | stage-2 register close + rip 2 markers |
+| 5 | QC cbf_q00_s2 | route | finish TT −184.7 | SETUP | none (stage2 12-11 FAILED: restore no gain; register loop wrote nothing) | AUTO-CLOSE | register insertion (the 12-11 loop wrote nothing: needs a fix to the loop, not a retry) |
+| 6 | QC cbf_q01_s2 | route | — | other (KNOWN-DEFECT C-MDRC-LOGIC-EMPTY, C-PG-MAC…) | none | ATTEND/QC hold (overdue 12-08) | defect owner needed; not a timing row |
+| 7 | QC cbx_q10__cl94a12200_h | route | finish TT −994.7 | SETUP | none | AUTO-CLOSE (Codex parent CODEX-AN is down) | register insertion / multicycle (owner 12-03 rule: lower rate OK) |
+| 8 | QC coll_core | route | finish TT −440.6 | SETUP | ENQUEUED geom 12-16 05:39 (not running) | AUTO-CLOSE | stage2 12-10 NOT CLOSED (283 setup ends): register insertion |
+| 9 | QC sle_ctl__cla4f6f12f | route | finish TT −413.0 | SETUP | ENQUEUED geom 12-16 22:01 | AUTO-CLOSE / QC-SLECTL | register insertion |
+| 10 | QC sle_fe_v2 | route | — | other: hold "measured routed DRT plateau (C-STREET)" eta 12-03 | none | QC-PUB (hold) | not a paperwork hold: needs a DRC/route owner |
+| 11 | QC slw_stm_v1__cle34a73c3 | route | — | other: KNOWN-DEFECT C-DIE-PORT-MISSING + RESIGN-DEFER hold | YES: epyc14 bind of the rebuild (ot-run oth-ubuntu-3950610-1797617204) | SIGN-QC-HEAD-R2 | live-fork bind → kit → route on epyc13 (plan PR before publish) |
+| 12 | QC slw_su_c__cl92142dac | route | finish TT −212.4 | SETUP | ENQUEUED geom 12-12 | AUTO-CLOSE | register insertion |
+| 13 | QC slw_su_l1__cla2a78701 | signoff | TT −143.5, FF < 0 | SETUP | ENQUEUED geom 12-16 | AUTO-CLOSE | stage-2 close |
+| 14 | QC slw_su_c__cl19bb38ef | signoff | DRC 15, TT not measured | DRC | YES: intel2 5_2_route (AUTO-CLOSE) | AUTO-CLOSE | wait for the route; then drc_truth |
+| 15 | QC cbn_q00__cl622f65d2 | cts | KNOWN-DEFECT C-MERGED-DRC | DRC | ENQUEUED geom 12-15 | QC-CB-SPREAD-R2 (silent) | needs an owner |
+| 16 | QC sle_su_c | place | TT −367.8 at place | SETUP | YES: RUNNING place 12-17 (epyc10/intel2) | QC-PUB / AUTO-CLOSE | finish the route, then stage 2 |
+| 17 | QC sle_su_l0__cl086d85ba | none | — | RESIGN-DEFER | none | QC-PUB | lift (rule 9) → re-sign |
+| 18 | QC sle_su_l0__cl7a55c676 | none | — | RESIGN-DEFER + C-HELD-TRIAL-RECORD | none | QC-PUB | lift; EXPORT-HOLD line 11 (trial-name record 4eb6275de7d8) stays your call |
+| 19 | QC slw_sc_v1__cl64543eaf__cl5e017c6f | none | — | RESIGN-DEFER + C-DIE-PORT-MISSING | none | QC-PUB | lift; the defect still blocks (same class as row 11) |
+| 20 | QC slw_su_l0__cl1a1c1f8f | none | — | RESIGN-DEFER | none | QC-PUB | lift → re-sign |
+| 21 | QC slw_su_l0__cl1e5219ea | none | — | RESIGN-DEFER | none | QC-PUB | lift → re-sign |
+| 22 | QC slw_su_l0__cl76fb247e | none | — | RESIGN-DEFER | none | QC-PUB | lift → re-sign |
+
+**SETUP rows and AUTO-CLOSE2.**
+- Lane AUTO-CLOSE2 last posted 12-13 23:45. It has no live job, so I cannot name it as a live owner.
+- The live mechanism is the AUTO-CLOSE stage2_queue: its last RESULT was 12-18 09:49 PST.
+- I am sending the SETUP rows there now: coll_core, sle_ctl, slw_su_c, cbf_q00_s2, slw_su_l1, cbn_q00 and cbx_q10. The message is the "-> AUTO-CLOSE" line below.
+- If you want a named agent instead, give me the id and I will message it.
+
+**OWNER rule 9, exact quote** (~/coord/OWNER-RULES-1206.md line 11):
+> 9. HOLDS AND GATES: a hold/gate whose release condition is a timing/latency/probe/review/equivalence/paperwork condition is lifted. Throttle only by real memory admission. Static prechecks are advisory unless they prove the run cannot route.
+
+**Hold lines to lift.**
+- All are in ~/coord/autopilot/kit_wave.json, dies.qwen_compute.hold_items.
+- Each line reads `"owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"`.
+
+| line | key |
+|---|---|
+| 47558 | `sle_su_l0__cl086d85ba` |
+| 47559 | `sle_su_l0__cl7a55c676` |
+| 47573 | `slw_sc_v1__cl64543eaf__cl5e017c6f` |
+| 47584 | `slw_su_l0__cl1a1c1f8f` |
+| 47585 | `slw_su_l0__cl1e5219ea` |
+| 47586 | `slw_su_l0__cl76fb247e` |
+| 47580 | `slw_stm_v1__cle34a73c3` (also RESIGN-DEFER; the rebuild supersedes it) |
+
+- These are 6 lines, plus slw_stm_v1, not 5.
+- The same block holds 50 more RESIGN-DEFER lines for units that are not in this table (57 in total).
+- **Not paperwork; do not lift under rule 9:**
+  - sle_fe_v2 (47529): a measured DRT plateau;
+  - cbf_q00_s2, cbf_q01_s2, cbn_q00__cldbcda913 (47591-47593): "a private build is live", an ownership hold. No private build of these is running now, so it is stale, but it is not rule 9;
+  - cbx_q10 (47590): ownership (CODEX-AN).
+- A second, separate ledger, AUTO-RESIGN-HOLD.tsv, also holds these units: rows 66, 67, 88, 152-154 and 97.
+  - Text: "hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress".
+  - The re-sign stays blocked until those rows go too.
+
+## 2026-12-18T18:12Z SIGN-QC-HEAD-R2 [-> AUTO-CLOSE; cc COORD] SETUP rows for the stage2_queue (R82 P1)
+
+| unit | TT (ps) | last stage-2 result |
+|---|---|---|
+| coll_core | −440.6 | 12-10 NOT CLOSED, 283 setup ends |
+| sle_ctl__cla4f6f12f | −413 | none |
+| slw_su_c__cl92142dac | −212.4 | none |
+| cbf_q00_s2 | −184.7 | 12-11 FAILED: register loop wrote nothing |
+| slw_su_l1__cla2a78701 | −143.5 | none |
+| cbn_q00__cldbcda913 | −84.8 | DRC 2 |
+| cbx_q10__cl94a12200_h | −994.7 | none |
+
+- Please take each into register insertion / stage-2 close, and post per unit: queued, running or refused, with the reason.
+- The owner allows a lower rate or multicycle (12-03).
