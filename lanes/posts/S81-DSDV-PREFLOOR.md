@@ -737,3 +737,53 @@ blanket abstracts on the other macros.  COORD 12-18 (a).
   (their GRT is running; a swap needs a stop).
 - PR #248 (dsdv_rebuild_kit.py takes macro views from the plan's resolved source, refuses unresolvable/missing/design-changing
   views, --keep-source-views opt-out): open, not merged, head 7dc5b4ab7fec; awaiting COORD's independent review.
+
+
+## 2026-12-18 17:10 UTC [DSDV-PREFLOOR] c1x_t3.m11ex (M11 + exact xrt1 view in the CTS database): READY, NOT RUNNING -- kit_resume refuses to resume it
+
+LABEL: view swapped inside the CTS database (renamed macro), measurement only, NOT countable.
+
+- Kit epyc14:/srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/c1x_t3.m11ex/gen/dsdv_slice_c1x_C__t3 (copy of c1x_t3.m11 through
+  CTS; 72 h lease; .no-ff-swap).  Swap (eolswap2.py, hub tools/eolswap/): u_bound.u_u_s_2S_u_lp_u_xr ot_s81sl_xrt1 ->
+  ot_s81sl_xrt1__exact (lef_view_store aaece3e8b30176a7...); 593,866 instances, xyz hash equal, 7,565 u_xr pin-to-net rows
+  identical; 4_cts.odb 24fd313a5b8c -> 4be55fdafc95 (original kept as 4_cts.pre_eolswap.odb).
+- config.mk: pre-setting copy + labelled `export OT_GRT_ABORT = 0` (final table; and the abort rule cannot read a GRT round
+  restart -- clock NDR dropped, iteration count restarted -- as rising overflow, the 12-17 watchdog false positive that
+  cancelled c1x_t3.m11 and arm A).
+- PRE-REGISTERED (at launch): overflow over u_xr at iteration 15 <= 7,000 (c1x_t3.m11: 14,307) and total <= 20,000
+  (29,035); FALSIFIED if u_xr >= 12,000.
+
+THREE launches, each refused by the resume check BEFORE any stage ran (4_cts.odb still 4be55fdafc95, no 5_* file, no
+1_/2_/3_/4_ log or result newer than launch; the stage guard tripped and cancelled the third within 60 s; exit 12 RESYNTH-GUARD):
+1. run_kit.sh after `kit_resume rebaseline` (rt 50fc2e30fa97) + labelled OT_GRT_ABORT re-appended; a manual `kit_resume auto`
+   just before said start grt.  In-run: KW_RESUME_AUTO_DISCARD ... "inputs newer than synth and changed or without a content
+   baseline: config.mk".  (log: intel2 ~/coord/lanes/evidence/S81-DSDV-PREFLOOR/c1x_t3.m11ex.otrun.log, first launch)
+2. `stage1_resume.py KIT --from grt --set OT_GRT_ABORT=0 --launch` (the sanctioned path): it wrote stage1_fast.on itself, then
+   KW_RESUME_AUTO_DISCARD {"kit": ".../c1x_t3.m11ex/gen/dsdv_slice_c1x_C__t3", "why": "checkpoint complete through cts but
+   inputs newer than synth and changed or without a content baseline: stage1_fast.on"} (log: epyc14
+   .../c1x_t3.m11ex/gen/dsdv_slice_c1x_C__t3.stage1_resume.log; its files kept in ../moved_out_of_kit/stage1_resume_attempt/)
+3. run_kit.sh pinned to rt 002cfacfe531 (the rt the t6 swap arm resumed on), OT_ALLOW_RESYNTH=0, .resume_from=grt, after
+   rebaseline + manual auto = start grt: again "...without a content baseline: config.mk" (resume_auto_none.json t
+   1797613432.79; log c1x_t3.m11ex.otrun.log lines 7-10).
+The same recipe resumed the t6 swap arm (c1x_t6.m11eol, epyc9) at GRT without a discard, with OT_GRT_RESID_BINS as the knob.
+Handed to the kit_resume fix lane (COORD 12-18).
+
+
+## 2026-12-18 17:35 UTC [DSDV-PREFLOOR] c1x_t3.m11ex RE-REGISTERED against ITERATION 10 (COORD 12-18 (a)) -- registered before launch
+
+Arm: M11 + exact xrt1 view (aaece3e8) swapped into 4_cts.odb (4be55fdafc95); kit UNMODIFIED otherwise: config.mk = baseline
+(sha256 8a54ff8076df..., mtime 12-17 05:10:51), kit-local kit_resume.py (a5dfb8f5) restored, kit_resume auto = start grt.
+The overflow abort is ON at its defaults (OT_GRT_ABORT cannot be passed: run_kit.sh's docker -e list has no OT_GRT_ABORT;
+PR to add it is being opened).  So the run may stop at extra iteration 10 (> 20,000) -- the stop's own congestion-10 report
+is the measurement.  PR #181 (final-table wait at the last iteration) is merged (1d23ec8e4430) and in rt 002cfacfe531's
+failfast_rules.py, but NOT in this kit's kit-local failfast_rules.py / grt183_make.sh (copied 12-17 05:2x, before #181).
+
+BASELINE (c1x_t3.m11, same placement, old xrt1 view, congestion-10.rpt, cong_class.py): total 36,952 (H 26,609 / V 10,343);
+attributed to u_xr (over it or nearest within 20 um) 12,666 = 34.3%; over-macro 11,800, channel 3,335, open area 21,817.
+PREDICTION at iteration 10: total <= 28,000 and overflow attributed to u_xr <= 6,966 (55% of 12,666).
+FALSIFIED if total >= 36,000, or u_xr overflow >= 11,400 (within 10% of the baseline = unchanged).
+ROOT CAUSE of the three refusals (with OVFSTOP-10 and the fix lane ad6780a09a949a692): run_kit.sh calls the KIT-LOCAL
+kit_resume.py; this kit's copy (12-17 05:10, md5 a5dfb8f5, written by build_one.sh from rt/current at build time) predates
+PR #182's stage-local strip, so any knob appended to config.mk discards the checkpoint.  The t6 swap arm's kit has no
+kit-local copy (run_kit then skips the in-run auto and follows the hand-written resume.json), which is why it resumed.
+Every kit build_one.sh made on 12-17 carries the same stale copy.
