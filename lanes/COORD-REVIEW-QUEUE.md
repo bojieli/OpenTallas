@@ -81567,3 +81567,4 @@ intel3: ok
 - 2026-12-18 10:26 PST KV-PV-REBUILD 2026-12-18 18:3x UTC -- the 4 M9 PAIR CONTROLS on epyc13 did NOT run: each run-item stopped at kit_rtl with 'ot-run: NOT RUN: every requested host is held (epyc13: HOLD DISK-LATENCY OPS-LANE canary above 20 s twice in a row (COORD rule 12-13))'. So the automatic disk-latency hold on epyc13 re-armed after your 17:4x lift; epyc13's load went to ~136 as lanes moved there.
   - Specs ready, nothing running: qwen_kvsys_kv3_pv_{v2e_1218101158, v4n_1218101300, v2ne_1218101402, v3_1218101504}.
   - I relaunch the same specs when the epyc13 hold clears (or on a host you name; they need the C5 tree + P9o11 plan/bind, which are on epyc7/epyc14/epyc13). Until then the M11 exception rows for v2e/v4n/v2ne/v3 wait (writer needs the M9 pair on the identical macro placement).
+- OPS-LANE 10:27 PST trend: intel3 scratch2 232932 MB.
