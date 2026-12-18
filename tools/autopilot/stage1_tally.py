@@ -41,6 +41,7 @@ import count_inputs  # noqa: E402
 import hub_coord  # noqa: E402
 import merged_drc_gate  # noqa: E402
 import owner_list  # noqa: E402
+import swap_allowed  # noqa: E402
 import tally_marks  # noqa: E402
 
 VARIANT = re.compile(r"__(a\d+_\d{4}|legalrows_\d+)$")
@@ -288,7 +289,8 @@ def counter_signed_dbs(cache):
     return out
 
 
-def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), frozenset()), bound=None, aliases=None, legacy_pick=frozenset()):
+def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), frozenset()), bound=None, aliases=None, legacy_pick=frozenset(),
+          keep=None, allowed=frozenset(), waiting=None, via_pin=None, left=None):
     """-> list of one dict per current-plan unit"""
     type_status, class_owners = type_status or {}, class_owners or {}
     aliases = aliases or {}
@@ -331,8 +333,27 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
                 alt = [c for n in u["names"] for c in signed_by_name.get((die, n), ()) if (c.get("odb_sha256") or "") == want]
                 if alt:                                      # the bound database is signed but carries no routed evidence of its own
                     cite, basis = alt, SIGNOFF
+            cite_all = cite                                  # before the DIE-BOUND narrowing: the swap guard looks for the counted record here
             cite = [c for c in cite if want and (c.get("odb_sha256") or "") == want] or cite
             best = pick_record(cite, legacy=(short, key) in legacy_pick)
+            # COORD R83 (3): a counted unit's record changes only when SWAP-ALLOWED.tsv names the NEW record (a gate result cited); otherwise the
+            # counted record stays and the candidate is reported as waiting.  A counted record that is no longer among the candidates cannot be kept.
+            counted = (keep or {}).get((short, key))              # (record, odb sha) of the previously counted record
+            # identity of the counted record: its record id, or -- 59 live units are counted with a blank record -- its database sha
+            changed = counted and best and ((best.get("record") != counted[0]) if counted[0] else (bool(counted[1]) and (best.get("odb_sha256") or "") != counted[1]))
+            if changed and (short, key, best.get("record") or "") not in allowed:
+                prev = [c for c in cite_all if ((c.get("record") == counted[0]) if counted[0] else ((c.get("odb_sha256") or "") == counted[1]))]
+                if not prev:                                 # the counted record left the candidates (evidence lost, a hold, an index flap): announced, the unit swaps
+                    if left is not None:
+                        left.append((short, key, counted[0] or counted[1], best.get("record") or ""))
+                elif want and (best.get("odb_sha256") or "") == want and want != counted[1]:
+                    # COORD R83 ruling (F1): a DIE-BOUND row is itself an explicit, guarded COORD ledger row = the authorisation to move the unit to that database
+                    if via_pin is not None:
+                        via_pin.append((short, key, counted[0] or counted[1], best.get("record") or "", want))
+                else:
+                    if waiting is not None:
+                        waiting.append((short, key, counted[0] or counted[1], best.get("record") or "", best.get("odb_sha256") or ""))
+                    best = prev[0]
             private = ""
             if best and is_held(best, held):
                 private = "CITES-HELD-RECORD"
@@ -524,7 +545,7 @@ def left_plan_rows(lost, lanes, stamp):
 SWAP_TEXT = "counted database swapped: "
 
 
-def change_rows(before, rows, lanes, stamp, items=()):
+def change_rows(before, rows, lanes, stamp, items=(), via_pin=frozenset()):
     """one row per unit whose stage-1 or signed credit changed, with the reason read from the hold list"""
     holds = []
     for ln in tally_marks._lines(Path(lanes) / "COUNT-DO-NOT-COUNT.tsv"):
@@ -555,7 +576,8 @@ def change_rows(before, rows, lanes, stamp, items=()):
                 tag = "database %s -> %s" % (ob[:12], nb[:12])
                 if swapped.get((r["die"], r["unit"])) != tag:
                     out.append("\t".join([stamp, r["die"], r["unit"], "stage1 yes signed %s" % old.get("signed"), "stage1 yes signed %s" % r["signed"],
-                                          "%s%s, record %s -> %s (count unchanged)" % (SWAP_TEXT, tag, (old.get("record") or "-")[:12], (r.get("record") or "-")[:12])]))
+                                          "%s%s, record %s -> %s (count unchanged)%s" % (SWAP_TEXT, tag, (old.get("record") or "-")[:12], (r.get("record") or "-")[:12],
+                                                                                    "; SWAP VIA DIE-BOUND PIN" if (r["die"], r["unit"]) in via_pin else "")]))
             continue
         why = next((t for recs, odbs, t in holds if merged_drc_gate.id_match(old.get("record"), recs)
                     or merged_drc_gate.id_match(old.get("odb_sha256"), odbs)), "")
@@ -1021,7 +1043,12 @@ def _write_locked(items, cache_path, coord, stamp=None):
     held = merged_drc_gate.hold_identities(lanes / "COUNT-DO-NOT-COUNT.tsv")
     bound = {(f[0], f[1]): f[2] for f in tally_marks._lines(lanes / "DIE-BOUND.tsv") if len(f) >= 3}     # die <tab> unit <tab> db sha256 <tab> evidence
     aliases = count_alias.aliases(lanes / "COUNT-ALIAS.tsv")
-    rows = tally(items, cache, table(lanes / "TYPE-STATUS.tsv"), table(lanes / "CLASS-OWNERS.tsv"), held, bound, aliases, legacy_pick=legacy_picks(lanes / "RECORD-PICK-LEGACY.tsv"))
+    before, baseline_warn = baseline(lanes)
+    allowed, bad_swaps = swap_allowed.read(lanes)
+    waiting, via_pin, left = [], [], []
+    rows = tally(items, cache, table(lanes / "TYPE-STATUS.tsv"), table(lanes / "CLASS-OWNERS.tsv"), held, bound, aliases, legacy_pick=legacy_picks(lanes / "RECORD-PICK-LEGACY.tsv"),
+                 keep={k: (v.get("record") or "", v.get("odb_sha256") or "") for k, v in before.items() if v.get("stage1") == "yes" and (v.get("record") or v.get("odb_sha256"))},
+                 allowed=allowed, waiting=waiting, via_pin=via_pin, left=left)
     try:
         ap = Path(coord) / "autopilot"
         cfg = json.loads((ap / "kit_wave.json").read_text())
@@ -1045,7 +1072,22 @@ def _write_locked(items, cache_path, coord, stamp=None):
     drift = _patched_copy_drift(_here())                # OPS-LANE 12-15: logged every run it is seen, not just in the header, so its start time is on record
     _append(lanes / "PATCHED-COPY-DRIFT.tsv", "# time\trun\tnote", [("%s\t%s\t%s" % (stamp, run, drift))] if drift else [])
     last_tally = lanes / ".tally.last"                  # REVIEW-R27: untracked baseline; a hub sync restored the tracked tally and re-logged old rows
-    before, baseline_warn = baseline(lanes)
+    if bad_swaps:
+        print("stage1_tally: malformed rows in %s (ignored, never a permission): %s" % (swap_allowed.NAME, ", ".join(bad_swaps[:5])), file=sys.stderr)
+    if waiting:                                        # COORD R83 (3): loud, in the header line too, never a publish gate
+        note = "CANDIDATE WAITING: %d counted unit(s) keep their counted record, a newer candidate has no row in %s (first: %s %s candidate %s db %s)" % (
+            len(waiting), swap_allowed.NAME, waiting[0][0], waiting[0][1], waiting[0][3][:12], waiting[0][4][:12])
+        print("stage1_tally: " + note, file=sys.stderr)
+        for w in waiting:
+            print("stage1_tally: candidate waiting: %s %s counted record %s, candidate record %s db %s" % (w[0], w[1], w[2][:12], w[3][:12], w[4][:12]), file=sys.stderr)
+        drift = (drift + "; " if drift else "") + note
+    for tag, xs in (("SWAP VIA DIE-BOUND PIN", via_pin), ("COUNTED RECORD LEFT THE CANDIDATES", left)):
+        for w in xs:
+            print("stage1_tally: %s: unit %s %s counted record %s -> %s" % (tag, w[0], w[1], w[2][:12], w[3][:12]), file=sys.stderr)
+        if xs:
+            drift = (drift + "; " if drift else "") + "%s: %d unit(s) (first: %s %s %s -> %s)" % (tag, len(xs), xs[0][0], xs[0][1], xs[0][2][:12], xs[0][3][:12])
+    if not before:                                     # COORD R83 (F3): no baseline = the swap guard has nothing to hold: loud in the header line
+        drift = (drift + "; " if drift else "") + "SWAP GUARD OFF: no baseline"
     if baseline_warn:                                  # COORD R82 (C): never silent, never a publish gate
         print("stage1_tally: ADVISORY " + baseline_warn, file=sys.stderr)
         drift = (drift + "; " if drift else "") + "ADVISORY " + baseline_warn
@@ -1055,7 +1097,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
         print("stage1_tally: NOT PUBLISHED, %d counted unit(s) left the plan (first: %s %s); restore the plan id or ack in UNIT-LEFT-ACK.tsv" % (
             len(lost), lost[0][0], lost[0][1]), file=sys.stderr)
         return []                                      # a hard stop: no rows = write() records no ledger baseline and main() exits non-zero (#156 review)
-    _append(lanes / "COUNT-CHANGES.tsv", "# time\tdie\tunit\tbefore\tafter\treason", change_rows(before, rows, lanes, "%s run %s" % (stamp, run), items))
+    _append(lanes / "COUNT-CHANGES.tsv", "# time\tdie\tunit\tbefore\tafter\treason", change_rows(before, rows, lanes, "%s run %s" % (stamp, run), items, via_pin={(w[0], w[1]) for w in via_pin}))
     _append(lanes / "STAGE1-SERIES.tsv", "# time\tstage1 S81 HEAD QC KV\t\t\t\tsigned S81 HEAD QC KV\t\t\t\told-stack S81 HEAD QC KV",
             [series_line(rows, stamp)])
     sort_series(lanes / "STAGE1-SERIES.tsv")                                   # COORD R37 C1: the series stays in time order whoever stamped the row
