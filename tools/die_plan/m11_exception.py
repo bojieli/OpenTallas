@@ -47,8 +47,8 @@ free-text flag proved nothing, so the writer now checks what the flag names):
                    THIS sha256 of the cited log, whose expiry has not passed.  The row's m9_ot_unit is bound to the M9 kit by its ot-run
                    status record (bind_unit, as the CANCEL-DESIGN-FAIL path does).  One use per unit: DUP refuses a second row.
   HUB              the hub is PINNED (HUB_HOST, local when this runs on the hub): --m9-fail-host is not used for the waiver path, so a
-                   caller cannot point the tool at its own rules file, ledger or ot-status; every ssh host must match
-                   ^[A-Za-z0-9][A-Za-z0-9._-]*$ and goes after `--`.
+                   caller cannot point the tool at its own rules file, ledger or ot-status; its files are read by ABSOLUTE path only (a `~` would expand
+                   from the caller's $HOME); every ssh host must fully match ^[A-Za-z0-9][A-Za-z0-9._-]*$ and goes after `--`.
   LIMIT            honestly: a lane that runs as the hub's uid can append to ANY hub ledger, this one included (no per-lane identity
                    exists in this system, and a secret the verifier must read is not a boundary either).  The control is DETECTIVE: the
                    row records the sha256 of the authorisation line, the line number, and the hub commit that introduced that line
@@ -123,12 +123,14 @@ STOP_MARK = re.compile(r"^OT_GRT_STOP grt_overflow: stage rc -?\d+ -> 21 \(no re
 RUN_GRT_LOG = "run_grt.log"             # the stage runner log beside config.mk (run_kit.sh: the grt183_make.sh output)
 WAIVER_REF = re.compile(r"^OWNER (\d{2})-(\d{2})$")           # the only form --owner-waiver takes
 HUB_HOST, HUB_HOSTNAME = "intel2", "tolerant-swine"         # the hub (ssh alias, its own hostname): the waiver path reads ONLY there
-HUB_OWNER_RULES = ("~/coord/OWNER-RULES-1206.md", "/srv/opentallas-scratch2/claude/hub-coord/OWNER-RULES-1206.md")
-HUB_WAIVER_AUTH = ("~/coord/lanes/M11-WAIVER-AUTH.tsv", "/srv/opentallas-scratch2/claude/hub-coord/lanes/M11-WAIVER-AUTH.tsv")
+# ABSOLUTE paths only: a `~` would expand from the CALLER's $HOME, and HOME=/tmp/x would bring a fake rules file / ledger / status dir
+HUB_OWNER_RULES = ("/srv/opentallas-scratch2/claude/hub-coord/OWNER-RULES-1206.md",)
+HUB_WAIVER_AUTH = ("/srv/opentallas-scratch2/claude/hub-coord/lanes/M11-WAIVER-AUTH.tsv",)
+HUB_OT_STATUS = "/home/ubuntu/.local/state/ot-status"
 AUTH_COLUMNS = ("unit", "m9_cite", "m9_log_sha256", "m9_ot_unit", "expiry_utc", "ref")
-HOST_OK = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+HOST_OK = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")             # used with fullmatch: a trailing newline is not a host name
 ALLOW = re.compile(r"\bgo with M1[01]\b|\bM1[01] (?:is )?allowed\b|\bM10-M11 allowed\b", re.I)
-NEGATION = re.compile(r"\b(?:not|never|no|none|cannot|can't|don't|forbid\w*|den(?:y|ied)|disallow\w*|prohibit\w*|refus\w*)\b", re.I)
+NEGATION = re.compile(r"\b(?:not|never|no|none|cannot|can't|don't|forbid\w*|den(?:y|ied)|disallow\w*|prohibit\w*|refus\w*|ban(?:ned)?|bar(?:red)?|reject\w*|unless|except|yet)\b", re.I)
 WAIVER_BASIS = "basis=OWNER-WAIVER"
 WAIVER_COUNTED = "arm (not counted; %s)" % WAIVER_BASIS
 ARM_LABEL = "# ARM-SETTING"
@@ -156,7 +158,7 @@ class Fs:
 
     def __init__(self, host="", run=subprocess.run):
         self.host = "" if host in (None, "", "localhost") else host
-        if self.host and not HOST_OK.match(self.host):
+        if self.host and not HOST_OK.fullmatch(self.host):
             raise Refused("SSH", "host %r is not a plain host name (^[A-Za-z0-9][A-Za-z0-9._-]*$): it would reach ssh as an option" % host)
         self.run = run
 
@@ -623,8 +625,9 @@ def check_owner_ref(fs_hub, ref):
         if not pat.match(x):
             continue
         seen += 1
-        for sent in re.split(r'(?<=[.!?;])\s+|"', x):
-            if ALLOW.search(sent) and not NEGATION.search(sent):
+        sents = [t for t in re.split(r"[.!?]+", x) if t.strip()]
+        for i, sent in enumerate(sents):                 # the allowing sentence and the one before and after it carry no negation
+            if ALLOW.search(sent) and not any(NEGATION.search(sents[j]) for j in range(max(0, i - 1), min(len(sents), i + 2))):
                 return "%s entry '%s'" % (where, x[:60])
     raise Refused("OWNER-WAIVER", "%s has %s for %s with a sentence that allows M10 / M11 (go with M11 / M11 is allowed / M10-M11 allowed) "
                   "and no negation: %r names nothing the hub allows" % (where, "%d entries" % seen if seen else "no entry", m.group(0), ref))
@@ -662,11 +665,12 @@ def check_waiver_auth(fs_hub, unit, cite, ref, log_sha):
         where, unit, cite, log_sha, ref, " (expired: %s)" % ", ".join(expired) if expired else ""))
 
 
-def bind_unit(fs, unit, kit9, host9):
+def bind_unit(fs, unit, kit9, host9, status_dir=None):
     """prove the cancelled unit ran THIS M9 kit: ot-run's status record of the unit (on the launching host, the hub) names it
     as its unit and its command names the M9 kit dir as an argument and the M9 host in --hosts.  No such record: refused."""
     seen = []
-    for f, b in fs.grep_json(unit, OT_STATUS_DIR):
+    status_dir = status_dir or OT_STATUS_DIR
+    for f, b in fs.grep_json(unit, status_dir):
         try:
             j = json.loads(b.decode(errors="replace"))
         except ValueError:
@@ -683,7 +687,7 @@ def bind_unit(fs, unit, kit9, host9):
         if os.path.normpath(kit9) in dirs and host9 in hosts:
             return "%s (unit %s, --hosts %s, kit %s)" % (fs.where(f), unit, host9, kit9)
     raise Refused("M9-FAIL", "cannot bind unit %s to the M9 kit %s on %s: no ot-run status record in %s names both%s"
-                  % (unit, kit9, host9, fs.where(OT_STATUS_DIR), " (records: %s)" % ", ".join(seen) if seen else ""))
+                  % (unit, kit9, host9, fs.where(status_dir), " (records: %s)" % ", ".join(seen) if seen else ""))
 
 
 def header_columns(text):
@@ -748,7 +752,7 @@ def build_row(args, fs=None, fs9=None):
         fs_hub = hub_fs(fs9.run)                               # the PINNED hub (not --m9-fail-host): its OWNER-RULES, ledger, ot-status
         rule = check_owner_ref(fs_hub, waiver)
         ot_unit, auth = check_waiver_auth(fs_hub, unit, args.m9_stop_cite, waiver, log_sha)
-        m9 += "; owner ref %s; %s; unit bound to the M9 kit by %s" % (rule, auth, bind_unit(fs_hub, ot_unit, kit9, fs9.host or socket.gethostname()))
+        m9 += "; owner ref %s; %s; unit bound to the M9 kit by %s" % (rule, auth, bind_unit(fs_hub, ot_unit, kit9, fs9.host or socket.gethostname(), HUB_OT_STATUS))
     else:
         m9 = check_m9_fail(fs9, kit9, cfg9_t, args.m9_fail_cite, Fs(args.m9_fail_host, fs9.run))
     reason = ("stack13 %s arm vs M9 comparison kit; GRT freshness: %s; GRT-0021 Max routing layer %s %s:%d; GRT-0096 %s:%d Total "

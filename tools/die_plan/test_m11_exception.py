@@ -735,9 +735,12 @@ def stopped(tmp_path, monkeypatch):
     (st / OTSTATUS.name).write_text(OTSTATUS.read_text().replace(REAL_M9, str(m9.parent.parent)))
     monkeypatch.setattr(X, "HUB_OWNER_RULES", (str(hubd / "OWNER-RULES-1206.md"),))
     monkeypatch.setattr(X, "HUB_WAIVER_AUTH", (str(hubd / "lanes" / "M11-WAIVER-AUTH.tsv"),))
-    monkeypatch.setattr(X, "OT_STATUS_DIR", str(st))
+    monkeypatch.setattr(X, "HUB_OT_STATUS", str(st))
     monkeypatch.setattr(X, "HUB_HOST", "")                      # the test's hub is this machine
     return tmp_path, m11, m9, exc
+
+
+REAL_HUB = (X.HUB_OWNER_RULES, X.HUB_WAIVER_AUTH, X.HUB_OT_STATUS)           # the constants as shipped
 
 
 def auth_row(root, m9, unit=ARM, cite=None, ot=OT_UNIT, expiry="2099-01-01T00:00:00Z", ref=REF, header=True, extra="", sha=None):
@@ -933,6 +936,11 @@ def test_waiver_ref_must_be_an_entry_of_the_hubs_owner_rules(stopped, capsys):
     capsys.readouterr()
     # a negation of the allowance, an unrelated M11 line, and an allowance in another sentence's negation are refused
     for line in ('- 2026-12-18 OWNER (via COORD): do NOT allow M11 for any unit.\n',
+                 '- 2026-12-18 OWNER (via COORD): do not "go with M11" yet.\n',                   # the negation BEFORE the allowing phrase
+                 '- 2026-12-18 OWNER (via COORD): M11 is banned; go with M11 on t72 only.\n',      # an earlier clause of the same sentence
+                 '- 2026-12-18 OWNER (via COORD): go with M11? no.\n',
+                 '- 2026-12-18 OWNER (via COORD): M11 is banned. go with M11 on t72 only.\n',      # the negation in the sentence BEFORE                            # the negation AFTER it
+                 '- 2026-12-18 OWNER (via COORD): go with M11 unless the M9 route closes.\n',
                  '- 2026-12-18 OWNER (via COORD): M11 is not allowed.\n',
                  '- 2026-12-18 OWNER (via COORD): go with M11 is never to be done.\n',
                  '- 2026-12-18 OWNER (via COORD): the M11 views are rebuilt from the signed databases.\n',
@@ -1130,3 +1138,40 @@ def test_waiver_row_records_the_auth_line_and_the_hub_commit(stopped, capsys):
     sha = subprocess.run(git + ["rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
     assert waive(m11, m9, exc, "--dry-run") == 0
     assert "hub commit %s)" % sha in capsys.readouterr().out
+
+
+def test_the_real_12_18_entry_is_accepted_by_clause_level_negation(stopped, capsys):
+    """the real hub line 144 holds `never requested` three sentences after its allowing sentence: that must not refuse it"""
+    root, m11, m9, exc = stopped
+    real = ('- 2026-12-18 OWNER (via COORD, verbatim): "yes, fix the abstracts at the source, using the exact views the overflow lane just '
+            'built from the signed databases. go with M11 immediately for all these types." COORD consequences: S81-OVFSTOP-10 '
+            '(a2fa52a98aeb34fd3) is the abstract owner (exact views with receipt.json, bound by plan regeneration); M11 is allowed now for '
+            'units over the M9 gate through exception rows written by the m11_exception writer (cite = this owner instruction + the M9 GRT '
+            'overflow); stack13 layer only by regeneration; the kits are leased. Also from the same owner message (verbatim): "do the '
+            'deletion now for all hosts in the fleet". Two-copy rule for counted databases: the owner says he "never requested" it; '
+            'single-copy counted databases still get a preserve copy (COORD\'s choice, not an owner rule).\n')
+    (root / "hub" / "OWNER-RULES-1206.md").write_text("# R\n" + real)
+    assert waive(m11, m9, exc, "--dry-run") == 0, capsys.readouterr().err
+
+
+def test_waiver_hub_paths_ignore_the_callers_home(stopped, monkeypatch, tmp_path, capsys):
+    """round 3: `~/coord/...` expanded from $HOME: HOME=/tmp/x with a fake rules file, ledger and ot-status was accepted on the hub"""
+    root, m11, m9, exc = stopped
+    assert not any("~" in c or not c.startswith("/") for c in REAL_HUB[0] + REAL_HUB[1]) and REAL_HUB[2].startswith("/")
+    fake = tmp_path / "fakehome"
+    (fake / "coord" / "lanes").mkdir(parents=True)
+    (fake / ".local" / "state").mkdir(parents=True)
+    shutil.copy(root / "hub" / "OWNER-RULES-1206.md", fake / "coord" / "OWNER-RULES-1206.md")
+    shutil.copy(root / "hub" / "lanes" / "M11-WAIVER-AUTH.tsv", fake / "coord" / "lanes" / "M11-WAIVER-AUTH.tsv")
+    shutil.copytree(root / "hub" / "ot-status", fake / ".local" / "state" / "ot-status")
+    monkeypatch.setenv("HOME", str(fake))
+    monkeypatch.setattr(X, "HUB_OWNER_RULES", REAL_HUB[0])                # the constants as shipped: no hub files on this machine
+    monkeypatch.setattr(X, "HUB_WAIVER_AUTH", REAL_HUB[1])
+    monkeypatch.setattr(X, "HUB_OT_STATUS", REAL_HUB[2])
+    assert "cannot read the hub's OWNER-RULES" in refused(capsys, "OWNER-WAIVER", waive(m11, m9, exc, "--dry-run"))
+
+
+@pytest.mark.parametrize("host", ["epyc14\n", "epyc14\r", "\nepyc14"])
+def test_ssh_host_with_a_newline_is_refused(host):
+    with pytest.raises(X.Refused):
+        X.Fs(host)
