@@ -4843,6 +4843,7 @@ def stage1_record(disc, out, image=IMAGE, docker=DOCKER_DEFAULT, name=None, prio
                            **({"kit_hooks": hooks} if hooks else {}),
                            **({"drc_truth": {k: v for k, v in truth.items() if k != "real_first"} | {"real_first": truth.get("real_first", [])[:5]}} if truth else {})),
                pg_connectivity=pgc, backfill_of=pr.get("name") and disc.get("record"), orfs_image=image_record(image, docker))
+    auto_export_scan_mark(rec)
     (out / "signoff.json").write_text(json.dumps(rec, indent=1, sort_keys=True, default=str) + "\n")
     return rec
 
@@ -4948,6 +4949,20 @@ def stage2_kit_capsule(kit, out, max_file=96 << 20, max_total=2 << 30):
     except Exception as exc:  # the capsule is downstream of the record
         print(f"STAGE2_CAPSULE not written: {exc}")
         return None
+
+
+def auto_export_scan_mark(rec):
+    """SCAN-HOLD 12-18: a stage-1 record written with OT_AUTO_EXPORT=0 says so in its own bytes, so the drain's host scans (auto_export.py PROBE
+    unit(scan_hold=True): the periodic scan, mode scan, and the ROUTED-kit pass, mode stage1, which looks only at a kit's newest stage-1 record) do
+    not export it either.  Before, OT_AUTO_EXPORT=0 only kept the record off the spool, and the scan exported it anyway (kv3_pv_v3ne 96 nm re-trim,
+    epyc14 .../t96/kv3_pv_v3ne/kit/stage1_bf_20261218_165719, exported 12-18 11:58 PST before its gate).  The marker never holds the spool (the
+    lane releases the record by calling auto_export_enqueue on it after its gate, with OT_AUTO_EXPORT unset), the counted list (a record the
+    release counter credits is exported) or the evidence backfill of an exported record.  Stage-1 records only (R-MINIMAL records are not marked).
+    Written into the record before it is hashed, so only new records change; existing records are never rewritten."""
+    if os.environ.get("OT_AUTO_EXPORT", "1") == "0":
+        rec["auto_export"] = dict(scan=False, reason="OT_AUTO_EXPORT=0",
+                                  release="the lane enqueues this record (signoff.auto_export_enqueue) after its gate; the host scan never exports it")
+    return rec
 
 
 def auto_export_enqueue(signoff, rec):

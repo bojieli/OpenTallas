@@ -454,6 +454,27 @@ def receipt_scope_err(u, named=None):
     return 'receipt-only ROUTED record on a timing-ECO iteration path, not exported (name it in lanes/RECEIPT-HANDOVER.tsv to export it)'
 
 
+LANE_HOLD_SAY_S = 7 * 24 * 3600
+
+
+def skip_note(L, u, now=None):
+    """pick()'s log line for a unit it skips for its err, or None.  A spool unit is named on every tick (as before).  SCAN-HOLD 12-18: a record its
+    lane holds (OT_AUTO_EXPORT=0 marker, unit lane_hold) is named ONCE per record sha256 (ledger lane_hold_said), not on every scan / stage1 tick
+    of the 72 h window; the note is repeated after LANE_HOLD_SAY_S if the record is still held, and entries older than that are dropped."""
+    if u.get('lane_hold') and isinstance(u.get('record'), str):
+        now = time.time() if now is None else now
+        said = L.setdefault('lane_hold_said', {})
+        for k in [k for k, t in said.items() if now - t > LANE_HOLD_SAY_S]:
+            del said[k]
+        if u['record'] in said:
+            return None
+        said[u['record']] = now
+        return '%s %s:%s skipped (record %s): %s' % (u.get('via'), u.get('host'), u.get('signoff'), u['record'][:16], u.get('err'))
+    if u.get('via') == 'spool':
+        return 'spool %s:%s skipped: %s' % (u.get('host'), u.get('signoff'), u.get('err'))
+    return None
+
+
 def ff_text(u):
     """FF hold figure of a unit for INDEX / post lines; a negative figure that is port-start only says so (FF is the hold slack, input-port starts included)"""
     ff = u.get('ff')
@@ -596,9 +617,11 @@ def known_defect(rec, sod, kit, dbd, sha_of):
     if v == "KEEP FAIL":
         return "C-KEPT-REGISTER-MISSING", "%%s: KEEP FAIL (kept registers missing from the netlist)" %% q
     return "", ""
-def unit(so, hint=None, counted=False):
+def unit(so, hint=None, counted=False, scan_hold=False):
     # counted=True: the release counter already credits this record (its pending-archive list, or a released hold), so the export judges only the
     # record's own numbers (OWNER 11-29: routed + viewable + passing timing; verdict string / probe-through / port hold / LEC are metadata).
+    # scan_hold=True: the caller is a host scan that found the record by itself (mode scan, mode stage1), so a lane's OT_AUTO_EXPORT=0 marker holds it.
+    # Opt-in: the spool (the lane enqueued it), the counted list (the counter credits it) and the evidence backfill (already exported) never pass it.
     if not counted and marker_defect(so):
         return dict(signoff=so, err="marker names a defect / canary: " + marker_defect(so))
     try:
@@ -607,6 +630,16 @@ def unit(so, hint=None, counted=False):
         return dict(signoff=so, err="unreadable: %%s" %% str(e)[:120])
     o = dict(signoff=so, record=hashlib.sha256(raw).hexdigest(), name=rec.get("name"), generated=rec.get("generated"),
              rec_host=rec.get("host"), profile=rec.get("profile"), verdict=rec.get("verdict"), hint=hint or {})
+    # SCAN-HOLD 12-18: a stage-1 record written with OT_AUTO_EXPORT=0 (signoff.py auto_export_scan_mark: auto_export.scan false) is not exported by
+    # the periodic host scan (mode scan) or the ROUTED-kit pass (mode stage1, which looks only at a kit's NEWEST stage-1 record: a marked newest record
+    # holds the kit, an older unmarked record of that kit is not taken instead).  It is exported once its lane enqueues it (spool), or when the release
+    # counter credits it (mode counted).  kv3_pv_v3ne 12-18: the scan exported a gated record.  Only an explicit scan false holds (a missing key or any
+    # other value does not).  Hashed first, so the drain log names the exact record.
+    _ae = rec.get("auto_export") if isinstance(rec, dict) else None
+    if scan_hold and isinstance(_ae, dict) and _ae.get("scan") is False:
+        o["lane_hold"] = str(_ae.get("reason") or "auto_export.scan false")
+        o["err"] = "not enqueued by its lane (" + o["lane_hold"] + "): the host scan does not export it; the lane's own enqueue does"
+        return o
     if not counted:       # EXPORT-NOW 12-15: passed the marker check on the Codex lift; the hub checks the hashed database against it (codex_lift_export_err)
         _hit = codex_lift_hit(os.path.dirname(os.path.realpath(so)), rec, codex_lift_rows())
         if _hit:
@@ -889,8 +922,8 @@ elif mode == "scan":
             with open(so, "rb") as f: head = f.read()
             if b'"minimal"' not in head and b'"stage1"' not in head: continue      # STAGE1-PROFILE: stage-1 records (profile stage1, tier ROUTED) are export candidates too
         except OSError: continue
-        u = unit(so)
-        if "err" not in u: print(json.dumps(u), flush=True)
+        u = unit(so, scan_hold=True)
+        if "err" not in u or u.get("lane_hold"): print(json.dumps(u), flush=True)     # SCAN-HOLD: a lane-held record is reported (the drain logs why), never exported
 elif mode == "stage1":
     # STAGE1-PROFILE 12-06 (COORD: a ROUTED kit must always become an exported record without any lane action): for each ROUTED kit path of the
     # wave, the newest stage-1 record as a unit; a routed database with no stage-1 record (the sealed runner could not write / spool it) is
@@ -899,7 +932,7 @@ elif mode == "stage1":
     for K in arg["paths"]:
         recs = [q for pat in ("stage1*/signoff.json", "*/stage1*/signoff.json", "gen/*/stage1*/signoff.json") for q in _g.glob(os.path.join(_g.escape(K), pat))]
         if recs:
-            u = unit(max(recs, key=os.path.getmtime)); u["kit"] = K
+            u = unit(max(recs, key=os.path.getmtime), scan_hold=True); u["kit"] = K
             print(json.dumps(u), flush=True)
             continue
         dbs = [q for pat in ("run/results/*/*/base/6_final.odb", "*/run/results/*/*/base/6_final.odb", "gen/*/run/results/*/*/base/6_final.odb") for q in _g.glob(os.path.join(_g.escape(K), pat))]
@@ -2897,8 +2930,9 @@ def drain(a):
                 if _why:
                     u['err'] = _why
             if 'err' in u:
-                if u.get('via') == 'spool':
-                    say('spool %s:%s skipped: %s' % (u['host'], u.get('signoff'), u['err']))
+                _line = skip_note(L, u)
+                if _line:
+                    say(_line)
                 continue
             key = '%s:%s' % (u['host'], u['odb'])
             prev = L['units'].get(key, {})
