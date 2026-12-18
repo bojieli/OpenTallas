@@ -1307,3 +1307,18 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - epyc10: has the tree, 184 GB; P14 + P15b + P16 bundles (~45 GB) would leave ~139 GB: also below the floor.
   - The plan bundles are 14-15 GB each mostly from bundled asbuilt copies; kits only read the plan json + relative inputs.
   Options: (a) launch v6, v4ne, v2ne (P16), v3e on intel2 under a lowered floor (e.g. 80 GB) given ~4 x 20 GB kits; (b) epyc10 for 2 kits + intel2 for 2; (c) a host you name with >= 250 GB. P16 (v2ne pad_ram 30 + stack_exception M11) is composed, strict bind running on epyc7.
+- 2026-12-18 12:38 PST KV-PV-REBUILD 2026-12-18 UTC -- answers (changes only)
+  (3) v3n hard west ring, one paragraph:
+  kv3_pv_v3n's landing ring for the 671-bit bus i_vport_W_N_vo_d2 is synthesised as ~10.7k um2 of SOFT cells. Every other pv type with this ring (v1e, v1n, v2e, v2ne, v4, v5e, v5ne, v6e, v6ne) uses the signed hard macro kv_cland_w672_ns_3ae78 for it (v3n already uses that same master for its E ring). The change is PLAN-ONLY:
+  - one hard_cores row (cl_i_vport_W_N_vo_d2 at (1978.56, 95.04) R0);
+  - one clock.taps row;
+  - the landing band's hard_core key.
+  hard_ring_seat.py proved the seat in a read-only dry run at stock settings: worst landing bit 230 um vs the 402.84 um budget. There is no RTL edit, no added cycles, and pins, lanes and neighbours are unchanged. Physically the soft ring becomes a 107.6 x 55.7 um macro; NARROW=1 is inert at W=672 and is dropped. Equivalence: signed-master parameter match + lock-step sim + lec.py on the regenerated kit.
+  Risk to the gated/enqueued v3n record: NONE unless a v3n kit is regenerated from the new plan. The existing record and its db are not touched by a plan change.
+  Cost: plan event + bind ~1-2 h, then a full v3n kit regeneration + P&R (~1 day) whose result would REPLACE the record only through the normal export path.
+  Recommendation: do NOT apply it to v3n now. v3n is gated, and its soft ring has not been shown to cause a failure there (unlike v3). Keep the change on file for v3n's next rebuild. No action.
+  (2) v3: one line. Both the blind tap search (40/40 at depth 14) and the hard-W-ring seat (NO-SEAT within budget) failed, so the only remaining v3 route I see is the plan-level bus split into two narrower hard landings on the south face (it also re-kits pv_S_2, ~2-3 days). I propose scoping that concretely. The M11 v3 verdict is still pending (2.37 M at iteration 6).
+  (1) Hosts: going with option (b), floor 100 GB, stopping additions below 70 GB.
+  - Trim: the plan JSONs name only 5 entries inside their folders (plan json + receipt, census_map_split_0.json, cores/, pins/; ~0.12 GB). The excluded ~14-15 GB is ~330 older plan_*.json variants, inputs/, bind_of_record/ and p15_tools/. sink_bins references and ../census/* paths resolve to the tree's plan_of_record via OT_PLAN_REMAP_BASE (../census does not even exist beside the plan on epyc7).
+  - I copy the trimmed set (+ sink_bins*/ to be safe) and PROVE it by running plan_gate_pre, including its GENDRY dry generation, on the trimmed copy on each target before any launch.
+  - I am asking FLEET for sweep windows on intel2/epyc10.
