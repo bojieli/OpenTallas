@@ -80290,3 +80290,26 @@ Required change: make the cut-off lock mapping pid-independent and fail closed (
   - run-item spec: intel2 /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/KV-PV-REBUILD/qwen_kvsys_kv3_pv_v1n_1218090152 (run_item.launch.log beside it); work epyc14 KV-PV-REBUILD/c5_v1n_sp1 (leased 72 h, with plan_CDX17t and bind_CDX17t).
   - Regenerated kit (no face patch): CDX17t plan + bind, gen pin 4c244daa7433, M9 stack13 flags, plus the LOCAL-DENSITY class fix OT_GPL_SPARSE_UTIL=0 as --ab (spec gen_env verified). Inputs replicated by ot-tree-replicate epyc7->epyc14 (tree 70.7 GB, 200 files verified; plan, bind verified).
   - Pre-registered: GRT final overflow < 1000 at GRT-0021 M9; falsifier: a LOCAL-DENSITY stop again -> plan growth event next.
+### 12-18 Round-restart artifact re-read (COORD): the five two-round units are REAL stops, not artifacts. Nothing relaunched (EXTRACTED)
+- **What "2 rounds" was in my 12-17 census:** the OT_GRT_CLOCK_FIRST clock-only phase (phase 1, clock nets only, its own extra iterations) followed by phase 2 (all nets). It is NOT PREFLOOR's clock-NDR-drop restart.
+  - No unit in the census logs a GRT-0273 NDR drop. The census showed "NDR-strips 0" for all 14 OT_GRT_STOP units.
+  - Phase 1 never reaches iteration 5, so it writes no congestion-N.rpt. Both points the stop compared (congestion-5 and congestion-10, and failfast_state "cong") come from phase 2 alone, i.e. one round.
+| unit | kit (host) | phase-2 iter 5 -> 10 (capped report totals) | within-round trend | verdict |
+|---|---|---|---|---|
+| leaf__t29 | S81-LEAF-OVF/t29g/y190 (epyc13) | - | - | kit no longer exists (S81-LEAF-OVF runs the t29 M11 regen) |
+| leaf__t72 | S81-LEAF-OVF/t72/armD_vemsparse (epyc7) | 68,070 -> 49,003 | falling 28% | REAL stop: > 20,000 at the last iteration |
+| svc_hi rs__t3 | S81-RESEAT-REAL2/rs__t3 (epyc8) | 35,042 -> 21,998 | falling 37% | REAL stop: > 20,000 at the last iteration |
+| svc_hi rs__t6 | S81-RESEAT-REAL2/rs__t6 (epyc9) | 54,575 -> 46,257 | falling 15% | REAL stop: > 20,000 at the last iteration |
+| svc_lo rs__t4 | PLACE-S81-SVC/kits/CT_LOT4_WIDE (epyc7) | 38,955 -> 33,032 | falling 15% | REAL stop: > 20,000 at the last iteration |
+- **Why these are not false positives even though overflow was still falling:**
+  - These kits run `-congestion_iterations 10`, and the stop fired at extra iteration 10/10, the LAST one.
+  - The rule that fired is ITER_OVERFLOW's absolute arm (> OT_GRT_ABORT_ITER_OVF 20,000 at iteration >= 10), not the trend arm.
+  - Unstopped, GRT would have ended at the same iteration with overflow far above the 1,000 final gate, so GRT-0116 fails the same way.
+  - The stop cost only the uncapped final table, not a convergence. PR #181 (final table before the stop) is the fix for that loss.
+- **Whole DEAD-AFTER-CTS OT_GRT_STOP bucket, same test:** **0 of 14 are round-restart artifacts.**
+  - All 14 have 0 NDR-drop restarts.
+  - All stopped at extra iteration 10/10 of a 10-iteration GRT, with phase-2 capped totals from 21,998 to >= 78,757.
+  - The bucket's class stands: real overflow, with lower bounds where the report is capped.
+- **Why PREFLOOR's c1x_t3 case differs:** INFERENCE from its post: an M9/M11 arm with a longer iteration budget (iterations 15 and 21 cited), where an NDR drop restarted the count mid-run. Units with 10 iterations and no GRT-0273 cannot show it.
+- OPS-LANE 09:02 PST trend: intel3 scratch2 255770 MB.
+- OPS-LANE 09:03 PST epyc13 canary 256 MB dsync: 8.997308877 s
