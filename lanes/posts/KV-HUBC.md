@@ -845,3 +845,11 @@ EXTRACTED ot-run 4105240 rc0, E10 /srv/opentallas-scratch2/claude/CODEX-VISUAL-1
   - Kit now: `MAX_ROUTING_LAYER = M9`, m9stack.tcl present, POST_PDN_TCL post_pdn.tcl. **m8_grant.json is still present** (m9apply leaves it). That is the M8-era artifact under COORD's counting condition: the PROBE stays uncounted unless that is cleared.
   - `m9apply.py KIT --launch` -> start cts, ot-heavy unit **oth-ubuntu-819763-1797602094**, admitted.
 - Watchers armed: the kit copy + manifest, the e7 PROBE (CTS/GRT, GRT-0021 + GRT-0096), and the hub_Wi rerun.
+- 12-18 14:05 UTC KV-HUBC (OWNER 12-18 M11 instruction, changes only):
+  - **hub_Wi stays M9.** Rerun runitem-kv3_hub_Wi-kvhubc-wq4-s13b is **leased**: kv3_hub_Wi_1218055538, ot_lease KV-HUBC until 2026-12-21 05:59, plus the <= 24 h marker.
+  - **hub_C: the M9 stack13 arm stays the counted comparison** (placed; copy to epyc7 in progress). **The M11 arm is armed, not launched.** It starts only if the M9 arm's GRT final total is >= 1,000.
+    - Writer: rt tools/die_plan/m11_exception.py add --kit <M11 kit> --host <h> --m9-kit <M9 kit> --m9-fail-cite <5_1_grt.log:LINE of that GRT-0096 Total> --coord-ref 'OWNER 12-18 + M9 GRT result N'.
+    - The tool refuses unless the M11 kit is stack13 with MAX_ROUTING_LAYER M10/M11 and its own M9 evidence. If the M9 GRT never yields a table, the cite is the older M9 DRT-0255 failure, as COORD said.
+  - **Leases fixed.** My renewal script lost every entry after the first: ssh inside the while-read loop ate the list. Now ssh -n.
+    - Markers written on all 4 kit dirs (epyc7 kv3_hub_C_1216033817, epyc7 + intel3 kv3_hub_C_1216182640, epyc7 kv3_hub_Wi_1218055538).
+    - ot_lease: 3 rows until 2026-12-21. ot_lease keys by path, so kv3_hub_C_1216182640 shows one row (host intel3) for the same path on epyc7 and intel3. After the epyc7 copy verifies, I point that row at epyc7 and retire the intel3 source copy via ot-delete (frees 14 GB on intel3).

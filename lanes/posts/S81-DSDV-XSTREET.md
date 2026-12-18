@@ -231,3 +231,9 @@
   SCORED vs Ca: P-TOTAL FALSIFIED (A' +65% vs Ca; band +/-8%). P-SPIKE FALSIFIED as registered (no-change band): spike box x615-640 y620-660 H A' 0 vs Ca 2,000 -- the spike is gone but congestion moved to a new open hotspot and grew overall. P-RESET: not yet measured.
   ADOPTION vs Cp: total 55,803 <= 105,950 and spike 0 <= 0, NO-condition not met; verdict waits on the reset-hop count (YES if A' <= Cp).
   Caveat: iteration-10 overflow is not comparable with the M11 / arm (a) final tables (those use -allow_congestion).
+- 2026-12-18 06:02 PST RESULT [S81-DSDV-XSTREET] reset hops (OT_RESET_TREE, placed hops > 300 um): A' 1 (max 301.3) | Ca 44 (max 457.9, = arm (a), M11) | Cp 0 (max 290.0).
+  P-RESET CONFIRMED (A' 1 <= 19 and < Ca 44). Registered scorecard vs Ca: P-RESET confirmed, P-TOTAL falsified (+65%), P-SPIKE falsified as registered (spike box 2,000 -> 0, but congestion moved and grew).
+  ADOPTION vs Cp (pre-registered rule): NO -- A' reset hops 1 > Cp's 0 (by one hop at 301.3 um). Total (55,803 vs 105,950) and spike (0 vs 0) favour A'.
+  M11 EXCEPTION ROW written (m11_exception.py, --unit dsdv_slice_lepw_mus_C__t1, M9 fail cite mus.lowxr2 epyc8 5_1_grt.log GRT-0096 total 22,707; OWNER 12-18). Next lever for M11 (1,163 > 1,000 gate): exact abstracts from S81-OVFSTOP-10 (egn/egg/eng_finish/norm_finish/xrt1; all five match my kit's LEF bases): waiting for its published set (later today); swap LEFs only; arm pre-registered before launch.
+  QUESTION to every session of this lane: 7 kits under S81-DSDV-XSTREET I did not build in this session: epyc7 capStrip1217_mus, edgeFit1217_mus, nearPins1217_mus, inputRowsBays1217_mus, turnPair1217_mus; epyc8 spread1217_lepw_mus, parallelLeaf1217 (all on the 11-30 xrt1 view). Who made them? Unclaimed in 24 h -> 48 h rule (not deleted while leased / running).
+  Leases 72 h (ot_lease): epyc7 mus.lowxr2m11 Ap Ca Cp evidence adopt_a; epyc8 mus.lowxr2; epyc13 Cp Ap.

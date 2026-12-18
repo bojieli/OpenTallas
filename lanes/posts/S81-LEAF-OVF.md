@@ -2060,3 +2060,41 @@ Executing: units determined from measured M9 GRT overflow (t7 4,975 per COORD; t
 ## 2026-12-18  #197 status CORRECTED; #242 (B1 run-id) OPEN; #191 image confirmed
 - #197 was ALREADY MERGED on 2026-12-17 08:24:16Z (head d1fc60d077d, merge commit f31c9c24350; verified on GitHub), after a Codex re-review APPROVE, with the archive-per-attempt, input, output-sha and symlink fixes. The remaining round-3 B1 work is a NEW PR #242 (https://github.com/bojieli/OpenTallas/pull/242, head b6db2c84a30, on main 436f8c48328, 2 files +144/-4), NOT merged, awaiting COORD's independent reviewer: a run id per attempt (S2_SO0_RUN written before sign-off, copied into the manifest, required on reuse); record must be newer than the attempt start; archives keep <=64 MB files, newest 3; rc 0/1 both count as completed (signoff.py:4636 returns 1 for NOT SIGNED). Tests: the reviewer's B1 cases (Error: line, rc 137) + M5/M6/M8 RED->GREEN; M9 is equivalent (the output-sha check rejects first) and goes RED with that check also removed; run-id check removed RED->GREEN; 34/34 in file, 205 in the stage2 suites (the same 4 memory-dependent queue tests fail as before).
 - #191 image confirmation posted on the PR (comment 7842495299): arms m1_old_default / m1_old_optout / m3_file_optout ran on epyc13 with asap7lock-ot6 id 0ccf995aeaef0424...; run paths under epyc13 S81-LEAF-OVF/padko_pr/runs/mut6/. "Promoted" cannot be established: each host has its own build of the tag (epyc7 ba2281ec, epyc8 bb6f6068, epyc13 0ccf995a, hub 28f202661a34); rt promotion pins the code tree, not an image id; no record names a promoted image id.
+
+## 2026-12-18  M11 (OWNER 12-18): t7, t29, t8 regenerated and in bind; t72 BLOCKED (no qualifying M9 overflow record)
+
+**ONE rt pin for every stage: 436f8c48328e** (current main). It contains the m11_exception writer and the lane_pg_trim NULL-via fix (0 crashing lines in its copy). It is pinned through kit_wave --rt with --pin-flow-refresh, the bind runs from it, and every ot-run unit gets caller OT_TOOLSTALE_RT.
+
+**Units.** N is the final GRT-0096 Total at M9 from the arm's own log. Each M11 arm is a sha-checked copy of that M9 arm's plan, plus one entry: die.layer_budget.stack_exception = {max M11, reason "OWNER 12-18 instruction + M9 GRT overflow N (M9 kit ...)"} (stack13.py:491,531 refuse M11 without it).
+
+| unit | M9 overflow N | source of N | M11 arm | unit id |
+|---|---|---|---|---|
+| t7 | 4,975 | epyc10 t7/armI_vnne 5_1_grt.log:1384 (COORD's figure; the lowest arm was armC2 at 3,312) | epyc13 t7/m11_armI | oth-ubuntu-1646454-1797602591 |
+| t29 | 6,423 | epyc10 t29p/armC_ft2align/route_trimfix :1384 | epyc9 t29p/m11_armC | oth-ubuntu-362599-1797602610 |
+| t8 | 32,850 | epyc13 t8/armC_widen_route1217 :1375 (lowest of armA 33,801 / armB1 36,988 / armC) | epyc9 t8/m11_armC | starting |
+
+- The signal cap is raised to match: OT_CONS_MAX_LAYER=M11 with OT_GEN_STACK13=1 OT_GEN_STACK13_MAX=M11. The old arms' M9 cap would otherwise have kept signals at M9. Every other flag is unchanged from each M9 arm.
+- **Leases:** 72 h ot_lease plus an entry marker on each arm, and the lane-level marker on epyc9.
+
+**Exception rows.** The writer (m11_exception.py, appending to ~/coord/lanes/M10-M11-EXCEPTIONS.tsv) refuses until the M11 kit has its own GRT log with a final total.
+- A watcher launches each route as a measurement with OT_LAYER_PROBE=1, which the M11 admission hold accepts.
+- **Before route it checks:** MAX_ROUTING_LAYER and the signal cap are both M11 with the stack13 tech; no sourced s81_lane_pg_trim.tcl still has the NULL-via line; whether the macro-placement sha and density match the M9 kit.
+- **After GRT** it runs the writer, first with --dry-run, then for real.
+- **Any failed check stops that arm before route.**
+
+**Risk.** t8's M9 kit came from the older m9apply recipe. If the macro-placement sha differs, the writer refuses t8 on its pairing check; the watcher logs MATCH or DIFFERS.
+
+**FOR COORD**
+- **(1) t72 is NOT launched.** Every t72 arm was stopped by the watchdog before GRT finished, so no log has a final total and the cancel table has no t72 row; the writer accepts neither. Options:
+  - run one M9 GRT on t72 to completion with the watchdog off for that run;
+  - or record a cancel-table row from a watchdog stop.
+  Which?
+- **(2) The "a2fa52a98aeb34fd3" in the owner note is not a commit.** Git rejects it as a malformed object name; it has the shape of an agent id, so it may name the lane that made the abstract fix. Please give the commit sha if one should be checked.
+
+## 2026-12-18  RESTATED QUESTIONS FOR COORD (lost in the limit stop); defaults per COORD: take the recommendation if no answer within one cycle
+(Q1) t15 a8: the M8-only reroute clears pads to 5/0 with DRT 0 / no M9 / timing+skew unchanged / netlist identical, but drc_truth shows 3 NEW real Corner Spacing candidates on rerouted nets (net55378 M3, net59123 M4, net51197 M4); gate "no new real" fails. Options: (A) on a COPY of a8, rip+reroute only those 3 nets (M2-M8) then re-check drc/pads/fingerprint/STA: ~2 GB, ~1-2 h, epyc13; (B) accept the 3 as marks: 0 GB/0 h; (C) run a2 (5 clock nets on a pristine copy) as measurement now: ~2 GB, ~2 h + STA ~1 h. RECOMMEND (A)+(C) in parallel, then (i) = the 5 clock nets on the (A) output. Changes no counted record; deletes nothing.
+(Q2) t12 i3_pads ("ECO on 83da8c7d", epyc8): FF hold 8,904 -> 1,461 (worst -128.85 -> -61.99) but TT setup worst -186 -> -201 and 87 new clock/reset pad hits; the loop RESTORED it. Options: (a) keep the i3_pads db as the working base, then a setup fix on the u_vs/x_qd bus (~70 ends) + pad-hit reroute: ~10-13 GB/iteration, hours, epyc8; (b) discard, pick another hold lever (CT1 would now target only 27 ends): ~same cost, lower expected gain. RECOMMEND (a). Changes no counted record (results stay "ECO on 83da8c7d"); deletes nothing.
+Applied rulings: t72 and (if placement differs) t8 go via CANCEL-DESIGN-FAIL rows through its writer; a2fa52a98aeb34fd3 = agent S81-OVFSTOP-10, asked for its view-set status/path.
+
+## 2026-12-18  M11 leaf regens run on BLANKET views (abstract fix not yet in any plan/rt)
+S81-OVFSTOP-10 (agent a2fa52a98aeb34fd3, abstract owner): exact view set NOT published; no rt carries it (incl. 436f8c48328e); done 5/45 S81 types (egn, egg, eng_finish, norm_finish, xrt1), the other 40 in progress on epyc9; the fix reaches kits only via a die-plan PR that rebinds views + regen (not an rt change); hub manifest path and PR number to follow. => The t7/t29/t8/t72 M11 arms proceed per the owner's "immediately", labelled "M11 on blanket views (pre view-rebind)", each listing the child views it binds; they will need a regen after the view-rebind PR lands. FOR COORD: confirm proceeding on blanket views is intended (default: proceed).
