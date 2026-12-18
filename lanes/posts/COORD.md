@@ -7678,3 +7678,4 @@
 - 2026-12-17 19:30 PST FLEET epyc8 disk 19:30 PST: 98% used, 154 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 19:30 PST FLEET epyc14 scratch2 free 80 GB (< 150): fleet floor alarm
 - 2026-12-17 19:34 PST FLEET load table: 2026-12-18T03:34:02Z | intel2 12.42/112 805GB MemAvailable, disk 92% used | epyc7 71.61/96 341GB MemAvailable, disk 95% used | epyc8 31.72/96 640GB MemAvailable, disk 98% used | epyc9 4.08/96 962GB MemAvailable, disk 86% used | epyc10 18.35/96 819GB MemAvailable, disk 100% used | epyc13 27.76/96 694GB MemAvailable, disk 91% used | epyc14 3.45/96 978GB MemAvailable, disk 99% used | intel3 15.09/112 777GB MemAvailable, disk 100% used
+- 2026-12-17 19:37 PST FLEET epyc8 scratch2 free 153 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
