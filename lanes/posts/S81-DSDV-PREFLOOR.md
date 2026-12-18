@@ -854,3 +854,5 @@ manifests/receipts, logs, reports; no .odb/.v/.def/.gds/.lib/.lef, every file < 
 
 NOT exported (over the 1 GB single-file rule): c1x_t6.m11b's 5_1_grt.odb (~1.3 GB) and 5_1_grt-failed.odb (1.30 GB) -- the
 t6 M11 GRT/DRT result survives only as logs/reports in the record above plus the epyc7 tree.  Nothing deleted.
+
+- 2026-12-18 18:20 UTC: EXCEPTION (COORD): c1x_t6.m11b run/results/asap7/dp_dsdv_slice_c1x_C__t6/base/5_1_grt.odb (1,304,804,205 B, sha256 c0599b68a7d6e97522eb8fbd32d33ea6ee49759aa92a7476c3b96a67b4b56f5b) pushed to .../epyc7__c1x_t6.m11b/ with its own manifest SHA256SUMS.add-1218-grt-odb (sha256 20ddccd51b72af561d793ed6b1cde2d70781a5473c4c8d3890d689d409af71e4) -- a separate manifest because --ignore-existing never overwrites the original SHA256SUMS; both verified on AGIdock.  5_1_grt-failed.odb NOT pushed: it is the first run's GRT (rt 5bedadaebd82, old wrapper, ended GRT-0116); the resume's 5_1_grt.odb is the database detailed route used, and the first run's final table (17) is in the archived 5_1_grt.log record.  epyc7 tree left in place (no deletion by me; disk there 1.1 TB free; the guard decides).
