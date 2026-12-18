@@ -427,6 +427,20 @@ def export_hold(path=None):
         return []
 
 
+def counted_name_err(u, rows, osha):
+    """COORD R83 (4): -> '' or the reason.  A record the host SCAN / ROUTED-kit pass found by itself (via scan / stage1) whose HASHED database is not one
+    the unit's name (die + element) already has an exported INDEX row for is not exported: a second database of a counted name is the lane's decision,
+    made by its own enqueue (spool) or by the counter (via count).  kv3_pv_v3ne / v4e 12-18: the scan exported newer ungated 96 nm databases over
+    counted ones.  The SAME database at a new path (the SUPERSEDE-RECORD flow) and a first export (no INDEX row of that name) are unaffected."""
+    if u.get('via') not in ('scan', 'stage1') or u.get('counted') or not u.get('signoff'):
+        return ''
+    die, el, _kind, _how = infer(u, rows)
+    same = [r for r in rows if r[0] == die and r[1] == el]
+    if same and not any(len(r) > 7 and r[7] == osha for r in same):
+        return 'unit %s %s already has an exported record on another database: the host scan does not export a second database; its lane enqueues it explicitly' % (die, el)
+    return ''
+
+
 def export_hold_err(u, held=None):
     """-> '' or the reason.  An entry is a record sha256 prefix (that record) or "signed-db:<db sha prefix>" (any SIGNED record of that database,
     present or future: a rerun writes new bytes, so a record prefix alone cannot hold it)."""
@@ -2934,6 +2948,8 @@ def drain(a):
                 if _line:
                     say(_line)
                 continue
+            if u.get('via') in ('scan', 'stage1') and str(u.get('record')) in (L.get('counted_name_blocked') or {}):
+                continue          # COORD R83 (4): already refused as a second database of a counted name; only a lane's spool enqueue reaches it
             key = '%s:%s' % (u['host'], u['odb'])
             prev = L['units'].get(key, {})
             k2 = supersede_key(key, u['record']) if isinstance(u.get('record'), str) else None
@@ -3004,6 +3020,15 @@ def drain(a):
         k2 = supersede_key(key, u['record']) if isinstance(u.get('record'), str) else None
         sup = superseded_records(L, u, osha, rows)
         own = L['units'].get(k2) or {} if k2 else {}
+        _why = counted_name_err(u, rows, osha)
+        if _why:
+            _said = L.setdefault('counted_name_blocked', {})     # {record: odb sha}: the scan does not hash it again on every tick; a spool enqueue is not affected
+            if str(u.get('record')) not in _said:          # named once per record, not on every scan tick of the 72 h window
+                _said[str(u.get('record'))] = osha
+                if not a.list_only:
+                    save_ledger(L)
+                say('%s %s:%s record %s skipped: %s' % (u.get('via'), u.get('host'), u.get('signoff'), str(u.get('record'))[:16], _why))
+            return
         wd = None
         if (u.get('hint') or {}).get('supersede_die'):
             wd, _why = wrongdie_supersedes(L, u, osha, rows)
