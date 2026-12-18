@@ -84172,3 +84172,30 @@ Everything else (docker, image, file, call-site count, >= 0 rule) is killed.
   - Single-threaded CTS work after the skips. No action: resume never restart, and nothing to resume.
 - **pvso_entry__t2 M11 arm (intel2):** not yet at GRT; a watcher reports its GRT-0021 line.
 - OPS-LANE 14:50 PST trend: epyc10 scratch2 142734 MB (floor 50 GB), epyc14 scratch2 2458162 MB (floor 150 GB).
+# DELTA 4 on head 8cf4ac5ec773fbeb79b2af83b6d3adbb704f3072 (gh-verified full sha; previous 7b657302)
+VERDICT on 8cf4ac5: APPROVE with non-blocking test follow-ups (the F1/F2/F3 defects are fixed and verified; the remaining survivors are test pins, not behaviour bugs I could demonstrate).
+Verified on stubbed runs (tmp HOME, fake ssh, no hub, no real ledger): 43 tests pass (32 s); shellcheck 5 warnings, no errors.
+F1 ownerless claim: the CAS accepts an empty owner only when the expected owner is the "? ? <mtime>" placeholder. Stubbed driver runs, ownerless claim dir by age: 1 s old -> waits; 1 h -> waits; 7.8 h (< TTL 28800) -> waits; 8.05 h (> TTL) -> taken over, 1 row; with CLAIM_TTL_S=0 a 1 s old one is taken (config, as expected). So a taker cannot steal a claim in the mkdir->owner-write window: the dir mtime is fresh there and a claim is only taken after TTL; a driver that dies in that window blocks that unit up to 8 h (no pid is known): bounded, acceptable, note it in the header.
+F2 row() flock: `( flock 9; printf >> R ) 9>>R.lock`. A holder that is alive blocks row() (it has no -w timeout: a hung sweep_clear would stall every driver append, rc 124 in my test); once the holder is killed (exact pid) the next row() proceeds at once: the kernel releases flock on process death. A leftover empty R.lock file with no holder never blocks (verified). Caveat for any test harness: killing only `flock` and not its child leaves the child holding the inherited fd, and the lock stays held.
+sweep_clear vs row() race: the real row() extracted from driver.sh against the real sweep_clear.sh, 200 rounds, each: 25 appended rows in one process while a second process alternately appends and clears a GIVEN-UP row 15 times: 0 rounds with a lost row, 3000 clears succeeded.
+sweep_clear whitelist: statuses OK, FAILED-rc1, ok, final and empty all exit 2 and write nothing; SHA-MISMATCH is cleared and other rows kept. Backup name <ns>-<pid>, mktemp tmp.
+F3: ME_HOST = ${SWEEP_HOST_ID:-<hostname -s>-<machine-id first 8>} (here ubuntu-6176db94): no longer the bare generic name.
+Tally: unchanged; no new status values in this round.
+Mutants: 37 (my 28 + 9 new): 31 killed, 6 survived.
+ - M22, M23, M27, M29 (ownerless CAS placeholder), M30 (row flock), M31 (whitelist), M33 (ns backup name) now killed. M25 killed with a proper mutant (-gt 99999999999; my first one, 99999999, was equivalent because the test uses mtime 1000).
+ - SURVIVED M28: `trap 'exit 143' TERM INT` removed (exit status only).
+ - SURVIVED M32: sweep_clear without `flock 9` (the lock line removed): 43 pass, so the sweep_clear side of the lock is not pinned (the 200x race above is not a test).
+ - SURVIVED M34: the sweep_clear content-count check removed.
+ - SURVIVED M35: the machine-id part of the host id removed.
+ - SURVIVED M36: mktemp replaced by the fixed name R.tmp-clear.
+ - SURVIVED M37: sweep_clear matching on unit+status only (the sha condition removed from the filter, so it would delete the rows of OTHER shas of the same unit): 43 pass. This is the exact-row-match property the owner asked for and it is unpinned; add a test with two shas of one unit.
+Requested (non-blocking, one small PR before the sweep owner deploys): tests for M37 (other sha of the same unit untouched), M32 (a concurrent row() cannot be lost: run my race loop at 20 rounds), M35, M34/M36; add -w to row()'s flock (e.g. flock -w 60, log and retry) so a hung clear cannot freeze every driver.
+- 2026-12-18 14:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-18 14:52 PST: 110 running jobs, PROGRESSING 93, PLATEAU 1, SLOW 8, NO-PROGRESS 8, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 60.2 h job 63.2 h: no new meaningful log line for 59.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel3 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 44.0 h job 45.6 h: no new meaningful log line for 43.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 42.3 h job 42.3 h: no new meaningful log line for 41.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 38.0 h job 38.0 h: no new meaningful log line for 37.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 36.2 h job 38.5 h: no new meaningful log line for 35.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 gen 4_1_cts stage 33.9 h job 34.0 h: no new meaningful log line for 22.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc9 ot_s81sl_leaf__t6 s2close.queue stage 9.4 h job 9.4 h: no new meaningful log line for 9.4 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/cc6dec63fd05/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc9 eng_t1_m9grant launch stage 8.8 h job 8.8 h: no new meaningful log line for 8.6 h; last: ot-run: RAN on epyc9 (unit oth-ubuntu-201535-1797602042): exit 0

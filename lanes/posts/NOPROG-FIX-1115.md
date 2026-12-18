@@ -4237,3 +4237,12 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc10 gen 4_1_cts stage 32.9 h job 33.0 h: no new meaningful log line for 21.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc9 ot_s81sl_leaf__t6 s2close.queue stage 8.4 h job 8.4 h: no new meaningful log line for 8.4 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/cc6dec63fd05/tools/die_plan/hold_eco_intern
   NO-PROGRESS epyc9 in launch stage 7.8 h job 7.8 h: no new meaningful log line for 7.6 h; last: ot-run: RAN on epyc9 (unit oth-ubuntu-201535-1797602042): exit 0
+- 2026-12-18 14:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-18 14:52 PST: 110 running jobs, PROGRESSING 93, PLATEAU 1, SLOW 8, NO-PROGRESS 8, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 60.2 h job 63.2 h: no new meaningful log line for 59.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel3 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 44.0 h job 45.6 h: no new meaningful log line for 43.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 42.3 h job 42.3 h: no new meaningful log line for 41.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 38.0 h job 38.0 h: no new meaningful log line for 37.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 36.2 h job 38.5 h: no new meaningful log line for 35.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 gen 4_1_cts stage 33.9 h job 34.0 h: no new meaningful log line for 22.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc9 ot_s81sl_leaf__t6 s2close.queue stage 9.4 h job 9.4 h: no new meaningful log line for 9.4 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/cc6dec63fd05/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc9 eng_t1_m9grant launch stage 8.8 h job 8.8 h: no new meaningful log line for 8.6 h; last: ot-run: RAN on epyc9 (unit oth-ubuntu-201535-1797602042): exit 0
