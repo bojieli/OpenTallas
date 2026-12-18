@@ -86,7 +86,9 @@ STUB_SCP = r'''#!/bin/bash
 [ "$1" = -q ] && shift; cp "$1" "${2#*:}"
 '''
 STUB_OTRUN_LOCAL = r'''#!/bin/bash
-echo "| h admits 999 GB (avail 999)"
+# admits 0 for the first ADMIT_FAILS calls (counter file next to the ssh log), then 999
+n=0; f="$STUB_LOG.admits"; [ -f "$f" ] && n=$(cat "$f"); echo $((n+1)) > "$f"
+if [ "$n" -lt "${ADMIT_FAILS:-0}" ]; then echo "| h admits 0 GB (avail 0)"; else echo "| h admits 999 GB (avail 999)"; fi
 '''
 STUB_OTRUN_REMOTE = r'''#!/bin/bash
 while [ $# -gt 0 ] && [ "$1" != -- ]; do shift; done; shift; exec "$@"
@@ -127,7 +129,7 @@ def setup_driver(tmp_path, todo_rows, staged, env_extra=None, results=()):
     env = dict(os.environ, PATH=f"{bindir}:{os.environ['PATH']}", HOME=str(tmp_path), SWEEP_B=str(b), SWEEP_R=str(res),
                SWEEP_LOG=str(tmp_path / "driver.log"), SWEEP_PEAK=str(tmp_path / "peak.py"), SWEEP_T=str(tmp_path / "drc.py"),
                OTRUN_REMOTE=str(bindir / "otrun-remote"), SWEEP_POLL="0", HOURLY="0", STUB_LOG=str(tmp_path / "ssh.log"),
-               MINFREE="1", HARDFLOOR="0")
+               MINFREE="1", HARDFLOOR="0", SWEEP_HOST_ID="testhost")
     env.update(env_extra or {})
     return ["bash", str(DRIVER), "h", str(todo), "1 2"], env, res, b
 
@@ -155,7 +157,7 @@ def run_driver(tmp_path, todo_rows, staged, env_extra=None, results=(), timeout=
     env = dict(os.environ, PATH=f"{bindir}:{os.environ['PATH']}", HOME=str(tmp_path), SWEEP_B=str(b), SWEEP_R=str(res),
                SWEEP_LOG=str(tmp_path / "driver.log"), SWEEP_PEAK=str(tmp_path / "peak.py"), SWEEP_T=str(tmp_path / "drc.py"),
                OTRUN_REMOTE=str(bindir / "otrun-remote"), SWEEP_POLL="0", HOURLY="0", STUB_LOG=str(tmp_path / "ssh.log"),
-               MINFREE="1", HARDFLOOR="0")
+               MINFREE="1", HARDFLOOR="0", SWEEP_HOST_ID="testhost")
     env.update(env_extra or {})
     try:
         p = subprocess.run(["bash", str(DRIVER), "h", str(todo), "1 2"], env=env, capture_output=True, text=True, timeout=timeout)
@@ -237,7 +239,7 @@ def test_driver_takes_over_a_dead_local_driver_claim(tmp_path):
     import socket
     import time
     db = b"x"
-    host = subprocess.run(["hostname", "-s"], capture_output=True, text=True).stdout.strip() or socket.gethostname()
+    host = "testhost"
     claim_dir(tmp_path, "u", sha(db), f"{host} 4194303 {int(time.time())}")   # pid that does not exist
     p, rows, _ = run_driver(tmp_path, [("u", sha(db))], {"u": db})
     assert p is not None and p.returncode == 0, p and p.stderr
@@ -315,7 +317,7 @@ def test_driver_source_pins():
 
 # ---- round 3: atomic takeover, live owner, trap, MISMATCH-GIVEN-UP, sweep_clear --------------------------------------------
 def my_host():
-    return subprocess.run(["hostname", "-s"], capture_output=True, text=True).stdout.strip()
+    return "testhost"
 
 
 def wait_for(path, n=200):
@@ -435,3 +437,105 @@ def test_sweep_clear_refuses_no_match_and_empty_args(tmp_path):
     assert subprocess.run(["bash", str(CLEAR), str(r), "u", NEW, "MISMATCH-GIVEN-UP"]).returncode == 1
     assert subprocess.run(["bash", str(CLEAR), str(r), "u", "", "OK"]).returncode == 2
     assert r.read_text() == before
+
+
+# ---- round 4 ------------------------------------------------------------------------------------------------------------------
+def test_claim_without_owner_file_is_taken_over_when_old(tmp_path):
+    """F1: a driver died between mkdir and the owner write: an old ownerless claim must not block the unit forever"""
+    db = b"x"
+    c = tmp_path / "stage" / "u" / f"claim.{sha(db)}"
+    c.mkdir(parents=True)
+    os.utime(c, (1000, 1000))
+    p, rows, _ = run_driver(tmp_path, [("u", sha(db))], {"u": db}, timeout=30)
+    assert p is not None and p.returncode == 0
+    assert [r[2] for r in rows] == ["OK"]
+
+
+def test_claim_without_owner_file_is_not_taken_while_young(tmp_path):
+    db = b"x"
+    (tmp_path / "stage" / "u" / f"claim.{sha(db)}").mkdir(parents=True)
+    p, rows, _ = run_driver(tmp_path, [("u", sha(db))], {"u": db}, timeout=4)
+    assert p is None and rows == []
+
+
+def test_sweep_clear_whitelist_refuses_measurement_rows(tmp_path):
+    r = tmp_path / "results.tsv"
+    r.write_text(row("u", NEW, "OK", "final") + "\n" + row("u", NEW, "FAILED-rc1", "final") + "\n")
+    before = r.read_text()
+    for st in ("OK", "FAILED-rc1", "final"):
+        assert subprocess.run(["bash", str(CLEAR), str(r), "u", NEW, st]).returncode == 2
+    assert r.read_text() == before
+
+
+def test_sweep_clear_backups_are_unique(tmp_path):
+    r = tmp_path / "results.tsv"
+    r.write_text("\n".join([row("u", NEW, "SHA-MISMATCH", ""), row("v", NEW, "SHA-MISMATCH", "")]) + "\n")
+    assert subprocess.run(["bash", str(CLEAR), str(r), "u", NEW, "SHA-MISMATCH"]).returncode == 0
+    assert subprocess.run(["bash", str(CLEAR), str(r), "v", NEW, "SHA-MISMATCH"]).returncode == 0
+    assert len(list(tmp_path.glob("results.tsv.bak-clear-*"))) == 2
+    assert not list(tmp_path.glob("results.tsv.tmp-clear*"))
+
+
+def test_driver_appends_under_the_results_lock(tmp_path):
+    """F2a: row() waits for RESULTS.lock (the lock sweep_clear.sh holds), so no append can fall between clear's read and mv"""
+    import fcntl
+    import time
+    db = b"x"
+    argv, env, res, _ = setup_driver(tmp_path, [("u", sha(db))], {"u": db})
+    lk = open(str(res) + ".lock", "a")
+    fcntl.flock(lk, fcntl.LOCK_EX)
+    p = subprocess.Popen(argv, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(3)
+    assert res.read_text() == "", "a row was appended while the results lock was held"
+    fcntl.flock(lk, fcntl.LOCK_UN)
+    lk.close()
+    assert p.wait(timeout=60) == 0
+    assert "OK" in res.read_text()
+
+
+def refreshes(tmp_path):
+    return sum(1 for ln in (tmp_path / "ssh.log").read_text().splitlines() if ln.startswith(": refresh;"))
+
+
+def test_owner_epoch_is_refreshed_during_the_admission_wait(tmp_path):
+    """M22: every admission poll refreshes the claim (3 failed polls -> at least 3 refreshes before the run)"""
+    db = b"x"
+    p, rows, _ = run_driver(tmp_path, [("u", sha(db))], {"u": db}, {"ADMIT_FAILS": "3"})
+    assert p.returncode == 0, p.stderr
+    log = (tmp_path / "ssh.log").read_text().splitlines()
+    first_run = next(i for i, ln in enumerate(log) if "otrun-remote" in ln)
+    assert sum(1 for ln in log[:first_run] if ln.startswith(": refresh;")) >= 1 + 4   # before the rung + 4 polls (3 fail, 1 pass)
+
+
+def test_owner_epoch_is_refreshed_before_every_rung(tmp_path):
+    """M23: two rungs -> a refresh before each (plus one per admission poll)"""
+    db = b"x"
+    p, rows, _ = run_driver(tmp_path, [("u", sha(db))], {"u": db}, {"FAKE_FAIL": "1"})
+    assert p.returncode == 0, p.stderr
+    assert len(rows) == 2 and refreshes(tmp_path) == 4      # 2 rungs x (before-rung + one admission poll)
+
+
+def test_crashed_takeover_lock_is_cleared(tmp_path):
+    """M25: a .takeover lock older than 600 s (a driver died mid-takeover) is removed; the stale claim is then taken"""
+    db = b"x"
+    claim_dir(tmp_path, "u", sha(db), "otherhost 4242 1000")
+    tk = tmp_path / "stage" / "u" / f"claim.{sha(db)}.takeover"
+    tk.mkdir()
+    os.utime(tk, (1000, 1000))
+    p, rows, _ = run_driver(tmp_path, [("u", sha(db))], {"u": db}, timeout=30)
+    assert p is not None and p.returncode == 0
+    assert [r[2] for r in rows] == ["OK"]
+    assert not tk.exists()
+
+
+def test_refresh_only_while_the_owner_names_this_driver(tmp_path):
+    """M27: if another driver took the claim over, our refresh must not write our owner back"""
+    import time
+    db = b"x"
+    argv, env, res, b = setup_driver(tmp_path, [("u", sha(db))], {"u": db})
+    c = b / "u" / f"claim.{sha(db)}"
+    hook = f"echo 'newhost 777 {int(time.time())}' > '{c}/owner'"
+    env.update(STUB_HOOK_PAT=": refresh;", STUB_HOOK_CMD=hook)
+    p = subprocess.run(argv, env=env, capture_output=True, text=True, timeout=60)
+    assert p.returncode == 0, p.stderr
+    assert (c / "owner").read_text().startswith("newhost 777"), "refresh overwrote another driver's owner"

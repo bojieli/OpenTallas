@@ -24,6 +24,13 @@
 #       - the age of a cross-host claim is driver-host clock minus owner-host clock: clock skew shifts the steal time;
 #       - SIGTERM frees this driver's claims, but a measurement already started on HOST (ot-run) keeps running; a takeover
 #         then starts a second one: stop the remote unit with ot-heavy-stop before re-running;
+#       - the host id is "<hostname -s>-<machine-id prefix>" (SWEEP_HOST_ID overrides): the short name alone is the generic
+#         "ubuntu" on some machines, and two driver machines must never look like the same host to the /proc check;
+#       - a cross-host owner's refresh is check-then-write (owner_is_me, then mv), not under the .takeover lock: in a narrow
+#         window a slow owner's refresh can overwrite a taker's fresh owner (cross-host only, low);
+#       - the 600 s expiry of a crashed .takeover lock compares the remote mtime with the driver clock (skew applies);
+#       - a claim dir with no owner file (driver died between mkdir and the write) carries the placeholder owner "? ?" and
+#         is taken over once its mtime is older than CLAIM_TTL_S;
 #       - do not share one staging root between hosts over NFS unless it is mounted actimeo=0 (attribute caching breaks
 #         mkdir atomicity as seen by another client).
 #   * MISMATCH-GIVEN-UP is permanent for that unit+sha: a later correct restage with the SAME sha is never measured.  To
@@ -49,7 +56,7 @@ LOG=${SWEEP_LOG:-$HOME/sweep2/driver.log}; PEAK=${SWEEP_PEAK:-$HOME/sweep2/peak.
 T=${SWEEP_T:-/srv/opentallas-scratch2/claude/rt/current/tools/die_plan/drc_truth.py}
 OTRUN_REMOTE=${OTRUN_REMOTE:-'~/.local/bin/ot-run'}; POLL=${SWEEP_POLL:-120}
 RETRY=${RETRY:-0}; MAX_LADDERS=${MAX_LADDERS:-3}; REVERSE=${REVERSE:-0}; MISMATCH_MAX=${MISMATCH_MAX:-30}; CLAIM_TTL_S=${CLAIM_TTL_S:-28800}
-ME_HOST=$(hostname -s); MINE=()
+ME_HOST=${SWEEP_HOST_ID:-$(hostname -s)-$(head -c 8 /etc/machine-id 2>/dev/null || hostname -f)}; MINE=()
 DONE="$(cd "$(dirname "$0")" && pwd)/sweep_done.sh"; DRC_TO=${OT_DRC_TRUTH_TIMEOUT:-21600}
 MODE=final; [ "$RETRY" = 1 ] && MODE=ok
 ROSTER=$HOME/sweep2/roster.tsv; touch "$R"
@@ -66,7 +73,7 @@ guard(){ local g; while :; do
     [ "$g" -lt "$MINFREE" ] && log "WARN disk $g GB < $MINFREE on $H (warn only: memory is the only admission limit)"
     return 0; done; }
 admits(){ ot-run --status 2>&1 | tr '|' '\n' | sed -n "s/^ *$H admits \([0-9]*\) GB.*/\1/p" | head -1; }
-row(){ printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" "$@" >> "$R"; }
+row(){ ( flock 9; printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" "$@" >> "$R" ) 9>>"$R.lock"; }   # same lock as sweep_clear.sh
 attempt(){ # unit sha mem  -> prints status;real;markers;peak
   local u=$1 sha=$2 mem=$3 d="$B/$1" a
   ssh -n "$H" "mkdir -p '$d/work'"; scp -q "$PEAK" "$H:$d/peak.py"
@@ -115,7 +122,7 @@ takeover(){ # unit sha expected_owner -> CLAIMED | HELD
   local c; c=$(claim_path "$1" "$2"); local now; now=$(date +%s)
   ssh -n "$H" "if mkdir '$c.takeover' 2>/dev/null; then
       o=\$(cat '$c/owner' 2>/dev/null)
-      if [ \"\$o\" = '$3' ]; then echo '$ME_HOST $$ $now' > '$c/owner.$$' && mv '$c/owner.$$' '$c/owner' && echo CLAIMED || echo HELD; else echo HELD; fi
+      if [ \"\$o\" = '$3' ] || { [ -z \"\$o\" ] && [ '${3%% *}' = '?' ]; }; then echo '$ME_HOST $$ $now' > '$c/owner.$$' && mv '$c/owner.$$' '$c/owner' && echo CLAIMED || echo HELD; else echo HELD; fi
       rmdir '$c.takeover'
     else [ -d '$c.takeover' ] && [ \$(( $now - \$(stat -c %Y '$c.takeover') )) -gt 600 ] && rmdir '$c.takeover'; echo HELD; fi" 2>/dev/null || echo HELD
 }
@@ -123,7 +130,7 @@ owner_is_me(){ echo "[ \"\$(awk '{print \$1\" \"\$2}' '$1/owner' 2>/dev/null)\" 
 unclaim(){ # only if the owner file still names this driver (a claim taken over by another driver is left alone)
   local c; c=$(claim_path "$1" "$2"); ssh -n "$H" "$(owner_is_me "$c") && rm -rf '$c'" 2>/dev/null; }
 refresh_claim(){ # keep a live owner's claim young: rewrite the epoch (only our own claim)
-  local c; c=$(claim_path "$1" "$2"); ssh -n "$H" "$(owner_is_me "$c") && echo '$ME_HOST $$ $(date +%s)' > '$c/owner.$$' && mv '$c/owner.$$' '$c/owner'" 2>/dev/null; }
+  local c; c=$(claim_path "$1" "$2"); ssh -n "$H" ": refresh; $(owner_is_me "$c") && echo '$ME_HOST $$ $(date +%s)' > '$c/owner.$$' && mv '$c/owner.$$' '$c/owner'" 2>/dev/null; }
 release_mine(){ local x; for x in "${MINE[@]}"; do [ -n "$x" ] && unclaim ${x%% *} ${x##* }; done; }
 trap release_mine EXIT
 trap 'exit 143' TERM INT
