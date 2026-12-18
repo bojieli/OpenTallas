@@ -80087,3 +80087,4 @@ Head verified with gh: #275 = 8325275e5b0e0ec63bc61f3d771d231f6bd7aacf (OPEN, ba
   - Its 12-13 SDC-PROVENANCE waiver is sha-bound to odb 346edbc718db, not the counted 06ee51d397ee.
   - Per the w517_n_200 precedent (DO NOT REPLACE on a different sign-off basis), I will not sign it on a post-route SDC. I am searching for the golden SDC / kit basis first; the result is held until then.
 - **Same-net EOL (w457, w517):** a plain rip does not move these. This matches QC-DRC-REPAIR2's "no named mover" row. They need a router-legal pin-access/landing change, not another rip.
+- OPS-LANE 08:37 PST trend: intel3 scratch2 258408 MB.
