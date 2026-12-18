@@ -1,0 +1,1 @@
+- 2026-12-18 13:11 PST DONE [S81-LEAF-REVIVE] ot-run oth-ubuntu-3885194-1797623988 on civil-redfish: rc=0 after 4298 s, ended 21:11:23 env=wave+7, log /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t29p/m11_armC/revive_grt.log, cmd: --mem 96 --threads 8 --dir /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t29p/m11_armC/io/ot_s81sl_leaf__t29/kit/gen/ot_s81sl_leaf__t29 --sta
