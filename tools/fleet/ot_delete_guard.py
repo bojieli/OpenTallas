@@ -1469,24 +1469,31 @@ def stage2_terminal(k):
 
 
 KIT_CONSUMER_DEPTH = 4               # how far below a directory target the kit roots are looked for
-KIT_CONSUMER_MAX_DIRS = 50000        # more directories than this below the target: cannot tell, refuse (fail closed)
+KIT_CONSUMER_MAX_DIRS = 2000000      # PR-REVIEW-276 R2: the walk is cheap (48,000 dirs in 0.26 s); past this many dirs, or KIT_CONSUMER_WALK_S seconds, the held locks are tested directly
+KIT_CONSUMER_WALK_S = 5.0
 
 
-def _proc_locks():
-    """{(major, minor, inode)} of every file with a POSIX / flock / OFD lock held anywhere on the host (/proc/locks), or None when it cannot be read"""
-    out = set()
+def _proc_lock_rows(path="/proc/locks"):
+    """[(pid, (major, minor, inode))] of every lock in /proc/locks (flock, POSIX, OFD: same token); device major:minor is HEX, the inode decimal.  None when unreadable"""
+    out = []
     try:
-        with open("/proc/locks") as fh:
+        with open(path) as fh:
             for ln in fh:
                 f = ln.split()
-                for tok in f:
-                    if tok.count(":") == 2 and all(re.fullmatch(r"[0-9a-fA-F]+", x) for x in tok.split(":")):
+                for i, tok in enumerate(f):
+                    if tok.count(":") == 2 and all(re.fullmatch(r"[0-9a-fA-F]+", x) for x in tok.split(":")) and i >= 1 and f[i - 1].isdigit():
                         mj, mn, ino = tok.split(":")
-                        out.add((int(mj, 16), int(mn, 16), int(ino)))
+                        out.append((int(f[i - 1]), (int(mj, 16), int(mn, 16), int(ino))))
                         break
     except OSError:
         return None
     return out
+
+
+def _proc_locks(path="/proc/locks"):
+    """{(major, minor, inode)} of every file with a lock held anywhere on the host (/proc/locks), or None when it cannot be read"""
+    rows = _proc_lock_rows(path)
+    return None if rows is None else {k for _p, k in rows}
 
 
 def stage2_lock_held(k, locks=None):
@@ -1504,12 +1511,44 @@ def stage2_lock_held(k, locks=None):
     return (os.major(st.st_dev), os.minor(st.st_dev), st.st_ino) in held
 
 
+def held_stage2_kits(rows=None, proc="/proc"):
+    """-> [kit dir] of every K whose K/.stage2-queue.lock is held right now, found WITHOUT walking any tree: each lock in /proc/locks is mapped to a path through the
+    holder's /proc/<pid>/fd (cheap in the number of locks); only a lock whose fd path is named .stage2-queue.lock counts.  None when /proc/locks cannot be read"""
+    rows = _proc_lock_rows() if rows is None else rows
+    if rows is None:
+        return None
+    out = []
+    for pid, key in rows:
+        try:
+            fds = os.listdir("%s/%d/fd" % (proc, pid))
+        except OSError:
+            continue
+        for fd in fds:
+            p = "%s/%d/fd/%s" % (proc, pid, fd)
+            try:
+                st = os.stat(p)
+                if (os.major(st.st_dev), os.minor(st.st_dev), st.st_ino) != key:
+                    continue
+                real = os.readlink(p)
+            except OSError:
+                continue
+            if os.path.basename(real.replace(" (deleted)", "")) == S2_LOCK:
+                out.append(os.path.dirname(real.replace(" (deleted)", "")))
+                break
+    return out
+
+
 def kits_at_or_below(t):
-    """-> (kit roots at or below directory t down to KIT_CONSUMER_DEPTH levels, True when more than KIT_CONSUMER_MAX_DIRS directories had to be looked at)"""
+    """-> (kit roots at or below directory t down to KIT_CONSUMER_DEPTH levels, True when the walk was cut off: more than KIT_CONSUMER_MAX_DIRS directories or
+    KIT_CONSUMER_WALK_S seconds).  Never follows a symlink."""
     out, n = [], [0]
+    t_end = time.monotonic() + KIT_CONSUMER_WALK_S
 
     def walk(d, depth):
         n[0] += 1
+        if n[0] > KIT_CONSUMER_MAX_DIRS or (n[0] % 1024 == 0 and time.monotonic() > t_end):
+            n[0] = KIT_CONSUMER_MAX_DIRS + 1
+            return
         if n[0] > KIT_CONSUMER_MAX_DIRS:
             return
         if is_kit_root(d):
@@ -1536,10 +1575,20 @@ def kit_consumer_refusal(t, ptext=None, mounts=None, fresh=False):
     ev = EVID.setdefault("kit_consumer", {})
     t = t.rstrip("/")
     inner, capped = kits_at_or_below(t)
-    if capped:
-        ev["result"] = "too many dirs"
-        return "kit-consumer: more than %d directories below %s: cannot tell whether a kit with a live stage-2 holder is inside (fail closed)" % (KIT_CONSUMER_MAX_DIRS, t)
     locks = _proc_locks()
+    if capped:
+        # the walk was cut off: test the held stage-2 locks directly (no tree walk).  Refuse ONLY when one is at or below the target; if even that cannot be read, refuse and SAY so
+        held = held_stage2_kits()
+        ev["capped"] = True
+        if held is None:
+            msg = "kit-consumer: %s is too big to walk (cap %d dirs / %g s) and /proc/locks cannot be read: cannot tell whether a stage-2 holder is inside (fail closed)" % (t, KIT_CONSUMER_MAX_DIRS, KIT_CONSUMER_WALK_S)
+            guard_alert(msg)
+            return msg
+        for k in held:
+            if _under(k, t):
+                ev.update(kit=k, result="lock-inside (direct)")
+                return "kit-consumer: stage-2 holder alive on kit %s inside the target (found through /proc/locks; the tree was too big to walk)" % k
+        inner = []
     for k in inner:
         if stage2_lock_held(k, locks):
             ev.update(kit=k, result="lock-inside", terminal=stage2_terminal(k))

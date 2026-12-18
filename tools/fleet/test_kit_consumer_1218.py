@@ -294,11 +294,84 @@ def test_kits_below_are_found_to_the_depth_bound_only(tmp_path, monkeypatch):
     assert G.kits_at_or_below(str(top))[0] == [str(deep)]
 
 
-def test_too_many_dirs_below_the_target_fails_closed(tmp_path, monkeypatch):
+def test_a_cut_off_walk_tests_the_held_locks_directly_and_never_refuses_forever(tmp_path, monkeypatch):
+    """PR-REVIEW-276 R2: entries bigger than the cap were refused for ever.  Now the held stage-2 locks are mapped to paths through /proc/locks + /proc/<pid>/fd"""
     k, run = T.kit(tmp_path)
     monkeypatch.setattr(G, "KIT_CONSUMER_MAX_DIRS", 2)
+    assert G.kits_at_or_below(str(k.parent))[1] is True
+    assert G.refuse(str(k.parent)) is None                                     # no holder: deletable although the walk was cut off
+    p = holder(k)
+    try:
+        why = G.refuse(str(k.parent))
+        assert why and why.startswith("kit-consumer:") and "found through /proc/locks" in why, why
+        other = k.parent / "plain"
+        (other / "a" / "b").mkdir(parents=True)
+        assert G.refuse(str(other)) is None                                    # a held lock elsewhere does not hold an unrelated entry
+    finally:
+        p.kill(); p.wait()
+
+
+def test_a_cut_off_walk_with_unreadable_proc_locks_refuses_and_says_so(tmp_path, monkeypatch):
+    k, run = T.kit(tmp_path)
+    monkeypatch.setattr(G, "KIT_CONSUMER_MAX_DIRS", 2)
+    monkeypatch.setattr(G, "_proc_lock_rows", lambda path="/proc/locks": None)
+    alerts = []
+    monkeypatch.setattr(G, "guard_alert", lambda msg, *a, **kw: alerts.append(msg))
     why = G.refuse(str(k.parent))
-    assert why and "cannot tell" in why and "fail closed" in why, why
+    assert why and "too big to walk" in why and "fail closed" in why
+    assert alerts and "too big to walk" in alerts[0]
+
+
+def test_the_walk_time_budget_also_cuts_the_walk_off(tmp_path, monkeypatch):
+    k, run = T.kit(tmp_path)
+    big = k.parent / "many"
+    for i in range(1100):
+        (big / ("d%d" % i)).mkdir(parents=True)
+    monkeypatch.setattr(G, "KIT_CONSUMER_WALK_S", -1.0)
+    assert G.kits_at_or_below(str(big))[1] is True
+    monkeypatch.setattr(G, "KIT_CONSUMER_WALK_S", 60.0)
+    assert G.kits_at_or_below(str(big)) == ([], False)
+
+
+def test_the_shipped_cap_covers_the_biggest_entries_seen(tmp_path):
+    """the REAL constants, not monkeypatched ones: entries of 48,000 dirs were walked in 0.26 s; the first reached the old 50,000 cap"""
+    assert G.KIT_CONSUMER_MAX_DIRS >= 2000000 and G.KIT_CONSUMER_WALK_S >= 5.0
+    big = tmp_path / "srv" / "scratch2" / "claude" / "LANE" / "big"
+    big.mkdir(parents=True)
+    for i in range(300):
+        for j in range(200):
+            os.makedirs(big / ("a%d" % i) / ("b%d" % j))
+    assert G.kits_at_or_below(str(big))[1] is False
+
+
+def test_the_walk_never_follows_a_symlink(tmp_path):
+    k, run = T.kit(tmp_path)
+    top = k.parent.parent / "linky"
+    top.mkdir()
+    os.symlink(k, top / "to_kit")                                              # a kit reached only through a symlink
+    os.symlink(top, top / "loop")                                              # and a loop
+    assert G.kits_at_or_below(str(top)) == ([], False)
+
+
+def test_proc_locks_device_numbers_are_hex_and_inodes_decimal(tmp_path):
+    f = tmp_path / "locks"
+    f.write_text("1: FLOCK  ADVISORY  WRITE 4242 103:1c:25830599 0 EOF\n2: POSIX  ADVISORY  READ 7 08:01:99 0 EOF\n3: OFDLCK ADVISORY  WRITE -1 103:09:5 0 EOF\n")
+    rows = G._proc_lock_rows(str(f))
+    assert (4242, (0x103, 0x1c, 25830599)) in rows
+    assert (7, (8, 1, 99)) in rows
+    assert G._proc_locks(str(f)) >= {(0x103, 0x1c, 25830599), (8, 1, 99)}
+
+
+def test_the_kit_root_as_target_with_a_terminal_log_line_and_a_held_lock_is_still_held(tmp_path):
+    k, run = T.kit(tmp_path)
+    queue_log(k, "STAGE2-QUEUE t dp stage2_close exit 0")
+    p = holder(k)
+    try:
+        why = G.refuse(str(k))
+        assert why and "inside the target" in why, why
+        assert G.EVID["kit_consumer"]["terminal"] is True
+    finally:
+        p.kill(); p.wait()
 
 
 def test_a_file_target_has_no_kits_below(tmp_path):
@@ -408,3 +481,16 @@ def test_ot_delete_repeats_the_consumer_check_just_before_the_rm(tmp_path, monke
         for p in procs:
             p.kill(); p.wait()
     assert removed == [] and "kit-consumer:" in capsys.readouterr().out
+
+
+def test_a_cut_off_walk_ignores_locks_on_other_files(tmp_path, monkeypatch):
+    k, run = T.kit(tmp_path)
+    monkeypatch.setattr(G, "KIT_CONSUMER_MAX_DIRS", 2)
+    code = "import fcntl,os,sys,time\nfd=os.open(sys.argv[1],os.O_RDWR|os.O_CREAT)\nfcntl.flock(fd,fcntl.LOCK_EX)\nprint('held',flush=True)\ntime.sleep(60)"
+    p = subprocess.Popen([sys.executable, "-c", code, str(k / "some_other.lock")], stdout=subprocess.PIPE, cwd="/")
+    try:
+        assert p.stdout.readline().strip() == b"held"
+        assert G.held_stage2_kits() == []
+        assert G.refuse(str(k.parent)) is None
+    finally:
+        p.kill(); p.wait()
