@@ -40,3 +40,31 @@ def test_superseded_hold_leaves_every_routed_tier(tmp_path):
     got = dict(record="376936d6db4f" + "0" * 52, odb_sha256="d4527f497fd2" + "0" * 52, routed=True, signed_off=False)
     RT.drop_known_short(got, held, {})
     assert got["routed"] is False
+
+
+SCAN9 = dict(wire_layers={"M2": 10, "M8": 4, "M9": 10}, pin_layers=[])
+
+
+def _rec(k, res=None):
+    chk = {} if res is None else {"m9_reservation": res}
+    return dict(verdict="SIGNED", local_verdict="SIGNED", release_qualified=True, inputs=dict(kit=k), short_scan=SCAN9, reasons=[], checks=chk)
+
+
+def test_die_layer_grant_without_reservation_evidence_is_not_signed(tmp_path):       # GRANT-UNVERIFIED 12-18 (eng__t1: signed on an M9 grant, m9_reservation null)
+    k = kit(tmp_path, "export MAX_ROUTING_LAYER = M8\nexport OT_GRANTED_LAYERS = M9\n")
+    assert S.route_layer_check(k, SCAN9)["grant_used"] == ["M9"]
+    rec = S.route_layer_guard(_rec(k))                                            # reservation did not run
+    assert rec["verdict"] == "NOT SIGNED" and "GRANT-UNVERIFIED" in rec["reasons"][0] and rec["release_qualified"] is False
+    rec = S.route_layer_guard(_rec(k, dict(verdict="NA")))                        # NA is not evidence either
+    assert rec["verdict"] == "NOT SIGNED" and "GRANT-UNVERIFIED" in rec["reasons"][0]
+    rec = S.route_layer_guard(_rec(k, dict(verdict="FAIL")))
+    assert rec["verdict"] == "NOT SIGNED"
+
+
+def test_die_layer_grant_with_reservation_pass_stays_signed_and_low_grants_are_untouched(tmp_path):
+    k = kit(tmp_path, "export MAX_ROUTING_LAYER = M8\nexport OT_GRANTED_LAYERS = M9\n")
+    rec = S.route_layer_guard(_rec(k, dict(verdict="PASS")))
+    assert rec["verdict"] == "SIGNED" and rec["checks"]["route_layer"]["verdict"] == "PASS" and not rec["reasons"]
+    k2 = kit(tmp_path, "export MAX_ROUTING_LAYER = M5\nexport OT_GRANTED_LAYERS = M6\n")
+    assert "grant_used" not in S.route_layer_check(k2, SCAN)
+    assert S.route_layer_guard(dict(verdict="SIGNED", inputs=dict(kit=k2), short_scan=SCAN, reasons=[]))["verdict"] == "SIGNED"
