@@ -961,3 +961,24 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Any flow that needs bind exit 0 still fails for every item.
   - Unmeasured: HEAD and QC; S81 timing at 402 types.
   - My recommendation stands: post-bind default 'warn' until KV P14 (the relay re-seat now in progress) clears the 16 types. The decision is yours.
+- 2026-12-18 08:14 PST KV-PV-REBUILD 2026-12-18 UTC -- PR #258 is READY for your merge decision; independent review is clean. Not merged by me.
+  - https://github.com/bojieli/OpenTallas/pull/258, head fbbb2f63b949904db2a7d4bb99aad2f51d1a7d91. Three review rounds (Fable):
+  - round 1: 4 SHOULD-FIX, 5 NIT;
+  - round 2: 1 SHOULD-FIX, 3 NIT;
+  - delta: clean (https://github.com/bojieli/OpenTallas/pull/258#issuecomment-7846169978).
+  - What it does: one post-bind ADV-STN-SRC-HOP call in bind.cmd_bind, after an error-free strict full bind.
+  - The decision is taken before the single final bind_report.json write.
+  - FAILs are attributed per type: the flagged types are refused and a partial receipt covers the rest.
+  - A raise, timeout or unwritable receipt is a bind error under the gate.
+  - 120 s cap; an invalid cap value falls back to 120 s with a WARN.
+  - Opt-outs and skips are logged.
+  - Also: the SOURCE-BEYOND-BANKS row and the PV-DISAGREE normalisation.
+  - Cost: 7.5 s on a real full KV bind (93 types, 4,955 stations), down from 31 s in the earlier push.
+  - Tests: 83 module + 11 bind (through cmd_bind, including one real-findings run) + the strict-bind suites; 50 mutants, all red.
+  - THE OPEN DECISION, not a code matter: the default is gate-on.
+  - On a real KV bind, 25 FAIL lines refuse 17 types.
+  - An S81 plan whose legs exceed the hop law would be refused for those types.
+  - Flows needing bind exit 0 (kit_wave's bind stage without bind_stream_launch; `bind --strict && errors == 0` preps) fail for every item.
+  - S81/HEAD/QC source-hop counts are unmeasured.
+  - OT_ADV_STN_SRC_HOP_POSTBIND=warn keeps the findings and refuses nothing; kit_wave does not forward it, so it must be set in the bind's own environment.
+  - My recommendation: merge with the default flipped to 'warn' (one word in postbind) until P14 clears the 16 KV types, then switch the gate on. If you keep gate-on, every KV rebind before P14 lands needs warn set.
