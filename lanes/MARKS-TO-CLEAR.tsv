@@ -1210,6 +1210,7 @@ KV	kv3_pv	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate
 KV	kv3_pv_v1	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v12	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v12e	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan 8357b39a47656d5b; gate C3 run d4d0f9ec2aab; counted db already at the new width, OPS-LANE 12-13)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
+KV	kv3_pv_v1e	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v2	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v2e	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v2n	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
@@ -1243,6 +1244,7 @@ KV	kv3_hg_v1p2	parameters-default	PARAMETERS DEFAULT: PENDING pair image (KV-ARE
 KV	kv3_pv_v12e	parameters-default	PARAMETERS DEFAULT: PENDING pair image (KV-AREA census, COORD 12-08): the KV bind dropped every leaf parameter override since the die stretch; counted routed, never signed until rebuilt on the recompi	KV-PV	re-route	rebuild with the die-bound leaf parameters	routed
 KV	kv3_pc_v3	record-DRC-NOT-MEASURED	record DRC NOT MEASURED: PermissionError	KV-PC	check-only	the record's own drc_truth classifier did not run (infrastructure error): re-run it, then classify	routed
 KV	kv3_pv_v12e	record-DRC-NOT-MEASURED	record DRC NOT MEASURED: TimeoutExpired	KV-PV	check-only	the record's own drc_truth classifier did not run (infrastructure error): re-run it, then classify	routed
+KV	kv3_pv_v1e	record-DRC-NOT-MEASURED	record DRC NOT MEASURED: TimeoutExpired	KV-PV	check-only	the record's own drc_truth classifier did not run (infrastructure error): re-run it, then classify	routed
 KV	kv3_pve	record-DRC-NOT-MEASURED	record DRC NOT MEASURED: CalledProcessError	KV-PV	check-only	the record's own drc_truth classifier did not run (infrastructure error): re-run it, then classify	routed
 KV	kv3_pc__cl5a95b461__r882954158	record-DRC-rule FAIL	record DRC rule FAIL: 62 real DRC candidate(s) (class A 659, class B 0) of 899 markers (router 0)	KV-PC	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
 KV	kv3_pc_v1__cl23f6a148	record-DRC-rule FAIL	record DRC rule FAIL: 86 real DRC candidate(s) (class A 1014, class B 0) of 1341 markers (router 0)	KV-PC	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
@@ -1306,3 +1308,4 @@ KV	kv3_sys_c	slot-fit	OUTLINE-OWED: plan row owed: record 2160x1036.8 vs plan 43
 KV	kv3_hgi	slot-not-checked	NOT-CHECKED: not read	KV-DISPATCH	check-only	pin dump of the cited database or plan ports for the unit (DIE-FIT)	routed
 KV	kv3_hub_Ei	slot-not-checked	NOT-CHECKED: not read	KV-DISPATCH	check-only	pin dump of the cited database or plan ports for the unit (DIE-FIT)	routed
 KV	kv3_io_cor	slot-not-checked	NOT-CHECKED: not read	KV-DISPATCH	check-only	pin dump of the cited database or plan ports for the unit (DIE-FIT)	routed
+KV	kv3_pv_v3n	trim-spacing	post-route strap trim: 19 new M5 Metal Spacing marker(s) in a fresh check_drc (markers 3109 -> 3109; measured by KV-PV-STRAP drt::check_drc before/after (pg_strap_trim drc.tcl, openroad/orfs:asap7lock	KV-PV	re-route	KV post-route strap trim moved strap starts: fresh check_drc shows new M5 Metal Spacing markers the router's count does not see; the halo rebuild replaces the record	routed
