@@ -1,0 +1,5 @@
+# COUNT-AUDIT R82 K9 (12-18): NOT-CONGESTED / fix:none on three real overflow stops
+Cause: GAP-AUDIT/host_probe.sh line 27 copies rule/overflow/cong_class/fix out of the kit NEXT_ITERATION.json; gap_audit.py line 319 prints it. svc_hi rs__t3 (overflow 21998), rs__t6 (46257), svc_lo rs__t4 (33032) carry a stale kit-copy classifier verdict (clock-only Total 0/0/0 bug, see autopilot.py:4756 STALE-CLASSIFIER and reclass_next_iteration.py). Main cong_classify already refuses it (NOT-CONGESTED only below CONG_LOW_TOTAL=1000, UNMEASURED guards), so the false zero lives only in the GAP-AUDIT quote.
+Change (owner: GAP-AUDIT writer, lanes/GAP-AUDIT/gap_audit.py; hub-local, not in the repo, I do not write it): before line 319 apply
+  nit = re.sub(r"cong_class:NOT-CONGESTED\s+fix:none", "cong_class:UNMEASURED(stale kit classifier said NOT-CONGESTED at overflow %s; ignored) fix:measure" % m.group(1), nit)   when re.search(r"overflow:(\d+)", nit) gives N >= 1000
+Checked on the three live strings and a low-overflow string (unchanged): only N >= 1000 is rewritten.

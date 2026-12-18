@@ -1,0 +1,33 @@
+# PR-REVIEW-294-1218 (independent, read-only)
+
+Head verified with gh: #294 = 8b47a29c69eec8d44f7b12f5c7d96165756f0126 (OPEN, base main c6dd9447; files auto_export.py and test_auto_export_regate_supersede_1218.py). One fresh per-task dir (deleted at the end); path-limited git archive; the live INDEX was only COPIED (`cp` of the rtx INDEX.tsv, 2651 lines) and the incident files read over ssh from epyc13 (`cat`/`tar` of so/signoff.json, so2/signoff.json, base/drc_truth*.json, route_binding*, and the 189 MB 6_final.odb for hashing); nothing written to the live INDEX, spool or ledger; no process killed.
+
+## VERDICT: APPROVE (with three notes for the operator)
+
+Tests: the new file 13 passed; the whole `test_auto_export*.py` family 200 passed.
+
+### 1. REAL INCIDENT REPLAY (qfd_dv_s5_ctl_repair4_leaf, die qwen_compute, db 4a7cfd4f3e83...)
+- INDEX copy line 2651: `qwen_compute  qfd_dv_s5_ctl_repair4_leaf  c  84b5b09f0593...  4a7cfd4f3e83...  ... TIER-ROUTED[router DRC 0, NOT signed off, DRC-NOT-RUN] SIGNED TT 55.41 FF -70.8 ...`; it is the ONLY row of that database (grep finds one).
+- I ran the real remote `unit()` (the PROBE script, host name pinned to epyc13's `mighty-parakeet`, record copy tree with the relocated base/) on both records. SIGNED record 9fe3e4f8eb20 (so2/signoff.json, sha256 prefix verified): verdict SIGNED, profile minimal, no err, tier unset (so not ROUTED), `bound_dbs` = [4a7cfd4f3e83..., 4a7cfd4f3e83...] (record `inputs.odb_sha256` and `checks.short_scan.odb_sha256`; the top-level `odb_sha256` is absent, which the guard tolerates), and `drc_truth` = [{odb_sha256 4a7cfd4f3e83..., real_candidates 0}] read from `base/drc_truth.4a7cfd4f3e83eca5.json` (written 17:57, between the two sign-offs; the record itself has no `checks.drc_truth`: the gate takes it from the directory). The copied ODB hashes to exactly 4a7cfd4f3e83eca5...9721e09e.
+- `regate_supersedes(...)` on the live INDEX copy: **ACCEPT, supersedes 84b5b09f0593**. So (d) is satisfied by this record (the author had not checked); (b) passes on directory evidence, (c) holds.
+- Resulting unit and row: unit directory `qfd_dv_s5_ctl_repair4_leaf__ax_4a7cfd4f3e__r9fe3e4f8eb` on die qwen_compute, element `qfd_dv_s5_ctl_repair4_leaf`, ledger key `epyc13:<odb path>#record=9fe3e4f8eb208319...`, src `... R-MINIMAL SIGNED TT 55.41 FF -70.8 ... SUPERSEDES the TIER-ROUTED row of the same ODB and die (record 84b5b09f0593; its unit and row are kept, REGATE-SUPERSEDE 12-18: export gate passes now)`. The ROUTED row and unit stay (append-only).
+
+### 2. Refusals, each violated against the same live-INDEX replay
+no flag -> `no regate_supersede`; the ROUTED row's own record 84b5b09f0593 -> `a row of this database and record already exists`; **DRC-NOT-RUN class**: record/directory without `drc_truth` -> `the export gate does not pass: DRC-NOT-RUN` (refused; the accepted case is exactly "evidence now present and real 0"); **a real DRC fail** (`real_candidates 2`) -> refused `DRC-FAIL real 2`; drc_truth of another database -> DRC-NOT-RUN; **forged / stale record bound to another database**, one extra foreign bound sha, and no bound sha at all -> `not bound to this database sha`; hashed db != INDEX db and wrong die (s81) -> `no TIER-ROUTED INDEX row of this database under die ...`. Idempotent: a second run is refused by `already exists` and by the ledger-unit check.
+
+### 3. Tally (stage1_tally.pick_record, run on synthetic rows from this tree)
+Both rows share (die, element), so `tally` groups them in one unit (no double count). `pick_record` sorts by evidence flags, then newest `generated`, then record id: the SIGNED record (generated 18:04) beats the ROUTED one (17:51) in all three evidence combinations I tried; ties go to the newer. **Only a unit listed in `RECORD-PICK-LEGACY.tsv` uses the lowest-id order** (then 84b5b09f0593, the ROUTED row, wins when both rows have full evidence); this unit is not in that list (checked the 104-line live file on intel2). Between the rows (the ROUTED row exists, the new one not yet appended) nothing changes: the unit counts as before, the new row only adds; a count never goes down. When the new row lands the unit moves ROUTED -> SIGNED: +1 SIGNED for qwen_compute, which is a counted change, so the drain that exports it should carry a COUNT-CHANGES row (the PR itself changes no count; the export does).
+
+### 4. The drain's other dedup (judged by database)
+Plain enqueue is unchanged: the new `elif`/`rg` branches fire only under `hint.regate_supersede`; `regate_supersedes` returns `no regate_supersede` otherwise, and my mutant that runs the guard WITHOUT the flag condition turns the wider `test_auto_export*.py` suite red (the new file alone does not pin it: the end-to-end tests there all carry the flag, so the "plain candidate still deduped by database" property rests on the older suites; one test with a plain candidate would pin it locally). `spool_triage` follows its own ledger unit only when flagged.
+
+### 5. The surviving mutant
+I could not identify the author's "dropped return in export_one"; my equivalent, dropping the `return` after the regate refusal, is RED (the refused unit would be exported), and the other `return`s of the new block sit in a function returning only in refusals, so I cannot call the author's survivor equivalent without seeing it. Ask for its diff.
+
+### Mutants (mine, 18 + 1 wider)
+RED 16 of 18 on the new file alone: (a) same-die filter, routed-row requirement, existing-record check, signed-tier check; (b) gate; (c) bound check removed, `any`->`all`, empty bound allowed; (d) verdict, tier ROUTED, profile; flag check; ledger duplicate; drain refusal without `return`; drain key not switched to the new unit; src label. INERT 1 in the new file (drain applies the guard without the flag), RED in the wider suite. 2 SKIP (the plan-die and sha-format checks occur twice in the file; their tests exist, not mutated).
+
+### Notes for the operator
+1. The pending spool entry on epyc13 was enqueued without the flag: a plain drain drops it as "already exported" by database; re-enqueue with `auto_export.py enqueue <so2/signoff.json> --die qwen_compute --regate-supersede` (die must be a plan die).
+2. Guard (a) accepts ANY `TIER-ROUTED` row of the database, not only one labelled DRC-NOT-RUN: acceptable because the new row needs a SIGNED non-ROUTED record, a bound database and a passing gate, but say so in the PR text.
+3. The DRC evidence is directory-level (`base/drc_truth*.json`), so the gate answers for whichever record sits beside it; the database-sha binding in the file and the record's own bound shas are what tie it to the bytes.
