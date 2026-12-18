@@ -122,3 +122,60 @@ def test_map_external_rows_are_pinned_and_do_not_shadow_existing_rows():
         assert not (here / k).exists(), k
     for k in ("dsdv_bksel_c.lef", "dsdv_bksel_q.lef", "dsdv_gunit_l1f_bf.lef", "dsfd_coll_lane_e_safe8_ntf.lef", "dsfd_coll_lane_w_safe8_ntf.lef"):
         assert not rows[k].get("external"), k      # COORD 12-18: the plain-view exact view must not replace these corrected views
+
+
+def test_external_row_with_non_hex_sha_is_refused(tmp_path, monkeypatch):
+    store, sha, p = setup_external(tmp_path, monkeypatch)
+    for bad in ("../x", "A" * 64, sha[:-1], "a" * 63 + "/"):
+        m = json.loads((L.DIR / "map.json").read_text()); m["m.lef"]["sha256"] = bad
+        (L.DIR / "map.json").write_text(json.dumps(m)); monkeypatch.setattr(L, "_map", None)
+        with pytest.raises(ValueError, match="lowercase hex"):
+            L.select(str(p), Path)
+
+
+def test_external_view_truncated_file_stops(tmp_path, monkeypatch):
+    store, sha, p = setup_external(tmp_path, monkeypatch)
+    (store / (sha + ".lef")).write_text("NEW\n"[:2])          # a half-copied store file (right name, short bytes)
+    with pytest.raises(ValueError, match="pinned sha256"):
+        L.select(str(p), Path)
+    (store / (sha + ".lef")).write_text("")                   # and an empty one
+    with pytest.raises(ValueError, match="pinned sha256"):
+        L.select(str(p), Path)
+
+
+def test_strict_turns_absent_view_into_a_stop(tmp_path, monkeypatch):
+    store, sha, p = setup_external(tmp_path, monkeypatch)
+    monkeypatch.setenv("OT_LEF_STRICT", "1")
+    with pytest.raises(ValueError, match="OT_LEF_STRICT"):
+        L.select(str(p), Path)
+    monkeypatch.setenv("OT_LEF_STRICT", "0")                  # explicit 0 = default behaviour (loud fallback)
+    assert L.select(str(p), Path, log=lambda *_: None) == str(p)
+
+
+def test_fallback_is_receipted_even_if_a_later_step_rewrote_the_staged_path(tmp_path, monkeypatch):
+    store, sha, p = setup_external(tmp_path, monkeypatch)
+    L.select(str(p), Path, log=lambda *_: None)
+    kd = tmp_path / "kit"; kd.mkdir()
+    staged = kd / "macros" / "m.lef"                          # the staged copy has another directory but the same file name
+    L.write_receipt(kd, [("i", "m", str(staged), None, 0, 0, "R0")])
+    assert json.loads((kd / "lef_override.json").read_text())["fallbacks"][0]["sha256"] == sha
+
+
+def test_pg_precheck_does_not_judge_the_old_view_when_the_override_stops(tmp_path, monkeypatch):
+    import types as T
+    import pg_precheck as PP
+    import schema as S
+    import lef_override as LO
+    gp = T.SimpleNamespace(type_macros=lambda P, tn: [("u_m", "m", "a/m.lef", None, 0.0, 0.0, "R0")],
+                           phy_pg_domains=lambda P, tn: [], core_pg_tile_pdn=lambda t: (None, (0.0, 0.0)), pg_top_stripes=lambda p: {})
+    monkeypatch.setattr(PP, "_gp", lambda: gp)
+    monkeypatch.setattr(S, "Plan", lambda raw, path: T.SimpleNamespace(types={"t": {}}))
+    plan = tmp_path / "plan.json"; plan.write_text("{}")
+
+    def boom(lef, resolve, log=print):
+        log("OT_LEF_OVERRIDE ADVISORY x")
+        raise ValueError("stored view does not match")
+    monkeypatch.setattr(LO, "select", boom)
+    rec = PP.judge_plan(plan, root=tmp_path)["t"]
+    m = rec["macros"][0]
+    assert m["verdict"] == "UNJUDGED" and any("lef_override stopped" in w for w in m["why"]) and any("ADVISORY" in w for w in m["why"])

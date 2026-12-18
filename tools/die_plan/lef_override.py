@@ -7,6 +7,7 @@ match its md5 stops the gen.  A kit that took a correction carries lef_override.
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 
 DIR = Path(__file__).resolve().with_name("lef_overrides")
@@ -20,6 +21,20 @@ APPLIED = {}
 FALLBACK = {}
 
 
+def _hex(row, key, n, name):
+    v = row.get(key)
+    if not isinstance(v, str) or not re.fullmatch(r"[0-9a-f]{%d}" % n, v):
+        raise ValueError(f"LEF override {name}: {key} is not {n} lowercase hex digits ({str(v)[:40]!r}); a store path is built from it")
+    return v
+
+
+def strict():
+    """OT_LEF_STRICT=1: an external view absent on this host stops the gen instead of keeping the plan view (default off)"""
+    return os.environ.get("OT_LEF_STRICT", "") not in ("", "0")
+
+
+# The store is populated by write <sha>.lef.partial, sha-check, rename, then chmod a-w (read-only); a use re-hashes the file against
+# the pinned sha256 + md5 every time the kit takes it, so a truncated or edited file stops the gen at staging.
 def store_dir():
     return Path(os.environ.get("OT_LEF_VIEW_STORE") or STORE_DEFAULT)
 
@@ -53,7 +68,10 @@ def select(lef, resolve, log=print):
     if (plan.parent / "landing_evidence").exists():
         raise ValueError(f"LEF override {name}: the view carries hard landing evidence, which proves the signed LEF by hash")
     if row.get("external"):
-        f = store_dir() / (row["sha256"] + ".lef")
+        f = store_dir() / (_hex(row, "sha256", 64, name) + ".lef")
+        _hex(row, "md5", 32, name); _hex(row, "base_sha256", 64, name)
+        if not f.is_file() and strict():
+            raise ValueError(f"LEF override {name}: OT_LEF_STRICT=1 and the corrected view {f} is absent on this host")
         if not f.is_file():
             FALLBACK[str(lef)] = dict(lef=name, plan_lef=str(lef), base_sha256=row["base_sha256"], sha256=row["sha256"],
                                       store=str(store_dir()), action="NOT APPLIED: corrected view absent on this host, plan view kept")
@@ -75,7 +93,8 @@ def select(lef, resolve, log=print):
 def write_receipt(kd, macros):
     """kd/lef_override.json for the corrected LEFs this kit staged; nothing written when none (byte-identical kits)"""
     used = {str(m[2]) for m in macros} & set(APPLIED)
-    fell = {str(m[2]) for m in macros} & set(FALLBACK)
+    names = {Path(str(m[2])).name for m in macros}      # by plan LEF name too: a later step that rewrote the staged path must not hide a fallback
+    fell = {u for u in FALLBACK if u in {str(m[2]) for m in macros} or Path(u).name in names}
     if used or fell:
         out = dict(schema="opentallas.lef_override.v1", rows=[APPLIED[u] for u in sorted(used)])
         if fell:
