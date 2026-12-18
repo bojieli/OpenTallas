@@ -15,8 +15,11 @@ ROOT = Path(__file__).resolve().parents[2]
 @pytest.mark.parametrize("side", ["e", "w"])
 def test_corrected_lane_core_lef_has_clock_access_and_matches_the_map(side):
     name = f"dsfd_coll_lane_{side}_safe8_ntf.lef"
-    new = LO.DIR / name
     row = json.loads((LO.DIR / "map.json").read_text())[name]
+    assert row["external"]                              # re-formed on the corrected LEF 12-18: the view is in the store, not in git
+    new = LO.store_dir() / row["sha256"] / name
+    if not new.is_file():
+        pytest.skip("store view not on this host")
     assert hashlib.sha256(new.read_bytes()).hexdigest() == row["sha256"] and hashlib.md5(new.read_bytes()).hexdigest() == row["md5"]
     rep = AD.access_report(new.read_text().splitlines(), "M7")
     bad = [p for p, e in rep["pins"].items() if not e["ok"]]

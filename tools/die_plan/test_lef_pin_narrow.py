@@ -70,8 +70,14 @@ def test_reproduces_bksel_override_row(name, base_rel):
     row = json.loads((HERE / "lef_overrides" / "map.json").read_text())[name]
     assert hashlib.sha256(base.read_bytes()).hexdigest() == row["base_sha256"]
     new, ch = N.narrow_text(base.read_text())
-    # DSDV-PG 12-06: the override row also carries the detailed M6 OBS of the signed routed ODB (abstract_detail splice), so the
-    # narrowing is reproduced on everything before the OBS section (SIZE, every PIN) instead of on the whole file hash
-    cur = (HERE / "lef_overrides" / name).read_text()
-    assert hashlib.sha256(cur.encode()).hexdigest() == row["sha256"]
-    assert len(ch) == 1 and new[:new.index("\n  OBS\n")] == cur[:cur.index("\n  OBS\n")]
+    # 12-18: the row is the exact view re-formed on the corrected LEF (store, not git); it still carries the narrowing, reproduced here on the
+    # PIN section (every PIN line up to the first OBS, except the pin stubs the exact export adds as extra RECTs)
+    import lef_override as LO
+    cur_f = LO.store_dir() / row["sha256"] / name
+    if not cur_f.is_file():
+        pytest.skip("store view not on this host")
+    cur = cur_f.read_text()
+    assert hashlib.sha256(cur.encode()).hexdigest() == row["sha256"] and len(ch) == 1
+    narrowed = [ln for ln, o in zip(new.splitlines(), base.read_text().splitlines()) if ln != o]
+    assert len(narrowed) == 1 and narrowed[0] in cur.splitlines()           # the narrowed ck[0] PORT rect is in the re-formed view
+    assert base.read_text().splitlines()[[i for i, (a, b) in enumerate(zip(new.splitlines(), base.read_text().splitlines())) if a != b][0]] not in cur.splitlines()

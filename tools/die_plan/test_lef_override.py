@@ -124,8 +124,20 @@ def test_map_external_rows_are_pinned_and_do_not_shadow_existing_rows():
     for k, v in ext.items():
         assert len(v["sha256"]) == 64 and len(v["md5"]) == 32 and len(v["base_sha256"]) == 64 and v["sha256"] != v["base_sha256"], k
         assert not (here / k).exists(), k
-    for k in FIVE_OVERRIDDEN:
-        assert not rows[k].get("external"), k      # COORD 12-18: kept on their corrected-LEF rows until re-formed views are probed (follow-up PR)
+    # the 5 types that had a corrected-LEF row: bound to a view re-formed ON that corrected LEF (ovr/), gated by the unchanged PLAN view sha.
+    # bksel_c / bksel_q / gunit_l1f_bf differ from the plain-view exact view (they keep the clock-pin narrowing / earlier exact M6); the two
+    # coll lanes are byte-identical to the plain-view exact view because abstract_exact replaces M5+M6 OBS wholesale from the signed metal, so
+    # the old override's carved ck[0] window adds nothing the exact view does not already contain (window checked open, 12-18)
+    ovr = {"dsdv_bksel_c.lef": ("30d472575082edf3", "339aaf8bb813fe96", "04efe2d18196c3d3"),
+           "dsdv_bksel_q.lef": ("11447d06bb79742f", "49a6d702c2fba218", "e3f4503739177761"),
+           "dsdv_gunit_l1f_bf.lef": ("34e6eb6763947142", "43ee63558d151bb4", "8260a80b19a0a91c"),
+           "dsfd_coll_lane_e_safe8_ntf.lef": ("7dd372f620449413", "efed0859240cc1e3", "efed0859240cc1e3"),
+           "dsfd_coll_lane_w_safe8_ntf.lef": ("5774eb26b80a8a59", "bd711bad210bbc92", "bd711bad210bbc92")}
+    assert set(ovr) == set(FIVE_OVERRIDDEN)
+    for k, (base, new, plain) in ovr.items():
+        assert rows[k]["external"] and rows[k]["base_sha256"].startswith(base) and rows[k]["sha256"].startswith(new), k
+        assert (new == plain) == (k.startswith("dsfd_coll")), k
+        assert not (here / (k[:-4] + ".splice.json")).exists(), k       # the old corrected LEFs and receipts are gone (git history keeps them)
 
 
 def test_external_row_with_non_hex_sha_is_refused(tmp_path, monkeypatch):
