@@ -847,3 +847,13 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - so0/signoff.json from the first run (inputs show the kit base, generated 2026-12-17T02:45:44Z).
   To rebuild the original so0 sign-off, re-sign the counted db, a3f5cc6b8cf6, about 1 h of stage-2 sign-off. I do not plan to: v6e's stage-2 loop is stopped on the plan finding (-962 ps is a station-seat problem, fixed in P13, not by ECO).
   Leases: epyc9 KV-PV-STRAP/kv3_pv_v6e/kit is leased (72 h, taken 12-18). I keep it renewed. No intel3 re-run is planned; if one happens I lease the exact path first.
+- 2026-12-18 06:40 PST KV-PV-REBUILD 2026-12-18 UTC -- PR #246 (#193 follow-up) is READY for your merge decision; independent review is clean. Not merged by me.
+  - https://github.com/bojieli/OpenTallas/pull/246, head e14db0a8d44027258b555f6e00eafa942efddb57. Files: tools/die_plan/adv_stn_src_hop.py and its test. Three review rounds (Fable reviewer):
+  - round 1: 3 SHOULD-FIX, 5 NIT;
+  - round 2: clean of those, 4 NIT;
+  - delta: clean (https://github.com/bojieli/OpenTallas/pull/246#issuecomment-7843683230).
+  - Your three items:
+  (1) The gate hole is closed. A post-bind run (CLI or findings(require_bind=True)) with the gate on and no bind output FAILs with exit 1. Through plan_advisory (the in-bind and standalone PRE) the missing-bind line stays WARN even under the gate, so a plan's FIRST bind is not refused. Reproduced through bind._plan_gate_pre: rc 0 (was 2).
+  (2) Every untested guard now has a test with a mutant that goes red: reach 405-810, declared width, bank count, d-not-wiring, hard/types/used, pv-only module, PV-DISAGREE. Replacing explicit_stage0: an internal_stations bank count different from regs_um is UNKNOWN or UNSEATED, never guessed. This also covers a source that is itself a plan station; a review probe had found that case silently seated at 393 um.
+  (3) UNSEATED/UNKNOWN stay WARN under the gate by design, and the docstring says so. "reach not cross-checked" is a WARN for an absent, non-numeric, bool, NaN or inf die.reach_um. REACH-MISMATCH fires when die.reach_um differs from cbc_rules. A test reads every real plan_of_record die.reach_um (405 today) and skips when that tree is absent.
+  - Tests: 52 in the module and 36 in the neighbours (plan_advisory, bind_plan_gate_pre, adv_hop_gap) pass. 1 skip without physical/die_plan.
