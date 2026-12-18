@@ -32,8 +32,8 @@
   "max": 368
  },
  "EXPORT-HOLD.tsv": {
-  "last": 15,
-  "max": 15
+  "last": 24,
+  "max": 24
  },
  "LEC-UNIT.tsv": {
   "last": 42,
@@ -52,8 +52,8 @@
   "max": 37
  },
  "RECORD-PICK-LEGACY.tsv": {
-  "last": 104,
-  "max": 104
+  "last": 105,
+  "max": 105
  },
  "SIGNED-EXCLUDE.tsv": {
   "last": 36,
@@ -88,7 +88,7 @@
   "max": 48
  },
  "evidence/SIGNED-DRC-SWEEP2/results.tsv": {
-  "last": 461,
-  "max": 461
+  "last": 462,
+  "max": 462
  }
 }
