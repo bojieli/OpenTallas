@@ -11870,9 +11870,10 @@ if [ -n "$GRTM" ]; then  # GRTM
   printf '{"mode": "%s", "image": "%s", "image_id": "%s", "goal": "%s"}\n' "$GRTM" "$GIMAGE" "$GID" "$GOAL" > "$K/grt_transition.json"  # GRTM
   echo "GRTM mode $GRTM image $GIMAGE $GID"  # GRTM
 fi  # GRTM
-# GRT-ABORT-PASS 12-18 (COORD): OT_GRT_ABORT set and non-empty in the launching env (e.g. OT_GRT_ABORT=0 = fail-fast off)  # GRTA
-# reaches grt183_make.sh / failfast_rules.py in the container.  Unset or empty: GRTA is empty and the docker argv is unchanged.  # GRTA
-GRTA=(); if [ -n "${OT_GRT_ABORT:-}" ]; then GRTA=(-e OT_GRT_ABORT="$OT_GRT_ABORT"); fi  # GRTA
+# GRT-ABORT-PASS 12-18 (COORD): each GRT knob in tools/fleet/grt_env_pass.py GRT_PASS_ENV set non-empty in the launching env  # KWRS
+# (e.g. OT_GRT_ABORT=0) goes into the container as -e NAME=value; unset or empty adds nothing (docker argv unchanged); a value  # KWRS
+# outside [A-Za-z0-9._-] stops here.  KWRS-tagged line + KWRS_GRTA token: the runner fingerprint is unchanged.  # KWRS
+KWRS_GRTA=; for v in OT_GRT_ABORT OT_GRT_ABORT_ITER OT_GRT_ABORT_ITER_OVF OT_GRT_ABORT_FINAL_OVF OT_GRT_ABORT_FALL_SPAN OT_GRT_ABORT_FALL_PCT OT_GRT_ABORT_LAST_WAIT OT_GRT_RESID_BINS OT_GRT_RESID_SINGLE; do if [ -n "${!v:-}" ]; then case "${!v}" in *[!A-Za-z0-9._-]*) echo "FAIL_PREFLOOR GRT knob $v='${!v}' (values are [A-Za-z0-9._-])" | tee -a "$K/FAIL_PREFLOOR"; exit 10;; esac; KWRS_GRTA+="-e $v=${!v} "; fi; done  # KWRS
 # TOOL-ORPATCH 11-28: K/orfs_image (gen env OT_KIT_ORFS_IMAGE) or host env OT_KIT_ORFS_IMAGE selects the patched OpenROAD image  # ORPATCH
 # (tools/openroad_patches: asap7lock + grt transition-mode v3 + opt-in patches) for the ORFS main run ONLY; LEC and sign-off keep  # ORPATCH
 # $IMAGE.  It replaces the GRTM image too (ot1 carries the v3 transition patch; FAIL_GRT_MODE still checks GRT-9103).  # ORPATCH
@@ -12277,7 +12278,7 @@ if [ -n "$S1" ] && [ "${OT_S1_FAST:-1}" != 0 ] && [ -f "$S1F" ]; then python3 -I
 # synth-stage resume input: editing it discards the placement checkpoint).  It is read after make's own config.mk export,
 # which is why plain OT_ROUTECUT cannot do this.  Unset here stays unset in the container, so the default path is unchanged.
 docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="${MEM}g" -v "$K":/work "${CHILD_RO[@]}" -e OT_FLOW_TAG="$FT" \
-  -e HUID=$(id -u) -e HGID=$(id -g) -e OT_S1="$S1" -e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}" -e OT_GRT_RESID_MAX="${OT_GRT_RESID_MAX:-${S1:+999}}" -e OT_ROUTECUT_FORCE="${OT_ROUTECUT_FORCE:-}" "${LEC_MATCH_DOCKER[@]}" "${GRTD[@]}" "${GRTA[@]}" -e OT_KIT_IR=${OT_KIT_IR:-defer} -e OT_LEC_HINTS_PRESEED="${OT_LEC_HINTS_PRESEED:-0}" -e OT_LEC_EARLY_COMPARE="${OT_LEC_EARLY_COMPARE:-0}" -e OT_LEC_SUPERSET_VEC="${OT_LEC_SUPERSET_VEC:-$LEC_SUPERSET_DEFAULT}" -w /OpenROAD-flow-scripts/flow "$GIMAGE" bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; \
+  -e HUID=$(id -u) -e HGID=$(id -g) -e OT_S1="$S1" -e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}" -e OT_GRT_RESID_MAX="${OT_GRT_RESID_MAX:-${S1:+999}}" -e OT_ROUTECUT_FORCE="${OT_ROUTECUT_FORCE:-}" "${LEC_MATCH_DOCKER[@]}" "${GRTD[@]}" ${KWRS_GRTA}-e OT_KIT_IR=${OT_KIT_IR:-defer} -e OT_LEC_HINTS_PRESEED="${OT_LEC_HINTS_PRESEED:-0}" -e OT_LEC_EARLY_COMPARE="${OT_LEC_EARLY_COMPARE:-0}" -e OT_LEC_SUPERSET_VEC="${OT_LEC_SUPERSET_VEC:-$LEC_SUPERSET_DEFAULT}" -w /OpenROAD-flow-scripts/flow "$GIMAGE" bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; \
   M='make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base NUM_CORES=$CPUS'; ${KWRS_PT}${KWRS_F}${KWRS_M}${KWRS_G}rc=0; if [ -f /work/orfs_hold_mm.py ] && grep -q 'def patch_intermediate_power' /work/orfs_hold_mm.py; then python3 -I /work/orfs_hold_mm.py /OpenROAD-flow-scripts/flow/scripts --metrics-only > /work/orfs_metrics.log 2>&1 || { cat /work/orfs_metrics.log; echo 'INTERMEDIATE_POWER optimization unavailable: full power reporting retained'; }; fi; \
   python3 -I /work/native_bb.py /OpenROAD-flow-scripts/flow/scripts/synth_preamble.tcl --physical-synth /OpenROAD-flow-scripts/flow/scripts/synth.tcl || exit 9; \
   [ ! -f /work/abc_kit.script ] || cp /work/abc_kit.script /OpenROAD-flow-scripts/flow/scripts/abc_speed.script || exit 9; \
