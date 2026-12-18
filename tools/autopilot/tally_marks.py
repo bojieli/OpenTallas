@@ -440,7 +440,7 @@ TRIM_AT = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", 
 def _trim_at_ok(at, limit, calendar):
     """measured_at: exactly YYYY-MM-DDTHH:MM:SSZ, a real calendar time, not later than `limit` (epoch seconds)"""
     import time as _time
-    if not TRIM_AT.fullmatch(at):
+    if not TRIM_AT.fullmatch(at) or at[17:19] == "61":              # strptime accepts :61; a leap second is :60 at most
         return False
     try:
         t = calendar.timegm(_time.strptime(at, "%Y-%m-%dT%H:%M:%SZ"))
@@ -461,6 +461,10 @@ def trim_spacing_read(lanes, now=None):
     row, a zero row above all, would otherwise outrank every later real measurement forever): such rows are malformed.  MIXED rows of one sha: once a
     sha has a row WITH measured_at, a later row of that sha WITHOUT one is malformed (it cannot be ordered against the stamped row; refused, logged); a stamped
     row after unstamped ones is accepted and from then on the sha is ordered by time.
+    WRITER RULES: measured_at is OPTIONAL; the single writer (KV-PV-STRAP, appending on the hub) should keep FILE ORDER only and leave the column out.  If it is
+    written, the writing host must be NTP-synced.  RETROACTIVITY: a row stamped more than 5 minutes ahead of the PUBLISH clock (a fast host)
+    is refused as malformed until the clock passes it; from then on it is valid and outranks every row of that sha with an
+    earlier time, including rows appended after it: the same file gives a different answer on a later publish.  Seconds :60 are allowed (leap second), :61 is not.
     A row is well formed with a 64-hex lower-case sha, ASCII-digit integers in markers_before, markers_after and new_m5_spacing (no sign, space, underscore,
     decimal point or non-ASCII digit: those would raise ValueError in int() and abort the publish), a non-blank measured_by and, if present, a UTC
     measured_at; anything else is malformed: logged (count and first 3), never a mark.  new_m5_spacing > 0 marks.  new_m5_spacing == 0 is a valid
