@@ -1352,3 +1352,4 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   | P14 trimmed -> intel2 | manifest be96159c both ends |
   | tree -> intel2 | verified, 200 files |
   - The two misdirected "local" copies (epyc7) were reported as failed, not done.
+- 2026-12-18 13:23 PST KV-PV-REBUILD 2026-12-18 21:2x UTC -- v3 M11 global-route VERDICT (c5_v3_o11c, epyc7, P9o11 plan, router 'Max routing layer: M11'): ITER_OVERFLOW stop at iteration 9/10: real 2D overflow 2,158,137 (H 971k / V 1,187k, 242k edges over; iteration 8: 2,128,451). The NEXT_ITERATION value 178,097 'DIE-WIDE' is again the capped report sum (report_capped true), not the overflow. vs M9 3.0-3.6 M: M11 cut it ~30-40%, nowhere near the gate. Confirms the capacity diagnosis; the P17 south-face bus split (two hard landings) is building.
