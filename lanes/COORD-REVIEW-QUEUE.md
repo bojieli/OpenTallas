@@ -77597,3 +77597,94 @@ Nothing is running in t45pk. Kept as evidence: armK4 (failed placement db) and a
 - The 527 MB overlay rt S81-LEAF-OVF/rt/52bb8032af0e on epyc7 is unused.
 - OPS-LANE 05:58 PST trend: epyc10 scratch2 83820 MB (floor 50 GB), epyc14 scratch2 81674 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-18 05:58 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-17T18:09:03-08:00; HEAD: to-run 27, done 29, real 0 13, real>0 11 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 5; QC: to-run 164, done 170, real 0 45, real>0 101 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555', 'sle_su_l1__cl5ea486db', 'slw_su_l0__cl1e5219ea', 'slw_su_l1__clcc9d0155', 'slw_hc1__cl68f9248e__cle683a076', 'slw_su_l1__cla2a78701', 'sle_su_l1__clc6d66f5b', 'sle_stm_v2__cl55be2264', 'sle_ctl__cla4f6f12f', 'sle_fw_v2__cl6740750e', 'slw_fw_v1__clf51c11d8__cl592e3d37', 'slw_su_c__cl92142dac', 'slw_su_c__cl19bb38ef', 'sle_fw_v2__cl69f5e854'], failed 24
+# PR #193 independent re-review R2 (2026-12-18)  ADV-STN-SRC-HOP
+State: ALREADY MERGED. Merge commit b5a9a352 (head f3fea65e, base main). COORD approved f3fea65e on 12-17 01:17 (posts/KV-PV-REBUILD.md:648). I reviewed the merged tree.
+Ran: path-limited git archive of tools/die_plan/*.py, the stn_src_hop fixtures, physical/common_flow and tools/autopilot (the conftest cone), about 55 MB, synthetic fixtures only. Deleted afterwards.
+Tests: test_adv_stn_src_hop.py 36 passed (plain pytest; python -I not usable here as pytest is a user-site install). 32 mutants defined on adv_stn_src_hop.py, 31 applied (1 pattern did not match).
+Not run: whole die_plan suite, real kits, live bind, install-layout dry run (read only).
+## VERDICT: APPROVE (merged state acceptable; the advisory contract holds). Follow-up PR recommended for the test gaps and the gate hole below.
+## Claims vs evidence
+- Root cause, per-source split, per-bit worst hop, UNSEATED = unknown not clean, plan-seat-wins plus SEAT-DISAGREE, ZERO/UNDER-STAGED via hop law: code matches the PR body. 19 mutants red (worst->min, partly-seated OK, unresolved row, prev skip, dedup, gate prefix, gate not-checked, measured seat, disagree, credited, unstaged, bit_sites, MSB order, source-bit offset, gate truncation, bad seats file, missing rtl, UNKNOWN-ROW, plus one more).
+- The wire_pipe.hop_need fallback in _hop_need is numerically identical to the real function (checked in source), so that silent fallback changes nothing. The cbc_rules REACH_GATE_UM fallback (405) equals the default.
+- Install layout: sibling imports go through sys.path.insert of the script dir; wire_pipe / cbc_rules / adv_hop_gap are die_plan siblings and the fallbacks cover absence. Nothing outside tools/die_plan is imported (only the test conftest needs physical/common_flow and tools/autopilot).
+## Findings (ranked)
+1. MEDIUM, gate hole. With OT_ADV_STN_SRC_HOP_GATE=1 and no strict bind out, the whole source-seat check (the actual bug class) is skipped. The line is only `WARN ... not checked: no strict bind out`, and main() exits 0. A gated run can pass without checking case 1. The only test, test_no_bind_out_names_the_gap, runs without the gate, so the behaviour is unpinned. Decide: FAIL under gate, or document it.
+2. MEDIUM, inert guards (mutant survives, real behaviour, no test):
+   - reach threshold: `worst > reach` -> `worst > 2*reach` stays green. No test has a hop between 405 and 810 um or exactly 405. The boundary is untested.
+   - declared-W mismatch (`declared != W` -> never) is green. The PR table claims B2 covers a declared W mismatch, but only the unresolved-bits half is tested.
+   - explicit_stage0 offset (`is True and` -> False) is green. B1 claims the bank-j offset, but no fixture sets explicit_stage0.
+   - "d is not a wiring expression" UNKNOWN-STATION row dropped: green (B4 claims it).
+   - `hard` partition types skipped, the kw `types` filter and the `used` filter: all green.
+   - `__pv*.sv` glob dropped: green. The dedup test passes with only the base file, so a pv-only module is untested.
+   - plan_hop only for j==0: green (cosmetic).
+3. LOW, equivalent mutants (no action): leg `L > reach` is redundant with need>k; main() `gate_on() and` is redundant (FAIL lines exist only under the gate).
+4. LOW. Under the gate UNSEATED/UNKNOWN stay WARN by design (stated in the PR). A plan whose source registers lack seats (the v6e vport case without the seats file) passes the gate with 0/256 seated. Fine for advisory; note it for anyone promoting the gate.
+5. LOW. Reach comes from cbc_rules.REACH_GATE_UM, not the plan's die.reach_um (wire_pipe.plan_hop_limit). Equal today (405); it would diverge if a die set another reach.
+## Mutation table (RED = a test fails)
+GREEN: reach x2; declared-W; hard skip; main exit (equiv); leg L>reach (equiv); explicit_stage0; plan_hop j==0; pv glob; hop_need fallback (equiv); used filter; types filter; no-d UNKNOWN.
+RED: the other 19 applied.
+Files: tools/die_plan/adv_stn_src_hop.py, test_adv_stn_src_hop.py, plan_advisory.py (CHECKS, FAIL_KEEP).
+- #197 was ALREADY MERGED on 2026-12-17 08:24:16Z (head d1fc60d077d, merge commit f31c9c24350; verified on GitHub), after a Codex re-review APPROVE, with the archive-per-attempt, input, output-sha and symlink fixes. The remaining round-3 B1 work is a NEW PR #242 (https://github.com/bojieli/OpenTallas/pull/242, head b6db2c84a30, on main 436f8c48328, 2 files +144/-4), NOT merged, awaiting COORD's independent reviewer: a run id per attempt (S2_SO0_RUN written before sign-off, copied into the manifest, required on reuse); record must be newer than the attempt start; archives keep <=64 MB files, newest 3; rc 0/1 both count as completed (signoff.py:4636 returns 1 for NOT SIGNED). Tests: the reviewer's B1 cases (Error: line, rc 137) + M5/M6/M8 RED->GREEN; M9 is equivalent (the output-sha check rejects first) and goes RED with that check also removed; run-id check removed RED->GREEN; 34/34 in file, 205 in the stage2 suites (the same 4 memory-dependent queue tests fail as before).
+- #191 image confirmation posted on the PR (comment 7842495299): arms m1_old_default / m1_old_optout / m3_file_optout ran on epyc13 with asap7lock-ot6 id 0ccf995aeaef0424...; run paths under epyc13 S81-LEAF-OVF/padko_pr/runs/mut6/. "Promoted" cannot be established: each host has its own build of the tag (epyc7 ba2281ec, epyc8 bb6f6068, epyc13 0ccf995a, hub 28f202661a34); rt promotion pins the code tree, not an image id; no record names a promoted image id.
+## 2026-12-18  OWNER 12-18 "go with M11 immediately" -- taken for this lane's S81 leaf units over the M9 gate
+Executing: units determined from measured M9 GRT overflow (t7 4,975 per COORD; t72, t29, t8 checked); exception rows via the merged m11_exception writer ("OWNER 12-18 instruction + M9 GRT overflow N"); regeneration at M11 (stack13 flags at generation) from the live plan; ONE rt pin for every stage (PIN_RT + --pin-flow-refresh + caller OT_TOOLSTALE_RT), rt must contain a2fa52a98aeb34fd3 and a4c3fcb2e25 (lane_pg_trim NULL-via fix); every kit checked not to source the still-broken S81-WIDEN-BIND lane copy of s81_lane_pg_trim.tcl; hosts epyc9/epyc13/epyc7 (epyc7 only if it meets the 250 GB rule), memory read first; 72 h lease per unit. #197 fixes continue.
+## 2026-12-18  #197 status CORRECTED; #242 (B1 run-id) OPEN; #191 image confirmed
+- OPS-LANE 05:59 PST epyc13 canary 256 MB dsync: 2.468504418 s
+## 2026-12-18 16:00 UTC [DSDV-PREFLOOR] OLD xrt1 VIEW: how the t6 kit got it, and every kit that still stages it
+The t6 M11 kit (c1x_t6.m11b) carried ot_s81sl_xrt1.lef sha 88d1ce731189: the view WITHOUT the 11-30 pin line-end fix
+(view_eol_views_1130 = c1f0a4ab6350).  Same SIZE 207.36 x 164.16, same 7,565 pins, same directions and pin layers; 37 pins
+differ in rect count (the line-end treatment); xrt1_tt.lib identical (9a3e65bdbc92) in both.
+HOW: the vl3s Nov-12 source kits (vl3s/b/C1, C1b, C1s, C1bs; built 11-12, before the 11-30 view set) staged the old LEF,
+and tools/die_plan/dsdv_rebuild_kit.py copies the source kit's macros/ verbatim (its manifests list only config.mk,
+make_tracks.tcl, pdn.tcl, setRC_rcx.tcl as changed; macros/*.lef never re-resolved from the plan).  So every kit this lane
+rebuilt from vl3s inherited the old view, whatever the plan's view source says.  Fix belongs in the rebuild (re-stage macro
+views from the plan's resolved view source), not per kit.
+FLEET CENSUS (/tmp/s81preflo/xrt1_views.sh, 8 hosts, 172 kits staging xrt1): c1f0a4ab (11-30) 116; aaece3e8 (OVFSTOP-10 exact)
+13; 88d1ce73 (OLD) 43 -- 25 vl3s source kits + 18 kits under S81-DSDV-PREFLOOR.  Every OLD-view kit, by name (stage =
+whether a GRT/DRT result exists now):
+    epyc13 pre-grt S81-DSDV-PREFLOOR/c1x_t3.m11/gen/dsdv_slice_c1x_C__t3
+    epyc13 pre-grt S81-DSDV-PREFLOOR/c1x_t3/gen/dsdv_slice_c1x_C__t3
+    epyc8 pre-grt S81-DSDV-PREFLOOR/c1x_t4.m11a/gen/dsdv_slice_c1x_C__t4
+    epyc8 pre-grt S81-DSDV-PREFLOOR/c1x_t4.m11b/gen/dsdv_slice_c1x_C__t4
+    epyc13 pre-grt S81-DSDV-PREFLOOR/c1x_t4/gen/dsdv_slice_c1x_C__t4
+    epyc7 pre-grt S81-DSDV-PREFLOOR/c1x_t6.m11a/gen/dsdv_slice_c1x_C__t6
+    epyc7 drt     S81-DSDV-PREFLOOR/c1x_t6.m11b/gen/dsdv_slice_c1x_C__t6
+    intel2 pre-grt S81-DSDV-PREFLOOR/c1x_t6.m11d02/gen/dsdv_slice_c1x_C__t6
+    epyc8 pre-grt S81-DSDV-PREFLOOR/c1x_t6.m9d05/gen/dsdv_slice_c1x_C__t6
+    epyc14 pre-grt S81-DSDV-PREFLOOR/c1x_t6/gen/dsdv_slice_c1x_C__t6
+    epyc8 pre-grt S81-DSDV-PREFLOOR/lepe_nh_mus/gen/dsdv_slice_lepe_nh_mus_C__t1
+    epyc14 pre-grt S81-DSDV-PREFLOOR/lepe_nh_mus/gen/dsdv_slice_lepe_nh_mus_C__t1
+    intel2 pre-grt S81-DSDV-PREFLOOR/nativeRF11217_nh/gen/dsdv_slice_lepe_nh_mus_C__t1
+    intel2 pre-grt S81-DSDV-PREFLOOR/nativeRF1Cold1217_nh/gen/dsdv_slice_lepe_nh_mus_C__t1
+    epyc7 pre-grt S81-DSDV-PREFLOOR/parallelLeaf1217_nh/gen/dsdv_slice_lepe_nh_mus_C__t1
+    epyc8 pre-grt S81-DSDV-PREFLOOR/parallelLeaf1217_nh/gen/dsdv_slice_lepe_nh_mus_C__t1
+    epyc7 pre-grt S81-DSDV-PREFLOOR/xrLift1217_lepe_nh_mus/gen/dsdv_slice_lepe_nh_mus_C__t1
+    epyc8 pre-grt S81-DSDV-PREFLOOR/xrLift1217_lepe_nh_mus/gen/dsdv_slice_lepe_nh_mus_C__t1
+    epyc7 pre-grt vl3s/b/C1/dsdv_slice_c1x_C__t1/gen/dsdv_slice_c1x_C__t1
+    epyc7 pre-grt vl3s/b/C1/dsdv_slice_c1x_C__t10/gen/dsdv_slice_c1x_C__t10
+    epyc7 pre-grt vl3s/b/C1/dsdv_slice_c1x_C__t3/gen/dsdv_slice_c1x_C__t3
+    epyc7 pre-grt vl3s/b/C1/dsdv_slice_c1x_C__t4/gen/dsdv_slice_c1x_C__t4
+    epyc7 pre-grt vl3s/b/C1/dsdv_slice_c1x_C__t5/gen/dsdv_slice_c1x_C__t5
+    epyc7 pre-grt vl3s/b/C1/dsdv_slice_c1x_C__t7/gen/dsdv_slice_c1x_C__t7
+    epyc7 pre-grt vl3s/b/C1/dsdv_slice_c1x_C__t8/gen/dsdv_slice_c1x_C__t8
+    epyc7 pre-grt vl3s/b/C1/dsdv_slice_c1x_C__t9/gen/dsdv_slice_c1x_C__t9
+    epyc7 pre-grt vl3s/b/C1/dsdv_slice_kv512_C__t1/gen/dsdv_slice_kv512_C__t1
+    epyc7 pre-grt vl3s/b/C1/dsdv_slice_lepw_mu_C__t1/gen/dsdv_slice_lepw_mu_C__t1
+    epyc7 pre-grt vl3s/b/C1/dsdv_slice_lepw_mus_C__t1/gen/dsdv_slice_lepw_mus_C__t1
+    epyc7 pre-grt vl3s/b/C1b/dsdv_slice_c1x_C__t6/gen/dsdv_slice_c1x_C__t6
+    epyc7 pre-grt vl3s/b/C1b/dsdv_slice_lepe_nh_mus_C__t1/gen/dsdv_slice_lepe_nh_mus_C__t1
+    epyc7 pre-grt vl3s/b/C1bs/dsdv_slice_c1x_C__t6/gen/dsdv_slice_c1x_C__t6
+    epyc7 pre-grt vl3s/b/C1bs/dsdv_slice_lepe_nh_mus_C__t1/gen/dsdv_slice_lepe_nh_mus_C__t1
+    epyc7 pre-grt vl3s/b/C1s/dsdv_slice_c1x_C__t1/gen/dsdv_slice_c1x_C__t1
+    epyc7 pre-grt vl3s/b/C1s/dsdv_slice_c1x_C__t10/gen/dsdv_slice_c1x_C__t10
+    epyc7 pre-grt vl3s/b/C1s/dsdv_slice_c1x_C__t3/gen/dsdv_slice_c1x_C__t3
+    epyc7 pre-grt vl3s/b/C1s/dsdv_slice_c1x_C__t4/gen/dsdv_slice_c1x_C__t4
+    epyc7 pre-grt vl3s/b/C1s/dsdv_slice_c1x_C__t5/gen/dsdv_slice_c1x_C__t5
+    epyc7 pre-grt vl3s/b/C1s/dsdv_slice_c1x_C__t7/gen/dsdv_slice_c1x_C__t7
+    epyc7 pre-grt vl3s/b/C1s/dsdv_slice_c1x_C__t8/gen/dsdv_slice_c1x_C__t8
+    epyc7 pre-grt vl3s/b/C1s/dsdv_slice_c1x_C__t9/gen/dsdv_slice_c1x_C__t9
+    epyc7 pre-grt vl3s/b/C1s/dsdv_slice_kv512_C__t1/gen/dsdv_slice_kv512_C__t1
+    epyc7 pre-grt vl3s/b/C1s/dsdv_slice_lepw_mu_C__t1/gen/dsdv_slice_lepw_mu_C__t1
+Owners: the vl3s trees are sources (no owner routes them directly; anything rebuilt from them inherits the old view).  The
+S81-DSDV-PREFLOOR/{nativeRF11217_nh, nativeRF1Cold1217_nh, parallelLeaf1217_nh, xrLift1217_lepe_nh_mus} kits are not arms
+of mine -- their builders should swap to c1f0a4ab before routing.
