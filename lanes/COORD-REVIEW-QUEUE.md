@@ -83596,3 +83596,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-17 17:40 PST FLEET epyc14 scratch2 free 80 GB (< 150): fleet floor alarm
 - OPS-LANE 17:40 PST epyc13 canary 256 MB dsync: 5.337000906 s
 - 2026-12-17 17:40 PST AUTO-EXPORT qwen_compute/slw_su_c__cl19bb38ef (scan intel2:/srv/opentallas-scratch2/claude/AUTO-CLOSE/slw19_4c9665db6c_1217/m9fork/gen/slw_su_c__cl19bb38ef/s2close/so0/signoff.json) RTX-FULL-AGI-META qwen_compute/slw_su_c__cl19bb38ef__ax_7b39dee8b0 (full record rtx-pro, metadata+display AGIdock), ODB sha 7b39dee8b033, record 5e1ea0d77a1b, TT -39.77 FF -348.9 (hold, input-port starts only; internal >= 0), INDEX rows on both
+- 2026-12-17 17:41 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797558101 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
