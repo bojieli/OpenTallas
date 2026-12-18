@@ -38,16 +38,26 @@ free-text flag proved nothing, so the writer now checks what the flag names):
                    OT_GRT_STOP line is `OT_GRT_STOP grt_overflow: stage rc N -> 21 (no re-run)` (the overflow gate of
                    grt183_make.sh, not an OOM, a manual stop or a lost host), its last congestion iteration before that marker is
                    byte-equal to the cited line (same run), and it is not older than the cited GRT log.
-  REF              the flag value is ONLY the pinned form `OWNER MM-DD`, and the HUB's OWNER-RULES-1206.md must hold, among its last
-                   OWNER_RULES_TAIL lines, an entry `- YYYY-MM-DD OWNER ...` of that date that names M10 or M11 (HUB_OWNER_RULES)
-  AUTH             and the HUB's lanes/M11-WAIVER-AUTH.tsv (HUB_WAIVER_AUTH; append-only, written only by COORD, never by this tool) must
-                   hold a row `unit, m9_cite, m9_ot_unit, expiry_utc, ref` for THIS unit, THIS --m9-stop-cite string and THIS ref whose
-                   expiry has not passed.  The row's m9_ot_unit is then bound to the M9 kit by its ot-run status record (bind_unit,
-                   as the CANCEL-DESIGN-FAIL path does).  One use per unit: DUP refuses a second row for the unit.
+  REF              the flag value is ONLY the pinned form `OWNER MM-DD`, and the HUB's OWNER-RULES-1206.md must hold (anywhere in the
+                   file: it is append-only, an entry does not age out) a one-line entry `- YYYY-MM-DD OWNER ...` of that date with a
+                   sentence that ALLOWS M10 / M11 (`go with M10|M11`, `M10|M11 is allowed`, `M10-M11 allowed`) and no allowing
+                   sentence of it carries a negation (not / never / no / forbid ...)
+  AUTH             and the HUB's lanes/M11-WAIVER-AUTH.tsv (append-only, written by COORD, never by this tool) must hold a row
+                   `unit, m9_cite, m9_log_sha256, m9_ot_unit, expiry_utc, ref` for THIS unit, THIS --m9-stop-cite string, THIS ref and
+                   THIS sha256 of the cited log, whose expiry has not passed.  The row's m9_ot_unit is bound to the M9 kit by its ot-run
+                   status record (bind_unit, as the CANCEL-DESIGN-FAIL path does).  One use per unit: DUP refuses a second row.
+  HUB              the hub is PINNED (HUB_HOST, local when this runs on the hub): --m9-fail-host is not used for the waiver path, so a
+                   caller cannot point the tool at its own rules file, ledger or ot-status; every ssh host must match
+                   ^[A-Za-z0-9][A-Za-z0-9._-]*$ and goes after `--`.
+  LIMIT            honestly: a lane that runs as the hub's uid can append to ANY hub ledger, this one included (no per-lane identity
+                   exists in this system, and a secret the verifier must read is not a boundary either).  The control is DETECTIVE: the
+                   row records the sha256 of the authorisation line, the line number, and the hub commit that introduced that line
+                   (git log -S of the ledger; `none` when it is uncommitted), and COORD audits every waiver row against the ledger
+                   (hourly).  This is NOT an access control.
 Every other check (a)-(d), UNIT and DUP still applies.  The row is LABELLED: counted `arm (not counted; basis=OWNER-WAIVER)`
 (still an ARM row, so ot_m12_hold grants it, and still not counted by tally_marks) and its reason starts
-`basis=OWNER-WAIVER ref=<REF>; M9 stop evidence <path:line>`, and names the authorisation row, the bound unit and the sha256 of the
-cited GRT log and of run_grt.log, so count / audit tools can tell a waiver from an evidenced M9 failure.
+`basis=OWNER-WAIVER ref=<REF>; M9 stop evidence <path:line>`, and names the authorisation row (line, sha256, hub commit), the bound unit
+and the sha256 of the cited GRT log and of run_grt.log, so count / audit tools can tell a waiver from an evidenced M9 failure.
 Without --owner-waiver nothing changes.
   SSH / RACE       a host that cannot be read, or a file changed by another writer during the append, writes nothing
 
@@ -112,10 +122,13 @@ M9_STOP = re.compile(r"^\[INFO GRT-913[02]\] OT congestion iteration (\d+)/(\d+)
 STOP_MARK = re.compile(r"^OT_GRT_STOP grt_overflow: stage rc -?\d+ -> 21 \(no re-run\)$")   # grt183_make.sh's overflow-stop line
 RUN_GRT_LOG = "run_grt.log"             # the stage runner log beside config.mk (run_kit.sh: the grt183_make.sh output)
 WAIVER_REF = re.compile(r"^OWNER (\d{2})-(\d{2})$")           # the only form --owner-waiver takes
+HUB_HOST, HUB_HOSTNAME = "intel2", "tolerant-swine"         # the hub (ssh alias, its own hostname): the waiver path reads ONLY there
 HUB_OWNER_RULES = ("~/coord/OWNER-RULES-1206.md", "/srv/opentallas-scratch2/claude/hub-coord/OWNER-RULES-1206.md")
 HUB_WAIVER_AUTH = ("~/coord/lanes/M11-WAIVER-AUTH.tsv", "/srv/opentallas-scratch2/claude/hub-coord/lanes/M11-WAIVER-AUTH.tsv")
-OWNER_RULES_TAIL = 40               # the entry must be among the file's latest lines
-AUTH_COLUMNS = ("unit", "m9_cite", "m9_ot_unit", "expiry_utc", "ref")
+AUTH_COLUMNS = ("unit", "m9_cite", "m9_log_sha256", "m9_ot_unit", "expiry_utc", "ref")
+HOST_OK = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+ALLOW = re.compile(r"\bgo with M1[01]\b|\bM1[01] (?:is )?allowed\b|\bM10-M11 allowed\b", re.I)
+NEGATION = re.compile(r"\b(?:not|never|no|none|cannot|can't|don't|forbid\w*|den(?:y|ied)|disallow\w*|prohibit\w*|refus\w*)\b", re.I)
 WAIVER_BASIS = "basis=OWNER-WAIVER"
 WAIVER_COUNTED = "arm (not counted; %s)" % WAIVER_BASIS
 ARM_LABEL = "# ARM-SETTING"
@@ -143,6 +156,8 @@ class Fs:
 
     def __init__(self, host="", run=subprocess.run):
         self.host = "" if host in (None, "", "localhost") else host
+        if self.host and not HOST_OK.match(self.host):
+            raise Refused("SSH", "host %r is not a plain host name (^[A-Za-z0-9][A-Za-z0-9._-]*$): it would reach ssh as an option" % host)
         self.run = run
 
     def where(self, path):
@@ -150,7 +165,7 @@ class Fs:
 
     def _ssh(self, cmd):
         try:
-            r = self.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", self.host, cmd],
+            r = self.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "--", self.host, cmd],
                          capture_output=True, timeout=120)
         except (OSError, subprocess.SubprocessError) as e:
             raise Refused("SSH", "cannot read %s: %s" % (self.host, e))
@@ -210,6 +225,17 @@ class Fs:
                             % (self._remote_path(d), shlex.quote(text)))
         files = [ln for ln in out.decode(errors="replace").split("\n") if ln]
         return [(f, self.read(f) or b"") for f in files]
+
+    def line_origin(self, path, line):
+        """the hub commit that first added `line` to the git-tracked file `path` (git log -S, oldest), or 'none'"""
+        d, f = os.path.dirname(path), os.path.basename(path)
+        cmd = "git -C %s log --format=%%H -S%s -- %s 2>/dev/null | tail -n 1" % (
+            self._remote_path(d) if self.host else shlex.quote(os.path.expanduser(d)), shlex.quote(line), shlex.quote(f))
+        if self.host:
+            _, out = self._ssh(cmd)
+        else:
+            out = subprocess.run(["sh", "-c", cmd], capture_output=True).stdout
+        return out.decode(errors="replace").strip() or "none"
 
     def glob(self, pattern_rel, root):
         """files matching root/pattern_rel (only the pattern globs, not the root)"""
@@ -492,7 +518,7 @@ def check_m9_fail(fs9, kit9, cfg9_t, cite, fs_cite):
 
 
 def check_m9_stop(fs9, kit9, cfg9_t, cite, overflow):
-    """(e') OWNER WAIVER: the M9 kit's own GRT run was STOPPED by its overflow stop -> evidence text.  The cited line is read and
+    """(e') OWNER WAIVER: the M9 kit's own GRT run was STOPPED by its overflow stop -> (evidence text, sha256 of the cited log).  The cited line is read and
     verified here; nothing is taken from the caller but its location and the number it must show."""
     if not cite:
         raise Refused("WAIVER-EVIDENCE", "--owner-waiver needs --m9-stop-cite PATH:LINE (the M9 kit's last 'OT congestion iteration' "
@@ -535,8 +561,8 @@ def check_m9_stop(fs9, kit9, cfg9_t, cite, overflow):
     if cfg9_t is None or log_t is None or not log_t > cfg9_t:
         raise Refused("WAIVER-EVIDENCE", "%s (mtime %s) is not newer than the M9 config.mk (mtime %s)" % (fs9.where(path), log_t, cfg9_t))
     marker = check_stop_marker(fs9, kit9, lines[ln - 1], log_t)
-    return "M9 stopped by the overflow stop: %s iteration %s/%s 2D overflow %d (GRT-0021 M9 at line %d); cited log sha256 %s; %s" % (
-        where, m.group(1), m.group(2), got, l21[0] + 1, hashlib.sha256(raw).hexdigest(), marker)
+    return ("M9 stopped by the overflow stop: %s iteration %s/%s 2D overflow %d (GRT-0021 M9 at line %d); cited log sha256 %s; %s" % (
+        where, m.group(1), m.group(2), got, l21[0] + 1, hashlib.sha256(raw).hexdigest(), marker), hashlib.sha256(raw).hexdigest())
 
 
 def check_stop_marker(fs9, kit9, cited, log_t):
@@ -569,6 +595,11 @@ def check_stop_marker(fs9, kit9, cited, log_t):
                                                               hashlib.sha256(raw).hexdigest())
 
 
+def hub_fs(run):
+    """the pinned hub: local when this runs on it (or HUB_HOST is empty), else ssh to HUB_HOST; never a caller-chosen host"""
+    return Fs("" if not HUB_HOST or socket.gethostname() == HUB_HOSTNAME else HUB_HOST, run)
+
+
 def hub_read(fs_hub, candidates, what):
     """(path, bytes) of the HUB's copy of a file: the first candidate that resolves on the hub host (constants, never caller input)"""
     for c in candidates:
@@ -580,22 +611,28 @@ def hub_read(fs_hub, candidates, what):
 
 
 def check_owner_ref(fs_hub, ref):
-    """the pinned `OWNER MM-DD` must name an entry of the hub's OWNER-RULES file, among its latest lines, that allows M10 / M11"""
+    """the pinned `OWNER MM-DD` must name a one-line entry of the hub's OWNER-RULES file (searched whole: it is append-only) with an
+    ALLOWING sentence for M10 / M11 that carries no negation"""
     m = WAIVER_REF.match(ref or "")
     if not m:
         raise Refused("OWNER-WAIVER", "--owner-waiver %r is not the pinned form 'OWNER MM-DD' (e.g. 'OWNER 12-18')" % (ref,))
     where, raw = hub_read(fs_hub, HUB_OWNER_RULES, "OWNER-RULES file")
-    tail = [x for x in raw.decode(errors="replace").split("\n") if x.strip()][-OWNER_RULES_TAIL:]
     pat = re.compile(r"^- \d{4}-%s-%s OWNER\b" % (m.group(1), m.group(2)))
-    for x in tail:
-        if pat.match(x) and re.search(r"\bM1[01]\b", x):
-            return "%s entry '%s'" % (where, x[:60])
-    raise Refused("OWNER-WAIVER", "%s has no '- YYYY-%s-%s OWNER ...' entry naming M10 / M11 among its last %d lines: %r names nothing "
-                  "the hub holds" % (where, m.group(1), m.group(2), OWNER_RULES_TAIL, ref))
+    seen = 0
+    for x in raw.decode(errors="replace").split("\n"):
+        if not pat.match(x):
+            continue
+        seen += 1
+        for sent in re.split(r'(?<=[.!?;])\s+|"', x):
+            if ALLOW.search(sent) and not NEGATION.search(sent):
+                return "%s entry '%s'" % (where, x[:60])
+    raise Refused("OWNER-WAIVER", "%s has %s for %s with a sentence that allows M10 / M11 (go with M11 / M11 is allowed / M10-M11 allowed) "
+                  "and no negation: %r names nothing the hub allows" % (where, "%d entries" % seen if seen else "no entry", m.group(0), ref))
 
 
-def check_waiver_auth(fs_hub, unit, cite, ref):
-    """COORD's authorisation row in the hub's lanes/M11-WAIVER-AUTH.tsv for this unit + M9 cite + ref, not expired -> (ot unit, text)"""
+def check_waiver_auth(fs_hub, unit, cite, ref, log_sha):
+    """COORD's authorisation row in the hub's lanes/M11-WAIVER-AUTH.tsv for this unit + M9 cite + cited-log sha256 + ref, not expired
+    -> (ot unit, text with the line's sha256 and the hub commit that introduced it: the DETECTIVE control, see LIMIT)"""
     where, raw = hub_read(fs_hub, HUB_WAIVER_AUTH, "M11-WAIVER-AUTH.tsv")
     text = raw.decode(errors="replace")
     first = text.split("\n", 1)[0]
@@ -605,20 +642,24 @@ def check_waiver_auth(fs_hub, unit, cite, ref):
     now, expired = _now(), []
     for i, ln in enumerate(text.split("\n")[1:], 2):
         f = [c.strip() for c in ln.split("\t")]
-        if not ln.strip() or ln.startswith("#") or len(f) < len(AUTH_COLUMNS) or f[0] != unit or f[1] != cite or f[4] != ref:
+        if (not ln.strip() or ln.startswith("#") or len(f) < len(AUTH_COLUMNS) or f[0] != unit or f[1] != cite or f[5] != ref
+                or f[2] != log_sha):
             continue
         try:
-            exp = calendar.timegm(time.strptime(f[3], "%Y-%m-%dT%H:%M:%SZ"))
+            exp = calendar.timegm(time.strptime(f[4], "%Y-%m-%dT%H:%M:%SZ"))
         except ValueError:
-            raise Refused("WAIVER-AUTH", "%s:%d expiry %r is not YYYY-MM-DDTHH:MM:SSZ" % (where, i, f[3]))
+            raise Refused("WAIVER-AUTH", "%s:%d expiry %r is not YYYY-MM-DDTHH:MM:SSZ" % (where, i, f[4]))
         if exp <= now:
-            expired.append(f[3])
+            expired.append(f[4])
             continue
-        if not re.match(r"^oth-[A-Za-z0-9._-]+$", f[2]):
-            raise Refused("WAIVER-AUTH", "%s:%d m9_ot_unit %r is not an ot-run unit id" % (where, i, f[2]))
-        return f[2], "authorisation %s:%d (unit %s, cite %s, ot unit %s, expires %s)" % (where, i, unit, cite, f[2], f[3])
-    raise Refused("WAIVER-AUTH", "%s has no unexpired row for unit %s, M9 cite %s and ref %s%s: COORD appends it" % (
-        where, unit, cite, ref, " (expired: %s)" % ", ".join(expired) if expired else ""))
+        if not re.match(r"^oth-[A-Za-z0-9._-]+$", f[3]):
+            raise Refused("WAIVER-AUTH", "%s:%d m9_ot_unit %r is not an ot-run unit id" % (where, i, f[3]))
+        real = fs_hub.realpath(HUB_WAIVER_AUTH[0]) or fs_hub.realpath(HUB_WAIVER_AUTH[1]) or ""
+        origin = fs_hub.line_origin(real, ln) if real else "none"
+        return f[3], "authorisation %s:%d (unit %s, cite %s, cited log sha256 %s, ot unit %s, expires %s; line sha256 %s; hub commit %s)" % (
+            where, i, unit, cite, log_sha, f[3], f[4], hashlib.sha256(ln.encode()).hexdigest(), origin)
+    raise Refused("WAIVER-AUTH", "%s has no unexpired row for unit %s, M9 cite %s, cited log sha256 %s and ref %s%s: COORD appends it" % (
+        where, unit, cite, log_sha, ref, " (expired: %s)" % ", ".join(expired) if expired else ""))
 
 
 def bind_unit(fs, unit, kit9, host9):
@@ -703,10 +744,10 @@ def build_row(args, fs=None, fs9=None):
         waiver = waiver.strip()
         if args.m9_fail_cite:
             raise Refused("OWNER-WAIVER", "--owner-waiver with --m9-fail-cite: an M9 failure on record needs no waiver; use one or the other")
-        m9 = check_m9_stop(fs9, kit9, cfg9_t, args.m9_stop_cite, args.m9_stop_overflow)
-        fs_hub = Fs(args.m9_fail_host, fs9.run)                # the hub: its OWNER-RULES, its authorisation ledger, its ot-status
+        m9, log_sha = check_m9_stop(fs9, kit9, cfg9_t, args.m9_stop_cite, args.m9_stop_overflow)
+        fs_hub = hub_fs(fs9.run)                               # the PINNED hub (not --m9-fail-host): its OWNER-RULES, ledger, ot-status
         rule = check_owner_ref(fs_hub, waiver)
-        ot_unit, auth = check_waiver_auth(fs_hub, unit, args.m9_stop_cite, waiver)
+        ot_unit, auth = check_waiver_auth(fs_hub, unit, args.m9_stop_cite, waiver, log_sha)
         m9 += "; owner ref %s; %s; unit bound to the M9 kit by %s" % (rule, auth, bind_unit(fs_hub, ot_unit, kit9, fs9.host or socket.gethostname()))
     else:
         m9 = check_m9_fail(fs9, kit9, cfg9_t, args.m9_fail_cite, Fs(args.m9_fail_host, fs9.run))
@@ -773,7 +814,7 @@ def main(argv=None, fs=None, fs9=None):
                    "or a lanes/CANCEL-DESIGN-FAIL.tsv row (overflow > %d)" % M9_FAIL_GATE)
     a.add_argument("--m9-fail-host", default="", help="host of a CANCEL-DESIGN-FAIL file (default: local)")
     a.add_argument("--owner-waiver", default=None, metavar="REF", help="OWNER WAIVER of check (e): the owner instruction reference "
-                   "(only the pinned form 'OWNER MM-DD', checked in the hub's OWNER-RULES and lanes/M11-WAIVER-AUTH.tsv; --m9-fail-host names the hub if not local); needs --m9-stop-cite and --m9-stop-overflow; the row is labelled "
+                   "(only the pinned form 'OWNER MM-DD', checked in the hub's OWNER-RULES and lanes/M11-WAIVER-AUTH.tsv; the hub is pinned, --m9-fail-host is not used); needs --m9-stop-cite and --m9-stop-overflow; the row is labelled "
                    + WAIVER_BASIS)
     a.add_argument("--m9-stop-cite", default="", help="with --owner-waiver: PATH:LINE of the M9 kit's last 'OT congestion iteration' line")
     a.add_argument("--m9-stop-overflow", default="", help="with --owner-waiver: the 2D overflow that line shows")

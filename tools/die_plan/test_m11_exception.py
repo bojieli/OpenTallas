@@ -736,14 +736,17 @@ def stopped(tmp_path, monkeypatch):
     monkeypatch.setattr(X, "HUB_OWNER_RULES", (str(hubd / "OWNER-RULES-1206.md"),))
     monkeypatch.setattr(X, "HUB_WAIVER_AUTH", (str(hubd / "lanes" / "M11-WAIVER-AUTH.tsv"),))
     monkeypatch.setattr(X, "OT_STATUS_DIR", str(st))
+    monkeypatch.setattr(X, "HUB_HOST", "")                      # the test's hub is this machine
     return tmp_path, m11, m9, exc
 
 
-def auth_row(root, m9, unit=ARM, cite=None, ot=OT_UNIT, expiry="2099-01-01T00:00:00Z", ref=REF, header=True, extra=""):
+def auth_row(root, m9, unit=ARM, cite=None, ot=OT_UNIT, expiry="2099-01-01T00:00:00Z", ref=REF, header=True, extra="", sha=None):
     """COORD's append-only ledger, as the test's hub holds it; returns its path"""
     f = root / "hub" / "lanes" / "M11-WAIVER-AUTH.tsv"
     cite = cite or "%s/%s:%d" % (m9, GRT9, STOP_LINE)
-    f.write_text(("# unit\tm9_cite\tm9_ot_unit\texpiry_utc\tref\n" if header else "") + "\t".join((unit, cite, ot, expiry, ref)) + "\n" + extra)
+    sha = sha or hashlib.sha256((m9 / GRT9).read_bytes()).hexdigest()
+    f.write_text(("# unit\tm9_cite\tm9_log_sha256\tm9_ot_unit\texpiry_utc\tref\n" if header else "")
+                 + "\t".join((unit, cite, sha, ot, expiry, ref)) + "\n" + extra)
     return f
 
 
@@ -922,17 +925,30 @@ def test_waiver_ref_must_be_an_entry_of_the_hubs_owner_rules(stopped, capsys):
     rules = root / "hub" / "OWNER-RULES-1206.md"
     # a date the hub does not hold
     auth_row(root, m9, ref="OWNER 12-19")
-    assert "names nothing the hub holds" in refused(capsys, "OWNER-WAIVER", waive(m11, m9, exc, ref="OWNER 12-19"))
+    assert "names nothing the hub allows" in refused(capsys, "OWNER-WAIVER", waive(m11, m9, exc, ref="OWNER 12-19"))
     auth_row(root, m9)
-    # the 12-18 entry is there but no longer among the latest lines
-    rules.write_text("# R\n" + RULES_12_18 + "- 2026-12-17 OWNER filler\n" * X.OWNER_RULES_TAIL)
-    assert "names nothing the hub holds" in refused(capsys, "OWNER-WAIVER", waive(m11, m9, exc))
+    # (#287 round 2) the file is append-only: the 12-18 entry does not age out when 2000 lines follow it
+    rules.write_text("# R\n" + RULES_12_18 + "- 2026-12-17 OWNER filler\n" * 2000)
+    assert waive(m11, m9, exc, "--dry-run") == 0, capsys.readouterr().err
+    capsys.readouterr()
+    # a negation of the allowance, an unrelated M11 line, and an allowance in another sentence's negation are refused
+    for line in ('- 2026-12-18 OWNER (via COORD): do NOT allow M11 for any unit.\n',
+                 '- 2026-12-18 OWNER (via COORD): M11 is not allowed.\n',
+                 '- 2026-12-18 OWNER (via COORD): go with M11 is never to be done.\n',
+                 '- 2026-12-18 OWNER (via COORD): the M11 views are rebuilt from the signed databases.\n',
+                 '- 2026-12-18 OWNER (via COORD): M10 sign-off waits.\n'):
+        rules.write_text("# R\n" + line)
+        assert "names nothing the hub allows" in refused(capsys, "OWNER-WAIVER", waive(m11, m9, exc)), line
+    # a negated line and, later, an allowing one: the allowing entry stands
+    rules.write_text("# R\n- 2026-12-18 OWNER (via COORD): do NOT allow M11 for any unit.\n" + RULES_12_18)
+    assert waive(m11, m9, exc, "--dry-run") == 0, capsys.readouterr().err
+    capsys.readouterr()
     # the 12-18 entry does not allow M10 / M11
     rules.write_text("# R\n- 2026-12-18 OWNER (via COORD): the abstracts are fixed at the source\n")
-    assert "names nothing the hub holds" in refused(capsys, "OWNER-WAIVER", waive(m11, m9, exc))
+    assert "names nothing the hub allows" in refused(capsys, "OWNER-WAIVER", waive(m11, m9, exc))
     # a mention of the date that is not an OWNER entry
     rules.write_text("# R\n  see 2026-12-18 OWNER go with M11\n")
-    assert "names nothing the hub holds" in refused(capsys, "OWNER-WAIVER", waive(m11, m9, exc))
+    assert "names nothing the hub allows" in refused(capsys, "OWNER-WAIVER", waive(m11, m9, exc))
     rules.unlink()
     assert "cannot read the hub's OWNER-RULES" in refused(capsys, "OWNER-WAIVER", waive(m11, m9, exc))
     assert exc.read_bytes() == REAL.read_bytes()
@@ -944,6 +960,7 @@ def test_waiver_ref_must_be_an_entry_of_the_hubs_owner_rules(stopped, capsys):
     ("unit", "no unexpired row for unit"),
     ("cite", "no unexpired row for unit"),
     ("ref", "no unexpired row for unit"),
+    ("sha", "no unexpired row for unit"),
     ("expired", "(expired: 2026-12-18T00:00:00Z)"),
     ("badexpiry", "is not YYYY-MM-DDTHH:MM:SSZ"),
     ("badunit", "is not an ot-run unit id"),
@@ -960,6 +977,8 @@ def test_waiver_needs_a_coord_authorisation_row_for_this_unit_cite_and_ref(stopp
         auth_row(root, m9, cite="%s/%s:%d" % (m9, GRT9, STOP_LINE - 1))
     elif edit == "ref":
         auth_row(root, m9, ref="OWNER 12-17")
+    elif edit == "sha":
+        auth_row(root, m9, sha="0" * 64)
     elif edit == "expired":
         auth_row(root, m9, expiry="2026-12-18T00:00:00Z")
     elif edit == "badexpiry":
@@ -1056,3 +1075,58 @@ def test_waiver_marker_position_is_the_last_stop_marker(stopped, capsys):
     other = base.rstrip("\n").split("\n")[-1].replace("delta -14930", "delta -14931") + "\n"
     write_runlog(m9, base + "OT_GRT_STOP noconverge: stage rc 143 -> 21 (no re-run)\n" + other + T72_RUNLOG_TAIL + T72_MARK)
     assert "another run" in refused(capsys, "WAIVER-EVIDENCE", waive(m11, m9, exc))
+
+
+# ---- #287 round 2: the hub is pinned, hosts are plain names, the auth line is recorded for the audit ------------------------------
+def recording_run(allowed, seen):
+    def run(argv, capture_output=True, timeout=None):
+        assert argv[0] == "ssh" and argv[-3] == "--", argv                      # `--` ends ssh's options before the host
+        seen.append(argv[-2])
+        assert argv[-2] in allowed, argv
+        return subprocess.run(["sh", "-c", argv[-1]], capture_output=True)
+    return run
+
+
+@pytest.mark.parametrize("host", ["-oProxyCommand=touch /tmp/pwned", "-v", "a b", "h;id", "$(id)", "x\ny", "-"])
+def test_ssh_host_must_be_a_plain_name(env, capsys, host):
+    _, m11, m9, exc = env
+    with pytest.raises(X.Refused) as e:
+        X.Fs(host)
+    assert e.value.code == "SSH"
+    rc = X.main(["add", "--kit", str(m11), "--host=" + host, "--m9-kit", str(m9), "--coord-ref", "C", "--file", str(exc)])
+    refused(capsys, "SSH", rc)
+    assert exc.read_bytes() == REAL.read_bytes()
+    assert X.Fs("epyc-14.lab_1").host == "epyc-14.lab_1"
+
+
+def test_waiver_uses_the_pinned_hub_not_m9_fail_host(stopped, monkeypatch, capsys):
+    root, m11, m9, exc = stopped
+    monkeypatch.setattr(X, "HUB_HOST", "hubhost")
+    monkeypatch.setattr(X.socket, "gethostname", lambda: "somebuildhost")
+    seen = []
+    fs9 = X.Fs("epyc14", recording_run({"epyc14", "hubhost"}, seen))
+    assert waive(m11, m9, exc, "--dry-run", "--m9-fail-host", "attacker", fs9=fs9) == 0, capsys.readouterr().err
+    assert "hubhost" in seen and "attacker" not in seen and set(seen) <= {"epyc14", "hubhost"}
+    # on the hub itself nothing goes over ssh for the hub files
+    monkeypatch.setattr(X.socket, "gethostname", lambda: X.HUB_HOSTNAME)
+    seen.clear()
+    monkeypatch.setattr(X, "HUB_HOST", "hubhost")
+    fs9 = X.Fs("epyc14", recording_run({"epyc14"}, seen))
+    assert waive(m11, m9, exc, "--dry-run", "--m9-fail-host", "attacker", fs9=fs9) == 0, capsys.readouterr().err
+    assert "hubhost" not in seen and "attacker" not in seen
+
+
+def test_waiver_row_records_the_auth_line_and_the_hub_commit(stopped, capsys):
+    root, m11, m9, exc = stopped
+    ledger = root / "hub" / "lanes" / "M11-WAIVER-AUTH.tsv"
+    line = ledger.read_text().split("\n")[1]
+    assert waive(m11, m9, exc, "--dry-run") == 0
+    out = capsys.readouterr().out
+    assert "line sha256 %s; hub commit none)" % hashlib.sha256(line.encode()).hexdigest() in out       # not a git checkout: `none`
+    git = ["git", "-C", str(root / "hub"), "-c", "user.name=t", "-c", "user.email=t@t"]
+    subprocess.run(git + ["init", "-q"], check=True)
+    subprocess.run(git + ["add", "lanes/M11-WAIVER-AUTH.tsv"], check=True)
+    subprocess.run(git + ["commit", "-q", "-m", "COORD: waiver auth"], check=True)
+    sha = subprocess.run(git + ["rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    assert waive(m11, m9, exc, "--dry-run") == 0
+    assert "hub commit %s)" % sha in capsys.readouterr().out
