@@ -445,9 +445,18 @@ def grt_layer_read(lanes):
     return out
 
 
-def ensure_bytes_gone_file(lanes):
+HEADER_LOCK_WAIT_S = 30.0
+
+
+def ensure_bytes_gone_file(lanes, wait_s=None, _hook=None):
     """COUNT-AUDIT (#183 review): the writer creates lanes/evidence/COUNTED-BYTES-GONE.tsv with its header when it is missing (no rows: the disk lane's
-    verified-absent census writes them); an existing file is never touched"""
+    verified-absent census writes them).  COORD 12-18: a file that holds ONLY an older header (4 or 6 columns, written before verified_copies existed)
+    gets the current header, in place, under the same flock the row writers take (flock on the file itself); a file with any other content is never
+    touched.  The upgrade is cosmetic and runs inside the publish lock, so the flock is a BOUNDED non-blocking retry (wait_s, default 30 s): a hung lock
+    holder costs one skipped upgrade (logged), never a hung publish.  A file renamed over the path between open and flock is detected by inode and
+    skipped.  `_hook(stage)` is a test seam ("after_read", "after_write")."""
+    import fcntl
+    import time
     p = Path(lanes) / "evidence" / BYTES_GONE[0]
     if not p.exists():
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -455,20 +464,37 @@ def ensure_bytes_gone_file(lanes):
         tmp.write_text(BYTES_GONE_HEADER)
         os.replace(tmp, p)
         return True
-    # COORD 12-18: a file that holds ONLY an older header (4 or 6 columns, written before verified_copies existed) gets the current header, in place under
-    # the writers' flock; a file with any other content (rows, comments, a hand edit) is never touched
-    import fcntl
+    wait = HEADER_LOCK_WAIT_S if wait_s is None else wait_s
     try:
         with open(p, "r+", encoding="utf-8") as fh:
-            fcntl.flock(fh.fileno(), fcntl.LOCK_EX)          # the same lock every row writer takes: flock on the file itself (agreed with the disk lane)
+            deadline = time.time() + wait
+            while True:
+                try:
+                    fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except OSError:                               # lock held by another writer
+                    if time.time() >= deadline:
+                        print("tally_marks: COUNTED-BYTES-GONE.tsv header upgrade skipped: file lock held for %.0fs (cosmetic, retried next publish)" % wait, file=sys.stderr)
+                        return False
+                    time.sleep(0.05)
             try:
+                try:
+                    here, there = os.fstat(fh.fileno()), os.stat(p)
+                except OSError:
+                    return False
+                if (here.st_ino, here.st_dev) != (there.st_ino, there.st_dev):      # renamed over while we waited: we hold the orphan
+                    return False
                 text = fh.read()                              # read under the lock: a locked appender has finished or not started
-                if text in BYTES_GONE_OLD_HEADERS and os.fstat(fh.fileno()).st_size == len(text.encode("utf-8")):
+                if _hook:
+                    _hook("after_read")
+                if text in BYTES_GONE_OLD_HEADERS and os.fstat(fh.fileno()).st_size == len(text.encode("utf-8")):    # an unlocked append since the read: leave it
                     fh.seek(0)
                     fh.write(BYTES_GONE_HEADER)
                     fh.truncate()
                     fh.flush()
                     os.fsync(fh.fileno())
+                    if _hook:
+                        _hook("after_write")
                     return True
             finally:
                 fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
