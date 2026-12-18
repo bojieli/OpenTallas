@@ -78336,3 +78336,4 @@ Impact: LOW for results -- the t29 y-cut ladder was closed negative 02:20Z 12-17
   - Loss for this item is small: the source epyc9 KV-PV-STRAP/kv3_pv_v6e/kit/s2close (42 GB) still exists and is now leased. What is lost: the original completed so0 sign-off files (ep_ff_reg.tsv, the original cmd/corner/sta logs); epyc9's so0 holds the killed 06:51 relaunch. ep_tt.tsv, with the -961.7 ps data, was identical at both ends and survives on epyc9.
   - intel3 pc_rb1_epyc9 is also gone. That one was expected (the disk lane deleted it under its ruling after I released the lease).
   Nothing else of mine is missing among the dirs I checked (everything above leased OK).
+- OPS-LANE 06:36 PST trend: intel3 scratch2 284838 MB.
