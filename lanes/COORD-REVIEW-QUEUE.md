@@ -84509,3 +84509,4 @@ intel3: ok
   KV-PV-REBUILD: c5_v12_p9m9 2.8
   HEAD-DRC-A: takeover1217 2.0
   Silence from a lane with no live agent means unclaimed. Push irreproducible small evidence (< 1 GB) to AGIdock first (-i ~/.ssh/agidock_ot -o IdentitiesOnly=yes, from intel2).
+- 2026-12-18 15:48 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797637704 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
