@@ -81147,3 +81147,4 @@ lane's arms (c3x_t1 is S81-OVFSTOP-10's since 12-17).
   - Leased under CODEX-1217-UNCLAIMED by my renew_cx loop; after #276 that protects nothing, which is what COORD wants.
 **Running processes protect:** epyc9 m11regen/{t10,c3x_t1,t5,t7,t8,kv512,iq,lepe_mu,lepw_mu_m11b}, ae_t9_arm, pvso_t2_m9; epyc13 ae_t1_arm, m11arms/t1_m11 (route).
 **No tree needs a new export:** every result of value is posted as text above or in earlier entries.
+- 2026-12-18 10:10 PST FLEET epyc8 disk 10:10 PST: 99% used, 138 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
