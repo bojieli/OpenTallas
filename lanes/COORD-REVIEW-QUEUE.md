@@ -79228,3 +79228,4 @@ Residual (low): the OBS summary is counts + area per layer: an obstruction moved
 - **svc_hi rs__t3, svc_lo rs__t6:** left to S81-SVC-OWNER (ruling 3).
 - **Running on epyc9:** 8 M11 regens, the t9 ABSTRACT-EXACT arm and the pvso_t2 M9 arm.
 - OPS-LANE 07:22 PST trend: intel3 scratch2 353971 MB.
+- 2026-12-18 07:23 PST DIED [S81-DSDV-XSTREET] ot-run otrun-ubuntu-2872778 on ubuntu: rc=78 after 0 s, ended 07:23:28, log /tmp/xstreet-tools/t87_route.otrun.log, cmd: --mem 64 --threads 8 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/t87fix -- bash t87_route.sh | class=NOT-RUN cause=NOT-RUN every requested host is held (epyc13: DISK-LATENCY COORD 1217 10:41 PST 256MB canary over 92s D-state,
