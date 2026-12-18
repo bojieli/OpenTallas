@@ -24,7 +24,7 @@ if cmd == "elab":
     (out / "asbuilt.json").write_text(json.dumps({"top": ab["top"]}))
     (out / "asbuilt_sources.json").write_text("[]")
 elif cmd == "r8-prepass":
-    (out / "bus_groups.json").write_text(json.dumps({"depth": P["depth"]}))
+    (out / "bus_groups.json").write_text(Path(os.environ["STUB_BG"]).read_text() if os.environ.get("STUB_BG") else json.dumps({"depth": P["depth"]}))
 elif cmd == "bind":
     t = json.loads(Path(ab["land_r8"]).read_text()) if ab.get("land_r8") else {"depth": P["depth"]}
     x = json.loads(Path(ab["land_r8_extra"][0]).read_text()) if ab.get("land_r8_extra") else {"depth": P["depth"]}
@@ -62,8 +62,10 @@ open(os.environ["STUB_ARGV"], "a").write("derive " + " ".join(a[:1] + a[3:]) + "
 if "PIN" in t.get("note", ""):
     if "--pin-pre" not in a:
         print("LAND_R8 PIN MISSING x: deliberate pin but check got no --pin-pre"); sys.exit(2)
-    if json.loads(Path(a[a.index("--pin-pre") + 1]).read_text())["depth"] != t["depth"]:
+    if not json.loads(Path(a[a.index("--pin-pre") + 1]).read_text()).get("good", True):
         print("LAND_R8 PIN MISMATCH"); sys.exit(2)
+if os.environ.get("STUB_RECHECK_BAD") and "r8_refresh.py" in Path(os.environ["STUB_LOG"]).read_text():
+    sys.exit(1)
 sys.exit(0 if bg["depth"] == t["depth"] else 1)
 '''
 STUB_REFRESH = r'''
@@ -335,15 +337,15 @@ def _argv(e):
     return p.read_text().splitlines() if p.exists() else []
 
 
-def _pin_setup(e, pre_depth=3, plan_depth=3):
-    (e["pd"] / "r8.json").write_text(json.dumps({"die": "d", "depth": plan_depth, "note": "DIE-QC-102 PIN pin_r8_v2.py extra=0"}))
+def _pin_setup(e, good=True, note="DIE-QC-102 PIN pin_r8_v2.py extra=0"):
+    (e["pd"] / "r8.json").write_text(json.dumps({"die": "d", "depth": 3, "note": note}))
     pre = e["tmp"] / "pre.json"
-    pre.write_text(json.dumps({"depth": pre_depth}))
+    pre.write_text(json.dumps({"depth": 3, "good": good}))
     return str(pre)
 
 
 def test_r8_pin_flags_reach_check_and_refresh(env):
-    pre = _pin_setup(env, 3)
+    pre = _pin_setup(env)
     plan = env["tmp"] / "plan4.json"
     plan.write_text(json.dumps({**json.loads((env["pd"] / "plan.json").read_text()), "depth": 4}))
     run(env, plan=plan, extra=["--upto", "r8", "--r8-pin-pre", pre, "--r8-pin-extra", "0"])
@@ -366,6 +368,196 @@ def test_r8_pin_missing_names_the_flags(env, capsys):
 
 
 def test_r8_pin_pre_mismatch_fails_check(env, capsys):
-    pre = _pin_setup(env, pre_depth=2)
+    pre = _pin_setup(env, good=False)
     assert run(env, extra=["--upto", "r8", "--r8-pin-pre", pre, "--r8-pin-extra", "0"]) != 0
     assert "PIN MISMATCH" in "".join(capsys.readouterr())
+
+
+def _stub_pin_run(env, pre, *flags, depth=3):
+    plan = env["tmp"] / "plan_p.json"
+    plan.write_text(json.dumps({**json.loads((env["pd"] / "plan.json").read_text()), "depth": depth}))
+    return run(env, plan=plan, extra=["--upto", "r8", *flags])
+
+
+def test_r8_pin_refresh_is_rechecked_with_the_same_pin(env, monkeypatch, capsys):
+    pre = _pin_setup(env)
+    monkeypatch.setenv("STUB_RECHECK_BAD", "1")
+    assert _stub_pin_run(env, pre, "--r8-pin-pre", pre, "--r8-pin-extra", "0", depth=4) != 0
+    out = "".join(capsys.readouterr())
+    assert "pin re-check failed" in out
+    assert [l for l in _argv(env) if l.startswith("derive check")][-1].endswith(f"--pin-pre {pre} --pin-extra 0")
+    assert len([l for l in _argv(env) if l.startswith("derive check")]) == 2
+
+
+def test_r8_pin_refresh_recheck_passes_when_clean(env):
+    pre = _pin_setup(env)
+    assert _stub_pin_run(env, pre, "--r8-pin-pre", pre, "--r8-pin-extra", "0", depth=4) == 0
+    assert len([l for l in _argv(env) if l.startswith("derive check")]) == 2
+
+
+def test_r8_pin_flags_on_plain_table_refused(env, capsys):
+    pre = _pin_setup(env, note="plain")
+    assert _stub_pin_run(env, pre, "--r8-pin-pre", pre, "--r8-pin-extra", "0") != 0
+    assert "declares no deliberate pin" in "".join(capsys.readouterr())
+    assert _argv(env) == [] and not (env["tmp"] / "calls.log").read_text().count("r8_refresh")
+
+
+def test_r8_pin_pre_path_preflight(env, capsys):
+    _pin_setup(env)
+    assert _stub_pin_run(env, None, "--r8-pin-pre", str(env["tmp"] / "nope.json"), "--r8-pin-extra", "0") != 0
+    assert "not a readable file" in "".join(capsys.readouterr()) and _argv(env) == []
+
+
+def test_r8_pin_sha_named_in_note_must_match(env, capsys):
+    import hashlib
+    pre = _pin_setup(env)
+    good = hashlib.sha256(Path(pre).read_bytes()).hexdigest()
+    _pin_setup(env, note=f"pin_r8_v2.py extra=0 pre_sha256={good}")
+    assert _stub_pin_run(env, pre, "--r8-pin-pre", pre, "--r8-pin-extra", "0") == 0
+    other = env["tmp"] / "other.json"
+    other.write_text("{}")
+    assert _stub_pin_run(env, pre, "--r8-pin-pre", str(other), "--r8-pin-extra", "0") != 0
+    assert "differs from the pre_sha256" in "".join(capsys.readouterr())
+
+
+def test_r8_pin_extra_must_match_note(env, capsys):
+    pre = _pin_setup(env, note="pin_r8_v2.py extra=2")
+    assert _stub_pin_run(env, pre, "--r8-pin-pre", pre, "--r8-pin-extra", "0") != 0
+    assert "differs from the extra=2" in "".join(capsys.readouterr())
+    assert _stub_pin_run(env, pre, "--r8-pin-pre", pre, "--r8-pin-extra", "2") == 0
+
+
+# ---- the REAL land_r8_derive.py / r8_refresh.py / pin_r8_v2.py on a small R8 fixture (12 slice r_d lanes + an su-lane sink) ----
+_SL = ["W5", "W4", "W3", "W2", "W1", "W0", "E0", "E1", "E2", "E3", "E4", "E5"]
+_RAW = {"die": {"name": "t"}, "partitions": [{"name": "hc", "type": "th"}], "depth": 3, "partition_types": {}}
+
+
+def _m(port, bits, src, bound, lane):
+    return dict(sink_port=port, sink_bits=bits, source=src, source_bits=bits, asbuilt_stages=0, bound_stages=bound, landed_stages=bound, lane=lane)
+
+
+def _bg(su_bound, r0=4):
+    land = []
+    for s in _SL:
+        lane = f"sl_{s}_st_a__x_st_a_ctl"
+        land.append(dict(sink=f"dvs_{s}.u_core.u_sub.u_ctl", sink_part=f"sl_{s}_ctl", src_part=f"sl_{s}_st_a",
+                         members=[_m("r_d", [[0, 255]], f"u_{s}.d", r0, lane), _m("r_d", [[256, 511]], f"u_{s}.d", 1, lane)]))
+    land.append(dict(sink="u_su", sink_part="x_su_l0", src_part="tap", members=[_m("x", [[0, 7]], "u_tap.x", su_bound, "Ls")]))
+    land.append(dict(sink="u_su2", sink_part="y_other", src_part="tap", members=[_m("x", [[0, 7]], "u_tap.x", 5, "Ls2")]))
+    rep = [dict(source="u_tap.x", source_bits=[[0, 7]], asbuilt_stages=0, sink_parts=["x_su_l0", "y_other"])]
+    return dict(die="t", landing=land, replica=rep)
+
+
+@pytest.fixture
+def real(env, monkeypatch):
+    import sys as _s
+    dpd = repo_file("land_r8_derive.py").parent if (HERE / "land_r8_derive.py").is_file() else HERE.parent / "die_plan"
+    if not (dpd / "land_r8_derive.py").is_file():
+        pytest.skip("tools/die_plan not next to the test")
+    dst = env["rt"] / "tools" / "die_plan"
+    for f in dpd.glob("*.py"):
+        if f.name not in ("bind.py", "plan_gate_pre.py", "lane_asbuilt_latency.py", "bound_param_check.py") and not f.name.startswith("test_"):
+            shutil.copy(f, dst / f.name)
+    _s.path.insert(0, str(dpd))
+    import r8, pin_r8_v2 as P
+    monkeypatch.setitem(env, "r8", r8)
+    monkeypatch.setitem(env, "P", P)
+    (dst / "schema_keys.json").write_text(json.dumps(["die", "depth", "partition_types", "bad", "partitions"]))
+    ab = json.loads((env["pd"] / "asbuilt.json").read_text())
+    ab.pop("land_r8_extra")
+    (env["pd"] / "asbuilt.json").write_text(json.dumps(ab))
+    plan = env["tmp"] / "plan_real.json"
+    plan.write_text(json.dumps(_RAW))
+
+    def table(g, tag):
+        env["r8"].configure()
+        p, _ = env["r8"].write_pads(_RAW, g, env["tmp"] / tag, "all")
+        return json.loads(p.read_text())
+
+    def setup(table_bg, pre_bg, extra=2, pin=True):
+        pre = table(pre_bg, "pre")
+        pre_p = env["tmp"] / "pre_real.json"
+        pre_p.write_text(json.dumps(pre))
+        t = table(table_bg, "cur")
+        if pin:
+            t = env["P"].apply_pin(t, pre, extra, log=lambda *a: None)
+        (env["pd"] / "r8.json").write_text(json.dumps(t))
+        return str(pre_p)
+
+    def go(g, *flags):
+        bgp = env["tmp"] / "bg_real.json"
+        bgp.write_text(json.dumps(g))
+        monkeypatch.setenv("STUB_BG", str(bgp))
+        return run(env, plan=plan, extra=["--upto", "r8", *flags])
+
+    env.update(setup=setup, go=go, plan=plan)
+    return env
+
+
+def _eff(e):
+    return json.loads(next(e["root"].glob("b_*/.ot-build/effective.json")).read_text())["r8"]
+
+
+def test_real_pinned_table_right_pre_and_extra_checks_clean(real):
+    pre = real["setup"](_bg(4), _bg(2))
+    assert real["go"](_bg(4), "--r8-pin-pre", pre, "--r8-pin-extra", "2") == 0
+    assert _eff(real) == "carried table equals the derivation"
+
+
+def test_real_pinned_table_stale_bus_groups_refresh_keeps_pin_and_rechecks(real):
+    pre = real["setup"](_bg(4), _bg(2))
+    assert real["go"](_bg(4, r0=5), "--r8-pin-pre", pre, "--r8-pin-extra", "2") == 0
+    assert _eff(real).startswith("refreshed")
+    assert "pin_r8_v2.py extra=2" in json.loads((real["pd"] / "r8.json").read_text())["note"]
+
+
+def test_real_wrong_extra_stops_before_healing(real, capsys):
+    pre = real["setup"](_bg(4), _bg(2), extra=2)
+    before = (real["pd"] / "r8.json").read_text()
+    assert real["go"](_bg(4), "--r8-pin-pre", pre, "--r8-pin-extra", "0") != 0
+    assert "differs from the extra=2" in "".join(capsys.readouterr())
+    assert (real["pd"] / "r8.json").read_text() == before
+
+
+def test_real_wrong_pre_with_sha_named_in_note_stops(real, capsys):
+    import hashlib
+    pre = real["setup"](_bg(4), _bg(2))
+    good = hashlib.sha256(Path(pre).read_bytes()).hexdigest()
+    t = json.loads((real["pd"] / "r8.json").read_text())
+    t["note"] += f" pre_sha256={good}"
+    (real["pd"] / "r8.json").write_text(json.dumps(t))
+    wrong = real["tmp"] / "wrong_pre.json"
+    wrong.write_text(json.dumps(real["r8"].write_pads(_RAW, _bg(3), real["tmp"] / "wp", "all") and
+                                json.loads(next((real["tmp"] / "wp").glob("*.json")).read_text())))
+    before = (real["pd"] / "r8.json").read_text()
+    assert real["go"](_bg(4), "--r8-pin-pre", str(wrong), "--r8-pin-extra", "2") != 0
+    assert "differs from the pre_sha256" in "".join(capsys.readouterr())
+    assert (real["pd"] / "r8.json").read_text() == before
+
+
+def test_real_pin_flags_on_plain_table_refused_and_table_untouched(real, capsys):
+    pre = real["setup"](_bg(4), _bg(2), pin=False)
+    before = (real["pd"] / "r8.json").read_text()
+    assert real["go"](_bg(4), "--r8-pin-pre", pre, "--r8-pin-extra", "2") != 0
+    assert "declares no deliberate pin" in "".join(capsys.readouterr())
+    assert (real["pd"] / "r8.json").read_text() == before
+    assert real["go"](_bg(4)) == 0                       # no flags: plain table checks clean, as before
+
+
+def test_real_missing_pre_path_is_a_clear_error_not_a_traceback(real, capsys):
+    real["setup"](_bg(4), _bg(2))
+    assert real["go"](_bg(4), "--r8-pin-pre", str(real["tmp"] / "nope.json"), "--r8-pin-extra", "2") != 0
+    out = "".join(capsys.readouterr())
+    assert "not a readable file" in out and "Traceback" not in out
+
+
+def test_real_pinned_table_without_flags_names_them(real, capsys):
+    real["setup"](_bg(4), _bg(2))
+    assert real["go"](_bg(4)) != 0
+    assert "--r8-pin-pre" in "".join(capsys.readouterr())
+
+
+def test_r8_pin_extra_without_pre_refused(env, capsys):
+    _pin_setup(env)
+    assert _stub_pin_run(env, None, "--r8-pin-extra", "0") != 0
+    assert "without --r8-pin-pre" in "".join(capsys.readouterr()) and _argv(env) == []
