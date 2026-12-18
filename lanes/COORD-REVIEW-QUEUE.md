@@ -77737,3 +77737,42 @@ of mine -- their builders should swap to c1f0a4ab before routing.
 - **Host differs from the baseline:** the M8 baseline ran on epyc13, this arm on epyc9.
 - **Predictions (registered 12-17):** COORD "converges", mine "stays above 1,000". Scored on the last GRT-0096 table, or on the capped lower bound if the 10/10 stop fires.
 - **Acceptance:** GRT-0021 must read M9. If it reads M8, COORD is told at once.
+# PR-REVIEW-243-1218: independent review of PR #243 (GRT-layer follow-ups)
+Head reviewed: 244f2cc50ef624b2d2353b2e474ea0610be9b1e5 (state OPEN, branch claude/grt-layer-followup-1218). Read-only; path-limited git archive (physical/common_flow, tools/autopilot, tools/fleet, tools/die_plan), deleted at end.
+## VERDICT: REQUEST-CHANGES (minor; no blocker for export safety)
+The mechanism works and never breaks the export drain. But one printed reason is wrong in a reachable case, one claimed reason is mislabeled, and 7 of 20 of my mutants survive (4 of the PR's own reasons are untested text). None of this can make a clean row appear; all are in the "explain why no row" layer, which is the whole point of the PR.
+## Checked and fine
+- Export drain: the probe wraps checked_grt_layer in try/except (OSError, ValueError, TypeError, AttributeError); JSONDecodeError (ValueError), list record (AttributeError) give a reason, no exception. grt_layer_row only calls say(); returns False as before; nothing parses stdout for it (only the new `say` line). Exit codes unchanged; wrapper still `exit 0` on any check failure.
+- No false alarm: a kit that gets a row prints no NOT-CHECKED (control reproduced: reason absent, grt_layer present). The elif means a row and a reason are mutually exclusive.
+- Install layout (#189 lesson): no new file is needed by standalone scripts; grt183_make.sh uses only $W, bash, stat, timeout (coreutils); the probe is the self-contained PROBE source (probe_unit via `python -I -`, passes).
+- Race tests are deterministic and red when their guard is mutated (log_race_off, db_race_off killed).
+- Wrapper: `[ "$lrc" = 0 ] || echo ...; else echo ...` parses; rc 124 names timeout and seconds; rc 3 does not.
+## Mutants (20, pytest of the 3 GRT suites)
+KILLED (13): no say; kitless gate; no-db reason off; mismatch text; config text; timeout unsized; floor 0; rate x10; silent failed check; timeout unnamed; log race off; db race off; probe reason dropped.
+SURVIVED (7): reason_symlink_text, reason_onelog_text, reason_missing_text, reason_shape_text, reason_unreadable, err_devnull, err_path_msg.
+## What ran / not
+Ran: 61 tests of test_grt_layer_followup_1218 + table_1217 + truth_1217 (pass); reason probes with synthetic kits; shell timeout formula (0 / 4 GB / 1 TB / failing stat); real wrapper with err file as symlink and as directory; 20 mutants.
+Not run: the PR's full 86 (gate/install-layout suites), a real export drain, any real kit, hub-side table write, remote-host older-PROBE case.
+## 2026-12-18  M11 (OWNER 12-18): t7, t29, t8 regenerated and in bind; t72 BLOCKED (no qualifying M9 overflow record)
+**ONE rt pin for every stage: 436f8c48328e** (current main). It contains the m11_exception writer and the lane_pg_trim NULL-via fix (0 crashing lines in its copy). It is pinned through kit_wave --rt with --pin-flow-refresh, the bind runs from it, and every ot-run unit gets caller OT_TOOLSTALE_RT.
+**Units.** N is the final GRT-0096 Total at M9 from the arm's own log. Each M11 arm is a sha-checked copy of that M9 arm's plan, plus one entry: die.layer_budget.stack_exception = {max M11, reason "OWNER 12-18 instruction + M9 GRT overflow N (M9 kit ...)"} (stack13.py:491,531 refuse M11 without it).
+| unit | M9 overflow N | source of N | M11 arm | unit id |
+|---|---|---|---|---|
+| t7 | 4,975 | epyc10 t7/armI_vnne 5_1_grt.log:1384 (COORD's figure; the lowest arm was armC2 at 3,312) | epyc13 t7/m11_armI | oth-ubuntu-1646454-1797602591 |
+| t29 | 6,423 | epyc10 t29p/armC_ft2align/route_trimfix :1384 | epyc9 t29p/m11_armC | oth-ubuntu-362599-1797602610 |
+| t8 | 32,850 | epyc13 t8/armC_widen_route1217 :1375 (lowest of armA 33,801 / armB1 36,988 / armC) | epyc9 t8/m11_armC | starting |
+- The signal cap is raised to match: OT_CONS_MAX_LAYER=M11 with OT_GEN_STACK13=1 OT_GEN_STACK13_MAX=M11. The old arms' M9 cap would otherwise have kept signals at M9. Every other flag is unchanged from each M9 arm.
+- **Leases:** 72 h ot_lease plus an entry marker on each arm, and the lane-level marker on epyc9.
+**Exception rows.** The writer (m11_exception.py, appending to ~/coord/lanes/M10-M11-EXCEPTIONS.tsv) refuses until the M11 kit has its own GRT log with a final total.
+- A watcher launches each route as a measurement with OT_LAYER_PROBE=1, which the M11 admission hold accepts.
+- **Before route it checks:** MAX_ROUTING_LAYER and the signal cap are both M11 with the stack13 tech; no sourced s81_lane_pg_trim.tcl still has the NULL-via line; whether the macro-placement sha and density match the M9 kit.
+- **After GRT** it runs the writer, first with --dry-run, then for real.
+- **Any failed check stops that arm before route.**
+**Risk.** t8's M9 kit came from the older m9apply recipe. If the macro-placement sha differs, the writer refuses t8 on its pairing check; the watcher logs MATCH or DIFFERS.
+**FOR COORD**
+- **(1) t72 is NOT launched.** Every t72 arm was stopped by the watchdog before GRT finished, so no log has a final total and the cancel table has no t72 row; the writer accepts neither. Options:
+  - run one M9 GRT on t72 to completion with the watchdog off for that run;
+  - or record a cancel-table row from a watchdog stop.
+  Which?
+- **(2) The "a2fa52a98aeb34fd3" in the owner note is not a commit.** Git rejects it as a malformed object name; it has the shape of an agent id, so it may name the lane that made the abstract fix. Please give the commit sha if one should be checked.
+- 2026-12-18 06:05 PST HOST-REPORT 2026-12-18 06:05 | tolera L21.01/112 units0 free409G | loved- L16.27/96 units13 free425G | outgoi L9.73/96 units18 free141G | renewe L37.57/96 units29 free984G | civil- L24.70/96 units7 free105G | mighty L23.17/96 units13 free607G | exact- L4.40/96 units4 free91G | helped L5.66/112 units5 free91G | HOST-CAPS ok (0 owned caps) | TOOL-COPY 1 copies (1 ALERT > 24 h): intel2:keep_renew_all.sh[PINNED-RT,58 h]
