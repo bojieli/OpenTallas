@@ -82527,3 +82527,4 @@ Identical: 3 failed, 7 passed on BOTH clean main (127c332c9cb) and the head: tes
 ## (4) mutants of gen_phys.py (10 attempted, 8 applied; tests = the 16 above): 8 RED
 RED: old ft_slots condition restored (2 tests); opt-in never takes effect; opt-in sets the marker but not gpl_plain; marker line not written; marker text reverted to the non-FT wording; explicit --gpl-plain refusal removed; GPL_*=0 lines dropped; opt-in always on. (2 patterns did not exist as I wrote them and were not applied.)
 Not run: a route of the kit; whether plain GPL converges on the ft_slots types (the author's evidence: hand-patched svc_lo rs__t6 converged in 462 iterations).
+- 2026-12-18 11:57 PST FLEET ALERT epyc8 scratch2 free 99 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
