@@ -871,3 +871,15 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - intel2 ~/kvpvr/pcclk_manifest.json and pcclk_run_1217.log, which hold each PCCLK verdict line and the record sign-off path.
   - Sources still exist (checked just now): all five 6_final.odb under epyc9 PC-REBUILD/kv3_pc__cl5a95b461__r882954158_rb1/<gen>/... (that tree is leased since 12-18). The sixth PCCLK row (kv3_pc__cl254f2e73__r872e39b5a, db 80948f3e) was checked in place on epyc13 KV-PC-STUCK and its db is present.
   - So nothing unique is lost. If the PCCLK rows ever need re-proof, re-run pc_clk_check on the epyc9 sources (minutes each).
+- 2026-12-18 07:07 PST KV-PV-REBUILD 2026-12-18 15:1x UTC -- R81 T5 export of held routed dbs: unit -> exported -> record
+  | unit | exported | record id / state |
+  | kv3_pv_v1e (intel3 c5_v1e_cdx17fm9, db 3849d566, M9, GRT 0, router DRC 0) | NOT YET, running | stage-1 record (block-pin short scan + PG) on the base 6_final.odb is being written now (stage1/short_scan done, pg_connectivity running at 15:05Z). Plain stage1_resume, detail route reused, no ECO or stage-2 touches the base. Record id follows when the record lands; the export spools on tier ROUTED. |
+  | kv3_pv_v3e (intel3 c5_v3e_cdx17fm9, db 0a2dbf5e, M9, GRT 92, router DRC 54) | NOT YET, running | Same path; short scan running since 14:44Z. If shorts = 0 it exports as tier ROUTED with router DRC 54 as its mark, under the exporter's router-DRC>0 rule. |
+  | kv3_pv_v6 (epyc7 c5_v6_p11, db 32f18cae, M9, GRT 77, router DRC 54) | NO | The stage-1 record exists (stage1/signoff.json) but is tier NOT-ROUTED: "short_scan: FAIL shorts 19". The exporter has no "routed, shorts under classification" path. auto_export exports a non-signed record only as tier ROUTED, and signoff.py:4781 defines ROUTED as short scan PASS with 0 shorts and PG PASS; router DRC may be anything, but shorts must be 0. Exporting it would need an exporter rule change, not a lane action. I did not force it. |
+  | lepw_mus | other lane | -- |
+  v6 short classification (drc_truth keep-all on the base db, epyc7 dt_c5_v6_p11, done 15:00Z):
+  - The 44 "Short" markers are all on M5. 19 are two-net shorts, which matches the stage-1 short scan's 19. These are REAL net-to-net shorts in the routed db, not abstract artefacts.
+  - The other 25 are single-net markers ("short or non-net source"), a net against a non-net shape. They are the macro-obstruction candidates (the blanket M4-M6 OBS class) and are not counted by the short scan.
+  - The same pattern holds on v6n p9r2: 39 markers, 11 two-net, short scan 11. On v7 p9r2: 34 markers, 18 two-net markers (short scan 9).
+  - So these kits need a short repair (an incremental reroute of the shorted nets) before any of them can export. Next I list the shorted net pairs and their M5 locations, and check whether they cluster at macro pin windows (qkd_kvs / sram pins at M4-M5).
+  - v4 p9m9 (4 shorts): classification still running on intel3.

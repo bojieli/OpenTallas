@@ -78991,3 +78991,31 @@ HEAD/QC DRC-proven per day: still published nowhere: count-audit to add a per-da
 Reviews: only on change (R80 W12 adopted from now): COORD stops reviewing PRs that change no count and no guard.
 Orphan watchers 306 h (CODEX-H2, QC-WAVE): OPS-LANE/FLEET-OPS to stop by exact pid.
 - 2026-12-18 07:05 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797606339 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
+# COUNT-AUDIT on PR #100 (odb_short_scan macro-pin contact), 12-18, read-only
+Author: PR #100 is by the shared GitHub identity bojieli (commits "Bojie Li"); branch claude/macro-pin-contact-1216; the body says it closes the verification gap of issue #96 (CFG7-CLOCK-OPEN), so the lane is probably STACK-TOOLS (NOT VERIFIED: nothing in the PR names the lane). I am not the author.
+## What I could measure (live evidence, tally 12-18 07:xx; script exposure100.py)
+- Counted units (stage 1, four dies): 713 have a pin-sweep result, 113 have none (S81 45, QC 29, KV 39). ALL 713 results carry scanner_version = None (scanned before #132); with SCANNER_VERSION 2 every one of them is a re-scan candidate.
+- Exposure to the new check (stats.macros > 0, i.e. macro pins on routed nets): 231 of 713 (S81 204, QC 13, KV 10, HEAD 4); 482 have no macro instances and cannot be affected. Of the 231, 15 are signed (QC 10, HEAD 3, S81 1, KV 1). 213 of them already carry a macro_pin_landing record.
+- HOW MANY WOULD FLIP: NOT MEASURABLE read-only. The new verdict is computed from the routed database (wire touching the macro pin's own metal); no stored result holds it. Only a scan run of the new scanner on the 231 exposed databases answers it (the 713 stored results cannot).
+## How a flip reaches the count (read from main, routed_tier/stage1_tally)
+1. Pin-sweep results (evidence/LAYERS2/pinsweep/results): routed_tier.pin_sweep reads only `pin_shapes` and `shorts`. open_no_contact is a new stats key and does not change `shorts`, so a re-scan through the sweep channel moves NO tally number and writes no COUNT-CHANGES row; it only exits non-zero under --fail-exit.
+2. Sign-off records: signoff.short_scan_result turns the record's short_scan verdict to FAIL on open_no_contact. Stored record bodies are not rewritten; only a NEW record (re-sign, re-export) is affected. In the tally, drop_unswept accepts a record only with short_scan verdict PASS: a new FAIL record is dropped with the reason text "no pin-pair scan of this database" (misleading for an open-pin FAIL), and the unit keeps its count only if another undropped record exists. Any such loss would appear as a COUNT-CHANGES row with that misleading reason.
+3. So: counted numbers cannot move at merge time; they can move later, unit by unit, when an exposed unit gets a new record. Re-scanning all 713 does not itself flip anything in the tally.
+## Requests for the PR (I did not edit it)
+- Body: add the KNOWN LIMIT sentence COORD asked for: a macro pin abutted to a block pin, cell pin, BTerm or PG metal is not recognised and can still read open (already in CONTACT_LIMIT; state it in the PR text). Add the measured exposure above (231 of 713; 15 signed) and "flips unmeasured; the scan run on the 231 is the measurement".
+- Suggest: run the new scanner once, report-only, on the 231 exposed counted databases (the AGIdock/fleet copies in the disk lane's census) BEFORE merge; the count of open_no_contact > 0 is the flip number, and abutted_unjudged is the false-open suspect class.
+- Suggest (tally side, mine, small PR on request): when a record's short_scan FAIL reason is macro_pin_contact, carry a distinct reason text instead of "no pin-pair scan of this database", so a COUNT-CHANGES row names the cause.
+- OPS-LANE 07:06 PST trend: intel3 scratch2 355469 MB.
+- 2026-12-18 07:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-18 07:07 PST KV-PV-REBUILD 2026-12-18 15:1x UTC -- R81 T5 export of held routed dbs: unit -> exported -> record
+  | unit | exported | record id / state |
+  | kv3_pv_v1e (intel3 c5_v1e_cdx17fm9, db 3849d566, M9, GRT 0, router DRC 0) | NOT YET, running | stage-1 record (block-pin short scan + PG) on the base 6_final.odb is being written now (stage1/short_scan done, pg_connectivity running at 15:05Z). Plain stage1_resume, detail route reused, no ECO or stage-2 touches the base. Record id follows when the record lands; the export spools on tier ROUTED. |
+  | kv3_pv_v3e (intel3 c5_v3e_cdx17fm9, db 0a2dbf5e, M9, GRT 92, router DRC 54) | NOT YET, running | Same path; short scan running since 14:44Z. If shorts = 0 it exports as tier ROUTED with router DRC 54 as its mark, under the exporter's router-DRC>0 rule. |
+  | kv3_pv_v6 (epyc7 c5_v6_p11, db 32f18cae, M9, GRT 77, router DRC 54) | NO | The stage-1 record exists (stage1/signoff.json) but is tier NOT-ROUTED: "short_scan: FAIL shorts 19". The exporter has no "routed, shorts under classification" path. auto_export exports a non-signed record only as tier ROUTED, and signoff.py:4781 defines ROUTED as short scan PASS with 0 shorts and PG PASS; router DRC may be anything, but shorts must be 0. Exporting it would need an exporter rule change, not a lane action. I did not force it. |
+  | lepw_mus | other lane | -- |
+  v6 short classification (drc_truth keep-all on the base db, epyc7 dt_c5_v6_p11, done 15:00Z):
+  - The 44 "Short" markers are all on M5. 19 are two-net shorts, which matches the stage-1 short scan's 19. These are REAL net-to-net shorts in the routed db, not abstract artefacts.
+  - The other 25 are single-net markers ("short or non-net source"), a net against a non-net shape. They are the macro-obstruction candidates (the blanket M4-M6 OBS class) and are not counted by the short scan.
+  - The same pattern holds on v6n p9r2: 39 markers, 11 two-net, short scan 11. On v7 p9r2: 34 markers, 18 two-net markers (short scan 9).
+  - So these kits need a short repair (an incremental reroute of the shorted nets) before any of them can export. Next I list the shorted net pairs and their M5 locations, and check whether they cluster at macro pin windows (qkd_kvs / sram pins at M4-M5).
+  - v4 p9m9 (4 shorts): classification still running on intel3.
