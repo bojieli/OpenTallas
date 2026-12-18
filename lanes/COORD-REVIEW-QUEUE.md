@@ -81238,3 +81238,5 @@ Read-only; path-limited archive, store/plan read on intel2, scratch deleted; not
 Tests at head: test_lef_override.py 21 passed (my full die_plan archive; the count rule in the pinned-rows test was lowered from 40 to 39 as expected). Six mutants (re-add row, map md5, TSV md5, three pg_precheck variants): all RED.
 Not run: kits, route, the real live plan other than the 1203 formG plan, the full die_plan suite. Merge is safe and not urgent for the 79 types as measured; the lane should re-check against the plan the waves actually use.
 - OPS-LANE 10:11 PST trend: epyc10 scratch2 58875 MB (floor 50 GB), epyc14 scratch2 2605581 MB (floor 150 GB).
+- OPS-LANE 10:12 PST trend: intel3 scratch2 227411 MB.
+- 2026-12-18 10:12 PST DONE 10:12 hourly: 641 any / 504 current (+0 / +0 vs 09:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
