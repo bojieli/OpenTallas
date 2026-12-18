@@ -9337,6 +9337,8 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     macro_moves = macro_move_table(t, tn)
     if gpl_plain and not t.get("ft_slots"):
         raise ValueError(f"type {tn}: --gpl-plain is for pure-FT corridor kits; the type has no ft_slots")
+    if not gpl_plain and not t.get("ft_slots") and gpl_plain_optin_on():     # OT_GPL_PLAIN_OPTIN: explicit opt-in, non-FT type only
+        gpl_plain = True
     import core_clock_groups as CG
     grouped = CG.network_manifest(P, tn)  # reject incomplete endpoint/network data before writing a kit
     ib = insertion_binding(P, tn)
@@ -11526,6 +11528,17 @@ def gpl_sparse_overflow(die=None, tn=None, env=None):
 # default, until its exact gate passes").  Its gate is one matched unit built with it reaching routed export + DRC 0 + timing pass; the
 # measured evidence stops at CTS (w__t1 arm A legalised and entered CTS).  Unset / off -> every kit is byte-identical to before.
 SVC_LO_RECIPE_FLAG = "OT_GPL_SVC_LO_RECIPE"
+
+
+# OT_GPL_PLAIN_OPTIN: explicit opt-in that lets a type WITHOUT ft_slots take plain global placement (as --gpl-plain does for pure-FT
+# corridor kits).  Off by default: plain GPL drops timing-driven repair-buffer keeping, so the --gpl-plain refusal stays for ordinary kits.
+GPL_PLAIN_OPTIN_FLAG = "OT_GPL_PLAIN_OPTIN"
+
+
+def gpl_plain_optin_on(env=None):
+    """True when the gen env opts a non-FT type into plain GPL (OT_GPL_PLAIN_OPTIN=1)."""
+    env = os.environ if env is None else env
+    return str(env.get(GPL_PLAIN_OPTIN_FLAG, "")).strip().lower() in ("1", "true", "on", "yes")
 
 
 def gpl_svc_lo_recipe_on(env=None):
