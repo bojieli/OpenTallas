@@ -84943,3 +84943,14 @@ intel3: ot-disk-autoprune.service
 - 2026-12-18 02:50 PST FLEET epyc14 scratch2 free 80 GB (< 150): fleet floor alarm
 - OPS-LANE 02:50 PST trend: intel3 scratch2 54021 MB.
 - OPS-LANE 02:51 PST trend: epyc10 scratch2 36960 MB (floor 50 GB), epyc14 scratch2 81454 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-18 02:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-18 02:52 PST: 29 running jobs, PROGRESSING 15, PLATEAU 1, SLOW 3, NO-PROGRESS 10, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc14 t2_pv_v2e stats_before stage 55.7 h job 55.7 h: no new meaningful log line for 55.7 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 48.2 h job 51.2 h: no new meaningful log line for 47.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 47.9 h job 51.0 h: no new meaningful log line for 47.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc14 t2_pv_v1b stats_before stage 33.3 h job 33.3 h: no new meaningful log line for 33.3 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS intel3 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 32.0 h job 33.6 h: no new meaningful log line for 31.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 30.3 h job 30.3 h: no new meaningful log line for 29.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 26.0 h job 26.0 h: no new meaningful log line for 25.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel2 gen 5_1_grt stage 24.8 h job 29.2 h: no new meaningful log line for 20.5 h; last: [INFO GRT-0102] Start extra iteration 21/30
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 24.2 h job 26.5 h: no new meaningful log line for 23.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 gen 4_1_cts stage 21.9 h job 22.0 h: no new meaningful log line for 10.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
