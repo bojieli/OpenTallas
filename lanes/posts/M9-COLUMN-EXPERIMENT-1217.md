@@ -895,3 +895,69 @@ under, and the falsifier is unchanged: **void unless the staged cfg7 sha is `869
 92 GB free, 98% used, no new work placed there by this lane. The disk lane owns it. My own five
 directories there total 13.5 GB, and arm 5 has staged nothing because it was never admitted, so the
 drop is not this lane's.
+
+## Addendum 12 — five columns routed at M9, deck runs launched, and which pair would isolate rebuild from layer (2026-12-18 ~06:10 UTC)
+
+### Results after the limit stop
+
+| unit | layer | GRT ovf | DRT viol | stage-1 `6_final.odb` | sha256-8 |
+|---|---|---|---|---|---|
+| `pv88891f20` (col A) | M9 | **0** | **0** | 1,466,410,501 B | `6a8a2440` |
+| `pvb22875c0` (col B) | M9 | **0** | — | 1,694,212,028 B | `840057f9` |
+| `pv8c197f8e` (arm) | M9 | **0** | **0** | 1,831,124,447 B | `ef96afb3` |
+| `pvb3e2a60a` (arm) | M9 | **0** | **0** | 1,830,881,414 B | `e26b34e1` |
+| `pv697f40c9` (arm) | M9 | **0** | **0** | 1,830,713,824 B | `8b61df33` |
+| `pvb49c16c8` (arm) | M9 | **0** | — | none yet; route resume running | — |
+
+`pv88891f20`'s route build reproduced the first build's GRT line for line (M9, total 0, same
+per-layer usage with M9 at 0.31%), so the result is deterministic across two independent builds.
+
+**No RELAUNCH-ALL unit is over the M9 gate**, so the owner's 12-18 M11 instruction reaches none of
+them: every one of the six reports `OT layer overflow final: total 0`. No M11 kit was generated and
+no exception row was written by this lane.
+
+### Deck runs launched
+
+Four staged into `MERGED-DRC/rec/<key>/`, each sha-verified against its source before launch, each
+dir on a 72 h lease, each running `merged_drc_record.py --need-all-cores --landing-check` against the
+72-entry core cache on epyc13. The baseline they are measured against is the M8 record
+`20a03297e3f94fba…` = **FAIL, 29 new markers at hard cores**
+{`V4.M5.AUX.2`: 3, `V4.S.1-2-3`: 24, `M4.W.3`: 2}.
+
+Before launch the new shas appeared in **0 of 585** `MERGED-DRC.tsv` rows and **0 of 205**
+`COLUMN-DECK.tsv` rows, so no verdict for any M9 export existed. **No count claim is made here**: a
+pending count change needs its own COUNT-CHANGES row, not a statement in this post.
+
+### Which pair isolates the rebuild from the layer: NONE of the ones I have
+
+COORD is right that the M8 -> M9 convergence may be the rebuild rather than the layer, and I want to
+be plain that **no pair in this experiment separates them.** All six columns are *fresh builds* —
+synth, floorplan, place, CTS, GRT — so each differs from its M8 prior in both the routing layer and
+the entire placement, and in three of four arms the prior view is unverified as well (Addendum 7).
+Four arms converging to 0 on the identical staged 1129 view shows the **view** is not the variable
+among them; it does not separate layer from rebuild.
+
+The cheapest test that would isolate it, with what already exists:
+
+> **Re-run only the routing stages of one arm's own M9 kit with `MAX_ROUTING_LAYER = M8`, from that
+> kit's own `4_cts` database.** Same placement, same clock tree, same staged view, same tools, same
+> host — one variable, the layer ceiling.
+
+`pv697f40c9` is the candidate: it has GRT total 0, a routed export, 0 DRT violations, and is the unit
+whose prior view is the one I actually measured (1129 lineage). If that arm re-routes clean at M8,
+the layer was never the lever for this family and the rebuild was; if it reproduces an overflow, the
+layer is.
+
+**This needs an exception and I have not run it.** The `LAYER-DEFAULT` gate refuses M8, and my lane
+brief forbids an M8 diagnostic without an owner-accepted reason. The alternative direction — taking
+the M8 prior's placement and routing it at M9 — is not available: three arms have no prior kit on any
+host I could search, and `pv697f40c9`'s only prior is a Codex canary carrying `DO_NOT_COUNT`.
+
+### Hosts
+
+Arm 5 reached epyc8 and was refused fast: `KW_FAIL kit_rtl: NOT-RUN every requested host is held
+(epyc8: DI…)` — COORD's `epyc8 DISK-SPACE COORD 1217 10:34 PST` hold, with epyc8 at 141 GB free, under
+the 150 GB threshold COORD set for it. No kit and no work-dir content were created, so there was
+nothing to copy and no duplicate. Arm 5 was regenerated on **epyc9** (977 GB free, 838 GB memory),
+with `.no-ff-swap` written into the lane directory there **before any kit existed** — necessary,
+because the `funcdefects-ffexact` daemon is live on epyc9 too (pid 3606570), not only epyc8.
