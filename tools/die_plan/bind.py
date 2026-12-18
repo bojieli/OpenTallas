@@ -7743,6 +7743,21 @@ def cmd_bind(a):
     rep["n_advisories"] = len(B.advisories)
     rep["advisory_by_class"] = _count_cls(B.advisories)
     _fresh_write_text(out / "bind_report.json", json.dumps(_stamp_plan(rep), indent=1))
+    if getattr(a, "strict", False) and not B.errors and not only_types_requested():     # ADV-STN-SRC-HOP post-bind (KV-PV-REBUILD): gate ON; OT_ADV_STN_SRC_HOP_POSTBIND=warn|off opts out
+        import adv_stn_src_hop as _SH
+        _sh = _SH.postbind(raw, a.plan, out)
+        for _l in _sh["lines"]:
+            print(f"bind: ADV_STN_SRC_HOP {_l}", flush=True)
+        rep["adv_stn_src_hop"] = {k: _sh[k] for k in ("mode", "gate", "verdict", "n_fail", "n_warn", "receipt")}
+        if _sh["errors"]:                    # a FLAG fails the bind: the report names it as errors, so no consumer reads this out as a valid bind
+            B.errors.extend(_sh["errors"])
+            rep["errors"], rep["n_errors"] = B.errors[:2000], len(B.errors)
+            try:
+                import bind_stream
+                bind_stream.finish(getattr(B, "_stream", None), _sh["errors"])
+            except Exception as exc:
+                print(f"bind: WARN BIND_STREAM finish (adv_stn_src_hop): {type(exc).__name__}: {exc}", flush=True)
+        _fresh_write_text(out / "bind_report.json", json.dumps(_stamp_plan(rep), indent=1))
     try:                                     # BIND-STREAM-ENDED 11-25: the end marker a kit-store snapshot keeps (blob mtimes do not)
         import bind_stream
         bind_stream.mark_ended(getattr(B, "_stream", None))

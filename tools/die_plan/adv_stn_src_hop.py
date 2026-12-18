@@ -58,7 +58,13 @@ CASE 2  kv3_pv_v5n (TT -1,582 ps), lane L2776: receiver leg i_vport_E_N_vo_d3_p 
     rows(raw, plan_path, tree=None, bind_out=None, **kw) -> (rows, stats)
         row = dict(type, kind, status, conn, src, bits, seated, hop_um (worst), mean_hop_um, plan_hop_um, stations, over_ps, ...);
         kind SRC-HOP / LEG / UNSTAGED-BITS / UNKNOWN-STATION / UNKNOWN-ROW / UNKNOWN-TYPE / SEAT-DISAGREE; status FLAG / OK / UNSEATED / UNKNOWN.
-    kw: seats = {type: {register instance: (x, y)}}, types = set of type names, max_lines, require_bind (default False; main() passes True).
+    postbind(raw, plan_path, bind_out) -> info: the ONE post-bind call, made by bind.py at the end of a successful strict bind (the first bind of a plan
+        has no bind out for the in-bind PRE, so this is where the real bug class is judged).  Gate ON by default there (a FAIL line is a bind error,
+        bind_report.json n_errors > 0, exit 1); OT_ADV_STN_SRC_HOP_POSTBIND=warn is the logged opt-out (advisory), =off skips it.  Receipt OUT/adv_stn_src_hop.json.
+    SOURCE-BEYOND-BANKS: a source register that is a plan station u_ist_<bus>_<k> named beyond the row (k >= regs_um, or a bit >= its bank width) is a
+        row naming station, index and width: FAIL under the gate, UNKNOWN WARN otherwise.
+    PV-DISAGREE compares the d expression with whitespace removed and the declared W (whitespace-tolerant); nothing else is normalised.
+    kw: seats ={type: {register instance: (x, y)}}, types = set of type names, max_lines, require_bind (default False; main() passes True).
     env: OT_ADV_STN_SRC_HOP_SEATS = JSON file of the same seats; OT_ADV_STN_SRC_HOP_GATE=1: FLAG lines (and a failed run) become FAIL lines,
          never truncated, and main() exits 1.  Runtime: about 0.1 s for the 22 stations of the real kv3_pv_v6e (2.7 MB RTL); under plan_advisory the
          per-check cap is OT_PLAN_ADVISORY_TIMEOUT_S (120 s), after which the line is 'not checked'.
@@ -79,6 +85,7 @@ REACH_UM = 405.0
 MAX_LINES = 20
 GATE_ENV = "OT_ADV_STN_SRC_HOP_GATE"
 SEATS_ENV = "OT_ADV_STN_SRC_HOP_SEATS"
+POSTBIND_ENV = "OT_ADV_STN_SRC_HOP_POSTBIND"
 DISAGREE_UM = 1.0
 _IST = re.compile(r"^u_ist_(.+)_(\d+)$")
 _ROUTED = re.compile(r"routed\s+(\d+(?:\.\d+)?)\s*um")
@@ -89,6 +96,17 @@ _FACE = re.compile(r"->\s*face:([A-Za-z_][\w]*)")
 
 def gate_on():
     return os.environ.get(GATE_ENV, "") == "1"
+
+
+def _norm_ws(expr):
+    """the PV-DISAGREE comparison key of a d expression: WHITESPACE ONLY is cosmetic (every whitespace run removed); any other character differs"""
+    return re.sub(r"\s+", "", str(expr or ""))
+
+
+def _declared_w(text, name):
+    """the W of `ot_dp_st #(.W(n)) <name> (`, whitespace-tolerant inside the parentheses (`.W( 768 )` is `.W(768)`); None when not declared"""
+    m = re.search(r"#\s*\(\s*\.W\(\s*(\d+)\s*\)[^)]*\)\s*\)?\s*" + re.escape(name) + r"\s*\(", text)
+    return int(m.group(1)) if m else None
 
 
 def _reach():
@@ -167,6 +185,27 @@ def _sites(row, j, width):
     return None, "none"
 
 
+def _beyond_banks(ists, inst, bl):
+    """a source that is a plan station u_ist_<bus>_<k> but is named beyond the row's stations / banks -> (reason, index, width) or None.
+    A station index k >= len(regs_um) names no station; a source register bit b >= len(bank k) names no site (width = len(bank), the epoch site included).
+    Never an IndexError, never silence: the caller writes a named row (a FAIL under the gate)."""
+    m = _IST.match(inst)
+    row = ists.get("bus:" + m.group(1)) if m else None
+    if row is None:
+        return None
+    k = int(m.group(2))
+    regs = [r for r in row.get("regs_um") or [] if H._xy(r)]
+    banks = row.get("bit_sites_um")
+    if k >= len(regs):
+        return f"station index {k} beyond the {len(regs)} station(s) of row bus:{m.group(1)}", k, len(regs)
+    if banks and len(banks) == len(regs):
+        w = len(banks[k]) if isinstance(banks[k], (list, tuple)) else 0
+        far = sorted({b for _i, b in bl if b >= w})
+        if far:
+            return f"register bit {far[0]} ({len(far)} bit(s) from {far[0]}) beyond the bank width {w} of bank {k}", far[0], w
+    return None
+
+
 def _plan_seats(rs, inst):
     """{reg bit: (x, y)} of the plan's relay_sites seats of a register ('<inst>.q[i]' / '<inst>/q[i]')"""
     out = {}
@@ -230,8 +269,7 @@ def src_rows(tn, t, files, over, reach, stats, seen):
         for name, (mod, _path, conns) in insts.items():
             if not name.startswith("u_ist_") or not H.STAGE_MOD.match(mod):
                 continue
-            mw0 = re.search(r"#\s*\(\s*\.W\((\d+)\)[^)]*\)\s*\)?\s*" + re.escape(name) + r"\s*\(", text)
-            sig = (re.sub(r"\s+", "", conns.get("d", "")), mw0.group(1) if mw0 else None)
+            sig = (_norm_ws(conns.get("d", "")), _declared_w(text, name))     # whitespace-only differences are not a disagreement
             if (tn, name) in seen:                                     # <module>.sv and <module>__pv*.sv carry the same instance
                 if seen[(tn, name)] != sig:
                     out.append(dict(type=tn, kind="UNKNOWN-STATION", status="UNKNOWN", conn="", src=name, bits=0, hop_um=None, plan_hop_um=None,
@@ -260,8 +298,7 @@ def src_rows(tn, t, files, over, reach, stats, seen):
                                 stations=0, over_ps=0, why="d is not a wiring expression of known nets: not judged"))
                 continue
             W = len(dbits)
-            mw = re.search(r"#\s*\(\s*\.W\((\d+)\)[^)]*\)\s*\)?\s*" + re.escape(name) + r"\s*\(", text)
-            declared = int(mw.group(1)) if mw else None
+            declared = _declared_w(text, name)
             sites, _how = _sites(row, j, W)
             prev = f"u_ist_{m.group(1)}_{j - 1}" if j > 0 else None
             tgt0 = sites[0] if sites else None
@@ -282,6 +319,11 @@ def src_rows(tn, t, files, over, reach, stats, seen):
                 if prev and inst == prev:
                     continue
                 seat, how = seats_of(inst, max(b for _i, b in bl) + 1)
+                bey = _beyond_banks(ists, inst, bl)
+                if bey:                                                 # a named row, not one 'not checked' line for the whole run
+                    out.append(dict(type=tn, kind="UNKNOWN-STATION", status="UNKNOWN", conn=conn, src=f"{name} <- {inst}", bits=len(bl), hop_um=None,
+                                    plan_hop_um=None, stations=0, over_ps=0, gate_fail=True, index=bey[1], width=bey[2],
+                                    why=f"SOURCE-BEYOND-BANKS: source {inst} named beyond its banks ({bey[0]})"))
                 hops, miss = [], 0
                 for i, b in bl:
                     s, tpt = seat(b), (sites[i] if sites and i < len(sites) else None)
@@ -480,8 +522,13 @@ def findings(raw, plan_path, tree=None, bind_out=None, **kw):
                 warns.append(f"WARN {CHECK} {r['type']}: UNKNOWN UNSTAGED-BITS {r['src']}: {r['bits']} of {r['width']} bits have no station row; its staged "
                              f"leg(s) {','.join(r['via'])} are routed {_f(r['routed_um'])} um > reach {reach:g}; resolve those bits' sources from the "
                              f"bound RTL (the routed length is the narrow piece's own, not a verdict on the other bits)")
+        idx = [f"{fail} {CHECK} {r['type']}: UNKNOWN {r['conn']} station {r['src'].split(' <- ')[0]}: {r['why']}; index {r['index']}, width {r['width']}; "
+               f"fix: name a source station / bit that the row's regs_um and bit_sites_um carry"
+               for r in rr if r.get("gate_fail")]
         unk = {}
         for r in rr:
+            if r.get("gate_fail"):
+                continue
             if r["kind"] in ("UNKNOWN-STATION", "UNKNOWN-ROW", "UNKNOWN-TYPE"):
                 unk.setdefault((r["type"], r["kind"], r["why"]), []).append(r["src"])
         for (tn, kind, why), names in sorted(unk.items()):
@@ -499,9 +546,51 @@ def findings(raw, plan_path, tree=None, bind_out=None, **kw):
                 f"seats file {st['seats_file'] or 'none'}; {time.time() - t0:.1f} s"
                 f"{' (first ' + str(cap) + ' listed)' if not gate_on() and len(flags) > cap else ''}; "
                 f"{'GATE ON (' + GATE_ENV + '=1)' if gate_on() else 'advisory'}")
-        return head + shown + warns + [summ]
+        return head + idx + shown + warns + [summ]
     except Exception as e:  # noqa: BLE001
         return [f"{fail} {CHECK} not checked: {type(e).__name__}: {str(e)[:200]}"]
+
+
+def postbind(raw, plan_path, bind_out, tree=None):
+    """POST-BIND call (bind.py, end of a successful STRICT bind): the check against the plan and the FRESH bind out, with the gate ON unless
+    OT_ADV_STN_SRC_HOP_POSTBIND=warn (advisory, FAIL lines become WARN) or =off (not run; logged).  Any other value is the gate.
+    Gate ON means: every FAIL line (FLAG group, plan-only LEG flag, REACH-MISMATCH, a source named beyond its banks, a failed run, a bind out that
+    cannot be read) is returned in `errors` for bind to count as bind errors (bind_report.json n_errors > 0, strict exit 1, no topology receipt).
+    UNSEATED / UNKNOWN stay WARN, as in the CLI.  The receipt OUT/adv_stn_src_hop.json (written here, whatever the mode) holds every line.
+    -> dict(mode, gate, verdict PASS / FAIL / ADVISORY / OFF, n_fail, n_warn, lines, errors, receipt); never raises."""
+    mode = (os.environ.get(POSTBIND_ENV, "") or "gate").strip().lower()
+    info = dict(schema="opentallas.adv_stn_src_hop_postbind.v1", env=POSTBIND_ENV, mode=mode, gate=mode not in ("warn", "off"), bind_out=str(bind_out),
+                verdict="OFF", n_fail=0, n_warn=0, lines=[], errors=[], receipt=None)
+    if mode == "off":
+        info["lines"] = [f"WARN {CHECK} post-bind check OFF ({POSTBIND_ENV}=off): the source-seat hops of this bind were not checked"]
+        info["n_warn"] = 1
+    else:
+        old = os.environ.get(GATE_ENV)
+        os.environ[GATE_ENV] = "1" if info["gate"] else "0"                # the post-bind mode decides; restored below
+        try:
+            lines = findings(raw, plan_path, None, str(bind_out), max_lines=100000, require_bind=True)
+        except Exception as e:  # noqa: BLE001
+            lines = [f"{'FAIL' if info['gate'] else 'WARN'} {CHECK} not checked: {type(e).__name__}: {str(e)[:200]}"]
+        finally:
+            if old is None:
+                os.environ.pop(GATE_ENV, None)
+            else:
+                os.environ[GATE_ENV] = old
+        info["lines"] = lines
+        fails = [x for x in lines if x.startswith("FAIL ")]
+        info["n_fail"], info["n_warn"] = len(fails), len(lines) - len(fails)
+        info["errors"] = [f"ADV_STN_SRC_HOP {x[len('FAIL ' + CHECK) + 1:]}" for x in fails]
+        info["verdict"] = "FAIL" if fails else ("PASS" if info["gate"] else "ADVISORY")
+    try:
+        rp = os.path.join(str(bind_out), "adv_stn_src_hop.json")
+        tmp = f"{rp}.{os.getpid()}.tmp"
+        with open(tmp, "w") as f:
+            json.dump({k: v for k, v in info.items() if k != "receipt"}, f, indent=1)
+        os.replace(tmp, rp)
+        info["receipt"] = rp
+    except OSError as e:
+        info["lines"] = info["lines"] + [f"WARN {CHECK} receipt not written: {e}"]
+    return info
 
 
 def main(argv=None):

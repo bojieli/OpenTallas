@@ -756,3 +756,114 @@ def test_plan_station_source_with_a_bank_count_mismatch_is_unseated_not_guessed(
     raw, sv = _plan_station_source(1, nregs=2)                                                         # FEWER banks than regs_um entries
     few = _by_src(S.rows(raw, "p.json", None, _bind_out(tmp_path / "c", sv=sv), seats=MEASURED)[0], "_1")["u_ist_bb_0"]
     assert few["status"] == "UNSEATED" and few["hop_um"] is None
+
+
+# ----------------------------------------------------------------------------------------------- source named beyond its banks
+def _beyond_rows(tmp, banks_width=None, k=0):
+    raw, sv = _plan_station_source(1)
+    if banks_width is not None:
+        row = [r for r in raw["partition_types"][TYPE]["internal_stations"] if r["conn"] == "bus:bb"][0]
+        row["bit_sites_um"] = [[[1501.2, 170.64]] * banks_width]
+    return raw, S.rows(raw, "p.json", None, _bind_out(tmp, sv=sv.replace("u_ist_bb_0", f"u_ist_bb_{k}") if k else sv), seats=MEASURED)[0]
+
+
+def _beyond(rr):
+    return [r for r in rr if r.get("gate_fail")]
+
+
+def test_source_station_beyond_the_row_is_a_named_row_not_an_exception(tmp_path, monkeypatch):
+    _gate(monkeypatch, False)
+    raw, rr = _beyond_rows(tmp_path, k=5)                                                              # row bus:bb has 1 station; the source says _5
+    b = _beyond(rr)
+    assert len(b) == 1 and b[0]["status"] == "UNKNOWN" and b[0]["index"] == 5 and b[0]["width"] == 1
+    assert "u_ist_bb_5" in b[0]["why"] and "SOURCE-BEYOND-BANKS" in b[0]["why"]
+    ln = [x for x in S.findings(raw, "p.json", None, _bind_out(tmp_path / "w", sv=_plan_station_source(1)[1].replace("u_ist_bb_0", "u_ist_bb_5")), seats=MEASURED)
+          if "SOURCE-BEYOND-BANKS" in x]
+    assert len(ln) == 1 and ln[0].startswith("WARN ADV-STN-SRC-HOP kv3_pv_v6e: UNKNOWN") and "index 5, width 1" in ln[0] and "station u_ist_" in ln[0]
+
+
+def test_source_bit_beyond_the_bank_width_is_a_named_row(tmp_path):
+    _raw, rr = _beyond_rows(tmp_path, banks_width=100)                                                 # source bits 0..255, bank holds 100 sites
+    b = _beyond(rr)
+    assert len(b) == 1 and b[0]["index"] == 100 and b[0]["width"] == 100 and "bit 100 (156 bit(s) from 100)" in b[0]["why"]
+    _raw, ok = _beyond_rows(tmp_path / "ok", banks_width=257)
+    assert not _beyond(ok)                                                                             # a bank that holds every bit: no row
+
+
+def test_source_beyond_banks_fails_under_the_gate_and_is_never_cut(tmp_path, monkeypatch):
+    _gate(monkeypatch, True)
+    raw, sv = _plan_station_source(1)
+    sv = sv.replace("u_ist_bb_0", "u_ist_bb_5")
+    lines = S.findings(raw, "p.json", None, _bind_out(tmp_path, sv=sv), seats=MEASURED, max_lines=1)    # a tiny cap must not drop a FAIL
+    f = [x for x in lines if "SOURCE-BEYOND-BANKS" in x]
+    assert len(f) == 1 and f[0].startswith("FAIL ADV-STN-SRC-HOP ") and "index 5, width 1" in f[0]
+
+
+# ----------------------------------------------------------------------------------------------- PV-DISAGREE is whitespace-only
+def _pv_pair(tmp, edit):
+    sv = (FX / "kv3_pv_v6e_part.sv").read_text()
+    bo = _bind_out(tmp, with_sv=False)
+    Path(bo, "rtl", "kv3_pv_v6e_part__pv1.sv").write_text(sv)
+    Path(bo, "rtl", "kv3_pv_v6e_part__pv2.sv").write_text(edit(sv))
+    rr, _ = S.rows(_plan(), "p.json", None, bo, seats=MEASURED)
+    return rr, [r for r in rr if "PV-DISAGREE" in r.get("why", "")]
+
+
+def test_pv_disagree_ignores_whitespace_only_differences(tmp_path):
+    base, _ = _pv_pair(tmp_path / "base", lambda sv: sv)
+    rr, d = _pv_pair(tmp_path / "ws", lambda sv: sv.replace("#(.W(768))", "#( .W( 768 ) )").replace("q[127:0], i_astk", "q[127:0] ,\n      i_astk"))
+    assert S._declared_w("ot_dp_st #( .W( 768 ) ) u_x (", "u_x") == 768
+    assert not d and len(rr) == len(base)                                                              # no line, same rows
+
+
+def test_pv_disagree_reports_real_differences(tmp_path):
+    for name, edit in (("w", lambda sv: sv.replace("#(.W(768))", "#(.W(770))")), ("d", lambda sv: sv.replace("q[127:0], i_astk", "q[126:0], i_astk", 1)),
+                       ("punct", lambda sv: sv.replace("q[127:0], i_astk", "q[127:0] | i_astk", 1)),                  # only punctuation differs: not cosmetic
+                       ("w_spaced", lambda sv: sv.replace("#(.W(768))", "#( .W( 770 ) )"))):
+        _rr, d = _pv_pair(tmp_path / name, edit)
+        assert len(d) == 1, name
+
+
+# ----------------------------------------------------------------------------------------------- post-bind call
+def test_postbind_gate_is_on_by_default_and_a_flag_is_an_error(tmp_path, monkeypatch):
+    monkeypatch.delenv("OT_ADV_STN_SRC_HOP_POSTBIND", raising=False)
+    monkeypatch.delenv("OT_ADV_STN_SRC_HOP_GATE", raising=False)
+    bo = _bind_out(tmp_path)
+    info = S.postbind(_plan(), "p.json", bo)
+    assert info["gate"] and info["verdict"] == "FAIL" and info["n_fail"] >= 1 and info["errors"]
+    assert all(e.startswith("ADV_STN_SRC_HOP kv3_pv_v6e") or e.startswith("ADV_STN_SRC_HOP ") for e in info["errors"])
+    assert os.environ.get("OT_ADV_STN_SRC_HOP_GATE") is None                                           # the gate env is restored
+    rec = json.loads((Path(bo) / "adv_stn_src_hop.json").read_text())
+    assert rec["verdict"] == "FAIL" and rec["lines"] == info["lines"] and rec["mode"] == "gate"
+    assert any(x.startswith("FAIL ADV-STN-SRC-HOP kv3_pv_v6e:") and "FLAG" in x for x in info["lines"])
+
+
+def test_postbind_clean_plan_passes_and_unseated_stays_warn(tmp_path, monkeypatch):
+    monkeypatch.delenv("OT_ADV_STN_SRC_HOP_POSTBIND", raising=False)
+    info = S.postbind(_seat_all_at(100.0), "p.json", _bind_out(tmp_path))
+    assert info["verdict"] == "PASS" and not info["errors"] and info["n_fail"] == 0
+    un = S.postbind(_plan(relay_sites={}), "p.json", _bind_out(tmp_path / "u"))                       # nothing seated: UNKNOWN, not clean, not a FAIL
+    assert un["verdict"] == "PASS" and any("UNSEATED" in x for x in un["lines"])
+
+
+def test_postbind_warn_is_the_logged_opt_out(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_ADV_STN_SRC_HOP_POSTBIND", "warn")
+    monkeypatch.setenv("OT_ADV_STN_SRC_HOP_GATE", "1")                                                 # an explicit post-bind opt-out wins over the CLI gate env
+    info = S.postbind(_plan(), "p.json", _bind_out(tmp_path))
+    assert not info["gate"] and info["verdict"] == "ADVISORY" and info["errors"] == [] and info["n_fail"] == 0
+    assert any(x.startswith("WARN ") and "FLAG" in x for x in info["lines"]) and not any(x.startswith("FAIL ") for x in info["lines"])
+    assert os.environ["OT_ADV_STN_SRC_HOP_GATE"] == "1"
+    assert json.loads((Path(tmp_path) / "bind_out" / "adv_stn_src_hop.json").read_text())["mode"] == "warn"
+
+
+def test_postbind_off_does_not_run_and_says_so(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_ADV_STN_SRC_HOP_POSTBIND", "off")
+    info = S.postbind(_plan(), "p.json", _bind_out(tmp_path))
+    assert info["verdict"] == "OFF" and not info["errors"] and len(info["lines"]) == 1 and "OFF" in info["lines"][0]
+
+
+def test_postbind_failed_run_is_an_error_under_the_gate_never_a_raise(tmp_path, monkeypatch):
+    monkeypatch.delenv("OT_ADV_STN_SRC_HOP_POSTBIND", raising=False)
+    monkeypatch.setattr(S, "rows", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom")))
+    info = S.postbind(_plan(), "p.json", _bind_out(tmp_path))
+    assert info["verdict"] == "FAIL" and any("not checked: RuntimeError" in e for e in info["errors"])
