@@ -1306,6 +1306,8 @@ PY_LOADERS = {                     # every one is refused on main; round 7: a Py
     "rglob_path_var": "d = Path('/work/fixes')\nfor p in d.rglob('*'):\n    exec(p.read_text())\n",
     "glob_plain_var": "d = '/work/fixes'\nfor p in glob.glob(d + '/*'):\n    exec(open(p).read())\n",
     "join_assigned_var": "d = os.path.join('/work', 'fixes')\nfor n in os.listdir(d):\n    exec(open(os.path.join(d, n)).read())\n",
+    "chained_literal": "base = Path('/work')\nd = base / 'fixes'\nfor p in d.glob('*'):\n    exec(p.read_text())\n",
+    "chained_join": "base = '/work'\nd = os.path.join(base, 'fixes')\nfor n in os.listdir(d):\n    exec(open(os.path.join(d, n)).read())\n",
     "env_var_no_work": "d = os.environ.get('FIXDIR')\nfor n in os.listdir(d):\n    exec(open(os.path.join(d, n)).read())\n",
     "env_direct": "for n in os.listdir(os.environ['FIXDIR']):\n    exec(open(n).read())\n",
     "argv_scandir": "for e in os.scandir(sys.argv[1]):\n    exec(open(e.path).read())\n",
@@ -1326,6 +1328,19 @@ def test_fgs_a_python_literal_assignment_is_substituted_into_later_uses_only(tmp
     assert lines[1] == "glob.glob('/work/fixes' + '/*')"
     # a name never assigned a /work literal stays a name (the stale kit_contract.py: `kd.glob('*')` with kd a parameter)
     assert F._py_literals_substituted(F.code_lines("def f(kd):\n    return kd.glob('*')\n"))[1].strip() == "return kd.glob('*')"
+
+
+@pytest.mark.parametrize("body", [
+    "d = sys.argv[1]\nfor n in os.listdir(d):\n    exec(open(os.path.join(d, n)).read())\n",
+    "run = sys.argv[1:]\nfor n in os.listdir('.'):\n    exec(open(n).read())\n",
+    "def load(kd):\n    for p in Path(kd).glob('*'):\n        exec(p.read_text())\n",
+])
+def test_fgs_the_python_launch_limits_are_pinned(tmp_path, body):
+    """PR #106 follow-up: the three shapes main refused that this rule cannot tell from the stale tools' own listings (see the
+    LIMITS paragraph of _py_literals_substituted); pinned so a change is noticed, not decided by accident"""
+    k = _chained_kit(tmp_path, "lim", CHAIN, {
+        "chain.tcl": WRITES_TCL + "exec python3 /work/l.py\n", "l.py": PY_HEAD + body, "fixes/reseat": FIX})
+    assert "fixes/reseat" not in _names(k)
 
 
 def test_fgs_python_listing_of_a_variable_directory_is_a_stated_limit(tmp_path):
