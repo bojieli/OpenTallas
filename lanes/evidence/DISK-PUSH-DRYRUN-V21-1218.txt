@@ -1,0 +1,19 @@
+# DISK-EPYC10 push v2.1 DRY RUN record (COORD 12-18). No deletes. The real push resumes only on the reviewer's GO + COORD's read.
+# Code that will run: /tmp/pushguard.py, /tmp/counted_v21.py, /tmp/push_walker_v21.py, /tmp/push_delete_v21.py (+ /tmp/automark.py)
+# Rules: leases local+hub realpath fail-closed (at/above/below); newest max(mtime,ctime) recursive < 48 h -> DEFERRED-24H;
+#        lane roots never candidates; non-auto marker blocks; FLEET auto marker authorises only its own depth>=2 dir;
+#        delete-time final check re-reads leases, markers, newest write, holders, and re-hashes counted-size .odb vs a fresh counted list.
+# Tests: /tmp/pushguard_test.py (20 checks, 8/8 mutants red), /tmp/pushguard_v21_test.py (29 checks, 6/7 mutants red; missing-list mutant masked by the empty-list fail-closed)
+
+## Old (v1) push processes SIGKILLed 12-18 (COORD-approved; exact pid; identity verified: hostname, full argv as printed at pause, state T, user ubuntu)
+epyc7  loved-redfish    1745352 python3 -I /tmp/push_walker.py (start 14:23:52)   2056303 bash /tmp/push_delete_after_walk.sh (14:35:59)
+epyc8  outgoing-giraffe 1735175 python3 -I /tmp/push_walker.py (14:23:47)         1970337 bash /tmp/push_delete_after_walk.sh (14:35:55)
+epyc9  renewed-glider   1086816 bash /tmp/push_delete_after_walk.sh (14:35:50)    1086821 python3 -I /tmp/push_delete.py (14:35:50)
+epyc10 civil-redfish    3185462 python3 -I /tmp/push_walker.py (14:23:38)         190786  bash /tmp/push_delete_after_walk.sh (14:35:53)
+epyc13 mighty-parakeet  2101194 python3 -I /tmp/push_walker.py (14:23:58)         2379020 bash /tmp/push_delete_after_walk.sh (14:36:03)
+epyc14 exact-sole       3619071 bash /tmp/push_delete_after_walk.sh (14:35:49)    3619074 python3 -I /tmp/push_delete.py (14:35:49)
+intel2 tolerant-swine   2611990 python3 -I /tmp/push_walker.py (06:24:00)         2966420 bash /tmp/push_delete_after_walk.sh (06:36:04)
+intel3 helped-puma      1226929 bash /tmp/push_delete_after_walk.sh (14:35:51)    1226935 python3 -I /tmp/push_delete.py (14:35:51)
+(16 killed, 0 skipped, 0 gone)
+
+## Per-host dry-run results: appended when all 8 hosts finish
