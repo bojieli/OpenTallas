@@ -84614,3 +84614,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 00:29 PST trend: intel3 scratch2 16260 MB. ALARM intel3 below 20 GB;
 - 2026-12-18 00:30 PST FLEET epyc8 disk 00:30 PST: 99% used, 110 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-18 00:30 PST FLEET epyc14 scratch2 free 80 GB (< 150): fleet floor alarm
+- 2026-12-18 00:30 PST NOTICE [FLEET-WATCH-1015 -> S81-DSDV-PREFLOOR] GRT-LABEL watchdog: 1 job(s) with a GRT DESIGN-FAIL label whose overflow has been flat or rising for >= 3 h: epyc8 dpkit-dsdv_slice_lepe_nh_mus_C__t1-3771023 dsdv_slice_lepe_nh_mus_C__t1 (DESIGN-FAIL: GRT-0273 (clock NDR dropped under congestion); overflow 45629 -> 68761 over 3.0 h; job 43.6 h, 24 GB). Notice only, the watchdog does not cancel: S81-DSDV-PREFLOOR decides (ot-run --cancel <unit>) or posts 'KEEP <unit> <why>'.
