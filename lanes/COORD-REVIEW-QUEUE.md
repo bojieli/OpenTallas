@@ -84023,3 +84023,12 @@ Required before approve: F1 and F2(a,b) with tests; test pins for M22, M23, M25,
 - OPS-LANE 14:24 PST trend: intel3 scratch2 168025 MB.
 - OPS-LANE 14:24 PST trend: epyc10 scratch2 157320 MB (floor 50 GB), epyc14 scratch2 2466807 MB (floor 150 GB).
 - 2026-12-18 14:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 46G; epyc14 66% 2.4T; epyc9 86% 1007G; epyc10 98% 154G; epyc7 66% 2.6T; intel3 96% 164G;
+# UNIT-FAIL 2026-12-18 14:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
