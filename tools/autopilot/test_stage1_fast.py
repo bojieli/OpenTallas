@@ -1089,7 +1089,9 @@ def test_fgs_a_directory_listing_scopes_like_a_glob(tmp_path):
     ("foreach f [glob fixes/a?.tcl] {", {"fixes/a?.tcl"}),
     ("for f in /work/fixes/*; do . $f; done", {"fixes/*"}),
     ("for p in os.listdir('/work/fixes'):", {"fixes/*"}),
-    ("expr {$a * $b}", set()),                              # a bare wildcard on a line that lists nothing
+    ("expr {$a * $b}", set()),
+    ("set n [expr {$w*h}]", set()),                         # arithmetic, a name char on one side: not a pattern
+    ("regsub {s*export} $x y", set()),                      # a regexp is not a path or a listing                              # a bare wildcard on a line that lists nothing
     ("# foreach f [glob /work/fixes/*] { source $f }", set()),   # a comment is not a code line
     ("set x [glob /tmp/elsewhere/*]", set()),               # outside the kit
     ("source /work/fixes/x.tcl", set()),                    # a static name is code_names' job, not a pattern
@@ -1214,7 +1216,6 @@ def test_fgs_a_kit_copied_shipped_tool_with_os_path_join_does_not_open_the_fallb
     """round 4, the 18-kit sample shape: generated kits carry byte-identical copies of these tools; their os.path.join lines are
     not a loader.  The prose marker must stay out of scope (the 12-16 false refusal)."""
     src = _shipped(name).read_text()
-    assert F.reads_unnamed(src)                       # it WOULD trigger if it were not the shipped tool
     k = _chained_kit(tmp_path, "copy_" + name[:3], CHAIN, {
         "chain.tcl": WRITES_TCL + "exec python3 /work/%s\n" % name, name: src, "EVIDENCE_ONLY": EVIDENCE_ONLY, "NOTE": FIX})
     assert _names(k) == []
@@ -1231,6 +1232,48 @@ def test_fgs_an_outside_shipped_tool_unchanged_opens_no_globs_or_fallback(tmp_pa
     F.scan(k, sizes)
     if any(s["scope"] == "outside" for s in sizes):                      # only when reached code treats it as a loadable source
         assert _names(k) == []
+
+
+STALE_KIT = Path(__file__).resolve().parent / "fixtures" / "stale_kit"
+
+
+def _stale_files():
+    return {p.name[:-4]: p.read_text() for p in sorted(STALE_KIT.glob("*.txt"))}
+
+
+def test_fgs_a_real_stale_generated_kit_tool_set_plus_the_prose_marker_still_launches(tmp_path):
+    """round 4, measured on 18 real hub kits: generated kits carry OLDER copies of the flow tools (bytes differ from the shipped
+    ones, so a hash skip cannot help) and kit scripts with `*` arithmetic, regexes and computed paths.  These seven files are copied
+    unchanged from S81-DSDV-PREFLOOR/nativeRF1Cold1217_nh/gen/dsdv_slice_lepe_nh_mus_C__t1 (stored as .txt so the shipped-tool
+    index does not see them).  With the writer tier open and the 12-16 prose marker added the kit must launch."""
+    files = _stale_files()
+    assert len(files) == 7
+    chain = WRITES_TCL + "".join("source /work/%s\n" % n for n in files if n.endswith(".tcl")) + \
+        "".join("exec python3 /work/%s\n" % n for n in files if n.endswith(".py"))
+    k = _chained_kit(tmp_path, "stale", CHAIN, dict(files, **{"chain.tcl": chain, "EVIDENCE_ONLY": EVIDENCE_ONLY, "NOTE": FIX}))
+    for n in files:                                                 # none of them is a byte copy of a shipped tool
+        assert not F.shipped_identical(k / n), n
+    sizes = []
+    F.scan(k, sizes)
+    assert any(s["scope"] == "source" and s["file"] == "kit_modes.py" for s in sizes)
+    assert _names(k) == []
+    assert not any(s["fallback"] for s in sizes)
+
+
+def test_fgs_the_stale_tool_set_does_not_hide_a_real_loader(tmp_path):
+    chain = WRITES_TCL + "".join("source /work/%s\n" % n for n in _stale_files() if n.endswith(".tcl")) + "exec sh /work/load.sh\n"
+    k = _chained_kit(tmp_path, "stale2", CHAIN, dict(_stale_files(), **{
+        "chain.tcl": chain, "load.sh": "cd /work/fixes\nfor f in *; do . $f; done\n", "fixes/reseat": FIX, "NOTE": FIX}))
+    assert "fixes/reseat" in _names(k)
+
+
+def test_fgs_a_format_built_python_path_still_refuses(tmp_path):
+    """`glob.glob('/work/{}/*'.format(d))` was refused on main; dropping `.format(` had launched it (round 4)"""
+    k = _chained_kit(tmp_path, "fmt", CHAIN, {
+        "chain.tcl": "exec python3 /work/gen.py\nsource /work/out.tcl\n",
+        "gen.py": "import glob\nfor f in glob.glob('/work/{}/*'.format('fixes')):\n    open('/work/out.tcl', 'a').write(open(f).read())\n",
+        "fixes/reseat": FIX})
+    assert _names(k) == ["fixes/reseat"]
 
 
 def test_fgs_a_modified_copy_of_a_shipped_tool_is_not_exempt(tmp_path):
@@ -1275,8 +1318,13 @@ def test_fgs_the_fallback_does_not_widen_a_kit_that_names_static_paths(tmp_path)
 
 
 @pytest.mark.parametrize("text, want", [
-    ("for f in *; do . $f; done\n", True),
-    ("for f in a *; do . $f; done\n", True),
+    ("cd /work/fixes\nfor f in *; do . $f; done\n", True),
+    ("cd d\nfor f in a *; do . $f; done\n", True),
+    ("(cd /work/fixes; for f in *; do . $f; done)\n", True),
+    ("for f in /work/a *; do . $f; done\n", True),               # the line itself names /work
+    ("for f in *; do . $f; done\n", False),                    # no cd, no /work: a loop over the working directory of a tool
+    ("glob.glob('/work/{}/*'.format(d))\n", True),            # .format( pinned (main refuses it)
+    ("print('{}/*'.format(d), open(os.path.join(a, b)))\n", False),   # no /work on the line
     ("for f in /work/fixes/*; do . $f; done\n", False),
     ("glob.glob(f'/work/{d}/*')\n", True),
     ("open(os.path.join('/work', n))\n", True),

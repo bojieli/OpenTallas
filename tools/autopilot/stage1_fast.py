@@ -693,7 +693,7 @@ def code_globs(text):
             if rel is None:
                 continue
             rel = _strip_star_dirs(rel)
-            if lists or re.search(r"[A-Za-z0-9_.+]", rel):
+            if lists or ("/" in rel and re.search(r"[A-Za-z0-9_.+]", rel)):    # `$w*h`, `*_*`, a regex: not a path, not on a listing line
                 out.add(rel)
         if lists:
             for tok in DIR_TOKEN.findall(ln):
@@ -709,13 +709,24 @@ def code_globs(text):
 # main refused.  On such a line the scope is every text file ("being scanned costs nothing, not being scanned costs a skipped fix").
 FOR_STAR = re.compile(r"\bfor\s+\w+\s+in\s+(?:[^;]*\s)?\*(?=\s|;|$)")
 PY_READER = re.compile(r"\bopen\(|\bglob\b|\blistdir\b|\biterdir\b|\bscandir\b|\bwalk\b|\bread_text\b|\bread_bytes\b|\bPath\(")
-PY_COMPUTED = re.compile(r"""\bf['"]|os\.path\.join|\bjoinpath\b|['"]\s*%\s|['"]\s*\+|\+\s*['"]|\bPath\([^)]*\)\s*/""")
+PY_COMPUTED = re.compile(r"""\bf['"]|os\.path\.join|\bjoinpath\b|\.format\(|['"]\s*%\s|['"]\s*\+|\+\s*['"]|\bPath\([^)]*\)\s*/""")
+
+
+CD_LINE = re.compile(r"\b(?:cd|pushd)\s+\S")
 
 
 def reads_unnamed(text):
-    """-> the first CODE line of `text` that reads files by a name or pattern this scope rule cannot resolve (see above), else ''"""
+    """-> the first CODE line of `text` that reads files by a name or pattern this scope rule cannot resolve (see above), else ''.
+    Narrow on purpose (PR #106 round 4: 11 of 18 real kits were falsely refused when any computed path counted): `for f in *`
+    counts after a `cd` / `pushd` (or when the line itself names /work), and a Python computed path counts only on a line that
+    names /work -- the kit's own directory is the thing an unnamed read can hand over."""
+    cd_seen = False
     for ln in code_lines(text):
-        if FOR_STAR.search(ln) or (PY_READER.search(ln) and PY_COMPUTED.search(ln)):
+        if CD_LINE.search(ln):
+            cd_seen = True
+        if FOR_STAR.search(ln) and (cd_seen or "/work" in ln):
+            return ln.strip()
+        if "/work" in ln and PY_READER.search(ln) and PY_COMPUTED.search(ln):
             return ln.strip()
     return ""
 
