@@ -8012,3 +8012,4 @@
 - 2026-12-18 15:00 PST FLEET epyc8 disk 15:00 PST: 100% used, 38 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-18 15:10 PST FLEET epyc8 disk 15:10 PST: 100% used, 37 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-18 15:19 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.59 avg60=1.40; load 42.52
+- 2026-12-18 15:20 PST FLEET epyc8 disk 15:20 PST: 100% used, 35 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
