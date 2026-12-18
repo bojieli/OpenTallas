@@ -698,3 +698,480 @@ def test_cancel_row_cite_accepted_with_the_hub_over_ssh(env, hub, capsys):
 
     assert add(m11, m9, exc, "--m9-fail-host", "hub", cite=cite, fs9=X.Fs("epyc14", run)) == 0, capsys.readouterr().err
     assert "unit bound to the M9 kit by hub:%s/%s" % (st, OTSTATUS.name) in exc.read_text()
+
+
+# ---- OWNER WAIVER (S81-LEAF-OVF 12-18: t72's M9 GRT ended on the in-kit overflow stop, rc 21, before the watchdog could cancel it) -----
+# the real arm log cut before its GRT-0096 report, at M9, ending on the t72 hub run's real iteration lines (oth-ubuntu-632269-1797603321,
+# epyc9 .../t72/armN_ft1north/hubgrt/gen/ot_s81sl_leaf__t72 5_1_grt.log lines 348-1368)
+T72_STOP = ("[INFO GRT-9132] OT congestion iteration 0/10: 2D overflow 917451 (H 250427 V 667024) max 78 on 166095 edges.\n"
+            "[INFO GRT-9130] OT congestion iteration 8/10: 2D overflow 243580 (H 104266 V 139314) max 29 on 71991 edges, delta -5339.\n"
+            "[INFO GRT-9130] OT congestion iteration 9/10: 2D overflow 228650 (H 100884 V 127766) max 28 on 67956 edges, delta -14930.\n"
+            "[INFO GRT-0102] Start extra iteration 10/10\n")
+_LOG = (FIX / "m11_5_1_grt.log").read_text().replace("Max routing layer: M11", "Max routing layer: M9").split("\n")
+M9_STOP_LOG = "\n".join(_LOG[:357]) + "\n" + T72_STOP
+STOP_LINE = 357 + 3                                   # the 'iteration 9/10 ... 228650' line
+REF = "OWNER 12-18"                                    # the pinned form; the hub's OWNER-RULES line 144 is its 12-18 entry
+OT_UNIT = "oth-ubuntu-2956126-1797415368"             # the ot-run unit of the real status record (OTSTATUS)
+RULES_12_18 = ("- 2026-12-18 OWNER (via COORD, verbatim): \"yes, fix the abstracts at the source ... go with M11 immediately for all "
+               "these types.\" COORD consequences: S81-OVFSTOP-10 owns the abstract.\n")
+
+
+@pytest.fixture
+def stopped(tmp_path, monkeypatch):
+    """the M11 arm and an M9 pair whose GRT was STOPPED (no GRT-0096, no CANCEL-DESIGN-FAIL row), and a hub (tmp_path/hub): its
+    OWNER-RULES with the 12-18 entry as the last line, COORD's authorisation row for the arm, and the real ot-status record"""
+    m11 = make_kit(tmp_path, ARM, (FIX / "m11_config.mk").read_text())
+    m9 = make_kit(tmp_path, "c1x_t6", M9_CFG, grt=M9_STOP_LOG)
+    write_runlog(m9)
+    exc = tmp_path / "lanes" / "M10-M11-EXCEPTIONS.tsv"
+    exc.parent.mkdir()
+    shutil.copy(REAL, exc)
+    hubd = tmp_path / "hub"
+    (hubd / "lanes").mkdir(parents=True)
+    (hubd / "OWNER-RULES-1206.md").write_text("# OWNER RULES\n- 2026-12-16 OWNER (via COORD): GEOMETRY GATE IS ADVISORY\n" + RULES_12_18)
+    auth_row(tmp_path, m9)
+    st = hubd / "ot-status"
+    st.mkdir()
+    (st / OTSTATUS.name).write_text(OTSTATUS.read_text().replace(REAL_M9, str(m9.parent.parent)))
+    monkeypatch.setattr(X, "HUB_OWNER_RULES", (str(hubd / "OWNER-RULES-1206.md"),))
+    monkeypatch.setattr(X, "HUB_WAIVER_AUTH", (str(hubd / "lanes" / "M11-WAIVER-AUTH.tsv"),))
+    monkeypatch.setattr(X, "HUB_OT_STATUS", str(st))
+    monkeypatch.setattr(X, "HUB_HOST", "")                      # the test's hub is this machine
+    return tmp_path, m11, m9, exc
+
+
+REAL_HUB = (X.HUB_OWNER_RULES, X.HUB_WAIVER_AUTH, X.HUB_OT_STATUS)           # the constants as shipped
+
+
+def auth_row(root, m9, unit=ARM, cite=None, ot=OT_UNIT, expiry="2099-01-01T00:00:00Z", ref=REF, header=True, extra="", sha=None):
+    """COORD's append-only ledger, as the test's hub holds it; returns its path"""
+    f = root / "hub" / "lanes" / "M11-WAIVER-AUTH.tsv"
+    cite = cite or "%s/%s:%d" % (m9, GRT9, STOP_LINE)
+    sha = sha or hashlib.sha256((m9 / GRT9).read_bytes()).hexdigest()
+    f.write_text(("# unit\tm9_cite\tm9_log_sha256\tm9_ot_unit\texpiry_utc\tref\n" if header else "")
+                 + "\t".join((unit, cite, sha, ot, expiry, ref)) + "\n" + extra)
+    return f
+
+
+# KIT/run_grt.log of the t72 hub run (epyc9 .../ot_s81sl_leaf__t72/run_grt.log lines 1382-1388): the same iteration lines, then the
+# overflow gate's class line and grt183_make.sh's stop marker
+T72_RUNLOG_TAIL = ("[INFO GRT-0102] Start extra iteration 10/10\n"
+                   "OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=ot_s81sl_leaf__t72 rule=ITER_OVERFLOW overflow=67816 "
+                   "hot=(1161,344)-(1204,387)um share=17% cong_total=67816 cong_class=OVER-MACRO fix=widen-channel; overflow 67816\n"
+                   "Terminated\n"
+                   "make[1]: *** [Makefile:585: do-5_1_grt] Terminated\n"
+                   "make: *** [Makefile:603: do-grt] Terminated\n")
+T72_MARK = "OT_GRT_STOP grt_overflow: stage rc 143 -> 21 (no re-run)\n"
+
+
+def write_runlog(m9, body=None, mtime=2_000_100):
+    f = m9 / "run_grt.log"
+    f.write_text(body if body is not None else M9_STOP_LOG.replace("[INFO GRT-0102] Start extra iteration 10/10\n", "") + T72_RUNLOG_TAIL + T72_MARK)
+    os.utime(f, (mtime, mtime))
+    return f
+
+
+def waive(m11, m9, exc, *extra, ref=REF, line=STOP_LINE, overflow="228,650", fs9=None):
+    a = ["--m9-stop-cite", "%s/%s:%d" % (m9, GRT9, line)] if line else []
+    a += ["--m9-stop-overflow", overflow] if overflow is not None else []
+    a += ["--owner-waiver", ref] if ref is not None else []
+    return add(m11, m9, exc, *a, *extra, cite=False, fs9=fs9 or ssh_as("epyc14"))
+
+
+def test_waiver_writes_a_labelled_row_that_admits_and_is_not_counted(stopped, monkeypatch, capsys):
+    root, m11, m9, exc = stopped
+    old = exc.read_bytes()
+    ledger = root / "hub" / "lanes" / "M11-WAIVER-AUTH.tsv"
+    lbytes, lns = ledger.read_bytes(), ledger.stat().st_mtime_ns
+    assert waive(m11, m9, exc) == 0, capsys.readouterr().err
+    assert ledger.read_bytes() == lbytes and ledger.stat().st_mtime_ns == lns        # COORD's ledger is read, never written
+    new = exc.read_bytes()
+    assert new.startswith(old) and new.count(b"\n") == old.count(b"\n") + 1
+    row = new.decode().rstrip("\n").split("\n")[-1].split("\t")
+    assert row[0] == ARM and row[1] == "M11"
+    assert row[4] == "arm (not counted; basis=OWNER-WAIVER)"                    # the LOUD label, in the counted column
+    assert row[2].startswith("basis=OWNER-WAIVER ref=%s; M9 stop evidence %s/%s:%d;" % (REF, m9, GRT9, STOP_LINE))
+    assert "2D overflow 228650" in row[2] and "iteration 9/10" in row[2]
+    # (#287 review 5) the sha256 of the cited log and of run_grt.log, the authorisation row and the bound unit are in the row
+    assert "cited log sha256 %s" % hashlib.sha256((m9 / GRT9).read_bytes()).hexdigest() in row[2]
+    assert "run_grt.log sha256 %s" % hashlib.sha256((m9 / "run_grt.log").read_bytes()).hexdigest() in row[2]
+    assert "authorisation %s/hub/lanes/M11-WAIVER-AUTH.tsv:2 (unit %s," % (root, ARM) in row[2] and "expires 2099-01-01T00:00:00Z" in row[2]
+    assert "unit bound to the M9 kit by %s/hub/ot-status/%s" % (root, OTSTATUS.name) in row[2] and "OWNER-RULES-1206.md entry" in row[2]
+    assert H.exceptions(str(exc)) == {ARM}                                     # still an ARM row: the hold admits it
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("tally_marks", HERE.parent / "autopilot" / "tally_marks.py")
+    if spec and Path(spec.origin).is_file():
+        sys.path.insert(0, str(HERE.parent / "autopilot"))
+        try:
+            T = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(T)
+        except Exception:                                                      # noqa: BLE001 - the counter is optional in a narrow tree
+            T = None
+        if T is not None:
+            assert ARM not in {u for u, *_ in T.m10_m11_exceptions(exc.parent)}   # and never counted
+
+
+@pytest.mark.parametrize("ref", ["", "   ", "OWNER 12-18 go with M11 immediately", "owner 12-18", "OWNER 12-18x", "go with M11", "OWNER 1-18"])
+def test_waiver_without_a_reference_is_refused(stopped, capsys, ref):
+    root, m11, m9, exc = stopped
+    refused(capsys, "OWNER-WAIVER", waive(m11, m9, exc, ref=ref))
+    assert exc.read_bytes() == REAL.read_bytes()
+
+
+@pytest.mark.parametrize("kw,why", [
+    (dict(line=None), "needs --m9-stop-cite"),
+    (dict(overflow=None), "is not a number"),
+    (dict(overflow="228651"), "shows 2D overflow 228650, --m9-stop-overflow says 228651"),
+    (dict(line=STOP_LINE - 1, overflow="243580"), "is not where the run stopped"),
+    (dict(line=STOP_LINE + 1), "is not an '[INFO GRT-913x]"),
+    (dict(line=200), "is not an '[INFO GRT-913x]"),
+])
+def test_waiver_with_missing_or_mismatched_evidence_is_refused(stopped, capsys, kw, why):
+    root, m11, m9, exc = stopped
+    err = refused(capsys, "WAIVER-EVIDENCE", waive(m11, m9, exc, **kw))
+    assert why in err, err
+    assert exc.read_bytes() == REAL.read_bytes()
+
+
+def test_waiver_evidence_must_be_the_m9_kits_own_stopped_run(stopped, capsys):
+    root, m11, m9, exc = stopped
+    log = m9 / GRT9
+    # a run that went on to its final report is not a stop (it is cited the normal way)
+    log.write_text(M9_STOP_LOG + "[INFO GRT-0096] Final congestion report:\n")
+    os.utime(log, (2_000_000, 2_000_000))
+    assert "is not where the run stopped" in refused(capsys, "WAIVER-EVIDENCE", waive(m11, m9, exc))
+    # a stop at M10 / M11 is not an M9 failure
+    log.write_text(M9_STOP_LOG.replace("Max routing layer: M9", "Max routing layer: M10"))
+    os.utime(log, (2_000_000, 2_000_000))
+    assert "not M9" in refused(capsys, "WAIVER-EVIDENCE", waive(m11, m9, exc))
+    # a stop below the gate did not fail
+    log.write_text(M9_STOP_LOG.replace("2D overflow 228650", "2D overflow 650"))
+    os.utime(log, (2_000_000, 2_000_000))
+    assert "not above the gate" in refused(capsys, "WAIVER-EVIDENCE", waive(m11, m9, exc, overflow="650"))
+    # a log older than the M9 config: it stopped another config
+    log.write_text(M9_STOP_LOG)
+    os.utime(log, (500_000, 500_000))
+    assert "not newer than the M9 config.mk" in refused(capsys, "WAIVER-EVIDENCE", waive(m11, m9, exc))
+    # a copy of the line outside the M9 kit
+    os.utime(log, (2_000_000, 2_000_000))
+    other = root / "elsewhere.log"
+    other.write_text(M9_STOP_LOG)
+    err = refused(capsys, "WAIVER-EVIDENCE", X.main(["add", "--kit", str(m11), "--m9-kit", str(m9), "--coord-ref", "C", "--file",
+                                                       str(exc), "--owner-waiver", REF, "--m9-stop-cite", "%s:%d" % (other, STOP_LINE),
+                                                       "--m9-stop-overflow", "228650"], fs9=ssh_as("epyc14")))
+    assert "not inside the M9 kit" in err
+    assert exc.read_bytes() == REAL.read_bytes()
+
+
+def test_waiver_never_relaxes_the_other_checks(stopped, capsys):
+    """(d): the M9 pair must still be the same placement; a waiver does not lift it"""
+    root, m11, m9, exc = stopped
+    (m9 / "macro_place.tcl").write_bytes(b"place_macro u0 9 9 R0\n")
+    refused(capsys, "M9-PAIR", waive(m11, m9, exc))
+    assert exc.read_bytes() == REAL.read_bytes()
+
+
+def test_waiver_and_a_failure_cite_together_are_refused(stopped, capsys):
+    root, m11, m9, exc = stopped
+    rc = waive(m11, m9, exc, "--m9-fail-cite", "%s/%s:358" % (m9, GRT9))
+    refused(capsys, "OWNER-WAIVER", rc)
+
+
+def test_without_the_flag_a_stopped_m9_run_is_still_refused(stopped, capsys):
+    """no --owner-waiver: unchanged; the stopped run has no GRT-0096 / CANCEL row to cite, so (e) refuses"""
+    root, m11, m9, exc = stopped
+    refused(capsys, "M9-FAIL", add(m11, m9, exc, cite=False))
+    refused(capsys, "M9-FAIL", add(m11, m9, exc, cite="%s/%s:%d" % (m9, GRT9, STOP_LINE)))
+    assert exc.read_bytes() == REAL.read_bytes()
+
+
+@pytest.mark.parametrize("case,why", [
+    ("absent", "the overflow-stop marker"),
+    ("oom", "not stopped by its overflow gate"),                       # killed by the kernel: no marker
+    ("manual", "not stopped by its overflow gate"),                    # stopped by hand (rc 143), no marker
+    ("noconverge", "not stopped by its overflow gate"),                # another stop class
+    ("other_run", "another run"),                                      # the runner log of a different run
+    ("older", "is older than the cited GRT log"),
+])
+def test_waiver_needs_the_overflow_stop_marker_of_the_same_run(stopped, capsys, case, why):
+    """#287 review: a run that ended WITHOUT the overflow stop (OOM, manual stop, lost host) looks the same in the GRT log; the waiver
+    needs grt183_make.sh's 'OT_GRT_STOP grt_overflow ... -> 21' in KIT/run_grt.log, of the SAME run as the cited GRT log"""
+    root, m11, m9, exc = stopped
+    base = M9_STOP_LOG.replace("[INFO GRT-0102] Start extra iteration 10/10\n", "")
+    if case == "absent":
+        (m9 / "run_grt.log").unlink()
+    elif case == "oom":
+        write_runlog(m9, base + "Killed\nmake: *** [Makefile:603: do-grt] Error 137\n")
+    elif case == "manual":
+        write_runlog(m9, base + "Terminated\nmake: *** [Makefile:603: do-grt] Terminated\n")
+    elif case == "noconverge":
+        write_runlog(m9, base + T72_RUNLOG_TAIL + "OT_GRT_STOP noconverge: stage rc 143 -> 21 (no re-run)\n")
+    elif case == "other_run":
+        write_runlog(m9, base.replace("delta -14930", "delta -14931") + T72_RUNLOG_TAIL + T72_MARK)
+    else:
+        write_runlog(m9, mtime=1_999_000)
+    err = refused(capsys, "WAIVER-EVIDENCE", waive(m11, m9, exc))
+    assert why in err, err
+    assert exc.read_bytes() == REAL.read_bytes()
+
+
+def test_waiver_row_names_the_stop_marker(stopped, capsys):
+    root, m11, m9, exc = stopped
+    assert waive(m11, m9, exc) == 0, capsys.readouterr().err
+    row = exc.read_text().rstrip("\n").split("\n")[-1].split("\t")
+    assert "stop marker epyc14:%s/run_grt.log:" % m9 in row[2] and "OT_GRT_STOP grt_overflow: stage rc 143 -> 21 (no re-run)" in row[2]
+
+
+# ---- #287 review: the waiver is verified, not asserted -------------------------------------------------------------------------
+def test_waiver_ref_must_be_an_entry_of_the_hubs_owner_rules(stopped, capsys):
+    root, m11, m9, exc = stopped
+    rules = root / "hub" / "OWNER-RULES-1206.md"
+    # a date the hub does not hold
+    auth_row(root, m9, ref="OWNER 12-19")
+    assert "names nothing the hub allows" in refused(capsys, "OWNER-WAIVER", waive(m11, m9, exc, ref="OWNER 12-19"))
+    auth_row(root, m9)
+    # (#287 round 2) the file is append-only: the 12-18 entry does not age out when 2000 lines follow it
+    rules.write_text("# R\n" + RULES_12_18 + "- 2026-12-17 OWNER filler\n" * 2000)
+    assert waive(m11, m9, exc, "--dry-run") == 0, capsys.readouterr().err
+    capsys.readouterr()
+    # a negation of the allowance, an unrelated M11 line, and an allowance in another sentence's negation are refused
+    for line in ('- 2026-12-18 OWNER (via COORD): do NOT allow M11 for any unit.\n',
+                 '- 2026-12-18 OWNER (via COORD): do not "go with M11" yet.\n',                   # the negation BEFORE the allowing phrase
+                 '- 2026-12-18 OWNER (via COORD): M11 is banned; go with M11 on t72 only.\n',      # an earlier clause of the same sentence
+                 '- 2026-12-18 OWNER (via COORD): go with M11? no.\n',
+                 '- 2026-12-18 OWNER (via COORD): M11 is banned. go with M11 on t72 only.\n',      # the negation in the sentence BEFORE                            # the negation AFTER it
+                 '- 2026-12-18 OWNER (via COORD): go with M11 unless the M9 route closes.\n',
+                 '- 2026-12-18 OWNER (via COORD): M11 is not allowed.\n',
+                 '- 2026-12-18 OWNER (via COORD): go with M11 is never to be done.\n',
+                 '- 2026-12-18 OWNER (via COORD): the M11 views are rebuilt from the signed databases.\n',
+                 '- 2026-12-18 OWNER (via COORD): M10 sign-off waits.\n'):
+        rules.write_text("# R\n" + line)
+        assert "names nothing the hub allows" in refused(capsys, "OWNER-WAIVER", waive(m11, m9, exc)), line
+    # a negated line and, later, an allowing one: the allowing entry stands
+    rules.write_text("# R\n- 2026-12-18 OWNER (via COORD): do NOT allow M11 for any unit.\n" + RULES_12_18)
+    assert waive(m11, m9, exc, "--dry-run") == 0, capsys.readouterr().err
+    capsys.readouterr()
+    # the 12-18 entry does not allow M10 / M11
+    rules.write_text("# R\n- 2026-12-18 OWNER (via COORD): the abstracts are fixed at the source\n")
+    assert "names nothing the hub allows" in refused(capsys, "OWNER-WAIVER", waive(m11, m9, exc))
+    # a mention of the date that is not an OWNER entry
+    rules.write_text("# R\n  see 2026-12-18 OWNER go with M11\n")
+    assert "names nothing the hub allows" in refused(capsys, "OWNER-WAIVER", waive(m11, m9, exc))
+    rules.unlink()
+    assert "cannot read the hub's OWNER-RULES" in refused(capsys, "OWNER-WAIVER", waive(m11, m9, exc))
+    assert exc.read_bytes() == REAL.read_bytes()
+
+
+@pytest.mark.parametrize("edit,why", [
+    ("none", "cannot read the hub's M11-WAIVER-AUTH.tsv"),
+    ("header", "header is"),
+    ("unit", "no unexpired row for unit"),
+    ("cite", "no unexpired row for unit"),
+    ("ref", "no unexpired row for unit"),
+    ("sha", "no unexpired row for unit"),
+    ("expired", "(expired: 2026-12-18T00:00:00Z)"),
+    ("badexpiry", "is not YYYY-MM-DDTHH:MM:SSZ"),
+    ("badunit", "is not an ot-run unit id"),
+])
+def test_waiver_needs_a_coord_authorisation_row_for_this_unit_cite_and_ref(stopped, capsys, edit, why):
+    root, m11, m9, exc = stopped
+    if edit == "none":
+        (root / "hub" / "lanes" / "M11-WAIVER-AUTH.tsv").unlink()
+    elif edit == "header":
+        auth_row(root, m9, header=False)
+    elif edit == "unit":
+        auth_row(root, m9, unit="other_unit")
+    elif edit == "cite":
+        auth_row(root, m9, cite="%s/%s:%d" % (m9, GRT9, STOP_LINE - 1))
+    elif edit == "ref":
+        auth_row(root, m9, ref="OWNER 12-17")
+    elif edit == "sha":
+        auth_row(root, m9, sha="0" * 64)
+    elif edit == "expired":
+        auth_row(root, m9, expiry="2026-12-18T00:00:00Z")
+    elif edit == "badexpiry":
+        auth_row(root, m9, expiry="2099-01-01")
+    else:
+        auth_row(root, m9, ot="not an ot unit")
+    code = "OWNER-WAIVER" if edit == "none" else "WAIVER-AUTH"
+    assert why in refused(capsys, code, waive(m11, m9, exc))
+    assert exc.read_bytes() == REAL.read_bytes()
+
+
+def test_waiver_authorisation_expires(stopped, monkeypatch, capsys):
+    root, m11, m9, exc = stopped
+    auth_row(root, m9, expiry="2026-12-19T12:00:00Z")
+    monkeypatch.setattr(X, "_now", lambda: 1797681600 - 1)          # 2026-12-19T11:59:59Z
+    assert waive(m11, m9, exc, "--dry-run") == 0, capsys.readouterr().err
+    monkeypatch.setattr(X, "_now", lambda: 1797681600)              # the expiry second itself is over
+    assert "expired: 2026-12-19T12:00:00Z" in refused(capsys, "WAIVER-AUTH", waive(m11, m9, exc, "--dry-run"))
+
+
+def test_waiver_binds_the_m9_unit_to_the_m9_kit_like_the_cancel_path(stopped, capsys):
+    root, m11, m9, exc = stopped
+    auth_row(root, m9, ot="oth-ubuntu-1-1")                          # a unit with no ot-run status record naming this kit
+    assert "cannot bind unit oth-ubuntu-1-1 to the M9 kit" in refused(capsys, "M9-FAIL", waive(m11, m9, exc))
+    auth_row(root, m9)
+    # the real unit, but the M9 kit ran on another host than the status record's --hosts
+    assert "cannot bind unit" in refused(capsys, "M9-FAIL", waive(m11, m9, exc, fs9=ssh_as("epyc9")))
+    assert exc.read_bytes() == REAL.read_bytes()
+
+
+def test_waiver_is_single_use_per_unit(stopped, capsys):
+    root, m11, m9, exc = stopped
+    assert waive(m11, m9, exc) == 0, capsys.readouterr().err
+    once = exc.read_bytes()
+    refused(capsys, "DUP", waive(m11, m9, exc))
+    assert exc.read_bytes() == once
+
+
+def test_waiver_dry_run_writes_nothing_and_leaves_the_ledger_alone(stopped, capsys):
+    root, m11, m9, exc = stopped
+    ledger = root / "hub" / "lanes" / "M11-WAIVER-AUTH.tsv"
+
+    def state():
+        return (ledger.read_bytes(), ledger.stat().st_mtime_ns, ledger.stat().st_ino, exc.read_bytes(), exc.stat().st_mtime_ns)
+    before = state()
+    assert waive(m11, m9, exc, "--dry-run") == 0
+    assert capsys.readouterr().out.startswith("DRY-RUN %s\tM11\tbasis=OWNER-WAIVER ref=%s;" % (ARM, REF))
+    assert state() == before
+    assert sorted(p.name for p in ledger.parent.iterdir()) == ["M11-WAIVER-AUTH.tsv"]       # no temp file beside it either
+    assert not list(exc.parent.glob(".m11exc.*"))
+
+
+# the three mutants the review left alive -------------------------------------------------------------------------------------
+def test_waiver_cite_must_be_the_kits_newest_grt_log(stopped, capsys):
+    """M2: a newer GRT log of the kit (a rerun) supersedes the cited one"""
+    root, m11, m9, exc = stopped
+    rerun = (m9 / GRT9).parent / "5_1_grt.tmp.log"
+    rerun.write_text("[INFO GRT-0021] Max routing layer: M9\n")
+    os.utime(rerun, (2_000_050, 2_000_050))
+    assert "is not the M9 kit's newest GRT log" in refused(capsys, "WAIVER-EVIDENCE", waive(m11, m9, exc))
+    os.utime(rerun, (1_999_000, 1_999_000))                         # older than the cited log: the cited log IS the newest
+    assert waive(m11, m9, exc, "--dry-run") == 0, capsys.readouterr().err
+
+
+def test_waiver_uses_the_last_stop_marker_of_the_runner_log(stopped, capsys):
+    """M10: only the LAST OT_GRT_STOP line says why the run ended (the first may be an earlier attempt)"""
+    root, m11, m9, exc = stopped
+    base = M9_STOP_LOG.replace("[INFO GRT-0102] Start extra iteration 10/10\n", "")
+    bad = "OT_GRT_STOP noconverge: stage rc 143 -> 21 (no re-run)\n"
+    write_runlog(m9, base + T72_RUNLOG_TAIL + T72_MARK + bad)                # a good marker first, another stop class last
+    assert "not stopped by its overflow gate" in refused(capsys, "WAIVER-EVIDENCE", waive(m11, m9, exc))
+    write_runlog(m9, base + bad + T72_RUNLOG_TAIL + T72_MARK)                # another stop class first, the overflow stop last
+    assert waive(m11, m9, exc, "--dry-run") == 0, capsys.readouterr().err
+
+
+def test_append_replaces_the_file_atomically(env, monkeypatch):
+    """M19: the row goes in through a temp file renamed over the exceptions file (a reader never sees a half-written file), not by
+    writing the file in place"""
+    _, _, _, exc = env
+    ino, old = exc.stat().st_ino, exc.read_bytes()
+    calls = []
+    real = os.replace
+    monkeypatch.setattr(X.os, "replace", lambda a, b: (calls.append((a, b, Path(a).read_bytes())), real(a, b))[1])
+    X.append_row(str(exc), ["atomic_unit", "M11"] + ["x"] * 5)
+    assert len(calls) == 1 and calls[0][1] == str(exc.resolve()) and os.path.basename(calls[0][0]).startswith(".m11exc.")
+    assert calls[0][2] == old + b"atomic_unit\tM11\tx\tx\tx\tx\tx\n"           # the temp file was complete before the rename
+    assert exc.stat().st_ino != ino and exc.read_bytes() == calls[0][2]
+
+
+def test_waiver_marker_position_is_the_last_stop_marker(stopped, capsys):
+    """M10: the iteration line must precede the LAST stop marker: a different run's iteration between two markers is another run"""
+    root, m11, m9, exc = stopped
+    base = M9_STOP_LOG.replace("[INFO GRT-0102] Start extra iteration 10/10\n", "")
+    other = base.rstrip("\n").split("\n")[-1].replace("delta -14930", "delta -14931") + "\n"
+    write_runlog(m9, base + "OT_GRT_STOP noconverge: stage rc 143 -> 21 (no re-run)\n" + other + T72_RUNLOG_TAIL + T72_MARK)
+    assert "another run" in refused(capsys, "WAIVER-EVIDENCE", waive(m11, m9, exc))
+
+
+# ---- #287 round 2: the hub is pinned, hosts are plain names, the auth line is recorded for the audit ------------------------------
+def recording_run(allowed, seen):
+    def run(argv, capture_output=True, timeout=None):
+        assert argv[0] == "ssh" and argv[-3] == "--", argv                      # `--` ends ssh's options before the host
+        seen.append(argv[-2])
+        assert argv[-2] in allowed, argv
+        return subprocess.run(["sh", "-c", argv[-1]], capture_output=True)
+    return run
+
+
+@pytest.mark.parametrize("host", ["-oProxyCommand=touch /tmp/pwned", "-v", "a b", "h;id", "$(id)", "x\ny", "-"])
+def test_ssh_host_must_be_a_plain_name(env, capsys, host):
+    _, m11, m9, exc = env
+    with pytest.raises(X.Refused) as e:
+        X.Fs(host)
+    assert e.value.code == "SSH"
+    rc = X.main(["add", "--kit", str(m11), "--host=" + host, "--m9-kit", str(m9), "--coord-ref", "C", "--file", str(exc)])
+    refused(capsys, "SSH", rc)
+    assert exc.read_bytes() == REAL.read_bytes()
+    assert X.Fs("epyc-14.lab_1").host == "epyc-14.lab_1"
+
+
+def test_waiver_uses_the_pinned_hub_not_m9_fail_host(stopped, monkeypatch, capsys):
+    root, m11, m9, exc = stopped
+    monkeypatch.setattr(X, "HUB_HOST", "hubhost")
+    monkeypatch.setattr(X.socket, "gethostname", lambda: "somebuildhost")
+    seen = []
+    fs9 = X.Fs("epyc14", recording_run({"epyc14", "hubhost"}, seen))
+    assert waive(m11, m9, exc, "--dry-run", "--m9-fail-host", "attacker", fs9=fs9) == 0, capsys.readouterr().err
+    assert "hubhost" in seen and "attacker" not in seen and set(seen) <= {"epyc14", "hubhost"}
+    # on the hub itself nothing goes over ssh for the hub files
+    monkeypatch.setattr(X.socket, "gethostname", lambda: X.HUB_HOSTNAME)
+    seen.clear()
+    monkeypatch.setattr(X, "HUB_HOST", "hubhost")
+    fs9 = X.Fs("epyc14", recording_run({"epyc14"}, seen))
+    assert waive(m11, m9, exc, "--dry-run", "--m9-fail-host", "attacker", fs9=fs9) == 0, capsys.readouterr().err
+    assert "hubhost" not in seen and "attacker" not in seen
+
+
+def test_waiver_row_records_the_auth_line_and_the_hub_commit(stopped, capsys):
+    root, m11, m9, exc = stopped
+    ledger = root / "hub" / "lanes" / "M11-WAIVER-AUTH.tsv"
+    line = ledger.read_text().split("\n")[1]
+    assert waive(m11, m9, exc, "--dry-run") == 0
+    out = capsys.readouterr().out
+    assert "line sha256 %s; hub commit none)" % hashlib.sha256(line.encode()).hexdigest() in out       # not a git checkout: `none`
+    git = ["git", "-C", str(root / "hub"), "-c", "user.name=t", "-c", "user.email=t@t"]
+    subprocess.run(git + ["init", "-q"], check=True)
+    subprocess.run(git + ["add", "lanes/M11-WAIVER-AUTH.tsv"], check=True)
+    subprocess.run(git + ["commit", "-q", "-m", "COORD: waiver auth"], check=True)
+    sha = subprocess.run(git + ["rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    assert waive(m11, m9, exc, "--dry-run") == 0
+    assert "hub commit %s)" % sha in capsys.readouterr().out
+
+
+def test_the_real_12_18_entry_is_accepted_by_clause_level_negation(stopped, capsys):
+    """the real hub line 144 holds `never requested` three sentences after its allowing sentence: that must not refuse it"""
+    root, m11, m9, exc = stopped
+    real = ('- 2026-12-18 OWNER (via COORD, verbatim): "yes, fix the abstracts at the source, using the exact views the overflow lane just '
+            'built from the signed databases. go with M11 immediately for all these types." COORD consequences: S81-OVFSTOP-10 '
+            '(a2fa52a98aeb34fd3) is the abstract owner (exact views with receipt.json, bound by plan regeneration); M11 is allowed now for '
+            'units over the M9 gate through exception rows written by the m11_exception writer (cite = this owner instruction + the M9 GRT '
+            'overflow); stack13 layer only by regeneration; the kits are leased. Also from the same owner message (verbatim): "do the '
+            'deletion now for all hosts in the fleet". Two-copy rule for counted databases: the owner says he "never requested" it; '
+            'single-copy counted databases still get a preserve copy (COORD\'s choice, not an owner rule).\n')
+    (root / "hub" / "OWNER-RULES-1206.md").write_text("# R\n" + real)
+    assert waive(m11, m9, exc, "--dry-run") == 0, capsys.readouterr().err
+
+
+def test_waiver_hub_paths_ignore_the_callers_home(stopped, monkeypatch, tmp_path, capsys):
+    """round 3: `~/coord/...` expanded from $HOME: HOME=/tmp/x with a fake rules file, ledger and ot-status was accepted on the hub"""
+    root, m11, m9, exc = stopped
+    assert not any("~" in c or not c.startswith("/") for c in REAL_HUB[0] + REAL_HUB[1]) and REAL_HUB[2].startswith("/")
+    fake = tmp_path / "fakehome"
+    (fake / "coord" / "lanes").mkdir(parents=True)
+    (fake / ".local" / "state").mkdir(parents=True)
+    shutil.copy(root / "hub" / "OWNER-RULES-1206.md", fake / "coord" / "OWNER-RULES-1206.md")
+    shutil.copy(root / "hub" / "lanes" / "M11-WAIVER-AUTH.tsv", fake / "coord" / "lanes" / "M11-WAIVER-AUTH.tsv")
+    shutil.copytree(root / "hub" / "ot-status", fake / ".local" / "state" / "ot-status")
+    monkeypatch.setenv("HOME", str(fake))
+    monkeypatch.setattr(X, "HUB_OWNER_RULES", REAL_HUB[0])                # the constants as shipped: no hub files on this machine
+    monkeypatch.setattr(X, "HUB_WAIVER_AUTH", REAL_HUB[1])
+    monkeypatch.setattr(X, "HUB_OT_STATUS", REAL_HUB[2])
+    assert "cannot read the hub's OWNER-RULES" in refused(capsys, "OWNER-WAIVER", waive(m11, m9, exc, "--dry-run"))
+
+
+@pytest.mark.parametrize("host", ["epyc14\n", "epyc14\r", "\nepyc14"])
+def test_ssh_host_with_a_newline_is_refused(host):
+    with pytest.raises(X.Refused):
+        X.Fs(host)
