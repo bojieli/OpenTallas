@@ -804,3 +804,22 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - UNSEATED/UNKNOWN-stay-WARN is documented. A REACH-MISMATCH line covers cbc_rules vs die.reach_um.
   - 46 tests pass; 22 mutants all red.
   - An independent review (Fable) is running.
+- 2026-12-18 06:17 PST KV-PV-REBUILD 2026-12-18 UTC -- v6e split-chain (COORD 12-17 ruling 2): plan row and bind are DONE. Not launched: the launch waits behind the M11 push and stage-1 routed work, as ranked.
+  - Mechanism: per-bit sites on the one IST row. No conn/RTL split.
+  - bit_sites_um banks map to station instance j in regs_um order; site b maps to q[b] and index W to eq (kit_istations.py:302-319, 1186-1236, 2840-2842; schema.py:1247-1248).
+  - Bits per the bound concat: 0-255 vport_W, 256-511 vport_E, 512-767 astk_E, 768 epoch (shared).
+  - Plan P13 = P11 + only kv3_pv_v6e.internal_stations[22] (bit_sites_um 4 x 769, bit_site_cell_um, note). epyc7 KV-PV-REBUILD/plan_P13_c5_v6esplit/plan_row_KV-AREA-C5.p13_v6esplit.json, sha256 92e5bfe8c140ceb7, 105,272,878 bytes. The receipt beside it records the sha and size of the input and output. The compose tool refuses any other difference and any illegal site: off grid, outside core, on a hard core + 4.32 um halo, on a clock keepout, or colliding.
+  - Strict bind bind_P13_c5_v6esplit: exit 0, errors 0 (175 partitions, 93 types, 0 unbound). PLAN-GATE-PRE PASS, findings 0. TAPREBIND rebound 0 / vanished 0 vs P11. istations.tcl now emits 4 is_exact_bank lines for p_2_0..3.
+  - Hops (um, worst bit; new = stations 0..3 then the out pin):
+  | source | old | new |
+  | astk_E | first hop 2,297 | 344 / 356 / 356 / 356, then 339 |
+  | vport_E | ~850 | 211 / 20 / 20 / 20, then 117 |
+  | vport_W | OK | 367 / 375 / 375 / 375, then 390 (under the 405 reach; over my 380 target) |
+  - Advisories on P13 for v6e: no finding in adv_site_in_macro, adv_bitsite_seat, adv_bank_offarea, adv_site_collide, adv_station_density, adv_hop_gap or adv_bitscycle. ADV-STN-SRC-HOP (#193): astk_E FLAG 2,313 -> OK 345 um, 256/256 bits seated.
+  - vport_E and vport_W stay UNSEATED in that advisory in both P11 and P13: their bin_i registers have no relay_sites seat (free-placed). The advisory therefore cannot clear them, and the 211 / 367 um figures above are measured from the input pins.
+  - Pre-registered for the placement, unchanged:
+  - TT on ist_o_astk_E..p_2_* >= -42 ps, all 256 astk_E bits pass, vport_E bits >= -42;
+  - GRT final overflow <= 0, router DRC 0;
+  - falsifier: astk_E worst < -42 or GRT > 0.
+  Caveat: real placement (GPL, tap grid, dly_latch seats) can still move sites; nothing is placed yet.
+  - Leases: plan and bind dirs held until 2026-12-20 07:11 UTC; I renew them while the arm waits.
