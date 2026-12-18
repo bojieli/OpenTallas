@@ -77247,3 +77247,4 @@ intel3: ot-disk-autoprune.service
   intel2 | 823 / 1007 | 408 | 19.41 / 112 | ? / ? | -
 - 2026-12-18 05:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - OPS-LANE 05:07 PST trend: epyc10 scratch2 83818 MB (floor 50 GB), epyc14 scratch2 81454 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-18 05:08 PST DIED [CODEX-S81-SIGN] ot-run oth-ubuntu-3635981-1797509575 on ubuntu: rc=3 after 89716 s, ended 05:08:03, log /srv/opentallas-scratch2/claude/CODEX-S81-SIGN-1216/bkeco2.log, cmd: --no-spill --mem 210 --threads 8 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/CODEX-S81-SIGN-1216/bk -- bash fix | class=DESIGN-FAIL cause=S2CLOSE 3 FAILED: clock: RESTORE: the step's database has 1106 shorts (short scan FAIL); pads: RESTORE: the st
