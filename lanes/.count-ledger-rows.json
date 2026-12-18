@@ -24,8 +24,8 @@
   "max": 1395
  },
  "DIE-BOUND.tsv": {
-  "last": 79,
-  "max": 79
+  "last": 81,
+  "max": 81
  },
  "DIE-OBLIGATION.tsv": {
   "last": 367,
@@ -52,7 +52,7 @@
   "max": 37
  },
  "RECORD-PICK-LEGACY.tsv": {
-  "last": 106,
+  "last": 104,
   "max": 106
  },
  "SIGNED-EXCLUDE.tsv": {
