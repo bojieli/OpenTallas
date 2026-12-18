@@ -5395,3 +5395,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel3 | 795 / 1007 | 347 | 22.28 / 112 | ? / ? | -
   intel2 | 837 / 1007 | 401 | 23.86 / 112 | ? / ? | -
 - 2026-12-18 07:23 PST ALERT [FLEET-OPS-R -> COORD] lane quota: MERGED-DRC on epyc7 wrote 51 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-18 07:37 PST ALERT [FLEET-OPS-R -> COORD] lane quota: MERGED-DRC on epyc9 wrote 66 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
