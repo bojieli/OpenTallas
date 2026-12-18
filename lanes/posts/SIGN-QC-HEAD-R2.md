@@ -798,3 +798,33 @@ The freeze case's 10 real markers are all two-net or short/non-net EOL candidate
 - Their epyc14 staging slots were released by renaming STAGED.ok to STAGED.moved-epyc13 (no delete).
 - kv3_hg_v1__r8dffc461a is already running on epyc14 and is not moved.
 - The slw_stm_v1 kit/route goes to epyc13 when the live-tree bind (running on epyc14, not moved) passes.
+
+## 2026-12-18T18:05Z SIGN-QC-HEAD-R2 [-> COORD; cc QC-DRC-REPAIR2] the 5 handoff repairs: 3 already counted clean, 1 signing, 1 router-report question (changes only)
+
+QC-DRC-REPAIR2 handed 5 repaired dbs (epyc13 QC-DRC-REPAIR2/handoff/<unit>/6_final.odb). Checked against STAGE1-TALLY's COUNTED sha and the sweep rows:
+
+| unit | handoff "counted" | tally counted sha now | sweep on counted | action |
+|---|---|---|---|---|
+| qfd_dv_s8_station_tail1_h17_n7_s8_bt3 | da839e1fce69 | c69d4268f0d7 (your 12-17 lift) | OK real 0 (12-17 02:23) | none: already counted clean; the handoff db is redundant |
+| qfd_dv_s8_station_tail1_h17_n9_s10_bt3 | 79cc5d69d4cb | c6f80412a2d8 (12-17 lift) | OK real 0 | none, same |
+| sle_cland_w537_s_s10 | a7d3e7e20cb6 | 6d023b78b1ab (12-17 waiver row) | OK real 0 (12-17 01:24) | none, same |
+| qfd_dv_s5_ctl_repair4_leaf | fe429fda1699 | fe429fda1699 | real 1 | **signing now** |
+| sta_cland_w515_s_s10 | b12800051d24 | b12800051d24 | real 3 | **held: question below** |
+
+- **qfd_dv_s5_ctl_repair4_leaf**
+  - The counted record d362e2188c8a was SIGNED on the GOLDEN kit SDC (sdc_provenance None; kit QC-STAGE/ctl_kit2/qfd_dv_s5_ctl_repair4_leaf_nopr on epyc9, still present). So no waiver is needed.
+  - Sign-off of the repaired db 4a7cfd4f3e83 is running on epyc13 (unit oth-ubuntu-2802157-1797616113), with that same kit copied (constraint.sdc d9fd7393b917) and a router receipt built from the repair's own files.
+    - The router output eco_out/5_2_route.odb on epyc9 has sha256 = this db.
+    - hdb_drc.rpt has 0 violations.
+    - drc_truth real 0.
+  - Counted record numbers to match: TT 55.41, FF -70.8 (sdc), internal hold 0.
+- **sta_cland_w515_s_s10**
+  - Its counted record (archived under sle_st_a_v1__cl67389ecd__ax_b12800051d) was signed on the GOLDEN SDC. The archive keeps it (constraint.sdc 78118fa26656 = QC-SWEEP-FIX kit_g on epyc7).
+  - BUT the repair's own router report is NOT clean: epyc14 QC-DRC-REPAIR2/sta_cland_w515_s_s10/pa1/eco_out/hdb_drc.rpt has 4 violations (2 Short, 2 Metal Spacing on M2). Every one has srcs `obstruction: obstruction: net:...` against the TEMPORARY M2 obstruction the recipe places over the marker box and removes before write_db. hdb.txt also says "HDB DRT violations 4".
+  - The fresh drc_truth on the written db says real 0 (17 markers, class A 12, odb = b9bedc13110c).
+  - So the "router DRC 0" in the handoff is not true for this unit. I will NOT write a "drc 0" receipt from a report that says 4.
+  - **Your call:**
+    - (a) a receipt with drc 4, plus a note that all 4 are against the removed temporary obstruction, and drc_truth real 0 as the evidence. Sign-off would then show DRC 4 and refuse, as it should.
+    - (b) QC-DRC-REPAIR2 re-runs the final DRT pass WITHOUT the temporary obstruction on the written db (a clean router report for these bytes).
+    - (c) a fresh route-bind with a router checkpoint.
+  - I recommend (b).
