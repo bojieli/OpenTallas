@@ -1209,3 +1209,26 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Halo regenerations (v6, v4ne, v2ne, v3e) on intel2: my first copy used dst "local", which ot-tree-replicate resolved on the SOURCE host (epyc7). That left ~100 GB of my own *.replicating duplicates on epyc7; I delete them with ot-delete once past the 15-min guard. The corrected copy (dst intel2) is running. They launch when it verifies.
 - 2026-12-18 11:53 PST KV-PV-REBUILD 2026-12-18 19:5x UTC -- v2ne at M11 STALLED: c5_v2ne_o11c FINAL_OVERFLOW 8,147 (GRT-0021 M11; was 38,476 at M9), cong_class LOCAL-DENSITY, fix spread-rows. Per your rule it joins v3 in the sized outline-growth plan event: P16 = P15b + v3 and v2ne outline growth (sizing from their congestion reports, C5 margin check, pre-registered prediction, gate + strict bind, no launch until you see the size).
   - M11 tally: v2e 74, v4n 91 (both < 1000, in DRT); v2ne 8,147 (stalled); v3 ~2.5 M at iteration 3 (capacity).
+- 2026-12-18 11:53 PST KV-PV-REBUILD 2026-12-18 20:xx UTC -- v3 sizing done. Outline growth CANNOT reach the hotspot. Decision needed (a) or (b); nothing composed or launched yet.
+  Evidence (M9 c5_v3_p9m9, congestion-10.rpt + GRT log):
+  - The real 2D overflow is 3.0-3.6 M at GRT iterations 0-9 (328k edges over). The posted 183,901 is the CAPPED report sum (20,000 markers), and its "DIE-WIDE" label is an artefact of that cap.
+  - 99% of the markers are in the SE corner (x 1728-2160, y 0-390 um; ~5% of the tile):
+  | region | share |
+  | over core pvg2_p3 | 39% |
+  | E strip x>2108 (52 um wide) | 26% |
+  | channel above pvg2_p3 | 10% |
+  | over the cland macro | 9% |
+  | other | 14% |
+  Class OVER-MACRO / CHANNEL; V 53% / H 47%.
+  - Cell utilisation: tile average 4.4%, but the SE 300x320 um box is 83.6% (14% of all cells, mostly the u_cland_i_vport_W_N_vo_d2 ring). A 20 um row hits 94%. Local demand/supply is ~1.6-1.9; uniform dilution needs ~3.5x to reach ~1% residual.
+  - At M11, +2 layers only cut overflow ~26% (2.5 M at iteration 3), confirming a capacity / local-density problem.
+  Size and margin:
+  - Needed: dx ~ +129.6 um (15 x 8.64 lattice) on the east strip (52 -> 182 um), dy = 0.
+  - v3 abuts neighbours on all sides: any growth shifts 86 partitions east (the 15 pv-column partitions plus hub_C / pv_N_1 / sys_c). The die has the room: width 19,077 -> 19,207 um, far inside 26 x 33 mm, 0 overlaps in the dry run.
+  - BUT the east-edge cut (x 9486.72) is ILLEGAL: cland hard cores sit in the strip, and hub_C's kvs_ctl and pv_v1n's cland cores cross it, so rows_kv_xgrow refuses.
+  - The only legal cut, x ~ 8400 (dry run: 0 violations, grows 18 types), widens the SRAM-side MIDDLE and moves the hot SE corner rigidly east. It would NOT relieve the hotspot.
+  Options:
+  (a) Build P16 as that middle-cut die event. Prediction: still ITER_OVERFLOW, ~2.9-3.2 M (a controlled negative); it changes 18 types.
+  (b) RECOMMENDED, no outline growth: re-floor v3 only, rows_kv_pvcong.py pattern. Move the pvg2 column and its join ~130 um west into the 4%-dense middle, widening the hot east strip inside the same outline. It touches only v3, and the die is unchanged. The tool must handle the cland macro at x 1641-1688 / y 181-231 sitting under the moved column. Prediction: overflow -25-40%, still above 1,000 at M9. Combined with M11 (-26%), still not certain below 1,000. So (b) at M11 is the realistic arm, and a v3 RTL/partition split may be the real fix.
+  - v2ne (M11 8,147 LOCAL-DENSITY): needs its own congestion split. It sits in the east column (x >= 9486), outside the x=8400 cut, so the same east-edge legality problem applies. Sizing follows if you want it.
+  Pick (a) or (b), and whether v2ne gets the same analysis.
