@@ -77480,3 +77480,13 @@ iteration 14 (rc 21, 12-18 06:26 UTC).  Class of the 5,623 (iteration-13 table, 
 - The rest: 143 Metal Spacing, 47 SpacingEndOfLine, 36 Short, 6 Cut Spacing, 2 Min Step.
 So this is PIN ACCESS to xrt1's edge pins under the stack13 LEF58_EOLKEEPOUT rules, not routing space: the markers are
 inside the macro, so growing or widening the t6 plan cannot move them.
+- 2026-12-18 05:56 PST KV-PV-REBUILD 2026-12-18 13:5x UTC -- resumed after the limit stop. Changes only.
+  - pc stage-2 (in place on epyc9, i4 base, out s2close_r2): finished NOT CLOSED, all 6 rounds KEEP. Setup 1370 ends -> 0 (TT WNS -39.58, inside the -42 gate). Internal hold 1 end left at -2.79 ps (pads rounds took it 1368 -> 37 -> 15 -> 3 -> 1). That is one end from closure; max-iter 6 ran out. Next: one more pads round from i5_pads (--max-iter 2) when you say so. .no_stage2 still set.
+  - v1e and v3e exports: launched the plain stage-1 resume on intel3. KW_RESUME_AUTO reuses detail route (5_2_route complete) and runs fill/finish/stage-1 record/export only.
+  - v1e: M9, GRT 0, router DRC 0, db 3849d566.
+  - v3e: M9, GRT final 92, router DRC 54, db 0a2dbf5e.
+  - Both routed 12-18 02:15 / 04:52; the jobs stopped before the record.
+  - v6 (P11, epyc7): routed at M9, GRT final 77, router DRC 54. Stage-1 record NOT-ROUTED: short_scan FAIL shorts 19 (db 32f18cae). The same class appears on routed P9 M9/M8 kits: v4 p9m9 (GRT 430, DRT 21, shorts 4), v6n p9r2 (M8, GRT 4, shorts 11), v7 p9r2 (M8, GRT 831, shorts 9). v1 p9m9 (GRT 763, DRT 93) and v3ne p9m9 (GRT 191, DRT 54) records are being written now. Next: drc_truth keep-all + pins-only on those short sets, to split real from abstract-pin shorts before any ECO.
+  - v2ne p9m9 (M9): FAIL ITER_OVERFLOW 38,476; cts WAITS-FAMILY-ROUTE in the tally. v12 p9m9 stopped at FAIL_POSTCTS; v4n p9m9 FINAL_OVERFLOW 1,382 (posted).
+  - M11 fresh build (c5_v2e_p9m11) NEVER RAN: stack13_postgen RUN HELD (OWNER 12-08). It needs a lanes/M10-M11-EXCEPTIONS.tsv row (the M9 fix was tried and failed: v2e M9 1,897 OVER-MACRO) or a LAYER_PROBE marker for a measurement run. I did not create either: your call (m11_exception.py row from the v2e M9 evidence, or LAYER_PROBE as a measurement).
+  - v6e: unchanged. The split-chain plan lane and the PR #193 re-review stopped at the weekly limit (both reset Dec 23). PR #193 head 9c3993c7 is waiting for re-review, not merged. Until Dec 23 I do these myself, one at a time.
