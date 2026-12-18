@@ -79019,3 +79019,32 @@ Author: PR #100 is by the shared GitHub identity bojieli (commits "Bojie Li"); b
   - The same pattern holds on v6n p9r2: 39 markers, 11 two-net, short scan 11. On v7 p9r2: 34 markers, 18 two-net markers (short scan 9).
   - So these kits need a short repair (an incremental reroute of the shorted nets) before any of them can export. Next I list the shorted net pairs and their M5 locations, and check whether they cluster at macro pin windows (qkd_kvs / sram pins at M4-M5).
   - v4 p9m9 (4 shorts): classification still running on intel3.
+### 12-18 OWNER "M11 for all these types": M11 regeneration of my over-gate units, batch 1 launched (epyc9)
+- **Method (identical to my t1/t9 M11 arms):** dsdv_rebuild_kit.py --narrow --max-layer M11 (stack13 flags at generation) on my sha-verified plan copy (6688cc8d…, 293,313,007 B, copied to epyc9).
+  - Driver: dsdv stage-1 run_kit md5 6f75d277…
+  - macro_place.tcl copied verbatim (sha = source).
+  - config checks: MAX_ROUTING_LAYER M11, STACK13 block, stack13.lef present, state clean.
+- **Launch:** ot-run --mem 64 --threads 12 --hosts epyc9 --strict-host --priority die --no-spill, OT_STAGE=1, goal grt. `.no-ff-swap` written, `.ot-keep-until` written, 72 h lease on m11regen/.
+- **Memory:** 716 G available before the batch, 620 G after it.
+- **Gate rows:** exception and cancel rows follow through the writer when each M11 GRT lands.
+- **Plan used:** my 6688cc8d copy, the same one as the t1/t9 arms. The live plan is 33aebeb712b4; these kits carry the plan-resolved views of 6688cc8d. The exact abstracts are NOT in them yet: they bind through the plan PR. These runs test M11 alone, not abstracts.
+| unit | source kit (host) | regen kit (epyc9 m11regen/) | state |
+|---|---|---|---|
+| c1x_C__t10 | epyc14 S81-SVC-DSDV-LANE/t10rebuild (mp 62b152419005) | t10_m11 | RUNNING oth-ubuntu-1831599-1797606109 |
+| c3x_C__t1 | epyc13 S81-DSDV-PREFLOOR/c3x_t1 (mp f583a3d41d87) | c3x_t1_m11 | RUNNING oth-ubuntu-1875470-1797606188 |
+| c1x_C__t5 | intel3 S81-SVC-DSDV-LANE/xo_..._t5_b/out (mp cd70d4d09149) | t5_m11 | RUNNING oth-ubuntu-1918041-1797606266 |
+| c1x_C__t7 | epyc13 S81-STREET-STRUCT/c1x7_a1 (mp a6b48855d7aa) | t7_m11 | RUNNING oth-ubuntu-1959247-1797606345 |
+| c1x_C__t1 | (done) m11arms/t1_m11 epyc13 | - | M11 final 646 (gate cleared); placement FAILs AUTO-GEOM |
+| c1x_C__t9 | (done) t9_m11 1,550; ABSTRACT-EXACT arm | ae_t9_arm | RUNNING (AE arm) |
+| svc_hi pvso_entry__t2 | parked M8 kit | pvso_t2_m9 | RUNNING M9 arm (GRT-0021 M9) |
+| c1x_C__t8 | source t8rebuild DELETED (push); the only surviving kit is the Codex canary codex1217/t8pg (epyc7) | - | batch 2 (source to be settled) |
+| kv512_C__t1 | census source PLACE-S81-SVC/dsdv_kv512_revive epyc7 DELETED; copy on epyc9 (12-07) and PLACE-S81-SVC spread1217 (active) | - | batch 2 |
+| iq_C__t1 | census source S81-DSDV-REVIVE/wband1 intel3 DELETED; REVIVE active with 12-17 placement arms; S81-DSDV-EXEC/iq epyc9 (12-14) | - | batch 2 |
+| lepe_mu_C__t1, lepw_mu_C__t1 | PREFLOOR lepe_mu epyc13; CHANLARGE active lepw arms | - | batch 2 |
+| leaf__t29, leaf__t8 | S81-LEAF-OVF runs the M11 leaf regens (t7/t29/t8/t72) | - | not duplicated |
+| svc_hi rs__t3, svc_lo rs__t6 | svc types (dsdv_rebuild_kit coverage for svc unverified); lo_rs__t6 has an S81-SVC-OWNER place run on epyc10 | - | to check before batch 3 |
+- **Sources deleted by the push:** t7 reseat_t7 (epyc13), t8 t8rebuild (epyc7), kv512 dsdv_kv512_revive (epyc7), iq wband1 (intel3).
+- **NO-ERROR-LINE units, why (read-only):**
+  - **c1x_t7:** the newest evidence is the Codex canary epyc7 codex1217/clk4/xgcts7. CTS completed normally 12-17 22:05 (4 h 27 m, peak 12.8 GB). The run ended at its goal, CTS. Not killed, not OOM, not a hold. BLOCKERS reads a DO_NOT_COUNT canary as the unit's last state.
+  - **c1x_t8:** same: Codex canary clk4/hotcts8 on epyc7, CTS completed 12-18 04:50 (6 h 06 m, peak 13.7 GB), ended at its CTS goal.
+  - **c3x_t1:** the newest run is S81-DSDV-OUTLINE's uncapped baseline (epyc13 base_c3x_t1, OT_GRT_ABORT=0). 5_1_grt.tmp.log stops at extra iteration 10/10 at 12-17 12:32, with no final table, no error line, no container. Killed from outside GRT; the cause is not in any kit log (timing fits the epyc13 DISK-LATENCY hold period, INFERENCE).
