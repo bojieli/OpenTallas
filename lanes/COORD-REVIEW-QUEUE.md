@@ -82401,3 +82401,5 @@ INERT 2 real test gaps: (a) **`pin_rects_in_component != len(pins)` removed** le
   2.1 GB CODEX-S81-SIGN-1216/eng
   2.0 GB S81-DSDV-XSTREET/mus.raisecol3
   1.9 GB QC-DRC-REPAIR2/sle_st_a_v2__pv30dda31f__pvd2ec7769
+- OPS-LANE 11:43 PST trend: intel3 scratch2 224978 MB.
+- 2026-12-18 11:43 PST DISK-RATE epyc7 /srv/opentallas-scratch2: free 492 GB, falling 103 GB/h, floor 50 GB in 4.3 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc7 (written last hour): KV-PV-REBUILD 2 GB/h units oth-ubuntu-1786337-1797612919,oth-ubuntu-1960963-1797548040,oth-ubuntu-2053771-1797439717,oth-ubuntu-2510053-1797565445 +4; QC-DRC-REPAIR2 1 GB/h; kw43-wave-1109 1 GB/h units oth-ubuntu-1452116-1797603177,oth-ubuntu-4158856-1797621248,oth-ubuntu-819763-1797602094; ATTEND 0 GB/h; AUTO-CLOSE 0 GB/h (cron disk_rate.py; read-only)
