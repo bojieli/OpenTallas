@@ -84616,3 +84616,19 @@ Order note: swap_allowed.py needs the record in the INDEX: [b] then [c]; [d] las
 - 2026-12-18 15:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 2 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-18 15:30:49 post-checkout flag=0 prev=2ff0beda10ce new=2ff0beda10ce user=ubuntu cwd=/home/ubuntu/coord cmd:[578722 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
   2026-12-18 15:53:56 ref=refs/heads/coord/state old=deef82e2b5a7 new=1a33c7b06242 user=ubuntu cwd=/home/ubuntu/coord chain: <- [1585303 /usr/bin/git commit -q -m KV-PV-STRAP: v2e 144 nm swap step [a]: remove EXPORT-HOLD row cadce7c8 (gate144 PASS, count-audit dry run clean) -- lanes/EXPORT-HOLD.tsv ] <- [1585128 /bin/bash /home/ubuntu/coord/bin/coord-commit.sh KV-PV-STRAP: v2e 144 nm swap step [a]: remove EXPORT-HOLD 
 - OPS-LANE 15:55 PST trend: epyc10 scratch2 156761 MB (floor 50 GB), epyc14 scratch2 2426876 MB (floor 150 GB).
+- 2026-12-18 15:57 PST KV-PV-REBUILD 2026-12-18 UTC -- root_settle_cycles 763 vs 796, measured (read-only; the shared sidecar stays sha 3c1b7044)
+  (1) Where 763 is: the C5 PLAN OF RECORD itself.
+  - tree .../plan_of_record/plan_row_KV-AREA-C5.json has clock.landing_network.count_aligned_bind = {root: hub_C, pad: 0, root_settle_cycles: 763}.
+  - Every plan built on it inherits that field unchanged; checked P9 (pvreach) and P15b. P10-P17 and P9o11 are field-by-field composes from P9/P11 that never touch it.
+  - So every KV plan / kit in this C5 lineage carries 763 in that plan RECORD field.
+  (2) 796 is EXTRACTED, not estimated, and it is what the hardware uses.
+  - The sidecar (sidecar_kvdie_row6_1201.json) has count_aligned.root_settle_cycles = 796.
+  - The bind takes SETTLE from the sidecar. The bound RTL has `ot_dp_landing_root #(.SETTLE(796)) u_cland_origin` in kv3_hub_C_part.sv, verified in the P9, P11 and P15b binds.
+  - Derivation rule: clock_landing_plan.settle_floor sets SETTLE >= the collector ready bound. The sidecar's own boot_budget.ready_at_glue_max_cycles = 763, so the plan's 763 equals the READY BOUND, not the settle. That is consistent with a plan record copied from the ready bound and never re-synced to the settle; kv_arm_fix step 2 says "the plan's count_aligned_bind.root_settle_cycles follows" the sidecar.
+  - Open: the sidecar's generation log is not located. Also P11's PRE printed "root_settle_cycles 796 >= ready bound 796", while the sidecar's ready bound field is 763: the gate recomputes the ready bound from the plan's wavefront (796), so the sidecar's 763 field is itself stale against that recomputation. Either way SETTLE 796 >= both 763 and 796.
+  (3) Counted records: NONE affected.
+  - The only consumer is the die START root (ot_dp_landing_root), which lives in kv3_hub_C's partition.
+  - kv3_hub_C is NOT counted at stage 1 (STAGE1-TALLY: kv3_hub_C, stage1 no). No pv / hg / pc kit contains the root.
+  - Effect class: reset-settle TIMING only. It is a compare constant of one counter in hub_C RTL that sets how long START waits after reset release. No physical / routing effect.
+  - Both values satisfy SETTLE >= ready bound (763), so neither is unsafe. 796 (bound) just waits 33 cycles longer.
+  Fix (not mine to apply; for whoever owns the plan of record): sync plan_row_KV-AREA-C5.json's count_aligned_bind.root_settle_cycles to the sidecar's 796 through a reviewed plan-of-record PR, so the CABIND gate check passes without --skip. Copy to COUNT-AUDIT for R84.
