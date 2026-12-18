@@ -76,7 +76,11 @@ def test_missing_results_file_is_not_done(tmp_path):
 STUB_SSH = r'''#!/bin/bash
 # ssh [-n] [-T] [-o X]... HOST CMD -> run CMD locally
 while [ $# -gt 0 ]; do case "$1" in -n|-T) shift;; -o) shift 2;; *) break;; esac; done
-shift; echo "$*" >> "$STUB_LOG"; exec bash -c "$*"
+shift; echo "$*" >> "$STUB_LOG"
+# test hook: run STUB_HOOK_CMD once, just before the first remote command that contains STUB_HOOK_PAT (simulates another
+# driver acting between two of this driver's steps)
+if [ -n "${STUB_HOOK_PAT:-}" ] && [[ "$*" == *"$STUB_HOOK_PAT"* ]] && mkdir "$STUB_LOG.hook" 2>/dev/null; then bash -c "$STUB_HOOK_CMD"; fi
+exec bash -c "$*"
 '''
 STUB_SCP = r'''#!/bin/bash
 [ "$1" = -q ] && shift; cp "$1" "${2#*:}"
@@ -90,11 +94,42 @@ while [ $# -gt 0 ] && [ "$1" != -- ]; do shift; done; shift; exec "$@"
 PEAK = r'''import subprocess, sys
 r = subprocess.run(sys.argv[1:]); print("PEAK_RSS_MB 1"); sys.exit(r.returncode)
 '''
-FAKE_DRC = r'''import os, sys
+FAKE_DRC = r'''import os, sys, time
+time.sleep(float(os.environ.get("FAKE_SLEEP", "0")))
 if os.environ.get("FAKE_FAIL") == "1":
     sys.exit(1)
 print("DRC_TRUTH real 0 markers 3")
 '''
+
+
+def setup_driver(tmp_path, todo_rows, staged, env_extra=None, results=()):
+    """-> (argv, env, results path, staging root) for a driver run with stubbed ssh / scp / ot-run"""
+    b = tmp_path / "stage"
+    b.mkdir(exist_ok=True)
+    bindir = tmp_path / "bin"
+    bindir.mkdir(exist_ok=True)
+    for name, body in (("ssh", STUB_SSH), ("scp", STUB_SCP), ("ot-run", STUB_OTRUN_LOCAL), ("otrun-remote", STUB_OTRUN_REMOTE)):
+        p = bindir / name
+        p.write_text(body)
+        p.chmod(0o755)
+    (tmp_path / "peak.py").write_text(PEAK)
+    (tmp_path / "drc.py").write_text(FAKE_DRC)
+    for u, content in staged.items():
+        d = b / u
+        d.mkdir(exist_ok=True)
+        (d / "6_final.odb").write_bytes(content)
+        (d / "STAGED.ok").write_text("x\n")
+    todo = tmp_path / "todo.tsv"
+    todo.write_text("".join("%s\t%s\t0\tQC\n" % t for t in todo_rows))
+    res = tmp_path / "results.tsv"
+    if not res.exists() or results:
+        res.write_text("".join(x + "\n" for x in results))
+    env = dict(os.environ, PATH=f"{bindir}:{os.environ['PATH']}", HOME=str(tmp_path), SWEEP_B=str(b), SWEEP_R=str(res),
+               SWEEP_LOG=str(tmp_path / "driver.log"), SWEEP_PEAK=str(tmp_path / "peak.py"), SWEEP_T=str(tmp_path / "drc.py"),
+               OTRUN_REMOTE=str(bindir / "otrun-remote"), SWEEP_POLL="0", HOURLY="0", STUB_LOG=str(tmp_path / "ssh.log"),
+               MINFREE="1", HARDFLOOR="0")
+    env.update(env_extra or {})
+    return ["bash", str(DRIVER), "h", str(todo), "1 2"], env, res, b
 
 
 def run_driver(tmp_path, todo_rows, staged, env_extra=None, results=(), timeout=60):
@@ -276,3 +311,127 @@ def test_driver_source_pins():
     assert re.search(r'bash "\$DONE" "\$R" "\$u" "\$sha" "\$MODE"', src)
     assert "DRC_TO=${OT_DRC_TRUTH_TIMEOUT:-21600}" in src
     assert subprocess.run(["bash", "-n", str(DRIVER)]).returncode == 0
+
+
+# ---- round 3: atomic takeover, live owner, trap, MISMATCH-GIVEN-UP, sweep_clear --------------------------------------------
+def my_host():
+    return subprocess.run(["hostname", "-s"], capture_output=True, text=True).stdout.strip()
+
+
+def wait_for(path, n=200):
+    import time
+    for _ in range(n):
+        if path.exists():
+            return True
+        time.sleep(0.05)
+    return False
+
+
+def test_mismatch_given_up_is_done_in_both_modes(tmp_path):
+    rows = [row("u", NEW, "MISMATCH-GIVEN-UP", "final")]
+    assert done(tmp_path, rows, "u", NEW)
+    assert done(tmp_path, rows, "u", NEW, "ok")
+
+
+def test_driver_never_steals_from_a_live_same_host_owner(tmp_path):
+    """an OLD epoch but a live owner pid on this host: pid liveness decides, the claim is not taken"""
+    db = b"x"
+    claim_dir(tmp_path, "u", sha(db), f"{my_host()} {os.getpid()} 1000")
+    p, rows, _ = run_driver(tmp_path, [("u", sha(db))], {"u": db}, timeout=4)
+    assert p is None and rows == []
+    log = (tmp_path / "driver.log").read_text()
+    assert "claimed by live driver" in log and "taking over" not in log
+
+
+def test_driver_treats_another_users_live_pid_as_alive(tmp_path):
+    """pid 1 belongs to root: kill -0 from a normal user gives EPERM, which must not read as dead"""
+    if os.geteuid() == 0:
+        import pytest
+        pytest.skip("needs a non-root user")
+    db = b"x"
+    claim_dir(tmp_path, "u", sha(db), f"{my_host()} 1 1000")
+    p, rows, _ = run_driver(tmp_path, [("u", sha(db))], {"u": db}, timeout=4)
+    assert p is None and rows == []
+
+
+def test_two_takeovers_racing_leave_one_owner(tmp_path):
+    """two drivers find the same stale claim at once: exactly one ladder runs, both end"""
+    db = b"x"
+    claim_dir(tmp_path, "u", sha(db), "otherhost 4242 1000")
+    argv, env, res, _ = setup_driver(tmp_path, [("u", sha(db))], {"u": db}, {"FAKE_SLEEP": "2"})
+    ps = [subprocess.Popen(argv, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) for _ in range(2)]
+    for p in ps:
+        assert p.wait(timeout=90) == 0
+    rows = [ln.split("\t") for ln in res.read_text().splitlines() if ln]
+    assert [r[2] for r in rows] == ["OK"], rows
+    assert not (tmp_path / "stage" / "u" / f"claim.{sha(db)}").exists()
+
+
+def test_takeover_is_compare_and_swap(tmp_path):
+    """another driver wins the takeover between our read of the stale owner and our takeover: we must not overwrite it"""
+    import time
+    db = b"x"
+    c = claim_dir(tmp_path, "u", sha(db), "otherhost 4242 1000")
+    hook = f"echo 'winner 999 {int(time.time())}' > '{c}/owner'"
+    p, rows, _ = run_driver(tmp_path, [("u", sha(db))], {"u": db}, {"STUB_HOOK_PAT": ".takeover", "STUB_HOOK_CMD": hook}, timeout=4)
+    assert rows == [], "the takeover lost: no ladder may run"
+    assert (c / "owner").read_text().startswith("winner 999")
+    assert "takeover lost" in (tmp_path / "driver.log").read_text()
+
+
+def test_done_is_rechecked_under_the_claim(tmp_path):
+    """another driver finishes the database between this pass's start and our claim: no second ladder"""
+    db = b"x"
+    res = tmp_path / "results.tsv"
+    hook = f"printf '%s\\n' '{row('u', sha(db), 'OK', 'final')}' >> '{res}'"
+    p, rows, b = run_driver(tmp_path, [("u", sha(db))], {"u": db}, {"STUB_HOOK_PAT": "claim.", "STUB_HOOK_CMD": hook})
+    assert p.returncode == 0, p.stderr
+    assert [r[2] for r in rows] == ["OK"], rows
+    assert not (b / "u" / f"claim.{sha(db)}").exists()
+
+
+def test_unclaim_spares_a_claim_taken_over_by_another_driver(tmp_path):
+    """a driver whose claim was taken over must not delete the new owner's claim"""
+    import time
+    db = b"x"
+    argv, env, res, b = setup_driver(tmp_path, [("u", sha(db))], {"u": db}, {"FAKE_SLEEP": "3"})
+    p = subprocess.Popen(argv, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    c = b / "u" / f"claim.{sha(db)}"
+    assert wait_for(c / "owner")
+    (c / "owner").write_text("newhost 777 %d\n" % int(time.time()))      # another driver took it over meanwhile
+    assert p.wait(timeout=60) == 0
+    assert (c / "owner").read_text().startswith("newhost 777"), "the new owner's claim must survive"
+
+
+def test_trap_frees_the_claim_on_sigterm(tmp_path):
+    import signal
+    db = b"x"
+    argv, env, res, b = setup_driver(tmp_path, [("u", sha(db))], {"u": db}, {"FAKE_SLEEP": "3"})
+    p = subprocess.Popen(argv, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    c = b / "u" / f"claim.{sha(db)}"
+    assert wait_for(c / "owner")
+    p.send_signal(signal.SIGTERM)
+    p.wait(timeout=60)
+    assert not c.exists(), "the EXIT trap must free this driver's claim"
+
+
+CLEAR = HERE / "sweep_clear.sh"
+
+
+def test_sweep_clear_removes_only_the_named_rows(tmp_path):
+    r = tmp_path / "results.tsv"
+    keep = [row("u", NEW, "SHA-MISMATCH", ""), row("v", NEW, "MISMATCH-GIVEN-UP", "final"), row("u", OLD, "OK", "final")]
+    r.write_text("\n".join([row("u", NEW, "MISMATCH-GIVEN-UP", "final")] + keep) + "\n")
+    assert subprocess.run(["bash", str(CLEAR), str(r), "u", NEW, "MISMATCH-GIVEN-UP"]).returncode == 0
+    assert r.read_text().splitlines() == keep
+    assert list(tmp_path.glob("results.tsv.bak-clear-*"))
+    assert not done(tmp_path, keep, "u", NEW, "ok"), "after the clear the restaged copy is measured again"
+
+
+def test_sweep_clear_refuses_no_match_and_empty_args(tmp_path):
+    r = tmp_path / "results.tsv"
+    r.write_text(row("u", NEW, "OK", "final") + "\n")
+    before = r.read_text()
+    assert subprocess.run(["bash", str(CLEAR), str(r), "u", NEW, "MISMATCH-GIVEN-UP"]).returncode == 1
+    assert subprocess.run(["bash", str(CLEAR), str(r), "u", "", "OK"]).returncode == 2
+    assert r.read_text() == before

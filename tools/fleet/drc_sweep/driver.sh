@@ -16,6 +16,19 @@
 #     whose owner pid is dead on this driver host, is stale and taken over; a mkdir that fails for any other reason (ssh
 #     drop, full disk) is logged as an ERROR and the unit stays LEFT.  The driver frees each claim after its ladder and all
 #     of its own claims on exit (trap).  REVERSE=1 reads the todo bottom-up (tac), so two drivers start at opposite ends.
+#     Takeover is atomic (a <claim>.takeover mkdir lock + compare-and-swap of the owner file); unclaim removes a claim only
+#     while its owner file still names this driver.  A live owner refreshes its epoch on every admission poll and before
+#     every rung, and a same-host owner is judged by pid liveness FIRST (a live same-host owner is never stolen, whatever
+#     the age).  Known limits:
+#       - liveness uses /proc/<pid>: another user's live pid counts as ALIVE (kill -0 would say EPERM = "dead");
+#       - the age of a cross-host claim is driver-host clock minus owner-host clock: clock skew shifts the steal time;
+#       - SIGTERM frees this driver's claims, but a measurement already started on HOST (ot-run) keeps running; a takeover
+#         then starts a second one: stop the remote unit with ot-heavy-stop before re-running;
+#       - do not share one staging root between hosts over NFS unless it is mounted actimeo=0 (attribute caching breaks
+#         mkdir atomicity as seen by another client).
+#   * MISMATCH-GIVEN-UP is permanent for that unit+sha: a later correct restage with the SAME sha is never measured.  To
+#     clear it, remove the row with the guarded writer:  sweep_clear.sh RESULTS UNIT SHA MISMATCH-GIVEN-UP  (flock, .bak,
+#     exact-row match, content check).
 #   * SHA-MISMATCH (the staged copy is not the todo sha, e.g. a stager still copying) does not consume the ladder budget:
 #     only OK / FAILED-* ladder rows count toward MAX_LADDERS; mismatches are bounded separately (MISMATCH_MAX 30 passes,
 #     then one MISMATCH-GIVEN-UP row).
@@ -57,7 +70,7 @@ row(){ printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" "$@" >> "$R"; }
 attempt(){ # unit sha mem  -> prints status;real;markers;peak
   local u=$1 sha=$2 mem=$3 d="$B/$1" a
   ssh -n "$H" "mkdir -p '$d/work'"; scp -q "$PEAK" "$H:$d/peak.py"
-  while :; do a=$(admits); [ -n "$a" ] && [ "$a" -ge "$mem" ] && break; log "$u waiting admission: $H admits '${a:-?}' GB, need $mem"; sleep "$POLL"; done
+  while :; do refresh_claim "$u" "$sha"; a=$(admits); [ -n "$a" ] && [ "$a" -ge "$mem" ] && break; log "$u waiting admission: $H admits '${a:-?}' GB, need $mem"; sleep "$POLL"; done
   ssh -n "$H" "cd '$d' && $OTRUN_REMOTE --die --mem $mem --threads 8 --hosts $H --dir '$d' -- env OT_DRC_TRUTH_TIMEOUT=$DRC_TO python3 -I '$d/peak.py' python3 -I '$T' --odb '$d/6_final.odb' --threads 8 --mem $((mem*3/4)) --work '$d/work' --out '$d/result.json' > '$d/run.log' 2>&1; echo \$? > '$d/rc'"
   local line rc mk rl pk
   line=$(ssh -n "$H" "grep -E 'DRC_TRUTH' '$d/run.log' | tail -1"); rc=$(ssh -n "$H" "cat '$d/rc'")
@@ -87,28 +100,47 @@ print("HOURLY; newest result row "+newest+"; "+"; ".join(out))
 P
   ssh -n -T intel2 "~/coord/bin/post.sh SIGNED-DRC-SWEEP2 \"STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] $(tr '"' "'" < ~/sweep2/hourly.txt)\"" >/dev/null 2>&1 </dev/null
 }
-claim(){ # unit sha -> prints CLAIMED | HELD <owner> | STALE <owner> | ERR
-  local c="$B/$1/claim.$2" now; now=$(date +%s)
+claim_path(){ echo "$B/$1/claim.$2"; }
+claim(){ # unit sha -> prints CLAIMED | HELD <owner> <age_s> | ERR
+  local c; c=$(claim_path "$1" "$2"); local now; now=$(date +%s)
   ssh -n "$H" "if mkdir '$c' 2>/dev/null; then echo '$ME_HOST $$ $now' > '$c/owner' && echo CLAIMED || echo ERR;
     elif [ -d '$c' ]; then o=\$(cat '$c/owner' 2>/dev/null); t=\$(echo \"\$o\" | awk '{print \$3}'); [ -n \"\$t\" ] || t=\$(stat -c %Y '$c');
-      if [ \$(( $now - t )) -gt $CLAIM_TTL_S ]; then echo \"STALE \$o\"; else echo \"HELD \$o\"; fi
+      echo \"HELD \${o:-? ? \$t} \$(( $now - t ))\"
     else echo ERR; fi" 2>/dev/null || echo ERR
 }
-unclaim(){ ssh -n "$H" "rm -rf '$B/$1/claim.$2'" 2>/dev/null; }
+# take over a stale claim ATOMICALLY: one driver wins mkdir <claim>.takeover; the winner re-reads the owner and replaces it
+# only if it is still the stale owner it saw (compare-and-swap through mv of a temp file); a crashed takeover lock older
+# than 600 s is removed.  Two drivers racing on one stale claim: exactly one owns it afterwards.
+takeover(){ # unit sha expected_owner -> CLAIMED | HELD
+  local c; c=$(claim_path "$1" "$2"); local now; now=$(date +%s)
+  ssh -n "$H" "if mkdir '$c.takeover' 2>/dev/null; then
+      o=\$(cat '$c/owner' 2>/dev/null)
+      if [ \"\$o\" = '$3' ]; then echo '$ME_HOST $$ $now' > '$c/owner.$$' && mv '$c/owner.$$' '$c/owner' && echo CLAIMED || echo HELD; else echo HELD; fi
+      rmdir '$c.takeover'
+    else [ -d '$c.takeover' ] && [ \$(( $now - \$(stat -c %Y '$c.takeover') )) -gt 600 ] && rmdir '$c.takeover'; echo HELD; fi" 2>/dev/null || echo HELD
+}
+owner_is_me(){ echo "[ \"\$(awk '{print \$1\" \"\$2}' '$1/owner' 2>/dev/null)\" = '$ME_HOST $$' ]"; }
+unclaim(){ # only if the owner file still names this driver (a claim taken over by another driver is left alone)
+  local c; c=$(claim_path "$1" "$2"); ssh -n "$H" "$(owner_is_me "$c") && rm -rf '$c'" 2>/dev/null; }
+refresh_claim(){ # keep a live owner's claim young: rewrite the epoch (only our own claim)
+  local c; c=$(claim_path "$1" "$2"); ssh -n "$H" "$(owner_is_me "$c") && echo '$ME_HOST $$ $(date +%s)' > '$c/owner.$$' && mv '$c/owner.$$' '$c/owner'" 2>/dev/null; }
 release_mine(){ local x; for x in "${MINE[@]}"; do [ -n "$x" ] && unclaim ${x%% *} ${x##* }; done; }
 trap release_mine EXIT
+trap 'exit 143' TERM INT
+alive_here(){ [ -n "$1" ] && [ -d "/proc/$1" ]; }    # /proc, not kill -0: another user's live pid (EPERM) is ALIVE
 take_claim(){ # unit sha -> 0 when this driver now owns the claim
-  local r o_host o_pid; r=$(claim "$1" "$2")
+  local r o_host o_pid o_t age; r=$(claim "$1" "$2")
   case "$r" in
     CLAIMED) MINE+=("$1 $2"); return 0;;
-    STALE*) log "$1 $2 stale claim (${r#STALE }) older than $CLAIM_TTL_S s: taking over"; unclaim "$1" "$2"
-            [ "$(claim "$1" "$2")" = CLAIMED ] && { MINE+=("$1 $2"); return 0; }; return 1;;
-    HELD*) read -r _ o_host o_pid _ <<<"$r"
-           if [ "$o_host" = "$ME_HOST" ] && [ -n "$o_pid" ] && ! kill -0 "$o_pid" 2>/dev/null; then
-             log "$1 $2 claim of dead driver $o_host:$o_pid: taking over"; unclaim "$1" "$2"
-             [ "$(claim "$1" "$2")" = CLAIMED ] && { MINE+=("$1 $2"); return 0; }; return 1
-           fi
-           log "$1 $2 claimed by another driver ($o_host:$o_pid): waiting"; return 1;;
+    HELD*) read -r _ o_host o_pid o_t age <<<"$r"
+           if [ "$o_host" = "$ME_HOST" ]; then          # same host: pid liveness decides, age never steals from a live owner
+             if alive_here "$o_pid"; then log "$1 $2 claimed by live driver $o_host:$o_pid: waiting"; return 1; fi
+             log "$1 $2 claim of dead driver $o_host:$o_pid: taking over"
+           elif [ "${age:-0}" -gt "$CLAIM_TTL_S" ]; then
+             log "$1 $2 stale claim ($o_host:$o_pid, ${age} s > $CLAIM_TTL_S s, no refresh): taking over"
+           else log "$1 $2 claimed by another driver ($o_host:$o_pid): waiting"; return 1; fi
+           [ "$(takeover "$1" "$2" "$o_host $o_pid $o_t")" = CLAIMED ] && { MINE+=("$1 $2"); return 0; }
+           log "$1 $2 takeover lost to another driver: waiting"; return 1;;
     *) log "ERROR claim of $1 $2 on $H failed (ssh / disk): retry later"; return 1;;
   esac
 }
@@ -132,19 +164,21 @@ while :; do
       grep -q "/$u/STAGED.failed-retry" <<<"$staged" || left=1      # not staged yet: wait for the stager
       continue
     fi
+    left=1
+    take_claim "$u" "$sha" || continue
+    # under the claim: another driver may have finished this database since the pass began (its STAGED.ok is gone)
+    if bash "$DONE" "$R" "$u" "$sha" "$MODE"; then unclaim "$u" "$sha"; MINE=("${MINE[@]/"$u $sha"/}"); continue; fi
     got=$(ssh -n "$H" "sha256sum '$B/$u/6_final.odb' | cut -c1-64")
     if [ "$got" != "$sha" ]; then    # not a ladder: bounded on its own
       m=$(awk -F'\t' -v u="$u" -v s="$sha" '$1==u && $2==s && $3=="SHA-MISMATCH"' "$R" | wc -l)
       if [ "$m" -ge "$MISMATCH_MAX" ]; then row "$u" "$sha" MISMATCH-GIVEN-UP "" "" "$(date -Is)" "$m" "" final "" "$H"; log "$u $sha MISMATCH-GIVEN-UP after $m passes"
-      else row "$u" "$sha" SHA-MISMATCH "" "" "$(date -Is)" 0 "" "" "" "$H"; left=1; fi
-      continue
+      else row "$u" "$sha" SHA-MISMATCH "" "" "$(date -Is)" 0 "" "" "" "$H"; fi
+      unclaim "$u" "$sha"; MINE=("${MINE[@]/"$u $sha"/}"); continue
     fi
-    left=1
-    take_claim "$u" "$sha" || continue
     guard
     n=0; set -- $LADDER; lastmem=${!#}; st=""
     for mem in $LADDER; do
-      n=$((n+1)); r=$(attempt "$u" "$sha" "$mem"); IFS=';' read -r st rl mk pk <<<"$r"
+      n=$((n+1)); refresh_claim "$u" "$sha"; r=$(attempt "$u" "$sha" "$mem"); IFS=';' read -r st rl mk pk <<<"$r"
       fin=""; { [ "$st" = OK ] || [ "$mem" = "$lastmem" ]; } && fin=final
       row "$u" "$sha" "$st" "$rl" "$mk" "$(date -Is)" "$n" "$mem" "$fin" "$pk" "$H"
       [ "$st" = OK ] && break
