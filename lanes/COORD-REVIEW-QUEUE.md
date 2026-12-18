@@ -80537,3 +80537,22 @@ intel3: ok
 - 2026-12-18 09:26 PST FLEET ALERT epyc8 scratch2 free 129 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-18 09:26 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797614782 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
 - OPS-LANE 09:27 PST trend: intel3 scratch2 244829 MB.
+## 2026-12-18 17:35 UTC [DSDV-PREFLOOR] TWO t3 exact-view arms running on epyc14 (separate kit copies, separate output dirs)
+Both: c1x_t3 M11 + xrt1 exact view (aaece3e8) swapped into 4_cts.odb (both swaps produced 4_cts.odb 4be55fdafc95; 593,866
+instances, xyz hash equal, 7,565 u_xr pin-to-net rows identical), resumed at GRT (in-run KW_RESUME_AUTO start grt), rt
+002cfacfe531, measurement only, NOT countable.
+- ABORT-ON arm  = c1x_t3.m11ex   (unit oth-ubuntu-1467150-1797613737): unmodified kit (baseline config.mk 8a54ff80, kit-local
+  kit_resume.py a5dfb8f5, old driver); overflow abort at defaults.  Registered against ITERATION 10 (12-18 17:05 UTC section).
+- ABORT-OFF arm = c1x_t3.m11exoff (unit oth-ubuntu-2130507-1797614831): kit-local kit_resume.py replaced by rt 002cfacfe531's
+  (md5 a5dfb8f5745e -> f34a59be0a13; a gate root, not a stage input; recorded in moved_out_of_kit/ARM_SETTINGS.receipt.tsv),
+  rebaselined, labelled `export OT_GRT_ABORT = 0` in config.mk, lane driver with the OT_GRT_ABORT pass-through (hub
+  tools/run_kit.dsdv-stage1.sh md5 6f75d277 -> cd4897df, old copy .pre-grta-1218), launched as
+  `ot-run ... -- env OT_GRT_ABORT=0 bash run_kit.sh`.  VERIFIED inside the container within the first minute:
+  `docker exec ... env` shows OT_GRT_ABORT=0; /work/config.mk has `export OT_GRT_ABORT = 0`.
+  Prediction for this arm = the ORIGINAL registration (iteration 15): u_xr overflow <= 7,000, total <= 20,000; falsified if
+  u_xr >= 12,000; plus the GRT-0096 final table at the end.
+- Two earlier launches of the abort-off copy stopped before any stage: one cancelled by me (no env form), one exit 12 on
+  leftovers of that cancelled launch (preflight files) -- moved to moved_out_of_kit/launch_attempts_1218/.
+- NOTE for the lane driver: the GRTA line is not KWRS-tagged, so per the #283 follow-up finding (runner_norm(run_kit.sh) is a
+  synth-stage resume input) a kit whose runner changes may lose its resume; this kit's kit_resume auto said start grt with the
+  patched driver in place.
