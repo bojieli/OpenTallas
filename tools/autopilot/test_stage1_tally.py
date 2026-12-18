@@ -1016,7 +1016,7 @@ def test_counted_bytes_gone_census_rows_through_the_real_publish_path(tmp_path):
     CENS = "2026-12-18\tfleet+rtx-pro+AGIdock, size then sha256\t0"
     head = "die\tunit\tsha256\treason\tcensus_date\tmethod\tverified_copies\n"
     base, lanes0 = _publish(tmp_path / "base", [item("a", odb_sha256=sha)])
-    assert (lanes0 / "evidence" / "COUNTED-BYTES-GONE.tsv").read_text() == head                                   # created header-only
+    assert (lanes0 / "evidence" / "COUNTED-BYTES-GONE.tsv").read_text().startswith("# seeded")                      # a required ledger: it exists, the publish does not touch it
     count = lambda rs: (sum(r["stage1"] == "yes" for r in rs), sum(r["signed"] == "yes" for r in rs))
     nodb = lambda lanes: [ln for ln in (lanes / "PUBLISHED-COUNT.txt").read_text().splitlines() if "signed units with no database" in ln][0]
     cases = {"census": head + "KV\ta\t%s\tzero verified copies\t%s\n" % (sha, CENS), "no-census-columns": head + "KV\ta\t%s\tverified absent (test)\n" % sha,
