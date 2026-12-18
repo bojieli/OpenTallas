@@ -84112,3 +84112,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-17 21:09 PST 20:05 hourly: signed any plan 641 | current 504 (was 641/504 at 19:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 107t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:8,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - 2026-12-17 21:10 PST FLEET epyc8 disk 21:10 PST: 99% used, 116 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 21:10 PST FLEET epyc14 scratch2 free 80 GB (< 150): fleet floor alarm
+- OPS-LANE 21:12 PST trend: epyc10 scratch2 60752 MB (floor 50 GB), epyc14 scratch2 81454 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-17 21:12 PST DONE 21:12 hourly: 641 any / 504 current (+0 / +0 vs 20:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
