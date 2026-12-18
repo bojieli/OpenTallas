@@ -103,6 +103,17 @@ class Warn(Base):
         (self.kit / "kit_resume.py").write_bytes(OLD)
         self.assertEqual(self.run_check(), (0, []))          # no resume reference named and OT_STALE_KIT_REF set: kit_resume.py is not compared
 
+    def test_default_resume_reference_is_the_autopilot_copy_and_the_line_says_differs(self):
+        self.assertEqual(S.resume_reference({}), HERE.parent / "autopilot" / "kit_resume.py")
+        self.assertIsNone(S.resume_reference({"OT_STALE_KIT_REF": "/x"}))
+        rr = self.ref / "rt_kit_resume.py"
+        rr.write_bytes(NEW)
+        (self.kit / "kit_resume.py").write_bytes(OLD)
+        rc, lines = self.run_check({"OT_STALE_KIT_RESUME_REF": str(rr)})
+        self.assertIn("differs from rt; the kit copy may be newer", lines[0])
+        (self.kit / "grt183_make.sh").write_bytes(OLD)
+        self.assertNotIn("may be newer", [x for x in self.run_check()[1] if "grt183" in x][0])
+
     def test_a_current_copy_is_silent(self):
         (self.kit / "grt183_make.sh").write_bytes(NEW)
         (self.kit / "failfast_rules.py").write_bytes(b"print(1)\n")
