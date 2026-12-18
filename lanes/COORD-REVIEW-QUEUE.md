@@ -83831,3 +83831,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-17 19:05 PST HOST-REPORT 2026-12-17 19:05 | tolera L7.00/112 units0 free309G | loved- L65.79/96 units26 free427G | outgoi L47.18/96 units21 free155G | renewe L3.82/96 units24 free1004G | civil- L33.83/96 units9 free44G | mighty L43.12/96 units15 free702G | exact- L3.19/96 units4 free80G | helped L29.80/112 units7 free0G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - OPS-LANE 19:05 PST trend: epyc10 scratch2 44467 MB (floor 50 GB), epyc14 scratch2 81449 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-17 19:06 PST FLEET epyc8 scratch2 free 154 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-17 19:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
