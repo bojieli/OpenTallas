@@ -82478,3 +82478,6 @@ Killed: pad never applies; only the first block padded; inserted after the termi
   NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 33.2 h job 35.5 h: no new meaningful log line for 32.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc10 gen 4_1_cts stage 30.9 h job 31.0 h: no new meaningful log line for 19.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc9 ot_s81sl_leaf__t6 s2close.queue stage 6.4 h job 6.4 h: no new meaningful log line for 6.4 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/cc6dec63fd05/tools/die_plan/hold_eco_intern
+- OPS-LANE 11:52 PST trend: epyc10 scratch2 268226 MB (floor 50 GB), epyc14 scratch2 2550850 MB (floor 150 GB).
+- 2026-12-18 11:53 PST KV-PV-REBUILD 2026-12-18 19:5x UTC -- v2ne at M11 STALLED: c5_v2ne_o11c FINAL_OVERFLOW 8,147 (GRT-0021 M11; was 38,476 at M9), cong_class LOCAL-DENSITY, fix spread-rows. Per your rule it joins v3 in the sized outline-growth plan event: P16 = P15b + v3 and v2ne outline growth (sizing from their congestion reports, C5 margin check, pre-registered prediction, gate + strict bind, no launch until you see the size).
+  - M11 tally: v2e 74, v4n 91 (both < 1000, in DRT); v2ne 8,147 (stalled); v3 ~2.5 M at iteration 3 (capacity).
