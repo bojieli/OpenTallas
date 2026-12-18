@@ -77252,3 +77252,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-18 05:09 PST 04:05 hourly: signed any plan 641 | current 504 (was 641/504 at 03:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 107t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:8,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - OPS-LANE 05:09 PST epyc13 canary 256 MB dsync: 10.067485586 s
 - 2026-12-18 05:10 PST FLEET epyc8 disk 05:10 PST: 99% used, 91 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- OPS-LANE 05:11 PST trend: intel3 scratch2 55191 MB.
+- 2026-12-18 05:10 PST FLEET epyc14 scratch2 free 80 GB (< 150): fleet floor alarm
+- 2026-12-18 05:11 PST FLEET load table: 2026-12-18T13:11:19Z | intel2 19.17/112 847GB MemAvailable, disk 89% used | epyc7 19.85/96 741GB MemAvailable, disk 95% used | epyc8 18.77/96 752GB MemAvailable, disk 99% used | epyc9 2.87/96 976GB MemAvailable, disk 87% used | epyc10 33.41/96 700GB MemAvailable, disk 99% used | epyc13 4.35/96 877GB MemAvailable, disk 92% used | epyc14 3.24/96 978GB MemAvailable, disk 99% used | intel3 2.23/112 978GB MemAvailable, disk 99% used
