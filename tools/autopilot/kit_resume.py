@@ -62,7 +62,9 @@ SKIP_TOP |= {"FAIL_PREFLOOR"}
 # P-STAGE-REFRESH-REWRITES-CONSUMED-INPUT (2.14, SHARED-LAUNCH 11-29): every top-level stamp the flow tooling rewrites at a stage is bookkeeping, never a
 # kit input (ot-tools-sync KIT_STAMP_RE: .rt_launch_ok, rt_pin*, kit_env_provenance.json, *stamp*).  RUN_BIND_FILE alone was named; the next stamp would
 # have refused every reviewed resume the same way.  Atomic-write temp names of a stamp (.<stamp>.<pid>) are covered too.
-STAMP_RE = re.compile(r"^\.?(?:rt_launch_ok|rt_pin.*|kit_env_provenance\.json|.*stamp.*)$", re.I)
+# FALSE-DISCARD 12-17: stage1_fast.py's own outputs (the stage1_fast.on flag, an abstract_exact.py renamed to *.s1deferred) are written after the stages ran and are inert for
+# every stage database: counted as inputs they were "newer than synth, no baseline" and threw a good checkpoint away.
+STAMP_RE = re.compile(r"^\.?(?:rt_launch_ok|rt_pin.*|kit_env_provenance\.json|.*stamp.*|stage1_fast\.on|.*\.s1deferred)$", re.I)
 
 
 def is_stamp(rel):
@@ -195,6 +197,25 @@ def config_without_stage_local(text):
         base = stripped.rstrip("\r\n")
         out += [stripped, base, base + "\n"]
     return list(dict.fromkeys(out))
+
+
+CONFIG_VARS_KEY = "__config_vars__"     # in the baseline: {"sha": sha of config.mk, "vars": parse_config of it} = the variables the checkpoint was built with
+
+
+def config_change_after(base, config, texts, stage, s):
+    """FALSE-DISCARD 12-17: True when config.mk differs from the baseline ONLY in variables whose first reader is a step after s (or a gate).  config_only_stage_local needs
+    the knob lines to be ABSENT from the baseline text; a knob that was already there with another value (OT_GRT_ABORT = 1 -> 0), or any other later-stage variable, fails it.  The
+    baseline keeps the parsed variables beside the sha.  False when no snapshot matches the baseline sha (the file is then a synth input, as before), when only comments or
+    spacing differ; a free-form (non-assignment) line is a synth variable (config_var_stages), so it discards."""
+    snap = base.get(CONFIG_VARS_KEY)
+    if not isinstance(snap, dict) or not base.get("config.mk") or snap.get("sha") != base["config.mk"] or not isinstance(snap.get("vars"), dict):
+        return False
+    old = snap["vars"]
+    changed = [k for k in set(old) | set(config) if old.get(k) != config.get(k)]
+    if not changed:
+        return False        # only comments / spacing differ: the sha said changed, keep the strict answer
+    st = config_var_stages({k: config.get(k, old.get(k, "")) for k in changed}, texts, stage)
+    return all(st[k] == GATE or (st[k] in IDX and IDX[st[k]] > IDX[s]) for k in changed)
 
 
 def config_baseline_sha(K, base):
@@ -1328,6 +1349,10 @@ def auto_plan(K, goal="route", now=None, why_out=None, prior=None):
         if "config.mk" in newer and IDX[s] < IDX["grt"] and config_only_stage_local(K, base):
             newer.remove("config.mk")
             same.append("config.mk")
+        # FALSE-DISCARD 12-17: the general form, by variable: only variables first read after s changed (stage map: RUNNER_VARS / VAR_STAGE / the producers that name them)
+        if "config.mk" in newer and config_change_after(base, config, texts, stage, s):
+            newer.remove("config.mk")
+            notes.append(f"config.mk changed only variables first read after {s}")
         if same:
             notes.append(f"{len(same)} input(s) with a newer mtime but the baseline content ({','.join(sorted(same)[:3])}) are not counted")
         if newer:
@@ -1364,6 +1389,11 @@ def auto_plan(K, goal="route", now=None, why_out=None, prior=None):
                 nb[rel] = _sha(os.path.join(K, rel))
             elif t <= t_last + 2 and rel not in nb:
                 nb[rel] = _sha(os.path.join(K, rel))
+        # FALSE-DISCARD 12-17: keep the variables config.mk has while its content still equals the recorded sha (newer mtime or not), for config_change_after
+        cpath = os.path.join(K, "config.mk")
+        if nb.get("config.mk") and os.path.getsize(cpath) <= SHA_MAX and _sha(cpath) == nb["config.mk"] \
+                and (nb.get(CONFIG_VARS_KEY) or {}).get("sha") != nb["config.mk"]:
+            nb[CONFIG_VARS_KEY] = {"sha": nb["config.mk"], "vars": config}
         if nb != base:
             tmp_ = os.path.join(K, INPUT_SHA_FILE + ".tmp")
             json.dump(nb, open(tmp_, "w"))
