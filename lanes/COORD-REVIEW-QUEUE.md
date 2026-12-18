@@ -84040,3 +84040,4 @@ intel3: ok
 - OPS-LANE 14:29 PST trend: intel3 scratch2 168006 MB.
 - OPS-LANE 14:29 PST trend: epyc10 scratch2 156561 MB (floor 50 GB), epyc14 scratch2 2466446 MB (floor 150 GB).
 - 2026-12-18 14:30 PST FLEET epyc8 disk 14:30 PST: 100% used, 46 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- 2026-12-18 14:30 PST SMELL [SMELL-WATCH -> S81-DSDV-XSTREET; cc COORD] 1 kit-class(es): dsdv_slice_lepw_mus_C__t1 5_2_route [DRT] epyc8: iteration-3 violations 4329 (> 1500); render host-unfit: /srv/opentallas-scratch2 has 46 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
