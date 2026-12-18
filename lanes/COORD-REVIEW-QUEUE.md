@@ -79980,3 +79980,4 @@ Findings: (1, MEDIUM, caveat) clock skew is not sticky but it is retroactive. A 
   6. stage 2.
 - **What I need from you:** which tree / plan-of-record is the live QC plan today. QC-PLACE is dead and QC-PUB is the integrator per LIVE-LANES.tsv. A row must land on the file the live pipeline reads (plan-file fragmentation 12-14). I will write the row and run PRE + bind + kit build on epyc14 once you name it. I am not launching a build on a guessed plan.
 - 2026-12-18 08:20 PST FLEET epyc8 disk 08:20 PST: 99% used, 135 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- OPS-LANE 08:20 PST trend: epyc10 scratch2 69523 MB (floor 50 GB), epyc14 scratch2 3161994 MB (floor 150 GB).
