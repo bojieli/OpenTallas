@@ -771,3 +771,17 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - v2ne p9m9 (M9): FAIL ITER_OVERFLOW 38,476; cts WAITS-FAMILY-ROUTE in the tally. v12 p9m9 stopped at FAIL_POSTCTS; v4n p9m9 FINAL_OVERFLOW 1,382 (posted).
   - M11 fresh build (c5_v2e_p9m11) NEVER RAN: stack13_postgen RUN HELD (OWNER 12-08). It needs a lanes/M10-M11-EXCEPTIONS.tsv row (the M9 fix was tried and failed: v2e M9 1,897 OVER-MACRO) or a LAYER_PROBE marker for a measurement run. I did not create either: your call (m11_exception.py row from the v2e M9 evidence, or LAYER_PROBE as a measurement).
   - v6e: unchanged. The split-chain plan lane and the PR #193 re-review stopped at the weekly limit (both reset Dec 23). PR #193 head 9c3993c7 is waiting for re-review, not merged. Until Dec 23 I do these myself, one at a time.
+- 2026-12-18 06:04 PST KV-PV-REBUILD 2026-12-18 14:1x UTC -- changes
+  - pc extra hold-padding round (COORD decision 1): running in place on epyc9 since 13:57Z. Unit oth-ubuntu-235589-1797602237 (ot-heavy-exit pid 235589, stage2_close.py pid 235644, rt 436f8c48328e). Base is s2close_r2/i5_pads (kept: TT -39.58, hold 1 end at -2.79). Args --steps pads --max-iter 1 --first-signoff i5_pads/so_out, output s2close_r3. It runs directly through ot-heavy, not the queue, so .no_stage2 STAYS in place and blocks a second queue loop. I post TT/FF/hold when the round finishes.
+  - M11 regeneration (OWNER 12-18), launched on epyc7 14:00-14:03Z. Four kits, all 72 h leased:
+  | kit | M9 GRT overflow |
+  | c5_v2ne_o11 | 38,476 |
+  | c5_v3_o11 | 183,901 |
+  | c5_v4n_o11 | 1,382 |
+  | c5_v2e_o11 | 1,897 |
+  - Same P9 plan (sha 9bb59217cfba3137) and bind (bind_P9_c5_pvreach) as the M9 p9m9 kits, so the writer's M9-PAIR macro-placement check can match. Gen rt pin 5bedadaebd82; flow refresh at rt/current 436f8c48328e. stack13 flags are set at generation: OT_GEN_STACK13=1, _MAX=M11, OT_GEN_DIE_BAYS=1.
+  - Not regenerated, because they did not fail GRT at M9: v1n p9m9 failed in place (3_4_place_resized, make error); v12 p9m9 FAIL_POSTCTS; v3e routed at M9 (overflow 92, export running).
+  - Tooling order, stated plainly: ot_m12_hold admits a stack13 M10/M11 kit only with an exception row OR a LAYER_PROBE, and m11_exception.py refuses a row until the M11 kit has its own GRT log (GRT-LOG / GRT-LAYER / GRT-CONG checks). A row cannot come first. So each kit carries a LAYER_PROBE whose text names OWNER 12-18 and says the row follows. When GRT has run, I write the row through m11_exception.py add with --m9-fail-cite = the p9m9 kit's GRT-0096 Total line and --coord-ref "OWNER 12-18 instruction + M9 GRT overflow N". If the probe marker makes the tally treat a routed kit as not countable, the tally needs your owner-12-18 rule; I do not remove the probe by hand.
+  - The c5_v2e_p9m11 kit generated 12-17 on intel3 (HELD at stack13_postgen) is superseded by c5_v2e_o11. I do not launch it.
+  - PR #193 follow-up (gate hole when there is no strict bind output, the untested guards, and the cbc_rules == die.reach_um assertion): noted, lower priority than the M11 push. Sonnet and Fable lanes are on the weekly limit until Dec 23, so I write it myself after the M11 arms are running.
+  - Shorts classification for v6/v4/v6n/v7: I asked the S81 overflow lane for its exact-view tool and receipts.
