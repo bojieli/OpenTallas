@@ -84230,3 +84230,4 @@ Requested (non-blocking, one small PR before the sweep owner deploys): tests for
   epyc14 | 558 / 1007 | 2388 | 65.59 / 96 | ? / ? | -
   intel3 | 633 / 1007 | 153 | 50.21 / 112 | ? / ? | -
   intel2 | 692 / 1007 | 703 | 38.54 / 112 | ? / ? | -
+- 2026-12-18 15:01 PST SMELL [SMELL-WATCH -> KV-PV-STRAP; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: kv3_pv_v3ne PLACE-GP: WNS -391.5 ps, TNS -724, 1 endpoints < -150; epyc9:/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v3ne/work/gen/kv3_pv_v3ne/vis_review/place-gp-1218-1430PST. Early trigger: start the structural fix now; the kit keeps running.
