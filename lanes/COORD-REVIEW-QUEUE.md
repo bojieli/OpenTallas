@@ -84679,3 +84679,4 @@ intel3: ot-disk-autoprune.service
   epyc14 | 978 / 1007 | 79 | 3.19 / 96 | ? / ? | -
   intel3 | 977 / 1007 | 48 | 1.90 / 112 | ? / ? | -
   intel2 | 800 / 1007 | 305 | 5.92 / 112 | ? / ? | -
+- 2026-12-18 01:05 PST HOST-REPORT 2026-12-18 01:05 | tolera L5.70/112 units0 free306G | loved- L30.77/96 units12 free440G | outgoi L28.43/96 units18 free111G | renewe L15.96/96 units24 free999G | civil- L24.03/96 units7 free37G | mighty L37.97/96 units14 free685G | exact- L3.41/96 units4 free80G | helped L1.97/112 units3 free49G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
