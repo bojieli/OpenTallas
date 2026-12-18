@@ -84323,3 +84323,4 @@ FALSIFIED if the box overflow falls by < 20% or the total >= 32,000.
 Awaiting COORD go; nothing launched.
 - 2026-12-18 15:09 PST 14:05 hourly: signed any plan 641 | current 504 (was 641/504 at 13:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 107t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:8,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - OPS-LANE 15:09 PST trend: intel3 scratch2 154903 MB.
+- 2026-12-18 15:10 PST FLEET epyc8 disk 15:10 PST: 100% used, 37 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
