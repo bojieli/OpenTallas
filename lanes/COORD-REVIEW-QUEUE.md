@@ -84290,3 +84290,4 @@ barely moves t3; the hotspot the abort names, (688,43)-(731,86) um at the SOUTH 
 standard-cell area (60% of the overflow), not the macro.  The xrt1 abstract is not t3's lever; the next suspect is the south-
 face IO/pin and cell density around x 600-750, y 0-100 um (plan level).  The ABORT-OFF arm (c1x_t3.m11exoff) continues for
 the longer horizon (iteration 15 and the final table).
+- 2026-12-18 15:07 PST DIED [S81-DSDV-PREFLOOR] ot-run otrun-tolerant-swine-3700124 on tolerant-swine: rc=78 after 0 s, ended 15:07:29, log none, cmd: --mem 24 --threads 2 --hosts epyc13 --strict-host --no-spill --dir /tmp -- bash /tmp/southface.sh /srv/opentallas-scratch2/claude/S81-DSDV-P | class=NOT-RUN cause=NOT-RUN --dir /tmp is under /tmp, a RAM filesystem (its records spend memory and its disk hold reads the tmpfs
