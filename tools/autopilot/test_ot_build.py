@@ -338,9 +338,9 @@ def _argv(e):
 
 
 def _pin_setup(e, good=True, note="DIE-QC-102 PIN pin_r8_v2.py extra=0"):
-    (e["pd"] / "r8.json").write_text(json.dumps({"die": "d", "depth": 3, "note": note}))
+    (e["pd"] / "r8.json").write_text(json.dumps({"die": "d", "depth": 3, "note": note, "members": []}))
     pre = e["tmp"] / "pre.json"
-    pre.write_text(json.dumps({"depth": 3, "good": good}))
+    pre.write_text(json.dumps({"depth": 3, "good": good, "members": []}))
     return str(pre)
 
 
@@ -561,3 +561,28 @@ def test_r8_pin_extra_without_pre_refused(env, capsys):
     _pin_setup(env)
     assert _stub_pin_run(env, None, "--r8-pin-extra", "0") != 0
     assert "without --r8-pin-pre" in "".join(capsys.readouterr()) and _argv(env) == []
+
+
+def test_real_wrong_pre_without_sha_stops_on_su_pads_before_any_refresh(real, capsys):
+    real["setup"](_bg(4), _bg(2))
+    wrong = real["tmp"] / "wrong_pre2.json"
+    wrong.write_text(json.dumps(real["r8"].write_pads(_RAW, _bg(3), real["tmp"] / "wp2", "all") and
+                                json.loads(next((real["tmp"] / "wp2").glob("*.json")).read_text())))
+    before = (real["pd"] / "r8.json").read_text()
+    assert real["go"](_bg(4, r0=5), "--r8-pin-pre", str(wrong), "--r8-pin-extra", "2") != 0     # stale bus_groups: a refresh WOULD run
+    out = "".join(capsys.readouterr())
+    assert "not the pre table this land_r8 table was pinned with" in out and "first 3:" in out and "su-lane members" in out
+    assert (real["pd"] / "r8.json").read_text() == before
+
+
+def test_real_pinning_writes_pre_sha256_and_the_next_run_checks_by_sha(real, capsys):
+    import hashlib
+    pre = real["setup"](_bg(4), _bg(2))
+    import land_r8_derive as D
+    text = D.pinned(json.dumps(json.loads((real["pd"] / "r8.json").read_text())), pre, 2)
+    sha = hashlib.sha256(Path(pre).read_bytes()).hexdigest()
+    assert f"pre_sha256={sha}" in json.loads(text)["note"]
+    (real["pd"] / "r8.json").write_text(text)
+    assert real["go"](_bg(4), "--r8-pin-pre", pre, "--r8-pin-extra", "2") == 0
+    assert real["go"](_bg(4, r0=5), "--r8-pin-pre", pre, "--r8-pin-extra", "2") == 0
+    assert f"pre_sha256={sha}" in json.loads((real["pd"] / "r8.json").read_text())["note"]     # the refresh keeps writing it

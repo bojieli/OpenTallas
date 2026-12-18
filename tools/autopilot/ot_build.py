@@ -498,9 +498,35 @@ class BindStage:
             h = hashlib.sha256(pre.read_bytes()).hexdigest()
             if h != named[-1].lower():
                 raise G.BuildError(f"--r8-pin-pre {pre} sha256 {h} differs from the pre_sha256 {named[-1]} the land_r8 table note names")
+        self._r8_pre_pads(main, pre)
         ex = re.findall(rf"{re.escape(R8_PIN_MARK)} extra=(-?\d+)", note)
         if ex and int(a.r8_pin_extra if a.r8_pin_extra is not None else 0) != int(ex[-1]):
             raise G.BuildError(f"--r8-pin-extra {a.r8_pin_extra if a.r8_pin_extra is not None else 0} differs from the extra={ex[-1]} the land_r8 table note names")
+
+    def _r8_pre_pads(self, main, pre):
+        """the su-lane pads of a pinned table are the pre table's, verbatim (pin_r8_v2.apply_pin): any difference means the pre is not the one the
+        table was pinned with (a wrong pre would be healed into every table by the refresh that follows)"""
+        import gzip
+        key = lambda m: (m["sink"], m["sink_port"], str(m["sink_bits"]), re.sub(r"\$\d+", "", m["source"]))
+        try:
+            opener = gzip.open if str(pre).endswith(".gz") else open
+            with opener(pre, "rt") as f:
+                pm = {key(m): m for m in json.load(f)["members"]}
+            carried = json.loads(Path(main).read_text())["members"]
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            raise G.BuildError(f"--r8-pin-pre {pre} or the land_r8 table {main} cannot be read as an R8 table ({type(e).__name__}: {e})") from None
+        bad = []
+        n = 0
+        for m in carried:
+            if re.search(r"_su_l[01]$", m.get("sink_part", "")):
+                n += 1
+                o = pm.get(key(m))
+                if o is None or o["pad"] != m["pad"]:
+                    bad.append((m["id"] if "id" in m else key(m), m["pad"], None if o is None else o["pad"]))
+        if bad:
+            first = "; ".join(f"{i}: table pad {a}, pre pad {b}" for i, a, b in bad[:3])
+            raise G.BuildError(f"--r8-pin-pre {pre} is not the pre table this land_r8 table was pinned with: {len(bad)} of {n} su-lane members "
+                               f"differ in pad (first 3: {first}); nothing was refreshed")
 
     def run_r8(self, node):
         a = self.a
