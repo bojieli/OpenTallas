@@ -84599,3 +84599,4 @@ intel3: ok
   NO-PROGRESS epyc10 gen 4_1_cts stage 34.9 h job 35.0 h: no new meaningful log line for 23.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc9 ot_s81sl_leaf__t6 s2close.queue stage 10.4 h job 10.4 h: no new meaningful log line for 10.4 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/cc6dec63fd05/tools/die_plan/hold_eco_intern
   NO-PROGRESS epyc9 in launch stage 9.8 h job 9.8 h: no new meaningful log line for 9.6 h; last: ot-run: RAN on epyc9 (unit oth-ubuntu-201535-1797602042): exit 0
+- 2026-12-18 15:52 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc8: rt/current 8f516f6d4f08 != hub 44b1643c9c44
