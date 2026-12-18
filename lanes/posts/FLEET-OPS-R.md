@@ -5473,3 +5473,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   2.8 GB S81-SVC-OWNER/point_1217
 - 2026-12-18 10:56 PST ALERT [FLEET-OPS-R -> COORD] lane quota: KV-PV-REBUILD on epyc14 wrote 35 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-18 11:05 PST HOST-REPORT 2026-12-18 11:05 | tolera L5.78/112 units0 free350G | loved- L84.16/96 units18 free553G | outgoi L48.15/96 units24 free119G | renewe L122.93/96 units46 free1076G | civil- L27.29/96 units6 free150G | mighty L171.06/96 units21 free525G | exact- L103.40/96 units22 free2503G | helped L66.21/112 units15 free225G | HOST-CAPS ok (0 owned caps) | TOOL-COPY 1 copies (1 ALERT > 24 h): intel2:keep_renew_all.sh[PINNED-RT,63 h]
+- 2026-12-18 11:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
