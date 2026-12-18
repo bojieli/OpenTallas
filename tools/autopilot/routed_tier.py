@@ -397,6 +397,10 @@ def drop_path_held(result, paths):
 
 
 NO_PIN_PAIR = "no pin-pair scan of this database"
+# PR #100: the scanner's conclusion changed (SCANNER_VERSION 2), so a stored scan of an older scanner is re-run; until it is, the
+# record is dropped for THAT reason, not for "no pin-pair scan" (a test pins the number equal to odb_short_scan.SCANNER_VERSION).
+NO_PIN_PAIR_RESCAN = "scanner version changed: re-scan pending"
+SCAN_SCANNER_VERSION = 2
 
 
 def _mandatory_evidence_candidate(result):
@@ -443,8 +447,12 @@ def drop_unswept(result, rec, swept):
         if (isinstance(scan, dict) and scan.get("verdict") == "PASS" and (scan.get("block_pin_shapes") or 0) > 0
                 and scan.get("odb_sha256") in (None, sha)):
             return
+    stale = any(isinstance(scan, dict) and scan.get("verdict") in ("PASS", "FAIL") and isinstance(scan.get("scanner_version"), int) and scan["scanner_version"] < SCAN_SCANNER_VERSION
+                and scan.get("odb_sha256") in (None, sha)
+                for scan in ((rec.get("checks") or {}).get("short_scan"), rec.get("short_scan")))
     result.update(routed=False, routed_drc=False, routed_timing=False, routed_evidence=False, routed_drc_evidence=False,
-                  routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE, excluded=True, reason=NO_PIN_PAIR)
+                  routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE, excluded=True,
+                  reason=NO_PIN_PAIR_RESCAN if stale else NO_PIN_PAIR)
 
 
 SLOT_DIE = {"s81": "S81", "s81_head": "HEAD", "qwen_compute": "QC", "qwen_kvsys": "KV"}

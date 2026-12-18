@@ -883,7 +883,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
     _put(lanes / "STAGE1-EVIDENCE-SCANS.tsv", evidence_scan_text(rows, lanes, stamp))
     _put(lanes / "SIGNED-DAILY.tsv", daily_signed(lanes))
     wanted = sorted({(c.get("die") or "", c.get("element") or "", c.get("odb_sha256") or "") for c in items
-                     if c.get("reason") == "no pin-pair scan of this database" and c.get("plan", "current") == "current"})
+                     if c.get("reason") in ("no pin-pair scan of this database", "scanner version changed: re-scan pending") and c.get("plan", "current") == "current"})
     _put(lanes / "PIN-SCAN-WANTED.tsv", "# %s exports not taken in until a pins-only scan of the database is in the sweep results: die element db_sha256\n" % stamp
          + "".join("\t".join(w) + "\n" for w in wanted))
     unread = sorted({(c.get("die") or "", c.get("element") or "", c.get("odb_sha256") or "") for c in items

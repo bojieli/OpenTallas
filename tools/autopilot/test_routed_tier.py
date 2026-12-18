@@ -362,3 +362,31 @@ def test_drop_unswept_leaves_an_already_excluded_record_with_its_own_reason():
     x.update(routed=False, excluded=True, reason="known short (x)")
     T.drop_unswept(x, r, swept={})
     assert x["reason"] == "known short (x)"
+
+
+def test_a_stale_scanner_version_scan_is_dropped_as_rescan_pending_not_as_no_scan():
+    """PR #100: SCANNER_VERSION 2 re-runs stored scans; a record whose scan is of an older scanner (and carries no usable
+    pin-shape evidence) says so, and a record with no scan at all keeps the old reason"""
+    r = stage2_profile()
+    r["short_scan"].update(verdict="FAIL", scanner_version=1)
+    r["checks"]["short_scan"].update(verdict="FAIL", scanner_version=1)
+    x = c(r)
+    T.drop_unswept(x, r, swept={})
+    assert x["excluded"] and x["reason"] == "scanner version changed: re-scan pending"
+    r = stage2_profile()
+    r["short_scan"].update(verdict="FAIL", scanner_version=T.SCAN_SCANNER_VERSION)
+    r["checks"]["short_scan"].update(verdict="FAIL", scanner_version=T.SCAN_SCANNER_VERSION)
+    x = c(r)
+    T.drop_unswept(x, r, swept={})
+    assert x["excluded"] and x["reason"] == T.NO_PIN_PAIR
+    r = stage2_profile()
+    r["short_scan"] = r["checks"]["short_scan"] = None
+    x = c(r)
+    T.drop_unswept(x, r, swept={})
+    assert x["reason"] == T.NO_PIN_PAIR
+
+
+def test_the_scanner_version_here_is_the_scanners():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "die_plan"))
+    import odb_short_scan
+    assert T.SCAN_SCANNER_VERSION == odb_short_scan.SCANNER_VERSION

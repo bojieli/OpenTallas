@@ -191,6 +191,17 @@ def test_a_wire_on_the_wrong_layer_is_an_open(monkeypatch):
     assert c["open_no_contact"] == 1
 
 
+def test_a_non_metal_pin_geometry_is_not_a_pin_to_reach(monkeypatch):
+    """breaks if macro_contacts' `startswith("M")` pin-layer filter is dropped: a pin that also carries a V5 (cut) rectangle,
+    reached only on that rectangle, is still an open -- the metal rectangle is what a wire must land on"""
+    cut = (PIN[1][0] + 5000, PIN[1][1], PIN[1][2] + 5000, PIN[1][3])
+    cut_placed = (cut[0] + ORIGIN[0], cut[1] + ORIGIN[1], cut[2] + ORIGIN[0], cut[3] + ORIGIN[1])
+    c = scan(monkeypatch, wire_on("V5", cut_placed), signal_pins=(PIN, ("V5", cut)))["macro_pin_contact"]
+    assert c["checked"] == 1 and c["open_no_contact"] == 1
+    c = scan(monkeypatch, wire_on("V5", cut_placed), signal_pins=(("V5", cut),))["macro_pin_contact"]
+    assert c["checked"] == 0
+
+
 def test_a_wire_next_to_the_pin_but_not_touching_is_an_open(monkeypatch):
     """breaks if the rectangle overlap test is replaced by `True`: right layer, 1 nm clear of the stub"""
     x0, y0, x1, y1 = PLACED
