@@ -883,3 +883,27 @@ barely moves t3; the hotspot the abort names, (688,43)-(731,86) um at the SOUTH 
 standard-cell area (60% of the overflow), not the macro.  The xrt1 abstract is not t3's lever; the next suspect is the south-
 face IO/pin and cell density around x 600-750, y 0-100 um (plan level).  The ABORT-OFF arm (c1x_t3.m11exoff) continues for
 the longer horizon (iteration 15 and the final table).
+
+
+## 2026-12-18 23:55 UTC [DSDV-PREFLOOR] c1x_t3 south-face hotspot: the data, and ONE proposed lever (REGISTERED before any run)
+
+Read-only (southface.tcl on c1x_t3.m11's 4_cts.odb, epyc13 unit oth-ubuntu-87557-1797635287; out:
+epyc13 .../c1x_t3.m11/southface_1218/out/).  The abort's hot box is (688,43)-(731,86) um.
+- PORT DEMAND is NOT concentrated there: the south edge carries 5,185 port pins spread evenly, 190-238 per 50-um bin over the
+  whole 1,150 um (x 600-750: 224 / 231 / 230).  So port spreading along the face has nothing to spread.
+- WHICH NETS: the region x 600-750, y 0-100 holds 686 port pins: leafdn_o3 bus 530, leafup_i3 154 (+ clk_t41, fclk_out_leafdn_o3);
+  layers M5 562 / M7 570 over x 550-800.
+- LOCAL CELL DENSITY IS: bin (700,0) has std-cell utilisation 0.459 -- the DENSEST bin on the die, 8x the die average 0.055
+  (508 bins with > 50% free area); (700,50) 0.232; the next densest are also on the south edge (950,0 0.284; 850,0 0.282;
+  900,0 0.273; 800,0 0.273).  The bins left of it (600,0 0.138; 650,0 0.126) are lower; u_xr (x 449-656, y 69-233) sits
+  directly above-left, so the leafdn_o3/leafup_i3 drivers pile up in the free corner right of and below u_xr.
+DIAGNOSIS: local cell-density pile-up at the south face beside u_xr (the face drivers of leafdn_o3), not port count, not the
+xrt1 abstract.
+PROPOSED LEVER (one, local, no neighbour cascade -- die outline, ports, macros unchanged): a soft placement density cap of 0.20
+on the region x 650-800, y 0-100 um (ORFS/OpenROAD `create_blockage -region {650 0 800 100} -max_density 20`, sourced
+before global placement), re-place from floorplan, same macro_place.tcl and pins, M11 + exact xrt1 view as c1x_t3.m11ex, abort
+OFF so the final table exists.  Cost: re-place + CTS + GRT (~10-12 h); the standard-cell placement changes (labelled).
+PREDICTION (registered now): bin (700,0) utilisation <= 0.25 after placement; at GRT iteration 10 the overflow inside
+x 600-750, y 0-100 falls by >= 50% vs c1x_t3.m11ex, and the total <= 25,000 (m11ex: 34,258).
+FALSIFIED if the box overflow falls by < 20% or the total >= 32,000.
+Awaiting COORD go; nothing launched.
