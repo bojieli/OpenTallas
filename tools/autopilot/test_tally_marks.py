@@ -504,6 +504,47 @@ def test_a_header_only_file_with_an_old_header_gets_the_current_header_and_nothi
         assert M.ensure_bytes_gone_file(tmp_path) is False and p.read_text() == keep               # rows, comments, anything else: never touched
 
 
+def test_a_non_utf8_file_is_left_untouched_not_a_crash(tmp_path):
+    """#251 review: UnicodeDecodeError was not caught in the header branch"""
+    p = tmp_path / "evidence" / "COUNTED-BYTES-GONE.tsv"
+    p.parent.mkdir()
+    raw = b"die\tunit\tsha256\treason\n\xff\xfe\x80 not utf-8\n"
+    p.write_bytes(raw)
+    assert M.ensure_bytes_gone_file(tmp_path) is False and p.read_bytes() == raw
+
+
+def test_the_header_upgrade_waits_for_the_flock_and_keeps_a_locked_appenders_row(tmp_path):
+    """#251 review: the writer takes the same lock as the row writers (flock on the file itself); a row appended under that lock is never lost"""
+    import fcntl
+    import threading
+    import time
+    p = tmp_path / "evidence" / "COUNTED-BYTES-GONE.tsv"
+    p.parent.mkdir()
+    p.write_text("die\tunit\tsha256\treason\n")
+    row = "QC\tx\t%s\treason\t2026-12-18\tm\t0\n" % COLL
+    held, released = threading.Event(), threading.Event()
+
+    def appender():
+        with open(p, "a") as fh:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+            held.set()
+            time.sleep(0.4)
+            fh.write(row)
+            fh.flush()
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+        released.set()
+
+    t = threading.Thread(target=appender)
+    t.start()
+    assert held.wait(5)
+    t0 = time.time()
+    got = M.ensure_bytes_gone_file(tmp_path)                    # must block until the appender releases, then see its row
+    waited = time.time() - t0
+    t.join()
+    assert released.is_set() and waited >= 0.3                  # it really waited for the lock
+    assert got is False and p.read_text() == "die\tunit\tsha256\treason\n" + row      # the row survived, the old header was not rewritten over it
+
+
 G1 = "1" * 64
 G2 = "2" * 64
 G3 = "3" * 64

@@ -459,10 +459,11 @@ def ensure_bytes_gone_file(lanes):
     # the writers' flock; a file with any other content (rows, comments, a hand edit) is never touched
     import fcntl
     try:
-        with open(p, "r+") as fh:
-            fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+        with open(p, "r+", encoding="utf-8") as fh:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX)          # the same lock every row writer takes: flock on the file itself (agreed with the disk lane)
             try:
-                if fh.read() in BYTES_GONE_OLD_HEADERS:
+                text = fh.read()                              # read under the lock: a locked appender has finished or not started
+                if text in BYTES_GONE_OLD_HEADERS and os.fstat(fh.fileno()).st_size == len(text.encode("utf-8")):
                     fh.seek(0)
                     fh.write(BYTES_GONE_HEADER)
                     fh.truncate()
@@ -471,7 +472,7 @@ def ensure_bytes_gone_file(lanes):
                     return True
             finally:
                 fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
-    except OSError:
+    except (OSError, UnicodeDecodeError):                     # unreadable or not UTF-8: leave the file exactly as it is
         pass
     return False
 
