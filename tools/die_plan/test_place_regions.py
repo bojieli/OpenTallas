@@ -61,7 +61,7 @@ def test_region_box_is_snapped_to_the_placement_grid():
     """DPL-0033 (glue kit H, leaf t27fence): an off-grid box edge fails the region check; the hook snaps outward to site / row"""
     hook = (Path(gen_phys.__file__).resolve().parent / "place_regions.tcl").read_text()
     assert "getSite" in hook and "$pr_sw) * $pr_sw" in hook and "$pr_rh) * $pr_rh" in hook
-    assert "odb::dbBox_create $pr_r $pr_bx0 $pr_by0 $pr_bx1 $pr_by1" in hook
+    assert "ot_pr_cut [list $pr_bx0 $pr_by0 $pr_bx1 $pr_by1]" in hook and "odb::dbBox_create $pr_r {*}$pr_pc" in hook
     assert "int($pr_x0*$pr_dbu)}] [expr {int($pr_y0*$pr_dbu)}]" not in hook      # the unsnapped box is gone
 
 
@@ -226,3 +226,49 @@ def test_fixed_sites_refuse_stale_or_unsafe_members(tmp_path):
     with pytest.raises(ValueError, match="invalid fixed-site instance"):
         place_fixed_sites.install(tmp_path, [dict(FIXED, fixed_sites=[dict(site, instance="bad}")])])
     assert list(tmp_path.iterdir()) == []
+
+
+# DPL-HANG-2 12-18 (C13): the region fence is cut around hard placement blockages (die bays): no fence edge inside a bay site
+def _cut(body):
+    if not shutil.which("tclsh"):
+        pytest.skip("tclsh unavailable")
+    t = (HERE / "place_regions.tcl").read_text()
+    i = t.index("proc ot_pr_cut")
+    j = t.index("\n}\n", i) + 3
+    r = subprocess.run(["tclsh"], input=t[i:j] + "\n" + body, text=True, capture_output=True, timeout=60)
+    assert r.returncode == 0, r.stderr
+    return r.stdout.strip()
+
+
+def _area(rects):
+    return sum((r[2] - r[0]) * (r[3] - r[1]) for r in rects)
+
+
+def test_cut_removes_the_bay_and_keeps_the_rest():
+    # box 0..1000 x 0..1000, bay 400..600 x 400..600, site 54 x row 270 from origin 0 (bay snapped outward to 378..648 x 270..810)
+    out = _cut("puts [ot_pr_cut {0 0 1080 1080} {{400 400 600 600}} 0 0 54 270]")
+    rects = [tuple(int(v) for v in r.split()) for r in out.replace("{", "").split("}") if r.strip()]
+    assert _area(rects) == 1080 * 1080 - (648 - 378) * (810 - 270)
+    for r in rects:                                              # no piece overlaps the snapped bay
+        assert r[2] <= 378 or r[0] >= 648 or r[3] <= 270 or r[1] >= 810
+
+
+def test_cut_edge_overlapping_by_one_site_is_removed():
+    # the C13 case: a member site 54 wide overlapping the bay edge by exactly one site must lie outside every piece
+    out = _cut("puts [ot_pr_cut {0 0 2000 270} {{1000 0 1620 270}} 0 0 54 270]")
+    rects = [tuple(int(v) for v in r.split()) for r in out.replace("{", "").split("}") if r.strip()]
+    assert (0, 0, 972, 270) in rects and (1620, 0, 2000, 270) in rects
+    assert all(r[2] <= 972 or r[0] >= 1620 for r in rects)
+
+
+def test_cut_without_blockage_or_miss_is_identity():
+    assert _cut("puts [ot_pr_cut {0 0 100 100} {} 0 0 54 270]") == "{0 0 100 100}"
+    assert _cut("puts [ot_pr_cut {0 0 100 100} {{500 500 600 600}} 0 0 54 270]") == "{0 0 100 100}"
+    assert _cut("puts [ot_pr_cut {0 0 100 100} {{-50 -50 150 150}} 0 0 54 270]") == ""     # wholly covered: no boxes
+
+
+def test_hook_cuts_only_hard_blockages_and_can_be_switched_off():
+    t = (HERE / "place_regions.tcl").read_text()
+    assert "$pr_k isSoft" in t and "OT_PLACE_REGION_BAYCUT" in t and 'env(OT_PLACE_REGION_BAYCUT) ne "0"' in t
+    assert t.index("ot_pr_cut [list") < t.index("odb::dbBox_create $pr_r {*}$pr_pc")
+    assert "foreach pr_pc $pr_pieces { odb::dbBox_create" in t

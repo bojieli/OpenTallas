@@ -16,6 +16,31 @@
 # not under a macro holds the cells at the target utilisation.  A region without cells is an
 # error (a plan key that matches nothing must not pass silently).  One line per region: OT_PLACE_REGION ...
 uplevel #0 {
+# DPL-HANG-2 12-18 (C13, S81 lepw_mus M11 r2: DPL-0004 "Placed in rows check failed (1)" -> DPL-0033): a region box that overlaps a hard
+# placement blockage (die bay, die relay group) lets the diamond legalizer seat a member on the bay's last site (it treats the site as
+# inside the fence) while check_placement treats it as blocked: a fixed point no second pass moves.  The fence is therefore cut around every
+# hard blockage, the blockage first grown OUTWARD onto the site / row grid so every piece stays on the grid.
+# ot_pr_cut is pure (tclsh test, test_place_regions.py): box {x0 y0 x1 y1} minus blockages (grid-snapped) -> list of boxes.
+proc ot_pr_cut {box hard ox oy sw rh} {
+  set rects [list $box]
+  foreach h $hard {
+    lassign $h a c d e
+    set a [expr {$ox + (($a - $ox) / $sw) * $sw}]; set d [expr {$ox + (($d - $ox + $sw - 1) / $sw) * $sw}]
+    set c [expr {$oy + (($c - $oy) / $rh) * $rh}]; set e [expr {$oy + (($e - $oy + $rh - 1) / $rh) * $rh}]
+    set nr {}
+    foreach r $rects {
+      lassign $r x0 y0 x1 y1
+      if {!($d > $x0 && $a < $x1 && $e > $y0 && $c < $y1)} { lappend nr $r; continue }
+      if {$c > $y0} { lappend nr [list $x0 $y0 $x1 $c] }
+      if {$e < $y1} { lappend nr [list $x0 $e $x1 $y1] }
+      set ya [expr {max($c, $y0)}]; set yb [expr {min($e, $y1)}]
+      if {$a > $x0} { lappend nr [list $x0 $ya $a $yb] }
+      if {$d < $x1} { lappend nr [list $d $ya $x1 $yb] }
+    }
+    set rects $nr
+  }
+  return $rects
+}
 if {[info exists ::ot_place_regions]} {
 set pr_blk [ord::get_db_block]
 set pr_dbu [expr {double([[ord::get_db_tech] getDbUnitsPerMicron])}]
@@ -25,6 +50,13 @@ set pr_cx1 [expr {[$pr_core xMax]/$pr_dbu}]; set pr_cy1 [expr {[$pr_core yMax]/$
 set pr_site [[lindex [$pr_blk getRows] 0] getSite]; set pr_sw [$pr_site getWidth]; set pr_rh [$pr_site getHeight]
 set pr_insts {}
 foreach i [$pr_blk getInsts] { lappend pr_insts [list [string map {\\ {}} [$i getName]] $i] }
+set pr_hard {}
+if {![info exists ::env(OT_PLACE_REGION_BAYCUT)] || $::env(OT_PLACE_REGION_BAYCUT) ne "0"} {
+  foreach pr_k [$pr_blk getBlockages] {
+    if {[$pr_k isSoft] || [$pr_k getInstance] ne "NULL"} continue
+    set pr_kb [$pr_k getBBox]; lappend pr_hard [list [$pr_kb xMin] [$pr_kb yMin] [$pr_kb xMax] [$pr_kb yMax]]
+  }
+}
 set pr_macros {}
 foreach pr_p $pr_insts { set i [lindex $pr_p 1]; if {[[$i getMaster] isBlock]} { set b [$i getBBox]; lappend pr_macros [list [expr {[$b xMin]/$pr_dbu-2.0}] [expr {[$b yMin]/$pr_dbu-2.0}] [expr {[$b xMax]/$pr_dbu+2.0}] [expr {[$b yMax]/$pr_dbu+2.0}]] } }
 foreach pr_row $::ot_place_regions {
@@ -141,7 +173,10 @@ foreach pr_row $::ot_place_regions {
   set pr_by0 [expr {[$pr_core yMin] + ((int($pr_y0*$pr_dbu+$pr_epsilon) - [$pr_core yMin]) / $pr_rh) * $pr_rh}]
   set pr_bx1 [expr {min([$pr_core xMax], [$pr_core xMin] + ((int(($pr_x0+$pr_w)*$pr_dbu+$pr_epsilon) - [$pr_core xMin] + $pr_sw - 1) / $pr_sw) * $pr_sw)}]
   set pr_by1 [expr {min([$pr_core yMax], [$pr_core yMin] + ((int(($pr_y0+$pr_h)*$pr_dbu+$pr_epsilon) - [$pr_core yMin] + $pr_rh - 1) / $pr_rh) * $pr_rh)}]
-  odb::dbBox_create $pr_r $pr_bx0 $pr_by0 $pr_bx1 $pr_by1
+  set pr_pieces [ot_pr_cut [list $pr_bx0 $pr_by0 $pr_bx1 $pr_by1] $pr_hard [$pr_core xMin] [$pr_core yMin] $pr_sw $pr_rh]
+  if {![llength $pr_pieces]} { error "OT_PLACE_REGION $pr_name: the box lies wholly under hard blockages" }
+  foreach pr_pc $pr_pieces { odb::dbBox_create $pr_r {*}$pr_pc }
+  if {[llength $pr_pieces] > 1} { puts "OT_PLACE_REGION_BAYCUT $pr_name: box cut around hard placement blockages into [llength $pr_pieces] boxes" }
   set pr_g [odb::dbGroup_create $pr_r ot_region_${pr_name}_grp]
   $pr_g setType PHYSICAL_CLUSTER
   foreach pr_i $pr_grp { $pr_g addInst $pr_i }
