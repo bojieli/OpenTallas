@@ -78,8 +78,9 @@ import route_rule as RULE  # noqa: E402
 SCHEMA = RULE.SCHEMA
 RECEIPT = "route_binding.json"
 WRITER = "route_bind"                           # entries[].written_by of every entry this module wrote itself (receipt guard 12-18)
-OBSTRUCTION_SRC = re.compile(r"\b(?:obstructions?|blockages?|obs)\b", re.I)    # a marker source that is a blockage, not a net / instance
-ZERO_LINE = re.compile(r"^(?:\[INFO DRT-0199\]\s+Number of violations = 0\.?|OT_ECO2 DRT violations 0)\s*$", re.M)   # the router's (eco2's) own "clean" line in the log tail
+OBSTRUCTION_SRC = re.compile(r"(?<![\w/])obstruction:")   # the router's source kind of a blockage ("srcs: net:a obstruction:"), not a net / instance name
+COUNT_LINE = re.compile(r"(?:\[INFO DRT-0199\]\s+Number of violations =|OT_ECO2 DRT violations)\s*(\d+)", re.M)   # the router's (eco2's) count line, any prefix
+LAST_COUNT = "OT_LAST_COUNT_LINE: "     # evidence log: the last count line of the whole log when the 64 KiB tail does not hold one
 ROUTED_COPY = "5_2_route.odb.routed"          # where an editing tool keeps the router's own database when it replaces 5_2_route.odb
 OPENROAD = "/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad"
 VERIFIED = RULE.VERIFIED
@@ -242,6 +243,14 @@ def write_evidence(directory, odb_sha, rpt_text, log_path):
     with open(log_path, "rb") as f:
         f.seek(max(0, os.path.getsize(log_path) - LOG_TAIL))
         tail = f.read()
+    if not COUNT_LINE.search(tail.decode(errors="replace")):          # the clean line may lie before the tail: carry it along
+        last = None
+        with open(log_path, "rb") as f:
+            for ln in f:
+                if COUNT_LINE.search(ln.decode(errors="replace")):
+                    last = ln.decode(errors="replace").strip()
+        if last:
+            tail += ("\n" + LAST_COUNT + last + "\n").encode()
     out = {}
     for key, name, data in (("rpt", stem + ".drc.rpt", rpt_text.encode()), ("log", stem + ".router.log", tail)):
         tmp = directory / (name + ".tmp%d" % os.getpid())
@@ -296,12 +305,15 @@ def fault(directory, e):
         if not isinstance(e.get("violations"), int) or e.get("violations") != e.get("drc"):
             return "violations", f, "missing, or not the count (drc) of the receipt"
     if not text.strip():
-        if e.get("kind") == "router" and not ZERO_LINE.search(tail):
-            return "evidence.rpt", str(paths["rpt"]), "empty report and the router log shows no 'Number of violations = 0'"
+        counts = COUNT_LINE.findall(tail)
+        if e.get("kind") == "router" and not (counts and int(counts[-1]) == 0):
+            return "evidence.rpt", str(paths["rpt"]), "empty report and the last router count line of the log is not 0 (or there is none)"
     elif "violation type" not in text:
         return "evidence.rpt", str(paths["rpt"]), "no violation table"
     if not isinstance(e.get("drc"), int) or n_markers(text) != e["drc"]:
         return "drc", str(paths["rpt"]), "the report holds %d violations, the receipt says %r" % (n_markers(text), e.get("drc"))
+    if e.get("kind") == "router" and e.get("via") == "cli" and not isinstance(e.get("obstructions"), int):
+        return "obstructions", f, "written by the receipt command, which cannot measure obstructions: use route_bind.py check"
     if e.get("kind") == "router":
         cited = [x for x in re.findall(r"^\s*srcs:(.*)$", text, re.M) if OBSTRUCTION_SRC.search(x)]
         if cited and not e.get("obstructions"):
@@ -359,7 +371,7 @@ def add_receipt(base, entry):
     return p
 
 
-def router_receipt(odb, drc_rpt, tool, log, antenna=None, drc=None, obstructions=None):
+def router_receipt(odb, drc_rpt, tool, log, antenna=None, drc=None, obstructions=None, via=None, how=None):
     """a tool that ran the router on `odb` (the exact bytes it wrote) names them, with the router's report and log.
     obstructions = blockages the database holds (None: not measured)"""
     odb = Path(odb)
@@ -369,7 +381,7 @@ def router_receipt(odb, drc_rpt, tool, log, antenna=None, drc=None, obstructions
     s = sha256(odb)
     ev = write_evidence(odb.parent, s, text, log)
     return add_receipt(odb.parent, dict(kind="router", odb=odb.name, odb_sha256=s, drc=n_markers(text), antenna=antenna, tool=tool,
-                                        how="detailed route of exactly this database; count = its DRC report",
+                                        how=how or "detailed route of exactly this database; count = its DRC report", via=via,
                                         written_by=WRITER, report=ev["rpt"], report_sha256=ev["rpt_sha256"], violations=n_markers(text),
                                         obstructions=obstructions, evidence=ev))
 
@@ -710,17 +722,30 @@ def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, t
     s = Session(work, image, docker, runner, mem or mem_cap_gb())
     s.fits("iter0", odb)
     (work / "check.tcl").write_text(CHECK_TCL.replace("@TOP@", "auto").replace("@AWK@", TOP_AWK))
-    rpt = work / "check.drc.rpt"
+    rpt, after = work / "check.drc.rpt", work / "after.odb"
     rpt.unlink(missing_ok=True)
-    rc, log = s.run("check", [(odb, "/in/final.odb", True)], ["-threads", str(min(8, os.cpu_count() or 8)), "-no_init", "-exit", "/w/check.tcl"],
-                    size=os.path.getsize(odb), kind="iter0")
-    n = re.findall(r"^OT_OBSTRUCTIONS (\d+)\s*$", log, re.M)
-    if rc or "OT_CHECK_DONE" not in log or not rpt.is_file() or not n:
-        raise RuntimeError("router check-only did not run (rc %s: %s)" % (rc, work / "check.log"))
-    if int(n[-1]):
-        raise ValueError("%s holds %s obstruction(s): drop every temporary obstruction, write the database again, then check it"
-                         % (odb, n[-1]))
-    return router_receipt(odb, rpt, tool, work / "check.log", obstructions=0)
+    after.unlink(missing_ok=True)
+    try:
+        rc, log = s.run("check", [(odb, "/in/final.odb", True)], ["-threads", str(min(8, os.cpu_count() or 8)), "-no_init", "-exit", "/w/check.tcl"],
+                        size=os.path.getsize(odb), kind="iter0")
+        n = re.findall(r"^OT_OBSTRUCTIONS (\d+)\s*$", log, re.M)
+        if rc or "OT_CHECK_DONE" not in log or not rpt.is_file() or not n:
+            raise RuntimeError("router check-only did not run (rc %s: %s)" % (rc, work / "check.log"))
+        if int(n[-1]):
+            raise ValueError("%s holds %s obstruction(s): drop every temporary obstruction, write the database again, then check it"
+                             % (odb, n[-1]))
+        if not after.is_file():
+            raise RuntimeError("router check-only left no database copy to compare (%s)" % (work / "check.log"))
+        # the iteration runs on a copy and may REPAIR what it finds: its report then under-counts the original.  Receipt only when
+        # the copy is geometrically the original (as iter0() accepts a zero count)
+        d = s.digest(odb, after, sha256(odb), opens="always", tag="check_digest", metal=True)
+        if not d.get("equal"):
+            raise ValueError("the router iteration changed the geometry of %s (%s): its report does not count the original; "
+                             "repair first, then check" % (odb, d.get("difference") or "digest differs"))
+    finally:
+        after.unlink(missing_ok=True)
+    return router_receipt(odb, rpt, tool, work / "check.log", obstructions=0, how="router check-only (detailed_route -droute_end_iter 0 "
+                          "on a copy that the geometry digest shows equal to this database); count = its DRC report")
 
 
 def tool_sha():
@@ -1025,7 +1050,7 @@ def main(argv=None):
     s.add_argument("--kit")
     a = ap.parse_args(argv)
     if a.cmd == "receipt":
-        print(router_receipt(a.odb, a.drc_rpt, a.tool, a.log))
+        print(router_receipt(a.odb, a.drc_rpt, a.tool, a.log, via="cli"))
         return 0
     if a.cmd == "check":
         print(check_only(a.odb, a.image, a.docker))

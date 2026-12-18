@@ -15,7 +15,7 @@ import route_bind as RB  # noqa: E402
 from test_route_bind import MARK, Kit, drc_clear, odb, sha  # noqa: E402
 
 CLEAN_LOG = "routed\n[INFO DRT-0199]   Number of violations = 0.\n"
-OBS_MARK = "violation type: Metal Spacing\n\tsrcs: net:a obstruction\n\tbbox = (1.0000, 2.0000) - (1.1000, 2.0000) on Layer M3\n"
+OBS_MARK = "violation type: Metal Spacing\n\tsrcs: net:a obstruction:\n\tbbox = (1.0000, 2.0000) - (1.1000, 2.0000) on Layer M3\n"
 
 
 def tool_receipt(tmp, rpt="", log=CLEAN_LOG, **kw):
@@ -134,28 +134,83 @@ def test_a_signoff_entry_of_the_sign_off_itself_carries_the_writer_and_is_believ
 
 
 # ---- the obstruction-free check-only pass ----------------------------------------------------------------------------
-def fake_router(obstructions, report="", clean=True):
+def fake_router(obstructions, report="", clean=True, seen=None, after=True):
     def run(cmd, log):
         work = Path(next(a.split("source=")[1].split(",")[0] for a in cmd if "target=/w" in a))
+        if seen is not None:
+            seen.append(cmd)
+            seen.append((work / "check.tcl").read_text())
         (work / "check.drc.rpt").write_text(report)
+        if after:
+            (work / "after.odb").write_text("copy of the database")
         Path(log).write_text("OT_OBSTRUCTIONS %d\n%sOT_CHECK_DONE\n" % (obstructions, CLEAN_LOG if clean else ""))
         return 0
     return run
 
 
-def test_check_only_leaves_a_receipt_for_a_database_without_obstructions(tmp_path):
+@pytest.fixture
+def digest_equal(monkeypatch):
+    monkeypatch.setattr(RB.Session, "digest", lambda self, *a, **k: dict(equal=True))
+
+
+def test_check_only_leaves_a_receipt_for_a_database_without_obstructions(tmp_path, digest_equal):
     p = odb(tmp_path / "base" / "6_final.odb")
-    got = RB.check_only(p, "img", runner=fake_router(0), mem=8)
+    seen = []
+    got = RB.check_only(p, "img", runner=fake_router(0, seen=seen), mem=8)
     e = RB.receipts(tmp_path / "base")[0]
     assert Path(got).name == "route_binding.json" and e["obstructions"] == 0 and e["odb_sha256"] == sha(p)
-    assert RB.fault(tmp_path / "base", e) is None
+    assert RB.fault(tmp_path / "base", e) is None and "geometry digest" in e["how"]
+    mount = next(a for a in seen[0] if "target=/in/final.odb" in a)
+    assert mount.endswith(",readonly")                                             # the database is never writable to the check
+    assert "[llength [[ord::get_db_block] getObstructions]]" in seen[1] and "OT_OBSTRUCTIONS" in seen[1]
 
 
-def test_check_only_refuses_a_database_that_still_holds_an_obstruction(tmp_path):
+def test_check_only_leaves_no_database_copy_beside_the_database(tmp_path, digest_equal):
+    p = odb(tmp_path / "base" / "6_final.odb")
+    RB.check_only(p, "img", runner=fake_router(0), mem=8)
+    assert not list((tmp_path / "base").rglob("after.odb"))
+    with pytest.raises(ValueError):
+        RB.check_only(p, "img", runner=fake_router(2), mem=8)
+    assert not list((tmp_path / "base").rglob("after.odb"))
+
+
+def test_check_only_refuses_a_database_that_still_holds_an_obstruction(tmp_path, digest_equal):
     p = odb(tmp_path / "base" / "6_final.odb")
     with pytest.raises(ValueError, match="obstruction"):
         RB.check_only(p, "img", runner=fake_router(3), mem=8)
     assert RB.receipts(tmp_path / "base") == []
+
+
+def test_check_only_needs_the_obstruction_count_to_have_been_measured(tmp_path, digest_equal):
+    p = odb(tmp_path / "base" / "6_final.odb")
+    def run(cmd, log):
+        work = Path(next(a.split("source=")[1].split(",")[0] for a in cmd if "target=/w" in a))
+        (work / "check.drc.rpt").write_text("")
+        Path(log).write_text("OT_CHECK_DONE\n")
+        return 0
+    with pytest.raises(RuntimeError):
+        RB.check_only(p, "img", runner=run, mem=8)
+    assert RB.receipts(tmp_path / "base") == []
+
+
+def test_check_only_gives_no_receipt_when_the_iteration_changed_the_geometry(tmp_path, monkeypatch):
+    """detailed_route -droute_end_iter 0 on a copy may repair what it finds: its report would under-count the original"""
+    monkeypatch.setattr(RB.Session, "digest", lambda self, *a, **k: dict(equal=False, difference="a wire moved"))
+    p = odb(tmp_path / "base" / "6_final.odb")
+    with pytest.raises(ValueError, match="changed the geometry"):
+        RB.check_only(p, "img", runner=fake_router(0), mem=8)
+    assert RB.receipts(tmp_path / "base") == [] and not list((tmp_path / "base").rglob("after.odb"))
+
+
+def test_the_receipt_command_alone_is_not_believed_without_a_measured_obstruction_count(tmp_path):
+    d = tmp_path / "base"
+    p = odb(d / "6_final.odb")
+    (tmp_path / "r.rpt").write_text("")
+    (tmp_path / "r.log").write_text(CLEAN_LOG)
+    assert RB.main(["receipt", "--odb", str(p), "--drc-rpt", str(tmp_path / "r.rpt"), "--log", str(tmp_path / "r.log"), "--tool", "t"]) == 0
+    e = RB.receipts(d)[0]
+    field, f, why = RB.fault(d, e)
+    assert field == "obstructions" and "route_bind.py check" in why and RB.find_receipt(d, None, sha(p)) is None
 
 
 # ---- through the real sign-off path --------------------------------------------------------------------------------------
@@ -203,3 +258,81 @@ def test_an_earlier_signoff_record_is_read_as_it_was_written(tmp_path):
         x.unlink()                                                  # the receipt file is gone (or was hand-written and removed)
     rec, c = k.signoff()
     assert (c["verdict"], c["binding"]) == ("PASS", "BOUND-RECEIPT") and drc_clear(rec)
+
+
+# ---- gaps the review found --------------------------------------------------------------------------------------------
+def test_refuses_a_log_that_changed_after_the_receipt(tmp_path):
+    d, p, e = tool_receipt(tmp_path)
+    (d / e["evidence"]["log"]).write_text(CLEAN_LOG + "edited\n")
+    field, f, why = RB.fault(d, e)
+    assert field == "evidence.log_sha256" and f.endswith(".router.log")
+
+
+def test_refuses_a_receipt_that_names_another_report_file(tmp_path):
+    d, p, e = tool_receipt(tmp_path)
+    e = rewrite(d, report="other.drc.rpt")
+    assert RB.fault(d, e)[0] == "report"
+
+
+def test_refuses_an_evidence_name_that_leaves_the_directory(tmp_path):
+    d, p, e = tool_receipt(tmp_path)
+    (tmp_path / "outside.rpt").write_text("")
+    doc = json.loads((d / "route_binding.json").read_text())
+    doc["entries"][0]["evidence"]["rpt"] = "../outside.rpt"
+    doc["entries"][0]["evidence"]["rpt_sha256"] = RB.sha256(tmp_path / "outside.rpt")
+    (d / "route_binding.json").write_text(json.dumps(doc))
+    assert RB.fault(d, RB.receipts(d)[0])[0] == "evidence.rpt"
+
+
+def test_an_entry_without_a_database_sha_is_not_verified(tmp_path):
+    d, p, e = tool_receipt(tmp_path)
+    assert RB.verified_entry(d, e) and not RB.verified_entry(d, dict(e, odb_sha256=""))
+
+
+@pytest.mark.parametrize("line", ["FNG_BN_DRC [INFO DRT-0199]   Number of violations = 0.", "   [INFO DRT-0199] Number of violations = 0",
+                                  "[INFO DRT-0199]   Number of violations = 0.\r", "OT_ECO2 DRT violations 0"])
+def test_the_clean_line_may_carry_a_wrapper_prefix_indentation_or_crlf(tmp_path, line):
+    d, p, e = tool_receipt(tmp_path, log="x\n%s\ntrailing output\n" % line)
+    assert RB.fault(d, e) is None
+
+
+@pytest.mark.parametrize("log", ["[INFO DRT-0199]   Number of violations = 10.\n", "[INFO DRT-0199]   Number of violations = 0.\n"
+                                 "[INFO DRT-0199]   Number of violations = 4.\n", "Number of violations = 0\n"])
+def test_the_last_router_count_line_must_be_zero(tmp_path, log):
+    d, p, e = tool_receipt(tmp_path, log=log)
+    assert RB.fault(d, e)[0] == "evidence.rpt"
+
+
+def test_a_clean_line_before_the_64_kib_tail_of_a_long_log_still_vouches(tmp_path):
+    log = "[INFO DRT-0199]   Number of violations = 0.\n" + "later output line of a long log\n" * 6000
+    assert len(log) > RB.LOG_TAIL
+    d, p, e = tool_receipt(tmp_path, log=log)
+    assert RB.fault(d, e) is None
+    assert RB.LAST_COUNT in (d / e["evidence"]["log"]).read_text()
+    d2, p2, e2 = tool_receipt(tmp_path / "noclean", log="no count here\n" * 6000)
+    assert RB.fault(d2, e2)[0] == "evidence.rpt"
+
+
+@pytest.mark.parametrize("src", ["inst:core/obs/x net:a", "net:blockage net:a", "net:obstruction_n net:a", "net:a net:b"])
+def test_names_that_look_like_a_blockage_are_not_an_obstruction(tmp_path, src):
+    rpt = "violation type: Metal Spacing\n\tsrcs: %s\n\tbbox = (1.0000, 2.0000) - (1.1000, 2.0000) on Layer M3\n" % src
+    d, p, e = tool_receipt(tmp_path, rpt=rpt, obstructions=0)
+    assert RB.fault(d, e) is None
+
+
+def test_other_database_entries_are_listed_only_when_none_is_for_these_bytes(tmp_path):
+    d, p, e = tool_receipt(tmp_path)
+    RB.add_receipt(d, dict(e, odb_sha256="f" * 64, kind="signoff"))
+    assert RB.refusals(d, sha(p)) == []
+
+
+def test_a_receipt_without_a_writer_never_anchors_a_seed(tmp_path):
+    k = Kit(tmp_path)
+    p = odb(k.base / "5_2_route.odb")
+    k.log()                                                         # a route log that names no database: only a receipt could anchor
+    (tmp_path / "r.rpt").write_text("")
+    (tmp_path / "r.log").write_text(CLEAN_LOG)
+    RB.router_receipt(p, tmp_path / "r.rpt", "t", tmp_path / "r.log")
+    assert RB.find_seed(k.base, k.kit)[0]["anchor"].startswith("router receipt")
+    rewrite(k.base, written_by=KeyError)
+    assert RB.find_seed(k.base, k.kit)[0] is None
