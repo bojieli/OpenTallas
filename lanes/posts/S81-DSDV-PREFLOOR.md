@@ -809,3 +809,26 @@ instances, xyz hash equal, 7,565 u_xr pin-to-net rows identical), resumed at GRT
 - NOTE for the lane driver: the GRTA line is not KWRS-tagged, so per the #283 follow-up finding (runner_norm(run_kit.sh) is a
   synth-stage resume input) a kit whose runner changes may lose its resume; this kit's kit_resume auto said start grt with the
   patched driver in place.
+
+
+## 2026-12-18 18:00 UTC [DSDV-PREFLOOR] RULE 6 / RULE 16 inventory: trees of this lane with NO running process (COORD broadcast)
+
+Running (protected by a live container/client): epyc9 c1x_t6.m11eol, epyc14 c1x_t3.m11ex, epyc14 c1x_t3.m11exoff, intel2
+c1x_t6.m11d02 (arm B, container PAUSED, client alive), epyc8 lepe_nh_mus (GRT container; its ot-run client died 12-16).
+NOT running, NOT exported (host:path under /srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR, apparent size, reproducible?, what would export it):
+- epyc7:c1x_t6.m11b  10G  N (cheaply): GRT final 17 + DRT stall 5,623 (~20 h to redo).  Export: logs/reports/configs + 5_1_grt.odb.
+- epyc7:plandir, epyc8:plandir, epyc13:plandir, intel2:plandir  ~0.3G each  N: the SEALED plan copy plan_s81_trim_die.json
+  (sha256 6688cc8d..., 293,313,007 B); the original S81-DSDV-REBUILD/plandir copy is already GONE from epyc13.  Export: ONE copy.
+- epyc14:c1x_t6  6G  Y (rebuild, hours): t6 M9 base; cited by M10-M11 evidence (macro_place 7add19e2..., cancel row 415).  Export: small record.
+- epyc13:c1x_t3  7G  Y: t3 M9 (cancel row 417).  Export: small record.
+- epyc13:c1x_t3.m11  6G  Y: source of both running t3 arms (they hold its 4_cts.odb as 4_cts.pre_eolswap.odb).  Small record.
+- epyc8:c1x_t6.m9d05 (arm A)  6G  Y: cancelled (round-restart false positive); trend in this post.  Small record.
+- epyc8:c1x_t4.m11b  6G, epyc13:c1x_t4  6G  Y: t4 M11 / M9 pair.  Small record.
+- epyc7:c1x_t6.m11a  1G, epyc8:c1x_t4.m11  1G, epyc8:c1x_t4.m11a  1G  Y: never placed / empty arms -- nothing to keep.
+- epyc14:lepe_nh_mus  6G  Y: stale second copy of lepe_nh_mus (the live one is on epyc8) -- nothing to keep.
+- geomcheck on epyc7/8/9/13/14/intel2  1-2G each  Y: AUTO-GEOM sweep work dirs; results already in
+  lanes/evidence/S81-DSDV-PREFLOOR/ROSTER-AUTOGEOM-1216.tsv -- nothing to keep.
+- epyc13:lepe_mu  8G: lane dir, live owner not confirmed by me -- owner to say.
+Other directories under this lane root (nativeRF*, parallelLeaf*, xrLift*, *_c3x, spread1217_*, inputRows1217_*,
+alignEast*, checkEight*, resetRows*, southFan*, waveRF*, liftRF*, checkCap*, splitMarker*, westTurn*, c3x_t1) are NOT this
+lane's arms (c3x_t1 is S81-OVFSTOP-10's since 12-17).
