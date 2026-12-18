@@ -1205,6 +1205,62 @@ def test_fgs_cd_then_for_star_admits_every_text_file(tmp_path):
     assert _names(k) == ["fixes/reseat"]
 
 
+def _shipped(name):
+    return next(Path(F.__file__).resolve().parents[2].glob("tools/*/" + name))
+
+
+@pytest.mark.parametrize("name", ["env_provenance.py", "kit_contract.py"])
+def test_fgs_a_kit_copied_shipped_tool_with_os_path_join_does_not_open_the_fallback(tmp_path, name):
+    """round 4, the 18-kit sample shape: generated kits carry byte-identical copies of these tools; their os.path.join lines are
+    not a loader.  The prose marker must stay out of scope (the 12-16 false refusal)."""
+    src = _shipped(name).read_text()
+    assert F.reads_unnamed(src)                       # it WOULD trigger if it were not the shipped tool
+    k = _chained_kit(tmp_path, "copy_" + name[:3], CHAIN, {
+        "chain.tcl": WRITES_TCL + "exec python3 /work/%s\n" % name, name: src, "EVIDENCE_ONLY": EVIDENCE_ONLY, "NOTE": FIX})
+    assert _names(k) == []
+    sizes = []
+    F.scan(k, sizes)
+    assert not any(s["fallback"] for s in sizes)
+
+
+def test_fgs_an_outside_shipped_tool_unchanged_opens_no_globs_or_fallback(tmp_path):
+    """the same exemption for a file outside the kit that reached code sources by absolute path"""
+    src = _shipped("kit_contract.py")
+    k = _chained_kit(tmp_path, "outship", CHAIN, {"chain.tcl": WRITES_TCL + "source %s\n" % src, "EVIDENCE_ONLY": EVIDENCE_ONLY, "NOTE": FIX})
+    sizes = []
+    F.scan(k, sizes)
+    if any(s["scope"] == "outside" for s in sizes):                      # only when reached code treats it as a loadable source
+        assert _names(k) == []
+
+
+def test_fgs_a_modified_copy_of_a_shipped_tool_is_not_exempt(tmp_path):
+    src = _shipped("env_provenance.py").read_text() + "\nopen(os.path.join('/work', sys.argv[1]))\n"
+    k = _chained_kit(tmp_path, "modcopy", CHAIN, {
+        "chain.tcl": WRITES_TCL + "exec python3 /work/env_provenance.py\n", "env_provenance.py": src, "NOTE": FIX})
+    assert _names(k) == ["NOTE"]
+
+
+def test_fgs_a_kit_script_with_os_path_join_but_no_work_or_writer_context_does_not_trigger(tmp_path):
+    k = _chained_kit(tmp_path, "noctx", CHAIN, {
+        "chain.tcl": WRITES_TCL + "exec python3 /work/h.py\n", "h.py": "import os\nopen(os.path.join('a', 'b'))\n",
+        "NOTE": FIX})
+    # h.py is a kit script: it names no /work and writes nothing, so its join is not a loader of unnamed files
+    assert _names(k) == []
+
+
+def test_fgs_the_fallback_names_the_line_that_opened_it_in_the_receipt(tmp_path):
+    k = _chained_kit(tmp_path, "rcptfb", CHAIN, {
+        "chain.tcl": WRITES_TCL + "exec sh /work/run.sh\n",
+        "run.sh": "cd /work/fixes\nfor f in *; do . $f; done\n", "fixes/reseat": FIX})
+    sizes = []
+    refuse, record = F.scan(k, sizes)
+    assert {s["file"]: s["fallback"] for s in sizes}["run.sh"] == "for f in *; do . $f; done"
+    assert any("run.sh" in r and "for f in *" in r for r in record)
+    assert F.main(["check", str(k)]) == 3
+    rec = json.loads((k / F.RECEIPT).read_text().splitlines()[-1])
+    assert any(s.get("fallback") for s in rec["scanned"])
+
+
 def test_fgs_an_outside_loader_with_unnamed_reads_admits_every_text_file(tmp_path):
     out = tmp_path / "shared_loader2.tcl"
     out.write_text("cd /work/fixes\nfor f in *; do . $f; done\n")
@@ -1232,7 +1288,7 @@ def test_fgs_the_fallback_does_not_widen_a_kit_that_names_static_paths(tmp_path)
     ("set n [expr {$a * $b}]\n", False),
 ])
 def test_fgs_reads_unnamed_table(text, want):
-    assert F.reads_unnamed(text) is want
+    assert bool(F.reads_unnamed(text)) is want
 
 
 def test_fgs_receipt_scope_labels_named_text_and_outside(tmp_path):

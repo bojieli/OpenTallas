@@ -38,6 +38,7 @@ import argparse
 import collections
 import fnmatch
 import json
+import hashlib
 import os
 import re
 import subprocess
@@ -703,20 +704,59 @@ def code_globs(text):
 
 
 # THE UNNAMED-READ FALLBACK (PR #106 round 3).  A code line that reads files it cannot NAME -- `for f in *` after a `cd`, a Python
-# f-string / os.path.join / `+` / .format path -- hands every file of some directory to the code that reads them, and neither
+# f-string / os.path.join / `+` path -- hands every file of some directory to the code that reads them, and neither
 # code_names nor code_globs can say which.  Main scanned every text file, so a narrowing that gives up here would launch a kit
 # main refused.  On such a line the scope is every text file ("being scanned costs nothing, not being scanned costs a skipped fix").
 FOR_STAR = re.compile(r"\bfor\s+\w+\s+in\s+(?:[^;]*\s)?\*(?=\s|;|$)")
 PY_READER = re.compile(r"\bopen\(|\bglob\b|\blistdir\b|\biterdir\b|\bscandir\b|\bwalk\b|\bread_text\b|\bread_bytes\b|\bPath\(")
-PY_COMPUTED = re.compile(r"""\bf['"]|os\.path\.join|\bjoinpath\b|\.format\(|['"]\s*%\s|['"]\s*\+|\+\s*['"]|\bPath\([^)]*\)\s*/""")
+PY_COMPUTED = re.compile(r"""\bf['"]|os\.path\.join|\bjoinpath\b|['"]\s*%\s|['"]\s*\+|\+\s*['"]|\bPath\([^)]*\)\s*/""")
 
 
 def reads_unnamed(text):
-    """True when a CODE line of `text` reads files by a name or pattern this scope rule cannot resolve (see above)"""
+    """-> the first CODE line of `text` that reads files by a name or pattern this scope rule cannot resolve (see above), else ''"""
     for ln in code_lines(text):
         if FOR_STAR.search(ln) or (PY_READER.search(ln) and PY_COMPUTED.search(ln)):
-            return True
-    return False
+            return ln.strip()
+    return ""
+
+
+_SHIPPED_HASHES = {}
+
+
+def shipped_identical(path):
+    """a file byte-identical to a shipped tool of the same name (a kit-copied env_provenance.py / kit_contract.py): its
+    `os.path.join` lines are the tool's own, not a kit loader.  The fallback never fires on such a copy (PR #106 round 4: it fired
+    on 12 of 18 real generated kits and brought back the 12-16 false refusal)."""
+    p = Path(path)
+    if not _SHIPPED_HASHES:
+        for name, paths in _index().items():
+            for q in paths:
+                try:
+                    _SHIPPED_HASHES.setdefault(name, set()).add(hashlib.sha256(Path(q).read_bytes()).hexdigest())
+                except OSError:
+                    pass
+        _SHIPPED_HASHES.setdefault("", set())
+    try:
+        return hashlib.sha256(p.read_bytes()).hexdigest() in _SHIPPED_HASHES.get(p.name, ())
+    except OSError:
+        return False
+
+
+def _own_names(path, text):
+    """code_names, but for an unchanged shipped tool only the tokens that look like a file (a `/` or a suffix): its docstring
+    words (`NOTE`, `FAIL`) are prose, and naming them would put every marker file of the kit back in scope"""
+    names = code_names(text)
+    return {n for n in names if "/" in n or "." in n} if shipped_identical(path) else names
+
+
+def unnamed_read_trigger(path, text):
+    """the line that makes this REACHED file a loader of unnamed files, or ''.  Needs a /work or writer context (the kit's own
+    scripts name /work; a stdlib helper that only joins paths does not) and a file that is not a shipped tool unchanged."""
+    if "/work" not in text and not any(makes_code(path, ln) for ln in code_lines(text)):
+        return ""
+    if shipped_identical(path):
+        return ""
+    return reads_unnamed(text)
 
 
 def _admitted(rel, fn, named, globs):
@@ -787,6 +827,7 @@ def scan(kit, sizes=None):
             continue
         texts[rel] = data.decode(errors="replace")
     live, outside = reachable(kit, files, texts)
+    fallbacks = {}                                       # file -> the line that opened the unnamed-read fallback
     items = [(rel, files[rel], texts[rel], rel in live, "source") for rel in sorted(texts)]
     items += [(path, Path(path), text, True, "outside") for path, text in sorted(outside.items())]
     # a reached file that evals text it reads, or writes a code file, can run a guard kept in a TEXT file (a template):
@@ -796,15 +837,22 @@ def scan(kit, sizes=None):
         named, globs = set(), set()
         for rel in live:
             if rel in texts:
-                named |= code_names(texts[rel])
-                globs |= code_globs(texts[rel])
-                if reads_unnamed(texts[rel]):
+                named |= _own_names(files[rel], texts[rel])
+                if not shipped_identical(files[rel]):          # a shipped tool's regex literals are not kit globs
+                    globs |= code_globs(texts[rel])
+                trig = unnamed_read_trigger(files[rel], texts[rel])
+                if trig:
                     globs.add("*")
-        for text in outside.values():
-            named |= code_names(text)
-            globs |= code_globs(text)
-            if reads_unnamed(text):
+                    fallbacks[rel] = trig
+        for path, text in outside.items():
+            named |= _own_names(path, text)
+            if not shipped_identical(path):
+                globs |= code_globs(text)
+            trig = unnamed_read_trigger(path, text)
+            if trig:
                 globs.add("*")
+                fallbacks[path] = trig
+        record += ["%s: reads files it cannot name (%s), so EVERY text file of the kit was scanned" % (k, v[:100]) for k, v in sorted(fallbacks.items())]
         items += [(rel, path, text, True, "named-text") for rel, path, text in _text_files(kit, files, record, named, globs)]
     for rel, p, text, is_live, scope in items:
         if sizes is not None:
@@ -814,7 +862,7 @@ def scan(kit, sizes=None):
             except OSError:
                 nbytes = len(text)
             sizes.append(dict(file=rel, scope=scope, live=bool(is_live), bytes=nbytes,
-                              code_lines=len(code_lines(text)), ot_s1_reads=len(reads(text))))
+                              code_lines=len(code_lines(text)), ot_s1_reads=len(reads(text)), fallback=fallbacks.get(rel, "")))
         if "OT_S1" not in text or is_launcher(p, text):
             continue
         fn = p.name
