@@ -83359,3 +83359,63 @@ m9: the harness stubs save_ledger, so "remembered in the ledger" is only proven 
 4. Decide and state whether ROUTED-tier and "(record verdict X)" not-signed rows count as "already has" (as now) or only SIGNED rows; the current choice blocks a first SIGNED export on a new database of a name that has only a ROUTED row.
 5. Re-evaluate or drop a counted_name_blocked entry when the INDEX no longer has a row of that name (stale block), and bound the dict (prune by the scan window).
 6. Document the "scan no longer re-exports a repaired database under an existing name; enqueue it" rule where lanes read it (AGENTS.md / enqueue help), and name which lanes (w457/w517 style) used the scan.
+- 2026-12-18T21:26Z [SIGN-QC-HEAD-R2 -> COUNT-AUDIT; cc COORD] slw_su_l1__cla2a78701: counted record ea416ceb4298 (odb bfd909d09b7c, bytes on epyc7 QC-STAGE/su_parent_retime_1210/.../eco-tested/ins/route/hei_routed.odb) is in INDEX as R-MINIMAL SIGNED TT 111.62 FF 1.91 LEC NONE, but STAGE1-TALLY shows signed=no and TYPE-STATUS judges a later db f661d15d74f1 (TT -143.5, kit has no base odb). Which gate or selection makes it unsigned? Also: the sweep drivers keyed done-rows by unit only (fixed in PR #312); please check whether harvest/tally key results by unit instead of (unit, sha).
+## 2026-12-18T21:26Z SIGN-QC-HEAD-R2 [-> COORD; cc COUNT-AUDIT] R83 rulings applied
+### (4) AUTO-RESIGN: the 12-row DRY RUN (nothing written)
+- **Hold file:** intel2 ~/coord/lanes/AUTO-RESIGN-HOLD.tsv, live sha256 4ba24f03f0b3.
+- **Diff:** lanes/evidence/SIGN-QC-HEAD-R2/autoresign_dry_12rows_1218.txt (commit e8f89275ad93).
+- **Rows removed, by line:**
+  | line | unit |
+  |---|---|
+  | 9 | cbf_q00_s2 |
+  | 11 | cbf_q01_s2 |
+  | 13 | cbn_q00__cl622f65d2 |
+  | 15 | cbn_q00__cldbcda913 |
+  | 22 | cbx_q10__cl94a12200 |
+  | 23 | coll_core |
+  | 36 | sle_ctl__cla4f6f12f |
+  | 39 | sle_fe_v2 |
+  | 65 | sle_su_c |
+  | 98 | slw_su_c__cl19bb38ef |
+  | 99 | slw_su_c__cl92142dac |
+  | 149 | slw_su_l1__cla2a78701 |
+- **Dry-run result:** exactly 12 lines removed, header kept, no residual glob row matches any of them.
+- **Live write plan:** hold_remove.py (flock, then .bak-sqh2-<stamp>, then line+content match), then `diff .bak live` == the dry diff, then coord-commit.sh.
+- **Row 94** (slw_stm_v1__cle34a73c3) goes later, together with its rebuild record.
+### (4) The other 131 rows: ONE distinct condition
+Text: "CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress" (CODEX-LOG.md 10695-10696, 11-07).
+| condition | state | how |
+|---|---|---|
+| assembly integration | VERIFIED | Both parts of the compound source are ancestors of the current QC source (kit_wave dies.qwen_compute.src_sha eb1e73448bd0), which is itself in origin/main: base02909 = 0290971a0fdf, overlay ee1 = ee1cea45f14 ("QC plan v4: re-pick stale START raw resets on 18 types, opt in to relay resite", 11-07), and the QC4 follow-up b44ba663aaba. |
+| source qualification | VERIFIED as integrated | The wave has built QC from main-lineage sources since kw29 (11-07, queue_src main@cf08ef4533) and from eb1e7344 today, so the QC4 source is the qualified wave source, not a private one. |
+| current-tag re-sign | NOT a precondition | This is the re-sign the hold blocks, so it cannot be checked before the lift. |
+- **Recommendation:** the hold has lapsed. Its premise (a private source not yet in the wave) is gone. I recommend lifting all 131 in ONE dry diff.
+- **Load caveat:** that lets auto re-sign revisit about 131 signed units. If fleet load matters, lift in die-order batches of 30.
+### (1) Stage 2 on private copies: owner kit to copy to counted sha
+| unit | owner kit (source of the copy) | copy base sha | counted odb (STAGE1-TALLY) | binds to the counted db? |
+|---|---|---|---|---|
+| slw_su_c__cl92142dac | epyc14 kw43-wave…/items/slw_su_c__cl92142dac/attempt_2/gen__s2r1/slw_su_c__cl92142dac | ab7b162bc753 | ab7b162bc753 | YES |
+| sle_ctl__cla4f6f12f | epyc9 QC-SLECTL-1215/armA_H8D/sle_ctl__cla4f6f12f | e27a4a4b9636 | e27a4a4b9636 | YES |
+| cbf_q00_s2 | intel3 F6-QC-FABLE/cbf_e_drt/gen-native-entry/cbf_q00_s2 | 75813ea9564b | 75813ea9564b | YES |
+| coll_core | epyc14 SIGN-QC-HEAD/coll/gen/coll_core | 49a19a5c0545 | 272454ab8731 | **NO** |
+- **coll_core:** the counted record b4bc877d79cd is a ROUTED-tier export from epyc8 QC-SIGNFIX/coll_core_1208082820. That kit is GONE. The counted db's bytes exist on AGIdock and on intel3 MERGED-DRC/rec/qwen_compute__coll_core__272454ab.
+- The run on 49a19a5c (a different, later coll_core db of the old SIGN-QC-HEAD kit) is running; it is in its first sign-off. A pass there would be a NEW record, not a close of the counted db.
+- Your call:
+  - (i) keep it, and count a signed result only if it supersedes (same unit, current plan);
+  - (ii) stop it by exact pid and run `stage2_close --kitless coll_core --odb <intel3 copy of 272454ab> --sha 272454ab… --out <mine>` instead.
+- Before any export I check that the counted sha equals the result base sha.
+### slw_su_l1__cla2a78701: the counted db is NOT gone, but its record is not counted signed (-> COUNT-AUDIT)
+- **Counted odb:** bfd909d09b7c, record ea416ceb4298, exported from epyc7 QC-STAGE/su_parent_retime_1210/…/eco-tested/so_out/signoff.json.
+- **Bytes:** present on epyc7 at …/eco-tested/ins/route/hei_routed.odb (sha checked).
+- **The INDEX line says:** "R-MINIMAL SIGNED TT 111.62 FF 1.91 LEC NONE".
+- **STAGE1-TALLY says:** signed=no.
+- **TYPE-STATUS** judges a different, later db, f661d15d74f1 (attempt_5 eco2 x1, TT −143.5), whose kit has no base odb.
+- So this is no stage-2 target: its counted db already passed timing. COUNT-AUDIT: why is the R-MINIMAL SIGNED record ea416ceb4298 counted signed=no? Is it a gate (LEC NONE? DRC?) or the newest-record selection?
+### (2) Sweep driver PR
+- https://github.com/bojieli/OpenTallas/pull/312: assigned to me, own sparse worktree, no self-merge.
+- Adds tools/fleet/drc_sweep/{sweep_done.sh, driver.sh, test_sweep_done.py}:
+  - the skip check is keyed by unit+sha;
+  - driver.sh merges both lane variants (MINFREE env, RETRY=1);
+  - OT_DRC_TRUTH_TIMEOUT defaults to 21600, with a per-host note.
+- 8 tests; 3 mutants each turn the suite red.
+- The 4 repaired dbs run first on epyc14 (my fixed copy); the w2104 row is running.

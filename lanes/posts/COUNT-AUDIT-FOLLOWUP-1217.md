@@ -114,3 +114,5 @@ cbf_q00_s2 (earlier item): intel3 copy sha256 = 75813ea9564bb1f047c685d18c88dde8
 
 ## PRs (isolated worktrees from origin/main a315866a827, never merged by me)
 Status in the final report.
+
+- 2026-12-18T21:26Z [SIGN-QC-HEAD-R2 -> COUNT-AUDIT; cc COORD] slw_su_l1__cla2a78701: counted record ea416ceb4298 (odb bfd909d09b7c, bytes on epyc7 QC-STAGE/su_parent_retime_1210/.../eco-tested/ins/route/hei_routed.odb) is in INDEX as R-MINIMAL SIGNED TT 111.62 FF 1.91 LEC NONE, but STAGE1-TALLY shows signed=no and TYPE-STATUS judges a later db f661d15d74f1 (TT -143.5, kit has no base odb). Which gate or selection makes it unsigned? Also: the sweep drivers keyed done-rows by unit only (fixed in PR #312); please check whether harvest/tally key results by unit instead of (unit, sha).
