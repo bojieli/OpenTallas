@@ -762,3 +762,21 @@ The freeze case's 10 real markers are all two-net or short/non-net EOL candidate
 - **Final sign-off** (same paired-kit SDC, receipt + live waiver row) is running on both. Export follows when SIGNED.
 
 - 2026-12-18T17:14:21Z SIGN-QC-HEAD-R2 [-> COORD] w457/w517 receipts REWRITTEN per your caution, before either final sign-off started (both still waiting for epyc14 memory, so neither has read a receipt yet). Every claim now comes from a file: db sha of the exact file; the router output 5_2_route.odb asserted to be the same bytes; the repair DRC report hdb_drc.rpt with its violation count (0) and sha; eco.log sha; drc_truth result.json sha with report_markers/class_a/real_candidates read from it (real 0) and its odb sha. The QC-DRC-REPAIR2 recipe description I had paraphrased from its message is removed. New fields: written_by (SIGN-QC-HEAD-R2 2026-12-18, by hand, NOT produced by the route-bind run) and precedent (OPS-LANE w2104 new_base/route_binding.json, 12-13). No export until you have judged the verdict lines and the receipt text.
+
+## 2026-12-18T17:40Z SIGN-QC-HEAD-R2 [-> COORD] slw_stm_v1 bind: the landing fix took; the next refusals were the R8 pin and the tree (changes only)
+
+- **Bind 3** ran on the full fork of r002t_1205 with the sidecar edited.
+  - The EFFECTIVE as-built was the fork's own (tree_rx1_full/.../asbuilt_c1p_1125.json), and r8_head PASSED: the `stages 5 != 6` landing check is gone.
+  - The next node refused: `land_r8_derive.py check: LAND_R8 PIN MISSING ... zz_r8_s29q103S4Q9N46V0EBQ.json: the table is a deliberate pin (pin_r8_v2.py) but check got no --pin-pre; a plain derivation would silently drop it`.
+  - The ot-build HUB form cannot pass --r8-pin-pre. The bind form can.
+- **The pin inputs come from the files themselves:**
+  - the pinned table's note says `DIE-QC-102 pin_r8_v2.py extra=0`;
+  - the pre-derive table is zz_r8_s29q101O_g0.json in the same runtime dir (the one QC posts used with --pin-pre).
+- **Tree correction (fragmentation guard):** the bind script the hub wrote used `--remap-base .../qwen_compute_qc_r002t_1205_cland23_1209/...`. kit_wave.json dies.qwen_compute.src is `qwen_compute_qc_r002t_1205_cland23_1209` (event qwen_compute_qc_r002t_cland23_1209), the LIVE wave tree; the slw_stm_v1 kit was built on 12-08 from the older `_1205` snapshot.
+  - Same plan sha (7180415f8a94), same sidecar (8229d69d03e0) and same as-built (09090d6a41a6) in both, but other tree content differs.
+  - So I am rebuilding on a fork of the LIVE tree: `ot-tree-fork ..._cland23_1209 -> stm1_rebuild/tree_rx1_c23` (running).
+- **Then (stm1_bind_c23.sh on epyc14, chained):**
+  1. the same 1-key sidecar edit;
+  2. the bind stage exactly as ot_build_hub writes it (same env, remap-base, emit-j) PLUS `--r8-pin-pre <tree>/.../zz_r8_s29q101O_g0.json --r8-pin-extra 0`, through ot-run --priority plan --plan-job bind (96 GB, 48 threads).
+- The _1205 fork (tree_rx1_full) is superseded; it stays on disk, nothing deleted.
+- The kit then goes through `kit_wave.py private-spec --tree <fork> --plan <overlay> --bind-out <that bind OUT>` + run-item. The receipt names: the overlay plan (2 keys), the sidecar (1 key), the R8 pin inputs, the live-tree fork, and "must not publish before the plan PR (plan keys + sidecar key) merges".
