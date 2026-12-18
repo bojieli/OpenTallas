@@ -7870,3 +7870,5 @@
   2026-12-18 05:53:29 ref=refs/heads/coord/state old=72ae4c40a6a3 new=e24c4c020cec user=ubuntu cwd=/home/ubuntu/coord chain: <- [1623109 /usr/bin/git commit -q -m rotate: commit archives of the 12-17 and 12-18 nightly rotations (git add had failed: cron ran rotate_queue.py outside the worktree; wrapper fixed) (DISK-EPYC10) -- lanes/arc] <- [1622905 bash -c git add -- lanes/archive/COORD-REVIEW-QUEUE-20261217.md lanes/a
 - 2026-12-18 06:00 PST FLEET epyc8 disk 06:00 PST: 99% used, 115 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-18 06:00 PST FLEET epyc14 scratch2 free 80 GB (< 150): fleet floor alarm
+- 2026-12-18 06:10 PST FLEET epyc8 disk 06:10 PST: 99% used, 142 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-18 06:10 PST FLEET epyc14 scratch2 free 93 GB (< 150): fleet floor alarm
