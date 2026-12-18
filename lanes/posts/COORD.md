@@ -7939,3 +7939,11 @@
 - 2026-12-18 10:40 PST FLEET epyc8 disk 10:40 PST: 99% used, 127 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-18 10:46 PST FLEET load table: 2026-12-18T18:46:03Z | intel2 10.60/112 863GB MemAvailable, disk 90% used | epyc7 97.66/96 267GB MemAvailable, disk 93% used | epyc8 47.97/96 750GB MemAvailable, disk 99% used | epyc9 120.41/96 202GB MemAvailable, disk 85% used | epyc10 22.30/96 802GB MemAvailable, disk 100% used | epyc13 170.49/96 237GB MemAvailable, disk 93% used | epyc14 145.54/96 150GB MemAvailable, disk 65% used | intel3 91.79/112 427GB MemAvailable, disk 94% used
 - 2026-12-18 10:50 PST FLEET epyc8 disk 10:50 PST: 99% used, 123 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-18 10:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 89 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-18 10:13:58 ref=HEAD old=000000000000 new=ref:refs/hea user=ubuntu cwd=/home/ubuntu/coord chain: <- [3295070 /usr/bin/git worktree add -q -b sqh2/resign-defer-lift-1218 /home/ubuntu/sqh2/wt_holdlift HEAD ] <- [3294108 bash -c cd ~/coord && git fetch -q hub coord/state 2>&1 | tail -1; git worktree add -q -b sqh2/resign-defer-lift-1218 ~/sqh2/wt_holdlift HEAD 2>&1 | tail -2; cd ~/sqh2/wt_holdlift && python3 -I 
+  import json, fnmatch
+  p="autopilot/kit_wave.json"; raw=open(p).read(); d=json.loads(raw)
+  assert json.dumps(d, indent=2, ensure_ascii=False)+"\n"==raw or json.dumps(d, indent=2)+"\n"==raw, "round-trip differs"
+  ea = json.dumps(d, indent=2, ensure_ascii=False)+"\n"==raw
+  q=d["dies"]["qwen_compute"]; H=q["hold_items"]; R=q["hold_items_released"]
+  keys=["sle_su_l0__cl086d85ba","sle_su_l0__cl7a55c676","slw_sc_v1__cl64543eaf__cl5e017c6f","slw_su_l0__cl1a1c1f8f","slw_su_l0__cl1e5219ea","slw_su_l0__cl76fb247e"]
+  for k in keys:

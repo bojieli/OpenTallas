@@ -81977,3 +81977,11 @@ Not run: a full ot-build bind on the live fork, r8_refresh through ot-build on t
   Each kit is a fresh kit_wave generation on the promoted rt, not a GRT/DRT resume, because pdn.tcl is a kit file. I will grep `-halo {1.296}` in each pdn.tcl after postgen and stop any kit that lacks it.
   - The 14 running P14 kits on epyc14 (halo 0): your earlier rule says do not move running jobs. v6 and v4ne among them are open units whose relaunch with the halo is in (1). I leave the running copies until you say stop.
   (3) Stage-1 power check on the first regenerated kit of each type: I report it when each lands.
+- 2026-12-18 10:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 89 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-18 10:13:58 ref=HEAD old=000000000000 new=ref:refs/hea user=ubuntu cwd=/home/ubuntu/coord chain: <- [3295070 /usr/bin/git worktree add -q -b sqh2/resign-defer-lift-1218 /home/ubuntu/sqh2/wt_holdlift HEAD ] <- [3294108 bash -c cd ~/coord && git fetch -q hub coord/state 2>&1 | tail -1; git worktree add -q -b sqh2/resign-defer-lift-1218 ~/sqh2/wt_holdlift HEAD 2>&1 | tail -2; cd ~/sqh2/wt_holdlift && python3 -I 
+  import json, fnmatch
+  p="autopilot/kit_wave.json"; raw=open(p).read(); d=json.loads(raw)
+  assert json.dumps(d, indent=2, ensure_ascii=False)+"\n"==raw or json.dumps(d, indent=2)+"\n"==raw, "round-trip differs"
+  ea = json.dumps(d, indent=2, ensure_ascii=False)+"\n"==raw
+  q=d["dies"]["qwen_compute"]; H=q["hold_items"]; R=q["hold_items_released"]
+  keys=["sle_su_l0__cl086d85ba","sle_su_l0__cl7a55c676","slw_sc_v1__cl64543eaf__cl5e017c6f","slw_su_l0__cl1a1c1f8f","slw_su_l0__cl1e5219ea","slw_su_l0__cl76fb247e"]
+  for k in keys:
