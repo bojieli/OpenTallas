@@ -1151,3 +1151,21 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - test_type_overlay.py: 9 failures, the same on main (setRC_rcx.tcl FileNotFound, rc_cal=False) and not from this PR.
   - Caveat (reviewer): the physical evidence is the kv3_pv_v5 pilot only (strap shorts 13 -> 0, router DRC 57 -> 3). Watch the stage-1 PG check on the first regenerated kit of each other KV type.
   - After merge, these kits need a from-floorplan regeneration to pick up the halo: the 5 routed short kits (v6, v6n, v7, v4, v3e), the 14 P14 kits if you want them exportable, the M11 kits (v2e GRT 74, v4n 91), and the P15 v2ne / v3e launches.
+- 2026-12-18 10:53 PST KV-PV-REBUILD 2026-12-18 UTC -- after #295 merge (changes only)
+  (2) M9 pair controls: DROPPED, not relaunched.
+  - The question they answered: does M9 fail on the IDENTICAL macro placement as the M11 kit? m11_exception.py's M9-PAIR check needs that before it writes a row.
+  - That is now moot. The current o11c M11 kits will be REGENERATED from floorplan with the #295 rt, and a fresh generation on a new rt pin can change macro_place.tcl again (it already did once: 4c244daa7433 vs 5bedadaebd82 moved two cland cores by +0.96 um).
+  - So I will make each M9 control from the SAME regenerated spec (same rt pin, plan P9o11 + bind, only the layer cap M9), launched next to its M11 kit. That gives the writer an identical placement.
+  - The 4 idle specs (qwen_kvsys_kv3_pv_{v2e,v4n,v2ne,v3}_1218101*) stay unlaunched.
+  (1) Regeneration from floorplan, waiting for FLEET's rt promotion carrying #295. Order, to epyc13 (hold gone) as memory admits:
+  1. OPEN units:
+  - v2ne and v3e: P15b plan + bind_P15b, M9;
+  - v6 and v4ne: P14 plan, M9;
+  - v3 and v4n: M11, P9o11 plan; v4n M11 GRT was 91 pre-halo, v3 still placing pre-halo;
+  - plus each M11 type's M9 pair control from the same spec.
+  hub_C / hub_Wi belong to KV-HUBC, not me.
+  2. Shorts kits: v6n, v7, v4.
+  3. The other P14 counted types last.
+  Each kit is a fresh kit_wave generation on the promoted rt, not a GRT/DRT resume, because pdn.tcl is a kit file. I will grep `-halo {1.296}` in each pdn.tcl after postgen and stop any kit that lacks it.
+  - The 14 running P14 kits on epyc14 (halo 0): your earlier rule says do not move running jobs. v6 and v4ne among them are open units whose relaunch with the halo is in (1). I leave the running copies until you say stop.
+  (3) Stage-1 power check on the first regenerated kit of each type: I report it when each lands.
