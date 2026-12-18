@@ -655,22 +655,32 @@ FILE_JOIN = re.compile(r"\[file join ([^\]]+)\]")
 PY_LITERAL_ASSIGN = re.compile(r"""^\s*(\w+)\s*=\s*(?:Path\(|os\.path\.join\()?\s*['"](/work[^'"]*)['"]((?:\s*,\s*['"][^'"]*['"])*)\s*\)?\s*$""")
 
 
+PY_DIV_ASSIGN = re.compile(r"""^\s*(\w+)\s*=\s*(?:Path\()?\s*['"](/work[^'"]*)['"]\s*\)?((?:\s*/\s*['"][^'"]*['"])+)\s*$""")
+
+
 def _py_literals_substituted(lines):
     """PR #106 round 7: the Python spelling of `set d /work/fixes` / `d=/work/fixes`.  `d = '/work/fixes'` (also Path('/work/..'),
-    os.path.join('/work', 'fixes')) is substituted into every LATER use of `d` in the file, so `os.listdir(d)`, `os.walk(d)`,
-    `Path(d).glob('*')`, `glob.glob(os.path.join(d, '*'))`, `d.rglob('*')`, `glob.glob(d + '/*')` read as the /work directory they
-    list.  A name that is never assigned a /work literal (a parameter, kd) stays a name: the stale tools' own listings stay quiet."""
+    os.path.join('/work', 'fixes'), `Path('/work') / 'fixes'`) is substituted into every LATER use of `d` in the file, also through
+    a second variable (`base = Path('/work'); d = base / 'fixes'`), so `os.listdir(d)`, `os.walk(d)`, `Path(d).glob('*')`,
+    `glob.glob(os.path.join(d, '*'))`, `d.rglob('*')`, `glob.glob(d + '/*')` read as the /work directory they list.
+
+    LIMITS, each LAUNCHES a kit whose loader main refused (PR #106 follow-up, stated and pinned by tests): a directory held in a
+    name that is never assigned a /work literal or an environment value -- `d = sys.argv[1]` then `os.listdir(d)`; `run =
+    sys.argv[1:]` then `os.listdir('.')`; a function parameter (`Path(kd).glob('*')`, which the stale kit_contract.py does in every
+    generated kit, so counting it would bring the 12-16 false refusals back).  A lister that takes sys.argv / os.environ DIRECTLY
+    on the line (`os.scandir(sys.argv[1])`) does count (reads_unnamed)."""
     known, out = {}, []
     for ln in lines:
-        m = PY_LITERAL_ASSIGN.match(ln)
-        if m:
+        sub = ln
+        for v, lit in known.items():
+            sub = re.sub(r"(?<![\w.$'\"/])%s\b(?!\s*=[^=])" % re.escape(v), lit, sub)
+        m = PY_LITERAL_ASSIGN.match(sub)
+        d = PY_DIV_ASSIGN.match(sub)
+        if m or d:
+            m = m or d
             parts = [m.group(2).rstrip("/")] + [a.strip("/") for a in re.findall(r"""['"]([^'"]*)['"]""", m.group(3) or "")]
             known[m.group(1)] = "'%s'" % "/".join(p for p in parts if p)
-            out.append(ln)
-            continue
-        for v, lit in known.items():
-            ln = re.sub(r"(?<![\w.$'\"/])%s\b(?!\s*=[^=])" % re.escape(v), lit, ln)
-        out.append(ln)
+        out.append(sub if not (m or d) else ln)
     return out
 
 
