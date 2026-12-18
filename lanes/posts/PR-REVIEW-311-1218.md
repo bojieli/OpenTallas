@@ -1,4 +1,49 @@
-# PR-REVIEW-311-1218
+# PR-REVIEW-311-1218 (UPDATED: delta review)
+
+## DELTA VERDICT: APPROVE on head 41ce55a7123584358c3956d9df552b47cfdf0bfe (previous review: REQUEST-CHANGES on 260a33b8b83c11c2812e9d5a73417969afb4ecdf)
+Read-only; path-limited archive of the head (tools/autopilot, die_plan, fleet) in a temp dir, deleted afterwards. No hub/ledger/INDEX touched; marker attacks ran the real probe script against local temp dirs.
+
+Tests: test_auto_export_counted_name.py 5 passed; all test_auto_export*.py except pg_supply_join (fixtures outside the extraction) 222 passed, 0 failed (the 4 scan_hold failures of my first run were my extraction, confirmed gone).
+
+## Author claims, verified
+- Persistence through the real ledger: TRUE (mutant: save_ledger removed -> killed).
+- Named once; scan AND stage1 tested: TRUE (stage1-dropped mutant killed).
+- `not signoff` clause dropped: TRUE (note infer() would raise on a missing signoff, but export_one's per-unit try catches it and such candidates carry err).
+- Log line carries enqueue command + blocking INDEX record: TRUE (mutants dropping --die or the blocker text killed). Same text to REFUSED-COUNTED-NAME.txt via the new `refusal` probe: TRUE.
+- Any INDEX row blocks except retired/retracted: TRUE. Pruned when the blocker retires/leaves or the record gains its own row: TRUE (4 prune mutants killed).
+- Enqueue rule in the PR body: seen; "w457/w517/w2104/ctl were exported by enqueue" is the author's claim, not checkable from code.
+- Refusal saved before log line and marker: TRUE (save-after-marker mutant killed).
+
+## Marker write attacks (real probe code, run locally)
+- normal dir: written atomically (.tmp then os.replace).
+- symlinked kit dir: written into the real dir, fine.
+- kit dir gone / signoff.json missing: silent no-op, prints {}.
+- read-only kit dir: probe raises PermissionError, rc != 0 -> probe() raises RuntimeError -> caught in drain ("refusal marker ...: ..."); refusal already saved in the ledger first. Not lost, no crash.
+- REFUSED-COUNTED-NAME.txt is a directory: IsADirectoryError, same handling (a stale .REFUSED-COUNTED-NAME.tmp may be left behind; harmless).
+- Cost: the marker probe has timeout=120 s, serial per refusal; an unreachable host with many refusals stalls the drain 120 s each (budget only checked between units). Non-blocking.
+
+## Prune logic (attacked by calling prune_counted_name_blocked with crafted rows)
+- Retired blocker, own-record row: dropped as designed.
+- Legacy entry (string value from the first head): dropped once (one re-hash); fine.
+- Blocking INDEX row with an EMPTY record column: blocker '' -> `not blocker` -> entry pruned on every pick -> record re-hashed, re-logged and marker rewritten EVERY tick (memory defeated for that name). A '-' placeholder is kept correctly. Matters only if real INDEX rows can have an empty record column.
+- Fail-open: index_row_retired matches the substring RETRACT/RETIRED anywhere in columns 10-11 (status + src free text), so a live row whose src text merely mentions "retired" no longer blocks.
+- An entry whose database was later exported under another record id stays until the blocker retires (scan skips it; harmless, the lane enqueues anyway).
+- A stale entry cannot block a spool enqueue (pick skip is scan/stage1 only).
+
+## Mutants: 22 valid on the new head, 20 killed, 2 survived
+Killed: check removed; db ignored; pick skip off; block never stored; spool refused; first export refused; same db refused; counted not exempt; save_ledger removed; pick skip also spool; stage1 not covered; retired rows block; retired never recognised; no prune call; prune ignores own record; prune ignores blocker retired; marker probe not called; command drops --die; blocker not named in text; save after marker.
+Survived: (n7) marker exception handler narrowed (outer per-unit try still catches it: behaviour-equivalent); (n12) blocker taken as the last row instead of the first (which row is named is untested). One no-op mutant discarded.
+All 14 mutants of the first review are now killed or equivalent.
+
+## Non-blocking follow-ups
+1. Prune: treat an empty blocker record as keep (key the entry on the row's db sha), or show INDEX rows never have an empty record column.
+2. index_row_retired: match the status column exactly, not substrings of free text.
+3. Test which row is named when several rows block (n12).
+4. Make the marker probe best-effort with a shorter timeout.
+
+---
+# Original review (head 260a33b8), kept for the record
+
 
 PR #311 "auto_export: the host scan does not export a second database of an already exported unit name (R83 4)"
 Head reviewed: 260a33b8b83c11c2812e9d5a73417969afb4ecdf (tools/autopilot/auto_export.py +25, test_auto_export_counted_name.py +65)
