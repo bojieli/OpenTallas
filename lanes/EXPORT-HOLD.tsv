@@ -17,8 +17,4 @@ signed-db:ce672dce7213	COORD 12-12 sta_cland_w515_s_s10: same
 ad69a80bd93cd0ecedcef6425e75e653c70cc290155fd4271fe41a5e638a7be7	KV-PV-STRAP 12-18 (COORD): kv3_pv_v3ne 96 nm re-trim t96 record (odb 457c7ced), collected by the drain scan before its gate; hold until gate + count-audit dry run pass
 51517348e46ea0162c9a956fabdf36591124017922b7170de502f71c57186bc9	KV-PV-STRAP 12-18 (COORD): kv3_pv_v4e 96 nm re-trim t96 record (odb 1eb7d79a), not gated/dry-run yet
 c3a8830cf9cf761a84bcac5c67dc6b041e85218a87758710ad4615164a24809f	KV-PV-STRAP 12-18 (COORD): kv3_pv_v5ne 96 nm re-trim t96 record (odb 40ef8080), not gated/dry-run yet
-0b21fa9984692851ac4e184f4fe85d6e61f82c7386669fb71e1b4e8014385cf1	KV-PV-STRAP 12-18 (COORD): kv3_pv_v6e 96 nm re-trim t96 record (odb 846df5ca), not gated/dry-run yet
 d70b3bc76cf9a6dddb81503912b683c7333b0d62688de23e6e03f1cb01e25941	KV-PV-STRAP 12-18 (COORD): kv3_pv_v7e 96 nm re-trim t96 record (odb 362766d5), not gated/dry-run yet
-f8ad8974796af42eb2963f79271dcb51a056e44fa25b7b71a6e5d013de683ee4	KV-PV-STRAP 12-18 (COORD): kv3_pv_v8 96 nm re-trim t96 record (odb 3f96c1f9), not gated/dry-run yet
-eb4fd5616225028331fdc0102d85ba1a11590fc204d61ef26f7c2c1b5e8ee2d7	KV-PV-STRAP 12-18 (COORD): kv3_pv 96 nm re-trim t96 record (odb ae1455c4), not gated/dry-run yet
-75727b3ec2e4b807e5f9f855e16221aacd676d74c1502110a0f99852719514ec	KV-PV-STRAP 12-18 (COORD): kv3_pv_v12 96 nm re-trim t96 record (odb b9f53431), not gated/dry-run yet
