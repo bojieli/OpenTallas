@@ -447,3 +447,43 @@ def test_the_obstruction_probe_never_raises_and_reads_the_mounted_database(tmp_p
         Path(log).write_text("OT_OBSTRUCTIONS 1\nOT_PROBE_DONE\n")
         return 0
     assert RB.obstruction_count(p, "img", docker="docker", runner=run, mem=8) == 1 and seen == [RB.PROBE_TCL]
+
+
+# ---- follow-up: where the probe runs and what it says --------------------------------------------------------------------
+def test_the_probe_scratch_directory_is_removed(tmp_path):
+    p = odb(tmp_path / "x.odb")
+    dirs = []
+
+    def run(cmd, log):
+        dirs.append(Path(next(a.split("source=")[1].split(",")[0] for a in cmd if "target=/w" in a)))
+        Path(log).write_text("OT_OBSTRUCTIONS 2\nOT_PROBE_DONE\n")
+        return 0
+    assert RB.obstruction_count(p, "img", docker="docker", runner=run, mem=8) == 2
+    assert dirs and not dirs[0].exists()
+
+
+def test_a_probe_that_gives_no_count_says_so(tmp_path, capsys):
+    p = odb(tmp_path / "x.odb")
+    assert RB.obstruction_count(p, "IMG1", docker="docker", runner=probe_runner("", 1), mem=8) is None
+    out = capsys.readouterr().out
+    assert "ROUTE_BIND obstruction probe" in out and "NOT believed" in out and "IMG1" in out and "x.odb" in out
+    assert RB.obstruction_count(p, "img", docker="docker", runner=probe_runner("OT_OBSTRUCTIONS 1\nOT_PROBE_DONE\n"), mem=8) == 1
+    assert capsys.readouterr().out == ""
+
+
+def test_the_hold_eco_receipt_counts_the_refilled_file():
+    src = (HERE / "hold_eco_internal_run.py").read_text()
+    refill = src.index("4b. FILL-REFILL")
+    again = src.rindex('obs_out = obstructions(out / "ins" / "route", "hei_routed.odb")')
+    assert refill < src.index('"EMPTY_SITES_AFTER"') < again < src.index("# 5. final sign-off")
+    assert "after the refill" in src[again:again + 600]
+
+
+def test_eco2_iterate_hands_the_kit_image_and_host_docker_to_the_receipt():
+    assert 'it["route_record"] = refresh_route_record(d, eimg, EL.docker())' in (HERE / "eco2" / "eco2.py").read_text()
+
+
+def test_the_hold_eco_recount_runs_only_when_the_refill_ran():
+    src = (HERE / "hold_eco_internal_run.py").read_text()
+    i = src.rindex('obs_out = obstructions(out / "ins" / "route", "hei_routed.odb")')
+    assert src[:i].rstrip().splitlines()[-1].strip().startswith("if n_removed:")

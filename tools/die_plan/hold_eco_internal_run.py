@@ -878,6 +878,13 @@ def main(argv=None):
         if fv:
             res["limits"]["violations"] = fv
             return finish(4, "REFUSED: " + "; ".join(fv))
+    if n_removed:                         # the receipted file is the REFILLED one: count the obstructions of exactly those bytes
+        obs_out = obstructions(out / "ins" / "route", "hei_routed.odb")
+        res["limits"]["obstructions_out"] = obs_out
+        if obs_out is None or obs_out != obs_in:
+            msg = "pg_obstructions_left after the refill: input %s output %s" % (obs_in, obs_out)
+            res["limits"]["violations"] = [msg]
+            return finish(4, "REFUSED by limits: " + msg)
     # 5. final sign-off on the re-routed DB
     sr = out / "so_run"
     b2 = sr / "results" / base.parent.parent.name / base.parent.name / "base"
