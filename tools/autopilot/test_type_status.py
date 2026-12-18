@@ -133,6 +133,26 @@ def test_signed_exclusions_reads_the_file(tmp_path):
     assert TS.signed_exclusions(str(tmp_path / "none")) == {}
 
 
-def test_load_universe_applies_the_exclusions():
-    import inspect
-    assert "apply_signed_exclude(rows, signed_exclusions(coord))" in inspect.getsource(TS.load_universe)
+def test_load_universe_applies_the_exclusions(tmp_path, monkeypatch):
+    """#155 review: run load_universe on real files.  A source-string check let a mutant survive (the call moved after `return`)."""
+    import json
+    import os
+    state = tmp_path / "state"
+    state.mkdir()
+    cache = {"plans": {"p": {"die": "qwen_compute", "plan_types": {"u_signed": None, "u_excl": None, "u_open": None}, "signed_types": {"u_signed": [], "u_excl": []},
+                             "designs": {}, "signed_designs": {}}}, "signed_records": [], "retired_records": []}
+    (state / "release_tree_plan_cache.json").write_text(json.dumps(cache))
+    (state / "agidock_archive_index.json").write_text(json.dumps({"agidock_index_tsv": "die\telement\tkind\n"}))
+    coord = tmp_path / "coord"
+    (coord / "lanes").mkdir(parents=True)
+    (coord / "lanes" / "SIGNED-EXCLUDE.tsv").write_text("# why\nQC\tu_excl\tDIE-QC 12-08: does not fit\nKV\tu_signed\tother die\n")
+    monkeypatch.setenv("COUNT_LEDGER", str(tmp_path / "no-ledger.json"))
+    rows, _ = TS.load_universe(os.path.dirname(os.path.abspath(TS.__file__)), str(coord), str(state))
+    got = {r["type"]: (r["signed"], r["any"], r.get("excluded")) for r in rows}
+    assert got["u_signed"][0] is True and got["u_open"][0] is False and "excluded" not in {k for r in rows for k in r if r["type"] == "u_signed"}
+    assert got["u_excl"] == (False, "yes", "DIE-QC 12-08: does not fit")            # the exclusion ran inside load_universe
+
+
+def test_apply_signed_exclude_leaves_unsigned_rows_alone():
+    rows = [dict(die="qwen_compute", type="u", signed=False, any="no")]
+    assert TS.apply_signed_exclude(rows, {("QC", "u"): "why"}) == 0 and rows[0] == dict(die="qwen_compute", type="u", signed=False, any="no")
