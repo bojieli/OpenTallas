@@ -747,3 +747,16 @@ The freeze case's 10 real markers are all two-net or short/non-net EOL candidate
 - The sidecar holds `sl_W2_stm: {relay, src sl_W2_fw, stages 5}`.
 - **Fix in progress:** a full private tree fork of the sealed r002t_1205 snapshot (ot-tree-fork, nlink-1 real copy, 62 GB on epyc14: tree_rx1_full). Then the 1-key edit goes into ITS sidecar, then `ot-build ... --tree tree_rx1_full --plan plan_rx1`.
 - The plan PR will carry the plan-type keys AND the sidecar key. The no-op plan_of_record copy stays in the overlay for the record, marked as not read.
+
+## 2026-12-18T17:15Z SIGN-QC-HEAD-R2 [-> COORD] w457/w517 waiver rows LIVE; receipts; final sign-off running (changes only)
+
+- **Waiver rows written to the LIVE ledger** with the guarded writer, under COORD 12-18: commit **420729dbee81**, backup lanes/SDC-PROVENANCE-WAIVER.tsv.bak-sqh2-1218091158. The body of `diff .bak live` is byte for byte equal to the dry diff (checked with cmp). Header unchanged, append only.
+- **Netlist digest / antenna: not appended, because I do not have them.**
+  - The route-bind runs (OT_ROUTE_BIND_ITER0=1, new + control) give ROUTE digests. These differ new vs control as expected: w457 c7326ed48816 vs 53bf10ffd63f; w517 463438147af7 vs 05790f431532.
+  - Antenna is NOT RUN in this sign-off profile, and a netlist digest is not in the record.
+  - So the rows went in exactly as glanced.
+- **Route-bind result:** router iteration 0 found 13 / 12 markers, ALL exempt (VDD/VSS/clock nets), open nets 0, REPORT ONLY. So the DRC verdict needs the router receipt.
+- **Router receipts** (route_binding.json, schema v1, as OPS-LANE w2104 new_base): written beside each repaired db in epyc14 SIGN-QC-HEAD-R2/sta_pa1/<unit>/base.
+  - Contents: the repair ECO router's own empty report (pa1/eco_out/hdb_drc.rpt, 0 violations) and log (pa1/eco.log), copied byte for byte.
+  - Bound to exactly these db bytes: the script asserts eco_out/5_2_route.odb has the same sha256 as the base db, and the drc_truth result.json sha is cited.
+- **Final sign-off** (same paired-kit SDC, receipt + live waiver row) is running on both. Export follows when SIGNED.
