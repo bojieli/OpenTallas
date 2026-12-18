@@ -670,9 +670,19 @@ def strict_drc_text(rows):
     split = lambda xs: ", ".join("%s %d" % (d, sum(r["die"] == d for r in xs)) for d in sorted(ACTIVE) if sum(r["die"] == d for r in xs))
     rest = [r for r in sg if r not in bad]
     return ("STRICT-DRC SIGNED TOTAL (labelled alternative, headline unchanged; signed units with a fresh drc_truth real > 0 withheld): %d (%s); withheld %d: %s (EXTRACTED)\n"
+            ) % (len(rest), split(rest), len(bad), ", ".join("%s %s" % (r["die"], r["unit"]) for r in bad) or "none") + unknown_after_drop_line(rows) + (
             "COUNTER-SOURCE-FAILED SPLIT: %d signed units withheld in the alternative above (%s); signed left %d (%s)\n") % (
-        len(rest), split(rest), len(bad), ", ".join("%s %s" % (r["die"], r["unit"]) for r in bad) or "none",
         len(un), split(un) or "none", len(sg) - len(un), split([r for r in sg if r not in un])) + three_number_table(rows)
+
+
+def unknown_after_drop_line(rows):
+    """review of #308: the strict-DRC alternative is more optimistic by the signed units never re-measured on the counted database; say how many, beside it"""
+    sg = [r for r in rows if r["stage1"] == "yes" and r["signed"] == "yes" and r["die"] in ACTIVE]
+    bad = drc_fail_signed(rows)
+    unknown = [r for r in sg if drc_state(r) == "unknown" and r not in bad]
+    dropped = [r for r in unknown if (r.get("die_obligation") or "").startswith("DRC FAIL MARK DROPPED")]
+    return ("STRICT-DRC UNKNOWN AFTER DROP: %d signed units kept in the strict-DRC total are DRC unknown (no judged sweep on the counted database); %d of these had a stale "
+            "DRC FAIL mark dropped (die_obligation 'DRC FAIL MARK DROPPED'): the strict total is more optimistic only about those %d\n" % (len(unknown), len(dropped), len(dropped)))
 
 
 def gate_unverifiable(rows):
