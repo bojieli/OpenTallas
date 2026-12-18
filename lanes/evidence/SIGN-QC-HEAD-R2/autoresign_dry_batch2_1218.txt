@@ -1,0 +1,34 @@
+--- AUTO-RESIGN-HOLD.tsv
++++ AUTO-RESIGN-HOLD.tsv (after)
+@@ -7,30 +6,0 @@
+-qwen_compute	sle_fw_v3	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	sle_hc0__cl929603c0__cl38badc56	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	sle_hc1__cl22c1ff36	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	sle_hc1__cl7d360508	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	sle_hc2__cl9c4c4509__cl3edce1b8	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	sle_hc2__cl9c4c4509__clf60c5152	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	sle_hc2__clcc5e3e61	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	sle_sc_v1__cl115da35f	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	sle_sc_v1__cl7479a5ec	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	sle_sc_v2	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	sle_sc_v3	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	sle_st_a_v1__cl67389ecd	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	sle_st_a_v1__cl989804f6__cl18eece69	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	sle_st_a_v1__cl989804f6__cled3c1d7b	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	sle_st_a_v2	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	sle_stm_v1__cl27746664	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	sle_stm_v1__clbe630b9c	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	sle_stm_v2__cl55be2264	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	sle_stm_v2__cl7b3062fa	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	sle_stm_v3	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	sle_su_l1__cl5ea486db	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	sle_su_l1__clc6d66f5b	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	slw_fe_v1__cl95cd1d0c	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	slw_fe_v1__clfe325744__cldb4efe33	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	slw_fe_v2__cle312294d	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	slw_fe_v2__clf110fab2	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	slw_fw_v1__cl51d45468	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	slw_fw_v1__clf51c11d8__cl592e3d37	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	slw_fw_v1__clf51c11d8__clc7ddab13	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+-qwen_compute	slw_hc0__cl1bc59e1c	CODEX QC4 private base02909+overlayee1/tree661bf2: hold auto-re-sign until integration/current-tag/source qualification; do not block physical progress
+DRY RUN: nothing written; would remove 30 line(s)
