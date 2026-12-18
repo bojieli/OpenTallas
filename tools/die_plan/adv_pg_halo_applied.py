@@ -17,6 +17,8 @@ core_pg_connect true/unset on the type.
 import math
 import os
 
+import pg_halo_default as PHD
+
 CHECK = "ADV-PG-HALO-APPLIED"
 MIN_HALO_UM = float(os.environ.get("OT_ADV_PG_HALO_MIN_UM", "0.3"))
 MAX_HALO_UM = float(os.environ.get("OT_ADV_PG_HALO_MAX_UM", "8.64"))
@@ -47,7 +49,7 @@ def findings(raw, plan_path=None, tree=None, **_kw):
     haloed = {}                                   # module -> a (type, inst) with halo > 0
     for tn, t, hc in _cores(raw):
         try:
-            if _num(hc.get("pg_halo_um")) > 0:
+            if _num(hc.get("pg_halo_um")) > 0 or PHD.defaulted(hc):
                 haloed.setdefault(hc.get("module"), (tn, hc.get("inst")))
         except ValueError:
             pass
@@ -55,7 +57,7 @@ def findings(raw, plan_path=None, tree=None, **_kw):
     for tn, t, hc in _cores(raw):
         inst, mod = hc.get("inst", "?"), hc.get("module", "?")
         try:
-            h = _num(hc.get("pg_halo_um"))
+            h = PHD.effective_halo_um(hc) if PHD.defaulted(hc) else _num(hc.get("pg_halo_um"))
         except ValueError:
             by.setdefault(("HALO-BAD", tn), []).append(f"{inst} pg_halo_um={hc.get('pg_halo_um')!r}")
             continue

@@ -43,6 +43,8 @@ import re
 import sys
 from pathlib import Path
 
+import pg_halo_default as PHD
+
 CELL = (1.404, 0.27)          # async-reset DFF footprint (bit_site_cell_um default)
 SITE_W, ROW_H = 0.054, 0.27
 BIN_UM = 10.0
@@ -580,7 +582,7 @@ def _pg_edge_pin(raw, plan_path, tree=None, **_kw):
         pdir.append(Path(d))
     for tn, t in _types(raw):
         for hc in t.get("hard_cores") or []:
-            if not isinstance(hc, dict) or float(hc.get("pg_halo_um") or 0.0) > 0:
+            if not isinstance(hc, dict) or PHD.effective_halo_um(hc) > 0:
                 continue
             try:
                 n, hits = pg_edge_pins(hc, pdir)
