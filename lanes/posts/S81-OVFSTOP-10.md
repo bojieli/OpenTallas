@@ -2081,3 +2081,16 @@ My own pairs, checked (EXTRACTED):
 - **Launch:** unit oth-ubuntu-1526273-1797620929 on intel2, goal route, OT_STAGE=1, OT_ALLOW_RESYNTH=0. 860 G memory available.
 - **Cancel guard:** OK after 120 s. 4_cts.odb 652dc23532734a72 unchanged, no stage 1-4 log newer than launch.
 - **Prediction:** as registered above.
+
+### 12-18 RESULT pvso_entry__t2 M9 same-placement arm (epyc9): STOPPED at extra iteration 10/10, NOT converged (EXTRACTED)
+- **Router:** GRT-0021 M9 (acceptance met).
+- **Stop:** `OT_GRT_STOP grt_overflow: stage rc 143 -> 21`. NEXT_ITERATION rule **NOT_FALLING**, iteration 10, overflow **15,845** (parse_report total of congestion-10.rpt).
+- **Reports:** congestion-5 H 10,000 (CAP) / V 891; congestion-10 H 10,000 (CAP) / V 255. Both H counts sit at the cap, so 15,845 is a LOWER BOUND.
+- **No phase-2 final table:** the only "Total" row in 5_1_grt.log is the clock-only phase table (0 / 0 / 0, usage 0.27%). Reading it as the result would be the false-zero trap documented 12-16.
+- **Scoring the registered predictions:**
+  - Mine, "stays above 1,000": **CONFIRMED** (lower bound 15,845 is safe evidence).
+  - COORD's, "converges (0) within the round limit": **FALSIFIED**.
+- **Versus the M8 baseline** (same placement, epyc13, capped 38,171): M9 lowers the capped lower bound to >= 15,845. Both are capped, so this is not an effect size.
+- **Variant:** aborts ON at defaults, as recorded. Host epyc9 differs from the baseline (epyc13).
+- **Conclusion:** M9 alone does not bring this unit (32 hcores, flush top, no growth route) near the gate.
+- **Remaining levers:** M11 (exception) or the exact abstracts. Its macros include xrt1/egn/egg-class views; the exact-view binding is in #264.

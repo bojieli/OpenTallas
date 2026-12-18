@@ -84080,3 +84080,15 @@ Non-blocking follow-ups
   - To clear it, plan d933236c (receipt-bound, and also the plan of the counted M9 arm and the epyc14 retry) would need a new copy carrying `layer_budget.stack_exception = {"max":"M11","reason":"OWNER 12-18; M9 GRT 1270 (kv3_hub_C_1216182640 5_1_grt.log:1473)"}`, a new receipt, and a rebind. Macro placement would be unchanged.
   - **Decision for COORD:** (a) I make that plan copy (new sha; d933236c untouched) and relaunch the M11 arm on it; or (b) hold the M11 arm until the epyc14 15-iteration M9 retry reports. Until you answer I do neither.
 - 2026-12-18 14:38 PST DIED [S81-OVFSTOP-10] ot-run oth-ubuntu-359402-1797602597 on tolerant-swine: rc=21 after 30903 s, ended 14:38:16, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/S81-OVFSTOP-10/pvso_t2_m9_epyc9.otrun.log, cmd: --mem 64 --threads 12 --hosts epyc9 --strict-host --priority die --no-spill --dir /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/pvso_t2_m9  | class=CANCEL cause=OT-RUN-EVIDENCE ./svc_hi_dsdv_svc_pvso_entry__t2/run_grt.log: make: *** [Makefile:603: do-grt] Terminated | evidence=./svc_hi_dsdv_svc_pvso_entry__t2/run_grt.log: OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=svc_hi_dsdv_svc_pvso_entry__t2 rule=NOT_FALLING overflow=15845 hot=(215,645)-(258,688)um share=7% cong_class=LOCAL-DENSITY fix=spread-rows; overflow 15845 at iteration 10 against 18811 at iteration
+### 12-18 RESULT pvso_entry__t2 M9 same-placement arm (epyc9): STOPPED at extra iteration 10/10, NOT converged (EXTRACTED)
+- **Router:** GRT-0021 M9 (acceptance met).
+- **Stop:** `OT_GRT_STOP grt_overflow: stage rc 143 -> 21`. NEXT_ITERATION rule **NOT_FALLING**, iteration 10, overflow **15,845** (parse_report total of congestion-10.rpt).
+- **Reports:** congestion-5 H 10,000 (CAP) / V 891; congestion-10 H 10,000 (CAP) / V 255. Both H counts sit at the cap, so 15,845 is a LOWER BOUND.
+- **No phase-2 final table:** the only "Total" row in 5_1_grt.log is the clock-only phase table (0 / 0 / 0, usage 0.27%). Reading it as the result would be the false-zero trap documented 12-16.
+- **Scoring the registered predictions:**
+  - Mine, "stays above 1,000": **CONFIRMED** (lower bound 15,845 is safe evidence).
+  - COORD's, "converges (0) within the round limit": **FALSIFIED**.
+- **Versus the M8 baseline** (same placement, epyc13, capped 38,171): M9 lowers the capped lower bound to >= 15,845. Both are capped, so this is not an effect size.
+- **Variant:** aborts ON at defaults, as recorded. Host epyc9 differs from the baseline (epyc13).
+- **Conclusion:** M9 alone does not bring this unit (32 hcores, flush top, no growth route) near the gate.
+- **Remaining levers:** M11 (exception) or the exact abstracts. Its macros include xrt1/egn/egg-class views; the exact-view binding is in #264.
