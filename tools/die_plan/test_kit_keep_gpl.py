@@ -83,22 +83,32 @@ def test_gpl_plain_optin_keeps_explicit_refusal(monkeypatch):
             gen_phys.write_type_kit(_P(), "src", d, [], gpl_plain=True)
 
 
-def test_gpl_plain_optin_is_inert_on_ft_type(monkeypatch):
-    """a type WITH ft_slots: the key changes nothing; output equals the key-absent output (plain only via --gpl-plain)"""
+def test_gpl_plain_optin_effective_on_ft_type(monkeypatch):
+    """a type WITH ft_slots: the key requests the same plain GPL (two lines + marker); key absent stays plain-free"""
     monkeypatch.delenv("OT_GPL_PLAIN_OPTIN", raising=False)
     base = _kit_cfg("mid")
+    assert "GPL_ROUTABILITY_DRIVEN" not in base and MARK not in base
     monkeypatch.setenv("OT_GPL_PLAIN_OPTIN", "1")
-    assert _kit_cfg("mid") == base and "GPL_ROUTABILITY_DRIVEN" not in base
-    assert _kit_cfg("mid", gpl_plain=True) == _kit_cfg("mid", gpl_plain=True)
+    cfg = _kit_cfg("mid")
+    assert "export GPL_ROUTABILITY_DRIVEN = 0" in cfg and "export GPL_TIMING_DRIVEN = 0" in cfg and cfg.count(MARK) == 1
+    assert cfg != base
 
 
-MARK = "# OT_GPL_PLAIN_OPTIN=1 effective: plain GPL on a type without ft_slots (opt-in, not the default)"
+def test_gpl_plain_optin_off_is_byte_identical_ft_type(monkeypatch):
+    monkeypatch.delenv("OT_GPL_PLAIN_OPTIN", raising=False)
+    base = _kit_cfg("mid")
+    for off in ("", "0", "off", "no"):
+        monkeypatch.setenv("OT_GPL_PLAIN_OPTIN", off)
+        assert _kit_cfg("mid") == base, off
+
+
+MARK = "# OT_GPL_PLAIN_OPTIN=1 effective: plain GPL (opt-in, not the default)"
 
 
 def test_gpl_plain_optin_marker_only_when_effective(monkeypatch):
-    """the counted record: the marker is in config.mk exactly when the opt-in took effect (not off, not on a ft_slots type, not --gpl-plain)"""
+    """the counted record: the marker is in config.mk exactly when the opt-in took effect (not off, not explicit --gpl-plain), for types with and without ft_slots"""
     monkeypatch.delenv("OT_GPL_PLAIN_OPTIN", raising=False)
     assert MARK not in _kit_cfg("src")
     monkeypatch.setenv("OT_GPL_PLAIN_OPTIN", "1")
     assert _kit_cfg("src").count(MARK) == 1
-    assert MARK not in _kit_cfg("mid") and MARK not in _kit_cfg("mid", gpl_plain=True)
+    assert _kit_cfg("mid").count(MARK) == 1 and MARK not in _kit_cfg("mid", gpl_plain=True)

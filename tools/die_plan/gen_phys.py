@@ -7342,11 +7342,13 @@ def core_pg_grids(P, tn, macros, root=None, exclude=()):
         return []
     import cores as C
     groups, skipped, published = {}, [], []
+    why = {}                       # placed inst -> reason it is in no macro grid (PG-EDGE-HALO-2 receipt)
     halo = core_pg_halos(P, tn)
     strict = _core_pg_strict(P, tn)
     for m in macros:
         inst, lef = m[0], m[2]
         if inst in exclude:
+            why[inst] = "PHY-domain macro: landed in the PHY region grid with -halo 0"
             continue
         try:
             path = C.resolve(lef, root)
@@ -7355,17 +7357,22 @@ def core_pg_grids(P, tn, macros, root=None, exclude=()):
             if strict:
                 raise
             skipped.append((inst, str(ex)))
+            why[inst] = f"skipped, no landable PG geometry: {str(ex)[:100]}"
             continue
         if mode[0] == "publish":
             published.append(inst)
+            why[inst] = "M7 publish path (PG-CORECONN-3): no macro grid"
             continue
         lo, hi = mode[1:]
         if not strict and hi in macro_obs_layers(path):
             pdn, ll = core_pg_tile_pdn(P.types[tn])
             if core_pg_unreached(pdn, [m], ll, root)[0]:
                 skipped.append((inst, f"{path}: {lo} PG pins buried under OBS on {hi}; no landing for core_pg_connect"))
+                why[inst] = f"skipped, {lo} PG pins buried under OBS on {hi}"
                 continue
         groups.setdefault(mode[1:] + (halo.get(inst, 0.0),), []).append(inst)
+    for ln in _halo_default_census(P, tn, {i for g in groups.values() for i in g}, why):
+        print(ln, file=sys.stderr)
     t = [f"# PG-CORECONN-2 (default-on): macro {i} skipped, view has no landable PG geometry: {e[:200]}"
          for i, e in skipped]
     t += [f"# PG-CORECONN-3: macro {i} M7 PG straps published as tile VDD/VSS pins (pg_publish.tcl); die M8 lands them"
@@ -7390,13 +7397,50 @@ def _fmt_um(v):
 # edge (st_a regions, cland S cores) otherwise land ~2/15 of those pins under the 4.32-um tile M5 VDD/VSS stripes, whose
 # ends sit 0.1 um off the edge under an M6 strap: the pins have no escape and DRT leaves Short/Spacing (st_a: 72 DRC,
 # all M5).  The M6 straps over the core (its M5 PG pins -> M6 connect) are unchanged.  Unset/0 = kit bytes unchanged.
+# PG-EDGE-HALO-2 12-18 (KV-PV-REBUILD): the halo above was opt-in per kit (type overlay via kit_wave --overlay), and the KV kits
+# were generated without it.  Measured on routed kv3_pv_v4 (and v6, v6n, v7, v3e): 4-24 M5 VSS/signal Shorts of 20-24 x 35-40 nm at
+# the cland _ns top face; the VSS shape is the tile M5 strap (0.12 um, pitch 4.32) that pdngen -halo 0 starts 96 nm above the macro
+# (strap [1712.724, 66.684, ..] over macro top 66.588), touching the signal wire to the face pin.  Pilot kv3_pv_v5 with halo 1.296:
+# strap shorts 13 -> 0, router DRC 57 -> 3.  So a kv_cland_w<W>_ns_* hard core whose row has no (or null) pg_halo_um gets KV_CLAND_NS_HALO_UM;
+# any explicit value (an overlay's, or 0 = opt out) wins.  Other cores and modules are unchanged.
+import pg_halo_default as _PHD  # noqa: E402  (PG-EDGE-HALO-2: one class + value, shared with kv_cland_pghalo_overlay)
+KV_CLAND_NS_MODULE = _PHD.NS_MODULE
+KV_CLAND_NS_HALO_UM = _PHD.HALO_UM
+_halo_defaulted = _PHD.defaulted
+
+
 def core_pg_halos(P, tn):
-    """{placed macro inst (physical_inst or inst): pg_halo_um} of the type's hard_cores with pg_halo_um > 0."""
+    """{placed macro inst (physical_inst or inst): pg_halo_um} of the type's hard_cores with a halo > 0, the PG-EDGE-HALO-2
+    default (kv_cland _ns cores with no / null pg_halo_um) included."""
     out = {}
     for c in P.types[tn].get("hard_cores", []):
-        h = float(c.get("pg_halo_um") or 0.0)
+        h = _PHD.effective_halo_um(c)
         if h > 0:
             out[c.get("physical_inst") or c["inst"]] = h
+    return out
+
+
+def core_pg_halo_defaults(P, tn):
+    """[placed inst] whose halo comes from the PG-EDGE-HALO-2 default"""
+    return [c.get("physical_inst") or c["inst"] for c in P.types[tn].get("hard_cores", []) if _halo_defaulted(c)]
+
+
+def _halo_default_census(P, tn, landed, reasons):
+    """PG-EDGE-HALO-2 receipt lines (stderr; pdn.tcl stays byte-identical to the overlay kit).  Denominator = every core that
+    takes the default plus every contents[] row placing an _ns master (which no pg_halo_um reaches); each one that did not land in
+    a halo grid is named with its reason."""
+    dset = core_pg_halo_defaults(P, tn)
+    rows = [(c.get("inst"), "contents[] row places an _ns master: pg_halo_um is a hard_cores[] key, the default does not reach it")
+            for c in P.types[tn].get("contents", []) or []
+            if isinstance(c, dict) and c.get("lef")
+            and any(KV_CLAND_NS_MODULE.match(str(c.get(k) or "")) for k in ("physical_master", "module"))]
+    if not dset and not rows:
+        return []
+    miss = [(i, reasons.get(i, "not among the type's placed macros")) for i in dset if i not in landed] + rows
+    n = len(dset) + len(rows)
+    out = [f"PG-EDGE-HALO-2 type {tn}: pg_halo_um defaulted to {KV_CLAND_NS_HALO_UM:g} um: {n - len(miss)} of {n} kv_cland _ns "
+           "core(s) landed in a halo grid; set pg_halo_um explicitly (0 = off) to override"]
+    out += [f"PG-EDGE-HALO-2 type {tn}: NOT LANDED {i}: {why}" for i, why in miss]
     return out
 
 
@@ -9338,7 +9382,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     if gpl_plain and not t.get("ft_slots"):
         raise ValueError(f"type {tn}: --gpl-plain is for pure-FT corridor kits; the type has no ft_slots")
     plain_optin = False
-    if not gpl_plain and not t.get("ft_slots") and gpl_plain_optin_on():     # OT_GPL_PLAIN_OPTIN: explicit opt-in, non-FT type only
+    if not gpl_plain and gpl_plain_optin_on():     # OT_GPL_PLAIN_OPTIN: explicit opt-in, any type (with or without ft_slots)
         gpl_plain = plain_optin = True
     import core_clock_groups as CG
     grouped = CG.network_manifest(P, tn)  # reject incomplete endpoint/network data before writing a kit
@@ -9656,6 +9700,10 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         cg = core_pg_grids(P, tn, macros, root)
         if cg:
             pdn += "\n".join(cg) + "\n"
+    if not core_pg_on(P, tn):      # PG-EDGE-HALO-2 receipt: core_pg_grids is not called, so the inert default is reported here
+        for ln in _halo_default_census(P, tn, set(), {i: "core_pg_connect is false: no macro grid, the halo is inert"
+                                                      for i in core_pg_halo_defaults(P, tn)}):
+            print(ln, file=sys.stderr)
     pg_pub = core_pg_published(P, tn, macros, root, exclude={i for d in phy_doms for i in d[4]})
     if pg_die_phase_on():
         pdn = pdn_die_phase(pdn, kit_core_area(t))
@@ -9973,7 +10021,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
            # KV-KITS-5 10-27 (opt-in gen.py phys --gpl-plain TYPES): pure-FT corridor kits (stations FIRM at their
            # plan sites, ~3k um2 movable vs 200k fixed) place on plain wirelength; routability-driven GPL inflated
            # +1495% and diverged on kv3_hub_Ei (GPL-0305 after 2h25m), plain GPL converged in 438 s
-           *(["# OT_GPL_PLAIN_OPTIN=1 effective: plain GPL on a type without ft_slots (opt-in, not the default)"] if plain_optin else []),
+           *(["# OT_GPL_PLAIN_OPTIN=1 effective: plain GPL (opt-in, not the default)"] if plain_optin else []),
            *(["export GPL_ROUTABILITY_DRIVEN = 0", "export GPL_TIMING_DRIVEN = 0"] if gpl_plain else []),
            *(["export SKIP_INCREMENTAL_REPAIR = 1   # proof kit: seam / abutment proof, partition IO budgets not "
               "closed (the post-GRT repair loop otherwise runs for hours on the IO paths)"] if proof else []),
@@ -11532,13 +11580,13 @@ def gpl_sparse_overflow(die=None, tn=None, env=None):
 SVC_LO_RECIPE_FLAG = "OT_GPL_SVC_LO_RECIPE"
 
 
-# OT_GPL_PLAIN_OPTIN: explicit opt-in that lets a type WITHOUT ft_slots take plain global placement (as --gpl-plain does for pure-FT
-# corridor kits).  Off by default: plain GPL drops timing-driven repair-buffer keeping, so the --gpl-plain refusal stays for ordinary kits.
+# OT_GPL_PLAIN_OPTIN: explicit opt-in that lets ANY type (with or without ft_slots) take plain global placement (as --gpl-plain does for pure-FT
+# corridor kits).  Off by default: plain GPL drops timing-driven repair-buffer keeping, so the explicit --gpl-plain refusal stays for non-FT kits.
 GPL_PLAIN_OPTIN_FLAG = "OT_GPL_PLAIN_OPTIN"
 
 
 def gpl_plain_optin_on(env=None):
-    """True when the gen env opts a non-FT type into plain GPL (OT_GPL_PLAIN_OPTIN=1)."""
+    """True when the gen env opts a type (any) into plain GPL (OT_GPL_PLAIN_OPTIN=1)."""
     env = os.environ if env is None else env
     return str(env.get(GPL_PLAIN_OPTIN_FLAG, "")).strip().lower() in ("1", "true", "on", "yes")
 

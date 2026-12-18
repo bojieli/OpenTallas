@@ -31,6 +31,7 @@
 
 Exit codes of the hub form: 0 goal reached, 1 failed (message), 2 usage, 3 --dry found work."""
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -41,7 +42,21 @@ import sys
 import time
 from pathlib import Path
 
+R8_PIN_MARK = "pin_r8_v2.py"          # land_r8_derive.py / pin_r8_v2.py PIN_MARK, kept as a literal (the tool tree is a pinned rt copy)
+
 HERE = Path(__file__).resolve().parent
+
+
+R8_SLICES = ["W5", "W4", "W3", "W2", "W1", "W0", "E0", "E1", "E2", "E3", "E4", "E5"]    # pin_r8_v2.apply_pin's slices
+
+
+def r8_members_sha(members):
+    """sha256 of the CANONICAL member list (sorted, normalised JSON): the same table as .json / .json.gz / re-serialised hashes alike;
+    the twin of pin_r8_v2.members_sha"""
+    return hashlib.sha256(json.dumps(sorted(members, key=lambda m: json.dumps(m, sort_keys=True)), sort_keys=True,
+                                     separators=(",", ":")).encode()).hexdigest()
+
+
 sys.path.insert(0, str(HERE))
 import build_graph as G  # noqa: E402
 
@@ -463,6 +478,103 @@ class BindStage:
         node.extra = dict(files=files)
         return 0
 
+    def _r8_pin_args(self):
+        a = self.a
+        if not a.r8_pin_pre:
+            return []
+        return ["--pin-pre", a.r8_pin_pre] + (["--pin-extra", a.r8_pin_extra] if a.r8_pin_extra is not None else [])
+
+    def _r8_pin_preflight(self, main, bg):
+        """R8-PIN-GUARD 12-18 (review of #293): the pin flags are only valid for a table that declares the deliberate pin, with a readable
+        pre table whose sha and extra agree with what the table note names; a wrong pin must stop here, not be healed into the tables"""
+        a = self.a
+        if not a.r8_pin_pre and a.r8_pin_extra is None:
+            return
+        try:
+            note = str(json.loads(Path(main).read_text()).get("note", ""))
+        except (OSError, ValueError, AttributeError):
+            note = ""
+        if R8_PIN_MARK not in note:
+            raise G.BuildError("--r8-pin-pre/--r8-pin-extra given but the as-built's land_r8 table declares no deliberate pin "
+                               f"(no {R8_PIN_MARK} mark in the note of {main}): refusing to turn a pin on")
+        if not a.r8_pin_pre:
+            raise G.BuildError(f"--r8-pin-extra given without --r8-pin-pre: the land_r8 table {main} is a deliberate pin, pass --r8-pin-pre PATH")
+        pre = Path(a.r8_pin_pre)
+        try:
+            with open(pre, "rb") as f:
+                f.read(1)
+        except OSError as e:
+            raise G.BuildError(f"--r8-pin-pre {pre} is not a readable file ({e.strerror or e})") from None
+        ex = re.findall(rf"{re.escape(R8_PIN_MARK)} extra=(-?\d+)", note)
+        if ex and int(a.r8_pin_extra if a.r8_pin_extra is not None else 0) != int(ex[-1]):
+            raise G.BuildError(f"--r8-pin-extra {a.r8_pin_extra if a.r8_pin_extra is not None else 0} differs from the extra={ex[-1]} the land_r8 table note names")
+        members, carried = self._r8_pre_pads(main, pre)    # raises on a pad mismatch: the electrical fact comes first
+        self._r8_rd_invariant(pre, members, carried, int(a.r8_pin_extra if a.r8_pin_extra is not None else 0))
+        raw_named = [x.lower() for x in re.findall(r"(?<![A-Za-z_])pre_sha256=([0-9a-fA-F]{64})", note)]
+        canon_named = [x.lower() for x in re.findall(r"pre_members_sha256=([0-9a-fA-F]{64})", note)]
+        if raw_named or canon_named:
+            raw = hashlib.sha256(pre.read_bytes()).hexdigest()
+            canon = r8_members_sha(members)
+            if raw in raw_named:
+                log("ot-build:   R8 pin: the pre table matches the note's pre_sha256 (raw file bytes)")
+            elif canon in canon_named:
+                log("ot-build:   R8 pin: the pre table matches the note's pre_members_sha256 (canonical member list)")
+            else:
+                log(f"ot-build:   WARNING R8 pin: the pre table {pre} (raw sha256 {raw}, canonical members sha256 {canon}) matches neither the note's "
+                    f"pre_sha256 {raw_named[-1:] or '-'} nor pre_members_sha256 {canon_named[-1:] or '-'}; every su-lane pad equals the carried table's, "
+                    "so it is taken as the same pre only if the real land_r8_derive.py check below reproduces the carried table")
+                rc, _ = self._tool("land_r8_derive.py", ["check", self.plan, bg, "--table", main] + self._r8_pin_args(), "r8_pre_check.log", ok=(0, 1))
+                if rc == 1:
+                    raise G.BuildError(f"--r8-pin-pre {pre} matches no sha the land_r8 table note names, its su-lane pads equal the table's, but the real "
+                                       "land_r8_derive.py check with it does not reproduce the carried table (STALE: a different pre table, or stale bus_groups): "
+                                       "re-pin explicitly (nothing was refreshed)")
+
+    def _r8_pre_pads(self, main, pre):
+        """the su-lane pads of a pinned table are the pre table's, verbatim (pin_r8_v2.apply_pin): any difference means the pre is not the one the
+        table was pinned with (a wrong pre would be healed into every table by the refresh that follows)"""
+        import gzip
+        key = lambda m: (m["sink"], m["sink_port"], str(m["sink_bits"]), re.sub(r"\$\d+", "", m["source"]))
+        try:
+            opener = gzip.open if str(pre).endswith(".gz") else open
+            with opener(pre, "rt") as f:
+                pm = {key(m): m for m in json.load(f)["members"]}
+            carried = json.loads(Path(main).read_text())["members"]
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            raise G.BuildError(f"--r8-pin-pre {pre} or the land_r8 table {main} cannot be read as an R8 table ({type(e).__name__}: {e})") from None
+        bad = []
+        n = 0
+        for m in carried:
+            if re.search(r"_su_l[01]$", m.get("sink_part", "")):
+                n += 1
+                o = pm.get(key(m))
+                if o is None or o["pad"] != m["pad"]:
+                    bad.append((m["id"] if "id" in m else key(m), m["pad"], None if o is None else o["pad"]))
+        carried_keys = {key(m) for m in carried if re.search(r"_su_l[01]$", m.get("sink_part", ""))}
+        for k, o in pm.items():
+            if re.search(r"_su_l[01]$", o.get("sink_part", "")) and k not in carried_keys:
+                bad.append((o.get("id", k), None, o["pad"]))
+        if bad:
+            first = "; ".join(f"{i}: table pad {a}, pre pad {b}" for i, a, b in bad[:3])
+            raise G.BuildError(f"--r8-pin-pre {pre} is not the pre table this land_r8 table was pinned with: {len(bad)} of {n} su-lane members "
+                               f"differ in pad (first 3: {first}); nothing was refreshed")
+        return list(pm.values()), carried
+
+    def _r8_rd_invariant(self, pre, pre_members, carried, extra):
+        """apply_pin pads each slice so carried r_d(lo 0) - r_d(lo 256) >= pre difference + extra: a carried table below that was not pinned with this
+        pre/extra (a decoy that passes the su-lane pad check).  A slice absent from either table is not judged."""
+        def rd(ms, s, lo):
+            v = {m["landed"] for m in ms if m.get("sink") == f"dvs_{s}.u_core.u_sub.u_ctl" and m.get("sink_port") == "r_d"
+                 and m["sink_bits"][0][0] == lo}
+            return v.pop() if len(v) == 1 else None
+        for sl in R8_SLICES:
+            v = [rd(ms, sl, lo) for ms in (pre_members, carried) for lo in (0, 256)]
+            if None in v:
+                continue
+            dpre, dnow = v[0] - v[1], v[2] - v[3]
+            if dnow < dpre + extra:
+                raise G.BuildError(f"--r8-pin-pre {pre} is not the pre table this land_r8 table was pinned with: slice {sl} carried r_d depth difference "
+                                   f"{dnow} < pre difference {dpre} + extra {extra}; nothing was refreshed")
+
     def run_r8(self, node):
         a = self.a
         self._tool("bind.py", ["r8-prepass", self.plan, "--out", self.out, "--r8-out", self.out / "r8_derived.json"] + self._ab_args(),
@@ -472,7 +584,15 @@ class BindStage:
         if main is None:
             raise G.BuildError("asbuilt land_align is r8 but it names no land_r8 table")
         bg = self.out / "bus_groups.json"
-        rc, lf = self._tool("land_r8_derive.py", ["check", self.plan, bg, "--table", main], "r8_check.log", ok=(0, 1))
+        pin = self._r8_pin_args()
+        self._r8_pin_preflight(main, bg)
+        try:
+            rc, lf = self._tool("land_r8_derive.py", ["check", self.plan, bg, "--table", main] + pin, "r8_check.log", ok=(0, 1))
+        except G.BuildError as e:
+            if "PIN MISSING" in str(e) and not pin:
+                raise G.BuildError(str(e) + "\n    the land_r8 table carries a deliberate pin: pass --r8-pin-pre PATH_TO_PRE_TABLE --r8-pin-extra N "
+                                   "(forwarded to land_r8_derive.py check and r8_refresh.py)") from None
+            raise
         eff = dict(plan=str(self.plan), asbuilt=str(self.asbuilt) if self.asbuilt else None, tree=str(self.src), rt=str(self.rt_dir),
                    r8="carried table equals the derivation")
         if rc == 1:
@@ -487,9 +607,14 @@ class BindStage:
             else:
                 tgt_ab, tgt_main, root, where = self._r8_overlay(tables)
             argv = [self.plan, bg, tgt_main, "--asbuilt", tgt_ab, "--root", root]
-            if a.r8_pin_pre:
-                argv += ["--pin-pre", a.r8_pin_pre] + (["--pin-extra", a.r8_pin_extra] if a.r8_pin_extra is not None else [])
+            argv += pin
             _, lf2 = self._tool("r8_refresh.py", argv, "r8_refresh.log")
+            if pin:                                  # the refreshed table must check clean under the same pin: a wrong pin is not healed
+                try:
+                    self._tool("land_r8_derive.py", ["check", self.plan, bg, "--table", tgt_main] + pin, "r8_recheck.log", ok=(0,))
+                except G.BuildError as e:
+                    raise G.BuildError("R8 pin re-check failed after the refresh (the pin does not reproduce the table: wrong --r8-pin-pre/--r8-pin-extra?)\n    "
+                                       + str(e)) from None
             last = [ln for ln in lf2.read_text(errors="replace").splitlines() if ln.startswith("R8_REFRESH")][-1:]
             log(f"ot-build:   R8 tables were STALE against this plan: refreshed {where}: {last[0][:300] if last else ''}")
             eff.update(asbuilt=str(tgt_ab), r8=f"refreshed {where}")

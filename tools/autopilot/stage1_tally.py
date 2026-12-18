@@ -461,6 +461,33 @@ def previous_tally(path):
     return {(f[0], f[1]): dict(zip(head, f)) for f in (ln.split("\t") for ln in lines[1:])}
 
 
+BASELINE_COLS = ("die", "unit", "stage1", "signed", "odb_sha256", "record")
+
+
+def baseline(lanes):
+    """-> (previous rows, warning).  The previous published tally is the baseline of change_rows and units_left_plan: with no readable baseline both are
+    silently off.  `.tally.last` is read first, STAGE1-TALLY.tsv when it is missing or unreadable; the warning says which file failed and that no
+    change row / left-the-plan check ran against it.  Empty string when a baseline was read.  Never raises, never stops the publish."""
+    lanes = Path(lanes)
+    bad = []
+    for name in (".tally.last", "STAGE1-TALLY.tsv"):
+        p = lanes / name
+        if not p.exists():
+            bad.append("%s missing" % name)
+            continue
+        try:
+            got = previous_tally(p)
+        except Exception as e:                         # a corrupt file must not stop the publish
+            bad.append("%s unreadable (%s)" % (name, type(e).__name__))
+            continue
+        head = {k for r in list(got.values())[:1] for k in r}
+        if not got or not set(BASELINE_COLS) <= head:
+            bad.append("%s has no tally rows" % name if not got else "%s lacks columns %s" % (name, ",".join(sorted(set(BASELINE_COLS) - head))))
+            continue
+        return got, ("%s; read %s instead" % ("; ".join(bad), name) if bad else "")
+    return {}, "no baseline tally (%s): no COUNT-CHANGES rows and no left-the-plan check ran this publish" % "; ".join(bad)
+
+
 LEFT_PLAN = "unit left the plan"
 
 
@@ -494,6 +521,9 @@ def left_plan_rows(lost, lanes, stamp):
             for die, unit, old in lost if not (last.get((die, unit)) or "").startswith(LEFT_PLAN)]
 
 
+SWAP_TEXT = "counted database swapped: "
+
+
 def change_rows(before, rows, lanes, stamp, items=()):
     """one row per unit whose stage-1 or signed credit changed, with the reason read from the hold list"""
     holds = []
@@ -503,11 +533,29 @@ def change_rows(before, rows, lanes, stamp, items=()):
             kr, ko = merged_drc_gate.key_ids(ln[0])
             holds.append((recs | kr, odbs | ko, ln[2]))
     out = []
+    swapped = {}                  # (die, unit) -> "database a -> b" of its last swap row in COUNT-CHANGES: written once, whatever fails after the append
+    try:
+        for ln in (Path(lanes) / "COUNT-CHANGES.tsv").read_text().split("\n"):
+            f = ln.split("\t")
+            if len(f) >= 6 and not ln.startswith("#") and f[5].startswith(SWAP_TEXT):
+                swapped[(f[1], f[2])] = f[5][len(SWAP_TEXT):].split(",")[0]       # the LAST swap row of the unit: A->B, B->A, A->B again is three real swaps
+    except OSError:
+        pass
     why_db = {c.get("odb_sha256"): c.get("reason") or "" for c in items if c.get("routed") not in YES and c.get("odb_sha256")}
     excluded = {(f[0], f[1]): f[2] for f in tally_marks._lines(Path(lanes) / "SIGNED-EXCLUDE.tsv") if len(f) >= 3}
     for r in rows:
         old = before.get((r["die"], r["unit"]))
-        if old is None or (old.get("stage1"), old.get("signed")) == (r["stage1"], r["signed"]):
+        if old is None:
+            continue
+        if (old.get("stage1"), old.get("signed")) == (r["stage1"], r["signed"]):
+            # COORD R82 P9/N1: a counted unit whose counted DATABASE changed is a credit that moved: log it once (no count change).  A record id alone
+            # changing (alias donors get the representative's record) is not logged.
+            ob, nb = old.get("odb_sha256") or "", r.get("odb_sha256") or ""
+            if r["stage1"] == "yes" and ob and nb and ob != nb:
+                tag = "database %s -> %s" % (ob[:12], nb[:12])
+                if swapped.get((r["die"], r["unit"])) != tag:
+                    out.append("\t".join([stamp, r["die"], r["unit"], "stage1 yes signed %s" % old.get("signed"), "stage1 yes signed %s" % r["signed"],
+                                          "%s%s, record %s -> %s (count unchanged)" % (SWAP_TEXT, tag, (old.get("record") or "-")[:12], (r.get("record") or "-")[:12])]))
             continue
         why = next((t for recs, odbs, t in holds if merged_drc_gate.id_match(old.get("record"), recs)
                     or merged_drc_gate.id_match(old.get("odb_sha256"), odbs)), "")
@@ -997,7 +1045,10 @@ def _write_locked(items, cache_path, coord, stamp=None):
     drift = _patched_copy_drift(_here())                # OPS-LANE 12-15: logged every run it is seen, not just in the header, so its start time is on record
     _append(lanes / "PATCHED-COPY-DRIFT.tsv", "# time\trun\tnote", [("%s\t%s\t%s" % (stamp, run, drift))] if drift else [])
     last_tally = lanes / ".tally.last"                  # REVIEW-R27: untracked baseline; a hub sync restored the tracked tally and re-logged old rows
-    before = previous_tally(last_tally if last_tally.exists() else lanes / "STAGE1-TALLY.tsv")
+    before, baseline_warn = baseline(lanes)
+    if baseline_warn:                                  # COORD R82 (C): never silent, never a publish gate
+        print("stage1_tally: ADVISORY " + baseline_warn, file=sys.stderr)
+        drift = (drift + "; " if drift else "") + "ADVISORY " + baseline_warn
     lost = units_left_plan(before, rows, lanes)
     if lost:                                           # COUNT-AUDIT P0: a counted unit vanished by id: log it and publish nothing (never a lower number silently)
         _append(lanes / "COUNT-CHANGES.tsv", "# time\tdie\tunit\tbefore\tafter\treason", left_plan_rows(lost, lanes, "%s run %s" % (stamp, run)))

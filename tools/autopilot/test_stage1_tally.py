@@ -1512,3 +1512,140 @@ def test_seconds_61_are_refused_and_60_allowed_and_a_skewed_row_turns_valid_when
                "KV\tu\t%s\t8\t12\t4\tlater\t2026-12-18T09:10:00Z" % T1)
     assert "4 new" in TM.trim_spacing_read(tmp_path, now=NOW)[T1]
     assert T1 not in TM.trim_spacing_read(tmp_path, now=NOW + 1800)
+
+
+def _swaps(lanes):
+    cc = lanes / "COUNT-CHANGES.tsv"
+    return [ln for ln in (cc.read_text().splitlines() if cc.exists() else []) if S.SWAP_TEXT in ln]
+
+
+def test_a_counted_database_swap_is_logged_once_and_changes_no_count(tmp_path):
+    """COORD R82 P9/N1 + review of #290: logged when the counted DATABASE changes; once, even when later steps of the publish fail and it is retried"""
+    seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    r1, r2 = "1" * 64, "2" * 64
+    lanes = tmp_path / "lanes"
+    S.write([item("a", record=r1, odb_sha256=X)], cache, tmp_path, "t1")
+    S.write([item("a", record=r1, odb_sha256=X)], cache, tmp_path, "t2")                       # same database: no row
+    assert _swaps(lanes) == []
+    real_put, calls = S._put, []
+
+    def failing(path, text):                                                                     # fails AFTER the change rows were appended, before .tally.last moves
+        if Path(path).name == "STAGE1-TALLY.tsv":
+            calls.append(1)
+            raise OSError("injected")
+        return real_put(path, text)
+    S._put = failing
+    try:
+        for t in ("f1", "f2"):
+            try:
+                S.write([item("a", record=r2, odb_sha256=Y)], cache, tmp_path, t)
+            except OSError:
+                pass
+    finally:
+        S._put = real_put
+    assert len(calls) == 2 and len(_swaps(lanes)) == 1                                           # two injected failures: one row
+    rows = S.write([item("a", record=r2, odb_sha256=Y)], cache, tmp_path, "t3")
+    a = by_unit(rows)["a"]
+    assert (a["stage1"], a["signed"]) == ("yes", "yes")
+    sw = _swaps(lanes)
+    assert len(sw) == 1 and "\ta\t" in sw[0] and "database %s -> %s" % (X[:12], Y[:12]) in sw[0] and "count unchanged" in sw[0]
+    assert "stage1 yes signed yes\tstage1 yes signed yes" in sw[0]
+    S.write([item("a", record=r2, odb_sha256=Y)], cache, tmp_path, "t4")
+    assert len(_swaps(lanes)) == 1
+    S.write([item("a", record=r1, odb_sha256=X)], cache, tmp_path, "t5")                       # back again is a new swap
+    S.write([item("a", record=r2, odb_sha256=Y)], cache, tmp_path, "t6")                       # and forward again too
+    assert len(_swaps(lanes)) == 3
+
+
+def test_a_record_only_change_is_not_logged(tmp_path):
+    """review of #290 (B): alias donors copy the representative's record onto every member: same database, other record id, no row"""
+    seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    S.write([item("a", record="1" * 64, odb_sha256=X)], cache, tmp_path, "t1")
+    S.write([item("a", record="2" * 64, odb_sha256=X)], cache, tmp_path, "t2")
+    assert _swaps(tmp_path / "lanes") == []
+
+
+def test_only_counted_units_log_a_swap_and_the_after_column_is_the_new_credit(tmp_path):
+    """review of #290 (E): a unit that is not counted before or after stays silent; 'signed no' is carried into both columns"""
+    before = {("KV", "u"): dict(stage1="yes", signed="no", odb_sha256=X, record="r"), ("KV", "v"): dict(stage1="no", signed="no", odb_sha256=X, record="r")}
+    rows = [dict(die="KV", unit="u", stage1="yes", signed="no", odb_sha256=Y, record="r"),
+            dict(die="KV", unit="v", stage1="no", signed="no", odb_sha256=Y, record="r")]
+    out = S.change_rows(before, rows, tmp_path, "now")
+    assert len(out) == 1 and out[0].split("\t")[1:5] == ["KV", "u", "stage1 yes signed no", "stage1 yes signed no"]
+    rows[0]["signed"] = "yes"                                                                    # a credit change takes the ordinary path, not the swap row
+    assert S.SWAP_TEXT not in S.change_rows(before, rows, tmp_path, "now")[0]
+    rows[0].update(signed="no", odb_sha256="")                                                   # no database to compare: silent
+    assert S.change_rows(before, rows, tmp_path, "now") == []
+
+
+def test_a_missing_or_corrupt_baseline_is_loud_and_never_stops_the_publish(tmp_path, capsys):
+    """review of #290 (C): no readable baseline silently switched off the change rows and the left-the-plan guard"""
+    seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    lanes = tmp_path / "lanes"
+    rows = S.write([item("a", record="1" * 64, odb_sha256=X)], cache, tmp_path, "t1")           # first publish: nothing to compare with
+    err = capsys.readouterr().err
+    assert rows and "ADVISORY no baseline tally" in err
+    assert "ADVISORY no baseline tally" in (lanes / "PUBLISHED-COUNT.txt").read_text()
+    rows = S.write([item("a", record="1" * 64, odb_sha256=X)], cache, tmp_path, "t2")           # healthy baseline: silent
+    assert "ADVISORY" not in capsys.readouterr().err and "ADVISORY" not in (lanes / "PUBLISHED-COUNT.txt").read_text()
+    (lanes / ".tally.last").write_text("garbage\x00\n")
+    rows = S.write([item("a", record="1" * 64, odb_sha256=X)], cache, tmp_path, "t3")
+    err = capsys.readouterr().err
+    assert rows and ".tally.last has no tally rows" in err and "read STAGE1-TALLY.tsv instead" in err and ".tally.last has no tally rows" in (lanes / "PUBLISHED-COUNT.txt").read_text()
+    (lanes / ".tally.last").write_text("")
+    (lanes / "STAGE1-TALLY.tsv").write_text("")
+    assert S.write([item("a", record="1" * 64, odb_sha256=X)], cache, tmp_path, "t4")
+    assert "no baseline tally (.tally.last has no tally rows; STAGE1-TALLY.tsv has no tally rows)" in capsys.readouterr().err
+
+
+def _obligation_run(tmp_path, text, sha):
+    """real publish path (S.write) of unit KV d with a DIE-OBLIGATION row `text`; the counted database is `sha`"""
+    lanes = seed_required_ledgers(tmp_path)
+    (lanes / "DIE-OBLIGATION.tsv").write_text("# seeded\nKV\td\t%s\n" % text)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    rows = S.write([item("mod_d", src="x:/ECTLK/q3__302.4x172.8/signoff.json", odb_sha256=sha)], cache, tmp_path, "now")
+    return by_unit(rows)["d"], lanes
+
+
+def test_a_drc_fail_obligation_mark_binds_to_the_database_it_names(tmp_path, capsys):
+    """COORD R83 (w2104) + review of #308: the mark text names odb 06ee51d397ee, the counted database is 346edbc7: the mark asserted a binding it never checked"""
+    counted = "346edbc7" + "1" * 56
+    stale = "DRC FAIL: 1 real marker (fresh drc_truth, odb 06ee51d397ee = the counted database; EXTRACTED)"
+    d, lanes = _obligation_run(tmp_path / "stale", stale, counted)
+    assert d["stage1"] == "yes" and d["die_obligation"] == "DRC FAIL MARK DROPPED: named db 06ee51d397ee != counted 346edbc71111"   # visible on the unit, no 'DRC FAIL:'
+    assert "DRC FAIL:" not in d["die_obligation"]
+    assert "names odb 06ee51d397ee, counted database is 346edbc71111" in capsys.readouterr().err
+    assert "DRC FAIL:" not in (lanes / "MARKS-TO-CLEAR.tsv").read_text()
+    for name, text in (("full", "DRC FAIL: 1 real marker (odb %s = the counted database)" % counted),            # 64-hex name, equal
+                       ("short", "DRC FAIL: 1 real marker (odb 346edbc7 = the counted database)"),                # 8-hex name, equal
+                       ("12", "DRC FAIL: 1 real marker (odb 346edbc71111 = the counted database)"),
+                       ("two-old-first", "DRC FAIL: 1 real marker (was odb 06ee51d397ee; odb 346edbc71111 = counted)"),   # names two, the counted one second
+                       ("two-new-first", "DRC FAIL: 1 real marker (odb 346edbc71111 = counted; was odb 06ee51d397ee)"),   # names two, the counted one first
+                       ("prefixed", "owner note: DRC FAIL: 1 real marker (odb 346edbc71111)")):                    # the consumers match with `in`, anywhere
+        d, _ = _obligation_run(tmp_path / name, text, counted)
+        assert d["die_obligation"] == text, name
+    for name, text in (("short", "DRC FAIL: 1 real marker (odb 06ee51d3 = the counted database)"),                  # 8-hex name, other database
+                       ("two", "DRC FAIL: 1 real marker (odb 06ee51d397ee; also odb 1234567890ab)"),               # names two, neither is counted
+                       ("prefixed", "owner note: DRC FAIL: 1 real marker (odb 06ee51d397ee = the counted database)")):    # the 7 live prefixed marks (cbn_q00 ...)
+        d, _ = _obligation_run(tmp_path / ("s" + name), text, counted)
+        assert d["die_obligation"].startswith("DRC FAIL MARK DROPPED: named db"), name
+    nameless = "DRC FAIL: 1 real marker (fresh drc_truth, EXTRACTED)"
+    d, _ = _obligation_run(tmp_path / "nameless", nameless, counted)
+    assert d["die_obligation"] == "DRC FAIL MARK UNBOUND (names no db); " + nameless and "DRC FAIL:" in d["die_obligation"]      # still a FAIL for drc_state
+    d, _ = _obligation_run(tmp_path / "short-hex", "DRC FAIL: 1 real marker after odb 12 cells", counted)
+    assert d["die_obligation"].startswith("DRC FAIL MARK UNBOUND")                                                  # 'odb 12' is not a database name
+    other = "die ties 105 straps (odb 06ee51d397ee)"
+    d, _ = _obligation_run(tmp_path / "other", other, counted)
+    assert d["die_obligation"] == other                                                                             # only the DRC FAIL mark is bound
+    import tally_marks as M
+    assert M.bound_obligation(stale, "") == stale                                                                   # no counted database: unchanged
+    base, _ = _obligation_run(tmp_path / "base", "die ties 105 straps", counted)
+    stale_row, _ = _obligation_run(tmp_path / "stale2", stale, counted)
+    assert (base["stage1"], base["signed"]) == (stale_row["stage1"], stale_row["signed"])
