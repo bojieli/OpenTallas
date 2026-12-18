@@ -80349,3 +80349,5 @@ THREE launches, each refused by the resume check BEFORE any stage ran (4_cts.odb
    1797613432.79; log c1x_t3.m11ex.otrun.log lines 7-10).
 The same recipe resumed the t6 swap arm (c1x_t6.m11eol, epyc9) at GRT without a discard, with OT_GRT_RESID_BINS as the knob.
 Handed to the kit_resume fix lane (COORD 12-18).
+- 2026-12-18 09:06 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797613576 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-18 09:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
