@@ -2140,3 +2140,8 @@ Impact: LOW for results -- the t29 y-cut ladder was closed negative 02:20Z 12-17
 
 ## 2026-12-18  count-audit: NO counted record or db was under epyc14 S81-LEAF-OVF
 t3 record 1c2c1dc24492 / odb c72fd9380e18 at epyc9 S81-LEAF-ERR/t3armA/.../base (census copies AGIdock + epyc13/intel3 MERGED-DRC); t69 record 9f7c3d033c24 / odb 869e27818e3f at epyc9 S81-LANE/t69r/.../base (AGIdock + epyc9 copies); t12 record 1f07a4c31cf3 / odb e8f56012eb84 at epyc9 S81-DISPATCH/eco_t12/kit/.../base (AGIdock + epyc9 copies). All counted at stage 1 (unsigned). The deleted epyc14 dec17_s2_retry entries were failed stage-2 attempts, not counted material.
+
+## 2026-12-18  epyc13 t29p loss (fleet-fix audit): what it held; armB INTACT
+- armB (t29 standing best) INTACT: epyc10 S81-LEAF-OVF/t29p/armB_ln21up/plan/route-plan.json, sha 024eae417f155fbe, 150,787,616 B, mtime 12-16 05:32 (re-verified now; leased to 12-21).
+- epyc13 t29p held armA_ln2up (~15-17 GB): a sha-manifest copy (1076 files, manifest 1074a86519d9) of the epyc10 armA bound dir, moved 12-16 and routed THERE from CTS (oth-ubuntu-3969923-...) -> the in-outline armA result 17,089 @ GRT it10. UNIQUE and LOST: that copy's CTS/GRT outputs (4_cts, 5_1_grt.log). Still elsewhere: epyc10 t29p/armA_ln2up (plan 240e373aec90, bound inputs; no route outputs). The armA number and verdict are in this post (superseded by armB 16,780). epyc13 t29p currently still holds armD_lddeep (12-17).
+- Effect on reported results: none (armA is not the standing best and not cited by any row; the t29 M11 exception row cites epyc10 t29p/armC_ft2align, intact and leased). Rebuild: NONE.
