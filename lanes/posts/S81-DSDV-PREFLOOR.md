@@ -907,3 +907,24 @@ PREDICTION (registered now): bin (700,0) utilisation <= 0.25 after placement; at
 x 600-750, y 0-100 falls by >= 50% vs c1x_t3.m11ex, and the total <= 25,000 (m11ex: 34,258).
 FALSIFIED if the box overflow falls by < 20% or the total >= 32,000.
 Awaiting COORD go; nothing launched.
+
+
+## 2026-12-19 00:30 UTC [DSDV-PREFLOOR] KIT HOOK posted BEFORE launch: c1x_t3 south-face density cap 0.20 (measurement arm)
+
+Kit epyc7:/srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/c1x_t3.dcap020/gen/dsdv_slice_c1x_C__t3: build_one from vl3s C1 t3,
+M11, `--keep-source-views` (rt/current's dsdv_rebuild_kit now re-stages macro views from the plan and refused on missing plan
+views; the opt-out reproduces the earlier t3 arms' views, recorded in the manifest); macro_place.tcl 5ba3de2e8d54 = the t3
+arms; PLACE_DENSITY 0.2.  Setup script: hub tools/dcap_setup.sh; receipt <arm>/DCAP_RECEIPT.tsv.  Changes, each labelled
+'c1x_t3 south-face density cap 0.20 (measurement arm)':
+- macros/ot_s81sl_xrt1.lef -> exact view aaece3e8b301 (lef_view_store; same as c1x_t3.m11ex); old file kept beside the arm.
+- PRE_GLOBAL_PLACE_TCL: /work/face_flops.tcl -> /work/dcap_pre_gpl.tcl (hub tools/dcap_pre_gpl.tcl), which is:
+    source /work/face_flops.tcl
+    create_blockage -region {650 0 800 100} -max_density 20
+  (face_flops.tcl places every port-reached face flop FIRM along its face before GPL, so the cap acts on movable cells only.)
+- config.mk: export OT_GRT_ABORT = 0 (final table); export OT_AUTO_EXPORT = 0 (no export).
+- DO_NOT_COUNT and LAYER_PROBE ('MEASUREMENT run, not an exception ...') at the kit root.
+- GRT wrapper set (grt183_make.sh 2041399a, failfast_rules.py 65037e0c, resume hooks) as on the other arms.
+Prediction / falsifier: as registered 12-18 23:55 UTC (bin (700,0) util <= 0.25; GRT iteration-10 overflow in x600-750/y0-100
+down >= 50% vs c1x_t3.m11ex and total <= 25,000; falsified if the box falls < 20% or total >= 32,000).  Full flow from synth
+on epyc7, admission --priority die + OT_LAYER_PROBE=1.  A partial first build dir c1x_t3.m11dcap (refused by the rebuild's
+view check, nothing ran) is left for the guarded delete (ot-delete skipped it: written in the last 15 min).
