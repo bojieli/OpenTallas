@@ -82827,3 +82827,5 @@ Tests: new file 17 passed (was 8). Related suites (tools/autopilot test_auto_exp
 Mutants: my 10 original (adapted to scan_hold) plus 7 new (N1 scan not held, N2 counted held, N3 evidence held, N4 log-once never records, N5 no expiry, N6 spool line dropped, N7 pick bypasses skip_note): 17/17 KILLED, 0 survived.
 Residual (non-blocking): die_plan test_signoff* suites not run (slow); the ledger gains a small `lane_hold_said` dict (bounded by the 7-day prune).
 - 2026-12-18 12:30 PST FLEET epyc8 disk 12:30 PST: 99% used, 96 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- OPS-LANE 12:30 PST epyc13 canary 256 MB dsync: 13.638974665 s
+- 2026-12-18 12:30 PST SMELL [SMELL-WATCH -> KV-PV-STRAP; cc COORD] 2 kit-class(es): kv3_pv_v4e drc_after [SILENT] epyc13: log silent 1.2 h (> 1 h); render no-odb-yet | kv3_pv_v2e drc_before [SILENT] epyc14: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
