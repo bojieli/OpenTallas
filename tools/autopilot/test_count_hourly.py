@@ -26,6 +26,16 @@ def cache(gen):
 def env(tmp_path, monkeypatch):
     (tmp_path / "lanes").mkdir()
     (tmp_path / "lanes" / "COUNT-DO-NOT-COUNT.tsv").write_text("# no holds\n")     # R22: a missing hold list stops the count
+    # PUBLISH-PATH-TRUTH 12-16: run() now gates the coord tree before it appends the headline row, so
+    # a test using a throwaway tree says so DELIBERATELY rather than being waved through -- the opt-in
+    # is separate from naming the tree precisely so it cannot be granted by accident in production.
+    monkeypatch.setenv(CH.hub_coord.NONHUB_ENV, "1")
+    monkeypatch.delenv(CH.hub_coord.FLOOR_ENV, raising=False)
+    for name in CH.hub_coord.REQUIRED_LEDGERS:
+        f = tmp_path / "lanes" / name
+        f.parent.mkdir(parents=True, exist_ok=True)
+        if not f.exists():
+            f.write_text("# seeded by the test: %s\n" % name)
     monkeypatch.setattr(CH, "COORD", tmp_path)
     monkeypatch.setattr(CH, "CACHE", tmp_path / "cache.json")
     monkeypatch.setattr(CH, "STATE", tmp_path / "state")
@@ -210,6 +220,12 @@ def test_archived_credit_honours_no_netlist_rows():
 
 
 def test_no_row_without_a_readable_hold_list(env):
+    """R22 12-08 kept, and now stronger: this used to return rc 1 AFTER reaching the hold-list read
+    partway down run().  PUBLISH-PATH-TRUTH 12-16 refuses at the top, before any row, scan or lock,
+    and names the file -- so the contract pinned here is "no row", by either route."""
     (env / "lanes" / "COUNT-DO-NOT-COUNT.tsv").unlink()
     put(env, NOW - 600)
-    assert CH.run(NOW, lambda: 0, lambda: 0) == 1 and rows(env) == []
+    with pytest.raises(CH.hub_coord.CoordError) as e:
+        CH.run(NOW, lambda: 0, lambda: 0)
+    assert "COUNT-DO-NOT-COUNT.tsv" in str(e.value)
+    assert rows(env) == []

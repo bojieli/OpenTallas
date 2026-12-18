@@ -470,6 +470,32 @@ class Integration(unittest.TestCase):
     def cands(log):
         return [ln for ln in log.splitlines() if ln.startswith(("STRAPCAND", "VIACAND", "SITE_UNMATCHED", "TRIMMED"))]
 
+    def test_tcl_block_via_and_missing_via(self):
+        with tempfile.TemporaryDirectory() as td:
+            w = Path(td)
+            (w / "via.tcl").write_text(T.VIA_NAME_TCL + """
+proc block {method} {if {$method eq "getBlockVia"} {return via}; return NULL}
+proc via {method} {return VIA56_BLOCK}
+proc missing {method} {return NULL}
+puts "NAMES [pg_strap_via_name block] [pg_strap_via_name missing]"
+exit
+""")
+            self.assertIn("NAMES VIA56_BLOCK ?", self.run_or(w, "via.tcl"))
+
+    def test_tcl_never_calls_null_for_via_names(self):
+        w = self.build(T.sites_from_scan(SCAN))
+        # A caught "NULL getName" still triggers Tcl's expensive unknown-command lookup.
+        # Supply a trap so that even a swallowed error is observable.
+        trap = """set null_calls 0
+proc NULL {args} {incr ::null_calls; error "called NULL"}
+"""
+        for script in ("stats.tcl", "trim.tcl"):
+            src = (w / script).read_text()
+            (w / script).write_text(trap + src.replace("\nexit\n", '\nputs "NULL_CALLS $null_calls"\nexit\n'))
+            log = self.run_or(w, script, dict(ST_ODB=str(w / "6_final.odb"), ST_OUT=str(w / "stats.txt")))
+            self.assertIn("NULL_CALLS 0", log)
+        self.assertEqual((w / "stats.txt").read_text(), SB)
+
     def test_python_engine_equals_tcl_engine(self):
         """Same database, same sites: identical stats files before and after, identical candidate lines, and the Tcl
         engine's census of the python output equals its census of its own output."""

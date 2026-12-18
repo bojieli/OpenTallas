@@ -159,7 +159,7 @@ CHECKS = (("CORE-PARAM", "adv_core_param"), ("GHOST-MACRO", "adv_ghost_macro"), 
           ("PLACED-HOP-RATIO", "adv_placed_hop_ratio"), ("GEN-PARSE", "adv_gen_parse"),
           ("XTAP-SEAM", "kit_xtap_seam"), ("RSTSPREAD", "adv_rst_spread"), ("RESERVED-POCKET", "reserved_pocket"), ("PHASE-BIND", "adv_phase_bind"), ("PUB-STALE", "adv_pub_stale"), ("FENCE-GEOM", "adv_fence_geom"), ("PARAM-NOT-IN-RTL", "adv_param_not_in_rtl"),
           ("LEG405-POLY", "adv_leg405_chain:LEG405-POLY"), ("LEG405-RRL", "adv_leg405_chain:LEG405-RRL"), ("LEG405-TAIL", "adv_leg405_chain:LEG405-TAIL"),
-          ("FIRM-FIXED-SEAT", "adv_firm_fixed_seat"))
+          ("FIRM-FIXED-SEAT", "adv_firm_fixed_seat"), ("BAND-SEAT-ANCHOR", "adv_band_seat_anchor"), ("STN-SRC-HOP", "adv_stn_src_hop"))
 CHECK_TIMEOUT_S = int(os.environ.get("OT_PLAN_ADVISORY_TIMEOUT_S", "120"))
 MAX_LINES = 25          # per check, plus its own summary line
 
@@ -172,7 +172,7 @@ def _alarm(_sig, _frm):
     raise _Timeout()
 
 
-FAIL_KEEP = ("FAIL ADV-RESET-NAME ", "FAIL ADV-TREE-DRIFT rtl ")   # TREE-DRIFT: OT_TREE_RTL_BLOCK=1 (P-TREE-RTL-STALE)
+FAIL_KEEP = ("FAIL ADV-RESET-NAME ", "FAIL ADV-TREE-DRIFT rtl ", "FAIL ADV-STN-SRC-HOP ")   # TREE-DRIFT: OT_TREE_RTL_BLOCK=1 (P-TREE-RTL-STALE)
 
 
 def _norm(name, lines):

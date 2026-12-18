@@ -474,10 +474,18 @@ def select_cuts(cuts, pins, W_nm, H_nm, near=CUT_NEAR_NM):
 
 
 def existing_cut_obs(lines):
-    """{cut layer: {nm rect}} already in the OBS section"""
-    got, obs, lay = {}, False, None
+    """{cut layer: {nm rect}} already in the OBS section of the FIRST macro.
+
+    First-macro scope, like non_pg_pin_rects and the SIZE / MACRO name add_cut_obs and cut_lint read: a staged LEF can hold
+    several MACROs, and a sibling's cut OBS is not the core's (review of #85: a two-MACRO LEF whose core is cut-blind but
+    whose sibling declares a V4 OBS passed cut_lint with {})."""
+    got, obs, lay, seen = {}, False, None, False
     for ln in lines:
         t = ln.split()
+        if t[:1] == ["MACRO"]:
+            if seen:
+                break
+            seen = True
         if t == ["OBS"]:
             obs, lay = True, None
         elif t == ["END"]:
@@ -589,11 +597,42 @@ def _stage(msg):
     print("AE_STAGE %s %s" % (time.strftime("%H:%M:%S"), msg), file=sys.stderr, flush=True)
 
 
-def form(base, detail, out, receipt=None, layers="auto", pin_stack=None, cuts=None):
+def cut_lint(lef, cuts, near=CUT_NEAR_NM):
+    """VIA FIDELITY (S81-COLMERGE-R2 12-16): the cut layers a view OMITS that its own core has at a pin stack or the outline
+    -> {cut layer: {"core_selected": n, "view_obs": n}} for every layer where select_cuts() keeps core cuts and the view
+    declares none.  Ground truth is the core's own cuts (AE_CUTS_ODB export), not a guess from the view's metal: an abstract
+    whose core has a pin-access via it does not declare is the defect that put 447 V4.S.1-2-3 markers in 18 of 18 S81 columns.
+    Empty dict = faithful (including a core that genuinely has no cuts)."""
+    lines = Path(lef).read_text().splitlines()
+    W, H = (None, None)
+    for ln in lines:
+        t = ln.split()
+        if t[:1] == ["SIZE"] and len(t) >= 4:
+            W, H = _nm(t[1]), _nm(t[3])
+            break
+    if W is None:
+        raise ValueError("%s has no SIZE" % lef)
+    want = select_cuts(cuts, non_pg_pin_rects(lines), W, H, near=near)
+    have = existing_cut_obs(lines)
+    return {cl: dict(core_selected=len(rs), view_obs=len(have.get(cl, ()))) for cl, rs in want.items() if not have.get(cl)}
+
+
+def form(base, detail, out, receipt=None, layers="auto", pin_stack=None, cuts=None, require_cuts=False):
     """splice exact OBS of the blanket or stale routing layers (M4-M7), regrow, check, then add the core's cuts at the pins as
     cut OBS (--cuts) -> rc (0 ok, 1 nothing to do, 2 refused)"""
     base, detail, out = Path(base), Path(detail), Path(out)
     cut_rects = None
+    # REFUSE RATHER THAN PUBLISH BLIND (S81-COLMERGE-R2 12-16): with --require-cuts, a form that was offered NO cuts at all
+    # refuses instead of writing a view with no cut layer.  gen_phys sets it, so a failed cut export (which only printed
+    # "the views get no cut OBS" and carried on) can no longer publish a cut-blind abstract.  An EMPTY --cuts file is a
+    # measured "this core has no cuts" and is accepted.
+    if require_cuts and not cuts:
+        if receipt:
+            Path(receipt).write_text(json.dumps(dict(schema="opentallas.abstract_exact.v4", verdict="REFUSED", problems=[
+                "--require-cuts: no cuts offered, so the view would carry no cut layer; export them with AE_CUTS_ODB "
+                "(a core with no vias still needs an explicit empty --cuts file)"]), indent=1))
+        print("ABSTRACT_EXACT refused: --require-cuts and no --cuts offered", file=sys.stderr)
+        return 2
     if cuts:
         try:
             cut_rects = json.loads(Path(cuts).read_text())
@@ -712,6 +751,14 @@ def form(base, detail, out, receipt=None, layers="auto", pin_stack=None, cuts=No
         except (OSError, ValueError) as e:     # a view without its cut OBS is not the formed view: refused (blanket kept)
             rec["cut_obs_error"] = repr(e)
             crc = 2
+        # POST-CONDITION (S81-COLMERGE-R2 12-16): the view it just wrote must declare every cut layer its core has at a pin
+        # stack or the outline.  Checked on the file, not on what add_cut_obs believed it wrote, so a future change that
+        # drops the cuts again fails here instead of shipping another cut-blind abstract.
+        rec["cut_missing"] = miss = cut_lint(out, cut_rects)
+        if miss:
+            rec["problems"] = (rec.get("problems") or []) + [
+                "cut layers the core has at a pin and the view does not declare: %s" % ", ".join(sorted(miss))]
+            crc = 2
     acc = A.access_report(Path(out).read_text().split("\n"))
     rec.update(check_ok=crc == 0, obs_after=coverage(out, STALE_LAYERS), lef_bytes_before=base.stat().st_size,
                lef_bytes_after=out.stat().st_size, obs_rects_before=sum(1 for ln in open(base) if _RECT.match(ln)),
@@ -788,6 +835,11 @@ def main(argv=None):
     f.add_argument("--layers", default="auto")
     f.add_argument("--pin-stack", help="pinstack_def.py json of the signed core DEF (same-net metal at each pin -> PIN)")
     f.add_argument("--cuts", help="the core's cuts (AE_CUTS_ODB export): those at the pins become cut-layer OBS")
+    f.add_argument("--require-cuts", action="store_true",
+                   help="refuse (rc 2) when no --cuts are offered, instead of publishing a view with no cut layer")
+    cl = sub.add_parser("cut-lint", help="FAIL when a view omits a cut layer its own core has at a pin stack or the outline")
+    cl.add_argument("--lef", required=True)
+    cl.add_argument("--cuts", required=True, help="the core's cuts (AE_CUTS_ODB export)")
     c = sub.add_parser("census")
     c.add_argument("--lef", required=True)
     c.add_argument("--detail")
@@ -801,7 +853,12 @@ def main(argv=None):
     t.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     if a.cmd == "form":
-        return form(a.base, a.detail, a.out, a.receipt, a.layers, a.pin_stack, a.cuts)
+        return form(a.base, a.detail, a.out, a.receipt, a.layers, a.pin_stack, a.cuts, a.require_cuts)
+    if a.cmd == "cut-lint":
+        miss = cut_lint(a.lef, json.loads(Path(a.cuts).read_text()))
+        print(json.dumps(dict(lef=a.lef, lef_sha256=A._sha(a.lef), cuts=a.cuts, cuts_sha256=A._sha(a.cuts),
+                              missing=miss, verdict="FAIL" if miss else "PASS")))
+        return 2 if miss else 0
     if a.cmd == "pin-eol-fix":
         print(json.dumps(pin_eol_fix(a.lef, a.out)))
         return 0

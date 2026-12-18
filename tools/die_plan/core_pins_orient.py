@@ -23,6 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check as C   # noqa: E402
 import schema as S  # noqa: E402
+import plan_prov as PROV  # noqa: E402
 
 FLIP = {"R0": (0, 0), "MY": (1, 0), "MX": (0, 1), "R180": (1, 1)}
 INV = {v: k for k, v in FLIP.items()}
@@ -167,7 +168,7 @@ def main():
             hc["pins_file"] = dst
             choice[f"{tn}/{hc['inst']}"] = dict(flip=best, module=hc["module"], orient=hc.get("orient", "R0"),
                                                 groups_away=[base[1], v[1]], pins_away=[base[0], v[0]])
-    raw["note"] = "CLOCK-KV-R12 core_pins_orient (top-down re-pin after mirror flips) <- " + raw.get("note", "")[:200]
+    PROV.stamp(raw, "CLOCK-KV-R12", __file__, a.plan)
     Path(a.out).write_text(json.dumps(raw) + "\n")
     rep = dict(cores_repinned=len(choice), pin_files=files, per_orient=({f"{m}@{o}": d for (m, o), d in sorted(grp.items())}
                                                                      if grp is not None else None), groups_away=[before[0], after[0]],

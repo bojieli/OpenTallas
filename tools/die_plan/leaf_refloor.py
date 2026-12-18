@@ -14,6 +14,7 @@ name; it never edits a plan in place.
   rows   SOLUTION.json                                      the leaf_grow / leaf_resite command lines that carry it into a plan
   kit    SOLUTION.json KITDIR [--dry]                       carry it into a PRIVATE kit copy (probe form, see apply_kit)
   check  SOLUTION.json [--gap G]                            re-measure every pair gap / margin of the solution (exit 1 on a miss)
+  kitcheck SOLUTION.json KITDIR                             re-check a refloored kit's final bytes (exit 1 == the printed FAIL)
 
 Model.  Boxes (x, y, w, h) from plan hard_cores (origin_um, outline_um; the orientations used by S81 leaves keep w x h).
 Every pair gets ONE separation axis from its current geometry (the axis with the larger current signed gap, plus a bias that
@@ -23,6 +24,8 @@ or over the SW margins (mode compact).  W_new / H_new = max(old outline, far edg
 Growth is therefore on the E and N sides: pins on the W and S faces keep their coordinates, pins on the E / N faces follow the
 face (see rows: the die plan must move the E / N neighbours; that is rigid_refloor.py's price)."""
 import argparse, json, math, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import leaf_refloor_fixed as LF
 
 LATTICE = 4.32                       # placement lattice (leaf_grow.LATTICE / hub_repack.G)
 
@@ -228,15 +231,12 @@ def apply_kit(sol, K, dry=False, log=None):
       S81-LEAF-REP apply.py), ft_bit_sites.tcl (sites on the E / N face line follow the face)."""
     log = log if log is not None else []
     W0, H0 = sol["outline_old_um"]; W, H = sol["outline_um"]; dW, dH = W - W0, H - H0
-    rd = lambda f: open(os.path.join(K, f)).read()
+    pending = {}
+    rd = lambda f: pending[f] if f in pending else open(os.path.join(K, f)).read()     # noqa: E731
+    exists = lambda f: f in pending or os.path.exists(os.path.join(K, f))               # noqa: E731
 
     def wr(f, s):
-        if dry:
-            return
-        p = os.path.join(K, f)
-        if not os.path.exists(p + ".orig"):
-            open(p + ".orig", "w").write(open(p).read())
-        open(p, "w").write(s)
+        pending[f] = s
     # config.mk
     s = rd("config.mk")
     m = re.search(r"^export DIE_AREA = 0 0 ([\d.]+) ([\d.]+)", s, re.M); c = re.search(r"^export CORE_AREA = ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)", s, re.M)
@@ -282,7 +282,13 @@ def apply_kit(sol, K, dry=False, log=None):
         return "%s{%.4f %.4f}" % (q.group(1), x, y)
     io = re.sub(r"(place_pin -pin_name (\{[^}]*\}|\S+) -layer (\w+) -location )\{([\d.]+) ([\d.]+)\}", pin, io)
     log.append("io.tcl pins: %d E-face (+x), %d N-face (+y), %d core clock taps ride with their core" % (cnt["E"], cnt["N"], cnt["T"])); wr("io.tcl", io)
-    kit_istations(K, mv, rd, wr, log); kit_landing(K, sol, rd, wr, log)
+    kit_istations(K, mv, rd, wr, log)
+    try:                       # macro boxes as the kit places them (snapped): old = the file on disk, new = the rewritten text; no silent fallback
+        lcores = LF.cores_of(sol, rd("macro_place.tcl"), open(os.path.join(K, "macro_place.tcl")).read(), (0.0, 0.0))
+        mcores = LF.cores_of(sol, rd("macro_place.tcl"), open(os.path.join(K, "macro_place.tcl")).read(), LF.MARGIN)
+    except ValueError as e:
+        raise RuntimeError("leaf_refloor kit refused, nothing written: %s" % e)
+    kit_landing(K, sol, rd, wr, log, lcores, mcores)
     # ft_bit_sites.tcl: sites on the E / N face line follow the face
     if os.path.exists(os.path.join(K, "ft_bit_sites.tcl")):
         fs = rd("ft_bit_sites.tcl"); cnt = [0, 0]
@@ -295,9 +301,63 @@ def apply_kit(sol, K, dry=False, log=None):
                 y += dH; cnt[1] += 1
             return "%s{%s %s}" % (q.group(1), tcl_fix(x), tcl_fix(y))
         fs = re.sub(r"(dict set ff_bit_sites \{[^}]*\} )\{([\d.]+) ([\d.]+)\}", ft, fs)
-        log.append("ft_bit_sites.tcl: %d sites follow the E face, %d the N face" % tuple(cnt)); wr("ft_bit_sites.tcl", fs)
+        log.append("ft_bit_sites.tcl: %d sites follow the E face, %d the N face" % tuple(cnt))
+    # fixed records (ft_bit_sites / istations) under a moved macro: relocate rigid groups, or refuse the whole step
+    bad = LF.kit_relocate(sol, W, H, rd, exists, wr, log, rd0=lambda f: open(os.path.join(K, f)).read())
+    if bad:
+        raise RuntimeError("leaf_refloor kit refused, nothing written: %d problem(s): %s" % (len(bad), bad[:10]))
+    if not dry:
+        for f, txt in pending.items():       # validate everything first, write only now
+            pth = os.path.join(K, f)
+            if not os.path.exists(pth + ".orig") and os.path.exists(pth):
+                open(pth + ".orig", "w").write(open(pth).read())
+            open(pth, "w").write(txt)
     return mv
 
+
+KIT_FILES = ("ft_bit_sites.tcl", "istations.tcl", "config.mk", "macro_place.tcl", "landing_placement.tcl")
+KITCHECK_GATES = ("input_errors", "stranded")        # the ONLY keys of a scan result that decide the verdict
+# record_overlaps / outside_core / max_hop_um are advisory: real kits carry pre-existing record overlaps and out-of-core cells
+# (relocate_groups scores them against their own before-counts), so a non-zero value there is not by itself a defect.
+# landing_placement.tcl rectangles are not judged here at all -- see LF.scan for why the final kit cannot distinguish a band that
+# rode correctly from one left stranded, and why that gate lives in apply_kit instead.
+
+
+def kitcheck_verdict(r):
+    """(fail?, [(gate, value)]) -- the ONE decision behind both the printed label and the exit code of kitcheck."""
+    bad = [(k, r.get(k)) for k in KITCHECK_GATES if r.get(k)]
+    return bool(bad), bad
+
+
+def kitcheck_label(r):
+    """the label line's verdict, which therefore always names every gate that is set"""
+    fail, bad = kitcheck_verdict(r)
+    return "LEAF_REFLOOR_KITCHECK %s%s" % ("FAIL" if fail else "PASS", (" [%s]" % ", ".join(
+        "%s=%s" % (k, len(v) if isinstance(v, (list, dict)) else v) for k, v in bad)) if bad else "")
+
+
+def cmd_kitcheck(a):
+    """kitcheck SOLUTION KIT: exit 1 when a fixed record (ft_bit_sites / istations cell box) overlaps a MOVED macro's new footprint,
+    or when an input the verdict rests on was missing, unreadable or empty.  The printed label is derived from the same
+    kitcheck_verdict() call as the exit code, so the two can never disagree."""
+    sol = json.load(open(a.solution))
+    texts, errs = {}, []
+    for f in KIT_FILES:
+        p = os.path.join(a.kit, f)
+        if not os.path.exists(p):
+            continue
+        try:
+            with open(p) as fh:
+                texts[f] = fh.read()
+        except OSError as e:
+            errs.append("%s: unreadable (%s)" % (f, e))
+    r = LF.scan(sol, sol["outline_um"][0], sol["outline_um"][1], texts)
+    r["input_errors"] = errs + list(r.get("input_errors") or [])
+    print(kitcheck_label(r), "stranded", r["stranded"], r["by_file"], "| read", r["sizes"],
+          "| advisory record_overlaps", r["rec_overlaps"], "outside_core", r["outside_core"], "max_hop_um", r["max_hop_um"], r["examples"])
+    for e in r["input_errors"]:
+        print("  input:", e)
+    return 1 if kitcheck_verdict(r)[0] else 0
 
 
 def tcl_split(s):
@@ -356,28 +416,45 @@ def kit_istations(K, mvkit, rd, wr, log):
 FACE_STRIP = 120.0       # kit records within this of the E / N face are face-anchored (landing bands, reset taps) and follow it
 
 
-def kit_landing(K, sol, rd, wr, log):
+def kit_landing(K, sol, rd, wr, log, lcores=None, mcores=None):
     """landing_placement.tcl rectangles that stand beside a moved core (original box + 3 um) ride with it"""
     if not os.path.exists(os.path.join(K, "landing_placement.tcl")):
         return
     W0, H0 = sol["outline_old_um"]; dW = sol["outline_um"][0] - W0; dH = sol["outline_um"][1] - H0
     s = rd("landing_placement.tcl"); boxes = [(c["x"] - 3, c["y"] - 3, c["x"] + c["w"] + 3, c["y"] + c["h"] + 3, c["dx"], c["dy"]) for c in sol["cores"] if c["dx"] or c["dy"]]
-    n = [0, 0]
+    n = [0, 0, 0, 0]; strand = []
+    lcores = lcores if lcores is not None else LF.cores_of(sol)
+    mcores = mcores if mcores is not None else lcores
 
-    def rect(q):
-        a = [float(q.group(i)) for i in (2, 3, 4, 5)]
+    def move(a):
+        """-> (new rect, kind): inside a moved core's box + 3 um: rides with it; E / N face strip: follows the face; W / S face strip: stays; else rides with the nearest macro"""
         for x0, y0, x1, y1, dx, dy in boxes:
             if a[0] >= x0 and a[2] <= x1 and a[1] >= y0 and a[3] <= y1:
-                n[0] += 1
-                return "%s{%.5f %.5f %.5f %.5f}" % (q.group(1), a[0] + dx, a[1] + dy, a[2] + dx, a[3] + dy)
+                return [a[0] + dx, a[1] + dy, a[2] + dx, a[3] + dy], 0
         fx = dW if (dW and a[2] >= W0 - FACE_STRIP) else 0.0
         fy = dH if (dH and a[3] >= H0 - FACE_STRIP) else 0.0
         if fx or fy:
-            n[1] += 1
-            return "%s{%.5f %.5f %.5f %.5f}" % (q.group(1), a[0] + fx, a[1] + fy, a[2] + fx, a[3] + fy)
-        return q.group(0)
+            return [a[0] + fx, a[1] + fy, a[2] + fx, a[3] + fy], 1
+        if (a[0] < FACE_STRIP or a[1] < FACE_STRIP) and not LF.rect_stranded(a, a, mcores):        # W / S face strip: the face does not move, its bands (pin rings, face blockages) stay
+            return list(a), 3
+        dx, dy = LF.ride_of(a, lcores)
+        return [a[0] + dx, a[1] + dy, a[2] + dx, a[3] + dy], 2
+
+    def check(new, old, what):
+        if LF.rect_stranded(new, old, mcores):
+            strand.append("%s %s" % (what, [round(v, 3) for v in new]))
+
+    def rect(q):
+        a = [float(q.group(i)) for i in (2, 3, 4, 5)]
+        b, kind = move(a)
+        check(b, a, "landing_placement.tcl")
+        if b == a:
+            return q.group(0)
+        n[kind] += 1                                  # (a rect that stays never gets here)
+        return "%s{%.5f %.5f %.5f %.5f}" % (q.group(1), b[0], b[1], b[2], b[3])
     s = re.sub(r"(\s)\{([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)\}", rect, s)
-    log.append("landing_placement.tcl: %d rectangle(s) beside a moved core ride with it, %d in the E / N face strip follow the face" % (n[0], n[1])); wr("landing_placement.tcl", s)
+    log.append("landing_placement.tcl: %d rectangle(s) beside a moved core ride with it, %d in the E / N face strip follow the face, %d ride with their nearest macro"
+               % (n[0], n[1], n[2])); wr("landing_placement.tcl", s)
     # landing_contract.json bands (rect_um) and reset_taps.tcl N / E face points follow the face too
     if os.path.exists(os.path.join(K, "landing_contract.json")):
         c = json.loads(rd("landing_contract.json")); k = [0]
@@ -386,15 +463,18 @@ def kit_landing(K, sol, rd, wr, log):
             if isinstance(o, dict):
                 for key, v in o.items():
                     if key == "rect_um" and isinstance(v, list) and len(v) == 4:
-                        fx = dW if (dW and v[2] >= W0 - FACE_STRIP) else 0.0; fy = dH if (dH and v[3] >= H0 - FACE_STRIP) else 0.0
-                        if fx or fy:
-                            o[key] = [round(v[0] + fx, 4), round(v[1] + fy, 4), round(v[2] + fx, 4), round(v[3] + fy, 4)]; k[0] += 1
+                        b, kind = move([float(t) for t in v])
+                        check(b, [float(t) for t in v], "landing_contract.json")
+                        if b != [float(t) for t in v]:
+                            o[key] = [round(t, 4) for t in b]; k[0] += 1
                     else:
                         walk(v)
             elif isinstance(o, list):
                 for v in o:
                     walk(v)
-        walk(c); wr("landing_contract.json", json.dumps(c, indent=1)); log.append("landing_contract.json: %d band rect(s) follow the face" % k[0])
+        walk(c); wr("landing_contract.json", json.dumps(c, indent=1)); log.append("landing_contract.json: %d band rect(s) ride / follow the face" % k[0])
+    if strand:
+        raise RuntimeError("leaf_refloor kit refused, nothing written: %d landing rect(s) still overlap a moved macro: %s" % (len(strand), strand[:8]))
     if os.path.exists(os.path.join(K, "reset_taps.tcl")):
         t = rd("reset_taps.tcl"); m = [0]
 
@@ -470,12 +550,13 @@ def main(argv=None):
     p = sp.add_parser("rows"); p.add_argument("solution")
     p = sp.add_parser("kit"); p.add_argument("solution"); p.add_argument("kit"); p.add_argument("--dry", action="store_true")
     p = sp.add_parser("check"); p.add_argument("solution"); p.add_argument("--gap", type=float)
+    p = sp.add_parser("kitcheck"); p.add_argument("solution"); p.add_argument("kit")
     a = ap.parse_args(argv)
     if a.cmd == "fit":
         d = load_cores(a.plan, a.cores, a.type)
         a.lock_w, a.lock_h = d["outline_um"]
         return cmd_solve(a)
-    return {"solve": cmd_solve, "rows": cmd_rows, "kit": cmd_kit, "survey": cmd_survey, "check": cmd_check}[a.cmd](a)
+    return {"solve": cmd_solve, "rows": cmd_rows, "kit": cmd_kit, "survey": cmd_survey, "check": cmd_check, "kitcheck": cmd_kitcheck}[a.cmd](a)
 
 
 if __name__ == "__main__":

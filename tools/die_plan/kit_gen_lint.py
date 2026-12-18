@@ -9,6 +9,9 @@ finding only at synth, place or CTS:
   clock_export_form  a forwarded clock output with a create_generated_clock must use the fwd_buffer export form; the
                      legacy tie text (output BTerm joined onto the source tap net) stops TritonCTS with CTS-0114
   macro_tcl          a kit whose sources instantiate a staged LEF macro must stage MACRO_PLACEMENT_TCL (static sites)
+  cfg7_net1454_obs   (CFG7-NET1454 12-16, S81-NOMOVER pv291547b4 SHORT.M5) a staged ot_s81_cfg7_seq_bfp abstract obstructs M5 over
+                     the signed child's own net1454 segment; a kit routed on an uncovered view can short the parent clock onto it,
+                     and merged DRC finds it hours in.  Kits that do not bind the master are NA.
   bump_pin_at_macro  (BUMP-AT-PLACED 12-15, KV-HUBC kv3_hub_C) every bump die pin io.tcl places (budget.json bump_ports)
                      coincides, layer and rect, with its macro's LEF pin at the PLACED site (MACRO_PLACEMENT_TCL
                      place_macro, i.e. after macro_grid_snap / OT_MACRO_MOVES); a bump left at the plan origin of a
@@ -329,6 +332,60 @@ def kv_site_counts(kd):
     return {k: len(re.findall(r"\{[^{}]*\}", v)) for k, v in re.findall(r"(\S+) \{((?:\{[^{}]*\}\s*)*)\}", m.group(1))}
 
 
+def cfg7_net1454_lefs(kd):
+    """the staged ot_s81_cfg7_seq_bfp abstracts of a kit: macros/<file>.lef named by kit_plan.json for that master, plus any
+    macros/*<master>*.lef.  Empty list = the kit does not bind the master (NA)."""
+    import clock_pin_access as CPA
+    master = CPA.NET1454["master"]
+    names = {p.name for p in sorted((Path(kd) / "macros").glob("*%s*.lef" % master))}
+    plan = Path(kd) / "kit_plan.json"
+    if plan.is_file():
+        try:
+            P = json.loads(plan.read_text())
+        except ValueError:
+            P = {}
+        for t in (P.get("partition_types") or {}).values():
+            for c in (t.get("hard_cores") or []) + (t.get("contents") or []):
+                if c.get("module") == master and c.get("lef"):
+                    names.add(Path(c["lef"]).name)
+    return [p for p in (Path(kd) / "macros" / n for n in sorted(names)) if p.is_file()]
+
+
+def cfg7_net1454_obs(kd):
+    """CFG7-NET1454 12-16 (S81-NOMOVER: pv291547b4 shorted M5 on net1454, three more col_h9_r2 routes started on the same view):
+    a staged ot_s81_cfg7_seq_bfp abstract must obstruct M5 over the signed child's own net1454 segment.  Without it nothing stops
+    the parent clock route from landing on that metal, and the short is only found at merged DRC, hours in.  Kits that do not bind
+    the master are NA."""
+    import clock_pin_access as CPA
+    errs = []
+    lefs = cfg7_net1454_lefs(kd)
+    for f in lefs:
+        covered = CPA.net1454_covered(f.read_text(errors="replace"))
+        if covered is None:
+            # the file is staged for this master (kit_plan hard_core lef / macros/*<master>*.lef) but holds no such MACRO:
+            # truncated, renamed or the wrong view.  stage_kit_cfg7_obs raises here, so a kit reaching the lint in this
+            # state was never run through the step -- never a PASS (CFG7-NET1454 review 12-16, blocker 1).
+            errs.append("macros/%s: no MACRO %s in a view staged for it, so the %s OBS over the cfg7 net1454 window cannot be "
+                        "checked (truncated, renamed or the wrong view). Regenerate the kit with the gen_phys cfg7 OBS step "
+                        "(clock_pin_access.stage_kit_cfg7_obs), do not hand-edit the LEF"
+                        % (f.name, CPA.NET1454["master"], CPA.NET1454["layer"]))
+        if covered is False:
+            errs.append("macros/%s: no %s OBS over the cfg7 net1454 window (x %.3f, y %.3f .. %.3f um); the counted view 020d5e14 "
+                        "carries RECT %s. Regenerate the kit with the gen_phys cfg7 OBS step "
+                        "(clock_pin_access.stage_kit_cfg7_obs), do not hand-edit the LEF"
+                        % (f.name, CPA.NET1454["layer"], CPA.NET1454["x_nm"] / 1000, CPA.NET1454["y0_nm"] / 1000,
+                           CPA.NET1454["y1_nm"] / 1000, CPA.NET1454["rect_um"]))
+        if CPA.false_clk_port(f.read_text(errors="replace")) is True:
+            # CFG7-CLOCK-OPEN (105 held S81 databases, 12-08/12-10): the same rectangle still present as a clk PORT.  Rule C's
+            # OBS does not cure it -- the router targets the PIN -- so the OBS check alone would pass a view that is still open.
+            errs.append("macros/%s: clk[0] still advertises the blanket %s PORT %s, the CFG7-CLOCK-OPEN rectangle: a route may "
+                        "contact it anywhere (the macro VDD strap included) and never reach the real clk stub, an open that "
+                        "stage-1 DRC and the short scan both pass. view_lef.repair_cfg7_clock_port removes it when staging; "
+                        "regenerate the kit, do not hand-edit the LEF"
+                        % (f.name, CPA.NET1454["layer"], CPA.NET1454["rect_um"]))
+    return errs, bool(lefs)
+
+
 def macro_site_count(kd, measured):
     sites = kv_site_counts(kd)
     if sites is None:
@@ -594,6 +651,35 @@ def hook_status_nets(kd, check_problems=None):
     return warns, True
 
 
+def abstract_via_obs(kd):
+    """VIA FIDELITY (S81-COLMERGE-R2 12-16): the kit's own generated views must declare every cut layer their core has at a
+    pin stack.  Reads the abstract_exact receipt the generate_abstract step leaves in the kit, so the check costs nothing and
+    needs no OpenROAD: `cut_missing` names a layer the view omits, and a REFUSED verdict means the cut export failed and the
+    view would have been published cut-blind.  Measured cause 12-15: 17 of 17 S81 column masters carried no V4 while every
+    core has a V4 at each pin-access stack; the parent router then placed its own via 24 nm from the core's (rule 33 nm),
+    giving 447 V4.S.1-2-3 + 2 SHORT.V4 merged-DRC markers in 18 of 18 failing columns.  NA when the kit has no receipt
+    (a kit whose cores ship no generated abstract)."""
+    rec = Path(kd) / "abstract_exact_receipt.json"
+    if not rec.is_file():
+        return [], False
+    try:
+        doc = json.loads(rec.read_text())
+    except (OSError, ValueError) as e:
+        return ["abstract_exact_receipt.json not read: %s: %s" % (type(e).__name__, e)], True
+    errors = []
+    miss = doc.get("cut_missing") or {}
+    if miss:
+        errors.append("the generated view omits cut layers its core has at a pin: %s (view %s); re-form it with --cuts from "
+                      "the core's AE_CUTS_ODB export" % (", ".join("%s core_selected=%s" % (k, v.get("core_selected"))
+                                                                   for k, v in sorted(miss.items())), doc.get("out_sha256")))
+    if doc.get("verdict") == "REFUSED" and any("--require-cuts" in str(p) for p in (doc.get("problems") or [])):
+        errors.append("abstract_exact refused: no cut export was offered, so the view would carry no cut layer "
+                      "(see abstract_exact_cuts.log)")
+    if doc.get("cut_obs_error"):
+        errors.append("the core's cut OBS could not be written into the view: %s" % doc["cut_obs_error"])
+    return errors, True
+
+
 def lint(kd, plan_dir=None, yosys=True, image=IMAGE, mem_gb=8, probe_only=False):
     kd = Path(kd).resolve()
     checks = {}
@@ -617,8 +703,10 @@ def lint(kd, plan_dir=None, yosys=True, image=IMAGE, mem_gb=8, probe_only=False)
     put("clock_export_form", lambda: clock_export_form(kd))
     put("macro_tcl", lambda: macro_tcl(kd))
     put("bump_pin_at_macro", lambda: bump_pin_at_macro(kd))
+    put("cfg7_net1454_obs", lambda: cfg7_net1454_obs(kd))
     put("hdly_nets_dnt", lambda: hdly_nets_dnt(kd))
     put("kit_rtl_paths", lambda: kit_rtl_paths(kd))
+    put("abstract_via_obs", lambda: abstract_via_obs(kd))
     cfg = _cfg(kd)
     res = {}
     if yosys and cfg.get("DESIGN_NAME"):

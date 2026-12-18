@@ -104,3 +104,24 @@ def test_negative_control_real_short_between_different_nets_gates(tmp_path):
     out = _out(tmp_path, rows)
     v = M.judge(M.apply_witness(cmp_for(rows), out, "A"), {})
     assert v["verdict"] == "FAIL" and v["gating_categories"] == {"SHORT.M4": 1} and v["same_pin_landings"] == {"SHORT.M4": 1}
+
+
+@pytest.mark.parametrize("local", [False, True])
+@pytest.mark.parametrize("staged", [False, True])
+def test_parent_witness_uses_stream_tech(tmp_path, monkeypatch, local, staged):
+    """Stack13 parent DEFs reference OT_PG_V4_M5_120, absent from the stock ASAP7 tech."""
+    from types import SimpleNamespace
+
+    if staged:
+        (tmp_path / "stack.lef").write_text("VIA OT_PG_V4_M5_120\n")
+    macro = tmp_path / "macro.lef"
+    macro.touch()
+    args = SimpleNamespace(out=str(tmp_path), parent_def=str(tmp_path / "parent.def"), core=[],
+                           lef=[str(macro)], local=local, image="test", mem_gb=1)
+    monkeypatch.setattr(NW.subprocess, "call", lambda *args, **kw: 1)
+    assert NW.run(args) == 2  # Inspect the Tcl without launching OpenROAD.
+    out = str(tmp_path) if local else "/out"
+    lefdir = str(tmp_path / "witness_lefs") if local else "/lefs"
+    lines = (tmp_path / "witness_parent.tcl").read_text().splitlines()
+    assert lines[:-2] == ["read_lef " + path for path in M.stream_lefs(tmp_path, out) + [lefdir + "/macro.lef"]]
+    assert lines[-2].startswith("read_def ")

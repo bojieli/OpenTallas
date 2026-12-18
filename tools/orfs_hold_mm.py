@@ -9,6 +9,7 @@ DPO/mirroring and before its unchanged placement check. Applied like tools/orfs_
 import hashlib
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -123,10 +124,16 @@ def patch_final_dpl(scripts: Path) -> str:
     # grt183_make.sh can install its residual-site retry before this patch runs.
     # Keep that retry immediately before the mandatory placement check.
     report = '  utl::info FLW 12 "Placement violations [check_placement -verbose]."'
-    retry = ('  if {[catch {check_placement}]} { puts "OT_DPL35_RELEGAL: check_placement failed after '
-             'improve_placement / mirroring, one more detailed_placement"; '
-             'log_cmd detailed_placement {*}$dpl_args } ;# OT_DPL35_RELEGAL')
+    # DPL-WINDOW-CAP 12-16: the retry line carries the kit's full-window literal when gen_phys capped the window
+    # (grt183_make.sh OT_DPL_WINDOW_FULL), so match its recognizable shape rather than one fixed string.  Still fail
+    # closed: exactly one retry, carrying the "one more detailed_placement" phrase, immediately before the report.
+    retry_re = re.compile(r"(?m)^  if \{\[catch \{check_placement\}\]\} \{[^\n]*one more detailed_placement"
+                          r"[^\n]*\} ;# OT_DPL35_RELEGAL$")
     if "OT_DPL35_RELEGAL" in text:
+        found = retry_re.findall(text)
+        if len(found) != 1:
+            raise SystemExit("orfs_hold_mm: unrecognized residual-site retry in detail_place.tcl; refusing")
+        retry = found[0]
         sequence = retry + "\n" + report
         if text.count(retry) != 1 or text.count(sequence) != 1:
             raise SystemExit("orfs_hold_mm: unrecognized residual-site retry in detail_place.tcl; refusing")

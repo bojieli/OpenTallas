@@ -309,3 +309,54 @@ def test_reservation_of_another_sha_export_dir_is_never_copied(tmp_path):
     (decoy / "signoff.json").write_text("{}")
     r = KL.build_kit(UNIT, odb, sha, tmp_path / "kit", [exp / "qwen_compute"], [don.parent], [mac], stack13_cfg=True)
     assert r["sources"]["m9_reservation"].startswith("ABSENT") and not (Path(r["kit"]) / "pdn.tcl").exists()
+
+
+@pytest.mark.parametrize("tag, expected", [("R", []), ("L", ["LVT"]), ("SL", ["LVT", "SLVT"])])
+def test_kitless_routed_thresholds(tmp_path, monkeypatch, tag, expected):
+    monkeypatch.setenv("OT_NOMCAP", "1")
+    monkeypatch.setenv("OT_MULTIVT", "off")
+    odb, old, exp, don, mac = world(tmp_path)
+    odb.write_bytes(b"\0BUF_ASAP7_75t_R\0INVx1_ASAP7_75t_" + tag.encode() + b"\0")
+    sha = hashlib.sha256(odb.read_bytes()).hexdigest()
+    tags = set()
+    assert KL.sha256_file(odb, block=3, vt_tags=tags) == sha
+    assert list(KL.timing_vts(tags)) == expected
+    d = next((exp / "qwen_compute").iterdir())
+    d.rename(d.with_name(d.name.replace(old[:10], sha[:10])))
+    k = tmp_path / "kit"
+    r = KL.build_kit(UNIT, odb, sha, k, [exp / "qwen_compute"], [don], [mac])
+    assert r["sources"]["timing_vts"] == ["RVT"] + expected
+    cfg = (k / "config.mk").read_text()
+    assert (k / "nomcap").exists() == bool(expected)
+    for c, key in (("TT", "TC"), ("FF", "BC")):
+        assert f"export {key}_LIB_FILES = $({key}_NLDM_LIB_FILES) /work/macros/ch_l0_{c.lower()}.lib" in cfg
+        for vt in ("LVT", "SLVT"):
+            assert (f"_AO_{vt}_{c}_" in cfg) == (vt in expected)
+            if vt in expected:
+                assert (k / "nomcap" / f"asap7sc7p5t_INVBUF_{vt}_{c}_nldm_220122.lib.gz").is_file()
+    receipt = k / "KITLESS.json"
+    assert KL.cached_kit(receipt, sha)["kit"] == str(k)
+    with pytest.raises(KL.KitlessError, match="SHA"):
+        KL.cached_kit(receipt, old)
+    legacy = json.loads(receipt.read_text())
+    del legacy["sources"]["timing_vts"]
+    receipt.write_text(json.dumps(legacy))
+    if expected:
+        with pytest.raises(KL.KitlessError, match="mixed VT"):
+            KL.cached_kit(receipt, sha)
+    else:
+        assert KL.cached_kit(receipt, sha)["kit"] == str(k)
+
+
+def test_cached_kit_rechecks_odb_with_new_receipt(tmp_path):
+    odb, sha, exp, don, mac = world(tmp_path)
+    k = tmp_path / "kit"
+    KL.build_kit(UNIT, odb, sha, k, [exp / "qwen_compute"], [don], [mac])
+    receipt = k / "KITLESS.json"
+    base = k / "base" / "6_final.odb"
+    base.write_bytes(b"BUF_ASAP7_75t_L")
+    with pytest.raises(KL.KitlessError, match="bytes differ"):
+        KL.cached_kit(receipt, sha)
+    base.unlink()
+    with pytest.raises(KL.KitlessError, match="unreadable"):
+        KL.cached_kit(receipt, sha)

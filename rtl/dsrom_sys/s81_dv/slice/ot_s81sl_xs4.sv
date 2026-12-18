@@ -673,6 +673,27 @@ endmodule
 
 // ===================================================================================================================== top
 // INSTANCE selects simulation images only; empty preserves the historical ROM names.
+// XOUT (lane S81-DSDV-OUTLINE 12-17; structural fix "register relays" for the x out leg): XOUT plain flops on xw_v / xw_d
+// (1,101 b) after the output register xw_q, so the 1.1-1.6 mm leg from the streamer to the N-face pin registers (x_o0 / x_o1) is cut
+// into <= 405 um hops (reach 405).  Opt-in, default 0 = the existing logic (no cell added).  Bare plan defines OT_S81SL_XS4_XOUT1 ..
+// OT_S81SL_XS4_XOUT4 select the depth (or +define+OT_S81SL_XS4_XOUT=n).  xw_v / xw_d / fault = the default form XOUT edges later.
+// The fault chain stages have the async reset of the sticky flag (rst_l[30]), so a reset clears fault at once, not XOUT edges later.
+// Mutants (negative controls): OT_S81SL_XS4_MUT_XOUT = the data chain has XOUT - 1 stages; OT_S81SL_XS4_MUT_FRST = the fault chain
+// stages have no reset.
+`ifndef OT_S81SL_XS4_XOUT
+`ifdef OT_S81SL_XS4_XOUT4
+`define OT_S81SL_XS4_XOUT 4
+`elsif OT_S81SL_XS4_XOUT3
+`define OT_S81SL_XS4_XOUT 3
+`elsif OT_S81SL_XS4_XOUT2
+`define OT_S81SL_XS4_XOUT 2
+`elsif OT_S81SL_XS4_XOUT1
+`define OT_S81SL_XS4_XOUT 1
+`else
+`define OT_S81SL_XS4_XOUT 0
+`endif
+`endif
+
 module ot_s81sl_xs4 #(parameter INSTANCE = "") (
     input  wire          clk,
     input  wire          rst_n,
@@ -1560,10 +1581,25 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
         end
     reg [1100:0] xw_q;
     always @(posedge clk) xw_q <= xw_l;
-    assign xw_d = xw_q;
-    assign xw_v = xw_q[0];
+`ifdef OT_S81SL_XS4_MUT_XOUT
+    localparam integer XOUT_N = (`OT_S81SL_XS4_XOUT > 0) ? `OT_S81SL_XS4_XOUT - 1 : 0;
+`else
+    localparam integer XOUT_N = `OT_S81SL_XS4_XOUT;
+`endif
+    // XOUT data chain: one named register per stage (a reg array would be inferred as a memory and lose the keep)
+    wire [1100:0] xo_c [0:XOUT_N];
+    assign xo_c[0] = xw_q;
+    genvar xo_i;
+    generate for (xo_i = 0; xo_i < XOUT_N; xo_i = xo_i + 1) begin : g_xo
+        (* keep = "true" *) reg [1100:0] r;
+        always @(posedge clk) r <= xo_c[xo_i];
+        assign xo_c[xo_i+1] = r;
+    end endgenerate
+    assign xw_d = xo_c[XOUT_N];
+    assign xw_v = xo_c[XOUT_N][0];
 
     // ================================================================== sticky fault (registered output)
+    reg fault_p;   // the sticky fault flop of the selected form; the XOUT chain (default 0 = wire) follows it
 `ifdef OT_S81SL_XS4_NARROW
     reg fault_i;
     always @(posedge clk or negedge rst_l[30])
@@ -1571,7 +1607,7 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
         else if (is_fault || cal_fault || ctl_fault || wr_fault || rd_fault || lx_fault) fault_i <= 1'b1;
     wire fault_t;
     ot_s81sl_xs4_hop #(.W(1), .N(9 + RHOP + PHOP)) u_nx (.clk(clk), .d(fault_i), .q(fault_t));
-    always @(posedge clk) fault <= fault_t;
+    always @(posedge clk) fault_p <= fault_t;
 `elsif OT_S81SL_XS4_RDQ
     reg fault_i, fault_h;
     always @(posedge clk or negedge rst_l[30])
@@ -1580,12 +1616,28 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
     wire fault_t;
     ot_s81sl_xs4_hop #(.W(1), .N(RHOP + PHOP)) u_cx (.clk(clk), .d(fault_h), .q(fault_t));
     always @(posedge clk) fault_h <= fault_i;
-    always @(posedge clk) fault <= fault_t;
+    always @(posedge clk) fault_p <= fault_t;
 `else
     always @(posedge clk or negedge rst_l[30])
-        if (!rst_l[30]) fault <= 1'b0;
-        else if (is_fault || cal_fault || ctl_fault || wr_fault || rd_fault || lx_fault) fault <= 1'b1;
+        if (!rst_l[30]) fault_p <= 1'b0;
+        else if (is_fault || cal_fault || ctl_fault || wr_fault || rd_fault || lx_fault) fault_p <= 1'b1;
 `endif
+    // XOUT fault chain: the same XOUT edges as xw_v / xw_d; each stage has the async reset of the sticky flag
+    wire fo_c [0:XOUT_N];
+    assign fo_c[0] = fault_p;
+    genvar fo_i;
+    generate for (fo_i = 0; fo_i < XOUT_N; fo_i = fo_i + 1) begin : g_fo
+        (* keep = "true" *) reg r;
+`ifdef OT_S81SL_XS4_MUT_FRST
+        always @(posedge clk) r <= fo_c[fo_i];
+`else
+        always @(posedge clk or negedge rst_l[30])
+            if (!rst_l[30]) r <= 1'b0;
+            else r <= fo_c[fo_i];
+`endif
+        assign fo_c[fo_i+1] = r;
+    end endgenerate
+    always @* fault = fo_c[XOUT_N];
 `undef OT_XS4_MRD
 `undef OT_XS4_ERD
 `undef OT_XS4_QL0

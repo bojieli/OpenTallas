@@ -9,19 +9,53 @@ class R:
 class T(unittest.TestCase):
     def test_copies_from_a_donor_only_to_hosts_without_it(self):
         have = {"epyc8": True, "epyc9": False, "epyc13": False}
-        calls = []
+        relays = []
         def run(h, cmd, timeout=300):
-            calls.append((h, cmd))
-            if "set -o pipefail; tar -C" in cmd:     # the copy, run on the donor
-                target = cmd.split("ControlPath=none ")[1].split()[0]
-                have[target] = True
-                return R(0)
             if "import pytest, xdist" in cmd:
                 return R(0 if have[h] else 1)
             return R(1)
-        out = G.ensure(["epyc8", "epyc9", "epyc13"], run=run, log=lambda *_: None)
+        def relay(cmd, timeout=600):
+            relays.append(cmd)
+            target = cmd.split("|")[1].split("ControlPath=none ")[1].split()[0]
+            have[target] = True
+            return R(0)
+        out = G.ensure(["epyc8", "epyc9", "epyc13"], run=run, relay=relay, log=lambda *_: None)
         self.assertEqual(out, [("epyc9", "copied from epyc8"), ("epyc13", "copied from epyc8")])
-        self.assertTrue(all(c[0] == "epyc8" for c in calls if "tar -C" in c[1]))
+        self.assertEqual(len(relays), 2)
+
+    def test_copy_is_relayed_through_this_machine_never_ssh_from_the_donor(self):
+        # R78 C1: the donor cannot resolve the hub alias of the target ('Could not resolve hostname intel3', rc 255)
+        have = {"epyc8": True, "intel3": False}
+        seen = {"donor_cmds": [], "relay": []}
+        def run(h, cmd, timeout=300):
+            if "import pytest, xdist" in cmd:
+                return R(0 if have[h] else 1)
+            seen["donor_cmds"].append((h, cmd))
+            return R(1)
+        def relay(cmd, timeout=600):
+            seen["relay"].append(cmd)
+            have["intel3"] = True
+            return R(0)
+        G.ensure(["epyc8", "intel3"], run=run, relay=relay, log=lambda *_: None)
+        self.assertEqual(seen["donor_cmds"], [])
+        left, right = seen["relay"][0].split(" | ")
+        self.assertIn("epyc8", left)
+        self.assertIn("tar -C", left)
+        self.assertIn("intel3", right)
+
+    def test_failed_copy_is_a_failure(self):
+        have = {"epyc8": True, "intel3": False}
+        run = lambda h, cmd, timeout=300: R(0 if have.get(h) and "import pytest" in cmd else 1)
+        out = G.ensure(["epyc8", "intel3"], run=run, relay=lambda cmd, timeout=600: R(255), log=lambda *_: None)
+        self.assertEqual(out, [("intel3", "COPY-FAILED rc 255")])
+        self.assertEqual(G.failed(out), [("intel3", "COPY-FAILED rc 255")])
+        self.assertEqual(G.failed([("a", "NO-DONOR")]), [("a", "NO-DONOR")])
+        self.assertEqual(G.failed([("a", "copied from b"), ("c", "would copy from b")]), [])
+        import unittest.mock as M
+        with M.patch.object(G, "ensure", return_value=out):
+            self.assertEqual(G.main(["--hosts", "epyc8,intel3"]), 1)
+        with M.patch.object(G, "ensure", return_value=[]):
+            self.assertEqual(G.main(["--hosts", "epyc8"]), 0)
 
     def test_no_donor_and_dry(self):
         run = lambda h, cmd, timeout=300: R(1)
@@ -53,17 +87,22 @@ class T(unittest.TestCase):
             self.assertEqual((root / "venv/bin/python").read_bytes(), payload)
 
     def test_hub_home_seed_is_available_when_all_fleet_links_are_dangling(self):
-        calls = []
+        calls, relays = [], []
+        copied = []
         def run(host, command, timeout=300):
             calls.append((host, command))
-            if command.startswith("set -o pipefail; tar -C"):
-                return R(0)
             if command.startswith('"$HOME/merge-queue/venv/bin/python"'):
                 return R(0 if host == "intel2" else 1)
-            return R(0 if len(calls) > 4 else 1)
-        self.assertEqual(G.ensure(["epyc9", "intel2"], run=run, log=lambda *_: None),
-                         [("epyc9", "copied from intel2"), ("intel2", "copied from intel2")])
-        self.assertTrue(any(host == "intel2" and 'tar -C "$HOME/merge-queue/venv" -cf - .' in command for host, command in calls))
+            if "import pytest, xdist" in command:
+                return R(0 if host in copied else 1)
+            return R(1)
+        def relay(cmd, timeout=600):
+            relays.append(cmd)
+            copied.append(cmd.split("|")[1].split("ControlPath=none ")[1].split()[0])
+            return R(0)
+        out = G.ensure(["epyc9", "intel2"], run=run, relay=relay, log=lambda *_: None)
+        self.assertEqual(out, [("epyc9", "copied from intel2"), ("intel2", "copied from intel2")])
+        self.assertTrue(any('tar -C "$HOME/merge-queue/venv" -cf - .' in c for c in relays))
 
 
 if __name__ == "__main__":

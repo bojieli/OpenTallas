@@ -302,6 +302,55 @@ exec "$REAL_GIT" "$@"
         self.assertEqual((self.hub / "RELEASE_TREE.md").read_text(), "t1\ncoordinator body\n")
         self.assertIn("discarded local edit of generated RELEASE_TREE.md", r.stdout)
 
+    def test_autopilot_rewritten_state_and_count_ledger_do_not_fail_the_sync(self):
+        # R78 C12: SYNC-FAILED since 12-10 on autopilot/OWNERS.tsv, kit_wave_stages.tsv, tick_hosts.tsv and lanes/.count-ledger-rows.json
+        for f in ("autopilot/OWNERS.tsv", "autopilot/kit_wave_stages.tsv", "autopilot/tick_hosts.tsv", "lanes/.count-ledger-rows.json"):
+            (self.hub / f).write_text("v1\n")
+        self.git(self.hub, "add", "-A")
+        self.git(self.hub, "commit", "-qm", "state v1")
+        self.assertEqual(self.sync().returncode, 0)
+        for f in ("autopilot/OWNERS.tsv", "autopilot/kit_wave_stages.tsv", "autopilot/tick_hosts.tsv"):
+            (self.hub / f).write_text("rewritten, not appended\n")
+        (self.hub / "lanes/.count-ledger-rows.json").write_text("{\"rows\": 2}\n")
+        r = self.sync()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse((self.hub / "autopilot/HUB-SYNC-FAILED").exists())
+        self.assertEqual((self.hub / "autopilot/OWNERS.tsv").read_text(), "rewritten, not appended\n")   # live: kept, not committed, not discarded
+        self.assertEqual(self.remote_file("autopilot/OWNERS.tsv"), "v1\n")
+        self.assertEqual(self.remote_file("lanes/.count-ledger-rows.json"), "{\"rows\": 2}\n")        # append class: committed and pushed
+
+    def test_cancel_marks_one_line_append_is_committed_not_a_failure(self):
+        # PR-REVIEW-150 D1: the live HUB-SYNC-FAILED named autopilot/cancel_marks.tsv (a one-line append) as a fourth non-log file
+        (self.hub / "autopilot/cancel_marks.tsv").write_text("1797419705\t/srv/x/gen\tUNSIGNABLE watchdog\tCANCEL-UNSIGNABLE: flat\n")
+        self.git(self.hub, "add", "-A")
+        self.git(self.hub, "commit", "-qm", "marks v1")
+        self.assertEqual(self.sync().returncode, 0)
+        self.append(self.hub, "autopilot/cancel_marks.tsv", "1797440405\t/srv/y/gen\tDESIGN-FAIL watchdog\tCANCEL-DESIGN: GRT-0273")
+        r = self.sync()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse((self.hub / "autopilot/HUB-SYNC-FAILED").exists())
+        self.assertIn("/srv/y/gen", self.remote_file("autopilot/cancel_marks.tsv"))
+
+    def test_count_ledger_json_two_sided_edit_is_never_union_merged(self):
+        # PR-REVIEW-150 D2: merge-file --union of a two-sided JSON edit is invalid JSON; the script would have committed it
+        import json
+        (self.hub / "lanes/.count-ledger-rows.json").write_text('{"a": 1, "rows": 1}\n')
+        self.git(self.hub, "add", "-A")
+        self.git(self.hub, "commit", "-qm", "ledger v1")
+        self.assertEqual(self.sync().returncode, 0)
+        (self.hub / "lanes/.count-ledger-rows.json").write_text('{"a": 1, "rows": 2}\n')
+        self.git(self.hub, "commit", "-qam", "hub edit")
+        self.git(self.other, "pull", "-q", "--no-rebase", "origin", B)
+        (self.other / "lanes/.count-ledger-rows.json").write_text('{"a": 5, "rows": 1}\n')
+        self.git(self.other, "commit", "-qam", "other edit")
+        self.git(self.other, "push", "-q", "origin", B)
+        r = self.sync()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        merged = (self.hub / "lanes/.count-ledger-rows.json").read_text()
+        self.assertEqual(json.loads(merged), {"a": 1, "rows": 2})          # this checkout's version, valid JSON
+        self.assertEqual(json.loads(self.remote_file("lanes/.count-ledger-rows.json")), {"a": 1, "rows": 2})
+        self.assertIn("never union-merged", r.stdout)
+
     def test_timer_written_lane_tsv_is_generated_not_a_failure(self):
         # FABLE-FLOW-2000 (d): lanes/NOPROG.tsv dirty between the stage timer's write and its commit raised HUB-SYNC-FAILED 494 times
         (self.hub / "lanes/NOPROG.tsv").write_text("v1\n")

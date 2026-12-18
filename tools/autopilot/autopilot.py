@@ -944,9 +944,17 @@ if so:
     corners = d.get("corners") or {}
     measured = {name: {"periods": data["periods"]} for name, data in corners.items()
                 if isinstance(data, dict) and isinstance(data.get("periods"), dict)}
+    for name, data in corners.items():
+        if isinstance(data, dict):
+            if "ck_unclocked" in data:
+                measured.setdefault(name, {})["ck_unclocked"] = data["ck_unclocked"]
+            setup = data.get("check_setup")
+            if isinstance(setup, dict) and "unclocked" in setup:
+                measured.setdefault(name, {})["check_setup"] = {"unclocked": setup["unclocked"]}
     ff = corners.get("ff")
     if isinstance(ff, dict):
         census = {k: ff[k] for k in ("done", "rc", "errors", "std_min_start", "std_wns_min", "std_nviol_min") if k in ff}
+        census.update({k: v for k, v in measured.get("ff", {}).items() if k in ("ck_unclocked", "check_setup")})
         out["signoff"]["ff_census"] = census
         measured.setdefault("ff", {}).update(census)
     if measured:
@@ -3039,18 +3047,28 @@ def private_build_of(j, ps=None):
 
 
 def layer_held(j):
-    """OWNER 12-08: admission by routing layer and tech (ot_m12_hold).  The answer is kept on the job so the kit is read once per
-    exception list"""
+    """OWNER 12-08: admission by routing layer and tech (ot_m12_hold), judged for the job's REAL goal (a cts / place job on a below-M9 kit is not a routing build and is
+    not held; a route / finish / grt / auto job is).  The answer is cached on the job only while nothing it was read from has changed: the exception list, the goal, the
+    kit's config.mk / stack_ceiling.json (size + mtime, when the kit is on this host) and a 5-minute bucket (a kit on another host cannot be stat'ed cheaply), so a
+    kit converted to M9 is released at the next tick that sees it"""
     try:
         sys.path.insert(0, str(HERE.parent / "fleet"))
         import ot_m12_hold as H
-        key = "|".join(sorted(H.exceptions())) or "none"
+        goal = str(j.get("goal") or "route")
+        sig = []
+        for f in ("config.mk", "stack_ceiling.json"):
+            try:
+                st = os.stat(os.path.join(j["path"], f))
+                sig.append(f"{st.st_size}:{int(st.st_mtime)}")
+            except OSError:
+                sig.append("-")
+        key = "|".join(["|".join(sorted(H.exceptions())) or "none", goal, ",".join(sig), str(int(time.time() // 300))])
         seen = j.get("layer_hold") or {}
         if seen.get("from") != key:
-            why = H.refusal(j["path"], ["run_kit.sh"], [j.get("host")] if j.get("host") else [])
-            j["layer_hold"] = seen = {"from": key, "why": why}
-            if why:
+            why = H.refusal(j["path"], ["bash", "run_kit.sh", j["path"], goal], [j.get("host")] if j.get("host") else [])
+            if why and why != seen.get("why"):                    # one line per queued job and per change of verdict, not one per 5-minute re-read
                 log(f"SUBMIT-HELD {j['id']} {j.get('die')}/{j.get('type')}: {why}")
+            j["layer_hold"] = seen = {"from": key, "why": why}
         return bool(seen.get("why"))
     except (ImportError, OSError, KeyError):
         return False
@@ -4660,7 +4678,39 @@ def retained_publish_negative(j, client, probe=None):
     return {"host": host, "signoff": so, "failed_gates": failed}
 
 
-NEXT_ITERATION = COORD / "lanes" / "NEXT-ITERATION.tsv"     # OVERFLOW-STOP: time, type, host, overflow, stopped_at, hotspot_um, kept_db, owner, source
+NEXT_ITERATION = COORD / "lanes" / "NEXT-ITERATION.tsv"     # OVERFLOW-STOP; columns = NEXT_ITERATION_COLS
+NEXT_ITERATION_COLS = ("time", "type", "host", "overflow", "stopped_at", "hotspot_um", "kept_db", "owner", "source", "cong_class", "fix")
+NEXT_ITERATION_HEADER = "\t".join(NEXT_ITERATION_COLS) + "\n"
+
+
+def tsv_reheader(old, header):
+    """-> (table text whose header row is `header`, data rows padded, data rows still wider than the header).
+
+    A ledger written before a column was added keeps its narrower header while the current writer appends wider rows underneath, so every
+    reader that indexes positionally is silently off by the difference.  Measured on the hub 2026-12-16: lanes/NEXT-ITERATION.tsv declares
+    9 columns and 92 of its 106 data rows carry 11, because `cong_class` and `fix` were added to the writer after the file existed and the
+    writer only ever emits a header for a file that is not there yet.  Re-head and pad instead of appending under the wrong header.
+
+    A row WIDER than the header is never truncated -- that would destroy the evidence the row exists to carry.  It is counted and reported
+    so the mismatch is visible rather than silent.  The first line is treated as a header only when its first field is the header's first
+    column name, so a file with no header keeps all of its rows."""
+    want = header.rstrip("\n").split("\t")
+    lines = (old or "").splitlines()
+    if not lines:
+        return header, 0, 0
+    headed = lines[0].split("\t")[0] == want[0]
+    if headed and lines[0].split("\t") == want:
+        return (old if old.endswith("\n") else old + "\n"), 0, 0
+    out, padded, wider = [], 0, 0
+    for ln in (lines[1:] if headed else lines):
+        f = ln.split("\t")
+        if len(f) < len(want):
+            f += [""] * (len(want) - len(f))
+            padded += 1
+        elif len(f) > len(want):
+            wider += 1
+        out.append("\t".join(f))
+    return header + ("\n".join(out) + "\n" if out else ""), padded, wider
 OVF_LINE_RE = re.compile(r"OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=(\S+) rule=(\S+) overflow=(\d+) hot=(\S+)")
 OVF_CONG_RE = re.compile(r"\bcong_class=(\S+) fix=([^\s;]+)")     # CONG-CLASS 12-07: the kind of congestion and its fix, from the kit's stop line
 
@@ -4693,8 +4743,12 @@ def record_next_iteration(j, reasons, path=None):
     host = j.get("ran_on") or j.get("host") or "?"
     kit = f"{host}:{j.get('path') or '?'}"
     try:
-        old = path.read_text(errors="replace") if path.is_file() else (
-            "time\ttype\thost\toverflow\tstopped_at\thotspot_um\tkept_db\towner\tsource\tcong_class\tfix\n")
+        old = path.read_text(errors="replace") if path.is_file() else NEXT_ITERATION_HEADER
+        # the file may predate a column this writer emits: re-head it instead of appending a wider row under a narrower header
+        old, padded, wider = tsv_reheader(old, NEXT_ITERATION_HEADER)
+        if padded or wider:
+            log("NEXT-ITERATION %s re-headed to %d columns (%s): %d rows padded, %d rows still wider than the header"
+                % (path, len(NEXT_ITERATION_COLS), ",".join(NEXT_ITERATION_COLS), padded, wider))
         cg = OVF_CONG_RE.search(reasons or "")
         cls, fix = (cg[1], cg[2]) if cg else ("UNCLASSIFIED", "")
         scls, stale = cong_stale_line(reasons)

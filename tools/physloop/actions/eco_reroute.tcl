@@ -364,6 +364,37 @@ if {[env_or ER_KEEPOUTS ""] ne ""} {
 if {[env_or ER_FASTROUTE_TCL ""] ne ""} { source $::env(ER_FASTROUTE_TCL) } else { set_routing_layers -signal [env_or ER_MIN_LAYER M2]-[env_or ER_MAX_LAYER M7] }
 # The rip list already holds exact dbNets. STA pattern lookup can drop escaped bus-bit names.
 foreach n $rip { grt::add_net_to_route $n }
+# S81-LEAF-OVF F5: a block routed with the die pad keepout (block property OT_PAD_KEEPOUT_ROUTE) gets it again for this GRT / DRT and
+# loses it before edited.odb is written (tools/die_plan/pad_keepout.tcl ot_pad_eco_begin / _end); any other block: no-op
+# pad_keepout.tcl from ER_PAD_KEEPOUT_TCL, else beside this file (eco_reroute.py copies it to /out), else the kit's /work copy, else the tree
+foreach c [list [env_or ER_PAD_KEEPOUT_TCL ""] [file join [file dirname [info script]] pad_keepout.tcl] /work/pad_keepout.tcl \
+               [file join [file dirname [info script]] .. .. die_plan pad_keepout.tcl]] {
+  if {$c ne "" && [file exists $c]} { unset -nocomplain ::ot_pad_keepout_version; source $c
+    if {[info exists ::ot_pad_keepout_version] && $::ot_pad_keepout_version >= 2} break }   ;# review-177 M1: an older copy -> next candidate
+}
+# review-177 M1: a pad_keepout.tcl counts only at ::ot_pad_keepout_version >= 2 (its ot_pad_eco_end drops tagged leftovers); an older copy
+# (a kit's /work copy from #168: begin / end without the drop) is treated like a missing file, so the fallback below decides.
+proc ot_pad_eco_file_ok {} {
+  expr {[info exists ::ot_pad_keepout_version] && $::ot_pad_keepout_version >= 2 && [llength [info procs ot_pad_eco_begin]] && [llength [info procs ot_pad_eco_end]]}
+}
+# S81-LEAF-OVF N3 (same proc in hold_eco.tcl, eco2_session.tcl, eco_drt_guard.tcl, eco_reroute.tcl): no pad_keepout.tcl reachable.
+# FAIL CLOSED: a block that wants the keepout (OT_PAD_KEEPOUT_ROUTE) or already holds tagged keepouts is refused at begin, before
+# anything is routed or written.  OT_PAD_ECO=0 re-routes without it and removes the tagged leftovers by property (pure OpenDB), so no
+# output carries them; at end any tagged leftover is removed the same way.  A block with neither: nothing happens.
+proc ot_pad_eco_nofile {step tag} {
+  if {[info commands odb::dbIntProperty_find] eq ""} { return 0 }
+  set b [ord::get_db_block]
+  set tagged {}
+  foreach o [$b getObstructions] { if {[odb::dbIntProperty_find $o OT_PAD_KEEPOUT] ne "NULL"} { lappend tagged $o } }
+  set off [expr {[info exists ::env(OT_PAD_ECO)] && $::env(OT_PAD_ECO) ne "" && !$::env(OT_PAD_ECO)}]
+  if {$step eq "begin" && !$off && ([llength $tagged] || [odb::dbIntProperty_find $b OT_PAD_KEEPOUT_ROUTE] ne "NULL")} {
+    error "OT_PAD_ECO REFUSED ($tag): the block wants the die pad keepout (OT_PAD_KEEPOUT_ROUTE, [llength $tagged] tagged obstructions) but no pad_keepout.tcl is reachable: nothing routed or written (OT_PAD_ECO=0 re-routes without it)"
+  }
+  foreach o $tagged { odb::dbObstruction_destroy $o }
+  if {[llength $tagged]} { puts "OT_PAD_ECO $tag: [llength $tagged] tagged pad keepouts removed (no pad_keepout.tcl)" }
+  return [llength $tagged]
+}
+if {[ot_pad_eco_file_ok]} { ot_pad_eco_begin eco_reroute } else { ot_pad_eco_nofile begin eco_reroute }
 global_route -allow_congestion -verbose
 ot_clk_freeze_assert er_grt
 # a ripped local net GRT gives no guide gets the gcell box on the two lowest layers (as eco2_session, C-ECO2-GRT-NOGUIDE)
@@ -395,6 +426,7 @@ ot_clk_freeze_assert er_drt
 set drvs [drt::detailed_route_num_drvs]
 foreach o $keepout_obs { odb::dbObstruction_destroy $o }
 if {[llength $keepout_obs]} { say "keepouts removed ([llength $keepout_obs])" }
+if {[ot_pad_eco_file_ok]} { ot_pad_eco_end eco_reroute } else { ot_pad_eco_nofile end eco_reroute }
 set open {}
 foreach n $rip { if {[llength [$n getITerms]] + [llength [$n getBTerms]] >= 2 && ([$n getWire] eq "NULL" || [$n getWire] eq "")} { lappend open [$n getName] } }
 set lost 0; set changed 0

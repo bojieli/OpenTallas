@@ -3,7 +3,9 @@
 For every <root>/claude/<lane>/<entry>/.ot-keep-until and <lane>/.ot-keep-until: classify against now (expired / <6h / wrong format / ok); with --apply rewrite
 the first line to now+47h (text kept) when the entry was written in the last RECENT_H hours.  Also: for the CRITICAL lanes, an entry written in the last
 RECENT_H hours with no valid marker (and no lane marker) gets one (apply)."""
-import os, re, sys, time, json
+import os, re, subprocess, sys, time, json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ot_marker as M                    # MARKER-READ-1216: the one safe marker read (FIFO, byte, non-directory and message rules)
 APPLY = "--apply" in sys.argv
 WARN_H = 6.0
 NEWDIR = "--newdir" in sys.argv or APPLY
@@ -21,18 +23,115 @@ host = os.uname().nodename
 rows = []; fixed = 0; added = 0
 
 def classify(m):
-    try: txt = open(m).readline()
-    except OSError: return "unreadable", None
+    # MARKER-READ-1216: was a bare open(m).readline() catching only OSError -- a FIFO at the marker path blocked for ever and a non-UTF-8 marker
+    # raised UnicodeDecodeError straight out of the audit.  Instances 5 and 6 of the class PR #63 fixed; read_marker_line owns both rules now.
+    txt, mt, state = M.read_marker_line(m)
+    if state != M.OK or mt is None: return "unreadable", None
     tok = txt.split()
     if not tok or not tok[0].isdigit() or len(tok[0]) < 9: return "wrong-format", txt
-    until = int(tok[0]); mt = os.stat(m).st_mtime
-    eff = min(until, mt + 172800)
+    until = int(tok[0])
+    eff = min(until, mt + M.KEEP_MAX_S)
     if eff <= now: return "expired", txt
     if eff - now < WARN_H * 3600: return "expiring<%gh" % WARN_H, txt
     if until - now > 49 * 3600: return "ahead>48h(capped by mtime)", txt
     return "ok", txt
 
 RENEW_TAG = "[renewed by FLEET keep_renew]"
+
+# FLEET-FIX 12-17 (COORD, hub disk: review-178's mistaken 22 GB rsync got 5 auto markers and was protected for 24 h+): the AUTO marker (new lane-root entry, text
+# below) is a short-lived bridge for work that is being written, not a lease.
+#  * never on scratch: lanes / entries named review-* / REVIEW-*, or holding a `.scratch` or `.no-auto-keep` file (an existing auto marker there is REMOVED; only
+#    keep_renew's own marker, never a human or lane marker);
+#  * AUTO_HOLD_H (8 h) ahead instead of 30 h at creation and 47 h at renewal, renewed only when < AUTO_WARN_H (4 h) is left and the entry was written in the last
+#    RECENT_H (24 h): an auto marker lapses at most RECENT_H + AUTO_HOLD_H = 32 h after the entry's last write (it was up to ~71 h);
+#  * an existing auto marker on an entry NOT written in the last 24 h is clamped down to now + AUTO_HOLD_H;
+#  * below DISK_ALARM_GB free on the root's filesystem no auto marker is created or renewed (lane, critical, merged-DRC evidence and human markers are untouched);
+#  * with --live-lanes FILE (LIVE-LANES.tsv: a lane is live when it posted in the last 6 h, rebuilt hourly on the hub) no NEW auto marker is created in a lane the
+#    registry does not list; renewal of an existing marker is unchanged;
+#  * the run reports how many auto markers exist and the GB they protect (apparent size, cached, at most AUTO_MEASURE_N entries measured per run).
+AUTO_KEY = "new lane-root entry"
+AUTO_TEXT = "[FLEET keep_renew: new lane-root entry < 24 h, auto marker]"
+# 8 h ahead, renewed under 4 h left (PR-REVIEW-190 N2): a missed run of up to 4 h (the hub cron has failed before) lapses nothing; the worst case is RECENT_H + AUTO_HOLD_H = 32 h
+# after the entry's last write.  A run that finds the previous one more than 60 min ago says so (stderr + "late_run" in the report).
+AUTO_HOLD_H = float(os.environ.get("KEEP_RENEW_AUTO_HOLD_H", "8"))
+AUTO_WARN_H = float(os.environ.get("KEEP_RENEW_AUTO_WARN_H", "4"))
+# the filesystem that matters differs per host (COORD 12-17): on a build host it is the SCRATCH filesystem the entries live on (ROOT; epyc9 scratch2 was at 32 GB while
+# its root was fine), on the hub it is the ROOT filesystem "/" (112 GB free on 12-17; the hub's scratch2 is a separate 3.5 TB disk).  Defaults:
+# build hosts: ROOT, 150 GB (the launch floor); hub: "/", 100 GB (the rt floor).  KEEP_RENEW_DISK_PATH and KEEP_RENEW_DISK_ALARM_GB override per host.
+# The role is EXPLICIT (PR-REVIEW-190 B1: ~/coord/lanes exists on epyc8/9/10/14 too): --role hub|build (keep_renew_all.sh passes it) or KEEP_RENEW_ROLE; default build.
+ROLE = os.environ.get("KEEP_RENEW_ROLE") or (sys.argv[sys.argv.index("--role") + 1] if "--role" in sys.argv and sys.argv.index("--role") + 1 < len(sys.argv) else "build")
+IS_HUB = ROLE == "hub"
+DISK_PATH = os.environ.get("KEEP_RENEW_DISK_PATH") or ("/" if IS_HUB else ROOT)
+DISK_ALARM_GB = float(os.environ.get("KEEP_RENEW_DISK_ALARM_GB") or (100 if IS_HUB else 150))
+AUTO_MEASURE_N = int(os.environ.get("KEEP_RENEW_MEASURE_N", "25"))
+SCRATCH_NAME = re.compile(r"^(?:review|REVIEW)[-_]")      # review-* / REVIEW-* (a separator after the word: reviewed_tiles is a real entry)
+SCRATCH_FLAGS = (".scratch", ".no-auto-keep")
+S = dict(markers=0, renewed=0, clamped=0, removed_scratch=0, skipped_scratch=0, skipped_unregistered=0, skipped_disk=0, protected_gb=0.0, measured=0, unmeasured=0)
+
+def live_lanes():
+    """--live-lanes FILE -> set of lane names with status live (LIVE-LANES.tsv: lane, die, classes, agent, last_post, status, ...); None = no registry given"""
+    if "--live-lanes-csv" in sys.argv:       # keep_renew_all.sh pipes this script to the hosts, which have no lanes/ dir: the hub passes the live names inline
+        try: return {x for x in sys.argv[sys.argv.index("--live-lanes-csv") + 1].split(",") if x} or None
+        except IndexError: return None
+    if "--live-lanes" not in sys.argv: return None
+    try:
+        f = sys.argv[sys.argv.index("--live-lanes") + 1]
+        out = set()
+        for ln in open(f).read().splitlines()[1:]:
+            c = ln.split("\t")
+            if len(c) >= 6 and c[5].strip() == "live": out.add(c[0].strip())
+        return out or None
+    except (OSError, IndexError): return None
+
+def free_gb(path):
+    try:
+        st = os.statvfs(path); return st.f_bavail * st.f_frsize / 1073741824.0
+    except OSError: return None
+
+def is_scratch(lane, d, lp):
+    """reviewer / scratch material: review-* / REVIEW-* lane or entry name, or a .scratch / .no-auto-keep flag on the lane or the entry"""
+    if SCRATCH_NAME.match(lane) or SCRATCH_NAME.match(os.path.basename(d)): return True
+    return any(os.path.lexists(os.path.join(x, f)) for x in (d, lp) for f in SCRATCH_FLAGS)
+
+def is_auto(txt):
+    return M.is_auto_marker(txt)       # the one definition (ot_marker): guard tag AND the auto phrase
+
+def auto_class(m):
+    """classify() with the auto marker's own horizon: expiring when less than AUTO_WARN_H is left"""
+    c, txt = classify(m)
+    if c in ("ok", "ahead>48h(capped by mtime)", "expiring<%gh" % WARN_H):
+        tok = (txt or "").split()
+        left = min(int(tok[0]), os.lstat(m).st_mtime + M.KEEP_MAX_S) - now
+        c = "ok" if left >= AUTO_WARN_H * 3600 else "expiring<%gh" % AUTO_WARN_H
+    return c, txt
+
+def write_auto(m, txt):
+    rest = strip_renew_tags(" ".join((txt or "").split()[1:]) if txt and txt.split() and txt.split()[0].isdigit() else (txt or "").strip())
+    tmp = m + ".tmp%d" % os.getpid()
+    open(tmp, "w").write("%d %s %s\n" % (int(now + AUTO_HOLD_H * 3600), rest[:200], RENEW_TAG))
+    os.replace(tmp, m)
+
+def measure_auto(dirs):
+    """GB the auto markers protect (apparent size, du): cached in <state>.sizes, at most AUTO_MEASURE_N entries (oldest measurement first) per run"""
+    cache_f = CACHE_F + ".sizes"
+    try: cache = json.load(open(cache_f))
+    except (OSError, ValueError): cache = {}
+    cache = {k: v for k, v in cache.items() if k in set(dirs)}
+    todo = sorted((d for d in dirs), key=lambda d: cache.get(d, [0, 0])[0])[:AUTO_MEASURE_N]
+    t0 = time.time()
+    for d in todo:
+        if time.time() - t0 > 60: break
+        try:
+            o = subprocess.run(["du", "-sk", "--apparent-size", d], capture_output=True, text=True, timeout=20).stdout.split()
+            cache[d] = [now, round(int(o[0]) / 1048576.0, 2)]
+        except (subprocess.TimeoutExpired, OSError, ValueError, IndexError): pass
+    if APPLY:
+        try:
+            os.makedirs(os.path.dirname(cache_f), exist_ok=True)
+            json.dump(cache, open(cache_f + ".tmp", "w")); os.replace(cache_f + ".tmp", cache_f)
+        except OSError: pass
+    S["protected_gb"] = round(sum(v[1] for v in cache.values()), 1)
+    S["measured"] = len(cache); S["unmeasured"] = len(dirs) - len(cache)
 
 def strip_renew_tags(rest):
     """PR #37 review: every renewal appended a tag and the text was cut at 200 chars, so a marker piled up tags and ended in a cut-off one.
@@ -162,9 +261,13 @@ def top_stamp(d):
         return None
 
 def marker_left_s(m):
+    # MARKER-READ-1216: same read as classify above, through the one helper (a FIFO here blocked for ever; the 172800 was a third copy of the cap)
+    line, mt, state = M.read_marker_line(m)
+    if state != M.OK or mt is None:
+        return 0
     try:
-        return min(int(open(m).readline().split()[0]), os.stat(m).st_mtime + 172800) - now
-    except (OSError, ValueError, IndexError):
+        return min(int(line.split()[0]), mt + M.KEEP_MAX_S) - now
+    except (ValueError, IndexError):
         return 0
 
 def recently_written(d, may_cache=True):
@@ -195,6 +298,17 @@ def recently_written(d, may_cache=True):
     idle_cache[d] = [now, top_stamp(d)]
     return False
 
+registry = live_lanes()
+_lastrun_f = CACHE_F + ".lastrun"
+try: _since = (now - float(open(_lastrun_f).read())) / 60.0
+except (OSError, ValueError): _since = None
+if _since is not None and _since > 60:
+    S["late_run"] = True
+    print("keep_renew WARNING: the previous run was %.0f min ago (> 60 min): auto markers (8 h horizon, renewed under 4 h left) may be close to lapsing" % _since, file=sys.stderr)
+S["since_last_run_min"] = None if _since is None else round(_since, 1)
+_f = free_gb(DISK_PATH)
+low_disk = _f is not None and _f < DISK_ALARM_GB
+auto_dirs = []
 for lane in sorted(os.listdir(ROOT)):
     lp = os.path.join(ROOT, lane)
     if not os.path.isdir(lp) or os.path.islink(lp): continue
@@ -211,6 +325,33 @@ for lane in sorted(os.listdir(ROOT)):
         m = os.path.join(d, ".ot-keep-until")
         if os.path.isfile(m):
             c, txt = classify(m)
+            if d != lp and d not in evid and is_auto(txt):
+                # FLEET-FIX 12-17: keep_renew's own auto marker (see the header comment above AUTO_KEY)
+                if is_scratch(lane, d, lp):
+                    S["removed_scratch"] += 1; rows.append((host, os.path.relpath(m, ROOT), "AUTO-REMOVED-SCRATCH"))
+                    if APPLY:
+                        try: os.unlink(m)
+                        except OSError as e: rows.append((host, os.path.relpath(m, ROOT), "REMOVE-FAILED %s" % e))
+                    continue
+                S["markers"] += 1; auto_dirs.append(d)
+                if low_disk:
+                    S["skipped_disk"] += 1; rows.append((host, os.path.relpath(m, ROOT), "AUTO-NOT-RENEWED-DISK"))
+                    continue
+                c, txt = auto_class(m)
+                rw = None
+                if c != "ok" or int(txt.split()[0]) - now > AUTO_HOLD_H * 3600 + 600:
+                    rw = recently_written(d, may_cache=True)
+                if c != "ok":
+                    rows.append((host, os.path.relpath(m, ROOT), c))
+                    if APPLY and rw is not False:
+                        try: write_auto(m, txt); S["renewed"] += 1; fixed += 1
+                        except OSError as e: rows.append((host, os.path.relpath(m, ROOT), "RENEW-FAILED %s" % e))
+                elif rw is False:
+                    rows.append((host, os.path.relpath(m, ROOT), "AUTO-CLAMPED"))
+                    if APPLY:
+                        try: write_auto(m, txt); S["clamped"] += 1
+                        except OSError as e: rows.append((host, os.path.relpath(m, ROOT), "CLAMP-FAILED %s" % e))
+                continue
             if c != "ok":
                 rows.append((host, os.path.relpath(m, ROOT), c))
                 # the lane marker stays renewed unconditionally (COORD 12-16, until the owner rules otherwise); None = cannot tell = renew
@@ -218,11 +359,16 @@ for lane in sorted(os.listdir(ROOT)):
                         d == lp or d in evid or recently_written(d, may_cache=marker_left_s(m) > CACHE_S) is not False):
                     try: renew(m, txt); fixed += 1
                     except OSError as e: rows.append((host, os.path.relpath(m, ROOT), "RENEW-FAILED %s" % e))
+        elif d != lp and not lane_ok and lane not in INFRA and d not in evid and NEWDIR and lane not in CRIT and (
+                is_scratch(lane, d, lp) or low_disk or (registry is not None and lane not in registry)):
+            # FLEET-FIX 12-17: no NEW auto marker on scratch, under the disk alarm, or (with a registry) in a lane the registry does not list
+            k = "skipped_scratch" if is_scratch(lane, d, lp) else ("skipped_disk" if low_disk else "skipped_unregistered")
+            if entry_is_new(d): S[k] += 1; rows.append((host, os.path.relpath(d, ROOT), "NEWDIR-NO-MARKER-" + k.upper()))
         elif d != lp and not lane_ok and lane not in INFRA and d not in evid and NEWDIR and entry_is_new(d):
             rows.append((host, os.path.relpath(d, ROOT), "NEWDIR-NO-MARKER"))
             if APPLY:
                 try:
-                    open(m, "w").write("%d [FLEET keep_renew: new lane-root entry < 24 h, auto marker]\n" % int(now + 30 * 3600)); added += 1
+                    open(m, "w").write("%d %s\n" % (int(now + AUTO_HOLD_H * 3600), AUTO_TEXT)); added += 1; S["markers"] += 1; auto_dirs.append(d)
                 except OSError as e: rows.append((host, os.path.relpath(d, ROOT), "ADD-FAILED %s" % e))
         elif d in evid:
             rows.append((host, os.path.relpath(d, ROOT), "MDRC-EVIDENCE-NO-MARKER"))
@@ -244,4 +390,11 @@ if APPLY:
         os.replace(CACHE_F + ".tmp", CACHE_F)
     except OSError:
         pass
-json.dump({"host": host, "now": int(now), "apply": APPLY, "renewed": fixed, "added": added, "rows": rows}, sys.stdout)
+measure_auto(sorted(set(auto_dirs)))
+if APPLY:
+    try:
+        os.makedirs(os.path.dirname(_lastrun_f), exist_ok=True)
+        open(_lastrun_f, "w").write("%d" % now)
+    except OSError: pass
+S.update(role=ROLE, free_gb=None if _f is None else round(_f, 1), disk_path=DISK_PATH, disk_alarm_gb=DISK_ALARM_GB, low_disk=low_disk, hub=IS_HUB, registry=None if registry is None else len(registry))
+json.dump({"host": host, "now": int(now), "apply": APPLY, "renewed": fixed, "added": added, "auto": S, "rows": rows}, sys.stdout)

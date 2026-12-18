@@ -333,7 +333,14 @@ def job_frozen(a, root='/sys/fs/cgroup'):
         try:
             for p in open(c + '/cgroup.procs').read().split():
                 st = open('/proc/%s/stat' % p).read()
-                if st.rsplit(')', 1)[1].split()[0] == 'T' and st.split('(', 1)[1].startswith(('openroad', 'yosys', 'klayout')):
+                # SIGNED-INGEST 12-16: ANY stopped process in a job's own cgroup is a pause, not only the three tool
+                # binaries.  The old test named openroad / yosys / klayout only, so a SIGSTOPped lane SCRIPT passed it
+                # silently -- inout_kit.sh, kit.sh, chain.sh, colfp_drive_*.py, kit_wave.py run-item all have comm
+                # 'bash' or 'python3'.  Measured 2026-12-16: 39 such processes were stopped across four hosts for 6.5
+                # to 26.3 days, naming 17 open ot_s81sl_leaf / ot_s81sl_kv_leaf instances and two open S81 columns,
+                # and every fleet census on the board counted them as live, because a stopped process looks identical
+                # to a running one in a process count.  This is a detector, so a wider test costs a report, never a job.
+                if st.rsplit(')', 1)[1].split()[0] == 'T':
                     return True
         except (OSError, IndexError):
             pass

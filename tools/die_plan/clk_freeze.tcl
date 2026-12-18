@@ -296,7 +296,7 @@ proc ot_clk_wire_ops {net} {
 
 # encode OPS as the net's new (FIXED) wire, replacing any current wire; the result must reproduce TOKENS exactly
 # (fail closed: the ECO must not run, or continue, on a half-locked clock)
-proc ot_clk_encode_wire {net ops tokens} {
+proc ot_clk_encode_wire {net ops tokens {want_types {64}}} {
   set nw [odb::dbWire_create [$net getBlock]]
   set enc [odb::dbWireEncoder]
   $enc begin $nw
@@ -320,7 +320,7 @@ proc ot_clk_encode_wire {net ops tokens} {
   set w [$net getWire]
   if {$w ne "NULL" && $w ne ""} { odb::dbWire_destroy $w }
   $nw attach $net
-  if {[ot_clk_wire_tokens $net] ne $tokens || [ot_clk_wire_types $net] ne {64}} {
+  if {[ot_clk_wire_tokens $net] ne $tokens || [ot_clk_wire_types $net] ne $want_types} {
     error "OT_CLK_FREEZE FAIL: FIXED encode of [$net getName] is not byte-identical to the routed wire"
   }
 }

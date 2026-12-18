@@ -1,4 +1,5 @@
 """ot-oom-age: youngest build processes get the highest oom_score_adj (killed first), old ones decay to 0."""
+from unittest.mock import patch
 import importlib.machinery, importlib.util, os, pathlib, shutil, subprocess, sys, tempfile, time, unittest
 
 P = str(pathlib.Path(__file__).with_name("ot-oom-age"))
@@ -162,17 +163,46 @@ class Victim(unittest.TestCase):
     GRT = "openroad -exit /flow/scripts/global_route.tcl"
     DRT = "openroad -exit /flow/scripts/detail_route.tcl"
 
-    def test_young_early_jobs_rank_by_rss_and_small_ones_go_last(self):
-        a = lambda gb: M.victim_adj(self.GP, 600, gb)
-        self.assertLess(a(4.4), a(8.0)); self.assertLess(a(8.0), a(20.0)); self.assertLess(a(20.0), a(40.0))
-        self.assertLessEqual(a(7.9), 599)                       # under ~8 GB: below every larger young job
-        self.assertEqual(a(500.0), 799)                          # capped
+    # FLEET-FIX 12-17 (COORD, epyc7 06:22 OOM): the victim is the process that loses the LEAST work (age x RSS), whatever its stage.
+    # Fixture = the live epyc7 process table of 12-17 06:3x (RSS GB, age min, script): the two young ECO jobs must be the first two victims,
+    # the 86 GB GRT (148 min) and the 54 GB DRT (71 min) must not.
+    EPYC7 = [("eco_pad", 27, 6, "openroad -exit /out/eco_pad.tcl"),
+             ("eco_reroute", 31, 43, "openroad -exit /out/eco_reroute.tcl"),
+             ("lepw_mus_grt", 28, 74, "openroad -exit /flow/scripts/global_route.tcl"),
+             ("v4n_grt", 42, 81, "openroad -exit /flow/scripts/global_route.tcl"),
+             ("v1e_grt", 40, 69, "openroad -exit /flow/scripts/global_route.tcl"),
+             ("hub_Wi_grt", 35, 114, "openroad -exit /flow/scripts/global_route.tcl"),
+             ("v1n_grt", 86, 148, "openroad -exit /flow/scripts/global_route.tcl"),
+             ("v6_drt", 54, 71, "openroad -exit /flow/scripts/detail_route.tcl"),
+             ("route_cuts", 40, 830, "openroad -exit /w/route2/route_cuts.tcl")]
+    TOTAL_GB = 1007
 
-    def test_young_beats_old_and_late_stages_keep_stage_protection(self):
-        self.assertGreater(M.victim_adj(self.GP, 600, 1.0), M.victim_adj(self.GP, 4 * 3600, 60.0))   # any young before any old
-        self.assertLessEqual(M.victim_adj(self.GP, 20 * 3600, 60.0), 0 + 0)
+    def ranked(self):
+        rows = [(n, M.victim_adj(c, m * 60, gb) + gb * 1000 / self.TOTAL_GB) for n, gb, m, c in self.EPYC7]   # earlyoom: adj + rss share
+        return [n for n, _ in sorted(rows, key=lambda r: -r[1])]
+
+    def test_the_two_young_eco_jobs_are_the_first_victims_on_the_epyc7_table(self):
+        order = self.ranked()
+        self.assertEqual(order[:2], ["eco_pad", "eco_reroute"], order)
+        self.assertEqual(order[-2:], ["route_cuts", "v6_drt"], order)         # the 830 min job and the DRT (late stage, adj 0) die last
+        self.assertLess(order.index("eco_reroute"), order.index("v1n_grt"))     # the 86 GB / 148 min GRT is NOT before them
+
+    def test_work_lost_is_age_times_rss_and_adj_falls_with_it(self):
+        self.assertEqual(M.work_lost(600, 20.0), 200.0)
+        a = lambda age_min, gb: M.work_lost_adj(age_min * 60, gb)
+        self.assertLess(a(43, 31), a(6, 27))                      # more work lost -> lower adj
+        self.assertLess(a(148, 86), a(43, 31))
+        self.assertEqual(a(0, 20.0), 799)                          # nothing to lose: the top
+        self.assertEqual(a(24 * 60, 60.0), 0)                      # a day of 60 GB: the bottom
+
+    def test_a_job_under_8_gb_goes_after_the_cheap_big_jobs(self):
+        a = lambda age_min, gb: M.work_lost_adj(age_min * 60, gb)
+        self.assertLessEqual(a(1, 4.0), 300)                       # killing 4 GB frees nothing
+        self.assertGreater(a(6, 27.0), a(1, 4.0))                  # the 6 min 27 GB job is still before it
+
+    def test_late_stages_keep_stage_protection(self):
         self.assertEqual(M.victim_adj(self.DRT, 60, 30.0), 0)                                         # DRT / post-GRT: lowest
-        self.assertEqual(M.victim_adj(self.GRT, 60, 30.0), 300)                                       # GRT: scaled, as STAGEADJ
+        self.assertEqual(M.victim_adj(self.GP, 20 * 3600, 60.0), 0)                                    # 20 h of 60 GB: bottom of the log curve
 
     def test_stage_adj_is_back(self):
         self.assertEqual(M.stage_adj(self.DRT, 800), 0)
@@ -268,3 +298,19 @@ def test_docker_clients_are_waiters_not_victims():
     assert M.waiter_adj("docker.real", 800, 2) == -100
     assert M.waiter_adj("docker", -100, 18) is None            # already at or below
     assert M.waiter_adj("docker", 500, 400) is None            # above WAITER_RSS_MB: left to the normal rule
+
+
+class PlanMember(unittest.TestCase):
+    """FLEET-FIX 12-17: the adj loop matches a plan job's processes by scope / container (plan_key), by a marked ancestor, AND by a container named after a marked launcher"""
+    def test_a_container_named_after_a_marked_launcher_is_a_plan_member(self):
+        names = {"abc": "dpkit-lepw_mus-4090192"}
+        with patch.object(M, "plan_key", return_value=None), patch.object(M, "plan_ancestor", return_value=None), patch.object(M, "container_id", return_value="abc"):
+            self.assertTrue(M.plan_member("1", names, {"4090192"}))
+            self.assertFalse(M.plan_member("1", names, {"999"}))
+
+    def test_scope_and_ancestor_still_match(self):
+        with patch.object(M, "plan_key", return_value="55"), patch.object(M, "plan_ancestor", return_value=None):
+            self.assertTrue(M.plan_member("1", {}, {"55"}))
+        with patch.object(M, "plan_key", return_value=None), patch.object(M, "plan_ancestor", return_value="55"), patch.object(M, "container_id", return_value=None):
+            self.assertTrue(M.plan_member("1", {}, {"55"}))
+

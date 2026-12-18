@@ -14,6 +14,12 @@ def sh(host, cmd, timeout=300):
     return subprocess.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=20", host, cmd], capture_output=True, text=True, timeout=timeout)
 
 
+def local_sh(cmd, timeout=600):
+    """Run `cmd` on THIS machine (the hub).  FLEET-FIX 12-17 (R78 C1): the copy used to run ON the donor and `ssh <target>` from there; the build
+    hosts do not resolve the hub's host alias `intel3` ('Could not resolve hostname intel3', rc 255, 205 times a day), only the hub does."""
+    return subprocess.run(["bash", "-c", cmd], capture_output=True, text=True, timeout=timeout)
+
+
 def has_venv(host, run=sh):
     return run(host, f"{shlex.quote(PY)} -c 'import pytest, xdist'").returncode == 0
 
@@ -41,7 +47,7 @@ mv -Tf "$staged/.publish" venv
 """
 
 
-def ensure(hosts=HOSTS, dry=False, run=sh, log=print):
+def ensure(hosts=HOSTS, dry=False, run=sh, log=print, relay=local_sh):
     ok = {h: has_venv(h, run) for h in hosts}
     donor = next((h for h, v in ok.items() if v), None)
     donor_dir = ROOT + "/venv"
@@ -58,21 +64,28 @@ def ensure(hosts=HOSTS, dry=False, run=sh, log=print):
         if dry:
             out.append((h, f"would copy from {donor}")); continue
         source = f'"{donor_dir}"' if donor_dir.startswith("$HOME") else shlex.quote(donor_dir)
-        cmd = (f"set -o pipefail; tar -C {source} -cf - . | "
-               f"ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none {shlex.quote(h)} {shlex.quote(install_command())}")
-        r = run(donor, cmd, 600)
+        ssh = "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none"
+        pull = f"tar -C {source} -cf - ."
+        # hub-relayed: this machine resolves every host alias, the donor does not
+        cmd = (f"set -o pipefail; {ssh} {shlex.quote(donor)} {shlex.quote(pull)} | "
+               f"{ssh} {shlex.quote(h)} {shlex.quote(install_command())}")
+        r = relay(cmd, 600)
         out.append((h, f"copied from {donor}" if r.returncode == 0 and has_venv(h, run) else f"COPY-FAILED rc {r.returncode}"))
     for o in out:
         log("gate_venv: %s %s" % o)
     return out
 
 
+def failed(results):
+    """FLEET-FIX 12-17 (R78 C1): a copy that failed (or had no donor) is a failure of the caller, not a line in a journal that ends 'Finished'."""
+    return [(h, note) for h, note in results if note.startswith("COPY-FAILED") or note == "NO-DONOR"]
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--hosts", default=",".join(HOSTS)); ap.add_argument("--dry", action="store_true")
     a = ap.parse_args(argv)
-    ensure(a.hosts.split(","), a.dry)
-    return 0
+    return 1 if failed(ensure(a.hosts.split(","), a.dry)) else 0
 
 
 if __name__ == "__main__":

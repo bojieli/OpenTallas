@@ -37,3 +37,43 @@ def test_classify_record_carries_the_scan_size():
     assert RT._scan_size_text({"checks": {"short_scan": {"die_um": [1546.56, 1373.76]}}}) == "1546.56x1373.76"
     assert RT._scan_size_text({"short_scan": {"die_um": [10, 20]}}) == "10x20"
     assert RT._scan_size_text({}) == "" and RT._scan_size_text(None) == ""
+
+
+def _minimal_outline(**changes):
+    scan = dict(odb_sha256="c" * 64, verdict="PASS", shorts=0, short_pairs=0)
+    return dict(checks=dict(short_scan=scan), short_scan={**scan, "die_um": [100, 200], **changes})
+
+
+def _gate(rec):
+    result = dict(die="s81", element="u1", odb_sha256="c" * 64, routed=True)
+    RT.drop_wrong_outline(result, rec, OUT)
+    return result
+
+
+def test_minimal_record_recovers_same_database_outline_in_both_readers():
+    rec = _minimal_outline()
+    assert _gate(rec)["routed"]
+    assert RT._scan_size_text(rec, "c" * 64) == "100x200"
+    mismatch = _gate(_minimal_outline(die_um=[150, 200]))
+    assert mismatch["routed"] and mismatch["outline_owed"].startswith("MISMATCH")
+
+
+def test_minimal_record_rejects_unbound_conflicting_or_malformed_detail():
+    for changes in (dict(odb_sha256="b" * 64), dict(odb_sha256=None), dict(verdict="FAIL"),
+                    dict(shorts=1), dict(short_pairs=1), dict(die_um=[100]), dict(die_um=[100, float("nan")]),
+                    dict(die_um="12"), dict(die_um=[-1, 200])):
+        rec = _minimal_outline(**changes)
+        assert not _gate(rec)["routed"]
+        assert RT._scan_size_text(rec, "c" * 64) == ""
+    for changes in (dict(odb_sha256="a" * 64), dict(odb_sha256=None), dict(verdict="FAIL"), dict(shorts=1)):
+        rec = _minimal_outline()
+        rec["checks"]["short_scan"].update(changes)
+        assert not _gate(rec)["routed"]
+    assert RT._scan_size_text(_minimal_outline(), "") == ""
+
+
+def test_explicit_checks_geometry_stays_authoritative():
+    rec = _minimal_outline()
+    rec["checks"]["short_scan"]["die_um"] = [150, 200]
+    assert _gate(rec)["outline_owed"].startswith("MISMATCH")
+    assert RT._scan_size_text(rec, "c" * 64) == "150x200"

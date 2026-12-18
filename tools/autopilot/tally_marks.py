@@ -31,8 +31,10 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ACTIVE = ("S81", "HEAD", "QC", "KV")
-COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "gate_check", "open_pins", "slot_unchecked", "archive_pending")
-MARK_COLS = ("layout_replace", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "open_pins")   # slot_unchecked is a label, not a mark
+COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "gate_check", "open_pins", "slot_unchecked", "archive_pending", "record_drc", "bytes_gone", "grt_layer", "trim_spacing")
+MARK_COLS = ("layout_replace", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "open_pins", "record_drc", "bytes_gone", "grt_layer", "trim_spacing")   # slot_unchecked is a label, not a mark
+
+COLS += ("fam_drc",)  # Advisory FAM candidates are excluded from MARK_COLS.
 
 
 def is_marked(r):
@@ -72,6 +74,11 @@ CLASS_FIX = {   # class: (fix route, blocking item)
     "open-pins-cfg7_seq": ("ECO", "view/counted-core mismatch: re-landing ECO or re-route; open-pin numbers under reconciliation (MDRC-CORES, COL-CREDIT)"),
     "repair-controls-unproven": ("check-only", "controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv"),
     "router-DRC>0": ("ECO", "route-step or fresh check_drc violations to repair"),
+    "record-DRC-rule FAIL": ("ECO", "the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify"),
+    "record-DRC-NOT-MEASURED": ("check-only", "the record's own drc_truth classifier did not run (infrastructure error): re-run it, then classify"),
+    "grt-layer-mismatch": ("re-route", "router layer differs from the kit's effective layer (the ODB keeps the floorplan layer): regenerate with the layer set at floorplan, re-route"),
+    "trim-spacing": ("re-route", "KV post-route strap trim moved strap starts: fresh check_drc shows new M5 Metal Spacing markers the router's count does not see; the halo rebuild replaces the record"),
+    "counted-bytes-not-found": ("check-only", "the counted database's bytes are not on the fleet or in AGIdock: re-export or rebuild if a re-check is wanted; the unit stays counted on its exported record (OWNER: archive is bulk)"),
     "slot-fit": ("re-route", "outline / slot fit of the counted database against the die plan"),
     "keepout": ("ECO", "die keepout / clock-reset reservation conflict (die lane)"),
     "old-stack": ("re-route", "built on the old metal stack: re-route on the 13-layer stack"),
@@ -162,6 +169,14 @@ def mark_classes(r):
         out.append(("open-pins-cfg7_seq", r["open_pins"]))
     if r.get("router_drc"):
         out.append(("router-DRC>0", r["router_drc"]))
+    if r.get("record_drc"):
+        out.append(("record-DRC-NOT-MEASURED" if r["record_drc"].startswith("record DRC NOT MEASURED") else "record-DRC-rule FAIL", r["record_drc"]))
+    if r.get("bytes_gone"):
+        out.append(("counted-bytes-not-found", r["bytes_gone"]))
+    if r.get("grt_layer"):
+        out.append(("grt-layer-mismatch", r["grt_layer"]))
+    if r.get("trim_spacing"):
+        out.append(("trim-spacing", r["trim_spacing"]))
     if r.get("slot_fit"):
         out.append(("pin-moved" if r["slot_fit"].startswith("PIN-MOVED") else "slot-fit", r["slot_fit"]))
     if r.get("die_keepout"):
@@ -305,20 +320,70 @@ def drc_fail_line(rows):
 _SWEEP = {}          # odb sha256 -> real marker count of the newest OK SIGNED-DRC-SWEEP2 row of that exact database (R56 C1)
 
 
-def set_sweep(lanes):
-    """R56 C1 (OPS-LANE 12-12): load lanes/evidence/SIGNED-DRC-SWEEP2/results.tsv (unit, sha, status, real, ...); only status OK rows count.
-    R58 item 4 (OPS-LANE 12-13): also lanes/evidence/S81-DRC-SWEEP-RESULTS.tsv (same first four columns): the S81 sign-off lane results bound to the counted sha."""
-    _SWEEP.clear()
-    for rel in (("SIGNED-DRC-SWEEP2", "results.tsv"), ("S81-DRC-SWEEP-RESULTS.tsv",)):
-        f = Path(lanes).joinpath("evidence", *rel)
-        try:
-            for l in f.read_text().split("\n"):
-                c = l.split("\t")
-                if len(c) > 3 and re.fullmatch(r"[0-9a-f]{64}", c[1]) and c[2] == "OK" and c[3].isdigit():
-                    _SWEEP[c[1]] = int(c[3])
-        except OSError:
-            pass
+CAVEAT_TOKEN = "caveat=UNJUDGED_EOL"     # a sweep row carrying this whole-word token inside any column after the 4th (e.g. "foo,caveat=UNJUDGED_EOL") is advisory: Lef58EolKeepOut two-net M4-M7 markers have no classifier rule
+_CAVEAT = {}         # odb sha256 -> real-candidate count of an advisory (caveat) row; never in _SWEEP, never DRC proven
+_CONFLICTS = {}      # odb sha256 -> sorted [(file, count)] when two rows (in one file or in two) give different counts for one database
+_BAD_CAVEAT = []     # (file, sha12, token) of every caveat= token that is not the known one (a misspelling would silently count as judged)
+_CAVEAT_ANY = re.compile(r"(?<![A-Za-z0-9_])caveat=[A-Za-z0-9_]*")
+_CAVEAT_RE = re.compile(r"(?<![A-Za-z0-9_])" + re.escape(CAVEAT_TOKEN) + r"(?![A-Za-z0-9_])")
+
+
+def _sweep_rows(path):
+    """Yield (database SHA, candidate count, caveated) from completed sweep rows; the caveat is a labelled column, not a file name."""
+    try:
+        lines = path.read_text().splitlines()
+    except OSError:
+        return
+    for line in lines:
+        c = line.split("\t")
+        if len(c) > 3 and re.fullmatch(r"[0-9a-f]{64}", c[1]) and c[2] == "OK" and c[3].isdigit():
+            for x in c[4:]:
+                for t in _CAVEAT_ANY.findall(x):
+                    if t != CAVEAT_TOKEN:
+                        _BAD_CAVEAT.append((path.name, c[1][:12], t))
+            yield c[1], int(c[3]), any(_CAVEAT_RE.search(x) for x in c[4:])
+
+
+def set_sweep(lanes, rows=()):
+    """Bind judged sweeps and advisory (caveated) rows separately by full database SHA; report every sha two files disagree on."""
+    ev = Path(lanes) / "evidence"
+    _SWEEP.clear(); _CAVEAT.clear(); _CONFLICTS.clear(); _BAD_CAVEAT.clear()
+    seen = {}
+    # Judged files fill _SWEEP (a sha two judged rows disagree on takes the worse count); a caveat row or the FAM file only fills _CAVEAT, so a judged row always beats it.
+    for name in ("SIGNED-DRC-SWEEP2/results-s81-other-lane.tsv", "SIGNED-DRC-SWEEP2/results.tsv", "S81-DRC-SWEEP-RESULTS.tsv", "S81-FAM-RECORD-DRC-RESULTS.tsv"):
+        for sha, n, cav in _sweep_rows(ev / name):
+            # FAM has not adjudicated two-net Lef58EolKeepOut markers on M4-M7: that file is advisory whatever its rows say
+            if cav or name == "S81-FAM-RECORD-DRC-RESULTS.tsv":
+                _CAVEAT[sha] = n
+            else:
+                _SWEEP[sha] = max(n, _SWEEP.get(sha, n))      # two judged rows that disagree resolve to the WORSE count, never the last
+            seen.setdefault(sha, []).append((name, n))
+    for sha, by in seen.items():
+        if len({n for _, n in by}) > 1:                       # two files, or two rows of one file
+            _CONFLICTS[sha] = sorted(set(by))
+    if _CONFLICTS:
+        print("TALLY WARNING: %d database sha(s) have different sweep counts in two result rows (the worse count is used; a judged row beats a caveat/FAM row): %s" % (
+            len(_CONFLICTS), "; ".join("%s %s" % (k[:12], v) for k, v in sorted(_CONFLICTS.items()))), file=sys.stderr)
+    if _BAD_CAVEAT:
+        print("TALLY WARNING: %d unknown caveat= token(s) in sweep rows (counted as JUDGED; known token %s): %s" % (
+            len(_BAD_CAVEAT), CAVEAT_TOKEN, "; ".join("%s %s %s" % x for x in _BAD_CAVEAT[:10])), file=sys.stderr)
+    for row in rows:
+        count = _CAVEAT.get(row.get("odb_sha256"))
+        row["fam_drc"] = ("UNJUDGED candidates=%d (Lef58EolKeepOut M4-M7)" % count
+                          if count is not None and row.get("stage1") == "yes" else "")
     return len(_SWEEP)
+
+
+def sweep_conflict_line():
+    return "SWEEP CONFLICTS (EXTRACTED): %d database sha(s) with different counts in two result rows%s" % (
+        len(_CONFLICTS), "".join("; %s %s" % (k[:12], v) for k, v in sorted(_CONFLICTS.items())))
+
+
+def router_bound(r):
+    """the counted router DRC 0 is bound to this database: a recorded router count of 0 (drc_router) or a PASS database check (db_verified)"""
+    v = r.get("drc_router")
+    zero = (v == 0 and not isinstance(v, bool)) if isinstance(v, (int, float)) else (str(v or "").strip() in ("0", "0.0"))     # a numeric 0 from a caller is bound too
+    return zero or (r.get("db_verified") or "") == "PASS"
 
 
 def drc_state(r):
@@ -327,27 +392,162 @@ def drc_state(r):
     real = _SWEEP.get(r.get("odb_sha256") or "")
     if "DRC FAIL:" in (r.get("die_obligation") or "") or (real or 0) > 0:
         return "fail"
+    if r.get("trim_spacing"):
+        return "unknown"           # a post-route trim added spacing markers a fresh check_drc sees: not proven until the rebuild replaces the record
+    if real == 0 and not router_bound(r):
+        return "unknown"            # real 0 alone is not proof: the router DRC must be bound to this database too (count_rule)
     return "proven" if real == 0 else "unknown"
 
 
-_GONE = set()        # S81 signed units whose counted database no longer exists anywhere (lanes/evidence/S81-SIGNED-DB-GONE-30.tsv, R56 C3)
+BYTES_GONE = ("COUNTED-BYTES-GONE.tsv",)
+BYTES_GONE_COLUMNS = ("die", "unit", "sha256", "reason", "census_date", "method", "verified_copies")
+BYTES_GONE_HEADER = "\t".join(BYTES_GONE_COLUMNS) + "\n"
+BYTES_GONE_OLD_HEADERS = ("die\tunit\tsha256\treason\n", "die\tunit\tsha256\treason\tcensus_date\tmethod\n")
 
 
-def set_dbgone(lanes):
-    _GONE.clear()
+def bytes_gone_read(lanes):
+    """COUNT-AUDIT: {(die, unit): {sha256: text}} of counted units whose database has ZERO verified copies in the disk lane's by-bytes census
+    (fleet, rtx-pro, AGIdock under any path form incl. .odb.zst, by size then sha256; evidence lanes/evidence/COUNTED-BYTES-CENSUS-1218.tsv).
+    lanes/evidence/COUNTED-BYTES-GONE.tsv, columns die, unit, sha256, reason, census_date, method, verified_copies; a row without census_date, method or reason, or whose verified_copies is not exactly 0, is malformed
+    (no census evidence = not checked, never gone).  The legacy S81-SIGNED-DB-GONE-30.tsv is no longer read (12-18: its 30 rows were a lookup gap).
+    The mark binds to the sha; a SET of shas per unit; malformed rows are logged, never silent."""
+    out, bad = {}, []
+    name = BYTES_GONE[0]
     try:
-        for l in (Path(lanes) / "evidence" / "S81-SIGNED-DB-GONE-30.tsv").read_text().split("\n")[1:]:
-            c = l.split("\t")
-            if c and c[0]:
-                _GONE.add(c[0])
+        text = (Path(lanes) / "evidence" / name).read_text()
     except OSError:
+        return out
+    for n, ln in enumerate(text.split("\n"), 1):
+        if not ln.strip() or ln.startswith(("#", "die\t")):
+            continue
+        c = ln.split("\t")
+        if len(c) >= 7 and re.fullmatch(r"[0-9a-f]{64}", c[2]) and all(x.strip() for x in c[3:6]) and c[6].strip() == "0":
+            out.setdefault((c[0], c[1]), {})[c[2]] = "%s [census %s, %s]" % (c[3].strip(), c[4].strip(), c[5].strip())
+        else:
+            bad.append("%s:%d" % (name, n))
+    if bad:
+        print("tally_marks: %s: %d malformed row(s) skipped (first 3: %s)" % (name, len(bad), ", ".join(bad[:3])), file=sys.stderr)
+    return out
+
+
+TRIM_SPACING_FILE = "KV-TRIM-SPACING.tsv"
+TRIM_SPACING_COLUMNS = ("die", "unit", "odb_sha256", "markers_before", "markers_after", "new_m5_spacing", "measured_by")
+
+
+def trim_spacing_read(lanes):
+    """COUNT-AUDIT (KV-PV-STRAP, COORD 12-18): {odb sha256: mark text} from lanes/evidence/KV-TRIM-SPACING.tsv (die, unit, odb_sha256, markers_before, markers_after,
+    new_m5_spacing, measured_by).  The trimmed KV records keep the router DRC of 5_2_route.json, which the trim does not change; a fresh drt::check_drc shows
+    new M5 Metal Spacing markers at the moved strap starts.  A row is well formed with a 64-hex lower-case sha, ASCII-digit integers in markers_before,
+    markers_after and new_m5_spacing (no sign, space, underscore, decimal point or non-ASCII digit: those would raise ValueError in int() and abort the
+    publish) and a non-blank measured_by; anything else is malformed: logged (count and first 3), never a mark.  new_m5_spacing > 0 marks; 0 is a valid
+    re-measure of the SAME database and clears an earlier mark of that sha (the latest row of a sha wins; file order is time order).  Binding is by the counted
+    sha ALONE (unit and die are labels, not keys): the halo rebuild is a new database and clears the mark.  An absent file = nothing measured."""
+    out, bad = {}, []
+    name = TRIM_SPACING_FILE
+    try:
+        text = (Path(lanes) / "evidence" / name).read_text(errors="replace")
+    except OSError:
+        return out
+    for n, ln in enumerate(text.split("\n"), 1):
+        if not ln.strip() or ln.startswith(("#", "die\t")):
+            continue
+        raw = ln.split("\t")
+        c = [x.strip() for x in raw]
+        ints = raw[3:6] if len(raw) >= 7 else []                  # the integers are NOT stripped: ' 5' is malformed
+        if (len(c) >= 7 and re.fullmatch(r"[0-9a-f]{64}", c[2]) and c[6] and all(re.fullmatch(r"[0-9]+", x, re.ASCII) for x in ints)):    # ASCII digits only: '\u00b2' passes isdigit() and fails int()
+            before, after, new = (int(x) for x in ints)
+            if new > 0:
+                out[c[2]] = "post-route strap trim: %d new M5 Metal Spacing marker(s) in a fresh check_drc (markers %d -> %d; measured by %s)" % (new, before, after, c[6])
+            else:
+                out.pop(c[2], None)               # a re-measure of the SAME database found no new marker: the latest row of a sha wins (file order = time order)
+        else:
+            bad.append("%s:%d" % (name, n))
+    if bad:
+        print("tally_marks: %s: %d malformed row(s) skipped (first 3: %s)" % (name, len(bad), ", ".join(bad[:3])), file=sys.stderr)
+    return out
+
+
+def grt_layer_read(lanes):
+    """COUNT-AUDIT (GRT-FLOW-FIX): {odb sha256: mark text} of the counted databases whose kit's GRT layer check found GRT-LAYER-MISMATCH, from
+    lanes/evidence/GRT-LAYER-FINDINGS.tsv (grt_layer_table.read_rows, the writer's own reader).  Bound by SHA, not by unit name.  ANY mismatch row of a sha
+    marks it (a later clean row never silently clears one).  clean = verified clean, NO ROW = not checked (never read as clean); NO-LINE / UNREADABLE stay
+    advisory (no mark).  Malformed rows are reported to stderr, not dropped silently."""
+    try:
+        import grt_layer_table as G
+    except ImportError:                                   # a tools tree without the writer module: nothing to read, said once
+        print("tally_marks: grt_layer_table.py missing: no GRT layer marks", file=sys.stderr)
+        return {}
+    rows, bad = G.read_rows(str(Path(lanes) / "evidence" / "GRT-LAYER-FINDINGS.tsv"))
+    if bad:
+        print("tally_marks: GRT-LAYER-FINDINGS.tsv: %d malformed row(s) skipped (first 3: %s)" % (len(bad), ", ".join(bad[:3])), file=sys.stderr)
+    out = {}
+    for r in rows:
+        if r["finding"] == "GRT-LAYER-MISMATCH" and r["odb_sha256"] not in out:
+            out[r["odb_sha256"]] = "GRT layer mismatch: router layer %s vs effective %s (kit %s)" % (r["grt_0021"] or "?", r["effective"] or "?", r["kit"] or "?")
+    return out
+
+
+HEADER_LOCK_WAIT_S = 30.0
+
+
+def ensure_bytes_gone_file(lanes, wait_s=None, _hook=None):
+    """COUNT-AUDIT (#183 review): the writer creates lanes/evidence/COUNTED-BYTES-GONE.tsv with its header when it is missing (no rows: the disk lane's
+    verified-absent census writes them).  COORD 12-18: a file that holds ONLY an older header (4 or 6 columns, written before verified_copies existed)
+    gets the current header, in place, under the same flock the row writers take (flock on the file itself); a file with any other content is never
+    touched.  The upgrade is cosmetic and runs inside the publish lock, so the flock is a BOUNDED non-blocking retry (wait_s, default 30 s): a hung lock
+    holder costs one skipped upgrade (logged), never a hung publish.  A file renamed over the path between open and flock is detected by inode and
+    skipped.  `_hook(stage)` is a test seam ("after_read", "after_write")."""
+    import fcntl
+    import time
+    p = Path(lanes) / "evidence" / BYTES_GONE[0]
+    if not p.exists():
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_name(p.name + ".tmp")
+        tmp.write_text(BYTES_GONE_HEADER)
+        os.replace(tmp, p)
+        return True
+    wait = HEADER_LOCK_WAIT_S if wait_s is None else wait_s
+    try:
+        with open(p, "r+", encoding="utf-8") as fh:
+            deadline = time.time() + wait
+            while True:
+                try:
+                    fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except OSError:                               # lock held by another writer
+                    if time.time() >= deadline:
+                        print("tally_marks: COUNTED-BYTES-GONE.tsv header upgrade skipped: file lock held for %.0fs (cosmetic, retried next publish)" % wait, file=sys.stderr)
+                        return False
+                    time.sleep(0.05)
+            try:
+                try:
+                    here, there = os.fstat(fh.fileno()), os.stat(p)
+                except OSError:
+                    return False
+                if (here.st_ino, here.st_dev) != (there.st_ino, there.st_dev):      # renamed over while we waited: we hold the orphan
+                    return False
+                text = fh.read()                              # read under the lock: a locked appender has finished or not started
+                if _hook:
+                    _hook("after_read")
+                if text in BYTES_GONE_OLD_HEADERS and os.fstat(fh.fileno()).st_size == len(text.encode("utf-8")):    # an unlocked append since the read: leave it
+                    fh.seek(0)
+                    fh.write(BYTES_GONE_HEADER)
+                    fh.truncate()
+                    fh.flush()
+                    os.fsync(fh.fileno())
+                    if _hook:
+                        _hook("after_write")
+                    return True
+            finally:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+    except (OSError, UnicodeDecodeError):                     # unreadable or not UTF-8: leave the file exactly as it is
         pass
-    return len(_GONE)
+    return False
 
 
 def db_gone(r):
-    """R57 A3: a signed S81 unit whose counted database is gone from every store (the credit cannot be re-checked)"""
-    return r.get("die") == "S81" and r.get("unit") in _GONE
+    """R57 A3: a signed unit whose counted database is gone from every store (the credit cannot be re-checked): the S81 list, or a bytes_gone mark"""
+    return bool(r.get("bytes_gone"))
 
 
 def current_gate_routed(rows):
@@ -372,13 +572,14 @@ def three_number_table(rows):
     cell = lambda xs, d: sum(r["die"] == d for r in xs)
     out = ["THREE-NUMBER TABLE (strict, per die; routing = stage-1 routed, timing = count-rule timing pass (DRC 0, TT >= -42 ps, internal FF >= 0), "
            "DRC = timing pass with no fresh real marker (the owner's third number = proven + unknown); of which DRC proven = fresh drc_truth real 0 on the counted database, "
-           "DRC unknown = no sweep result for that database yet (see the swept row), DRC fail = a real marker (mark or sweep real > 0))",
+           "DRC unknown = no judged sweep result for that database yet (see the swept row), DRC fail = a real marker (mark or sweep real > 0))",
            "number\t" + "\t".join(ACTIVE) + "\ttotal"]
     drc = st["proven"] + st["unknown"]                 # COORD 12-12: the owner's third number keeps its row: timing pass with no fresh real marker (= proven + unknown)
     for name, xs in (("routing", one), ("timing", tm), ("DRC", drc), ("DRC proven", st["proven"]), ("DRC unknown", st["unknown"]), ("DRC fail", st["fail"]),
                      ("routed under the current gate (no die-pad-hit label)", current_gate_routed(rows)),
                      ("signed with no database (db_gone)", [r for r in tm if db_gone(r)]),
-                     ("swept (sweep result bound to the counted sha)", [r for r in tm if (r.get("odb_sha256") or "") in _SWEEP])):
+                     ("swept (sweep result bound to the counted sha)", [r for r in tm if (r.get("odb_sha256") or "") in _SWEEP]),
+                     ("FAM-RECORD-DRC UNJUDGED (advisory only)", [r for r in tm if r.get("fam_drc")])):
         out.append(name + "\t" + "\t".join(str(cell(xs, d)) for d in ACTIVE) + "\t%d" % len(xs))
     return "\n".join(out) + "\n"
 
@@ -553,10 +754,46 @@ def unit_verdicts(lanes):
             if len(f) >= 4 and f[2] in ("EQUIVALENT", "NOT-EQUIVALENT", "UNPROVEN") and f[3].strip()}
 
 
+def m10_m11_exceptions(lanes):
+    """lanes/M10-M11-EXCEPTIONS.tsv (unit, layer, reason, owner, counted, die, db_sha12): -> [(unit, die lower-case or '' = any die, layer number, db_sha12 or '' = any
+    database)] of the COUNTED exceptions granted at M10 or M11 (OWNER 12-08: signal metal on M10-M11 only by exception; M12-M13 is never excepted).
+    Rules (#259 review): the `counted` column must START with 'counted' ('counted (baseline route)', 'counted at stage 1 (cited db)', ...): an ARM row
+    ('arm (not counted)', written by m11_exception.py), 'unrouted' and 'not the cited database' except nothing; die and layer are required (a row of
+    fewer than six columns is refused); die '-' and db_sha12 blank or '-' are wildcards; a db_sha12 that is not exactly 12 lower-case hex digits is
+    MALFORMED: the row is refused and logged, never a wildcard (a malformed sha used to except the unit for ANY database, including a re-route)"""
+    out, bad = [], []
+    for n, f in enumerate(_lines(Path(lanes) / "M10-M11-EXCEPTIONS.tsv"), 1):
+        lay = (f[1] if len(f) > 1 else "").strip().lstrip("M")
+        if f and f[0].strip() == "unit":
+            continue                                                   # the header row
+        if not (len(f) >= 6 and lay.isdigit() and int(lay) in (10, 11)):
+            if len(f) > 1 and lay.isdigit() and int(lay) in (10, 11):
+                bad.append("%s (fewer than 6 columns)" % f[0].strip())
+            continue
+        sha12 = f[6].strip() if len(f) > 6 else ""
+        if sha12 not in ("", "-") and not re.fullmatch(r"[0-9a-f]{12}", sha12):
+            bad.append("%s (db_sha12 %r)" % (f[0].strip(), sha12[:20]))
+            continue
+        if not re.match(r"counted\b", f[4].strip()):
+            continue
+        die = f[5].strip().lower()
+        out.append((f[0].strip(), "" if die in ("", "-") else die, int(lay), "" if sha12 in ("", "-") else sha12))
+    if bad:
+        print("tally_marks: M10-M11-EXCEPTIONS.tsv: %d refused row(s) (first 3: %s)" % (len(bad), "; ".join(bad[:3])), file=sys.stderr)
+    return out
+
+
 def old_stack(lanes):
+    """-> {database sha256} of the OLD-STACK.tsv rows (signal wire on M10 or above) that are NOT a granted M10-M11 exception: an OLD-STACK row at M10/M11
+    whose unit is listed in M10-M11-EXCEPTIONS.tsv at that layer or higher (same db_sha12 when the exception names one) is excepted and carries no
+    old-stack mark; an unlisted M10+ row, and every M12+ row, stays marked (COORD 12-18, R81 D3)"""
+    exc = m10_m11_exceptions(lanes)
     out = set()
     for f in _lines(Path(lanes) / "OLD-STACK.tsv"):
         if len(f) >= 4 and len(f[0]) == 64 and f[3].lstrip("M").isdigit() and int(f[3].lstrip("M")) >= 10:
+            lay = int(f[3].lstrip("M"))
+            if any(u == f[2].strip() and lay <= elay and (not d or d == f[1].strip().lower()) and (not sh or f[0].startswith(sh)) for u, d, elay, sh in exc):
+                continue
             out.add(f[0])
     return out
 
@@ -619,10 +856,15 @@ def apply(rows, lanes):
     opens = open_pin_table(lanes)
     evid = evidence_checked(lanes)
     drc_read = router_drc_read(lanes)
+    gone = bytes_gone_read(lanes)
+    grt = grt_layer_read(lanes)
+    trim = trim_spacing_read(lanes)
     for r in rows:
+        rdrc = r.get("record_drc", "")                       # COUNT-AUDIT: set by tally() from the cited record's own drc_truth; the reset below must not drop it
         r.update({c: "" for c in COLS})
         if r["stage1"] != "yes":
             continue
+        r["record_drc"] = rdrc
         sha_ = r.get("odb_sha256") or ""
         if (r["die"], r["unit"]) in gates and sha_ not in passed:
             r["no_readback"] = "no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)"
@@ -670,6 +912,10 @@ def apply(rows, lanes):
             elif n_ > 0 and not r["router_drc"]:
                 r["router_drc"] = "router DRC %g (%s)" % (n_, src_)
         r["old_stack"] = "yes" if (r.get("odb_sha256") or "") in old else ""
+        why = gone.get((r["die"], r["unit"]), {}).get(r.get("odb_sha256") or "")
+        r["bytes_gone"] = ("counted bytes have zero verified copies: " + why) if why else ""
+        r["grt_layer"] = "" if r["old_stack"] else grt.get(r.get("odb_sha256") or "", "")      # an old-stack unit (router at M10+) already carries the old-stack mark: no double mark
+        r["trim_spacing"] = trim.get(r.get("odb_sha256") or "", "")
         r["equivalence"] = next((v for v in ("NOT-EQUIVALENT", "UNPROVEN", "EQUIVALENT") if v in found), "PENDING")
         said = unit.get((r["die"], r["unit"], r.get("odb_sha256") or "-")) or unit.get((r["die"], r["unit"], ""))
         if said:

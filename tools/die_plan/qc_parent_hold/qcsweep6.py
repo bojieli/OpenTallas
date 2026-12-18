@@ -22,7 +22,7 @@ for combo in OFFS.split(","):
     offs=[float(x) for x in combo.split("/")]
     o=combo.replace("/","_").replace("-","m")
     for (p,k),v in sorted(lat.items()):
-        T.append(f"set_clock_latency -source {("-"+k) if k else ""} {v+offs[int(p[-1])]:.4f} -clock [get_clocks {{clk}}] [get_ports {{{p}}}]")
+        T.append(f"set_clock_latency -source {('-'+k) if k else ''} {v+offs[int(p[-1])]:.4f} -clock [get_clocks {{clk}}] [get_ports {{{p}}}]")
     T.append(f"puts STEP_{o}")
     T.append(f"report_checks -path_delay min -to $pins -format end -group_path_count 1 > {O}/h_to_{o}.rpt")
     T.append(f"report_checks -path_delay max -to $pins -format end -group_path_count 1 > {O}/s_to_{o}.rpt")

@@ -21,6 +21,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 TOL = 0.01
+_VIEWS_SEP = chr(47) + "views" + chr(47)      # "/views/": lifted out of the f-string below, which nested it three deep
 
 
 def _setup(plan, tree):
@@ -93,7 +94,7 @@ def findings(plan, tree=None, max_list=6):
                 out.append(f"WARN CORETAPMEAN {tn}: {x['name']} FF plan {x['plan_ff']:g} != view {x['view_ff']:g} ps")
     if nj:
         out.append(f"LIST CORETAPMEAN {len(nj)} core view(s) of mean-contract types carry no measured mean, not judged "
-                   f"(first: {'; '.join(f'{k.split(chr(47)+'views'+chr(47))[-1]}: {v}' for k, v in list(nj.items())[:2])})")
+                   f"(first: {'; '.join(f'{k.split(_VIEWS_SEP)[-1]}: {v}' for k, v in list(nj.items())[:2])})")
     return out
 
 

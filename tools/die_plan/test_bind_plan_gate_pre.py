@@ -156,3 +156,48 @@ def test_rows_proofs_env_reaches_pre(fake, monkeypatch, tmp_path):
     assert seen == [[str(pf), "/abs/p2.json"]]
     monkeypatch.delenv("OT_PRE_ROWS_PROOFS")
     assert bind._plan_gate_pre(NS(p, out)) == 0 and seen[-1] == [] and len(seen) == 2       # other key: re-run, no proofs
+
+
+@pytest.mark.parametrize("previous", ["absent", "seeded", "self", "copy"])
+def test_parallel_pre_uses_provenance_before_bind(monkeypatch, tmp_path, previous):
+    """Force PRE to read its base after the parent has published the new provenance."""
+    import os
+    import select
+    import plan_gate_pre as gate
+
+    plan = tmp_path / "plan.json"
+    plan.write_text('{"revision": 2}')
+    base = tmp_path / "base.json"
+    base.write_text('{"revision": 0}')
+    seed = tmp_path / "seed.json"
+    seed.write_text(plan.read_text() if previous == "copy" else '{"revision": 1}')
+    out = tmp_path / "out"
+    out.mkdir()
+    prov = out / "provenance_bind.json"
+
+    def publish(path):
+        prov.write_text(json.dumps({"provenance": {"plan": str(path)}}))
+
+    if previous != "absent":
+        publish(plan if previous == "self" else seed)
+    expected = seed if previous == "seeded" else base
+    monkeypatch.setenv("OT_PLAN_REMAP_BASE", str(base))
+    read_fd, write_fd = os.pipe()
+
+    def check(a):
+        assert select.select([read_fd], [], [], 5)[0]
+        assert os.read(read_fd, 1) == b"x"
+        actual, how = gate.remap_base(a.plan, bind._prev_bind_plan(a))
+        print("resolved", actual, how)
+        return 0 if actual == str(expected) else 2
+
+    monkeypatch.setattr(bind, "_plan_gate_pre", check)
+    monkeypatch.delenv("OT_PLAN_GATE_PRE", raising=False)
+    try:
+        assert bind._plan_gate_pre_start(NS(plan, out))
+        publish(plan)
+        os.write(write_fd, b"x")
+        assert bind._plan_gate_pre_join(0) == 0, (out / "plan_gate_pre.log").read_text()
+    finally:
+        os.close(read_fd)
+        os.close(write_fd)

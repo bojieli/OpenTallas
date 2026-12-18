@@ -13,7 +13,13 @@ Everything else is listed with its furthest stage and owner (lanes/TYPE-STATUS.t
 Writes lanes/STAGE1-TALLY.tsv (one row per unit), lanes/STAGE1-SUMMARY.txt, lanes/EQUIVALENCE-PENDING.tsv and lanes/REPLICATION.tsv.
 Columns layout_replace / db_verified / equivalence: tally_marks.py (marks only; they add or remove no credit).  Reads only otherwise.
 
-    python3 stage1_tally.py --tiers routed_tier.tsv --cache release_tree_plan_cache.json --coord ~/coord
+    python3 stage1_tally.py --tiers routed_tier.tsv
+
+PUBLISH-PATH-TRUTH 12-16: do NOT pass --coord ~/coord.  Every ledger AND every output resolves under
+<coord>/lanes, and ~/coord is a symlink to the live hub only on intel2 -- on the hub/rtx-pro box it is
+a stale real directory whose hold list had 28 rows against 1047 live, and on the epycs it does not
+exist.  With no --coord the tools resolve the one absolute hub path (hub_coord.HUB_COORD) and refuse
+to publish anywhere else; set COUNT_COORD for a test or a deliberate dry run.
 """
 import csv
 HEX64_RE = __import__("re").compile(r"^[0-9a-f]{64}$")
@@ -32,6 +38,7 @@ DIES = (("s81", "S81"), ("s81_head", "HEAD"), ("qwen_compute", "QC"), ("qwen_kvs
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import count_alias  # noqa: E402
 import count_inputs  # noqa: E402
+import hub_coord  # noqa: E402
 import merged_drc_gate  # noqa: E402
 import owner_list  # noqa: E402
 import tally_marks  # noqa: E402
@@ -131,7 +138,7 @@ def apply_aliases(rows, aliases):
         rep = by.get((r["die"], aliases.get((r["die"], r["unit"]), "")))
         if r["stage1"] == "no" and r["basis"] != COMPOSED and rep and rep["basis"] == EVIDENCE and rep["record"] and rep["odb_sha256"]:
             r.update(stage1="yes", basis=ALIAS, alias_of=rep["unit"], record=rep["record"], odb_sha256=rep["odb_sha256"],
-                     drc_router=rep["drc_router"], stage="", blocker="", owner="", deck_mark=rep.get("deck_mark", ""))
+                     drc_router=rep["drc_router"], stage="", blocker="", owner="", deck_mark=rep.get("deck_mark", ""), record_drc=rep.get("record_drc", ""))
     return rows
 
 
@@ -146,19 +153,49 @@ def pin_scan_line(rows, lanes):
         len(one), covered, len(one) - covered - nodb, nodb)
 
 
+def cell_pins_state(j):
+    """COUNT-AUDIT I13 (COORD scanner addendum): a scanner before 484811d937a (12-08 03:12) cannot see cell pins at all, and the result JSON of such a
+    scan carries no version.  CELL-PINS-SEEN = the scan read cell pin shapes (stats.cell_pin_shapes > 0); NO-CELLS = the field is there and the block has no
+    std cells (stats.cell_insts == 0: nothing to be blind to); CELL-PINS-UNKNOWN = the field is absent or zero on a block with cells, so a 0-shorts result
+    cannot be told from a blind one.  '-' = not scanned.  A label only, no count change."""
+    if not j:
+        return "-"
+    st = j.get("stats") or {}
+    if (st.get("cell_pin_shapes") or 0) > 0:
+        return "CELL-PINS-SEEN"
+    if "cell_pin_shapes" in st and "cell_insts" in st and not st.get("cell_insts"):
+        return "NO-CELLS"
+    return "CELL-PINS-UNKNOWN"
+
+
+def _scan_json(lanes, sha):
+    import json
+    try:
+        return json.loads((Path(lanes) / "evidence/LAYERS2/pinsweep/results" / (sha + ".json")).read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def cell_pins_line(rows, lanes):
+    """headline split of the counted units whose scan read shorts 0 by cell_pins_state"""
+    c = Counter()
+    for r in rows:
+        if r["stage1"] == "yes" and r["die"] != "HBM" and r["odb_sha256"]:
+            j = _scan_json(lanes, r["odb_sha256"])
+            if j and j.get("shorts") == 0:
+                c[cell_pins_state(j)] += 1
+    return "SHORT SCAN 0 BY CELL PINS (label only, no count change; a scan before 12-08 03:12 could not see cell pins): %d CELL-PINS-SEEN, %d NO-CELLS, %d CELL-PINS-UNKNOWN\n" % (
+        c["CELL-PINS-SEEN"], c["NO-CELLS"], c["CELL-PINS-UNKNOWN"])
+
+
 OLD_STACK = "OLD-STACK.tsv"                  # odb sha256, die, unit, top signal layer (STACK-TOOLS); OWNER 12-08: M10+ is the old stack
 
 
 def old_stack_line(rows, lanes):
     """counted units whose routed database has signal wire on M10 or above: still counted, shown apart, reroute pending"""
-    top = {}
-    try:
-        for ln in (Path(lanes) / OLD_STACK).read_text().split("\n"):
-            f = ln.split("\t")
-            if len(f) >= 4 and len(f[0]) == 64 and f[3].lstrip("M").isdigit() and int(f[3].lstrip("M")) >= 10:
-                top[f[0]] = f[3]
-    except OSError:
+    if not (Path(lanes) / OLD_STACK).exists():
         return "OLD-STACK (signal wire on M10 or above, reroute pending): not listed yet (lanes/OLD-STACK.tsv)\n"
+    top = tally_marks.old_stack(lanes)                  # one reader: a granted M10-M11 exception is not old stack (COORD 12-18, R81 D3)
     hit = [r for r in rows if r["die"] != "HBM" and r["stage1"] == "yes" and r["odb_sha256"] in top]
     return "OLD-STACK (signal wire on M10 or above, reroute pending; counted below, shown apart): stage 1 %d, of which signed off %d (%s)\n" % (
         len(hit), sum(r["signed"] == "yes" for r in hit), ", ".join("%s %d" % kv for kv in sorted(Counter(r["die"] for r in hit).items())) or "none")
@@ -166,14 +203,7 @@ def old_stack_line(rows, lanes):
 
 def net_line(rows, lanes):
     """REVIEW-R23: stage 1 that stands = stage 1 minus old-stack records (re-route pending) and units counted on the signed flag alone"""
-    old = set()
-    try:
-        for ln in (Path(lanes) / OLD_STACK).read_text().split("\n"):
-            f = ln.split("\t")
-            if len(f) >= 4 and len(f[0]) == 64:
-                old.add(f[0])
-    except OSError:
-        pass
+    old = tally_marks.old_stack(lanes)
     parts, tot, to, tf, tv = [], 0, 0, 0, 0
     for _, short in DIES[:4]:
         one = [r for r in rows if r["die"] == short and r["stage1"] == "yes"]
@@ -324,7 +354,7 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
             deck_held_signoff = bool(own) and all(x and x in deck_dbs for x in own)
             out.append(dict(die=short, unit=key, kind=u["kind"], stage1="yes" if basis else "no", basis=COMPOSED if prov else basis,
                             signed="yes" if u["signed"] and not deck_held_signoff else "no",
-                            outline=private, repair_unproven=best.get("repair_unproven", ""), deck_mark=deck_mark, archive_pending=best.get("archive_pending", ""), record=best.get("record", ""), odb_sha256=best.get("odb_sha256", ""), scan_die_um=best.get("scan_die_um", ""), drc_router=best.get("drc_router", ""),
+                            outline=private, repair_unproven=best.get("repair_unproven", ""), deck_mark=deck_mark, record_drc=best.get("record_drc", "") if basis else "", archive_pending=best.get("archive_pending", ""), record=best.get("record", ""), odb_sha256=best.get("odb_sha256", ""), scan_die_um=best.get("scan_die_um", ""), drc_router=best.get("drc_router", ""),
                             stage="" if basis else "tile-composed" if prov else (ts.get("stage") or co.get("stage_reached") or "unknown"),
                             blocker="" if basis else "PROVISIONAL tile-composed: no assembled routed block" if prov
                             else blocker_of(short, key, co.get("class") or ts.get("cause_class") or "unknown"),
@@ -431,6 +461,39 @@ def previous_tally(path):
     return {(f[0], f[1]): dict(zip(head, f)) for f in (ln.split("\t") for ln in lines[1:])}
 
 
+LEFT_PLAN = "unit left the plan"
+
+
+def units_left_plan(before, rows, lanes):
+    """COUNT-AUDIT P0 (REVIEW R79, 12-16 19:05): -> [(die, unit, old row)] for every unit the PREVIOUS run counted (stage 1 or signed) whose id is
+    gone from this run's plan, with no same-database successor and no row in lanes/UNIT-LEFT-ACK.tsv (die <tab> unit <tab> why: COORD accepts the loss).
+    change_rows compares unit ids, so a plan-key rename (four S81 cores went from a pins hash to file-<name> when their pins files became unreadable)
+    removed 4 routed / 5 signed from the published count without one COUNT-CHANGES row."""
+    now = {(r["die"], r["unit"]) for r in rows}
+    dbs = {r.get("odb_sha256") for r in rows if r.get("odb_sha256") and r.get("stage1") == "yes"}
+    acked = {(f[0], f[1]) for f in tally_marks._lines(Path(lanes) / "UNIT-LEFT-ACK.tsv") if len(f) >= 2}
+    return [(k[0], k[1], old) for k, old in sorted(before.items())
+            if k not in now and k not in acked and "yes" in (old.get("stage1"), old.get("signed"))
+            and not (old.get("odb_sha256") and old.get("odb_sha256") in dbs)]
+
+
+def left_plan_rows(lost, lanes, stamp):
+    """COUNT-CHANGES rows for units_left_plan, once per unit: not again while the last row of that unit already says so"""
+    try:
+        text = (Path(lanes) / "COUNT-CHANGES.tsv").read_text()
+    except OSError:
+        text = ""
+    last = {}
+    for ln in text.split("\n"):
+        f = ln.split("\t")
+        if len(f) >= 6 and not ln.startswith("#"):
+            last[(f[1], f[2])] = f[5]
+    return ["\t".join([stamp, die, unit, "stage1 %s signed %s" % (old.get("stage1"), old.get("signed")), "left the plan",
+                       "%s: no unit of this id in the current plan and no same-database successor; counted before, not published until the plan id is "
+                       "restored or COORD acks it in lanes/UNIT-LEFT-ACK.tsv" % LEFT_PLAN])
+            for die, unit, old in lost if not (last.get((die, unit)) or "").startswith(LEFT_PLAN)]
+
+
 def change_rows(before, rows, lanes, stamp, items=()):
     """one row per unit whose stage-1 or signed credit changed, with the reason read from the hold list"""
     holds = []
@@ -472,6 +535,65 @@ def series_line(rows, stamp):
                       per(lambda r: r["stage1"] == "yes" and r.get("old_stack") == "yes")])
 
 
+DRC_SERIES = "DRC-PROVEN-SERIES.tsv"
+
+
+def drc_proven_line(rows, stamp):
+    """COORD 12-18 (R81): one row per publish, HEAD / QC / HEAD+QC signed units whose counted database has a fresh drc_truth real 0 (the table's 'DRC proven');
+    needs tally_marks._SWEEP loaded (set_sweep).  STAGE1-SERIES carries no DRC split, so this is its companion"""
+    n = lambda die: sum(r["die"] == die and r["stage1"] == "yes" and r["signed"] == "yes" and tally_marks.drc_state(r) == "proven" for r in rows)
+    h, q = n("HEAD"), n("QC")
+    return "\t".join([stamp, str(h), str(q), str(h + q)])
+
+
+def _last_per_day(path, col, days=7):
+    """-> [(YYYY-MM-DD, value)] the LAST row of each day (a publish's own time order), the newest `days` days; col = column index of the number"""
+    try:
+        lines = [ln.split("\t") for ln in Path(path).read_text().split("\n") if ln and not ln.startswith("#")]
+    except OSError:
+        return []
+    last = {}
+    for f in lines:
+        if len(f) > col and f[0][:10].count("-") == 2:
+            try:
+                last[f[0][:10]] = int(f[col])
+            except ValueError:
+                pass
+    return sorted(last.items())[-days:]
+
+
+def per_day_lines(lanes, days=7):
+    """COORD 12-18 (R81 D: 'published nowhere'): STAGE 1 PER DAY (four dies, the last publish of each day, newest 7 days, with the day-over-day change) from
+    STAGE1-SERIES.tsv, and HEAD+QC DRC PROVEN PER DAY from DRC-PROVEN-SERIES.tsv (that series starts at its first row; no earlier history exists)"""
+    def fmt(series):
+        out, prev = [], None
+        for d, v in series:
+            out.append("%s %d%s" % (d[5:], v, "" if prev is None else " (%+d)" % (v - prev)))
+            prev = v
+        return ", ".join(out) or "no data"
+    ser = Path(lanes) / "STAGE1-SERIES.tsv"
+    try:
+        per_day = {}
+        for ln in ser.read_text().split("\n"):
+            f = ln.split("\t")
+            if ln and not ln.startswith("#") and len(f) >= 5 and f[0][:10].count("-") == 2:
+                try:
+                    per_day[f[0][:10]] = sum(int(x) for x in f[1:5])
+                except ValueError:
+                    pass
+        stage1 = sorted(per_day.items())[-days:]
+    except OSError:
+        stage1 = []
+    drc = _last_per_day(Path(lanes) / DRC_SERIES, 3, days)
+    first = ""
+    try:
+        first = next(ln.split("\t")[0] for ln in (Path(lanes) / DRC_SERIES).read_text().split("\n") if ln and not ln.startswith("#"))
+    except (OSError, StopIteration):
+        pass
+    return ("STAGE 1 PER DAY (four dies, last publish of each day, newest %d days; MM-DD value (change)): %s\n"
+            "HEAD+QC DRC PROVEN PER DAY (last publish of each day; series starts %s): %s\n" % (days, fmt(stage1), first[:16] or "at the next publish", fmt(drc)))
+
+
 def sort_series(path):
     """keep the series in time order (stable); a row with the same time and the same figures as the one before it is dropped"""
     p = Path(path)
@@ -496,8 +618,14 @@ def _append(path, header, lines):
         f.write((header + "\n" if new else "") + "".join(x + "\n" for x in lines))
 
 
-PUBLISH_INPUTS = ("RECORD-PICK-LEGACY.tsv", "COUNT-DO-NOT-COUNT.tsv", "SIGNED-EXCLUDE.tsv", "DIE-BOUND.tsv", "DB-OUTLINE.tsv", "SLOT-OUTLINES.tsv",
-                  "LEC-UNIT.tsv", "PCCLK-CHECK.tsv", "COLREPAIR-PROVEN.tsv", "DIE-OBLIGATION.tsv", "EXPORT-HOLD.tsv")   # R50-20: the strict-DRC total reads the marks and the export holds
+PUBLISH_INPUTS = ("RECORD-PICK-LEGACY.tsv", "COUNT-DO-NOT-COUNT.tsv", "SIGNED-EXCLUDE.tsv", "UNIT-LEFT-ACK.tsv", "DIE-BOUND.tsv", "DB-OUTLINE.tsv", "SLOT-OUTLINES.tsv",
+                  "LEC-UNIT.tsv", "PCCLK-CHECK.tsv", "COLREPAIR-PROVEN.tsv", "DIE-OBLIGATION.tsv", "EXPORT-HOLD.tsv",   # R50-20: the strict-DRC total reads the marks and the export holds
+                  "evidence/COUNTED-BYTES-GONE.tsv", "evidence/SIGNED-DRC-SWEEP2/results.tsv", "evidence/SIGNED-DRC-SWEEP2/results-s81-other-lane.tsv",
+                  "evidence/S81-DRC-SWEEP-RESULTS.tsv", "evidence/S81-FAM-RECORD-DRC-RESULTS.tsv",
+                  # PUBLISH-PATH-TRUTH 12-16: COORD asked for the ledger-row baseline to be committed so a reader can tell WHICH baseline a
+                  # number was gated on.  Committing it records the file; hashing it here records WHICH VERSION this particular run gated on,
+                  # in the run's own header, which is what the question actually asks.  `absent` until the first publish seeds it.
+                  hub_coord.FLOOR_FILE)
 
 
 def input_hashes(items, cache_path, lanes):
@@ -620,6 +748,7 @@ def explorer_split(rows, lanes):
     try:
         snap = {(f[0], f[1]): f for f in (ln.split("\t") for ln in p.read_text().splitlines()) if len(f) >= 6}
         when = time.strftime("%m-%d %H:%M", time.localtime(p.stat().st_mtime))
+        age_days = (time.time() - p.stat().st_mtime) / 86400.0
     except OSError:
         return None
     one = [r for r in rows if r["stage1"] == "yes" and r["die"] != "HBM"]
@@ -627,15 +756,18 @@ def explorer_split(rows, lanes):
     miss = sum(g is None for g in got)
     resolved = sum(g is not None and g[4] not in ("not served", "ERR") for g in got)
     view = sum(g is not None and g[5] == "Y" for g in got)
-    return dict(counted=len(one), resolved=resolved, viewable=view, awaiting=len(one) - view - miss, unknown=miss, when=when)
+    # COUNT-AUDIT I10 (R79): the snapshot lists EVERY plan unit, so "resolved" only means the unit has a row; `since` = counted now, not counted in the snapshot
+    since = sum(g is not None and g[2] != "yes" for g in got)
+    return dict(counted=len(one), resolved=resolved, viewable=view, awaiting=len(one) - view - miss, unknown=miss, when=when, age_days=age_days, since=since)
 
 
 def explorer_numbers(rows, lanes):
     x = explorer_split(rows, lanes)
     if x is None:
         return "THREE NUMBERS: explorer table not found\n"
-    return "THREE NUMBERS (counted / resolved on explorer / layout viewable, same selected set as the headline, explorer searched %s): %d / %d / %d (awaiting pack %d, not in the snapshot %d)\n" % (
-        x["when"], x["counted"], x["resolved"], x["viewable"], x["awaiting"], x["unknown"])
+    return ("THREE NUMBERS (counted / listed in the explorer snapshot / layout viewable, same selected set as the headline; SNAPSHOT of %s, %.1f days old, "
+            "%d counted units were not counted when it was taken; \"listed\" means the unit has a row, not that it is served now): %d / %d / %d (awaiting pack %d, not in the snapshot %d)\n") % (
+        x["when"], x["age_days"], x["since"], x["counted"], x["resolved"], x["viewable"], x["awaiting"], x["unknown"])
 
 
 def alias_line(lanes):
@@ -662,7 +794,7 @@ def evidence_scan_text(rows, lanes, stamp):
         if len(f) >= 3:
             wit[(f[0], f[1])] = f[2]
     out = ["# %s EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)" % stamp,
-           "die\tunit\todb_sha256\tshorts\twired\tnets\tpins_inspected\tpins_expected\tpg\tpowered_macros\tbasis\tmerged_drc_witness_sha_run\tscan_flag"]
+           "die\tunit\todb_sha256\tshorts\twired\tnets\tpins_inspected\tpins_expected\tpg\tpowered_macros\tbasis\tmerged_drc_witness_sha_run\tscan_flag\tscanner_cell_pins\tscanner_version"]
     for r in rows:
         if r["stage1"] != "yes" or (r["basis"] != EVIDENCE and (r["die"], r["unit"]) not in wit) or not r["odb_sha256"] or r["die"] == "HBM":
             continue
@@ -672,7 +804,8 @@ def evidence_scan_text(rows, lanes, stamp):
             j = None
         st = (j or {}).get("stats") or {}
         out.append("\t".join(str(x) for x in (r["die"], r["unit"], r["odb_sha256"], j["shorts"] if j else "not scanned", st.get("wired", "-"), st.get("nets", "-"),
-                   j.get("pin_shapes", "-") if j else "-", "-", pg.get(r["odb_sha256"], "-"), st.get("macros", "-") if j else "-", r["basis"], wit.get((r["die"], r["unit"]), "-"), _scan_flag(j, st))))
+                   j.get("pin_shapes", "-") if j else "-", "-", pg.get(r["odb_sha256"], "-"), st.get("macros", "-") if j else "-", r["basis"], wit.get((r["die"], r["unit"]), "-"), _scan_flag(j, st),
+                   cell_pins_state(j), (j or {}).get("scanner_version", "-"))))
     return "\n".join(out) + "\n"
 
 
@@ -680,7 +813,7 @@ def _here():
     return Path(__file__).resolve().parent
 
 
-PATCHED_TOOL_FILES = ("routed_tier.py", "stage1_tally.py", "tally_marks.py")
+PATCHED_TOOL_FILES = ("routed_tier.py", "stage1_tally.py", "tally_marks.py", "grt_layer_table.py")      # #196: tally_marks imports grt_layer_table; a patched copy without it marked nothing, silently
 RT_CURRENT_ENV = "OT_RT_CURRENT"
 RT_CURRENT_DEFAULT = "/srv/opentallas-scratch2/claude/rt/current"
 
@@ -732,6 +865,11 @@ def _label_extra(rows, unscanned):
     out = ["OUTLINE COLUMN (EXTRACTED): filled on %d of %d rows (private kit / private outline only); blank means the plan outline is not compared in this column (the OUTLINE MISMATCH hold is the blocker column), NOT outline verified" % (len(act) - blank, len(act))]
     if any(r.get("unit") == "cbf_q00_s2" and r.get("stage1") == "yes" for r in act):
         out.append("QC cbf_q00_s2 (EXTRACTED): counted at stage 1 on a hand-added outline row in DB-OUTLINE.tsv (record short_scan.die_um 1235.52 x 2531.52 vs plan 1952.64 x 3352.32) with real DRC markers; OUTLINE-OWED-LIKE, no count change")
+    fam = sum(bool(r.get("fam_drc")) for r in act)
+    if fam:
+        out.append("FAM-RECORD-DRC UNJUDGED on %d routed units. The fam_drc column reports candidates pending Lef58EolKeepOut review. Only independent evidence determines DRC status." % fam)
+    if tally_marks._CONFLICTS:
+        out.append(tally_marks.sweep_conflict_line())
     if unscanned:
         out.append("UNSCANNED %s (ESTIMATE of their short state): counted on record evidence (basis EVIDENCE), block-pin short scan not run; no count change" % unscanned)
     return "\n".join(out)
@@ -790,21 +928,47 @@ def held_note(lanes):
 
 
 def write(items, cache_path, coord, stamp=None):
-    """one writer at a time; a run on an older counter scan than the published one writes nothing"""
-    lanes = Path(coord) / "lanes"
+    """one writer at a time; a run on an older counter scan than the published one writes nothing.
+
+    PUBLISH-PATH-TRUTH 12-16: the ledger gates live HERE, not only in main(), because
+    routed_tier.py --rate-row is a second entry point into the publish path and calls write()
+    directly.  A missing or collapsed required ledger raises instead of publishing a number.
+
+    The gate runs TWICE, and the first one is the point (reviewer finding 2).  mkdir and the lock
+    file are themselves writes: a refusal raised after them left .tally.lock behind on a tree the run
+    had just declared unfit, which is a trace of a publish that never happened.  So check first, with
+    no side effects at all, and then check again under the lock -- the second is the authoritative
+    one, because a ledger can be truncated between the two."""
+    hub_coord.check_ledgers(coord)                     # BEFORE mkdir, before the lock: no side effects
+    lanes = hub_coord.lanes(coord)
     lanes.mkdir(parents=True, exist_ok=True)
     with open(lanes / ".tally.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        for said in hub_coord.check_ledgers(coord):    # authoritative: raises CoordError, no number
+            print("stage1_tally: %s" % said, file=sys.stderr)
         ok, said = count_inputs.commit(coord)          # REVIEW-R28: never publish from a row a restore could drop
         if not ok:
             print("stage1_tally: NOT PUBLISHED, count inputs not committed: %s" % said, file=sys.stderr)
             return []
-        return _write_locked(items, cache_path, coord, stamp)
+        rows = _write_locked(items, cache_path, coord, stamp)
+        if rows:
+            hub_coord.record_rows(coord)               # the row counts this publish was produced from
+        return rows
+
+
+PIN_SCAN_REASONS = ("no pin-pair scan of this database", "scanner version changed: re-scan pending",
+                    "scanner version changed: re-scan pending (no version recorded)")      # = routed_tier.NO_PIN_PAIR* (a test pins it)
+
+
+def pin_scan_wanted(items):
+    """-> sorted [(die, element, db sha256)] of the current-plan exports dropped for want of a pins-only scan (PIN-SCAN-WANTED.tsv)"""
+    return sorted({(c.get("die") or "", c.get("element") or "", c.get("odb_sha256") or "") for c in items
+                   if c.get("reason") in PIN_SCAN_REASONS and c.get("plan", "current") == "current"})
 
 
 def _write_locked(items, cache_path, coord, stamp=None):
     stamp = stamp or time.strftime("%Y-%m-%d %H:%M")
-    lanes = Path(coord) / "lanes"
+    lanes = hub_coord.lanes(coord)
     cache = json.loads(Path(cache_path).read_text())
     held = merged_drc_gate.hold_identities(lanes / "COUNT-DO-NOT-COUNT.tsv")
     bound = {(f[0], f[1]): f[2] for f in tally_marks._lines(lanes / "DIE-BOUND.tsv") if len(f) >= 3}     # die <tab> unit <tab> db sha256 <tab> evidence
@@ -817,6 +981,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
         apply_aliases(rows, template_aliases(cfg, json.loads((ap / "kit_wave_state.json").read_text()), cache))
     except (OSError, ValueError) as e:                  # no wave files: no alias credit, the tally is still written
         print("stage1_tally: alias credit skipped: %s" % e, file=sys.stderr)
+    tally_marks.ensure_bytes_gone_file(lanes)           # header-only until the verified-absent census writes rows
     tally_marks.apply(rows, lanes)
     attach_signed_records(rows, cache, lanes)
     scanned = float(cache.get("generated") or 0)
@@ -833,19 +998,25 @@ def _write_locked(items, cache_path, coord, stamp=None):
     _append(lanes / "PATCHED-COPY-DRIFT.tsv", "# time\trun\tnote", [("%s\t%s\t%s" % (stamp, run, drift))] if drift else [])
     last_tally = lanes / ".tally.last"                  # REVIEW-R27: untracked baseline; a hub sync restored the tracked tally and re-logged old rows
     before = previous_tally(last_tally if last_tally.exists() else lanes / "STAGE1-TALLY.tsv")
+    lost = units_left_plan(before, rows, lanes)
+    if lost:                                           # COUNT-AUDIT P0: a counted unit vanished by id: log it and publish nothing (never a lower number silently)
+        _append(lanes / "COUNT-CHANGES.tsv", "# time\tdie\tunit\tbefore\tafter\treason", left_plan_rows(lost, lanes, "%s run %s" % (stamp, run)))
+        print("stage1_tally: NOT PUBLISHED, %d counted unit(s) left the plan (first: %s %s); restore the plan id or ack in UNIT-LEFT-ACK.tsv" % (
+            len(lost), lost[0][0], lost[0][1]), file=sys.stderr)
+        return []                                      # a hard stop: no rows = write() records no ledger baseline and main() exits non-zero (#156 review)
     _append(lanes / "COUNT-CHANGES.tsv", "# time\tdie\tunit\tbefore\tafter\treason", change_rows(before, rows, lanes, "%s run %s" % (stamp, run), items))
     _append(lanes / "STAGE1-SERIES.tsv", "# time\tstage1 S81 HEAD QC KV\t\t\t\tsigned S81 HEAD QC KV\t\t\t\told-stack S81 HEAD QC KV",
             [series_line(rows, stamp)])
     sort_series(lanes / "STAGE1-SERIES.tsv")                                   # COORD R37 C1: the series stays in time order whoever stamped the row
     if not rows:
         raise RuntimeError("no plan units in %s: nothing written" % cache_path)
+    tally_marks.set_sweep(lanes, rows)
+    _append(lanes / DRC_SERIES, "# time\tHEAD DRC proven\tQC DRC proven\tHEAD+QC DRC proven", [drc_proven_line(rows, stamp)])
     _put(lanes / "STAGE1-TALLY.tsv", "# %s tools/autopilot/stage1_tally.py\n" % stamp + "\n".join(
         ["\t".join(COLS)] + ["\t".join(str(r.get(k, "")).replace("\t", " ") for k in COLS) for r in rows]) + "\n")
-    tally_marks.set_sweep(lanes)
-    tally_marks.set_dbgone(lanes)
     note = held_note(lanes)
     _put(lanes / ".tally.last", (lanes / "STAGE1-TALLY.tsv").read_text())
-    _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + pin_scan_line(rows, lanes) + explorer_numbers(rows, lanes) + alias_line(lanes) + old_stack_line(rows, lanes)
+    _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + per_day_lines(lanes) + pin_scan_line(rows, lanes) + cell_pins_line(rows, lanes) + explorer_numbers(rows, lanes) + alias_line(lanes) + old_stack_line(rows, lanes)
          + tally_marks.provisional_waiver_line(lanes) + tally_marks.summary_lines(rows) + tally_marks.three_number_table(rows) + summary_text(rows, stamp) + note)
     _put(lanes / "EQUIVALENCE-PENDING.tsv", tally_marks.pending_text(rows, lanes, stamp))
     mtc, msum, mcnt = tally_marks.marks_to_clear(rows)                       # OWNER 12-10: other marks are fixed and re-routed; refreshed every count run
@@ -855,8 +1026,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
     _put(pp, tally_marks.marks_progress(pp.read_text() if pp.exists() else "", mcnt, stamp, tally_marks.marks_jobs(lanes)))
     _put(lanes / "STAGE1-EVIDENCE-SCANS.tsv", evidence_scan_text(rows, lanes, stamp))
     _put(lanes / "SIGNED-DAILY.tsv", daily_signed(lanes))
-    wanted = sorted({(c.get("die") or "", c.get("element") or "", c.get("odb_sha256") or "") for c in items
-                     if c.get("reason") == "no pin-pair scan of this database" and c.get("plan", "current") == "current"})
+    wanted = pin_scan_wanted(items)
     _put(lanes / "PIN-SCAN-WANTED.tsv", "# %s exports not taken in until a pins-only scan of the database is in the sweep results: die element db_sha256\n" % stamp
          + "".join("\t".join(w) + "\n" for w in wanted))
     unread = sorted({(c.get("die") or "", c.get("element") or "", c.get("odb_sha256") or "") for c in items
@@ -867,7 +1037,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
     _put(lanes / "COLUMN-ROSTER.tsv", roster_text(rows, items, lanes))
     _put(lanes / "PUBLISHED-COUNT.txt", published_text(rows, stamp, run, hashes,
                                                       time.strftime("%Y-%m-%d %H:%M", time.localtime(scanned)) if scanned else "unknown", proven_counts(rows, lanes),
-                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes), drift) + tally_marks.provisional_waiver_line(lanes))
+                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes), drift) + tally_marks.provisional_waiver_line(lanes) + per_day_lines(lanes))
     _put(lanes / ".tally.scan", "%f\n" % scanned)
     return rows
 
@@ -876,13 +1046,20 @@ def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tiers", required=True, help="routed_tier.py --write-tsv output")
-    ap.add_argument("--cache", default=str(Path.home() / ".local/state/fleet-viz/release_tree_plan_cache.json"))
-    ap.add_argument("--coord", default=str(Path.home() / "coord"))
+    # PUBLISH-PATH-TRUTH 12-16: default=None on both, or an unpassed flag silently outranks the env
+    # var (hub_coord.resolve / hub_coord.cache_path hold the precedence and the fail-closed gate).
+    ap.add_argument("--cache", default=None, help="counter cache (default: $%s, else $HOME/.local/state/fleet-viz/release_tree_plan_cache.json)" % hub_coord.CACHE_ENV)
+    ap.add_argument("--coord", default=None, help="coord tree to read ledgers from and write outputs to (default: $%s, else the hub %s)" % (hub_coord.COORD_ENV, hub_coord.HUB_COORD))
     a = ap.parse_args(argv)
     csv.field_size_limit(10 ** 9)
+    coord = hub_coord.resolve(a.coord)                 # raises CoordError off the hub unless asked
+    cache = hub_coord.cache_path(a.cache, default=str(Path.home() / ".local/state/fleet-viz/release_tree_plan_cache.json"))
     with open(a.tiers) as fh:
         items = list(csv.DictReader(fh, delimiter="\t", quoting=csv.QUOTE_NONE))
-    rows = write(items, a.cache, a.coord)
+    rows = write(items, cache, coord)
+    if not rows:                                        # nothing published (counted unit left the plan, or inputs not committed): cron must see a failure, and no unpublished number is printed
+        print("stage1_tally: nothing published (see the messages above)", file=sys.stderr)
+        return 3
     print(summary_text(rows, time.strftime("%Y-%m-%d %H:%M")), end="")
     return 0
 

@@ -1185,7 +1185,8 @@ endmodule
 // =====================================================================================================================
 module ot_s81sl_cmp_pool #(
     parameter integer LM = 7, LA = 6, MUT = 0,
-    parameter integer HARD = 0  // The safe pool has only the soft lanes.
+    parameter integer HARD = 0, // ot_s81sl_kv_leaf HARD select: the safe pool has only the soft lanes
+    parameter integer TQB = 3   // ot_s81sl_kv_leaf KV_CPQ: the safe pool's tag queue is fixed at 8 entries (TQB 3)
 ) (
     input  wire         clk,
     input  wire         rst_n,
@@ -1209,6 +1210,9 @@ module ot_s81sl_cmp_pool #(
 );
     generate if (HARD != 0) begin : g_unsupported_hard_lanes
         initial $error("pool_safe_alternate only supports HARD=0");
+    end endgenerate
+    generate if (TQB != 3) begin : g_unsupported_tag_queue
+        initial $error("pool_safe_alternate only supports TQB=3");
     end endgenerate
 
     localparam integer DE = 7 * LM + 8 * LA + 6;

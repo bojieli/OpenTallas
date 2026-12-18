@@ -1,0 +1,382 @@
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 12 thread(s).
+source /OpenROAD-flow-scripts/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_TT_nldm_211120.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_TT_nldm_211120.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz
+read_liberty /work/macros/ot_s81sl_capc5r_tt.lib
+read_liberty /work/macros/ot_s81sl_xrt1_tt.lib
+read_liberty /work/macros/ot_s81sl_egn_tt.lib
+read_liberty /work/macros/ot_s81sl_egg_tt.lib
+read_liberty /work/macros/ot_s81dv_eng_finish_tt.lib
+read_liberty /work/macros/ot_s81dv_norm_finish_tt.lib
+read_liberty /work/macros/ot_sram_1r1w_128x256_m1_r2c2_tt.lib
+read_liberty /work/macros/ot_rom_4096x72_m8_tt.lib
+read_liberty /work/macros/ot_sram_1r1w2c_128x64_m1_tt.lib
+read_db /work/run/results/asap7/dp_dsdv_slice_c1x_C__t6/base/4_cts.odb
+read_sdc /work/run/results/asap7/dp_dsdv_slice_c1x_C__t6/base/4_cts.sdc
+source /work/setRC_rcx.tcl
+source /work/hold_repair_pre.tcl
+OT_GRT_LAYERS: odb signal range = config M2-M11 (no change)
+OT_GRT_LAYER_ADJ per-layer GRT adjustment: M2=0.40 M3=0.40
+OT_HOLD_GUARD_GRT installed (single-mode GRT hold repair progress/time bound)
+pin_access
+[INFO DRT-0149] Reading tech and libs.
+
+Units:                1000
+Number of layers:     29
+Number of macros:     221
+Number of vias:       60
+Number of viarulegen: 15
+
+[INFO DRT-0150] Reading design.
+[WARNING DRT-0120] Large net u_bound.u_cland_leafup_i4/net390166 has 117 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_leafup_i4/net390186 has 103 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_leafup_i3/net390568 has 107 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net net388940 has 120 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_ft0_i/net387629 has 107 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_leafup_i3/net387620 has 104 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_leafup_i4/net387548 has 169 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_leafup_i4/net387520 has 141 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_xring_i0/net387444 has 115 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_xring_i0/net387463 has 101 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_leafup_i4/net390216 has 138 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_xring_i0/net410883 has 121 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_xring_i0/net410913 has 109 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_xring_i0/net410967 has 108 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_xring_i0/net410968 has 136 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_xring_i0/net410980 has 126 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_leafup_i3/net390583 has 106 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_ft0_i/net411682 has 120 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_ft0_i/net411709 has 104 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net net414903 has 133 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_xring_i0/net527960 has 101 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_xring_i0/net511291 has 110 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_xring_i0/net511302 has 132 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_xring_i0/net511297 has 111 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_leafup_i4/net516346 has 123 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_leafup_i4/net516332 has 158 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_leafup_i4/net516331 has 177 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_leafup_i3/net516932 has 134 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_leafup_i3/net516930 has 106 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_leafup_i3/net516922 has 101 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_leafup_i3/net516921 has 131 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net net520721 has 103 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net net389897 has 135 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net net389891 has 151 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_xring_i0/net410872 has 102 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_xring_i0/net410863 has 130 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_xring_i0/net410862 has 143 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_xring_i0/net410861 has 108 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net net414901 has 102 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_xring_i0/net511330 has 129 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_xring_i0/net511324 has 118 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_xring_i0/net511286 has 127 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_xring_i0/net511278 has 109 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_xring_i0/net511269 has 101 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_xring_i0/net511262 has 167 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_leafup_i4/net516351 has 117 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_leafup_i4/net516318 has 118 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_leafup_i3/net516934 has 141 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_ft0_i/net517038 has 133 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_ft0_i/net517035 has 108 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net u_bound.u_cland_ft0_i/net517030 has 119 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net net520732 has 104 pins which may impact routing performance. Consider optimization.
+
+Design:                   s81p_dsdv_slice_c1x_C__t6
+Die area:                 ( 0 0 ) ( 1442880 1226880 )
+Number of track patterns: 38
+Number of DEF vias:       0
+Number of components:     615280
+Number of terminals:      15072
+Number of snets:          2
+Number of nets:           508497
+
+[INFO DRT-0167] List of default vias:
+  Layer V2
+    default via: VIA23
+  Layer V3
+    default via: VIA34
+  Layer V4
+    default via: VIA45
+  Layer V5
+    default via: VIA56
+  Layer V6
+    default via: VIA67
+  Layer V7
+    default via: VIA78
+  Layer V8
+    default via: VIA89
+  Layer V9
+    default via: VIAM9_M10
+  Layer V10
+    default via: VIAM10_M11
+  Layer V11
+    default via: VIAM11_M12
+  Layer V12
+    default via: VIAM12_M13
+  Layer V13
+    default via: VIA9Pad
+[INFO DRT-0162] Library cell analysis.
+[INFO DRT-0163] Instance analysis.
+  Complete 100000 instances.
+  Complete 200000 instances.
+  Complete 300000 instances.
+  Complete 400000 instances.
+  Complete 500000 instances.
+  Complete 600000 instances.
+[INFO DRT-0164] Number of unique instances = 353.
+[INFO DRT-0168] Init region query.
+[INFO DRT-0018]   Complete 100000 insts.
+[INFO DRT-0018]   Complete 200000 insts.
+[INFO DRT-0018]   Complete 300000 insts.
+[INFO DRT-0018]   Complete 400000 insts.
+[INFO DRT-0018]   Complete 500000 insts.
+[INFO DRT-0018]   Complete 600000 insts.
+[INFO DRT-0020]   Complete 10000 terms.
+[INFO DRT-0023]   Complete 10000 blockages.
+[INFO DRT-0023]   Complete 20000 blockages.
+[INFO DRT-0023]   Complete 30000 blockages.
+[INFO DRT-0023]   Complete 40000 blockages.
+[INFO DRT-0023]   Complete 50000 blockages.
+[INFO DRT-0023]   Complete 60000 blockages.
+[INFO DRT-0023]   Complete 70000 blockages.
+[INFO DRT-0023]   Complete 80000 blockages.
+[INFO DRT-0023]   Complete 90000 blockages.
+[INFO DRT-0023]   Complete 100000 blockages.
+[INFO DRT-0023]   Complete 110000 blockages.
+[INFO DRT-0023]   Complete 120000 blockages.
+[INFO DRT-0023]   Complete 130000 blockages.
+[INFO DRT-0023]   Complete 140000 blockages.
+[INFO DRT-0023]   Complete 150000 blockages.
+[INFO DRT-0023]   Complete 160000 blockages.
+[INFO DRT-0023]   Complete 170000 blockages.
+[INFO DRT-0023]   Complete 180000 blockages.
+[INFO DRT-0023]   Complete 190000 blockages.
+[INFO DRT-0023]   Complete 200000 blockages.
+[INFO DRT-0023]   Complete 210000 blockages.
+[INFO DRT-0023]   Complete 220000 blockages.
+[INFO DRT-0023]   Complete 230000 blockages.
+[INFO DRT-0023]   Complete 240000 blockages.
+[INFO DRT-0023]   Complete 250000 blockages.
+[INFO DRT-0023]   Complete 260000 blockages.
+[INFO DRT-0023]   Complete 270000 blockages.
+[INFO DRT-0023]   Complete 280000 blockages.
+[INFO DRT-0023]   Complete 290000 blockages.
+[INFO DRT-0023]   Complete 300000 blockages.
+[INFO DRT-0023]   Complete 310000 blockages.
+[INFO DRT-0023]   Complete 320000 blockages.
+[INFO DRT-0023]   Complete 330000 blockages.
+[INFO DRT-0023]   Complete 340000 blockages.
+[INFO DRT-0023]   Complete 350000 blockages.
+[INFO DRT-0023]   Complete 360000 blockages.
+[INFO DRT-0023]   Complete 370000 blockages.
+[INFO DRT-0024]   Complete Active.
+[INFO DRT-0024]   Complete V0.
+[INFO DRT-0024]   Complete M1.
+[INFO DRT-0024]   Complete V1.
+[INFO DRT-0024]   Complete M2.
+[INFO DRT-0024]   Complete V2.
+[INFO DRT-0024]   Complete M3.
+[INFO DRT-0024]   Complete V3.
+[INFO DRT-0024]   Complete M4.
+[INFO DRT-0024]   Complete V4.
+[INFO DRT-0024]   Complete M5.
+[INFO DRT-0024]   Complete V5.
+[INFO DRT-0024]   Complete M6.
+[INFO DRT-0024]   Complete V6.
+[INFO DRT-0024]   Complete M7.
+[INFO DRT-0024]   Complete V7.
+[INFO DRT-0024]   Complete M8.
+[INFO DRT-0024]   Complete V8.
+[INFO DRT-0024]   Complete M9.
+[INFO DRT-0024]   Complete V9.
+[INFO DRT-0024]   Complete M10.
+[INFO DRT-0024]   Complete V10.
+[INFO DRT-0024]   Complete M11.
+[INFO DRT-0024]   Complete V11.
+[INFO DRT-0024]   Complete M12.
+[INFO DRT-0024]   Complete V12.
+[INFO DRT-0024]   Complete M13.
+[INFO DRT-0024]   Complete V13.
+[INFO DRT-0024]   Complete Pad.
+[INFO DRT-0033] Active shape region query size = 0.
+[INFO DRT-0033] V0 shape region query size = 0.
+[INFO DRT-0033] M1 shape region query size = 9727204.
+[INFO DRT-0033] V1 shape region query size = 121526335.
+[INFO DRT-0033] M2 shape region query size = 1344259.
+[INFO DRT-0033] V2 shape region query size = 3048267.
+[INFO DRT-0033] M3 shape region query size = 3080776.
+[INFO DRT-0033] V3 shape region query size = 2032178.
+[INFO DRT-0033] M4 shape region query size = 2164312.
+[INFO DRT-0033] V4 shape region query size = 1085734.
+[INFO DRT-0033] M5 shape region query size = 1317712.
+[INFO DRT-0033] V5 shape region query size = 342824.
+[INFO DRT-0033] M6 shape region query size = 278147.
+[INFO DRT-0033] V6 shape region query size = 345746.
+[INFO DRT-0033] M7 shape region query size = 93671.
+[INFO DRT-0033] V7 shape region query size = 0.
+[INFO DRT-0033] M8 shape region query size = 94180.
+[INFO DRT-0033] V8 shape region query size = 0.
+[INFO DRT-0033] M9 shape region query size = 94180.
+[INFO DRT-0033] V9 shape region query size = 0.
+[INFO DRT-0033] M10 shape region query size = 94180.
+[INFO DRT-0033] V10 shape region query size = 0.
+[INFO DRT-0033] M11 shape region query size = 94180.
+[INFO DRT-0033] V11 shape region query size = 0.
+[INFO DRT-0033] M12 shape region query size = 0.
+[INFO DRT-0033] V12 shape region query size = 0.
+[INFO DRT-0033] M13 shape region query size = 0.
+[INFO DRT-0033] V13 shape region query size = 0.
+[INFO DRT-0033] Pad shape region query size = 0.
+[INFO DRT-0165] Start pin access.
+[INFO DRT-0076]   Complete 1000 pins.
+[INFO DRT-0076]   Complete 2000 pins.
+[INFO DRT-0076]   Complete 3000 pins.
+[INFO DRT-0076]   Complete 4000 pins.
+[INFO DRT-0076]   Complete 5000 pins.
+[INFO DRT-0076]   Complete 6000 pins.
+[INFO DRT-0076]   Complete 7000 pins.
+[INFO DRT-0076]   Complete 8000 pins.
+[INFO DRT-0076]   Complete 9000 pins.
+[INFO DRT-0076]   Complete 10000 pins.
+[INFO DRT-0078]   Complete 13202 pins.
+[INFO DRT-0079]   Complete 100 unique inst patterns.
+[INFO DRT-0079]   Complete 200 unique inst patterns.
+[INFO DRT-0079]   Complete 300 unique inst patterns.
+[INFO DRT-0081]   Complete 342 unique inst patterns.
+[INFO DRT-0082]   Complete 10000 groups.
+[INFO DRT-0082]   Complete 20000 groups.
+[INFO DRT-0082]   Complete 30000 groups.
+[INFO DRT-0082]   Complete 40000 groups.
+[INFO DRT-0082]   Complete 50000 groups.
+[INFO DRT-0082]   Complete 60000 groups.
+[INFO DRT-0082]   Complete 70000 groups.
+[INFO DRT-0082]   Complete 80000 groups.
+[INFO DRT-0082]   Complete 90000 groups.
+[INFO DRT-0082]   Complete 100000 groups.
+[INFO DRT-0082]   Complete 200000 groups.
+[INFO DRT-0082]   Complete 300000 groups.
+[INFO DRT-0082]   Complete 400000 groups.
+[INFO DRT-0084]   Complete 408136 groups.
+#scanned instances     = 615280
+#unique  instances     = 351
+#stdCellGenAp          = 10430
+#stdCellValidPlanarAp  = 102
+#stdCellValidViaAp     = 8464
+#stdCellPinNoAp        = 0
+#stdCellPinCnt         = 1410792
+#instTermValidViaApCnt = 0
+#macroGenAp            = 58674
+#macroValidPlanarAp    = 45977
+#macroValidViaAp       = 43759
+#macroNoAp             = 0
+[INFO DRT-0166] Complete pin access.
+[INFO DRT-0267] cpu time = 02:20:14, elapsed time = 00:13:07, memory = 7990.73 (MB), peak = 12409.48 (MB)
+Took 837 seconds: pin_access
+global_route -congestion_report_file /work/run/reports/asap7/dp_dsdv_slice_c1x_C__t6/base/congestion.rpt -congestion_iterations 30 -congestion_report_iter_step 5 -verbose -resistance_aware
+[INFO GRT-0020] Min routing layer: M2
+[INFO GRT-0021] Max routing layer: M11
+[INFO GRT-0022] Global adjustment: 0%
+[INFO GRT-0023] Grid origin: (0, 0)
+[INFO GRT-0088] Layer M1      Track-Pitch = 0.0360  line-2-Via Pitch: 0.0360
+[INFO GRT-0088] Layer M2      Track-Pitch = 0.0390  line-2-Via Pitch: 0.0360
+[INFO GRT-0088] Layer M3      Track-Pitch = 0.0360  line-2-Via Pitch: 0.0360
+[INFO GRT-0088] Layer M4      Track-Pitch = 0.0480  line-2-Via Pitch: 0.0480
+[INFO GRT-0088] Layer M5      Track-Pitch = 0.0480  line-2-Via Pitch: 0.1080
+[INFO GRT-0088] Layer M6      Track-Pitch = 0.0640  line-2-Via Pitch: 0.0640
+[INFO GRT-0088] Layer M7      Track-Pitch = 0.0640  line-2-Via Pitch: 0.0640
+[INFO GRT-0088] Layer M8      Track-Pitch = 0.0800  line-2-Via Pitch: 0.0800
+[INFO GRT-0088] Layer M9      Track-Pitch = 0.0800  line-2-Via Pitch: 0.0800
+[INFO GRT-0088] Layer M10     Track-Pitch = 0.1240  line-2-Via Pitch: 0.1240
+[INFO GRT-0088] Layer M11     Track-Pitch = 0.1240  line-2-Via Pitch: 0.1240
+[INFO GRT-0003] Macros: 47
+[INFO GRT-0004] Blockages: 777638
+[INFO GRT-0019] Found 6573 clock nets.
+[INFO GRT-0001] Minimum degree: 2
+[INFO GRT-0002] Maximum degree: 177
+
+[INFO GRT-0053] Routing resources analysis:
+          Routing      Original      Derated      Resource
+Layer     Direction    Resources     Resources    Reduction (%)
+---------------------------------------------------------------
+M1         Vertical            0             0          0.00%
+M2         Horizontal   53114348      29796512          43.90%
+M3         Vertical     60981202      34503775          43.42%
+M4         Horizontal   48417180      35971091          25.71%
+M5         Vertical     49030898      36144308          26.28%
+M6         Horizontal   37117046      25294749          31.85%
+M7         Vertical     43783535      29622525          32.34%
+M8         Horizontal   38549069      27707843          28.12%
+M9         Vertical     38409002      27607609          28.12%
+M10        Horizontal   24847587      16217616          34.73%
+M11        Vertical     24756358      16162816          34.71%
+---------------------------------------------------------------
+
+[INFO GRT-0101] Running extra iterations to remove congestion.
+[INFO GRT-0102] Start extra iteration 1/30
+[INFO GRT-0102] Start extra iteration 2/30
+[INFO GRT-0102] Start extra iteration 3/30
+[INFO GRT-0102] Start extra iteration 4/30
+[INFO GRT-0102] Start extra iteration 5/30
+[INFO GRT-0102] Start extra iteration 6/30
+[INFO GRT-0102] Start extra iteration 7/30
+[INFO GRT-0102] Start extra iteration 8/30
+[INFO GRT-0102] Start extra iteration 9/30
+[INFO GRT-0102] Start extra iteration 10/30
+[INFO GRT-0102] Start extra iteration 11/30
+[INFO GRT-0102] Start extra iteration 12/30
+[INFO GRT-0102] Start extra iteration 13/30
+[INFO GRT-0102] Start extra iteration 14/30
+[INFO GRT-0102] Start extra iteration 15/30
+[INFO GRT-0102] Start extra iteration 16/30
+[INFO GRT-0102] Start extra iteration 17/30
+[INFO GRT-0102] Start extra iteration 18/30
+[INFO GRT-0102] Start extra iteration 19/30
+[INFO GRT-0102] Start extra iteration 20/30
+[INFO GRT-0102] Start extra iteration 21/30
+[INFO GRT-0102] Start extra iteration 22/30
+[INFO GRT-0102] Start extra iteration 23/30
+[INFO GRT-0102] Start extra iteration 24/30
+[INFO GRT-0102] Start extra iteration 25/30
+[INFO GRT-0102] Start extra iteration 26/30
+[INFO GRT-0102] Start extra iteration 27/30
+[INFO GRT-0102] Start extra iteration 28/30
+[INFO GRT-0102] Start extra iteration 29/30
+[INFO GRT-0102] Start extra iteration 30/30
+[INFO GRT-0197] Via related to pin nodes: 4300988
+[INFO GRT-0198] Via related Steiner nodes: 127533
+[INFO GRT-0199] Via filling finished.
+[INFO GRT-0111] Final number of vias: 7828714
+[INFO GRT-0112] Final usage 3D: 81704969
+
+[INFO GRT-0096] Final congestion report:
+Layer         Resource        Demand        Usage (%)    Max H / Max V / Total Congestion
+---------------------------------------------------------------------------------------
+M1                   0             0            0.00%             0 /  0 /  0
+M2            29796512       8166389           27.41%             1 /  0 /  2
+M3            34503775       10737918           31.12%             0 /  0 /  0
+M4            35971091       7200375           20.02%             0 /  0 /  0
+M5            36144308       8365782           23.15%             0 /  0 /  0
+M6            25294749       4870716           19.26%             1 /  0 /  4
+M7            29622525       5881405           19.85%             0 /  0 /  0
+M8            27707843       3754208           13.55%             1 /  0 /  3
+M9            27607609       3296913           11.94%             0 /  0 /  0
+M10           16217616       2962313           18.27%             1 /  0 /  8
+M11           16162816       2982808           18.45%             0 /  0 /  0
+---------------------------------------------------------------------------------------
+Total        279028844       58218827           20.86%             4 /  0 / 17
+
+[INFO GRT-0018] Total wirelength: 34865549 um
+[INFO GRT-0014] Routed nets: 507878
+[WARNING GRT-0704] Try reduce the layer adjustment from 25% to 14%
+[ERROR GRT-0116] Global routing finished with congestion. Check the congestion regions in the DRC Viewer.
+write_db /work/run/results/asap7/dp_dsdv_slice_c1x_C__t6/base/5_1_grt-failed.odb
+Took 17 seconds: write_db /work/run/results/asap7/dp_dsdv_slice_c1x_C__t6/base/5_1_grt-failed.odb
+Error: global_route.tcl, 194 GRT-0116
+Elapsed time: 9:57:26.11[h:]min:sec. CPU time: user 44005.15 sys 384.59 (123%). Peak memory: 27779712KB.

@@ -220,7 +220,7 @@ def _files(kd):
     return {str(p.relative_to(kd)): p.read_bytes() for p in sorted(Path(kd).rglob("*")) if p.is_file()}
 
 
-def test_kit_off_by_default_byte_identical():
+def test_kit_off_by_default_byte_identical(low_stack_optin):
     with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
         fa, fb = _files(_kit(a)), _files(_kit(b, OT_GEN_M8_GRANT="0"))
         assert fa == fb and "m8_grant.json" not in fa
@@ -228,7 +228,7 @@ def test_kit_off_by_default_byte_identical():
         assert b"ENABLE_RESISTANCE_AWARE = 0" not in fa["config.mk"]   # no grant: not turned off (platform default / toolplace = 1)
 
 
-def test_kit_grant_from_plan_key():
+def test_kit_grant_from_plan_key(low_stack_optin):
     def on(p):
         p["die"]["layer_budget"]["type_m8_grant"] = {"enable": True, "ndr": "4w"}
     assert schema.validate(json.loads(json.dumps(plan(on).raw))) == [] or True
@@ -341,7 +341,7 @@ def _over_mid(layer="M9", net="ck_r1_0"):
     return (net, layer, x0 + 10, y0 + 10, x0 + 20, y1 - 10)
 
 
-def test_kit_m9_grant_obstructs_die_m9_and_carries_m8(_no_m9_env):
+def test_kit_m9_grant_obstructs_die_m9_and_carries_m8(_no_m9_env, low_stack_optin):
     """PLAN-READERS-1: the M9 grant needs the die clock guides; with them the kit is the WAVE-RECIPE-1 kit plus the die route."""
     with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as g:
         guide = _m9_guide(g, [_over_mid()])
@@ -444,3 +444,16 @@ def test_type_guides_regrant_one_type_from_the_union(tmp_path):
     p = copy.deepcopy(TINY)
     p["die"]["layer_budget"]["type_m8_grant"] = {"enable": True, "type_guides": {"mid": ["x.guide"], "pm": "y.guide"}}
     assert [e for e in schema.validate(p) if "type_m8_grant" in str(e)] == []
+
+
+def test_default_kit_is_the_m9_stack_and_the_old_m8_path_is_refused_without_the_optin(monkeypatch):
+    """LAYER-DEFAULT 12-17: no low_stack_optin in this test.  The M8-grant kit tests above are about the OLD (M7 kit top, M8 grant) path and keep
+    the opt-in explicit; here the default kit is M1-M9 and OT_GEN_STACK13=0 alone is refused."""
+    from stack13 import StackCeilingRefused
+    for k in ("OT_GEN_STACK13", "OT_ALLOW_LOW_STACK", "OT_ALLOW_LOW_STACK_REASON"):
+        monkeypatch.delenv(k, raising=False)
+    with tempfile.TemporaryDirectory() as a:
+        assert b"export MAX_ROUTING_LAYER = M9" in _files(_kit(a))["config.mk"]
+    monkeypatch.setenv("OT_GEN_STACK13", "0")
+    with tempfile.TemporaryDirectory() as a, pytest.raises(StackCeilingRefused, match="OT_ALLOW_LOW_STACK"):
+        _kit(a)

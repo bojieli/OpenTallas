@@ -234,3 +234,24 @@ def test_post_text_env_tag(tmp_path):
     (kit / "kit_env_provenance.json").write_text(json.dumps(dict(
         wave_env={"OT_A": "1", "OT_SIGNED_VIEW_SHA": "x", "OT_B": "1"}, env={"OT_A": "2", "OT_SIGNED_VIEW_SHA": "y", "OT_B": "1", "OT_C": "3"})))
     assert " env=wave+2," in S.post_text(rec)                                 # OT_A changed + OT_C added; plan-derived key not counted
+
+
+def test_partial_or_stale_place_copy(tmp_path):
+    kit = tmp_path / "kit with spaces"
+    base = kit / "run/results/asap7/dp_x/base"
+    base.mkdir(parents=True)
+    src = base / "3_5_place_dp.odb"
+    dst = base / "3_place.odb"
+    src.write_bytes(b"complete")
+    ssh = tmp_path / "ssh"
+    ssh.write_text('#!/bin/sh\nfor arg do :; done\nexec sh -c "$arg"\n')
+    ssh.chmod(0o755)
+    rec_file(tmp_path, "otrun-h-9", rc=0)
+    for host in ([], ["--host", "remote"]):
+        args = [str(kit), "--stage", "place", "--also", "otrun-h-9", *host]
+        for data, rc in [(b"", 71), (b"comp", 71), (b"stale!!!", 71), (b"complete", 0)]:
+            dst.write_bytes(data)
+            p = kit_wait(tmp_path, *args, PATH=f"{tmp_path}:{os.environ['PATH']}")
+            assert p.returncode == rc, p
+    src.write_bytes(b"")
+    assert kit_wait(tmp_path, str(kit), "--stage", "place", "--also", "otrun-h-9").returncode == 0

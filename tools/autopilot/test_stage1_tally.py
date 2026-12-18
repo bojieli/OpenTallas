@@ -9,10 +9,23 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import routed_tier as T
 import stage1_tally as S
+import hub_coord
 
 CACHE = {"plans": {"p": {"die": "qwen_kvsys", "plan_types": {"a": None, "b": None, "c": None, "d": "mod_d"}, "signed_types": {"a": [], "c": []},
                          "abutment_credited": {"c": ["tile"]}, "designs": {"core_x": {"module": "core_x"}}, "signed_designs": {}}}}
 
+
+def seed_required_ledgers(coord):
+    """PUBLISH-PATH-TRUTH 12-16: a publish refuses when a required count ledger is missing (a missing
+    hold or exclude list is not an empty one).  A test that publishes therefore has to stand up the
+    ledgers a real hub carries -- that is the contract, not fixture noise."""
+    lanes = Path(coord) / "lanes"
+    lanes.mkdir(parents=True, exist_ok=True)
+    for name in hub_coord.REQUIRED_LEDGERS:
+        if not (lanes / name).exists():
+            (lanes / name).parent.mkdir(parents=True, exist_ok=True)
+            (lanes / name).write_text("# seeded by the test: %s\n" % name)
+    return lanes
 
 def item(el, src="", routed=True, **kw):
     return dict(dict(die="qwen_kvsys", element=el, source="INDEX", routed_evidence=routed, record="r" + el, src=src), **kw)
@@ -38,7 +51,7 @@ def test_basis_private_outline_and_remaining():
 
 
 def test_write_makes_the_three_tables(tmp_path):
-    (tmp_path / "lanes").mkdir()
+    seed_required_ledgers(tmp_path)
     cache = tmp_path / "c.json"
     cache.write_text(json.dumps(CACHE))
     S.write([], cache, tmp_path, "now")
@@ -102,6 +115,15 @@ def test_patched_copy_drift_flags_a_file_missing_from_rt_current(tmp_path, monke
     assert "routed_tier.py" in drift and "stage1_tally.py" not in drift
 
 
+def test_a_patched_copy_without_grt_layer_table_is_flagged_loudly(tmp_path, monkeypatch):
+    """#196 follow-up: tally_marks imports grt_layer_table; a patched copy that lacks it would mark nothing, silently"""
+    assert "grt_layer_table.py" in S.PATCHED_TOOL_FILES
+    rt, patched = _rt_and_patched(tmp_path, {"routed_tier.py": "A", "grt_layer_table.py": "G"}, {"routed_tier.py": "A"})
+    monkeypatch.setenv(S.RT_CURRENT_ENV, str(rt))
+    drift = S._patched_copy_drift(patched)
+    assert "PATCHED COPY DRIFT" in drift and "grt_layer_table.py" in drift and "routed_tier.py" not in drift
+
+
 def test_patched_copy_drift_flags_everything_when_rt_currents_autopilot_dir_is_gone(tmp_path, monkeypatch):
     # rt/current itself resolves, but its tools/autopilot layout moved or was removed entirely
     rt_current = tmp_path / "rt" / "current"
@@ -132,7 +154,7 @@ def test_tools_line_uses_a_precomputed_drift_without_recomputing_it(tmp_path, mo
 
 
 def test_write_logs_patched_copy_drift_to_its_own_tsv_and_the_published_header(tmp_path, monkeypatch):
-    (tmp_path / "lanes").mkdir()
+    seed_required_ledgers(tmp_path)
     cache = tmp_path / "c.json"
     cache.write_text(json.dumps(CACHE))
     rt, patched = _rt_and_patched(tmp_path, {"routed_tier.py": "FIXED"}, {"routed_tier.py": "STALE"})
@@ -145,7 +167,7 @@ def test_write_logs_patched_copy_drift_to_its_own_tsv_and_the_published_header(t
 
 
 def test_write_leaves_no_drift_tsv_when_the_patched_copy_matches_rt_current(tmp_path, monkeypatch):
-    (tmp_path / "lanes").mkdir()
+    seed_required_ledgers(tmp_path)
     cache = tmp_path / "c.json"
     cache.write_text(json.dumps(CACHE))
     rt, patched = _rt_and_patched(tmp_path, {"routed_tier.py": "SAME"}, {"routed_tier.py": "SAME"})
@@ -218,7 +240,7 @@ def test_blank_hash_rows_retire_nothing_and_unproven_repairs_are_refused(tmp_pat
 def test_one_published_count_and_an_older_scan_writes_nothing(tmp_path):              # REVIEW-R26
     import json
     import stage1_tally as S
-    (tmp_path / "lanes").mkdir()
+    seed_required_ledgers(tmp_path)
     (tmp_path / "lanes" / ".tally.scan").write_text("200")
     txt = S.published_text([dict(die="QC", stage1="yes", signed="no")], "t", "r1", {"records": "ab"}, "s")
     assert "SIGNED OFF (sign-off counter): 0 " in txt and "ROUTED, stage 1 (NOT a sign-off number): 1 " in txt and "run r1" in txt
@@ -226,7 +248,7 @@ def test_one_published_count_and_an_older_scan_writes_nothing(tmp_path):        
 
 def test_writer_uses_exact_count_alias_and_preserves_hold_precedence(tmp_path):
     lanes = tmp_path / "lanes"
-    lanes.mkdir()
+    seed_required_ledgers(lanes.parent)
     cache = tmp_path / "cache.json"
     cache.write_text(json.dumps(CACHE))
     (lanes / "COUNT-ALIAS.tsv").write_text("qwen_kvsys\tblock_b_top\tb\tarchived under its top\n")
@@ -259,7 +281,7 @@ def test_an_alias_named_record_is_judged_against_its_units_slot(tmp_path):      
 
 def test_change_baseline_survives_a_restored_tally(tmp_path):                         # REVIEW-R27
     lanes = tmp_path / "lanes"
-    lanes.mkdir()
+    seed_required_ledgers(lanes.parent)
     cache = tmp_path / "cache.json"
     cache.write_text(json.dumps(CACHE))
     S.write([item("b", record="a" * 64, odb_sha256="1" * 64)], cache, tmp_path, "t1")
@@ -273,7 +295,7 @@ def test_change_baseline_survives_a_restored_tally(tmp_path):                   
 
 def test_the_same_scan_republishes_after_an_input_change(tmp_path):                   # 12-09: %f rounding blocked it
     lanes = tmp_path / "lanes"
-    lanes.mkdir()
+    seed_required_ledgers(lanes.parent)
     cache = tmp_path / "cache.json"
     cache.write_text(json.dumps(dict(CACHE, generated=1796803503.7095377)))
     S.write([item("b", record="a" * 64, odb_sha256="1" * 64)], cache, tmp_path, "t1")
@@ -945,3 +967,460 @@ def test_marks_to_clear_handles_the_spacing_deck_fail_class_and_survives_unknown
     assert cnt[("S81", "brand-new-class")] == 1 and cnt[("KV", "router-DRC>0")] == 1
     assert "S81\tbrand-new-class\t1\tunclassified" in summ
     assert capsys.readouterr().err.count("brand-new-class") == 1     # logged once, not per row
+
+
+RECORD_DRC = "record DRC rule FAIL: 14 real DRC candidate(s) (class A 576, class B 0) of 691 markers (router 0)"
+
+
+def _publish(coord, items):
+    """the real publish path (S.write) on a copy of the inputs under `coord`; returns (rows, lanes)"""
+    seed_required_ledgers(coord)
+    cache = Path(coord) / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    return S.write(items, cache, coord, "now"), Path(coord) / "lanes"
+
+
+def test_record_drc_mark_goes_through_the_real_publish_path_and_changes_no_count(tmp_path):
+    """COUNT-AUDIT (t15): 187 counted records fail their own DRC rule with no mark.  Test-new-classes-live (#29): publish a row of the new class through
+    S.write, on a copy of the inputs, and require the published numbers to be the same as without it"""
+    src = "x:/ECTLK/q3__302.4x172.8/signoff.json"
+    base, lanes0 = _publish(tmp_path / "before", [item("mod_d", src=src)])
+    rows, lanes1 = _publish(tmp_path / "after", [item("mod_d", src=src, record_drc=RECORD_DRC)])
+    d = by_unit(rows)["d"]
+    assert d["record_drc"] == RECORD_DRC and d["stage1"] == "yes"
+    count = lambda rs: (sum(r["stage1"] == "yes" for r in rs), sum(r["signed"] == "yes" for r in rs))
+    assert count(rows) == count(base)                                                      # a mark, no count change
+    assert "record-DRC-rule FAIL" in (lanes1 / "MARKS-TO-CLEAR.tsv").read_text()
+    assert "record-DRC-rule FAIL" not in (lanes0 / "MARKS-TO-CLEAR.tsv").read_text()
+    head = lambda lanes: [ln for ln in (lanes / "PUBLISHED-COUNT.txt").read_text().splitlines() if ln.startswith("SIGNED OFF") or ln.startswith("ROUTED, stage 1")]
+    assert head(lanes1) == head(lanes0) and head(lanes1)                                     # PUBLISHED-COUNT written, headline identical
+    assert "record_drc" in (lanes1 / "STAGE1-TALLY.tsv").read_text().splitlines()[1].split("\t")
+    assert "KV\td\ttype\tyes" in (lanes1 / "STAGE1-TALLY.tsv").read_text()
+
+
+def test_record_drc_is_a_mark_column_and_has_a_fix_route():
+    import tally_marks as M
+    assert "record_drc" in M.MARK_COLS and "record_drc" in M.COLS
+    assert M.is_marked(dict(record_drc=RECORD_DRC)) if hasattr(M, "is_marked") else M.mark_classes(dict(record_drc=RECORD_DRC))
+    assert ("record-DRC-rule FAIL", RECORD_DRC) in M.mark_classes(dict(record_drc=RECORD_DRC))
+    assert M.class_fix("record-DRC-rule FAIL") != M.UNCLASSIFIED
+    nm = "record DRC NOT MEASURED: PermissionError"                          # #178 review F3: an infrastructure failure is its own class, a re-run not a repair
+    assert ("record-DRC-NOT-MEASURED", nm) in M.mark_classes(dict(record_drc=nm))
+    assert M.class_fix("record-DRC-NOT-MEASURED")[0] == "check-only" and M.class_fix("record-DRC-NOT-MEASURED") != M.UNCLASSIFIED
+
+
+def test_counted_bytes_gone_census_rows_through_the_real_publish_path(tmp_path):
+    """12-18: every class of evidence row goes through S.write on a copy of the inputs: a census zero-copy row marks (+1 'signed units with no database'),
+    a row with no census date/method does not, the legacy S81 list no longer does, an absent sha is not checked; no count ever moves"""
+    sha = "5" * 64
+    CENS = "2026-12-18\tfleet+rtx-pro+AGIdock, size then sha256\t0"
+    head = "die\tunit\tsha256\treason\tcensus_date\tmethod\tverified_copies\n"
+    base, lanes0 = _publish(tmp_path / "base", [item("a", odb_sha256=sha)])
+    assert (lanes0 / "evidence" / "COUNTED-BYTES-GONE.tsv").read_text().startswith("# seeded")                      # a required ledger: it exists, the publish does not touch it
+    count = lambda rs: (sum(r["stage1"] == "yes" for r in rs), sum(r["signed"] == "yes" for r in rs))
+    nodb = lambda lanes: [ln for ln in (lanes / "PUBLISHED-COUNT.txt").read_text().splitlines() if "signed units with no database" in ln][0]
+    cases = {"census": head + "KV\ta\t%s\tzero verified copies\t%s\n" % (sha, CENS), "no-census-columns": head + "KV\ta\t%s\tverified absent (test)\n" % sha,
+             "other-sha": head + "KV\ta\t%s\tzero verified copies\t%s\n" % ("6" * 64, CENS),
+             "has-copies": head + "KV\ta\t%s\tcensus found copies\t2026-12-18\tfleet\t3\n" % sha}
+    got = {}
+    for name, text in cases.items():
+        d = tmp_path / name
+        seed_required_ledgers(d)
+        (d / "lanes" / "evidence").mkdir(parents=True, exist_ok=True)
+        (d / "lanes" / "evidence" / "COUNTED-BYTES-GONE.tsv").write_text(text)
+        rows, lanes = _publish(d, [item("a", odb_sha256=sha)])
+        got[name] = (by_unit(rows)["a"]["bytes_gone"], lanes, rows)
+        assert count(rows) == count(base)                                                                         # never a count change
+    assert got["census"][0].startswith("counted bytes have zero verified copies: zero verified copies [census 2026-12-18")
+    assert got["no-census-columns"][0] == "" and got["other-sha"][0] == "" and got["has-copies"][0] == ""      # a row that says the bytes exist never marks                                         # not checked is never gone
+    assert "counted-bytes-not-found" in (got["census"][1] / "MARKS-TO-CLEAR.tsv").read_text()
+    assert "counted-bytes-not-found" not in (got["other-sha"][1] / "MARKS-TO-CLEAR.tsv").read_text()
+    assert "evidence/COUNTED-BYTES-GONE.tsv" in S.PUBLISH_INPUTS                                                   # its hash is in the run header
+    assert "signed units with no database 1" in nodb(got["census"][1]) and "signed units with no database 0" in nodb(got["other-sha"][1])
+    leg = tmp_path / "legacy"                                                                                       # the legacy 30-row list: read no more
+    seed_required_ledgers(leg)
+    (leg / "lanes" / "evidence").mkdir(parents=True, exist_ok=True)
+    (leg / "lanes" / "evidence" / "S81-SIGNED-DB-GONE-30.tsv").write_text("unit\tsha256\treason\nmod_d\t%s\tfile no longer in AGIdock\n" % sha)
+    rows, lanesl = _publish(leg, [item("mod_d", src="x:/ECTLK/q3__302.4x172.8/signoff.json", odb_sha256=sha)])
+    assert by_unit(rows)["d"]["bytes_gone"] == "" and "signed units with no database 0" in nodb(lanesl)
+
+
+def test_grt_layer_mismatch_row_through_the_real_publish_path(tmp_path):
+    """test-new-classes-live (#29): a GRT-LAYER-FINDINGS row of the new class goes through S.write on a copy of the inputs: marked, no count change"""
+    sha = "6" * 64
+    before, lanes0 = _publish(tmp_path / "before", [item("a", odb_sha256=sha)])
+    seed_required_ledgers(tmp_path / "after")
+    ev = tmp_path / "after" / "lanes" / "evidence"
+    ev.mkdir(parents=True, exist_ok=True)
+    (ev / "GRT-LAYER-FINDINGS.tsv").write_text("die\tunit\todb_sha256\tfinding\teffective\tgrt_0021\tkit\tchecked\n"
+                                              "KV\ta\t%s\tGRT-LAYER-MISMATCH\tM9\tM7\t/srv/kit\tyes\n" % sha)
+    after, lanes1 = _publish(tmp_path / "after", [item("a", odb_sha256=sha)])
+    a0, a1 = by_unit(before)["a"], by_unit(after)["a"]
+    assert a0["grt_layer"] == "" and a1["grt_layer"] == "GRT layer mismatch: router layer M7 vs effective M9 (kit /srv/kit)"
+    assert (a0["stage1"], a0["signed"]) == (a1["stage1"], a1["signed"]) == ("yes", "yes")
+    assert "grt-layer-mismatch" in (lanes1 / "MARKS-TO-CLEAR.tsv").read_text() and "grt-layer-mismatch" not in (lanes0 / "MARKS-TO-CLEAR.tsv").read_text()
+    head = lambda lanes: [ln for ln in (lanes / "PUBLISHED-COUNT.txt").read_text().splitlines() if ln.startswith(("SIGNED OFF", "ROUTED, stage 1"))]
+    assert head(lanes1) == head(lanes0) and head(lanes1)
+    clean = lambda lanes: [ln for ln in (lanes / "PUBLISHED-COUNT.txt").read_text().splitlines() if ln.startswith("CLEAN ROUTED, NO MARK")][0]
+    assert clean(lanes1) != clean(lanes0) and "CLEAN ROUTED, NO MARK: 0 of 1 routed; UNMARKED SIGNED: 0 of 1" in clean(lanes1) and "CLEAN ROUTED, NO MARK: 1 of 1 routed; UNMARKED SIGNED: 1 of 1" in clean(lanes0)   # like every mark: lowers the clean lines only
+    assert "grt_layer" in (lanes1 / "STAGE1-TALLY.tsv").read_text().splitlines()[1].split("\t")
+
+
+def _renamed(cache, old, new):
+    c = json.loads(json.dumps(cache))
+    p = c["plans"]["p"]
+    p["plan_types"] = {(new if k == old else k): v for k, v in p["plan_types"].items()}
+    p["signed_types"] = {(new if k == old else k): v for k, v in p["signed_types"].items()}
+    return c
+
+
+def test_a_counted_unit_that_leaves_the_plan_is_logged_and_nothing_is_published(tmp_path):
+    """COUNT-AUDIT P0 (12-16 19:05): four counted cores got new ids (pins hash -> file-<name>); the count fell 816 -> 812 with no COUNT-CHANGES row"""
+    seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    S.write([], cache, tmp_path, "t1")
+    lanes = tmp_path / "lanes"
+    before = (lanes / "STAGE1-TALLY.tsv").read_text()
+    assert "KV\ta\ttype\tyes" in before
+    cache.write_text(json.dumps(_renamed(CACHE, "a", "a_renamed")))
+    S.write([], cache, tmp_path, "t2")
+    assert (lanes / "STAGE1-TALLY.tsv").read_text() == before                     # not overwritten with the lower number
+    assert "KV\ta\t" in (lanes / "COUNT-CHANGES.tsv").read_text() and S.LEFT_PLAN in (lanes / "COUNT-CHANGES.tsv").read_text()
+    S.write([], cache, tmp_path, "t3")                                           # a retry does not repeat the row
+    assert (lanes / "COUNT-CHANGES.tsv").read_text().count(S.LEFT_PLAN) == 1
+
+
+def test_an_acked_loss_publishes(tmp_path):
+    seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    S.write([], cache, tmp_path, "t1")
+    lanes = tmp_path / "lanes"
+    cache.write_text(json.dumps(_renamed(CACHE, "a", "a_renamed")))
+    (lanes / "UNIT-LEFT-ACK.tsv").write_text("KV\ta\tCOORD: plan id renamed on purpose\n")
+    S.write([], cache, tmp_path, "t2")
+    assert "a_renamed" in (lanes / "STAGE1-TALLY.tsv").read_text()
+    cc = lanes / "COUNT-CHANGES.tsv"
+    assert S.LEFT_PLAN not in (cc.read_text() if cc.exists() else "")
+
+
+X, Y = "7" * 64, "8" * 64
+
+
+def _left(before, rows, tmp_path):
+    return [(d, u) for d, u, _ in S.units_left_plan(before, rows, tmp_path)]
+
+
+def test_units_left_plan_rules_each_condition(tmp_path):
+    """#156 review: the successor / counted / stage1-yes rules each decide whether a rename blocks the publish; mutants of each survived"""
+    old = lambda **kw: {("KV", "a"): dict(dict(stage1="yes", signed="no", odb_sha256=X), **kw)}
+    gone = [dict(die="KV", unit="other", stage1="yes", signed="no", odb_sha256=Y)]
+    assert _left(old(), gone, tmp_path) == [("KV", "a")]                                                         # vanished, no successor: blocks
+    succ = lambda **kw: gone + [dict(dict(die="KV", unit="a_renamed", stage1="yes", signed="no", odb_sha256=X), **kw)]
+    assert _left(old(), succ(), tmp_path) == []                                                                  # same counted database under a new id: a rename, publishes
+    assert _left(old(), succ(odb_sha256=Y), tmp_path) == [("KV", "a")]                                           # a successor with another sha is not a successor
+    assert _left(old(), succ(stage1="no", signed="yes"), tmp_path) == [("KV", "a")]                             # the successor must itself be a STAGE-1 row
+    assert _left(old(), succ(stage1="no", signed="no"), tmp_path) == [("KV", "a")]
+    assert _left(old(odb_sha256=""), succ(odb_sha256=""), tmp_path) == [("KV", "a")]                             # no database to follow: no successor can be matched
+    assert _left(old(stage1="no", signed="no"), gone, tmp_path) == []                                            # never counted: nothing was lost
+    assert _left(old(stage1="no", signed="yes"), gone, tmp_path) == [("KV", "a")]                                # signed only still counts as counted
+    assert _left(old(stage1="yes", signed="no"), gone, tmp_path) == [("KV", "a")]
+    assert _left(old(), gone + [dict(die="KV", unit="a", stage1="no", signed="no", odb_sha256="")], tmp_path) == []   # the id is still in the plan
+    (tmp_path / "UNIT-LEFT-ACK.tsv").write_text("KV\ta\tCOORD ack\n")
+    assert _left(old(), gone, tmp_path) == []
+
+
+def test_a_blocked_run_publishes_nothing_records_no_baseline_and_main_exits_nonzero(tmp_path, monkeypatch, capsys):
+    """#156 review: a blocked run used to return rows (write() then recorded the ledger baseline) and main() printed the unpublished lower number and exited 0"""
+    seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    assert S.write([], cache, tmp_path, "t1")
+    lanes = tmp_path / "lanes"
+    keep = {n: (lanes / n).read_text() for n in ("STAGE1-TALLY.tsv", "PUBLISHED-COUNT.txt", "STAGE1-SUMMARY.txt")}
+    floor = lanes / hub_coord.FLOOR_FILE
+    base = floor.read_text() if floor.exists() else None
+    cache.write_text(json.dumps(_renamed(CACHE, "a", "a_renamed")))
+    assert S.write([], cache, tmp_path, "t2") == []                                                              # nothing published
+    assert {n: (lanes / n).read_text() for n in keep} == keep                                                    # no published file touched
+    assert (floor.read_text() if floor.exists() else None) == base                                              # no baseline recorded for a publish that did not happen
+    tiers = tmp_path / "tiers.tsv"
+    tiers.write_text("die\telement\n")
+    monkeypatch.setenv(hub_coord.NONHUB_ENV, "1")
+    assert S.main(["--tiers", str(tiers), "--coord", str(tmp_path), "--cache", str(cache)]) == 3                 # cron sees a failure
+    out = capsys.readouterr()
+    assert "nothing published" in out.err and "ROUTED" not in out.out                                           # and no unpublished number on stdout
+
+
+def test_unit_left_ack_is_a_publish_input():
+    assert "UNIT-LEFT-ACK.tsv" in S.PUBLISH_INPUTS
+
+
+def test_explorer_numbers_print_the_snapshot_age_and_units_counted_since(tmp_path):
+    """COUNT-AUDIT I10 (R79): a 6-day-old snapshot that lists every plan unit made '816 / 816 resolved' true by construction"""
+    import os
+    import time
+    snap = tmp_path / "evidence/RECORDS-HYGIENE/ROUTED-EXPLORER-1210.tsv"
+    snap.parent.mkdir(parents=True)
+    snap.write_text("KV\told\tyes\tsigned\tsigned\tY\nKV\told2\tyes\tsigned\tsigned\tY\nKV\tnew\tno\twaiting\twaiting\tN\n")
+    old = time.time() - 6 * 86400
+    os.utime(snap, (old, old))
+    rows = [dict(die="KV", unit="old", stage1="yes"), dict(die="KV", unit="old2", stage1="yes"), dict(die="KV", unit="new", stage1="yes")]
+    x = S.explorer_split(rows, tmp_path)
+    assert x["since"] == 1 and 5.9 < x["age_days"] < 6.1
+    txt = S.explorer_numbers(rows, tmp_path)
+    assert "listed in the explorer snapshot" in txt and "resolved on explorer" not in txt
+    assert "days old" in txt and "1 counted units were not counted when it was taken" in txt
+
+
+def test_a_unit_missing_from_the_snapshot_is_not_also_counted_as_counted_since(tmp_path):
+    """#157 review: 'since' (in the snapshot, not counted then) and 'not in the snapshot' are disjoint; a mutant counting missing rows in both survived"""
+    snap = tmp_path / "evidence/RECORDS-HYGIENE/ROUTED-EXPLORER-1210.tsv"
+    snap.parent.mkdir(parents=True)
+    snap.write_text("KV\told\tyes\tsigned\tsigned\tY\nKV\tnew\tno\twaiting\twaiting\tN\n")
+    rows = [dict(die="KV", unit="old", stage1="yes"), dict(die="KV", unit="new", stage1="yes"), dict(die="KV", unit="not_listed", stage1="yes")]
+    x = S.explorer_split(rows, tmp_path)
+    assert (x["since"], x["unknown"], x["counted"]) == (1, 1, 3)
+    assert "1 counted units were not counted when it was taken" in S.explorer_numbers(rows, tmp_path) and "not in the snapshot 1)" in S.explorer_numbers(rows, tmp_path)
+
+
+def test_cell_pins_state_labels_a_zero_scan_by_what_it_could_see():
+    """COUNT-AUDIT I13: 0 of 728 zero-short scans proved it saw cell pins; 210 had no cells; 518 cannot be told"""
+    assert S.cell_pins_state(None) == "-"
+    assert S.cell_pins_state({"stats": {"cell_pin_shapes": 12, "cell_insts": 5}}) == "CELL-PINS-SEEN"
+    assert S.cell_pins_state({"stats": {"cell_pin_shapes": 0, "cell_insts": 0}}) == "NO-CELLS"
+    assert S.cell_pins_state({"stats": {"cell_pin_shapes": 0, "cell_insts": 7}}) == "CELL-PINS-UNKNOWN"     # cells, no cell pin read: blind-suspect
+    assert S.cell_pins_state({"stats": {"wired": 3}}) == "CELL-PINS-UNKNOWN"                               # field absent (old scanner)
+    assert S.cell_pins_state({"stats": {"cell_pin_shapes": 0}}) == "CELL-PINS-UNKNOWN"                     # no cell count: cannot say the block has no cells
+
+
+def test_evidence_scans_and_summary_carry_the_cell_pin_label(tmp_path):
+    res = tmp_path / "evidence/LAYERS2/pinsweep/results"
+    res.mkdir(parents=True)
+    shas = {"a" * 64: {"shorts": 0, "stats": {"cell_pin_shapes": 4, "cell_insts": 2}, "scanner_version": 3},
+            "b" * 64: {"shorts": 0, "stats": {"cell_pin_shapes": 0, "cell_insts": 0}},
+            "c" * 64: {"shorts": 0, "stats": {"wired": 1}}}
+    for k, v in shas.items():
+        (res / (k + ".json")).write_text(json.dumps(v))
+    rows = [dict(die="KV", unit=u, stage1="yes", basis=S.EVIDENCE, odb_sha256=k) for u, k in zip("xyz", shas)]
+    text = S.evidence_scan_text(rows, tmp_path, "now").splitlines()
+    assert text[1].endswith("scanner_cell_pins\tscanner_version")
+    assert [ln.split("\t")[-2:] for ln in text[2:]] == [["CELL-PINS-SEEN", "3"], ["NO-CELLS", "-"], ["CELL-PINS-UNKNOWN", "-"]]
+    assert "1 CELL-PINS-SEEN, 1 NO-CELLS, 1 CELL-PINS-UNKNOWN" in S.cell_pins_line(rows, tmp_path)
+
+
+def test_cell_pins_line_filters_shorts_zero_stage1_yes_and_no_hbm(tmp_path):
+    """#158 review: the summary line counts only counted (stage1 yes), non-HBM units whose scan read shorts == 0; three mutants survived"""
+    res = tmp_path / "evidence/LAYERS2/pinsweep/results"
+    res.mkdir(parents=True)
+    seen = {"shorts": 0, "stats": {"cell_pin_shapes": 4, "cell_insts": 2}}
+    for k, v in {"a" * 64: seen, "b" * 64: dict(seen, shorts=2), "c" * 64: seen, "d" * 64: seen}.items():
+        (res / (k + ".json")).write_text(json.dumps(v))
+    rows = [dict(die="KV", unit="counted", stage1="yes", odb_sha256="a" * 64), dict(die="KV", unit="has_shorts", stage1="yes", odb_sha256="b" * 64),
+            dict(die="KV", unit="not_counted", stage1="no", odb_sha256="c" * 64), dict(die="HBM", unit="hbm", stage1="yes", odb_sha256="d" * 64),
+            dict(die="KV", unit="no_db", stage1="yes", odb_sha256="")]
+    assert "1 CELL-PINS-SEEN, 0 NO-CELLS, 0 CELL-PINS-UNKNOWN" in S.cell_pins_line(rows, tmp_path)
+
+
+def test_no_cells_needs_the_cell_pin_field_too():
+    """#158 review: a result of an old scanner (no cell_pin_shapes field) must not read NO-CELLS just because it has a zero cell count"""
+    assert S.cell_pins_state({"stats": {"cell_insts": 0}}) == "CELL-PINS-UNKNOWN"
+    assert S.cell_pins_state({"stats": {"cell_insts": 0, "cell_pin_shapes": 0}}) == "NO-CELLS"
+
+
+def test_the_summary_carries_the_cell_pin_line_through_the_real_publish(tmp_path):
+    """#158 review: the wiring is run, not grepped: S.write must put the line into STAGE1-SUMMARY.txt"""
+    seed_required_ledgers(tmp_path)
+    res = tmp_path / "lanes" / "evidence" / "LAYERS2" / "pinsweep" / "results"
+    res.mkdir(parents=True)
+    sha = "9" * 64
+    (res / (sha + ".json")).write_text(json.dumps({"shorts": 0, "stats": {"cell_pin_shapes": 3, "cell_insts": 1}}))
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    S.write([item("mod_d", src="x:/ECTLK/q3__302.4x172.8/signoff.json", odb_sha256=sha)], cache, tmp_path, "now")
+    summ = (tmp_path / "lanes" / "STAGE1-SUMMARY.txt").read_text()
+    assert "SHORT SCAN 0 BY CELL PINS" in summ and "1 CELL-PINS-SEEN, 0 NO-CELLS, 0 CELL-PINS-UNKNOWN" in summ
+
+
+EXC_HEAD = "# unit\tlayer\treason\towner\tcounted\tdie\tdb_sha12\n"
+S11, S10, S12, SU = "a1" * 32, "b2" * 32, "c3" * 32, "d4" * 32
+
+
+def _old_stack_rows(tmp_path, cache):
+    return by_unit(S.write([item("mod_d", src="x:/ECTLK/q3__302.4x172.8/signoff.json", odb_sha256=S11), item("core_x", odb_sha256=S10), item("b", odb_sha256=S12),
+                            item("c", odb_sha256=SU)], cache, tmp_path, "now"))
+
+
+def test_granted_m10_m11_exceptions_are_not_old_stack_through_the_real_publish_path(tmp_path):
+    """COORD 12-18 (R81 D3): a listed M10/M11 exception carries no old-stack mark; an unlisted M10+ unit, any M12 unit and a layer above the grant stay marked.
+    Real row shapes (OLD-STACK.tsv: sha, die, unit, top layer; M10-M11-EXCEPTIONS.tsv: unit, layer, reason, owner, counted, die, db_sha12)"""
+    seed_required_ledgers(tmp_path)
+    lanes = tmp_path / "lanes"
+    (lanes / "OLD-STACK.tsv").write_text("# odb sha256\tdie\tunit\ttop signal layer\n" + "".join("%s\tKV\t%s\t%s\n" % (sha, u, lay) for sha, u, lay in (
+        (S11, "mod_d", "M11"), (S10, "core_x", "M10"), (S12, "b", "M12"), (SU, "c", "M11"))))
+    (lanes / "M10-M11-EXCEPTIONS.tsv").write_text(
+        EXC_HEAD
+        + "mod_d\tM11\tstack13 M11 comparison kit\tKV-DSDV\tcounted at stage 1 (cited db)\tkv\t%s\n" % S11[:12]                      # listed, sha matches
+        + "core_x\tM10\tdata net on M10: physical fix tried and failed\tKV\tcounted (baseline route)\tKV\t-\n"                       # listed, no sha: matches by unit + die
+        + "b\tM12\tsignal metal above M9 on the superseded 13-layer-stack plan\tKV\tcounted at stage 1 (cited db)\tKV\t%s\n" % S12[:12]   # M12 is never excepted
+        + "c\tM10\tgranted at M10 only\tKV\tcounted\tKV\t%s\n" % SU[:12])                                            # unit listed at M10, the database is at M11: above the grant
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    rows = _old_stack_rows(tmp_path, cache)
+    assert [rows[u]["old_stack"] for u in ("d", "core_x", "b", "c")] == ["", "", "yes", "yes"]
+    assert all(rows[u]["stage1"] == "yes" for u in ("d", "core_x", "b", "c"))                                       # a mark, no count change
+    assert "reroute pending; counted below, shown apart): stage 1 2," in (lanes / "STAGE1-SUMMARY.txt").read_text()
+    (lanes / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_HEAD)                                                          # nothing granted: all four are marked again
+    assert [_old_stack_rows(tmp_path, cache)[u]["old_stack"] for u in ("d", "core_x", "b", "c")] == ["yes"] * 4
+
+
+def test_the_net_line_subtracts_old_stack_units_but_not_granted_exceptions(tmp_path):
+    """#259 review (surviving mutant): the NET line shares the one old-stack reader; a granted M10/M11 exception stays in 'stage 1 that stands'.
+    Also pins the intended rule for rows that owe no reroute: an OLD-STACK row below M10 or with an unparseable layer is not old stack"""
+    sha = lambda c: c * 64
+    rows = [dict(die="KV", unit=u, stage1="yes", basis="EVIDENCE", odb_sha256=sha(c)) for u, c in (("exc", "1"), ("m12", "2"), ("m9", "3"), ("dash", "4"))]
+    (tmp_path / "OLD-STACK.tsv").write_text("# h\n%s\tKV\texc\tM11\n%s\tKV\tm12\tM12\n%s\tKV\tm9\tM9\n%s\tKV\tdash\t-\n" % (sha("1"), sha("2"), sha("3"), sha("4")))
+    assert S.net_line(rows, tmp_path).startswith("NET stage 1 (active four): 2 = 4 - 2 old-stack - 0 signed-flag-only unverified")        # exc (no grant yet) and m12; m9 and the unparseable layer owe no reroute
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_HEAD + "exc\tM11\tr\to\tcounted\tKV\t%s\n" % sha("1")[:12])
+    assert S.net_line(rows, tmp_path).startswith("NET stage 1 (active four): 3 = 4 - 1 old-stack")                                       # the grant takes exc out
+    (tmp_path / "OLD-STACK.tsv").write_text("# h\n%s\tKV\texc\tM11\n%s\tKV\tm12\tM12\n" % (sha("1"), sha("2")))
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_HEAD)
+    assert S.net_line(rows, tmp_path).startswith("NET stage 1 (active four): 2 = 4 - 2 old-stack")                                   # no grant: exc counts as old stack again
+
+
+def test_per_day_lines_take_the_last_row_of_each_day_and_the_newest_seven_days(tmp_path):
+    """COORD 12-18 (R81): stage 1 per day and HEAD+QC DRC proven per day, from the series files"""
+    ser = tmp_path / "STAGE1-SERIES.tsv"
+    days = ["2026-12-%02d" % d for d in range(8, 18)]                                    # ten days: only the newest seven are printed
+    ser.write_text("# h\n" + "".join("%s 10:05\t%d\t10\t20\t30\t0\t0\t0\t0\t0\t0\t0\t0\n%s 23:05\t%d\t10\t20\t30\t0\t0\t0\t0\t0\t0\t0\t0\n" % (d, 100 + i, d, 101 + i)
+                                      for i, d in enumerate(days)))
+    (tmp_path / S.DRC_SERIES).write_text("# h\n2026-12-16 10:05\t11\t40\t51\n2026-12-16 23:05\t11\t42\t53\n2026-12-17 23:05\t12\t45\t57\n")
+    txt = S.per_day_lines(tmp_path)
+    s1, drc = txt.splitlines()
+    assert s1.startswith("STAGE 1 PER DAY") and s1.endswith("12-11 164, 12-12 165 (+1), 12-13 166 (+1), 12-14 167 (+1), 12-15 168 (+1), 12-16 169 (+1), 12-17 170 (+1)")
+    assert "12-08" not in s1 and "12-10" not in s1                                       # the last row of a day, newest 7 days only: 12-11 .. 12-17
+    assert drc.startswith("HEAD+QC DRC PROVEN PER DAY") and "series starts 2026-12-16 10:05" in drc and drc.endswith("12-16 53, 12-17 57 (+4)")
+    empty = S.per_day_lines(tmp_path / "nowhere")
+    assert "no data" in empty and "at the next publish" in empty
+
+
+def test_drc_proven_line_counts_signed_proven_head_and_qc_only():
+    import tally_marks as TM
+    sha = lambda c: c * 64
+    TM._SWEEP.clear()
+    TM._SWEEP.update({sha("a"): 0, sha("b"): 0, sha("c"): 0, sha("d"): 3, sha("e"): 0})
+    base = dict(stage1="yes", signed="yes", die_obligation="", drc_router="0.0")
+    rows = [dict(base, die="HEAD", unit="h1", odb_sha256=sha("a")), dict(base, die="QC", unit="q1", odb_sha256=sha("b")), dict(base, die="QC", unit="q2", odb_sha256=sha("c")),
+            dict(base, die="KV", unit="k1", odb_sha256=sha("a")),                                  # proven but not HEAD/QC
+            dict(base, die="QC", unit="q3", odb_sha256=sha("d")),                                  # real markers: fail
+            dict(base, die="QC", unit="q4", odb_sha256=sha("f")),                                  # not swept: unknown
+            dict(base, die="HEAD", unit="h2", odb_sha256=sha("e"), signed="no"),                   # not signed
+            dict(base, die="HEAD", unit="h3", odb_sha256=sha("e"), stage1="no")]                   # not counted
+    try:
+        assert S.drc_proven_line(rows, "T") == "T\t1\t2\t3"
+    finally:
+        TM._SWEEP.clear()
+
+
+def test_the_publish_appends_the_drc_series_and_prints_both_lines(tmp_path):
+    seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    S.write([item("mod_d", src="x:/ECTLK/q3__302.4x172.8/signoff.json")], cache, tmp_path, "2026-12-18 09:05")
+    lanes = tmp_path / "lanes"
+    assert (lanes / S.DRC_SERIES).read_text().splitlines()[1].startswith("2026-12-18 09:05\t0\t0\t0")
+    for f in ("PUBLISHED-COUNT.txt", "STAGE1-SUMMARY.txt"):
+        t = (lanes / f).read_text()
+        assert "STAGE 1 PER DAY" in t and "HEAD+QC DRC PROVEN PER DAY" in t and "12-18" in t
+    assert (lanes / "STAGE1-SUMMARY.txt").read_text().splitlines()[0].startswith("NET stage 1")                     # line 1 stays the NET line
+
+
+T1, T2, T3 = "7a" * 32, "7b" * 32, "7c" * 32
+TRIM_HEAD = "die\tunit\todb_sha256\tmarkers_before\tmarkers_after\tnew_m5_spacing\tmeasured_by\n"
+
+
+def test_trim_spacing_mark_through_the_real_publish_path_loses_proven_and_clean_but_no_count(tmp_path):
+    """COORD 12-18 (KV-PV-STRAP): KV records trimmed by pg_strap_trim show new M5 spacing markers the router's count (5_2_route.json) hides.  Mark only: routed
+    and signed stay, the unit loses DRC-proven and clean-routed until the halo rebuild replaces the database (a new sha clears the mark)"""
+    import tally_marks as TM
+    seed_required_ledgers(tmp_path)
+    (tmp_path / "lanes" / "evidence").mkdir(exist_ok=True)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    items = [item("mod_d", src="x:/ECTLK/q3__302.4x172.8/signoff.json", odb_sha256=T1, drc_router="0.0"), item("core_x", odb_sha256=T2, drc_router="0.0")]
+    base = by_unit(S.write(items, cache, tmp_path, "now"))
+    sweep = {T1: 0, T2: 0}
+    (tmp_path / "lanes" / "evidence" / "KV-TRIM-SPACING.tsv").write_text(
+        TRIM_HEAD + "KV\tmod_d\t%s\t2562\t2562\t23\tKV-PV-STRAP drt::check_drc 12-18\n" % T1                     # marks
+        + "KV\tcore_x\t%s\t10\t10\t0\tKV-PV-STRAP\n" % T2                                                          # zero new markers: no mark
+        + "KV\tother\t%s\t1\t2\t5\t\n" % T3)                                                                       # no measured_by: malformed
+    after = by_unit(S.write(items, cache, tmp_path, "now"))
+    assert base["d"]["trim_spacing"] == "" and after["d"]["trim_spacing"].startswith("post-route strap trim: 23 new M5 Metal Spacing marker(s)")
+    assert after["core_x"]["trim_spacing"] == ""
+    assert [(after[u]["stage1"], after[u]["signed"]) for u in ("d", "core_x")] == [(base[u]["stage1"], base[u]["signed"]) for u in ("d", "core_x")]    # no count change
+    assert ("trim-spacing", after["d"]["trim_spacing"]) in TM.mark_classes(after["d"]) and TM.class_fix("trim-spacing") != TM.UNCLASSIFIED
+    TM._SWEEP.clear()
+    TM._SWEEP.update(sweep)
+    try:
+        assert TM.drc_state(base["d"]) in ("proven", "unknown") and TM.drc_state(after["d"]) == "unknown"            # a marked unit is never DRC-proven
+        assert TM.drc_state(dict(after["d"], trim_spacing="")) != "fail"
+    finally:
+        TM._SWEEP.clear()
+    assert TM.is_marked(after["d"]) and not TM.is_marked(dict(after["d"], trim_spacing=""))                       # it loses clean-routed
+    assert "trim-spacing" in (tmp_path / "lanes" / "MARKS-TO-CLEAR.tsv").read_text()
+
+
+def test_trim_spacing_rows_are_sha_bound_and_malformed_rows_logged(tmp_path, capsys):
+    import tally_marks as TM
+    (tmp_path / "evidence").mkdir()
+    (tmp_path / "evidence" / "KV-TRIM-SPACING.tsv").write_text(
+        TRIM_HEAD + "KV\ta\t%s\t1\t2\t3\tm\n" % T1 + "KV\tb\t%s\t1\t2\t3\tm\n" % T1.upper() + "KV\tc\t%s\t1\t2\tx\tm\n" % T2 + "KV\td\t%s\t1\t2\t-1\tm\n" % T2
+        + "KV\te\t%s\tx\t2\t3\tm\n" % T2 + "KV\tf\t%s\t1\t2\t3\t \n" % T3 + "KV\tg\t%s\t1\tx\t3\tm\n" % T2 + "KV\tshort\n")
+    got = TM.trim_spacing_read(tmp_path)
+    assert list(got) == [T1] and "7 malformed row(s) skipped" in capsys.readouterr().err       # incl. a non-numeric markers_after (review gap)
+    assert TM.trim_spacing_read(tmp_path / "nowhere") == {}
+
+
+def test_non_ascii_or_oddly_formed_integers_are_malformed_rows_and_never_abort_the_publish(tmp_path, capsys):
+    """#269 review HIGH: '\u00b2' passes str.isdigit() but int() raises ValueError, which escaped the reader and aborted the WHOLE publish"""
+    import tally_marks as TM
+    (tmp_path / "evidence").mkdir()
+    shapes = ["\u00b2", "\u0661\u0662", "1_0", " 5", "+5", "5.0", "", "\uff15", "-5", "0x5", "5e1"]
+    lines = []
+    for field in (3, 4, 5):
+        for bad in shapes:
+            cols = ["1", "2", "3"]
+            cols[field - 3] = bad
+            lines.append("KV\tu\t%s\t%s\tm\n" % (T1, "\t".join(cols)))
+    (tmp_path / "evidence" / "KV-TRIM-SPACING.tsv").write_text(TRIM_HEAD + "".join(lines))
+    assert TM.trim_spacing_read(tmp_path) == {}                                                       # no exception, no mark
+    assert "%d malformed row(s) skipped" % len(lines) in capsys.readouterr().err
+    (tmp_path / "evidence" / "KV-TRIM-SPACING.tsv").write_text(TRIM_HEAD + "KV\tu\t%s\t12\t35\t23\tm\n" % T1)
+    assert "23 new M5 Metal Spacing marker(s)" in TM.trim_spacing_read(tmp_path)[T1] and "markers 12 -> 35" in TM.trim_spacing_read(tmp_path)[T1]
+
+
+def test_a_zero_marker_remeasure_of_the_same_sha_clears_the_mark_and_the_latest_row_wins(tmp_path, capsys):
+    import tally_marks as TM
+    (tmp_path / "evidence").mkdir()
+    f = tmp_path / "evidence" / "KV-TRIM-SPACING.tsv"
+    f.write_text(TRIM_HEAD + "KV\tu\t%s\t5\t8\t3\tfirst\n" % T1 + "KV\tu\t%s\t8\t8\t0\tre-measure\n" % T1)
+    assert TM.trim_spacing_read(tmp_path) == {} and capsys.readouterr().err == ""                    # a valid zero row is not malformed
+    f.write_text(TRIM_HEAD + "KV\tu\t%s\t8\t8\t0\tfirst\n" % T1 + "KV\tu\t%s\t8\t11\t3\tlater\n" % T1)
+    assert "3 new M5" in TM.trim_spacing_read(tmp_path)[T1]                                        # and a later marking row re-marks
+    f.write_text(TRIM_HEAD + "KV\tu\t%s\t5\t8\t3\tx\n" % T1 + "KV\tother\t%s\t8\t8\t0\ty\n" % T2)
+    assert list(TM.trim_spacing_read(tmp_path)) == [T1]                                           # a zero row of ANOTHER sha clears nothing
+
+
+def test_a_trim_spacing_mark_takes_a_proven_unit_back_to_unknown():
+    import tally_marks as TM
+    sha = "a" * 64
+    row = dict(stage1="yes", signed="yes", die="KV", unit="u", die_obligation="", drc_router="0.0", odb_sha256=sha)
+    TM._SWEEP.clear()
+    TM._SWEEP[sha] = 0
+    try:
+        assert TM.drc_state(row) == "proven" and TM.drc_state(dict(row, trim_spacing="post-route strap trim: 23 new")) == "unknown"
+        TM._SWEEP[sha] = 4
+        assert TM.drc_state(dict(row, trim_spacing="x")) == "fail"                      # a real marker still outranks the trim mark
+    finally:
+        TM._SWEEP.clear()

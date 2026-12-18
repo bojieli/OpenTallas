@@ -513,6 +513,9 @@ def _common_flow_file(name, repo):
 IO_BUDGET = 0.2
 PIN_LEN_UM = 0.192
 LAYER_W = dict(M2=0.018, M3=0.018, M4=0.024, M5=0.024, M6=0.032, M7=0.032, M8=0.04, M9=0.04)
+# DPL-WINDOW-CAP 12-16: per-direction cap in um for the diamond legalizer search window (_dpl_args / _dpl_window_cap).
+# 2.31x the 173.3 um worst-case displacement any finished 3_5 has reported on this fleet.
+DPL_WINDOW_CAP_UM = 400
 
 
 # DIE-KV-63 11-03 (default-on, no-op on legal kits): a FIRM CLAND cell that the resizer upsized IN PLACE after packing
@@ -581,7 +584,30 @@ def _dpl_args(budgets, tn=None, diamond=False, landing=False, outline=None):
     q_b011pv1, q_su00pv1, q_su10, q_su20, each fixed one by one with --dpl-diamond / dpl_legalizer_types): a kit whose
     type carries a partition FT reservation (FT station flops and repair buffers between macro walls and reserved
     tracks) counts like a landing kit (landing=True), so every fresh gen of such a type gets the diamond legalizer.
-    budgets.dpl_legalizer_off_types keeps the ORFS default for named types."""
+    budgets.dpl_legalizer_off_types keeps the ORFS default for named types.
+    DPL-WINDOW-CAP 12-16 (S81-NOMOVER-SWEEP, COORD approved): the outline window is CAPPED at budgets.dpl_window_cap_um
+    (default DPL_WINDOW_CAP_UM = 400) in each direction.  Taking the whole outline has no absolute bound, so the search
+    cost grows without limit as dies get taller and denser, and on S81 service blocks it stalls the stage for hours: six
+    units sat in one detailed_placement call for 2.3-8.6 h each, single-threaded, with no log line after DPL-1101, and
+    svc_hi_dsdv_svc_rs__t5_att measured 21,022 s (5.84 h) in that one call on a 1106 x 2878 window.  The cost is in the
+    SEARCH, not the landing: 92k-206k cells enter 3_5 displaced by the dpl_unstick hook and each is searched outward
+    (tools/die_plan/dpl_unstick.py, "millions of sites per cell, no log output").
+    The cap is sized from what passing runs actually use, never from the outline: across every run that finished this
+    stage the largest displacement OpenROAD reported was 173.3 um (dsdv arm_A; the others 24.9 / 104.0 / 112.2 / 142.7
+    um), so t5_att searched a 2878 um half-window to move nothing further than 142.7 um -- 95 % of the vertical extent it
+    was given is dead.  400 um is 2.31x that 173.3 um worst case, 7.3x the 55 um face block that motivated widening past
+    the 27 um ORFS default above, and 3.7x the deepest macro escape dpl_unstick has ever needed (farthest 109.3 um, "0
+    without an exit" in every run).
+    HONEST LIMIT, unsoftened: the tallest macro and the tallest fully-occupied contiguous band in these blocks have NOT
+    been measured, so 400 um is not promised to clear every obstruction; a saturated band taller than the cap would
+    leave a cell illegal where the whole-outline window would have placed it.  That is why the cap is a budget key --
+    raise dpl_window_cap_um per plan, no code change -- and why the uncapped pass stays as the place-stage fallback
+    (physical/common_flow/grt183_make.sh OT_DPL35_RELEGAL escalates the retry to the full core area).  Capability is
+    deferred to the cells that need it, not removed.
+    A small window is NOT automatically faster, and this change does not claim it is: col_h9_r2 pve3ab90e7 legalized in
+    33 s on the 27 um ORFS default where its core-wide sibling pv11b6518d took 15 s, because a small window does more
+    incremental row shifting.  On an easy block the window barely matters; the case rests on the hard blocks, where it
+    is 85 s against 21,022 s."""
     v=budgets.get("dpl_legalizer")
     if v is None and tn is not None:
         on=list(budgets.get("dpl_legalizer_types") or [])
@@ -592,7 +618,23 @@ def _dpl_args(budgets, tn=None, diamond=False, landing=False, outline=None):
     if v!="diamond":raise SystemExit(f"gen phys: budgets.dpl_legalizer {v!r} is not 'diamond'")
     if outline is None:return ["export DETAIL_PLACEMENT_ARGS = -use_diamond_legalizer"]
     w,h=(int(math.ceil(float(x))) for x in outline)
-    return [f"export DETAIL_PLACEMENT_ARGS = -use_diamond_legalizer -max_displacement {{{w} {h}}}"]
+    fw,fh=w,h
+    cap=_dpl_window_cap(budgets)
+    if cap:w,h=min(w,cap),min(h,cap)
+    out=[f"export DETAIL_PLACEMENT_ARGS = -use_diamond_legalizer -max_displacement {{{w} {h}}}"]
+    if (w,h)!=(fw,fh):out.append(f"export OT_DPL_WINDOW_FULL = {fw} {fh}")
+    return out
+
+
+def _dpl_window_cap(budgets):
+    """DPL-WINDOW-CAP 12-16: the per-direction cap in um for the diamond search window, or 0 for the old uncapped
+    whole-outline behaviour.  budgets.dpl_window_cap_um overrides DPL_WINDOW_CAP_UM; 0 / false disables the cap so a
+    plan that really needs the whole outline can have it without a code change.  Sizing and limits: _dpl_args."""
+    v=budgets.get("dpl_window_cap_um", DPL_WINDOW_CAP_UM)
+    if v is None or v is False:return 0
+    c=int(math.ceil(float(v)))
+    if c<0:raise SystemExit(f"gen phys: budgets.dpl_window_cap_um {v!r} is negative")
+    return c
 
 
 def _dpl_off(budgets, tn):
@@ -1180,8 +1222,12 @@ CONS_KIT_PIN_LAYER_ADJ = 0.9
 _CONS_PLACE_PIN_LAYER = re.compile(r"^\s*place_pin\b[^\n]*?\s-layer\s+(M\d+)\b", re.M)
 
 
-def cons_kit_settings(env=None):
-    """OT_CONS_* env -> dict(util, max_layer, pin_layer_adj), or None when OT_CONS_KIT is unset / 0."""
+def cons_kit_settings(env=None, layer_budget=None):
+    """OT_CONS_* env -> dict(util, max_layer, pin_layer_adj), or None when OT_CONS_KIT is unset / 0.
+    OT_CONS_MAX_LAYER is a routing layer M2..M9.  OWNER 12-18 ("go with M11 immediately"): M10 / M11 also, but ONLY when
+    stack13.resolve(layer_budget, env) lifts this kit to that very layer through the plan's listed exception
+    (layer_budget.stack_exception max = that layer, OT_GEN_STACK13_MAX = that layer).  The density clamp (OT_CONS_UTIL)
+    is unchanged, so an M11 arm keeps the placement density of its failed M9 cons arm (m11_exception M9-PAIR)."""
     env = os.environ if env is None else env
     on = str(env.get("OT_CONS_KIT", "")).strip()
     if on in ("", "0"):
@@ -1192,8 +1238,19 @@ def cons_kit_settings(env=None):
     if not 0.0 < util <= 1.0:
         raise ValueError(f"OT_CONS_UTIL={util}: must be in (0, 1]")
     layer = str(env.get("OT_CONS_MAX_LAYER") or CONS_KIT_MAX_LAYER)
-    if not re.fullmatch(r"M[2-9]", layer):
-        raise ValueError(f"OT_CONS_MAX_LAYER={layer!r}: a routing layer M2..M9")
+    if re.fullmatch(r"M1[01]", layer):
+        import stack13 as _S13
+        try:
+            r = _S13.resolve(layer_budget, env)
+        except _S13.StackCeilingRefused as e:
+            raise ValueError(f"OT_CONS_MAX_LAYER={layer!r}: {e}")
+        exc = r.get("exception") or {}
+        if not (r.get("wanted") and r.get("max_layer") == layer and exc.get("max") == layer):
+            raise ValueError(f"OT_CONS_MAX_LAYER={layer!r}: M10 / M11 only on a stack13 kit lifted to {layer} by the plan's listed "
+                             f"exception (layer_budget.stack_exception max {layer}, OT_GEN_STACK13_MAX={layer}); stack13 resolves "
+                             f"wanted={r.get('wanted')} max {r.get('max_layer')} exception {exc or None} (OWNER 12-18)")
+    elif not re.fullmatch(r"M[2-9]", layer):
+        raise ValueError(f"OT_CONS_MAX_LAYER={layer!r}: a routing layer M2..M9 (M10 / M11 only with the stack13 exception)")
     adj = float(env.get("OT_CONS_PIN_LAYER_ADJ") or CONS_KIT_PIN_LAYER_ADJ)
     if not 0.0 <= adj < 1.0:
         raise ValueError(f"OT_CONS_PIN_LAYER_ADJ={adj}: in [0, 1) (1 leaves no track for the pin access itself)")
@@ -1243,8 +1300,9 @@ def _lef_obs_top(path):
     return top
 
 
-def cons_kit_apply(cfg, kd, cons, io_text, top, mlef=()):
-    """rewrite the kit config lines in place for the conservative form; write cons_kit.json + the two hook wrappers."""
+def cons_kit_apply(cfg, kd, cons, io_text, top, mlef=(), cap_top=None):
+    """rewrite the kit config lines in place for the conservative form; write cons_kit.json + the two hook wrappers.
+    cap_top (LAYER-DEFAULT 12-17): the layer the signal cap may reach; the kit top `top` (M7 / M8) unless the stack13 patch will lift the kit to M9 or above."""
     pins, obs = {}, {}
     for ln in _CONS_PLACE_PIN_LAYER.findall(io_text):
         pins.setdefault(ln, "io.tcl place_pin")
@@ -1261,11 +1319,12 @@ def cons_kit_apply(cfg, kd, cons, io_text, top, mlef=()):
     # CONS-OVERMACRO-1: one routing layer pair above the highest macro OBS stays a signal layer (no pin-access cut)
     over = f"M{_lnum(max(obs.values(), key=_lnum)) + 2}" if obs else None
     sig = max(want, over, key=_lnum) if over else want
-    if _lnum(sig) > _lnum(top):
-        sig = top
+    ctop = cap_top or top
+    if _lnum(sig) > _lnum(ctop):
+        sig = ctop
     new_max = max(sig, floor, key=_lnum)
-    if _lnum(new_max) > _lnum(top):        # the cap only lowers; a ceiling above the kit top is the kit top
-        new_max = top
+    if _lnum(new_max) > _lnum(ctop):       # the cap only lowers; a ceiling above the kit top (the stack13 top when it lifts the kit) is that top
+        new_max = ctop
     access = [f"M{k}" for k in range(_lnum(sig) + 1, _lnum(new_max) + 1)]
     i_max = cfg.index(f"export MAX_ROUTING_LAYER = {top}")
     cfg[i_max] = f"export MAX_ROUTING_LAYER = {new_max}"
@@ -1301,7 +1360,7 @@ def cons_kit_apply(cfg, kd, cons, io_text, top, mlef=()):
            "cland_strip_rows": strip,
            "place_density": {"kit": pd0, "cap": cons["util"], "used": pd,
                              "floor": "GPL uniform-density lower bound + 0.01 (cons_gpl_pre.tcl, logged OT_CONS_KIT)"},
-           "signal_max_layer": {"requested": want, "kit_top": top, "pin_floor": floor,
+           "signal_max_layer": {"requested": want, "kit_top": top, "cap_top": ctop, "pin_floor": floor,
                                 "macro_obs_top": {k: obs[k] for k in sorted(obs)}, "over_macro_floor": over,
                                 "signal_max": sig,
                                 "pin_layers": {k: pins[k] for k in sorted(pins, key=_lnum)},
@@ -8825,18 +8884,61 @@ def latch_restore_hook_lines(cfg, kd):
 
 PAD_KEEPOUT_HOOKS = (("PRE_GLOBAL_PLACE_TCL", "pad_gpl_pre.tcl", "ot_pad_halo"),
                      ("PRE_GLOBAL_ROUTE_TCL", "pad_grt_pre.tcl", "ot_pad_keepout"))
+# S81-LEAF-OVF 12-17: the keepout obstructions come off again after detailed routing, before ORFS writes 5_2_route.odb (detail_route.tcl
+# sources POST_DETAIL_ROUTE_TCL, then orfs_write_db).  The kit's own POST_DETAIL_ROUTE_TCL runs first, with the keepouts still in place.
+PAD_KEEPOUT_POST = ("POST_DETAIL_ROUTE_TCL", "pad_drt_post.tcl", "ot_pad_keepout_remove")
+# S81-LEAF-OVF 12-17: S81 leaf types (ot_s81sl_leaf__tNN, ot_s81sl_kv_leaf__tNN; the GPL leaf rule's pattern) are the candidates for a
+# key-absent default.  The default stays OFF (review B3, AGENTS.md "opt-in parameter, off by default, until its exact gate passes"): leaves
+# opt in with the plan key.  Turning it on is the one-line follow-up PAD_KEEPOUT_LEAF_DEFAULT = True, after one real leaf route measures
+# runtime, memory, pad hits and the stage-1 binding with ~187k keepout obstructions.
+PAD_KEEPOUT_DEFAULT_RE = re.compile(r"^ot_s81sl_(kv_)?leaf__")
+PAD_KEEPOUT_LEAF_DEFAULT = False
 
 
 def pad_keepout_wanted(tn, t):
-    """S81-COL-LANE 12-13: plan type key pad_keepout true, COLUMN types only (col_*); every other type / die is unchanged."""
-    return bool(_is_col_type(tn) and (t or {}).get("pad_keepout"))
+    """S81-COL-LANE 12-13 / S81-LEAF-OVF 12-17: the plan type key pad_keepout, when present (true or false), decides for ANY type.  Key absent:
+    off, unless PAD_KEEPOUT_LEAF_DEFAULT is on, and then on for the S81 leaf types only (PAD_KEEPOUT_DEFAULT_RE: leaf t15 / t62 / t1 measured
+    394 / 612 / 291 PG pad hits and 23 / 12 / 5 tap hits).  Columns and every other type and die: key absent = off."""
+    v = (t or {}).get("pad_keepout")
+    if v is not None:
+        return bool(v)
+    return bool(PAD_KEEPOUT_LEAF_DEFAULT and tn is not None and PAD_KEEPOUT_DEFAULT_RE.match(str(tn)))
+
+
+def _last_hook(lines, var):
+    base = None
+    for ln in lines:
+        m = re.match(rf"^(?:override\s+)?export\s+{var}\s*:?=\s*(\S+)\s*$", ln)
+        if m:
+            base = m.group(1)
+    return base
+
+
+M9STACK = "m9stack.tcl"     # m9apply.py: prepends `source /work/m9stack.tcl` (destroy every M8 / M9 obstruction, PG pads) to a GRT hook
+
+
+def _hook_sources(kd, path, name, seen=()):
+    """does the kit hook PATH (/work/<file>), directly or through what it sources inside the kit, source a file called NAME?"""
+    if not path or not path.startswith("/work/") or path in seen or len(seen) > 8:
+        return False
+    try:
+        text = (Path(kd) / path[len("/work/"):]).read_text(errors="replace")
+    except OSError:
+        return False
+    for target in re.findall(r"^[ \t]*source[ \t]+(?:-\S+[ \t]+)*(\S+)", text, re.M):
+        target = target.strip('"{}')
+        if os.path.basename(target) == name or _hook_sources(kd, target, name, seen + (path,)):
+            return True
+    return False
 
 
 def install_pad_keepout(kd, tn, t, tool_dir=None):
     """PAD-KEEPOUT: copy pad_keepout.tcl into the kit and chain a wrapper in front of the kit's LAST PRE_GLOBAL_PLACE_TCL (face_flops.tcl or
     its chain: source pad_keepout.tcl, ot_pad_halo = hard placement blockages around the tap pads) and PRE_GLOBAL_ROUTE_TCL
-    (hold_repair_pre.tcl or its chain: ot_pad_keepout = M8/M9 routing obstructions over every die pad).  Reads the written config.mk,
-    appends the two override lines.  Not a column type or key absent: nothing written (byte-identical kit).  -> list of (var, wrapper, base)."""
+    (hold_repair_pre.tcl or its chain: ot_pad_keepout = M8/M9 routing obstructions over every die pad), and one AFTER the kit's last
+    POST_DETAIL_ROUTE_TCL (S81-LEAF-OVF 12-17: the kit's hook, then ot_pad_keepout_remove = the keepout obstructions destroyed before
+    5_2_route.odb is written; a kit with no POST_DETAIL_ROUTE_TCL gets the removal alone).  Reads the written config.mk, appends the
+    override lines.  pad_keepout_wanted false: nothing written (byte-identical kit).  -> list of (var, wrapper, base or None)."""
     if not pad_keepout_wanted(tn, t):
         return []
     kd = Path(kd)
@@ -8845,19 +8947,27 @@ def install_pad_keepout(kd, tn, t, tool_dir=None):
     shutil.copyfile(Path(tool_dir or Path(__file__).resolve().parent) / "pad_keepout.tcl", kd / "pad_keepout.tcl")
     out, add = [], []
     for var, wrapper, proc in PAD_KEEPOUT_HOOKS:
-        base = None
-        for ln in lines:
-            m = re.match(rf"^(?:override\s+)?export\s+{var}\s*:?=\s*(\S+)\s*$", ln)
-            if m:
-                base = m.group(1)
+        base = _last_hook(lines, var)
         if base is None:
             raise SystemExit(f"pad_keepout: the kit config.mk sets no {var} to chain")
+        # S81-LEAF-OVF F4: a base chain that already sources m9stack.tcl (m9apply.py ran BEFORE this) destroys every M8 / M9
+        # obstruction, the keepouts included: lay them again after it (ot_pad_keepout is idempotent).  m9apply after this = m9stack
+        # prepended to the wrapper itself, in front of the keepout: nothing to do.
+        again = (f"# the kit's chain sources {M9STACK} (destroys every M8 / M9 obstruction): the pad keepout again after it\n{proc}\n"
+                 if proc == "ot_pad_keepout" and _hook_sources(kd, base, M9STACK) else "")
         (kd / wrapper).write_text(f"# GENERATED (plan pad_keepout): die pads, then the kit's {var}\n"
-                                  f"source /work/pad_keepout.tcl\n{proc}\nsource {base}\n")
+                                  f"source /work/pad_keepout.tcl\n{proc}\nsource {base}\n" + again)
         add.append(f"override export {var} = /work/{wrapper}")
         out.append((var, wrapper, base))
+    var, wrapper, proc = PAD_KEEPOUT_POST
+    base = _last_hook(lines, var)
+    (kd / wrapper).write_text(f"# GENERATED (plan pad_keepout): the kit's {var} (if any), then the pad keepouts removed before write_db\n"
+                              + (f"source {base}\n" if base else "") + f"source /work/pad_keepout.tcl\n{proc}\n")
+    add.append(f"override export {var} = /work/{wrapper}")
+    out.append((var, wrapper, base))
     with cfgp.open("a") as f:
-        f.write("# PAD-KEEPOUT 12-13 (plan partition_types.<col type>.pad_keepout): pad_keepout.tcl halo before GPL, M8/M9 obstructions before GRT\n"
+        f.write("# PAD-KEEPOUT 12-13 (plan partition_types.<type>.pad_keepout): pad_keepout.tcl halo before GPL, "
+                "M8/M9 obstructions before GRT, removed after DRT\n"
                 + "\n".join(add) + "\n")
     return out
 
@@ -9361,9 +9471,18 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
             import core_m6_clear as _CM6
             _CM6.stage_kit(kd)
         _cpr = P.types[tn].get("clock_pin_reconcile")      # {master: signed-child pin shapes json}: drop LEF ports the signed child lacks
+        import clock_pin_access as _CPA
         if _cpr:
-            import clock_pin_access as _CPA
             _CPA.stage_kit(kd, {m: _CR.resolve(f, base) for m, f in _cpr.items()})
+        # S81-NOMOVER 12-16 (pv291547b4 SHORT.M5 on net1454; three col_h9_r2 routes started on the same view): clock_pin_reconcile
+        # above emits that OBS only for a port it removes or cuts back, and only where the plan carries the key.  The staged cfg7 view
+        # usually has no false port left by now -- view_lef.repair_cfg7_clock_port (called above, in stage_kit_macros) deletes it, and
+        # published copies such as 6e0fd4d7 / c480e4ed never had one -- so Rule A is a no-op and the child's own net1454 M5 stays
+        # unobstructed.  This step is unconditional and idempotent: receipt clock_pin_access.json, key net1454_obs.
+        _cfg7_src = {mod: _CR.resolve(lf, base) for _i, mod, lf, _lb, *_r in macros
+                     if lf and mod == _CPA.NET1454["master"]}
+        for _row in _CPA.stage_kit_cfg7_obs(kd, {m: kd / "macros" / f.name for m, f in _cfg7_src.items()}, _cfg7_src):
+            print("OT_CFG7_NET1454_OBS type %s: %s" % (tn, json.dumps(_row)))
     srcs = []
     for f in rtl_files:
         dst = kd / "rtl" / Path(f).name
@@ -10159,9 +10278,11 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     cfg += rck_early_exports(P, tn)
     import pad_clock as PC
     PC.write_contract(P, tn, kd)
-    cons = cons_kit_settings()
+    cons = cons_kit_settings(layer_budget=P.layer_budget)
     if cons:
-        cons_kit_apply(cfg, kd, cons, io_text, top, mlef)
+        import stack13 as _S13
+        _pre = _S13.resolve(P.layer_budget, os.environ)   # LAYER-DEFAULT 12-17: the default stack lifts the kit top to M9: a cons row asking M9 gets M9, not the M7 clamp
+        cons_kit_apply(cfg, kd, cons, io_text, top, mlef, cap_top=_pre["max_layer"] if _pre["wanted"] else None)
     cfg += explicit_pg_cfg(cfg)  # Explicit PG intent survives an ordinary RFLOW=0 profile.
     cfg += txl_mid_exports(cfg, kd, defines=type_verilog_defines(t, kit_defines))
     install_head_post_gpl_reseat(cfg, kd, P.name, tn, P.raw)
@@ -10618,6 +10739,9 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
             lec_guidance.import_steps(src_g, kd / "lec_guidance.jsonl")
     if rls_rec is not None:
         _RLS.install(kd, rls_rec)     # REG-LEAF-SPLIT: copy sites into istations.tcl + kd/reg_leaf_split.json
+    if "lane_pad_fork" in t:
+        import lane_pad_fork
+        lane_pad_fork.apply(kd, t)
     # OWNER RESET RULE 10-24 (tools/die_plan/reset_tree.py): FIRM sites of the reset entry stage + synchronous relay
     # tree.  kit_rsync writes reset_tree.tcl next to bound kit RTL; a gen_rtl kit of a pipelined plan gets it from the
     # plan (the same tree gen_rtl emitted).
@@ -10987,13 +11111,15 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         raise ValueError(f"type {tn}: hold stages do not see the sign-off SDC ({len(_hf)}): " + "; ".join(_hf[:4]))
     install_svc_site_pack(kd, P.name, tn)
     import stack13
-    if stack13.wanted(P.layer_budget, os.environ):   # OWNER 12-08: THE adopted stack (ASAP7 + 4), per kit at generation; GRT-TOOLING: or the plan says layer_budget.stack_layers = 13
-        stack13.patch(kd, stack13.taps_of(P, tn), os.environ.get("OT_GEN_STACK13_MAX", stack13.DEFAULT_MAX), pins=planned_pins)
+    _ceil = stack13.resolve(P.layer_budget, os.environ)   # LAYER-DEFAULT 12-17: default M1-M9; refuses a low stack / M10-M11 without the documented override / listed exception
+    if _ceil["wanted"]:   # OWNER 12-08: THE adopted stack (ASAP7 + 4), per kit at generation (the default since 12-17)
+        stack13.patch(kd, stack13.taps_of(P, tn), _ceil["max_layer"], pins=planned_pins)
         if P.layer_budget.get("require_signal_m9"):
             import kit_m9_cap_check as _M9C
             _mf = _M9C.kit_findings(kd)
             if _mf:
                 raise ValueError(f"type {tn}: " + "; ".join(_mf))
+    stack13.write_ceiling_receipt(kd, _ceil, "gen_phys")      # after the patch: the receipt reads the kit's own config.mk
     if os.environ.get("OT_GEN_STACK14", "0").strip() == "1" and os.environ.get("OT_ALLOW_STACK14") != "1":
         raise SystemExit("gen phys: stack14 is superseded (OWNER 12-08): use OT_GEN_STACK13=1")
     if os.environ.get("OT_GEN_STACK14", "0").strip() == "1":   # OWNER 12-07 14-layer stack, opt-in per kit at generation:
@@ -11012,7 +11138,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         die_bays.add_macro_halo(kd, _halo)       # also for a kit without a spot list / OT_GEN_DIE_BAYS (the halo gate then verifies, it does not edit)
         (Path(kd) / "die_bays_halo.json").write_text(json.dumps(dict(type=tn, die_bays_macro_halo_um=_halo, config_line="export DIE_BAYS_MACRO_HALO_UM"), indent=1) + "\n")
         print("DIE_BAYS_HALO type %s macro_halo_um %s written to config.mk" % (tn, _halo), flush=True)
-    install_pad_keepout(kd, tn, t)    # PAD-KEEPOUT 12-13: opt-in plan key pad_keepout, column types only
+    install_pad_keepout(kd, tn, t)    # PAD-KEEPOUT 12-13: plan key pad_keepout, any type; key absent = off (S81-LEAF-OVF 12-17)
     write_partition_freeze(P, tn, kd, planned_pins, private_clock_mesh=private_clock_info)
     if os.environ.get("OT_HOOK_MANIFEST", "0").strip() == "1":   # GENBUG-4 opt-in: hooks.manifest (kits stay byte-equal without it)
         import hook_manifest   # sha of every hook copied into the kit vs the generating tree (check vs main in the wave preflight)
@@ -11609,6 +11735,43 @@ RUN_KIT = r"""#!/bin/bash
 # The FF structural hold gate (OT_HOLD_GATE, rc 4) is unchanged.
 set -uo pipefail
 K=$(cd "$1" && pwd); GOAL=${2:-route}; MEM=${3:-16}; CPUS=${4:-8}
+# LAYER-DEFAULT 12-17 CEILING-GUARD (OWNER: the default routing stack is M1-M9, M1-M8 is never attempted): a refusal check only, no physical step, judged here so a run
+# OUTSIDE ot-run is judged too (ot-run's admission, tools/fleet/ot_m12_hold.py, is the same rule).  Any goal but synth / floorplan / place / geom / cts routes (the
+# default goal is route; the goal is read case-insensitively).  The kit's effective signal ceiling = the lower of config.mk MAX_ROUTING_LAYER (unset = M7, the platform
+# default) and OT_CONS_SIGNAL_MAX; below M9 it stops (exit 17) unless a reason is on record: OT_ALLOW_LOW_STACK=1 + OT_ALLOW_LOW_STACK_REASON in the environment, or
+# K/stack_ceiling.json low_stack_reason.  There is no opt-out switch.  An unreadable config.mk stops too.  # KWRS-BEGIN
+case "$(printf %s "$GOAL" | tr 'A-Z' 'a-z')" in synth|floorplan|place|geom|cts) ;; *)
+  python3 -I - "$K" <<'LSG_EOF' >&2 || { echo "run_kit: CEILING-GUARD refused (LAYER-DEFAULT 12-17): goal $GOAL on a kit below the default stack M1-M9; convert it (m9apply.py / regenerate) or record OT_ALLOW_LOW_STACK=1 OT_ALLOW_LOW_STACK_REASON=<reason>" >&2; exit 17; }
+import json, os, re, sys
+k = sys.argv[1]
+def last(t, key):
+    h = re.findall(r'(?m)^(?:override\s+)?export\s+' + key + r'\s*[:?]?=\s*M(\d+)\s*$', t)
+    return int(h[-1]) if h else None
+try:
+    cfg = open(k + '/config.mk').read()
+except OSError as e:
+    print('CEILING-GUARD: config.mk unreadable (%s)' % e); sys.exit(3)
+mx, cs = last(cfg, 'MAX_ROUTING_LAYER'), last(cfg, 'OT_CONS_SIGNAL_MAX')
+eff = min(mx if mx is not None else 7, cs if cs is not None else 99)
+if eff >= 9:
+    sys.exit(0)
+why = os.environ.get('OT_ALLOW_LOW_STACK_REASON', '').strip() if os.environ.get('OT_ALLOW_LOW_STACK', '').strip() == '1' else ''
+if not why:
+    try:
+        rec = json.load(open(k + '/stack_ceiling.json'))
+        why = str(rec.get('low_stack_reason') or '').strip()
+        sc = rec.get('low_stack_scope')       # the stage-2 sign-off receipt: this path, under OT_STAGE=2, nothing else
+        if sc is not None and not (os.environ.get('OT_STAGE') == '2' and isinstance(sc, dict) and sc.get('scope') == 'stage2' and os.path.realpath(str(sc.get('path'))) == os.path.realpath(k)):
+            why = ''
+    except (OSError, ValueError, AttributeError):
+        why = ''
+if why:
+    print('CEILING-GUARD: low-stack override on record: ' + why); sys.exit(0)
+print('CEILING-GUARD: effective signal ceiling M%d (MAX_ROUTING_LAYER %s, OT_CONS_SIGNAL_MAX %s) is below the default stack M1-M9 and no reason is on record' % (eff, mx if mx is not None else 'unset (M7)', cs if cs is not None else 'unset'))
+sys.exit(3)
+LSG_EOF
+  ;; esac
+# KWRS-END
 # AUTO-RESUME block (FLOW-FIX-2045; S81-GEOM-OPUS 39ed0e56: an in-place restart with no resume.json redid floorplan onward): a kit that already has stage results and no wave resume plan gets K/resume.json for
 # the newest valid step (complete, passed, inputs not newer); OT_RESUME=0 opts out; any doubt = the full flow as before.  Refusal-free; no physical step  # KWRS-BEGIN
 # FLEET-OPS 11-25 (F-06): a kit whose physical/ holds a symlink into another lane's scratch tree is reported (1 h), then refused; OT_SEAL_GATE=0 disables
@@ -11660,6 +11823,13 @@ elif [ "$GOAL" != synth ] && [ "${K#*/kit-wave/}" = "$K" ] && [ -f "${OT_RT_TOOL
   # FLOW-OPS-0900 (FABLE-FLOW-0745 g): a kit with no checker copy that is not a kit-wave attempt (gen_phys run by hand) is judged by the rt copy
   EPV=$(python3 -I "${OT_RT_TOOLS:-/srv/opentallas-scratch2/claude/rt/current/tools}/autopilot/env_provenance.py" check "$K" 2>&1); EPR=$?; echo "$EPV" >&2
   if [ $EPR = 14 ]; then case "${OT_STAGE:-$(head -1 "$K/stage" 2>/dev/null)}" in 2|3) echo "FAIL_PREFLOOR $(echo "$EPV" | grep -m1 'ENV-PROVENANCE FAIL' | cut -c1-500)" | tee -a "$K/FAIL_PREFLOOR"; exit 14;; *) echo "STAGE1-ADVISORY ENV-PROVENANCE: $(echo "$EPV" | grep -m1 'ENV-PROVENANCE FAIL' | cut -c1-300) (provenance record is paperwork: not a stop in stage 1; OT_STAGE=2 restores it)" | tee -a "$K/STAGE1_ADVISORY.log" >&2;; esac; fi
+fi
+# KWRS-END
+# STALE-KIT-TOOL (FLEET-FIX 12-17, COORD): the kit's own copies of flow tools (grt183_make.sh, failfast_rules.py, ...) are only ever copied when MISSING; a kit built from an  # KWRS-BEGIN
+# older source kit keeps the old one (the 11-12 grt183_make.sh has no GRT-0116 retry).  Advisory ONLY: one STAGE1-ADVISORY line per stale copy (md5 vs rt); nothing is replaced
+# during a run. Use the standalone checker before preflight for explicit refresh. Never stops the run.
+if [ "$GOAL" != synth ] && [ -f "${OT_RT_TOOLS:-/srv/opentallas-scratch2/claude/rt/current/tools}/die_plan/stale_kit_tools.py" ]; then
+  OT_STALE_KIT_TOOLS=warn python3 -I "${OT_RT_TOOLS:-/srv/opentallas-scratch2/claude/rt/current/tools}/die_plan/stale_kit_tools.py" check "$K" 2>&1 | sed 's/^STALE-KIT-TOOL/STAGE1-ADVISORY STALE-KIT-TOOL/' >&2 || true
 fi
 # KWRS-END
 if [ -f "$K/signed_parent_source.json" ]; then
@@ -12084,15 +12254,19 @@ S1F="${OT_TOOLSTALE_RT:-/srv/opentallas-scratch2/claude/rt/current}/tools/autopi
 # skips itself would make this run report the unchanged baseline as its result (stage1_fast.py check / LAUNCH_CHECK)   # KWRS
 if [ -n "$S1" ]; then if [ -f "$S1F" ]; then python3 -I "$S1F" check "$K"; S1C=$?; if [ $S1C = 3 ]; then if [ "${OT_S1_FOREIGN_OK:-0}" = 1 ]; then echo "STAGE1-FAST FOREIGN GUARD launched anyway (OT_S1_FOREIGN_OK=1)" | tee -a "$K"/STAGE1_ADVISORY.log; else echo "FAIL_PREFLOOR STAGE1-FOREIGN-GUARD: kit code reads OT_S1 in a line no shipped source carries, so a step can skip itself and the run would report the unchanged baseline as its result (stage1_fast.jsonl names the lines; OT_S1_FOREIGN_OK=1 launches anyway)" | tee -a "$K"/FAIL_PREFLOOR; exit 10; fi; elif [ $S1C != 0 ]; then echo "STAGE1-FAST CHECK DID NOT RUN (rc $S1C): foreign guards were NOT checked for this launch" | tee -a "$K"/STAGE1_ADVISORY.log; fi; else echo "STAGE1-FAST CHECK DID NOT RUN ("$S1F" missing): foreign guards were NOT checked for this launch" | tee -a "$K"/STAGE1_ADVISORY.log; fi; fi   # KWRS
 if [ -n "$S1" ] && [ "${OT_S1_FAST:-1}" != 0 ] && [ -f "$S1F" ]; then python3 -I "$S1F" apply "$K" || true; fi   # KWRS
+# ROUTECUT-FORCE 12-16: OT_ROUTECUT_FORCE sets the pre-CTS routing supply/demand gate (routecut.tcl) for THIS run only --
+# 'OT_ROUTECUT_FORCE=report' makes a 'export OT_ROUTECUT = stop' kit report-and-continue without editing config.mk (a
+# synth-stage resume input: editing it discards the placement checkpoint).  It is read after make's own config.mk export,
+# which is why plain OT_ROUTECUT cannot do this.  Unset here stays unset in the container, so the default path is unchanged.
 docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="${MEM}g" -v "$K":/work "${CHILD_RO[@]}" -e OT_FLOW_TAG="$FT" \
-  -e HUID=$(id -u) -e HGID=$(id -g) -e OT_S1="$S1" -e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}" -e OT_GRT_RESID_MAX="${OT_GRT_RESID_MAX:-${S1:+999}}" "${LEC_MATCH_DOCKER[@]}" "${GRTD[@]}" -e OT_KIT_IR=${OT_KIT_IR:-defer} -e OT_LEC_HINTS_PRESEED="${OT_LEC_HINTS_PRESEED:-0}" -e OT_LEC_EARLY_COMPARE="${OT_LEC_EARLY_COMPARE:-0}" -e OT_LEC_SUPERSET_VEC="${OT_LEC_SUPERSET_VEC:-$LEC_SUPERSET_DEFAULT}" -w /OpenROAD-flow-scripts/flow "$GIMAGE" bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; \
+  -e HUID=$(id -u) -e HGID=$(id -g) -e OT_S1="$S1" -e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}" -e OT_GRT_RESID_MAX="${OT_GRT_RESID_MAX:-${S1:+999}}" -e OT_ROUTECUT_FORCE="${OT_ROUTECUT_FORCE:-}" "${LEC_MATCH_DOCKER[@]}" "${GRTD[@]}" -e OT_KIT_IR=${OT_KIT_IR:-defer} -e OT_LEC_HINTS_PRESEED="${OT_LEC_HINTS_PRESEED:-0}" -e OT_LEC_EARLY_COMPARE="${OT_LEC_EARLY_COMPARE:-0}" -e OT_LEC_SUPERSET_VEC="${OT_LEC_SUPERSET_VEC:-$LEC_SUPERSET_DEFAULT}" -w /OpenROAD-flow-scripts/flow "$GIMAGE" bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; \
   M='make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base NUM_CORES=$CPUS'; ${KWRS_PT}${KWRS_F}${KWRS_M}${KWRS_G}rc=0; if [ -f /work/orfs_hold_mm.py ] && grep -q 'def patch_intermediate_power' /work/orfs_hold_mm.py; then python3 -I /work/orfs_hold_mm.py /OpenROAD-flow-scripts/flow/scripts --metrics-only > /work/orfs_metrics.log 2>&1 || { cat /work/orfs_metrics.log; echo 'INTERMEDIATE_POWER optimization unavailable: full power reporting retained'; }; fi; \
   python3 -I /work/native_bb.py /OpenROAD-flow-scripts/flow/scripts/synth_preamble.tcl --physical-synth /OpenROAD-flow-scripts/flow/scripts/synth.tcl || exit 9; \
   [ ! -f /work/abc_kit.script ] || cp /work/abc_kit.script /OpenROAD-flow-scripts/flow/scripts/abc_speed.script || exit 9; \
   if [ -f /work/partition_ir.py ] && [ \"\$OT_KIT_IR\" = defer ]; then python3 -I /work/partition_ir.py patch /OpenROAD-flow-scripts/flow/scripts && export OT_DEFER_PARTITION_IR=1 || echo 'PARTITION_IR WARNING: patch refused, kit IR runs inline in 6_report'; fi; \
   python3 -I /work/sdc_lint.py /work --liberty \$(ls /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_*RVT_*.lib* 2>/dev/null | grep -v FAKE) > /work/sdc_lint.log 2>&1; rc=\$?; tail -3 /work/sdc_lint.log; \
   if [ \$rc != 0 ]; then echo 'FAIL_PREFLOOR sdc_lint' | tee -a /work/FAIL_PREFLOOR; fi; \
-  if [ \$rc = 0 ]; then python3 -I /work/rtl_lint.py /work; rc=\$?; if [ \$rc = 75 ]; then echo 'FAIL_PREFLOOR rtl_lint KILLED (yosys signal, host memory; not a design result)' | tee -a /work/FAIL_PREFLOOR; rc=8; elif [ \$rc != 0 ]; then echo 'FAIL_PREFLOOR rtl_lint (FAIL or NOT RUN)' | tee -a /work/FAIL_PREFLOOR; rc=8; fi; fi; \\\
+  if [ \$rc = 0 ]; then python3 -I /work/rtl_lint.py /work; rc=\$?; if [ \$rc = 75 ]; then echo 'FAIL_PREFLOOR rtl_lint KILLED (yosys signal, host memory; not a design result)' | tee -a /work/FAIL_PREFLOOR; rc=8; elif [ \$rc != 0 ]; then echo 'FAIL_PREFLOOR rtl_lint (FAIL or NOT RUN)' | tee -a /work/FAIL_PREFLOOR; rc=8; fi; fi; \
   SRP=; if [ \$rc = 0 ]; then (python3 -I /work/selrange_gate.py /work > /work/selrange.log 2>&1; echo \$? > /work/selrange.rc) & SRP=\$!; fi; \
   if [ \$rc = 0 ] && [ -f /work/adder_map_dontuse.py ]; then python3 -I /work/adder_map_dontuse.py gen --platform-dir /OpenROAD-flow-scripts/flow/platforms/asap7 --out /work/adder_map_dontuse.v --report /work/adder_map_dontuse.json; rc=\$?; if [ \$rc != 0 ]; then echo 'FAIL_PREFLOOR adder_map_dontuse' | tee -a /work/FAIL_PREFLOOR; fi; fi; \
   MVS=; grep -q '^export OT_MULTIVT ' /work/config.mk && MVS=OT_MULTIVT_SYNTH=1; \
@@ -12214,6 +12388,7 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="
   if [ \$rc = 0 ] && [ -f /work/abstract_exact.py ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then O6=\$(ls /work/run/results/asap7/*/base/6_final.odb 2>/dev/null | tail -1); AC=; \
     if [ -n \"\$O6\" ]; then if AE_CUTS_ODB=\"\$O6\" AE_CUTS_OUT=/work/abstract_exact_cuts.json openroad -python -no_init -exit /work/abstract_exact.py > /work/abstract_exact_cuts.log 2>&1; then AC=\"--cuts /work/abstract_exact_cuts.json\"; \
       else echo \"ABSTRACT_EXACT cut export failed: the views get no cut OBS (/work/abstract_exact_cuts.log)\"; fi; fi; \
+    AC=\"\$AC --require-cuts\"; \
     for L in /work/run/results/asap7/*/base/*.lef; do [ -f \"\$L\" ] && [ -n \"\$O6\" ] || continue; \
       printf 'read_db %s\\nwrite_abstract_lef -bloat_factor 0 %s\\n' \"\$O6\" /work/abstract_exact_b0.lef > /work/abstract_exact.tcl; \
       if openroad -no_init -exit /work/abstract_exact.tcl > /work/abstract_exact.log 2>&1 && cp \"\$L\" \"\$L.blanket\"; then \

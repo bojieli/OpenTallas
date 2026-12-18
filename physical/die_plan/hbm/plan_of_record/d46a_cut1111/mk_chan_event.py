@@ -763,7 +763,7 @@ for d in rep["cycle_delta"]:
     lid = nm[:-2]; ln = LN[lid]
     assert int(ln.get("fixed_cycles", 0)) == d["regs_base"], (lid, ln.get("fixed_cycles"), d)
     ln["fixed_cycles"] = d["regs_new"]
-    ln["note"] = ln.get("note", "") + f" | hbm-channels-1111: fixed_cycles {d["regs_base"]} -> {d["regs_new"]} (q_su01__physical_v1 SU-CHAN internal stations)"
+    ln["note"] = ln.get("note", "") + f" | hbm-channels-1111: fixed_cycles {d['regs_base']} -> {d['regs_new']} (q_su01__physical_v1 SU-CHAN internal stations)"
     rep["fixed_cycles_changed"][lid] = [d["regs_base"], d["regs_new"]]
 
 # ---------------------------------------------------------------- latency, checks, write

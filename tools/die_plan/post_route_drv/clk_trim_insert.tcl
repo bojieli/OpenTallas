@@ -156,6 +156,28 @@ namespace eval ::s2 {
     foreach a $now b [dict get $g base] { set d [expr {$a - $b}]; set s [expr {$s + $d}]; if {$d < $mn} {set mn $d}; if {$d > $mx} {set mx $d} }
     return [list [expr {$s / [llength $now]}] $mn $mx]
   }
+  # Both growth and final trim remove one stage per measurement. "last" is
+  # calibration history only: after a pop it is empty even on a live chain.
+  proc trim_head {blk g mean} {
+    set leaf [$blk findNet [dict get $g leaf]]
+    dict set g last ""
+    if {[llength [dict get $g chain]]} {
+      set head [lindex [dict get $g chain] 0]
+      # Keep the smaller-cell retry during growth, excluding the overshooting type.
+      dict lappend g ban [[$head getMaster] getName]
+      set out ""
+      foreach it [$head getITerms] { if {[$it isOutputSignal]} { set out [$it getNet] } }
+      foreach it [$out getITerms] { if {[$it isInputSignal]} { $it disconnect; $it connect $leaf } }
+      odb::dbInst_destroy $head; odb::dbNet_destroy $out
+      dict set g chain [lrange [dict get $g chain] 1 end]
+    } else {
+      # Only the driver remains. Restore every original sink before removing it.
+      foreach it [dict get $g its] { $it disconnect; $it connect $leaf }
+      odb::dbInst_destroy [dict get $g drv]; odb::dbNet_destroy [dict get $g drvnet]
+      dict set g state MIN-EXCEEDS; dict set g drv ""; dict set g drvnet ""; dict set g undone_at $mean
+    }
+    return $g
+  }
   proc run {} {
     variable removed; variable cells
     set tol [env S2_TOL 6.0]; set over [env S2_OVER 6.0]; set q [env S2_QUANT 5.0]; set maxst [env S2_MAX_STAGES 12]
@@ -226,7 +248,7 @@ namespace eval ::s2 {
         set target [dict get $g target]
         # calibrate the menu with what the last cell really added
         if {[dict get $g last] ne ""} {
-          lassign [dict get $g last] lc linst lin lout lprev
+          lassign [dict get $g last] lc lprev
           set inc [expr {$mean - $lprev}]
           if {$inc > 0} {
             lassign [expr {[dict exists $seen $lc] ? [dict get $seen $lc] : {0.0 0}}] s n
@@ -235,24 +257,8 @@ namespace eval ::s2 {
           }
         }
         if {$mean > $target + $over} {
-          if {[dict get $g last] eq ""} {
-            # the driver alone is too much: undo the whole group
-            set leaf [$blk findNet [dict get $g leaf]]
-            foreach it [dict get $g its] { $it disconnect; $it connect $leaf }
-            odb::dbInst_destroy [dict get $g drv]; odb::dbNet_destroy [dict get $g drvnet]
-            dict set g state MIN-EXCEEDS; dict set g drv ""; dict set g chain {}; dict set g undone_at $mean
-          } else {
-            # remove the last delay cell again: its load moves back to its input net
-            lassign [dict get $g last] lc linst lin lout lprev
-            foreach it [$lout getITerms] { if {[$it isInputSignal]} { $it disconnect; $it connect $lin } }
-            odb::dbInst_destroy $linst; odb::dbNet_destroy $lout
-            dict set g chain [lrange [dict get $g chain] 1 end]
-            # keep growing with the smaller cells only: the cell that overshot here is banned for this group (KV ec9: 42 of 344 groups
-            # stopped 20 ps short on average after one undo)
-            dict lappend g ban $lc
-            dict set g last ""
-            incr active
-          }
+          set g [trim_head $blk $g $mean]
+          if {[dict get $g state] eq "GROW"} { incr active }
           lappend G2 $g; continue
         }
         set gmenu $menu
@@ -271,7 +277,7 @@ namespace eval ::s2 {
         lassign $made inst onet
         $hin disconnect; $hin connect $onet
         dict set g chain [linsert [dict get $g chain] 0 $inst]
-        dict set g last [list $c $inst $leaf $onet $mean]
+        dict set g last [list $c $mean]
         incr active
         lappend G2 $g
       }
@@ -288,19 +294,7 @@ namespace eval ::s2 {
         if {[dict get $g state] eq "MIN-EXCEEDS"} { lappend G2 $g; continue }
         lassign [added $g] mean mn mx
         if {$mean > [dict get $g target] + $over} {
-          set leaf [$blk findNet [dict get $g leaf]]
-          if {[llength [dict get $g chain]]} {
-            set linst [lindex [dict get $g chain] 0]
-            set lout ""
-            foreach it [$linst getITerms] { if {[$it isOutputSignal]} { set lout [$it getNet] } }
-            foreach it [$lout getITerms] { if {[$it isInputSignal]} { $it disconnect; $it connect $leaf } }
-            odb::dbInst_destroy $linst; odb::dbNet_destroy $lout
-            dict set g chain [lrange [dict get $g chain] 1 end]
-          } else {
-            foreach it [dict get $g its] { $it disconnect; $it connect $leaf }
-            odb::dbInst_destroy [dict get $g drv]; odb::dbNet_destroy [dict get $g drvnet]
-            dict set g state MIN-EXCEEDS; dict set g drv ""; dict set g undone_at $mean
-          }
+          set g [trim_head $blk $g $mean]
           incr changed
         }
         lappend G2 $g
