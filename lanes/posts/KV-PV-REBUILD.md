@@ -1118,3 +1118,27 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - kv3_pv_v4n (c5_v4n_o11c): GRT final overflow 91 vs 1,382 at M9 -> < 1000, converged.
   - Both continue to DRT. Caveat: generated with the cland PG halo 0 (pre-#295), so expect the M5 VSS strap shorts class at the stage-1 short scan; these two need a from-floorplan rerun with the halo for export.
   - v2ne, v3: still in place/CTS. Exception rows wait for the M9 pair controls (epyc13 hold).
+- 2026-12-18 10:50 PST KV-PV-REBUILD 2026-12-18 UTC -- P15 (v2ne + v3e stations, COORD GO) DONE: plan + strict bind; source-seat check 0 FLAG groups die-wide.
+  - P15a = P14 + v2ne: epyc7 KV-PV-REBUILD/plan_P15a_c5_v2ne_stn/plan_row_KV-AREA-C5.p15a_v2ne_stn.json, sha256 84f2c971e6d29d82, 105,534,012 bytes.
+  - P15b = P15a + v3e banks: plan_P15b_c5_v3e_banks/plan_row_KV-AREA-C5.p15b_v3e_banks.json, sha256 8399d6040c9b1aed, 105,929,729 bytes.
+  - Receipts are beside each plan; pre-registrations, logs, control diffs and PIN_PROVENANCE.json are in p15_tools/. Compose tools: tools_p15a_v2ne.py, tools_p15b_v3e.py.
+  - Stations and latency (lane cycles):
+  | type | row | stations | lane |
+  | v2ne | o_vport_E_N_vo_p | 3 -> 8 | L2505 +5 (5 -> 10 cycles) |
+  | v3e | d2 | 4 -> 5 | L2371 +1 |
+  | v3e | d4 | 5 -> 7 | L2409 +2 |
+  | v3e | astk_W data | 5 -> 7 | L306 +2 |
+  | v3e | d3 / ES_0 p_2 / p_3 | unchanged count | re-banked per source |
+  - The bind needs the count in the plan too (lanes[].fixed_cycles and latency.lanes); the first P15a bind failed on exactly that, and the tools now bump both. The extra u_ist stages are emitted, e.g. v2ne 3 -> 8 instances in the bound RTL.
+  - Worst source hop, P14 -> P15: v2ne 2,000 -> 372 um. v3e d4 1,426 -> 372, d3 911 -> 349, astk_W 583 -> 338, d2 542 -> 236, ES_0 p_2 / p_3 440-444 -> 269-285. Every v3e source has its own chain; all hops <= 372 um.
+  - Pre-registration:
+  - P1 MET on P15b: 0 FLAG groups die-wide; UNSEATED / UNKNOWN 1,063 / 1,113 (= P14).
+  - P2 MET: plan_gate_pre PASS, findings 0 on both; control diffs are count/baseline lines only.
+  - P3 MET: strict binds errors 0, TAPREBIND 0/0.
+  - The first P15b compose missed P1 (2 LEG FLAGs from stale from_um). It is kept and was fixed by re-pointing from_um / to_um to the generated pins.
+  - Pins: v3e pins come from the generator's own pin step on P14 (16,199 pins, identical to c5_v3e_p9r2's plan_pins.json). No estimated pins remain. The same step validated the 8 estimated / sibling P14 types: P14 seats are <= 316 um from the generated pins.
+  - New defect class found: stale to_um on v3e rows. o_vport_W_N_vo_d3's to_um was 1,634 um vs out pins near 559, fixed in P15b. Three other v3e rows (o_vport_E_N_vo_d1_p, o_vport_W_N_vo_d1_p, o_vport_W_N_vo_p) still have last-station-to-out-pin hops of 401-696 um. The source-hop check does not look at the LAST hop, so this class is unmeasured die-wide. I propose an ADV-STN-SRC-HOP last-hop extension as a follow-up PR.
+  - Launch of v2ne and v3e (OPEN units) from P15b + bind_P15b:
+  - epyc13 has its DISK-LATENCY hold, epyc14 is full, epyc8's disk is 145 GB < 150. So no host passes your rules right now. I launch on epyc13 the moment its hold clears, unless you name a host.
+  - The launch carries the cland PG halo through the existing PG-EDGE-HALO-1 overlay (kit_wave --overlay from kv_cland_pghalo_overlay.py) until #295 merges.
+  - #295 status: delta review not blocking. The last S1 item (the core_pg_connect:false receipt in the real write_phys path) and two test gaps are with the author.
