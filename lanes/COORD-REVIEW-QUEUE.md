@@ -83295,3 +83295,4 @@ There are 144 rows, not 14. Of these, 13 name a currently UNSIGNED QC unit (TYPE
   - a tool receipt on the same db passes;
   - mutate each check and watch it go red.
 - **Not in scope:** re-measuring old exported records. Those carry `precedent:` and stay as counted.
+- 2026-12-18 21:22 UTC: arm B record exported before the intel2 sweep: /archive/opentallas-localhost-backup/lane-evidence-1218/S81-DSDV-PREFLOOR/intel2__c1x_t6.m11d02/ (52 files, 12,918,695 B, SHA256SUMS sha256 31c3e38a1414f7ede417afa7ca8be929cacabbe56ae775e826fe8ca861e5454f, verified on AGIdock).  Told FLEET-FIX: intel2 c1x_t6.m11d02 may go; the other five dirs on its INTEL2-SWEEP-NOTICE list are not my arms.
