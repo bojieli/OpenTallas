@@ -80609,3 +80609,4 @@ PR-REVIEW-284-R2-1218: #284 head 37872343c2c490f6caceb02ca1065c42286e2795 (verif
   2. the bind stage exactly as ot_build_hub writes it (same env, remap-base, emit-j) PLUS `--r8-pin-pre <tree>/.../zz_r8_s29q101O_g0.json --r8-pin-extra 0`, through ot-run --priority plan --plan-job bind (96 GB, 48 threads).
 - The _1205 fork (tree_rx1_full) is superseded; it stays on disk, nothing deleted.
 - The kit then goes through `kit_wave.py private-spec --tree <fork> --plan <overlay> --bind-out <that bind OUT>` + run-item. The receipt names: the overlay plan (2 keys), the sidecar (1 key), the R8 pin inputs, the live-tree fork, and "must not publish before the plan PR (plan keys + sidecar key) merges".
+- OPS-LANE 09:37 PST trend: intel3 scratch2 243676 MB.
