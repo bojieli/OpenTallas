@@ -83670,3 +83670,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-17 18:06 PST WAIT-STATE [KIT-WAVE -> COORD] WAIT-STRUCTURE s81/phy__t1: missing the receipt named in the hold text; reviewer lane COORD (fallback INT-R3); reason: WAIT-STRUCTURE: route hold follower-routed-33aebeb712-1206: ROUTE-RELEASE 12-06 19:15: S81-SERDES-SEQHOST followers already queued the stage-1 route of these exact wave kits (phy__t1 attempt 3, serdes__t2 attempt 3); the wave must not route
 - 2026-12-17 18:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-17 18:07 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc8: rt/current 244dd0f0c39d != hub 436f8c48328e
+- OPS-LANE 18:07 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
