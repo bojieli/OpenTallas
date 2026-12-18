@@ -7808,3 +7808,6 @@ t	kit	die	type	stage	trigger	value	render	owner
 1797624904	/srv/opentallas-scratch2/claude/KV-PV-STRAP/t96/kv3_pv_v8	?	kv3_pv_v8	drc_t96	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	KV-PV-STRAP
 1797624904	/srv/opentallas-scratch2/claude/KV-PV-STRAP/t96/kv3_pv	?	kv3_pv	drc_t96	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	KV-PV-STRAP
 1797624904	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v6_p11/gen__s2r1/kv3_pv_v6	?	kv3_pv_v6	5_2_route	SILENT	log silent 1.0 h (> 1 h)	epyc7:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v6_p11/gen__s2r1/kv3_pv_v6/smell_review/5_2_route-1218-1215PST (rendering)	KV-PV-REBUILD
+1797625805	/srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/kv3_hg_v1p3__r838481cd7	?	kv3_hg_v1p3	run	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	SIGNED-DRC-SWEEP2
+1797625805	/srv/opentallas-scratch2/claude/KV-PV-STRAP/drcmeas13/kv3_pv_v4e	?	kv3_pv_v4e	drc_after	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	KV-PV-STRAP
+1797625805	/srv/opentallas-scratch2/claude/KV-PV-STRAP/drcmeas14/kv3_pv_v2e	?	kv3_pv_v2e	drc_before	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	KV-PV-STRAP
