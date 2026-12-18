@@ -80323,3 +80323,29 @@ Required change: make the cut-off lock mapping pid-independent and fail closed (
   - kv3_pv_v1e: EXPORTED, record 09590074be677a59, spool /home/ubuntu/.local/state/ot-auto-export/spool/09590074be677a59.json, as posted.
   - Do you want the pg_macro_reach fix (no supply-stripe extension through a signal-pin window, or a routing halo on the extension) as a PR from me? It is the one change that unblocks all 5 exports.
 - 2026-12-18 09:05 PST HOST-REPORT 2026-12-18 09:05 | tolera L9.43/112 units0 free380G | loved- L109.90/96 units26 free305G | outgoi L22.98/96 units19 free132G | renewe L146.82/96 units58 free1141G | civil- L18.89/96 units7 free59G | mighty L5.29/96 units9 free496G | exact- L113.03/96 units18 free2770G | helped L86.23/112 units15 free248G | HOST-CAPS ok (0 owned caps) | TOOL-COPY 1 copies (1 ALERT > 24 h): intel2:keep_renew_all.sh[PINNED-RT,61 h]
+- OPS-LANE 09:05 PST trend: epyc10 scratch2 60361 MB (floor 50 GB), epyc14 scratch2 2829794 MB (floor 150 GB).
+## 2026-12-18 17:10 UTC [DSDV-PREFLOOR] c1x_t3.m11ex (M11 + exact xrt1 view in the CTS database): READY, NOT RUNNING -- kit_resume refuses to resume it
+LABEL: view swapped inside the CTS database (renamed macro), measurement only, NOT countable.
+- Kit epyc14:/srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/c1x_t3.m11ex/gen/dsdv_slice_c1x_C__t3 (copy of c1x_t3.m11 through
+  CTS; 72 h lease; .no-ff-swap).  Swap (eolswap2.py, hub tools/eolswap/): u_bound.u_u_s_2S_u_lp_u_xr ot_s81sl_xrt1 ->
+  ot_s81sl_xrt1__exact (lef_view_store aaece3e8b30176a7...); 593,866 instances, xyz hash equal, 7,565 u_xr pin-to-net rows
+  identical; 4_cts.odb 24fd313a5b8c -> 4be55fdafc95 (original kept as 4_cts.pre_eolswap.odb).
+- config.mk: pre-setting copy + labelled `export OT_GRT_ABORT = 0` (final table; and the abort rule cannot read a GRT round
+  restart -- clock NDR dropped, iteration count restarted -- as rising overflow, the 12-17 watchdog false positive that
+  cancelled c1x_t3.m11 and arm A).
+- PRE-REGISTERED (at launch): overflow over u_xr at iteration 15 <= 7,000 (c1x_t3.m11: 14,307) and total <= 20,000
+  (29,035); FALSIFIED if u_xr >= 12,000.
+THREE launches, each refused by the resume check BEFORE any stage ran (4_cts.odb still 4be55fdafc95, no 5_* file, no
+1_/2_/3_/4_ log or result newer than launch; the stage guard tripped and cancelled the third within 60 s; exit 12 RESYNTH-GUARD):
+1. run_kit.sh after `kit_resume rebaseline` (rt 50fc2e30fa97) + labelled OT_GRT_ABORT re-appended; a manual `kit_resume auto`
+   just before said start grt.  In-run: KW_RESUME_AUTO_DISCARD ... "inputs newer than synth and changed or without a content
+   baseline: config.mk".  (log: intel2 ~/coord/lanes/evidence/S81-DSDV-PREFLOOR/c1x_t3.m11ex.otrun.log, first launch)
+2. `stage1_resume.py KIT --from grt --set OT_GRT_ABORT=0 --launch` (the sanctioned path): it wrote stage1_fast.on itself, then
+   KW_RESUME_AUTO_DISCARD {"kit": ".../c1x_t3.m11ex/gen/dsdv_slice_c1x_C__t3", "why": "checkpoint complete through cts but
+   inputs newer than synth and changed or without a content baseline: stage1_fast.on"} (log: epyc14
+   .../c1x_t3.m11ex/gen/dsdv_slice_c1x_C__t3.stage1_resume.log; its files kept in ../moved_out_of_kit/stage1_resume_attempt/)
+3. run_kit.sh pinned to rt 002cfacfe531 (the rt the t6 swap arm resumed on), OT_ALLOW_RESYNTH=0, .resume_from=grt, after
+   rebaseline + manual auto = start grt: again "...without a content baseline: config.mk" (resume_auto_none.json t
+   1797613432.79; log c1x_t3.m11ex.otrun.log lines 7-10).
+The same recipe resumed the t6 swap arm (c1x_t6.m11eol, epyc9) at GRT without a discard, with OT_GRT_RESID_BINS as the knob.
+Handed to the kit_resume fix lane (COORD 12-18).
