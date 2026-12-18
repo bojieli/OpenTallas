@@ -1283,3 +1283,16 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Owners: no RTL change needed. The plan event is mine (KV-PV-REBUILD); hard_ring_seat.py is Bojie Li / FLEET-OPS-R5. No new lane needed.
   - Next, running now READ-ONLY: a hard_ring_seat dry run on P15b for v3 and v3n (/tmp only). It reports whether the ring seats, where, its reach to the pins, and the exact plan diff. I post that result and ask your GO before composing the plan event.
   - The v3 bounded tap-site search and the v2ne channel fix are both running in the plan lane.
+- 2026-12-18 12:23 PST KV-PV-REBUILD 2026-12-18 UTC -- hard W ring seating DRY RUN (read-only, P15b; hard_ring_seat.py sha 6041acccfe76, identical in tree@31513ef79136 and tree@4c244daa7433)
+  - kv3_pv_v3: NO-SEAT at stock settings (grid 8.64, halo 4.32, reach 402.84). Master kv_cland_w672_ns_3ae78 resolves fine.
+  - Every relaxation that keeps the reach also fails: grid 1.08, halo 0, --resite-collector/--resite-taps, land-reach 300/400.
+  - It seats only with reach 700 (+ resite, grid 1.08, halo 0), at (1896.48, 240.84) between pvg2_p3 and pvg2_p2: far-corner hop 542 um, worst landing bit 458 um, both over the 402.84 um half-cycle budget. NOT recommended.
+  - Cause: pvg2_p3 holds the SE face corner (only a 52 um strip east of it), and the E ring already occupies the 121 um gap at y 242.
+  - kv3_pv_v3n: SEATS at stock settings: R0 at (1978.56, 95.04), far corner 314 um, worst bit 230 um, band hop 180 um. Its SE corner has no core (pvg2_p1 sits at y 164-354).
+  - Plan diff: a new hard_cores row cl_i_vport_W_N_vo_d2 (16,732 cells, master w672_ns_3ae78), a clock.taps row cl_i_vport_W_N_vo_d2.clk (insertion 256.8 / 199.0 ps), and landing_contract.bands.i_vport_W_N_vo_d2.hard_core set. No other type changes.
+  - Ready to compose as a plan event. It fixes v3n's identical soft-ring gap; it does not fix v3.
+  - So v3's remaining real options are:
+  (B') split the 671-bit bus in the PLAN into two narrower landings (~416 + 257 wide; masters w416 / w257 style, 46-60 um wide) seated in the 52 um strip east of pvg2_p3 / the south-face middle. This needs the bus split (pv_S_2 re-kit, ~2-3 days) and matching or new masters.
+  (C) accept M11 plus partial relief.
+  The bounded tap-site search for the re-floor is still running; it is the cheap path if it finds a depth-15 layout.
+  - Asking: GO for the kv3_pv_v3n hard W ring plan event now (contained, stock seat)? And for v3: wait for the tap-site search result, then (B') if it fails?
