@@ -434,20 +434,77 @@ TRIM_SPACING_FILE = "KV-TRIM-SPACING.tsv"
 TRIM_SPACING_COLUMNS = ("die", "unit", "odb_sha256", "markers_before", "markers_after", "new_m5_spacing", "measured_by")
 
 
-def trim_spacing_read(lanes):
+TRIM_AT = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", re.ASCII)       # UTC with seconds: plain string order is time order
+
+
+def _trim_at_ok(at, limit, calendar):
+    """measured_at: exactly YYYY-MM-DDTHH:MM:SSZ, a real calendar time, not later than `limit` (epoch seconds)"""
+    import time as _time
+    if not TRIM_AT.fullmatch(at) or at[17:19] == "61":              # strptime accepts :61; a leap second is :60 at most
+        return False
+    try:
+        t = calendar.timegm(_time.strptime(at, "%Y-%m-%dT%H:%M:%SZ"))
+    except (ValueError, OverflowError):
+        return False
+    return t <= limit
+
+
+def trim_spacing_read(lanes, now=None):
     """COUNT-AUDIT (KV-PV-STRAP, COORD 12-18): {odb sha256: mark text} from lanes/evidence/KV-TRIM-SPACING.tsv (die, unit, odb_sha256, markers_before, markers_after,
-    new_m5_spacing, measured_by).  The trimmed KV records keep the router DRC of 5_2_route.json, which the trim does not change; a fresh drt::check_drc shows
-    new M5 Metal Spacing markers at the moved strap starts.  A row is well formed with a 64-hex lower-case sha, ASCII-digit integers in markers_before,
-    markers_after and new_m5_spacing (no sign, space, underscore, decimal point or non-ASCII digit: those would raise ValueError in int() and abort the
-    publish) and a non-blank measured_by; anything else is malformed: logged (count and first 3), never a mark.  new_m5_spacing > 0 marks; 0 is a valid
-    re-measure of the SAME database and clears an earlier mark of that sha (the latest row of a sha wins; file order is time order).  Binding is by the counted
-    sha ALONE (unit and die are labels, not keys): the halo rebuild is a new database and clears the mark.  An absent file = nothing measured."""
-    out, bad = {}, []
+    new_m5_spacing, measured_by[, measured_at]).  The trimmed KV records keep the router DRC of 5_2_route.json, which the trim does not change; a fresh
+    drt::check_drc shows new M5 Metal Spacing markers at the moved strap starts.
+
+    CONTRACT: the file is APPEND-ONLY.  A re-measure of the same database is a NEW row at the end; rows are never edited or removed.  The LATEST row of a sha
+    wins: by file order, or, when BOTH the stored row and the new row carry the optional measured_at column (UTC, exactly YYYY-MM-DDTHH:MM:SSZ, e.g. 2026-12-18T09:05:00Z), by the later
+    measured_at (an earlier time that appears later in the file does not override a later measurement; EQUAL times: the later file row).  measured_at must be a
+    real calendar time (parsed, not just pattern-matched: 2026-13-45T99:99:99Z is refused), upper-case Z only, and no later than now + 5 minutes (a future-dated
+    row, a zero row above all, would otherwise outrank every later real measurement forever): such rows are malformed.  MIXED rows of one sha: once a
+    sha has a row WITH measured_at, a later row of that sha WITHOUT one is malformed (it cannot be ordered against the stamped row; refused, logged); a stamped
+    row after unstamped ones is accepted and from then on the sha is ordered by time.
+    WRITER RULES: measured_at is OPTIONAL; the single writer (KV-PV-STRAP, appending on the hub) should keep FILE ORDER only and leave the column out.  If it is
+    written, the writing host must be NTP-synced.  RETROACTIVITY: a row stamped more than 5 minutes ahead of the PUBLISH clock (a fast host)
+    is refused as malformed until the clock passes it; from then on it is valid and outranks every row of that sha with an
+    earlier time, including rows appended after it: the same file gives a different answer on a later publish.  Seconds :60 are allowed (leap second), :61 is not.
+    A row is well formed with a 64-hex lower-case sha, ASCII-digit integers in markers_before, markers_after and new_m5_spacing (no sign, space, underscore,
+    decimal point or non-ASCII digit: those would raise ValueError in int() and abort the publish), a non-blank measured_by and, if present, a UTC
+    measured_at; anything else is malformed: logged (count and first 3), never a mark.  new_m5_spacing > 0 marks.  new_m5_spacing == 0 is a valid
+    re-measure of the SAME database and clears an earlier mark of that sha, but only when markers_after <= markers_before (a row whose database GAINED
+    markers while reporting 0 new M5 spacing markers is contradictory: malformed, the earlier mark stays).  Binding is by the counted sha ALONE (unit and
+    die are labels, not keys): the halo rebuild is a new database and clears the mark.  An absent file = nothing measured."""
+    import calendar
+    import time as _time
+    limit = (_time.time() if now is None else now) + 300
+    rows, bad = {}, []
     name = TRIM_SPACING_FILE
     try:
         text = (Path(lanes) / "evidence" / name).read_text(errors="replace")
     except OSError:
-        return out
+        return {}
+    for n, ln in enumerate(text.split("\n"), 1):
+        if not ln.strip() or ln.startswith(("#", "die\t")):
+            continue
+        raw = ln.split("\t")
+        c = [x.strip() for x in raw]
+        ints = raw[3:6] if len(raw) >= 7 else []                  # the integers are NOT stripped: ' 5' is malformed
+        at = c[7] if len(c) >= 8 else ""
+        if not (len(c) >= 7 and re.fullmatch(r"[0-9a-f]{64}", c[2]) and c[6] and all(re.fullmatch(r"[0-9]+", x, re.ASCII) for x in ints)
+                and (not at or _trim_at_ok(at, limit, calendar))):        # ASCII digits only: '\u00b2' passes isdigit() and fails int()
+            bad.append("%s:%d" % (name, n))
+            continue
+        before, after, new = (int(x) for x in ints)
+        if new == 0 and after > before:
+            bad.append("%s:%d" % (name, n))
+            continue
+        prev = rows.get(c[2])
+        if prev and prev[0] and not at:
+            bad.append("%s:%d" % (name, n))                          # mixed: an unstamped row cannot be ordered against the stamped one
+            continue
+        if prev and at and prev[0] and at < prev[0]:
+            continue                                              # an older measurement appended later does not override a newer one
+        rows[c[2]] = (at, new, "post-route strap trim: %d new M5 Metal Spacing marker(s) in a fresh check_drc (markers %d -> %d; measured by %s)" % (new, before, after, c[6]))
+    if bad:
+        print("tally_marks: %s: %d malformed row(s) skipped (first 3: %s)" % (name, len(bad), ", ".join(bad[:3])), file=sys.stderr)
+    return {sha: v[2] for sha, v in rows.items() if v[1] > 0}
     for n, ln in enumerate(text.split("\n"), 1):
         if not ln.strip() or ln.startswith(("#", "die\t")):
             continue
