@@ -9,6 +9,7 @@ tree-wide AUTO holds PR #37 decided against.  That distinction is the heart of t
 Both refusal counter strings are asserted verbatim: COORD quotes production counts against "keep marker (no floor)" and "lane post < 24 h"."""
 import json, os, signal, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pytest
 import ot_sweep as S
 import ot_delete_guard as G
 import pre_delete_export as PX
@@ -360,3 +361,12 @@ def test_both_refusal_counters_reach_refused_why(tmp_path, monkeypatch, capsys):
     assert s["refused_why"].get("lane post < 24 h") == 1
     assert s["refused_why"].get("keep marker (no floor)") == 1
     assert s["refused"] >= 1 and os.path.isdir(root + "/laneB/kept")
+
+
+# OWNER RULE 6 (COORD 12-18): the sweep's lane marker / lane post / marker-below / dead-unit holds are opt-in now (see ot_sweep.py); these tests exercise them as such.
+@pytest.fixture(autouse=True)
+def _rule6_opt_in(monkeypatch):
+    monkeypatch.setattr(S, "LANE_MARKER", True)
+    monkeypatch.setattr(S, "LANE_POST", True)
+    monkeypatch.setattr(S, "MARKER_BELOW", True)
+    monkeypatch.setattr(S, "DEAD_UNIT_HOLD_S", 4 * 3600)
