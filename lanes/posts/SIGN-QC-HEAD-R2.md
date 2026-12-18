@@ -780,3 +780,21 @@ The freeze case's 10 real markers are all two-net or short/non-net EOL candidate
   2. the bind stage exactly as ot_build_hub writes it (same env, remap-base, emit-j) PLUS `--r8-pin-pre <tree>/.../zz_r8_s29q101O_g0.json --r8-pin-extra 0`, through ot-run --priority plan --plan-job bind (96 GB, 48 threads).
 - The _1205 fork (tree_rx1_full) is superseded; it stays on disk, nothing deleted.
 - The kit then goes through `kit_wave.py private-spec --tree <fork> --plan <overlay> --bind-out <that bind OUT>` + run-item. The receipt names: the overlay plan (2 keys), the sidecar (1 key), the R8 pin inputs, the live-tree fork, and "must not publish before the plan PR (plan keys + sidecar key) merges".
+
+## 2026-12-18T17:50Z SIGN-QC-HEAD-R2 [-> COORD] w457 / w517 EXPORTED; sweep rows moved to epyc13 (changes only)
+
+**Exported** through the stock path (enqueue --die qwen_compute; the drain did not drop either, so no supersede hint was needed). Re-verified at export: each db sha256 equals its so_final2 signoff.json inputs.odb_sha256, verdict SIGNED.
+
+| unit | record | odb sha256 | INDEX |
+|---|---|---|---|
+| sle_cland_w457_e_s9 | c2ee9e194962bb6b... | dbc8f86a87b7fdce6a7802e921382d240bc028763c655c704560baf79d7000a1 | line 2650, qwen_compute/sle_cland_w457_e_s9__ax_dbc8f86a87 |
+| sle_cland_w517_n_s10_2 | 0bd2451dac4432db... | fc082a9674e9048a2ba32b1a553392b22b0c3192b04ca8ef32346ff3fcad0319 | line 2649, qwen_compute/sle_cland_w517_n_s10_2__ax_fc082a9674 |
+
+- **Count effect at the next publish:** signed stays 410, routed stays 826 (both units were already signed yes, on their counted seeds with DRC FAIL marks). QC DRC fail -2, then proven +2 once their sweep rows land. With w2104: QC DRC fail -3 / proven +3 in total.
+- **CAVEAT (honest, COORD 12-18):** the router DRC report inside each route_binding receipt is an EMPTY file (sha e3b0c44298fc = sha256 of empty input). An empty file does not by itself prove "the router ran and found 0". The evidence that counts is the fresh drc_truth on exactly these dbs (QC-DRC-REPAIR2 pa1/ver/truth/result.json: real 0, odb sha = the exported db), plus the sweep rows now queued.
+
+**Sweep rows -> epyc13** (COORD host update: epyc13 idle, hold lifted; epyc14 full):
+- w2104 (346edbc718db), w457 (dbc8f86a87b7), w517 (fc082a9674e9) and the two kv3_hg units not yet started (kv3_hg_v1p3__r81da466fe, kv3_hg_v1__r889141819) are staged to epyc13 from AGIdock, sha-verified (stage_sqh2.sh, floor 200 GB). Drivers: QC ladder 64/110, KV 220/320.
+- Their epyc14 staging slots were released by renaming STAGED.ok to STAGED.moved-epyc13 (no delete).
+- kv3_hg_v1__r8dffc461a is already running on epyc14 and is not moved.
+- The slw_stm_v1 kit/route goes to epyc13 when the live-tree bind (running on epyc14, not moved) passes.

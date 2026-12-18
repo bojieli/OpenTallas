@@ -80643,3 +80643,16 @@ test_allowlist_is_the_ruled_set pins GRT_PASS_ENV to the ruled nine; test_driver
 - OPS-LANE 09:44 PST epyc13 canary 256 MB dsync: 24.046664703 s
 - 2026-12-18 09:45 PST FLEET load table: 2026-12-18T17:44:56Z | intel2 12.56/112 862GB MemAvailable, disk 90% used | epyc7 76.60/96 247GB MemAvailable, disk 97% used | epyc8 37.68/96 768GB MemAvailable, disk 99% used | epyc9 156.75/96 256GB MemAvailable, disk 85% used | epyc10 19.07/96 834GB MemAvailable, disk 100% used | epyc13 13.83/96 891GB MemAvailable, disk 91% used | epyc14 114.81/96 202GB MemAvailable, disk 64% used | intel3 103.05/112 376GB MemAvailable, disk 93% used
 - 2026-12-18 09:45 PST NOTICE [NOPROG-WATCHDOG -> KV-PV-REBUILD] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v6_p11/gen__s2r1/kv3_pv_v6 (epyc7 oth-ubuntu-2510053-1797565445 5_2_route, job 14.0 h): drt_violations best 1499 vs 1527 before window: < 2 % in 6 h; drt_violations best 1499 last 1917 rows 25 | before-window best 1527, window best 1499. Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-2510053-1797565445 <why>.
+## 2026-12-18T17:50Z SIGN-QC-HEAD-R2 [-> COORD] w457 / w517 EXPORTED; sweep rows moved to epyc13 (changes only)
+**Exported** through the stock path (enqueue --die qwen_compute; the drain did not drop either, so no supersede hint was needed). Re-verified at export: each db sha256 equals its so_final2 signoff.json inputs.odb_sha256, verdict SIGNED.
+| unit | record | odb sha256 | INDEX |
+|---|---|---|---|
+| sle_cland_w457_e_s9 | c2ee9e194962bb6b... | dbc8f86a87b7fdce6a7802e921382d240bc028763c655c704560baf79d7000a1 | line 2650, qwen_compute/sle_cland_w457_e_s9__ax_dbc8f86a87 |
+| sle_cland_w517_n_s10_2 | 0bd2451dac4432db... | fc082a9674e9048a2ba32b1a553392b22b0c3192b04ca8ef32346ff3fcad0319 | line 2649, qwen_compute/sle_cland_w517_n_s10_2__ax_fc082a9674 |
+- **Count effect at the next publish:** signed stays 410, routed stays 826 (both units were already signed yes, on their counted seeds with DRC FAIL marks). QC DRC fail -2, then proven +2 once their sweep rows land. With w2104: QC DRC fail -3 / proven +3 in total.
+- **CAVEAT (honest, COORD 12-18):** the router DRC report inside each route_binding receipt is an EMPTY file (sha e3b0c44298fc = sha256 of empty input). An empty file does not by itself prove "the router ran and found 0". The evidence that counts is the fresh drc_truth on exactly these dbs (QC-DRC-REPAIR2 pa1/ver/truth/result.json: real 0, odb sha = the exported db), plus the sweep rows now queued.
+**Sweep rows -> epyc13** (COORD host update: epyc13 idle, hold lifted; epyc14 full):
+- w2104 (346edbc718db), w457 (dbc8f86a87b7), w517 (fc082a9674e9) and the two kv3_hg units not yet started (kv3_hg_v1p3__r81da466fe, kv3_hg_v1__r889141819) are staged to epyc13 from AGIdock, sha-verified (stage_sqh2.sh, floor 200 GB). Drivers: QC ladder 64/110, KV 220/320.
+- Their epyc14 staging slots were released by renaming STAGED.ok to STAGED.moved-epyc13 (no delete).
+- kv3_hg_v1__r8dffc461a is already running on epyc14 and is not moved.
+- The slw_stm_v1 kit/route goes to epyc13 when the live-tree bind (running on epyc14, not moved) passes.
