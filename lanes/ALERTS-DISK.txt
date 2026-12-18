@@ -1,0 +1,10 @@
+# ALERTS-DISK (hub cron */5, DISK-EPYC10). Updated 2026-12-18T14:09:23Z. WARN < 100 GB, ALARM < 30 GB free on /srv/opentallas-scratch2 (hub: also /).
+OK epyc7 scratch2 451 GB
+OK epyc8 scratch2 151 GB
+OK epyc9 scratch2 1038 GB
+OK epyc10 scratch2 111 GB
+OK epyc13 scratch2 639 GB
+WARN epyc14 scratch2 99 GB
+OK intel3 scratch2 109 GB
+OK hub /srv/opentallas-scratch2 438 GB
+OK hub / 117 GB
