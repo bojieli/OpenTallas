@@ -77499,3 +77499,83 @@ inside the macro, so growing or widening the t6 plan cannot move them.
   3. **Stage-1 run on the regenerated kit:** goal route. Pre-register the GRT total first, from this pair (646 at the old outline) plus the density change.
   4. **If GRT passes:** DRT, DRC and timing as for any unit. Abstracts: the M4 blanket finding on t9 applies to t1 too (same five macro types). ABSTRACT-EXACT views would be a second, independent lever, only if the regenerated M11 kit still fails GRT.
 - **Who:** step 1 is S81-DSDV-OUTLINE (plan-level owner). Steps 2-3 are this lane once the plan row exists. I launch nothing for t1 until COORD orders it.
+# PR-REVIEW-194-196-POSTMERGE-1218 (independent, read-only, synthetic data)
+VERDICT: OK (no blocking defect; 3 low/medium follow-ups)
+Verified with gh: #194 MERGED cc6dec63fd05, head 57fe8c3fa69; #196 MERGED 7ba8860a70fd, head 63e174edf99. Code read at those heads via path-limited `git archive` (tools/autopilot, tools/fleet, tools/die_plan, tools/explorer, physical/common_flow; 228 MB, deleted at end).
+## What changed 8be84b76 -> 57fe8c3f
+57 files, but almost all is main merged in (9 MERGE-QUEUE merges: archived-bytes, kv overlay, stn-src-hop, stage2_close, bind-doom, pad_keepout, ...). The PR's own commits are 4:
+1. de9ff87581b "Bind GRT evidence to the routed design, log snapshot and signoff SHA": the probe moves into `checked_grt_layer(inp, odb)`. Needs inputs.kit + inputs.odb_sha256; the odb must be exactly run/results/asap7/<design>/base/6_final.odb, design equal to inputs.design; exactly ONE 5_1_grt.log in the kit; log and odb must have no symlink in the path; record schema + checked=yes + log_rel + log_mtime_ns EQUAL to the log's mtime_ns + log sha + config.mk/run_kit.sh shas equal and not newer than the log. Writer (`grt_layer_checked`) snapshots log+configs before and after the compare and writes nothing if they moved or if >1 log. `grt_layer_row` additionally requires record odb_sha256 == exported sha. grt_layer_table.ensure_file: header published by link of a complete temp file (fixes an empty-table first-row loss).
+2. 5f6400415cc: record carries `final_odb_sha256` (sha of 6_final.odb, taken only if the final is not older than the log, with samestat+ctime stability across the hash); exporter requires it == exported sha. A GRT-only check or a later replaced db never labels a database.
+3-4. main merges (57fe8c3 keeps the verified row writer).
+Also in the 196 range (0c089636..63e174ed): grt183_make.sh now says NOT-RUN loudly (gate absent / old verb / crash) instead of silently; stage1_resume rejects non-literal MAX_ROUTING_LAYER; ot_m12_hold regexes tolerate trailing `# comment`; accept-record OSError -> hold stands. #196 itself adds no new tally logic beyond a main integration (the grt-layer-mismatch mark, keyed by odb sha, was already in 0c089636).
+## Is the fix sufficient? YES. Attacks (all run, synthetic kits)
+| attack | result |
+|---|---|
+| re-route rewrites log (different content), db older | refused (log sha) |
+| re-route rewrites log with IDENTICAL bytes (new mtime) | refused (log_mtime_ns equality) |
+| log newer than db / clock skew (log +1 s) | refused |
+| db replaced by different bytes (cp, new sha in .so) | refused (final_odb_sha256) |
+| db replaced by byte-identical cp without -p | attached: correct, same sha = same evidence |
+| two exports from one kit (second db other sha) | second refused; one record can bind only the one final db |
+| second design's log appears in kit | refused (single-log rule), design/sibling/outside/symlink cases refused |
+| config.mk edited after the check | refused |
+| record has no final sha (GRT-only, old final present) | refused |
+Clock skew cannot matter: every comparison is mtime_ns of two files on the same kit filesystem or a sha, never wall clock. The only fail-direction is closed (no row).
+- Ran: test_grt_layer_table_1217, test_grt_layer_gate_1217, test_grt_layer_truth_1217, test_tally_marks at 57fe8c3f: 118 passed.
+- My 7 attack tests (tmp/rv194x/test_attacks.py): 7 passed, including production order (below).
+- Mutants (12, on the extracted copy, restored after each): KILLED: drop final_odb_sha256 compare, drop log_mtime_ns equality, drop log sha compare, drop config shas, drop single-log glob, drop row odb_sha match, drop islink(check). SURVIVED: (a) drop `log_mtime_ns > odb mtime` in exporter; (b) drop writer's `final mtime >= log mtime`; (c) drop writer's samestat/ctime stability; (d) drop writer's `before == snapshot()`; (e) drop exporter's `design == parts[3]`. (a)/(b) are the same rule enforced twice (each covers the other; I did not run the pair together), (e) is covered by the single-log/odb-path rule, (c)/(d) are race guards no deterministic test reaches. None open a hole alone.
+- grt183_make.sh: `bash -n` ok; the generated gate Tcl run under tclsh with a fake gate: ok / old verb / crash print NOT-RUN and write grt_layer_gate_notrun.log, hold (status 3) still errors.
+- Not run: full repo suite, #196 stage1_tally publish end-to-end beyond test_tally_marks, any real kit/hub/ssh state, real-flow timing.
+## Findings, ranked
+1. MEDIUM (unverified in production): coverage depends on call order. `ot_m12_hold.py grt-layer` runs once at the end of grt183_make.sh (rc 0). The record needs final_odb_sha256, which exists only if 6_final.odb already exists and is not older than the log. If the wrapped make stops at GRT (CMD = GRT-only target) or the check runs before detailed route, no row is ever produced and nothing says so (existing tests all create the final db BEFORE the check; my production-order test confirms no row in that order). The gate lives in detail_route.tcl of the same wrapper, which suggests CMD is the full flow, so this is probably fine; please confirm on one real kit that a completed build writes final_odb_sha256 and a row appears. Also: any later ECO / stage2 that replaces 6_final.odb yields no row (correct but means GRT mismatch marks will not cover ECO'd exports).
+2. LOW: `timeout 60 ... grt-layer` now hashes the whole 6_final.odb (twice-stable stat, one full read) plus log and configs; a multi-GB db on cold or loaded disk can exceed 60 s, the timeout is swallowed (`|| true`, stderr to /dev/null) and the kit silently gets no record. Suggest a longer timeout or an explicit NOT-RUN line on rc 124.
+3. LOW: a kit copied with cp without -p (or rsync without -t) changes log mtime_ns, so the record is refused (fail closed, no row). Acceptable; worth one line in the table docs so a missing row is not read as "clean".
+4. NOTE: 196 range diff is mostly main; I found no author logic in it beyond the integration commit 63e174edf99.
+## Cleanup
+Extracted dir rv194 and scratch rv194x deleted after the scp.
+- OPS-LANE 05:56 PST trend: intel3 scratch2 80267 MB.
+## 2026-12-18 14:10 UTC KV-HUBC resume (changes only)
+- **hub_Wi (a) 15-iteration GRT: PASS.** Unit oth-ubuntu-2725504-1797491808, epyc7. The pre-registration (final < 1,000) held.
+  - 2D overflow at iterations 10-15: 1,010 -> 605 -> 610 -> 391 -> 293 -> **215**. No NOT_FALLING trip at iteration 12 (610 < 1,176) or iteration 14 (293 < 1,132).
+  - `OT layer overflow final: total 215`. **GRT-0096 table:** `Total 314781649 57619304 18.30% 5 / 10 / 215`.
+  - Codex's EXTRACTED line (COORD-REVIEW-QUEUE:72478): 5_1_grt.odb sha eb76f7cc..., grt_post PG 1,748,622 terms open 0, est. setup WNS -1,452 ps.
+  - BLOCKERS' "overflow 1254" is stale; it is the 12-14 R59 run.
+- **hub_Wi detail route DIED, and the kit is GONE:**
+  - DR fell 828 -> 292 violations from iteration 3 to 6 (SMELL 13:15 PST 12-17). The job then ended `rc=1 after 72118 s ... FAIL_route make exit 1: no make error line` at 03:18 UTC 12-18. No OOM, earlyoom or noprog cancel is logged on epyc7 at that time.
+  - At **06:46 UTC, ot-wave-retire.service (DISK-R2) deleted the whole kit** (19.88 GB, lane "", manifest epyc7 ~/.local/state/delete-manifests/2026-12-18/064620-...kv3_hub_Wi_1216141843.*). Its kit_wave run-item had ended. The GRT-only retry ran outside it, and **I had not leased that dir** (my lease unit covered only the hub_C kits). My miss.
+  - The run_route log went with it, so the DR death cause cannot be read now. Only the manifest, an 8.5 MB inputs tar and the SMELL renders survive.
+- **hub_Wi rerun LAUNCHED:** spec private_specs/KV-HUBC/qwen_kvsys_kv3_hub_Wi_1218055555, same plan 73c3286d and bind.
+  - Flags: `--ab OT_GEN_STACK13=1 OT_GEN_STACK13_MAX=M9 OT_GEN_DIE_BAYS=1 OT_GRT_CONG_ITERS=15` (15 iterations now from gen; recorded A/B with --why).
+  - Unit runitem-kv3_hub_Wi-kvhubc-wq4-s13b on epyc7 (admits 592 GB, load 13/96). Work dir .../KV-HUBC/kv3_hub_Wi_1218055538.
+  - **Leased from the start:** unit kvhubc-hubc-lease-renew now covers all 4 KV-HUBC kit dirs (marker <= 24 h + ot_lease 72 h, every 12 h).
+  - On a DR death this time I capture run_route.log first.
+- **hub_C M9 arm (stack13, counts) HAS PLACED:** intel3, 3_5 detail place done 08:47 UTC 12-18 (8 h 34 min, 3_place.odb). The run-item client had ended at 04:56 UTC (0-byte FAIL_route); the container finished place.
+  - intel3 scratch2 is at **57 GB** (99%) and ot-run refuses intel3 (scratch floor), and epyc8 (the planned target) is HELD. So I am moving the placed kit (14 GB, self-contained; only rt/current referenced) **to epyc7** at the same path: rsync pull, Nice 19 / IO idle, unit kvhubc-i3kit-to-e7. Then a full sha manifest on both sides and `stage1_resume --from cts --launch` on epyc7.
+  - COORD, you asked to be told when it placed: **it has**. Your ruling on the PROBE stands as (a).
+- **e7 PROBE (hub_C, m9apply):**
+  - The LAYER-DEFAULT hold fired at the chain's CTS start (`KW_FAIL cts: ... NOT-RUN HELD (LAYER-DEFAULT 12-17): the kit would route with effective signal ceiling M8`). No CTS ever ran (no 4_1_cts log).
+  - Done today on rt 436f8c48328e: `m9apply.py KIT` -> `m9stack applied ... 385228 pads/layer`, `tap/reset pin pads added`.
+  - Flow files refreshed, old kept as .stale-20261217: **grt183_make.sh 2041399a741b7940797eb7b4a2500606** (was 562c87d9) and **run_kit.sh 78e98badd2f76b2fb1e20b9993aaa8db** (was 03ebeea4), both = the intel3 arm's.
+  - Kit now: `MAX_ROUTING_LAYER = M9`, m9stack.tcl present, POST_PDN_TCL post_pdn.tcl. **m8_grant.json is still present** (m9apply leaves it). That is the M8-era artifact under COORD's counting condition: the PROBE stays uncounted unless that is cleared.
+  - `m9apply.py KIT --launch` -> start cts, ot-heavy unit **oth-ubuntu-819763-1797602094**, admitted.
+- Watchers armed: the kit copy + manifest, the e7 PROBE (CTS/GRT, GRT-0021 + GRT-0096), and the hub_Wi rerun.
+## 2026-12-18 15:00 UTC [DSDV-PREFLOOR] STEP 1 (COORD 12-18, read-only): every routed stack13 kit on the fleet with ot_s81sl_xrt1
+Census script /tmp/s81preflo/xrt1_census.sh (8 hosts; kits carrying macros/ot_s81sl_xrt1.lef that reached detailed route):
+| host | kit | tech | MAX_ROUTING_LAYER | xrt1 LEF sha12 | u_xr orient | xr insts | DRC report | total markers | EolKeepOut on u_xr | of which inside, <1 um from edge |
+|---|---|---|---|---|---|---|---|---|---|---|
+| epyc7 | S81-DSDV-PREFLOOR/c1x_t6.m11b/gen/dsdv_slice_c1x_C__t6 | stack13 | M11 | 88d1ce731189 | MX | 1 | 5_route_drc.rpt-10.rpt | 5633 | 5379 | 5379 |
+| epyc8 | S81-DSDV-XSTREET/spread1217_lepw_mus/pg_route/gen/dsdv_slice_lepw_mus_C__t1 | stack13 | M9 | c1f0a4ab6350 | R0 | 1 | 5_route_drc.rpt | 22 | 0 | 0 |
+| epyc8 | S81-DSDV-XSTREET/parallelLeaf1217/pg_route/gen/dsdv_slice_lepw_mus_C__t1 | stack13 | M9 | c1f0a4ab6350 | R0 | 1 | 5_route_drc.rpt | 16 | 0 | 0 |
+| epyc7 | S81-DSDV-XSTREET/nearPins1217_mus/pg_route/gen/dsdv_slice_lepw_mus_C__t1 | stack13 | M9 | c1f0a4ab6350 | R0 | 1 | 5_route_drc.rpt | 14 | 0 | 0 |
+| epyc7 | S81-DSDV-XSTREET/turnPair1217_mus/pg_route/gen/dsdv_slice_lepw_mus_C__t1 | stack13 | M9 | c1f0a4ab6350 | R0 | 1 | 5_route_drc.rpt | 13 | 0 | 0 |
+- Only t6.m11b fails, and it differs from the four clean kits in BOTH the xrt1 view and the orientation:
+  - VIEW: t6.m11b carries xrt1 LEF sha 88d1ce731189 (Nov-12 vl3s source).  Its M5/M6 PIN and OBS rect counts (M5 1,761 pins /
+    35,353 OBS, M6 2,112 / 11,258) equal S81-OVFSTOP-10's bloat-0 export of the SIGNED xrt1 ODB 6a1fb6f8764a -- i.e. it has NO
+    11-30 pin line-end treatment.  The four clean kits carry c1f0a4ab6350 = view_eol_views_1130 (pin_eol_fix_views), which per
+    OVFSTOP-10 has 35 more M5 pin rects (1,796), ~1,600 more M5 and ~1,075 more M6 OBS rects (own-wire stubs moved into pins).
+  - ORIENTATION: t6 u_xr is MX; all four clean kits R0.  (Also M11 vs M9; M5/M6 are routed in both.)
+- Marker map (xr_eol_map.py, t6 LEF): all 5,389 EOL markers on u_xr touch BOTH a pin rect and an OBS rect of that layer
+  (M5 3,328, M6 2,061; 4 touch neither) -- the edge-pin line ends, exactly the class the 11-30 fix treated.
+- Signed xrt1 core itself (FAM-RECORD-DRC/ot_s81sl_xrt1/drc.json, intel3): 455 markers, 8 real candidates; EolKeepOut there is
+  ARTIFACT-A and spread M2-M5 (M5 27, M3 153) -- not the same class or scale as the 5,379 edge-pin markers.
+- OVFSTOP-10's new exact xrt1 view changes M4 only (M5/M6 pins/OBS byte-identical to c1f0a4ab), so it is not the M5/M6 lever.
