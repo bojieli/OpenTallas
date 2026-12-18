@@ -79656,3 +79656,47 @@ synth, floorplan and placement, with CTS and GRT redone; `kit_resume clean` was 
 guard that watches it was **pattern-tested** (5 discard cases fire, 6 start-at-cts cases do not)
 because the previous `resume_route.sh` carried no cancel patterns at all.
 - 2026-12-18 07:58 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-17T18:09:03-08:00; HEAD: to-run 27, done 29, real 0 13, real>0 11 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 5; QC: to-run 164, done 170, real 0 45, real>0 101 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555', 'sle_su_l1__cl5ea486db', 'slw_su_l0__cl1e5219ea', 'slw_su_l1__clcc9d0155', 'slw_hc1__cl68f9248e__cle683a076', 'slw_su_l1__cla2a78701', 'sle_su_l1__clc6d66f5b', 'sle_stm_v2__cl55be2264', 'sle_ctl__cla4f6f12f', 'sle_fw_v2__cl6740750e', 'slw_fw_v1__clf51c11d8__cl592e3d37', 'slw_su_c__cl92142dac', 'slw_su_c__cl19bb38ef', 'sle_fw_v2__cl69f5e854'], failed 24
+## 2026-12-18T15:59Z SIGN-QC-HEAD-R2 [-> COORD] RESUMED after the weekly limit. Changes only.
+**Closest HEAD/QC units to strict sign-off (timing pass + DRC 0 + routed export), one line each.** Source: STAGE1-TALLY.tsv counted sha + SIGNED-DRC-SWEEP2 drc_truth on that sha. I took the units with 1-2 real markers; none of their kits survive on any host (checked epyc7/8/9/10/13/14, intel3), so the work runs on the archived counted db.
+| unit | die | blocker | job now |
+|---|---|---|---|
+| hd_ctl_n | HEAD | 1 real drc_truth marker | rip job, intel3 |
+| hd_host_w | HEAD | 1 real marker | rip job, intel3 |
+| hd_st_turn | HEAD | 1 real marker | rip job, queued (intel3) |
+| hd_spn_end | HEAD | 3 real markers | rip job, intel3 |
+| hd_mesh | HEAD | real markers; this is the PR #169 gate unit | rip job = the #169 hd_mesh gate, intel3 |
+| sle_cland_w2104_s_s34 | QC | 1 real marker | rip job, queued |
+| sle_cland_w457_e_s9 | QC | 1 real marker | rip job, queued |
+| sta_region_nb0_h17_n7_s8_bt3 | QC | 1 real marker | rip job, queued |
+| qfd_tile_nl_a0c | QC | 2 real markers | rip job, queued |
+| sle_cland_w517_n_s10_2 | QC | 2 real markers | rip job, queued |
+| hd_lep0N_w | HEAD | not signed: hold 3 ends at -0.04 ps + 10 inherited real markers | rip job on the freeze base 1fb793e8, intel3 (then the pad round) |
+| slw_stm_v1__cle34a73c3 | QC | not signed in the count; the 12-17 i2_pads eco_try2 db c0899d3fe2bf is SIGNED by the tool (TT -16.65, internal FF hold 0, router DRC 0, PG PASS, short 0, face_guard FAIL "shared" x2, the same in every iteration) | DRC gate on a copy (drc_truth keep-all) starting on intel3 |
+| cbf_q01_s2, cbx_q10__cl94a12200_h, coll_core | QC | owner SIGN-QC-HEAD, not signed in the record, router DRC 0 | not started: next, after their record timing is read |
+| ot_s81hd_elemA_cv | HEAD | 2 real markers; HEAD-DRC-REPAIR already ran f2/f4 on it | not taken (no duplicate) |
+**Job definition, all 10 units + hd_lep0N_w.** Script: intel3 SIGN-QC-HEAD-R2/rip_unit.sh, one log per unit (rip/<unit>/rip.log).
+- A: drc_truth keep-all marker list of the base.
+- B: eol_ripset (#169) plan. Exit 3 means "not the two-net EOL class", and the job stops and says so.
+- C: frozen-net rip + reroute: the fixfz recipe, clock nets FIXED, no cells.
+- D: drc_truth, merged short scan, netdiff vs base.
+- Inputs: each counted db was fetched from AGIdock and sha-verified: 10/10 FETCHED sha ok, 15:53-15:57Z.
+- Launch: at most 5 run at a time (ot-run memory admission); the rest start as slots free.
+- After a clean D: PG + sign-off timing through kitless.py (the kits are gone), then the normal export path + COUNT-CHANGES row. Nothing is exported before that.
+**hd_lep0N_w: decisions from the numbers**
+- **FREEZE GATE PASS on every pre-registered item.** drc_truth: 1fb793e8 real 10, all 10 also in d0f4c1a07931's list (d0f4 real 24; its keep-all list has 19 distinct real boxes), new in freeze 0. TT -38.37 vs -38.38. Internal hold -0.04/3 vs -1.83/10. Merged scan 0 pairs. PG PASS. So the base is now 1fb793e8 (PR #179 unmerged at the time; the freeze copy cited e29868d71db).
+- **Job 1** (eco_reroute rip-only at M9, d0f4): **FAIL vs pre-registration.**
+  - rung nets: drt 0, 0 added, the original 61 route markers left 0, geometry shorts 0, but drc_truth real 10. The real markers are the same 10 as the freeze case (inherited).
+  - box0.5 and box2 were killed (rc 137, memory).
+  - Receipt: ceiling from OT_HEI_MAX_LAYER=M9 on the private physloop copy of rt 8fa0466aed78 (`GRT-0021 Max routing layer: M9`).
+- **Job 2** (frozen pad ECO on d0f4 + 53 rips): **FAIL vs pre-registration.**
+  - Sign-off of the routed result a5ccdf698439: TT -38.21, router DRC 0, short 0, PG PASS.
+  - Internal hold -2.77 on 11 ends, worse than -1.83/10.
+- **Both 1 and 2 stay as controls; neither is kept.**
+- **Job 3 (pre-registered here) has two steps, both on 1fb793e8:**
+  1. eol_ripset rip of the 10 inherited real markers (running now as rip/hd_lep0N_w_fz). PASS = drc_truth real 0, no new marker, merged scan 0, netdiff limited to the ripped nets + 20.
+  2. Then the frozen pad round for the 3 hold ends (job 2's private die_plan copy, with the common_flow fix, no extra rip nets). PASS = TT >= -42 (expected -38 +/- 3), internal FF hold >= 0, DRC/short/PG as step 1, equivalence, obstruction count unchanged.
+**SIGNED-DRC-SWEEP2:**
+- 28 new rows since 12-17. Staging had stalled because the staged slots were held by units that already had final rows (driver.sh removes STAGED.ok only on OK) or that FAILED at 140 GB (kv3_hg_v1* x3, hd_spn_wshim_rx rc78).
+- I renamed those STAGED.ok to STAGED.final-<status> on epyc13/epyc10/intel3; no file was deleted. Staging resumes on epyc13/intel3.
+- epyc10 has 73 GB free, under the 200 GB new-staging floor, so it stays stopped.
+- The 3 kv3_hg units need more than 140 GB for drc_truth: listed for the KV lane, not retried.

@@ -517,3 +517,53 @@ The freeze case's 10 real markers are all two-net or short/non-net EOL candidate
 | 2026-12-17T02:41Z | 29 | 11 | 3 | 15 | 176 | 42 | 4 | 130 | 53 |  |
 | 2026-12-17T06:12Z | 29 | 11 | 3 | 15 | 177 | 42 | 5 | 130 | 53 | +0 |
 | 2026-12-18T00:05Z | 29 | 11 | 3 | 15 | 176 | 51 | 6 | 119 | 62 | +9 |
+
+## 2026-12-18T15:59Z SIGN-QC-HEAD-R2 [-> COORD] RESUMED after the weekly limit. Changes only.
+
+**Closest HEAD/QC units to strict sign-off (timing pass + DRC 0 + routed export), one line each.** Source: STAGE1-TALLY.tsv counted sha + SIGNED-DRC-SWEEP2 drc_truth on that sha. I took the units with 1-2 real markers; none of their kits survive on any host (checked epyc7/8/9/10/13/14, intel3), so the work runs on the archived counted db.
+
+| unit | die | blocker | job now |
+|---|---|---|---|
+| hd_ctl_n | HEAD | 1 real drc_truth marker | rip job, intel3 |
+| hd_host_w | HEAD | 1 real marker | rip job, intel3 |
+| hd_st_turn | HEAD | 1 real marker | rip job, queued (intel3) |
+| hd_spn_end | HEAD | 3 real markers | rip job, intel3 |
+| hd_mesh | HEAD | real markers; this is the PR #169 gate unit | rip job = the #169 hd_mesh gate, intel3 |
+| sle_cland_w2104_s_s34 | QC | 1 real marker | rip job, queued |
+| sle_cland_w457_e_s9 | QC | 1 real marker | rip job, queued |
+| sta_region_nb0_h17_n7_s8_bt3 | QC | 1 real marker | rip job, queued |
+| qfd_tile_nl_a0c | QC | 2 real markers | rip job, queued |
+| sle_cland_w517_n_s10_2 | QC | 2 real markers | rip job, queued |
+| hd_lep0N_w | HEAD | not signed: hold 3 ends at -0.04 ps + 10 inherited real markers | rip job on the freeze base 1fb793e8, intel3 (then the pad round) |
+| slw_stm_v1__cle34a73c3 | QC | not signed in the count; the 12-17 i2_pads eco_try2 db c0899d3fe2bf is SIGNED by the tool (TT -16.65, internal FF hold 0, router DRC 0, PG PASS, short 0, face_guard FAIL "shared" x2, the same in every iteration) | DRC gate on a copy (drc_truth keep-all) starting on intel3 |
+| cbf_q01_s2, cbx_q10__cl94a12200_h, coll_core | QC | owner SIGN-QC-HEAD, not signed in the record, router DRC 0 | not started: next, after their record timing is read |
+| ot_s81hd_elemA_cv | HEAD | 2 real markers; HEAD-DRC-REPAIR already ran f2/f4 on it | not taken (no duplicate) |
+
+**Job definition, all 10 units + hd_lep0N_w.** Script: intel3 SIGN-QC-HEAD-R2/rip_unit.sh, one log per unit (rip/<unit>/rip.log).
+- A: drc_truth keep-all marker list of the base.
+- B: eol_ripset (#169) plan. Exit 3 means "not the two-net EOL class", and the job stops and says so.
+- C: frozen-net rip + reroute: the fixfz recipe, clock nets FIXED, no cells.
+- D: drc_truth, merged short scan, netdiff vs base.
+- Inputs: each counted db was fetched from AGIdock and sha-verified: 10/10 FETCHED sha ok, 15:53-15:57Z.
+- Launch: at most 5 run at a time (ot-run memory admission); the rest start as slots free.
+- After a clean D: PG + sign-off timing through kitless.py (the kits are gone), then the normal export path + COUNT-CHANGES row. Nothing is exported before that.
+
+**hd_lep0N_w: decisions from the numbers**
+- **FREEZE GATE PASS on every pre-registered item.** drc_truth: 1fb793e8 real 10, all 10 also in d0f4c1a07931's list (d0f4 real 24; its keep-all list has 19 distinct real boxes), new in freeze 0. TT -38.37 vs -38.38. Internal hold -0.04/3 vs -1.83/10. Merged scan 0 pairs. PG PASS. So the base is now 1fb793e8 (PR #179 unmerged at the time; the freeze copy cited e29868d71db).
+- **Job 1** (eco_reroute rip-only at M9, d0f4): **FAIL vs pre-registration.**
+  - rung nets: drt 0, 0 added, the original 61 route markers left 0, geometry shorts 0, but drc_truth real 10. The real markers are the same 10 as the freeze case (inherited).
+  - box0.5 and box2 were killed (rc 137, memory).
+  - Receipt: ceiling from OT_HEI_MAX_LAYER=M9 on the private physloop copy of rt 8fa0466aed78 (`GRT-0021 Max routing layer: M9`).
+- **Job 2** (frozen pad ECO on d0f4 + 53 rips): **FAIL vs pre-registration.**
+  - Sign-off of the routed result a5ccdf698439: TT -38.21, router DRC 0, short 0, PG PASS.
+  - Internal hold -2.77 on 11 ends, worse than -1.83/10.
+- **Both 1 and 2 stay as controls; neither is kept.**
+- **Job 3 (pre-registered here) has two steps, both on 1fb793e8:**
+  1. eol_ripset rip of the 10 inherited real markers (running now as rip/hd_lep0N_w_fz). PASS = drc_truth real 0, no new marker, merged scan 0, netdiff limited to the ripped nets + 20.
+  2. Then the frozen pad round for the 3 hold ends (job 2's private die_plan copy, with the common_flow fix, no extra rip nets). PASS = TT >= -42 (expected -38 +/- 3), internal FF hold >= 0, DRC/short/PG as step 1, equivalence, obstruction count unchanged.
+
+**SIGNED-DRC-SWEEP2:**
+- 28 new rows since 12-17. Staging had stalled because the staged slots were held by units that already had final rows (driver.sh removes STAGED.ok only on OK) or that FAILED at 140 GB (kv3_hg_v1* x3, hd_spn_wshim_rx rc78).
+- I renamed those STAGED.ok to STAGED.final-<status> on epyc13/epyc10/intel3; no file was deleted. Staging resumes on epyc13/intel3.
+- epyc10 has 73 GB free, under the 200 GB new-staging floor, so it stays stopped.
+- The 3 kv3_hg units need more than 140 GB for drc_truth: listed for the KV lane, not retried.
