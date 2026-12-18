@@ -26,6 +26,18 @@ It REFUSES (exit 2, one `REFUSED (<code>): ...` line) unless all of these hold:
                    own 5_1_grt[.tmp].log whose Total overflow is > 999, or a lanes/CANCEL-DESIGN-FAIL.tsv row whose host and
                    type are the M9 kit's, stage 5_1_grt, overflow > 999; either newer than the M9 config.mk
   UNIT / DUP       the unit is the arm dir or the kit dir (see below), and no row of the file already has it in column 0
+
+OWNER WAIVER (S81-LEAF-OVF 12-18, OWNER "go with M11 immediately" for t72; COORD-authorised): an M9 GRT that the kit's own
+overflow stop ends (exit 21) before the hub watchdog cancels it leaves neither a GRT-0096 report nor a CANCEL-DESIGN-FAIL row, so (e)
+has nothing to cite.  `--owner-waiver REF` (a non-empty owner instruction reference) replaces (e), and ONLY (e), by
+  (e') M9-STOP     --m9-stop-cite PATH:LINE and --m9-stop-overflow N: PATH is the M9 kit's own newest GRT log; LINE is its LAST
+                   `[INFO GRT-913x] OT congestion iteration i/n: 2D overflow X` line, X == N and X > 999, no GRT-0096 report after
+                   it (the run stopped; a finished run is cited with --m9-fail-cite), the last GRT-0021 before it names M9, and the
+                   log is newer than the M9 config.mk.
+Every other check (a)-(d), UNIT and DUP still applies.  The row is LABELLED: counted `arm (not counted; basis=OWNER-WAIVER)`
+(still an ARM row, so ot_m12_hold grants it, and still not counted by tally_marks) and its reason starts
+`basis=OWNER-WAIVER ref=<REF>; M9 stop evidence <path:line>`, so count / audit tools can tell a waiver from an evidenced M9 failure.
+Without --owner-waiver nothing changes.
   SSH / RACE       a host that cannot be read, or a file changed by another writer during the append, writes nothing
 
 ADMISSION TOKEN.  ot_m12_hold.judge() admits a kit when ANY component of its path equals a listed unit, and
@@ -83,6 +95,9 @@ OT_STATUS_DIR = "~/.local/state/ot-status"
 DENSITY = re.compile(r"^\s*(?:override\s+)?(?:export\s+)?PLACE_DENSITY\s*[:?]?=\s*(\S+)\s*$", re.M)
 OVERFLOW = re.compile(r"overflow (\d+)(?:\s*->\s*(\d+))?")
 M9_FAIL_GATE = 999                  # COORD 12-17: an M9 overflow above this is a failed M9 route
+M9_STOP = re.compile(r"^\[INFO GRT-913[02]\] OT congestion iteration (\d+)/(\d+): 2D overflow (\d+) ")   # anchored: the tool's own line
+WAIVER_BASIS = "basis=OWNER-WAIVER"
+WAIVER_COUNTED = "arm (not counted; %s)" % WAIVER_BASIS
 ARM_LABEL = "# ARM-SETTING"
 ARM_EXPORT = re.compile(r"^\s*export\s+([A-Za-z_]\w*)\s*=\s*\S.*$")
 ASSIGN_KEY = re.compile(r"^\s*(?:override\s+)?(?:export\s+)?([A-Za-z_]\w*)\s*[:?+]?=")
@@ -452,6 +467,53 @@ def check_m9_fail(fs9, kit9, cfg9_t, cite, fs_cite):
     return "M9 failed: %s %s %s overflow %d (%s); unit bound to the M9 kit by %s" % (where, f[1], f[5], over, clean(f[7])[:160], bound)
 
 
+def check_m9_stop(fs9, kit9, cfg9_t, cite, overflow):
+    """(e') OWNER WAIVER: the M9 kit's own GRT run was STOPPED by its overflow stop -> evidence text.  The cited line is read and
+    verified here; nothing is taken from the caller but its location and the number it must show."""
+    if not cite:
+        raise Refused("WAIVER-EVIDENCE", "--owner-waiver needs --m9-stop-cite PATH:LINE (the M9 kit's last 'OT congestion iteration' "
+                      "line) and --m9-stop-overflow N")
+    want = str(overflow or "").replace(",", "")
+    if not want.isdigit():
+        raise Refused("WAIVER-EVIDENCE", "--m9-stop-overflow %r is not a number" % (overflow,))
+    want = int(want)
+    path, _, ln = cite.rpartition(":")
+    if not path or not ln.isdigit() or int(ln) < 1:
+        raise Refused("WAIVER-EVIDENCE", "--m9-stop-cite %r is not PATH:LINE" % cite)
+    ln = int(ln)
+    real, real_kit = fs9.realpath(path), fs9.realpath(kit9)
+    if real is None or real_kit is None or not real.startswith(real_kit.rstrip("/") + "/"):
+        raise Refused("WAIVER-EVIDENCE", "%s resolves to %s, not inside the M9 kit %s" % (fs9.where(path), real, real_kit))
+    newest = grt_log(fs9, kit9)
+    if fs9.realpath(newest) != real:
+        raise Refused("WAIVER-EVIDENCE", "%s is not the M9 kit's newest GRT log (%s)" % (fs9.where(path), fs9.where(newest)))
+    raw = fs9.read(path)
+    if raw is None:
+        raise Refused("WAIVER-EVIDENCE", "cannot read %s" % fs9.where(path))
+    lines = raw.decode(errors="replace").split("\n")
+    where = "%s:%d" % (fs9.where(path), ln)
+    m = M9_STOP.match(lines[ln - 1]) if ln <= len(lines) else None
+    if not m:
+        raise Refused("WAIVER-EVIDENCE", "%s is not an '[INFO GRT-913x] OT congestion iteration i/n: 2D overflow X' line" % where)
+    got = int(m.group(3))
+    if got != want:
+        raise Refused("WAIVER-EVIDENCE", "%s shows 2D overflow %d, --m9-stop-overflow says %d" % (where, got, want))
+    if got <= M9_FAIL_GATE:
+        raise Refused("WAIVER-EVIDENCE", "%s 2D overflow %d is not above the gate %d: M9 did not fail" % (where, got, M9_FAIL_GATE))
+    later = [i + 1 for i in range(ln, len(lines)) if M9_STOP.match(lines[i]) or is_cong(lines[i])]
+    if later:
+        raise Refused("WAIVER-EVIDENCE", "%s is not where the run stopped: line %d is a later iteration or a final GRT-0096 report "
+                      "(a finished M9 run is cited with --m9-fail-cite)" % (where, later[0]))
+    l21 = last_grt_layer(lines[:ln])
+    if l21 is None or l21[1] != "M9":
+        raise Refused("WAIVER-EVIDENCE", "%s: the GRT-0021 Max routing layer before it is %s, not M9" % (where, l21 and l21[1]))
+    log_t = fs9.mtime(path)
+    if cfg9_t is None or log_t is None or not log_t > cfg9_t:
+        raise Refused("WAIVER-EVIDENCE", "%s (mtime %s) is not newer than the M9 config.mk (mtime %s)" % (fs9.where(path), log_t, cfg9_t))
+    return "M9 stopped by the overflow stop: %s iteration %s/%s 2D overflow %d (GRT-0021 M9 at line %d)" % (
+        where, m.group(1), m.group(2), got, l21[0] + 1)
+
+
 def bind_unit(fs, unit, kit9, host9):
     """prove the cancelled unit ran THIS M9 kit: ot-run's status record of the unit (on the launching host, the hub) names it
     as its unit and its command names the M9 kit dir as an argument and the M9 host in --hosts.  No such record: refused."""
@@ -529,12 +591,23 @@ def build_row(args, fs=None, fs9=None):
         raise Refused("GRT-STALE", "%s (mtime %s) is newer than %s (mtime %s): the GRT run did not route this placement"
                       % (where, mp_t, fs.where(log), log_t))
     _, cfg9_t = check_m9(fs9, kit9, sha, where, text)
-    m9 = check_m9_fail(fs9, kit9, cfg9_t, args.m9_fail_cite, Fs(args.m9_fail_host, fs9.run))
+    waiver = getattr(args, "owner_waiver", None)
+    if waiver is not None:
+        if not waiver.strip():
+            raise Refused("OWNER-WAIVER", "--owner-waiver is empty: name the owner instruction (e.g. 'OWNER 12-18 go with M11 immediately')")
+        if args.m9_fail_cite:
+            raise Refused("OWNER-WAIVER", "--owner-waiver with --m9-fail-cite: an M9 failure on record needs no waiver; use one or the other")
+        m9 = check_m9_stop(fs9, kit9, cfg9_t, args.m9_stop_cite, args.m9_stop_overflow)
+    else:
+        m9 = check_m9_fail(fs9, kit9, cfg9_t, args.m9_fail_cite, Fs(args.m9_fail_host, fs9.run))
     reason = ("stack13 %s arm vs M9 comparison kit; GRT freshness: %s; GRT-0021 Max routing layer %s %s:%d; GRT-0096 %s:%d Total "
               "resource %s demand %s usage %s%% H/V/total %s/%s/%s %s:%d; macro_place sha256 %s; M9 kit %s (%s); coord-ref %s"
               % (layer, fresh, layer, fs.where(log), l21, fs.where(log), l96, tot[0], tot[1], tot[2], tot[3], tot[4], tot[5],
                  fs.where(log), ltot, sha, fs9.where(kit9), m9, args.coord_ref))
-    vals = {"unit": unit, "layer": layer, "reason": reason, "owner": args.owner or "-", "counted": "arm (not counted)",
+    if waiver is not None:
+        reason = "%s ref=%s; M9 stop evidence %s; %s" % (WAIVER_BASIS, clean(waiver), args.m9_stop_cite, reason)
+    vals = {"unit": unit, "layer": layer, "reason": reason, "owner": args.owner or "-",
+            "counted": WAIVER_COUNTED if waiver is not None else "arm (not counted)",
             "die": args.die or "-", "db_sha12": args.db or "-"}
     return [clean(vals[c]) for c in COLUMNS]
 
@@ -589,6 +662,11 @@ def main(argv=None, fs=None, fs9=None):
     a.add_argument("--m9-fail-cite", default="", help="PATH:LINE proving M9 failed: a GRT-0096 line of the M9 kit's GRT log, "
                    "or a lanes/CANCEL-DESIGN-FAIL.tsv row (overflow > %d)" % M9_FAIL_GATE)
     a.add_argument("--m9-fail-host", default="", help="host of a CANCEL-DESIGN-FAIL file (default: local)")
+    a.add_argument("--owner-waiver", default=None, metavar="REF", help="OWNER WAIVER of check (e): the owner instruction reference "
+                   "(e.g. 'OWNER 12-18 go with M11 immediately'); needs --m9-stop-cite and --m9-stop-overflow; the row is labelled "
+                   + WAIVER_BASIS)
+    a.add_argument("--m9-stop-cite", default="", help="with --owner-waiver: PATH:LINE of the M9 kit's last 'OT congestion iteration' line")
+    a.add_argument("--m9-stop-overflow", default="", help="with --owner-waiver: the 2D overflow that line shows")
     a.add_argument("--coord-ref", required=True, help="the COORD ruling / ticket id that approved the arm")
     a.add_argument("--unit", default="", help="admission token (default: the kit dir name); must be a component of --kit")
     a.add_argument("--owner", default=os.environ.get("OT_LANE", ""), help="owning lane (default: $OT_LANE)")

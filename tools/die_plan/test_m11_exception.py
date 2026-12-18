@@ -698,3 +698,133 @@ def test_cancel_row_cite_accepted_with_the_hub_over_ssh(env, hub, capsys):
 
     assert add(m11, m9, exc, "--m9-fail-host", "hub", cite=cite, fs9=X.Fs("epyc14", run)) == 0, capsys.readouterr().err
     assert "unit bound to the M9 kit by hub:%s/%s" % (st, OTSTATUS.name) in exc.read_text()
+
+
+# ---- OWNER WAIVER (S81-LEAF-OVF 12-18: t72's M9 GRT ended on the in-kit overflow stop, rc 21, before the watchdog could cancel it) -----
+# the real arm log cut before its GRT-0096 report, at M9, ending on the t72 hub run's real iteration lines (oth-ubuntu-632269-1797603321,
+# epyc9 .../t72/armN_ft1north/hubgrt/gen/ot_s81sl_leaf__t72 5_1_grt.log lines 348-1368)
+T72_STOP = ("[INFO GRT-9132] OT congestion iteration 0/10: 2D overflow 917451 (H 250427 V 667024) max 78 on 166095 edges.\n"
+            "[INFO GRT-9130] OT congestion iteration 8/10: 2D overflow 243580 (H 104266 V 139314) max 29 on 71991 edges, delta -5339.\n"
+            "[INFO GRT-9130] OT congestion iteration 9/10: 2D overflow 228650 (H 100884 V 127766) max 28 on 67956 edges, delta -14930.\n"
+            "[INFO GRT-0102] Start extra iteration 10/10\n")
+_LOG = (FIX / "m11_5_1_grt.log").read_text().replace("Max routing layer: M11", "Max routing layer: M9").split("\n")
+M9_STOP_LOG = "\n".join(_LOG[:357]) + "\n" + T72_STOP
+STOP_LINE = 357 + 3                                   # the 'iteration 9/10 ... 228650' line
+REF = "OWNER 12-18 go with M11 immediately"
+
+
+@pytest.fixture
+def stopped(tmp_path):
+    """the M11 arm and an M9 pair whose GRT was STOPPED (no GRT-0096, no CANCEL-DESIGN-FAIL row)"""
+    m11 = make_kit(tmp_path, ARM, (FIX / "m11_config.mk").read_text())
+    m9 = make_kit(tmp_path, "c1x_t6", M9_CFG, grt=M9_STOP_LOG)
+    exc = tmp_path / "lanes" / "M10-M11-EXCEPTIONS.tsv"
+    exc.parent.mkdir()
+    shutil.copy(REAL, exc)
+    return tmp_path, m11, m9, exc
+
+
+def waive(m11, m9, exc, *extra, ref=REF, line=STOP_LINE, overflow="228,650"):
+    a = ["--m9-stop-cite", "%s/%s:%d" % (m9, GRT9, line)] if line else []
+    a += ["--m9-stop-overflow", overflow] if overflow is not None else []
+    a += ["--owner-waiver", ref] if ref is not None else []
+    return add(m11, m9, exc, *a, *extra, cite=False)
+
+
+def test_waiver_writes_a_labelled_row_that_admits_and_is_not_counted(stopped, monkeypatch, capsys):
+    root, m11, m9, exc = stopped
+    old = exc.read_bytes()
+    assert waive(m11, m9, exc) == 0, capsys.readouterr().err
+    new = exc.read_bytes()
+    assert new.startswith(old) and new.count(b"\n") == old.count(b"\n") + 1
+    row = new.decode().rstrip("\n").split("\n")[-1].split("\t")
+    assert row[0] == ARM and row[1] == "M11"
+    assert row[4] == "arm (not counted; basis=OWNER-WAIVER)"                    # the LOUD label, in the counted column
+    assert row[2].startswith("basis=OWNER-WAIVER ref=%s; M9 stop evidence %s/%s:%d;" % (REF, m9, GRT9, STOP_LINE))
+    assert "2D overflow 228650" in row[2] and "iteration 9/10" in row[2]
+    assert H.exceptions(str(exc)) == {ARM}                                     # still an ARM row: the hold admits it
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("tally_marks", HERE.parent / "autopilot" / "tally_marks.py")
+    if spec and Path(spec.origin).is_file():
+        sys.path.insert(0, str(HERE.parent / "autopilot"))
+        try:
+            T = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(T)
+        except Exception:                                                      # noqa: BLE001 - the counter is optional in a narrow tree
+            T = None
+        if T is not None:
+            assert ARM not in {u for u, *_ in T.m10_m11_exceptions(exc.parent)}   # and never counted
+
+
+@pytest.mark.parametrize("ref", ["", "   "])
+def test_waiver_without_a_reference_is_refused(stopped, capsys, ref):
+    root, m11, m9, exc = stopped
+    refused(capsys, "OWNER-WAIVER", waive(m11, m9, exc, ref=ref))
+    assert exc.read_bytes() == REAL.read_bytes()
+
+
+@pytest.mark.parametrize("kw,why", [
+    (dict(line=None), "needs --m9-stop-cite"),
+    (dict(overflow=None), "is not a number"),
+    (dict(overflow="228651"), "shows 2D overflow 228650, --m9-stop-overflow says 228651"),
+    (dict(line=STOP_LINE - 1, overflow="243580"), "is not where the run stopped"),
+    (dict(line=STOP_LINE + 1), "is not an '[INFO GRT-913x]"),
+    (dict(line=200), "is not an '[INFO GRT-913x]"),
+])
+def test_waiver_with_missing_or_mismatched_evidence_is_refused(stopped, capsys, kw, why):
+    root, m11, m9, exc = stopped
+    err = refused(capsys, "WAIVER-EVIDENCE", waive(m11, m9, exc, **kw))
+    assert why in err, err
+    assert exc.read_bytes() == REAL.read_bytes()
+
+
+def test_waiver_evidence_must_be_the_m9_kits_own_stopped_run(stopped, capsys):
+    root, m11, m9, exc = stopped
+    log = m9 / GRT9
+    # a run that went on to its final report is not a stop (it is cited the normal way)
+    log.write_text(M9_STOP_LOG + "[INFO GRT-0096] Final congestion report:\n")
+    os.utime(log, (2_000_000, 2_000_000))
+    assert "is not where the run stopped" in refused(capsys, "WAIVER-EVIDENCE", waive(m11, m9, exc))
+    # a stop at M10 / M11 is not an M9 failure
+    log.write_text(M9_STOP_LOG.replace("Max routing layer: M9", "Max routing layer: M10"))
+    os.utime(log, (2_000_000, 2_000_000))
+    assert "not M9" in refused(capsys, "WAIVER-EVIDENCE", waive(m11, m9, exc))
+    # a stop below the gate did not fail
+    log.write_text(M9_STOP_LOG.replace("2D overflow 228650", "2D overflow 650"))
+    os.utime(log, (2_000_000, 2_000_000))
+    assert "not above the gate" in refused(capsys, "WAIVER-EVIDENCE", waive(m11, m9, exc, overflow="650"))
+    # a log older than the M9 config: it stopped another config
+    log.write_text(M9_STOP_LOG)
+    os.utime(log, (500_000, 500_000))
+    assert "not newer than the M9 config.mk" in refused(capsys, "WAIVER-EVIDENCE", waive(m11, m9, exc))
+    # a copy of the line outside the M9 kit
+    os.utime(log, (2_000_000, 2_000_000))
+    other = root / "elsewhere.log"
+    other.write_text(M9_STOP_LOG)
+    err = refused(capsys, "WAIVER-EVIDENCE", X.main(["add", "--kit", str(m11), "--m9-kit", str(m9), "--coord-ref", "C", "--file",
+                                                       str(exc), "--owner-waiver", REF, "--m9-stop-cite", "%s:%d" % (other, STOP_LINE),
+                                                       "--m9-stop-overflow", "228650"]))
+    assert "not inside the M9 kit" in err
+    assert exc.read_bytes() == REAL.read_bytes()
+
+
+def test_waiver_never_relaxes_the_other_checks(stopped, capsys):
+    """(d): the M9 pair must still be the same placement; a waiver does not lift it"""
+    root, m11, m9, exc = stopped
+    (m9 / "macro_place.tcl").write_bytes(b"place_macro u0 9 9 R0\n")
+    refused(capsys, "M9-PAIR", waive(m11, m9, exc))
+    assert exc.read_bytes() == REAL.read_bytes()
+
+
+def test_waiver_and_a_failure_cite_together_are_refused(stopped, capsys):
+    root, m11, m9, exc = stopped
+    rc = waive(m11, m9, exc, "--m9-fail-cite", "%s/%s:358" % (m9, GRT9))
+    refused(capsys, "OWNER-WAIVER", rc)
+
+
+def test_without_the_flag_a_stopped_m9_run_is_still_refused(stopped, capsys):
+    """no --owner-waiver: unchanged; the stopped run has no GRT-0096 / CANCEL row to cite, so (e) refuses"""
+    root, m11, m9, exc = stopped
+    refused(capsys, "M9-FAIL", add(m11, m9, exc, cite=False))
+    refused(capsys, "M9-FAIL", add(m11, m9, exc, cite="%s/%s:%d" % (m9, GRT9, STOP_LINE)))
+    assert exc.read_bytes() == REAL.read_bytes()
