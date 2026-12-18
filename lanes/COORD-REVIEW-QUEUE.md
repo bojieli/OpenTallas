@@ -77932,3 +77932,82 @@ ALL 905 counted shas have verified bytes; 0 have none (fleet + rtx-pro + AGIdock
 - 2026-12-18 06:12 PST DIED [S81-SVC-OWNER] ot-run otrun-tolerant-swine-2199896 on tolerant-swine: rc=78 after 0 s, ended 06:11:33, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/S81-SVC-OWNER/s81_svc_lo_dsdv_svc_rs__t5_1218060226/kit_rtl.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsd | class=NOT-RUN cause=NOT-RUN every requested host is held (epyc13: HOLD DISK-LATENCY OPS-LANE canary above 20 s twice in a row (COO
 - 2026-12-18 06:12 PST DONE 06:12 hourly: 641 any / 504 current (+0 / +0 vs 05:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-18 06:12 PST DIED [S81-SVC-OWNER] ot-run otrun-tolerant-swine-2216563 on tolerant-swine: rc=78 after 0 s, ended 06:12:05, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/S81-SVC-OWNER/s81_svc_lo_dsdv_svc_rs__t5_1218060226/kit_rtl.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsd | class=NOT-RUN cause=NOT-RUN every requested host is held (epyc13: HOLD DISK-LATENCY OPS-LANE canary above 20 s twice in a row (COO
+## Addendum 13 — rebuild vs layer left confounded (COORD ruling), and the batch plan for the M8-ceiling column population (2026-12-18 ~06:25 UTC)
+### Rebuild vs layer: confounded, and the test is dropped
+COORD's ruling, recorded: there is **no M8 diagnostic** — the owner's stack rule bars M8, and the
+question does not change what counts, because an M9 column counts on its own record and deck verdict.
+So the test named in Addendum 12 (re-routing one arm's own M9 kit at M8 from its `4_cts` database) is
+**dropped and will not be run.**
+What stands in the post as the conclusion: **the M8 -> M9 convergence of these columns is confounded
+between the routing-layer ceiling and the full rebuild.** Every M9 column here is a fresh build
+(synth, floorplan, place, CTS, GRT), so each differs from its M8 predecessor in both. The four arms
+sharing one byte-identical staged view rule the *view* out as the variable among them; they do not
+separate layer from rebuild, and with the measured M9 usage at 0.31% the layer is the less likely of
+the two. It is left there, unresolved and labelled as such.
+### The population, measured
+From the lane's own layer census (222,973 B, 509 rows, one row per kit copy), reduced to distinct
+units:
+| | distinct column units |
+|---|---|
+| max routing layer M8 | **171** |
+| max routing layer M9 | 46 |
+| unreadable / blank | 1 |
+Of the 171 M8-ceiling units, by the best stage any copy reached:
+| best stage | units |
+|---|---|
+| `final` (already routed at M8) | **146** |
+| `none` (never built) | 24 |
+| `grt` | 1 |
+So this is mostly **not** a routing job: 146 of 171 already have an M8-ceiling routed final. The
+batch is a rebuild for a deck PASS, not for first-time routing.
+**The tile-composed exclusion cannot come from this census.** COORD's rule is that tile-composed
+columns are not counted, and nothing in the census distinguishes them: its `class` column is this
+lane's own label (`M8-CEILING` on all 172 rows). I also checked the obvious shortcut and rejected it
+— **`__cl` in a unit name is a cluster id, not a compose marker**: this lane's own
+`col_h9_r1__t1__cl49d7a23e__pv88891f20` carries `__cl` and is a genuine routed column, so excluding
+on `__cl` would wrongly drop 144 of the 171. The composed list has to come from the tally or the
+count-audit lane, and the plan below is stated against 171 with that subtraction still to be applied.
+### Measured cost of one column, which changes the sizing
+| quantity | measured |
+|---|---|
+| completed work dir | **76.3 GB** and **75.5 GB** (two finished arms) |
+| GRT peak memory | **27,103,796 KB = 25.9 GB** |
+| GRT elapsed | 1 h 02 m |
+| full build, synth to `6_final` | **6 h 41 m** (`pv88891f20`: synth 05:44:36 -> `6_final` 12:25:28) |
+| retained artifact per column | `6_final.odb` 1.47-1.83 GB |
+**Correction to my own earlier figure:** I previously quoted 3.4-4.3 GB per column work dir. That was
+measured **mid-build**, before the route and final stages wrote their databases; the finished figure
+is ~76 GB, a factor of ~19. Any wave sizing built on the smaller number would have been wrong.
+### The binding constraint is disk, not memory
+Host capacity as read at planning time, with each host's own 100 GB `ot-run` scratch floor subtracted:
+| host | free | usable above floor | concurrent builds at 76 GB | memory available |
+|---|---|---|---|---|
+| epyc9 | 977 GB | 877 GB | **11** | 838 GB |
+| epyc13 | 614 GB | 514 GB | **6** | 898 GB |
+| epyc7 | 419 GB | 319 GB | **4** | 526 GB |
+| total | 2,010 GB | 1,710 GB | **21** | 2,262 GB |
+At 25.9 GB peak each, 21 concurrent builds need ~546 GB of memory against 2,262 GB available, so
+**memory is not the limit and disk is.** 171 columns at 76 GB each would be 13 TB if all were held at
+once — six times the whole usable pool.
+### Proposed batch plan
+1. **Waves of 21**, placed 11 / 6 / 4 on epyc9 / epyc13 / epyc7, `--mem 48 --threads 8` (48 keeps
+   headroom over the measured 25.9 GB peak). Not epyc8 (COORD disk hold), not epyc10, epyc14 or
+   intel3 (COORD exclusion; intel3 is at 92 GB).
+2. **Prune after export, inside the wave.** As each column writes `6_final.odb`, stage it to
+   `MERGED-DRC/rec/<key>/`, sha-verify, run the deck, and only then drop that build's intermediate
+   stage databases. Without a prune step the batch cannot physically run; with it, the retained
+   footprint is ~2 GB per column, about 342 GB for all 171.
+3. **Same recipe as the five that worked:** M9 by generation with the three stack13 flags
+   (`OT_GEN_STACK13=1`, `OT_GEN_STACK13_MAX=M9`, `OT_GEN_DIE_BAYS=1`), never by resume; record plan
+   and record bind; one declared rt pin per wave; the current-vintage view per macro (and
+   `receipt.json` checked where exact metal is claimed).
+4. **Lease every kit for 72 h at generation**, since `keep_renew` has been failing on every build
+   host and `.ot-keep-until` markers are not being renewed fleet-wide.
+5. **Duration:** ~7 h per wave end to end, 171 / 21 ≈ **9 waves ≈ 60-65 h** of wall time before the
+   composed subtraction, plus deck time. The 24 units at stage `none` should lead, since they have no
+   M8 record at all; the 146 at `final` already have one and lose nothing by waiting.
+6. **Per-column exit:** PASS on the merged deck -> counted candidate, handed to the count-audit lane;
+   FAIL -> report the marker classes against the 29-marker M8 baseline
+   {`V4.M5.AUX.2`: 3, `V4.S.1-2-3`: 24, `M4.W.3`: 2}. This lane writes **no** COUNT-CHANGES row: per
+   COORD those are written only by the tally on publish.
+- 2026-12-18 06:12 PST DIED [S81-SVC-OWNER] ot-run otrun-tolerant-swine-2219698 on tolerant-swine: rc=78 after 0 s, ended 06:12:09, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/S81-SVC-OWNER/s81_svc_lo_dsdv_svc_rs__t1_1218060310/kit_rtl.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsd | class=NOT-RUN cause=NOT-RUN every requested host is held (epyc13: HOLD DISK-LATENCY OPS-LANE canary above 20 s twice in a row (COO
