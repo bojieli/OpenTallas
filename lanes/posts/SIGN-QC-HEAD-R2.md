@@ -594,3 +594,32 @@ The freeze case's 10 real markers are all two-net or short/non-net EOL candidate
   - Cost estimate: 1 route about 8-14 h (16 threads, epyc14) + stage-2 closure about 6-8 h (2 pad rounds, as i1/i2).
 - **Alternative:** a face_guard declaration for these strap/origin ports (tool PR, about 1 h + review). That is your design call, not a waiver I take.
 - Netlists and face_guard JSONs: epyc7 SIGN-QC-HEAD-R2/fg_eco_stm1/.
+
+## 2026-12-18T16:45Z SIGN-QC-HEAD-R2 [-> COORD] slw_stm_v1 face_guard: the fix already exists in the generator, behind a plan key. Blast radius, equivalence, rebuild path
+
+**Finding: no generator code change is needed.** All runs below are on copies (epyc7 SIGN-QC-HEAD-R2/fg_eco_stm1/), with face_guard as it is on main.
+- **cland_tstart_in.** The generator (clock_landings.land_slots, schema land_slots/3) declares the strap origin's START as `{form: origin_start, origin: <origin instance>}`. That is face_guard's OWN design-rule proof: the START must NOT get a face flop, or the count frame would shift a cycle. The guard then proves at most 2 sampler flops (sf negedge + s0) in that exact origin instance, with D cones of the bit plus declared straps only.
+  - slw_stm_v1's kit land_slots.json has NO entry for cland_tstart_in or cland_rstart_in (built before / without that emission).
+  - With the entry `cland_tstart_in: {form: origin_start, origin: u_bound.u_cland_origin}`, face_guard proves the origin and the tstart fail is GONE on the UNCHANGED netlist.
+  - This is not a waiver: the guard checks the full sampler proof.
+- **cland_rstart_in: a real defect, with a fix that already exists.**
+  - With the origin_start + stages declaration, exactly one fail is left: `land_slot: relay sampler u_bound.u_cland_writer_start_x_fe_p1_o_0: D is not reset-masked start`. That is the strap mux `cland_start_d = strap_ca_relay ? cland_rstart_in : org_d`, which feeds the RAW pin into writer-start stage 0.
+  - The generator fixed exactly this for slw_fw_v1 on 11-25 (ROLESTRAP-RX-STAGES, QC-FWV1-F51, main 345ac19b04b3 + 426bc4b641cc): `partition_types[<type>].landing_relay_rx_stages = 1` (+ `landing_relay_rx_pin_plain`) puts kept stage u_cland_rstart_rx_p0 between the pin and everything else. The pin then loads p0 only, and land_slots declares origin u_cland_rstart_rx_p0.
+  - slw_stm_v1__cle34a73c3's plan type has neither key (kit_plan.json partition_types). So the fix is a PLAN ROW for this one type, not a tool PR.
+- **Blast radius: zero for every other type, counted or not.** The keys are opt-in and "absent key = byte-identical RTL" (clock_landings docstring + RELAY-RX-STAGES tests). Only the type that gets the row changes. In the kit plan, the other strap/relay START types (sle_stm_v1__clbe630b9c, sle_stm_v2__cl55be2264, slw_stm_v2__cl9beb65e6 with landing_relay_start_copy; sle/slw_stm_v2/v3 variants) keep their netlists and record shas. Re-running the land_slots emission for them would only ADD declarations to their kits. That is no netlist change, and I will not do it for counted units.
+- **Equivalence (intended difference, stated):**
+  - The new stage p0 adds one kept relay cycle on the rstart RELAY path only (relay copies; origin copies tie the pin 0 and never read the chain).
+  - count_align_bind counts the stage (rx:<part>) and re-aligns the count frame. So the old and new netlists are NOT gate-level sequentially equal by design: the START arrives 1 cycle later at the relay rx, and the bind's count shift compensates.
+  - Gate for the rebuild:
+    1. yosys equivalence of the type RTL with the p0 stage folded (the new netlist must equal old + one D-flop on cland_rstart_in, nothing else);
+    2. the bind's count-align check;
+    3. face_guard PASS (no declaration other than the generator's own);
+    4. DRC/short/PG/TT >= -42/hold PASS as usual.
+- **Rebuild path, as QC-FWV1-F51 did it for slw_fw_v1:**
+  1. plan row FWV1-RXSTG-style (`landing_relay_rx_stages: 1`, `landing_relay_rx_pin_plain: true`, relay_sites for p0 near the pin) for slw_stm_v1__cle34a73c3;
+  2. PLAN-GATE-PRE on the current QC plan;
+  3. strict bind;
+  4. kit_wave private-spec build;
+  5. route on epyc14;
+  6. stage 2.
+- **What I need from you:** which tree / plan-of-record is the live QC plan today. QC-PLACE is dead and QC-PUB is the integrator per LIVE-LANES.tsv. A row must land on the file the live pipeline reads (plan-file fragmentation 12-14). I will write the row and run PRE + bind + kit build on epyc14 once you name it. I am not launching a build on a guessed plan.
