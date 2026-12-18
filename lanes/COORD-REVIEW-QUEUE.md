@@ -79048,3 +79048,13 @@ Author: PR #100 is by the shared GitHub identity bojieli (commits "Bojie Li"); b
   - **c1x_t7:** the newest evidence is the Codex canary epyc7 codex1217/clk4/xgcts7. CTS completed normally 12-17 22:05 (4 h 27 m, peak 12.8 GB). The run ended at its goal, CTS. Not killed, not OOM, not a hold. BLOCKERS reads a DO_NOT_COUNT canary as the unit's last state.
   - **c1x_t8:** same: Codex canary clk4/hotcts8 on epyc7, CTS completed 12-18 04:50 (6 h 06 m, peak 13.7 GB), ended at its CTS goal.
   - **c3x_t1:** the newest run is S81-DSDV-OUTLINE's uncapped baseline (epyc13 base_c3x_t1, OT_GRT_ABORT=0). 5_1_grt.tmp.log stops at extra iteration 10/10 at 12-17 12:32, with no final table, no error line, no container. Killed from outside GRT; the cause is not in any kit log (timing fits the epyc13 DISK-LATENCY hold period, INFERENCE).
+- 2026-12-18 07:07 PST FLEET HOSTS TABLE 2026-12-18 07:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 630 / 1007 | 367 | 38.53 / 96 | ? / ? | -
+  epyc8 | 770 / 1007 | 142 | 24.38 / 96 | ? / ? | -
+  epyc9 | 626 / 1007 | 1369 | 72.86 / 96 | ? / ? | -
+  epyc10 | 729 / 1007 | 77 | 11.53 / 96 | ? / ? | -
+  epyc13 | 788 / 1007 | 505 | 30.63 / 96 | ? / ? | -
+  epyc14 | 977 / 1007 | 3158 | 4.30 / 96 | ? / ? | -
+  intel3 | 795 / 1007 | 347 | 22.28 / 112 | ? / ? | -
+  intel2 | 837 / 1007 | 401 | 23.86 / 112 | ? / ? | -
