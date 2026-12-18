@@ -397,6 +397,7 @@ def drc_state(r):
 BYTES_GONE = ("COUNTED-BYTES-GONE.tsv",)
 BYTES_GONE_COLUMNS = ("die", "unit", "sha256", "reason", "census_date", "method", "verified_copies")
 BYTES_GONE_HEADER = "\t".join(BYTES_GONE_COLUMNS) + "\n"
+BYTES_GONE_OLD_HEADERS = ("die\tunit\tsha256\treason\n", "die\tunit\tsha256\treason\tcensus_date\tmethod\n")
 
 
 def bytes_gone_read(lanes):
@@ -454,6 +455,24 @@ def ensure_bytes_gone_file(lanes):
         tmp.write_text(BYTES_GONE_HEADER)
         os.replace(tmp, p)
         return True
+    # COORD 12-18: a file that holds ONLY an older header (4 or 6 columns, written before verified_copies existed) gets the current header, in place under
+    # the writers' flock; a file with any other content (rows, comments, a hand edit) is never touched
+    import fcntl
+    try:
+        with open(p, "r+") as fh:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+            try:
+                if fh.read() in BYTES_GONE_OLD_HEADERS:
+                    fh.seek(0)
+                    fh.write(BYTES_GONE_HEADER)
+                    fh.truncate()
+                    fh.flush()
+                    os.fsync(fh.fileno())
+                    return True
+            finally:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+    except OSError:
+        pass
     return False
 
 

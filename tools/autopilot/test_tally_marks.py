@@ -491,6 +491,19 @@ def test_the_writer_creates_the_file_header_only_and_never_touches_an_existing_o
     assert M.ensure_bytes_gone_file(tmp_path) is False and "kept" in p.read_text()
 
 
+def test_a_header_only_file_with_an_old_header_gets_the_current_header_and_nothing_else_is_touched(tmp_path):
+    """COORD 12-18: the hub file was created header-only with 4 columns before verified_copies existed"""
+    p = tmp_path / "evidence" / "COUNTED-BYTES-GONE.tsv"
+    p.parent.mkdir()
+    for old in ("die\tunit\tsha256\treason\n", "die\tunit\tsha256\treason\tcensus_date\tmethod\n"):
+        p.write_text(old)
+        assert M.ensure_bytes_gone_file(tmp_path) is True and p.read_text() == HEAD6
+        assert M.ensure_bytes_gone_file(tmp_path) is False and p.read_text() == HEAD6             # idempotent
+    for keep in ("die\tunit\tsha256\treason\nQC\tx\t%s\trow\n" % COLL, "# hand edit\ndie\tunit\tsha256\treason\n", "die\tunit\tsha256\treason\n\n", ""):
+        p.write_text(keep)
+        assert M.ensure_bytes_gone_file(tmp_path) is False and p.read_text() == keep               # rows, comments, anything else: never touched
+
+
 G1 = "1" * 64
 G2 = "2" * 64
 G3 = "3" * 64
