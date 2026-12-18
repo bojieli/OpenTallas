@@ -1330,3 +1330,25 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - marker_defect(so) (auto_export.py:312-336) opens DO_NOT_COUNT in the sign-off's dir AND its parent (:319-323: for d in (sod, dirname(sod)) ... open(join(d,'DO_NOT_COUNT'))), and returns the text when it matches DEFECT_RE|canary|never export (:333-336). My marker text contains 'never export'. Callers: unit() :625-626 ('if not counted and marker_defect(so): err marker names a defect / canary') for spool/host-scan units, :495 (spool) and :1026 (drain release check). Stage-1 sign-off dir = <kit>/stage1, so its parent = the kit dir where the marker sits.
   - Limits: (a) 'not counted' only: a counted-record path bypasses it (these are new uncounted records); (b) the file must survive generation in the kit dir: I re-place and verify it after postgen and before route (the intel2 p14o kits).
   - Belt and braces anyway: when each stage-1 record exists I add EXPORT-HOLD.tsv rows by record sha through the guarded writer (flock, .bak, coord-commit). rt/current carries #306 (8ce6c0de), so further launches of these arms can also run with OT_AUTO_EXPORT=0.
+- 2026-12-18 13:08 PST KV-PV-REBUILD 2026-12-18 UTC -- R83 (changes only)
+  (1) v3 split: the WEST-face variant is not feasible.
+  - The scoping read showed the 671-bit bus arrives only on v3's SOUTH face from pv_S_2 (L2393_0). The west neighbour hgi_WS_3 carries no vport data, so a west landing needs a new relay path through three shared-type hgi tiles (a re-plan of those tiles).
+  - The feasible split is B' (south face): plan-level split of i_vport_W_N_vo_d2 into two narrower hard landings (416 + 257 wide; w416 / w257-style ns masters, 46-60 um wide) seated in the free south-face middle / the 52 um strip east of pvg2_p3. Inside v3 the bus is a pure pass-through, so there is no leaf RTL change. pv_S_2's output port splits (kv3_pv_v2 re-kit). Equivalence: bit-order / cycle proof that A++B equals the old stream, plus lec.py on both kits.
+  - One line: ~2-3 days to a v3 kit (plan event + bind ~0.5 day, v2 + v3 regeneration ~0.5 day, P&R ~1-1.5 days).
+  - I take B' unless you specifically want the west-face re-plan.
+  (2) v2ne P16: will launch on epyc14 (C5 tree present there) once its strict bind passes. The plan + bind are copied path-limited with sha manifests.
+  (3) Noted: no more tree copies to intel2. The intel2 tree copy (70.7 GB) had already completed and verified before this ruling.
+  (4) Non-halo v6/v4ne arms on epyc14 (c5_v6_p14, c5_v4ne_p14): DO_NOT_COUNT "never export until the COUNT-AUDIT batch dry run" re-checked now and present in both kit dirs (written 20:48Z). They are past generation, so it will not be rewritten.
+  (5) Copies I reported "done" that were not verified:
+  - ONE: P14 plan/bind to epyc13. I posted "plan+bind copy there is already planned/replicated"; it had FAILED (ot-tree-replicate NO-ROOM, 700 GB default floor). Corrected at 19:0x.
+  - Status of every other copy I reported:
+  | copy | status |
+  | pc rb1 -> intel3 | MANIFEST-MATCH, 4,877 files |
+  | v6e s2close -> intel3 | MANIFEST-DIFF reported as such: 7 so0 files rewritten by the queue relaunch; later deleted by ot-sweep alias bug |
+  | tree + CDX17t plan/bind -> epyc14 | tool-verified (200 files each) |
+  | P14 plan/bind -> epyc14 | rc 0 verified |
+  | P9o11 plan + bind_t4c -> epyc13 | tool-verified 200 files each (10:10Z) |
+  | P15b trimmed -> epyc10 | manifest d6967db5 both ends |
+  | P14 trimmed -> intel2 | manifest be96159c both ends |
+  | tree -> intel2 | verified, 200 files |
+  - The two misdirected "local" copies (epyc7) were reported as failed, not done.
