@@ -83995,3 +83995,4 @@ D. Remaining nits (not blocking)
 - OPS-LANE 14:19 PST trend: intel3 scratch2 168163 MB.
 - 2026-12-18 14:19 PST FLEET load table: 2026-12-18T22:19:15Z | intel2 53.39/112 676GB MemAvailable, disk 82% used | epyc7 71.21/96 330GB MemAvailable, disk 66% used | epyc8 15.93/96 724GB MemAvailable, disk 100% used | epyc9 103.28/96 368GB MemAvailable, disk 86% used | epyc10 62.79/96 534GB MemAvailable, disk 98% used | epyc13 75.06/96 498GB MemAvailable, disk 94% used | epyc14 74.42/96 442GB MemAvailable, disk 66% used | intel3 36.59/112 568GB MemAvailable, disk 96% used
 - OPS-LANE 14:19 PST trend: epyc10 scratch2 158297 MB (floor 50 GB), epyc14 scratch2 2450587 MB (floor 150 GB).
+- 2026-12-18 14:20 PST FLEET epyc8 disk 14:20 PST: 100% used, 49 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
