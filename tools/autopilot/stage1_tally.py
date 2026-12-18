@@ -193,14 +193,9 @@ OLD_STACK = "OLD-STACK.tsv"                  # odb sha256, die, unit, top signal
 
 def old_stack_line(rows, lanes):
     """counted units whose routed database has signal wire on M10 or above: still counted, shown apart, reroute pending"""
-    top = {}
-    try:
-        for ln in (Path(lanes) / OLD_STACK).read_text().split("\n"):
-            f = ln.split("\t")
-            if len(f) >= 4 and len(f[0]) == 64 and f[3].lstrip("M").isdigit() and int(f[3].lstrip("M")) >= 10:
-                top[f[0]] = f[3]
-    except OSError:
+    if not (Path(lanes) / OLD_STACK).exists():
         return "OLD-STACK (signal wire on M10 or above, reroute pending): not listed yet (lanes/OLD-STACK.tsv)\n"
+    top = tally_marks.old_stack(lanes)                  # one reader: a granted M10-M11 exception is not old stack (COORD 12-18, R81 D3)
     hit = [r for r in rows if r["die"] != "HBM" and r["stage1"] == "yes" and r["odb_sha256"] in top]
     return "OLD-STACK (signal wire on M10 or above, reroute pending; counted below, shown apart): stage 1 %d, of which signed off %d (%s)\n" % (
         len(hit), sum(r["signed"] == "yes" for r in hit), ", ".join("%s %d" % kv for kv in sorted(Counter(r["die"] for r in hit).items())) or "none")
@@ -208,14 +203,7 @@ def old_stack_line(rows, lanes):
 
 def net_line(rows, lanes):
     """REVIEW-R23: stage 1 that stands = stage 1 minus old-stack records (re-route pending) and units counted on the signed flag alone"""
-    old = set()
-    try:
-        for ln in (Path(lanes) / OLD_STACK).read_text().split("\n"):
-            f = ln.split("\t")
-            if len(f) >= 4 and len(f[0]) == 64:
-                old.add(f[0])
-    except OSError:
-        pass
+    old = tally_marks.old_stack(lanes)
     parts, tot, to, tf, tv = [], 0, 0, 0, 0
     for _, short in DIES[:4]:
         one = [r for r in rows if r["die"] == short and r["stage1"] == "yes"]
@@ -545,6 +533,65 @@ def series_line(rows, stamp):
     per = lambda f: "\t".join(str(sum(r["die"] == s and f(r) for r in act)) for _, s in DIES[:4])
     return "\t".join([stamp, per(lambda r: r["stage1"] == "yes"), per(lambda r: r["signed"] == "yes"),
                       per(lambda r: r["stage1"] == "yes" and r.get("old_stack") == "yes")])
+
+
+DRC_SERIES = "DRC-PROVEN-SERIES.tsv"
+
+
+def drc_proven_line(rows, stamp):
+    """COORD 12-18 (R81): one row per publish, HEAD / QC / HEAD+QC signed units whose counted database has a fresh drc_truth real 0 (the table's 'DRC proven');
+    needs tally_marks._SWEEP loaded (set_sweep).  STAGE1-SERIES carries no DRC split, so this is its companion"""
+    n = lambda die: sum(r["die"] == die and r["stage1"] == "yes" and r["signed"] == "yes" and tally_marks.drc_state(r) == "proven" for r in rows)
+    h, q = n("HEAD"), n("QC")
+    return "\t".join([stamp, str(h), str(q), str(h + q)])
+
+
+def _last_per_day(path, col, days=7):
+    """-> [(YYYY-MM-DD, value)] the LAST row of each day (a publish's own time order), the newest `days` days; col = column index of the number"""
+    try:
+        lines = [ln.split("\t") for ln in Path(path).read_text().split("\n") if ln and not ln.startswith("#")]
+    except OSError:
+        return []
+    last = {}
+    for f in lines:
+        if len(f) > col and f[0][:10].count("-") == 2:
+            try:
+                last[f[0][:10]] = int(f[col])
+            except ValueError:
+                pass
+    return sorted(last.items())[-days:]
+
+
+def per_day_lines(lanes, days=7):
+    """COORD 12-18 (R81 D: 'published nowhere'): STAGE 1 PER DAY (four dies, the last publish of each day, newest 7 days, with the day-over-day change) from
+    STAGE1-SERIES.tsv, and HEAD+QC DRC PROVEN PER DAY from DRC-PROVEN-SERIES.tsv (that series starts at its first row; no earlier history exists)"""
+    def fmt(series):
+        out, prev = [], None
+        for d, v in series:
+            out.append("%s %d%s" % (d[5:], v, "" if prev is None else " (%+d)" % (v - prev)))
+            prev = v
+        return ", ".join(out) or "no data"
+    ser = Path(lanes) / "STAGE1-SERIES.tsv"
+    try:
+        per_day = {}
+        for ln in ser.read_text().split("\n"):
+            f = ln.split("\t")
+            if ln and not ln.startswith("#") and len(f) >= 5 and f[0][:10].count("-") == 2:
+                try:
+                    per_day[f[0][:10]] = sum(int(x) for x in f[1:5])
+                except ValueError:
+                    pass
+        stage1 = sorted(per_day.items())[-days:]
+    except OSError:
+        stage1 = []
+    drc = _last_per_day(Path(lanes) / DRC_SERIES, 3, days)
+    first = ""
+    try:
+        first = next(ln.split("\t")[0] for ln in (Path(lanes) / DRC_SERIES).read_text().split("\n") if ln and not ln.startswith("#"))
+    except (OSError, StopIteration):
+        pass
+    return ("STAGE 1 PER DAY (four dies, last publish of each day, newest %d days; MM-DD value (change)): %s\n"
+            "HEAD+QC DRC PROVEN PER DAY (last publish of each day; series starts %s): %s\n" % (days, fmt(stage1), first[:16] or "at the next publish", fmt(drc)))
 
 
 def sort_series(path):
@@ -954,11 +1001,12 @@ def _write_locked(items, cache_path, coord, stamp=None):
     if not rows:
         raise RuntimeError("no plan units in %s: nothing written" % cache_path)
     tally_marks.set_sweep(lanes, rows)
+    _append(lanes / DRC_SERIES, "# time\tHEAD DRC proven\tQC DRC proven\tHEAD+QC DRC proven", [drc_proven_line(rows, stamp)])
     _put(lanes / "STAGE1-TALLY.tsv", "# %s tools/autopilot/stage1_tally.py\n" % stamp + "\n".join(
         ["\t".join(COLS)] + ["\t".join(str(r.get(k, "")).replace("\t", " ") for k in COLS) for r in rows]) + "\n")
     note = held_note(lanes)
     _put(lanes / ".tally.last", (lanes / "STAGE1-TALLY.tsv").read_text())
-    _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + pin_scan_line(rows, lanes) + cell_pins_line(rows, lanes) + explorer_numbers(rows, lanes) + alias_line(lanes) + old_stack_line(rows, lanes)
+    _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + per_day_lines(lanes) + pin_scan_line(rows, lanes) + cell_pins_line(rows, lanes) + explorer_numbers(rows, lanes) + alias_line(lanes) + old_stack_line(rows, lanes)
          + tally_marks.provisional_waiver_line(lanes) + tally_marks.summary_lines(rows) + tally_marks.three_number_table(rows) + summary_text(rows, stamp) + note)
     _put(lanes / "EQUIVALENCE-PENDING.tsv", tally_marks.pending_text(rows, lanes, stamp))
     mtc, msum, mcnt = tally_marks.marks_to_clear(rows)                       # OWNER 12-10: other marks are fixed and re-routed; refreshed every count run
@@ -980,7 +1028,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
     _put(lanes / "COLUMN-ROSTER.tsv", roster_text(rows, items, lanes))
     _put(lanes / "PUBLISHED-COUNT.txt", published_text(rows, stamp, run, hashes,
                                                       time.strftime("%Y-%m-%d %H:%M", time.localtime(scanned)) if scanned else "unknown", proven_counts(rows, lanes),
-                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes), drift) + tally_marks.provisional_waiver_line(lanes))
+                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes), drift) + tally_marks.provisional_waiver_line(lanes) + per_day_lines(lanes))
     _put(lanes / ".tally.scan", "%f\n" % scanned)
     return rows
 

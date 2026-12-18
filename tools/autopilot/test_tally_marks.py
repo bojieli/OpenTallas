@@ -505,6 +505,20 @@ def test_a_header_only_file_with_an_old_header_gets_the_current_header_and_nothi
         assert M.ensure_bytes_gone_file(tmp_path) is False and p.read_text() == keep               # rows, comments, anything else: never touched
 
 
+def test_old_stack_exception_binds_to_unit_die_and_database(tmp_path):
+    """COORD 12-18: an exception row excepts only its own unit (and die, and database when it names one)"""
+    a, b, c = "1" * 64, "2" * 64, "3" * 64
+    (tmp_path / "OLD-STACK.tsv").write_text("# h\n%s\tKV\tu1\tM11\n%s\tKV\tu2\tM10\n%s\tQC\tu3\tM10\n" % (a, b, c))
+    head = "# unit\tlayer\treason\towner\tcounted\tdie\tdb_sha12\n"
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(
+        head + "u1\tM11\tr\to\tc\tKV\t%s\n" % ("9" * 12)             # right unit and die, a DIFFERENT database: not excepted
+        + "other\tM10\tr\to\tc\tKV\t-\n"                             # another unit at the same layer and die: u2 stays marked
+        + "u3\tM10\tr\to\tc\tKV\t-\n")                               # right unit, other die (u3 is QC): stays marked
+    assert M.old_stack(tmp_path) == {a, b, c}
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(head + "u1\tM11\tr\to\tc\tKV\t%s\n" % a[:12] + "u2\tM10\tr\to\tc\tkv\t-\n" + "u3\tM10\tr\to\tc\tQC\t-\n")
+    assert M.old_stack(tmp_path) == set()
+
+
 def test_a_non_utf8_file_is_left_untouched_not_a_crash(tmp_path):
     """#251 review: UnicodeDecodeError was not caught in the header branch"""
     p = tmp_path / "evidence" / "COUNTED-BYTES-GONE.tsv"
