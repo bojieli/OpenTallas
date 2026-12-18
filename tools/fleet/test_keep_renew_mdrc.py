@@ -158,3 +158,12 @@ def test_rec_dirs_at_any_depth_are_protected(monkeypatch, tmp_path):
     _guard(monkeypatch, tmp_path)
     assert "keep marker" in (T.refuse(deep / "r.json") or "")
     assert T.refuse(runs["f"] / "mgd" / "big.gds") is None
+
+
+# OWNER RULE 6 (COORD 12-18): the default delete guard no longer applies the marker / 48 h kit recency / copied-data ctime holds.  These tests exercise those rules as
+# the opt-in rules they now are (G.KEEP_MARKERS, G.KIT_SCOPE_RECENT_H, G.RECENT_CTIME; OT_GUARD_KEEP_MARKERS=1 etc. in the environment).
+@pytest.fixture(autouse=True)
+def _rule6_opt_in(monkeypatch):
+    monkeypatch.setattr(T.G, "KEEP_MARKERS", True)
+    monkeypatch.setattr(T.G, "KIT_SCOPE_RECENT_H", 48.0)
+    monkeypatch.setattr(T.G, "RECENT_CTIME", True)

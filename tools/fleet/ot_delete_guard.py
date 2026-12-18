@@ -1082,7 +1082,7 @@ def container_mount_text(timeout=None):
 
 SEALED_MARKERS = (".fork.json", "sealed.json", "SHA256SUMS")      # a tree root (or any ancestor below the lane dir) holding one is a sealed source / reference tree
 RECENT_MIN = float(os.environ.get("OT_GUARD_RECENT_MIN", "15"))
-RECENT_CTIME = os.environ.get("OT_GUARD_RECENT_CTIME", "1") != "0"      # FLEET-FIX 12-17: the recent-write scan tests ctime as well as mtime
+RECENT_CTIME = os.environ.get("OT_GUARD_RECENT_CTIME", "0") == "1"      # FLEET-FIX 12-17: the recent-write scan tests ctime as well as mtime
 # The copied-data window (a ctime move that is NOT a plain write: cp -p / cp -a / rsync -a / tar x / hard-link restore / chmod / rename, i.e. ctime more than
 # RECENT_CTIME_SKEW_S AHEAD of mtime) is wider than the mtime window: three hourly sweep cycles (PR-REVIEW-175 round 2).  A plain write moves ctime together with
 # mtime, so it is idle after RECENT_MIN as before.  Beyond the window only a lease / .ot-keep-until protects copied data.  OT_GUARD_RECENT_CTIME_MIN overrides;
@@ -1175,7 +1175,7 @@ def recent_guard_mode():
     return "mtime+ctime" if RECENT_CTIME else "mtime-only"
 
 
-def recent_write_refusal(t, minutes=None, timeout=None):
+def recent_write_refusal(t, minutes=None, timeout=None, marks=None):
     """blind-spot insurance (not an age rule): a file under t written in the last 15 min (mtime) means a job we mis-see is still writing; an idle dir passes after 15 min.
     FLEET-FIX 12-17: a file whose ctime moved without a plain write (ctime more than 60 s ahead of mtime: copy, restore, link, chmod, rename) is refused for 180 min.
     A plain write is NOT covered for 180 min: its ctime moves with its mtime.
@@ -1186,7 +1186,8 @@ def recent_write_refusal(t, minutes=None, timeout=None):
     COORD 12-17 (PR #154): a walk find could not finish (an unreadable dir, a vanished dir) read as "idle"; it is repeated as root (run_find) and refuses
     when that fails too."""
     mins = RECENT_MIN if minutes is None else minutes
-    want_marks = os.path.isdir(t) and not os.path.islink(t) and not _below_keep_floor(t)   # under the floor every marker is void: no walk for them
+    marks = KEEP_MARKERS if marks is None else marks      # OWNER RULE 6 (12-06, COORD 12-18): a marker below the target keeps nothing unless OT_GUARD_KEEP_MARKERS=1
+    want_marks = marks and os.path.isdir(t) and not os.path.islink(t) and not _below_keep_floor(t)   # under the floor every marker is void: no walk for them
     if mins <= 0 and not want_marks:
         return None
     cap = RECENT_SCAN_S if timeout is None else timeout
@@ -1267,7 +1268,7 @@ def canon_text(text):
 #   No kit root: nothing changes.  The target's own recency / liveness stays the other checks' job.  FAIL CLOSED (COORD 12-17): a walk that cannot
 #   finish even as root (run_find), a timeout, no docker answer, no process path list or an unlistable kit refuses, with the cause in the reason.
 KIT_SCOPE = "kit-scope"
-KIT_SCOPE_RECENT_H = 48.0
+KIT_SCOPE_RECENT_H = float(os.environ.get("OT_GUARD_KIT_RECENT_H", "0"))      # 0 = no age hold (owner rule 6); 48 restores the 12-17 rule
 KIT_SCOPE_MAX_UP = 7                 # COORD 12-17: <kit>/run/results/<tool>/<design>/base/<file> is 6 below the kit
 KIT_SCOPE_CACHE_S = 20.0             # the recent-file memory: it only ever REFUSES (a recent file seen in the last walk, re-checked by lstat), never allows
 KIT_LIVE_MAX_AGE_S = 5.0             # the oldest process scan / container mount list the kit check accepts (a supplied ptext older than this is rescanned)
@@ -1309,7 +1310,7 @@ def _under(p, d):
 
 
 def _in_window(mt, now):
-    return now - KIT_SCOPE_RECENT_H * 3600 < mt <= now + 1
+    return KIT_SCOPE_RECENT_H > 0 and now - KIT_SCOPE_RECENT_H * 3600 < mt <= now + 1
 
 
 def _kit_link_refusal(link, k, now):
@@ -1345,8 +1346,10 @@ def _kit_recent(k, t, now, cap, ev):
             pass
     ev["cache"] = "walk"
     cut = now - KIT_SCOPE_RECENT_H * 3600      # window (cut, now]: a file dated in the future (skewed clock, restored archive) is not a recent write
-    r, err = run_find([k, "(", "-samefile", t, "-prune", ")", "-o", "(", "-type", "l", "-printf", "L%p\\0", ")", "-o",
-                       "(", "-type", "f", "-newermt", "@%d" % int(cut), "!", "-newermt", "@%d" % (int(now) + 1), "-printf", "R%p\\0", "-quit", ")"], cap, ev)
+    expr = [k, "(", "-samefile", t, "-prune", ")", "-o", "(", "-type", "l", "-printf", "L%p\\0", ")"]
+    if KIT_SCOPE_RECENT_H > 0:
+        expr += ["-o", "(", "-type", "f", "-newermt", "@%d" % int(cut), "!", "-newermt", "@%d" % (int(now) + 1), "-printf", "R%p\\0", "-quit", ")"]
+    r, err = run_find(expr, cap, ev)
     if err:
         return None, err
     links = []
@@ -1426,6 +1429,83 @@ def kit_live_refusal(target, ptext=None, mounts=None, levels=None):
         why = _kit_live(k, t, live, mounts)
         if why:
             return "%s: %s" % (KIT_SCOPE, why)
+    return None
+
+
+# KIT-CONSUMER (COORD 12-18, replaces the 48 h hold by STATE; owner rule 6: only a running thing keeps a path).  A kit root K above the target is held by:
+#   (1) a LIVE STAGE-2 HOLDER: K/.stage2-queue.lock is flock-held (stage2_queue.sh takes it after the stage-1 record wait and holds it for the whole stage 2; a holder the
+#       process scan cannot see -- another user, another namespace -- still shows here), unless stage 2 is terminal;
+#   (2) a LIVE UNIT NAMING THE KIT: a process command line or container mount that names K (ot-run / ot-heavy / stage2_close.py --kit K / --base K/...).
+# stage2_queue.sh marks a step done in these ways, all TERMINAL: K/s2close/S2CLOSE.json exists (stage 2 finished), K/.no_stage2 exists, or the last STAGE2-QUEUE line of a
+# *.queue.log says "stage2_close exit N", "dropped from stage 2", "HELD by", "already went through stage 2", "no routed database" or "gives the kit up".  A
+# non-terminal queue log whose holder is dead (lock free, nothing names the kit) keeps NOTHING: a queued step with no running holder is not a consumer (rule 6).
+S2_TERMINAL = ("stage2_close exit", "dropped from stage 2", "HELD by", "already went through stage 2", "no routed database", "gives the kit up")
+S2_LOCK = ".stage2-queue.lock"
+
+
+def stage2_terminal(k):
+    """True when stage 2 of kit k is finished or dropped: S2CLOSE.json / .no_stage2 exist, or the last STAGE2-QUEUE line of a *.queue.log is terminal"""
+    if os.path.lexists(os.path.join(k, "s2close", "S2CLOSE.json")) or os.path.lexists(os.path.join(k, ".no_stage2")):
+        return True
+    last = None
+    try:
+        for n in sorted(os.listdir(k)):
+            if not n.endswith(KIT_MARK_SUFFIX):
+                continue
+            try:
+                with open(os.path.join(k, n), "rb") as fh:
+                    fh.seek(0, os.SEEK_END)
+                    fh.seek(max(0, fh.tell() - 65536))
+                    for ln in fh.read().decode("utf-8", "replace").splitlines():
+                        if "STAGE2-QUEUE" in ln:
+                            last = ln
+            except OSError:
+                continue
+    except OSError:
+        return False
+    return bool(last) and any(x in last for x in S2_TERMINAL)
+
+
+def stage2_lock_held(k):
+    """True when K/.stage2-queue.lock is flock-held by a live holder (probe: a non-blocking exclusive flock fails).  An unreadable lock is NOT held."""
+    import fcntl
+    p = os.path.join(k, S2_LOCK)
+    try:
+        fd = os.open(p, os.O_RDONLY | os.O_NONBLOCK)
+    except OSError:
+        return False
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            return True
+        fcntl.flock(fd, fcntl.LOCK_UN)
+        return False
+    finally:
+        os.close(fd)
+
+
+def kit_consumer_refusal(t, ptext=None, mounts=None):
+    """-> "kit-consumer: ..." when a kit root above t is held by a live stage-2 holder or a live unit that names it (see the block above), else None"""
+    kits = [k for k in kit_roots_of(t) if k != t.rstrip("/")]
+    if not kits:
+        return None
+    ev = EVID.setdefault("kit_consumer", {})
+    txt = None
+    for k in kits:
+        if not stage2_terminal(k) and stage2_lock_held(k):
+            ev.update(kit=k, result="lock")
+            return "kit-consumer: stage-2 holder alive on kit %s (%s is flock-held and stage 2 is not finished)" % (k, S2_LOCK)
+        if txt is None:
+            pt = ptext if ptext is not None else live_text()
+            m = mounts if mounts is not None else container_mount_text()
+            if m is None:
+                ev["result"] = "no docker answer"
+                return "kit-consumer: docker did not answer: cannot tell whether a container uses kit %s (retried next pass)" % k
+            txt = canon_text(str(pt) + "\n" + m)
+        if names_path(txt, canon(k)):
+            ev.update(kit=k, result="named")
+            return "kit-consumer: a running process or container names kit %s" % k
     return None
 
 
@@ -1665,6 +1745,10 @@ def refuse(target, protected=None, ptext=None, why_list=None, current=None, allo
     return why
 
 
+# OWNER RULE 6 (12-06) + COORD 12-18: only a RUNNING process / container keeps a path.  The .ot-keep-until marker (target, ancestors, below a dir target), the 48 h kit
+# recency hold and the copied-data ctime clause are OFF in the default path; OT_GUARD_KEEP_MARKERS=1, OT_GUARD_KIT_RECENT_H=48 and OT_GUARD_RECENT_CTIME=1 restore them
+# (tests, emergencies).  A kit between steps is held by its STATE (kit_consumer_refusal), not by an age.
+KEEP_MARKERS = os.environ.get("OT_GUARD_KEEP_MARKERS", "0") == "1"
 KEEP_MARK = _omm.KEEP_MARK        # R34-1209 (COORD, DIE-S81-KV t2_att bind loss): a result dir an owner has not exported yet
 KEEP_MAX_S = _omm.KEEP_MAX_S     # bounded: the marker never protects for more than 48 h from its own mtime (disk never blocks, OWNER 12-06)
 # OPS-LANE 12-14 (COORD): the floor was 150 GB, which on hosts at 87-98 % used voided EVERY marker (epyc8 MERGED-DRC-2/mdrc8 swept with a lane marker to 12-28,
@@ -2063,9 +2147,10 @@ def _refuse_running_only(target, ptext=None):
     if sr_:
         return sr_
     rp = os.path.realpath(ab)            # markers are read on the real filesystem path (canon() maps every scratch root to scratch2)
-    km_ = keep_marker_refusal(rp) or ancestor_keep_refusal(rp)
-    if km_:
-        return km_
+    if KEEP_MARKERS:
+        km_ = keep_marker_refusal(rp) or ancestor_keep_refusal(rp)
+        if km_:
+            return km_
     cd_ = counted_db_refusal(t)
     if cd_:
         return cd_
@@ -2078,6 +2163,9 @@ def _refuse_running_only(target, ptext=None):
     rw_ = recent_write_refusal(rp)
     if rw_:
         return rw_
+    kc_ = kit_consumer_refusal(rp, ptext)
+    if kc_:
+        return kc_
     return kit_scope_refusal(rp, ptext)      # last: the target's own checks first, then the kit around it (KIT-SCOPE 12-17)
 
 
