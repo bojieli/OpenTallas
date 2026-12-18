@@ -83422,3 +83422,5 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 16:38 PST trend: epyc10 scratch2 16091 MB (floor 50 GB), epyc14 scratch2 74856 MB (floor 150 GB). ALARM epyc10 below 35 GB; ALARM epyc14 below 90 GB;
 - 2026-12-17 16:39 PST FLEET watch: epyc7 MemAvailable 8.2% (line 10%, level 1). Top 3 by memory: 64 GB /prd-s2eco-dp_kv3_pc_v1__cl7f648944__r817e6c402-3660361 paused=false oth-ubuntu-4096807-1797494819;63 GB /prd-s2eco-dp_kv3_pc_v1__cl7f648944__r825eb3cd0-2808246 paused=false oth-ubuntu-4096835-1797494819;62 GB /prd-s2eco-dp_kv3_pc_v1__cl4ea58a5c__r828e1c2a5-3958134 paused=false oth-ubuntu-185587-1797495261; No action by me.
 - 2026-12-17 16:40 PST FLEET epyc8 disk 16:40 PST: 100% used, 11 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- OPS-LANE 16:40 PST epyc13 canary 256 MB dsync: 5.542898716 s
+- 2026-12-17 16:40 PST FLEET epyc14 scratch2 free 74 GB (< 150): fleet floor alarm
