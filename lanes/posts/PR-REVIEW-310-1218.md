@@ -1,3 +1,18 @@
+# PR-REVIEW-310-1218 (UPDATED, round 4: conflict-resolution glance)
+
+## ROUND 4: head 028f31a8635e525bbb3b6795a76d2059f26cfb29 (gh-verified full sha; approved head d8d93221235e; base = origin/main 858fcc7496bc, which equals the merge-base)
+
+### VERDICT R4: APPROVE on 028f31a8635e (the merge is clean; #308/#311/#316/#317 intact)
+
+- Diff vs origin/main is ONLY #310: 5 files, 462 insertions, 7 deletions. count_inputs.py (+SWAP-ALLOWED.tsv in INPUTS), hub_coord.py (+1 OPTIONAL_LEDGERS line), stage1_tally.py (the swap guard hunks: tally() signature + guard block, change_rows via_pin, _write_locked wiring, headers; `baseline(lanes)` moved before the tally call and the later duplicate call removed: one call remains), swap_allowed.py (new), test_stage1_tally.py (259 added lines, 0 deleted: the conflict resolution kept both sides). tally_marks.py, auto_export.py and every other file are untouched, so nothing from #308 (tally_marks bound_obligation), #311/#317 (auto_export counted_name_blocker), #316 (unknown_after_drop_line) is reverted or duplicated.
+- Tests: 586 pass (test_stage1_tally, test_tally_marks, test_hub_coord, test_count_inputs, all 31 test_auto_export*.py).
+- Mutants: 22 run on the merged code, 21 killed, 1 survived. #310 (11): condition inverted, row by unit only, guard off, pin to counted db authorises, waiting blocks publish, left announcement removed, blank-record db compare removed, writer die map wrong, dry-run writes, gate path not required, duplicate allowed: all killed. #308 (4): mark kept when it names another db, unbound mark not labelled, stale mark not replaced, no-counted-db guard removed: all killed. #316 (2): dropped-count wrong killed; 'unknown includes FAIL rows' survived (equivalent: drc_state labels a FAIL row 'fail', never 'unknown', so the exclusion is redundant). #311/#317 (5): no block for scan/stage1, counted exempt removed, same db at a new path blocked, retired rows block, refusal text without enqueue: all killed.
+- PR body text (pin line only while the counted db is still a candidate, else 'COUNTED RECORD LEFT THE CANDIDATES'; gate text path shape only) matches what I verified in R3.
+
+Scratch dir removed after this post. Earlier rounds follow unchanged.
+
+----------------------------------------------------------------
+
 # PR-REVIEW-310-1218 (UPDATED, round 3)
 
 ## ROUND 3: head d8d93221235e370c4a4d5c69ab117d94fb9ec3aa (gh-verified full sha; R2 head c8adfb1152d6, round 1 head ec8717a3d598)
