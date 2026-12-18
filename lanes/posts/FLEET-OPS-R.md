@@ -5660,3 +5660,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   - epyc7__hubWi_wq4_bind: 53 files, 3ffe87222fd48985. The hub_Wi scoped strict bind, whole (585 MB).
   - epyc7__hubC_prune_d933236c: 4 files, b78c291adf61c872. 854ef6d4, pruned d933236c + receipt + ledger.
   - After the KV-HUBC jobs reading epyc7 KV-HUBC/hubWi_qnorth2 and KV-HUBC/hubC_4320 end, both dirs are free to go.
+- 2026-12-18 12:00 PST FLEET HOSTS TABLE 2026-12-18 12:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 262 / 1007 | 550 | 98.21 / 96 | ? / ? | -
+  epyc8 | 727 / 1007 | 99 | 41.33 / 96 | ? / ? | -
+  epyc9 | 251 / 1007 | 1074 | 140.89 / 96 | ? / ? | -
+  epyc10 | 615 / 1007 | 231 | 37.35 / 96 | ? / ? | -
+  epyc13 | 166 / 1007 | 492 | 142.61 / 96 | ? / ? | -
+  epyc14 | 242 / 1007 | 2489 | 112.02 / 96 | ? / ? | -
+  intel3 | 525 / 1007 | 210 | 61.74 / 112 | ? / ? | -
+  intel2 | 875 / 1007 | 247 | 14.48 / 112 | ? / ? | -
