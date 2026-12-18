@@ -84166,3 +84166,9 @@ Everything else (docker, image, file, call-site count, >= 0 rule) is killed.
 - OPS-LANE 14:49 PST trend: intel3 scratch2 163184 MB.
 - 2026-12-18 14:49 PST FLEET load table: 2026-12-18T22:49:39Z | intel2 41.83/112 687GB MemAvailable, disk 80% used | epyc7 77.96/96 353GB MemAvailable, disk 66% used | epyc8 10.25/96 722GB MemAvailable, disk 100% used | epyc9 93.83/96 497GB MemAvailable, disk 86% used | epyc10 43.04/96 645GB MemAvailable, disk 99% used | epyc13 49.66/96 658GB MemAvailable, disk 94% used | epyc14 73.32/96 431GB MemAvailable, disk 66% used | intel3 46.72/112 593GB MemAvailable, disk 96% used
 - 2026-12-18 14:50 PST FLEET epyc8 disk 14:50 PST: 100% used, 43 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- **12-18 22:50Z, SILENT-3H-IN-CTS c3x_t1_m11 (epyc9, dpkit-dsdv_slice_c3x_C__t1-1876349): ALIVE and slow, not dead (EXTRACTED).**
+  - CTS OpenROAD pid 3630939: elapsed 3 h 11 m, CPU time 3 h 16 m (~102% of one core, advancing during the check), RSS 11.5 GB.
+  - 4_1_cts.tmp.log last written 20:02Z; its last lines are the STAGE1-FAST skips of subtree/tap_balance.
+  - Single-threaded CTS work after the skips. No action: resume never restart, and nothing to resume.
+- **pvso_entry__t2 M11 arm (intel2):** not yet at GRT; a watcher reports its GRT-0021 line.
+- OPS-LANE 14:50 PST trend: epyc10 scratch2 142734 MB (floor 50 GB), epyc14 scratch2 2458162 MB (floor 150 GB).

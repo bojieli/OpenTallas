@@ -2106,3 +2106,8 @@ My own pairs, checked (EXTRACTED):
   - Kit: intel2 m11regen/pvso_t2_m11, built with dsdv_rebuild_kit --max-layer M11 --keep-source-views, plan 33aebeb712b4. Same macro_place 3adfcfcf10fc5000 as the M9 arm; density 0.35 and DIE unchanged.
   - Launch: unit oth-ubuntu-2535062-1797633686, goal grt, OT_LAYER_PROBE=1 in the env. Labelled as a measurement run.
 - **Exception row (waiver path):** the dry run is REFUSED until the M11 GRT log exists. The auth row text (cite line 1351, log sha256 8da039b5…, run_grt.log sha256 5ff12dc2…, unit oth-ubuntu-359402-1797602597) went to COORD.
+- **12-18 22:50Z, SILENT-3H-IN-CTS c3x_t1_m11 (epyc9, dpkit-dsdv_slice_c3x_C__t1-1876349): ALIVE and slow, not dead (EXTRACTED).**
+  - CTS OpenROAD pid 3630939: elapsed 3 h 11 m, CPU time 3 h 16 m (~102% of one core, advancing during the check), RSS 11.5 GB.
+  - 4_1_cts.tmp.log last written 20:02Z; its last lines are the STAGE1-FAST skips of subtree/tap_balance.
+  - Single-threaded CTS work after the skips. No action: resume never restart, and nothing to resume.
+- **pvso_entry__t2 M11 arm (intel2):** not yet at GRT; a watcher reports its GRT-0021 line.
