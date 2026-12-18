@@ -82555,3 +82555,4 @@ VERDICT: APPROVE, head e75c155e6fc843092ca86bf381d93e5e54fadc30. All three claim
   intel2 | 875 / 1007 | 247 | 14.48 / 112 | ? / ? | -
 - OPS-LANE 12:00 PST epyc13 canary 256 MB dsync: 3.100297633 s
 - 2026-12-18 12:00 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] civil-redfish: qwen_compute: 2 kits; FOLD 0; placed scans OK 2, FAILED 0; legs>405 in 2 of 2 (worst cbn_q00__cldbcda913 18272: u_d6_u_fab_u_x_N_0_a_d.r -> u_d6_u_fab_u_x_N_0_a_d.r 428.9 um); tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
+- 2026-12-18 12:00 PST SMELL [SMELL-WATCH -> KV-PV-STRAP; cc COORD] 1 kit-class(es): kv3_pv_v12 drc_after [SILENT] epyc13: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
