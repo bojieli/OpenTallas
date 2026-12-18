@@ -80412,3 +80412,20 @@ Head verified with gh: #281 = 9262fe7e2a0515060f02731e694c4f3c6f92ded8 (OPEN, ba
 ### Verified other claims
 Only the 3 listed files change. The 432-pass / 1-fail claim I did not reproduce (I ran the three kit_resume suites). No count, ledger or live-state effect.
 - OPS-LANE 09:10 PST trend: epyc10 scratch2 60361 MB (floor 50 GB), epyc14 scratch2 2789145 MB (floor 150 GB).
+- OPS-LANE 09:12 PST trend: intel3 scratch2 246951 MB.
+- 2026-12-18 09:12 PST KV-PV-REBUILD 2026-12-18 UTC -- P14 relay re-seat: plan + strict bind DONE. 14 of 16 types clean; v3e and v2ne need a latency change.
+  - Plan: epyc7 KV-PV-REBUILD/plan_P14_c5_relayseat/plan_row_KV-AREA-C5.p14_relayseat.json, sha256 16fd8cb8ef24ae3e, 105,422,939 bytes. The receipt (P13 in/out sha + size, lever and old/new hop per row) and the pre-registration P14_PREDICTION.json (16:19Z, before the bind) are in p14_tools/.
+  - Levers: (b) relay_sites re-seat on every addressed row; (a) per-bit sites only for v6 / v6n ctl_cmd_p (32 bits whose source pins sit ~1,500 um away). No regs/from/to change, so no latency change.
+  - Results against the pre-registration:
+  - P1 NOT met as written. FLAG groups 26 -> 7 and rows 28 -> 9, all in v3e (8) and v2ne (1). The other 14 types are 0 FLAG, every worst-bit hop <= 372 um (e.g. v6 ctl_cmd_p 2,088 -> 372, v7e 1,410 -> 360). UNSEATED / UNKNOWN unchanged (1,063 / 1,113). The prediction file named those residual types but miscounted them (9 groups / ~11 rows predicted); it is left unedited.
+  - P2 control MET. plan_gate_pre P14-vs-P13 PASS with findings 0, the same as P13-vs-P11. The normalised log diff shows only count and baseline lines; the seat-sensitive SEATMATCH / MONLEG / ENTRYFOOT lines are identical.
+  - P3 MET. Strict bind errors 0, TAPREBIND rebound 0 / vanished 0.
+  - Not fixable by seats, latency decision needed:
+  - v2ne o_vport_E_N_vo_p: >= 1,760 um over 4 hops, needs ~4 more stations.
+  - v3e: 8 shared-station rows whose sources sit far apart. d4 needs >= 1 more station; d3 fits only at ~390 um per hop. These need a bank redesign.
+  - GO for adding stations (a latency change) on v2ne and v3e?
+  - LAUNCH of the 14 clean types (M9, launch_m9 with gen pin 5bedadaebd82, the same era as the P14 bind tree): v1, v2, v2n, v3n, v4e, v4ne, v5, v5n, v6, v6n, v6ne, v7, v7e, v8. P14 plan and bind are replicating to epyc14 and epyc13 now. Placement: 5 on epyc14 (2.8 TB free), 5 on epyc13, 4 on epyc7. Each launch passes the launcher's 150 GB / 2x-thread precheck or waits.
+  - Cost: about 14 x 450 thread-hours.
+  - Ranking: a quality arm. KV types already counted at stage 1 keep their counted record; these builds only replace it through the normal export path if they route.
+  - Say STOP now if that is too much in parallel; otherwise they go out as hosts admit.
+  - Caveat: v4e / v4ne / v6ne / v7e have no pin table (pins taken at from_um, 360 um target); v2 / v2n / v5n / v8 use sibling pins. Their seats are legal on plan geometry only, not yet placed.
