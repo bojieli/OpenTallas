@@ -463,7 +463,7 @@ def trim_spacing_read(lanes, now=None):
     row after unstamped ones is accepted and from then on the sha is ordered by time.
     WRITER RULES: measured_at is OPTIONAL; the single writer (KV-PV-STRAP, appending on the hub) should keep FILE ORDER only and leave the column out.  If it is
     written, the writing host must be NTP-synced.  RETROACTIVITY: a row stamped more than 5 minutes ahead of the PUBLISH clock (a fast host)
-    is refused as malformed until the clock passes it; from then on it is valid and outranks every row of that sha with an
+    is refused as malformed until the publish clock comes within 5 minutes of it; from then on it is valid and outranks every row of that sha with an
     earlier time, including rows appended after it: the same file gives a different answer on a later publish.  Seconds :60 are allowed (leap second), :61 is not.
     A row is well formed with a 64-hex lower-case sha, ASCII-digit integers in markers_before, markers_after and new_m5_spacing (no sign, space, underscore,
     decimal point or non-ASCII digit: those would raise ValueError in int() and abort the publish), a non-blank measured_by and, if present, a UTC
