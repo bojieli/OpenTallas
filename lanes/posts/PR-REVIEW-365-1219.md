@@ -1,3 +1,7 @@
-# PR #365 review, head 79f8a9b5c026b6b45b61619fcc0f74b696f92bfe -- APPROVE
-PR files: harvest.py (+4/-1) and test_harvest.py (+35). The harvest.py diff against #364 is docstring text only (UNFETCHABLE never retried automatically; delete its row AND res/<unit>/<sha12>/tries); no code line changed. 17 tests pass.
-Survivor mutants of #364 re-run on this head: re-find-by-hash disabled RED, vanished row -> -1 replaced RED (see command output), unreadable result.json not routed through _fail RED.
+# PR #365 re-review (coordinator's extra questions), head 79f8a9b5c026b6b45b61619fcc0f74b696f92bfe (unchanged since my first review) -- APPROVE
+
+17 tests pass. harvest.py diff vs #364 is docstring only; tests added only.
+- Cap: MAX_TRIES default 5 (env HARVEST_MAX_TRIES); `_fail` counts then `n < MAX_TRIES` keeps retrying, so passes 1-4 fail and pass 5 records UNFETCHABLE (cap = 5 passes). Mutants off-by-one up (<=) and down (< MAX-1): both RED (3 tests each).
+- UNFETCHABLE as evidence: the mark exists only in results_markers.tsv (column 3 = UNFETCHABLE, empty counts, reason + tries). credit_repair reads sweep results from SWEEP_FILES (SIGNED-DRC-SWEEP2/results*.tsv, S81-DRC-SWEEP-RESULTS.tsv) and per-sha / unit result.json, never results_markers.tsv; no other tools/ consumer (grep). The pair's hub markers dir is never created, so evidence_for falls through to its refusal/results-file rule: it is "no evidence", not real 0. Residual risk only for a future reader parsing column 3 as an integer.
+- New tests run the real harvest_once / _latest paths (fake fetch/push only). Mutants: mark dropped (tab join broken) RED, mark not written RED, tries counter not persisted RED, and "mark ignored so the pair is retried on a later still-mismatched pass" (harvested() skipping UNFETCHABLE) RED. There is no code that clears a mark on a later pass; the only way back is the manual delete documented in the docstring.
+- Scratch deleted; no hub writes.
