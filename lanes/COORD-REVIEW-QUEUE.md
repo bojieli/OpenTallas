@@ -85637,3 +85637,22 @@ Scratch: delete /tmp/r333/head, /tmp/r333/main, mut.py and orig.py after reading
   - Disclosure: the lane killed its own earlier consumer-scan processes on epyc10 by exact pid (2918902, 2918918; output was going to /dev/null) and removed its own scan_done_* markers in /tmp/p17pr before relaunching. Nothing else.
   - Consumer list: 4/5 host scans done (epyc10 running); the code-side readers are listed. The impact table follows.
 - 2026-12-18 16:40 PST DIED [KV-PV-REBUILD] ot-run oth-ubuntu-3182836-1797640405 on loved-redfish: rc=2 after 441 s, ended 00:40:42, log /srv/opentallas-scratch2/claude/KV-PV-REBUILD/bind_P18g_c5_v3east/g95/ot-run.log, cmd: --mem 320 --threads 32 --disk 20 --dir /srv/opentallas-scratch2/claude/KV-PV-REBUILD/bind_P18g_c5_v3east/g95 --hosts epyc7 -- bash /srv/open | class=BIND-FAIL cause=OT-RUN-EVIDENCE ./bind.log: LIST ELAB-PORT-WIDTH checked 74 masters / 50819 cells / 50846 instances; mismatche | evidence=./bind.log: bind: plan_gate_pre running beside the bind (pid 3439987, log /srv/opentallas-scratch2/claude/KV-PV-REBUILD/bind_P18g_c5_v3east/g95/out/plan_gate_pre.log) ./bind.log: bind: HEAD loaded netlist and topology 4.4 s ./bind.log: bind: HEAD built die graph 43.0 s ./bind.log: LIST ELAB-PORT-WID
+# PR #327 round-3 glance, 1218
+Head reviewed: de796b1df7b9737ef45681fa3e75cbad5168a575 (delta against my approved 8100190803f4). VERDICT: APPROVE.
+- swap_allowed.py is byte-identical to the approved head (diff -r of the two archives shows no difference in it).
+- test_stage1_tally.py: the delta is additions only (three tests plus the _two_units_publish helper, from the base: header names every left unit, DIE-BOUND duplicate keys, drop_false_left). No test line of the approved head is deleted or changed; 126 test functions before, 129 now; 129 pass.
+- The other changed files (count_inputs.py, hub_coord.py: ".tally.last" entry; stage1_tally.py: K6/K11 logic, drop_false_left, duplicate-pin message) are base-branch content, not #327's: the PR's own diff still touches stage1_tally.py with +5/-1 and contains no drop_false_left or DUPLICATE KEYS line. No logic of #327 changed.
+# PR #329 round-2 review, 1218
+Head reviewed: be5610aa6f43e4551fde37e5080db51b8260ed01 (stacked on #327 de796b1d). VERDICT: APPROVE (medium finding fixed; one surviving mutant left as a low).
+7 tests pass. Private trees only.
+## Verified fixed
+- Evidence: markers/<unit>/result.json is cited only when its odb_sha256 equals the database; another database's result is refused (mutant RED). The live result.json files all carry odb_sha256 (208 of 208 on the hub), so the check will not over-refuse. With no marker file (S81 results-file sweeps) the cited path is the results file the sweep row came from (mutant "always the marker path" RED).
+- Missing/unreadable index: now an error, exit 2, "refusing to plan" (run with --index /nonexist: rc=2; mutant RED).
+- A non-OK latest sweep row stops the plan (the last row per database per file; failed-row-ignored and first-row-instead-of-last mutants RED).
+- Hub-tree refusal: one clean line "credit_repair: NOT PUBLISHED -- the coord tree has no lanes/ directory", rc=2, no traceback (mutant RED). Nothing created in the coord tree.
+- Still read-only: the dry swap row creates no lanes dir or lock.
+- Previously surviving mutants: "sweep key not hex checked" RED, "enqueue flags dropped" RED.
+## Remaining
+- LOW: "worse count wins" still SURVIVES (first row wins passes): the test puts the worse count (3) in the file read first, so first-wins gives the same answer. Put the worse row in a later file (SWEEP_FILES order is other-lane, results, S81).
+- Other mutants RED: current not skipped, stop ignored, row before sweep, malformed wave row skipped.
+- OPS-LANE 16:41 PST trend: epyc10 scratch2 174507 MB (floor 50 GB), epyc14 scratch2 2394196 MB (floor 150 GB).
