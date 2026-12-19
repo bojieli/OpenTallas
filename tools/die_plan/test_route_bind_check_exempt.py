@@ -218,8 +218,8 @@ def test_an_exemption_claimed_for_a_report_without_such_markers_is_not_a_receipt
     r = entry("net:VDD net:clk", layer="M3")                # nothing in the report could be exempt
     e = chk.run(r, gaps={key(r): OK})
     d = chk.tmp / "base"
-    rewrite(d, drc=0, markers_total=1, markers_exempt=1, exempt_nets=["clk"], measured=[dict(marker=key(r), **OK)])
-    assert RB.find_receipt_entry(d, None, sha(chk.p)) is None and "M1/M2" in RB.refusals(d, sha(chk.p))[0]["reason"]
+    rewrite(d, drc=0, markers_total=1, markers_exempt=1, exempt_nets=["clk"], special_nets=["clk"], measured=[dict(marker=key(r), **OK)])
+    assert RB.find_receipt_entry(d, None, sha(chk.p)) is None and "re-derived" in RB.refusals(d, sha(chk.p))[0]["reason"]
 
 
 # 12
@@ -262,7 +262,7 @@ def test_the_model_replay_of_the_sta_region_database(chk):
                 special.add(n)
     e = chk.run(rpt, special=sorted(special), gaps=gaps)
     assert d["total"] == 26 and numbers(e) == (0, 26, 26, 26)
-    assert len(e["measured"]) == 20 and len(e["exempt_first"]) == 20 and RB.fault(chk.tmp / "base", e) is None
+    assert len(e["measured"]) == 26 and len(e["exempt_first"]) == 20 and RB.fault(chk.tmp / "base", e) is None
 
 
 # 13: the sign-off side
@@ -301,3 +301,105 @@ def test_the_sign_off_binding_carries_the_split_and_the_nine_keys_stay(chk, tmp_
     assert set(b["receipt"]) == {"path", "kind", "drc", "added", "antenna", "how", "rechecked", "evidence", "dir"}
     v, kw = SO.drc_check(dict(drc=b["drc"], drc_source=b["source"], binding=b))
     assert (v, kw["check_total"], kw["check_exempt"]) == ("PASS", 1, 1)
+
+
+# ---- review 401: the exemption is RE-DERIVED from the report, never trusted --------------------------------------------------
+def three_real(chk):
+    """a database whose report holds three real Metal Spacing markers between DATA nets: the tool counts 3"""
+    rs = [entry("net:d%d net:d%d" % (i, i + 1), layer="M2", box=(0.1 * i, 0.1, 0.1 * i + 0.037, 0.127)) for i in range(1, 4)]
+    return "".join(rs), rs
+
+
+def test_five_edited_fields_cannot_turn_three_real_markers_into_an_exemption(chk):
+    rpt, rs = three_real(chk)
+    e = chk.run(rpt, special=("clk",), gaps={key(r): OK for r in rs})
+    d = chk.tmp / "base"
+    assert e["drc"] == 3 and RB.find_receipt(d, None, sha(chk.p))["drc"] == 3
+    rewrite(d, drc=0, markers_total=3, markers_exempt=3, exempt_nets=["d1", "d2", "d3", "d4"], measured=[dict(marker=key(r), **OK) for r in rs])
+    assert RB.find_receipt(d, None, sha(chk.p)) is None            # no special_nets: nothing re-derives as exempt
+    # (a receipt forged consistently in EVERY field, with legal-looking gaps, is the stated limit of a re-derivation: see exempt_fault)
+
+
+@pytest.fixture
+def genuine(chk):
+    ok = [entry("net:VDD net:clk", box=(0.1 * i, 0.1, 0.1 * i + 0.037, 0.127)) for i in range(1, 3)]
+    bad = entry("net:VDD net:other", box=(0.9, 0.1, 0.937, 0.127))
+    chk.run("".join(ok) + bad, gaps={key(r): OK for r in ok + [bad]})
+    d = chk.tmp / "base"
+    assert RB.find_receipt_entry(d, None, sha(chk.p)) is not None and numbers(RB.receipts(d)[0]) == (1, 3, 2, 3)
+    return d, ok, bad
+
+
+def refused(chk, d, **change):
+    rewrite(d, **change)
+    return RB.find_receipt_entry(d, None, sha(chk.p)) is None and RB.find_receipt(d, None, sha(chk.p)) is None
+
+
+def test_raising_the_exempt_count_on_a_genuine_receipt_is_refused(chk, genuine):
+    d, ok, bad = genuine
+    assert refused(chk, d, markers_exempt=3, drc=0, measured=[dict(marker=key(r), **OK) for r in ok] + [dict(marker=key(bad), **OK)],
+                   exempt_nets=["VDD", "clk", "other"])
+
+
+def test_swapping_which_markers_are_exempt_is_refused(chk, genuine):
+    d, ok, bad = genuine
+    assert refused(chk, d, measured=[dict(marker=key(ok[0]), **OK), dict(marker=key(bad), **OK)])
+
+
+def test_a_forged_or_empty_measurement_is_refused(chk, genuine):
+    d, ok, bad = genuine
+    assert refused(chk, d, measured=[dict(marker=key(r), spacing=18, inst_on_net=True, gap=3.0) for r in ok])      # sub-spacing: not exempt
+    assert refused(chk, d, measured=[{}])
+    assert refused(chk, d, measured=[])
+    assert refused(chk, d, measured=[dict(marker=key(ok[0]), **OK), dict(marker=key(ok[0]), **OK)])
+    assert refused(chk, d, measured=[dict(marker=key(ok[0]), **OK)])                                              # one of two listed
+
+
+def test_dropping_the_special_nets_or_editing_the_drc_is_refused(chk, genuine):
+    d, ok, bad = genuine
+    assert refused(chk, d, special_nets=[])
+    assert refused(chk, d, special_nets=["other"])
+    assert refused(chk, d, special_nets=KeyError)
+
+
+def test_editing_drc_or_the_derived_text_fields_is_refused(chk, genuine):
+    d, ok, bad = genuine
+    assert refused(chk, d, drc=0, markers_total=2)
+    assert refused(chk, d, exempt_nets=["clk"])
+    assert refused(chk, d, exempt_first=[key(bad)])
+    assert refused(chk, d, exempt_rule="whatever")
+
+
+def test_a_positive_gap_with_no_spacing_measured_is_counted(chk):
+    r = entry("net:VDD net:clk")
+    e = chk.run(r, gaps={key(r): dict(inst_on_net=True, gap=40.0)})
+    assert e["drc"] == 1 and "markers_exempt" not in e
+
+
+@pytest.mark.parametrize("field", ["markers_exempt", "markers_total", "measured", "exempt_nets", "special_nets", "exempt_rule", "exempt_first"])
+def test_only_a_router_receipt_may_carry_exemption_fields(tmp_path, field):
+    """a signoff-kind entry whose report holds three M3 Short markers, with drc 0 + markers_exempt 3, is not a receipt"""
+    d = tmp_path / "base"
+    p = odb(d / "6_final.odb")
+    rpt = "".join(entry("net:a net:b", layer="M3", rule="Short", box=(0.1 * i, 0.1, 0.1 * i + 0.037, 0.127)) for i in range(3))
+    (tmp_path / "r.rpt").write_text(rpt)
+    (tmp_path / "r.log").write_text(CLEAN_LOG)
+    ev = RB.write_evidence(d, sha(p), rpt, tmp_path / "r.log")
+    base = dict(kind="signoff", state="BOUND-GEOMETRY", odb=p.name, odb_sha256=sha(p), drc=0, written_by=RB.WRITER, evidence=ev,
+                markers_total=3, markers_exempt=3, measured=[{"marker": "x"}], exempt_nets=["a"], special_nets=["a"], exempt_rule="r",
+                exempt_first=["x"])
+    RB.add_receipt(d, {k: v for k, v in base.items() if k in ("kind", "state", "odb", "odb_sha256", "drc", "written_by", "evidence", field)})
+    e = RB.receipts(d)[0]
+    f = RB.fault(d, e)
+    assert f is not None and f[0] == "markers_exempt" and "only route_bind check may" in f[2]
+    assert RB.find_receipt_entry(d, None, sha(p)) is None
+
+
+def test_a_signoff_entry_without_exemption_fields_still_counts_by_its_report(tmp_path):
+    d = tmp_path / "base"
+    p = odb(d / "6_final.odb")
+    rpt = entry("net:a net:b", layer="M3", rule="Short")
+    (tmp_path / "r.log").write_text(CLEAN_LOG)
+    ev = RB.write_evidence(d, sha(p), rpt, tmp_path / "r.log")
+    RB.add_receipt(d, dict(kind="signoff", state="BOUND-GEOMETRY", odb=p.name, odb_sha256=sha(p), drc=0, written_by=RB.WRITER, evidence=ev))
+    assert RB.fault(d, RB.receipts(d)[0])[0] == "drc"

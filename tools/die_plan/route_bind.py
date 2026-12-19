@@ -283,28 +283,51 @@ def evidence_count(directory, ev):
 EXEMPT_RULE = "route_bind.exempt M1/M2 Metal Spacing clock/NDR, measured gap >= default spacing"
 
 
+EXEMPT_KEYS = ("markers_total", "markers_exempt", "exempt_nets", "exempt_first", "exempt_rule", "measured", "special_nets")
+
+
 def exempt_fault(e, text):
-    """why a router entry's claim that markers were exempt is not believed, else None (TOOLING-F 12-19).  An entry without the claim
-    is judged as before.  A claim must be arithmetic (markers_total = drc + markers_exempt; fault() ties that to the report), carry
-    the measurement it rests on, and be possible at all: no more exempt markers than the report holds M1/M2 Metal Spacing markers.
-    A hand-written entry cannot claim an exemption without these."""
-    if not any(k in e for k in ("markers_total", "markers_exempt", "exempt_nets", "measured", "exempt_first", "exempt_rule")):
+    """why an entry's claim that markers were exempt is not believed, else None (TOOLING-F 12-19, review 401).  Only a router entry
+    (route_bind check) may carry the claim: any other kind with an exemption field is refused.  The claim is RE-DERIVED from the
+    report: the entry stores the database's special nets that the report names (special_nets) and the measured geometry of every
+    exempt marker (measured); the very exempt() the check used must pass exactly the markers the entry lists, with exactly the nets,
+    first markers and counts it states.  Editing drc / markers_exempt / which markers / the measurement / the net list breaks it.
+    (What no stored file can prove is that the measured values themselves were measured: a receipt forged consistently in every
+    field, with a legal-looking gap for a real marker, is the one thing a re-derivation cannot see.)"""
+    if not any(k in e for k in EXEMPT_KEYS):
         return None
+    if e.get("kind") != "router":
+        return "a %r entry carries exemption fields (%s): only route_bind check may" % (
+            e.get("kind"), ", ".join(k for k in EXEMPT_KEYS if k in e))
     x = e.get("markers_exempt")
-    if not isinstance(x, int) or isinstance(x, bool) or x < 0:
-        return "markers_exempt %r is not a count" % (x,)
+    if not isinstance(x, int) or isinstance(x, bool) or x <= 0:
+        return "markers_exempt %r is not a positive count" % (x,)
     if not isinstance(e.get("drc"), int) or e.get("markers_total") != e["drc"] + x:
         return "markers_total %r is not drc %r + markers_exempt %d" % (e.get("markers_total"), e.get("drc"), x)
-    if x == 0:
-        return None
-    if not isinstance(e.get("measured"), list) or not e["measured"] or not e.get("exempt_nets"):
-        return "%d exempt markers claimed without the measured gaps / exempt nets they rest on" % x
-    possible = 0
-    for m in PED.drc_markers(text).elements():
-        p = G.parse_marker(m)
-        possible += bool(p and p["type"] == "Metal Spacing" and p["layer"] in ("M1", "M2"))
-    if x > possible:
-        return "%d exempt markers claimed, the report holds only %d M1/M2 Metal Spacing markers" % (x, possible)
+    sp, ms = e.get("special_nets"), e.get("measured")
+    if not isinstance(sp, list) or not sp or not all(isinstance(n, str) for n in sp) or not isinstance(ms, list) or not ms:
+        return "%d exempt markers claimed without the special nets / measured gaps they rest on" % x
+    meas = {}
+    for d in ms:
+        if not isinstance(d, dict) or not isinstance(d.get("marker"), str) or d["marker"] in meas:
+            return "measured entry %r is not one measurement of one marker" % (d,)
+        meas[d["marker"]] = {k: v for k, v in d.items() if k != "marker"}
+    found = PED.drc_markers(text)
+    derived = {m for m in found if exempt(m, meas.get(m), set(sp))}
+    if set(meas) != derived:
+        return "re-derived from the report, exempt() passes %d marker(s) and the receipt lists %d (%s)" % (
+            len(derived), len(meas), "swapped, forged or missing measurement / net" if derived != set(meas) else "")
+    n = sum(found[m] for m in derived)
+    if n != x or sum(found.values()) != e["markers_total"]:
+        return "re-derived from the report: %d exempt of %d markers, the receipt says %d of %s" % (
+            n, sum(found.values()), x, e.get("markers_total"))
+    nets = sorted({k_n for m in derived for k, k_n in G.parse_marker(m)["srcs"] if k == "net"})
+    if e.get("exempt_nets") != nets:
+        return "exempt_nets %r is not the nets of the re-derived exempt markers %r" % (e.get("exempt_nets"), nets)
+    if e.get("exempt_first") != sorted(m for m in derived for _ in range(found[m]))[:20]:
+        return "exempt_first is not the first re-derived exempt markers"
+    if e.get("exempt_rule") != EXEMPT_RULE:
+        return "exempt_rule is not %r" % EXEMPT_RULE
     return None
 
 
@@ -334,14 +357,14 @@ def fault(directory, e):
         tail = paths["log"].read_text(errors="replace")
     except (OSError, KeyError, TypeError):
         return "evidence", f, "evidence record unreadable"
+    bad = exempt_fault(e, text)
+    if bad:
+        return "markers_exempt", f, bad
     if e.get("kind") == "router":
         if e.get("report_sha256") != ev["rpt_sha256"]:
             return "report_sha256", str(paths["rpt"]), "the receipt does not name this report's sha256"
         if e.get("report") != ev["rpt"]:
             return "report", str(paths["rpt"]), "the receipt does not name this report file"
-        bad = exempt_fault(e, text)
-        if bad:
-            return "markers_exempt", f, bad
         if not isinstance(e.get("violations"), int) or not isinstance(e.get("drc"), int) \
                 or e["violations"] != e["drc"] + (e.get("markers_exempt") or 0):
             return "violations", f, "missing, or not the count (drc) of the receipt plus its exempt markers"
@@ -351,9 +374,10 @@ def fault(directory, e):
             return "evidence.rpt", str(paths["rpt"]), "empty report and the last router count line of the log is not 0 (or there is none)"
     elif "violation type" not in text:
         return "evidence.rpt", str(paths["rpt"]), "no violation table"
-    if not isinstance(e.get("drc"), int) or n_markers(text) != e["drc"] + (e.get("markers_exempt") or 0):
+    xe = (e.get("markers_exempt") or 0) if e.get("kind") == "router" else 0
+    if not isinstance(e.get("drc"), int) or n_markers(text) != e["drc"] + xe:
         return "drc", str(paths["rpt"]), "the report holds %d violations, the receipt says %r%s" % (
-            n_markers(text), e.get("drc"), " + %r exempt" % e["markers_exempt"] if e.get("markers_exempt") else "")
+            n_markers(text), e.get("drc"), " + %r exempt" % xe if xe else "")
     if e.get("kind") == "router" and (not isinstance(e.get("obstructions"), int) or isinstance(e.get("obstructions"), bool)
                                     or e["obstructions"] < 0):
         return "obstructions", f, "%r: no measured count of the database's obstructions (only route_bind.py check measures it)" % (
@@ -435,7 +459,8 @@ def router_receipt(odb, drc_rpt, tool, log, antenna=None, drc=None, obstructions
             raise ValueError("route receipt: %d exempt markers of %d in the report" % (len(free), total))
         extra.update(markers_total=total, markers_exempt=len(free),
                      exempt_nets=sorted({n for m in free for k, n in G.parse_marker(m)["srcs"] if k == "net"}),
-                     exempt_first=sorted(free)[:20], measured=exempt_info["measured"], exempt_rule=EXEMPT_RULE)
+                     exempt_first=sorted(free)[:20], measured=exempt_info["measured"], special_nets=exempt_info["special_nets"],
+                     exempt_rule=EXEMPT_RULE)
     return add_receipt(odb.parent, dict(kind="router", odb=odb.name, odb_sha256=s, drc=total - len(free), antenna=antenna, tool=tool,
                                         how=how or "detailed route of exactly this database; count = its DRC report",
                                         written_by=WRITER, report=ev["rpt"], report_sha256=ev["rpt_sha256"], violations=total,
@@ -854,7 +879,9 @@ def check_exemption(s, odb, rpt, work):
             gaps = {}
     free = [m for m in found if exempt(m, gaps.get(m), special)]
     left = [m for m in found if not exempt(m, gaps.get(m), special)]
-    return dict(total=len(found), free=free, left=left, measured=[dict(marker=m, **gaps[m]) for m in sorted(gaps)[:20]])
+    named = {n for m in found for k, n in (G.parse_marker(m) or {"srcs": []})["srcs"] if k == "net" and n in special}
+    return dict(total=len(found), free=free, left=left, measured=[dict(marker=m, **gaps[m]) for m in sorted(set(free))],
+                special_nets=sorted(named))
 
 
 def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, tool="route_bind check-only", mem=None, base_odb=None,
