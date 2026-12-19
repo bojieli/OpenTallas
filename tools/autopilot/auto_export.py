@@ -2605,6 +2605,9 @@ def archive_lookup(searches, root, cache_path, budget_s, reverify_s, now=None):
     return out
 
 
+AGI_RETRY_S = float(os.environ.get('OT_AGI_LOOKUP_RETRY_S', 20))
+
+
 AGI_LOOKUP_DRIVER = '''
 import json, os, sys
 d = json.load(sys.stdin)
@@ -2617,10 +2620,27 @@ def agidock_lookup(searches, budget_s=None, runner=None):
     budget_s = ARCHIVE_VERIFY_BUDGET_S if budget_s is None else budget_s
     script = ''.join(inspect.getsource(f) + '\n\n' for f in (bytes_cache_load, bytes_cache_save, bytes_check, archive_lookup)) + AGI_LOOKUP_DRIVER
     payload = json.dumps(dict(searches=searches, root=AGI_ROOT, cache=AGI_VERIFY_CACHE, budget=budget_s, reverify=ARCHIVE_REVERIFY_S))
-    r = (runner or agi)('python3 -I -c %s' % shlex.quote(script), input=payload, timeout=budget_s + 900)
-    if r.returncode:
-        raise RuntimeError('AGIdock archive lookup rc %d: %s' % (r.returncode, (r.stderr or '')[-200:]))
-    res = json.loads(r.stdout)
+    # FLEET-FIX 12-18: one failed run (rc 1 at 20:15Z, 12-18) turned the whole list UNVERIFIED and refused every counted-database delete on epyc8/epyc10 until
+    # the next drain; its reason was cut to 'File "<string>", line' so the cause was lost.  A transient failure (ssh drop, AGIdock busy) is retried once after
+    # AGI_RETRY_S; the error now leads with the LAST stderr line (the exception) before anything else.
+    run = runner or agi
+    r = None
+    for attempt in (1, 2):
+        try:
+            r = run('python3 -I -c %s' % shlex.quote(script), input=payload, timeout=budget_s + 900)
+            res = json.loads(r.stdout) if not r.returncode else None
+        except (subprocess.TimeoutExpired, OSError, ValueError) as e:
+            r, res = None, None
+            last = '%s: %s' % (type(e).__name__, str(e)[:150])
+        if res is not None:
+            break
+        if r is not None:
+            lines = [l for l in (r.stderr or '').strip().splitlines() if l.strip()]
+            last = lines[-1][:200] if lines else 'no stderr'
+        if attempt == 1:
+            time.sleep(AGI_RETRY_S)
+    if res is None:
+        raise RuntimeError('AGIdock archive lookup failed twice (rc %s): %s' % (r.returncode if r is not None else 'none', last))
     if not isinstance(res, list) or len(res) != len(searches) or not all(isinstance(x, list) and len(x) == 4 and x[0] == s[0] for x, s in zip(res, searches)):
         raise RuntimeError('AGIdock archive lookup: malformed answer')
     return res
