@@ -81657,3 +81657,7 @@ With this, every mutant I listed across #387 and #391 for these two tools is red
   - refuse "M9-PAIR: different placement (4_cts sha X vs Y)" otherwise.
   - Test: today's v4n pair (macro_place equal, 3_place ecebd3ab vs 52f81b03) must be REFUSED; a cp -al GRT-only copy must PASS.
   - The tool's MAX_ROUTING_LAYER == M9 check on the M9 kit must accept a route-only copy whose config.mk still says M11 but whose GRT ran capped at M9; key it on the GRT-0021 line instead.
+# COUNT-AUDIT private-copy tally of the reworded hold (12-19)
+Copy: /srv/opentallas-scratch2/claude/count-audit-copy-1218/hold_a (live inputs + reworded COUNT-DO-NOT-COUNT line 980 + SIGNED-EXCLUDE lines 16/8). Result: stage1 931 / signed 505 unchanged; SIGNED OFF 411; ROUTED stage 1 832 (S81 434 HEAD 32 QC 195 KV 171) unchanged.
+sle_su_l0__cl7a55c676: COUNT-CHANGES row "counted database swapped: database 5c7d45bd75e9 -> 5e4d3826ac1c, record 252ca911d09f -> 0be0e0b34468 (count unchanged); SWAP VIA DIE-BOUND PIN". No new mark; the only mark difference: the old mdrc-recheck line for this unit is gone in the copy. No OUTLINE-OWED / OLD-STACK mark appeared (old-stack derives from the record own wire layers; I did not run a separate wire census on 0be0e0b34468).
+Written: hub commits 72d927ea (hold file) and a5be95db (SIGNED-EXCLUDE l16/l8).

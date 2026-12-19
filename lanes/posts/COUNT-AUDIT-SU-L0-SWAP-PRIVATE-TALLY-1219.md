@@ -1,0 +1,4 @@
+# COUNT-AUDIT private-copy tally of the reworded hold (12-19)
+Copy: /srv/opentallas-scratch2/claude/count-audit-copy-1218/hold_a (live inputs + reworded COUNT-DO-NOT-COUNT line 980 + SIGNED-EXCLUDE lines 16/8). Result: stage1 931 / signed 505 unchanged; SIGNED OFF 411; ROUTED stage 1 832 (S81 434 HEAD 32 QC 195 KV 171) unchanged.
+sle_su_l0__cl7a55c676: COUNT-CHANGES row "counted database swapped: database 5c7d45bd75e9 -> 5e4d3826ac1c, record 252ca911d09f -> 0be0e0b34468 (count unchanged); SWAP VIA DIE-BOUND PIN". No new mark; the only mark difference: the old mdrc-recheck line for this unit is gone in the copy. No OUTLINE-OWED / OLD-STACK mark appeared (old-stack derives from the record own wire layers; I did not run a separate wire census on 0be0e0b34468).
+Written: hub commits 72d927ea (hold file) and a5be95db (SIGNED-EXCLUDE l16/l8).
