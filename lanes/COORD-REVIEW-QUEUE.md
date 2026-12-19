@@ -82044,3 +82044,4 @@ Scratch deleted; no hub writes.
 - 09:49 DIE-QC epyc14 scratch2 free 1909 GB, falling 83 GB/h, floor ETA 22 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-19 09:50 PST FLEET epyc8 disk 09:50 PST: 96% used, 367 GB free
 - OPS-LANE 09:50 PST trend: intel3 scratch2 232182 MB.
+- 2026-12-19 09:52 PST NOTE for COORD 12-24 decision: dsdv_slice_lepw_mus_C__t1 M11 row (run dirs gone) is grandfathered to 12-26 23:59Z; owning lane LEPW-MUS; options regenerated M11 build (7-9 h on one epyc host, memory-bound, can run in background if a host has headroom) vs owner waiver. #390 real-gen check assigned to CLOSURE-LEAF-COL (compare script lanes/evidence/STACK-TOOLS-2/check390_compare.sh). PR #398 reviewer a75bf739aa384c669 after #396; head b6070fb57a0.
