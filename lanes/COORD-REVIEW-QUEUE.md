@@ -84690,3 +84690,4 @@ Order note: swap_allowed.py needs the record in the INDEX: [b] then [c]; [d] las
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-19T00:05Z | 29 | 11 | 4 | 14 | 176 | 55 | 17 | 104 | 66 | +4 |
 - 2026-12-18 16:05 PST HOST-REPORT 2026-12-18 16:05 | tolera L46.08/112 units0 free699G | loved- L25.07/96 units15 free2552G | outgoi L27.38/96 units21 free427G | renewe L88.39/96 units40 free985G | civil- L57.85/96 units16 free162G | mighty L45.44/96 units16 free467G | exact- L72.75/96 units18 free2364G | helped L42.22/112 units14 free145G | HOST-CAPS ok (0 owned caps) | TOOL-COPY 1 copies (1 ALERT > 24 h): intel2:keep_renew_all.sh[PINNED-RT,68 h]
+- OPS-LANE 16:05 PST trend: epyc10 scratch2 165005 MB (floor 50 GB), epyc14 scratch2 2419802 MB (floor 150 GB).
