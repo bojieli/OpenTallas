@@ -315,9 +315,12 @@ def regen_core_taps_ff(unit, plan, tools=None):
     row = (raw.get("partition_types") or {}).get(unit)
     if row is None:
         raise KitlessError("plan %s has no partition type %s" % (plan, unit))
-    for r in raw["partition_types"].values():
+    for tn, r in raw["partition_types"].items():
         f = ((r.get("clock") or {}).get("sink_bins_file"))
         if f and not os.path.isabs(f):
+            # KITLESS-DOTDOT-1219: a relative plan input that still climbs out after normalisation could bind a file above the tree
+            if os.path.normpath(f).split(os.sep)[0] == os.pardir:
+                raise KitlessError("plan %s row %s: clock.sink_bins_file %s leaves the plan tree ('..'): refused" % (plan, tn, f))
             r["clock"]["sink_bins_file"] = str(taps.input_path(f, plan.resolve().parent))
     P = schema.Plan(raw, path=plan)
     text = gen_phys.core_tap_ff_sdc(P, unit)
