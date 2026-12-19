@@ -2112,6 +2112,26 @@ def test_a_unit_whose_database_is_set_after_the_pick_is_not_a_left_alarm():
     assert S.drop_false_left([], rows) == []
 
 
+def test_the_w515_shape_through_the_real_publish_is_not_a_left_alarm(tmp_path, capsys):
+    """review of #324 S1: the false alarm needs the real shape: every routed record of the unit is held, the unit is signed, the only unheld candidate is a hash-less
+    signed export (so the basis is SIGNOFF and the pick-time database is Z), and SIGNED-VERIFIED writes the counted database X AFTER the pick.  Deleting the
+    drop_false_left call must turn this red"""
+    Z = "9" * 64
+    lanes = seed_required_ledgers(tmp_path)
+    (lanes / "COUNT-DO-NOT-COUNT.tsv").write_text("db:%s\tHOLD\tKNOWN-DEFECT[C-SUPERSEDED-EXPORT] replaced ODB %s\n" % (Y, Y))
+    (lanes / "SIGNED-VERIFIED.tsv").write_text("# seeded\nKV\ta\t%s\tyes\t0\tPASS\ta\n" % X)
+    (lanes / "SHORT-SCAN.tsv").write_text("%s\t0\tseeded\n" % X)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    held = item("a", record="ra", odb_sha256=Y)
+    signed = dict(die="qwen_kvsys", element="a", source="INDEX", routed_evidence=False, record="", odb_sha256=Z, signed_off=True)
+    S.write([held, signed], cache, tmp_path, "t1")
+    capsys.readouterr()
+    rows = S.write([held, signed], cache, tmp_path, "t2")
+    a, err = by_unit(rows)["a"], capsys.readouterr().err
+    assert a["odb_sha256"] == X and a["record"] == ""                                      # the published row carries the verified database, blank record (the w515 row)
+    assert "LEFT THE CANDIDATES" not in err and "LEFT THE CANDIDATES" not in (lanes / "PUBLISHED-COUNT.txt").read_text()
+
 def test_a_lanes_ledger_is_not_swap_evidence(tmp_path):
     """follow-up of #327 nit: DIE-BOUND.tsv (a ledger by another name) was accepted as the cited evidence"""
     import swap_allowed
