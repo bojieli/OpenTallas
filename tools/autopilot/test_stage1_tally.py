@@ -2058,3 +2058,55 @@ def test_the_append_holds_the_lock(tmp_path):
     t.join(5)
     assert done and (lanes / "SWAP-ALLOWED.tsv").exists()
 
+
+def _two_units_publish(tmp_path, capsys, second_items, ledgers=None, blank=()):
+    """publish a and b counted on r1/X and r2/X2, then again with `second_items`; returns (rows, lanes, stderr of the second publish)"""
+    lanes = seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    X2 = "6" * 64
+    S.write([item("a", record="1" * 64, odb_sha256=X, generated="1"), item("b", record="2" * 64, odb_sha256=X2, generated="1")], cache, tmp_path, "t1")
+    for u in blank:
+        _blank_the_record(lanes, u)
+    for name, text in (ledgers or {}).items():
+        (lanes / name).write_text(text)
+    capsys.readouterr()
+    rows = S.write(second_items(X2), cache, tmp_path, "t2")
+    return rows, lanes, capsys.readouterr().err
+
+
+def test_the_header_names_every_left_unit_and_every_pin_swap(tmp_path, capsys):
+    """R84 I1/I2: 'first: <unit>' hid the second unit; every unit is named by unit in the header line"""
+    rows, lanes, err = _two_units_publish(tmp_path / "left", capsys, lambda X2: [item("a", record="3" * 64, odb_sha256=Y, generated="2"), item("b", record="4" * 64, odb_sha256="7" * 64, generated="2")])
+    head = (lanes / "PUBLISHED-COUNT.txt").read_text()
+    assert "COUNTED RECORD LEFT THE CANDIDATES: 2 unit(s): KV a %s -> %s, KV b %s -> %s" % ("1" * 12, "3" * 12, "2" * 12, "4" * 12) in head
+    assert "first:" not in head.split("COUNTED RECORD LEFT")[1].split("\n")[0]
+    pins = "# seeded\nKV\ta\t%s\tpin a\nKV\tb\t%s\tpin b\n" % (Y, "7" * 64)
+    rows, lanes, err = _two_units_publish(tmp_path / "pin", capsys, lambda X2: [item("a", record="1" * 64, odb_sha256=X, generated="1"), item("a", record="3" * 64, odb_sha256=Y, generated="2"),
+                                                                           item("b", record="2" * 64, odb_sha256=X2, generated="1"), item("b", record="4" * 64, odb_sha256="7" * 64, generated="2")],
+                                          ledgers={"DIE-BOUND.tsv": pins})
+    head = (lanes / "PUBLISHED-COUNT.txt").read_text()
+    assert "SWAP VIA DIE-BOUND PIN: 2 unit(s): KV a %s -> %s, KV b %s -> %s" % ("1" * 12, "3" * 12, "2" * 12, "4" * 12) in head
+
+
+def test_a_duplicate_die_bound_key_is_announced_and_the_last_row_wins(tmp_path, capsys):
+    """R84 K6: w457 / w517 had two rows each; the old rows only hid behind file order"""
+    dup = "# seeded\nKV\ta\t%s\told pin\nKV\ta\t%s\tnew pin\n" % (X, Y)
+    rows, lanes, err = _two_units_publish(tmp_path, capsys, lambda X2: [item("a", record="1" * 64, odb_sha256=X, generated="1"), item("a", record="3" * 64, odb_sha256=Y, generated="2"),
+                                                                       item("b", record="2" * 64, odb_sha256=X2, generated="1")], ledgers={"DIE-BOUND.tsv": dup})
+    assert "DIE-BOUND DUPLICATE KEYS (the last row wins): KV a %s -> %s" % (X[:12], Y[:12]) in err
+    assert "DIE-BOUND DUPLICATE KEYS: 1 unit(s): KV a %s -> %s" % (X[:12], Y[:12]) in (lanes / "PUBLISHED-COUNT.txt").read_text()
+    assert by_unit(rows)["a"]["odb_sha256"] == Y                                                                     # the last row won
+    same = "# seeded\nKV\ta\t%s\tpin\nKV\ta\t%s\tsame pin again\n" % (X, X)                                           # a repeated identical row is not a conflict
+    rows, lanes, err = _two_units_publish(tmp_path / "same", capsys, lambda X2: [item("a", record="1" * 64, odb_sha256=X, generated="1"), item("b", record="2" * 64, odb_sha256=X2, generated="1")],
+                                          ledgers={"DIE-BOUND.tsv": same})
+    assert "DUPLICATE KEYS" not in err
+
+
+def test_a_unit_whose_database_is_set_after_the_pick_is_not_a_left_alarm():
+    """R84 K11: w515 printed COUNTED RECORD LEFT every hour: SIGNED-VERIFIED writes its counted database AFTER the pick, so the pick-time database differs.
+    The filter runs on the final rows of the real publish (the header test above publishes through S.write); here its rule, unit by unit"""
+    left = [("QC", "w515", X[:12], "", X), ("KV", "a", "1" * 12, "3" * 12, X), ("KV", "b", "2" * 12, "4" * 12, ""), ("KV", "gone", "5" * 12, "6" * 12, X), ("KV", "c", "7" * 12, "8" * 12, "")]
+    rows = [dict(die="QC", unit="w515", odb_sha256=X), dict(die="KV", unit="a", odb_sha256=Y), dict(die="KV", unit="b", odb_sha256=X), dict(die="KV", unit="c", odb_sha256="")]
+    assert S.drop_false_left(left, rows) == left[1:]            # w515 still carries its counted database: dropped; a moved to Y: kept; b has no counted database: kept; gone has no row: kept
+    assert S.drop_false_left([], rows) == []
