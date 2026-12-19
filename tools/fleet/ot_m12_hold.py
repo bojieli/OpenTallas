@@ -73,16 +73,17 @@ class Grants(set):
 
 
 PROVISIONAL_MARK = "basis=PROVISIONAL"
-BIND = re.compile(r"\[bind ([^\]]*)\]")
+BIND = re.compile(r"\[bind ([^\]]*)\]\s*$")      # the bind is the LAST token of the reason, and the only `[bind` in it
 
 
 def parse_bind(reason):
-    """the machine-readable binding of a row written by m11_exception.py add --provisional: `[bind kit=PATH host=H sha=SHA256 expires=UTC]` -> dict, or None"""
-    m = BIND.search(reason or "")
-    if not m:
+    """the machine-readable binding of a row written by m11_exception.py add --provisional: `[bind kit=PATH sha=SHA256 expires=UTC]` -> dict, or None"""
+    reason = reason or ""
+    m = BIND.search(reason)
+    if not m or reason.count("[bind") != 1:                 # R2 review 12-19: a bind injected through free text sits before the writer's own; refuse any second one
         return None
     d = dict(w.split("=", 1) for w in m.group(1).split() if "=" in w)
-    return d if d.get("kit", "").startswith("/") else None
+    return d if d.get("kit", "").startswith("/") and d.get("sha") else None
 
 
 def _expired(bind, now):
@@ -124,12 +125,19 @@ def exception_rows(path=None, now=None):
 
 
 def bound_match(path, bound):
-    """does a provisional row bind the job path: exactly its kit dir, or the arm dir above gen/ that contains exactly that kit"""
+    """does a provisional row bind the job path: exactly its kit dir, or the arm dir above gen/ whose gen/ holds ONLY that kit (checked on disk; a
+    directory that cannot be listed here admits nothing)"""
     p = str(path).rstrip("/")
     for r in bound:
         k = r["bind"]["kit"].rstrip("/")
-        if p == k or (os.path.basename(os.path.dirname(k)) == "gen" and p == os.path.dirname(os.path.dirname(k))):
+        if p == k:
             return True
+        if os.path.basename(os.path.dirname(k)) == "gen" and p == os.path.dirname(os.path.dirname(k)):
+            try:
+                if os.listdir(os.path.dirname(k)) == [os.path.basename(k)]:
+                    return True
+            except OSError:
+                pass
     return False
 
 

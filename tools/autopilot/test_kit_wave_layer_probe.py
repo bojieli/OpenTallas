@@ -74,9 +74,21 @@ def test_the_kept_copy_does_not_outlive_one_generation(tmp_path):
     assert (W / KW.PROBE_KEEP / "u1").exists()
     sh(KW.probe_restore_cmd(W))
     assert not (W / KW.PROBE_KEEP / "u1").exists()
-    (W / KW.PROBE_KEEP / "stale").write_text("left over\n")
+    (W / "gen" / "u2" / "x").write_text("")
+    (W / KW.PROBE_KEEP / "u2").write_text("kept earlier, but u2 has no marker now\n")         # a present unit without a marker: its kept copy is dropped
     regen(W)
-    assert not (W / KW.PROBE_KEEP / "stale").exists()                    # keep clears the directory first
+    assert not (W / KW.PROBE_KEEP / "u2").exists()
+
+
+def test_a_retry_after_a_failed_generation_still_finds_the_marker(tmp_path):
+    """keep, wipe, generation fails (W/gen is gone), retry: the second keep must not lose the kept copy (R2 review 12-19)"""
+    W = wave(tmp_path)
+    sh(f"{KW.probe_keep_cmd(W)} && rm -rf '{W}/gen'")
+    sh(f"{KW.probe_keep_cmd(W)} && rm -rf '{W}/gen'")                   # the retry: no gen/ at all
+    for u in ("u1", "u2"):
+        (W / "gen" / u).mkdir(parents=True)
+    sh(KW.probe_restore_cmd(W))
+    assert H.probe_marked(str(W / "gen" / "u1")) and not H.probe_marked(str(W / "gen" / "u2"))
 
 
 def test_restore_never_overwrites_a_marker_and_does_nothing_without_one(tmp_path):

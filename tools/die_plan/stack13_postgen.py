@@ -105,7 +105,7 @@ def exception_grant(kit, layer, path=None, now=None):
             sha = m11_exception.macro_sha(m11_exception.Fs(""), kitp, text)[0]
         except Exception as exc:
             return None, f"row {r['unit']}: the kit's macro placement could not be read ({type(exc).__name__}: {exc})"
-        if sha != b.get("sha"):
+        if not sha or sha != b.get("sha"):              # an unreadable macro placement grants nothing
             why = f"row {r['unit']} is bound to macro_place sha256 {b.get('sha')} but the kit has {sha}"
             continue
         try:

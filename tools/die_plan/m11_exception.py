@@ -62,13 +62,15 @@ Every other check (a)-(d), UNIT and DUP still applies.  The row is LABELLED: cou
 and the sha256 of the cited GRT log and of run_grt.log, so count / audit tools can tell a waiver from an evidenced M9 failure.
 Without --owner-waiver nothing changes.
 
-PROVISIONAL ROW (P9 12-18, R84): `add --provisional "OWNER MM-DD"` writes the row BEFORE the M11 kit has run, from the M9 failure alone:
-(a) STACK13, (d) the M9 pair with the SAME macro placement sha256 and density, (e) --m9-fail-cite, and the pinned owner ref against the
-hub's OWNER-RULES (as --owner-waiver does).  It skips (b)/(c): the M11 kit has no GRT yet.  The row is counted `arm (not counted;
-basis=PROVISIONAL)`: the hold (ot_m12_hold.exceptions) and stack13_postgen (--exceptions FILE, the same reader) both honour it, so the
-three gates (LAYER_PROBE file, OT_LAYER_PROBE, plan stack_exception) are one row.  It is CONFIRMED by the same `add` WITHOUT --provisional
-once the kit's own GRT exists (every check (a)-(e) runs; the provisional row is replaced, not duplicated) or STRUCK by
-`strike --unit U --why TEXT` (counted becomes `struck ...`: grants nothing).  A provisional row is never a count.
+PROVISIONAL ROW (P9 12-18, R84; reviews 12-19): `add --provisional "OWNER MM-DD" --unit U [--write]` writes the row BEFORE the M11 kit has run, from the
+M9 failure alone: (a) STACK13, (d) the M9 pair with the SAME macro placement sha256 and density, (e) --m9-fail-cite, and the pinned owner ref against
+the hub's OWNER-RULES.  It skips (b)/(c): the M11 kit has no GRT yet.  --unit is required and is the arm dir or kit dir of --kit (never `kit`).
+The row is counted `arm (not counted; basis=PROVISIONAL)` and ends in `[bind kit=PATH sha=SHA256 expires=UTC]`, the LAST token of its reason (the
+writer refuses `[bind` anywhere else; the readers take only a last, single bind): the hold (ot_m12_hold.exceptions) admits only that kit dir (or the
+arm dir whose gen/ holds only it) and stack13_postgen (--exceptions FILE, the same reader) grants only that kit while its macro placement still has the
+bound sha256, for 48 h.  The ledger is append-only: a later full `add` (the kit's own GRT, same macro_place sha256) or `strike --unit U --why TEXT --write`
+appends a row and the last row of a unit decides; a .bak-m11exc copy is taken first.  A struck or provisional sha256 cannot be re-added as provisional
+under another token or in a copied arm dir.  A provisional row is never a count.
   SSH / RACE       a host that cannot be read, or a file changed by another writer during the append, writes nothing
 
 ADMISSION TOKEN.  ot_m12_hold.judge() admits a kit when ANY component of its path equals a listed unit, and
@@ -733,11 +735,19 @@ def unit_tokens(kit):
     return [t for t in dict.fromkeys((parts[-3], parts[-1])) if not re.search(r"\s", t) and HOLD.grantable(t)]
 
 
-def bind_text(kit, host, sha, expires=None):
-    """the `[bind kit=PATH host=H sha=SHA256 [expires=UTC]]` segment the readers (ot_m12_hold.parse_bind, stack13_postgen) compare"""
-    if not kit.startswith("/") or re.search(r"[\s\]]", kit):
-        raise Refused("BIND", "kit path %r is not an absolute path without whitespace or ']': a row is bound to exactly one kit dir" % kit)
-    return "[bind kit=%s host=%s sha=%s%s]" % (kit, host or socket.gethostname(), sha, " expires=" + expires if expires else "")
+def bind_text(kit, sha, expires=None):
+    """the `[bind kit=PATH sha=SHA256 [expires=UTC]]` segment the readers (ot_m12_hold.parse_bind, stack13_postgen) compare; it is the LAST token of the reason"""
+    if not kit.startswith("/") or re.search(r"[\s\[\]]", kit):
+        raise Refused("BIND", "kit path %r is not an absolute path without whitespace, '[' or ']': a row is bound to exactly one kit dir" % kit)
+    return "[bind kit=%s sha=%s%s]" % (kit, sha, " expires=" + expires if expires else "")
+
+
+def with_bind(reason, bind):
+    """reason + the writer's own bind as its LAST token.  Refuses when ANY text before it (coord-ref, notes, quoted config.mk lines, cites, paths) holds
+    a `[bind`: the readers take only the last token and exactly one `[bind`, and this keeps a caller from forging it (R2 review 12-19)"""
+    if "[bind" in reason:
+        raise Refused("BIND", "free text carries '[bind': refused (a bind is written by this tool only)")
+    return reason + " " + bind
 
 
 def provisional_row(args, fs, fs9, kit9, unit, layer, text):
@@ -753,9 +763,9 @@ def provisional_row(args, fs, fs9, kit9, unit, layer, text):
     rule = check_owner_ref(hub_fs(fs9.run), args.provisional.strip())
     expires = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(_now() + PROVISIONAL_HOURS * 3600))
     reason = ("%s ref=%s (%s); PROVISIONAL until the M11 kit's own GRT confirms it (add without --provisional) or it is struck, at most %d h; "
-              "stack13 %s arm vs M9 comparison kit; macro_place sha256 %s; M9 kit %s (%s); coord-ref %s %s"
-              % (PROVISIONAL_BASIS, clean(args.provisional), rule, PROVISIONAL_HOURS, layer, sha, fs9.where(kit9), m9, args.coord_ref,
-                 bind_text(kit, args.host, sha, expires)))
+              "stack13 %s arm vs M9 comparison kit; macro_place sha256 %s; M9 kit %s (%s); coord-ref %s"
+              % (PROVISIONAL_BASIS, clean(args.provisional), rule, PROVISIONAL_HOURS, layer, sha, fs9.where(kit9), m9, args.coord_ref))
+    reason = with_bind(reason, bind_text(kit, sha, expires))
     vals = {"unit": unit, "layer": layer, "reason": reason, "owner": args.owner or "-", "counted": PROVISIONAL_COUNTED,
             "die": args.die or "-", "db_sha12": args.db or "-"}
     return [clean(vals[c]) for c in COLUMNS]
@@ -808,7 +818,7 @@ def build_row(args, fs=None, fs9=None):
                  fs.where(log), ltot, sha, fs9.where(kit9), m9, args.coord_ref))
     if waiver is not None:
         reason = "%s ref=%s; M9 stop evidence %s; %s" % (WAIVER_BASIS, clean(waiver), args.m9_stop_cite, reason)
-    reason += " " + bind_text(kit, args.host, sha)
+    reason = with_bind(reason, bind_text(kit, sha))
     vals = {"unit": unit, "layer": layer, "reason": reason, "owner": args.owner or "-",
             "counted": WAIVER_COUNTED if waiver is not None else "arm (not counted)",
             "die": args.die or "-", "db_sha12": args.db or "-"}
@@ -834,6 +844,12 @@ def _kind(row):
     return "provisional" if (c.startswith("arm") and PROVISIONAL_BASIS in c) else "struck" if c.startswith("struck") else "full"
 
 
+def _sha(row):
+    """the macro_place sha256 a row is bound to (its `[bind ...]` token), or None"""
+    b = HOLD.parse_bind(row[2]) if row is not None and len(row) > 2 else None
+    return b.get("sha") if b else None
+
+
 def append_row(path, row, dry_run=False, mode="full", also=()):
     """APPEND one row atomically (flock, content-match RACE check, mode kept, a .bak-m11exc-<UTC> copy of the file first); the existing bytes are
     the prefix of the new file, nothing is rewritten or erased (P9 review 12-19).  The last row of a unit decides, so a later row supersedes.
@@ -854,6 +870,12 @@ def append_row(path, row, dry_run=False, mode="full", also=()):
         rows = _rows_of(old)
         last = _last(rows, row[0])
         if mode == "provisional":
+            sha = _sha(row)
+            # a struck or earlier provisional kit COPIED to a new arm dir keeps its macro_place sha256: it inherits the strike / the spent 48 h (R2 review 12-19)
+            reused = [r[0] for r in rows if len(r) > 4 and _kind(r) in ("provisional", "struck") and sha and _sha(r) == sha]
+            if reused:
+                raise Refused("DUP", "%s already has a provisional / struck row (%s) bound to the same macro_place sha256 %s: a copy of that kit inherits it; "
+                              "only a full `add` with its own GRT reopens the unit" % (path, ", ".join(sorted(set(reused))), sha))
             seen = [u for u in (row[0], *also) if _last(rows, u) is not None]
             if seen:
                 raise Refused("DUP", "%s already has a row for %s (%s): a provisional row is neither renewed nor re-added under another token of the "
@@ -863,6 +885,9 @@ def append_row(path, row, dry_run=False, mode="full", also=()):
                 raise Refused("STRIKE", "the last row of %s is %s: only a provisional row is struck" % (row[0], _kind(last) or "absent"))
         elif last is not None and _kind(last) == "full":
             raise Refused("DUP", "%s already has a row for unit %s" % (path, row[0]))
+        elif last is not None and _kind(last) in ("provisional", "struck") and _sha(last) and _sha(last) != _sha(row):
+            raise Refused("CONFIRM", "the last row of %s is %s and bound to macro_place sha256 %s; this full row is bound to %s: a full `add` from a different "
+                          "placement does not confirm or reopen it" % (row[0], _kind(last), _sha(last), _sha(row)))
         line = ("\t".join(row) + "\n").encode()
         new = old + (b"" if not old or old.endswith(b"\n") else b"\n") + line
         if dry_run:
@@ -902,7 +927,14 @@ def strike_row(path, unit, why, dry_run=False):
     if last is None or len(last) < 7:
         raise Refused("STRIKE", "%s has no row for unit %s" % (path, unit))
     cols = list(last)
-    cols[2] = clean(cols[2] + " | STRUCK: " + why)
+    body, bind = cols[2], ""
+    m = HOLD.BIND.search(body)
+    if m:                                                 # the bind stays the LAST token of the reason (the readers take only that one)
+        body, bind = body[:m.start()].rstrip(), " " + m.group(0)
+    cols[2] = clean(body + " | STRUCK: " + why)
+    if "[bind" in cols[2]:
+        raise Refused("BIND", "--why carries '[bind': refused")
+    cols[2] += bind
     cols[4] = STRUCK_COUNTED
     return append_row(path, cols, dry_run, mode="strike")
 
@@ -934,7 +966,7 @@ def main(argv=None, fs=None, fs9=None):
                    "(checks (a) (d) (e) + the pinned owner ref 'OWNER MM-DD' against the hub's OWNER-RULES; needs --m9-fail-cite); a later "
                    "`add` without --provisional confirms it (appended; the provisional row stays), `strike` appends a struck row; needs --unit and --write")
     a.add_argument("--coord-ref", required=True, help="the COORD ruling / ticket id that approved the arm")
-    a.add_argument("--unit", default="", help="admission token (default: the kit dir name); must be a component of --kit")
+    a.add_argument("--unit", default="", help="admission token: the arm dir or the kit dir of --kit; REQUIRED with --provisional; the full-row default is the arm dir")
     a.add_argument("--owner", default=os.environ.get("OT_LANE", ""), help="owning lane (default: $OT_LANE)")
     a.add_argument("--die", default="", help="die (HEAD / KV / QC / S81 ...)")
     a.add_argument("--db", default="", help="db_sha12 of a routed DB, when one exists")

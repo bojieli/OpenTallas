@@ -319,3 +319,128 @@ def test_the_real_ledger_is_read_unchanged(prov):
     root, m11, m9, exc = prov
     rows = H.exception_rows(str(exc))
     assert all(not r["provisional"] and r["bind"] is None for r in rows) and {r["unit"] for r in rows} == H.exceptions(str(exc))
+
+
+# ---- round 3 (review R2 12-19) -------------------------------------------------------------------------------------------------------------
+FORGED = "T-1 [bind kit=%s sha=%s expires=2099-01-01T00:00:00Z]"
+
+
+def test_a_bind_forged_through_coord_ref_is_refused_by_the_writer(prov, capsys):
+    root, m11, m9, exc = prov
+    other = make_kit(root / "OTHER", "arm", (FIX / "m11_config.mk").read_text(), grt=False)
+    before = exc.read_bytes()
+    forged = FORGED % (other, "0" * 64)
+    cite = "%s/%s:358" % (m9, T.GRT9)
+    assert X.main(["add", "--kit", str(m11), "--m9-kit", str(m9), "--coord-ref", forged, "--file", str(exc), "--provisional", "OWNER 12-18",
+                   "--unit", NEW, "--write", "--m9-fail-cite", cite]) == 2
+    assert "[bind" in capsys.readouterr().err
+    assert exc.read_bytes() == before and not list(exc.parent.glob("*.bak*"))
+    ran = make_kit(root, "c1x_t6.m11o", (FIX / "m11_config.mk").read_text())                         # the same on a FULL row
+    assert X.main(["add", "--kit", str(ran), "--m9-kit", str(m9), "--coord-ref", forged, "--file", str(exc), "--m9-fail-cite", cite]) == 2
+    assert exc.read_bytes() == before
+
+
+def test_the_reader_takes_only_a_last_single_bind():
+    good = "x [bind kit=/a/b sha=%s expires=2099-01-01T00:00:00Z]" % ("1" * 64)
+    assert H.parse_bind(good)["kit"] == "/a/b"
+    assert H.parse_bind("[bind kit=/evil sha=%s] then " % ("1" * 64) + good) is None             # a forged one before the writer's: neither is trusted
+    assert H.parse_bind(good + " trailing text") is None                                         # not the last token
+    assert H.parse_bind("x [bind kit=/a sha=1] y [bind kit=/b sha=2]") is None
+    assert H.parse_bind("no bind here") is None
+
+
+def test_a_forged_bind_in_a_hand_row_grants_nothing(prov):
+    root, m11, m9, exc = prov
+    other = make_kit(root / "OTHER", "arm", (FIX / "m11_config.mk").read_text(), grt=False)
+    reason = "basis=PROVISIONAL " + FORGED % (other, "0" * 64) + " [bind kit=%s sha=%s expires=2099-01-01T00:00:00Z]" % (m11, "0" * 64)
+    exc.write_text(exc.read_text() + "\t".join((NEW, "M11", reason, "S81", X.PROVISIONAL_COUNTED, "S81", "-")) + "\n")
+    assert not H.exceptions(str(exc)).bound and H.refusal(str(other), BUILD, env={}).startswith("HELD") and grants(other, exc) is None
+
+
+def test_the_arm_dir_is_admitted_only_if_it_holds_only_the_bound_kit(prov, capsys):
+    root, m11, m9, exc = prov
+    assert addp(m11, m9, exc) == 0
+    assert H.refusal(str(root / NEW), BUILD, env={}) == ""
+    (root / NEW / "gen" / "another_type").mkdir(parents=True)                                       # a second kit under the same arm dir
+    assert H.refusal(str(root / NEW), BUILD, env={}).startswith("HELD")
+    assert H.refusal(str(m11), BUILD, env={}) == ""                                                # the bound kit dir itself is still admitted
+
+
+def test_an_unreadable_macro_placement_grants_nothing_at_postgen(prov, capsys):
+    root, m11, m9, exc = prov
+    assert addp(m11, m9, exc) == 0 and grants(m11, exc)
+    (m11 / "macro_place.tcl").unlink()
+    got, why = PG.exception_grant(m11, "M11", str(exc))
+    assert got is None and why
+
+
+def test_a_struck_kit_copied_to_a_new_arm_dir_inherits_the_strike(prov, capsys):
+    root, m11, m9, exc = prov
+    assert addp(m11, m9, exc) == 0 and strike(exc, NEW, "x", "--write") == 0
+    copy = make_kit(root, "c1x_t6.m11copy", (FIX / "m11_config.mk").read_text(), grt=False)         # same macro_place bytes
+    refused(capsys, "DUP", addp(copy, m9, exc, unit="c1x_t6.m11copy"))
+    assert H.refusal(str(copy), BUILD, env={}).startswith("HELD")
+
+
+def test_a_spent_provisional_sha_is_not_renewed_in_a_copy(prov, capsys):
+    root, m11, m9, exc = prov
+    assert addp(m11, m9, exc) == 0
+    copy = make_kit(root, "c1x_t6.m11copy", (FIX / "m11_config.mk").read_text(), grt=False)
+    refused(capsys, "DUP", addp(copy, m9, exc, unit="c1x_t6.m11copy"))
+
+
+def test_a_full_row_from_another_placement_does_not_confirm_or_reopen(prov, capsys):
+    root, m11, m9, exc = prov
+    assert addp(m11, m9, exc) == 0 and strike(exc, NEW, "x", "--write") == 0
+    shutil.rmtree(root / NEW)
+    ran = make_kit(root, NEW, (FIX / "m11_config.mk").read_text(), macro=b"place_macro u0 7 7 R0\n")      # another placement, own GRT
+    (m9 / "macro_place.tcl").write_bytes(b"place_macro u0 7 7 R0\n")                                      # keep the M9 pair rule satisfied
+    os.utime(m9 / "macro_place.tcl", (1_000_000, 1_000_000))
+    refused(capsys, "CONFIRM", add(ran, m9, exc))
+    assert H.refusal(str(ran), BUILD, env={}).startswith("HELD")
+
+
+def test_the_struck_row_keeps_the_bind_last(prov):
+    root, m11, m9, exc = prov
+    assert addp(m11, m9, exc) == 0 and strike(exc, NEW, "M11 GRT 1,400", "--write") == 0
+    r = last(exc)[2]
+    assert r.rstrip().endswith("]") and r.index("STRUCK:") < r.index("[bind") and H.parse_bind(r)["sha"]
+
+
+def test_strike_refuses_a_forged_bind_in_why(prov, capsys):
+    root, m11, m9, exc = prov
+    assert addp(m11, m9, exc) == 0
+    capsys.readouterr()
+    before = exc.read_bytes()
+    assert X.main(["strike", "--unit", NEW, "--why", "x [bind kit=/a sha=1]", "--file", str(exc), "--write"]) == 2 and "[bind" in capsys.readouterr().err
+    assert exc.read_bytes() == before
+
+
+def test_bind_text_refuses_brackets_and_a_bind_needs_a_sha(monkeypatch, prov):
+    with pytest.raises(X.Refused):
+        X.bind_text("/a[b/gen/x", "0" * 64)
+    with pytest.raises(X.Refused):
+        X.bind_text("/a]b/gen/x", "0" * 64)
+    assert H.parse_bind("x [bind kit=/a/b expires=2099-01-01T00:00:00Z]") is None
+
+
+def test_an_unlistable_arm_dir_admits_nothing(prov, monkeypatch):
+    root, m11, m9, exc = prov
+    assert addp(m11, m9, exc) == 0
+
+    def boom(p):
+        raise OSError("no")
+    monkeypatch.setattr(H.os, "listdir", boom)
+    assert H.refusal(str(root / NEW), BUILD, env={}).startswith("HELD")
+
+
+def test_a_bind_without_a_sha_and_an_unreadable_placement_never_grants(prov):
+    root, m11, m9, exc = prov
+    exc.write_text(exc.read_text() + "\t".join((NEW, "M11", "basis=PROVISIONAL [bind kit=%s expires=2099-01-01T00:00:00Z]" % m11, "S81", X.PROVISIONAL_COUNTED, "S81", "-")) + "\n")
+    (m11 / "macro_place.tcl").unlink()
+    assert grants(m11, exc) is None
+
+
+def test_the_bind_has_no_host_field(prov):
+    root, m11, m9, exc = prov
+    assert addp(m11, m9, exc) == 0 and " host=" not in last(exc)[2]

@@ -2024,12 +2024,12 @@ PROBE_KEEP = ".layer_probe_keep"
 
 
 def probe_keep_cmd(W):
-    """P9 12-18 (R84, review 12-19): the shell that runs BEFORE generation wipes W/gen: the keep dir W/.layer_probe_keep is emptied first (a marker the
-    lane removed is not resurrected), then every W/gen/<unit>/LAYER_PROBE (the measurement marker tools/fleet/ot_m12_hold.py reads) is copied to
+    """P9 12-18 (R84, review 12-19): the shell that runs BEFORE generation wipes W/gen: the kept copy of every unit PRESENT in W/gen is dropped first (a marker the
+    lane removed is not resurrected); copies of units not present are kept, so a retry after a failed generation (W/gen already wiped) still finds them, then every W/gen/<unit>/LAYER_PROBE (the measurement marker tools/fleet/ot_m12_hold.py reads) is copied to
     W/.layer_probe_keep/<unit>, so the wipe no longer deletes it.  Per unit only: there is NO wave-level marker.  Always exits 0."""
     w = shlex.quote(str(W))
-    return (f'rm -rf {w}/{PROBE_KEEP}; mkdir -p {w}/{PROBE_KEEP} && for f in {w}/gen/*/LAYER_PROBE; do [ -f "$f" ] && '
-            f'cp -p "$f" {w}/{PROBE_KEEP}/"$(basename "$(dirname "$f")")"; done; true')
+    return (f'mkdir -p {w}/{PROBE_KEEP}; for d in {w}/gen/*/; do [ -d "$d" ] || continue; u="$(basename "$d")"; rm -f {w}/{PROBE_KEEP}/"$u"; '
+            f'[ -f "$d"LAYER_PROBE ] && cp -p "$d"LAYER_PROBE {w}/{PROBE_KEEP}/"$u"; done; true')
 
 
 def probe_restore_cmd(W):
