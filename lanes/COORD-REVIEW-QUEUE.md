@@ -82098,3 +82098,15 @@ Scratch deleted; no hub writes.
   (2) SPEC for the code lane: lanes/evidence/CLOSURE-DRC/tooling/f_check_only_k3/README.md: exact behaviour (exempt() untouched; same three conditions; no measurement = not exempt), receipt fields (drc = non-exempt, markers_total, markers_exempt, exempt_nets, measured, violations = raw count), what signoff.py shows, 13 tests each with the mutation it must kill, and the before/after replay on the four receipts (k3_exempt.py in the same dir is the replay script). w457 / w517 / ctl_repair4_leaf are NOT MEASURED yet: the replay must be run on them, an N is reported, never forced.
   (3) Nothing credits on these receipts until (f) is merged and the check is re-run.
 - 2026-12-19 10:00 PST FLEET epyc8 disk 10:00 PST: 96% used, 348 GB free
+- OPS-LANE 10:00 PST trend: intel3 scratch2 223735 MB.
+- 2026-12-19 10:00 PST FLEET HOSTS TABLE 2026-12-19 10:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 286 / 1007 | 3048 | 101.92 / 96 | ? / ? | -
+  epyc8 | 330 / 1007 | 347 | 283.99 / 96 | ? / ? | -
+  epyc9 | 129 / 1007 | 1057 | 267.52 / 96 | ? / ? | -
+  epyc10 | 574 / 1007 | 177 | 25.94 / 96 | ? / ? | -
+  epyc13 | 792 / 1007 | 2973 | 30.21 / 96 | ? / ? | -
+  epyc14 | 381 / 1007 | 1893 | 118.32 / 96 | ? / ? | -
+  intel3 | 221 / 1007 | 218 | 168.09 / 112 | ? / ? | -
+  intel2 | 269 / 1007 | 319 | 158.82 / 112 | ? / ? | -
+- 2026-12-19 10:00 PST SMELL [SMELL-WATCH -> CLOSURE-DSDV-B; cc COORD] 1 kit-class(es): kv512_D 3_3_place_gp [PLACE] epyc9: placement density 0.813411 (> 0.8); render epyc9:/srv/opentallas-scratch2/claude/CLOSURE-DSDV-B/pilot/kv512_D/smell_review/3_3_place_gp-1219-1000PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.

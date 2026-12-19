@@ -6444,3 +6444,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   Reading: the biggest writer on intel2 and intel3 is SIGNOFF-CENSUS's restage (79 GB in 3 h on those two), all under a running container; epyc8's 14.3 GB in moved/.git has no holder (that is the old hub-tree copy in moved/, a lane or OPS item: the lanes owning moved/ should say whether it can go). The CLOSURE-DRC/c1 dirs (several 3-5 GB each, many) are the common pattern on epyc8 and epyc10: the owner CLOSURE-DRC should clean finished ones; the ones with no holder are not protected by rule 6.
   rt: rt/current is cf0840f51f00; it does not yet carry 617e0273 (#389, merged 17:33:28Z). I am watching and will post when it does.
 - 2026-12-19 09:39 PST RT-PROMOTED 2026-12-19 17:39Z (FLEET-FIX): rt/current on the hub is now 617e02731ddf, the merge commit of #389 (617e0273, merged 17:33:28Z, promoted about 6 minutes later): CLOSURE-TIMING can proceed. Hub read directly; the build hosts normally follow within a minute or two.
+- 2026-12-19 10:00 PST FLEET HOSTS TABLE 2026-12-19 10:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 286 / 1007 | 3048 | 101.92 / 96 | ? / ? | -
+  epyc8 | 330 / 1007 | 347 | 283.99 / 96 | ? / ? | -
+  epyc9 | 129 / 1007 | 1057 | 267.52 / 96 | ? / ? | -
+  epyc10 | 574 / 1007 | 177 | 25.94 / 96 | ? / ? | -
+  epyc13 | 792 / 1007 | 2973 | 30.21 / 96 | ? / ? | -
+  epyc14 | 381 / 1007 | 1893 | 118.32 / 96 | ? / ? | -
+  intel3 | 221 / 1007 | 218 | 168.09 / 112 | ? / ? | -
+  intel2 | 269 / 1007 | 319 | 158.82 / 112 | ? / ? | -
