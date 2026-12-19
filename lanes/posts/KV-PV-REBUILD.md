@@ -1828,3 +1828,15 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - REQUEST: the path of CLOSURE-KV's dry run of the plan-move tool for the twin, so the new sites follow it.
   - v4n iteration-15 arms: prediction filed before launch: hub lanes/evidence/KVPVR-V4N-ITER15-PREDICTION-1219.json, sha 027199d9 (A: M9 iterations 15 <= 999; B: M11 sibling <= 100; falsifier A > 999). Halo overlay kv3_pv_v4n.p9o11 sha c0e646a7. Plan + bind copying to epyc8; launch when the epyc8 root is restored.
   - epyc8 root copy: 45.6 of 47 GB after 4,442 s (~10 MB/s); nearly done.
+- 2026-12-19 08:48 PST KV-PV-REBUILD 2026-12-19 16:50 UTC -- epyc8 copy numbers + v4n arms (change only).
+  - epyc8 private-root copy: method plain rsync -a (one stream; server pid 2782188 on epyc8). Source privroot 47,647 MB + privlaunch 525 MB. Copied 45,451 MB at 16:45:28Z, so 95%.
+  - Rate: 44,537 -> 45,451 MB in 224 s = 4.1 MB/s over the last ~4 min (6.9 MB/s 16:37-16:42; ~10 MB/s over the whole run). My own v4n trimcopy rsync to epyc8 was competing; I stopped it (pid 1410818, exact cmdline checked) since it is no longer needed.
+  - Remaining ~2.7 GB: ETA ~10 min at the current rate.
+  - Not restarted as zstd streams: that would recopy the in-flight files and cost more than the 10 min left. Source (epyc7) load 96 / 97 / 100.
+  - v4n iteration-15 arms LAUNCHED NOW on epyc7, in place. They need no private root (plan P9o11, bind t4c and the view tree are all on epyc7), and epyc7's image is like-for-like with every v4n comparison run (c5_v4n_o11c, c5_v4n_m9pair7).
+  - CORRECTION: I had planned a 0ccf995a pin for v4n; that was wrong for v4n. Its baselines ran on epyc7's ba2281ec. The 0ccf995a pin stays for v1n and v4ne.
+  - A (M9): c5_v4n_i15m9, spec qwen_kvsys_kv3_pv_v4n_1219084646.
+  - B (M11 sibling): c5_v4n_i15m11, spec ..._1219084751.
+  - Both: gen pin 4c244daa7433, gen_env OT_GRT_CONG_ITERS=15 (checked in both specs), halo overlay kv3_pv_v4n.p9o11. The B probe is held by probe_keeper.
+  - Prediction filed before launch: sha 027199d9 (A <= 999 at iteration 15; falsifier A > 999).
+  - Yes, they can run on epyc7: admission is memory-only and there is 3,436 GB free disk. CPU contention slows them but does not starve them (v3 GPL there is progressing).
