@@ -1107,7 +1107,26 @@ def sealed_file_refusal(t):
     return None
 
 
-def sealed_refusal(t):
+PARTIAL_HOLD_TTL_S = float(os.environ.get("OT_GUARD_PARTIAL_TTL_S", "5"))
+_PARTIAL_HOLD = {}       # partial dir -> (monotonic stamp, live_usage_refusal answer): one fresh process scan per partial per TTL, not one per file inside it
+
+
+def _partial_holder(partial, ptext=None):
+    """The fresh holder scan of a `*.replicating-<pid>` partial.  A caller-supplied ptext is used as given and never cached.  Otherwise the answer is
+    kept for PARTIAL_HOLD_TTL_S seconds per partial dir: ot-autoclean asks once per FILE (~70 ms per fresh scan: hours for a 67 GB partial), and
+    ot-delete re-scans fresh right before it deletes anyway."""
+    if ptext is not None:
+        return live_usage_refusal(partial, ptext)
+    now = time.monotonic()
+    hit = _PARTIAL_HOLD.get(partial)
+    if hit is not None and now - hit[0] < PARTIAL_HOLD_TTL_S:
+        return hit[1]
+    held = live_usage_refusal(partial, fresh=True)      # a fresh process list: the 20 s cache could miss an rsync started a moment ago
+    _PARTIAL_HOLD[partial] = (time.monotonic(), held)
+    return held
+
+
+def sealed_refusal(t, ptext=None):
     """COORD 12-06 safety: never delete a sealed-source tree or anything inside one.  Markers: .fork.json, sealed.json, SHA256SUMS at the tree root (checked on t
     and every ancestor below /srv/<scratch>/claude/<lane>), plus any path through tree_mat/source_*."""
     sf = sealed_file_refusal(t)
@@ -1126,7 +1145,7 @@ def sealed_refusal(t):
             break
     if skip_from is not None:
         partial = "/".join(parts[:skip_from])
-        held = live_usage_refusal(partial, fresh=True)      # a fresh process list: the 20 s cache could miss an rsync started a moment ago
+        held = _partial_holder(partial, ptext)
         if held:
             return "sealed source tree partial %s is in use (%s)" % (partial, held)
     for n in range(len(parts), 4, -1):          # t itself .. the lane dir (/srv/<scratch>/claude/<lane> = 5 parts incl. leading '')
@@ -2304,7 +2323,7 @@ def _refuse_running_only(target, ptext=None):
         return "symlink or realpath differs"
     if len([x for x in t.split("/") if x]) < 5:
         return "too shallow to be a job folder"
-    sr_ = sealed_refusal(t)
+    sr_ = sealed_refusal(t, ptext)
     if sr_:
         return sr_
     rp = os.path.realpath(ab)            # markers are read on the real filesystem path (canon() maps every scratch root to scratch2)

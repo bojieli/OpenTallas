@@ -17,6 +17,8 @@ def lane(tmp_path, monkeypatch):
     monkeypatch.setattr(G, "container_mount_text", lambda timeout=None: "")
     monkeypatch.setattr(G, "live_text", lambda *a, **kw: "")
     monkeypatch.setattr(G, "fleet_refusal", lambda t, *a, **kw: None)
+    monkeypatch.setattr(G, "_PARTIAL_HOLD", {})
+    monkeypatch.setattr(G, "PARTIAL_HOLD_TTL_S", 0.0)       # the cache is tested on its own below
     base = tmp_path / "srv" / "scratch2" / "claude" / "KV-AREA" / "hgiland" / "out" / "view"
     base.mkdir(parents=True)
     return base
@@ -155,3 +157,135 @@ def test_the_shallowest_component_is_the_boundary_not_the_deepest(lane):
     (lane / "x.replicating-1" / "SHA256SUMS").write_text("")
     deep = mk(root / "y.replicating-2")
     assert G.sealed_refusal(str(deep)) is None
+
+
+# ---- follow-up to #307 (review 12-19): ptext passthrough, per-partial scan cache, real process holder, regex and start-index mutants
+
+def test_a_caller_supplied_ptext_is_used_and_no_rescan_happens(lane, monkeypatch):
+    p = mk(lane / "tree.replicating-31")
+
+    def boom(*a, **kw):
+        raise AssertionError("live_text must not be read when the caller passes ptext")
+    monkeypatch.setattr(G, "live_text", boom)
+    why = G.sealed_refusal(str(p / "payload.bin"), "rsync -aH a/ %s/\n" % p)
+    assert why and "in use" in why
+    assert G.sealed_refusal(str(p / "payload.bin"), "") is None
+
+
+def test_the_fresh_scan_is_made_once_per_partial_per_ttl_not_once_per_file(lane, monkeypatch):
+    monkeypatch.setattr(G, "PARTIAL_HOLD_TTL_S", 60.0)
+    p = mk(lane / "a.replicating-1")
+    q = mk(lane / "b.replicating-2")
+    calls = []
+    monkeypatch.setattr(G, "live_usage_refusal", lambda t, *a, **kw: (calls.append(t) or None))
+    for _ in range(5):
+        G.sealed_refusal(str(p / "payload.bin"))
+    assert calls == [str(p)]                              # five files of one partial: one scan
+    G.sealed_refusal(str(q / "payload.bin"))
+    assert calls == [str(p), str(q)]                      # another partial: its own scan
+    G.sealed_refusal(str(p / "payload.bin"), "")          # a caller's ptext is never served from or written to the cache
+    assert len(calls) == 3
+
+
+def test_the_scan_cache_expires(lane, monkeypatch):
+    monkeypatch.setattr(G, "PARTIAL_HOLD_TTL_S", 0.0)
+    p = mk(lane / "a.replicating-1")
+    calls = []
+    monkeypatch.setattr(G, "live_usage_refusal", lambda t, *a, **kw: (calls.append(t) or None))
+    G.sealed_refusal(str(p)); G.sealed_refusal(str(p))
+    assert len(calls) == 2
+
+
+def test_a_cached_holder_answer_refuses_every_file_of_the_partial(lane, monkeypatch):
+    monkeypatch.setattr(G, "PARTIAL_HOLD_TTL_S", 60.0)
+    p = mk(lane / "a.replicating-1")
+    calls = []
+    monkeypatch.setattr(G, "live_usage_refusal", lambda t, *a, **kw: (calls.append(t) or "a running process or container uses it"))
+    assert G.sealed_refusal(str(p / "payload.bin")) and G.sealed_refusal(str(p / ".fork.json"))
+    assert len(calls) == 1
+
+
+def test_a_real_process_with_its_cwd_in_the_partial_refuses(tmp_path, monkeypatch):
+    """no patching of the process scan: a real `sleep` whose cwd is the partial"""
+    import subprocess
+    monkeypatch.setattr(G, "SEALED_FILES", [])
+    monkeypatch.setattr(G, "container_mount_text", lambda timeout=None: "")
+    monkeypatch.setattr(G, "fleet_refusal", lambda t, *a, **kw: None)
+    monkeypatch.setattr(G, "_PARTIAL_HOLD", {})
+    monkeypatch.setattr(G, "PARTIAL_HOLD_TTL_S", 0.0)
+    base = tmp_path / "srv" / "scratch2" / "claude" / "L" / "view"
+    base.mkdir(parents=True)
+    p = mk(base / "tree.replicating-4242")
+    proc = subprocess.Popen(["sleep", "60"], cwd=str(p))
+    try:
+        G.live_text(ttl=0)                                  # prime the 20 s cache BEFORE the holder is looked for, as ot-autoclean does
+        why = G.sealed_refusal(str(p / "payload.bin"))
+        assert why and ("in use" in why or "cannot read" in why), why
+        if "cannot read" not in why:
+            assert "a running process or container uses it" in why
+    finally:
+        proc.kill(); proc.wait()
+
+
+def _in_slash_tmp():
+    import shutil, tempfile
+    root = tempfile.mkdtemp(dir="/tmp")
+    return root, lambda: shutil.rmtree(root, ignore_errors=True)
+
+
+def _plain_guard(monkeypatch):
+    monkeypatch.setattr(G, "SEALED_FILES", [])
+    monkeypatch.setattr(G, "container_mount_text", lambda timeout=None: "")
+    monkeypatch.setattr(G, "live_text", lambda *a, **kw: "")
+    monkeypatch.setattr(G, "fleet_refusal", lambda t, *a, **kw: None)
+    monkeypatch.setattr(G, "_PARTIAL_HOLD", {})
+    monkeypatch.setattr(G, "PARTIAL_HOLD_TTL_S", 0.0)
+
+
+@pytest.mark.parametrize("name", ["tree_replicating-5", "treeXreplicating-5", "tree-replicating-5"])
+def test_the_dot_in_the_partial_name_is_a_literal_dot(lane, name):
+    p = mk(lane / name)
+    assert G.sealed_refusal(str(p)) is not None
+
+
+def test_a_partial_four_components_below_root_is_found(monkeypatch):
+    """/tmp/<d1>/<d2>/X.replicating-5 is the 5th element of split('/'): the search must start there, not later"""
+    _plain_guard(monkeypatch)
+    root, clean = _in_slash_tmp()
+    try:
+        import os
+        d2 = os.path.join(root, "d2"); os.makedirs(d2)
+        p = mk(__import__("pathlib").Path(d2) / "X.replicating-5")
+        assert str(p).count("/") == 4
+        assert G.sealed_refusal(str(p)) is None
+    finally:
+        clean()
+
+
+def test_a_replicating_name_above_the_lane_depth_is_not_a_partial(monkeypatch):
+    """/tmp/X.replicating-5/a/b/c: component 3 is above the search range, so a marker inside still refuses"""
+    _plain_guard(monkeypatch)
+    root, clean = _in_slash_tmp()
+    try:
+        import pathlib
+        top = pathlib.Path(root) / "X.replicating-5"
+        deep = mk(top / "a" / "b" / "c")
+        # root is /tmp/<d>: top is component 3, deep is 6 below root
+        assert G.sealed_refusal(str(deep)) is not None
+    finally:
+        clean()
+
+
+def test_refuse_passes_the_callers_ptext_to_the_partial_holder_check(lane, monkeypatch):
+    """_refuse_running_only(target, ptext) is what ot_disk_autoprune and the tests call with their own process text"""
+    p = mk(lane / "tree.replicating-77")
+    why = G._refuse_running_only(str(p / "payload.bin"), "rsync -aH x/ %s/\n" % p)
+    assert why and "partial" in why and "in use" in why, why
+
+
+def test_a_ptext_answer_is_not_served_to_a_later_caller_without_ptext(lane, monkeypatch):
+    monkeypatch.setattr(G, "PARTIAL_HOLD_TTL_S", 60.0)
+    p = mk(lane / "tree.replicating-78")
+    assert G.sealed_refusal(str(p / "payload.bin"), "rsync x/ %s/\n" % p)          # the caller's text names it
+    monkeypatch.setattr(G, "live_text", lambda *a, **kw: "")                       # the real scan sees no holder
+    assert G.sealed_refusal(str(p / "payload.bin")) is None

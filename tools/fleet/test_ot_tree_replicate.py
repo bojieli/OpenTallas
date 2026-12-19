@@ -39,6 +39,51 @@ class T(unittest.TestCase):
     def rep(self, floor=0):
         return otr.replicate(self.A, self.B, PATH, floor, 200, False, self.log.append)
 
+    def _holders(self, stage):
+        out = []
+        for p in os.listdir("/proc"):
+            if p.isdigit():
+                try:
+                    if os.readlink("/proc/%s/cwd" % p) == stage:
+                        out.append(int(p))
+                except OSError:
+                    pass
+        return out
+
+    def test_a_running_process_holds_the_stage_dir_from_mkdir_to_the_rename(self):
+        """#307 review finding 1: the delete guard's holder scan must see the partial between rsync exit, the digest check and the rename"""
+        mk(self.a)
+        seen = {}
+        real = otr.py_on
+
+        def spy(host, script, *args):
+            if args and ".replicating-" in str(args[0]):
+                seen.setdefault("n", []).append(len(self._holders(str(args[0]))))
+            return real(host, script, *args)
+        otr.py_on = spy
+        try:
+            self.assertEqual(self.rep(), 0, self.log)
+        finally:
+            otr.py_on = real
+        self.assertTrue(seen.get("n"), "the stage dir was never digested")
+        self.assertTrue(all(n >= 1 for n in seen["n"]), seen)         # held at every check of the partial
+        self.assertEqual(self._holders(self.b), [])                    # and released when the tool is done
+
+    def test_the_holder_is_released_when_rsync_fails(self):
+        mk(self.a)
+        stage = []
+        real = otr.rsync_cmd
+
+        def bad(src_host, dst_host, src, st):
+            stage.append(otr.hp(dst_host, st))
+            return "local", "false"
+        otr.rsync_cmd = bad
+        try:
+            self.assertEqual(self.rep(), 4)
+        finally:
+            otr.rsync_cmd = real
+        self.assertEqual(self._holders(stage[0]), [])
+
     def test_copy_sealed_receipt_and_skip(self):
         mk(self.a)
         self.assertEqual(self.rep(), 0, self.log)
