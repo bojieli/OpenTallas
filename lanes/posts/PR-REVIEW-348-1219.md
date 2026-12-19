@@ -1,0 +1,9 @@
+# PR #348 review, head 66dd8441a38edcb93dfa4045f8a79815f40f1981 -- VERDICT: APPROVE (with notes)
+Does what the body says: pin test passes, M10/M11 stack13 default 12, explicit (config.mk or env) wins, refusal names the test, capped label, comment regex fixed.
+Total gate not loosened (checked total 999 / 1000 / 1081, env RESID_MAX 5000, none / M9 / M11 config): the default only changes k (concentration). 999 passes only with k=12 in M11; 1000 and 1081 refuse in every path unless OT_GRT_ABORT=0 (pre-existing explicit opt-out, same for M9). Non-stack13, M9 and M12 kits unchanged (k=3).
+Findings, ranked:
+1. (medium, behaviour) kit_flow_refresh.py copies failfast_rules.py into existing kits ("the judge is run from the kit copy at the NEXT route stage"); kit_resume STAGE_LOCAL_GRT lists RESID_BINS. So a stack13 M10/M11 unit with no explicit BINS that resumes / re-enters GRT after the refresh is judged with 12 instead of 3. A GRT stage already running keeps its old copy. Owners should be told: any M10/M11 unit without an explicit BINS line is looser on concentration from its next GRT stage; total still <=999.
+2. (medium) The comment regex applies to every DEFAULTS knob (OT_FF_*, OT_GRT_ABORT*), not only BINS: a previously ignored commented line (e.g. `export OT_GRT_ABORT = 0 # x`) now takes effect. Read-only grep of the hub coord tree and the repo generators found no such lines, so no current unit changes. Say so in the body.
+3. (low) Mutation survivors: `total >= mx` (999 boundary untested; edge test uses 996), first-vs-last TECH_LEF / MAX_ROUTING_LAYER (tests have one occurrence each). The other 15 mutations went red. Add a 999/1000 case and a two-line config.
+4. (low) exception_stack_kit needs TECH_LEF and MAX_ROUTING_LAYER literally in config.mk; a kit setting them by include or make variable silently gets 3.
+Tests: 6 pass (errors elsewhere in my path-limited archive were missing modules only).

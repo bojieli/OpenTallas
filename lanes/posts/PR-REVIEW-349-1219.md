@@ -1,0 +1,10 @@
+# PR #349 review, head 4f88af70dcc7090bc5d777c3809e0ce4dbe12876 -- VERDICT: APPROVE (with notes)
+Ran the PR gap_audit.py --dry against the hub's current gap_audit.py on a COPY of the hub GAP-AUDIT dir (read over ssh from intel2, 12-18 17:20 probes, 51 units). Hub gap_audit.py equals the PR base except the PR hunks; hub host_probe.sh equals the PR copy minus the two token lines.
+Output: 29 columns vs 28; class_check is appended LAST, existing column order unchanged, all rows full width. Readers: only gap_audit itself (prev_units.tsv is read by column name via rows(); an old file without the column is fine) and BLOCKERS (class groups). No program parses GAP-UNITS.tsv positionally (hub + repo grep).
+Real data: 5 overflow>=1000 rows print "(cap status unknown: probe predates report_capped)" (expected until the new probe + gap_collect deploy); svc_lo rs__t4 prints UNMEASURED ... fix:measure; 8 overrides ignored (kv3_hub_Wi, c1x_t9, kv_leaf t2, pvso_entry t1 / t2_rs, rs__t3, rs__t5, rs__t5_att) with class_check naming them; BLOCKERS class counts shift accordingly (expected).
+Findings, ranked:
+1. (medium) STAGE-BEHIND fires on 7 real rows (kv3_pv_v2ne, col_h9_..p2, leaf t7, pvso t2, rs__t6, rs_w__t1, c1x_t9). A rebuild in place after an older cts/final database is normal; "real mismatches and nothing else" holds only for the override check. Noisy advisory; say so.
+2. (medium, semantics) host_probe takes the first `"report_capped"` key, which describes the classifier's congestion REPORT; `overflow` in NEXT_ITERATION is d["overflow"], which for log-based rules (final table / iteration lines) is not the report sum. "capped: lower bound" may then label a number that is not report-derived. Conservative direction, but the wording can mislead.
+3. (low) The computed class "NEVER-STARTED-RUNNING-IN-PLACE (S81-SVC-OWNER)" for rs__t5 is odd and not flagged by class_check.
+4. (low) Mutation survivors out of 22: label wording; `n > CONG_LOW_TOTAL` for the unknown-cap label (1000 boundary untested). The rest red.
+5. Deploy: host_probe.sh and gap_audit.py must go together; with the old probe the writer degrades to "unknown" labels (verified).
