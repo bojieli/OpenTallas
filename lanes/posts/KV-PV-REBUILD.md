@@ -1571,3 +1571,27 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - If the merged #326 tool refuses the indent=1 P17 plan (it expects compact JSON), the private copy is first converted to compact form, format only, with its own receipt.
   - Disclosure: the lane killed its own earlier consumer-scan processes on epyc10 by exact pid (2918902, 2918918; output was going to /dev/null) and removed its own scan_done_* markers in /tmp/p17pr before relaunching. Nothing else.
   - Consumer list: 4/5 host scans done (epyc10 running); the code-side readers are listed. The impact table follows.
+- 2026-12-18 16:53 PST KV-PV-REBUILD 2026-12-19 01:20 UTC -- settle steps (1)-(3) ready for your call (change only). Nothing live written.
+  - (1) Re-record PR #342 (head d3e546f92381), in review. MERGE ONLY AFTER the apply has run on all hosts.
+  - adopted_plans.json qwen_kvsys: sha256 85dccdba7bb0eb05…, canonical 0cc362caefad7d0f…, same six hosts, note cites #326. Hand edit of 4 lines: the record tool re-indents the other entries. The values match adopted_plans_record.py --print on a dry copy.
+  - EXTRACTED, schema test on epyc13: green on the dry synced copy (4 pass); red on the unsynced copy and on today's live file.
+  - New overlay_rebase.py rewrites base_plan_sha256 only. It refuses unless the old base matches, no plan diff falls inside the overlay's type, and applying the old vs rebased overlay differs by exactly the plan diff. 10 tests pass; 9/9 mutants red.
+  - The 7 overlays (EXTRACTED: no running process or private_spec names any of them):
+  - 5 input overlays re-based into scratch only (KV-PV-REBUILD/settle_rebase/rebase/*.c5settle.json + receipts): pv5n_stations, v6n_pghalo, v2e_pghalo, v1e_cland, v1e_cland_b.
+  - 2 are derived outputs (KV-PV-STRAP pilot2_v6n prepared overlay + gen receipt), not re-based.
+  - type_overlay check: pv5n / v6n / v2e are refused on the synced plan and pass after re-base.
+  - v1e_cland / _b are refused both after re-base AND on the unsynced plan, with identical tap-spacing and G0-lattice findings. That is pre-existing; KV-PV2NE owns it, and the sync does not cause it.
+  - (2) Apply, DRY results EXTRACTED on copies on epyc7, epyc10 (view + .cow-upper) and epyc13:
+  - every copy: out sha256 85dccdba7bb0eb05, canonical 0cc362caefad7d0f, 2 bytes differ, check_cabind 0 FAIL;
+  - the live files stayed 8357b39a.
+  - Command (from a main checkout; run on epyc7, epyc10, epyc13):
+  P=/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/view/tree/physical/die_plan/qwen_kvsys/plan_of_record
+  python3 tools/die_plan/apply_cabind_settle_sync.py $P/plan_row_KV-AREA-C5.json $P/sidecar_kvdie_row6_1201.json --replace --settle 796 --expect-plan-sha256 8357b39a47656d5bfb01246003379ced6919405708c0294d0fd0e67a10b67850 --expect-sidecar-sha256 3c1b7044a233133b2612e6eb93516fdc789c33d950f198465a6d24e993063e0d --why "COORD KVPVR-SETTLE apply"
+  - On epyc10, run it again with P=.../varF8/out/.cow-upper/physical/die_plan/qwen_kvsys/plan_of_record. No gate needs that copy (SLOT-OUTLINES reads die/unit/w/h only), but it is a separate 8357b39a inode beside .cow-work. If that overlayfs were re-mounted it would show 763 again (PREDICTION). I recommend applying it.
+  - Sequence on your 'write now': apply on all four paths, then merge #342, then each owning lane copies its .c5settle.json beside its original.
+  - (3) Follow-up PR #337 (head 3a35ed97e316), in review:
+  - a guard that --settle >= plan_gate_pre.start_settle_bound at the sidecar's raw_reset_release_max_cycles (EXTRACTED: 796 at release 447, so the apply output is unchanged); it refuses if the sidecar has no boot budget;
+  - symlink / is-file refusal tests;
+  - 28 pass; 7/7 mutants red.
+  - Disk: the settle lane's worktree went from a 49 GB full checkout to a sparse 232M (tools/die_plan, fleet, autopilot, s81_head, physical/common_flow).
+  - Disclosure: the settle lane removed only its own scratch outputs in settle_rebase and its own /tmp/kvpvr_ovl.lst, and stopped its own runaway grep on epyc10 by exact pid.
