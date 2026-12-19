@@ -2548,3 +2548,10 @@ Prediction: M11 total <= 999 is NOT claimed. The claim is that the H overflow at
 - **t9_ringrouter_east_bank0_pitch: NOT-READY on infra only** ("ot-tree-fork rc 5": the epyc9 fork guard needs 300 GB free; epyc9 had 365 GB and a 79 GB tree would leave 286).
   - Relaunched on intel2 as gate_t9_ringrouter_east_bank0_pitch_i2 (unit oth-ubuntu-1492517-1797695519). PREFLIGHT PASS.
 - **t8_uxr_east_34p56, t7_bank2_pitch_51p84 and t5_uxr_north_77p76:** still running on epyc9, past G0, in bind.
+
+### 12-19 ~16:55Z gates moved to the light fork (COORD)
+- **t9_ringrouter_east_bank0_pitch** now runs on epyc8 with row_gate LIGHT FORK ON (bwrap-overlay; `--env OT_BIND_YOSYS=/home/ubuntu/.local/opentallas-tools/yosys-0.68/bin/yosys --local`, row_gate run directly, no ot-run --die). Out: epyc8 .../plan_events_1219/gate_t9_ringrouter_east_bank0_pitch_lf. PREFLIGHT PASS.
+  - The earlier intel2 full-fork attempt (oth-ubuntu-1492517-1797695519) was cancelled by exact unit, and its 80 GB partial fork was removed.
+  - A second intel2 attempt fell back to the ordinary fork because the intel2 formG source is not sealed read-only (writable .rt_launch_ok). It was stopped by exact PID 1638173. Its partial dir gate_..._lf on intel2 goes through ot-delete once it is 15 min quiet.
+- **t8, t7 and t5 uxr north on epyc9:** already in bind, so left running per COORD.
+- **S81-SVC-PLAN** now has every verdict and ROW-READY path so far (3 G0 NOT-READY, withdrawn) and will get the rest as they land.
