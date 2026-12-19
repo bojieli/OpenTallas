@@ -77718,3 +77718,19 @@ a013406b2127b6311e0659987ef28147f79000dc478e57b548053b8f9a18c7fb  gen/kv3_hub_C/
   PG: DIE-LEVEL, FILE-DERIVED EVIDENCE (pic2 on the fixed DEF: die_pg_stack14.contacts geometry, not a stitched die build), 54/62 TIED, the 8 untied VSS stripes joined by the capc5r supply-join receipt (PR #304) -> PASS-WITH-DIE-OBLIGATION.
   The full minimal sign-off record of the fixed database is queued on epyc14 (waiting for memory); its record id and the exporter verdict follow.
 - 2026-12-19 05:05 PST HOST-REPORT 2026-12-19 05:05 | tolera L109.33/112 units0 free606G | loved- L34.38/96 units10 free3555G | outgoi L5.13/96 units17 free1023G | renewe L21.91/96 units26 free863G | civil- L48.63/96 units17 free37G | mighty L31.44/96 units16 free3309G | exact- L98.67/96 units23 free2112G | helped L27.45/112 units10 free386G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+# PR-REVIEW-355-1219 -- head 62ec4efb543053ab2db7373d6b2c8b88fda8f89f -- VERDICT: REQUEST-CHANGES (one medium, rest low)
+Method: path-limited git archive of tools/fleet for the PR head and origin/main into /tmp/r355/{pr,main}; no delete/replicate run; mutants on a private copy.
+## Questions asked
+(1) Holder lifetime: exists from mkdir to the finally after the rename (cwd = stage, then the final dir after mv; verified by the spy test: >=1 holder at every digest check, 0 after).
+   SIGKILL of the tool: tested locally (child with cat holder, os.kill(self, 9)): cat gone within 1 s (stdin pipe EOF; python pipes are CLOEXEC, later children do not inherit the write end).
+   Remote: ssh stdin EOF is forwarded to remote cat; same. No orphan holder pins a path forever; worst case is the half-open-link delay in finding 3. SIGINT runs finally; SIGTERM dies, pipe closes.
+   rsync failure / CHECK-FAIL return normally and release (tested); partial then correctly unprotected (rule 6). pid reuse: guard keys on any process, not the pid in the name; a reused pid only reuses the stage name (pre-existing mkdir -p behaviour).
+(2) See finding 2.   (3) See finding 1.
+(4) Guard suites (test_ot_delete_guard*, test_guard_*, test_coord_branch_guard; archived_bytes needs auto_export, collection error on both): in my copy 1 failed / 201 passed on BOTH PR and main, same failing id
+   (test_coord_branch_guard::test_normal_coord_commit_operations_still_work); I could not reproduce "9", but PR and main are identical, so nothing is introduced.
+   Claimed "50 tests": pytest gives 38 (sealed_partial) + 6 (tree_replicate) = 44, all pass; the PR body says "44 + 6", i.e. 44 is the total. Cosmetic.
+(5) Mutation (21 mutants, cleared pycache, the two touched test files): 18 RED incl. dot-escape, start 6/1/4, ptext ignored / not passed (both hops), cache never used / never expires / const keys, fresh dropped, ptext cached, holder never started / never released / cwd not stage / release nothing.
+   SURVIVORS: (a) default TTL env value 5 -> 500000 (only tests that set TTL pass); (b) holder started AFTER the first rsync (tests look at the digest checks only); (c) release only on the non-exception path (no test raises inside replicate); (d) stdin not closed so the kill fallback runs (equivalent, harmless).
+   Add: assert default PARTIAL_HOLD_TTL_S == 5 (or <= 10); a holder-present assertion inside rsync_cmd/sh; an exception-raising replicate test.
+## What is good
+Holder is a real process (rule 6), regex dot fix is covered, TTL cache is per partial, refusals cached conservatively, ot-delete keeps its own fresh pre-delete scan.
