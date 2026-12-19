@@ -86061,3 +86061,27 @@ The earlier equivalent survivors (trap 'exit 143', row() return value) were not 
 - 2026-12-18 17:09 PST RESULT [AUTO-CLOSE stage2_queue, outgoing-giraffe] dp_dsdv_slice_lepw_mus_C__t1: FAILED: setup: RESTORE: no gain: margin -723.32 -> -936.76, failing ends 32605 -> 32712 (4277 setup ends, 28328 internal hold ends still open) | timed from fresh (no record of this database) | first {"tt_wns_ps": -765.32, "setup_ends_below_gate": 4277, "internal_hold_wns_ps": -255.72, "internal_hold_ends": 28328, "port_hold_ends_parent": 3652, "passed": false} | final {"tt_wns_ps": -765.32, "setup_ends_below_gate": 4277, "internal_hold_wns_ps": -255.72, "internal_hold_ends": 28328, "port_hold_ends_parent": 3652, "passed": false} | steps: setup -> RESTORE: no gain: margin -723.32 -> -936.76, failing ends 32605 -> 32712; register -> registers inserted on 4_cts.odb; route resumed in /srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/parallelLeaf1217/pg_route/gen__s2r1/dsdv_slice_lepw_mus_C__t1 (/srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/parallelLeaf1217/pg_route/gen/dsdv_slice_lepw_mus_C__t1/s2close/S2CLOSE.json)
 - OPS-LANE 17:10 PST trend: intel3 scratch2 423227 MB.
 - 2026-12-18 17:10 PST FLEET epyc8 disk 17:10 PST: 95% used, 415 GB free
+### 12-19 COORD rulings: t9 regen + M9 probe GO; the t9row hand edit traced; grid-rule PR delegated
+- **t9 exception row is now STALE.** Its M11 cite (ae_t9_arm, 968) belongs to the OLD hand-edited placement (macro_place 2d49ef6043e5c124, xrt1 0.048 um off grid).
+  - **No export of the old t9 arm can happen:** ae_t9_arm FAILED DRT-0255, so there is no 6_final.odb and nothing to export. t9_m11 ran goal grt only.
+  - The row will be replaced again (guarded ow_apply, dry diff to COORD first) once the NEW placement has its own M11 GRT + M9 pair.
+- **(1a) t9 regen from the plan of record:** private spec s81_dsdv_slice_c1x_C__t9_1218170255.
+  - rt dcdb0ae28da3, plan 33aebeb712b4, bind-out formG postbind, host intel2, --ab OT_LEF_STRICT=1, labelled measurement / DO_NOT_COUNT.
+  - run-item started. Then the stack13 M11 rebuild, then GRT, then the M9 same-placement probe on that new placement.
+  - In the plan, xrt1 is at origin y 69.12 + track_offset 0.156 = 69.276, ON grid.
+- **lepw_mu live-plan regen, owed from R82 P4:** the 12-18 attempt (spec 1218100845) FAILED at kit_rtl with `NOT RUN: every requested host is held (epyc13 DISK-LATENCY)`, which I had not caught.
+  - Re-run now on intel2 (spec s81_dsdv_slice_lepw_mu_C__t1_1218170359, same recipe).
+- **(2) Who hand-edited t9row's macro_place.tcl:** S81-SVC-DSDV-LANE's "t9 structural-fix arm".
+  - Unit s81svcdsdv-t9row_e8, oth-ubuntu-1049292-1797190802, epyc8. Its post (S81-SVC-DSDV-LANE.md) says: "ROUTECUT after the row fix (xr +28.08 y, g_cp[2]/[3] +15.12 x, taps +28.08 y)".
+  - macro_place.tcl mtime 12-13 19:08 UTC; the dsdv_rebuild_manifest.json is from 12-13 07:08 and does not record the edit.
+  - **+28.08 um is not a multiple of 0.064** (28.08 / 0.064 = 438.75). That is exactly the 0.048 um M6 offset: plan y 69.276 -> 97.356.
+- **Kits carrying that macro_place (sha 2d49ef6043e5c124), from a fleet scan of every macro_place.tcl under */c1x_C__t9* on 8 hosts:**
+  - S81-SVC-DSDV-LANE/t9row (epyc8);
+  - S81-OVFSTOP-10/m11arms/t9_m11 (epyc13);
+  - S81-OVFSTOP-10/ae_t9_arm (epyc9, epyc13, intel2);
+  - S81-OVFSTOP-10/codex1217/t9ae (epyc8).
+  - **None is running.** I found no queued or planned job naming them (my lane has none; the other two are a stopped lane arm and a Codex canary).
+  - Also off grid, found by the same scan: codex1217/clk4/raise9 (intel2), xrt1 at y 207.396, 0.008 um off. Not running.
+  - All other t9 kits (seed, t9.m9, t9.sp, t9.fp, t9.m12fp, t9.s13, t9.split, t9.hops, F2 xo_t9, DSDV/d1, vl3s C1/C1s) are at y 69.276, ON.
+- **(3) Grid-rule PR:** a helper is writing it (plan gate + kit preflight refuse, tests red/green). I will post the PR number for independent review and tell STACK-TOOLS.
+- 12-19 KV-HUBC: hub_Wi rerun (runitem-kv3_hub_Wi-kvhubc-wq4-s13b) **GRT rc 0, 17:08 PST**, M9, 15 iterations. Same as the earlier wq4 GRT, 5_1_grt.log:1437 `Total 314781649 57619304 18.30% 5 / 10 / 215`. Now in **detailed route (5_2) since 17:08 PST**. The watcher copies 5_2_route*.log, run_route.log and FAIL_* when the stage ends.
