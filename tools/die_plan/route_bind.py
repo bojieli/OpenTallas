@@ -478,7 +478,7 @@ def find_receipt(base, kit, odb_sha):
 
     def take(path, kind, e, state):
         found.append(dict(path=path, kind=kind, drc=e["drc"], added=int(e.get("added") or 0), antenna=e.get("antenna"), how=state,
-                          rechecked=str(state).startswith("RECHECKED"), evidence=e["evidence"], dir=os.path.dirname(path)))
+                          rechecked=str(state).startswith("RECHECKED"), evidence=e["evidence"], dir=os.path.dirname(path), entry=e))
     for e in receipts(base):
         if e.get("odb_sha256") != odb_sha or not verified_entry(base, e):
             continue
@@ -870,16 +870,17 @@ def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, t
 
 
 def receipt_for(base, odb_sha):
-    """the router receipt entry of THIS database (entry odb_sha256 == odb_sha), else None.  Never the last entry of the file: an
-    earlier entry of another database is not this database's receipt (wave one-liners took entries[-1] blindly)."""
-    mine = [e for e in receipts(base) if e.get("kind") == "router" and e.get("odb_sha256") == odb_sha]
-    return mine[-1] if mine else None
+    """the VERIFIED binding of exactly this database (find_receipt: the guard the sign-off uses; with several entries the worst
+    count, not the last), else None.  Never the last entry of the file: an entry of another database, a hand-written one or one
+    whose report changed afterwards is not this database's receipt."""
+    return find_receipt(base, None, odb_sha)
 
 
-def ok_line(e):
+def ok_line(found):
+    e = found.get("entry") or {}
     d = e.get("design_obstructions") or {}
-    return "ROUTE_BIND OK sha %s drc %s obstructions %s design %s" % (str(e.get("odb_sha256"))[:12], e.get("drc"), e.get("obstructions"),
-                                                                     d.get("count", 0))
+    return "ROUTE_BIND OK sha %s drc %s obstructions %s design %s" % (str(e.get("odb_sha256"))[:12], found.get("drc"),
+                                                                     e.get("obstructions"), d.get("count", 0))
 
 
 def refused_line(code, odb_sha, text):
@@ -1196,7 +1197,9 @@ def run_check(a):
     except (ValueError, RuntimeError) as exc:                  # the router did not run / its result cannot be believed
         print(refused_line("router-failed", sha, exc), flush=True)
         return 3
-    print(ok_line(receipt_for(Path(path).parent, sha)))
+    found = receipt_for(Path(path).parent, sha)
+    if found:
+        print(ok_line(found))
     print(path)
     return 0
 

@@ -156,7 +156,7 @@ def test_the_reader_takes_only_the_entry_of_this_database_never_the_last_one(tmp
     assert run(capsys, "--odb", a)[0] == 0
     assert run(capsys, "--odb", b)[0] == 0                 # the last entry of the file is b's
     a.write_text("db-c")                                   # a is now other bytes: it has no receipt
-    assert RB.receipt_for(d, sha(a)) is None and RB.receipt_for(d, sha(b))["odb_sha256"] == sha(b)
+    assert RB.receipt_for(d, sha(a)) is None and RB.receipt_for(d, sha(b))["entry"]["odb_sha256"] == sha(b)
     log = tmp_path / "rb.log"
     log.write_text("noise\nROUTE_BIND REFUSED obstructions abc held 3\n")
     rc = RB.main(["read", "--odb", str(a), "--log", str(log)])
@@ -164,3 +164,60 @@ def test_the_reader_takes_only_the_entry_of_this_database_never_the_last_one(tmp
     assert rc == 3 and out.strip() == "ROUTE_BIND NO RECEIPT ROUTE_BIND REFUSED obstructions abc held 3"
     rc = RB.main(["read", "--odb", str(b)])
     assert rc == 0 and capsys.readouterr().out.startswith("ROUTE_BIND OK sha %s" % sha(b)[:12])
+
+
+MARKER = "violation type: Metal Spacing\n\tsrcs: net:a\n\tbbox = (1.0000, 2.0000) - (1.1000, 2.0000) on Layer M3\n"
+
+
+def checked(tmp_path, cli, capsys):
+    odb = mk(tmp_path, "a", "db-a")
+    cli({"db-a": []})
+    assert run(capsys, "--odb", odb)[0] == 0
+    return odb
+
+
+def test_read_refuses_a_hand_written_entry_without_written_by(tmp_path, cli, capsys):
+    odb = checked(tmp_path, cli, capsys)
+    f = odb.parent / "route_binding.json"
+    d = json.loads(f.read_text())
+    del d["entries"][0]["written_by"]
+    f.write_text(json.dumps(d))
+    assert RB.main(["read", "--odb", str(odb)]) == 3
+    assert capsys.readouterr().out.startswith("ROUTE_BIND NO RECEIPT")
+
+
+def test_read_refuses_a_receipt_whose_report_changed_afterwards(tmp_path, cli, capsys):
+    odb = checked(tmp_path, cli, capsys)
+    assert RB.main(["read", "--odb", str(odb)]) == 0 and capsys.readouterr().out.startswith("ROUTE_BIND OK")
+    next(odb.parent.glob("route_binding.*.drc.rpt")).write_text(MARKER)
+    assert RB.main(["read", "--odb", str(odb)]) == 3
+    assert capsys.readouterr().out.startswith("ROUTE_BIND NO RECEIPT")
+
+
+def test_read_reports_the_worst_verified_entry_not_the_last_and_the_ok_line_carries_its_drc(tmp_path, capsys):
+    odb = mk(tmp_path, "a", "db-a")
+    s = sha(odb)
+    rpt, log, zero = tmp_path / "r.rpt", tmp_path / "r.log", tmp_path / "zero.log"
+    rpt.write_text(MARKER * 7)
+    log.write_text("")
+    zero.write_text("[INFO DRT-0199]   Number of violations = 0.\n")
+    RB.router_receipt(odb, rpt, "t", log, antenna=0, obstructions=0)                    # the router entry: drc 7
+    sd = odb.parent / "signoff1"                                                        # a later, better record of the same database
+    sd.mkdir()
+    ev = RB.write_evidence(sd, s, "", zero)
+    (sd / "signoff.json").write_text(json.dumps(dict(route=dict(binding=dict(schema=RB.SCHEMA, odb_sha256=s, state="RECHECKED", drc=0,
+                                                                              evidence=ev)))))
+    assert RB.find_receipt(odb.parent, None, s)["drc"] == 7
+    assert RB.main(["read", "--odb", str(odb)]) == 0
+    assert capsys.readouterr().out.startswith("ROUTE_BIND OK sha %s drc 7 " % s[:12])
+
+
+def test_read_of_a_missing_odb_never_falls_back_to_another_entry(tmp_path, cli, capsys):
+    odb = checked(tmp_path, cli, capsys)
+    assert RB.main(["read", "--odb", str(odb.parent / "gone.odb")]) == 3
+    assert capsys.readouterr().out.startswith("ROUTE_BIND NO RECEIPT")
+
+
+def test_the_cli_check_survives_a_check_only_that_left_no_entry(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(RB, "check_only", lambda *a, **k: "receipt")
+    assert RB.main(["check", "--image", IMG, "--odb", str(tmp_path / "none.odb")]) == 0
