@@ -2368,3 +2368,7 @@ My own pairs, checked (EXTRACTED):
 - **iq M11 old-view arm (oth-ubuntu-1220611-1797637558):** DRT iteration 10 = 84 violations (under the 3,000 net). Per COORD it was then CANCELLED by exact unit at 13:03Z (iteration 5 at 717, iteration 6 at 600, iteration 10 at 84). Measurement only; it cannot count (old xrt view, PG skip). Evidence: evidence/S81-OVFSTOP-10/iq_drt10_end.log.
 - **#366 boundary follow-up** (`_`, `.` or end-of-name after the prefix; a test for xrt10, x16_bb and xy) is assigned to helper a85495324f15d78e4.
 - **t1x_m11 / iqx_m11:** in synth on intel2. The GRT results and the exception-row dry diffs follow as they land.
+- **#366 boundary follow-up: PR #367** (head 35ab2dbce858, OPEN, not merged).
+  - `named_after(name, mod)` accepts only the module itself, or the module followed by `_` or `.`. It is used for both the MACRO-name and the LEF-basename check.
+  - Real views: all 4 attn_tr_x_xoff0/8/16/24 views are still judged. Plan of record: judged=21172 unjudged=0, no FAIL.
+  - Tests 64/64; new unjudged cases xrt10, x16_bb, xy, and views_a in ot_s81sl_xrt10.lef. Kill table: 4/4 mutants of named_after KILLED.
