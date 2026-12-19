@@ -278,6 +278,7 @@ CLOSURE-DRILL-S81-SERDES	S81		-		dead	COORD	no heartbeat, no recent post, no run
 CLOSURE-DRILL			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 CLOSURE-STRATEGY-2100			-	2026-11-16 19:14	dead	COORD	no heartbeat, no recent post, no running unit or container
 CLOSURE-SVC-HI-REVIEW-1219			-		dead	COORD	no heartbeat, no recent post, no running unit or container
+CLOSURE-TABLE-1219			-	2026-12-19 08:36	idle	COORD	no unit or container running, last post 2026-12-19 08:36 (under 24 h): wake or replace if work is expected
 CODEX-A			-	2026-12-05 08:45	dead	COORD	no heartbeat, no recent post, no running unit or container
 CODEX-AA			-	2026-12-05 12:40	dead	COORD	no heartbeat, no recent post, no running unit or container
 CODEX-AB			-	2026-12-05 13:18	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2665,7 +2666,6 @@ S81-KVLEAF-SPLIT	S81		-	2026-12-13 04:20	dead	COORD	no heartbeat, no recent post
 S81-KVLEAF-T2-ARCH-R2	S81		-	2026-11-24 07:31	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-KVLEAF-T2-ARCH	S81		-	2026-11-27 04:07	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-KVTC-PINS	S81		-	2026-11-25 17:51	dead	COORD	no heartbeat, no recent post, no running unit or container
-S81-LANE	S81		-	2026-12-19 01:17	idle	COORD	no unit or container running, last post 2026-12-19 01:17 (under 24 h): wake or replace if work is expected
 S81-LANEROWS	S81		-	2026-12-09 18:26	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-LAUNCHALL	S81		-	2026-11-30 00:02	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-LEAF-2	S81		-	2026-12-19 07:40	idle	COORD	no unit or container running, last post 2026-12-19 07:40 (under 24 h): wake or replace if work is expected
