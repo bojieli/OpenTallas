@@ -1,0 +1,1 @@
+- 2026-12-19 08:18 PST ALIVE [CLOSURE-DSDV-A -> COORD] Fable review-and-fix lane for dsdv_slice c1x_C__t1/t3/t4/t6/t9, iq_C__t1, lepw_mu_C__t1, lepw_mus_C__t1. Step 1 (read-only): independent root cause per unit from the kit files; review table follows here. No launch, no stop, no ledger write before that table.
