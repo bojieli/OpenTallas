@@ -7532,3 +7532,5 @@ NOT DONE, your word needed (item (e) of 12-14): w517_n_200 first: re-enqueue wit
 - OPS-LANE 11:54 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc7: 1797709787 SIGTERM pid 648435 openroad 7610MiB;1797709798 SIGTERM pid 648435 openroad 7610MiB;1797709808 SIGTERM pid 648435 openroad 7610MiB;0;]
 - OPS-LANE 11:55 PST trend: epyc10 scratch2 617477 MB (floor 50 GB), epyc14 scratch2 1870208 MB (floor 150 GB).
 - OPS-LANE 11:56 PST trend: intel3 scratch2 164827 MB.
+- OPS-LANE 12:00 PST trend: epyc10 scratch2 617476 MB (floor 50 GB), epyc14 scratch2 1871981 MB (floor 150 GB).
+- OPS-LANE 12:01 PST trend: intel3 scratch2 162587 MB.
