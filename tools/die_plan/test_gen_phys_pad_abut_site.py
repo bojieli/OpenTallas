@@ -132,6 +132,84 @@ def test_pad_bumps_carries_abut_from_the_plan_row_only_when_set(tmp_path, abut):
     assert rows[0].get("abut") is (True if abut else None)               # absent unless set: budget.json byte-identical
 
 
+# ---- review #370 additions: non-square pins, edge tolerance, rotated macro, lint refusal path, landing guard ----
+
+def test_w_and_e_shift_by_width_s_and_n_by_height_on_non_square_pins():
+    box = (0.0, 0.0, 8.64, 8.64)
+    assert KC.abut_rect((0.0, 4.0, 0.024, 4.2), box) == pytest.approx((-0.024, 4.0, 0.0, 4.2))           # W: width 0.024
+    assert KC.abut_rect((8.616, 4.0, 8.64, 4.2), box) == pytest.approx((8.64, 4.0, 8.664, 4.2))          # E: width 0.024
+    assert KC.abut_rect((2.0, 0.0, 2.2, 0.024), box) == pytest.approx((2.0, -0.024, 2.2, 0.0))           # S: height 0.024
+    assert KC.abut_rect((2.0, 8.616, 2.2, 8.64), box) == pytest.approx((2.0, 8.64, 2.2, 8.664))          # N: height 0.024
+
+
+def test_a_pin_just_short_of_the_edge_is_not_on_it():
+    with pytest.raises(ValueError, match="touches 0 edge"):
+        KC.abut_rect((0.05, 4.0, 0.074, 4.024), (0.0, 0.0, 8.64, 8.64))     # 0.05 um in: no abutting site outside
+
+
+def _kit_with(tmp_path, abut=True, lef=LEF, orient="R0", origin=(17.28, 25.38), outline=(8.64, 8.64), extra=()):
+    raw = json.loads((HERE / "examples/tiny_plan.json").read_text())
+    (tmp_path / "m.lef").write_text(lef)
+    (tmp_path / "m_tt.lib").write_text("library(phy) {}\n")
+    (tmp_path / "m_ff.lib").write_text("library(phy_ff) {}\n")
+    c = raw["partition_types"]["src"].setdefault("contents", [])
+    c.append(dict(inst="u_phy", module="phy", status="planned", lef="m.lef", lib="m_tt.lib", origin_um=list(origin),
+                  outline_um=list(outline), orient=orient))
+    c.extend(extra)
+    b = dict(BUMP, **({"abut": True} if abut else {}))
+    return Path(G.write_type_kit(S.Plan(raw), "src", tmp_path / "kit", [], root=tmp_path, bump_ports=[b]))
+
+
+def test_rotated_macro_abuts_on_its_oriented_edge_in_generator_and_lint(tmp_path):
+    # non-square macro, pin on its E edge; R90 puts that edge on top (N) of the 6.48 x 8.64 placed box.  An un-oriented
+    # macro box (8.64 x 6.48) finds no edge under the pin, so generator or lint ignoring the orient fails here.
+    lef = LEF.replace("SIZE 8.64 BY 8.64", "SIZE 8.64 BY 6.48").replace("RECT 0.000 4.296 0.024 4.320", "RECT 8.616 4.296 8.640 4.320")
+    kd = _kit_with(tmp_path, lef=lef, orient="R90", outline=(6.48, 8.64))
+    m = re.search(r"place_macro -macro_name \{u_phy\} -location \{(\S+) (\S+)\}(?: -orientation (\S+))?", (kd / "macro_place.tcl").read_text())
+    mx, my = float(m[1]), float(m[2])
+    ln, cx, cy, w, h = _bump(kd)
+    pin = G._orient_rect("R90", 8.64, 6.48, 8.616, 4.296, 8.64, 4.32)            # (2.16, 8.616, 2.184, 8.64): on the N edge
+    assert pin[3] == pytest.approx(8.64)
+    assert (ln, w, h) == ("M4", 0.024, 0.024)
+    assert (cx, cy) == pytest.approx((mx + 2.172, my + 8.652))                    # one height ABOVE the placed macro
+    assert GL.bump_pin_at_macro(kd) == ([], True)
+
+
+def test_lint_reports_the_abut_refusal_of_an_interior_staged_pin(tmp_path):
+    kd = _kit_with(tmp_path)
+    staged = [p for p in kd.rglob("*.lef") if "MACRO phy" in p.read_text(errors="replace")]
+    assert staged, "no staged LEF of phy in the kit"
+    for p in staged:                                                            # the staged view now has an interior pin
+        p.write_text(p.read_text().replace("RECT 0.000 4.296 0.024 4.320", "RECT 4.000 4.296 4.024 4.320"))
+    errs, applies = GL.bump_pin_at_macro(kd)
+    assert applies and len(errs) == 1 and "touches 0 edge" in errs[0], errs
+
+
+def test_generation_refuses_an_abut_pin_outside_the_type_outline(tmp_path):
+    with pytest.raises(ValueError, match="outside the type outline"):
+        _kit_with(tmp_path, origin=(0.0, 25.38))                                 # macro on the type's W edge
+
+
+def test_generation_refuses_an_abut_pin_inside_a_neighbour_macro(tmp_path):
+    (tmp_path / "nb.lef").write_text("MACRO nb\n SIZE 8.64 BY 8.64 ;\nEND nb\n")
+    (tmp_path / "nb_tt.lib").write_text("library(nb) {}\n")
+    nb = dict(inst="u_nb", module="nb", status="planned", lef="nb.lef", lib="nb_tt.lib", origin_um=[8.64, 25.38],
+              outline_um=[8.64, 8.64])                                           # abutted on u_phy's W side
+    with pytest.raises(ValueError, match="inside placed macro u_nb"):
+        _kit_with(tmp_path, extra=[nb])
+
+
+def test_lint_refuses_an_abut_pin_outside_the_die_area(tmp_path):
+    kd = _kit_with(tmp_path)
+    assert GL.bump_pin_at_macro(kd) == ([], True)
+    mk = kd / "config.mk"
+    text = mk.read_text()
+    m = re.search(r"^export DIE_AREA = 0 0 (\S+) (\S+)$", text, re.M)
+    mk.write_text(text.replace(m[0], f"export DIE_AREA = 17.27 0 {m[1]} {m[2]}"))   # die starts right of the abut pin
+    errs, applies = GL.bump_pin_at_macro(kd)
+    assert applies and len(errs) == 1 and "outside the type outline" in errs[0], errs
+
+
 def test_schema_accepts_abut_only_as_a_boolean():
     raw = json.loads((HERE / "examples/tiny_plan.json").read_text())
     pads = raw["partition_types"]["src"].setdefault("pads", [])

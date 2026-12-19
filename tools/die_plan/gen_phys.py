@@ -3216,6 +3216,17 @@ def bump_pin_sites(P, tn, bumps, macros, base):
     by_inst = {m[0]: m for m in macros}
     out = []
     cache = {}
+    placed = None                               # every placed macro box, only built when a bump abuts (review #370 S1)
+
+    def placed_boxes():
+        boxes = []
+        for inst_, mod_, lef_, _lib, x_, y_, o_ in macros:
+            if lef_ not in cache:
+                cache[lef_] = _lef_macro_pins(_CR.resolve(lef_, base), mod_)
+            a0, b0, a1, b1 = _orient_rect(o_, *cache[lef_][1], 0.0, 0.0, *cache[lef_][1])
+            boxes.append((inst_, x_ + a0, y_ + b0, x_ + a1, y_ + b1))
+        return boxes
+
     for b in bumps:
         if b["inst"] not in by_inst:
             raise ValueError(f"type {tn}: bump {b['port']}: hard core {b['inst']} has no placed view (lef/origin)")
@@ -3233,6 +3244,10 @@ def bump_pin_sites(P, tn, bumps, macros, base):
                 # PAD-ABUT-SITE 12-19: one pin width outside the macro, abutting its pin (kit_gen_lint re-checks it)
                 import kit_contract as KC
                 x0, y0, x1, y1 = KC.abut_rect((x0, y0, x1, y1), _orient_rect(o, mw, mh, 0.0, 0.0, mw, mh))
+                placed = placed_boxes() if placed is None else placed
+                why = KC.abut_landing_problem((x + x0, y + y0, x + x1, y + y1), tuple(P.types[tn]["outline_um"]), placed)
+                if why:
+                    raise ValueError(f"type {tn}: bump {b['port']}[{i}]: {why}")
             out.append((b["port"], i, ln, round(x + (x0 + x1) / 2, 4), round(y + (y0 + y1) / 2, 4),
                         round(x1 - x0, 4), round(y1 - y0, 4)))
     return out

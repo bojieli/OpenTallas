@@ -1767,6 +1767,22 @@ def abut_rect(pin, box, tol=ABUT_TOL_UM):
     return x0 + dx, y0 + dy, x1 + dx, y1 + dy
 
 
+def abut_landing_problem(box, outline, macro_rects, tol=ABUT_TOL_UM):
+    """PAD-ABUT-SITE 12-19 (review #370 S1): where an abutting die pin box lands.  -> a refusal text, or None when the box
+    lies inside the type outline (0, 0)-(W, H) and overlaps no placed macro rect (touching its own macro is the point,
+    so only a positive-area overlap counts).  outline = (W, H); macro_rects = [(name, x0, y0, x1, y1)] in the same frame."""
+    x0, y0, x1, y1 = box
+    W, H = outline
+    if x0 < -tol or y0 < -tol or x1 > W + tol or y1 > H + tol:
+        return (f"abut die pin {tuple(round(v, 4) for v in box)} lands outside the type outline (0, 0)-({W:g}, {H:g}): "
+                f"its macro pin faces the outline edge, so there is no outside to abut from")
+    for name, a0, b0, a1, b1 in macro_rects:
+        if x0 < a1 - tol and a0 < x1 - tol and y0 < b1 - tol and b0 < y1 - tol:
+            return (f"abut die pin {tuple(round(v, 4) for v in box)} lands inside placed macro {name} "
+                    f"({a0:g}, {b0:g})-({a1:g}, {b1:g}): a neighbour covers the abutting site")
+    return None
+
+
 def macro_pin_grid(kd, plan_dir=None):
     kd = Path(kd)
     cfg = _mk(kd)
