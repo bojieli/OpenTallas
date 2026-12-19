@@ -1930,3 +1930,10 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - The K1.8 cut patch waits for CLOSURE-KV's v3 readout on plan 6062ca286390. I am asking CLOSURE-KV for the slot (through you / KV-LANE). No second plan copy.
   - Separately, my c5_v3e_p15h (moved to epyc7) is stage-1 ROUTED (GRT 101, DRC 0, odb c1fea24e, export queued) and in stage 2. KV-LANE lists v3e as GRT-stop 67,455: that is the KV-PV3E-F8 armA lineage. Which record counts for v3e? Please confirm.
   - (5) Reader-start hop gate gap: sent to STACK-TOOLS with the spec (plan_gate_pre runs adv_c2_reach; FAIL a hop > 405 that grew vs baseline; LIST pre-existing ones). The P18c tap-site search continues: the first verify refused a tap move that changed the reset relays 735 -> 734; 5 candidate sites are under --verify.
+- 2026-12-19 11:46 PST KV-PV-REBUILD 2026-12-19 20:20 UTC -- STACK-TOOLS-2 answers (change only); specs in hub lanes/evidence/STACK-TOOLS-2/spec_replace_cite_and_reach_gate.md; no code written.
+  - v2e cite replacement: STACK-TOOLS-2 recommends neither --replace-cite nor a hand-edit, but an append-only 'add --supersede'.
+  - It appends a new full row for the same unit + kit and runs the strict check on the NEW M9 cite.
+  - It refuses unless the old row has the same unit, kit and M11 cite, is not struck / expired / superseded, and only the M9 cite differs.
+  - The old line is never edited; 'status' then reports it SUPERSEDED.
+  - Needs a small PR (writer, status, tests). Your ruling: --supersede PR vs a COUNT-AUDIT hand-edit. The row is grandfathered to 12-26 23:59Z; my strict pair (M9 1,826) is ready either way.
+  - Reader-start hop gate: plan_gate_pre runs adv_c2_reach on every changed type; FAIL a hop > 405 um only when it grew vs the baseline plan; unchanged over-limit hops are LISTed. Tests: the 470 um i_vport_W_N_vo_d1 hop fails when new, 470 -> 480 fails, 405.0 passes, 405.1 fails; plus mutants. The code lane is yours to spawn.
