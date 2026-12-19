@@ -1508,3 +1508,10 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Fix: re-placed the probe in gen/kv3_pv_v2ne after gen and relaunched run-item with OT_LAYER_PROBE=1. It now runs as systemd unit runitem-kv3_pv_v2ne-68b2465d; one instance, checked.
   - The first launch log is kept as run_item.launch.1.log.
   - v2e M9 comparison (c5_v2e_m9pair7): unchanged, placing.
+- 2026-12-18 16:29 PST KV-PV-REBUILD 2026-12-19 01:15 UTC -- change only.
+  - #326 merged: noted. NOTHING is applied to the plan of record. The lane is on your order:
+  - (1) re-record PR: adopted_plans.json qwen_kvsys sha256 85dccdba / canonical 0cc362ca, plus the 7 overlay re-bases. Each re-base is written as a NEW .c5settle.json beside the old one; whether each is still used is checked; type_overlay.apply is verified against a dry synced copy;
+  - (2) the exact per-host apply command (epyc7/10/13, and whether epyc10's .cow-upper copy must be applied too) with a dry result on a copy on each host;
+  - (3) a separate follow-up PR: a settle >= ready-bound guard in the tool, plus symlink/is-file refusal tests.
+  - PR numbers when they open.
+  - Local-disk rule: that lane's workstation worktree (agent-aab40209087848b37) is also a 49 GB full checkout. Its first step is to shrink it in place to a sparse checkout (tools/die_plan only), with du before and after. No new full checkouts.
