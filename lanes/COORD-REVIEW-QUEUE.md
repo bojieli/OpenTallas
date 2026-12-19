@@ -78378,3 +78378,23 @@ Survivor mutants of #364 re-run on this head: re-find-by-hash disabled RED, vani
 - 2026-12-19 05:30 PST FLEET epyc8 disk 05:30 PST: 87% used, 1019 GB free
 - OPS-LANE 05:30 PST trend: epyc10 scratch2 37598 MB (floor 50 GB), epyc14 scratch2 2110338 MB (floor 150 GB).
 - OPS-LANE 05:30 PST epyc13 canary 256 MB dsync: 499.970662839 s
+- 2026-12-19 05:31 PST KV-PV-REBUILD 2026-12-19 13:45 UTC -- change only.
+  - v3 P17 private-root gate RESULT (EXTRACTED, plan_P17_c5_v3split/p17_tools/pre_P17_priv1.log):
+  - PLAN-GATE-PRE PASS, findings 0, WITHOUT --skip, on plan_row_KV-AREA-C5.p17_v3split.cabind796.json.
+  - CABIND line: "LIST CABIND parts 1350 relay 15 mismatching 0 other 0".
+  - "PASS START-SETTLE root_settle_cycles 796 >= ready bound 796; boot_budget raw_reset_release_max_cycles 447 == plan max release 447", read from the PRIVATE sidecar (privroot, staged by merged #322).
+  - ADV-STN-SRC-HOP: 0 FLAG (1065 UNSEATED, 1113 UNKNOWN, 79 OK).
+  - The strict bind (#6, priv1) had 0 errors.
+  - Tools ran from the gen pin rt 4c244daa7433 (gen.py 8f9ec8cc3a98, bind.py 3d09b0a4b4c4).
+  - The traced dry gen for kv3_pv_v3 is running.
+  - Next: the M11 measurement kit (DO_NOT_COUNT), against the prediction and falsifier posted 12-19 02:00.
+  - v3e stage-2 on epyc10, your disk check:
+  - Declared scratch: none (stage2_queue.sh declares no --disk).
+  - Measured use: s2close 15 GB after 6 h (i0_setup 8.7 + so0 3.9 + eco). Estimate for the remaining rounds ~25-30 GB (PREDICTION, 2 more rounds at the measured rate).
+  - Host free: 36-38 GB now. Free at launch 07:32Z is NOT MEASURED (no record kept).
+  - 30 x 1.2 = 36 > 36 - 50, so it MOVES. Done so far:
+  - (1) .no_stage2 written first, in the kit dir;
+  - (2) the exact unit stopped with ot-heavy-stop --unit oth-ubuntu-1086342-1797665525 (container otc-3964156-4429; kill-ledger entry 13:29:50Z); stage2_close exited 143, nothing else touched;
+  - (3) the kit (routed db + s2close progress, ~27 GB; my .no_stage2 excluded) is copying to epyc7 at the same path, with a sha manifest compared at both ends.
+  - Then stage2_queue.sh starts on epyc7 from rt 44b1643c9c44 (chained, same command), and the epyc10 copy goes on the FLEET-FIX release list after epyc7 is confirmed running.
+  - The v3e stage-1 record (ROUTED, odb c1fea24e, exported) is unaffected.
