@@ -2225,3 +2225,17 @@ My own pairs, checked (EXTRACTED):
   - **These M6 pin rects are byte-identical in the 11-30 base view and the exact view.** The exact form changed only M4.
   - So the exact-view M4 change is not proven to be the cause. Same-placement candidates: M6/M7 access just outside the edge (EOL keepout, PREFLOOR's u_xr class), or M4/M5 now usable under the edge.
   - Next read: whether t1_m11 (blanket view, same xrt1 edge pins) hits the same DRT-0255. Its DRT is running; iteration 0 passed with 232,121 violations, so no maze-route abort there.
+
+### 12-19 t9 DRT-0255 ROOT CAUSE: xrt1 placed 0.048 um off the M6 track grid (EXTRACTED, placed-scan of both 4_cts databases)
+| unit | xrt1 instance | orient | origin (placed = macro_place.tcl) | ci_b M6 pin centre vs M6 track (y0 0.032, pitch 0.064) | DRT-0421 | DRT iteration 0 |
+|---|---|---|---|---|---|---|
+| c1x_t9 (ae_t9_arm) | u_bound.u_u_s_6N_u_lp_u_xr | R0, LOCKED | (475.308, 97.356) | **0.048 um OFF** (e.g. ci_b[0] centre 179.664 = 2806.75 pitches) | none | **FAILED: DRT-0255 on 20 ci_b nets** |
+| c1x_t1 (t1_m11) | u_bound.u_u_s_1S_u_lp_u_xr | R0, LOCKED | (440.748, 69.276) | **ON track** (ci_b[0] centre 151.584 = 2368.00 pitches) | none | passed (232,121 violations, no maze abort) |
+
+- **Mechanism:** xrt1's ci_b OUTPUT pins are 0.032-um-tall M6 stubs at the macro's right edge. M6 is horizontal, 0.032 wide, pitch 0.064, tracks at y = 0.032 + 0.064k.
+  - A pin lands on a track only if (origin_y + pin_y) = 0.032 mod 0.064.
+  - With the xrt1 pin offsets that needs **origin_y = 0.028 mod 0.064**: t1's 69.276 satisfies it; t9's 97.356 is 0.032 too high, which leaves every M6 edge pin 0.048 um off its track.
+  - The pin geometry itself is the same in the 11-30 view and the exact view, so **the exact abstract is NOT the cause**.
+  - No DRT-0421 is printed here: the pins are on the grid in x and partially overlap a track, so the router finds access points but cannot complete paths. This is the same class as hub_C, without the 0421 line.
+- **Fix (plan level, no abstract change):** snap the xrt1 origin to y = 0.028 mod 0.064, e.g. t9 97.356 -> **97.324** (down 0.032 um) or 97.388. Grow the plan and regenerate per the rules, or record it as a plan-origin rule for xrt1 instances: origin_y mod 0.064 = 0.028 (R0; MX mirrors the pin offsets, so it needs its own residue).
+- **Check for any unit carrying xrt1:** `(origin_y + 134.212) - 0.032` must be a multiple of 0.064 for R0 (134.212 is the ci_b[740] pin centre in the macro).
