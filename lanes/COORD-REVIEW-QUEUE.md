@@ -86291,3 +86291,70 @@ intel3: ok
 - OPS-LANE 17:25 PST trend: intel3 scratch2 421789 MB.
 - OPS-LANE 17:26 PST trend: epyc10 scratch2 164680 MB (floor 50 GB), epyc14 scratch2 2338885 MB (floor 150 GB).
 - 2026-12-18 17:28 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-18T17:16:50-08:00; HEAD: to-run 27, done 29, real 0 15, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_a', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 4; QC: to-run 164, done 170, real 0 49, real>0 98 ['sta_cland_w259_s_s6', 'sle_cland_w515_s_201', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'qfd_dv_s8x_btab', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'sle_st_a_v1__cl67389ecd', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555', 'sle_su_l1__cl5ea486db', 'slw_su_l0__cl1e5219ea', 'slw_su_l1__clcc9d0155', 'slw_hc1__cl68f9248e__cle683a076', 'slw_su_l1__cla2a78701', 'sle_su_l1__clc6d66f5b', 'sle_stm_v2__cl55be2264', 'sle_ctl__cla4f6f12f', 'sle_fw_v2__cl6740750e', 'slw_fw_v1__clf51c11d8__cl592e3d37', 'slw_su_c__cl92142dac', 'slw_su_c__cl19bb38ef', 'sle_fw_v2__cl69f5e854'], failed 23
+# PR-REVIEW-345-1219
+PR #345, head 43823d8fa6ac82b34573f3d763836ebee8b5e9aa: PINTRACK plan-gate class (blocking) plus kit preflight `macro_pin_track`. Read-only. Path-limited archive of tools/die_plan, tools/autopilot, tools/fleet and physical/common_flow in scratch (deleted afterwards). Real kits and the plan of record were read over ssh from epyc13 and intel2 (read only, copied to local scratch).
+## Verdict: REQUEST-CHANGES at 43823d8fa6ac (one small required fix, F1; everything else is non-blocking)
+The rule is derived from LEF pin shapes, orientation and the grid, not hard-coded. It refuses the real t9 and passes the real t1 and the plan of record. The blocker is that the kit check is not fail-closed against the very hand edit it was written for: a `macro_place.tcl` line the parser does not match is silently skipped.
+- `_PLACE` needs `-macro_name NAME -location {x y}` in that order, with `-orientation` directly after the location. Anything else is dropped without a trace. If no line matches, `kit_errors` returns `applies=False` with no error. If some lines match, the others are just not judged.
+- I made the t9 macro_place.tcl differ from the original only in the xrt1 line, with the same off-track y 97.356:
+| Edit to the xrt1 line | Result |
+|---|---|
+| `-orientation` before `-location` (valid Tcl, OpenROAD takes options in any order) | PASS |
+| `-location [list x y]` | PASS |
+| `-location "x $var"` | PASS |
+| unbraced name | refused (correct) |
+| intended format | refused (correct) |
+  The incident was a hand-edited macro_place.tcl, so these edits are the ones that most need judging.
+- With `-exact` before `-orientation`, the orientation is silently read as R0. That also gives a wrong verdict for MX / MY macros.
+- A `macro_place.tcl` that is absent while config.mk names it also passes (`applies=False`).
+- Fix: count `place_macro` tokens in the file against parsed lines and error on any difference ("N place_macro lines, M parsed: NOT checked"). Make an absent file an error when `MACRO_PLACEMENT_TCL` is set. Parse options order-independently.
+**F2 (medium): plan gate is not fail-closed for missing LEFs.**
+- The plan gate says `WARN PINTRACK-NOLEF` for a LEF that is not on disk.
+- On the plan of record (33aebeb712b4, 353 types, 21172 hard cores) I could find 57 of the 78 distinct LEFs in the repo trees on intel2. The other 21 modules (3811 cores, mostly `dsfd_*`, `ot_s81_cfg7_seq*`, `ot_v41_*`) were not judged. The xrt1/xrt3 LEFs exist only under `/home/ubuntu/PIN-NORM/src` on intel2, not in the main tree or at git HEAD.
+- If a plan gate runs in a tree without `view_eol_views_1130`, the t9-class defect passes with a WARN. The kit gate does fail closed, so this is defence in depth only. Consider counting NOLEF cores in the summary, or blocking when the core's module is known to carry M6/M7 signal pins.
+**F3 (low-medium): test coverage gaps (mutation survivors).**
+- Orientation coverage:
+  - Only R0 and MX are tested.
+  - Mutants for MY (y), R180 (y), R90, R270, MXR90, MYR90 and "unknown orient accepted" survive.
+  - The kit side hits MY in real kits (the col kits use MY).
+  - I checked these formulas by hand against DEF rotation and they are right, but nothing pins them.
+- Fixture:
+  - A SIZE W/H swap survives, so the fixture macro is probably square.
+  - Survivors that are redundant with the parser filter: "all layers judged" and "judge layer filter dropped".
+  - Not tested: a GROUND pin being skipped, the `MASK` RECT prefix, and `ADDITIONAL_LEFS` handling.
+  - Not tested: the "pin_track.py not staged" branch in `kit_preflight`, and the plan gate's "checker crash gives FAIL" branch.
+- Everything else I broke went RED (list below).
+**F4 (info): the check is stricter than the router.** It judges the pin rect centre, not "a track inside the rect". It is correct for xrt1 / xrt3 (0.032-wide pins). A macro with a tall M6/M7 rect would be refused even if a track crosses it. No such macro in the sampled kits.
+## Verification results
+1. **Real kits and plan of record.**
+   - t9_m11 (epyc13): refused, 1 error. `u_xr (ot_s81sl_xrt1 R0) at (475.308, 97.356): 2114 of 2114 M6/M7 signal pins on M6 off the M6 track grid (offset 0.048 um x2114) ... move y 97.356 -> 97.308 or 97.372`. The other 46 macros are fine. The masters come from the synthesized netlist.
+   - t1_m11 at (440.748, 69.276): PASS, 2114 pins judged.
+   - Plan of record 33aebeb712b4, whole plan, 57 LEFs on disk: 0 FAIL, and exactly 16 cores with M6/M7 signal pins judged (14 xrt1, 2 xrt3). Moving origin y to 97.2 turns xrt1 (t9, R0), xrt1 (t10, MX) and xrt3 (c3x t1, MX) to FAIL.
+   - The plan of record's t9 xrt1 is itself on track: origin [475.2, 69.12] plus track_offset [0.108, 0.156] = (475.308, 69.276). The off-track y 97.356 existed only in the hand-edited kit macro_place, so the kit gate is the one that catches it.
+2. **Orientations, by hand.** The xrt1 LEF has H = 164.16 and M6 pin centres at cy = 6.852 (cy mod 0.064 = 0.004). The tool matches my hand values:
+| Orient | y | Pin centre y | (y - 0.032) mod 0.064 | Tool |
+|---|---|---|---|---|
+| R0 | 69.276 | 76.128 | 0 | on track |
+| R0 | 97.356 | 104.208 | 0.048 | off, residue 0.048 |
+| MX (H - cy = 157.308) | 69.276 | 226.584 | 0.056 | off, residue 0.056 |
+| MX | 97.356 | 254.664 | 0.040 | off, residue 0.040 |
+| MY | same as R0 for y | | | same as R0 |
+| R180 | same as MX for y | | | same as MX |
+   The R0 rule "origin_y mod 0.064 = 0.028" follows from the pin geometry (0.032 - 0.004), not from a constant. R90, R270, MXR90 and MYR90 follow the DEF rotation rules, checked analytically; untested (F3).
+3. **No false refusals on real kits.** Resolved fully through RTL, with 0 M6/M7 signal pins to judge: hub_C (`KV-LANE/hubc_regen/kv3_hub_C`, 64 macros), a cfg7 column kit (84 macros, MY orientation), an S81 leaf kit (27 macros). All PASS. The KV `sys_c` and the HEAD `kit_elemA` kits in the snapshot are too trimmed to resolve, so I did not count them. Only S81 `xrt1` / `xrt3` carry M6/M7 signal pins among the LEFs I could see.
+4. **Fail-closed, tested on a t9 copy with symlinks and one edit.**
+   - Netlist or RTL unstaged: 47 "master not found ... NOT checked" errors, closed.
+   - xrt1 LEF removed: "master not found ... NOT checked" (the netlist lookup is keyed on kit LEFs, so the message says master not found rather than "no LEF"); closed.
+   - Unreadable macro_place.tcl: `PermissionError`. In `kit_preflight.run()` that is an OSError, which is caught and reported as FAIL, so it is closed.
+   - Absent macro_place.tcl, and unparsed lines: open (F1).
+5. **Real path.**
+   - Plan gate: `plan_gate_pre.check` calls it unless `PINTRACK` is in `skip`; a checker crash gives `FAIL PINTRACK not checked`. The class is in `CLASSES` and not in `gate_policy.REPORT_ONLY`, so it blocks. `ot_build` and `bind_doom` run `plan_gate_pre`.
+   - Kit: `kit_preflight.run('macro_pin_track', ...)` is blocking. `kit_wave` invokes `kit_preflight.py` with `--plan-dir` before launch. `pin_track.py` is in `signoff.KIT_TOOL_DEPENDENCIES` and `kit_flow_refresh.IMPORTED`, and a missing `pin_track.py` is an error.
+   - Limitation: kits whose staged `kit_preflight.py` predates the PR do not get the check until refreshed.
+6. **Mutations.** 37 mutants of `pin_track.py`, `kit_preflight.py` and `plan_gate_pre.py`; pass criterion is non-zero pytest exit.
+   - RED (22): MX flipped wrong; residue tolerance huge, upper side ignored, always 0, ignores offset; M6 axis x; M7 axis y; POWER pins judged; plan_grid ignores die.layers; plan track_offset ignored; plan orient default ignored; plan NOLEF silently skipped; plan never reports FAIL; kit_tracks parse dropped; kit no-master not an error; kit no-LEF not an error; kit placed-regex orientation default; kit plan-master lookup off; kit netlist lookup off; kit off => no error; kit_preflight check unwired; plan_gate unwired.
+   - Survivors (15): MY y flipped; R180 y not flipped; R90 swapped; R270 swapped; MXR90; MYR90; unknown orient accepted; GROUND pins judged; all layers judged; MASK prefix not handled; SIZE W/H swapped; judge layer filter dropped; ADDITIONAL_LEFS ignored; kit_preflight missing-pin_track passes; plan_gate crash swallowed.
+## Suite
+14 passed at the head.
+Cleanup: scratch under /tmp/r345 removed apart from this file; local ref refs/r345 deleted. No writes to any remote host.
+- 2026-12-18 17:29 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797643733 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
