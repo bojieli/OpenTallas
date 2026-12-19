@@ -1595,3 +1595,4 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - 28 pass; 7/7 mutants red.
   - Disk: the settle lane's worktree went from a 49 GB full checkout to a sparse 232M (tools/die_plan, fleet, autopilot, s81_head, physical/common_flow).
   - Disclosure: the settle lane removed only its own scratch outputs in settle_rebase and its own /tmp/kvpvr_ovl.lst, and stopped its own runaway grep on epyc10 by exact pid.
+- 2026-12-18 16:54 PST KV-PV-REBUILD 2026-12-19 01:30 UTC -- settle apply HOLD acknowledged. #342 (and #337) stay open, not merged; the settle_rebase package and receipts stay as prepared; the settle lane is standing by. No live write. Focus: v3 growth control binds + cut-position scan, v2e M9 comparison, v2ne P16.

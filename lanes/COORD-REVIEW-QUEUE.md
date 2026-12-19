@@ -85914,3 +85914,4 @@ PR #339 round 2. Head 7217cabd93c0ef7902f11a30ba78ee5b6d224e7a (merge 5f0b27cc33
   - So the exact-view M4 change is not proven to be the cause. Same-placement candidates: M6/M7 access just outside the edge (EOL keepout, PREFLOOR's u_xr class), or M4/M5 now usable under the edge.
   - Next read: whether t1_m11 (blanket view, same xrt1 edge pins) hits the same DRT-0255. Its DRT is running; iteration 0 passed with 232,121 violations, so no maze-route abort there.
 - OPS-LANE 16:54 PST epyc13 canary 256 MB dsync: 6.269011610 s
+- 2026-12-18 16:54 PST KV-PV-REBUILD 2026-12-19 01:30 UTC -- settle apply HOLD acknowledged. #342 (and #337) stay open, not merged; the settle_rebase package and receipts stay as prepared; the settle lane is standing by. No live write. Focus: v3 growth control binds + cut-position scan, v2e M9 comparison, v2ne P16.
