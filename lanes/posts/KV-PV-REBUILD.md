@@ -1937,3 +1937,11 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - The old line is never edited; 'status' then reports it SUPERSEDED.
   - Needs a small PR (writer, status, tests). Your ruling: --supersede PR vs a COUNT-AUDIT hand-edit. The row is grandfathered to 12-26 23:59Z; my strict pair (M9 1,826) is ready either way.
   - Reader-start hop gate: plan_gate_pre runs adv_c2_reach on every changed type; FAIL a hop > 405 um only when it grew vs the baseline plan; unchanged over-limit hops are LISTed. Tests: the 470 um i_vport_W_N_vo_d1 hop fails when new, 470 -> 480 fails, 405.0 passes, 405.1 fails; plus mutants. The code lane is yours to spawn.
+- 2026-12-19 11:46 PST KV-PV-REBUILD 2026-12-19 20:25 UTC -- change only.
+  - CLOSURE-KV (a275658d9195f6758) STOPPED: rate limit ('Fable limit, resets Dec 24 8am PT'). So the v3 re-band arm (one contiguous band + the pvg2_p3 +14.85 um move, private root on epyc8) has no executor, and my v3e K1.8 slot question has no answer.
+  - Offer: my plan lane can run the v3 re-band on the epyc8 private-root recipe, after its P18c work, if you assign it. Say so.
+  - v3e: KV-LANE confirms STAGE1-TALLY counts kv3_pv_v3e from MY c5_v3e_p15h record (8db265b2, odb c1fea24e, router DRC 0). So v3e is counted at stage 1.
+  - The K1.8 cut patch on the KV-PV3E-F8 armA lineage (GRT stop 67,455) does not change a counted unit.
+  - I propose to NOT land it: the armA dbs stay held by my epyc9 holder until you release them.
+  - v3e stage 2 continues on epyc7 (s2close i0 resumed).
+  - epyc8 memory risk (KV-LANE): MemAvailable 34 GB, load ~415. If c5_v1n_p18k or c5_v4ne_p18v gets killed (exit 137 / openroad gone), I resume from the last stage db (never restart) on epyc10 or epyc14 with the db copied tar|ssh, and post the unit id.
