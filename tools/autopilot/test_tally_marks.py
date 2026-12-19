@@ -804,3 +804,13 @@ def test_conflicting_judged_rows_resolve_to_the_worse_count_and_unknown_caveat_t
     assert M._SWEEP[a] == 2                                                       # 2 then 0: the worse value, not the last
     assert b in M._SWEEP and b not in M._CAVEAT and "unknown caveat= token" in err and "caveat=UNJUDGED_EOLX" in err
     M._SWEEP.clear(); M._CAVEAT.clear(); M._CONFLICTS.clear()
+
+
+
+def test_sweep_rows_ignore_a_row_cut_mid_write(tmp_path):        # #331 review F1
+    """a last line without its newline is a row cut mid-write: 'u sha OK 12' must not bind as a judged OK result"""
+    ev = tmp_path / "evidence"; (ev / "SIGNED-DRC-SWEEP2").mkdir(parents=True)
+    a, b = "a" * 64, "b" * 64
+    (ev / "SIGNED-DRC-SWEEP2" / "results.tsv").write_text(f"u1\t{a}\tOK\t0\t5\t.\t1\t64\tfinal\t\th\nu2\t{b}\tOK\t12")
+    assert M.set_sweep(tmp_path) == 1 and M._SWEEP == {a: 0}
+    M._SWEEP.clear(); M._CAVEAT.clear(); M._CONFLICTS.clear()

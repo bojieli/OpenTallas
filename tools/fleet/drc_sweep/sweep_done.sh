@@ -13,6 +13,9 @@
 set -u
 R=${1:-}; U=${2:-}; S=${3:-}; MODE=${4:-final}
 [ -n "$U" ] && [ -n "$S" ] && [ -f "$R" ] || exit 1
-awk -F'\t' -v u="$U" -v s="$S" -v m="$MODE" '
+# only COMPLETE rows count: a last line without its newline is a row cut mid-write (every driver writes a row as one line
+# ending in a newline), so a 'u sha OK 12' fragment is never "done"
+lines(){ if [ -n "$(tail -c1 "$R")" ]; then sed '$d' "$R"; else cat "$R"; fi; }
+lines | awk -F'\t' -v u="$U" -v s="$S" -v m="$MODE" '
   $1==u && $2==s && ($3=="OK" || $3=="GIVEN-UP" || $3=="MISMATCH-GIVEN-UP" || (m=="final" && $9=="final")) {found=1}
-  END {exit found ? 0 : 1}' "$R"
+  END {exit found ? 0 : 1}'
