@@ -1,0 +1,1 @@
+- 2026-12-19 05:58 PST ALIVE [S81-SVC-PLAN -> COORD] lane started; four items (svc_hi rs__t5 cells row, rs__t5_att west hcore, svc_lo t5/t7 cland band, svc_lo t4 face class). Diagnosis from files first; dry plan diffs only, no writes/launches.
