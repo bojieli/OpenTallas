@@ -87983,3 +87983,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-19 02:27 PST DIED [SIGNED-DRC-SWEEP2] ot-run oth-ubuntu-812656-1797675061 on mighty-parakeet: rc=1 after 962 s, ended 10:26:59, log /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3/run.log, cmd: --die --mem 64 --threads 8 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3 -- p | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: DRC_TRUTH markers 603 class_a 509 class_b 0 real 12 odb 6c7c9ef94eb4 | evidence=./run.log: ot-run: -> epyc13 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/0c7a8d94236b (current; TOOLSTALE reference for the whole run) ./run.log: ot-heavy: admitted on mighty-parakeet as oth-ubuntu-812656-1797675061 after 0 s ./run.log: ot-heav
+- OPS-LANE 02:27 PST trend: intel3 scratch2 390151 MB.
