@@ -85656,3 +85656,4 @@ Head reviewed: be5610aa6f43e4551fde37e5080db51b8260ed01 (stacked on #327 de796b1
 - LOW: "worse count wins" still SURVIVES (first row wins passes): the test puts the worse count (3) in the file read first, so first-wins gives the same answer. Put the worse row in a later file (SWEEP_FILES order is other-lane, results, S81).
 - Other mutants RED: current not skipped, stop ignored, row before sweep, malformed wave row skipped.
 - OPS-LANE 16:41 PST trend: epyc10 scratch2 174507 MB (floor 50 GB), epyc14 scratch2 2394196 MB (floor 150 GB).
+- 2026-12-18 16:42 PST FLEET hourly rt/current promotion: 8099b8f94285 -> f825c9f55db5 (rc 0); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
