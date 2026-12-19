@@ -163,6 +163,34 @@ def real_new_wrapper_without_its_stamp():
     return open(G.W, "rb").read().replace(T.X.M9_WRAPPER_STAMP.encode(), b"M9-RECEIPT none")
 
 
+def committed_older_wrapper():
+    """(commit, bytes) of the NEWEST committed grt183_make.sh that is in the shipped table and has no receipt stamp, rebuilt from git with a path-limited `git show`; skips
+    when the history is not there (a shallow clone)"""
+    path = "physical/common_flow/grt183_make.sh"
+    try:
+        log = subprocess.run(["git", "log", "--format=%H", "--", path], cwd=G.ROOT, capture_output=True, text=True, check=True).stdout.split()
+        known = T.X.known_wrapper_blobs()
+        for c in log:
+            show = subprocess.run(["git", "show", "%s:%s" % (c, path)], cwd=G.ROOT, capture_output=True, check=True).stdout
+            if T.X.blob12(show) in known and T.X.M9_WRAPPER_STAMP.encode() not in show:
+                return c, show
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    pytest.skip("the git history of grt183_make.sh is not available")
+
+
+def test_an_honest_kit_with_a_real_older_committed_wrapper_gets_the_labelled_fallback(prov, capsys):
+    """pins 'honest old-wrapper kits keep passing' with REAL bytes: the wrapper is a past commit's version of the file, taken from git, no receipt, no stamp"""
+    root, m11, m9, exc = prov
+    commit, old = committed_older_wrapper()
+    assert T.X.M9_WRAPPER_STAMP.encode() not in old and T.X.blob12(old) in T.X.known_wrapper_blobs()
+    (m9 / "grt183_make.sh").write_bytes(old)
+    assert addp(m11, m9, exc) == 0, (commit, capsys.readouterr().err)
+    assert "m9 receipt none (kit wrapper predates it; mtime rule)" in exc.read_text().splitlines()[-1]
+    (m9 / "grt183_make.sh").write_bytes(old + b"# edited\n")                                       # the same real version with one edit: refused
+    assert "not a committed version" in refused(capsys, "M9-PAIR", addp(m11, m9, exc))
+
+
 @pytest.mark.parametrize("what", ["stamp edited out of the real wrapper", "older wrapper with one byte changed", "wrapper missing"])
 def test_the_older_rule_needs_an_unedited_committed_wrapper(prov, capsys, what):
     """review of #383: without a receipt and without the stamp, the older mtime rule gave a labelled row to ANY wrapper: rm receipt + edit the stamp (2 commands)"""
