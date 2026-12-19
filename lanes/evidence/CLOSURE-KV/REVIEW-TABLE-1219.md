@@ -29,6 +29,19 @@ Nothing was launched, stopped or written to any plan or ledger for this table. T
 ## Earlier claims found wrong or unsupported
 
 - v3 "DIE-WIDE, fix grow-outline": wrong (above). The hot-box share "9 %" is a share of the truncated report.
-- "P9 M9 183,901" vs "M11 2,158,137" for v3 (KV-DIAGNOSIS table): the first is a capped report sum, the second a real 2D total. They are not comparable; M11 did not make v3 12x worse.
+- "P9 M9 183,901" vs "M11 2,158,137" for v3 (KV-DIAGNOSIS table): the second is a real 2D total; the first looks like a capped report sum, as 178,097 is for the M11 run (NOT VERIFIED by this lane: I did not open the P9 M9 log). If so they are not comparable and M11 did not make v3 12x worse.
 - v4n "M9 > 999, then the exception row": the M9 figure comes from 10-iteration runs.
 - v1n and v4ne classifier labels: already withdrawn by the incumbent; confirmed wrong here.
+
+## Addendum 16:45 UTC: v3 root cause one level deeper, and a tool-accepted first step
+
+- **EXTRACTED** (epyc7 `c5_v3_o11c/gen/kv3_pv_v3/landing_contract.json` `/bands/i_vport_W_N_vo_d2`, `landing_placement.tcl:248-251`, and the same row in plan P16 sha 7146c105 `clock.landing_contract.bands`): the soft ring's placement band is **five separate rectangles wrapped around `pvg2_p3`**: a 360.7 x 3.24 um sliver under it, one at its NE corner, two above it, one above the twin ring. Reserve 6,947.5 um2. The record says "PROPOSED legal macro-free multi-rect band (5 rects, grown to the placement need)"; it was grown from a single 50 x 109 um rect in the east strip that sat inside the macro halo. A 704-bit ring with its flops held in five fragments up to ~330 um apart is what makes 3.05 M um of ring wire. Class: fragmented landing band (same family as the S81 "band does not fit" units).
+- **Lever restated: one contiguous band for this ring.** No hard ring, no bus split and no growth are needed for that.
+- **Dry runs of the sanctioned move tool on plan P16 (7146c105), tree = P17 privroot, 5 s each** (logs: `lanes/evidence/CLOSURE-KV/dry_v3/`):
+  - **F1: `pvg2_p3` +14.85 um in y: ACCEPTED (rc 0, nothing written).** Gap to the twin ring 11.07 um; 194 attached points ride; 4 collector relays displaced (max hop 264.78 <= 405); 227 taps frozen by name, 2 site moves (clk_t34, clk_t35), 0 rebinds; DERIVEDNAME 0 refusing. It frees a contiguous 380 x 14.85 um zone under the core, next to the existing sliver. 14.85 is the largest raise that keeps the twin ring where it is.
+  - G: `pvg2_p3` -28.62 x, +14.85 y (east strip 52 -> 76 um; one band of ~61 x 221 um = 13.5k um2, pin hops 285 / 362 um, ESTIMATE): REFUSED on two points (clock tap 37; reader-start stage 4 of branch i_vport_E_N_vo_d2), plus reach refusals caused by my displacement direction. Pure west moves also hit station-7 bit sites on the south edge.
+  - B/C/D/E (larger raises with the twin ring moved): core geometry legal in C/D/E, REFUSED on 25-31 station bit sites, 6-8 taps, 3-7 reader-start stages.
+- Accepted command: `python3 -I <rt>/tools/die_plan/apply_hard_core_move_override.py <P16 plan> <OUT> --type kv3_pv_v3 --tree <privroot> --move pvg2_p3=0,14.85 --displace-riders=0,8.64 --stable-tap-names --dry --why ...` (rt/current on epyc7 = 74e29a410890).
+- Still owed before a kit: the band row itself (re-derive `bands.i_vport_W_N_vo_d2` as one rectangle; rects 3 and 4 lie under the raised core, so it must be re-derived in any case), then strict bind, gate with CABIND, ADV, dry gen. For G: one tap and one reader-start stage reseat first.
+- Whether the freed 14.85 um zone alone gives a band of >= 6,947.5 um2 in one piece is NOT MEASURED: 1,843 station bit sites sit in the south strip (x 1782-2147, y 8.6-36.5) and the band tool decides what is legal there. If it does not, G is the next step.
+- Not run: any bind, any kit. This is a plan event and goes through the one-plan-of-record route.

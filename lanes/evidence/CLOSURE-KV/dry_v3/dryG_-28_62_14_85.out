@@ -1,0 +1,6 @@
+APPLY-HARD-CORE-MOVE-OVERRIDE REFUSED:
+  pvg2_p3: plan point clock.landing_reader_start.branches.i_vport_E_N_vo_d2.stages[4].xy_um = (1723.296, 139.424) lies inside the new footprint (+0.5 um halo)
+  pvg2_p3: plan point clock.taps[37].xy = (1711.776, 80.992) lies inside the new footprint (+0.5 um halo)
+  REACH: hop clock.landing_contract.collector_tree.relays[130].xy -> clock.landing_contract.collector_tree.relays[131].xy is 593.100 um after displacement (> --max-hop-um 405.0)
+  REACH: hop clock.landing_contract.collector_tree.relays[408].xy -> clock.landing_contract.collector_tree.relays[409].xy is 462.100 um after displacement (> --max-hop-um 405.0)
+  REACH: hop clock.landing_contract.collector_tree.relays[408].xy -> clock.landing_contract.collector_tree.relays[410].xy is 452.756 um after displacement (> --max-hop-um 405.0)
