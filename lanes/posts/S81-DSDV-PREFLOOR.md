@@ -1312,3 +1312,5 @@ export path is the live-plan t6 (t6_live_e8 m11/m9).  Its NOPROG-KEEP row (c1x_t
 - 2026-12-19 17:42 UTC: c1x_C__t1 STRICT M9 re-measure (exception row, PR #398) LAUNCHED epyc9 oth-ubuntu-3515561-1797702130: route-only GRT, MAX_ROUTING_LAYER M9, on a copy of the M11 kit's own 4_cts.odb (source epyc13 S81-OVFSTOP-10/m11arms/t1_m11, sha256 12dc58dc9b7b2b886d21f59fe9a11719eda1c83084775831e7d18e94cbe08821; copy /srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/t1x_strict/m9/gen/dsdv_slice_c1x_C__t1 on epyc9, same sha); container .Image sha256:0ccf995aeaef0424c9c636e39491c980f3a06d6deb0d4cf9c7afc5e2cc25bd6d  VERIFIED (openroad/orfs:asap7lock-ot6-e13-0ccf995a); kit-local grt183_make.sh kept as in the M11 kit (like for like)
 
 - 2026-12-19 19:24 UTC: c1x_C__t1 strict M9 arm stage guard: 2026-12-19T19:24:11Z STAGE-GUARD: 90 min without a GRT log; last: new=[] sha=12dc58dc9b7b grt=
+
+- 2026-12-19 20:51 UTC: dsdv_slice_c1x_C__t6 M9 arm build REFUSED: rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1356) [sender=3.4.1]
