@@ -1200,3 +1200,4 @@ a013406b2127b6311e0659987ef28147f79000dc478e57b548053b8f9a18c7fb  gen/kv3_hub_C/
       - `epyc7 .../kv3_hub_Wi_1218055538/gen/kv3_hub_Wi/stage1/signoff.json`: tier NOT-ROUTED, `short_scan: FAIL shorts 16`;
       - `run_route.log:18618 PIN_AUDIT FAIL ... extra 3` (io_pad_die_id[0..2]);
       - plus 13 DRT violations, 12 inside qkd_hr_core_peer OBS, in `run/reports/asap7/dp_kv3_hub_Wi/base/5_route_drc.rpt` (HALO-1; arm b tests it).
+- 12-19 KV-HUBC: resume-host note updated (FLEET-FIX 19:21Z). epyc13's hold was lifted 18:05Z; canary 4.8 / 2.7 s (my 61.5 / 56 s readings were earlier); epyc10 has 625 GB free, canary 4.4 / 3.2 s. So a resumed run may go to epyc13 (~350 GB budget) or epyc10 (~300 GB), with the 0ccf995a image pinned. intel3 stays the default for hub_C. Note: epyc13 fails the light-fork check, so full-fork runs only. Watcher bwse2aagl flags any death on the three units.

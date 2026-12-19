@@ -7520,3 +7520,5 @@ RE-MEASURED just now: PR https://github.com/bojieli/OpenTallas/pull/2 state MERG
 NOT DONE, your word needed (item (e) of 12-14): w517_n_200 first: re-enqueue with --supersede-die QC, show drain --list-only first, confirm the tally dry run tiers it ROUTED/signed, then DIE-BOUND line 67 repoint + DIE-OBLIGATION marks, then undo the hold file; w537/w1574 after. Five days have passed, so I re-check the records, ledger and DIE-BOUND state before the first enqueue. Say go (or hold).
 - OPS-LANE 11:39 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc7: 1797708872 SIGTERM pid 2996795 openroad 11890MiB;1797708882 SIGTERM pid 2996795 openroad 11921MiB;0;]
 - OPS-LANE 11:40 PST trend: epyc10 scratch2 619748 MB (floor 50 GB), epyc14 scratch2 1870597 MB (floor 150 GB).
+- OPS-LANE 11:40 PST trend: intel3 scratch2 174164 MB.
+- OPS-LANE 11:41 PST epyc13 canary 256 MB dsync: 49.189306097 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
