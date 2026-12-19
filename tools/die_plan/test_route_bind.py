@@ -1156,5 +1156,5 @@ def test_the_router_receipt_carries_the_open_and_checked_net_counts(tmp_path):
     assert (e["open_nets"], e["nets_checked"]) == (None, None)
     import re
     src = (HERE / "route_bind.py").read_text()
-    assert re.search(r'open_nets=o\["open"\], nets_checked=o\.get\("checked"\)\)', src)                         # check_only passes the open check's numbers
+    assert re.search(r'open_nets=o\["open"\], nets_checked=o\.get\("checked"\)[,)]', src)                       # check_only passes the open check's numbers
 

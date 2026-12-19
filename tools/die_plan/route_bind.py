@@ -373,7 +373,8 @@ def add_receipt(base, entry):
     return p
 
 
-def router_receipt(odb, drc_rpt, tool, log, antenna=None, drc=None, obstructions=None, how=None, open_nets=None, nets_checked=None):
+def router_receipt(odb, drc_rpt, tool, log, antenna=None, drc=None, obstructions=None, how=None, open_nets=None, nets_checked=None,
+                   design_obstructions=None):
     """a tool that ran the router on `odb` (the exact bytes it wrote) names them, with the router's report and log.
     obstructions = blockages the database holds (None: not measured).  open_nets / nets_checked = the signal nets the open check found without a wire / the
     signal nets it checked (None: not measured): a repair that lost wires passes every marker count (R84)"""
@@ -386,7 +387,8 @@ def router_receipt(odb, drc_rpt, tool, log, antenna=None, drc=None, obstructions
     return add_receipt(odb.parent, dict(kind="router", odb=odb.name, odb_sha256=s, drc=n_markers(text), antenna=antenna, tool=tool,
                                         how=how or "detailed route of exactly this database; count = its DRC report",
                                         written_by=WRITER, report=ev["rpt"], report_sha256=ev["rpt_sha256"], violations=n_markers(text),
-                                        obstructions=obstructions, open_nets=open_nets, nets_checked=nets_checked, evidence=ev))
+                                        obstructions=obstructions, open_nets=open_nets, nets_checked=nets_checked, evidence=ev,
+                                        **({"design_obstructions": design_obstructions} if design_obstructions else {})))
 
 
 # ---- seed ------------------------------------------------------------------------------------------------------------
@@ -712,6 +714,42 @@ def iter0(s, odb, odb_sha):
 
 PROBE_TCL = 'read_db /in/final.odb\nputs "OT_OBSTRUCTIONS [llength [[ord::get_db_block] getObstructions]]"\nputs OT_PROBE_DONE\n'
 
+# BASE-OBS-1219: one line per obstruction (layer, box in dbu, owning instance, slot / fill flags), so the obstruction set of a
+# written database can be compared with the set of the counted base it was repaired from
+OBS_LIST_TCL = ('foreach o [[ord::get_db_block] getObstructions] {\n'
+                ' set b [$o getBBox]; set l [$b getTechLayer]; set i [$o getInstance]\n'
+                ' puts "OT_OBS [expr {$l eq {NULL} ? {-} : [$l getName]}] [$b xMin] [$b yMin] [$b xMax] [$b yMax] '
+                '[expr {$i eq {NULL} ? {-} : [$i getName]}] [$o isSlotObstruction] [$o isFillObstruction]"\n}\n')
+OBS_PROBE_TCL = 'read_db /in/final.odb\nputs "OT_OBSTRUCTIONS [llength [[ord::get_db_block] getObstructions]]"\n' + OBS_LIST_TCL + 'puts OT_PROBE_DONE\n'
+
+
+def obstruction_set(log):
+    """the OT_OBS lines of a probe / check log -> (count, sha256 of the sorted lines, Counter of the lines)"""
+    from collections import Counter
+    lines = re.findall(r"^OT_OBS (.+?)\s*$", log, re.M)
+    return len(lines), hashlib.sha256("\n".join(sorted(lines)).encode()).hexdigest(), Counter(lines)
+
+
+def base_obstructions(base_odb, image, docker=None, runner=run_logged, mem=None):
+    """the obstruction set of the counted base database (read-only probe in the image) -> (count, set sha256, Counter);
+    RuntimeError when it could not be measured"""
+    import tempfile
+    work = Path(tempfile.mkdtemp(prefix="route_bind_baseobs."))
+    try:
+        (work / "probe.tcl").write_text(OBS_PROBE_TCL)
+        s = Session(work, image, docker or os.environ.get("SIGNOFF_DOCKER", "docker"), runner, mem or mem_cap_gb())
+        rc, log = s.run("probe", [(Path(base_odb).resolve(), "/in/final.odb", True)], ["-no_init", "-exit", "/w/probe.tcl"],
+                        size=os.path.getsize(base_odb), kind="iter0")
+        n = re.findall(r"^OT_OBSTRUCTIONS (\d+)\s*$", log, re.M)
+        if rc or "OT_PROBE_DONE" not in log or not n:
+            raise RuntimeError("obstruction probe of the base %s did not run (rc %s)" % (base_odb, rc))
+        got = obstruction_set(log)
+        if got[0] != int(n[-1]):
+            raise RuntimeError("obstruction probe of the base %s listed %d of %s obstructions" % (base_odb, got[0], n[-1]))
+        return got
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
 
 def obstruction_count(odb, image, docker=None, runner=run_logged, mem=None):
     """block-level obstructions (blockages) of a database, counted in the ORFS image on a read-only mount -> int, or None when the
@@ -737,16 +775,33 @@ def obstruction_count(odb, image, docker=None, runner=run_logged, mem=None):
     return None
 
 
-CHECK_TCL = ITER0_TCL.replace("read_db /in/final.odb\n", 'read_db /in/final.odb\nputs "OT_OBSTRUCTIONS [llength [[ord::get_db_block] getObstructions]]"\n', 1) \
+CHECK_TCL = ITER0_TCL.replace("read_db /in/final.odb\n", 'read_db /in/final.odb\nputs "OT_OBSTRUCTIONS [llength [[ord::get_db_block] getObstructions]]"\n'
+                              + OBS_LIST_TCL, 1) \
     .replace("OT_ITER0_DONE", "OT_CHECK_DONE").replace("iter0.drc.rpt", "check.drc.rpt")
 
 
-def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, tool="route_bind check-only", mem=None):
+def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, tool="route_bind check-only", mem=None, base_odb=None,
+               base_sha256=None):
     """the obstruction-free router check of a written database (receipt guard 12-18): the wave / repair pass has dropped every
     temporary obstruction and written the database; this measures that it holds none, runs the router check-only
     (detailed_route -droute_end_iter 0, on a copy: `odb` is never changed) and leaves the receipt.  -> receipt path.
-    Raises ValueError for a database that still holds an obstruction (no receipt) and RuntimeError when the check did not run."""
+    Raises ValueError for a database that still holds an obstruction (no receipt) and RuntimeError when the check did not run.
+    BASE-OBS-1219: base_odb = the counted base the database was repaired from.  Obstructions the base holds IDENTICALLY (the same
+    multiset of layer / box / instance / flag lines: the same count and set sha256) are design obstructions the router ran with,
+    not temporary ones: they are accepted and recorded in the receipt.  An obstruction not in the base, a changed one or a missing
+    one still refuses.  base_sha256 = the database sha256 of the COUNTED record (credit_repair plan / the record), named by the
+    caller: a base path alone is not trusted (a lane could pass a base of its own making that holds its temporary obstructions),
+    so the base's bytes must hash to it, else nothing runs."""
     odb = Path(odb).resolve()
+    design = None
+    if base_odb is not None:
+        want_sha = str(base_sha256 or "").lower()
+        if not re.fullmatch(r"[0-9a-f]{64}", want_sha):
+            raise ValueError("--base-odb %s needs --base-sha256 = the counted record's database sha256 (64 hex), got %r"
+                             % (base_odb, base_sha256))
+        got_sha = sha256(Path(base_odb))
+        if got_sha != want_sha:
+            raise ValueError("base %s is not the counted record's database: sha256 %s, the record names %s" % (base_odb, got_sha, want_sha))
     work = Path(work or (odb.parent / ("route_binding.%s.check" % sha256(odb)[:16])))
     work.mkdir(parents=True, exist_ok=True)
     s = Session(work, image, docker, runner, mem or mem_cap_gb())
@@ -762,8 +817,19 @@ def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, t
         if rc or "OT_CHECK_DONE" not in log or not rpt.is_file() or not n:
             raise RuntimeError("router check-only did not run (rc %s: %s)" % (rc, work / "check.log"))
         if int(n[-1]):
-            raise ValueError("%s holds %s obstruction(s): drop every temporary obstruction, write the database again, then check it"
-                             % (odb, n[-1]))
+            if base_odb is None:
+                raise ValueError("%s holds %s obstruction(s): drop every temporary obstruction, write the database again, then check it "
+                                 "(design obstructions the counted base holds identically: give --base-odb)" % (odb, n[-1]))
+            cnt, ssha, have = obstruction_set(log)
+            if cnt != int(n[-1]):
+                raise RuntimeError("router check-only listed %d of %s obstructions (%s)" % (cnt, n[-1], work / "check.log"))
+            bcnt, bsha, want = base_obstructions(base_odb, image, docker, runner, mem)
+            if have != want:
+                extra, missing = sum((have - want).values()), sum((want - have).values())
+                raise ValueError("%s holds %s obstruction(s) that are not the design obstructions of the base %s (%d): %d not in the "
+                                 "base, %d of the base missing or changed: drop every temporary obstruction, write the database "
+                                 "again, then check it" % (odb, n[-1], base_odb, bcnt, extra, missing))
+            design = dict(base_odb=str(Path(base_odb).resolve()), base_odb_sha256=got_sha, count=cnt, set_sha256=ssha)
         if not after.is_file():
             raise RuntimeError("router check-only left no database copy to compare (%s)" % (work / "check.log"))
         # the iteration runs on a copy and may REPAIR what it finds: its report then under-counts the original.  Receipt only when
@@ -781,9 +847,13 @@ def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, t
             raise ValueError("%s: field opens: %d signal net(s) are open: a clean router count is not a clean database" % (odb, o["open"]))
     finally:
         after.unlink(missing_ok=True)
-    return router_receipt(odb, rpt, tool, work / "check.log", obstructions=0, how="router check-only (detailed_route -droute_end_iter 0 "
-                          "on a copy that the geometry digest shows equal to this database); count = its DRC report",
-                          open_nets=o["open"], nets_checked=o.get("checked"))
+    how = ("router check-only (detailed_route -droute_end_iter 0 on a copy that the geometry digest shows equal to this database); "
+           "count = its DRC report")
+    if design:
+        how += "; holds the %d design obstructions of the counted base %s identically (set %s)" % (
+            design["count"], design["base_odb_sha256"][:12], design["set_sha256"][:12])
+    return router_receipt(odb, rpt, tool, work / "check.log", obstructions=design["count"] if design else 0, how=how,
+                          open_nets=o["open"], nets_checked=o.get("checked"), design_obstructions=design)
 
 
 def tool_sha():
@@ -1083,6 +1153,8 @@ def main(argv=None):
     c.add_argument("--odb", required=True, help="the written database, every temporary obstruction already dropped")
     c.add_argument("--image", required=True)
     c.add_argument("--docker", default="sudo docker")
+    c.add_argument("--base-odb", help="the counted base the database was repaired from: obstructions it holds identically are accepted")
+    c.add_argument("--base-sha256", help="the counted record's database sha256 (64 hex): --base-odb must hash to it")
     s = sub.add_parser("status")
     s.add_argument("--base", required=True, help="results base that holds the signed database")
     s.add_argument("--kit")
@@ -1091,7 +1163,7 @@ def main(argv=None):
         print(router_receipt(a.odb, a.drc_rpt, a.tool, a.log))
         return 0
     if a.cmd == "check":
-        print(check_only(a.odb, a.image, a.docker))
+        print(check_only(a.odb, a.image, a.docker, base_odb=a.base_odb, base_sha256=a.base_sha256))
         return 0
     seed, why = find_seed(a.base, a.kit)
     print(json.dumps(dict(seed=seed, why=why, hooks=post_route_hooks(a.base, a.kit))))
