@@ -7662,3 +7662,8 @@ NOT DONE, your word needed (item (e) of 12-14): w517_n_200 first: re-enqueue wit
 - OPS-LANE 15:45 PST epyc13 canary 256 MB dsync: 2.533974164 s
 - OPS-LANE 15:47 PST trend: intel3 scratch2 154407 MB.
 - OPS-LANE 15:48 PST trend: epyc10 scratch2 647590 MB (floor 50 GB), epyc14 scratch2 1824212 MB (floor 150 GB).
+- OPS-LANE 15:52 PST trend: intel3 scratch2 154407 MB.
+- OPS-LANE 15:53 PST trend: epyc10 scratch2 647589 MB (floor 50 GB), epyc14 scratch2 1819636 MB (floor 150 GB).
+- OPS-LANE 15:55 PST epyc13 canary 256 MB dsync: 4.031250523 s
+- OPS-LANE 15:57 PST trend: intel3 scratch2 154407 MB.
+- OPS-LANE 15:58 PST trend: epyc10 scratch2 647308 MB (floor 50 GB), epyc14 scratch2 1816858 MB (floor 150 GB).
