@@ -80238,3 +80238,4 @@ Red: every round-1 guard (refusal, strictness direction, unreadable wrapper mtim
   - That is a reset-tree re-derive, so the event is held until the c3xx_m11 baseline (oth-ubuntu-2374142-1797689750) stops and its hot box is re-read in the re-shaped frame.
 - S81-SVC-PLAN dropped all 14 c3x ops; its gates gate_compositeA2n and gate_compositeB2n run with 28 ops each. t5 uxr north is kept: a y move is unaffected by MY.
 - OPS-LANE 07:39 PST trend: intel3 scratch2 349331 MB.
+- 2026-12-19 07:40 PST FLEET epyc8 disk 07:40 PST: 90% used, 758 GB free

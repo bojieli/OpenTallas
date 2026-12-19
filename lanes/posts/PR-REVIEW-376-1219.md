@@ -1,0 +1,9 @@
+# PR #376 review, head 67bf915009d065c5c3da5ed7e528de51970e763b -- APPROVE (traversal not contained, but not a regression)
+
+Files: tools/die_plan/kitless.py (one line + docstring: `plan.parent / f` -> `taps.input_path(f, plan.resolve().parent)`), test_kitless_plan_paths.py (5 tests, pass). Nothing else in kitless changes ("other kitless inputs unchanged" = true by diff).
+
+- Doubled-path case: the cland23 shape (sink_bins_file = physical/die_plan/qwen_compute/plan_of_record/sink_bins/c1o_sul1/<unit>__placed.json) resolves at the tree root through taps.input_path (plan folder, then the plan folder's ancestors, then $OT_REPO_ROOT / cwd / tool tree); test asserts the doubled path does not exist and the tree file is read. Tree-relative outside the plan folder, plan-relative beside the plan (still resolve), other rows, and missing file (FileNotFoundError, loud) all tested.
+- Absolute path: used as given (replayed). Resolution order puts the PLAN FOLDER first: if both a plan-folder copy and a tree-root copy exist, the plan-folder copy wins (replayed: PLAN-FOLDER-COPY), by design in taps.input_path.
+- TRAVERSAL: not refused or contained. A sink_bins_file of "../../../../../SECRET.json" reaches a file above the tree root (replayed: read OUTSIDE-TREE). The old code (plan.parent / f, and any absolute path) allowed this equally, so it is not a regression; the input is a plan field, and the lookup also falls back to cwd and the tool tree. If containment is wanted, resolve() the candidate and require it under one of the roots (separate change, would also touch every taps.input_path caller).
+- Mutants: resolve against the plan dir again (old line) RED (3 failed); drop the root join (use Path(f)) RED (4 failed). "Accept traversal" is not covered by any test (no containment exists to mutate).
+Scratch deleted; no hub writes.
