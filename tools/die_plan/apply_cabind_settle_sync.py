@@ -20,6 +20,9 @@ The pattern is apply_type_m9_grant_override.py (ed5217454ba): a receipted tool t
 refuses otherwise.  Refuses (rc 1 or 2, writes nothing) unless ALL of:
   * PLAN's and SIDECAR's sha256 equal --expect-plan-sha256 / --expect-sidecar-sha256 (no applying to a file that moved);
   * --settle equals the sidecar's count_aligned.root_settle_cycles (the value is the sidecar's, not the caller's);
+  * --settle >= the START-SETTLE ready bound (plan_gate_pre.start_settle_bound at the sidecar's own
+    collector.boot_budget.raw_reset_release_max_cycles; 796 at release 447 for sidecar_kvdie_row6_1201), and the sidecar
+    carries the boot budget to compute it;
   * the plan's count_aligned_bind exists, its root_settle_cycles differs from --settle, and every OTHER key of it already
     equals the sidecar's (syncing one field must be what makes CABIND's count_aligned_bind equality hold);
   * the file is the compact form (json.dumps(separators=(",", ":")) + "\\n") and re-serialises byte for byte, so the
@@ -94,6 +97,21 @@ def diff_paths(a, b, path=()):
     return []
 
 
+def ready_bound(sidecar_raw):
+    """-> (START-SETTLE ready bound, raw release it was computed at): plan_gate_pre.start_settle_bound at the sidecar's own
+    collector.boot_budget.raw_reset_release_max_cycles (START-SETTLE FAILs separately when that release is not the plan's).
+    Raises SyncError when the sidecar carries no boot budget to compute it from: a settle value is never synced unchecked."""
+    import plan_gate_pre as G
+    bud = ((sidecar_raw.get("collector") or {}).get("boot_budget") or {})
+    rel = bud.get("raw_reset_release_max_cycles")
+    if type(rel) is not int:
+        raise SyncError("sidecar collector.boot_budget has no integer raw_reset_release_max_cycles: the ready bound cannot be checked")
+    need = G.start_settle_bound(sidecar_raw, rel)
+    if need is None:
+        raise SyncError("sidecar collector has no boot_budget.local_registered_depths / root: the ready bound cannot be checked")
+    return int(need), rel
+
+
 def sync(plan_bytes, sidecar_raw, settle):
     """-> (new_bytes, old_value).  Raises SyncError on every refusal listed in the module docstring."""
     ca = (sidecar_raw or {}).get("count_aligned") if isinstance(sidecar_raw, dict) else None
@@ -102,6 +120,10 @@ def sync(plan_bytes, sidecar_raw, settle):
     want = ca["root_settle_cycles"]
     if type(want) is not int or type(settle) is not int or want != settle:
         raise SyncError(f"--settle {settle!r} != sidecar count_aligned.root_settle_cycles {want!r}: the value is the sidecar's")
+    need, rel = ready_bound(sidecar_raw)
+    if settle < need:
+        raise SyncError(f"--settle {settle} < the collector ready bound {need} (plan_gate_pre.start_settle_bound at the sidecar's "
+                        f"boot_budget.raw_reset_release_max_cycles {rel}): START could fire before the last partition leaves reset")
     try:
         raw = json.loads(plan_bytes)
     except ValueError as e:
