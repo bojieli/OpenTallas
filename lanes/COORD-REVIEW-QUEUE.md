@@ -78307,3 +78307,27 @@ Class D then needs a unit-specific placement lever measured on that new placemen
 - c1x_t4: why its arm_xout_m11 pdn.tcl has NO PG-CORECONN-2 line (grep its pdn.tcl source/version; may hide a different PG gap).
 - lepw_mus: pdn.tcl PG-CORECONN-2 / view shas of the routed kit (epyc14 t87fix) were not probed.
 - OPS-LANE 05:25 PST trend: epyc10 scratch2 38416 MB (floor 50 GB), epyc14 scratch2 2117543 MB (floor 150 GB).
+## ADDENDUM 2026-12-19 (S81-DSDV-PREFLOOR): the NOT-MEASURED cells, measured (read-only)
+cong_class.py (per-bin class of the cited report; each kit's own failfast_rules.py for the total), epyc9
+S81-OVFSTOP-10/m11regen/<arm>/gen/<unit>; full output intel2:/tmp/s81preflo/diag_measure.out (script diag_measure.sh).
+'over-macro' = inside a macro outline; 'channel' = within 20 um of one; 'open' = elsewhere.
+| unit (report) | total | H / V | over-macro | channel | open | hottest macros (over/nearest) | top 50-um hotspots outside macros |
+|---|---|---|---|---|---|---|---|
+| c1x_t5 (c-10) | 60,675 | 28,327 / 32,348 | 45% | 27% | 28% | u_cap 23,430; u_xr 18,420 | (400,250) 8,931; (350,250) 6,976; (400,200) 6,150 |
+| c1x_t7 (c-10) | 25,825 | 24,198 / 1,627 | 29% | 56% | 16% | u_cap 7,720; u_mem 7,701 / 3,737 / 1,780 | (450,450) 7,953; (450,500) 5,942 |
+| c3x_t1 (c-10) | 59,163 | 32,344 / 26,819 | 26% | 11% | 63% | u_xf_g_cp_0_u_e 21,040 | (400,350) 3,897; (350,300) 3,714; (350,350) 3,525 -- spread |
+| kv512_t1 (c-10) | 144,942 | 74,790 / 70,152 | 5% | 10% | 85% | u_xf_g_cp_0_u_e 15,769 | (400,400) 20,050; (400,250) 16,964; (400,300) 13,544 -- x 350-450 column |
+| c1x_t10 (final congestion.rpt) | 53,133 | 33,267 / 19,866 | 4% | 5% | 92% | u_cap 2,997 | (500,650) 8,371; (500,700) 6,315; (350,650) 4,730 |
+| lepe_mu_t1 (final congestion.rpt) | 52,978 | 32,845 / 20,133 | 17% | 16% | 67% | u_cal_time 11,839; u_mem 4,403 | (450,650) 5,069; (400,200) 4,745; (350,200) 4,642 |
+Notes: (1) t10 and lepe_mu: the m11regen kits' final congestion.rpt totals are 53,133 and 52,978 (c-10 57,843 / 53,409) --
+NOT 208,755 / 152,736 as in the table above; those figures belong to another run/report: correct the row before acting.
+(2) Classes the measurement supports: t5 = over-macro on u_cap + u_xr (xrt1 view lever + cap channel); t7 = CHANNEL beside the
+u_mem SRAM column at x 450, y 450-550, nearly all horizontal (H 94%) -- a channel-width lever like t4's, not density; c3x_t1,
+kv512, t10, lepe_mu = OPEN-AREA local density (63-92% open), kv512 concentrated in one x 350-450 column, the others spread.
+(3) t4's pdn.tcl (epyc9 S81-DSDV-OUTLINE/arm_xout_m11, written 12-17 04:03 UTC) has NO PG-CORECONN-2 skip:
+pdn.tcl:23 '9 placed macro(s) with M5 PG pins onto the tile M6 straps' (t6's sealed-plan pdn.tcl: 7 + two skips).  So
+on that generation xrt1 (11-30 view c1f0a4ab) and norm_finish LANDED -- the skip is a property of the generator/plan
+version that wrote pdn.tcl, not of the LEF alone (consistent with t8: exact LEF in macros/ but a skip from an older pdn.tcl).
+# PR #365 review, head 79f8a9b5c026b6b45b61619fcc0f74b696f92bfe -- APPROVE
+PR files: harvest.py (+4/-1) and test_harvest.py (+35). The harvest.py diff against #364 is docstring text only (UNFETCHABLE never retried automatically; delete its row AND res/<unit>/<sha12>/tries); no code line changed. 17 tests pass.
+Survivor mutants of #364 re-run on this head: re-find-by-hash disabled RED, vanished row -> -1 replaced RED (see command output), unreadable result.json not routed through _fail RED.
