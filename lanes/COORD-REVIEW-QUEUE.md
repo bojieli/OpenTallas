@@ -83969,3 +83969,5 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- OPS-LANE 14:26 PST trend: intel3 scratch2 155701 MB.
+- 2026-12-19 14:27 PST DIED [SIGNED-DRC-SWEEP2] ot-run oth-ubuntu-2209531-1797718091 on civil-redfish: rc=1 after 1152 s, ended 22:27:19, log /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8/run.log, cmd: --die --mem 64 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8 - | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: DRC_TRUTH markers 3744 class_a 1245 class_b 2277 real 26 odb 90ca0374b8bc | evidence=./run.log: ot-run: -> epyc10 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/4913d2f7347b (current; TOOLSTALE reference for the whole run) ./run.log: ot-heavy: admitted on civil-redfish as oth-ubuntu-2209531-1797718091 after 0 s ./run.log: ot-heavy
