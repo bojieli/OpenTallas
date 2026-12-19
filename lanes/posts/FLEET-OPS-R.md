@@ -6343,3 +6343,71 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   S81-SVC-OWNER: m11 0.5
   Silence from a lane with no live agent means unclaimed. Push irreproducible small evidence (< 1 GB) to AGIdock first (-i ~/.ssh/agidock_ot -o IdentitiesOnly=yes, from intel2).
 - 2026-12-19 08:42 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 311 GB, falling 52 GB/h, floor 50 GB in 5.0 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): S81-OVFSTOP-10 15 GB/h; KV-PV-STRAP 8 GB/h; CLOSURE-DSDV-A 3 GB/h; PLACE-S81-LEAF 2 GB/h; S81-DSDV-PREFLOOR 1 GB/h (cron disk_rate.py; read-only)
+- 2026-12-19 08:44 PST EPYC9-SWEEP-CHECK 2026-12-19 16:45Z (FLEET-FIX, COORD): per-path holder check before the 17:10Z pass. Check = docker inspect mount sources of all 33 running containers + every process cwd, command line and open file (3,177 processes read as root); a path, its realpath or a child named = protected. Result: no path of the 67 is named by any container or process. `rt` is NOT on the list (checked: no rt entry; nothing named rt or under rt/ is touched). The sweep guard re-checks each entry again at apply time (live list, fleet list, 15-minute recent-write); anything it refuses is skipped. 5 entries are held out by me for a reason other than a process: SIGN-QC-HEAD-R2 ftc_repaired_so (live input for a re-sign), sle_stm_v2__cl55be2264, slw_sc_v1__cl64543eaf__cl4590432d, sle_sc_v1__cl7479a5ec (closed stage-2 results, 72 GB, not exported, no hub copy of the dbs: COORD to rule: export first), slw_stm_v1__cle34a73c3 (kit for a COORD-assigned diagnosis). path | size MB | holder check | action
+  ATTEND/rescue | 52746 | none | delete 17:10Z
+  CODEX-S81-SIGN-1216/eng | 4236 | none | delete 17:10Z
+  CODEX-S81-SIGN-1216/i4 | 2935 | none | delete 17:10Z
+  FAM-RECORD-DRC-STAGE/36c61bad9f9c | 2116 | none | delete 17:10Z
+  FAM-RECORD-DRC-STAGE/95234b7118d9 | 2311 | none | delete 17:10Z
+  FAM-RECORD-DRC-STAGE/f2ba6fd5b97a | 3750 | none | delete 17:10Z
+  HEAD-DIE-LANE/restore1217 | 53370 | none | delete 17:10Z
+  HEAD-FIX/arms | 4814 | none | delete 17:10Z
+  HEAD-FIX/hd_host_n_r | 4070 | none | delete 17:10Z
+  HEAD-FIX/hd_spn_wshim_tx_r2 | 2220 | none | delete 17:10Z
+  HEAD-FIX/hd_st_k5_r2 | 4330 | none | delete 17:10Z
+  HEAD-LEP0N/v8h-padfix-1210 | 81377 | none | delete 17:10Z
+  KV-AREA/gateC4P | 4802 | none | delete 17:10Z
+  KV-DISPATCH/hgim9_1217 | 4129 | none | delete 17:10Z
+  KV-OVF/pc_r8f64_B | 25784 | none | delete 17:10Z
+  KV-PV-DESTACK/pv1n_grt | 5249 | none | delete 17:10Z
+  KV-PV-STRAP/c5fork | 70434 | none | delete 17:10Z
+  KV-PV-STRAP/kv3_pv_v6e | 44131 | none | delete 17:10Z
+  KV-PV-STRAP/kv3_pv_v8 | 5481 | none | delete 17:10Z
+  KV-PV-STRAP/relay | 59997 | none | delete 17:10Z
+  KV-PV1/c5_v1n | 14580 | none | delete 17:10Z
+  KV-PVPC/rb | 22052 | none | delete 17:10Z
+  KV-RESET/hg-rs | 3576 | none | delete 17:10Z
+  LEAF-REG/t40_sid5s_1206 | 91624 | none | delete 17:10Z
+  MERGED-DRC/core | 7911 | none | delete 17:10Z
+  MERGED-DRC/out | 51061 | none | delete 17:10Z
+  MERGED-DRC/rec | 11811 | none | delete 17:10Z
+  MERGED-DRC-2/mdrc9 | 38503 | none | delete 17:10Z
+  QC-DRC-REPAIR2/cbf_q11 | 3480 | none | delete 17:10Z
+  QC-DRC-REPAIR2/coll_ftc | 5060 | none | delete 17:10Z
+  QC-DRC-REPAIR2/sle_fe_v3 | 5463 | none | delete 17:10Z
+  QC-DRC-REPAIR2/sle_sc_v1__cl7479a5ec | 8403 | none | delete 17:10Z
+  QC-DRC-REPAIR2/sle_sc_v2 | 6704 | none | delete 17:10Z
+  QC-DRC-REPAIR2/sle_sc_v3 | 6499 | none | delete 17:10Z
+  QC-DRC-REPAIR2/slw_sc_v1__cl63e5a7a2 | 11596 | none | delete 17:10Z
+  QC-DRC-REPAIR2/slw_st_b_v1__cle6023ec2 | 6485 | none | delete 17:10Z
+  QC-DRC-REPAIR2/slw_su_l0__cl1e5219ea | 5858 | none | delete 17:10Z
+  QC-DRC-REPAIR2/slw_su_l1__clcc9d0155 | 4006 | none | delete 17:10Z
+  QC-SLECTL-1215/armA_H8D | 63628 | none | delete 17:10Z
+  S10-SVC/svchi-role-1202 | 82096 | none | delete 17:10Z
+  S81-LEAF-OVF/dec17_s2_retry | 14714 | none | delete 17:10Z
+  S81-LEAF-OVF/t29p | 7607 | none | delete 17:10Z
+  S81-LEAF-OVF/t7 | 13843 | none | delete 17:10Z
+  S81-LEAF-OVF/t72 | 16616 | none | delete 17:10Z
+  S81-LEAF-OVF/t8 | 7981 | none | delete 17:10Z
+  S81-OVFSTOP-10/ae_s81 | 5813 | none | delete 17:10Z
+  S81-OVFSTOP-10/pvso_t2_m9 | 3381 | none | delete 17:10Z
+  S81-OVFSTOP-10/signed_odb | 7398 | none | delete 17:10Z
+  S81-RESEAT-REAL2/rs__t6 | 6606 | none | delete 17:10Z
+  S81-SIGNOFF-OTHER/eng_m9 | 46143 | none | delete 17:10Z
+  S81-SVC-HPWL-ARMS/armC | 10915 | none | delete 17:10Z
+  S81-SVC-OWNER/m11 | 4074 | none | delete 17:10Z
+  SIGN-QC-HEAD/cbx899h-exact-pin-scan-1210 | 3821 | none | delete 17:10Z
+  SIGN-QC-HEAD-R2/ftc_repaired_so | 5029 | none | KEEP (held out, see above)
+  SIGN-QC-HEAD-R2/sle_fw_v3 | 2436 | none | delete 17:10Z
+  SIGN-QC-HEAD-R2/sle_sc_v1__cl7479a5ec | 8987 | none | KEEP (held out, see above)
+  SIGN-QC-HEAD-R2/sle_stm_v2__cl55be2264 | 39991 | none | KEEP (held out, see above)
+  SIGN-QC-HEAD-R2/slw_sc_v1__cl64543eaf__cl4590432d | 24235 | none | KEEP (held out, see above)
+  SIGN-QC-HEAD-R2/slw_stm_v1__cle34a73c3 | 2222 | none | KEEP (held out, see above)
+  SIGN-S81/eng_mcp | 23737 | none | delete 17:10Z
+  SIGN-S81/run | 32558 | none | delete 17:10Z
+  SIGNOFF-S81-KV/remeasure_col_pve183b536 | 3216 | none | delete 17:10Z
+  auto-resign/tools | 4506 | none | delete 17:10Z
+  flow-canary/sources | 8898 | none | delete 17:10Z
+  mq-gate/slot1 | 2514 | none | delete 17:10Z
+  mq-gate/slot3 | 2199 | none | delete 17:10Z
+  s81-own-bksel/formg2e_crs4_1201 | 11853 | none | delete 17:10Z
