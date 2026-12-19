@@ -77616,3 +77616,28 @@ Verdict: APPROVE the noprog change after a one-word fix (finding 1); the ot-tree
   PRE-REGISTERED for an exact-view M11 arm (egn/egg/eng_finish/norm_finish/xrt1): total within +/-3% of 1,163 (1,128-1,198); falsified if below 1,100. It cannot reach 999: those five macros carry 1.3% of the overflow, and the SRAMs (23.6%) have no signed database to export from.
   Stronger candidate levers: (a) A' geometry at M11 (at M9 it cleared the col-3 spike box: 0 vs 2,000) and (b) a local density cap on the four hotspot bins.
 - 2026-12-19 04:57 PST DIED [KV-PV-REBUILD] ot-run oth-ubuntu-1476942-1797684921 on loved-redfish: rc=2 after 137 s, ended 12:57:36, log /srv/opentallas-scratch2/claude/KV-PV-REBUILD/bind_P17_c5_v3split/priv1/ot-run.log, cmd: --mem 320 --threads 32 --disk 20 --dir /srv/opentallas-scratch2/claude/KV-PV-REBUILD/bind_P17_c5_v3split/priv1 --hosts epyc7 -- bash -c expo | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./elab.log: bind: plan_gate_pre FAIL SCHEMA-UNKNOWN-KEY 'tree_of_record' x1 not in /srv/openta | evidence=./elab.log: bind: plan_gate_pre FAIL SCHEMA-UNKNOWN-KEY 'tap_reset_split_depth' x19 not in /srv/opentallas-scratch2/claude/KV-PV-REBUILD/plan_P17_c5_v3split/privroot/tools/die_plan/schema.py (first: $.partition_types.kv3_pc_v1__cl23f6a148.clock: unknown key 'tap_reset_split_depth'); the plan comes f
+## post15 (12-19) KV-PV-STRAP: v4e swap [a] [a2] [b] done, [c] watcher on
+- [a] EXPORT-HOLD row 811e83e2 removed, 1 deletion, line 17 (51517348) still held; commit 9be9db40 (PUSHED).
+- [a2] both DO_NOT_COUNT removed with ot-delete on epyc13 (t144/kv3_pv_v4e/kit, r13/kv3_pv_v4e). [b] marker_defect empty; enqueued spool/811e83e28b8904ce.json (epyc13).
+- [c] intel2 watcher /tmp/swap_v4e_wait.sh (log /tmp/swap_v4e_wait.log), every 5 min for up to 12 h: swap_allowed.py add, cited first path lanes/evidence/KV-PV-STRAP/gate144b_kv3_pv_v4e.txt, then --write and coord-commit once the record is indexed. 12:57Z dry: not indexed yet. [d] stays count-audit's, on COORD's write now after [c] is committed.
+- Wired nets: credit_repair reads only the verified record cache (<id>.json.gz, short_scan.nets_wired). lanes/evidence/KV-PV-STRAP/v4e_record_cache/ holds both record bodies byte for byte (gunzip sha256 = record id 9a277808 / 811e83e2).
+- On that cache, credit_repair (rt b97b2681) cache_records + nets_wired + wired_verdict gives OK: wired nets 466526 (counted 466526). Plan flag: --record-cache lanes/evidence/KV-PV-STRAP/v4e_record_cache.
+- The figure is the stage-1 short scan already carried in each record; I ran no new scan, because the same scan on the same db gives the same number. I will run a fresh scan if you want one.
+## 2026-12-19 16:00 UTC [DSDV-PREFLOOR] t3 face-flop band and t4 west-channel arms: NOT BUILT -- both registered levers fail on the live plan
+Overlay route = tools/die_plan/type_overlay.py (kit_wave private-spec --overlay; format type-overlay-1): POSITIONS ONLY
+(hard_cores origin/orient/track_offset/pg_halo, contents origin/orient, internal_stations, relay sites, clock/reset taps);
+"Outline, buses/ports, partitions, die ports, lanes, latency ... always REJECTED".
+- T3 (registered: spread the leafdn_o3/leafup_i3 south-face port SEATS under u_xr): port seats are ports/buses -> not
+  expressible as an overlay; and the south-face seats of the leaf buses are the seam the neighbour tile abuts.  DROPPED as
+  registered (needs a die plan event + re-bind, a seam move).  A positions-only alternative exists (move u_xr: live plan
+  u_c.u_xr origin [440.64, 69.12] + track_offset [0.108, 0.156], R0) but it is a different lever and is NOT registered.
+- T4 (registered: move u_stream1/u_stream2 east to widen the channel at x 300-350): the live plan IS the placement the data came
+  from (S81-DSDV-OUTLINE arm_xout_m11: plan 33aebeb712b4, identical sites), but the 10-um re-read of its congestion-10.rpt
+  (total 46,401) puts the hotspot at x 300-340 (320-330: 5,435; 330-340: 6,064; 310-320: 2,861; 300-310: 1,309) over y 480-720
+  (peak y 560-640) -- that is the EAST EDGE of the g_bank[1] SRAM column (g_mac[1..5] u_mem at x 241.92, 94.824 um wide ->
+  x 242-337, y 492-706) and the 69-um channel to the g_bank[2] column (x 406.08-501).  u_stream1/u_stream2 sit at x 544.32,
+  200 um east: moving them east does not widen that channel.  The registered lever is mis-specified (my 12-19 attribution
+  'beside u_cap/u_stream1/u_stream2' came from nearest-macro labels; the macros there are the SRAMs).  NOT BUILT.
+Decision needed (COORD): register a corrected t4 lever (e.g. contents overlay moving the g_bank[1] u_mem column west by
+34.56 um into the 70-um gap to g_bank[0], widening the bank1/bank2 channel from 69 to ~104 um) and a t3 lever that is
+positions-only (u_xr move), each with a new prediction, or drop both.  No kit, overlay file or job was created.
