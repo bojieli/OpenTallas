@@ -944,3 +944,40 @@ EXTRACTED ot-run 4105240 rc0, E10 /srv/opentallas-scratch2/claude/CODEX-VISUAL-1
   - **Keep hubC_m11x**: the M11 arm is running.
   - **Release hubC_4320** for deletion. First pushed and sha-verified on AGIdock: epyc7__hubC_4320_bind (61 files, manifest 6e24058ffd29ed36) and epyc7__hubC_m11x_plan (6 files, 803c82f96b1e264b).
 - 12-19 KV-HUBC: hub_Wi rerun (runitem-kv3_hub_Wi-kvhubc-wq4-s13b) **GRT rc 0, 17:08 PST**, M9, 15 iterations. Same as the earlier wq4 GRT, 5_1_grt.log:1437 `Total 314781649 57619304 18.30% 5 / 10 / 215`. Now in **detailed route (5_2) since 17:08 PST**. The watcher copies 5_2_route*.log, run_route.log and FAIL_* when the stage ends.
+- 12-19 12:55 UTC KV-HUBC (resume after rate limit):
+  - **hub_C 15-iteration GRT-only retry of the M9 arm (epyc14): GRT PASSED, final 58 (gate 1000).** Now in detailed route (5_2_route.tmp.log). `KW_RESUME_AUTO {"start": "grt", "reused": ["synth", "floorplan", "place", "cts"]}`. Overflow by iteration, verbatim (5_1_grt.log; lines 320-386 are the earlier pass of the same log, 0 overflow):
+```
+320:[INFO GRT-0021] Max routing layer: M9
+354:[INFO GRT-9132] OT congestion iteration 0/15: 2D overflow 1747 (H 80 V 1667) max 300 on 227 edges.
+356:[INFO GRT-9130] OT congestion iteration 1/15: 2D overflow 753 (H 16 V 737) max 300 on 152 edges, delta -994.
+358:[INFO GRT-9130] OT congestion iteration 2/15: 2D overflow 123 (H 10 V 113) max 2 on 121 edges, delta -630.
+360:[INFO GRT-9130] OT congestion iteration 3/15: 2D overflow 60 (H 1 V 59) max 1 on 60 edges, delta -63.
+362:[INFO GRT-9130] OT congestion iteration 4/15: 2D overflow 2 (H 0 V 2) max 1 on 2 edges, delta -58.
+364:[INFO GRT-9130] OT congestion iteration 5/15: 2D overflow 0 (H 0 V 0) max 0 on 0 edges, delta -2.
+386:Total        1078141306       1373217            0.13%             0 /  0 /  0
+396:[INFO GRT-0021] Max routing layer: M9
+430:[INFO GRT-9132] OT congestion iteration 0/15: 2D overflow 778215 (H 775314 V 2901) max 195 on 113450 edges.
+432:[INFO GRT-9130] OT congestion iteration 1/15: 2D overflow 495453 (H 493260 V 2193) max 42 on 59413 edges, delta -282762.
+434:[INFO GRT-9130] OT congestion iteration 2/15: 2D overflow 301269 (H 300275 V 994) max 45 on 29913 edges, delta -194184.
+1437:[INFO GRT-9130] OT congestion iteration 3/15: 2D overflow 171228 (H 170735 V 493) max 43 on 17721 edges, delta -130041.
+1439:[INFO GRT-9130] OT congestion iteration 4/15: 2D overflow 131069 (H 130567 V 502) max 40 on 9393 edges, delta -40159.
+1441:[INFO GRT-9130] OT congestion iteration 5/15: 2D overflow 94744 (H 94282 V 462) max 42 on 5943 edges, delta -36325.
+1443:[INFO GRT-9130] OT congestion iteration 6/15: 2D overflow 70970 (H 70482 V 488) max 41 on 5584 edges, delta -23774.
+1445:[INFO GRT-9130] OT congestion iteration 7/15: 2D overflow 54257 (H 53832 V 425) max 40 on 5210 edges, delta -16713.
+1447:[INFO GRT-9130] OT congestion iteration 8/15: 2D overflow 4438 (H 4217 V 221) max 11 on 1008 edges, delta -49819.
+1449:[INFO GRT-9130] OT congestion iteration 9/15: 2D overflow 1976 (H 1822 V 154) max 10 on 1040 edges, delta -2462.
+1451:[INFO GRT-9130] OT congestion iteration 10/15: 2D overflow 1270 (H 1149 V 121) max 8 on 450 edges, delta -706.
+1453:[INFO GRT-9130] OT congestion iteration 11/15: 2D overflow 732 (H 635 V 97) max 8 on 262 edges, delta -538.
+1455:[INFO GRT-9130] OT congestion iteration 12/15: 2D overflow 470 (H 391 V 79) max 6 on 178 edges, delta -262.
+1457:[INFO GRT-9130] OT congestion iteration 13/15: 2D overflow 128 (H 62 V 66) max 5 on 75 edges, delta -342.
+1459:[INFO GRT-9130] OT congestion iteration 14/15: 2D overflow 79 (H 30 V 49) max 4 on 49 edges, delta -49.
+1461:[INFO GRT-9130] OT congestion iteration 15/15: 2D overflow 58 (H 30 V 28) max 3 on 40 edges, delta -21.
+1466:[INFO GRT-9131] OT layer overflow final: total 58 :: M2 ovf 8 edges 7 max 2 use 22.9%; M3 ovf 7 edges 7 max 1 use 7.5%; M4 ovf 6 edges 6 max 1 use 9.8%; M5 ovf 9 edges 8 max 2 use 2.1%; M6 ovf 1 edges 1 max 1 use 7.0%; M7 ovf 6 edges 6 max 1 use 1.1%; M8
+1470:[INFO GRT-0096] Final congestion report:
+1483:Total        1077059351       78968875            7.33%             6 /  5 / 58
+```
+    Iterations 0-10 reproduce the 10-iteration counted run exactly (1270 at iteration 10). GRT log + config on AGIdock epyc14__hubC_m9_grt15_grt (4 files, manifest dc86eb20f730dd30).
+  - **Consequence for M11:** M9 now passes GRT, so the M11 exception premise ("M9 fix tried and failed", cite >999) no longer holds for the 15-iteration M9. I will NOT run m11_exception.py, not even the dry run, unless you say so. The M11 measurement arm (runitem-kv3_hub_C-kvhubc-m11x) keeps running uncounted under DO_NOT_COUNT. It is still in 3_5_place_dp (diamond-search legalisation, 100% CPU, 30 GB), no GRT yet.
+  - **hub_Wi rerun (s13b): routed, DRT-0199 13 violations; FAILED at PIN_AUDIT**, after fill / 6_report / abstract, before export. `PIN_AUDIT FAIL 15955/15955 missing 0 wrong_layer 0 wrong_place 0 extra 3`, extra = `io_pad_die_id[0..2]`. Cause: `input wire [2:0] io_pad_die_id` is a bound-only die-IO pin (kv3_hub_Wi_part.sv:375, "not a plan bus"). It is not in the plan pin table, not in count_strap_evidence (plan_count_straps has no die_id), and not matched by pin_audit INTERIOR. Nothing on main handles it. **Decision for COORD:** (a) plan regen with a face-pin row (or count_strap) for io_pad_die_id on hub_Wi, or (b) a pin_audit rule for bound-only die-IO pins (a tool PR, I'd describe it). Unit inactive. Route/audit evidence on AGIdock epyc7__hubWi_s13b_route (401 files, manifest 77727b160ce42721). The kit is unprotected now.
+  - **e7 PROBE (uncounted): GRT 778 at 10 iterations (M9).** After route it died in 6_report: `FAIL_route make exit 2: 6_report.log: [ERROR ODB-0420] tmg_conn::detachTilePins: tilepin inside iterm.`
+  - **Deleted (not by me, rule-6 pass on epyc7, found 12-19):** kit dirs kv3_hub_C_1216033817 (e7 PROBE), **kv3_hub_C_1216182640 (the counted M9 arm's own dir, incl. its 10-iteration 5_1_grt.log:1473)** and kv3_hub_C_1218133634 (failed M11 spec, gen only). The only remaining copy of the counted M9 arm is the epyc14 retry kit. The intel3 copy is pre-GRT; its retire timer fires 06:10 PST.

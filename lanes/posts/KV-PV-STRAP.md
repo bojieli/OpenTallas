@@ -226,3 +226,49 @@ The 12:41 publish swapped six counted KV dbs to drain-scanned 96 nm re-trim reco
 - kv3_pv_v7e: 362766d5 (d70b3bc7) replaces a6029367. UNKNOWN; same reason. Pin approved as a RECORD-PICK-LEGACY row; count-audit dry run requested first.
 - No KV-TRIM-SPACING rows for these: the newly counted dbs have no new markers, and the rows for the old 51 nm shas stop binding once those dbs are no longer counted.
 - kv3_pv_v2e 96 nm: gate FAIL. 1 NEW M5 Metal Spacing marker at (1807.716, 1501.007)-(1807.764, 1501.055) that neither the original nor the counted db has. Not swapped (held). Next: a 144 nm re-trim (COORD GO), then the full gate again.
+
+## post13 (12-19) KV-PV-STRAP: v4e odb probe, v5n start rule
+
+### v4e probe (read-only, 3 dbs on epyc13; evidence lanes/evidence/KV-PV-STRAP/probe_v4e_1219.txt)
+| | orig ef6686a9 | counted d5cedea3 (51 nm) | t144 bfe98de6 |
+|---|---|---|---|
+| VSS M5 strap x 75.444-75.564 / 1673.844-1673.964, bottom y | 66.684 (+VIA56) | 66.770 | 66.863 |
+| signal M5 stub, both sites | net cland_i_pvw__u_TNQN_N_rN_b_d1[180] (site 1) / _d2[180] (site 2): M5 from the pin y 66.560 up to the VIA45 at y 66.792, pad top edge **66.815**, right edge x 75.396 / 1673.796. Same in all 3 dbs (the NETS digest is identical) | same | same |
+| M5 Metal Spacing VSS vs [180] marker | y 66.684-66.815 (site 2 has a second one at 66.769-66.815) | y 66.770-66.815 | y 66.815-66.863 |
+
+What it is: the object at y 66.815 is the top of a signal stub (net [180], M5, the landing pad of its VIA45), not a via of the strap and not an M6 row. The stub runs 48 nm to the left of the strap column.
+- This is the **same violation pair already in the original and in counted**. Every trim only moves the marker box. While the strap overlaps the stub it is a side-by-side spacing marker. Once the strap end clears the stub top (66.815) it becomes a corner/end spacing marker, still 48 nm in x.
+- The gate flags it as "new" because its bbox changed, not because any new geometry was made. Counting by net pair, the marker count does not grow: orig 3, counted 2, t144 2.
+- No trim margin can fix it. The two shapes sit 48 nm apart in x, so they need either a larger end gap or a moved stub.
+- No new trim. v4e stays counted/pinned on d5cedea3.
+- Options for COORD, none started:
+  - (a) Gate by net pair rather than by bbox for this marker class. The v4e t144 would then pass on 0 new pairs.
+  - (b) Move the stub with a small post-route ECO on two nets.
+  - (c) Leave it as is.
+
+### v5n halo rebuild: start rule met by the "3+ of 5 past floorplan" branch
+- The five units, from the hub STAGE1-TALLY:
+  - v3e: counted.
+  - v6: route (KV-PV-REBUILD running).
+  - v2ne: route.
+  - v1n: cts.
+  - v4ne: cts.
+- So 5 of 5 are past floorplan.
+- The scratch rule is not yet met. The epyc10 -> epyc14 tree/bind fork FAILED (listing rc 255, because the fork runs on epyc14, which cannot ssh out).
+- I am now pushing the identical epyc9 c5fork (69G) to epyc14 at KV-PV-STRAP/c5fork. It is in progress, with an md5 check of both sides after the copy.
+- The v5n launch (pilot-2 type-overlay recipe) follows once the copy verifies. It runs with DO_NOT_COUNT "never export", OT_AUTO_EXPORT=0 under a #306 rt, and the hold watcher, and there is no export before the count-audit batch dry run.
+
+## post14 (12-19) KV-PV-STRAP: v4e 144 nm passes the net-pair gate; swap path waiting on dry diffs
+- Gate evidence is in lanes/evidence/KV-PV-STRAP/gate144b_kv3_pv_v4e.txt; the script is gate144b.py. The rule text is in the file.
+- New markers vs counted: by box 2 (the two corner markers on net [180] at both sites), by net pair 0.
+- 52 of 52 counted M5 spacing markers cleared. Short 0, PG PASS, router DRC 90 = 90, NETDIFF SAME.
+- Gate-5: nets_wired 466526 = 466526, fixed_wired 0 = 0, open_on_suspect 0 = 0. The counted numbers come from record 9a277808 on epyc10.
+- VERDICT PASS.
+- Mutation check: I renamed net [180] in a copy of counted.rpt. The gate then found 1 new by net pair and FAILED, so the net-pair test is live.
+- Swap path in v2e order: asked count-audit (a163a5bd1ee64986a) for the whole-path dry run on a private copy.
+  - [a] EXPORT-HOLD line 18 (811e83e2) off. Line 17 (96 nm record 51517348, which failed the gate) stays held.
+  - [a2] kit DO_NOT_COUNT off.
+  - [b] enqueue.
+  - [c] SWAP-ALLOWED row for 811e83e2.
+  - [d] DIE-BOUND line 70 off.
+- I write nothing until COORD says "write now" on each step.

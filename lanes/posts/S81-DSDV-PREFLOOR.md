@@ -959,3 +959,125 @@ xrt_rfj_1104 itself is byte-identical to 88d1ce73 I cannot check (the view dir i
 - 2026-12-19 01:35 UTC: c1x_t3.dcap020 RUN 1 FAILED in detailed placement (rc 2, 3_5_place_dp: [WARNING DPL-0004] Placed in rows check failed (5434) -> [ERROR DPL-0033]); the hook had applied (log: OT_DCAP south-face density cap ... at 00:21 UTC).  Cause: detailed placement treats the create_blockage region as blocking.  Fix (hub tools/dcap_fix_dpl.sh, receipt appended): PRE_DETAIL_PLACE_TCL face_flops_release.tcl -> dcap_pre_dpl.tcl = face_flops_release.tcl + destroy exactly that blockage (region 650-800 x 0-100 um), refusing unless exactly one is removed.  The cap therefore acts in GLOBAL placement only, as intended.  Run 1 FAIL marker kept in <arm>/failed_run_1/.  RUN 2 launched 01:34 UTC from synthesis (OT_ALLOW_RESYNTH=1, the config changed): unit oth-ubuntu-1766212-1797644097.  A fleet post-place-review container (ppr-dpkit-..., 01:30-01:34 UTC) read run 1 first; I waited for it to end.
 
 - 2026-12-19 02:09 UTC: STACK-TOOLS-2 notice (#348 merged: default concentration bins 3 -> 12 for stack13 M10/M11 units, in a REFRESHED failfast_rules.py).  My running arms carry the kit-local failfast_rules.py 65037e0c (copied 12-17 from rt 6ce99f7f130d, before #348), so they are judged with: c1x_t6.m11eol explicit OT_GRT_RESID_BINS = 8; c1x_t3.m11exoff and c1x_t3.dcap020 the old default 3 bins (OT_GRT_RESID_MAX 5000 from run_kit env, not capped because OT_GRT_ABORT = 0).  Each result will be labelled with the rule that applied.
+
+
+## 2026-12-19 13:15 UTC [DSDV-PREFLOOR] RESULTS after the rate-limit stop (resumed, nothing restarted)
+
+1. t6 SWAP ARM c1x_t6.m11eol (M11 + 11-30 xrt1 view swapped into the CTS db; measurement, not countable) -- PREDICTION MET.
+   GRT: 5_1_grt.log:287 `Max routing layer: M11`; :376 GRT-0096 Total 18 (H 4 max / V 0); :384 OT_GRT_RESID accepted (8 bins,
+   rule: OT_GRT_RESID_BINS = 8 explicit, kit failfast_rules 65037e0c).  DRT (5_2_route.tmp.log, still running, iteration 44):
+   399,918 -> 72,100 -> 54,464 -> 2,909 -> 755 -> ... -> 481 at iteration 14 (:1395) -> 233 at iteration 43.
+   5_route_drc.rpt-40.rpt: 235 markers -- Lef58EolKeepOut 45, of which 25 on u_xr (old view at the same stage: 5,379);
+   Metal Spacing 135, Short 29, Lef58SpacingEndOfLine 23, Lef58CutSpacingTable 2, Min Step 1.
+   Registered: u_xr EOL <= 100 -> 25 MET; total <= 500 by iteration 14 -> 481 MET; falsifier (> 1,000) not hit.
+   => the t6 detailed-route stall was the xrt1 abstract's pin line-ends: the 11-30 view removes it.  Remaining 233 are a new,
+   small, mixed class (spacing/short), being worked down by DRT.
+2. c1x_t3 DENSITY-CAP ARM c1x_t3.dcap020 run 2 -- DPL PASSED (OT_DCAP removed 1 density-cap blockage before detailed
+   placement; Total Placement Failures 0); PREDICTION FALSIFIED.
+   Placement (southface.tcl on its 4_cts.odb, out: epyc7 .../c1x_t3.dcap020/southface_1219/out/): bin (700,0) util 0.448
+   (registered <= 0.25; baseline 0.459); (650,0) 0.126 -> 0.090, (650,50) 0.089 -> 0.053, (700,50) 0.232 -> 0.204.
+   GRT round 1 (cong_class.py): iteration 10 total 47,379 (H 25,356 / V 22,023), box x600-750/y0-100 = 36,288 (m11ex: 34,258
+   total, box 21,457 -> box +69%); iteration 15 total 28,645.  Registered: box -50% and total <= 25,000; falsified if box falls
+   < 20% or total >= 32,000 -> FALSIFIED (total 47,379, box rose).  Cancelled by the NOPROG watchdog (CANCEL row: "overflow 28645 ->
+   93023 ... grt rounds 1" = again the round-restart artifact after the GRT-0273 NDR drop).
+   READ: the cap moved only movable cells (the 650 column emptied) and could not touch bin (700,0): its 0.448 is the FIRM face
+   flops face_flops.tcl places at the leafdn_o3/leafup_i3 ports.  The pile-up is the face-flop band beside u_xr (x 449-656,
+   y 69-233), not GPL spreading.  Next candidate (not launched): the face band under/beside u_xr (u_xr row / face-band depth).
+3. c1x_t3 ABORT-OFF ARM c1x_t3.m11exoff -- NO final table: cancelled by the NOPROG watchdog at extra iteration 14 on the
+   overloaded epyc14 ("overflow 34258 -> 34258, no 2 % fall in 3.5 h").  Its iteration 10 = 34,258, identical to the abort-on
+   arm (deterministic); its iteration-15 prediction was never reached.
+
+
+## 2026-12-19 13:40 UTC [DSDV-PREFLOOR] two BLOCKERS rows (COORD hourly push)
+
+1. DEAD-AFTER-CTS-GRT-OVERFLOW-STOP naming S81-DSDV-OUTLINE = GAP-UNITS row 16, dsdv_slice_c1x_C__t4 (owner column S81-DSDV-OUTLINE
+   aae73ed763309f32d).  Its run: epyc9 .../S81-DSDV-OUTLINE/arm_xout_m11/gen/dsdv_slice_c1x_C__t4 -- M11, PLACE_DENSITY 0.2, xrt1 LEF
+   ALREADY the 11-30 view c1f0a4ab, macro_place 1c0b18aed446 (moved macros, not the vl3s placement), u_xr at (432.108, 993.636) MX.
+   Iteration 10 (cong_class.py): total 46,401 (H 31,576 / V 14,825); open area 53%, over-macro 30%, channel 17%; hottest macros
+   u_cap 6,281, u_stream1 3,889, u_xf_g_cp_0_u_e 2,759, u_stream2 2,620 -- NOT u_xr; hotspots outside macros at x 300-350,
+   y 500-650 (7,057 + 4,500 + 2,929 + 1,543) on the WEST side.  => none of my arms replaces it: the swap arm's lever (xrt1 view)
+   is already in this kit, and its congestion is not at u_xr.  Answer: NONE: needs a west-side channel/density change around
+   x 300-350 / y 500-650 between u_cap and u_stream1/u_stream2 (the kit's own NEXT_ITERATION class OVER-MACRO, fix widen-channel);
+   not launched.
+2. DEAD-AFTER-CTS-NO-ERROR-LINE = dsdv_slice_c1x_C__t3, epyc7 c1x_t3.dcap020 (my density-cap arm, run 2).  Death class: NOT a crash,
+   OOM, disk or sweep: cancelled by the NOPROG watchdog (`ot-run --cancel oth-ubuntu-1766212-1797644097 --reason design`; CANCEL row
+   "GRT-0273 (clock NDR dropped under congestion); overflow 28645 -> 93023, no 2 % fall in 2.0 h; grt rounds 1") -- the round-restart
+   artifact: GRT round 1 ended at iteration 15 = 28,645, dropped clock NDR and restarted its iteration count (round 2 iteration 5 =
+   93,023).  Last good stage ODB: 4_cts.odb (sha in the kit).  NOT resumed: the arm's registered measurement is complete and
+   FALSIFIED (iteration 10 total 47,379 vs <= 25,000; box +69%; bin (700,0) 0.448 vs <= 0.25), so another GRT on that placement
+   answers nothing new; the unit's next lever is the face-flop band beside u_xr (registered when proposed).
+
+
+## 2026-12-19 14:10 UTC [DSDV-PREFLOOR] t6 POWER: the xrt1 PG skip is PRE-EXISTING (old view too) -- and norm_finish is skipped as well; export path
+
+Checked on the t6 swap arm's own kit (epyc9 .../c1x_t6.m11eol/gen/dsdv_slice_c1x_C__t6; pdn.tcl generated at kit build from the
+plan's view xrt_rfj_1104 = the OLD xrt1 view):
+- pdn.tcl:16 `# PG-CORECONN-2 (default-on): macro u_bound.u_u_s_5S_u_lp_u_xr skipped, view has no landable PG geometry:
+  .../views/xrt_rfj_1104/ot_s81sl_xrt1/ot_s81sl_xrt1.lef: M5 PG pins buried under OBS on M6; no landing for core_pg`
+- pdn.tcl:17 `# PG-CORECONN-2 (default-on): macro u_bound.u_u_s_5S_u_lp_u_xf_u_f skipped ... views/xfin_signed_1104/ot_s81dv_norm_finish/
+  ot_s81dv_norm_finish.lef: VDD has no PG pin geometry on M4/M5/M6`
+So u_xr (xrt1) AND u_xf_u_f (norm_finish) were left off the power grid at FLOORPLAN, before my swap, in every t6 kit of this lane
+(the swap changed u_xr's master after PDN; it added no PG and removed none).  The t6 swap arm's DRT will end clean or nearly so,
+but its stage-1 pg_connectivity check will fail on two macros, as S81-OVFSTOP-10 measured on t1_m11.  The eolswap route has NO
+PG step after the swap.
+EXPORT PATH, choice: (a) REBUILD t6 with the fixed views: xrt1 = exact aaece3e8 (S81-OVFSTOP-10: PDN lands u_xr in core_pg_M5,
+0 CORECONN-2 skips) AND norm_finish = xfin_signed_1126sgn (adds VDD/VSS PG pins; PR #248 run on the real t6 type showed it),
+via dsdv_rebuild_kit default (--view-root / the promoted view root, --allow-view-design-change, --accept-lib-change '<reason>'),
+same macro_place.tcl 7add19e2, M11, then the full flow.  Numbers from this lane's t6 runs: synth..CTS ~3.5 h (m11b 14:41->17:45),
+GRT at M11 ~10-11 h, DRT ~11 h (the swap arm: it0 -> it44 in ~10 h) => ~25 h.  (b) a PG repair in the swapped database would
+need a NEW post-CTS pdngen step for two macros (macro grids + M5/M6 vias over u_xr, and a PG pin set norm_finish's current view
+does not have) and then GRT + DRT again (~21 h) -- untested tooling for ~4 h saved.  CHOICE: (a).  Not launched: it needs the
+exact xrt1 and the 1126sgn norm_finish views reachable by the rebuild (view root) -- say go and which view root.
+
+
+## 2026-12-19 14:40 UTC [DSDV-PREFLOOR] COORD 12-19 orders: t6 keep + exception dry run; old-view recipe; watchdog defect; next arms
+
+(1) t6 swap arm c1x_t6.m11eol: PROTECTED from the NOPROG watchdog by a NOPROG-KEEP.tsv row (hub lanes/NOPROG-KEEP.tsv, substring
+`c1x_t6.m11eol`, added 14:00 UTC; keep_match() never cancels a match).  NOT protected from its own in-run DRT stall rule
+(OT_DRT_NO_PROGRESS / failfast DRT_STALL: stops when none of the last 6 iterations beats the best by 1%); it is still improving
+(260 -> 233 over the last 8 iterations).  DRY RUN of m11_exception.py add (rt/current; nothing written), full text
+intel2:/tmp/t6_m11_dryrun.txt:
+  DRY-RUN c1x_t6.m11eol  M11  GRT freshness OK; GRT-0021 M11 5_1_grt.log:287; GRT-0096 5_1_grt.log:361 Total H/V/total 4/0/18;
+  macro_place 7add19e2...; M9 kit epyc8 .../c1x_t6.m9d05 (arm A, M9, PLACE_DENSITY 0.5 = the arm's 0.5, same macro_place) failed:
+  CANCEL-DESIGN-FAIL.tsv:421 oth-ubuntu-3697220-1797485904 5_1_grt overflow 28317, unit bound to the M9 kit by
+  ot-status/otrun-tolerant-swine-3397508.json; owner S81-DSDV-PREFLOOR; arm (not counted); S81.
+  (The M9 cite is arm A's watchdog cancel; arm A's own iteration-20 report read 6,764 -- both > 999.)  The row is NOT written: t6
+  is not exportable from this database (u_xr and u_xf_u_f off the power grid, see 14:10 UTC) -- the row goes with the regen.
+(2) RECIPE for the 43 old-view kits (eolswap proved the EOL lever; it does not fix PG): xrt1 88d1ce73 (= the sealed plan's
+xrt_rfj_1104) has unlandable M5 PG pins (PG-CORECONN-2 skip) AND blocks DRT pin access (Lef58EolKeepOut at its edge pins); the
+sealed plan's norm_finish xfin_signed_1104 has no PG pins either.  (a) A kit that only needs a DRT measurement and is already at
+CTS: tools/eolswap (checked in-database swapMaster to the 11-30/exact view).  (b) Every kit that must EXPORT: regenerate from the
+LIVE plan (S81-OVFSTOP-10's route: kit_wave.py private-spec s81 <type> --plan <live 33aebeb712b4> ... ; it binds norm_finish
+xfin_signed_1126sgn with VDD/VSS, and xrt1 exact aaece3e8 via EXTERNAL-VIEWS), then the stack13 rebuild, and GATE before launch:
+`grep -c PG-CORECONN-2 pdn.tcl` = 0 and macros/ot_s81sl_xrt1.lef sha256 aaece3e8....  Owners told: S81-OVFSTOP-10, S81-LEAF-REVIVE,
+S81-SVC-OWNER (this lane's 12 kits: mine; the 25 vl3s sources: orphan lane, rebuild sources only).
+(3) WATCHDOG DEFECT sent to STACK-TOOLS-2: two valid arms cancelled 'design' at a GRT round restart / a slow host.  Workaround
+until a fix: a NOPROG-KEEP.tsv row (first tab column = substring of the container name or kit dir) -- the knob the watchdog
+honours; this lane uses it from now on for every measurement arm in GRT.
+(4) next arms (t3 face-flop band, t4 west channel): proposals with predictions follow in a separate section BEFORE any launch;
+the falsified dcap arm is not resumed.
+
+
+## 2026-12-19 15:00 UTC [DSDV-PREFLOOR] PRE-REGISTERED (not launched): t3 face-flop band arm, t4 west-channel arm
+
+Both are measurement arms, built on the LIVE-plan regen route (sealed-plan kits fail PG: xrt1 + norm_finish skipped), M11,
+abort off, NOPROG-KEEP row, DO_NOT_COUNT + OT_AUTO_EXPORT=0.  The change is made as a PLAN/REGEN row (overlay on the lane's
+plan copy -> regenerate), never a hand edit of a generated kit.
+T3 FACE-FLOP BAND (dsdv_slice_c1x_C__t3).  Data: bin (700,0) util 0.448-0.459 is the FIRM face flops face_flops.tcl seats at the
+leafdn_o3 (530 pins in x 600-750) / leafup_i3 (154) ports; u_xr (x 449-656, y 69-233 in the sealed placement) leaves a 69-um
+strip below it, so flops for ports under u_xr land in the free corner right of it.  Lever (one, local): move the south-face port
+seats of leafdn_o3/leafup_i3 that lie under u_xr (x 449-656) east/west along the same face so the face-flop band is spread over
+x 300-900 instead of piling at x 650-750 (plan row: port seat spans for those two buses; outline, macros and neighbours'
+abutting seats unchanged -- if the neighbour seam must move, the arm is dropped).  BASELINE: c1x_t3.m11ex (same M11 + exact xrt1)
+at GRT iteration 10: total 34,258; box x600-750/y0-100 21,457; bin (700,0) util 0.448.  PREDICTION: bin (700,0) util <= 0.25;
+box overflow at iteration 10 down >= 50% (<= 10,700); total <= 26,000.  FALSIFIED if the box falls < 20% (> 17,150) or the
+total >= 32,000.
+T4 WEST CHANNEL (dsdv_slice_c1x_C__t4).  Data (S81-DSDV-OUTLINE's arm_xout_m11, M11, 11-30 xrt1, macro_place 1c0b18ae): iteration
+10 total 46,401; hotspots x 300-350, y 500-650 (7,057 + 4,500 + 2,929 + 1,543 = 16,029) beside u_cap (6,281), u_stream1 (3,889),
+u_stream2 (2,620); NEXT_ITERATION class OVER-MACRO, fix widen-channel.  Lever (one): widen the channel between u_cap and
+u_stream1/u_stream2 at x ~300-350 by moving u_stream1/u_stream2 east by one channel step (plan row: their sites), outline and
+pins unchanged.  PREDICTION: the x 300-350/y 500-650 hotspot at iteration 10 down >= 50% (<= 8,000) and total <= 36,000.
+FALSIFIED if that hotspot falls < 20% (> 12,800) or the total >= 44,000.
+Needed before launch: the live-plan regen route for these two types (S81-OVFSTOP-10's kit_wave private-spec recipe) plus a
+plan-row overlay for port seats (t3) and macro sites (t4) -- I will post the exact overlay rows before building; t4's owner
+of record is S81-DSDV-OUTLINE (not live): I take it as COORD assigned.
