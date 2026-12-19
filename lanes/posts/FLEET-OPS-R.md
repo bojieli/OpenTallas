@@ -5844,3 +5844,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   AUTO-CLOSE: lepw_t3 2.3
   auto-resign: tools 1.4
   Silence from a lane with no live agent means unclaimed. Push irreproducible small evidence (< 1 GB) to AGIdock first (-i ~/.ssh/agidock_ot -o IdentitiesOnly=yes, from intel2).
+- 2026-12-18 16:01 PST FLEET HOSTS TABLE 2026-12-18 16:01 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 517 / 1007 | 2553 | 27.58 / 96 | ? / ? | -
+  epyc8 | 717 / 1007 | 423 | 28.76 / 96 | ? / ? | -
+  epyc9 | 450 / 1007 | 984 | 96.55 / 96 | ? / ? | -
+  epyc10 | 620 / 1007 | 155 | 45.05 / 96 | ? / ? | -
+  epyc13 | 742 / 1007 | 466 | 48.77 / 96 | ? / ? | -
+  epyc14 | 471 / 1007 | 2369 | 69.48 / 96 | ? / ? | -
+  intel3 | 612 / 1007 | 144 | 44.54 / 112 | ? / ? | -
+  intel2 | 715 / 1007 | 698 | 40.70 / 112 | ? / ? | -
