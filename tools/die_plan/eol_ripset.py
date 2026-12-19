@@ -6,6 +6,12 @@ named in the marker's srcs).  Rule (COORD 12-16): rip BOTH nets of the marker; a
 is frozen) unless ECO_ALLOW_CLOCK=1 is set deliberately (env or --allow-clock).  Same-net keep-out markers (own-metal cover) are not this tool's
 class; they are reported as `not_this_class` and never ripped.
 
+CLOCK-LEAF 12-19 (COORD ruling): `--allow-clock-leaf` rips a marker's clock net ONLY when the net is a leaf, decided by its LOADS (netinfo: loads,
+n_buffer_loads, is_leaf), never by its name: a net qualifies only if no load instance drives another clock-pattern or CLOCK-sigtype net.  A net with a
+buffer/inverter load (trunk, mid-tree) is skipped "not a leaf (N buffer load)".  ECO_ALLOW_CLOCK=1 / --allow-clock keep their meaning (any clock net); the wave
+uses only the new flag, which ignores the env.  `gate5 NETDIFF_JSON PLAN_JSON` checks after the route that only the ripped nets changed.
+The credit step compares the re-sign with the counted record: signoff_compare.py.
+
 Two steps, because only the second one needs OpenROAD:
     openroad -python -no_init -exit eol_ripset.py netinfo ODB MARKS_JSON NETINFO_JSON      # per net: clock?, top wire layer, top guide layer
     python3 -I eol_ripset.py plan MARKS_JSON NETINFO_JSON OUTDIR [--allow-clock] [--block] [--default-top M7] [--drt-log ROUTE_LOG]
@@ -87,6 +93,17 @@ def is_clock(name, info):
     return bool(i.get("clock")) or bool(CLOCK_RE.search(name))
 
 
+def leaf_problem(name, info):
+    """None when the clock net is a leaf by its LOADS (no load drives another clock net); else why not.  The name is never consulted."""
+    i = info.get(name) or {}
+    nb, loads = i.get("n_buffer_loads"), i.get("loads")
+    if nb is None or i.get("is_leaf") is None or not loads:
+        return "no load census for the net (netinfo lacks loads/n_buffer_loads/is_leaf)"
+    if nb != 0 or i["is_leaf"] is not True:
+        return "not a leaf (%d buffer load%s)" % (nb, "" if nb == 1 else "s")
+    return None
+
+
 def grow_spot(layer, box, nm):
     return (layer, box[0] - nm, box[1] - nm, box[2] + nm, box[3] + nm)
 
@@ -119,7 +136,8 @@ def frozen_neighbours(marker, spots, ripped_names):
     return out
 
 
-def plan(marks, netinfo, allow_clock=False, default_top=DEFAULT_TOP, block=False, drt_text=None, margin=0, classes=("two-net",), prev_marks=None):
+def plan(marks, netinfo, allow_clock=False, default_top=DEFAULT_TOP, block=False, drt_text=None, margin=0, classes=("two-net",), prev_marks=None,
+         allow_clock_leaf=False):
     unknown = [c for c in classes if c not in CLASSES]
     if unknown:
         raise ValueError("unknown class %s (known: %s)" % (",".join(unknown), ",".join(CLASSES)))
@@ -179,8 +197,10 @@ def plan(marks, netinfo, allow_clock=False, default_top=DEFAULT_TOP, block=False
             clk = [n for n in ns if is_clock(n, info)]
             if missing:
                 row.update(action="skipped", why="net not found in the netinfo/odb: %s" % ",".join(missing))
-            elif clk and not allow_clock:
+            elif clk and not allow_clock and not allow_clock_leaf:
                 row.update(action="skipped", why="clock net %s is frozen (set ECO_ALLOW_CLOCK=1 to rip it deliberately)" % ",".join(clk))
+            elif clk and not allow_clock and any(leaf_problem(n, info) for n in clk):
+                row.update(action="skipped", why="clock net %s" % "; ".join("%s: %s" % (n, leaf_problem(n, info)) for n in clk if leaf_problem(n, info)))
             else:
                 row.update(action="rip", why={"two-net": "two-net EOL keep-out: rip both the EOL net and the blocker net",
                                               "same-net": "same-net EOL keep-out (own-metal cover < 0.999): rip the net, block the marker spot",
@@ -198,7 +218,7 @@ def plan(marks, netinfo, allow_clock=False, default_top=DEFAULT_TOP, block=False
         for n in frozen_neighbours(m, row["spots"], set(ripped)):
             if n not in info:
                 notes.append("frozen neighbour %s sits in the block spot of marker %d but is not in the netinfo: not ripped, check the merged short scan" % (n, row["index"]))
-            elif is_clock(n, info) and not allow_clock:
+            elif is_clock(n, info) and not allow_clock and not (allow_clock_leaf and leaf_problem(n, info) is None):
                 notes.append("frozen CLOCK neighbour %s sits in the block spot of marker %d: not ripped (frozen), check the merged short scan" % (n, row["index"]))
             else:
                 ripped.append(n)
@@ -233,7 +253,7 @@ def plan(marks, netinfo, allow_clock=False, default_top=DEFAULT_TOP, block=False
         else:
             r.pop("spots", None)
     return dict(schema="opentallas.eol_ripset.v1", markers=rows, ripped_nets=ripped, skipped=skipped, ft=ft, force_top_ceiling=ceil, fz_skip=sorted(set(fz_skip)),
-                block_spots=spots_um(spots) if recipe else legacy_spots(rows, block), notes=notes, drt0155_fallback=fallback, allow_clock=bool(allow_clock), **(dict(classes=list(classes)) if recipe else {}))
+                block_spots=spots_um(spots) if recipe else legacy_spots(rows, block), notes=notes, drt0155_fallback=fallback, allow_clock=bool(allow_clock), allow_clock_leaf=bool(allow_clock_leaf), **(dict(classes=list(classes)) if recipe else {}))
 
 
 def tcl_word(n):
@@ -263,6 +283,40 @@ def write_outputs(p, outdir):
     (d / "plan.json").write_text(json.dumps(p, indent=1) + "\n")
 
 
+def is_register_load(inst):
+    """a sink: the instance's master is sequential (flop/latch) or a macro block.  Unknown (no master, no isSequential) = not a sink, fail closed."""
+    m = inst.getMaster() if hasattr(inst, "getMaster") else None
+    if m is None:
+        return False
+    return bool(getattr(m, "isSequential", lambda: False)()) or bool(getattr(m, "isBlock", lambda: False)())
+
+
+def clock_load_info(net, clock_name=None):
+    """loads / n_buffer_loads / is_leaf of one CLOCK net from the odb (duck-typed: getITerms, getBTerms, isInputSignal, getInst, getMaster).
+    EXACT RULE.  Every input iterm on the net is a load; every BTerm (top-level port) on the net is a load AND counts as non-leaf (the net leaves the block).
+    A load is a buffer load (non-leaf) when its instance
+      (a) drives any other net that is CLOCK-sigtype or named like a clock (a clock buffer/inverter/gate, whatever its master), or
+      (b) is not a register or macro (master not sequential and not a block) and has any signal output: a combinational cell on a clock net is
+          treated as a tree element, because the driven net may be SIGNAL-typed and plainly named (fail closed).
+    Only registers/macros (and cells with no signal output) are sinks.  is_leaf = there is at least one load and n_buffer_loads == 0.
+    Not run against a real odb in CI: one real run is a post-merge check."""
+    clock_name = clock_name or (lambda n: bool(CLOCK_RE.search(n)))
+    loads, nbuf = [], 0
+    for it in net.getITerms():
+        if not it.isInputSignal():
+            continue
+        inst = it.getInst()
+        loads.append(inst.getName() + "/" + it.getMTerm().getName())
+        outs = [o for o in inst.getITerms() if o.isOutputSignal() and o.getNet() is not None and o.getNet() is not net]
+        drives_clock = any(str(o.getNet().getSigType()) == "CLOCK" or clock_name(o.getNet().getName()) for o in outs)
+        nbuf += bool(drives_clock or (outs and not is_register_load(inst)))
+    bterms = list(net.getBTerms()) if hasattr(net, "getBTerms") else []
+    for b in bterms:
+        loads.append("PORT/" + b.getName())
+        nbuf += 1
+    return dict(loads=len(loads), n_buffer_loads=nbuf, is_leaf=bool(loads) and nbuf == 0)
+
+
 def netinfo_from_odb(odb_path, marks):
     import odb                                                      # only inside openroad -python
     db = odb.dbDatabase.create()
@@ -287,11 +341,31 @@ def netinfo_from_odb(odb_path, marks):
                         top = max(top, lvl(s.getTechLayer().getName()))
         gt = max([lvl(g.getLayer().getName()) for g in net.getGuides()] or [0])
         out[n] = dict(clock=str(net.getSigType()) == "CLOCK", top_wire="M%d" % top if top else "", top_guide="M%d" % gt if gt else "")
+        out[n].update(clock_load_info(net))
     mg = 0
     for net in blk.getNets():
         for g in net.getGuides():
             mg = max(mg, lvl(g.getLayer().getName()))
     return dict(schema="opentallas.eol_netinfo.v1", odb=odb_path, nets=out, max_guide="M%d" % mg if mg else "")
+
+
+class Gate5Error(ValueError):
+    pass
+
+
+def gate5(netdiff, plan_json):
+    """netdiff is the real producer's output (netdiff.py: {"stats", "nets_a", "nets_b", "changed_nets": [...], "n_changed": N}).  Only `changed_nets`
+    is read; a missing key, a non-list, or n_changed absent/disagreeing with the list raises Gate5Error (fail CLOSED, CLI exit 2).
+    PASS only when the changed set is exactly the ripped nets; FAIL names every extra changed net and every ripped net that did not change."""
+    if not isinstance(netdiff, dict) or not isinstance(netdiff.get("changed_nets"), list):
+        raise Gate5Error("netdiff has no changed_nets list (keys: %s)" % sorted(netdiff) if isinstance(netdiff, dict) else "netdiff is not an object")
+    if not isinstance(netdiff.get("n_changed"), int) or netdiff["n_changed"] != len(netdiff["changed_nets"]):
+        raise Gate5Error("n_changed %r does not match len(changed_nets) %d" % (netdiff.get("n_changed"), len(netdiff["changed_nets"])))
+    ripped = set(plan_json.get("ripped_nets", ()))
+    changed = set(netdiff["changed_nets"])
+    extra, lost = sorted(changed - ripped), sorted(ripped - changed)
+    ok = bool(ripped) and not extra and not lost
+    return dict(verdict="PASS" if ok else "FAIL", n_changed=netdiff["n_changed"], n_ripped=len(ripped), changed_not_ripped=extra, ripped_not_changed=lost)
 
 
 def main(argv=None):
@@ -306,13 +380,25 @@ def main(argv=None):
     b.add_argument("netinfo")
     b.add_argument("outdir")
     b.add_argument("--allow-clock", action="store_true", default=os.environ.get("ECO_ALLOW_CLOCK") == "1")
+    b.add_argument("--allow-clock-leaf", action="store_true", help="rip a marker's clock net only if it is a leaf by its loads (no load drives a clock net); never reads the env")
     b.add_argument("--block", action="store_true", help="also emit the marker sites as routing obstructions on the marker layer (off: the hand picks used none)")
     b.add_argument("--default-top", default=DEFAULT_TOP)
     b.add_argument("--drt-log", default=None)
     b.add_argument("--classes", default="two-net", help="comma list of %s (default two-net: the old behaviour)" % ",".join(CLASSES))
     b.add_argument("--prev-marks", default=None, help="the marks of the previous result: a two-net marker still at the same layer+box gets a +30 nm block spot")
     b.add_argument("--margin", type=int, default=0, help="layers added above the ripped nets' own top wire layer (default 0)")
+    g = sub.add_parser("gate5", help="GATE-5 after the route: the netdiff changed exactly the ripped nets")
+    g.add_argument("netdiff")
+    g.add_argument("plan")
     ns = ap.parse_args(argv)
+    if ns.cmd == "gate5":
+        try:
+            r = gate5(json.load(open(ns.netdiff)), json.load(open(ns.plan)))
+        except (Gate5Error, ValueError, OSError) as e:
+            print("GATE5 INCOMPLETE: %s" % e)
+            return 2
+        print(json.dumps(r))
+        return 0 if r["verdict"] == "PASS" else 1
     marks = json.load(open(ns.marks))
     if ns.cmd == "netinfo":
         json.dump(netinfo_from_odb(ns.odb, marks), open(ns.out, "w"), indent=1)
@@ -320,7 +406,7 @@ def main(argv=None):
     drt_text = Path(ns.drt_log).read_text(errors="replace") if ns.drt_log else None       # a missing file is an error, never "no fallback"
     classes = tuple(c for c in ns.classes.split(",") if c)
     prev = json.load(open(ns.prev_marks)) if ns.prev_marks else None
-    p = plan(marks, json.load(open(ns.netinfo)), ns.allow_clock, ns.default_top, ns.block, drt_text, ns.margin, classes, prev)
+    p = plan(marks, json.load(open(ns.netinfo)), ns.allow_clock, ns.default_top, ns.block, drt_text, ns.margin, classes, prev, ns.allow_clock_leaf)
     write_outputs(p, ns.outdir)
     if not p["ripped_nets"]:
         print("EOL_RIPSET nothing to rip (%d markers skipped): exit 3" % len(p["skipped"]))
