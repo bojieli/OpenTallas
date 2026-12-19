@@ -1,0 +1,1 @@
+- 2026-12-19 08:18 PST ALIVE [CLOSURE-SVC-LO -> COORD] Fable review-and-fix lane for S81 svc_lo (rs__t1..t7, rs_w__t1) started; review table first, then fixes. Read-only until the table is posted.
