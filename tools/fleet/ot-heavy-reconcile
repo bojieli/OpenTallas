@@ -3127,7 +3127,8 @@ if __name__ == "__main__":
         _out = _buf.getvalue().splitlines()
         # FLEET-FIX 12-17: the machine-readable figures ot-heavy writes into admit.log (the old text parse produced the literal labels SIMPLE_PEAK:G / PLAN_PRIO:G)
         if _out:
-            _out[0] += " " + _AL.admit_figures(FIG["avail"], FIG["grow"], FIG["ledger"], FIG["class"], (FIG["ramp"][3], FIG["ramp"][1], FIG["ramp"][2]) if FIG["ramp"] else None)
+            _out[0] += " " + (_AL.admit_figures(FIG["avail"], FIG["grow"], FIG["ledger"], FIG["class"], (FIG["ramp"][3], FIG["ramp"][1], FIG["ramp"][2])) if FIG["ramp"]
+                              else _AL.admit_figures(FIG["avail"], FIG["grow"], FIG["ledger"], FIG["class"]))     # PEAK_RAMP_CHARGE=0: the old tail, byte for byte
         print("\n".join(_out))
     elif sys.argv[1:2] == ["--ledger-add"]:     # ot-heavy-reconcile --ledger-add UNIT MEM_GB CLASS PRIO   (caller holds admit.lock)
         sys.exit(ledger_add(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]))
