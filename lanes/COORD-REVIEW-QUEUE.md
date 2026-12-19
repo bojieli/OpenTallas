@@ -83477,3 +83477,4 @@ NEEDS FROM COORD: go for epyc13 (canary), the intel3 placement location/copy, an
   - Live base re-checked before the write: both 4_cts.odb d49e61db1755221b (my hash and COUNT-AUDIT's).
   - Caveat (COUNT-AUDIT): the M9 copy's 4_cts.odb is a hard link of the M11 kit's (same inode), so the equal hash holds by construction. The pair compares two GRT runs on one placed base: M11 520 (5_1_grt.log:1452) vs M9 16,485 (copy 5_1_grt.log:1442), same iterations 10, GRT-0021 M11 :369 / M9 :365.
   - Ledger commit: 28df507b4ec (local; it rides this post's push). No M11 non-probe launch for v2ne before the 10-minute ledger push reaches epyc14's ~/.local/state/ot-m11/EXCEPTIONS.snapshot.tsv; v2ne needs no new launch anyway (it is counted).
+- 2026-12-19 11:50 PST FLEET epyc8 disk 11:50 PST: 96% used, 297 GB free
