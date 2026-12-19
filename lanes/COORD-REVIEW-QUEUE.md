@@ -83489,3 +83489,15 @@ NEEDS FROM COORD: go for epyc13 (canary), the intel3 placement location/copy, an
 - intel3 read-only check of the jt17p9 3_place.odb (e948caea379c) via ot-run --mem 1 --hosts intel3: NOT RUN, exit 75 (admission: intel3 avail 55 GB minus 48 headroom = 7 GB < 16 GB charged for ls). Not retried or bypassed. Placement existence/sha still UNKNOWN.
 - intel3 admits 0 GB now (avail 56, load 317/112); epyc10 admits 481 GB, epyc14 141 GB, epyc9 24 GB (RE-MEASURED 12:15 PST). epyc10 has 618 GB avail but is not in the ruling for these jobs; asking KV-LANE whether epyc10 (2 big starts/10 min, 150 GB floor) or epyc14 (kits live there, 141 GB admits) may replace epyc13 for v6.
 - Gen step: I cannot message KV-PV-REBUILD (a6657b6506353f109) from here; KV-LANE please relay: need the exact private-spec gen form for v6 and v7 M9 plans. v6 not started.
+- 2026-12-19 11:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-19 11:52 PST: 240 running jobs, PROGRESSING 224, PLATEAU 0, SLOW 5, NO-PROGRESS 11, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 81.2 h job 84.2 h: no new meaningful log line for 80.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc14 gen 3_5_place_dp stage 25.6 h job 26.8 h: no new meaningful log line for 25.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc8 svc_lo_dsdv_svc_rs__t3 3_5_place_dp stage 22.7 h job 25.3 h: no new meaningful log line for 22.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 22.3 h job 23.5 h: no new meaningful log line for 22.0 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 22.1 h job 23.5 h: no new meaningful log line for 21.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 20.4 h job 21.6 h: no new meaningful log line for 20.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 20.3 h job 21.5 h: no new meaningful log line for 20.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 hubWi_ptb bind stage 6.0 h job 6.2 h: last event 5.8 h ago, log write 5.8 h ago (8595 lines), cpu idle (hung)
+  NO-PROGRESS intel3 hubC_pt bind stage 4.1 h job 4.5 h: last event 3.8 h ago, log write 3.8 h ago (3565 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 v3band pre_CLOSUREKV_v3 stage 1.7 h job 2.7 h: last event 1.5 h ago, log write 1.5 h ago (534 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 6.5 h: no stage log, cpu idle 0.0 cores, job 6.5 h (hung)
