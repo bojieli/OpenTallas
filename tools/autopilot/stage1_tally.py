@@ -309,7 +309,7 @@ def counter_signed_dbs(cache):
 
 
 def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), frozenset()), bound=None, aliases=None, legacy_pick=frozenset(),
-          keep=None, allowed=frozenset(), waiting=None, via_pin=None, left=None):
+          keep=None, allowed=frozenset(), waiting=None, via_pin=None, left=None, fits=None):
     """-> list of one dict per current-plan unit"""
     type_status, class_owners = type_status or {}, class_owners or {}
     aliases = aliases or {}
@@ -365,7 +365,9 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
                 if not prev:                                 # the counted record left the candidates (evidence lost, a hold, an index flap): announced, the unit swaps
                     if left is not None:
                         left.append((short, key, counted[0] or counted[1], best.get("record") or "", counted[1]))
-                elif want and (best.get("odb_sha256") or "") == want and want != counted[1]:
+                elif want and (best.get("odb_sha256") or "") == want and want != counted[1] and (fits is None or (short, key, want[:12]) in fits):
+                    # R86 P28 (COUNT-AUDIT): the pin is the authorisation only for a database that DIE-FIT.tsv says FITS this die's plan for this unit; no row, or a verdict other
+                    # than FITS, and the unit does not swap: it falls into the branch below (waiting, the counted record kept), so the candidate is reported in CANDIDATES-WAITING
                     # COORD R83 ruling (F1): a DIE-BOUND row is itself an explicit, guarded COORD ledger row = the authorisation to move the unit to that database
                     if via_pin is not None:
                         via_pin.append((short, key, counted[0] or counted[1], best.get("record") or "", want))
@@ -1064,6 +1066,16 @@ def pin_scan_wanted(items):
                    if c.get("reason") in PIN_SCAN_REASONS and c.get("plan", "current") == "current"})
 
 
+def die_fit_fits(path):
+    """lanes/DIE-FIT.tsv (die, unit, stage1, signed, db 12 hex, verdict, ...) -> {(die, unit, db12)} of the rows whose verdict is FITS.  A missing file is an EMPTY set (no swap
+    via a DIE-BOUND pin without a FITS row: fail closed), not 'no requirement'."""
+    out = set()
+    for f in tally_marks._lines(path):
+        if len(f) >= 6 and f[5].strip() == "FITS":
+            out.add((f[0].strip(), f[1].strip(), f[4].strip()))
+    return out
+
+
 def _write_locked(items, cache_path, coord, stamp=None):
     stamp = stamp or time.strftime("%Y-%m-%d %H:%M")
     lanes = hub_coord.lanes(coord)
@@ -1080,9 +1092,10 @@ def _write_locked(items, cache_path, coord, stamp=None):
     before, baseline_warn = baseline(lanes)
     allowed, bad_swaps = swap_allowed.read(lanes)
     waiting, via_pin, left = [], [], []
+    fits = die_fit_fits(lanes / "DIE-FIT.tsv")
     rows = tally(items, cache, table(lanes / "TYPE-STATUS.tsv"), table(lanes / "CLASS-OWNERS.tsv"), held, bound, aliases, legacy_pick=legacy_picks(lanes / "RECORD-PICK-LEGACY.tsv"),
                  keep={k: (v.get("record") or "", v.get("odb_sha256") or "") for k, v in before.items() if v.get("stage1") == "yes" and (v.get("record") or v.get("odb_sha256"))},
-                 allowed=allowed, waiting=waiting, via_pin=via_pin, left=left)
+                 allowed=allowed, waiting=waiting, via_pin=via_pin, left=left, fits=fits)
     try:
         ap = Path(coord) / "autopilot"
         cfg = json.loads((ap / "kit_wave.json").read_text())
