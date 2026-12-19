@@ -87027,3 +87027,4 @@ intel3: ok
 - 2026-12-18 19:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 2 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-18 19:02:00 post-checkout flag=0 prev=96629974ae5a new=96629974ae5a user=ubuntu cwd=/home/ubuntu/coord cmd:[1639669 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
   2026-12-18 19:32:02 post-checkout flag=0 prev=6439d7f717ec new=6439d7f717ec user=ubuntu cwd=/home/ubuntu/coord cmd:[664824 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - OPS-LANE 19:55 PST trend: intel3 scratch2 437271 MB.
+- OPS-LANE 19:56 PST epyc13 canary 256 MB dsync: 2.989624817 s
