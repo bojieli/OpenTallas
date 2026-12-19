@@ -1,0 +1,45 @@
+{
+ "schema": "plan_ops.v1",
+ "note": "PLAN EVENT (S81-OVFSTOP-10, COORD R85 P3): t9 next lever on the plan-of-record placement (M11 final 4,375): (a) xg_ring_router centre 496.96 -> 540.16 (pin-face relief at u_cap east edge), (b) g_bank[0] g_mac[3..4] pitch 43.2 -> 51.84 (H channels through the SRAM column x 241.92-336.74, 22% of the overflow at x 330-340 / y 780-850); g_mac[2] fixed, top 879.156 -> 896.436 (< g_mac[5] 993.612)",
+ "ops": [
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c1x_C__t9/place_regions/0/centre_um",
+   "old": [
+    496.96,
+    361.68
+   ],
+   "value": [
+    540.16,
+    361.68
+   ],
+   "note": "xg_ring_router soft region +43.2 east, off the u_cap east pin face (51% of the M11 overflow is the 10-um column x 400-410, y 390-450, H, nets u_bout_x_o*)"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c1x_C__t9/contents/4/origin_um",
+   "old": [
+    241.92,
+    794.892
+   ],
+   "value": [
+    241.92,
+    803.532
+   ],
+   "note": "u_bound.u_u_s_6N_u_lp_u_xg.u_s.g_bank[0].g_mac[3].u_mem"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c1x_C__t9/contents/5/origin_um",
+   "old": [
+    241.92,
+    838.092
+   ],
+   "value": [
+    241.92,
+    855.372
+   ],
+   "note": "u_bound.u_u_s_6N_u_lp_u_xg.u_s.g_bank[0].g_mac[4].u_mem"
+  }
+ ]
+}

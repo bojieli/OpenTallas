@@ -79883,3 +79883,20 @@ Controls: every kit post starts with its plan sha and macro_place sha, and GAP-U
 ### [STRUCK 12-19 (COORD R85 P3): the 968 was on the HAND-EDITED placement 2d49ef60, which cannot route (xrt1 off the M6 grid); the plan-of-record t9 M11 final is 4,375] 12-18 RESULT t9 ABSTRACT-EXACT arm (M11 + five exact views, epyc9): final GRT total 968, M4 567 (EXTRACTED)
 - 2026-12-19 07:12 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797693167 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-19 15:12 UTC: LAUNCH-ORDER (COORD via FLEET-FIX, relayed by the lane): no new launch on epyc7 or epyc14 until under 96 load.  t6 M9 arm -> epyc8 (t6_live/m9 there, sha-verified copy of t6_live/m11 through 4_cts.odb from epyc7; /tmp/s81preflo/t6_m9_from_cts.sh now pulls from the source host).  Batch wave 1 re-hosted: epyc8 = t6 M9 + lepw_mus; epyc13 = t5, t7; intel3 = t8, t10; wave 2: epyc9 = c3x_t1, kv512; then lepe_mu, lepe_nh_mus as slots free.  Loads now: epyc8 22/96, epyc13 42/96, intel3 20/112, epyc9 57/96.  The run-item's own place job oth-ubuntu-3940043-1797688972 was stopped by the lane at 15:01 UTC (exact unit, COORD order); livegen_c1x_t6 kit dir untouched.
+### 12-19 ~16:40Z t9 FINAL on the plan-of-record placement (COORD R85 P3)
+- **STRUCK: every earlier "t9 968" claim** in this post (12-18 RESULT heading, the BINS-8 label, the ae_t9_arm exception-row cite). That arm ran on the hand-edited macro_place 2d49ef60, whose xrt1 is 0.048 um off the M6 grid (DRT-0255), so it cannot route.
+- **t9pr_m11** (intel2 oth-ubuntu-2487812-1797644649; live plan, exact views, macro_place 30a26c0b882a, xrt1 on grid): **FINAL GRT-0096 total 4,375** (5_1_grt.log:1431; H 4,218 / V 157; M2 802, M4 2,193, M6 614, M8 384, M10 224). FINAL_OVERFLOW stop.
+  - GRT-9130 iterations: 9 = 4,808, 10 = 4,375 (delta -433), so more iterations will not reach 999.
+- **t9pr_m9** (oth-ubuntu-2526171-1797644700, same placement): ITER_OVERFLOW at iteration 10, 32,805. So M11 gives about 7.5x, but not enough.
+- **Class** (reclass_next_iteration, current failfast_rules): OVER-MACRO / widen-channel. Shares: macro 83 / channel 14 / face 0 / open 3. Report not at its marker cap. Worst macro: ot_s81sl_capc5r (obstructs M1-M3).
+- **10-um read** of congestion.rpt (overflow summed per 10x10-um bin, total 4,375):
+  - **Cluster A, 51%:** column x 400-410 = 2,236, at y 390-450 (bins 183-223 each). This is the u_cap (capc5r, x 69.12-406.08, y 69.12-483.84) EAST FACE, H overflow, nets u_bout_x_o*: the pin face under the soft xg_ring_router region (centre 496.96, 361.68, util 0.5).
+  - **Cluster B, 22%:** column x 330-340 = 970, at y 780-850. This is the east edge of the g_bank[0] SRAM column (x 241.92-336.74; g_mac[2..4] at 43.2 pitch = 2.14-um gaps): H-starved over the SRAM.
+- **Next lever = a PLAN EVENT into the composite** (not a view: capc5r has no exact view and its LEF is already per-pin; not a halo: the plan has no halo field). The event is **plan_ops_t9_ringrouter_east_bank0_pitch.json** (sha256 c7fe9f709d29...), 3 ops:
+  - place_regions/0 xg_ring_router centre [496.96, 361.68] -> [540.16, 361.68] (pin-face relief for cluster A);
+  - contents/4, /5 (g_bank[0].g_mac[3], [4]) y 794.892 -> 803.532 and 838.092 -> 855.372 (pitch 51.84; top 896.436 < g_mac[5] 993.612) for cluster B.
+  - row_gate launched (rt dcdb0ae28da3); hub copy in lanes/evidence/S81-OVFSTOP-10/plan_events_1219/ (SHA256SUMS updated). It goes to S81-SVC-PLAN.
+  - **Prediction:** cluster A falls >= 50% and cluster B falls >= 50%, total <= 1,500. <= 999 is NOT claimed: about 27% of the overflow is outside A and B.
+  - **Falsifier:** cluster A (x 400-410, y 390-450) not below 50% of 2,236 on the event arm.
+- **t9 exception row:** its M11 cite (ae_t9_arm 968) names a kit that cannot count, and the plan-of-record M11 is 4,375 > 999. So no row can qualify now. I will send COORD a removal dry diff (guarded ow_apply) rather than leave it.
+- **Pairs to STACK-TOOLS-2 a00766b58aa68865f:** the provisional-row dry diffs for t1x, iqx and lepwx go there as each M9/M11 pair lands.
