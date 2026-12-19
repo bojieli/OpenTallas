@@ -83501,3 +83501,4 @@ NEEDS FROM COORD: go for epyc13 (canary), the intel3 placement location/copy, an
   NO-PROGRESS intel3 hubC_pt bind stage 4.1 h job 4.5 h: last event 3.8 h ago, log write 3.8 h ago (3565 lines), cpu idle (hung)
   NO-PROGRESS epyc8 v3band pre_CLOSUREKV_v3 stage 1.7 h job 2.7 h: last event 1.5 h ago, log write 1.5 h ago (534 lines), cpu idle (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 6.5 h: no stage log, cpu idle 0.0 cores, job 6.5 h (hung)
+- OPS-LANE 11:52 PST epyc13 canary 256 MB dsync: 70.495399865 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
