@@ -1081,3 +1081,24 @@ FALSIFIED if that hotspot falls < 20% (> 12,800) or the total >= 44,000.
 Needed before launch: the live-plan regen route for these two types (S81-OVFSTOP-10's kit_wave private-spec recipe) plus a
 plan-row overlay for port seats (t3) and macro sites (t4) -- I will post the exact overlay rows before building; t4's owner
 of record is S81-DSDV-OUTLINE (not live): I take it as COORD assigned.
+
+
+## 2026-12-19 16:00 UTC [DSDV-PREFLOOR] t3 face-flop band and t4 west-channel arms: NOT BUILT -- both registered levers fail on the live plan
+
+Overlay route = tools/die_plan/type_overlay.py (kit_wave private-spec --overlay; format type-overlay-1): POSITIONS ONLY
+(hard_cores origin/orient/track_offset/pg_halo, contents origin/orient, internal_stations, relay sites, clock/reset taps);
+"Outline, buses/ports, partitions, die ports, lanes, latency ... always REJECTED".
+- T3 (registered: spread the leafdn_o3/leafup_i3 south-face port SEATS under u_xr): port seats are ports/buses -> not
+  expressible as an overlay; and the south-face seats of the leaf buses are the seam the neighbour tile abuts.  DROPPED as
+  registered (needs a die plan event + re-bind, a seam move).  A positions-only alternative exists (move u_xr: live plan
+  u_c.u_xr origin [440.64, 69.12] + track_offset [0.108, 0.156], R0) but it is a different lever and is NOT registered.
+- T4 (registered: move u_stream1/u_stream2 east to widen the channel at x 300-350): the live plan IS the placement the data came
+  from (S81-DSDV-OUTLINE arm_xout_m11: plan 33aebeb712b4, identical sites), but the 10-um re-read of its congestion-10.rpt
+  (total 46,401) puts the hotspot at x 300-340 (320-330: 5,435; 330-340: 6,064; 310-320: 2,861; 300-310: 1,309) over y 480-720
+  (peak y 560-640) -- that is the EAST EDGE of the g_bank[1] SRAM column (g_mac[1..5] u_mem at x 241.92, 94.824 um wide ->
+  x 242-337, y 492-706) and the 69-um channel to the g_bank[2] column (x 406.08-501).  u_stream1/u_stream2 sit at x 544.32,
+  200 um east: moving them east does not widen that channel.  The registered lever is mis-specified (my 12-19 attribution
+  'beside u_cap/u_stream1/u_stream2' came from nearest-macro labels; the macros there are the SRAMs).  NOT BUILT.
+Decision needed (COORD): register a corrected t4 lever (e.g. contents overlay moving the g_bank[1] u_mem column west by
+34.56 um into the 70-um gap to g_bank[0], widening the bank1/bank2 channel from 69 to ~104 um) and a t3 lever that is
+positions-only (u_xr move), each with a new prediction, or drop both.  No kit, overlay file or job was created.

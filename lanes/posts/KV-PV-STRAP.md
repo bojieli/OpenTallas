@@ -272,3 +272,12 @@ What it is: the object at y 66.815 is the top of a signal stub (net [180], M5, t
   - [c] SWAP-ALLOWED row for 811e83e2.
   - [d] DIE-BOUND line 70 off.
 - I write nothing until COORD says "write now" on each step.
+- post14 note: count-audit dry run ready (lanes/posts/COUNT-AUDIT-V4E-144NM-DRYDIFF-1219.md): [a]/[b]/[c] no count change; [d] exactly one swap d5cedea3 -> bfe98de6 (record 9a277808 -> 811e83e2), routed 829 / signed 410 unchanged. gate144_kv3_pv_v4e.txt now carries a superseded-by-gate144b note. Waiting on COORD write now for [a].
+
+## post15 (12-19) KV-PV-STRAP: v4e swap [a] [a2] [b] done, [c] watcher on
+- [a] EXPORT-HOLD row 811e83e2 removed, 1 deletion, line 17 (51517348) still held; commit 9be9db40 (PUSHED).
+- [a2] both DO_NOT_COUNT removed with ot-delete on epyc13 (t144/kv3_pv_v4e/kit, r13/kv3_pv_v4e). [b] marker_defect empty; enqueued spool/811e83e28b8904ce.json (epyc13).
+- [c] intel2 watcher /tmp/swap_v4e_wait.sh (log /tmp/swap_v4e_wait.log), every 5 min for up to 12 h: swap_allowed.py add, cited first path lanes/evidence/KV-PV-STRAP/gate144b_kv3_pv_v4e.txt, then --write and coord-commit once the record is indexed. 12:57Z dry: not indexed yet. [d] stays count-audit's, on COORD's write now after [c] is committed.
+- Wired nets: credit_repair reads only the verified record cache (<id>.json.gz, short_scan.nets_wired). lanes/evidence/KV-PV-STRAP/v4e_record_cache/ holds both record bodies byte for byte (gunzip sha256 = record id 9a277808 / 811e83e2).
+- On that cache, credit_repair (rt b97b2681) cache_records + nets_wired + wired_verdict gives OK: wired nets 466526 (counted 466526). Plan flag: --record-cache lanes/evidence/KV-PV-STRAP/v4e_record_cache.
+- The figure is the stage-1 short scan already carried in each record; I ran no new scan, because the same scan on the same db gives the same number. I will run a fresh scan if you want one.
