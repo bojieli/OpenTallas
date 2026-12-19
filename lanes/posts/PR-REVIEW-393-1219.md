@@ -1,5 +1,66 @@
 # PR #393 review: route_bind check reports refusals; new `read` subcommand
 
+## Round 3, head `44f40033441a2cb3da61eea505a8e0274ffbe25c`: APPROVE
+
+Merge base with main `862f063576c5` (the branch is rebased on main, including #395 / #397). Read-only; nothing merged by me, no hub access needed.
+
+- **(1) The leak is gone.** `find_receipt` returns its nine keys again and wraps the new `find_receipt_entry`, which returns `(receipt, entry)`; the reader and the OK line use the helper. My three-sign-off reproduction on one database gives the same result at main and at this head: `route.binding.receipt` has the same nine keys, 567 / 477 / 477 bytes, no nested entry, and the whole record is 13,837 / 13,655 / 13,655 bytes in both. Consumers of `find_receipt` are unchanged: the sign-off binding (`route_bind.py:992`) and, through the helper, `receipt_for`.
+- **(2) The receipt file for an accepted database is still byte-identical to main** (clean database, and one with a base-held design obstruction), with every file beside it.
+- **(3) Full route_bind test set, same archive for both:** main 9 files, 232 + 135 passed; head 10 files, 250 + 135 passed; 0 failed in both, failing sets identical (empty). The tenth file at head is the PR's `test_route_bind_refusal.py`.
+- **(4) My three remaining survivors die:** sha by 12-hex prefix (`test_read_never_matches_a_sha_by_its_12_hex_prefix`), first refusal line of the log (`test_read_names_the_last_refusal_of_the_log_...`), OK line taking `drc` from the entry (`test_the_ok_line_takes_drc_from_the_receipt_not_the_entry`).
+- **Mutation, round 3: 12 applied, 12 red.** Besides the three above: guard dropped, best instead of worst, missing-odb fallback, the leak put back (entry inside the dict), `find_receipt` returning the pair, OK line without a verified entry, and two refusal controls.
+
+Nothing open from the earlier rounds.
+
+---
+
+## Round 2, head `9cf75f21141d4ffea830b97afd51072d47fb7594`: REQUEST-CHANGES (one item, do not merge yet)
+
+Both round-1 blockers are fixed. The fix changed a shared function, and that change leaks into every sign-off record that binds from a receipt.
+
+### BLOCKER: `find_receipt` now returns the whole entry, and the sign-off stores that return value in the record
+
+`find_receipt`'s result gained `entry=e`. Its only consumer besides the new reader is the sign-off binding (`route_bind.py:985-987`): `r = find_receipt(...)`, then `b["receipt"] = r`. So `route.binding.receipt` of the sign-off record now carries the full receipt entry. Measured with the tests' own kit, three successive sign-offs of one database (the second and third bind from the earlier record, as in `test_an_earlier_signoff_record_is_read_as_it_was_written`):
+
+| sign-off | main: receipt keys / bytes | head: receipt keys / bytes | nested `entry` levels at head |
+|---|---|---|---|
+| 1 (router receipt) | 9 keys / 567 | 10 keys (`entry` added) / 1,367 | 1 |
+| 2 (from the record) | 9 keys / 477 | 10 keys / 2,886 | 2 |
+| 3 (from the record) | 9 keys / 477 | 10 keys / 4,359 | 3 |
+
+For a record-kind receipt the `entry` is the earlier record's whole binding, which holds its own `receipt.entry`, so the block grows by one level at every re-sign. The record of an accepted database is therefore not identical to main, and it changes shape for a reason unrelated to the sign-off. No current reader fails on the extra key (`routed_tier` only tests `b["receipt"] is not None`), which is why all tests pass.
+
+Fix: keep `find_receipt`'s return as it was. Either let the reader fetch the entry itself (for example a small helper that returns `(found, entry)`), or drop `entry` before `b["receipt"] = r`. Add a test that the sign-off record's `route.binding.receipt` has exactly the nine keys it has on main.
+
+### (1) The route_bind test files at base and head
+
+Same archive (tools + physical/common_flow + rtl/common) for both. die_plan files (`test_route_bind.py`, `test_route_bind_base_obs.py`, `test_route_receipt_guard.py`, `test_stage2_close_result_so0.py`, and at head `test_route_bind_refusal.py`): base 232 passed, head 245 passed, 0 failed in both. autopilot files (`test_signoff_chain_resume.py`, `test_routed_tier.py`, `test_auto_export_receipt_tier_1212.py`, `test_auto_export_signed_drc_gate_1211.py`): 106 passed in both. Failing sets are identical (empty). The round-1 regression (`test_the_cli_passes_base_odb_and_base_sha256_through_to_check_only`) passes again. The two failures I saw in round 1 in `test_route_bind.py` were artifacts of my narrower tree then.
+
+### (2) Consumers of `find_receipt`, and the receipt file
+
+- Consumers in tools and the common flow: `route_bind.py` itself only (the sign-off binding at line 985 and the new `receipt_for`). `signoff.py`, `credit_repair` and the guards reach it through the binding, i.e. through the record, which is where the finding above lands.
+- The receipt file written by `check_only` for an accepted database (clean, and with a base-held design obstruction) is still byte-identical to main, with every file beside it.
+- Refusal exit codes are unchanged: Oom, Budget, RuntimeError and ValueError exit 3 with a line and no receipt; unexpected errors raise.
+
+### (3) My six round-1 survivors
+
+| Round-1 survivor | Now |
+|---|---|
+| D03 any kind / unverified entry accepted | red (`test_read_refuses_a_hand_written_entry_...`) |
+| D04 last entry instead of the worst | red (`test_read_reports_the_worst_verified_entry_...`) |
+| D07 missing odb falls back to `entries[-1]` | red (`test_read_of_a_missing_odb_never_falls_back_...`) |
+| D09 OK line always `drc 0` | red |
+| D02 sha matched by a 12-hex prefix | still survives (now a condition inside `find_receipt`; no test has two shas with a common 12-hex prefix) |
+| D06 first refusal line of the log instead of the last | still survives |
+
+Four of six die. Also red: any entry of any database, no-receipt exit code, OK line without a verified entry, no OK line at all, and three refusal controls. One new low survivor: the OK line taking `drc` from the entry's `violations` instead of the verified result (same number in every test). Round 2 total: 15 applied, 12 red, 3 survived.
+
+Note on behaviour: `read` now answers from `find_receipt`, which also accepts a verified sign-off entry or an earlier sign-off record of the same bytes, not only a router receipt. In that case the OK line shows `obstructions None`. That is consistent with what the sign-off would use.
+
+---
+
+## Round 1, head `1d8108bffc233e405b88420feb61313ccd9d479c` (kept for the record)
+
 - PR: https://github.com/bojieli/OpenTallas/pull/393 (tooling PR e, from CLOSURE-DRC's spec)
 - Head reviewed: `1d8108bffc233e405b88420feb61313ccd9d479c`; merge base with main `774870d96e69`
 - Read-only: nothing merged, no PR comment, nothing written on the hub host (the spec and the two hub wave scripts were read with grep / cat).
