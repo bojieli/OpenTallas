@@ -78992,3 +78992,4 @@ change + re-bind (die-level), or to drop.
   - 'S2CLOSE first sign-off reused: .../s2close/so0 (inputs match by sha)': the 6 h so0 is not redone; the sign-off image id is identical on both hosts (sha256:16470cea).
   - The hold ECO restarted at round i0, the round it stopped in. i0 had not completed, so no round is lost beyond i0's partial work.
   - epyc10 copy: released to FLEET-FIX (nothing runs there; it keeps .no_stage2). The epyc7 copy is the live one.
+- 2026-12-19 06:12 PST DONE 06:12 hourly: 641 any / 504 current (+0 / +0 vs 05:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
