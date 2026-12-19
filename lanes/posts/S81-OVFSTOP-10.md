@@ -2283,3 +2283,11 @@ My own pairs, checked (EXTRACTED):
   - Also off grid, found by the same scan: codex1217/clk4/raise9 (intel2), xrt1 at y 207.396, 0.008 um off. Not running.
   - All other t9 kits (seed, t9.m9, t9.sp, t9.fp, t9.m12fp, t9.s13, t9.split, t9.hops, F2 xo_t9, DSDV/d1, vl3s C1/C1s) are at y 69.276, ON.
 - **(3) Grid-rule PR:** a helper is writing it (plan gate + kit preflight refuse, tests red/green). I will post the PR number for independent review and tell STACK-TOOLS.
+- **12-19 Grid-rule PR #345** (https://github.com/bojieli/OpenTallas/pull/345, head 43823d8fa6ac; not merged).
+  - Adds tools/die_plan/pin_track.py, plan_gate_pre class PINTRACK (blocking) and kit_preflight check macro_pin_track (fail closed on a missing master or LEF).
+  - 14 tests; 4 deliberate breaks each turn tests red.
+  - It also explains why the existing advisory `kit_contract.macro_pin_grid` missed t9: its fallback M6 offset 0.016 makes a pin 0.048 off the 0.032 grid look on-grid (0.080 = 0.016 mod 0.064).
+  - **Real-data check (EXTRACTED, epyc13, PR's kit_errors with rt tools):** t9_m11 is REFUSED ("2114 of 2114 M6/M7 signal pins on M6 off ... offset 0.048 um ... move y 97.356 -> 97.308 or 97.372"); t1_m11 passes (0 errors).
+- **CORRECTION to my 12-19 root-cause entry:** the snap I wrote there, "97.356 -> 97.324", is WRONG. 97.324 mod 0.064 = 0.044, not 0.028.
+  - The correct nearest legal R0 origins are **97.308** (-0.048) or **97.372** (+0.016), as the PR's check computes.
+  - Moot for the t9 regen, which uses the plan of record's 69.276 (ON grid).
