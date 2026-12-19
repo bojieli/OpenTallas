@@ -87735,3 +87735,4 @@ intel3: ok
 - 00:49 DIE-QC epyc14 scratch2 free 2193 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 00:49 PST epyc13 canary 256 MB dsync: 2.523071084 s
 - 2026-12-19 00:50 PST FLEET epyc8 disk 00:50 PST: 87% used, 1022 GB free
+- 2026-12-19 00:51 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797670260 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
