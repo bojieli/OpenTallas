@@ -22,8 +22,17 @@ invisible to the push.  Exit codes: 1 a tamper, 3 only errors (unreachable host,
 
     m11_ledger_push.py push [--hosts H,H] [--ledger FILE] [--dry-run]       (hub only; exit 1 tamper, 3 only errors, 2 no hub ledger)
     m11_ledger_push.py check [--hosts H,H]                                  (read-only: STALE per host whose snapshot does not verify; for fleet-watch)
-Install on the hub:  cp m11_ledger_push.py ~/.local/lib/ot-m11/; cp systemd/m11-ledger-push.{service,timer} ~/.config/systemd/user/;
-                     systemctl --user enable --now m11-ledger-push.timer"""
+HOSTNAME CHECK IS SPOOFABLE.  "The hub-path ledger is trusted only on the hub" is a hostname comparison (ot_m12_hold.HUB_HOSTNAME): `unshare -r -u` and `hostname
+tolerant-swine` make any host look like the hub to a process, with no privilege.  It stops the accidental / casual case (a stub ~/coord with a copied file), not a lane that
+means it; a lane that does that gets a bound row for a kit dir it controls and nothing the snapshot did not already give it (it can also set OT_LAYER_PROBE=1).
+
+A PUSH KILLED BETWEEN ITS TWO RENAMES (data renamed, meta not) leaves a pair that does not verify: the hold refuses (fail closed) until the next push, and that next push
+reports `TAMPER <host>` once for it (the host file is not what its meta names), then replaces both; the push after that is clean.  Not made idempotent on purpose: a
+pair that does not verify must read as suspect.
+
+Install on the hub (tools/fleet/install_m11_ledger_push.sh does exactly this, dry by default): BOTH m11_ledger_push.py AND ot_m12_hold.py go into ~/.local/lib/ot-m11/
+(`check` imports the hold, so the pusher alone fails with ModuleNotFoundError), the two units into ~/.config/systemd/user/, then
+`systemctl --user enable --now m11-ledger-push.timer`.  Only after the rt promotion that carries the snapshot reader has reached the hosts."""
 import argparse
 import hashlib
 import json
@@ -122,7 +131,11 @@ def check(hosts, run=default_run, out=sys.stdout, now=None):
     """read-only staleness check of every host's snapshot (a dead timer is otherwise silent): -> 0 all verify, 1 otherwise.  Prints `STALE <host> <why>` per host."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import tempfile
-    import ot_m12_hold as H
+    try:
+        import ot_m12_hold as H
+    except ImportError:
+        print("m11_ledger_push check: ot_m12_hold.py must sit beside this file (install both into ~/.local/lib/ot-m11/)", file=out)
+        return 4
     bad = 0
     for h in hosts:
         rc, d = run(h, "cat %s 2>/dev/null; true" % FILE)
