@@ -16,6 +16,33 @@ W=${OT_GRT183_WORK:-/work}
 S=${OT_GRT183_SCRIPTS:-/OpenROAD-flow-scripts/flow/scripts}/global_route.tcl
 HOOK="source /work/grt183_resume.tcl"
 case " $* " in *" print-"*) exec "$@";; esac
+# M9-RECEIPT 12-19 (P9, COORD): the GRT stage's own tool records WHICH macro placement it routed, so an M10 / M11 exception row that cites this run
+# (tools/die_plan/m11_exception.py) is bound to it and not to a file mtime (touch defeated the mtime rule).  Written before the stage starts, by this wrapper, never
+# by the cite writer: <kit>/grt_run_receipt.json {macro_place_sha256, max_routing_layer, written_utc, cmd}.  Report-only: a failure here never stops the stage.
+python3 -I - "$W" "$*" <<'OT_GRT_RECEIPT_PY' || echo "OT_GRT_RECEIPT NOT_WRITTEN (report only)"
+import hashlib, json, os, re, sys, time
+w, cmd = sys.argv[1], sys.argv[2]
+try:
+    cfg = open(os.path.join(w, "config.mk"), errors="replace").read()
+except OSError:
+    sys.exit(0)
+mp = re.findall(r"(?m)^\s*(?:override\s+)?(?:export\s+)?MACRO_PLACEMENT_TCL\s*[:?]?=\s*(\S+)\s*$", cfg)
+ml = re.findall(r"(?m)^\s*(?:override\s+)?(?:export\s+)?MAX_ROUTING_LAYER\s*[:?]?=\s*(M\d+)\b", cfg)
+f = mp[-1] if mp and "$" not in mp[-1] else None
+if f and f.startswith("/work/"):
+    f = os.path.join(w, f[len("/work/"):])
+elif f and not f.startswith("/"):
+    f = os.path.join(w, f)
+try:
+    sha = hashlib.sha256(open(f, "rb").read()).hexdigest() if f else None
+except OSError:
+    sha = None
+rec = {"schema": "opentallas.grt_run_receipt.v1", "by": "grt183_make.sh", "macro_place_file": os.path.basename(f) if f else None, "macro_place_sha256": sha,
+       "max_routing_layer": ml[-1] if ml else None, "written_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "cmd": cmd[:200]}
+tmp = os.path.join(w, ".grt_run_receipt.json.tmp")
+open(tmp, "w").write(json.dumps(rec, indent=1) + "\n")
+os.replace(tmp, os.path.join(w, "grt_run_receipt.json"))
+OT_GRT_RECEIPT_PY
 # OT_PG_MACRO_REACH (PG-AUDIT/EARLYCHK 12-03): disposable container copies of pdn.tcl / detail_place.tcl check, before the
 # stage writes its DB, that every hard-macro supply pin shape reaches the block PG grid.  Only that measured defect stops the
 # make step; a patch / check that cannot run is report-only.  Inert without the kit files.  No config opt-out.
