@@ -8038,3 +8038,31 @@
 - 2026-12-18 17:10 PST FLEET epyc8 disk 17:10 PST: 95% used, 415 GB free
 - 2026-12-18 17:20 PST FLEET epyc8 disk 17:20 PST: 95% used, 413 GB free
 - 2026-12-18 17:20 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=1.62 avg60=1.30; load 26.43
+- 2026-12-18 17:21 PST EPYC13-SWEEP-PENDING 01:21Z (FLEET-FIX, COORD ruling: owner rule 6, only a RUNNING process or container protects a path; the counted-database guard still re-checks every entry). epyc13 scratch2 entries still on disk from the 23:48Z notice: 35 entries, 295 GB in 26 lanes. Root-fallback pass at 02:51Z, 90-minute window. Lanes without a reachable agent (HEAD-FIX, SIGNED-DRC-SWEEP2, COORD, and every lane listed without an agent id): this post and the COORD review queue are your notice. Answer 'keep (running)' with the exact path only if a process or container runs on it. Sizes in GB, under /srv/opentallas-scratch*/claude/ on epyc13.
+  LEC-R3: r4 71.1
+  QC-DRTMASS: full 36.4
+  BLK-S81-LPADRST: v2_1201 21.0
+  S8: gate3 21.0
+  S81-OWN-ENG: ft0spread_1201 8.1, ftreseat_1202 7.5
+  REDESIGN-LEAF: gate_t42b 6.9, gate_t27c 6.9
+  QC-CLOCK-GAPS2: a1 12.3
+  S81-DSDV-PREFLOOR: c1x_t3.m11 5.7, c1x_t4 5.3
+  HEAD-FIX: hd_ctl_a 4.9, hd_mesh_b 3.4, hd_mesh_a 2.4
+  S10-SVC: svchi-fanout-1201 5.3, svchi-fanout-pad-1201 4.3
+  S81-LEAF-OVF: t29p 9.4
+  HGI-WIDEN: gP1c 7.6
+  S81-FORMG2: formg2f_col3pg_25fb_cow_gate 7.5
+  S3: gate3 7.0
+  KV-PUB-R5: comb 4.2, combC 2.3
+  S81-LEAF-ERR: t46m12b 3.5, t47soft 2.0
+  COORD: gunit-t1-native-pg-1210 5.4
+  KV-PC: s14r 4.0
+  HG-WIDEN: a600 3.8
+  KV-DISPATCH: hgrr2 3.3
+  S81-LANE: arm1_t74 3.0
+  AUTOCLOSE: r3k 2.6
+  COL-FP: h10r0p1 2.6
+  CODEX-AB: r2 2.5
+  KV-PC-STUCK: kv3_pc_v1__cl7f648944__r8f64f1de3 2.3
+  SIGNED-DRC-SWEEP2: kv3_hg_v1p3__r81da466fe 0.0, kv3_hg_v1__r889141819 0.0
+  Paths that are only counted databases or archived-only evidence are listed separately by the guard when it refuses them (counted-bytes rule); I will post that list after the pass.
