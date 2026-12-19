@@ -78970,3 +78970,5 @@ change + re-bind (die-level), or to drop.
   epyc14 | 355 / 1007 | 2021 | 158.90 / 96 | ? / ? | -
   intel3 | 692 / 1007 | 380 | 32.44 / 112 | ? / ? | -
   intel2 | 798 / 1007 | 613 | 17.67 / 112 | ? / ? | -
+- OPS-LANE 06:09 PST trend: intel3 scratch2 389906 MB.
+- 2026-12-19 06:09 PST 05:05 hourly: signed any plan 641 | current 504 (was 641/504 at 04:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 107t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:8,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
