@@ -469,28 +469,32 @@ def blob12(data):
     return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()[:12]
 
 
+WRAPPER_BLOBS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "grt183_make_blobs.txt")
+
+
+def known_wrapper_blobs():
+    """the git blob ids (12 hex) of every committed version of physical/common_flow/grt183_make.sh (regenerate: git log over the path, rev-parse <commit>:<path>)"""
+    with open(WRAPPER_BLOBS) as fh:
+        return {ln.strip() for ln in fh if ln.strip()}
+
+
 def flow_refresh_of_wrapper(fs9, kit9, wrapper):
     """-> epoch time of the LATEST flow_refresh.jsonl record that replaced grt183_make.sh in this kit AND can be tied to the file the kit has now, else None.
-    The refresher (kit_flow_refresh.refresh) writes, per replaced file, {file, src, old, new}, and per record {t, stage, rt, sha, host}: `new` is the git blob id (12 hex) of
-    the bytes it wrote.  A record counts only if (1) its `new` is the blob id of the kit's CURRENT wrapper (WRAPPER bytes), and (2) its `rt` names an rt version on the kit's host
-    whose own grt183_make.sh has that same blob id.  A plain `touch` leaves no record, and one echoed line {"t": ..., "replaced": ["grt183_make.sh"]} (review of #373 round 2)
-    names neither a blob id nor an rt, so it counts for nothing; a forger must now know both, still same-uid forgeable (stated).  Records with a time that cannot be read
-    (an unknown zone name) count as absent."""
+    The refresher (kit_flow_refresh.refresh) writes, per replaced file, {file, src, old, new}: `new` is the git blob id (12 hex) of the bytes it wrote.  A record counts only if
+    (1) the kit's CURRENT wrapper is a real committed version (its blob id is in grt183_make_blobs.txt), so a hand-edited wrapper never gets the label, and (2) the record has
+    a dict item whose file basename is exactly grt183_make.sh with `new` = that blob id.  The rt dir is NOT consulted: rt versions are pruned routinely and honest records
+    would be refused (review of #383).  Residual, stated: a same-uid lane can touch an UNEDITED real wrapper and echo a record; the row label and the dry-diff audit are the
+    control.  Records with a time that cannot be read (an unknown zone name) count as absent."""
     raw = fs9.read(os.path.join(kit9, FLOW_REFRESH_LOG))
     want = blob12(wrapper)
+    if want not in known_wrapper_blobs():
+        return None
     best = None
     for ln in (raw.decode(errors="replace").split("\n") if raw else []):
         try:
             rec = json.loads(ln)
             hit = [r for r in rec.get("replaced") or [] if isinstance(r, dict) and os.path.basename(str(r.get("file"))) == "grt183_make.sh"]
             if not hit or hit[-1].get("new") != want:
-                continue
-            rt = str(rec.get("rt") or "")
-            src = str(hit[-1].get("src") or "physical/common_flow/grt183_make.sh")
-            if not rt.startswith("/") or src.startswith("/") or ".." in src.split("/"):
-                continue
-            theirs = fs9.read(os.path.join(rt, src))
-            if theirs is None or blob12(theirs) != want:
                 continue
             day, clock, zone = str(rec["t"]).split()
             t = calendar.timegm(time.strptime(day + " " + clock, "%Y-%m-%d %H:%M:%S")) - TZ_OFFSET[zone]

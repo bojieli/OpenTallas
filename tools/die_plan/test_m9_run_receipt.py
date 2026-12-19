@@ -463,7 +463,7 @@ def test_an_unknown_zone_is_never_read_as_utc(prov, capsys):
     assert addp(m11, m9, exc) == 0, capsys.readouterr().err
 
 
-# ---- the forged-record bypass (review of #373 round 2): a record must be tied to the kit's wrapper and to a real rt --------------------------------------
+# ---- the forged-record bypass (review of #373 round 2): a record must be tied to a real committed version of the kit's wrapper --------------------------------------
 def test_one_echoed_line_is_not_a_refresh_record(prov, capsys):
     """the reviewer's probe: rm receipt + touch wrapper + `echo '{"t": ..., "replaced": ["grt183_make.sh"]}'` gave rc 0 before this change"""
     root, m11, m9, exc = prov
@@ -485,9 +485,8 @@ def test_the_record_the_real_refresher_writes_is_accepted(prov, capsys):
     assert addp(m11, m9, exc) == 0, capsys.readouterr().err
 
 
-@pytest.mark.parametrize("what", ["new of another file", "new is not a blob id", "no rt field", "rt dir missing", "rt wrapper differs", "rt relative", "src escapes",
-                                  "new is the full sha not 12", "wrapper edited after the record", "src absolute"])
-def test_a_record_not_tied_to_the_wrapper_and_a_real_rt_refuses(prov, capsys, what):
+@pytest.mark.parametrize("what", ["new of another file", "new is not a blob id", "new is the full sha not 12", "wrapper edited after the record"])
+def test_a_record_not_tied_to_the_wrapper_refuses(prov, capsys, what):
     root, m11, m9, exc = prov
     refreshed_kit(m9, 3_000_000, record=False)
     cur = (m9 / "grt183_make.sh").read_bytes()
@@ -495,28 +494,6 @@ def test_a_record_not_tied_to_the_wrapper_and_a_real_rt_refuses(prov, capsys, wh
         refresh_record(m9, 3_000_000, new=T.X.blob12(b"another file"))
     elif what == "new is not a blob id":
         refresh_record(m9, 3_000_000, new="000000000000")
-    elif what == "no rt field":
-        refresh_record(m9, 3_000_000, rt=False)
-    elif what == "rt dir missing":
-        refresh_record(m9, 3_000_000)
-        rec = json.loads((m9 / "flow_refresh.jsonl").read_text())
-        rec["rt"] = "/srv/no/such/rt"
-        (m9 / "flow_refresh.jsonl").write_text(json.dumps(rec) + "\n")
-    elif what == "rt wrapper differs":
-        refresh_record(m9, 3_000_000, rt_wrapper=cur + b"# a different file\n")
-    elif what == "rt relative":
-        refresh_record(m9, 3_000_000)
-        rec = json.loads((m9 / "flow_refresh.jsonl").read_text())
-        rec["rt"] = "rt-data/4e69dccd4c6a"
-        (m9 / "flow_refresh.jsonl").write_text(json.dumps(rec) + "\n")
-    elif what in ("src escapes", "src absolute"):
-        refresh_record(m9, 3_000_000)
-        rec = json.loads((m9 / "flow_refresh.jsonl").read_text())
-        other = m9.parent / "rt-data" / "elsewhere"                                  # a file OUTSIDE the rt that has the right bytes: only the path rule refuses it
-        other.mkdir()
-        (other / "grt183_make.sh").write_bytes(cur)
-        rec["replaced"][0]["src"] = str(other / "grt183_make.sh") if what == "src absolute" else "../elsewhere/grt183_make.sh"
-        (m9 / "flow_refresh.jsonl").write_text(json.dumps(rec) + "\n")
     elif what == "new is the full sha not 12":
         import hashlib
         refresh_record(m9, 3_000_000, new=hashlib.sha1(b"blob %d\0" % len(cur) + cur).hexdigest())
@@ -530,12 +507,53 @@ def test_a_record_not_tied_to_the_wrapper_and_a_real_rt_refuses(prov, capsys, wh
     assert exc.read_bytes() == before
 
 
+def test_a_hand_edited_wrapper_never_gets_the_label_even_with_a_matching_record(prov, capsys):
+    """review of #383: the record names the blob id of the EDITED wrapper (git hash-object), but that is not a committed version of grt183_make.sh"""
+    root, m11, m9, exc = prov
+    refreshed_kit(m9, 3_000_000, record=False)
+    with open(m9 / "grt183_make.sh", "ab") as fh:
+        fh.write(b"# hand edit\n")
+    os.utime(m9 / "grt183_make.sh", (3_000_000, 3_000_000))
+    refresh_record(m9, 3_000_000, new=T.X.blob12((m9 / "grt183_make.sh").read_bytes()))
+    assert M9_FLOW_READ(m9) is None
+    before = exc.read_bytes()
+    refused(capsys, "M9-PAIR", addp(m11, m9, exc))
+    assert exc.read_bytes() == before
+
+
+@pytest.mark.parametrize("what", ["rt pruned", "no rt field", "rt is the kit dir", "rt is /"])
+def test_the_rt_dir_is_not_consulted(prov, capsys, what):
+    """review of #383: rt versions are pruned routinely (41 of 47 kits on epyc13), so an honest record with a missing rt is accepted; and rt = the kit dir / '/' (the reviewer's
+    probes) changes nothing either way: the blob id of a committed wrapper version is the test, not the rt"""
+    root, m11, m9, exc = prov
+    refreshed_kit(m9, 3_000_000, record=False)
+    refresh_record(m9, 3_000_000, rt=(what != "no rt field"))
+    rec = json.loads((m9 / "flow_refresh.jsonl").read_text())
+    if what == "rt pruned":
+        rec["rt"] = "/srv/pruned/rt/4e69dccd4c6a"
+    elif what == "rt is the kit dir":
+        rec["rt"], rec["replaced"][0]["src"] = str(m9), "grt183_make.sh"
+    elif what == "rt is /":
+        rec["rt"], rec["replaced"][0]["src"] = "/", str(m9).lstrip("/") + "/grt183_make.sh"
+    (m9 / "flow_refresh.jsonl").write_text(json.dumps(rec) + "\n")
+    assert M9_FLOW_READ(m9) == 3_000_000
+    assert addp(m11, m9, exc) == 0, capsys.readouterr().err
+
+
+def test_the_table_holds_every_committed_wrapper_version_and_the_current_one():
+    """the shipped table is the label's whole authority: it must hold the repo's current wrapper (a wrapper change without a table update fails here), and an edited one is not in it"""
+    known = T.X.known_wrapper_blobs()
+    assert T.X.blob12(open(G.W, "rb").read()) in known
+    assert T.X.blob12(open(G.W, "rb").read() + b"# x\n") not in known
+    assert all(len(k) == 12 and set(k) <= set("0123456789abcdef") for k in known)
+
+
 def test_the_blob_id_is_the_git_blob_id():
     """independent of the code under test: `git hash-object` of "hello\n" is ce013625030ba8dba906f756967f9e9ca394464a (what kit_flow_refresh.blob_id computes)"""
     assert T.X.blob12(b"hello\n") == "ce013625030b" and T.X.blob12(b"") == "e69de29bb2d1"
 
 
-def test_a_plain_string_item_never_counts_even_with_a_real_rt(prov, capsys):
+def test_a_plain_string_item_never_counts(prov, capsys):
     root, m11, m9, exc = prov
     refreshed_kit(m9, 3_000_000, record=False)
     refresh_record(m9, 3_000_000)
