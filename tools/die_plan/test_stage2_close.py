@@ -1300,3 +1300,31 @@ def test_keep_rule_more_ends_need_a_better_worst_slack_and_no_larger_total():
     assert not S2.gain(before, worse_total)[0]
     passed_before_fails_now = _c(hold=[-1.0], setup=[-50.0])
     assert not S2.gain(_c(hold=[-16.38], setup=[], ok_tt=-30.0), passed_before_fails_now)[0]     # the setup gate that passed must still pass
+
+
+# ---- review of #389 (COORD 12-19): the SETUP side of the rule, mirror of the hold tests (three surviving mutants) ----
+SETUP_BASE = dict(hold=[-5.0, -4.0, -3.0], setup=[-60.0])                  # setup depth -18 (the worst margin), hold -5 on 3 ends
+
+
+def test_keep_rule_setup_may_not_worsen_beyond_the_noise_tolerance():
+    """setup 3 ps worse (-60 -> -63) while hold improves on the same ends: restored.  3 ps is above eps (0.5) and above the 2 ps the older
+    per-dimension branch grants the other dimension, so only the new branch's own setup clause decides (a 5 ps tolerance there keeps it)"""
+    before = _c(**SETUP_BASE)
+    assert not S2.gain(before, _c(hold=[-1.0, -0.8, -0.6], setup=[-63.0]))[0]
+    assert S2.gain(before, _c(hold=[-1.0, -0.8, -0.6], setup=[-60.3]))[0]   # inside the 0.5 ps noise tolerance: kept
+
+
+def test_keep_rule_more_setup_ends_need_a_better_worst_setup():
+    """setup ends 1 -> 2 at the same worst setup slack, hold better: restored (the end-count clause on the setup side)"""
+    before = _c(**SETUP_BASE)
+    assert not S2.gain(before, _c(hold=[-1.0, -0.8, -0.6], setup=[-60.0, -50.0]))[0]
+
+
+def test_keep_rule_more_setup_ends_need_no_larger_setup_total():
+    """setup worst better with more ends: kept when the total setup violation shrinks, restored when it grows (hold unchanged)"""
+    before = _c(hold=[-5.0, -4.0, -3.0], setup=[-60.0, -59.0])            # total below the gate -35
+    smaller_total = _c(hold=[-5.0, -4.0, -3.0], setup=[-45.0, -44.0, -43.0])          # worst +15, 2 -> 3 ends, total -6
+    keep, why = S2.gain(before, smaller_total)
+    assert keep and "totals setup -35.00 -> -6.00" in why
+    larger_total = _c(hold=[-5.0, -4.0, -3.0], setup=[-55.0] * 5)          # worst +5, 2 -> 5 ends, total -65
+    assert not S2.gain(before, larger_total)[0]
