@@ -1668,3 +1668,4 @@
 2026-12-19 08:11 run 1219081134-8409bcd6	S81	dsdv_svc_sx_hrow	stage1 yes signed no	stage1 yes signed yes	hashless record (record names no database sha)
 2026-12-19 09:16 run 1219091605-0f17b846	S81	dsdv_slice_lepw_mus_C__t1	stage1 no signed no	stage1 yes signed no	new record / database eb6c99f6bf7e
 2026-12-19 09:31 run 1219093117-530cdd0c	QC	sle_su_l0__cl7a55c676	stage1 yes signed no	stage1 yes signed no	counted database swapped: database 5c7d45bd75e9 -> 5e4d3826ac1c, record 252ca911d09f -> 0be0e0b34468 (count unchanged); SWAP VIA DIE-BOUND PIN
+2026-12-19 10:16 run 1219101650-837618f0	S81	dsdv_svc_sx_hrow	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: COUNT-AUDIT 12-19 (R86 P23, dry): the signed flag of this unit rests on record bb8e4b0a5427 (minimal profile SIGNED, S81-SVC-PLANROWS s2close/so0, 12-19 07:04) whose body names no database sha (no flow_tag, no netlist_sha: h
