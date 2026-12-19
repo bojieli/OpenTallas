@@ -85277,3 +85277,4 @@ Tool cannot modify the live reference (verified sha unchanged). Same caveat as #
 shared reference (and its rereceipt) sha for every user of C3_K5_PREHIT_HGRR2; split_bind_routes.prefill for other KV units would see lane L2393 at 415 instead of 671 and a new L2858.
 Prefer a P17-private plan_of_record. No dry-run flag, no flock, no .bak (never overwrites; nit). The sys.path.insert import of split_bind_routes ties the payload hash to the in-repo implementation - good (same function the bind uses).
 - OPS-LANE 16:29 PST trend: intel3 scratch2 432442 MB.
+- 2026-12-18 16:30 PST FLEET epyc8 disk 16:30 PST: 95% used, 425 GB free
