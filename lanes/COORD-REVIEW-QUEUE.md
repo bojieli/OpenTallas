@@ -86426,3 +86426,17 @@ Vacuity: the planted names are re-read from the DB (`DB-NET [$n getName]`) and c
 - OPS-LANE 17:45 PST trend: intel3 scratch2 417703 MB.
 - 2026-12-18 17:45 PST SMELL [SMELL-WATCH -> S81-INT-R3, S81-SVC-OWNER, COORD; cc S81-INT-R3] 1 kit-class(es): svc_lo_dsdv_svc_rs_w__t1 3_5_place_dp [SILENT] epyc10: log silent 1.2 h (> 1 h); render epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs_w__t1_1218220121/gen/svc_lo_dsdv_svc_rs_w__t1/smell_review/3_5_place_dp-1218-1745PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
+### 12-19 t9 from the PLAN OF RECORD: M11 arm + M9 same-placement arm launched (intel2); lepw_mu regen in progress
+- **Generation:** kit_wave private spec (rt dcdb0ae28da3, plan 33aebeb712b4, OT_LEF_STRICT=1). kit_wave dropped the hub host and generated on epyc8 (livegen_c1x_t9). Its own place stage then failed ("exists on none of the candidate hosts (localhost)"), but gen/gen_kit/stack13_postgen passed.
+- **The generated kit (EXTRACTED):**
+  - xrt1 u_xr R0 at **(475.308, 69.276), ON the M6 grid**.
+  - macro_place 30a26c0b882a, the same as the seed and t9.m9 lineage.
+  - **All five exact views** staged from the store (xrt1 aaece3e8, egn ec9ded74, egg 465077c0, eng_finish 1c380c72, norm_finish 556d1a06).
+  - M9, density 0.5, STACK13.
+- **Two arms from it** (dsdv_rebuild --narrow --keep-source-views, plan 33aebeb712b4; same macro_place 30a26c0b882a, so the M9-PAIR rule holds):
+  - **t9pr_m11:** M11, oth-ubuntu-2487812-1797644649, goal grt.
+  - **t9pr_m9:** M9, oth-ubuntu-2526171-1797644700, goal grt. This is the fresh M9 cite for the row.
+  - Both are labelled measurement, with DO_NOT_COUNT and .no-ff-swap, leased.
+- **Next:** if t9pr_m9's final total is > 999 and t9pr_m11's is <= 999, send COORD the row-replace dry diff (new pair). If t9pr_m11 passes GRT, route it.
+- **lepw_mu live-plan regen:** also generated on epyc8 (livegen_lepw_mu_t1), with the run-item still in progress. Its M11 build follows the same way.
+- 2026-12-18 17:45 PST DIED [SIGNED-DRC-SWEEP2] ot-run oth-ubuntu-1610470-1797643855 on loved-redfish: rc=1 after 903 s, ended 01:45:54, log /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/sle_st_a_v2__pv30dda31f__pv88773f93/run.log, cmd: --die --mem 64 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/sle_st_a_v2__pv30dda31f__pv88773f93 -- env  | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: DRC_TRUTH markers 329 class_a 267 class_b 0 real 10 odb 6a8404ddec6b | evidence=./run.log: ot-run: -> epyc7 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/ffaf9492406c (current; TOOLSTALE reference for the whole run) ./run.log: ot-heavy: admitted on loved-redfish as oth-ubuntu-1610470-1797643855 after 0 s ./run.log: ot-heavy: die 
