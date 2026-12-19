@@ -84046,3 +84046,5 @@ intel3: ok
   2026-12-19 14:15:57 post-checkout flag=0 prev=0a2cd5b343cf new=0a2cd5b343cf user=ubuntu cwd=/home/ubuntu/coord cmd:[3561215 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
   2026-12-19 14:32:07 post-checkout flag=0 prev=202bcfbcf13a new=202bcfbcf13a user=ubuntu cwd=/home/ubuntu/coord cmd:[11867 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - 2026-12-19 14:55 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797720920 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
+- OPS-LANE 14:57 PST trend: intel3 scratch2 154553 MB.
+- OPS-LANE 14:57 PST trend: epyc10 scratch2 639220 MB (floor 50 GB), epyc14 scratch2 1841563 MB (floor 150 GB).
