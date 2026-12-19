@@ -82042,3 +82042,4 @@ Verdict: REQUEST-CHANGES only for item 2 (one-line fix + test); after that I wou
 - Standing item (as stated in the code): isSequential / isBlock / duck-typed odb calls have never run on a real odb; the post-merge real-odb check remains owed.
 Scratch deleted; no hub writes.
 - 09:49 DIE-QC epyc14 scratch2 free 1909 GB, falling 83 GB/h, floor ETA 22 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-19 09:50 PST FLEET epyc8 disk 09:50 PST: 96% used, 367 GB free
