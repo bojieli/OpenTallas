@@ -79181,3 +79181,13 @@ Prediction: M11 total <= 999 is NOT claimed. The claim is that the H overflow at
 **t10 / lepe_mu:** the kv512x, t10x and lepex specs are generating (s81_dsdv_slice_{kv512_C__t1_1219061750, c1x_C__t10_1219061752, lepe_mu_C__t1_1219061755}). Each launches by itself after the gate. The class rows will be added from the new arms' stops.
 - 2026-12-19 06:24 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.07 avg60=0.92; load 34.07
 - 2026-12-19 06:24 PST ALERT [FLEET-OPS-R -> COORD] lane quota: SIGN-QC-HEAD-R2 on epyc7 wrote 33 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-19 06:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 88% 942G; epyc14 72% 2.0T; epyc9 89% 834G; epyc10100% 34G; epyc7 54% 3.4T; intel3 89% 392G;
+# UNIT-FAIL 2026-12-19 06:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
