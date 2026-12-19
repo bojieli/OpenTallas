@@ -119,6 +119,8 @@ def repack(raw, S, runs=None, target=6.0, gap=2.16, ext=150.0, margin=8.64, reac
         miss = [t for t in pair if t not in TT]
         if miss:
             raise ValueError(f"pair types not in the plan: {miss}")
+    if not seams:       # NO-SEAM (review of #387): nothing to look at is a refusal, not "moved 0"
+        raise ValueError("no seam found: no E/W port window between partitions of %s" % (" | ".join(pair) if pair else f"{S} | {S}e"))
     orig = {p["id"]: list(p["window_um"]) for p in new["ports"] if "window_um" in p}
     ports = {p["id"]: p for p in new["ports"]}
     rep = dict(runs=[], moved=0, endpoint_shift_um=0.0, hop_over_reach=[], target=target)
@@ -178,10 +180,16 @@ def repack(raw, S, runs=None, target=6.0, gap=2.16, ext=150.0, margin=8.64, reac
                         if hop > reach:
                             rep["hop_over_reach"].append(dict(type=tn, conn=e["conn"], end=k, hop_um=round(hop, 1)))
     rep["moved"] = len(moved)
-    # self-checks
+    self_check(new, S, pair, moved)
+    return new, rep
+
+
+def self_check(new, S, pair, moved):
+    """raise SystemExit when the result has overlapping seam windows, moved an immovable port, or has no seam to look at"""
+    ports = {p["id"]: p for p in new["ports"]}
     checked = _seam_ports(new, S, pair)[2]
-    if moved and not checked:
-        raise SystemExit("SEAM_REPACK self-check: ports moved but no seam found to check")
+    if not checked:
+        raise SystemExit("SEAM_REPACK self-check: no seam found to check")
     for key, ps in checked.items():
         ps = sorted(ps, key=lambda p: p["window_um"][0])
         for a_, b_ in zip(ps, ps[1:]):
@@ -190,7 +198,6 @@ def repack(raw, S, runs=None, target=6.0, gap=2.16, ext=150.0, margin=8.64, reac
     for pid in moved:
         if MULTI.search(pid) or ports[pid].get("segments"):
             raise SystemExit("SEAM_REPACK self-check: immovable port %s moved" % pid)
-    return new, rep
 
 
 def main(argv=None):
@@ -210,7 +217,11 @@ def main(argv=None):
         ap.error(f"--pair {a.pair!r}: want T0,T1, two different type names")
     raw = json.loads(Path(a.plan).read_text())
     runs = [tuple(float(v) for v in r.split(",")) for r in a.run] if a.run else None
-    new, rep = repack(raw, a.S, runs, a.target, a.gap, a.ext, pair=pair)
+    try:
+        new, rep = repack(raw, a.S, runs, a.target, a.gap, a.ext, pair=pair)
+    except ValueError as e:
+        print("SEAM_REPACK REFUSE", e)
+        return 2
     Path(a.out).write_text(json.dumps(new, indent=1) + "\n")
     Path(a.out + ".rep.json").write_text(json.dumps(rep, indent=1) + "\n")
     print(json.dumps(rep)[:1500])
