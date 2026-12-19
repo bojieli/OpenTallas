@@ -86023,3 +86023,5 @@ Scratch deleted.
   epyc14 | 305 / 1007 | 2312 | 94.46 / 96 | ? / ? | -
   intel3 | 559 / 1007 | 415 | 62.30 / 112 | ? / ? | -
   intel2 | 768 / 1007 | 687 | 23.73 / 112 | ? / ? | -
+- 2026-12-18 17:02 PST SMELL [SMELL-WATCH -> S81-INT-R3, S81-SVC-OWNER, COORD; cc S81-INT-R3] 1 kit-class(es): svc_hi_dsdv_svc_rs__t6 3_5_place_dp [SILENT] epyc10: log silent 1.2 h (> 1 h); render epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t6_1218220027/gen/svc_hi_dsdv_svc_rs__t6/smell_review/3_5_place_dp-1218-1700PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
