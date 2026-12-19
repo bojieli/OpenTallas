@@ -692,14 +692,17 @@ def ovf_work(work, t0=0.0, c=None, env=None, route=False, settle_s=20, now=None)
                 d, wait_final = None, True      # GRT is writing its final table: stop on that total, not on the capped iteration count
         if d:
             d["log"] = os.path.basename(p)
+            d["overflow_total_source"] = "final GRT table" if d["rule"] == "FINAL_OVERFLOW" else "GRT-9130 iteration line"
+            d["overflow_lower_bound"] = False
             break
     if not d and not route and not in_clock and not wait_final:      # clock-only pass running: its reports are not the signal route
         now = time.time() if now is None else now
-        pts = []
+        pts, capped = [], False
         for n, _mt, p in reports_now(rp, t0, settle_s, now):
             text = "".join(_read_lines(p))
             tot = parse_report(text)["total"]
-            if text.count("violation type:") >= REPORT_MARKER_CAP:
+            capped = text.count("violation type:") >= REPORT_MARKER_CAP
+            if capped:
                 tot = max(tot, c["OT_GRT_ABORT_ITER_OVF"] + 1)
             if pts and n <= pts[-1][0]:
                 pts = []
@@ -707,6 +710,10 @@ def ovf_work(work, t0=0.0, c=None, env=None, route=False, settle_s=20, now=None)
         d = ovf_iter_decide(pts, c)
         if d:
             d["log"] = "congestion-%d.rpt" % d["iteration"]
+            # P8 (R86): this image printed no GRT-9130 line, so `overflow` is the congestion REPORT's sum; a report at its marker cap holds a sample (20,000 markers of
+            # 4,289,077 overflow on S81-SVC-OWNER row_t7): its sum is a LOWER BOUND, never the router's total
+            d["overflow_total_source"] = "congestion report sum (capped at %d markers: LOWER BOUND, no GRT-9130 line in this log)" % REPORT_MARKER_CAP if capped else "congestion report sum"
+            d["overflow_lower_bound"] = capped
     if not d:
         return None
     base = os.path.basename(os.path.dirname(lg))
@@ -727,6 +734,7 @@ def ovf_record(work, d, c, now=None):
     if "cong" not in d:
         d["cong"] = cong_work(work, d)      # CONG-CLASS: the kind of congestion and its fix (the wave launches the next attempt with gen_env)
     rec = {"schema": "opentallas.next_iteration.v1", "type": d["type"], "work": work, "rule": d["rule"], "overflow": d["overflow"],
+           "overflow_total_source": d.get("overflow_total_source"), "overflow_lower_bound": bool(d.get("overflow_lower_bound")),
            "cong_class": d["cong"].get("class"), "fix": d["cong"].get("fix"), "cong": d["cong"],
            "iteration": d["iteration"], "why": d["why"], "log": d.get("log"), "hotspot": d["hotspot"], "pass": d.get("pass", "signal"),
            "kept": "placed / CTS databases under run/results", "action": "widen the floorplan at the hot spot and launch the next iteration; "
@@ -1005,9 +1013,9 @@ def cong_classify(f):
                        "congested_bins": len(f.get("bins") or {}), "layer_rows": len(layers),
                        "die_known": bool(f.get("die")), "macros_read": len(f.get("macros") or []),
                        "placement_read": False}      # these rules read routing demand, never the placement verdict (auto_geom.json)
-    ev.append("examined: overflow total %s%s, %d congestion markers (H %d V %d)%s, %d congested gcell bins, %d layer rows, die %s, %d macros"
+    ev.append("examined: overflow total %s%s, %s%d congestion markers (H %d V %d)%s, %d congested gcell bins, %d layer rows, die %s, %d macros"
               % ("NOT READ" if total_read is None else total, "" if not f.get("total_source") else " from %s" % f["total_source"],
-                 marks, marks_hv.get("H", 0), marks_hv.get("V", 0),
+                 "a sample of " if any(cap_hv.values()) else "", marks, marks_hv.get("H", 0), marks_hv.get("V", 0),
                  " AT THE PER-DIRECTION MARKER CAP (%s): its SUMS are lower bounds and its SHARES are not bounds at all"
                  % ",".join(k for k in ("H", "V") if cap_hv.get(k)) if any(cap_hv.values()) else "",
                  len(f.get("bins") or {}), len(layers), "read" if f.get("die") else "UNKNOWN", len(f.get("macros") or [])))
@@ -1028,7 +1036,7 @@ def cong_classify(f):
     # failing check, so it fails here instead (fix "measure": re-read the total, tools/autopilot/reclass_next_iteration.py).
     if total_read is None:
         ev.append("no overflow total was read from this kit: neither the stop decision nor a completed final GRT table supplied one, "
-                  "so this is NOT a measurement of zero congestion")
+                  "so this is NOT a measurement of zero congestion" + ("; the stop overflow is a %s: refused to judge on it (re-read the router's total)" % f["total_unread_why"] if f.get("total_unread_why") else ""))
         return done("UNMEASURED", why_unmeasured="no total read")
     # UNMEASURED guard 2: the total and this same record's own evidence field disagree.  cong.total 0 was published beside evidence
     # "H 70187 V 69810" on dsdv_slice_kv512_C__t1 (stop overflow 139997, 12-15).  Both numbers may not go on one object: refuse.
@@ -1179,7 +1187,10 @@ def cong_features(work, decision=None, macros_path=None, read_odb=False):
     absolute path (reclass_next_iteration.py hands over the log it found); macros_path replaces WORK/review/macros.tsv.  Without that file a
     kit with macro LEFs takes its macros from its placed ODB (odb_macros), else f["macros_unknown"] says why (never zero macros)."""
     f = {}
-    if decision:
+    if decision and decision.get("overflow_lower_bound"):
+        f["total"] = None       # P8: the decision's overflow is a capped report sum, not the router's total: the class is NOT judged on it (UNMEASURED, fix measure)
+        f["total_unread_why"] = decision.get("overflow_total_source") or "capped congestion report"
+    elif decision:
         f["total"] = decision.get("overflow")
         if f["total"] is not None:
             f["total_source"] = "the stop decision (%s)" % (decision.get("rule") or "overflow")
