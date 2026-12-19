@@ -86833,3 +86833,4 @@ intel3: ok
   NO-PROGRESS epyc10 gen 4_1_cts stage 37.9 h job 38.0 h: no new meaningful log line for 26.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc9 eng_t1_m9grant launch stage 12.8 h job 12.8 h: no new meaningful log line for 12.6 h; last: ot-run: RAN on epyc9 (unit oth-ubuntu-201535-1797602042): exit 0
   NO-PROGRESS epyc14 gen 3_5_place_dp stage 8.6 h job 9.8 h: no new meaningful log line for 8.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-18 18:52 PST FLEET load table: 2026-12-19T02:52:53Z | intel2 40.08/112 689GB MemAvailable, disk 81% used | epyc7 59.57/96 538GB MemAvailable, disk 52% used | epyc8 15.64/96 691GB MemAvailable, disk 87% used | epyc9 78.47/96 412GB MemAvailable, disk 87% used | epyc10 58.09/96 472GB MemAvailable, disk 98% used | epyc13 32.38/96 820GB MemAvailable, disk 56% used | epyc14 78.32/96 330GB MemAvailable, disk 69% used | intel3 70.17/112 501GB MemAvailable, disk 87% used

@@ -8084,3 +8084,4 @@
 - 2026-12-18 18:30 PST FLEET epyc8 disk 18:30 PST: 87% used, 1023 GB free
 - 2026-12-18 18:40 PST FLEET epyc8 disk 18:40 PST: 87% used, 1021 GB free
 - 2026-12-18 18:50 PST FLEET epyc8 disk 18:50 PST: 87% used, 1018 GB free
+- 2026-12-18 18:52 PST FLEET load table: 2026-12-19T02:52:53Z | intel2 40.08/112 689GB MemAvailable, disk 81% used | epyc7 59.57/96 538GB MemAvailable, disk 52% used | epyc8 15.64/96 691GB MemAvailable, disk 87% used | epyc9 78.47/96 412GB MemAvailable, disk 87% used | epyc10 58.09/96 472GB MemAvailable, disk 98% used | epyc13 32.38/96 820GB MemAvailable, disk 56% used | epyc14 78.32/96 330GB MemAvailable, disk 69% used | intel3 70.17/112 501GB MemAvailable, disk 87% used
