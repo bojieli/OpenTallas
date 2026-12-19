@@ -3,6 +3,8 @@ import base64
 import gzip
 import hashlib
 import json
+
+import pytest
 import sys
 from pathlib import Path
 
@@ -1660,13 +1662,20 @@ def test_a_swap_allowed_row_lets_the_named_record_in(tmp_path, capsys):
     assert swap_allowed.read(d)[0] == {("KV", "a", r2)}
 
 
-def _pin_run(tmp_path, pin_db, capsys):
+def fit_rows(*pairs, verdict="FITS"):
+    """a lanes/DIE-FIT.tsv with one row per (unit, db sha256), die KV"""
+    return "# seeded\n" + "".join("KV\t%s\tyes\tno\t%s\t%s\t0\t0\t0\n" % (u, db[:12], verdict) for u, db in pairs)
+
+
+def _pin_run(tmp_path, pin_db, capsys, fit=True, verdict="FITS"):
     """publish KV a counted on r1/X, then with a candidate r2/Y newer; DIE-BOUND pins the unit to `pin_db`"""
     lanes = seed_required_ledgers(tmp_path)
     cache = tmp_path / "c.json"
     cache.write_text(json.dumps(CACHE))
     S.write([item("a", record="1" * 64, odb_sha256=X, generated="1")], cache, tmp_path, "t1")
     (lanes / "DIE-BOUND.tsv").write_text("# seeded\nKV\ta\t%s\tCOORD R83 pin (test)\n" % pin_db)
+    if fit:
+        (lanes / "DIE-FIT.tsv").write_text(fit_rows(("a", pin_db), verdict=verdict))
     capsys.readouterr()
     rows = S.write([item("a", record="1" * 64, odb_sha256=X, generated="1"), item("a", record="2" * 64, odb_sha256=Y, generated="2")], cache, tmp_path, "t2")
     return by_unit(rows)["a"], lanes, capsys.readouterr().err
@@ -1680,6 +1689,37 @@ def test_a_die_bound_pin_to_another_database_is_the_authorisation_and_says_so(tm
     assert "; SWAP VIA DIE-BOUND PIN" in (lanes / "COUNT-CHANGES.tsv").read_text()
     assert "SWAP VIA DIE-BOUND PIN: 1 unit(s)" in (lanes / "PUBLISHED-COUNT.txt").read_text()
     assert "CANDIDATE WAITING" not in err
+
+
+@pytest.mark.parametrize("how", ["no file", "not FITS"])
+def test_a_die_bound_pin_without_a_die_fit_row_does_not_swap_and_the_candidate_waits(tmp_path, capsys, how):
+    """R86 P28 (COUNT-AUDIT): the pin authorises the move only for a database lanes/DIE-FIT.tsv says FITS this die's plan: otherwise the counted record is kept and the
+    candidate is reported in CANDIDATES-WAITING (a pin cannot move a unit onto a database that does not fit its die)"""
+    if how == "not FITS":
+        a, lanes, err = _pin_run(tmp_path, Y, capsys, verdict="MISMATCH")
+    else:
+        a, lanes, err = _pin_run(tmp_path, Y, capsys, fit=False)
+    assert (a["record"], a["odb_sha256"]) == ("1" * 64, X)
+    assert "candidate waiting: KV a" in err and "SWAP VIA DIE-BOUND PIN" not in err
+
+
+def test_a_die_fit_row_for_another_database_or_unit_does_not_authorise_the_swap(tmp_path, capsys):
+    lanes = seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    S.write([item("a", record="1" * 64, odb_sha256=X, generated="1")], cache, tmp_path, "t1")
+    (lanes / "DIE-BOUND.tsv").write_text("# seeded\nKV\ta\t%s\tpin\n" % Y)
+    (lanes / "DIE-FIT.tsv").write_text(fit_rows(("a", X), ("b", Y)) + "QC\ta\tyes\tno\t%s\tFITS\t0\t0\t0\n" % Y[:12])     # FITS rows exist, but for the counted database of a, for another unit, and for another DIE
+    capsys.readouterr()
+    rows = S.write([item("a", record="1" * 64, odb_sha256=X, generated="1"), item("a", record="2" * 64, odb_sha256=Y, generated="2")], cache, tmp_path, "t2")
+    assert by_unit(rows)["a"]["odb_sha256"] == X and "SWAP VIA DIE-BOUND PIN" not in capsys.readouterr().err
+
+
+def test_die_fit_fits_reads_only_fits_rows_and_a_missing_file_is_empty(tmp_path):
+    f = tmp_path / "DIE-FIT.tsv"
+    assert S.die_fit_fits(f) == set()
+    f.write_text("# header\ndie\tunit\tstage1\tsigned\tdb\tverdict\tmissing\nQC\tu1\tyes\tyes\t5e4d3826ac1c\tFITS\t0\nQC\tu2\tyes\tno\t111111111111\tMISMATCH\t3\nshort\n")
+    assert S.die_fit_fits(f) == {("QC", "u1", "5e4d3826ac1c")}
 
 
 def test_a_die_bound_pin_to_the_counted_database_holds_the_counted_record(tmp_path, capsys):
@@ -1837,6 +1877,7 @@ def test_a_unit_counted_with_a_blank_record_is_guarded_by_its_database(tmp_path,
     # a DIE-BOUND pin to that database moves the unit, and says so
     _blank_the_record(lanes, "a")
     (lanes / "DIE-BOUND.tsv").write_text("# seeded\nKV\ta\t%s\tCOORD R83 pin (test)\n" % Y)
+    (lanes / "DIE-FIT.tsv").write_text(fit_rows(("a", Y)))
     capsys.readouterr()
     rows = S.write([item("a", record="1" * 64, odb_sha256=X, generated="1"), item("a", record="2" * 64, odb_sha256=Y, generated="2")], cache, tmp_path, "t3")
     a, err = by_unit(rows)["a"], capsys.readouterr().err
@@ -2084,7 +2125,7 @@ def test_the_header_names_every_left_unit_and_every_pin_swap(tmp_path, capsys):
     pins = "# seeded\nKV\ta\t%s\tpin a\nKV\tb\t%s\tpin b\n" % (Y, "7" * 64)
     rows, lanes, err = _two_units_publish(tmp_path / "pin", capsys, lambda X2: [item("a", record="1" * 64, odb_sha256=X, generated="1"), item("a", record="3" * 64, odb_sha256=Y, generated="2"),
                                                                            item("b", record="2" * 64, odb_sha256=X2, generated="1"), item("b", record="4" * 64, odb_sha256="7" * 64, generated="2")],
-                                          ledgers={"DIE-BOUND.tsv": pins})
+                                          ledgers={"DIE-BOUND.tsv": pins, "DIE-FIT.tsv": fit_rows(("a", Y), ("b", "7" * 64))})
     head = (lanes / "PUBLISHED-COUNT.txt").read_text()
     assert "SWAP VIA DIE-BOUND PIN: 2 unit(s): KV a %s -> %s, KV b %s -> %s" % ("1" * 12, "3" * 12, "2" * 12, "4" * 12) in head
 
@@ -2093,7 +2134,7 @@ def test_a_duplicate_die_bound_key_is_announced_and_the_last_row_wins(tmp_path, 
     """R84 K6: w457 / w517 had two rows each; the old rows only hid behind file order"""
     dup = "# seeded\nKV\ta\t%s\told pin\nKV\ta\t%s\tnew pin\n" % (X, Y)
     rows, lanes, err = _two_units_publish(tmp_path, capsys, lambda X2: [item("a", record="1" * 64, odb_sha256=X, generated="1"), item("a", record="3" * 64, odb_sha256=Y, generated="2"),
-                                                                       item("b", record="2" * 64, odb_sha256=X2, generated="1")], ledgers={"DIE-BOUND.tsv": dup})
+                                                                       item("b", record="2" * 64, odb_sha256=X2, generated="1")], ledgers={"DIE-BOUND.tsv": dup, "DIE-FIT.tsv": fit_rows(("a", Y))})
     assert "DIE-BOUND DUPLICATE KEYS (the last row wins): KV a %s -> %s" % (X[:12], Y[:12]) in err
     assert "DIE-BOUND DUPLICATE KEYS: 1 unit(s): KV a %s -> %s" % (X[:12], Y[:12]) in (lanes / "PUBLISHED-COUNT.txt").read_text()
     assert by_unit(rows)["a"]["odb_sha256"] == Y                                                                     # the last row won

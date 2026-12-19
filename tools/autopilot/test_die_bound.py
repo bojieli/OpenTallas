@@ -91,6 +91,7 @@ def test_the_tally_reads_what_the_writer_wrote(tmp_path):
     idx = _index(tmp_path, [("qwen_kvsys", "a", "2" * 64, Y)])
     (lanes / "DIE-BOUND.tsv").write_text("# seeded\n")
     D.add(lanes, "KV", "a", Y, "2" * 64, EV, index=idx)
+    (lanes / "DIE-FIT.tsv").write_text("# seeded\nKV\ta\tyes\tno\t%s\tFITS\t0\t0\t0\n" % Y[:12])        # the pin moves a unit only onto a database DIE-FIT says FITS (R86 P28)
     rows = S.write([item("a", record="1" * 64, odb_sha256=X, generated="1"), item("a", record="2" * 64, odb_sha256=Y, generated="2")], cache, tmp_path, "t2")
     assert by_unit(rows)["a"]["odb_sha256"] == Y
 
