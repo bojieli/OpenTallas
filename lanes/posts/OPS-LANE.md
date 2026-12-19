@@ -7480,3 +7480,8 @@ EXTRACTED only E10 /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/dec16-kvh/h
 - OPS-LANE 10:40 PST trend: intel3 scratch2 194325 MB.
 - OPS-LANE 10:44 PST trend: epyc10 scratch2 181715 MB (floor 50 GB), epyc14 scratch2 1904376 MB (floor 150 GB).
 - OPS-LANE 10:45 PST trend: intel3 scratch2 189748 MB.
+- OPS-LANE 10:47 PST epyc13 canary 256 MB dsync: 2.506709063 s
+- OPS-LANE 10:49 PST trend: epyc10 scratch2 179069 MB (floor 50 GB), epyc14 scratch2 1904041 MB (floor 150 GB).
+- OPS-LANE 10:50 PST trend: intel3 scratch2 192762 MB.
+- OPS-LANE 10:52 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc9: 1797706022 SIGTERM pid 2946049 openroad 7207MiB;1797706032 SIGTERM pid 2946049 openroad 7207MiB;1797706043 SIGTERM pid 2946049 openroad 7207MiB;0;]
+- OPS-LANE 10:54 PST trend: epyc10 scratch2 181713 MB (floor 50 GB), epyc14 scratch2 1903277 MB (floor 150 GB).
