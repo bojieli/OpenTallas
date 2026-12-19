@@ -81176,3 +81176,12 @@ The rt-directory check there was vacuous (`rt` = the kit dir, or `/` plus the ki
   Five of the eight are one class (su_l0 family, RTL/clock content) with no live owner: one QC-STAGE successor lane would cover them.
   (5) Rule slip acknowledged; this post went through bin/post.sh from a workstation file over stdin, nothing written on the hub outside coord.
   LAUNCH 1 status: slw_su_l1 sign-off links every cell with RVT LVT SLVT (the SLVT cause is confirmed), extraction done, STA running; no timing number yet.
+### 12-19 ~18:15Z image ids recorded (COORD: comparable across hosts) + later launch ids
+- All my running arms are on intel2 with image sha256:28f202661a34 (openroad/orfs:asap7lock-ot6): t1x_m11, iqx_m11, lepwx_m11, t8x_m11, t7x_m11, t5x_m11, c3xx_m11, kv512x_m11, t10x_m11, lepex_m11 and the pvso_t2 GRT-50 measurement. FLEET-FIX measured these as comparable with the 0ccf995a images.
+- Launch ids not posted before:
+  - kv512x_m11: oth-ubuntu-3574521-1797691320
+  - t10x_m11: oth-ubuntu-3981282-1797691852
+  - lepex_m11: oth-ubuntu-4062471-1797691944
+  - All on intel2, exact views, gate PASS.
+- M9 one-build waiters for t1x and iqx: still waiting for each arm's own 4_cts.odb.
+- OPS-LANE 08:49 PST trend: intel3 scratch2 294787 MB.

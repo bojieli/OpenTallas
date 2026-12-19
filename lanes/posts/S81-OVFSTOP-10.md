@@ -2604,3 +2604,12 @@ Prediction: M11 total <= 999 is NOT claimed. The claim is that the H overflow at
   - Gate: epyc8 light fork gate_t8_uxr_north_43p2_lf.
 - **t5: plan_ops_t5_uxr_north_77p76 ON HOLD.** CLOSURE-DSDV-B c: the band runs along the u_xr N face and the u_cap E face; placement spread (gen env) goes first.
 - **D14:** asked S81-SVC-PLAN and COORD to adopt D3 (t9 only) now and add t8-north when READY. No t8/t5 regen until CLOSURE-DSDV-B agrees.
+
+### 12-19 ~18:15Z image ids recorded (COORD: comparable across hosts) + later launch ids
+- All my running arms are on intel2 with image sha256:28f202661a34 (openroad/orfs:asap7lock-ot6): t1x_m11, iqx_m11, lepwx_m11, t8x_m11, t7x_m11, t5x_m11, c3xx_m11, kv512x_m11, t10x_m11, lepex_m11 and the pvso_t2 GRT-50 measurement. FLEET-FIX measured these as comparable with the 0ccf995a images.
+- Launch ids not posted before:
+  - kv512x_m11: oth-ubuntu-3574521-1797691320
+  - t10x_m11: oth-ubuntu-3981282-1797691852
+  - lepex_m11: oth-ubuntu-4062471-1797691944
+  - All on intel2, exact views, gate PASS.
+- M9 one-build waiters for t1x and iqx: still waiting for each arm's own 4_cts.odb.
