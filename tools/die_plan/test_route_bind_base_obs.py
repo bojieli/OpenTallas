@@ -144,3 +144,19 @@ def test_the_receipt_names_the_hashed_base_sha(tmp_path, digest_equal):
     p, base = world(tmp_path)
     RB.check_only(p, "img", runner=runner(M8, M8), mem=8, base_odb=base, base_sha256=sha(base).upper())     # case-insensitive
     assert RB.receipts(tmp_path / "rep")[0]["design_obstructions"]["base_odb_sha256"] == sha(base)
+
+
+def test_the_cli_passes_base_odb_and_base_sha256_through_to_check_only(monkeypatch, capsys):
+    """COORD #384 follow-up: a CLI that dropped --base-sha256 would fail closed silently (every base refused): pin the wiring"""
+    got = {}
+
+    def fake(odb, image, docker="sudo docker", **kw):
+        got.update(odb=odb, image=image, docker=docker, **kw)
+        return "receipt"
+    monkeypatch.setattr(RB, "check_only", fake)
+    assert RB.main(["check", "--odb", "/r/6_final.odb", "--image", "img", "--base-odb", "/c/base.odb",
+                    "--base-sha256", "ab" * 32]) == 0
+    assert got["base_odb"] == "/c/base.odb" and got["base_sha256"] == "ab" * 32 and got["odb"] == "/r/6_final.odb"
+    got.clear()
+    RB.main(["check", "--odb", "/r/6_final.odb", "--image", "img"])
+    assert got["base_odb"] is None and got["base_sha256"] is None
