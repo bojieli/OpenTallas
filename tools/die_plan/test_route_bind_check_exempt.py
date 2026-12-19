@@ -246,10 +246,12 @@ def test_only_counted_markers_leave_the_old_receipt_shape(chk):
     assert set(e) == OLD_KEYS and e["how"] == OLD_HOW and e["drc"] == 1 and e["violations"] == 1
 
 
-def test_the_model_replay_of_the_sta_region_database(chk):
-    """the real per-marker fixture of sta_region_nb0_h17_n7_s8_bt3 (1d8230501dac): 26 markers, unmodified exempt() with measured gaps ->
-    26 exempt, 0 left (CLOSURE-DRC k3_exempt.json, EXTRACTED 12-19)"""
-    d = json.loads((HERE / "test_route_bind_check_exempt.sta_region_1d8230501dac.json").read_text())
+@pytest.mark.parametrize("name,total", [("sta_region_1d8230501dac", 26), ("w457_dbc8f86a87b7", 13), ("w517_fc082a9674e9", 12)])
+def test_the_model_replay_of_the_real_databases(chk, name, total):
+    """the real per-marker fixtures of CLOSURE-DRC (k3_exempt.json, EXTRACTED 12-19): sta_region_nb0_h17_n7_s8_bt3 1d8230501dac 26,
+    sle_cland_w457_e_s9 dbc8f86a87b7 13, sle_cland_w517_n_s10_2 fc082a9674e9 12; unmodified exempt() with measured gaps -> all exempt,
+    0 left, and the receipt passes the re-derivation of fault() / find_receipt with the same numbers"""
+    d = json.loads((HERE / ("test_route_bind_check_exempt.%s.json" % name)).read_text())
     rpt, gaps, special = "", {}, set()
     for row in d["rows"]:
         srcs = row["srcs"]
@@ -261,8 +263,10 @@ def test_the_model_replay_of_the_sta_region_database(chk):
             if rest.startswith("CLOCK") or not rest.endswith("/-"):
                 special.add(n)
     e = chk.run(rpt, special=sorted(special), gaps=gaps)
-    assert d["total"] == 26 and numbers(e) == (0, 26, 26, 26)
-    assert len(e["measured"]) == 26 and len(e["exempt_first"]) == 20 and RB.fault(chk.tmp / "base", e) is None
+    assert d["total"] == total and numbers(e) == (0, total, total, total)
+    assert len(e["measured"]) == total and len(e["exempt_first"]) == min(20, total) and RB.fault(chk.tmp / "base", e) is None
+    got = RB.find_receipt(chk.tmp / "base", None, sha(chk.p))
+    assert got["drc"] == 0 and set(got) == {"path", "kind", "drc", "added", "antenna", "how", "rechecked", "evidence", "dir"}
 
 
 # 13: the sign-off side
@@ -421,3 +425,27 @@ def test_raising_the_count_with_the_genuine_measurement_is_refused(chk, genuine)
 def test_a_measurement_listed_for_a_marker_that_is_not_exempt_is_refused(chk, genuine):
     d, ok, bad = genuine
     assert refused(chk, d, measured=[dict(marker=key(r), **OK) for r in ok] + [dict(marker=key(bad), **OK)])   # counts and nets unchanged
+
+
+# ---- reviewer 401: absent keys = no exemption (never nulls); present-but-empty / null / inconsistent keys are refused ------------
+def test_a_database_with_no_exempt_marker_writes_no_exemption_keys_at_all(chk):
+    e = chk.run("", special=("clk",))
+    assert not NEW_KEYS & set(e) and not any(v is None for k, v in e.items() if k in ("markers_total", "markers_exempt"))
+    d = chk.tmp / "base"
+    assert RB.find_receipt(d, None, sha(chk.p))["drc"] == 0 and RB.exempt_fault(e, "") is None
+
+
+@pytest.mark.parametrize("change", [
+    dict(markers_total=None, markers_exempt=None), dict(markers_exempt=None), dict(markers_exempt=0), dict(markers_exempt=0, markers_total=1),
+    dict(measured=None), dict(measured=[]), dict(exempt_nets=None), dict(exempt_nets=[]), dict(special_nets=None), dict(special_nets=[]),
+    dict(exempt_first=None), dict(exempt_first=[]), dict(exempt_rule=None), dict(exempt_rule="")])
+def test_present_but_null_empty_or_inconsistent_exemption_keys_are_refused(chk, genuine, change):
+    d, ok, bad = genuine
+    assert refused(chk, d, **change)
+
+
+def test_exemption_keys_on_a_receipt_with_nothing_to_exempt_are_refused(chk):
+    e = chk.run("", special=("clk",))
+    d = chk.tmp / "base"
+    assert refused(chk, d, markers_total=None, markers_exempt=None)
+    assert refused(chk, d, markers_total=0, markers_exempt=0)
