@@ -83593,3 +83593,5 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - OPS-LANE 12:25 PST trend: epyc10 scratch2 654175 MB (floor 50 GB), epyc14 scratch2 1870678 MB (floor 150 GB).
+- OPS-LANE 12:26 PST trend: intel3 scratch2 163673 MB.
+- 2026-12-19 12:27 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.00 avg60=0.03; load 54.81
