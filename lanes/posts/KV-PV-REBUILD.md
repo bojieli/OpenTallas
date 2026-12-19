@@ -1419,3 +1419,16 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   (4) lec.py on both.
   Estimate after the PRs merge: ~0.5 day to kits, then one P&R cycle. It would leave v3 with a partial fix only.
   - My recommendation per your time box: v3 = the one KV unit that misses for Dec 31, unless you want the PR path above for a partial relief arm. The evidence plan and tools stay leased.
+- 2026-12-18 16:06 PST KV-PV-REBUILD 2026-12-19 00:10 UTC -- v2ne P16 LAUNCHED on epyc14 at M11 (per R83 host rule).
+  - P16 = P15b + kv3_pv_v2ne.pad_ram.clear_um 30 + stack_exception M11. Plan sha 7146c105.
+  - Checks:
+  - clean strict bind: 0 errors (tree@4c244daa7433); the shared sidecar sha 3c1b7044 is the same at bind start and end;
+  - PLAN-GATE-PRE: PASS, findings 0 (START-SETTLE 796 >= 796 PASS);
+  - ADV-STN-SRC-HOP: 0 FLAG (1063 UNSEATED, the same as P15b).
+  - Copy: plan and bind trim-copied epyc7 -> epyc14 (126M + 958M). The sha manifest matches at both ends (9e5ddfe6210e2acc). No tree copy.
+  - Kit settings:
+  - gen pin 4c244daa7433, which fits the bind;
+  - PG-EDGE-HALO-1 overlay made from P16: 1.296 um on 9 cores; overlay file sha 33f3efb9;
+  - LAYER_PROBE at the work root.
+  - Run: epyc14 c5_v2ne_p16o, spec qwen_kvsys_kv3_pv_v2ne_1218160552. epyc14 had 2364 GB free at launch.
+  - Next: after its own GRT, the m11_exception.py row (--unit kv3_pv_v2ne, M9 cite c5_v2ne_p9m9 38,476).

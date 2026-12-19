@@ -84691,3 +84691,16 @@ Order note: swap_allowed.py needs the record in the INDEX: [b] then [c]; [d] las
 | 2026-12-19T00:05Z | 29 | 11 | 4 | 14 | 176 | 55 | 17 | 104 | 66 | +4 |
 - 2026-12-18 16:05 PST HOST-REPORT 2026-12-18 16:05 | tolera L46.08/112 units0 free699G | loved- L25.07/96 units15 free2552G | outgoi L27.38/96 units21 free427G | renewe L88.39/96 units40 free985G | civil- L57.85/96 units16 free162G | mighty L45.44/96 units16 free467G | exact- L72.75/96 units18 free2364G | helped L42.22/112 units14 free145G | HOST-CAPS ok (0 owned caps) | TOOL-COPY 1 copies (1 ALERT > 24 h): intel2:keep_renew_all.sh[PINNED-RT,68 h]
 - OPS-LANE 16:05 PST trend: epyc10 scratch2 165005 MB (floor 50 GB), epyc14 scratch2 2419802 MB (floor 150 GB).
+- 2026-12-18 16:06 PST KV-PV-REBUILD 2026-12-19 00:10 UTC -- v2ne P16 LAUNCHED on epyc14 at M11 (per R83 host rule).
+  - P16 = P15b + kv3_pv_v2ne.pad_ram.clear_um 30 + stack_exception M11. Plan sha 7146c105.
+  - Checks:
+  - clean strict bind: 0 errors (tree@4c244daa7433); the shared sidecar sha 3c1b7044 is the same at bind start and end;
+  - PLAN-GATE-PRE: PASS, findings 0 (START-SETTLE 796 >= 796 PASS);
+  - ADV-STN-SRC-HOP: 0 FLAG (1063 UNSEATED, the same as P15b).
+  - Copy: plan and bind trim-copied epyc7 -> epyc14 (126M + 958M). The sha manifest matches at both ends (9e5ddfe6210e2acc). No tree copy.
+  - Kit settings:
+  - gen pin 4c244daa7433, which fits the bind;
+  - PG-EDGE-HALO-1 overlay made from P16: 1.296 um on 9 cores; overlay file sha 33f3efb9;
+  - LAYER_PROBE at the work root.
+  - Run: epyc14 c5_v2ne_p16o, spec qwen_kvsys_kv3_pv_v2ne_1218160552. epyc14 had 2364 GB free at launch.
+  - Next: after its own GRT, the m11_exception.py row (--unit kv3_pv_v2ne, M9 cite c5_v2ne_p9m9 38,476).
