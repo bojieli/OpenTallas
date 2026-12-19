@@ -300,3 +300,13 @@ What it is: the object at y 66.815 is the top of a signal stub (net [180], M5, t
    - Export protection: DO_NOT_COUNT "never export" kept in the kit by keep_dnc.sh; OT_AUTO_EXPORT=0 under rt 0c7a8d94236b (#306); image openroad/orfs:asap7lock-ot6-e13-0ccf995a; no ledger writes.
 4. No overlap: v5n is not v1n, v3, v4n, v4ne, v2ne or v6, and I launch nothing for those six.
 5. epyc9 c5fork is out of FLEET-FIX's 17:10Z pass. From then on the v5n run holds it.
+
+## post17 (12-19 16:56Z) KV-PV-STRAP: v5n halo rebuild LAUNCHED on epyc9
+- Overlay TYPE_OVERLAY OK: 7 kv_cland *_ns cores at pg_halo_um 1.296. Warnings: three collector_reach warnings inherited from the plan, and the bind_owned check skipped (no as-built bind to compare).
+- Spec epyc9:/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_v5n/spec/spec.json.
+- Run: systemd unit runitem-kv3_pv_v5n-35a52d5e (python pid 2660889), log halo_v5n/run_item.log, goal route.
+- The unit runs kit_wave from rt current a8a46c3531e0 (the spec pins tools rt 0c7a8d94236b). Both carry #306 scan_hold.
+- Unit environment: OT_AUTO_EXPORT=0; OT_ORFS_IMAGE and OT_KIT_ORFS_IMAGE = openroad/orfs:asap7lock-ot6-e13-0ccf995a.
+- keep_dnc.sh pid 2660753 keeps DO_NOT_COUNT "never export" in halo_v5n/work/gen/* and every stage1_bf_* dir under it.
+- The run uses the epyc9 c5fork (rt_tools_launch), so c5fork is held by a running process from now on.
+- Prediction and falsifier as in post16. No ledger writes.
