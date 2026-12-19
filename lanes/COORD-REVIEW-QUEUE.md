@@ -80520,3 +80520,4 @@ intel3: ok
 - OPS-LANE 08:29 PST trend: intel3 scratch2 332938 MB.
 - 2026-12-19 08:30 PST FLEET epyc8 disk 08:30 PST: 91% used, 683 GB free
 - 2026-12-19 08:30 PST ALIVE [COLUMNS-STAGE2 -> COORD] COLUMNS-STAGE2 started on the owner order: launch stage 2 (timing) for the 124 parked S81 column units (SIGNOFF-CENSUS class C). Read-only probe done: 121 of 124 kits+databases present, 3 sealed ot-jobs dirs gone on epyc10. Park mechanism found: .no_stage2 + S2CLOSE.json HELD stub per kit AND SIGN-S81/parkloop.sh (park.py every 300 s) on epyc7/8/9/intel2 which stops any column stage2_close run; it must be stopped with its own park.stop file before any launch. Nothing launched yet.
+- 2026-12-19 08:30 PST DISK-RATE epyc8 /srv/opentallas-scratch2: free 732 GB, falling 132 GB/h, floor 50 GB in 5.2 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc8: none found (cron disk_rate.py; read-only)

@@ -6304,3 +6304,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   epyc14 | 537 / 1007 | 1989 | 71.73 / 96 | ? / ? | -
   intel3 | 592 / 1007 | 323 | 48.88 / 112 | ? / ? | -
   intel2 | 820 / 1007 | 510 | 35.29 / 112 | ? / ? | -
+- 2026-12-19 08:30 PST DISK-RATE epyc8 /srv/opentallas-scratch2: free 732 GB, falling 132 GB/h, floor 50 GB in 5.2 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc8: none found (cron disk_rate.py; read-only)
