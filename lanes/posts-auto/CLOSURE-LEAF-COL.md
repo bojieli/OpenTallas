@@ -1,0 +1,1 @@
+- 2026-12-19 09:30 PST DONE [CLOSURE-LEAF-COL] ot-run oth-ubuntu-3963070-1797697779 on outgoing-giraffe: rc=0 after 3641 s, ended 17:30:17 env=wave+7, log /srv/opentallas-scratch2/claude/CLOSURE-LEAF-COL/t7/it15_arm/it15_grt.log, cmd: --hosts epyc8 --strict-host --mem 96 --threads 8 --dir /srv/opentallas-scratch2/claude/CLOSURE-LEAF-COL/t7/it15_arm/kit/gen/ot_s81sl_leaf__t
