@@ -1617,3 +1617,21 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - That means re-planning 4 counted types (2160 cut) at minimum. It is no longer a contained v3 fix.
   - I do not recommend it for Dec 31. The v3 option still in play is the P17 partial-relief arm (257 ring hard, 416 soft): its private root, the gate with CABIND, then an M11 kit for measurement.
   - Still running: the outline-only control binds (g69c/g86c/g95c, merged tables, settle 796 in compact private copies, strace on g95c). They are diagnostic only (their E-face landing pins end up off-boundary). Gate and ADV results follow.
+- 2026-12-18 17:00 PST KV-PV-REBUILD 2026-12-19 02:00 UTC -- v3 P17 partial-relief arm: prediction and falsifier, posted BEFORE launch. Nothing launched yet.
+  - Arm: P17 (L2393 split into 415 + 256; w257 ring HARD at (1918.08, 267.84); w416 ring SOFT because it cannot be placed, >= 469 vs 402.84 EXTRACTED).
+  - Order: private nlink-1 root -> compact private plan (canonical sha equal) -> merged #326 settle 796 -> strict bind -> PLAN-GATE-PRE WITH CABIND -> ADV -> one M11 kit.
+  - The kit is labelled MEASUREMENT, has DO_NOT_COUNT, and uses its own placement. The M11 route runs under owner 12-18 with the M9 cite c5_v3_p9m9 (GRT 183,901; record saved in the hub tgz 09f14e20).
+  - Baseline (EXTRACTED, c5_v3_o11c, same flow at M11):
+  - real 2D overflow 2,158,137;
+  - the run aborted ITER_OVERFLOW with capped iteration overflow 178,097, hot box (2107,172)-(2150,215).
+  - What partial relief changes (PREDICTION, from P17_PREDICTION.json written 12-18 21:45Z, before any P17 bind):
+  - Of the 10.7k um2 of soft ring cells in the SE corner, 6.6k um2 remain (only the 257 ring is hard). The hot box stays in place.
+  - v3 M11 overflow <= 0.8x baseline: <= ~140k capped iteration measure, <= ~1.73M real 2D.
+  - Success per your decision rule: measured M11 GRT within 5x of the 999 gate, i.e. final overflow <= 4,995.
+  - MY PREDICTION: this arm does NOT meet it. A reduction of at most 20% from 2.16M cannot reach 4,995. I expect the 12-21 18:00 PST decision to come out "v3 misses".
+  - Falsifiers:
+  - (F1) measured final overflow <= 4,995 falsifies my pessimism: the arm succeeds;
+  - (F2) overflow within 10% of baseline (>= 1.94M real 2D, or >= 160k capped) with the hot box unchanged falsifies the P17 relief prediction itself: the split did nothing.
+  - Reported: both measures, the hot-box location, and the first NEXT_ITERATION line.
+  - Controls: the three outline-only binds finish, then gate + ADV get posted. Their trees are then released after their small records go to the hub.
+  - The die growth is dropped as agreed.
