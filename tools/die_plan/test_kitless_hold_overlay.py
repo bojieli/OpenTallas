@@ -50,11 +50,14 @@ def test_numbers_with_decimals_and_negatives():
 
 
 @pytest.mark.parametrize("logged", ["25", "196.6", "102.1", "86.8"])
-def test_positive_logged_out_min_is_refused_without_the_plan(logged):
+def test_positive_logged_out_min_is_refused_and_names_the_donor_lint(logged):
     # sle_fw_v1__cl9d029624 / slw_su_l1__clcc9d0155 / sle_st_a_v1__cl67389ecd / sle_sc_v1__cl115da35f (SIGN-HQ f060): out = hold_out_min -25 + tap window
+    # KITLESS-OUTMIN-TEXT-1219: the fix is a donor sdc_lint.json; --plan only regenerates core_taps_ff.sdc and must not be offered as the fix
     with pytest.raises(K.KitlessError) as e:
         K.synth_sdc_lint(rec("applied vclk in_min -85 out_min " + logged))
-    assert "tap window" in str(e.value) and "--plan" in str(e.value)
+    m = str(e.value)
+    assert "tap window" in m and "--donor" in m and "sdc_lint.json" in m
+    assert "only regenerates core_taps_ff.sdc" in m and "give the plan row" not in m
 
 
 def test_negative_and_zero_logged_out_min_still_synthesise():
