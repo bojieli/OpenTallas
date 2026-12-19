@@ -86967,3 +86967,4 @@ epyc14: ok
 intel3: ok
 - OPS-LANE 19:25 PST trend: intel3 scratch2 438412 MB.
 - OPS-LANE 19:25 PST epyc13 canary 256 MB dsync: 2.518192197 s
+- 2026-12-18 19:27 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 1 event(s): sle_su_c STAGE-1 ROUTED (not signed off; timing is stage 2) job dbcfce953398
