@@ -25,8 +25,9 @@ It REFUSES (exit 2, one `REFUSED (<code>): ...` line) unless all of these hold:
                    routed the M11 kit's own placed database (sha256 of 4_cts.odb equal in both kits, the M9 kit's not newer
                    than the cited log; the cite must be a log of the M9 kit) -- a route-only M9 GRT re-run on a copy of it
   (e) M9-FAIL      COORD 12-17: --m9-fail-cite PATH:LINE proves M9 FAILED on that placement: a GRT-0096 line of the M9 kit's
-                   own 5_1_grt[.tmp].log whose Total overflow is > 999, or a lanes/CANCEL-DESIGN-FAIL.tsv row whose host and
-                   type are the M9 kit's, stage 5_1_grt, overflow > 999; either newer than the M9 config.mk
+                   own 5_1_grt[.tmp].log whose Total overflow is > 999 (or, for a provisional row, a lanes/CANCEL-DESIGN-FAIL.tsv row
+                   whose host and type are the M9 kit's, stage 5_1_grt, overflow > 999); newer than the M9 config.mk.  A FULL row
+                   cannot be cited by a CANCEL row: it is not a log of the M9 kit, so the same-base rule (d) refuses it
   UNIT / DUP       the unit is the arm dir or the kit dir (see below), and no row of the file already has it in column 0
 
 OWNER WAIVER (S81-LEAF-OVF 12-18, OWNER "go with M11 immediately" for t72; COORD-authorised): an M9 GRT that the kit's own
@@ -544,7 +545,31 @@ def placed_db(kit):
     return os.path.join(kit, "run/results/asap7/dp_%s/base/%s" % (os.path.basename(kit.rstrip("/")), PLACED_DB))
 
 
-def check_m9_same_base(fs, kit, fs9, kit9, cite):
+GRT_CMD_ITERS = re.compile(r"-congestion_iterations\s+(\d+)")
+GRT_ITER_LINE = re.compile(r"OT congestion iteration \d+/(\d+)")
+GRT_DEFAULT_ITERS = 30      # OpenROAD's default when the global_route command line has no -congestion_iterations
+
+
+def grt_iterations(fs, log):
+    """-> the number of congestion iterations the GRT run behind LOG was started with, or None when the log shows neither its global_route command line nor an
+    `OT congestion iteration k/N` line.  The command line wins (the LAST `global_route` line of the log: a clock-only pass precedes the signal pass); a command line without
+    -congestion_iterations means OpenROAD's default."""
+    raw = fs.read(log)
+    if raw is None:
+        return None
+    last_cmd, last_n = None, None
+    for ln in raw.decode(errors="replace").splitlines():
+        if ln.startswith("global_route "):
+            m = GRT_CMD_ITERS.search(ln)
+            last_cmd = int(m.group(1)) if m else GRT_DEFAULT_ITERS
+        else:
+            m = GRT_ITER_LINE.search(ln)
+            if m:
+                last_n = int(m.group(1))
+    return last_cmd if last_cmd is not None else last_n
+
+
+def check_m9_same_base(fs, kit, fs9, kit9, cite, log11):
     """-> a note for the row.  OWNER rule 'M9 cite from ONE build of the SAME placement' (KV-PVPC gap 12-19): the macro_place sha and the density do not make two builds
     the same: M9 and M11 change tracks/RC at the floorplan, so their 3_place / 4_cts databases differ (v4n o11c vs m9pair7: 3_place ecebd3ab vs 52f81b03).  The cited M9 run
     must have routed the M11 kit's OWN placed database: sha256(4_cts.odb) of the two kits is equal, and the M9 kit's 4_cts.odb is not newer than the cited log (a log
@@ -565,7 +590,18 @@ def check_m9_same_base(fs, kit, fs9, kit9, cite):
     d_t, c_t = fs9.mtime(p9), fs9.mtime(cpath)
     if d_t is None or c_t is None or d_t > c_t:
         raise Refused("M9-PAIR", "the M9 kit's %s (mtime %s) is newer than the cited log %s (mtime %s): the log cannot have read it" % (PLACED_DB, d_t, fs9.where(cpath), c_t))
-    return "same base %s sha256 %s" % (PLACED_DB, s11)
+    # R86 P20 (the t7 case: M9 ran 10 congestion iterations, the M11 kit 15): the same placed database routed with another iteration count is not the same experiment.
+    # The count is read from each run's own log (the global_route command line), not from a config that may have changed since.
+    if not log11:         # MANDATORY (review of #402): a caller that omits the M11 kit's GRT log must not skip the check silently, on any path (the owner-waiver path included)
+        raise Refused("M9-PAIR", "the M11 kit's own GRT log is not known: the number of congestion iterations of the pair cannot be compared")
+    i9, i11 = grt_iterations(fs9, cpath), grt_iterations(fs, log11)
+    if i9 is None or i11 is None:
+        raise Refused("M9-PAIR", "the number of congestion iterations of %s is not shown by its log (no global_route command line, no `OT congestion iteration k/N` line): "
+                      "the pair cannot be shown to use the same GRT settings" % (fs9.where(cpath) if i9 is None else fs.where(log11)))
+    if i9 != i11:
+        raise Refused("M9-PAIR", "the M9 run used -congestion_iterations %d (%s) but the M11 kit's own GRT used %d (%s): not the same GRT settings, the M9 result is not "
+                      "comparable.  Re-run the M9 GRT with -congestion_iterations %d" % (i9, fs9.where(cpath), i11, fs.where(log11), i11))
+    return "same base %s sha256 %s; same congestion iterations %d" % (PLACED_DB, s11, i11)
 
 
 def check_m9_macro_age(fs9, kit9, cfg9_t, cite, resume_ok=False):
@@ -1006,11 +1042,11 @@ def build_row(args, fs=None, fs9=None):
         rule = check_owner_ref(fs_hub, waiver)
         ot_unit, auth = check_waiver_auth(fs_hub, unit, args.m9_stop_cite, waiver, log_sha)
         m9 += "; owner ref %s; %s; unit bound to the M9 kit by %s" % (rule, auth, bind_unit(fs_hub, ot_unit, kit9, fs9.host or socket.gethostname(), HUB_OT_STATUS))
-        base = check_m9_same_base(fs, kit, fs9, kit9, args.m9_stop_cite)   # route-only M9 on the M11 kit's own placed database; a resume receipt is fine then
+        base = check_m9_same_base(fs, kit, fs9, kit9, args.m9_stop_cite, log11=log)   # route-only M9 on the M11 kit's own placed database; a resume receipt is fine then
         m9 += "; " + check_m9_macro_age(fs9, kit9, cfg9_t, args.m9_stop_cite, resume_ok=True) + "; " + base
     else:
         m9 = check_m9_fail(fs9, kit9, cfg9_t, args.m9_fail_cite, Fs(args.m9_fail_host, fs9.run))
-        base = check_m9_same_base(fs, kit, fs9, kit9, args.m9_fail_cite)
+        base = check_m9_same_base(fs, kit, fs9, kit9, args.m9_fail_cite, log11=log)
         m9 += "; " + check_m9_macro_age(fs9, kit9, cfg9_t, args.m9_fail_cite, resume_ok=True) + "; " + base
     reason = ("stack13 %s arm vs M9 comparison kit; GRT freshness: %s; GRT-0021 Max routing layer %s %s:%d; GRT-0096 %s:%d Total "
               "resource %s demand %s usage %s%% H/V/total %s/%s/%s %s:%d; macro_place sha256 %s; M9 kit %s (%s); coord-ref %s"
@@ -1147,7 +1183,7 @@ def _read(path):
 
 
 STRICT_DEADLINE = "2026-12-26T23:59Z"     # COORD 12-19: every existing M11 pair row that fails the strict rule is re-measured by then (route-only M9 GRT on a copy of the M11 kit's own 4_cts.odb)
-_PAIR_M11 = re.compile(r"GRT-0021 Max routing layer M1[01] (?:(\w[\w.-]*):)?(/\S+?)/run/logs/")
+_PAIR_M11 = re.compile(r"GRT-0021 Max routing layer M1[01] (?:(\w[\w.-]*):)?(/\S+?)/run/logs/(\S+?\.log):")
 _PAIR_M9 = re.compile(r"M9 kit (?:(\w[\w.-]*):)?(/\S+?) \(")
 _PAIR_CITE = re.compile(r"\(M9 failed: GRT-0096 (?:\w[\w.-]*:)?(/\S+?:\d+)")
 
@@ -1171,7 +1207,8 @@ def strict_status(file, run=subprocess.run):
             continue
         c = _PAIR_CITE.search(reason)
         try:
-            note = check_m9_same_base(Fs(a.group(1) or "", run), a.group(2), Fs(b.group(1) or "", run), b.group(2), c.group(1) if c else "")
+            note = check_m9_same_base(Fs(a.group(1) or "", run), a.group(2), Fs(b.group(1) or "", run), b.group(2), c.group(1) if c else "",
+                                      log11=a.group(2) + "/run/logs/" + a.group(3))
             out.append((unit, "PASS", note))
         except Refused as e:
             msg = str(e)
