@@ -1125,3 +1125,23 @@ MAX_ROUTING_LAYER = M9, GRT only, resume plan written by hand and labelled -- id
 Labels: DO_NOT_COUNT, LAYER_PROBE (measurement), OT_GRT_ABORT = 0, OT_AUTO_EXPORT = 0 (config.mk sha256 556d949361bed8b5),
 .no-ff-swap, 72 h lease on t6_live, NOPROG-KEEP rows t6_live/m11 + t6_live/m9.  Launch: epyc7, --mem 48, --priority die,
 OT_LAYER_PROBE=1, goal grt.  The c1x_t6.m11eol swap arm is untouched; no exception row is written.
+
+
+## 2026-12-19 06:10 PST [DSDV-PREFLOOR] LIVE-REGEN BATCH: script + plan, posted BEFORE use (COORD 12-19 via the lane)
+
+Script: hub lanes/evidence/S81-DSDV-PREFLOOR/tools/live_regen_batch.sh, sha256 525370f33ef46c27... (`live_regen_batch.sh HOST
+UNIT`).  Per unit, exactly the t6 steps: skip if live (any dpkit-<UNIT>-* container on the fleet, or another lane's private spec
+for it in the last 24 h) -> kit_wave private-spec (plan 33aebeb712b4, formG bind-out, rt dcdb0ae28da3, --ab OT_LEF_STRICT=1,
+--goal place) + run-item -> wait for stack13_postgen PRESENT -> dsdv_rebuild_kit --narrow --keep-source-views --no-ff-swap
+--max-layer M11 -> GATES, REFUSE on any failure: PG-CORECONN-2 == 0, xrt1 LEF aaece3e8 (when staged), PR #345 pin_track.py kit
+PASS (orientation-aware; the lane confirmed this is the grid gate) -> OT_GRT_ABORT = 0 / OT_AUTO_EXPORT = 0 labelled,
+DO_NOT_COUNT, LAYER_PROBE, .no-ff-swap, 72 h lease, NOPROG-KEEP row -> launch goal grt, --mem 48, --priority die,
+OT_LAYER_PROBE=1 -> copier of every congestion-N.rpt and the GRT-0096 table to hub lanes/evidence/S81-DSDV-PREFLOOR/<UNIT>/.
+PLAN (unit -> host), two per host, hosts by free scratch (epyc14 excluded); starts after the t6 M9 arm is launched:
+- wave 1: dsdv_slice_lepw_mus_C__t1 -> epyc7 (epyc7 also carries t6_live m11/m9); dsdv_slice_c1x_C__t5, dsdv_slice_c1x_C__t7 ->
+  epyc8; dsdv_slice_c1x_C__t8, dsdv_slice_c1x_C__t10 -> epyc13.
+- wave 2 (as wave-1 arms leave GRT): dsdv_slice_c3x_C__t1, dsdv_slice_kv512_C__t1, dsdv_slice_lepe_mu_C__t1 -> epyc8/epyc13.
+- SKIPPED by rule: dsdv_slice_iq_C__t1 and dsdv_slice_lepw_mu_C__t1 (S81-OVFSTOP-10 private specs 1219045451 / 1218170359 in
+  the last 24 h); c1x t1 / t9 (S81-OVFSTOP-10); c1x t3 / t4 (overlay fork); dsdv_slice_lepe_nh_mus_C__t1 (this lane's own
+  old-kit GRT is still live on epyc8 -- the skip rule sees its container).  Each unit's skip is re-checked by the script itself.
+Host state at posting: epyc7 521 G avail / 3.5 TB free, epyc8 878 G / 1.0 TB, epyc13 807 G / 3.3 TB.
