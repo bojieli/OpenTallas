@@ -385,3 +385,127 @@ def test_default_run_turns_a_timeout_into_a_failed_ssh_not_an_exception(monkeypa
         raise subprocess.TimeoutExpired(argv, 60)
     monkeypatch.setattr(LP.subprocess, "run", hang)
     assert LP.default_run("epyc7", "true") == (255, b"")
+
+
+# ---- install note / script (COORD 12-19) --------------------------------------------------------------------------------------------------
+def test_check_needs_the_hold_beside_it_and_says_so(tmp_path):
+    """as deployed with the pusher alone, `check` died with ModuleNotFoundError: the installed pair is both files"""
+    d = tmp_path / "lib"
+    d.mkdir()
+    shutil.copy(FLEET / "m11_ledger_push.py", d / "m11_ledger_push.py")
+    p = subprocess.run([sys.executable, "-I", str(d / "m11_ledger_push.py"), "check", "--hosts", "nosuchhost"], capture_output=True, text=True)
+    assert p.returncode == 4 and "ot_m12_hold.py must sit beside this file" in p.stdout and "Traceback" not in p.stderr
+    shutil.copy(FLEET / "ot_m12_hold.py", d / "ot_m12_hold.py")
+    p = subprocess.run([sys.executable, "-I", str(d / "m11_ledger_push.py"), "check", "--hosts", "nosuchhost"], capture_output=True, text=True)
+    assert p.returncode == 1 and "STALE nosuchhost" in p.stdout                              # the pair works: the host is unreachable, which is STALE
+
+
+def test_the_docstring_states_the_residuals():
+    doc = LP.__doc__
+    assert "unshare -r -u" in doc and "SPOOFABLE" in doc
+    assert "KILLED BETWEEN ITS TWO RENAMES" in doc and "reports `TAMPER <host>` once" in doc
+    assert "BOTH m11_ledger_push.py AND ot_m12_hold.py" in doc and "install_m11_ledger_push.sh" in doc
+
+
+def fake_rt(tmp_path, with_reader=True):
+    rt = tmp_path / "rt" / "tools" / "fleet"
+    rt.mkdir(parents=True, exist_ok=True)
+    (rt / "ot_m12_hold.py").write_text("SNAPSHOT_MAX_AGE_S = 7200\n" if with_reader else "# old hold\n")
+    return tmp_path / "rt"
+
+
+def install(tmp_path, *args, rt=None, override=False, offhub=False):
+    home = tmp_path / "home"
+    home.mkdir(exist_ok=True)
+    env = dict(os.environ, HOME=str(home), RT_CURRENT=str(rt or fake_rt(tmp_path)), OT_M11_LIB=str(home / "lib"), OT_M11_UNITS=str(home / "units"),
+               PATH="%s:%s" % (tmp_path / "bin", os.environ["PATH"]))
+    if not offhub:
+        env["OT_M11_ALLOW_OFFHUB"] = "1"              # the test machine is not the hub (hostname); test_the_install_script_refuses_off_the_hub removes it
+    if override:
+        env["OT_M11_OVERRIDE_RT"] = "1"
+    return subprocess.run(["bash", str(FLEET / "install_m11_ledger_push.sh"), str(FLEET), *args], capture_output=True, text=True, env=env)
+
+
+def fake_systemctl(tmp_path):
+    b = tmp_path / "bin"
+    b.mkdir(exist_ok=True)
+    (b / "systemctl").write_text('#!/bin/bash\necho "systemctl $*" >> "$HOME/systemctl.log"\n[ "$2" = is-active ] && echo active\nexit 0\n')
+    (b / "systemctl").chmod(0o755)
+    (b / "ssh").write_text("#!/bin/bash\nexit 255\n")                                        # the rehearsal must not reach any host
+    (b / "ssh").chmod(0o755)
+
+
+def test_the_install_script_is_dry_by_default_and_rehearses(tmp_path):
+    fake_systemctl(tmp_path)
+    p = install(tmp_path)
+    assert p.returncode == 0 and "== rehearsal" in p.stdout and "nothing installed" in p.stdout, p.stdout + p.stderr
+    assert "cannot read the hub ledger" in p.stdout and "STALE epyc7 ssh failed" in p.stdout            # the push --dry-run and the check really ran (no hub ledger, no host)
+    assert not (tmp_path / "home" / "lib").exists() and not (tmp_path / "home" / "systemctl.log").exists()
+
+
+def test_the_install_script_refuses_until_the_rt_carries_the_reader(tmp_path):
+    fake_systemctl(tmp_path)
+    p = install(tmp_path, "--write", rt=fake_rt(tmp_path, with_reader=False))
+    assert p.returncode == 3 and "REFUSED" in p.stderr and not (tmp_path / "home" / "lib").exists()
+
+
+def test_the_install_script_writes_both_files_the_units_and_enables_the_timer(tmp_path):
+    fake_systemctl(tmp_path)
+    p = install(tmp_path, "--write")
+    assert p.returncode == 0, p.stdout + p.stderr
+    lib, units = tmp_path / "home" / "lib", tmp_path / "home" / "units"
+    assert (lib / "m11_ledger_push.py").read_bytes() == (FLEET / "m11_ledger_push.py").read_bytes()
+    assert (lib / "ot_m12_hold.py").read_bytes() == (FLEET / "ot_m12_hold.py").read_bytes()               # BOTH files
+    assert (units / "m11-ledger-push.timer").exists() and (units / "m11-ledger-push.service").exists()
+    log = (tmp_path / "home" / "systemctl.log").read_text()
+    assert "--user daemon-reload" in log and "--user enable --now m11-ledger-push.timer" in log
+    p = install(tmp_path, "--write")                                                                       # a second install keeps backups
+    assert p.returncode == 0 and list(lib.glob("m11_ledger_push.py.bak-*"))
+
+
+def test_the_service_runs_the_installed_copy():
+    svc = (FLEET / "systemd" / "m11-ledger-push.service").read_text()
+    assert "%h/.local/lib/ot-m11/m11_ledger_push.py push" in svc
+
+
+def test_the_install_script_refuses_off_the_hub(tmp_path):
+    fake_systemctl(tmp_path)
+    p = install(tmp_path, "--write", offhub=True)
+    assert p.returncode == 4 and "REFUSED: this is not the hub" in p.stderr and not (tmp_path / "home" / "lib").exists()
+    p = install(tmp_path, offhub=True)                                                              # also in the dry rehearsal: no rehearsal off the hub
+    assert p.returncode == 4
+
+
+def test_the_rollback_line_restores_what_the_install_replaced(tmp_path):
+    fake_systemctl(tmp_path)
+    home = tmp_path / "home"
+    (home / "lib").mkdir(parents=True)
+    (home / "lib" / "m11_ledger_push.py").write_text("# old pusher\n")                          # a previous install exists
+    p = install(tmp_path, "--write")
+    assert p.returncode == 0 and "rollback: systemctl --user disable --now m11-ledger-push.timer" in p.stdout
+    line = [ln for ln in p.stdout.splitlines() if ln.startswith("rollback:")][0]
+    assert "$f.bak-" in line and "daemon-reload" in line
+    cmd = line[len("rollback: "):].replace("systemctl --user", "true")
+    assert subprocess.run(["bash", "-c", cmd], capture_output=True, env=dict(os.environ, HOME=str(home))).returncode == 0
+    assert (home / "lib" / "m11_ledger_push.py").read_text() == "# old pusher\n"                  # restored
+    assert not (home / "lib" / "ot_m12_hold.py").exists() and not (home / "units" / "m11-ledger-push.timer").exists()   # new files: removed
+
+
+def test_the_hub_test_needs_both_the_hostname_and_the_ledger(tmp_path):
+    """the guard is hostname AND the hub ledger path (spoofable, stated): each half alone is refused, both together pass"""
+    fake_systemctl(tmp_path)
+    (tmp_path / "bin" / "hostname").write_text("#!/bin/bash\necho tolerant-swine\n")
+    (tmp_path / "bin" / "hostname").chmod(0o755)
+    p = install(tmp_path, offhub=True)                                                              # hub hostname, no ledger file under HOME/coord
+    assert p.returncode == 4 and "REFUSED" in p.stderr
+    led = tmp_path / "home" / "coord" / "lanes" / "M10-M11-EXCEPTIONS.tsv"
+    led.parent.mkdir(parents=True)
+    led.write_text("# unit\n")
+    p = install(tmp_path, offhub=True)
+    assert p.returncode == 0, p.stdout + p.stderr                                                   # both: the (dry) rehearsal runs
+    (tmp_path / "bin" / "hostname").write_text("#!/bin/bash\necho epyc13\n")                          # the ledger file alone (a lane's file on a host)
+    assert install(tmp_path, offhub=True).returncode == 4
+
+
+def test_the_docstring_states_the_name_grant_not_nothing_extra():
+    assert "grants by unit name" in LP.__doc__ and "ANOTHER lane's kit" in LP.__doc__ and "nothing the snapshot did not already give" not in LP.__doc__
