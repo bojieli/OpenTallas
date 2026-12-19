@@ -83797,3 +83797,5 @@ intel3: ok
 - 2026-12-19 13:19 PST DONE 13:19 hourly: 641 any / 501 current (+0 / +0 vs 12:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 13:19 DIE-QC epyc14 scratch2 free 1819 GB, falling 9 GB/h, floor ETA 198 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-19 13:20 PST FLEET epyc8 disk 13:20 PST: 96% used, 322 GB free
+- OPS-LANE 13:21 PST trend: intel3 scratch2 160150 MB.
+- OPS-LANE 13:21 PST trend: epyc10 scratch2 660120 MB (floor 50 GB), epyc14 scratch2 1861762 MB (floor 150 GB).
