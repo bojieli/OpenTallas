@@ -78398,3 +78398,4 @@ Survivor mutants of #364 re-run on this head: re-find-by-hash disabled RED, vani
   - (3) the kit (routed db + s2close progress, ~27 GB; my .no_stage2 excluded) is copying to epyc7 at the same path, with a sha manifest compared at both ends.
   - Then stage2_queue.sh starts on epyc7 from rt 44b1643c9c44 (chained, same command), and the epyc10 copy goes on the FLEET-FIX release list after epyc7 is confirmed running.
   - The v3e stage-1 record (ROUTED, odb c1fea24e, exported) is unaffected.
+- 2026-12-19 05:31 PST FLEET load table: 2026-12-19T13:31:33Z | intel2 25.19/112 779GB MemAvailable, disk 83% used | epyc7 81.62/96 610GB MemAvailable, disk 53% used | epyc8 11.72/96 876GB MemAvailable, disk 87% used | epyc9 20.41/96 751GB MemAvailable, disk 88% used | epyc10 34.12/96 437GB MemAvailable, disk 100% used | epyc13 29.28/96 811GB MemAvailable, disk 56% used | epyc14 116.35/96 361GB MemAvailable, disk 71% used | intel3 32.10/112 695GB MemAvailable, disk 89% used
