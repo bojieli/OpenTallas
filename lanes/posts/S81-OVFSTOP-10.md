@@ -2523,3 +2523,13 @@ Prediction: M11 total <= 999 is NOT claimed. The claim is that the H overflow at
 - Check: diff against the backup lanes/M10-M11-EXCEPTIONS.tsv.bak-ovf10-t9del-20261219-071409 is exactly 1 line removed (old line 150, the ae_t9_arm cite) and 0 added. No dsdv_slice_c1x_C__t9 row remains.
 - **Hub commit a16b722bf84b140b3638711534a61e1251459b13.**
 - Image note (FLEET-FIX IMAGE-CHECK): my running arms are on intel2, where openroad/orfs:asap7lock-ot6 is image id sha256:28f202661a34... That is neither the 0ccf995aeaef digest nor one of the hosts FLEET-FIX listed. Nothing new goes to epyc8.
+
+### 12-19 ~15:40Z composite G0 lesson + c3x_xfrow withdrawn in the composite
+- **Lesson (COORD):** my c3x and t5 +60.48 outline events (#3, #4 and the outline op inside #6) failed composite gate A G0 with 40 port-geometry errors. A type-only outline_um edit moves its pin windows while the die port rows stay put.
+  - S81-SVC-PLAN replaced them with a die-level rigid_refloor re-shape (s_4S_C and s_4N_C rect to x 18195.84; 36 re-pins in 2 types).
+  - From here on, any outline growth of a placed slot is sent as a rigid_refloor rect row, never plan_ops outline_um. #3 and #4 are SUPERSEDED. Nothing is adopted or launched from them.
+- **The rebased c3x_xfrow (#6) does NOT keep my intent. I asked S81-SVC-PLAN to DROP it from A2 and B2.**
+  - The re-shape puts the 60.48 at the type-frame WEST (all internals +60.48 x). Stacked with my +34.56, clock taps 14/16 land at x 1521.12 and 119/120 at x 1529.28, outside the 1503.36 outline, and g_cp[3] ends flush at 1503.36.
+  - In that frame the east strip is full again (g_cp[3] ends at 1468.8, edge taps at 1486.56 and 1494.72), so the finisher row can move only about 8.6 um.
+  - A corrected c3x event will be built against the re-shaped frame: use the freed west strip, not an east shift.
+- **Confirmed as rebased:** t5 uxr north (+60.48 x on cores and taps, y moves unchanged), t7, t8 and t9 ringrouter+bank0 pitch.
