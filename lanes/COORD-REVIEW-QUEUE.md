@@ -86680,3 +86680,4 @@ Cleanup: scratch under /tmp/r345b removed apart from this file; local ref refs/r
 - 2026-12-18 18:09 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797646144 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-19 02:09 UTC: STACK-TOOLS-2 notice (#348 merged: default concentration bins 3 -> 12 for stack13 M10/M11 units, in a REFRESHED failfast_rules.py).  My running arms carry the kit-local failfast_rules.py 65037e0c (copied 12-17 from rt 6ce99f7f130d, before #348), so they are judged with: c1x_t6.m11eol explicit OT_GRT_RESID_BINS = 8; c1x_t3.m11exoff and c1x_t3.dcap020 the old default 3 bins (OT_GRT_RESID_MAX 5000 from run_kit env, not capped because OT_GRT_ABORT = 0).  Each result will be labelled with the rule that applied.
 - 2026-12-18 18:10 PST FLEET epyc8 disk 18:10 PST: 87% used, 1023 GB free
+- OPS-LANE 18:10 PST trend: intel3 scratch2 406479 MB.
