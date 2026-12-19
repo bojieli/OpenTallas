@@ -1639,11 +1639,19 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-19 08:26:33	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v2ne_p16m9/gen/kv3_pv_v2ne:cts	124	1846	yes	-
 2026-12-19 08:27:23	tolerant-swine	-	status	oth-ubuntu-1298345-1797694880	124	2	yes	-
 2026-12-19 08:28:28	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v4n_m9pair7/gen/kv3_pv_v4n:grt	124	1850	yes	-
+2026-12-19 08:30:41	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v2ne_p16m9/gen/kv3_pv_v2ne:cts	0	248	no	-
+2026-12-19 08:34:06	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/RELAUNCH-ALL-M9/col_h10_r0_p1__t1__cl911743eb_1218110913/gen/col_h10_r0_p1__t1__cl911743eb:cts	124	1800	yes	-
 2026-12-19 08:40:41	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t3_1218215812/gen/svc_hi_dsdv_svc_rs__t3:grt	124	1850	yes	-
 2026-12-19 08:41:30	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t3_1219023628/gen/svc_hi_dsdv_svc_rs__t3:grt	124	1807	yes	-
+2026-12-19 08:42:27	tolerant-swine	-	status	oth-ubuntu-1298345-1797694880	124	2	yes	-
 2026-12-19 08:44:57	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs_w__t1_1218220121/gen/svc_lo_dsdv_svc_rs_w__t1:grt	124	1807	yes	-
 2026-12-19 08:47:36	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs__t6_1218220443/gen/svc_lo_dsdv_svc_rs__t6:grt	124	1808	yes	-
+2026-12-19 08:47:58	tolerant-swine	-	status	oth-ubuntu-686148-1797603480	21	87901	no	-
 2026-12-19 08:52:07	renewed-glider	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v3n/work/gen/kv3_pv_v3n:route	124	1816	yes	-
+2026-12-19 08:52:58	tolerant-swine	-	durable	oth-ubuntu-686148-1797603480	21	88200	no	-
+2026-12-19 08:53:06	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/RELAUNCH-ALL-M9/col_h10_r0_p1__t1__cl911743eb_1218110913/gen/col_h10_r0_p1__t1__cl911743eb:cts	0	1140	no	-
+2026-12-19 08:57:30	tolerant-swine	-	status	oth-ubuntu-1298345-1797694880	124	2	yes	-
+2026-12-19 08:59:20	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v4n_m9pair7/gen/kv3_pv_v4n:grt	124	1852	yes	-
 2026-12-19 09:08:13	renewed-glider	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v3n/work/gen/kv3_pv_v3n:route	0	965	no	-
 2026-12-19 09:11:31	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t3_1218215812/gen/svc_hi_dsdv_svc_rs__t3:grt	124	1849	yes	-
 2026-12-19 09:11:37	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t3_1219023628/gen/svc_hi_dsdv_svc_rs__t3:grt	124	1807	yes	-
@@ -1688,3 +1696,73 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-19 15:19:03	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs__t6_1218220443/gen/svc_lo_dsdv_svc_rs__t6:grt	124	1806	yes	-
 2026-12-19 15:49:10	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs__t6_1218220443/gen/svc_lo_dsdv_svc_rs__t6:grt	124	1807	yes	-
 2026-12-19 16:19:17	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs__t6_1218220443/gen/svc_lo_dsdv_svc_rs__t6:grt	124	1806	yes	-
+2026-12-19 16:31:52	renewed-glider	-	pid	999999999	66	0	no	-
+2026-12-19 16:31:52	renewed-glider	-	status	oth-abc	3	0	no	-
+2026-12-19 16:31:52	renewed-glider	-	status	oth-nope	66	0	no	-
+2026-12-19 16:31:52	renewed-glider	-	status	otrun-h-1	3	0	no	-
+2026-12-19 16:31:52	renewed-glider	-	status	otrun-h-2	0	0	no	-
+2026-12-19 16:31:52	renewed-glider	-	status	otrun-nope-1	66	0	no	-
+2026-12-19 16:31:53	renewed-glider	-	status	otrun-h-9	71	1	no	-
+2026-12-19 16:31:55	renewed-glider	-	pid	1960623	2	0	no	-
+2026-12-19 16:31:55	renewed-glider	-	status	otrun-h-8	124	1	yes	-
+2026-12-19 16:31:55	renewed-glider	-	status	otrun-h-8	5	0	no	-
+2026-12-19 16:31:57	renewed-glider	-	pid	1960623	70	2	no	-
+2026-12-19 16:31:57	renewed-glider	-	pid	1960880	4	0	no	-
+2026-12-19 16:31:58	renewed-glider	-	pid	1960880	124	1	yes	-
+2026-12-19 16:32:01	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-0/test_kit_stage_done_by_odb_not0/kit:place	0	0	no	-
+2026-12-19 16:32:01	renewed-glider	-	pid	1961412	9	2	no	-
+2026-12-19 16:32:01	renewed-glider	-	status	otrun-h-127	127	0	no	-
+2026-12-19 16:32:02	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-0/test_kit_stage_also_ended_job_0/kit:place	143	0	no	-
+2026-12-19 16:32:02	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-0/test_kit_stage_done_by_odb_not0/kit:cts	124	1	yes	-
+2026-12-19 16:32:02	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-0/test_kit_stage_fail_marker_and0/kit:route	1	0	no	-
+2026-12-19 16:32:02	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-0/test_kit_stage_fail_marker_and0/nope:place	66	0	no	-
+2026-12-19 16:32:02	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-0/test_partial_or_stale_place_co0/kit with spaces:place	71	0	no	-
+2026-12-19 16:32:03	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-0/test_partial_or_stale_place_co0/kit with spaces:place	0	0	no	-
+2026-12-19 16:32:03	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-0/test_partial_or_stale_place_co0/kit with spaces:place	71	0	no	-
+2026-12-19 16:49:23	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs__t6_1218220443/gen/svc_lo_dsdv_svc_rs__t6:grt	124	1806	yes	-
+2026-12-19 16:57:09	renewed-glider	-	pid	999999999	66	0	no	-
+2026-12-19 16:57:09	renewed-glider	-	status	oth-abc	3	0	no	-
+2026-12-19 16:57:09	renewed-glider	-	status	oth-nope	66	0	no	-
+2026-12-19 16:57:09	renewed-glider	-	status	otrun-h-1	3	0	no	-
+2026-12-19 16:57:09	renewed-glider	-	status	otrun-h-2	0	0	no	-
+2026-12-19 16:57:09	renewed-glider	-	status	otrun-nope-1	66	0	no	-
+2026-12-19 16:57:10	renewed-glider	-	status	otrun-h-9	71	1	no	-
+2026-12-19 16:57:11	renewed-glider	-	status	otrun-h-8	124	1	yes	-
+2026-12-19 16:57:12	renewed-glider	-	pid	2705419	2	0	no	-
+2026-12-19 16:57:12	renewed-glider	-	status	otrun-h-8	5	0	no	-
+2026-12-19 16:57:14	renewed-glider	-	pid	2705419	70	2	no	-
+2026-12-19 16:57:14	renewed-glider	-	pid	2706805	4	0	no	-
+2026-12-19 16:57:15	renewed-glider	-	pid	2706805	124	1	yes	-
+2026-12-19 16:57:15	renewed-glider	-	status	oth-abc	3	0	no	-
+2026-12-19 16:57:15	renewed-glider	-	status	oth-nope	66	0	no	-
+2026-12-19 16:57:15	renewed-glider	-	status	otrun-h-1	3	0	no	-
+2026-12-19 16:57:15	renewed-glider	-	status	otrun-h-2	0	0	no	-
+2026-12-19 16:57:15	renewed-glider	-	status	otrun-nope-1	66	0	no	-
+2026-12-19 16:57:16	renewed-glider	-	pid	999999999	66	0	no	-
+2026-12-19 16:57:17	renewed-glider	-	status	otrun-h-9	71	1	no	-
+2026-12-19 16:57:18	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-1/test_kit_stage_done_by_odb_not0/kit:place	0	0	no	-
+2026-12-19 16:57:18	renewed-glider	-	pid	2707457	9	2	no	-
+2026-12-19 16:57:18	renewed-glider	-	pid	2707841	2	0	no	-
+2026-12-19 16:57:18	renewed-glider	-	status	otrun-h-127	127	0	no	-
+2026-12-19 16:57:18	renewed-glider	-	status	otrun-h-8	124	1	yes	-
+2026-12-19 16:57:18	renewed-glider	-	status	otrun-h-8	5	0	no	-
+2026-12-19 16:57:19	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-1/test_kit_stage_done_by_odb_not0/kit:cts	124	1	yes	-
+2026-12-19 16:57:19	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-1/test_kit_stage_fail_marker_and0/kit:route	1	0	no	-
+2026-12-19 16:57:19	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-1/test_kit_stage_fail_marker_and0/nope:place	66	0	no	-
+2026-12-19 16:57:20	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-1/test_kit_stage_also_ended_job_0/kit:place	143	0	no	-
+2026-12-19 16:57:20	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-1/test_partial_or_stale_place_co0/kit with spaces:place	0	0	no	-
+2026-12-19 16:57:20	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-1/test_partial_or_stale_place_co0/kit with spaces:place	71	0	no	-
+2026-12-19 16:57:20	renewed-glider	-	pid	2707841	70	2	no	-
+2026-12-19 16:57:20	renewed-glider	-	pid	2707988	4	0	no	-
+2026-12-19 16:57:21	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-1/test_partial_or_stale_place_co0/kit with spaces:place	0	0	no	-
+2026-12-19 16:57:21	renewed-glider	-	pid	2707988	124	1	yes	-
+2026-12-19 16:57:25	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-2/test_kit_stage_done_by_odb_not0/kit:place	0	0	no	-
+2026-12-19 16:57:25	renewed-glider	-	pid	2708412	9	2	no	-
+2026-12-19 16:57:25	renewed-glider	-	status	otrun-h-127	127	0	no	-
+2026-12-19 16:57:26	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-2/test_kit_stage_also_ended_job_0/kit:place	143	0	no	-
+2026-12-19 16:57:26	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-2/test_kit_stage_done_by_odb_not0/kit:cts	124	1	yes	-
+2026-12-19 16:57:26	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-2/test_kit_stage_fail_marker_and0/kit:route	1	0	no	-
+2026-12-19 16:57:26	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-2/test_kit_stage_fail_marker_and0/nope:place	66	0	no	-
+2026-12-19 16:57:27	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-2/test_partial_or_stale_place_co0/kit with spaces:place	0	0	no	-
+2026-12-19 16:57:27	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-2/test_partial_or_stale_place_co0/kit with spaces:place	71	0	no	-
+2026-12-19 16:57:28	renewed-glider	-	kit	/tmp/pytest-of-ubuntu/pytest-2/test_partial_or_stale_place_co0/kit with spaces:place	0	0	no	-
