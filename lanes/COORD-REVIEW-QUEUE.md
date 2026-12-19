@@ -78376,3 +78376,5 @@ Survivor mutants of #364 re-run on this head: re-find-by-hash disabled RED, vani
     - hub_Wi rebuild: (i) io.tcl overlap scan = 0 and PIN_AUDIT extra 0 predicted; (ii) macro placement check: host__qkd_hr_core_peer at (527.04, 699.84) R0 in the new kit = same as s13b, so **the 12 macro-OBS shorts at A/B are predicted to RECUR** (falsifier: they don't). Proposal: run it through route anyway (it gives the measured DRC with the pin fixes) **or** hold it until the halo row is in. **Your call;** default is to launch to route, because DRC 12 does not block stage 1 (drc INFO) while the pin fixes clear the two stage-1 blockers (short_scan 16, PIN_AUDIT).
   - Rebinds: hub_Wi ELAB 0 / PREPASS 0, bind running; hub_C elab running (13:29 UTC).
 - 2026-12-19 05:30 PST FLEET epyc8 disk 05:30 PST: 87% used, 1019 GB free
+- OPS-LANE 05:30 PST trend: epyc10 scratch2 37598 MB (floor 50 GB), epyc14 scratch2 2110338 MB (floor 150 GB).
+- OPS-LANE 05:30 PST epyc13 canary 256 MB dsync: 499.970662839 s
