@@ -32,7 +32,7 @@ TALLY_TO_ARCHIVE = {"S81": "s81", "HEAD": "s81_head", "QC": "qwen_compute", "KV"
 HEX64 = re.compile(r"[0-9a-f]{64}\Z", re.ASCII)
 PATHLIKE = re.compile(r"[\w.-]+/[\w./-]+")
 NAME = "SWAP-ALLOWED.tsv"
-HEADER = "# die\tunit\trecord sha256 (new)\tgate result (the gate and its evidence path)\tauthor\tUTC time\tsha256 of the cited evidence file\n"
+HEADER = "# die\tunit\trecord sha256 (new)\tgate result (the gate and its evidence path)\tauthor\tUTC time\tsha256 of the cited evidence file\tcited path (first path of the gate text)\n"
 WAITING = "CANDIDATES-WAITING.tsv"     # written by every publish (stage1_tally): the candidates that wait for a row here
 MIN_GATE = 20
 
@@ -72,15 +72,25 @@ def index_rows(index):
 
 
 def evidence_file(coord, gate):
-    """-> (path, sha256 hex) of the FIRST path-like token of the gate text that is an existing regular file under the coord tree; ValueError when none is.
-    The writer opens the cited file and stores its sha, so a row cannot cite a file that does not exist (the shape check alone accepted any 'a/b')"""
+    """-> (path relative to the coord tree, sha256 hex) of the file the gate text cites.  The cited file is the FIRST path-like token of the text (a later token can
+    never stand in for it), it must be an existing, NON-EMPTY regular file under the coord tree, and it must not be this ledger itself; ValueError otherwise.
+    The writer opens the file and stores its path AND sha, so a row cannot cite a file that does not exist, an empty file, or the ledger (the shape check alone
+    accepted any 'a/b', and 'lanes/evidence/FAKE.txt and also lanes/SWAP-ALLOWED.tsv' used to hash the ledger itself)"""
     import hashlib
     root = Path(coord).resolve()
-    for tok in PATHLIKE.findall(gate):
-        p = (root / tok.rstrip(".,;:)")).resolve()
-        if root in p.parents and p.is_file():
-            return p, hashlib.sha256(p.read_bytes()).hexdigest()
-    raise ValueError("none of the paths the gate text cites exists as a file under the coord tree (%s): the writer opens the evidence file" % root)
+    toks = PATHLIKE.findall(gate)
+    if not toks:
+        raise ValueError("the gate text cites no path (a path with a '/')")
+    tok = toks[0].rstrip(".,;:)")
+    p = (root / tok).resolve()
+    if root not in p.parents or not p.is_file():
+        raise ValueError("the FIRST path the gate text cites (%s) does not exist as a file under the coord tree (%s): the writer opens the evidence file" % (tok, root))
+    if p.name == NAME:
+        raise ValueError("the gate text cites the ledger itself (%s), not evidence" % tok)
+    data = p.read_bytes()
+    if not data:
+        raise ValueError("the cited evidence file %s is empty" % tok)
+    return str(p.relative_to(root)), hashlib.sha256(data).hexdigest()
 
 
 def check(die, unit, record, gate, index):
@@ -109,8 +119,8 @@ def append(lanes, die, unit, record, gate, index=None, author=None, write=True, 
     """-> (the row, the .bak path or None).  Guarded: validates, takes the lock, refuses a duplicate or a torn last row; with write=False nothing is touched"""
     die, unit, record, gate = check(die, unit, record, gate, index)
     lanes = Path(lanes)
-    _path, esha = evidence_file(coord or lanes.parent, gate)
-    row = "\t".join((die, unit, record, gate, author or getpass.getuser(), time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)), esha))
+    epath, esha = evidence_file(coord or lanes.parent, gate)
+    row = "\t".join((die, unit, record, gate, author or getpass.getuser(), time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)), esha, epath))
     p = lanes / NAME
     lanes.mkdir(parents=True, exist_ok=True)
     with open(lanes / (".swap-allowed.lock"), "w") as lock:
