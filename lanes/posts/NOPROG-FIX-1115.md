@@ -4264,3 +4264,12 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc10 gen 4_1_cts stage 35.9 h job 36.0 h: no new meaningful log line for 24.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc9 eng_t1_m9grant launch stage 10.8 h job 10.8 h: no new meaningful log line for 10.6 h; last: ot-run: RAN on epyc9 (unit oth-ubuntu-201535-1797602042): exit 0
   NO-PROGRESS epyc14 gen 3_5_place_dp stage 6.6 h job 7.8 h: no new meaningful log line for 6.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-18 17:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-18 17:52 PST: 116 running jobs, PROGRESSING 94, PLATEAU 2, SLOW 12, NO-PROGRESS 8, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 63.2 h job 66.2 h: no new meaningful log line for 62.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel3 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 47.0 h job 48.6 h: no new meaningful log line for 46.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 45.3 h job 45.3 h: no new meaningful log line for 44.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 41.0 h job 41.0 h: no new meaningful log line for 40.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 39.2 h job 41.5 h: no new meaningful log line for 38.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 gen 4_1_cts stage 36.9 h job 37.0 h: no new meaningful log line for 25.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc9 eng_t1_m9grant launch stage 11.8 h job 11.8 h: no new meaningful log line for 11.6 h; last: ot-run: RAN on epyc9 (unit oth-ubuntu-201535-1797602042): exit 0
+  NO-PROGRESS epyc14 gen 3_5_place_dp stage 7.6 h job 8.8 h: no new meaningful log line for 7.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
