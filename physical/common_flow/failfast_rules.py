@@ -652,6 +652,12 @@ def _grt_reports(rp, t0):
     return sorted(_fresh(ps, t0), key=os.path.getmtime)
 
 
+def report_capped(text):
+    """True when the congestion report was truncated by FastRoute: the combined count is at REPORT_MARKER_CAP or EITHER direction is at its own REPORT_DIR_MARKER_CAP
+    (S81-SVC-OWNER congestion-10_pvso_entry__t2_m11.rpt: 12,071 markers, H 10,000 + V 2,071, truncated far below the combined cap)"""
+    return text.count("violation type:") >= REPORT_MARKER_CAP or any(n >= REPORT_DIR_MARKER_CAP for n in cong_markers(text)[3].values())
+
+
 def ovf_work(work, t0=0.0, c=None, env=None, route=False, settle_s=20, now=None):
     """kit work dir -> decision or None.  route=False: this run's GRT logs (mtime >= t0): iteration rule and final table; stock images print
     no per-iteration line, their congestion-<N>.rpt are read instead.  route=True (before detailed route): the final table of the GRT log that
@@ -701,8 +707,8 @@ def ovf_work(work, t0=0.0, c=None, env=None, route=False, settle_s=20, now=None)
         for n, _mt, p in reports_now(rp, t0, settle_s, now):
             text = "".join(_read_lines(p))
             tot = parse_report(text)["total"]
-            capped = text.count("violation type:") >= REPORT_MARKER_CAP
-            if capped:
+            capped = report_capped(text)          # combined cap OR either direction at its own cap (a 12,071-marker report is H-truncated)
+            if text.count("violation type:") >= REPORT_MARKER_CAP:
                 tot = max(tot, c["OT_GRT_ABORT_ITER_OVF"] + 1)
             if pts and n <= pts[-1][0]:
                 pts = []
@@ -712,7 +718,7 @@ def ovf_work(work, t0=0.0, c=None, env=None, route=False, settle_s=20, now=None)
             d["log"] = "congestion-%d.rpt" % d["iteration"]
             # P8 (R86): this image printed no GRT-9130 line, so `overflow` is the congestion REPORT's sum; a report at its marker cap holds a sample (20,000 markers of
             # 4,289,077 overflow on S81-SVC-OWNER row_t7): its sum is a LOWER BOUND, never the router's total
-            d["overflow_total_source"] = "congestion report sum (capped at %d markers: LOWER BOUND, no GRT-9130 line in this log)" % REPORT_MARKER_CAP if capped else "congestion report sum"
+            d["overflow_total_source"] = "congestion report sum (capped: LOWER BOUND, no GRT-9130 line in this log)" if capped else "congestion report sum"
             d["overflow_lower_bound"] = capped
     if not d:
         return None
@@ -1020,6 +1026,9 @@ def cong_classify(f):
                  % ",".join(k for k in ("H", "V") if cap_hv.get(k)) if any(cap_hv.values()) else "",
                  len(f.get("bins") or {}), len(layers), "read" if f.get("die") else "UNKNOWN", len(f.get("macros") or [])))
 
+    if f.get("total_lower_bound_why"):
+        ev.append("the stop overflow %s is a LOWER BOUND, not the router's total (%s): the class and its shares are judged on a sample of markers" % (total, f["total_lower_bound_why"]))
+
     def done(cls, **kw):
         fx = CONG_FIX[cls]
         if top >= 9 and cls in CONG_AFTER_M9:
@@ -1036,7 +1045,7 @@ def cong_classify(f):
     # failing check, so it fails here instead (fix "measure": re-read the total, tools/autopilot/reclass_next_iteration.py).
     if total_read is None:
         ev.append("no overflow total was read from this kit: neither the stop decision nor a completed final GRT table supplied one, "
-                  "so this is NOT a measurement of zero congestion" + ("; the stop overflow is a %s: refused to judge on it (re-read the router's total)" % f["total_unread_why"] if f.get("total_unread_why") else ""))
+                  "so this is NOT a measurement of zero congestion")
         return done("UNMEASURED", why_unmeasured="no total read")
     # UNMEASURED guard 2: the total and this same record's own evidence field disagree.  cong.total 0 was published beside evidence
     # "H 70187 V 69810" on dsdv_slice_kv512_C__t1 (stop overflow 139997, 12-15).  Both numbers may not go on one object: refuse.
@@ -1187,13 +1196,12 @@ def cong_features(work, decision=None, macros_path=None, read_odb=False):
     absolute path (reclass_next_iteration.py hands over the log it found); macros_path replaces WORK/review/macros.tsv.  Without that file a
     kit with macro LEFs takes its macros from its placed ODB (odb_macros), else f["macros_unknown"] says why (never zero macros)."""
     f = {}
-    if decision and decision.get("overflow_lower_bound"):
-        f["total"] = None       # P8: the decision's overflow is a capped report sum, not the router's total: the class is NOT judged on it (UNMEASURED, fix measure)
-        f["total_unread_why"] = decision.get("overflow_total_source") or "capped congestion report"
-    elif decision:
+    if decision:
         f["total"] = decision.get("overflow")
         if f["total"] is not None:
             f["total_source"] = "the stop decision (%s)" % (decision.get("rule") or "overflow")
+        if decision.get("overflow_lower_bound"):       # P8: said in the evidence only; the class and its fix are judged as before
+            f["total_lower_bound_why"] = decision.get("overflow_total_source") or "capped congestion report"
     cfg = "".join(_read_lines(os.path.join(work, "config.mk")))
     m = re.search(r"(?m)^export DIE_AREA\s*=\s*([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)", cfg)
     if m:

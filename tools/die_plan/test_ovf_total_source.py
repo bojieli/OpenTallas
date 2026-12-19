@@ -24,15 +24,65 @@ def record(k):
     return json.loads((k / "NEXT_ITERATION.json").read_text())
 
 
-def test_a_capped_report_sum_is_a_lower_bound_and_the_class_is_not_judged_on_it(tmp_path):
+def hv_rpt(n_h, n_v, per=3):
+    """a report with N_H horizontal and N_V vertical markers of overflow PER each"""
+    def one(kind, i):
+        return ("violation type: %s congestion\n\tsrcs: net:u.a[%d]\n\tcomment: capacity:20 usage:%d congestion:%d\n\tbbox = (%s, %s) - (%s, %s) on Layer M3\n"
+                % (kind, i, 20 + per, per, float(i % 400), float(i // 400), float(i % 400) + 1, float(i // 400) + 1))
+    return "".join(one("Horizontal", i) for i in range(n_h)) + "".join(one("Vertical", i) for i in range(n_v))
+
+
+def stock_kit_text(tmp_path, text):
+    return A.kit(tmp_path, ["[INFO GRT-0102] Start extra iteration 10/10"], reports={"congestion-10.rpt": text})
+
+
+def test_a_capped_report_sum_is_a_lower_bound_and_says_so_in_the_evidence(tmp_path):
     k = stock_kit(tmp_path, R.REPORT_MARKER_CAP, per=3)                 # 20,000 markers x 3 = 60,000: above the 20,000 stop threshold, far below the router's real total
     line = R.ovf_judge(str(k), 0.0, env={}, settle_s=0)
     assert line and "ITER_OVERFLOW" in line
     rec = record(k)
     assert rec["overflow_lower_bound"] is True and "LOWER BOUND" in rec["overflow_total_source"] and "no GRT-9130 line" in rec["overflow_total_source"]
-    assert rec["cong_class"] == "UNMEASURED" and rec["fix"] == "measure"
-    assert "refused to judge" in rec["cong"]["evidence"] and "a sample of %d congestion markers" % R.REPORT_MARKER_CAP in rec["cong"]["evidence"]
-    assert rec["cong"]["measured"]["total_read"] is None
+    assert "a sample of %d congestion markers" % R.REPORT_MARKER_CAP in rec["cong"]["evidence"] and "is a LOWER BOUND, not the router's total" in rec["cong"]["evidence"]
+
+
+def test_a_report_capped_in_one_direction_only_is_a_lower_bound(tmp_path):
+    """review of #399: the real S81-SVC-OWNER congestion-10_pvso_entry__t2_m11.rpt has 12,071 markers (H 10,000 + V 2,071): far below the combined cap, H at its own cap"""
+    k = stock_kit_text(tmp_path, hv_rpt(R.REPORT_DIR_MARKER_CAP, 2071, per=3))
+    assert R.ovf_judge(str(k), 0.0, env={}, settle_s=0)
+    rec = record(k)
+    assert rec["overflow_lower_bound"] is True and "LOWER BOUND" in rec["overflow_total_source"]
+    assert "AT THE PER-DIRECTION MARKER CAP (H)" in rec["cong"]["evidence"] and "a sample of 12071 congestion markers" in rec["cong"]["evidence"]
+
+
+def test_a_report_just_under_both_caps_is_not_a_lower_bound(tmp_path):
+    k = stock_kit_text(tmp_path, hv_rpt(R.REPORT_DIR_MARKER_CAP - 1, R.REPORT_DIR_MARKER_CAP - 1, per=2))      # 19,998 markers, each direction one under its cap, sum 39,996 > 20,000
+    assert R.ovf_judge(str(k), 0.0, env={}, settle_s=0)
+    rec = record(k)
+    assert rec["overflow_lower_bound"] is False and rec["overflow_total_source"] == "congestion report sum"
+
+
+def test_report_capped_is_the_combined_cap_or_either_direction():
+    assert R.report_capped(hv_rpt(R.REPORT_DIR_MARKER_CAP, 0)) and R.report_capped(hv_rpt(0, R.REPORT_DIR_MARKER_CAP))
+    assert not R.report_capped(hv_rpt(R.REPORT_DIR_MARKER_CAP - 1, R.REPORT_DIR_MARKER_CAP - 1))
+
+
+def test_the_combined_cap_alone_also_marks_a_report_capped():
+    """markers of an unknown direction count only in the combined total: exactly the combined cap is capped, one under is not"""
+    def unk(n):
+        return "".join("violation type: Mystery congestion\n\tsrcs: net:u.a[%d]\n\tcomment: capacity:20 usage:23 congestion:3\n\tbbox = (1.0, 1.0) - (2.0, 2.0) on Layer M3\n" % i for i in range(n))
+    assert R.report_capped(unk(R.REPORT_MARKER_CAP)) and not R.report_capped(unk(R.REPORT_MARKER_CAP - 1))
+
+
+def test_the_class_and_its_fix_are_what_they_were_before_the_flag(tmp_path):
+    """review of #399 (b): P8 only ADDS the two fields and an evidence line; a capped stock-image stop is classified and gets its gen_env exactly as an unflagged one"""
+    k = stock_kit(tmp_path, R.REPORT_MARKER_CAP, per=3)
+    assert R.ovf_judge(str(k), 0.0, env={}, settle_s=0)
+    rec = record(k)
+    assert rec["overflow_lower_bound"] is True
+    d = dict(rec, overflow_lower_bound=False)                                                        # the same decision without the flag
+    plain = R.cong_classify(R.cong_features(str(k), decision=d))
+    assert (rec["cong_class"], rec["fix"], rec["cong"]["gen_env"]) == (plain["class"], plain["fix"], plain["gen_env"])
+    assert rec["cong_class"] != "UNMEASURED" and rec["cong"]["measured"]["total_read"] == rec["overflow"]
 
 
 def test_an_uncapped_report_sum_is_labelled_a_report_sum_not_a_lower_bound(tmp_path):
