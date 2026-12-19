@@ -12,6 +12,7 @@ import os
 import shutil
 import subprocess
 import time
+from pathlib import Path
 
 import pytest
 
@@ -214,6 +215,108 @@ def test_a_resume_receipt_on_another_database_stays_refused(prov, tmp_path, caps
     os.utime(cts(m9), (1_500_000, 1_500_000))
     ran, rc = full_add(root, m9, exc)
     assert "not the M11 kit's" in refused(capsys, "M9-PAIR", rc)
+
+
+# ---- same GRT settings (R86 P20, the t7 case: M9 ran 10 congestion iterations, the M11 kit 15) -------------------------------------------------------
+def set_iters(kit, text_edit):
+    log = kit / "run/logs/asap7/dp_x/base/5_1_grt.log"
+    text = log.read_text()
+    log.write_text(text_edit(text))
+    os.utime(log, (2_000_000, 2_000_000))
+
+
+def with_iters(n):
+    return lambda t: t.replace("-congestion_iterations 30", "-congestion_iterations %d" % n)
+
+
+def without_iters(t):
+    return t.replace(" -congestion_iterations 30", "")
+
+
+def test_the_same_database_with_other_congestion_iterations_is_refused(prov, capsys):
+    root, m11, m9, exc = prov
+    ran = T.make_kit(root, "c1x_t6.m11o", (T.FIX / "m11_config.mk").read_text())
+    set_iters(m9, with_iters(10))
+    set_iters(ran, with_iters(15))
+    before = exc.read_bytes()
+    err = refused(capsys, "M9-PAIR", T.add(ran, m9, exc))
+    assert "-congestion_iterations 10" in err and "used 15" in err and "Re-run the M9 GRT with -congestion_iterations 15" in err and exc.read_bytes() == before
+
+
+def test_equal_iteration_counts_pass_and_the_row_says_so(prov, capsys):
+    root, m11, m9, exc = prov
+    ran = T.make_kit(root, "c1x_t6.m11o", (T.FIX / "m11_config.mk").read_text())
+    set_iters(m9, with_iters(15))
+    set_iters(ran, with_iters(15))
+    assert T.add(ran, m9, exc) == 0, capsys.readouterr().err
+    assert "same congestion iterations 15" in exc.read_text().splitlines()[-1]
+
+
+def test_a_command_line_without_the_option_means_the_openroad_default(prov, capsys):
+    """no -congestion_iterations on the global_route line = 30: equal to an explicit 30, different from 15"""
+    root, m11, m9, exc = prov
+    ran = T.make_kit(root, "c1x_t6.m11o", (T.FIX / "m11_config.mk").read_text())
+    set_iters(m9, without_iters)
+    assert T.add(ran, m9, exc) == 0, capsys.readouterr().err                       # 30 (default) vs 30 (explicit)
+    root2 = root / "second"
+    root2.mkdir()
+    ran2 = T.make_kit(root2, "c1x_t6.m11p", (T.FIX / "m11_config.mk").read_text())
+    set_iters(ran2, with_iters(15))
+    assert "used 15" in refused(capsys, "M9-PAIR", T.add(ran2, m9, exc))
+
+
+def test_the_last_global_route_line_of_a_log_decides(prov, capsys):
+    """a clock-only pass precedes the signal pass: its -congestion_iterations is not the signal run's"""
+    root, m11, m9, exc = prov
+    ran = T.make_kit(root, "c1x_t6.m11o", (T.FIX / "m11_config.mk").read_text())
+    set_iters(m9, lambda t: "\n".join(["global_route -congestion_iterations 5 -verbose"] + t.split("\n")[1:]))          # an earlier line (replaces line 1): ignored
+    assert T.add(ran, m9, exc) == 0, capsys.readouterr().err
+
+
+def test_a_log_that_does_not_show_its_iterations_fails_closed(prov, capsys):
+    root, m11, m9, exc = prov
+    ran = T.make_kit(root, "c1x_t6.m11o", (T.FIX / "m11_config.mk").read_text())
+    set_iters(m9, lambda t: t.replace("\nglobal_route ", "\nxglobal_route "))                  # same line count: the cited line stays in place
+    before = exc.read_bytes()
+    err = refused(capsys, "M9-PAIR", T.add(ran, m9, exc))
+    assert "is not shown by its log" in err and "5_1_grt.log" in err and exc.read_bytes() == before
+
+
+def test_the_iteration_line_is_read_when_there_is_no_command_line(tmp_path):
+    log = tmp_path / "5_1_grt.log"
+    log.write_text("[INFO GRT-9132] OT congestion iteration 3/12: 2D overflow 5\n")
+    assert T.X.grt_iterations(T.X.Fs(""), str(log)) == 12
+    log.write_text("nothing\n")
+    assert T.X.grt_iterations(T.X.Fs(""), str(log)) is None
+    assert T.X.grt_iterations(T.X.Fs(""), str(tmp_path / "absent.log")) is None
+
+
+def test_status_applies_the_iteration_rule_to_existing_rows(prov, tmp_path):
+    root, m11, m9, exc = prov
+    ok = T.make_kit(root, "armok", (T.FIX / "m11_config.mk").read_text())
+    other = T.make_kit(root, "armother", (T.FIX / "m11_config.mk").read_text())
+    set_iters(other, with_iters(15))
+    ledger = tmp_path / "ledger.tsv"
+    ledger.write_text("unit\tlayer\treason\towner\tcounted\tdie\tdb_sha12\n" + pair_row("u_ok", ok, m9) + pair_row("u_other", other, m9))
+    got = {u: (st, d) for u, st, d in T.X.strict_status(str(ledger))}
+    assert got["u_ok"][0] == "PASS" and "same congestion iterations 30" in got["u_ok"][1]
+    assert got["u_other"][0] == "FAIL" and "-congestion_iterations 30" in got["u_other"][1] and "used 15" in got["u_other"][1]
+
+
+def test_a_cite_in_a_sibling_dir_sharing_the_kit_dir_prefix_is_not_a_log_of_the_kit(prov, tmp_path):
+    """the kit-dir test is `startswith(kit + "/")`: a log under `<kit>2/` or `<kit>.old/` (a sibling dir whose name merely starts with the kit dir) is NOT a file of the kit"""
+    root, m11, m9, exc = prov
+    ran = T.make_kit(root, "c1x_t6.m11o", (T.FIX / "m11_config.mk").read_text())
+    for sib in (str(m9) + "2", str(m9) + ".old"):
+        log = Path(sib) / "run/logs/asap7/dp_x/base/5_1_grt.log"
+        log.parent.mkdir(parents=True)
+        log.write_text("x\n")
+        os.utime(log, (2_000_000, 2_000_000))
+        with pytest.raises(T.X.Refused) as e:
+            T.X.check_m9_same_base(T.X.Fs(""), str(ran), T.X.Fs(""), str(m9), "%s:5" % log)
+        assert "is not a file of the M9 kit" in str(e.value)
+    with_slash = str(m9) + "/" + T.GRT9
+    assert T.X.check_m9_same_base(T.X.Fs(""), str(ran), T.X.Fs(""), str(m9), "%s:5" % with_slash).startswith("same base")        # the kit's own log passes
 
 
 def test_the_owner_waiver_path_needs_the_same_placed_database_too(stopped, capsys):
