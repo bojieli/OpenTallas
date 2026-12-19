@@ -1181,3 +1181,36 @@ change + re-bind (die-level), or to drop.
 - 2026-12-19 14:10 UTC (COORD 12-19 (3)): lepe_nh_mus old GRT CHECK on epyc8 kit .../lepe_nh_mus/gen/dsdv_slice_lepe_nh_mus_C__t1: `grep -c PG-CORECONN-2 pdn.tcl` = 2 (pdn.tcl:16 u_bound.u_u_s_7S_u_sl_u_xr skipped, M5 PG pins under M6 OBS; pdn.tcl:17 u_bound.u_u_s_7S_u_sl_u_xf_u_f skipped); macros/ot_s81sl_xrt1.lef sha256 88d1ce7311893435 (old view) => can never count.  Finished stages hard-linked first: cp -al results base -> lepe_nh_mus/finished_stages_1219/results_base (35 files through 4_cts.odb) + logs/reports copied.  Then `ot-heavy-stop --unit oth-ubuntu-3770937-1797425710 --who S81-DSDV-PREFLOOR --reason ...` -> "labelled containers stopped: dpkit-dsdv_slice_lepe_nh_mus_C__t1-3771023; 1 scope(s) stopped" (container dbc780a78f1b, GRT since 12-16 12:55 UTC).  lepe_nh_mus now goes to the live-plan batch (wave 2).
 
 - 2026-12-19 14:10 UTC: batch wave 2 now also takes dsdv_slice_lepe_nh_mus_C__t1 (the lane stopped its old-kit GRT on epyc8: PG-CORECONN-2 = 2, xrt1 88d1ce73; never counts).  The batch builds it in NEW dirs, livegen_lepe_nh_mus_t1 (generated kit) and lepe_nh_mus_t1_live/m11 (arm), never the old lepe_nh_mus kit.  The overlay fork's t3/t4 live baselines (live_t3_base epyc7, live_t4_base epyc13) stay out of the batch.
+
+
+## 2026-12-19 06:40 PST [DSDV-PREFLOOR] REGISTERED before launch: live-plan t3 / t4 BASELINE arms; plan-event packages started
+
+BASELINE ARMS (COORD 12-19: keep both): kit_wave private-spec --probe-only on the live plan (plan of record
+.../S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/die_plan/s81/plan_s81_formG2g_nonsvc_1203.json, sha256 33aebeb712b43bdd...,
+292,960,720 B -- the path kit_wave.json dies.s81.plan names and the spec's private.wave_plan resolved; byte-identical on intel2,
+epyc7, epyc8, epyc13), rt dcdb0ae28da3, OT_LEF_STRICT=1:
+- live_t3_base: spec ~/coord/autopilot/private_specs/S81-DSDV-PREFLOOR/s81_dsdv_slice_c1x_C__t3_1219053921, work epyc7
+  /srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/live_t3_base.
+- live_t4_base: spec .../s81_dsdv_slice_c1x_C__t4_1219054050, work epyc13 .../live_t4_base.
+Then (each): gates (grep -c PG-CORECONN-2 pdn.tcl == 0; macros/ot_s81sl_xrt1.lef sha256 aaece3e8...; PR #345 pin_track.py kit
+PASS), dsdv_rebuild_kit --narrow --keep-source-views --no-ff-swap --plan <live> --max-layer M11, OT_GRT_ABORT=0, OT_AUTO_EXPORT=0,
+DO_NOT_COUNT, LAYER_PROBE, 72 h lease, NOPROG-KEEP row, --mem 48, goal grt.
+REGISTERED (iteration-10 congestion report, cong_class.py / 10-um column read, same method as before):
+- T3 baseline, hypothesis "the south-face hotspot persists on the live-plan placement": box x 600-750 / y 0-100 overflow vs
+  c1x_t3.m11ex's 21,457 -> PERSISTS if >= 10,729 (>= 50%); GONE if < 4,291 (< 20%); in between = PARTIAL.  Falsified (it does not
+  persist) if GONE.
+- T4 baseline, hypothesis "the SRAM-column hotspot persists": x 300-340 / y 480-720 overflow vs S81-DSDV-OUTLINE arm_xout_m11's
+  iteration-10 value 15,669 (10-um columns 300-340: 1,309 + 2,861 + 5,435 + 6,064) -> PERSISTS if >= 7,835; GONE if < 3,134;
+  in between = PARTIAL.  Falsified if GONE.
+PLAN-EVENT PACKAGES (prepared in parallel, not launched as arms): row_gate.py gate (rt dcdb0ae28da3; FORK of the source tree ->
+APPLY ops -> NORMALIZE -> PRE-DIFF (plan_gate_pre --tier block) -> ELAB -> R8 -> strict BIND --types auto -> LAT; writes only
+its --out dir, never the shared plan):
+- t3: plan_ops_t3_uxr_north_77p76.json (sha256 e7690720d75a...; 4 replace ops: hard_cores[1] u_c.u_xr origin [440.64, 69.12] ->
+  [440.64, 146.88]; clock taps 42 u_c.u_xr.clk, 115 clk_t103, 75 clk_t63 +77.76 in y).  77.76 not 86.4: at 86.4 the top of u_xr
+  (319.836) covers reset local tap [600, 320].
+- t4: plan_ops_t4_bank1_west_25p92.json (sha256 15bcc827dfa7...; 6 replace ops: contents g_bank[1].g_mac[0..5].u_mem x 241.92 ->
+  216.0).  This DIFFERS from the approved 34.56 um because reset local tap [210, 640] blocks 34.56 (column edge 207.36 covers it).
+- out: intel2 /srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/plan_events_1219/gate_<event>/ (ROW-READY.json = verdict + PRE-DIFF
+  findings); ops files identical on intel2/epyc7/epyc8/epyc13.
+OWNER of a plan event on the S81 live plan: kit_wave.json dies.s81.owner_lane = "S81 die owner (COORD)" (lane KIT-WAVE-3); the
+formG events were composed by S81-FORMG2 / S81-INT-R3 through row_gate (S81-FORMG2.md 12-01 'one batched delta ... stock row_gate.py').
