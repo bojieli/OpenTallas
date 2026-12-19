@@ -10,12 +10,18 @@ The test, in die / type coordinates (W, H = LEF SIZE, cx, cy = the pin rect cent
 (R90 / R270 / MXR90 / MYR90 as DEF defines them).  Every RECT of a non-POWER / GROUND pin on M6 (horizontal) must have
 (y - offset) a multiple of the pitch, on M7 (vertical) (x - offset), within TOL_UM.  POLYGON pin shapes are not judged.
 
+POLICY (COORD, #345 round 3 APPROVE): the plan gate protects a hard core only when it can read the core's LEF.  On the S81 plan of
+record that is the 16 hard cores with M6 / M7 signal pins (ot_s81sl_xrt1 x14, ot_s81sl_xrt3 x2), and only in a tree that holds
+their views; a core whose view it cannot read is WARN PINTRACK-UNJUDGED and never blocks.  The BLOCKING gate is the kit preflight
+(macro_pin_track): it judges every placed macro against the kit's own LEFs and fails closed on anything it cannot read.
+
 Two users, one test:
   plan_findings(raw, ...)   plan_gate_pre class PINTRACK: every partition_types[*].hard_cores[] entry with a lef, placed at
                             origin_um + track_offset_um (gen_phys.type_macros).  FAIL PINTRACK per off-grid core, naming the
                             layer, the offset and the track_offset_um that puts the pins on track.  Grid: die.layers of the plan,
                             else schema.ASAP7_LAYERS (M6 / M7 offset 0.032, pitch 0.064).  The module is MACRO <module> of
-                            the LEF, else the LEF's only MACRO.  A LEF not found (also via cores.resolve, as the kit generator
+                            the LEF, else the LEF's only MACRO when <module> prefixes its name or the LEF basename
+                            (<module>_xoffN views).  A LEF not found (also via cores.resolve, as the kit generator
                             finds it) or without that MACRO is WARN PINTRACK-UNJUDGED per LEF / module with its core count
                             (review round 2, option i: the kit preflight is the fail-closed gate); LIST PINTRACK judged=
                             unjudged=, and LIST PINTRACK-LEF-SEARCH / -LEF-SOURCE record where the views were read from.
@@ -179,13 +185,19 @@ def _resolve(lef, bases, tree=None):
     return Path(c), f"cores.resolve {os.environ.get('OT_REPO_ROOT') or tree or 'tool checkout'}"
 
 
-def master_of(masters, mod):
-    """(spec, how) of plan module mod in a LEF's {master: spec}: MACRO <mod>, else the LEF's only MACRO (a view whose MACRO is named
-    after its variant, e.g. ot_hdc_v41x_attn_tr_x -> MACRO ot_hdc_v41x_attn_tr_x_xoff8); (None, why) otherwise"""
+def master_of(masters, mod, lef=None):
+    """(spec, why) of plan module mod in a LEF's {master: spec}: MACRO <mod>; else the LEF's only MACRO, but only when mod is a
+    prefix of that MACRO's name or of the LEF file's basename -- a view whose MACRO is named after its variant, e.g.
+    ot_hdc_v41x_attn_tr_x -> MACRO ot_hdc_v41x_attn_tr_x_xoff8 (#345 review R3-F1: a renamed copy of another macro in a LEF of
+    another name is NOT that module); (None, why) otherwise"""
     if mod in masters:
         return masters[mod], None
     if len(masters) == 1:
-        return next(iter(masters.values())), None
+        only = next(iter(masters))
+        base = Path(str(lef)).name if lef else ""
+        if mod and (only.startswith(mod) or base.startswith(mod)):
+            return masters[only], None
+        return None, f"has no MACRO {mod} (its only MACRO {only} is not named after it)"
     return None, f"has no MACRO {mod} ({len(masters)} MACROs)"
 
 
@@ -222,7 +234,7 @@ def plan_findings(raw, plan_path=None, tree=None, repo=None):
             f = found[lef][0]
             if f is not None and f not in cache:
                 cache[f] = lef_masters(f.read_text(errors="replace"))
-            spec, why = master_of(cache[f], mod) if f is not None else (None, "not found")
+            spec, why = master_of(cache[f], mod, lef) if f is not None else (None, "not found")
             if spec is None:
                 u = unjudged.setdefault((mod, lef, why), [0, set()])
                 u[0] += 1
