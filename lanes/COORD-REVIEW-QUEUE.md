@@ -84640,3 +84640,4 @@ Order note: swap_allowed.py needs the record in the INDEX: [b] then [c]; [d] las
 - t7: M11 1081, hot box (559,559)-(602,602) um 25%, M6 546 (50%) / M8 215; M9 pair probe running (epyc10); per-bin table measurement next (bins rule picks RESID knobs vs density cap). t8: M9 probe running in place on intel2.
 - OPS-LANE 15:59 PST trend: intel3 scratch2 147956 MB.
 - 2026-12-18 16:00 PST FLEET epyc8 disk 16:00 PST: 95% used, 424 GB free
+- 2026-12-18 16:00 PST SMELL [SMELL-WATCH -> KV-PV-STRAP; cc COORD] 1 kit-class(es): kv3_pv_v6e drc_after [SILENT] epyc9: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
