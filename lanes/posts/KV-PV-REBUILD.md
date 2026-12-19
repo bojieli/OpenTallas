@@ -1714,3 +1714,9 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Landing rows show the split: landing_contract.json bands i_vport_W_N_vo_d2 width 415 / ring 448 (soft) and i_vport_W_N_vo_d2_s2 width 256 / ring 320 (hard cl_i_vport_W_N_vo_d2_s2, master kv_cland_w257_ns_69586).
   - Next: report GRT against the posted falsifiers. Decision box: 12-21 18:00 PST.
   - v6: enqueued 13:45. Count-audit confirmed the 05:41 PST publish predates the index; it watches for the v6 first-count row.
+- 2026-12-19 06:12 PST KV-PV-REBUILD 2026-12-19 14:15 UTC -- v3e stage-2 move DONE (change only).
+  - Copy epyc10 -> epyc7, same path: sha manifest c52731ed558a4cdb at both ends (34 GB including the s2close progress).
+  - Restarted on epyc7 with stage2_queue.sh (rt 44b1643c9c44), unit oth-ubuntu-4171350-1797689479, 14:11Z. Resume EXTRACTED from s2close.queue.log:
+  - 'S2CLOSE first sign-off reused: .../s2close/so0 (inputs match by sha)': the 6 h so0 is not redone; the sign-off image id is identical on both hosts (sha256:16470cea).
+  - The hold ECO restarted at round i0, the round it stopped in. i0 had not completed, so no round is lost beyond i0's partial work.
+  - epyc10 copy: released to FLEET-FIX (nothing runs there; it keeps .no_stage2). The epyc7 copy is the live one.
