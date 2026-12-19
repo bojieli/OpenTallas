@@ -107,10 +107,15 @@ def counted_db(coord):
 
 
 def nets_wired(body):
-    """-> the number of nets the record's short scan found carrying a wire (short_scan.nets_wired, top level or under checks), or None when it carries none"""
-    for sec in ((body or {}).get("short_scan"), ((body or {}).get("checks") or {}).get("short_scan")):
+    """-> the number of nets the record's short scan found carrying a wire (short_scan.nets_wired, top level or under checks), or None when it carries none.
+    A figure of 0 is MISSING, not comparable (a database with no wired net is a vacuous scan: 0 against 0 would read OK, and a counted 0 would pass any figure);
+    a body that is not a dict, a negative or boolean figure are missing too"""
+    if not isinstance(body, dict):
+        return None
+    checks = body.get("checks")
+    for sec in (body.get("short_scan"), checks.get("short_scan") if isinstance(checks, dict) else None):
         n = sec.get("nets_wired") if isinstance(sec, dict) else None
-        if isinstance(n, int) and not isinstance(n, bool) and n >= 0:
+        if isinstance(n, int) and not isinstance(n, bool) and n > 0:
             return n
     return None
 
@@ -123,7 +128,7 @@ def cache_records(cache_dir):
     def load(rid):
         try:
             return json.loads(gzip.decompress((Path(cache_dir) / (rid + ".json.gz")).read_bytes()))
-        except (OSError, ValueError, EOFError):
+        except (OSError, ValueError, EOFError):             # unreadable, not gzip, truncated, not json: no body
             return None
     return load
 
@@ -150,7 +155,7 @@ def plan(wave, coord, index=None, records=None):
     names, recs = swap_allowed.index_rows(index)
     allowed = swap_allowed.read(coord / "lanes")[0]
     lines, summ = [], dict(units=len(wave), current=0, stop=0, sweep=0, enqueue=0, row=0, row_exists=0, nets_stop=0, nets_nc=0)
-    stopped = set()
+    stopped = {}                 # database -> why its row waits ("sweep" / "nets")
     for w in wave:
         adie = swap_allowed.TALLY_TO_ARCHIVE[w["die"]]
         head = "%s %s  db %s record %s" % (w["die"], w["unit"], w["db"][:12], w["record"][:12])
@@ -164,13 +169,14 @@ def plan(wave, coord, index=None, records=None):
             real = None
             steps.append("1 SWEEP: STOP, the sweep row of this database is %s in %s (a failed sweep is not a measurement): re-sweep first" % failed[w["db"]])
             summ["stop"] += 1
-            stopped.add(w["db"])
+            stopped[w["db"]] = "sweep"
         elif real is None:
             steps.append("1 SWEEP: NOT SWEPT (no judged row for this database): sweep first, then re-plan")
             summ["sweep"] += 1
         elif real[0] > 0:
             steps.append("1 SWEEP: STOP, judged real %d in %s: not creditable as DRC 0" % (real[0], real[1]))
             summ["stop"] += 1
+            stopped[w["db"]] = "sweep"
         else:
             steps.append("1 SWEEP: real 0 (%s)" % real[1])
         # 1b: the repaired record must not have fewer wired nets than the counted one
@@ -180,8 +186,9 @@ def plan(wave, coord, index=None, records=None):
         steps.append("1b WIRED NETS: %s: %s" % (verdict, vtext))
         if verdict == "STOP":
             summ["nets_stop"] += 1
-            summ["stop"] += 1
-            stopped.add(w["db"])
+            if w["db"] not in stopped:                    # a unit stopped by its sweep AND by its wired nets is one stopped unit
+                summ["stop"] += 1
+            stopped.setdefault(w["db"], "nets")
         elif verdict == "NOT-COMPARABLE":
             summ["nets_nc"] += 1
         indexed = (adie, w["unit"], w["record"]) in recs
@@ -205,6 +212,8 @@ def plan(wave, coord, index=None, records=None):
                 summ["row"] += 1
             except ValueError as e:
                 steps.append("3 SWAP-ALLOWED: refused by the writer: %s" % e)
+        elif stopped.get(w["db"]) == "nets":
+            steps.append("3 SWAP-ALLOWED: waits for a repair that keeps its wired nets")
         elif w["db"] in stopped:
             steps.append("3 SWAP-ALLOWED: waits for a good sweep")
         else:

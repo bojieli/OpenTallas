@@ -51,7 +51,7 @@ def test_plan_says_where_each_unit_stands_and_the_exact_next_step(tmp_path):
     blocks = {b.split()[1]: b for b in text.split("\nQC ")[0:1] + ["QC " + x for x in text.split("\nQC ")[1:]]}
     assert "CURRENT" in blocks["u_cur"]
     assert "NOT SWEPT" in blocks["u_nosweep"] and "enqueue /k/u_nosweep/signoff.json --die qwen_compute --element u_nosweep" in blocks["u_nosweep"]
-    assert "STOP, judged real 5" in blocks["u_bad"] and "SWAP-ALLOWED: waits for a real-0 sweep" in blocks["u_bad"].replace("and the record in the index", "")
+    assert "STOP, judged real 5" in blocks["u_bad"] and "SWAP-ALLOWED: waits for a good sweep" in blocks["u_bad"]
     assert "on epyc14: python3 -I <rt>/tools/autopilot/auto_export.py enqueue /k/u_unindexed/signoff.json" in blocks["u_unindexed"] and "waits for the record in the index" in blocks["u_unindexed"]
     assert "INDEXED" in blocks["u_ready"] and "dry row, writer validated it" in blocks["u_ready"] and RECS["ready"] in blocks["u_ready"].replace(" | ", "\t").replace("\t", "")
     assert "ROW EXISTS" in blocks["u_exists"]
@@ -166,3 +166,53 @@ def test_the_record_cache_loader_reads_the_gzip_bodies(tmp_path):
     (tmp_path / ("c" * 64 + ".json.gz")).write_bytes(b"not gzip")
     assert load("c" * 64) is None
 
+
+def test_zero_negative_and_non_dict_figures_are_missing_not_comparable(tmp_path):
+    """review of #344 round 1: 0 against 0 read OK and a counted 0 passed any repaired figure; a cache body that is not a dict aborted the whole plan"""
+    assert C.nets_wired({"short_scan": {"nets_wired": 0}}) is None and C.nets_wired({"short_scan": {"nets_wired": -1}}) is None
+    assert C.nets_wired({"short_scan": {"nets_wired": 1}}) == 1 and C.nets_wired({"checks": []}) is None
+    for bad in ([], "text", 7, None):
+        assert C.nets_wired(bad) is None
+    idx, wave = _tree(tmp_path)
+    for loader in (_loader(**{BASE["ready"]: 0}), _loader(**{RECS["ready"]: 0}), _loader(wired=0)):
+        text, s = C.plan(C.read_wave(wave), tmp_path, idx, loader)
+        assert s["row"] == 0 and "NOT-COMPARABLE" in text                                               # 0 vs anything, anything vs 0, 0 vs 0
+    odd = lambda rid: [] if rid == RECS["ready"] else {"short_scan": {"nets_wired": 1000}}
+    text, s = C.plan(C.read_wave(wave), tmp_path, idx, odd)                                              # a body that is not a dict: no exception
+    assert s["row"] == 0 and "NOT-COMPARABLE" in text
+
+
+def test_a_unit_with_a_blank_counted_record_is_not_comparable(tmp_path):
+    idx, wave = _tree(tmp_path)
+    t = tmp_path / "lanes" / "STAGE1-TALLY.tsv"
+    t.write_text(t.read_text().replace("\t%s\n" % BASE["ready"], "\t\n"))                                # u_ready is counted with an empty record column
+    text, s = C.plan(C.read_wave(wave), tmp_path, idx, _loader())
+    assert s["row"] == 0 and "of the counted record" in text.split("u_ready")[1].split("\nQC ")[0]
+
+
+def test_a_unit_stopped_twice_is_counted_once_and_the_row_text_names_the_reason(tmp_path):
+    idx, wave = _tree(tmp_path)
+    ev = tmp_path / "lanes/evidence/SIGNED-DRC-SWEEP2/results.tsv"
+    ev.write_text(ev.read_text().replace("u_ready\t%s\tOK\t0" % DBS["ready"], "u_ready\t%s\tOK\t3" % DBS["ready"]))     # the sweep stops u_ready ...
+    text, s = C.plan(C.read_wave(wave), tmp_path, idx, _loader(**{RECS["ready"]: 1, RECS["bad"]: 1}))        # ... and its wired nets stop it too; u_bad: sweep + nets
+    assert s["nets_stop"] == 2 and s["stop"] == 2                                                         # two stopped units, not four
+    text, s = C.plan(C.read_wave(wave), tmp_path, idx, _loader(**{RECS["unindexed"]: 1}))                 # a unit stopped by its wired nets only, not indexed yet
+    block = text.split("QC u_unindexed")[1].split("\nQC ")[0]
+    assert "waits for a repair that keeps its wired nets" in block and s["nets_stop"] == 1 and s["stop"] == 3   # u_ready + u_bad (sweep) + u_unindexed (nets)
+
+
+def test_the_cache_loader_survives_every_unreadable_body_and_the_cli_defaults_beside_the_index(tmp_path, monkeypatch, capsys):
+    import gzip
+    good = gzip.compress(json.dumps({"short_scan": {"nets_wired": 5}}).encode())
+    (tmp_path / "c").mkdir()
+    for name, data in (("invalid json", gzip.compress(b"not json")), ("truncated", good[:-12]), ("not gzip", b"plain")):
+        (tmp_path / "c" / ("%s.json.gz" % ("a" * 64))).write_bytes(data)
+        assert C.cache_records(tmp_path / "c")("a" * 64) is None, name
+    idx, wave = _tree(tmp_path)
+    cache = idx.parent / "tier_record_cache"                                                              # the default: beside the index
+    cache.mkdir()
+    for rid in list(RECS.values()) + list(BASE.values()):
+        (cache / (rid + ".json.gz")).write_bytes(gzip.compress(json.dumps({"short_scan": {"nets_wired": 1000}}).encode()))
+    monkeypatch.setenv("COUNT_COORD_ALLOW_NONHUB", "1")
+    assert C.main(["plan", "--wave", str(wave), "--coord", str(tmp_path), "--index", str(idx)]) == 0
+    assert "WIRED NETS: OK" in capsys.readouterr().out
