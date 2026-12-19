@@ -93,7 +93,7 @@ def exception_grant(kit, layer, path=None, now=None):
         hold = m11_exception.HOLD
     except Exception as exc:
         return None, f"the exception reader (m11_exception / ot_m12_hold) could not be loaded ({type(exc).__name__}: {exc})"
-    path = path or hold.EXCEPTIONS
+    path = hold.ledger_path(path, now)          # the hub ledger, else this host's verified snapshot (P9 host fix 12-19)
     kitp = os.path.abspath(str(kit)).rstrip("/")
     why = f"no bound arm row for {layer} naming the kit {kitp} in {path}"
     for r in hold.exception_rows(path, now):
@@ -112,7 +112,7 @@ def exception_grant(kit, layer, path=None, now=None):
             fsha = hashlib.sha256(Path(path).read_bytes()).hexdigest()
         except OSError as exc:
             return None, f"exceptions file unreadable ({exc})"
-        return dict(r, file=str(path), file_sha256=fsha), ""
+        return dict(r, file=str(path), file_sha256=fsha, from_snapshot=str(path) == str(hold.SNAPSHOT)), ""
     return None, why
 
 
@@ -291,7 +291,7 @@ def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None
     except stack13.StackCeilingRefused as exc:
         return _write(kit, dict(verdict="FAIL", reason=f"routing ceiling refused (OWNER 12-17: default stack M1-M9): {exc}"))
     via_row = {"exception_row": dict(unit=granted["unit"], layer=granted["layer"], counted=granted["counted"], bind=granted["bind"],
-                                                       file=granted["file"], file_sha256=granted["file_sha256"])} if granted else {}
+                                                       file=granted["file"], file_sha256=granted["file_sha256"], from_snapshot=granted["from_snapshot"])} if granted else {}
     if not ceil["wanted"]:
         _receipt(kit, ceil)
         return dict(verdict="NOTREQ", reason=f"low stack by the documented override ({'; '.join(ceil['asked'])}): {ceil['low_stack_reason']}")

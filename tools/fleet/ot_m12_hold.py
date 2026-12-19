@@ -33,6 +33,11 @@ NOT_BUILD = re.compile(r"signoff|stage1_bf|backfill|short_scan|pg_connectivity|e
 CONS_SIGNAL = re.compile(r"^\s*(?:override\s+)?(?:export\s+)?OT_CONS_SIGNAL_MAX\s*[:?]?=\s*M(\d+)\s*(?:#.*)?$", re.M)
 LOW_STACK_RECEIPT = "stack_ceiling.json"
 EXCEPTIONS = os.path.expanduser("~/coord/lanes/M10-M11-EXCEPTIONS.tsv")
+# A build host has no hub ledger (its ~/coord is a stub): the hub timer (tools/fleet/m11_ledger_push.py) writes a SNAPSHOT of it here, with a meta file naming its
+# sha256 and the write time.  The readers use the hub ledger when it exists, else a snapshot that verifies; anything else = no rows = held (fail closed).
+SNAPSHOT = os.path.expanduser("~/.local/state/ot-m11/EXCEPTIONS.snapshot.tsv")
+SNAPSHOT_META = SNAPSHOT + ".meta.json"
+SNAPSHOT_MAX_AGE_S = 2 * 3600
 FREE_TOP, EXCEPTION_TOP, PROBE_FILE = 9, 11, "LAYER_PROBE"
 # where a kit may carry its measurement marker, relative to the kit dir: the kit root, or any gen/<run>/ under it.
 # Both places count on their own -- a kit with no gen/ level at all is still marked by the root file.
@@ -98,6 +103,34 @@ def _expired(bind, now):
         return True
 
 
+def snapshot_ok(path=None, meta=None, now=None):
+    """-> (True, "") when the snapshot file's bytes hash to the sha256 its meta names and the meta was written less than SNAPSHOT_MAX_AGE_S ago (and not in
+    the future); else (False, why).  Integrity against corruption and staleness, not against a writer with the same uid (see m11_ledger_push.py)"""
+    import hashlib
+    path, meta = path or SNAPSHOT, meta or (path + ".meta.json" if path else SNAPSHOT_META)
+    try:
+        m = json.load(open(meta))
+        data = open(path, "rb").read()
+        age = (time.time() if now is None else now) - calendar.timegm(time.strptime(m["written_utc"], "%Y-%m-%dT%H:%M:%SZ"))
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return False, "no verifiable snapshot (%s)" % type(exc).__name__
+    if m.get("sha256") != hashlib.sha256(data).hexdigest():
+        return False, "snapshot bytes do not match the sha256 of its meta"
+    if not 0 <= age <= SNAPSHOT_MAX_AGE_S:
+        return False, "snapshot is %d s old (limit %d s)" % (age, SNAPSHOT_MAX_AGE_S)
+    return True, ""
+
+
+def ledger_path(path=None, now=None):
+    """the exceptions file the readers use: an explicit path; else the hub ledger when this host has it; else the verified snapshot; else the (absent) hub
+    path, i.e. no rows.  Never a snapshot that fails snapshot_ok."""
+    if path:
+        return path
+    if os.path.isfile(EXCEPTIONS):
+        return EXCEPTIONS
+    return SNAPSHOT if snapshot_ok(SNAPSHOT, SNAPSHOT_META, now)[0] else EXCEPTIONS
+
+
 def exception_rows(path=None, now=None):
     """the ARM rows of the exceptions file that grant (layer M10 / M11, counted starting "arm", a grantable unit), as dicts
     unit / layer / reason / counted / provisional / bind.  P9 12-18: ONE reader for the hold (exceptions) and for tools/die_plan/stack13_postgen.py.
@@ -106,7 +139,8 @@ def exception_rows(path=None, now=None):
     `[bind ... expires=UTC]` has not passed (48 h from the writer) and only the kit it names; one with no readable bind grants nothing.
     An unreadable file grants none."""
     try:
-        with open(path or EXCEPTIONS) as f:
+        used = ledger_path(path, now)
+        with open(used) as f:
             rows = [[c.strip() for c in ln.rstrip("\n").split("\t")] for ln in f if ln.strip() and not ln.startswith("#")]
     except OSError:
         return []
@@ -114,6 +148,10 @@ def exception_rows(path=None, now=None):
     for r in rows:
         if len(r) > 4 and r[0] and r[0] != "unit":
             last[r[0]] = r
+    if used == SNAPSHOT:
+        # a snapshot grants BOUND rows only: a row with no bind grants by unit name, which a forged host copy could use for any kit; the older unbound rows are
+        # honoured on the hub (where the ledger is) and, as before this change, not on a build host
+        last = {u: r for u, r in last.items() if parse_bind(r[2]) is not None}
     out = []
     for r in last.values():
         if not (r[1] in ("M10", "M11") and r[4].startswith("arm") and grantable(r[0])):
