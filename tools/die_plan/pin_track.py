@@ -483,9 +483,24 @@ def kit_errors(kit, plan_dir=None, plan=None, info=None):
     by_net, by_rtl = None, None
     sizes = {m: (w, h) for m, (w, h, _p) in masters.items()}
     n_pins, how = 0, Counter()
+    untrusted = info.get("plan_from") == "kit_plan.json"        # the plan came from the kit's own file, not from the caller: an unauthenticated input to a fail-closed gate
     for inst, x, y, o in placed:
         master, why = by_plan.get(inst), None
-        if master and master in masters:
+        if untrusted and master and master in masters:
+            # PINTRACK hardening (reviewer of #374): a hand-written kit_plan.json mapping an off-track instance to a LEF without M6 / M7 pins must not turn the gate off.  The
+            # synthesized netlist, then the kit RTL, decide first; the kit plan only names a master they cannot resolve, and a master they DO resolve that the plan contradicts is an error
+            by_net = netlist_masters(kit, masters) if by_net is None else by_net
+            ext = by_net.get(inst)
+            if not ext:
+                by_rtl = by_rtl or KC._rtl_master_resolver(kit)
+                ext = by_rtl(inst, sizes)[0]
+            if ext and ext != master:
+                errors.append(f"{inst} at ({_fmt(x)}, {_fmt(y)}) {o}: kit_plan.json names master {master} but the {'netlist' if by_net.get(inst) else 'kit RTL'} says {ext}: "
+                              f"the kit's own plan copy is not trusted over them; M6/M7 pin track grid NOT checked")
+                how["plan-disagrees"] += 1
+                continue
+            how["netlist" if by_net.get(inst) else "rtl" if ext else "plan"] += 1
+        elif master and master in masters:
             how["plan"] += 1
         else:                               # no plan entry, or its module is no kit LEF MACRO: the netlist / RTL name the real master
             plan_master = master
