@@ -1238,3 +1238,30 @@ Forced auto re-sign on the 12 unsigned lifted units:
 - **So my hand receipt's "router 0" is NOT what the obstruction-free router check says.** The tool counts 13, all in a class drc_truth sets aside.
 - The tool replaced my hand-written route_binding.json beside the base db. The exported record keeps its own copy.
 - For RECEIPT-GUARD: the tool receipt is now the reference. A sign-off on it would carry drc 13 unless the clock/PG Metal Spacing exemption applies.
+
+## 2026-12-19T00:42Z SIGN-QC-HEAD-R2 [-> COORD, COUNT-AUDIT] K3: route_bind check on all four repaired dbs + bbox match (EXTRACTED)
+
+Each check: `route_bind.py check --odb <copy> --image openroad/orfs:asap7lock-ot6`. The copy sits in my lane dir, except w457, whose check wrote beside my own sta_pa1 base. Every receipt is written_by route_bind, obstructions 0.
+
+| unit | db | router check-only | class of the markers (from the report) | drc_truth on the same db |
+|---|---|---|---|---|
+| w457 | dbc8f86a87b7 | **13** (M1 7, M2 6) | all Metal Spacing; 13/13 touch a clock net (clk, clknet_0_*, fclk); 10 vs VDD/VSS | real 0 (30 markers, all artifact) |
+| w517 | fc082a9674e9 | **12** (M1 5, M2 7) | all Metal Spacing; 12/12 clock net; 12 vs VDD/VSS | real 0 (21 markers) |
+| ctl_repair4_leaf | 4a7cfd4f3e83 | **25** (M1 6, M2 19) | all Metal Spacing; 25/25 clock net (clknet_*_ck); 24 vs VDD/VSS | real 0 (136 markers, 119 artifact) |
+| w2104 | 346edbc718db | **0** | none. The report file is 0 bytes (sha e3b0c442…) and the router log says "Completing …% with 0 violations" | real 0 |
+
+**Bbox match (K3b).** I re-ran drc_truth's keep-all marker dump (dump_marks.py, rt current) on the same three dbs, and matched by layer plus box overlap (tolerance 0.05 µm). Both lists use the same coordinate frame (µm; the drc_truth DBU is 1000).
+
+| unit | router markers | drc_truth markers | matched | invisible to drc_truth |
+|---|---|---|---|---|
+| w457 | 13 | 30 (M2 7, M3 19, M4 4; no M1) | 0 | 13 |
+| w517 | 12 | 21 (M2 1, M3 20; no M1) | 0 | 12 |
+| ctl_repair4_leaf | 25 | 136 (M1 1, M2 11, M3 85, M4 39) | 0 | 25 |
+
+- So **none** of the 50 router-check markers is in drc_truth's classified or waived set: drc_truth's check does not report them at all.
+- They are not artifacts it set aside. They are a marker class its check_drc run never produces: M1/M2 Metal Spacing between clock-net wires (or clock buffers) and the VDD/VSS rails.
+- route_bind's own header names this class ("VDD-vs-clock-root M3 marker", and an exemption for M1/M2 Metal Spacing at a CLOCK or NDR net whose geometry keeps the default spacing). Whether the exemption applies to these 50 is not measured.
+- Per-marker lists (UNSEEN rows with boxes and srcs): epyc14 …/SIGN-QC-HEAD-R2/k3_routebind_<unit>/k3_match.txt (w457 under k3_routebind_w457).
+- Handed to COUNT-AUDIT: does a counted unit with router-check clock-vs-PG Metal Spacing markers count as "DRC proven"?
+- Mark: the four stay counted / credited as they are until COORD rules. w2104 is clean on both checks.
+- One more data point: w2104 was repaired with eol_ripset alone (no temporary obstruction) and has router 0. The three units with 12-25 markers all went through the obstruction recipe (QC-DRC-REPAIR2). That is consistent with recipe 3 leaving clock-vs-PG spacing behind, but it is a correlation, n=4.
