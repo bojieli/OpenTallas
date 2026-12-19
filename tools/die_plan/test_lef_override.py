@@ -229,11 +229,14 @@ def test_every_external_row_matches_the_extraction_manifest_so_a_typo_cannot_nev
         assert man[r["sha256"]][3] == r["md5"], f"{k}: md5 differs from the manifest (the loader checks sha256 AND md5)"
 
 
-def test_held_type_has_no_row():
-    """ot_dsrom_su_hcpost_lane_pr: the plan view has 343 pins, the counted ODB exports 279 (64 r0..r3[0..15] pins absent) and 6 c*[] M3 pins sit
-    1-3 tracks away: the exact view belongs to a different design vintage. HELD (no row) until a view of the matching ODB/pin set exists."""
+def test_hcpost_view_is_formed_on_the_plan_native_base_not_the_ref_tile_lef():
+    """ot_dsrom_su_hcpost_lane_pr (S81-LEAF-2 12-19): the first exact view (7dde3e79) was spliced onto the ref_tile 343-pin LEF dc901846, so its
+    receipt said 'detailed export PIN section != base' (PR #286 held it).  The kits bind the plan-native signed_1101 view (6d30752d, 279 pins =
+    the pin set of the counted ODB ae9461d88bbb); on THAT base the splice reports no problem.  The row must name the native base."""
     rows = json.loads((Path(L.__file__).parent / "lef_overrides" / "map.json").read_text())
-    assert "ot_dsrom_su_hcpost_lane_pr.lef" not in rows
+    r = rows["ot_dsrom_su_hcpost_lane_pr.lef"]
+    assert r["base_sha256"].startswith("6d30752d8cca3bd7") and r["external"] is True
+    assert not r["base_sha256"].startswith("dc901846") and r["sha256"] != "7dde3e79e2e7c4cd8ea12454a1e3f14252ccf5f5cd74f03c1ffa9c9ad5b37c9d"
 
 
 def test_pg_precheck_keeps_real_advisories_but_not_the_expected_second_select_noise(tmp_path, monkeypatch):
