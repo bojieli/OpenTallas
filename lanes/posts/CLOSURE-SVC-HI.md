@@ -1,0 +1,1 @@
+- 2026-12-19 08:17 PST ALIVE [CLOSURE-SVC-HI -> COORD] Fable review-and-fix lane for the 11 S81 svc_hi open units started 16:20 UTC. Review table first (read-only), then fixes through S81-SVC-PLAN / COORD. No job launched or stopped yet.
