@@ -13,3 +13,15 @@ S81	ot_s81sl_leaf__t34	3de436490ecc5e8debf03435fe2b8053461c8997b956645ce0efb9afe
 S81	ot_s81sl_leaf__t35	db244bd7f5fb93aab59bcc79879b797fc234e5b5a25a67fe525f9ea27979fd5b	M9	n/a	no (M9 is within the stack)
 S81	ot_s81sl_leaf__t4	552db020076f33884b35060aa4f57616e7955a82b5a9e1d179689795bb7a8c77	M9	n/a	no (M9 is within the stack)
 S81	ot_s81sl_leaf__t50	28c0e445c4c30f82ed115127dc0a82c7ed7b1bcd174496d6453a1b6af35b85cb	M9	n/a	no (M9 is within the stack)
+
+## Wire census unavailable (no DEF on AGIdock; UNKNOWN, not clean). Who could re-export a DEF (tally owner column; blank = none recorded, die lane named instead)
+S81	ot_s81_cfg7_seq	db 9de8cd8147e5	record 7a93e566379a	owner: none recorded; S81 lane that exported the record
+HEAD	hd_tile	db a406e9d44d81	record 14b80db2544c	owner: HEAD-FIX
+KV	kv_cland_w259_ns_a43af	db 7e65c32482d7	record a62a703d0f23	owner: none recorded; KV cland lane
+KV	kv_cland_w292_ew_81b3f	db 49af95caa3c4	record 077416511f92	owner: none recorded; KV cland lane
+KV	kv_cland_w294_ew_a7ae4	db 844d2b14ca67	record 2ffedbfd2a48	owner: none recorded; KV cland lane
+KV	kv_cland_w300_ew_ba263	db 39f8028509c3	record e14172cd7d16	owner: none recorded; KV cland lane
+No host time spent on them (COORD 12-19).
+
+## The missing one (348 asked, 347 censused)
+Recomputed with the same selection (counted, active four, no wire evidence in record or pin sweep): 348 now. The one without census: QC sle_su_l0__cl7a55c676, db 5e4d3826ac1c (record 0be0e0b34468): it became the counted database at the 09:xx pin swap, after the manifests were cut. Not run yet (it can be added to the next batch; no host time spent).
