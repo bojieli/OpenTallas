@@ -54,5 +54,6 @@ SIGN-S81
 SIGNED-DRC-SWEEP2
 SMELL-WATCH
 STACK-TOOLS
+explorer-store-r1
 kw43-wave-1109n
 rt-data
