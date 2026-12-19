@@ -7527,3 +7527,8 @@ NOT DONE, your word needed (item (e) of 12-14): w517_n_200 first: re-enqueue wit
 - OPS-LANE 11:45 PST trend: intel3 scratch2 172583 MB.
 - OPS-LANE 11:49 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [intel3: 1797709651 SIGTERM pid 1906142 python3 731MiB;1797709653 SIGTERM pid 3660566 python3 154MiB;1797709653 SIGTERM pid 2059345 python3 151MiB;1797709654 SIGTERM pid 2033101 python3 114MiB;1797709654 SIGTERM pid 1735582 python3 106MiB;1797709654 SIGTERM pid 1835149 python3 100MiB;1797709654 SIGTERM pid 1842813 python3 98MiB;1797709655 SIGTERM pid 1809180 python3 96MiB;0;]
 - OPS-LANE 11:50 PST trend: epyc10 scratch2 620722 MB (floor 50 GB), epyc14 scratch2 1870209 MB (floor 150 GB).
+- OPS-LANE 11:51 PST trend: intel3 scratch2 167175 MB.
+- OPS-LANE 11:52 PST epyc13 canary 256 MB dsync: 70.495399865 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
+- OPS-LANE 11:54 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc7: 1797709787 SIGTERM pid 648435 openroad 7610MiB;1797709798 SIGTERM pid 648435 openroad 7610MiB;1797709808 SIGTERM pid 648435 openroad 7610MiB;0;]
+- OPS-LANE 11:55 PST trend: epyc10 scratch2 617477 MB (floor 50 GB), epyc14 scratch2 1870208 MB (floor 150 GB).
+- OPS-LANE 11:56 PST trend: intel3 scratch2 164827 MB.
