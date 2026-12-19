@@ -2606,6 +2606,7 @@ def archive_lookup(searches, root, cache_path, budget_s, reverify_s, now=None):
 
 
 AGI_RETRY_S = float(os.environ.get('OT_AGI_LOOKUP_RETRY_S', 20))
+AGI_MIN_RETRY_S = float(os.environ.get('OT_AGI_LOOKUP_MIN_RETRY_S', 60))      # a retry needs at least this much of the shared deadline left
 
 
 AGI_LOOKUP_DRIVER = '''
@@ -2625,9 +2626,17 @@ def agidock_lookup(searches, budget_s=None, runner=None):
     # AGI_RETRY_S; the error now leads with the LAST stderr line (the exception) before anything else.
     run = runner or agi
     r = None
+    # #309 review F1: the two attempts share ONE deadline, so the worst case stays at the old single-timeout bound (budget_s + 900) plus the retry sleep,
+    # not 2 x (budget_s + 900) + AGI_RETRY_S (2060 s at the 120 s default, longer than the 900 s drain WALL_S).  The retry is for fast failures (rc 1, ssh drop);
+    # a first attempt that used the whole timeout is not retried.
+    t_start = time.time()
+    deadline = t_start + budget_s + 900 + AGI_RETRY_S
     for attempt in (1, 2):
+        left = deadline - time.time() if attempt == 2 else budget_s + 900
+        if attempt == 2 and left < AGI_MIN_RETRY_S:
+            break
         try:
-            r = run('python3 -I -c %s' % shlex.quote(script), input=payload, timeout=budget_s + 900)
+            r = run('python3 -I -c %s' % shlex.quote(script), input=payload, timeout=left)
             res = json.loads(r.stdout) if not r.returncode else None
         except (subprocess.TimeoutExpired, OSError, ValueError) as e:
             r, res = None, None

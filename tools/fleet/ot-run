@@ -1568,7 +1568,7 @@ def lane_hold_refusal(row, d, now=None):
         return ""
     for t, p in row.get("lane_holds") or ():
         if (now or time.time()) - t <= ETA_MAX_AGE_S and (os.path.abspath(d) == p or os.path.abspath(d).startswith(p.rstrip("/") + "/")):
-            return f"disk-ETA lane hold: {p} is this host's top writer and its scratch falls to the floor within the hour; no new admission under it (running units untouched)"
+            return f"disk-ETA lane hold: {p} is this host's top writer and its scratch falls to the floor within the hour; advisory only: new work under it is admitted anyway unless OT_RUN_ETA_HOLD=1 (running units untouched)"
     return ""
 
 
