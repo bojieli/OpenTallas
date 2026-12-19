@@ -156,7 +156,7 @@ def test_the_reader_takes_only_the_entry_of_this_database_never_the_last_one(tmp
     assert run(capsys, "--odb", a)[0] == 0
     assert run(capsys, "--odb", b)[0] == 0                 # the last entry of the file is b's
     a.write_text("db-c")                                   # a is now other bytes: it has no receipt
-    assert RB.receipt_for(d, sha(a)) is None and RB.receipt_for(d, sha(b))["entry"]["odb_sha256"] == sha(b)
+    assert RB.receipt_for(d, sha(a)) is None and RB.receipt_for(d, sha(b))[1]["odb_sha256"] == sha(b)
     log = tmp_path / "rb.log"
     log.write_text("noise\nROUTE_BIND REFUSED obstructions abc held 3\n")
     rc = RB.main(["read", "--odb", str(a), "--log", str(log)])
@@ -221,3 +221,54 @@ def test_read_of_a_missing_odb_never_falls_back_to_another_entry(tmp_path, cli, 
 def test_the_cli_check_survives_a_check_only_that_left_no_entry(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(RB, "check_only", lambda *a, **k: "receipt")
     assert RB.main(["check", "--image", IMG, "--odb", str(tmp_path / "none.odb")]) == 0
+
+
+NINE = {"path", "kind", "drc", "added", "antenna", "how", "rechecked", "evidence", "dir"}
+
+
+def test_find_receipt_returns_exactly_its_nine_keys(tmp_path, cli, capsys):
+    odb = checked(tmp_path, cli, capsys)
+    assert set(RB.find_receipt(odb.parent, None, sha(odb))) == NINE
+    assert set(RB.find_receipt_entry(odb.parent, None, sha(odb))[0]) == NINE
+
+
+def test_a_signoff_binding_receipt_block_stays_nine_keys_over_three_resigns(tmp_path):
+    import shutil
+    from test_route_bind import Kit, odb as mkodb
+    k = Kit(tmp_path)
+    p = mkodb(k.base / "6_final.odb")
+    (tmp_path / "r.rpt").write_text("")
+    (tmp_path / "r.log").write_text("routed\n[INFO DRT-0199]   Number of violations = 0\n")
+    RB.router_receipt(p, tmp_path / "r.rpt", "t", tmp_path / "r.log", antenna=0, obstructions=0)
+    sizes = []
+    for i in range(3):
+        rec, c = k.signoff()
+        r = rec["route"]["binding"].get("receipt")
+        assert r and set(r) == NINE, (i, sorted(r or []), c)
+        sizes.append(len(json.dumps(r)))
+        shutil.copytree(k.out, k.base / ("signoff%d" % i))             # the earlier record the next sign-off may read
+    assert max(sizes) < 1.2 * min(sizes), sizes
+
+
+def test_the_ok_line_takes_drc_from_the_receipt_not_the_entry():
+    got = ({"drc": 5}, {"odb_sha256": "ab" * 32, "drc": 9, "obstructions": 2, "design_obstructions": {"count": 1}})
+    assert RB.ok_line(got) == "ROUTE_BIND OK sha %s drc 5 obstructions 2 design 1" % ("ab" * 6)
+
+
+def test_read_never_matches_a_sha_by_its_12_hex_prefix(tmp_path, cli, capsys):
+    odb = checked(tmp_path, cli, capsys)
+    f = odb.parent / "route_binding.json"
+    d = json.loads(f.read_text())
+    d["entries"][0]["odb_sha256"] = sha(odb)[:12] + "0" * 52              # same prefix, other bytes
+    f.write_text(json.dumps(d))
+    assert RB.main(["read", "--odb", str(odb)]) == 3
+    assert capsys.readouterr().out.startswith("ROUTE_BIND NO RECEIPT")
+
+
+def test_read_names_the_last_refusal_of_the_log_not_the_first(tmp_path, capsys):
+    odb = tmp_path / "x.odb"
+    odb.write_text("x")
+    log = tmp_path / "rb.log"
+    log.write_text("ROUTE_BIND REFUSED oom abc first\nretry\nROUTE_BIND REFUSED obstructions abc second\n")
+    assert RB.main(["read", "--odb", str(odb), "--log", str(log)]) == 3
+    assert capsys.readouterr().out.strip().endswith("obstructions abc second")

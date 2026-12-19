@@ -473,12 +473,19 @@ def record_paths(base, kit):
 
 
 def find_receipt(base, kit, odb_sha):
-    """the verified binding of exactly these database bytes -> dict(path, kind, drc, added, antenna, how, rechecked) or None"""
+    """the verified binding of exactly these database bytes -> dict(path, kind, drc, added, antenna, how, rechecked, evidence, dir) or
+    None.  The sign-off stores this dict in its record: its keys never change (see find_receipt_entry for the entry behind it)."""
+    got = find_receipt_entry(base, kit, odb_sha)
+    return got[0] if got else None
+
+
+def find_receipt_entry(base, kit, odb_sha):
+    """find_receipt's pick together with the verified receipt entry / record binding it was taken from -> (receipt, entry) or None"""
     found = []
 
     def take(path, kind, e, state):
-        found.append(dict(path=path, kind=kind, drc=e["drc"], added=int(e.get("added") or 0), antenna=e.get("antenna"), how=state,
-                          rechecked=str(state).startswith("RECHECKED"), evidence=e["evidence"], dir=os.path.dirname(path), entry=e))
+        found.append((dict(path=path, kind=kind, drc=e["drc"], added=int(e.get("added") or 0), antenna=e.get("antenna"), how=state,
+                          rechecked=str(state).startswith("RECHECKED"), evidence=e["evidence"], dir=os.path.dirname(path)), e))
     for e in receipts(base):
         if e.get("odb_sha256") != odb_sha or not verified_entry(base, e):
             continue
@@ -495,7 +502,7 @@ def find_receipt(base, kit, odb_sha):
             continue
         if ok:
             take(p, "record", b, b.get("rechecked_state") or b["state"])
-    return max(found, key=lambda x: (x["drc"], x["rechecked"])) if found else None
+    return max(found, key=lambda x: (x[0]["drc"], x[0]["rechecked"])) if found else None
 
 
 # ---- containers ------------------------------------------------------------------------------------------------------
@@ -873,11 +880,11 @@ def receipt_for(base, odb_sha):
     """the VERIFIED binding of exactly this database (find_receipt: the guard the sign-off uses; with several entries the worst
     count, not the last), else None.  Never the last entry of the file: an entry of another database, a hand-written one or one
     whose report changed afterwards is not this database's receipt."""
-    return find_receipt(base, None, odb_sha)
+    return find_receipt_entry(base, None, odb_sha)
 
 
-def ok_line(found):
-    e = found.get("entry") or {}
+def ok_line(got):
+    found, e = got
     d = e.get("design_obstructions") or {}
     return "ROUTE_BIND OK sha %s drc %s obstructions %s design %s" % (str(e.get("odb_sha256"))[:12], found.get("drc"),
                                                                      e.get("obstructions"), d.get("count", 0))
