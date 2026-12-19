@@ -85915,3 +85915,22 @@ PR #339 round 2. Head 7217cabd93c0ef7902f11a30ba78ee5b6d224e7a (merge 5f0b27cc33
   - Next read: whether t1_m11 (blanket view, same xrt1 edge pins) hits the same DRT-0255. Its DRT is running; iteration 0 passed with 232,121 violations, so no maze-route abort there.
 - OPS-LANE 16:54 PST epyc13 canary 256 MB dsync: 6.269011610 s
 - 2026-12-18 16:54 PST KV-PV-REBUILD 2026-12-19 01:30 UTC -- settle apply HOLD acknowledged. #342 (and #337) stay open, not merged; the settle_rebase package and receipts stay as prepared; the settle lane is standing by. No live write. Focus: v3 growth control binds + cut-position scan, v2e M9 comparison, v2ne P16.
+# PR #332 R2, head 19e94eb8ef33b776a174273215d362386715d40f -- APPROVE (delta vs approved 58bfb556)
+- Against its merge-base with main (faa88aa8): exactly one file, tools/autopilot/test_stage1_tally.py, +20 lines, all one new test (the w515 shape through the real publish); no non-test change.
+- Test names of 58bfb556 vs this head: none lost (comm check of `def test_*`). Both sides' tests kept (131 pass at the head).
+- Mutation: replacing `left = drop_false_left(left, rows)` (stage1_tally.py line 1099) with `pass` -> test_the_w515_shape_through_the_real_publish_is_not_a_left_alarm RED, the only failure; restored green.
+- PR text correction not re-read beyond the coordinator's note.
+# PR #341 review, head 4437cac5b9f41dfe096111a5b167eb43d0afbe55 -- APPROVE
+149 tests pass (die_bound, credit_repair, stage1_tally), path-limited archive. Both writers delegate to swap_allowed.cited_file; the `if True:` is gone.
+## Bypass probes (all against the real function on a scratch tree)
+Refused: byte copy of a ledger under lanes/evidence/ and lanes/posts/; a HARD LINK to a ledger (sha match); a symlink to a ledger (resolved, then not under evidence/); lanes/sub/X; ./DIE-BOUND.tsv at the coord root; lanes/DIE-BOUND.tsv; lanes/evidence/../DIE-BOUND.tsv; ../above.txt (real file: "outside the coord tree"); Lanes/ and lanes/EVIDENCE/ (case); other/f.txt; a directory; a first token that is a URL (https://example.com/a/b.txt cites example.com/a/b.txt and is refused as missing, never skipping to a later real path); a/b, 1/2, v1.2/3 as first token.
+Accepted (correctly): path followed by . , ; ) punctuation, in parentheses, with later /abs/path words.
+Remaining (low, inherent): a ledger copy with any byte changed (trailing whitespace) is accepted; the copy check covers lanes/*.tsv only (not other top-level ledgers such as .txt/.md, not subdirectory ledgers); a symlink between two evidence files is accepted.
+## LIVE hub ledgers (read-only: the new function's source was piped to `python3 -B -` on intel2 via stdin; nothing written there)
+- SWAP-ALLOWED.tsv: 4 rows, 4 accepted.
+- DIE-BOUND.tsv: 71 rows, 0 accepted: the evidence column is free text (no path, or a first token like 0/0, 4513/4513, R50-15/16, posts/SIGN-QC-HEAD-R2.md that is not a file under coord/). None carry stored path/sha columns, i.e. all predate the guard. The previous rule (#340) refused the same rows, so this is not a regression, and no reader calls the rule: grep shows cited_file/evidence_path/evidence_file are called only from the two writers' add(). A re-pin of an existing unit (remove then add) must cite a real file, as it already had to. Not a blocker; worth telling operators that no existing DIE-BOUND row would be re-validated by a revalidating reader, should one be written.
+## Mutants (13 run, copy per mutant)
+RED: inside-tree check off, allow-list off, posts removed from allow-list, extra "sub" dir allowed, non-empty check off, ledger copy check off, glob narrowed to SWAP*.tsv, recursive glob (8 failures), first token -> last token, die_bound delegation special-cased, "outside" message changed, is_file off.
+SURVIVOR: dropping the `.rstrip(".,;:)")` of the token (a trailing "." after the path in prose) -- only "." can matter since the regex excludes the other characters; no test cites a path at the end of a sentence. Low; add one case ("... lanes/evidence/X/ok.txt." accepted).
+Scratch deleted.
+- OPS-LANE 16:54 PST trend: intel3 scratch2 426391 MB.
