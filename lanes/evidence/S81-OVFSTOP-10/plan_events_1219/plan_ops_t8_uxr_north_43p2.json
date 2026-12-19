@@ -1,0 +1,110 @@
+{
+ "schema": "plan_ops.v1",
+ "note": "PLAN EVENT (S81-OVFSTOP-10, reconciled with CLOSURE-DSDV-B 12-19): t8 u_xr +43.2 um NORTH (675 x 0.064, track residue kept; final y 112.476) to deepen the strip below the u_xr S face (1,658 S-face pins, H 84% of 17,170) from 69.12 to 112.32 um; u_c.u_xr.clk and the 5 added taps + 1 collector relay in the newly covered strip y 233.28-276.48 +43.2. SUPERSEDES plan_ops_t8_uxr_east_34p56 (east moved the strip with the macro)",
+ "ops": [
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c1x_C__t8/hard_cores/1/origin_um",
+   "old": [
+    440.64,
+    69.12
+   ],
+   "value": [
+    440.64,
+    112.32
+   ],
+   "note": "u_c.u_xr"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c1x_C__t8/clock/taps/50/xy",
+   "old": [
+    527.112,
+    224.556
+   ],
+   "value": [
+    527.112,
+    267.756
+   ],
+   "note": "u_c.u_xr.clk"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c1x_C__t8/clock/added_taps/10/xy",
+   "old": [
+    596.16,
+    235.44
+   ],
+   "value": [
+    596.16,
+    278.64
+   ],
+   "note": "clk_t59"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c1x_C__t8/clock/added_taps/19/xy",
+   "old": [
+    455.76,
+    241.92
+   ],
+   "value": [
+    455.76,
+    285.12
+   ],
+   "note": "clk_t68"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c1x_C__t8/clock/added_taps/20/xy",
+   "old": [
+    626.4,
+    263.52
+   ],
+   "value": [
+    626.4,
+    306.72
+   ],
+   "note": "clk_t69"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c1x_C__t8/clock/added_taps/54/xy",
+   "old": [
+    479.52,
+    239.76
+   ],
+   "value": [
+    479.52,
+    282.96
+   ],
+   "note": "clk_t103"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c1x_C__t8/clock/added_taps/82/xy",
+   "old": [
+    632.88,
+    237.6
+   ],
+   "value": [
+    632.88,
+    280.8
+   ],
+   "note": "clk_t131"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c1x_C__t8/clock/landing_contract/collector_tree/relays/29/xy",
+   "old": [
+    488.16,
+    237.612
+   ],
+   "value": [
+    488.16,
+    280.812
+   ],
+   "note": "collector relay"
+  }
+ ]
+}

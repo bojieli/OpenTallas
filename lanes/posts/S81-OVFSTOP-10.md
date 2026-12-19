@@ -2589,3 +2589,18 @@ Prediction: M11 total <= 999 is NOT claimed. The claim is that the H overflow at
     - (b) a kit_resume / failfast change that makes -congestion_iterations a stage-local GRT knob (tool PR).
     - (c) accept a CTS re-run (the tapbal pass), which changes the CTS db, so the trend is no longer on the same db.
   - Nothing is launched until COORD picks one. The kit stays as prepared (resume at grt with the iteration stop off, still at 10 iterations).
+
+### 12-19 ~18:05Z pvso_t2 GRT-50 measurement LAUNCHED; t8/t5 reconciled with CLOSURE-DSDV-B
+- **pvso_entry__t2 GRT-only resume (COORD option a): unit oth-ubuntu-4179337-1797698819** on intel2. MEASUREMENT: DO_NOT_COUNT + LAYER_PROBE markers, OT_AUTO_EXPORT=0, OT_GRT_ABORT_ITER = 0 (stage-local knob in config.mk after `kit_resume.py rebaseline`). kit_resume start=grt, reused synth..cts; 4_cts.odb f766aa6989893775 unchanged at launch.
+  - Iteration override, config.mk untouched (backup run_kit.sh.orig-pre-grt50):
+    - the gen/run_kit.sh make line gets `GLOBAL_ROUTE_ARGS=\$(OT_GRA50)`;
+    - the docker run line gets `-e OT_GRA50="-congestion_report_iter_step 5 -verbose -congestion_iterations 50"`.
+  - Exact command (evidence/S81-OVFSTOP-10/pvso_t2_grt50.cmd): `OT_LANE=S81-OVFSTOP-10 OT_STAGE=1 OT_ALLOW_RESYNTH=0 OT_AUTO_EXPORT=0 python3 ~/.local/bin/ot-run --mem 64 --threads 12 --hosts intel2 --strict-host --priority die --no-spill --dir <G> -- bash <G>/run_kit.sh <K> grt 64 12`, where G = .../m11regen/pvso_t2_m11/gen and K = G/svc_hi_dsdv_svc_pvso_entry__t2.
+  - Prediction (CLOSURE-SVC-HI): final < 5,000 by iteration 30. Falsifier: >= 15,000 at iteration 20, or flat. If < 5,000, I open the tools PR (b) through COORD to STACK-TOOLS-2.
+- **t8: plan_ops_t8_uxr_east_34p56 WITHDRAWN** (CLOSURE-DSDV-B a: the overflow is the strip below the u_xr S face; east carries it).
+  - Replacement **plan_ops_t8_uxr_north_43p2.json** (sha256 3317a453f459...), 8 ops: u_xr +43.2 north (675 x 0.064), u_c.u_xr.clk, 5 added taps (clk_t59/68/69/103/131) and 1 collector relay +43.2.
+  - Step choice: the strip above u_xr holds 6 objects at +43.2 and 15 at +77.76.
+  - Prediction: bottom-two-row H of x 410-626 falls >= 50%, final <= 6,000. Falsifier: < 50% reduction.
+  - Gate: epyc8 light fork gate_t8_uxr_north_43p2_lf.
+- **t5: plan_ops_t5_uxr_north_77p76 ON HOLD.** CLOSURE-DSDV-B c: the band runs along the u_xr N face and the u_cap E face; placement spread (gen env) goes first.
+- **D14:** asked S81-SVC-PLAN and COORD to adopt D3 (t9 only) now and add t8-north when READY. No t8/t5 regen until CLOSURE-DSDV-B agrees.
