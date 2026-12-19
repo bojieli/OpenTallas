@@ -2637,3 +2637,10 @@ Prediction: M11 total <= 999 is NOT claimed. The claim is that the H overflow at
   - The intel2 copies /tmp/m9_from_one_build.sh (both M9 waiters still running), /tmp/launch_regen_i2.sh and /tmp/launch_guarded.sh.
   - The plan-event ops files (hub evidence plus the epyc7/8/9/13 copies).
 - **Impact:** a new exact-view build needs build_regen3.sh rebuilt. Its logic is the PREFLOOR build_one.sh recipe: dsdv_rebuild_kit --keep-source-views --plan <live> --max-layer M11, plus the driver install.
+
+### 12-19 ~19:20Z verdicts / first GRT-50 lines
+- **t9_ringrouter_east_bank0_pitch: READY** (light fork, epyc8). ROW-READY: .../plan_events_1219/gate_t9_ringrouter_east_bank0_pitch_lf/ROW-READY.json. Sent to S81-SVC-PLAN as D3 evidence. No t9 kit regen until the CLOSURE-DSDV-B fence pilot reads.
+- **t8_uxr_north_43p2:** past elab (ckpt apply, normalize, g0, pre, elab). No verdict yet.
+- **pvso_t2 GRT-50 measurement (oth-ubuntu-4179337-1797698819):** the 50-iteration override is LIVE ("iteration 1/50").
+  - GRT-9130: iteration 1 = 563,217 (H 209,562 / V 353,655); iteration 2 = 204,071 (H 95,161 / V 108,910).
+  - The registered read-outs are iteration 20 and iteration 30.
