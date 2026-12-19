@@ -193,3 +193,14 @@ def test_named_pair_is_needed_and_order_matters():
         CSR.reorder(svc_plan(), {"cut_window_pref": {"t4": [["0>1:s", 150.0]]}, "pairs": {"t4": ["rs__t4_att", "rs__t4"]}})   # pieces swapped
     with pytest.raises(CSR.Refuse, match="pairs entry"):
         CSR.reorder(svc_plan(), {"cut_window_pref": {"t4": [["0>1:s", 150.0]]}, "pairs": {"t4": ["rs__t4", "rs__t4"]}})
+
+
+def test_second_cut_route_stem_p_n():
+    """o_s_p_2 / i_s_p_2 (S81 svc: o_u_rsv_13_Q_p_2): the stem carries its own _p_<n>; the plain stem must not match it"""
+    raw = svc_plan()
+    raw["ports"][0]["src"]["bus"], raw["ports"][0]["dst"]["bus"] = "o_s_p_2", "i_s_p_2"
+    pref = {"pairs": {"t4": ["rs__t4", "rs__t4_att"]}}
+    new, rep = CSR.reorder(raw, dict(pref, cut_window_pref={"t4": [["0>1:s_p_2", 150.0]]}))
+    assert new["ports"][0]["window_um"] == [144.976, 154.976] and rep["moved"] == 1
+    with pytest.raises(CSR.Refuse, match="no cut-route port"):
+        CSR.reorder(raw, dict(pref, cut_window_pref={"t4": [["0>1:s", 150.0]]}))

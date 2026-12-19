@@ -24,6 +24,7 @@ Outputs OUT.json (+ OUT.json.drop_list copied from PLAN.drop_list when present) 
   pairs  SVC-SEAM 12-19 (CLOSURE-SVC-HI): a split whose pieces are not named S | S+'e' (S81 svc J8 private pieces:
          ..._rs__t4 | ..._rs__t4_att) names them: PREF "pairs": {S: [piece-0 type, piece-1 type]} or --pair S=T0,T1 (the option
          wins).  Without an entry the S | S+'e' rule stands.
+         A stem ending _p_<n> (second cut route of a leaf: o_u_rsv_13_Q_p_2) names the buses o_<stem> / i_<stem> as is.
 usage: cut_seam_reorder.py PLAN PREF.json OUT.json --rt RT [--margin 8.64] [--only REGEX_ON_S] [--min-move 4.32] [--pair S=T0,T1 ...]"""
 import argparse
 import copy
@@ -208,7 +209,8 @@ def reorder(raw, pref, margin=8.64, only=None, min_move=4.32, core_reach=4.32 + 
             tb = pairs[S][int(t)] if S in pairs else (S if t == "0" else S + "e")
             if ta not in TT or tb not in TT:
                 raise Refuse(f"{S}: piece types {ta}/{tb} not in the plan")
-            ob, ib = f"o_{stem}_p", f"i_{stem}_p"
+            # SVC-SEAM 12-19: a second cut route of one leaf is named <stem>_p_<n> (o_u_rsv_13_Q_p_2); such a stem is the bus name itself
+            ob, ib = (f"o_{stem}", f"i_{stem}") if re.search(r"_p_\d+$", stem) else (f"o_{stem}_p", f"i_{stem}_p")
             hits = [p for p in new["ports"] if p["src"]["bus"] == ob and p["dst"]["bus"] == ib
                     and parts.get(p["src"]["part"], {}).get("type") == ta and parts.get(p["dst"]["part"], {}).get("type") == tb
                     and f"piece {f} -> {t}" in str(lanes.get(by_port_lane.get(p["id"]), {}).get("note", "")) + str(p.get("note", ""))]
