@@ -299,3 +299,72 @@ def test_gate5_cli_exit_codes(tmp_path):
 def test_real_odb_leaf_and_trunk_classified():
     pytest.importorskip("odb")                          # only inside openroad -python in the image; no odb fixture is committed
     pytest.skip("README test 4 needs a real small odb from the image; not available on this workstation")
+
+
+# --- review round 3: rebased on #397 (classes), is_register_load, self-exclusion, exit code 2 ---
+def test_signoff_compare_incomplete_exit_code_is_2(tmp_path):
+    new = rec()
+    new["internal_hold"]["complete"] = False
+    (tmp_path / "c.json").write_text(json.dumps(rec()))
+    (tmp_path / "n.json").write_text(json.dumps(new))
+    assert S.main([str(tmp_path / "c.json"), str(tmp_path / "n.json")]) == 2
+    (tmp_path / "bad.json").write_text("{not json")
+    assert S.main([str(tmp_path / "c.json"), str(tmp_path / "bad.json")]) == 2
+
+
+def test_is_register_load_fails_closed_and_knows_blocks():
+    class Bare:                                         # no getMaster at all
+        pass
+
+    class NoMaster:
+        def getMaster(self):
+            return None
+
+    class M:
+        def __init__(self, **k):
+            for n, v in k.items():
+                setattr(self, n, (lambda v=v: v))
+
+    class WithMaster:
+        def __init__(self, m):
+            self.m = m
+
+        def getMaster(self):
+            return self.m
+    assert E.is_register_load(Bare()) is False
+    assert E.is_register_load(NoMaster()) is False
+    assert E.is_register_load(WithMaster(object())) is False                      # master without isSequential/isBlock
+    assert E.is_register_load(WithMaster(M(isSequential=True))) is True
+    assert E.is_register_load(WithMaster(M(isSequential=False))) is False
+    assert E.is_register_load(WithMaster(M(isSequential=False, isBlock=True))) is True       # a macro is a sink
+
+
+def test_load_driving_only_its_own_net_is_not_a_buffer_load():
+    n = Net("n_self", "CLOCK")
+    ff = Inst("ff", seq=False)                           # combinational master, but its only output is the same net (self-exclusion)
+    IT(ff, n, False)
+    IT(ff, n, True)
+    assert E.clock_load_info(n) == dict(loads=1, n_buffer_loads=0, is_leaf=True)
+
+
+def test_recipe_classes_keep_the_leaf_rule():
+    marks = FIX["ot_s81hd_he_epc"]
+    ni = E.plan(marks, dict(nets={}), classes=("two-net", "same-net"))     # nets unknown: nothing ripped, but the plan runs with the recipe path
+    assert ni["ripped_nets"] == []
+    m2 = MARKS
+    p = E.plan(m2, info(a=TRUNK), allow_clock_leaf=True, classes=("two-net", "same-net"))
+    assert p["ripped_nets"] == [] and "not a leaf (1 buffer load)" in p["skipped"][0]["why"]
+    p = E.plan(m2, info(a=LEAF), allow_clock_leaf=True, classes=("two-net", "same-net"))
+    assert set(p["ripped_nets"]) == {A, B} and p["fz_skip"] == [A]
+
+
+def test_frozen_clock_neighbour_obeys_the_leaf_rule():
+    m = json.loads(json.dumps(MARKS))
+    bx = m[0]["box"]
+    m[0]["near"] = [dict(kind="wire", owner="nb_clk", box=[bx[0], bx[1], bx[2], bx[3]])]
+    for census, ripped in ((LEAF, True), (TRUNK, False)):
+        ni = info()
+        ni["nets"]["nb_clk"] = dict(clock=True, top_wire="M6", top_guide="M6", **census)
+        p = E.plan(m, ni, allow_clock_leaf=True, prev_marks=json.loads(json.dumps(m)))
+        assert ("nb_clk" in p["ripped_nets"]) is ripped, census
+        assert any("nb_clk" in n for n in p["notes"])
