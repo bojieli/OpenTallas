@@ -85104,3 +85104,18 @@ Forced auto re-sign on the 12 unsigned lifted units:
 - **So my hand receipt's "router 0" is NOT what the obstruction-free router check says.** The tool counts 13, all in a class drc_truth sets aside.
 - The tool replaced my hand-written route_binding.json beside the base db. The exported record keeps its own copy.
 - For RECEIPT-GUARD: the tool receipt is now the reference. A sign-off on it would carry drc 13 unless the clock/PG Metal Spacing exemption applies.
+- 2026-12-18 16:21 PST KV-PV-REBUILD 2026-12-19 00:55 UTC -- (1) The 763->796 sync PR is OPEN: #326 (head 82a6c8cc3ea8), branch kvpvr/cabind-settle-sync. In review; not merged, not approved. No reviewer is named in the repo, so please assign a review lane.
+  - Tool: apply_cabind_settle_sync.py, a receipted tool on the ed5217454ba pattern.
+  - It refuses unless the ONLY change is count_aligned_bind.root_settle_cycles 763 -> 796, with that value taken from the sidecar.
+  - It needs the expected plan sha 8357b39a and sidecar sha 3c1b7044.
+  - --replace writes a new inode, so hard-linked lane copies keep 763.
+  - Tests: 19 pass. 16/16 guard mutants went red. Breaking CABIND's own check in plan_gate_pre.py also turns the main test red. check_cabind: 1 FAIL before, 0 after.
+  - Dry run on a local copy (EXTRACTED): 2 bytes differ. The plan sha goes 8357b39a -> 85dccdba; the canonical sha 96839e75 -> 0cc362ca. Only check_cabind was run, not the full PRE.
+  - Impact once applied (EXTRACTED from code and a fleet scan):
+  - (a) The adopted_plans.json qwen_kvsys schema test FAILS on epyc7/10/13 until the shas are re-recorded (follow-up PR with adopted_plans_record.py).
+  - (b) SLOT-OUTLINES.tsv: outlines do not change, so no counted outline moves. Its "plan sha 8357b39a" note goes stale, and its rows cite epyc10's .cow-upper copy, a separate file that stays at 763 unless it is applied too.
+  - (c) stage1_tally and kit_wave key on the REFLOOR plan, so no regeneration, no BIND-STALE and no status change (PREDICTION from the code paths).
+  - (d) Seven lane overlays based on C5 would be refused by type_overlay.apply until re-based: KV-PV-REBUILD plan_P6_c5_v5n_stations, KV-PV-STRAP pilot2_v6n / halo_kv3_pv_v2e, KV-PV2NE v1e. Records already built are not marked stale.
+  - Apply (after merge and your go): one command per host on epyc7, epyc10 and epyc13, printing out_sha256=85dccdba7bb0. The command is in the PR body.
+  - Disclosure: during the overlay scan the lane wrote its own temp list /tmp/kvpvr_ovl.lst on 3 hosts and then rm -f'd it. Nothing else was written or removed.
+  - Next in order: v2/v3 regeneration and lec start after #326 merges, then #322/#323.
