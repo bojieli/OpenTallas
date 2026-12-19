@@ -85229,3 +85229,51 @@ SURVIVED: no flock (add), default author blank, torn row in remove, CLI --write 
   - (3) a separate follow-up PR: a settle >= ready-bound guard in the tool, plus symlink/is-file refusal tests.
   - PR numbers when they open.
   - Local-disk rule: that lane's workstation worktree (agent-aab40209087848b37) is also a 49 GB full checkout. Its first step is to shrink it in place to a sparse checkout (tools/die_plan only), with du before and after. No new full checkouts.
+# PR #322 review (2026-12-18) - apply_p17_landing_table_rows.py
+Head reviewed: f1626778b501a9172683f1355d0fc888ee0dbd6c (matches `gh pr view`). Read-only; scratch deleted.
+## Verdict: APPROVE at f1626778b501 (nits below, none blocking)
+## (1) Does it do what it claims
+Yes. Writes OUT only (tmp + os.replace), never opens the input for writing, refuses on wrong --expect-sha, non-canonical
+serialisation, wrong width/duplicate port/lane, missing collector rows, existing OUT, symlinked write path. A structural diff
+guard aborts if anything outside the listed paths changed.
+## (2) "Byte for byte": VERIFIED independently (epyc7, read-only inputs)
+- Input: plan_P17_c5_v3split/sidecar_kvdie_row6_1201.json (symlink to plan_P15b copy), sha 3c1b7044a233133b2612e6eb93516fdc789c33d950f198465a6d24e993063e0d.
+- P17 private copy: bind_P17_c5_v3split/proot/physical/die_plan/qwen_kvsys/plan_of_record/sidecar_kvdie_row6_1201.json, sha b252c0f2...7d1.
+- Ran PR-head tool with --expect-sha 3c1b7044... -> out sha b252c0f2 (changed=19 paths); `cmp` identical to the P17 copy.
+- Input file sha before/after: unchanged. 15/15 tests pass.
+- Caveat: "live" was taken as the sha-identical plan_of_record copy on epyc7 (snapshot copies carry the same sha 3c1b7044); the hub's actual live path was not opened.
+## (3) Mutation (23 mutants run by me, scratch copies)
+Killed 19: crossings, ring_width rounding, port insert position, local_sources/mask insert positions, window/width assignments,
+port width, new-port row width, diff guard (if bad / allowed prefix), canonical-serialisation check, expect-sha, band copy, local_sources rename,
+count_aligned copy, receipt write, OUT exists, symlink check, `w = nb + 1`.
+SURVIVORS (4):
+1. `mid = ... (a+1)/(a+b+2)` -> 0.5 split of bus_geometry window: no test pins the window split value (feeds the receiver face centre; the byte compare is the only protection).
+2. `live_data_storage_flops = 5*w` -> 4*w: unpinned.
+3. `clock_roles.local_read_flops` -> 0: unpinned.
+4. os.replace -> write_bytes (atomicity): not observable in a unit test; acceptable.
+The PR body says 0 survivors of its 17-guard list; the guard list is fine, but the value-computation rows 1-3 are not mutation-covered.
+## (4) Counted-unit / shared sidecar risk
+The tool itself cannot change sha 3c1b7044 (never opens it for writing; verified unchanged). It CAN change counted-unit inputs only at the
+later "COORD publishes STAGED over LIVE" step: that replaces the shared sidecar (new sha b252c0f2) for every consumer
+(e.g. tools/die_plan/kv_reset_names_all.py reads the file). The new port/crossings+1/collector rows are visible to every KV plan that
+reads that file. Recommend the apply be a P17-private plan_of_record copy (as the P17 binds did), not an in-place publish, unless COORD has checked all counted KV units pin/regenerate against the new sha.
+Not met literally: no dry-run mode (always writes OUT, a private path), no flock, no .bak. Mitigated: never overwrites (refuses existing OUT), so no .bak needed; two concurrent runs to the same OUT could race between exists-check and os.replace (nit).
+# PR #323 review (2026-12-18) - apply_p17_split_lane_reference.py
+Head reviewed: c707f6e97f5ebb192da70916c36931a14ad425be (matches `gh pr view`). Read-only; scratch deleted.
+## Verdict: APPROVE at c707f6e97f5e (nits below, none blocking)
+## (2) "Byte for byte": VERIFIED independently (epyc7)
+- Input plan_P17_c5_v3split/split_lane_reference_C3_K5_PREHIT_HGRR2.json sha 8b9a000b9a7ca21ba6f75a64b2e2c751e6b22db8272e66ccae78339abdb18685.
+- P17 private copy bind_P17_c5_v3split/proot/.../split_lane_reference_C3_K5_PREHIT_HGRR2.json sha 8c461c555d78c54ac57eb6b7de92f51577afacbc70a028a9da7141e2d49f93f5.
+- PR-head tool output: sha 8c461c555d78, payload e6b9da61fb74; `cmp` identical. The .rereceipt.json output is also byte-identical to the P17 bind's rereceipt.
+- Input shas before/after unchanged. 12/12 tests pass.
+- Caveat: "live" = sha-identical epyc7 plan_of_record copy, not the hub path.
+- Not verified by me: that A=[0:384]+[640:671] / B=[384:640] matches the bound RTL consumers (claim rests on the author's RTL reading); the P17 bind finishing errors 0 is circumstantial support only.
+## (3) Mutation (18 mutants run by me)
+Killed 17: slice order, insert position, payload recompute (both ref and rereceipt), permutation check, input payload reproduce check,
+expect-sha, driver-count, new-lane-exists, bounds, A/B size, new lane drivers swapped, fmt check, OUT exists, symlink check, default split-lo, deepcopy->alias.
+SURVIVOR (1): os.replace -> write_bytes (atomicity), not unit-observable; acceptable.
+## (4) Counted-unit / shared file risk
+Tool cannot modify the live reference (verified sha unchanged). Same caveat as #322: the post-merge "COORD publishes STAGED over LIVE" step changes the
+shared reference (and its rereceipt) sha for every user of C3_K5_PREHIT_HGRR2; split_bind_routes.prefill for other KV units would see lane L2393 at 415 instead of 671 and a new L2858.
+Prefer a P17-private plan_of_record. No dry-run flag, no flock, no .bak (never overwrites; nit). The sys.path.insert import of split_bind_routes ties the payload hash to the in-repo implementation - good (same function the bind uses).
+- OPS-LANE 16:29 PST trend: intel3 scratch2 432442 MB.
