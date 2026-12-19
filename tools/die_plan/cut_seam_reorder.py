@@ -194,6 +194,11 @@ def reorder(raw, pref, margin=8.64, only=None, min_move=4.32, core_reach=4.32 + 
     for S, tt in pairs.items():
         if not (isinstance(tt, (list, tuple)) and len(tt) == 2 and all(isinstance(v, str) and v for v in tt) and tt[0] != tt[1]):
             raise Refuse(f"{S}: pairs entry must be [piece-0 type, piece-1 type], two different names (got {tt!r})")
+        # NO-SEAM (review of #387): a named pair that is not used, or that shares no port, is a refusal, not "0 moved"
+        if not (pref.get("cut_window_pref") or {}).get(S):
+            raise Refuse(f"{S}: pair {tt[0]} | {tt[1]} is named but has no cut_window_pref entry")
+        if not any({parts.get(p["src"]["part"], {}).get("type"), parts.get(p["dst"]["part"], {}).get("type")} == set(tt) for p in new["ports"]):
+            raise Refuse(f"{S}: no seam found: no port between partitions of {tt[0]} and {tt[1]}")
     jobs = []
     for S, ents in sorted((pref.get("cut_window_pref") or {}).items()):
         if rx and not rx.search(S):
@@ -320,6 +325,17 @@ def reorder(raw, pref, margin=8.64, only=None, min_move=4.32, core_reach=4.32 + 
                      moved=sum(1 for r in rep if r["new"] != r["old"]), routes=len(jobs))
 
 
+def pair_args(specs):
+    """--pair S=T0,T1 ... -> {S: [T0, T1]}"""
+    out = {}
+    for spec in specs or []:
+        m = re.fullmatch(r"([^=,]+)=([^=,]+),([^=,]+)", spec)
+        if not m:
+            raise ValueError(f"--pair {spec!r}: want S=T0,T1")
+        out[m.group(1)] = [m.group(2), m.group(3)]
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("plan"); ap.add_argument("pref"); ap.add_argument("out")
@@ -332,12 +348,10 @@ def main(argv=None):
     ap.add_argument("--pair", action="append", default=[], metavar="S=T0,T1",
                     help="piece types of split S when they are not S | S+'e' (piece 0, piece 1); overrides PREF pairs")
     a = ap.parse_args(argv)
-    pair_opt = {}
-    for spec in a.pair:
-        m = re.fullmatch(r"([^=,]+)=([^=,]+),([^=,]+)", spec)
-        if not m:
-            ap.error(f"--pair {spec!r}: want S=T0,T1")
-        pair_opt[m.group(1)] = [m.group(2), m.group(3)]
+    try:
+        pair_opt = pair_args(a.pair)
+    except ValueError as e:
+        ap.error(str(e))
     sys.path.insert(0, str(Path(a.rt) / "tools" / "die_plan"))
     import schema as S    # noqa: E402
     raw = json.loads(Path(a.plan).read_text())

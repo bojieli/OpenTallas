@@ -204,3 +204,66 @@ def test_second_cut_route_stem_p_n():
     assert new["ports"][0]["window_um"] == [144.976, 154.976] and rep["moved"] == 1
     with pytest.raises(CSR.Refuse, match="no cut-route port"):
         CSR.reorder(raw, dict(pref, cut_window_pref={"t4": [["0>1:s", 150.0]]}))
+
+
+def test_stem_p_n_boundary_plain_trailing_number():
+    """a stem that merely ends _<n> (bus o_s_2_p) keeps the o_<stem>_p form; only _p_<n> is the bus name itself"""
+    raw = svc_plan()
+    raw["ports"][0]["src"]["bus"], raw["ports"][0]["dst"]["bus"] = "o_s_2_p", "i_s_2_p"
+    pref = {"pairs": {"t4": ["rs__t4", "rs__t4_att"]}}
+    new, rep = CSR.reorder(raw, dict(pref, cut_window_pref={"t4": [["0>1:s_2", 150.0]]}))
+    assert rep["moved"] == 1 and new["ports"][0]["window_um"] == [144.976, 154.976]
+    raw["ports"][0]["src"]["bus"], raw["ports"][0]["dst"]["bus"] = "o_s_2", "i_s_2"         # no _p at all: not a cut-route bus
+    with pytest.raises(CSR.Refuse, match="no cut-route port"):
+        CSR.reorder(raw, dict(pref, cut_window_pref={"t4": [["0>1:s_2", 150.0]]}))
+    raw["ports"][0]["src"]["bus"], raw["ports"][0]["dst"]["bus"] = "o_sp_2", "i_sp_2"       # "p_2" without the underscore before p
+    with pytest.raises(CSR.Refuse, match="no cut-route port"):
+        CSR.reorder(raw, dict(pref, cut_window_pref={"t4": [["0>1:sp_2", 150.0]]}))
+
+
+def test_unused_or_seamless_named_pair_is_refused():
+    with pytest.raises(CSR.Refuse, match="no cut_window_pref entry"):
+        CSR.reorder(svc_plan(), {"cut_window_pref": {}, "pairs": {"t4": ["rs__t4", "rs__t4_att"]}})
+    raw = svc_plan()
+    raw["partition_types"]["lonely"] = dict(outline_um=[100.0, 200.0])
+    with pytest.raises(CSR.Refuse, match="no seam found"):
+        CSR.reorder(raw, {"cut_window_pref": {"t4": [["0>1:s", 150.0]]}, "pairs": {"t4": ["rs__t4", "lonely"]}})
+
+
+def test_pair_args():
+    assert CSR.pair_args(["t4=rs__t4,rs__t4_att", "t5=a,b"]) == {"t4": ["rs__t4", "rs__t4_att"], "t5": ["a", "b"]}
+    for bad in ("t4", "t4=a", "t4=a,b,c", "=a,b", "t4=a,"):
+        with pytest.raises(ValueError):
+            CSR.pair_args([bad])
+
+
+def _fake_schema(monkeypatch):
+    import types
+
+    class Plan:
+        def __init__(self, raw):
+            self.lanes = {l["id"]: l for l in raw["lanes"]}
+
+        def lane_latency(self, lid):
+            return dict(cycles=int(self.lanes[lid].get("fixed_cycles", 0)))
+    monkeypatch.setitem(sys.modules, "schema", types.SimpleNamespace(Plan=Plan))
+
+
+def test_cli_pair_option(tmp_path, monkeypatch):
+    """--pair on the command line reaches reorder, overrides PREF pairs, and a bad pair exits non-zero without a plan"""
+    _fake_schema(monkeypatch)
+    pl = tmp_path / "plan.json"; pl.write_text(json.dumps(svc_plan()))
+    pf = tmp_path / "pref.json"; pf.write_text(json.dumps({"cut_window_pref": {"t4": [["0>1:s", 150.0]]}}))
+    out = tmp_path / "out.json"
+    assert CSR.main([str(pl), str(pf), str(out), "--rt", str(tmp_path)]) == 2                       # no pair: t4 / t4e are not in the plan
+    assert not out.exists()
+    assert CSR.main([str(pl), str(pf), str(out), "--rt", str(tmp_path), "--pair", "t4=rs__t4,rs__t4_att"]) == 0
+    assert json.loads(out.read_text())["ports"][0]["window_um"] == [144.976, 154.976]
+    out.unlink()
+    pf.write_text(json.dumps({"cut_window_pref": {"t4": [["0>1:s", 150.0]]}, "pairs": {"t4": ["rs__t4_att", "rs__t4"]}}))   # PREF has them swapped
+    assert CSR.main([str(pl), str(pf), str(out), "--rt", str(tmp_path)]) == 2
+    assert CSR.main([str(pl), str(pf), str(out), "--rt", str(tmp_path), "--pair", "t4=rs__t4,rs__t4_att"]) == 0   # the option wins
+    out.unlink()
+    with pytest.raises(SystemExit):
+        CSR.main([str(pl), str(pf), str(out), "--rt", str(tmp_path), "--pair", "t4=rs__t4"])
+    assert not out.exists()
