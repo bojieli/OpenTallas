@@ -460,6 +460,29 @@ M9_RECEIPT_SCHEMA = "opentallas.grt_run_receipt.v2"
 M9_WRAPPER_STAMP = "M9-RECEIPT 12-19"    # the comment the receipt-writing wrapper carries: a kit whose grt183_make.sh has it is a new-wrapper kit
 
 
+FLOW_REFRESH_LOG = "flow_refresh.jsonl"      # tools/autopilot/kit_flow_refresh.py appends one record per non-dry refresh {t, stage, replaced: [{file, ...}], ...}
+TZ_OFFSET = {"UTC": 0, "GMT": 0, "PST": -8 * 3600, "PDT": -7 * 3600}
+
+
+def flow_refresh_of_wrapper(fs9, kit9):
+    """-> (epoch time of the LATEST flow_refresh.jsonl record that replaced grt183_make.sh in this kit, or None).  The refresher is the only tool that gives a kit a
+    refreshed wrapper (copy + rename); a plain `touch` leaves no record.  Records with a time that cannot be read (an unknown zone name) count as absent."""
+    raw = fs9.read(os.path.join(kit9, FLOW_REFRESH_LOG))
+    best = None
+    for ln in (raw.decode(errors="replace").split("\n") if raw else []):
+        try:
+            rec = json.loads(ln)
+            files = [os.path.basename(str(r.get("file") if isinstance(r, dict) else r)) for r in rec.get("replaced") or []]
+            if "grt183_make.sh" not in files:
+                continue
+            day, clock, zone = str(rec["t"]).split()
+            t = calendar.timegm(time.strptime(day + " " + clock, "%Y-%m-%d %H:%M:%S")) - TZ_OFFSET[zone]
+        except (ValueError, KeyError, TypeError, AttributeError):
+            continue
+        best = t if best is None or t > best else best
+    return best
+
+
 def _utc(t):
     return calendar.timegm(time.strptime(t, "%Y-%m-%dT%H:%M:%SZ"))
 
@@ -469,8 +492,9 @@ def check_m9_macro_age(fs9, kit9, cfg9_t, cite):
     started.  WITH a receipt: schema v2 with every field the wrapper writes; max_routing_layer M9; `floorplan_present` false (the receipt was taken before the
     floorplan consumed the placement: a resume-time receipt proves nothing about consumption); the first-written sha equals the kit's macro placement NOW and no
     `later` entry names another one (the placement changed after the run started); cmd is a make chain; the cited log (a file of the kit) was written at or after
-    the receipt's written_utc.  WITHOUT one: refused when the kit's own grt183_make.sh carries the receipt stamp (a deleted receipt must not reopen the mtime rule);
-    only a kit whose wrapper predates the receipt falls back to the older rule (macro placement file OLDER than the evidence of the failure), and the row says so."""
+    the receipt's written_utc.  WITHOUT one: refused when the kit's own grt183_make.sh carries the receipt stamp and is NOT newer than the cited evidence (a deleted receipt must not reopen the
+    mtime rule); a kit whose wrapper copy is newer than the cited log (refreshed after the M9 run) or whose wrapper predates the receipt falls back to the older rule
+    (macro placement file OLDER than the evidence of the failure), and the row carries a label saying which."""
     text9 = kit_text(fs9, kit9)
     sha9, _where, mp9 = macro_sha(fs9, kit9, text9)
     cpath = (cite or "").rpartition(":")[0]
@@ -505,16 +529,35 @@ def check_m9_macro_age(fs9, kit9, cfg9_t, cite):
             raise Refused("M9-PAIR", "the cited M9 log %s (mtime %s) is older than the GRT run receipt (written_utc %s): it is an earlier run's log"
                           % (fs9.where(cpath), lt, rutc))
         return "m9 run receipt sha256 %s" % rsha
-    wrapper = fs9.read(os.path.join(kit9, "grt183_make.sh"))
-    if wrapper is not None and M9_WRAPPER_STAMP in wrapper.decode(errors="replace"):
-        raise Refused("M9-PAIR", "the M9 kit has the receipt-writing grt183_make.sh but no %s: a deleted receipt does not reopen the mtime rule (re-run the M9 GRT)"
-                      % M9_RECEIPT)
+    wpath = os.path.join(kit9, "grt183_make.sh")
+    wrapper = fs9.read(wpath)
     ev_t = fs9.mtime(cpath) if in_kit else cfg9_t
+    label = "m9 receipt none (kit wrapper predates it; mtime rule)"
+    if wrapper is not None and M9_WRAPPER_STAMP in wrapper.decode(errors="replace"):
+        # the kit has the receipt-writing wrapper and no receipt.  Normal case (the wrapper was in the kit when the M9 run happened): a deleted receipt, refused.
+        # Only when the wrapper copy is NEWER than the cited log -- a flow refresh dropped the new wrapper into a kit AFTER its M9 failure, so that run could not have
+        # written a receipt -- is a LABELLED fallback allowed (the dry diff shows the label; COORD audits it before any write).
+        w_t = fs9.mtime(wpath)
+        if not in_kit:
+            raise Refused("M9-PAIR", "the M9 kit has the receipt-writing grt183_make.sh but no %s, and the cite is a CANCEL-DESIGN-FAIL row, which cannot show the wrapper was "
+                          "refreshed after the M9 run (the wrapper mtime would be compared with the config, not the run): cite the M9 kit's own GRT log after a full M9 "
+                          "re-run from floorplan" % M9_RECEIPT)
+        if w_t is None or ev_t is None or not w_t > ev_t:
+            raise Refused("M9-PAIR", "the M9 kit has the receipt-writing grt183_make.sh (mtime %s, not newer than the cited evidence, mtime %s) but no %s: a deleted receipt "
+                          "does not reopen the mtime rule.  Re-run M9: a full M9 re-run from floorplan (a GRT-only re-run records a resume receipt, which is refused)"
+                          % (w_t, ev_t, M9_RECEIPT))
+        # a refresh leaves a record: the kit's flow_refresh.jsonl must name a replacement of grt183_make.sh made after the cited log (a plain `touch` leaves none).  The
+        # refresher writes one record per non-dry call (best effort on a write error), so an honest refresh has it; its time is printed in the row for the audit
+        f_t = flow_refresh_of_wrapper(fs9, kit9)
+        if f_t is None or not f_t > ev_t:
+            raise Refused("M9-PAIR", "the M9 kit's grt183_make.sh is newer than the cited log but %s has no record of a refresh that replaced it after the log (%s): "
+                          "a touch is not a refresh" % (FLOW_REFRESH_LOG, "no such record" if f_t is None else "latest at %s, log at %s" % (f_t, ev_t)))
+        label = "m9 receipt none (wrapper refreshed after log; mtime rule) [flow_refresh record at epoch %d]" % f_t
     mp_t = fs9.mtime(mp9)
     if mp_t is None or ev_t is None or mp_t > ev_t:
         raise Refused("M9-PAIR", "the M9 kit's macro placement %s (mtime %s) is newer than the evidence of its failure (mtime %s): the failure was not measured "
                       "on this placement" % (fs9.where(mp9), mp_t, ev_t))
-    return "m9 receipt none (kit wrapper predates it; mtime rule)"
+    return label
 
 
 def overflow_of(text):
