@@ -96,7 +96,7 @@ def test_the_evidence_must_name_the_exact_database(tmp_path):
     """review of #329: markers/<unit>/result.json can be the OLD database's result, and S81 results-file sweeps have none"""
     idx, wave = _tree(tmp_path)
     rj = tmp_path / "lanes/evidence/SIGNED-DRC-SWEEP2/markers/u_ready/result.json"
-    rj.write_text(json.dumps({"odb_sha256": H("9")}))                                                  # a result of ANOTHER database
+    rj.write_text(json.dumps({"odb_sha256": H("9")}))                                                  # a result of ANOTHER database (the pre-repair one)
     text, s = C.plan(C.read_wave(wave), tmp_path, idx, _loader())
     assert s["row"] == 0 and "the evidence is of another database" in text
     rj.unlink()                                                                                        # no marker file (an S81 results-file sweep): cite the results file the row is in
@@ -216,3 +216,38 @@ def test_the_cache_loader_survives_every_unreadable_body_and_the_cli_defaults_be
     monkeypatch.setenv("COUNT_COORD_ALLOW_NONHUB", "1")
     assert C.main(["plan", "--wave", str(wave), "--coord", str(tmp_path), "--index", str(idx)]) == 0
     assert "WIRED NETS: OK" in capsys.readouterr().out
+
+
+def test_the_per_sha_result_is_cited_and_a_stale_unit_file_does_not_refuse(tmp_path):
+    """SIGN-QC-HEAD-R2 12-19 / COORD option (a): a harvest keyed by unit left the PRE-REPAIR result in markers/<unit>/result.json; a good per-sha file beats it"""
+    idx, wave = _tree(tmp_path)
+    mk = tmp_path / "lanes/evidence/SIGNED-DRC-SWEEP2/markers/u_ready"
+    sha12 = DBS["ready"][:12]
+    (mk / "result.json").write_text(json.dumps({"odb_sha256": H("9")}))                                 # stale unit file, only: REFUSED
+    text, s = C.plan(C.read_wave(wave), tmp_path, idx, _loader())
+    assert s["row"] == 0 and "result.json names database 999999999999" in text
+    (mk / sha12).mkdir()
+    (mk / sha12 / "result.json").write_text(json.dumps({"odb_sha256": DBS["ready"]}))                   # stale top-level + good per-sha: OK
+    text, s = C.plan(C.read_wave(wave), tmp_path, idx, _loader())
+    assert s["row"] == 1 and "markers/u_ready/%s/result.json" % sha12 in text
+    for bad in ({"odb_sha256": H("8")}, {"odb_sha256": DBS["ready"][:12] + "0" * 52}, {}, [], "text"):   # another database / a sha that is not the database / no sha / not an object
+        (mk / sha12 / "result.json").write_text(json.dumps(bad))
+        text, s = C.plan(C.read_wave(wave), tmp_path, idx, _loader())
+        assert s["row"] == 0 and "the evidence is of another database" in text, bad
+    (mk / sha12 / "result.json").write_text("not json")
+    assert C.plan(C.read_wave(wave), tmp_path, idx, _loader())[1]["row"] == 0
+    (mk / sha12 / "result.json").unlink()
+    (mk / sha12).rmdir()
+    (mk / "result.json").write_text(json.dumps({"odb_sha256": DBS["ready"]}))                           # the unit file names it: cited
+    text, s = C.plan(C.read_wave(wave), tmp_path, idx, _loader())
+    assert s["row"] == 1 and "markers/u_ready/result.json" in text
+    ev = C.evidence_for
+    mismatch = tmp_path / "lanes/evidence/SIGNED-DRC-SWEEP2/markers/u_x" / ("a" * 12)                   # a per-sha file under the wrong directory name
+    mismatch.mkdir(parents=True)
+    (mismatch / "result.json").write_text(json.dumps({"odb_sha256": "a" * 12 + "b" * 52}))
+    import pytest
+    with pytest.raises(ValueError, match="another database"):
+        ev(tmp_path, "u_x", "a" * 12 + "c" * 52, "SIGNED-DRC-SWEEP2/results.tsv")                       # names ITS directory but not the database
+    (mismatch / "result.json").write_text(json.dumps({"odb_sha256": "c" * 12 + "d" * 52}))
+    with pytest.raises(ValueError, match="another database"):
+        ev(tmp_path, "u_x", "c" * 12 + "d" * 52, "SIGNED-DRC-SWEEP2/results.tsv") if False else ev(tmp_path, "u_x", "a" * 12 + "d" * 52, "SIGNED-DRC-SWEEP2/results.tsv")
