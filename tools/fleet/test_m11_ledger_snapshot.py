@@ -41,6 +41,8 @@ def hostv(prov, tmp_path, monkeypatch):
     assert addp(m11, m9, exc) == 0
     h = tmp_path / "host"
     snap = h / ".local/state/ot-m11/EXCEPTIONS.snapshot.tsv"
+    real_meta = LP.meta_for
+    monkeypatch.setattr(LP, "meta_for", lambda data, mtime: dict(real_meta(data, mtime), source=H.HUB_HOSTNAME))      # the test machine plays the hub as the pusher
     for mod in (H, TP.X.HOLD):          # m11_exception loads its own copy of the hold module: stack13_postgen reads through that one
         monkeypatch.setattr(mod, "EXCEPTIONS", str(tmp_path / "nohub" / "M10-M11-EXCEPTIONS.tsv"))      # the host's stub ~/coord: no such file
         monkeypatch.setattr(mod, "SNAPSHOT", str(snap))
@@ -509,3 +511,39 @@ def test_the_hub_test_needs_both_the_hostname_and_the_ledger(tmp_path):
 
 def test_the_docstring_states_the_name_grant_not_nothing_extra():
     assert "grants by unit name" in LP.__doc__ and "ANOTHER lane's kit" in LP.__doc__ and "nothing the snapshot did not already give" not in LP.__doc__
+
+
+# ---- small follow-ups (COORD 12-19) --------------------------------------------------------------------------------------------------------
+def test_a_snapshot_not_pushed_from_the_hub_is_not_used(hostv, monkeypatch):
+    """meta.source is the pusher's hostname: a manual push on a host (its own hostname) or a copy made elsewhere gives a snapshot the hold ignores"""
+    root, m11, m9, exc, h, snap, run = hostv
+    monkeypatch.setattr(LP, "meta_for", lambda data, mtime: dict(LP.sha and {"schema": "x", "sha256": LP.sha(data), "source": "epyc13",
+                                                                                "hub_mtime_utc": "2026-12-19T00:00:00Z",
+                                                                                "written_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}))
+    assert do_push(exc, run)[0] == 0
+    ok, why = H.snapshot_ok(str(snap), str(snap) + ".meta.json")
+    assert not ok and "meta source 'epyc13' is not the hub" in why
+    assert H.refusal(str(m11), BUILD, env={}).startswith("HELD") and not H.exceptions().bound and "is not the hub" in H.refusal(str(m11), BUILD, env={})
+    m = json.loads(Path(str(snap) + ".meta.json").read_text())
+    m["source"] = H.HUB_HOSTNAME                                                                          # the same file with the hub's name verifies (spoofable, stated)
+    Path(str(snap) + ".meta.json").write_text(json.dumps(m))
+    assert H.snapshot_ok(str(snap), str(snap) + ".meta.json")[0]
+    m.pop("source")
+    Path(str(snap) + ".meta.json").write_text(json.dumps(m))
+    assert not H.snapshot_ok(str(snap), str(snap) + ".meta.json")[0]                                      # no source at all: refused
+
+
+def test_the_offhub_override_accepts_only_the_string_1(tmp_path):
+    """pins the surviving mutant: OT_M11_ALLOW_OFFHUB must be exactly 1; 0, empty, yes, true, 11, ' 1' and a repeated 1 do not open the installer off the hub"""
+    fake_systemctl(tmp_path)
+    for val in ("0", "", "yes", "true", "11", " 1", "1 ", "01", "on"):
+        home = tmp_path / ("h" + str(abs(hash(val))))
+        home.mkdir()
+        env = dict(os.environ, HOME=str(home), RT_CURRENT=str(fake_rt(tmp_path)), OT_M11_LIB=str(home / "lib"), OT_M11_UNITS=str(home / "units"),
+                   PATH="%s:%s" % (tmp_path / "bin", os.environ["PATH"]), OT_M11_ALLOW_OFFHUB=val)
+        p = subprocess.run(["bash", str(FLEET / "install_m11_ledger_push.sh"), str(FLEET), "--write"], capture_output=True, text=True, env=env)
+        assert p.returncode == 4 and "REFUSED: this is not the hub" in p.stderr, (val, p.stderr)
+        assert not (home / "lib").exists()
+    env["OT_M11_ALLOW_OFFHUB"] = "1"
+    p = subprocess.run(["bash", str(FLEET / "install_m11_ledger_push.sh"), str(FLEET)], capture_output=True, text=True, env=env)
+    assert p.returncode == 0, p.stderr                                                                    # exactly 1 passes (dry rehearsal)
