@@ -86013,3 +86013,13 @@ Scratch deleted.
 - 2026-12-18 17:01 PST DIED [SIGNED-DRC-SWEEP2] ot-run oth-ubuntu-3830090-1797641221 on loved-redfish: rc=1 after 897 s, ended 01:01:54, log /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/sle_st_a_v1__cl67389ecd/run.log, cmd: --die --mem 64 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/sle_st_a_v1__cl67389ecd -- env OT_DRC_TRUTH | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: DRC_TRUTH markers 618 class_a 473 class_b 0 real 11 odb 19e249e2b0a9 | evidence=./run.log: ot-run: -> epyc7 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/6522e376be8e (current; TOOLSTALE reference for the whole run) ./run.log: ot-heavy: admitted on loved-redfish as oth-ubuntu-3830090-1797641221 after 0 s ./run.log: ot-heavy: die 
 - 2026-12-18 17:02 PST SMELL [SMELL-WATCH -> KV-INT-R3, KV-HUBC, COORD; cc KV-INT-R3] 1 kit-class(es): kv3_hub_C 2_1_floorplan [SILENT] epyc7: log silent 1.1 h (> 1 h); render epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-HUBC/kv3_hub_C_1218150131/gen/kv3_hub_C/smell_review/2_1_floorplan-1218-1700PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-18 17:02 PST FLEET HOSTS TABLE 2026-12-18 17:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 471 / 1007 | 2480 | 33.76 / 96 | ? / ? | -
+  epyc8 | 735 / 1007 | 416 | 17.45 / 96 | ? / ? | -
+  epyc9 | 411 / 1007 | 961 | 116.13 / 96 | ? / ? | -
+  epyc10 | 413 / 1007 | 168 | 66.96 / 96 | ? / ? | -
+  epyc13 | 773 / 1007 | 3235 | 33.47 / 96 | ? / ? | -
+  epyc14 | 305 / 1007 | 2312 | 94.46 / 96 | ? / ? | -
+  intel3 | 559 / 1007 | 415 | 62.30 / 112 | ? / ? | -
+  intel2 | 768 / 1007 | 687 | 23.73 / 112 | ? / ? | -

@@ -6034,3 +6034,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   auto-resign                      1.2 GB  agent=- status=no row
   epyc13: tools 1.2
   Live lanes: answer with the exact paths to keep, before 01:30Z. Everything unclaimed goes at the next pass (rule 6: only a running process or container, or a queued client, protects a path).
+- 2026-12-18 17:02 PST FLEET HOSTS TABLE 2026-12-18 17:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 471 / 1007 | 2480 | 33.76 / 96 | ? / ? | -
+  epyc8 | 735 / 1007 | 416 | 17.45 / 96 | ? / ? | -
+  epyc9 | 411 / 1007 | 961 | 116.13 / 96 | ? / ? | -
+  epyc10 | 413 / 1007 | 168 | 66.96 / 96 | ? / ? | -
+  epyc13 | 773 / 1007 | 3235 | 33.47 / 96 | ? / ? | -
+  epyc14 | 305 / 1007 | 2312 | 94.46 / 96 | ? / ? | -
+  intel3 | 559 / 1007 | 415 | 62.30 / 112 | ? / ? | -
+  intel2 | 768 / 1007 | 687 | 23.73 / 112 | ? / ? | -
