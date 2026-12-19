@@ -2207,3 +2207,21 @@ My own pairs, checked (EXTRACTED):
     - An explicit --view-root keeps the recorded fallback.
     - Break check red/green. Suite 44 passed, plus the same environmental failure.
   - Neither is merged by me.
+
+### 12-19 01:00Z DRT table (owed hourly since R83; EXTRACTED)
+| unit | arm / host | stage | DRT iteration 0 | DRT iteration 10 | note |
+|---|---|---|---|---|---|
+| c1x_t9 | ae_t9_arm resume (M11 + exact views, BINS 8) / intel2 | **FAILED in DRT iteration 0** (5_2_route, 2 h 47 m, peak 59 GB) | - | - | `[ERROR DRT-0255] Maze Route cannot find path`, 20 nets |
+| c1x_t1 | t1_m11 (blanket, M11) / epyc13 | DRT iteration 1 started 00:42Z | **232,121** violations | pending | safety net applies at iteration 10 |
+| iq_C__t1 | iq resume (blanket, M11, BINS 8) / intel2 | GRT extra iteration 4/10 | - | - | |
+| c1x_t1 | ae_t1_arm (M11 + exact views) / epyc13 | CTS (log 22:24Z) | - | - | |
+| iq M9 probe | m9probe/iq_t1 / intel2 | before GRT | - | - | |
+| pvso_t2 M11 | intel2 | detailed placement | - | - | |
+
+- **t9 DRT-0255 detail:**
+  - All 20 failing nets are `u_bound.u_u_s_6N_u_lp_u_xg.ci_b[...]` (ci_b[284], [398], [512], [626], [740], [854] ...).
+  - Their pins are xrt1 (u_xr @ 475.308, 97.356 R0) OUTPUT pins on **M6 at the macro's right edge** (e.g. ci_b[740]: RECT 207.276-207.36 x 134.196-134.228, i.e. die x ~682.6).
+  - The route boxes are x 682.29-686.28 um, y 103.7-139.7 um, every ~8 um, all along that edge.
+  - **These M6 pin rects are byte-identical in the 11-30 base view and the exact view.** The exact form changed only M4.
+  - So the exact-view M4 change is not proven to be the cause. Same-placement candidates: M6/M7 access just outside the edge (EOL keepout, PREFLOOR's u_xr class), or M4/M5 now usable under the edge.
+  - Next read: whether t1_m11 (blanket view, same xrt1 edge pins) hits the same DRT-0255. Its DRT is running; iteration 0 passed with 232,121 violations, so no maze-route abort there.
