@@ -55,7 +55,7 @@ def test_plan_writes_nothing_and_reports_a_row_the_writer_refuses(tmp_path):
     assert sorted(str(p.relative_to(tmp_path)) + str(p.stat().st_size) for p in tmp_path.rglob("*") if p.is_file()) == before          # nothing written
     os.remove(tmp_path / "lanes/evidence/SIGNED-DRC-SWEEP2/markers/u_ready/result.json")                                              # the cited evidence file is gone
     text, s = C.plan(C.read_wave(wave), tmp_path, idx)
-    assert s["row"] == 0 and "refused by the writer" in text and "exists as a file" in text
+    assert s["row"] == 0 and "refused by the writer" in text and "does not exist as a file" in text
 
 
 def test_a_malformed_wave_row_is_an_error_not_skipped(tmp_path):
