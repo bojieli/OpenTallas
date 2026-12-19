@@ -87510,3 +87510,4 @@ intel3: ok
 - OPS-LANE 23:11 PST trend: epyc10 scratch2 95684 MB (floor 50 GB), epyc14 scratch2 2241355 MB (floor 150 GB).
 - 2026-12-18 23:10 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797664231 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-18 23:11 PST AUTO-EXPORT qwen_kvsys/kv3_pv_v3ne (spool epyc9:/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v3ne/work/gen/kv3_pv_v3ne/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pv_v3ne__ax_0b6cb667d3 (full record rtx-pro, metadata+display AGIdock), ODB sha 0b6cb667d3ff, record 89323dc95f56, TT None FF None, INDEX rows on both
+- OPS-LANE 23:11 PST trend: intel3 scratch2 412851 MB.
