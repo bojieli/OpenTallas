@@ -464,16 +464,33 @@ FLOW_REFRESH_LOG = "flow_refresh.jsonl"      # tools/autopilot/kit_flow_refresh.
 TZ_OFFSET = {"UTC": 0, "GMT": 0, "PST": -8 * 3600, "PDT": -7 * 3600}
 
 
-def flow_refresh_of_wrapper(fs9, kit9):
-    """-> (epoch time of the LATEST flow_refresh.jsonl record that replaced grt183_make.sh in this kit, or None).  The refresher is the only tool that gives a kit a
-    refreshed wrapper (copy + rename); a plain `touch` leaves no record.  Records with a time that cannot be read (an unknown zone name) count as absent."""
+def blob12(data):
+    """the first 12 hex digits of the git blob id of DATA: what tools/autopilot/kit_flow_refresh.py records as a replaced file's `old` / `new`"""
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()[:12]
+
+
+def flow_refresh_of_wrapper(fs9, kit9, wrapper):
+    """-> epoch time of the LATEST flow_refresh.jsonl record that replaced grt183_make.sh in this kit AND can be tied to the file the kit has now, else None.
+    The refresher (kit_flow_refresh.refresh) writes, per replaced file, {file, src, old, new}, and per record {t, stage, rt, sha, host}: `new` is the git blob id (12 hex) of
+    the bytes it wrote.  A record counts only if (1) its `new` is the blob id of the kit's CURRENT wrapper (WRAPPER bytes), and (2) its `rt` names an rt version on the kit's host
+    whose own grt183_make.sh has that same blob id.  A plain `touch` leaves no record, and one echoed line {"t": ..., "replaced": ["grt183_make.sh"]} (review of #373 round 2)
+    names neither a blob id nor an rt, so it counts for nothing; a forger must now know both, still same-uid forgeable (stated).  Records with a time that cannot be read
+    (an unknown zone name) count as absent."""
     raw = fs9.read(os.path.join(kit9, FLOW_REFRESH_LOG))
+    want = blob12(wrapper)
     best = None
     for ln in (raw.decode(errors="replace").split("\n") if raw else []):
         try:
             rec = json.loads(ln)
-            files = [os.path.basename(str(r.get("file") if isinstance(r, dict) else r)) for r in rec.get("replaced") or []]
-            if "grt183_make.sh" not in files:
+            hit = [r for r in rec.get("replaced") or [] if isinstance(r, dict) and os.path.basename(str(r.get("file"))) == "grt183_make.sh"]
+            if not hit or hit[-1].get("new") != want:
+                continue
+            rt = str(rec.get("rt") or "")
+            src = str(hit[-1].get("src") or "physical/common_flow/grt183_make.sh")
+            if not rt.startswith("/") or src.startswith("/") or ".." in src.split("/"):
+                continue
+            theirs = fs9.read(os.path.join(rt, src))
+            if theirs is None or blob12(theirs) != want:
                 continue
             day, clock, zone = str(rec["t"]).split()
             t = calendar.timegm(time.strptime(day + " " + clock, "%Y-%m-%d %H:%M:%S")) - TZ_OFFSET[zone]
@@ -548,7 +565,7 @@ def check_m9_macro_age(fs9, kit9, cfg9_t, cite):
                           % (w_t, ev_t, M9_RECEIPT))
         # a refresh leaves a record: the kit's flow_refresh.jsonl must name a replacement of grt183_make.sh made after the cited log (a plain `touch` leaves none).  The
         # refresher writes one record per non-dry call (best effort on a write error), so an honest refresh has it; its time is printed in the row for the audit
-        f_t = flow_refresh_of_wrapper(fs9, kit9)
+        f_t = flow_refresh_of_wrapper(fs9, kit9, wrapper)
         if f_t is None or not f_t > ev_t:
             raise Refused("M9-PAIR", "the M9 kit's grt183_make.sh is newer than the cited log but %s has no record of a refresh that replaced it after the log (%s): "
                           "a touch is not a refresh" % (FLOW_REFRESH_LOG, "no such record" if f_t is None else "latest at %s, log at %s" % (f_t, ev_t)))
