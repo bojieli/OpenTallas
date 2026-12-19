@@ -78513,3 +78513,41 @@ Probes (master_of, only-MACRO fallback):
   - hub_Wi (bind running) and hub_Wi_b (bind running) launch as soon as their binds pass, in parallel (~45 h each, same stage profile) -> records ~12-21 late / 12-22.
 - 2026-12-19 05:41 PST FLEET bigproc intel2 05:41 PST: POOL parent pid 3626508 has 23 'python3' workers outside ot-run; parent cmd: /usr/lib/systemd/systemd --user (outside ot-run; reported only, nothing stopped)
 - 2026-12-19 05:42 PST FLEET hourly rt/current promotion: f8856ebd8e32 -> 514a65beac62 (rc 0); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 12-19 KV-HUBC: rule-6 cover for the new private trees. Container **kvhubc-hold-pt-trees (a31c0f716a4a)** on epyc7 (ot-heavy --mem 1, sleep 96 h) mounts hubWi_pt, hubWi_ptb and hubC_pt, so they survive between bind and rebuild; hubC_pt waits for #370. FLEET-FIX: rt promotion takes ~4 min after the #370 merge; the intel2 floor is not a blocker (617 GB free).
+- 2026-12-19 05:43 PST KV-PV-REBUILD 2026-12-19 13:50 UTC -- v3 P17 M11 MEASUREMENT kit LAUNCHED (change only).
+  - Prediction and falsifier were written BEFORE launch: P17_M11KIT_PREDICTION.json, sha b0b6cfd7, 13:32:03Z (posted 13:35).
+  - Kit: epyc7 c5_v3_p17m, spec qwen_kvsys_kv3_pv_v3_1219054241.
+  - plan cabind796 (sha b75a2a35); bind bind_P17_c5_v3split/priv1/out; --tree plan_P17_c5_v3split/privroot (nlink-1, 0 symlinks, staged sidecar b252c0f2 + reference 8c461c55);
+  - gen pin rt 4c244daa7433; stack13 M11 (spec gen_env checked);
+  - PG halo overlay kv3_pv_v3.p17c796 (1.296 um on 6 cores including the new w257 ring master; sha 26cc236c);
+  - DO_NOT_COUNT ("never export, never count") plus LAYER_PROBE, held by marker_keeper.sh until the run ends (gen wipes both).
+  - Dry-generation receipt (P17_PRIV_RECEIPT.json; EXTRACTED, gen_dry/ with the 4c244 tools gen.py 8f9ec8cc3a98 / bind.py 3d09b0a4b4c4, M11):
+  - kit-rtl rc 0, gen.py phys rc 0.
+  - The gen opened no shared-tree paths beyond the rtl-scan cache (traced).
+  - Pin-overlap scan of the generated io.tcl: 17,215 place_pin, 0 overlapping same-layer pin pairs.
+  - Grid: 9 OT_MACRO_GRID_SNAP lines, each an SRAM (ot_sram_1r1w_128x256) origin snapped by <= 0.02 um onto the track (e.g. u_pdram_1 [1013.6, 585.92] -> [1013.6, 585.9]); 0 FAIL / ERROR / REFUSE lines in gen.log.
+  - COUNT_STRAP_EVIDENCE_CHECK VERIFIED (4,094 audit rows, 0 mismatch).
+  - PINTRACK: not part of gen.py. It runs in the kit's kit_gen_lint stage of this run; I report its line from the run log.
+  - Landing rows show the split: landing_contract.json bands i_vport_W_N_vo_d2 width 415 / ring 448 (soft) and i_vport_W_N_vo_d2_s2 width 256 / ring 320 (hard cl_i_vport_W_N_vo_d2_s2, master kv_cland_w257_ns_69586).
+  - Next: report GRT against the posted falsifiers. Decision box: 12-21 18:00 PST.
+  - v6: enqueued 13:45. Count-audit confirmed the 05:41 PST publish predates the index; it watches for the v6 first-count row.
+## 2026-12-19 05:55 PST [DSDV-PREFLOOR] t6 LIVE-PLAN REGEN: gates PASS, M11 arm launching (COORD 12-19 order 1) -- posted BEFORE launch
+Spec: intel2:/home/ubuntu/coord/autopilot/private_specs/S81-DSDV-PREFLOOR/s81_dsdv_slice_c1x_C__t6_1219045706/spec.json (sha256
+f99448ae4df43a34...); kit_wave private-spec s81 dsdv_slice_c1x_C__t6 --plan formG plan_s81_formG2g_nonsvc_1203.json (33aebeb712b4)
+--bind-out formG postbind out --rt dcdb0ae28da3 --host epyc7 --ab OT_LEF_STRICT=1 --goal place; outline 1442.88x1226.88 = counted.
+Generated kit epyc7:/srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/livegen_c1x_t6/gen/dsdv_slice_c1x_C__t6 (gen, gen_kit,
+stack13_postgen PASS; run-item still in gen_lint).  M11 arm built from it ONCE: dsdv_rebuild_kit --plan <live> --narrow
+--keep-source-views --no-ff-swap --max-layer M11 --driver <gen run_kit.sh> -> DSDV_REBUILD PASS ->
+epyc7:/srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/t6_live/m11/gen/dsdv_slice_c1x_C__t6.
+GATES on the M11 arm (script /tmp/s81preflo/t6live_gates.sh; PINTRACK with PR #345's pin_track.py at 144823531224):
+- grep -c PG-CORECONN-2 pdn.tcl = 0  PASS
+- macros/ot_s81sl_xrt1.lef sha256 aaece3e8b30176a7  PASS
+- macros/ot_s81dv_norm_finish.lef sha256 556d1a06e57bdcde, PG pins VDD, VSS (xfin_signed_1126sgn)  PASS
+- PINTRACK: `pin_track.py kit` -> PASS macro_pin_track (47 macros, 2114 M6/M7 signal pins on track).  NOTE: u_xr is MX in the
+  plan of record (440.748, 993.636; y mod 0.064 = 0.036), not R0 -- the "R0 y mod 0.064 = 0.028" form of the rule is the R0 case;
+  the checker applies the orientation and passes.
+macro_place.tcl sha256 7b2bc317f249778d (the M9 arm will carry the SAME file: it is built from the M11 arm's own CTS result,
+MAX_ROUTING_LAYER = M9, GRT only, resume plan written by hand and labelled -- identical placement by construction).
+Labels: DO_NOT_COUNT, LAYER_PROBE (measurement), OT_GRT_ABORT = 0, OT_AUTO_EXPORT = 0 (config.mk sha256 556d949361bed8b5),
+.no-ff-swap, 72 h lease on t6_live, NOPROG-KEEP rows t6_live/m11 + t6_live/m9.  Launch: epyc7, --mem 48, --priority die,
+OT_LAYER_PROBE=1, goal grt.  The c1x_t6.m11eol swap arm is untouched; no exception row is written.

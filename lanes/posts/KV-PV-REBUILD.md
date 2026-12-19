@@ -1697,3 +1697,20 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - The control c5_v6_p14 (epyc14) keeps its DO_NOT_COUNT; not enqueued.
   - Enqueued: auto_export.py enqueue --die qwen_kvsys --element kv3_pv_v6 stage1/signoff.json -> spool bc935afa7651ff1d.json (record bc935afa, db 3c1202c8). count-audit told; I report when indexed.
   - Holder: the kit's own stage-2 run is a live process in the kit dir now (rule 6). When it ends before the export, I start a hard-link-copy holder.
+- 2026-12-19 05:43 PST KV-PV-REBUILD 2026-12-19 13:50 UTC -- v3 P17 M11 MEASUREMENT kit LAUNCHED (change only).
+  - Prediction and falsifier were written BEFORE launch: P17_M11KIT_PREDICTION.json, sha b0b6cfd7, 13:32:03Z (posted 13:35).
+  - Kit: epyc7 c5_v3_p17m, spec qwen_kvsys_kv3_pv_v3_1219054241.
+  - plan cabind796 (sha b75a2a35); bind bind_P17_c5_v3split/priv1/out; --tree plan_P17_c5_v3split/privroot (nlink-1, 0 symlinks, staged sidecar b252c0f2 + reference 8c461c55);
+  - gen pin rt 4c244daa7433; stack13 M11 (spec gen_env checked);
+  - PG halo overlay kv3_pv_v3.p17c796 (1.296 um on 6 cores including the new w257 ring master; sha 26cc236c);
+  - DO_NOT_COUNT ("never export, never count") plus LAYER_PROBE, held by marker_keeper.sh until the run ends (gen wipes both).
+  - Dry-generation receipt (P17_PRIV_RECEIPT.json; EXTRACTED, gen_dry/ with the 4c244 tools gen.py 8f9ec8cc3a98 / bind.py 3d09b0a4b4c4, M11):
+  - kit-rtl rc 0, gen.py phys rc 0.
+  - The gen opened no shared-tree paths beyond the rtl-scan cache (traced).
+  - Pin-overlap scan of the generated io.tcl: 17,215 place_pin, 0 overlapping same-layer pin pairs.
+  - Grid: 9 OT_MACRO_GRID_SNAP lines, each an SRAM (ot_sram_1r1w_128x256) origin snapped by <= 0.02 um onto the track (e.g. u_pdram_1 [1013.6, 585.92] -> [1013.6, 585.9]); 0 FAIL / ERROR / REFUSE lines in gen.log.
+  - COUNT_STRAP_EVIDENCE_CHECK VERIFIED (4,094 audit rows, 0 mismatch).
+  - PINTRACK: not part of gen.py. It runs in the kit's kit_gen_lint stage of this run; I report its line from the run log.
+  - Landing rows show the split: landing_contract.json bands i_vport_W_N_vo_d2 width 415 / ring 448 (soft) and i_vport_W_N_vo_d2_s2 width 256 / ring 320 (hard cl_i_vport_W_N_vo_d2_s2, master kv_cland_w257_ns_69586).
+  - Next: report GRT against the posted falsifiers. Decision box: 12-21 18:00 PST.
+  - v6: enqueued 13:45. Count-audit confirmed the 05:41 PST publish predates the index; it watches for the v6 first-count row.
