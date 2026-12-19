@@ -81417,3 +81417,4 @@ Red (15): stem rule dropped or always on; pairs ignored; either piece index swap
   4. "hd_tile: block metal in about 1,100 clock spots (db af7d64cb7bea)": true for af7d64cb7bea, unmeasured for the counted a406e9d44d81 (C).
   5. cl1e5219ea "requires full clock coverage": the coverage gap is two clock ports missing from a donor SDC (A).
   ORDER OF WORK: LAUNCH 1 (running) -> cl1e5219ea sign-off with 46-tap SDC + counted views on R2's repaired db (needs the tap latencies of clk_t45/46: from the database's own 6_final.sdc in the AGIdock record) -> the four L0 parents -> slw_sc_v1 first sign-off -> hd_tile spot check. All but LAUNCH 1 wait on staging the databases.
+- 2026-12-19 09:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
