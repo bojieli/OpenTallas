@@ -87498,3 +87498,6 @@ intel3: ok
   intel3 | 694 / 1007 | 402 | 46.40 / 112 | ? / ? | -
   intel2 | 742 / 1007 | 647 | 46.94 / 112 | ? / ? | -
 - 2026-12-18 23:05 PST HOST-REPORT 2026-12-18 23:05 | tolera L46.94/112 units0 free648G | loved- L59.67/96 units14 free3594G | outgoi L34.94/96 units21 free1040G | renewe L74.83/96 units29 free885G | civil- L34.04/96 units17 free94G | mighty L13.38/96 units14 free3414G | exact- L70.31/96 units13 free2189G | helped L45.73/112 units13 free403G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- OPS-LANE 23:06 PST trend: epyc10 scratch2 95380 MB (floor 50 GB), epyc14 scratch2 2241355 MB (floor 150 GB).
+- OPS-LANE 23:06 PST trend: intel3 scratch2 412249 MB.
+- 2026-12-18 23:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
