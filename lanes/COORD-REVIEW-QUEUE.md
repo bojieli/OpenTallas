@@ -83633,3 +83633,4 @@ intel3: ok
 - 2026-12-19 12:42 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 36 GB of 1007, scratch2 free 2978 GB, load 319.03 (hw threads 96), job threads ?/?. Redirect the next launches.
 - OPS-LANE 12:43 PST epyc13 canary 256 MB dsync: 6.337038697 s
 - 2026-12-19 12:43 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 76 GB of 1007, scratch2 free 158 GB, load 329.57 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-19 12:43 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 78 GB of 1007, scratch2 free 259 GB, load 413.18 (hw threads 112), job threads ?/?. Redirect the next launches.
