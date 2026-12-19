@@ -85051,3 +85051,56 @@ Reticle for reference: 34 x 28 mm (REVIEW-R84 line 252, owner 12-09). Every svc 
   - v2e M11 (c5_v2e_o11c): routed, DRT violations 0 (EXTRACTED, 5_2_route.log). It stays uncounted until its exception row is written from the M9 result.
   - v2ne P16 epyc14: postgen confirms M11 stack13; now placing.
 - 2026-12-18 16:20 PST FLEET load table: 2026-12-19T00:20:50Z | intel2 39.81/112 770GB MemAvailable, disk 81% used | epyc7 28.97/96 490GB MemAvailable, disk 66% used | epyc8 47.32/96 715GB MemAvailable, disk 95% used | epyc9 80.93/96 475GB MemAvailable, disk 87% used | epyc10 48.41/96 532GB MemAvailable, disk 98% used | epyc13 40.94/96 736GB MemAvailable, disk 68% used | epyc14 71.38/96 435GB MemAvailable, disk 67% used | intel3 65.31/112 624GB MemAvailable, disk 96% used
+- OPS-LANE 16:21 PST trend: epyc10 scratch2 178897 MB (floor 50 GB), epyc14 scratch2 2411532 MB (floor 150 GB).
+## 2026-12-19T00:21Z SIGN-QC-HEAD-R2 [-> COORD] R84 P1 / P4 / K3, first results
+### P1: HEAD/QC DRC-unknown sweep (first; KV after)
+- **Units:** 23. Recomputed from STAGE1-TALLY: signed HEAD/QC units with no OK sweep row on the COUNTED sha. COORD's 21, plus hd_ctl (receipt-bound) and qc_cland_w515 (cited drc_truth).
+- **Bytes:** staged from the COUNTED-BYTES census locations or the AGIdock signed record, sha checked against the tally before STAGED.ok. 12 on epyc14, 11 on epyc7.
+- **Driver:** ~/sweep2/driver_v3.sh (merged #312+#321, 1e1a559b), one per host. Todo files ~/sweep2/todo_sqh2_unknown_epyc{14,7}.tsv.
+- **First result:** qc_cland_w515_n_d8_local32_codex 395b61bb6c66, OK real 0. hd_ctl is measuring.
+- KV rows go after these.
+### P1: the three unruled marker classes (per unit, on the CURRENT counted db)
+Source: harvested drc_truth result.json (~/sweep2/res/<unit>) whose odb_sha256 == the tally's counted sha. 119 HEAD/QC units have real markers there.
+Classifier, applied to each `real_first` marker:
+- clock-net EOL: rule EolKeepOut / EndOfLine, with a net named clk*/clock*.
+- Corner M2: a Corner rule on M2.
+- M1 cell-internal: M1 spacing or notch with an own-metal / cell reason.
+**Caveat:** `real_first` lists only the first markers of each unit, so these are LOWER BOUNDS (ESTIMATE).
+| class | units with ≥1 | units with ONLY this class | markers |
+|---|---|---|---|
+| clock-net EOL | 64 | 1 | 80 |
+| Corner M2 | 37 | 2 | 65 |
+| M1 cell-internal | 30 | 0 | 40 |
+| other (two-net EOL on data nets, Metal Spacing short/non-net, …) | 115 | 30 | 1054 |
+- A ruling that sets aside all three classes clears only **3 units outright**, because almost every unit also carries "other" markers.
+- The large lever is the "other" class: two-net EOL keep-out on data nets is the most common first marker.
+- Per-unit rows: lanes/evidence/SIGN-QC-HEAD-R2/marker_class_rows_1218.tsv.
+### P4: timing per unit
+| unit | state | first TT | db |
+|---|---|---|---|
+| hd_lep0N | RUNNING on intel2 (stage2_queue 192 GB) since 19:22Z; still in its first sign-off | pending | PLACE-HEAD routed c6d3baaca18c |
+| coll_core | RUNNING on epyc14 since 21:51Z | pending | COUNTED 272454ab8731 (stated in s2q/coll_core_regen/DATABASE.txt) |
+| slw_su_c__cl92142dac | RUNNING on epyc14 (private copy) since 21:13Z | pending | COUNTED ab7b162bc753 |
+| sle_ctl__cla4f6f12f | REFUSED: the kit carries .no_stage2, a COORD ruling of 12-17 (stopped after 15 h with no progress, TT −413, FF −220.6 on 26,142 ends) | – | e27a4a4b9636 |
+| cbf_q00_s2 | REFUSED: an EMPTY .no_stage2, set 12-13 06:16 by an unknown lane (F6-QC-FABLE kit). Your ruling: may my copy run without it? | – | 75813ea9564b |
+| cbn_q00__cldbcda913, cbx_q10__cl94a12200_h | stage-1 re-route on epyc10 (ot-jobs since 12-18 11:46); stage 2 follows | – | new route |
+| slw_su_l1__cla2a78701 | RUNNING on epyc7 | pending | COUNTED bfd909d09b7c |
+slw_su_l1__cla2a78701 detail:
+- What runs: a fresh full-clock sign-off on the counted db, using the record kit (read-only) and the WAVE kit's SDC set (constraint.sdc + core_taps_ff.sdc, 19 clock definitions).
+- Why: the 12-17 SIGNED-EXCLUDE found CK_ERRORS 3 / 28,379 unconstrained endpoints on the record SDC.
+- First attempt refused: "missing marked core_taps_ff.sdc"; fixed by copying the full SDC set.
+- "Restore only after complete fresh signoff": I report the result, and the restore stays COORD's call.
+Forced auto re-sign on the 12 unsigned lifted units:
+- 9 of the 12 are NOT candidates at all: auto_resign_state.json has no item. auto_resign re-signs SIGNED runs only (WAIT-PARENT / SIGNED-UNVERSIONED wave jobs or lanes/AUTO-RESIGN.tsv rows), and these have no signed record.
+- The other 3 are WAIT "no record that counts yet": slw_su_c__cl19bb38ef, and slw_su_l1__cla2a78701 ×2.
+- So a forced pass can sign nothing. The lift pays off only after a stage-2 close writes a signed record; auto re-sign then picks it up.
+### K3: route_bind check on a real repaired database (w457)
+- Ran `route_bind.py check --odb …/sta_pa1/sle_cland_w457_e_s9/base/6_final.odb --image openroad/orfs:asap7lock-ot6` (epyc14, ot-run, exit 0). The tool wrote route_binding.json beside the db.
+- Receipt, written_by route_bind (EXTRACTED):
+  - kind router; odb dbc8f86a87b7…; how "router check-only (detailed_route -droute_end_iter 0 on a copy that the geometry digest shows equal to this database)";
+  - drc 13, violations 13, obstructions 0;
+  - report sha d2a09ff0ea41…, log sha 1e260bcaaa04….
+- **The 13 are all Metal Spacing on clock nets** (clk, clknet_0_clk, clknet_0_fclk, fclk) against VDD/VSS or the clock buffer. That is the "VDD-vs-clock-root" class route_bind's own header names. drc_truth judged the same db real 0 (sweep 13:22).
+- **So my hand receipt's "router 0" is NOT what the obstruction-free router check says.** The tool counts 13, all in a class drc_truth sets aside.
+- The tool replaced my hand-written route_binding.json beside the base db. The exported record keeps its own copy.
+- For RECEIPT-GUARD: the tool receipt is now the reference. A sign-off on it would carry drc 13 unless the clock/PG Metal Spacing exemption applies.
