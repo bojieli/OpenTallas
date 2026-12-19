@@ -83664,3 +83664,4 @@ intel3: ok
   NO-PROGRESS epyc8 c5_v3_reband_m9 marker_keeper stage 1.5 h job 1.5 h: last event 1.6 h ago, log write 1.6 h ago (3 lines), cpu idle (hung)
   NO-PROGRESS epyc8 c5_v3_reband_m11 marker_keeper stage 1.5 h job 1.5 h: last event 1.6 h ago, log write 1.6 h ago (3 lines), cpu idle (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 7.5 h: no stage log, cpu idle 0.0 cores, job 7.5 h (hung)
+- 2026-12-19 12:52 PST FLEET watch: epyc8 MemAvailable 9.0% (line 10%, level 1). Top 3 by memory: 42 GB /prd-s2eco-dp_slw_su_l1__cla2a78701-2446553 paused=false oth-ubuntu-3451575-1797703844;42 GB /prd-s2eco-dp_col_h10_r0_p4__t1__pvd8c0565f-1896516 paused=false oth-ubuntu-333451-1797699040;41 GB /prd-s2eco-dp_ot_s81sl_leaf__t26-1232657 paused=false oth-ubuntu-2090421-1797692318; No action by me.
