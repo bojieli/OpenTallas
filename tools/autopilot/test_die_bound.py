@@ -164,3 +164,38 @@ def test_the_cli_is_dry_run_unless_write_and_remove_says_all(tmp_path, monkeypat
         D.main(["--help"])
     assert "ALL rows of the unit" in capsys.readouterr().out
 
+
+def test_a_lanes_ledger_is_not_evidence_the_path_guard_and_the_remove_lock(tmp_path):
+    """follow-up of #327 / #334 nits: DIE-BOUND.tsv (any ledger directly under lanes/) accepted as evidence; the path-escape guard and the remove lock were untested"""
+    import fcntl
+    import threading
+    import time
+    idx = _index(tmp_path, [("qwen_kvsys", "u", REC, DB)])
+    lanes = tmp_path / "lanes"
+    _gate(tmp_path)
+    (lanes / "DIE-BOUND.tsv").write_text("# the ledger\nKV\tu\t%s\tpin\n" % DB)
+    (lanes / "COUNT-DO-NOT-COUNT.tsv").write_text("# another ledger\n")
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "x.txt").write_text("a real file outside the coord tree\n")
+    inner = tmp_path / "coordx"                                                                        # the coord tree; ../outside/x.txt is a real file ABOVE it
+    (inner / "lanes").mkdir(parents=True)
+    (inner / "lanes" / "DIE-BOUND.tsv").write_text("# a ledger\n")
+    (inner / "lanes" / "COUNT-DO-NOT-COUNT.tsv").write_text("# another ledger\n")
+    for ev, why in (("gate PASS lanes/DIE-BOUND.tsv ok", "ledger directly under lanes"), ("gate PASS lanes/COUNT-DO-NOT-COUNT.tsv ok", "ledger directly under lanes"),
+                    ("gate PASS ../outside/x.txt ok", "does not exist as a file")):                    # a REAL file outside the tree is not evidence
+        with pytest.raises(ValueError, match=why):
+            D.add(tmp_path / "w" / "lanes", "KV", "u", DB, REC, ev, index=idx, coord=inner)
+    rows = (lanes / "DIE-BOUND.tsv").read_text()
+    D.remove(lanes, "KV", "u", write=False)                                                            # a dry run creates no lock file
+    assert not (lanes / ".die-bound.lock").exists() and (lanes / "DIE-BOUND.tsv").read_text() == rows
+    done = []
+    with open(lanes / ".die-bound.lock", "w") as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        t = threading.Thread(target=lambda: (D.remove(lanes, "KV", "u"), done.append(1)), daemon=True)
+        t.start()
+        time.sleep(0.4)
+        assert not done and (lanes / "DIE-BOUND.tsv").read_text() == rows                              # remove waits for the lock
+    t.join(5)
+    assert done
+
