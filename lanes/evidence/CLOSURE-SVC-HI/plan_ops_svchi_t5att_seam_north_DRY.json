@@ -1,0 +1,19 @@
+{
+ "schema": "plan_ops.v1",
+ "note": "PLAN EVENT DRY (CLOSURE-SVC-HI 12-19): svc_13 seam (rs__t5 | rs__t5_att): window o_u_rsv_13_Q_p_2 (1,203 bits) moved north off the offset hcore row; o_u_rsv_13_Y_p_2 (1,195 bits) has NO free place there (tool refusal: 209.82 um needed, 195 um free between the hcore row and the moved window) and stays (cut_seam_reorder.py PR #387, pairs t5=[rs__t5, rs__t5_att], along 2763 in the t5_att frame). Base 33aebeb712b4. FALLBACK to the composite row (top row +34.56); not to be combined with it in one kit.",
+ "ops": [
+  {
+   "op": "replace",
+   "path": "/ports/2408/window_um",
+   "old": [
+    6526.8084,
+    6738.0365
+   ],
+   "value": [
+    6968.6,
+    7179.829
+   ],
+   "note": "L76_0 svc_13_att.o_u_rsv_13_Q_p_2 -> svc_13.i_u_rsv_13_Q_p_2 width 1203"
+  }
+ ]
+}

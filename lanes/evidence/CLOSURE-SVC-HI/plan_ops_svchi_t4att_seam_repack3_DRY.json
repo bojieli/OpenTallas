@@ -1,0 +1,97 @@
+{
+ "schema": "plan_ops.v1",
+ "note": "PLAN EVENT DRY (CLOSURE-SVC-HI 12-19): svc_9 seam (rs__t4_att | rs__t4): 7 movable windows re-packed to <= 3.0 pins/um over the full seam, order kept (seam_repack.py PR #387 --pair --auto --target 3.0 --ext 1400). Base 33aebeb712b4. Re-pins COUNTED rs__t4: needs a SWAP-ALLOWED row (COORD) before adoption. Caveat: i_attn_o0_p moves to y 1475-2005 (t4_att frame), 400-900 um north of its E-face window.",
+ "ops": [
+  {
+   "op": "replace",
+   "path": "/ports/2430/window_um",
+   "old": [
+    4885.434,
+    5074.5568
+   ],
+   "value": [
+    5016.576,
+    5375.576
+   ],
+   "note": "L93_0 svc_9_att.o_attn_i0_p -> svc_9.i_attn_i0_p width 1077"
+  },
+  {
+   "op": "replace",
+   "path": "/ports/2431/window_um",
+   "old": [
+    5296.0585,
+    5575.3568
+   ],
+   "value": [
+    5786.496,
+    6316.829
+   ],
+   "note": "L94_0 svc_9.o_attn_o0_p -> svc_9_att.i_attn_o0_p width 1591"
+  },
+  {
+   "op": "replace",
+   "path": "/ports/2432/window_um",
+   "old": [
+    5081.0368,
+    5102.7912
+   ],
+   "value": [
+    5382.336,
+    5423.336
+   ],
+   "note": "L95_0 svc_9.o_attn_o1_p -> svc_9_att.i_attn_o1_p width 123"
+  },
+  {
+   "op": "replace",
+   "path": "/ports/2433/window_um",
+   "old": [
+    4737.4845,
+    4883.274
+   ],
+   "value": [
+    4737.6,
+    5014.267
+   ],
+   "note": "L96_0 svc_9.o_attnh_o0_p -> svc_9_att.i_attnh_o0_p width 830"
+  },
+  {
+   "op": "replace",
+   "path": "/ports/2434/window_um",
+   "old": [
+    5076.7168,
+    5078.8768
+   ],
+   "value": [
+    5377.92,
+    5380.08
+   ],
+   "note": "L97_0 svc_9.o_rinv_rsv_09_Y_p -> svc_9_att.i_rinv_rsv_09_Y_p width 1"
+  },
+  {
+   "op": "replace",
+   "path": "/ports/2436/window_um",
+   "old": [
+    5577.5168,
+    5774.8852
+   ],
+   "value": [
+    6319.104,
+    6693.771
+   ],
+   "note": "L99_0 svc_9_att.o_u_rsv_09_Q_p_2 -> svc_9.i_u_rsv_09_Q_p_2 width 1124"
+  },
+  {
+   "op": "replace",
+   "path": "/ports/2437/window_um",
+   "old": [
+    5104.9512,
+    5293.8985
+   ],
+   "value": [
+    5425.536,
+    5784.203
+   ],
+   "note": "L100_0 svc_9_att.o_u_rsv_09_Y_p -> svc_9.i_u_rsv_09_Y_p width 1076"
+  }
+ ]
+}
