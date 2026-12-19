@@ -155,7 +155,63 @@ def rsync_cmd(src_host, dst_host, src, stage):
     return src_host, base + s + " " + shlex.quote(dst_host) + ":" + d
 
 
+class HolderError(RuntimeError):
+    pass
+
+
+def _holder_cwd_ok(dst_host, stage_path):
+    """is some process of ours on dst_host sitting in stage_path"""
+    cmd = ('for p in /proc/[0-9]*; do [ "$(readlink $p/cwd 2>/dev/null)" = %s ] && exit 0; done; exit 1' % shlex.quote(stage_path))
+    return sh(dst_host, cmd).returncode == 0
+
+
+def hold_stage(dst_host, stage_path, wait_s=10.0):
+    """FLEET-FIX 12-19 (#307 review finding 1): a RUNNING process with its cwd in the stage dir for the whole window from mkdir to the final rename, so the
+    delete guard's holder scan (cwd / open files of a live process) sees the partial between rsync exit, the digest check and the rename.  It is a
+    process, not a marker: it ends with this tool (stdin EOF), so rule 6 gets no age or keep.  Remote: `cd STAGE && exec cat` over ssh (keepalive, so a
+    half-open link does not keep it for long).  Raises HolderError when it is not up and sitting in the stage dir within wait_s: no holder, no copy."""
+    try:
+        if is_local(dst_host):
+            p = subprocess.Popen(["cat"], cwd=stage_path, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL)
+        else:
+            p = subprocess.Popen(["ssh", "-o", "ConnectTimeout=30", "-o", "BatchMode=yes", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=3",
+                                  dst_host, "cd " + shlex.quote(stage_path) + " && exec cat"], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL)
+    except OSError as e:
+        raise HolderError(f"cannot start the stage holder on {dst_host}: {e}")
+    t_end = time.time() + wait_s
+    while time.time() < t_end:
+        if p.poll() is not None:
+            break
+        if _holder_cwd_ok(dst_host, stage_path):
+            return p
+        time.sleep(0.2)
+    p.kill()
+    p.wait()
+    raise HolderError(f"the stage holder on {dst_host} is not running in {stage_path} (rc {p.returncode})")
+
+
+def release_stage(holder):
+    for h in holder:
+        try:
+            h.stdin.close()
+            h.wait(timeout=20)
+        except Exception:
+            h.kill()
+            h.wait()
+
+
 def replicate(src_host, dst_host, path, floor_gb, check_n, dry, log):
+    holder = []
+    try:
+        return _replicate(src_host, dst_host, path, floor_gb, check_n, dry, log, holder)
+    except HolderError as e:
+        log(f"HOLDER-FAIL {e}; nothing copied (an empty stage dir is left at {path}.replicating-{os.getpid()} on {dst_host})")
+        return 4
+    finally:
+        release_stage(holder)
+
+
+def _replicate(src_host, dst_host, path, floor_gb, check_n, dry, log, holder):
     path = path.rstrip("/")
     S, D = hp(src_host, path), hp(dst_host, path)
     if not exists(src_host, S):
@@ -185,6 +241,7 @@ def replicate(src_host, dst_host, path, floor_gb, check_n, dry, log):
     t0 = time.time()
     with Slot(dst_host):
         sh(dst_host, "mkdir -p " + shlex.quote(hp(dst_host, stage)))
+        holder.append(hold_stage(dst_host, hp(dst_host, stage)))
         runner, cmd = rsync_cmd(src_host, dst_host, path, stage)
         log(f"RSYNC {src_host}->{dst_host} {path} {nbytes/1e9:.1f} GB")
         r = sh(runner, cmd)

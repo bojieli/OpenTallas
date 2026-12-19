@@ -1107,7 +1107,41 @@ def sealed_file_refusal(t):
     return None
 
 
-def sealed_refusal(t):
+PARTIAL_HOLD_TTL_S = float(os.environ.get("OT_GUARD_PARTIAL_TTL_S", "5"))
+_PARTIAL_HOLD = {}       # partial dir -> (monotonic stamp, partial dir mtime_ns, answer): one fresh process scan per partial per TTL, not one per file inside it
+
+
+def _partial_mtime(partial):
+    try:
+        return os.stat(partial).st_mtime_ns
+    except OSError:
+        return None
+
+
+def _partial_holder(partial, ptext=None):
+    """Who holds a `*.replicating-<pid>` partial.  Two sources, either one refuses:
+      * a caller-supplied ptext (an ADDITION, never a substitute: callers pass a /proc snapshot taken at batch start or a 20 s cached one, which cannot see
+        a holder that started later and has no fail-closed 'cannot read other users processes' signal; an empty or stale ptext hides nothing);
+      * a fresh process scan.  ot-autoclean asks once per FILE (~70 ms per fresh scan: hours for a 67 GB partial), so this answer is kept for
+        PARTIAL_HOLD_TTL_S seconds per partial dir, and dropped as soon as the partial dir's mtime moves (a resumed rsync adds entries at its top level).
+    RESIDUAL, accepted and tested: a holder that starts inside the TTL window without touching the partial dir's own entries is not seen until the window
+    ends (<= PARTIAL_HOLD_TTL_S, default 5 s).  ot-delete re-scans fresh right before it deletes; ot-autoclean does not, so for that caller this window is
+    the whole protection against an rsync resumed into an old partial."""
+    if ptext is not None:
+        held = live_usage_refusal(partial, ptext)
+        if held:
+            return held
+    now = time.monotonic()
+    mt = _partial_mtime(partial)
+    hit = _PARTIAL_HOLD.get(partial)
+    if hit is not None and now - hit[0] < PARTIAL_HOLD_TTL_S and hit[1] == mt:
+        return hit[2]
+    held = live_usage_refusal(partial, fresh=True)      # a fresh process list: the 20 s cache could miss an rsync started a moment ago
+    _PARTIAL_HOLD[partial] = (time.monotonic(), mt, held)
+    return held
+
+
+def sealed_refusal(t, ptext=None):
     """COORD 12-06 safety: never delete a sealed-source tree or anything inside one.  Markers: .fork.json, sealed.json, SHA256SUMS at the tree root (checked on t
     and every ancestor below /srv/<scratch>/claude/<lane>), plus any path through tree_mat/source_*."""
     sf = sealed_file_refusal(t)
@@ -1126,7 +1160,7 @@ def sealed_refusal(t):
             break
     if skip_from is not None:
         partial = "/".join(parts[:skip_from])
-        held = live_usage_refusal(partial, fresh=True)      # a fresh process list: the 20 s cache could miss an rsync started a moment ago
+        held = _partial_holder(partial, ptext)
         if held:
             return "sealed source tree partial %s is in use (%s)" % (partial, held)
     for n in range(len(parts), 4, -1):          # t itself .. the lane dir (/srv/<scratch>/claude/<lane> = 5 parts incl. leading '')
@@ -2304,7 +2338,7 @@ def _refuse_running_only(target, ptext=None):
         return "symlink or realpath differs"
     if len([x for x in t.split("/") if x]) < 5:
         return "too shallow to be a job folder"
-    sr_ = sealed_refusal(t)
+    sr_ = sealed_refusal(t, ptext)
     if sr_:
         return sr_
     rp = os.path.realpath(ab)            # markers are read on the real filesystem path (canon() maps every scratch root to scratch2)

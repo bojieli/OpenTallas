@@ -39,6 +39,132 @@ class T(unittest.TestCase):
     def rep(self, floor=0):
         return otr.replicate(self.A, self.B, PATH, floor, 200, False, self.log.append)
 
+    def _holders(self, stage):
+        out = []
+        for p in os.listdir("/proc"):
+            if p.isdigit():
+                try:
+                    if os.readlink("/proc/%s/cwd" % p) == stage:
+                        out.append(int(p))
+                except OSError:
+                    pass
+        return out
+
+    def test_a_running_process_holds_the_stage_dir_from_mkdir_to_the_rename(self):
+        """#307 review finding 1: the delete guard's holder scan must see the partial between rsync exit, the digest check and the rename"""
+        mk(self.a)
+        seen = {}
+        real = otr.py_on
+
+        def spy(host, script, *args):
+            if args and ".replicating-" in str(args[0]):
+                seen.setdefault("n", []).append(len(self._holders(str(args[0]))))
+            return real(host, script, *args)
+        otr.py_on = spy
+        try:
+            self.assertEqual(self.rep(), 0, self.log)
+        finally:
+            otr.py_on = real
+        self.assertTrue(seen.get("n"), "the stage dir was never digested")
+        self.assertTrue(all(n >= 1 for n in seen["n"]), seen)         # held at every check of the partial
+        self.assertEqual(self._holders(self.b), [])                    # and released when the tool is done
+
+    def test_the_holder_is_up_before_the_first_rsync_starts(self):
+        mk(self.a)
+        seen = []
+        real = otr.rsync_cmd
+
+        def spy(src_host, dst_host, src, st):
+            seen.append(len(self._holders(otr.hp(dst_host, st))))
+            return real(src_host, dst_host, src, st)
+        otr.rsync_cmd = spy
+        try:
+            self.assertEqual(self.rep(), 0, self.log)
+        finally:
+            otr.rsync_cmd = real
+        self.assertEqual(seen, [1])
+
+    def test_the_holder_is_released_when_replicate_raises(self):
+        mk(self.a)
+        real = otr.py_on
+        calls = []
+
+        def boom(host, script, *args):
+            calls.append(args)
+            if len(calls) >= 3:                                         # src digest, dst-exists check passed, now the stage digest
+                raise ValueError("boom")
+            return real(host, script, *args)
+        otr.py_on = boom
+        try:
+            with self.assertRaises(ValueError):
+                self.rep()
+        finally:
+            otr.py_on = real
+        self.assertEqual(self._holders(self.b + ".replicating-%d" % os.getpid()), [])
+
+    def test_a_holder_that_cannot_start_stops_the_copy_loudly(self):
+        mk(self.a)
+        real = otr.hold_stage
+
+        def nope(host, stage, wait_s=10.0):
+            raise otr.HolderError("no cat today")
+        otr.hold_stage = nope
+        try:
+            self.assertEqual(self.rep(), 4)
+        finally:
+            otr.hold_stage = real
+        self.assertTrue(any("HOLDER-FAIL" in m for m in self.log), self.log)
+        self.assertFalse(os.path.exists(self.b))                      # nothing was copied
+
+    def test_the_remote_holder_uses_keepalive_and_batch_mode(self):
+        seen = []
+        real = otr.subprocess.Popen
+
+        def fake(argv, **kw):
+            seen.append(argv)
+            raise OSError("no ssh in the test")
+        otr.subprocess.Popen = fake
+        try:
+            with self.assertRaises(otr.HolderError):
+                otr.hold_stage("epyc99", "/srv/x/claude/k/tree.replicating-1")
+        finally:
+            otr.subprocess.Popen = real
+        argv = seen[0]
+        self.assertEqual(argv[0], "ssh")
+        for o in ("BatchMode=yes", "ServerAliveInterval=15", "ServerAliveCountMax=3"):
+            self.assertIn(o, argv)
+        self.assertTrue(argv[-1].endswith("exec cat"))
+
+    def test_a_holder_that_never_shows_up_in_the_stage_dir_raises(self):
+        real = otr._holder_cwd_ok
+        otr._holder_cwd_ok = lambda host, stage: False
+        os.makedirs(self.t + "/stg")
+        try:
+            with self.assertRaises(otr.HolderError):
+                otr.hold_stage("local", self.t + "/stg", wait_s=0.6)
+        finally:
+            otr._holder_cwd_ok = real
+        self.assertEqual(self._holders(self.t + "/stg"), [])          # and the cat it started is gone
+
+    def test_hold_stage_raises_when_the_stage_dir_is_missing(self):
+        with self.assertRaises(otr.HolderError):
+            otr.hold_stage("local", self.t + "/does/not/exist", wait_s=1.0)
+
+    def test_the_holder_is_released_when_rsync_fails(self):
+        mk(self.a)
+        stage = []
+        real = otr.rsync_cmd
+
+        def bad(src_host, dst_host, src, st):
+            stage.append(otr.hp(dst_host, st))
+            return "local", "false"
+        otr.rsync_cmd = bad
+        try:
+            self.assertEqual(self.rep(), 4)
+        finally:
+            otr.rsync_cmd = real
+        self.assertEqual(self._holders(stage[0]), [])
+
     def test_copy_sealed_receipt_and_skip(self):
         mk(self.a)
         self.assertEqual(self.rep(), 0, self.log)
