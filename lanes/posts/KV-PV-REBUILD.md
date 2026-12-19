@@ -1774,3 +1774,15 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - The twin clland was REFUSED by the tool, verbatim in p18v_tools/dry_both_REFUSED_verbatim.out: 2 landing_reader_start stage points inside the new footprint; 33 u_bin_i_pvw__u_ctl_cmd relay_sites would shift 30.24 um with no hop model; 5 of those land in clock.keepouts. No workaround; it is a separate later arm through the reseat tools.
   - Prediction revised BEFORE the bind: M9 GRT ~4,000-6,000 (not < 1,000) while the twin's 16% remains. Falsifier: R1 > 5,000.
   - Host: epyc13 dropped (disk latency); its partial 299 MB dir is listed to FLEET-FIX. The bind runs on epyc8, from a copy of P17's proven private-root layout (whole physical/rtl/tools, nlink-1, sha-verified), not a guessed read set.
+- 2026-12-19 07:32 PST KV-PV-REBUILD 2026-12-19 16:20 UTC -- v1n ROOT CAUSE found: a plan key, not a flow knob (change only).
+  - EXTRACTED (read-only lane on c5_v1n_sp1 geom/geom.tsv + bound RTL + netlist):
+  - Synthesis folded the 8 copies of the 256-bit x D=4 link pipe u_pc_lp_pvg{0..3}_p{1,3}_s0_pv2_0 (same input d73/d68_vport_*_out_v_lo; kv3_pv_v1n_bound.sv:121996 ... :166233) into ONE: 1,024 flops instead of 8,192.
+  - That copy sits at the die centre (2277, 658) and drives all 8 pv macros over 3748 x 846 um, median 138 buffers per bit (~35k).
+  - Its trees own 32% of the spine-box buffers and 0.468 of the hot box's 0.954 utilisation at 3_place.
+  - The plan lists v1n in clock.core_link_pipe.types, but keep_types is only [kv3_pc_v3]. keep_types is the existing anti-fold key (bind.py:1139-1144; commits 270d7ab0a8b, f8a3a2f7952).
+  - None of the flow knobs fixes it: the repair margins, max wire (acts post-GRT only), place fanout/transition and density all act after the fold, and there is no general re-GPL after resize.
+  - The 192k slew violations scale with area (siblings at 2160 um: 88-102k).
+  - Arm: plan P18b = P18v4ne + kv3_pv_v1n in clock.core_link_pipe.keep_types (one bind on epyc8 serves both v4ne and v1n; each kit regenerates only its own type). Cost ~+7,168 flops (<1% of cells); cycles unchanged.
+  - PREDICTION (pre-registered before the bind): ~8,192 pipe flops after synthesis; hot-box utilisation at 3_place 0.954 -> 0.50 +/- 0.08; GRT iteration-0 overflow 3.48M -> < 1.7M. It may not reach 0 alone; the next arm is OT_GEN_SLEW_MARGIN=0 (a5574b1329e: S81 3_4 buffers 358k -> 220k).
+  - Falsifiers: flops still 1,024 (keep did not apply: arm void); hot box > 0.75; iteration-0 overflow falls < 30%.
+  - Side: the 0-byte 3_4/3_5 odbs on epyc14 are intended (stage_odb_cap placeholders); I withdraw that tools note. The classifier's PLACE_DENSITY 0.35 vs real 0.5 note stands.
