@@ -322,6 +322,7 @@ def test_five_edited_fields_cannot_turn_three_real_markers_into_an_exemption(chk
 
 @pytest.fixture
 def genuine(chk):
+    SAVED.clear()
     ok = [entry("net:VDD net:clk", box=(0.1 * i, 0.1, 0.1 * i + 0.037, 0.127)) for i in range(1, 3)]
     bad = entry("net:VDD net:other", box=(0.9, 0.1, 0.937, 0.127))
     chk.run("".join(ok) + bad, gaps={key(r): OK for r in ok + [bad]})
@@ -330,7 +331,14 @@ def genuine(chk):
     return d, ok, bad
 
 
+SAVED = {}
+
+
 def refused(chk, d, **change):
+    """apply ONE edit to the genuine receipt (every call starts again from the genuine file) -> is the receipt gone"""
+    f = d / RB.RECEIPT
+    SAVED.setdefault(str(f), f.read_text())
+    f.write_text(SAVED[str(f)])
     rewrite(d, **change)
     return RB.find_receipt_entry(d, None, sha(chk.p)) is None and RB.find_receipt(d, None, sha(chk.p)) is None
 
@@ -403,3 +411,8 @@ def test_a_signoff_entry_without_exemption_fields_still_counts_by_its_report(tmp
     ev = RB.write_evidence(d, sha(p), rpt, tmp_path / "r.log")
     RB.add_receipt(d, dict(kind="signoff", state="BOUND-GEOMETRY", odb=p.name, odb_sha256=sha(p), drc=0, written_by=RB.WRITER, evidence=ev))
     assert RB.fault(d, RB.receipts(d)[0])[0] == "drc"
+
+
+def test_raising_the_count_with_the_genuine_measurement_is_refused(chk, genuine):
+    d, ok, bad = genuine
+    assert refused(chk, d, markers_exempt=3, drc=0)                                      # only the two measured markers re-derive exempt
