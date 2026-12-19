@@ -1,3 +1,8 @@
 == 2026-12-19T18:22:29Z qfd_dv_s5_ctl_repair4_leaf 4a7cfd4f3e83eca5768acf6c9d22f048c72c9ed60b62d2a342aff7f97721e09e on epyc14 image 0ccf995aeaef rt /srv/opentallas-scratch2/claude/rt/a54046a816b7 PR route_bind.py 7d11124a9bb2
 == stopped while waiting for 160 GB (never admitted); rerun at 64 GB
 == 2026-12-19T18:32:43Z qfd_dv_s5_ctl_repair4_leaf 4a7cfd4f3e83eca5768acf6c9d22f048c72c9ed60b62d2a342aff7f97721e09e on epyc14 image 0ccf995aeaef rt /srv/opentallas-scratch2/claude/rt/ee254263d294 PR route_bind.py 7d11124a9bb2
+PR rc=0 ROUTE_BIND OK sha 4a7cfd4f3e83 drc 0 obstructions 0 design 0 markers_total 25 markers_exempt 25
+PR-RECEIPT {"drc": 0, "violations": 25, "markers_total": 25, "markers_exempt": 25, "obstructions": 0, "open_nets": 0, "written_by": "route_bind"}
+K3EX K3 total 25 exempt 25 left 0
+COMPARE qfd_dv_s5_ctl_repair4_leaf PR total/exempt/left 25 25 0 | k3_exempt total/exempt/left 25 25 0 | AGREE
+== 2026-12-19T18:44:42Z qfd_dv_s5_ctl_repair4_leaf done
