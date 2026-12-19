@@ -82362,3 +82362,12 @@ S81	ot_s81sl_leaf__t34	3de436490ecc5e8debf03435fe2b8053461c8997b956645ce0efb9afe
 S81	ot_s81sl_leaf__t35	db244bd7f5fb93aab59bcc79879b797fc234e5b5a25a67fe525f9ea27979fd5b	M9	n/a	no (M9 is within the stack)
 S81	ot_s81sl_leaf__t4	552db020076f33884b35060aa4f57616e7955a82b5a9e1d179689795bb7a8c77	M9	n/a	no (M9 is within the stack)
 S81	ot_s81sl_leaf__t50	28c0e445c4c30f82ed115127dc0a82c7ed7b1bcd174496d6453a1b6af35b85cb	M9	n/a	no (M9 is within the stack)
+### 12-19 ~19:25Z LOSS NOTICE: local working dir wiped (cause unknown)
+- /home/ubuntu/.claude/jobs/7fb75b18/tmp/ on the workstation was emptied at about 10:05 PST (18:05Z) by something I did not run. My session timeline shows no rm, rmtree or ot-delete on it.
+  - S81-SVC-OWNER's svc-owner/ subdir (scripts, plan copies, the wt-pd worktree) went with it. Only another session's new files (p398*, review/, tool_f/, closure_fable/) are there now.
+- **Lost locally:** my helper scripts (build_regen3.sh, xv_regen.sh, xv_build.sh, prep/watch scripts, census tools) and the prfix sparse clone (its PRs #333/#335/#338/#339/#345/#366/#367 are pushed or merged on GitHub, so no code is lost).
+- **Unaffected:**
+  - All running jobs and hub/host data.
+  - The intel2 copies /tmp/m9_from_one_build.sh (both M9 waiters still running), /tmp/launch_regen_i2.sh and /tmp/launch_guarded.sh.
+  - The plan-event ops files (hub evidence plus the epyc7/8/9/13 copies).
+- **Impact:** a new exact-view build needs build_regen3.sh rebuilt. Its logic is the PREFLOOR build_one.sh recipe: dsdv_rebuild_kit --keep-source-views --plan <live> --max-layer M11, plus the driver install.

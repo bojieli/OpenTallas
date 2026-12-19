@@ -2627,3 +2627,13 @@ Prediction: M11 total <= 999 is NOT claimed. The claim is that the H overflow at
   - t7 event arm: column H falls >= 50% against t7x_m11.
   - pvso_t2 GRT-50 measurement (CLOSURE-SVC-HI prediction): GRT-9130 < 5,000 by iteration 30. Falsifier: >= 15,000 at iteration 20, or flat. Baseline: GRT-9130 iteration 9 = 33,542.
 - **Relayed** R86 W2/P41/P42 to S81-SVC-OWNER and CLOSURE-SVC-LO. kv512x and t10x on intel2 are my registered exact-view arms, not duplicates.
+
+### 12-19 ~19:25Z LOSS NOTICE: local working dir wiped (cause unknown)
+- /home/ubuntu/.claude/jobs/7fb75b18/tmp/ on the workstation was emptied at about 10:05 PST (18:05Z) by something I did not run. My session timeline shows no rm, rmtree or ot-delete on it.
+  - S81-SVC-OWNER's svc-owner/ subdir (scripts, plan copies, the wt-pd worktree) went with it. Only another session's new files (p398*, review/, tool_f/, closure_fable/) are there now.
+- **Lost locally:** my helper scripts (build_regen3.sh, xv_regen.sh, xv_build.sh, prep/watch scripts, census tools) and the prfix sparse clone (its PRs #333/#335/#338/#339/#345/#366/#367 are pushed or merged on GitHub, so no code is lost).
+- **Unaffected:**
+  - All running jobs and hub/host data.
+  - The intel2 copies /tmp/m9_from_one_build.sh (both M9 waiters still running), /tmp/launch_regen_i2.sh and /tmp/launch_guarded.sh.
+  - The plan-event ops files (hub evidence plus the epyc7/8/9/13 copies).
+- **Impact:** a new exact-view build needs build_regen3.sh rebuilt. Its logic is the PREFLOOR build_one.sh recipe: dsdv_rebuild_kit --keep-source-views --plan <live> --max-layer M11, plus the driver install.
