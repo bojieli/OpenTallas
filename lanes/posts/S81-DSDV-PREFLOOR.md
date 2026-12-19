@@ -1257,3 +1257,20 @@ c3x_t1 oth-ubuntu-2374142-1797689750, kv512 oth-ubuntu-3574521-1797691320, lepe_
 - 2026-12-19 15:53 UTC: BATCH ADMITTED dsdv_slice_lepe_nh_mus_C__t1 -> epyc9, ot unit oth-ubuntu-1298345-1797694880; spec .../private_specs/S81-DSDV-PREFLOOR/s81_dsdv_slice_lepe_nh_mus_C__t1_1219073143/spec.json (sha256 f16986ac0bbb1a46); arm epyc9 .../lepe_nh_mus_t1_live/m11/gen/dsdv_slice_lepe_nh_mus_C__t1 (new dirs, not the old lepe_nh_mus kit); GATES PASS (PG-CORECONN-2 0, xrt1 aaece3e8b30176a7, pin_track PASS); macro_place sha256 a58866289971f5b9; image openroad/orfs:asap7lock-ot6-e13-0ccf995a, container .Image VERIFIED sha256:0ccf995aeaef0424c9c636e39491c980f3a06d6deb0d4cf9c7afc5e2cc25bd6d; goal grt, measurement, DO_NOT_COUNT, OT_GRT_ABORT 0, NOPROG-KEEP row, 72 h lease; GRT reports copied to hub evidence/S81-DSDV-PREFLOOR/dsdv_slice_lepe_nh_mus_C__t1/.
 
 - 2026-12-19 16:14 UTC: t6 M11 arm MOVE epyc7 -> epyc8 (COORD 12-19): synthesis finished on epyc7 (1_synth.odb, 1_synth.log; floorplan started); copied t6_live/m11 (gen/ + kit, floorplan-and-later outputs excluded; one 0-byte root-only temp file grt_layer_check.err.* unreadable, skipped) as a zstd tar stream with tools-less script /tmp/s81preflo/move_arm.sh to epyc8 .../t6_live_e8/m11: 461 files, manifest sha256 c20594991d95e821, VERIFIED on epyc8 (sha256sum -c, every file).  kit_resume auto on the copy: "checkpoint reaches only synth" -> the flow runs from floorplan with the synthesis outputs kept (mtimes preserved: config.mk 13:42:45 < 1_2_yosys.v 16:07:08, so make does not resynthesise).  Launching on epyc8: OT_KIT_ORFS_IMAGE=openroad/orfs:asap7lock-ot6-e7ba2281 (sha256:ba2281ec...), OT_GRT_ABORT=0, OT_AUTO_EXPORT=0, --priority die, OT_LAYER_PROBE=1, --mem 48, --hosts epyc8 --strict-host, goal grt; NOPROG-KEEP rows t6_live_e8/m11 + /m9, 72 h lease, .no-ff-swap.
+
+
+## 2026-12-19 17:00 UTC [DSDV-PREFLOOR] RELABEL (CLOSURE-DSDV-A review via COORD): t3 / t4 predictions are HYPOTHESES only
+
+- The t3 numbers (box 21,457, bin (700,0) 0.448-0.459, total 34,258) were measured on the SEALED placement (macro_place 5ba3de2e,
+  PLACE_DENSITY 0.2).  The live plan of record places t3 differently (macro_place 1b749b5e, density 0.5).  They do not describe the
+  live placement.
+- The t4 number 46,401 (S81-DSDV-OUTLINE arm_xout_m11 congestion-10.rpt) is a CAPPED-report floor: that arm's own run_grt.log:9892 reads
+  200,538 at iteration 9 -- the real size is ~200,000.
+- Therefore: t3 and t4 are labelled 'NO PATH KNOWN until live_t3_base / live_t4_base8 report'.  The 12-19 registrations for the
+  u_xr-north (t3) and g_bank[1]-west (t4) levers and for the two baselines stand only as hypotheses, and every score from now on uses
+  the GRT iteration lines of the run log (GRT-9130 / the 'OT congestion iteration' lines -- uncapped), NOT capped congestion-N.rpt
+  sums.  cong_class.py figures stay valid only as the SPATIAL class of a capped report, never as its size.
+- The two plan events stay prepared (both READY individually; carried unchanged in S81-SVC-PLAN's A3v / B3v); which one is built
+  first, if any, is decided by the baselines' uncapped GRT.
+
+- 2026-12-19 08:34 PST (CLOSURE-DSDV-A review via COORD): the t3/t4 numbers above were measured on the SEALED placement (t3) and on CAPPED congestion reports (t4: real size ~200,538 at iteration 9, arm_xout_m11 run_grt.log:9892, not 46,401).  They are HYPOTHESES only; t3/t4 = "no path known until live_t3_base / live_t4_base8 report".  Scoring of the baselines: uncapped totals from the run log's GRT iteration lines (GRT-9130 / "OT congestion iteration"), per iteration; congestion-N.rpt (capped at 10,000 records per direction) used only for the spatial class / box SHARE via cong_class.py.  The 06:40 PST persists/gone thresholds are restated as box SHARES of the uncapped total when the baselines land.
