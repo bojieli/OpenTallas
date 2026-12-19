@@ -2555,3 +2555,11 @@ Prediction: M11 total <= 999 is NOT claimed. The claim is that the H overflow at
   - A second intel2 attempt fell back to the ordinary fork because the intel2 formG source is not sealed read-only (writable .rt_launch_ok). It was stopped by exact PID 1638173. Its partial dir gate_..._lf on intel2 goes through ot-delete once it is 15 min quiet.
 - **t8, t7 and t5 uxr north on epyc9:** already in bind, so left running per COORD.
 - **S81-SVC-PLAN** now has every verdict and ROW-READY path so far (3 G0 NOT-READY, withdrawn) and will get the rest as they land.
+
+### 12-19 ~17:25Z event gate verdicts
+- **t8_uxr_east_34p56: READY.** Elab rc 0; strict bind rc 0, 0 errors, 0 advisories. ROW-READY: epyc9 .../plan_events_1219/gate_t8_uxr_east_34p56/ROW-READY.json
+- **t7_bank2_pitch_51p84: READY.** Elab rc 0; bind rc 0, 0 errors (types c1x t5/t7/t9, leaf t51/t52/t62). ROW-READY: epyc9 .../gate_t7_bank2_pitch_51p84/ROW-READY.json
+  - t7 withdrawal rule still stands: the event is withdrawn if t7x_m11's hot box is not over g_bank[2].
+- Both sent to S81-SVC-PLAN as per-event evidence. They are carried in its composites A3v/B3v; not adopted alone.
+- Still running: t5_uxr_north_77p76 (epyc9) and t9_ringrouter_east_bank0_pitch_lf (epyc8, light fork).
+- intel2 partial fork dir removed via ot-delete (df 499.9 -> 578.8 GB).
