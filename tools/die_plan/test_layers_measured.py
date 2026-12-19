@@ -25,7 +25,9 @@ END NETS
 
 def test_measured_from_signal_nets_only():
     assert run(DEF % (80, "M10")) == (10, 80, 0)
-    assert L.classify(10, 80, 0) and not L.classify(10, 124, 0) and L.classify(12, 124, 124) and not L.classify(9, 80, 80)
+    assert L.classify(10, 80, 0) and L.classify(12, 124, 124) and not L.classify(9, 80, 80)
+    # 12-19: stack13 wire on M10 / M11 at 124 nm is listed too (counts only with an exception row); M9 and below never
+    assert L.classify(10, 124, 0) and L.classify(11, 124, 124) and L.classify(11, 124, 0) and not L.classify(9, 124, 124) and not L.classify(8, 0, 0)
 
 
 def test_a_def_without_routed_nets_is_not_measured():

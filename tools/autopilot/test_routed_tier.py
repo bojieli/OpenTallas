@@ -446,7 +446,9 @@ def test_the_tiers_tsv_route_carries_the_record_drc_column(tmp_path):
     """#178 review F5: `stage1_tally.py --tiers` reads this TSV; without the column the mark vanished on that route"""
     assert "record_drc" in T.COLS
     head, line = T.to_tsv([dict(record_drc="record DRC NOT MEASURED: PermissionError")]).splitlines()
-    assert head.split("\t").index("record_drc") == len(head.split("\t")) - 1 and line.split("\t")[-1] == "record DRC NOT MEASURED: PermissionError"
+    cols = head.split("\t")
+    assert cols.index("record_drc") == len(cols) - 2 and cols[-1] == "wire_top"                      # wire_top (COORD 12-19) follows it
+    assert line.split("\t")[cols.index("record_drc")] == "record DRC NOT MEASURED: PermissionError"
 
 
 def native_recheck(tmp_path):

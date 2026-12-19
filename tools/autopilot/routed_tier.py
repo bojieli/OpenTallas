@@ -186,6 +186,19 @@ def record_drc_mark(rec):
     return "record DRC rule FAIL: %s of %s markers (router %s)" % (rule, t.get("report_markers", "?"), t.get("router_drc", "?"))
 
 
+def wire_top(rec):
+    """-> the highest metal layer number that carries SIGNAL / CLOCK wire in the record's own route evidence (0 = not recorded).  Read from checks.route_layer.wire_layers
+    (signoff.route_layer_check: {"M2": nets, ..., "M11": nets}), else the record's short_scan.wire_layers census; a layer counts only with a non-zero count.  COORD 12-19:
+    the old-stack mark is derived from this every publish, not from a hand-kept file (OLD-STACK.tsv listed only what layers_measured could measure: 5369 of 6637 UNMEASURED)."""
+    rec = rec or {}
+    for wl in (((rec.get("checks") or {}).get("route_layer") or {}).get("wire_layers"), (rec.get("short_scan") or {}).get("wire_layers")):
+        if isinstance(wl, dict) and wl:
+            tops = [int(k[1:]) for k, n in wl.items() if isinstance(k, str) and re.fullmatch(r"M\d+", k) and n]
+            if tops:
+                return max(tops)
+    return 0
+
+
 def kit_hooks_gate(rec):
     """SILENT-SKIP 12-08: -> (ok, note).  A record without a checks.kit_hooks section (older) is unchanged.  A kit that needs the PRL
     spacing hook but whose database carries the stock table (or whose table was not measured) is not ROUTED+DRC; tier ROUTED is unaffected."""
@@ -350,6 +363,7 @@ def classify_record(rec, row, *, clean=False, recheck=None, scans=None, pwr=None
         truth_ok, truth_note = False, hook_note
     out["routed_drc"] = ev["drc_router"] == 0 and truth_ok
     out["record_drc"] = record_drc_mark(rec)
+    out["wire_top"] = wire_top(rec)
     out["routed_timing"] = out["timing_label"] == "EXTRACTED" and timing_passes(ev)
     source = "RECHECKED DRC 0 verified" if out.get("verified_recheck") else "router DRC %s recorded" % ev["drc_router"]
     return done("routed export, hash-bound, %s, short scan 0, powered" % source
@@ -1198,7 +1212,7 @@ def rate_lines(items, stamp):
 
 COLS = ("tier", "signed_off", "routed", "routed_drc", "routed_timing", "die", "element", "record", "odb_sha256", "plan", "reason",
         "drc_router", "drc_fresh_check", "short_scan", "short_basis", "power", "power_label", "tt_ps", "ff_ps", "timing_label", "merged_drc", "label", "source", "stage2_record", "tier_basis", "signed_conflict",
-        "routed_evidence", "routed_drc_evidence", "routed_timing_evidence", "src", "repair_unproven", "archive_pending", "generated", "scan_die_um", "deck_mark", "deck_signed", "deck_hold", "record_drc")
+        "routed_evidence", "routed_drc_evidence", "routed_timing_evidence", "src", "repair_unproven", "archive_pending", "generated", "scan_die_um", "deck_mark", "deck_signed", "deck_hold", "record_drc", "wire_top")
 
 
 def to_tsv(items):
