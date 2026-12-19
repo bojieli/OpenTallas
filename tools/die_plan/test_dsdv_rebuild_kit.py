@@ -593,3 +593,45 @@ def test_a_stale_lib_config_does_not_name_is_listed_and_held_to_the_lib_rule(tmp
     assert ok and mv["unlisted"] == ["ot_m_ff.lib"] and mv["unresolved_unlisted"] == ["ot_x_ff.lib"]
     assert {r["name"]: r for r in mv["files"]}["ot_m_ff.lib"]["listed"] is False and (out / "macros/ot_m_ff.lib").read_text() == "library(regen_ff) {}\n"
     assert (out / "macros/ot_x_ff.lib").read_bytes() == b"library(x) {}\n" and [x["name"] for x in mv["lib_changes"]] == ["ot_m_ff.lib"]
+
+
+def _plan_in_tree(root):
+    """move the fixture plan inside root/physical/die_plan/<die>/ the way a die tree holds it"""
+    p = root / "physical" / "die_plan" / "s81" / "plan.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text("{}")
+    return p
+
+
+def test_default_view_root_is_the_plans_own_tree_not_the_tool_checkout(tmp_path, monkeypatch, capsys):
+    """S81-OVFSTOP-10 12-19: rt carries only physical/common_flow, so plan-relative views resolved against the tool checkout were missing and
+    every rebuild needed --view-root by hand.  With no --view-root and no $OT_REPO_ROOT the plan's own tree is the view source."""
+    src, _plan, out, root = view_setup(tmp_path, monkeypatch)
+    plan = _plan_in_tree(root)
+    monkeypatch.delenv("OT_REPO_ROOT", raising=False)
+    ok, man = D.rebuild(src, out, plan, "dp_x", accept_lib_change="FF-LIB-REGEN 11-24 exact FF")
+    capsys.readouterr()
+    assert ok, man["check"]
+    assert (out / "macros/ot_m.lef").read_text() == NEW_LEF                      # the plan view, found in the plan's tree
+    assert man["macro_views"]["view_root"] == str(root.resolve())
+    assert man["macro_views"]["view_root_from"] == "plan tree"
+
+
+def test_explicit_view_root_and_repo_root_still_win_over_the_plan_tree(tmp_path, monkeypatch, capsys):
+    src, _plan, out, root = view_setup(tmp_path, monkeypatch)
+    plan = _plan_in_tree(tmp_path / "other_tree")                              # a plan whose tree does NOT hold the views
+    monkeypatch.delenv("OT_REPO_ROOT", raising=False)
+    ok, man = D.rebuild(src, out, plan, "dp_x", view_root=root, accept_lib_change="FF-LIB-REGEN 11-24 exact FF")
+    capsys.readouterr()
+    assert ok and man["macro_views"]["view_root_from"] == "--view-root"
+    assert D.plan_tree_root(plan) == (tmp_path / "other_tree").resolve()
+    monkeypatch.setenv("OT_REPO_ROOT", str(root))
+    assert D.plan_tree_root(plan) is None                                       # $OT_REPO_ROOT defers to gen_phys.view_root
+
+
+def test_plan_outside_a_die_tree_keeps_the_old_default(tmp_path, monkeypatch):
+    monkeypatch.delenv("OT_REPO_ROOT", raising=False)
+    p = tmp_path / "loose" / "plan.json"
+    p.parent.mkdir(parents=True)
+    p.write_text("{}")
+    assert D.plan_tree_root(p) is None
