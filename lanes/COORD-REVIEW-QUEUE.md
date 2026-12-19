@@ -85755,3 +85755,53 @@ Mutations were applied in a scratch copy of `dsdv_rebuild_kit.py` and the suite 
 - 2026-12-18 16:45 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 7 flagged of 119 containers {'NO-PROGRESS': 5, 'GRT-LABEL': 2, 'YOUNG': 61, 'NO-DATA': 23, 'KEEP': 12, 'PROGRESS': 16}; full table lanes/NOPROG-TABLE.md; flagged: epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp [NO-PROGRESS: no new non-iteration log line for 20.2 h] REPORT-ONLY: lane-own kit (S; epyc10 svc_lo_dsdv_svc_rs__t3 4_1_cts [NO-PROGRESS: no new non-iteration log line for 20.0 h] REPORT-ONLY: lane-own kit (S; epyc7 kv3_pv_v6 5_2_route [NO-PROGRESS: drt_violations best 3115 vs 1499 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (K; epyc7 svc_lo_dsdv_svc_rs__t3 3_5_place_dp [NO-PROGRESS: no new non-iteration log line for 20.2 h] REPORT-ONLY: lane-own kit (S; intel3 sle_st_a_v2 5_2_route [NO-PROGRESS: drt_violations best 2830 vs 2220 before window: < 2 % in 7.5] REPORTED (cancel next pass); epyc14 dsdv_slice_c1x_C__t3 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 34258 at round 10 > 1000] ; epyc8 dsdv_slice_lepe_nh_mus_C__t1 5_1_grt [GRT-LABEL: DESIGN-FAIL: GRT-0273 (clock NDR dropped under congestion)] 
 - OPS-LANE 16:46 PST trend: epyc10 scratch2 173509 MB (floor 50 GB), epyc14 scratch2 2378833 MB (floor 150 GB).
 - 2026-12-18 16:47 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] kvt2-flat-1212[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_kv_leaf__t2  export MAX_ROUTING_LAYER = M8 ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st41-kvdie[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_leaf__t41   ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st47-court[3_5_place_dp.log  PSL_GRT_FINAL  ] LIVE
+# PR-REVIEW-338-1218
+PR #338 (F1+F2 follow-up to the #335 review). Head 61f25095788acf3e42c69c72a33be29c16d0daa6, base main. Read-only; path-limited archive in /tmp/r338 (deleted afterwards).
+## Verdict: APPROVE at 61f25095788a (no blocking findings; two non-blocking test gaps)
+Suite: 41 passed, 1 failed. The failure is `test_real_t6_type_stays_refused_on_norm_finish_until_the_lib_flag`, which needs `physical/die_plan` (environmental, same as in #335).
+## Reproductions re-run (old #335 problems)
+| Case | Result at 61f2509 |
+|---|---|
+| symlink inside the tree pointing outside it | "outside the view root" (was "working tree") |
+| `cache/../tree/views/y.lef` | "view-root working tree" (was git HEAD) |
+| `tree/../cache/a` | "git HEAD ... cache" (correct) |
+| view root given through a symlink, file via the real path, and the reverse | "view-root working tree" both ways |
+| in-tree symlink to an in-tree file | "view-root working tree" |
+## Resolve logic unchanged
+The diff only touches `view_source` (realpath for path, base and cache), adds `git_head()` and adds the `git_head` row key plus the printed commit. `v["path"]`, `stream_sha`, change detection and `apply_views` are untouched.
+## Mutations (scratch copy; suite run each time, environmental test deselected)
+| Mutation | Result |
+|---|---|
+| lexical compare for `p` | RED |
+| lexical compare for `b` (view root) | **survives** |
+| lexical compare for the cache dir | **survives** |
+| `git_head` dropped (None) | RED |
+| `git_head` run in the wrong directory | RED |
+| commit not printed in the VIEW-SOURCE line | RED |
+| git-HEAD branch dead | RED |
+- **F1 (low): no test where the view root or `OT_VIEW_CACHE` is itself a symlink.** The `b` and cache realpath calls could revert to lexical comparison with the suite staying green. Both realpath calls matter: with a symlinked view root and a resolved real file path, a lexical `b` mislabels a working-tree file "outside". I checked the cases by hand (table above) and the code is right. One `treelink -> tree` test would pin it.
+- **F2 (info): behaviour change to know about.** Legitimate working-tree views reached through a symlink out of the tree (shared results or fleet-mount links) are now labelled "outside the view root" and print a VIEW-SOURCE line. This only adds a print. Nothing is refused on that label in #338 or #339, since #339 refuses only the git-HEAD label.
+- Nit: the end-to-end test builds its own repo with `git init` inside `tmp_path`; it needs `git` on the test host (already true for `_git_view` users).
+Cleanup: /tmp/r338 removed; local ref refs/r338 deleted.
+# PR-REVIEW-339-1218
+PR #339 (F3, stacked on #338; base branch claude/rebuild-view-source-head-1219). Head 39fbc5839fc6b3bd0af7ac778b3c35803105a1ef. Read-only; path-limited archive in /tmp/r339 (deleted afterwards). Reviewed as the delta from #338 head 61f2509.
+## Verdict: APPROVE at 39fbc5839fc6 (merge only after #338; no blocking findings; three non-blocking test gaps)
+Suite: 44 passed, 1 failed (the same environmental `test_real_t6_...` failure).
+## Mutations (scratch copy of the #339 head)
+| Mutation | Result |
+|---|---|
+| refusal disabled | RED |
+| refusal never fires (flag treated as always given) | RED |
+| refuse under explicit root as well | RED (2) |
+| empty reason accepted early check removed | RED |
+| reason not recorded | RED |
+| commit sha not in the message | RED |
+| `rebuild` drops the flag before `resolve_views` | RED (2) |
+| whitespace reason accepted at the gate (inner `.strip()` removed) | survives; equivalent mutant, the early check already refuses |
+| empty string `""` treated as "not given" in the early check | **survives** |
+| CLI flag not passed from `main` to `rebuild` | **survives** |
+- **F1 (low):** the `""` survivor is a real hole. With that mutation, `--allow-git-head-views ""` is silently accepted whenever no fallback occurs. The test uses `"  "`, which is truthy. Add a case with `""`.
+- **F2 (low):** the CLI wiring `argparse -> main -> rebuild` has no test. A dropped argument leaves the flag unusable and the suite green. One `main([...])` test with the flag would close it.
+- **F3 (info):** with `--keep-source-views` the function returns before the flag is recorded, so `--allow-git-head-views` there is accepted silently and recorded nowhere. The 12-18 rule, which refuses an accept flag that is not applied, is not extended to it. Harmless because nothing is resolved in that mode; a refusal like the one for `--accept-lib-change` would be consistent.
+- **F4 (info):** the VIEW-SOURCE line is skipped for a refused row because of the `continue`. The refusal message carries the same information, so this is fine.
+Cleanup: /tmp/r339 removed; local ref refs/r339 deleted.
