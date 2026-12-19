@@ -1,0 +1,66 @@
+{
+ "schema": "plan_ops.v1",
+ "note": "PLAN EVENT (CLOSURE-SVC-HI 12-19): svc_hi rs__t3 landing band attn_i1 gets the S-strip rect [17.28,17.28,339.12,49.68] (10,428 um2) in front of its S pin window x 5.5-305.6, keeping the old 95.1x74.8 rect as second rect; total 17,549 um2 for 8,040 ring flops (sibling pvso_entry__t1 attn_i3: 18,263 um2, band_use 0.47). Base 33aebeb712b4. Derived fields (area_reserve_um2, band_use, max_pin_to_band_hop_um) NOT edited: tool re-derives.",
+ "ops": [
+  {
+   "op": "replace",
+   "path": "/partition_types/svc_hi_dsdv_svc_rs__t3/clock/landing_contract/bands/attn_i1",
+   "old": {
+    "area_reserve_um2": 7394.976,
+    "clock_roles": {
+     "forwarded_write_flops": 6656,
+     "local_read_flops": 1664
+    },
+    "instance": "u_cland_attn_i1",
+    "live_data_storage_flops": 8040,
+    "max_pin_to_band_hop_um": 382.266,
+    "padded_data_storage_flops": 8320,
+    "placement": "PROPOSED reseated split reserve; loaded clock tap sites pending",
+    "rect_um": [
+     269.892,
+     171.396,
+     365.04,
+     246.24
+    ],
+    "ring_place": "ff",
+    "ring_width": 1664,
+    "width": 1607
+   },
+   "value": {
+    "area_reserve_um2": 7394.976,
+    "clock_roles": {
+     "forwarded_write_flops": 6656,
+     "local_read_flops": 1664
+    },
+    "instance": "u_cland_attn_i1",
+    "live_data_storage_flops": 8040,
+    "max_pin_to_band_hop_um": 382.266,
+    "padded_data_storage_flops": 8320,
+    "placement": "PROPOSED two-rect band (CLOSURE-SVC-HI 12-19): S strip over the attn_i1 pin window as on sibling pvso_entry__t1 attn_i3 + the former rect; reserve/band_use to be re-derived by the band tool",
+    "rect_um": [
+     17.28,
+     17.28,
+     339.12,
+     49.68
+    ],
+    "ring_place": "ff",
+    "ring_width": 1664,
+    "width": 1607,
+    "rects_um": [
+     [
+      17.28,
+      17.28,
+      339.12,
+      49.68
+     ],
+     [
+      269.892,
+      171.396,
+      365.04,
+      246.24
+     ]
+    ]
+   }
+  }
+ ]
+}
