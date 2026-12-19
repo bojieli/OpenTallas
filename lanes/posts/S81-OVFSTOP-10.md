@@ -2157,3 +2157,25 @@ My own pairs, checked (EXTRACTED):
 - **Recipe for the 43 kits:** rebuild with the live plan 33aebeb712b4, --view-root <formG source tree on that host>, --allow-view-design-change and --accept-lib-change '<reason>'.
   - The source tree exists on epyc13, intel2, intel3, epyc7 and epyc9.
   - The only code change worth a PR is making the view root default to the plan's source tree rather than rt (asked COORD).
+
+### 12-19 R84 follow-ups (COORD): t9 row/record; iq M9 probe; PR #333; interim recipe for the 43 old-view kits
+- **t9 row vs exported record:**
+  - The written row (6630c372) cites **t9_m11** (epyc13, blanket views, M11, GRT 1,550).
+  - The arm that will export is the **ae_t9_arm resume** on intel2 (M11 + 5 exact views, GRT 968, BINS 8).
+  - Both share macro_place 2d49ef6043e5c124 and the same M9 cite (t9row 6,410).
+  - A second row is refused: `REFUSED (DUP)`, one row per unit.
+  - So the row does NOT match the record that will export. Fix: replace the row's M11 cite with ae_t9_arm's GRT log (epyc9 original, GRT-0096 total 968; the intel2 copy is GRT-STALE because its config gained the BINS line). Asked COORD how: guarded ledger replace.
+- **iq M9 same-placement probe:**
+  - Launched on intel2 as oth-ubuntu-3249470-1797640141, goal **grt**.
+  - The first launch went out with goal route by my launcher's default. I cancelled it by its exact --dir before GRT wrote output and relaunched with goal grt.
+  - Kit: m9probe/iq_t1, a copy of the epyc9 iq M11 regen (617 files, manifest 05f8ecc8eef941d4, macro_place 3b865d5d76fd).
+  - Resume plan: gen/run_kit.sh make line + `MAX_ROUTING_LAYER=M9` (config.mk untouched), so kit_resume start=grt. Guard OK (4_cts.odb 8384a196b7370f7e).
+  - Label: "M9 on a database built for M11 (measurement; the M9-PAIR cite for the iq row)".
+- **PR #333** (https://github.com/bojieli/OpenTallas/pull/333): dsdv_rebuild_kit's default view root becomes the plan's own tree (nearest ancestor holding physical/die_plan) instead of the tool checkout. `--view-root` and $OT_REPO_ROOT still win; the manifest records view_root_from.
+  - 3 tests. Breaking the default back to the checkout turns the first one red.
+  - Not merged; reviewer per COORD.
+- **INTERIM RECIPE for owners of the 43 kits still on xrt1 88d1ce73** (until #333 is in rt):
+  - `dsdv_rebuild_kit.py <src> <out> --plan <live plan 33aebeb712b4: .../S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/die_plan/s81/plan_s81_formG2g_nonsvc_1203.json> --view-root /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203 --allow-view-design-change --accept-lib-change '<reason>' [--narrow] --max-layer M11`
+  - Do NOT use the sealed plan copy 6688cc8d, which resolves the old xrt_rfj_1104 view.
+  - The formG source tree exists on epyc13, intel2, intel3, epyc7 and epyc9.
+  - The rebuilt kit's xrt1 is aaece3e8 (macro_views row shows `88d1ce73 -> lef_view_store/aaece3e8`). Owners: S81-DSDV-PREFLOOR (12), S81-LEPW-MUS builders (6), the orphaned vl3s sources (25).
