@@ -8368,3 +8368,4 @@
 - 2026-12-19 13:05 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 37 GB of 1007, scratch2 free 2974 GB, load 356.84 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-19 13:06 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 32 GB of 1007, scratch2 free 322 GB, load 498.93 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-19 13:06 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 48 GB of 1007, scratch2 free 157 GB, load 270.90 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-19 13:06 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 28 GB of 1007, scratch2 free 256 GB, load 414.63 (hw threads 112), job threads ?/?. Redirect the next launches.
