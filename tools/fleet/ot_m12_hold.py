@@ -62,8 +62,10 @@ def exceptions(path=None, now=None):
     tried; read by unit alone, 19 of them (kv3_hgi*, hd_lep0N, six QC tiles) would have admitted any new M10/M11 build of
     that name.  They keep granting nothing, as before this fix."""
     rows = exception_rows(path, now)
-    g = Grants(r["unit"] for r in rows if not r["provisional"])
-    g.bound = [r for r in rows if r["provisional"]]
+    # a row with a bind (written by m11_exception.py since P9: provisional AND full) grants only the kit it names; only the older rows with no bind grant by
+    # unit name (grandfathered).  A same-placement confirm from another kit therefore re-admits nothing by name (follow-up review 12-19).
+    g = Grants(r["unit"] for r in rows if r["bind"] is None)
+    g.bound = [r for r in rows if r["bind"] is not None]
     return g
 
 

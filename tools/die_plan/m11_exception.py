@@ -432,7 +432,10 @@ def same_density(a, b):
 
 
 def check_m9(fs9, kit9, sha, where, text):
-    """(d) the M9 kit is the same placement at M9 -> (M9 config.mk text, M9 config.mk mtime)"""
+    """(d) the M9 kit is the same placement at M9 -> (M9 config.mk text, M9 config.mk mtime).
+    cite: the M9 failure cite (PATH:LINE).  The M9 kit's macro placement file must be OLDER than the evidence of the failure -- the cited log when it is a file of
+    the M9 kit, else the M9 config.mk: a macro_place.tcl edited (a comment appended) in a copy of a struck kit and its M9 pair changes the sha256 and would
+    open a fresh row from the same M9 evidence (follow-up review 12-19)."""
     text9 = kit_text(fs9, kit9)
     eff, n, cs = HOLD.effective_ceiling(text9)
     if n != 9:
@@ -450,6 +453,20 @@ def check_m9(fs9, kit9, sha, where, text):
         raise Refused("M9-PAIR", "PLACE_DENSITY differs: arm %s, M9 kit %s (%s): not the same placement"
                       % (d or "unset", d9 or "unset", fs9.where(kit9)))
     return text9, fs9.mtime(os.path.join(kit9, "config.mk"))
+
+
+def check_m9_macro_age(fs9, kit9, cfg9_t, cite):
+    """the M9 kit's macro placement file must be OLDER than the evidence of its failure: the cited log when it is a file of the M9 kit, else the M9
+    config.mk.  A macro_place.tcl edited (a comment appended) in a copy of a struck kit and its M9 pair changes the sha256 and would open a fresh row from
+    the same M9 evidence (follow-up review 12-19)."""
+    text9 = kit_text(fs9, kit9)
+    _sha, _where, mp9 = macro_sha(fs9, kit9, text9)
+    cpath = (cite or "").rpartition(":")[0]
+    ev_t = fs9.mtime(cpath) if cpath.startswith(kit9.rstrip("/") + "/") else cfg9_t
+    mp_t = fs9.mtime(mp9)
+    if mp_t is None or ev_t is None or mp_t > ev_t:
+        raise Refused("M9-PAIR", "the M9 kit's macro placement %s (mtime %s) is newer than the evidence of its failure (mtime %s): the failure was not measured "
+                      "on this placement" % (fs9.where(mp9), mp_t, ev_t))
 
 
 def overflow_of(text):
@@ -760,6 +777,7 @@ def provisional_row(args, fs, fs9, kit9, unit, layer, text):
         raise Refused("M9-PAIR", "kit has no macro placement file at %s" % where)
     _, cfg9_t = check_m9(fs9, kit9, sha, where, text)
     m9 = check_m9_fail(fs9, kit9, cfg9_t, args.m9_fail_cite, Fs(args.m9_fail_host, fs9.run))
+    check_m9_macro_age(fs9, kit9, cfg9_t, args.m9_fail_cite)
     rule = check_owner_ref(hub_fs(fs9.run), args.provisional.strip())
     expires = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(_now() + PROVISIONAL_HOURS * 3600))
     reason = ("%s ref=%s (%s); PROVISIONAL until the M11 kit's own GRT confirms it (add without --provisional) or it is struck, at most %d h; "
@@ -810,8 +828,10 @@ def build_row(args, fs=None, fs9=None):
         rule = check_owner_ref(fs_hub, waiver)
         ot_unit, auth = check_waiver_auth(fs_hub, unit, args.m9_stop_cite, waiver, log_sha)
         m9 += "; owner ref %s; %s; unit bound to the M9 kit by %s" % (rule, auth, bind_unit(fs_hub, ot_unit, kit9, fs9.host or socket.gethostname(), HUB_OT_STATUS))
+        check_m9_macro_age(fs9, kit9, cfg9_t, args.m9_stop_cite)
     else:
         m9 = check_m9_fail(fs9, kit9, cfg9_t, args.m9_fail_cite, Fs(args.m9_fail_host, fs9.run))
+        check_m9_macro_age(fs9, kit9, cfg9_t, args.m9_fail_cite)
     reason = ("stack13 %s arm vs M9 comparison kit; GRT freshness: %s; GRT-0021 Max routing layer %s %s:%d; GRT-0096 %s:%d Total "
               "resource %s demand %s usage %s%% H/V/total %s/%s/%s %s:%d; macro_place sha256 %s; M9 kit %s (%s); coord-ref %s"
               % (layer, fresh, layer, fs.where(log), l21, fs.where(log), l96, tot[0], tot[1], tot[2], tot[3], tot[4], tot[5],
