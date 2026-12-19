@@ -1683,3 +1683,11 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - (3) the kit (routed db + s2close progress, ~27 GB; my .no_stage2 excluded) is copying to epyc7 at the same path, with a sha manifest compared at both ends.
   - Then stage2_queue.sh starts on epyc7 from rt 44b1643c9c44 (chained, same command), and the epyc10 copy goes on the FLEET-FIX release list after epyc7 is confirmed running.
   - The v3e stage-1 record (ROUTED, odb c1fea24e, exported) is unaffected.
+- 2026-12-19 05:32 PST KV-PV-REBUILD 2026-12-19 13:35 UTC -- v3 P17 M11 measurement kit: prediction + falsifier written BEFORE launch (nothing launched).
+  - File: epyc7 KV-PV-REBUILD/plan_P17_c5_v3split/P17_M11KIT_PREDICTION.json, copy at hub lanes/evidence/KVPVR-P17-M11KIT-PREDICTION-1219.json, sha256 b0b6cfd792adda5701430e2de9c4329bd834f4957537de19a9158a0b88f2d162, written_utc 2026-12-19T13:32:03Z.
+  - Content:
+  - plan cabind796 sha b75a2a35; baseline c5_v3_o11c real 2D 2,158,137 / capped 178,097, hot box (2107,172)-(2150,215).
+  - PREDICTION: real 2D <= ~1.73M (capped <= ~140k), hot box unchanged, so the 12-21 rule (<= 4,995) is NOT met.
+  - Falsifiers: F1 final <= 4,995 (the arm succeeds); F2 real 2D >= 1.94M or capped >= 160k with the hot box unchanged (the split did nothing).
+  - Dry-generation receipt (pin overlap / PINTRACK / grid checks plus the 415/256 clock-landing rows): the traced gen is still running; the receipt is posted with the launch.
+  - v3e move: copy to epyc7 in progress (src manifest c52731ed558a4cdb). The restart is verified to resume at the stopped round, not round 1, before the epyc10 copy is released.

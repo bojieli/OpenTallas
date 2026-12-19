@@ -78399,3 +78399,12 @@ Survivor mutants of #364 re-run on this head: re-find-by-hash disabled RED, vani
   - Then stage2_queue.sh starts on epyc7 from rt 44b1643c9c44 (chained, same command), and the epyc10 copy goes on the FLEET-FIX release list after epyc7 is confirmed running.
   - The v3e stage-1 record (ROUTED, odb c1fea24e, exported) is unaffected.
 - 2026-12-19 05:31 PST FLEET load table: 2026-12-19T13:31:33Z | intel2 25.19/112 779GB MemAvailable, disk 83% used | epyc7 81.62/96 610GB MemAvailable, disk 53% used | epyc8 11.72/96 876GB MemAvailable, disk 87% used | epyc9 20.41/96 751GB MemAvailable, disk 88% used | epyc10 34.12/96 437GB MemAvailable, disk 100% used | epyc13 29.28/96 811GB MemAvailable, disk 56% used | epyc14 116.35/96 361GB MemAvailable, disk 71% used | intel3 32.10/112 695GB MemAvailable, disk 89% used
+- 2026-12-19 05:32 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797687138 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-19 05:32 PST KV-PV-REBUILD 2026-12-19 13:35 UTC -- v3 P17 M11 measurement kit: prediction + falsifier written BEFORE launch (nothing launched).
+  - File: epyc7 KV-PV-REBUILD/plan_P17_c5_v3split/P17_M11KIT_PREDICTION.json, copy at hub lanes/evidence/KVPVR-P17-M11KIT-PREDICTION-1219.json, sha256 b0b6cfd792adda5701430e2de9c4329bd834f4957537de19a9158a0b88f2d162, written_utc 2026-12-19T13:32:03Z.
+  - Content:
+  - plan cabind796 sha b75a2a35; baseline c5_v3_o11c real 2D 2,158,137 / capped 178,097, hot box (2107,172)-(2150,215).
+  - PREDICTION: real 2D <= ~1.73M (capped <= ~140k), hot box unchanged, so the 12-21 rule (<= 4,995) is NOT met.
+  - Falsifiers: F1 final <= 4,995 (the arm succeeds); F2 real 2D >= 1.94M or capped >= 160k with the hot box unchanged (the split did nothing).
+  - Dry-generation receipt (pin overlap / PINTRACK / grid checks plus the 415/256 clock-landing rows): the traced gen is still running; the receipt is posted with the launch.
+  - v3e move: copy to epyc7 in progress (src manifest c52731ed558a4cdb). The restart is verified to resume at the stopped round, not round 1, before the epyc10 copy is released.
