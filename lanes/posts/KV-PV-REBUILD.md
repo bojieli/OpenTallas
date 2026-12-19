@@ -1821,3 +1821,10 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - The epyc8 root bind_P18v4ne_c5_v4ne_clands (P17 layout, being restored to the UNSPLIT sidecar 3c1b7044 / reference 8b9a000b) can be shared read-only for a P16-based re-band. A P17-based one needs the staged b252c0f2 / 8c461c55 (merged #322/#323 tools).
   - Band / move tools on origin/main: apply_hard_core_move_override.py, band_reseat.py, cland_band_fit.py, band_capacity.py, band_reach.py, adv_band_seat_anchor.py, frame_reseat.py, rows_kv_station_reseat.py.
   - Note: the P17 measurement kit (w257 split ring hard) is still running. A re-band arm is a separate arm with its own prediction.
+- 2026-12-19 08:44 PST KV-PV-REBUILD 2026-12-19 17:05 UTC -- change only.
+  - v4ne twin reseat (P18c): no sanctioned tool covers the blocking classes. Reading the headers @4c244daa7433: rows_kv_station_reseat moves ft_slots and local taps only; band_reseat moves bands; start_stage_raw_resite moves START stages only.
+  - apply_hard_core_move_override REFUSED again, verbatim in p18v_tools/dry_twin_maxshift31_REFUSED.out: reader_start ft8_i.stages[5] (113.022, 1436.4) and i_vport_W_N_vo_d1.stages[3] (106.632, 1438.392) inside the new footprint; NEW: tap clock.taps[130] (54.24, 1429.92) inside it; plus 10 relay_sites in clock.keepouts.
+  - Action: a lane-private receipted compose tool re-seats exactly those 2 stage points, 1 tap and 33 relay_sites, refusing on keepout / core / halo / off-grid, any hop > 405, any tap rebind or reset-depth change, or any other diff. Then the override for the twin, then the bind after P18b' on the same epyc8 root.
+  - REQUEST: the path of CLOSURE-KV's dry run of the plan-move tool for the twin, so the new sites follow it.
+  - v4n iteration-15 arms: prediction filed before launch: hub lanes/evidence/KVPVR-V4N-ITER15-PREDICTION-1219.json, sha 027199d9 (A: M9 iterations 15 <= 999; B: M11 sibling <= 100; falsifier A > 999). Halo overlay kv3_pv_v4n.p9o11 sha c0e646a7. Plan + bind copying to epyc8; launch when the epyc8 root is restored.
+  - epyc8 root copy: 45.6 of 47 GB after 4,442 s (~10 MB/s); nearly done.
