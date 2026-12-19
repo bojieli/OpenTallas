@@ -267,3 +267,34 @@ def test_cli_pair_option(tmp_path, monkeypatch):
     with pytest.raises(SystemExit):
         CSR.main([str(pl), str(pf), str(out), "--rt", str(tmp_path), "--pair", "t4=rs__t4"])
     assert not out.exists()
+
+
+def _named(src, dst):
+    raw = svc_plan()
+    raw["ports"][0]["src"]["bus"], raw["ports"][0]["dst"]["bus"] = src, dst
+    return raw
+
+
+PAIRS = {"pairs": {"t4": ["rs__t4", "rs__t4_att"]}}
+
+
+def test_stem_p_n_only_at_the_end():
+    """_p_<n> inside a stem (bus o_s_p_2_x_p) is not the bus name: the o_<stem>_p form stands"""
+    new, rep = CSR.reorder(_named("o_s_p_2_x_p", "i_s_p_2_x_p"), dict(PAIRS, cut_window_pref={"t4": [["0>1:s_p_2_x", 150.0]]}))
+    assert rep["moved"] == 1 and new["ports"][0]["window_um"] == [144.976, 154.976]
+    with pytest.raises(CSR.Refuse, match="no cut-route port"):
+        CSR.reorder(_named("o_s_p_2_x", "i_s_p_2_x"), dict(PAIRS, cut_window_pref={"t4": [["0>1:s_p_2_x", 150.0]]}))
+
+
+def test_stem_ending_p_keeps_the_suffix_form():
+    """a stem that ends _p with no number (bus o_s_p_p) is an ordinary stem"""
+    new, rep = CSR.reorder(_named("o_s_p_p", "i_s_p_p"), dict(PAIRS, cut_window_pref={"t4": [["0>1:s_p", 150.0]]}))
+    assert rep["moved"] == 1 and new["ports"][0]["window_um"] == [144.976, 154.976]
+    with pytest.raises(CSR.Refuse, match="no cut-route port"):
+        CSR.reorder(svc_plan(), dict(PAIRS, cut_window_pref={"t4": [["0>1:s_p", 150.0]]}))      # the bus is o_s_p: stem s, not s_p
+
+
+def test_named_pair_has_pieces_0_and_1_only():
+    for key in ("0>2:s", "2>1:s", "3>4:s"):
+        with pytest.raises(CSR.Refuse, match="pieces 0 and 1 only"):
+            CSR.reorder(svc_plan(), dict(PAIRS, cut_window_pref={"t4": [[key, 150.0]]}))

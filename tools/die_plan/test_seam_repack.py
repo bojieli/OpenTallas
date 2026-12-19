@@ -144,10 +144,13 @@ class Pair(unittest.TestCase):
 
     def test_bad_pair_refused(self):
         raw = self.mk2()
-        with self.assertRaises(ValueError):
+        # each refusal by its own message: they share the exception type with the no-seam refusal
+        with self.assertRaisesRegex(ValueError, "two different type names"):
             R.repack(raw, None, runs=[(50.0, 300.0)], pair=("rs__t4", "rs__t4"))
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "pair types not in the plan"):
             R.repack(raw, None, runs=[(50.0, 300.0)], pair=("rs__t4", "nope"))
+        with self.assertRaisesRegex(ValueError, "two different type names"):
+            R.repack(raw, None, runs=[(50.0, 300.0)], pair=("rs__t4",))
 
     def test_cli_needs_exactly_one_of_S_and_pair(self):
         import tempfile, json as J
