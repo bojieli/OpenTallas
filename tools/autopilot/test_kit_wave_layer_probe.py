@@ -1,6 +1,7 @@
-"""P9 12-18 (R84): generation (kit_wave's `rm -rf W/gen ...`) wiped the lane's LAYER_PROBE and lane keepers re-created it.  The wipe command
-now keeps every W/gen/<unit>/LAYER_PROBE, and the wave puts it back after gen (or from a marker at the wave dir W/LAYER_PROBE).
-The shell commands run for real, as the wave runs them.
+"""P9 12-18 (R84, review 12-19): generation (kit_wave's `rm -rf W/gen ...`) wiped the lane's LAYER_PROBE and lane keepers re-created it.  The wipe command
+now keeps every W/gen/<unit>/LAYER_PROBE and the wave puts it back after gen -- PER UNIT ONLY.  There is no wave-level marker (one file at W/LAYER_PROBE
+would have admitted every current and future unit, at M10-M13, with no exception row), the kept copy never outlives one generation (a marker the lane
+removed is not resurrected), and a restored marker says so.  The shell commands run for real, as the wave runs them.
     python3 -m pytest -q tools/autopilot/test_kit_wave_layer_probe.py"""
 import subprocess
 import sys
@@ -43,28 +44,51 @@ def test_generation_keeps_a_unit_probe_and_marks_only_that_unit(tmp_path):
     assert not (W / "gen" / "u1" / "LAYER_PROBE").exists()          # the wipe really happened (the denominator)
     sh(KW.probe_restore_cmd(W))
     assert (W / "gen" / "u1" / "LAYER_PROBE").read_text().startswith("measurement")
+    assert "restored by kit_wave" in (W / "gen" / "u1" / "LAYER_PROBE").read_text()      # provenance: told apart from a lane-written marker
     assert not (W / "gen" / "u2" / "LAYER_PROBE").exists()          # a unit that had no probe gets none
-    assert H.probe_marked(str(W / "gen" / "u1")) and not H.probe_marked(str(W / "gen" / "u2"))   # and the hold sees it
+    assert H.probe_marked(str(W / "gen" / "u1")) and not H.probe_marked(str(W / "gen" / "u2"))
 
 
-def test_a_wave_dir_marker_survives_and_marks_every_unit(tmp_path):
+def test_a_wave_dir_marker_marks_nothing(tmp_path):
     W = wave(tmp_path, probe_in=())
-    (W / "LAYER_PROBE").write_text("measurement for the whole wave\n")      # the hub_C case: the file sat at the wave dir
+    (W / "LAYER_PROBE").write_text("one file for the whole wave\n")        # review: this admitted every unit at M10-M13 with no row
     regen(W)
     sh(KW.probe_restore_cmd(W))
     for u in ("u1", "u2"):
-        assert H.probe_marked(str(W / "gen" / u)), u
+        assert not H.probe_marked(str(W / "gen" / u)), u
 
 
-def test_restore_never_overwrites_and_does_nothing_without_a_marker(tmp_path):
+def test_a_marker_the_lane_removed_is_not_resurrected(tmp_path):
+    W = wave(tmp_path)
+    regen(W)
+    sh(KW.probe_restore_cmd(W))
+    (W / "gen" / "u1" / "LAYER_PROBE").unlink()                          # the lane revokes it by hand
+    regen(W)
+    sh(KW.probe_restore_cmd(W))
+    assert not (W / "gen" / "u1" / "LAYER_PROBE").exists()
+
+
+def test_the_kept_copy_does_not_outlive_one_generation(tmp_path):
+    W = wave(tmp_path)
+    regen(W)
+    assert (W / KW.PROBE_KEEP / "u1").exists()
+    sh(KW.probe_restore_cmd(W))
+    assert not (W / KW.PROBE_KEEP / "u1").exists()
+    (W / KW.PROBE_KEEP / "stale").write_text("left over\n")
+    regen(W)
+    assert not (W / KW.PROBE_KEEP / "stale").exists()                    # keep clears the directory first
+
+
+def test_restore_never_overwrites_a_marker_and_does_nothing_without_one(tmp_path):
     W = wave(tmp_path, probe_in=())
     regen(W)
     sh(KW.probe_restore_cmd(W))
     assert not list((W / "gen").glob("*/LAYER_PROBE"))
-    (W / "gen" / "u1" / "LAYER_PROBE").write_text("new\n")
-    (W / "LAYER_PROBE").write_text("wave\n")
-    sh(KW.probe_restore_cmd(W))
-    assert (W / "gen" / "u1" / "LAYER_PROBE").read_text() == "new\n"
+    W2 = wave(tmp_path / "b")
+    regen(W2)
+    (W2 / "gen" / "u1" / "LAYER_PROBE").write_text("new\n")
+    sh(KW.probe_restore_cmd(W2))
+    assert (W2 / "gen" / "u1" / "LAYER_PROBE").read_text() == "new\n"
 
 
 def test_the_wave_runs_the_keep_before_each_wipe_and_the_restore_before_postgen():

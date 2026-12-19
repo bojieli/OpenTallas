@@ -81,22 +81,39 @@ def _error(why):
     return dict(verdict="ERROR", reason=why)
 
 
-def exception_grant(kit, layer, path=None):
-    """P9 12-18: -> (row dict or None, why).  The row of the exceptions file (tools/fleet/ot_m12_hold.exception_rows: the SAME reader the
-    admission hold uses, so a provisional row written by m11_exception.py add --provisional counts here too) that grants this kit at this
-    layer: its unit is a component of the kit path (the hold's own rule) and its layer is LAYER.  Fail closed: a file or reader that cannot be
-    read grants nothing, and the why names what was looked at."""
+def exception_grant(kit, layer, path=None, now=None):
+    """P9 12-18: -> (row dict or None, why).  The row of the exceptions file (tools/fleet/ot_m12_hold.exception_rows: the SAME reader the admission
+    hold uses) that grants THIS kit at this layer.  Only a row BOUND to a kit (`[bind kit=PATH host= sha=]`, written by m11_exception.py since P9)
+    grants here, and only for exactly that kit dir whose macro placement still has the bound sha256; the 4 older rows (a unit name, no bind) grant the
+    hold only, never postgen (grandfathered as before).  A provisional row is read only while unexpired.  Fail closed: an unreadable file or reader
+    grants nothing.  The row returned carries the file path and its sha256 for the receipt."""
     try:
+        import hashlib
         import m11_exception
         hold = m11_exception.HOLD
     except Exception as exc:
         return None, f"the exception reader (m11_exception / ot_m12_hold) could not be loaded ({type(exc).__name__}: {exc})"
     path = path or hold.EXCEPTIONS
-    parts = set(os.path.abspath(str(kit)).split("/"))
-    for r in hold.exception_rows(path):
-        if r["unit"] in parts and r["layer"] == layer:
-            return r, ""
-    return None, f"no arm row for {layer} with a unit among the components of {os.path.abspath(str(kit))} in {path}"
+    kitp = os.path.abspath(str(kit)).rstrip("/")
+    why = f"no bound arm row for {layer} naming the kit {kitp} in {path}"
+    for r in hold.exception_rows(path, now):
+        b = r["bind"]
+        if not b or r["layer"] != layer or b["kit"].rstrip("/") != kitp:
+            continue
+        try:
+            text = (Path(kitp) / "config.mk").read_text(errors="replace")
+            sha = m11_exception.macro_sha(m11_exception.Fs(""), kitp, text)[0]
+        except Exception as exc:
+            return None, f"row {r['unit']}: the kit's macro placement could not be read ({type(exc).__name__}: {exc})"
+        if sha != b.get("sha"):
+            why = f"row {r['unit']} is bound to macro_place sha256 {b.get('sha')} but the kit has {sha}"
+            continue
+        try:
+            fsha = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        except OSError as exc:
+            return None, f"exceptions file unreadable ({exc})"
+        return dict(r, file=str(path), file_sha256=fsha), ""
+    return None, why
 
 
 def _load_plan(plan):
@@ -273,7 +290,8 @@ def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None
             ceil = stack13.resolve(layer_budget, renv)
     except stack13.StackCeilingRefused as exc:
         return _write(kit, dict(verdict="FAIL", reason=f"routing ceiling refused (OWNER 12-17: default stack M1-M9): {exc}"))
-    via_row = {"exception_row": dict(unit=granted["unit"], layer=granted["layer"], counted=granted["counted"])} if granted else {}
+    via_row = {"exception_row": dict(unit=granted["unit"], layer=granted["layer"], counted=granted["counted"], bind=granted["bind"],
+                                                       file=granted["file"], file_sha256=granted["file_sha256"])} if granted else {}
     if not ceil["wanted"]:
         _receipt(kit, ceil)
         return dict(verdict="NOTREQ", reason=f"low stack by the documented override ({'; '.join(ceil['asked'])}): {ceil['low_stack_reason']}")

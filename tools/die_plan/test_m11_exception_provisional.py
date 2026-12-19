@@ -1,21 +1,26 @@
-"""P9 12-18 (R84): a PROVISIONAL M10-M11 exception row, written from the M9 fail cite before the M11 kit has run, is read by the admission hold
-(tools/fleet/ot_m12_hold.py) AND by stack13_postgen, confirmed in place by the full evidenced row, or struck.  Replaces three separate gates
-(LAYER_PROBE file / OT_LAYER_PROBE=1 / a plan stack_exception) that every lane rediscovered.
-
-Contract tests on the real fixtures of test_m11_exception.py (the real exceptions file, the real M11 config / GRT log): each guard is proven by
-breaking the guarded condition.
+"""P9 12-18 (R84) + review 12-19: a PROVISIONAL M10-M11 exception row, written from the M9 fail cite before the M11 kit has run, is read by the admission hold
+(tools/fleet/ot_m12_hold.py) AND by stack13_postgen, and is a SAFETY GATE, so it is narrow:
+  - --unit is required and is exactly one of the kit's grantable tokens; `kit` (the live layout .../<arm>/kit/gen/<type>) is no token;
+  - the row is BOUND to the one kit dir and its macro_place sha256 (`[bind kit= host= sha= expires=]`); a name match alone admits nothing else;
+  - it expires 48 h after it was written; an unbound / unreadable-expiry row grants nothing;
+  - the ledger stays APPEND-ONLY (a .bak first); the last row of a unit decides; confirm and strike are appended rows, the provisional record stays;
+  - a struck unit cannot be re-added as provisional under any token of the kit; a provisional row is never renewed.
+Every guard is proven by breaking it in the source (see the PR text).
     python3 -m pytest -q tools/die_plan/test_m11_exception_provisional.py"""
+import os
 import shutil
+import time
 
 import pytest
 
-import test_m11_exception as T
-from test_m11_exception import ARM, BUILD, FIX, H, X, add, env, make_kit, refused  # noqa: F401  (env is a fixture)
 import stack13_postgen as PG
+import test_m11_exception as T
+from test_m11_exception import ARM, BUILD, FIX, H, UNIT, X, add, env, make_kit, refused  # noqa: F401  (env is a fixture)
 
 PROV_RULES = ("# OWNER RULES\n- 2026-12-18 OWNER (via COORD, verbatim): \"yes, fix the abstracts at the source ... go with M11 immediately "
               "for all these types.\" COORD consequences: S81-OVFSTOP-10 owns the abstract.\n")
 NEW = "c1x_t6.m11n"
+HOUR = 3600
 
 
 @pytest.fixture
@@ -33,75 +38,284 @@ def prov(env, monkeypatch):
     return root, m11, m9, exc
 
 
-def addp(m11, m9, exc, *extra, ref="OWNER 12-18", **kw):
-    return add(m11, m9, exc, "--provisional", ref, *extra, **kw)
+def addp(m11, m9, exc, *extra, ref="OWNER 12-18", unit=NEW, write=True, **kw):
+    u = ["--unit", unit] if unit else []
+    return add(m11, m9, exc, "--provisional", ref, *u, *(["--write"] if write else []), *extra, **kw)
 
 
 def last(exc):
     return exc.read_text().rstrip("\n").split("\n")[-1].split("\t")
 
 
-def test_provisional_row_is_read_by_the_hold_and_by_postgen(prov, capsys):
+def strike(exc, unit=NEW, why="M11 GRT 1,400", *extra):
+    return X.main(["strike", "--unit", unit, "--why", why, "--file", str(exc), *extra])
+
+
+def grants(m11, exc, now=None):
+    return PG.exception_grant(m11, "M11", str(exc), now)[0]
+
+
+# ---- (1) the row is bound to one kit; --unit required; `kit` is no token -------------------------------------------------------------------
+def test_provisional_row_is_read_by_the_hold_and_by_postgen_for_that_kit_only(prov, capsys):
     root, m11, m9, exc = prov
-    assert H.refusal(str(m11), BUILD, env={}).startswith("HELD")             # before: no probe file, no env, no row
-    assert PG.exception_grant(m11, "M11", str(exc))[0] is None
-    assert addp(m11, m9, exc) == 0, capsys.readouterr().err                  # the M11 kit has no GRT at all
+    assert H.refusal(str(m11), BUILD, env={}).startswith("HELD") and grants(m11, exc) is None     # before: no probe file, no env, no row
+    assert addp(m11, m9, exc) == 0, capsys.readouterr().err                                         # the M11 kit has no GRT at all
     row = last(exc)
     assert row[0] == NEW and row[1] == "M11" and row[4] == X.PROVISIONAL_COUNTED and len(row) == 7
     assert "basis=PROVISIONAL ref=OWNER 12-18" in row[2] and "5_1_grt.log:358" in row[2]
-    assert H.refusal(str(m11), BUILD, env={}) == ""                          # the hold admits it: no LAYER_PROBE, no OT_LAYER_PROBE
-    got, why = PG.exception_grant(m11, "M11", str(exc))
-    assert got and got["unit"] == NEW and got["counted"] == X.PROVISIONAL_COUNTED, why
-    assert PG.exception_grant(m11, "M10", str(exc))[0] is None               # the row's layer is the kit's layer
+    b = H.parse_bind(row[2])
+    assert b["kit"] == str(m11) and len(b["sha"]) == 64 and b["expires"].endswith("Z")
+    assert H.refusal(str(m11), BUILD, env={}) == ""                                                 # the hold admits it
+    assert H.refusal(str(root / NEW), BUILD, env={}) == ""                                          # launched by the arm root that holds exactly this kit
+    got = grants(m11, exc)
+    assert got and got["unit"] == NEW and got["counted"] == X.PROVISIONAL_COUNTED and got["file_sha256"] and got["file"] == str(exc)
+    assert PG.exception_grant(m11, "M10", str(exc))[0] is None                                      # the row's layer is the kit's layer
+    # the same token on ANOTHER kit (other lane dir, other path) is neither admitted by the hold nor granted by postgen
+    other = make_kit(root / "ANOTHER-LANE" / "t5", NEW, (FIX / "m11_config.mk").read_text(), grt=False)
+    assert H.refusal(str(other), BUILD, env={}).startswith("HELD") and grants(other, exc) is None
+    # ...nor a sibling kit of the same type in another arm
+    sib = make_kit(root, "c1x_t6.m11x", (FIX / "m11_config.mk").read_text(), grt=False)
+    assert H.refusal(str(sib), BUILD, env={}).startswith("HELD") and grants(sib, exc) is None
 
 
+def test_the_type_token_does_not_admit_other_arms(prov, capsys):
+    root, m11, m9, exc = prov
+    assert addp(m11, m9, exc, unit=UNIT) == 0, capsys.readouterr().err                              # the type-name token (what the 4 live rows use)
+    sib = make_kit(root, "c1x_t6.m11x", (FIX / "m11_config.mk").read_text(), grt=False)
+    assert H.refusal(str(m11), BUILD, env={}) == ""
+    assert H.refusal(str(sib), BUILD, env={}).startswith("HELD") and grants(sib, exc) is None
+
+
+def test_unit_is_required_and_exact(prov, capsys):
+    root, m11, m9, exc = prov
+    before = exc.read_bytes()
+    refused(capsys, "UNIT", addp(m11, m9, exc, unit=""))                                            # no default to the arm dir
+    refused(capsys, "UNIT", addp(m11, m9, exc, unit="gen"))
+    refused(capsys, "UNIT", addp(m11, m9, exc, unit="not_a_component"))
+    assert exc.read_bytes() == before
+
+
+def test_the_live_kit_layout_arm_dir_token_is_refused(env, monkeypatch, capsys):
+    """.../<arm>/kit/gen/<type>: the arm dir is literally `kit`, which would admit every */kit/gen/* kit of the fleet"""
+    root, _ran, m9, exc = env
+    m11 = make_kit(root, "ot_s81sl_leaf__t29p/kit", (FIX / "m11_config.mk").read_text(), grt=False)
+    hubd = root / "hub"
+    hubd.mkdir()
+    (hubd / "OWNER-RULES-1206.md").write_text(PROV_RULES)
+    monkeypatch.setattr(X, "HUB_OWNER_RULES", (str(hubd / "OWNER-RULES-1206.md"),))
+    monkeypatch.setattr(X, "HUB_HOST", "")
+    monkeypatch.setattr(H, "EXCEPTIONS", str(exc))
+    assert not H.grantable("kit") and X.unit_tokens(str(m11)) == [UNIT]
+    refused(capsys, "UNIT", addp(m11, m9, exc, unit="kit"))
+    refused(capsys, "UNIT", addp(m11, m9, exc, unit=""))
+    assert addp(m11, m9, exc, unit=UNIT) == 0, capsys.readouterr().err
+    other = make_kit(root / "ANOTHER-LANE" / "t5" / "kit", "x", (FIX / "m11_config.mk").read_text().replace(UNIT, "some_other_type"), grt=False)
+    assert H.refusal(str(other), BUILD, env={}).startswith("HELD") and grants(other, exc) is None
+
+
+# ---- the evidence the provisional path keeps ------------------------------------------------------------------------------------------------
 def test_provisional_keeps_every_evidence_it_needs(prov, capsys):
     root, m11, m9, exc = prov
     before = exc.read_bytes()
     refused(capsys, "M9-FAIL", addp(m11, m9, exc, cite=False))               # no M9 fail cite
     refused(capsys, "OWNER-WAIVER", addp(m11, m9, exc, ref="OWNER 12-17"))   # no such owner entry on the hub
     refused(capsys, "OWNER-WAIVER", addp(m11, m9, exc, ref="12-18"))         # not the pinned form
+    refused(capsys, "PROVISIONAL", addp(m11, m9, exc, "--owner-waiver", "OWNER 12-18"))     # waiver and provisional are exclusive
+    (m11 / "macro_place.tcl").write_bytes(b"place_macro u0 9 9 R0\n")        # the kit's placement is not the M9 kit's: the pair rule
+    refused(capsys, "M9-PAIR", addp(m11, m9, exc))
+    (m11 / "macro_place.tcl").unlink()                                       # no macro placement file at all
+    refused(capsys, "M9-PAIR", addp(m11, m9, exc))
+    (m11 / "macro_place.tcl").write_bytes(b"place_macro u0 1 2 R0\n")
     (m11 / "config.mk").write_text((m11 / "config.mk").read_text().replace("MAX_ROUTING_LAYER = M11", "MAX_ROUTING_LAYER = M9"))
     assert addp(m11, m9, exc) == 2 and capsys.readouterr().err               # not an M10 / M11 stack13 kit
-    assert exc.read_bytes() == before                                        # every refusal wrote nothing
+    assert exc.read_bytes() == before and not list(exc.parent.glob("*.bak*"))      # every refusal wrote nothing
 
 
-def test_the_full_row_confirms_in_place_and_a_second_provisional_is_a_duplicate(prov, capsys):
+def test_the_pair_density_is_checked_on_the_provisional_path(prov, capsys):
+    root, m11, m9, exc = prov
+    (m9 / "config.mk").write_text((m9 / "config.mk").read_text().replace("PLACE_DENSITY = 0.5", "PLACE_DENSITY = 0.2"))
+    refused(capsys, "M9-PAIR", addp(m11, m9, exc))
+
+
+# ---- (2) expiry ----------------------------------------------------------------------------------------------------------------------------
+def test_a_provisional_row_expires_after_48_hours_at_both_readers(prov, monkeypatch, capsys):
+    root, m11, m9, exc = prov
+    t0 = time.time()
+    monkeypatch.setattr(X, "_now", lambda: t0)
+    assert addp(m11, m9, exc) == 0
+    assert H.parse_bind(last(exc)[2])["expires"] == time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t0 + 48 * HOUR))
+    for now, ok in ((t0 + HOUR, True), (t0 + 47 * HOUR, True), (t0 + 48 * HOUR + 2, False), (t0 + 400 * 24 * HOUR, False)):
+        assert bool(H.exceptions(str(exc), now).bound) == ok, now
+        assert bool(grants(m11, exc, now)) == ok, now
+    monkeypatch.setattr(time, "time", lambda: t0 + 49 * HOUR)               # the hold's own entry point reads the clock itself
+    assert H.refusal(str(m11), BUILD, env={}).startswith("HELD")
+
+
+def test_an_unbound_or_unreadable_provisional_row_grants_nothing(prov, capsys):
     root, m11, m9, exc = prov
     assert addp(m11, m9, exc) == 0
-    refused(capsys, "DUP", addp(m11, m9, exc))
-    n = len(exc.read_text().splitlines())
+    good = exc.read_text()
+    ln = last(exc)
+    for bad in (ln[2].replace(" expires=", " xexpires="), ln[2][:ln[2].index("[bind")], ln[2].replace("expires=2", "expires=garbage2")):
+        exc.write_text(good.replace(ln[2], bad))
+        assert not H.exceptions(str(exc)).bound and grants(m11, exc) is None and H.refusal(str(m11), BUILD, env={}).startswith("HELD"), bad
+    exc.write_text(good)
+    assert H.refusal(str(m11), BUILD, env={}) == ""
+
+
+def test_the_reader_grants_nothing_from_an_unreadable_file(prov, tmp_path):
+    root, m11, m9, exc = prov
+    assert H.exception_rows(str(tmp_path / "nope.tsv")) == [] and PG.exception_grant(m11, "M11", str(tmp_path / "nope.tsv"))[0] is None
+
+
+def test_postgen_binds_the_macro_placement_sha(prov, capsys):
+    root, m11, m9, exc = prov
+    assert addp(m11, m9, exc) == 0 and grants(m11, exc)
+    (m11 / "macro_place.tcl").write_bytes(b"place_macro u0 5 5 R0\n")        # the kit was re-placed after the row was written
+    got, why = PG.exception_grant(m11, "M11", str(exc))
+    assert got is None and "bound to macro_place sha256" in why
+
+
+def test_old_unbound_rows_grant_the_hold_only_never_postgen(prov):
+    root, m11, m9, exc = prov
+    exc.write_text(exc.read_text() + "%s\tM11\told row, no bind\tS81\tarm (not counted)\tS81\t-\n" % NEW)
+    assert H.refusal(str(m11), BUILD, env={}) == ""                         # the hold as before
+    got, why = PG.exception_grant(m11, "M11", str(exc))
+    assert got is None and "no bound arm row" in why
+
+
+def test_a_postgen_import_failure_grants_nothing(prov, monkeypatch):
+    root, m11, m9, exc = prov
+    monkeypatch.setitem(__import__("sys").modules, "m11_exception", None)
+    got, why = PG.exception_grant(m11, "M11", str(exc))
+    assert got is None and "could not be loaded" in why
+
+
+# ---- (8) append-only writer; confirm; (3) strike durable -----------------------------------------------------------------------------------
+def test_the_writer_is_dry_by_default_and_appends_after_a_backup(prov, capsys):
+    root, m11, m9, exc = prov
+    old = exc.read_bytes()
+    assert addp(m11, m9, exc, write=False) == 0 and "DRY-RUN" in capsys.readouterr().out
+    assert exc.read_bytes() == old and not list(exc.parent.glob("*.bak*"))
+    assert addp(m11, m9, exc) == 0
+    baks = list(exc.parent.glob("M10-M11-EXCEPTIONS.tsv.bak-m11exc-*"))
+    assert len(baks) == 1 and baks[0].read_bytes() == old and exc.read_bytes().startswith(old)       # a backup of the old bytes; they are the prefix
+
+
+def test_confirm_appends_keeps_the_provisional_record_and_replaces_the_grant(prov, monkeypatch, capsys):
+    root, m11, m9, exc = prov
+    assert addp(m11, m9, exc) == 0
+    refused(capsys, "DUP", addp(m11, m9, exc))                               # never renewed
+    after_prov = exc.read_bytes()
     shutil.rmtree(root / NEW)
     ran = make_kit(root, NEW, (FIX / "m11_config.mk").read_text())            # the same arm, now with its own GRT
     assert add(ran, m9, exc) == 0, capsys.readouterr().err
-    lines = exc.read_text().splitlines()
-    assert len(lines) == n and lines[-1].split("\t")[4] == "arm (not counted)"   # replaced in place, not appended
-    assert "basis=PROVISIONAL" not in exc.read_text()
+    data = exc.read_bytes()
+    assert data.startswith(after_prov) and b"basis=PROVISIONAL" in data       # appended: the provisional record is still there
+    rows = [ln.split("\t") for ln in data.decode().splitlines() if ln.startswith(NEW + "\t")]
+    assert len(rows) == 2 and rows[-1][4] == "arm (not counted)" and "[bind kit=%s" % ran in rows[-1][2] and "expires" not in rows[-1][2]
+    assert H.exceptions(str(exc)) >= {NEW}                                   # the full row grants by name as before
+    far = time.time() + 400 * 24 * HOUR
+    assert grants(ran, exc, far)                                              # confirmed: no expiry
     refused(capsys, "DUP", add(ran, m9, exc))                                # a full row is final
 
 
-def test_a_full_row_does_not_replace_a_non_provisional_row(prov, capsys):
+def test_a_full_row_does_not_duplicate_a_full_row(prov, capsys):
     root, m11, m9, exc = prov
     ran = make_kit(root, "c1x_t6.m11o", (FIX / "m11_config.mk").read_text())
     assert add(ran, m9, exc) == 0
     refused(capsys, "DUP", add(ran, m9, exc))
 
 
-def test_strike_removes_the_grant_and_only_for_a_provisional_row(prov, capsys):
+def test_strike_appends_and_removes_the_grant(prov, capsys):
     root, m11, m9, exc = prov
     assert addp(m11, m9, exc) == 0
     assert H.refusal(str(m11), BUILD, env={}) == ""
-    assert X.main(["strike", "--unit", NEW, "--why", "M11 GRT 1,400", "--file", str(exc), "--dry-run"]) == 0
-    assert H.refusal(str(m11), BUILD, env={}) == ""                          # a dry run changes nothing
-    assert X.main(["strike", "--unit", NEW, "--why", "M11 GRT 1,400", "--file", str(exc)]) == 0
+    pre = exc.read_bytes()
+    assert strike(exc, NEW, "M11 GRT 1,400", "--dry-run") == 0 and exc.read_bytes() == pre
+    assert strike(exc) == 0 and exc.read_bytes() == pre                       # no --write: a dry run
+    assert strike(exc, NEW, "M11 GRT 1,400", "--write") == 0
+    assert exc.read_bytes().startswith(pre)                                    # appended, nothing erased
     row = last(exc)
-    assert row[4] == X.STRUCK_COUNTED and "STRUCK: M11 GRT 1,400" in row[2] and len(row) == 7
-    assert H.refusal(str(m11), BUILD, env={}).startswith("HELD")             # the hold grants nothing again
-    assert PG.exception_grant(m11, "M11", str(exc))[0] is None               # nor does postgen
-    capsys.readouterr()
-    assert X.main(["strike", "--unit", NEW, "--why", "again", "--file", str(exc)]) == 2          # already struck
-    assert "STRIKE" in capsys.readouterr().err
-    assert X.main(["strike", "--unit", "kv3_hgi_v5", "--why", "x", "--file", str(exc)]) == 2     # an old row is not provisional
-    assert "not a provisional" in capsys.readouterr().err
-    assert X.main(["strike", "--unit", NEW, "--why", " ", "--file", str(exc)]) == 2              # an empty why
-    assert "--why is empty" in capsys.readouterr().err
+    assert row[0] == NEW and row[4] == X.STRUCK_COUNTED and "STRUCK: M11 GRT 1,400" in row[2] and "basis=PROVISIONAL ref" in row[2] and len(row) == 7
+    assert len(list(exc.parent.glob("*.bak-m11exc-*"))) >= 1
+    assert H.refusal(str(m11), BUILD, env={}).startswith("HELD") and grants(m11, exc) is None
+
+
+def test_a_struck_token_is_never_re_added_as_provisional_under_any_token(prov, capsys):
+    root, m11, m9, exc = prov
+    assert addp(m11, m9, exc) == 0 and strike(exc, NEW, "x", "--write") == 0
+    refused(capsys, "DUP", addp(m11, m9, exc))                                # the same token
+    refused(capsys, "DUP", addp(m11, m9, exc, unit=UNIT))                     # the OTHER token of the same kit (review: this re-opened it)
+    assert H.refusal(str(m11), BUILD, env={}).startswith("HELD")
+
+
+def test_a_struck_unit_is_reopened_only_by_a_full_row_with_its_own_grt(prov, capsys):
+    root, m11, m9, exc = prov
+    assert addp(m11, m9, exc) == 0 and strike(exc, NEW, "x", "--write") == 0
+    shutil.rmtree(root / NEW)
+    ran = make_kit(root, NEW, (FIX / "m11_config.mk").read_text())
+    assert add(ran, m9, exc) == 0, capsys.readouterr().err
+    assert H.refusal(str(ran), BUILD, env={}) == ""
+
+
+def test_strike_refuses_what_is_not_a_provisional_row(prov, capsys):
+    root, m11, m9, exc = prov
+    assert strike(exc, NEW) == 2 and "STRIKE" in capsys.readouterr().err                       # no row
+    assert addp(m11, m9, exc) == 0
+    assert strike(exc, "kv3_hgi_v5", "x", "--write") == 2 and "only a provisional row" in capsys.readouterr().err   # an old row
+    assert strike(exc, NEW, " ", "--write") == 2 and "--why is empty" in capsys.readouterr().err
+    assert strike(exc, NEW, "x", "--write") == 0
+    assert strike(exc, NEW, "again", "--write") == 2 and "is struck" in capsys.readouterr().err   # the last row is struck
+
+
+def test_the_writer_refuses_a_row_changed_underneath_it_and_a_foreign_header(prov, monkeypatch, capsys):
+    root, m11, m9, exc = prov
+    assert addp(m11, m9, exc) == 0
+    real_fsync = os.fsync
+
+    def fsync(fd):
+        real_fsync(fd)
+        with open(exc, "a") as f:
+            f.write("hand_edit\tM10\tx\to\tc\tQC\t-\n")
+
+    monkeypatch.setattr(X.os, "fsync", fsync)
+    with pytest.raises(X.Refused) as e:
+        X.strike_row(str(exc), NEW, "x")
+    assert e.value.code == "RACE"
+    monkeypatch.undo()
+    bad = root / "other.tsv"
+    bad.write_text("# not\tthe\theader\nx\n")
+    with pytest.raises(X.Refused) as e:
+        X.strike_row(str(bad), NEW, "x")
+    assert e.value.code == "HEADER"
+
+
+def test_the_writer_keeps_the_ledger_mode(prov, capsys):
+    root, m11, m9, exc = prov
+    os.chmod(exc, 0o640)
+    assert addp(m11, m9, exc) == 0 and (os.stat(exc).st_mode & 0o7777) == 0o640
+    assert strike(exc, NEW, "x", "--write") == 0 and (os.stat(exc).st_mode & 0o7777) == 0o640
+
+
+def test_the_writer_holds_the_directory_lock(prov, monkeypatch, capsys):
+    root, m11, m9, exc = prov
+    seen = []
+    real = X.fcntl.flock
+    monkeypatch.setattr(X.fcntl, "flock", lambda fd, op: (seen.append(op), real(fd, op))[1])
+    assert addp(m11, m9, exc) == 0 and strike(exc, NEW, "x", "--write") == 0
+    assert seen.count(X.fcntl.LOCK_EX) == 2
+
+
+def test_the_writer_refuses_a_kit_path_it_cannot_bind(prov):
+    with pytest.raises(X.Refused) as e:
+        X.bind_text("/a b/gen/x", "h", "0" * 64)
+    assert e.value.code == "BIND"
+    with pytest.raises(X.Refused):
+        X.bind_text("relative/gen/x", "h", "0" * 64)
+
+
+def test_the_real_ledger_is_read_unchanged(prov):
+    root, m11, m9, exc = prov
+    rows = H.exception_rows(str(exc))
+    assert all(not r["provisional"] and r["bind"] is None for r in rows) and {r["unit"] for r in rows} == H.exceptions(str(exc))

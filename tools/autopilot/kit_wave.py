@@ -2024,21 +2024,23 @@ PROBE_KEEP = ".layer_probe_keep"
 
 
 def probe_keep_cmd(W):
-    """P9 12-18 (R84): the shell that runs BEFORE generation wipes W/gen: every W/gen/<unit>/LAYER_PROBE (the measurement marker
-    tools/fleet/ot_m12_hold.py reads) is copied to W/.layer_probe_keep/<unit>, so the wipe no longer deletes it.  Always exits 0."""
+    """P9 12-18 (R84, review 12-19): the shell that runs BEFORE generation wipes W/gen: the keep dir W/.layer_probe_keep is emptied first (a marker the
+    lane removed is not resurrected), then every W/gen/<unit>/LAYER_PROBE (the measurement marker tools/fleet/ot_m12_hold.py reads) is copied to
+    W/.layer_probe_keep/<unit>, so the wipe no longer deletes it.  Per unit only: there is NO wave-level marker.  Always exits 0."""
     w = shlex.quote(str(W))
-    return (f'mkdir -p {w}/{PROBE_KEEP} && for f in {w}/gen/*/LAYER_PROBE; do [ -f "$f" ] && '
+    return (f'rm -rf {w}/{PROBE_KEEP}; mkdir -p {w}/{PROBE_KEEP} && for f in {w}/gen/*/LAYER_PROBE; do [ -f "$f" ] && '
             f'cp -p "$f" {w}/{PROBE_KEEP}/"$(basename "$(dirname "$f")")"; done; true')
 
 
 def probe_restore_cmd(W):
-    """P9 12-18: the shell that runs AFTER generation: each regenerated W/gen/<unit>/ gets its LAYER_PROBE back, from the copy
-    probe_keep_cmd took, else from a marker at the wave dir W/LAYER_PROBE (outside gen/, never wiped; one file marks every unit of the
-    wave).  An existing marker is left alone.  Always exits 0."""
+    """P9 12-18: the shell that runs AFTER generation: each regenerated W/gen/<unit>/ that HAD a marker gets it back from the copy probe_keep_cmd took,
+    with a provenance line appended; the kept copy is deleted once restored (it never outlives one generation).  A unit with no kept copy gets nothing,
+    and an existing marker is left alone.  Always exits 0."""
     w = shlex.quote(str(W))
-    return (f'for d in {w}/gen/*/; do [ -d "$d" ] && [ ! -e "$d"LAYER_PROBE ] || continue; u="$(basename "$d")"; '
-            f'if [ -f {w}/{PROBE_KEEP}/"$u" ]; then cp -p {w}/{PROBE_KEEP}/"$u" "$d"LAYER_PROBE; '
-            f'elif [ -f {w}/LAYER_PROBE ]; then cp -p {w}/LAYER_PROBE "$d"LAYER_PROBE; fi; done; true')
+    return (f'for d in {w}/gen/*/; do u="$(basename "$d")"; [ -d "$d" ] && [ -f {w}/{PROBE_KEEP}/"$u" ] || continue; '
+            f'[ -e "$d"LAYER_PROBE ] || {{ cp -p {w}/{PROBE_KEEP}/"$u" "$d"LAYER_PROBE && '
+            f'echo "restored by kit_wave after generation, from the marker the lane wrote on $(date -u +%FT%TZ)" >> "$d"LAYER_PROBE; }}; '
+            f'rm -f {w}/{PROBE_KEEP}/"$u"; done; true')
 
 
 def stack13_postgen_cmd(root, kit, plan, T, max_layer, runner=None, plan_opt_in=False, default_stack=False, low_reason="", stack_off=False, cons_request=""):
