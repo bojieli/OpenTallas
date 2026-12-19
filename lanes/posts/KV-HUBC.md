@@ -943,3 +943,4 @@ EXTRACTED ot-run 4105240 rc0, E10 /srv/opentallas-scratch2/claude/CODEX-VISUAL-1
   - **Keep hubWi_qnorth2**: hub_Wi s13b is in GRT and its run-item stages that tree and bind from intel2.
   - **Keep hubC_m11x**: the M11 arm is running.
   - **Release hubC_4320** for deletion. First pushed and sha-verified on AGIdock: epyc7__hubC_4320_bind (61 files, manifest 6e24058ffd29ed36) and epyc7__hubC_m11x_plan (6 files, 803c82f96b1e264b).
+- 12-19 KV-HUBC: hub_Wi rerun (runitem-kv3_hub_Wi-kvhubc-wq4-s13b) **GRT rc 0, 17:08 PST**, M9, 15 iterations. Same as the earlier wq4 GRT, 5_1_grt.log:1437 `Total 314781649 57619304 18.30% 5 / 10 / 215`. Now in **detailed route (5_2) since 17:08 PST**. The watcher copies 5_2_route*.log, run_route.log and FAIL_* when the stage ends.
