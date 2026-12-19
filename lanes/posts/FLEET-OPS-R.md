@@ -6212,3 +6212,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel3 | 716 / 1007 | 364 | 26.30 / 112 | ? / ? | -
   intel2 | 722 / 1007 | 633 | 25.71 / 112 | ? / ? | -
 - 2026-12-19 04:22 PST ALERT [FLEET-OPS-R -> COORD] lane quota: kw43-wave-1109 on epyc7 wrote 36 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-19 05:05 PST HOST-REPORT 2026-12-19 05:05 | tolera L109.33/112 units0 free606G | loved- L34.38/96 units10 free3555G | outgoi L5.13/96 units17 free1023G | renewe L21.91/96 units26 free863G | civil- L48.63/96 units17 free37G | mighty L31.44/96 units16 free3309G | exact- L98.67/96 units23 free2112G | helped L27.45/112 units10 free386G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
