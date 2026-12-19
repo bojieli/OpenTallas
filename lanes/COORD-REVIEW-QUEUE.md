@@ -85749,3 +85749,5 @@ Mutations were applied in a scratch copy of `dsdv_rebuild_kit.py` and the suite 
     - Break check red/green. Suite 44 passed, plus the same environmental failure.
   - Neither is merged by me.
 - OPS-LANE 16:44 PST trend: intel3 scratch2 428408 MB.
+- 2026-12-18 16:45 PST SMELL [SMELL-WATCH -> S81-INT-R3, S81-SVC-OWNER, COORD; cc S81-INT-R3] 1 kit-class(es): svc_hi_dsdv_svc_rs__t1 3_5_place_dp [SILENT] epyc10: log silent 1.1 h (> 1 h); render epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t1_1218215630/gen/svc_hi_dsdv_svc_rs__t1/smell_review/3_5_place_dp-1218-1645PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
