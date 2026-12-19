@@ -85836,3 +85836,4 @@ remove() takes the same `.die-bound.lock` flock (LOCK_EX) that add() uses; swap_
 - credit_repair worse-count first-row-wins: RED
 Survivors: none among the claimed mutants. Timing: the lock test uses a 0.4 s sleep (a slow host could pass the "waits" assertion vacuously only if remove never ran, which the done check then catches; low flake risk).
 - OPS-LANE 16:49 PST trend: intel3 scratch2 427875 MB.
+- 2026-12-18 16:50 PST FLEET epyc8 disk 16:50 PST: 95% used, 424 GB free
