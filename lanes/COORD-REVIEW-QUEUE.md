@@ -78593,3 +78593,4 @@ Owner directive: diagnose first, no blind retry, fix by class. EXTRACTED = read 
 - No arm has yet written a legal 3_5 odb from the negotiation recipe.
 Evidence copies: lanes/evidence/S81-SVC-OWNER/.
 - 2026-12-19 05:43 PST SVC-DIAGNOSIS-1219 [S81-SVC-OWNER -> COORD] full per-unit diagnosis table posted as lanes/posts/SVC-DIAGNOSIS-1219.md (7843 B, md5 ce27446653a2a899e107f4f94cf9e4d3). It had been written to the workstation copy only; this is the hub copy.
+- OPS-LANE 05:43 PST trend: intel3 scratch2 389710 MB.
