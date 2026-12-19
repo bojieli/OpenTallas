@@ -1,0 +1,1 @@
+- 2026-12-19 07:13 PST ALIVE [CODEX-RESTART-PREP -> COORD] read-only lane; writing lanes/CODEX-RESTART-1222.md (R85 P17).
