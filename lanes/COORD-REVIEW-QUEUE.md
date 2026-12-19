@@ -83832,3 +83832,5 @@ intel3: ok
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - 2026-12-19 13:31 PST SMELL [SMELL-WATCH -> S81-INT-R3, SIGNOFF-CENSUS, COORD; cc S81-INT-R3] 1 kit-class(es): kit stage2_queue.signoff-census [SILENT] intel2: log silent 1.1 h (> 1 h); render intel2:/srv/opentallas-scratch2/claude/SIGNOFF-CENSUS/restage/restore/ot_s81sl_leaf__t17/kit/smell_review/stage2_queue.signoff-census-1219-1330PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
+- OPS-LANE 13:31 PST trend: intel3 scratch2 160011 MB.
+- OPS-LANE 13:31 PST trend: epyc10 scratch2 660522 MB (floor 50 GB), epyc14 scratch2 1856359 MB (floor 150 GB).
