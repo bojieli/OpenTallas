@@ -44,6 +44,9 @@ def granted(exc):
     return set(g) | {r["unit"] for r in g.bound}
 
 
+OLD_WRAPPER = b"#!/usr/bin/env bash\n# an older grt183_make.sh: it writes no GRT run receipt\n"
+
+
 def make_kit(root, arm, config, grt=True, macro=b"place_macro u0 1 2 R0\n", log_name="5_1_grt.log"):
     k = root / arm / "gen" / UNIT
     (k / "run/logs/asap7/dp_x/base").mkdir(parents=True)
@@ -58,11 +61,21 @@ def make_kit(root, arm, config, grt=True, macro=b"place_macro u0 1 2 R0\n", log_
     return k
 
 
+def old_wrapper(m9, tmp_path, monkeypatch):
+    """put OLD_WRAPPER in the M9 kit and list it in a table that is the shipped one plus the stand-in"""
+    (m9 / "grt183_make.sh").write_bytes(OLD_WRAPPER)
+    table = tmp_path / "wrapper_blobs.txt"
+    table.write_text(open(X.WRAPPER_BLOBS).read() + X.blob12(OLD_WRAPPER) + "\n")
+    monkeypatch.setattr(X, "WRAPPER_BLOBS", str(table))
+
+
 @pytest.fixture
-def env(tmp_path):
-    """an M11 arm + its M9 pair, both from the real files, and a copy of the real exceptions file"""
+def env(tmp_path, monkeypatch):
+    """an M11 arm + its M9 pair, both from the real files, and a copy of the real exceptions file.  The M9 kit carries an OLDER grt183_make.sh (no receipt stamp): a stand-in
+    for a real committed version, listed in a table that replaces the shipped one for the test (the older rule needs the wrapper to be a table version, review of #383)"""
     m11 = make_kit(tmp_path, ARM, (FIX / "m11_config.mk").read_text())
     m9 = make_kit(tmp_path, "c1x_t6", M9_CFG, grt=M9_LOG)
+    old_wrapper(m9, tmp_path, monkeypatch)
     exc = tmp_path / "lanes" / "M10-M11-EXCEPTIONS.tsv"
     exc.parent.mkdir()
     shutil.copy(REAL, exc)
@@ -728,6 +741,7 @@ def stopped(tmp_path, monkeypatch):
     OWNER-RULES with the 12-18 entry as the last line, COORD's authorisation row for the arm, and the real ot-status record"""
     m11 = make_kit(tmp_path, ARM, (FIX / "m11_config.mk").read_text())
     m9 = make_kit(tmp_path, "c1x_t6", M9_CFG, grt=M9_STOP_LOG)
+    old_wrapper(m9, tmp_path, monkeypatch)
     write_runlog(m9)
     exc = tmp_path / "lanes" / "M10-M11-EXCEPTIONS.tsv"
     exc.parent.mkdir()

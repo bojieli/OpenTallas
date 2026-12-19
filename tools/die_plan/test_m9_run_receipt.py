@@ -146,16 +146,52 @@ def test_a_deleted_receipt_does_not_reopen_the_mtime_rule_for_a_new_wrapper_kit(
     err = refused(capsys, "M9-PAIR", addp(m11, m9, exc))
     assert "receipt-writing grt183_make.sh" in err and "no grt_run_receipt.json" in err and exc.read_bytes() == before
     assert "a full M9 re-run from floorplan (a GRT-only re-run records a resume receipt, which is refused)" in err
-    (m9 / "grt183_make.sh").write_text("# the old wrapper\n")                                               # replacing the wrapper too: the same-uid residual (stated)
+    (m9 / "grt183_make.sh").write_bytes(T.OLD_WRAPPER)                                               # replacing the wrapper too: the same-uid residual (stated)
     assert addp(m11, m9, exc) == 0
 
 
 def test_a_kit_whose_wrapper_predates_the_receipt_falls_back_and_the_row_says_so(prov, capsys):
     root, m11, m9, exc = prov
-    (m9 / "grt183_make.sh").write_text("#!/bin/bash\n# an older wrapper: no receipt\n")
+    assert (m9 / "grt183_make.sh").read_bytes() == T.OLD_WRAPPER                                  # the fixture's older wrapper is a table version
     assert addp(m11, m9, exc) == 0, capsys.readouterr().err
     assert "m9 receipt none (kit wrapper predates it; mtime rule)" in exc.read_text()
     assert not (m9 / "grt_run_receipt.json").exists()
+
+
+def real_new_wrapper_without_its_stamp():
+    """the CURRENT wrapper with the stamp comment edited out: the two-command forgery of review #383 (rm receipt + edit the stamp)"""
+    return open(G.W, "rb").read().replace(T.X.M9_WRAPPER_STAMP.encode(), b"M9-RECEIPT none")
+
+
+@pytest.mark.parametrize("what", ["stamp edited out of the real wrapper", "older wrapper with one byte changed", "wrapper missing"])
+def test_the_older_rule_needs_an_unedited_committed_wrapper(prov, capsys, what):
+    """review of #383: without a receipt and without the stamp, the older mtime rule gave a labelled row to ANY wrapper: rm receipt + edit the stamp (2 commands)"""
+    root, m11, m9, exc = prov
+    if what == "stamp edited out of the real wrapper":
+        (m9 / "grt183_make.sh").write_bytes(real_new_wrapper_without_its_stamp())
+    elif what == "older wrapper with one byte changed":
+        (m9 / "grt183_make.sh").write_bytes(T.OLD_WRAPPER + b"#\n")
+    else:
+        (m9 / "grt183_make.sh").unlink()
+    before = exc.read_bytes()
+    err = refused(capsys, "M9-PAIR", addp(m11, m9, exc))
+    assert "not a committed version" in err and exc.read_bytes() == before
+
+
+@pytest.mark.parametrize("what", ["missing", "empty"])
+def test_an_unreadable_or_empty_table_is_a_clean_refusal(prov, tmp_path, capsys, monkeypatch, what):
+    """review of #383: a missing table raised FileNotFoundError; it is a REFUSED (M9-PAIR) now, on both paths (older wrapper, and the refreshed new wrapper)"""
+    root, m11, m9, exc = prov
+    t = tmp_path / "no-such-table.txt"
+    if what == "empty":
+        t.write_text("\n")
+    monkeypatch.setattr(T.X, "WRAPPER_BLOBS", str(t))
+    before = exc.read_bytes()
+    err = refused(capsys, "M9-PAIR", addp(m11, m9, exc))
+    assert "table of committed grt183_make.sh versions" in err and exc.read_bytes() == before
+    refreshed_kit(m9, 3_000_000)
+    err = refused(capsys, "M9-PAIR", addp(m11, m9, exc))
+    assert "table of committed grt183_make.sh versions" in err and exc.read_bytes() == before
 
 
 def test_a_cite_bound_to_the_receipt_is_accepted_and_the_row_says_so(prov, tmp_path, capsys):
@@ -239,7 +275,7 @@ def test_the_waiver_path_checks_the_receipt_too(stopped, capsys):
     rc = T.waive(m11, m9, exc)
     err = refused(capsys, "M9-PAIR", rc)
     assert "receipt-writing grt183_make.sh" in err and "no grt_run_receipt.json" in err
-    (m9 / "grt183_make.sh").write_text("# older wrapper\n")                                                  # without the stamp the waiver goes through the fallback
+    (m9 / "grt183_make.sh").write_bytes(T.OLD_WRAPPER)                                                  # without the stamp the waiver goes through the fallback
     assert T.waive(m11, m9, exc) == 0, capsys.readouterr().err
     assert "m9 receipt none (kit wrapper predates it; mtime rule)" in exc.read_text()
 
@@ -262,7 +298,7 @@ def test_a_wrapper_with_no_config_still_runs_the_stage(tmp_path):
 def test_the_fallback_still_refuses_an_edit_that_was_not_touched_back(prov, capsys):
     """an old-wrapper kit keeps the mtime rule: a macro placement newer than the cited log is refused (only a touch -d defeats it, as stated)"""
     root, m11, m9, exc = prov
-    (m9 / "grt183_make.sh").write_text("# old wrapper\n")
+    (m9 / "grt183_make.sh").write_bytes(T.OLD_WRAPPER)
     for k in (m11, m9):
         with open(k / "macro_place.tcl", "ab") as fh:
             fh.write(b"# nudge\n")
@@ -425,7 +461,7 @@ def test_a_cancel_row_cite_never_gets_the_wrapper_fallback(prov, hub, capsys):
     before = exc.read_bytes()
     err = refused(capsys, "M9-PAIR", addp(m11, m9, exc, cite=cite, fs9=T.ssh_as("epyc14")))
     assert "the cite is a CANCEL-DESIGN-FAIL row" in err and exc.read_bytes() == before
-    (m9 / "grt183_make.sh").write_text("# an older wrapper\n")                                               # an old-wrapper kit keeps its old behaviour on this path
+    (m9 / "grt183_make.sh").write_bytes(T.OLD_WRAPPER)                                               # an old-wrapper kit keeps its old behaviour on this path
     assert addp(m11, m9, exc, cite=cite, fs9=T.ssh_as("epyc14")) == 0, capsys.readouterr().err
 
 
