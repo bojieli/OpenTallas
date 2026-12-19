@@ -87511,3 +87511,4 @@ intel3: ok
 - 2026-12-18 23:10 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797664231 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-18 23:11 PST AUTO-EXPORT qwen_kvsys/kv3_pv_v3ne (spool epyc9:/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v3ne/work/gen/kv3_pv_v3ne/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pv_v3ne__ax_0b6cb667d3 (full record rtx-pro, metadata+display AGIdock), ODB sha 0b6cb667d3ff, record 89323dc95f56, TT None FF None, INDEX rows on both
 - OPS-LANE 23:11 PST trend: intel3 scratch2 412851 MB.
+- 2026-12-18 23:13 PST DONE 23:12 hourly: 641 any / 504 current (+0 / +0 vs 22:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
