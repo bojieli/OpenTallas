@@ -85180,3 +85180,6 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+# Review PR #324 at 00ea69662808ff6eb1f66005881410d2ffef206f (base = parent commit)
+Verdict: APPROVE (no blocker). Two non-blocking test gaps and two notes, ranked below.
+- OPS-LANE 16:26 PST trend: epyc10 scratch2 178500 MB (floor 50 GB), epyc14 scratch2 2404954 MB (floor 150 GB).
