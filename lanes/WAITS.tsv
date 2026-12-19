@@ -1548,8 +1548,11 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-18 23:58:00	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v1n_sp1/gen/kv3_pv_v1n:cts	124	1845	yes	-
 2026-12-18 23:58:32	renewed-glider	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v2e/work/gen/kv3_pv_v2e:route	124	1813	yes	-
 2026-12-19 00:16:31	renewed-glider	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v3ne/work/gen/kv3_pv_v3ne:route	124	1810	yes	-
+2026-12-19 00:16:58	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v6_p14o/gen/kv3_pv_v6:route	124	1800	yes	-
 2026-12-19 00:19:06	renewed-glider	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v3n/work/gen/kv3_pv_v3n:route	124	1810	yes	-
+2026-12-19 00:22:12	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v2ne_p16o/gen/kv3_pv_v2ne:route	124	1845	yes	-
 2026-12-19 00:28:42	renewed-glider	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v2e/work/gen/kv3_pv_v2e:route	124	1809	yes	-
+2026-12-19 00:28:46	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v1n_sp1/gen/kv3_pv_v1n:cts	124	1845	yes	-
 2026-12-19 00:46:46	renewed-glider	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v3ne/work/gen/kv3_pv_v3ne:route	124	1815	yes	-
 2026-12-19 00:49:16	renewed-glider	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v3n/work/gen/kv3_pv_v3n:route	124	1810	yes	-
 2026-12-19 00:58:54	renewed-glider	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v2e/work/gen/kv3_pv_v2e:route	124	1812	yes	-
@@ -1614,3 +1617,8 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-19 07:44:41	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs_w__t1_1218220121/gen/svc_lo_dsdv_svc_rs_w__t1:grt	124	1808	yes	-
 2026-12-19 07:51:36	renewed-glider	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v3n/work/gen/kv3_pv_v3n:route	124	1812	yes	-
 2026-12-19 07:58:23	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs__t6_1218220443/gen/svc_lo_dsdv_svc_rs__t6:cts	124	1806	yes	-
+2026-12-19 08:09:51	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t3_1218215812/gen/svc_hi_dsdv_svc_rs__t3:grt	124	1850	yes	-
+2026-12-19 08:11:22	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t3_1219023628/gen/svc_hi_dsdv_svc_rs__t3:grt	124	1807	yes	-
+2026-12-19 08:14:49	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs_w__t1_1218220121/gen/svc_lo_dsdv_svc_rs_w__t1:grt	124	1809	yes	-
+2026-12-19 08:17:27	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs__t6_1218220443/gen/svc_lo_dsdv_svc_rs__t6:cts	0	1144	no	-
+2026-12-19 08:21:52	renewed-glider	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v3n/work/gen/kv3_pv_v3n:route	124	1815	yes	-
