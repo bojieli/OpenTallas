@@ -95,6 +95,32 @@ def test_a_capped_report_is_labelled_in_the_total_refusal():
     assert d is None and "capped report: a lower bound" in why and "TOTAL test" in why, why
 
 
+def test_the_999_boundary_is_inclusive_and_1000_is_refused(tmp_path):
+    """review of #348: `total >= mx` was a surviving mutant (the edge case used 996).  The cap is OT_GRT_ABORT_FINAL_OVF - 1 = 999."""
+    ok = gate(kit(tmp_path / "a", [333, 333, 333], M11_CFG))
+    assert ok.returncode == 0 and "total overflow 999 <= 999" in ok.stdout, ok.stdout
+    no = gate(kit(tmp_path / "b", [334, 333, 333], M11_CFG))
+    assert no.returncode == 1 and "total overflow 1000:" in no.stdout and "FAILED the TOTAL test" in no.stdout and "> 999" in no.stdout, no.stdout
+
+
+def test_the_last_assignment_of_tech_lef_and_max_routing_layer_decides():
+    """a config.mk may assign these more than once (make: the last wins); the M11 default follows the LAST of each"""
+    ml9_then_11 = "export MAX_ROUTING_LAYER = M9\nexport MAX_ROUTING_LAYER = M11\noverride export TECH_LEF = /work/stack13.lef\n"
+    ml11_then_9 = "export MAX_ROUTING_LAYER = M11\nexport MAX_ROUTING_LAYER = M9\noverride export TECH_LEF = /work/stack13.lef\n"
+    t14_then_13 = "export MAX_ROUTING_LAYER = M11\noverride export TECH_LEF = /work/stack14.lef\noverride export TECH_LEF = /work/stack13.lef\n"
+    t13_then_14 = "export MAX_ROUTING_LAYER = M11\noverride export TECH_LEF = /work/stack13.lef\noverride export TECH_LEF = /work/stack14.lef\n"
+    assert ff.config_values({}, ml9_then_11)["OT_GRT_RESID_BINS"] == 12
+    assert ff.config_values({}, ml11_then_9)["OT_GRT_RESID_BINS"] == 3
+    assert ff.config_values({}, t14_then_13)["OT_GRT_RESID_BINS"] == 12
+    assert ff.config_values({}, t13_then_14)["OT_GRT_RESID_BINS"] == 3
+
+
+def test_a_kit_that_sets_the_layer_by_include_or_variable_gets_the_old_default():
+    """(#348 review, low) exception_stack_kit reads config.mk literally; a make variable / include is not resolved, so such a kit keeps 3 -- stated, not hidden"""
+    assert ff.config_values({}, "export MAX_ROUTING_LAYER = $(TOP)\noverride export TECH_LEF = /work/stack13.lef\n")["OT_GRT_RESID_BINS"] == 3
+    assert ff.config_values({}, "include layers.mk\noverride export TECH_LEF = /work/stack13.lef\n")["OT_GRT_RESID_BINS"] == 3
+
+
 def test_the_bins_knob_travels_with_the_job():
     assert "OT_GRT_RESID_BINS" in grt_env_pass.GRT_PASS_ENV
     words, refused = grt_env_pass.env_words({"OT_GRT_RESID_BINS": "8"})
