@@ -2390,3 +2390,30 @@ Common fact: every epyc9 M11 regen below was built from the SEALED plan (old vie
 | dsdv_slice_lepe_mu_C__t1 | none (FAIL, old view) | not read; M11 final 152,736 | same as t10 | diagnosis 2 h |
 | dsdv_slice_lepw_mu_C__t1 | none running; live-plan kit epyc8 livegen_lepw_mu_t1 (xrt1 aaece3e8) | OPEN-HOTSPOT, fix grt-discriminator; old-view M11 FINAL 2,128 | Build M11 from the live-plan kit (gate: 0 CORECONN-2) and launch. Prediction: <= 999 if the hot spot is the xrt1 edge-pin EOL (exact view); falsifier: > 999 means not a view problem | build+launch 1 h, GRT ~10 h |
 | dsdv_slice_c1x_C__t4 (new, from dead S81-DSDV-OUTLINE) | none; last arm epyc9 S81-DSDV-OUTLINE/arm_xout_m11 (outline 1494.72, M11, mp 1c0b18ae, xrt1 c1f0a4ab) | OVER-MACRO, fix widen-channel; ITER_OVERFLOW 46,401+ (capped) at iteration 10; hot box [301,559,344,602] um, 13%, nets u_xg.u_s.mrd* | Diagnosis row first: the hot box against the xg macro and channel edges in the live plan. Prediction: the box is the channel beside u_xg, so widening that channel in the plan regen (not the outline) is the lever. Then a live-plan exact-view arm with prediction and falsifier | diagnosis 2 h |
+
+### 12-19 ~14:15Z diagnosis pass (one scripted reclass, current failfast_rules) + launches
+How it was made: `reclass_next_iteration.py KIT --out` (rt/current, read-only on the kits) on the kept congestion reports, plus each kit's NEXT_ITERATION.json hotspot. Raw output: epyc9:/tmp/ovf_reclass/*.json. All kits are the old-view M11 arms. "cap" means the report hit its marker cap, so its shares are not bounds.
+
+| unit | cong_class / fix (now) | M11 total | H / V | shares macro / channel / face / open | hot box um (share) | nets on the box | worst macro | plan row that changes |
+|---|---|---|---|---|---|---|---|---|
+| c1x_C__t8 | OVER-MACRO / widen-channel | 17,170 | 14,327 / 2,666 | 43 / 56 / 0 / 1 (cap) | [430,43,473,86] (21%) | u_bound.d*_u_s_*S_u_lp_*_Y*, u_cland_leafup_i* | ot_s81sl_xrt1 (obstructs M1-M4) | t8 macro_place row: the channel beside u_lp xrt1 at the bottom edge (y 43-86) |
+| c1x_C__t7 | OVER-MACRO / widen-channel | 25,825 | 24,198 / 1,627 | 77 / 13 / 0 / 10 | [430,473,473,516] (34%) | u_ist_leafdn_o* | ot_sram_1r1w_128x256_m1_r2c2 | t7 macro_place row: the SRAM bank spacing at x 430-473 (H-starved over the SRAM) |
+| c3x_C__t1 | OVER-MACRO / widen-channel | 59,163 | 32,344 / 26,819 | 41 / 8 / 0 / 51 (cap) | [387,344,430,387] (7%) | u_ist_leafdn_o* | ot_s81dv_eng_finish | 51% open: std-cell density, so the c3x outline/slot row (growth) plus the eng_finish channel |
+| c1x_C__t5 | OVER-MACRO / widen-channel | 60,675 | 28,327 / 32,348 | 41 / 4 / 0 / 55 (cap) | [430,215,473,258] (19%) | u_ist_xring_o*, leafup_i*_q* | ot_s81sl_capc5r | 55% open: the t5 outline/slot row (growth), the capc5r placement second |
+| c1x_C__t4 | OVER-MACRO / widen-channel | 46,401+ (capped) | 31,576 / 14,825 | 70 / 24 / 0 / 6 (cap) | [301,559,344,602] (13%) | u_u_s_*N_u_lp_u_xg.u_s.mrd* | ot_sram_1r1w_128x256_m1_r2c2 | t4 macro_place row: the SRAM column beside u_xg at x 301-344 (outline already grown to 1494.72) |
+| kv512_C__t1 | DIE-WIDE / grow-outline | 144,942 | 74,790 / 70,152 | 20 / 8 / 0 / 72 (cap) | [387,387,430,430] (10%) | u_u_s_*N_u_slice_u_xg.dl_w* | none | the kv512 slot/outline row (die-wide growth); no macro row helps |
+| c1x_C__t10 | UNLOCATED: no NEXT_ITERATION record (GRT-0116 residual refusal path); reclass rc 3 FileNotFound | 208,755 final | n/a | n/a | n/a | n/a | n/a | not yet known; needs the final report read |
+| lepe_mu_C__t1 | UNLOCATED: same as t10 | 152,736 final | n/a | n/a | n/a | n/a | n/a | not yet known |
+
+Honest note (COORD 3): the 25k-145k M11 stops are not a layer problem. M11 is already given and the totals sit at 25-200x the cap. The exact-view regens below MEASURE the view effect only. Each one is expected to stay > 999 except possibly t8, and the closing change is the plan row named above.
+
+**Launches** (live plan, exact views, OT_LEF_STRICT=1, gate 0 PG-CORECONN-2 and 0 lef_override fallbacks, intel2, goal grt), in order of lowest overflow first:
+- **lepwx_m11** (dsdv_slice_lepw_mu_C__t1): **oth-ubuntu-1259440-1797688393**. Gate PASS (CORECONN-2 0, xrt1 aaece3e8, mp 4e88365ba401186d).
+  - Prediction: <= 999 if the old 2,128 OPEN-HOTSPOT was the xrt1 edge-pin view. Falsifier: > 999.
+- **t8x_m11.** Prediction: falls but stays > 999 (the xrt1 exact view relieves over-macro pin access, but the 56% channel share remains). Falsifier: <= 999, which would make it a view problem after all.
+- **t7x_m11.** Prediction: > 999 (77% over the SRAM, which is not an xrt view). Falsifier: <= 999.
+- **t5x_m11.** Prediction: > 999 (55% open = density). Falsifier: <= 999.
+- **c3xx_m11.** Prediction: > 999 (51% open). Falsifier: <= 999.
+- **t4x_m11.** Prediction: > 999 (70% over the SRAM). Falsifier: <= 999.
+- Unit ids for t8x, t7x, t5x, c3xx and t4x follow when each gen and gate passes (generation is about 25 min).
+- kv512, t10 and lepe_mu come after these five, if memory allows.
