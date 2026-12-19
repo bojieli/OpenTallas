@@ -656,3 +656,88 @@ def test_bad_row_lock_settings_fall_back(tmp_path):
         assert subprocess.run(argv, env=env, capture_output=True, text=True, timeout=60).returncode == 0
         assert f"ROW_LOCK_WAIT_S '{bad}' is not a positive integer: using 60" in (d / "driver.log").read_text()
         assert "\tOK\t" in res.read_text()
+
+
+# ---- #321 review: M48 / M49, S1 / S2 / S3 ---------------------------------------------------------------------------------
+def test_bad_row_lock_tries_falls_back_and_stays_bounded(tmp_path):
+    """M48: ROW_LOCK_TRIES=abc must fall back to 20 (not error out of the loop at once and spill on the first failure)"""
+    db = b"x"
+    argv, env, res, _ = setup_driver(tmp_path, [("u", sha(db))], {"u": db},
+                                     {"ROW_LOCK_TRIES": "abc", "ROW_RETRY_SLEEP_S": "1", "ROW_LOCK_WAIT_S": "1"})
+    (tmp_path / "results.tsv.lock").mkdir()
+    assert subprocess.run(argv, env=env, capture_output=True, text=True, timeout=120).returncode == 0
+    log = (tmp_path / "driver.log").read_text()
+    assert "ROW_LOCK_TRIES 'abc' is not a positive integer: using 20" in log
+    assert log.count("WARN results append of u") == 20
+
+
+def test_bad_retry_sleep_falls_back_and_does_not_spin(tmp_path):
+    """M49: ROW_RETRY_SLEEP_S=abc must fall back to 5 s (a failed 'sleep abc' returns at once: the driver would spin)"""
+    import time
+    db = b"x"
+    argv, env, res, _ = setup_driver(tmp_path, [("u", sha(db))], {"u": db},
+                                     {"ROW_RETRY_SLEEP_S": "abc", "ROW_LOCK_TRIES": "2", "ROW_LOCK_WAIT_S": "1"})
+    (tmp_path / "results.tsv.lock").mkdir()
+    t0 = time.time()
+    assert subprocess.run(argv, env=env, capture_output=True, text=True, timeout=120).returncode == 0
+    assert "ROW_RETRY_SLEEP_S 'abc' is not a positive integer: using 5" in (tmp_path / "driver.log").read_text()
+    assert time.time() - t0 >= 10, "two failed tries must sleep 5 s each"
+
+
+def test_each_spilled_row_is_its_own_complete_file(tmp_path):
+    """S1: one complete file per spilled row (renamed into place), so a merge's cat + rm can never drop or split a row"""
+    a, c = b"a", b"c"
+    argv, env, res, _ = setup_driver(tmp_path, [("ua", sha(a)), ("uc", sha(c))], {"ua": a, "uc": c},
+                                     {"ROW_LOCK_TRIES": "1", "ROW_RETRY_SLEEP_S": "1", "ROW_LOCK_WAIT_S": "1"})
+    (tmp_path / "results.tsv.lock").mkdir()
+    assert subprocess.run(argv, env=env, capture_output=True, text=True, timeout=120).returncode == 0
+    spills = sorted(tmp_path.glob("results.tsv.pending.*"))
+    assert len(spills) == 2, spills
+    for f in spills:
+        t = f.read_text()
+        assert t.count("\n") == 1 and t.endswith("\n") and "\tOK\t" in t
+    assert not list(tmp_path.glob("results.tsv.spilltmp.*"))
+
+
+def test_partial_last_line_does_not_glue_the_next_row(tmp_path):
+    """S2: a results file cut mid-line (ENOSPC) gets a newline before the next append"""
+    db = b"x"
+    argv, env, res, _ = setup_driver(tmp_path, [("u", sha(db))], {"u": db})
+    res.write_text(row("w", NEW, "OK", "final") + "\n" + "w2\tdead")     # a cut row, no newline
+    assert subprocess.run(argv, env=env, capture_output=True, text=True, timeout=60).returncode == 0
+    lines = res.read_text().splitlines()
+    assert lines[1] == "w2\tdead" and lines[2].split("\t")[:3] == ["u", sha(db), "OK"]
+
+
+def test_partial_last_line_does_not_glue_a_merged_spill(tmp_path):
+    db = b"x"
+    argv, env, res, _ = setup_driver(tmp_path, [("u", sha(db))], {"u": db})
+    res.write_text("w2\tdead")
+    (tmp_path / "results.tsv.pending.h.1.1.1").write_text(row("w", NEW, "OK", "final") + "\n")
+    assert subprocess.run(argv, env=env, capture_output=True, text=True, timeout=60).returncode == 0
+    lines = res.read_text().splitlines()
+    assert lines[0] == "w2\tdead" and lines[1].split("\t")[:3] == ["w", NEW, "OK"]
+
+
+def test_sweep_clear_also_clears_spill_files(tmp_path):
+    """S3: a GIVEN-UP row cleared from RESULTS must not come back from a not-yet-merged spill file"""
+    r = tmp_path / "results.tsv"
+    r.write_text(row("u", NEW, "GIVEN-UP", "final") + "\n")
+    sp = tmp_path / "results.tsv.pending.h.1.1.1"
+    sp.write_text(row("u", NEW, "GIVEN-UP", "final") + "\n")
+    keep = tmp_path / "results.tsv.pending.h.1.1.2"
+    keep.write_text(row("v", NEW, "OK", "final") + "\n")
+    assert subprocess.run(["bash", str(CLEAR), str(r), "u", NEW, "GIVEN-UP"]).returncode == 0
+    assert r.read_text() == "" and not sp.exists() and keep.exists()
+    pend = sorted(p.name for p in tmp_path.glob("results.tsv.pending.*"))
+    assert pend == [keep.name], "a backup must not land inside the pending glob"
+    assert not done(tmp_path, [], "u", NEW, "ok")
+
+
+def test_sweep_clear_spill_only_row(tmp_path):
+    r = tmp_path / "results.tsv"
+    r.write_text(row("v", NEW, "OK", "final") + "\n")
+    sp = tmp_path / "results.tsv.pending.h.1.1.1"
+    sp.write_text(row("u", NEW, "GIVEN-UP", "final") + "\n")
+    assert subprocess.run(["bash", str(CLEAR), str(r), "u", NEW, "GIVEN-UP"]).returncode == 0
+    assert not sp.exists() and r.read_text().startswith("v\t")

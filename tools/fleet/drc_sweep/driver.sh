@@ -33,7 +33,7 @@
 #         is taken over once its mtime is older than CLAIM_TTL_S: such a unit is blocked for up to CLAIM_TTL_S (8 h), bounded;
 #       - row() waits at most ROW_LOCK_WAIT_S (60 s) per try for RESULTS.lock, sleeps ROW_RETRY_SLEEP_S (5 s) after any
 #         failed try (never spins), and after ROW_LOCK_TRIES (20, about 20 min with a hung lock holder) writes the row to
-#         RESULTS.pending.<host>.<pid> with an ERROR; every pass merges spill files back, and the done check reads the
+#         RESULTS.pending.<host>.<pid>.<ns>.<rand> (one complete file per row, renamed into place) with an ERROR; every pass merges spill files back, and the done check reads the
 #         spill files too, so a spilled result is neither lost nor re-measured.  Non-positive / non-numeric values fall back to the defaults with a WARN;
 #       - do not share one staging root between hosts over NFS unless it is mounted actimeo=0 (attribute caching breaks
 #         mkdir atomicity as seen by another client).
@@ -87,14 +87,22 @@ row(){ # append under RESULTS.lock (the lock sweep_clear.sh holds).  Each try wa
   # ERROR (the result is not lost) and the driver continues.  merge_pending() appends spill files at the start of every pass.
   local i=0 line; line=$(printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s" "$@")
   while [ "$i" -lt "$ROW_LOCK_TRIES" ]; do
-    ( flock -w "$ROW_LOCK_WAIT_S" 9 || exit 75; printf '%s\n' "$line" >> "$R" ) 9>>"$R.lock" 2>/dev/null && return 0
+    ( flock -w "$ROW_LOCK_WAIT_S" 9 || exit 75; ensure_nl "$R" && printf '%s\n' "$line" >> "$R" ) 9>>"$R.lock" 2>/dev/null && return 0
     i=$((i+1)); log "WARN results append of $1 $2 $3 failed (try $i/$ROW_LOCK_TRIES: lock $R.lock busy > ${ROW_LOCK_WAIT_S} s or unusable); sleeping ${ROW_RETRY_SLEEP_S} s"
     sleep "$ROW_RETRY_SLEEP_S"
   done
-  local spill="$R.pending.$ME_HOST.$$"
-  printf '%s\n' "$line" >> "$spill"
-  log "ERROR results append of $1 $2 $3 failed $ROW_LOCK_TRIES times: row SPILLED to $spill (merged into $R by a later pass; the done check reads it meanwhile)"
+  # one spill FILE per row, written to a temp name and renamed complete: a concurrent merge (cat + rm of a whole file) can
+  # never see a half-written row or drop a row appended after its cat
+  local spill="$R.pending.$ME_HOST.$$.$(date +%s%N).$RANDOM" tmp
+  if tmp=$(mktemp "$R.spilltmp.XXXXXX" 2>/dev/null) && printf '%s\n' "$line" > "$tmp" 2>/dev/null && mv "$tmp" "$spill" 2>/dev/null; then
+    log "ERROR results append of $1 $2 $3 failed $ROW_LOCK_TRIES times: row SPILLED to $spill (merged into $R by a later pass; the done check reads it meanwhile)"
+  else
+    [ -n "${tmp:-}" ] && rm -f "$tmp"
+    log "CRITICAL results append AND spill of $1 $2 $3 failed (disk full?): ROW KEPT ONLY IN THIS LOG: $line"
+  fi
 }
+ensure_nl(){ # a file whose last byte is not a newline (a write cut by ENOSPC) gets one, so the next row never glues onto it
+  [ -s "$1" ] || return 0; [ -z "$(tail -c1 "$1")" ] || printf '\n' >> "$1"; }
 is_done(){ # unit sha: a finished row in RESULTS or in a not-yet-merged spill file of it
   local f; bash "$DONE" "$R" "$1" "$2" "$MODE" && return 0
   for f in "$R".pending.*; do [ -f "$f" ] && bash "$DONE" "$f" "$1" "$2" "$MODE" && return 0; done; return 1; }
@@ -102,7 +110,7 @@ merge_pending(){ # append spill files into RESULTS under the lock (one try, no w
   local f
   for f in "$R".pending.*; do
     [ -f "$f" ] || continue
-    ( flock -w "$ROW_LOCK_WAIT_S" 9 || exit 75; cat "$f" >> "$R" && rm -f "$f" ) 9>>"$R.lock" 2>/dev/null \
+    ( flock -w "$ROW_LOCK_WAIT_S" 9 || exit 75; ensure_nl "$R" && cat "$f" >> "$R" && rm -f "$f" ) 9>>"$R.lock" 2>/dev/null \
       && log "merged spilled rows of $f into $R" || log "WARN could not merge $f yet"
   done
 }
