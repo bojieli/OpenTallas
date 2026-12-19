@@ -42,21 +42,44 @@ def read_wave(path):
 
 
 def sweep_rows(coord):
-    """-> {database sha: (real count, source file)} of the judged sweep rows (OK rows; the worse count when a database has two)"""
-    out = {}
+    """-> ({database sha: (real count, source file)}, {database sha: (status, source file)}) of the judged sweep rows.  OK rows give the count (the worse count when a
+    database has two); a database whose LAST row in any one file has a status other than OK (a FAILED-rc row) is in the second dict and stops the plan"""
+    out, failed = {}, {}
     ev = Path(coord) / "lanes" / "evidence"
     for name in SWEEP_FILES:
         try:
             lines = (ev / name).read_text().split("\n")
         except OSError:
             continue
+        last = {}
         for ln in lines:
             c = ln.split("\t")
-            if len(c) > 3 and HEX64.match(c[1]) and c[2] == "OK" and c[3].isdigit():
-                n = int(c[3])
-                if c[1] not in out or n > out[c[1]][0]:
-                    out[c[1]] = (n, name)
-    return out
+            if len(c) > 3 and HEX64.match(c[1]):
+                last[c[1]] = c[2]
+                if c[2] == "OK" and c[3].isdigit():
+                    n = int(c[3])
+                    if c[1] not in out or n > out[c[1]][0]:
+                        out[c[1]] = (n, name)
+        for sha, st in last.items():
+            if st != "OK":
+                failed[sha] = (st, name)
+    return out, failed
+
+
+def evidence_for(coord, unit, db, source):
+    """-> the path the SWAP-ALLOWED gate text cites for a database whose sweep row says real 0: the unit's markers/<unit>/result.json ONLY when that file names this
+    exact database (its odb_sha256); a result.json of another database is refused; with no such file (S81 results-file sweeps) the results file the row was found in"""
+    import json
+    rj = Path(coord) / "lanes" / "evidence" / "SIGNED-DRC-SWEEP2" / "markers" / unit / "result.json"
+    if rj.is_file():
+        try:
+            got = json.loads(rj.read_text()).get("odb_sha256")
+        except (OSError, ValueError):
+            got = None
+        if got != db:
+            raise ValueError("%s names database %s, not %s: the evidence is of another database" % (rj.name, str(got)[:12], db[:12]))
+        return "lanes/evidence/SIGNED-DRC-SWEEP2/markers/%s/result.json" % unit
+    return "lanes/evidence/" + source
 
 
 def counted_db(coord):
@@ -81,11 +104,14 @@ def counted_db(coord):
 def plan(wave, coord, index=None):
     """-> (text, summary dict).  Pure read: nothing is written or run"""
     coord = Path(coord)
-    sweeps, counted = sweep_rows(coord), counted_db(coord)
-    pairs = swap_allowed.index_rows(index) if index else (set(), set())
-    names, recs = pairs
+    if not index or not Path(index).is_file():
+        raise ValueError("the archive index is not readable (%s): the plan needs it to tell INDEXED from ENQUEUE; refusing to plan" % (index,))
+    sweeps, failed = sweep_rows(coord)
+    counted = counted_db(coord)
+    names, recs = swap_allowed.index_rows(index)
     allowed = swap_allowed.read(coord / "lanes")[0]
     lines, summ = [], dict(units=len(wave), current=0, stop=0, sweep=0, enqueue=0, row=0, row_exists=0)
+    stopped = set()
     for w in wave:
         adie = swap_allowed.TALLY_TO_ARCHIVE[w["die"]]
         head = "%s %s  db %s record %s" % (w["die"], w["unit"], w["db"][:12], w["record"][:12])
@@ -95,7 +121,12 @@ def plan(wave, coord, index=None):
             continue
         real = sweeps.get(w["db"])
         steps = []
-        if real is None:
+        if w["db"] in failed:
+            real = None
+            steps.append("1 SWEEP: STOP, the sweep row of this database is %s in %s (a failed sweep is not a measurement): re-sweep first" % failed[w["db"]])
+            summ["stop"] += 1
+            stopped.add(w["db"])
+        elif real is None:
             steps.append("1 SWEEP: NOT SWEPT (no judged row for this database): sweep first, then re-plan")
             summ["sweep"] += 1
         elif real[0] > 0:
@@ -114,14 +145,16 @@ def plan(wave, coord, index=None):
             steps.append("3 SWAP-ALLOWED: ROW EXISTS")
             summ["row_exists"] += 1
         elif real is not None and real[0] == 0 and indexed:
-            ev = "lanes/evidence/SIGNED-DRC-SWEEP2/markers/%s/result.json" % w["unit"]
-            gate = "gate PASS: judged drc_truth sweep real 0 on %s, evidence %s (row in %s)" % (w["db"][:12], ev, real[1])
             try:
+                ev = evidence_for(coord, w["unit"], w["db"], real[1])
+                gate = "gate PASS: judged drc_truth sweep real 0 on %s, evidence %s (sweep row of this database in %s)" % (w["db"][:12], ev, real[1])
                 row, _ = swap_allowed.append(coord / "lanes", w["die"], w["unit"], w["record"], gate, index=index, write=False, coord=coord)
                 steps.append("3 SWAP-ALLOWED (dry row, writer validated it): %s" % row.replace("\t", " | ")[:260])
                 summ["row"] += 1
             except ValueError as e:
                 steps.append("3 SWAP-ALLOWED: refused by the writer: %s" % e)
+        elif w["db"] in stopped:
+            steps.append("3 SWAP-ALLOWED: waits for a good sweep")
         else:
             steps.append("3 SWAP-ALLOWED: waits for %s" % " and ".join(x for x, ok in (("a real-0 sweep", real is not None and real[0] == 0), ("the record in the index", indexed)) if not ok))
         lines.append(head + "\n  " + "\n  ".join(steps))
@@ -138,10 +171,14 @@ def main(argv=None):
     ap.add_argument("--index", default=None)
     a = ap.parse_args(argv)
     import hub_coord
-    coord = hub_coord.resolve(a.coord)
+    try:
+        coord = hub_coord.resolve(a.coord)
+    except hub_coord.CoordError as e:
+        print("credit_repair: %s" % str(e).splitlines()[0], file=sys.stderr)
+        return 2
     index = Path(a.index or os.environ.get("COUNT_INDEX") or (Path.home() / ".local/state/fleet-viz/agidock_archive_index.json"))
     try:
-        text, _ = plan(read_wave(a.wave), coord, index if index.exists() else None)
+        text, _ = plan(read_wave(a.wave), coord, index)
     except (ValueError, OSError) as e:
         print("credit_repair: %s" % e, file=sys.stderr)
         return 2

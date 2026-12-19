@@ -18,9 +18,9 @@ def _tree(tmp_path):
     lanes = tmp_path / "lanes"
     ev = lanes / "evidence" / "SIGNED-DRC-SWEEP2"
     (ev / "markers" / "u_ready").mkdir(parents=True)
-    (ev / "markers" / "u_ready" / "result.json").write_text("{}\n")
+    (ev / "markers" / "u_ready" / "result.json").write_text(json.dumps({"odb_sha256": DBS["ready"]}))
     (ev / "markers" / "u_exists").mkdir(parents=True)
-    (ev / "markers" / "u_exists" / "result.json").write_text("{}\n")
+    (ev / "markers" / "u_exists" / "result.json").write_text(json.dumps({"odb_sha256": DBS["exists"]}))
     (ev / "results.tsv").write_text("".join("%s\t%s\tOK\t%d\t10\n" % (u, DBS[k], n) for u, k, n in (
         ("u_cur", "cur", 0), ("u_bad", "bad", 5), ("u_unindexed", "unindexed", 0), ("u_ready", "ready", 0), ("u_exists", "exists", 0))))
     (lanes / "STAGE1-TALLY.tsv").write_text("# t\ndie\tunit\todb_sha256\nQC\tu_cur\t%s\n" % DBS["cur"])
@@ -53,9 +53,15 @@ def test_plan_writes_nothing_and_reports_a_row_the_writer_refuses(tmp_path):
     before = sorted(str(p.relative_to(tmp_path)) + str(p.stat().st_size) for p in tmp_path.rglob("*") if p.is_file())
     C.plan(C.read_wave(wave), tmp_path, idx)
     assert sorted(str(p.relative_to(tmp_path)) + str(p.stat().st_size) for p in tmp_path.rglob("*") if p.is_file()) == before          # nothing written
-    os.remove(tmp_path / "lanes/evidence/SIGNED-DRC-SWEEP2/markers/u_ready/result.json")                                              # the cited evidence file is gone
-    text, s = C.plan(C.read_wave(wave), tmp_path, idx)
-    assert s["row"] == 0 and "refused by the writer" in text and "does not exist as a file" in text
+    def boom(*a, **k):
+        raise ValueError("boom: the writer refuses this row")
+    mp = pytest.MonkeyPatch()
+    mp.setattr(swap_allowed, "append", boom)
+    try:
+        text, s = C.plan(C.read_wave(wave), tmp_path, idx)
+    finally:
+        mp.undo()
+    assert s["row"] == 0 and "refused by the writer: boom" in text
 
 
 def test_a_malformed_wave_row_is_an_error_not_skipped(tmp_path):
@@ -70,6 +76,44 @@ def test_the_worse_of_two_sweep_rows_wins(tmp_path):
     ev = tmp_path / "lanes" / "evidence" / "SIGNED-DRC-SWEEP2"
     ev.mkdir(parents=True)
     (ev / "results.tsv").write_text("u\t%s\tOK\t0\t1\n" % H("a"))
-    (ev / "results-s81-other-lane.tsv").write_text("u\t%s\tOK\t3\t1\nu\t%s\tFAIL\t0\t1\nu\t%s\tOK\tx\t1\n" % (H("a"), H("b"), H("c")))
-    got = C.sweep_rows(tmp_path)
-    assert got == {H("a"): (3, "SIGNED-DRC-SWEEP2/results-s81-other-lane.tsv")}                  # worse count wins; non-OK and non-numeric rows are ignored
+    (ev / "results-s81-other-lane.tsv").write_text("u\t%s\tOK\t3\t1\nu\t%s\tFAIL\t0\t1\nu\t%s\tOK\tx\t1\nu\tnot-a-sha\tOK\t9\t1\n" % (H("a"), H("b"), H("c")))
+    got, failed = C.sweep_rows(tmp_path)
+    assert got == {H("a"): (3, "SIGNED-DRC-SWEEP2/results-s81-other-lane.tsv")}                  # worse count wins; non-numeric rows are ignored
+    assert failed == {H("b"): ("FAIL", "SIGNED-DRC-SWEEP2/results-s81-other-lane.tsv")}          # a non-OK last row is a failed sweep, not nothing
+
+
+def test_the_evidence_must_name_the_exact_database(tmp_path):
+    """review of #329: markers/<unit>/result.json can be the OLD database's result, and S81 results-file sweeps have none"""
+    idx, wave = _tree(tmp_path)
+    rj = tmp_path / "lanes/evidence/SIGNED-DRC-SWEEP2/markers/u_ready/result.json"
+    rj.write_text(json.dumps({"odb_sha256": H("9")}))                                                  # a result of ANOTHER database
+    text, s = C.plan(C.read_wave(wave), tmp_path, idx)
+    assert s["row"] == 0 and "the evidence is of another database" in text
+    rj.unlink()                                                                                        # no marker file (an S81 results-file sweep): cite the results file the row is in
+    text, s = C.plan(C.read_wave(wave), tmp_path, idx)
+    assert s["row"] == 1 and "lanes/evidence/SIGNED-DRC-SWEEP2/results.tsv" in text and "markers/u_ready" not in text.split("u_ready")[1].split("QC ")[0]
+
+
+def test_a_missing_index_a_failed_sweep_and_a_hub_refusal_stop_cleanly(tmp_path, capsys, monkeypatch):
+    import pytest
+    idx, wave = _tree(tmp_path)
+    for bad in (None, tmp_path / "nope.json"):
+        with pytest.raises(ValueError, match="archive index is not readable"):
+            C.plan(C.read_wave(wave), tmp_path, bad)                                                   # not 'ENQUEUE' for every unit
+    ev = tmp_path / "lanes/evidence/SIGNED-DRC-SWEEP2/results.tsv"
+    ev.write_text(ev.read_text() + "u_ready\t%s\tFAILED-rc137\t0\t10\n" % DBS["ready"])           # the newest row of the database is a failed run
+    text, s = C.plan(C.read_wave(wave), tmp_path, idx)
+    assert s["row"] == 0 and "STOP, the sweep row of this database is FAILED-rc137" in text
+    monkeypatch.delenv("COUNT_COORD_ALLOW_NONHUB", raising=False)
+    monkeypatch.delenv("COUNT_COORD", raising=False)
+    assert C.main(["plan", "--wave", str(wave), "--coord", str(tmp_path / "not-the-hub")]) == 2           # a CoordError is a clean message, not a traceback
+    assert "credit_repair:" in capsys.readouterr().err
+
+
+def test_the_enqueue_flags_are_passed_through(tmp_path):
+    idx, wave = _tree(tmp_path)
+    wave.write_text(wave.read_text().replace("/k/u_nosweep/signoff.json\t%s\t%s\n" % (RECS["nosweep"], DBS["nosweep"]),
+                                             "/k/u_nosweep/signoff.json\t%s\t%s\t--supersede-die QC\n" % (RECS["nosweep"], DBS["nosweep"])))
+    text, _ = C.plan(C.read_wave(wave), tmp_path, idx)
+    assert "enqueue /k/u_nosweep/signoff.json --die qwen_compute --element u_nosweep --supersede-die QC" in text
+
