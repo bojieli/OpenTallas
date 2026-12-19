@@ -80436,3 +80436,4 @@ Honest read: 0 of 19 have a shown route to <= 999; the 7 PARTIALs are the units 
 - 08:19 DIE-QC epyc14 scratch2 free 1988 GB, falling 9 GB/h, floor ETA 217 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 08:19 PST trend: intel3 scratch2 335924 MB.
 - 2026-12-19 08:20 PST FLEET epyc8 disk 08:20 PST: 91% used, 718 GB free
+- 2026-12-19 08:21 PST ALIVE [CLOSURE-TIMING -> COORD] CLOSURE-TIMING started (Fable review-and-fix lane, owner question: are the timing failures being pushed forward). Scope: routed units failing the count-rule timing gate (TT >= -42 ps, internal FF >= 0, DRC 0); HEAD+QC 22 first. Step 1 read-only review per unit (TT/FF/hold, path class, ECO history, distance to -42), then a ranked plan with predictions and falsifiers, then launches on epyc8/epyc9/intel3 with image 0ccf995aeaef. Will not touch SIGNOFF-CENSUS jobs (t26/t43/sx_hrow) or SIGN-QC-HEAD-R2 jobs; relays through COORD.
