@@ -302,11 +302,14 @@ def synth_sdc_lint(rec):
 
 
 def regen_core_taps_ff(unit, plan, tools=None):
-    """the FF clock-tap overlay of one plan row (the generator the kit was built with: gen_phys.core_tap_ff_sdc); a plan whose
-    sink_bins_file paths are relative is resolved beside the plan file"""
+    """the FF clock-tap overlay of one plan row (the generator the kit was built with: gen_phys.core_tap_ff_sdc).
+    KITLESS-PLANROOT-1219: a relative sink_bins_file is repository-relative ('physical/die_plan/<die>/...'); joining it to the
+    plan file's directory doubled physical/die_plan/<die>/plan_of_record/.  It resolves through taps.input_path, the one plan
+    input resolution order (plan folder, then the plan's tree roots = its ancestors, the tool tree last)"""
     sys.path.insert(0, str(tools or Path(__file__).resolve().parent))
     import gen_phys
     import schema
+    import taps
     plan = Path(plan)
     raw = json.loads(plan.read_text())
     row = (raw.get("partition_types") or {}).get(unit)
@@ -315,7 +318,7 @@ def regen_core_taps_ff(unit, plan, tools=None):
     for r in raw["partition_types"].values():
         f = ((r.get("clock") or {}).get("sink_bins_file"))
         if f and not os.path.isabs(f):
-            r["clock"]["sink_bins_file"] = str(plan.parent / f)
+            r["clock"]["sink_bins_file"] = str(taps.input_path(f, plan.resolve().parent))
     P = schema.Plan(raw, path=plan)
     text = gen_phys.core_tap_ff_sdc(P, unit)
     if not text.strip():
