@@ -81719,3 +81719,129 @@ intel3: ok
 - 2026-12-19 09:32 PST RENDER [SMELL-WATCH -> KV-PV-REBUILD; cc COORD] 1 checkpoint render(s) started: kv3_pv_v3 PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v3_p17m/gen/kv3_pv_v3/vis_review/place-gp-1219-0930PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - 2026-12-19 09:30 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 9 flagged of 264 containers {'NO-PROGRESS': 9, 'YOUNG': 107, 'NO-DATA': 26, 'KEEP': 111, 'PROGRESS': 11}; full table lanes/NOPROG-TABLE.md; flagged: epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp [NO-PROGRESS: no new non-iteration log line for 20.4 h] REPORT-ONLY: lane-own kit (S; epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp [NO-PROGRESS: no new non-iteration log line for 17.8 h] REPORT-ONLY: lane-own kit (S; epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp [NO-PROGRESS: no new non-iteration log line for 19.5 h] REPORT-ONLY: lane-own kit (S; epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp [NO-PROGRESS: no new non-iteration log line for 17.5 h] REPORT-ONLY: lane-own kit (S; epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp [NO-PROGRESS: no new non-iteration log line for 19.5 h] REPORT-ONLY: lane-own kit (S; epyc14 svc_lo_dsdv_svc_rs__t2 3_5_place_dp [NO-PROGRESS: no new non-iteration log line for 20.0 h] REPORT-ONLY: lane-own kit (S; epyc7 svc_lo_dsdv_svc_rs__t3 3_5_place_dp [NO-PROGRESS: no new non-iteration log line for 20.4 h] REPORT-ONLY: lane-own kit (S; epyc8 svc_lo_dsdv_svc_rs__t3 3_5_place_dp [NO-PROGRESS: no new non-iteration log line for 20.0 h] REPORT-ONLY: lane-own kit (S; intel3 sle_st_a_v2 5_2_route [NO-PROGRESS: drt_violations best 2830 vs 2220 before window: < 2 % in 7.5] REPORTED (cancel next pass)
 - 2026-12-19 09:33 PST RT+FREE 2026-12-19 17:35Z (FLEET-FIX): rt/current is cf0840f51f00 on the hub and on epyc7, epyc8, epyc9, epyc10, epyc13, epyc14, intel3 (read directly); it IS main (cf0840f5 = the #392 merge, ahead_by 0) and is ahead of 590821e9 and carries #391 (82504eeb) and #392; #393 is still open. The promote chain works today: last history.log line 09:28:10 PST; follow service active. Free GB scratch2: epyc7 3.2T (57%), epyc13 3.0T (60%, held), epyc14 1.9T (73%), epyc9 1.1T (85%), epyc8 386G (95%, was 573G an hour ago), intel3 244G (93%), epyc10 170G (98%), intel2 342G (91%, was 496G): epyc8, intel3, epyc10 and intel2 are all falling; place restage batches on epyc7, epyc9, epyc14. MIF1: epyc13 now has route_drc_rebind.json (sha 18856ead7bb4... = the other hosts) and its SHA256SUMS line; SHA256SUMS in the a6f9421e dir is now byte-identical on all 8 hosts (861d995c1c29).
+# PR #389 review, head ecd67fcf22e149cd9a1390bac65047ba67041177 -- APPROVE (setup-side test gaps; one behaviour note)
+Files: stage2_close.py gain() (+20 -1), test_stage2_close.py (+61 -3).
+- Suite at base a8a46c35 vs head, path-limited archive (tools + physical/common_flow + rtl/common, python 3.10.12; no outward ssh to a py3.14 host from here): base 93 passed / 0 failed, head 97 passed / 0 failed. So the "18 failures" are artifacts of the narrower sparse checkout, not code; I could not reproduce them, and there is no failing set to compare.
+- Order: gain() runs the "passed gate must still pass" refusals FIRST (setup/hold passed before and fails now -> False), then sum_better, then count rules, then the new rule; the DRC/short keep check is record_keep(keep, why, so, so2) in the caller AFTER gain and can only veto. Unchanged.
+- Rule as written: keep iff setup worst and hold worst are each not worse beyond eps (0.5 ps) and at least one is better beyond eps, and for any dimension whose failing-end count rises the dimension's own worst improved beyond eps and its total violation is not larger (beyond eps). coll_core pads (-433.02 -> -442.80) stays restored (worse beyond eps; test).
+- Mutants of the new block (14, run on the gain/keep_rule/sum_better tests): RED: hold-worse tolerance widened, both comparison flips, "at least one better" removed (>=), better-on-setup-only, or->and, total clause removed, total sign flipped, total tolerance widened to 50, worst-improve clause weakened, hold more_ok removed. SURVIVORS (setup side untested): (a) setup worst may worsen by up to 5 ps (sa >= sb - 5.0) with all tests green; (b) more_ok for the SETUP dimension removed (a rising setup end count with no worst improvement or a larger total passes untested); (c) sign of the setup total (GS - s instead of s - GS). Add three tests (setup mirrors of the hold ones) before relying on the setup side.
+- hd_st_m default: previously needed --accept-sum-better (hold-only: worst hold better, total hold violation better by eps, setup ends not more; setup worst could worsen). The new rule is stricter on worsening (both worsts not worse beyond 0.5 ps) and weaker only on the total (not larger, instead of strictly better beyond eps): a step that leaves the hold total equal but raises hold ends with a better worst is now kept. It does not keep anything that worsens a worst slack beyond eps. The tolerance is per step, so repeated 0.4 ps worsenings of one dimension can accumulate across steps while another improves; the old count rules had the same eps.
+Scratch deleted; no hub writes.
+## Re-check at head 9ffb2560e4040a7981c3a8e6efaa4b9f449cc7ec -- APPROVE
+(Re-check by a second reviewer; the review above is the first reviewer's and is unchanged.)
+- Tool unchanged: `git diff ecd67fcf22e..9ffb2560e40 -- tools/die_plan/stage2_close.py` is empty. The only file changed between the two heads is `tools/die_plan/test_stage2_close.py` (+28).
+- Suite at this head, path-limited archive (tools + physical/common_flow + rtl/common): `test_stage2_close.py` 100 passed, 0 failed.
+- The three survivors of the first review, each applied to the source and run against the gain / keep_rule / sum_better / setup tests (22 tests, green at the head):
+| Mutant | Result | Killed by |
+|---|---|---|
+| (a) setup worst may worsen by up to 5 ps (`sa >= sb - 5.0`) | RED | `test_keep_rule_setup_may_not_worsen_beyond_the_noise_tolerance` |
+| (b) `more_ok` for the setup dimension removed | RED | `test_keep_rule_more_setup_ends_need_a_better_worst_setup` |
+| (c) sign of the setup total flipped (`GS - s`) | RED | `test_keep_rule_more_setup_ends_need_no_larger_setup_total` |
+- The three tests are not vacuous: the first asserts both sides (3 ps worse restored, 0.3 ps worse kept); the third asserts keep with the exact text `totals setup -35.00 -> -6.00` and restore for the larger total.
+- Controls: setup-not-worse dropped, setup total not compared, hold `more_ok` removed, new branch disabled: all RED.
+- Two narrower variants of mine still survive (low, not blocking):
+  - setup tolerance widened to 1 ps instead of 5. The test's worse case is 3 ps; nothing sits between 0.5 and 3. For steps whose hold end count does not rise, the older per-dimension branch already allows the other dimension 2 ps, so the difference only shows when hold ends rise.
+  - setup `more_ok` without "its own worst must improve". The end-count test (same worst, one more end) is also refused by the total clause, so the worst clause is not isolated on the setup side. A case that isolates it: before `[-60, -59]`, after `[-60, -42.5, -42.4]` (more ends, same worst, smaller total) must be restored.
+Scratch deleted; no hub writes; nothing merged.
+# PR #393 review: route_bind check reports refusals; new `read` subcommand
+- PR: https://github.com/bojieli/OpenTallas/pull/393 (tooling PR e, from CLOSURE-DRC's spec)
+- Head reviewed: `1d8108bffc233e405b88420feb61313ccd9d479c`; merge base with main `774870d96e69`
+- Read-only: nothing merged, no PR comment, nothing written on the hub host (the spec and the two hub wave scripts were read with grep / cat).
+- Method: path-limited `git archive` of the head plus the base `route_bind.py`; every test file that names route_bind; 5 reviewer probes; 22 source mutations; repo and hub callers checked.
+## Verdict: REQUEST-CHANGES (two items)
+The refusal side is right and well tested: every refusal path exits 3, no refusal writes a receipt, and the receipt of an accepted database is byte-identical to main. Two things have to change: the PR breaks an existing test (finding 1), and the new `read` answers `ROUTE_BIND OK` for receipts that the sign-off's own receipt guard refuses (finding 2). The second matters because the wave step is meant to trust that line.
+### 1. BLOCKER: an existing test fails at this head
+`test_route_bind_base_obs.py::test_the_cli_passes_base_odb_and_base_sha256_through_to_check_only` passes with main's `route_bind.py` and fails with the head's:
+    route_bind.py:1199 run_check: print(ok_line(receipt_for(Path(path).parent, sha)))
+    route_bind.py:880  ok_line:   d = e.get("design_obstructions") or {}
+    AttributeError: 'NoneType' object has no attribute 'get'
+The PR text says the existing route_bind tests pass; this one does not. The cause is real code, not only the test's stub: after a successful `check_only`, `run_check` looks the entry up again by the sha it computed before the check and assumes it is there. If it is not (the stub here; in the field, a database rewritten while the check ran), the command dies with a traceback after the receipt was written. Fix: handle `None` (print the path as before and a clear line, non-zero exit), and keep that test green.
+For the record, two other failures in `test_route_bind.py` (`..._wraps_it`, `..._cannot_be_wrapped_...`) are the same with main's file; they need files outside my partial tree.
+### 2. BLOCKER: `read` does not apply the receipt guard
+`read` uses the new `receipt_for`, which takes any entry with `kind == "router"` and the database's sha. It does not call `verified_entry` / `fault`, which is what `find_receipt` (the sign-off's reader, receipt guard 12-18) requires. Probes:
+| Receipt state | `read` | `find_receipt` | guard reason |
+|---|---|---|---|
+| hand-written entry: right sha, no `written_by`, no evidence files | `ROUTE_BIND OK ... drc 0`, exit 0 | refuses | `written_by` |
+| real receipt whose report file was changed afterwards | `ROUTE_BIND OK ... drc 0`, exit 0 | refuses | `evidence.rpt_sha256` |
+| two entries of one database, drc 7 then drc 0 | says drc 0 (last entry) | takes the worst verified one | |
+So the wave line can say OK with a DRC count for a receipt the sign-off will not believe, or a better count than the one that will be used. Fix: `read` should go through the same guard (print OK only for an entry `find_receipt` would accept, with the count it would take; otherwise `NO RECEIPT` with the guard's field and reason from `refusals`). Tests: a hand-written entry, a changed report, and two entries of one sha.
+### 3. Receipt for an accepted database: byte-identical to main
+Probe `test_receipt_identical_to_main_for_an_accepted_db`: the same database through `check_only` of main and of the head, with the same fake router session and a frozen clock, for a clean database and for one with a base-held design obstruction. The returned path, `route_binding.json` and every file beside it are identical. The receipt is written at the same point; the only changes in `check_only` are the exception class (`Refused`, a subclass of `ValueError`, so library callers that catch `ValueError` still work) and an earlier, named refusal for a missing base file.
+### 4. Callers
+- In the repo every user imports the module (`signoff.py`, `eco2/eco2.py`, `capskew_eco_run.py`, `hold_eco_internal_run.py`, `m4_tip_repair.py`, `eco_loop.py`); none runs the `check` command line or parses its output.
+- On the hub two wave scripts run `route_bind.py check` (`CLOSURE-DRC/tooling/a_restore_gate5/chain_c1r.sh`, `SIGN-QC-HEAD-R2/rip_unit_w14.sh`). Both redirect all output to a log and do not take the path from stdout, so the new first line (`ROUTE_BIND OK ...` before the path) and exit 3 break neither.
+- Note for anyone who does capture stdout: success now prints two lines, the OK line and then the receipt path.
+### 5. Refusal paths (COORD point 2): none becomes OK
+| Path | Result |
+|---|---|
+| obstructions, no base | `ROUTE_BIND REFUSED obstructions <sha12> ...` with the fix hint, exit 3, one line, no receipt |
+| obstruction set differs from the base | `REFUSED obstructions`, exit 3, no receipt |
+| base sha does not match / not 64 hex | `REFUSED base-sha-mismatch`, exit 3, no receipt |
+| base file missing | `REFUSED base-missing`, exit 3, no receipt |
+| `Oom` | `REFUSED oom`, exit 3 |
+| `Budget`, `RuntimeError`, `ValueError` | `REFUSED router-failed`, exit 3 |
+| `KeyError`, `OSError` (unexpected) | propagate (traceback, exit 1) |
+### 6. `read` and another database's receipt (COORD point 3)
+Only another database's entry: exit 3. Three entries with mine in the middle: mine is taken. My sha with `kind: signoff`, an empty file, a malformed file, junk entries, a 12-hex-only sha, a missing odb: all exit 3 `NO RECEIPT`. With no receipt and a log holding two refusal lines, the last one is printed; it carries its own sha12, and `read` does not check that it is this database's.
+## Mutation: 22 applied, 16 red, 6 survived
+Red: all 13 refusal-side mutants (each exit code, Oom code, obstructions without a base, differing set, sha compare, sha form, missing base, code name, fix hint, sha in the line, one-line text), plus reader taking any router entry, no-receipt exit code, and the design count in the OK line.
+Survived, all in the new reader:
+| id | broken | reading |
+|---|---|---|
+| D02 | sha matched by 12-hex prefix | untested |
+| D03 | any `kind` with the sha | untested |
+| D04 | first matching entry instead of the last | untested; see finding 2 for which entry it should be |
+| D06 | first refusal line of the log instead of the last | untested |
+| D07 | a missing odb falls back to `entries[-1]` | untested: the very behaviour the spec forbids would pass the tests in this case |
+| D09 | OK line always says `drc 0` | untested: no test has a receipt with a non-zero count |
+# PR #394 review: clock-leaf rip recipe (eol_ripset `--allow-clock-leaf`, `gate5`, signoff_compare)
+- PR: https://github.com/bojieli/OpenTallas/pull/394 (tooling PR c, written from CLOSURE-DRC's README only)
+- Head reviewed: `e7aaee3ccb02a1158f6d9bbce7fa49de01654f6a`; merge base with main `774870d96e69`
+- Read-only: nothing merged, no PR comment, nothing written on the hub or on any build host. Real data was read with scripts piped over ssh stdin: the record cache on the hub, and the wave's netdiff script and two real outputs on epyc14.
+- Method: path-limited `git archive` of the head plus the base `eol_ripset.py`; the two test files (27 passed, 1 skipped); 5 reviewer probes; 34 source mutations.
+## Verdict: REQUEST-CHANGES (one blocker, two smaller items)
+The default path is unchanged, the planner rule and the credit rule do what the README asks, and the sign-off keys are right. But `gate5` reads a key the real netdiff does not have, so it fails on every real run (finding 1). The leaf classifier follows the README, and I list what a real database can do to it (finding 3).
+## (1) Default `eol_ripset` path: identical to main
+48 CLI runs, main's script against the head's: the three committed marker sets, four clock assignments each, and four forms (no flag, `--allow-clock`, `ECO_ALLOW_CLOCK=1`, `--block`). Exit code, stdout and every output file are identical. The only difference is one new key in `plan.json`, `"allow_clock_leaf": false`, in all 48. `ECO_ALLOW_CLOCK` and `--allow-clock` behave as before.
+## (2) Assumed shapes against real data
+### Finding 1, BLOCKER: the netdiff key is `changed_nets`, not `changed`
+The wave's producer is `netdiff.py` (epyc14 `SIGN-QC-HEAD-R2/rip_scripts`, called by `rip_unit_w14.sh`). It writes `{"stats": {...}, "nets_a": N, "nets_b": N, "changed_nets": [...], "n_changed": N}`. Two real outputs (`coll_ftc/r1`, `hd_ctl_n/r1`) have exactly those keys. There is no netdiff producer in the repo.
+`gate5` reads `netdiff.get("changed", ())`. Probe with the real `hd_ctl_n` shape, where the changed nets are exactly the ripped ones: verdict FAIL (`ripped_not_changed` lists both nets). The same data under the assumed key gives PASS. So the gate fails closed on every real run and cannot be used as written; and when a real run does change an extra net, the report does not name it (`changed_not_ripped` is empty).
+Fix: read `changed_nets` (refuse a netdiff that has neither a list of changed nets nor `n_changed`), and add a test built from the real shape. Also untested: the `gate5` command's exit code on FAIL (mutant survives).
+For information: in the real `coll_ftc/r1` output 19 nets changed while the stats cover 14. With the correct key the gate would refuse that run, which is what the README asks.
+### Sign-off keys: correct
+`checks.setup_tt.wns_ps`, `checks.hold_ff.wns_ps`, `checks.drc.count` and top-level `internal_hold.wns_ps` are what `signoff.py` writes (`put("setup_tt", ..., wns_ps=...)`, `put("hold_ff", ...)`, `put("drc", ...)`, schema `opentallas.internal_ff_hold.v1`). Over the 2,254 records of the hub's record cache: `drc.count` is an int in all; TT and hold are numbers in 1,375; `internal_hold.wns_ps` is a number in 1,220; all four are present in 1,220. The 879 records without timing are stage-1 records and read as INCOMPLETE, which is right. A real signed record (`dp_ot_s81sl_kv_leaf__t5`: TT -35.18, hold -87.05, DRC 0, internal FF 0.0) reads all four numbers and passes against itself.
+### Finding 2, LOW-MEDIUM: `internal_hold.complete` is not read
+`signoff_compare` takes `internal_hold.wns_ps` whatever `complete` says. Probe: a record with `complete: false` and `wns_ps: +3.1` passes. In today's cache no record has an incomplete census with a number (0 of 1,221), so nothing is wrong now, but a truncated census is exactly when the number cannot be trusted. Require `complete is True`, else INCOMPLETE. Also: `checks.drc.verdict` is not read, so a record with verdict FAIL and count 0 passes; say in the docstring that only the count is judged, or read the verdict.
+## (3) TT sign convention: correct
+With counted TT -38.38: new -38.37 passes; -39.38 (exactly 1.00 worse) passes; -39.39 fails; -39.5 fails; -20 passes. Hold 12.0 to 11.99 fails, equal passes. DRC 1 fails. Internal FF -0.01 fails, 0.0 passes. A record with no timing is INCOMPLETE, exit 2.
+## (4) Leaf classification: what a real odb can break
+Finding 3, MEDIUM. The classifier is tested with duck-typed fakes only; README test 4 (a real small odb) is skipped. It implements the README rule literally: a load is "buffer-like" when its instance drives a net that is CLOCK-typed or matches the clock name pattern. Probes with fakes that mimic real cases:
+| Case | Result | Reading |
+|---|---|---|
+| buffer whose output net is SIGNAL-typed and not named like a clock (a renamed or gated branch) | leaf | wrong direction: a trunk read as a leaf and ripped |
+| three flop loads (Q nets are data) | leaf | right |
+| clock-gate load driving a CLOCK net | not a leaf | right |
+| flop whose Q net is named `clk_div2` | not a leaf | conservative |
+| only a block-pin (BTerm) load, no instance load | not a leaf | conservative; but a net with flop loads plus a BTerm is a leaf, the BTerm is not counted |
+| hard macro clock pin as the only load | leaf | probably intended; say so |
+The first row is the risk: leaf-ness depends on the driven net's type or name, not on what the load cell is. A check on the load's master (buffer, inverter, clock gate, by cell function or name) in addition to the driven net would close it. Before this is used on a wave, run it once on a real routed database and compare with the known leaf and trunk nets the README names (`clknet_3_2_0_clk_t110` on `slw_hc1__cl68f9248e__cle683a076` must be refused).
+## Mutation: 34 applied, 28 red, 6 survived
+Red: leaf by name, missing census as leaf, buffer loads ignored, `is_leaf` ignored, only the first clock net judged, flag = every clock net, no-flag ripping a leaf, flag not passed to `plan`; classifier (buffer not counted, sigtype ignored, name ignored, no loads = leaf); gate5 (extra nets, `n_changed`, nothing ripped, ripped but unchanged); signoff_compare (tolerance, inverted, removed, hold worse, hold tolerance, DRC, internal FF twice, INCOMPLETE off, both exit codes, wrong TT key).
+Survived:
+| id | broken | reading |
+|---|---|---|
+| G05 | `gate5` FAIL exits 0 | untested exit code; a wave that reads the exit code would pass a failed gate |
+| L08 | `--allow-clock-leaf` defaults from `ECO_ALLOW_CLOCK` | the "ignores the env" claim is not pinned for env set without the flag (there `--allow-clock` is on anyway, so the result is the same) |
+| C01 | classifier counts output pins as loads | untested |
+| C05 | classifier counts the net itself as a driven clock net | untested |
+| L05 | zero loads accepted | masked by `is_leaf` in the fixture |
+| S10 | a missing new DRC count is not "missing" | then it fails as "DRC None is not 0" instead of INCOMPLETE; never a pass |
+- OPS-LANE 09:33 PST trend: epyc10 scratch2 173462 MB (floor 50 GB), epyc14 scratch2 1982148 MB (floor 150 GB).
+- 2026-12-19 09:33 PST CHANGE [CLOSURE-LEAF-COL -> COORD] t7 pair checks (COORD 17:30Z) and the fair M9 comparator, REGISTERED BEFORE LAUNCH.
+  (1) SAME PLACED DATABASE: PROVEN. sha256 of 4_cts.odb = 0a1ba6c1a287b82a01bd2a689502e349b1ab5a3c7fe003e6862e6abbe59876b4 on all three: epyc10 t7/m9_pairprobe (the M9 4,863 run), epyc10 t7/m11_armI (the 1,081 baseline), epyc8 CLOSURE-LEAF-COL/t7/it15_arm (the 901 run). M9 probe 4_cts.odb mtime 12-18 21:57:52Z, its 5_1_grt.log 12-19 01:06:28Z (later).
+  (2) SAME ITERATIONS: NOT yet. The M9 4,863 is at -congestion_iterations 10 (m9_pairprobe config.mk:16; 2D at iteration 10 = 2,659, still falling 618 per iteration). Launching now on epyc8: CLOSURE-LEAF-COL/t7/m9_it15_arm = copy of the it15_arm kit (same 4_cts.odb sha), MAX_ROUTING_LAYER M11 -> M9 and nothing else (so -congestion_iterations 15, same image 0ccf995aeaef), GRT only, resume start grt. PREDICTION: M9 total at 15 iterations > 999 (ESTIMATE 2,000-3,500 from the 2D slope); FALSIFIED if <= 999: then t7 routes at M9, no exception row, and the M11 kit stays a measurement.
+  The M11 kit keeps LAYER_PROBE + DO_NOT_COUNT; no detailed route launched.
+- 2026-12-19 09:33 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797701608 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-19 09:33 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] kvt2-flat-1212[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_kv_leaf__t2  export MAX_ROUTING_LAYER = M8 ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st41-kvdie[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_leaf__t41   ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st47-court[3_5_place_dp.log  PSL_GRT_FINAL  ] LIVE
+- 2026-12-19 09:33 PST DIED [S81-DSDV-PREFLOOR] ot-run oth-ubuntu-3420556-1797687819 on tolerant-swine: rc=143 after 13816 s, ended 09:33:40, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/S81-DSDV-PREFLOOR/t6_live_m11.otrun.log, cmd: --mem 48 --threads 12 --hosts epyc7 --strict-host --priority die --no-spill --dir /srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/t6_live/ | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped | killer=S81-DSDV-PREFLOOR (ot-heavy-stop, class manual): COORD 12-19: t6 M11 arm moved to epyc8 (epyc7 overloaded); resumed from synth as oth-ubuntu-3641066-1797696888 | evidence=./dsdv_slice_c1x_C__t6/run_grt.log: ./dsdv_slice_c1x_C__t6/run_grt.log: ========================================================================== ./dsdv_slice_c1x_C__t6/run_grt.log: global place report_design_area ./dsdv_slice_c1x_C__t6/run_grt.log: -------------------------------------------------
