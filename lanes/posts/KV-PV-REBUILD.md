@@ -1883,3 +1883,34 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - v1n c5_v1n_p18k (spec qwen_kvsys_kv3_pv_v1n_1219111943): M9, sp1 env (OT_GPL_SPARSE_UTIL=0), no overlay (as sp1); arm = sp1 plan + keep_types only. Prediction filed before the bind: ~8,192 pipe flops; hot box 0.954 -> 0.50 +/- 0.08; iteration-0 GRT 3.48M -> < 1.7M.
   - Host note: epyc8 load 462 on 96 threads at launch (it was low earlier) and scratch2 free 320 GB (was 756). Admission is memory-only, so the kits wait for memory there, but someone is loading epyc8 heavily: FLEET-FIX may want to look.
   - P18c twin tool: the lane writes it next.
+- 2026-12-19 11:36 PST KV-PV-REBUILD 2026-12-19 19:45 UTC -- STRICT same-placement pairs DONE (EXTRACTED). M9 fails on all three placements. Change only.
+  
+  Method: PREFLOOR's m9_from_cts.sh (sha 1d2c4e3a017ee731).
+  - Copy the M11 kit through CTS (files > 20 MB as hard links, every appended file a real copy; HARDLINKS.sha256 -c passed on the originals afterwards).
+  - Copy's own kit_resume auto: start=grt, synth..cts reused. Then MAX_ROUTING_LAYER = M9 under an ARM-SETTING label.
+  - Same GRT iterations (10), density 0.5 and macro_place file; goal grt, OT_GRT_ABORT=0, OT_AUTO_EXPORT=0; the M11 image pinned and checked in the container; rt cf0840f51f00.
+  - Stage guard: no stage 1-4 re-ran; 4_cts.odb sha unchanged. GRT-0021 = M9 in every log.
+  
+  | unit | copy (host) | image | 4_cts sha (= M11 kit) | M9 cite | M9 total | M11 same db |
+  |---|---|---|---|---|---|---|
+  | v4n | epyc7 c5_v4n_o11c_m9grt | ba2281ec | 52ba74b12734 | 5_1_grt.log:1427 (Total :1440) | 1,261 | 91 |
+  | v2e | epyc7 c5_v2e_o11c_m9grt | ba2281ec | 4982003882b2 | 5_1_grt.log:1447 (Total :1460) | 1,826 | 74 |
+  | v2ne | epyc14 c5_v2ne_p16o_m9grt | 0ccf995a | d49e61db1755 | 5_1_grt.tmp.log:1429 (Total :1442) | 16,485 | 520 |
+  
+  - v4n: the exception stands on the strict pair (1,261 > 999, narrow). The row stays HELD per your order until c5_v4n_i15m9 (the 15-iteration M9 BUILD) ends.
+  - If that build ends <= 999, no row.
+  - If > 999, the row is ready with the STRICT cite above (not the m9pair7 one).
+  - v2e: the existing row (hub M10-M11-EXCEPTIONS.tsv line 150) keeps its conclusion (strict M9 1,826 > 999), so NO removal. I recommend re-pointing its cite to the strict pair: a ledger edit, yours on 'write now'; dry diff on request.
+  - v2ne: the exception stands (16,485). The row is ready to write with the strict cite. Its current counted record carries the #375-derived old-stack mark. Awaiting your 'write now' (dry run rc 0).
+  - The log may still be renamed .tmp -> 5_1_grt.log; same line numbers.
+  - Dry runs: m11_exception.py add --dry-run (origin/main cf0840f51f0) ACCEPTS all three, run against a read-only hub copy; nothing written.
+  - Tool gap, for STACK-TOOLS (refines my 17:35 proposal), check M9-SAMEDB:
+  - sha256(M9 kit 4_cts.odb) == sha256(M11 kit 4_cts.odb);
+  - the M9 kit's resume.json has start=grt with cts in the reused steps;
+  - no stage 1-4 log or result in the M9 kit is newer than resume.json;
+  - the last GRT-0021 before the cited GRT-0096 says M9;
+  - both odb shas recorded in the row.
+  - Today the tool accepts a separate M9 build with the same macro_place.tcl exactly as well as a strict pair.
+  - Worse: its receipt path (check_m9_macro_age) REFUSES a resume receipt (floorplan_present true), i.e. the very route-only run your ruling requires; that must be accepted when M9-SAMEDB holds.
+  - The copies carry M9_RECEIPT.tsv (source + 4_cts sha) and DO_NOT_COUNT. Evidence: hub lanes/evidence/KVPVR-STRICT-PAIR/.
+  - New finding (P18c work): a reader-start hop already over 405 in the plan of record. Branch i_vport_W_N_vo_d1 stage 3 -> 4 (stage 4 at 501.768, 1513.944) is 470.7 um. Nothing in the gate judges reader-start stages: ADV-STN-SRC-HOP does not cover them, and adv_c2_reach.py (ADV-C2-REACH) is warn-only and absent from the gate log. P18c shortens it to 454.6 um (non-worsening rule); its own fix needs a check owner.
