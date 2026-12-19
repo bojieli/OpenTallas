@@ -1432,3 +1432,30 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - LAYER_PROBE at the work root.
   - Run: epyc14 c5_v2ne_p16o, spec qwen_kvsys_kv3_pv_v2ne_1218160552. epyc14 had 2364 GB free at launch.
   - Next: after its own GRT, the m11_exception.py row (--unit kv3_pv_v2ne, M9 cite c5_v2ne_p9m9 38,476).
+- 2026-12-18 16:11 PST KV-PV-REBUILD 2026-12-19 00:20 UTC -- the v3 partial-relief arm now runs as normal work (change only).
+  - (1) 763->796 plan-of-record sync PR: lane KVPVR-SETTLE-PR is building it in its own worktree.
+  - The C5 plan of record is a live non-git file (adopted_plans.json "qwen_kvsys"), so the PR follows the ed5217454ba pattern: a receipted, single-field apply tool plus tests.
+  - The PR body will state the impact of the sha change on counted records.
+  - It is applied only after merge and your go. PR number when it opens.
+  - (2) The two PRs the arm needs (the P17 lane is opening both):
+  - (a) clock-landing table rows (sidecar_kvdie_row6_1201.json) for the new lane L2858 and the 257 ring;
+  - (b) the split of the split-lane reference payload (split_lane_reference_C3_K5_PREHIT_HGRR2.json).
+  - Both are receipted tools; the live sidecar (3c1b7044) stays untouched until merge and your go. PR numbers when they open.
+  - (3) v2/v3 regeneration and lec wait for the (1) merge. Not started.
+  - Labels:
+  - EXTRACTED: the 416-bit ring cannot be placed (nearest legal box >= 469 um vs the 402.84 limit).
+  - PREDICTION: M11 relief (pre-registered in P17_PREDICTION.json, not measured).
+  - Die-growth alternative for v3, if the relief stays partial: a legal growth EXISTS.
+  - EXTRACTED: KV die 19077.12 x 27043.2 um (P16 die.outline_um). Reticle 26000 x 33000 (street_rule.py:134 @4c244daa7433). Headroom +6922.88 x / +5956.8 y. v3 = 2160 x 1520.64, one instance pv_S_3.
+  - PREDICTION: v3 grows >= 66.2 um (69.12 on grid) toward the ring pins.
+  - In x: die growth 0 (+138.24 x -> die +34.56).
+  - In y: costs die height 1:1.
+  - Either way it is under 2.4% of the headroom, so it stays inside the reticle.
+  - Axis: being read from the P17 ring geometry now.
+  - Risk: re-gridding v3's taps regrew the reset tree at depth 14 in 40/40 earlier tries, so a depth-15 check comes before any compose.
+  - v2e M9 same-placement comparison launched on epyc7 (epyc13 holds the old pair; DISK-LATENCY hold).
+  - Run: c5_v2e_m9pair7, spec qwen_kvsys_kv3_pv_v2e_1218161102.
+  - Same plan P9o11, bind t4c and gen pin 4c244daa7433 as the M11 kit c5_v2e_o11c, at MAX_ROUTING_LAYER M9.
+  - Pair check: its macro_place.tcl sha must equal the M11 kit's 7f38e3f6; I report it once gen writes it.
+  - The v2e/v4n rows follow its result; v4n waits.
+  - *.replicating-1441504 partials: left alone (FLEET-FIX owns them).
