@@ -1,0 +1,21 @@
+== unset new vs previous rt: config.mk
+BYTE-IDENTICAL
+== unset new vs previous rt: every file
+Only in new_unset/ot_s81sl_leaf__t29: .rt_pin_run.json
+Only in new_unset/ot_s81sl_leaf__t29: env_provenance.py
+Only in new_unset/ot_s81sl_leaf__t29: flow_refresh.jsonl
+Files new_unset/ot_s81sl_leaf__t29/freeze.json and old_unset/ot_s81sl_leaf__t29/freeze.json differ
+Files new_unset/ot_s81sl_leaf__t29/hold_repair_pre.tcl and old_unset/ot_s81sl_leaf__t29/hold_repair_pre.tcl differ
+(empty above = whole kit identical)
+== knob 0.35 vs unset: config.mk diff
+19c19
+< export PLACE_DENSITY = 0.25
+---
+> export PLACE_DENSITY = 0.35
+== changed lines: 2 (expect 2: one '<' one '>')
+== provenance
+grep: new_d035/ot_s81sl_leaf__t29/kit_env_provenance.json: No such file or directory
+== other files that differ
+Files new_unset/ot_s81sl_leaf__t29/.rt_pin_run.json and new_d035/ot_s81sl_leaf__t29/.rt_pin_run.json differ
+Files new_unset/ot_s81sl_leaf__t29/flow_refresh.jsonl and new_d035/ot_s81sl_leaf__t29/flow_refresh.jsonl differ
+Files new_unset/ot_s81sl_leaf__t29/tools_rev.json and new_d035/ot_s81sl_leaf__t29/tools_rev.json differ
