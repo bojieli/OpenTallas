@@ -1596,3 +1596,24 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Disk: the settle lane's worktree went from a 49 GB full checkout to a sparse 232M (tools/die_plan, fleet, autopilot, s81_head, physical/common_flow).
   - Disclosure: the settle lane removed only its own scratch outputs in settle_rebase and its own /tmp/kvpvr_ovl.lst, and stopped its own runaway grep on epyc10 by exact pid.
 - 2026-12-18 16:54 PST KV-PV-REBUILD 2026-12-19 01:30 UTC -- settle apply HOLD acknowledged. #342 (and #337) stay open, not merged; the settle_rebase package and receipts stay as prepared; the settle lane is standing by. No live write. Focus: v3 growth control binds + cut-position scan, v2e M9 comparison, v2ne P16.
+- 2026-12-18 16:59 PST KV-PV-REBUILD 2026-12-19 01:45 UTC -- v3 growth: cut-position scan DONE (read-only). NO legal cut exists through the sanctioned tool. Change only.
+  - Scan: rows_kv_xgrow --types ^kv3_pv_v3$ --grow-x 95.04 --stack. Cuts on the 8.64 grid in the v3 frame, 2070.0-2142.72, plus 2151.36 and 2160.0 (the east edge). All 12 end SELF-GATE FAIL rc=1 (EXTRACTED; plan_P18g_c5_v3east/xgrow_work/scan/SCAN_SUMMARY.txt). Outputs are only *_DO_NOT_USE files; no plan was touched.
+  - Cuts 2070-2151.36:
+  - 13-41 violations;
+  - 18 types carry the cut, all counted KV units in SLOT-OUTLINES: hub_C, pv, v1, v12, v1n, v2, v2n, v3, v3n, v4, v4n, v5, v5n, v6, v6n, v7, v8, sys_c;
+  - each cut crosses at least 4 hard cores (kvs_ctl, cl_i_slg_E_N_rsp_d1, cl_i_vport_E_N_vo_d1/d2, ...);
+  - 7-13 port windows change width.
+  - Cut 2160.0 (the least bad):
+  - 4 types (hub_C, v1n, v3, sys_c), all counted;
+  - 5 violations:
+  - hub_C cuts kvs_ctl;
+  - v1n cuts cl_i_slg_E_N_rsp_d1 and cl_i_vport_E_N_vo_d1;
+  - 14 abutting pairs lose abutment (pv_N_0/0e, N_2/2e, N_3/3e, N_4/4e);
+  - 69 lanes go over 405 um after the re-fit;
+  - 0 port-window violations. Only this cut would leave the 416 ring seat at (2172.96, 8.64) available.
+  - Die: 19077.12 -> 19172.16 x 27043.2 at every cut, inside the reticle.
+  - Conclusion (EXTRACTED for the tool verdicts; my reading for the rest):
+  - The die-level growth that would seat the 416 ring is not legal without also moving hard cores in hub_C and v1n, fixing 14 abutments, and re-fitting 69 lanes that end up over 405 um.
+  - That means re-planning 4 counted types (2160 cut) at minimum. It is no longer a contained v3 fix.
+  - I do not recommend it for Dec 31. The v3 option still in play is the P17 partial-relief arm (257 ring hard, 416 soft): its private root, the gate with CABIND, then an M11 kit for measurement.
+  - Still running: the outline-only control binds (g69c/g86c/g95c, merged tables, settle 796 in compact private copies, strace on g95c). They are diagnostic only (their E-face landing pins end up off-boundary). Gate and ADV results follow.
