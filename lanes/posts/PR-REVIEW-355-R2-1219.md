@@ -1,0 +1,15 @@
+# PR-REVIEW-355-R2-1219 -- head 35cc7d144c0563b3fd2cb4bbde45a48e84827324 -- VERDICT: APPROVE-with-residual
+
+Verified: 55 tests pass (43+12); guard suites 1 failed/201 passed, same single failure as main (R1). Round-1 finding 1 (ptext substitute) fixed: ptext is checked first, then the fresh/cached scan; mutants "ptext ignored" and "ptext substitutes" RED.
+Round-1 findings 2/3: cache entry dropped on partial-dir mtime change (mutant RED); holder verified via /proc cwd scan within 10 s else HolderError -> HOLDER-FAIL rc 4 (mutant "holder start not verified" RED, "HolderError unhandled" RED); ssh ServerAliveInterval=15/CountMax=3 (both mutants RED). 8 new mutants, 8 RED, 0 survivors.
+
+## The deviation (cache stays on the autoclean delete path)
+Residual = a holder that starts inside <=5 s after a "no holder" answer was cached AND does not change the partial dir's own mtime (no new/removed top-level entry).
+- ot-tree-replicate partials: effectively NONE. mkdir changes the partial's mtime (absent -> present), the holder is up within ms and is verified before rsync starts, and rsync's first top-level entry moves the mtime and drops the entry. A scan cached between mkdir and the holder is dropped by the first rsync entry.
+- Real residual: someone RESUMES rsync into an OLD orphan partial whose top-level entries all exist (manual rerun, or a retried tool pointed at an old stage), within 5 s after ot-autoclean's own scan of that partial. Needs a human/other tool plus an autoclean pass over that exact partial in the same 5 s. Rare.
+- Size of the damage, worst case: the cache is a per-process, per-partial answer for <=5 s. Autoclean's delete() calls guard_refuse(f) then deletes directly (no fresh scan, unlike ot-delete). If the unit is the whole partial (cls "a", one guard_refuse then rm -rf), a stale None authorises removing the ENTIRE partial in one go (that is the same size as the data, e.g. 67 GB), not "5 s of deletes". If it is per file, 5 s x unlink rate (thousands/s on SSD, i.e. up to tens of thousands of files) of one partial.
+- Consequence: rsync that already passed those files does not re-send them. For ot-tree-replicate this ends in CHECK-FAIL/RSYNC-FAIL rc 4 (counts, byte total, sample digests, manifest compare): wasted copy, not a silent bad tree. For a MANUAL resumed rsync with no verification it could leave a hole unnoticed; that is the operator's unverified path and pre-existing in kind (autoclean could always race a manual copy by a holder-less moment).
+Judgement: acceptable. Probability tiny, impact bounded to a wasted/restarted copy on the tool path, and the tool's verification catches it. Not blocking.
+
+## Recommended (non-blocking) hardening
+In ot-autoclean.py delete(), for cls "a" (one decision per tree, ~70 ms) call g.live_usage_refusal(f, fresh=True) right before rm_tree/keep_reports, as ot-delete does (live_now). One scan per tree/batch, not per file; closes the residual for whole-partial deletes. A per-file path keeps the 5 s cache. Fine as a follow-up PR.

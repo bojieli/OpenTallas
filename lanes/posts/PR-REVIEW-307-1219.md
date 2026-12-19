@@ -1,0 +1,31 @@
+# PR #307 review, 2026-12-19 (read-only; path-limited archives in /tmp/r307, no deletes run)
+Head reviewed: 6cfc79faf894ac97885c7e33767734990b9a8433 (guard: a failed ot-tree-replicate partial is not a sealed tree)
+Delta 524ace14 -> 6cfc79fa: ot_delete_guard.py one line (`live_usage_refusal(partial, fresh=True)`), test file +55 lines (12 new tests; 26 pass now vs 14 at the old head).
+Verdict: APPROVE at 6cfc79fa. No hole found that deletes live or counted data. Follow-ups below are non-blocking.
+
+## Checks run (real guard code from the archived head, tmp trees, `ot-delete --dry` only)
+- Running process names the partial (cmdline, with and without trailing slash, with a primed 20 s cache): REFUSE. Process cwd inside the partial: REFUSE. Open file inside it: REFUSE.
+  Longer name (`<partial>-x`): not a holder (names_path lookahead), correct. Holder scan is on the shallowest partial for any path below it, so a holder on the inner of two nested partials is still seen.
+- fresh=True really bypasses the cache (live_text(ttl=0)); the stale-cache case (rsync started after the last scan) is refused in my run.
+- Completed sealed tree beside the partial, and a partial nested inside a sealed completed tree: REFUSE.
+- Counted database (db_gone): a partial holding a counted, unarchived 6_final.odb is refused by counted_db_refusal (runs after sealed_refusal in _refuse_running_only); with the sha archived it falls through to the next gates. Stays 0 for unarchived counted shas. Mutant "counted check not called" goes RED (guard suites).
+- Symlink partial: refuse() refuses (symlink or realpath differs), sealed_refusal change does not touch that gate.
+- Hard link: partial file hard-linked into a shared tree. ot-delete uses shutil.rmtree (unlink only); make_tree_writable chmods directories only (`find -type d`), never files, so a shared inode is not modified. Shared file intact in my dry run. Symlink inside a partial pointing at another tree: rmtree removes the link, not the target. (ot-tree-replicate uses rsync -aH, so hard links are intra-tree anyway.)
+- Leftover .fork.json / SHA256SUMS / .src-manifest.json in a 3-day-old partial: `ot-delete --dry` gives WOULD-DELETE for the partial and for a path below it; the sibling `tree` gives SKIP sealed. So placeholders are no longer kept.
+- Recent-write gate still applies (15 min mtime): a freshly written partial or one with a fresh symlink is SKIPped.
+
+## Findings, ranked
+1. LOW-MEDIUM (accepted residual, doc it): holder gaps. Nothing on the destination host names the stage dir between rsync exit and the DIGEST_PY ssh (ms to s), between DIGEST and the MANIFEST/mv step, and while the replicate waits on the copy Slot (before mkdir the dir does not exist). In those gaps a manual ot-delete of the exact partial passes; rule 6 gives markers/age no weight and RECENT_CTIME is OFF by default, and rsync -a preserves source mtimes, so the recent-write gate does not cover a finished copy. The partial name carries the pid of ot-tree-replicate, but that pid lives on the RUNNER host (often the hub), not the destination, so a /proc/<pid> check cannot work. Impact: a completed-but-not-renamed replica deleted; a replica is re-creatable (source untouched), so cost is a rerun. Window is tiny.
+2. LOW (performance): fresh=True forces a full /proc scan (here 0.07 s, 1238 procs, 446 hidden needing sudo find) for EVERY call that reaches the partial branch. ot-autoclean.py:2397 calls refuse() once per file; a 67 GB partial with 10^5 files costs ~2 h of scans, plus load on the sudo path. ot-delete already re-scans fresh in live_now just before deleting, so the refuse()-time fresh scan is redundant for ot-delete. Suggest: fresh only when the caller passed no ptext and cache age > few s, or let bulk callers pass a per-batch ptext.
+3. LOW: sealed_refusal's holder check ignores a caller-supplied ptext (refuse(target, ptext=...) from ot_disk_autoprune.py:92 and tests): it always rescans /proc itself, so a synthetic ptext holder is not seen there. Safe direction in production, but inconsistent with the second live_usage_refusal(t, ptext) call a few lines later.
+4. LOW (test gaps; all holder tests patch live_text, none uses a real process): I did the real-/proc check by hand (above). Add one test that starts `bash -c 'sleep 30; true' x <partial>/` and asserts refusal after priming the cache.
+5. INFO: a partial that is itself the lane dir (`/srv/<scratch>/claude/<lane>.replicating-N`, parts[4]) is treated as a partial (range starts at 5); nobody creates that, and the shallowest-component rule is documented.
+6. INFO (pre-existing, not this PR): deleting an ANCESTOR of both `tree` and a partial (e.g. `view/`) is not refused by sealed_refusal (it only looks at t and ancestors, never descendants' markers); other gates decide.
+
+## Mutation results (copy of the guard at 6cfc79fa; PR tests = test_sealed_partial_1218 + test_kit_consumer_1218 + test_rule6_defaults_1218; "extra" = 15 other ot_delete_guard suites)
+RED in PR tests: fresh dropped; fresh=False; holder check on t instead of partial; holder check removed; partial=t; REPLICATING never matches; no break (deepest not shallowest); skip boundary n>skip_from; boundary n>=skip_from-1; regex no end anchor; digits optional (`*`); prefix `.*`; marker list minus SHA256SUMS; minus sealed.json; counted-db call removed; recent-write removed.
+SURVIVORS in PR tests (killed only by the other suites, or equivalent):
+- regex dot unescaped (`.replicating` -> `.` any char): SURVIVES everything in the PR; `tree_replicating-1` or `treeXreplicating-1` would be treated as a partial. Real survivor, needs a test with `tree_replicating-5` (and `tree-replicating-5`).
+- search start n=6 (a lane-named partial missed) and n=1: survive PR tests (INFO 5), low value.
+- regex without `^`: EQUIVALENT (re.match anchors).
+- sealed_refusal removed from refuse(), tree_mat/source_ check off, live_usage_refusal removed, symlink gate off, names_path lookahead dropped: survive the PR's own tests (they test sealed_refusal directly, not refuse()) but RED in the existing guard suites. Suggest one refuse()-level test (partial deletable, tree beside it refused) so the PR does not lean on other files.
