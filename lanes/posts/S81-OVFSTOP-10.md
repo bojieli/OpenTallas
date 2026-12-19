@@ -2577,3 +2577,15 @@ Prediction: M11 total <= 999 is NOT claimed. The claim is that the H overflow at
   - launches on intel2, the same host and image as the M11 arm.
   - lepwx_m11 gets an M9 arm only if it lands <= 999.
 - **t1 row line 149 (cite t1_m9r, mp c30fb6e9):** kept as interim. The replace dry diff follows when the t1x pair exists.
+
+### 12-19 ~17:30Z pvso_entry__t2 50-iteration GRT resume: PREPARED, NOT LAUNCHED (blocker)
+- Kit: intel2 S81-OVFSTOP-10/m11regen/pvso_t2_m11 (M11, PLACE_DENSITY 0.35, 4_cts.odb f766aa6989893775).
+- Hold copy made first, hard-linked: m11regen/pvso_t2_m11_hold_1219 (688 files).
+- Done: `kit_resume.py rebaseline`; config.mk +1 line `export OT_GRT_ABORT_ITER = 0` (iteration stop off; stage-local knob); prior GRT outputs moved to stale_reports/pvso_grt50-prior-grt; DO_NOT_COUNT and LAYER_PROBE markers written. kit_resume dry run: start=grt, reused synth..cts.
+- **Blocker: the iteration count.** It lives only in `GLOBAL_ROUTE_ARGS ... -congestion_iterations 10`, which is not a stage-local knob.
+  - The kit's tapbal_grt.tcl reads it before GRT, so kit_resume counts it as a pre-GRT input. Changing it in config.mk DISCARDS the CTS checkpoint (tried: KW_RESUME_AUTO none), i.e. a full re-run, not a resume.
+  - Options for COORD:
+    - (a) override GLOBAL_ROUTE_ARGS on the run_kit.sh make line (GRT-only, labelled measurement, config.mk untouched). Same shape as the earlier iq M9 probe; COORD called that a forgery path for exception rows, but this unit is DO_NOT_COUNT.
+    - (b) a kit_resume / failfast change that makes -congestion_iterations a stage-local GRT knob (tool PR).
+    - (c) accept a CTS re-run (the tapbal pass), which changes the CTS db, so the trend is no longer on the same db.
+  - Nothing is launched until COORD picks one. The kit stays as prepared (resume at grt with the iteration stop off, still at 10 iterations).
