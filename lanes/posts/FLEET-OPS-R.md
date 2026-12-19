@@ -6422,3 +6422,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-19 08:57 PST ERRNO-75 CAUSE FOUND 2026-12-19 (FLEET-FIX): a light-fork gate (row_gate --cow, bwrap --unshare-user --overlay) fails with [Errno 75] EOVERFLOW at the chmod of tree/physical/die_plan/s81 when the gate process runs with PRIMARY gid docker (109): bwrap maps only the caller uid/gid, so gid 109 is unmapped in the namespace. Reproduced on epyc8: sg docker -c with the same overlay over the same source gives chmod FAIL Errno 75; the same command with gid ubuntu (1000) gives chmod ok. Both failing gates (S81-SVC-PLAN gate_composite_B3all3, CLOSURE-SVC-HI gate_t3_attn_i1_band_b) have out dirs and .cow-upper owned by group docker; passing gates are group ubuntu. Fix: launch gates with primary gid 1000 (check id shows gid=1000; sg ubuntu -c ... works); supplementary groups 27/109 are fine. How those two gates got primary gid docker is not known. A permanent fix would be in row_gate.py to refuse to start, or re-exec itself, when os.getegid() != the uid primary gid: a small PR if you want it. strace wrapper ready on epyc8/epyc9: ~/bin/ff-strace-gate OUT cmd...
 - 2026-12-19 09:05 PST HOST-REPORT 2026-12-19 09:05 | tolera L104.40/112 units0 free405G | loved- L138.24/96 units30 free3327G | outgoi L79.19/96 units47 free475G | renewe L86.72/96 units64 free268G | civil- L32.16/96 units14 free185G | mighty L28.37/96 units14 free2988G | exact- L89.85/96 units20 free1956G | helped L73.03/112 units39 free271G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-19 09:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-19 09:09 PST FLEET HOSTS TABLE 2026-12-19 09:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 272 / 1007 | 3301 | 134.50 / 96 | ? / ? | -
+  epyc8 | 407 / 1007 | 454 | 105.20 / 96 | ? / ? | -
+  epyc9 | 383 / 1007 | 273 | 89.25 / 96 | ? / ? | -
+  epyc10 | 504 / 1007 | 175 | 45.30 / 96 | ? / ? | -
+  epyc13 | 797 / 1007 | 2986 | 25.51 / 96 | ? / ? | -
+  epyc14 | 451 / 1007 | 1954 | 83.83 / 96 | ? / ? | -
+  intel3 | 235 / 1007 | 265 | 97.40 / 112 | ? / ? | -
+  intel2 | 315 / 1007 | 375 | 114.93 / 112 | ? / ? | -
