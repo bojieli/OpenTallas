@@ -7034,3 +7034,5 @@ EXTRACTED only E10 /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/dec16-kvh/h
 - OPS-LANE 19:43 PST trend: epyc10 scratch2 152622 MB (floor 50 GB), epyc14 scratch2 2291049 MB (floor 150 GB).
 - OPS-LANE 19:45 PST trend: intel3 scratch2 438355 MB.
 - OPS-LANE 19:46 PST epyc13 canary 256 MB dsync: 4.718747443 s
+- OPS-LANE 19:48 PST trend: epyc10 scratch2 152620 MB (floor 50 GB), epyc14 scratch2 2292862 MB (floor 150 GB).
+- OPS-LANE 19:50 PST trend: intel3 scratch2 437271 MB.
