@@ -1,4 +1,4 @@
-# AUTOLOOP dry list 2026-12-19 11:02 PST
+# AUTOLOOP dry list 2026-12-19 11:12 PST
 # SETUP rows 65 measured (+59 left out: setup not measured 59) | HELD-REDESIGN 61, NOT-AUTO 1, WATCH 3
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 0, S81 1; held for redesign: KV 17, S81 44
 action	die	type	stage	wns	host	family	owner	why	kit
@@ -46,7 +46,7 @@ HELD-REDESIGN	KV	kv3_hgi_v7	route	-561.3	epyc14	kv	PLACE-KV (lane silent)	family
 HELD-REDESIGN	S81	ot_s81sl_leaf__t53__clb66fa5cb	route	-597.2	epyc10	s81_leaf	S81-DISPATCH (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanJ/ot_s81sl_leaf__t53__clb66fa5cb/kit/gen/ot_s81sl_leaf__t53__clb66fa5cb
 HELD-REDESIGN	S81	ot_s81sl_leaf__t37	route	-777.4	epyc9	s81_leaf	S81-LEAF-ERR (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/PLACE-S81-LEAF/a37-court14/ot_s81sl_leaf__t37/kit/gen__s2r0/ot_s81sl_leaf__t37
 HELD-REDESIGN	S81	ot_s81sl_leaf__t68	route	-786.7	epyc9	s81_leaf	KIT-WAVE-1 (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanJ/ot_s81sl_leaf__t68/kit/gen/ot_s81sl_leaf__t68
-HELD-REDESIGN	S81	ot_s81sl_leaf__t65	route	-863.3	epyc13	s81_leaf	S81-WIDEN-BIND	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/b2/re8-t65/ot_s81sl_leaf__t65/kit/gen/ot_s81sl_leaf__t65
+HELD-REDESIGN	S81	ot_s81sl_leaf__t65	route	-863.3	epyc13	s81_leaf	S81-WIDEN-BIND	family s81-leaf under redesign (OWNER 12-03): no rebuild; NOPROG running epyc14 - /srv/opentallas-scratch2/claude/CLOSURE-TIMING/q389/t65/ot_s81sl_leaf__t65	/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/b2/re8-t65/ot_s81sl_leaf__t65/kit/gen/ot_s81sl_leaf__t65
 HELD-REDESIGN	S81	ot_s81sl_leaf__t62	route	-903.3	epyc10	s81_leaf	KIT-WAVE-1 (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild; kit-wave row ENQUEUED/ROUTED kw-s81-ots81slleaft62-13-68537	/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/ot_s81sl_leaf__t62-route-civil-redfish-1856051-1796999357
 HELD-REDESIGN	S81	ot_s81sl_leaf__t29	route	-927.7	epyc10	s81_leaf	S81-LEAF-ERR (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-LEAF-OVF/t29p/m11_armC/io/ot_s81sl_leaf__t29/kit/gen/ot_s81sl_leaf__t29
 HELD-REDESIGN	S81	ot_s81sl_leaf__t39	route	-977.2	epyc8	s81_leaf	S81-WIDEN-BIND	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t39/attempt_7/gen__s2r1/ot_s81sl_leaf__t39
