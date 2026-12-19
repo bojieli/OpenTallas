@@ -17,6 +17,7 @@ A LAYER_PROBE at the kit root OR under any gen/<run>/ of it marks the kit; neith
 with no gen/ level is marked by the root file alone.  Every stack13 hold names the paths it looked at and the host it
 looked on, so a kit the lane believes is marked is never held without saying why.
 Running jobs are untouched; record, sign-off and die-level steps are not builds."""
+import calendar
 import glob
 import json
 import os
@@ -49,7 +50,7 @@ def is_stack13(text):
     return bool(found) and os.path.basename(found[-1]) == "stack13.lef"
 
 
-def exceptions(path=None):
+def exceptions(path=None, now=None):
     """unit names allowed on M10 / M11 -- COLUMN 0 of each row; an unreadable list allows none.
 
     The file's header is `# unit<TAB>layer<TAB>reason<TAB>owner<TAB>counted<TAB>die<TAB>db_sha12`.  Until M11-EXC 12-17 this
@@ -60,19 +61,96 @@ def exceptions(path=None):
     archived OLD-STACK databases (layer M12, or M10 on the superseded plan; counted / unrouted), not arms with an M9 fix
     tried; read by unit alone, 19 of them (kv3_hgi*, hd_lep0N, six QC tiles) would have admitted any new M10/M11 build of
     that name.  They keep granting nothing, as before this fix."""
+    rows = exception_rows(path, now)
+    g = Grants(r["unit"] for r in rows if not r["provisional"])
+    g.bound = [r for r in rows if r["provisional"]]
+    return g
+
+
+class Grants(set):
+    """the unit names an exceptions file grants by path component, plus .bound: the unexpired PROVISIONAL rows, which grant only the one kit they name"""
+    bound = ()
+
+
+PROVISIONAL_MARK = "basis=PROVISIONAL"
+BIND = re.compile(r"\[bind ([^\]]*)\]\s*$")      # the bind is the LAST token of the reason, and the only `[bind` in it
+
+
+def parse_bind(reason):
+    """the machine-readable binding of a row written by m11_exception.py add --provisional: `[bind kit=PATH sha=SHA256 expires=UTC]` -> dict, or None"""
+    reason = reason or ""
+    m = BIND.search(reason)
+    if not m or reason.count("[bind") != 1:                 # R2 review 12-19: a bind injected through free text sits before the writer's own; refuse any second one
+        return None
+    d = dict(w.split("=", 1) for w in m.group(1).split() if "=" in w)
+    return d if d.get("kit", "").startswith("/") and d.get("sha") else None
+
+
+def _expired(bind, now):
+    """True when the bind has an expiry that has passed or one that cannot be read (fail closed); a bind with no expiry never expires"""
+    if "expires" not in bind:
+        return False
+    try:
+        return calendar.timegm(time.strptime(bind["expires"], "%Y-%m-%dT%H:%M:%SZ")) <= (time.time() if now is None else now)
+    except ValueError:
+        return True
+
+
+def exception_rows(path=None, now=None):
+    """the ARM rows of the exceptions file that grant (layer M10 / M11, counted starting "arm", a grantable unit), as dicts
+    unit / layer / reason / counted / provisional / bind.  P9 12-18: ONE reader for the hold (exceptions) and for tools/die_plan/stack13_postgen.py.
+    The file is APPEND-ONLY and the LAST row of a unit decides: a later `struck` row (counted does not start with "arm") or a later full row
+    supersedes an earlier provisional one.  A PROVISIONAL row (counted `arm (not counted; basis=PROVISIONAL)`) grants only while its
+    `[bind ... expires=UTC]` has not passed (48 h from the writer) and only the kit it names; one with no readable bind grants nothing.
+    An unreadable file grants none."""
     try:
         with open(path or EXCEPTIONS) as f:
             rows = [[c.strip() for c in ln.rstrip("\n").split("\t")] for ln in f if ln.strip() and not ln.startswith("#")]
     except OSError:
-        return set()
-    return {r[0] for r in rows if len(r) > 4 and r[0] and r[0] != "unit" and r[1] in ("M10", "M11") and r[4].startswith("arm")
-            and grantable(r[0])}
+        return []
+    last = {}
+    for r in rows:
+        if len(r) > 4 and r[0] and r[0] != "unit":
+            last[r[0]] = r
+    out = []
+    for r in last.values():
+        if not (r[1] in ("M10", "M11") and r[4].startswith("arm") and grantable(r[0])):
+            continue
+        prov = PROVISIONAL_MARK in r[4]
+        bind = parse_bind(r[2])
+        if prov and (bind is None or "expires" not in bind or _expired(bind, now)):
+            continue
+        out.append(dict(unit=r[0], layer=r[1], reason=r[2], counted=r[4], provisional=prov, bind=bind))
+    return out
+
+
+def bound_match(path, bound):
+    """does a provisional row bind the job path: exactly its kit dir, or the arm dir above gen/ whose gen/ holds ONLY that kit (checked on disk; a
+    directory that cannot be listed here admits nothing)"""
+    p = str(path).rstrip("/")
+    for r in bound:
+        k = r["bind"]["kit"].rstrip("/")
+        if p == k:
+            return True
+        if os.path.basename(os.path.dirname(k)) == "gen" and p == os.path.dirname(os.path.dirname(k)):
+            try:
+                if os.listdir(os.path.dirname(k)) == [os.path.basename(k)]:
+                    return True
+            except OSError:
+                pass
+    return False
+
+
+def admits(allowed, path):
+    """a kit path is granted by a unit-name component (full rows, as before) or by a provisional row bound to exactly this kit"""
+    return bool(allowed & set(str(path).rstrip("/").split("/"))) or bound_match(path, getattr(allowed, "bound", ()))
 
 
 # names that are never an exception unit: path components shared by many kits (judge() matches ANY component), and lane dirs
 # (S81-DSDV-PREFLOOR, DIE-QC: upper-case dash names), which hold every kit of a lane
 GENERIC_UNITS = frozenset({"gen", "run", "work", "srv", "home", "ubuntu", "claude", "tmp", "logs", "base", "asap7", "results",
-                           "opentallas-scratch2", "hub-coord", "coord", "lanes", "evidence", "objects", "reports"})
+                           "opentallas-scratch2", "hub-coord", "coord", "lanes", "evidence", "objects", "reports",
+                           "kit"})      # P9 review 12-19: the live arm layout is .../<arm>/kit/gen/<type>; `kit` names every kit of every arm
 LANE_DIR = re.compile(r"^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$")
 
 
@@ -177,7 +255,7 @@ def judge(text, path, allowed, probe=False, where="", env=None):
         return ""
     elif n > EXCEPTION_TOP:
         why = "MAX_ROUTING_LAYER = M%d: M12 and M13 are die PG / clock / reset; %s" % (n, probe_why_not(path, where, env))
-    elif not allowed & set(path.rstrip("/").split("/")):
+    elif not admits(allowed, path):
         why = ("M%d on stack13 needs the unit in lanes/M10-M11-EXCEPTIONS.tsv (M9 fix tried and failed); a measurement "
                "run: %s" % (n, probe_why_not(path, where, env)))
     else:
@@ -1066,7 +1144,7 @@ def grt_layer_gate(kit, env=None):
     low = low_stack_reason(str(kit), "local", env)
     if low:
         return 0, head + " (accepted: the kit records a low-stack reason: %s)" % low
-    if eff in (EXCEPTION_TOP - 1, EXCEPTION_TOP) and got >= FREE_TOP and exceptions() & set(str(kit).rstrip("/").split("/")):
+    if eff in (EXCEPTION_TOP - 1, EXCEPTION_TOP) and got >= FREE_TOP and admits(exceptions(), kit):
         return 0, head + " (accepted: M10-M11 exception unit, router at M%d)" % got
     reason = str(env.get(ALLOW_ENV, "")).strip()
     if reason:
