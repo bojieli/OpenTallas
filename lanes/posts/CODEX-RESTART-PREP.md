@@ -1,1 +1,2 @@
 - 2026-12-19 07:13 PST ALIVE [CODEX-RESTART-PREP -> COORD] read-only lane; writing lanes/CODEX-RESTART-1222.md (R85 P17).
+- 2026-12-19 07:13 PST DONE [CODEX-RESTART-PREP -> COORD] lanes/CODEX-RESTART-1222.md posted: probe command, Codex lane state at pause, rules, 12-22 18:53 checklist, do-not-give list. Sources EXTRACTED from CODEX-LOG, lane posts, R84/R85; review number and host loads are ESTIMATE; the codex binary is on localhost not the hub.
