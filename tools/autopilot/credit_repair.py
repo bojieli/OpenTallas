@@ -66,16 +66,34 @@ def sweep_rows(coord):
     return out, failed
 
 
-def evidence_for(coord, unit, db, source):
-    """-> the path the SWAP-ALLOWED gate text cites for a database whose sweep row says real 0: the unit's markers/<unit>/result.json ONLY when that file names this
-    exact database (its odb_sha256); a result.json of another database is refused; with no such file (S81 results-file sweeps) the results file the row was found in"""
+def _names(path):
+    """-> the odb_sha256 a result.json names, or None (unreadable, not json, not an object)"""
     import json
-    rj = Path(coord) / "lanes" / "evidence" / "SIGNED-DRC-SWEEP2" / "markers" / unit / "result.json"
+    try:
+        got = json.loads(path.read_text()).get("odb_sha256")
+    except (OSError, ValueError, AttributeError):
+        return None
+    return got if isinstance(got, str) else None
+
+
+def evidence_for(coord, unit, db, source):
+    """-> the path the SWAP-ALLOWED gate text cites for a database whose sweep row says real 0.  Bound by odb_sha256 == the database, never by path alone:
+    1. markers/<unit>/<sha12>/result.json (the per-sha result of the harvest, #359) when it exists: its odb_sha256 must equal the database AND its directory name
+       (sha12 of it), else REFUSED (a mislabelled file is not evidence);
+    2. else markers/<unit>/result.json when it exists: it must name the database; the PRE-REPAIR result a harvest keyed by unit left behind (w457, w517, w2104,
+       ctl_repair4_leaf, coll_ftc, slw_su_l1__clcc9d0155) is REFUSED, not cited and not replaced (it is the pre-repair evidence);
+    3. else (S81 results-file sweeps have no markers file) the results file the sweep row was found in.
+    A good per-sha file wins over a stale unit file."""
+    mk = Path(coord) / "lanes" / "evidence" / "SIGNED-DRC-SWEEP2" / "markers" / unit
+    ps = mk / db[:12] / "result.json"
+    if ps.is_file():
+        got = _names(ps)
+        if got != db or got[:12] != ps.parent.name:
+            raise ValueError("%s/%s names database %s, not %s (or not its own directory): the evidence is of another database" % (ps.parent.name, ps.name, str(got)[:12], db[:12]))
+        return "lanes/evidence/SIGNED-DRC-SWEEP2/markers/%s/%s/result.json" % (unit, db[:12])
+    rj = mk / "result.json"
     if rj.is_file():
-        try:
-            got = json.loads(rj.read_text()).get("odb_sha256")
-        except (OSError, ValueError):
-            got = None
+        got = _names(rj)
         if got != db:
             raise ValueError("%s names database %s, not %s: the evidence is of another database" % (rj.name, str(got)[:12], db[:12]))
         return "lanes/evidence/SIGNED-DRC-SWEEP2/markers/%s/result.json" % unit
