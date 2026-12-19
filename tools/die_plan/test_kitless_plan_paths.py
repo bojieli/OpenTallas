@@ -95,3 +95,24 @@ def test_missing_bins_still_fails_loudly(tmp_path, gen):
     (root / rel).unlink()
     with pytest.raises(FileNotFoundError):
         KL.regen_core_taps_ff(UNIT, plan)
+
+
+@pytest.mark.parametrize("rel", ["../outside.json", "physical/../../outside.json", ".."])
+def test_relative_bins_climbing_out_of_the_tree_are_refused(tmp_path, gen, rel):
+    """KITLESS-DOTDOT-1219: '..' left after normalisation is refused, even when the file exists above the tree"""
+    root, plan = tree(tmp_path, DIE / "plan_of_record" / "sink_bins" / (UNIT + ".json"))
+    raw = json.loads(plan.read_text())
+    raw["partition_types"][UNIT]["clock"]["sink_bins_file"] = rel
+    plan.write_text(json.dumps(raw))
+    (root.parent / "outside.json").write_text("ABOVE")
+    with pytest.raises(KL.KitlessError, match=r"leaves the plan tree"):
+        KL.regen_core_taps_ff(UNIT, plan)
+
+
+def test_dotdot_that_normalises_inside_the_tree_still_resolves(tmp_path, gen):
+    rel = DIE / "plan_of_record" / "sink_bins" / "c1o_sul1" / (UNIT + "__placed.json")
+    root, plan = tree(tmp_path, rel)
+    raw = json.loads(plan.read_text())
+    raw["partition_types"][UNIT]["clock"]["sink_bins_file"] = "physical/x/../" + str(rel.relative_to("physical"))
+    plan.write_text(json.dumps(raw))
+    assert KL.regen_core_taps_ff(UNIT, plan) == "# bins TREE-BINS\n"
