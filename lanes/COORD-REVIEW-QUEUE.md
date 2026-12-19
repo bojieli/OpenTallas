@@ -83851,3 +83851,4 @@ intel3: ok
 - 2026-12-19 13:41 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 86 GB of 1007, scratch2 free 251 GB, load 413.84 (hw threads 112), job threads ?/?. Redirect the next launches.
 - OPS-LANE 13:41 PST trend: intel3 scratch2 158149 MB.
 - OPS-LANE 13:41 PST trend: epyc10 scratch2 660522 MB (floor 50 GB), epyc14 scratch2 1853058 MB (floor 150 GB).
+- 2026-12-19 13:42 PST FLEET load table: 2026-12-19T21:42:48Z | intel2 415.83/112 72GB MemAvailable, disk 93% used | epyc7 414.13/96 64GB MemAvailable, disk 60% used | epyc8 431.20/96 68GB MemAvailable, disk 96% used | epyc9 314.37/96 170GB MemAvailable, disk 87% used | epyc10 29.56/96 615GB MemAvailable, disk 92% used | epyc13 32.50/96 702GB MemAvailable, disk 61% used | epyc14 99.02/96 399GB MemAvailable, disk 75% used | intel3 251.44/112 128GB MemAvailable, disk 96% used
