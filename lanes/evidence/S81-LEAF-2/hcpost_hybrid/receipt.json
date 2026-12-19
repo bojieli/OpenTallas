@@ -1,0 +1,128 @@
+{
+ "schema": "opentallas.abstract_exact.v4",
+ "base": "base_6d30752d.lef",
+ "base_sha256": "6d30752d8cca3bd70a5f045cf5327ca4c2bc083cf3b21776251640b7e88764ec",
+ "detail": "exact_b0.lef",
+ "detail_sha256": "d9d7f18c89e58665c8fbc77781ff26875776608fc98464e1676a36e379b2f762",
+ "layers": [
+  "M4",
+  "M5"
+ ],
+ "blanket": {
+  "M4": {
+   "obs_pct": 100.0,
+   "rects": 1,
+   "metal_pct": 2.37
+  },
+  "M5": {
+   "obs_pct": 100.0,
+   "rects": 1,
+   "metal_pct": 5.62
+  }
+ },
+ "stale": {},
+ "obs_before": {
+  "M4": [
+   100.0,
+   1
+  ],
+  "M5": [
+   100.0,
+   1
+  ],
+  "M6": [
+   0.0,
+   0
+  ],
+  "M7": [
+   0.0,
+   0
+  ]
+ },
+ "cuts": null,
+ "cuts_sha256": null,
+ "splice": {
+  "rects": {
+   "M4": 19220,
+   "M5": 1637
+  },
+  "pin_clear": null,
+  "pg_pin_layers": {
+   "VSS": [
+    "M5"
+   ],
+   "VDD": [
+    "M5"
+   ]
+  },
+  "problems": []
+ },
+ "pin_wire_merge": {
+  "merged_rects": 196,
+  "pins": 196,
+  "skipped_long": 0
+ },
+ "pin_slivers": {
+  "demoted_rects": 0,
+  "pins": {}
+ },
+ "pin_metal_to_obs": {},
+ "regrow": {
+  "M4": {
+   "grow_um": 0.048,
+   "exact_rects": 19105,
+   "rects": 40371,
+   "exact_area_pct": 2.32,
+   "blocked_pct": 11.95,
+   "slivers_found": 453,
+   "regrown": 409,
+   "dropped": 44
+  },
+  "M5": {
+   "grow_um": 0.048,
+   "exact_rects": 1556,
+   "rects": 3592,
+   "exact_area_pct": 5.59,
+   "blocked_pct": 12.26,
+   "slivers_found": 84,
+   "regrown": 84,
+   "dropped": 0
+  }
+ },
+ "real_metal_exposed_um2": {},
+ "pin_rects_added": 196,
+ "view_eol_lint": {
+  "verdict": "OK",
+  "before": {},
+  "after": {},
+  "moved": 0,
+  "changed": false
+ },
+ "check_ok": true,
+ "obs_after": {
+  "M4": [
+   11.95,
+   40371
+  ],
+  "M5": [
+   12.26,
+   3592
+  ],
+  "M6": [
+   0.0,
+   0
+  ],
+  "M7": [
+   0.0,
+   0
+  ]
+ },
+ "lef_bytes_before": 41758,
+ "lef_bytes_after": 1865116,
+ "obs_rects_before": 333,
+ "obs_rects_after": 44490,
+ "pins_without_access": [],
+ "pin_eol": {},
+ "out_sha256": "e37236c4b2965d9c5f9c19ed99a17a443a8d22d9bd9c996eac716963151797f1",
+ "verdict": "OK"
+}
