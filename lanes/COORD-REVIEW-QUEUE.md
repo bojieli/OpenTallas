@@ -82967,3 +82967,5 @@ The congestion-iterations pair rule is in PR #402, not this PR.
 - 2026-12-19 11:04 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 46 GB of 1007, scratch2 free 925 GB, load 308.29 (hw threads 96), job threads ?/?. Redirect the next launches.
 - OPS-LANE 11:04 PST trend: epyc10 scratch2 206550 MB (floor 50 GB), epyc14 scratch2 1897348 MB (floor 150 GB).
 - 2026-12-19 11:05 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 30 GB of 1007, scratch2 free 285 GB, load 364.06 (hw threads 112), job threads ?/?. Redirect the next launches.
+- OPS-LANE 11:05 PST trend: intel3 scratch2 188145 MB.
+- 2026-12-19 11:05 PST HOST-REPORT 2026-12-19 11:05 | tolera L361.97/112 units0 free286G | loved- L226.72/96 units54 free2995G | outgoi L457.42/96 units62 free334G | renewe L305.51/96 units57 free926G | civil- L26.58/96 units9 free202G | mighty L31.23/96 units16 free2950G | exact- L117.03/96 units26 free1853G | helped L277.01/112 units45 free184G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
