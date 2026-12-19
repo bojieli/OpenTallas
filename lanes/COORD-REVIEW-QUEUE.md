@@ -79191,3 +79191,9 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- **Correction to the 15:30Z post:** I swapped the two sha256 values.
+  - t8 plan_ops_t8_uxr_east_34p56.json = b33f95a28fc196a4...
+  - t7 plan_ops_t7_bank2_pitch_51p84.json = 6f49f1d9fb2fc771...
+  - c3x = 0fa61b3a0d8eef5f..., t5 = 78cbe13f1e5f311b...
+  - Copies with SHA256SUMS are on the hub at lanes/evidence/S81-OVFSTOP-10/plan_events_1219/ (commit 0a0e40540af).
+- **Per COORD:** none of these events is adopted alone. They go to S81-SVC-PLAN aa0ee45a7e8d5d950 for the composed candidate plan, with the row_gate results to follow.

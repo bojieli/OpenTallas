@@ -2473,3 +2473,9 @@ Prediction: M11 total <= 999 is NOT claimed. The claim is that the H overflow at
 **kv512_C__t1 (DIE-WIDE, 72% open):** slot s_3N_C has 0 um free on all four sides (neighbours s_3N_L0/L1, s_2N_L1, s_4N_C). There is no free step. Any growth is a cascade: push the s_3N.. row east, or the column north. Die size grows 1:1 past the 103.68-um east margin. No package yet; it needs a COORD decision on the cascade first.
 
 **t10 / lepe_mu:** the kv512x, t10x and lepex specs are generating (s81_dsdv_slice_{kv512_C__t1_1219061750, c1x_C__t10_1219061752, lepe_mu_C__t1_1219061755}). Each launches by itself after the gate. The class rows will be added from the new arms' stops.
+- **Correction to the 15:30Z post:** I swapped the two sha256 values.
+  - t8 plan_ops_t8_uxr_east_34p56.json = b33f95a28fc196a4...
+  - t7 plan_ops_t7_bank2_pitch_51p84.json = 6f49f1d9fb2fc771...
+  - c3x = 0fa61b3a0d8eef5f..., t5 = 78cbe13f1e5f311b...
+  - Copies with SHA256SUMS are on the hub at lanes/evidence/S81-OVFSTOP-10/plan_events_1219/ (commit 0a0e40540af).
+- **Per COORD:** none of these events is adopted alone. They go to S81-SVC-PLAN aa0ee45a7e8d5d950 for the composed candidate plan, with the row_gate results to follow.
