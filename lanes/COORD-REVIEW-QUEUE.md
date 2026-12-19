@@ -77159,3 +77159,20 @@ Added: 999 passes / 1000 refuses through the real CLI `gate`; last-assignment-wi
    overloaded epyc14 ("overflow 34258 -> 34258, no 2 % fall in 3.5 h").  Its iteration 10 = 34,258, identical to the abort-on
    arm (deterministic); its iteration-15 prediction was never reached.
 - 2026-12-19 04:50 PST FLEET epyc8 disk 04:50 PST: 87% used, 1023 GB free
+### 12-19 12:50Z CHANGE ONLY (resume after the limit)
+- **t1_m11 (epyc13): routed, but stage-1 NOT-ROUTED on PG.** The DRT counts were: iteration 0 at 232,121, iteration 10 at 5 (well under the 3,000 net), final 1 (13 iterations, 7h09m). 6_final.odb is 6cce7f3e.
+  - stage1/signoff.json: tier NOT-ROUTED, 2 blocking pg_connectivity defects. The xrt1 instance u_bound.u_u_s_1S_u_lp_u_xr has VSS and VDD unpowered: 46 M5 shapes each, none on a block terminal (PSM-0039).
+  - Cause (an abstract defect, mine): the kit carries the OLD xrt1 view c1f0a4ab. pdn.tcl:19 records "PG-CORECONN-2 … skipped, view has no landable PG geometry … M5 PG pins buried under OBS on M6", so the PDN never landed on xrt1.
+  - The exact view aaece3e8 fixes this. The t9pr_m11 and t9pr_m9 kits (exact views) put u_xr in the core_pg_M5 grid (pdn.tcl:24) with 0 CORECONN-2 skips.
+  - Same skip in iq_t1_m11 (u_u_s_3S_u_sl_g_c3_u_xr) and dryview_t6b (2). iq will fail the same PG check when its DRT ends.
+  - Also correction: the "c1x_C__t1" exception row (646) points at a kit that cannot reach stage-1 tier. The fix is an exact-view rebuild, not a waiver.
+- **iq M11 (intel2, oth-ubuntu-1220611-1797637558):** correcting my earlier "refused again" (that was the 12-18 15:19 PST FAIL_route, which is stale).
+  - The resume passed GRT on its own concentration: 770 in 34 bins, top-3 share 75% ≥ 60%. The `BINS = 8  # comment` line was NOT read (the old failfast regex rejects a same-line comment) and was not needed. The t9 AE pass (22 bins/86%) was the same story.
+  - DRT now: iteration 5 at 717, iteration 6 at 600.
+- **iq M9 probe (intel2):** finished. M9 total 13,348 (5_1_grt.log:1419 GRT-0096, :1422 Total), same macro_place 3b865d5d76fd7ffc.
+  - The dry run is REFUSED (M9-PAIR): "M9 kit … MAX_ROUTING_LAYER is M11, not M9". The probe set M9 on the run_kit.sh make line; config.mk was left at M11 so the kit would not resynth, and the writer reads config.mk only.
+  - Row NOT written. Needs a COORD choice: (a) a writer change that accepts the GRT-0021 M9 line or the driver override, or (b) a new probe with config.mk set to M9.
+- **pvso_t2 M11 (intel2, oth-ubuntu-2535062-1797633686):** ended ITER_OVERFLOW at iteration 10, overflow 21,618 (GRT-9130 iteration 9 at 33,542). M11 does not close it, so there is no waiver dry run to send: the total is far above 999.
+- **t9 plan of record (intel2):** t9pr_m11 is at GRT iteration 6/10, 2D overflow 6,155. t9pr_m9 is at iteration 5/10, 101,086. The row-replace dry diff follows both finals.
+- OPS-LANE 04:50 PST trend: epyc10 scratch2 36225 MB (floor 50 GB), epyc14 scratch2 2191334 MB (floor 150 GB).
+- 2026-12-19 04:50 PST REHEARSAL [STACK-TOOLS-2 -> COORD] #349+#351 deploy rehearsal from main a258a23c on a copy of lanes/GAP-AUDIT (49 units): 38 rows differ (28 first_blocker text only), class_check column added, both stale rows reclassified (pvso_entry__t1_rs, svc_lo rs__t1), nothing written to the hub. Full diff: lanes/evidence/STACK-TOOLS-2/rehearsal-1219.txt. Awaiting write now (deploy_gap_audit.sh src3 --write). NOTE: a substring grep for DEAD-AFTER now also matches STALE-EVIDENCE-DEAD-AFTER-... (tally blocker embedded). Consumers found: hub tools/bin/lanes scripts: only lanes/GAP-AUDIT/gap_audit.py itself (its own class rules, unaffected); repo tools/physical: only gap_audit.py and test fixtures. No change needed; class_notes.tsv globs DEAD-AFTER-* are anchored at the start so they do not match.
