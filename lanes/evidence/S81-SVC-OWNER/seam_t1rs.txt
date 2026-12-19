@@ -1,0 +1,84 @@
+PUSHED 47
+   svc_5_rs svc_hi_dsdv_svc_pvso_entry__t1_rs [13547.5, 4311.4, 13936.3, 7188.5] shift 138.24
+   s_1S_L4 ot_s81sl_leaf__t11 [12165.1, 7188.5, 13608.0, 8415.4] shift 138.24
+   s_2S_x00 slice_station__t14 [13668.5, 7188.5, 15249.6, 8415.4] shift 138.24
+   s_1S_L2 ot_s81sl_leaf__t12 [12165.1, 8415.4, 13608.0, 9771.8] shift 138.24
+   s_2S_L2 ot_s81sl_leaf__t21 [13754.9, 8415.4, 15249.6, 9771.8] shift 138.24
+   s_1S_L0 ot_s81sl_leaf__t13 [12165.1, 9771.8, 13608.0, 10998.7] shift 138.24
+   s_2S_L0 ot_s81sl_leaf__t22 [13754.9, 9771.8, 15249.6, 10998.7] shift 138.24
+   s_1S_C dsdv_slice_c1x_C__t1 [12165.1, 10998.7, 13608.0, 12225.6] shift 138.24
+   s_2S_C dsdv_slice_c1x_C__t3 [13754.9, 10998.7, 15249.6, 12225.6] shift 138.24
+   s_1S_L1 ot_s81sl_leaf__t14 [12165.1, 12225.6, 13608.0, 13504.3] shift 138.24
+   s_2S_L1 ot_s81sl_leaf__t23 [13754.9, 12225.6, 15249.6, 13504.3] shift 138.24
+   s_1S_L3 ot_s81sl_leaf__t15 [12165.1, 13504.3, 13608.0, 14731.2] shift 138.24
+   s_2S_L3 ot_s81sl_leaf__t24__cl2456157b [13754.9, 13504.3, 15249.6, 14731.2] shift 138.24
+   s_1S_x06 slice_station__t12 [12165.1, 14731.2, 13608.0, 15958.1] shift 138.24
+   s_2S_L4 ot_s81sl_leaf__t25__cl55642d17 [13754.9, 14731.2, 15249.6, 15958.1] shift 138.24
+   s_1N_L2 ot_s81sl_leaf__t16 [12165.1, 15958.1, 13608.0, 17236.8] shift 138.24
+   s_2N_L2 ot_s81sl_leaf__t26 [13754.9, 15958.1, 15249.6, 17236.8] shift 138.24
+   s_1N_L0 ot_s81sl_leaf__t17 [12009.6, 17236.8, 13452.5, 18740.2] shift 138.24
+   s_3N_L0 ot_s81sl_kv_leaf__t2 [13452.5, 17236.8, 18135.4, 19362.2] shift 138.24
+   s_1N_C dsdv_slice_c1x_C__t10 [12009.6, 18740.2, 13452.5, 19967.0] shift 138.24
+   s_2N_C dsdv_slice_c1x_C__t4 [13754.9, 19362.2, 15249.6, 20589.1] shift 138.24
+   s_3N_C dsdv_slice_kv512_C__t1 [15249.6, 19362.2, 16692.5, 20641.0] shift 138.24
+   s_4N_C dsdv_slice_c1x_C__t5 [16692.5, 19362.2, 18135.4, 20589.1] shift 138.24
+   s_0N_L1 ot_s81sl_leaf__t8 [10497.6, 19967.0, 12096.0, 21245.8] shift 138.24
+   s_1N_L1 ot_s81sl_leaf__t75 [12096.0, 19967.0, 13651.2, 21245.8] shift 138.24
+   s_2N_L1 ot_s81sl_leaf__t28 [13651.2, 20589.1, 15249.6, 21867.8] shift 138.24
+   s_4N_L1 ot_s81sl_leaf__t43 [16692.5, 20589.1, 18195.8, 21816.0] shift 138.24
+   s_3N_L1 ot_s81sl_kv_leaf__t3 [15249.6, 20641.0, 16692.5, 21867.8] shift 138.24
+   s_0N_L3 ot_s81sl_leaf__t9 [10497.6, 21245.8, 12009.6, 22472.6] shift 138.24
+   s_1N_L3 ot_s81sl_leaf__t53__clb66fa5cb [12165.1, 21245.8, 13608.0, 22472.6] shift 138.24
+   s_4N_L3 ot_s81sl_leaf__t44__clf6cf8492 [16692.5, 21816.0, 18135.4, 23094.7] shift 138.24
+   s_2N_L3 ot_s81sl_leaf__t29 [13754.9, 21867.8, 15249.6, 23094.7] shift 138.24
+   s_3N_L3 ot_s81sl_kv_leaf__t4 [15249.6, 21867.8, 16692.5, 23094.7] shift 138.24
+   s_0N_L4 ot_s81sl_leaf__t10 [10497.6, 22472.6, 12009.6, 23699.5] shift 138.24
+   s_1N_L4 ot_s81sl_leaf__t54__cl706d9749 [12165.1, 22472.6, 13608.0, 23699.5] shift 138.24
+   s_2N_L4 ot_s81sl_leaf__t30 [13754.9, 23094.7, 15249.6, 24321.6] shift 138.24
+   s_3N_L4 ot_s81sl_kv_leaf__t5 [15249.6, 23094.7, 16692.5, 24321.6] shift 138.24
+   s_4N_L4 ot_s81sl_leaf__t40__cl86ea32b3 [16692.5, 23094.7, 18135.4, 24321.6] shift 138.24
+   s_0N_x16 slice_station__t44 [10497.6, 23699.5, 12009.6, 24649.9] shift 138.24
+   s_1N_x06 slice_station__t45 [12165.1, 23699.5, 13608.0, 24649.9] shift 138.24
+   s_2N_x06 slice_station__t46 [13754.9, 24330.2, 15249.6, 24649.9] shift 129.6
+   s_3N_x06 slice_station__t47 [15249.6, 24330.2, 16692.5, 24649.9] shift 129.6
+   s_4N_x06 slice_station__t48 [16692.5, 24330.2, 18135.4, 24649.9] shift 129.6
+   lk_WN3 serdes__t4 [9054.7, 24649.9, 11940.5, 25876.8] shift 138.24
+   s_2N_L0 ot_s81sl_leaf__t27 [12096.0, 24649.9, 13538.9, 25876.8] shift 138.24
+   gunit gunit__t1 [13685.8, 24649.9, 16571.5, 25876.8] shift 129.6
+   bk_sel bk_sel__t2 [16571.5, 24649.9, 20960.6, 25876.8] shift 129.6
+LATERAL seams broken (pushed vs not pushed or different shift) with port bits:
+   svc_5_rs svc_hi_dsdv_svc_pvso_entry__t1_rs <-> svc_5 svc_hi_dsdv_svc_pvso_entry__t1 gap_x 0.0 y-overlap before 2877.1 after 2738.9 port bits 18163
+   svc_5_rs svc_hi_dsdv_svc_pvso_entry__t1_rs <-> svc_3 svc_hi_dsdv_svc_rs__t2 gap_x 0.0 y-overlap before 1010.9 after 872.6 port bits 3490
+   svc_5_rs svc_hi_dsdv_svc_pvso_entry__t1_rs <-> svc_3_att svc_hi_dsdv_svc_rs__t2_att gap_x 0.0 y-overlap before 1736.6 after 1736.6 port bits 0
+   s_2S_x00 slice_station__t14 <-> seqhost seqhost__t1 gap_x 0.0 y-overlap before 1226.9 after 1088.6 port bits 2631
+   s_2S_L2 ot_s81sl_leaf__t21 <-> s_3S_L2 ot_s81sl_leaf__t31 gap_x 0.0 y-overlap before 1356.5 after 1218.2 port bits 122
+   s_2S_L0 ot_s81sl_leaf__t22 <-> s_3S_L0 ot_s81sl_leaf__t32 gap_x 0.0 y-overlap before 1226.9 after 1088.6 port bits 0
+   s_2S_C dsdv_slice_c1x_C__t3 <-> s_3S_C dsdv_slice_iq_C__t1 gap_x 0.0 y-overlap before 1226.9 after 1088.6 port bits 2485
+   s_2S_L1 ot_s81sl_leaf__t23 <-> s_3S_L1 ot_s81sl_leaf__t33 gap_x 0.0 y-overlap before 1278.7 after 1140.5 port bits 1314
+   s_2S_L3 ot_s81sl_leaf__t24__cl2456157b <-> s_3S_L3 ot_s81sl_leaf__t34 gap_x 0.0 y-overlap before 1226.9 after 1088.6 port bits 0
+   s_2S_L4 ot_s81sl_leaf__t25__cl55642d17 <-> s_3S_L4 ot_s81sl_leaf__t35 gap_x 0.0 y-overlap before 1226.9 after 1088.6 port bits 0
+   s_2N_L2 ot_s81sl_leaf__t26 <-> s_3N_L2 ot_s81sl_kv_leaf__t1 gap_x 0.0 y-overlap before 1278.7 after 1140.5 port bits 1314
+   s_1N_L0 ot_s81sl_leaf__t17 <-> s_0N_L0 ot_s81sl_leaf__t7 gap_x 0.0 y-overlap before 1226.9 after 1088.6 port bits 0
+   s_1N_L0 ot_s81sl_leaf__t17 <-> s_0N_C dsdv_slice_lepw_mu_C__t1 gap_x 0.0 y-overlap before 276.5 after 414.7 port bits 0
+   s_1N_C dsdv_slice_c1x_C__t10 <-> s_0N_C dsdv_slice_lepw_mu_C__t1 gap_x 0.0 y-overlap before 950.4 after 812.2 port bits 2341
+   s_0N_L1 ot_s81sl_leaf__t8 <-> s_0N_x03 slice_station__t41 gap_x 0.0 y-overlap before 950.4 after 812.2 port bits 2628
+   s_0N_L1 ot_s81sl_leaf__t8 <-> s_0N_x04 slice_station__t42__clcf44e680 gap_x 0.0 y-overlap before 276.5 after 414.7 port bits 0
+   s_4N_L1 ot_s81sl_leaf__t43 <-> s_5N_L1 ot_s81sl_leaf__t52 gap_x 0.0 y-overlap before 380.2 after 241.9 port bits 597
+   s_4N_L1 ot_s81sl_leaf__t43 <-> s_5N_L3 ot_s81sl_leaf__t53__cl958451dd gap_x 0.0 y-overlap before 846.7 after 985.0 port bits 0
+   s_0N_L3 ot_s81sl_leaf__t9 <-> s_0N_x04 slice_station__t42__clcf44e680 gap_x 0.0 y-overlap before 950.4 after 812.2 port bits 0
+   s_0N_L3 ot_s81sl_leaf__t9 <-> s_0N_x05 slice_station__t42__cl4bd1432c gap_x 0.0 y-overlap before 276.5 after 414.7 port bits 0
+   s_0N_L4 ot_s81sl_leaf__t10 <-> s_0N_x05 slice_station__t42__cl4bd1432c gap_x 0.0 y-overlap before 950.4 after 812.2 port bits 0
+   s_0N_L4 ot_s81sl_leaf__t10 <-> s_0N_x06 slice_station__t43 gap_x 0.0 y-overlap before 276.5 after 414.7 port bits 0
+   s_0N_x16 slice_station__t44 <-> s_0N_x06 slice_station__t43 gap_x 0.0 y-overlap before 950.4 after 812.2 port bits 3456
+total port bits across broken lateral seams 38541
+ME ports by peer:
+   ('svc_5', 'E') 10219
+   ('svc_5', 'W') 7944
+   ('svc_3', 'W') 1883
+   ('svc_4', 'S') 1882
+   ('svc_3', 'E') 1607
+   ('s_2S_x00', 'S') 838
+   ('s_2S_x00', 'N') 575
+hard_cores 22 distinct y origins 12 [74.52, 342.36, 610.2, 878.04, 1145.88, 1318.68, 1413.72, 1491.48, 1586.52, 1664.28, 1759.32, 1837.08]
+ft_slots [] face_layers {'E': ['M2', 'M4', 'M6'], 'S': ['M7', 'M5', 'M3']}
+die size um None ['channels', 'grid_um', 'hold_ff_margin_ps', 'io', 'label', 'layer_budget', 'name', 'outline_um', 'period_ps', 'pg', 'reach_um', 'rep_um', 'tech']

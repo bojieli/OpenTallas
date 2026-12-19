@@ -1,0 +1,92 @@
+{
+ "schema": "opentallas.row_spread_override.v1",
+ "keep_taps": false,
+ "keep_grid_taps": false,
+ "tool": "/home/ubuntu/.claude/jobs/7fb75b18/tmp/svc-owner/apply_row_spread_grow_rigid.py",
+ "tool_sha256": "69c093e7629b8d256dd3dc8053a70808a0201ab42546ac3b5edb2cef040946fd",
+ "base_plan": "por.json",
+ "base_sha256": "33aebeb712b43bdd5c0228be4e40b5b5730a588a5e120d153a9c4e8d097cad4a",
+ "types": {
+  "svc_hi_dsdv_svc_rs__t3": {
+   "outline_um": [
+    1123.2,
+    2747.52
+   ],
+   "grown_outline_um": [
+    1123.2,
+    2868.48
+   ],
+   "grow_um": 120.96,
+   "rows_y": [
+    250.572,
+    518.412,
+    786.252,
+    1054.092,
+    1321.932,
+    1589.772,
+    1857.612,
+    2125.452
+   ],
+   "gap_before_um": [
+    8.64,
+    8.64,
+    8.64,
+    8.64,
+    8.64,
+    8.64,
+    8.64
+   ],
+   "cuts_y": [
+    514.092,
+    781.932,
+    1049.772,
+    1317.612,
+    1585.452,
+    1853.292,
+    2121.132
+   ],
+   "delta_um": 17.28,
+   "xlim_um": 925.614,
+   "moved": {
+    "macros": 71,
+    "clock.taps": 50,
+    "clock.added_taps": 85,
+    "clock.tap_um": 1,
+    "clock.sink_sites_um": 13880,
+    "clock.reach_fix_sinks": 65,
+    "collector_tree.relays": 859,
+    "collector_tree.core_resets.xy": 38,
+    "collector_tree.core_resets.pin_um": 38,
+    "collector_children": 1
+   },
+   "top_band": [
+    2384.652,
+    2505.612,
+    2868.48
+   ],
+   "checks": {
+    "macro_overlaps": 0,
+    "macros_out_of_core": 0,
+    "moved_points_off_outline": 0,
+    "riders_newly_inside_macro": 0,
+    "top_row_top_um": 2825.604,
+    "core_top_um": 2864.16
+   },
+   "examples": {
+    "overlaps": [],
+    "out_core": [],
+    "off": [],
+    "newly_in": []
+   }
+  }
+ },
+ "checks": {
+  "changed_outside_types": [],
+  "schema_errors_base": 0,
+  "schema_errors_new": 0,
+  "schema_errors_added": []
+ },
+ "refused": [],
+ "out_plan": "g_t3.json",
+ "out_sha256": "bd38d37318951c318e06649d46209f26f5e7d0f9f39f5c739b1e7af965e79c07"
+}

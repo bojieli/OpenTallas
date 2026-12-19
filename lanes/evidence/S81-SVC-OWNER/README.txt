@@ -1,0 +1,4 @@
+plan_gutter_svc.json (private gutter plan) sha256 d952c824890ce3a40cfec54ab0d825d377cfe24686847adbdb158334519d81da: regenerable byte for byte by tools/die_plan/rows_svc_gutter_block_types.py (PR 318) on plan of record 33aebeb712b4; committed artefact PR 319
+l_t4att.json (arm A plan) sha256 c968953a797c5537758a87b5939ae9135b41ea3a66dfc5d039a96f581a3608f8: regenerated 12-19 from g_t4att.json (b2ee728d...) + legalize_added_taps.py, same sha as the bound plan; recipe in receipts here
+g_t4att/g_t6rs/g_t1rs receipts: row spread outputs of apply_row_spread_grow_rigid.py on 33aebeb712b4
+LOST on epyc10 (swept 12-19): bind dirs hi_t1, hi_t3 (re-copied), hi_t6, lo_w1, bind_g4b, grow/, otrun logs. Reproducible by gbind.sh/gbind2.sh (about 1 h each); BIND rc=0 n_errors=0 n_advisories=0 was seen for all six on d952c824 and for g4b on c968953a

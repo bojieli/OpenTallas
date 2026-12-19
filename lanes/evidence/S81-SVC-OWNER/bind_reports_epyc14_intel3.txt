@@ -1,0 +1,99 @@
+bind_hi_t3/bound/bind_report.json
+{
+ "schema": "opentallas.die_plan.bind.v1",
+ "die": "s81",
+ "top": "dv_die",
+ "cells": {
+  "transport": 68697,
+  "leaf": 43424,
+  "source": 1,
+  "glue": 528614
+ },
+ "dissolved": 13549,
+ "partitions": 406,
+ "types": {
+  "bk_sel__t2": {
+   "instances": 1,
+   "module": "s81p_bk_sel__t2",
+   "leaves": 1,
+   "params": 0,
+   "straps": 6,
+   "out_buses": 6,
+   "in_buses": 6
+  },
+  "col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97": {
+   "instances": 1,
+   "module": "col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97",
+   "leaves": 528,
+   "params": 0,
+   "straps": 1,
+   "out_buses": 3,
+   "in_buses": 2
+  },
+  "col_h
+bind_lo_t7/bound/bind_report.json
+{
+ "schema": "opentallas.die_plan.bind.v1",
+ "die": "s81",
+ "top": "dv_die",
+ "cells": {
+  "transport": 68697,
+  "leaf": 43424,
+  "source": 1,
+  "glue": 528614
+ },
+ "dissolved": 13549,
+ "partitions": 406,
+ "types": {
+  "bk_sel__t2": {
+   "instances": 1,
+   "module": "s81p_bk_sel__t2",
+   "leaves": 1,
+   "params": 0,
+   "straps": 6,
+   "out_buses": 6,
+   "in_buses": 6
+  },
+  "col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97": {
+   "instances": 1,
+   "module": "col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97",
+   "leaves": 528,
+   "params": 0,
+   "straps": 1,
+   "out_buses": 3,
+   "in_buses": 2
+  },
+  "col_h
+bind_lo_t6/bound/bind_report.json
+{
+ "schema": "opentallas.die_plan.bind.v1",
+ "die": "s81",
+ "top": "dv_die",
+ "cells": {
+  "transport": 68697,
+  "leaf": 43424,
+  "source": 1,
+  "glue": 528614
+ },
+ "dissolved": 13549,
+ "partitions": 406,
+ "types": {
+  "bk_sel__t2": {
+   "instances": 1,
+   "module": "s81p_bk_sel__t2",
+   "leaves": 1,
+   "params": 0,
+   "straps": 6,
+   "out_buses": 6,
+   "in_buses": 6
+  },
+  "col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97": {
+   "instances": 1,
+   "module": "col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97",
+   "leaves": 528,
+   "params": 0,
+   "straps": 1,
+   "out_buses": 3,
+   "in_buses": 2
+  },
+  "col_h
