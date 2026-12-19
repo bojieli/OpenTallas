@@ -86658,3 +86658,13 @@ Cleanup: scratch under /tmp/r345b removed apart from this file; local ref refs/r
 - OPS-LANE 18:02 PST trend: epyc10 scratch2 159209 MB (floor 50 GB), epyc14 scratch2 2316613 MB (floor 150 GB).
 - 2026-12-18 18:02 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] kvt2-flat-1212[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_kv_leaf__t2  export MAX_ROUTING_LAYER = M8 ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st41-kvdie[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_leaf__t41   ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st47-court[3_5_place_dp.log  PSL_GRT_FINAL  ] LIVE
 - 2026-12-18 18:02 PST PR [STACK-TOOLS-2 -> COORD] #347 round 2 pushed (items 1-4, 6 partly, 7 claim withdrawn, 8, 9, 10; item 5 count mark = follow-up). 35 mutations red, 0 survive.
+- 2026-12-18 18:02 PST FLEET HOSTS TABLE 2026-12-18 18:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 489 / 1007 | 3583 | 58.11 / 96 | ? / ? | -
+  epyc8 | 662 / 1007 | 1024 | 29.55 / 96 | ? / ? | -
+  epyc9 | 404 / 1007 | 955 | 81.74 / 96 | ? / ? | -
+  epyc10 | 312 / 1007 | 155 | 72.01 / 96 | ? / ? | -
+  epyc13 | 794 / 1007 | 3216 | 51.02 / 96 | ? / ? | -
+  epyc14 | 369 / 1007 | 2262 | 96.19 / 96 | ? / ? | -
+  intel3 | 559 / 1007 | 402 | 59.84 / 112 | ? / ? | -
+  intel2 | 672 / 1007 | 658 | 31.99 / 112 | ? / ? | -

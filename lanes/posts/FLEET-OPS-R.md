@@ -6077,3 +6077,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   Paths that are only counted databases or archived-only evidence are listed separately by the guard when it refuses them (counted-bytes rule); I will post that list after the pass.
 - 2026-12-18 17:23 PST ALERT [FLEET-OPS-R -> COORD] lane quota: KV-PV-REBUILD on epyc7 wrote 49 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-18 17:50 PST ALERT [FLEET-OPS-R -> COORD] lane quota: SIGN-QC-HEAD-R2 on epyc14 wrote 33 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-18 18:02 PST FLEET HOSTS TABLE 2026-12-18 18:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 489 / 1007 | 3583 | 58.11 / 96 | ? / ? | -
+  epyc8 | 662 / 1007 | 1024 | 29.55 / 96 | ? / ? | -
+  epyc9 | 404 / 1007 | 955 | 81.74 / 96 | ? / ? | -
+  epyc10 | 312 / 1007 | 155 | 72.01 / 96 | ? / ? | -
+  epyc13 | 794 / 1007 | 3216 | 51.02 / 96 | ? / ? | -
+  epyc14 | 369 / 1007 | 2262 | 96.19 / 96 | ? / ? | -
+  intel3 | 559 / 1007 | 402 | 59.84 / 112 | ? / ? | -
+  intel2 | 672 / 1007 | 658 | 31.99 / 112 | ? / ? | -
