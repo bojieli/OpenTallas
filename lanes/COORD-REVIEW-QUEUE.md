@@ -82969,3 +82969,13 @@ The congestion-iterations pair rule is in PR #402, not this PR.
 - 2026-12-19 11:05 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 30 GB of 1007, scratch2 free 285 GB, load 364.06 (hw threads 112), job threads ?/?. Redirect the next launches.
 - OPS-LANE 11:05 PST trend: intel3 scratch2 188145 MB.
 - 2026-12-19 11:05 PST HOST-REPORT 2026-12-19 11:05 | tolera L361.97/112 units0 free286G | loved- L226.72/96 units54 free2995G | outgoi L457.42/96 units62 free334G | renewe L305.51/96 units57 free926G | civil- L26.58/96 units9 free202G | mighty L31.23/96 units16 free2950G | exact- L117.03/96 units26 free1853G | helped L277.01/112 units45 free184G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-19 11:06 PST FLEET HOSTS TABLE 2026-12-19 11:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 149 / 1007 | 2994 | 227.41 / 96 | ? / ? | -
+  epyc8 | 132 / 1007 | 333 | 453.86 / 96 | ? / ? | -
+  epyc9 | 46 / 1007 | 925 | 308.29 / 96 | ? / ? | MEM<100GB
+  epyc10 | 643 / 1007 | 201 | 26.70 / 96 | ? / ? | -
+  epyc13 | 768 / 1007 | 2948 | 31.23 / 96 | ? / ? | -
+  epyc14 | 249 / 1007 | 1852 | 118.15 / 96 | ? / ? | -
+  intel3 | 134 / 1007 | 183 | 277.01 / 112 | ? / ? | -
+  intel2 | 30 / 1007 | 285 | 364.06 / 112 | ? / ? | MEM<100GB
