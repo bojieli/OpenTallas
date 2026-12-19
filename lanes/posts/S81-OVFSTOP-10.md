@@ -2291,3 +2291,17 @@ My own pairs, checked (EXTRACTED):
 - **CORRECTION to my 12-19 root-cause entry:** the snap I wrote there, "97.356 -> 97.324", is WRONG. 97.324 mod 0.064 = 0.044, not 0.028.
   - The correct nearest legal R0 origins are **97.308** (-0.048) or **97.372** (+0.016), as the PR's check computes.
   - Moot for the t9 regen, which uses the plan of record's 69.276 (ON grid).
+
+### 12-19 t9 from the PLAN OF RECORD: M11 arm + M9 same-placement arm launched (intel2); lepw_mu regen in progress
+- **Generation:** kit_wave private spec (rt dcdb0ae28da3, plan 33aebeb712b4, OT_LEF_STRICT=1). kit_wave dropped the hub host and generated on epyc8 (livegen_c1x_t9). Its own place stage then failed ("exists on none of the candidate hosts (localhost)"), but gen/gen_kit/stack13_postgen passed.
+- **The generated kit (EXTRACTED):**
+  - xrt1 u_xr R0 at **(475.308, 69.276), ON the M6 grid**.
+  - macro_place 30a26c0b882a, the same as the seed and t9.m9 lineage.
+  - **All five exact views** staged from the store (xrt1 aaece3e8, egn ec9ded74, egg 465077c0, eng_finish 1c380c72, norm_finish 556d1a06).
+  - M9, density 0.5, STACK13.
+- **Two arms from it** (dsdv_rebuild --narrow --keep-source-views, plan 33aebeb712b4; same macro_place 30a26c0b882a, so the M9-PAIR rule holds):
+  - **t9pr_m11:** M11, oth-ubuntu-2487812-1797644649, goal grt.
+  - **t9pr_m9:** M9, oth-ubuntu-2526171-1797644700, goal grt. This is the fresh M9 cite for the row.
+  - Both are labelled measurement, with DO_NOT_COUNT and .no-ff-swap, leased.
+- **Next:** if t9pr_m9's final total is > 999 and t9pr_m11's is <= 999, send COORD the row-replace dry diff (new pair). If t9pr_m11 passes GRT, route it.
+- **lepw_mu live-plan regen:** also generated on epyc8 (livegen_lepw_mu_t1), with the run-item still in progress. Its M11 build follows the same way.
