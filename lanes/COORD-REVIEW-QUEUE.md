@@ -87686,3 +87686,4 @@ intel3: ok
 - 00:19 DIE-QC epyc14 scratch2 free 2193 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 00:19 PST epyc13 canary 256 MB dsync: 5.213717591 s
 - 2026-12-19 00:20 PST FLEET epyc8 disk 00:20 PST: 87% used, 1022 GB free
+- OPS-LANE 00:21 PST trend: epyc10 scratch2 99737 MB (floor 50 GB), epyc14 scratch2 2245127 MB (floor 150 GB).
