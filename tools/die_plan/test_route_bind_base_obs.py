@@ -40,7 +40,7 @@ def world(tmp_path):
 
 def test_design_obstructions_held_identically_by_the_base_are_accepted_and_recorded(tmp_path, digest_equal):
     p, base = world(tmp_path)
-    RB.check_only(p, "img", runner=runner(M8, list(reversed(M8))), mem=8, base_odb=base)        # order does not matter
+    RB.check_only(p, "img", runner=runner(M8, list(reversed(M8))), mem=8, base_odb=base, base_sha256=sha(base))        # order does not matter
     e = RB.receipts(tmp_path / "rep")[0]
     assert e["obstructions"] == 11535 and e["odb_sha256"] == sha(p)
     d = e["design_obstructions"]
@@ -58,7 +58,7 @@ def test_the_check_lists_every_obstruction_line(tmp_path, digest_equal):
 def test_a_new_temporary_obstruction_is_still_refused(tmp_path, digest_equal):
     p, base = world(tmp_path)
     with pytest.raises(ValueError, match=r"1 not in the base, 0 of the base missing"):
-        RB.check_only(p, "img", runner=runner(M8 + ["M3 0 0 270 270 - 0 0"], M8), mem=8, base_odb=base)
+        RB.check_only(p, "img", runner=runner(M8 + ["M3 0 0 270 270 - 0 0"], M8), mem=8, base_odb=base, base_sha256=sha(base))
     assert RB.receipts(tmp_path / "rep") == []
 
 
@@ -67,16 +67,16 @@ def test_a_changed_obstruction_is_refused(tmp_path, digest_equal):
     moved = list(M8)
     moved[7] = moved[7].replace("M8 7000 0", "M8 7000 54")
     with pytest.raises(ValueError, match=r"1 not in the base, 1 of the base missing or changed"):
-        RB.check_only(p, "img", runner=runner(moved, M8), mem=8, base_odb=base)
+        RB.check_only(p, "img", runner=runner(moved, M8), mem=8, base_odb=base, base_sha256=sha(base))
     assert RB.receipts(tmp_path / "rep") == []
 
 
 def test_a_missing_base_obstruction_and_a_duplicate_are_refused(tmp_path, digest_equal):
     p, base = world(tmp_path)
     with pytest.raises(ValueError, match=r"0 not in the base, 1 of the base missing"):
-        RB.check_only(p, "img", runner=runner(M8[:-1], M8), mem=8, base_odb=base)
+        RB.check_only(p, "img", runner=runner(M8[:-1], M8), mem=8, base_odb=base, base_sha256=sha(base))
     with pytest.raises(ValueError, match=r"1 not in the base, 0 of the base missing"):
-        RB.check_only(p, "img", runner=runner(M8 + [M8[0]], M8), mem=8, base_odb=base)     # same set, one more copy
+        RB.check_only(p, "img", runner=runner(M8 + [M8[0]], M8), mem=8, base_odb=base, base_sha256=sha(base))     # same set, one more copy
     assert RB.receipts(tmp_path / "rep") == []
 
 
@@ -90,7 +90,7 @@ def test_without_a_base_any_obstruction_still_refuses(tmp_path, digest_equal):
 def test_a_database_without_obstructions_needs_no_base_probe(tmp_path, digest_equal):
     p, base = world(tmp_path)
     seen = []
-    RB.check_only(p, "img", runner=runner([], M8, seen=seen), mem=8, base_odb=base)
+    RB.check_only(p, "img", runner=runner([], M8, seen=seen), mem=8, base_odb=base, base_sha256=sha(base))
     e = RB.receipts(tmp_path / "rep")[0]
     assert e["obstructions"] == 0 and "design_obstructions" not in e
     assert not any("probe.tcl" in s for s in seen)
@@ -106,4 +106,41 @@ def test_a_base_probe_that_lists_fewer_lines_than_it_counts_is_not_believed(tmp_
             return 0
         return runner(M8, M8)(cmd, log)
     with pytest.raises(RuntimeError, match="listed 10 of 11535"):
-        RB.check_only(p, "img", runner=run, mem=8, base_odb=base)
+        RB.check_only(p, "img", runner=run, mem=8, base_odb=base, base_sha256=sha(base))
+
+
+@pytest.mark.parametrize("field,old,new", [("instance", " - 0 0", " u_macro_7 0 0"), ("layer", "M8 ", "M7 "), ("slot flag", " - 0 0", " - 1 0"),
+                                           ("fill flag", " - 0 0", " - 0 1")])
+def test_an_obstruction_changed_only_in_one_field_is_refused(tmp_path, digest_equal, field, old, new):
+    """review #384: the comparison is over the whole line: the same box with another instance / layer / flag is not the base's"""
+    p, base = world(tmp_path)
+    changed = list(M8)
+    changed[3] = changed[3].replace(old, new, 1)
+    assert changed[3] != M8[3]
+    with pytest.raises(ValueError, match=r"1 not in the base, 1 of the base missing or changed"):
+        RB.check_only(p, "img", runner=runner(changed, M8), mem=8, base_odb=base, base_sha256=sha(base))
+    assert RB.receipts(tmp_path / "rep") == []
+
+
+def test_a_base_whose_bytes_are_not_the_counted_record_database_is_refused_before_anything_runs(tmp_path, digest_equal):
+    """review #384 trust point: a lane-made base holding the repair's own obstructions would pass the set compare; the caller names
+    the counted record's database sha and the base must hash to it"""
+    p, base = world(tmp_path)
+    seen = []
+    with pytest.raises(ValueError, match=r"is not the counted record's database"):
+        RB.check_only(p, "img", runner=runner(M8, M8, seen=seen), mem=8, base_odb=base, base_sha256="0" * 64)
+    assert seen == [] and RB.receipts(tmp_path / "rep") == []
+
+
+@pytest.mark.parametrize("given", [None, "", "abc", "G" * 64])
+def test_a_base_without_a_well_formed_expected_sha_is_refused(tmp_path, digest_equal, given):
+    p, base = world(tmp_path)
+    with pytest.raises(ValueError, match=r"needs --base-sha256"):
+        RB.check_only(p, "img", runner=runner(M8, M8), mem=8, base_odb=base, base_sha256=given)
+    assert RB.receipts(tmp_path / "rep") == []
+
+
+def test_the_receipt_names_the_hashed_base_sha(tmp_path, digest_equal):
+    p, base = world(tmp_path)
+    RB.check_only(p, "img", runner=runner(M8, M8), mem=8, base_odb=base, base_sha256=sha(base).upper())     # case-insensitive
+    assert RB.receipts(tmp_path / "rep")[0]["design_obstructions"]["base_odb_sha256"] == sha(base)

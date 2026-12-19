@@ -780,7 +780,8 @@ CHECK_TCL = ITER0_TCL.replace("read_db /in/final.odb\n", 'read_db /in/final.odb\
     .replace("OT_ITER0_DONE", "OT_CHECK_DONE").replace("iter0.drc.rpt", "check.drc.rpt")
 
 
-def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, tool="route_bind check-only", mem=None, base_odb=None):
+def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, tool="route_bind check-only", mem=None, base_odb=None,
+               base_sha256=None):
     """the obstruction-free router check of a written database (receipt guard 12-18): the wave / repair pass has dropped every
     temporary obstruction and written the database; this measures that it holds none, runs the router check-only
     (detailed_route -droute_end_iter 0, on a copy: `odb` is never changed) and leaves the receipt.  -> receipt path.
@@ -788,9 +789,19 @@ def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, t
     BASE-OBS-1219: base_odb = the counted base the database was repaired from.  Obstructions the base holds IDENTICALLY (the same
     multiset of layer / box / instance / flag lines: the same count and set sha256) are design obstructions the router ran with,
     not temporary ones: they are accepted and recorded in the receipt.  An obstruction not in the base, a changed one or a missing
-    one still refuses."""
+    one still refuses.  base_sha256 = the database sha256 of the COUNTED record (credit_repair plan / the record), named by the
+    caller: a base path alone is not trusted (a lane could pass a base of its own making that holds its temporary obstructions),
+    so the base's bytes must hash to it, else nothing runs."""
     odb = Path(odb).resolve()
     design = None
+    if base_odb is not None:
+        want_sha = str(base_sha256 or "").lower()
+        if not re.fullmatch(r"[0-9a-f]{64}", want_sha):
+            raise ValueError("--base-odb %s needs --base-sha256 = the counted record's database sha256 (64 hex), got %r"
+                             % (base_odb, base_sha256))
+        got_sha = sha256(Path(base_odb))
+        if got_sha != want_sha:
+            raise ValueError("base %s is not the counted record's database: sha256 %s, the record names %s" % (base_odb, got_sha, want_sha))
     work = Path(work or (odb.parent / ("route_binding.%s.check" % sha256(odb)[:16])))
     work.mkdir(parents=True, exist_ok=True)
     s = Session(work, image, docker, runner, mem or mem_cap_gb())
@@ -818,7 +829,7 @@ def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, t
                 raise ValueError("%s holds %s obstruction(s) that are not the design obstructions of the base %s (%d): %d not in the "
                                  "base, %d of the base missing or changed: drop every temporary obstruction, write the database "
                                  "again, then check it" % (odb, n[-1], base_odb, bcnt, extra, missing))
-            design = dict(base_odb=str(Path(base_odb).resolve()), base_odb_sha256=sha256(Path(base_odb)), count=cnt, set_sha256=ssha)
+            design = dict(base_odb=str(Path(base_odb).resolve()), base_odb_sha256=got_sha, count=cnt, set_sha256=ssha)
         if not after.is_file():
             raise RuntimeError("router check-only left no database copy to compare (%s)" % (work / "check.log"))
         # the iteration runs on a copy and may REPAIR what it finds: its report then under-counts the original.  Receipt only when
@@ -1143,6 +1154,7 @@ def main(argv=None):
     c.add_argument("--image", required=True)
     c.add_argument("--docker", default="sudo docker")
     c.add_argument("--base-odb", help="the counted base the database was repaired from: obstructions it holds identically are accepted")
+    c.add_argument("--base-sha256", help="the counted record's database sha256 (64 hex): --base-odb must hash to it")
     s = sub.add_parser("status")
     s.add_argument("--base", required=True, help="results base that holds the signed database")
     s.add_argument("--kit")
@@ -1151,7 +1163,7 @@ def main(argv=None):
         print(router_receipt(a.odb, a.drc_rpt, a.tool, a.log))
         return 0
     if a.cmd == "check":
-        print(check_only(a.odb, a.image, a.docker, base_odb=a.base_odb))
+        print(check_only(a.odb, a.image, a.docker, base_odb=a.base_odb, base_sha256=a.base_sha256))
         return 0
     seed, why = find_seed(a.base, a.kit)
     print(json.dumps(dict(seed=seed, why=why, hooks=post_route_hooks(a.base, a.kit))))
