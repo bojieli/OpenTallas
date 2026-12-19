@@ -27,6 +27,8 @@ kit() { # $1 dir $2 tag
   [ -n "$nij" ] && nit=$(tr -d '\n' < "$nij" 2>/dev/null | grep -a -o -E '"(rule|overflow|cong_class|fix)": *("[^"]*"|[0-9]+)' | head -4 | tr -d '" ' | tr '\n' ' ' | cut -c1-160)
   # K7 12-18 (R84): the congestion report behind `overflow` is truncated at 10000 markers per direction; its sum is then a LOWER BOUND (KV v3 178,097 was really 2,158,137).  cong.report_capped says so; gap_audit.py prints it.
   [ -n "$nit" ] && nit="$nit$(tr -d '\n' < "$nij" 2>/dev/null | grep -a -o -E '"report_capped": *(true|false)' | head -1 | tr -d '" ')"
+  # (#349 review) `report_capped` belongs to the congestion REPORT; cong_total is that report's own sum, so gap_audit can tell an overflow taken from it from one taken from the log
+  [ -n "$nit" ] && nit="$nit $(tr -d '\n' < "$nij" 2>/dev/null | grep -a -o -E '"cong": *\{ *"schema": *"[^"]*", *"total": *[0-9]+' | grep -o -E '[0-9]+$' | head -1 | sed 's/^/cong_total:/')"
   local rl gst=""; rl=$(echo "$lst" | awk -F'\t' '$3~/\/run_[a-z0-9_]*\.log$/{print $3; exit}'); [ -z "$rl" ] && rl=$(echo "$lst" | awk -F'\t' '$3~/\.log$/ && $3!~/stage_odb_cap|watch|keep/{print $3; exit}')
   [ -n "$rl" ] && gst=$(tail -c 4000 "$rl" 2>/dev/null | tr -d '\000' | grep -v '^[[:space:]]*$' | tail -5 | grep -a -E 'OT_GRT_STOP|GRT-0116|OT_GRT_OVERFLOW_ABORT' | tail -1 | tr '\t' ' ' | cut -c1-200)
   local fm=""; fm=$(ls -t "$d"/FAIL_* 2>/dev/null | head -1); [ -n "$fm" ] && fm="$(basename "$fm"): $(head -c 400 "$fm" 2>/dev/null | tr -d '\000' | tr '\t\n' '  ' | sed 's/ *$//' | cut -c1-200)"   # GRT-TOOLING: top-level FAIL_* marker (newest) = first blocker
