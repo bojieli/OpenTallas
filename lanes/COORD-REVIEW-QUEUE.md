@@ -82569,3 +82569,42 @@ intel3: ok
 - OPS-LANE 10:25 PST trend: intel3 scratch2 217002 MB.
 - 2026-12-19 10:26 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.76 avg60=1.86; load 41.99
 - 2026-12-19 10:26 PST R86 P32 epyc9 exit-137 (FLEET-FIX, read-only): the 26 deaths of 12-19 come from ~/.local/state/ot-deaths.log on epyc9 (container-die recorder: "<epoch> die <container> exit=137 unit=<oth unit>"), which is why earlyoom/docker-OOM checks showed nothing. CLASSES: 20 = lane kill by ot-heavy-stop script: so_* sign-off containers (10 units, _tt and _ff/_short each), 16:43:41-16:50:45Z one every 22 s, fired by /tmp/.cs_stop.py over ssh (caller pid 2410481); ot-kill-ledger.jsonl has one row each, who COLUMNS-STAGE2, reason "relaunch without OT_KIT_ORFS_IMAGE pin (ECO uses kit image or stock asap7lock)"; ledger times within ~1 s of the death lines; units had run ~6-14 min. 1 = by hand: dpkit-dsdv_slice_lepe_nh_mus_C__t1 unit oth-ubuntu-1666318-1797696676 died 16:36:27Z, ledger ot-heavy-stop by S81-DSDV-PREFLOOR 16:36:28Z, reason "COORD 12-19 ... M9 pair built from the M11 arm CTS with the M11 image" (ran ~25 min). 5 = NOT EXPLAINED: ot-rb-<pid>-0-digest containers (route_bind digest) at 05:06:56 (unit oth-ubuntu-2641655-1797653745, 84G, PLACE-S81-LEAF stage2_close), 06:13:21 (3176637-1797656417, 124G, KV-PV-STRAP), 08:33:43 (310047-1797663533, 124G, KV-PV-STRAP), 12:06:18 (453011-1797677796, 128G, KV-PV-STRAP), 15:48:53 (789068-1797692651, 77G, PLACE-S81-LEAF). No ledger row (not ot-heavy-stop); parents stayed alive; route_bind raises Oom("re-check OOM ... digest session") and retries at 2x on rc 137 (container --memory), but no Oom line or kernel OOM line was found tying any of the 5 to it; 05:06:56 dockerd shows "error removing container" (fits a docker rm -f after a wait timeout); 3 digest logs read are header-only (266 bytes). Container --memory limit: 0 proven; earlyoom/oomd: 0 (no earlyoom signals on epyc9 today; ot-oom-age 0 escalations at all 5 times). So today's epyc9 137s are 21 deliberate stops and 5 unexplained digest containers, NOT host exhaustion. Unverified: whether the 5 are the digest container's own --memory limit or a docker rm -f timeout; the kit-dir grep for "re-check OOM at" was unfinished. Note for COLUMNS-STAGE2: its stop script killed 20 containers at 6-14 min runtime, counted as 137 deaths.
+# PR #396 review (tools/die_plan repair_gate: restore + gate5)
+Reviewed head: 57fd7e068882335c619553d29f122c6d567f4e34 (head did not move). Reviewer scratch: $CLAUDE_JOB_DIR/tmp/pr396 (own subdir).
+## Verdict: APPROVE (no blocker; two non-blocking hardening requests)
+## Mutants (33 applied; every one run against the full 28-test file)
+RED 28 / GREEN 5 (details below; GREEN ones are listed with assessment).
+| id | mutation | result |
+|---|---|---|
+| ev1-ev5 | each term in `terms` forced True (5) | all RED (2 tests each) |
+| ok1-ok5 | each term dropped from the `ok =` expression (5) | all RED (exactly the matching evaluate test; ok4/ok5 also the real-db test) |
+| ex1 | PASS exit 0 -> 1 | RED |
+| ex2 | FAIL exit 1 -> 0 | RED |
+| ex3 | gate5 NOT_RUN default 2 -> 0 | RED |
+| ex4 | restore unknown-status default 2 -> 0 | RED |
+| ex5 | restore FAILED 1 -> 0 | RED |
+| nr1 | `nb is None or no is None` -> `and` | GREEN: with one count missing evaluate raises TypeError (traceback, rc 1, no PASS): equivalent for safety but exit code becomes 1 (FAIL), not 2 |
+| nr2 | gate5 missing-input guard off | GREEN: falls through to count_nets -> NOT_RUN, except a missing route-log path which would raise: defense in depth, near-equivalent |
+| nr3 | no-count-line guard off | RED |
+| nr4 | FAILED condition (cnt[2]>0 or no out) off | RED (3 tests) |
+| nr5 | stale OUT not removed | RED |
+| nr6 | K>0 leaves OUT | RED |
+| lg1 | LOG_BAD regex replaced (first attempt hit the module docstring and was invalid; redone on the LOG_BAD line) | RED (2) |
+| lg2 | route-log hits ignored | RED |
+| tc1 | skip `lset a $j ROUTED` | RED (5) |
+| tc2 | drop `ne {96}` continue | RED (4) |
+| tc3 | write_db unconditional | RED |
+| tc4 | length check off | RED |
+| tc5 | post-attach type == 96 check off | GREEN: redundant with tc1/tc4 in the fixtures; the check has no test of its own |
+| nc1 | unwired listed net not reported | RED |
+| nc2 | missing listed net not reported | RED |
+| nc3 | every net counted as wired | RED (4) |
+| nc4 | special/PG nets no longer skipped | GREEN: no fixture has a PG/special net |
+| nc5 | `conns < 2` filter off | GREEN: no fixture has a 1-pin net |
+# PR #398 re-review at 45e62fd5d6da84a75f982dd22870fdd71d7ef51d (previous approval: 4962615e)
+Verdict: APPROVE.
+1. Delta 4962615e..45e62fd5 = two commits touching only m11_exception.py, test_m11_exception.py, test_m9_run_receipt.py: status mode + STRICT_DEADLINE; mtime guard fail-closed (cite not under kit9 refuses naming cite and kit dir; None mtime refuses); docstring (d); 2 CANCEL tests rewritten to expect refusal; more tests. Nothing else.
+2. status: replay on a read-only ledger copy (sha256 unchanged afterwards): lepw UNVERIFIABLE (no placed db), t29 PASS (same sha ce38aa16...), c1x FAIL, kv3_pv_v2e FAIL; summary "4 rows, 3 need re-measure by 2026-12-26T23:59Z". No provisional row exists now, so PENDING is only exercised by tests. Mutants: 14 (7 status, 7 guard/digest): RED 11, GREEN 3. Write-path mutants: append to ledger RED; sidecar file next to the ledger GREEN and same-bytes rewrite GREEN (test checks ledger bytes only; harmless for ledger integrity). Guard mutants: cite-outside-kit guard off RED; None mtime accepted RED; db newer than log RED; loose digest RED; rc!=0 digest RED; status classification and exit list RED. GREEN: kit-dir prefix without trailing slash (a sibling dir `<kit9>-x/..` passes the prefix test; low) and empty cite (untested).
+3. CANCEL cite: no current row and no documented flow relies on it. The 4 M11 arm rows all cite 5_1_grt.log lines; the hub ledger has 0 rows mentioning CANCEL-DESIGN-FAIL; OWNER-RULES-1206.md has no m9-fail-cite / CANCEL-cite instruction; other users of CANCEL-DESIGN-FAIL (autopilot noprog_watchdog, type_status) only write/read the file. Capability loss only: a watchdog-cancelled M9 run can no longer be cited for a new row (use a route-only M9 GRT log, or the waiver path with --m9-stop-cite, also in-kit). Docstring (e) still advertises CANCEL rows as M9-FAIL evidence: stale nit.
+4. Tests (every file mentioning m11_exception: test_m11_exception, _provisional, test_m9_run_receipt, test_cons_kit, test_stack13_postgen, test_stage1_tally, test_tally_marks, fleet/test_m11_ledger_snapshot): head 633 tests, base (PR reverse-applied) 615, +18. Identical failure set at both: 1 pre-existing teardown ERROR (provisional unlistable-arm) plus 7 test_cons_kit failures caused by my reduced extraction (incomplete signoff bundle; they passed in my earlier full tree and fail identically at base here), 2 skipped. No new failure.
+- OPS-LANE 10:27 PST epyc13 canary 256 MB dsync: 3.241361260 s
