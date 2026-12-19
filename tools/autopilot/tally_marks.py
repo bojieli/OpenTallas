@@ -853,6 +853,12 @@ def m10_m11_exceptions(lanes):
     return out
 
 
+def granted(exc, unit, die, sha, lay):
+    """True when a COUNTED M10-M11 exception row (m10_m11_exceptions tuples: unit, die ('' = any), layer, sha12 ('' = any)) grants this unit / die / database at layer `lay`
+    (an exception at M11 covers M10 too; M12 and above are never granted)"""
+    return any(u == unit and lay <= elay and (not d or d == (die or "").lower()) and (not sh or (sha or "").startswith(sh)) for u, d, elay, sh in exc)
+
+
 def old_stack(lanes):
     """-> {database sha256} of the OLD-STACK.tsv rows (signal wire on M10 or above) that are NOT a granted M10-M11 exception: an OLD-STACK row at M10/M11
     whose unit is listed in M10-M11-EXCEPTIONS.tsv at that layer or higher (same db_sha12 when the exception names one) is excepted and carries no
@@ -862,7 +868,7 @@ def old_stack(lanes):
     for f in _lines(Path(lanes) / "OLD-STACK.tsv"):
         if len(f) >= 4 and len(f[0]) == 64 and f[3].lstrip("M").isdigit() and int(f[3].lstrip("M")) >= 10:
             lay = int(f[3].lstrip("M"))
-            if any(u == f[2].strip() and lay <= elay and (not d or d == f[1].strip().lower()) and (not sh or f[0].startswith(sh)) for u, d, elay, sh in exc):
+            if granted(exc, f[2].strip(), f[1].strip(), f[0], lay):
                 continue
             out.add(f[0])
     return out
@@ -935,6 +941,7 @@ def apply(rows, lanes):
     rpass = recheck_passed(lanes)
     slot, keep = slot_fit(lanes), keepout(lanes)
     unit, old, learned = unit_verdicts(lanes), old_stack(lanes), []
+    exc = m10_m11_exceptions(lanes)
     import routed_tier                                      # an alias-credited unit is judged against its own slot
     outlines = routed_tier.load_outlines(lanes)
     outline_owed = {}
@@ -1007,6 +1014,15 @@ def apply(rows, lanes):
             elif n_ > 0 and not r["router_drc"]:
                 r["router_drc"] = "router DRC %g (%s)" % (n_, src_)
         r["old_stack"] = "yes" if (r.get("odb_sha256") or "") in old else ""
+        try:
+            top = int(r.get("wire_top") or 0)
+        except (TypeError, ValueError):
+            top = 0
+        if not r["old_stack"] and top >= 10 and not granted(exc, _unit(r["unit"]), r["die"], r.get("odb_sha256") or "", top) \
+                and not granted(exc, r["unit"], r["die"], r.get("odb_sha256") or "", top):
+            # COORD 12-19 (kv3_pv_v2ne counted with wire on M10 7167 / M11 1904 and no mark): derived from the record's OWN wire census every publish, not from a hand-kept
+            # file.  Signal wire on M10+ with no counted M10-M11 exception row (unit + die + the database's sha when the row names one) = old stack, reroute owed
+            r["old_stack"] = "yes"
         why = gone.get((r["die"], r["unit"]), {}).get(r.get("odb_sha256") or "")
         r["bytes_gone"] = ("counted bytes have zero verified copies: " + why) if why else ""
         r["grt_layer"] = "" if r["old_stack"] else grt.get(r.get("odb_sha256") or "", "")      # an old-stack unit (router at M10+) already carries the old-stack mark: no double mark

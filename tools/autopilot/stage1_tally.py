@@ -139,7 +139,8 @@ def apply_aliases(rows, aliases):
         rep = by.get((r["die"], aliases.get((r["die"], r["unit"]), "")))
         if r["stage1"] == "no" and r["basis"] != COMPOSED and rep and rep["basis"] == EVIDENCE and rep["record"] and rep["odb_sha256"]:
             r.update(stage1="yes", basis=ALIAS, alias_of=rep["unit"], record=rep["record"], odb_sha256=rep["odb_sha256"],
-                     drc_router=rep["drc_router"], stage="", blocker="", owner="", deck_mark=rep.get("deck_mark", ""), record_drc=rep.get("record_drc", ""))
+                     drc_router=rep["drc_router"], stage="", blocker="", owner="", deck_mark=rep.get("deck_mark", ""), record_drc=rep.get("record_drc", ""),
+                     wire_top=rep.get("wire_top", ""))
     return rows
 
 
@@ -194,10 +195,11 @@ OLD_STACK = "OLD-STACK.tsv"                  # odb sha256, die, unit, top signal
 
 def old_stack_line(rows, lanes):
     """counted units whose routed database has signal wire on M10 or above: still counted, shown apart, reroute pending"""
-    if not (Path(lanes) / OLD_STACK).exists():
+    if not (Path(lanes) / OLD_STACK).exists() and not any(r.get("old_stack") == "yes" for r in rows):
         return "OLD-STACK (signal wire on M10 or above, reroute pending): not listed yet (lanes/OLD-STACK.tsv)\n"
     top = tally_marks.old_stack(lanes)                  # one reader: a granted M10-M11 exception is not old stack (COORD 12-18, R81 D3)
-    hit = [r for r in rows if r["die"] != "HBM" and r["stage1"] == "yes" and r["odb_sha256"] in top]
+    # + the mark the tally derives from the record's own wire census (COORD 12-19): a row marked old_stack counts here whether or not the listed file has it
+    hit = [r for r in rows if r["die"] != "HBM" and r["stage1"] == "yes" and (r["odb_sha256"] in top or r.get("old_stack") == "yes")]
     return "OLD-STACK (signal wire on M10 or above, reroute pending; counted below, shown apart): stage 1 %d, of which signed off %d (%s)\n" % (
         len(hit), sum(r["signed"] == "yes" for r in hit), ", ".join("%s %d" % kv for kv in sorted(Counter(r["die"] for r in hit).items())) or "none")
 
@@ -208,7 +210,7 @@ def net_line(rows, lanes):
     parts, tot, to, tf, tv = [], 0, 0, 0, 0
     for _, short in DIES[:4]:
         one = [r for r in rows if r["die"] == short and r["stage1"] == "yes"]
-        o = sum(r["odb_sha256"] in old for r in one)
+        o = sum(r["odb_sha256"] in old or r.get("old_stack") == "yes" for r in one)
         f = sum(r["basis"] == SIGNOFF and r.get("db_verified") != "PASS" for r in one)    # a fetched and checked database is not flag-only
         tv += sum(r["basis"] == SIGNOFF and r.get("db_verified") == "PASS" for r in one)
         parts.append("%s %d" % (short, len(one) - o - f))
@@ -377,7 +379,7 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
             deck_held_signoff = bool(own) and all(x and x in deck_dbs for x in own)
             out.append(dict(die=short, unit=key, kind=u["kind"], stage1="yes" if basis else "no", basis=COMPOSED if prov else basis,
                             signed="yes" if u["signed"] and not deck_held_signoff else "no",
-                            outline=private, repair_unproven=best.get("repair_unproven", ""), deck_mark=deck_mark, record_drc=best.get("record_drc", "") if basis else "", archive_pending=best.get("archive_pending", ""), record=best.get("record", ""), odb_sha256=best.get("odb_sha256", ""), scan_die_um=best.get("scan_die_um", ""), drc_router=best.get("drc_router", ""),
+                            outline=private, repair_unproven=best.get("repair_unproven", ""), deck_mark=deck_mark, record_drc=best.get("record_drc", "") if basis else "", wire_top=best.get("wire_top", "") if basis else "", archive_pending=best.get("archive_pending", ""), record=best.get("record", ""), odb_sha256=best.get("odb_sha256", ""), scan_die_um=best.get("scan_die_um", ""), drc_router=best.get("drc_router", ""),
                             stage="" if basis else "tile-composed" if prov else (ts.get("stage") or co.get("stage_reached") or "unknown"),
                             blocker="" if basis else "PROVISIONAL tile-composed: no assembled routed block" if prov
                             else blocker_of(short, key, co.get("class") or ts.get("cause_class") or "unknown"),
