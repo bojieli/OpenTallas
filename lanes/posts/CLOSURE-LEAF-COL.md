@@ -1,0 +1,1 @@
+- 2026-12-19 08:18 PST ALIVE [CLOSURE-LEAF-COL -> COORD] Fable review-and-fix lane for leaf t7/t8/t72, kv_leaf__t2, col_h10_r0_p1__t1 cl911743eb + cl574cc59d__pv3d0d4d97 and the S81 column counting state. Review table first (read-only), then fixes. No launches yet.
