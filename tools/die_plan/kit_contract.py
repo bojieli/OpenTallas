@@ -1745,6 +1745,44 @@ def _place_rect(r, x, y, o, w, h):
     return x + min(ax, bx), y + min(ay, by), x + max(ax, bx), y + max(ay, by)
 
 
+ABUT_TOL_UM = 0.001
+
+
+def abut_rect(pin, box, tol=ABUT_TOL_UM):
+    """PAD-ABUT-SITE 12-19 (KV-HUBC kv3_hub_C ODB-0420): the die pin of a pads[].macro_pin.abut pad sits OUTSIDE its macro,
+    abutting the macro pin.  pin = the placed macro pin rect, box = the placed macro rect (same frame).  -> the pin rect
+    shifted outward by its own width (W / E edge) or height (S / N edge).  The pin must touch exactly one macro edge.
+    Why: a die pin coincident with the macro pin makes pad_abut_wire.tcl draw p0 -> p0 + width, which leaves both pin
+    boxes, so pad_abut_strip.tcl keeps it and OpenRCX stops ("tmg_conn::detachTilePins: tilepin inside iterm").  An
+    abutting pin gives a centre-to-centre segment inside the two boxes, which the strip removes before extraction."""
+    x0, y0, x1, y1 = pin
+    bx0, by0, bx1, by1 = box
+    w, h = x1 - x0, y1 - y0
+    edges = [e for e, hit in (("W", abs(x0 - bx0) <= tol), ("E", abs(x1 - bx1) <= tol),
+                              ("S", abs(y0 - by0) <= tol), ("N", abs(y1 - by1) <= tol)) if hit]
+    if len(edges) != 1:
+        raise ValueError(f"abut pad pin {tuple(round(v, 4) for v in pin)} touches {len(edges)} edge(s) {edges} of its macro "
+                         f"{tuple(round(v, 4) for v in box)}: an abutting die pin needs a macro pin on exactly one edge")
+    dx, dy = {"W": (-w, 0.0), "E": (w, 0.0), "S": (0.0, -h), "N": (0.0, h)}[edges[0]]
+    return x0 + dx, y0 + dy, x1 + dx, y1 + dy
+
+
+def abut_landing_problem(box, outline, macro_rects, tol=ABUT_TOL_UM):
+    """PAD-ABUT-SITE 12-19 (review #370 S1): where an abutting die pin box lands.  -> a refusal text, or None when the box
+    lies inside the type outline (0, 0)-(W, H) and overlaps no placed macro rect (touching its own macro is the point,
+    so only a positive-area overlap counts).  outline = (W, H); macro_rects = [(name, x0, y0, x1, y1)] in the same frame."""
+    x0, y0, x1, y1 = box
+    W, H = outline
+    if x0 < -tol or y0 < -tol or x1 > W + tol or y1 > H + tol:
+        return (f"abut die pin {tuple(round(v, 4) for v in box)} lands outside the type outline (0, 0)-({W:g}, {H:g}): "
+                f"its macro pin faces the outline edge, so there is no outside to abut from")
+    for name, a0, b0, a1, b1 in macro_rects:
+        if x0 < a1 - tol and a0 < x1 - tol and y0 < b1 - tol and b0 < y1 - tol:
+            return (f"abut die pin {tuple(round(v, 4) for v in box)} lands inside placed macro {name} "
+                    f"({a0:g}, {b0:g})-({a1:g}, {b1:g}): a neighbour covers the abutting site")
+    return None
+
+
 def macro_pin_grid(kd, plan_dir=None):
     kd = Path(kd)
     cfg = _mk(kd)

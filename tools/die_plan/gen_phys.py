@@ -3068,7 +3068,10 @@ def pad_bumps(P, tn, kit_rtl_filelist=None, root=None):
         if bop is not None and bop.get(p["name"]) != (d, w):
             raise gen_rtl.GenError(f"type {tn}: pad {p['name']} ({p['dir']} {w}) is not a bound-only pin of the kit-rtl "
                                    f"wrapper ({bop.get(p['name'])})")
-        out.append(dict(port=p["name"], inst=inst, module=views[inst], pin=pin, dir=d, width=w))
+        row = dict(port=p["name"], inst=inst, module=views[inst], pin=pin, dir=d, width=w)
+        if p["macro_pin"].get("abut"):          # PAD-ABUT-SITE 12-19: only when set, so a kit without it stays byte-identical
+            row["abut"] = True
+        out.append(row)
     return out
 
 
@@ -3208,10 +3211,22 @@ def _orient_rect(o, w, h, x0, y0, x1, y1):
 
 def bump_pin_sites(P, tn, bumps, macros, base):
     """[(port, bit, layer, cx, cy, w, h)] type frame: every bump bit ON its hard core's own LEF pin shape (the bump is
-    the hard IP's pin: no partition wiring, the die connects to it from above)."""
+    the hard IP's pin: no partition wiring, the die connects to it from above).  A pads[].macro_pin.abut pad (bump
+    "abut") instead sits one pin width OUTSIDE the macro, abutting that pin shape (PAD-ABUT-SITE 12-19)."""
     by_inst = {m[0]: m for m in macros}
     out = []
     cache = {}
+    placed = None                               # every placed macro box, only built when a bump abuts (review #370 S1)
+
+    def placed_boxes():
+        boxes = []
+        for inst_, mod_, lef_, _lib, x_, y_, o_ in macros:
+            if lef_ not in cache:
+                cache[lef_] = _lef_macro_pins(_CR.resolve(lef_, base), mod_)
+            a0, b0, a1, b1 = _orient_rect(o_, *cache[lef_][1], 0.0, 0.0, *cache[lef_][1])
+            boxes.append((inst_, x_ + a0, y_ + b0, x_ + a1, y_ + b1))
+        return boxes
+
     for b in bumps:
         if b["inst"] not in by_inst:
             raise ValueError(f"type {tn}: bump {b['port']}: hard core {b['inst']} has no placed view (lef/origin)")
@@ -3225,6 +3240,14 @@ def bump_pin_sites(P, tn, bumps, macros, base):
                 raise ValueError(f"type {tn}: bump {b['port']}[{i}]: {lef} MACRO {mod} has no pin {key}")
             ln, *r = pins[key]
             x0, y0, x1, y1 = _orient_rect(o, mw, mh, *r)
+            if b.get("abut"):
+                # PAD-ABUT-SITE 12-19: one pin width outside the macro, abutting its pin (kit_gen_lint re-checks it)
+                import kit_contract as KC
+                x0, y0, x1, y1 = KC.abut_rect((x0, y0, x1, y1), _orient_rect(o, mw, mh, 0.0, 0.0, mw, mh))
+                placed = placed_boxes() if placed is None else placed
+                why = KC.abut_landing_problem((x + x0, y + y0, x + x1, y + y1), tuple(P.types[tn]["outline_um"]), placed)
+                if why:
+                    raise ValueError(f"type {tn}: bump {b['port']}[{i}]: {why}")
             out.append((b["port"], i, ln, round(x + (x0 + x1) / 2, 4), round(y + (y0 + y1) / 2, 4),
                         round(x1 - x0, 4), round(y1 - y0, 4)))
     return out
