@@ -79198,3 +79198,4 @@ intel3: ok
   - Copies with SHA256SUMS are on the hub at lanes/evidence/S81-OVFSTOP-10/plan_events_1219/ (commit 0a0e40540af).
 - **Per COORD:** none of these events is adopted alone. They go to S81-SVC-PLAN aa0ee45a7e8d5d950 for the composed candidate plan, with the row_gate results to follow.
 - OPS-LANE 06:25 PST epyc13 canary 256 MB dsync: 2.569504242 s
+- OPS-LANE 06:26 PST trend: epyc10 scratch2 33891 MB (floor 50 GB), epyc14 scratch2 2064697 MB (floor 150 GB). ALARM epyc10 below 35 GB;
