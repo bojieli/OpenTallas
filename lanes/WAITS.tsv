@@ -1593,6 +1593,7 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-19 04:50:46	renewed-glider	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v3n/work/gen/kv3_pv_v3n:route	124	1812	yes	-
 2026-12-19 04:55:09	renewed-glider	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v3ne/work/gen/kv3_pv_v3ne:route	0	422	no	-
 2026-12-19 05:04:49	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t3_1218215812/gen/svc_hi_dsdv_svc_rs__t3:grt	124	1850	yes	-
+2026-12-19 05:12:48	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v1n_sp1/gen/kv3_pv_v1n:grt	124	1846	yes	-
 2026-12-19 05:13:17	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t4_att_1218220633/gen/svc_hi_dsdv_svc_rs__t4_att:grt	124	1807	yes	-
 2026-12-19 05:14:03	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs_w__t1_1218220121/gen/svc_lo_dsdv_svc_rs_w__t1:grt	124	1807	yes	-
 2026-12-19 05:20:54	renewed-glider	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v3n/work/gen/kv3_pv_v3n:route	124	1807	yes	-
@@ -1664,3 +1665,5 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-19 12:44:32	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t3_1219023628/gen/svc_hi_dsdv_svc_rs__t3:grt	1	121	no	-
 2026-12-19 12:45:56	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs_w__t1_1218220121/gen/svc_lo_dsdv_svc_rs_w__t1:grt	124	1807	yes	-
 2026-12-19 12:48:30	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs__t6_1218220443/gen/svc_lo_dsdv_svc_rs__t6:grt	124	1806	yes	-
+2026-12-19 13:16:07	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs_w__t1_1218220121/gen/svc_lo_dsdv_svc_rs_w__t1:grt	124	1811	yes	-
+2026-12-19 13:18:37	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs__t6_1218220443/gen/svc_lo_dsdv_svc_rs__t6:grt	124	1807	yes	-
