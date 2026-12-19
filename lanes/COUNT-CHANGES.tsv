@@ -1665,3 +1665,4 @@
 2026-12-19 05:41 run 1219054127-db6b7d34	KV	kv3_pv_v4e	stage1 yes signed no	stage1 yes signed no	counted database swapped: database d5cedea3b555 -> bfe98de623ce, record 9a277808c988 -> 811e83e28b89 (count unchanged)
 2026-12-19 06:11 run 1219061126-b130c825	KV	kv3_pv_v2ne	stage1 no signed no	stage1 yes signed no	new record / database 64d2cc7a5843
 2026-12-19 06:11 run 1219061126-b130c825	KV	kv3_pv_v6	stage1 no signed no	stage1 yes signed no	new record / database 3c1202c8b6fe
+2026-12-19 08:11 run 1219081134-8409bcd6	S81	dsdv_svc_sx_hrow	stage1 yes signed no	stage1 yes signed yes	hashless record (record names no database sha)
