@@ -1,0 +1,34 @@
+{'total': 32, 'used_by_plan': 28, 'same_record': 19, 'other_record': 12, 'no_tally': 0, 'no_prov_record': 1}
+view | lef | plan types | verdict | tally record | tally db | provenance records
+ot_coll_fold_slice | 6d84231f62ee | 1 | OTHER-RECORD | 2e2469166b50 | 182b8bf904a9 | 1b9a9f5bd185,6f0b9e8124d2
+qc_cland_w515_n_d8_local32_codex | f6a54b0c510e | 0 | NO-RECORD-IN-PROVENANCE | 6dac8931206a | 395b61bb6c66 | -
+qc_cland_w515_n_d8_nb_codex | b5778bf52a93 | 1 | SAME-RECORD | 0575e2612707 | de26bc1017ae | 0575e2612707,62696ea11b21
+qc_cland_w515_n_d8_rsf_codex | 500dc65d28eb | 1 | SAME-RECORD | c0ffb5d30fbb | 214a7e3e12bd | 62696ea11b21,c0ffb5d30fbb
+qc_cland_w517_s_d4_bci00_codex | 3e75cbca0e63 | 1 | SAME-RECORD | 4d26e9ad57a3 | 490eda320d4e | 4d26e9ad57a3,62696ea11b21
+qc_cland_w517_s_d4_bci10_codex | 826d1b83df59 | 1 | SAME-RECORD | ade573b51f0d | adefc742cfcd | 62696ea11b21,ade573b51f0d
+qfd_dv_s5_red2_leaf | 22f446d2ea27 | 3 | SAME-RECORD | 1122586a813b | 468d77ec169e | 1122586a813b,e32413a9ca34
+qfd_dv_s5_sc2_leaf | 7a90ce8f7fc2 | 7 | SAME-RECORD | 5a101fddc5a8 | 09dbfae5cdcd | 5a101fddc5a8,a88907bee046
+qfd_dv_s5_sc2_leaf_dn0 | 89c81257ee56 | 1 | SAME-RECORD | 3cc7c2b57fdb | 637aa27a7f9f | 3cc7c2b57fdb,a88907bee046
+qfd_dv_s5_sc2_leaf_up0 | 9c79ed8bd9fc | 1 | SAME-RECORD | addfb9342185 | 974b11c41536 | a88907bee046,addfb9342185
+qfd_dv_s5_su8_rst3 | e56fadd2a9e7 | 0 | SAME-RECORD | 429b350f9cd2 | db3f2140b672 | 145dc045f995,429b350f9cd2
+qfd_qc_su_lane_w_l0 | 983bf5f4fca3 | 5 | OTHER-RECORD | 4dc9cb3e2bca | e8bdca2ee03a | 5714b9251e15,e32413a9ca34
+qfd_qc_su_lane_w_l1 | a5e35584e4fe | 5 | OTHER-RECORD | 9ebdfb0cb497 | a2b1791919d3 | 03304c118ca1,e32413a9ca34
+qfd_qc_su_lane_w_l2 | 11adcb1a40b4 | 5 | OTHER-RECORD | 37aae89dc162 | 88ed5c607e68 | cea30b08a30d,e32413a9ca34
+qfd_qc_su_lane_w_l3 | 2402a79edcc3 | 5 | OTHER-RECORD | 54c607cfa39a | 71b7774d9cdb | de41d1a93219,e32413a9ca34
+qfd_qc_su_lane_w_l4 | 854ae13110d8 | 4 | OTHER-RECORD | 17914ea37794 | b679baa414c5 | 2185d87238bc,e32413a9ca34
+qfd_qc_su_lane_w_l5 | a0af9bcaa01f | 4 | OTHER-RECORD | fb7286d5c2ce | a9b3f61a406d | 245785fc4d8c,e32413a9ca34
+qfd_qc_su_lane_w_l6 | 67ac2927be6e | 4 | OTHER-RECORD | aff65014b60a | 1e3fb02dcaea | e0bc305eb828,e32413a9ca34
+qfd_qc_su_lane_w_l7 | 2f8e5a1a0f30 | 4 | OTHER-RECORD | a3eb8bd08900 | e779126ba032 | e32413a9ca34,eade4125e5ae
+qfd_tile_nk_a0c | 103f6e68f703 | 0 | OTHER-RECORD | d112bdd4ef60 | f13163598a4b | 89929556eba9,f73e270e6f50
+qfd_tile_nl_a0c | c324040b27a9 | 0 | OTHER-RECORD | 089f7c313aaf | 0e593a1b4435 | 5799265f54a1,89929556eba9
+sle_cland_w2_e_200 | 820ec01f83c1 | 2 | SAME-RECORD | d8f3f5253a17 | d300246f8720 | 3e97ef41823c,d8f3f5253a17
+sle_cland_w515_n | 8eb3884ced40 | 1 | SAME-RECORD | 5bf5637fb962 | 205980c56fa4 | 3e97ef41823c,5bf5637fb962
+sle_cland_w515_n_300 | 6984ef1f2c29 | 1 | SAME-RECORD | 12433d50081a | 2e19de443f80 | 12433d50081a,4daba41401f9
+sle_cland_w515_n_301 | c5d7c8e0087c | 1 | SAME-RECORD | d14231ba9d55 | 2a8cf1b9ce6c | 4daba41401f9,d14231ba9d55
+sle_cland_w515_s_200 | cd99b06a03d2 | 2 | SAME-RECORD | 8f7fc14cb962 | c2ab3f6d9990 | 3e97ef41823c,8f7fc14cb962
+sle_cland_w515_s_201 | 5abfb8a18ac6 | 2 | OTHER-RECORD | 4a07d37b1c94 | 98a58c711347 | 13fbf333c1e5,3e97ef41823c
+sle_cland_w517_n_200 | ba705664640c | 2 | SAME-RECORD | 049a7aa72876 | cec1348818e9 | 049a7aa72876,3e97ef41823c
+sle_cland_w517_s_300 | 2698dc341d97 | 1 | SAME-RECORD | 148a9865806f | 367a8fa384c3 | 148a9865806f,4daba41401f9
+sle_cland_w517_s_301 | 06453b4ee41f | 1 | SAME-RECORD | 6887937d89db | 6b8b334b2fcb | 4daba41401f9,6887937d89db
+sle_cland_w765_e_200 | c76a6cb94115 | 2 | SAME-RECORD | c1be12d00c8c | ea34fa385307 | 3e97ef41823c,c1be12d00c8c
+sle_cland_w767_e_200 | 6cb1f60c9021 | 2 | SAME-RECORD | 0b8cb56d95bc | 0da2c80b2048 | 0b8cb56d95bc,3e97ef41823c
