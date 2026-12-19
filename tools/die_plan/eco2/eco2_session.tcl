@@ -456,7 +456,11 @@ for {set ::round 1} {$::round <= $rounds} {incr ::round} {
       if {[$n getSigType] in {POWER GROUND} || [lsearch -exact $rip $n] >= 0} continue
       set w [$n getWire]; if {$w ne "NULL" && $w ne ""} { dict set keep_sig [$n getName] [list [$w length] [$w count]] }
     }
-    set_nets_to_route [lmap n $rip {$n getName}]
+    # one STRING, not a Tcl list: get_nets doubles every backslash of its argument ("Copy backslashes that will be
+    # removed by foreach") and then re-parses it as a list, which undoes exactly one level.  A list object's string
+    # rep braces an element holding literal backslashes (ci\[203\]), so the braces absorb that level, the doubling
+    # survives, and get_nets warns STA-0361 for a net that is in the DB: GRT never gets it and DRT leaves it open.
+    set_nets_to_route [join [lmap n $rip {$n getName}] " "]
     ot_eco2_pad begin
     global_route -allow_congestion -verbose
     ot_clk_freeze_assert eco2_grt
