@@ -939,3 +939,7 @@ EXTRACTED ot-run 4105240 rc0, E10 /srv/opentallas-scratch2/claude/CODEX-VISUAL-1
   - hub_C M11 arm: **no GRT yet.** synth done, floorplan running (place stage since 15:22 PST); DO_NOT_COUNT present.
   - 15-iteration M9 retry (epyc14): **GRT running**, resumed at 4_1_cts with cts and place reused. 5_1_grt.tmp.log is in the pre-route legalisation passes (669,619 cells, 0 placement failures). No GRT-0021 or iteration lines yet; 3 openroad processes live.
   - Correction to the line above: 54 sidecar/drop_list files were checked, not 56.
+- 12-19 KV-HUBC: FLEET-FIX disk pass answer.
+  - **Keep hubWi_qnorth2**: hub_Wi s13b is in GRT and its run-item stages that tree and bind from intel2.
+  - **Keep hubC_m11x**: the M11 arm is running.
+  - **Release hubC_4320** for deletion. First pushed and sha-verified on AGIdock: epyc7__hubC_4320_bind (61 files, manifest 6e24058ffd29ed36) and epyc7__hubC_m11x_plan (6 files, 803c82f96b1e264b).

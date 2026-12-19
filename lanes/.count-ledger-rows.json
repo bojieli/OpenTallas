@@ -8,8 +8,8 @@
   "max": 17
  },
  "COUNT-DO-NOT-COUNT.tsv": {
-  "last": 1087,
-  "max": 1087
+  "last": 1091,
+  "max": 1091
  },
  "COUNT-OWNER-RETIRED.tsv": {
   "last": 3,
@@ -24,7 +24,7 @@
   "max": 1395
  },
  "DIE-BOUND.tsv": {
-  "last": 80,
+  "last": 72,
   "max": 83
  },
  "DIE-OBLIGATION.tsv": {
@@ -40,8 +40,8 @@
   "max": 42
  },
  "MERGED-DRC.tsv": {
-  "last": 589,
-  "max": 589
+  "last": 593,
+  "max": 593
  },
  "OLD-STACK.tsv": {
   "last": 14,
@@ -88,7 +88,7 @@
   "max": 48
  },
  "evidence/SIGNED-DRC-SWEEP2/results.tsv": {
-  "last": 477,
-  "max": 477
+  "last": 481,
+  "max": 481
  }
 }
