@@ -83527,3 +83527,5 @@ NEEDS FROM COORD: go for epyc13 (canary), the intel3 placement location/copy, an
 - OPS-LANE 12:05 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc8: 1797710420 SIGTERM pid 3402927 bwrap 1MiB;1797710420 SIGTERM pid 689285 openroad 36529MiB;1797710621 SIGTERM pid 1842692 openroad 37134MiB;1797710632 SIGTERM pid 1842692 openroad 36933MiB;0;]
 - OPS-LANE 12:05 PST trend: epyc10 scratch2 617476 MB (floor 50 GB), epyc14 scratch2 1869871 MB (floor 150 GB).
 - 2026-12-19 12:05 PST HOST-REPORT 2026-12-19 12:05 | tolera L329.80/112 units0 free267G | loved- L310.35/96 units51 free2998G | outgoi L456.58/96 units41 free292G | renewe L314.04/96 units46 free906G | civil- L53.36/96 units12 free604G | mighty L69.75/96 units22 free2847G | exact- L152.70/96 units23 free1827G | helped L300.76/112 units35 free160G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- OPS-LANE 12:06 PST trend: intel3 scratch2 161276 MB.
+- 2026-12-19 12:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
