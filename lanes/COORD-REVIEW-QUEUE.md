@@ -87709,3 +87709,5 @@ intel3: ok
 - 2026-12-19 00:30 PST FLEET epyc8 disk 00:30 PST: 87% used, 1022 GB free
 - 2026-12-19 00:30 PST SMELL [SMELL-WATCH -> KV-INT-R3, COORD; cc KV-INT-R3] 1 kit-class(es): kv3_pv_v6 5_2_route [DRT] intel2: fell < 70 % from iteration 3 to 6: 700 -> 475; render intel2:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v6_p14o/gen/kv3_pv_v6/smell_review/5_2_route-1219-0030PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- OPS-LANE 00:32 PST trend: epyc10 scratch2 99777 MB (floor 50 GB), epyc14 scratch2 2245127 MB (floor 150 GB).
+- 2026-12-19 00:31 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797669054 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
