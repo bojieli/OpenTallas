@@ -17,7 +17,7 @@ INPUTS = tuple("lanes/" + n for n in (
     # 12-10 21:46 hub loss: tables edited by hand after the last autosave were reverted by a sync; these are committed with the rest
     "EXCLUDE-LIFT-OK.tsv", "ROUTER-DRC-READ.tsv", "MDRC-WITNESS.tsv", "MARKS-JOBS.tsv", "M10-M11-EXCEPTIONS.tsv", "GATE-UNVERIFIABLE.tsv",
     "DIE-FIT.tsv", "DIEBAY-GATE.tsv", "DIEBAY-READBACK.tsv", "DRC-FRESH.tsv", "COLUMN-DECK.tsv", "COLUMN-DECK-WITHDRAWN.tsv",
-    "MDRC-COLUMN-OPENPINS.tsv", "STAGE1-SERIES.tsv", "COUNT-CHANGES.tsv", "DRC-PROVEN-SERIES.tsv",
+    "MDRC-COLUMN-OPENPINS.tsv", "STAGE1-SERIES.tsv", "COUNT-CHANGES.tsv", "DRC-PROVEN-SERIES.tsv", "CANDIDATES-WAITING.tsv",
     # PUBLISH-PATH-TRUTH 12-16, found by the REQUIRED/OPTIONAL partition test: the count READS these
     # three and Gate A now REQUIRES them, but they were outside this list -- so the one guarantee this
     # module exists to give (committed BEFORE they are read, so a checkout restore cannot drop a hand

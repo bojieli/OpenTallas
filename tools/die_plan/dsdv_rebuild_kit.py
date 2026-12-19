@@ -410,6 +410,44 @@ def lef_compare(old_text, new_text):
                 sample=[dict(pin=k, rects_source=len(op[k]), rects_plan=len(np_[k])) for k in moved[:10]])
 
 
+def plan_tree_root(plan):
+    """the tree the plan file lives in: the nearest ancestor D of the plan with the plan under D/physical/die_plan, i.e. the plan's own view
+    source (S81-OVFSTOP-10 12-19: plan-relative views such as physical/die_plan/s81/view_eol_views_1130/... are not in rt, which carries only
+    physical/common_flow, so the old default -- gen_phys.view_root(), the tool checkout -- refused or fell back to stale kit copies).  None when
+    $OT_REPO_ROOT is set (that explicit override still wins through gen_phys.view_root) or the plan is not inside such a tree."""
+    if os.environ.get("OT_REPO_ROOT"):
+        return None
+    p = Path(plan).resolve()
+    for d in p.parents:
+        dp = d / "physical" / "die_plan"
+        if dp.is_dir() and dp in p.parents:
+            return d
+    return None
+
+
+def view_source(path, base):
+    """where a resolved plan view was read from (PR-REVIEW-333 F1, PR-REVIEW-335 F1): 'view-root working tree' when the file's REAL path
+    (symlinks resolved) sits under the view root's real path; 'git HEAD of the view root (cores._git_view cache)' when cores.resolve fell
+    back to the checkout's git object store because the working tree does not carry it (a sparse or pruned tree: the bytes are HEAD's, not
+    the working copy's); else 'outside the view root' (an absolute plan path into another tree, or a symlink in the tree pointing out of
+    it -- review 335 reproduced a symlink out of the tree being labelled 'working tree' by the old lexical comparison)."""
+    p = Path(os.path.realpath(path))
+    b = Path(os.path.realpath(base))
+    cache = Path(os.path.realpath(os.environ.get("OT_VIEW_CACHE") or Path.home() / ".cache/opentallas/views"))
+    if cache == p or cache in p.parents:
+        return "git HEAD of the view root (cores._git_view cache)"
+    if b == p or b in p.parents:
+        return "view-root working tree"
+    return "outside the view root"
+
+
+def git_head(base):
+    """`git rev-parse HEAD` of the checkout holding base (the commit a git-HEAD view's bytes came from), or None"""
+    import subprocess
+    r = subprocess.run(["git", "-C", str(base), "rev-parse", "HEAD"], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else None
+
+
 def resolve_views(src, plan, tn, root=None, keep_source_views=False, allow_view_change=False, accept_lib_change=None):
     """-> views record for the manifest; refuses (exit 2, nothing written) when a kit-listed macro file is not resolved by the plan, its resolved
     file is missing / unreadable, its LEF is a design change (SIZE / MACRO / signal pin-name set) without allow_view_change, gen_phys rewrites
@@ -435,6 +473,10 @@ def resolve_views(src, plan, tn, root=None, keep_source_views=False, allow_view_
         return rec
     try:
         P = load_plan(plan)
+        root_from = "--view-root" if root else None
+        if root is None:
+            root = plan_tree_root(plan)
+            root_from = "plan tree" if root is not None else "gen_phys.view_root ($OT_REPO_ROOT or the tool checkout)"
         pv, base = plan_view_files(P, tn, root)
         xform = transformed_masters(P, tn)
     except SystemExit:
@@ -442,6 +484,7 @@ def resolve_views(src, plan, tn, root=None, keep_source_views=False, allow_view_
     except Exception as e:                         # the generator's own refusals (STALE-CORE-VIEW, a lef without origin_um, ...)
         refuse_views(["plan %s type %s: macro views not resolved (%s: %s)" % (plan, tn, type(e).__name__, e)])
     rec["view_root"] = str(base)
+    rec["view_root_from"] = root_from
     bad = []
     # review 12-18 item 4: macros/ files the config does not name are checked too when the plan resolves them (a stale _ff.lib the config never
     # lists is listed and re-staged under the same rules); unlisted timing libs the plan does not resolve are reported (WARN), never silently kept
@@ -460,7 +503,12 @@ def resolve_views(src, plan, tn, root=None, keep_source_views=False, allow_view_
         if v is None:
             bad.append("%s: listed by the kit config, not resolved by plan type %s (masters %s)" % (n, tn, sorted({x["master"] for x in pv.values()})))
             continue
-        row.update(master=v["master"], kind=v["kind"], resolved_path=str(v["path"]))
+        row.update(master=v["master"], kind=v["kind"], resolved_path=str(v["path"]), resolved_from=view_source(v["path"], base))
+        if row["resolved_from"].startswith("git HEAD"):
+            row["git_head"] = git_head(base)
+        if row["resolved_from"] != "view-root working tree":
+            print("DSDV_REBUILD VIEW-SOURCE %s: resolved from %s%s (%s), not from the view root's working tree %s" % (
+                n, row["resolved_from"], " at commit %s" % row["git_head"] if row.get("git_head") else "", v["path"], base), file=sys.stderr)
         try:
             row["resolved_sha256"] = stream_sha(v["path"], v["gz"])
         except OSError as e:
@@ -665,7 +713,7 @@ def main(argv=None):
                     "the reason and both sha256s per lib go into the manifest")
     ap.add_argument("--no-ff-swap", action="store_true", help="write OUT_KIT/.no-ff-swap (reason line) so the funcdefects-ffexact daemon keeps "
                     "this kit's _ff.lib bytes; default off: the daemon-swap risk and the daemon state are printed and recorded")
-    ap.add_argument("--view-root", help="repository root of the plan's relative view paths (default: gen_phys.view_root(): $OT_REPO_ROOT, else this checkout)")
+    ap.add_argument("--view-root", help="repository root of the plan's relative view paths (default: $OT_REPO_ROOT if set, else the tree the plan file lives in (nearest ancestor holding physical/die_plan), else this checkout)")
     n = ap.parse_args(a)
     ok, man = rebuild(n.src, n.out, n.plan, n.type, n.max_layer, n.narrow, n.keep_run, n.driver, n.rt, n.keep_source_views, n.allow_view_design_change,
                       n.view_root, n.accept_lib_change, n.no_ff_swap)

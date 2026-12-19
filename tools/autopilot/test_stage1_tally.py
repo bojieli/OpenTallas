@@ -1652,11 +1652,11 @@ def test_a_swap_allowed_row_lets_the_named_record_in(tmp_path, capsys):
         assert swap_allowed.read(tmp_path / "m") == (set(), ["SWAP-ALLOWED.tsv:1"])
     # the guarded writer: validates, one row per (die, unit, record), append only
     d = tmp_path / "w"
-    assert swap_allowed.append(d, "KV", "a", r2, gate)[0].startswith("KV\ta\t" + r2)
+    assert swap_allowed.append(d, "KV", "a", r2, gate, coord=_ev(tmp_path))[0].startswith("KV\ta\t" + r2)
     import pytest
     for bad in (("KV", "a", r2, gate), ("KV", "a", "x" * 64, gate), ("KV", "a", "4" * 64, "  "), ("", "a", "4" * 64, gate)):
         with pytest.raises(ValueError):
-            swap_allowed.append(d, *bad)
+            swap_allowed.append(d, *bad, coord=_ev(tmp_path))
     assert swap_allowed.read(d)[0] == {("KV", "a", r2)}
 
 
@@ -1728,6 +1728,15 @@ def test_the_guard_holds_an_unsigned_unit_and_never_holds_a_first_time_unit(tmp_
     assert by["c"]["record"] == "4" * 64                                                                                              # first appearance: the pick, not a hold
 
 
+def _ev(tmp_path):
+    """a coord tree holding the evidence files the test gate texts cite (the writer opens them and stores their sha)"""
+    d = tmp_path / "ev" / "lanes" / "evidence"
+    d.mkdir(parents=True, exist_ok=True)
+    for n in ("KV-TRIM-GATE.tsv", "KV-TRIM-GATE-v3n.tsv"):
+        (d / n).write_text("gate evidence %s\n" % n)
+    return tmp_path / "ev"
+
+
 def _index(tmp_path, rows):
     head = "die\telement\tkind\trecord\tdb\trtx_db\tsize\tsha256\tpack\tmeta\tstatus\tsrc\n"
     body = "".join("\t".join([d, e, "t", r, "", "", "1", "x" * 64, "", "", "", ""]) + "\n" for d, e, r in rows)
@@ -1743,25 +1752,27 @@ def test_the_swap_allowed_writer_is_dry_run_validated_and_atomic(tmp_path):
     gate = "96 nm gate: 0 new markers, lanes/evidence/KV-TRIM-GATE-v3n.tsv"
     idx = _index(tmp_path, [("qwen_kvsys", "a", r2)])
     lanes = tmp_path / "lanes"
-    row, bak = swap_allowed.append(lanes, "KV", "a", r2, gate, index=idx, write=False, author="t")
+    row, bak = swap_allowed.append(lanes, "KV", "a", r2, gate, index=idx, write=False, author="t", coord=_ev(tmp_path))
     assert bak is None and not (lanes / "SWAP-ALLOWED.tsv").exists()                              # dry run writes nothing
-    row, bak = swap_allowed.append(lanes, "KV", "a", r2, gate, index=idx, author="count-audit", now=0)
+    row, bak = swap_allowed.append(lanes, "KV", "a", r2, gate, index=idx, author="count-audit", now=0, coord=_ev(tmp_path))
     f = (lanes / "SWAP-ALLOWED.tsv").read_text().splitlines()
-    assert f[1] == row and row.split("\t")[3:] == [gate, "count-audit", "1970-01-01T00:00:00Z"] and bak is None
+    import hashlib
+    esha = hashlib.sha256((_ev(tmp_path) / "lanes/evidence/KV-TRIM-GATE-v3n.tsv").read_bytes()).hexdigest()
+    assert f[1] == row and row.split("\t")[3:] == [gate, "count-audit", "1970-01-01T00:00:00Z", esha, "lanes/evidence/KV-TRIM-GATE-v3n.tsv"] and bak is None            # the sha of the opened file is stored
     assert swap_allowed.read(lanes)[0] == {("KV", "a", r2)}
     for bad, why in ((("KV", "ghost", r2, gate), "not a unit of the archive index"), (("KV", "a", "5" * 64, gate), "not in the archive index"),
                      (("KV", "a", "5" * 12, gate), "64 lowercase hex"), (("KV", "a", "6" * 64, "short lanes/x"), ">= 20 chars"),
                      (("KV", "a", "6" * 64, "a long enough gate text with no path at all"), "cite the gate"), (("", "a", r2, gate), "required")):
         with pytest.raises(ValueError, match=why):
-            swap_allowed.append(lanes, *bad, index=idx)
+            swap_allowed.append(lanes, *bad, index=idx, coord=_ev(tmp_path))
     with pytest.raises(ValueError, match="already allowed"):
-        swap_allowed.append(lanes, "KV", "a", r2, gate, index=idx)
+        swap_allowed.append(lanes, "KV", "a", r2, gate, index=idx, coord=_ev(tmp_path))
     idx2 = _index(tmp_path, [("qwen_kvsys", "a", r2), ("qwen_kvsys", "a", "6" * 64)])
-    row2, bak = swap_allowed.append(lanes, "KV", "a", "6" * 64, gate, index=idx2, now=5)
+    row2, bak = swap_allowed.append(lanes, "KV", "a", "6" * 64, gate, index=idx2, now=5, coord=_ev(tmp_path))
     assert bak is not None and bak.read_text().count("\n") == 2 and len((lanes / "SWAP-ALLOWED.tsv").read_text().splitlines()) == 3      # backup of the old, one row added
     (lanes / "SWAP-ALLOWED.tsv").write_text((lanes / "SWAP-ALLOWED.tsv").read_text().rstrip("\n"))                                       # a torn last row
     with pytest.raises(ValueError, match="torn last row"):
-        swap_allowed.append(lanes, "KV", "a", "7" * 64, gate, index=_index(tmp_path, [("qwen_kvsys", "a", "7" * 64)]))
+        swap_allowed.append(lanes, "KV", "a", "7" * 64, gate, index=_index(tmp_path, [("qwen_kvsys", "a", "7" * 64)]), coord=_ev(tmp_path))
 
 
 def test_a_pin_to_the_counted_database_does_not_authorise_a_newer_record_of_it(tmp_path, capsys):
@@ -1787,12 +1798,12 @@ def test_the_writer_takes_the_tally_die_names_and_refuses_the_archive_names(tmp_
     for tally, archive in (("KV", "qwen_kvsys"), ("QC", "qwen_compute"), ("HEAD", "s81_head"), ("S81", "s81")):
         (tmp_path / tally).mkdir()
         idx = _index(tmp_path / tally, [(archive, "u", r2)])
-        row, _ = swap_allowed.append(tmp_path / tally / "lanes", tally, "u", r2, gate, index=idx)
+        row, _ = swap_allowed.append(tmp_path / tally / "lanes", tally, "u", r2, gate, index=idx, coord=_ev(tmp_path))
         assert row.split("\t")[0] == tally and (tally, "u", r2) in swap_allowed.read(tmp_path / tally / "lanes")[0]        # what the writer wrote is what the reader reads
         with pytest.raises(ValueError, match="use %s, not the archive name %s" % (tally, archive)):
-            swap_allowed.append(tmp_path / tally / "lanes2", archive, "u", r2, gate, index=idx)
+            swap_allowed.append(tmp_path / tally / "lanes2", archive, "u", r2, gate, index=idx, coord=_ev(tmp_path))
     with pytest.raises(ValueError, match="tally's name"):
-        swap_allowed.append(tmp_path / "x", "XX", "u", r2, gate)
+        swap_allowed.append(tmp_path / "x", "XX", "u", r2, gate, coord=_ev(tmp_path))
 
 
 def _blank_the_record(lanes, unit):
@@ -1939,6 +1950,115 @@ def test_the_strict_drc_alternative_shows_the_unknown_after_drop_count(tmp_path)
     assert text.index("STRICT-DRC SIGNED TOTAL") < text.index("STRICT-DRC UNKNOWN AFTER DROP")                 # shown beside the strict total
 
 
+def test_the_writer_opens_the_cited_file(tmp_path):
+    """R84 I4 / K4: the shape check accepted any 'a/b'; the writer now opens the cited file under the coord tree and stores its sha"""
+    import swap_allowed
+    import pytest
+    r2 = "2" * 64
+    idx = _index(tmp_path, [("qwen_kvsys", "a", r2)])
+    ev = _ev(tmp_path)
+    gate = lambda p: "96 nm gate PASS, 0 new markers, cited in %s" % p
+    for bad in ("lanes/evidence/NOT-THERE.tsv", "lanes/evidence/", "../outside/x.tsv", "etc/passwd"):
+        with pytest.raises(ValueError, match="does not exist as a file|cites no path"):
+            swap_allowed.append(tmp_path / "w1" / "lanes", "KV", "a", r2, gate(bad), index=idx, coord=ev)
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "x.tsv").write_text("outside the coord tree\n")
+    with pytest.raises(ValueError, match="does not exist as a file"):
+        swap_allowed.append(tmp_path / "w2" / "lanes", "KV", "a", r2, gate("../outside/x.tsv"), index=idx, coord=ev)               # a path out of the tree is not evidence
+    row, _ = swap_allowed.append(tmp_path / "w3" / "lanes", "KV", "a", r2, gate("lanes/evidence/KV-TRIM-GATE.tsv"), index=idx, coord=ev)
+    import hashlib
+    assert row.split("\t")[-2] == hashlib.sha256((ev / "lanes/evidence/KV-TRIM-GATE.tsv").read_bytes()).hexdigest() and row.split("\t")[-1] == "lanes/evidence/KV-TRIM-GATE.tsv"      # sha AND path stored
+
+
+def test_list_waiting_prints_what_the_publish_held_back(tmp_path, capsys):
+    """R84 I6: better-evidence candidates waited with no list: every publish writes lanes/CANDIDATES-WAITING.tsv; `swap_allowed.py list-waiting` prints it"""
+    import swap_allowed
+    lanes = seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    S.write([item("a", record="1" * 64, odb_sha256=X, generated="1")], cache, tmp_path, "t1")
+    S.write([item("a", record="1" * 64, odb_sha256=X, generated="1"), item("a", record="2" * 64, odb_sha256=Y, generated="2")], cache, tmp_path, "t2")
+    text = swap_allowed.waiting_text(lanes)
+    row = [ln for ln in text.splitlines() if ln.startswith("KV\ta\t")]
+    assert len(row) == 1 and row[0].split("\t")[:5] == ["KV", "a", "1" * 64, "2" * 64, Y] and "timing=no drc=no" in row[0] and row[0].endswith("NO-ROW") and row[0].split("\t")[-2] == "2"
+    S.write([item("a", record="1" * 64, odb_sha256=X, generated="1")], cache, tmp_path, "t3")                       # nothing waits any more
+    assert "no candidate is waiting" in swap_allowed.waiting_text(lanes)
+    assert "no CANDIDATES-WAITING.tsv" in swap_allowed.waiting_text(tmp_path / "nowhere")
+
+
+def test_the_cited_file_is_the_first_path_and_a_real_non_empty_evidence_file(tmp_path):
+    """review of #327: a later real path must not stand in for the first one, a zero-byte file and the ledger itself are not evidence"""
+    import swap_allowed
+    import pytest
+    r2 = "2" * 64
+    idx = _index(tmp_path, [("qwen_kvsys", "a", r2)])
+    ev = _ev(tmp_path)
+    (ev / "lanes/evidence/EMPTY.tsv").write_text("")
+    (ev / "lanes/SWAP-ALLOWED.tsv").write_text("# the ledger\n")
+    for gate, why in (("gate PASS lanes/evidence/FAKE.txt and also lanes/evidence/KV-TRIM-GATE.tsv", "FIRST path"),          # a later real token never stands in
+                      ("gate PASS lanes/evidence/FAKE.txt and also lanes/SWAP-ALLOWED.tsv", "FIRST path"),
+                      ("gate PASS cited lanes/evidence/EMPTY.tsv", "is empty"),
+                      ("gate PASS cited lanes/SWAP-ALLOWED.tsv", "the ledger itself"),
+                      ("gate PASS cited, no path at all in this text", "cite")):
+        with pytest.raises(ValueError, match=why):
+            swap_allowed.append(tmp_path / "w" / "lanes", "KV", "a", r2, gate, index=idx, coord=ev)
+    row, _ = swap_allowed.append(tmp_path / "w" / "lanes", "KV", "a", r2, "gate PASS lanes/evidence/KV-TRIM-GATE.tsv, then lanes/evidence/EMPTY.tsv", index=idx, coord=ev, write=False)
+    assert row.split("\t")[-1] == "lanes/evidence/KV-TRIM-GATE.tsv"                                  # the first token is the cited one
+
+
+def test_the_coord_tree_defaults_to_the_lanes_parent_not_the_cwd(tmp_path, monkeypatch):
+    import swap_allowed
+    r2 = "2" * 64
+    idx = _index(tmp_path, [("qwen_kvsys", "a", r2)])
+    (tmp_path / "lanes" / "evidence").mkdir(parents=True)
+    (tmp_path / "lanes" / "evidence" / "G.tsv").write_text("evidence\n")
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    monkeypatch.chdir(elsewhere)                                                                       # the cwd holds no evidence: only the lanes parent does
+    row, _ = swap_allowed.append(tmp_path / "lanes", "KV", "a", r2, "gate PASS lanes/evidence/G.tsv ok", index=idx, write=False)
+    assert row.split("\t")[-1] == "lanes/evidence/G.tsv"
+
+
+def test_list_waiting_verb_rows_generated_column_and_row_exists_are_keyed_on_the_candidate(tmp_path, capsys, monkeypatch):
+    monkeypatch.setenv("COUNT_COORD_ALLOW_NONHUB", "1")
+    import swap_allowed
+    lanes = tmp_path / "lanes"
+    lanes.mkdir()
+    cand, counted = "2" * 64, "1" * 64
+    (lanes / "CANDIDATES-WAITING.tsv").write_text("# t die\tunit\tcounted\tcandidate\tdb\ttier\tgenerated\nKV\ta\t%s\t%s\t%s\ttiming=no drc=no\t2026-12-18T10:00\nKV\tb\t%s\t%s\t%s\ttiming=yes drc=yes\t7\n"
+                                                  % (counted, cand, "8" * 64, counted, "3" * 64, "9" * 64))
+    (lanes / "SWAP-ALLOWED.tsv").write_text("# h\nKV\ta\t%s\tgate text lanes/x/y\nKV\tb\t%s\tgate text lanes/x/y\n" % (cand, counted))   # a: names the candidate; b: names its COUNTED record
+    text = swap_allowed.waiting_text(lanes)
+    rows = {ln.split("\t")[1]: ln for ln in text.splitlines() if ln.startswith("KV\t")}
+    assert rows["a"].endswith("\tROW-EXISTS") and rows["b"].endswith("\tNO-ROW")                         # keyed on the candidate record, not the counted one
+    assert "2026-12-18T10:00" in rows["a"] and "\t7\t" in rows["b"]                                      # the generated column is kept
+    assert swap_allowed.main(["list-waiting", "--coord", str(tmp_path)]) == 0                          # the verb is dispatched
+    assert "ROW-EXISTS" in capsys.readouterr().out
+
+
+def test_the_append_holds_the_lock(tmp_path):
+    """review of #327: a writer that does not take the lock can interleave with another: a held lock must make add wait"""
+    import fcntl
+    import threading
+    import time
+    import swap_allowed
+    r2 = "2" * 64
+    idx = _index(tmp_path, [("qwen_kvsys", "a", r2)])
+    ev = _ev(tmp_path)
+    lanes = tmp_path / "wl" / "lanes"
+    lanes.mkdir(parents=True)
+    done = []
+    with open(lanes / ".swap-allowed.lock", "w") as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        t = threading.Thread(target=lambda: (swap_allowed.append(lanes, "KV", "a", r2, "gate PASS lanes/evidence/KV-TRIM-GATE.tsv", index=idx, coord=ev), done.append(1)), daemon=True)
+        t.start()
+        time.sleep(0.4)
+        assert not done and not (lanes / "SWAP-ALLOWED.tsv").exists()                                  # blocked while the lock is held
+    t.join(5)
+    assert done and (lanes / "SWAP-ALLOWED.tsv").exists()
+
+
 def _two_units_publish(tmp_path, capsys, second_items, ledgers=None, blank=()):
     """publish a and b counted on r1/X and r2/X2, then again with `second_items`; returns (rows, lanes, stderr of the second publish)"""
     lanes = seed_required_ledgers(tmp_path)
@@ -2011,4 +2131,15 @@ def test_the_w515_shape_through_the_real_publish_is_not_a_left_alarm(tmp_path, c
     a, err = by_unit(rows)["a"], capsys.readouterr().err
     assert a["odb_sha256"] == X and a["record"] == ""                                      # the published row carries the verified database, blank record (the w515 row)
     assert "LEFT THE CANDIDATES" not in err and "LEFT THE CANDIDATES" not in (lanes / "PUBLISHED-COUNT.txt").read_text()
+
+def test_a_lanes_ledger_is_not_swap_evidence(tmp_path):
+    """follow-up of #327 nit: DIE-BOUND.tsv (a ledger by another name) was accepted as the cited evidence"""
+    import swap_allowed
+    import pytest
+    r2 = "2" * 64
+    idx = _index(tmp_path, [("qwen_kvsys", "a", r2)])
+    ev = _ev(tmp_path)
+    (ev / "lanes" / "DIE-BOUND.tsv").write_text("# a ledger\n")
+    with pytest.raises(ValueError, match="ledger directly under lanes"):
+        swap_allowed.append(tmp_path / "w" / "lanes", "KV", "a", r2, "gate PASS lanes/DIE-BOUND.tsv ok", index=idx, coord=ev)
 
