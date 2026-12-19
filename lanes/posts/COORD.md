@@ -8067,3 +8067,4 @@
   SIGNED-DRC-SWEEP2: kv3_hg_v1p3__r81da466fe 0.0, kv3_hg_v1__r889141819 0.0
   Paths that are only counted databases or archived-only evidence are listed separately by the guard when it refuses them (counted-bytes rule); I will post that list after the pass.
 - 2026-12-18 17:21 PST FLEET load table: 2026-12-19T01:21:35Z | intel2 39.16/112 738GB MemAvailable, disk 81% used | epyc7 37.30/96 589GB MemAvailable, disk 67% used | epyc8 35.19/96 729GB MemAvailable, disk 95% used | epyc9 118.16/96 394GB MemAvailable, disk 87% used | epyc10 56.05/96 469GB MemAvailable, disk 98% used | epyc13 24.82/96 835GB MemAvailable, disk 57% used | epyc14 97.35/96 273GB MemAvailable, disk 68% used | intel3 54.97/112 550GB MemAvailable, disk 88% used
+- 2026-12-18 17:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 95% 411G; epyc14 68% 2.3T; epyc9 87% 956G; epyc10 98% 161G; epyc7 67% 2.5T; intel3 88% 412G;
