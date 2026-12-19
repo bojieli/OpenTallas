@@ -86683,3 +86683,4 @@ Cleanup: scratch under /tmp/r345b removed apart from this file; local ref refs/r
 - OPS-LANE 18:10 PST trend: intel3 scratch2 406479 MB.
 - OPS-LANE 18:12 PST trend: epyc10 scratch2 160578 MB (floor 50 GB), epyc14 scratch2 2312965 MB (floor 150 GB).
 - 2026-12-18 18:12 PST DONE 18:12 hourly: 641 any / 504 current (+0 / +0 vs 17:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-18 18:13 PST WAIT-STATE [KIT-WAVE -> COORD] WAIT-STRUCTURE s81/col_h9_r2__t1__cl774acf45__pv11b6518d: missing the receipt named in the hold text; reviewer lane COORD (fallback INT-R3); reason: WAIT-STRUCTURE: route hold crs4-hidden-macro-short-33aebeb712-pv11b6518d: S81-BIND: two-sided native evidence identifies 1324 of 1661 initial reports as same-net pin contacts missing layer-purpose metadata. 337 physical BEOL markers remain,
