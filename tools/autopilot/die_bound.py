@@ -50,23 +50,10 @@ def index_pairs(index):
 
 
 def evidence_path(coord, evidence):
-    """-> (path relative to the coord tree, sha256 hex) of the FIRST path-like token of the evidence text: it must be an existing, non-empty regular file under the
-    coord tree (R84 follow-up of #328: the evidence was free text)"""
-    import hashlib
-    root = Path(coord).resolve()
-    toks = PATHLIKE.findall(evidence)
-    if not toks:
-        raise ValueError("the evidence text cites no path (a path with a '/')")
-    tok = toks[0].rstrip(".,;:)")
-    p = (root / tok).resolve()
-    if root not in p.parents or not p.is_file():
-        raise ValueError("the FIRST path the evidence cites (%s) does not exist as a file under the coord tree (%s)" % (tok, root))
-    if len(p.relative_to(root).parts) == 2 and p.relative_to(root).parts[0] == "lanes":
-        raise ValueError("%s is a ledger directly under lanes/, not evidence (evidence lives under lanes/evidence/ or lanes/posts/)" % tok)
-    data = p.read_bytes()
-    if not data:
-        raise ValueError("the cited evidence file %s is empty" % tok)
-    return str(p.relative_to(root)), hashlib.sha256(data).hexdigest()
+    """the DIE-BOUND row's cited evidence: same rules as the SWAP-ALLOWED gate text (swap_allowed.cited_file: first path, under lanes/evidence/ or lanes/posts/,
+    non-empty, not a ledger copy, not outside the tree)"""
+    from swap_allowed import cited_file
+    return cited_file(coord, evidence, "evidence")
 
 
 def bak_path(lanes, now):
@@ -156,18 +143,17 @@ def remove(lanes, die, unit, write=True, now=None):
 
 
 def _remove_locked(lanes, die, unit, write, now):
-    if True:
-        p = lanes / NAME
-        old = p.read_text() if p.exists() else ""
-        if old and not old.endswith("\n"):
-            raise ValueError("%s does not end with a newline: refusing to rewrite a torn last row" % NAME)
-        keep, gone = [], []
-        for ln in old.split("\n"):
-            f = ln.split("\t")
-            (gone if (ln.strip() and not ln.startswith("#") and len(f) >= 2 and (f[0], f[1]) == (die, unit)) else keep).append(ln)
-        if not gone:
-            raise ValueError("%s %s has no row" % (die, unit))
-        bak = _write(lanes, "\n".join(keep), write, now)
+    p = lanes / NAME
+    old = p.read_text() if p.exists() else ""
+    if old and not old.endswith("\n"):
+        raise ValueError("%s does not end with a newline: refusing to rewrite a torn last row" % NAME)
+    keep, gone = [], []
+    for ln in old.split("\n"):
+        f = ln.split("\t")
+        (gone if (ln.strip() and not ln.startswith("#") and len(f) >= 2 and (f[0], f[1]) == (die, unit)) else keep).append(ln)
+    if not gone:
+        raise ValueError("%s %s has no row" % (die, unit))
+    bak = _write(lanes, "\n".join(keep), write, now)
     return gone, bak
 
 
