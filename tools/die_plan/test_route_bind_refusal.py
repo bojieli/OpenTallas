@@ -1,0 +1,166 @@
+"""route_bind check reports WHY it refuses (12-19, tooling PR e): one ROUTE_BIND REFUSED <code> <sha12> <text> line, exit 3, never a
+receipt; the reader takes only the entry of this database.  The router session is a fake runner that writes the logs of a
+database holding the obstruction lines it is given."""
+import functools
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import route_bind as RB  # noqa: E402
+
+OBS = "M2 100 200 300 400 u1 0 0"
+IMG = "img"
+
+
+def sha(p):
+    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+
+def fake_runner(lines_by_odb):
+    """lines_by_odb: file content -> the OT_OBS lines the check / probe session of that database prints"""
+    def runner(cmd, log):
+        work = Path(log).parent
+        joined = " ".join(str(c) for c in cmd)
+        src = None
+        for c in cmd:
+            if str(c).startswith("type=bind,source=") and ",target=/in/final.odb" in str(c):
+                src = Path(str(c).split("source=")[1].split(",")[0])
+        text = src.read_text() if src else ""
+        lines = lines_by_odb.get(text, [])
+        body = "OT_OBSTRUCTIONS %d\n%s" % (len(lines), "".join("OT_OBS %s\n" % x for x in lines))
+        if "/w/check.tcl" in joined:
+            log.write_text(body + "OT_CHECK_DONE\n[INFO DRT-0199]   Number of violations = 0.\n")
+            (work / "check.drc.rpt").write_text("")
+            (work / "after.odb").write_text(text)
+        elif "/w/probe.tcl" in joined:
+            log.write_text(body + "OT_PROBE_DONE\n")
+        elif "route_digest.py" in joined:
+            (work / "check_digest.json").write_text(json.dumps(dict(schema="opentallas.route_digest.v2", equal=True,
+                                                                  opens=dict(open=0, checked=7, unresolved=0))))
+            log.write_text("")
+        else:
+            raise AssertionError(cmd)
+        return 0
+    return runner
+
+
+@pytest.fixture
+def cli(monkeypatch):
+    def setup(lines_by_odb):
+        monkeypatch.setattr(RB, "check_only", functools.partial(RB.check_only, runner=fake_runner(lines_by_odb), mem=64))
+    return setup
+
+
+def mk(tmp_path, name, text):
+    d = tmp_path / name
+    d.mkdir()
+    p = d / "6_final.odb"
+    p.write_text(text)
+    return p
+
+
+def entries(odb):
+    f = odb.parent / "route_binding.json"
+    return json.loads(f.read_text())["entries"] if f.is_file() else []
+
+
+def run(capsys, *args):
+    rc = RB.main(["check", "--image", IMG, *map(str, args)])
+    return rc, capsys.readouterr().out
+
+
+def test_obstruction_without_base_is_refused_with_a_line_exit_3_and_no_receipt(tmp_path, cli, capsys):
+    odb = mk(tmp_path, "a", "db-a")
+    cli({"db-a": [OBS]})
+    rc, out = run(capsys, "--odb", odb)
+    first = out.splitlines()[0]
+    assert rc == 3
+    assert first.startswith("ROUTE_BIND REFUSED obstructions %s " % sha(odb)[:12])
+    assert "pass --base-odb and --base-sha256 (counted sha, tally col 9)" in first
+    assert len(out.splitlines()) == 1 and entries(odb) == []
+
+
+def test_base_holding_the_identical_obstruction_and_the_right_sha_gives_an_ok_line_and_the_entry(tmp_path, cli, capsys):
+    odb, base = mk(tmp_path, "a", "db-a"), mk(tmp_path, "b", "db-base")
+    cli({"db-a": [OBS], "db-base": [OBS]})
+    rc, out = run(capsys, "--odb", odb, "--base-odb", base, "--base-sha256", sha(base))
+    assert rc == 0
+    assert out.splitlines()[0] == "ROUTE_BIND OK sha %s drc 0 obstructions 1 design 1" % sha(odb)[:12]
+    e = entries(odb)
+    assert len(e) == 1 and e[0]["design_obstructions"]["count"] == 1 and e[0]["odb_sha256"] == sha(odb)
+
+
+def test_a_base_sha_that_does_not_match_the_base_file_is_refused(tmp_path, cli, capsys):
+    odb, base = mk(tmp_path, "a", "db-a"), mk(tmp_path, "b", "db-base")
+    cli({"db-a": [OBS], "db-base": [OBS]})
+    rc, out = run(capsys, "--odb", odb, "--base-odb", base, "--base-sha256", "0" * 64)
+    assert rc == 3 and out.startswith("ROUTE_BIND REFUSED base-sha-mismatch %s " % sha(odb)[:12])
+    assert entries(odb) == []
+
+
+def test_a_missing_base_file_is_refused(tmp_path, cli, capsys):
+    odb = mk(tmp_path, "a", "db-a")
+    cli({"db-a": [OBS]})
+    rc, out = run(capsys, "--odb", odb, "--base-odb", tmp_path / "nope.odb", "--base-sha256", "1" * 64)
+    assert rc == 3 and out.startswith("ROUTE_BIND REFUSED base-missing ") and entries(odb) == []
+
+
+def test_a_base_that_misses_the_obstruction_refuses_as_obstructions(tmp_path, cli, capsys):
+    odb, base = mk(tmp_path, "a", "db-a"), mk(tmp_path, "b", "db-base")
+    cli({"db-a": [OBS], "db-base": []})
+    rc, out = run(capsys, "--odb", odb, "--base-odb", base, "--base-sha256", sha(base))
+    assert rc == 3 and out.startswith("ROUTE_BIND REFUSED obstructions ") and entries(odb) == []
+
+
+def test_an_oom_and_a_failed_router_have_their_own_codes(tmp_path, monkeypatch, capsys):
+    odb = mk(tmp_path, "a", "db-a")
+
+    def oom(*a, **k):
+        raise RB.Oom("session", 128)
+
+    def failed(*a, **k):
+        raise RuntimeError("router check-only did not run")
+    monkeypatch.setattr(RB, "check_only", oom)
+    rc, out = run(capsys, "--odb", odb)
+    assert rc == 3 and out.startswith("ROUTE_BIND REFUSED oom %s re-check needs 128 GB" % sha(odb)[:12])
+    monkeypatch.setattr(RB, "check_only", failed)
+    rc, out = run(capsys, "--odb", odb)
+    assert rc == 3 and out.startswith("ROUTE_BIND REFUSED router-failed %s " % sha(odb)[:12])
+
+
+def test_an_unexpected_error_is_not_a_refusal_and_usage_stays_2(tmp_path, monkeypatch):
+    odb = mk(tmp_path, "a", "db-a")
+
+    def boom(*a, **k):
+        raise KeyError("x")
+    monkeypatch.setattr(RB, "check_only", boom)
+    with pytest.raises(KeyError):
+        RB.main(["check", "--image", IMG, "--odb", str(odb)])
+    with pytest.raises(SystemExit) as e:
+        RB.main(["check", "--image", IMG])
+    assert e.value.code == 2
+
+
+def test_the_reader_takes_only_the_entry_of_this_database_never_the_last_one(tmp_path, cli, capsys):
+    d = tmp_path / "shared"
+    d.mkdir()
+    a, b = d / "a.odb", d / "b.odb"
+    a.write_text("db-a")
+    b.write_text("db-b")
+    cli({"db-a": [], "db-b": []})
+    assert run(capsys, "--odb", a)[0] == 0
+    assert run(capsys, "--odb", b)[0] == 0                 # the last entry of the file is b's
+    a.write_text("db-c")                                   # a is now other bytes: it has no receipt
+    assert RB.receipt_for(d, sha(a)) is None and RB.receipt_for(d, sha(b))["odb_sha256"] == sha(b)
+    log = tmp_path / "rb.log"
+    log.write_text("noise\nROUTE_BIND REFUSED obstructions abc held 3\n")
+    rc = RB.main(["read", "--odb", str(a), "--log", str(log)])
+    out = capsys.readouterr().out
+    assert rc == 3 and out.strip() == "ROUTE_BIND NO RECEIPT ROUTE_BIND REFUSED obstructions abc held 3"
+    rc = RB.main(["read", "--odb", str(b)])
+    assert rc == 0 and capsys.readouterr().out.startswith("ROUTE_BIND OK sha %s" % sha(b)[:12])

@@ -129,6 +129,15 @@ class Budget(RuntimeError):
     """the binding used up its wall time"""
 
 
+class Refused(ValueError):
+    """check_only refuses the database for a named reason (code: obstructions, base-sha-mismatch, base-missing); main() prints it as
+    one ROUTE_BIND REFUSED line and exits 3"""
+
+    def __init__(self, code, text):
+        super().__init__(text)
+        self.code = code
+
+
 class Oom(RuntimeError):
     """the re-check does not fit the sign-off job's memory; need = GB to admit it with"""
 
@@ -797,11 +806,14 @@ def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, t
     if base_odb is not None:
         want_sha = str(base_sha256 or "").lower()
         if not re.fullmatch(r"[0-9a-f]{64}", want_sha):
-            raise ValueError("--base-odb %s needs --base-sha256 = the counted record's database sha256 (64 hex), got %r"
-                             % (base_odb, base_sha256))
+            raise Refused("base-sha-mismatch", "--base-odb %s needs --base-sha256 = the counted record's database sha256 (64 hex), got %r"
+                          % (base_odb, base_sha256))
+        if not Path(base_odb).is_file():
+            raise Refused("base-missing", "--base-odb %s is not a file" % base_odb)
         got_sha = sha256(Path(base_odb))
         if got_sha != want_sha:
-            raise ValueError("base %s is not the counted record's database: sha256 %s, the record names %s" % (base_odb, got_sha, want_sha))
+            raise Refused("base-sha-mismatch", "base %s is not the counted record's database: sha256 %s, the record names %s"
+                          % (base_odb, got_sha, want_sha))
     work = Path(work or (odb.parent / ("route_binding.%s.check" % sha256(odb)[:16])))
     work.mkdir(parents=True, exist_ok=True)
     s = Session(work, image, docker, runner, mem or mem_cap_gb())
@@ -818,17 +830,18 @@ def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, t
             raise RuntimeError("router check-only did not run (rc %s: %s)" % (rc, work / "check.log"))
         if int(n[-1]):
             if base_odb is None:
-                raise ValueError("%s holds %s obstruction(s): drop every temporary obstruction, write the database again, then check it "
-                                 "(design obstructions the counted base holds identically: give --base-odb)" % (odb, n[-1]))
+                raise Refused("obstructions", "%s holds %s obstruction(s): drop every temporary obstruction, write the database again, then "
+                              "check it; design obstructions the counted base holds identically: pass --base-odb and --base-sha256 "
+                              "(counted sha, tally col 9)" % (odb, n[-1]))
             cnt, ssha, have = obstruction_set(log)
             if cnt != int(n[-1]):
                 raise RuntimeError("router check-only listed %d of %s obstructions (%s)" % (cnt, n[-1], work / "check.log"))
             bcnt, bsha, want = base_obstructions(base_odb, image, docker, runner, mem)
             if have != want:
                 extra, missing = sum((have - want).values()), sum((want - have).values())
-                raise ValueError("%s holds %s obstruction(s) that are not the design obstructions of the base %s (%d): %d not in the "
-                                 "base, %d of the base missing or changed: drop every temporary obstruction, write the database "
-                                 "again, then check it" % (odb, n[-1], base_odb, bcnt, extra, missing))
+                raise Refused("obstructions", "%s holds %s obstruction(s) that are not the design obstructions of the base %s (%d): %d not "
+                              "in the base, %d of the base missing or changed: drop every temporary obstruction, write the database "
+                              "again, then check it" % (odb, n[-1], base_odb, bcnt, extra, missing))
             design = dict(base_odb=str(Path(base_odb).resolve()), base_odb_sha256=got_sha, count=cnt, set_sha256=ssha)
         if not after.is_file():
             raise RuntimeError("router check-only left no database copy to compare (%s)" % (work / "check.log"))
@@ -854,6 +867,29 @@ def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, t
             design["count"], design["base_odb_sha256"][:12], design["set_sha256"][:12])
     return router_receipt(odb, rpt, tool, work / "check.log", obstructions=design["count"] if design else 0, how=how,
                           open_nets=o["open"], nets_checked=o.get("checked"), design_obstructions=design)
+
+
+def receipt_for(base, odb_sha):
+    """the router receipt entry of THIS database (entry odb_sha256 == odb_sha), else None.  Never the last entry of the file: an
+    earlier entry of another database is not this database's receipt (wave one-liners took entries[-1] blindly)."""
+    mine = [e for e in receipts(base) if e.get("kind") == "router" and e.get("odb_sha256") == odb_sha]
+    return mine[-1] if mine else None
+
+
+def ok_line(e):
+    d = e.get("design_obstructions") or {}
+    return "ROUTE_BIND OK sha %s drc %s obstructions %s design %s" % (str(e.get("odb_sha256"))[:12], e.get("drc"), e.get("obstructions"),
+                                                                     d.get("count", 0))
+
+
+def refused_line(code, odb_sha, text):
+    return "ROUTE_BIND REFUSED %s %s %s" % (code, odb_sha[:12] or "-", " ".join(str(text).split()))
+
+
+def last_refusal(log_text):
+    """the last ROUTE_BIND REFUSED line of a route_bind.log, else None"""
+    got = re.findall(r"^ROUTE_BIND REFUSED .*$", log_text, re.M)
+    return got[-1] if got else None
 
 
 def tool_sha():
@@ -1141,6 +1177,30 @@ def keep_routed(src_base, dst_base, kit=None):
     return dst
 
 
+def run_check(a):
+    """route_bind.py check: `ROUTE_BIND OK sha <12> drc <n> obstructions <n> design <n>` and exit 0, or one
+    `ROUTE_BIND REFUSED <code> <odb sha12> <text>` line on stdout and exit 3 (2 stays usage, 1 an unexpected error).
+    Codes: obstructions, base-sha-mismatch, base-missing, oom, router-failed."""
+    try:
+        sha = sha256(Path(a.odb))
+    except OSError:
+        sha = ""
+    try:
+        path = check_only(a.odb, a.image, a.docker, base_odb=a.base_odb, base_sha256=a.base_sha256)
+    except Refused as exc:
+        print(refused_line(exc.code, sha, exc), flush=True)
+        return 3
+    except Oom as exc:
+        print(refused_line("oom", sha, exc), flush=True)
+        return 3
+    except (ValueError, RuntimeError) as exc:                  # the router did not run / its result cannot be believed
+        print(refused_line("router-failed", sha, exc), flush=True)
+        return 3
+    print(ok_line(receipt_for(Path(path).parent, sha)))
+    print(path)
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1155,6 +1215,9 @@ def main(argv=None):
     c.add_argument("--docker", default="sudo docker")
     c.add_argument("--base-odb", help="the counted base the database was repaired from: obstructions it holds identically are accepted")
     c.add_argument("--base-sha256", help="the counted record's database sha256 (64 hex): --base-odb must hash to it")
+    rd = sub.add_parser("read", help="the receipt of THIS database: ROUTE_BIND OK ... (exit 0), else NO RECEIPT with the refusal of the log (exit 3)")
+    rd.add_argument("--odb", required=True)
+    rd.add_argument("--log", help="route_bind.log of the check run: its refusal line names why there is no receipt")
     s = sub.add_parser("status")
     s.add_argument("--base", required=True, help="results base that holds the signed database")
     s.add_argument("--kit")
@@ -1163,8 +1226,16 @@ def main(argv=None):
         print(router_receipt(a.odb, a.drc_rpt, a.tool, a.log))
         return 0
     if a.cmd == "check":
-        print(check_only(a.odb, a.image, a.docker, base_odb=a.base_odb, base_sha256=a.base_sha256))
-        return 0
+        return run_check(a)
+    if a.cmd == "read":
+        odb = Path(a.odb).resolve()
+        e = receipt_for(odb.parent, sha256(odb)) if odb.is_file() else None
+        if e:
+            print(ok_line(e))
+            return 0
+        log = Path(a.log).read_text(errors="replace") if a.log and Path(a.log).is_file() else ""
+        print("ROUTE_BIND NO RECEIPT %s" % (last_refusal(log) or "no ROUTE_BIND REFUSED line in the log"))
+        return 3
     seed, why = find_seed(a.base, a.kit)
     print(json.dumps(dict(seed=seed, why=why, hooks=post_route_hooks(a.base, a.kit))))
     return 0 if seed else 1
