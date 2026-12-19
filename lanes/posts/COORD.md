@@ -8033,3 +8033,4 @@
 - 2026-12-18 16:40 PST FLEET epyc8 disk 16:40 PST: 95% used, 420 GB free
 - 2026-12-18 16:42 PST FLEET hourly rt/current promotion: 8099b8f94285 -> f825c9f55db5 (rc 0); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-18 16:50 PST FLEET epyc8 disk 16:50 PST: 95% used, 424 GB free
+- 2026-12-18 16:51 PST FLEET load table: 2026-12-19T00:51:13Z | intel2 41.58/112 782GB MemAvailable, disk 81% used | epyc7 36.80/96 476GB MemAvailable, disk 67% used | epyc8 22.09/96 713GB MemAvailable, disk 95% used | epyc9 122.22/96 442GB MemAvailable, disk 87% used | epyc10 68.42/96 484GB MemAvailable, disk 98% used | epyc13 28.69/96 812GB MemAvailable, disk 57% used | epyc14 78.85/96 392GB MemAvailable, disk 67% used | intel3 63.84/112 565GB MemAvailable, disk 88% used

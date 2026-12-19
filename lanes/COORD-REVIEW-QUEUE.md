@@ -85837,3 +85837,27 @@ remove() takes the same `.die-bound.lock` flock (LOCK_EX) that add() uses; swap_
 Survivors: none among the claimed mutants. Timing: the lock test uses a 0.4 s sleep (a slow host could pass the "waits" assertion vacuously only if remove never ran, which the done check then catches; low flake risk).
 - OPS-LANE 16:49 PST trend: intel3 scratch2 427875 MB.
 - 2026-12-18 16:50 PST FLEET epyc8 disk 16:50 PST: 95% used, 424 GB free
+# PR-REVIEW-339-R2-1218
+PR #339 round 2. Head 7217cabd93c0ef7902f11a30ba78ee5b6d224e7a (merge 5f0b27cc33 plus 7217cabd93). Read-only; path-limited archive (deleted afterwards).
+## Verdict: APPROVE at 7217cabd93c0
+## 1. Delta vs main is F3 only; no #338 line lost
+- The merge base with main is 64aaaa4f0bfa, and that commit already contains #338. The blob of `dsdv_rebuild_kit.py` there is the #338 blob 3f39a82.
+- Diff of 64aaaa4 vs the head on the two files: `dsdv_rebuild_kit.py` +20/-6 and `test_dsdv_rebuild_kit.py` +97/-0. That matches the author's "two files, F3 only" claim.
+- Every removed line in the kit file is a signature, call or condition line that was rewritten to carry the new flag. The test file has zero deleted lines.
+- Main has moved since (now faa88aa8e292), but it has not touched either file after 64aaaa4, so the merge is clean on these files. The whole-tree diff against current main shows other `tools/autopilot` files only because main is ahead of the branch; those are not part of this PR.
+## 2. Mutants re-run (scratch copy; suite with the environmental test deselected)
+| Mutant | Previously | Now |
+|---|---|---|
+| `""` reason treated as "not given" | survived | RED |
+| CLI flag not passed from `main` to `rebuild` | survived | RED |
+| whitespace reason accepted at the gate | survived (equivalent) | still survives: the early check refuses it before the gate is reached, so no behaviour change; accept |
+| lexical compare for the view root | survived | RED |
+| lexical compare for the cache dir | survived | RED |
+| lexical compare for the file path | RED | RED (2) |
+| keep-source-views refusal of the new flag dropped | n/a | RED |
+| early empty-reason check removed | RED | RED (2) |
+| refusal disabled | RED | RED |
+| refuse under explicit root too | RED | RED (2) |
+## 3. Suite
+48 passed, 1 failed. The failure is the environmental `test_real_t6_type_stays_refused_on_norm_finish_until_the_lib_flag`, which needs `physical/die_plan`. It also fails on main.
+- 2026-12-18 16:51 PST FLEET load table: 2026-12-19T00:51:13Z | intel2 41.58/112 782GB MemAvailable, disk 81% used | epyc7 36.80/96 476GB MemAvailable, disk 67% used | epyc8 22.09/96 713GB MemAvailable, disk 95% used | epyc9 122.22/96 442GB MemAvailable, disk 87% used | epyc10 68.42/96 484GB MemAvailable, disk 98% used | epyc13 28.69/96 812GB MemAvailable, disk 57% used | epyc14 78.85/96 392GB MemAvailable, disk 67% used | intel3 63.84/112 565GB MemAvailable, disk 88% used
