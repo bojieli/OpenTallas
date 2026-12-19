@@ -40,6 +40,7 @@ def job():
 def test_sealed_dirs_are_deleted(tmp_path, monkeypatch, keep_logs):
     top, inner, outside = sealed(tmp_path, keep_logs)
     monkeypatch.setattr(ac, "guard_refuse", lambda p, t=None: None)
+    monkeypatch.setattr(ac, "live_now_refuse", lambda p: None)
     try:
         job().delete("a", [str(top)])
         assert not inner.exists()
