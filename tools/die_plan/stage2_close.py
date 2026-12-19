@@ -404,7 +404,8 @@ def neg_sum(c):
 
 
 def gain(before, after, eps=0.5, sum_better=False):
-    """pure keep-only-on-gain: fewer failing ends without a worse worst margin, or a better worst margin without more failing ends;
+    """pure keep-only-on-gain: fewer failing ends without a worse worst margin, or a better worst margin without more failing ends,
+    or (12-19) neither worst slack worse and one better, where an end count may rise only in a dimension whose own worst slack improved;
     a gate that passed must still pass."""
     def m(c):
         return min((c["tt_wns"] if c["tt_wns"] is not None else -1e9) - GS, c["hold_wns"] - GH)
@@ -434,6 +435,24 @@ def gain(before, after, eps=0.5, sum_better=False):
         (wb, cb), (wa, ca), (ob, ocb), (oa, oca) = dim(before, k), dim(after, k), dim(before, other), dim(after, other)
         if ca <= cb and (ca < cb or wa > wb + eps) and wa >= wb - eps and oca <= ocb and oa >= ob - 2.0:
             return True, "%s %.2f/%d -> %.2f/%d, the other unchanged" % (k.split("_")[0], wb, cb, wa, ca)
+    # CLOSURE-TIMING 12-19 (COORD): the count-rule metrics are the two worst slacks (TT setup vs the gate, internal FF hold vs 0), not the
+    # number of failing ends.  hd_lep0N_w 12-16: a clock step took TT -52.03 -> -38.38 (setup gate crossed, 1 -> 0 ends) and worst
+    # internal hold -16.38 -> -1.83, and was restored because the hold ENDS went 5 -> 10 (a database 1.83 ps from PASS thrown away); leaf
+    # t44__clf4ea6d4b step 4 (-276.98/-126.63 -> -89.82/-56.29, hold ends 405 -> 465) is the same shape.  Kept when NEITHER violation depth
+    # is worse (beyond eps), at least one is better (beyond eps), and a dimension whose end count rises has itself a better worst slack AND
+    # no larger total violation (the hd_st_m 12-10 contract: more ends with a worse total is not progress).
+    def tot(c, k):
+        return sum(s - GS for _e, s in c["setup_fail"]) if k == "setup_fail" else neg_sum(c)
+
+    def more_ok(k, wb, cb, wa, ca):
+        return ca <= cb or (wa > wb + eps and tot(after, k) >= tot(before, k) - eps)
+    (sb, scb), (sa, sca) = dim(before, "setup_fail"), dim(after, "setup_fail")
+    (hb, hcb), (ha, hca) = dim(before, "hold_internal"), dim(after, "hold_internal")
+    if sa >= sb - eps and ha >= hb - eps and (sa > sb + eps or ha > hb + eps) \
+            and more_ok("setup_fail", sb, scb, sa, sca) and more_ok("hold_internal", hb, hcb, ha, hca):
+        return True, ("worst slacks not worse and one better: setup %.2f/%d -> %.2f/%d, hold %.2f/%d -> %.2f/%d (violation depth ps / failing "
+                      "ends); totals setup %.2f -> %.2f, hold %.2f -> %.2f ps") % (
+            sb, scb, sa, sca, hb, hcb, ha, hca, tot(before, "setup_fail"), tot(after, "setup_fail"), neg_sum(before), neg_sum(after))
     return False, "no gain: margin %.2f -> %.2f, failing ends %d -> %d" % (mb, ma, nb, na)
 
 
