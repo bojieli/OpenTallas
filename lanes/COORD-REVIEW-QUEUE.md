@@ -87778,3 +87778,4 @@ intel3: ok
   epyc14 | 576 / 1007 | 2178 | 53.95 / 96 | ? / ? | -
   intel3 | 716 / 1007 | 383 | 60.21 / 112 | ? / ? | -
   intel2 | 719 / 1007 | 647 | 27.80 / 112 | ? / ? | -
+- 2026-12-19 01:06 PST DIED [KV-SIGNOFF-LANE] ot-run oth-ubuntu-3088476-1797496705 on ubuntu: rc=3 after 174464 s, ended 01:06:04, log /tmp/kv-signoff-c1217/archive/r8e7d.log, cmd: --no-spill --mem 88 --disk 48 --threads 8 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/KV-SIGNOFF-LANE/kv3_pc_v1__cl7f648944__r8e7d31 | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./kit/resume/so0.log: - hold_ff: FAIL WNS -395.18 ps < 0 | evidence=./kit/resume/so0.log: SIGNOFF ADVISORY children: 3 of 3 macro masters without a proven child ODB sha256 (Liberty and LEF sha256 recorded) ./kit/resume/so0.log: SIGNOFF dp_kv3_pc_v1__cl7f648944__r8e7d31598: NOT SIGNED [minimal profile, legacy NOT SIGNED, achieved period 1740.63 ps] | TT setup -907.63
