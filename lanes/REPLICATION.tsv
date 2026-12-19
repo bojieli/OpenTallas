@@ -1,9 +1,9 @@
-# REPLICATION.tsv 2026-12-19 15:05: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 46. Per unit: lanes/STAGE1-TALLY.tsv
+# REPLICATION.tsv 2026-12-19 15:30: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 45. Per unit: lanes/STAGE1-TALLY.tsv
 die	family	units	stage1	signed	no_stage1	furthest_stage_of_open	main_blocker	owner
 S81	svc	24	5	0	19	cts 14; floorplan 4; none 1	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LAN 6; RUNNING-IN-PLACE (S81-SVC-OWNER) 3; DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10) 2	S81-SVC 19
 S81	dsdv	41	26	20	15	cts 11; grt 3; route 1	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10) 7; RUNNING-IN-SYNTH (S81-SVC-DSDV-LANE) 2; DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LAN 2	S81-DSDV 15
-S81	leaf	75	72	0	3	cts 2; route 1	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-LEAF-OVF) 2; DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10) 1	S81-WIDEN-BIND 3
 S81	col_h10_r0	12	10	0	2	cts 2	COLUMN-FAMILY-HOLD (waits the family's flat exampl 2	COL-CREDIT 2
+S81	leaf	75	73	0	2	cts 2	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-LEAF-OVF) 1; DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10) 1	S81-WIDEN-BIND 2
 S81	slice-other	17	16	13	1	floorplan 1	DEAD (S81-LEAF-OVF) 1	S81-WIDEN-BIND 1
 KV	pv	32	28	1	4	cts 3; route 1	WAITS-FAMILY-ROUTE 3; UNCENSUSED/HELD 1	KV-PV 4
 KV	hub/sys/cores	34	32	27	2	route 1; place 1	KV-KIT-WIDTH-2160-VS-PLAN-4320-CODEX-REPAIRED-INPU 1; WAITS-FAMILY-ROUTE 1	KV-DISPATCH 2

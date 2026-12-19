@@ -17,7 +17,7 @@ QC	not-equivalent	1	re-route
 QC	router-DRC>0	1	ECO
 S81	die-obligation	205	ECO
 S81	merged-deck-not-run	163	check-only
-S81	record-DRC-rule FAIL	116	ECO
+S81	record-DRC-rule FAIL	117	ECO
 S81	layout-to-replace	86	re-route
 S81	open-pins-cfg7_seq	66	ECO
 S81	merged-deck-fail-spacing	51	ECO
@@ -32,6 +32,7 @@ S81	signed-source-unverified	7	re-sign-off
 S81	pin-moved	5	re-route
 S81	gate-unverifiable	2	re-sign-off
 S81	not-equivalent	1	re-route
+S81	old-stack	1	re-route
 S81	slot-not-checked	1	check-only
 KV	layout-to-replace	78	re-route
 KV	router-DRC>0	39	ECO
