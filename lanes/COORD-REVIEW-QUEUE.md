@@ -83097,3 +83097,4 @@ Residual (non-blocking): the sibling `in_kit = cpath.startswith(kit9.rstrip("/")
   - P18c twin tool: the lane writes it next.
 - 2026-12-19 11:20 PST FLEET epyc8 disk 11:20 PST: 96% used, 317 GB free
 - 2026-12-19 11:20 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 41 GB of 1007, scratch2 free 920 GB, load 281.83 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-19 11:20 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 80 GB of 1007, scratch2 free 174 GB, load 277.14 (hw threads 112), job threads ?/?. Redirect the next launches.
