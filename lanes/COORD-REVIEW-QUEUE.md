@@ -86358,3 +86358,4 @@ The rule is derived from LEF pin shapes, orientation and the grid, not hard-code
 14 passed at the head.
 Cleanup: scratch under /tmp/r345 removed apart from this file; local ref refs/r345 deleted. No writes to any remote host.
 - 2026-12-18 17:29 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797643733 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-18 17:30 PST FLEET epyc8 disk 17:30 PST: 95% used, 411 GB free
