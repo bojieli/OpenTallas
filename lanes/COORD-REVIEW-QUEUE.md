@@ -83717,3 +83717,4 @@ intel3: ok
   epyc14 | 290 / 1007 | 1821 | 118.94 / 96 | ? / ? | -
   intel3 | 48 / 1007 | 157 | 270.90 / 112 | ? / ? | MEM<100GB
   intel2 | 28 / 1007 | 256 | 414.63 / 112 | ? / ? | MEM<100GB
+- 2026-12-19 13:09 PST 12:05 hourly: signed any plan 641 | current 501 (was 641/501 at 11:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 104t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:11,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
