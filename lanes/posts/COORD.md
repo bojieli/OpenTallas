@@ -8169,3 +8169,4 @@
 - 2026-12-19 02:20 PST FLEET epyc8 disk 02:20 PST: 87% used, 1014 GB free
 - 2026-12-19 02:23 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.00 avg60=0.06; load 23.10
 - 2026-12-19 02:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 87% 1014G; epyc14 70% 2.2T; epyc9 88% 859G; epyc10 99% 82G; epyc7 53% 3.5T; intel3 89% 382G;
+- 2026-12-19 02:28 PST FLEET load table: 2026-12-19T10:28:53Z | intel2 49.03/112 749GB MemAvailable, disk 82% used | epyc7 22.39/96 739GB MemAvailable, disk 53% used | epyc8 6.56/96 881GB MemAvailable, disk 87% used | epyc9 25.35/96 784GB MemAvailable, disk 88% used | epyc10 50.41/96 429GB MemAvailable, disk 99% used | epyc13 19.89/96 924GB MemAvailable, disk 55% used | epyc14 37.22/96 592GB MemAvailable, disk 70% used | intel3 52.27/112 619GB MemAvailable, disk 89% used
