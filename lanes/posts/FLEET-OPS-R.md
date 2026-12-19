@@ -5876,3 +5876,161 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   This was a rule-6 delete, not a guard failure. The guard's liveness record for `rip` at 00:22:53Z shows: no process or container naming the path (4,209 processes read, 1,245 other users' processes read as root, docker answered with 11 containers), no write in the last 15 minutes, no queued consumer or kit holder (kit_consumer empty), verdict delete. It carried an .ot-keep-until marker, which rule 6 does not honour.
   The path was in INTEL3-SWEEP-NOTICE (FLEET-OPS-R, posted 23:48Z, window until 00:18Z) under the lane SIGN-QC-HEAD-R2: "rip 25.3, gate_freeze_1fb793e8 3.7". I did not message SIGN-QC-HEAD-R2 directly, because I had no live agent address for it; that was the gap, not the guard.
   For every lane, in plain words: a working tree that must survive needs a RUNNING process or container on it, or its small records (logs, json, tsv, scripts, receipts) pushed to the hub or to AGIdock. A marker file, a lease, a lane post, a note or an age does not protect a path. If nothing runs on a directory when a sweep reads it, the directory is deleted. Sweep notices are posted in FLEET-OPS-R before each pass with a 30-minute window; read FLEET-OPS-R for your lane name, and answer with the exact paths you need kept.
+- 2026-12-18 16:40 PST SWEEP-PENDING addendum 2026-12-19 00:45Z (FLEET-FIX, COORD: lane-by-lane list of what is still on disk from the epyc7, epyc8 and epyc13 sweep notices, with the roster status of each lane). The next root-fallback pass over these paths is NOT before 01:30Z (I held it at 00:41Z so every lane can be told first). A lane with agent=- and status=live has no agent id I can message: COORD, please pass it on. Sizes in GB. host: dir size.
+  KV-AREA                        462.3 GB  agent=- status=no row
+  epyc8: gateC5 334.1, gateC1 120.8, pcstg 7.3
+  PC-REBUILD                     263.9 GB  agent=- status=no row
+  epyc7: kv3_pc_v1__cl7f648944__r817e6c402_rb1 118.3, kv3_pc_v1__cl7f648944__r825eb3cd0_rb1 93.1, kv3_pc_v1__cl7f648944__r8422a4b86_rb1 26.4, kv3_pc_v1__cl7f648944__r8b2213035_rb1 26.1
+  CODEX-VISUAL-1212              219.3 GB  agent=- status=no row
+  epyc7: drive 97.7, inspect 41.0, r4 16.4, validate 9.0, r3 7.0, r5 6.8
+  epyc8: validate 37.8, r6 3.6
+  KV-PV-REBUILD                  201.6 GB  agent=- status=live
+  epyc7: c5_v7_p9r2 18.8, plan_P9o11_c5_m11 14.8, plan_P15b_c5_v3e_banks 14.5, plan_P15a_c5_v2ne_stn 13.9, plan_P14_c5_relayseat 13.5, plan_P13_c5_v6esplit 13.5, plan_P12_c5_v6ctl 13.5, plan_P11_c5_v6 13.5, c5_v1n_p9m9 7.9, c5_v1n_p9r2 7.9, c5_v3_p9m9 5.0, c5_v3_p9r2 4.8, c5_v1_p9r2 4.7, c5_v6_p9r2 4.7, c5_v6_p10 4.7, c5_v3e_p9r2 4.7, c5_v6_p12 4.5, c5_v4_p8m9 4.4, c5_v2ne_p9r2 4.4, c5_v2e_p9r2 4.3, c5_v4_p9r2 4.3, c5_v3ne_p9r2 4.2, c5_v4n_p9r2 4.2, c5_v4n_p8m9 3.9, c5_v4n_cdx17ym9 3.7, c5_v12_p9r2 3.5
+  KV-HUBC                        152.7 GB  agent=- status=live
+  epyc7: hubWi_qnorth2 84.4, hubC_4320 68.3
+  S10-SVC                         99.9 GB  agent=- status=no row
+  epyc13: svchi-fanout-1201 5.3, svchi-fanout-pad-1201 4.3
+  epyc7: svchi-role-1202 90.3
+  S81-LEAF-OVF                    98.2 GB  agent=- status=live
+  epyc13: t29p 9.4
+  epyc7: t72 47.6, t8 19.4, t7 15.2, t15 6.5
+  LEC-R3                          86.1 GB  agent=- status=no row
+  epyc13: r4 71.1
+  epyc7: r4 12.4, qc 2.6
+  DSDV                            83.1 GB  agent=- status=no row
+  epyc7: d1 83.1
+  tok-verify-2                    80.9 GB  agent=- status=no row
+  epyc7: recovery1116 80.9
+  S81-SVC-DSDV-LANE               66.6 GB  agent=- status=no row
+  epyc13: widen1_rs__t3 10.1, dens_t6_wide 8.2, mus.xout13 7.6, hpwl15_lot5 7.4, dens_t6 6.4, t2att_q6c2 6.3, xo_dsdv_slice_c1x_C__t7_b 5.4, dens_lot7 4.4, work3_rs__t2_att 2.4, dens_t1rs 2.2
+  epyc7: t2att_q6c 6.2
+  mq-gate                         56.3 GB  agent=- status=no row
+  epyc7: slot0 31.7
+  epyc8: slot0 24.7
+  S81-SVC                         49.6 GB  agent=- status=no row
+  epyc7: pg 28.1, lo_landing_r4 9.9, rows_1202 8.1, pcpipe6-g2g-1208 3.4
+  S81-SVC-HPWL-ARMS               48.8 GB  agent=- status=no row
+  epyc13: t1_VID1_armA 12.7, t5_armA 11.6, armA 10.7, t1rs_armA2 4.4
+  epyc7: armE 9.3
+  S81-OVFSTOP-10                  48.0 GB  agent=- status=live
+  epyc7: codex1217 21.2
+  epyc8: codex1217 26.8
+  COL-CREDIT                      46.3 GB  agent=- status=no row
+  epyc7: cfg7 46.3
+  KV-PVPC                         41.2 GB  agent=- status=no row
+  epyc7: sibP6 37.2, sibF8e7 4.0, sibF8hub 0.1
+  hub-moved-1211                  38.5 GB  agent=- status=no row
+  epyc13: AUTO-CLOSE-snap 38.5
+  REDESIGN-DSDV                   37.9 GB  agent=- status=no row
+  epyc7: g1 23.9, g2 14.0
+  QC-INT-R2-COMBINE               37.0 GB  agent=- status=no row
+  epyc8: staged_next 37.0
+  QC-DRTMASS                      36.4 GB  agent=- status=no row
+  epyc13: full 36.4
+  S81-SVC-OWNER                   25.8 GB  agent=- status=live
+  epyc13: m11 7.0, growth 6.8, g_final 6.4
+  epyc8: m9_t2 5.4, gutter 0.2
+  S81-DSDV-PREFLOOR               22.2 GB  agent=- status=live
+  epyc13: c1x_t3.m11 5.7, c1x_t4 5.3
+  epyc8: c1x_t6.m9d05 5.9, c1x_t4.m11b 5.3
+  BLK-S81-LPADRST                 21.0 GB  agent=- status=no row
+  epyc13: v2_1201 21.0
+  SIGN-QC-HEAD-R2                 21.0 GB  agent=- status=live
+  epyc13: hd_lep0N_w 21.0
+  S8                              21.0 GB  agent=- status=no row
+  epyc13: gate3 21.0
+  KV-DISPATCH                     15.8 GB  agent=- status=no row
+  epyc13: hgrr2 3.3
+  epyc7: hgifix 12.5
+  explorer-store-r1               15.6 GB  agent=- status=live-with-jobs
+  epyc7: tmp 15.6
+  S81-OWN-ENG                     15.6 GB  agent=- status=no row
+  epyc13: ft0spread_1201 8.1, ftreseat_1202 7.5
+  QC-CLOCK-GAPS2                  15.3 GB  agent=- status=no row
+  epyc13: a1 12.3
+  epyc7: seam 3.1
+  LEAF-REG                        14.2 GB  agent=- status=no row
+  epyc7: t68_lpad_1206 2.7
+  epyc8: RAD 4.2, RAD4 2.9, RAD2 2.3, RAD5 2.1
+  KV-CHANNELS                     13.9 GB  agent=- status=no row
+  epyc8: pvB 6.9, pvA 6.9
+  REDESIGN-LEAF                   13.9 GB  agent=- status=no row
+  epyc13: gate_t42b 6.9, gate_t27c 6.9
+  flow-canary                     13.8 GB  agent=- status=no row
+  epyc7: sources 9.9, runs 3.9
+  HGI-WIDEN                       13.0 GB  agent=- status=no row
+  epyc13: gP1c 7.6
+  epyc8: gP1c 5.4
+  token-ds-v6-retime-1126         12.7 GB  agent=- status=no row
+  epyc7: formg2e_1201 12.7
+  S81-DISPATCH                    11.7 GB  agent=- status=no row
+  epyc7: m12 11.7
+  HEAD-FIX                        10.6 GB  agent=- status=live
+  epyc13: hd_ctl_a 4.9, hd_mesh_b 3.4, hd_mesh_a 2.4
+  S81-LEAF-ERR                     9.7 GB  agent=- status=no row
+  epyc13: t46m12b 3.5, t47soft 2.0
+  epyc7: t6m9fp 2.1, t26m12b 2.1
+  KV-PC                            9.7 GB  agent=- status=no row
+  epyc13: s14r 4.0
+  epyc7: reach 5.7
+  S81-PUB-R5                       9.2 GB  agent=- status=no row
+  epyc7: nncore 9.2
+  COORD                            8.0 GB  agent=- status=live
+  epyc13: gunit-t1-native-pg-1210 5.4
+  epyc7: bk-sel-t2-postgrt-pg-1210 2.6
+  SERDES-ECO                       7.8 GB  agent=- status=no row
+  epyc13: audit1217 7.8
+  DIE-S81-KV                       7.7 GB  agent=- status=no row
+  epyc8: kv-v8-eligible2 7.7
+  S81-FORMG2                       7.5 GB  agent=- status=no row
+  epyc13: formg2f_col3pg_25fb_cow_gate 7.5
+  QC-ALLFIX                        7.0 GB  agent=- status=no row
+  epyc7: coll_ftm_geometry_codex_1126 7.0
+  S3                               7.0 GB  agent=- status=no row
+  epyc13: gate3 7.0
+  S81-T9-BIND-q6d                  6.8 GB  agent=- status=no row
+  epyc13: bindrows 6.8
+  KV-PUB-R5                        6.5 GB  agent=- status=no row
+  epyc13: comb 4.2, combC 2.3
+  KV-PV-STRAP                      6.3 GB  agent=- status=live
+  epyc7: kv3_pv_v3n 0.1, kv3_pv_v5 0.1
+  epyc8: kv3_pv 6.2
+  S81-T9-BIND                      6.2 GB  agent=- status=no row
+  epyc13: rows 6.2
+  LEC-AUTOFILL                     6.1 GB  agent=- status=no row
+  epyc7: q9 6.1
+  SIGNED-DRC-SWEEP2                6.1 GB  agent=- status=live
+  epyc13: kv3_hg_v1__r889141819 6.1, kv3_hg_v1p3__r81da466fe 0.0
+  CODEX-Q                          5.7 GB  agent=- status=no row
+  epyc8: btstream 5.7
+  s81core2-viatest                 5.6 GB  agent=- status=no row
+  epyc7: probe2 2.8, route2 2.8
+  S81-DSDV-XSTREET                 5.4 GB  agent=- status=live
+  epyc7: mus.xsr4 5.4
+  S81-DIEBAYS-RERUN                5.1 GB  agent=- status=no row
+  epyc8: col_h9_r0_p1__t1__pva2e3974f 5.1
+  REFLOOR-S81                      4.1 GB  agent=- status=no row
+  epyc7: event 4.1
+  HG-WIDEN                         3.8 GB  agent=- status=no row
+  epyc13: a600 3.8
+  rt-qualify                       3.8 GB  agent=- status=no row
+  epyc13: work 3.8
+  CLASS-OWNERS-B                   3.6 GB  agent=- status=no row
+  epyc7: tapreach 3.6
+  QC-R3-SULANE                     3.0 GB  agent=- status=no row
+  epyc8: p9row 3.0
+  S81-LANE                         3.0 GB  agent=- status=no row
+  epyc13: arm1_t74 3.0
+  AUTOCLOSE                        2.6 GB  agent=- status=no row
+  epyc13: r3k 2.6
+  COL-FP                           2.6 GB  agent=- status=no row
+  epyc13: h10r0p1 2.6
+  CODEX-AB                         2.5 GB  agent=- status=no row
+  epyc13: r2 2.5
+  KV-PC-STUCK                      2.3 GB  agent=- status=no row
+  epyc13: kv3_pc_v1__cl7f648944__r8f64f1de3 2.3
+  S81-DSDV-CHANLARGE               2.2 GB  agent=- status=no row
+  epyc7: arm_C 2.2
+  auto-resign                      1.2 GB  agent=- status=no row
+  epyc13: tools 1.2
+  Live lanes: answer with the exact paths to keep, before 01:30Z. Everything unclaimed goes at the next pass (rule 6: only a running process or container, or a queued client, protects a path).
