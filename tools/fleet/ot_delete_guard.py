@@ -1108,21 +1108,36 @@ def sealed_file_refusal(t):
 
 
 PARTIAL_HOLD_TTL_S = float(os.environ.get("OT_GUARD_PARTIAL_TTL_S", "5"))
-_PARTIAL_HOLD = {}       # partial dir -> (monotonic stamp, live_usage_refusal answer): one fresh process scan per partial per TTL, not one per file inside it
+_PARTIAL_HOLD = {}       # partial dir -> (monotonic stamp, partial dir mtime_ns, answer): one fresh process scan per partial per TTL, not one per file inside it
+
+
+def _partial_mtime(partial):
+    try:
+        return os.stat(partial).st_mtime_ns
+    except OSError:
+        return None
 
 
 def _partial_holder(partial, ptext=None):
-    """The fresh holder scan of a `*.replicating-<pid>` partial.  A caller-supplied ptext is used as given and never cached.  Otherwise the answer is
-    kept for PARTIAL_HOLD_TTL_S seconds per partial dir: ot-autoclean asks once per FILE (~70 ms per fresh scan: hours for a 67 GB partial), and
-    ot-delete re-scans fresh right before it deletes anyway."""
+    """Who holds a `*.replicating-<pid>` partial.  Two sources, either one refuses:
+      * a caller-supplied ptext (an ADDITION, never a substitute: callers pass a /proc snapshot taken at batch start or a 20 s cached one, which cannot see
+        a holder that started later and has no fail-closed 'cannot read other users processes' signal; an empty or stale ptext hides nothing);
+      * a fresh process scan.  ot-autoclean asks once per FILE (~70 ms per fresh scan: hours for a 67 GB partial), so this answer is kept for
+        PARTIAL_HOLD_TTL_S seconds per partial dir, and dropped as soon as the partial dir's mtime moves (a resumed rsync adds entries at its top level).
+    RESIDUAL, accepted and tested: a holder that starts inside the TTL window without touching the partial dir's own entries is not seen until the window
+    ends (<= PARTIAL_HOLD_TTL_S, default 5 s).  ot-delete re-scans fresh right before it deletes; ot-autoclean does not, so for that caller this window is
+    the whole protection against an rsync resumed into an old partial."""
     if ptext is not None:
-        return live_usage_refusal(partial, ptext)
+        held = live_usage_refusal(partial, ptext)
+        if held:
+            return held
     now = time.monotonic()
+    mt = _partial_mtime(partial)
     hit = _PARTIAL_HOLD.get(partial)
-    if hit is not None and now - hit[0] < PARTIAL_HOLD_TTL_S:
-        return hit[1]
+    if hit is not None and now - hit[0] < PARTIAL_HOLD_TTL_S and hit[1] == mt:
+        return hit[2]
     held = live_usage_refusal(partial, fresh=True)      # a fresh process list: the 20 s cache could miss an rsync started a moment ago
-    _PARTIAL_HOLD[partial] = (time.monotonic(), held)
+    _PARTIAL_HOLD[partial] = (time.monotonic(), mt, held)
     return held
 
 

@@ -161,15 +161,61 @@ def test_the_shallowest_component_is_the_boundary_not_the_deepest(lane):
 
 # ---- follow-up to #307 (review 12-19): ptext passthrough, per-partial scan cache, real process holder, regex and start-index mutants
 
-def test_a_caller_supplied_ptext_is_used_and_no_rescan_happens(lane, monkeypatch):
+def test_a_caller_supplied_ptext_naming_the_partial_refuses(lane, monkeypatch):
     p = mk(lane / "tree.replicating-31")
-
-    def boom(*a, **kw):
-        raise AssertionError("live_text must not be read when the caller passes ptext")
-    monkeypatch.setattr(G, "live_text", boom)
     why = G.sealed_refusal(str(p / "payload.bin"), "rsync -aH a/ %s/\n" % p)
     assert why and "in use" in why
+
+
+def test_ptext_is_an_addition_to_the_fresh_scan_never_a_substitute(lane, monkeypatch):
+    """review 355 finding 1: ot_disk_autoprune passes one /proc snapshot from batch start, kit_slim a 20 s cached one; a holder that started after
+    it, or an empty ptext, must not hide a real holder"""
+    p = mk(lane / "tree.replicating-32")
+    monkeypatch.setattr(G, "live_text", lambda *a, **kw: "rsync -aH a/ %s/\n" % p)      # the real holder, visible only to a fresh scan
+    for stale in ("", "bash\nsleep 5\n", "rsync -aH a/ /elsewhere/\n"):
+        why = G.sealed_refusal(str(p / "payload.bin"), stale)
+        assert why and "in use" in why, repr(stale)
+        G._PARTIAL_HOLD.clear()
+
+
+def test_no_holder_anywhere_is_deletable_with_or_without_ptext(lane, monkeypatch):
+    p = mk(lane / "tree.replicating-33")
+    assert G.sealed_refusal(str(p / "payload.bin")) is None
     assert G.sealed_refusal(str(p / "payload.bin"), "") is None
+
+
+def test_the_cached_answer_is_dropped_when_the_partial_dir_changes(lane, monkeypatch):
+    import os
+    monkeypatch.setattr(G, "PARTIAL_HOLD_TTL_S", 60.0)
+    p = mk(lane / "tree.replicating-34")
+    calls = []
+    monkeypatch.setattr(G, "live_usage_refusal", lambda t, *a, **kw: (calls.append(t) or None))
+    G.sealed_refusal(str(p / "payload.bin")); G.sealed_refusal(str(p / "payload.bin"))
+    assert len(calls) == 1
+    (p / "resumed.part").write_text("x")                                                  # a resumed rsync adds an entry at the top level
+    os.utime(str(p), ns=(1, 2))
+    G.sealed_refusal(str(p / "payload.bin"))
+    assert len(calls) == 2
+
+
+def test_the_default_ttl_is_short():
+    import subprocess, sys, os
+    env = dict(os.environ); env.pop("OT_GUARD_PARTIAL_TTL_S", None); env["PYTHONDONTWRITEBYTECODE"] = "1"
+    out = subprocess.run([sys.executable, "-I", "-c", "import sys; sys.path.insert(0, %r); import ot_delete_guard as G; print(G.PARTIAL_HOLD_TTL_S)" %
+                          os.path.dirname(os.path.abspath(__file__))], capture_output=True, text=True, env=env).stdout.strip()
+    assert 0 < float(out) <= 10, out
+
+
+def test_a_holder_that_appears_inside_the_ttl_window_is_seen_after_it(lane, monkeypatch):
+    """the documented residual: not seen inside the window, refused as soon as it ends"""
+    import time
+    monkeypatch.setattr(G, "PARTIAL_HOLD_TTL_S", 0.3)
+    p = mk(lane / "tree.replicating-35")
+    monkeypatch.setattr(G, "live_text", lambda *a, **kw: "")
+    assert G.sealed_refusal(str(p / "payload.bin")) is None
+    monkeypatch.setattr(G, "live_text", lambda *a, **kw: "rsync -aH a/ %s/\n" % p)
+    time.sleep(0.4)
+    assert G.sealed_refusal(str(p / "payload.bin"))
 
 
 def test_the_fresh_scan_is_made_once_per_partial_per_ttl_not_once_per_file(lane, monkeypatch):
