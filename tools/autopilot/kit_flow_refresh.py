@@ -778,7 +778,8 @@ def refresh(kit, stage, rt=RT, dry=False, index=None, src=None, sha=None, die_sr
 # a flow tool that imports another travels with it: the index pass only replaces files a kit already has, so a refreshed tool whose
 # new version imports a NEW file would die at its first stage (12-03: refreshed merged_gds_drc.py without view_sources.py -> every
 # kit with macro LEFs would sign merged_gds_drc NOT RUN)
-IMPORTED = {"merged_gds_drc.py": ("view_sources.py",), "merged_drc_record.py": ("view_sources.py",)}
+IMPORTED = {"merged_gds_drc.py": ("view_sources.py",), "merged_drc_record.py": ("view_sources.py",),
+            "kit_preflight.py": ("pin_track.py",)}       # PINTRACK-1219: kit_preflight's macro_pin_track check
 
 
 def imports_pass(kit, rtr, rec, dry=False, roots=None):
