@@ -82325,3 +82325,16 @@ Whether pvso_entry__t2's 21,618 is capped; the cause of the 26 exit-137 deaths o
   (1) route_bind check on the COUNTED base of sta_region_nb0_h17_n7_s8_bt3, 59466e53427f (epyc14 c1/sta_region_base_check, receipt written_by route_bind, obstructions 0, done 18:03Z): router check-only 26 markers. Compared with the repaired 1d8230501dac report by box + source nets: 26 of 26 identical, 0 only in the repaired database, 0 only in the base. The repair added none and removed none; the counted, signed record carries the same 26. Together with the exempt() replay (26 of 26 set aside, measured gaps 18 or 27 nm against spacing 18) the repaired database is not worse than the counted one on the router check and clean on drc_truth (real 1 -> 0).
   (2) Deaths on epyc8: COORD R86 correction taken: earlyoom kills at host 3 percent memory, not the 48 GB container limit. My plan to rerun with --mem 96 is withdrawn. The four epyc14 resumes: peak 22-31 GB, no kill event, no new 137 in epyc14 ot-deaths.log at 18:03Z; recorder stays.
   (3) The ceiling of about 106 in my first post assumed every clean database gets credited; it is withdrawn until item (f) is merged and ONE unit (sta_region first) has gone end to end through re-check, re-sign and a dry swap row.
+### 12-19 ~19:10Z R86 P9 answer + my predictions re-registered in router units
+- **P9: YES, pvso_entry__t2 21,618 is CAPPED.** The stop decision summed congestion-10.rpt: 12,071 markers, H exactly 10,000 (the per-direction cap) and V 2,071.
+  - True router lines (5_1_grt.log in the hold copy): GRT-9130 iteration 7 = 42,223, 8 = 40,347, 9 = 33,542. No iteration-10 GRT-9130 line exists.
+- **My open predictions, re-registered.** Every one is scored ONLY on GRT-9130 2D-overflow lines, or on the GRT-0096 final-table Total where GRT finishes. Never on report sums.
+  - lepwx_m11: GRT-0096 final <= 999 / falsifier > 999.
+  - t1x_m11 and iqx_m11: final <= 999 / > 999.
+  - t8x, t7x, t5x and c3xx_m11 baselines: GRT-9130 iteration-10 > 999. These are measurements; the falsifier is <= 999.
+  - kv512x, t10x and lepex: same as above.
+  - t8-north event arm: GRT-9130 iteration-10 bottom-two-row H falls >= 50% against t8x_m11, and final <= 6,000.
+  - t9 event arm: final <= 1,500, cluster A falls >= 50% against 2,236.
+  - t7 event arm: column H falls >= 50% against t7x_m11.
+  - pvso_t2 GRT-50 measurement (CLOSURE-SVC-HI prediction): GRT-9130 < 5,000 by iteration 30. Falsifier: >= 15,000 at iteration 20, or flat. Baseline: GRT-9130 iteration 9 = 33,542.
+- **Relayed** R86 W2/P41/P42 to S81-SVC-OWNER and CLOSURE-SVC-LO. kv512x and t10x on intel2 are my registered exact-view arms, not duplicates.

@@ -2613,3 +2613,17 @@ Prediction: M11 total <= 999 is NOT claimed. The claim is that the H overflow at
   - lepex_m11: oth-ubuntu-4062471-1797691944
   - All on intel2, exact views, gate PASS.
 - M9 one-build waiters for t1x and iqx: still waiting for each arm's own 4_cts.odb.
+
+### 12-19 ~19:10Z R86 P9 answer + my predictions re-registered in router units
+- **P9: YES, pvso_entry__t2 21,618 is CAPPED.** The stop decision summed congestion-10.rpt: 12,071 markers, H exactly 10,000 (the per-direction cap) and V 2,071.
+  - True router lines (5_1_grt.log in the hold copy): GRT-9130 iteration 7 = 42,223, 8 = 40,347, 9 = 33,542. No iteration-10 GRT-9130 line exists.
+- **My open predictions, re-registered.** Every one is scored ONLY on GRT-9130 2D-overflow lines, or on the GRT-0096 final-table Total where GRT finishes. Never on report sums.
+  - lepwx_m11: GRT-0096 final <= 999 / falsifier > 999.
+  - t1x_m11 and iqx_m11: final <= 999 / > 999.
+  - t8x, t7x, t5x and c3xx_m11 baselines: GRT-9130 iteration-10 > 999. These are measurements; the falsifier is <= 999.
+  - kv512x, t10x and lepex: same as above.
+  - t8-north event arm: GRT-9130 iteration-10 bottom-two-row H falls >= 50% against t8x_m11, and final <= 6,000.
+  - t9 event arm: final <= 1,500, cluster A falls >= 50% against 2,236.
+  - t7 event arm: column H falls >= 50% against t7x_m11.
+  - pvso_t2 GRT-50 measurement (CLOSURE-SVC-HI prediction): GRT-9130 < 5,000 by iteration 30. Falsifier: >= 15,000 at iteration 20, or flat. Baseline: GRT-9130 iteration 9 = 33,542.
+- **Relayed** R86 W2/P41/P42 to S81-SVC-OWNER and CLOSURE-SVC-LO. kv512x and t10x on intel2 are my registered exact-view arms, not duplicates.
