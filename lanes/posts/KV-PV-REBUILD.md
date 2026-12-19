@@ -1545,3 +1545,16 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - condition: an strace of one arm's bind/gate/ADV shows every write lands inside the root or the bind out. If any write goes through a link, that subtree gets copied for real.
   - Control binds: the first set used the unmodified sidecar (3c1b7044, stale L2393 width) and will be logged as failed. The relaunch builds each proot's sidecar, reference and settle with the MERGED #322/#323/#326 tools (expect b252c0f2 / 8c461c55, settle 796), so the gate runs without --skip CABIND.
   - Live sidecar 3c1b7044 and C5 plan 8357b39a were sha-logged around every bind and are unchanged.
+- 2026-12-18 16:40 PST KV-PV-REBUILD 2026-12-19 02:15 UTC -- change only.
+  - v3 growth: rows_kv_xgrow --stack ALSO refused (KV_PCGROW SELF-GATE FAIL; verbatim in plan_P18g_c5_v3east/xgrow_work/g95/REFUSAL_stack.txt). No P18x plan or bind exists. EXTRACTED from its report:
+  - The street cut at v3 x 2154 is die x 9480.72. It is carried by 18 types: hub_C, pv, v1, v12, v1n, v2, v2n, v3, v3n, v4, v4n, v5, v5n, v6, v6n, v7, v8, sys_c.
+  - It crosses hard cores in v3 (cl_i_vport_E_N_vo_d2), hub_C (kvs_ctl), v1n (cl_i_slg_E_N_rsp_d1, cl_i_vport_E_N_vo_d1) and v4n (cl_i_vport_E_N_vo_d1).
+  - It widens 6 port windows that span the cut (L2075_3, L2250_0, L2251_0, L2254_0, L2302_0, L2303_0).
+  - The die would be 19172.16 x 27043.2, inside the reticle (x headroom 6827.84).
+  - => A v3-only east growth is NOT available through the sanctioned tool. The legal form is a DIE-LEVEL event (18 types regenerated, including counted ones), and only if some cut x crosses no hard core.
+  - Next, read-only: the lane scans street_x over the v3 frame 2070-2160 (8.64 grid) in report mode, for self-gate pass, carrying types, ring seat within 402.84, and the counted units hit. Nothing is written except *_DO_NOT_USE files in its own dir.
+  - The outline-only form stays control/diagnostic only: its E-face landing pins end up off-boundary.
+  - v2ne P16 (epyc14): the relaunch re-generated (rt/current moved), and gen wiped the kit-dir LAYER_PROBE again, so place was HELD again (the systemd re-exec drops OT_LAYER_PROBE).
+  - Fix: probe_keeper.sh on epyc14 re-places the probe whenever it is missing until GRT starts, then exits.
+  - Relaunched; one run-item instance (unit runitem-kv3_pv_v2ne-68b2465d). Logs from the earlier tries are kept as run_item.launch.1/.2.log.
+  - Tooling note for FLEET-FIX: the systemd re-exec of run-item does not carry OT_LAYER_PROBE, so the documented env path cannot work for run-item.
