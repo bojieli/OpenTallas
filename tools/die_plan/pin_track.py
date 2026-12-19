@@ -14,9 +14,11 @@ Two users, one test:
   plan_findings(raw, ...)   plan_gate_pre class PINTRACK: every partition_types[*].hard_cores[] entry with a lef, placed at
                             origin_um + track_offset_um (gen_phys.type_macros).  FAIL PINTRACK per off-grid core, naming the
                             layer, the offset and the track_offset_um that puts the pins on track.  Grid: die.layers of the plan,
-                            else schema.ASAP7_LAYERS (M6 / M7 offset 0.032, pitch 0.064).  Fail closed (PR #345 review F2,
-                            option a): a hard-core LEF not found (also via cores.resolve, as the kit generator finds it) is
-                            FAIL PINTRACK-UNJUDGED per LEF / module with its core count; LIST PINTRACK judged= unjudged=.
+                            else schema.ASAP7_LAYERS (M6 / M7 offset 0.032, pitch 0.064).  The module is MACRO <module> of
+                            the LEF, else the LEF's only MACRO.  A LEF not found (also via cores.resolve, as the kit generator
+                            finds it) or without that MACRO is WARN PINTRACK-UNJUDGED per LEF / module with its core count
+                            (review round 2, option i: the kit preflight is the fail-closed gate); LIST PINTRACK judged=
+                            unjudged=, and LIST PINTRACK-LEF-SEARCH / -LEF-SOURCE record where the views were read from.
   kit_errors(kit, ...)      kit_preflight check macro_pin_track (blocking): every place_macro command of the kit's
                             MACRO_PLACEMENT_TCL (macro_place.tcl), options in any order, against the kit's own LEFs
                             (macros/*.lef + staged ADDITIONAL_LEFS) and the kit's make_tracks.tcl M6 / M7 tracks (else the
@@ -157,36 +159,54 @@ ORIENTS = ("R0", "MX", "MY", "R180", "R90", "R270", "MXR90", "MYR90")
 
 
 def _resolve(lef, bases, tree=None):
-    """the LEF file of a plan lef path: absolute, else under each base; else as the kit generator finds it (cores.resolve: the die
-    tree / $OT_REPO_ROOT, an absolute path re-rooted at its repository directory, the checkout's git object store); None if absent"""
+    """(LEF file, source) of a plan lef path: absolute, else under each named base ((label, dir) pairs); else as the kit generator
+    finds it (cores.resolve: the die tree / $OT_REPO_ROOT, an absolute path re-rooted at its repository directory, the checkout's
+    git object store).  (None, None) if absent.  source names where the view came from (recorded by the gate)."""
     p = Path(lef)
     if p.is_absolute() and p.is_file():
-        return p
+        return p, "absolute"
     if not p.is_absolute():
-        for b in bases:
+        for label, b in bases:
             if b and (Path(b) / lef).is_file():
-                return Path(b) / lef
+                return Path(b) / lef, f"{label} {b}"
     try:
         import cores
         c = cores.resolve(lef, tree)
     except Exception:  # noqa: BLE001 -- no resolver: the LEF is reported unjudged, never passed
-        return None
-    return Path(c) if c is not None and Path(c).is_file() else None
+        return None, None
+    if c is None or not Path(c).is_file():
+        return None, None
+    return Path(c), f"cores.resolve {os.environ.get('OT_REPO_ROOT') or tree or 'tool checkout'}"
+
+
+def master_of(masters, mod):
+    """(spec, how) of plan module mod in a LEF's {master: spec}: MACRO <mod>, else the LEF's only MACRO (a view whose MACRO is named
+    after its variant, e.g. ot_hdc_v41x_attn_tr_x -> MACRO ot_hdc_v41x_attn_tr_x_xoff8); (None, why) otherwise"""
+    if mod in masters:
+        return masters[mod], None
+    if len(masters) == 1:
+        return next(iter(masters.values())), None
+    return None, f"has no MACRO {mod} ({len(masters)} MACROs)"
 
 
 def plan_findings(raw, plan_path=None, tree=None, repo=None):
-    """plan_gate_pre class PINTRACK, all blocking:
-      FAIL PINTRACK <type>: ...             a hard core whose placed M6 / M7 signal pins are off track (names the fixing track_offset_um)
-      FAIL PINTRACK <type>: ... orientation an orientation that is not one of the eight DEF orientations (not judged)
-      FAIL PINTRACK-UNJUDGED <module>: ...  a hard-core LEF that is not found, or holds no MACRO <module>: its cores are NOT judged
-                                            (one line per LEF and module, with the core count and types)
+    """plan_gate_pre class PINTRACK:
+      FAIL PINTRACK <type>: ...             BLOCKING: a hard core whose placed M6 / M7 signal pins are off track (names the fixing
+                                            track_offset_um), or whose orientation is not one of the eight DEF orientations
+      WARN PINTRACK-UNJUDGED <module>: ...  a hard-core LEF that is not found, or holds neither MACRO <module> nor exactly one MACRO:
+                                            its cores are NOT judged (one line per LEF and module, with the core count and types).
+                                            A WARN (PR #345 review round 2, option i): a core the plan gate cannot read is not known to
+                                            carry M6 / M7 signal pins, and the kit preflight (macro_pin_track) judges every placed
+                                            macro against the kit's own LEFs, fail closed.
       LIST PINTRACK judged=<n> unjudged=<m> one summary line
-    The lef path is relative to the die tree root (the directory holding physical/die_plan): looked up under tree, repo ($OT_REPO),
-    the plan's directory and its parents, then the way the kit generator resolves it (cores.resolve)."""
+      LIST PINTRACK-LEF-SEARCH / PINTRACK-LEF-SOURCE   where the views were looked for, and where each one found came from
+    The lef path is relative to the die tree root (the directory holding physical/die_plan): looked up under tree (--tree), repo
+    ($OT_REPO), the plan's directory and its parents, then the way the kit generator resolves it (cores.resolve, $OT_REPO_ROOT)."""
     pp = Path(plan_path).resolve() if plan_path else None
-    bases = [tree, repo or os.environ.get("OT_REPO")] + ([pp.parent, *pp.parents] if pp else [])
+    repo = repo or os.environ.get("OT_REPO")
+    bases = [("--tree", tree), ("$OT_REPO", repo)] + ([("plan dir", d) for d in [pp.parent, *pp.parents]] if pp else [])
     grid, cache, found, out = plan_grid(raw), {}, {}, []
-    unjudged, judged = {}, 0
+    unjudged, judged, sources = {}, 0, {}
     for tn, t in sorted(((raw or {}).get("partition_types") or {}).items()):
         if not isinstance(t, dict):
             continue
@@ -197,12 +217,14 @@ def plan_findings(raw, plan_path=None, tree=None, repo=None):
             lef = str(h["lef"])
             if lef not in found:
                 found[lef] = _resolve(lef, bases, tree)
-            f = found[lef]
+                if found[lef][1]:
+                    sources.setdefault(found[lef][1], set()).add(lef)
+            f = found[lef][0]
             if f is not None and f not in cache:
                 cache[f] = lef_masters(f.read_text(errors="replace"))
-            spec = cache.get(f, {}).get(mod) if f is not None else None
+            spec, why = master_of(cache[f], mod) if f is not None else (None, "not found")
             if spec is None:
-                u = unjudged.setdefault((mod, lef, "not found" if f is None else f"has no MACRO {mod}"), [0, set()])
+                u = unjudged.setdefault((mod, lef, why), [0, set()])
                 u[0] += 1
                 u[1].add(tn)
                 continue
@@ -232,11 +254,15 @@ def plan_findings(raw, plan_path=None, tree=None, repo=None):
                        f"{describe(off, n, grid)}; detailed route dies DRT-0255 at those pins; fix: {'; '.join(fix)}")
     for (mod, lef, why), (n, types) in sorted(unjudged.items()):
         ts = sorted(types)
-        out.append(f"FAIL {CLASS}-UNJUDGED {mod}: hard-core LEF {lef} {why} ({n} core(s) in {', '.join(ts[:4])}"
-                   f"{' ...' if len(ts) > 4 else ''}): M6/M7 pin track grid NOT judged; put the view in the gate tree "
-                   f"(--tree / $OT_REPO / $OT_REPO_ROOT) or fix the plan lef path")
+        out.append(f"WARN {CLASS}-UNJUDGED {mod}: hard-core LEF {lef} {why} ({n} core(s) in {', '.join(ts[:4])}"
+                   f"{' ...' if len(ts) > 4 else ''}): M6/M7 pin track grid NOT judged here (kit preflight macro_pin_track judges "
+                   f"the placed macro); put the view in the gate tree (--tree / $OT_REPO / $OT_REPO_ROOT) or fix the plan lef path")
     n_un = sum(n for n, _t in unjudged.values())
-    out.append(f"LIST {CLASS} judged={judged} unjudged={n_un} ({len(unjudged)} LEF/module pair(s) not found)")
+    out.append(f"LIST {CLASS} judged={judged} unjudged={n_un} ({len(unjudged)} LEF/module pair(s) not read)")
+    out.append(f"LIST {CLASS}-LEF-SEARCH --tree={tree or '-'} $OT_REPO={repo or '-'} plan_dir={pp.parent if pp else '-'} "
+               f"(+ parents) cores.resolve $OT_REPO_ROOT={os.environ.get('OT_REPO_ROOT') or '-'}")
+    for src, lefs in sorted(sources.items()):
+        out.append(f"LIST {CLASS}-LEF-SOURCE {src}: {len(lefs)} LEF(s)")
     return out
 
 
@@ -293,6 +319,8 @@ def _tcl_command(text, i):
                 elif text[j] == "$":
                     lit = False
                 j += 1
+            if j == i:                      # no progress: a terminator this reader does not end on -- refuse, never loop
+                raise ValueError(f"unexpected {text[i]!r}")
             words.append((text[i:j], lit))
             i = j
     return words, i
@@ -431,9 +459,10 @@ def kit_errors(kit, plan_dir=None, plan=None, info=None):
     n_pins, how = 0, Counter()
     for inst, x, y, o in placed:
         master, why = by_plan.get(inst), None
-        if master:
+        if master and master in masters:
             how["plan"] += 1
-        else:
+        else:                               # no plan entry, or its module is no kit LEF MACRO: the netlist / RTL name the real master
+            plan_master = master
             by_net = netlist_masters(kit, masters) if by_net is None else by_net
             master = by_net.get(inst)
             if master:
@@ -442,6 +471,8 @@ def kit_errors(kit, plan_dir=None, plan=None, info=None):
                 by_rtl = by_rtl or KC._rtl_master_resolver(kit)
                 master, why = by_rtl(inst, sizes)
                 how["rtl" if master else "unresolved"] += 1
+            if not master and plan_master:          # keep the plan's name for the fail-closed message below
+                master = plan_master
         if not master:
             errors.append(f"{inst} at ({_fmt(x)}, {_fmt(y)}) {o}: master not found (no plan entry, no synthesized netlist cell, "
                           f"kit RTL: {why}): M6/M7 pin track grid NOT checked")

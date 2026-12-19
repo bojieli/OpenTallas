@@ -116,7 +116,8 @@ def fails(lines):
 
 def test_plan_on_grid_passes(tmp_path):
     out = PT.plan_findings(*_plan(tmp_path, [6.4, 6.4], [0.0, 0.0]))
-    assert fails(out) == [] and out[-1] == "LIST PINTRACK judged=1 unjudged=0 (0 LEF/module pair(s) not found)", out
+    assert fails(out) == [] and "LIST PINTRACK judged=1 unjudged=0 (0 LEF/module pair(s) not read)" in out, out
+    assert f"LIST PINTRACK-LEF-SOURCE plan dir {tmp_path}: 1 LEF(s)" in out, out      # where the view was read from is recorded
 
 
 def test_plan_off_grid_m6_is_refused_with_the_fixing_track_offset(tmp_path):
@@ -150,23 +151,64 @@ def test_plan_unknown_orientation_is_refused(tmp_path):
                    "grid NOT judged"], out
 
 
-def test_plan_missing_lef_fails_unjudged_with_its_count(tmp_path):
+def test_plan_missing_lef_warns_unjudged_with_its_count(tmp_path):
+    # review round 2, option i: the plan gate cannot read the view, so it WARNs with counts; the kit preflight is the hard gate
     raw, plan = _plan(tmp_path, [6.4, 6.4], [0.0, 0.0])
     raw["partition_types"]["t9"]["hard_cores"][0]["lef"] = "lef/gone.lef"
     raw["partition_types"]["t1"] = {"hard_cores": [dict(raw["partition_types"]["t9"]["hard_cores"][0], inst="u_b")]}
     out = PT.plan_findings(raw, plan)
-    assert fails(out) == ["FAIL PINTRACK-UNJUDGED ot_xr: hard-core LEF lef/gone.lef not found (2 core(s) in t1, t9): M6/M7 pin "
-                          "track grid NOT judged; put the view in the gate tree (--tree / $OT_REPO / $OT_REPO_ROOT) or fix the "
-                          "plan lef path"], out
-    assert out[-1] == "LIST PINTRACK judged=0 unjudged=2 (1 LEF/module pair(s) not found)"
-    assert GP.token_class("PINTRACK-UNJUDGED") is None
+    assert fails(out) == [], out
+    assert [x for x in out if x.startswith("WARN")] == [
+        "WARN PINTRACK-UNJUDGED ot_xr: hard-core LEF lef/gone.lef not found (2 core(s) in t1, t9): M6/M7 pin track grid NOT "
+        "judged here (kit preflight macro_pin_track judges the placed macro); put the view in the gate tree (--tree / $OT_REPO / "
+        "$OT_REPO_ROOT) or fix the plan lef path"], out
+    assert "LIST PINTRACK judged=0 unjudged=2 (1 LEF/module pair(s) not read)" in out
 
 
-def test_plan_lef_without_the_module_fails_unjudged(tmp_path):
-    raw, plan = _plan(tmp_path, [6.4, 6.4], [0.0, 0.0])
-    raw["partition_types"]["t9"]["hard_cores"][0]["module"] = "ot_other"
-    out = fails(PT.plan_findings(raw, plan))
-    assert len(out) == 1 and out[0].startswith("FAIL PINTRACK-UNJUDGED ot_other: hard-core LEF lef/ot_xr.lef has no MACRO ot_other")
+def _two_macro_lef():
+    return LEF.replace("END LIBRARY\n", LEF.split("VERSION 5.8 ;\n", 1)[1].replace("ot_xr", "ot_xr2"))
+
+
+def test_plan_module_resolves_to_the_lefs_only_macro(tmp_path):
+    # ot_hdc_v41x_attn_tr_x cores read a LEF whose one MACRO is named ..._xoffN: that MACRO is the view
+    raw, plan = _plan(tmp_path, [6.4, 6.4], [0.0, 0.032])
+    raw["partition_types"]["t9"]["hard_cores"][0]["module"] = "ot_xr_logical"
+    out = PT.plan_findings(raw, plan)
+    assert len(fails(out)) == 1 and fails(out)[0].startswith("FAIL PINTRACK t9: hard core u_c.u_xr (ot_xr_logical R0)"), out
+    # with two MACROs, neither named after the module, the view is ambiguous: not judged, WARN
+    (tmp_path / "lef" / "ot_xr.lef").write_text(_two_macro_lef())
+    out = PT.plan_findings(raw, plan)
+    assert fails(out) == [] and any(x.startswith("WARN PINTRACK-UNJUDGED ot_xr_logical: hard-core LEF lef/ot_xr.lef has no MACRO "
+                                                 "ot_xr_logical (2 MACROs)") for x in out), out
+    raw["partition_types"]["t9"]["hard_cores"][0]["module"] = "ot_xr2"         # named MACRO of a multi-MACRO LEF
+    assert len(fails(PT.plan_findings(raw, plan))) == 1
+
+
+def _plan_elsewhere(tmp_path):
+    """the plan in one directory, the LEF only under another tree (not a parent of the plan)"""
+    views = tmp_path / "views"
+    (views / "lef").mkdir(parents=True)
+    (views / "lef" / "ot_xr.lef").write_text(LEF)
+    pd = tmp_path / "plans"
+    pd.mkdir()
+    raw = {"die": {"name": "d"}, "partition_types": {"t9": {"hard_cores": [
+        {"inst": "u_c.u_xr", "module": "ot_xr", "lef": "lef/ot_xr.lef", "origin_um": [6.4, 6.4], "track_offset_um": [0.0, 0.032],
+         "orient": "R0"}]}}}
+    (pd / "plan.json").write_text(json.dumps(raw))
+    return raw, str(pd / "plan.json"), views
+
+
+def test_plan_gate_reads_views_from_tree_and_ot_repo(tmp_path, monkeypatch):
+    raw, plan, views = _plan_elsewhere(tmp_path)
+    monkeypatch.delenv("OT_REPO", raising=False)
+    monkeypatch.setenv("OT_REPO_ROOT", str(tmp_path / "nowhere"))
+    assert fails(PT.plan_findings(raw, plan)) == []                    # not found anywhere: WARN only
+    out = PT.plan_findings(raw, plan, tree=str(views))                 # --tree
+    assert len(fails(out)) == 1 and f"LIST PINTRACK-LEF-SOURCE --tree {views}: 1 LEF(s)" in out, out
+    monkeypatch.setenv("OT_REPO", str(views))                          # $OT_REPO
+    out = PT.plan_findings(raw, plan)
+    assert len(fails(out)) == 1 and f"LIST PINTRACK-LEF-SOURCE $OT_REPO {views}: 1 LEF(s)" in out, out
+    assert any(x.startswith(f"LIST PINTRACK-LEF-SEARCH --tree=- $OT_REPO={views} ") for x in out), out
 
 
 def test_plan_grid_comes_from_die_layers(tmp_path):
@@ -294,6 +336,50 @@ def test_place_macros_token_count_must_match():
     assert [p[0] for p in placed] == ["a", "b"] and errs == []
     placed, errs = PT.place_macros("puts place_macro\n")
     assert placed == [] and len(errs) == 1 and "not a command here" in errs[0]
+
+
+@pytest.mark.parametrize("text, want", [
+    # ';' and '{' start a command: both placements are read, the second one inside a block ends at its closing '}'
+    ("set a 1; place_macro -macro_name a -location {0 0}\n", [("a", 0.0, 0.0, "R0")]),
+    ("if {1} {place_macro -macro_name a -location {1 2} -orientation MX}\n", [("a", 1.0, 2.0, "MX")]),
+    ("foreach i {1} { place_macro -macro_name a -location {1 2} }\n", [("a", 1.0, 2.0, "R0")]),
+])
+def test_place_macros_command_positions_and_block_end(text, want):
+    placed, errs = PT.place_macros(text)
+    assert placed == want and errs == [], (placed, errs)
+
+
+@pytest.mark.parametrize("text, why", [
+    ('place_macro -macro_name "a -location {0 0}\n', 'unbalanced "'),
+    ("place_macro -macro_name a -location {0 0} -orientation\n", "unexpected word '-orientation'"),     # option without its value
+    ("place_macro -macro_name a -location\n", "unexpected word '-location'"),
+    ("place_macro -macro_name a {0 0}\n", "unexpected word '0 0'"),                                     # a value without its option
+    ("place_macro -macro_name a -location {0 0} -exact extra\n", "unexpected word 'extra'"),
+])
+def test_place_macros_refuses_bad_option_words(text, why):
+    placed, errs = PT.place_macros(text)
+    assert placed == [] and len(errs) == 1 and why in errs[0], (placed, errs)
+
+
+def test_kit_preflight_prints_the_placements_it_does_not_read(tmp_path, capsys):
+    place = ("place_macro -macro_name {u_c.u_xr} -location {6.4 6.4} -orientation R0 -exact\n"
+             "set i [odb::dbInst_find $b u_m]; $i setOrient R0; $i setLocation 100 200\n")
+    kit, plan = _kit(tmp_path, 6.4, 6.4, place=place)
+    assert KP.macro_pin_track(kit, None, plan) == []
+    assert ("KIT_PREFLIGHT ADVISORY macro_pin_track: macro_place.tcl also places macros by setLocation / foreach master lists: "
+            "those are not judged here") in capsys.readouterr().out
+
+
+def test_kit_plan_module_not_a_lef_macro_falls_back_to_the_netlist(tmp_path):
+    # the plan names the logical module, the kit LEF and netlist the variant master (MACRO ..._xoffN): judged via the netlist
+    kit, plan = _kit(tmp_path, 6.4, 6.432, master_by="netlist")
+    p = tmp_path / "plan.json"
+    (kit / "budget.json").write_text(json.dumps({"type": "t9"}))
+    p.write_text(json.dumps({"partition_types": {"t9": {"hard_cores": [
+        {"inst": "u_c.u_xr", "module": "ot_xr_logical", "lef": "x", "origin_um": [6.4, 6.432], "outline_um": [10, 6.432]}]}}}))
+    info = {}
+    errs = PT.kit_errors(kit, plan=str(p), info=info)
+    assert len(errs) == 1 and errs[0].startswith("u_c.u_xr (ot_xr R0)") and info["masters_from"] == {"netlist": 1}, errs
 
 
 def test_kit_missing_macro_place_named_by_config_is_refused(tmp_path):

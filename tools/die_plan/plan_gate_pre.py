@@ -267,8 +267,10 @@ PINTRACK-1219 (S81-OVFSTOP-10, COORD; S81 c1x_t9: ot_s81sl_xrt1 at R0 y 97.356 p
   route DRT-0255 on 20 nets): every hard core (partition_types.*.hard_cores with a lef) placed at origin_um + track_offset_um must have each
   M6 signal pin centre y and M7 signal pin centre x on the track grid (die.layers, else 0.032 + 0.064 k um), orientation-aware.  FAIL
   PINTRACK <type> per core: instance, layer, offset in um, and the track_offset_um that puts the pins on track (pin_track.py).  A LEF
-  not found (gate tree, $OT_REPO, plan parents, cores.resolve) is FAIL PINTRACK-UNJUDGED <module> with its core count: an unjudged
-  core never passes.  LIST PINTRACK judged= unjudged= sums it up.  Blocking.  Seconds.
+  not found (gate tree, $OT_REPO, plan parents, cores.resolve), or holding neither MACRO <module> nor exactly one MACRO, is WARN
+  PINTRACK-UNJUDGED <module> with its core count (the kit preflight macro_pin_track is the fail-closed gate on the placed macros);
+  LIST PINTRACK judged= unjudged= sums it up, LIST PINTRACK-LEF-SEARCH / -LEF-SOURCE record where the views came from.  FAIL PINTRACK
+  blocks.  Seconds.
 
 FENCEGEOM-1127 (C-FENCE-GEOM-ILLEGAL, FABLE-FLOW-0910 a8; QC TT compact GPL-0304 at iteration 0 on six singleton-FF fences, HEAD East
   nine-flop zero-area band, S81 shares the generators): every plan fence / region box (place_regions[].box_um, logic_cluster_rects_um,
