@@ -569,7 +569,7 @@ def grt_iterations(fs, log):
     return last_cmd if last_cmd is not None else last_n
 
 
-def check_m9_same_base(fs, kit, fs9, kit9, cite, log11=None):
+def check_m9_same_base(fs, kit, fs9, kit9, cite, log11):
     """-> a note for the row.  OWNER rule 'M9 cite from ONE build of the SAME placement' (KV-PVPC gap 12-19): the macro_place sha and the density do not make two builds
     the same: M9 and M11 change tracks/RC at the floorplan, so their 3_place / 4_cts databases differ (v4n o11c vs m9pair7: 3_place ecebd3ab vs 52f81b03).  The cited M9 run
     must have routed the M11 kit's OWN placed database: sha256(4_cts.odb) of the two kits is equal, and the M9 kit's 4_cts.odb is not newer than the cited log (a log
@@ -592,15 +592,16 @@ def check_m9_same_base(fs, kit, fs9, kit9, cite, log11=None):
         raise Refused("M9-PAIR", "the M9 kit's %s (mtime %s) is newer than the cited log %s (mtime %s): the log cannot have read it" % (PLACED_DB, d_t, fs9.where(cpath), c_t))
     # R86 P20 (the t7 case: M9 ran 10 congestion iterations, the M11 kit 15): the same placed database routed with another iteration count is not the same experiment.
     # The count is read from each run's own log (the global_route command line), not from a config that may have changed since.
-    if log11:
-        i9, i11 = grt_iterations(fs9, cpath), grt_iterations(fs, log11)
-        if i9 is None or i11 is None:
-            raise Refused("M9-PAIR", "the number of congestion iterations of %s is not shown by its log (no global_route command line, no `OT congestion iteration k/N` line): "
-                          "the pair cannot be shown to use the same GRT settings" % (fs9.where(cpath) if i9 is None else fs.where(log11)))
-        if i9 != i11:
-            raise Refused("M9-PAIR", "the M9 run used -congestion_iterations %d (%s) but the M11 kit's own GRT used %d (%s): not the same GRT settings, the M9 result is not "
-                          "comparable.  Re-run the M9 GRT with -congestion_iterations %d" % (i9, fs9.where(cpath), i11, fs.where(log11), i11))
-    return "same base %s sha256 %s" % (PLACED_DB, s11) + ("; same congestion iterations %d" % i11 if log11 else "")
+    if not log11:         # MANDATORY (review of #402): a caller that omits the M11 kit's GRT log must not skip the check silently, on any path (the owner-waiver path included)
+        raise Refused("M9-PAIR", "the M11 kit's own GRT log is not known: the number of congestion iterations of the pair cannot be compared")
+    i9, i11 = grt_iterations(fs9, cpath), grt_iterations(fs, log11)
+    if i9 is None or i11 is None:
+        raise Refused("M9-PAIR", "the number of congestion iterations of %s is not shown by its log (no global_route command line, no `OT congestion iteration k/N` line): "
+                      "the pair cannot be shown to use the same GRT settings" % (fs9.where(cpath) if i9 is None else fs.where(log11)))
+    if i9 != i11:
+        raise Refused("M9-PAIR", "the M9 run used -congestion_iterations %d (%s) but the M11 kit's own GRT used %d (%s): not the same GRT settings, the M9 result is not "
+                      "comparable.  Re-run the M9 GRT with -congestion_iterations %d" % (i9, fs9.where(cpath), i11, fs.where(log11), i11))
+    return "same base %s sha256 %s; same congestion iterations %d" % (PLACED_DB, s11, i11)
 
 
 def check_m9_macro_age(fs9, kit9, cfg9_t, cite, resume_ok=False):

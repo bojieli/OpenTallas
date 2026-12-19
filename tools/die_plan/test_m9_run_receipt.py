@@ -291,6 +291,44 @@ def test_the_iteration_line_is_read_when_there_is_no_command_line(tmp_path):
     assert T.X.grt_iterations(T.X.Fs(""), str(tmp_path / "absent.log")) is None
 
 
+def test_the_owner_waiver_path_refuses_differing_iteration_counts(stopped, capsys):
+    """review of #402 (blocker): the waiver path (an M9 run that STOPPED) is where the iteration check could be skipped silently.  10 (M9) vs 15 (M11) is refused there too"""
+    root, m11, m9, exc = stopped
+    set_iters(m9, lambda t: t.replace("-congestion_iterations 30", "-congestion_iterations 10"))
+    set_iters(m11, lambda t: t.replace("-congestion_iterations 30", "-congestion_iterations 15"))
+    T.auth_row(root, m9)                                                                         # the authorisation row binds the (edited) cited log's sha256
+    before = exc.read_bytes()
+    err = refused(capsys, "M9-PAIR", T.waive(m11, m9, exc))
+    assert "-congestion_iterations 10" in err and "used 15" in err and exc.read_bytes() == before
+    set_iters(m9, lambda t: t.replace("-congestion_iterations 10", "-congestion_iterations 15"))
+    T.auth_row(root, m9)
+    assert T.waive(m11, m9, exc) == 0, capsys.readouterr().err
+    assert "same congestion iterations 15" in exc.read_text().splitlines()[-1]
+
+
+def test_the_m11_log_is_mandatory_for_the_pair_check(prov):
+    """no log, no comparison: a caller that omits (or empties) the M11 kit's GRT log is refused, never passed"""
+    root, m11, m9, exc = prov
+    ran = T.make_kit(root, "c1x_t6.m11o", (T.FIX / "m11_config.mk").read_text())
+    cite = "%s/%s:358" % (m9, T.GRT9)
+    for missing in (None, ""):
+        with pytest.raises(T.X.Refused) as e:
+            T.X.check_m9_same_base(T.X.Fs(""), str(ran), T.X.Fs(""), str(m9), cite, missing)
+        assert "M11 kit's own GRT log is not known" in str(e.value)
+    with pytest.raises(TypeError):
+        T.X.check_m9_same_base(T.X.Fs(""), str(ran), T.X.Fs(""), str(m9), cite)                    # not even optional
+
+
+def test_only_a_real_global_route_command_line_counts(prov, capsys):
+    """a line that merely STARTS with the letters (global_route_extra, global_routex) after the real command line is not a global_route command line"""
+    root, m11, m9, exc = prov
+    ran = T.make_kit(root, "c1x_t6.m11o", (T.FIX / "m11_config.mk").read_text())
+    log = m9 / "run/logs/asap7/dp_x/base/5_1_grt.log"
+    assert T.X.grt_iterations(T.X.Fs(""), str(log)) == 30
+    log.write_text(log.read_text() + "global_route_extra -congestion_iterations 7\nglobal_routex -congestion_iterations 8\n")
+    assert T.X.grt_iterations(T.X.Fs(""), str(log)) == 30
+
+
 def test_status_applies_the_iteration_rule_to_existing_rows(prov, tmp_path):
     root, m11, m9, exc = prov
     ok = T.make_kit(root, "armok", (T.FIX / "m11_config.mk").read_text())
@@ -313,10 +351,10 @@ def test_a_cite_in_a_sibling_dir_sharing_the_kit_dir_prefix_is_not_a_log_of_the_
         log.write_text("x\n")
         os.utime(log, (2_000_000, 2_000_000))
         with pytest.raises(T.X.Refused) as e:
-            T.X.check_m9_same_base(T.X.Fs(""), str(ran), T.X.Fs(""), str(m9), "%s:5" % log)
+            T.X.check_m9_same_base(T.X.Fs(""), str(ran), T.X.Fs(""), str(m9), "%s:5" % log, str(m9 / "run/logs/asap7/dp_x/base/5_1_grt.log"))
         assert "is not a file of the M9 kit" in str(e.value)
     with_slash = str(m9) + "/" + T.GRT9
-    assert T.X.check_m9_same_base(T.X.Fs(""), str(ran), T.X.Fs(""), str(m9), "%s:5" % with_slash).startswith("same base")        # the kit's own log passes
+    assert T.X.check_m9_same_base(T.X.Fs(""), str(ran), T.X.Fs(""), str(m9), "%s:5" % with_slash, str(ran / "run/logs/asap7/dp_x/base/5_1_grt.log")).startswith("same base")        # the kit's own log passes
 
 
 def test_the_owner_waiver_path_needs_the_same_placed_database_too(stopped, capsys):
