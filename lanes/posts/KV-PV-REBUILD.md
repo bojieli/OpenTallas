@@ -1635,3 +1635,30 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Reported: both measures, the hot-box location, and the first NEXT_ITERATION line.
   - Controls: the three outline-only binds finish, then gate + ADV get posted. Their trees are then released after their small records go to the hub.
   - The die growth is dropped as agreed.
+- 2026-12-19 04:51 PST KV-PV-REBUILD 2026-12-19 13:00 UTC -- resumed after the rate-limit stop (nothing restarted). Change only.
+  - v2e: M9 same-placement comparison DONE (EXTRACTED). c5_v2e_m9pair7 has the same macro_place.tcl sha (7f38e3f6) as the M11 kit, MAX_ROUTING_LAYER M9.
+  - Signal-phase GRT FINAL_OVERFLOW 1894 (> 999), stopped OT_GRT_STOP grt_overflow. Cite: 5_1_grt.log:1408 (GRT-0096); class OVER-MACRO.
+  - => M9 fails on that placement. The exception row is WRITTEN through m11_exception.py add (dry-run first, then APPENDED): unit kv3_pv_v2e, M11, die KV.
+  - The M11 kit c5_v2e_o11c is routed, DRT 0.
+  - v4n: M11 kit c5_v4n_o11c route_done, DRT violations 7 (EXTRACTED).
+  - Its M9 same-placement comparison is LAUNCHED on epyc7: c5_v4n_m9pair7, spec qwen_kvsys_kv3_pv_v4n_1219044852 (same plan P9o11, bind t4c, gen pin 4c244daa7433). The row follows its GRT.
+  - v2ne P16 (epyc14, M11 + halo): ROUTED. EXTRACTED:
+  - GRT signal-phase final overflow 520 (< 999), layer M11;
+  - DRT violations 0;
+  - short_scan shorts 0;
+  - die_bays PASS;
+  - first stage-1 power check for this type: pg_connectivity VDD and VSS each 1 component, 0 bad, 0 untouched, 0 miswired.
+  - It does not count yet: its exception row needs an M9 pair on the SAME placement. The old cite c5_v2ne_p9m9 is gone (swept), and it was a different placement anyway; the tool refuses it.
+  - So the v2ne M9 pair is LAUNCHED on epyc14: c5_v2ne_p16m9, spec qwen_kvsys_kv3_pv_v2ne_1219045022 (same plan P16, bind, gen pin, halo overlay; M9). The row follows its GRT.
+  - v3 P17 arm: private-root bind #3 FAILED, again 25 errors: 24 CORE_CONST_MISMATCH (ECTL RESPONSE_LAT 80 vs 26, QK_ISSUE_AGE 91 vs 37) plus PARAM_REGEN kv_pv_col_regen_d24.py:63.
+  - The pair-image hook still finds a different file set in the root.
+  - Next, approved earlier: copy whole subtrees (physical/die_plan/qwen_kvsys and the touched physical/ and rtl/ dirs) as plain copies, re-prove nlink-1, bind #4. The lane first diffs the regen .py file against the shared view to separate "missing file" from "different version / import path".
+  - No kit has launched; the prediction and falsifier stay as posted.
+  - v3 growth controls (diagnostic only) DONE, EXTRACTED:
+  - g69c/g86c/g95c strict bind 0 errors; PLAN-GATE-PRE PASS with CABIND (no skip), findings 0; ADV 0 FLAG (same as P17).
+  - S-face pins unmoved; reset depth 15.
+  - The E-face landing pins end up 71.8 / 89.1 / 97.7 um off-boundary and the gate does not flag it. That is a gate gap worth a check (FLEET-FIX / tools).
+  - The 416 ring seats only at +95.04.
+  - Records: ~/coord/lanes/evidence/KVPVR-P18g-records-1219.tgz (sha 8e201d93cf880a8f).
+  - Release list sent to FLEET-FIX: bind_P18g_c5_v3east 22G, plan_P18g_c5_v3east 2.0G, plus the two failed P16 binds 1.6G (records KVPVR-P16-failed-binds-records-1219.tgz sha 34cca825).
+  - #342/#337: parked, unchanged.
