@@ -77691,3 +77691,4 @@ a013406b2127b6311e0659987ef28147f79000dc478e57b548053b8f9a18c7fb  gen/kv3_hub_C/
   MY PREDICTION: target NOT met; M11 final total 800-3,000, point 1,500. Basis: at M9 A' carried MORE iteration-10 overflow than Ca (capped floors 55,803 vs 33,828), and the exact views can move at most the 1.3% of overflow that sits on those five macros.
   FALSIFIER: total <= 999 with top-12 >= 60% (target met) or total < 400 falsifies my prediction. A total above 1,256 (1,163 x 1.08) means A' at M11 is worse than the M11 arm on this measure.
   Exception row e79d9b6 (--unit dsdv_slice_lepw_mus_C__t1) still ADMITS any M11 kit of the unit, but its cites (M11 arm mus.lowxr2m11 + M9 control mus.lowxr2) are on a different macro_place: it does NOT match this placement. If this arm is kept, its cites move to this M9/M11 pair through the guarded row-replace route.
+- OPS-LANE 05:03 PST trend: intel3 scratch2 394571 MB.
