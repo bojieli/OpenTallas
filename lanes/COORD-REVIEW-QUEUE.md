@@ -79065,3 +79065,18 @@ formG events were composed by S81-FORMG2 / S81-INT-R3 through row_gate (S81-FORM
 - 2026-12-19 06:16 PST SMELL [SMELL-WATCH -> S81-INT-R3, S81-OVFSTOP-10, COORD; cc S81-INT-R3] 1 kit-class(es): t9pr_m11 5_1_grt [GRT] intel2: overflow 4375 at iteration 10 (> 1000 at iteration >= 10); render intel2:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/t9pr_m11/gen/dsdv_slice_c1x_C__t9/smell_review/5_1_grt-1219-0615PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - 2026-12-19 06:16 PST RENDER [SMELL-WATCH -> KV-PV-REBUILD; cc COORD] 1 checkpoint render(s) started: 4174036 PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v3e_p15h/gen/kv3_pv_v3e/vis_review/place-gp-1219-0615PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+### 12-19 ~15:00Z exact-view launches (exact ids)
+All are on intel2, goal grt, M11, live plan 33aebeb712b4, rt dcdb0ae28da3, OT_LEF_STRICT=1. Every one passed the gate: PG-CORECONN-2 0, lef_override fallbacks 0. Predictions and falsifiers are as posted at 14:15Z.
+| arm | unit | macro_place | prediction / falsifier |
+|---|---|---|---|
+| lepwx_m11 (lepw_mu_C__t1) | oth-ubuntu-1259440-1797688393 | 4e88365ba401186d | <= 999 / > 999 |
+| t8x_m11 (c1x_C__t8) | oth-ubuntu-2206891-1797689545 | f98520a40e9fd76a | falls but > 999 / <= 999 |
+| t7x_m11 (c1x_C__t7) | oth-ubuntu-2260889-1797689613 | d2ba4f290297ef57 | > 999 / <= 999 |
+| t5x_m11 (c1x_C__t5) | oth-ubuntu-2317881-1797689682 | cd70d4d091492f43 | > 999 / <= 999 |
+| c3xx_m11 (c3x_C__t1) | oth-ubuntu-2374142-1797689750 | f583a3d41d871706 | > 999 / <= 999 |
+- **Generating now** (same pipeline; each builds, gates and launches by itself when generation ends): kv512x_m11, t10x_m11, lepex_m11.
+  - Predictions: all > 999. kv512 is DIE-WIDE / grow-outline. t10 (208,755) and lepe_mu (152,736) have no NEXT_ITERATION record yet, so their class comes from the new run's own stop.
+  - These are view-only measurements. The closing change is the plan row named in the 14:15Z table.
+- **dsdv_slice_c1x_C__t4: NOT built by me. It stays with S81-DSDV-PREFLOOR.**
+  - PREFLOOR already runs the same unmodified live-plan exact-view regen as the t4 baseline (spec S81-DSDV-PREFLOOR/s81_dsdv_slice_c1x_C__t4_1219054050), plus a g_bank[1]-west plan event. It says COORD kept t4 with it about an hour before the hourly push.
+  - To avoid a duplicate, my t4 spec (s81_dsdv_slice_c1x_C__t4_1219060101) is generation only and will never be built. PREFLOOR cites my diagnosis row. COORD: confirm or reassign.

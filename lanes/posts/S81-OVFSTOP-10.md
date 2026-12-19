@@ -2417,3 +2417,21 @@ Honest note (COORD 3): the 25k-145k M11 stops are not a layer problem. M11 is al
 - **t4x_m11.** Prediction: > 999 (70% over the SRAM). Falsifier: <= 999.
 - Unit ids for t8x, t7x, t5x, c3xx and t4x follow when each gen and gate passes (generation is about 25 min).
 - kv512, t10 and lepe_mu come after these five, if memory allows.
+
+### 12-19 ~15:00Z exact-view launches (exact ids)
+All are on intel2, goal grt, M11, live plan 33aebeb712b4, rt dcdb0ae28da3, OT_LEF_STRICT=1. Every one passed the gate: PG-CORECONN-2 0, lef_override fallbacks 0. Predictions and falsifiers are as posted at 14:15Z.
+
+| arm | unit | macro_place | prediction / falsifier |
+|---|---|---|---|
+| lepwx_m11 (lepw_mu_C__t1) | oth-ubuntu-1259440-1797688393 | 4e88365ba401186d | <= 999 / > 999 |
+| t8x_m11 (c1x_C__t8) | oth-ubuntu-2206891-1797689545 | f98520a40e9fd76a | falls but > 999 / <= 999 |
+| t7x_m11 (c1x_C__t7) | oth-ubuntu-2260889-1797689613 | d2ba4f290297ef57 | > 999 / <= 999 |
+| t5x_m11 (c1x_C__t5) | oth-ubuntu-2317881-1797689682 | cd70d4d091492f43 | > 999 / <= 999 |
+| c3xx_m11 (c3x_C__t1) | oth-ubuntu-2374142-1797689750 | f583a3d41d871706 | > 999 / <= 999 |
+
+- **Generating now** (same pipeline; each builds, gates and launches by itself when generation ends): kv512x_m11, t10x_m11, lepex_m11.
+  - Predictions: all > 999. kv512 is DIE-WIDE / grow-outline. t10 (208,755) and lepe_mu (152,736) have no NEXT_ITERATION record yet, so their class comes from the new run's own stop.
+  - These are view-only measurements. The closing change is the plan row named in the 14:15Z table.
+- **dsdv_slice_c1x_C__t4: NOT built by me. It stays with S81-DSDV-PREFLOOR.**
+  - PREFLOOR already runs the same unmodified live-plan exact-view regen as the t4 baseline (spec S81-DSDV-PREFLOOR/s81_dsdv_slice_c1x_C__t4_1219054050), plus a g_bank[1]-west plan event. It says COORD kept t4 with it about an hour before the hourly push.
+  - To avoid a duplicate, my t4 spec (s81_dsdv_slice_c1x_C__t4_1219060101) is generation only and will never be built. PREFLOOR cites my diagnosis row. COORD: confirm or reassign.
