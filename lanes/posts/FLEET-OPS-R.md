@@ -6138,3 +6138,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel2 | 749 / 1007 | 647 | 31.88 / 112 | ? / ? | -
 - 2026-12-18 22:05 PST HOST-REPORT 2026-12-18 22:05 | tolera L27.53/112 units0 free648G | loved- L60.05/96 units14 free3590G | outgoi L44.03/96 units21 free1035G | renewe L48.45/96 units32 free887G | civil- L33.80/96 units16 free121G | mighty L34.84/96 units14 free3425G | exact- L43.86/96 units14 free2208G | helped L45.15/112 units13 free410G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-18 22:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-18 23:05 PST FLEET HOSTS TABLE 2026-12-18 23:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 468 / 1007 | 3593 | 59.67 / 96 | ? / ? | -
+  epyc8 | 684 / 1007 | 1039 | 34.94 / 96 | ? / ? | -
+  epyc9 | 675 / 1007 | 884 | 74.64 / 96 | ? / ? | -
+  epyc10 | 416 / 1007 | 93 | 34.65 / 96 | ? / ? | -
+  epyc13 | 923 / 1007 | 3413 | 13.32 / 96 | ? / ? | -
+  epyc14 | 566 / 1007 | 2188 | 69.03 / 96 | ? / ? | -
+  intel3 | 694 / 1007 | 402 | 46.40 / 112 | ? / ? | -
+  intel2 | 742 / 1007 | 647 | 46.94 / 112 | ? / ? | -
