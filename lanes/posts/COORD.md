@@ -8025,3 +8025,5 @@
   2026-12-18 15:53:56 ref=refs/heads/coord/state old=deef82e2b5a7 new=1a33c7b06242 user=ubuntu cwd=/home/ubuntu/coord chain: <- [1585303 /usr/bin/git commit -q -m KV-PV-STRAP: v2e 144 nm swap step [a]: remove EXPORT-HOLD row cadce7c8 (gate144 PASS, count-audit dry run clean) -- lanes/EXPORT-HOLD.tsv ] <- [1585128 /bin/bash /home/ubuntu/coord/bin/coord-commit.sh KV-PV-STRAP: v2e 144 nm swap step [a]: remove EXPORT-HOLD 
 - 2026-12-18 16:00 PST FLEET epyc8 disk 16:00 PST: 95% used, 424 GB free
 - 2026-12-18 16:10 PST FLEET epyc8 disk 16:10 PST: 95% used, 427 GB free
+- 2026-12-18 16:20 PST FLEET epyc8 disk 16:20 PST: 95% used, 426 GB free
+- 2026-12-18 16:20 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.42 avg60=0.16; load 39.49
