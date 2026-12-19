@@ -84639,3 +84639,4 @@ Order note: swap_allowed.py needs the record in the INDEX: [b] then [c]; [d] las
 - t72: its M11 table with Total 0 is the CLOCK-ONLY phase (5_1_grt.log:315-330, demand 0.20%); the signal phase stopped at iteration 10 with 2D overflow 50,710 (OT_GRT_OVERFLOW_ABORT rule=ITER_OVERFLOW > 20000, cong_class OVER-MACRO: macro 69% / channel 16% / open 15%, hot box (1118,387)-(1161,430) um, 19% of it, fix widen-channel). No valid M11 total, not a waiver candidate. Next lever: a plan-regeneration arm that widens the channel at that box (growth through the plan, never a face patch), then a fresh M9 and M11 pair.
 - t7: M11 1081, hot box (559,559)-(602,602) um 25%, M6 546 (50%) / M8 215; M9 pair probe running (epyc10); per-bin table measurement next (bins rule picks RESID knobs vs density cap). t8: M9 probe running in place on intel2.
 - OPS-LANE 15:59 PST trend: intel3 scratch2 147956 MB.
+- 2026-12-18 16:00 PST FLEET epyc8 disk 16:00 PST: 95% used, 424 GB free
