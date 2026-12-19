@@ -848,6 +848,9 @@ def m10_m11_exceptions(lanes):
             continue
         die = f[5].strip().lower()
         out.append((f[0].strip(), "" if die in ("", "-") else die, int(lay), "" if sha12 in ("", "-") else sha12))
+    blank11 = [u for u, _d, lay, sh in out if lay == 11 and not sh]
+    if blank11:
+        print("tally_marks: M10-M11-EXCEPTIONS.tsv: %d counted M11 row(s) name no db_sha12 and grant nothing at M11 (first 3: %s)" % (len(blank11), ", ".join(blank11[:3])), file=sys.stderr)
     if bad:
         print("tally_marks: M10-M11-EXCEPTIONS.tsv: %d refused row(s) (first 3: %s)" % (len(bad), "; ".join(bad[:3])), file=sys.stderr)
     return out
@@ -856,7 +859,9 @@ def m10_m11_exceptions(lanes):
 def granted(exc, unit, die, sha, lay):
     """True when a COUNTED M10-M11 exception row (m10_m11_exceptions tuples: unit, die ('' = any), layer, sha12 ('' = any)) grants this unit / die / database at layer `lay`
     (an exception at M11 covers M10 too; M12 and above are never granted)"""
-    return any(u == unit and lay <= elay and (not d or d == (die or "").lower()) and (not sh or (sha or "").startswith(sh)) for u, d, elay, sh in exc)
+    # a row naming no database (blank sha) is the old M10 wildcard; it never grants an M11 record: M11 wire needs a row bound to its database (review of #375: a hand-written
+    # counted row with a blank sha at M11 cleared any record of the unit)
+    return any(u == unit and lay <= elay and (not d or d == (die or "").lower()) and ((sh and (sha or "").startswith(sh)) or (not sh and lay <= 10)) for u, d, elay, sh in exc)
 
 
 def old_stack(lanes):

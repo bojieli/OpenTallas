@@ -204,6 +204,22 @@ def old_stack_line(rows, lanes):
         len(hit), sum(r["signed"] == "yes" for r in hit), ", ".join("%s %d" % kv for kv in sorted(Counter(r["die"] for r in hit).items())) or "none")
 
 
+def wire_census_line(rows):
+    """COORD 12-19 (review of #375): a counted record with no wire census in its own record (no route_layer / short_scan wire_layers, body not cached, no record id) is never
+    derived as old stack: it reads as 'not old stack' when the truth is 'not measured'.  One line says how many, by die; the listed OLD-STACK.tsv still marks what it lists."""
+    four = [r for r in rows if r["die"] != "HBM" and r["stage1"] == "yes"]
+    none = [r for r in four if not _wire_top(r)]
+    return "WIRE CENSUS: %d of %d counted records carry no wire census (old-stack not derivable from the record; only OLD-STACK.tsv can mark them) (%s)\n" % (
+        len(none), len(four), ", ".join("%s %d" % kv for kv in sorted(Counter(r["die"] for r in none).items())) or "none")
+
+
+def _wire_top(r):
+    try:
+        return int(r.get("wire_top") or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
 def net_line(rows, lanes):
     """REVIEW-R23: stage 1 that stands = stage 1 minus old-stack records (re-route pending) and units counted on the signed flag alone"""
     old = tally_marks.old_stack(lanes)
@@ -1130,7 +1146,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
         ["\t".join(COLS)] + ["\t".join(str(r.get(k, "")).replace("\t", " ") for k in COLS) for r in rows]) + "\n")
     note = held_note(lanes)
     _put(lanes / ".tally.last", (lanes / "STAGE1-TALLY.tsv").read_text())
-    _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + per_day_lines(lanes) + pin_scan_line(rows, lanes) + cell_pins_line(rows, lanes) + explorer_numbers(rows, lanes) + alias_line(lanes) + old_stack_line(rows, lanes)
+    _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + per_day_lines(lanes) + pin_scan_line(rows, lanes) + cell_pins_line(rows, lanes) + explorer_numbers(rows, lanes) + alias_line(lanes) + old_stack_line(rows, lanes) + wire_census_line(rows)
          + tally_marks.provisional_waiver_line(lanes) + tally_marks.summary_lines(rows) + tally_marks.unknown_after_drop_line([r for r in rows if r["die"] != "HBM"]) + tally_marks.three_number_table(rows) + summary_text(rows, stamp) + note)
     _put(lanes / "CANDIDATES-WAITING.tsv", "# %s die\tunit\tcounted record\tcandidate record\tcandidate database\ttier of the candidate\tgenerated (swap_allowed.py list-waiting)\n" % stamp
          + "".join("\t".join(w[:2] + (w[2], w[3], w[4], w[5], w[6])) + "\n" for w in waiting))
