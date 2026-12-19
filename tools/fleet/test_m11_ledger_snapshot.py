@@ -547,3 +547,27 @@ def test_the_offhub_override_accepts_only_the_string_1(tmp_path):
     env["OT_M11_ALLOW_OFFHUB"] = "1"
     p = subprocess.run(["bash", str(FLEET / "install_m11_ledger_push.sh"), str(FLEET)], capture_output=True, text=True, env=env)
     assert p.returncode == 0, p.stderr                                                                    # exactly 1 passes (dry rehearsal)
+
+
+def test_the_checks_run_in_order_sha_then_source_then_age(hostv):
+    """pins the order (COORD 12-19): a snapshot that is tampered AND from the wrong source AND stale reads as the tamper first; fix the bytes and it reads as the source;
+    fix the source and it reads as the age.  Swapping the checks would hide a tamper behind a source / age message."""
+    root, m11, m9, exc, h, snap, run = hostv
+    do_push(exc, run)
+    meta = Path(str(snap) + ".meta.json")
+    good = json.loads(meta.read_text())
+    bad = dict(good, sha256="0" * 64, source="epyc13",
+               written_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 3 * 3600)))
+    meta.write_text(json.dumps(bad))
+    ok, why = H.snapshot_ok(str(snap), str(meta))
+    assert not ok and "do not match the sha256" in why, why                                      # sha first
+    bad["sha256"] = good["sha256"]
+    meta.write_text(json.dumps(bad))
+    ok, why = H.snapshot_ok(str(snap), str(meta))
+    assert not ok and "is not the hub" in why, why                                               # then the source
+    bad["source"] = good["source"]
+    meta.write_text(json.dumps(bad))
+    ok, why = H.snapshot_ok(str(snap), str(meta))
+    assert not ok and "snapshot is" in why and "limit 7200" in why, why                          # then the age
+    meta.write_text(json.dumps(good))
+    assert H.snapshot_ok(str(snap), str(meta))[0]
