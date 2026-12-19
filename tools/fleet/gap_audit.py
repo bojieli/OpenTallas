@@ -135,6 +135,18 @@ def nit_text(nit):
     return nit.strip()
 
 
+STALE_EVIDENCE_H = 24
+
+
+def stale_evidence_age_h(containers, newest_dir_stage, newest_log_t, now):
+    """COORD 12-18 (S81-SVC-OWNER): age in hours of the newest log when a DEAD unit has no container, the kit dir of that log holds no stage odb
+    (stage 'none') and the log is older than STALE_EVIDENCE_H; else None.  The row stays listed (BLOCKERS counts it) under its own class."""
+    if containers or newest_dir_stage != "none" or not newest_log_t:
+        return None
+    age = int((now - newest_log_t) // 3600)
+    return age if age >= STALE_EVIDENCE_H else None
+
+
 def grt_stop_blocker(lastraw, lastnit, lastlog):
     """the first_blocker text of a unit whose GRT was stopped by the overflow watchdog (the quote of NEXT_ITERATION goes through nit_text)"""
     return "GRT overflow watchdog stop (%s); NEXT_ITERATION: %s; fix class = floorplan/placement change, NOT resume || %s" % (
@@ -331,7 +343,7 @@ def main():
         wfail = [r for r in ws if r.get("status") in ("FAIL", "RETRY-INFRA")]
         attempts = max([int(m) for r in ws for m in re.findall(r"attempt_(\d+)", r.get("kit", "") + r.get("evidence", ""))] +
                        [int(m) for c in p["conts"] for m in re.findall(r"attempt_(\d+)", c["mounts"])] + [0])
-        done = "none"; newest_log_t = 0; err = ""; lastlog = ""; lastnit = ""; lastraw = ""; bestgst = ""; bestnit = ""; gone = 0; exist = 0; lanes = Counter(); route_dirs = []; fails = []
+        done = "none"; newest_dir_stage = "none"; newest_log_t = 0; err = ""; lastlog = ""; lastnit = ""; lastraw = ""; bestgst = ""; bestnit = ""; gone = 0; exist = 0; lanes = Counter(); route_dirs = []; fails = []
         for host, d, k in p["dirs"]:
             if k["state"] == "GONE":
                 gone += 1; continue
@@ -341,7 +353,7 @@ def main():
             elif RANK[st] == RANK[done] and k.get("gst") and not bestgst: bestgst = k["gst"]
             if RANK[st] >= RANK["route"]: route_dirs.append("%s:%s" % (host, d))
             if k["log_t"] > newest_log_t:
-                newest_log_t = k["log_t"]; err = k["err"] or ""; lastlog = "%s:%s | %s" % (host, k["log"], k["last"]); lastnit = k.get("nit", ""); lastraw = (k.get("gst") or k["last"] or "")
+                newest_dir_stage = st; newest_log_t = k["log_t"]; err = k["err"] or ""; lastlog = "%s:%s | %s" % (host, k["log"], k["last"]); lastnit = k.get("nit", ""); lastraw = (k.get("gst") or k["last"] or "")
             lanes[lane_of(d)] += 1
             if k.get("fail"): fails.append("%s:%s | %s" % (host, d, k["fail"]))
         act = []
@@ -406,7 +418,12 @@ def main():
             elif exist and wlast.get("status") == "RUNNING":
                 cls = "SCHEDULER-SAYS-RUNNING-NO-PROCESS"; first = "scheduler %s (updated %s) but no container and no hub client; last file: %s" % (wstat, wlast.get("updated", ""), lastlog[:220])
             elif exist:
-                cls = "DEAD-AFTER-%s-NO-ERROR-LINE" % done.upper(); first = lastlog[:300]
+                age = stale_evidence_age_h(len(act), newest_dir_stage, newest_log_t, NOW)
+                if age is not None:   # COORD 12-18: a DEAD row whose only evidence is an old log is a rebuild from the plan, not a resume
+                    cls = "STALE-EVIDENCE-%s" % ((t.get("blocker") or "unknown")[:60])
+                    first = "newest log %d h old, no container, no stage odb || %s" % (age, lastlog[:240])
+                else:
+                    cls = "DEAD-AFTER-%s-NO-ERROR-LINE" % done.upper(); first = lastlog[:300]
             else:
                 wc = err_class(wreason)
                 if wlast.get("status") == "RUNNING":
