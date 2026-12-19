@@ -170,3 +170,37 @@ def test_moved_window_never_shares_a_track_and_stays_on_grid():
     v1 = CSR.place(0.5, [(0.0, 1.0)], 0.0, 100.0, [(1.0, 2.0)])                  # old rule: touching ends were accepted
     v2 = CSR.place(0.5, [(0.0, 1.0)], 0.0, 100.0, [(1.0, 2.0)], 0.064, 0.192)
     assert v1 == 0.0 and v2 is not None and (v2 >= 1.064 - 1e-6 or v2 <= -0.064 + 1e-6)
+
+
+def svc_plan():
+    """SVC-SEAM 12-19: the same seam with pieces named as the S81 svc J8 private pieces (no S | S+'e' relation)"""
+    raw = plan()
+    raw["partition_types"] = {"rs__t4": raw["partition_types"]["T"], "rs__t4_att": raw["partition_types"]["Te"]}
+    raw["partitions"][0]["type"], raw["partitions"][1]["type"] = "rs__t4", "rs__t4_att"
+    return raw
+
+
+def test_named_pair_moves_like_the_suffix_form():
+    new, rep = CSR.reorder(svc_plan(), {"cut_window_pref": {"t4": [["0>1:s", 150.0]]}, "pairs": {"t4": ["rs__t4", "rs__t4_att"]}})
+    assert new["ports"][0]["window_um"] == [144.976, 154.976] and rep["moved"] == 1
+    assert rep["moves"][0]["ta"] == "rs__t4" and rep["moves"][0]["tb"] == "rs__t4_att"
+
+
+def test_named_pair_is_needed_and_order_matters():
+    with pytest.raises(CSR.Refuse, match="not in the plan"):
+        CSR.reorder(svc_plan(), {"cut_window_pref": {"rs__t4": [["0>1:s", 150.0]]}})          # rs__t4e does not exist
+    with pytest.raises(CSR.Refuse, match="no cut-route port"):
+        CSR.reorder(svc_plan(), {"cut_window_pref": {"t4": [["0>1:s", 150.0]]}, "pairs": {"t4": ["rs__t4_att", "rs__t4"]}})   # pieces swapped
+    with pytest.raises(CSR.Refuse, match="pairs entry"):
+        CSR.reorder(svc_plan(), {"cut_window_pref": {"t4": [["0>1:s", 150.0]]}, "pairs": {"t4": ["rs__t4", "rs__t4"]}})
+
+
+def test_second_cut_route_stem_p_n():
+    """o_s_p_2 / i_s_p_2 (S81 svc: o_u_rsv_13_Q_p_2): the stem carries its own _p_<n>; the plain stem must not match it"""
+    raw = svc_plan()
+    raw["ports"][0]["src"]["bus"], raw["ports"][0]["dst"]["bus"] = "o_s_p_2", "i_s_p_2"
+    pref = {"pairs": {"t4": ["rs__t4", "rs__t4_att"]}}
+    new, rep = CSR.reorder(raw, dict(pref, cut_window_pref={"t4": [["0>1:s_p_2", 150.0]]}))
+    assert new["ports"][0]["window_um"] == [144.976, 154.976] and rep["moved"] == 1
+    with pytest.raises(CSR.Refuse, match="no cut-route port"):
+        CSR.reorder(raw, dict(pref, cut_window_pref={"t4": [["0>1:s", 150.0]]}))
