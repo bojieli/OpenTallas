@@ -81612,3 +81612,24 @@ With this, every mutant I listed across #387 and #391 for these two tools is red
 - OPS-LANE 09:20 PST trend: intel3 scratch2 263524 MB.
 - 2026-12-19 17:19 UTC (COORD relay, CLOSURE-LEAF-COL M11-arm recipe): checked every live-plan arm/baseline of this lane (/tmp/s81preflo/arm_gatecheck.sh): t6_live_e8/m11 (epyc8) and lepe_nh_mus_t1_live/m11 (epyc9): LAYER_PROBE yes, DO_NOT_COUNT yes, pdn.tcl PG-CORECONN-2 0, lef_override.json fallback 0, MAX_ROUTING_LAYER M11 -- launched by ot-run --priority die (the M10+ hold exempts die-priority jobs) after dsdv_rebuild_kit, not by a kit_wave place unit, so the clean-env place-hold issue does not apply to them.  live_t3_base (epyc7) and live_t4_base8 (epyc8): PG-CORECONN-2 0, lef_override fallback 0, MAX_ROUTING_LAYER M9 (generated kits, kit_wave place at M9: the M11 place hold does not apply); they had NO DO_NOT_COUNT -> written now (measurement baselines).  Their M11 rebuild arms will be separate dirs with LAYER_PROBE + DO_NOT_COUNT written before launch, launched as ot-run --priority die on rt a8a46c3531e0 (current); any future kit_wave place at M11 by this lane will use rt >= 74e29a410890 plus the marker keeper.
 - 2026-12-19 09:20 PST FLEET epyc8 disk 09:20 PST: 95% used, 417 GB free
+- 2026-12-19 09:20 PST KV-PV-REBUILD 2026-12-19 17:25 UTC -- change only.
+  - v4n exception row: HELD, not written. Dry diff prepared (m11_exception.py add --dry-run, PASS).
+  - Row: kv3_pv_v4n M11.
+  - M11 kit c5_v4n_o11c: GRT-0096 5_1_grt.log:1436, total 91.
+  - M9 kit c5_v4n_m9pair7: the log is now closed, FAIL_route OT_GRT_STOP, cite 5_1_grt.log:1390 "Final congestion report", Total overflow 1386 at :1403.
+  - macro_place sha 3a07763de6de... equal; coord-ref "HOLD until c5_v4n_i15m9".
+  - Written only on your 'write now' if the iteration-15 M9 arm ends > 999. If it ends <= 999, no row.
+  - The M11 sibling c5_v4n_i15m11 keeps running.
+  - Same-placement question, answered with shas (EXTRACTED). The pair is the SAME MACRO placement but NOT the same std-cell placement:
+  - macro_place.tcl: 3a07763de6de in both.
+  - 2_floorplan.odb: 477877b0 (o11c) vs 14375be5 (m9pair7).
+  - 3_3_place_gp.odb: a6324b29 vs dde68735.
+  - 3_place.odb: ecebd3ab vs 52f81b03.
+  - 4_cts.odb: 52ba74b1 vs 531309ce.
+  - The floorplan / place databases differ in size too (621.9 vs 601.6 MB; 724.7 vs 706.4 MB). The stack13 MAX_ROUTING_LAYER enters floorplan / placement (layer tracks and RC), so the M9 and M11 builds from one macro placement are two different placements.
+  - m11_exception's M9-PAIR rule checks only the macro_place sha + PLACE_DENSITY, so it accepts this pair. The same holds for the v2e row already written (c5_v2e_m9pair7 vs c5_v2e_o11c: same macro_place 7f38e3f6; odbs not compared).
+  - So "one build of the same placement" in the strict 3_place-sha sense is NOT met by either pair. Your ruling is needed on whether the macro_place rule suffices or the rule must compare 3_place.
+  - P18b' (epyc8): strict bind exit 0, 0 errors (175 partitions, 93 types).
+  - Keep check: all 8 v1n link pipes u_pc_lp_pvg{0..3}_p{1,3}_s0_pv2_0 carry ot_dp_dly_keep in the bound kv3_pv_v1n.sv.
+  - The gate WITH CABIND and ADV are running.
+  - The 28 porous_views_data cache blobs could not be copied ("Permission denied" on the live files for our user); the bind did not need them.

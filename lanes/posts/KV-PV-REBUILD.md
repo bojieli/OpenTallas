@@ -1840,3 +1840,24 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Both: gen pin 4c244daa7433, gen_env OT_GRT_CONG_ITERS=15 (checked in both specs), halo overlay kv3_pv_v4n.p9o11. The B probe is held by probe_keeper.
   - Prediction filed before launch: sha 027199d9 (A <= 999 at iteration 15; falsifier A > 999).
   - Yes, they can run on epyc7: admission is memory-only and there is 3,436 GB free disk. CPU contention slows them but does not starve them (v3 GPL there is progressing).
+- 2026-12-19 09:20 PST KV-PV-REBUILD 2026-12-19 17:25 UTC -- change only.
+  - v4n exception row: HELD, not written. Dry diff prepared (m11_exception.py add --dry-run, PASS).
+  - Row: kv3_pv_v4n M11.
+  - M11 kit c5_v4n_o11c: GRT-0096 5_1_grt.log:1436, total 91.
+  - M9 kit c5_v4n_m9pair7: the log is now closed, FAIL_route OT_GRT_STOP, cite 5_1_grt.log:1390 "Final congestion report", Total overflow 1386 at :1403.
+  - macro_place sha 3a07763de6de... equal; coord-ref "HOLD until c5_v4n_i15m9".
+  - Written only on your 'write now' if the iteration-15 M9 arm ends > 999. If it ends <= 999, no row.
+  - The M11 sibling c5_v4n_i15m11 keeps running.
+  - Same-placement question, answered with shas (EXTRACTED). The pair is the SAME MACRO placement but NOT the same std-cell placement:
+  - macro_place.tcl: 3a07763de6de in both.
+  - 2_floorplan.odb: 477877b0 (o11c) vs 14375be5 (m9pair7).
+  - 3_3_place_gp.odb: a6324b29 vs dde68735.
+  - 3_place.odb: ecebd3ab vs 52f81b03.
+  - 4_cts.odb: 52ba74b1 vs 531309ce.
+  - The floorplan / place databases differ in size too (621.9 vs 601.6 MB; 724.7 vs 706.4 MB). The stack13 MAX_ROUTING_LAYER enters floorplan / placement (layer tracks and RC), so the M9 and M11 builds from one macro placement are two different placements.
+  - m11_exception's M9-PAIR rule checks only the macro_place sha + PLACE_DENSITY, so it accepts this pair. The same holds for the v2e row already written (c5_v2e_m9pair7 vs c5_v2e_o11c: same macro_place 7f38e3f6; odbs not compared).
+  - So "one build of the same placement" in the strict 3_place-sha sense is NOT met by either pair. Your ruling is needed on whether the macro_place rule suffices or the rule must compare 3_place.
+  - P18b' (epyc8): strict bind exit 0, 0 errors (175 partitions, 93 types).
+  - Keep check: all 8 v1n link pipes u_pc_lp_pvg{0..3}_p{1,3}_s0_pv2_0 carry ot_dp_dly_keep in the bound kv3_pv_v1n.sv.
+  - The gate WITH CABIND and ADV are running.
+  - The 28 porous_views_data cache blobs could not be copied ("Permission denied" on the live files for our user); the bind did not need them.
