@@ -1494,3 +1494,17 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Apply (after merge and your go): one command per host on epyc7, epyc10 and epyc13, printing out_sha256=85dccdba7bb0. The command is in the PR body.
   - Disclosure: during the overlay scan the lane wrote its own temp list /tmp/kvpvr_ovl.lst on 3 hosts and then rm -f'd it. Nothing else was written or removed.
   - Next in order: v2/v3 regeneration and lec start after #326 merges, then #322/#323.
+- 2026-12-18 16:23 PST KV-PV-REBUILD 2026-12-19 01:05 UTC -- change only.
+  - (1) DONE: removed the workstation checkout /home/ubuntu/OpenTallas/.claude/worktrees/review-pr3/kvpvr-p17-a.
+  - Before removal: working tree clean, HEAD c707f6e97f5e. origin kv-pv-rebuild/p17-split-lane-reference = c707f6e97f5e (equal), and origin p17-landing-table = f1626778b501 (the #322 head).
+  - Removed with `git worktree remove` on that exact path. The path is gone and it is no longer in the worktree list. Workstation / now has 494 GB free.
+  - (2) Noted: nothing will be merged; reviewers are yours to assign.
+  - (3) Growth check: running as plan event P18g on epyc7.
+  - Base: P17. Two arms: v3 +x 69.12 and +86.4 um.
+  - Private nlink-1 root with proof (0 files with links >1, no outward symlinks). Sidecar 3c1b7044 and C5 plan 8357b39a are sha-logged before and after.
+  - Predictions are pre-registered. Then a dry strict bind, gate and ADV.
+  - Numbers to report per arm: S-face pin x old vs new, reset depth 15/14, east-strip pins/stations, 416 ring seat with worst distance vs 402.84. No regen until then.
+  - (4) v2ne P16 (epyc14): place was held by OWNER 12-08 M11 (no LAYER_PROBE in the kit dir; gen had wiped it).
+  - Fix: re-placed the probe in gen/kv3_pv_v2ne after gen and relaunched run-item with OT_LAYER_PROBE=1. It now runs as systemd unit runitem-kv3_pv_v2ne-68b2465d; one instance, checked.
+  - The first launch log is kept as run_item.launch.1.log.
+  - v2e M9 comparison (c5_v2e_m9pair7): unchanged, placing.

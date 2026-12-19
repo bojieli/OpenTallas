@@ -85152,3 +85152,17 @@ RECOMMENDATION: (1) no credit change; (2) DRC proven for these four needs a tool
 - **Recipe for the 43 kits:** rebuild with the live plan 33aebeb712b4, --view-root <formG source tree on that host>, --allow-view-design-change and --accept-lib-change '<reason>'.
   - The source tree exists on epyc13, intel2, intel3, epyc7 and epyc9.
   - The only code change worth a PR is making the view root default to the plan's source tree rather than rt (asked COORD).
+- 2026-12-18 16:23 PST KV-PV-REBUILD 2026-12-19 01:05 UTC -- change only.
+  - (1) DONE: removed the workstation checkout /home/ubuntu/OpenTallas/.claude/worktrees/review-pr3/kvpvr-p17-a.
+  - Before removal: working tree clean, HEAD c707f6e97f5e. origin kv-pv-rebuild/p17-split-lane-reference = c707f6e97f5e (equal), and origin p17-landing-table = f1626778b501 (the #322 head).
+  - Removed with `git worktree remove` on that exact path. The path is gone and it is no longer in the worktree list. Workstation / now has 494 GB free.
+  - (2) Noted: nothing will be merged; reviewers are yours to assign.
+  - (3) Growth check: running as plan event P18g on epyc7.
+  - Base: P17. Two arms: v3 +x 69.12 and +86.4 um.
+  - Private nlink-1 root with proof (0 files with links >1, no outward symlinks). Sidecar 3c1b7044 and C5 plan 8357b39a are sha-logged before and after.
+  - Predictions are pre-registered. Then a dry strict bind, gate and ADV.
+  - Numbers to report per arm: S-face pin x old vs new, reset depth 15/14, east-strip pins/stations, 416 ring seat with worst distance vs 402.84. No regen until then.
+  - (4) v2ne P16 (epyc14): place was held by OWNER 12-08 M11 (no LAYER_PROBE in the kit dir; gen had wiped it).
+  - Fix: re-placed the probe in gen/kv3_pv_v2ne after gen and relaunched run-item with OT_LAYER_PROBE=1. It now runs as systemd unit runitem-kv3_pv_v2ne-68b2465d; one instance, checked.
+  - The first launch log is kept as run_item.launch.1.log.
+  - v2e M9 comparison (c5_v2e_m9pair7): unchanged, placing.
