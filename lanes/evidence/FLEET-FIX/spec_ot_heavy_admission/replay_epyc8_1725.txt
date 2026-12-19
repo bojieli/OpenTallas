@@ -1,0 +1,36 @@
+REPLAY epyc8 (outgoing-giraffe) ot-heavy admission 2026-12-19 17:25-17:38Z  (FLEET-FIX, read-only, COORD R86 P32)
+Sources: epyc8 /var/tmp/ot-heavy/{admit.log,ledger.tsv,peaks.tsv,completions/}, /etc/ot-heavy.conf, ot-heavy-reconcile gate_locked()/charge_gb()/expected_peak()/ledger_charge(), sar sa19 (10-min), journalctl -u earlyoom.
+
+1. THE RULE AS WRITTEN (live conf: SIMPLE_ADMIT=1 SIMPLE_PEAK=1 STAGE_PEAK=1 STAGE_PEAK_FRAC=0.5 INV_HEADROOM_GB=48 PEAK_GROWTH_FRAC=0 CHARGE_STATED=1 LEDGER=1 LEDGER_RAMP_S=600 LEDGER_ORDINARY_MIN_GB=32 GROWTH_CAP_FRAC=0.35(default) SIMPLE_FRESH_S=60; die class (OT_HEAVY_PRIO die) never passes the gate, owner rule 11-24)
+   ordinary job: need = max(expected_peak(class) capped at --mem, --mem) = --mem  (charge_gb)
+   free = MemAvailable - ledger(unramped part of die/plan/ordinary>=32GB admitted in the last 600 s) - 48 headroom - grow - young(res files <60 s not yet live) ; admit iff free >= need
+   grow = 0.5 x sum over running build procs of max(0, stage p90 peak - RSS now), capped at 0.35 x MemAvailable (+ PEAK_GROWTH_FRAC x class gap = 0)
+   admit.log prints avail = raw MemAvailable, grow = grow+young, and a separate LEDGER line.
+
+2. PER-JOB REPLAY (numbers from admit.log; free = avail - ledger - 48 - grow)
+   17:25:19 J1 gbind_armL      mem  96  avail 419 ledger  83 grow 71 -> free 217 >= 96  ADMIT (margin 121)
+   17:25:20 J2 stage2_close    mem  62  avail 432 ledger 154 grow 71 -> free 159 >= 62  ADMIT (margin  97)
+   17:25:21 J3 stage2_close    mem  51  avail 431 ledger 215 grow 71 -> free  97 >= 51  ADMIT (margin  46)
+   17:25:25 J4 stage2_close    mem  94  avail 439 ledger 218 grow 71 -> free 102 >= 94  ADMIT (margin   8)
+   17:26:22 J5 bind.py:elab    mem 320  avail 406 ledger 291 grow  0 -> die class: gate skipped. Had it been gated: 406-291-48 = 67 < 320 = NO.
+   17:36:29 J6 stage2_close    mem  53  avail 212 ledger   0 grow 74 -> free  90 >= 53  ADMIT (ledger 0: the J5 entry (17:26:22 + 600 s) expired 17:36:22)
+   Each admission DID charge the earlier ones: the ledger rose 83 -> 154 -> 215 -> 218 -> 291 while avail stayed 406-439. The "four jobs each see ~430 and the same grow" reading is true only of avail/grow; the ledger term differs per job. So the serial-admission premise (every candidate reads free memory alone) is NOT what happened: admissions were serialized under admit.lock and later ones were charged for earlier ones.
+   Rule-as-written verdict: all five admissions were consistent with the rule. Declared 96+62+51+94+320 = 623 vs avail 406 is not what the rule tests (it charges real MemAvailable, not declared sums).
+
+3. WHAT THE HOST DID (sar sa19, 10-min samples; kbavail / anon = used - cached - buffers)
+   17:10  avail 421 GB
+   17:20  avail 444 GB
+   17:30  avail 447 GB  anon ~319 GB  cached 249 GB  commit 710 GB   (J1-J5 admitted 17:25-17:26: avail did NOT drop; they had barely ramped)
+   17:36:29 avail 212 GB (admit.log); 17:36:50 177 GB (earlyoom)
+   17:38:42 avail 29.9 GB = 2.98 %  (earlyoom SIGTERM)
+   17:40  avail 27 GB  anon ~1008 GB  cached 5.8 GB  commit 4,725 GB (443 %)
+   anon grew ~689 GB between 17:30 and 17:40; page cache fell 249 -> 6 GB.
+   Running units (admit.log + completions/): 36 units / 2,227 GB declared at 17:25:19; 41 units / 2,807 GB declared at 17:38:42 on a 1,001 GB host (33 of them stage2_close, 2,007 GB declared). Measured average actual ~ 1008/41 = 25 GB per unit vs 68 GB declared.
+   Of the 41 running at 17:38:42, 5 have finished since and show final peaks: declared 640 GB, peak sum 201 GB (31 %).
+   J1 final peak 88.1 GB (declared 96, ran 1919 s, ended 18:00); J5 final peak 32.8 GB (declared 320, ran 2399 s, ended 18:10). J2-J4, J6: no completion row yet, actual size UNMEASURED.
+   earlyoom 17:38:42-17:41:06: 49 kills, 449 GiB VmRSS: /out/drv.tcl 16 (189 GiB), /out/session.tcl 8 (121), /w/c.tcl 2 (54), /out/odb_short_scan.py 7 (47), clk_rebal_dump.tcl 14 (9), other 2 (30). All openroad/python children inside admitted units; no kernel OOM.
+
+4. CONCLUSION
+   (a) NOT an over-admission by the rule as written, and not a lock/race defect: the five admissions passed with margins 121/97/46/8 and each charged its predecessors. The new admissions explain at most J1 88 + J5 33 = 121 GB of the ~689 GB anon growth in 17:30-17:40 (~18 %); J2-J4 (207 GB declared) unmeasured, so >= 70 % of the ramp came from jobs admitted earlier or from jobs that outgrew their charge. The defect is the growth reserve: grow was 71-74 GB (stage table x 0.5) while the host then ramped ~689 GB in 10 min; PEAK_GROWTH_FRAC=0 (owner 11-14 "expected-growth reserve deleted") means running jobs are not charged their expected class peak (stage2_close class completed-peak history: n=8 p50 91 / p90 111 / max 127 GB vs ~51-94 declared). Simultaneous ramp of 33 stage2 jobs (2,007 GB declared) is not covered by any term.
+   (b) Smallest single change that would have refused enough: charge every running unit max(0, max(declared, class p90 peak) - RSS now) as growth (a peak-based commitment sum; PEAK_GROWTH_FRAC=1) and refuse when MemAvailable - that sum - headroom < need. Rough sizing from this window: 953 GB usable (1001 - 48) / 111 GB (stage2 p90) = 8 stage2 jobs at once, versus 33 running. With declared-only charging (51-94): ~14 jobs. The ledger change COORD suggested (charge ordinary >= 32 GB) is already live (LEDGER_ORDINARY_MIN_GB=32; J1-J4 were charged) and expired by time (600 s), not by ramp, at 17:36:22.
+   Unmeasured: per-process RSS between 17:25 and 17:38 (sar is 10-min; no per-job sampler), actual size of J2-J4/J6, which stage each build was in; so "jobs outgrew their charge" is the supported cause, "which job" is not.
