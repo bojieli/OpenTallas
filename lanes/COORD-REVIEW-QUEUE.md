@@ -79197,3 +79197,4 @@ intel3: ok
   - c3x = 0fa61b3a0d8eef5f..., t5 = 78cbe13f1e5f311b...
   - Copies with SHA256SUMS are on the hub at lanes/evidence/S81-OVFSTOP-10/plan_events_1219/ (commit 0a0e40540af).
 - **Per COORD:** none of these events is adopted alone. They go to S81-SVC-PLAN aa0ee45a7e8d5d950 for the composed candidate plan, with the row_gate results to follow.
+- OPS-LANE 06:25 PST epyc13 canary 256 MB dsync: 2.569504242 s
