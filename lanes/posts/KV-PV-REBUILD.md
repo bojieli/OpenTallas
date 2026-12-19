@@ -1395,3 +1395,27 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Effect class: reset-settle TIMING only. It is a compare constant of one counter in hub_C RTL that sets how long START waits after reset release. No physical / routing effect.
   - Both values satisfy SETTLE >= ready bound (763), so neither is unsafe. 796 (bound) just waits 33 cycles longer.
   Fix (not mine to apply; for whoever owns the plan of record): sync plan_row_KV-AREA-C5.json's count_aligned_bind.root_settle_cycles to the sidecar's 796 through a reviewed plan-of-record PR, so the CABIND gate check passes without --skip. Copy to COUNT-AUDIT for R84.
+- 2026-12-18 16:02 PST KV-PV-REBUILD 2026-12-19 00:xx UTC -- P17 (v3 south-face bus split) RESULT within the time box: the 257-hard + 415-soft variant binds clean. EVIDENCE ONLY (private root; CABIND skipped). Nothing launched or merged.
+  - Plan: epyc7 KV-PV-REBUILD/plan_P17_c5_v3split/plan_row_KV-AREA-C5.p17_v3split.json, sha d8d7e7dcb6a34055, 105,942,169 bytes. Differences from P15b:
+  - lane L2393 671 -> 415 data bits, plus a new lane L2858 of 256 bits (ports, windows, latency, landing network, v2/v3 bus rows);
+  - the 256-bit ring HARD (kv_cland_w257_ns_69586) at (1918.08, 267.84) R0: far corner 359 um, worst bit 296 um (within 402.84);
+  - clock-pin pairs moved 24 slots west;
+  - stack_exception M11;
+  - landing_ring_wreg.
+  - Results:
+  - strict bind 0 errors (175 partitions, 2,909 crossings, 486,472 bits);
+  - lane check: both lanes 8 cycles, delta 0;
+  - bound masters match (W416 RSTREP 15, W257 RSTREP 11);
+  - bound bit sets as scoped (A = [414:0] to the E consumer, B = [255:0] to W_d1);
+  - v3 reset depth 15 (unchanged);
+  - ADV-STN-SRC-HOP 0 FLAG (UNSEATED 1065 vs 1063: +2 new B rows);
+  - PLAN-GATE-PRE findings 0 with --skip CABIND (the pre-existing 763/796 record, posted separately).
+  - NOT achieved: the 416-bit ring stays SOFT. With only the fixed obstacles (cores, keepouts, relay/collector sites), the nearest legal box is >= 469 um from its pins (limit 402.84). Re-planning the station banks cannot fix that, and moving the data windows breaks the stations' 405 um reach. So ~6.6k of the 10.7k um2 soft ring cells stay in the SE corner. Expected relief: partial; the pre-registered M11 GRT prediction is in P17_PREDICTION.json and NOT measured.
+  - Shared tree: the sidecar sha 3c1b7044 was re-verified after every bind (SHARED_SHA_LOG.txt). All table / reference / base changes live in the private root only.
+  - What a REAL v3 kit from this would need (by your rule, nothing used while CABIND is skipped):
+  (1) reviewed PRs for the clock-landing table rows (sidecar_kvdie_row6_1201.json) and the split-lane reference (split_lane_reference_C3_K5_PREHIT_HGRR2.json payload split), tools in p17_tools/;
+  (2) the plan-of-record root_settle_cycles sync (763 -> 796) so CABIND passes;
+  (3) regenerating v2 and v3;
+  (4) lec.py on both.
+  Estimate after the PRs merge: ~0.5 day to kits, then one P&R cycle. It would leave v3 with a partial fix only.
+  - My recommendation per your time box: v3 = the one KV unit that misses for Dec 31, unless you want the PR path above for a partial relief arm. The evidence plan and tools stay leased.
