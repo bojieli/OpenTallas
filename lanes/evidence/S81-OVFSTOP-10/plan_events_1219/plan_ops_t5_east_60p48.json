@@ -1,0 +1,18 @@
+{
+ "schema": "plan_ops.v1",
+ "note": "PLAN EVENT (S81-OVFSTOP-10, COORD 12-19): dsdv_slice_c1x_C__t5 outline +60.48 um east (1442.88 -> 1503.36; the measured free gap to the east neighbour in the live plan is 60.48 um, so no neighbour moves and the die size is unchanged); first growth step for an OPEN-dominated M11 stop",
+ "ops": [
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c1x_C__t5/outline_um",
+   "old": [
+    1442.88,
+    1226.88
+   ],
+   "value": [
+    1503.36,
+    1226.88
+   ]
+  }
+ ]
+}

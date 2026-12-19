@@ -1,0 +1,45 @@
+{
+ "schema": "plan_ops.v1",
+ "note": "PLAN EVENT (S81-OVFSTOP-10, COORD 12-19): t8 u_xr +34.56 um east (R0; 34.56 = 540 x 0.064, track residue kept) to widen the capc5r|u_xr west channel 69.12 -> 103.68 um under the hot box [430,43,473,86] (OVER-MACRO 43 / channel 56); u_c.u_xr.clk core tap and clk_t38 (east face) +34.56 in x",
+ "ops": [
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c1x_C__t8/hard_cores/1/origin_um",
+   "old": [
+    440.64,
+    69.12
+   ],
+   "value": [
+    475.2,
+    69.12
+   ],
+   "note": "u_c.u_xr"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c1x_C__t8/clock/taps/50/xy",
+   "old": [
+    527.112,
+    224.556
+   ],
+   "value": [
+    561.672,
+    224.556
+   ],
+   "note": "u_c.u_xr.clk"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c1x_C__t8/clock/taps/38/xy",
+   "old": [
+    657.12,
+    205.728
+   ],
+   "value": [
+    691.68,
+    205.728
+   ],
+   "note": "clk_t38"
+  }
+ ]
+}

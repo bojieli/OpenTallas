@@ -1,0 +1,58 @@
+{
+ "schema": "plan_ops.v1",
+ "note": "PLAN EVENT (S81-OVFSTOP-10, COORD 12-19): t7 g_bank[2] u_mem column (x 406.08) y pitch 43.2 -> 51.84 um (gaps 2.14 -> 10.78 um: H channels through the H-starved SRAM column, hot box [430,473,473,516] H 24,198 / V 1,627, OVER-MACRO 77%); g_mac[3] fixed, top 628.596 -> 663.156",
+ "ops": [
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c1x_C__t7/contents/21/origin_um",
+   "old": [
+    406.08,
+    457.932
+   ],
+   "value": [
+    406.08,
+    466.572
+   ],
+   "note": "u_bound.u_u_s_5N_u_lp_u_xg.u_s.g_bank[2].g_mac[4].u_mem"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c1x_C__t7/contents/22/origin_um",
+   "old": [
+    406.08,
+    501.132
+   ],
+   "value": [
+    406.08,
+    518.412
+   ],
+   "note": "u_bound.u_u_s_5N_u_lp_u_xg.u_s.g_bank[2].g_mac[5].u_mem"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c1x_C__t7/contents/23/origin_um",
+   "old": [
+    406.08,
+    544.332
+   ],
+   "value": [
+    406.08,
+    570.252
+   ],
+   "note": "u_bound.u_u_s_5N_u_lp_u_xg.u_s.g_bank[2].g_mac[6].u_mem"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c1x_C__t7/contents/24/origin_um",
+   "old": [
+    406.08,
+    587.532
+   ],
+   "value": [
+    406.08,
+    622.092
+   ],
+   "note": "u_bound.u_u_s_5N_u_lp_u_xg.u_s.g_bank[2].g_mac[7].u_mem"
+  }
+ ]
+}
