@@ -86047,3 +86047,6 @@ Survived: M13 the per-file content-count check in sweep_clear (59 pass): equival
 The earlier equivalent survivors (trap 'exit 143', row() return value) were not re-run; unchanged code.
 - The author's "S2 applied by hand" is now confirmed red as mutants M1-M4 in my run (four S2 mutants all fail the suite).
 - sweep_clear stops at the first file whose content check fails and keeps the backups (documented); not a data-loss path.
+- OPS-LANE 17:04 PST epyc13 canary 256 MB dsync: 6.589351428 s
+- OPS-LANE 17:05 PST trend: intel3 scratch2 424796 MB.
+- 2026-12-18 17:05 PST HOST-REPORT 2026-12-18 17:05 | tolera L24.01/112 units0 free684G | loved- L46.02/96 units19 free2481G | outgoi L25.88/96 units21 free417G | renewe L99.88/96 units39 free962G | civil- L60.30/96 units17 free169G | mighty L30.07/96 units15 free3228G | exact- L98.01/96 units27 free2311G | helped L62.58/112 units15 free415G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
