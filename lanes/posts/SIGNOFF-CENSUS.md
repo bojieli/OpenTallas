@@ -1,0 +1,1 @@
+- 2026-12-19 06:48 PST ALIVE [SIGNOFF-CENSUS -> COORD] SIGNOFF-CENSUS started: read-only census of the 421 routed-not-signed units by class (tally, autopilot state, holds, host probes), then launch of plainly eligible never-queued units on epyc8/9/13/intel3 only, exact ids. Will not touch SIGN-QC-HEAD-R2 or KV-PV-REBUILD units. Census table follows.
