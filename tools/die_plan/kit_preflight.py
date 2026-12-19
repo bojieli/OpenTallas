@@ -704,6 +704,23 @@ def pwr_precheck(kit, plan_dir=None, plan=None, record=None):
     return pg_precheck.block_lines(rec), []
 
 
+# PINTRACK-1219 (S81-OVFSTOP-10, COORD): S81 kit c1x_t9 placed ot_s81sl_xrt1 at R0 y 97.356; all 2114 M6 edge pins sat 0.048 um off the
+# M6 tracks (0.032 + 0.064 k um) and detailed route died DRT-0255 'Maze Route cannot find path' on 20 nets, after place + CTS + GRT.
+# kit_contract.macro_pin_grid is advisory and SKIPs without a plan; this check BLOCKS and resolves masters without one (plan entry,
+# else synthesized netlist, else kit RTL).  Fail closed: a placed macro with no master or no kit LEF is an error (pin_track.kit_errors).
+def macro_pin_track(kit, plan_dir=None, plan=None):
+    try:
+        import pin_track
+    except ImportError:          # a kit whose kit_preflight.py was refreshed without its new sibling: refuse, never a silent pass
+        return ['pin_track.py is not staged beside kit_preflight.py: placed macro M6/M7 pin track grid NOT checked '
+                '(re-stage the kit tools)']
+    info = {}
+    errors = pin_track.kit_errors(kit, plan_dir=plan_dir, plan=plan, info=info)
+    if info.get('not_read'):
+        print('KIT_PREFLIGHT ADVISORY macro_pin_track: ' + info['not_read'], flush=True)
+    return errors
+
+
 def check(kit, plan_dir=None, contract=False, *, plan=None):
     kit = Path(kit).resolve()
     issues, checks = [], {}
@@ -798,6 +815,7 @@ def check(kit, plan_dir=None, contract=False, *, plan=None):
     if cap_record:
         checks['cell_budget']['estimate'] = cap_record
     run('ring_ff', lambda: ring_ff(kit))
+    run('macro_pin_track', lambda: macro_pin_track(kit, plan_dir, plan))
     # WF-1 11-14 (OWNER: delete the conservative limits; S81 leaf t17 clk_c4 at 382 um was stopped): the core tap reach is ADVISORY.  The
     # rows are reported in checks['core_tap_reach']['advisory'] (and logged); CTS and STA judge the real effect.  Never an issue.
     def core_tap_advisory():
