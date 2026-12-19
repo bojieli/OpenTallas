@@ -82702,3 +82702,4 @@ Red: 11 of 12 `exempt()` conditions; pre-filter used as the answer, failed diges
   ARM M (same placement, M11, intel3 e7487c53afea, unit oth-ubuntu-2709712-1797700975, admitted after 245 s): it.0 3,864,232; it.1 2,334,701 (H 170,167 V 2,164,534). Ratio C/M at it.1 = 1.85.
   ARM G (grown rs__t4 2116.8 x 3637.44, M9, epyc9 2926c79b6b20, unit oth-ubuntu-2749754-1797699592, admitted after 521 s): it.0 1,206,992; it.1 385,077; it.2 215,278; it.3 159,236 (H 134,473 V 24,763), falling 56,042 in the last step.
   Waiter re-armed for the three ends.
+- 2026-12-19 10:42 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 42 GB of 1007, scratch2 free 935 GB, load 327.67 (hw threads 96), job threads ?/?. Redirect the next launches.
