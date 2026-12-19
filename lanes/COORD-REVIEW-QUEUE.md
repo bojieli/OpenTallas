@@ -81689,3 +81689,4 @@ epyc14: ok
 intel3: ok
 - 2026-12-19 09:25 PST DIED [CLOSURE-KV] ot-run oth-ubuntu-1029405-1797700593 on outgoing-giraffe: rc=2 after 524 s, ended 17:25:13, log /srv/opentallas-scratch2/claude/CLOSURE-KV/v3band/bind/ot-run.log, cmd: --mem 320 --threads 32 --disk 20 --dir /srv/opentallas-scratch2/claude/CLOSURE-KV/v3band/bind --hosts epyc8 -- bash -c export OT_PLAN_REMAP_ | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./elab.log: bind: plan_gate_pre (beside the bind) refused rc 2; the outputs in /srv/opentallas; job log tail: ./elab.log: bind: plan_gate_pre LIST PRE-MODE plan-only: 3 bound checks downgraded (MACROGHOST, SEATMATCH, GENDRY-KITRTL) ./elab.log: bind: plan_gate_pre LIST PRE-TIME 338 s: DERIVED_DROP 143s, TOOLS 37s, CORETAPMEAN 36s, RESETWARM 29s, TAP
 - 2026-12-19 09:25 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=1.92 avg60=1.18; load 25.98
+- OPS-LANE 09:26 PST epyc13 canary 256 MB dsync: 3.412537656 s
