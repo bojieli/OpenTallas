@@ -1018,3 +1018,117 @@ a013406b2127b6311e0659987ef28147f79000dc478e57b548053b8f9a18c7fb  gen/kv3_hub_C/
   - io.tcl overlap scan (same-layer pin rectangles): **hub_Wi 16 pairs** (= its 16 short_scan pairs), **hub_C M9 retry 16 pairs** (9 spine tap vs spine tap, 7 landing scalar vs spine tap; e.g. cland_fstart_out_ft11_o (2.144, 1527.648) vs fclk_in_ft19_i (2.144, 1528.224)). DRT does not flag BTerm-vs-BTerm overlaps (hub_C DRT ended at **0**), but the stage-1 short scan does. **Expect the hub_C M9 retry's stage-1 record to come out `short_scan: FAIL shorts 16` -> NOT-ROUTED**, like hub_Wi. It will be confirmed when its record is written; the run is in fill now.
   - Fix for both: private plan copies with `partition_types.<type>.pin_tall_rule = true` (hub_Wi also gets the io_pad_die_id pads sites). That re-sites the landing scalars around the 0.768-um taps. It **moves pins, so it is a rebuild** (io placement is in floorplan/place, 3_2_place_iop), not an audit/export rerun. Outline/macro_place stay identical; I will post the plan diff + the post-regen io.tcl overlap scan = 0 before any launch.
   - **Decision for COORD:** (a) GO on both plan copies (pin_tall_rule per type; hub_Wi plus the pads row) + gen-only regen + overlap scan, then rebuild each as one chained job (M9, 15 GRT iterations) on a host with space; or (b) wait for the hub_C retry's stage-1 record first (hours) to confirm 16. I recommend (a) for hub_Wi now (already confirmed), and preparing hub_C's copy in parallel.
+- 12-19 KV-HUBC, **(a) generate-only results for both types (rebinds now running; no build launched yet).** Method: the generator's own `io_tcl(P, tn, type_pins(P, tn))` on rt afb6d3d86365. Validated first: for 73c3286d it is **byte-identical to the routed hub_Wi kit io.tcl** (16,170 lines, 0 diff; bump lines are appended later by gen and do not change). Private trees: epyc7 KV-HUBC/hubWi_pt/tree, hubC_pt/tree (cp -al; only the new plan files added in plan_of_record).
+  - **Plan copies:**
+    - hub_Wi: 73c3286d -> **4a7bc2f1abf4038f** (`plan_hubWi_wq4_pintall.json` + receipt). Diff: `ADDED partition_types.kv3_hub_Wi.pin_tall_rule true`, `ADDED ...pads[0].layer "M4"`, `ADDED ...pads[0].sites_um [[0.042, 726.168], [0.042, 725.496], [0.042, 724.824]]`.
+    - hub_C: d933236c -> **3d29035f8b90c89f** (`plan_hubC_seatprune_pintall.json` + receipt). Diff: `ADDED partition_types.kv3_hub_C.pin_tall_rule true` only.
+  - **Pad sites changed from my earlier proposal.** The routed-DEF sites (764.280/.184/.088) produce **9 new M4 overlaps** at gen's pad size of 0.048x0.48 (ORFS drew them 0.084x0.024): they hit ft6_o[464/466/468] and each other. Since this is a rebuild anyway, I moved them to the nearest W-face M4 window with >= 0.1 um clearance to every other M4 pin: 726.168 / 725.496 / 724.824, on the 0.096 track, 0.672 apart. New-pin overlaps: 0.
+  - **Hash table (type sections, old = new):**
+
+| section | kv3_hub_Wi | kv3_hub_C |
+|---|---|---|
+| outline_um | 1ac23d361a84635f same | 61ff94847406cdbc same |
+| contents | ea64a977207454ab same | d8441fd75cfafa35 same |
+| hard_cores | fd9191dbb2c85107 same | b0170909d49abb3b same |
+| hard | fcbcf165908dd18a same | fcbcf165908dd18a same |
+| internal_stations | 8a76d9707542182d same | 3184b819a0f940bb same |
+| buses | 553ffd30d914e475 same | fd01388a29d7f905 same |
+| ft_slots | abc13a3ff07cdc6c same | 951dac0e3e1a8023 same |
+| reset_spine_pins | 296cc6bc4c29ab50 same | 861909455096b118 same |
+| count_straps | f4ecb72fb4043da0 same | 24f3f6346ecc5f98 same |
+| clock (incl. landing_contract) | f7701f67b0e20c1e same | 243f999b797dafcb same |
+| relay_sites / place_regions | n/a | 6959de4714c8d999 / c90f96fdd9ca82bf same |
+| die-level partitions / ports / die | 71f58d689539f45a / 809cdbcd28d2319c / adad53544c33988a same | same |
+
+  - **Pin-overlap scan (same-layer pin rectangles): hub_Wi 16 -> 0, hub_C 16 -> 0.**
+  - **Pins:** hub_Wi 16,168 -> 16,171 (+3 io_pad_die_id, nothing removed); hub_C 17,936 -> 17,936. **Moved: hub_Wi 39, hub_C 38**, all M7, same size, all landing scalars ('real scalar landing infrastructure pin') or die-spine taps. Moves run along the M7 column (dy) or to the adjacent column (dx +-1.664 / +2.624). Largest move: hub_Wi cland_fstart_out_ft3_o +25.92 um; hub_C cland_fstart_in_i_hp_fault_N_q_d2 -32.38 um. io.tcl diff lines: hub_Wi 81, hub_C 76.
+  - **Die edge / neighbours (read-only):** **no moved pin touches the type outline.** hub_Wi pins sit at x = 114.464 / 116.128 / 1387.232 / 1388.896 / 1391.520 and hub_C at x = 2.144 / 4317.856 (2.144 um inside the W/E faces), all interior. So no abutment change for the neighbouring slots. The only die-level consumer of these names is `clock.landing_network.edges` (7,696 edges). They reference pins by `{bus, part}` with **no coordinates** (e.g. `cland_clk__L709_0: hub_Wi fclk_out_o_host_host_launch_quiet -> hub_C fclk_in_i_host_host_launch_quiet, max_hop_um 405`). A neighbour sees each landing endpoint shifted by <= 32.4 um on hops budgeted at 405 um. The die router reads positions from the rebuilt LEF. Die-level tools that compute landing sites from the plan of record (pin_tall_rule unset) would still assume the old sites until the PoR PR adopts the rule. **STACK-TOOLS-2 asked to open that PR** (message sent with the measurements).
+  - Full moved-pin table (name, old -> new, delta, edge; first 39 = hub_Wi, next 38 = hub_C):
+```
+ cland_fstart_in_ft20_i M7 (114.464,1189.600) -> M7 (114.464,1196.128) d=(+0.000,+6.528) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_in_ft21_i M7 (114.464,1196.128) -> M7 (114.464,1198.240) d=(+0.000,+2.112) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_in_ft27_i M7 (114.464,1161.888) -> M7 (114.464,1159.392) d=(+0.000,-2.496) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_in_ft30_i M7 (114.464,1198.240) -> M7 (114.464,1200.416) d=(+0.000,+2.176) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_in_ft31_i M7 (114.464,1200.416) -> M7 (114.464,1202.592) d=(+0.000,+2.176) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_in_i_hsl_EN_N_sdo M7 (1388.896,1503.584) -> M7 (1388.896,1506.016) d=(+0.000,+2.432) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_in_i_hsl_EN_N_sfo M7 (1388.896,1506.592) -> M7 (1388.896,1508.768) d=(+0.000,+2.176) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_in_i_hsl_ES_N_co M7 (1388.896,1519.008) -> M7 (1388.896,1521.184) d=(+0.000,+2.176) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_in_i_hsl_ES_N_sfo M7 (1388.896,1527.648) -> M7 (1388.896,1523.296) d=(+0.000,-4.352) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_in_i_kvs_ctl_cf_root__fault M7 (1388.896,1153.248) -> M7 (1388.896,1155.104) d=(+0.000,+1.856) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_in_i_kvs_ctl_own__native_reserved M7 (1388.896,1156.128) -> M7 (1388.896,1153.632) d=(+0.000,-2.496) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_in_i_kvs_ctl_own__ownership_valid M7 (1388.896,1154.080) -> M7 (1388.896,1158.432) d=(+0.000,+4.352) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_out_ft11_o M7 (114.464,1183.136) -> M7 (114.464,1180.960) d=(+0.000,-2.176) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_out_ft12_o M7 (114.464,1202.592) -> M7 (114.464,1204.768) d=(+0.000,+2.176) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_out_ft19_o M7 (1388.896,1671.200) -> M7 (1387.232,1671.200) d=(-1.664,+0.000) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_out_ft23_o M7 (1388.896,1672.928) -> M7 (1391.520,1672.928) d=(+2.624,+0.000) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_out_ft3_o M7 (114.464,1180.960) -> M7 (114.464,1206.880) d=(+0.000,+25.920) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_out_o_host_boot_image_ready M7 (1388.896,1152.352) -> M7 (1388.896,1160.992) d=(+0.000,+8.640) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_out_o_host_host_launch_quiet M7 (1388.896,1156.640) -> M7 (1388.896,1163.168) d=(+0.000,+6.528) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_out_o_host_host_rst_n M7 (1388.896,1538.144) -> M7 (1388.896,1536.288) d=(+0.000,-1.856) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_out_o_host_host_rst_n_d1 M7 (114.464,126.368) -> M7 (114.464,128.480) d=(+0.000,+2.112) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_out_o_host_host_upstream_quiet M7 (1388.896,1150.176) -> M7 (1388.896,1165.280) d=(+0.000,+15.104) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_out_o_kvs_emb_px_tep M7 (1388.896,1535.264) -> M7 (1388.896,1539.552) d=(+0.000,+4.288) edge=- [real scalar landing infrastructure pin]
+ fclk_in_ft15_i M7 (114.464,111.264) -> M7 (116.128,111.264) d=(+1.664,+0.000) edge=- [interior: die spine tap]
+ fclk_in_ft17_i M7 (116.128,111.648) -> M7 (114.464,111.648) d=(-1.664,+0.000) edge=- [interior: die spine tap]
+ fclk_in_ft23_i M7 (114.464,115.552) -> M7 (114.464,126.368) d=(+0.000,+10.816) edge=- [interior: die spine tap]
+ fclk_in_ft27_i M7 (114.464,1153.248) -> M7 (114.464,1155.104) d=(+0.000,+1.856) edge=- [interior: die spine tap]
+ fclk_in_ft31_i M7 (114.464,1187.808) -> M7 (114.464,1189.664) d=(+0.000,+1.856) edge=- [interior: die spine tap]
+ fclk_in_i_kvs_ctl_cf_root__fault M7 (1388.896,1144.608) -> M7 (1388.896,1133.472) d=(+0.000,-11.136) edge=- [interior: die spine tap]
+ fclk_in_i_kvs_ctl_own__native_reserved M7 (1388.896,1136.352) -> M7 (1388.896,1144.992) d=(+0.000,+8.640) edge=- [interior: die spine tap]
+ fclk_in_i_kvs_ctl_own__ownership_valid M7 (1388.896,1145.440) -> M7 (1388.896,1136.800) d=(+0.000,-8.640) edge=- [interior: die spine tap]
+ fclk_out_ft12_o M7 (114.464,1186.912) -> M7 (114.464,1191.200) d=(+0.000,+4.288) edge=- [real scalar landing infrastructure pin]
+ fclk_out_ft19_o M7 (1388.896,1662.560) -> M7 (1387.232,1662.560) d=(-1.664,+0.000) edge=- [real scalar landing infrastructure pin]
+ fclk_out_ft23_o M7 (1388.896,1664.288) -> M7 (1391.520,1664.288) d=(+2.624,+0.000) edge=- [real scalar landing infrastructure pin]
+ fclk_out_ft27_o M7 (1388.896,1665.888) -> M7 (1387.232,1665.888) d=(-1.664,+0.000) edge=- [real scalar landing infrastructure pin]
+ fclk_out_o_host_boot_go_d2 M7 (114.464,112.096) -> M7 (116.128,112.096) d=(+1.664,+0.000) edge=- [real scalar landing infrastructure pin]
+ fclk_out_o_host_host_launch_quiet M7 (1388.896,1143.712) -> M7 (1388.896,1156.640) d=(+0.000,+12.928) edge=- [real scalar landing infrastructure pin]
+ fclk_out_o_host_host_rst_n M7 (1388.896,1529.504) -> M7 (1388.896,1527.648) d=(+0.000,-1.856) edge=- [real scalar landing infrastructure pin]
+ fclk_out_o_host_host_upstream_quiet M7 (1388.896,1141.536) -> M7 (1388.896,1126.432) d=(+0.000,-15.104) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_in_ft24_i M7 (2.144,1538.144) -> M7 (2.144,1540.576) d=(+0.000,+2.432) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_in_i_dNd_kv_kvn_word_generation M7 (4317.856,1145.312) -> M7 (4317.856,1138.848) d=(+0.000,-6.464) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_in_i_dNd_kv_skw M7 (4317.856,1148.448) -> M7 (4317.856,1150.624) d=(+0.000,+2.176) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_in_i_dcal_tks M7 (4317.856,1138.976) -> M7 (4317.856,1136.800) d=(+0.000,-2.176) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_in_i_efault_hub_Eo_fault M7 (4317.856,1136.800) -> M7 (4317.856,1132.512) d=(+0.000,-4.288) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_in_i_fch_hg_WN_N_q M7 (2.144,1653.472) -> M7 (2.144,1644.832) d=(+0.000,-8.640) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_in_i_fch_hg_WS_N_q M7 (2.144,1671.200) -> M7 (2.144,1651.744) d=(+0.000,-19.456) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_in_i_fch_hroot_WS_q M7 (2.144,1657.248) -> M7 (2.144,1652.896) d=(+0.000,-4.352) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_in_i_host_host_launch_quiet M7 (2.144,1156.640) -> M7 (2.144,1158.816) d=(+0.000,+2.176) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_in_i_host_host_upstream_quiet M7 (2.144,1150.176) -> M7 (2.144,1160.992) d=(+0.000,+10.816) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_in_i_hp_fault_N_q_d2 M7 (2.144,1672.480) -> M7 (2.144,1640.096) d=(+0.000,-32.384) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_in_i_seq__g_fan_N__u_fan_af_o_d2 M7 (2.144,1673.376) -> M7 (2.144,1647.456) d=(+0.000,-25.920) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_out_ft10_o M7 (2.144,1524.320) -> M7 (2.144,1517.856) d=(+0.000,-6.464) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_out_ft11_o M7 (2.144,1527.648) -> M7 (2.144,1523.296) d=(+0.000,-4.352) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_out_ft12_o M7 (2.144,1526.048) -> M7 (2.144,1532.576) d=(+0.000,+6.528) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_out_ft3_o M7 (2.144,1503.584) -> M7 (2.144,1506.016) d=(+0.000,+2.432) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_out_ft4_o M7 (2.144,1506.592) -> M7 (2.144,1508.768) d=(+0.000,+2.176) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_out_o_ahub_hf M7 (4317.856,1162.272) -> M7 (4317.856,1144.992) d=(+0.000,-17.280) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_out_o_kvs_ctl_boot__link_cfg_addr M7 (4317.856,1132.448) -> M7 (4317.856,1130.336) d=(+0.000,-2.112) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_out_o_kvs_ctl_boot__setup_ready M7 (2.144,1152.800) -> M7 (2.144,1154.976) d=(+0.000,+2.176) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_out_o_pll_locked M7 (2.144,1154.528) -> M7 (2.144,1163.168) d=(+0.000,+8.640) edge=- [real scalar landing infrastructure pin]
+ cland_fstart_out_o_seq__u_core_f_aqm_e M7 (4317.856,1130.208) -> M7 (4317.856,1128.032) d=(+0.000,-2.176) edge=- [real scalar landing infrastructure pin]
+ fclk_in_ft24_i M7 (2.144,1529.504) -> M7 (2.144,1531.936) d=(+0.000,+2.432) edge=- [interior: die spine tap]
+ fclk_in_i_efault_hub_Wo_fault M7 (2.144,1662.112) -> M7 (2.144,1659.936) d=(+0.000,-2.176) edge=- [interior: die spine tap]
+ fclk_in_i_fch_hg_WN_N_q M7 (2.144,1659.936) -> M7 (2.144,1657.824) d=(+0.000,-2.112) edge=- [interior: die spine tap]
+ fclk_in_i_fch_hroot_WN_q M7 (2.144,1663.008) -> M7 (2.144,1658.720) d=(+0.000,-4.288) edge=- [interior: die spine tap]
+ fclk_in_i_fch_hroot_WS_q M7 (2.144,1659.104) -> M7 (2.144,1663.392) d=(+0.000,+4.288) edge=- [interior: die spine tap]
+ fclk_in_i_host_host_launch_quiet M7 (2.144,1143.712) -> M7 (2.144,1132.896) d=(+0.000,-10.816) edge=- [interior: die spine tap]
+ fclk_in_i_host_host_upstream_quiet M7 (2.144,1141.536) -> M7 (2.144,1156.640) d=(+0.000,+15.104) edge=- [interior: die spine tap]
+ fclk_in_i_hp_fault_N_q_d2 M7 (2.144,1663.840) -> M7 (2.144,1668.128) d=(+0.000,+4.288) edge=- [interior: die spine tap]
+ fclk_in_i_seq__g_fan_N__u_fan_af_o_d2 M7 (2.144,1664.736) -> M7 (2.144,1669.024) d=(+0.000,+4.288) edge=- [interior: die spine tap]
+ fclk_in_i_slg_WS_N_af__fault M7 (2.144,1667.296) -> M7 (2.144,1656.224) d=(+0.000,-11.072) edge=- [interior: die spine tap]
+ fclk_out_ft9_o M7 (2.144,1532.512) -> M7 (2.144,1523.872) d=(+0.000,-8.640) edge=- [real scalar landing infrastructure pin]
+ fclk_out_o_kvs_ctl_cf_root__fault M7 (2.144,1144.608) -> M7 (2.144,1146.464) d=(+0.000,+1.856) edge=- [real scalar landing infrastructure pin]
+ fclk_out_o_kvs_ctl_own__native_reserved M7 (2.144,1156.128) -> M7 (2.144,1144.992) d=(+0.000,-11.136) edge=- [real scalar landing infrastructure pin]
+ fclk_out_o_kvs_ctl_own__ownership_valid M7 (2.144,1145.440) -> M7 (2.144,1134.624) d=(+0.000,-10.816) edge=- [real scalar landing infrastructure pin]
+ fclk_out_o_seq__u_core_s_qpop_d1 M7 (2.144,1668.640) -> M7 (2.144,1653.536) d=(+0.000,-15.104) edge=- [real scalar landing infrastructure pin]
+ fclk_out_o_seq__u_core_x_v_d1 M7 (2.144,1657.824) -> M7 (2.144,1649.184) d=(+0.000,-8.640) edge=- [real scalar landing infrastructure pin]
+```
+- 12-19 KV-HUBC, **io_pad_die_id site check: no die-level map fixes its position.** EXTRACTED:
+  - `physical/die_plan/qwen_kvsys/die_io.json` (sha a27bab8a5badadc7, the die IO / bump plan) has 36 rows: 35 `phy_macro` + 1 `die_root_pad` (`io_pad_por_n`, pad_port pad_por_n, part hub_C, 'bump/RDL to the pin'). **0 rows name die_id or hub_Wi.** The plan copy's `die.io` carries the same 36 rows and gives the same answer.
+  - `plan_of_record/PACKAGE.json` (e29a32e46adda159) is a file manifest with 0 die_id hits. The other non-plan files naming pad_die_id are connectivity only: bind_of_record asbuilt.json (`pad_die_id` ports), the bound/part RTL, and the die top `qfd_die (pad_die_id, pad_por_n, pad_refclk)`. None carries coordinates. tools/die_plan/adv_port_pin.py:9 already notes it as 'a bound-only die IO pin with no pads[] row'.
+  - **On the M4 track grid:** gen's own `LC.on_track(P, "M4", 0.042, y)` returns the sites unchanged: (0.042, 726.168), (0.042, 725.496), (0.042, 724.824).
+  - The die-level route from qfd_die pad_die_id to this pin reads its position from the rebuilt hub_Wi LEF. No neighbour die reads it (die IO, not an abutment pin).
+- 12-19 KV-HUBC: **hub_C M9 retry (epyc14) hit ODB-0420 at 6_report, as flagged.** Sequence: DRT 0 violations -> 6_1_fill -> 6_report: `OT_PAD_ABUT_STRIP 0 in-pin pad segments removed before extraction (93 one-pad block-pin nets with real routing kept)`, then `[ERROR ODB-0420] tmg_conn::detachTilePins: tilepin inside iterm.` (6_report.log:121, after RCX-0029). FAIL_route `make exit 2: 6_report.log: [ERROR ODB-0420] ...`. **No stage-1 record:** route_done is not written because do-finish failed. The job has ended, so nothing protects the kit.
+  - Evidence on AGIdock: epyc14__hubC_m9_grt15_route (58 files, manifest 74d57e74c89660aa: FAIL_route, config.mk, io.tcl, pad_bump_dt/abut_wire/abut_strip.tcl, run/logs, run/reports). The GRT set is already there (dc86eb20f730dd30).
+  - The routed DB (6_final.odb 8.9 GB, DRT 0) cannot be counted anyway: its io.tcl carries the 16 overlapping pin pairs. I keep it only as an ODB-0420 testbench: a read-only locator now runs on it under ot-heavy on epyc14. It lists every BTerm whose pin lies in an ITerm pin of its own net, with the wire extent. **The pin_tall rebuild of hub_C will reach the same 6_report with the same refclk die-pin-on-macro-pin**, so I need the offending net and a fix before then (~20 h). I'll post the net and the proposed fix (strip / pad-wire change / pin form) to you before touching any hook.
+  - PR #360 (STACK-TOOLS-2, plan_c.json pin_tall_rule for kv3_hub_C/Ei/Wi/Wo, open, not merged): I added the overlap/moved-pin evidence as a comment (issuecomment-7867744481).
