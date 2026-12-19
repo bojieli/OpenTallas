@@ -50,6 +50,8 @@ ENV_CONFIG_FORMS = {
     "OT_GRT_CONG_ITERS": {"re": r"^\s*export\s+GLOBAL_ROUTE_ARGS\s*=.*\s-congestion_iterations\s+{v}(\s|$)", "noop": ["0", "30"]},
     "OT_GRT_ALLOW_CONGESTION": {"re": r"^\s*export\s+GLOBAL_ROUTE_ARGS\s*=.*\s-allow_congestion(\s|$)", "noop": []},
     "OT_SYNTH_ARGS": {"re": r"^\s*export\s+SYNTH_ARGS\s*=", "noop": []},
+    # config.mk gets the :g form of the value (0.30 -> 0.3), so the consumed check compares the normalised value ("norm": "g")
+    "OT_PLACE_DENSITY": {"re": r"^\s*export\s+PLACE_DENSITY\s*=\s*{v}\s*$", "noop": [], "norm": "g"},
 }
 
 
@@ -1193,6 +1195,33 @@ def _cland_pinslot_dense(budgets, tn):
     absent/empty = unchanged kits."""
     on = list(budgets.get("cland_pinslot_dense_types") or [])
     return tn in on or tn.split("__")[0] in on
+
+# OT_PLACE_DENSITY (S81-SVC-OWNER 12-19, COORD via CLOSURE-SVC-HI): explicit, density-only generator knob.  OT_CONS_KIT also swaps the
+# pre-global-place script and caps the layer, so it cannot test density alone.  Unset = the kit is byte-identical; set = config.mk
+# `export PLACE_DENSITY = <value>` written exactly (format :g), refused outside PLACE_DENSITY_MIN..PLACE_DENSITY_MAX.  The env key is
+# a kit-wave A/B key, so the spec's ENV-PROVENANCE records it.
+PLACE_DENSITY_MIN, PLACE_DENSITY_MAX = 0.2, 0.7
+
+
+def place_density_override(cfg, env=None):
+    """OT_PLACE_DENSITY -> rewrite the one `export PLACE_DENSITY = ` line of cfg in place; returns the value or None when unset.
+    ValueError on a non-number, a value outside 0.2..0.7, or a cfg without exactly one PLACE_DENSITY line."""
+    env = os.environ if env is None else env
+    raw = str(env.get("OT_PLACE_DENSITY", "")).strip()
+    if not raw:
+        return None
+    try:
+        v = float(raw)
+    except ValueError:
+        raise ValueError(f"OT_PLACE_DENSITY={raw!r}: not a number")
+    if not (PLACE_DENSITY_MIN <= v <= PLACE_DENSITY_MAX):
+        raise ValueError(f"OT_PLACE_DENSITY={raw!r}: outside {PLACE_DENSITY_MIN:g}..{PLACE_DENSITY_MAX:g}")
+    idx = [k for k, c in enumerate(cfg) if c.startswith("export PLACE_DENSITY = ")]
+    if len(idx) != 1:
+        raise ValueError(f"OT_PLACE_DENSITY: config has {len(idx)} PLACE_DENSITY lines, expected exactly 1")
+    cfg[idx[0]] = f"export PLACE_DENSITY = {v:g}"
+    return v
+
 
 # KW-FIX-24/CONSKIT 11-06 (OWNER standing rule, COORD 21:5x): a type row that failed congestion or setup gets a
 # conservative re-kit in the next batch relaunch.  Opt-in per row through the kit wave item_env (gen.py phys env),
@@ -10358,6 +10387,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         import stack13 as _S13
         _pre = _S13.resolve(P.layer_budget, os.environ)   # LAYER-DEFAULT 12-17: the default stack lifts the kit top to M9: a cons row asking M9 gets M9, not the M7 clamp
         cons_kit_apply(cfg, kd, cons, io_text, top, mlef, cap_top=_pre["max_layer"] if _pre["wanted"] else None)
+    place_density_override(cfg)   # OT_PLACE_DENSITY, after OT_CONS_KIT so an explicit value wins; unset = unchanged
     cfg += explicit_pg_cfg(cfg)  # Explicit PG intent survives an ordinary RFLOW=0 profile.
     cfg += txl_mid_exports(cfg, kd, defines=type_verilog_defines(t, kit_defines))
     install_head_post_gpl_reseat(cfg, kd, P.name, tn, P.raw)
