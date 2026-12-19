@@ -2321,3 +2321,20 @@ My own pairs, checked (EXTRACTED):
   - Row NOT written. Needs a COORD choice: (a) a writer change that accepts the GRT-0021 M9 line or the driver override, or (b) a new probe with config.mk set to M9.
 - **pvso_t2 M11 (intel2, oth-ubuntu-2535062-1797633686):** ended ITER_OVERFLOW at iteration 10, overflow 21,618 (GRT-9130 iteration 9 at 33,542). M11 does not close it, so there is no waiver dry run to send: the total is far above 999.
 - **t9 plan of record (intel2):** t9pr_m11 is at GRT iteration 6/10, 2D overflow 6,155. t9pr_m9 is at iteration 5/10, 101,086. The row-replace dry diff follows both finals.
+
+### 12-19 ~14:50Z COORD decisions applied (change only)
+- **Exact-view rebuilds for t1 and iq: live-plan generation started** on the hub, from plan 33aebeb712b4. This is the same route as t9pr, which has xrt1 aaece3e8 via EXTERNAL-VIEWS and norm_finish xfin_signed_1126sgn.
+  - Specs: s81_dsdv_slice_c1x_C__t1_1219045354 (work livegen_c1x_t1) and s81_dsdv_slice_iq_C__t1_1219045451 (work livegen_iq_t1). run-item is running.
+  - Next: one stack13 M11 build each with --keep-source-views. Gate before launch: `grep -c PG-CORECONN-2 pdn.tcl` = 0 and the xrt1 LEF sha is aaece3e8.
+  - The M9 arm is a copy of that one build with config.mk set to `MAX_ROUTING_LAYER = M9`, and the macro_place sha is checked equal.
+  - Honesty note: kit_resume.py lists MIN/MAX_ROUTING_LAYER as PLACE-stage variables, because the placement RC estimate covers the router layer window. So the honest resume plan for the M9 arm is start=place, not grt. Macro placement is identical by construction (same macro_place.tcl). Std-cell placement is redone.
+  - The t1 row (646) is re-pointed to the exact-view build's own M11 GRT when it exists, by guarded replace with a dry diff to COORD first.
+- **iq M11 (oth-ubuntu-1220611-1797637558):** a watcher on intel2 records the iteration-10 violation count to lanes/evidence/S81-OVFSTOP-10/iq_drt10_end.log and then cancels this exact unit (`ot-run --cancel`, no pattern). It cannot count.
+- **Cross-lane warning sent** to PREFLOOR a22811fbdf84e79a4 and LEAF-REVIVE a71d937732f780a17.
+  - PREFLOOR replied that eolswap has NO PG step, and that its t6 kits (sealed-plan xrt_rfj_1104) also skip norm_finish u_xf_u_f (xfin_signed_1104, no VDD pin geometry).
+  - My kits: t9pr has 0 skips. t1_m11 and iq_t1_m11 skip u_xr only. So the u_xf skip comes from the sealed plan, not from t6.
+  - **Joint t6 proposal (PREFLOOR + OVFSTOP-10):** no post-CTS PG repair. Regenerate t6 from the LIVE plan by the kit_wave private-spec route, do the stack13 rebuild, then run the same two-line gate before launch. PREFLOOR estimates about 25 h (GRT 10-11 h, DRT about 11 h).
+  - The in-database eolswap stays a DRT-measurement tool only.
+- **pvso_t2: parked and handed to S81-SVC-OWNER a8dfa46a1e620632e** (M9 146,782; M11 iteration 10 at 21,618, H-dominated).
+  - SVC-OWNER replied: no lever without a cascade. Slot svc_11 has 0 um free above and below in 33aebeb712b4, COORD shelved the cascade, and d952c824 fixes the legalizer, not H overflow. It lists the unit as parked with no lever unless COORD names one.
+- **t9pr arms:** continuing. The row-replace dry diff follows both finals.

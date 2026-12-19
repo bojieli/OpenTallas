@@ -77548,3 +77548,35 @@ plan-row overlay for port seats (t3) and macro sites (t4) -- I will post the exa
 of record is S81-DSDV-OUTLINE (not live): I take it as COORD assigned.
 - 2026-12-19 04:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 2 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-19 04:02:00 post-checkout flag=0 prev=18de585420b6 new=18de585420b6 user=ubuntu cwd=/home/ubuntu/coord cmd:[140398 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
   2026-12-19 04:55:00 ref=refs/heads/coord/state old=83732c914a3d new=d6ed22cc7f67 user=ubuntu cwd=/home/ubuntu/coord chain: <- [2356163 /usr/bin/git commit -q -m SIGN-QC-HEAD-R2: resumed: K3 KLayout clean at 13 boxes, wave 1, 23-unit sweep, timing, driver retirement -- lanes/posts/SIGN-QC-HEAD-R2.md lanes/COORD-REVIEW-QUEUE.md ] <- [2354037 /bin/bash bin/coord-commit.sh SIGN-QC-HEAD-R2: resumed: K3 KLayout clean at 13
+# COUNT-AUDIT dry run, kv3_pv_v4e 144 nm swap path (12-19; private copies of the live tree, rt/current with #324+, nothing written)
+candidate: record 811e83e28b89... db bfe98de623ce... (modelled in the index as the v2e copies were; the kit DO_NOT_COUNT files and the enqueue are host steps, not modelled)
+gate: lanes/evidence/KV-PV-STRAP/gate144b_kv3_pv_v4e.txt VERDICT PASS (by net pair 0 new, by box 2; 52 of 52 counted M5 cleared; short 0, PG PASS, router DRC 90=90, NETDIFF SAME, nets_wired 466526=466526). The earlier gate144_kv3_pv_v4e.txt says VERDICT FAIL (2 new by box) and is labelled GATE96: superseded by gate144b under COORD option (a); keep both files.
+## [a] EXPORT-HOLD.tsv remove line 18 (811e83e2): no change; line 17 (96 nm 51517348, failed gate) stays held
+-811e83e28b8904cee81b4e6557087c212f15c14ee88906413e160b6c644a9148	KV-PV-STRAP 12-18 (COORD
+## [b] candidate in the index: no change, no waiting line for v4e: the DIE-BOUND pin on d5cedea3 narrows the candidates first
+## [c] SWAP-ALLOWED add (dry row, gate144b cited): no change (pin holds)
+## [d] DIE-BOUND.tsv remove the kv3_pv_v4e d5cedea3 row (line 70 at the time of writing)
+-KV	kv3_pv_v4e	d5cedea3b555a5284901df9b769fc0c078d1986811df223e29504d24ba1107a5	KV-PV-STRAP 12-18 (C
+result: exactly 1 swap: counted database swapped: database d5cedea3b555 -> bfe98de623ce, record 9a277808c988 -> 811e83e28b89 (count unchanged); routed 829 / signed 410 unchanged (829 = the live number now); no other unit changes; the two waiting lines in stderr belong to other units already waiting live (S81 pvb49c16c8, ot_s81sl_leaf__t29).
+## credit_repair plan on the candidate (read-only), first use of the wired-net guard on a KV swap candidate
+- 1b WIRED NETS: NOT-COMPARABLE: the repaired record (signoff.json top-level short_scan) carries no nets_wired in the plan view: the figure sits under checks.short_scan (466526, and gate144b says counted 466526); the counted record 9a277808 is not in the record cache, so the guard cannot compare: the honest status is NOT-COMPARABLE, no swap row proposed by the plan.
+- 1 SWEEP: NOT SWEPT (no judged drc_truth row for bfe98de6).
+- so the plan would not propose the row; the gate144b evidence stands in for both. A judged sweep of bfe98de6 would clear the sweep step.
+Order: [b] needs [a] and the kit marker removal; [c] needs the record indexed (swap_allowed.py checks the index); [d] last.
+### 12-19 ~14:50Z COORD decisions applied (change only)
+- **Exact-view rebuilds for t1 and iq: live-plan generation started** on the hub, from plan 33aebeb712b4. This is the same route as t9pr, which has xrt1 aaece3e8 via EXTERNAL-VIEWS and norm_finish xfin_signed_1126sgn.
+  - Specs: s81_dsdv_slice_c1x_C__t1_1219045354 (work livegen_c1x_t1) and s81_dsdv_slice_iq_C__t1_1219045451 (work livegen_iq_t1). run-item is running.
+  - Next: one stack13 M11 build each with --keep-source-views. Gate before launch: `grep -c PG-CORECONN-2 pdn.tcl` = 0 and the xrt1 LEF sha is aaece3e8.
+  - The M9 arm is a copy of that one build with config.mk set to `MAX_ROUTING_LAYER = M9`, and the macro_place sha is checked equal.
+  - Honesty note: kit_resume.py lists MIN/MAX_ROUTING_LAYER as PLACE-stage variables, because the placement RC estimate covers the router layer window. So the honest resume plan for the M9 arm is start=place, not grt. Macro placement is identical by construction (same macro_place.tcl). Std-cell placement is redone.
+  - The t1 row (646) is re-pointed to the exact-view build's own M11 GRT when it exists, by guarded replace with a dry diff to COORD first.
+- **iq M11 (oth-ubuntu-1220611-1797637558):** a watcher on intel2 records the iteration-10 violation count to lanes/evidence/S81-OVFSTOP-10/iq_drt10_end.log and then cancels this exact unit (`ot-run --cancel`, no pattern). It cannot count.
+- **Cross-lane warning sent** to PREFLOOR a22811fbdf84e79a4 and LEAF-REVIVE a71d937732f780a17.
+  - PREFLOOR replied that eolswap has NO PG step, and that its t6 kits (sealed-plan xrt_rfj_1104) also skip norm_finish u_xf_u_f (xfin_signed_1104, no VDD pin geometry).
+  - My kits: t9pr has 0 skips. t1_m11 and iq_t1_m11 skip u_xr only. So the u_xf skip comes from the sealed plan, not from t6.
+  - **Joint t6 proposal (PREFLOOR + OVFSTOP-10):** no post-CTS PG repair. Regenerate t6 from the LIVE plan by the kit_wave private-spec route, do the stack13 rebuild, then run the same two-line gate before launch. PREFLOOR estimates about 25 h (GRT 10-11 h, DRT about 11 h).
+  - The in-database eolswap stays a DRT-measurement tool only.
+- **pvso_t2: parked and handed to S81-SVC-OWNER a8dfa46a1e620632e** (M9 146,782; M11 iteration 10 at 21,618, H-dominated).
+  - SVC-OWNER replied: no lever without a cascade. Slot svc_11 has 0 um free above and below in 33aebeb712b4, COORD shelved the cascade, and d952c824 fixes the legalizer, not H overflow. It lists the unit as parked with no lever unless COORD names one.
+- **t9pr arms:** continuing. The row-replace dry diff follows both finals.
+- OPS-LANE 04:55 PST trend: epyc10 scratch2 37813 MB (floor 50 GB), epyc14 scratch2 2210577 MB (floor 150 GB).
