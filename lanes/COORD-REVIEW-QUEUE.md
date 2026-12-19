@@ -77357,3 +77357,192 @@ honours; this lane uses it from now on for every measurement arm in GRT.
 (4) next arms (t3 face-flop band, t4 west channel): proposals with predictions follow in a separate section BEFORE any launch;
 the falsified dcap arm is not resumed.
 - 2026-12-19 04:54 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-19T04:49:02-08:00; HEAD: to-run 27, done 29, real 0 15, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_a', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 4; QC: to-run 164, done 170, real 0 49, real>0 99 ['sta_cland_w259_s_s6', 'sle_cland_w515_s_201', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'qfd_dv_s8x_btab', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'sle_st_a_v1__cl67389ecd', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'cbx_q10__cl89936551_h', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555', 'sle_su_l1__cl5ea486db', 'slw_su_l0__cl1e5219ea', 'slw_su_l1__clcc9d0155', 'slw_hc1__cl68f9248e__cle683a076', 'slw_su_l1__cla2a78701', 'sle_su_l1__clc6d66f5b', 'sle_stm_v2__cl55be2264', 'sle_ctl__cla4f6f12f', 'sle_fw_v2__cl6740750e', 'slw_fw_v1__clf51c11d8__cl592e3d37', 'slw_su_c__cl92142dac', 'slw_su_c__cl19bb38ef', 'sle_fw_v2__cl69f5e854'], failed 22
+# PR #249 review (12-19) -- head 0792dd74327333263bd4a7b45693afd6dfe70f4a -- VERDICT: APPROVE (PR is already MERGED, 2026-12-18T14:44Z, merge 6c18f814); findings are follow-ups
+Method: path-limited archive of the head (tools/die_plan, common_flow, autopilot, fleet) in /tmp/r330/b; tests 9 passed; hub data read-only over ssh intel2 (STAGE1-TALLY.tsv of 12-19 04:41, signed-store records, LAYERS-MEASURED.tsv). Kits of the counted units live on build hosts, not on the hub (479 of 486 kit paths absent), so config.mk could not be grepped.
+## "flips 0 counted units": measured, with a gap
+Population: the 410 counted signed units (stage1=yes, signed=yes, S81 117 / QC 176 / KV 88 / HEAD 29, old-stack excluded; matches the tally's 410).
+- 49 carry checks.route_layer in their signed record: allowed_above holds only pin layers (M4-M7) or M9 ceilings; 0 grant_used on M8+. 13 are ceiling M9 with m9_reservation PASS.
+- Of the other 361, LAYERS-MEASURED (highest wire layer): 231 top at M5-M7 (a die-layer grant needs wires on M8+ above the ceiling: impossible), 157 at M8, 10 at M9, 12 unmeasured, a few with no store record (17).
+- 157 at M8: flagged only if the kit ceiling is below M8 AND carries an M8 grant. Not checkable on the hub; hand-written grant lines only (no generator emits OT_GRANTED_LAYERS: git grep shows signoff.py + test only).
+- Residual that cannot be excluded from hub data: 7 units (S81 ot_s81sl_kv_leaf__t5, QC glue, and five unmeasured QC units qfd_dv_s8_station_tail1_h15/h16/h17/h17, qfd_tile_nk_a0c). No evidence of a flip; no proof either. Prior glance review named a different 7. So: "0 flips" is supported by 0 hits over everything that carries data; not a grep of the 410 kits.
+- Rule runs inside signoff (route_layer_guard after m9_reservation_guard) when a record is built; stored signed records are not rewritten and the tally does not call it. So the 410 counter does not change on merge. It changes only on a re-sign.
+## Counter vs label (finding A, medium)
+It is not only a label on re-sign. GRANT-UNVERIFIED sets checks.route_layer.verdict = FAIL. auto_export.py:224-228 (physical-check export predicate) and :255 (routed_tier_pass) both refuse a record with route_layer FAIL. A re-signed grant unit therefore loses signed AND the exported-ROUTED tier (stage-1 count, 829), not just the sign-off. Intended by "never exported", but the PR text says NOT SIGNED only.
+## M8-capped kit can never be signed with an M8+ grant (finding B, medium)
+m9_reservation_check returns NA for any kit whose ceiling != M9 and without stack13/14_kit.json, so a grant over such a kit can never obtain the PASS the guard demands: there is no remediation path other than removing the grant (or adding the stack13 kit). Reason text says "m9_reservation: did not run" for NA, which misleads: say "not computable for this kit".
+## 13-layer exception (M10-M11, owner 12-18)
+- Exception kits are made by stack13.py by rewriting MAX_ROUTING_LAYER = M11 (and OT_CONS_SIGNAL_MAX); wires <= ceiling are never grant_used, so they are not blocked (test_stack13_m11_ceiling_kit_is_unaffected passes; mutant `>= 10` and removing `> top` are RED).
+- A kit capped M8/M9 with stack13_kit.json whose M10/M11 are reached by OT_GRANTED_LAYERS goes through stack13_keepout_check and can PASS, then stays SIGNED. This positive path (stack13 kit + grant + reservation PASS) has no test (finding C, low).
+## Mutants (12 applied, each alone)
+RED: DIE_LAYER_FROM -> 99/10/5, drop `> top`, reservation PASS -> != FAIL / True / dict-only, guard disabled, grant_used emptied, verdict not set FAIL, NOT SIGNED line removed, pin-layer exclusion removed, release_qualified not cleared.
+SURVIVORS: `explicit_granted` -> `granted` (equivalent via pin exclusion, as the author said; dead variable), and dropping the de-dup of earlier "route_layer:" reasons (no test with a pre-existing reason: finding D, low; the PR-time glance review noted nothing on it).
+Note a lower-case or make-line grant is not read (wires then FAIL as above-ceiling): fail safe.
+## Ranked follow-ups
+A (med) state in the unit docs that route_layer FAIL also removes the ROUTED export tier. B (med) NA-reservation message and path. C (low) stack13 + grant + PASS test. D (low) dedup test. E (low) drop the unused `granted`/explicit duplicate or use it.
+# PR #330 review (12-19) -- head 80cb20f4320c20a426507fb8e32a5075a0b243ba -- VERDICT: APPROVE (non-blocking findings)
+Method: path-limited git archive (tools/autopilot, tools/fleet, tools/die_plan) into /tmp/r330/a, mutants in a copy, nothing on the hub written.
+Tests at head: 10 passed (lookup suites), 5 passed (test_disk_eta_hold_followup_1218; the 277 s disk_rate test was not run).
+## Time-limit arithmetic (agidock_lookup)
+- deadline = t_start + budget_s + 900 + AGI_RETRY_S. Attempt 1 timeout = budget_s + 900 (1020 s at the 120 s default). The 20 s sleep follows a failed attempt 1, then attempt 2 gets `deadline - now` (computed AFTER the sleep), so attempt1 + sleep + attempt2 <= 1040 s. Correct: sleep is inside the shared bound, not on top.
+- Skip rule: attempt 2 is skipped when < 60 s of the deadline is left. Retry is therefore only possible when attempt 1 failed within 1040-20-60 = 960 s.
+- F1 PARTLY met: worst case drops from 2060 s to 1040 s, but the drain WALL_S is 900 s (auto_export.py:44) and the first attempt alone is allowed 1020 s. The lookup still holds the drain lock past WALL_S by 140 s. The PR body says "the old single-timeout bound plus the sleep", i.e. it did not claim <= 900, but the F1 text it answers is "longer than 900 s drain WALL_S": that comparison still fails (1040 > 900). Not a regression; the remaining overrun was in the code before #309.
+- Fail-closed kept: two failures (or one failure plus a skipped retry) raise RuntimeError; write_guard_archived catches it and writes '# archived-bytes-UNVERIFIED', so counted-db deletes stay refused (auto_export.py ~2744-2748). Verified by reading; the retry suite also passes.
+- Not run against a live AGIdock lookup (as the author says); no hub write attempted.
+## Mutants (each alone, copy of the head tree; 9 applied)
+RED: guard removed (`if False`), second attempt full timeout, no sleep, deadline 2x, `left < 0`, `left < 1e9`, left = deadline - t_start, sleep moved after attempt 2. fleet side: lane-hold term dropped, ETA_HOLD test forced on/off, lane text reverted, startswith->True, ALERT text reverted (x2): 7/7 RED.
+SURVIVOR: deadline without `+ AGI_RETRY_S` (green). Safe direction (tighter bound) but unpinned: nothing asserts the 1040 s figure the PR advertises. The `< AGI_MIN_RETRY_S` boundary (exactly 60 s) is also unpinned (only 0 and huge are killed).
+# PR #347 review, round 2: M11 admission, provisional exception row (P9, R84)
+- PR: https://github.com/bojieli/OpenTallas/pull/347 (`stack-tools-2/p9-m11-admission` -> `main`), two commits
+- Head reviewed: `1a317c9d1781bc550fcb59d2b5d91ff768a1ebad` (round 1 was `e0c54af69a74`)
+- Merge base `16237c80a4d1`; the touched files are unchanged on main (`66dd8441a38e`) since the base
+- Read-only: nothing merged, no hub write, no PR comment. Hub ledger read over ssh (150 lines, sha256 `294d9a6b...`, same as round 1).
+- Method: path-limited `git archive` of the head; the PR's suites (245 passed); 14 reviewer probes on the live ledger copy and live OWNER-RULES; 38 source mutations.
+## Verdict: REQUEST-CHANGES (one blocker; small fix)
+Round 1's five holes are closed as claimed, and I reproduced each fix. One new hole came in with the bind mechanism itself: the bind can be forged through `--coord-ref`. It defeats both the kit binding and the 48 h expiry, so it has to be fixed before merge. Everything else is follow-up grade.
+## 1. BLOCKER: the bind is forgeable through free text in the reason column
+The readers take the first `[bind ...]` in the reason (`ot_m12_hold.parse_bind`: `BIND.search`). The writer puts caller text before its own bind: `"...; coord-ref %s %s" % (args.coord_ref, bind_text(...))` in `provisional_row`, and `reason += " " + bind_text(...)` at the end of the full row. `--coord-ref` is free text (`clean()` only strips tabs and newlines).
+Probe `test_HOLE_bind_injected_through_coord_ref`:
+    add --provisional "OWNER 12-18" --unit <arm> --write \
+        --coord-ref 'T-1 [bind kit=/path/of/ANOTHER/kit host=x sha=<its sha> expires=2099-01-01T00:00:00Z]'
+returns 0. The parsed bind is the injected one. With the clock 400 days forward, the other kit (never looked at by the writer, no M9 pair check, no GRT) is admitted by the hold and granted by postgen. The kit the writer actually checked is held.
+Probe `test_HOLE_bind_injected_into_a_full_row`: the same text on a full `add` gives a postgen grant to a kit that has no GRT and no row of its own.
+Other caller-controlled text that also lands before the bind: the `# ARM-SETTING` lines of config.mk quoted in a full row's freshness text, `--m9-stop-cite`, and the M9 kit path.
+Fix asked for: the writer refuses `[bind` (or any `[` `]`) in every free-text input, and the reader accepts a bind only as the last token of the reason of an arm row (or the bind moves to a column of its own). Plus a test with an injected bind in `--coord-ref`. Mutation X14 (order of coord-ref and bind swapped) survives, so nothing tests this today.
+## 2. Round-1 findings: status
+| R1 finding | Status | Evidence (probe) |
+|---|---|---|
+| 1. default token `kit` | fixed | no `--unit` rc 2; `--unit kit` rc 2 on provisional and full; `grantable("kit")` False; ledger untouched |
+| 2. no expiry | fixed | postgen grants at +47 h, not at +49 h; at +400 days hold HELD and postgen refuses; no bind or unreadable expiry grants nothing (mutations H01-H04 red) |
+| 3. name-only binding | fixed for provisional rows | type-name token: bound kit admitted, another arm and a same-named arm in another lane HELD at hold and refused at postgen; placement swapped after the row: postgen refuses |
+| 4. strike not durable | fixed for the same kit | re-add under the same token and under the kit-dir token both rc 2; kit stays HELD |
+| 5. wave marker | fixed | `W/LAYER_PROBE` marks nothing; only the unit that had a marker gets it back, with a provenance line; a removed marker is not resurrected; keep dir empty after restore |
+| 9. writer | fixed | append-only: the 150 live lines are byte-identical after provisional + strike + full add; 3 `.bak-m11exc-*` files, each equal to the bytes before its write; provisional and strike are dry runs without `--write`; all rows 7 columns; live file still grants exactly the 4 existing arm units |
+| 7. postgen file source | recorded, not pinned (as stated) | receipt has `file`, `file_sha256`, `bind` for PATCHED and PRESENT |
+| 8. gen_phys | claim withdrawn (as stated) | PR text corrected |
+## 3. The missing count-path mark: acceptable follow-up, not a blocker
+Confirmed from the code and with a probe on the live ledger copy (`test_count_path_no_arm_row_is_a_granted_exception`):
+- `tally_marks.m10_m11_exceptions` is the only count-side reader of the file (`old_stack()` uses it; `stage1_tally` calls `old_stack()`; `routed_tier.py` and the export tools do not read the file; `tally_marks.py` is not touched by this PR).
+- It excepts only rows whose `counted` column starts with `counted`. `m11_exception.py` never writes such a row.
+- With an OLD-STACK M11 row for the unit, the old-stack mark stays for: no row, provisional row, struck row, and a confirmed arm row. Only a hand-written `counted` row (control) lifts it. The 126 counted exceptions of the live file are unchanged and there is no "refused row" noise.
+So an unconfirmed, struck or expired row cannot make a record count as a granted exception. A confirmed arm row cannot either, so the count path draws no distinction that the missing mark would hide. The mark is audit information and can follow in its own PR. One caveat for that follow-up: an M11 record gets the old-stack mark only if `layers_measured` listed its database in OLD-STACK.tsv; that is upstream of this PR.
+## 4. Residual issues (follow-up grade)
+- MEDIUM, strike then copy. A struck (or expired) kit copied to a new arm dir gets a fresh provisional row and another 48 h from the same M9 evidence and the same macro sha256 (probe: rc 0, hold admits, postgen grants). "Never renewed" holds per kit path only. Suggested: refuse a provisional row when any earlier provisional or struck row carries the same bound sha256.
+- MEDIUM, confirm by another kit. The full `add` that supersedes a provisional or struck row is not required to be the bound kit. Another kit with the same token and its own GRT confirms the unit, and the full row then admits the struck kit at the hold by name (probe: hold admits; postgen still refuses). This is the old name-based grant of full rows, which round 2 leaves at the hold.
+- LOW, host. The bind's `host=` is written but compared by neither reader: the same absolute path on another host is admitted and granted.
+- LOW, arm-dir match. `bound_match` admits the arm dir above `gen/` without checking that it holds only the bound kit (the docstring says "exactly").
+- LOW, retry loses the marker. Keep, wipe, generation fails, retry: the second keep empties the keep dir and the marker is gone. Fails closed (kit held), but it is the nuisance P9 set out to remove.
+- LOW, stale text. `m11_exception.py` module docstring still says "the three gates ... are one row" and "the provisional row is replaced, not duplicated"; `--unit` help still says "default: the kit dir name".
+- LOW, a `.bak` is written before the RACE check, so a refused write leaves a backup file behind.
+## 5. Mutation: 38 applied, 33 red, 5 survived
+| id | broken | reading |
+|---|---|---|
+| X14 | bind written before the free-text coord-ref | not a guard; shows the bind position is untested (blocker 1) |
+| H07 | `bound_match` admits any directory above the kit (a lane dir) | real gap: no test launches from a lane dir above a bound kit |
+| P09 | postgen: unreadable macro placement grants | fail-closed branch untested |
+| H10 | bind kit need not be absolute | near-equivalent (the writer refuses, the compare is on absolute paths) |
+| H12 | `grt_layer_gate`: `admits()` replaced by always-true | not judged: its suite (`test_grt_layer_gate_1217.py`) needs files outside my partial tree and was not run |
+The PR's claim "35 mutations, 0 survivors" holds for the guards it lists; the expiry, bind, unit, strike, backup, dry-run, receipt and kit_wave guards all went red here too.
+## post14 (12-19) KV-PV-STRAP: v4e 144 nm passes the net-pair gate; swap path waiting on dry diffs
+- Gate evidence is in lanes/evidence/KV-PV-STRAP/gate144b_kv3_pv_v4e.txt; the script is gate144b.py. The rule text is in the file.
+- New markers vs counted: by box 2 (the two corner markers on net [180] at both sites), by net pair 0.
+- 52 of 52 counted M5 spacing markers cleared. Short 0, PG PASS, router DRC 90 = 90, NETDIFF SAME.
+- Gate-5: nets_wired 466526 = 466526, fixed_wired 0 = 0, open_on_suspect 0 = 0. The counted numbers come from record 9a277808 on epyc10.
+- VERDICT PASS.
+- Mutation check: I renamed net [180] in a copy of counted.rpt. The gate then found 1 new by net pair and FAILED, so the net-pair test is live.
+- Swap path in v2e order: asked count-audit (a163a5bd1ee64986a) for the whole-path dry run on a private copy.
+  - [a] EXPORT-HOLD line 18 (811e83e2) off. Line 17 (96 nm record 51517348, which failed the gate) stays held.
+  - [a2] kit DO_NOT_COUNT off.
+  - [b] enqueue.
+  - [c] SWAP-ALLOWED row for 811e83e2.
+  - [d] DIE-BOUND line 70 off.
+- I write nothing until COORD says "write now" on each step.
+## 2026-12-19T12:54Z SIGN-QC-HEAD-R2 [-> COORD] resumed after the limit: K3 deciding check, wave 1, 23-unit sweep, timing, driver retirement
+### K3: the owner's sign-off deck on w457 at the 13 router-check boxes (EXTRACTED)
+- **Deck:** KLayout + the ORFS ASAP7 `make drc` deck (platforms/asap7/drc/asap7.lydrc), the deck merged_gds_drc.py runs for macro blocks.
+- **Why not merged_gds_drc.py itself:** it checks only windows around hard cores, and w457 has none, so it ended with no windows. I therefore ran the same deck on the whole merged GDS that merged_gds_drc.py built from w457's db dbc8f86a87b7 (`--deck full` prep; 8,071 s; report …/k3_klayout_w457/mdrc/full_merged.lyrdb).
+- **Result: KLayout flags NONE of the 13 boxes.** Match by box overlap with 0.05 µm tolerance; 328 of its 335 items are in the top cell, so they share the router report's coordinate frame. All 13 boxes (7 on M1, 6 on M2, clock net vs VDD/VSS) are clean in the sign-off deck, and the deck reports no M2 rule anywhere.
+- **What it does flag elsewhere:** V1.S.4 183, M4.S.5 122, unnamed 23, M1.S.6 2, LIG.S.4-5 2, V4.M5.AUX.2 2, V2.M3.AUX.2 1. None is at the 13 boxes.
+- **Not yet known:** whether those 335 are pre-existing. That needs the same deck on the pre-repair base 83ec8d8b (about 2 h); say if you want it.
+- **Leftovers at the 13 boxes:** 0 obstructions and 0 blockages in the db. Route guides are present near all 13, as they are everywhere in a routed db; no stale-guide evidence.
+- **So, per your rule:** the sign-off deck is clean at the router-check locations, and the router check-only is a stricter or different engine. The mark on w457 / w517 / ctl_repair4_leaf stays INFORMATIONAL. (The KLayout run was on w457; w517 and ctl_repair4_leaf have the same class and were not run.)
+### Wave 1 (recipes 1 + 2 only, wired/open gate)
+| unit | base real | repaired real (drc_truth) | gate (signal / wired / open / warnings) | route_bind |
+|---|---|---|---|---|
+| coll_ftc | 8 | **0** (e1d599981dca) | PASS 275,343 = 275,343, open 0 → 0, 0 | re-run at 160 GB (the first try hit Oom at 32 GB) |
+| slw_su_l1__clcc9d0155 | 8 | **0** (fce4b766627d) | PASS 202,175 =, 0 → 0, 0 | re-running |
+| sle_fe_v1__cl1cbb7497 | 13 | 1 | PASS 450,563 =, 0 → 0, 0 | re-running |
+| slw_fw_v1__clf51c11d8__cl592e3d37 | 31 | 2 | PASS 580,012 =, 0 → 0, 0 | re-running |
+| slw_fw_v2__cl8f84514c | 11 | 3 | PASS 458,444 =, 0 → 0, 0 | re-running |
+| slw_su_l0__cl1e5219ea | 8 | 2 | PASS 245,760 =, 0 → 0, 0 | re-running |
+| hd_ctl_n, hd_st_n3_turn, sle_sc_v2, slw_st_a_v1 ×2, slw_st_b_v1__cle6023ec2 | 1 / 5 / 6 / 2 / 5 / 5 | – | – | – |
+- **The last six:** recipe 1 failed with DRT-0155 (a forced M7/M8 ceiling vs existing M8/M9 guides). They are re-running with recipe 2 (the DRT-0155 fallback drops the ceiling), under the gated script.
+- **Credit for coll_ftc and slw_su_l1__clcc9d0155:** via #329's credit_repair once merged, after the judged sweep row and the route_bind count.
+### 23 HEAD/QC DRC-unknown units, all swept on their COUNTED sha (synced to evidence/SIGNED-DRC-SWEEP2/results.tsv)
+- **real 0, 5 units (newly DRC-proven):** hd_ctl, hd_spn_eshim_rx, hd_spn_wshim_rx, hd_turn_b, qc_cland_w515_n_d8_local32_codex.
+- **real > 0, 18 units (now judged DRC FAIL, no longer unknown):**
+  | unit | real |
+  |---|---|
+  | hd_turn_a | 1 |
+  | cbf_q00__cl1b5a6458 | 6 |
+  | cbf_q01 | 9 |
+  | cbf_q11 | 1 |
+  | cbn_q00__cld7bf7197 | 12 |
+  | cbn_q01__cld9ff4c40 | 7 |
+  | cbn_q01__cldd6ea846 | 14 |
+  | cbx_q10__cl89936551_h | 3 |
+  | sle_fw_v3 | 9 |
+  | sle_st_a_v1__cl67389ecd | 11 |
+  | sle_st_a_v1__cl989804f6__cl18eece69 | 11 |
+  | sle_st_a_v1__cl989804f6__cled3c1d7b | 10 |
+  | sle_st_a_v2__pv30dda31f__pv88773f93 | 10 |
+  | sle_st_a_v2__pv30dda31f__pvd2ec7769 | 3 |
+  | sle_st_a_v2__pv4242de79 | 5 |
+  | sle_stm_v1__cl27746664 | 7 |
+  | sle_su_l1__cl5ea486db | 12 |
+  | slw_st_a_v2__cl9f076a5c | 6 |
+### Timing
+| unit | state | first TT | db |
+|---|---|---|---|
+| coll_core | **FAILED (exit 3)**: clock RESTORE no gain (margin −433.02 → −128.97 but failing ends 4,929 → 5,649); pads RESTORE no gain; setup RESTORE "the base's router DRC count is unreadable" | −433.02 | COUNTED 272454ab |
+| hd_lep0N | running (intel2): setup step after the first sign-off | −221.74 (FF −126.76, DRC 79) | c6d3baaca18c |
+| slw_su_c__cl92142dac | running (epyc14): setup step 0 KEEP | −292.15 (12,524 failing ends) | COUNTED ab7b162bc753 |
+| cbf_q00_s2 (unowned empty marker; measurement) | running (intel3): setup step 2 RESTORE no gain | −119.55 (6,179 ends) | COUNTED 75813ea9564b |
+| slw_su_l1__cla2a78701 | re-running | – | COUNTED bfd909d09b7c |
+slw_su_l1__cla2a78701 detail:
+- The fresh sign-off refused: "OT_TIMING_LIBS TT: missing Liberty cell BUFx2_ASAP7_75t_L for connected instance input266".
+- Cause: the counted db carries LVT cells, but the record kit loads only RVT liberty (ASAP7_USE_VT unset). That is the CK_ERRORS / 28,379-unconstrained cause behind the 12-17 SIGNED-EXCLUDE.
+- Now re-running with a private copy of the record kit plus `export ASAP7_USE_VT = RVT LVT` (sul1_fresh_so/kit_lvt). The base db and SDC are unchanged.
+Memory sampler caveat:
+- Peak "rss_kit_GB" reads ≤ 1.3 GB because the work runs inside docker containers and the sampler sees only host processes. That number is NOT the job's memory.
+- The container peaks seen on the hosts (max docker peak 61 GB on intel2) are host-wide, not per job.
+- A per-container peak needs the cgroup memory.peak of each oth-* unit. I fix the sampler next.
+### Sweep drivers (#343 N1)
+- Deployed driver_v5.sh = main b97b2681b83 (#312 + #321 + #331 + #343). sweep_done.sh and sweep_clear.sh swapped by rename (.bak-pre343 kept). README_DRIVERS.txt marks every older driver RETIRED.
+- No new sweep starts on an old driver.
+- **Old (unlocked) drivers still running**, left to finish, not killed:
+  - driver_sqh2.sh: epyc10 ×1, epyc13 ×2, intel3 ×2 (todo_sqh2_1217_*);
+  - driver_sqh2_retry.sh: epyc14 ×1 (todo_sqh2_kvbig_epyc14).
+- No driver_v5 starts on those hosts and todos while they run.
+- The driver_v3 unknown-units sweeps finished.
+## 2026-12-19 15:00 UTC [DSDV-PREFLOOR] PRE-REGISTERED (not launched): t3 face-flop band arm, t4 west-channel arm
+Both are measurement arms, built on the LIVE-plan regen route (sealed-plan kits fail PG: xrt1 + norm_finish skipped), M11,
+abort off, NOPROG-KEEP row, DO_NOT_COUNT + OT_AUTO_EXPORT=0.  The change is made as a PLAN/REGEN row (overlay on the lane's
+plan copy -> regenerate), never a hand edit of a generated kit.
+T3 FACE-FLOP BAND (dsdv_slice_c1x_C__t3).  Data: bin (700,0) util 0.448-0.459 is the FIRM face flops face_flops.tcl seats at the
+leafdn_o3 (530 pins in x 600-750) / leafup_i3 (154) ports; u_xr (x 449-656, y 69-233 in the sealed placement) leaves a 69-um
+strip below it, so flops for ports under u_xr land in the free corner right of it.  Lever (one, local): move the south-face port
+seats of leafdn_o3/leafup_i3 that lie under u_xr (x 449-656) east/west along the same face so the face-flop band is spread over
+x 300-900 instead of piling at x 650-750 (plan row: port seat spans for those two buses; outline, macros and neighbours'
+abutting seats unchanged -- if the neighbour seam must move, the arm is dropped).  BASELINE: c1x_t3.m11ex (same M11 + exact xrt1)
+at GRT iteration 10: total 34,258; box x600-750/y0-100 21,457; bin (700,0) util 0.448.  PREDICTION: bin (700,0) util <= 0.25;
+box overflow at iteration 10 down >= 50% (<= 10,700); total <= 26,000.  FALSIFIED if the box falls < 20% (> 17,150) or the
+total >= 32,000.
+T4 WEST CHANNEL (dsdv_slice_c1x_C__t4).  Data (S81-DSDV-OUTLINE's arm_xout_m11, M11, 11-30 xrt1, macro_place 1c0b18ae): iteration
+10 total 46,401; hotspots x 300-350, y 500-650 (7,057 + 4,500 + 2,929 + 1,543 = 16,029) beside u_cap (6,281), u_stream1 (3,889),
+u_stream2 (2,620); NEXT_ITERATION class OVER-MACRO, fix widen-channel.  Lever (one): widen the channel between u_cap and
+u_stream1/u_stream2 at x ~300-350 by moving u_stream1/u_stream2 east by one channel step (plan row: their sites), outline and
+pins unchanged.  PREDICTION: the x 300-350/y 500-650 hotspot at iteration 10 down >= 50% (<= 8,000) and total <= 36,000.
+FALSIFIED if that hotspot falls < 20% (> 12,800) or the total >= 44,000.
+Needed before launch: the live-plan regen route for these two types (S81-OVFSTOP-10's kit_wave private-spec recipe) plus a
+plan-row overlay for port seats (t3) and macro sites (t4) -- I will post the exact overlay rows before building; t4's owner
+of record is S81-DSDV-OUTLINE (not live): I take it as COORD assigned.

@@ -1299,3 +1299,86 @@ Each check: `route_bind.py check --odb <copy> --image openroad/orfs:asap7lock-ot
 - Re-staging from AGIdock is in progress; the launcher picks each one up on base.ok.
 
 PR #343 (F1, the cut-row fix): the column census is in the body, newline rule only, 3 mutants red; not merged by me.
+
+## 2026-12-19T12:54Z SIGN-QC-HEAD-R2 [-> COORD] resumed after the limit: K3 deciding check, wave 1, 23-unit sweep, timing, driver retirement
+
+### K3: the owner's sign-off deck on w457 at the 13 router-check boxes (EXTRACTED)
+
+- **Deck:** KLayout + the ORFS ASAP7 `make drc` deck (platforms/asap7/drc/asap7.lydrc), the deck merged_gds_drc.py runs for macro blocks.
+- **Why not merged_gds_drc.py itself:** it checks only windows around hard cores, and w457 has none, so it ended with no windows. I therefore ran the same deck on the whole merged GDS that merged_gds_drc.py built from w457's db dbc8f86a87b7 (`--deck full` prep; 8,071 s; report …/k3_klayout_w457/mdrc/full_merged.lyrdb).
+- **Result: KLayout flags NONE of the 13 boxes.** Match by box overlap with 0.05 µm tolerance; 328 of its 335 items are in the top cell, so they share the router report's coordinate frame. All 13 boxes (7 on M1, 6 on M2, clock net vs VDD/VSS) are clean in the sign-off deck, and the deck reports no M2 rule anywhere.
+- **What it does flag elsewhere:** V1.S.4 183, M4.S.5 122, unnamed 23, M1.S.6 2, LIG.S.4-5 2, V4.M5.AUX.2 2, V2.M3.AUX.2 1. None is at the 13 boxes.
+- **Not yet known:** whether those 335 are pre-existing. That needs the same deck on the pre-repair base 83ec8d8b (about 2 h); say if you want it.
+- **Leftovers at the 13 boxes:** 0 obstructions and 0 blockages in the db. Route guides are present near all 13, as they are everywhere in a routed db; no stale-guide evidence.
+- **So, per your rule:** the sign-off deck is clean at the router-check locations, and the router check-only is a stricter or different engine. The mark on w457 / w517 / ctl_repair4_leaf stays INFORMATIONAL. (The KLayout run was on w457; w517 and ctl_repair4_leaf have the same class and were not run.)
+
+### Wave 1 (recipes 1 + 2 only, wired/open gate)
+
+| unit | base real | repaired real (drc_truth) | gate (signal / wired / open / warnings) | route_bind |
+|---|---|---|---|---|
+| coll_ftc | 8 | **0** (e1d599981dca) | PASS 275,343 = 275,343, open 0 → 0, 0 | re-run at 160 GB (the first try hit Oom at 32 GB) |
+| slw_su_l1__clcc9d0155 | 8 | **0** (fce4b766627d) | PASS 202,175 =, 0 → 0, 0 | re-running |
+| sle_fe_v1__cl1cbb7497 | 13 | 1 | PASS 450,563 =, 0 → 0, 0 | re-running |
+| slw_fw_v1__clf51c11d8__cl592e3d37 | 31 | 2 | PASS 580,012 =, 0 → 0, 0 | re-running |
+| slw_fw_v2__cl8f84514c | 11 | 3 | PASS 458,444 =, 0 → 0, 0 | re-running |
+| slw_su_l0__cl1e5219ea | 8 | 2 | PASS 245,760 =, 0 → 0, 0 | re-running |
+| hd_ctl_n, hd_st_n3_turn, sle_sc_v2, slw_st_a_v1 ×2, slw_st_b_v1__cle6023ec2 | 1 / 5 / 6 / 2 / 5 / 5 | – | – | – |
+
+- **The last six:** recipe 1 failed with DRT-0155 (a forced M7/M8 ceiling vs existing M8/M9 guides). They are re-running with recipe 2 (the DRT-0155 fallback drops the ceiling), under the gated script.
+- **Credit for coll_ftc and slw_su_l1__clcc9d0155:** via #329's credit_repair once merged, after the judged sweep row and the route_bind count.
+
+### 23 HEAD/QC DRC-unknown units, all swept on their COUNTED sha (synced to evidence/SIGNED-DRC-SWEEP2/results.tsv)
+
+- **real 0, 5 units (newly DRC-proven):** hd_ctl, hd_spn_eshim_rx, hd_spn_wshim_rx, hd_turn_b, qc_cland_w515_n_d8_local32_codex.
+- **real > 0, 18 units (now judged DRC FAIL, no longer unknown):**
+
+  | unit | real |
+  |---|---|
+  | hd_turn_a | 1 |
+  | cbf_q00__cl1b5a6458 | 6 |
+  | cbf_q01 | 9 |
+  | cbf_q11 | 1 |
+  | cbn_q00__cld7bf7197 | 12 |
+  | cbn_q01__cld9ff4c40 | 7 |
+  | cbn_q01__cldd6ea846 | 14 |
+  | cbx_q10__cl89936551_h | 3 |
+  | sle_fw_v3 | 9 |
+  | sle_st_a_v1__cl67389ecd | 11 |
+  | sle_st_a_v1__cl989804f6__cl18eece69 | 11 |
+  | sle_st_a_v1__cl989804f6__cled3c1d7b | 10 |
+  | sle_st_a_v2__pv30dda31f__pv88773f93 | 10 |
+  | sle_st_a_v2__pv30dda31f__pvd2ec7769 | 3 |
+  | sle_st_a_v2__pv4242de79 | 5 |
+  | sle_stm_v1__cl27746664 | 7 |
+  | sle_su_l1__cl5ea486db | 12 |
+  | slw_st_a_v2__cl9f076a5c | 6 |
+
+### Timing
+
+| unit | state | first TT | db |
+|---|---|---|---|
+| coll_core | **FAILED (exit 3)**: clock RESTORE no gain (margin −433.02 → −128.97 but failing ends 4,929 → 5,649); pads RESTORE no gain; setup RESTORE "the base's router DRC count is unreadable" | −433.02 | COUNTED 272454ab |
+| hd_lep0N | running (intel2): setup step after the first sign-off | −221.74 (FF −126.76, DRC 79) | c6d3baaca18c |
+| slw_su_c__cl92142dac | running (epyc14): setup step 0 KEEP | −292.15 (12,524 failing ends) | COUNTED ab7b162bc753 |
+| cbf_q00_s2 (unowned empty marker; measurement) | running (intel3): setup step 2 RESTORE no gain | −119.55 (6,179 ends) | COUNTED 75813ea9564b |
+| slw_su_l1__cla2a78701 | re-running | – | COUNTED bfd909d09b7c |
+
+slw_su_l1__cla2a78701 detail:
+- The fresh sign-off refused: "OT_TIMING_LIBS TT: missing Liberty cell BUFx2_ASAP7_75t_L for connected instance input266".
+- Cause: the counted db carries LVT cells, but the record kit loads only RVT liberty (ASAP7_USE_VT unset). That is the CK_ERRORS / 28,379-unconstrained cause behind the 12-17 SIGNED-EXCLUDE.
+- Now re-running with a private copy of the record kit plus `export ASAP7_USE_VT = RVT LVT` (sul1_fresh_so/kit_lvt). The base db and SDC are unchanged.
+
+Memory sampler caveat:
+- Peak "rss_kit_GB" reads ≤ 1.3 GB because the work runs inside docker containers and the sampler sees only host processes. That number is NOT the job's memory.
+- The container peaks seen on the hosts (max docker peak 61 GB on intel2) are host-wide, not per job.
+- A per-container peak needs the cgroup memory.peak of each oth-* unit. I fix the sampler next.
+
+### Sweep drivers (#343 N1)
+
+- Deployed driver_v5.sh = main b97b2681b83 (#312 + #321 + #331 + #343). sweep_done.sh and sweep_clear.sh swapped by rename (.bak-pre343 kept). README_DRIVERS.txt marks every older driver RETIRED.
+- No new sweep starts on an old driver.
+- **Old (unlocked) drivers still running**, left to finish, not killed:
+  - driver_sqh2.sh: epyc10 ×1, epyc13 ×2, intel3 ×2 (todo_sqh2_1217_*);
+  - driver_sqh2_retry.sh: epyc14 ×1 (todo_sqh2_kvbig_epyc14).
+- No driver_v5 starts on those hosts and todos while they run.
+- The driver_v3 unknown-units sweeps finished.
