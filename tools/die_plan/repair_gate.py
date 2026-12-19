@@ -13,6 +13,13 @@ and writes the database without the in-session restore.  A database counted at r
       PASS needs ALL of: signal nets (non-special, non-PG, >= 2 connections) equal to the base; wired >= base wired; open == 0;
       every net of NETS.txt present and wired; 0 lines matching STA-0361|not found|no pins in LOG (when given).
 
+Default image: openroad/orfs:asap7lock (repo convention, OT_ORFS_IMAGE overrides).  The fleet chains run asap7lock-ot6: pass
+`--image openroad/orfs:asap7lock-ot6` there (the receipt records the image id actually used).  `restore --clk-freeze-tcl PATH` names a host
+file sourced in place of /dp/clk_freeze.tcl (default unchanged).
+
+GATE-5 fails closed: a verdict that did not look at anything is NOT_RUN (exit 2), never PASS and never FAIL: zero signal nets in either
+database, a missing count key, or `--nets` given but empty / without its counts.
+
 The database work runs in the OpenROAD image (docker, no network); the die_plan dir is mounted read-only at /dp.  A count that
 cannot be taken is NOT_RUN, never a pass."""
 import argparse
@@ -105,11 +112,12 @@ def restore(base, repaired, out, image=DEFAULT_IMAGE, runner=subprocess.run, dk=
     if types.exists():
         types.unlink()
     m = Mounts()
-    extra = {"OT_CLK_FREEZE_TCL": clk_freeze} if clk_freeze else {}
+    extra = {"OT_CLK_FREEZE_TCL": m.path(clk_freeze)} if clk_freeze else {}
     r1 = _or(["/dp/repair_gate_types.tcl"], m, dict(OT_IN=m.path(base), OT_TYPES=m.path(types, rw=True), **extra), image, runner, dk, tool_dir, mem_gb, cpus)
     if r1.returncode != 0 or not types.is_file():
         return dict(status="NOT_RUN", reason="base wire-type dump failed rc %s" % r1.returncode, log=(r1.stdout or "")[-400:] + (r1.stderr or "")[-400:])
     m = Mounts()
+    extra = {"OT_CLK_FREEZE_TCL": m.path(clk_freeze)} if clk_freeze else {}
     r2 = _or(["/dp/repair_gate_restore.tcl"], m, dict(OT_IN=m.path(repaired), OT_OUT=m.path(out, rw=True), OT_TYPES=m.path(types), **extra),
              image, runner, dk, tool_dir, mem_gb, cpus)
     lines = [ln for ln in (r2.stdout or "").splitlines() if ln.startswith("OT_RESTORE")]
@@ -142,8 +150,25 @@ def count_nets(db, nets=None, image=DEFAULT_IMAGE, runner=subprocess.run, dk=Non
     return None
 
 
-def evaluate(base, out, log_hits=None):
-    """GATE-5 terms from the two NETCOUNT dicts (out may carry the nets_* keys) -> (ok, {term: bool}).  PASS needs every term."""
+class CannotCount(ValueError):
+    """the counts do not allow a verdict (nothing was looked at): NOT_RUN, exit 2"""
+
+
+def evaluate(base, out, log_hits=None, need_nets=False):
+    """GATE-5 terms from the two NETCOUNT dicts (out carries the nets_* keys when a NETS list was given) -> (ok, {term: bool}).
+    PASS needs every term.  Raises CannotCount when a count is absent or looked at nothing (0 signal nets, empty NETS list)."""
+    for nm, d in (("base", base), ("db", out)):
+        for k in ("signal_nets", "wired", "open"):
+            if not isinstance(d.get(k), int) or isinstance(d.get(k), bool):
+                raise CannotCount("%s count '%s' missing" % (nm, k))
+        if d["signal_nets"] <= 0:
+            raise CannotCount("%s has 0 signal nets: nothing was counted" % nm)
+    if need_nets:
+        for k in ("nets_listed", "nets_missing", "nets_unwired"):
+            if not isinstance(out.get(k), int):
+                raise CannotCount("NETS count '%s' missing" % k)
+        if out["nets_listed"] <= 0:
+            raise CannotCount("NETS list is empty: no net was checked")
     terms = {
         "signal_nets_equal": out["signal_nets"] == base["signal_nets"],
         "wired_not_below_base": out["wired"] >= base["wired"],
@@ -171,7 +196,10 @@ def gate5(base, db, nets=None, route_log=None, image=DEFAULT_IMAGE, runner=subpr
     if nb is None or no is None:
         return dict(verdict="NOT_RUN", reason="net count did not run on %s" % ("base" if nb is None else "db"))
     hits = log_hits(route_log) if route_log else []
-    ok, terms = evaluate(nb, no, hits)
+    try:
+        ok, terms = evaluate(nb, no, hits, need_nets=bool(nets))
+    except CannotCount as e:
+        return dict(verdict="NOT_RUN", reason=str(e), base=nb, out=no)
     return dict(verdict="PASS" if ok else "FAIL", terms=terms, base=nb, out=no, route_log_hits=len(hits), route_log_first=hits[:5],
                 base_sha256=sha256(base), db_sha256=sha256(db), image=image_id(image, runner, dk))
 
@@ -188,6 +216,7 @@ def main(argv=None):
         if name == "restore":
             p.add_argument("--in", dest="inp", required=True)
             p.add_argument("--out", required=True)
+            p.add_argument("--clk-freeze-tcl", help="host path of the clk_freeze.tcl to source (default /dp/clk_freeze.tcl)")
         else:
             p.add_argument("--db", required=True)
             p.add_argument("--nets")
@@ -195,7 +224,7 @@ def main(argv=None):
             p.add_argument("--out", help="also write the receipt here")
     a = ap.parse_args(argv)
     if a.cmd == "restore":
-        r = restore(a.base, a.inp, a.out, a.image, mem_gb=a.mem, cpus=a.cpus)
+        r = restore(a.base, a.inp, a.out, a.image, mem_gb=a.mem, cpus=a.cpus, clk_freeze=a.clk_freeze_tcl)
         if "restored" in r:
             print("OT_RESTORE restored %d unchanged %d failed %d" % (r["restored"], r["unchanged"], r["failed"]))
         print(json.dumps(r, sort_keys=True))

@@ -78,6 +78,101 @@ def test_log_hits_match_the_three_patterns_only(tmp_path):
     assert [h.split()[0] for h in RG.log_hits(p)] == ["[WARNING", "port", "instance"]
 
 
+def test_evaluate_fails_closed_when_nothing_was_counted():
+    # MUTATION: drop the `signal_nets <= 0` check -> two empty databases (0 == 0, 0 >= 0, open 0) read PASS -> red
+    zero = {"signal_nets": 0, "wired": 0, "open": 0}
+    for b, o in ((zero, zero), (zero, GOOD), (BASE, dict(GOOD, signal_nets=0, wired=0))):
+        with pytest.raises(RG.CannotCount):
+            RG.evaluate(b, o, [])
+
+
+def test_evaluate_fails_closed_on_absent_count_keys():
+    # MUTATION: read the keys with .get(k, 0) instead of requiring them -> red
+    for k in ("signal_nets", "wired", "open"):
+        with pytest.raises(RG.CannotCount):
+            RG.evaluate({kk: v for kk, v in BASE.items() if kk != k}, GOOD, [])
+        with pytest.raises(RG.CannotCount):
+            RG.evaluate(BASE, {kk: v for kk, v in GOOD.items() if kk != k}, [])
+
+
+def test_evaluate_fails_closed_on_an_empty_or_uncounted_nets_list():
+    # MUTATION: drop the `nets_listed <= 0` check, or the nets_* key requirement -> red
+    ok, _ = RG.evaluate(BASE, dict(GOOD, nets_listed=3), [], need_nets=True)
+    assert ok
+    with pytest.raises(RG.CannotCount):
+        RG.evaluate(BASE, dict(GOOD, nets_listed=0), [], need_nets=True)
+    for k in ("nets_listed", "nets_missing", "nets_unwired"):
+        with pytest.raises(RG.CannotCount):
+            RG.evaluate(BASE, {kk: v for kk, v in dict(GOOD, nets_listed=3).items() if kk != k}, [], need_nets=True)
+    with pytest.raises(RG.CannotCount):
+        RG.evaluate(BASE, {kk: v for kk, v in GOOD.items() if kk not in ("nets_listed",)}, [], need_nets=True)
+
+
+def _counts_runner(base, out):
+    def run(argv, capture_output=False, text=False, **kw):
+        s = " ".join(argv)
+        r = types.SimpleNamespace(returncode=0, stdout="", stderr="")
+        if "image inspect" in s:
+            r.stdout = "sha256:" + "cd" * 32
+        elif "repair_gate_netcount.py" in s:
+            d = out if any(a.endswith("/db.odb") for a in argv) else base
+            r.stdout = ("NETCOUNT " + json.dumps(d) + "\n") if d is not None else ""
+        return r
+    return run
+
+
+def _gate_fake(tmp_path, base, out, nets_text=None):
+    (tmp_path / "base.odb").write_bytes(b"b")
+    (tmp_path / "db.odb").write_bytes(b"d")
+    nets = None
+    if nets_text is not None:
+        nets = tmp_path / "n.txt"
+        nets.write_text(nets_text)
+    return RG.gate5(tmp_path / "base.odb", tmp_path / "db.odb", nets, image=IMAGE, runner=_counts_runner(base, out), dk=["docker"])
+
+
+def test_gate5_exit_2_not_1_for_zero_nets_empty_nets_file_and_one_missing_count(tmp_path):
+    # MUTATION: gate5 reports FAIL instead of NOT_RUN for CannotCount (or lets it propagate) -> red
+    zero = {"signal_nets": 0, "wired": 0, "open": 0}
+    assert _gate_fake(tmp_path, zero, zero)["verdict"] == "NOT_RUN"
+    assert _gate_fake(tmp_path, BASE, dict(GOOD, nets_listed=0), nets_text="")["verdict"] == "NOT_RUN"
+    assert _gate_fake(tmp_path, BASE, None)["verdict"] == "NOT_RUN"           # one count did not come back
+    assert _gate_fake(tmp_path, None, GOOD)["verdict"] == "NOT_RUN"
+    assert _gate_fake(tmp_path, BASE, {"signal_nets": 100, "wired": 100})["verdict"] == "NOT_RUN"   # a key missing
+    assert _gate_fake(tmp_path, BASE, GOOD)["verdict"] == "PASS"
+    assert _gate_fake(tmp_path, BASE, dict(GOOD, nets_listed=1, nets_missing=1), nets_text="x\n")["verdict"] == "FAIL"
+
+
+def test_cli_clk_freeze_tcl_reaches_restore(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(RG, "restore", lambda *a, **k: seen.update(k) or dict(status="RESTORED", restored=0, unchanged=0, failed=0))
+    RG.main(["restore", "--base", "b", "--in", "i", "--out", "o", "--clk-freeze-tcl", "/x/cf.tcl"])
+    assert seen["clk_freeze"] == "/x/cf.tcl"
+    seen.clear()
+    RG.main(["restore", "--base", "b", "--in", "i", "--out", "o"])
+    assert seen["clk_freeze"] is None
+
+
+def test_clk_freeze_tcl_is_mounted_and_named_in_the_container_env(tmp_path):
+    (tmp_path / "base.odb").write_bytes(b"b")
+    (tmp_path / "rep.odb").write_bytes(b"r")
+    d2 = tmp_path / "other"
+    d2.mkdir()
+    (d2 / "cf.tcl").write_text("")
+    run = _fake_runner({})
+    RG.restore(tmp_path / "base.odb", tmp_path / "rep.odb", tmp_path / "out.odb", IMAGE, runner=run, dk=["docker"], clk_freeze=d2 / "cf.tcl")
+    runs = [c for c in run.calls if "repair_gate_restore.tcl" in " ".join(c)]
+    flat = " ".join(runs[0])
+    assert "%s:/m" % d2.resolve() in flat and "OT_CLK_FREEZE_TCL=/m" in flat and flat.count("OT_CLK_FREEZE_TCL=") == 1
+    assert all("OT_CLK_FREEZE_TCL" not in " ".join(c) for c in _fake_calls_default(tmp_path))
+
+
+def _fake_calls_default(tmp_path):
+    run = _fake_runner({})
+    RG.restore(tmp_path / "base.odb", tmp_path / "rep.odb", tmp_path / "out.odb", IMAGE, runner=run, dk=["docker"])
+    return run.calls
+
+
 # fake docker: answers the netcount / restore calls from canned data and records argv
 
 def _fake_runner(counts, restore_line=None, write_out=True):
@@ -240,7 +335,7 @@ END LIBRARY
 NETS = ["a", "b", "c", "d"]
 
 
-def _def(types_by_net, nets=NETS):
+def _def(types_by_net, nets=NETS, extras=False):
     comps = "".join(" - u%d CELL + PLACED ( %d 0 ) N ;\n" % (i, 1000 * i) for i in range(2 * len(nets)))
     body = ""
     for i, n in enumerate(nets):
@@ -250,16 +345,24 @@ def _def(types_by_net, nets=NETS):
             x = 100 + 1000 * (2 * i)
             wire = "\n   + %s M2 ( %d 120 ) ( %d 500 ) ( %d 900 )" % (t, x, x, x)
         body += " - %s ( u%d Z ) ( u%d A )%s ;\n" % (n, 2 * i, 2 * i + 1, wire)
+    nn, nc, special = len(nets), 2 * len(nets), ""
+    if extras:
+        # nets the count must NOT see, all unwired: a POWER-typed net with 2 pins, a 1-pin signal net, a SPECIALNETS signal net
+        comps += "".join(" - u%d CELL + PLACED ( %d 1000 ) N ;\n" % (100 + k, 1000 * k) for k in range(5))
+        body += " - pw ( u100 Z ) ( u101 A ) + USE POWER ;\n - one ( u102 Z ) ;\n"
+        nn += 2
+        nc += 5
+        special = "SPECIALNETS 1 ;\n - sp ( u103 Z ) ( u104 A ) + USE SIGNAL ;\nEND SPECIALNETS\n"
     return """VERSION 5.8 ;
 DESIGN top ;
 UNITS DISTANCE MICRONS 1000 ;
 DIEAREA ( 0 0 ) ( 12000 2000 ) ;
 COMPONENTS %d ;
 %sEND COMPONENTS
-NETS %d ;
+%sNETS %d ;
 %sEND NETS
 END DESIGN
-""" % (2 * len(nets), comps, len(nets), body)
+""" % (nc, comps, special, nn, body)
 
 
 def _docker_ready():
@@ -279,9 +382,9 @@ def _orun(d, script, env=None, python=False):
     return subprocess.run(cmd + [IMAGE, OR_BIN, "-no_init"] + (["-python"] if python else []) + ["-exit", script], capture_output=True, text=True)
 
 
-def _mkdb(d, name, types_by_net, nets=NETS):
+def _mkdb(d, name, types_by_net, nets=NETS, extras=False):
     (d / "t.lef").write_text(LEF)
-    (d / (name + ".def")).write_text(_def(types_by_net, nets))
+    (d / (name + ".def")).write_text(_def(types_by_net, nets, extras))
     (d / "mk.tcl").write_text("read_lef /w/t.lef\nread_def /w/%s.def\nwrite_db /w/%s.odb\n" % (name, name))
     r = _orun(d, "/w/mk.tcl")
     assert (d / (name + ".odb")).is_file(), r.stdout + r.stderr
@@ -388,10 +491,25 @@ proc ot_clk_wire_ops {n} {
     work.mkdir()
     for f in (base, rep, d / "shim.tcl"):
         shutil.copy(f, work / f.name)
-    res = RG.restore(work / "base.odb", work / "rep.odb", work / "out.odb", IMAGE, clk_freeze="/m0/shim.tcl")
+    res = RG.restore(work / "base.odb", work / "rep.odb", work / "out.odb", IMAGE, clk_freeze=work / "shim.tcl")
     assert res["status"] == "FAILED" and res["failed"] == 1 and not (work / "out.odb").exists(), res
-    rc = RG.main(["restore", "--base", str(work / "base.odb"), "--in", str(work / "rep.odb"), "--out", str(work / "out.odb"), "--image", IMAGE])
-    assert rc == 0 and (work / "out.odb").is_file()                    # without the shim the same inputs restore (control)
+    cli = ["restore", "--base", str(work / "base.odb"), "--in", str(work / "rep.odb"), "--out", str(work / "out.odb"), "--image", IMAGE]
+    # MUTATION: main() does not pass a.clk_freeze_tcl on -> the shim is ignored, the restore succeeds -> red
+    assert RG.main(cli + ["--clk-freeze-tcl", str(work / "shim.tcl")]) == 1 and not (work / "out.odb").exists()
+    assert RG.main(cli) == 0 and (work / "out.odb").is_file()          # without the shim the same inputs restore (control)
+
+
+@needs_image
+def test_restore_post_attach_type_check_counts_a_net_that_did_not_become_routed(dbs):
+    # shim: net a always reports FIXED, so the re-encode "did not take".  MUTATION: drop the post-attach `ne {96}` check -> a counted restored, OUT written -> red
+    d, base, rep = dbs
+    _types(d, base)
+    (d / "shim2.tcl").write_text("""source /dp/clk_freeze.tcl
+rename ot_clk_wire_types ot_real_wire_types
+proc ot_clk_wire_types {n} { if {[$n getName] eq "a"} { return {64} }; return [ot_real_wire_types $n] }
+""")
+    out, odb = _restore(d, base, rep, "o5.odb", shim="shim2.tcl")
+    assert "OT_RESTORE FAIL a types 64" in out and "restored 1 unchanged 1 failed 1" in out and not odb.exists(), out
 
 
 @needs_image
@@ -415,11 +533,11 @@ def gdbs(tmp_path_factory):
         pytest.skip("no image")
     d = tmp_path_factory.mktemp("g5")
     allr = {"a": "ROUTED", "b": "ROUTED", "c": "ROUTED", "d": "ROUTED"}
-    base = _mkdb(d, "base", allr)
-    good = _mkdb(d, "good", allr)
-    destroyed = _mkdb(d, "destroyed", dict(allr, c=None))                  # net c lost its wire
-    deleted = _mkdb(d, "deleted", allr, nets=["a", "b", "c"])              # net d deleted (and its two cells)
-    openbase = _mkdb(d, "openbase", dict(allr, d=None))                    # base had an open net d
+    base = _mkdb(d, "base", allr, extras=True)
+    good = _mkdb(d, "good", allr, extras=True)
+    destroyed = _mkdb(d, "destroyed", dict(allr, c=None), extras=True)     # net c lost its wire
+    deleted = _mkdb(d, "deleted", allr, nets=["a", "b", "c"], extras=True) # net d deleted (and its two cells)
+    openbase = _mkdb(d, "openbase", dict(allr, d=None), extras=True)       # base had an open net d
     return d, base, good, destroyed, deleted, openbase
 
 
@@ -429,6 +547,15 @@ def test_gate5_passes_on_an_identical_database(gdbs):
     r = RG.gate5(base, good, image=IMAGE)
     assert r["verdict"] == "PASS" and r["out"]["signal_nets"] == 4 and r["out"]["wired"] == 4 and r["out"]["open"] == 0, r
     assert len(r["base_sha256"]) == 64 and len(r["db_sha256"]) == 64 and r["image"]
+
+
+@needs_image
+def test_netcount_ignores_special_power_and_single_pin_nets(gdbs):
+    # the fixture carries three unwired nets that are not signal nets: `pw` (USE POWER, 2 pins), `one` (1 pin), `sp` (SPECIALNETS).
+    # MUTATION: drop `n.isSpecial()` / drop the POWER|GROUND test / drop the `conns < 2` skip in the helper -> that net reads open -> red
+    d, base, good, *_ = gdbs
+    r = RG.count_nets(base, image=IMAGE)
+    assert r["signal_nets"] == 4 and r["wired"] == 4 and r["open"] == 0 and r["open_names"] == [], r
 
 
 @needs_image
