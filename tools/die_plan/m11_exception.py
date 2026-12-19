@@ -61,6 +61,14 @@ Every other check (a)-(d), UNIT and DUP still applies.  The row is LABELLED: cou
 `basis=OWNER-WAIVER ref=<REF>; M9 stop evidence <path:line>`, and names the authorisation row (line, sha256, hub commit), the bound unit
 and the sha256 of the cited GRT log and of run_grt.log, so count / audit tools can tell a waiver from an evidenced M9 failure.
 Without --owner-waiver nothing changes.
+
+PROVISIONAL ROW (P9 12-18, R84): `add --provisional "OWNER MM-DD"` writes the row BEFORE the M11 kit has run, from the M9 failure alone:
+(a) STACK13, (d) the M9 pair with the SAME macro placement sha256 and density, (e) --m9-fail-cite, and the pinned owner ref against the
+hub's OWNER-RULES (as --owner-waiver does).  It skips (b)/(c): the M11 kit has no GRT yet.  The row is counted `arm (not counted;
+basis=PROVISIONAL)`: the hold (ot_m12_hold.exceptions) and stack13_postgen (--exceptions FILE, the same reader) both honour it, so the
+three gates (LAYER_PROBE file, OT_LAYER_PROBE, plan stack_exception) are one row.  It is CONFIRMED by the same `add` WITHOUT --provisional
+once the kit's own GRT exists (every check (a)-(e) runs; the provisional row is replaced, not duplicated) or STRUCK by
+`strike --unit U --why TEXT` (counted becomes `struck ...`: grants nothing).  A provisional row is never a count.
   SSH / RACE       a host that cannot be read, or a file changed by another writer during the append, writes nothing
 
 ADMISSION TOKEN.  ot_m12_hold.judge() admits a kit when ANY component of its path equals a listed unit, and
@@ -136,6 +144,9 @@ NEG_WINDOW = 2                       # sentences each side of the allowing one; 
 NEGATION = re.compile(r"\b(?:not|never|no|none|cannot|\w+n['’]t|without|against|hold|stop|wait|later|but|once|after|if|until|forbid\w*|den(?:y|ied)|disallow\w*|prohibit\w*|refus\w*|ban(?:ned)?|bar(?:red)?|reject\w*|unless|except|yet)\b", re.I)
 WAIVER_BASIS = "basis=OWNER-WAIVER"
 WAIVER_COUNTED = "arm (not counted; %s)" % WAIVER_BASIS
+PROVISIONAL_BASIS = "basis=PROVISIONAL"            # P9 12-18: a row written before the M11 kit's own GRT exists
+PROVISIONAL_COUNTED = "arm (not counted; %s)" % PROVISIONAL_BASIS
+STRUCK_COUNTED = "struck (not counted; basis=PROVISIONAL-STRUCK)"   # no longer starts with "arm": the hold and postgen grant nothing
 ARM_LABEL = "# ARM-SETTING"
 ARM_EXPORT = re.compile(r"^\s*export\s+([A-Za-z_]\w*)\s*=\s*\S.*$")
 ASSIGN_KEY = re.compile(r"^\s*(?:override\s+)?(?:export\s+)?([A-Za-z_]\w*)\s*[:?+]?=")
@@ -721,6 +732,25 @@ def unit_tokens(kit):
     return [t for t in dict.fromkeys((parts[-3], parts[-1])) if not re.search(r"\s", t) and HOLD.grantable(t)]
 
 
+def provisional_row(args, fs, fs9, kit9, unit, layer, text):
+    """P9 12-18: the row for an M11 arm that has not run yet: checks (a) (d) (e) and the owner ref, no GRT of its own"""
+    if getattr(args, "owner_waiver", None) is not None:
+        raise Refused("PROVISIONAL", "--provisional with --owner-waiver: use one or the other")
+    kit = args.kit.rstrip("/")
+    sha, where, _mp = macro_sha(fs, kit, text)
+    if sha is None:
+        raise Refused("M9-PAIR", "kit has no macro placement file at %s" % where)
+    _, cfg9_t = check_m9(fs9, kit9, sha, where, text)
+    m9 = check_m9_fail(fs9, kit9, cfg9_t, args.m9_fail_cite, Fs(args.m9_fail_host, fs9.run))
+    rule = check_owner_ref(hub_fs(fs9.run), args.provisional.strip())
+    reason = ("%s ref=%s (%s); PROVISIONAL until the M11 kit's own GRT confirms it (add without --provisional) or it is struck; "
+              "stack13 %s arm vs M9 comparison kit; macro_place sha256 %s; M9 kit %s (%s); coord-ref %s"
+              % (PROVISIONAL_BASIS, clean(args.provisional), rule, layer, sha, fs9.where(kit9), m9, args.coord_ref))
+    vals = {"unit": unit, "layer": layer, "reason": reason, "owner": args.owner or "-", "counted": PROVISIONAL_COUNTED,
+            "die": args.die or "-", "db_sha12": args.db or "-"}
+    return [clean(vals[c]) for c in COLUMNS]
+
+
 def build_row(args, fs=None, fs9=None):
     """every check, in order (a) (b) (c) (d) -> the row's values in COLUMNS order"""
     kit, kit9 = args.kit.rstrip("/"), args.m9_kit.rstrip("/")
@@ -737,6 +767,8 @@ def build_row(args, fs=None, fs9=None):
                       "every M10/M11 kit" % (unit, kit, ", ".join(tokens)))
     text = kit_text(fs, kit)
     layer = check_stack13(text, fs.where(os.path.join(kit, "config.mk")))
+    if getattr(args, "provisional", None) is not None:
+        return provisional_row(args, fs, fs9, kit9, unit, layer, text)
     log, l21, l96, ltot, tot, fresh = check_grt(fs, kit, layer, text)
     sha, where, mp = macro_sha(fs, kit, text)
     if sha is None:
@@ -770,6 +802,67 @@ def build_row(args, fs=None, fs9=None):
     return [clean(vals[c]) for c in COLUMNS]
 
 
+def _unit_lines(lines, unit):
+    """indexes of the data lines (bytes) whose column 0 is unit"""
+    return [i for i, ln in enumerate(lines) if ln.strip() and not ln.startswith(b"#")
+            and ln.split(b"\t")[0].strip().decode(errors="replace") == unit]
+
+
+def _counted(line):
+    """column 4 (`counted`) of a data line (bytes), "" when the line is short"""
+    cols = line.decode(errors="replace").split("\t")
+    return cols[4].strip() if len(cols) > 4 else ""
+
+
+def strike_row(path, unit, why, dry_run=False):
+    """P9: strike a unit's PROVISIONAL row (the M11 kit's own GRT did not confirm it, or the arm is abandoned): its `counted` column becomes
+    STRUCK_COUNTED and the reason is kept with ` | STRUCK: <why>` appended, so the hold and stack13_postgen grant nothing.  Only a provisional
+    row can be struck (a full evidenced row is history, not a promise).  Same lock / atomic replace / race check as append_row."""
+    if not why.strip():
+        raise Refused("STRIKE", "--why is empty: a struck row names its reason")
+    path = os.path.realpath(path)
+    d = os.path.dirname(path)
+    dfd = os.open(d, os.O_RDONLY)
+    try:
+        fcntl.flock(dfd, fcntl.LOCK_EX)
+        try:
+            old = Path(path).read_bytes()
+        except OSError as e:
+            raise Refused("NO-FILE", "cannot read %s: %s" % (path, e))
+        header_columns(old.decode(errors="replace"))
+        lines = old.split(b"\n")
+        idx = _unit_lines(lines, unit)
+        if len(idx) != 1:
+            raise Refused("STRIKE", "%s has %d rows for unit %s, expected exactly one" % (path, len(idx), unit))
+        cols = lines[idx[0]].decode(errors="replace").split("\t")
+        if len(cols) < 7 or PROVISIONAL_BASIS not in cols[4] or not cols[4].startswith("arm"):
+            raise Refused("STRIKE", "the row of %s is not a provisional arm row (counted %r): only a provisional row is struck" % (unit, cols[4:5]))
+        cols[2] = clean(cols[2] + " | STRUCK: " + why)
+        cols[4] = STRUCK_COUNTED
+        new_line = "\t".join(cols)
+        lines[idx[0]] = new_line.encode()
+        if dry_run:
+            return new_line + "\n"
+        st = os.stat(path)
+        fd, tmp = tempfile.mkstemp(dir=d, prefix=".m11exc.", suffix=".tmp")
+        try:
+            with os.fdopen(fd, "wb") as f:
+                f.write(b"\n".join(lines))
+                f.flush()
+                os.fsync(f.fileno())
+            os.chmod(tmp, st.st_mode & 0o7777)
+            if Path(path).read_bytes() != old:
+                raise Refused("RACE", "%s changed while the row was being struck; nothing written, run again" % path)
+            os.replace(tmp, path)
+        except BaseException:
+            if os.path.exists(tmp):
+                os.unlink(tmp)
+            raise
+        return new_line + "\n"
+    finally:
+        os.close(dfd)
+
+
 def append_row(path, row, dry_run=False):
     """append one row atomically; refuse a duplicate unit; the bytes of the existing file are kept as its prefix"""
     path = os.path.realpath(path)                 # a symlinked lanes file keeps its link; the target is replaced
@@ -783,10 +876,18 @@ def append_row(path, row, dry_run=False):
             raise Refused("NO-FILE", "cannot read %s: %s" % (path, e))
         text = old.decode(errors="replace")
         header_columns(text)
-        if row[0] in existing_units(text):
-            raise Refused("DUP", "%s already has a row for unit %s" % (path, row[0]))
         line = ("\t".join(row) + "\n").encode()
-        new = old + (b"" if not old or old.endswith(b"\n") else b"\n") + line
+        if row[0] in existing_units(text):
+            # P9: a full evidenced row CONFIRMS the unit's provisional row (replaced in place); anything else is a duplicate
+            lines = old.split(b"\n")
+            idx = _unit_lines(lines, row[0])
+            if not (len(idx) == 1 and PROVISIONAL_BASIS in _counted(lines[idx[0]]) and _counted(lines[idx[0]]).startswith("arm")
+                    and PROVISIONAL_BASIS not in row[4]):
+                raise Refused("DUP", "%s already has a row for unit %s" % (path, row[0]))
+            lines[idx[0]] = line.rstrip(b"\n")
+            new = b"\n".join(lines)
+        else:
+            new = old + (b"" if not old or old.endswith(b"\n") else b"\n") + line
         if dry_run:
             return line.decode()
         st = os.stat(path)
@@ -825,6 +926,9 @@ def main(argv=None, fs=None, fs9=None):
                    + WAIVER_BASIS)
     a.add_argument("--m9-stop-cite", default="", help="with --owner-waiver: PATH:LINE of the M9 kit's last 'OT congestion iteration' line")
     a.add_argument("--m9-stop-overflow", default="", help="with --owner-waiver: the 2D overflow that line shows")
+    a.add_argument("--provisional", default=None, metavar="REF", help="P9: write a PROVISIONAL row before the M11 kit's own GRT exists "
+                   "(checks (a) (d) (e) + the pinned owner ref 'OWNER MM-DD' against the hub's OWNER-RULES; needs --m9-fail-cite); a later "
+                   "`add` without --provisional confirms it in place, `strike` removes the grant")
     a.add_argument("--coord-ref", required=True, help="the COORD ruling / ticket id that approved the arm")
     a.add_argument("--unit", default="", help="admission token (default: the kit dir name); must be a component of --kit")
     a.add_argument("--owner", default=os.environ.get("OT_LANE", ""), help="owning lane (default: $OT_LANE)")
@@ -832,7 +936,20 @@ def main(argv=None, fs=None, fs9=None):
     a.add_argument("--db", default="", help="db_sha12 of a routed DB, when one exists")
     a.add_argument("--file", default=HOLD.EXCEPTIONS, help="exceptions file (default: %(default)s)")
     a.add_argument("--dry-run", action="store_true", help="print the row, write nothing")
+    k = sub.add_parser("strike", help="strike a unit's PROVISIONAL row: it grants nothing afterwards")
+    k.add_argument("--unit", required=True)
+    k.add_argument("--why", required=True, help="why the provisional row is struck (the kit's GRT result, or the arm is abandoned)")
+    k.add_argument("--file", default=HOLD.EXCEPTIONS, help="exceptions file (default: %(default)s)")
+    k.add_argument("--dry-run", action="store_true", help="print the row, write nothing")
     args = ap.parse_args(argv)
+    if args.cmd == "strike":
+        try:
+            line = strike_row(args.file, args.unit, args.why, args.dry_run)
+        except Refused as e:
+            print(str(e), file=sys.stderr)
+            return 2
+        print(("DRY-RUN " if args.dry_run else "STRUCK ") + line, end="")
+        return 0
     if not args.coord_ref.strip():
         print("REFUSED (COORD-REF): --coord-ref is empty", file=sys.stderr)
         return 2

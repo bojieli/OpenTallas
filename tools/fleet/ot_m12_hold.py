@@ -60,13 +60,21 @@ def exceptions(path=None):
     archived OLD-STACK databases (layer M12, or M10 on the superseded plan; counted / unrouted), not arms with an M9 fix
     tried; read by unit alone, 19 of them (kv3_hgi*, hd_lep0N, six QC tiles) would have admitted any new M10/M11 build of
     that name.  They keep granting nothing, as before this fix."""
+    return {r["unit"] for r in exception_rows(path)}
+
+
+def exception_rows(path=None):
+    """the ARM rows of the exceptions file that grant (layer M10 / M11, counted starting "arm", a grantable unit), as dicts
+    unit / layer / reason / counted.  P9 12-18: ONE reader for the hold (exceptions) and for tools/die_plan/stack13_postgen.py, so a
+    provisional row (counted `arm (not counted; basis=PROVISIONAL)`, written by m11_exception.py add --provisional) is seen by both.
+    A struck row (counted `struck ...`) no longer starts with "arm" and grants nothing.  An unreadable file grants none."""
     try:
         with open(path or EXCEPTIONS) as f:
             rows = [[c.strip() for c in ln.rstrip("\n").split("\t")] for ln in f if ln.strip() and not ln.startswith("#")]
     except OSError:
-        return set()
-    return {r[0] for r in rows if len(r) > 4 and r[0] and r[0] != "unit" and r[1] in ("M10", "M11") and r[4].startswith("arm")
-            and grantable(r[0])}
+        return []
+    return [dict(unit=r[0], layer=r[1], reason=r[2] if len(r) > 2 else "", counted=r[4]) for r in rows
+            if len(r) > 4 and r[0] and r[0] != "unit" and r[1] in ("M10", "M11") and r[4].startswith("arm") and grantable(r[0])]
 
 
 # names that are never an exception unit: path components shared by many kits (judge() matches ANY component), and lane dirs

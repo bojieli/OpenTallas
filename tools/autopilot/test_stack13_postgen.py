@@ -18,7 +18,7 @@ sys.path.insert(0, str(HERE))
 import kit_wave as KW  # noqa: E402
 
 REPO = HERE.parents[1]
-COPY = ("stack13.py", "stack13_postgen.py", "kit_m9_cap_check.py", "signoff.py", "sdc_lint.py", "signoff_profile.py")
+COPY = ("stack13.py", "stack13_postgen.py", "kit_m9_cap_check.py", "signoff.py", "sdc_lint.py", "signoff_profile.py", "m11_exception.py")
 SCHEMA_STUB = '''import json
 from pathlib import Path
 def load(p):
@@ -46,6 +46,8 @@ def rt(tmp_path):
     for n in COPY:
         shutil.copy(REPO / "tools" / "die_plan" / n, dp / n)
     (dp / "schema.py").write_text(SCHEMA_STUB)
+    (r / "tools" / "fleet").mkdir()
+    shutil.copy(REPO / "tools" / "fleet" / "ot_m12_hold.py", r / "tools" / "fleet" / "ot_m12_hold.py")   # P9: the reader of the exceptions file
     (r / "physical" / "common_flow").mkdir(parents=True)
     (r / "physical" / "common_flow" / "stack13").symlink_to(REPO / "physical" / "common_flow" / "stack13")
     return r
@@ -302,7 +304,55 @@ def test_the_documented_override_is_logged_and_lets_a_low_ceiling_through(tmp_pa
     assert rec["max_layer"] == "M8" and rec["low_stack_reason"] == LOWR["OT_ALLOW_LOW_STACK_REASON"]
 
 
-def test_m10_m11_need_the_plans_listed_exception(tmp_path):
+EXC_HEADER = "# unit\tlayer\treason\towner\tcounted\tdie\tdb_sha12\n"
+
+
+def exc_file(tmp_path, monkeypatch, *rows):
+    """HOME -> tmp, with ~/coord/lanes/M10-M11-EXCEPTIONS.tsv holding ROWS (the hold's default path, which the tool reads on the build host)"""
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    f = tmp_path / "home" / "coord" / "lanes" / "M10-M11-EXCEPTIONS.tsv"
+    f.parent.mkdir(parents=True)
+    f.write_text(EXC_HEADER + "".join("\t".join(r) + "\n" for r in rows))
+    return f
+
+
+def prov_row(unit="s81_t", layer="M11", counted="arm (not counted; basis=PROVISIONAL)"):
+    return (unit, layer, "basis=PROVISIONAL ref=OWNER 12-18; M9 kit x", "S81", counted, "S81", "-")
+
+
+def test_a_provisional_exceptions_row_stands_in_for_the_plans_stack_exception(tmp_path, monkeypatch):
+    """P9 12-18: the plan lists no stack_exception; the exceptions file's arm row for the kit's unit admits M11 here, as it does at the hold"""
+    f = exc_file(tmp_path, monkeypatch, prov_row())
+    k = m8_kit(tmp_path)
+    ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M11"}}, k, plan(tmp_path), rt(tmp_path))
+    assert ok and '"max_routing_layer": "M11"' in line and '"exception_row"' in line and "PROVISIONAL" in line, line
+    assert json.loads((k / "stack13_postgen.json").read_text())["exception_row"]["unit"] == "s81_t"
+    ceil = json.loads((k / "stack_ceiling.json").read_text())
+    assert ceil["max_layer"] == "M11" and "exceptions file" in json.dumps(ceil)          # the receipt says where the exception came from
+    # each way the row stops granting, one at a time: the kit is refused and untouched
+    for name, row in (("struck", prov_row(counted="struck (not counted; basis=PROVISIONAL-STRUCK)")), ("other unit", prov_row(unit="other_t")),
+                      ("layer M10", prov_row(layer="M10")), ("old stack row", prov_row(counted="counted"))):
+        f.write_text(EXC_HEADER + "\t".join(row) + "\n")
+        d = tmp_path / name.replace(" ", "_")
+        k = m8_kit(d)
+        before = snap(k)
+        ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M11"}}, k, plan(d), rt(d))
+        assert not ok and "stack_exception" in line and "no arm row" in line, (name, line)
+        restored(k, before)
+
+
+def test_the_exceptions_row_never_admits_what_it_does_not_name(tmp_path, monkeypatch):
+    exc_file(tmp_path, monkeypatch, prov_row())
+    k = m8_kit(tmp_path)
+    ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M12"}}, k, plan(tmp_path), rt(tmp_path))     # M12 is never a block layer
+    assert not ok and "M12" in line, line
+    k = m8_kit(tmp_path / "x")
+    ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M11"}}, k, plan(tmp_path / "x", stack_exception={"max": "M10", "reason": "listed"}), rt(tmp_path / "x"))
+    assert not ok, line                                       # a plan that lists a DIFFERENT exception is not overridden by the file
+
+
+def test_m10_m11_need_the_plans_listed_exception(tmp_path, monkeypatch):
+    exc_file(tmp_path, monkeypatch)                           # no row: hermetic against the real hub file
     k = m8_kit(tmp_path / "a")
     ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M11"}}, k, plan(tmp_path / "a"), rt(tmp_path / "a"))
     assert not ok and "stack_exception" in line, line

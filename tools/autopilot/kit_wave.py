@@ -2020,6 +2020,27 @@ open(k+'/stack_ceiling.json','w').write(json.dumps(rec,indent=1)+'\n')
 print('KW_NOTE stack_ceiling.json written by the old-rt fallback: effective signal ceiling %s%s'%(eff,lifted))"""
 
 
+PROBE_KEEP = ".layer_probe_keep"
+
+
+def probe_keep_cmd(W):
+    """P9 12-18 (R84): the shell that runs BEFORE generation wipes W/gen: every W/gen/<unit>/LAYER_PROBE (the measurement marker
+    tools/fleet/ot_m12_hold.py reads) is copied to W/.layer_probe_keep/<unit>, so the wipe no longer deletes it.  Always exits 0."""
+    w = shlex.quote(str(W))
+    return (f'mkdir -p {w}/{PROBE_KEEP} && for f in {w}/gen/*/LAYER_PROBE; do [ -f "$f" ] && '
+            f'cp -p "$f" {w}/{PROBE_KEEP}/"$(basename "$(dirname "$f")")"; done; true')
+
+
+def probe_restore_cmd(W):
+    """P9 12-18: the shell that runs AFTER generation: each regenerated W/gen/<unit>/ gets its LAYER_PROBE back, from the copy
+    probe_keep_cmd took, else from a marker at the wave dir W/LAYER_PROBE (outside gen/, never wiped; one file marks every unit of the
+    wave).  An existing marker is left alone.  Always exits 0."""
+    w = shlex.quote(str(W))
+    return (f'for d in {w}/gen/*/; do [ -d "$d" ] && [ ! -e "$d"LAYER_PROBE ] || continue; u="$(basename "$d")"; '
+            f'if [ -f {w}/{PROBE_KEEP}/"$u" ]; then cp -p {w}/{PROBE_KEEP}/"$u" "$d"LAYER_PROBE; '
+            f'elif [ -f {w}/LAYER_PROBE ]; then cp -p {w}/LAYER_PROBE "$d"LAYER_PROBE; fi; done; true')
+
+
 def stack13_postgen_cmd(root, kit, plan, T, max_layer, runner=None, plan_opt_in=False, default_stack=False, low_reason="", stack_off=False, cons_request=""):
     """ONE shell command: rt ROOT's stack13_postgen.py on KIT; a ROOT without the tool prints a FAIL line and exits 3 (never a silent skip)"""
     q = shlex.quote
@@ -13893,6 +13914,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         """STACK13-POSTGEN 12-16: after gen + the gen flow refresh, a row that asks for stack13 never goes on as an M8 kit (stack13_postgen_step).
         The tool loads the same plan gen loaded, so it gets the gen's memory (S81 rs__t3 copy, 403-type formG plan: 12 s, 1.2 GB peak).
         -> None (go on) or the fail rc."""
+        run("layer_probe_restore", remote(probe_restore_cmd(W)), idempotent=True)   # P9: generation wiped W/gen; the marker comes back (never fatal)
         ok, line = stack13_postgen_step(sp, K, plan, T, flow_refresh_root(sp, tsrc)[0],
                                         lambda c: run("stack13_postgen", otrun(sp["gen_mem_gb"], 2, W, c, gh, roam=False, action="stack13_postgen")),
                                         lambda c: run("stack13_probe", remote(c), idempotent=True), runner=runner, core=core)
@@ -14722,7 +14744,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
     # A completed early-stage receipt owns RTL across a same-attempt retry.
     mkdir = f"mkdir -p {q(W)}/logs {q(sp['root'])}"
     if not own_rtl and not sp.get("kit_rtl_reuse"):
-        mkdir += f" && rm -rf {q(W)}/gen {q(W)}/rtl {q(W)}/geom"
+        mkdir += f" && {probe_keep_cmd(W)} && rm -rf {q(W)}/gen {q(W)}/rtl {q(W)}/geom"
     def mkdir_generation_work():
         nonlocal generation_holder
         rc, txt = run("mkdir", idempotent=True, argv=remote(mkdir))
@@ -14917,7 +14939,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
                 KRR.write(rtl_receipt_path, {"host": G, "rtl": rtl_path,
                                              "payload": kit_rtl_handoff_result(txt)})
             if own_rtl:
-                rc, txt = run("kit_rtl_prepare_gen", remote(f"rm -rf {q(W)}/gen {q(W)}/geom"), idempotent=True)
+                rc, txt = run("kit_rtl_prepare_gen", remote(f"{probe_keep_cmd(W)} && rm -rf {q(W)}/gen {q(W)}/geom"), idempotent=True)
                 if rc:
                     return fail("kit_rtl_prepare_gen", txt)
             # Preserve ordinary stage eligibility and separately name transport
