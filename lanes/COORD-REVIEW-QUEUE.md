@@ -83576,3 +83576,4 @@ NEEDS FROM COORD: go for epyc13 (canary), the intel3 placement location/copy, an
 - OPS-LANE 12:20 PST trend: epyc10 scratch2 654182 MB (floor 50 GB), epyc14 scratch2 1870680 MB (floor 150 GB).
 - 2026-12-19 12:21 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 37 GB of 1007, scratch2 free 261 GB, load 338.19 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-19 12:21 PST WAIT-STATE [KIT-WAVE -> COORD] WAIT-STRUCTURE s81/col_h9_r2__t1__cl774acf45__pv11b6518d: missing the receipt named in the hold text; reviewer lane COORD (fallback INT-R3); reason: WAIT-STRUCTURE: route hold crs4-hidden-macro-short-33aebeb712-pv11b6518d: S81-BIND: two-sided native evidence identifies 1324 of 1661 initial reports as same-net pin contacts missing layer-purpose metadata. 337 physical BEOL markers remain,
+- OPS-LANE 12:21 PST trend: intel3 scratch2 163673 MB.
