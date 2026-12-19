@@ -80112,3 +80112,12 @@ intel3: ok
   - c5_v3_p17m (epyc7, unit runitem-kv3_pv_v3-a56a40f7) is past gen and in place since 15:26Z; config MAX_ROUTING_LAYER M11.
   - gen_lint.log (EXTRACTED): 'GEN_LINT PASS issues 0'; pins_vs_plan, clock_export_form, macro_tcl, kit_rtl_paths, rtl_check, memory_bits, key_resolve and seat_miss all PASS; bump_pin_at_macro, abstract_via_obs and macro_site_count NA.
   - The lint set has no separate PINTRACK key; pin placement is covered by pins_vs_plan PASS plus the io.tcl scan of the dry gen (17,215 pins, 0 overlapping pairs).
+- OPS-LANE 07:27 PST trend: epyc10 scratch2 203729 MB (floor 50 GB), epyc14 scratch2 2049218 MB (floor 150 GB).
+- 2026-12-19 07:28 PST KV-PV-REBUILD 2026-12-19 16:00 UTC -- v4ne plan event P18v4ne composed (change only). Not bound, not built.
+  - Base P16 (7146c105; its v4ne rows equal P14's).
+  - Landing macro cl_i_vport_W_N_vo_d1 (82% of the measured overflow) moves (449.28, 1438.56) -> (449.28, 1423.44): top strip 26.35 -> 41.47 um. The sanctioned apply_hard_core_move_override.py accepted it with 0 riders shifted and 0 taps rebound.
+  - Station u_ist_o_vport_W_N_vo_d2_0 (518 of the 670 crossings) moves (422.806, 1520.64) -> (316.008, 1409.94); hops 404.2 / 396.4 um, both <= 405.
+  - Private copy compacted (canonical sha equal), then the merged settle 796. Plan p18v4ne sha 7d45d1d4…
+  - The twin clland was REFUSED by the tool, verbatim in p18v_tools/dry_both_REFUSED_verbatim.out: 2 landing_reader_start stage points inside the new footprint; 33 u_bin_i_pvw__u_ctl_cmd relay_sites would shift 30.24 um with no hop model; 5 of those land in clock.keepouts. No workaround; it is a separate later arm through the reseat tools.
+  - Prediction revised BEFORE the bind: M9 GRT ~4,000-6,000 (not < 1,000) while the twin's 16% remains. Falsifier: R1 > 5,000.
+  - Host: epyc13 dropped (disk latency); its partial 299 MB dir is listed to FLEET-FIX. The bind runs on epyc8, from a copy of P17's proven private-root layout (whole physical/rtl/tools, nlink-1, sha-verified), not a guessed read set.
