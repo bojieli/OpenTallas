@@ -1,4 +1,4 @@
-# 2026-12-19 11:47 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-19 12:05 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
@@ -725,17 +725,17 @@ KV	kv3_pc_v1__cl7f648944__r8f64f1de3	c7d74a9a3e860c5a725be79ec66ab3836c0c6f7073c
 KV	kv3_pc_v3	0bc45d3340940c5148a67725a5b7da8861d4ad789029e07f1f5819c3566b0a15	0	428645	429138	10017	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv3_phy	60610883b0bed2ebed0fde13b58c19d1b37feddf7a8035fc85a735d0387803de	0	42482	42519	2702	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv3_phy_v1	aedd76dfead60b6e5bc0cdf65936718541efced1d996535f69604605d75b202a	0	41911	41949	2721	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-KV	kv3_pv	ae1455c4bfa80d1b316dda1b6d3a8884ed88f4a6a04a588b0a7521b0d3e33f46	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+KV	kv3_pv	ae1455c4bfa80d1b316dda1b6d3a8884ed88f4a6a04a588b0a7521b0d3e33f46	0	345583	348977	10982	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv3_pv_pair	5361273f29fd1f66161b85d9237553dfa9053d12492cb807d2771d5f98cb29c2	0	166719	166722	1840	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-KV	kv3_pv_v1	995ff772df77a99978ce08b82930287f933d200feaa6c399118ed895b758c076	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
-KV	kv3_pv_v12	b9f534315a957c3325adce571c3e8d7aacfc50316a84d69009551275661c6dc2	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+KV	kv3_pv_v1	995ff772df77a99978ce08b82930287f933d200feaa6c399118ed895b758c076	0	463876	465914	15523	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
+KV	kv3_pv_v12	b9f534315a957c3325adce571c3e8d7aacfc50316a84d69009551275661c6dc2	0	525064	529304	17514	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv3_pv_v12e	f19dbf0c2db0447a1363aa4b190b385bff76f311e153af17bf88c2bee30ccbf2	0	452699	455369	16577	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-KV	kv3_pv_v1e	3849d566e4a112e4e39fa2c144d154e864b36d671090c2f711a674ef83a80c08	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
-KV	kv3_pv_v2	3a6988874c8b841c432f2f6680edad8d69638c57bb64d87552ee2ce1c0bb96d7	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
-KV	kv3_pv_v2e	1aaa5b470ae438d3952a3dd3e9967a3762e04b2bc56f50d1089649ea5d0142b4	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
-KV	kv3_pv_v2n	8e630de200039aeb93a71d9cc9f8c0b9b486866bd3325707e73728d4f8ccb9db	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+KV	kv3_pv_v1e	3849d566e4a112e4e39fa2c144d154e864b36d671090c2f711a674ef83a80c08	0	412975	416678	16902	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
+KV	kv3_pv_v2	3a6988874c8b841c432f2f6680edad8d69638c57bb64d87552ee2ce1c0bb96d7	0	426215	430506	18520	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
+KV	kv3_pv_v2e	1aaa5b470ae438d3952a3dd3e9967a3762e04b2bc56f50d1089649ea5d0142b4	0	492290	493482	17890	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
+KV	kv3_pv_v2n	8e630de200039aeb93a71d9cc9f8c0b9b486866bd3325707e73728d4f8ccb9db	0	441857	445900	18537	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv3_pv_v2ne	64d2cc7a58436aeb2c2d957efff616b70e8745460c9fd72ab2f97f5cd9edbd8e	0	531314	532329	17902	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-KV	kv3_pv_v3e	c1fea24e75d81679d78a6f986dbcfc8865b86122bd059797bbd5f675df7932c8	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+KV	kv3_pv_v3e	c1fea24e75d81679d78a6f986dbcfc8865b86122bd059797bbd5f675df7932c8	0	453185	456277	17524	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv3_pv_v3n	6d4788474567b1cda164fe942b6c5303dcb560dff775369314ac223a7088a577	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 KV	kv3_pv_v3ne	457c7ced7c2d0df051d1bf980c94a3d6d7e2eba720db3eb2629c7831dc9f1a66	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 KV	kv3_pv_v4	b99ad471b4111e9528b85fcf09ba4355fbc98a245648ec17491a0eb929e12cff	0	457087	460304	18817	-	-	25	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
