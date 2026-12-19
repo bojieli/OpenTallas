@@ -472,6 +472,11 @@ def kit_errors(kit, plan_dir=None, plan=None, info=None):
         masters.update(lef_masters(f.read_text(errors="replace")))
     grid, src = kit_tracks(kit, cfg)
     by_plan = {}
+    if not (plan or plan_dir) and (kit / "kit_plan.json").is_file():
+        # run_kit.sh runs the kit's own kit_preflight.py with no --plan / --plan-dir (S81 gutter kits, 12-19: 1 / 44 macros 'master not found' although the kit carries the
+        # plan it was generated from): feed that plan.  Only when the caller names none; the rest of the check is unchanged (an unresolved master still fails closed)
+        plan = kit / "kit_plan.json"
+        info["plan_from"] = "kit_plan.json"
     if plan or plan_dir:
         by_plan = {_norm(k): (v.get("module") or v.get("inst")) for k, v in
                    (KC._plan_contents(kit, KC._MacroPlan(kit, plan or plan_dir, directory=not plan)) or {}).items()}
