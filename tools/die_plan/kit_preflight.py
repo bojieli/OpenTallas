@@ -714,7 +714,11 @@ def macro_pin_track(kit, plan_dir=None, plan=None):
     except ImportError:          # a kit whose kit_preflight.py was refreshed without its new sibling: refuse, never a silent pass
         return ['pin_track.py is not staged beside kit_preflight.py: placed macro M6/M7 pin track grid NOT checked '
                 '(re-stage the kit tools)']
-    return pin_track.kit_errors(kit, plan_dir=plan_dir, plan=plan)
+    info = {}
+    errors = pin_track.kit_errors(kit, plan_dir=plan_dir, plan=plan, info=info)
+    if info.get('not_read'):
+        print('KIT_PREFLIGHT ADVISORY macro_pin_track: ' + info['not_read'], flush=True)
+    return errors
 
 
 def check(kit, plan_dir=None, contract=False, *, plan=None):

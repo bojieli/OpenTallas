@@ -14,15 +14,18 @@ Two users, one test:
   plan_findings(raw, ...)   plan_gate_pre class PINTRACK: every partition_types[*].hard_cores[] entry with a lef, placed at
                             origin_um + track_offset_um (gen_phys.type_macros).  FAIL PINTRACK per off-grid core, naming the
                             layer, the offset and the track_offset_um that puts the pins on track.  Grid: die.layers of the plan,
-                            else schema.ASAP7_LAYERS (M6 / M7 offset 0.032, pitch 0.064).  A LEF that is not on disk is WARN
-                            PINTRACK-NOLEF (VIEWOBS / MACROGHOST own missing views; this class only judges geometry).
-  kit_errors(kit, ...)      kit_preflight check macro_pin_track (blocking): every place_macro line of the kit's
-                            MACRO_PLACEMENT_TCL (macro_place.tcl), against the kit's own LEFs (macros/*.lef + staged
-                            ADDITIONAL_LEFS) and the kit's make_tracks.tcl M6 / M7 tracks (else the plan default above).
-                            Instance -> master: the plan entry (kit_contract._plan_contents, with --plan / --plan-dir), else
-                            the synthesized netlist run/results/asap7/*/base/1_2_yosys.v, else the kit RTL
-                            (kit_contract._rtl_master_resolver).  Fail closed: an instance with no master, or a master with no
-                            kit LEF, is an error, never a silent pass.
+                            else schema.ASAP7_LAYERS (M6 / M7 offset 0.032, pitch 0.064).  Fail closed (PR #345 review F2,
+                            option a): a hard-core LEF not found (also via cores.resolve, as the kit generator finds it) is
+                            FAIL PINTRACK-UNJUDGED per LEF / module with its core count; LIST PINTRACK judged= unjudged=.
+  kit_errors(kit, ...)      kit_preflight check macro_pin_track (blocking): every place_macro command of the kit's
+                            MACRO_PLACEMENT_TCL (macro_place.tcl), options in any order, against the kit's own LEFs
+                            (macros/*.lef + staged ADDITIONAL_LEFS) and the kit's make_tracks.tcl M6 / M7 tracks (else the
+                            plan default above).  Instance -> master: the plan entry (kit_contract._plan_contents, with --plan /
+                            --plan-dir), else the synthesized netlist run/results/asap7/*/base/1_2_yosys.v, else the kit RTL
+                            (kit_contract._rtl_master_resolver).  Fail closed (review F1): a place_macro that is not a literal
+                            static placement ([list ...], "$x ...", unknown option / orientation), a token count that differs
+                            from the placements read, a MACRO_PLACEMENT_TCL the config names that is missing, an instance with
+                            no master, or a master with no kit LEF is an error, never a silent pass.
 
     python3 tools/die_plan/pin_track.py plan PLAN.json [--tree T]       (rc 1 on a FAIL line)
     python3 tools/die_plan/pin_track.py kit KIT [--plan PLAN.json]      (rc 1 on an error)
@@ -150,23 +153,40 @@ def plan_grid(raw):
     return grid
 
 
-def _resolve(lef, bases):
+ORIENTS = ("R0", "MX", "MY", "R180", "R90", "R270", "MXR90", "MYR90")
+
+
+def _resolve(lef, bases, tree=None):
+    """the LEF file of a plan lef path: absolute, else under each base; else as the kit generator finds it (cores.resolve: the die
+    tree / $OT_REPO_ROOT, an absolute path re-rooted at its repository directory, the checkout's git object store); None if absent"""
     p = Path(lef)
-    if p.is_absolute():
-        return p if p.is_file() else None
-    for b in bases:
-        if b and (Path(b) / lef).is_file():
-            return Path(b) / lef
-    return None
+    if p.is_absolute() and p.is_file():
+        return p
+    if not p.is_absolute():
+        for b in bases:
+            if b and (Path(b) / lef).is_file():
+                return Path(b) / lef
+    try:
+        import cores
+        c = cores.resolve(lef, tree)
+    except Exception:  # noqa: BLE001 -- no resolver: the LEF is reported unjudged, never passed
+        return None
+    return Path(c) if c is not None and Path(c).is_file() else None
 
 
 def plan_findings(raw, plan_path=None, tree=None, repo=None):
-    """FAIL PINTRACK <type>: ... per hard core whose placed M6 / M7 signal pins are off track; WARN PINTRACK-NOLEF per core whose
-    LEF / module is not found (not judged).  The lef path is relative to the die tree root (the directory holding physical/die_plan):
-    looked up under tree, repo ($OT_REPO), then the plan's directory and its parents."""
+    """plan_gate_pre class PINTRACK, all blocking:
+      FAIL PINTRACK <type>: ...             a hard core whose placed M6 / M7 signal pins are off track (names the fixing track_offset_um)
+      FAIL PINTRACK <type>: ... orientation an orientation that is not one of the eight DEF orientations (not judged)
+      FAIL PINTRACK-UNJUDGED <module>: ...  a hard-core LEF that is not found, or holds no MACRO <module>: its cores are NOT judged
+                                            (one line per LEF and module, with the core count and types)
+      LIST PINTRACK judged=<n> unjudged=<m> one summary line
+    The lef path is relative to the die tree root (the directory holding physical/die_plan): looked up under tree, repo ($OT_REPO),
+    the plan's directory and its parents, then the way the kit generator resolves it (cores.resolve)."""
     pp = Path(plan_path).resolve() if plan_path else None
     bases = [tree, repo or os.environ.get("OT_REPO")] + ([pp.parent, *pp.parents] if pp else [])
-    grid, cache, out = plan_grid(raw), {}, []
+    grid, cache, found, out = plan_grid(raw), {}, {}, []
+    unjudged, judged = {}, 0
     for tn, t in sorted(((raw or {}).get("partition_types") or {}).items()):
         if not isinstance(t, dict):
             continue
@@ -174,14 +194,23 @@ def plan_findings(raw, plan_path=None, tree=None, repo=None):
             if not isinstance(h, dict) or not h.get("lef") or not h.get("origin_um"):
                 continue
             inst, mod, o = h.get("physical_inst") or h.get("inst"), h.get("module") or h.get("inst"), h.get("orient", "R0")
-            f = _resolve(str(h["lef"]), bases)
+            lef = str(h["lef"])
+            if lef not in found:
+                found[lef] = _resolve(lef, bases, tree)
+            f = found[lef]
             if f is not None and f not in cache:
                 cache[f] = lef_masters(f.read_text(errors="replace"))
             spec = cache.get(f, {}).get(mod) if f is not None else None
             if spec is None:
-                why = "not on disk" if f is None else f"has no MACRO {mod}"
-                out.append(f"WARN {CLASS}-NOLEF {tn}: hard core {inst} LEF {h['lef']} {why}: M6/M7 pin track grid not judged")
+                u = unjudged.setdefault((mod, lef, "not found" if f is None else f"has no MACRO {mod}"), [0, set()])
+                u[0] += 1
+                u[1].add(tn)
                 continue
+            if o not in ORIENTS:
+                out.append(f"FAIL {CLASS} {tn}: hard core {inst} ({mod}) orientation {o!r} is not a DEF orientation: M6/M7 pin "
+                           f"track grid NOT judged")
+                continue
+            judged += 1
             tx, ty = (list(h.get("track_offset_um") or [0.0, 0.0]) + [0.0, 0.0])[:2]
             x, y = h["origin_um"][0] + tx, h["origin_um"][1] + ty
             off, n = judge(spec, x, y, o, grid)
@@ -199,20 +228,129 @@ def plan_findings(raw, plan_path=None, tree=None, repo=None):
                 fix.append(f"track_offset_um[{k}] {_fmt([tx, ty][k])} -> {_fmt(new[k])}"
                            + (f" (or {_fmt(b)})" if new[k] == a else ""))
             out.append(f"FAIL {CLASS} {tn}: hard core {inst} ({mod} {o}) placed at ({_fmt(x)}, {_fmt(y)}) = origin_um "
-                       f"[{_fmt(h['origin_um'][0])}, {_fmt(h['origin_um'][1])}] + track_offset_um [{_fmt(tx)}, {_fmt(ty)}]: {describe(off, n, grid)}; "
-                       f"detailed route dies DRT-0255 at those pins; fix: {'; '.join(fix)}")
+                       f"[{_fmt(h['origin_um'][0])}, {_fmt(h['origin_um'][1])}] + track_offset_um [{_fmt(tx)}, {_fmt(ty)}]: "
+                       f"{describe(off, n, grid)}; detailed route dies DRT-0255 at those pins; fix: {'; '.join(fix)}")
+    for (mod, lef, why), (n, types) in sorted(unjudged.items()):
+        ts = sorted(types)
+        out.append(f"FAIL {CLASS}-UNJUDGED {mod}: hard-core LEF {lef} {why} ({n} core(s) in {', '.join(ts[:4])}"
+                   f"{' ...' if len(ts) > 4 else ''}): M6/M7 pin track grid NOT judged; put the view in the gate tree "
+                   f"(--tree / $OT_REPO / $OT_REPO_ROOT) or fix the plan lef path")
+    n_un = sum(n for n, _t in unjudged.values())
+    out.append(f"LIST {CLASS} judged={judged} unjudged={n_un} ({len(unjudged)} LEF/module pair(s) not found)")
     return out
 
 
 # ---------------------------------------------------------------- kit preflight (kit_preflight check macro_pin_track)
 
-_PLACE = re.compile(r"place_macro\s+-macro_name\s+(\{[^}]*\}|\S+)\s+-location\s+\{\s*([-+\d.eE]+)\s+([-+\d.eE]+)\s*\}"
-                    r"(?:\s+-orientation\s+(\S+))?")
-
-
 def _norm(name):
     """a placed / netlist instance name in one plain form: no braces, no escaping backslash, no \\[ \\] escapes"""
     return name.strip().strip("{}").strip().lstrip("\\").replace("\\[", "[").replace("\\]", "]").replace("\\.", ".")
+
+
+def _tcl_command(text, i):
+    """[(word, literal)] of the Tcl command that starts at text[i], and the index after it.  A word is literal when it holds no
+    $ / [ ] substitution ({braced} words always are).  The command ends at a newline or ';' (a backslash-newline continues it) or
+    at the '}' that closes an enclosing block.  ValueError on an unbalanced brace / quote."""
+    words, n = [], len(text)
+    while i < n:
+        c = text[i]
+        if c in " \t\r":
+            i += 1
+        elif c == "\\" and i + 1 < n and text[i + 1] == "\n":
+            i += 2
+        elif c in "\n;}":
+            break
+        elif c == "{":
+            depth, j = 1, i + 1
+            while j < n and depth:
+                if text[j] == "\\":
+                    j += 2
+                    continue
+                depth += {"{": 1, "}": -1}.get(text[j], 0)
+                j += 1
+            if depth:
+                raise ValueError("unbalanced {")
+            words.append((text[i + 1:j - 1], True))
+            i = j
+        elif c == '"':
+            j = i + 1
+            while j < n and text[j] != '"':
+                j += 2 if text[j] == "\\" else 1
+            if j >= n:
+                raise ValueError('unbalanced "')
+            words.append((text[i + 1:j], not re.search(r"[$\[]", text[i + 1:j])))
+            i = j + 1
+        else:
+            j, depth, lit = i, 0, True
+            while j < n and (depth or text[j] not in " \t\r\n;}"):
+                if text[j] == "\\":
+                    j += 2
+                    continue
+                if text[j] == "[":
+                    depth, lit = depth + 1, False
+                elif text[j] == "]" and depth:
+                    depth -= 1
+                elif text[j] == "$":
+                    lit = False
+                j += 1
+            words.append((text[i:j], lit))
+            i = j
+    return words, i
+
+
+_PM_TOKEN = re.compile(r"(?<![\w$:.-])place_macro(?![\w.-])")
+_PM_VALUE_OPTS = ("-macro_name", "-location", "-orientation")
+_NUMBER = re.compile(r"[-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?")
+
+
+def place_macros(text, name="macro_place.tcl"):
+    """([(inst, x, y, orient)], [error]) of every place_macro command of a Tcl text, options in any order.  Fail closed: a
+    place_macro token (outside a # comment line) that is not a literal static placement -- not at a command position, a
+    non-literal -macro_name / -location / -orientation ([list ...], "$x ..."), a location that is not two numbers, an unknown
+    option or orientation -- is an error, and so is any difference between the token count and the placements read."""
+    code = "\n".join("" if ln.lstrip().startswith("#") else ln for ln in text.split("\n"))
+    tokens = [m.start() for m in _PM_TOKEN.finditer(code)]
+    placed, errors = [], []
+    for pos in tokens:
+        where = f"{name}:{code.count(chr(10), 0, pos) + 1}"
+        prev = code[:pos].rstrip(" \t")
+        if prev and prev[-1] not in "\n;{":
+            errors.append(f"{where}: place_macro is not a command here (after {prev[-12:]!r}): not a static placement this check "
+                          f"reads; M6/M7 pin track grid NOT checked")
+            continue
+        try:
+            words, _end = _tcl_command(code, pos)
+        except ValueError as e:
+            errors.append(f"{where}: place_macro not parsable ({e}); M6/M7 pin track grid NOT checked")
+            continue
+        opts, k, bad = {}, 1, None
+        while k < len(words) and bad is None:
+            w, lit = words[k]
+            if w == "-exact" and lit:
+                k += 1
+            elif w in _PM_VALUE_OPTS and lit and k + 1 < len(words):
+                opts[w] = words[k + 1]
+                k += 2
+            else:
+                bad = f"unexpected word {w!r}"
+        mn, loc, ori = opts.get("-macro_name"), opts.get("-location"), opts.get("-orientation", ("R0", True))
+        if bad is None:
+            if mn is None or loc is None:
+                bad = "no -macro_name" if mn is None else "no -location"
+            elif not (mn[1] and loc[1] and ori[1]):
+                bad = "a -macro_name / -location / -orientation value is not literal ($ or [ ] substitution)"
+            elif len(loc[0].split()) != 2 or not all(_NUMBER.fullmatch(v) for v in loc[0].split()):
+                bad = f"-location {{{loc[0]}}} is not two numbers"
+            elif ori[0].strip() not in ORIENTS:
+                bad = f"orientation {ori[0]!r} is not a DEF orientation"
+        if bad is not None:
+            errors.append(f"{where}: place_macro {bad}; M6/M7 pin track grid NOT checked")
+            continue
+        x, y = (float(v) for v in loc[0].split())
+        placed.append((_norm(mn[0]), x, y, ori[0].strip()))
+    if len(placed) != len(tokens) and not errors:
+        errors.append(f"{name}: {len(tokens)} place_macro token(s) but {len(placed)} placement(s) read")
+    return placed, errors
 
 
 def kit_tracks(kit, cfg):
@@ -248,21 +386,32 @@ def netlist_masters(kit, masters):
     return out
 
 
+_OTHER_FORMS = re.compile(r"\bsetLocation\b|\bforeach\s+\{[^}]*\bmaster\b")
+
+
 def kit_errors(kit, plan_dir=None, plan=None, info=None):
-    """kit_preflight macro_pin_track: [error] for every placed macro with an off-track M6 / M7 signal pin, and for every placed
-    macro whose master or master LEF cannot be found (fail closed).  info (dict): filled with what was measured."""
+    """kit_preflight macro_pin_track: [error] for every placed macro with an off-track M6 / M7 signal pin, and, fail closed, for
+    every placement it cannot read (place_macros), a MACRO_PLACEMENT_TCL the config names that is missing, and every placed macro
+    whose master or master LEF cannot be found.  info (dict): what was measured; info['not_read'] names placements in other forms
+    (odb setLocation / foreach master lists) this check does not read."""
     import kit_contract as KC
     kit = Path(kit)
     info = {} if info is None else info
     cfg = KC._mk(kit)
-    mp = KC._kfile(kit, cfg["MACRO_PLACEMENT_TCL"]) if cfg.get("MACRO_PLACEMENT_TCL") else kit / "macro_place.tcl"
+    named = cfg.get("MACRO_PLACEMENT_TCL")
+    mp = KC._kfile(kit, named) if named else kit / "macro_place.tcl"
+    if named and (mp is None or not mp.is_file()):
+        info.update(applies=True, reason="MACRO_PLACEMENT_TCL missing")
+        return [f"MACRO_PLACEMENT_TCL {named} is not a file in the kit: macro placement and M6/M7 pin track grid NOT checked"]
     if mp is None or not mp.is_file():
-        info.update(applies=False, reason="no macro_place.tcl")
+        info.update(applies=False, reason="no MACRO_PLACEMENT_TCL and no macro_place.tcl: no static macro placement")
         return []
-    placed = [(_norm(m.group(1)), float(m.group(2)), float(m.group(3)), m.group(4) or "R0")
-              for m in _PLACE.finditer(mp.read_text(errors="replace"))]
-    if not placed:
-        info.update(applies=False, reason=f"{mp.name}: no place_macro line")
+    text = mp.read_text(errors="replace")
+    placed, errors = place_macros(text, mp.name)
+    if _OTHER_FORMS.search(text):
+        info["not_read"] = f"{mp.name} also places macros by setLocation / foreach master lists: those are not judged here"
+    if not placed and not errors:
+        info.update(applies=False, reason=f"{mp.name}: no place_macro command")
         return []
     files = sorted((kit / "macros").glob("*.lef")) if (kit / "macros").is_dir() else []
     for w in cfg.get("ADDITIONAL_LEFS", "").split():
@@ -279,7 +428,7 @@ def kit_errors(kit, plan_dir=None, plan=None, info=None):
                    (KC._plan_contents(kit, KC._MacroPlan(kit, plan or plan_dir, directory=not plan)) or {}).items()}
     by_net, by_rtl = None, None
     sizes = {m: (w, h) for m, (w, h, _p) in masters.items()}
-    errors, n_pins, how = [], 0, Counter()
+    n_pins, how = 0, Counter()
     for inst, x, y, o in placed:
         master, why = by_plan.get(inst), None
         if master:

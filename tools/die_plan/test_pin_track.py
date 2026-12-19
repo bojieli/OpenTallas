@@ -2,12 +2,16 @@
 
     python3 -m pytest -q tools/die_plan/test_pin_track.py
 
-One synthetic master, 10 x 10 um: signal pin `a` on M6 centred at y 1.056 (= 0.032 + 16 x 0.064) and `b` on M7 centred at x 2.080
-(= 0.032 + 32 x 0.064), and a VDD pin on M6 that is deliberately off track (PG pins are not judged).  At R0 an origin on the 0.064
-lattice puts both on track; at MX the M6 pin lands at oy + 10 - 1.056, on track for oy = 0.048 mod 0.064 instead."""
+One synthetic master, deliberately NOT square (W 10 = 0.016 mod 0.064, H 6.432 = 0.032 mod 0.064, so a W / H swap moves a pin's
+phase): signal pin `a` on M6 centred at (0.25, 1.056) -- y = 0.032 + 16 x 0.064, its RECT written with a MASK prefix -- and `b` on
+M7 centred at (2.080, 6.182) -- x = 0.032 + 32 x 0.064.  A VDD (POWER, M6) and a VSS (GROUND, M7) pin sit off track on purpose:
+PG pins are not judged.  At R0 an origin on the 0.064 lattice puts both signal pins on track; at MX the M6 pin lands at
+oy + 6.432 - 1.056 = oy + 5.376, i.e. 0.032 off at oy = 0 and on track at oy = 0.032 mod 0.064."""
 import json
 import sys
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gate_policy as GP  # noqa: E402
@@ -17,13 +21,13 @@ import pin_track as PT  # noqa: E402
 LEF = """VERSION 5.8 ;
 MACRO ot_xr
   CLASS BLOCK ;
-  SIZE 10 BY 10 ;
+  SIZE 10 BY 6.432 ;
   PIN a
     DIRECTION INPUT ;
     USE SIGNAL ;
     PORT
       LAYER M6 ;
-        RECT 0 1.040 0.5 1.072 ;
+        RECT MASK 1 0 1.040 0.5 1.072 ;
     END
   END a
   PIN b
@@ -31,7 +35,7 @@ MACRO ot_xr
     USE SIGNAL ;
     PORT
       LAYER M7 ;
-        RECT 2.064 9.5 2.096 10 ;
+        RECT 2.064 5.932 2.096 6.432 ;
     END
   END b
   PIN VDD
@@ -39,22 +43,57 @@ MACRO ot_xr
     USE POWER ;
     PORT
       LAYER M6 ;
-        RECT 0 5.000 10 5.300 ;
+        RECT 0 3.000 10 3.300 ;
     END
   END VDD
+  PIN VSS
+    DIRECTION INOUT ;
+    USE GROUND ;
+    PORT
+      LAYER M7 ;
+        RECT 4.900 0 5.100 6.432 ;
+    END
+  END VSS
   OBS
     LAYER M6 ;
-      RECT 1 1 9 9 ;
+      RECT 1 1 9 5 ;
   END
 END ot_xr
 END LIBRARY
 """
+SPEC = PT.lef_masters(LEF)["ot_xr"]
+GRID = dict(PT.DEFAULT_GRID)
 
 
-def test_lef_reads_signal_pins_only():
-    w, h, pins = PT.lef_masters(LEF)["ot_xr"]
-    assert (w, h) == (10.0, 10.0)
-    assert sorted((p, l) for p, l, _x, _y in pins) == [("a", "M6"), ("b", "M7")]
+def test_lef_reads_signal_pins_only_with_size_and_mask_prefix():
+    w, h, pins = SPEC
+    assert (w, h) == (10.0, 6.432)
+    assert [(p, l, round(x, 4), round(y, 4)) for p, l, x, y in pins] == [("a", "M6", 0.25, 1.056), ("b", "M7", 2.08, 6.182)]
+
+
+# Residues at origin (0, 0), derived by hand from the DEF orientation definitions, pin a (M6, judged on y) and b (M7, judged on x):
+#   R0 (cx, cy)        a.y 1.056 -> 0        b.x 2.080 -> 0
+#   MX (cx, H-cy)      a.y 5.376 -> 0.032    b.x 2.080 -> 0
+#   MY (W-cx, cy)      a.y 1.056 -> 0        b.x 7.920 -> 0.016
+#   R180 (W-cx, H-cy)  a.y 5.376 -> 0.032    b.x 7.920 -> 0.016
+#   R90 (H-cy, cx)     a.y 0.250 -> 0.026    b.x 0.250 -> 0.026
+#   R270 (cy, W-cx)    a.y 9.750 -> 0.054    b.x 6.182 -> 0.006
+#   MXR90 (cy, cx)     a.y 0.250 -> 0.026    b.x 6.182 -> 0.006
+#   MYR90 (H-cy, W-cx) a.y 9.750 -> 0.054    b.x 0.250 -> 0.026
+EXPECTED = {"R0": (0, 0), "MX": (0.032, 0), "MY": (0, 0.016), "R180": (0.032, 0.016), "R90": (0.026, 0.026),
+            "R270": (0.054, 0.006), "MXR90": (0.026, 0.006), "MYR90": (0.054, 0.026)}
+
+
+@pytest.mark.parametrize("orient", sorted(EXPECTED))
+def test_every_orientation_places_the_pins_where_def_puts_them(orient):
+    off, n = PT.judge(SPEC, 0.0, 0.0, orient, GRID)
+    got = (next(iter(off.get("M6", {0: 1}))), next(iter(off.get("M7", {0: 1}))))
+    assert n == 2 and got == EXPECTED[orient], (orient, off)
+
+
+def test_unknown_orientation_is_an_error_not_a_pass():
+    with pytest.raises(ValueError):
+        PT.place_point(0.0, 0.0, 0.0, 0.0, "N", 1.0, 1.0)
 
 
 # ---------------------------------------------------------------- plan gate
@@ -66,17 +105,22 @@ def _plan(tmp_path, origin, offset, orient="R0"):
     pd.mkdir(parents=True, exist_ok=True)
     raw = {"die": {"name": "d"}, "partition_types": {"t9": {"hard_cores": [
         {"inst": "u_c.u_xr", "module": "ot_xr", "lef": "lef/ot_xr.lef", "origin_um": origin, "track_offset_um": offset,
-         "orient": orient, "outline_um": [10, 10]}]}}}
+         "orient": orient, "outline_um": [10, 6.432]}]}}}
     (pd / "plan.json").write_text(json.dumps(raw))
     return raw, str(pd / "plan.json")
 
 
+def fails(lines):
+    return [x for x in lines if x.startswith("FAIL")]
+
+
 def test_plan_on_grid_passes(tmp_path):
-    assert PT.plan_findings(*_plan(tmp_path, [6.4, 6.4], [0.0, 0.0])) == []
+    out = PT.plan_findings(*_plan(tmp_path, [6.4, 6.4], [0.0, 0.0]))
+    assert fails(out) == [] and out[-1] == "LIST PINTRACK judged=1 unjudged=0 (0 LEF/module pair(s) not found)", out
 
 
 def test_plan_off_grid_m6_is_refused_with_the_fixing_track_offset(tmp_path):
-    out = PT.plan_findings(*_plan(tmp_path, [6.4, 6.4], [0.0, 0.032]))
+    out = fails(PT.plan_findings(*_plan(tmp_path, [6.4, 6.4], [0.0, 0.032])))
     assert len(out) == 1, out
     line = out[0]
     assert line.startswith("FAIL PINTRACK t9: hard core u_c.u_xr (ot_xr R0) placed at (6.4, 6.432)"), line
@@ -87,44 +131,65 @@ def test_plan_off_grid_m6_is_refused_with_the_fixing_track_offset(tmp_path):
 
 
 def test_plan_off_grid_m7_names_the_x_offset(tmp_path):
-    out = PT.plan_findings(*_plan(tmp_path, [6.4, 6.4], [0.108, 0.0]))
+    out = fails(PT.plan_findings(*_plan(tmp_path, [6.4, 6.4], [0.108, 0.0])))
     assert len(out) == 1 and "on M7 off the M7 track grid" in out[0] and "offset 0.044 um x1" in out[0], out
     assert "track_offset_um[0] 0.108 -> 0.064 (or 0.128)" in out[0]
 
 
 def test_plan_mx_orientation(tmp_path):
-    # MX mirrors y: the M6 pin sits at oy + 10 - 1.056.  oy = 6.448 is on track at MX and 0.048 off at R0.
-    assert PT.plan_findings(*_plan(tmp_path, [6.4, 6.4], [0.0, 0.048], "MX")) == []
-    out = PT.plan_findings(*_plan(tmp_path, [6.4, 6.4], [0.0, 0.048], "R0"))
-    assert len(out) == 1 and "offset 0.048 um x1" in out[0], out
-    out = PT.plan_findings(*_plan(tmp_path, [6.4, 6.4], [0.0, 0.0], "MX"))
-    assert len(out) == 1 and "(ot_xr MX)" in out[0] and "offset 0.016 um x1" in out[0], out
-    assert "track_offset_um[1] 0 -> 0.048" in out[0]
+    # MX mirrors y with H (6.432, not W): the M6 pin sits at oy + 5.376.  oy = 6.432 is on track at MX and 0.032 off at R0.
+    assert fails(PT.plan_findings(*_plan(tmp_path, [6.4, 6.4], [0.0, 0.032], "MX"))) == []
+    out = fails(PT.plan_findings(*_plan(tmp_path, [6.4, 6.4], [0.0, 0.0], "MX")))
+    assert len(out) == 1 and "(ot_xr MX)" in out[0] and "offset 0.032 um x1" in out[0], out
+    assert "track_offset_um[1] 0 -> 0.032" in out[0]
 
 
-def test_plan_missing_lef_is_named_not_passed_silently(tmp_path):
-    raw, plan = _plan(tmp_path, [6.4, 6.4], [0.0, 0.032])
+def test_plan_unknown_orientation_is_refused(tmp_path):
+    out = fails(PT.plan_findings(*_plan(tmp_path, [6.4, 6.4], [0.0, 0.0], "N")))
+    assert out == ["FAIL PINTRACK t9: hard core u_c.u_xr (ot_xr) orientation 'N' is not a DEF orientation: M6/M7 pin track "
+                   "grid NOT judged"], out
+
+
+def test_plan_missing_lef_fails_unjudged_with_its_count(tmp_path):
+    raw, plan = _plan(tmp_path, [6.4, 6.4], [0.0, 0.0])
     raw["partition_types"]["t9"]["hard_cores"][0]["lef"] = "lef/gone.lef"
+    raw["partition_types"]["t1"] = {"hard_cores": [dict(raw["partition_types"]["t9"]["hard_cores"][0], inst="u_b")]}
     out = PT.plan_findings(raw, plan)
-    assert out == ["WARN PINTRACK-NOLEF t9: hard core u_c.u_xr LEF lef/gone.lef not on disk: M6/M7 pin track grid not judged"]
+    assert fails(out) == ["FAIL PINTRACK-UNJUDGED ot_xr: hard-core LEF lef/gone.lef not found (2 core(s) in t1, t9): M6/M7 pin "
+                          "track grid NOT judged; put the view in the gate tree (--tree / $OT_REPO / $OT_REPO_ROOT) or fix the "
+                          "plan lef path"], out
+    assert out[-1] == "LIST PINTRACK judged=0 unjudged=2 (1 LEF/module pair(s) not found)"
+    assert GP.token_class("PINTRACK-UNJUDGED") is None
+
+
+def test_plan_lef_without_the_module_fails_unjudged(tmp_path):
+    raw, plan = _plan(tmp_path, [6.4, 6.4], [0.0, 0.0])
+    raw["partition_types"]["t9"]["hard_cores"][0]["module"] = "ot_other"
+    out = fails(PT.plan_findings(raw, plan))
+    assert len(out) == 1 and out[0].startswith("FAIL PINTRACK-UNJUDGED ot_other: hard-core LEF lef/ot_xr.lef has no MACRO ot_other")
 
 
 def test_plan_grid_comes_from_die_layers(tmp_path):
     raw, plan = _plan(tmp_path, [6.4, 6.4], [0.0, 0.032])
     raw["die"]["layers"] = [{"name": "M6", "dir": "H", "pitch_um": 0.064, "offset_um": 0.0}]
-    out = PT.plan_findings(raw, plan)            # M6 tracks at 0.064 k: y 6.432 + 1.056 = 7.488 is on track, M7 unchanged
-    assert out == []
+    assert fails(PT.plan_findings(raw, plan)) == []    # M6 tracks at 0.064 k: y 6.432 + 1.056 = 7.488 is on track, M7 unchanged
 
 
 # ---------------------------------------------------------------- kit preflight
 
-def _kit(tmp_path, x, y, orient="R0", master_by="plan", lef=True, tracks=None):
+def _kit(tmp_path, x, y, orient="R0", master_by="plan", lef=True, tracks=None, place=None, extra_lef=False):
     kit = tmp_path / "kit"
     (kit / "macros").mkdir(parents=True)
-    if lef:
+    cfg = "export DESIGN_NAME = top\nexport MACRO_PLACEMENT_TCL = /work/macro_place.tcl\n"
+    if lef and not extra_lef:
         (kit / "macros" / "ot_xr.lef").write_text(LEF)
-    (kit / "config.mk").write_text("export DESIGN_NAME = top\nexport MACRO_PLACEMENT_TCL = /work/macro_place.tcl\n")
+    if extra_lef:
+        (kit / "extra").mkdir()
+        (kit / "extra" / "ot_xr.lef").write_text(LEF)
+        cfg += "export ADDITIONAL_LEFS = /work/extra/ot_xr.lef\n"
+    (kit / "config.mk").write_text(cfg)
     (kit / "macro_place.tcl").write_text(
+        place if place is not None else
         f"place_macro -macro_name {{u_c.u_xr}} -location {{{x:.4f} {y:.4f}}} -orientation {orient} -exact\n")
     if tracks is not None:
         (kit / "make_tracks.tcl").write_text(tracks)
@@ -133,7 +198,7 @@ def _kit(tmp_path, x, y, orient="R0", master_by="plan", lef=True, tracks=None):
         (kit / "budget.json").write_text(json.dumps({"type": "t9"}))
         plan = tmp_path / "plan.json"
         plan.write_text(json.dumps({"partition_types": {"t9": {"hard_cores": [
-            {"inst": "u_c.u_xr", "module": "ot_xr", "lef": "x", "origin_um": [x, y], "outline_um": [10, 10]}]}}}))
+            {"inst": "u_c.u_xr", "module": "ot_xr", "lef": "x", "origin_um": [x, y], "outline_um": [10, 6.432]}]}}}))
     elif master_by == "netlist":
         v = kit / "run" / "results" / "asap7" / "top" / "base"
         v.mkdir(parents=True)
@@ -158,10 +223,10 @@ def test_kit_off_grid_is_refused(tmp_path):
 
 
 def test_kit_mx_orientation_and_kit_tracks(tmp_path):
-    kit, plan = _kit(tmp_path, 6.4, 6.448, "MX")
+    kit, plan = _kit(tmp_path, 6.4, 6.432, "MX")
     assert PT.kit_errors(kit, plan=plan) == []
     # the kit's own make_tracks wins over the default: M6 tracks at 0.016 + 0.064 k put the MX pin 0.016 off
-    kit2, plan2 = _kit(tmp_path / "b", 6.4, 6.448, "MX",
+    kit2, plan2 = _kit(tmp_path / "b", 6.4, 6.432, "MX",
                        tracks="make_tracks M6 -x_offset 0.016 -x_pitch 0.064 -y_offset 0.016 -y_pitch 0.064\n")
     errs = PT.kit_errors(kit2, plan=plan2)
     assert len(errs) == 1 and "offset 0.016 um x1" in errs[0] and "[tracks: make_tracks.tcl]" in errs[0], errs
@@ -174,6 +239,12 @@ def test_kit_master_from_synthesized_netlist_without_plan(tmp_path):
     assert len(errs) == 1 and errs[0].startswith("u_c.u_xr (ot_xr R0)") and info["masters_from"] == {"netlist": 1}, errs
 
 
+def test_kit_reads_additional_lefs(tmp_path):
+    kit, plan = _kit(tmp_path, 6.4, 6.432, extra_lef=True)
+    errs = PT.kit_errors(kit, plan=plan)
+    assert len(errs) == 1 and "off the M6 track grid" in errs[0], errs
+
+
 def test_kit_fails_closed_without_master_or_lef(tmp_path):
     kit, _ = _kit(tmp_path, 6.4, 6.4, master_by=None)
     errs = PT.kit_errors(kit)
@@ -181,6 +252,64 @@ def test_kit_fails_closed_without_master_or_lef(tmp_path):
     kit2, plan2 = _kit(tmp_path / "b", 6.4, 6.4, lef=False)
     errs = PT.kit_errors(kit2, plan=plan2)
     assert len(errs) == 1 and "no LEF of master ot_xr in the kit" in errs[0], errs
+
+
+# F1 (review of PR #345): every form a hand edit can leave must be read or refused, never passed.  The off-track line, rewritten:
+@pytest.mark.parametrize("line", [
+    "place_macro -orientation R0 -location {6.4 6.432} -macro_name {u_c.u_xr} -exact",      # options reordered
+    "place_macro -exact -macro_name u_c.u_xr -location {6.4 6.432}",                         # bare name, no orientation (R0)
+    "place_macro -macro_name {u_c.u_xr} \\\n    -location {6.4 6.432} -orientation R0",      # continued line
+])
+def test_kit_reads_every_literal_form(tmp_path, line):
+    kit, plan = _kit(tmp_path, 6.4, 6.432, place="# placed by hand\n" + line + "\n")
+    errs = PT.kit_errors(kit, plan=plan)
+    assert len(errs) == 1 and errs[0].startswith("u_c.u_xr (ot_xr R0) at (6.4, 6.432)"), errs
+
+
+@pytest.mark.parametrize("line, why", [
+    ("place_macro -macro_name {u_c.u_xr} -location [list 6.4 6.432] -orientation R0", "not literal"),
+    ('place_macro -macro_name {u_c.u_xr} -location "6.4 $y" -orientation R0', "not literal"),
+    ("place_macro -macro_name {u_c.u_xr} -location {6.4 $y} -orientation R0", "is not two numbers"),
+    ("place_macro -macro_name {u_c.u_xr} -location {6.4 6.432} -orientation $o", "not literal"),
+    ("place_macro -macro_name {u_c.u_xr} -location {6.4 6.432} -orientation N", "is not a DEF orientation"),
+    ("place_macro -macro_name {u_c.u_xr} -location {6.4 6.432} -halo 2", "unexpected word '-halo'"),
+    ("place_macro -macro_name {u_c.u_xr} -orientation R0", "no -location"),
+    ("set p [place_macro -macro_name {u_c.u_xr} -location {6.4 6.432}]", "is not a command here"),
+    ("place_macro -macro_name {u_c.u_xr -location {6.4 6.432}", "unbalanced {"),
+])
+def test_kit_refuses_a_placement_it_cannot_read(tmp_path, line, why):
+    kit, plan = _kit(tmp_path, 6.4, 6.432, place=line + "\n")
+    errs = PT.kit_errors(kit, plan=plan)
+    assert errs and errs[0].startswith("macro_place.tcl:1: place_macro") and why in errs[0] and "NOT checked" in errs[0], errs
+
+
+def test_kit_comment_lines_are_not_placements(tmp_path):
+    kit, plan = _kit(tmp_path, 6.4, 6.4, place="# place_macro -macro_name {u_c.u_xr} -location {1 1}\n"
+                     "place_macro -macro_name {u_c.u_xr} -location {6.4 6.4} -orientation R0 -exact\n")
+    assert PT.kit_errors(kit, plan=plan) == []
+
+
+def test_place_macros_token_count_must_match():
+    placed, errs = PT.place_macros("place_macro -macro_name a -location {0 0}; place_macro -macro_name b -location {1 1}\n")
+    assert [p[0] for p in placed] == ["a", "b"] and errs == []
+    placed, errs = PT.place_macros("puts place_macro\n")
+    assert placed == [] and len(errs) == 1 and "not a command here" in errs[0]
+
+
+def test_kit_missing_macro_place_named_by_config_is_refused(tmp_path):
+    kit, plan = _kit(tmp_path, 6.4, 6.432)
+    (kit / "macro_place.tcl").unlink()
+    errs = PT.kit_errors(kit, plan=plan)
+    assert errs == ["MACRO_PLACEMENT_TCL /work/macro_place.tcl is not a file in the kit: macro placement and M6/M7 pin track "
+                    "grid NOT checked"], errs
+
+
+def test_kit_without_static_placement_does_not_apply(tmp_path):
+    kit, plan = _kit(tmp_path, 6.4, 6.432)
+    (kit / "macro_place.tcl").unlink()
+    (kit / "config.mk").write_text("export DESIGN_NAME = top\n")
+    info = {}
+    assert PT.kit_errors(kit, plan=plan, info=info) == [] and info["applies"] is False
 
 
 def test_kit_preflight_runs_it_as_a_blocking_check(tmp_path):
@@ -193,21 +322,41 @@ def test_kit_preflight_runs_it_as_a_blocking_check(tmp_path):
     assert KP.check(kit2, plan=plan2)["checks"]["macro_pin_track"]["verdict"] == "PASS"
 
 
-def test_plan_gate_pre_runs_pintrack_and_blocks(tmp_path):
+def test_kit_preflight_refuses_when_pin_track_is_not_staged(tmp_path, monkeypatch):
+    kit, plan = _kit(tmp_path, 6.4, 6.4)
+    monkeypatch.setitem(sys.modules, "pin_track", None)          # import pin_track -> ImportError
+    errs = KP.macro_pin_track(kit, None, plan)
+    assert errs == ["pin_track.py is not staged beside kit_preflight.py: placed macro M6/M7 pin track grid NOT checked "
+                    "(re-stage the kit tools)"]
+
+
+def _gate(tmp_path, offset, monkeypatch=None, crash=False):
     import plan_gate_pre as G
     import test_plan_gate_pre as TG
+    tree = tmp_path / "t"
+    if not tree.exists():
+        TG.mk_tree(tree)
+        (tree / "lef").mkdir()
+        (tree / "lef" / "ot_xr.lef").write_text(LEF)
+    if crash:
+        def boom(*_a, **_k):
+            raise RuntimeError("checker died")
+        monkeypatch.setattr(PT, "plan_findings", boom)
+    p = json.loads(TG.plan(tmp_path).read_text())
+    p["partition_types"]["ty1"]["hard_cores"] = [{"inst": "u_c.u_xr", "module": "ot_xr", "lef": "lef/ot_xr.lef",
+                                                  "origin_um": [6.4, 6.4], "track_offset_um": offset, "orient": "R0"}]
+    f = tmp_path / "plan.json"
+    f.write_text(json.dumps(p))
     assert "PINTRACK" in G.CLASSES
-    tree = TG.mk_tree(tmp_path / "t")
-    (tree / "lef").mkdir()
-    (tree / "lef" / "ot_xr.lef").write_text(LEF)
+    return [x for x in TG.chk(tree, f) if "PINTRACK" in x]
 
-    def gate(offset):
-        p = json.loads(TG.plan(tmp_path).read_text())
-        p["partition_types"]["ty1"]["hard_cores"] = [{"inst": "u_c.u_xr", "module": "ot_xr", "lef": "lef/ot_xr.lef",
-                                                      "origin_um": [6.4, 6.4], "track_offset_um": offset, "orient": "R0"}]
-        f = tmp_path / "plan.json"
-        f.write_text(json.dumps(p))
-        return [x for x in TG.chk(tree, f) if "PINTRACK" in x]
-    assert gate([0.0, 0.0]) == []
-    out = gate([0.0, 0.032])
+
+def test_plan_gate_pre_runs_pintrack_and_blocks(tmp_path):
+    assert _gate(tmp_path, [0.0, 0.0]) == []
+    out = _gate(tmp_path, [0.0, 0.032])
     assert len(out) == 1 and out[0].startswith("FAIL PINTRACK ty1: hard core u_c.u_xr (ot_xr R0)"), out
+
+
+def test_plan_gate_pre_checker_crash_is_a_fail(tmp_path, monkeypatch):
+    out = _gate(tmp_path, [0.0, 0.0], monkeypatch, crash=True)
+    assert out == ["FAIL PINTRACK not checked: RuntimeError: checker died"], out
