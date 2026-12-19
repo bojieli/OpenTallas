@@ -455,43 +455,66 @@ def check_m9(fs9, kit9, sha, where, text):
     return text9, fs9.mtime(os.path.join(kit9, "config.mk"))
 
 
-M9_RECEIPT = "grt_run_receipt.json"      # written by physical/common_flow/grt183_make.sh when the GRT stage starts (never by this writer)
+M9_RECEIPT = "grt_run_receipt.json"      # written by physical/common_flow/grt183_make.sh when a make chain starts (never by this writer)
+M9_RECEIPT_SCHEMA = "opentallas.grt_run_receipt.v2"
+M9_WRAPPER_STAMP = "M9-RECEIPT 12-19"    # the comment the receipt-writing wrapper carries: a kit whose grt183_make.sh has it is a new-wrapper kit
+
+
+def _utc(t):
+    return calendar.timegm(time.strptime(t, "%Y-%m-%dT%H:%M:%SZ"))
 
 
 def check_m9_macro_age(fs9, kit9, cfg9_t, cite):
-    """-> a note for the row.  The cite is bound to what the M9 run itself recorded: <M9 kit>/grt_run_receipt.json, written by grt183_make.sh before the GRT
-    stage, names the sha256 of the macro placement that run routed.  With a receipt: it must say max_routing_layer M9, its sha must be the kit's macro placement
-    NOW (an edit, touched or not, is refused), and the cited log must be no older than the receipt (not an earlier run's log).  Without one (a kit run before
-    the receipt existed): the older rule, the macro placement file must be OLDER than the evidence of the failure (the cited log when it is a file of the M9 kit,
-    else the M9 config.mk) -- a touch defeats that rule, so the note says `no receipt, mtime rule` in the row."""
+    """-> a note for the row.  The cite is bound to what the M9 run itself recorded: <M9 kit>/grt_run_receipt.json, written by grt183_make.sh when the make chain
+    started.  WITH a receipt: schema v2 with every field the wrapper writes; max_routing_layer M9; `floorplan_present` false (the receipt was taken before the
+    floorplan consumed the placement: a resume-time receipt proves nothing about consumption); the first-written sha equals the kit's macro placement NOW and no
+    `later` entry names another one (the placement changed after the run started); cmd is a make chain; the cited log (a file of the kit) was written at or after
+    the receipt's written_utc.  WITHOUT one: refused when the kit's own grt183_make.sh carries the receipt stamp (a deleted receipt must not reopen the mtime rule);
+    only a kit whose wrapper predates the receipt falls back to the older rule (macro placement file OLDER than the evidence of the failure), and the row says so."""
     text9 = kit_text(fs9, kit9)
     sha9, _where, mp9 = macro_sha(fs9, kit9, text9)
     cpath = (cite or "").rpartition(":")[0]
     in_kit = cpath.startswith(kit9.rstrip("/") + "/")
-    raw = fs9.read(os.path.join(kit9, M9_RECEIPT))
+    rpath = os.path.join(kit9, M9_RECEIPT)
+    raw = fs9.read(rpath)
     if raw is not None:
         try:
             rec = json.loads(raw.decode())
-            rsha, rlay = rec["macro_place_sha256"], rec["max_routing_layer"]
-            assert rec["schema"] == "opentallas.grt_run_receipt.v1"
-        except (ValueError, KeyError, AssertionError, UnicodeDecodeError, TypeError):
-            raise Refused("M9-PAIR", "%s is not a readable GRT run receipt" % fs9.where(os.path.join(kit9, M9_RECEIPT)))
+            assert rec["schema"] == M9_RECEIPT_SCHEMA and rec["by"] == "grt183_make.sh"
+            rsha, rlay, rutc, rcmd, rfp, later = (rec["macro_place_sha256"], rec["max_routing_layer"], rec["written_utc"], rec["cmd"], rec["floorplan_present"],
+                                                  rec["later"])
+            assert isinstance(later, list) and isinstance(rfp, bool) and isinstance(rcmd, str)
+            r_t = _utc(rutc)
+        except (ValueError, KeyError, AssertionError, UnicodeDecodeError, TypeError, AttributeError):
+            raise Refused("M9-PAIR", "%s is not a readable GRT run receipt (schema v2: by, macro_place_sha256, max_routing_layer, written_utc, cmd, floorplan_present, later)"
+                          % fs9.where(rpath))
         if rlay != "M9":
             raise Refused("M9-PAIR", "the M9 kit's GRT run receipt says max_routing_layer %s, not M9" % rlay)
+        if "make" not in rcmd:
+            raise Refused("M9-PAIR", "the M9 kit's GRT run receipt was taken by %r, not by a make chain" % rcmd[:60])
+        if rfp:
+            raise Refused("M9-PAIR", "the M9 kit's GRT run receipt was taken after the floorplan already existed (a resume): it cannot show which placement the floorplan consumed")
         if not rsha or rsha != sha9:
             raise Refused("M9-PAIR", "the M9 kit's macro placement %s has sha256 %s but its GRT run receipt says the run routed %s: the failure was not measured "
                           "on this placement" % (fs9.where(mp9), sha9, rsha))
-        rt, lt = fs9.mtime(os.path.join(kit9, M9_RECEIPT)), fs9.mtime(cpath) if in_kit else None
-        if in_kit and (rt is None or lt is None or lt < rt):
-            raise Refused("M9-PAIR", "the cited M9 log %s (mtime %s) is older than the GRT run receipt (mtime %s): it is an earlier run's log"
-                          % (fs9.where(cpath), lt, rt))
+        changed = [x for x in later if not isinstance(x, dict) or x.get("macro_place_sha256") != rsha]
+        if changed:
+            raise Refused("M9-PAIR", "the M9 kit's GRT run receipt records %d later invocation(s) that saw another macro placement: it changed after the run started" % len(changed))
+        lt = fs9.mtime(cpath) if in_kit else None
+        if in_kit and (lt is None or lt < r_t):
+            raise Refused("M9-PAIR", "the cited M9 log %s (mtime %s) is older than the GRT run receipt (written_utc %s): it is an earlier run's log"
+                          % (fs9.where(cpath), lt, rutc))
         return "m9 run receipt sha256 %s" % rsha
+    wrapper = fs9.read(os.path.join(kit9, "grt183_make.sh"))
+    if wrapper is not None and M9_WRAPPER_STAMP in wrapper.decode(errors="replace"):
+        raise Refused("M9-PAIR", "the M9 kit has the receipt-writing grt183_make.sh but no %s: a deleted receipt does not reopen the mtime rule (re-run the M9 GRT)"
+                      % M9_RECEIPT)
     ev_t = fs9.mtime(cpath) if in_kit else cfg9_t
     mp_t = fs9.mtime(mp9)
     if mp_t is None or ev_t is None or mp_t > ev_t:
         raise Refused("M9-PAIR", "the M9 kit's macro placement %s (mtime %s) is newer than the evidence of its failure (mtime %s): the failure was not measured "
                       "on this placement" % (fs9.where(mp9), mp_t, ev_t))
-    return "m9 receipt none (mtime rule)"
+    return "m9 receipt none (kit wrapper predates it; mtime rule)"
 
 
 def overflow_of(text):
