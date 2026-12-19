@@ -83886,3 +83886,4 @@ intel3: ok
   NO-PROGRESS epyc8 c5_v3_reband_m9 marker_keeper stage 2.5 h job 2.5 h: last event 2.6 h ago, log write 2.6 h ago (3 lines), cpu idle (hung)
   NO-PROGRESS epyc8 c5_v3_reband_m11 marker_keeper stage 2.5 h job 2.5 h: last event 2.6 h ago, log write 2.6 h ago (3 lines), cpu idle (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 8.5 h: no stage log, cpu idle 0.0 cores, job 8.5 h (hung)
+- 2026-12-19 13:53 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 78 GB of 1007, scratch2 free 251 GB, load 427.49 (hw threads 112), job threads ?/?. Redirect the next launches.
