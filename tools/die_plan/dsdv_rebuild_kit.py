@@ -425,6 +425,21 @@ def plan_tree_root(plan):
     return None
 
 
+def view_source(path, base):
+    """where a resolved plan view was read from (PR-REVIEW-333 F1): 'view-root working tree' when the file sits under the view root;
+    'git HEAD of the view root (cores._git_view cache)' when cores.resolve fell back to the checkout's git object store because the
+    working tree does not carry it (a sparse or pruned tree: the bytes are HEAD's, not the working copy's); else 'outside the view root'
+    (an absolute plan path into another tree).  Recorded per manifest row so a silent fallback is visible."""
+    p = Path(path).absolute()
+    b = Path(base).absolute()
+    cache = Path(os.environ.get("OT_VIEW_CACHE") or Path.home() / ".cache/opentallas/views").absolute()
+    if cache == p or cache in p.parents:
+        return "git HEAD of the view root (cores._git_view cache)"
+    if b == p or b in p.parents:
+        return "view-root working tree"
+    return "outside the view root"
+
+
 def resolve_views(src, plan, tn, root=None, keep_source_views=False, allow_view_change=False, accept_lib_change=None):
     """-> views record for the manifest; refuses (exit 2, nothing written) when a kit-listed macro file is not resolved by the plan, its resolved
     file is missing / unreadable, its LEF is a design change (SIZE / MACRO / signal pin-name set) without allow_view_change, gen_phys rewrites
@@ -480,7 +495,10 @@ def resolve_views(src, plan, tn, root=None, keep_source_views=False, allow_view_
         if v is None:
             bad.append("%s: listed by the kit config, not resolved by plan type %s (masters %s)" % (n, tn, sorted({x["master"] for x in pv.values()})))
             continue
-        row.update(master=v["master"], kind=v["kind"], resolved_path=str(v["path"]))
+        row.update(master=v["master"], kind=v["kind"], resolved_path=str(v["path"]), resolved_from=view_source(v["path"], base))
+        if row["resolved_from"] != "view-root working tree":
+            print("DSDV_REBUILD VIEW-SOURCE %s: resolved from %s (%s), not from the view root's working tree %s" % (
+                n, row["resolved_from"], v["path"], base), file=sys.stderr)
         try:
             row["resolved_sha256"] = stream_sha(v["path"], v["gz"])
         except OSError as e:

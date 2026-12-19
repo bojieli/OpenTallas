@@ -635,3 +635,68 @@ def test_plan_outside_a_die_tree_keeps_the_old_default(tmp_path, monkeypatch):
     p.parent.mkdir(parents=True)
     p.write_text("{}")
     assert D.plan_tree_root(p) is None
+
+
+
+def test_view_rows_record_their_source_working_tree(tmp_path, monkeypatch, capsys):
+    """PR-REVIEW-333 F1: every resolved view row says where its bytes came from; a view found in the plan tree's working copy says so"""
+    src, _plan, out, root = view_setup(tmp_path, monkeypatch)
+    plan = _plan_in_tree(root)
+    monkeypatch.delenv("OT_REPO_ROOT", raising=False)
+    ok, man = D.rebuild(src, out, plan, "dp_x", accept_lib_change="FF-LIB-REGEN 11-24 exact FF")
+    capsys.readouterr()
+    assert ok
+    rows = [r for r in man["macro_views"]["files"] if r.get("resolved_path")]
+    assert rows and all(r["resolved_from"] == "view-root working tree" for r in rows)
+
+
+def test_view_source_labels_a_git_head_fallback_and_an_outside_path(tmp_path, monkeypatch):
+    """F1: a path under the _git_view cache is labelled as git HEAD (not silently as the working tree); an absolute path elsewhere too"""
+    cache = tmp_path / "cache"
+    monkeypatch.setenv("OT_VIEW_CACHE", str(cache))
+    root = tmp_path / "tree"
+    assert D.view_source(cache / "abc.l1" / "v" / "ot_m.lef", root) == "git HEAD of the view root (cores._git_view cache)"
+    assert D.view_source(root / "views" / "ot_m.lef", root) == "view-root working tree"
+    assert D.view_source(tmp_path / "elsewhere" / "ot_m.lef", root) == "outside the view root"
+
+
+def test_nested_trees_pick_the_nearest_tree(tmp_path, monkeypatch):
+    """F2: a plan inside an inner die tree nested in an outer one resolves to the inner (nearest) tree"""
+    monkeypatch.delenv("OT_REPO_ROOT", raising=False)
+    outer = tmp_path / "outer"
+    (outer / "physical" / "die_plan").mkdir(parents=True)
+    inner = outer / "work" / "inner"
+    plan = _plan_in_tree(inner)
+    assert D.plan_tree_root(plan) == inner.resolve()
+
+
+def test_symlinked_plan_resolves_to_the_target_tree(tmp_path, monkeypatch):
+    """F2: a symlink to a plan inside a die tree resolves to the TARGET's tree, not the link's directory"""
+    monkeypatch.delenv("OT_REPO_ROOT", raising=False)
+    tree = tmp_path / "tree"
+    plan = _plan_in_tree(tree)
+    link = tmp_path / "links" / "plan.json"
+    link.parent.mkdir()
+    link.symlink_to(plan)
+    assert D.plan_tree_root(link) == tree.resolve()
+
+
+def test_fallback_label_when_the_plan_is_outside_a_tree(tmp_path, monkeypatch, capsys):
+    """F2: with no --view-root, no $OT_REPO_ROOT and a plan outside any die tree, the old default (gen_phys.view_root) is used and labelled"""
+    src, plan, out, root = view_setup(tmp_path, monkeypatch)          # the fixture plan sits outside any physical/die_plan tree
+    monkeypatch.delenv("OT_REPO_ROOT", raising=False)
+    monkeypatch.setattr(G, "view_root", lambda: root)                  # stand-in for the tool checkout
+    ok, man = D.rebuild(src, out, plan, "dp_x", accept_lib_change="FF-LIB-REGEN 11-24 exact FF")
+    capsys.readouterr()
+    assert ok
+    assert man["macro_views"]["view_root_from"] == "gen_phys.view_root ($OT_REPO_ROOT or the tool checkout)"
+
+
+def test_design_change_still_refused_under_the_default_root(tmp_path, monkeypatch, capsys):
+    """F2: the default root changes WHERE views come from, never the design-change rule: a SIZE change is refused without the flag"""
+    big = lef_text(MPINS, size=(30.0, 10.0))
+    src, _plan, out, root = view_setup(tmp_path, monkeypatch, plan_lef=big)
+    plan = _plan_in_tree(root)
+    monkeypatch.delenv("OT_REPO_ROOT", raising=False)
+    err = refused(capsys, lambda: D.rebuild(src, out, plan, "dp_x", accept_lib_change="FF-LIB-REGEN 11-24 exact FF"))
+    assert "design" in err.lower() or "SIZE" in err
