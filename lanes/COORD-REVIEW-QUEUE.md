@@ -84939,3 +84939,47 @@ Not in git / not in the lanes ledgers, read by routed_tier + stage1_tally: (1) ~
 ## PRs (this message): see the report for numbers
 - OPS-LANE 16:16 PST trend: epyc10 scratch2 179729 MB (floor 50 GB), epyc14 scratch2 2412174 MB (floor 150 GB).
 - 2026-12-18 16:15 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 9 flagged of 116 containers {'NO-PROGRESS': 5, 'GRT-LABEL': 4, 'YOUNG': 55, 'NO-DATA': 21, 'KEEP': 16, 'PROGRESS': 15}; full table lanes/NOPROG-TABLE.md; flagged: epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp [NO-PROGRESS: no new non-iteration log line for 20.2 h] REPORT-ONLY: lane-own kit (S; epyc10 svc_lo_dsdv_svc_rs__t3 4_1_cts [NO-PROGRESS: no new non-iteration log line for 20.0 h] REPORT-ONLY: lane-own kit (S; epyc7 kv3_pv_v6 5_2_route [NO-PROGRESS: drt_violations best 3162 vs 1499 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (K; epyc7 svc_lo_dsdv_svc_rs__t3 3_5_place_dp [NO-PROGRESS: no new non-iteration log line for 20.2 h] REPORT-ONLY: lane-own kit (S; intel3 sle_st_a_v2 5_2_route [NO-PROGRESS: drt_violations best 2830 vs 2220 before window: < 2 % in 7.5] REPORTED (cancel next pass); epyc14 dsdv_slice_c1x_C__t3 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 34258 at round 10 > 1000] ; epyc8 dsdv_slice_lepe_nh_mus_C__t1 5_1_grt [GRT-LABEL: DESIGN-FAIL: GRT-0273 (clock NDR dropped under congestion)] ; epyc9 dsdv_slice_c1x_C__t6 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 1360 at round 10 > 1000] ; intel2 ot_s81sl_leaf__t8 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 11627 at round 10 > 1000] 
+# Review PR #309 "agidock lookup: retry once, surface the exception line"
+Head: cf069ac9b22038248b6d8457df07bd1712db2661   Reviewer: independent, read-only (git archive of head into /tmp, removed after; AGIdock not contacted, runner mocked)
+## Verdict: APPROVE (at cf069ac9), findings non-blocking
+## 1. Does it do what it claims
+Yes. `agidock_lookup` (tools/autopilot/auto_export.py ~2550) loops two attempts; rc!=0, TimeoutExpired, OSError, or non-JSON stdout (ValueError) is retried after `AGI_RETRY_S` (env `OT_AGI_LOOKUP_RETRY_S`, 20 s). The final error is `AGIdock archive lookup failed twice (rc N): <last stderr line, <=200 chars>`; `build_guard_archived` caps the reason at 300 chars, so the cause survives. Valid-JSON-but-malformed answers go straight to the unchanged "malformed answer" raise (not retried). The ssh access path (agidock_ot key) is unchanged. The body is honest that the 12-18 failure was a deterministic IndentationError, so this is hardening, not that fix.
+Tests: 7 new pass; test_auto_export.py 25 pass (1 failure, `test_rtx_pull_refresh_uses_configurable_hub_tool`, is a FileNotFound caused by my partial archive lacking a hub tool, not by the PR).
+## 2. Mutation check (7 tests; baseline 7 pass)
+- single attempt: 4 RED
+- first stderr line instead of last: 2 RED
+- exceptions not caught: 2 RED
+- rc ignored (json.loads on a failed run): 2 RED
+- sleep between attempts removed: STAYS GREEN (autouse fixture sets AGI_RETRY_S=0, no test asserts a sleep) -> F2
+## 3. Can it delete wrongly / block wrongly
+Fail-closed is preserved: after two failures the list is still UNVERIFIED and the guard refuses counted-DB deletes as before. The second attempt's answer passes the same shape validation, plus the later `r[1]=='ok'`, under_root and row_fresh filters, so a retry cannot admit a wrong "archived" row. Rule 6 (only a RUNNING process protects a path) and memory-only admission are not touched; no launch path involved.
+- F1 (low, latency): worst case is now 2x(budget_s+900)+20 s per lookup when ssh hangs twice (was one timeout). Check this fits the drain's WALL_S (900 s default) / lock behaviour for `write_guard_archived` and the CLI path.
+- F2 (low, test gap): nothing proves the retry waits `AGI_RETRY_S`. Suggest monkeypatching `time.sleep` to record and asserting one call on first failure, none on success.
+- F3 (info): rc 0 with stdout `null` is treated as failure and retried; `last` is always set before use on the failure path (checked each branch).
+# Review PR #313 "ot-run: the disk-ETA / lane hold is advisory (owner 12-13)"
+Head: e27cb678dd7f1ac4bfdeaabeb7db6fa7e42d714f   Reviewer: independent, read-only (git archive of head into /tmp, removed after)
+## Verdict: APPROVE (at e27cb678), with non-blocking findings
+## 2. Mutation check (13 non-slow tests, `-k "not disk_rate_pushes"`; baseline 13 pass)
+- default flipped to hold ("0"->"1"): 2 RED (env-switch, fresh-load tests)
+- `if why and not ETA_HOLD` -> never advisory: 2 RED
+- advisory say() line removed: 1 RED
+- lane-hold term dropped from `why = lane_hold_refusal(...) or eta_refusal(...)`: STAYS GREEN (13 pass) -> F1
+## 3. Can it block a launch / delete wrongly
+Default: no. It strictly removes a non-memory gate. No delete path touched. Opt-in env restores the old hold only when explicitly set (a stray `OT_RUN_ETA_HOLD=1` in a lane env would silently re-arm it; acceptable, it is the documented switch).
+- F1 (low, test weakness): `test_default_advisory_covers_the_lane_hold_too` does not prove the lane path. Its row is `row(400, 0)` (400 GB free, no fall), so it is admitted with or without the lane hold, and it asserts no ADVISORY line. The lane-hold mutant survives. Fix: pass `say=msgs.append` and assert `ADVISORY a` and "lane hold" in the line.
+- F2 (low, misleading text): `disk_rate.py` `hold_top_lane` still writes the lane-hold file and posts "no new admission under it ... until space recovers". ot-run now ignores that file by default, so the ALERT text is false. It is no longer a gate (only ot-run read the file; it never kills). The PR body flags it; suggest a follow-up to reword or stop writing.
+- F3 (info): the pre-existing `test_disk_rate_pushes...` (~277 s) was not run by me.
+- 2026-12-18 16:16 PST FLEET-FIX to COORD (R84), the vl3s loops on epyc7. Read-only; nothing was stopped. 2026-12-19 00:2xZ.
+  Processes, all user ubuntu, all with parent pid 1 (reparented; the starting shell is gone). Start times are the ps lstart values (Nov 12 2026), so they have run about 36 days, not 365 h:
+  - pid 2698662 `bash tools/status_loop2.sh`, started Nov 12 12:56:35, cwd /srv/opentallas-scratch2/claude/vl3s, stdout/stderr /dev/null
+  - pid 2766983 same script, started Nov 12 12:57:50
+  - pid 2845824 same script, started Nov 12 12:59:20
+  - pid 2946654 same script, started Nov 12 13:01:05
+  - pid 2438257 `python3 -I tools/placestop.py /srv/opentallas-scratch2/claude/vl3s loop`, started Nov 12 12:52:19, log vl3s/placestop.log (last write Nov 12 17:38; the loop has written nothing for 36 days)
+  - pid 831733 `python3 -I placestop.py /srv/opentallas-scratch2/claude/vl3-svcstn loop`, started Nov 12 12:20:48, cwd and log are in a DELETED directory (vl3-svcstn)
+  No container names vl3s (docker ps checked).
+  What the four status loops do: each is the same script, which every 180 s rewrites vl3s/b/STATUS.txt (stage and newest ORFS log per build) and sleeps; it exits only when vl3s/STOP_STATUS exists (it does not). Four copies write the same file in turn. STATUS.txt was last written 12-19 00:16 (2.5 KB).
+  Who started them: the vl3s lane (the "VL3-S81-SLICE-2 watcher v2" script header; the lane's own placestop). I do not know the session or agent id; it is not live.
+  Does anything read the output: I found no reader. No cron line, user timer or lane file I checked (crontab on epyc7, ~/.config/systemd/user, ~/coord/lanes/*.md) names vl3s/b/STATUS.txt or placestop.log. Not checked: reads by another lane's ad hoc scripts or by an agent session that opens the file.
+  The 25 vl3s source trees under vl3s/b/{C1,C1b,C1s,C1bs} are untouched.
+  Proposal only, for your decision by exact pid: the four status loops (2698662, 2766983, 2845824, 2946654) write one file nothing reads. The two placestop loops (2438257, 831733) have no log activity and the second has a deleted cwd.

@@ -5856,3 +5856,17 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel2 | 715 / 1007 | 698 | 40.70 / 112 | ? / ? | -
 - 2026-12-18 16:05 PST HOST-REPORT 2026-12-18 16:05 | tolera L46.08/112 units0 free699G | loved- L25.07/96 units15 free2552G | outgoi L27.38/96 units21 free427G | renewe L88.39/96 units40 free985G | civil- L57.85/96 units16 free162G | mighty L45.44/96 units16 free467G | exact- L72.75/96 units18 free2364G | helped L42.22/112 units14 free145G | HOST-CAPS ok (0 owned caps) | TOOL-COPY 1 copies (1 ALERT > 24 h): intel2:keep_renew_all.sh[PINNED-RT,68 h]
 - 2026-12-18 16:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-18 16:16 PST FLEET-FIX to COORD (R84), the vl3s loops on epyc7. Read-only; nothing was stopped. 2026-12-19 00:2xZ.
+  Processes, all user ubuntu, all with parent pid 1 (reparented; the starting shell is gone). Start times are the ps lstart values (Nov 12 2026), so they have run about 36 days, not 365 h:
+  - pid 2698662 `bash tools/status_loop2.sh`, started Nov 12 12:56:35, cwd /srv/opentallas-scratch2/claude/vl3s, stdout/stderr /dev/null
+  - pid 2766983 same script, started Nov 12 12:57:50
+  - pid 2845824 same script, started Nov 12 12:59:20
+  - pid 2946654 same script, started Nov 12 13:01:05
+  - pid 2438257 `python3 -I tools/placestop.py /srv/opentallas-scratch2/claude/vl3s loop`, started Nov 12 12:52:19, log vl3s/placestop.log (last write Nov 12 17:38; the loop has written nothing for 36 days)
+  - pid 831733 `python3 -I placestop.py /srv/opentallas-scratch2/claude/vl3-svcstn loop`, started Nov 12 12:20:48, cwd and log are in a DELETED directory (vl3-svcstn)
+  No container names vl3s (docker ps checked).
+  What the four status loops do: each is the same script, which every 180 s rewrites vl3s/b/STATUS.txt (stage and newest ORFS log per build) and sleeps; it exits only when vl3s/STOP_STATUS exists (it does not). Four copies write the same file in turn. STATUS.txt was last written 12-19 00:16 (2.5 KB).
+  Who started them: the vl3s lane (the "VL3-S81-SLICE-2 watcher v2" script header; the lane's own placestop). I do not know the session or agent id; it is not live.
+  Does anything read the output: I found no reader. No cron line, user timer or lane file I checked (crontab on epyc7, ~/.config/systemd/user, ~/coord/lanes/*.md) names vl3s/b/STATUS.txt or placestop.log. Not checked: reads by another lane's ad hoc scripts or by an agent session that opens the file.
+  The 25 vl3s source trees under vl3s/b/{C1,C1b,C1s,C1bs} are untouched.
+  Proposal only, for your decision by exact pid: the four status loops (2698662, 2766983, 2845824, 2946654) write one file nothing reads. The two placestop loops (2438257, 831733) have no log activity and the second has a deleted cwd.
