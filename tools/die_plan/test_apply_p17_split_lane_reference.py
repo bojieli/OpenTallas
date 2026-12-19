@@ -142,3 +142,26 @@ def test_cli_refuses_symlinked_directory_on_write_path(tmp_path):
                           "--expect-sha", hashlib.sha256(src.read_bytes()).hexdigest()],
                          stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
     assert rc == 2 and not (real / "o.json").exists()
+
+
+def test_driver_ranges_match_the_bound_v3_consumers():
+    # EXTRACTED from the bound v3 RTL (P15b bind kv3_pv_v3_part.sv:17282 / :17567 and the P17 bind :17359 / :17644):
+    #   old: u_ist_o_vport_E_N_vo_0   .d({i_vport_W_N_vo_d2_q[670:640], i_vport_W_N_vo_d2_q[383:0], ...})
+    #        u_ist_o_vport_W_N_vo_d1_0 .d({..., i_vport_W_N_vo_d2_q[639:384]})
+    #   new: u_ist_o_vport_E_N_vo_0   .d({i_vport_W_N_vo_d2_q[414:0], ...})        (A)
+    #        u_ist_o_vport_W_N_vo_d1_0 .d({..., i_vport_W_N_vo_d2_s2_q[255:0]})     (B)
+    # Each concat must list the SAME old positions in the SAME order, MSB first.
+    r = ref()
+    for k, d in enumerate(r["lanes"][1]["drivers"]):
+        d[2] = k                                  # driver bit index = old lane position
+    r["payload_sha256"] = SBR.payload_sha256(r["lanes"])
+    o = T.split_reference(r, "L2393", "L2858", 415, 256)
+    a = [d[2] for d in o["lanes"][1]["drivers"]]   # A[k] = old position of new A bit k
+    b = [d[2] for d in o["lanes"][2]["drivers"]]
+
+    def msb_first(seq, hi, lo):                    # seq[hi:lo] written MSB first
+        return [seq[i] for i in range(hi, lo - 1, -1)]
+    old_e = list(range(670, 639, -1)) + list(range(383, -1, -1))          # q[670:640], q[383:0]
+    assert msb_first(a, 414, 0) == old_e
+    assert msb_first(b, 255, 0) == list(range(639, 383, -1))              # q[639:384]
+    assert sorted(a + b) == list(range(671))
