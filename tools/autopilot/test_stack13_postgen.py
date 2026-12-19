@@ -48,6 +48,9 @@ def rt(tmp_path):
     (dp / "schema.py").write_text(SCHEMA_STUB)
     (r / "tools" / "fleet").mkdir()
     shutil.copy(REPO / "tools" / "fleet" / "ot_m12_hold.py", r / "tools" / "fleet" / "ot_m12_hold.py")   # P9: the reader of the exceptions file
+    import socket
+    hold = r / "tools" / "fleet" / "ot_m12_hold.py"                                                      # this machine plays the hub: a ledger at ~/coord is trusted only there
+    hold.write_text(hold.read_text().replace('HUB_HOSTNAME = "tolerant-swine"', 'HUB_HOSTNAME = %r' % socket.gethostname()))
     (r / "physical" / "common_flow").mkdir(parents=True)
     (r / "physical" / "common_flow" / "stack13").symlink_to(REPO / "physical" / "common_flow" / "stack13")
     return r

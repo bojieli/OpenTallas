@@ -1,0 +1,10 @@
+[Unit]
+Description=M11-LEDGER-PUSH every 10 min (snapshots older than 2 h are ignored by the hold)
+
+[Timer]
+OnCalendar=*:0/10
+AccuracySec=30s
+Persistent=false
+
+[Install]
+WantedBy=timers.target
