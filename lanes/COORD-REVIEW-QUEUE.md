@@ -80501,3 +80501,4 @@ intel3: ok
 - Both sent to S81-SVC-PLAN as per-event evidence. They are carried in its composites A3v/B3v; not adopted alone.
 - Still running: t5_uxr_north_77p76 (epyc9) and t9_ringrouter_east_bank0_pitch_lf (epyc8, light fork).
 - intel2 partial fork dir removed via ot-delete (df 499.9 -> 578.8 GB).
+- OPS-LANE 08:27 PST trend: epyc10 scratch2 199727 MB (floor 50 GB), epyc14 scratch2 2033094 MB (floor 150 GB).
