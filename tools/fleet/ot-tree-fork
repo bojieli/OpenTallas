@@ -9,8 +9,13 @@ plan_c.json there, and the D27d3 seal verify --ro then failed on 324,773 files w
 
 RULE (FLEET-FIX 12-19, COORD R84): a fork made by this tool is the ONLY allowed private writable root of a die / event tree.  A hand-made hard-link
 tree (`cp -al`), an `rsync --link-dest` copy or a symlinked tree is not one: its files share inodes with the source, so one in-place write reaches
-the shared tree (a plan sidecar, a sealed manifest) and can break its seal.  A private root is accepted only when `find ROOT -type f -links +1`
-prints nothing and `find ROOT -type l` lists only links that stay inside ROOT; check both before a bind or a build reads the tree.
+the shared tree (a plan sidecar, a sealed manifest) and can break its seal.  What can be checked before a bind or a build reads a tree:
+  * hard links: a regular file with nlink > 1 is fine only if EVERY link to it lies inside ROOT (an `rsync -aH` replica has such files); a file that
+    shares its inode with a path outside ROOT is not private.  `find ROOT -type f -links +1 -printf '%i %p\n'` lists the candidates; look each inode up
+    outside ROOT (`find <other scratch roots> -xdev -inum N`).  A fork made by this tool has none: every file is nlink 1.
+  * symlinks: `find ROOT -type l -lname '/*'` lists absolute links and `find ROOT -type l -lname '*..*'` the relative ones that may climb out; resolve
+    each (`readlink -f`) and treat any that lands outside ROOT as shared (a write through it lands there).  This tool itself keeps a symlink that
+    leaves SRC verbatim and prints TREE-FORK WARN (see below), so a fork may still hold such links: they are listed, not removed.
 
 What a fork is:
   * every regular file is a NEW inode (reflink clone where the filesystem supports FICLONE, else a parallel plain copy): nlink 1, so no write
