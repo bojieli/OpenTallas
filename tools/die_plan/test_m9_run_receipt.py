@@ -146,16 +146,80 @@ def test_a_deleted_receipt_does_not_reopen_the_mtime_rule_for_a_new_wrapper_kit(
     err = refused(capsys, "M9-PAIR", addp(m11, m9, exc))
     assert "receipt-writing grt183_make.sh" in err and "no grt_run_receipt.json" in err and exc.read_bytes() == before
     assert "a full M9 re-run from floorplan (a GRT-only re-run records a resume receipt, which is refused)" in err
-    (m9 / "grt183_make.sh").write_text("# the old wrapper\n")                                               # replacing the wrapper too: the same-uid residual (stated)
+    (m9 / "grt183_make.sh").write_bytes(T.OLD_WRAPPER)                                               # replacing the wrapper too: the same-uid residual (stated)
     assert addp(m11, m9, exc) == 0
 
 
 def test_a_kit_whose_wrapper_predates_the_receipt_falls_back_and_the_row_says_so(prov, capsys):
     root, m11, m9, exc = prov
-    (m9 / "grt183_make.sh").write_text("#!/bin/bash\n# an older wrapper: no receipt\n")
+    assert (m9 / "grt183_make.sh").read_bytes() == T.OLD_WRAPPER                                  # the fixture's older wrapper is a table version
     assert addp(m11, m9, exc) == 0, capsys.readouterr().err
     assert "m9 receipt none (kit wrapper predates it; mtime rule)" in exc.read_text()
     assert not (m9 / "grt_run_receipt.json").exists()
+
+
+def real_new_wrapper_without_its_stamp():
+    """the CURRENT wrapper with the stamp comment edited out: the two-command forgery of review #383 (rm receipt + edit the stamp)"""
+    return open(G.W, "rb").read().replace(T.X.M9_WRAPPER_STAMP.encode(), b"M9-RECEIPT none")
+
+
+def committed_older_wrapper():
+    """(commit, bytes) of the NEWEST committed grt183_make.sh that is in the shipped table and has no receipt stamp, rebuilt from git with a path-limited `git show`; skips
+    when the history is not there (a shallow clone)"""
+    path = "physical/common_flow/grt183_make.sh"
+    try:
+        log = subprocess.run(["git", "log", "--format=%H", "--", path], cwd=G.ROOT, capture_output=True, text=True, check=True).stdout.split()
+        known = T.X.known_wrapper_blobs()
+        for c in log:
+            show = subprocess.run(["git", "show", "%s:%s" % (c, path)], cwd=G.ROOT, capture_output=True, check=True).stdout
+            if T.X.blob12(show) in known and T.X.M9_WRAPPER_STAMP.encode() not in show:
+                return c, show
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    pytest.skip("the git history of grt183_make.sh is not available")
+
+
+def test_an_honest_kit_with_a_real_older_committed_wrapper_gets_the_labelled_fallback(prov, capsys):
+    """pins 'honest old-wrapper kits keep passing' with REAL bytes: the wrapper is a past commit's version of the file, taken from git, no receipt, no stamp"""
+    root, m11, m9, exc = prov
+    commit, old = committed_older_wrapper()
+    assert T.X.M9_WRAPPER_STAMP.encode() not in old and T.X.blob12(old) in T.X.known_wrapper_blobs()
+    (m9 / "grt183_make.sh").write_bytes(old)
+    assert addp(m11, m9, exc) == 0, (commit, capsys.readouterr().err)
+    assert "m9 receipt none (kit wrapper predates it; mtime rule)" in exc.read_text().splitlines()[-1]
+    (m9 / "grt183_make.sh").write_bytes(old + b"# edited\n")                                       # the same real version with one edit: refused
+    assert "not a committed version" in refused(capsys, "M9-PAIR", addp(m11, m9, exc))
+
+
+@pytest.mark.parametrize("what", ["stamp edited out of the real wrapper", "older wrapper with one byte changed", "wrapper missing"])
+def test_the_older_rule_needs_an_unedited_committed_wrapper(prov, capsys, what):
+    """review of #383: without a receipt and without the stamp, the older mtime rule gave a labelled row to ANY wrapper: rm receipt + edit the stamp (2 commands)"""
+    root, m11, m9, exc = prov
+    if what == "stamp edited out of the real wrapper":
+        (m9 / "grt183_make.sh").write_bytes(real_new_wrapper_without_its_stamp())
+    elif what == "older wrapper with one byte changed":
+        (m9 / "grt183_make.sh").write_bytes(T.OLD_WRAPPER + b"#\n")
+    else:
+        (m9 / "grt183_make.sh").unlink()
+    before = exc.read_bytes()
+    err = refused(capsys, "M9-PAIR", addp(m11, m9, exc))
+    assert "not a committed version" in err and exc.read_bytes() == before
+
+
+@pytest.mark.parametrize("what", ["missing", "empty"])
+def test_an_unreadable_or_empty_table_is_a_clean_refusal(prov, tmp_path, capsys, monkeypatch, what):
+    """review of #383: a missing table raised FileNotFoundError; it is a REFUSED (M9-PAIR) now, on both paths (older wrapper, and the refreshed new wrapper)"""
+    root, m11, m9, exc = prov
+    t = tmp_path / "no-such-table.txt"
+    if what == "empty":
+        t.write_text("\n")
+    monkeypatch.setattr(T.X, "WRAPPER_BLOBS", str(t))
+    before = exc.read_bytes()
+    err = refused(capsys, "M9-PAIR", addp(m11, m9, exc))
+    assert "table of committed grt183_make.sh versions" in err and exc.read_bytes() == before
+    refreshed_kit(m9, 3_000_000)
+    err = refused(capsys, "M9-PAIR", addp(m11, m9, exc))
+    assert "table of committed grt183_make.sh versions" in err and exc.read_bytes() == before
 
 
 def test_a_cite_bound_to_the_receipt_is_accepted_and_the_row_says_so(prov, tmp_path, capsys):
@@ -239,7 +303,7 @@ def test_the_waiver_path_checks_the_receipt_too(stopped, capsys):
     rc = T.waive(m11, m9, exc)
     err = refused(capsys, "M9-PAIR", rc)
     assert "receipt-writing grt183_make.sh" in err and "no grt_run_receipt.json" in err
-    (m9 / "grt183_make.sh").write_text("# older wrapper\n")                                                  # without the stamp the waiver goes through the fallback
+    (m9 / "grt183_make.sh").write_bytes(T.OLD_WRAPPER)                                                  # without the stamp the waiver goes through the fallback
     assert T.waive(m11, m9, exc) == 0, capsys.readouterr().err
     assert "m9 receipt none (kit wrapper predates it; mtime rule)" in exc.read_text()
 
@@ -262,7 +326,7 @@ def test_a_wrapper_with_no_config_still_runs_the_stage(tmp_path):
 def test_the_fallback_still_refuses_an_edit_that_was_not_touched_back(prov, capsys):
     """an old-wrapper kit keeps the mtime rule: a macro placement newer than the cited log is refused (only a touch -d defeats it, as stated)"""
     root, m11, m9, exc = prov
-    (m9 / "grt183_make.sh").write_text("# old wrapper\n")
+    (m9 / "grt183_make.sh").write_bytes(T.OLD_WRAPPER)
     for k in (m11, m9):
         with open(k / "macro_place.tcl", "ab") as fh:
             fh.write(b"# nudge\n")
@@ -425,7 +489,7 @@ def test_a_cancel_row_cite_never_gets_the_wrapper_fallback(prov, hub, capsys):
     before = exc.read_bytes()
     err = refused(capsys, "M9-PAIR", addp(m11, m9, exc, cite=cite, fs9=T.ssh_as("epyc14")))
     assert "the cite is a CANCEL-DESIGN-FAIL row" in err and exc.read_bytes() == before
-    (m9 / "grt183_make.sh").write_text("# an older wrapper\n")                                               # an old-wrapper kit keeps its old behaviour on this path
+    (m9 / "grt183_make.sh").write_bytes(T.OLD_WRAPPER)                                               # an old-wrapper kit keeps its old behaviour on this path
     assert addp(m11, m9, exc, cite=cite, fs9=T.ssh_as("epyc14")) == 0, capsys.readouterr().err
 
 
@@ -570,6 +634,47 @@ def test_an_existing_receipt_wins_over_a_refresh_record(prov, tmp_path, capsys):
     refresh_record(m9, 9_000_000_000)                                                          # a record far newer than the log: irrelevant when the receipt is there
     edit_both(m11, m9)
     refused(capsys, "M9-PAIR", addp(m11, m9, exc))                                              # the receipt's sha says the placement changed: the record cannot save it
+
+
+@pytest.mark.parametrize("order", ["honest then forged", "forged then honest", "honest twice"])
+def test_every_item_naming_the_wrapper_must_carry_its_blob_id(prov, capsys, order):
+    """the rule (review of #383): a record counts only if EVERY item whose file is grt183_make.sh has `new` = the kit wrapper's blob id; one forged item refuses the record,
+    whichever position it has (a last-item-only check let [forged, honest] through)"""
+    root, m11, m9, exc = prov
+    refreshed_kit(m9, 3_000_000, record=False)
+    refresh_record(m9, 3_000_000)
+    rec = json.loads((m9 / "flow_refresh.jsonl").read_text())
+    honest = dict(rec["replaced"][0])
+    forged = dict(honest, new=T.X.blob12(b"forged"))
+    rec["replaced"] = {"honest then forged": [honest, forged], "forged then honest": [forged, honest], "honest twice": [honest, dict(honest)]}[order]
+    (m9 / "flow_refresh.jsonl").write_text(json.dumps(rec) + "\n")
+    if order == "honest twice":
+        assert M9_FLOW_READ(m9) == 3_000_000
+        assert addp(m11, m9, exc) == 0, capsys.readouterr().err
+    else:
+        assert M9_FLOW_READ(m9) is None
+        refused(capsys, "M9-PAIR", addp(m11, m9, exc))
+
+
+def test_a_receipt_wins_over_a_refresh_record_and_the_row_says_receipt(prov, tmp_path, capsys):
+    """review of #383: a kit with a valid receipt AND a refresh record that would qualify (wrapper newer than the log) is judged on the receipt: the row carries the receipt label"""
+    root, m11, m9, exc = ready(prov, tmp_path)
+    os.utime(m9 / "grt183_make.sh", (9_000_000, 9_000_000))                                    # the wrapper is newer than the log, so the fallback WOULD apply
+    refresh_record(m9, 9_000_000)
+    assert M9_FLOW_READ(m9) == 9_000_000
+    assert addp(m11, m9, exc) == 0, capsys.readouterr().err
+    row = exc.read_text().splitlines()[-1]
+    assert "m9 run receipt sha256" in row and "refreshed after log" not in row
+
+
+def test_the_shipped_table_is_the_wrapper_history():
+    """the table equals `git log` over the wrapper path (plus the working-tree file): tools/die_plan/gen_grt183_make_blobs.py regenerates it; skips without history"""
+    import gen_grt183_make_blobs as GEN
+    try:
+        want = GEN.table_text(GEN.history_ids())
+    except (OSError, RuntimeError, subprocess.CalledProcessError):
+        pytest.skip("the git history of grt183_make.sh is not available")
+    assert open(GEN.TABLE).read() == want, "run tools/die_plan/gen_grt183_make_blobs.py"
 
 
 @pytest.mark.parametrize("name", ["not_grt183_make.sh", "grt183_make.sh.orig", "xgrt183_make.sh", "grt183_make.shx"])

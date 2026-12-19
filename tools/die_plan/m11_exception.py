@@ -474,8 +474,14 @@ WRAPPER_BLOBS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "grt183
 
 def known_wrapper_blobs():
     """the git blob ids (12 hex) of every committed version of physical/common_flow/grt183_make.sh (regenerate: git log over the path, rev-parse <commit>:<path>)"""
-    with open(WRAPPER_BLOBS) as fh:
-        return {ln.strip() for ln in fh if ln.strip()}
+    try:
+        with open(WRAPPER_BLOBS) as fh:
+            known = {ln.strip() for ln in fh if ln.strip()}
+    except OSError as e:
+        raise Refused("M9-PAIR", "the table of committed grt183_make.sh versions %s cannot be read (%s): no kit wrapper can be shown to be a real version" % (WRAPPER_BLOBS, e))
+    if not known:
+        raise Refused("M9-PAIR", "the table of committed grt183_make.sh versions %s is empty: no kit wrapper can be shown to be a real version" % WRAPPER_BLOBS)
+    return known
 
 
 def flow_refresh_of_wrapper(fs9, kit9, wrapper):
@@ -494,7 +500,7 @@ def flow_refresh_of_wrapper(fs9, kit9, wrapper):
         try:
             rec = json.loads(ln)
             hit = [r for r in rec.get("replaced") or [] if isinstance(r, dict) and os.path.basename(str(r.get("file"))) == "grt183_make.sh"]
-            if not hit or hit[-1].get("new") != want:
+            if not hit or any(r.get("new") != want for r in hit):      # EVERY item naming grt183_make.sh must carry the wrapper's blob id: one forged item refuses the record
                 continue
             day, clock, zone = str(rec["t"]).split()
             t = calendar.timegm(time.strptime(day + " " + clock, "%Y-%m-%d %H:%M:%S")) - TZ_OFFSET[zone]
@@ -554,6 +560,12 @@ def check_m9_macro_age(fs9, kit9, cfg9_t, cite):
     wrapper = fs9.read(wpath)
     ev_t = fs9.mtime(cpath) if in_kit else cfg9_t
     label = "m9 receipt none (kit wrapper predates it; mtime rule)"
+    if wrapper is None or M9_WRAPPER_STAMP not in wrapper.decode(errors="replace"):
+        # the older rule needs a wrapper that really predates the receipt: a missing wrapper, or one with its stamp comment edited out (rm receipt + edit, 2 commands, review of
+        # #383), is not a committed version in the table and gets no label
+        if wrapper is None or blob12(wrapper) not in known_wrapper_blobs():
+            raise Refused("M9-PAIR", "the M9 kit's grt183_make.sh %s is not a committed version of physical/common_flow/grt183_make.sh (%s): without a receipt the older mtime rule "
+                          "applies only to an unedited older wrapper" % (fs9.where(wpath), "missing" if wrapper is None else "blob %s is not in the table" % blob12(wrapper)))
     if wrapper is not None and M9_WRAPPER_STAMP in wrapper.decode(errors="replace"):
         # the kit has the receipt-writing wrapper and no receipt.  Normal case (the wrapper was in the kit when the M9 run happened): a deleted receipt, refused.
         # Only when the wrapper copy is NEWER than the cited log -- a flow refresh dropped the new wrapper into a kit AFTER its M9 failure, so that run could not have
