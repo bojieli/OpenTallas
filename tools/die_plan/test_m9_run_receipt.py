@@ -137,6 +137,179 @@ def test_a_resume_receipt_after_the_floorplan_exists_proves_nothing(prov, tmp_pa
     assert "after the floorplan already existed" in err
 
 
+# ---- one build of the SAME placement (KV-PVPC 12-19): the M9 cite must have routed the M11 kit's own placed database ------------------------------------
+def full_add(root, m9, exc, capsys=None):
+    """a full (non-provisional) row for an M11 kit that has run, against the M9 kit"""
+    ran = T.make_kit(root, "c1x_t6.m11o", (T.FIX / "m11_config.mk").read_text())
+    return ran, T.add(ran, m9, exc)
+
+
+def cts(kit):
+    return kit / "run" / "results" / "asap7" / ("dp_" + kit.name) / "base" / "4_cts.odb"
+
+
+def test_a_pair_that_routed_the_same_placed_database_is_accepted_and_the_row_says_so(prov, capsys):
+    root, m11, m9, exc = prov
+    ran, rc = full_add(root, m9, exc)
+    assert rc == 0, capsys.readouterr().err
+    row = exc.read_text().splitlines()[-1]
+    assert "same base 4_cts.odb sha256 %s" % hashlib.sha256(cts(ran).read_bytes()).hexdigest() in row
+
+
+def test_a_full_m9_build_of_another_floorplan_is_refused(prov, capsys):
+    """v4n o11c vs m9pair7: the same macro placement and density, but another floorplan/CTS build: 4_cts.odb differs"""
+    root, m11, m9, exc = prov
+    cts(m9).write_bytes(b"another build\n")
+    os.utime(cts(m9), (1_500_000, 1_500_000))
+    before = exc.read_bytes()
+    ran, rc = full_add(root, m9, exc)
+    err = refused(capsys, "M9-PAIR", rc)
+    assert "not the M11 kit's" in err and "route-only M9 GRT run" in err and exc.read_bytes() == before
+
+
+@pytest.mark.parametrize("which", ["m9", "m11"])
+def test_a_missing_placed_database_cannot_show_the_same_build(prov, capsys, which):
+    root, m11, m9, exc = prov
+    ran = T.make_kit(root, "c1x_t6.m11o", (T.FIX / "m11_config.mk").read_text())
+    (cts(m9) if which == "m9" else cts(ran)).unlink()
+    before = exc.read_bytes()
+    err = refused(capsys, "M9-PAIR", T.add(ran, m9, exc))
+    assert "no placed database" in err and exc.read_bytes() == before
+
+
+def test_a_placed_database_newer_than_the_cited_log_is_refused(prov, capsys):
+    """a log cannot have read a database written after it (the db copied into the M9 kit after its failure)"""
+    root, m11, m9, exc = prov
+    os.utime(cts(m9), (3_000_000, 3_000_000))                                                       # the cited M9 log is at 2,000,000
+    ran, rc = full_add(root, m9, exc)
+    assert "is newer than the cited log" in refused(capsys, "M9-PAIR", rc)
+
+
+def test_a_route_only_resume_receipt_on_the_same_database_is_accepted_but_not_on_another(prov, tmp_path, capsys):
+    """the M9 run that proves 'same placement' is a GRT-only re-run on the M11 kit's database: its receipt is a resume (floorplan_present true).  The provisional/
+    no-database rule still refuses it; the same-base rule accepts it only with an equal database"""
+    root, m11, m9, exc = prov
+    new_wrapper_kit(m9)
+    res = m9 / "run" / "results" / "asap7" / "dp_x" / "base"
+    res.mkdir(parents=True)
+    (res / "2_floorplan.odb").write_text("fp")
+    run_grt(m9, tmp_path)
+    assert receipt(m9)["floorplan_present"] is True
+    set_log_after_receipt(m9)
+    os.utime(cts(m9), (1_500_000, 1_500_000))
+    ran, rc = full_add(root, m9, exc)
+    assert rc == 0, capsys.readouterr().err
+    assert "m9 run receipt sha256" in exc.read_text().splitlines()[-1]
+
+
+def test_a_resume_receipt_on_another_database_stays_refused(prov, tmp_path, capsys):
+    root, m11, m9, exc = prov
+    new_wrapper_kit(m9)
+    res = m9 / "run" / "results" / "asap7" / "dp_x" / "base"
+    res.mkdir(parents=True)
+    (res / "2_floorplan.odb").write_text("fp")
+    run_grt(m9, tmp_path)
+    set_log_after_receipt(m9)
+    cts(m9).write_bytes(b"another build\n")
+    os.utime(cts(m9), (1_500_000, 1_500_000))
+    ran, rc = full_add(root, m9, exc)
+    assert "not the M11 kit's" in refused(capsys, "M9-PAIR", rc)
+
+
+def test_the_owner_waiver_path_needs_the_same_placed_database_too(stopped, capsys):
+    """the waiver path (an M9 run that STOPPED) is wired to the same-base rule: a different 4_cts.odb is refused there as well, an equal one goes through"""
+    root, m11, m9, exc = stopped
+    assert cts(m9).read_bytes() == cts(m11).read_bytes()
+    cts(m9).write_bytes(b"another build\n")
+    os.utime(cts(m9), (1_500_000, 1_500_000))
+    before = exc.read_bytes()
+    assert "not the M11 kit's" in refused(capsys, "M9-PAIR", T.waive(m11, m9, exc))
+    assert exc.read_bytes() == before
+    cts(m9).write_bytes(cts(m11).read_bytes())
+    os.utime(cts(m9), (1_500_000, 1_500_000))
+    assert T.waive(m11, m9, exc) == 0, capsys.readouterr().err
+    assert "same base 4_cts.odb sha256" in exc.read_text().splitlines()[-1]
+
+
+# ---- `status`: every existing row's strict status, read-only (COORD 12-19: grandfathered rows, re-measure deadline) ------------------------------------
+def pair_row(unit, m11, m9, grt=True):
+    """a ledger row in the shape the writer produces (the parts `status` reads), local paths"""
+    cite = "%s/%s:358" % (m9, T.GRT9)
+    reason = ("stack13 M11 arm vs M9 comparison kit; GRT freshness: x; %s; macro_place sha256 %s; M9 kit %s (M9 failed: GRT-0096 %s Total overflow 24868; m9 receipt none "
+              "(kit wrapper predates it; mtime rule)); coord-ref C" % (("GRT-0021 Max routing layer M11 %s/run/logs/asap7/dp_x/base/5_1_grt.log:334" % m11) if grt else "provisional", "ab" * 32, m9, cite))
+    return "\t".join([unit, "M11", reason, "OWNER", "arm (not counted)", "S81", "-"]) + "\n"
+
+
+def test_status_lists_each_pair_row_pass_fail_unverifiable_pending_and_writes_nothing(prov, tmp_path, capsys):
+    root, m11, m9, exc = prov
+    same = T.make_kit(root, "armsame", (T.FIX / "m11_config.mk").read_text())
+    diff = T.make_kit(root, "armdiff", (T.FIX / "m11_config.mk").read_text())
+    gone = T.make_kit(root, "armgone", (T.FIX / "m11_config.mk").read_text())
+    cts(diff).write_bytes(b"another build\n")
+    cts(gone).unlink()
+    ledger = tmp_path / "ledger.tsv"
+    ledger.write_text("unit\tlayer\treason\towner\tcounted\tdie\tdb_sha12\n" + pair_row("u_same", same, m9) + pair_row("u_diff", diff, m9) + pair_row("u_gone", gone, m9)
+                      + pair_row("u_prov", m11, m9, grt=False) + "QC tile t1\tM10\tbaseline\tQC\tcounted (baseline route)\tQC\t-\n")
+    before = ledger.read_bytes()
+    got = {u: (st, d) for u, st, d in T.X.strict_status(str(ledger))}
+    assert set(got) == {"u_same", "u_diff", "u_gone", "u_prov"}                                    # the M10 baseline row has no pair: not listed
+    assert got["u_same"][0] == "PASS" and "same base 4_cts.odb sha256" in got["u_same"][1]
+    assert got["u_diff"][0] == "FAIL" and "not the M11 kit's" in got["u_diff"][1]
+    assert got["u_gone"][0] == "UNVERIFIABLE" and "no placed database" in got["u_gone"][1]
+    assert got["u_prov"][0] == "PENDING"
+    assert ledger.read_bytes() == before                                                         # read-only
+    assert T.X.main(["status", "--file", str(ledger)]) == 0
+    out = capsys.readouterr().out
+    assert "u_diff\tFAIL" in out and "2 need the strict re-measure by 2026-12-26T23:59Z: u_diff, u_gone" in out
+    assert ledger.read_bytes() == before
+
+
+def test_a_missing_mtime_fails_closed(prov, monkeypatch, capsys):
+    """either mtime unreadable (None) refuses: the guard cannot be passed by a stat failure"""
+    root, m11, m9, exc = prov
+    ran = T.make_kit(root, "c1x_t6.m11o", (T.FIX / "m11_config.mk").read_text())
+    real = T.X.Fs.mtime
+
+    def mt(self, path):
+        return None if path.endswith("4_cts.odb") else real(self, path)
+    monkeypatch.setattr(T.X.Fs, "mtime", mt)
+    assert "is newer than the cited log" in refused(capsys, "M9-PAIR", T.add(ran, m9, exc))
+
+
+@pytest.mark.parametrize("out", [b"%s  /x\n" % (b"AB" * 32), b"%s  /x\n" % (b"ab" * 31), b"%s  /x\n" % (b"ab" * 33), b"%s  /x\n" % (b"zz" * 32), b"", b"no such file\n"])
+def test_a_digest_that_is_not_64_lower_case_hex_is_no_digest(out):
+    """the digest is parsed strictly: upper case, 62/66 hex digits, non-hex, nothing, an error text: None, never a prefix match"""
+    class R:
+        returncode = 0
+        stdout = out
+        stderr = b""
+    assert T.X.Fs("epyc7", lambda cmd, **kw: R()).sha256("/x") is None
+
+
+def test_a_failed_sha256sum_is_no_digest_even_with_a_digest_on_stdout():
+    class R:
+        returncode = 1
+        stdout = b"%s  /x\n" % (b"ab" * 32)
+        stderr = b"sha256sum: warning: 1 listed file could not be read"
+    assert T.X.Fs("epyc7", lambda cmd, **kw: R()).sha256("/x") is None
+
+
+def test_the_hash_is_taken_on_the_host_that_holds_the_file(monkeypatch):
+    """a remote database is hashed by sha256sum over ssh (never `cat` through ssh): one ssh call with sha256sum, the digest parsed from its output"""
+    calls = []
+
+    def run(cmd, **kw):
+        calls.append(cmd)
+        class R:
+            returncode = 0
+            stdout = b"%s  /x/4_cts.odb\n" % (b"ab" * 32)
+            stderr = b""
+        return R()
+    fs = T.X.Fs("epyc7", run)
+    assert fs.sha256("/x/4_cts.odb") == "ab" * 32
+    assert len(calls) == 1 and "sha256sum" in calls[0][-1] and "cat" not in calls[0][-1].split()
+
+
 def test_a_deleted_receipt_does_not_reopen_the_mtime_rule_for_a_new_wrapper_kit(prov, tmp_path, capsys):
     """review blocker: rm grt_run_receipt.json -> rc 0 on a touched edit"""
     root, m11, m9, exc = ready(prov, tmp_path)
