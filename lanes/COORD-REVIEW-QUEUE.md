@@ -87417,3 +87417,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-18 22:25 PST DIED [S81-OVFSTOP-10] ot-run oth-ubuntu-2476683-1797607209 on tolerant-swine: rc=21 after 54328 s, ended 22:25:30, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/S81-OVFSTOP-10/kv512_t1_m11.otrun.log, cmd: --mem 64 --threads 12 --hosts epyc9 --strict-host --priority die --no-spill --dir /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/kv | class=CANCEL cause=OT-RUN-EVIDENCE ./dsdv_slice_kv512_C__t1/run_grt.log: make: *** [Makefile:585: /work/run/results/asap7/dp_dsdv | evidence=./dsdv_slice_kv512_C__t1/run_grt.log: OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=dsdv_slice_kv512_C__t1 rule=ITER_OVERFLOW overflow=144942 hot=(387,387)-(430,430)um share=10% cong_class=NOT-CONGESTED fix=none; overflow 144942 at iteration 10 > 20000 (from iteration 10); NEXT-ITERATION 
