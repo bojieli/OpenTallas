@@ -85970,3 +85970,4 @@ Scratch deleted.
   - I do not recommend it for Dec 31. The v3 option still in play is the P17 partial-relief arm (257 ring hard, 416 soft): its private root, the gate with CABIND, then an M11 kit for measurement.
   - Still running: the outline-only control binds (g69c/g86c/g95c, merged tables, settle 796 in compact private copies, strace on g95c). They are diagnostic only (their E-face landing pins end up off-boundary). Gate and ADV results follow.
 - OPS-LANE 16:59 PST trend: intel3 scratch2 425319 MB.
+- 2026-12-18 17:00 PST FLEET epyc8 disk 17:00 PST: 95% used, 423 GB free
