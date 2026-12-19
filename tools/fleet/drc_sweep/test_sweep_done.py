@@ -310,7 +310,8 @@ def test_driver_passes_the_drc_timeout(tmp_path):
 
 def test_driver_source_pins():
     src = DRIVER.read_text()
-    assert re.search(r'bash "\$DONE" "\$R" "\$u" "\$sha" "\$MODE"', src)
+    assert re.search(r'bash "\$DONE" "\$R" "\$1" "\$2" "\$MODE"', src)      # is_done(): results first, then spill files
+    assert 'is_done "$u" "$sha" && continue' in src
     assert "DRC_TO=${OT_DRC_TRUTH_TIMEOUT:-21600}" in src
     assert subprocess.run(["bash", "-n", str(DRIVER)]).returncode == 0
 
@@ -539,3 +540,119 @@ def test_refresh_only_while_the_owner_names_this_driver(tmp_path):
     p = subprocess.run(argv, env=env, capture_output=True, text=True, timeout=60)
     assert p.returncode == 0, p.stderr
     assert (c / "owner").read_text().startswith("newhost 777"), "refresh overwrote another driver's owner"
+
+
+# ---- follow-up to #312 (reviewer's surviving mutants M32 / M35 / M36 / M37, row lock wait) --------------------------------------
+def test_sweep_clear_keeps_the_other_sha_of_the_unit(tmp_path):
+    """M37: clearing one sha of a unit must not touch the same status on another sha of that unit"""
+    r = tmp_path / "results.tsv"
+    other = row("u", OLD, "MISMATCH-GIVEN-UP", "final")
+    r.write_text(row("u", NEW, "MISMATCH-GIVEN-UP", "final") + "\n" + other + "\n")
+    assert subprocess.run(["bash", str(CLEAR), str(r), "u", NEW, "MISMATCH-GIVEN-UP"]).returncode == 0
+    assert r.read_text().splitlines() == [other]
+
+
+def test_sweep_clear_waits_for_the_results_lock(tmp_path):
+    """M32: sweep_clear holds RESULTS.lock for its read-filter-replace (a held lock makes it wait)"""
+    import fcntl
+    import time
+    r = tmp_path / "results.tsv"
+    r.write_text(row("u", NEW, "SHA-MISMATCH", "") + "\n")
+    lk = open(str(r) + ".lock", "a")
+    fcntl.flock(lk, fcntl.LOCK_EX)
+    p = subprocess.Popen(["bash", str(CLEAR), str(r), "u", NEW, "SHA-MISMATCH"])
+    time.sleep(2)
+    assert p.poll() is None and r.read_text() != "", "sweep_clear ran without the lock"
+    fcntl.flock(lk, fcntl.LOCK_UN)
+    lk.close()
+    assert p.wait(timeout=30) == 0 and r.read_text() == ""
+
+
+def test_sweep_clear_temp_file_is_unique(tmp_path):
+    """M36: the temp file comes from mktemp, so a leftover at a fixed name cannot break or be reused"""
+    r = tmp_path / "results.tsv"
+    r.write_text(row("u", NEW, "SHA-MISMATCH", "") + "\n")
+    (tmp_path / "results.tsv.tmp-clear").mkdir()               # a fixed-name temp path that is in the way
+    assert subprocess.run(["bash", str(CLEAR), str(r), "u", NEW, "SHA-MISMATCH"]).returncode == 0
+    assert r.read_text() == ""
+
+
+def test_sweep_clear_file_without_trailing_newline(tmp_path):
+    r = tmp_path / "results.tsv"
+    keep = row("v", NEW, "OK", "final")
+    r.write_text(row("u", NEW, "SHA-MISMATCH", "") + "\n" + keep)  # no newline at the end
+    assert subprocess.run(["bash", str(CLEAR), str(r), "u", NEW, "SHA-MISMATCH"]).returncode == 0
+    assert r.read_text().splitlines() == [keep]
+
+
+def test_host_id_carries_the_machine_id(tmp_path):
+    """M35: without SWEEP_HOST_ID the owner is '<hostname -s>-<machine-id prefix>' (two 'ubuntu' boxes stay distinct)"""
+    mid = Path("/etc/machine-id").read_text()[:8] if Path("/etc/machine-id").exists() else None
+    if not mid:
+        import pytest
+        pytest.skip("no /etc/machine-id")
+    short = subprocess.run(["hostname", "-s"], capture_output=True, text=True).stdout.strip()
+    db = b"x"
+    argv, env, res, b = setup_driver(tmp_path, [("u", sha(db))], {"u": db})
+    env.pop("SWEEP_HOST_ID")
+    assert subprocess.run(argv, env=env, capture_output=True, text=True, timeout=60).returncode == 0
+    assert f"'{short}-{mid} " in (tmp_path / "ssh.log").read_text()
+
+
+def test_row_waits_with_a_bounded_lock_and_logs(tmp_path):
+    """row() waits ROW_LOCK_WAIT_S per try, logs the busy lock, retries, and the row still lands"""
+    import fcntl
+    import time
+    db = b"x"
+    argv, env, res, _ = setup_driver(tmp_path, [("u", sha(db))], {"u": db}, {"ROW_LOCK_WAIT_S": "1"})
+    lk = open(str(res) + ".lock", "a")
+    fcntl.flock(lk, fcntl.LOCK_EX)
+    p = subprocess.Popen(argv, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(4)
+    fcntl.flock(lk, fcntl.LOCK_UN)
+    lk.close()
+    assert p.wait(timeout=60) == 0
+    assert "OK" in res.read_text()
+    assert "results append of u" in (tmp_path / "driver.log").read_text()
+
+
+# ---- #321 review R1: bounded, sleeping retry with a spill file ---------------------------------------------------------------
+def test_unopenable_lock_ends_within_the_bound_and_spills(tmp_path):
+    """R.lock is a directory: every append fails; the driver must not spin, must end, and must keep the row in a spill file"""
+    import time
+    db = b"x"
+    argv, env, res, _ = setup_driver(tmp_path, [("u", sha(db))], {"u": db},
+                                     {"ROW_LOCK_TRIES": "3", "ROW_RETRY_SLEEP_S": "1", "ROW_LOCK_WAIT_S": "1"})
+    (tmp_path / "results.tsv.lock").mkdir()
+    t0 = time.time()
+    p = subprocess.run(argv, env=env, capture_output=True, text=True, timeout=60)
+    assert p.returncode == 0, p.stderr
+    log = (tmp_path / "driver.log").read_text()
+    warns = log.count("WARN results append of u")
+    assert warns == 3, f"{warns} failed tries logged: the retry must be bounded and must sleep"
+    assert time.time() - t0 >= 3, "no sleep between failed tries"
+    assert "SPILLED" in log
+    spills = list(tmp_path.glob("results.tsv.pending.*"))
+    assert len(spills) == 1 and "\tOK\t" in spills[0].read_text()
+
+
+def test_spilled_rows_are_merged_by_a_later_pass(tmp_path):
+    db = b"x"
+    spill = tmp_path / "results.tsv.pending.otherhost.42"
+    argv, env, res, _ = setup_driver(tmp_path, [("u", sha(db))], {"u": db})
+    spill.write_text(row("w", NEW, "OK", "final") + "\n")
+    assert subprocess.run(argv, env=env, capture_output=True, text=True, timeout=60).returncode == 0
+    assert not spill.exists()
+    units = [ln.split("\t")[0] for ln in res.read_text().splitlines()]
+    assert "w" in units and "u" in units
+
+
+def test_bad_row_lock_settings_fall_back(tmp_path):
+    for bad in ("abc", "0"):
+        d = tmp_path / bad
+        d.mkdir()
+        db = b"x"
+        argv, env, res, _ = setup_driver(d, [("u", sha(db))], {"u": db}, {"ROW_LOCK_WAIT_S": bad})
+        assert subprocess.run(argv, env=env, capture_output=True, text=True, timeout=60).returncode == 0
+        assert f"ROW_LOCK_WAIT_S '{bad}' is not a positive integer: using 60" in (d / "driver.log").read_text()
+        assert "\tOK\t" in res.read_text()

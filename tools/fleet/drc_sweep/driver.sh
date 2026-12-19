@@ -30,7 +30,11 @@
 #         window a slow owner's refresh can overwrite a taker's fresh owner (cross-host only, low);
 #       - the 600 s expiry of a crashed .takeover lock compares the remote mtime with the driver clock (skew applies);
 #       - a claim dir with no owner file (driver died between mkdir and the write) carries the placeholder owner "? ?" and
-#         is taken over once its mtime is older than CLAIM_TTL_S;
+#         is taken over once its mtime is older than CLAIM_TTL_S: such a unit is blocked for up to CLAIM_TTL_S (8 h), bounded;
+#       - row() waits at most ROW_LOCK_WAIT_S (60 s) per try for RESULTS.lock, sleeps ROW_RETRY_SLEEP_S (5 s) after any
+#         failed try (never spins), and after ROW_LOCK_TRIES (20, about 20 min with a hung lock holder) writes the row to
+#         RESULTS.pending.<host>.<pid> with an ERROR; every pass merges spill files back, and the done check reads the
+#         spill files too, so a spilled result is neither lost nor re-measured.  Non-positive / non-numeric values fall back to the defaults with a WARN;
 #       - do not share one staging root between hosts over NFS unless it is mounted actimeo=0 (attribute caching breaks
 #         mkdir atomicity as seen by another client).
 #   * MISMATCH-GIVEN-UP is permanent for that unit+sha: a later correct restage with the SAME sha is never measured.  To
@@ -55,7 +59,7 @@ B=${SWEEP_B:-/srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2}; R=${SWEEP_R:-$H
 LOG=${SWEEP_LOG:-$HOME/sweep2/driver.log}; PEAK=${SWEEP_PEAK:-$HOME/sweep2/peak.py}
 T=${SWEEP_T:-/srv/opentallas-scratch2/claude/rt/current/tools/die_plan/drc_truth.py}
 OTRUN_REMOTE=${OTRUN_REMOTE:-'~/.local/bin/ot-run'}; POLL=${SWEEP_POLL:-120}
-RETRY=${RETRY:-0}; MAX_LADDERS=${MAX_LADDERS:-3}; REVERSE=${REVERSE:-0}; MISMATCH_MAX=${MISMATCH_MAX:-30}; CLAIM_TTL_S=${CLAIM_TTL_S:-28800}
+RETRY=${RETRY:-0}; MAX_LADDERS=${MAX_LADDERS:-3}; REVERSE=${REVERSE:-0}; MISMATCH_MAX=${MISMATCH_MAX:-30}; CLAIM_TTL_S=${CLAIM_TTL_S:-28800}; ROW_LOCK_WAIT_S=${ROW_LOCK_WAIT_S:-60}; ROW_LOCK_TRIES=${ROW_LOCK_TRIES:-20}; ROW_RETRY_SLEEP_S=${ROW_RETRY_SLEEP_S:-5}
 ME_HOST=${SWEEP_HOST_ID:-$(hostname -s)-$(head -c 8 /etc/machine-id 2>/dev/null || hostname -f)}; MINE=()
 DONE="$(cd "$(dirname "$0")" && pwd)/sweep_done.sh"; DRC_TO=${OT_DRC_TRUTH_TIMEOUT:-21600}
 MODE=final; [ "$RETRY" = 1 ] && MODE=ok
@@ -65,6 +69,10 @@ num(){ case "$1" in ''|*[!0-9]*) return 1;; esac; return 0; }
 MINFREE=${MINFREE:-500}; HARDFLOOR=${HARDFLOOR:-20}
 num "$MINFREE" || { log "WARN MINFREE '$MINFREE' is not a number: using 500"; MINFREE=500; }
 num "$HARDFLOOR" || { log "WARN HARDFLOOR '$HARDFLOOR' is not a number: using 20"; HARDFLOOR=20; }
+pos(){ num "$1" && [ "$1" -gt 0 ]; }
+pos "$ROW_LOCK_WAIT_S" || { log "WARN ROW_LOCK_WAIT_S '$ROW_LOCK_WAIT_S' is not a positive integer: using 60"; ROW_LOCK_WAIT_S=60; }
+pos "$ROW_LOCK_TRIES" || { log "WARN ROW_LOCK_TRIES '$ROW_LOCK_TRIES' is not a positive integer: using 20"; ROW_LOCK_TRIES=20; }
+pos "$ROW_RETRY_SLEEP_S" || { log "WARN ROW_RETRY_SLEEP_S '$ROW_RETRY_SLEEP_S' is not a positive integer: using 5"; ROW_RETRY_SLEEP_S=5; }
 # disk: unreadable -> retry 5x/20s, then ALERT and go on; below MINFREE -> WARN and go on; below HARDFLOOR -> wait
 free_gb(){ local i v; for i in 1 2 3 4 5; do v=$(ssh -n -o ConnectTimeout=20 "$H" "df -BG --output=avail '$B' | tail -1" 2>/dev/null | tr -dc 0-9); [ -n "$v" ] && { echo "$v"; return 0; }; sleep 20; done; return 1; }
 guard(){ local g; while :; do
@@ -73,7 +81,31 @@ guard(){ local g; while :; do
     [ "$g" -lt "$MINFREE" ] && log "WARN disk $g GB < $MINFREE on $H (warn only: memory is the only admission limit)"
     return 0; done; }
 admits(){ ot-run --status 2>&1 | tr '|' '\n' | sed -n "s/^ *$H admits \([0-9]*\) GB.*/\1/p" | head -1; }
-row(){ ( flock 9; printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" "$@" >> "$R" ) 9>>"$R.lock"; }   # same lock as sweep_clear.sh
+row(){ # append under RESULTS.lock (the lock sweep_clear.sh holds).  Each try waits at most ROW_LOCK_WAIT_S for the lock; ANY
+  # failed try (lock busy, lock file unopenable, write error) is logged and followed by ROW_RETRY_SLEEP_S of sleep, so a
+  # driver never spins; after ROW_LOCK_TRIES failed tries the row goes to the spill file $R.pending.<host>.<pid> with a loud
+  # ERROR (the result is not lost) and the driver continues.  merge_pending() appends spill files at the start of every pass.
+  local i=0 line; line=$(printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s" "$@")
+  while [ "$i" -lt "$ROW_LOCK_TRIES" ]; do
+    ( flock -w "$ROW_LOCK_WAIT_S" 9 || exit 75; printf '%s\n' "$line" >> "$R" ) 9>>"$R.lock" 2>/dev/null && return 0
+    i=$((i+1)); log "WARN results append of $1 $2 $3 failed (try $i/$ROW_LOCK_TRIES: lock $R.lock busy > ${ROW_LOCK_WAIT_S} s or unusable); sleeping ${ROW_RETRY_SLEEP_S} s"
+    sleep "$ROW_RETRY_SLEEP_S"
+  done
+  local spill="$R.pending.$ME_HOST.$$"
+  printf '%s\n' "$line" >> "$spill"
+  log "ERROR results append of $1 $2 $3 failed $ROW_LOCK_TRIES times: row SPILLED to $spill (merged into $R by a later pass; the done check reads it meanwhile)"
+}
+is_done(){ # unit sha: a finished row in RESULTS or in a not-yet-merged spill file of it
+  local f; bash "$DONE" "$R" "$1" "$2" "$MODE" && return 0
+  for f in "$R".pending.*; do [ -f "$f" ] && bash "$DONE" "$f" "$1" "$2" "$MODE" && return 0; done; return 1; }
+merge_pending(){ # append spill files into RESULTS under the lock (one try, no wait loop); a file is removed only after its rows landed
+  local f
+  for f in "$R".pending.*; do
+    [ -f "$f" ] || continue
+    ( flock -w "$ROW_LOCK_WAIT_S" 9 || exit 75; cat "$f" >> "$R" && rm -f "$f" ) 9>>"$R.lock" 2>/dev/null \
+      && log "merged spilled rows of $f into $R" || log "WARN could not merge $f yet"
+  done
+}
 attempt(){ # unit sha mem  -> prints status;real;markers;peak
   local u=$1 sha=$2 mem=$3 d="$B/$1" a
   ssh -n "$H" "mkdir -p '$d/work'"; scp -q "$PEAK" "$H:$d/peak.py"
@@ -154,11 +186,12 @@ take_claim(){ # unit sha -> 0 when this driver now owns the claim
 todo(){ if [ "$REVERSE" = 1 ]; then tac "$TODOF"; else cat "$TODOF"; fi; }
 last=0
 while :; do
+  merge_pending
   left=0
   staged=$(ssh -n -o ConnectTimeout=30 "$H" "ls '$B'/*/STAGED.ok '$B'/*/STAGED.failed-retry 2>/dev/null")
   while IFS=$'\t' read -r u sha _; do
     [ -n "$u" ] && [ -n "$sha" ] || continue
-    bash "$DONE" "$R" "$u" "$sha" "$MODE" && continue
+    is_done "$u" "$sha" && continue
     if [ "$RETRY" = 1 ]; then          # bounded retry: MAX_LADDERS final rows on this unit+sha -> GIVEN-UP, done
       n=$(awk -F'\t' -v u="$u" -v s="$sha" '$1==u && $2==s && $9=="final" && ($3=="OK" || $3 ~ /^FAILED/)' "$R" | wc -l)
       if [ "$n" -ge "$MAX_LADDERS" ]; then
@@ -174,7 +207,7 @@ while :; do
     left=1
     take_claim "$u" "$sha" || continue
     # under the claim: another driver may have finished this database since the pass began (its STAGED.ok is gone)
-    if bash "$DONE" "$R" "$u" "$sha" "$MODE"; then unclaim "$u" "$sha"; MINE=("${MINE[@]/"$u $sha"/}"); continue; fi
+    if is_done "$u" "$sha"; then unclaim "$u" "$sha"; MINE=("${MINE[@]/"$u $sha"/}"); continue; fi
     got=$(ssh -n "$H" "sha256sum '$B/$u/6_final.odb' | cut -c1-64")
     if [ "$got" != "$sha" ]; then    # not a ladder: bounded on its own
       m=$(awk -F'\t' -v u="$u" -v s="$sha" '$1==u && $2==s && $3=="SHA-MISMATCH"' "$R" | wc -l)
