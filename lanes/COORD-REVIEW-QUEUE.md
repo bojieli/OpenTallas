@@ -85946,3 +85946,4 @@ Scratch deleted.
   - No DRT-0421 is printed here: the pins are on the grid in x and partially overlap a track, so the router finds access points but cannot complete paths. This is the same class as hub_C, without the 0421 line.
 - **Fix (plan level, no abstract change):** snap the xrt1 origin to y = 0.028 mod 0.064, e.g. t9 97.356 -> **97.324** (down 0.032 um) or 97.388. Grow the plan and regenerate per the rules, or record it as a plan-origin rule for xrt1 instances: origin_y mod 0.064 = 0.028 (R0; MX mirrors the pin offsets, so it needs its own residue).
 - **Check for any unit carrying xrt1:** `(origin_y + 134.212) - 0.032` must be a multiple of 0.064 for R0 (134.212 is the ci_b[740] pin centre in the macro).
+- OPS-LANE 16:56 PST trend: epyc10 scratch2 172816 MB (floor 50 GB), epyc14 scratch2 2370306 MB (floor 150 GB).
