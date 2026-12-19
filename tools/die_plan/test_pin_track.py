@@ -169,14 +169,39 @@ def _two_macro_lef():
     return LEF.replace("END LIBRARY\n", LEF.split("VERSION 5.8 ;\n", 1)[1].replace("ot_xr", "ot_xr2"))
 
 
-def test_plan_module_resolves_to_the_lefs_only_macro(tmp_path):
-    # ot_hdc_v41x_attn_tr_x cores read a LEF whose one MACRO is named ..._xoffN: that MACRO is the view
+def _single_macro_plan(tmp_path, macro, lef_name, module):
+    """a plan core of `module` whose LEF `lef/<lef_name>` holds ONE MACRO `macro` (the off-track fixture pin set, y +0.032)"""
+    tmp_path.mkdir(parents=True, exist_ok=True)
     raw, plan = _plan(tmp_path, [6.4, 6.4], [0.0, 0.032])
-    raw["partition_types"]["t9"]["hard_cores"][0]["module"] = "ot_xr_logical"
+    (tmp_path / "lef" / lef_name).write_text(LEF.replace("ot_xr", macro))
+    raw["partition_types"]["t9"]["hard_cores"][0].update(module=module, lef=f"lef/{lef_name}")
+    return raw, plan
+
+
+def test_plan_module_resolves_to_its_xoff_variant_macro(tmp_path):
+    # ot_hdc_v41x_attn_tr_x cores read a LEF whose one MACRO is named <module>_xoffN: that MACRO is the view, judged
+    # (the file name does not name the module here, so the MACRO-name prefix alone decides)
+    out = PT.plan_findings(*_single_macro_plan(tmp_path, "ot_attn_x_xoff8", "views_8.lef", "ot_attn_x"))
+    assert len(fails(out)) == 1 and fails(out)[0].startswith("FAIL PINTRACK t9: hard core u_c.u_xr (ot_attn_x R0)"), out
+    # the LEF file basename names the module, the MACRO another variant spelling: judged too
+    out = PT.plan_findings(*_single_macro_plan(tmp_path / "b", "attn_x_v8", "ot_attn_x_v8.lef", "ot_attn_x"))
+    assert len(fails(out)) == 1, out
+
+
+def test_plan_renamed_copy_of_another_macro_stays_unjudged(tmp_path):
+    # R3-F1: a copy of the xrt1 view renamed totally_other_macro, in a LEF of that name, is NOT ot_s81sl_xrt1: never judged as it
+    raw, plan = _single_macro_plan(tmp_path, "totally_other_macro", "totally_other_macro.lef", "ot_s81sl_xrt1")
     out = PT.plan_findings(raw, plan)
-    assert len(fails(out)) == 1 and fails(out)[0].startswith("FAIL PINTRACK t9: hard core u_c.u_xr (ot_xr_logical R0)"), out
-    # with two MACROs, neither named after the module, the view is ambiguous: not judged, WARN
+    assert fails(out) == [], out
+    assert ("WARN PINTRACK-UNJUDGED ot_s81sl_xrt1: hard-core LEF lef/totally_other_macro.lef has no MACRO ot_s81sl_xrt1 (its only "
+            "MACRO totally_other_macro is not named after it)") in "\n".join(out), out
+    assert "LIST PINTRACK judged=0 unjudged=1 (1 LEF/module pair(s) not read)" in out
+
+
+def test_plan_two_macros_none_named_after_the_module_stay_unjudged(tmp_path):
+    raw, plan = _plan(tmp_path, [6.4, 6.4], [0.0, 0.032])
     (tmp_path / "lef" / "ot_xr.lef").write_text(_two_macro_lef())
+    raw["partition_types"]["t9"]["hard_cores"][0]["module"] = "ot_xr_logical"
     out = PT.plan_findings(raw, plan)
     assert fails(out) == [] and any(x.startswith("WARN PINTRACK-UNJUDGED ot_xr_logical: hard-core LEF lef/ot_xr.lef has no MACRO "
                                                  "ot_xr_logical (2 MACROs)") for x in out), out
