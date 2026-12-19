@@ -82999,3 +82999,5 @@ Diff files: exactly two new files (tools/die_plan/regen_kit_context.py, test_reg
 - OPS-LANE 11:09 PST trend: epyc10 scratch2 205242 MB (floor 50 GB), epyc14 scratch2 1896509 MB (floor 150 GB).
 - 2026-12-19 11:10 PST FLEET epyc8 disk 11:10 PST: 96% used, 328 GB free
 - 2026-12-19 11:10 PST DIE-FIT: writer is hub-local lanes/evidence/RECORDS-HYGIENE/fitcmp.py (12-08, rerun 12-10; rewrites the whole file; slotcheck.py derives SLOT-CHECK). Of 70 live pins 29 have a FITS row; 41 would be blocked (34 other-db row, 3 no row, 3 CLOCK-TAP-ONLY, 1 PIN-MOVED). CLOCK-TAP-ONLY is a slot-fit MARK (die tap view pending), not a waiver: kept NOT-FITS in the rule (61 rows). Procedure + tool spec: lanes/evidence/STACK-TOOLS-2/DIE-FIT-PROCEDURE-1219.md; #407 follow-up note: placer_density_followups_1219.md. PR heads: #399 02d9cf1c, #402 c1d55bee.
+- OPS-LANE 11:10 PST trend: intel3 scratch2 186045 MB.
+- 2026-12-19 11:11 PST die_fit_row.py spec with tests + mutants: lanes/evidence/STACK-TOOLS-2/spec_die_fit_row/README.md (one row via a guarded append, dry diff by default, never rewrites other rows; fitcmp.py stays the hub-local census).
