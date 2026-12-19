@@ -81466,3 +81466,47 @@ Red (15): stem rule dropped or always on; pairs ignored; either piece index swap
   cl1e5219ea (handed over by R2): I sign the COUNTED base 5e6503963035 first (the one that can count), with the 46-tap SDC and the counted views; R2's repaired db c07be5f80eea (2 real markers left) stays the DRC-credit input. Waits on the 6_final.sdc restore (SIGNOFF-CENSUS).
   NOTE on LAUNCH 1: it runs without OT_AUTO_EXPORT=0; harmless while the verdict is NOT SIGNED as predicted; if it comes out SIGNED the record is on the spool and I tell COORD at once.
 - 2026-12-19 09:12 PST RESULT [AUTO-CLOSE stage2_queue, outgoing-giraffe] dp_col_h9_r2__t1__clb8d86cd5__pv6a2b031b: first sign-off error: Error: golden.sdc, 98 STA-0374 | timed from fresh (no record of this database) | first null | final null | steps:  (/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/roll/col_h9_r2__t1__clb8d86cd5__pv6a2b031b/col_h9_r2__t1__clb8d86cd5__pv6a2b031b/s2close/S2CLOSE.json)
+# PR #391 review: seam tools refuse when no seam is found; tests for the #387 gaps
+- PR: https://github.com/bojieli/OpenTallas/pull/391 (lane CLOSURE-SVC-HI, follow-up to the #387 review)
+- Head reviewed: `f92a986d1ee515cfb6328ee88b7321a3bf204844`; merge base with main `774870d96e69`
+- Read-only: nothing merged, no PR comment, nothing written on the hub host. The two real plans and two evidence files were pulled into scratch and deleted afterwards.
+- Method: path-limited `git archive` of the head and of the pre-#387 tools (`a8a46c3531e0`); the two test files (33 passed, 1 skipped); the nine real suffix-pair cases rerun; the evidence rebuilt; refusal probes on the real S81 plan through the CLI; 32 source mutations.
+## (1) Default path: still byte-identical; no valid call lost
+- The nine real `S | S+'e'` cases on the core8n KV plan (sha256 `595abb7d29bc008d`) give the same output hashes at this head as with the pre-#387 tools: `seam_repack --S` on `kv3_pv` (18 moved), `kv3_pv_v5`, `kv3_pv_v12` at two settings, and `cut_seam_reorder` on one real cut route of each type. They are also the hashes I recorded in the #387 review.
+- The two `--S` cases that move 0 ports on a real seam (`kv3_pv_v12`, `kv3_pv_v5`: seam present, nothing above the target) still return normally. Only "no seam at all" is refused. On the S81 plan, the real svc pair with `--target 50` exits 0 with `moved: 0` and writes the plan, as the PR says.
+- Evidence still reproduces from plan `33aebeb712b4`: `seam_repack --pair` gives `3c90a608cde4b2c8` with an identical ops list; the t5 `cut_seam_reorder` file gives `2f6fbce01606dd02`.
+- Callers that could rely on the old exit 0: none. In the repo the two tools are named only by themselves and their tests (no wave script, no other tool). On the hub, `lanes/evidence` and `bin` have one user, the lane's own `dry_events.py`, which calls `reorder` with a pair that has a seam and a pref entry and is unaffected (that is the t5 case above).
+## (2) Mutation: 32 applied, 27 red, 5 survived
+Of the 9 survivors from my #387 run, 6 now die and 3 remain:
+| #387 survivor | Now |
+|---|---|
+| C04 stem rule: any trailing `_<n>` | red |
+| C12 `--pair` not overriding PREF | red |
+| C13 `--pair` option dropped | red |
+| S03 self-check "no seam" refusal removed | red (the guard is live now) |
+| S04 self-check without the pair + refusal removed | red |
+| S11 overlap self-check removed | red |
+| C03 stem rule: `_p_<n>` anywhere in the stem | still survives (no test with a stem like `a_p_2_b`) |
+| C05 stem rule: a stem ending `_p` counts | still survives (no test with a stem `x_p`, bus `o_x_p_p`) |
+| C09 named pair: a piece other than 0 / 1 not refused | still survives |
+New in this run, both red before #391:
+| id | broken | reading |
+|---|---|---|
+| S05 | pair types not in the plan accepted | masked: the no-seam refusal now raises the same exception type, and `test_bad_pair_refused` does not check the message. Behaviour is still a refusal, with a less specific message |
+| S06 | pair with two equal names accepted | masked the same way in the fixture. On a plan where one type has two partitions that share E/W ports, `--pair T,T` would be accepted if that check were lost. The test should match the message |
+The 8 mutants of the new code are all red: repack no-seam refusal off, CLI refusal exiting 0, CLI refusal still writing the plan, immovable-port check removed, unused named pair accepted, seamless named pair accepted, `--pair` with one type accepted, bad `--pair` form ignored.
+## (3) Refusal messages name the pair and the reason
+Run on the real S81 plan through the CLI (exit code, last line, plan written, report written):
+- pair of two plan types with no shared seam: exit 2, `SEAM_REPACK REFUSE no seam found: no E/W port window between partitions of svc_hi_dsdv_svc_rs__t4 | svc_hi_dsdv_svc_rs__t5_att`, nothing written;
+- `--S` on a type with no partner: exit 2, same message with `... rs__t4 | ... rs__t4e`, nothing written;
+- pair type not in the plan: exit 2, `SEAM_REPACK REFUSE pair types not in the plan: ['no_such_type']`, nothing written;
+- `cut_seam_reorder`, named pair with no pref entry: `t5: pair <T0> | <T1> is named but has no cut_window_pref entry`;
+- `cut_seam_reorder`, named pair whose types share no port: `x: no seam found: no port between partitions of <T0> and <T1>`;
+- `cut_seam_reorder`, route key with no such port: `x 0>1:no_such_bus: no cut-route port <T0>.o_no_such_bus_p -> <T1>.i_no_such_bus_p` (as before).
+## Findings (low)
+1. `test_bad_pair_refused` should assert on the message, so the two specific pair checks are pinned again (S05, S06).
+2. Three boundary tests are still missing (C03, C05, C09).
+3. `cut_seam_reorder` now refuses a PREF whose `pairs` names a split that has no `cut_window_pref` entry. A shared PREF file that lists pairs for several splits but moves only some of them will be refused; the message says which. That is the intended strictness, but lanes should know.
+- OPS-LANE 09:13 PST trend: epyc10 scratch2 173463 MB (floor 50 GB), epyc14 scratch2 2001416 MB (floor 150 GB).
+- 2026-12-19 09:13 PST DRY [CLOSURE-QC-STAGE -> COORD; cc FLEET-FIX, STACK-TOOLS-2] MIF=1 view switch for the QC kit generator: specification (dry, nothing applied) at lanes/evidence/CLOSURE-QC-STAGE/tooling/MIF1-VIEW-SWITCH-DRY.md. Cause: six hard_cores entries of the plan roll (sle_su_c, slw_su_c__cl92142dac, slw_su_c__cl19bb38ef; insts u_suvm_u_vm8q_u_cl / _ch) name ft_physical_1106/crh, and qc_island_view_event.py hard-codes the MIF=0 identity (d31f69ad7728 / 6c9e07fc3651) and refuses any other proof: the fix is a new view directory built by core_ft_physical.py from db a6f9421e0a6d + a tool mode + a replace-only plan event, proved by ONE generated kit carrying LEF 21c8527ac4d5 (five tests with mutations listed). Section 6 is for FLEET-FIX: the installed view dir ..._mif1_a6f9421e holds ODB 3e0ef071c217 / GDS f7c666d35d40 on epyc14, epyc7, intel3 (and the fallback dir holds the same bytes); right files on epyc7 QC-STAGE/crh_mif1_m4fix_release_1208/run/results/asap7/kq_qfd_dv_s8_crh_rp1_mif1/base.
+- 2026-12-19 09:13 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797700402 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
