@@ -457,9 +457,11 @@ def resolve_views(src, plan, tn, root=None, keep_source_views=False, allow_view_
     Every comparison is against the bytes actually in the source kit now: the funcdefects-ffexact daemon (FUNC-DEFECTS/ffre/watch.py on
     epyc8/epyc9) swaps _ff.lib files of unsigned kits by content, so a kit's current _ff.lib may be the daemon's, not the generator's."""
     src = Path(src)
-    if keep_source_views and (allow_view_change or accept_lib_change is not None):
+    if keep_source_views and (allow_view_change or accept_lib_change is not None or allow_git_head_views is not None):
         # review 12-18: with --keep-source-views nothing is re-staged, so an accept / allow flag would be recorded as if it had been applied
-        refuse_views(["--keep-source-views re-stages nothing; it cannot be combined with --accept-lib-change / --allow-view-design-change"])
+        # (review 339: --allow-git-head-views was silently ignored with it; it is refused the same way now)
+        refuse_views(["--keep-source-views re-stages nothing; it cannot be combined with --accept-lib-change / --allow-view-design-change / "
+                      "--allow-git-head-views"])
     if allow_git_head_views is not None and not str(allow_git_head_views).strip():
         refuse_views(["--allow-git-head-views needs a non-empty reason"])
     if accept_lib_change is not None and not str(accept_lib_change).strip():

@@ -780,3 +780,56 @@ def test_allow_git_head_views_needs_a_reason(tmp_path, monkeypatch, capsys):
     src, _plan, out, root = view_setup(tmp_path, monkeypatch)
     err = refused(capsys, lambda: D.rebuild(src, out, _plan, "dp_x", view_root=root, accept_lib_change="x", allow_git_head_views="  "))
     assert "non-empty reason" in err
+
+
+
+def test_empty_string_reason_never_admits_a_git_head_view(tmp_path, monkeypatch, capsys):
+    """review 339: an empty --allow-git-head-views '' is not a given reason: refused up front, never admitting a HEAD view"""
+    src, _plan, out, root = view_setup(tmp_path, monkeypatch)
+    plan = _plan_in_tree(root)
+    monkeypatch.setenv("OT_VIEW_CACHE", str(tmp_path / "viewcache"))
+    monkeypatch.delenv("OT_REPO_ROOT", raising=False)
+    _commit_then_drop_view(root)
+    err = refused(capsys, lambda: D.rebuild(src, out, plan, "dp_x", accept_lib_change="x", allow_git_head_views=""))
+    assert "non-empty reason" in err
+    assert not out.exists()
+
+
+def test_cli_passes_allow_git_head_views_to_rebuild(tmp_path, monkeypatch):
+    """review 339: the CLI flag reaches rebuild() (main -> rebuild keyword wiring)"""
+    seen = {}
+
+    def fake(*a, **k):
+        seen["args"], seen["kw"] = a, k
+        raise SystemExit(0)
+    monkeypatch.setattr(D, "rebuild", fake)
+    try:
+        D.main(["src", "out", "--plan", "p.json", "--allow-git-head-views", "sparse tree reason"])
+    except SystemExit:
+        pass
+    passed = list(seen.get("args", ())) + list(seen.get("kw", {}).values())
+    assert "sparse tree reason" in passed
+
+
+def test_symlinked_view_root_and_cache_are_compared_by_real_path(tmp_path, monkeypatch):
+    """review 339: a view root reached through a symlink, and a symlinked _git_view cache, label correctly (both realpath calls)"""
+    real_root = tmp_path / "real_tree"
+    (real_root / "views").mkdir(parents=True)
+    (real_root / "views" / "ot_m.lef").write_text(NEW_LEF)
+    link_root = tmp_path / "link_tree"
+    link_root.symlink_to(real_root)
+    real_cache = tmp_path / "real_cache"
+    (real_cache / "abc.l1" / "v").mkdir(parents=True)
+    link_cache = tmp_path / "link_cache"
+    link_cache.symlink_to(real_cache)
+    monkeypatch.setenv("OT_VIEW_CACHE", str(link_cache))
+    assert D.view_source(link_root / "views" / "ot_m.lef", real_root) == "view-root working tree"
+    assert D.view_source(real_root / "views" / "ot_m.lef", link_root) == "view-root working tree"
+    assert D.view_source(real_cache / "abc.l1" / "v" / "ot_m.lef", link_root) == "git HEAD of the view root (cores._git_view cache)"
+
+
+def test_keep_source_views_refuses_allow_git_head_views(tmp_path, monkeypatch, capsys):
+    """review 339: --keep-source-views re-stages nothing, so --allow-git-head-views is refused, not silently ignored"""
+    src, _plan, out, root = view_setup(tmp_path, monkeypatch)
+    err = refused(capsys, lambda: D.rebuild(src, out, _plan, "dp_x", keep_source_views=True, allow_git_head_views="reason"))
+    assert "--allow-git-head-views" in err
