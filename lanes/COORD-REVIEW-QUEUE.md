@@ -80104,3 +80104,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-19 15:25 UTC: image copies VERIFIED: epyc9 and intel3 openroad/orfs:asap7lock-ot6-e13-0ccf995a = sha256:0ccf995aeaef0424c9c636e39491c980f3a06d6deb0d4cf9c7afc5e2cc25bd6d (epyc13 build); epyc8 openroad/orfs:asap7lock-ot6-e7ba2281 = sha256:ba2281ec34eb78cbc1368cb351db2d540bd19d6dc4962458e17ee2460dffcccc (the t6 M11 arm's epyc7 build).
