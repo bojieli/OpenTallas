@@ -2239,3 +2239,23 @@ My own pairs, checked (EXTRACTED):
   - No DRT-0421 is printed here: the pins are on the grid in x and partially overlap a track, so the router finds access points but cannot complete paths. This is the same class as hub_C, without the 0421 line.
 - **Fix (plan level, no abstract change):** snap the xrt1 origin to y = 0.028 mod 0.064, e.g. t9 97.356 -> **97.324** (down 0.032 um) or 97.388. Grow the plan and regenerate per the rules, or record it as a plan-origin rule for xrt1 instances: origin_y mod 0.064 = 0.028 (R0; MX mirrors the pin offsets, so it needs its own residue).
 - **Check for any unit carrying xrt1:** `(origin_y + 134.212) - 0.032` must be a multiple of 0.064 for R0 (134.212 is the ci_b[740] pin centre in the macro).
+
+### 12-19 xrt1/xrt3 M6/M7 track-grid CENSUS (COORD; EXTRACTED)
+**Plan level:** every hard core with M6/M7 signal pins in both plans: 33aebeb712b4 (plan of record) and 6688cc8d (sealed copy).
+- Placed origin = origin_um + track_offset_um, verified on t1: 440.64 + 0.108, 69.12 + 0.156 = placed (440.748, 69.276).
+- **16 instances, 0 OFF in each plan:** 14 ot_s81sl_xrt1 (9 with track_offset (0.108, 0.156), 5 with (0.108, 0.036)) and 2 ot_s81sl_xrt3 (0.108, 0.036).
+- The plan's track_offset already puts every xrt1/xrt3 M6/M7 pin on the grid.
+
+**Kit level:** every running container's /work kit on epyc9, epyc13, intel2, epyc7, epyc8, epyc14, epyc10 and intel3, plus all of this lane's kits, scanned from macro_place.tcl + the kit's own LEFs.
+
+| kit | instance | orient | origin | M6 pins off grid | job |
+|---|---|---|---|---|---|
+| S81-OVFSTOP-10/ae_t9_arm (epyc9, epyc13, intel2 copies) | u_s_6N_u_lp_u_xr | R0 | (475.308, 97.356) | **2114/2114, 0.048 um** | route FAILED (DRT-0255); none running |
+| S81-OVFSTOP-10/m11arms/t9_m11 (epyc13) | same | R0 | (475.308, 97.356) | **2114/2114, 0.048 um** | finished GRT only |
+| all others: t1_m11, t1_m9r, ae_t1_arm, the 9 m11regen kits, the iq m9probe, OUTLINE arm_ctl/xout_m11, PREFLOOR c1x_t6.m11eol / c1x_t3.dcap020 / c1x_t3.m11exoff / lepe_nh_mus, XSTREET parallelLeaf1217 / spread1217_lepw_mus | | R0 | | 0 | running or done |
+
+- **Only the t9 lineage is OFF. Nothing running is heading for the same DRT-0255.**
+- **Origin of the t9 offset:** t9_m11 and ae_t9_arm descend from S81-SVC-DSDV-LANE/t9row, whose macro_place.tcl was hand-edited after its rebuild (noted 12-15). It places xrt1 at y 97.356 = 97.2 + 0.156; the plan of record has t9's xrt1 at origin y 69.12 + 0.156 = 69.276, ON grid.
+- **Correction to the lepw_mus report:** the plan-of-record lepw_mus kits (S81-DSDV mus.b1, mus.m12fp, mus.m9, mus.s13 on epyc13) place u_xr at **(440.748, 69.276)**, not 69.132. 69.276 mod 0.064 = 0.028, so they are ON grid. My fresh plan-of-record lepw_mu kits (lepw_mu_gen, lepw_mu_t1_m11b) are also 69.276, ON. No plan change and no G0 conflict.
+- **Fix path for t9:** regenerate t9 from the plan of record. Its xrt1 lands at 69.276, ON grid, on the G0 lattice (69.12 = 8 x 8.64) with the plan's own track_offset 0.156 (<= 2.16 cap), so no snap is needed.
+  - This changes t9's whole macro placement (plan vs the hand-edited t9row), so the t9 exception row's M11 cite (ae_t9_arm, old placement) will NOT pair with the new placement. It needs a fresh M9 pair. Asking COORD before writing anything.
