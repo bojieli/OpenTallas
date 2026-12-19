@@ -6238,3 +6238,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-19 06:04 PST M11-LEDGER-STALENESS-CHECK now deployed (FLEET-FIX verified 2026-12-19): on the hub, python3 -I ~/.local/lib/ot-m11/m11_ledger_push.py check prints ok or STALE per host (exit 0 all ok, 1 any stale, 4 hold module missing). At my run all 7 hosts printed ok, exit 0, and m11-ledger-push.timer is active (10-min push). This replaces the NOT DEPLOYED caveat in my earlier post.
 - 2026-12-19 06:05 PST HOST-REPORT 2026-12-19 06:05 | tolera L15.00/112 units0 free618G | loved- L115.82/96 units24 free3490G | outgoi L14.97/96 units21 free1015G | renewe L17.06/96 units26 free857G | civil- L29.96/96 units11 free34G | mighty L35.18/96 units19 free3248G | exact- L155.43/96 units32 free2024G | helped L30.41/112 units11 free381G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-19 06:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-19 06:08 PST FLEET HOSTS TABLE 2026-12-19 06:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 617 / 1007 | 3486 | 110.34 / 96 | ? / ? | -
+  epyc8 | 871 / 1007 | 1013 | 12.10 / 96 | ? / ? | -
+  epyc9 | 764 / 1007 | 856 | 18.62 / 96 | ? / ? | -
+  epyc10 | 536 / 1007 | 33 | 28.13 / 96 | ? / ? | -
+  epyc13 | 809 / 1007 | 3240 | 36.49 / 96 | ? / ? | -
+  epyc14 | 355 / 1007 | 2021 | 158.90 / 96 | ? / ? | -
+  intel3 | 692 / 1007 | 380 | 32.44 / 112 | ? / ? | -
+  intel2 | 798 / 1007 | 613 | 17.67 / 112 | ? / ? | -

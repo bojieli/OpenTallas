@@ -78946,3 +78946,27 @@ canonical sha f3a462667e89ea8a... = live 33aebeb712b4), contents origins of g_ba
 this lever is a PLAN EVENT (plan change + strict re-bind of the die), outside an overlay.  t4 arm NOT built.  The live-plan t4
 BASELINE regen already started (spec s81_dsdv_slice_c1x_C__t4_1219054050, work epyc13 .../live_t4_base) continues as a clean
 M11 + exact-view measurement of t4 itself unless COORD says stop.
+## 2026-12-19 06:45 UTC [DSDV-PREFLOOR] t3 u_xr-north overlay: REFUSED by the overlay check -- needs a plan event, not built
+Overlays in intel2:/srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/overlays/ (base plan canonical sha f3a462667e89ea8a...):
+u_xr live origin [440.64, 69.12] + track offset [0.108, 0.156] (final 69.276); space above it free of hard cores / contents up
+to g_cp at y 552.96; the only region is the soft xg_ring_router place_region (centre 490, 360).
+- t3_uxr_north_86p4.json (sha256 a8e7e697e9ff...): y -> 155.52 (+86.4) -- `explicit tap clk_t63 violates outline/halo/tap spacing`.
+- t3_uxr_north_86p4_taps.json (sha256 107427c178e6...): + clock taps 42 (u_c.u_xr.clk), 115 (clk_t103), 75 (clk_t63) moved
+  +86.4 -- `local reset tap [600.0, 320.0] is blocked` (new top 319.836).
+- t3_uxr_north_77p76_taps.json (sha256 12a4659ff3e2...): y -> 146.88 (+77.76, top 311.196) + the three taps +77.76 --
+  `RTL inputs change with the placement (reset_gate_taps, reset_tree): ... this is a plan event, not an overlay`.
+=> u_xr is a reset-tree obstacle: moving it re-derives the reset tree and gate taps the strict bind fixed, so every version of
+this lever is a PLAN EVENT (plan change + strict re-bind), outside an overlay.  t3 arm NOT built.  The live-plan t3 BASELINE
+regen (spec s81_dsdv_slice_c1x_C__t3_1219053921, work epyc7 .../live_t3_base) continues unless COORD says stop.
+Both registered levers (t3 u_xr north, t4 bank1 west) are therefore plan events; each needs a COORD decision to run as a plan
+change + re-bind (die-level), or to drop.
+- 2026-12-19 06:08 PST FLEET HOSTS TABLE 2026-12-19 06:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 617 / 1007 | 3486 | 110.34 / 96 | ? / ? | -
+  epyc8 | 871 / 1007 | 1013 | 12.10 / 96 | ? / ? | -
+  epyc9 | 764 / 1007 | 856 | 18.62 / 96 | ? / ? | -
+  epyc10 | 536 / 1007 | 33 | 28.13 / 96 | ? / ? | -
+  epyc13 | 809 / 1007 | 3240 | 36.49 / 96 | ? / ? | -
+  epyc14 | 355 / 1007 | 2021 | 158.90 / 96 | ? / ? | -
+  intel3 | 692 / 1007 | 380 | 32.44 / 112 | ? / ? | -
+  intel2 | 798 / 1007 | 613 | 17.67 / 112 | ? / ? | -
