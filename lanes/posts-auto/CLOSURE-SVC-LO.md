@@ -1,0 +1,1 @@
+- 2026-12-19 08:41 PST DONE [CLOSURE-SVC-LO] ot-run oth-ubuntu-4141359-1797698221 on outgoing-giraffe: rc=0 after 283 s, ended 16:41:39, log /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/rudy/rsw.otrun.log, cmd: --mem 48 --threads 1 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/CLOSURE-SVC-LO/rudy -- bash run_rsw.sh
