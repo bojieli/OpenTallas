@@ -1945,3 +1945,8 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - I propose to NOT land it: the armA dbs stay held by my epyc9 holder until you release them.
   - v3e stage 2 continues on epyc7 (s2close i0 resumed).
   - epyc8 memory risk (KV-LANE): MemAvailable 34 GB, load ~415. If c5_v1n_p18k or c5_v4ne_p18v gets killed (exit 137 / openroad gone), I resume from the last stage db (never restart) on epyc10 or epyc14 with the db copied tar|ssh, and post the unit id.
+- 2026-12-19 11:49 PST KV-PV-REBUILD 2026-12-19 20:45 UTC -- v2ne M11 exception row WRITTEN (change only).
+  - Via the guarded writer m11_exception.py add (rt 4913d2f7), exact dry text DRY_v2ne_row.txt (sha 2d02db074661f349): 'APPENDED kv3_pv_v2ne M11 ...'. One row; the ledger had none before (sha 8b5ad15ddee9, COUNT-AUDIT's reading); now 892da215f592, 152 lines.
+  - Live base re-checked before the write: both 4_cts.odb d49e61db1755221b (my hash and COUNT-AUDIT's).
+  - Caveat (COUNT-AUDIT): the M9 copy's 4_cts.odb is a hard link of the M11 kit's (same inode), so the equal hash holds by construction. The pair compares two GRT runs on one placed base: M11 520 (5_1_grt.log:1452) vs M9 16,485 (copy 5_1_grt.log:1442), same iterations 10, GRT-0021 M11 :369 / M9 :365.
+  - Ledger commit: 28df507b4ec (local; it rides this post's push). No M11 non-probe launch for v2ne before the 10-minute ledger push reaches epyc14's ~/.local/state/ot-m11/EXCEPTIONS.snapshot.tsv; v2ne needs no new launch anyway (it is counted).
