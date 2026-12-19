@@ -1,0 +1,27 @@
+K3 total 26 exempt 26 left 0
+Y M2 net:VSS net:clknet_1_0_0_ck_regs | VSS=GROUND/-;clknet_1_0_0_ck_regs=CLOCK/CTS_NDR_0 |  | {'spacing': 18, 'inst_on_net': True, 'gap': 27.0}
+Y M1 net:VSS net:delaynet_1_clk | VSS=GROUND/-;delaynet_1_clk=CLOCK/CTS_NDR_0 |  | {'spacing': 18, 'inst_on_net': True, 'gap': 18.0}
+Y M2 net:VSS net:delaynet_1_clk | VSS=GROUND/-;delaynet_1_clk=CLOCK/CTS_NDR_0 |  | {'spacing': 18, 'inst_on_net': True, 'gap': 27.0}
+Y M2 net:ck_regs net:VDD | ck_regs=CLOCK/CTS_NDR_0;VDD=POWER/- |  | {'spacing': 18, 'inst_on_net': True, 'gap': 27.0}
+Y M2 net:clknet_0_ck net:u_r.g_sc[0].u_mul.g_exact.u_d.u_751/_1_ | clknet_0_ck=CLOCK/CTS_NDR_0;u_r.g_sc[0].u_mul.g_exact.u_d.u_751/_1_=SIGNAL/- |  | {'spacing': 18, 'inst_on_net': True, 'gap': 18.0}
+Y M1 net:clknet_0_ck_regs net:VDD | clknet_0_ck_regs=CLOCK/CTS_NDR_0;VDD=POWER/- |  | {'spacing': 18, 'inst_on_net': True, 'gap': 18.0}
+Y M2 net:clknet_0_ck_regs net:VDD | clknet_0_ck_regs=CLOCK/CTS_NDR_0;VDD=POWER/- |  | {'spacing': 18, 'inst_on_net': True, 'gap': 27.0}
+Y M1 net:clknet_1_0_0_ck_regs net:VDD | clknet_1_0_0_ck_regs=CLOCK/CTS_NDR_0;VDD=POWER/- |  | {'spacing': 18, 'inst_on_net': True, 'gap': 18.0}
+Y M2 net:clknet_1_0_0_ck_regs net:VDD | clknet_1_0_0_ck_regs=CLOCK/CTS_NDR_0;VDD=POWER/- |  | {'spacing': 18, 'inst_on_net': True, 'gap': 27.0}
+Y M1 net:clknet_1_1_0_ck_regs inst:delaybuf_otstb_35 | clknet_1_1_0_ck_regs=CLOCK/CTS_NDR_0 |  | {'spacing': 18, 'inst_on_net': True, 'gap': 18.0}
+Y M1 net:clknet_1_1_0_ck_regs net:VDD | clknet_1_1_0_ck_regs=CLOCK/CTS_NDR_0;VDD=POWER/- |  | {'spacing': 18, 'inst_on_net': True, 'gap': 18.0}
+Y M2 net:clknet_1_1_0_ck_regs net:VDD | clknet_1_1_0_ck_regs=CLOCK/CTS_NDR_0;VDD=POWER/- |  | {'spacing': 18, 'inst_on_net': True, 'gap': 27.0}
+Y M1 net:clknet_1_1_0_ck_regs | clknet_1_1_0_ck_regs=CLOCK/CTS_NDR_0 |  | {'spacing': 18, 'inst_on_net': True, 'notch_clear': True}
+Y M2 net:delaynet_0_clk net:VDD | delaynet_0_clk=CLOCK/CTS_NDR_0;VDD=POWER/- |  | {'spacing': 18, 'inst_on_net': True, 'gap': 27.0}
+Y M2 net:delaynet_1_clk net:VDD | delaynet_1_clk=CLOCK/CTS_NDR_0;VDD=POWER/- |  | {'spacing': 18, 'inst_on_net': True, 'gap': 27.0}
+Y M1 net:delaynet_2_clk net:VSS | delaynet_2_clk=CLOCK/CTS_NDR_0;VSS=GROUND/- |  | {'spacing': 18, 'inst_on_net': True, 'gap': 18.0}
+Y M2 net:delaynet_2_clk net:VSS | delaynet_2_clk=CLOCK/CTS_NDR_0;VSS=GROUND/- |  | {'spacing': 18, 'inst_on_net': True, 'gap': 27.0}
+Y M2 net:delaynet_3_clk net:VDD | delaynet_3_clk=CLOCK/CTS_NDR_0;VDD=POWER/- |  | {'spacing': 18, 'inst_on_net': True, 'gap': 27.0}
+Y M1 net:delaynet_3_clk net:VSS | delaynet_3_clk=CLOCK/CTS_NDR_0;VSS=GROUND/- |  | {'spacing': 18, 'inst_on_net': True, 'gap': 18.0}
+Y M2 net:delaynet_3_clk net:VSS | delaynet_3_clk=CLOCK/CTS_NDR_0;VSS=GROUND/- |  | {'spacing': 18, 'inst_on_net': True, 'gap': 27.0}
+Y M1 net:delaynet_4_clk net:VSS | delaynet_4_clk=CLOCK/CTS_NDR_0;VSS=GROUND/- |  | {'spacing': 18, 'inst_on_net': True, 'gap': 18.0}
+Y M2 net:delaynet_4_clk net:VSS | delaynet_4_clk=CLOCK/CTS_NDR_0;VSS=GROUND/- |  | {'spacing': 18, 'inst_on_net': True, 'gap': 27.0}
+Y M2 net:delaynet_4_clk net:VSS | delaynet_4_clk=CLOCK/CTS_NDR_0;VSS=GROUND/- |  | {'spacing': 18, 'inst_on_net': True, 'gap': 27.0}
+Y M1 net:delaynet_5_clk net:VSS | delaynet_5_clk=CLOCK/CTS_NDR_0;VSS=GROUND/- |  | {'spacing': 18, 'inst_on_net': True, 'gap': 18.0}
+Y M2 net:delaynet_5_clk net:VSS | delaynet_5_clk=CLOCK/CTS_NDR_0;VSS=GROUND/- |  | {'spacing': 18, 'inst_on_net': True, 'gap': 27.0}
+Y M2 net:delaynet_5_clk net:VSS | delaynet_5_clk=CLOCK/CTS_NDR_0;VSS=GROUND/- |  | {'spacing': 18, 'inst_on_net': True, 'gap': 27.0}
