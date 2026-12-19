@@ -81453,3 +81453,4 @@ Red (15): stem rule dropped or always on; pairs ignored; either piece index swap
   intel3 | 235 / 1007 | 265 | 97.40 / 112 | ? / ? | -
   intel2 | 315 / 1007 | 375 | 114.93 / 112 | ? / ? | -
 - OPS-LANE 09:09 PST trend: intel3 scratch2 272042 MB.
+- 2026-12-19 09:10 PST FLEET epyc8 disk 09:10 PST: 94% used, 452 GB free
