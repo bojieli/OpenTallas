@@ -20,8 +20,8 @@ Two users, one test:
                             origin_um + track_offset_um (gen_phys.type_macros).  FAIL PINTRACK per off-grid core, naming the
                             layer, the offset and the track_offset_um that puts the pins on track.  Grid: die.layers of the plan,
                             else schema.ASAP7_LAYERS (M6 / M7 offset 0.032, pitch 0.064).  The module is MACRO <module> of
-                            the LEF, else the LEF's only MACRO when <module> prefixes its name or the LEF basename
-                            (<module>_xoffN views).  A LEF not found (also via cores.resolve, as the kit generator
+                            the LEF, else the LEF's only MACRO when its name or the LEF basename is <module> followed by
+                            '_' / '.' / end (<module>_xoffN views).  A LEF not found (also via cores.resolve, as the kit generator
                             finds it) or without that MACRO is WARN PINTRACK-UNJUDGED per LEF / module with its core count
                             (review round 2, option i: the kit preflight is the fail-closed gate); LIST PINTRACK judged=
                             unjudged=, and LIST PINTRACK-LEF-SEARCH / -LEF-SOURCE record where the views were read from.
@@ -185,17 +185,26 @@ def _resolve(lef, bases, tree=None):
     return Path(c), f"cores.resolve {os.environ.get('OT_REPO_ROOT') or tree or 'tool checkout'}"
 
 
+_NAME_BOUNDARY = "_."             # after the module prefix: a variant suffix (_xoff8) or the file extension (.lef), or nothing
+
+
+def named_after(name, mod):
+    """True when name is mod, or mod followed by '_' or '.' (ot_hdc_v41x_attn_tr_x_xoff8, ot_s81sl_xrt1.lef): a bare prefix is not
+    enough -- ot_s81sl_xrt1 is no prefix-name of ot_s81sl_xrt10, nor ot_hdc_v41x_attn_tr_x of ..._x16_bb / ..._xy (#366 review)"""
+    return bool(mod) and name.startswith(mod) and (len(name) == len(mod) or name[len(mod)] in _NAME_BOUNDARY)
+
+
 def master_of(masters, mod, lef=None):
-    """(spec, why) of plan module mod in a LEF's {master: spec}: MACRO <mod>; else the LEF's only MACRO, but only when mod is a
-    prefix of that MACRO's name or of the LEF file's basename -- a view whose MACRO is named after its variant, e.g.
-    ot_hdc_v41x_attn_tr_x -> MACRO ot_hdc_v41x_attn_tr_x_xoff8 (#345 review R3-F1: a renamed copy of another macro in a LEF of
-    another name is NOT that module); (None, why) otherwise"""
+    """(spec, why) of plan module mod in a LEF's {master: spec}: MACRO <mod>; else the LEF's only MACRO, but only when that MACRO's
+    name or the LEF file's basename is named after mod (named_after: mod, then '_' / '.' / end) -- a view whose MACRO is named
+    after its variant, e.g. ot_hdc_v41x_attn_tr_x -> MACRO ot_hdc_v41x_attn_tr_x_xoff8 (#345 review R3-F1: a renamed copy of
+    another macro in a LEF of another name is NOT that module); (None, why) otherwise"""
     if mod in masters:
         return masters[mod], None
     if len(masters) == 1:
         only = next(iter(masters))
         base = Path(str(lef)).name if lef else ""
-        if mod and (only.startswith(mod) or base.startswith(mod)):
+        if named_after(only, mod) or named_after(base, mod):
             return masters[only], None
         return None, f"has no MACRO {mod} (its only MACRO {only} is not named after it)"
     return None, f"has no MACRO {mod} ({len(masters)} MACROs)"
