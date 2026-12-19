@@ -1,0 +1,54 @@
+{
+ "schema": "plan_ops.v1",
+ "note": "S81-LEAF-2 12-19: re-site the THIRD ft1_i landing rect of ot_s81sl_leaf__t72 out of the ft0/ft1 strip x1138-1162 (the congestion hot box) to the macro-free east strip; area 3746.5 -> 3772.0 um2; self-check: no macro overlap, no overlap with any other band rect, inside core. Base plan 33aebeb712b4. Prediction: t72 hot-box (1118,387)-(1161,430) overflow falls >= 50% vs the exact-view xv4_m11 build; falsified if it falls < 20%. (replace-only form: the old value is the test; row_gate does not support the test op)",
+ "ops": [
+  {
+   "op": "replace",
+   "path": "/partition_types/ot_s81sl_leaf__t72/clock/landing_contract/bands/ft1_i/rects_um/2",
+   "old": [
+    1138.32,
+    270.0,
+    1162.08,
+    427.68
+   ],
+   "value": [
+    1440.0,
+    445.0,
+    1486.0,
+    527.0
+   ]
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/ot_s81sl_leaf__t72/clock/band_fixed_um/ft1_i/rects_um/2",
+   "old": [
+    1138.32,
+    270.0,
+    1162.08,
+    427.68
+   ],
+   "value": [
+    1440.0,
+    445.0,
+    1486.0,
+    527.0
+   ]
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/ot_s81sl_leaf__t72/clock/landing_contract/collector_local_sources/1/band/rects_um/2",
+   "old": [
+    1138.32,
+    270.0,
+    1162.08,
+    427.68
+   ],
+   "value": [
+    1440.0,
+    445.0,
+    1486.0,
+    527.0
+   ]
+  }
+ ]
+}
