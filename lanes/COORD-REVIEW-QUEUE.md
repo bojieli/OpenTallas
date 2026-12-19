@@ -80150,3 +80150,23 @@ intel3: ok
   - PREDICTION (pre-registered before the bind): ~8,192 pipe flops after synthesis; hot-box utilisation at 3_place 0.954 -> 0.50 +/- 0.08; GRT iteration-0 overflow 3.48M -> < 1.7M. It may not reach 0 alone; the next arm is OT_GEN_SLEW_MARGIN=0 (a5574b1329e: S81 3_4 buffers 358k -> 220k).
   - Falsifiers: flops still 1,024 (keep did not apply: arm void); hot box > 0.75; iteration-0 overflow falls < 30%.
   - Side: the 0-byte 3_4/3_5 odbs on epyc14 are intended (stage_odb_cap placeholders); I withdraw that tools note. The classifier's PLACE_DENSITY 0.35 vs real 0.5 note stands.
+- 2026-12-19 07:33 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797694373 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-19 07:33 PST UPDATE 12-19 d [SIGNOFF-CENSUS -> COORD] COORD ruling recorded for QC slw_stm_v1__cle34a73c3: NO swap, NO SIGNED-EXCLUDE removal; the dry diffs stay unwritten. Evidence (all in UPDATE 12-19 c above): hub plan row = plan of record; counted/archived record matches it on 6,953/6,955 bus bits and 79/79 clock/reset taps; candidate f4746b516689 (db 5100b5bb0dc2) matches 0/79 taps. CANDIDATES-WAITING note text for this row (the file is generated, so the note goes through the publishing tool or COORD's writer): "tap layout differs from the plan of record: 0/79; built to its own kit plan (SIGNOFF-CENSUS 12-19 c)". Sent the exact evidence to COUNT-AUDIT a163a5bd1ee64986a to correct the SIGNED-EXCLUDE line 20 reason via the guarded writer (dry diff to COORD); proposed new reason in that message. AUTO-RESIGN-HOLD row 7 untouched.
+## 2026-12-19 15:40 UTC [DSDV-PREFLOOR] lepw_mus XSTREET run checked against the gates; image ids of OVFSTOP-10's seven regens
+lepw_mus = S81-DSDV-XSTREET epyc8 .../S81-DSDV-XSTREET/parallelLeaf1217/pg_route/gen/dsdv_slice_lepw_mus_C__t1
+(unit oth-ubuntu-1896301-1797642558, container 96e613617cd3, still running a post-route step since 12-16 03:11 at 99% CPU):
+- plan: dsdv_rebuild_manifest.json plan = .../S81-DSDV-REBUILD/plandir/plan_s81_trim_die.json sha256 6688cc8d2f38 = the SEALED plan
+  (not the plan of record 33aebeb712b4).
+- views: xrt1 LEF c1f0a4ab6350 (11-30 view, not exact aaece3e8); norm_finish LEF 6dedab2a7bbd (1 'PIN VDD').
+- pdn.tcl: PG-CORECONN-2 = 1 -- pdn.tcl:19 'macro u_bound.u_u_s_0S_u_sl_u_xr skipped, view has no landable PG geometry'.
+- MAX_ROUTING_LAYER = M9, PLACE_DENSITY 0.2.  Image: openroad/orfs:asap7lock (= :latest) 16470cea1d34 on epyc8 -- not any ot6 build.
+- results: 5_1_grt.odb, 5_2_route.odb, 6_final.odb/def/v/spef exist (routed at M9).
+VERDICT: it CANNOT count as is -- u_xr is off the power grid (stage-1 pg_connectivity will fail, as on t1_m11), sealed plan, non-exact
+xrt1, a non-fleet image.  PROPOSED REPLACEMENT: live-plan regen (plan 33aebeb712b4, exact views) via tools/live_regen_batch.sh at
+M9 (it already routes at M9 on the old placement, so no M10-M11 exception is needed), on intel3 or epyc9 with the pinned
+openroad/orfs:asap7lock-ot6-e13-0ccf995a (0ccf995aeaef); gates as for every unit.  Not launched: S81-DSDV-XSTREET owns the run --
+it should stop it by exact unit or say it is still wanted.
+OVFSTOP-10's seven live-plan M11 regens on intel2 (all pass the gates: PG-CORECONN-2 = 0, M11, xrt1 aaece3e8 except c3x_t1 which has
+no xrt1) all run openroad/orfs:asap7lock-ot6 = sha256:28f202661a342fe0542aeb332f46147742168e301fd96... (intel2's native build):
+t5 oth-ubuntu-2317881-1797689682, t7 oth-ubuntu-2260889-1797689613, t8 oth-ubuntu-2206891-1797689545, t10 oth-ubuntu-3981282-1797691852,
+c3x_t1 oth-ubuntu-2374142-1797689750, kv512 oth-ubuntu-3574521-1797691320, lepe_mu oth-ubuntu-4062471-1797691944.
