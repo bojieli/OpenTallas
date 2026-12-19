@@ -67,10 +67,11 @@ def test_report_capped_is_the_combined_cap_or_either_direction():
 
 
 def test_the_combined_cap_alone_also_marks_a_report_capped():
-    """markers of an unknown direction count only in the combined total: exactly the combined cap is capped, one under is not"""
+    """no direction at its own cap, the combined count exactly at the combined cap (H 9,999 + V 9,999 + 2 of unknown direction) is capped; one marker fewer is not"""
     def unk(n):
         return "".join("violation type: Mystery congestion\n\tsrcs: net:u.a[%d]\n\tcomment: capacity:20 usage:23 congestion:3\n\tbbox = (1.0, 1.0) - (2.0, 2.0) on Layer M3\n" % i for i in range(n))
-    assert R.report_capped(unk(R.REPORT_MARKER_CAP)) and not R.report_capped(unk(R.REPORT_MARKER_CAP - 1))
+    base = hv_rpt(R.REPORT_DIR_MARKER_CAP - 1, R.REPORT_DIR_MARKER_CAP - 1)
+    assert R.report_capped(base + unk(2)) and not R.report_capped(base + unk(1))
 
 
 def test_the_class_and_its_fix_are_what_they_were_before_the_flag(tmp_path):
