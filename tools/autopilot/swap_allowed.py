@@ -32,7 +32,8 @@ TALLY_TO_ARCHIVE = {"S81": "s81", "HEAD": "s81_head", "QC": "qwen_compute", "KV"
 HEX64 = re.compile(r"[0-9a-f]{64}\Z", re.ASCII)
 PATHLIKE = re.compile(r"[\w.-]+/[\w./-]+")
 NAME = "SWAP-ALLOWED.tsv"
-HEADER = "# die\tunit\trecord sha256 (new)\tgate result (the gate and its evidence path)\tauthor\tUTC time\n"
+HEADER = "# die\tunit\trecord sha256 (new)\tgate result (the gate and its evidence path)\tauthor\tUTC time\tsha256 of the cited evidence file\n"
+WAITING = "CANDIDATES-WAITING.tsv"     # written by every publish (stage1_tally): the candidates that wait for a row here
 MIN_GATE = 20
 
 
@@ -70,6 +71,18 @@ def index_rows(index):
     return names, recs
 
 
+def evidence_file(coord, gate):
+    """-> (path, sha256 hex) of the FIRST path-like token of the gate text that is an existing regular file under the coord tree; ValueError when none is.
+    The writer opens the cited file and stores its sha, so a row cannot cite a file that does not exist (the shape check alone accepted any 'a/b')"""
+    import hashlib
+    root = Path(coord).resolve()
+    for tok in PATHLIKE.findall(gate):
+        p = (root / tok.rstrip(".,;:)")).resolve()
+        if root in p.parents and p.is_file():
+            return p, hashlib.sha256(p.read_bytes()).hexdigest()
+    raise ValueError("none of the paths the gate text cites exists as a file under the coord tree (%s): the writer opens the evidence file" % root)
+
+
 def check(die, unit, record, gate, index):
     """-> the cleaned (die, unit, record, gate); ValueError says why a row is refused"""
     die, unit, record, gate = die.strip(), unit.strip(), record.strip(), " ".join(gate.split())
@@ -92,11 +105,12 @@ def check(die, unit, record, gate, index):
     return die, unit, record, gate
 
 
-def append(lanes, die, unit, record, gate, index=None, author=None, write=True, now=None):
+def append(lanes, die, unit, record, gate, index=None, author=None, write=True, now=None, coord=None):
     """-> (the row, the .bak path or None).  Guarded: validates, takes the lock, refuses a duplicate or a torn last row; with write=False nothing is touched"""
     die, unit, record, gate = check(die, unit, record, gate, index)
     lanes = Path(lanes)
-    row = "\t".join((die, unit, record, gate, author or getpass.getuser(), time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now))))
+    _path, esha = evidence_file(coord or lanes.parent, gate)
+    row = "\t".join((die, unit, record, gate, author or getpass.getuser(), time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)), esha))
     p = lanes / NAME
     lanes.mkdir(parents=True, exist_ok=True)
     with open(lanes / (".swap-allowed.lock"), "w") as lock:
@@ -118,13 +132,29 @@ def append(lanes, die, unit, record, gate, index=None, author=None, write=True, 
     return row, bak
 
 
+def waiting_text(lanes):
+    """the candidates the last publish held back (lanes/CANDIDATES-WAITING.tsv): unit, counted record, candidate record / database, tier flags, generated time,
+    and whether a row here already names the candidate (then it only waits for the pick)"""
+    try:
+        lines = [ln for ln in (Path(lanes) / WAITING).read_text().split("\n") if ln.strip()]
+    except OSError:
+        return "no %s (no publish has written it yet)" % WAITING
+    allowed = read(lanes)[0]
+    out = [lines[0]] if lines and lines[0].startswith("#") else []
+    for ln in lines[len(out):]:
+        f = ln.split("\t")
+        named = len(f) > 3 and (f[0], f[1], f[3]) in allowed
+        out.append(ln + "\t" + ("ROW-EXISTS" if named else "NO-ROW"))
+    return "\n".join(out) if len(out) > 1 else "\n".join(out + ["no candidate is waiting"])
+
+
 def default_index():
     return Path(os.environ.get("COUNT_INDEX") or (Path.home() / ".local/state/fleet-viz/agidock_archive_index.json"))
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=("add", "list"))
+    ap.add_argument("cmd", choices=("add", "list", "list-waiting"))
     ap.add_argument("--coord", default=None, help="coord tree (default: $COUNT_COORD, else the hub, through hub_coord.resolve)")
     ap.add_argument("--index", default=None, help="archive index json (default: $COUNT_INDEX, else the fleet-viz state copy)")
     ap.add_argument("--die")
@@ -136,6 +166,9 @@ def main(argv=None):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import hub_coord
     lanes = hub_coord.lanes(hub_coord.resolve(a.coord))
+    if a.cmd == "list-waiting":
+        print(waiting_text(lanes))
+        return 0
     if a.cmd == "list":
         allowed, bad = read(lanes)
         print("\n".join("\t".join(x) for x in sorted(allowed)), "malformed: %s" % bad if bad else "")

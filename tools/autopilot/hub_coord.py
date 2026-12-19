@@ -141,6 +141,7 @@ OPTIONAL_LEDGERS = {
     "STAGE1-SERIES.tsv": "an OUTPUT of the count, appended by stage1_tally; never read as credit",
     "SWAP-ALLOWED.tsv": "a permission list (swap_allowed.py): absent, no counted unit may change its record and every newer candidate waits; it can only keep a count and its marks",
     "evidence/KV-TRIM-SPACING.tsv": "KV-PV-STRAP's measured new M5 spacing markers of trimmed records; absent = nothing measured, no mark (it can only make the count stricter)",
+    "CANDIDATES-WAITING.tsv": "an OUTPUT of the count (the candidates held back by the swap guard, one publish), written by stage1_tally; never read as credit",
     "DRC-PROVEN-SERIES.tsv": "an OUTPUT of the count (one row per publish: HEAD/QC DRC proven), appended by stage1_tally; never read as credit",
     "COUNT-CHANGES.tsv": "an OUTPUT of the count, appended by stage1_tally; never read as credit",
     FLOOR_FILE: "the collapse baseline itself; absent by design until the first successful publish",

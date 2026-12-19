@@ -352,7 +352,9 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
                         via_pin.append((short, key, counted[0] or counted[1], best.get("record") or "", want))
                 else:
                     if waiting is not None:
-                        waiting.append((short, key, counted[0] or counted[1], best.get("record") or "", best.get("odb_sha256") or ""))
+                        waiting.append((short, key, counted[0] or counted[1], best.get("record") or "", best.get("odb_sha256") or "",
+                                        "timing=%s drc=%s" % ("yes" if best.get("routed_timing_evidence") in YES else "no", "yes" if best.get("routed_drc_evidence") in YES else "no"),
+                                        best.get("generated") or ""))
                     best = prev[0]
             private = ""
             if best and is_held(best, held):
@@ -1111,6 +1113,8 @@ def _write_locked(items, cache_path, coord, stamp=None):
     _put(lanes / ".tally.last", (lanes / "STAGE1-TALLY.tsv").read_text())
     _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + per_day_lines(lanes) + pin_scan_line(rows, lanes) + cell_pins_line(rows, lanes) + explorer_numbers(rows, lanes) + alias_line(lanes) + old_stack_line(rows, lanes)
          + tally_marks.provisional_waiver_line(lanes) + tally_marks.summary_lines(rows) + tally_marks.unknown_after_drop_line([r for r in rows if r["die"] != "HBM"]) + tally_marks.three_number_table(rows) + summary_text(rows, stamp) + note)
+    _put(lanes / "CANDIDATES-WAITING.tsv", "# %s die\tunit\tcounted record\tcandidate record\tcandidate database\ttier of the candidate\tgenerated (swap_allowed.py list-waiting)\n" % stamp
+         + "".join("\t".join(w[:2] + (w[2], w[3], w[4], w[5], w[6])) + "\n" for w in waiting))
     _put(lanes / "EQUIVALENCE-PENDING.tsv", tally_marks.pending_text(rows, lanes, stamp))
     mtc, msum, mcnt = tally_marks.marks_to_clear(rows)                       # OWNER 12-10: other marks are fixed and re-routed; refreshed every count run
     _put(lanes / "MARKS-TO-CLEAR.tsv", mtc)
