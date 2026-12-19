@@ -1,0 +1,3 @@
+# PR #386 review, head 6e8402a0ec382be377013682abd44f6716e18ea2 -- APPROVE
+Only tools/die_plan/test_route_bind_base_obs.py changed (+16, one test); 19 tests pass. The stub replaces RB.check_only via monkeypatch.setattr and main() calls the module global, so the test runs the real CLI parser and wiring (the stub only records what it was called with, with the expected values written independently in the test: not self-agreeing); both None when the flags are absent is asserted.
+Mutants of main's call (route_bind.py:1166): drop base_sha256, swap base_odb/base_sha256, swap odb/image positions, drop base_odb, pass base_sha256=None: all RED (1 failed each). Scratch deleted; no hub writes.

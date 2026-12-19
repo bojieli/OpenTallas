@@ -1274,3 +1274,23 @@ c3x_t1 oth-ubuntu-2374142-1797689750, kv512 oth-ubuntu-3574521-1797691320, lepe_
   first, if any, is decided by the baselines' uncapped GRT.
 
 - 2026-12-19 08:34 PST (CLOSURE-DSDV-A review via COORD): the t3/t4 numbers above were measured on the SEALED placement (t3) and on CAPPED congestion reports (t4: real size ~200,538 at iteration 9, arm_xout_m11 run_grt.log:9892, not 46,401).  They are HYPOTHESES only; t3/t4 = "no path known until live_t3_base / live_t4_base8 report".  Scoring of the baselines: uncapped totals from the run log's GRT iteration lines (GRT-9130 / "OT congestion iteration"), per iteration; congestion-N.rpt (capped at 10,000 records per direction) used only for the spatial class / box SHARE via cong_class.py.  The 06:40 PST persists/gone thresholds are restated as box SHARES of the uncapped total when the baselines land.
+
+
+## 2026-12-19 16:45 UTC [DSDV-PREFLOOR] PLACE_DENSITY of every live-plan arm (CLOSURE-DSDV-B via COORD); lepe_nh_mus M9 job stopped
+
+DENSITY: every live-plan kit of this lane runs PLACE_DENSITY 0.5 -- the live generator's default, kept on purpose (the live plan
+is the plan of record; the 0.5 -> 0.2 sed in this lane's old build_one.sh was a hand step for the sealed-plan arms only):
+  t6_live_e8/m11 (epyc8) 0.5; live_t3_base (epyc7) 0.5; live_t4_base8 (epyc8) 0.5; lepe_nh_mus_t1_live/m11 (epyc9) 0.5;
+  the swap arm c1x_t6.m11eol (epyc9, sealed lineage) 0.5.
+So NO comparison of a live-plan arm with an old sealed-plan arm is 'view-only': it differs in plan, views AND density (old arms:
+0.2 for c1x_t3, c1x_t4, c1x_t6 M9 base, c1x_t6.m11d02; 0.5 for c1x_t6.m11b / m11eol / m9d05).  The only clean pairs are the
+same-build M9/M11 pairs (same kit, same macro_place, same density, same image), e.g. t6_live_e8 m11 vs its m9.  Measured density
+effect on t6 at M11: total 17 at 0.5 (m11b) vs 2 at 0.2 (m11d02, iteration-20 diagnostic) -- small next to the layer effect.
+LEPE_NH_MUS: the unit oth-ubuntu-1666318-1797696676 (epyc9, container dpkit-dsdv_slice_lepe_nh_mus_C__t1-1666742) was the run-item's
+own place job of the GENERATED kit livegen_lepe_nh_mus_t1 (M9, image 564af5a390ba = epyc9's native ot6), in synth since 16:11Z --
+not a registered arm and not same-placement with the M11 arm.  Stopped 16:36 UTC by exact id (ot-heavy-stop --unit ... --who
+S81-DSDV-PREFLOOR; OT-KILL-LEDGER t 16:36:28Z).  The lepe_nh_mus M9 pair is instead built like t6's: a sha-verified copy of the
+M11 arm (lepe_nh_mus_t1_live/m11, unit oth-ubuntu-1298345-1797694880, image 0ccf995aeaef) through its 4_cts.odb, MAX_ROUTING_LAYER
+M9 labelled, the same image 0ccf995aeaef pinned via OT_KIT_ORFS_IMAGE and docker-inspected; prediction unchanged.
+
+- 2026-12-19 16:38 UTC: M9 same-placement arms AUTOMATED (hub tools/m9_auto.sh sha256 58dd8ea07ce04acd, m9_from_cts.sh 1d2c4e3a017ee731, stage_guard.sh 91bc017303c9017a): each waits for its M11 arm's 4_cts.odb, builds <arm>/m9 on the same host (sha-verified copy through CTS, MAX_ROUTING_LAYER M9 with the label "M9 cap on the M11-built database; resume plan hand-written because kit_resume restarts at place on a layer change", resume plan from CTS), NOPROG-KEEP row, launches goal grt with the M11 arm's image, verifies container .Image (cancel on mismatch), runs the stage guard, and posts each step.  (a) dsdv_slice_c1x_C__t6: epyc8 t6_live_e8/m9 from oth-ubuntu-3641066-1797696888, image openroad/orfs:asap7lock-ot6-e7ba2281 = ba2281ec34eb.  (b) dsdv_slice_lepe_nh_mus_C__t1: epyc9 lepe_nh_mus_t1_live/m9 from oth-ubuntu-1298345-1797694880, image openroad/orfs:asap7lock-ot6-e13-0ccf995a = 0ccf995aeaef.  PLACE_DENSITY of every live-plan arm: 0.5 (generator default): t6_live/m11 0.5, t6_live_e8/m11 0.5, lepe_nh_mus_t1_live/m11 0.5 (macro_place a58866289971f5b9); t6 macro_place 7b2bc317f249778d.  The lane stopped the lepe_nh_mus run-item's own place job oth-ubuntu-1666318-1797696676 at 16:36 UTC.

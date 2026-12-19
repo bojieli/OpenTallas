@@ -80854,3 +80854,4 @@ Red: table check removed, inverted, any 12 hex accepted; `new` unchecked; blob i
 ## Withdrawn head `82466989bf0d` (for the record)
 The rt-directory check there was vacuous (`rt` = the kit dir, or `/` plus the kit path, passed with the right blob id) and refused most honest records because rt versions are pruned within days. The author dropped it; the PR body now says why.
 - OPS-LANE 08:39 PST trend: intel3 scratch2 322732 MB.
+- 2026-12-19 08:40 PST FLEET epyc8 disk 08:40 PST: 92% used, 621 GB free
