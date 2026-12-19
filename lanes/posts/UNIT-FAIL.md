@@ -1,4 +1,4 @@
-# UNIT-FAIL 2026-12-18 18:25:01 (hourly; failed systemd user/system units per live host)
+# UNIT-FAIL 2026-12-18 19:25:02 (hourly; failed systemd user/system units per live host)
 intel2: ok
 epyc7: ok
 epyc8: ok
