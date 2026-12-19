@@ -79585,3 +79585,14 @@ Scratch deleted; no hub writes.
 - OPS-LANE 07:06 PST trend: epyc10 scratch2 203725 MB (floor 50 GB), epyc14 scratch2 2056028 MB (floor 150 GB).
 - 2026-12-19 07:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-19 07:08 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): intel3: rt/current e5e27d9c5130 != hub 973479dd9486. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
+- OPS-LANE 07:08 PST epyc13 canary 256 MB dsync: 47.760585368 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
+- 2026-12-19 07:08 PST FLEET HOSTS TABLE 2026-12-19 07:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 439 / 1007 | 3469 | 102.76 / 96 | ? / ? | -
+  epyc8 | 845 / 1007 | 830 | 14.72 / 96 | ? / ? | -
+  epyc9 | 630 / 1007 | 399 | 73.41 / 96 | ? / ? | -
+  epyc10 | 542 / 1007 | 198 | 24.21 / 96 | ? / ? | -
+  epyc13 | 739 / 1007 | 3131 | 32.50 / 96 | ? / ? | -
+  epyc14 | 324 / 1007 | 2005 | 129.83 / 96 | ? / ? | -
+  intel3 | 696 / 1007 | 392 | 22.59 / 112 | ? / ? | -
+  intel2 | 812 / 1007 | 598 | 34.84 / 112 | ? / ? | -
