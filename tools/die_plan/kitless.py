@@ -294,8 +294,11 @@ def synth_sdc_lint(rec):
         if h[1] > 0:
             # SIGN-HQ 12-12: a positive logged out_min is hold_out_min_ps (plan contract, <= 0) PLUS the plan's tap window, which also shifts the
             # input max delays (gen_phys.tap_window_io_shift); the record logs only the sum, so the split cannot be recovered without the plan row
-            raise KitlessError("archived record applied out_min %g > 0 = plan hold_out_min_ps + tap window: no sdc_lint can be synthesised from the record "
-                               "alone; give the plan row (--plan, sdc_lint.kit_context) of the unit" % h[1])
+            # KITLESS-OUTMIN-TEXT-1219: --plan does not help here (it only regenerates core_taps_ff.sdc); the old text said it did
+            raise KitlessError("archived record applied out_min %g > 0 = plan hold_out_min_ps + tap window: the split is not recoverable from the "
+                               "record, so no sdc_lint.json is synthesised; give the kit's own sdc_lint.json (the original kit's sdc_lint.kit_context) "
+                               "through --donor DIR beside a constraint.sdc equal to the golden one.  --plan does not supply sdc_lint: it only "
+                               "regenerates core_taps_ff.sdc" % h[1])
         out["hold_in_min_ps"], out["hold_out_min_ps"] = h
     check_lint_keeps_hold(rec, out)
     return out
