@@ -21,7 +21,9 @@ It REFUSES (exit 2, one `REFUSED (<code>): ...` line) unless all of these hold:
   (c) GRT-CONG     after that line, `[INFO GRT-0096] Final congestion report:` is followed by a table with a `Total` line
   (d) M9-PAIR      the M9 comparison kit has MAX_ROUTING_LAYER = M9 and a macro placement file with the SAME sha256; both
                    kits set MACRO_PLACEMENT_TCL to a fixed file, and the M10/M11 kit's file is not newer than its GRT log
-                   and the same PLACE_DENSITY (a mismatch names both values)
+                   and the same PLACE_DENSITY (a mismatch names both values); AND, for a full row, SAME BASE: the cited M9 run
+                   routed the M11 kit's own placed database (sha256 of 4_cts.odb equal in both kits, the M9 kit's not newer
+                   than the cited log; the cite must be a log of the M9 kit) -- a route-only M9 GRT re-run on a copy of it
   (e) M9-FAIL      COORD 12-17: --m9-fail-cite PATH:LINE proves M9 FAILED on that placement: a GRT-0096 line of the M9 kit's
                    own 5_1_grt[.tmp].log whose Total overflow is > 999, or a lanes/CANCEL-DESIGN-FAIL.tsv row whose host and
                    type are the M9 kit's, stage 5_1_grt, overflow > 999; either newer than the M9 config.mk
@@ -557,10 +559,12 @@ def check_m9_same_base(fs, kit, fs9, kit9, cite):
         raise Refused("M9-PAIR", "the M9 kit's placed database %s (sha256 %s) is not the M11 kit's %s (sha256 %s): the M9 failure was measured on another floorplan/placement/CTS "
                       "build.  Cite a route-only M9 GRT run (max routing layer M9) on a copy of the M11 kit's own %s" % (fs9.where(p9), s9[:12], fs.where(p11), s11[:12], PLACED_DB))
     cpath = (cite or "").rpartition(":")[0]
-    if cpath.startswith(kit9.rstrip("/") + "/"):
-        d_t, c_t = fs9.mtime(p9), fs9.mtime(cpath)
-        if d_t is None or c_t is None or d_t > c_t:
-            raise Refused("M9-PAIR", "the M9 kit's %s (mtime %s) is newer than the cited log %s (mtime %s): the log cannot have read it" % (PLACED_DB, d_t, fs9.where(cpath), c_t))
+    if not cpath.startswith(kit9.rstrip("/") + "/"):
+        raise Refused("M9-PAIR", "the cite %r is not a file of the M9 kit %s: only a log of that kit can show it read the placed database (a CANCEL-DESIGN-FAIL row or a log "
+                      "elsewhere cannot), so the same-base rule cannot be checked.  Cite the M9 kit's own 5_1_grt.log" % (cite, kit9))
+    d_t, c_t = fs9.mtime(p9), fs9.mtime(cpath)
+    if d_t is None or c_t is None or d_t > c_t:
+        raise Refused("M9-PAIR", "the M9 kit's %s (mtime %s) is newer than the cited log %s (mtime %s): the log cannot have read it" % (PLACED_DB, d_t, fs9.where(cpath), c_t))
     return "same base %s sha256 %s" % (PLACED_DB, s11)
 
 

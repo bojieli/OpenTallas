@@ -264,6 +264,36 @@ def test_status_lists_each_pair_row_pass_fail_unverifiable_pending_and_writes_no
     assert ledger.read_bytes() == before
 
 
+def test_a_missing_mtime_fails_closed(prov, monkeypatch, capsys):
+    """either mtime unreadable (None) refuses: the guard cannot be passed by a stat failure"""
+    root, m11, m9, exc = prov
+    ran = T.make_kit(root, "c1x_t6.m11o", (T.FIX / "m11_config.mk").read_text())
+    real = T.X.Fs.mtime
+
+    def mt(self, path):
+        return None if path.endswith("4_cts.odb") else real(self, path)
+    monkeypatch.setattr(T.X.Fs, "mtime", mt)
+    assert "is newer than the cited log" in refused(capsys, "M9-PAIR", T.add(ran, m9, exc))
+
+
+@pytest.mark.parametrize("out", [b"%s  /x\n" % (b"AB" * 32), b"%s  /x\n" % (b"ab" * 31), b"%s  /x\n" % (b"ab" * 33), b"%s  /x\n" % (b"zz" * 32), b"", b"no such file\n"])
+def test_a_digest_that_is_not_64_lower_case_hex_is_no_digest(out):
+    """the digest is parsed strictly: upper case, 62/66 hex digits, non-hex, nothing, an error text: None, never a prefix match"""
+    class R:
+        returncode = 0
+        stdout = out
+        stderr = b""
+    assert T.X.Fs("epyc7", lambda cmd, **kw: R()).sha256("/x") is None
+
+
+def test_a_failed_sha256sum_is_no_digest_even_with_a_digest_on_stdout():
+    class R:
+        returncode = 1
+        stdout = b"%s  /x\n" % (b"ab" * 32)
+        stderr = b"sha256sum: warning: 1 listed file could not be read"
+    assert T.X.Fs("epyc7", lambda cmd, **kw: R()).sha256("/x") is None
+
+
 def test_the_hash_is_taken_on_the_host_that_holds_the_file(monkeypatch):
     """a remote database is hashed by sha256sum over ssh (never `cat` through ssh): one ssh call with sha256sum, the digest parsed from its output"""
     calls = []

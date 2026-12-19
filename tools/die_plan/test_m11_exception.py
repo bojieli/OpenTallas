@@ -403,16 +403,16 @@ def hub(env, monkeypatch):
     return "%s:2" % cancel, cancel, st
 
 
-def test_cancel_row_cite_accepted(env, hub, capsys):
-    """the real CANCEL-DESIGN-FAIL row (host epyc14, type dsdv_slice_c1x_C__t6, overflow 10855 -> 24868) + the real ot-status
-    record binding its unit to the M9 kit dir and --hosts epyc14"""
+def test_cancel_row_cite_passes_its_own_checks_but_the_same_base_rule_fails_closed(env, hub, capsys):
+    """the real CANCEL-DESIGN-FAIL row (host epyc14, type dsdv_slice_c1x_C__t6, overflow 10855 -> 24868) + the real ot-status record binding its unit to the M9 kit dir and
+    --hosts epyc14 satisfy the M9-FAIL check; but a CANCEL row is not a log of the M9 kit, so it cannot show the log read the placed database: the same-base rule refuses
+    (review of #398: the mtime guard was skipped for a cite outside the kit dir) and names the cite and the kit dir"""
     _, m11, m9, exc = env
     cite, cancel, st = hub
     assert (REAL_M9 + "/gen/dsdv_slice_c1x_C__t6 grt") in json.loads(OTSTATUS.read_text())["cmd"]
-    assert add(m11, m9, exc, cite=cite, fs9=ssh_as("epyc14")) == 0, capsys.readouterr().err
-    row = exc.read_text().rstrip("\n").split("\n")[-1].split("\t")
-    assert ("M9 failed: %s oth-ubuntu-2956126-1797415368 5_1_grt overflow 24868" % cite) in row[2]
-    assert "unit bound to the M9 kit by %s/%s" % (st, OTSTATUS.name) in row[2]
+    before = exc.read_bytes()
+    err = refused(capsys, "M9-PAIR", add(m11, m9, exc, cite=cite, fs9=ssh_as("epyc14")))
+    assert "is not a file of the M9 kit" in err and cite in err and str(m9) in err and exc.read_bytes() == before
 
 
 def cancel_with(cancel, **kw):
@@ -710,8 +710,8 @@ def test_commented_grt_0021_is_not_the_tools(env, capsys):
     assert "Max routing layer is M10" in refused(capsys, "GRT-LAYER", add(m11, m9, exc))
 
 
-def test_cancel_row_cite_accepted_with_the_hub_over_ssh(env, hub, capsys):
-    """--m9-fail-host: realpath, the cancel row and the ot-status search all run as remote shell commands (find -exec grep)"""
+def test_cancel_row_cite_over_ssh_reaches_the_same_base_rule(env, hub, capsys):
+    """--m9-fail-host: realpath, the cancel row and the ot-status search all run as remote shell commands (find -exec grep); the cite then fails the same-base rule closed"""
     _, m11, m9, exc = env
     cite, _, st = hub
 
@@ -719,8 +719,7 @@ def test_cancel_row_cite_accepted_with_the_hub_over_ssh(env, hub, capsys):
         assert argv[0] == "ssh" and argv[-2] in ("epyc14", "hub")
         return subprocess.run(["sh", "-c", argv[-1]], capture_output=True)
 
-    assert add(m11, m9, exc, "--m9-fail-host", "hub", cite=cite, fs9=X.Fs("epyc14", run)) == 0, capsys.readouterr().err
-    assert "unit bound to the M9 kit by hub:%s/%s" % (st, OTSTATUS.name) in exc.read_text()
+    assert "is not a file of the M9 kit" in refused(capsys, "M9-PAIR", add(m11, m9, exc, "--m9-fail-host", "hub", cite=cite, fs9=X.Fs("epyc14", run)))
 
 
 # ---- OWNER WAIVER (S81-LEAF-OVF 12-18: t72's M9 GRT ended on the in-kit overflow stop, rc 21, before the watchdog could cancel it) -----
