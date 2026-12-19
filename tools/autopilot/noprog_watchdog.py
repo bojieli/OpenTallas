@@ -1592,6 +1592,11 @@ def scan(now=None, act=False, probe_s=4):
                 row["grt_flat"] = "" if resid_ else grt_flat(rounds_)
                 if rounds_:
                     row["grt_ovf"] = rounds_[-1][1]       # GRT-LABEL-NOTICE-1122: latest total overflow (hub tracks it over time)
+                    row["grt_iter"] = rounds_[-1][0]      # the iteration counter of that total: a drop = a round restart (S81 12-19)
+                    try:
+                        row["host_load"], row["host_cores"] = round(os.getloadavg()[0], 1), os.cpu_count()
+                    except OSError:
+                        pass
                 row["grt_falling"] = grt_falling(rounds_)      # NOPROG-GRTFALL-1124: a falling overflow is progress, never a design cancel
                 row["grt_resid"] = resid_
                 row["grt_loop"] = "GRT-0102] Start extra iteration" in log_text and not grt_repair_phase(log_text)
@@ -4083,6 +4088,17 @@ def design_fail_exempt(r):
     return ""
 
 
+GRT_FLAT_MIN_ITERS = 5      # on an overloaded host a flat overflow is judged only after this many iterations of the same round were seen (one report interval)
+
+
+def host_overloaded(r):
+    """the host's 1-minute load is above its core count (the row carries host_load / host_cores from the host half); unknown = not overloaded"""
+    try:
+        return float(r["host_load"]) > float(r["host_cores"])
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def design_fail_evidence(r, track, now):
     """-> evidence text or ''.  track: the per-unit {first, ov0} overflow clock (reset by a >= 2 % fall).  Pure apart from track."""
     if r.get("verdict") != GRT_LABEL or not str(r.get("why") or "").startswith("DESIGN-FAIL") or design_fail_exempt(r):
@@ -4098,13 +4114,22 @@ def design_fail_evidence(r, track, now):
     if grt_repair_progress(r):
         track.update(first=now, ov0=ov, last=now, ov=ov)     # NOPROG-GRTHOLD-1124: GRT routing finished, post-route repair progressing: restart the flat clock
         return ""
-    if track.get("ov0") is None or ov < float(track["ov0"]) * (1 - MIN_IMPROVE):
-        track.update(first=now, ov0=ov)
-    track.update(last=now, ov=ov)
+    it = r.get("grt_iter")
+    it = None if it is None else int(it)
+    restart = it is not None and track.get("it") is not None and it < int(track["it"])
+    if restart or track.get("ov0") is None or ov < float(track["ov0"]) * (1 - MIN_IMPROVE):
+        # S81 12-19: a round RESTART (the iteration counter fell back, e.g. 15 -> 5 after FastRoute dropped the clock NDR, the total jumping 28,645 -> 93,023)
+        # is a new window, not a regression: two valid arms were cancelled "no 2 % fall" across one
+        track.update(first=now, ov0=ov, it0=it)
+    track.update(last=now, ov=ov, it=it)
     if r.get("grt_early"):
         return ""                                       # P3-OVERFLOW: before GRT_DECIDE_ROUND (the flat clock above keeps running)
     if float(r.get("age_h") or 0) <= DF_MIN_AGE_H:
         return                                          # NOPROG-GRTHOLD-1124: a job of 3 h or less is never a design cancel (the overflow clock above keeps running)
+    if it is not None and track.get("it0") is not None and it <= int(track["it0"]):
+        return ""                                       # S81 12-19: no NEWER report (iteration) since the flat clock started: the same report compared with itself over time is no evidence
+    if host_overloaded(r) and (it is None or track.get("it0") is None or it - int(track["it0"]) < GRT_FLAT_MIN_ITERS):
+        return ""                                       # S81 12-19: on a host whose load exceeds its cores wall time is not evidence; the iteration counter must have advanced
     # NOPROG-GRTFALL-1124: flat means no 2 % fall for DF_FLAT_S AND for 1.5 GRT rounds (slow FastRoute rounds are not a stall)
     if now - float(track["first"]) >= max(DF_FLAT_S, 1.5 * float(r.get("grt_round_s") or 0)):
         return f"GRT-LABEL {why}; overflow {float(track['ov0']):.0f} -> {ov:.0f}, no 2 % fall in {(now - float(track['first'])) / 3600:.1f} h; {str(r.get('detail') or '')[:100]}"
