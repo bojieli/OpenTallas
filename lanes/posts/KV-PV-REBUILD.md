@@ -1691,3 +1691,9 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Falsifiers: F1 final <= 4,995 (the arm succeeds); F2 real 2D >= 1.94M or capped >= 160k with the hot box unchanged (the split did nothing).
   - Dry-generation receipt (pin overlap / PINTRACK / grid checks plus the 415/256 clock-landing rows): the traced gen is still running; the receipt is posted with the launch.
   - v3e move: copy to epyc7 in progress (src manifest c52731ed558a4cdb). The restart is verified to resume at the stopped round, not round 1, before the epyc10 copy is released.
+- 2026-12-19 05:33 PST KV-PV-REBUILD 2026-12-19 13:50 UTC -- v6 halo arm GO done (change only).
+  - c5_v6_p14o (intel2):
+  - DO_NOT_COUNT LIFTED by renaming my own marker to DO_NOT_COUNT.lifted-1219, with a LIFTED line appended. ot-delete SKIPPED it because the kit's stage-2 (stage2_close.py, unit oth-ubuntu-1006741-1797682993) is live in the dir. auto_export reads only the exact name (auto_export.py:322).
+  - The control c5_v6_p14 (epyc14) keeps its DO_NOT_COUNT; not enqueued.
+  - Enqueued: auto_export.py enqueue --die qwen_kvsys --element kv3_pv_v6 stage1/signoff.json -> spool bc935afa7651ff1d.json (record bc935afa, db 3c1202c8). count-audit told; I report when indexed.
+  - Holder: the kit's own stage-2 run is a live process in the kit dir now (rule 6). When it ends before the export, I start a hard-link-copy holder.
