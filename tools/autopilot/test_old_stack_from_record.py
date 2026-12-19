@@ -139,3 +139,26 @@ def test_the_old_stack_line_needs_no_listed_file_when_a_row_is_marked(tmp_path):
     assert "stage 1 1, of which" in S.old_stack_line(rows, lanes)
     rows[0]["old_stack"] = ""
     assert "not listed yet" in S.old_stack_line(rows, lanes)
+
+
+# ---- review of #375: records with no wire evidence are said, not silent -------------------------------------------------------------------------------
+def test_the_wire_census_line_counts_counted_records_with_no_census_by_die(tmp_path):
+    seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    items = [item("mod_d", src=SRC, odb_sha256=SHA["mod_d"], wire_top=RT.classify_record(record(V2NE), TROW)["wire_top"]),     # has a census
+             item("core_x", odb_sha256=SHA["core_x"], wire_top=RT.classify_record(trec(), TROW)["wire_top"]),                   # a record with no census: wire_top 0
+             item("b", odb_sha256=SHA["b"])]                                                                                    # no wire_top at all (alias / no record id)
+    S.write(items, cache, tmp_path, "now")
+    summ = (tmp_path / "lanes" / "STAGE1-SUMMARY.txt").read_text()
+    line = next(ln for ln in summ.splitlines() if ln.startswith("WIRE CENSUS:"))
+    assert line.startswith("WIRE CENSUS: 3 of 4 counted records carry no wire census (old-stack not derivable from the record; only OLD-STACK.tsv can mark them) (KV 3)"), line
+
+
+def test_the_wire_census_line_function_cases():
+    base = dict(die="KV", stage1="yes")
+    rows = [dict(base, wire_top=11), dict(base, wire_top=9), dict(base, wire_top=0), dict(base, wire_top=""), dict(base), dict(base, wire_top="x"),
+            dict(die="HBM", stage1="yes", wire_top=0), dict(die="QC", stage1="no", wire_top=0), dict(die="QC", stage1="yes", wire_top=0)]
+    line = S.wire_census_line(rows)
+    assert line.startswith("WIRE CENSUS: 5 of 7 counted records carry no wire census") and line.rstrip().endswith("(KV 4, QC 1)"), line     # HBM and uncounted rows are out
+    assert S.wire_census_line([dict(base, wire_top=10)]).rstrip().endswith("(none)") and S.wire_census_line([]).startswith("WIRE CENSUS: 0 of 0")
