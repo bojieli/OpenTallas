@@ -86882,3 +86882,4 @@ intel3: ok
 - 2026-12-18 19:10 PST FLEET epyc8 disk 19:10 PST: 87% used, 1012 GB free
 - OPS-LANE 19:10 PST trend: intel3 scratch2 444275 MB.
 - 2026-12-18 19:12 PST DONE 19:12 hourly: 641 any / 504 current (+0 / +0 vs 18:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- OPS-LANE 19:13 PST trend: epyc10 scratch2 158284 MB (floor 50 GB), epyc14 scratch2 2294582 MB (floor 150 GB).
