@@ -103,7 +103,7 @@ def test_the_evidence_must_cite_a_real_first_path(tmp_path):
     (tmp_path / "lanes" / "evidence" / "EMPTY.txt").write_text("")
     for ev, why in (("gate PASS, a long text with no path at all", "cites no path"), ("gate PASS lanes/evidence/NOT-THERE.txt, 0 new markers", "does not exist as a file"),
                     ("gate PASS lanes/evidence/NOT-THERE.txt and lanes/evidence/KV-PV-STRAP/gate.txt", "FIRST path"), ("gate PASS lanes/evidence/EMPTY.txt ok", "is empty"),
-                    ("gate PASS ../outside/x.txt and more words", "does not exist as a file")):
+                    ("gate PASS ../outside/x.txt and more words", "outside the coord tree")):
         with pytest.raises(ValueError, match=why):
             D.add(lanes, "KV", "u", DB, REC, ev, index=idx)
 
@@ -182,8 +182,8 @@ def test_a_lanes_ledger_is_not_evidence_the_path_guard_and_the_remove_lock(tmp_p
     (inner / "lanes").mkdir(parents=True)
     (inner / "lanes" / "DIE-BOUND.tsv").write_text("# a ledger\n")
     (inner / "lanes" / "COUNT-DO-NOT-COUNT.tsv").write_text("# another ledger\n")
-    for ev, why in (("gate PASS lanes/DIE-BOUND.tsv ok", "ledger directly under lanes"), ("gate PASS lanes/COUNT-DO-NOT-COUNT.tsv ok", "ledger directly under lanes"),
-                    ("gate PASS ../outside/x.txt ok", "does not exist as a file")):                    # a REAL file outside the tree is not evidence
+    for ev, why in (("gate PASS lanes/DIE-BOUND.tsv ok", "is not evidence"), ("gate PASS lanes/COUNT-DO-NOT-COUNT.tsv ok", "is not evidence"),
+                    ("gate PASS ../outside/x.txt ok", "outside the coord tree")):                    # a REAL file outside the tree is not evidence
         with pytest.raises(ValueError, match=why):
             D.add(tmp_path / "w" / "lanes", "KV", "u", DB, REC, ev, index=idx, coord=inner)
     rows = (lanes / "DIE-BOUND.tsv").read_text()
@@ -198,4 +198,18 @@ def test_a_lanes_ledger_is_not_evidence_the_path_guard_and_the_remove_lock(tmp_p
         assert not done and (lanes / "DIE-BOUND.tsv").read_text() == rows                              # remove waits for the lock
     t.join(5)
     assert done
+
+
+def test_the_die_bound_evidence_follows_the_allow_list(tmp_path):
+    idx = _index(tmp_path, [("qwen_kvsys", "u", REC, DB)])
+    root = tmp_path / "coord"
+    for dd in ("lanes/evidence/X", "lanes/sub"):
+        (root / dd).mkdir(parents=True)
+    (root / "lanes" / "DIE-BOUND.tsv").write_text("# a ledger\n")
+    (root / "lanes/evidence/X/copy.txt").write_text("# a ledger\n")                                          # a byte copy under evidence/
+    (root / "lanes/sub/f.txt").write_text("x\n")
+    (root / "DIE-BOUND.tsv").write_text("root\n")
+    for cite, why in (("lanes/evidence/X/copy.txt", "byte copy of the ledger"), ("lanes/sub/f.txt", "must live under"), ("./DIE-BOUND.tsv", "must live under")):
+        with pytest.raises(ValueError, match=why):
+            D.add(tmp_path / "w" / "lanes", "KV", "u", DB, REC, "gate PASS %s ok, 0 new markers" % cite, index=idx, coord=root)
 

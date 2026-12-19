@@ -71,28 +71,45 @@ def index_rows(index):
     return names, recs
 
 
-def evidence_file(coord, gate):
-    """-> (path relative to the coord tree, sha256 hex) of the file the gate text cites.  The cited file is the FIRST path-like token of the text (a later token can
-    never stand in for it), it must be an existing, NON-EMPTY regular file under the coord tree, and it must not be this ledger itself; ValueError otherwise.
-    The writer opens the file and stores its path AND sha, so a row cannot cite a file that does not exist, an empty file, or the ledger (the shape check alone
-    accepted any 'a/b', and 'lanes/evidence/FAKE.txt and also lanes/SWAP-ALLOWED.tsv' used to hash the ledger itself)"""
+EVIDENCE_DIRS = ("evidence", "posts")        # the only places under lanes/ a cited file may live
+
+
+def cited_file(coord, text, what="gate text"):
+    """-> (path relative to the coord tree, sha256 hex) of the file `text` cites.  The cited file is the FIRST path-like token of the text (a later token never
+    stands in for it).  It must: (1) lie under the coord tree (a real file above it is refused as OUTSIDE, not as missing); (2) be an existing regular file;
+    (3) live under lanes/evidence/ or lanes/posts/ (an ALLOW-LIST: a ledger at lanes/ top level, lanes/sub/X, './DIE-BOUND.tsv' at the coord root and every other
+    place are refused); (4) be non-empty; (5) not be a byte copy of a ledger at lanes/ top level (a ledger copied under evidence/ is still the ledger).
+    The writers open it and store its path AND sha."""
     import hashlib
     root = Path(coord).resolve()
-    toks = PATHLIKE.findall(gate)
+    toks = PATHLIKE.findall(text)
     if not toks:
-        raise ValueError("the gate text cites no path (a path with a '/')")
+        raise ValueError("the %s cites no path (a path with a '/')" % what)
     tok = toks[0].rstrip(".,;:)")
     p = (root / tok).resolve()
-    if root not in p.parents or not p.is_file():
-        raise ValueError("the FIRST path the gate text cites (%s) does not exist as a file under the coord tree (%s): the writer opens the evidence file" % (tok, root))
-    if p.name == NAME:
-        raise ValueError("the gate text cites the ledger itself (%s), not evidence" % tok)
-    if len(p.relative_to(root).parts) == 2 and p.relative_to(root).parts[0] == "lanes":
-        raise ValueError("%s is a ledger directly under lanes/, not evidence (evidence lives under lanes/evidence/ or lanes/posts/)" % tok)
+    if root not in p.parents:
+        raise ValueError("the FIRST path the %s cites (%s) is outside the coord tree (%s)" % (what, tok, root))
+    if not p.is_file():
+        raise ValueError("the FIRST path the %s cites (%s) does not exist as a file under the coord tree (%s): the writer opens the evidence file" % (what, tok, root))
+    rel = p.relative_to(root)
+    if not (len(rel.parts) >= 3 and rel.parts[0] == "lanes" and rel.parts[1] in EVIDENCE_DIRS):
+        raise ValueError("%s is not evidence: a cited file must live under lanes/evidence/ or lanes/posts/ (a ledger, lanes/sub/X or a file at the coord root is refused)" % tok)
     data = p.read_bytes()
     if not data:
         raise ValueError("the cited evidence file %s is empty" % tok)
-    return str(p.relative_to(root)), hashlib.sha256(data).hexdigest()
+    sha = hashlib.sha256(data).hexdigest()
+    for led in (root / "lanes").glob("*.tsv"):
+        try:
+            if led.is_file() and hashlib.sha256(led.read_bytes()).hexdigest() == sha:
+                raise ValueError("%s is a byte copy of the ledger %s: a copied ledger is not evidence" % (tok, led.name))
+        except OSError:
+            continue
+    return str(rel), sha
+
+
+def evidence_file(coord, gate):
+    """the swap row's cited evidence (see cited_file); the writer opens the file and stores its path AND sha"""
+    return cited_file(coord, gate, "gate text")
 
 
 def check(die, unit, record, gate, index):

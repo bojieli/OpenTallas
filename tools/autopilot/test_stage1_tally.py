@@ -1959,12 +1959,12 @@ def test_the_writer_opens_the_cited_file(tmp_path):
     ev = _ev(tmp_path)
     gate = lambda p: "96 nm gate PASS, 0 new markers, cited in %s" % p
     for bad in ("lanes/evidence/NOT-THERE.tsv", "lanes/evidence/", "../outside/x.tsv", "etc/passwd"):
-        with pytest.raises(ValueError, match="does not exist as a file|cites no path"):
+        with pytest.raises(ValueError, match="does not exist as a file|cites no path|outside the coord tree"):
             swap_allowed.append(tmp_path / "w1" / "lanes", "KV", "a", r2, gate(bad), index=idx, coord=ev)
     outside = tmp_path / "outside"
     outside.mkdir()
     (outside / "x.tsv").write_text("outside the coord tree\n")
-    with pytest.raises(ValueError, match="does not exist as a file"):
+    with pytest.raises(ValueError, match="outside the coord tree"):
         swap_allowed.append(tmp_path / "w2" / "lanes", "KV", "a", r2, gate("../outside/x.tsv"), index=idx, coord=ev)               # a path out of the tree is not evidence
     row, _ = swap_allowed.append(tmp_path / "w3" / "lanes", "KV", "a", r2, gate("lanes/evidence/KV-TRIM-GATE.tsv"), index=idx, coord=ev)
     import hashlib
@@ -1999,7 +1999,7 @@ def test_the_cited_file_is_the_first_path_and_a_real_non_empty_evidence_file(tmp
     for gate, why in (("gate PASS lanes/evidence/FAKE.txt and also lanes/evidence/KV-TRIM-GATE.tsv", "FIRST path"),          # a later real token never stands in
                       ("gate PASS lanes/evidence/FAKE.txt and also lanes/SWAP-ALLOWED.tsv", "FIRST path"),
                       ("gate PASS cited lanes/evidence/EMPTY.tsv", "is empty"),
-                      ("gate PASS cited lanes/SWAP-ALLOWED.tsv", "the ledger itself"),
+                      ("gate PASS cited lanes/SWAP-ALLOWED.tsv", "is not evidence"),
                       ("gate PASS cited, no path at all in this text", "cite")):
         with pytest.raises(ValueError, match=why):
             swap_allowed.append(tmp_path / "w" / "lanes", "KV", "a", r2, gate, index=idx, coord=ev)
@@ -2120,6 +2120,34 @@ def test_a_lanes_ledger_is_not_swap_evidence(tmp_path):
     idx = _index(tmp_path, [("qwen_kvsys", "a", r2)])
     ev = _ev(tmp_path)
     (ev / "lanes" / "DIE-BOUND.tsv").write_text("# a ledger\n")
-    with pytest.raises(ValueError, match="ledger directly under lanes"):
+    with pytest.raises(ValueError, match="is not evidence"):
         swap_allowed.append(tmp_path / "w" / "lanes", "KV", "a", r2, "gate PASS lanes/DIE-BOUND.tsv ok", index=idx, coord=ev)
+
+
+def test_the_evidence_allow_list_and_a_real_file_outside_the_tree(tmp_path):
+    """follow-up (COORD review of #340): allow-list lanes/evidence/ and lanes/posts/ instead of denying two-part paths; a byte copy of a ledger under evidence/, lanes/sub/X
+    and ./DIE-BOUND.tsv at the coord root are refused; a REAL file above the tree is refused as outside (kills the swap_allowed path-escape mutant directly)"""
+    import swap_allowed
+    import pytest
+    r2 = "2" * 64
+    idx = _index(tmp_path, [("qwen_kvsys", "a", r2)])
+    root = tmp_path / "coord"
+    for d in ("lanes/evidence/X", "lanes/posts", "lanes/sub", "other"):
+        (root / d).mkdir(parents=True)
+    (root / "lanes" / "DIE-BOUND.tsv").write_text("# a ledger\nKV\tu\tdb\n")
+    (root / "lanes/evidence/X/copy.txt").write_bytes((root / "lanes" / "DIE-BOUND.tsv").read_bytes())       # a byte copy of the ledger under evidence/
+    (root / "lanes/sub/f.txt").write_text("not under evidence\n")
+    (root / "other/f.txt").write_text("not under lanes\n")
+    (root / "DIE-BOUND.tsv").write_text("root ledger\n")
+    (root / "lanes/evidence/X/ok.txt").write_text("real evidence\n")
+    (root / "lanes/posts/ok.md").write_text("a post\n")
+    (tmp_path / "above.txt").write_text("a real file above the coord tree\n")
+    for cite, why in (("lanes/evidence/X/copy.txt", "byte copy of the ledger"), ("lanes/sub/f.txt", "must live under lanes/evidence/ or lanes/posts/"),
+                      ("other/f.txt", "must live under"), ("./DIE-BOUND.tsv", "must live under"), ("lanes/DIE-BOUND.tsv", "must live under"),
+                      ("../above.txt", "outside the coord tree")):                                           # a REAL file above the tree
+        with pytest.raises(ValueError, match=why):
+            swap_allowed.append(tmp_path / "w" / "lanes", "KV", "a", r2, "gate PASS %s ok" % cite, index=idx, coord=root)
+    for cite in ("lanes/evidence/X/ok.txt", "lanes/posts/ok.md"):
+        row, _ = swap_allowed.append(tmp_path / "w" / "lanes", "KV", "a", r2, "gate PASS %s ok" % cite, index=idx, coord=root, write=False)
+        assert row.split("\t")[-1] == cite
 
