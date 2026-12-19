@@ -455,18 +455,66 @@ def check_m9(fs9, kit9, sha, where, text):
     return text9, fs9.mtime(os.path.join(kit9, "config.mk"))
 
 
+M9_RECEIPT = "grt_run_receipt.json"      # written by physical/common_flow/grt183_make.sh when a make chain starts (never by this writer)
+M9_RECEIPT_SCHEMA = "opentallas.grt_run_receipt.v2"
+M9_WRAPPER_STAMP = "M9-RECEIPT 12-19"    # the comment the receipt-writing wrapper carries: a kit whose grt183_make.sh has it is a new-wrapper kit
+
+
+def _utc(t):
+    return calendar.timegm(time.strptime(t, "%Y-%m-%dT%H:%M:%SZ"))
+
+
 def check_m9_macro_age(fs9, kit9, cfg9_t, cite):
-    """the M9 kit's macro placement file must be OLDER than the evidence of its failure: the cited log when it is a file of the M9 kit, else the M9
-    config.mk.  A macro_place.tcl edited (a comment appended) in a copy of a struck kit and its M9 pair changes the sha256 and would open a fresh row from
-    the same M9 evidence (follow-up review 12-19)."""
+    """-> a note for the row.  The cite is bound to what the M9 run itself recorded: <M9 kit>/grt_run_receipt.json, written by grt183_make.sh when the make chain
+    started.  WITH a receipt: schema v2 with every field the wrapper writes; max_routing_layer M9; `floorplan_present` false (the receipt was taken before the
+    floorplan consumed the placement: a resume-time receipt proves nothing about consumption); the first-written sha equals the kit's macro placement NOW and no
+    `later` entry names another one (the placement changed after the run started); cmd is a make chain; the cited log (a file of the kit) was written at or after
+    the receipt's written_utc.  WITHOUT one: refused when the kit's own grt183_make.sh carries the receipt stamp (a deleted receipt must not reopen the mtime rule);
+    only a kit whose wrapper predates the receipt falls back to the older rule (macro placement file OLDER than the evidence of the failure), and the row says so."""
     text9 = kit_text(fs9, kit9)
-    _sha, _where, mp9 = macro_sha(fs9, kit9, text9)
+    sha9, _where, mp9 = macro_sha(fs9, kit9, text9)
     cpath = (cite or "").rpartition(":")[0]
-    ev_t = fs9.mtime(cpath) if cpath.startswith(kit9.rstrip("/") + "/") else cfg9_t
+    in_kit = cpath.startswith(kit9.rstrip("/") + "/")
+    rpath = os.path.join(kit9, M9_RECEIPT)
+    raw = fs9.read(rpath)
+    if raw is not None:
+        try:
+            rec = json.loads(raw.decode())
+            assert rec["schema"] == M9_RECEIPT_SCHEMA and rec["by"] == "grt183_make.sh"
+            rsha, rlay, rutc, rcmd, rfp, later = (rec["macro_place_sha256"], rec["max_routing_layer"], rec["written_utc"], rec["cmd"], rec["floorplan_present"],
+                                                  rec["later"])
+            assert isinstance(later, list) and isinstance(rfp, bool) and isinstance(rcmd, str)
+            r_t = _utc(rutc)
+        except (ValueError, KeyError, AssertionError, UnicodeDecodeError, TypeError, AttributeError):
+            raise Refused("M9-PAIR", "%s is not a readable GRT run receipt (schema v2: by, macro_place_sha256, max_routing_layer, written_utc, cmd, floorplan_present, later)"
+                          % fs9.where(rpath))
+        if rlay != "M9":
+            raise Refused("M9-PAIR", "the M9 kit's GRT run receipt says max_routing_layer %s, not M9" % rlay)
+        if "make" not in rcmd:
+            raise Refused("M9-PAIR", "the M9 kit's GRT run receipt was taken by %r, not by a make chain" % rcmd[:60])
+        if rfp:
+            raise Refused("M9-PAIR", "the M9 kit's GRT run receipt was taken after the floorplan already existed (a resume): it cannot show which placement the floorplan consumed")
+        if not rsha or rsha != sha9:
+            raise Refused("M9-PAIR", "the M9 kit's macro placement %s has sha256 %s but its GRT run receipt says the run routed %s: the failure was not measured "
+                          "on this placement" % (fs9.where(mp9), sha9, rsha))
+        changed = [x for x in later if not isinstance(x, dict) or x.get("macro_place_sha256") != rsha]
+        if changed:
+            raise Refused("M9-PAIR", "the M9 kit's GRT run receipt records %d later invocation(s) that saw another macro placement: it changed after the run started" % len(changed))
+        lt = fs9.mtime(cpath) if in_kit else None
+        if in_kit and (lt is None or lt < r_t):
+            raise Refused("M9-PAIR", "the cited M9 log %s (mtime %s) is older than the GRT run receipt (written_utc %s): it is an earlier run's log"
+                          % (fs9.where(cpath), lt, rutc))
+        return "m9 run receipt sha256 %s" % rsha
+    wrapper = fs9.read(os.path.join(kit9, "grt183_make.sh"))
+    if wrapper is not None and M9_WRAPPER_STAMP in wrapper.decode(errors="replace"):
+        raise Refused("M9-PAIR", "the M9 kit has the receipt-writing grt183_make.sh but no %s: a deleted receipt does not reopen the mtime rule (re-run the M9 GRT)"
+                      % M9_RECEIPT)
+    ev_t = fs9.mtime(cpath) if in_kit else cfg9_t
     mp_t = fs9.mtime(mp9)
     if mp_t is None or ev_t is None or mp_t > ev_t:
         raise Refused("M9-PAIR", "the M9 kit's macro placement %s (mtime %s) is newer than the evidence of its failure (mtime %s): the failure was not measured "
                       "on this placement" % (fs9.where(mp9), mp_t, ev_t))
+    return "m9 receipt none (kit wrapper predates it; mtime rule)"
 
 
 def overflow_of(text):
@@ -777,7 +825,7 @@ def provisional_row(args, fs, fs9, kit9, unit, layer, text):
         raise Refused("M9-PAIR", "kit has no macro placement file at %s" % where)
     _, cfg9_t = check_m9(fs9, kit9, sha, where, text)
     m9 = check_m9_fail(fs9, kit9, cfg9_t, args.m9_fail_cite, Fs(args.m9_fail_host, fs9.run))
-    check_m9_macro_age(fs9, kit9, cfg9_t, args.m9_fail_cite)
+    m9 += "; " + check_m9_macro_age(fs9, kit9, cfg9_t, args.m9_fail_cite)
     rule = check_owner_ref(hub_fs(fs9.run), args.provisional.strip())
     expires = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(_now() + PROVISIONAL_HOURS * 3600))
     reason = ("%s ref=%s (%s); PROVISIONAL until the M11 kit's own GRT confirms it (add without --provisional) or it is struck, at most %d h; "
@@ -828,10 +876,10 @@ def build_row(args, fs=None, fs9=None):
         rule = check_owner_ref(fs_hub, waiver)
         ot_unit, auth = check_waiver_auth(fs_hub, unit, args.m9_stop_cite, waiver, log_sha)
         m9 += "; owner ref %s; %s; unit bound to the M9 kit by %s" % (rule, auth, bind_unit(fs_hub, ot_unit, kit9, fs9.host or socket.gethostname(), HUB_OT_STATUS))
-        check_m9_macro_age(fs9, kit9, cfg9_t, args.m9_stop_cite)
+        m9 += "; " + check_m9_macro_age(fs9, kit9, cfg9_t, args.m9_stop_cite)
     else:
         m9 = check_m9_fail(fs9, kit9, cfg9_t, args.m9_fail_cite, Fs(args.m9_fail_host, fs9.run))
-        check_m9_macro_age(fs9, kit9, cfg9_t, args.m9_fail_cite)
+        m9 += "; " + check_m9_macro_age(fs9, kit9, cfg9_t, args.m9_fail_cite)
     reason = ("stack13 %s arm vs M9 comparison kit; GRT freshness: %s; GRT-0021 Max routing layer %s %s:%d; GRT-0096 %s:%d Total "
               "resource %s demand %s usage %s%% H/V/total %s/%s/%s %s:%d; macro_place sha256 %s; M9 kit %s (%s); coord-ref %s"
               % (layer, fresh, layer, fs.where(log), l21, fs.where(log), l96, tot[0], tot[1], tot[2], tot[3], tot[4], tot[5],
