@@ -246,3 +246,20 @@
   Spread: 43 bins, top-3 26.1% (fails the residual concentration rule even under 999), top-10 63.6%. Hotspots: x 475-518 y 864-950 (V 194); x 605-648 y 562-691 (the old col-3 spike region, H 137 / V 87); x 648-734 y 518-562 (V 127); x 562-605 y 778-907 (V 121).
   PRE-REGISTERED for an exact-view M11 arm (egn/egg/eng_finish/norm_finish/xrt1): total within +/-3% of 1,163 (1,128-1,198); falsified if below 1,100. It cannot reach 999: those five macros carry 1.3% of the overflow, and the SRAMs (23.6%) have no signed database to export from.
   Stronger candidate levers: (a) A' geometry at M11 (at M9 it cleared the col-3 spike box: 0 vs 2,000) and (b) a local density cap on the four hotspot bins.
+- 2026-12-19 05:03 PST PRE-REGISTRATION (before launch) [S81-LEPW-MUS] A' geometry at M11, labelled MEASUREMENT (COORD 12-19 option 1), with its M9 pair from ONE build.
+  Build: A' kit (12-17, private plan plan_s81_lepwmusAp_1217.json sha 164d5ba85a28; recovered from AGIdock epyc7__Ap/kit, 321 files, all 33 VERILOG_FILES present) -> epyc13 .../S81-DSDV-XSTREET/ApPair/{m9,m11}. Both variants: macro_place fda52bc740ad8673 (IDENTICAL), live-plan exact views for egn/egg/eng_finish/norm_finish/xrt1 from lef_view_store by sha, GRT -allow_congestion (so the M9 side gives the final-table cite), A' flow settings (PLACE_DENSITY 0.5, no die bays), full flow from synth. m9 = A' stack (M9); m11 = the kit's own stack13.py patch --max-layer M11 (only config.mk/pdn.tcl/make_tracks.tcl/setRC_rcx.tcl/stack13_kit.json changed).
+  Differs from the M11 arm (1,163) by geometry (8 east cores -4.32 um, 26 tap re-sites, regenerated reset tree) AND flow settings (density 0.5 vs 0.2, no die bays, A' tool scripts) AND exact views: the comparison to 1,163 is a cross-reference only.
+  TARGET (COORD): M11 final total <= 999 AND top-12 bins (43.2 um) >= 60% share, or at least total < 400 so a density step can follow.
+  MY PREDICTION: target NOT met; M11 final total 800-3,000, point 1,500. Basis: at M9 A' carried MORE iteration-10 overflow than Ca (capped floors 55,803 vs 33,828), and the exact views can move at most the 1.3% of overflow that sits on those five macros.
+  FALSIFIER: total <= 999 with top-12 >= 60% (target met) or total < 400 falsifies my prediction. A total above 1,256 (1,163 x 1.08) means A' at M11 is worse than the M11 arm on this measure.
+  Exception row e79d9b6 (--unit dsdv_slice_lepw_mus_C__t1) still ADMITS any M11 kit of the unit, but its cites (M11 arm mus.lowxr2m11 + M9 control mus.lowxr2) are on a different macro_place: it does NOT match this placement. If this arm is kept, its cites move to this M9/M11 pair through the guarded row-replace route.
+- 2026-12-19 05:04 PST RECORD NOTES [S81-LEPW-MUS] clk_t87 ECO on lepw_mus base 55691c390efb3233 -> fixed eb6c99f6bf7e6af2 (epyc14 .../t87fix/fixrun). Pin moved 0.128 um to the next free M7 track: OWED PLAN ROW (t87 < 1 um); the plan-level fix is PR #263.
+  Gate 5 holds:
+   - router DRC 0 (incremental route of clk_t87 only; router receipt bound to eb6c99f6, obstructions measured 196,716, no refusals)
+   - all-layer short scan 0 shorts (base: 1, clk_t87 | VSS)
+   - other nets unchanged = 0: DEF fingerprint against the base, only clk_t87 differs in NETS (615,545) and PINS (15,372); SPECIALNETS and all 5,000,869 COMPONENTS identical
+   - wired / open not worse than base
+   - no STA warnings
+  Timing (minimal sign-off, both RCX-extracted the same way): TT setup WNS -765.32 both, TNS -738,380 -> -738,435; FF hold WNS -402.27 both, hold TNS -1,619,808 -> -1,629,862 (0.62% worse, violators 31,980 -> 32,055: clk_t87 is a clock tap, so its sinks' latency moved). The base already fails the absolute gates (TT -42, hold >= 0); worst slack is equal.
+  PG: DIE-LEVEL, FILE-DERIVED EVIDENCE (pic2 on the fixed DEF: die_pg_stack14.contacts geometry, not a stitched die build), 54/62 TIED, the 8 untied VSS stripes joined by the capc5r supply-join receipt (PR #304) -> PASS-WITH-DIE-OBLIGATION.
+  The full minimal sign-off record of the fixed database is queued on epyc14 (waiting for memory); its record id and the exporter verdict follow.
