@@ -77176,3 +77176,20 @@ Added: 999 passes / 1000 refuses through the real CLI `gate`; last-assignment-wi
 - **t9 plan of record (intel2):** t9pr_m11 is at GRT iteration 6/10, 2D overflow 6,155. t9pr_m9 is at iteration 5/10, 101,086. The row-replace dry diff follows both finals.
 - OPS-LANE 04:50 PST trend: epyc10 scratch2 36225 MB (floor 50 GB), epyc14 scratch2 2191334 MB (floor 150 GB).
 - 2026-12-19 04:50 PST REHEARSAL [STACK-TOOLS-2 -> COORD] #349+#351 deploy rehearsal from main a258a23c on a copy of lanes/GAP-AUDIT (49 units): 38 rows differ (28 first_blocker text only), class_check column added, both stale rows reclassified (pvso_entry__t1_rs, svc_lo rs__t1), nothing written to the hub. Full diff: lanes/evidence/STACK-TOOLS-2/rehearsal-1219.txt. Awaiting write now (deploy_gap_audit.sh src3 --write). NOTE: a substring grep for DEAD-AFTER now also matches STALE-EVIDENCE-DEAD-AFTER-... (tally blocker embedded). Consumers found: hub tools/bin/lanes scripts: only lanes/GAP-AUDIT/gap_audit.py itself (its own class rules, unaffected); repo tools/physical: only gap_audit.py and test fixtures. No change needed; class_notes.tsv globs DEAD-AFTER-* are anchored at the start so they do not match.
+## 2026-12-19 13:40 UTC [DSDV-PREFLOOR] two BLOCKERS rows (COORD hourly push)
+1. DEAD-AFTER-CTS-GRT-OVERFLOW-STOP naming S81-DSDV-OUTLINE = GAP-UNITS row 16, dsdv_slice_c1x_C__t4 (owner column S81-DSDV-OUTLINE
+   aae73ed763309f32d).  Its run: epyc9 .../S81-DSDV-OUTLINE/arm_xout_m11/gen/dsdv_slice_c1x_C__t4 -- M11, PLACE_DENSITY 0.2, xrt1 LEF
+   ALREADY the 11-30 view c1f0a4ab, macro_place 1c0b18aed446 (moved macros, not the vl3s placement), u_xr at (432.108, 993.636) MX.
+   Iteration 10 (cong_class.py): total 46,401 (H 31,576 / V 14,825); open area 53%, over-macro 30%, channel 17%; hottest macros
+   u_cap 6,281, u_stream1 3,889, u_xf_g_cp_0_u_e 2,759, u_stream2 2,620 -- NOT u_xr; hotspots outside macros at x 300-350,
+   y 500-650 (7,057 + 4,500 + 2,929 + 1,543) on the WEST side.  => none of my arms replaces it: the swap arm's lever (xrt1 view)
+   is already in this kit, and its congestion is not at u_xr.  Answer: NONE: needs a west-side channel/density change around
+   x 300-350 / y 500-650 between u_cap and u_stream1/u_stream2 (the kit's own NEXT_ITERATION class OVER-MACRO, fix widen-channel);
+   not launched.
+2. DEAD-AFTER-CTS-NO-ERROR-LINE = dsdv_slice_c1x_C__t3, epyc7 c1x_t3.dcap020 (my density-cap arm, run 2).  Death class: NOT a crash,
+   OOM, disk or sweep: cancelled by the NOPROG watchdog (`ot-run --cancel oth-ubuntu-1766212-1797644097 --reason design`; CANCEL row
+   "GRT-0273 (clock NDR dropped under congestion); overflow 28645 -> 93023, no 2 % fall in 2.0 h; grt rounds 1") -- the round-restart
+   artifact: GRT round 1 ended at iteration 15 = 28,645, dropped clock NDR and restarted its iteration count (round 2 iteration 5 =
+   93,023).  Last good stage ODB: 4_cts.odb (sha in the kit).  NOT resumed: the arm's registered measurement is complete and
+   FALSIFIED (iteration 10 total 47,379 vs <= 25,000; box +69%; bin (700,0) 0.448 vs <= 0.25), so another GRT on that placement
+   answers nothing new; the unit's next lever is the face-flop band beside u_xr (registered when proposed).
