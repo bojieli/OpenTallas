@@ -2363,3 +2363,8 @@ My own pairs, checked (EXTRACTED):
   - The single-MACRO fallback now requires the module name as a prefix of the MACRO name or of the LEF basename; otherwise WARN PINTRACK-UNJUDGED. The 4 real attn_tr_x_xoffN views are still judged on the plan of record.
   - Tests 57/57. Four mutants of the prefix condition: all KILLED. The docstring states the policy (the plan gate protects the 16 hard cores, xrt1 x14 and xrt3 x2, only when their LEF is read; the kit preflight macro_pin_track is the fail-closed blocking gate).
   - kp4_dchn: the plan path is a relative symlink to ../kp4_e13a_signed/ot_s81_kp4_dchn.lef (sha 16155b5365b0); it dangles in a tree without kp4_e13a_signed/. It has M1-M5 geometry only (0 M6/M7 signal pins), so it is irrelevant to PINTRACK. The claim is corrected on #345 (issuecomment-7867914512) and in the #366 body.
+
+### 12-19 13:35Z change only
+- **iq M11 old-view arm (oth-ubuntu-1220611-1797637558):** DRT iteration 10 = 84 violations (under the 3,000 net). Per COORD it was then CANCELLED by exact unit at 13:03Z (iteration 5 at 717, iteration 6 at 600, iteration 10 at 84). Measurement only; it cannot count (old xrt view, PG skip). Evidence: evidence/S81-OVFSTOP-10/iq_drt10_end.log.
+- **#366 boundary follow-up** (`_`, `.` or end-of-name after the prefix; a test for xrt10, x16_bb and xy) is assigned to helper a85495324f15d78e4.
+- **t1x_m11 / iqx_m11:** in synth on intel2. The GRT results and the exception-row dry diffs follow as they land.
