@@ -89,5 +89,49 @@ class T(unittest.TestCase):
         self.assertEqual(rep["moved"], 0)
 
 
+
+class Pair(unittest.TestCase):
+    """SVC-SEAM 12-19: pieces that are not named S | S+'e' (S81 svc J8 private pieces) are given by name"""
+
+    def mk2(self):
+        raw = mk([("p0", 100.0, 110.0, 100), ("p1", 120.0, 130.0, 120), ("p2", 135.0, 145.0, 100), ("p3", 400.0, 410.0, 10)])
+        raw["partition_types"] = {"rs__t4": raw["partition_types"]["T"], "rs__t4_att": raw["partition_types"]["Te"]}
+        raw["partitions"][0]["type"], raw["partitions"][1]["type"] = "rs__t4", "rs__t4_att"
+        return raw
+
+    def test_named_pair_is_repacked(self):
+        raw = self.mk2()
+        new, rep = R.repack(raw, None, runs=[(50.0, 300.0)], target=6.0, pair=("rs__t4", "rs__t4_att"))
+        self.assertEqual(rep["moved"], 3)
+        for p in new["ports"]:
+            if p["id"] != "p3":
+                self.assertLessEqual(dens(p), 6.0 + 1e-6)
+        same, _ = R.repack(mk([("p0", 100.0, 110.0, 100), ("p1", 120.0, 130.0, 120), ("p2", 135.0, 145.0, 100), ("p3", 400.0, 410.0, 10)]), "T", runs=[(50.0, 300.0)], target=6.0)
+        self.assertEqual([p["window_um"] for p in new["ports"]], [p["window_um"] for p in same["ports"]])   # same result as the S | S+'e' form
+
+    def test_suffix_rule_does_not_find_a_named_pair(self):
+        raw = self.mk2()
+        new, rep = R.repack(raw, "rs__t4", runs=[(50.0, 300.0)], target=6.0)      # S + 'e' = rs__t4e: not the sibling
+        self.assertEqual(rep["moved"], 0)
+        self.assertEqual([p["window_um"] for p in new["ports"]], [p["window_um"] for p in raw["ports"]])
+
+    def test_bad_pair_refused(self):
+        raw = self.mk2()
+        with self.assertRaises(ValueError):
+            R.repack(raw, None, runs=[(50.0, 300.0)], pair=("rs__t4", "rs__t4"))
+        with self.assertRaises(ValueError):
+            R.repack(raw, None, runs=[(50.0, 300.0)], pair=("rs__t4", "nope"))
+
+    def test_cli_needs_exactly_one_of_S_and_pair(self):
+        import tempfile, json as J
+        with tempfile.TemporaryDirectory() as d:
+            pl = Path(d) / "p.json"; pl.write_text(J.dumps(self.mk2()))
+            out = str(Path(d) / "o.json")
+            for extra in ([], ["--S", "rs__t4", "--pair", "rs__t4,rs__t4_att"], ["--pair", "rs__t4"]):
+                with self.assertRaises(SystemExit):
+                    R.main([str(pl), out, "--auto"] + extra)
+            self.assertEqual(R.main([str(pl), out, "--run", "50,300", "--pair", "rs__t4,rs__t4_att"]), 0)
+            self.assertEqual(J.loads(Path(out + ".rep.json").read_text())["moved"], 3)
+
 if __name__ == "__main__":
     unittest.main()
