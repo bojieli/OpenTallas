@@ -6248,3 +6248,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   epyc14 | 355 / 1007 | 2021 | 158.90 / 96 | ? / ? | -
   intel3 | 692 / 1007 | 380 | 32.44 / 112 | ? / ? | -
   intel2 | 798 / 1007 | 613 | 17.67 / 112 | ? / ? | -
+- 2026-12-19 06:24 PST ALERT [FLEET-OPS-R -> COORD] lane quota: SIGN-QC-HEAD-R2 on epyc7 wrote 33 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
