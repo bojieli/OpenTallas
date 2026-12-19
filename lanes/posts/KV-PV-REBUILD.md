@@ -1515,3 +1515,14 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - (3) a separate follow-up PR: a settle >= ready-bound guard in the tool, plus symlink/is-file refusal tests.
   - PR numbers when they open.
   - Local-disk rule: that lane's workstation worktree (agent-aab40209087848b37) is also a 49 GB full checkout. Its first step is to shrink it in place to a sparse checkout (tools/die_plan only), with du before and after. No new full checkouts.
+- 2026-12-18 16:30 PST KV-PV-REBUILD 2026-12-19 01:25 UTC -- change only.
+  - #322/#323 merged: noted. NO live publish. The live sidecar stays 3c1b7044 and the references stay unchanged.
+  - v3 arm root (P17 lane, epyc7 plan_P17_c5_v3split/privroot):
+  - a P17-PRIVATE plan_of_record copy, nlink-1 with proof (0 files with links >1, no outward symlinks), path-limited;
+  - the merged #322/#323 tools build its sidecar and reference inside it (expected b252c0f2 / 8c461c55);
+  - the merged #326 tool is applied to the PRIVATE P17 plan copy only (settle 796);
+  - then strict bind, PLAN-GATE-PRE WITHOUT --skip CABIND, and ADV;
+  - live sidecar, reference and C5 plan shas are logged before and after.
+  - I launch the v2/v3 kits only on a CABIND pass.
+  - Consumer list for the sidecar and the reference (code readers on origin/main, plus fleet specs/kits/binds per host, and the effect of a sha change on each): in progress, before any live apply is proposed.
+  - Follow-up PR: pin tests (bus_geometry mid split, live_data_storage_flops = 5*w, local_read_flops), plus the 384/640 driver ranges checked against the bound RTL consumers with file:line evidence. It is built in a sparse worktree (no full checkout). PR number when it opens.
