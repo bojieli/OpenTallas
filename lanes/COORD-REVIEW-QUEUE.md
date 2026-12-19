@@ -82704,3 +82704,4 @@ Red: 11 of 12 `exempt()` conditions; pre-filter used as the answer, failed diges
   Waiter re-armed for the three ends.
 - 2026-12-19 10:42 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 42 GB of 1007, scratch2 free 935 GB, load 327.67 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-19 10:42 PST FLEET bigproc epyc8 10:42 PST: POOL parent pid 4096436 has 76 'python3' workers outside ot-run; parent cmd: /usr/bin/python3 -I -B tools/die_plan/plan_gate_pre.py check --tree /srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/plan_events_1219/gate_lepe_nh_mus_xf_region_lf/launc (outside ot-run; reported only, nothing stopped)
+- 2026-12-19 10:42 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 93 GB of 1007, scratch2 free 290 GB, load 306.85 (hw threads 112), job threads ?/?. Redirect the next launches.
