@@ -85678,3 +85678,60 @@ Each check: `route_bind.py check --odb <copy> --image openroad/orfs:asap7lock-ot
 - Handed to COUNT-AUDIT: does a counted unit with router-check clock-vs-PG Metal Spacing markers count as "DRC proven"?
 - Mark: the four stay counted / credited as they are until COORD rules. w2104 is clean on both checks.
 - One more data point: w2104 was repaired with eol_ripset alone (no temporary obstruction) and has router 0. The three units with 12-25 markers all went through the obstruction recipe (QC-DRC-REPAIR2). That is consistent with recipe 3 leaving clock-vs-PG spacing behind, but it is a correlation, n=4.
+# COUNT-AUDIT credit_repair plan: first real run on the four credited repaired databases (12-18 ~17:0x, read-only, rt main with #329; coord = live hub tree)
+credit_repair plan: 4 unit(s): 4 current, 0 stop, 0 to sweep, 0 to enqueue, 0 swap row(s) ready, 0 row(s) exist
+(read-only; each write is its own guarded step on COORD's 'write now': enqueue by the lane, swap_allowed.py add --write per row)
+QC sle_cland_w457_e_s9  db dbc8f86a87b7 record c2ee9e194962
+  CURRENT: already the counted database; nothing to do
+QC sle_cland_w517_n_s10_2  db fc082a9674e9 record 0bd2451dac44
+  CURRENT: already the counted database; nothing to do
+QC sle_cland_w2104_s_s34  db 346edbc718db record b9d114112a5d
+  CURRENT: already the counted database; nothing to do
+QC qfd_dv_s5_ctl_repair4_leaf  db 4a7cfd4f3e83 record 9fe3e4f8eb20
+  CURRENT: already the counted database; nothing to do
+Reading: all four are already the counted databases (CURRENT), so the plan has nothing to enqueue, sweep or write: this run is the end-state check of the credit path. The sweep rows behind them (results.tsv 13:21-13:26, real 0 on each) are the evidence the plan would have cited. A CURRENT unit does not print its sweep row today; a later PR can add it.
+CORRECTION to COUNT-AUDIT-K3-RECEIPT-CONFLICT-1218 (SIGN-QC-HEAD-R2 c079ab8fe7e9): I wrote that drc_truth sets the clock-net markers aside as class A/B. EXTRACTED by SIGN-QC-HEAD-R2: 0 of the 50 route_bind check-only markers (w457 13, w517 12, ctl_repair4_leaf 25, w2104 0; all M1/M2 Metal Spacing clock net vs VDD/VSS or clock buffer) match any marker in drc_truth keep-all dump of the same databases (no M1 marker at all on w457 / w517): drc_truth never SEES them, it did not classify and set them aside. The classes A-E are geometric judgements of standalone check_drc markers; the router check-only run is a different measurement. So the two tools do not contradict: they measure different things; the count rule (drc_truth.py:293-307) needs router DRC 0 bound by sha AND 0 real candidates, and the router half comes from a hand receipt with an empty report.
+# PR-REVIEW-335-1218
+PR #335, head 868c283f19a3e5b0d03f36d7f045259c6da06323. Read-only review. Path-limited archive of tools/die_plan, physical/common_flow and tools/autopilot in /tmp/r335/t.
+## Verdict: APPROVE at 868c283f19a3, with 3 non-blocking findings (F1 should be taken before the next real rebuild)
+Suite reproduced: 39 passed, 1 failed (`test_real_t6_type_stays_refused_on_norm_finish_until_the_lib_flag`). It fails on a missing `physical/die_plan` file, which is environmental, as the author said.
+- `view_source` compares the resolved path against `$OT_VIEW_CACHE` (or `~/.cache/opentallas/views`) and against the view root. That is a sound proxy, because `cores._git_view` returns only paths under that cache. It does not look at the bytes' real source.
+- Consequences I reproduced or read:
+  - A symlink inside the view root that points outside the tree is labelled "view-root working tree". I reproduced this.
+  - Paths containing `..` are not normalised (`absolute()` is used, not `resolve()`), so such a path can be labelled wrongly in either direction. I reproduced this. It is unlikely in practice.
+  - The `git HEAD` label records no commit sha and no tree id. For a fallback read, the useful audit fact is which commit was read. The cache directory name `<tree>.l1` encodes the tree id, but the row stores only the label.
+- Fix: use `os.path.realpath` for the comparison. For the git-HEAD case, add `git_head=<rev-parse HEAD of base>` and the tree id to the row.
+**F2 (low-medium): two behaviours are not guarded by the new tests (mutation survivors).**
+Mutations were applied in a scratch copy of `dsdv_rebuild_kit.py` and the suite was run for each:
+| Mutation | Result |
+|---|---|
+| M1 cache label returns "working tree" | RED |
+| M2 cache branch dead | RED |
+| M3 working-tree label returns "outside" | RED (2 tests) |
+| M3c working-tree branch dead | RED (2 tests) |
+| M4 final fallthrough returns "working tree" | RED |
+| M5 `OT_VIEW_CACHE` ignored | RED |
+| M8 `resolved_from` not recorded in the row | RED (18 tests) |
+| M2b drop `cache == p` | survives |
+| M3b drop `b == p` | survives |
+| M6 stderr `DSDV_REBUILD VIEW-SOURCE` line never printed | survives |
+| M7 row label hard-coded "view-root working tree" | survives |
+- M2b and M3b are equality edges. They are trivial.
+- M6 means no test asserts the VIEW-SOURCE line, so the main operator-facing signal is unguarded.
+- M7 means no test drives a real `rebuild` through the git-HEAD fallback. The `view_source` unit test and the row wiring are never joined for a non-working-tree case.
+- Fix: add one end-to-end test that makes the plan view absent from the working tree and present at HEAD in a temp git repo. It should assert that the row says git HEAD and that the stderr line appears. This also covers the case in finding 3.
+**F3 (policy, follow-up rather than blocker): the fallback should refuse by default under the plan-tree default root.**
+- The case: the plan tree's working copy lacks the view, and the checkout's HEAD is a different commit from the one the plan was written against.
+- `_git_view` reads HEAD's directory silently. The rebuild then stages bytes from a different commit.
+- The only existing gates are kit-vs-plan comparisons: the LEF design-change check, the `--accept-lib-change` check and the GDS check. Stale bytes that happen to equal the kit's current ones pass them with no signal beyond a stderr line.
+- That is the failure mode #333 F1 was raised for. Recording it is better than before, but the manifest still reads as fully resolved.
+- Recommendation:
+  - Refuse (exit 2, nothing written) when any row has `resolved_from` set to git HEAD, unless `--allow-git-head-views` is given. The reason would be recorded, like `--accept-lib-change`.
+  - Exempt the case where the working tree is clean and HEAD is the commit the plan file itself lives in.
+  - If refusal is too strict for sparse-checkout fleet hosts, where HEAD is the pinned source commit by design (the `_git_view` docstring says this), keep record-only. In that case F1's HEAD sha is mandatory.
+  - A separate PR is fine.
+- 12-19 KV-HUBC: FLEET-FIX disk pass answer.
+  - **Keep hubWi_qnorth2**: hub_Wi s13b is in GRT and its run-item stages that tree and bind from intel2.
+  - **Keep hubC_m11x**: the M11 arm is running.
+  - **Release hubC_4320** for deletion. First pushed and sha-verified on AGIdock: epyc7__hubC_4320_bind (61 files, manifest 6e24058ffd29ed36) and epyc7__hubC_m11x_plan (6 files, 803c82f96b1e264b).
+- 2026-12-18 16:43 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-18T16:40:11-08:00; HEAD: to-run 27, done 29, real 0 14, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 5; QC: to-run 164, done 170, real 0 49, real>0 97 ['sta_cland_w259_s_s6', 'sle_cland_w515_s_201', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'qfd_dv_s8x_btab', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555', 'sle_su_l1__cl5ea486db', 'slw_su_l0__cl1e5219ea', 'slw_su_l1__clcc9d0155', 'slw_hc1__cl68f9248e__cle683a076', 'slw_su_l1__cla2a78701', 'sle_su_l1__clc6d66f5b', 'sle_stm_v2__cl55be2264', 'sle_ctl__cla4f6f12f', 'sle_fw_v2__cl6740750e', 'slw_fw_v1__clf51c11d8__cl592e3d37', 'slw_su_c__cl92142dac', 'slw_su_c__cl19bb38ef', 'sle_fw_v2__cl69f5e854'], failed 24
