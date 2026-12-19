@@ -84140,3 +84140,5 @@ intel3: ok
   - epyc7 pid 1658195 341 h lane COL-BFT (last post 317 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 340 h lane CODEX-H2 (last post 335 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 340 h lane QC-WAVE (last post 338 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
+- OPS-LANE 15:17 PST trend: intel3 scratch2 154553 MB.
+- 2026-12-19 15:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned QC 5 types; CBC-FALLBACK (r713: >= 2 failed design fix rounds -> close-by-construction form; die owner folds tools/die_plan/cbc_pass.py rows into the next event): QC slw_su_l0: 3 unsigned (slw_su_l0__cl1a1c1f8f,slw_su_l0__cl1e5219ea,slw_su_l0__cl76fb247e), events efdb36e864/72b74c85,qwen_compute_qc_r002t_cland23_1209/7180415f; QC sle_su_l0: 2 unsigned (sle_su_l0__cl086d85ba,sle_su_l0__cl7a55c676), events efdb36e864/72b74c85,qwen_compute_qc_r002t_cland23_1209/7180415f
