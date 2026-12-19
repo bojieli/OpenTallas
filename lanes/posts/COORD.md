@@ -8245,3 +8245,4 @@
 - 2026-12-19 08:34 PST FLEET load table: 2026-12-19T16:34:00Z | intel2 47.80/112 844GB MemAvailable, disk 84% used | epyc7 90.66/96 522GB MemAvailable, disk 54% used | epyc8 91.12/96 756GB MemAvailable, disk 92% used | epyc9 94.42/96 547GB MemAvailable, disk 96% used | epyc10 31.81/96 699GB MemAvailable, disk 98% used | epyc13 37.22/96 790GB MemAvailable, disk 60% used | epyc14 90.12/96 514GB MemAvailable, disk 72% used | intel3 44.52/112 537GB MemAvailable, disk 91% used
 - 2026-12-19 08:40 PST FLEET epyc8 disk 08:40 PST: 92% used, 621 GB free
 - 2026-12-19 08:47 PST FLEET hourly rt/current promotion: 74e29a410890 -> a8a46c3531e0 (rc 0); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-19 08:50 PST FLEET epyc8 disk 08:50 PST: 93% used, 563 GB free
