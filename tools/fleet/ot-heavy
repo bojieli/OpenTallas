@@ -420,7 +420,13 @@ while :; do
       *"[avail="*) _f=${GATE##*\[avail=}; A=${_f%% *}; _f=${_f#*grow=}; G=${_f%% *}; _f=${_f#*ledger=}; LG=${_f%%]*};;
       *) A=${WHY#*available }; A=${A%% *}; G=${WHY#*growth charged }; G=${G%% *}; LG=0;;
     esac
-    echo "$(date -Is) $UNIT mem ${MEM}G avail ${A}G grow ${G}G: $*" >> "$D/admit.log"
+    # FLEET-FIX 12-19 (R5): PEAK_RAMP_CHARGE=1 adds charged_growth / ceil_peak / free (gate tail) to the line so the decision can be replayed; OFF = line unchanged
+    _rf=""
+    case "$GATE" in *"charged_growth="*)
+      _cg=${GATE##*charged_growth=}; _cg=${_cg%% *}; _cp=${GATE##*ceil_peak=}; _cp=${_cp%% *}; _fr=${GATE##*free=}; _fr=${_fr%% *}
+      _rf=" charged_growth=${_cg}G ceil_peak=${_cp}G free=${_fr}G";;
+    esac
+    echo "$(date -Is) $UNIT mem ${MEM}G avail ${A}G grow ${G}G${_rf}: $*" >> "$D/admit.log"
     [ "${LG:-0}" != 0 ] && echo "$(date -Is) $UNIT LEDGER charged ${LG}G of earlier die / plan jobs at admission ($_prio)" >> "$D/admit.log"
     [ "$_dieclass" = 1 ] && die_burst_note "$UNIT" "$MEM"
     flock -u 8; exec 8>&-
