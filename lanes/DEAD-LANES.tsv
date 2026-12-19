@@ -54,12 +54,12 @@ LEAF-REG			-	2026-12-07 05:14	dead	COORD	no heartbeat, no recent post, no runnin
 LEC-NEW			-	2026-12-06 07:11	dead	COORD	no heartbeat, no recent post, no running unit or container
 LI-AUDIT			-	2026-12-06 07:40	dead	COORD	no heartbeat, no recent post, no running unit or container
 LI-RESETORIGIN			-	2026-12-06 09:25	dead	COORD	no heartbeat, no recent post, no running unit or container
+MERGED-DRC			-	2026-12-07 09:21	dead	COORD	no heartbeat, no recent post, no running unit or container
 MILESTONES			-	2026-12-16 22:14	dead	COORD	no heartbeat, no recent post, no running unit or container
-NOPROG-WATCHDOG			-	2026-12-19 04:15	idle	COORD	no unit or container running, last post 2026-12-19 04:15 (under 24 h): wake or replace if work is expected
 PAIR-ELASTIC			-	2026-12-07 11:18	dead	COORD	no heartbeat, no recent post, no running unit or container
 PARENT-HOLD-BUF			-	2026-12-06 07:35	dead	COORD	no heartbeat, no recent post, no running unit or container
 PARK-STALE			-	2026-12-18 11:17	dead	COORD	no heartbeat, no recent post, no running unit or container
-PRECHECK-1119			-	2026-12-18 12:40	idle	COORD	no unit or container running, last post 2026-12-18 12:40 (under 24 h): wake or replace if work is expected
+PRECHECK-1119			-	2026-12-18 12:40	dead	COORD	no heartbeat, no recent post, no running unit or container
 PV-ELASTIC-KITS-wt			-	2026-12-06 08:07	dead	COORD	no heartbeat, no recent post, no running unit or container
 PV-ELASTIC			-	2026-12-06 21:05	dead	COORD	no heartbeat, no recent post, no running unit or container
 QC-INTEGRATOR	QC		-	2026-12-06 18:29	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
@@ -2773,7 +2773,6 @@ S81-SERDES	S81		-	2026-12-15 23:40	dead	COORD	no heartbeat, no recent post, no r
 S81-SERDESRC	S81		-	2026-12-05 16:52	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-SIGNOFF-COL-LANE	S81		-	2026-12-12 21:04	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-SIGNOFF-COL	S81		-	2026-12-13 14:00	dead	COORD	no heartbeat, no recent post, no running unit or container
-S81-SIGNOFF-OTHER-LANE	S81		-	2026-12-14 07:56	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-SIGNOFF-OTHER	S81		-	2026-12-14 05:52	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-SLICE-C-OWN	S81		-	2026-11-24 03:21	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-SLICE-C-TAPS	S81		-	2026-11-19 04:17	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2852,6 +2851,7 @@ SIGN-S81	S81		-	2026-12-11 00:27	dead	COORD	no heartbeat, no recent post, no run
 SIGNED-INGEST			-	2026-12-16 06:10	dead	COORD	no heartbeat, no recent post, no running unit or container
 SIGNED-TERMINAL-1115			-	2026-11-15 15:51	dead	COORD	no heartbeat, no recent post, no running unit or container
 SIGNOFF-INTEG			-	2026-12-04 04:49	dead	COORD	no heartbeat, no recent post, no running unit or container
+SIGNOFF-S81-KV	S81		-	2026-12-16 09:31	dead	COORD	no heartbeat, no recent post, no running unit or container
 SIGNOFF-TRIAGE-1214-ECO			-	2026-12-14 21:19	dead	COORD	no heartbeat, no recent post, no running unit or container
 SIGNOFF-TRIAGE-1214			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 SINKBIN-S81HEAD			-	2026-11-25 02:40	dead	COORD	no heartbeat, no recent post, no running unit or container
