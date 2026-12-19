@@ -448,7 +448,8 @@ def git_head(base):
     return r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else None
 
 
-def resolve_views(src, plan, tn, root=None, keep_source_views=False, allow_view_change=False, accept_lib_change=None):
+def resolve_views(src, plan, tn, root=None, keep_source_views=False, allow_view_change=False, accept_lib_change=None,
+                  allow_git_head_views=None):
     """-> views record for the manifest; refuses (exit 2, nothing written) when a kit-listed macro file is not resolved by the plan, its resolved
     file is missing / unreadable, its LEF is a design change (SIZE / MACRO / signal pin-name set) without allow_view_change, gen_phys rewrites
     the master's staged LEF in place, or a .lib differs from the kit's current one without accept_lib_change (a TIMING change, COORD 12-18
@@ -459,6 +460,8 @@ def resolve_views(src, plan, tn, root=None, keep_source_views=False, allow_view_
     if keep_source_views and (allow_view_change or accept_lib_change is not None):
         # review 12-18: with --keep-source-views nothing is re-staged, so an accept / allow flag would be recorded as if it had been applied
         refuse_views(["--keep-source-views re-stages nothing; it cannot be combined with --accept-lib-change / --allow-view-design-change"])
+    if allow_git_head_views is not None and not str(allow_git_head_views).strip():
+        refuse_views(["--allow-git-head-views needs a non-empty reason"])
     if accept_lib_change is not None and not str(accept_lib_change).strip():
         refuse_views(["--accept-lib-change needs a non-empty reason"])
     names = kit_macro_files(src)
@@ -485,6 +488,7 @@ def resolve_views(src, plan, tn, root=None, keep_source_views=False, allow_view_
         refuse_views(["plan %s type %s: macro views not resolved (%s: %s)" % (plan, tn, type(e).__name__, e)])
     rec["view_root"] = str(base)
     rec["view_root_from"] = root_from
+    rec["allow_git_head_views"] = allow_git_head_views
     bad = []
     # review 12-18 item 4: macros/ files the config does not name are checked too when the plan resolves them (a stale _ff.lib the config never
     # lists is listed and re-staged under the same rules); unlisted timing libs the plan does not resolve are reported (WARN), never silently kept
@@ -506,6 +510,12 @@ def resolve_views(src, plan, tn, root=None, keep_source_views=False, allow_view_
         row.update(master=v["master"], kind=v["kind"], resolved_path=str(v["path"]), resolved_from=view_source(v["path"], base))
         if row["resolved_from"].startswith("git HEAD"):
             row["git_head"] = git_head(base)
+            # PR-REVIEW-335 F3: under the IMPLICIT plan-tree root a view the working copy lacks must not be taken silently from the
+            # checkout's HEAD (bytes the working tree does not show); an explicit --view-root keeps the recorded fallback
+            if root_from == "plan tree" and not (allow_git_head_views and str(allow_git_head_views).strip()):
+                bad.append("%s: plan view %s is not in the plan tree's working copy %s; it would be read from git HEAD %s -- "
+                           "--allow-git-head-views REASON to take it" % (n, v["path"], base, row["git_head"]))
+                continue
         if row["resolved_from"] != "view-root working tree":
             print("DSDV_REBUILD VIEW-SOURCE %s: resolved from %s%s (%s), not from the view root's working tree %s" % (
                 n, row["resolved_from"], " at commit %s" % row["git_head"] if row.get("git_head") else "", v["path"], base), file=sys.stderr)
@@ -659,13 +669,13 @@ def ff_swap(out, no_ff_swap, src):
 
 
 def rebuild(src, out, plan, tn=None, max_layer="M9", narrow=False, keep_run=False, driver=None, rt=None, keep_source_views=False,
-            allow_view_change=False, view_root=None, accept_lib_change=None, no_ff_swap=False):
+            allow_view_change=False, view_root=None, accept_lib_change=None, no_ff_swap=False, allow_git_head_views=None):
     src, out = Path(src).resolve(), Path(out).resolve()
     new, srcdrv = pick_driver(src, out, driver, rt)
     tn = tn or src.name
     if out.exists():
         raise SystemExit("dsdv_rebuild_kit: refusing an existing %s" % out)
-    views = resolve_views(src, plan, tn, view_root, keep_source_views, allow_view_change, accept_lib_change)
+    views = resolve_views(src, plan, tn, view_root, keep_source_views, allow_view_change, accept_lib_change, allow_git_head_views)
     before = tree_shas(src)
     stripped = []
     ncopied = copy_kit(src, out, keep_run, stripped)
@@ -714,9 +724,11 @@ def main(argv=None):
     ap.add_argument("--no-ff-swap", action="store_true", help="write OUT_KIT/.no-ff-swap (reason line) so the funcdefects-ffexact daemon keeps "
                     "this kit's _ff.lib bytes; default off: the daemon-swap risk and the daemon state are printed and recorded")
     ap.add_argument("--view-root", help="repository root of the plan's relative view paths (default: $OT_REPO_ROOT if set, else the tree the plan file lives in (nearest ancestor holding physical/die_plan), else this checkout)")
+    ap.add_argument("--allow-git-head-views", metavar="REASON", help="under the default (plan-tree) view root, take plan views the tree's "
+                    "working copy lacks from its git HEAD (recorded per row with the commit); without it such views are refused")
     n = ap.parse_args(a)
     ok, man = rebuild(n.src, n.out, n.plan, n.type, n.max_layer, n.narrow, n.keep_run, n.driver, n.rt, n.keep_source_views, n.allow_view_design_change,
-                      n.view_root, n.accept_lib_change, n.no_ff_swap)
+                      n.view_root, n.accept_lib_change, n.no_ff_swap, n.allow_git_head_views)
     c = man["check"]
     print("DSDV_REBUILD %s %s: changed %d added %d; stack13 block %s lef %s; pad hooks %s clock pins %s without hook %s" % (
         "PASS" if ok else "FAIL", n.out, len(man["changed"]), len(man["added"]), c["config_has_stack13_block"], c["stack13_lef"],

@@ -736,3 +736,47 @@ def test_view_absent_from_working_tree_but_at_head_is_recorded_with_the_commit(t
     assert row["git_head"] == head
     assert row["resolved_sha256"] == hashlib.sha256(NEW_LEF.encode()).hexdigest()
     assert "DSDV_REBUILD VIEW-SOURCE ot_m.lef: resolved from git HEAD" in err and head in err
+
+
+
+def _commit_then_drop_view(root):
+    import subprocess
+    git = lambda *a: subprocess.run(["git", "-C", str(root), *a], check=True, capture_output=True, text=True).stdout.strip()
+    git("init", "-q")
+    git("add", "-A")
+    git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "views")
+    (root / "views/eol_1130/ot_m.lef").unlink()
+    return git("rev-parse", "HEAD")
+
+
+def test_git_head_fallback_refused_under_the_default_plan_tree_root(tmp_path, monkeypatch, capsys):
+    """PR-REVIEW-335 F3: with the IMPLICIT plan-tree root, a view only at HEAD is refused unless --allow-git-head-views REASON"""
+    src, _plan, out, root = view_setup(tmp_path, monkeypatch)
+    plan = _plan_in_tree(root)
+    monkeypatch.setenv("OT_VIEW_CACHE", str(tmp_path / "viewcache"))
+    monkeypatch.delenv("OT_REPO_ROOT", raising=False)
+    head = _commit_then_drop_view(root)
+    err = refused(capsys, lambda: D.rebuild(src, out, plan, "dp_x", accept_lib_change="FF-LIB-REGEN 11-24 exact FF"))
+    assert "--allow-git-head-views" in err and head in err
+    ok, man = D.rebuild(src, out, plan, "dp_x", accept_lib_change="FF-LIB-REGEN 11-24 exact FF", allow_git_head_views="sparse tree, HEAD view ok")
+    capsys.readouterr()
+    assert ok and man["macro_views"]["allow_git_head_views"] == "sparse tree, HEAD view ok"
+    row = next(r for r in man["macro_views"]["files"] if r["name"] == "ot_m.lef")
+    assert row["git_head"] == head
+
+
+def test_git_head_fallback_only_recorded_under_an_explicit_view_root(tmp_path, monkeypatch, capsys):
+    """F3 scope: an explicit --view-root keeps the recorded fallback (no refusal)"""
+    src, _plan, out, root = view_setup(tmp_path, monkeypatch)
+    monkeypatch.setenv("OT_VIEW_CACHE", str(tmp_path / "viewcache"))
+    monkeypatch.delenv("OT_REPO_ROOT", raising=False)
+    _commit_then_drop_view(root)
+    ok, man = D.rebuild(src, out, _plan, "dp_x", view_root=root, accept_lib_change="FF-LIB-REGEN 11-24 exact FF")
+    capsys.readouterr()
+    assert ok
+
+
+def test_allow_git_head_views_needs_a_reason(tmp_path, monkeypatch, capsys):
+    src, _plan, out, root = view_setup(tmp_path, monkeypatch)
+    err = refused(capsys, lambda: D.rebuild(src, out, _plan, "dp_x", view_root=root, accept_lib_change="x", allow_git_head_views="  "))
+    assert "non-empty reason" in err
