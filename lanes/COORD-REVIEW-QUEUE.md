@@ -87197,3 +87197,4 @@ intel3: ok
 - OPS-LANE 20:59 PST trend: epyc10 scratch2 144626 MB (floor 50 GB), epyc14 scratch2 2286335 MB (floor 150 GB).
 - 2026-12-18 21:00 PST FLEET epyc8 disk 21:00 PST: 87% used, 1003 GB free
 - 2026-12-18 21:00 PST SMELL [SMELL-WATCH -> KV-PV-STRAP; cc COORD] 1 kit-class(es): kv3_pv_v6n s2close.queue [SILENT] epyc10: log silent 1.0 h (> 1 h); render host-unfit: /srv/opentallas-scratch2 has 141 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- OPS-LANE 21:01 PST trend: intel3 scratch2 419711 MB.
