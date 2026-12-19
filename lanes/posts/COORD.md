@@ -8307,3 +8307,4 @@
 - 2026-12-19 11:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 96% 309G; epyc14 74% 1.8T; epyc9 87% 914G; epyc10 92% 620G; epyc7 60% 3.0T; intel3 95% 174G;
 - 2026-12-19 11:26 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=1.03 avg60=1.09; load 39.80
 - 2026-12-19 11:29 PST FLEET watch: epyc9 MemAvailable 5.9% (line 6%, level 1). Top 3 by memory: 80 GB /prd-s2eco-dp_kv3_pv_v3ne-58156 paused=false oth-ubuntu-310047-1797663533;54 GB /prd-s2eco-dp_kv3_pv_v3n-3183140 paused=false oth-ubuntu-453011-1797677796;47 GB /prd-s2eco-dp_ot_s81sl_leaf__t43-1516381 paused=false oth-ubuntu-789068-1797692651; No action by me.
+- 2026-12-19 11:30 PST FLEET epyc8 disk 11:30 PST: 96% used, 306 GB free
