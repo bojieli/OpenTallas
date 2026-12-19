@@ -1,24 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-12 02:12:23	tolerant-swine	-	pid	999999999	66	0	no	-
-2026-12-12 02:12:23	tolerant-swine	-	status	oth-abc	3	0	no	-
-2026-12-12 02:12:23	tolerant-swine	-	status	oth-nope	66	0	no	-
-2026-12-12 02:12:23	tolerant-swine	-	status	otrun-h-1	3	0	no	-
-2026-12-12 02:12:23	tolerant-swine	-	status	otrun-h-2	0	0	no	-
-2026-12-12 02:12:23	tolerant-swine	-	status	otrun-nope-1	66	0	no	-
-2026-12-12 02:12:25	tolerant-swine	-	status	otrun-h-9	71	1	no	-
-2026-12-12 02:12:26	tolerant-swine	-	pid	3643533	2	0	no	-
-2026-12-12 02:12:26	tolerant-swine	-	status	otrun-h-8	124	1	yes	-
-2026-12-12 02:12:26	tolerant-swine	-	status	otrun-h-8	5	0	no	-
-2026-12-12 02:12:28	tolerant-swine	-	pid	3643533	70	2	no	-
-2026-12-12 02:12:28	tolerant-swine	-	pid	3644701	4	0	no	-
-2026-12-12 02:12:29	tolerant-swine	-	pid	3644701	124	1	yes	-
-2026-12-12 02:12:32	tolerant-swine	-	kit	/tmp/pytest-of-ubuntu/pytest-1683/test_kit_stage_done_by_odb_not0/kit:place	0	0	no	-
-2026-12-12 02:12:32	tolerant-swine	-	pid	3645699	9	2	no	-
-2026-12-12 02:12:32	tolerant-swine	-	status	otrun-h-127	127	0	no	-
-2026-12-12 02:12:34	tolerant-swine	-	kit	/tmp/pytest-of-ubuntu/pytest-1683/test_kit_stage_also_ended_job_0/kit:place	143	0	no	-
-2026-12-12 02:12:34	tolerant-swine	-	kit	/tmp/pytest-of-ubuntu/pytest-1683/test_kit_stage_done_by_odb_not0/kit:cts	124	1	yes	-
-2026-12-12 02:12:34	tolerant-swine	-	kit	/tmp/pytest-of-ubuntu/pytest-1683/test_kit_stage_fail_marker_and0/kit:route	1	0	no	-
-2026-12-12 02:12:34	tolerant-swine	-	kit	/tmp/pytest-of-ubuntu/pytest-1683/test_kit_stage_fail_marker_and0/nope:place	66	0	no	-
 2026-12-13 02:52:48	tolerant-swine	-	status	oth-ubuntu-1571663-1797159088	66	6	no	-
 2026-12-13 13:53:28	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-DSDV-LANE/svc_hi_dsdv_svc_pvso_entry__t2_1212224653/gen/svc_hi_dsdv_svc_pvso_entry__t2:cts	124	1800	yes	-
 2026-12-13 13:54:16	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-DSDV-LANE/svc_hi_dsdv_svc_rs__t5_1212224900/gen/svc_hi_dsdv_svc_rs__t5:cts	124	1800	yes	-
@@ -1571,8 +1551,10 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-19 01:49:43	renewed-glider	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v3n/work/gen/kv3_pv_v3n:route	124	1814	yes	-
 2026-12-19 01:54:31	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v2ne_p16o/gen/kv3_pv_v2ne:route	124	1847	yes	-
 2026-12-19 01:59:20	renewed-glider	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v2e/work/gen/kv3_pv_v2e:route	124	1813	yes	-
+2026-12-19 02:08:14	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v1n_sp1/gen/kv3_pv_v1n:grt	124	1846	yes	-
 2026-12-19 02:17:22	renewed-glider	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v3ne/work/gen/kv3_pv_v3ne:route	124	1810	yes	-
 2026-12-19 02:19:53	renewed-glider	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v3n/work/gen/kv3_pv_v3n:route	124	1810	yes	-
+2026-12-19 02:25:16	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v2ne_p16o/gen/kv3_pv_v2ne:route	124	1845	yes	-
 2026-12-19 02:29:29	renewed-glider	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v2e/work/gen/kv3_pv_v2e:route	124	1809	yes	-
 2026-12-19 02:38:38	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t4_att_1218220633/gen/svc_hi_dsdv_svc_rs__t4_att:cts	124	1809	yes	-
 2026-12-19 02:42:39	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t4_att_1218220633/gen/svc_hi_dsdv_svc_rs__t4_att:cts	0	241	no	-
@@ -1645,3 +1627,7 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-19 09:42:22	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t3_1218215812/gen/svc_hi_dsdv_svc_rs__t3:grt	124	1851	yes	-
 2026-12-19 09:45:11	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs_w__t1_1218220121/gen/svc_lo_dsdv_svc_rs_w__t1:grt	124	1807	yes	-
 2026-12-19 09:47:48	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs__t6_1218220443/gen/svc_lo_dsdv_svc_rs__t6:grt	124	1806	yes	-
+2026-12-19 10:11:52	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t3_1219023628/gen/svc_hi_dsdv_svc_rs__t3:grt	124	1807	yes	-
+2026-12-19 10:13:12	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t3_1218215812/gen/svc_hi_dsdv_svc_rs__t3:grt	124	1850	yes	-
+2026-12-19 10:15:18	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs_w__t1_1218220121/gen/svc_lo_dsdv_svc_rs_w__t1:grt	124	1807	yes	-
+2026-12-19 10:17:55	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs__t6_1218220443/gen/svc_lo_dsdv_svc_rs__t6:grt	124	1807	yes	-
