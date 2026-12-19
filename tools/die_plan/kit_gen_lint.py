@@ -16,6 +16,8 @@ finding only at synth, place or CTS:
                      coincides, layer and rect, with its macro's LEF pin at the PLACED site (MACRO_PLACEMENT_TCL
                      place_macro, i.e. after macro_grid_snap / OT_MACRO_MOVES); a bump left at the plan origin of a
                      snapped macro died at detail route (DRT-0421 / DRT-0255) ~13 h in.  Kits without bump_ports are NA.
+                     An "abut" bump (plan pads[].macro_pin.abut, PAD-ABUT-SITE 12-19) must instead ABUT that pin from
+                     outside the macro (kit_contract.abut_rect); coinciding with it is then a FAIL (ODB-0420 at 6_report).
   macro_site_count  (MACRO-SITES-GEN-1122, COORD 20:1x) a kit whose MACRO_PLACEMENT_TCL is the KV static site form
                      (cores/macro_sites/macro_sites.py) lists exactly as many sites per master as the ELABORATED design has
                      instances of it (yosys flatten + select t:<master>); 2 sites for a 4-SRAM core (KV ectl q1/q2) failed
@@ -271,6 +273,14 @@ def bump_pin_at_macro(kd):
             ln, cx, cy, pw, ph = got
             box = (cx - pw / 2, cy - ph / 2, cx + pw / 2, cy + ph / 2)
             same = [r for layer, r in rects[key] if layer == ln]
+            if b.get("abut"):
+                # PAD-ABUT-SITE 12-19: the die pin must ABUT the macro pin from outside (kit_contract.abut_rect), nowhere else
+                mbox = kit_contract._place_rect((0.0, 0.0, *sizes[mod]), x, y, o, *sizes[mod])
+                try:
+                    same = [kit_contract.abut_rect(r, mbox) for r in same]
+                except ValueError as exc:
+                    errs.append(f"bump {b['port']}[{i}]: {exc}")
+                    continue
             if any(all(abs(a - c) <= BUMP_TOL_UM for a, c in zip(box, r)) for r in same):
                 continue
             near = min(same or [r for _l, r in rects[key]],

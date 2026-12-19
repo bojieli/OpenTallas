@@ -659,9 +659,11 @@ SCHEMA = {
                                        "note": {"type": "string"},
                                        # S81-SERDES-PHY-3 (opt-in, gen_phys.pad_bumps): the pad IS this placed hard
                                        # part's pin (line side, no face flop, top pin on the macro pin)
+                                       # PAD-ABUT-SITE 12-19 (opt-in macro_pin.abut): the top pin ABUTS the macro pin from
+                                       # outside the macro instead of coinciding with it (kit_contract.abut_rect)
                                        "macro_pin": {"type": "object", "additionalProperties": False,
                                                      "required": ["inst", "pin"],
-                                                     "properties": {"inst": _name, "pin": _name}}}}},
+                                                     "properties": {"inst": _name, "pin": _name, "abut": {"type": "boolean"}}}}}},
                     "ft_slots": {"type": "array", "items": {
                         "type": "object", "required": ["name", "in_face", "out_face", "width"],
                         "additionalProperties": False,
