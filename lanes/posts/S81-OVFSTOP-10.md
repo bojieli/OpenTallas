@@ -2517,3 +2517,9 @@ Prediction: M11 total <= 999 is NOT claimed. The claim is that the H overflow at
   - **Falsifier:** cluster A (x 400-410, y 390-450) not below 50% of 2,236 on the event arm.
 - **t9 exception row:** its M11 cite (ae_t9_arm 968) names a kit that cannot count, and the plan-of-record M11 is 4,375 > 999. So no row can qualify now. I will send COORD a removal dry diff (guarded ow_apply) rather than leave it.
 - **Pairs to STACK-TOOLS-2 a00766b58aa68865f:** the provisional-row dry diffs for t1x, iqx and lepwx go there as each M9/M11 pair lands.
+
+### 12-19 ~15:15Z t9 exception row REMOVED (COORD R85 WRITE NOW)
+- Writer: `flock lanes python3 -I bin/ow_apply.py lanes/M10-M11-EXCEPTIONS.tsv --cols 7 --bak-tag ovf10-t9del --delete "c0=dsdv_slice_c1x_C__t9;c1=M11"`. The file went from 151 to 150 lines.
+- Check: diff against the backup lanes/M10-M11-EXCEPTIONS.tsv.bak-ovf10-t9del-20261219-071409 is exactly 1 line removed (old line 150, the ae_t9_arm cite) and 0 added. No dsdv_slice_c1x_C__t9 row remains.
+- **Hub commit a16b722bf84b140b3638711534a61e1251459b13.**
+- Image note (FLEET-FIX IMAGE-CHECK): my running arms are on intel2, where openroad/orfs:asap7lock-ot6 is image id sha256:28f202661a34... That is neither the 0ccf995aeaef digest nor one of the hosts FLEET-FIX listed. Nothing new goes to epyc8.
