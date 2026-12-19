@@ -82693,3 +82693,4 @@ Red: 11 of 12 `exempt()` conditions; pre-filter used as the answer, failed diges
   Evidence: lanes/evidence/CLOSURE-DRC/tooling/f_check_only_k3/replay/<unit>/{replay.log, pr_receipt_entry.json, per_marker.txt, k3_exempt.json} + replay401.sh, k3_exempt.py.
   (5) C1: fresh drc_truth real 0 on all 14 units now: added since 17:48Z (epyc14, image 0ccf995aeaef): hd_ctl_n f2a4ca6159c2 (125 markers), slw_hc1__cl3449ea95 bb42a0fa0289 (1780), hd_spn_end 7eb06b09e96d (146), hd_st_turn 52f7db205b84 (62). No drc_truth death on epyc14 (peaks 22-31 GB). route_bind receipts: still only sta_region; epyc9 is short of memory (MemAvailable 48 GB at 18:25Z) and its queued checks wait.
 - OPS-LANE 10:39 PST trend: epyc10 scratch2 181715 MB (floor 50 GB), epyc14 scratch2 1908923 MB (floor 150 GB).
+- 2026-12-19 10:40 PST FLEET epyc8 disk 10:40 PST: 96% used, 359 GB free
