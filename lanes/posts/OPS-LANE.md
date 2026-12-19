@@ -7572,3 +7572,7 @@ NOT DONE, your word needed (item (e) of 12-14): w517_n_200 first: re-enqueue wit
 - OPS-LANE 13:01 PST trend: intel3 scratch2 160854 MB.
 - OPS-LANE 13:02 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc7: 1797713794 SIGTERM pid 304824 openroad 13342MiB;1797713804 SIGTERM pid 304824 openroad 13342MiB;1797713821 SIGTERM pid 1011239 openroad 980MiB;1797713831 SIGTERM pid 1011239 openroad 2299MiB;1797713841 SIGTERM pid 85724 openroad 7137MiB;1797713864 SIGTERM pid 1023457 openroad 2234MiB;0;]
 - OPS-LANE 13:03 PST epyc13 canary 256 MB dsync: 7.445051645 s
+- OPS-LANE 13:06 PST trend: epyc10 scratch2 664961 MB (floor 50 GB), epyc14 scratch2 1864889 MB (floor 150 GB).
+- OPS-LANE 13:06 PST trend: intel3 scratch2 160835 MB.
+- OPS-LANE 13:11 PST trend: intel3 scratch2 160835 MB.
+- OPS-LANE 13:11 PST trend: epyc10 scratch2 662763 MB (floor 50 GB), epyc14 scratch2 1864889 MB (floor 150 GB).
