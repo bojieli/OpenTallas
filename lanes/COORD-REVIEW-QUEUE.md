@@ -83707,3 +83707,13 @@ intel3: ok
 - 2026-12-19 13:06 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 48 GB of 1007, scratch2 free 157 GB, load 270.90 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-19 13:06 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 28 GB of 1007, scratch2 free 256 GB, load 414.63 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-19 13:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-19 13:07 PST FLEET HOSTS TABLE 2026-12-19 13:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 37 / 1007 | 2974 | 356.84 / 96 | ? / ? | MEM<100GB
+  epyc8 | 32 / 1007 | 322 | 498.93 / 96 | ? / ? | MEM<100GB
+  epyc9 | 168 / 1007 | 983 | 278.73 / 96 | ? / ? | -
+  epyc10 | 487 / 1007 | 649 | 50.60 / 96 | ? / ? | -
+  epyc13 | 677 / 1007 | 2914 | 50.46 / 96 | ? / ? | -
+  epyc14 | 290 / 1007 | 1821 | 118.94 / 96 | ? / ? | -
+  intel3 | 48 / 1007 | 157 | 270.90 / 112 | ? / ? | MEM<100GB
+  intel2 | 28 / 1007 | 256 | 414.63 / 112 | ? / ? | MEM<100GB

@@ -6499,3 +6499,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-19 12:11 PST DISK-RATE intel3 /srv/opentallas-scratch2: free 169 GB, falling 26 GB/h, floor 50 GB in 4.6 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel3 (written last hour): COL-CREDIT 12 GB/h units oth-ubuntu-1392920-1797697652,oth-ubuntu-1630412-1797698280,oth-ubuntu-1630464-1797698280,oth-ubuntu-1630482-1797698280 +5; SIGNOFF-CENSUS 5 GB/h units oth-ubuntu-1834031-1797698809,oth-ubuntu-1842835-1797698829,oth-ubuntu-1842880-1797698829,oth-ubuntu-1844372-1797698835 +3; CLOSURE-LEAF-COL 2 GB/h units oth-ubuntu-2288454-1797710566; COLUMNS-STAGE2 2 GB/h units oth-ubuntu-1927281-1797699043,oth-ubuntu-1927643-1797699046; CLOSURE-QC-STAGE 2 GB/h units oth-ubuntu-4152289-1797704516,oth-ubuntu-65126-1797704786 (cron disk_rate.py; read-only)
 - 2026-12-19 13:05 PST HOST-REPORT 2026-12-19 13:05 | tolera L425.06/112 units0 free257G | loved- L359.85/96 units45 free2975G | outgoi L484.67/96 units42 free323G | renewe L289.81/96 units47 free984G | civil- L55.13/96 units13 free649G | mighty L55.97/96 units18 free2915G | exact- L117.50/96 units24 free1822G | helped L288.09/112 units32 free158G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-19 13:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-19 13:07 PST FLEET HOSTS TABLE 2026-12-19 13:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 37 / 1007 | 2974 | 356.84 / 96 | ? / ? | MEM<100GB
+  epyc8 | 32 / 1007 | 322 | 498.93 / 96 | ? / ? | MEM<100GB
+  epyc9 | 168 / 1007 | 983 | 278.73 / 96 | ? / ? | -
+  epyc10 | 487 / 1007 | 649 | 50.60 / 96 | ? / ? | -
+  epyc13 | 677 / 1007 | 2914 | 50.46 / 96 | ? / ? | -
+  epyc14 | 290 / 1007 | 1821 | 118.94 / 96 | ? / ? | -
+  intel3 | 48 / 1007 | 157 | 270.90 / 112 | ? / ? | MEM<100GB
+  intel2 | 28 / 1007 | 256 | 414.63 / 112 | ? / ? | MEM<100GB
