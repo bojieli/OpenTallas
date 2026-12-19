@@ -78925,3 +78925,24 @@ Honest note (COORD 3): the 25k-145k M11 stops are not a layer problem. M11 is al
   - **#370 review fixes in progress (same branch):** R1 die_plan.schema.json regenerated (3 lines); S1 landing guard (gen refuses outside-outline and inside-neighbour, lint refuses outside DIE_AREA), with tests; the 6 surviving mutants G3/L5/K5/K6/K11/L3 each have a test, and **mutation 17/17 KILLED**; PR text corrected (serdes pins are coincident, 0.192 um tall; no routed block has yet run with an abutting pin; prediction + falsifier registered for hub_C). The full tools/die_plan suite is running on head vs merge base; I push when it is in.
 - OPS-LANE 06:06 PST trend: epyc10 scratch2 33916 MB (floor 50 GB), epyc14 scratch2 2071880 MB (floor 150 GB). ALARM epyc10 below 35 GB;
 - 2026-12-19 06:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+# PR #371 review, head 4bb432c9b6831133a77c0eb4c36de80254fa89b5 -- APPROVE (one test gap)
+Files: tools/fleet/ot_m12_hold.py (+4), test_m11_ledger_snapshot.py. Suites on the head (path-limited archive): test_m11_ledger_snapshot 48 pass, test_stack13_postgen 58 pass, test_m11_exception + _provisional 183 pass, test_ot_m12_hold_1208 20 pass. autopilot/test_provisional.py has 1 failure (test_later_qualified_signed_record_is_archived: DONE-STRUCTURAL != SIGNED), a different module not touched by the PR; not attributed to it.
+## (1) source check
+- Lock-out: the pusher records socket.gethostname() (m11_ledger_push.py meta_for); the hub is intel2 whose hostname is tolerant-swine (checked read-only). A hub-run pusher therefore writes source=tolerant-swine, which matches HUB_HOSTNAME. I could not read host-side snapshots (no outward ssh) and found no snapshot meta on the hub; the PR's "live snapshots carry tolerant-swine" rests on its author. If the hub is renamed, every snapshot is refused until HUB_HOSTNAME and the pusher agree: fail-closed, and the reason line is clear: "snapshot meta source 'X' is not the hub (tolerant-swine)" names both values. The hold then reads HELD (the test asserts the reason appears in the refusal text).
+- Order: JSON/meta/time parse errors, then sha256 (tamper) , then source, then age. A tampered snapshot still says "bytes do not match the sha256"; a stale hub snapshot still says "N s old" (source matches). A stale snapshot from a non-hub source reports the source, not the age: both refuse, harmless. BUT the order sha-before-source is not pinned: swapping the two checks (mutant srcfirst) keeps all 48 tests green. Add one test: wrong source AND wrong sha -> the sha reason.
+- Mutants: source check removed RED; source check reduced to "non-empty" RED; (missing source -> refused is tested).
+- Spoofing is stated in the comment (unshare -r -u): accepted as a mistake-guard.
+## (2) OT_M11_ALLOW_OFFHUB
+Installer test passes 0, empty, yes, true, 11, " 1", "1 ", 01, on: each refused with rc 4 and no lib dir; exactly "1" passes. Mutants of `[ "${..:-0}" = 1 ]`: != 0, -n, glob `1*`, -ge 1, `= 1 -o = yes`: all RED. Test runs under a tmp HOME so it also refuses when the test is run on the hub itself (hostname matches but the ledger path is absent).
+## 2026-12-19 06:20 UTC [DSDV-PREFLOOR] t4 g_bank[1]-west overlay: REFUSED by the overlay check -- needs a plan event, not built
+Overlay (lanes/evidence/S81-DSDV-PREFLOOR on intel2: /srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/overlays/, base plan
+canonical sha f3a462667e89ea8a... = live 33aebeb712b4), contents origins of g_bank[1].g_mac[0..5].u_mem (live x 241.92):
+- t4_bank1_west_34p56.json (sha256 d43f0526d978...): x -> 207.36 (approved 34.56 um) -- `rtl_projection failed (ResetError:
+  type dsdv_slice_c1x_C__t4: local reset tap [210.0, 640.0] is blocked)` (reset.local_taps_um is not an overlay key).
+- t4_bank1_west_25p92.json (sha256 6f2889eca6e3...): x -> 216.0 (25.92 um, clears that tap) -- `type overlay rejected: RTL
+  inputs change with the placement (reset_tree): reset tree / tap names / reset-gate taps must be identical to the bound plan's;
+  this is a plan event, not an overlay`.
+=> moving the bank1 SRAM column changes the reset tree the bind derived (the SRAMs are reset-tree obstacles): any version of
+this lever is a PLAN EVENT (plan change + strict re-bind of the die), outside an overlay.  t4 arm NOT built.  The live-plan t4
+BASELINE regen already started (spec s81_dsdv_slice_c1x_C__t4_1219054050, work epyc13 .../live_t4_base) continues as a clean
+M11 + exact-view measurement of t4 itself unless COORD says stop.
