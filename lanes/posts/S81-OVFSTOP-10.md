@@ -2563,3 +2563,17 @@ Prediction: M11 total <= 999 is NOT claimed. The claim is that the H overflow at
 - Both sent to S81-SVC-PLAN as per-event evidence. They are carried in its composites A3v/B3v; not adopted alone.
 - Still running: t5_uxr_north_77p76 (epyc9) and t9_ringrouter_east_bank0_pitch_lf (epyc8, light fork).
 - intel2 partial fork dir removed via ot-delete (df 499.9 -> 578.8 GB).
+
+### 12-19 ~17:45Z COORD (CLOSURE-DSDV-A review): t4 real size; capped numbers withdrawn
+- **dsdv_slice_c1x_C__t4 (old arm S81-DSDV-OUTLINE/arm_xout_m11):** the real size is the GRT-9130 iteration line, epyc9 run_grt.log:9892 "iteration 9/10: 2D overflow 200538 (H 147657 V 52881)" (iteration 8: 242,258).
+  - **The "OVER-MACRO 46,401+" row is WITHDRAWN as a number**: 46,401 was a capped report floor. t4 stays with PREFLOOR.
+- **The same caveat applies to my 14:15Z table.** These old-view kits have no GRT-9130 lines (older flow). Their ITER_OVERFLOW value was summed from the congestion report:
+  - t5 60,675, c3x_t1 59,163 and kv512 144,942: the reports are AT the marker cap, so these are LOWER BOUNDS only (shares not bounds). Not to be used as scores.
+  - t7 25,825: the report is not at the cap (number usable).
+  - t8 17,170, t10 208,755 and lepe_mu 152,736: final GRT-0096 tables, so real totals.
+  - All exact-view x_m11 arms will be scored from their own GRT-9130 / GRT-0096 lines only.
+- **M9 one-build arms:** /tmp/m9_from_one_build.sh is armed on intel2 for t1x_m11 and iqx_m11 (both now in 3_5 detail placement). At each arm's own 4_cts.odb it:
+  - makes a sha-verified copy of that build, config.mk M9 only, the same macro_place;
+  - launches on intel2, the same host and image as the M11 arm.
+  - lepwx_m11 gets an M9 arm only if it lands <= 999.
+- **t1 row line 149 (cite t1_m9r, mp c30fb6e9):** kept as interim. The replace dry diff follows when the t1x pair exists.

@@ -80653,3 +80653,28 @@ intel3: ok
   (4) No exception row can be drafted yet: v4n and v2ne M9 pairs have no GRT result; v4ne has no M11 build of its placement.
 - 2026-12-19 08:33 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797697990 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-19 08:33 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] kvt2-flat-1212[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_kv_leaf__t2  export MAX_ROUTING_LAYER = M8 ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st41-kvdie[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_leaf__t41   ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st47-court[3_5_place_dp.log  PSL_GRT_FINAL  ] LIVE
+### 12-19 ~17:45Z COORD (CLOSURE-DSDV-A review): t4 real size; capped numbers withdrawn
+- **dsdv_slice_c1x_C__t4 (old arm S81-DSDV-OUTLINE/arm_xout_m11):** the real size is the GRT-9130 iteration line, epyc9 run_grt.log:9892 "iteration 9/10: 2D overflow 200538 (H 147657 V 52881)" (iteration 8: 242,258).
+  - **The "OVER-MACRO 46,401+" row is WITHDRAWN as a number**: 46,401 was a capped report floor. t4 stays with PREFLOOR.
+- **The same caveat applies to my 14:15Z table.** These old-view kits have no GRT-9130 lines (older flow). Their ITER_OVERFLOW value was summed from the congestion report:
+  - t5 60,675, c3x_t1 59,163 and kv512 144,942: the reports are AT the marker cap, so these are LOWER BOUNDS only (shares not bounds). Not to be used as scores.
+  - t7 25,825: the report is not at the cap (number usable).
+  - t8 17,170, t10 208,755 and lepe_mu 152,736: final GRT-0096 tables, so real totals.
+  - All exact-view x_m11 arms will be scored from their own GRT-9130 / GRT-0096 lines only.
+- **M9 one-build arms:** /tmp/m9_from_one_build.sh is armed on intel2 for t1x_m11 and iqx_m11 (both now in 3_5 detail placement). At each arm's own 4_cts.odb it:
+  - makes a sha-verified copy of that build, config.mk M9 only, the same macro_place;
+  - launches on intel2, the same host and image as the M11 arm.
+  - lepwx_m11 gets an M9 arm only if it lands <= 999.
+- **t1 row line 149 (cite t1_m9r, mp c30fb6e9):** kept as interim. The replace dry diff follows when the t1x pair exists.
+## 2026-12-19 17:00 UTC [DSDV-PREFLOOR] RELABEL (CLOSURE-DSDV-A review via COORD): t3 / t4 predictions are HYPOTHESES only
+- The t3 numbers (box 21,457, bin (700,0) 0.448-0.459, total 34,258) were measured on the SEALED placement (macro_place 5ba3de2e,
+  PLACE_DENSITY 0.2).  The live plan of record places t3 differently (macro_place 1b749b5e, density 0.5).  They do not describe the
+  live placement.
+- The t4 number 46,401 (S81-DSDV-OUTLINE arm_xout_m11 congestion-10.rpt) is a CAPPED-report floor: that arm's own run_grt.log:9892 reads
+  200,538 at iteration 9 -- the real size is ~200,000.
+- Therefore: t3 and t4 are labelled 'NO PATH KNOWN until live_t3_base / live_t4_base8 report'.  The 12-19 registrations for the
+  u_xr-north (t3) and g_bank[1]-west (t4) levers and for the two baselines stand only as hypotheses, and every score from now on uses
+  the GRT iteration lines of the run log (GRT-9130 / the 'OT congestion iteration' lines -- uncapped), NOT capped congestion-N.rpt
+  sums.  cong_class.py figures stay valid only as the SPATIAL class of a capped report, never as its size.
+- The two plan events stay prepared (both READY individually; carried unchanged in S81-SVC-PLAN's A3v / B3v); which one is built
+  first, if any, is decided by the baselines' uncapped GRT.
