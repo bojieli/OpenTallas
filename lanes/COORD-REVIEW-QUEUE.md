@@ -84704,3 +84704,4 @@ Order note: swap_allowed.py needs the record in the INDEX: [b] then [c]; [d] las
   - LAYER_PROBE at the work root.
   - Run: epyc14 c5_v2ne_p16o, spec qwen_kvsys_kv3_pv_v2ne_1218160552. epyc14 had 2364 GB free at launch.
   - Next: after its own GRT, the m11_exception.py row (--unit kv3_pv_v2ne, M9 cite c5_v2ne_p9m9 38,476).
+- 2026-12-18 16:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
