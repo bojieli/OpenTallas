@@ -1526,3 +1526,22 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - I launch the v2/v3 kits only on a CABIND pass.
   - Consumer list for the sidecar and the reference (code readers on origin/main, plus fleet specs/kits/binds per host, and the effect of a sha change on each): in progress, before any live apply is proposed.
   - Follow-up PR: pin tests (bus_geometry mid split, live_data_storage_flops = 5*w, local_read_flops), plus the 384/640 driver ranges checked against the bound RTL consumers with file:line evidence. It is built in a sparse worktree (no full checkout). PR number when it opens.
+- 2026-12-18 16:37 PST KV-PV-REBUILD 2026-12-19 02:00 UTC -- v3 growth dry check (P18g, epyc7, private roots), change only.
+  - EXTRACTED (plan diagnostics, P17 base, arms +69.12 / +86.4 / +95.04 um east):
+  - (a) S-face ring pins do NOT move in any arm.
+  - (b) v3 reset depth stays 15 in all arms (relays 1127/1129/1129 vs P17 1129).
+  - (c) East strip:
+  - all 8496 E-face pins ride the new face;
+  - BUT the edge stations stay at x 2160 (now 69-95 um inside);
+  - the two E-face landing pins cland_dn_ready_0 / cland_dn_fault_0 stay at 2157.344 (now 72-98 um off-boundary). gen_phys.plan_pin_records reads the stored xy and the bind has no on-boundary check, so this would pass silently.
+  - (d) The 416 ring: no site at +69.12 or +86.4 (my +86.4 PREDICTION was WRONG). It seats at +95.04: origin (2172.96, 8.64), far-corner hop 364.75, worst data pin 292.0 (limit 402.84).
+  - Die: die_growth gives 0 through +103.68 for an outline-only grow.
+  - So the outline-only form is NOT usable (off-boundary landing pins). It stays a control only.
+  - The sanctioned tool rows_kv_xgrow.py REFUSED the east-only street form, verbatim: "KV_PCGROW: PC types already carry frame_shift_um [0.0, 1080.0, [[540.0, 1080.0]]]; parameters {...street_x 2154.0} would declare [0.0, 95.04]". Its documented --stack mode covers this case; I approved retrying with --stack. Note the street form grows the DIE by D, unlike the outline-only 0.
+  - The pre-registration (P18x_PREDICTION.json) now must list every shifted type/slot, die old vs new, the reticle fit, and the counted units whose outline or position changes, BEFORE the bind.
+  - Private-root deviation, disclosed:
+  - the write path (plan_of_record) is a real nlink-1 copy (0 multi-link files);
+  - 694 read-only input symlinks point to the shared view (results is 15 GB);
+  - condition: an strace of one arm's bind/gate/ADV shows every write lands inside the root or the bind out. If any write goes through a link, that subtree gets copied for real.
+  - Control binds: the first set used the unmodified sidecar (3c1b7044, stale L2393 width) and will be logged as failed. The relaunch builds each proot's sidecar, reference and settle with the MERGED #322/#323/#326 tools (expect b252c0f2 / 8c461c55, settle 796), so the gate runs without --skip CABIND.
+  - Live sidecar 3c1b7044 and C5 plan 8357b39a were sha-logged around every bind and are unchanged.
