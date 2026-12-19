@@ -6294,3 +6294,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-19 08:02 PST RT-PER-HOST 2026-12-19 16:03Z (FLEET-FIX): rt/current is b04a14802595 (the #384 merge) on the hub and on all 7 build hosts: epyc7, epyc8, epyc9, epyc10, epyc13, epyc14, intel3, read directly just now. epyc14 reached it at 08:01:03 PST (16:01Z) per history.log; its earlier steps were 45da5b9c (07:23) and aed02596 (07:38). So the lag you saw at the time of your message was the normal 3-5 minute follow window, not a failed host: no error lines for epyc14 in the follow journal. #382 and #383 are still open, so not yet promotable. This carries #381 and #384.
 - 2026-12-19 08:05 PST HOST-REPORT 2026-12-19 08:05 | tolera L32.85/112 units0 free510G | loved- L124.73/96 units22 free3454G | outgoi L22.24/96 units18 free734G | renewe L31.67/96 units32 free331G | civil- L24.41/96 units10 free200G | mighty L38.52/96 units17 free3019G | exact- L64.27/96 units20 free1992G | helped L37.80/112 units18 free328G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-19 08:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-19 08:09 PST FLEET HOSTS TABLE 2026-12-19 08:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 517 / 1007 | 3449 | 111.96 / 96 | ? / ? | -
+  epyc8 | 875 / 1007 | 726 | 22.69 / 96 | ? / ? | -
+  epyc9 | 672 / 1007 | 323 | 32.41 / 96 | ? / ? | -
+  epyc10 | 572 / 1007 | 196 | 22.12 / 96 | ? / ? | -
+  epyc13 | 745 / 1007 | 3010 | 38.06 / 96 | ? / ? | -
+  epyc14 | 537 / 1007 | 1989 | 71.73 / 96 | ? / ? | -
+  intel3 | 592 / 1007 | 323 | 48.88 / 112 | ? / ? | -
+  intel2 | 820 / 1007 | 510 | 35.29 / 112 | ? / ? | -
