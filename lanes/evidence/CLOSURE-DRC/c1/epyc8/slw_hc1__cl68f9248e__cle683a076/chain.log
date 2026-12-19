@@ -1,0 +1,8 @@
+== 2026-12-19T16:55:46Z slw_hc1__cl68f9248e__cle683a076 chain C1 rt=/srv/opentallas-scratch2/claude/rt/a8a46c3531e0 image=openroad/orfs:asap7lock-ot6-e13-0ccf995a (0ccf995aeaef)
+0 sha ok fixed 301cb4e52be4 base e845c4d8de76
+1 FIXED-typed nets: fixed db 0, counted base 0
+1 OT_RESTORE restored 0 unchanged 504945 failed 0
+1 db under test 301cb4e52be4e9b25820c3016afd16ba9ca07b14e25ecefcbbd6d28873cbe9c0
+2 GATE-5 PASS signal 504945 -> 504945 wired 504945 -> 504945 open 0 -> 0
+3 DRC_TRUTH markers 1725 class_a 1362 class_b 0 real 0 odb 301cb4e52be4
+4 short None 0 0

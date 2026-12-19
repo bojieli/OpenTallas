@@ -1,0 +1,11 @@
+== 2026-12-19T17:05:36Z hd_st_n3_turn chain C1 (full front half) on epyc10 rt=/srv/opentallas-scratch3/claude/rt-data/bd183206880c image=openroad/orfs:asap7lock-ot6 (0ccf995aeaef)
+0 sha ok fixed 1ea99c375d2e base ec0e39f336ca
+1 FIXED-typed nets: fixed db 1371, counted base 0
+1 OT_RESTORE restored 1371 unchanged 62512 failed 0
+1 db under test 75ac25cd18ff2e242674c653de98e97173794b00e0b7e4dd62b1bb209d4c4a5a
+2 GATE-5 PASS signal 63883 -> 63883 wired 63883 -> 63883 open 0 -> 0
+== 2026-12-19T17:06:35Z hd_st_n3_turn chain C1 RESUME on epyc10 rt=/srv/opentallas-scratch3/claude/rt-data/bd183206880c image=openroad/orfs:asap7lock-ot6 (0ccf995aeaef)
+R sha ok test 75ac25cd18ff base ec0e39f336ca
+3 DRC_TRUTH markers 57 class_a 42 class_b 0 real 0 odb 75ac25cd18ff
+4 short None 0 0
+== 2026-12-19T17:26:47Z hd_st_n3_turn stop after short scan on epyc10 (route_bind runs on a host that admits 160 GB)

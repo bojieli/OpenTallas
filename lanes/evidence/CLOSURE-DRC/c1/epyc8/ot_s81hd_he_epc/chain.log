@@ -1,0 +1,15 @@
+== 2026-12-19T16:32:09Z ot_s81hd_he_epc chain C1 rt=/srv/opentallas-scratch2/claude/rt/74e29a410890 image=openroad/orfs:asap7lock-ot6-e13-0ccf995a (0ccf995aeaef)
+0 sha ok fixed 414277bbb5ae base 63bb24d399d3
+1 FIXED-typed nets: fixed db 0, counted base 0
+1 OT_RESTORE restored 0 unchanged 67212 failed 0
+1 db under test 414277bbb5ae56893388a5efaf1673c9f5d3ac2be6372c8709e875b4ac9382a2
+2 GATE-5 PASS signal 67212 -> 67212 wired 67212 -> 67212 open 0 -> 0
+3 
+3 real=: not clean on the pinned image, stop (no route_bind)
+== 2026-12-19T16:49:49Z ot_s81hd_he_epc chain C1 rt=/srv/opentallas-scratch2/claude/rt/a8a46c3531e0 image=openroad/orfs:asap7lock-ot6-e13-0ccf995a (0ccf995aeaef)
+0 sha ok fixed 414277bbb5ae base 63bb24d399d3
+1 FIXED-typed nets: fixed db 0, counted base 0
+1 OT_RESTORE restored 0 unchanged 67212 failed 0
+1 db under test 414277bbb5ae56893388a5efaf1673c9f5d3ac2be6372c8709e875b4ac9382a2
+2 GATE-5 PASS signal 67212 -> 67212 wired 67212 -> 67212 open 0 -> 0
+== moved to epyc7 (COORD 12-19: epyc8 admits no memory); chain session 288754 stopped while waiting for memory

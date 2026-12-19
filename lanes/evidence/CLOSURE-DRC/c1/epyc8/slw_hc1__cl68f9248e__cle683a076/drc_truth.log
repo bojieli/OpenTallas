@@ -1,0 +1,7 @@
+ot-run: epyc8          admits   217 GB (avail 408, reserve 0, fresh 0, peak 1440.5, headroom 0, waiters 18/1342 GB, oldest 0.3 h) load 94/96 running 49 disk 449 GB 
+ot-run: -> epyc8
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/774870d96e69 (current; TOOLSTALE reference for the whole run)
+ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable -122 - 48 headroom - -43 expected growth of 49 running [stage peaks 256 GB over 51 build procs] (x0) - 0 unstarted = -128 GB vs expected peak 64 GB of class 'drc_truth.py' (p90 of its completed runs, else the request), admissible 0 GB [avail=411 grow=-43 ledger=533 class=ordinary]
+ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-863848-1797700223 after 22 s
+DRC_TRUTH markers 1725 class_a 1362 class_b 0 real 0 odb 301cb4e52be4
+ot-run: RAN on epyc8 (unit oth-ubuntu-863848-1797700223): exit 0

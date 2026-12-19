@@ -1,0 +1,1 @@
+counted base sha 6f9520954736f078fef7e4bafcbe6134048b472a5dec48a990133b3f66e8c333 read from intel2:~/coord/lanes/STAGE1-TALLY.tsv col9 row sle_st_a_v2__pv4242de79 (tally commit 7c9d55e12fd); repaired db 0e9ee978fd1db4cce63ccf9fc964362c3534b619aa120fe78025a87c3ed87534 from epyc7:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/rip/sle_st_a_v2__pv4242de79/r1/out/hei_routed.odb

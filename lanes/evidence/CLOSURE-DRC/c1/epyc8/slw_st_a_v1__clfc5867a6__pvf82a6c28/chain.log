@@ -1,0 +1,15 @@
+== 2026-12-19T17:07:11Z slw_st_a_v1__clfc5867a6__pvf82a6c28 chain C1 (full front half) on epyc10 rt=/srv/opentallas-scratch3/claude/rt-data/bd183206880c image=openroad/orfs:asap7lock-ot6 (0ccf995aeaef)
+0 sha ok fixed fd4be09c5a93 base 0135ad654407
+1 FIXED-typed nets: fixed db 3930, counted base 0
+1 OT_RESTORE restored 3930 unchanged 204910 failed 0
+1 db under test b87f4ebe3da1d948a9e8eaa1ca2101ac4553050d24ade5793b21f357b8ee3524
+2 GATE-5 PASS signal 208840 -> 208840 wired 208840 -> 208840 open 0 -> 0
+== 2026-12-19T17:08:31Z slw_st_a_v1__clfc5867a6__pvf82a6c28 chain C1 RESUME on epyc10 rt=/srv/opentallas-scratch3/claude/rt-data/bd183206880c image=openroad/orfs:asap7lock-ot6 (0ccf995aeaef)
+R sha ok test b87f4ebe3da1 base 0135ad654407
+3 DRC_TRUTH markers 497 class_a 417 class_b 0 real 0 odb b87f4ebe3da1
+4 short None 0 0
+== 2026-12-19T17:29:17Z slw_st_a_v1__clfc5867a6__pvf82a6c28 stop after short scan on epyc10 (route_bind runs on a host that admits 160 GB)
+== 2026-12-19T17:30:35Z slw_st_a_v1__clfc5867a6__pvf82a6c28 chain C1 RESUME on epyc8 rt=/srv/opentallas-scratch2/claude/rt/cf0840f51f00 image=openroad/orfs:asap7lock-ot6 (bb6f6068fa3b)
+R sha ok test b87f4ebe3da1 base 0135ad654407
+3 DRC_TRUTH markers 497 class_a 417 class_b 0 real 0 odb b87f4ebe3da1
+4 short None 0 0

@@ -1,0 +1,6 @@
+ot-run: epyc10         admits   398 GB (avail 522, reserve 0, fresh 0, peak 185.1, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 45/96 running 13 disk 177 GB 
+ot-run: -> epyc10
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/bd183206880c (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on civil-redfish as oth-ubuntu-749646-1797700115 after 1 s
+DRC_TRUTH markers 497 class_a 417 class_b 0 real 0 odb b87f4ebe3da1
+ot-run: RAN on epyc10 (unit oth-ubuntu-749646-1797700115): exit 0

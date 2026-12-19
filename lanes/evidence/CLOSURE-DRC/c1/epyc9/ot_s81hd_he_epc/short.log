@@ -1,0 +1,4 @@
+ECO_ROUTE_GATE CLEAN {"shorts": 0, "pairs": 0, "macro_overlaps": 0, "shapes": 6940442, "first": [], "report": "/srv/opentallas-scratch2/claude/CLOSURE-DRC/c1/ot_s81hd_he_epc/short.json", "log": "/srv/opentallas-scratch2/claude/CLOSURE-DRC/c1/ot_s81hd_he_epc/short.log"}
+SHORT_SCAN ot_s81hd_he_epc pins expected - / inspected 2448
+ODB_SHORT_SCAN ot_s81hd_he_epc shapes 6940442 shorts 0 (pairs 0) macro_overlaps 0 wired 67212 of 67393 nets load 19s scan 17s
+ODB_SHORT_SCAN LOADED ot_s81hd_he_epc {"wired": 67212, "special": 2, "block_pin_shapes": 2546, "macros": 36, "macro_pin_shapes": 11484, "macro_obs_shapes": 144, "cell_insts": 216491, "cell_pin_shapes": 992948, "open_pg_pins_mapped": 0, "open_pg_pins_skipped": 0, "open_signal_pins": 432}

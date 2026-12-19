@@ -1,0 +1,39 @@
+ot-run: epyc8          admits   209 GB (avail 396, reserve 0, fresh 0, peak 1387.4, headroom 0, waiters 15/1066 GB, oldest 0.3 h) load 103/96 running 49 disk 453 GB 
+ot-run: -> epyc8
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/774870d96e69 (current; TOOLSTALE reference for the whole run)
+ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable -149 - 48 headroom - -52 expected growth of 49 running [stage peaks 418 GB over 58 build procs] (x0) - 0 unstarted = -145 GB vs expected peak 160 GB of class 'route_bind.py:check' (p90 of its completed runs, else the request), admissible 0 GB [avail=396 grow=-52 ledger=545 class=ordinary]
+ot-heavy: NOT RUN: admission lock busy on outgoing-giraffe within 600 s
+OT-RUN-EVIDENCE ./route_bind.log: ot-run: epyc8          admits   209 GB (avail 396, reserve 0, fresh 0, peak 1387.4, headroom 0, waiters 15/1066 GB, oldest 0.3 h) load 103/96 running 49 disk 453 GB 
+OT-RUN-EVIDENCE ./route_bind.log: ot-run: -> epyc8
+OT-RUN-EVIDENCE ./route_bind.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/774870d96e69 (current; TOOLSTALE reference for the whole run)
+OT-RUN-EVIDENCE ./route_bind.log: ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable -149 - 48 headroom - -52 expected growth of 49 running [stage peaks 418 GB over 58 build procs] (x0) - 0 unstarted = -145 GB vs expected peak 160 GB of class 'route_bind.py:check' (p90 of its completed runs, else the request
+OT-RUN-EVIDENCE ./route_bind.log: ot-heavy: NOT RUN: admission lock busy on outgoing-giraffe within 600 s
+ot-run: REBALANCE: not admitted on epyc8 within 600 s; placing again
+ot-run: BLOCKED 10 min: --disk 20 GB (default); no refusal on the ot-run side: the host queue (ot-heavy memory / load / slot) holds it, see its BLOCKED line
+ot-run: -> epyc8
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/82504eeb28b3 (current; TOOLSTALE reference for the whole run)
+ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable -159 - 48 headroom - -56 expected growth of 54 running [stage peaks 84 GB over 46 build procs] (x0) - 0 unstarted = -151 GB vs expected peak 160 GB of class 'route_bind.py:check' (p90 of its completed runs, else the request), admissible 0 GB [avail=428 grow=-56 ledger=587 class=ordinary]
+ot-heavy: NOT RUN: admission lock busy on outgoing-giraffe within 600 s
+OT-RUN-EVIDENCE ./route_bind.log: ot-run: REBALANCE: not admitted on epyc8 within 600 s; placing again
+OT-RUN-EVIDENCE ./route_bind.log: ot-run: BLOCKED 10 min: --disk 20 GB (default); no refusal on the ot-run side: the host queue (ot-heavy memory / load / slot) holds it, see its BLOCKED line
+OT-RUN-EVIDENCE ./route_bind.log: ot-run: -> epyc8
+OT-RUN-EVIDENCE ./route_bind.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/82504eeb28b3 (current; TOOLSTALE reference for the whole run)
+OT-RUN-EVIDENCE ./route_bind.log: ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable -159 - 48 headroom - -56 expected growth of 54 running [stage peaks 84 GB over 46 build procs] (x0) - 0 unstarted = -151 GB vs expected peak 160 GB of class 'route_bind.py:check' (p90 of its completed runs, else the request)
+OT-RUN-EVIDENCE ./route_bind.log: ot-heavy: NOT RUN: admission lock busy on outgoing-giraffe within 600 s
+ot-run: REBALANCE: not admitted on epyc8 within 600 s; placing again
+ot-run: BLOCKED 20 min: --disk 20 GB (default); no refusal on the ot-run side: the host queue (ot-heavy memory / load / slot) holds it, see its BLOCKED line
+ot-run: -> epyc8
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/cf0840f51f00 (current; TOOLSTALE reference for the whole run)
+ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable -52 - 48 headroom - -18 expected growth of 56 running [stage peaks 180 GB over 43 build procs] (x0) - 0 unstarted = -82 GB vs expected peak 160 GB of class 'route_bind.py:check' (p90 of its completed runs, else the request), admissible 0 GB [avail=431 grow=-18 ledger=483 class=ordinary]
+ot-heavy: NOT RUN: admission lock busy on outgoing-giraffe within 600 s
+OT-RUN-EVIDENCE ./route_bind.log: ot-run: REBALANCE: not admitted on epyc8 within 600 s; placing again
+OT-RUN-EVIDENCE ./route_bind.log: ot-run: BLOCKED 20 min: --disk 20 GB (default); no refusal on the ot-run side: the host queue (ot-heavy memory / load / slot) holds it, see its BLOCKED line
+OT-RUN-EVIDENCE ./route_bind.log: ot-run: -> epyc8
+OT-RUN-EVIDENCE ./route_bind.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/cf0840f51f00 (current; TOOLSTALE reference for the whole run)
+OT-RUN-EVIDENCE ./route_bind.log: ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable -52 - 48 headroom - -18 expected growth of 56 running [stage peaks 180 GB over 43 build procs] (x0) - 0 unstarted = -82 GB vs expected peak 160 GB of class 'route_bind.py:check' (p90 of its completed runs, else the request),
+OT-RUN-EVIDENCE ./route_bind.log: ot-heavy: NOT RUN: admission lock busy on outgoing-giraffe within 600 s
+ot-run: REBALANCE: not admitted on epyc8 within 600 s; placing again
+ot-run: BLOCKED 30 min: --disk 20 GB (default); no refusal on the ot-run side: the host queue (ot-heavy memory / load / slot) holds it, see its BLOCKED line
+ot-run: -> epyc8 (will queue: admits 0 GB < 160 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/617e02731ddf (current; TOOLSTALE reference for the whole run)
+ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable -6 - 48 headroom - -2 expected growth of 54 running [stage peaks 355 GB over 29 build procs] (x0) - 0 unstarted = -52 GB vs expected peak 160 GB of class 'route_bind.py:check' (p90 of its completed runs, else the request), admissible 0 GB [avail=30 grow=-2 ledger=36 class=ordinary]

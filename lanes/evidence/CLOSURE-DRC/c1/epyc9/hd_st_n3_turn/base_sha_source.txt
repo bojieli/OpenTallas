@@ -1,0 +1,1 @@
+counted base sha ec0e39f336caa58811d2307dc107190732a3cac7a2527a6f1f07ef45ed9ceb14 read from intel2:~/coord/lanes/STAGE1-TALLY.tsv col9 row hd_st_n3_turn (tally commit 7c9d55e12fd); repaired db 1ea99c375d2ecfbceef09ba8cdd49a8e3278c24b8d1b1f87ee6ec2a3270f5637 from epyc14:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/rip/hd_st_n3_turn/r1/out/hei_routed.odb

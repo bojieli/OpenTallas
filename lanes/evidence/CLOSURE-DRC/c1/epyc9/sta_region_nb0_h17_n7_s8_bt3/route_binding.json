@@ -1,0 +1,28 @@
+{
+ "schema": "opentallas.route_binding.v1",
+ "entries": [
+  {
+   "kind": "router",
+   "odb": "6_final.odb",
+   "odb_sha256": "1d8230501dac787f4537751546170a1af8386e02f868ea896ac5bec589ddd38a",
+   "drc": 26,
+   "antenna": null,
+   "tool": "route_bind check-only",
+   "how": "router check-only (detailed_route -droute_end_iter 0 on a copy that the geometry digest shows equal to this database); count = its DRC report",
+   "written_by": "route_bind",
+   "report": "route_binding.1d8230501dac787f.drc.rpt",
+   "report_sha256": "d1b042ba6c20fe187c33b2a17fd97ec6bc5df9fdb7a586581d57972e0f00affc",
+   "violations": 26,
+   "obstructions": 0,
+   "open_nets": 0,
+   "nets_checked": 63801,
+   "evidence": {
+    "rpt": "route_binding.1d8230501dac787f.drc.rpt",
+    "rpt_sha256": "d1b042ba6c20fe187c33b2a17fd97ec6bc5df9fdb7a586581d57972e0f00affc",
+    "log": "route_binding.1d8230501dac787f.router.log",
+    "log_sha256": "565c16a11dc10486a35c1c2178c5c3ed72ed989fa4d3f34c173c11a9637bd8a8"
+   },
+   "at": "2026-12-19T17:27:00+00:00"
+  }
+ ]
+}

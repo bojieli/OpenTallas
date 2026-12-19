@@ -1,0 +1,4 @@
+ECO_ROUTE_GATE CLEAN {"shorts": 0, "pairs": 0, "macro_overlaps": 0, "shapes": 85686017, "first": [], "report": "/srv/opentallas-scratch2/claude/CLOSURE-DRC/c1/sle_st_a_v2__pv4242de79/short.json", "log": "/srv/opentallas-scratch2/claude/CLOSURE-DRC/c1/sle_st_a_v2__pv4242de79/short.log"}
+_a_v2__pv4242de79 pins expected - / inspected 10652
+ODB_SHORT_SCAN sle_st_a_v2__pv4242de79 shapes 85686017 shorts 0 (pairs 0) macro_overlaps 0 wired 143696 of 144123 nets load 137s scan 168s
+ODB_SHORT_SCAN LOADED sle_st_a_v2__pv4242de79 {"wired": 143696, "special": 2, "block_pin_shapes": 10791, "macros": 14, "macro_pin_shapes": 16021, "macro_obs_shapes": 86, "cell_insts": 2339593, "cell_pin_shapes": 5714459, "open_pg_pins_mapped": 0, "open_pg_pins_skipped": 0, "open_signal_pins": 964}

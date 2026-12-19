@@ -1,0 +1,3 @@
+== 2026-12-19T17:01:08Z ot_s81_kp4_dchn chain C1 RESUME on epyc7 rt=/srv/opentallas-scratch2/claude/rt/a8a46c3531e0 image=openroad/orfs:asap7lock-ot6 (ba2281ec34eb)
+R sha ok test a62b66e20f2c base 3afdd80f74ad
+== ot_s81_kp4_dchn: chain session 2350255 on epyc7 stopped while waiting for memory; drc_truth + short scan go to epyc10 (COORD 12-19)

@@ -1,0 +1,5 @@
+ot-run: epyc7          admits   169 GB (avail 334, reserve 0, fresh 0, peak 320.7, headroom 0, waiters 11/830 GB, oldest 0.1 h) load 132/96 running 28 disk 3360 GB 
+ot-run: -> epyc7
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/a8a46c3531e0 (current; TOOLSTALE reference for the whole run)
+ot-heavy: waiting for memory on loved-redfish: SIMPLE_PEAK: MemAvailable -25 - 48 headroom - -9 expected growth of 28 running [stage peaks 220 GB over 30 build procs] (x0) - 0 unstarted = -64 GB vs expected peak 64 GB of class 'drc_truth.py' (p90 of its completed runs, else the request), admissible 0 GB [avail=334 grow=-9 ledger=359 class=ordinary]
+ot-run: interrupted (signal 15 from pid 2519805 (exited; parent 2519803 (RM -s 2266662; sleep 2; pgrep -s 2266662 >/dev/null && pkill -KILL -s 2266662; echo '== ot_s81hd_elemA_cv: chain session 2266662 on epyc7 stopped while waiting for memory; drc_truth + short scan go to epyc10 (COORD 12-19)' >> /srv/opentallas-scratch2/claude/CLOSURE-DRC/c1/ot_s81hd_elemA_cv/chain.log))); cancellation requested on epyc7: START STATE UNKNOWN; verify canonical remote unit/payload before any successor

@@ -1,0 +1,7 @@
+ot-run: epyc9          admits   195 GB (avail 374, reserve 0, fresh 0, peak 1425.7, headroom 0, waiters 2/320 GB, oldest 0.1 h) load 86/96 running 64 disk 272 GB 
+ot-run: -> epyc9
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/774870d96e69 (current; TOOLSTALE reference for the whole run)
+ot-heavy: waiting for memory on renewed-glider: SIMPLE_PEAK: MemAvailable 65 - 48 headroom - 23 expected growth of 64 running [stage peaks 311 GB over 43 build procs] (x0) - 0 unstarted = -6 GB vs expected peak 160 GB of class 'route_bind.py:check' (p90 of its completed runs, else the request), admissible 0 GB [avail=375 grow=23 ledger=310 class=ordinary]
+ot-heavy: admitted on renewed-glider as oth-ubuntu-2929508-1797700187 after 546 s
+/srv/opentallas-scratch2/claude/CLOSURE-DRC/c1/sta_region_nb0_h17_n7_s8_bt3/route_binding.json
+ot-run: RAN on epyc9 (unit oth-ubuntu-2929508-1797700187): exit 0

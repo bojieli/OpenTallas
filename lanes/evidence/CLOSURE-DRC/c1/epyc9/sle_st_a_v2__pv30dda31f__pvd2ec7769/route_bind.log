@@ -1,0 +1,15 @@
+ot-run: epyc9          admits    88 GB (avail 210, reserve 0, fresh 0, peak 1332.6, headroom 0, waiters 4/192 GB, oldest 0.1 h) load 169/96 running 69 disk 1089 GB 
+ot-run: -> epyc9 (will queue: admits 88 GB < 160 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/cf0840f51f00 (current; TOOLSTALE reference for the whole run)
+ot-heavy: waiting for memory on renewed-glider: SIMPLE_PEAK: MemAvailable 90 - 48 headroom - 31 expected growth of 69 running [stage peaks 690 GB over 50 build procs] (x0) - 0 unstarted = 10 GB vs expected peak 160 GB of class 'route_bind.py:check' (p90 of its completed runs, else the request), admissible 10 GB [avail=207 grow=31 ledger=117 class=ordinary]
+ot-heavy: NOT RUN: admission lock busy on renewed-glider within 600 s
+OT-RUN-EVIDENCE ./route_bind.log: ot-run: epyc9          admits    88 GB (avail 210, reserve 0, fresh 0, peak 1332.6, headroom 0, waiters 4/192 GB, oldest 0.1 h) load 169/96 running 69 disk 1089 GB 
+OT-RUN-EVIDENCE ./route_bind.log: ot-run: -> epyc9 (will queue: admits 88 GB < 160 GB)
+OT-RUN-EVIDENCE ./route_bind.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/cf0840f51f00 (current; TOOLSTALE reference for the whole run)
+OT-RUN-EVIDENCE ./route_bind.log: ot-heavy: waiting for memory on renewed-glider: SIMPLE_PEAK: MemAvailable 90 - 48 headroom - 31 expected growth of 69 running [stage peaks 690 GB over 50 build procs] (x0) - 0 unstarted = 10 GB vs expected peak 160 GB of class 'route_bind.py:check' (p90 of its completed runs, else the request), admi
+OT-RUN-EVIDENCE ./route_bind.log: ot-heavy: NOT RUN: admission lock busy on renewed-glider within 600 s
+ot-run: REBALANCE: not admitted on epyc9 within 600 s; placing again
+ot-run: BLOCKED 10 min: --disk 20 GB (default); no refusal on the ot-run side: the host queue (ot-heavy memory / load / slot) holds it, see its BLOCKED line
+ot-run: -> epyc9 (will queue: admits 60 GB < 160 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/617e02731ddf (current; TOOLSTALE reference for the whole run)
+ot-heavy: waiting for memory on renewed-glider: SIMPLE_PEAK: MemAvailable 82 - 48 headroom - 29 expected growth of 69 running [stage peaks 675 GB over 45 build procs] (x0) - 0 unstarted = 5 GB vs expected peak 160 GB of class 'route_bind.py:check' (p90 of its completed runs, else the request), admissible 5 GB [avail=165 grow=29 ledger=83 class=ordinary]

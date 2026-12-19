@@ -1,0 +1,4 @@
+ECO_ROUTE_GATE CLEAN {"shorts": 0, "pairs": 0, "macro_overlaps": 0, "shapes": 96780966, "first": [], "report": "/srv/opentallas-scratch2/claude/CLOSURE-DRC/c1/hd_st_n3_turn/short.json", "log": "/srv/opentallas-scratch2/claude/CLOSURE-DRC/c1/hd_st_n3_turn/short.log"}
+DB_SHORT_SCAN ot_s81hd_st_n3_turn pins expected - / inspected 2120
+ODB_SHORT_SCAN ot_s81hd_st_n3_turn shapes 96780966 shorts 0 (pairs 0) macro_overlaps 0 wired 63883 of 63913 nets load 146s scan 214s
+ODB_SHORT_SCAN LOADED ot_s81hd_st_n3_turn {"wired": 63883, "special": 2, "block_pin_shapes": 2417, "macros": 0, "macro_pin_shapes": 0, "macro_obs_shapes": 0, "cell_insts": 2626528, "cell_pin_shapes": 5744375, "open_pg_pins_mapped": 0, "open_pg_pins_skipped": 0, "open_signal_pins": 377}

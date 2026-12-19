@@ -1,0 +1,9 @@
+== 2026-12-19T17:04:38Z ot_s81hd_he_epc chain C1 RESUME on epyc10 rt=/srv/opentallas-scratch3/claude/rt-data/bd183206880c image=openroad/orfs:asap7lock-ot6 (0ccf995aeaef)
+R sha ok test 414277bbb5ae base 63bb24d399d3
+3 DRC_TRUTH markers 248 class_a 215 class_b 0 real 0 odb 414277bbb5ae
+4 short None 0 0
+== 2026-12-19T17:06:45Z ot_s81hd_he_epc stop after short scan on epyc10 (route_bind runs on a host that admits 160 GB)
+== 2026-12-19T17:08:22Z ot_s81hd_he_epc chain C1 RESUME on epyc9 rt=/srv/opentallas-scratch2/claude/rt/bd183206880c image=openroad/orfs:asap7lock-ot6 (564af5a390ba)
+R sha ok test 414277bbb5ae base 63bb24d399d3
+3 DRC_TRUTH markers 248 class_a 215 class_b 0 real 0 odb 414277bbb5ae
+4 short None 0 0

@@ -1,0 +1,11 @@
+== 2026-12-19T17:06:00Z sta_region_nb0_h17_n7_s8_bt3 chain C1 (full front half) on epyc10 rt=/srv/opentallas-scratch3/claude/rt-data/bd183206880c image=openroad/orfs:asap7lock-ot6 (0ccf995aeaef)
+0 sha ok fixed 0842e7bebc2c base 59466e53427f
+1 FIXED-typed nets: fixed db 970, counted base 0
+1 OT_RESTORE restored 970 unchanged 62831 failed 0
+1 db under test 1d8230501dac787f4537751546170a1af8386e02f868ea896ac5bec589ddd38a
+2 GATE-5 PASS signal 63801 -> 63801 wired 63801 -> 63801 open 0 -> 0
+== 2026-12-19T17:06:20Z sta_region_nb0_h17_n7_s8_bt3 chain C1 RESUME on epyc10 rt=/srv/opentallas-scratch3/claude/rt-data/bd183206880c image=openroad/orfs:asap7lock-ot6 (0ccf995aeaef)
+R sha ok test 1d8230501dac base 59466e53427f
+3 DRC_TRUTH markers 97 class_a 85 class_b 0 real 0 odb 1d8230501dac
+4 short None 0 0
+== 2026-12-19T17:08:19Z sta_region_nb0_h17_n7_s8_bt3 stop after short scan on epyc10 (route_bind runs on a host that admits 160 GB)

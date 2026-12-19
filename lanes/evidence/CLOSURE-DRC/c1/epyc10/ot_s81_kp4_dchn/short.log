@@ -1,0 +1,4 @@
+ECO_ROUTE_GATE CLEAN {"shorts": 0, "pairs": 0, "macro_overlaps": 0, "shapes": 16996136, "first": [], "report": "/srv/opentallas-scratch2/claude/CLOSURE-DRC/c1/ot_s81_kp4_dchn/short.json", "log": "/srv/opentallas-scratch2/claude/CLOSURE-DRC/c1/ot_s81_kp4_dchn/short.log"}
+HORT_SCAN ot_s81_kp4_dchn pins expected - / inspected 947
+ODB_SHORT_SCAN ot_s81_kp4_dchn shapes 16996136 shorts 0 (pairs 0) macro_overlaps 0 wired 179097 of 179099 nets load 56s scan 38s
+ODB_SHORT_SCAN LOADED ot_s81_kp4_dchn {"wired": 179097, "special": 2, "block_pin_shapes": 1069, "macros": 0, "macro_pin_shapes": 0, "macro_obs_shapes": 0, "cell_insts": 378003, "cell_pin_shapes": 2349444, "open_pg_pins_mapped": 0, "open_pg_pins_skipped": 0, "open_signal_pins": 150}

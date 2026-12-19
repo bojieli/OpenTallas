@@ -1,0 +1,15 @@
+ot-run: epyc8          admits   223 GB (avail 418, reserve 0, fresh 0, peak 2141.1, headroom 0, waiters 11/696 GB, oldest 0.7 h) load 77/96 running 56 disk 387 GB 
+ot-run: -> epyc8
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/cf0840f51f00 (current; TOOLSTALE reference for the whole run)
+ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable -30 - 48 headroom - -11 expected growth of 56 running [stage peaks 326 GB over 48 build procs] (x0) - 0 unstarted = -68 GB vs expected peak 160 GB of class 'route_bind.py:check' (p90 of its completed runs, else the request), admissible 0 GB [avail=419 grow=-11 ledger=449 class=ordinary]
+ot-heavy: NOT RUN: admission lock busy on outgoing-giraffe within 600 s
+OT-RUN-EVIDENCE ./route_bind.log: ot-run: epyc8          admits   223 GB (avail 418, reserve 0, fresh 0, peak 2141.1, headroom 0, waiters 11/696 GB, oldest 0.7 h) load 77/96 running 56 disk 387 GB 
+OT-RUN-EVIDENCE ./route_bind.log: ot-run: -> epyc8
+OT-RUN-EVIDENCE ./route_bind.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/cf0840f51f00 (current; TOOLSTALE reference for the whole run)
+OT-RUN-EVIDENCE ./route_bind.log: ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable -30 - 48 headroom - -11 expected growth of 56 running [stage peaks 326 GB over 48 build procs] (x0) - 0 unstarted = -68 GB vs expected peak 160 GB of class 'route_bind.py:check' (p90 of its completed runs, else the request),
+OT-RUN-EVIDENCE ./route_bind.log: ot-heavy: NOT RUN: admission lock busy on outgoing-giraffe within 600 s
+ot-run: REBALANCE: not admitted on epyc8 within 600 s; placing again
+ot-run: BLOCKED 10 min: --disk 20 GB (default); no refusal on the ot-run side: the host queue (ot-heavy memory / load / slot) holds it, see its BLOCKED line
+ot-run: -> epyc8
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/617e02731ddf (current; TOOLSTALE reference for the whole run)
+ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable 11 - 48 headroom - 4 expected growth of 60 running [stage peaks 484 GB over 58 build procs] (x0) - 0 unstarted = -41 GB vs expected peak 160 GB of class 'route_bind.py:check' (p90 of its completed runs, else the request), admissible 0 GB [avail=495 grow=4 ledger=484 class=ordinary]

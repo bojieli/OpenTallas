@@ -1,0 +1,4 @@
+ECO_ROUTE_GATE CLEAN {"shorts": 0, "pairs": 0, "macro_overlaps": 0, "shapes": 4985518, "first": [], "report": "/srv/opentallas-scratch2/claude/CLOSURE-DRC/c1/sta_region_nb0_h17_n7_s8_bt3/short.json", "log": "/srv/opentallas-scratch2/claude/CLOSURE-DRC/c1/sta_region_nb0_h17_n7_s8_bt3/short.log"}
+h17_n7_s8_bt3 pins expected - / inspected 496
+ODB_SHORT_SCAN sta_region_nb0_h17_n7_s8_bt3 shapes 4985518 shorts 0 (pairs 0) macro_overlaps 0 wired 63801 of 64319 nets load 15s scan 11s
+ODB_SHORT_SCAN LOADED sta_region_nb0_h17_n7_s8_bt3 {"wired": 63801, "special": 2, "block_pin_shapes": 568, "macros": 5, "macro_pin_shapes": 1245, "macro_obs_shapes": 20, "cell_insts": 167488, "cell_pin_shapes": 903563, "open_pg_pins_mapped": 0, "open_pg_pins_skipped": 0, "open_signal_pins": 534}

@@ -1,0 +1,43 @@
+{
+ "schema": "opentallas.route_digest.v2",
+ "seed_digest": "056f4713067ee9e45c7523ddebe8894f8b4d079b5201600aaba15f3c4f446f68",
+ "final_digest": "056f4713067ee9e45c7523ddebe8894f8b4d079b5201600aaba15f3c4f446f68",
+ "equal": true,
+ "difference": {},
+ "counts": {
+  "header": 32,
+  "instances": 167493,
+  "masters": 91,
+  "nets": 64317,
+  "nondefaultrules": 1,
+  "pins": 496,
+  "specialnets": 2,
+  "tech": 1,
+  "vias": 7
+ },
+ "added_fillers": 0,
+ "added_filler_masters": {},
+ "rejected": 0,
+ "rejected_why": [],
+ "halo": {
+  "layer": "M1",
+  "spacing": 18,
+  "eol": 31
+ },
+ "metal_only": true,
+ "untapered": {
+  "final_nets": 11,
+  "final_segments": 34
+ },
+ "unserialised": {
+  "n": 0,
+  "first": []
+ },
+ "opens": {
+  "checked": 63801,
+  "open": 0,
+  "unresolved": 0,
+  "first": []
+ },
+ "seed_cached": false
+}

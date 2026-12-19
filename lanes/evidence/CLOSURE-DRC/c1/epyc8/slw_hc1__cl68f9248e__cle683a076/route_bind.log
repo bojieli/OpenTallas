@@ -1,0 +1,4 @@
+ot-run: epyc8          admits     0 GB (avail 21, reserve 0, fresh 0, peak 490.6, headroom 0, waiters 11/691 GB, oldest 0.8 h) load 206/96 running 53 disk 376 GB 
+ot-run: -> epyc8 (will queue: admits 0 GB < 160 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/617e02731ddf (current; TOOLSTALE reference for the whole run)
+ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable -6 - 48 headroom - -2 expected growth of 53 running [stage peaks 242 GB over 16 build procs] (x0) - 0 unstarted = -52 GB vs expected peak 160 GB of class 'route_bind.py:check' (p90 of its completed runs, else the request), admissible 0 GB [avail=22 grow=-2 ledger=28 class=ordinary]
