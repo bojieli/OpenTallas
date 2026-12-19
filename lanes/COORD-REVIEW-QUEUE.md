@@ -84021,3 +84021,19 @@ intel3: ok
 - OPS-LANE 14:52 PST trend: intel3 scratch2 155700 MB.
 - 2026-12-19 14:52 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 74 GB of 1007, scratch2 free 338 GB, load 425.19 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-19 14:52 PST DIED [SIGNED-DRC-SWEEP2] ot-run oth-ubuntu-3241560-1797719401 on civil-redfish: rc=1 after 1362 s, ended 22:52:39, log /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079/run.log, cmd: --die --mem 64 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079 - | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: DRC_TRUTH markers 4610 class_a 1502 class_b 2824 real 27 odb 156725189dee | evidence=./run.log: ot-run: -> epyc10 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/4913d2f7347b (current; TOOLSTALE reference for the whole run) ./run.log: ot-heavy: admitted on civil-redfish as oth-ubuntu-3241560-1797719401 after 1 s ./run.log: ot-heavy
+- OPS-LANE 14:52 PST trend: epyc10 scratch2 640354 MB (floor 50 GB), epyc14 scratch2 1842020 MB (floor 150 GB).
+- 2026-12-19 14:52 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 94 GB of 1007, scratch2 free 1056 GB, load 303.06 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-19 14:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-19 14:52 PST: 189 running jobs, PROGRESSING 147, PLATEAU 0, SLOW 29, NO-PROGRESS 13, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 84.2 h job 87.2 h: no new meaningful log line for 83.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc14 gen 3_5_place_dp stage 28.6 h job 29.8 h: no new meaningful log line for 28.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc8 svc_lo_dsdv_svc_rs__t3 3_5_place_dp stage 25.7 h job 28.3 h: no new meaningful log line for 25.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 25.3 h job 26.5 h: no new meaningful log line for 25.0 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 25.1 h job 26.5 h: no new meaningful log line for 24.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 23.4 h job 24.6 h: no new meaningful log line for 23.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 23.3 h job 24.5 h: no new meaningful log line for 23.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 hubWi_ptb bind stage 9.0 h job 9.2 h: last event 8.8 h ago, log write 8.8 h ago (8595 lines), cpu idle (hung)
+  NO-PROGRESS intel3 hubC_pt bind stage 7.1 h job 7.5 h: last event 6.8 h ago, log write 6.8 h ago (3565 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 v3band pre_CLOSUREKV_v3 stage 4.7 h job 5.7 h: last event 4.5 h ago, log write 4.5 h ago (534 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 c5_v3_reband_m9 marker_keeper stage 3.5 h job 3.5 h: last event 3.6 h ago, log write 3.6 h ago (3 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 c5_v3_reband_m11 marker_keeper stage 3.5 h job 3.5 h: last event 3.6 h ago, log write 3.6 h ago (3 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 9.5 h: no stage log, cpu idle 0.0 cores, job 9.5 h (hung)
