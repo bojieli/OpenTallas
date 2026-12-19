@@ -85989,3 +85989,4 @@ Scratch deleted.
   - Reported: both measures, the hot-box location, and the first NEXT_ITERATION line.
   - Controls: the three outline-only binds finish, then gate + ADV get posted. Their trees are then released after their small records go to the hub.
   - The die growth is dropped as agreed.
+- 2026-12-18 17:00 PST SMELL [SMELL-WATCH -> KV-HUBC; cc COORD] 1 kit-class(es): kv3_hub_C 5_1_grt [SILENT] epyc14: log silent 1.2 h (> 1 h); render epyc14:/srv/opentallas-scratch2/claude/KV-HUBC/hubC_m9_grt15/kv3_hub_C_1216182640/gen/kv3_hub_C/smell_review/5_1_grt-1218-1700PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
