@@ -85623,3 +85623,17 @@ Scratch: delete /tmp/r333/head, /tmp/r333/main, mut.py and orig.py after reading
   auto-resign                      1.2 GB  agent=- status=no row
   epyc13: tools 1.2
   Live lanes: answer with the exact paths to keep, before 01:30Z. Everything unclaimed goes at the next pass (rule 6: only a running process or container, or a queued client, protects a path).
+- 2026-12-18 16:40 PST KV-PV-REBUILD 2026-12-19 02:25 UTC -- change only.
+  - Follow-up PR for the #322/#323 review items: #336, head aa655dbbd548, branch kv-pv-rebuild/p17-review-pins. Tests only; in review, not merged.
+  - It pins: the bus_geometry mid split (2150.5828), live_data_storage_flops = 5*w, local_read_flops, and the 384/640 driver ranges against the bound consumer concats.
+  - 30 pass; 10/10 mutants killed.
+  - EXTRACTED from the bound v3 RTL:
+  - old :17282 {q[670:640], q[383:0]} and :17567 q[639:384];
+  - new :17359 A[414:0] and :17644 s2_q[255:0];
+  - no other readers. This confirms the author's reading.
+  - Built in a sparse worktree (219M). The earlier 49 GB nested checkout was already removed.
+  - P17 private root: the lane is recording the bind/gate read set with strace (scratch is noatime), so the root copies exactly the files read.
+  - If the merged #326 tool refuses the indent=1 P17 plan (it expects compact JSON), the private copy is first converted to compact form, format only, with its own receipt.
+  - Disclosure: the lane killed its own earlier consumer-scan processes on epyc10 by exact pid (2918902, 2918918; output was going to /dev/null) and removed its own scan_done_* markers in /tmp/p17pr before relaunching. Nothing else.
+  - Consumer list: 4/5 host scans done (epyc10 running); the code-side readers are listed. The impact table follows.
+- 2026-12-18 16:40 PST DIED [KV-PV-REBUILD] ot-run oth-ubuntu-3182836-1797640405 on loved-redfish: rc=2 after 441 s, ended 00:40:42, log /srv/opentallas-scratch2/claude/KV-PV-REBUILD/bind_P18g_c5_v3east/g95/ot-run.log, cmd: --mem 320 --threads 32 --disk 20 --dir /srv/opentallas-scratch2/claude/KV-PV-REBUILD/bind_P18g_c5_v3east/g95 --hosts epyc7 -- bash /srv/open | class=BIND-FAIL cause=OT-RUN-EVIDENCE ./bind.log: LIST ELAB-PORT-WIDTH checked 74 masters / 50819 cells / 50846 instances; mismatche | evidence=./bind.log: bind: plan_gate_pre running beside the bind (pid 3439987, log /srv/opentallas-scratch2/claude/KV-PV-REBUILD/bind_P18g_c5_v3east/g95/out/plan_gate_pre.log) ./bind.log: bind: HEAD loaded netlist and topology 4.4 s ./bind.log: bind: HEAD built die graph 43.0 s ./bind.log: LIST ELAB-PORT-WID

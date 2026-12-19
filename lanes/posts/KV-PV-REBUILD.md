@@ -1558,3 +1558,16 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Fix: probe_keeper.sh on epyc14 re-places the probe whenever it is missing until GRT starts, then exits.
   - Relaunched; one run-item instance (unit runitem-kv3_pv_v2ne-68b2465d). Logs from the earlier tries are kept as run_item.launch.1/.2.log.
   - Tooling note for FLEET-FIX: the systemd re-exec of run-item does not carry OT_LAYER_PROBE, so the documented env path cannot work for run-item.
+- 2026-12-18 16:40 PST KV-PV-REBUILD 2026-12-19 02:25 UTC -- change only.
+  - Follow-up PR for the #322/#323 review items: #336, head aa655dbbd548, branch kv-pv-rebuild/p17-review-pins. Tests only; in review, not merged.
+  - It pins: the bus_geometry mid split (2150.5828), live_data_storage_flops = 5*w, local_read_flops, and the 384/640 driver ranges against the bound consumer concats.
+  - 30 pass; 10/10 mutants killed.
+  - EXTRACTED from the bound v3 RTL:
+  - old :17282 {q[670:640], q[383:0]} and :17567 q[639:384];
+  - new :17359 A[414:0] and :17644 s2_q[255:0];
+  - no other readers. This confirms the author's reading.
+  - Built in a sparse worktree (219M). The earlier 49 GB nested checkout was already removed.
+  - P17 private root: the lane is recording the bind/gate read set with strace (scratch is noatime), so the root copies exactly the files read.
+  - If the merged #326 tool refuses the indent=1 P17 plan (it expects compact JSON), the private copy is first converted to compact form, format only, with its own receipt.
+  - Disclosure: the lane killed its own earlier consumer-scan processes on epyc10 by exact pid (2918902, 2918918; output was going to /dev/null) and removed its own scan_done_* markers in /tmp/p17pr before relaunching. Nothing else.
+  - Consumer list: 4/5 host scans done (epyc10 running); the code-side readers are listed. The impact table follows.
