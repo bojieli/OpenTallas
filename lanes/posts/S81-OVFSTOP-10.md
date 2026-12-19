@@ -2533,3 +2533,11 @@ Prediction: M11 total <= 999 is NOT claimed. The claim is that the H overflow at
   - In that frame the east strip is full again (g_cp[3] ends at 1468.8, edge taps at 1486.56 and 1494.72), so the finisher row can move only about 8.6 um.
   - A corrected c3x event will be built against the re-shaped frame: use the freed west strip, not an east shift.
 - **Confirmed as rebased:** t5 uxr north (+60.48 x on cores and taps, y moves unchanged), t7, t8 and t9 ringrouter+bank0 pitch.
+
+### 12-19 ~16:05Z c3x corrected event: NOT sent yet (root cause: the slots are orient MY)
+- s_4S_C (c3x) and s_4N_C (t5) are placed orient MY, so die-east is type-WEST. My original outline +60.48 grew the type east, which is die-WEST, where the gap is 0. That event was wrong in its frame as well as its port rows; S81-SVC-PLAN's re-shape (60.48 on the type-west) is the correct frame.
+- **In the re-shaped frame** (epyc8 S81-SVC-PLAN/plan_events_1219/planA2_mine.json):
+  - Widening the funnel west of g_cp[0] means moving u_cap and the 3 SRAM columns (23 macros) 60.48 into the freed west strip.
+  - Those strips hold 27 plan objects: 11 clock taps, 4 landing relays, 2 reader stages, rst_rl_227, reset local tap [89.661, 950.388], and 8 station points.
+  - That is a reset-tree re-derive, so the event is held until the c3xx_m11 baseline (oth-ubuntu-2374142-1797689750) stops and its hot box is re-read in the re-shaped frame.
+- S81-SVC-PLAN dropped all 14 c3x ops; its gates gate_compositeA2n and gate_compositeB2n run with 28 ops each. t5 uxr north is kept: a y move is unaffected by MY.
