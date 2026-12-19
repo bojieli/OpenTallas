@@ -6,13 +6,20 @@ Since #403 a DIE-BOUND pin moves a counted unit only onto a database with a FITS
 REWRITES the whole file from the tally and drops rows on other hashes.  This tool writes one row and never touches any other.
 
     die_fit_row.py DIE UNIT DB_SHA256 --ports PORTS.json[.gz] --pins PINS.json[.gz] --tally STAGE1-TALLY.tsv
-                   [--slot-outlines SLOT-OUTLINES.tsv] [--file lanes/DIE-FIT.tsv] [--write]
+                   [--candidates CANDIDATES-WAITING.tsv] [--index ARCHIVE-INDEX.json] [--slot-outlines SLOT-OUTLINES.tsv] [--file lanes/DIE-FIT.tsv] [--write]
 
 Default is a DRY RUN: the one row and the unified diff the append would make; the file is not touched.  --write appends exactly one row
 (flock on the file, timestamped backup, header checked first, one row per (die, unit, db12), append only) and needs --slot-outlines
 (a FITS row without the outline check would be a verdict nobody measured).  The verdict is recomputed here by fit_verdict(); there is no
-way to pass one in.  Refusals exit 2 and print no verdict: unreadable files, a pin dump of another sha or with an error, a sha that is
-not in the tally for (die, unit), a NOT-CHECKED verdict (a non-measurement is not a row), a duplicate key, another header.
+way to pass one in.
+
+The database must be known: a row of the tally for (die, unit) with this odb_sha256 (stage1 / signed from that row), or, for a pin-swap target that is still
+an uncounted CANDIDATE, a row of --candidates (lanes/CANDIDATES-WAITING.tsv) or --index (archive index, odb_sha256 column) for the same die and unit (the row then
+says stage1 no / signed no).  A sha known to none of them, or a candidate of another die or unit, is refused.  --tally is always required.
+
+Known mismatch with the spec text: fitcmp.py (kept as is) puts a core-face pin that is off position (> 1 um) in `moved` (PIN-MOVED), not in the soft
+STRAP-OR-TAP-POSITION class the spec says; only faces other than E/W/N/S/core are soft.  Refusals exit 2 and print no verdict: unreadable files, a pin dump of another sha or with an error, a sha that is
+known to none of tally / candidates / index for (die, unit), a NOT-CHECKED verdict (a non-measurement is not a row), a duplicate key, another header.
 
 fit_verdict is the comparison of fitcmp.py moved here as a pure function, same rules in the same order.  Producing a pin dump for a new
 database (defx / odbx) is a separate step: without one the tool says so and stops.
@@ -178,7 +185,7 @@ def _load_json(path, what):
 
 
 def read_tally(path, die, unit, sha):
-    """-> (stage1, signed) of the tally row for (die, unit) whose odb_sha256 is `sha`"""
+    """-> (stage1, signed) of the tally row for (die, unit) whose odb_sha256 is `sha`, or None when the tally has no such row"""
     try:
         lines = [ln for ln in Path(path).read_text().split("\n") if not ln.startswith("#")]
     except OSError as e:
@@ -186,7 +193,46 @@ def read_tally(path, die, unit, sha):
     for r in csv.DictReader(lines, delimiter="\t", quoting=3):
         if r.get("die") == die and r.get("unit") == unit and r.get("odb_sha256") == sha:
             return r.get("stage1") or "", r.get("signed") or ""
-    raise Refused("%s %s database %s is not in the tally %s: a row for a database nobody counts" % (die, unit, sha[:12], path))
+    return None
+
+
+def is_candidate(die, unit, sha, candidates=None, index=None):
+    """True when `sha` is a candidate database of (die, unit): a row of lanes/CANDIDATES-WAITING.tsv (die, unit, counted record, candidate record, candidate
+    database, ...; written by every publish) or a row of the archive index whose odb_sha256 column is `sha` (die as the archive names it, element = unit).
+    A candidate of another die or unit is not one."""
+    if candidates:
+        try:
+            text = Path(candidates).read_text()
+        except OSError as e:
+            raise Refused("cannot read the candidates %s: %s" % (candidates, e))
+        for ln in text.split("\n"):
+            f = ln.split("\t")
+            if not ln.startswith("#") and len(f) >= 5 and (f[0], f[1], f[4]) == (die, unit, sha):
+                return True
+    if index:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "autopilot"))
+        from swap_allowed import TALLY_TO_ARCHIVE
+        try:
+            lines = (json.loads(Path(index).read_text()).get("agidock_index_tsv") or "").splitlines()
+        except (OSError, ValueError) as e:
+            raise Refused("cannot read the archive index %s: %s" % (index, e))
+        head = lines[0].split("\t") if lines else []
+        for ln in lines[1:]:
+            r = dict(zip(head, ln.split("\t")))
+            if (r.get("die"), r.get("element"), r.get("odb_sha256")) == (TALLY_TO_ARCHIVE.get(die), unit, sha):
+                return True
+    return False
+
+
+def stage1_signed(a, die, unit, sha):
+    """-> (stage1, signed): the tally row of that database when it is counted; a candidate database (uncounted) is stage1 no / signed no"""
+    t = read_tally(a.tally, die, unit, sha)
+    if t is not None:
+        return t
+    if is_candidate(die, unit, sha, a.candidates, a.index):
+        return "no", "no"
+    raise Refused("%s %s database %s is in neither the tally %s nor the candidates / archive index given (--candidates, --index): a row for a database nobody knows"
+                  % (die, unit, sha[:12], a.tally))
 
 
 def read_slot(path, die, unit):
@@ -212,7 +258,7 @@ def build(a):
     sha = a.sha
     if not re.fullmatch(r"[0-9a-f]{64}", sha):
         raise Refused("DB_SHA256 must be 64 lowercase hex")
-    stage1, signed = read_tally(a.tally, a.die, a.unit, sha)
+    stage1, signed = stage1_signed(a, a.die, a.unit, sha)
     ports = _load_json(a.ports, "ports file")
     P = ports.get(a.unit) if isinstance(ports, dict) else None
     if not P:
@@ -239,6 +285,8 @@ def main(argv=None):
     ap.add_argument("--ports", required=True)
     ap.add_argument("--pins", required=True)
     ap.add_argument("--tally", required=True, help="lanes/STAGE1-TALLY.tsv: stage1 / signed come from the row of this database; a sha not in it is refused")
+    ap.add_argument("--candidates", default=None, help="lanes/CANDIDATES-WAITING.tsv: a sha listed there for this die and unit is accepted as an uncounted candidate (stage1 no, signed no)")
+    ap.add_argument("--index", default=None, help="archive index json: a row of this die/unit with this odb_sha256 is accepted as a candidate as well")
     ap.add_argument("--slot-outlines", default=None)
     ap.add_argument("--file", default=None, help="lanes/DIE-FIT.tsv (default: the hub's, through hub_coord)")
     ap.add_argument("--write", action="store_true", help="really append the row; without it a dry run")

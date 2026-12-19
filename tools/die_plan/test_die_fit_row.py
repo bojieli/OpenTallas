@@ -304,7 +304,7 @@ def test_refusals_dump_of_another_sha_error_not_in_tally_unreadable(tmp_path, ca
     pf, qf, tf, sf, ff = make(tmp_path, dump_over={"error": "no such odb"})
     assert D.main(args(pf, qf, tf, sf, ff, "--write")) == 2 and "has an error: no such odb" in capsys.readouterr().err
     pf, qf, tf, sf, ff = make(tmp_path, tally="# t\n" + tally_text(("KV", "u", "yes", "no", OTHER), ("KV", "v", "yes", "no", SHA), ("QC", "u", "yes", "no", SHA)))
-    assert D.main(args(pf, qf, tf, sf, ff, "--write")) == 2 and "not in the tally" in capsys.readouterr().err
+    assert D.main(args(pf, qf, tf, sf, ff, "--write")) == 2 and "neither the tally" in capsys.readouterr().err
     pf, qf, tf, sf, ff = make(tmp_path, dump_over={"pins": {}})
     assert D.main(args(pf, qf, tf, sf, ff, "--write")) == 2 and "layout was not read" in capsys.readouterr().err
     pf, qf, tf, sf, ff = make(tmp_path)
@@ -318,6 +318,48 @@ def test_refusals_dump_of_another_sha_error_not_in_tally_unreadable(tmp_path, ca
     assert D.main(args(pf, qf, tf, sf, ff, "--write", sha="abc")) == 2                 # not 64 hex
     assert D.main(args(pf, qf, tf, sf, ff, "--write", unit="zz")) == 2                 # not in the tally
     assert ff.read_bytes() == before
+
+
+def cand_text(*rows):
+    return "# t die\tunit\tcounted record\tcandidate record\tcandidate database\ttier\tgenerated\n" + "".join(
+        "%s\t%s\t%s\t%s\t%s\tt\t1\n" % (d, u, "1" * 64, "2" * 64, sha) for d, u, sha in rows)
+
+
+def test_an_uncounted_candidate_is_accepted_from_candidates_waiting_and_only_for_its_die_and_unit(tmp_path, capsys):
+    pf, qf, tf, sf, ff = make(tmp_path, tally="# t\n" + tally_text(("KV", "u", "yes", "no", OTHER)))     # the tally counts another database of the unit
+    cf = tmp_path / "in" / "CANDIDATES-WAITING.tsv"
+    before = ff.read_bytes()
+    assert D.main(args(pf, qf, tf, sf, ff, "--write")) == 2 and "neither the tally" in capsys.readouterr().err
+    for rows in ((("KV", "u", OTHER),), (("QC", "u", SHA),), (("KV", "v", SHA),), ()):          # another sha / die / unit, or nothing: refused
+        cf.write_text(cand_text(*rows))
+        assert D.main(args(pf, qf, tf, sf, ff, "--write", "--candidates", str(cf))) == 2, rows
+        assert ff.read_bytes() == before
+    cf.write_text(cand_text(("KV", "u", SHA)))
+    assert D.main(args(pf, qf, tf, sf, ff, "--write", "--candidates", str(cf))) == 0
+    assert "KV\tu\tno\tno\t555555555555\tFITS\t" in ff.read_text()                           # uncounted: stage1 no, signed no
+
+
+def test_an_uncounted_candidate_is_accepted_from_the_archive_index_by_die_and_element(tmp_path, capsys):
+    pf, qf, tf, sf, ff = make(tmp_path, tally="# t\n")
+    ix = tmp_path / "in" / "index.json"
+
+    def index(die, el, sha):
+        ix.write_text(json.dumps({"agidock_index_tsv": "die\telement\trecord\todb_sha256\n%s\t%s\t%s\t%s\n" % (die, el, "2" * 64, sha)}))
+    before = ff.read_bytes()
+    for die, el, sha in (("qwen_kvsys", "u", OTHER), ("qwen_compute", "u", SHA), ("qwen_kvsys", "v", SHA)):
+        index(die, el, sha)
+        assert D.main(args(pf, qf, tf, sf, ff, "--write", "--index", str(ix))) == 2
+        assert ff.read_bytes() == before
+    index("qwen_kvsys", "u", SHA)
+    assert D.main(args(pf, qf, tf, sf, ff, "--write", "--index", str(ix))) == 0
+    assert "KV\tu\tno\tno\t555555555555\tFITS\t" in ff.read_text()
+    assert D.main(args(pf, qf, tf, sf, ff, "--index", str(tmp_path / "nope.json"))) == 2
+
+
+def test_a_core_face_pin_off_position_is_moved_as_in_fitcmp_not_soft():
+    """the spec says core-face differences are soft; fitcmp.py (kept as is) calls them moved: pinned here so a change is deliberate"""
+    assert one("core", [0.0, 0.0], [0.0, 1.5]) == "PIN-MOVED"
+    assert one("x", [0.0, 0.0], [0.0, 1.5]) == "STRAP-OR-TAP-POSITION"
 
 
 def test_write_needs_the_slot_outlines_and_a_dry_run_notes_without(tmp_path, capsys):
@@ -384,10 +426,11 @@ def test_a_die_bound_pin_swaps_only_with_the_row_this_tool_wrote(tmp_path, capsy
         sub.mkdir()
         (sub / "ports.json").write_text(json.dumps({"a": {"pins": {"p[0]": pp()}, "errors": []}}))
         (sub / "pins.json").write_text(json.dumps({"sha": Y, "pins": {"p[0]": ["M5", 0.0, 0.0]}, "bbox": [0, 0, 10, 5], "error": None}))
-        (sub / "tally.tsv").write_text(tally_text(("KV", "a", "yes", "no", Y)))
+        (sub / "tally.tsv").write_text(tally_text(("KV", "a", "yes", "no", X)))                 # Y is an uncounted candidate: known from CANDIDATES-WAITING
+        (sub / "cand.tsv").write_text(cand_text(("KV", "a", Y)))
         (sub / "slots.tsv").write_text("KV\ta\t10.0\t5.0\tp\n")
         assert D.main(["KV", "a", Y, "--ports", str(sub / "ports.json"), "--pins", str(sub / "pins.json"), "--tally", str(sub / "tally.tsv"),
-                       "--slot-outlines", str(sub / "slots.tsv"), "--file", str(lanes / "DIE-FIT.tsv"), "--write"]) == 0
+                       "--slot-outlines", str(sub / "slots.tsv"), "--candidates", str(sub / "cand.tsv"), "--file", str(lanes / "DIE-FIT.tsv"), "--write"]) == 0
     capsys.readouterr()
     rows = S.write([_item("1" * 64, X, "1"), _item("2" * 64, Y, "2")], cache, tmp_path, "t2")
     a = {r["unit"]: r for r in rows}["a"]
