@@ -128,6 +128,10 @@ def snapshot_ok(path=None, meta=None, now=None):
         return False, "no verifiable snapshot (%s)" % type(exc).__name__
     if m.get("sha256") != hashlib.sha256(data).hexdigest():
         return False, "snapshot bytes do not match the sha256 of its meta"
+    if m.get("source") != HUB_HOSTNAME:
+        # the pusher records the hostname it ran on: a snapshot not pushed from the hub (a manual `push` on a host, a copy) is not the hub's.  Spoofable like the other
+        # hostname checks (a pusher run under `unshare -r -u` + `hostname tolerant-swine`): it catches the mistake, not the intent
+        return False, "snapshot meta source %r is not the hub (%s)" % (m.get("source"), HUB_HOSTNAME)
     if not -SNAPSHOT_SKEW_S <= age <= SNAPSHOT_MAX_AGE_S:
         return False, "snapshot is %d s old (limit %d s)" % (age, SNAPSHOT_MAX_AGE_S)
     return True, ""
