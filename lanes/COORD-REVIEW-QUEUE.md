@@ -79574,3 +79574,4 @@ Red: wire_top (zero-count layers, route_layer ignored, short_scan ignored, min i
   Other changes:
   - v3e stage 2 moved to epyc7 and resumed (so0 reused, round i0).
   - The epyc10 copy was renamed to c5_v3e_p15h.moved-to-epyc7-1219 so the path-keyed guard no longer ties it to the live epyc7 path; released to FLEET-FIX.
+- 2026-12-19 07:06 PST RESULT [AUTO-CLOSE stage2_queue, outgoing-giraffe] kl_dsdv_svc_sx_hrow_c: PASS: extracted TT setup -10.26 >= -42, internal FF hold >= 0 | timed from fresh (no record of this database) | first {"tt_wns_ps": -10.26, "setup_ends_below_gate": 0, "internal_hold_wns_ps": 0.0, "internal_hold_ends": 0, "port_hold_ends_parent": 1909, "passed": true} | final {"tt_wns_ps": -10.26, "setup_ends_below_gate": 0, "internal_hold_wns_ps": 0.0, "internal_hold_ends": 0, "port_hold_ends_parent": 1909, "passed": true} | steps:  (/srv/opentallas-scratch2/claude/S81-SVC-PLANROWS/kits/dsdv_svc_sx_hrow_c/s2close/S2CLOSE.json)
