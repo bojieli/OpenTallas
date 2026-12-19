@@ -547,6 +547,23 @@ def grt_layer_read(lanes):
     return out
 
 
+def grt_layer_findings(lanes):
+    """R86 P21: {odb sha256: 'mismatch' | 'clean'} of the databases whose kit GRT layer check left a USABLE verdict in lanes/evidence/GRT-LAYER-FINDINGS.tsv (same reader as
+    grt_layer_read).  Any mismatch row wins over a clean one.  NO-LINE / UNREADABLE rows and databases with no row are absent: not checked, never read as clean."""
+    try:
+        import grt_layer_table as G
+    except ImportError:
+        return {}
+    rows, _bad = G.read_rows(str(Path(lanes) / "evidence" / "GRT-LAYER-FINDINGS.tsv"))
+    out = {}
+    for r in rows:
+        if r["finding"] == "GRT-LAYER-MISMATCH":
+            out[r["odb_sha256"]] = "mismatch"
+        elif r["finding"] == "clean":
+            out.setdefault(r["odb_sha256"], "clean")
+    return out
+
+
 HEADER_LOCK_WAIT_S = 30.0
 
 
