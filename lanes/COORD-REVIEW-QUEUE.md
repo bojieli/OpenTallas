@@ -83507,3 +83507,5 @@ NEEDS FROM COORD: go for epyc13 (canary), the intel3 placement location/copy, an
 - 2026-12-19 11:54 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797710057 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-19 11:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 2 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-19 11:02:01 post-checkout flag=0 prev=f41f70e14926 new=f41f70e14926 user=ubuntu cwd=/home/ubuntu/coord cmd:[1723355 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
   2026-12-19 11:32:14 post-checkout flag=0 prev=2655b1c0c8be new=2655b1c0c8be user=ubuntu cwd=/home/ubuntu/coord cmd:[2919059 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
+- OPS-LANE 11:55 PST trend: epyc10 scratch2 617477 MB (floor 50 GB), epyc14 scratch2 1870208 MB (floor 150 GB).
+- OPS-LANE 11:56 PST trend: intel3 scratch2 164827 MB.
