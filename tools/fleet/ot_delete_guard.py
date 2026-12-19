@@ -1080,6 +1080,7 @@ def container_mount_text(timeout=None):
     return r.stdout
 
 
+REPLICATING = re.compile(r"^.+\.replicating-[0-9]+$")      # ot-tree-replicate stage dir: <final path>.replicating-<pid>
 SEALED_MARKERS = (".fork.json", "sealed.json", "SHA256SUMS")      # a tree root (or any ancestor below the lane dir) holding one is a sealed source / reference tree
 RECENT_MIN = float(os.environ.get("OT_GUARD_RECENT_MIN", "15"))
 RECENT_CTIME = os.environ.get("OT_GUARD_RECENT_CTIME", "0") == "1"      # FLEET-FIX 12-17: the recent-write scan tests ctime as well as mtime
@@ -1115,7 +1116,22 @@ def sealed_refusal(t):
     if "/tree_mat/source_" in t + "/":
         return "inside tree_mat/source_* (sealed source)"
     parts = t.split("/")
+    # FLEET-FIX 12-18 (COORD, DISK-EPYC10): a failed or misdirected ot-tree-replicate partial `<tree>.replicating-<pid>` COPIES the source root's .fork.json /
+    # .src-manifest.*, so it read as a sealed tree for ever (67 GB on epyc7).  Markers AT or BELOW the shallowest `*.replicating-<digits>` component are ignored
+    # when no process names or holds that partial; markers on any ancestor ABOVE it (a sealed COMPLETED tree) and the completed `tree` beside it still refuse.
+    skip_from = None
+    for n in range(5, len(parts) + 1):
+        if REPLICATING.match(parts[n - 1]):
+            skip_from = n
+            break
+    if skip_from is not None:
+        partial = "/".join(parts[:skip_from])
+        held = live_usage_refusal(partial, fresh=True)      # a fresh process list: the 20 s cache could miss an rsync started a moment ago
+        if held:
+            return "sealed source tree partial %s is in use (%s)" % (partial, held)
     for n in range(len(parts), 4, -1):          # t itself .. the lane dir (/srv/<scratch>/claude/<lane> = 5 parts incl. leading '')
+        if skip_from is not None and n >= skip_from:
+            continue
         d = "/".join(parts[:n])
         for m in SEALED_MARKERS:
             if os.path.isfile(os.path.join(d, m)) and d != "/".join(parts[:4]):
