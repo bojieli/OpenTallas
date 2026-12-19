@@ -88030,3 +88030,5 @@ intel3: ok
   NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 13.1 h job 14.5 h: no new meaningful log line for 12.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 11.4 h job 12.6 h: no new meaningful log line for 11.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 11.3 h job 12.5 h: no new meaningful log line for 11.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- OPS-LANE 02:53 PST trend: intel3 scratch2 388595 MB.
+- OPS-LANE 02:53 PST trend: epyc10 scratch2 76477 MB (floor 50 GB), epyc14 scratch2 2209783 MB (floor 150 GB).
