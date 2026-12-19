@@ -9,7 +9,7 @@ step), and requires the record id of the pinned database, which must be the arch
 the record / author / time columns existed (4 columns) still read.
 
   python3 die_bound.py add    --die KV --unit kv3_pv_v2e --db <64hex> --record <64hex> --evidence "<text, >= 20 chars>" [--coord DIR] [--index F] [--write]
-  python3 die_bound.py remove --die KV --unit kv3_pv_v2e [--coord DIR] [--write]       (removes every row of the unit; dry run unless --write)
+  python3 die_bound.py remove --die KV --unit kv3_pv_v2e [--coord DIR] [--write]       (removes EVERY row of the unit, not one; dry run unless --write)
 
 Dry run unless --write; flock on a lock file, the old file kept as DIE-BOUND.tsv.bak-<UTC>, the new file written beside it and renamed over it (atomic), a
 torn last row refused.  A lane running under the same uid can still append a row by hand: detective control only (git history + the hourly COORD audit)."""
@@ -25,6 +25,7 @@ import time
 from pathlib import Path
 
 HEX64 = re.compile(r"[0-9a-f]{64}\Z", re.ASCII)
+PATHLIKE = re.compile(r"[\w.-]+/[\w./-]+")
 NAME = "DIE-BOUND.tsv"
 MIN_EVIDENCE = 20
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -46,6 +47,35 @@ def index_pairs(index):
         r = dict(zip(head, ln.split("\t")))
         out[(r.get("die"), r.get("element"), r.get("record"))] = r.get("sha256")
     return out
+
+
+def evidence_path(coord, evidence):
+    """-> (path relative to the coord tree, sha256 hex) of the FIRST path-like token of the evidence text: it must be an existing, non-empty regular file under the
+    coord tree (R84 follow-up of #328: the evidence was free text)"""
+    import hashlib
+    root = Path(coord).resolve()
+    toks = PATHLIKE.findall(evidence)
+    if not toks:
+        raise ValueError("the evidence text cites no path (a path with a '/')")
+    tok = toks[0].rstrip(".,;:)")
+    p = (root / tok).resolve()
+    if root not in p.parents or not p.is_file():
+        raise ValueError("the FIRST path the evidence cites (%s) does not exist as a file under the coord tree (%s)" % (tok, root))
+    data = p.read_bytes()
+    if not data:
+        raise ValueError("the cited evidence file %s is empty" % tok)
+    return str(p.relative_to(root)), hashlib.sha256(data).hexdigest()
+
+
+def bak_path(lanes, now):
+    """a backup name that never overwrites an earlier backup: second resolution plus a counter (a remove and an add within one second clobbered the first backup)"""
+    stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime(now))
+    p = lanes / ("%s.bak-%s" % (NAME, stamp))
+    n = 1
+    while p.exists():
+        n += 1
+        p = lanes / ("%s.bak-%s-%d" % (NAME, stamp, n))
+    return p
 
 
 def check_add(die, unit, db, record, evidence, index):
@@ -75,7 +105,7 @@ def _write(lanes, new_text, write, now):
     if not write:
         return None
     if p.exists():
-        bak = lanes / ("%s.bak-%s" % (NAME, time.strftime("%Y%m%dT%H%M%SZ", time.gmtime(now))))
+        bak = bak_path(lanes, now)
         shutil.copy2(p, bak)
     tmp = lanes / (".%s.tmp" % NAME)
     tmp.write_text(new_text)
@@ -83,12 +113,22 @@ def _write(lanes, new_text, write, now):
     return bak
 
 
-def add(lanes, die, unit, db, record, evidence, index=None, author=None, write=True, now=None):
+def add(lanes, die, unit, db, record, evidence, index=None, author=None, write=True, now=None, coord=None):
     """-> (row, bak).  Refuses a unit that already has a row, a record that is not the unit's with that database, a torn last row; write=False touches nothing"""
     die, unit, db, record, evidence = check_add(die, unit, db, record, evidence, index)
     lanes = Path(lanes)
-    lanes.mkdir(parents=True, exist_ok=True)
-    row = "\t".join((die, unit, db, evidence, record, author or getpass.getuser(), time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now))))
+    epath, esha = evidence_path(coord or lanes.parent, evidence)
+    row = "\t".join((die, unit, db, evidence, record, author or getpass.getuser(), time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)), esha, epath))
+    if write:
+        lanes.mkdir(parents=True, exist_ok=True)
+    else:                                  # a dry run only reads
+        p = lanes / NAME
+        old = p.read_text() if p.exists() else ""
+        if old and not old.endswith("\n"):
+            raise ValueError("%s does not end with a newline: refusing to append to a torn last row" % NAME)
+        if [f for _n, f in rows_of(old) if len(f) >= 2 and (f[0], f[1]) == (die, unit)]:
+            raise ValueError("%s %s already has a row: remove it first, as its own guarded step" % (die, unit))
+        return row, None
     with open(lanes / ".die-bound.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         p = lanes / NAME
@@ -124,7 +164,7 @@ def remove(lanes, die, unit, write=True, now=None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=("add", "remove"))
+    ap.add_argument("cmd", choices=("add", "remove"), help="add: one new row for a unit that has none; remove: removes ALL rows of the unit (dry run unless --write)")
     ap.add_argument("--coord", default=None)
     ap.add_argument("--index", default=None)
     for k in ("die", "unit", "db", "record", "evidence"):
@@ -136,7 +176,7 @@ def main(argv=None):
     try:
         if a.cmd == "add":
             index = Path(a.index or os.environ.get("COUNT_INDEX") or (Path.home() / ".local/state/fleet-viz/agidock_archive_index.json"))
-            row, bak = add(lanes, a.die or "", a.unit or "", a.db or "", a.record or "", a.evidence or "", index=index, write=a.write)
+            row, bak = add(lanes, a.die or "", a.unit or "", a.db or "", a.record or "", a.evidence or "", index=index, write=a.write, coord=lanes.parent)
             print(("WROTE" if a.write else "DRY RUN (add --write to append)") + ": " + row + ("   (backup %s)" % bak if bak else ""))
         else:
             gone, bak = remove(lanes, a.die or "", a.unit or "", write=a.write)
