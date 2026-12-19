@@ -85119,3 +85119,36 @@ Forced auto re-sign on the 12 unsigned lifted units:
   - Apply (after merge and your go): one command per host on epyc7, epyc10 and epyc13, printing out_sha256=85dccdba7bb0. The command is in the PR body.
   - Disclosure: during the overlay scan the lane wrote its own temp list /tmp/kvpvr_ovl.lst on 3 hosts and then rm -f'd it. Nothing else was written or removed.
   - Next in order: v2/v3 regeneration and lec start after #326 merges, then #322/#323.
+# COUNT-AUDIT K3: route_bind check vs drc_truth on the four repaired databases (recommendation only; no ledger written)
+Sources (EXTRACTED): SIGN-QC-HEAD-R2.md K3 section (lines 1230-1239) and the receipt rules (1048-1050); evidence/SIGNED-DRC-SWEEP2/results.tsv (rows 13:21-13:26 12-18); STAGE1-TALLY live.
+| unit | route_bind check (tool receipt) | drc_truth (judged sweep) | what the credited record says | recommended mark / credit |
+|---|---|---|---|---|
+| sle_cland_w457_e_s9 dbc8f86a | 13 violations, ALL Metal Spacing on clock nets (clk, clknet_0_clk, clknet_0_fclk, fclk) vs VDD/VSS or the clock buffer; written_by route_bind | real 0 (sweep 13:22:26, 30 markers all set aside) | hand receipt (make_receipt*.py) router 0; the router DRC report inside it is an EMPTY file (sha e3b0c442...) | keep counted and signed (marks never change counts; 12-18 rule); DRC label: NOT proven until COORD rules the clock-net Metal Spacing class: mark router-check 13 clock-net spacing (route_bind 12-18) |
+| sle_cland_w517_n_s10_2 fc082a96 | not in the K3 post (only w457 was run) | real 0 (sweep 13:23:22, 21 markers) | hand receipt router 0, empty report | same as w457 once route_bind check is run; until then DRC unknown (receipt unverified), credit unchanged |
+| sle_cland_w2104_s_s34 346edbc7 | not run | real 0 (sweep 13:21:36, 103 markers) | OPS-LANE-written receipt (not route_bind) | same: DRC unknown until the tool check; credit unchanged |
+| qfd_dv_s5_ctl_repair4_leaf 4a7cfd4f | not run | real 0 (sweep 13:26:44, 136 markers) | hand receipt router 0 | same |
+Reading: the two measurements are not contradictory about the same thing: drc_truth sets aside the clock-net / VDD-vs-clock-root Metal Spacing class (route_bind own header names it); route_bind counts it. The 12-03 definition (DRC 0 per the judged sweep) and the count rule (router DRC 0 bound to this database) disagree only because the router figure comes from a hand receipt with an empty report. Under the owner 12-18 rule a spacing-only finding keeps the unit counted with its mark: no count moves for any of the four.
+RECOMMENDATION: (1) no credit change; (2) DRC proven for these four needs a tool receipt: SIGN-QC-HEAD-R2 runs route_bind.py check on w517, w2104, ctl_repair4_leaf (only w457 was run) and posts the four counts; (3) COORD rules once whether clock-net Metal Spacing in a route_bind check-only run counts as router DRC 0 (then all four stay proven) or not (then the four read DRC unknown + the mark above until repaired); (4) tally rule I can add on that ruling: router_bound accepts only a written_by route_bind receipt (PR after the ruling).
+### 12-19 R84 P3: M11 exception rows; xrt1 bind (step 1) dry-checked
+- **Exception rows WRITTEN** via m11_exception.py (dry run first, explicit --unit, normal M9-fail path); hub commit 6630c3723eb:
+  - **dsdv_slice_c1x_C__t1:** M11 kit epyc13 m11arms/t1_m11 (GRT-0096 line 1377, total 646). M9 cite epyc13 m11arms/t1_m9r 5_1_grt.log:1348 (GRT-0096, total 13,957). Same macro_place c30fb6e91deef9d1.
+  - **dsdv_slice_c1x_C__t9:** M11 kit epyc13 m11arms/t9_m11 (line 2428, total 1,550). M9 cite epyc8 S81-SVC-DSDV-LANE/t9row 5_1_grt.log:2394 (total 6,410). Same macro_place 2d49ef6043e5c124.
+  - The commit also carries S81-LEAF-REVIVE's t29 row, appended earlier and left uncommitted.
+- **dsdv_slice_iq_C__t1: NOT written. No same-placement M9 log exists.**
+  - The M11 regen's macro_place is 3b865d5d76fd. Its source (S81-DSDV-EXEC/iq, epyc9) is gone, and the census M9 kit (S81-DSDV-REVIVE/wband1, intel3, 8,128) was deleted 12-18.
+  - The only surviving iq M9 log (epyc13 S81-DSDV/iq-corridor-e13-1210, M9 final 12,630) has macro_place 20aea904cfa9. The dry run returns REFUSED (M9-PAIR): macro placement differs.
+  - Also: the intel2 resume copy cannot be cited (GRT-STALE, its config.mk gained the BINS line after GRT); the epyc9 original can.
+  - The way out is an M9 probe on the same placement: a copy of the M11 regen at M9, GRT only.
+- **xrt1 bind, step 1 (abstract owner): no plan edit or new view needed. The plan of record already binds the fixed view.**
+  - Live plan 33aebeb712b4 resolves ot_s81sl_xrt1 to view_eol_views_1130/ot_s81sl_xrt1_c1f0a4ab (the 11-30 line-end view, tracked on main).
+  - #264's EXTERNAL-VIEWS map then serves the exact view aaece3e8 from lef_view_store on top of it.
+  - The 43 old-view kits come from the SEALED plan copy 6688cc8d (resolves xrt_rfj_1104), plus a view root defaulting to rt, which carries only physical/common_flow.
+  - **Choice:** aaece3e8, delivered as the override of c1f0a4ab. It has the same M5/M6 pin line-ends (PREFLOOR-confirmed) plus exact M4, and it is what the store already binds.
+- **DRY CHECK on one old-view kit** (epyc7 S81-DSDV-PREFLOOR/c1x_t6.m11a, xrt1 88d1ce73; output intel2 m11regen/dryview_t6b, NOT launched):
+  - Command: `dsdv_rebuild_kit --plan plan_s81_formG2g_nonsvc_1203.json (33aebeb712b4) --view-root S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203 --allow-view-design-change --accept-lib-change <reason> --narrow --max-layer M11` -> DSDV_REBUILD PASS.
+  - Manifest macro_views row: `ot_s81sl_xrt1.lef source_sha256 88d1ce7311893435… -> resolved_path /srv/opentallas-scratch2/claude/lef_view_store/aaece3e8…/ot_s81sl_xrt1.lef, resolved_sha256 aaece3e8b30176a7…, changed true, lef_compare.design_change true`.
+  - Mode plan, view_root = the formG source tree. The kit's xrt1 LEF is now aaece3e8.
+  - Without --accept-lib-change the rebuild refuses on the stale FF libs (eng/norm_finish, egg, egn, xrt1 _ff.lib differ from the plan views). That is expected, as PREFLOOR said.
+- **Recipe for the 43 kits:** rebuild with the live plan 33aebeb712b4, --view-root <formG source tree on that host>, --allow-view-design-change and --accept-lib-change '<reason>'.
+  - The source tree exists on epyc13, intel2, intel3, epyc7 and epyc9.
+  - The only code change worth a PR is making the view root default to the plan's source tree rather than rt (asked COORD).

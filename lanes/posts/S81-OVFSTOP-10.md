@@ -2133,3 +2133,27 @@ My own pairs, checked (EXTRACTED):
   - kit_resume.py already had the stage-local stripping (f34a59be0a13, no refresh). kit_resume start=grt before and after.
   - Guard OK: 4_cts.odb 8384a196b7370f7e unchanged at 120 s.
 - **DRT iteration-10 watch:** armed for t9 (intel2), iq (intel2) and t1_m11 (epyc13).
+
+### 12-19 R84 P3: M11 exception rows; xrt1 bind (step 1) dry-checked
+- **Exception rows WRITTEN** via m11_exception.py (dry run first, explicit --unit, normal M9-fail path); hub commit 6630c3723eb:
+  - **dsdv_slice_c1x_C__t1:** M11 kit epyc13 m11arms/t1_m11 (GRT-0096 line 1377, total 646). M9 cite epyc13 m11arms/t1_m9r 5_1_grt.log:1348 (GRT-0096, total 13,957). Same macro_place c30fb6e91deef9d1.
+  - **dsdv_slice_c1x_C__t9:** M11 kit epyc13 m11arms/t9_m11 (line 2428, total 1,550). M9 cite epyc8 S81-SVC-DSDV-LANE/t9row 5_1_grt.log:2394 (total 6,410). Same macro_place 2d49ef6043e5c124.
+  - The commit also carries S81-LEAF-REVIVE's t29 row, appended earlier and left uncommitted.
+- **dsdv_slice_iq_C__t1: NOT written. No same-placement M9 log exists.**
+  - The M11 regen's macro_place is 3b865d5d76fd. Its source (S81-DSDV-EXEC/iq, epyc9) is gone, and the census M9 kit (S81-DSDV-REVIVE/wband1, intel3, 8,128) was deleted 12-18.
+  - The only surviving iq M9 log (epyc13 S81-DSDV/iq-corridor-e13-1210, M9 final 12,630) has macro_place 20aea904cfa9. The dry run returns REFUSED (M9-PAIR): macro placement differs.
+  - Also: the intel2 resume copy cannot be cited (GRT-STALE, its config.mk gained the BINS line after GRT); the epyc9 original can.
+  - The way out is an M9 probe on the same placement: a copy of the M11 regen at M9, GRT only.
+- **xrt1 bind, step 1 (abstract owner): no plan edit or new view needed. The plan of record already binds the fixed view.**
+  - Live plan 33aebeb712b4 resolves ot_s81sl_xrt1 to view_eol_views_1130/ot_s81sl_xrt1_c1f0a4ab (the 11-30 line-end view, tracked on main).
+  - #264's EXTERNAL-VIEWS map then serves the exact view aaece3e8 from lef_view_store on top of it.
+  - The 43 old-view kits come from the SEALED plan copy 6688cc8d (resolves xrt_rfj_1104), plus a view root defaulting to rt, which carries only physical/common_flow.
+  - **Choice:** aaece3e8, delivered as the override of c1f0a4ab. It has the same M5/M6 pin line-ends (PREFLOOR-confirmed) plus exact M4, and it is what the store already binds.
+- **DRY CHECK on one old-view kit** (epyc7 S81-DSDV-PREFLOOR/c1x_t6.m11a, xrt1 88d1ce73; output intel2 m11regen/dryview_t6b, NOT launched):
+  - Command: `dsdv_rebuild_kit --plan plan_s81_formG2g_nonsvc_1203.json (33aebeb712b4) --view-root S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203 --allow-view-design-change --accept-lib-change <reason> --narrow --max-layer M11` -> DSDV_REBUILD PASS.
+  - Manifest macro_views row: `ot_s81sl_xrt1.lef source_sha256 88d1ce7311893435… -> resolved_path /srv/opentallas-scratch2/claude/lef_view_store/aaece3e8…/ot_s81sl_xrt1.lef, resolved_sha256 aaece3e8b30176a7…, changed true, lef_compare.design_change true`.
+  - Mode plan, view_root = the formG source tree. The kit's xrt1 LEF is now aaece3e8.
+  - Without --accept-lib-change the rebuild refuses on the stale FF libs (eng/norm_finish, egg, egn, xrt1 _ff.lib differ from the plan views). That is expected, as PREFLOOR said.
+- **Recipe for the 43 kits:** rebuild with the live plan 33aebeb712b4, --view-root <formG source tree on that host>, --allow-view-design-change and --accept-lib-change '<reason>'.
+  - The source tree exists on epyc13, intel2, intel3, epyc7 and epyc9.
+  - The only code change worth a PR is making the view root default to the plan's source tree rather than rt (asked COORD).
