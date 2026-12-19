@@ -368,3 +368,29 @@ def test_frozen_clock_neighbour_obeys_the_leaf_rule():
         p = E.plan(m, ni, allow_clock_leaf=True, prev_marks=json.loads(json.dumps(m)))
         assert ("nb_clk" in p["ripped_nets"]) is ripped, census
         assert any("nb_clk" in n for n in p["notes"])
+
+
+def test_cli_leaf_flag_ignores_env_and_refuses_explicit_allow_clock(tmp_path, monkeypatch):
+    (tmp_path / "m.json").write_text(json.dumps(MARKS))
+    args = ["plan", str(tmp_path / "m.json"), str(tmp_path / "n.json"), str(tmp_path / "o")]
+    monkeypatch.setenv("ECO_ALLOW_CLOCK", "1")
+    (tmp_path / "n.json").write_text(json.dumps(info(a=dict(loads=5, n_buffer_loads=2, is_leaf=False))))
+    assert E.main(args + ["--allow-clock-leaf"]) == 3                       # env=1 does not widen the leaf rule
+    assert json.loads((tmp_path / "o/plan.json").read_text())["ripped_nets"] == []
+    assert E.main(args) == 0                                                # env alone keeps its old meaning
+    (tmp_path / "n.json").write_text(json.dumps(info(a=LEAF)))
+    assert E.main(args + ["--allow-clock-leaf"]) == 0
+    with pytest.raises(SystemExit) as ex:
+        E.main(args + ["--allow-clock", "--allow-clock-leaf"])
+    assert ex.value.code == 2
+
+
+def test_leaf_neighbour_without_the_flag_stays_frozen_and_plan_json_key_only_when_true():
+    m = json.loads(json.dumps(MARKS))
+    m[0]["near"] = [dict(kind="wire", owner="nb_clk", box=list(m[0]["box"]))]
+    ni = info()
+    ni["nets"]["nb_clk"] = dict(clock=True, top_wire="M6", top_guide="M6", **LEAF)
+    p = E.plan(m, ni, prev_marks=json.loads(json.dumps(m)))
+    assert "nb_clk" not in p["ripped_nets"] and any("frozen CLOCK neighbour nb_clk" in n for n in p["notes"])
+    assert "allow_clock_leaf" not in p
+    assert E.plan(m, ni, allow_clock_leaf=True, prev_marks=json.loads(json.dumps(m)))["allow_clock_leaf"] is True

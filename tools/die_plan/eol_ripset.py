@@ -253,7 +253,7 @@ def plan(marks, netinfo, allow_clock=False, default_top=DEFAULT_TOP, block=False
         else:
             r.pop("spots", None)
     return dict(schema="opentallas.eol_ripset.v1", markers=rows, ripped_nets=ripped, skipped=skipped, ft=ft, force_top_ceiling=ceil, fz_skip=sorted(set(fz_skip)),
-                block_spots=spots_um(spots) if recipe else legacy_spots(rows, block), notes=notes, drt0155_fallback=fallback, allow_clock=bool(allow_clock), allow_clock_leaf=bool(allow_clock_leaf), **(dict(classes=list(classes)) if recipe else {}))
+                block_spots=spots_um(spots) if recipe else legacy_spots(rows, block), notes=notes, drt0155_fallback=fallback, allow_clock=bool(allow_clock), **(dict(allow_clock_leaf=True) if allow_clock_leaf else {}), **(dict(classes=list(classes)) if recipe else {}))
 
 
 def tcl_word(n):
@@ -379,7 +379,7 @@ def main(argv=None):
     b.add_argument("marks")
     b.add_argument("netinfo")
     b.add_argument("outdir")
-    b.add_argument("--allow-clock", action="store_true", default=os.environ.get("ECO_ALLOW_CLOCK") == "1")
+    b.add_argument("--allow-clock", action="store_true")
     b.add_argument("--allow-clock-leaf", action="store_true", help="rip a marker's clock net only if it is a leaf by its loads (no load drives a clock net); never reads the env")
     b.add_argument("--block", action="store_true", help="also emit the marker sites as routing obstructions on the marker layer (off: the hand picks used none)")
     b.add_argument("--default-top", default=DEFAULT_TOP)
@@ -404,9 +404,12 @@ def main(argv=None):
         json.dump(netinfo_from_odb(ns.odb, marks), open(ns.out, "w"), indent=1)
         return 0
     drt_text = Path(ns.drt_log).read_text(errors="replace") if ns.drt_log else None       # a missing file is an error, never "no fallback"
+    if ns.allow_clock and ns.allow_clock_leaf:
+        ap.error("--allow-clock (any clock net) and --allow-clock-leaf (leaf nets only) are mutually exclusive: pick one")
+    allow_clock = ns.allow_clock or (os.environ.get("ECO_ALLOW_CLOCK") == "1" and not ns.allow_clock_leaf)       # --allow-clock-leaf ignores the env: the leaf rule alone decides
     classes = tuple(c for c in ns.classes.split(",") if c)
     prev = json.load(open(ns.prev_marks)) if ns.prev_marks else None
-    p = plan(marks, json.load(open(ns.netinfo)), ns.allow_clock, ns.default_top, ns.block, drt_text, ns.margin, classes, prev, ns.allow_clock_leaf)
+    p = plan(marks, json.load(open(ns.netinfo)), allow_clock, ns.default_top, ns.block, drt_text, ns.margin, classes, prev, ns.allow_clock_leaf)
     write_outputs(p, ns.outdir)
     if not p["ripped_nets"]:
         print("EOL_RIPSET nothing to rip (%d markers skipped): exit 3" % len(p["skipped"]))
