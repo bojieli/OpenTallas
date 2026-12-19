@@ -8078,3 +8078,4 @@
 - 2026-12-18 18:00 PST FLEET epyc8 disk 18:00 PST: 87% used, 1029 GB free
 - 2026-12-18 18:10 PST FLEET epyc8 disk 18:10 PST: 87% used, 1023 GB free
 - 2026-12-18 18:20 PST FLEET epyc8 disk 18:20 PST: 87% used, 1023 GB free
+- 2026-12-18 18:20 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=1.30 avg60=0.82; load 43.85
