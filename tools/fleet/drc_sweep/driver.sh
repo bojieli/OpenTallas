@@ -101,8 +101,22 @@ row(){ # append under RESULTS.lock (the lock sweep_clear.sh holds).  Each try wa
     log "CRITICAL results append AND spill of $1 $2 $3 failed (disk full?): ROW KEPT ONLY IN THIS LOG: $line"
   fi
 }
-ensure_nl(){ # a file whose last byte is not a newline (a write cut by ENOSPC) gets one, so the next row never glues onto it
-  [ -s "$1" ] || return 0; [ -z "$(tail -c1 "$1")" ] || printf '\n' >> "$1"; }
+ensure_nl(){ # a file whose last byte is not a newline ends in a row cut mid-write (ENOSPC, a killed driver): that fragment is MOVED
+  # to $1.fragments (with the time) and the file is truncated back to its last newline, so a cut row is never read as a row
+  # (a 4-column 'u sha OK 12' fragment would otherwise count as an OK row) and the next row never glues onto it
+  [ -s "$1" ] || return 0; [ -z "$(tail -c1 "$1")" ] && return 0
+  python3 -I - "$1" <<'PY'
+import os, sys, time
+p = sys.argv[1]
+with open(p, "rb+") as f:
+    data = f.read()
+    cut = data.rfind(b"\n") + 1
+    frag = data[cut:]
+    with open(p + ".fragments", "ab") as g:
+        g.write(time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()).encode() + b"\t" + frag.replace(b"\t", b"\\t") + b"\n")
+    f.truncate(cut)
+PY
+}
 is_done(){ # unit sha: a finished row in RESULTS or in a not-yet-merged spill file of it
   local f; bash "$DONE" "$R" "$1" "$2" "$MODE" && return 0
   for f in "$R".pending.*; do [ -f "$f" ] && bash "$DONE" "$f" "$1" "$2" "$MODE" && return 0; done; return 1; }

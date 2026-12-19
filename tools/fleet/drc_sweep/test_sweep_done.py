@@ -700,13 +700,15 @@ def test_each_spilled_row_is_its_own_complete_file(tmp_path):
 
 
 def test_partial_last_line_does_not_glue_the_next_row(tmp_path):
-    """S2: a results file cut mid-line (ENOSPC) gets a newline before the next append"""
+    """S2 + #331 F1: a row cut mid-write is moved to RESULTS.fragments (the file is truncated back to its last newline),
+    so the next row never glues onto it and the fragment is never read as a row"""
     db = b"x"
     argv, env, res, _ = setup_driver(tmp_path, [("u", sha(db))], {"u": db})
     res.write_text(row("w", NEW, "OK", "final") + "\n" + "w2\tdead")     # a cut row, no newline
     assert subprocess.run(argv, env=env, capture_output=True, text=True, timeout=60).returncode == 0
     lines = res.read_text().splitlines()
-    assert lines[1] == "w2\tdead" and lines[2].split("\t")[:3] == ["u", sha(db), "OK"]
+    assert lines[0].startswith("w\t") and lines[1].split("\t")[:3] == ["u", sha(db), "OK"] and len(lines) == 2
+    assert "w2\\tdead" in (tmp_path / "results.tsv.fragments").read_text()
 
 
 def test_partial_last_line_does_not_glue_a_merged_spill(tmp_path):
@@ -716,7 +718,8 @@ def test_partial_last_line_does_not_glue_a_merged_spill(tmp_path):
     (tmp_path / "results.tsv.pending.h.1.1.1").write_text(row("w", NEW, "OK", "final") + "\n")
     assert subprocess.run(argv, env=env, capture_output=True, text=True, timeout=60).returncode == 0
     lines = res.read_text().splitlines()
-    assert lines[0] == "w2\tdead" and lines[1].split("\t")[:3] == ["w", NEW, "OK"]
+    assert lines[0].split("\t")[:3] == ["w", NEW, "OK"] and not any(ln.startswith("w2") for ln in lines)
+    assert (tmp_path / "results.tsv.fragments").exists()
 
 
 def test_sweep_clear_also_clears_spill_files(tmp_path):
@@ -741,3 +744,23 @@ def test_sweep_clear_spill_only_row(tmp_path):
     sp.write_text(row("u", NEW, "GIVEN-UP", "final") + "\n")
     assert subprocess.run(["bash", str(CLEAR), str(r), "u", NEW, "GIVEN-UP"]).returncode == 0
     assert not sp.exists() and r.read_text().startswith("v\t")
+
+
+# ---- #331 review F1: a cut row is never a result ---------------------------------------------------------------------------
+def test_cut_ok_fragment_is_not_done(tmp_path):
+    """a 'u sha OK 12' fragment cut mid-write (no newline) must not make the unit done"""
+    r = tmp_path / "results.tsv"
+    r.write_text(row("v", NEW, "OK", "final") + "\n" + f"u\t{NEW}\tOK\t12")
+    assert subprocess.run(["bash", str(DONE), str(r), "u", NEW]).returncode == 1
+    assert subprocess.run(["bash", str(DONE), str(r), "v", NEW]).returncode == 0      # the complete row before it still counts
+
+
+def test_driver_does_not_count_a_planted_fragment(tmp_path):
+    """end to end: a fragment for the todo unit is moved aside and the unit is measured, not skipped as done"""
+    db = b"x"
+    argv, env, res, _ = setup_driver(tmp_path, [("u", sha(db))], {"u": db})
+    res.write_text(f"u\t{sha(db)}\tOK\t12")
+    assert subprocess.run(argv, env=env, capture_output=True, text=True, timeout=60).returncode == 0
+    rows = [ln.split("\t") for ln in res.read_text().splitlines()]
+    assert len(rows) == 1 and rows[0][2] == "OK" and rows[0][3] == "0", rows      # measured: real 0 from the fake drc
+    assert f"u\\t{sha(db)}\\tOK\\t12" in (tmp_path / "results.tsv.fragments").read_text()

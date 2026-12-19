@@ -331,9 +331,12 @@ _CAVEAT_RE = re.compile(r"(?<![A-Za-z0-9_])" + re.escape(CAVEAT_TOKEN) + r"(?![A
 def _sweep_rows(path):
     """Yield (database SHA, candidate count, caveated) from completed sweep rows; the caveat is a labelled column, not a file name."""
     try:
-        lines = path.read_text().splitlines()
+        text = path.read_text()
     except OSError:
         return
+    lines = text.splitlines()
+    if text and not text.endswith("\n"):
+        lines = lines[:-1]          # a last line without its newline is a row cut mid-write: never read it as a row
     for line in lines:
         c = line.split("\t")
         if len(c) > 3 and re.fullmatch(r"[0-9a-f]{64}", c[1]) and c[2] == "OK" and c[3].isdigit():
