@@ -214,7 +214,7 @@ def test_confirm_appends_keeps_the_provisional_record_and_replaces_the_grant(pro
     assert data.startswith(after_prov) and b"basis=PROVISIONAL" in data       # appended: the provisional record is still there
     rows = [ln.split("\t") for ln in data.decode().splitlines() if ln.startswith(NEW + "\t")]
     assert len(rows) == 2 and rows[-1][4] == "arm (not counted)" and "[bind kit=%s" % ran in rows[-1][2] and "expires" not in rows[-1][2]
-    assert H.exceptions(str(exc)) >= {NEW}                                   # the full row grants by name as before
+    assert NEW in T.granted(exc) and not H.exceptions(str(exc)) & {NEW}      # the full row is bound to its kit too: it grants no name
     far = time.time() + 400 * 24 * HOUR
     assert grants(ran, exc, far)                                              # confirmed: no expiry
     refused(capsys, "DUP", add(ran, m9, exc))                                # a full row is final
@@ -444,3 +444,101 @@ def test_a_bind_without_a_sha_and_an_unreadable_placement_never_grants(prov):
 def test_the_bind_has_no_host_field(prov):
     root, m11, m9, exc = prov
     assert addp(m11, m9, exc) == 0 and " host=" not in last(exc)[2]
+
+
+# ---- follow-up (review of round 3, 12-19) --------------------------------------------------------------------------------------------------
+def _edit_both(m11, m9, t=3_000_000):
+    """append a comment to macro_place.tcl in BOTH kits: the same new sha256, newer than every log"""
+    for k in (m11, m9):
+        with open(k / "macro_place.tcl", "ab") as fh:
+            fh.write(b"# nudge\n")
+        os.utime(k / "macro_place.tcl", (t, t))
+
+
+def test_a_macro_placement_edited_in_a_copy_of_the_kit_and_its_m9_pair_gets_no_fresh_row(prov, capsys):
+    """the struck kit copied with a comment appended to macro_place.tcl in both kits has a NEW sha256 that passes the pair rule: the cited M9 log
+    predates that file, so the failure was not measured on this placement"""
+    root, m11, m9, exc = prov
+    _edit_both(m11, m9)
+    before = exc.read_bytes()
+    err = refused(capsys, "M9-PAIR", addp(m11, m9, exc))
+    assert "newer than the evidence of its failure" in err
+    assert exc.read_bytes() == before
+
+
+def test_the_unedited_pair_still_passes_the_age_check(prov, capsys):
+    root, m11, m9, exc = prov
+    assert addp(m11, m9, exc) == 0, capsys.readouterr().err
+
+
+def test_the_age_check_also_guards_a_full_row(prov, capsys):
+    root, m11, m9, exc = prov
+    ran = make_kit(root, "c1x_t6.m11o", (FIX / "m11_config.mk").read_text())
+    _edit_both(ran, m9)
+    os.utime(ran / "macro_place.tcl", (1_000_000, 1_000_000))                               # the M11 side stays older than its own GRT: only the M9 side is wrong
+    refused(capsys, "M9-PAIR", add(ran, m9, exc))
+
+
+# ---- a full row is bound to its kit at the hold too ----------------------------------------------------------------------------------------
+def test_a_same_placement_confirm_from_another_kit_re_admits_no_struck_kit(prov, capsys):
+    root, m11, m9, exc = prov
+    assert addp(m11, m9, exc) == 0 and strike(exc, NEW, "x", "--write") == 0
+    other = make_kit(root / "ANOTHER", NEW, (FIX / "m11_config.mk").read_text())            # same token, same placement bytes, its own GRT
+    assert add(other, m9, exc) == 0, capsys.readouterr().err                                  # confirms the unit (same sha) ...
+    assert H.refusal(str(other), BUILD, env={}) == ""
+    assert H.refusal(str(m11), BUILD, env={}).startswith("HELD") and grants(m11, exc) is None  # ... and re-admits the struck kit by NOTHING
+
+
+def test_only_rows_with_no_bind_grant_by_name(prov):
+    root, m11, m9, exc = prov
+    assert not H.exceptions(str(exc)).bound and NEW not in H.exceptions(str(exc))
+    exc.write_text(exc.read_text() + "%s\tM11\told row\tS81\tarm (not counted)\tS81\t-\n" % NEW)
+    g = H.exceptions(str(exc))
+    assert NEW in g and not g.bound                                                           # a legacy row: by name, as before
+
+
+# ---- the count path ----------------------------------------------------------------------------------------------------------------------
+def test_a_record_under_an_unconfirmed_struck_or_expired_row_keeps_the_old_stack_mark(prov, tmp_path, capsys):
+    """tally_marks.old_stack (the one count-side reader, used by stage1_tally) excepts only `counted` rows: an M11 database under a provisional, struck,
+    expired or confirmed arm row keeps its old-stack mark, so no such row can make a record count as a granted exception"""
+    import sys
+    sys.path.insert(0, str(T.HERE.parent / "autopilot"))
+    import tally_marks as TM
+    root, m11, m9, exc = prov
+    lanes = tmp_path / "countlanes"
+    lanes.mkdir()
+    sha = "ab" * 32
+    (lanes / "OLD-STACK.tsv").write_text("%s\tS81\t%s\tM11\n" % (sha, NEW))
+    assert addp(m11, m9, exc) == 0
+    for state in ("provisional", "struck", "expired", "confirmed"):
+        if state == "struck":
+            assert strike(exc, NEW, "x", "--write") == 0
+        if state == "expired":
+            exc.write_text(exc.read_text().replace(" expires=", " expires=2000-01-01T00:00:00Z #"))
+        shutil.copy(exc, lanes / "M10-M11-EXCEPTIONS.tsv")
+        assert sha in TM.old_stack(str(lanes)), state                                              # still marked: not a granted exception
+    (lanes / "M10-M11-EXCEPTIONS.tsv").write_text(exc.read_text() + "%s\tM11\tcounted\tS81\tcounted (baseline)\tS81\t-\n" % NEW)
+    assert sha not in TM.old_stack(str(lanes))                                                    # the control: a `counted` row does except it
+
+
+# ---- postgen fail-closed branches ---------------------------------------------------------------------------------------------------------
+def test_postgen_grants_nothing_when_the_exceptions_file_cannot_be_hashed(prov, monkeypatch):
+    import pathlib
+    root, m11, m9, exc = prov
+    assert addp(m11, m9, exc) == 0 and grants(m11, exc)
+    real = pathlib.Path.read_bytes
+
+    def rb(self):
+        if str(self) == str(exc):
+            raise OSError("gone")
+        return real(self)
+    monkeypatch.setattr(pathlib.Path, "read_bytes", rb)
+    got, why = PG.exception_grant(m11, "M11", str(exc))
+    assert got is None and "unreadable" in why
+
+
+def test_the_cited_log_not_the_config_is_the_evidence_time(prov, capsys):
+    """the macro placement may be newer than the M9 config.mk (re-placed after the config was written) as long as the cited M9 log is newer still"""
+    root, m11, m9, exc = prov
+    os.utime(m9 / "macro_place.tcl", (1_500_000, 1_500_000))                  # config.mk 1,000,000 < macro 1,500,000 < the M9 GRT log 2,000,000
+    assert addp(m11, m9, exc) == 0, capsys.readouterr().err

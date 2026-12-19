@@ -38,6 +38,12 @@ M9_LOG = ((FIX / "m11_5_1_grt.log").read_text().replace("Max routing layer: M11"
           .replace("4 /  0 / 17", "9 /  3 / 24868"))
 
 
+def granted(exc):
+    """every unit the file grants: by name (the old unbound rows) or by a bind to one kit (the rows this tool writes)"""
+    g = H.exceptions(str(exc))
+    return set(g) | {r["unit"] for r in g.bound}
+
+
 def make_kit(root, arm, config, grt=True, macro=b"place_macro u0 1 2 R0\n", log_name="5_1_grt.log"):
     k = root / arm / "gen" / UNIT
     (k / "run/logs/asap7/dp_x/base").mkdir(parents=True)
@@ -96,7 +102,7 @@ def test_written_row_admits_the_arm_and_only_it(env, monkeypatch, capsys):
     assert "resource 279028844 demand 58218827 usage 20.86% H/V/total 4/0/17" in row[2] and "COORD-12-17-M11EXC" in row[2]
 
     allowed = H.exceptions(str(exc))
-    assert allowed == {ARM}                                                    # the only ARM row: legacy rows grant nothing
+    assert set(allowed) | {r['unit'] for r in allowed.bound} == {ARM}                    # the only ARM row: legacy rows grant nothing
     assert H.judge(text, str(m11), allowed) == ""
     assert H.refusal(str(m11), BUILD, env={}) == ""                            # ot-run's own entry point, real file
     assert H.refusal(str(root / ARM), BUILD, env={}) == ""                     # launched by the arm root (config under gen/*/)
@@ -111,7 +117,7 @@ def test_written_row_admits_the_arm_and_only_it(env, monkeypatch, capsys):
         assert H.refusal(str(k), BUILD, env={}).startswith("HELD"), u
 
 
-def test_default_token_is_the_arm_and_kit_dir_widens(env, capsys):
+def test_a_written_row_is_bound_to_its_kit_whatever_the_token(env, capsys):
     root, m11, m9, exc = env
     text = (m11 / "config.mk").read_text()
     sibling = str(root / "c1x_t6.m11c" / "gen" / UNIT)                        # same unit dir, another arm
@@ -119,8 +125,8 @@ def test_default_token_is_the_arm_and_kit_dir_widens(env, capsys):
     allowed = H.exceptions(str(exc))
     assert H.judge(text, str(m11), allowed) == "" and H.judge(text, sibling, allowed).startswith("HELD")
     shutil.copy(REAL, exc)
-    assert add(m11, m9, exc, "--unit", UNIT) == 0, capsys.readouterr().err   # the kit dir: every arm of this unit
-    assert H.judge(text, sibling, H.exceptions(str(exc))) == ""
+    assert add(m11, m9, exc, "--unit", UNIT) == 0, capsys.readouterr().err   # the type-name token no longer widens to every arm of the unit (follow-up review 12-19)
+    assert H.judge(text, sibling, H.exceptions(str(exc))).startswith("HELD") and H.judge(text, str(m11), H.exceptions(str(exc))) == ""
 
 
 def test_remote_read_gives_the_same_row(env, capsys):
@@ -323,7 +329,7 @@ def test_file_without_final_newline_keeps_its_last_row(env, capsys):
     assert add(m11, m9, exc) == 0
     lines = exc.read_text().split("\n")
     assert lines[-3].endswith("\tQC\t-") and lines[-2].startswith(ARM + "\t") and lines[-1] == ""
-    assert H.exceptions(str(exc)) == {ARM}
+    assert granted(exc) == {ARM}
 
 
 def test_refuse_unknown_header(env, capsys):
@@ -797,7 +803,7 @@ def test_waiver_writes_a_labelled_row_that_admits_and_is_not_counted(stopped, mo
     assert "run_grt.log sha256 %s" % hashlib.sha256((m9 / "run_grt.log").read_bytes()).hexdigest() in row[2]
     assert "authorisation %s/hub/lanes/M11-WAIVER-AUTH.tsv:2 (unit %s," % (root, ARM) in row[2] and "expires 2099-01-01T00:00:00Z" in row[2]
     assert "unit bound to the M9 kit by %s/hub/ot-status/%s" % (root, OTSTATUS.name) in row[2] and "OWNER-RULES-1206.md entry" in row[2]
-    assert H.exceptions(str(exc)) == {ARM}                                     # still an ARM row: the hold admits it
+    assert granted(exc) == {ARM}                                     # still an ARM row: the hold admits it
     import importlib.util
     spec = importlib.util.spec_from_file_location("tally_marks", HERE.parent / "autopilot" / "tally_marks.py")
     if spec and Path(spec.origin).is_file():
