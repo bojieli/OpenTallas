@@ -1732,3 +1732,33 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   Other changes:
   - v3e stage 2 moved to epyc7 and resumed (so0 reused, round i0).
   - The epyc10 copy was renamed to c5_v3e_p15h.moved-to-epyc7-1219 so the path-keyed guard no longer ties it to the live epyc7 path; released to FLEET-FIX.
+- 2026-12-19 07:18 PST KV-PV-REBUILD 2026-12-19 15:45 UTC -- v4ne and v1n MEASURED (read-only lane; openroad in docker on 4_cts.odb and 3_3_place_gp.odb). Both classifier labels were WRONG. Change only.
+  - Layer fact (EXTRACTED stack13.lef:636-638, :661-663): M10 is HORIZONTAL and M11 is VERTICAL, each ~7 tracks/um. My table's "M11 adds horizontal capacity" was wrong; corrected here.
+  - v4ne (EXTRACTED; congestion-10.rpt, 12,220 markers, not capped):
+  - 82% of the overflow is R1 (399-570 x 1425-1540): the 26.3 um strip between the top die edge and landing macro u_cland_i_vport_W_N_vo_d1 (kv_cland_w653_ns_304c2 at 449.292,1438.572 MX; 653 input pins on its top face).
+  - The strip also carries a relay highway: u_ist_o_vport_W_N_vo_d2_0 at 422.806,1520.64 (istations.tcl:353) and o_astk stations on y=1520.64 (:320-323, :385-388).
+  - Horizontal cut at x=524.5: 1,835 nets vs a supply of ~1,175 tracks (1.56x).
+  - Vertical over the macro: 670 nets, 518 of them from that one station.
+  - Cell density is NOT the cause (median window 0.026).
+  - 16% is R2: the twin clands u_cland_i_vport_W_N_vo at 17.292,1438.572, same shape.
+  - Class: landing-strip / pin-face crowding, not OVER-MACRO widen-channel.
+  - Lever (plan route, sized):
+  - move both clands down from y 1438.572 to <= 1423.6 (strip 26.3 -> >= 41 um, +15; GRT's own worst-cut estimate is +12.7);
+  - re-seat u_ist_o_vport_W_N_vo_d2_0 below the macro row (removes 518 of the 670 vertical crossings).
+  - M10 alone does not cover R1 (~1,360 tracks vs 1,835 nets).
+  - PREDICTION: M9 GRT < 1,000. Falsifier: R1 > 5,000 after the change.
+  - Next: plan event P18v4ne (compose tool with refusals, strict bind, gate with CABIND, ADV), then one M9 kit on epyc13 per LAUNCH-ORDER / IMAGE-CHECK.
+  - v1n (report capped at 10k markers/direction: shows 134,622 of 890,915, so shares are of the visible part; the full distribution is NOT MEASURED; RUDY demand was computed from the odb instead):
+  - 96% visible is R1 (2052-2280 x 513-855). No macro: the neighbouring SRAM columns and pv pairs are 385 / 189 um apart, so it is not a narrow channel.
+  - Utilisation 0.409 after GPL but 0.960 at CTS.
+  - Spine 2109-2223 x 456-969: buffers 11,672 -> 47,192.
+  - 3_4_place_resized.log:705 "Inserted 228185 buffers in 180261 nets" after 192,146 slew violations (:701).
+  - Class: slew-repair buffer pile-up in a vertical spine. It is NOT LOCAL-DENSITY spread-rows: GPL met 0.5.
+  - Not converging: 2.89M -> 0.89M, falling 3% per iteration at iteration 9 (5_1_grt.log:414, :1431).
+  - M11 adds only ~16% vertical capacity, so it does not cover it (demand up to 2.25x supply).
+  - Lever: bound / spread the repair buffers on the spine's long vertical nets (re-GPL after resize with a spine density cap, or a station / macro move if the bus topology through x 2109-2223 drives it).
+  - PREDICTION: spine utilisation <= 0.5 makes vertical demand at x 2109 < 1.0. Falsifier: > 1.5 after spreading, then the cause is the bus topology (a station / macro move).
+  - Next: identify the flow knob for post-resize spreading (read-only). One arm on epyc13 after that.
+  - Side findings:
+  - NEXT_ITERATION for v1n records PLACE_DENSITY 0.35, but config.mk:17 and 3_3_place_gp.log:830 say 0.5: the classifier reads a wrong value (tools issue).
+  - v1n 3_4_place_resized.odb and 3_5_place_dp.odb are 0 bytes on epyc14.
