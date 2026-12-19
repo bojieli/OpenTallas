@@ -28,25 +28,26 @@ def tally(coord, counted):
     (lanes / "STAGE1-TALLY.tsv").write_text("# t\n" + HEAD + "".join("QC\t%s\tk\tyes\tb\tyes\t\t%s\t%s\n" % (u, H("0"), s) for u, s in counted.items()))
 
 
-def evid(tmp_path, unit, db=None, real=0, shorts=0, image="img1"):
+def evid(tmp_path, unit, db=None, real=0, shorts=0):
     d = tmp_path / "ev" / unit
     d.mkdir(parents=True, exist_ok=True)
-    (d / "result.json").write_text(json.dumps({"odb_sha256": db or DB[unit], "real_candidates": real, "image_id": image}))
+    (d / "result.json").write_text(json.dumps({"odb_sha256": db or DB[unit], "real_candidates": real}))
     (d / "short.json").write_text(json.dumps({"shorts": shorts}))
     return d / "result.json", d / "short.json"
 
 
-def add(tmp_path, unit, base=None, db=None, truth=None, short=None, now=NOW):
+def add(tmp_path, unit, base=None, db=None, truth=None, short=None, now=NOW, short_odb=None, image="img1"):
     t, s = (truth, short) if truth else evid(tmp_path, unit)
-    return R.add(tmp_path, "QC", unit, db or DB[unit], base or BASE[unit], "epyc14", "/h/%s/6_final.odb" % unit, t, s, "LANE", now=now)
+    return R.add(tmp_path, "QC", unit, db or DB[unit], base or BASE[unit], "epyc14", "/h/%s/6_final.odb" % unit, t, s, "LANE", short_odb=short_odb or db or DB[unit], image=image, now=now)
 
 
 def test_add_stores_the_row_hashes_and_image(tmp_path):
     tally(tmp_path, BASE)
     r = add(tmp_path, "u_wait")
     t, s = evid(tmp_path, "u_wait")
-    assert r["truth_sha256"] == R.sha_of(t) and r["short_sha256"] == R.sha_of(s) and r["image_id"] == "img1"
-    assert [x["unit"] for x in R.read_rows(tmp_path)] == ["u_wait"]
+    assert r["truth_sha256"] == R.sha_of(t) and r["short_sha256"] == R.sha_of(s) and r["image_id"] == "img1" and r["short_odb_sha256"] == DB["u_wait"]
+    assert add(tmp_path, "u_cred", image=None)["image_id"] == "image-unrecorded"          # said in the row, never silently blank
+    assert [x["unit"] for x in R.read_rows(tmp_path)] == ["u_wait", "u_cred"]
     with pytest.raises(ValueError, match="exists already"):
         add(tmp_path, "u_wait")
 
@@ -163,9 +164,88 @@ def test_full_publish_path_prints_the_line_with_a_row(tmp_path):
     summary = lambda: (tmp_path / "lanes" / "STAGE1-SUMMARY.txt").read_text().split("\n", 1)[1]            # line 1 stays the NET line
     assert summary().startswith("REPAIRED, NOT CREDITED: 0 (oldest 0 days)\n")
     t, s = evid(tmp_path, "d", db=H("e"))
-    R.add(tmp_path, "KV", "d", H("e"), sha["mod_d"], "epyc14", "/h/mod_d/6_final.odb", t, s, "LANE", now=time.time() - 3 * DAY)
+    R.add(tmp_path, "KV", "d", H("e"), sha["mod_d"], "epyc14", "/h/mod_d/6_final.odb", t, s, "LANE", short_odb=H("e"), now=time.time() - 3 * DAY)
     S.write(items, cache, tmp_path, "now")                                          # the unit is still counted on its base: one waiting row
     assert summary().startswith("REPAIRED, NOT CREDITED: 1 (oldest 3 days)\n")
     items[0]["odb_sha256"] = H("e")                                                 # the repaired database is counted: the row drops out
     S.write(items, cache, tmp_path, "now")
     assert summary().startswith("REPAIRED, NOT CREDITED: 0 (oldest 0 days)\n")
+
+
+def test_add_refuses_a_missing_or_other_short_scan_database(tmp_path):
+    tally(tmp_path, BASE)
+    with pytest.raises(ValueError, match="short scan was run on another database"):
+        add(tmp_path, "u_wait", short_odb=H("e"))
+    t, sh = evid(tmp_path, "u_wait")
+    with pytest.raises(ValueError, match="--short-odb-sha"):
+        R.add(tmp_path, "QC", "u_wait", DB["u_wait"], BASE["u_wait"], "h", "p", t, sh, "L", short_odb=None)
+    with pytest.raises(SystemExit):                                                              # the CLI requires the flag
+        R.main(["add", "--coord", str(tmp_path), "--die", "QC", "--unit", "u_wait", "--db", DB["u_wait"], "--base", BASE["u_wait"], "--host", "h", "--path", "p",
+                "--truth", str(t), "--short", str(sh), "--lane", "L"])
+    assert R.read_rows(tmp_path) == []
+
+
+@pytest.mark.parametrize("bad", [-1, True, False, 1.0, "0", None])
+def test_add_refuses_a_negative_boolean_or_non_int_real_candidates(tmp_path, bad):
+    tally(tmp_path, BASE)
+    t, s = evid(tmp_path, "u_wait")
+    t.write_text(json.dumps({"odb_sha256": DB["u_wait"], "real_candidates": bad}))
+    with pytest.raises(ValueError, match="real_candidates"):
+        add(tmp_path, "u_wait", truth=t, short=s)
+    assert R.read_rows(tmp_path) == []
+
+
+@pytest.mark.parametrize("bad", [-1, True, 1.0, "0"])
+def test_add_refuses_non_int_shorts(tmp_path, bad):
+    tally(tmp_path, BASE)
+    t, s = evid(tmp_path, "u_wait")
+    s.write_text(json.dumps({"shorts": bad}))
+    with pytest.raises(ValueError, match="shorts"):
+        add(tmp_path, "u_wait", truth=t, short=s)
+
+
+def test_add_refuses_to_append_to_a_torn_ledger(tmp_path):
+    tally(tmp_path, BASE)
+    add(tmp_path, "u_wait")
+    p = tmp_path / "lanes" / R.NAME
+    p.write_text(p.read_text().rstrip("\n"))                                       # the last row lost its newline
+    before = p.read_bytes()
+    with pytest.raises(ValueError, match="torn"):
+        add(tmp_path, "u_cred")
+    assert p.read_bytes() == before
+
+
+def _row(**over):
+    r = dict(time="2026-12-10T00:00:00Z", die="QC", unit="u_wait", db=DB["u_wait"], base=BASE["u_wait"], host="h", path="/p", truth="t", truth_sha256=H("0"),
+             short="s", short_sha256=H("0"), short_odb_sha256=DB["u_wait"], image_id="i", lane="L")
+    r.update(over)
+    return "\t".join(r[c] for c in R.COLS) + "\n"
+
+
+@pytest.mark.parametrize("name,content", [
+    ("bad time", lambda: _row(time="yesterday")),
+    ("empty time", lambda: _row(time="")),
+    ("torn line", lambda: _row()[:40]),
+    ("binary bytes", lambda: b"\xff\xfe\x00\x81" + _row().encode()),
+    ("missing file", lambda: None),
+    ("ledger is a directory", lambda: "DIR"),
+])
+def test_a_bad_ledger_never_fails_or_changes_the_real_publish(tmp_path, name, content):
+    """the real stage1_tally publish with each kind of damaged ledger: it publishes, the count is the same as with no ledger, the line says UNREADABLE (missing: 0)"""
+    seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    sha = {u: c * 64 for u, c in (("mod_d", "a"), ("core_x", "b"), ("b", "c"), ("c", "d"))}
+    items = [item("mod_d", src="x:/ECTLK/q3__302.4x172.8/signoff.json", odb_sha256=sha["mod_d"]), item("core_x", odb_sha256=sha["core_x"]),
+             item("b", odb_sha256=sha["b"]), item("c", odb_sha256=sha["c"])]
+    want = [(r["unit"], r["stage1"], r["odb_sha256"]) for r in S.write(items, cache, tmp_path, "now")]
+    body = content()
+    if body == "DIR":
+        (tmp_path / "lanes" / R.NAME).mkdir()
+    elif body is not None:
+        (tmp_path / "lanes" / R.NAME).write_bytes(body if isinstance(body, bytes) else body.encode())
+    rows = S.write(items, cache, tmp_path, "now")
+    assert [(r["unit"], r["stage1"], r["odb_sha256"]) for r in rows] == want
+    line = (tmp_path / "lanes" / "STAGE1-SUMMARY.txt").read_text().split("\n")[1]
+    assert line.startswith("REPAIRED, NOT CREDITED: " + ("0 (oldest" if body is None else "UNREADABLE")), line
+    assert "UNREADABLE" in R.summary_line(tmp_path) or body is None

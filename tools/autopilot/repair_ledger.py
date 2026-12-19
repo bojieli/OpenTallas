@@ -5,10 +5,10 @@ credit_repair.py cannot list them: its wave file needs a signoff.json and a reco
 file, lanes/REPAIRED-CANDIDATES.tsv, written only by `add`; every other command, and the stage1_tally line, only READS.  It never writes the tally, SWAP-ALLOWED,
 the sweep results or the archive index, and it credits nothing.
 
-  repair_ledger.py add --die D --unit U --db SHA256 --base SHA256 --host H --path P --truth RESULT.json --short SHORT.json --lane L [--coord DIR]
+  repair_ledger.py add --die D --unit U --db SHA256 --base SHA256 --host H --path P --truth RESULT.json --short SHORT.json --short-odb-sha SHA256 [--image ID] --lane L [--coord DIR]
       refuses unless RESULT.json names odb_sha256 == --db and real_candidates == 0 (an int, not a bool), SHORT.json has shorts == 0 (top level, an int), and
       --base equals the unit's counted sha (column odb_sha256, the 9th) in lanes/STAGE1-TALLY.tsv at that moment.  Stores the sha256 of both evidence files and
-      the image id (RESULT.json image_id, blank when it names none).  One row per (die, unit, db); a torn last row is refused; flock; the file is only appended.
+      --short-odb-sha (REQUIRED, must equal --db: the short scan names no database itself) and the image id (--image; "image-unrecorded" when not given).  One row per (die, unit, db); a torn last row is refused; flock; the file is only appended.
   repair_ledger.py list [--older-than 2d] [--coord DIR] [--receipts DIR ...] [--index F]
       WAITING: the unit is still counted on --base (unit, db, age in days, furthest step proven from FILES).  CREDITED (the tally counts --db) rows drop out.
       STALE (the tally counts a third sha: the unit moved on) rows are shown apart, never dropped.  --older-than Nd exits 1 when any WAITING row is that old.
@@ -31,7 +31,7 @@ import swap_allowed  # noqa: E402
 
 HEX64 = re.compile(r"[0-9a-f]{64}\Z", re.ASCII)
 NAME = "REPAIRED-CANDIDATES.tsv"
-COLS = ("time", "die", "unit", "db", "base", "host", "path", "truth", "truth_sha256", "short", "short_sha256", "image_id", "lane")
+COLS = ("time", "die", "unit", "db", "base", "host", "path", "truth", "truth_sha256", "short", "short_sha256", "short_odb_sha256", "image_id", "lane")
 HEADER = "# " + "\t".join(COLS) + "\n"
 STEPS = ("drc_truth", "short", "route_bind", "signoff", "exported", "sweep", "swap-allowed")
 STAMP = "%Y-%m-%dT%H:%M:%SZ"
@@ -73,9 +73,13 @@ def _int(v):
     return isinstance(v, int) and not isinstance(v, bool)
 
 
-def check_add(coord, die, unit, db, base, truth, short):
-    """-> the image id; ValueError names the refusal"""
-    for name, v in (("--db", db), ("--base", base)):
+IMAGE_UNRECORDED = "image-unrecorded"
+
+
+def check_add(coord, die, unit, db, base, truth, short, short_odb):
+    """ValueError names the refusal.  A short scan names no database itself, so --short-odb-sha (the database the scan was run on, from its own log / receipt)
+    must be given and equal --db"""
+    for name, v in (("--db", db), ("--base", base), ("--short-odb-sha", short_odb)):
         if not HEX64.match(v or ""):
             raise ValueError("%s must be 64 hex" % name)
     if die not in swap_allowed.TALLY_TO_ARCHIVE:
@@ -85,14 +89,14 @@ def check_add(coord, die, unit, db, base, truth, short):
         raise ValueError("%s names database %s, not %s: the evidence is of another database" % (truth, str(t.get("odb_sha256"))[:12], db[:12]))
     if not _int(t.get("real_candidates")) or t["real_candidates"] != 0:
         raise ValueError("%s: real_candidates is %r, not 0: the database is not clean" % (truth, t.get("real_candidates")))
+    if short_odb != db:
+        raise ValueError("--short-odb-sha %s is not --db %s: the short scan was run on another database" % (short_odb[:12], db[:12]))
     s = _json(short)
     if not _int(s.get("shorts")) or s["shorts"] != 0:
         raise ValueError("%s: shorts is %r, not 0: the short scan is not clean" % (short, s.get("shorts")))
     now = counted_sha(coord, die, unit)
     if base != now:
         raise ValueError("--base %s is not the counted sha of %s %s (%s now): the unit moved on or the base is wrong" % (base[:12], die, unit, now[:12] or "not counted"))
-    img = t.get("image_id")
-    return img if isinstance(img, str) else ""
 
 
 def read_rows(coord):
@@ -100,8 +104,8 @@ def read_rows(coord):
     p = Path(coord) / "lanes" / NAME
     try:
         text = p.read_text()
-    except OSError:
-        return []
+    except FileNotFoundError:
+        return []                                # no ledger yet; any other read error (a directory, permissions) is raised, never read as empty
     out = []
     for n, ln in enumerate(text.split("\n"), 1):
         if not ln.strip() or ln.startswith("#"):
@@ -109,16 +113,21 @@ def read_rows(coord):
         f = ln.split("\t")
         if len(f) != len(COLS) or not HEX64.match(f[3]) or not HEX64.match(f[4]):
             raise ValueError("%s:%d: malformed row" % (NAME, n))
+        try:
+            time.strptime(f[0], STAMP)
+        except ValueError:
+            raise ValueError("%s:%d: bad time column %r" % (NAME, n, f[0][:30]))
         out.append(dict(zip(COLS, f)))
     return out
 
 
-def add(coord, die, unit, db, base, host, path, truth, short, lane, now=None):
-    img = check_add(coord, die, unit, db, base, truth, short)
+def add(coord, die, unit, db, base, host, path, truth, short, lane, short_odb=None, image=None, now=None):
+    check_add(coord, die, unit, db, base, truth, short, short_odb)
+    img = image or IMAGE_UNRECORDED          # drc_truth result.json carries no image id: said in the row, never silently blank
     lanes = Path(coord) / "lanes"
     lanes.mkdir(parents=True, exist_ok=True)
     row = dict(time=time.strftime(STAMP, time.gmtime(now)), die=die, unit=unit, db=db, base=base, host=host, path=path, truth=str(truth),
-               truth_sha256=sha_of(truth), short=str(short), short_sha256=sha_of(short), image_id=img, lane=lane)
+               truth_sha256=sha_of(truth), short=str(short), short_sha256=sha_of(short), short_odb_sha256=short_odb, image_id=img, lane=lane)
     for k, v in row.items():
         if "\t" in v or "\n" in v:
             raise ValueError("%s has a tab or newline" % k)
@@ -211,12 +220,12 @@ def list_text(coord, now=None, receipts=(), index=None, older=None):
 
 def summary_line(coord, now=None):
     """the one line stage1_tally prints; a ledger that cannot be read says so instead of reading 0"""
-    now = time.time() if now is None else now
     try:
+        now = time.time() if now is None else now
         waiting, _, _ = classify(coord, read_rows(coord))
-    except ValueError as e:
-        return "REPAIRED, NOT CREDITED: UNREADABLE (%s)\n" % e
-    oldest = max((_age_days(r["time"], now) for r in waiting), default=0.0)
+        oldest = max((_age_days(r["time"], now) for r in waiting), default=0.0)
+    except Exception as e:                       # the publish must never fail or change the count because of this ledger
+        return "REPAIRED, NOT CREDITED: UNREADABLE (%s)\n" % str(e).replace("\n", " ")[:120]
     return "REPAIRED, NOT CREDITED: %d (oldest %.0f days)\n" % (len(waiting), oldest)
 
 
@@ -231,6 +240,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     a_ = sub.add_parser("add")
+    a_.add_argument("--short-odb-sha", required=True)
+    a_.add_argument("--image", default=None)
     for k in ("die", "unit", "db", "base", "host", "path", "truth", "short", "lane"):
         a_.add_argument("--" + k, required=True)
     l_ = sub.add_parser("list")
@@ -248,7 +259,7 @@ def main(argv=None):
         return 2
     try:
         if a.cmd == "add":
-            r = add(coord, a.die, a.unit, a.db, a.base, a.host, a.path, a.truth, a.short, a.lane)
+            r = add(coord, a.die, a.unit, a.db, a.base, a.host, a.path, a.truth, a.short, a.lane, short_odb=a.short_odb_sha, image=a.image)
             print("repair_ledger: added %s %s %s" % (r["die"], r["unit"], r["db"][:12]))
             return 0
         index = a.index or os.environ.get("COUNT_INDEX") or str(Path.home() / ".local/state/fleet-viz/agidock_archive_index.json")
