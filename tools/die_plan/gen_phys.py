@@ -50,6 +50,8 @@ ENV_CONFIG_FORMS = {
     "OT_GRT_CONG_ITERS": {"re": r"^\s*export\s+GLOBAL_ROUTE_ARGS\s*=.*\s-congestion_iterations\s+{v}(\s|$)", "noop": ["0", "30"]},
     "OT_GRT_ALLOW_CONGESTION": {"re": r"^\s*export\s+GLOBAL_ROUTE_ARGS\s*=.*\s-allow_congestion(\s|$)", "noop": []},
     "OT_SYNTH_ARGS": {"re": r"^\s*export\s+SYNTH_ARGS\s*=", "noop": []},
+    # config.mk gets the :g form of the value (0.30 -> 0.3), so the consumed check compares the normalised value ("norm": "g")
+    "OT_PLACE_DENSITY": {"re": r"^\s*export\s+PLACE_DENSITY\s*=\s*{v}\s*$", "noop": [], "norm": "g"},
 }
 
 

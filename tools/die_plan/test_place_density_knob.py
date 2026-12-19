@@ -53,3 +53,41 @@ def test_reads_process_environment_by_default(monkeypatch):
     monkeypatch.delenv("OT_PLACE_DENSITY")
     c = cfg()
     assert G.place_density_override(c) is None and c == cfg()
+
+
+@pytest.mark.parametrize("raw", ["nan", "NaN", "inf", "-inf", "Infinity"])
+def test_nan_and_inf_refused(raw):
+    c = cfg()
+    with pytest.raises(ValueError):
+        G.place_density_override(c, {"OT_PLACE_DENSITY": raw})
+    assert c == cfg()
+
+
+def test_override_runs_after_cons_kit_in_the_generator():
+    """order pinned: OT_PLACE_DENSITY is applied after the OT_CONS_KIT block, so an explicit value wins (source order check; the
+    cons block itself needs a full kit dir)"""
+    import inspect
+    src = inspect.getsource(G)
+    i_cons = src.index("cons_kit_apply(cfg, kd, cons, io_text, top, mlef, cap_top=")
+    i_pd = src.index("place_density_override(cfg)   # OT_PLACE_DENSITY")
+    assert i_cons < i_pd
+    assert src.count("place_density_override(cfg)") == 1
+
+
+def test_explicit_value_wins_over_cons_kit_min():
+    """what cons_kit_apply leaves behind (min(kit, util)) is overwritten, even upward"""
+    c = ["export PLACE_DENSITY = 0.35"]                      # as written by OT_CONS_KIT=1, OT_CONS_UTIL=0.35
+    G.place_density_override(c, {"OT_PLACE_DENSITY": "0.5"})
+    assert c == ["export PLACE_DENSITY = 0.5"]
+
+
+def test_env_config_form_registered_and_normalised():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "autopilot"))
+    import env_provenance as EP
+    f = G.ENV_CONFIG_FORMS["OT_PLACE_DENSITY"]
+    assert f.get("norm") == "g"
+    forms = {"OT_PLACE_DENSITY": f}
+    assert EP.translated("OT_PLACE_DENSITY", "0.30", "export PLACE_DENSITY = 0.3\n", forms) is True     # 0.30 must not false-fail
+    assert EP.translated("OT_PLACE_DENSITY", "0.6999999", "export PLACE_DENSITY = 0.7\n", forms) is True
+    assert EP.translated("OT_PLACE_DENSITY", "0.35", "export PLACE_DENSITY = 0.5\n", forms) is False     # dropped override is flagged
+    assert EP.translated("OT_PLACE_DENSITY", "abc", "export PLACE_DENSITY = 0.5\n", forms) is False
