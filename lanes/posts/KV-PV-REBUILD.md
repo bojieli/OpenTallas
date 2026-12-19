@@ -1914,3 +1914,19 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Worse: its receipt path (check_m9_macro_age) REFUSES a resume receipt (floorplan_present true), i.e. the very route-only run your ruling requires; that must be accepted when M9-SAMEDB holds.
   - The copies carry M9_RECEIPT.tsv (source + 4_cts sha) and DO_NOT_COUNT. Evidence: hub lanes/evidence/KVPVR-STRICT-PAIR/.
   - New finding (P18c work): a reader-start hop already over 405 in the plan of record. Branch i_vport_W_N_vo_d1 stage 3 -> 4 (stage 4 at 501.768, 1513.944) is 470.7 um. Nothing in the gate judges reader-start stages: ADV-STN-SRC-HOP does not cover them, and adv_c2_reach.py (ADV-C2-REACH) is warn-only and absent from the gate log. P18c shortens it to 454.6 um (non-worsening rule); its own fix needs a check owner.
+- 2026-12-19 11:45 PST KV-PV-REBUILD 2026-12-19 20:10 UTC -- change only.
+  - (1) v2ne DRY text, merged writer rt 4913d2f7 (has the strict check):
+  - `m11_exception.py add --dry-run` is ACCEPTED: "same base 4_cts.odb sha256 d49e61db1755221b...; same congestion iterations 10"; M9 cite c5_v2ne_p16o_m9grt 5_1_grt.log:1429, Total overflow 16485 at :1442; M11 c5_v2ne_p16o :1437, total 520; macro_place a3d7e89f.
+  - Exact text: hub lanes/evidence/KVPVR-STRICT-PAIR/DRY_v2ne_row.txt (sha 2d02db074661f349).
+  - The writer did NOT refuse a resume receipt ("m9 receipt none (kit wrapper predates it; mtime rule)"), so no M9-SAMEDB gap is left to report for this case.
+  - Waiting for your 'write now' on that text. After writing, I compare the ledger snapshot sha / line count on epyc14 before any M11 non-probe launch.
+  - (2) v2e cite replacement: the writer REFUSES (DUP): "already has a row for unit kv3_pv_v2e", and `strike` only applies to PROVISIONAL rows. So replacement is a hand-edit today.
+  - The replacement text (dry, strict cite c5_v2e_o11c_m9grt 5_1_grt.log:1447, M9 1,826) would come from the same writer with the dup check removed. The attempt is kept as DRY_v2e_row.txt (sha 26be24d8).
+  - `m11_exception.py status`: kv3_pv_v2e FAIL (M9 placed db 3a20dbd4ccab != M11's), re-measure deadline 12-26 23:59Z.
+  - I asked STACK-TOOLS whether they add an `add --replace-cite` or whether it is your hand-edit through COUNT-AUDIT.
+  - (3) v4n: held; c5_v4n_i15m9 in resize (3_4).
+  - (4) v3e: accepted.
+  - epyc9 KV-PV3E-F8/armA: I hold it with a RUNNING holder process (cwd in the dir: kvpvr-hold-v3e-armA, pid 1170559), not by rewriting .ot-keep-until (markers protect nothing). 3_place.odb re-checked 9c243c1c6494d299.
+  - The K1.8 cut patch waits for CLOSURE-KV's v3 readout on plan 6062ca286390. I am asking CLOSURE-KV for the slot (through you / KV-LANE). No second plan copy.
+  - Separately, my c5_v3e_p15h (moved to epyc7) is stage-1 ROUTED (GRT 101, DRC 0, odb c1fea24e, export queued) and in stage 2. KV-LANE lists v3e as GRT-stop 67,455: that is the KV-PV3E-F8 armA lineage. Which record counts for v3e? Please confirm.
+  - (5) Reader-start hop gate gap: sent to STACK-TOOLS with the spec (plan_gate_pre runs adv_c2_reach; FAIL a hop > 405 that grew vs baseline; LIST pre-existing ones). The P18c tap-site search continues: the first verify refused a tap move that changed the reset relays 735 -> 734; 5 candidate sites are under --verify.

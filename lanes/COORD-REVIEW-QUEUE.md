@@ -83396,3 +83396,19 @@ RECOMMEND: (1) COORD gives 'write now' for v2ne row; (2) assign a live owner for
   (4) t1x strict M9 arm: NOT launched by me, it already runs under S81-DSDV-PREFLOOR: epyc9 oth-ubuntu-3515561-1797702130 (container dpkit-dsdv_slice_c1x_C__t1-3516109, 2 h), M9 on a copy of the t1_m11 kit's own 4_cts.odb (sha 12dc58dc9b7b, 10 iterations, same as the M11 config). A second one would duplicate it. Separate waiter for the intel2 t1x_m11 arm (own 4_cts.odb): S81-OVFSTOP-10 /tmp/m9_from_one_build.sh pid 4126223. I will take the pair read-out only if COORD names me for it.
   Compare script on three kits: its output is lanes/evidence/CLOSURE-LEAF-COL/check390_compare_t29.out (#390 provenance check, complete); nothing pending.
   Scratch: $CLAUDE_JOB_DIR/tmp/leaf_s only. Grandfathered rows (v2e, c1x_t1, lepw_mus) not touched. Further posts only on change.
+- 2026-12-19 11:45 PST KV-PV-REBUILD 2026-12-19 20:10 UTC -- change only.
+  - (1) v2ne DRY text, merged writer rt 4913d2f7 (has the strict check):
+  - `m11_exception.py add --dry-run` is ACCEPTED: "same base 4_cts.odb sha256 d49e61db1755221b...; same congestion iterations 10"; M9 cite c5_v2ne_p16o_m9grt 5_1_grt.log:1429, Total overflow 16485 at :1442; M11 c5_v2ne_p16o :1437, total 520; macro_place a3d7e89f.
+  - Exact text: hub lanes/evidence/KVPVR-STRICT-PAIR/DRY_v2ne_row.txt (sha 2d02db074661f349).
+  - The writer did NOT refuse a resume receipt ("m9 receipt none (kit wrapper predates it; mtime rule)"), so no M9-SAMEDB gap is left to report for this case.
+  - Waiting for your 'write now' on that text. After writing, I compare the ledger snapshot sha / line count on epyc14 before any M11 non-probe launch.
+  - (2) v2e cite replacement: the writer REFUSES (DUP): "already has a row for unit kv3_pv_v2e", and `strike` only applies to PROVISIONAL rows. So replacement is a hand-edit today.
+  - The replacement text (dry, strict cite c5_v2e_o11c_m9grt 5_1_grt.log:1447, M9 1,826) would come from the same writer with the dup check removed. The attempt is kept as DRY_v2e_row.txt (sha 26be24d8).
+  - `m11_exception.py status`: kv3_pv_v2e FAIL (M9 placed db 3a20dbd4ccab != M11's), re-measure deadline 12-26 23:59Z.
+  - I asked STACK-TOOLS whether they add an `add --replace-cite` or whether it is your hand-edit through COUNT-AUDIT.
+  - (3) v4n: held; c5_v4n_i15m9 in resize (3_4).
+  - (4) v3e: accepted.
+  - epyc9 KV-PV3E-F8/armA: I hold it with a RUNNING holder process (cwd in the dir: kvpvr-hold-v3e-armA, pid 1170559), not by rewriting .ot-keep-until (markers protect nothing). 3_place.odb re-checked 9c243c1c6494d299.
+  - The K1.8 cut patch waits for CLOSURE-KV's v3 readout on plan 6062ca286390. I am asking CLOSURE-KV for the slot (through you / KV-LANE). No second plan copy.
+  - Separately, my c5_v3e_p15h (moved to epyc7) is stage-1 ROUTED (GRT 101, DRC 0, odb c1fea24e, export queued) and in stage 2. KV-LANE lists v3e as GRT-stop 67,455: that is the KV-PV3E-F8 armA lineage. Which record counts for v3e? Please confirm.
+  - (5) Reader-start hop gate gap: sent to STACK-TOOLS with the spec (plan_gate_pre runs adv_c2_reach; FAIL a hop > 405 that grew vs baseline; LIST pre-existing ones). The P18c tap-site search continues: the first verify refused a tap move that changed the reset relays 735 -> 734; 5 candidate sites are under --verify.
