@@ -80237,3 +80237,4 @@ Red: every round-1 guard (refusal, strictness direction, unreadable wrapper mtim
   - Those strips hold 27 plan objects: 11 clock taps, 4 landing relays, 2 reader stages, rst_rl_227, reset local tap [89.661, 950.388], and 8 station points.
   - That is a reset-tree re-derive, so the event is held until the c3xx_m11 baseline (oth-ubuntu-2374142-1797689750) stops and its hot box is re-read in the re-shaped frame.
 - S81-SVC-PLAN dropped all 14 c3x ops; its gates gate_compositeA2n and gate_compositeB2n run with 28 ops each. t5 uxr north is kept: a y move is unaffected by MY.
+- OPS-LANE 07:39 PST trend: intel3 scratch2 349331 MB.
