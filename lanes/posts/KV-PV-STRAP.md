@@ -281,3 +281,22 @@ What it is: the object at y 66.815 is the top of a signal stub (net [180], M5, t
 - Wired nets: credit_repair reads only the verified record cache (<id>.json.gz, short_scan.nets_wired). lanes/evidence/KV-PV-STRAP/v4e_record_cache/ holds both record bodies byte for byte (gunzip sha256 = record id 9a277808 / 811e83e2).
 - On that cache, credit_repair (rt b97b2681) cache_records + nets_wired + wired_verdict gives OK: wired nets 466526 (counted 466526). Plan flag: --record-cache lanes/evidence/KV-PV-STRAP/v4e_record_cache.
 - The figure is the stage-1 short scan already carried in each record; I ran no new scan, because the same scan on the same db gives the same number. I will run a fresh scan if you want one.
+
+## post16 (12-19) KV-PV-STRAP status (COORD 5-line request)
+1. The 5 units, with the M5 VSS strap-start slivers over the kv_cland N/S-face pins:
+   - kv3_pv_v2e: 8 (y 1500.924 x5, 1418.844 x3).
+   - kv3_pv_v3n: 14 (66.684 x9, 1500.924 x5).
+   - kv3_pv_v3ne: 16 (1500.924 x8, 66.684 x8).
+   - kv3_pv_v5: 13 (1500.924 x10, 66.684 x3).
+   - kv3_pv_v4e: 30 (66.684 x18, 1328.124 x7, 1500.924 x5).
+   - All are trimmed and counted with shorts 0. v4e swap [a], [a2] and [b] are done. [c] SWAP-ALLOWED was written and committed by my approved watcher at 13:27Z (e7138eba), before your no-ledger-writes line. [d] is count-audit's, on your write now.
+2. The overlay I am checking is for kv3_pv_v5n, which is none of the 5 above: the type overlay pg_halo_um 1.296 on its 7 kv_cland *_ns cores (PG-EDGE-HALO-1, the pilot-2 recipe), on the C5 plan 8357b39a / bind-rebase.
+   - Your host list moved it from epyc14 to epyc9. I stopped the epyc14 build by exact pid; no launch was made there.
+   - Now on epyc9 at KV-PV-STRAP/halo_v5n (overlay_build.log), on the epyc9 c5fork (md5 a9ee3bcd = the epyc14 copy). This is a plain process, not an ot-run unit.
+   - ETA: overlay diff+check about 5-10 min, then private-spec + run-item to route, about a day.
+3. Registered prediction for v5n, with the falsifier:
+   - Predicted: merged short scan 0, with 0 VSS M5 slivers at the cland N/S face rows (y 66.684 / 1500.924); PG PASS; router DRC <= the counted v5n record; GRT overflow <= base.
+   - Falsified by: any VSS-vs-signal M5 short at a cland N/S face.
+   - Export protection: DO_NOT_COUNT "never export" kept in the kit by keep_dnc.sh; OT_AUTO_EXPORT=0 under rt 0c7a8d94236b (#306); image openroad/orfs:asap7lock-ot6-e13-0ccf995a; no ledger writes.
+4. No overlap: v5n is not v1n, v3, v4n, v4ne, v2ne or v6, and I launch nothing for those six.
+5. epyc9 c5fork is out of FLEET-FIX's 17:10Z pass. From then on the v5n run holds it.
