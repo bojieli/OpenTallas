@@ -6342,3 +6342,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   S10-SVC: svchi-role-1202 1.3
   S81-SVC-OWNER: m11 0.5
   Silence from a lane with no live agent means unclaimed. Push irreproducible small evidence (< 1 GB) to AGIdock first (-i ~/.ssh/agidock_ot -o IdentitiesOnly=yes, from intel2).
+- 2026-12-19 08:42 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 311 GB, falling 52 GB/h, floor 50 GB in 5.0 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): S81-OVFSTOP-10 15 GB/h; KV-PV-STRAP 8 GB/h; CLOSURE-DSDV-A 3 GB/h; PLACE-S81-LEAF 2 GB/h; S81-DSDV-PREFLOOR 1 GB/h (cron disk_rate.py; read-only)
