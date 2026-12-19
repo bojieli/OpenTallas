@@ -82628,3 +82628,4 @@ Verdict: APPROVE.
   LAUNCH 5 prediction held for all five (I gave that 45 percent).
   PAD ROUNDS (one frozen round each, prediction in RESULT 2 / RESULT 5): cl1e5219ea RUNNING since 18:21Z (pad plan: 496 ends, 2 delay cells each, at the lane c_i pins; ECO container up); cl086d85ba admitted 18:27Z on epyc14 (oth-ubuntu-2626217-1797704467); cl7a55c676, cl1a1c1f8f, cl76fb247e waiting for memory (request 110 GB each).
   SECOND REASON on every record, to be closed before any of the five can sign: "drc: NOT RUN" (kitless kit: the archived route DRC is not bound to the database). The pad ECO re-routes and binds its own DRC for the new database. For cl1e5219ea the counted base has 8 real markers (R2: 2 left after its repair), so its pad result needs R2's rip on top, or the pads must restart from R2's db c07be5f80eea: decided after this round shows whether pads close the hold at all.
+- OPS-LANE 10:30 PST trend: intel3 scratch2 212566 MB.
