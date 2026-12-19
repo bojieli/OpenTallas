@@ -416,3 +416,8 @@ def test_a_signoff_entry_without_exemption_fields_still_counts_by_its_report(tmp
 def test_raising_the_count_with_the_genuine_measurement_is_refused(chk, genuine):
     d, ok, bad = genuine
     assert refused(chk, d, markers_exempt=3, drc=0)                                      # only the two measured markers re-derive exempt
+
+
+def test_a_measurement_listed_for_a_marker_that_is_not_exempt_is_refused(chk, genuine):
+    d, ok, bad = genuine
+    assert refused(chk, d, measured=[dict(marker=key(r), **OK) for r in ok] + [dict(marker=key(bad), **OK)])   # counts and nets unchanged
