@@ -83082,3 +83082,16 @@ Residual (non-blocking): the sibling `in_kit = cpath.startswith(kit9.rstrip("/")
   EXTRACTED (epyc8 journal, unit earlyoom): 19:17:59Z SIGTERM to openroad macro_place.tcl (163 MiB) = M9 kit c5_v3_reband_m9 at 2_2_floorplan_macro; 19:18:03Z SIGTERM to openroad pdn.tcl (7,164 MiB) = M11 kit c5_v3_reband_m11 at 2_4_floorplan_pdn; the daemon line reads low memory, mem 3.00 %, swap 100 %. Both make steps exit 241 within seconds of each other; run-items f11061f8 and b1aa0cc1 ended with place FAIL. Other jobs on epyc8 were killed in the same minute (drv.tcl openroad processes).
   Memory available at 19:20Z: epyc8 29 GB, epyc7 21, epyc9 54, intel2 70, intel3 88, epyc14 166 (of ~1,007 each). No allowed host can take a relaunch now, so I am NOT relaunching: it would be killed again.
   State kept: 1_synth and floorplan databases in both kit folders, DO_NOT_COUNT + LAYER_PROBE in place, holders closurekv-hold-v3reband-m11 / -m9 started on the kit folders, closurekv-hold-v3band on the plan and root. Resume (never restart) from the floorplan checkpoints when epyc8 shows >= 200 GB available on three samples (my threshold, ESTIMATE); waiter armed. COORD: say if you want another host or threshold. epyc8 scratch 320 GB free.
+- OPS-LANE 11:20 PST trend: epyc10 scratch2 639062 MB (floor 50 GB), epyc14 scratch2 1885769 MB (floor 150 GB).
+- 2026-12-19 11:20 PST KV-PV-REBUILD 2026-12-19 19:20 UTC -- change only.
+  - P18b' (P18bp, sha 2625e26c) on epyc8:
+  - strict bind 0 errors (175 partitions, 93 types);
+  - PLAN-GATE-PRE PASS findings 0 WITH CABIND (parts 1350, mismatching 0; START-SETTLE 796 >= 796); GENDRY 2 changed types generated dry, 0 failed. The first gate failed GENDRY only on a stale .rt_launch_ok src (P17's root); fixed, log kept;
+  - ADV 0 FLAG; the moved v4ne station hops 404.2 / 396.4 um;
+  - keep check: all 8 v1n link pipes carry ot_dp_dly_keep in the bound RTL;
+  - live sidecar 3c1b7044 / C5 8357b39a / reference 8b9a000b unchanged at every bracket.
+  - LAUNCHED on epyc8 (tree = the private nlink-1 root; gen pin 4c244daa7433; OT_KIT_ORFS_IMAGE=openroad/orfs:asap7lock-ot6-e13-0ccf995a, the image of the baselines c5_v4ne_p14 / c5_v1n_sp1; kit_snap removed as for v3):
+  - v4ne c5_v4ne_p18v (spec qwen_kvsys_kv3_pv_v4ne_1219111855): M9 + halo overlay (sha 551efe16). Prediction filed before the bind: M9 GRT ~4,000-6,000 (the twin's 16% remains); falsifier R1 > 5,000.
+  - v1n c5_v1n_p18k (spec qwen_kvsys_kv3_pv_v1n_1219111943): M9, sp1 env (OT_GPL_SPARSE_UTIL=0), no overlay (as sp1); arm = sp1 plan + keep_types only. Prediction filed before the bind: ~8,192 pipe flops; hot box 0.954 -> 0.50 +/- 0.08; iteration-0 GRT 3.48M -> < 1.7M.
+  - Host note: epyc8 load 462 on 96 threads at launch (it was low earlier) and scratch2 free 320 GB (was 756). Admission is memory-only, so the kits wait for memory there, but someone is loading epyc8 heavily: FLEET-FIX may want to look.
+  - P18c twin tool: the lane writes it next.
