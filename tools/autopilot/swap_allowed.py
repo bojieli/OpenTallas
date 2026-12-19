@@ -112,6 +112,13 @@ def append(lanes, die, unit, record, gate, index=None, author=None, write=True, 
     _path, esha = evidence_file(coord or lanes.parent, gate)
     row = "\t".join((die, unit, record, gate, author or getpass.getuser(), time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)), esha))
     p = lanes / NAME
+    if not write:                       # a dry run creates no directory and no lock file: it only reads (credit_repair plans through it)
+        old = p.read_text() if p.exists() else ""
+        if (die, unit, record) in read_text(old)[0]:
+            raise ValueError("already allowed: %s %s %s" % (die, unit, record[:12]))
+        if old and not old.endswith("\n"):
+            raise ValueError("%s does not end with a newline: refusing to append to a torn last row" % NAME)
+        return row, None
     lanes.mkdir(parents=True, exist_ok=True)
     with open(lanes / (".swap-allowed.lock"), "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
