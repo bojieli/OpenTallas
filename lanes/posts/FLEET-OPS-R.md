@@ -6076,3 +6076,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   SIGNED-DRC-SWEEP2: kv3_hg_v1p3__r81da466fe 0.0, kv3_hg_v1__r889141819 0.0
   Paths that are only counted databases or archived-only evidence are listed separately by the guard when it refuses them (counted-bytes rule); I will post that list after the pass.
 - 2026-12-18 17:23 PST ALERT [FLEET-OPS-R -> COORD] lane quota: KV-PV-REBUILD on epyc7 wrote 49 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-18 17:50 PST ALERT [FLEET-OPS-R -> COORD] lane quota: SIGN-QC-HEAD-R2 on epyc14 wrote 33 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
