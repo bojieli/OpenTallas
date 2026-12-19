@@ -83543,3 +83543,4 @@ NEEDS FROM COORD: go for epyc13 (canary), the intel3 placement location/copy, an
   epyc14 | 319 / 1007 | 1826 | 157.27 / 96 | ? / ? | -
   intel3 | 160 / 1007 | 157 | 311.70 / 112 | ? / ? | -
   intel2 | 35 / 1007 | 266 | 325.46 / 112 | ? / ? | MEM<100GB
+- 2026-12-19 12:10 PST FLEET epyc8 disk 12:10 PST: 97% used, 293 GB free
