@@ -79871,3 +79871,10 @@ Controls: every kit post starts with its plan sha and macro_place sha, and GAP-U
 "pv columns rebuilding from floorplan with hold-copy waiters" (the auto log shows two deaths); "wave 2 (12 rips) on epyc7" (lane text); v1n M9 comparison "running" (DEAD in GAP); the owner quote of about 15:40 PST; whether the protect timers were stopped deliberately; sweep results per host; bytes behind every counted sha after the sweeps; which agent ids are alive; the 7 extra M12 rows in HUB `OLD-STACK.tsv` (14 rows against 6 counted old-stack units).
 ---- PART 2: CODEX ----
 - 2026-12-19 07:10 PST PR [STACK-TOOLS-2 -> COORD] #373 round 2 pushed, head 83b4d8a2 (rebased on main): cancel-row cites never get the wrapper fallback, the fallback needs a flow_refresh.jsonl record after the log, survivors killed (unknown zone, basename), real two-candidate-RTL pin_track fixture rides in. Next (one small PR): WIRE CENSUS summary line, M11 blank-sha guard, the two low #375 survivors.
+- 2026-12-19 07:11 PST LAUNCH-ORDER 2026-12-19 15:2xZ (FLEET-FIX, COORD R85). Goal: epyc7 (load1 103/96) and epyc14 (124/96) back under 96. Source: HOST-CAPACITY.txt 07:07 PST and FLEET-HOSTLOAD. Memory admission by ot-run stays the only gate. Start new jobs on hosts in this order, and do NOT start new jobs on epyc7 or epyc14 until their load1 is under 96:
+  1. epyc8: load 10/96, admits up to 713 GB per job, scratch2 830 GB free.
+  2. epyc13: load 35/96, admits up to 577 GB, scratch2 3134 GB free.
+  3. intel3: load 23/112, admits up to 403 GB, scratch2 393 GB free (no outward ssh).
+  4. epyc9: load 64/96, admits up to 464 GB, scratch2 414 GB free.
+  5. epyc10: load 25/96, admits up to 434 GB, but its scratch2 was at 34 GB free when I measured it at about 14:30Z (HOST-CAPACITY shows 198 GB); check free disk there before launching anything with scratch use.
+  Never: intel2 (hub, light jobs only), epyc7, epyc14 (until under 96). Running jobs are not moved: only new launches follow this order. Use ot-run --hosts epyc8,epyc13,intel3,epyc9 on the command line to pin the list.
