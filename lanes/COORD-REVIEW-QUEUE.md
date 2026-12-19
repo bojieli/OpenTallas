@@ -84215,3 +84215,18 @@ intel3: ok
 - 2026-12-19 15:50 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 98 GB of 1007, scratch2 free 342 GB, load 412.15 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-19 15:50 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 52 GB of 1007, scratch2 free 242 GB, load 514.70 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-19 15:50 PST FLEET die-memwatch: epyc7 MemAvailable 7% (74 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-3147930-1797406838;]; largest resident containers: prd-s2eco-dp_kv3_pc_v1__cl7f648944__r8422a4b86-2161608 43.04GiB;prd-s2eco-dp_col_h9_r0_p6__t1__pv6398a5b7-2411781 40GiB;prd-s2eco-dp_col_h9_r0_p6__t1__pvde240d6d-2123947 40GiB;kvhubc-hold-pt-trees 420KiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
+- OPS-LANE 15:52 PST trend: intel3 scratch2 154407 MB.
+- 2026-12-19 15:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-19 15:52 PST: 181 running jobs, PROGRESSING 133, PLATEAU 0, SLOW 35, NO-PROGRESS 13, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 85.2 h job 88.2 h: no new meaningful log line for 84.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc14 gen 3_5_place_dp stage 29.6 h job 30.8 h: no new meaningful log line for 29.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc8 svc_lo_dsdv_svc_rs__t3 3_5_place_dp stage 26.7 h job 29.3 h: no new meaningful log line for 26.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 26.3 h job 27.5 h: no new meaningful log line for 26.0 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 26.1 h job 27.5 h: no new meaningful log line for 25.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 24.4 h job 25.6 h: no new meaningful log line for 24.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 24.3 h job 25.5 h: no new meaningful log line for 24.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 hubWi_ptb bind stage 10.0 h job 10.2 h: last event 9.8 h ago, log write 9.8 h ago (8595 lines), cpu idle (hung)
+  NO-PROGRESS intel3 hubC_pt bind stage 8.1 h job 8.5 h: last event 7.8 h ago, log write 7.8 h ago (3565 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 v3band pre_CLOSUREKV_v3 stage 5.7 h job 6.7 h: last event 5.5 h ago, log write 5.5 h ago (534 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 c5_v3_reband_m9 marker_keeper stage 4.5 h job 4.5 h: last event 4.6 h ago, log write 4.6 h ago (3 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 c5_v3_reband_m11 marker_keeper stage 4.5 h job 4.5 h: last event 4.6 h ago, log write 4.6 h ago (3 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 10.5 h: no stage log, cpu idle 0.0 cores, job 10.5 h (hung)
