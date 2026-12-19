@@ -2479,3 +2479,23 @@ Prediction: M11 total <= 999 is NOT claimed. The claim is that the H overflow at
   - c3x = 0fa61b3a0d8eef5f..., t5 = 78cbe13f1e5f311b...
   - Copies with SHA256SUMS are on the hub at lanes/evidence/S81-OVFSTOP-10/plan_events_1219/ (commit 0a0e40540af).
 - **Per COORD:** none of these events is adopted alone. They go to S81-SVC-PLAN aa0ee45a7e8d5d950 for the composed candidate plan, with the row_gate results to follow.
+
+### 12-19 ~16:00Z COORD decisions applied (change only)
+- **c3x / t5 +60.48 east:** kept as the cheap step only. It is NOT expected to close about 60k (51-55% open); the composite must say so.
+  - Also not checked: the +60.48 events leave the east-face edge objects (taps/relays near x 1426-1434) about 60 um inside the new edge. row_gate will judge whether that is legal.
+- **Real-lever rows (ops + row_gate, not adopted alone, for S81-SVC-PLAN):**
+  - Basis: the old-view c3x/t5 arms had the SAME macro placement as the live plan (macro_place f583a3d4 / cd70d4d0), so their hot boxes apply to the live placement.
+  - **t5: plan_ops_t5_uxr_north_77p76.json** (sha256 c903994e0663...), 8 ops.
+    - hard_cores/1 u_c.u_xr [440.64, 69.12] -> [440.64, 146.88] (the t3 lever; final y 147.036 is on the track; top 311.196 clears reset local tap [600, 320]).
+    - Plus u_c.u_xr.clk and clock taps clk_t28/t60/t63/t80/t98/t110 +77.76 in y.
+    - Why not capc5r: COORD named capc5r placement, but moving u_cap west is blocked. Its 34.56-um west strip holds 556 ft_slots bit sites, 13 clock taps, 7 landing relays and the rst_rl_42 anchor. Moving u_xr east instead would cover a fixed clock band (ret_i1) and 14 landing objects.
+    - Prediction: the hot-box overflow falls >= 50% against t5x_m11. Falsifier: < 50%.
+  - **c3x: plan_ops_c3x_xfrow_east_34p56_outline_60p48.json** (sha256 8c1d2e5ebcba...), 15 ops.
+    - outline +60.48 east, plus the u_xf finisher row (g_cp[0..3], u_f) +34.56 east. This widens the funnel west of g_cp[0] (hot box [387,344,430,387], worst macro eng_finish) from x 466.56 to 501.12.
+    - Plus the 5 finisher core taps and clk_t14/t16/t109/t110 (east strip) +34.56 in x.
+    - It depends on the +60.48 outline, which is inside this event.
+    - Prediction: the hot-box overflow falls >= 50% against c3xx_m11. Falsifier: < 50%.
+  - **Gates:** both launched (row_gate, rt dcdb0ae28da3). Hub copies are in lanes/evidence/S81-OVFSTOP-10/plan_events_1219/ (SHA256SUMS updated).
+- **Gates of the first four** (t8, t7, c3x +60.48, t5 +60.48), on epyc9: still forking the tree. No verdict yet.
+- **t7 event:** WITHDRAWN if t7x_m11's (oth-ubuntu-2260889-1797689613) hot box is not over g_bank[2] (x 406.08-500.9, y 414-629). Stated here and to S81-SVC-PLAN.
+- **kv512:** no cascade. Waiting for kv512x_m11's own stop: class, hot box, then the push cost in um and port bits (DIE-S81-SIZE method).

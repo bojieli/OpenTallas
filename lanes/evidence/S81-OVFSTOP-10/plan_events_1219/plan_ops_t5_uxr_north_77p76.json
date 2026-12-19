@@ -1,0 +1,110 @@
+{
+ "schema": "plan_ops.v1",
+ "note": "PLAN EVENT (S81-OVFSTOP-10, COORD 12-19): t5 u_xr +77.76 um north (the t3 lever; final y 147.036 = 0.028 mod 0.064) to open the capc5r|u_xr channel top and the south face under the hot box [430,215,473,258]; u_c.u_xr.clk and the clock taps in the newly covered strip +77.76 in y. u_cap (capc5r) itself is NOT moved: its west strip holds 556 ft_slots bit sites and 13 clock taps",
+ "ops": [
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c1x_C__t5/hard_cores/1/origin_um",
+   "old": [
+    440.64,
+    69.12
+   ],
+   "value": [
+    440.64,
+    146.88
+   ],
+   "note": "u_c.u_xr"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c1x_C__t5/clock/taps/28/xy",
+   "old": [
+    449.76,
+    242.08
+   ],
+   "value": [
+    449.76,
+    319.84
+   ],
+   "note": "clk_t28"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c1x_C__t5/clock/taps/36/xy",
+   "old": [
+    492.552,
+    198.636
+   ],
+   "value": [
+    492.552,
+    276.396
+   ],
+   "note": "u_c.u_xr.clk"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c1x_C__t5/clock/taps/72/xy",
+   "old": [
+    591.136,
+    242.08
+   ],
+   "value": [
+    591.136,
+    319.84
+   ],
+   "note": "clk_t60"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c1x_C__t5/clock/taps/75/xy",
+   "old": [
+    552.48,
+    242.08
+   ],
+   "value": [
+    552.48,
+    319.84
+   ],
+   "note": "clk_t63"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c1x_C__t5/clock/taps/92/xy",
+   "old": [
+    599.776,
+    242.08
+   ],
+   "value": [
+    599.776,
+    319.84
+   ],
+   "note": "clk_t80"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c1x_C__t5/clock/taps/110/xy",
+   "old": [
+    481.696,
+    302.816
+   ],
+   "value": [
+    481.696,
+    380.576
+   ],
+   "note": "clk_t98"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c1x_C__t5/clock/taps/122/xy",
+   "old": [
+    487.648,
+    242.08
+   ],
+   "value": [
+    487.648,
+    319.84
+   ],
+   "note": "clk_t110"
+  }
+ ]
+}

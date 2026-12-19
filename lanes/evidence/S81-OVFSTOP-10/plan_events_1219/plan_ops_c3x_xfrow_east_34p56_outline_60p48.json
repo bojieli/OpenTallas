@@ -1,0 +1,200 @@
+{
+ "schema": "plan_ops.v1",
+ "note": "PLAN EVENT (S81-OVFSTOP-10, COORD 12-19): c3x eng_finish channel: outline +60.48 east (the measured free gap) AND the u_xf finisher row (g_cp[0..3], u_f) +34.56 east, widening the funnel west of g_cp[0] (hot box [387,344,430,387], worst macro eng_finish) from x 466.56 to 501.12; the finisher core taps and the clock taps in the east strip x 1407-1443 +34.56",
+ "ops": [
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c3x_C__t1/outline_um",
+   "old": [
+    1442.88,
+    1226.88
+   ],
+   "value": [
+    1503.36,
+    1226.88
+   ]
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c3x_C__t1/hard_cores/5/origin_um",
+   "old": [
+    466.56,
+    293.76
+   ],
+   "value": [
+    501.12,
+    293.76
+   ],
+   "note": "u_c.u_xf.g_cp[0].u_e"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c3x_C__t1/hard_cores/6/origin_um",
+   "old": [
+    656.64,
+    293.76
+   ],
+   "value": [
+    691.2,
+    293.76
+   ],
+   "note": "u_c.u_xf.g_cp[1].u_e"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c3x_C__t1/hard_cores/7/origin_um",
+   "old": [
+    846.72,
+    293.76
+   ],
+   "value": [
+    881.28,
+    293.76
+   ],
+   "note": "u_c.u_xf.u_f"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c3x_C__t1/hard_cores/8/origin_um",
+   "old": [
+    1036.8,
+    293.76
+   ],
+   "value": [
+    1071.36,
+    293.76
+   ],
+   "note": "u_c.u_xf.g_cp[2].u_e"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c3x_C__t1/hard_cores/9/origin_um",
+   "old": [
+    1226.88,
+    285.12
+   ],
+   "value": [
+    1261.44,
+    285.12
+   ],
+   "note": "u_c.u_xf.g_cp[3].u_e"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c3x_C__t1/clock/taps/14/xy",
+   "old": [
+    1426.08,
+    309.408
+   ],
+   "value": [
+    1460.64,
+    309.408
+   ],
+   "note": "clk_t14"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c3x_C__t1/clock/taps/16/xy",
+   "old": [
+    1426.08,
+    428.832
+   ],
+   "value": [
+    1460.64,
+    428.832
+   ],
+   "note": "clk_t16"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c3x_C__t1/clock/taps/48/xy",
+   "old": [
+    548.136,
+    294.0
+   ],
+   "value": [
+    582.696,
+    294.0
+   ],
+   "note": "u_c.u_xf.g_cp[0].u_e.clk"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c3x_C__t1/clock/taps/49/xy",
+   "old": [
+    738.216,
+    294.0
+   ],
+   "value": [
+    772.776,
+    294.0
+   ],
+   "note": "u_c.u_xf.g_cp[1].u_e.clk"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c3x_C__t1/clock/taps/50/xy",
+   "old": [
+    1013.304,
+    294.0
+   ],
+   "value": [
+    1047.864,
+    294.0
+   ],
+   "note": "u_c.u_xf.u_f.clk"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c3x_C__t1/clock/taps/51/xy",
+   "old": [
+    1118.376,
+    294.0
+   ],
+   "value": [
+    1152.936,
+    294.0
+   ],
+   "note": "u_c.u_xf.g_cp[2].u_e.clk"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c3x_C__t1/clock/taps/52/xy",
+   "old": [
+    1308.456,
+    285.36
+   ],
+   "value": [
+    1343.016,
+    285.36
+   ],
+   "note": "u_c.u_xf.g_cp[3].u_e.clk"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c3x_C__t1/clock/taps/119/xy",
+   "old": [
+    1434.24,
+    372.264
+   ],
+   "value": [
+    1468.8,
+    372.264
+   ],
+   "note": "clk_t109"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/dsdv_slice_c3x_C__t1/clock/taps/120/xy",
+   "old": [
+    1434.24,
+    456.168
+   ],
+   "value": [
+    1468.8,
+    456.168
+   ],
+   "note": "clk_t110"
+  }
+ ]
+}
