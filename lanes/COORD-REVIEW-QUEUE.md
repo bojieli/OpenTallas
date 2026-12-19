@@ -77293,3 +77293,66 @@ N1 (truncation race with UNLOCKED appenders): the repair is safe under the lock 
 N2: a COMPLETE row without a trailing newline (hand-edited evidence file) is now dropped by both sweep_done and tally and, in the driver, moved to fragments and re-measured (verified). Safe direction; no 11-column floor, as the author states.
 - 2026-12-19 04:53 PST DIED [S81-LEAF-REVIVE] ot-run otrun-civil-redfish-2118140 on civil-redfish: rc=78 after 3 s, ended 12:53:20 env=wave+7, log /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t29p/m11_armC/checks/drc_truth.log, cmd: --hosts epyc10 --strict-host --mem 64 --threads 8 --dir /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t29p/m11_armC/checks --no-spill -- pyth | class=RAIL-KILL cause=NOT-RUN no host qualifies (epyc10: scratch disk /srv/opentallas-scratch has 36 GB free < floor 50 GB (the root
 - 2026-12-19 04:53 PST DIED [S81-LEAF-REVIVE] ot-run otrun-civil-redfish-2118142 on civil-redfish: rc=78 after 2 s, ended 12:53:19 env=wave+7, log /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t15/a8fix_A2/checks/drc_truth.log, cmd: --hosts epyc10 --strict-host --mem 64 --threads 8 --dir /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t15/a8fix_A2/checks --no-spill -- pytho | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t15/a8fix_A2/eco_out/5_2_route.odb
+- OPS-LANE 04:53 PST trend: intel3 scratch2 398423 MB.
+- 12-19 12:55 UTC KV-HUBC (resume after rate limit):
+  - **hub_C 15-iteration GRT-only retry of the M9 arm (epyc14): GRT PASSED, final 58 (gate 1000).** Now in detailed route (5_2_route.tmp.log). `KW_RESUME_AUTO {"start": "grt", "reused": ["synth", "floorplan", "place", "cts"]}`. Overflow by iteration, verbatim (5_1_grt.log; lines 320-386 are the earlier pass of the same log, 0 overflow):
+```
+320:[INFO GRT-0021] Max routing layer: M9
+354:[INFO GRT-9132] OT congestion iteration 0/15: 2D overflow 1747 (H 80 V 1667) max 300 on 227 edges.
+356:[INFO GRT-9130] OT congestion iteration 1/15: 2D overflow 753 (H 16 V 737) max 300 on 152 edges, delta -994.
+358:[INFO GRT-9130] OT congestion iteration 2/15: 2D overflow 123 (H 10 V 113) max 2 on 121 edges, delta -630.
+360:[INFO GRT-9130] OT congestion iteration 3/15: 2D overflow 60 (H 1 V 59) max 1 on 60 edges, delta -63.
+362:[INFO GRT-9130] OT congestion iteration 4/15: 2D overflow 2 (H 0 V 2) max 1 on 2 edges, delta -58.
+364:[INFO GRT-9130] OT congestion iteration 5/15: 2D overflow 0 (H 0 V 0) max 0 on 0 edges, delta -2.
+386:Total        1078141306       1373217            0.13%             0 /  0 /  0
+396:[INFO GRT-0021] Max routing layer: M9
+430:[INFO GRT-9132] OT congestion iteration 0/15: 2D overflow 778215 (H 775314 V 2901) max 195 on 113450 edges.
+432:[INFO GRT-9130] OT congestion iteration 1/15: 2D overflow 495453 (H 493260 V 2193) max 42 on 59413 edges, delta -282762.
+434:[INFO GRT-9130] OT congestion iteration 2/15: 2D overflow 301269 (H 300275 V 994) max 45 on 29913 edges, delta -194184.
+1437:[INFO GRT-9130] OT congestion iteration 3/15: 2D overflow 171228 (H 170735 V 493) max 43 on 17721 edges, delta -130041.
+1439:[INFO GRT-9130] OT congestion iteration 4/15: 2D overflow 131069 (H 130567 V 502) max 40 on 9393 edges, delta -40159.
+1441:[INFO GRT-9130] OT congestion iteration 5/15: 2D overflow 94744 (H 94282 V 462) max 42 on 5943 edges, delta -36325.
+1443:[INFO GRT-9130] OT congestion iteration 6/15: 2D overflow 70970 (H 70482 V 488) max 41 on 5584 edges, delta -23774.
+1445:[INFO GRT-9130] OT congestion iteration 7/15: 2D overflow 54257 (H 53832 V 425) max 40 on 5210 edges, delta -16713.
+1447:[INFO GRT-9130] OT congestion iteration 8/15: 2D overflow 4438 (H 4217 V 221) max 11 on 1008 edges, delta -49819.
+1449:[INFO GRT-9130] OT congestion iteration 9/15: 2D overflow 1976 (H 1822 V 154) max 10 on 1040 edges, delta -2462.
+1451:[INFO GRT-9130] OT congestion iteration 10/15: 2D overflow 1270 (H 1149 V 121) max 8 on 450 edges, delta -706.
+1453:[INFO GRT-9130] OT congestion iteration 11/15: 2D overflow 732 (H 635 V 97) max 8 on 262 edges, delta -538.
+1455:[INFO GRT-9130] OT congestion iteration 12/15: 2D overflow 470 (H 391 V 79) max 6 on 178 edges, delta -262.
+1457:[INFO GRT-9130] OT congestion iteration 13/15: 2D overflow 128 (H 62 V 66) max 5 on 75 edges, delta -342.
+1459:[INFO GRT-9130] OT congestion iteration 14/15: 2D overflow 79 (H 30 V 49) max 4 on 49 edges, delta -49.
+1461:[INFO GRT-9130] OT congestion iteration 15/15: 2D overflow 58 (H 30 V 28) max 3 on 40 edges, delta -21.
+1466:[INFO GRT-9131] OT layer overflow final: total 58 :: M2 ovf 8 edges 7 max 2 use 22.9%; M3 ovf 7 edges 7 max 1 use 7.5%; M4 ovf 6 edges 6 max 1 use 9.8%; M5 ovf 9 edges 8 max 2 use 2.1%; M6 ovf 1 edges 1 max 1 use 7.0%; M7 ovf 6 edges 6 max 1 use 1.1%; M8
+1470:[INFO GRT-0096] Final congestion report:
+1483:Total        1077059351       78968875            7.33%             6 /  5 / 58
+```
+    Iterations 0-10 reproduce the 10-iteration counted run exactly (1270 at iteration 10). GRT log + config on AGIdock epyc14__hubC_m9_grt15_grt (4 files, manifest dc86eb20f730dd30).
+  - **Consequence for M11:** M9 now passes GRT, so the M11 exception premise ("M9 fix tried and failed", cite >999) no longer holds for the 15-iteration M9. I will NOT run m11_exception.py, not even the dry run, unless you say so. The M11 measurement arm (runitem-kv3_hub_C-kvhubc-m11x) keeps running uncounted under DO_NOT_COUNT. It is still in 3_5_place_dp (diamond-search legalisation, 100% CPU, 30 GB), no GRT yet.
+  - **hub_Wi rerun (s13b): routed, DRT-0199 13 violations; FAILED at PIN_AUDIT**, after fill / 6_report / abstract, before export. `PIN_AUDIT FAIL 15955/15955 missing 0 wrong_layer 0 wrong_place 0 extra 3`, extra = `io_pad_die_id[0..2]`. Cause: `input wire [2:0] io_pad_die_id` is a bound-only die-IO pin (kv3_hub_Wi_part.sv:375, "not a plan bus"). It is not in the plan pin table, not in count_strap_evidence (plan_count_straps has no die_id), and not matched by pin_audit INTERIOR. Nothing on main handles it. **Decision for COORD:** (a) plan regen with a face-pin row (or count_strap) for io_pad_die_id on hub_Wi, or (b) a pin_audit rule for bound-only die-IO pins (a tool PR, I'd describe it). Unit inactive. Route/audit evidence on AGIdock epyc7__hubWi_s13b_route (401 files, manifest 77727b160ce42721). The kit is unprotected now.
+  - **e7 PROBE (uncounted): GRT 778 at 10 iterations (M9).** After route it died in 6_report: `FAIL_route make exit 2: 6_report.log: [ERROR ODB-0420] tmg_conn::detachTilePins: tilepin inside iterm.`
+  - **Deleted (not by me, rule-6 pass on epyc7, found 12-19):** kit dirs kv3_hub_C_1216033817 (e7 PROBE), **kv3_hub_C_1216182640 (the counted M9 arm's own dir, incl. its 10-iteration 5_1_grt.log:1473)** and kv3_hub_C_1218133634 (failed M11 spec, gen only). The only remaining copy of the counted M9 arm is the epyc14 retry kit. The intel3 copy is pre-GRT; its retire timer fires 06:10 PST.
+## 2026-12-19 14:40 UTC [DSDV-PREFLOOR] COORD 12-19 orders: t6 keep + exception dry run; old-view recipe; watchdog defect; next arms
+(1) t6 swap arm c1x_t6.m11eol: PROTECTED from the NOPROG watchdog by a NOPROG-KEEP.tsv row (hub lanes/NOPROG-KEEP.tsv, substring
+`c1x_t6.m11eol`, added 14:00 UTC; keep_match() never cancels a match).  NOT protected from its own in-run DRT stall rule
+(OT_DRT_NO_PROGRESS / failfast DRT_STALL: stops when none of the last 6 iterations beats the best by 1%); it is still improving
+(260 -> 233 over the last 8 iterations).  DRY RUN of m11_exception.py add (rt/current; nothing written), full text
+intel2:/tmp/t6_m11_dryrun.txt:
+  DRY-RUN c1x_t6.m11eol  M11  GRT freshness OK; GRT-0021 M11 5_1_grt.log:287; GRT-0096 5_1_grt.log:361 Total H/V/total 4/0/18;
+  macro_place 7add19e2...; M9 kit epyc8 .../c1x_t6.m9d05 (arm A, M9, PLACE_DENSITY 0.5 = the arm's 0.5, same macro_place) failed:
+  CANCEL-DESIGN-FAIL.tsv:421 oth-ubuntu-3697220-1797485904 5_1_grt overflow 28317, unit bound to the M9 kit by
+  ot-status/otrun-tolerant-swine-3397508.json; owner S81-DSDV-PREFLOOR; arm (not counted); S81.
+  (The M9 cite is arm A's watchdog cancel; arm A's own iteration-20 report read 6,764 -- both > 999.)  The row is NOT written: t6
+  is not exportable from this database (u_xr and u_xf_u_f off the power grid, see 14:10 UTC) -- the row goes with the regen.
+(2) RECIPE for the 43 old-view kits (eolswap proved the EOL lever; it does not fix PG): xrt1 88d1ce73 (= the sealed plan's
+xrt_rfj_1104) has unlandable M5 PG pins (PG-CORECONN-2 skip) AND blocks DRT pin access (Lef58EolKeepOut at its edge pins); the
+sealed plan's norm_finish xfin_signed_1104 has no PG pins either.  (a) A kit that only needs a DRT measurement and is already at
+CTS: tools/eolswap (checked in-database swapMaster to the 11-30/exact view).  (b) Every kit that must EXPORT: regenerate from the
+LIVE plan (S81-OVFSTOP-10's route: kit_wave.py private-spec s81 <type> --plan <live 33aebeb712b4> ... ; it binds norm_finish
+xfin_signed_1126sgn with VDD/VSS, and xrt1 exact aaece3e8 via EXTERNAL-VIEWS), then the stack13 rebuild, and GATE before launch:
+`grep -c PG-CORECONN-2 pdn.tcl` = 0 and macros/ot_s81sl_xrt1.lef sha256 aaece3e8....  Owners told: S81-OVFSTOP-10, S81-LEAF-REVIVE,
+S81-SVC-OWNER (this lane's 12 kits: mine; the 25 vl3s sources: orphan lane, rebuild sources only).
+(3) WATCHDOG DEFECT sent to STACK-TOOLS-2: two valid arms cancelled 'design' at a GRT round restart / a slow host.  Workaround
+until a fix: a NOPROG-KEEP.tsv row (first tab column = substring of the container name or kit dir) -- the knob the watchdog
+honours; this lane uses it from now on for every measurement arm in GRT.
+(4) next arms (t3 face-flop band, t4 west channel): proposals with predictions follow in a separate section BEFORE any launch;
+the falsified dcap arm is not resumed.
