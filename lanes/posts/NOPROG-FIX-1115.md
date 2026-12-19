@@ -4479,3 +4479,16 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc7 kit stage2_queue.signoff-census stage 1.0 h job 1.0 h: last event 1.0 h ago, log write 1.0 h ago (2 lines), cpu idle (hung)
   NO-PROGRESS epyc7 kit stage2_queue.signoff-census stage 1.0 h job 1.0 h: last event 1.0 h ago, log write 1.0 h ago (2 lines), cpu idle (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 4.5 h: no stage log, cpu idle 0.0 cores, job 4.5 h (hung)
+- 2026-12-19 10:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-19 10:52 PST: 269 running jobs, PROGRESSING 251, PLATEAU 0, SLOW 6, NO-PROGRESS 12, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 80.2 h job 83.2 h: no new meaningful log line for 79.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc14 gen 3_5_place_dp stage 24.6 h job 25.8 h: no new meaningful log line for 24.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc8 svc_lo_dsdv_svc_rs__t3 3_5_place_dp stage 21.7 h job 24.3 h: no new meaningful log line for 21.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 21.3 h job 22.5 h: no new meaningful log line for 21.0 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 21.1 h job 22.5 h: no new meaningful log line for 20.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 19.4 h job 20.6 h: no new meaningful log line for 19.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 19.3 h job 20.5 h: no new meaningful log line for 19.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc9 ot_s81sl_leaf__t56 s2close.queue stage 10.4 h job 10.4 h: no new meaningful log line for 10.4 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/0c7a8d94236b/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc9 in eco_f1 stage 6.1 h job 6.1 h: no new meaningful log line for 6.1 h; last: 2f74180ff51504a3
+  NO-PROGRESS intel3 hubC_pt bind stage 3.1 h job 3.5 h: last event 2.8 h ago, log write 2.8 h ago (3565 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 hubWi_pt - stage 0.0 h job 5.2 h: no stage log, cpu idle 0.0 cores, job 5.2 h (hung)
+  NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 5.5 h: no stage log, cpu idle 0.0 cores, job 5.5 h (hung)
