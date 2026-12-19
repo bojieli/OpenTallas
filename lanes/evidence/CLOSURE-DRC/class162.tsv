@@ -1,0 +1,161 @@
+die	unit	sha12	total_markers	real	listed	EOL-2net	EOL-same	EOL-clk	CORNER	MS-M1	MS-M6	other	other_detail	layers_2net
+S81	ot_s81_kp4_dchn	3afdd80f74ad	1823	28	20	15	5	0	0	0	0	0		M2=13;M3=1;M4=1
+HEAD	hd_ctl_n	98ab6a16c03c	126	1	1	1	0	0	0	0	0	0		M3=1
+HEAD	hd_host_e	3bc2808210f1	213	10	10	7	0	1	1	0	0	1	EOL-other=1	M2=2;M5=1;M6=4
+HEAD	hd_host_w	46480bbe8415	307	1	1	0	0	0	1	0	0	0		
+HEAD	hd_mesh	fc0e0d70a653	733	12	12	3	4	0	4	1	0	0		M2=1;M5=1;M6=1
+HEAD	hd_serdes	7853e16df296	797	4	4	2	1	0	0	1	0	0		M2=1;M6=1
+HEAD	hd_spn	1bd3fd857837	194	1	1	0	1	0	0	0	0	0		
+HEAD	hd_spn_end	97f5279c0184	151	3	3	0	0	1	0	2	0	0		
+HEAD	hd_st_n3_turn	ec0e39f336ca	62	5	5	5	0	0	0	0	0	0		M2=3;M6=2
+HEAD	hd_st_turn	03e3f5731316	63	1	1	0	0	1	0	0	0	0		
+HEAD	hd_turn_a	1e604561ba5b	14	1	1	0	1	0	0	0	0	0		
+HEAD	ot_s81_kp4_dchn	3afdd80f74ad	1823	28	20	15	5	0	0	0	0	0		M2=13;M3=1;M4=1
+HEAD	ot_s81hd_elemA_cv	8b179951550a	199	2	2	0	1	0	1	0	0	0		
+HEAD	ot_s81hd_he_epc	63bb24d399d3	253	6	6	3	0	1	2	0	0	0		M5=2;M6=1
+HEAD	ot_s81hd_lep_pair	44c8f27e422f	483	7	7	3	3	0	1	0	0	0		M5=1;M6=2
+QC	cbf_q00__cl1b5a6458	2b1bd399b2b9	795	6	6	5	0	1	0	0	0	0		M2=2;M4=1;M6=2
+QC	cbf_q00__cl870de686	a0a3c821089e	1196	16	16	14	1	0	0	1	0	0		M2=3;M4=5;M5=4;M6=2
+QC	cbf_q01	ba8a826d1a4d	950	9	9	4	0	4	0	0	0	1	MS-M4=1	M4=4
+QC	cbf_q11	f7e6717e7a4a	719	1	1	1	0	0	0	0	0	0		M6=1
+QC	cbn_q00__cld7bf7197	a3f3e72c8116	1753	12	12	10	0	2	0	0	0	0		M2=2;M3=2;M4=3;M5=1;M6=2
+QC	cbn_q01__clab6e67f2	bedb9975fedc	1292	13	13	10	1	2	0	0	0	0		M2=2;M4=5;M5=2;M6=1
+QC	cbn_q01__cld9ff4c40	cebe1f666110	880	7	7	4	3	0	0	0	0	0		M2=1;M5=1;M6=2
+QC	cbn_q01__cldd6ea846	666e79b70ea7	1283	14	14	12	0	1	0	0	0	1	MS-M4=1	M4=4;M5=3;M6=5
+QC	cbn_q11__cl49ae4555	9d13c03eed0d	1177	6	6	4	0	2	0	0	0	0		M4=2;M6=2
+QC	cbn_q11__cl5cc92dfe	b353a1f9b2a1	845	8	8	6	1	1	0	0	0	0		M5=5;M6=1
+QC	cbx_q10__cl89936551	19bd41672305	339	5	5	4	0	1	0	0	0	0		M2=2;M4=1;M6=1
+QC	cbx_q10__cl89936551_h	e30c31447553	463	3	3	1	0	1	0	0	0	1	MS-M4=1	M4=1
+QC	coll_ft__cla4a25d77	58a9891160cc	375	2	2	1	1	0	0	0	0	0		M2=1
+QC	coll_ftc	0ef759332d7a	685	8	8	8	0	0	0	0	0	0		M4=2;M5=4;M6=2
+QC	coll_ftm	f7e5e165a742	234	4	4	2	1	1	0	0	0	0		M2=1;M4=1
+QC	coll_n	35798622b3a6	154	3	3	1	0	0	1	0	0	1	MS-M4=1	M2=1
+QC	coll_s	58d05a2d1e29	557	11	11	6	0	1	2	0	0	2	MS-M4=2	M2=2;M5=1;M6=3
+QC	glue	72c0145581d8	518	11	11	8	1	1	1	0	0	0		M2=2;M5=5;M6=1
+QC	native59	09acdbb56187	1330	16	16	5	8	0	3	0	0	0		M2=3;M3=2
+QC	qfd_dv_s5_sc2_leaf_dn0	637aa27a7f9f	506	3	3	2	1	0	0	0	0	0		M2=1;M3=1
+QC	qfd_dv_s5_sc2_leaf_up0	974b11c41536	533	5	5	3	1	0	1	0	0	0		M2=3
+QC	qfd_dv_s8x_btab	f2c8b17e1677	57	3	3	0	0	0	0	0	0	3	RectOnly-M4=3	
+QC	qfd_qc_su_lane_w_l0	e8bdca2ee03a	630	7	7	3	1	1	2	0	0	0		M2=2;M3=1
+QC	qfd_qc_su_lane_w_l1	a2b1791919d3	622	6	6	0	1	0	5	0	0	0		
+QC	qfd_qc_su_lane_w_l2	88ed5c607e68	647	11	11	4	2	0	4	1	0	0		M2=2;M3=2
+QC	qfd_qc_su_lane_w_l3	71b7774d9cdb	596	12	12	4	2	1	5	0	0	0		M2=4
+QC	qfd_qc_su_lane_w_l4	b679baa414c5	671	7	7	2	0	1	3	1	0	0		M2=2
+QC	qfd_qc_su_lane_w_l5	a9b3f61a406d	671	7	7	2	0	1	3	1	0	0		M2=2
+QC	qfd_qc_su_lane_w_l6	1e3fb02dcaea	672	5	5	2	1	0	2	0	0	0		M2=1;M3=1
+QC	qfd_qc_su_lane_w_l7	e779126ba032	636	5	5	2	1	1	1	0	0	0		M2=1;M3=1
+QC	qfd_tile_nl_a0c	0e593a1b4435	496	2	2	0	0	1	0	0	0	1	MS-M4=1	
+QC	sle_cland_w517_n_200	cec1348818e9	16	2	2	0	2	0	0	0	0	0		
+QC	sle_fe_v1__cl1cbb7497	cbc1bc130d33	1441	13	13	13	0	0	0	0	0	0		M2=1;M4=5;M5=3;M6=3;M7=1
+QC	sle_fe_v1__cl8210183c	5d973208ec9e	1491	21	20	16	2	1	0	0	0	1	EOL-other=1	M2=1;M3=1;M4=7;M5=3;M6=4
+QC	sle_fe_v3	853f68e26085	164	2	2	1	1	0	0	0	0	0		M6=1
+QC	sle_fw_v1__cl9d029624	5d9b4241c688	1501	24	20	16	4	0	0	0	0	0		M2=3;M4=8;M5=4;M6=1
+QC	sle_fw_v1__clf58b4dfb	02d93ca52a3f	975	9	9	6	2	1	0	0	0	0		M2=3;M4=1;M5=2
+QC	sle_fw_v2__cl6740750e	bbd3ae918ef0	1428	27	20	15	1	2	2	0	0	0		M2=3;M4=4;M5=4;M6=4
+QC	sle_fw_v2__cl69f5e854	b41b1774cd54	1478	20	20	17	2	1	0	0	0	0		M2=4;M3=2;M5=9;M6=2
+QC	sle_fw_v3	38f6db11ff4c	789	9	9	6	2	1	0	0	0	0		M2=4;M4=1;M5=1
+QC	sle_hc0__cl05696ed1	bfdb27130423	1802	20	20	17	1	2	0	0	0	0		M2=2;M4=4;M5=4;M6=7
+QC	sle_hc0__cl929603c0__cl38badc56	68fc332d7b0b	1613	10	10	8	0	1	0	1	0	0		M2=6;M4=1;M6=1
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631	e105111a9e51	1317	15	15	8	3	1	0	3	0	0		M2=1;M3=1;M4=2;M5=3;M6=1
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59	1d4990767229	1486	15	15	8	2	4	1	0	0	0		M2=1;M3=1;M4=4;M6=2
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304	69ca93e51952	1602	10	10	3	3	1	1	2	0	0		M2=1;M3=1;M4=1
+QC	sle_hc1__cl22c1ff36__pve230954c	dfee48886383	1854	28	20	10	5	2	1	2	0	0		M2=6;M4=4
+QC	sle_hc1__cl22c1ff36__pve289215f	18a79b2b352d	2022	18	18	15	0	3	0	0	0	0		M2=5;M4=7;M5=3
+QC	sle_hc1__cl7d360508__pv77c16c8a	bc7e4f157c58	1506	8	8	4	4	0	0	0	0	0		M3=1;M4=2;M5=1
+QC	sle_hc1__cl7d360508__pv97423966	2452c9fb3e57	1654	13	13	7	4	0	1	1	0	0		M2=5;M4=2
+QC	sle_hc2__cl9c4c4509__cl3edce1b8	d85bd668533b	1395	10	10	7	2	1	0	0	0	0		M2=4;M3=1;M4=2
+QC	sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b	d5aa45b2a9c9	1423	10	10	4	4	1	0	1	0	0		M2=3;M4=1
+QC	sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9	018c9f4950ac	1573	9	9	3	3	2	1	0	0	0		M2=3
+QC	sle_hc2__clcc5e3e61	6d612d90ea99	1443	14	14	9	4	0	0	1	0	0		M2=6;M4=1;M6=1;M7=1
+QC	sle_sc_v1__cl115da35f	1c4c88463481	1325	24	20	15	3	0	2	0	0	0		M2=7;M4=6;M5=2
+QC	sle_sc_v1__cl7479a5ec	120559d9505b	830	15	15	13	2	0	0	0	0	0		M2=7;M4=4;M5=1;M6=1
+QC	sle_sc_v2	85583f4ccb19	1054	6	6	6	0	0	0	0	0	0		M2=4;M5=1;M6=1
+QC	sle_sc_v3	1d09c5f62d59	788	5	5	4	1	0	0	0	0	0		M2=2;M4=2
+QC	sle_st_a_v1__cl67389ecd	19e249e2b0a9	618	11	11	10	0	0	1	0	0	0		M3=1;M4=2;M5=5;M6=2
+QC	sle_st_a_v1__cl989804f6__cl18eece69	360abf481a2c	642	11	11	10	0	0	0	0	0	1	MS-M4=1	M4=4;M5=1;M6=4;M7=1
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	d76815d11287	560	10	10	9	0	1	0	0	0	0		M3=1;M4=1;M5=1;M6=6
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	6a8404ddec6b	329	10	10	9	0	0	0	0	0	1	MS-M4=1	M4=1;M5=2;M6=6
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	3d152b307e71	554	3	3	3	0	0	0	0	0	0		M5=2;M6=1
+QC	sle_st_a_v2__pv4242de79	6f9520954736	296	5	5	5	0	0	0	0	0	0		M4=2;M6=3
+QC	sle_st_b_v1__pv0e7b1dcc	341a621d6cba	1295	10	10	9	1	0	0	0	0	0		M2=2;M3=3;M4=3;M5=1
+QC	sle_st_b_v1__pvc5a85fd4__pv38472fb8	1bdf50fc52fc	1220	11	11	8	1	0	0	1	0	1	MS-M4=1	M2=1;M3=1;M4=2;M5=1;M6=3
+QC	sle_st_b_v1__pvc5a85fd4__pv7b7fafb4	5dea9380ad5f	1441	16	16	12	2	1	0	1	0	0		M2=5;M4=3;M5=2;M6=2
+QC	sle_st_b_v2__cl14c98df5__pv41c959f3	e2093c3e6a3e	1190	11	11	5	5	1	0	0	0	0		M2=4;M5=1
+QC	sle_st_b_v2__cl14c98df5__pvcd986c42	5b7479590d7e	1216	14	14	11	1	1	0	1	0	0		M2=2;M3=1;M4=3;M5=1;M6=4
+QC	sle_st_b_v2__clfde1249e	0f32d7f298d5	1188	23	20	5	9	1	2	3	0	0		M2=5
+QC	sle_stm_v1__cl27746664	aed3309975c8	961	7	7	7	0	0	0	0	0	0		M4=1;M5=3;M6=3
+QC	sle_stm_v1__clbe630b9c	2e8d46819a0a	822	10	10	5	3	1	1	0	0	0		M2=1;M4=2;M5=1;M6=1
+QC	sle_stm_v2__cl55be2264	5b4f03799372	890	10	10	7	0	0	0	3	0	0		M2=1;M4=3;M5=1;M6=2
+QC	sle_stm_v2__cl7b3062fa	bac42d695ed4	1297	12	12	9	1	2	0	0	0	0		M2=1;M4=7;M6=1
+QC	sle_stm_v3	ccb3c413a6bd	671	8	8	5	1	1	0	1	0	0		M2=1;M3=1;M4=3
+QC	sle_su_l1__cl5ea486db	f0a5a3d8c534	983	12	12	10	0	2	0	0	0	0		M3=1;M4=5;M5=1;M6=3
+QC	sle_su_l1__clc6d66f5b	99885276b813	1617	32	20	19	1	0	0	0	0	0		M2=2;M3=1;M4=16
+QC	slw_fe_v1__cl95cd1d0c	1b25be8d6c8a	1164	14	14	12	0	0	1	0	0	1	EOL-other=1	M2=6;M4=1;M5=3;M6=2
+QC	slw_fe_v1__clfe325744__cl08d14f0d	bbef4a64f1d0	854	45	20	0	0	0	0	0	20	0		
+QC	slw_fe_v1__clfe325744__cldb4efe33	0773fb1a29b5	823	6	6	4	1	1	0	0	0	0		M4=1;M5=1;M6=2
+QC	slw_fe_v2__cle312294d	ad1a053eb525	1125	89	20	0	0	0	0	0	20	0		
+QC	slw_fe_v2__clf110fab2	635db093eaad	1339	15	15	12	2	1	0	0	0	0		M2=1;M4=2;M5=3;M6=6
+QC	slw_fw_v1__clf51c11d8__cl592e3d37	eedf68201d98	1663	31	20	20	0	0	0	0	0	0		M2=8;M3=1;M4=9;M5=2
+QC	slw_fw_v2__cl8537f156	42825e5bb61c	1260	16	16	13	2	1	0	0	0	0		M2=5;M4=3;M5=2;M6=3
+QC	slw_fw_v2__cl8f84514c	0897f930cd94	1235	11	11	11	0	0	0	0	0	0		M2=3;M4=6;M5=1;M6=1
+QC	slw_fw_v3	fbd13170f11e	1020	7	7	6	0	1	0	0	0	0		M2=2;M4=2;M5=1;M6=1
+QC	slw_hc0__cl1bc59e1c	b935e416eb9d	1521	11	11	10	0	0	0	1	0	0		M2=6;M4=2;M6=2
+QC	slw_hc0__cl4f54b7a3__pvd0aa3ddc	1ca656371151	1848	16	16	11	3	1	1	0	0	0		M2=2;M3=2;M4=3;M5=2;M6=2
+QC	slw_hc0__cl4f54b7a3__pvde134a90	ccb472cfa210	1691	10	10	5	3	0	2	0	0	0		M2=1;M5=2;M6=2
+QC	slw_hc1__cl3449ea95	6013362ae922	1801	13	13	10	1	2	0	0	0	0		M2=4;M4=1;M5=3;M6=2
+QC	slw_hc1__cl68f9248e__cl144ee7b3	68f3eb32920f	1804	17	17	11	5	0	0	1	0	0		M2=4;M4=1;M5=2;M6=4
+QC	slw_hc1__cl68f9248e__cle683a076	e845c4d8de76	1737	9	9	5	3	1	0	0	0	0		M2=1;M3=1;M5=2;M6=1
+QC	slw_hc2__cl6bcaba89	cbc0ab95d085	1362	6	6	1	4	1	0	0	0	0		M4=1
+QC	slw_hc2__cla3497502__cl16607c7a	f67c843ceb34	1493	11	11	7	3	1	0	0	0	0		M2=4;M4=2;M7=1
+QC	slw_hc2__cla3497502__cldc737267	a4b1f498c4c6	1511	8	8	2	4	1	0	1	0	0		M3=1;M4=1
+QC	slw_hc3__clccfc3e6b__pv39aac7a1	614daa26c46a	1107	11	11	3	6	0	1	1	0	0		M2=2;M4=1
+QC	slw_hc3__clccfc3e6b__pvcca9ff41	d68914163269	1223	7	7	3	3	0	0	1	0	0		M2=1;M4=2
+QC	slw_hc3__cld86a7ad4__pv6c2c33ed	a0d3bf3ac79e	1034	8	8	5	3	0	0	0	0	0		M2=3;M4=2
+QC	slw_hc3__cld86a7ad4__pvfd488b8f	d0c405541add	1010	13	13	6	5	1	0	1	0	0		M2=5;M4=1
+QC	slw_sc_v1__cl63e5a7a2	4fe56771b3d7	907	11	11	9	2	0	0	0	0	0		M2=3;M4=1;M5=3;M6=2
+QC	slw_sc_v1__cl64543eaf__cl4590432d	6dce7e14bb5e	957	13	13	11	0	2	0	0	0	0		M2=6;M4=4;M6=1
+QC	slw_sc_v2	0770787d88ac	813	17	17	15	1	1	0	0	0	0		M2=7;M4=2;M5=2;M6=4
+QC	slw_sc_v3	f41b0d20bec3	941	19	19	15	3	0	1	0	0	0		M2=7;M3=2;M4=2;M5=2;M6=2
+QC	slw_st_a_v1__clb036e152	efd2331074f1	546	9	9	8	0	1	0	0	0	0		M3=1;M4=4;M5=2;M6=1
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	dc021ef13ce5	371	2	2	2	0	0	0	0	0	0		M4=1;M5=1
+QC	slw_st_a_v1__clfc5867a6__pvf82a6c28	0135ad654407	505	5	5	5	0	0	0	0	0	0		M4=1;M5=1;M6=3
+QC	slw_st_a_v2__cl9f076a5c	d6d9fadcdb4a	307	6	6	6	0	0	0	0	0	0		M4=1;M5=3;M6=2
+QC	slw_st_a_v2__clf4365a62	ee9bc57c97b7	722	9	9	6	1	1	0	0	0	1	EOL-other=1	M4=6
+QC	slw_st_b_v1__cl6357f1cc__pv6ace3e48	4146607ffa2e	1113	7	7	4	1	1	1	0	0	0		M2=2;M3=2
+QC	slw_st_b_v1__cl6357f1cc__pvffd43fdc	a90cb327634e	938	6	6	4	0	1	1	0	0	0		M2=2;M3=1;M5=1
+QC	slw_st_b_v1__cle6023ec2	8da63ccfb6a1	1158	5	5	5	0	0	0	0	0	0		M2=3;M5=1;M6=1
+QC	slw_st_b_v2__pva66d0f22__pv3d7bec84	59698bb4bb7d	1109	9	9	7	0	1	0	1	0	0		M2=4;M3=2;M4=1
+QC	slw_st_b_v2__pva66d0f22__pvb80e2003	e31e5a64e992	1038	11	11	6	3	2	0	0	0	0		M2=1;M3=1;M4=3;M5=1
+QC	slw_st_b_v2__pvc2ec5bfb	7231ee658391	914	8	8	3	3	1	0	1	0	0		M2=2;M4=1
+QC	slw_stm_v2__cl1ca9c415	a1a03e06a131	987	28	20	17	1	1	0	1	0	0		M2=2;M4=15
+QC	slw_stm_v2__cl9beb65e6	61b86d4dadc0	1225	6	6	5	0	1	0	0	0	0		M2=1;M4=3;M5=1
+QC	slw_stm_v3	e8260dc093de	1060	18	18	15	0	1	0	2	0	0		M2=2;M3=1;M4=9;M5=2;M6=1
+QC	slw_su_l1__clcc9d0155	9ceee1712e8e	874	8	8	8	0	0	0	0	0	0		M4=2;M5=1;M6=5
+QC	sta_cland_w515_s_s10	b12800051d24	20	3	3	2	1	0	0	0	0	0		M2=2
+QC	sta_region_nb0_h17_n7_s8_bt3	59466e53427f	98	1	1	0	0	0	1	0	0	0		
+QC	tt_ctlm	5f74eea2716f	956	21	20	14	3	1	1	0	0	1	MS-M4=1	M2=4;M4=4;M5=1;M6=5
+KV	kv3_head_eighth_e0	77bf22569002	771	6	6	4	1	0	1	0	0	0		M2=1;M4=1;M6=2
+KV	kv3_head_eighth_e1	040dfb6e50c6	375	3	3	2	0	1	0	0	0	0		M2=2
+KV	kv3_head_eighth_e5	4df37ad00029	403	8	8	5	3	0	0	0	0	0		M2=5
+KV	kv3_head_eighth_e6	37e42e905c9d	465	2	2	0	0	0	1	1	0	0		
+KV	kv_cland_w652_ns_2a350	0136c2c909ec	64	1	1	0	1	0	0	0	0	0		
+KV	kv_cland_w781_ns_9f2d9	d3fa5c917a8d	52	2	2	1	1	0	0	0	0	0		M4=1
+KV	qkd_ahub	3b7ea319e6bd	72	2	2	1	0	0	0	0	0	1	Short-M5=1	M5=1
+KV	qkd_astk_ex_s	adf17ac64241	316	5	5	0	1	0	3	1	0	0		
+KV	qkd_ectlk_q0	f2a913dd3c9b	38	2	2	0	0	1	1	0	0	0		
+KV	qkd_ectlk_q1	526342d08f5b	40	3	3	0	0	0	2	0	0	1	EOL-other=1	
+KV	qkd_ectlk_q2	fbdad447fa52	45	2	2	2	0	0	0	0	0	0		M4=2
+KV	qkd_ectlk_q3	b298ae9b8e66	25	2	2	1	1	0	0	0	0	0		M3=1
+KV	qkd_hr_cdc_ci	b8cc7761edcc	164	1	1	1	0	0	0	0	0	0		M2=1
+KV	qkd_hr_cdc_pc	c8af405d209b	360	6	6	3	1	1	0	1	0	0		M2=3
+KV	qkd_hr_core_guard	6eeeefc05261	135	1	1	0	1	0	0	0	0	0		
+KV	qkd_hr_core_order	0cfa3044f7d8	507	17	17	2	4	0	9	2	0	0		M2=1;M4=1
+KV	qkd_hr_core_peer	8ef3c8866570	598	4	4	2	1	0	1	0	0	0		M2=2
+KV	qkd_hr_core_prompt	1fb4ba2952c9	359	2	2	0	0	0	2	0	0	0		
+KV	qkd_hr_core_rx	b37e8472aecb	225	6	6	2	2	0	0	2	0	0		M2=2
+KV	qkd_hr_core_tx	530beb43933b	199	3	3	1	0	1	0	1	0	0		M3=1
+KV	qkd_hr_ingest_eng	97898d9e017f	625	8	8	7	0	0	1	0	0	0		M2=6;M6=1
+KV	qkd_hr_phy_pad	c4e0930fa7b7	67	2	2	0	0	0	2	0	0	0		
+KV	qkd_kvs_pcc	c303603e63ad	567	9	9	5	1	0	3	0	0	0		M2=2;M3=1;M4=1;M5=1
+KV	qkd_kvs_pcc_h_head_p	a71fc358dc74	587	12	12	7	0	1	4	0	0	0		M2=4;M5=3
+KV	qkd_kvs_pcf_h_head_p	a5b1e197a4d5	292	3	3	0	1	1	0	1	0	0		
