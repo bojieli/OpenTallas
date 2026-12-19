@@ -4404,3 +4404,15 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 15.1 h job 16.5 h: no new meaningful log line for 14.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 13.4 h job 14.6 h: no new meaningful log line for 13.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 13.3 h job 14.5 h: no new meaningful log line for 13.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-19 05:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-19 05:52 PST: 94 running jobs, PROGRESSING 78, PLATEAU 0, SLOW 5, NO-PROGRESS 11, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 75.2 h job 78.2 h: no new meaningful log line for 74.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel3 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 59.0 h job 60.6 h: no new meaningful log line for 58.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 57.3 h job 57.3 h: no new meaningful log line for 56.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 53.0 h job 53.0 h: no new meaningful log line for 52.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 51.2 h job 53.5 h: no new meaningful log line for 50.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc14 gen 3_5_place_dp stage 19.6 h job 20.8 h: no new meaningful log line for 19.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc8 svc_lo_dsdv_svc_rs__t3 3_5_place_dp stage 16.7 h job 19.3 h: no new meaningful log line for 16.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 16.3 h job 17.5 h: no new meaningful log line for 16.0 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 16.1 h job 17.5 h: no new meaningful log line for 15.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 14.4 h job 15.6 h: no new meaningful log line for 14.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 14.3 h job 15.5 h: no new meaningful log line for 14.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
