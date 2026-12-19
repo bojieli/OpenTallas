@@ -276,11 +276,26 @@ def test_the_fallback_still_refuses_an_edit_that_was_not_touched_back(prov, caps
 LABEL = "m9 receipt none (wrapper refreshed after log; mtime rule)"
 
 
-def refresh_record(m9, epoch, zone="UTC", files=("grt183_make.sh",)):
-    """one record as tools/autopilot/kit_flow_refresh.py appends it: {t, stage, replaced: [{file, ...}]}"""
+def refresh_record(m9, epoch, zone="UTC", files=("grt183_make.sh",), new=None, rt=True, rt_wrapper=None, with_new=True, src=None):
+    """one record as tools/autopilot/kit_flow_refresh.py appends it: {t, stage, rt, sha, host, replaced: [{file, src, old, new}]}.  `new` is the git blob id (12 hex) of the
+    kit's current wrapper unless NEW is given; RT=True makes an rt dir on the 'host' whose grt183_make.sh is RT_WRAPPER (default: the kit's wrapper bytes)"""
     t = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(epoch + {"UTC": 0, "PST": -8 * 3600}[zone])) + " " + zone
+    cur = (m9 / "grt183_make.sh").read_bytes() if (m9 / "grt183_make.sh").exists() else b""
+    rtdir = m9.parent / "rt-data" / "4e69dccd4c6a"
+    if rt:
+        (rtdir / "physical" / "common_flow").mkdir(parents=True, exist_ok=True)
+        (rtdir / "physical" / "common_flow" / "grt183_make.sh").write_bytes(cur if rt_wrapper is None else rt_wrapper)
+    items = []
+    for f in files:
+        item = {"file": f, "src": src or "physical/common_flow/" + f, "old": "e53f27616fde"}
+        if with_new:
+            item["new"] = new if new is not None else T.X.blob12(cur)
+        items.append(item)
+    rec = {"t": t, "stage": "place", "sha": "4e69dccd4c6aa05b67c28fdb82c78ead1b422298", "host": "h", "replaced": items}
+    if rt:
+        rec["rt"] = str(rtdir)
     with open(m9 / "flow_refresh.jsonl", "a") as fh:
-        fh.write(json.dumps({"t": t, "stage": "grt", "sha": "abc", "replaced": [{"file": f, "from": "rt"} for f in files], "host": "h"}) + "\n")
+        fh.write(json.dumps(rec) + "\n")
 
 
 def refreshed_kit(m9, wrapper_mtime, log_mtime=2_000_000, record=True):
@@ -414,32 +429,154 @@ def test_a_cancel_row_cite_never_gets_the_wrapper_fallback(prov, hub, capsys):
     assert addp(m11, m9, exc, cite=cite, fs9=T.ssh_as("epyc14")) == 0, capsys.readouterr().err
 
 
-def test_the_refresh_record_names_the_wrapper_by_path_or_by_plain_string(prov, capsys):
-    """kit_flow_refresh records `replaced` items as dicts with a file name that may carry a directory, and older ones as plain strings: both name grt183_make.sh"""
+def test_the_refresh_record_names_the_wrapper_by_a_path_file_name(prov, capsys):
+    """kit_flow_refresh records the replaced file with a dir-carrying src; the file name decides (basename); `new` ties it to the kit's wrapper"""
     root, m11, m9, exc = prov
     refreshed_kit(m9, 3_000_000, record=False)
-    f = m9 / "flow_refresh.jsonl"
-    f.write_text(json.dumps({"t": "1970-02-04 00:00:00 UTC", "replaced": [{"file": "physical/common_flow/grt183_make.sh"}]}) + "\n")
+    t = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(3_000_000)) + " UTC"
+    cur = (m9 / "grt183_make.sh").read_bytes()
+    rt = m9.parent / "rt-data" / "4e69dccd4c6a"
+    (rt / "physical" / "common_flow").mkdir(parents=True)
+    (rt / "physical" / "common_flow" / "grt183_make.sh").write_bytes(cur)
+    (m9 / "flow_refresh.jsonl").write_text(json.dumps({"t": t, "rt": str(rt), "replaced": [{"file": "physical/common_flow/grt183_make.sh", "new": T.X.blob12(cur)}]}) + "\n")
     assert addp(m11, m9, exc) == 0, capsys.readouterr().err
-    root2 = exc.read_text().count("\n")
-    assert root2 > 0
-    for k in (m11, m9):
-        pass
-    f.write_text(json.dumps({"t": "1970-02-04 00:00:00 UTC", "replaced": ["tools/x/grt183_make.sh"]}) + "\n")
-    assert M9_FLOW_READ(m9) is not None
 
 
 def M9_FLOW_READ(m9):
-    return T.X.flow_refresh_of_wrapper(T.X.Fs(""), str(m9))
+    return T.X.flow_refresh_of_wrapper(T.X.Fs(""), str(m9), (m9 / "grt183_make.sh").read_bytes())
 
 
 def test_an_unknown_zone_is_never_read_as_utc(prov, capsys):
     """the zone name decides the epoch: XYZ read as UTC would put this record AFTER the log (the bug); it is not a refresh the writer can place in time"""
     root, m11, m9, exc = prov
     refreshed_kit(m9, 3_000_000, record=False)
-    (m9 / "flow_refresh.jsonl").write_text(json.dumps({"t": "1970-02-04 00:00:00 XYZ", "replaced": [{"file": "grt183_make.sh"}]}) + "\n")
+    refresh_record(m9, 3_000_000)
+    good = (m9 / "flow_refresh.jsonl").read_text()
+    xyz = json.loads(good)
+    xyz["t"] = "1970-02-04 00:00:00 XYZ"
+    (m9 / "flow_refresh.jsonl").write_text(json.dumps(xyz) + "\n")
     assert M9_FLOW_READ(m9) is None
     refused(capsys, "M9-PAIR", addp(m11, m9, exc))
-    (m9 / "flow_refresh.jsonl").write_text(json.dumps({"t": "1970-02-04 00:00:00 UTC", "replaced": [{"file": "grt183_make.sh"}]}) + "\n")
+    xyz["t"] = "1970-02-04 00:00:00 UTC"
+    (m9 / "flow_refresh.jsonl").write_text(json.dumps(xyz) + "\n")
     assert M9_FLOW_READ(m9) == 2_937_600                                                          # the same record in a known zone is read
     assert addp(m11, m9, exc) == 0, capsys.readouterr().err
+
+
+# ---- the forged-record bypass (review of #373 round 2): a record must be tied to a real committed version of the kit's wrapper --------------------------------------
+def test_one_echoed_line_is_not_a_refresh_record(prov, capsys):
+    """the reviewer's probe: rm receipt + touch wrapper + `echo '{"t": ..., "replaced": ["grt183_make.sh"]}'` gave rc 0 before this change"""
+    root, m11, m9, exc = prov
+    refreshed_kit(m9, 3_000_000, record=False)
+    (m9 / "flow_refresh.jsonl").write_text(json.dumps({"t": "1970-02-04 00:00:00 UTC", "replaced": ["grt183_make.sh"]}) + "\n")
+    before = exc.read_bytes()
+    refused(capsys, "M9-PAIR", addp(m11, m9, exc))
+    assert exc.read_bytes() == before
+    (m9 / "flow_refresh.jsonl").write_text(json.dumps({"t": "1970-02-04 00:00:00 UTC", "replaced": [{"file": "grt183_make.sh"}]}) + "\n")     # a dict with no blob id / rt
+    refused(capsys, "M9-PAIR", addp(m11, m9, exc))
+
+
+def test_the_record_the_real_refresher_writes_is_accepted(prov, capsys):
+    """real shape (sampled on epyc13 12-19): replaced [{file, src, old, new}], rt, sha, host, t, stage; new == the git blob id of the kit's current wrapper"""
+    root, m11, m9, exc = prov
+    refreshed_kit(m9, 3_000_000)
+    rec = json.loads((m9 / "flow_refresh.jsonl").read_text().splitlines()[-1])
+    assert set(rec) >= {"t", "stage", "rt", "sha", "host", "replaced"} and set(rec["replaced"][0]) == {"file", "src", "old", "new"}
+    assert addp(m11, m9, exc) == 0, capsys.readouterr().err
+
+
+@pytest.mark.parametrize("what", ["new of another file", "new is not a blob id", "new is the full sha not 12", "wrapper edited after the record"])
+def test_a_record_not_tied_to_the_wrapper_refuses(prov, capsys, what):
+    root, m11, m9, exc = prov
+    refreshed_kit(m9, 3_000_000, record=False)
+    cur = (m9 / "grt183_make.sh").read_bytes()
+    if what == "new of another file":
+        refresh_record(m9, 3_000_000, new=T.X.blob12(b"another file"))
+    elif what == "new is not a blob id":
+        refresh_record(m9, 3_000_000, new="000000000000")
+    elif what == "new is the full sha not 12":
+        import hashlib
+        refresh_record(m9, 3_000_000, new=hashlib.sha1(b"blob %d\0" % len(cur) + cur).hexdigest())
+    elif what == "wrapper edited after the record":
+        refresh_record(m9, 3_000_000)
+        with open(m9 / "grt183_make.sh", "ab") as fh:
+            fh.write(b"# edited after the refresh\n")
+        os.utime(m9 / "grt183_make.sh", (3_000_000, 3_000_000))
+    before = exc.read_bytes()
+    refused(capsys, "M9-PAIR", addp(m11, m9, exc))
+    assert exc.read_bytes() == before
+
+
+def test_a_hand_edited_wrapper_never_gets_the_label_even_with_a_matching_record(prov, capsys):
+    """review of #383: the record names the blob id of the EDITED wrapper (git hash-object), but that is not a committed version of grt183_make.sh"""
+    root, m11, m9, exc = prov
+    refreshed_kit(m9, 3_000_000, record=False)
+    with open(m9 / "grt183_make.sh", "ab") as fh:
+        fh.write(b"# hand edit\n")
+    os.utime(m9 / "grt183_make.sh", (3_000_000, 3_000_000))
+    refresh_record(m9, 3_000_000, new=T.X.blob12((m9 / "grt183_make.sh").read_bytes()))
+    assert M9_FLOW_READ(m9) is None
+    before = exc.read_bytes()
+    refused(capsys, "M9-PAIR", addp(m11, m9, exc))
+    assert exc.read_bytes() == before
+
+
+@pytest.mark.parametrize("what", ["rt pruned", "no rt field", "rt is the kit dir", "rt is /"])
+def test_the_rt_dir_is_not_consulted(prov, capsys, what):
+    """review of #383: rt versions are pruned routinely (41 of 47 kits on epyc13), so an honest record with a missing rt is accepted; and rt = the kit dir / '/' (the reviewer's
+    probes) changes nothing either way: the blob id of a committed wrapper version is the test, not the rt"""
+    root, m11, m9, exc = prov
+    refreshed_kit(m9, 3_000_000, record=False)
+    refresh_record(m9, 3_000_000, rt=(what != "no rt field"))
+    rec = json.loads((m9 / "flow_refresh.jsonl").read_text())
+    if what == "rt pruned":
+        rec["rt"] = "/srv/pruned/rt/4e69dccd4c6a"
+    elif what == "rt is the kit dir":
+        rec["rt"], rec["replaced"][0]["src"] = str(m9), "grt183_make.sh"
+    elif what == "rt is /":
+        rec["rt"], rec["replaced"][0]["src"] = "/", str(m9).lstrip("/") + "/grt183_make.sh"
+    (m9 / "flow_refresh.jsonl").write_text(json.dumps(rec) + "\n")
+    assert M9_FLOW_READ(m9) == 3_000_000
+    assert addp(m11, m9, exc) == 0, capsys.readouterr().err
+
+
+def test_the_table_holds_every_committed_wrapper_version_and_the_current_one():
+    """the shipped table is the label's whole authority: it must hold the repo's current wrapper (a wrapper change without a table update fails here), and an edited one is not in it"""
+    known = T.X.known_wrapper_blobs()
+    assert T.X.blob12(open(G.W, "rb").read()) in known
+    assert T.X.blob12(open(G.W, "rb").read() + b"# x\n") not in known
+    assert all(len(k) == 12 and set(k) <= set("0123456789abcdef") for k in known)
+
+
+def test_the_blob_id_is_the_git_blob_id():
+    """independent of the code under test: `git hash-object` of "hello\n" is ce013625030ba8dba906f756967f9e9ca394464a (what kit_flow_refresh.blob_id computes)"""
+    assert T.X.blob12(b"hello\n") == "ce013625030b" and T.X.blob12(b"") == "e69de29bb2d1"
+
+
+def test_a_plain_string_item_never_counts(prov, capsys):
+    root, m11, m9, exc = prov
+    refreshed_kit(m9, 3_000_000, record=False)
+    refresh_record(m9, 3_000_000)
+    rec = json.loads((m9 / "flow_refresh.jsonl").read_text())
+    rec["replaced"] = ["grt183_make.sh"]                                                       # a real rt and time, the file only as a plain string: no `new`
+    (m9 / "flow_refresh.jsonl").write_text(json.dumps(rec) + "\n")
+    assert M9_FLOW_READ(m9) is None
+    refused(capsys, "M9-PAIR", addp(m11, m9, exc))
+
+
+def test_an_existing_receipt_wins_over_a_refresh_record(prov, tmp_path, capsys):
+    """a kit that has its receipt and ALSO a refresh record is judged on the receipt (the record never overrides it)"""
+    root, m11, m9, exc = ready(prov, tmp_path)
+    refresh_record(m9, 9_000_000_000)                                                          # a record far newer than the log: irrelevant when the receipt is there
+    edit_both(m11, m9)
+    refused(capsys, "M9-PAIR", addp(m11, m9, exc))                                              # the receipt's sha says the placement changed: the record cannot save it
+
+
+@pytest.mark.parametrize("name", ["not_grt183_make.sh", "grt183_make.sh.orig", "xgrt183_make.sh", "grt183_make.shx"])
+def test_only_the_exact_file_name_grt183_make_sh_counts(prov, capsys, name):
+    """the match is the file's basename, exactly: a longer name that ends / starts with it is another file"""
+    root, m11, m9, exc = prov
+    refreshed_kit(m9, 3_000_000, record=False)
+    refresh_record(m9, 3_000_000, files=(name,), src="physical/common_flow/grt183_make.sh", with_new=True, new=T.X.blob12((m9 / "grt183_make.sh").read_bytes()))
+    assert M9_FLOW_READ(m9) is None
+    refused(capsys, "M9-PAIR", addp(m11, m9, exc))
