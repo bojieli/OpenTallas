@@ -2184,3 +2184,15 @@ My own pairs, checked (EXTRACTED):
   - Ledger sha c00a506170901cf8 -> 294d9a6b91d89707. diff = 1 line (150c150), identical to the dry diff. Backup .bak-ovfstop10-t9cite-*.
   - Hub commit aefb01dcf97.
   - Re-validation: m11_exception.py has no `check` verb, so I re-ran `add --dry-run` against the ledger minus the t9 row. The regenerated row is byte-identical to the written row, and the unit has exactly 1 row.
+
+### 12-19 #333 merged: F3 checked, F1/F2 follow-up PR #335; owners keep --view-root until rt carries it
+- **F3 (does the live plan sit under a <D>/physical/die_plan tree?): YES on every host checked** (EXTRACTED).
+  - On intel2, epyc13, epyc9, epyc7 and intel3, `S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/die_plan/s81/plan_s81_formG2g_nonsvc_1203.json` is a regular file, not a symlink.
+  - The nearest ancestor with physical/die_plan is `.../source_s81_formG2g_nonsvc_1203`, and it holds view_eol_views_1130/ot_s81sl_xrt1_c1f0a4ab/ot_s81sl_xrt1.lef.
+  - So the new default resolves the 11-30 view there.
+- **But #333 is NOT yet in rt/current (8099b8f94285):** the merge f825c9f55d is not an ancestor.
+  - **OWNERS of the 43 old-view kits: keep passing `--view-root /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203` explicitly until rt carries #333.** The rest of the interim recipe above is unchanged.
+- **F1/F2: PR #335** (https://github.com/bojieli/OpenTallas/pull/335, not merged).
+  - Each macro_views.files row records `resolved_from` (working tree / git HEAD cache / outside the view root), and a non-working-tree source prints DSDV_REBUILD VIEW-SOURCE. It records; it does not refuse.
+  - Tests: nested trees, symlinked plan, fallback label, design change under the default root, row labels.
+  - Break check red/green. Suite 39 passed, 1 environmental failure (also on main).
