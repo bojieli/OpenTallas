@@ -1786,3 +1786,8 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - PREDICTION (pre-registered before the bind): ~8,192 pipe flops after synthesis; hot-box utilisation at 3_place 0.954 -> 0.50 +/- 0.08; GRT iteration-0 overflow 3.48M -> < 1.7M. It may not reach 0 alone; the next arm is OT_GEN_SLEW_MARGIN=0 (a5574b1329e: S81 3_4 buffers 358k -> 220k).
   - Falsifiers: flops still 1,024 (keep did not apply: arm void); hot box > 0.75; iteration-0 overflow falls < 30%.
   - Side: the 0-byte 3_4/3_5 odbs on epyc14 are intended (stage_odb_cap placeholders); I withdraw that tools note. The classifier's PLACE_DENSITY 0.35 vs real 0.5 note stands.
+- 2026-12-19 07:39 PST KV-PV-REBUILD 2026-12-19 16:45 UTC -- change only.
+  - Struck 'v6 publish' (counted 06:11 PST; routed 831, KV 171, with v2ne).
+  - v2ne M9 pair c5_v2ne_p16m9 (epyc14): past placement (3_5_place_dp done), CTS running (4_1_cts.tmp.log, last write 15:38Z; container dpkit-kv3_pv_v2ne-694033 up). Same macro placement as the counted M11 kit (macro_place a3d7e89f). GRT next, est. ~6-8 h. The exception row follows its GRT; it replaces the #375-derived old-stack mark (M10 7,167 / M11 1,904 wire). PREDICTION: M9 > 999 (failure cite), then the row via m11_exception.py.
+  - Images (EXTRACTED, each kit's orfs_image.json): v1n baseline c5_v1n_sp1 = 0ccf995aeaef (epyc14); v4ne control c5_v4ne_p14 = 0ccf995aeaef (epyc14); v4ne halo c5_v4ne_p14o = 28f20266 (intel2). Both had GRT 27,593.
+  - P18b' kits will pin OT_KIT_ORFS_IMAGE to 0ccf995aeaef (the v1n baseline's image; for v4ne the p14 control on the same image). I asked FLEET-FIX to copy it to epyc8 (tag openroad/orfs:asap7lock-ot6-e13-0ccf995a); no kit launches on epyc8 before that tag exists. The bind itself needs no image.
