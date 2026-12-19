@@ -83095,3 +83095,5 @@ Residual (non-blocking): the sibling `in_kit = cpath.startswith(kit9.rstrip("/")
   - v1n c5_v1n_p18k (spec qwen_kvsys_kv3_pv_v1n_1219111943): M9, sp1 env (OT_GPL_SPARSE_UTIL=0), no overlay (as sp1); arm = sp1 plan + keep_types only. Prediction filed before the bind: ~8,192 pipe flops; hot box 0.954 -> 0.50 +/- 0.08; iteration-0 GRT 3.48M -> < 1.7M.
   - Host note: epyc8 load 462 on 96 threads at launch (it was low earlier) and scratch2 free 320 GB (was 756). Admission is memory-only, so the kits wait for memory there, but someone is loading epyc8 heavily: FLEET-FIX may want to look.
   - P18c twin tool: the lane writes it next.
+- 2026-12-19 11:20 PST FLEET epyc8 disk 11:20 PST: 96% used, 317 GB free
+- 2026-12-19 11:20 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 41 GB of 1007, scratch2 free 920 GB, load 281.83 (hw threads 96), job threads ?/?. Redirect the next launches.
