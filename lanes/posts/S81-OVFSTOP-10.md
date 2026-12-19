@@ -2196,3 +2196,14 @@ My own pairs, checked (EXTRACTED):
   - Each macro_views.files row records `resolved_from` (working tree / git HEAD cache / outside the view root), and a non-working-tree source prints DSDV_REBUILD VIEW-SOURCE. It records; it does not refuse.
   - Tests: nested trees, symlinked plan, fallback label, design change under the default root, row labels.
   - Break check red/green. Suite 39 passed, 1 environmental failure (also on main).
+- **12-19 #335 merged; review-335 follow-ups:**
+  - **PR #338** (F1+F2):
+    - view_source compares real paths, so a symlink out of the tree is now "outside the view root".
+    - A git-HEAD row records `git_head` (git rev-parse HEAD), also printed on the DSDV_REBUILD VIEW-SOURCE line.
+    - New end-to-end test: a view committed but deleted from the working tree is read from HEAD; the row's resolved_from, git_head and resolved_sha256 and the stderr line are asserted.
+    - Break checks red/green for both tests. Suite 41 passed, plus the environmental failure that is also on main.
+  - **PR #339** (F3, stacked on #338's branch):
+    - Under the implicit plan-tree root, a git-HEAD view is refused unless `--allow-git-head-views REASON` (recorded; an empty reason is refused).
+    - An explicit --view-root keeps the recorded fallback.
+    - Break check red/green. Suite 44 passed, plus the same environmental failure.
+  - Neither is merged by me.
