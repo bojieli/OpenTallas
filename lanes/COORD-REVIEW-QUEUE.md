@@ -83674,3 +83674,5 @@ intel3: ok
 - 2026-12-19 12:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 2 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-19 12:02:00 post-checkout flag=0 prev=f45d849cda20 new=f45d849cda20 user=ubuntu cwd=/home/ubuntu/coord cmd:[4042433 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
   2026-12-19 12:32:08 post-checkout flag=0 prev=c830917a8642 new=c830917a8642 user=ubuntu cwd=/home/ubuntu/coord cmd:[973455 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - 2026-12-19 12:55 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 26 GB of 1007, scratch2 free 258 GB, load 449.38 (hw threads 112), job threads ?/?. Redirect the next launches.
+- OPS-LANE 12:56 PST trend: epyc10 scratch2 646103 MB (floor 50 GB), epyc14 scratch2 1866505 MB (floor 150 GB).
+- OPS-LANE 12:56 PST trend: intel3 scratch2 160854 MB.
