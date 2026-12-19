@@ -87021,3 +87021,5 @@ intel3: ok
   NO-PROGRESS epyc14 gen 3_5_place_dp stage 9.6 h job 10.8 h: no new meaningful log line for 9.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc8 svc_lo_dsdv_svc_rs__t3 3_5_place_dp stage 6.7 h job 9.3 h: no new meaningful log line for 6.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 6.3 h job 7.5 h: no new meaningful log line for 6.0 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- OPS-LANE 19:53 PST trend: epyc10 scratch2 150834 MB (floor 50 GB), epyc14 scratch2 2290448 MB (floor 150 GB).
+- 2026-12-18 19:53 PST FLEET load table: 2026-12-19T03:53:39Z | intel2 50.62/112 715GB MemAvailable, disk 82% used | epyc7 54.30/96 574GB MemAvailable, disk 52% used | epyc8 37.77/96 639GB MemAvailable, disk 87% used | epyc9 34.94/96 590GB MemAvailable, disk 87% used | epyc10 45.37/96 475GB MemAvailable, disk 99% used | epyc13 28.49/96 866GB MemAvailable, disk 54% used | epyc14 64.75/96 420GB MemAvailable, disk 69% used | intel3 47.81/112 636GB MemAvailable, disk 88% used
