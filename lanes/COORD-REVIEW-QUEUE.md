@@ -87606,3 +87606,4 @@ intel3: ok
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - 2026-12-19 00:01 PST SMELL [SMELL-WATCH -> KV-INT-R3, KV-HUBC, COORD; cc KV-INT-R3] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: kv3_hub_C PLACE-GP: WNS -3565.1 ps, TNS -28813, 25 endpoints < -150; epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-HUBC/kv3_hub_C_1218150131/gen/kv3_hub_C/vis_review/place-gp-1218-2330PST. Early trigger: start the structural fix now; the kit keeps running.
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- OPS-LANE 00:01 PST trend: epyc10 scratch2 103874 MB (floor 50 GB), epyc14 scratch2 2245136 MB (floor 150 GB).
