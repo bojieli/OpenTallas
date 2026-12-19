@@ -86199,3 +86199,64 @@ Survivors (tests still pass):
 - OPS-LANE 17:20 PST trend: intel3 scratch2 422327 MB.
 - 2026-12-18 17:20 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=1.62 avg60=1.30; load 26.43
 - 2026-12-18 17:20 PST DIED [KV-PV-REBUILD] ot-run oth-ubuntu-335389-1797642159 on loved-redfish: rc=1 after 1078 s, ended 01:20:35, log /srv/opentallas-scratch2/claude/KV-PV-REBUILD/bind_P17_c5_v3split/priv1/ot-run.log, cmd: --mem 320 --threads 32 --disk 20 --dir /srv/opentallas-scratch2/claude/KV-PV-REBUILD/bind_P17_c5_v3split/priv1 --hosts epyc7 -- bash -c expo | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./bind.log: CORE_CONST_MISMATCH type kv3_hg_v3 instance u_ectl of qkd_ectl3_kiss_st_cols: para; job log tail: ./bind.log: CORE_CONST_MISMATCH type kv3_hg_v1p5 instance u_ectl of qkd_ectl3_kiss_st_cols: parameter QK_ISSUE_AGE bound 91 but the module's g_param_mismatch guard (the hardened cores' built value) is 37 (/srv/opentallas-scratch2/claude/KV-
+# PR #344 round 2 at 834b116fdfe99ad907f5884931e923ad80a18911
+Verdict: APPROVE
+Head verified with `gh pr view` against the fetched ref (identical). Only credit_repair.py and test_credit_repair.py changed since be9c2986. The 14 credit_repair tests pass.
+## Round-1 findings
+- F1 (0 comparable): fixed. `nets_wired()` returns None for n <= 0, and `n > 0` is the guard. A figure of 0, a negative or a bool all give None. `wired_verdict(0,0)` called directly still says OK, but it is unreachable through `nets_wired`.
+- F2 (non-dict body): fixed. A list, a string, `checks: "x"`, None or `{}` all give None with no raise.
+- F3 (double STOP count): fixed. `stopped` is now a dict db->reason, and `summ["stop"]` is incremented once per unit.
+- Reason text: a nets-only stop reads "waits for a repair that keeps its wired nets".
+- S1 (blank record column): killed.
+## Real-record pairs (cache records read read-only from intel2)
+- w457_e_s9: base 917d5846cee5 vs repaired c2ee9e194962, OK 12947 vs 12947
+- w2104_s_s34: base fa71176eb4ce vs repaired b9d114112a5d, OK 57755 vs 57755
+- ctl_repair4_leaf: base 84b5b09f0593 vs 9fe3e4f8eb20, OK 64142 vs 64142
+- w517 s_d4 bci00 and bci10: NOT-COMPARABLE (no short_scan)
+- No STOP anywhere.
+## Mutation (22 mutants in a copy; restored after each run; the copy now equals the head)
+Killed (tests red):
+- zero accepted, negative accepted, bool accepted
+- non-dict guard removed, `checks` non-dict guard removed, checks section ignored
+- lower passes, `<=`, missing figure OK
+- loader except narrowed: ValueError dropped, EOFError dropped, OSError dropped
+- double count unconditional, double count never counted
+- the nets stop bookkeeping `setdefault` removed
+- the nets-reason branch removed
+- the sweep-stop mark removed
+- blank-record fallback
+- default cache dir changed
+- NOT-COMPARABLE gives a row
+- base record taken from the repaired one
+Survivor (1):
+- Removing the `a.record_cache or` override in `main` (so `--record-cache` is ignored) still passes all 14. LOW: the flag itself is untested, though the default dir is tested. Optional follow-up.
+## Not re-verified
+- route_bind was untouched this round. Round-1 finding 5 (receipt fields written only by check_only) is now documented as informational only. I did not re-read the PR body wording.
+- 2026-12-18 17:21 PST EPYC13-SWEEP-PENDING 01:21Z (FLEET-FIX, COORD ruling: owner rule 6, only a RUNNING process or container protects a path; the counted-database guard still re-checks every entry). epyc13 scratch2 entries still on disk from the 23:48Z notice: 35 entries, 295 GB in 26 lanes. Root-fallback pass at 02:51Z, 90-minute window. Lanes without a reachable agent (HEAD-FIX, SIGNED-DRC-SWEEP2, COORD, and every lane listed without an agent id): this post and the COORD review queue are your notice. Answer 'keep (running)' with the exact path only if a process or container runs on it. Sizes in GB, under /srv/opentallas-scratch*/claude/ on epyc13.
+  LEC-R3: r4 71.1
+  QC-DRTMASS: full 36.4
+  BLK-S81-LPADRST: v2_1201 21.0
+  S8: gate3 21.0
+  S81-OWN-ENG: ft0spread_1201 8.1, ftreseat_1202 7.5
+  REDESIGN-LEAF: gate_t42b 6.9, gate_t27c 6.9
+  QC-CLOCK-GAPS2: a1 12.3
+  S81-DSDV-PREFLOOR: c1x_t3.m11 5.7, c1x_t4 5.3
+  HEAD-FIX: hd_ctl_a 4.9, hd_mesh_b 3.4, hd_mesh_a 2.4
+  S10-SVC: svchi-fanout-1201 5.3, svchi-fanout-pad-1201 4.3
+  S81-LEAF-OVF: t29p 9.4
+  HGI-WIDEN: gP1c 7.6
+  S81-FORMG2: formg2f_col3pg_25fb_cow_gate 7.5
+  S3: gate3 7.0
+  KV-PUB-R5: comb 4.2, combC 2.3
+  S81-LEAF-ERR: t46m12b 3.5, t47soft 2.0
+  COORD: gunit-t1-native-pg-1210 5.4
+  KV-PC: s14r 4.0
+  HG-WIDEN: a600 3.8
+  KV-DISPATCH: hgrr2 3.3
+  S81-LANE: arm1_t74 3.0
+  AUTOCLOSE: r3k 2.6
+  COL-FP: h10r0p1 2.6
+  CODEX-AB: r2 2.5
+  KV-PC-STUCK: kv3_pc_v1__cl7f648944__r8f64f1de3 2.3
+  SIGNED-DRC-SWEEP2: kv3_hg_v1p3__r81da466fe 0.0, kv3_hg_v1__r889141819 0.0
+  Paths that are only counted databases or archived-only evidence are listed separately by the guard when it refuses them (counted-bytes rule); I will post that list after the pass.
