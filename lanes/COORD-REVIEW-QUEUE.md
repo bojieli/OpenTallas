@@ -86581,3 +86581,69 @@ Findings, ranked:
 4. BLOCKERS: the row stays counted, grouped under the new class. Nothing keys on a 'DEAD-AFTER' prefix except class_notes.tsv glob rows (DEAD-AFTER-*, DEAD-AFTER-CTS-*, DEAD-AFTER-PLACE-NO-ERROR-LINE); the new class gets no note, so owner / next_action fall back to the live-owner count text. The class embeds the tally blocker (<=60 chars), so classes multiply per blocker string. No other consumer in the repo or on the hub.
 5. Mutations: 10 of 10 red (containers, stage, no-time, >= vs >, threshold value, units, stage source, class name, wiring, act count).
 - OPS-LANE 17:57 PST trend: epyc10 scratch2 159403 MB (floor 50 GB), epyc14 scratch2 2317951 MB (floor 150 GB).
+# PR-REVIEW-345-R2-1219
+PR #345 round 2. Head 5f2d50e14adea727fe9bfee81e569e0f23475e6f. Read-only. Path-limited archive in scratch (deleted afterwards). Real data read over ssh from epyc13 and intel2 (read only, copied to local scratch). Mutation runs used a 40 s timeout per mutant, since one mutant hangs the test run.
+## Verdict: REQUEST-CHANGES at 5f2d50e14ade (F1 and F3 fixed; F2 as implemented blocks the plan of record even in the fullest tree: R2-F1 below)
+Suite: 44 passed.
+## What is fixed (verified)
+**Kit parser (round-1 F1), re-run on the real t9_m11 kit with only the xrt1 line edited (all still off-track y 97.356):**
+| Edit | Result |
+|---|---|
+| original line | refused off-track (2114 of 2114 pins, 0.048 um) |
+| `-orientation` before `-location` | refused off-track |
+| `-exact` first | refused off-track |
+| backslash-newline continuation | refused off-track |
+| inside `if {1} {...}` / inside `foreach` | refused off-track |
+| `-location [list x y]` | refused, `NOT checked` (not literal) |
+| `-location "x $var"` | refused, `NOT checked` |
+| `-orientation $o` | refused, `NOT checked` |
+| unknown option, orientation `R45`, missing `-location`, unbalanced `{` | refused, `NOT checked` (named line number) |
+| macro_place.tcl absent while config names it | refused, `NOT checked` |
+| on-track edit: R0 at y 97.308, MX / R180 at 97.316 (my hand values) | PASS |
+| `setLocation` form | PASS, with `info['not_read']`; kit_preflight prints `KIT_PREFLIGHT ADVISORY macro_pin_track` (not blocking, as designed) |
+Real data: t9_m11 refuses with the same single xrt1 error (2114 of 2114 pins, move y 97.356 to 97.308 or 97.372); t1_m11 passes (2114 pins judged, 47 of 47 placements read, token count matched). Plan of record 33aebeb712b4, 14 xrt1 plus 2 xrt3 cores: judged, 0 off-track, and moving the xrt1 origin to y 97.2 gives FAIL PINTRACK.
+## R2-F1 (required): PINTRACK-UNJUDGED fails the plan of record even where the views exist
+The plan of record (353 types, 21172 hard cores, 77 distinct LEFs) was run through `plan_findings` against four trees:
+| Tree | Unjudged cores | LEF/module pairs not found |
+|---|---|---|
+| intel2 `/home/ubuntu/OpenTallas` main tree (what a plain `--tree` gets) | 5762 | 36 |
+| intel2 `/home/ubuntu/PIN-NORM/src` | 12886 | 27 |
+| the union of the two | 3811 | 22 |
+| the fullest tree I found, intel2 `/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203` (all 77 LEF paths present) | 75 | 5 |
+- In that fullest tree, 5 pairs are still UNJUDGED, and four of them are a false failure in the checker. The plan lists `module: ot_hdc_v41x_attn_tr_x` with `lef .../ot_hdc_v41x_attn_tr_x_xoff0/ot_hdc_v41x_attn_tr_x_xoff0.lef`, and that LEF's macro is named `ot_hdc_v41x_attn_tr_x_xoff0`. The code looks up `MACRO <module>`, finds none, and reports "has no MACRO". The `xoff0 / xoff8 / xoff16 / xoff24` variants give 4 pairs (16 cores each).
+- The fifth is `ot_s81_kp4_dchn` (11 cores). Its plan path `results/head_core_clockfreeze_release/kp4_e13a_corner/ot_s81_kp4_dchn.lef` is on none of the intel2 trees I searched. Copies of the macro exist elsewhere (`colplan2_r3_tree/physical/ref_tile/s81lk_kp4_dchn/views/...`, `/home/ubuntu/s81-serdes-dpl-1116/stage/...`).
+- Together that is 27 plan-of-record types: all `svc_hi_*` / `svc_lo_*` types holding `attn_tr_x` and the `serdes__t*` types holding `kp4_dchn`.
+**Does it break a normal PRE run?** Yes, for any run that goes through `ot_build`.
+- `ot_build` calls `plan_gate_pre.py check --tree <launch tree> --plan ... --skip TOOLSTALE` with no `--base`, and raises `BuildError` on every `FAIL` line ("nothing was elaborated"). So a plan whose launch tree lacks a hard core's LEF, or whose LEF macro name differs from the module, can no longer be built.
+- PRE-DIFF only inherits lines when `--base` is given; `ot_build` does not pass it. Even if it did, the line is new against any base checked with the old tool.
+- `launch_gate.PRE_CLASSES` does not list PINTRACK, so launch-gate scoring is unaffected.
+- I did not run a full `ot_build`, so I did not verify what the real `launch_tree()` contains. If it carries the views (as the VIEWOBS and MACROGHOST gates need), the missing-LEF part is smaller. The macro-name false failure on the 4 xoff pairs happens regardless.
+- Counted-unit launches: not tested directly. The kit-side gate is untouched by this and does not depend on the plan trees.
+- Fix options:
+  - Resolve the macro by the LEF's single `MACRO` when the module name is absent (or via the LEF basename), which removes the false failure.
+  - Keep missing-LEF as WARN in `ot_build` and make it blocking only in a mode that asks for it, or pass `--base`.
+  - Or restrict the blocking failure to modules known to carry M6/M7 signal pins.
+  - Whichever is chosen, put the decision (and what `--tree` must hold) in the PR text.
+**Where the views exist** (find over `/home /srv`): all in per-lane snapshot trees, none in a main checkout's HEAD.
+- intel2 and ot-gold2: `/home/ubuntu/PIN-NORM/src`; `/srv/opentallas-scratch2/claude/S81-CALVIEW/A/wt`; `.../S81-INT-R3/formG/{colplan2_r3_tree, source_s81_formG2*_1130..1203, source_s81_armd_htree_1204}`.
+- epyc13: `.../KV-LEAF-RTL/kvt2b/tree`, `.../S81-DSDV-XSTREET/Ap/src`, `.../S81-INT-R3/formG/source_s81_formG2e_leafv2_kvt2_1201` and others.
+- epyc9, epyc7, epyc8: `.../COL-DIEFRAME/tree_live`, `.../LEAF-HIDD/src_t74`, `.../S81-COL-REP/bwt`, `.../PG-REACH-AUDIT/wt`, `.../S81-WIDEN/coltree`.
+- epyc10: `.../F3-S81-LEAF/src_kvt2` and the `S81-INT-R3/formG/source_s81_*` trees.
+- Not reachable: ot-gold1 (no DNS). The hub's own worktrees (sparse) do not hold them.
+## Other findings
+**R2-F2 (low): some new branches are untested (mutation survivors).** 38 mutants, 28 RED, 10 survive.
+Survivors:
+- an unbalanced `"` accepted;
+- the `-option value` missing-value guard;
+- `;` and `{` as command-position characters;
+- the `}` block terminator;
+- the token-count mismatch error (equivalent: every token yields a placement or an error already);
+- the `info['not_read']` setting for `setLocation` / `foreach`;
+- the `KIT_PREFLIGHT ADVISORY macro_pin_track` print;
+- `--tree` ignored in `plan_findings`;
+- `$OT_REPO` ignored in `plan_findings`.
+The last two matter because `--tree` / `$OT_REPO` are the stated remedy for R2-F1. The ADVISORY print is the answer to the earlier silent-pass finding and is unguarded.
+All RED: comment filter, command-position check, unbalanced `{`, `-exact`, unknown option, non-literal value checks (including the quoted-word and bare-word cases), two-numbers check, orientation check, default-orientation, missing macro_name / location, named-missing file, backslash continuation, UNJUDGED line dropped / counted as judged, plan unknown orientation, LIST summary, found-cache, plan gate unwired / crash swallowed, kit_preflight wiring and not-staged.
+**R2-F3 (low): `place_macro` text inside a string or `puts` is an error.** Any `place_macro` token that is not at command position (e.g. in a double-quoted message) is reported `NOT checked`, so a macro_place.tcl that merely mentions the word in `puts` fails the kit. Fail-closed, and acceptable, but note it.
+Cleanup: scratch under /tmp/r345b removed apart from this file; local ref refs/r345 deleted. No writes to any remote host.
+- 2026-12-18 17:58 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-18T17:46:42-08:00; HEAD: to-run 27, done 29, real 0 15, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_a', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 4; QC: to-run 164, done 170, real 0 49, real>0 98 ['sta_cland_w259_s_s6', 'sle_cland_w515_s_201', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'qfd_dv_s8x_btab', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'sle_st_a_v1__cl67389ecd', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555', 'sle_su_l1__cl5ea486db', 'slw_su_l0__cl1e5219ea', 'slw_su_l1__clcc9d0155', 'slw_hc1__cl68f9248e__cle683a076', 'slw_su_l1__cla2a78701', 'sle_su_l1__clc6d66f5b', 'sle_stm_v2__cl55be2264', 'sle_ctl__cla4f6f12f', 'sle_fw_v2__cl6740750e', 'slw_fw_v1__clf51c11d8__cl592e3d37', 'slw_su_c__cl92142dac', 'slw_su_c__cl19bb38ef', 'sle_fw_v2__cl69f5e854'], failed 23
