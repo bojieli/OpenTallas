@@ -78851,3 +78851,4 @@ Suggested additions: one rotated-macro abut kit through generator + lint (kills 
 Red: guard removed, hostname alone enough, ledger file alone enough, refusal without exit, wrong hub name, rollback not restoring the backup.
 Survived: the override accepting any non-empty value. The code is right (my probe shows `=0` and `=yes` refuse); no test in the PR pins it.
 - 2026-12-19 05:53 PST AUTO-EXPORT qwen_kvsys/kv3_pv_v6 (spool intel2:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v6_p14o/gen/kv3_pv_v6/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pv_v6__ax_3c1202c8b6 (full record rtx-pro, metadata+display AGIdock), ODB sha 3c1202c8b6fe, record bc935afa7651, TT None FF None, INDEX rows on both
+- OPS-LANE 05:53 PST trend: intel3 scratch2 390013 MB.
