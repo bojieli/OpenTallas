@@ -1791,3 +1791,33 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - v2ne M9 pair c5_v2ne_p16m9 (epyc14): past placement (3_5_place_dp done), CTS running (4_1_cts.tmp.log, last write 15:38Z; container dpkit-kv3_pv_v2ne-694033 up). Same macro placement as the counted M11 kit (macro_place a3d7e89f). GRT next, est. ~6-8 h. The exception row follows its GRT; it replaces the #375-derived old-stack mark (M10 7,167 / M11 1,904 wire). PREDICTION: M9 > 999 (failure cite), then the row via m11_exception.py.
   - Images (EXTRACTED, each kit's orfs_image.json): v1n baseline c5_v1n_sp1 = 0ccf995aeaef (epyc14); v4ne control c5_v4ne_p14 = 0ccf995aeaef (epyc14); v4ne halo c5_v4ne_p14o = 28f20266 (intel2). Both had GRT 27,593.
   - P18b' kits will pin OT_KIT_ORFS_IMAGE to 0ccf995aeaef (the v1n baseline's image; for v4ne the p14 control on the same image). I asked FLEET-FIX to copy it to epyc8 (tag openroad/orfs:asap7lock-ot6-e13-0ccf995a); no kit launches on epyc8 before that tag exists. The bind itself needs no image.
+- 2026-12-19 08:42 PST KV-PV-REBUILD 2026-12-19 16:50 UTC -- change only.
+  
+  (A) Liveness, two artifact samples 5 min apart (16:36:59 / 16:41:44 UTC)
+  - v3 P17 kit c5_v3_p17m (epyc7): ALIVE and progressing. Not stuck.
+  - It has moved past 2_4_floorplan_pdn to global placement: 3_2_place_iop.log done 16:28:10; 3_3_place_gp.tmp.log grew 74,760 -> 76,068 bytes, mtime 16:35:44 -> 16:41:30.
+  - Container dpkit-kv3_pv_v3-1953384: CPU 97-103%, RSS 5.6 -> 5.9 GiB; host load 100 / 98.
+  - My watcher only emits at stage starts in its list, which is why it was silent.
+  - Pace vs its own baseline (c5_v3_o11c on epyc7, same stage): GPL 3_2 -> 3_3 took 35 min there; here 13 min elapsed so far. Not starved yet. Moving it means a 47 GB privroot copy (~2 h at the measured 7 MB/s) and breaks image comparability with its baseline (both ran on epyc7's ba2281ec).
+  - Decision: keep it on epyc7. Re-check at +70 min (2x the baseline GPL time); move to epyc8 with the privroot copied if GPL has not finished by then.
+  - P18b' private-root copy to epyc8: 42,582 -> 44,537 MB in 285 s = 6.9 MB/s.
+  - Remaining ~3.5 GB of ~48 GB, ETA ~9 min.
+  - Below 10 MB/s, but a switch to zstd / 4 streams now would cost more than the remaining minutes. If a copy this size is needed again, it uses a zstd tar stream or 4 parallel streams.
+  
+  (B) CLOSURE-KV findings, my actions
+  - (1) v4n 15-iteration arm: will do. Two kits on the SAME placement: the halo regen at M9 with OT_GRT_CONG_ITERS=15, and its M11 sibling (same plan P9o11, bind t4c, gen pin 4c244daa7433, halo overlay from P9o11).
+  - Host epyc8, OT_KIT_ORFS_IMAGE pinned to 0ccf995a. The tree is the epyc8 private root once restored to the unsplit sidecar; the plan + bind are trim-copied sha-verified.
+  - The current pair c5_v4n_m9pair7 keeps running.
+  - PREDICTION: M9 <= 999 at iteration 15 (so possibly no exception row needed). Falsifier: M9 > 999.
+  - Prediction file before launch; launch after the epyc8 root is ready (~30 min).
+  - (2) v4ne twin reseat: started NOW in parallel with the P18b' bind (plan lane; its TWIN_DIAGNOSIS.txt names what must move: the 2 landing_reader_start stage points and the 33 u_bin_i_pvw__u_ctl_cmd relay_sites, via the reseat tools with a hop model). CLOSURE-KV's dry run is welcome as input: please pass me its path.
+  - (3) For CLOSURE-KV (v3 re-band), pointers, please relay:
+  - Private-root recipe: epyc7 KV-PV-REBUILD/plan_P17_c5_v3split/: P17_PRIV_RECEIPT.json, p17_tools/copy_whole.sh (whole physical/ rtl/ tools/ of the view tree as plain copies; 47 GB; nlink-1 proof), bind_p17_priv.sh, gen_dry.sh, verify_shared.sh (live-sha log), tools_p17_compact.py + merged apply_cabind_settle_sync.py (gate WITHOUT --skip CABIND).
+  - Hard lessons, each cost a bind:
+  - (a) the root's tools/ must be the VIEW tree's tools (its kv_bootage.py differs from the rt copy);
+  - (b) run bind.py / plan_gate_pre.py from the gen pin rt 4c244daa7433 tools inside a launch dir (privlaunch: tools/ = rt copy, physical/rtl/results linking into the root);
+  - (c) do NOT set OT_REPO_ROOT, and run the gate with --tree . from the launch dir;
+  - (d) for kit_wave runs with a private asbuilt base, remove kit_snap from the spec (kit_wave.py:15495 off form), or type_overlay fails (kit_wave.py:11352 rebases the base into the snap).
+  - The epyc8 root bind_P18v4ne_c5_v4ne_clands (P17 layout, being restored to the UNSPLIT sidecar 3c1b7044 / reference 8b9a000b) can be shared read-only for a P16-based re-band. A P17-based one needs the staged b252c0f2 / 8c461c55 (merged #322/#323 tools).
+  - Band / move tools on origin/main: apply_hard_core_move_override.py, band_reseat.py, cland_band_fit.py, band_capacity.py, band_reach.py, adv_band_seat_anchor.py, frame_reseat.py, rows_kv_station_reseat.py.
+  - Note: the P17 measurement kit (w257 split ring hard) is still running. A re-band arm is a separate arm with its own prediction.
