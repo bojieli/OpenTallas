@@ -1,0 +1,10 @@
+--- /srv/opentallas-scratch2/claude/rt/74e29a410890/tools/physloop/actions/cong_probe/cong_probe.sh	2026-12-19 08:14:35.752850389 -0800
++++ /srv/opentallas-scratch2/claude/CLOSURE-DSDV-A/iq_pair/probe/cong_probe.sh	2026-12-19 08:35:52.242870854 -0800
+@@ -22,6 +22,7 @@
+ cp "$HERE/cong_probe_pre.tcl" "$HERE/cong_edit.tcl" "$K/"
+ sed -i '/^# PHYSLOOP-PROBE/,$d' "$K/config.mk"
+ printf '# PHYSLOOP-PROBE\noverride export PRE_GLOBAL_ROUTE_TCL = /work/cong_probe_pre.tcl\n' >> "$K/config.mk"
++[ -n "${PROBE_MAXLAYER:-}" ] && printf 'override export MAX_ROUTING_LAYER = %s\n' "$PROBE_MAXLAYER" >> "$K/config.mk"   # CLOSURE-DSDV-A: one added line
+ B=/work/$R
+ CPUS=${CPUS:-8}; MEM=${MEM:-48}
+ M="make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base NUM_CORES=$CPUS"
