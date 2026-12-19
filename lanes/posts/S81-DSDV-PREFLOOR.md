@@ -1145,3 +1145,39 @@ PLAN (unit -> host), two per host, hosts by free scratch (epyc14 excluded); star
   the last 24 h); c1x t1 / t9 (S81-OVFSTOP-10); c1x t3 / t4 (overlay fork); dsdv_slice_lepe_nh_mus_C__t1 (this lane's own
   old-kit GRT is still live on epyc8 -- the skip rule sees its container).  Each unit's skip is re-checked by the script itself.
 Host state at posting: epyc7 521 G avail / 3.5 TB free, epyc8 878 G / 1.0 TB, epyc13 807 G / 3.3 TB.
+
+
+## 2026-12-19 06:20 UTC [DSDV-PREFLOOR] t4 g_bank[1]-west overlay: REFUSED by the overlay check -- needs a plan event, not built
+
+Overlay (lanes/evidence/S81-DSDV-PREFLOOR on intel2: /srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/overlays/, base plan
+canonical sha f3a462667e89ea8a... = live 33aebeb712b4), contents origins of g_bank[1].g_mac[0..5].u_mem (live x 241.92):
+- t4_bank1_west_34p56.json (sha256 d43f0526d978...): x -> 207.36 (approved 34.56 um) -- `rtl_projection failed (ResetError:
+  type dsdv_slice_c1x_C__t4: local reset tap [210.0, 640.0] is blocked)` (reset.local_taps_um is not an overlay key).
+- t4_bank1_west_25p92.json (sha256 6f2889eca6e3...): x -> 216.0 (25.92 um, clears that tap) -- `type overlay rejected: RTL
+  inputs change with the placement (reset_tree): reset tree / tap names / reset-gate taps must be identical to the bound plan's;
+  this is a plan event, not an overlay`.
+=> moving the bank1 SRAM column changes the reset tree the bind derived (the SRAMs are reset-tree obstacles): any version of
+this lever is a PLAN EVENT (plan change + strict re-bind of the die), outside an overlay.  t4 arm NOT built.  The live-plan t4
+BASELINE regen already started (spec s81_dsdv_slice_c1x_C__t4_1219054050, work epyc13 .../live_t4_base) continues as a clean
+M11 + exact-view measurement of t4 itself unless COORD says stop.
+
+
+## 2026-12-19 06:45 UTC [DSDV-PREFLOOR] t3 u_xr-north overlay: REFUSED by the overlay check -- needs a plan event, not built
+
+Overlays in intel2:/srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/overlays/ (base plan canonical sha f3a462667e89ea8a...):
+u_xr live origin [440.64, 69.12] + track offset [0.108, 0.156] (final 69.276); space above it free of hard cores / contents up
+to g_cp at y 552.96; the only region is the soft xg_ring_router place_region (centre 490, 360).
+- t3_uxr_north_86p4.json (sha256 a8e7e697e9ff...): y -> 155.52 (+86.4) -- `explicit tap clk_t63 violates outline/halo/tap spacing`.
+- t3_uxr_north_86p4_taps.json (sha256 107427c178e6...): + clock taps 42 (u_c.u_xr.clk), 115 (clk_t103), 75 (clk_t63) moved
+  +86.4 -- `local reset tap [600.0, 320.0] is blocked` (new top 319.836).
+- t3_uxr_north_77p76_taps.json (sha256 12a4659ff3e2...): y -> 146.88 (+77.76, top 311.196) + the three taps +77.76 --
+  `RTL inputs change with the placement (reset_gate_taps, reset_tree): ... this is a plan event, not an overlay`.
+=> u_xr is a reset-tree obstacle: moving it re-derives the reset tree and gate taps the strict bind fixed, so every version of
+this lever is a PLAN EVENT (plan change + strict re-bind), outside an overlay.  t3 arm NOT built.  The live-plan t3 BASELINE
+regen (spec s81_dsdv_slice_c1x_C__t3_1219053921, work epyc7 .../live_t3_base) continues unless COORD says stop.
+Both registered levers (t3 u_xr north, t4 bank1 west) are therefore plan events; each needs a COORD decision to run as a plan
+change + re-bind (die-level), or to drop.
+
+- 2026-12-19 14:10 UTC (COORD 12-19 (3)): lepe_nh_mus old GRT CHECK on epyc8 kit .../lepe_nh_mus/gen/dsdv_slice_lepe_nh_mus_C__t1: `grep -c PG-CORECONN-2 pdn.tcl` = 2 (pdn.tcl:16 u_bound.u_u_s_7S_u_sl_u_xr skipped, M5 PG pins under M6 OBS; pdn.tcl:17 u_bound.u_u_s_7S_u_sl_u_xf_u_f skipped); macros/ot_s81sl_xrt1.lef sha256 88d1ce7311893435 (old view) => can never count.  Finished stages hard-linked first: cp -al results base -> lepe_nh_mus/finished_stages_1219/results_base (35 files through 4_cts.odb) + logs/reports copied.  Then `ot-heavy-stop --unit oth-ubuntu-3770937-1797425710 --who S81-DSDV-PREFLOOR --reason ...` -> "labelled containers stopped: dpkit-dsdv_slice_lepe_nh_mus_C__t1-3771023; 1 scope(s) stopped" (container dbc780a78f1b, GRT since 12-16 12:55 UTC).  lepe_nh_mus now goes to the live-plan batch (wave 2).
+
+- 2026-12-19 14:10 UTC: batch wave 2 now also takes dsdv_slice_lepe_nh_mus_C__t1 (the lane stopped its old-kit GRT on epyc8: PG-CORECONN-2 = 2, xrt1 88d1ce73; never counts).  The batch builds it in NEW dirs, livegen_lepe_nh_mus_t1 (generated kit) and lepe_nh_mus_t1_live/m11 (arm), never the old lepe_nh_mus kit.  The overlay fork's t3/t4 live baselines (live_t3_base epyc7, live_t4_base epyc13) stay out of the batch.
