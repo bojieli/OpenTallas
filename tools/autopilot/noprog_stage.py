@@ -58,9 +58,11 @@ STATE_DIR = os.path.expanduser(os.environ.get("NOPROG_DIR", "~/.local/state/nopr
 COORD = os.path.expanduser(os.environ.get("OT_COORD_DIR", "~/coord"))
 POST_LANE = os.environ.get("NOPROG_POST_LANE", "NOPROG-FIX-1115")
 # NOPROG-TNS0-1124: the hourly post said "advisory, no cancel", which readers took for the whole NOPROG system; only THIS table is advisory.
-# The separate noprog.timer watchdog (noprog_watchdog.py tick) DOES ot-heavy-stop NO-PROGRESS jobs (9 healthy QC V4 kits at pregrt_ff_hold on 11-24).
-WATCHDOG_NOTE = ("this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, "
-                 "per-host log ~/.local/state/noprog/actions.jsonl")
+# The separate noprog.timer watchdog (noprog_watchdog.py tick) acts on NO-PROGRESS jobs: since R34-1209 by a fairshare hold (pause) of the exact unit id,
+# never a kill (its actions.jsonl rows say "pause, not stop"); before that it ot-heavy-stopped them (9 healthy QC V4 kits at pregrt_ff_hold on 11-24).
+# OT_NOPROG_STOP=1 restores ot-heavy-stop --unit.  FLEET-FIX 12-19: the old text said it "DOES ot-heavy-stop", which its own log contradicts.
+WATCHDOG_NOTE = ("this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES (fairshare hold of the exact unit, "
+                 "not a stop or kill) NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl")
 LIB = "~/.local/lib/noprog"
 CLASSES = ["NO-PROGRESS", "PLATEAU", "SLOW", "PROGRESSING", "PAUSED"]
 

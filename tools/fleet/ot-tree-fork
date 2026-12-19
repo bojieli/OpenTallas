@@ -7,6 +7,11 @@ The one way to get a PRIVATE WRITABLE copy of a die / event tree.  Lanes copied 
 path that had become a symlink to the KV D27d3 event tree made the lane's "private" tree a link into the event tree, its compose wrote
 plan_c.json there, and the D27d3 seal verify --ro then failed on 324,773 files with nlink 11 (the tree itself was composed by cp -al).
 
+RULE (FLEET-FIX 12-19, COORD R84): a fork made by this tool is the ONLY allowed private writable root of a die / event tree.  A hand-made hard-link
+tree (`cp -al`), an `rsync --link-dest` copy or a symlinked tree is not one: its files share inodes with the source, so one in-place write reaches
+the shared tree (a plan sidecar, a sealed manifest) and can break its seal.  A private root is accepted only when `find ROOT -type f -links +1`
+prints nothing and `find ROOT -type l` lists only links that stay inside ROOT; check both before a bind or a build reads the tree.
+
 What a fork is:
   * every regular file is a NEW inode (reflink clone where the filesystem supports FICLONE, else a parallel plain copy): nlink 1, so no write
     or chmod in the fork ever reaches another tree, and the fork never raises the link count of a sealed tree;
