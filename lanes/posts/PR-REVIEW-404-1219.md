@@ -1,0 +1,16 @@
+# PR #404 review (regen_kit_context.py)
+
+## FINAL at head 4bd0303262c919b2d9f5e9322ca27e38017873b6: APPROVE
+
+Diff files: exactly two new files (tools/die_plan/regen_kit_context.py, test_regen_kit_context.py); no existing file touched. 61 tests pass here. Not run by me on a real database (the lane's pr404_live run is the live evidence); no TT post-route SDC comparison (reported as NOT COMPARED, --strict exits 6).
+
+- Alias mask (my reproduction): an extra `set_clock_latency -source -early 999 [get_ports {clk_c0[0]}]` (and a -147.5 variant) next to the scalar clk_c0, placed BEFORE or AFTER the scalar line: all four cases now exit 7 (MISSING, n_missing_in_generated 1), none passes. A lone clk_c0[3] / [10] / [12] instead of the scalar: exit 7 (not aliased). All scalar taps written NAME[0]: exit 0 with 12 aliases listed; clock list alias NAME[0] ok exit 0; clock list holding both `clk` and `clk[0]`: exit 7.
+- 40 parser probes plus bus forms plus the live strings (`{fclk_in_cland_dn_0[0]}` with -clock [get_clocks {..}], early and late): classification identical to the previous head. Fail-closed (UNPARSED, exit 5): units, `$var`, `[expr]`, wildcards, `;`-joined, trailing comment, one-line foreach/proc, dup -early, nan, hex, `{a[x]}`, `{a[0:3]}`, `{a[*]}`, `{a[$i]}`, nested braces, unbraced `a[0]`, empty braces, unterminated, two selectors, unreadable -clock selector. Parsed: sci, negative, +, continuation, tabs, the live bus-bit strings, `{a[0] a[1]}`, escaped `a\[0\]`. Known non-blocking gap unchanged: a statement on its own line inside a multi-line `if {..} {` body is read as unconditional (write_sdc output never has one).
+- Exit mapping: good 0; zero latency statements 7; extra tap 7; extra db clock port 7; generated clock port missing in db 7; late statement removed 7; value mismatch + extra tap 4 (mismatch outranks MISSING); unparsed + mismatch + extra 5; no create_clock list 5; unreadable create_clock list 5 (was a survivor, now red).
+- Mutants at this head (31 applied): RED 26, GREEN 5. The 3 new survivors of the last review are now RED (gen-has-bits guard, alias any index, unreadable create_clock list). Of my 7 old survivors: head_ok, selector count, dup -early/-late are now RED; still GREEN: unit-bearing number accepted (fails safe: float() would raise, not silent), sci notation dropped (becomes UNPARSED: fails closed, acceptance untested), "unparsed list ignored (counts only)" (redundant: an unparsed statement is also a count difference), TT-only skip also skipping db extras (equivalent: the skipped keys are never in the loop unless the db has them). Also green: head_ok first-token part (redundant with other checks) and the order mutant "unparsed ranks below mismatch" (a test for rc 5 beating rc 4 is missing; my probe shows 5 wins, as documented). None of these can turn a bad database into a PASS.
+- All other mutants of the new classes (missing either direction, reverse and db-only clock port, mismatch vs missing order, window flag, rounding, strict, bus-name regexp, escapes, count denominator) RED.
+
+---
+## Earlier verdicts (superseded)
+- f40632e5: REQUEST CHANGES (alias rule masked an extra NAME[0] next to NAME, order dependent).
+- 189e1924: REQUEST CHANGES (bus-bit selector `{fclk_in_cland_dn_0[0]}` unparsed, exit 5 on the live PASS case).
