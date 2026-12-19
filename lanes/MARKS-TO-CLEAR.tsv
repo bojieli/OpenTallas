@@ -255,7 +255,6 @@ QC	cbn_q00__cld7bf7197	mdrc-recheck	RE-CHECK false	MDRC-CORES	check-only	merged-
 QC	cbn_q01__cld9ff4c40	mdrc-recheck	RE-CHECK false	MDRC-CORES	check-only	merged-DRC re-check result (MDRC-CORES)	signed
 QC	cbn_q01__cldd6ea846	mdrc-recheck	RE-CHECK false	MDRC-CORES	check-only	merged-DRC re-check result (MDRC-CORES)	signed
 QC	sle_st_a_v1__cl989804f6__cl18eece69	mdrc-recheck	RE-CHECK unknown	MDRC-CORES	check-only	merged-DRC re-check result (MDRC-CORES)	signed
-QC	sle_su_l0__cl7a55c676	mdrc-recheck	RE-CHECK unknown	QC-STAGE	check-only	merged-DRC re-check result (MDRC-CORES)	routed
 QC	sle_su_l1__cl5ea486db	mdrc-recheck	RE-CHECK unknown	MDRC-CORES	check-only	merged-DRC re-check result (MDRC-CORES)	signed
 QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	mdrc-recheck	RE-CHECK unknown	MDRC-CORES	check-only	merged-DRC re-check result (MDRC-CORES)	signed
 QC	qfd_dv_s5_ctl_repair4_leaf	not-equivalent	equivalence verdict NOT-EQUIVALENT	QC-PLACE	re-route	repair or retire (owner answer): rebuild from the die RTL	signed

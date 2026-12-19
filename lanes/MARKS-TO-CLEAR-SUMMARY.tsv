@@ -9,7 +9,7 @@ QC	die-obligation	114	ECO
 QC	layout-to-replace	47	re-route
 QC	keepout	30	ECO
 QC	equivalence-unproven	9	check-only
-QC	mdrc-recheck	9	check-only
+QC	mdrc-recheck	8	check-only
 QC	slot-fit	5	re-route
 QC	record-DRC-rule FAIL	3	ECO
 QC	signed-source-unverified	2	re-sign-off

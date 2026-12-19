@@ -1,4 +1,4 @@
-# 2026-12-19 09:05 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-19 09:31 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
@@ -595,7 +595,7 @@ QC	sle_stm_v2__cl7b3062fa	bac42d695ed48036e4a778b18821b20b85d6a1defaa4e444e70620
 QC	sle_stm_v3	ccb3c413a6bde841e6a7c0a3d1fe0d82f6ee4eb34ef81942a651e42c22b8a109	0	312328	312434	15316	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	sle_su_c	2d3912bedd33c6cf3428f9b3b4252e19248422acfaba118b0c3755ae5fa210d7	0	431662	431955	11833	-	-	9	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
 QC	sle_su_l0__cl086d85ba	be220b0affcafb0bdd9d636203e5e8b1ef325d3561933d7ce5091339b41bad05	0	251195	251225	4953	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-QC	sle_su_l0__cl7a55c676	5c7d45bd75e948eb71ba88cf323367ea55104852dbc996ff91d10776ad4edee3	0	207961	207982	4963	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
+QC	sle_su_l0__cl7a55c676	5e4d3826ac1c005f20f728232d2776e6076db03a097bd24dc2a3e0cdbe07a81b	0	250312	250346	4992	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	sle_su_l1__cl5ea486db	f0a5a3d8c5347d28e7acd5d8d12bb6b69a3de1e89c25a1b2773a85e83e8a0dab	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	sle_su_l1__clc6d66f5b	99885276b813de5e4b1afaf493ff95b3e4e5a2e0d4f7417ebea9801e348f7455	0	292946	293021	7023	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	slw_fe_v1__cl95cd1d0c	1b25be8d6c8abd06bc96a5ca28dd2fa01eec442280a3caa99a8cdee33c802902	0	465313	465927	14558	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
