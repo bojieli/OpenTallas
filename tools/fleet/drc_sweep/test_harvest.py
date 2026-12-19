@@ -144,3 +144,63 @@ def test_push_scp_layout_and_return_codes(monkeypatch, tmp_path):
     assert [c[-1] for c in calls if c[0] == "scp"] == [f"intel2:{H.HUB}/markers/u/{A[:12]}/"]
     monkeypatch.setattr(H.subprocess, "call", lambda argv: 1 if argv[0] == "scp" else 0)
     assert H.push_scp("u", A, str(tmp_path), True) is False
+
+
+# ---- #359 review follow-ups -----------------------------------------------------------------------------------------------
+def test_push_scp_fails_on_mkdir_rc(monkeypatch, tmp_path):
+    calls = []
+    monkeypatch.setattr(H.subprocess, "call", lambda argv: calls.append(argv[0]) or (1 if argv[0] == "ssh" else 0))
+    assert H.push_scp("u", A, str(tmp_path), True) is False
+    assert "scp" not in calls, "nothing is copied into a directory that could not be made"
+
+
+def test_unfetchable_after_bounded_retries(tmp_path, monkeypatch):
+    """a re-staged host dir (sha mismatch) is retried MAX_TRIES passes, then recorded UNFETCHABLE and left alone"""
+    monkeypatch.setattr(H, "MAX_TRIES", 3)
+    write(tmp_path, row("u", B, 0))
+    host = Host({"u": {"odb_sha256": A}})
+    calls = []
+
+    def fetch(h, u, d):
+        calls.append(u)
+        return host.fetch(h, u, d)
+    for _ in range(2):
+        got, failed = H.harvest_once(str(tmp_path), fetch=fetch, push=Hub().push, log=lambda *a: None)
+        assert failed == [("u", B)] and H.harvest_once.unfetchable == []
+    got, failed = H.harvest_once(str(tmp_path), fetch=fetch, push=Hub().push, log=lambda *a: None)
+    assert failed == [] and H.harvest_once.unfetchable == [("u", B)]
+    marks = [ln.split("\t") for ln in (tmp_path / "results_markers.tsv").read_text().splitlines()]
+    assert marks[0][:3] == ["u", B, "UNFETCHABLE"] and "3 tries" in marks[0][6]
+    H.harvest_once(str(tmp_path), fetch=fetch, push=Hub().push, log=lambda *a: None)
+    assert len(calls) == 3, "an UNFETCHABLE pair is not fetched again"
+
+
+def test_missing_host_dir_is_unfetchable_too(tmp_path, monkeypatch):
+    """S81 results-file sweeps have no host dir at all: same bound, same record"""
+    monkeypatch.setattr(H, "MAX_TRIES", 2)
+    write(tmp_path, row("s81_unit", A, 0))
+    for _ in range(2):
+        H.harvest_once(str(tmp_path), fetch=lambda *a: False, push=Hub().push, log=lambda *a: None)
+    assert H.harvest_once.unfetchable == [("s81_unit", A)]
+    assert "no result on h1" in (tmp_path / "results_markers.tsv").read_text()
+
+
+def test_latest_survives_a_compacted_results_file(tmp_path):
+    """latest.json's index is re-resolved by the row text hash when results.tsv is rewritten"""
+    hub = Hub()
+    write(tmp_path, row("x", A, 0), row("u", B, 1))
+    H.harvest_once(str(tmp_path), fetch=Host({"x": {"odb_sha256": A}, "u": {"odb_sha256": B}}).fetch, push=hub.push)
+    # results.tsv compacted: x's row dropped, so B's row moves from index 1 to 0; then A of unit u is swept at index 1
+    write(tmp_path, row("u", B, 1), row("u", A, 2))
+    H.harvest_once(str(tmp_path), fetch=Host({"u": {"odb_sha256": A}}).fetch, push=hub.push)
+    assert hub.files["u/result.json"]["odb_sha256"] == A, "A's row (index 1) is newer than B's re-resolved row (index 0)"
+
+
+def test_once_exit_codes(tmp_path, monkeypatch):
+    monkeypatch.setattr(H, "harvest_once", lambda home: ([], [("u", A)]))
+    monkeypatch.setattr(H.subprocess, "call", lambda argv: 0)
+    assert H.main(["--home", str(tmp_path), "--once"]) == 1, "a failed pair makes --once exit 1"
+    monkeypatch.setattr(H, "harvest_once", lambda home: ([], []))
+    assert H.main(["--home", str(tmp_path), "--once"]) == 0
+    monkeypatch.setattr(H.subprocess, "call", lambda argv: 1)
+    assert H.main(["--home", str(tmp_path), "--once"]) == 1, "the final results.tsv push failing makes --once exit 1"
