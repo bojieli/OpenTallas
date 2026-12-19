@@ -84,14 +84,45 @@ def test_a_plain_m9_database_is_never_listed(tmp_path):
     assert old == [] and publish(tmp_path)["d"]["old_stack"] == ""
 
 
-def test_the_generator_keeps_a_listing_of_a_database_that_is_no_longer_counted(tmp_path):
+def test_a_database_that_is_no_longer_counted_is_skipped_and_named_in_the_header(tmp_path):
+    """COUNT-AUDIT 12-19: 7 of 13 listed rows were uncounted M12 databases.  A counted M11 row stays; an uncounted listed row is dropped and the header says so"""
     lanes = tmp_path / "lanes"
     lanes.mkdir()
-    (lanes / "OLD-STACK.tsv").write_text("# h\n%s\tKV\tgone\tM11\n" % ("9" * 64))
+    (lanes / "OLD-STACK.tsv").write_text("# h\n%s\tKV\tgone_a\tM12\n%s\tKV\tgone_b\tM12\n" % ("9" * 64, "8" * 64))
     rows = [[SHA["mod_d"], "KV", "mod_d"] + measure("M11")]
     L.write_old_stack(str(lanes), rows, {SHA["mod_d"]: 1})
     text = (lanes / "OLD-STACK.tsv").read_text()
-    assert SHA["mod_d"] in text and "9" * 64 in text and text.startswith("# odb sha256")
+    assert SHA["mod_d"] in text and "9" * 64 not in text and "8" * 64 not in text and text.startswith("# odb sha256")
+    assert "# skipped 2 rows: db not counted: gone_a, gone_b\n" in text
+
+
+def test_the_header_note_is_written_on_every_run_even_with_nothing_skipped(tmp_path):
+    lanes = tmp_path / "lanes"
+    lanes.mkdir()
+    rows = [[SHA["mod_d"], "KV", "mod_d"] + measure("M11")]
+    L.write_old_stack(str(lanes), rows, {SHA["mod_d"]: 1})
+    assert "# skipped 0 rows: db not counted: none\n" in (lanes / "OLD-STACK.tsv").read_text()
+
+
+def test_a_listed_row_of_a_still_counted_database_is_not_reported_as_skipped(tmp_path):
+    """a counted database that is now clean (no longer old stack) leaves the file as before, but it is not 'not counted'"""
+    lanes = tmp_path / "lanes"
+    lanes.mkdir()
+    (lanes / "OLD-STACK.tsv").write_text("# h\n%s\tKV\tmod_d\tM11\n" % SHA["mod_d"])
+    rows = [[SHA["mod_d"], "KV", "mod_d"] + measure("M9")]
+    old, _ = L.write_old_stack(str(lanes), rows, {SHA["mod_d"]: 1})
+    text = (lanes / "OLD-STACK.tsv").read_text()
+    assert old == [] and SHA["mod_d"] not in text and "# skipped 0 rows" in text
+
+
+def test_the_skipped_names_are_capped_and_the_note_is_one_line(tmp_path):
+    lanes = tmp_path / "lanes"
+    lanes.mkdir()
+    (lanes / "OLD-STACK.tsv").write_text("# h\n" + "".join("%064x\tKV\tu%02d\tM12\n" % (i + 1, i) for i in range(45)))
+    L.write_old_stack(str(lanes), [], {})
+    notes = [ln for ln in (lanes / "OLD-STACK.tsv").read_text().splitlines() if ln.startswith("# skipped")]
+    assert len(notes) == 1 and notes[0].startswith("# skipped 45 rows: db not counted: u00, u01") and notes[0].endswith("... (5 more)")
+    assert "u39" in notes[0] and "u40" not in notes[0]                                          # exactly the first 40 names
 
 
 def test_classify_reasons_name_the_exception_rule():
