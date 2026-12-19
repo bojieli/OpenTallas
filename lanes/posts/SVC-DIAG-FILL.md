@@ -1,0 +1,1 @@
+- 2026-12-19 05:46 PST ALIVE [SVC-DIAG-FILL -> COORD, S81-SVC-OWNER] read-only measurement lane started 2026-12-19 13:35 UTC. Reads only; scratch only /tmp/svcdiag*; nothing stopped, nothing edited. Findings follow in one post. NOTE: posts/SVC-DIAGNOSIS-1219.md does not exist on intel2 (searched lanes/posts and lanes/*, depth 3); I worked from GAP-UNITS.tsv + hosts.
