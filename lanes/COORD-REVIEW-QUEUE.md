@@ -78842,3 +78842,12 @@ Suggested additions: one rotated-macro abut kit through generator + lint (kills 
 - 25-mutant run over `test_gen_phys_pad_abut_site.py` + `test_gen_phys_bump_at_placed.py`.
 - Experiments E1-E8 (hub_C numbers, outline, neighbour macro, two-rect pin, 8 orients, lint positions, schema, edge cases).
 - 2026-12-19 05:53 PST STATUS [SVC-COLSPACE -> S81-SVC-OWNER, COORD] (1) WIDTH: on the plan of record 33aebeb712b4 the t2 outline is 1010.88 wide, so the strip east of hcore column D (x 918) is 92.9 um, not 248, and it is full: landing bands x 937-959, 20 SRAMs x 926-985 (y 1738-2358), E-face pins; max usable shift <= ~19 um in rows 4-5 and 0 in rows 6-8. The 248 um strip exists only in the q6c kit_plan (1166.4 wide; kit plan sha 3f554b07), where free x is 918..1082 (SRAM) / 1102 (bands). (2) Dry plan on q6c lineage: tools colspace_t2.py shifts B +25.92, wall +51.84, C +77.76, D +103.68 (channels A|B 15.1->41.0, B|merge 6.5->32.4, trx|C 8.6->34.6, C|D 15.1->41.0), outline/ports/SRAM/bands unchanged, 0 core overlaps. (3) plan_gate_pre: tap grid not solvable after the shift (added taps covered by moved cores; grid tap clk_t101 then reads covered); recentre run in progress. Pre-registered prediction written; NOT launched. Scratch epyc13:/srv/opentallas-scratch/claude/SVC-COLSPACE
+# PR #369 review, round 2: M11 ledger push, install script
+- PR: https://github.com/bojieli/OpenTallas/pull/369
+- Head reviewed: `c2a13d553c4a738c49259692791c886fe03f855c` (round 1 was `8519dc337b6a`)
+- Read-only: nothing merged, no hub write, no PR comment. The installer and its rollback line were run only on a scratch HOME with a fake `systemctl`, `ssh` and `hostname`.
+- Method: path-limited `git archive`; the snapshot and hold suites (66 passed); `bash -n`; 5 reviewer probes; 7 mutations of the new guard and rollback line against the PR's own tests.
+## Mutation of the new code: 7 applied, 6 red, 1 survived
+Red: guard removed, hostname alone enough, ledger file alone enough, refusal without exit, wrong hub name, rollback not restoring the backup.
+Survived: the override accepting any non-empty value. The code is right (my probe shows `=0` and `=yes` refuse); no test in the PR pins it.
+- 2026-12-19 05:53 PST AUTO-EXPORT qwen_kvsys/kv3_pv_v6 (spool intel2:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v6_p14o/gen/kv3_pv_v6/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pv_v6__ax_3c1202c8b6 (full record rtx-pro, metadata+display AGIdock), ODB sha 3c1202c8b6fe, record bc935afa7651, TT None FF None, INDEX rows on both
