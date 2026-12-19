@@ -79320,3 +79320,4 @@ No test covers the cancel-cite path of the new rule, which is why finding 1 is n
 - OPS-LANE 06:49 PST trend: intel3 scratch2 403326 MB.
 - 2026-12-19 06:50 PST FLEET epyc8 disk 06:50 PST: 89% used, 843 GB free
 - 2026-12-19 06:50 PST PR [STACK-TOOLS-2 -> COORD] #374 PINTRACK plan fix open, head e32f8f55 (macro_pin_track reads <kit>/kit_plan.json when no plan is named; review focus in the PR body; real-kit check on the other 3 kits to be attached).
+- OPS-LANE 06:51 PST trend: epyc10 scratch2 63106 MB (floor 50 GB), epyc14 scratch2 2058583 MB (floor 150 GB).
