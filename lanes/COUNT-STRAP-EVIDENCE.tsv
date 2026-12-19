@@ -26,9 +26,6 @@ epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_turn_a_r2/hd_turn_a	VERIFIED	2
 epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_turn_b_r/hd_turn_b	VERIFIED	24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56		2026-12-19
 epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/spot-tap-repair-1208/hd_spn_wshim_rx/hd_spn_wshim_rx	VERIFIED	24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56		2026-12-19
 epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/spot-tap-repair-1208/hd_st_n3_turn/hd_st_n3_turn	VERIFIED	24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56		2026-12-19
-epyc9:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/sle_sc_v1__cl7479a5ec/kit	VERIFIED	7180415f8a947cf46a5b10ccfb26a3981ef09a0efbf05cd00694fe7b3bd57130		2026-12-19
-epyc9:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/sle_stm_v2__cl55be2264/kit	VERIFIED	7180415f8a947cf46a5b10ccfb26a3981ef09a0efbf05cd00694fe7b3bd57130		2026-12-19
-epyc9:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/slw_sc_v1__cl64543eaf__cl4590432d/kit	VERIFIED	7180415f8a947cf46a5b10ccfb26a3981ef09a0efbf05cd00694fe7b3bd57130		2026-12-19
 epyc9:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/slw_stm_v1__cle34a73c3/kit	VERIFIED	7180415f8a947cf46a5b10ccfb26a3981ef09a0efbf05cd00694fe7b3bd57130		2026-12-19
 intel2:/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/sle_st_a_v2__pv4242de79-route-tolerant-swine-1477165-1796999616	VERIFIED	7180415f8a947cf46a5b10ccfb26a3981ef09a0efbf05cd00694fe7b3bd57130		2026-12-19
 intel2:/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/slw_st_a_v2__cl9f076a5c-route-tolerant-swine-1329201-1796974496	VERIFIED	7180415f8a947cf46a5b10ccfb26a3981ef09a0efbf05cd00694fe7b3bd57130		2026-12-19
