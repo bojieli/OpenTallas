@@ -77158,3 +77158,4 @@ Added: 999 passes / 1000 refuses through the real CLI `gate`; last-assignment-wi
 3. c1x_t3 ABORT-OFF ARM c1x_t3.m11exoff -- NO final table: cancelled by the NOPROG watchdog at extra iteration 14 on the
    overloaded epyc14 ("overflow 34258 -> 34258, no 2 % fall in 3.5 h").  Its iteration 10 = 34,258, identical to the abort-on
    arm (deterministic); its iteration-15 prediction was never reached.
+- 2026-12-19 04:50 PST FLEET epyc8 disk 04:50 PST: 87% used, 1023 GB free
