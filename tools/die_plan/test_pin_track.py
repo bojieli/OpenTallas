@@ -8,6 +8,8 @@ M7 centred at (2.080, 6.182) -- x = 0.032 + 32 x 0.064.  A VDD (POWER, M6) and a
 PG pins are not judged.  At R0 an origin on the 0.064 lattice puts both signal pins on track; at MX the M6 pin lands at
 oy + 6.432 - 1.056 = oy + 5.376, i.e. 0.032 off at oy = 0 and on track at oy = 0.032 mod 0.064."""
 import json
+import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -495,3 +497,66 @@ def test_plan_gate_pre_runs_pintrack_and_blocks(tmp_path):
 def test_plan_gate_pre_checker_crash_is_a_fail(tmp_path, monkeypatch):
     out = _gate(tmp_path, [0.0, 0.0], monkeypatch, crash=True)
     assert out == ["FAIL PINTRACK not checked: RuntimeError: checker died"], out
+
+
+
+# ---- S81 gutter kits (COORD 12-19): the place-stage preflight runs with no plan argument; the kit carries kit_plan.json --------------------------------------
+def _kit_with_kit_plan(tmp_path, x, y, **kw):
+    kit, plan = _kit(tmp_path, x, y, **kw)
+    shutil.copy(plan, kit / "kit_plan.json")                    # the wave copies the plan the kit was generated from into the kit
+    return kit, plan
+
+
+def test_a_kit_with_kit_plan_json_resolves_its_masters_with_no_plan_argument(tmp_path):
+    kit, plan = _kit_with_kit_plan(tmp_path, 6.4, 6.4)
+    info = {}
+    assert PT.kit_errors(kit, info=info) == []                                 # run_kit.sh: no --plan, no --plan-dir
+    assert info["masters_from"] == {"plan": 1} and info["plan_from"] == "kit_plan.json"
+
+
+def test_the_gate_is_unchanged_for_a_judged_macro(tmp_path):
+    kit, plan = _kit_with_kit_plan(tmp_path, 6.4, 6.432)                        # off the M6 grid
+    errs = PT.kit_errors(kit)
+    assert len(errs) == 1 and "off the M6 track grid" in errs[0], errs
+
+
+def test_without_any_plan_the_check_still_fails_closed(tmp_path):
+    kit, plan = _kit(tmp_path, 6.4, 6.4)                                        # no kit_plan.json, no plan argument, no netlist, no RTL
+    info = {}
+    errs = PT.kit_errors(kit, info=info)
+    assert len(errs) == 1 and "master not found" in errs[0] and "plan_from" not in info, errs
+    kit2, _ = _kit_with_kit_plan(tmp_path / "b", 6.4, 6.4)
+    (kit2 / "kit_plan.json").write_text(json.dumps({"partition_types": {"other": {}}}))      # a kit plan that does not name this kit's type
+    errs = PT.kit_errors(kit2)
+    assert len(errs) == 1 and "master not found" in errs[0], errs
+
+
+def test_an_explicit_plan_or_plan_dir_beats_the_kit_plan(tmp_path):
+    kit, plan = _kit_with_kit_plan(tmp_path, 6.4, 6.4)
+    (kit / "kit_plan.json").write_text(json.dumps({"partition_types": {"t9": {"hard_cores": [
+        {"inst": "u_c.u_xr", "module": "not_a_master", "outline_um": [1, 1]}]}}}))     # the kit copy names a master no LEF has
+    info = {}
+    assert PT.kit_errors(kit, plan=plan, info=info) == [] and "plan_from" not in info    # the explicit plan wins
+    d = tmp_path / "pd"
+    d.mkdir()
+    shutil.copy(plan, d / "die_plan.json")
+    info = {}
+    assert PT.kit_errors(kit, plan_dir=str(d), info=info) == [] and "plan_from" not in info
+    errs = PT.kit_errors(kit)                                                           # with neither: the kit copy, whose master has no LEF
+    assert len(errs) == 1 and "no LEF of master not_a_master" in errs[0], errs
+
+
+def test_kit_preflight_macro_pin_track_gets_the_kit_plan_like_run_kit_sh_runs_it(tmp_path):
+    """the exact failing call: kit_preflight.macro_pin_track(kit) on a kit whose masters only the plan names"""
+    import kit_preflight as KP
+    kit, plan = _kit_with_kit_plan(tmp_path, 6.4, 6.4)
+    assert KP.macro_pin_track(kit) == []
+    (kit / "kit_plan.json").unlink()
+    errs = KP.macro_pin_track(kit)
+    assert len(errs) == 1 and "master not found" in errs[0]
+
+
+def test_a_symlinked_kit_plan_resolves_too(tmp_path):
+    kit, plan = _kit(tmp_path, 6.4, 6.4)
+    os.symlink(plan, kit / "kit_plan.json")
+    assert PT.kit_errors(kit) == []
