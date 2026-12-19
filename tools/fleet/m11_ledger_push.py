@@ -24,7 +24,9 @@ invisible to the push.  Exit codes: 1 a tamper, 3 only errors (unreachable host,
     m11_ledger_push.py check [--hosts H,H]                                  (read-only: STALE per host whose snapshot does not verify; for fleet-watch)
 HOSTNAME CHECK IS SPOOFABLE.  "The hub-path ledger is trusted only on the hub" is a hostname comparison (ot_m12_hold.HUB_HOSTNAME): `unshare -r -u` and `hostname
 tolerant-swine` make any host look like the hub to a process, with no privilege.  It stops the accidental / casual case (a stub ~/coord with a copied file), not a lane that
-means it; a lane that does that gets a bound row for a kit dir it controls and nothing the snapshot did not already give it (it can also set OT_LAYER_PROBE=1).
+means it.  What a lane that does it gets: a file it writes at the hub path is then READ as the hub ledger, and a row in it with NO bind grants by unit name, i.e.
+ANOTHER lane's kit whose path carries that name is admitted at the hold (the snapshot's bound-rows-only filter does not apply to the hub path).  Same effect as
+OT_LAYER_PROBE=1 for the forger's own kits, wider for the name grant; the control is detective (the push reports a file at the hub path on any host), not preventive.
 
 A PUSH KILLED BETWEEN ITS TWO RENAMES (data renamed, meta not) leaves a pair that does not verify: the hold refuses (fail closed) until the next push, and that next push
 reports `TAMPER <host>` once for it (the host file is not what its meta names), then replaces both; the push after that is clean.  Not made idempotent on purpose: a

@@ -12,6 +12,10 @@ LIB=${OT_M11_LIB:-$HOME/.local/lib/ot-m11}
 UNITS=${OT_M11_UNITS:-$HOME/.config/systemd/user}
 RT_CURRENT=${RT_CURRENT:-/srv/opentallas-scratch2/claude/rt/current}
 TS=$(date -u +%Y%m%dT%H%M%SZ)
+# the install is for the hub only: the hostname test is spoofable (see m11_ledger_push.py), so this is a guard against a mistake, not against intent
+[ "$(hostname)" = "tolerant-swine" ] && [ -f "$HOME/coord/lanes/M10-M11-EXCEPTIONS.tsv" ] \
+  || [ "${OT_M11_ALLOW_OFFHUB:-0}" = 1 ] \
+  || { echo "REFUSED: this is not the hub (hostname tolerant-swine with ~/coord/lanes/M10-M11-EXCEPTIONS.tsv): the timer pushes the HUB ledger" >&2; exit 4; }
 for f in m11_ledger_push.py ot_m12_hold.py systemd/m11-ledger-push.service systemd/m11-ledger-push.timer; do
   [ -f "$SRC/$f" ] || { echo "missing $SRC/$f" >&2; exit 2; }
 done
@@ -39,4 +43,5 @@ inst "$SRC/systemd/m11-ledger-push.service" "$UNITS/m11-ledger-push.service"
 inst "$SRC/systemd/m11-ledger-push.timer" "$UNITS/m11-ledger-push.timer"
 systemctl --user daemon-reload
 systemctl --user enable --now m11-ledger-push.timer
-echo "enabled: $(systemctl --user is-active m11-ledger-push.timer); first push at the next 10-min mark; rollback: systemctl --user disable --now m11-ledger-push.timer"
+echo "enabled: $(systemctl --user is-active m11-ledger-push.timer); first push at the next 10-min mark"
+echo "rollback: systemctl --user disable --now m11-ledger-push.timer; for f in m11_ledger_push.py ot_m12_hold.py; do [ -f $LIB/\$f.bak-$TS ] && mv -T $LIB/\$f.bak-$TS $LIB/\$f || rm -f $LIB/\$f; done; for u in service timer; do [ -f $UNITS/m11-ledger-push.\$u.bak-$TS ] && mv -T $UNITS/m11-ledger-push.\$u.bak-$TS $UNITS/m11-ledger-push.\$u || rm -f $UNITS/m11-ledger-push.\$u; done; systemctl --user daemon-reload"
