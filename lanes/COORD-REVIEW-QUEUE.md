@@ -87961,3 +87961,4 @@ intel3: ok
   - epyc7 pid 1658195 328 h lane COL-BFT (last post 304 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 327 h lane CODEX-H2 (last post 322 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 327 h lane QC-WAVE (last post 325 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
+- OPS-LANE 02:17 PST trend: intel3 scratch2 390151 MB.
