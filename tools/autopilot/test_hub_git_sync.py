@@ -363,6 +363,19 @@ exec "$REAL_GIT" "$@"
         self.assertFalse((self.hub / "autopilot/HUB-SYNC-FAILED").exists())
         self.assertIn("discarded local edit of generated lanes/NOPROG.tsv", r.stdout)
 
+    def test_noprog_table_edit_is_committed_not_discarded(self):
+        # FLEET-FIX 12-19: lanes/NOPROG-TABLE.md used to be checked out (discarded) between the watchdog's write and its commit
+        (self.hub / "lanes/NOPROG-TABLE.md").write_text("v1\n")
+        self.git(self.hub, "add", "lanes/NOPROG-TABLE.md")
+        self.git(self.hub, "commit", "-qm", "table v1")
+        self.assertEqual(self.sync().returncode, 0)
+        self.append(self.hub, "lanes/NOPROG-TABLE.md", "v2 written, not yet committed")
+        r = self.sync()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn("discarded local edit of generated lanes/NOPROG-TABLE.md", r.stdout)
+        self.assertEqual((self.hub / "lanes/NOPROG-TABLE.md").read_text(), "v1\nv2 written, not yet committed\n")
+        self.assertEqual(self.git(self.hub, "status", "--porcelain", "--untracked-files=no").strip(), "")
+
     def test_generated_conflict_takes_origin(self):
         self.append(self.hub, "RELEASE_TREE.md", "committed on the hub")
         self.git(self.hub, "commit", "-qam", "hub tree")
