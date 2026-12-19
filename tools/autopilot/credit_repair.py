@@ -82,8 +82,8 @@ def evidence_for(coord, unit, db, source):
     return "lanes/evidence/" + source
 
 
-def counted_db(coord):
-    """-> {(die, unit): counted database sha} of the published tally"""
+def counted_rows(coord):
+    """-> {(die, unit): dict(odb_sha256, record)} of the published tally"""
     out, head = {}, None
     try:
         text = (Path(coord) / "lanes" / "STAGE1-TALLY.tsv").read_text()
@@ -97,21 +97,65 @@ def counted_db(coord):
             head = f
         else:
             r = dict(zip(head, f))
-            out[(r.get("die"), r.get("unit"))] = r.get("odb_sha256") or ""
+            out[(r.get("die"), r.get("unit"))] = dict(odb_sha256=r.get("odb_sha256") or "", record=r.get("record") or "")
     return out
 
 
-def plan(wave, coord, index=None):
-    """-> (text, summary dict).  Pure read: nothing is written or run"""
+def counted_db(coord):
+    """-> {(die, unit): counted database sha} of the published tally"""
+    return {k: v["odb_sha256"] for k, v in counted_rows(coord).items()}
+
+
+def nets_wired(body):
+    """-> the number of nets the record's short scan found carrying a wire (short_scan.nets_wired, top level or under checks), or None when it carries none.
+    A figure of 0 is MISSING, not comparable (a database with no wired net is a vacuous scan: 0 against 0 would read OK, and a counted 0 would pass any figure);
+    a body that is not a dict, a negative or boolean figure are missing too"""
+    if not isinstance(body, dict):
+        return None
+    checks = body.get("checks")
+    for sec in (body.get("short_scan"), checks.get("short_scan") if isinstance(checks, dict) else None):
+        n = sec.get("nets_wired") if isinstance(sec, dict) else None
+        if isinstance(n, int) and not isinstance(n, bool) and n > 0:
+            return n
+    return None
+
+
+def cache_records(cache_dir):
+    """-> a loader record id -> body from the verified record cache (<id>.json.gz), None when absent or unreadable"""
+    import gzip
+    import json
+
+    def load(rid):
+        try:
+            return json.loads(gzip.decompress((Path(cache_dir) / (rid + ".json.gz")).read_bytes()))
+        except (OSError, ValueError, EOFError):             # unreadable, not gzip, truncated, not json: no body
+            return None
+    return load
+
+
+def wired_verdict(base_n, new_n):
+    """-> ('STOP' | 'OK' | 'NOT-COMPARABLE', text): a repair must not lose wired nets (an ECO that ripped 167 nets and re-routed 73 passed markers, shorts,
+    router DRC and the net NAME set: 94 nets had no wire at all)"""
+    if base_n is None or new_n is None:
+        return "NOT-COMPARABLE", "wired-net count missing (short_scan.nets_wired of the %s record)" % ("counted" if base_n is None else "repaired")
+    if new_n < base_n:
+        return "STOP", "the repaired record has %d wired nets, the counted one %d: %d net(s) LOST their wire" % (new_n, base_n, base_n - new_n)
+    return "OK", "wired nets %d (counted %d)" % (new_n, base_n)
+
+
+def plan(wave, coord, index=None, records=None):
+    """-> (text, summary dict).  Pure read: nothing is written or run.  records: loader record id -> record body (see cache_records); without it the
+    wired-net comparison is NOT COMPARABLE for every unit"""
     coord = Path(coord)
     if not index or not Path(index).is_file():
         raise ValueError("the archive index is not readable (%s): the plan needs it to tell INDEXED from ENQUEUE; refusing to plan" % (index,))
     sweeps, failed = sweep_rows(coord)
-    counted = counted_db(coord)
+    crow = counted_rows(coord)
+    counted = {k: v["odb_sha256"] for k, v in crow.items()}
     names, recs = swap_allowed.index_rows(index)
     allowed = swap_allowed.read(coord / "lanes")[0]
-    lines, summ = [], dict(units=len(wave), current=0, stop=0, sweep=0, enqueue=0, row=0, row_exists=0)
-    stopped = set()
+    lines, summ = [], dict(units=len(wave), current=0, stop=0, sweep=0, enqueue=0, row=0, row_exists=0, nets_stop=0, nets_nc=0)
+    stopped = {}                 # database -> why its row waits ("sweep" / "nets")
     for w in wave:
         adie = swap_allowed.TALLY_TO_ARCHIVE[w["die"]]
         head = "%s %s  db %s record %s" % (w["die"], w["unit"], w["db"][:12], w["record"][:12])
@@ -125,15 +169,28 @@ def plan(wave, coord, index=None):
             real = None
             steps.append("1 SWEEP: STOP, the sweep row of this database is %s in %s (a failed sweep is not a measurement): re-sweep first" % failed[w["db"]])
             summ["stop"] += 1
-            stopped.add(w["db"])
+            stopped[w["db"]] = "sweep"
         elif real is None:
             steps.append("1 SWEEP: NOT SWEPT (no judged row for this database): sweep first, then re-plan")
             summ["sweep"] += 1
         elif real[0] > 0:
             steps.append("1 SWEEP: STOP, judged real %d in %s: not creditable as DRC 0" % (real[0], real[1]))
             summ["stop"] += 1
+            stopped[w["db"]] = "sweep"
         else:
             steps.append("1 SWEEP: real 0 (%s)" % real[1])
+        # 1b: the repaired record must not have fewer wired nets than the counted one
+        base_rec = (crow.get((w["die"], w["unit"])) or {}).get("record") or ""
+        loader = records or (lambda rid: None)
+        verdict, vtext = wired_verdict(nets_wired(loader(base_rec) if base_rec else None), nets_wired(loader(w["record"])))
+        steps.append("1b WIRED NETS: %s: %s" % (verdict, vtext))
+        if verdict == "STOP":
+            summ["nets_stop"] += 1
+            if w["db"] not in stopped:                    # a unit stopped by its sweep AND by its wired nets is one stopped unit
+                summ["stop"] += 1
+            stopped.setdefault(w["db"], "nets")
+        elif verdict == "NOT-COMPARABLE":
+            summ["nets_nc"] += 1
         indexed = (adie, w["unit"], w["record"]) in recs
         if indexed:
             steps.append("2 ENQUEUE: INDEXED (the record is in the archive index)")
@@ -144,6 +201,8 @@ def plan(wave, coord, index=None):
         if (w["die"], w["unit"], w["record"]) in allowed:
             steps.append("3 SWAP-ALLOWED: ROW EXISTS")
             summ["row_exists"] += 1
+        elif verdict != "OK" and real is not None and real[0] == 0 and indexed:
+            steps.append("3 SWAP-ALLOWED: waits for a comparable, not-lower wired-net count (%s)" % verdict)
         elif real is not None and real[0] == 0 and indexed:
             try:
                 ev = evidence_for(coord, w["unit"], w["db"], real[1])
@@ -153,6 +212,8 @@ def plan(wave, coord, index=None):
                 summ["row"] += 1
             except ValueError as e:
                 steps.append("3 SWAP-ALLOWED: refused by the writer: %s" % e)
+        elif stopped.get(w["db"]) == "nets":
+            steps.append("3 SWAP-ALLOWED: waits for a repair that keeps its wired nets")
         elif w["db"] in stopped:
             steps.append("3 SWAP-ALLOWED: waits for a good sweep")
         else:
@@ -169,6 +230,7 @@ def main(argv=None):
     ap.add_argument("--wave", required=True)
     ap.add_argument("--coord", default=None)
     ap.add_argument("--index", default=None)
+    ap.add_argument("--record-cache", default=None, help="the verified record cache (<id>.json.gz); default: tier_record_cache beside the index")
     a = ap.parse_args(argv)
     import hub_coord
     try:
@@ -178,7 +240,7 @@ def main(argv=None):
         return 2
     index = Path(a.index or os.environ.get("COUNT_INDEX") or (Path.home() / ".local/state/fleet-viz/agidock_archive_index.json"))
     try:
-        text, _ = plan(read_wave(a.wave), coord, index)
+        text, _ = plan(read_wave(a.wave), coord, index, cache_records(a.record_cache or (index.parent / "tier_record_cache")))
     except (ValueError, OSError) as e:
         print("credit_repair: %s" % e, file=sys.stderr)
         return 2

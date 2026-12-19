@@ -373,9 +373,10 @@ def add_receipt(base, entry):
     return p
 
 
-def router_receipt(odb, drc_rpt, tool, log, antenna=None, drc=None, obstructions=None, how=None):
+def router_receipt(odb, drc_rpt, tool, log, antenna=None, drc=None, obstructions=None, how=None, open_nets=None, nets_checked=None):
     """a tool that ran the router on `odb` (the exact bytes it wrote) names them, with the router's report and log.
-    obstructions = blockages the database holds (None: not measured)"""
+    obstructions = blockages the database holds (None: not measured).  open_nets / nets_checked = the signal nets the open check found without a wire / the
+    signal nets it checked (None: not measured): a repair that lost wires passes every marker count (R84)"""
     odb = Path(odb)
     text = Path(drc_rpt).read_text(errors="replace")
     if drc is not None and int(drc) != n_markers(text):
@@ -385,7 +386,7 @@ def router_receipt(odb, drc_rpt, tool, log, antenna=None, drc=None, obstructions
     return add_receipt(odb.parent, dict(kind="router", odb=odb.name, odb_sha256=s, drc=n_markers(text), antenna=antenna, tool=tool,
                                         how=how or "detailed route of exactly this database; count = its DRC report",
                                         written_by=WRITER, report=ev["rpt"], report_sha256=ev["rpt_sha256"], violations=n_markers(text),
-                                        obstructions=obstructions, evidence=ev))
+                                        obstructions=obstructions, open_nets=open_nets, nets_checked=nets_checked, evidence=ev))
 
 
 # ---- seed ------------------------------------------------------------------------------------------------------------
@@ -781,7 +782,8 @@ def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, t
     finally:
         after.unlink(missing_ok=True)
     return router_receipt(odb, rpt, tool, work / "check.log", obstructions=0, how="router check-only (detailed_route -droute_end_iter 0 "
-                          "on a copy that the geometry digest shows equal to this database); count = its DRC report")
+                          "on a copy that the geometry digest shows equal to this database); count = its DRC report",
+                          open_nets=o["open"], nets_checked=o.get("checked"))
 
 
 def tool_sha():

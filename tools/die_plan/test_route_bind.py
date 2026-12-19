@@ -1139,3 +1139,22 @@ def test_a_corner_to_corner_same_net_gap_is_not_exempt():
     assert not G.notch_clear((100, 18, 110, 28), [(0, 0, 100, 18), (110, 28, 200, 46)], 18)      # 14 nm across the corner
     assert G.notch_clear((100, 18, 130, 40), [(0, 0, 100, 18), (130, 40, 200, 58)], 18)           # far enough
     assert G.notch_clear((100, 18, 110, 28), [(0, 0, 100, 18), (110, 28, 200, 46), (90, 10, 120, 36)], 18)      # filled: no gap
+
+
+def test_the_router_receipt_carries_the_open_and_checked_net_counts(tmp_path):
+    """R84: a repair that lost wires passes every marker count; the receipt now carries the open-net check's numbers (None when not measured)"""
+    import route_bind as RB
+    k = Kit(tmp_path)
+    p = odb(k.base / "6_final.odb")
+    (tmp_path / "r.rpt").write_text("")
+    (tmp_path / "r.log").write_text("routed\n[INFO DRT-0199]   Number of violations = 0\n")
+    RB.router_receipt(p, tmp_path / "r.rpt", "t", tmp_path / "r.log", antenna=0, obstructions=0, open_nets=0, nets_checked=1234)
+    e = json.loads((k.base / "route_binding.json").read_text())["entries"][-1]
+    assert (e["open_nets"], e["nets_checked"]) == (0, 1234)
+    RB.router_receipt(p, tmp_path / "r.rpt", "t2", tmp_path / "r.log", antenna=0, obstructions=0)                 # not measured: None, never 0
+    e = json.loads((k.base / "route_binding.json").read_text())["entries"][-1]
+    assert (e["open_nets"], e["nets_checked"]) == (None, None)
+    import re
+    src = (HERE / "route_bind.py").read_text()
+    assert re.search(r'open_nets=o\["open"\], nets_checked=o\.get\("checked"\)\)', src)                         # check_only passes the open check's numbers
+
