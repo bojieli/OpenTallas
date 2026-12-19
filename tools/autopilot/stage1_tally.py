@@ -41,6 +41,7 @@ import count_inputs  # noqa: E402
 import hub_coord  # noqa: E402
 import merged_drc_gate  # noqa: E402
 import owner_list  # noqa: E402
+import repair_ledger  # noqa: E402
 import swap_allowed  # noqa: E402
 import tally_marks  # noqa: E402
 
@@ -1146,7 +1147,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
         ["\t".join(COLS)] + ["\t".join(str(r.get(k, "")).replace("\t", " ") for k in COLS) for r in rows]) + "\n")
     note = held_note(lanes)
     _put(lanes / ".tally.last", (lanes / "STAGE1-TALLY.tsv").read_text())
-    _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + per_day_lines(lanes) + pin_scan_line(rows, lanes) + cell_pins_line(rows, lanes) + explorer_numbers(rows, lanes) + alias_line(lanes) + old_stack_line(rows, lanes) + wire_census_line(rows)
+    _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + repair_ledger.summary_line(lanes.parent) + per_day_lines(lanes) + pin_scan_line(rows, lanes) + cell_pins_line(rows, lanes) + explorer_numbers(rows, lanes) + alias_line(lanes) + old_stack_line(rows, lanes) + wire_census_line(rows)
          + tally_marks.provisional_waiver_line(lanes) + tally_marks.summary_lines(rows) + tally_marks.unknown_after_drop_line([r for r in rows if r["die"] != "HBM"]) + tally_marks.three_number_table(rows) + summary_text(rows, stamp) + note)
     _put(lanes / "CANDIDATES-WAITING.tsv", "# %s die\tunit\tcounted record\tcandidate record\tcandidate database\ttier of the candidate\tgenerated (swap_allowed.py list-waiting)\n" % stamp
          + "".join("\t".join(w[:2] + (w[2], w[3], w[4], w[5], w[6])) + "\n" for w in waiting))
@@ -1192,7 +1193,7 @@ def main(argv=None):
     if not rows:                                        # nothing published (counted unit left the plan, or inputs not committed): cron must see a failure, and no unpublished number is printed
         print("stage1_tally: nothing published (see the messages above)", file=sys.stderr)
         return 3
-    print(summary_text(rows, time.strftime("%Y-%m-%d %H:%M")), end="")
+    print(summary_text(rows, time.strftime("%Y-%m-%d %H:%M")) + repair_ledger.summary_line(coord), end="")
     return 0
 
 
