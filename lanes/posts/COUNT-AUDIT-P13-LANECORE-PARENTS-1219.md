@@ -7,3 +7,5 @@ All 12 units are counted (stage 1 yes). SIGNED: 3 of 12.
 | sle_su_l1__cl5ea486db | 41d18913da1f | 12-11 18:16 | after the rebuild by date; but the plan tree served the 11-11 views until now, so date alone does not clear it |
 Answer by date: 2 of the 3 signed lane-core parents were signed before the rebuild; the third is undecided until its kit view dir is read. The other 9 units of the 12 are not signed (their exclusions carry the timing reason).
 NOT DONE: (c) the kit snapshot / view dir each sign-off used (su_parent_retime_1210 and kw45/snap_qwen_compute on epyc7/epyc14): the sign-off bodies carry no child binding (all 109 masters unbound, see COUNT-AUDIT-CHILD-VIEW-CENSUS-1219). Next step: read the three kits own view dirs.
+
+NOTE (COORD 12-19): the two stale holds (db:02a485897360/, db:02d4463061de/ in COUNT-DO-NOT-COUNT.tsv) are KEPT ON PURPOSE: they guard against a re-export of those exact databases; the HOLD-PROBLEMS warning is harmless. The dry diff COUNT-AUDIT-HOLD-STALE2-DRYDIFF-1219 will not be written.
