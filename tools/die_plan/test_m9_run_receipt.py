@@ -231,6 +231,39 @@ def test_the_owner_waiver_path_needs_the_same_placed_database_too(stopped, capsy
     assert "same base 4_cts.odb sha256" in exc.read_text().splitlines()[-1]
 
 
+# ---- `status`: every existing row's strict status, read-only (COORD 12-19: grandfathered rows, re-measure deadline) ------------------------------------
+def pair_row(unit, m11, m9, grt=True):
+    """a ledger row in the shape the writer produces (the parts `status` reads), local paths"""
+    cite = "%s/%s:358" % (m9, T.GRT9)
+    reason = ("stack13 M11 arm vs M9 comparison kit; GRT freshness: x; %s; macro_place sha256 %s; M9 kit %s (M9 failed: GRT-0096 %s Total overflow 24868; m9 receipt none "
+              "(kit wrapper predates it; mtime rule)); coord-ref C" % (("GRT-0021 Max routing layer M11 %s/run/logs/asap7/dp_x/base/5_1_grt.log:334" % m11) if grt else "provisional", "ab" * 32, m9, cite))
+    return "\t".join([unit, "M11", reason, "OWNER", "arm (not counted)", "S81", "-"]) + "\n"
+
+
+def test_status_lists_each_pair_row_pass_fail_unverifiable_pending_and_writes_nothing(prov, tmp_path, capsys):
+    root, m11, m9, exc = prov
+    same = T.make_kit(root, "armsame", (T.FIX / "m11_config.mk").read_text())
+    diff = T.make_kit(root, "armdiff", (T.FIX / "m11_config.mk").read_text())
+    gone = T.make_kit(root, "armgone", (T.FIX / "m11_config.mk").read_text())
+    cts(diff).write_bytes(b"another build\n")
+    cts(gone).unlink()
+    ledger = tmp_path / "ledger.tsv"
+    ledger.write_text("unit\tlayer\treason\towner\tcounted\tdie\tdb_sha12\n" + pair_row("u_same", same, m9) + pair_row("u_diff", diff, m9) + pair_row("u_gone", gone, m9)
+                      + pair_row("u_prov", m11, m9, grt=False) + "QC tile t1\tM10\tbaseline\tQC\tcounted (baseline route)\tQC\t-\n")
+    before = ledger.read_bytes()
+    got = {u: (st, d) for u, st, d in T.X.strict_status(str(ledger))}
+    assert set(got) == {"u_same", "u_diff", "u_gone", "u_prov"}                                    # the M10 baseline row has no pair: not listed
+    assert got["u_same"][0] == "PASS" and "same base 4_cts.odb sha256" in got["u_same"][1]
+    assert got["u_diff"][0] == "FAIL" and "not the M11 kit's" in got["u_diff"][1]
+    assert got["u_gone"][0] == "UNVERIFIABLE" and "no placed database" in got["u_gone"][1]
+    assert got["u_prov"][0] == "PENDING"
+    assert ledger.read_bytes() == before                                                         # read-only
+    assert T.X.main(["status", "--file", str(ledger)]) == 0
+    out = capsys.readouterr().out
+    assert "u_diff\tFAIL" in out and "2 need the strict re-measure by 2026-12-26T23:59Z: u_diff, u_gone" in out
+    assert ledger.read_bytes() == before
+
+
 def test_the_hash_is_taken_on_the_host_that_holds_the_file(monkeypatch):
     """a remote database is hashed by sha256sum over ssh (never `cat` through ssh): one ssh call with sha256sum, the digest parsed from its output"""
     calls = []

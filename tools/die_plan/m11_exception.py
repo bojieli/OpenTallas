@@ -1142,6 +1142,39 @@ def _read(path):
         raise Refused("NO-FILE", "cannot read %s: %s" % (path, e))
 
 
+STRICT_DEADLINE = "2026-12-26T23:59Z"     # COORD 12-19: every existing M11 pair row that fails the strict rule is re-measured by then (route-only M9 GRT on a copy of the M11 kit's own 4_cts.odb)
+_PAIR_M11 = re.compile(r"GRT-0021 Max routing layer M1[01] (?:(\w[\w.-]*):)?(/\S+?)/run/logs/")
+_PAIR_M9 = re.compile(r"M9 kit (?:(\w[\w.-]*):)?(/\S+?) \(")
+_PAIR_CITE = re.compile(r"\(M9 failed: GRT-0096 (?:\w[\w.-]*:)?(/\S+?:\d+)")
+
+
+def strict_status(file, run=subprocess.run):
+    """READ-ONLY: -> [(unit, status, detail)] for every row of the exceptions file that names an M9 pair: PASS (the strict same-placed-database rule holds), FAIL (the
+    two 4_cts.odb differ or the newer-than-log rule breaks), UNVERIFIABLE (a database or host cannot be read: the run dir is gone), PENDING (a provisional row: its M11 kit
+    has no database yet, checked when the full row is written).  Rows without an M9 pair (M10 baseline rows) are not listed.  Nothing is written."""
+    out = []
+    for ln in Path(file).read_text(errors="replace").splitlines():
+        f = ln.split("\t")
+        if len(f) < 3 or f[0] == "unit":
+            continue
+        unit, reason = f[0], f[2]
+        b = _PAIR_M9.search(reason)
+        a = _PAIR_M11.search(reason)
+        if not b:
+            continue
+        if not a:
+            out.append((unit, "PENDING", "no M11 GRT cite in the row (provisional): checked at confirm"))
+            continue
+        c = _PAIR_CITE.search(reason)
+        try:
+            note = check_m9_same_base(Fs(a.group(1) or "", run), a.group(2), Fs(b.group(1) or "", run), b.group(2), c.group(1) if c else "")
+            out.append((unit, "PASS", note))
+        except Refused as e:
+            msg = str(e)
+            out.append((unit, "UNVERIFIABLE" if ("no placed database" in msg or e.code == "SSH") else "FAIL", msg))
+    return out
+
+
 def main(argv=None, fs=None, fs9=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1175,7 +1208,16 @@ def main(argv=None, fs=None, fs9=None):
     k.add_argument("--file", default=HOLD.EXCEPTIONS, help="exceptions file (default: %(default)s)")
     k.add_argument("--dry-run", action="store_true", help="print the row, write nothing (the default)")
     k.add_argument("--write", action="store_true", help="write the struck row (without it a strike is a dry run)")
+    st = sub.add_parser("status", help="READ-ONLY: every existing row's strict M9-pair status (same placed database); re-measure deadline " + STRICT_DEADLINE)
+    st.add_argument("--file", default=HOLD.EXCEPTIONS, help="exceptions file (default: %(default)s)")
     args = ap.parse_args(argv)
+    if args.cmd == "status":
+        rows = strict_status(args.file, (fs9 or fs or Fs()).run)
+        for unit, status, detail in rows:
+            print("%s\t%s\t%s" % (unit, status, detail))
+        bad = [u for u, s_, _d in rows if s_ in ("FAIL", "UNVERIFIABLE")]
+        print("STRICT-PAIR: %d row(s) with an M9 pair, %d need the strict re-measure by %s%s" % (len(rows), len(bad), STRICT_DEADLINE, (": " + ", ".join(bad)) if bad else ""))
+        return 0
     if args.cmd == "strike":
         try:
             line = strike_row(args.file, args.unit, args.why, args.dry_run or not args.write)
