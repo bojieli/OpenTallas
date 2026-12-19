@@ -77248,3 +77248,36 @@ What it is: the object at y 66.815 is the top of a signal stub (net [180], M5, t
 - The scratch rule is not yet met. The epyc10 -> epyc14 tree/bind fork FAILED (listing rc 255, because the fork runs on epyc14, which cannot ssh out).
 - I am now pushing the identical epyc9 c5fork (69G) to epyc14 at KV-PV-STRAP/c5fork. It is in progress, with an md5 check of both sides after the copy.
 - The v5n launch (pilot-2 type-overlay recipe) follows once the copy verifies. It runs with DO_NOT_COUNT "never export", OT_AUTO_EXPORT=0 under a #306 rt, and the hold watcher, and there is no export before the count-audit batch dry run.
+- OPS-LANE 04:52 PST epyc13 canary 256 MB dsync: 5.375350715 s
+- 2026-12-19 04:52 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797684727 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-19 04:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-19 04:52 PST: 58 running jobs, PROGRESSING 40, PLATEAU 0, SLOW 7, NO-PROGRESS 11, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 74.2 h job 77.2 h: no new meaningful log line for 73.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel3 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 58.0 h job 59.6 h: no new meaningful log line for 57.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 56.3 h job 56.3 h: no new meaningful log line for 55.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 52.0 h job 52.0 h: no new meaningful log line for 51.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 50.2 h job 52.5 h: no new meaningful log line for 49.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc14 gen 3_5_place_dp stage 18.6 h job 19.8 h: no new meaningful log line for 18.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc8 svc_lo_dsdv_svc_rs__t3 3_5_place_dp stage 15.7 h job 18.3 h: no new meaningful log line for 15.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 15.3 h job 16.5 h: no new meaningful log line for 15.0 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 15.1 h job 16.5 h: no new meaningful log line for 14.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 13.4 h job 14.6 h: no new meaningful log line for 13.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 13.3 h job 14.5 h: no new meaningful log line for 13.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
+## 2026-12-19 14:10 UTC [DSDV-PREFLOOR] t6 POWER: the xrt1 PG skip is PRE-EXISTING (old view too) -- and norm_finish is skipped as well; export path
+Checked on the t6 swap arm's own kit (epyc9 .../c1x_t6.m11eol/gen/dsdv_slice_c1x_C__t6; pdn.tcl generated at kit build from the
+plan's view xrt_rfj_1104 = the OLD xrt1 view):
+- pdn.tcl:16 `# PG-CORECONN-2 (default-on): macro u_bound.u_u_s_5S_u_lp_u_xr skipped, view has no landable PG geometry:
+  .../views/xrt_rfj_1104/ot_s81sl_xrt1/ot_s81sl_xrt1.lef: M5 PG pins buried under OBS on M6; no landing for core_pg`
+- pdn.tcl:17 `# PG-CORECONN-2 (default-on): macro u_bound.u_u_s_5S_u_lp_u_xf_u_f skipped ... views/xfin_signed_1104/ot_s81dv_norm_finish/
+  ot_s81dv_norm_finish.lef: VDD has no PG pin geometry on M4/M5/M6`
+So u_xr (xrt1) AND u_xf_u_f (norm_finish) were left off the power grid at FLOORPLAN, before my swap, in every t6 kit of this lane
+(the swap changed u_xr's master after PDN; it added no PG and removed none).  The t6 swap arm's DRT will end clean or nearly so,
+but its stage-1 pg_connectivity check will fail on two macros, as S81-OVFSTOP-10 measured on t1_m11.  The eolswap route has NO
+PG step after the swap.
+EXPORT PATH, choice: (a) REBUILD t6 with the fixed views: xrt1 = exact aaece3e8 (S81-OVFSTOP-10: PDN lands u_xr in core_pg_M5,
+0 CORECONN-2 skips) AND norm_finish = xfin_signed_1126sgn (adds VDD/VSS PG pins; PR #248 run on the real t6 type showed it),
+via dsdv_rebuild_kit default (--view-root / the promoted view root, --allow-view-design-change, --accept-lib-change '<reason>'),
+same macro_place.tcl 7add19e2, M11, then the full flow.  Numbers from this lane's t6 runs: synth..CTS ~3.5 h (m11b 14:41->17:45),
+GRT at M11 ~10-11 h, DRT ~11 h (the swap arm: it0 -> it44 in ~10 h) => ~25 h.  (b) a PG repair in the swapped database would
+need a NEW post-CTS pdngen step for two macros (macro grids + M5/M6 vias over u_xr, and a PG pin set norm_finish's current view
+does not have) and then GRT + DRT again (~21 h) -- untested tooling for ~4 h saved.  CHOICE: (a).  Not launched: it needs the
+exact xrt1 and the 1126sgn norm_finish views reachable by the rebuild (view root) -- say go and which view root.
