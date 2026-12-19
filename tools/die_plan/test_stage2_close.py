@@ -1,5 +1,6 @@
 import json
 import os
+import re
 """AUTO-CLOSE 12-06: stage2_close.py (pure planner) + post_route_drv/clk_trim_insert.tcl (pure helpers) + the --insert-tcl runner hook."""
 import shutil
 import subprocess
@@ -1271,13 +1272,55 @@ def test_keep_rule_keeps_the_hd_lep0n_w_clock_step_that_was_restored():
     assert keep and "worst slacks not worse" in why and "hold -16.38/5 -> -1.83/10" in why
 
 
-def test_keep_rule_keeps_the_leaf_t44_clock_step():
-    """ot_s81sl_leaf__t44__clf4ea6d4b step 4 (epyc14 PLACE-S81-LEAF/wt44-1210/.../s2close/S2CLOSE.json): (-276.98, 272 ends, -126.63, 405 ends)
-    -> (-89.82, 270, -56.29, 465).  Worst slacks and end counts are the record's; the per-end slacks are not in the record, so the other
-    ends are placeholders (10 ps before, 5 ps after)"""
-    before = _c(hold=[-126.63] + [-10.0] * 404, setup=[-276.98] * 272)
-    after = _c(hold=[-56.29] + [-5.0] * 464, setup=[-89.82] * 270)
-    assert S2.gain(before, after)[0]
+T44 = json.loads((Path(__file__).parent / "testdata" / "stage2_keep_t44.json").read_text())
+
+
+def _t44(step, side, extra_hold=()):
+    """the classify() dict of one real sign-off of the t44 record: every TT setup slack below the gate and every internal FF hold slack
+    below 0 (endpoint names dropped; the rule does not read them).  ok_tt = the record's TT WNS when no end is below the gate, else any
+    value above it"""
+    r = T44[step][side]
+    return _c(hold=r["internal_hold_ps"] + list(extra_hold), setup=r["setup_below_gate_ps"],
+              ok_tt=r["tt_wns_ps"] if not r["setup_below_gate_ps"] else 100.0)
+
+
+# CLOSURE-TIMING 12-19 (SPEC-389-T44-REAL-ENDLISTS): ot_s81sl_leaf__t44__clf4ea6d4b, counted db b587cf5c10a6; both clock steps were
+# RESTORED by the old rule and are KEPT by the merged one, on the real per-end slacks (fixture testdata/stage2_keep_t44.json)
+T44_STEPS = {  # step: (tt_wns, setup ends, hold wns, hold ends) before, after
+    "step2_clock": ((-280.13, 237, -318.78, 11887), (-85.53, 35, -144.97, 14489)),
+    "step4_clock": ((-276.98, 272, -126.63, 405), (-89.82, 270, -56.29, 465)),
+}
+
+
+@pytest.mark.parametrize("step", sorted(T44_STEPS))
+def test_keep_rule_keeps_the_leaf_t44_clock_step_on_the_real_end_lists(step):
+    before, after = _t44(step, "before"), _t44(step, "after")
+    for c, want in ((before, T44_STEPS[step][0]), (after, T44_STEPS[step][1])):
+        s = S2.summary(c)
+        assert (s["tt_wns_ps"], s["setup_ends_below_gate"], s["internal_hold_wns_ps"], s["internal_hold_ends"]) == want
+    keep, why = S2.gain(before, after)
+    assert keep and why.startswith("worst slacks not worse and one better"), why
+    m = re.search(r"totals setup (-?[\d.]+) -> (-?[\d.]+), hold (-?[\d.]+) -> (-?[\d.]+) ps", why)
+    want = [T44[step][side]["%s_total_ps" % k] for k in ("setup", "hold") for side in ("before", "after")]
+    assert [float(x) for x in m.groups()] == pytest.approx(want, abs=0.01), why
+    # the hold END count rises while the hold total shrinks: the case the rule exists for
+    assert len(after["hold_internal"]) > len(before["hold_internal"]) and S2.neg_sum(after) > S2.neg_sum(before)
+
+
+def test_keep_rule_restores_the_leaf_t44_step4_when_extra_hold_ends_make_the_total_larger():
+    """built from the real step 4 'after' list: append hold ends at -56.29 ps (the real worst, so the worst slack is unchanged) until the
+    hold total is below the 'before' total (-10,030.03): more ends with a larger total is not progress even with the same worst slacks"""
+    before = _t44("step4_clock", "before")
+    extra = []
+    while S2.neg_sum(_t44("step4_clock", "after", extra)) >= T44["step4_clock"]["before"]["hold_total_ps"]:
+        extra.append(-56.29)
+    after = _t44("step4_clock", "after", extra)
+    assert len(extra) == 37 and S2.summary(after)["internal_hold_wns_ps"] == -56.29
+    assert S2.neg_sum(after) < S2.neg_sum(before)
+    keep, why = S2.gain(before, after)
+    assert not keep and why.startswith("no gain"), why
+    # one end fewer and the total is still better than before: kept again (the boundary is the total, nothing else)
+    assert S2.gain(before, _t44("step4_clock", "after", extra[:-1]))[0]
 
 
 def test_keep_rule_restores_when_either_worst_slack_is_worse():
