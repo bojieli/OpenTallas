@@ -80278,3 +80278,5 @@ RECOMMENDATION: KEEP the exclusion; it needs a DIE-QC ruling on which tap layout
   The skip is report-only (PG-CORECONN-4R: no macro grid; the sign-off pg_connectivity check is the measure), and u_xr IS powered: the tile M6 straps' via5_6 land on all 46 VDD + 46 VSS pin shapes, and the short scan's macro_overlaps is 0.
   So the A' M9/M11 pair is as power-correct as any regen would be. Mark 1 text corrected accordingly (RECORD_MARKS.txt).
 - 2026-12-19 07:50 PST FLEET epyc8 disk 07:50 PST: 90% used, 742 GB free
+- 2026-12-19 07:50 PST CORRECTION [S81-LEPW-MUS] my earlier lines calling PR #263 'the plan-level fix' for clk_t87 were WRONG (COORD review PR-REVIEW-263-1219): #263 was a static tap re-site file nothing consumes; it moved t87 by 138.22 um, not 0.128 um, and 15 of its 26 x values were off the M7 track grid.
+  #263 is CLOSED as superseded (not merged). Mark 2 of record b2952d440468 now reads: 'owed plan row (t87 < 1 um): clk_t87 pin moved 0.128 um to the next free M7 track on the routed copy (stopgap); the plan row itself is not changed; #263 (tap re-site file, not consumed by the pipeline) is NOT this fix'. Sent to COUNT-AUDIT.
