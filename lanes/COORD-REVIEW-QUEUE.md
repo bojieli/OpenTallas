@@ -87222,3 +87222,4 @@ intel3: ok
 - 2026-12-18 21:10 PST FLEET epyc8 disk 21:10 PST: 87% used, 1003 GB free
 - 2026-12-18 21:10 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797656997 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
 - OPS-LANE 21:11 PST trend: intel3 scratch2 423568 MB.
+- 2026-12-18 21:12 PST AUTO-EXPORT s81/col_h9_r0_p2__t1__cl9f71e63d__pv291547b4 (spool epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/RELAUNCH-ALL-M9/col_h9_r0_p2__t1__cl9f71e63d__pv291547b4_1218101110/gen/col_h9_r0_p2__t1__cl9f71e63d__pv291547b4/stage1/signoff.json) RTX-FULL-AGI-META s81/col_h9_r0_p2__t1__cl9f71e63d__pv291547b4__ax_cb39b6c98c (full record rtx-pro, metadata+display AGIdock), ODB sha cb39b6c98c7f, record 4f42c149e863, TT None FF None, INDEX rows on both
