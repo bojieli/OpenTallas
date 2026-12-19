@@ -2338,3 +2338,24 @@ My own pairs, checked (EXTRACTED):
 - **pvso_t2: parked and handed to S81-SVC-OWNER a8dfa46a1e620632e** (M9 146,782; M11 iteration 10 at 21,618, H-dominated).
   - SVC-OWNER replied: no lever without a cascade. Slot svc_11 has 0 um free above and below in 33aebeb712b4, COORD shelved the cascade, and d952c824 fixes the legalizer, not H overflow. It lists the unit as parked with no lever unless COORD names one.
 - **t9pr arms:** continuing. The row-replace dry diff follows both finals.
+
+### 12-19 13:30Z exact-view t1/iq: one build each launched; M9 arms armed (change only)
+- **Trap found in the live-plan gen:** without `OT_LEF_STRICT=1` the gen silently keeps the OLD views. The lef_override advisory "corrected view absent on this host, plan view kept" appears in gen.log and lef_override.json fallbacks.
+  - My first two regens (rt ac15acf1d7e8, then rt dcdb0ae28da3) came out with xrt1 c1f0a4ab and norm_finish 6dedab2a, even though the store is present on epyc8.
+  - With `--ab OT_LEF_STRICT=1` (the t9 recipe) the gen applies all 5 overrides with 0 fallbacks. gen.log still shows one strict refusal before the applied lines, so one gen attempt somewhere does not see the store.
+  - Discarded kits: livegen_{c1x,iq}_t1 and livegen2_{c1x,iq}_t1 on epyc8. They are not used.
+  - Recommendation: a live-plan gen for an export kit must pass OT_LEF_STRICT=1. The same applies to PREFLOOR's t6 regen.
+- **Kits:** built with livegen3 (specs s81_dsdv_slice_c1x_C__t1_1219051636 and s81_dsdv_slice_iq_C__t1_1219051739), then build_regen3 with --keep-source-views and the live plan 33aebeb712b4 to intel2 m11regen/{t1x_m11,iqx_m11}.
+  - Gate PASS on both: PG-CORECONN-2 = 0, u_xr in the core_pg_M5 grid, norm_finish 556d1a06.
+  - t1x: xrt1 aaece3e8, macro_place c30fb6e91deef9d1 (same as the old t1 arms), narrow 0.
+  - iqx: xrt3 e92523e9 (exact), macro_place 59d155f1b0efdccd (a new placement: the live plan's, not the old 3b865d5d), narrow 1.
+- **Launched (intel2, goal grt, full flow):** t1x_m11 is oth-ubuntu-4031130-1797686804; iqx_m11 is oth-ubuntu-4068761-1797686852.
+- **M9 arms from the same build:** /tmp/m9_from_one_build.sh is waiting on intel2. When each M11 arm has 4_cts.odb, it:
+  - copies the kit, sha-verified;
+  - changes only config.mk `MAX_ROUTING_LAYER = M11 -> M9`;
+  - checks the macro_place sha is equal;
+  - refuses unless kit_resume says start=place;
+  - launches goal grt as t1x_m9 / iqx_m9.
+  - Logs: evidence/S81-OVFSTOP-10/{t1x_m9,iqx_m9}.prep.log.
+  - The rows' coord-ref will say that std-cell placement was redone.
+- **#345:** merged at 14482353. The R3-F1 follow-up (prefix rule for the single-MACRO fallback plus a test; correct the "unjudged=0 via plan parents" text, with the kp4_dchn LEF location or why it is irrelevant; docstring policy) is assigned to helper a85495324f15d78e4.

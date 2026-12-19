@@ -78332,3 +78332,24 @@ version that wrote pdn.tcl, not of the LEF alone (consistent with t8: exact LEF 
 PR files: harvest.py (+4/-1) and test_harvest.py (+35). The harvest.py diff against #364 is docstring text only (UNFETCHABLE never retried automatically; delete its row AND res/<unit>/<sha12>/tries); no code line changed. 17 tests pass.
 Survivor mutants of #364 re-run on this head: re-find-by-hash disabled RED, vanished row -> -1 replaced RED (see command output), unreadable result.json not routed through _fail RED.
 - 2026-12-19 05:28 PST PR [STACK-TOOLS-2 -> COORD] #362 re-pushed aa208a0f (rebased on main with #358): (1) forged bound full row in a snapshot admits only its kit (test); (2) ssh timeout/any exception caught per host, exit 1 tamper / 3 errors, SUMMARY line; (3) hub-path ledger trusted only on the hub (hostname), a lane file on a host is ignored and reported; (4) reader refuses expires > now+48h5m; (5) HELD line says why the snapshot was unused, both files renamed in ONE remote command, 60 s skew, check subcommand for staleness (hook for fleet-watch is yours: m11_ledger_push.py check), failed write / unreadable meta tests. 36 tests, 18 mutants red. NOT done from the #358 follow-ups: (a) count-side mark for M11 records absent from OLD-STACK.tsv: needs its own PR through the real publish path (layers_measured.classify change + a row of that class end to end), I have not started it; (b) M9 touch defeat: a content sha needs a producer (the M9 kit run recording its macro_place sha at M9 GRT time), none exists today, so a comparison against a sha recorded at cite time would be the writer vouching for itself; proposing the M9 run receipt first.
+### 12-19 13:30Z exact-view t1/iq: one build each launched; M9 arms armed (change only)
+- **Trap found in the live-plan gen:** without `OT_LEF_STRICT=1` the gen silently keeps the OLD views. The lef_override advisory "corrected view absent on this host, plan view kept" appears in gen.log and lef_override.json fallbacks.
+  - My first two regens (rt ac15acf1d7e8, then rt dcdb0ae28da3) came out with xrt1 c1f0a4ab and norm_finish 6dedab2a, even though the store is present on epyc8.
+  - With `--ab OT_LEF_STRICT=1` (the t9 recipe) the gen applies all 5 overrides with 0 fallbacks. gen.log still shows one strict refusal before the applied lines, so one gen attempt somewhere does not see the store.
+  - Discarded kits: livegen_{c1x,iq}_t1 and livegen2_{c1x,iq}_t1 on epyc8. They are not used.
+  - Recommendation: a live-plan gen for an export kit must pass OT_LEF_STRICT=1. The same applies to PREFLOOR's t6 regen.
+- **Kits:** built with livegen3 (specs s81_dsdv_slice_c1x_C__t1_1219051636 and s81_dsdv_slice_iq_C__t1_1219051739), then build_regen3 with --keep-source-views and the live plan 33aebeb712b4 to intel2 m11regen/{t1x_m11,iqx_m11}.
+  - Gate PASS on both: PG-CORECONN-2 = 0, u_xr in the core_pg_M5 grid, norm_finish 556d1a06.
+  - t1x: xrt1 aaece3e8, macro_place c30fb6e91deef9d1 (same as the old t1 arms), narrow 0.
+  - iqx: xrt3 e92523e9 (exact), macro_place 59d155f1b0efdccd (a new placement: the live plan's, not the old 3b865d5d), narrow 1.
+- **Launched (intel2, goal grt, full flow):** t1x_m11 is oth-ubuntu-4031130-1797686804; iqx_m11 is oth-ubuntu-4068761-1797686852.
+- **M9 arms from the same build:** /tmp/m9_from_one_build.sh is waiting on intel2. When each M11 arm has 4_cts.odb, it:
+  - copies the kit, sha-verified;
+  - changes only config.mk `MAX_ROUTING_LAYER = M11 -> M9`;
+  - checks the macro_place sha is equal;
+  - refuses unless kit_resume says start=place;
+  - launches goal grt as t1x_m9 / iqx_m9.
+  - Logs: evidence/S81-OVFSTOP-10/{t1x_m9,iqx_m9}.prep.log.
+  - The rows' coord-ref will say that std-cell placement was redone.
+- **#345:** merged at 14482353. The R3-F1 follow-up (prefix rule for the single-MACRO fallback plus a test; correct the "unjudged=0 via plan parents" text, with the kp4_dchn LEF location or why it is irrelevant; docstring policy) is assigned to helper a85495324f15d78e4.
+- OPS-LANE 05:28 PST trend: intel3 scratch2 391629 MB.
