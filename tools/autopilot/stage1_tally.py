@@ -345,7 +345,7 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
                 prev = [c for c in cite_all if ((c.get("record") == counted[0]) if counted[0] else ((c.get("odb_sha256") or "") == counted[1]))]
                 if not prev:                                 # the counted record left the candidates (evidence lost, a hold, an index flap): announced, the unit swaps
                     if left is not None:
-                        left.append((short, key, counted[0] or counted[1], best.get("record") or ""))
+                        left.append((short, key, counted[0] or counted[1], best.get("record") or "", counted[1]))
                 elif want and (best.get("odb_sha256") or "") == want and want != counted[1]:
                     # COORD R83 ruling (F1): a DIE-BOUND row is itself an explicit, guarded COORD ledger row = the authorisation to move the unit to that database
                     if via_pin is not None:
@@ -483,6 +483,13 @@ def previous_tally(path):
 
 
 BASELINE_COLS = ("die", "unit", "stage1", "signed", "odb_sha256", "record")
+
+
+def drop_false_left(left, rows):
+    """R84 K11: a COUNTED RECORD LEFT entry is a false alarm when the published row still carries the counted database (SIGNED-VERIFIED writes the counted
+    database AFTER the pick, so the pick-time database of w515 differed every hour).  Entries: (die, unit, counted id, new record, counted database)"""
+    final_db = {(r["die"], r["unit"]): r.get("odb_sha256") or "" for r in rows}
+    return [w for w in left if not (w[4] and final_db.get((w[0], w[1])) == w[4])]
 
 
 def baseline(lanes):
@@ -1042,6 +1049,12 @@ def _write_locked(items, cache_path, coord, stamp=None):
     cache = json.loads(Path(cache_path).read_text())
     held = merged_drc_gate.hold_identities(lanes / "COUNT-DO-NOT-COUNT.tsv")
     bound = {(f[0], f[1]): f[2] for f in tally_marks._lines(lanes / "DIE-BOUND.tsv") if len(f) >= 3}     # die <tab> unit <tab> db sha256 <tab> evidence
+    seen_pin, dup_pins = {}, []
+    for f in tally_marks._lines(lanes / "DIE-BOUND.tsv"):                       # R84 K6: a duplicate key is resolved by file order (the last row wins): say so
+        if len(f) >= 3:
+            if (f[0], f[1]) in seen_pin and seen_pin[(f[0], f[1])] != f[2]:
+                dup_pins.append("%s %s %s -> %s" % (f[0], f[1], seen_pin[(f[0], f[1])][:12], f[2][:12]))
+            seen_pin[(f[0], f[1])] = f[2]
     aliases = count_alias.aliases(lanes / "COUNT-ALIAS.tsv")
     before, baseline_warn = baseline(lanes)
     allowed, bad_swaps = swap_allowed.read(lanes)
@@ -1081,11 +1094,15 @@ def _write_locked(items, cache_path, coord, stamp=None):
         for w in waiting:
             print("stage1_tally: candidate waiting: %s %s counted record %s, candidate record %s db %s" % (w[0], w[1], w[2][:12], w[3][:12], w[4][:12]), file=sys.stderr)
         drift = (drift + "; " if drift else "") + note
+    left = drop_false_left(left, rows)
     for tag, xs in (("SWAP VIA DIE-BOUND PIN", via_pin), ("COUNTED RECORD LEFT THE CANDIDATES", left)):
         for w in xs:
             print("stage1_tally: %s: unit %s %s counted record %s -> %s" % (tag, w[0], w[1], w[2][:12], w[3][:12]), file=sys.stderr)
-        if xs:
-            drift = (drift + "; " if drift else "") + "%s: %d unit(s) (first: %s %s %s -> %s)" % (tag, len(xs), xs[0][0], xs[0][1], xs[0][2][:12], xs[0][3][:12])
+        if xs:                                         # R84: EVERY unit by name in the header line (a hidden second unit is the next real alarm)
+            drift = (drift + "; " if drift else "") + "%s: %d unit(s): %s" % (tag, len(xs), ", ".join("%s %s %s -> %s" % (w[0], w[1], w[2][:12], w[3][:12]) for w in xs))
+    if dup_pins:
+        print("stage1_tally: DIE-BOUND DUPLICATE KEYS (the last row wins): %s" % "; ".join(dup_pins), file=sys.stderr)
+        drift = (drift + "; " if drift else "") + "DIE-BOUND DUPLICATE KEYS: %d unit(s): %s" % (len(dup_pins), "; ".join(dup_pins))
     if not before:                                     # COORD R83 (F3): no baseline = the swap guard has nothing to hold: loud in the header line
         drift = (drift + "; " if drift else "") + "SWAP GUARD OFF: no baseline"
     if baseline_warn:                                  # COORD R82 (C): never silent, never a publish gate
