@@ -1666,3 +1666,4 @@
 2026-12-19 06:11 run 1219061126-b130c825	KV	kv3_pv_v2ne	stage1 no signed no	stage1 yes signed no	new record / database 64d2cc7a5843
 2026-12-19 06:11 run 1219061126-b130c825	KV	kv3_pv_v6	stage1 no signed no	stage1 yes signed no	new record / database 3c1202c8b6fe
 2026-12-19 08:11 run 1219081134-8409bcd6	S81	dsdv_svc_sx_hrow	stage1 yes signed no	stage1 yes signed yes	hashless record (record names no database sha)
+2026-12-19 09:16 run 1219091605-0f17b846	S81	dsdv_slice_lepw_mus_C__t1	stage1 no signed no	stage1 yes signed no	new record / database eb6c99f6bf7e
