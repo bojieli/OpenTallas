@@ -23,6 +23,7 @@ import json
 import os
 import re
 import shlex
+import socket
 import subprocess
 import time
 
@@ -38,6 +39,10 @@ EXCEPTIONS = os.path.expanduser("~/coord/lanes/M10-M11-EXCEPTIONS.tsv")
 SNAPSHOT = os.path.expanduser("~/.local/state/ot-m11/EXCEPTIONS.snapshot.tsv")
 SNAPSHOT_META = SNAPSHOT + ".meta.json"
 SNAPSHOT_MAX_AGE_S = 2 * 3600
+SNAPSHOT_SKEW_S = 60            # a host clock up to a minute behind the hub still accepts a fresh snapshot
+HUB_HOSTNAME = "tolerant-swine"
+NO_LEDGER = "/nonexistent/M10-M11-EXCEPTIONS.tsv"   # what the readers open when no trusted ledger exists: no rows
+DEFAULT_EXCEPTIONS = EXCEPTIONS  # the shipped hub path: a file there is trusted only on the hub itself
 FREE_TOP, EXCEPTION_TOP, PROBE_FILE = 9, 11, "LAYER_PROBE"
 # where a kit may carry its measurement marker, relative to the kit dir: the kit root, or any gen/<run>/ under it.
 # Both places count on their own -- a kit with no gen/ level at all is still marked by the root file.
@@ -71,15 +76,18 @@ def exceptions(path=None, now=None):
     # unit name (grandfathered).  A same-placement confirm from another kit therefore re-admits nothing by name (follow-up review 12-19).
     g = Grants(r["unit"] for r in rows if r["bind"] is None)
     g.bound = [r for r in rows if r["bind"] is not None]
+    g.note = ledger_note(now) if not path else ""
     return g
 
 
 class Grants(set):
     """the unit names an exceptions file grants by path component, plus .bound: the unexpired PROVISIONAL rows, which grant only the one kit they name"""
     bound = ()
+    note = ""
 
 
 PROVISIONAL_MARK = "basis=PROVISIONAL"
+PROVISIONAL_MAX_S = 48 * 3600 + 300
 BIND = re.compile(r"\[bind ([^\]]*)\]\s*$")      # the bind is the LAST token of the reason, and the only `[bind` in it
 
 
@@ -97,10 +105,14 @@ def _expired(bind, now):
     """True when the bind has an expiry that has passed or one that cannot be read (fail closed); a bind with no expiry never expires"""
     if "expires" not in bind:
         return False
+    t = time.time() if now is None else now
     try:
-        return calendar.timegm(time.strptime(bind["expires"], "%Y-%m-%dT%H:%M:%SZ")) <= (time.time() if now is None else now)
+        e = calendar.timegm(time.strptime(bind["expires"], "%Y-%m-%dT%H:%M:%SZ"))
     except ValueError:
         return True
+    # the 48 h cap is the writer's, but a row is data a copy can carry: an expiry farther away than the cap (plus 5 min of clock slack) is no expiry at
+    # all and is refused (#362 review: expires=2099 on a forged provisional row)
+    return e <= t or e - t > PROVISIONAL_MAX_S
 
 
 def snapshot_ok(path=None, meta=None, now=None):
@@ -116,7 +128,7 @@ def snapshot_ok(path=None, meta=None, now=None):
         return False, "no verifiable snapshot (%s)" % type(exc).__name__
     if m.get("sha256") != hashlib.sha256(data).hexdigest():
         return False, "snapshot bytes do not match the sha256 of its meta"
-    if not 0 <= age <= SNAPSHOT_MAX_AGE_S:
+    if not -SNAPSHOT_SKEW_S <= age <= SNAPSHOT_MAX_AGE_S:
         return False, "snapshot is %d s old (limit %d s)" % (age, SNAPSHOT_MAX_AGE_S)
     return True, ""
 
@@ -126,9 +138,20 @@ def ledger_path(path=None, now=None):
     path, i.e. no rows.  Never a snapshot that fails snapshot_ok."""
     if path:
         return path
-    if os.path.isfile(EXCEPTIONS):
-        return EXCEPTIONS
-    return SNAPSHOT if snapshot_ok(SNAPSHOT, SNAPSHOT_META, now)[0] else EXCEPTIONS
+    if os.path.isfile(EXCEPTIONS) and (EXCEPTIONS != DEFAULT_EXCEPTIONS or socket.gethostname() == HUB_HOSTNAME):
+        return EXCEPTIONS               # a file at the shipped hub path counts only on the hub itself: on a build host it is a lane's own file (untrusted)
+    return SNAPSHOT if snapshot_ok(SNAPSHOT, SNAPSHOT_META, now)[0] else NO_LEDGER
+
+
+def ledger_note(now=None):
+    """why a build host has no usable exception rows, for the HELD line: '' when the hub ledger or a verified snapshot is in use"""
+    if os.path.isfile(EXCEPTIONS) and (EXCEPTIONS != DEFAULT_EXCEPTIONS or socket.gethostname() == HUB_HOSTNAME):
+        return ""
+    ok, why = snapshot_ok(SNAPSHOT, SNAPSHOT_META, now)
+    if ok:
+        return ""
+    local = " (a file at %s is ignored off the hub)" % EXCEPTIONS if os.path.isfile(EXCEPTIONS) and EXCEPTIONS == DEFAULT_EXCEPTIONS else ""
+    return "exception ledger: no hub ledger here and %s%s" % (why, local)
 
 
 def exception_rows(path=None, now=None):
@@ -297,7 +320,7 @@ def judge(text, path, allowed, probe=False, where="", env=None):
         why = "MAX_ROUTING_LAYER = M%d: M12 and M13 are die PG / clock / reset; %s" % (n, probe_why_not(path, where, env))
     elif not admits(allowed, path):
         why = ("M%d on stack13 needs the unit in lanes/M10-M11-EXCEPTIONS.tsv (M9 fix tried and failed); a measurement "
-               "run: %s" % (n, probe_why_not(path, where, env)))
+               "run: %s%s" % (n, probe_why_not(path, where, env), "; " + allowed.note if getattr(allowed, "note", "") else ""))
     else:
         return ""
     return "HELD (OWNER 12-08): %s [%s]" % (why, path)

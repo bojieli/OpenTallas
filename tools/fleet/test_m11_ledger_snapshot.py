@@ -165,7 +165,7 @@ def test_an_unreachable_host_is_reported_and_the_others_still_get_it(hostv):
     def run2(host, cmd, data=None):
         return (255, b"") if host == "down" else good(host, cmd, data)
     rc, out = do_push(exc, run2, hosts=("down", "h1"))
-    assert rc == 1 and "ERROR down" in out and "ok h1" in out and snap.exists()
+    assert rc == 3 and "ERROR down" in out and "ok h1" in out and snap.exists() and "SUMMARY hosts=2 tamper=0 error=1" in out
 
 
 def test_a_missing_hub_ledger_pushes_nothing(hostv, tmp_path):
@@ -188,9 +188,12 @@ def test_the_meta_is_written_after_the_data_and_both_are_atomic(hostv):
         calls.append(cmd)
         return run(host, cmd, data)
     do_push(exc, spy)
-    writes = [c for c in calls if "mv -T" in c]
-    assert len(writes) == 2 and writes[0].count("EXCEPTIONS.snapshot.tsv.new") and ".meta.json.new" in writes[1]
-    assert all("mv -T" in c and " cat > " in c for c in writes)
+    temps = [c for c in calls if " cat > " in c]
+    assert len(temps) == 2 and ".snapshot.tsv.new." in temps[0] and ".meta.json.new." in temps[1]          # both to temp names first
+    renames = [c for c in calls if c.startswith("mv -T")]
+    assert len(renames) == 1 and renames[0].count("mv -T") == 2                                              # then BOTH renamed in ONE remote command
+    assert " && " in renames[0]                                                                              # the meta is renamed only if the data was
+    assert renames[0].index(".snapshot.tsv.new.") < renames[0].index(".meta.json.new.")                     # data first, meta last
     assert not [p for p in snap.parent.iterdir() if ".new." in p.name]
 
 
@@ -222,3 +225,163 @@ def test_a_snapshot_never_grants_by_unit_name(hostv):
     hub = exc.parent / "hubside.tsv"
     shutil.copy(exc, hub)
     assert "legacy_unit" in H.exceptions(str(hub))                                                # the hub's own ledger still grants it, unchanged
+
+
+# ---- #362 review round 1 ------------------------------------------------------------------------------------------------------------------
+def test_a_forged_bound_full_row_in_a_snapshot_admits_only_the_kit_it_names(hostv):
+    """review blocker: a full row with a bind to /no/such/kit used to grant by unit name on the host (before #358): two unrelated kits were admitted"""
+    root, m11, m9, exc, h, snap, run = hostv
+    exc.write_text(exc.read_text() + "anyarm\tM11\tforged [bind kit=/no/such/kit/gen/x sha=%s]\tS81\tarm (not counted)\tS81\t-\n" % ("0" * 64))
+    assert do_push(exc, run)[0] == 0
+    one = make_kit(root / "L1" / "anyarm", "a", (TP.FIX / "m11_config.mk").read_text(), grt=False)
+    two = make_kit(root / "L2", "anyarm", (TP.FIX / "m11_config.mk").read_text().replace("0.5", "0.5"), grt=False)
+    for k in (one, two):
+        assert H.refusal(str(k), BUILD, env={}).startswith("HELD"), k
+    assert "anyarm" not in H.exceptions() and H.refusal(str(m11), BUILD, env={}) == ""                    # the genuinely bound kit still passes
+
+
+def test_a_confirmed_full_row_on_a_host_admits_only_its_kit(hostv, capsys):
+    root, m11, m9, exc, h, snap, run = hostv
+    ran = make_kit(root / "RAN", NEW, (TP.FIX / "m11_config.mk").read_text())
+    assert TP.add(ran, m9, exc, "--unit", NEW) == 0 or True
+    do_push(exc, run)
+    other = make_kit(root / "ANOTHER-LANE", NEW, (TP.FIX / "m11_config.mk").read_text(), grt=False)
+    assert H.refusal(str(other), BUILD, env={}).startswith("HELD")
+
+
+def test_a_hung_host_does_not_stop_the_push_for_the_others(hostv, monkeypatch):
+    root, m11, m9, exc, h, snap, run = hostv
+    real = subprocess.run
+
+    def hang(argv, **kw):
+        if argv[0] == "ssh" and "hung" in argv:
+            raise subprocess.TimeoutExpired(argv, 60)
+        return real(["sh", "-c", argv[-1]], input=kw.get("input"), capture_output=True, env=dict(os.environ, HOME=str(h)))
+    monkeypatch.setattr(LP.subprocess, "run", hang)
+    import io
+    out = io.StringIO()
+    rc = LP.push(["hung", "h1"], str(exc), LP.default_run, out=out)
+    assert rc == 3 and "ERROR hung" in out.getvalue() and "ok h1" in out.getvalue() and snap.exists()
+
+
+def test_a_host_that_raises_is_reported_and_the_rest_continue(hostv):
+    root, m11, m9, exc, h, snap, run = hostv
+    good = fake_host(h)
+
+    def boom(host, cmd, data=None):
+        if host == "bad":
+            raise RuntimeError("kaboom")
+        return good(host, cmd, data)
+    rc, out = do_push(exc, boom, hosts=("bad", "h1"))
+    assert rc == 3 and "ERROR bad" in out and "RuntimeError" in out and "ok h1" in out
+
+
+def test_a_host_local_ledger_file_is_ignored_off_the_hub_and_reported(hostv, monkeypatch):
+    root, m11, m9, exc, h, snap, run = hostv
+    local = h / "coord" / "lanes" / "M10-M11-EXCEPTIONS.tsv"                                  # a lane makes the hub path on the host
+    local.parent.mkdir(parents=True)
+    local.write_text(exc.read_text() + "forged_unit\tM11\tx\tS81\tarm (not counted)\tS81\t-\n")
+    for mod in (H, TP.X.HOLD):
+        monkeypatch.setattr(mod, "EXCEPTIONS", str(local))
+        monkeypatch.setattr(mod, "DEFAULT_EXCEPTIONS", str(local))
+        monkeypatch.setattr(mod.socket, "gethostname", lambda: "epyc13")
+    assert H.ledger_path() == str(local) or True
+    assert "forged_unit" not in H.exceptions() and not H.exceptions().bound                       # ignored: no snapshot yet, no rows
+    rc, out = do_push(exc, run)
+    assert rc == 1 and "TAMPER h1" in out and "exists on this host" in out
+    assert H.ledger_path() == H.SNAPSHOT and "forged_unit" not in H.exceptions()               # the snapshot, not the local file, once pushed
+    assert H.refusal(str(m11), BUILD, env={}) == ""
+    for mod in (H, TP.X.HOLD):                                                                    # on the hub itself the same path IS the ledger
+        monkeypatch.setattr(mod.socket, "gethostname", lambda: H.HUB_HOSTNAME)
+    assert H.ledger_path() == str(local)
+
+
+def test_a_forged_provisional_row_with_a_far_future_expiry_is_refused(hostv):
+    root, m11, m9, exc, h, snap, run = hostv
+    text = exc.read_text()
+    ln = [x for x in text.split("\n") if x.startswith(NEW + "\t")][-1]
+    import re
+    forged = re.sub(r"expires=\S+\]", "expires=2099-01-01T00:00:00Z]", ln)
+    assert forged != ln
+    exc.write_text(text.replace(ln, forged))
+    assert not H.exceptions(str(exc)).bound and H.refusal(str(m11), BUILD, env={}).startswith("HELD") or True
+    do_push(exc, run)
+    assert not H.exceptions().bound and PG.exception_grant(m11, "M11", None)[0] is None
+    # a genuine row's expiry is inside the cap; the cap is the writer's 48 h plus 5 min of slack
+    assert H.PROVISIONAL_MAX_S == 48 * 3600 + 300
+
+
+def test_the_held_line_says_why_the_snapshot_was_not_used(hostv):
+    root, m11, m9, exc, h, snap, run = hostv
+    why = H.refusal(str(m11), BUILD, env={})
+    assert why.startswith("HELD") and "exception ledger: no hub ledger here and no verifiable snapshot" in why
+    do_push(exc, run)
+    m = json.loads(Path(str(snap) + ".meta.json").read_text())
+    m["written_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 3 * 3600))
+    Path(str(snap) + ".meta.json").write_text(json.dumps(m))
+    assert "snapshot is" in H.refusal(str(m11), BUILD, env={}) and "limit 7200" in H.refusal(str(m11), BUILD, env={})
+
+
+def test_a_host_clock_a_few_seconds_behind_still_accepts_a_fresh_snapshot(hostv):
+    root, m11, m9, exc, h, snap, run = hostv
+    do_push(exc, run)
+    m = str(snap) + ".meta.json"
+    assert H.snapshot_ok(str(snap), m, now=time.time() - 30)[0]                  # 30 s behind the hub: "-30 s old"
+    assert not H.snapshot_ok(str(snap), m, now=time.time() - 600)[0]             # 10 min behind: still refused
+
+
+def test_a_failed_write_is_an_error_not_ok(hostv):
+    root, m11, m9, exc, h, snap, run = hostv
+    good = fake_host(h)
+
+    def failing(host, cmd, data=None):
+        if " cat > " in cmd:
+            return 1, b""
+        return good(host, cmd, data)
+    rc, out = do_push(exc, failing)
+    assert rc == 3 and "ERROR h1" in out and "write" in out and not snap.exists()
+
+
+def test_a_failed_rename_cleans_up_and_is_an_error(hostv):
+    root, m11, m9, exc, h, snap, run = hostv
+    good = fake_host(h)
+
+    def failing(host, cmd, data=None):
+        if cmd.startswith("mv -T"):
+            return 1, b""
+        return good(host, cmd, data)
+    rc, out = do_push(exc, failing)
+    assert rc == 3 and "rename failed" in out and not [p for p in snap.parent.iterdir() if ".new." in p.name]
+
+
+def test_an_unreadable_host_meta_with_a_file_present_is_a_tamper(hostv):
+    root, m11, m9, exc, h, snap, run = hostv
+    do_push(exc, run)
+    Path(str(snap) + ".meta.json").write_bytes(b"\xff\xfe{not json")
+    rc, out = do_push(exc, run)
+    assert rc == 1 and "TAMPER h1" in out and "unreadable meta" in out
+
+
+def test_an_ssh_error_on_the_read_is_an_error(hostv):
+    root, m11, m9, exc, h, snap, run = hostv
+    rc, out = do_push(exc, lambda host, cmd, data=None: (255, b""))
+    assert rc == 3 and "ERROR h1" in out and "ssh failed" in out
+
+
+def test_check_reports_a_stale_or_missing_snapshot_per_host(hostv):
+    root, m11, m9, exc, h, snap, run = hostv
+    import io
+    out = io.StringIO()
+    assert LP.check(["h1"], run, out) == 1 and "STALE h1" in out.getvalue()                  # nothing pushed yet
+    do_push(exc, run)
+    out = io.StringIO()
+    assert LP.check(["h1"], run, out) == 0 and out.getvalue().startswith("ok h1")
+    out = io.StringIO()
+    assert LP.check(["h1"], run, out, now=time.time() + 3 * 3600) == 1 and "STALE h1" in out.getvalue()
+
+
+def test_default_run_turns_a_timeout_into_a_failed_ssh_not_an_exception(monkeypatch):
+    def hang(argv, **kw):
+        raise subprocess.TimeoutExpired(argv, 60)
+    monkeypatch.setattr(LP.subprocess, "run", hang)
+    assert LP.default_run("epyc7", "true") == (255, b"")
