@@ -137,6 +137,116 @@ def test_a_resume_receipt_after_the_floorplan_exists_proves_nothing(prov, tmp_pa
     assert "after the floorplan already existed" in err
 
 
+# ---- one build of the SAME placement (KV-PVPC 12-19): the M9 cite must have routed the M11 kit's own placed database ------------------------------------
+def full_add(root, m9, exc, capsys=None):
+    """a full (non-provisional) row for an M11 kit that has run, against the M9 kit"""
+    ran = T.make_kit(root, "c1x_t6.m11o", (T.FIX / "m11_config.mk").read_text())
+    return ran, T.add(ran, m9, exc)
+
+
+def cts(kit):
+    return kit / "run" / "results" / "asap7" / ("dp_" + kit.name) / "base" / "4_cts.odb"
+
+
+def test_a_pair_that_routed_the_same_placed_database_is_accepted_and_the_row_says_so(prov, capsys):
+    root, m11, m9, exc = prov
+    ran, rc = full_add(root, m9, exc)
+    assert rc == 0, capsys.readouterr().err
+    row = exc.read_text().splitlines()[-1]
+    assert "same base 4_cts.odb sha256 %s" % hashlib.sha256(cts(ran).read_bytes()).hexdigest() in row
+
+
+def test_a_full_m9_build_of_another_floorplan_is_refused(prov, capsys):
+    """v4n o11c vs m9pair7: the same macro placement and density, but another floorplan/CTS build: 4_cts.odb differs"""
+    root, m11, m9, exc = prov
+    cts(m9).write_bytes(b"another build\n")
+    os.utime(cts(m9), (1_500_000, 1_500_000))
+    before = exc.read_bytes()
+    ran, rc = full_add(root, m9, exc)
+    err = refused(capsys, "M9-PAIR", rc)
+    assert "not the M11 kit's" in err and "route-only M9 GRT run" in err and exc.read_bytes() == before
+
+
+@pytest.mark.parametrize("which", ["m9", "m11"])
+def test_a_missing_placed_database_cannot_show_the_same_build(prov, capsys, which):
+    root, m11, m9, exc = prov
+    ran = T.make_kit(root, "c1x_t6.m11o", (T.FIX / "m11_config.mk").read_text())
+    (cts(m9) if which == "m9" else cts(ran)).unlink()
+    before = exc.read_bytes()
+    err = refused(capsys, "M9-PAIR", T.add(ran, m9, exc))
+    assert "no placed database" in err and exc.read_bytes() == before
+
+
+def test_a_placed_database_newer_than_the_cited_log_is_refused(prov, capsys):
+    """a log cannot have read a database written after it (the db copied into the M9 kit after its failure)"""
+    root, m11, m9, exc = prov
+    os.utime(cts(m9), (3_000_000, 3_000_000))                                                       # the cited M9 log is at 2,000,000
+    ran, rc = full_add(root, m9, exc)
+    assert "is newer than the cited log" in refused(capsys, "M9-PAIR", rc)
+
+
+def test_a_route_only_resume_receipt_on_the_same_database_is_accepted_but_not_on_another(prov, tmp_path, capsys):
+    """the M9 run that proves 'same placement' is a GRT-only re-run on the M11 kit's database: its receipt is a resume (floorplan_present true).  The provisional/
+    no-database rule still refuses it; the same-base rule accepts it only with an equal database"""
+    root, m11, m9, exc = prov
+    new_wrapper_kit(m9)
+    res = m9 / "run" / "results" / "asap7" / "dp_x" / "base"
+    res.mkdir(parents=True)
+    (res / "2_floorplan.odb").write_text("fp")
+    run_grt(m9, tmp_path)
+    assert receipt(m9)["floorplan_present"] is True
+    set_log_after_receipt(m9)
+    os.utime(cts(m9), (1_500_000, 1_500_000))
+    ran, rc = full_add(root, m9, exc)
+    assert rc == 0, capsys.readouterr().err
+    assert "m9 run receipt sha256" in exc.read_text().splitlines()[-1]
+
+
+def test_a_resume_receipt_on_another_database_stays_refused(prov, tmp_path, capsys):
+    root, m11, m9, exc = prov
+    new_wrapper_kit(m9)
+    res = m9 / "run" / "results" / "asap7" / "dp_x" / "base"
+    res.mkdir(parents=True)
+    (res / "2_floorplan.odb").write_text("fp")
+    run_grt(m9, tmp_path)
+    set_log_after_receipt(m9)
+    cts(m9).write_bytes(b"another build\n")
+    os.utime(cts(m9), (1_500_000, 1_500_000))
+    ran, rc = full_add(root, m9, exc)
+    assert "not the M11 kit's" in refused(capsys, "M9-PAIR", rc)
+
+
+def test_the_owner_waiver_path_needs_the_same_placed_database_too(stopped, capsys):
+    """the waiver path (an M9 run that STOPPED) is wired to the same-base rule: a different 4_cts.odb is refused there as well, an equal one goes through"""
+    root, m11, m9, exc = stopped
+    assert cts(m9).read_bytes() == cts(m11).read_bytes()
+    cts(m9).write_bytes(b"another build\n")
+    os.utime(cts(m9), (1_500_000, 1_500_000))
+    before = exc.read_bytes()
+    assert "not the M11 kit's" in refused(capsys, "M9-PAIR", T.waive(m11, m9, exc))
+    assert exc.read_bytes() == before
+    cts(m9).write_bytes(cts(m11).read_bytes())
+    os.utime(cts(m9), (1_500_000, 1_500_000))
+    assert T.waive(m11, m9, exc) == 0, capsys.readouterr().err
+    assert "same base 4_cts.odb sha256" in exc.read_text().splitlines()[-1]
+
+
+def test_the_hash_is_taken_on_the_host_that_holds_the_file(monkeypatch):
+    """a remote database is hashed by sha256sum over ssh (never `cat` through ssh): one ssh call with sha256sum, the digest parsed from its output"""
+    calls = []
+
+    def run(cmd, **kw):
+        calls.append(cmd)
+        class R:
+            returncode = 0
+            stdout = b"%s  /x/4_cts.odb\n" % (b"ab" * 32)
+            stderr = b""
+        return R()
+    fs = T.X.Fs("epyc7", run)
+    assert fs.sha256("/x/4_cts.odb") == "ab" * 32
+    assert len(calls) == 1 and "sha256sum" in calls[0][-1] and "cat" not in calls[0][-1].split()
+
+
 def test_a_deleted_receipt_does_not_reopen_the_mtime_rule_for_a_new_wrapper_kit(prov, tmp_path, capsys):
     """review blocker: rm grt_run_receipt.json -> rc 0 on a touched edit"""
     root, m11, m9, exc = ready(prov, tmp_path)

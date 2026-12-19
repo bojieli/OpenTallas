@@ -214,6 +214,27 @@ class Fs:
         except ValueError:
             return None
 
+    def sha256(self, path):
+        """sha256 hex of an existing file on this host, or None (absent).  A placed database is ~0.5-1 GB: hashed by sha256sum on the host that holds it, never read through ssh"""
+        if not self.host:
+            try:
+                h = hashlib.sha256()
+                with open(path, "rb") as fh:
+                    for chunk in iter(lambda: fh.read(1 << 20), b""):
+                        h.update(chunk)
+                return h.hexdigest()
+            except OSError:
+                return None
+        try:
+            r = self.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "--", self.host, "nice -n 19 sha256sum -- %s" % shlex.quote(path)],
+                         capture_output=True, timeout=1800)
+        except (OSError, subprocess.SubprocessError) as e:
+            raise Refused("SSH", "cannot hash %s on %s: %s" % (path, self.host, e))
+        if r.returncode == 255:
+            raise Refused("SSH", "ssh %s failed (rc 255): %s" % (self.host, (r.stderr or b"")[-200:]))
+        out = (r.stdout if isinstance(r.stdout, str) else (r.stdout or b"").decode(errors="replace")).split()
+        return out[0] if r.returncode == 0 and out and re.fullmatch(r"[0-9a-f]{64}", out[0]) else None
+
     def _remote_path(self, path):
         """a path for a remote shell: a leading ~/ becomes "$HOME"/ (expanded by the remote shell), the rest is quoted"""
         return '"$HOME"/' + shlex.quote(path[2:]) if path.startswith("~/") else shlex.quote(path)
@@ -514,7 +535,36 @@ def _utc(t):
     return calendar.timegm(time.strptime(t, "%Y-%m-%dT%H:%M:%SZ"))
 
 
-def check_m9_macro_age(fs9, kit9, cfg9_t, cite):
+PLACED_DB = "4_cts.odb"     # what 5_1_grt.log reads (`read_db .../4_cts.odb`): the base placed database a GRT run routes
+
+
+def placed_db(kit):
+    return os.path.join(kit, "run/results/asap7/dp_%s/base/%s" % (os.path.basename(kit.rstrip("/")), PLACED_DB))
+
+
+def check_m9_same_base(fs, kit, fs9, kit9, cite):
+    """-> a note for the row.  OWNER rule 'M9 cite from ONE build of the SAME placement' (KV-PVPC gap 12-19): the macro_place sha and the density do not make two builds
+    the same: M9 and M11 change tracks/RC at the floorplan, so their 3_place / 4_cts databases differ (v4n o11c vs m9pair7: 3_place ecebd3ab vs 52f81b03).  The cited M9 run
+    must have routed the M11 kit's OWN placed database: sha256(4_cts.odb) of the two kits is equal, and the M9 kit's 4_cts.odb is not newer than the cited log (a log
+    cannot have read a database written after it).  A route-only M9 GRT re-run on a copy of the M11 kit's 4_cts.odb passes; a full M9 build does not.  Same-uid
+    forgeable (copy the database in, `touch -r`), stated."""
+    p11, p9 = placed_db(kit), placed_db(kit9)
+    s11, s9 = fs.sha256(p11), fs9.sha256(p9)
+    for where, sh in ((fs.where(p11), s11), (fs9.where(p9), s9)):
+        if sh is None:
+            raise Refused("M9-PAIR", "no placed database %s: the M9 cite cannot be shown to come from the same placement build as the M11 kit" % where)
+    if s11 != s9:
+        raise Refused("M9-PAIR", "the M9 kit's placed database %s (sha256 %s) is not the M11 kit's %s (sha256 %s): the M9 failure was measured on another floorplan/placement/CTS "
+                      "build.  Cite a route-only M9 GRT run (max routing layer M9) on a copy of the M11 kit's own %s" % (fs9.where(p9), s9[:12], fs.where(p11), s11[:12], PLACED_DB))
+    cpath = (cite or "").rpartition(":")[0]
+    if cpath.startswith(kit9.rstrip("/") + "/"):
+        d_t, c_t = fs9.mtime(p9), fs9.mtime(cpath)
+        if d_t is None or c_t is None or d_t > c_t:
+            raise Refused("M9-PAIR", "the M9 kit's %s (mtime %s) is newer than the cited log %s (mtime %s): the log cannot have read it" % (PLACED_DB, d_t, fs9.where(cpath), c_t))
+    return "same base %s sha256 %s" % (PLACED_DB, s11)
+
+
+def check_m9_macro_age(fs9, kit9, cfg9_t, cite, resume_ok=False):
     """-> a note for the row.  The cite is bound to what the M9 run itself recorded: <M9 kit>/grt_run_receipt.json, written by grt183_make.sh when the make chain
     started.  WITH a receipt: schema v2 with every field the wrapper writes; max_routing_layer M9; `floorplan_present` false (the receipt was taken before the
     floorplan consumed the placement: a resume-time receipt proves nothing about consumption); the first-written sha equals the kit's macro placement NOW and no
@@ -543,7 +593,7 @@ def check_m9_macro_age(fs9, kit9, cfg9_t, cite):
             raise Refused("M9-PAIR", "the M9 kit's GRT run receipt says max_routing_layer %s, not M9" % rlay)
         if "make" not in rcmd:
             raise Refused("M9-PAIR", "the M9 kit's GRT run receipt was taken by %r, not by a make chain" % rcmd[:60])
-        if rfp:
+        if rfp and not resume_ok:
             raise Refused("M9-PAIR", "the M9 kit's GRT run receipt was taken after the floorplan already existed (a resume): it cannot show which placement the floorplan consumed")
         if not rsha or rsha != sha9:
             raise Refused("M9-PAIR", "the M9 kit's macro placement %s has sha256 %s but its GRT run receipt says the run routed %s: the failure was not measured "
@@ -952,10 +1002,12 @@ def build_row(args, fs=None, fs9=None):
         rule = check_owner_ref(fs_hub, waiver)
         ot_unit, auth = check_waiver_auth(fs_hub, unit, args.m9_stop_cite, waiver, log_sha)
         m9 += "; owner ref %s; %s; unit bound to the M9 kit by %s" % (rule, auth, bind_unit(fs_hub, ot_unit, kit9, fs9.host or socket.gethostname(), HUB_OT_STATUS))
-        m9 += "; " + check_m9_macro_age(fs9, kit9, cfg9_t, args.m9_stop_cite)
+        base = check_m9_same_base(fs, kit, fs9, kit9, args.m9_stop_cite)   # route-only M9 on the M11 kit's own placed database; a resume receipt is fine then
+        m9 += "; " + check_m9_macro_age(fs9, kit9, cfg9_t, args.m9_stop_cite, resume_ok=True) + "; " + base
     else:
         m9 = check_m9_fail(fs9, kit9, cfg9_t, args.m9_fail_cite, Fs(args.m9_fail_host, fs9.run))
-        m9 += "; " + check_m9_macro_age(fs9, kit9, cfg9_t, args.m9_fail_cite)
+        base = check_m9_same_base(fs, kit, fs9, kit9, args.m9_fail_cite)
+        m9 += "; " + check_m9_macro_age(fs9, kit9, cfg9_t, args.m9_fail_cite, resume_ok=True) + "; " + base
     reason = ("stack13 %s arm vs M9 comparison kit; GRT freshness: %s; GRT-0021 Max routing layer %s %s:%d; GRT-0096 %s:%d Total "
               "resource %s demand %s usage %s%% H/V/total %s/%s/%s %s:%d; macro_place sha256 %s; M9 kit %s (%s); coord-ref %s"
               % (layer, fresh, layer, fs.where(log), l21, fs.where(log), l96, tot[0], tot[1], tot[2], tot[3], tot[4], tot[5],

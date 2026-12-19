@@ -53,6 +53,10 @@ def make_kit(root, arm, config, grt=True, macro=b"place_macro u0 1 2 R0\n", log_
     (k / "config.mk").write_text(config)
     (k / "macro_place.tcl").write_bytes(macro)
     os.utime(k / "macro_place.tcl", (1_000_000, 1_000_000))
+    db = k / "run/results/asap7" / ("dp_" + k.name) / "base"          # the placed database a GRT run reads (4_cts.odb): the same bytes in both kits of a pair
+    db.mkdir(parents=True)
+    (db / "4_cts.odb").write_bytes(b"placed database of one build\n")
+    os.utime(db / "4_cts.odb", (1_500_000, 1_500_000))
     if grt:
         log = k / "run/logs/asap7/dp_x/base" / log_name
         log.write_text(grt if isinstance(grt, str) else (FIX / "m11_5_1_grt.log").read_text())
