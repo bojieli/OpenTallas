@@ -2110,3 +2110,16 @@ def test_a_unit_whose_database_is_set_after_the_pick_is_not_a_left_alarm():
     rows = [dict(die="QC", unit="w515", odb_sha256=X), dict(die="KV", unit="a", odb_sha256=Y), dict(die="KV", unit="b", odb_sha256=X), dict(die="KV", unit="c", odb_sha256="")]
     assert S.drop_false_left(left, rows) == left[1:]            # w515 still carries its counted database: dropped; a moved to Y: kept; b has no counted database: kept; gone has no row: kept
     assert S.drop_false_left([], rows) == []
+
+
+def test_a_lanes_ledger_is_not_swap_evidence(tmp_path):
+    """follow-up of #327 nit: DIE-BOUND.tsv (a ledger by another name) was accepted as the cited evidence"""
+    import swap_allowed
+    import pytest
+    r2 = "2" * 64
+    idx = _index(tmp_path, [("qwen_kvsys", "a", r2)])
+    ev = _ev(tmp_path)
+    (ev / "lanes" / "DIE-BOUND.tsv").write_text("# a ledger\n")
+    with pytest.raises(ValueError, match="ledger directly under lanes"):
+        swap_allowed.append(tmp_path / "w" / "lanes", "KV", "a", r2, "gate PASS lanes/DIE-BOUND.tsv ok", index=idx, coord=ev)
+

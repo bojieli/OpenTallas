@@ -117,3 +117,13 @@ def test_the_enqueue_flags_are_passed_through(tmp_path):
     text, _ = C.plan(C.read_wave(wave), tmp_path, idx)
     assert "enqueue /k/u_nosweep/signoff.json --die qwen_compute --element u_nosweep --supersede-die QC" in text
 
+
+def test_the_worse_row_in_a_LATER_file_wins_over_the_first_row(tmp_path):
+    """follow-up of #329: put the worse row in a later file so first-row-wins differs from worse-count-wins"""
+    ev = tmp_path / "lanes" / "evidence" / "SIGNED-DRC-SWEEP2"
+    ev.mkdir(parents=True)
+    (ev / "results-s81-other-lane.tsv").write_text("u\t%s\tOK\t0\t1\n" % H("a"))                 # the first file in SWEEP_FILES order: real 0
+    (ev / "results.tsv").write_text("u\t%s\tOK\t4\t1\n" % H("a"))                               # a later file: real 4
+    got, _failed = C.sweep_rows(tmp_path)
+    assert got == {H("a"): (4, "SIGNED-DRC-SWEEP2/results.tsv")}
+

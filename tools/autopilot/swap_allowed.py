@@ -87,6 +87,8 @@ def evidence_file(coord, gate):
         raise ValueError("the FIRST path the gate text cites (%s) does not exist as a file under the coord tree (%s): the writer opens the evidence file" % (tok, root))
     if p.name == NAME:
         raise ValueError("the gate text cites the ledger itself (%s), not evidence" % tok)
+    if len(p.relative_to(root).parts) == 2 and p.relative_to(root).parts[0] == "lanes":
+        raise ValueError("%s is a ledger directly under lanes/, not evidence (evidence lives under lanes/evidence/ or lanes/posts/)" % tok)
     data = p.read_bytes()
     if not data:
         raise ValueError("the cited evidence file %s is empty" % tok)

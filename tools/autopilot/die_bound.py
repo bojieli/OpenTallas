@@ -61,6 +61,8 @@ def evidence_path(coord, evidence):
     p = (root / tok).resolve()
     if root not in p.parents or not p.is_file():
         raise ValueError("the FIRST path the evidence cites (%s) does not exist as a file under the coord tree (%s)" % (tok, root))
+    if len(p.relative_to(root).parts) == 2 and p.relative_to(root).parts[0] == "lanes":
+        raise ValueError("%s is a ledger directly under lanes/, not evidence (evidence lives under lanes/evidence/ or lanes/posts/)" % tok)
     data = p.read_bytes()
     if not data:
         raise ValueError("the cited evidence file %s is empty" % tok)
@@ -146,8 +148,15 @@ def remove(lanes, die, unit, write=True, now=None):
     """-> (removed rows, bak); refuses a unit with no row"""
     lanes = Path(lanes)
     die, unit = die.strip(), unit.strip()
+    if not write:                       # a dry run only reads: no lock file is created
+        return _remove_locked(lanes, die, unit, write, now)
     with open(lanes / ".die-bound.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        return _remove_locked(lanes, die, unit, write, now)
+
+
+def _remove_locked(lanes, die, unit, write, now):
+    if True:
         p = lanes / NAME
         old = p.read_text() if p.exists() else ""
         if old and not old.endswith("\n"):
