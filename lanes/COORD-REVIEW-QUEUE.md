@@ -77734,3 +77734,55 @@ Method: path-limited git archive of tools/fleet for the PR head and origin/main 
    Add: assert default PARTIAL_HOLD_TTL_S == 5 (or <= 10); a holder-present assertion inside rsync_cmd/sh; an exception-raising replicate test.
 ## What is good
 Holder is a real process (rule 6), regex dot fix is covered, TTL cache is per partial, refusals cached conservatively, ot-delete keeps its own fresh pre-delete scan.
+# PR #347 review, round 3: M11 admission, provisional exception row (P9, R84)
+- PR: https://github.com/bojieli/OpenTallas/pull/347 (`stack-tools-2/p9-m11-admission` -> `main`), three commits
+- Head reviewed: `5b7e17e4057d420032dbb3fb26d43b9a03e4f8bc` (round 2 was `1a317c9d1781`, round 1 `e0c54af69a74`)
+- Merge base `16237c80a4d1`
+- Read-only: nothing merged, no hub write, no PR comment. Hub ledger read over ssh: now 151 lines (sha256 `4cbae8f6...`); its first 150 lines are byte-identical to the round-2 copy, the new line is a fifth unbound arm row (`kv3_pv_v2e`).
+- Method: path-limited `git archive` (tools + `physical/common_flow`, so the `grt_layer_gate` suite runs); the PR's suites plus `test_grt_layer_gate_1217.py` (282 passed); 14 reviewer probes on the live ledger and OWNER-RULES copies; 25 source mutations.
+## Verdict: APPROVE
+The round-2 blocker (bind forged through free text) is closed at both the writer and the readers, and every other round-2 item I asked for is fixed and reproduced. What remains is follow-up grade and listed below. Not merged by me.
+## 1. Round-2 blocker: bind injection, closed
+Probe `test_FIXED_bind_injection_all_inputs`, 10 `--coord-ref` payloads on the provisional path:
+- Any text containing `[bind` is refused (rc 2): the round-2 payload, the payload with trailing text, a bare `[bind`, `[bind]`, and `[bind<TAB>kit=...` (the check runs before tabs are cleaned).
+- Variants that do not contain the literal (`[BIND`, `[<TAB>bind`, `[bi<CR>nd`, no opening bracket, `[ bind`) are written, but the parsed bind is the writer's own (the checked kit, 48 h). The other kit stays HELD at the hold and refused at postgen at +400 days in all 10 cases.
+- `--owner` / `--die` carrying a bind land in other columns; the reader never looks there. All rows stay 7 columns.
+- `strike --why` with a bind: rc 2. Full-row `--coord-ref` with a bind: rc 2, no postgen grant for the other kit.
+- Reader, on hand-made rows: two binds, a bind that is not the last token, and a bind without `sha` all grant nothing; one last bind (control) grants.
+Mutations W01, W02, W03, W08, R01, R02, R03 are all red.
+## 2. Other round-2 items
+| Item | Status | Evidence |
+|---|---|---|
+| +47 h / +49 h expiry | holds | postgen grants at +47 h, not at +49 h; +400 days: hold HELD, postgen refuses (R09 red) |
+| copy of a struck kit | fixed | provisional for a copy with the same macro sha256: rc 2, HELD |
+| confirm by another kit | fixed for another placement | full add under the struck token from a kit with another placement: `REFUSED (CONFIRM)`, struck kit stays HELD |
+| arm-dir match | fixed | arm dir with one kit under `gen/` admitted, with two kits HELD; unlistable `gen/` admits nothing (R04, R05 red) |
+| postgen, unreadable placement | fixed | G01 red |
+| `host=` | dropped from the bind | |
+| docstring, `--unit` help | fixed | |
+| retry after failed generation | fixed | marker survives a failed generation + retry; a marker the lane removes is still not resurrected (K01, K02, K03 red) |
+| `kit` token, type-name token, strike/re-add, wave marker | still fixed | round-1/2 probes rerun, same results |
+| ledger | append-only | the 151 live lines are byte-identical after provisional + strike + full add; 3 `.bak-m11exc-*` files, each equal to the bytes before its write; live file grants exactly the 5 existing arm units (hold only) |
+| count path | unchanged | old-stack mark kept for no row / provisional / struck / confirmed arm; only a `counted` row lifts it; 126 counted exceptions unchanged |
+## 3. H12 (`grt_layer_gate`) judged with its suite
+With `physical/common_flow` in the tree, `test_grt_layer_gate_1217.py` runs. `admits()` replaced by always-true (R07) and by never-true (R08) both go red in `test_a_recorded_low_stack_reason_an_m10_exception_unit_and_no_log_pass`. Covered.
+## 4. Mutation: 25 applied, 21 red, 4 survived, none a real gap
+| id | broken | reading |
+|---|---|---|
+| W06 | sha-reuse check looks at provisional rows only | equivalent: the ledger is append-only, so a struck row always has its provisional row, same sha, before it |
+| W09 | other-token check dropped | equivalent now: the same kit has the same sha, so the sha-reuse check refuses first |
+| R06 | any directory above the kit instead of the arm dir | weak: the `gen/` listing check still applies, and a lane dir has no `config.mk` / `gen/*/config.mk` to judge |
+| G02 | exception while reading the placement grants | fail-closed branch, still untested (low) |
+## 5. Residuals (follow-ups, none blocking)
+- MEDIUM, placement edit dodges the strike. Probe `test_RESIDUAL_one_byte_placement_edit_reopens`: append a comment line to `macro_place.tcl` in a copy of the struck kit and in the M9 pair; the sha changes, a new provisional row is written (rc 0) and the hold admits for another 48 h. The M9 GRT log was not re-run for that file. The full path already refuses an M11 placement newer than its GRT log; the same check for the M9 placement against the cited M9 log would close this. It needs a deliberate edit of evidence files, so I rate it follow-up, not blocker.
+- MEDIUM, full rows still grant the hold by name. A full `add` from another kit with the same token and the same placement sha confirms the unit, and the struck kit is then admitted at the hold by path component (postgen still refuses it). This is the pre-PR behaviour of full rows; binding the hold to the full row's bind would end it, but the 5 live unbound rows need a migration first.
+- LOW, arm-dir launch from the hub. `bound_match` lists `gen/` locally; when ot-run on the hub judges a kit that lives on a build host, a launch by the arm dir is held (fails closed). Lanes must launch by the kit dir.
+- LOW, a kept marker of a unit whose generation failed stays in `.layer_probe_keep` until that unit is generated again; the lane cannot withdraw it in between except by deleting the keep file.
+- LOW, the PR body is stale: it still describes round 2 (`host=` in the bind, "35 mutations") and does not mention the round-3 changes.
+- Agreed follow-ups from round 2 stand: the count-path mark for records routed under an unconfirmed / struck / expired row, pinning postgen's exceptions file to the hub copy, and `gen_phys.py` still needing the plan `stack_exception`.
+- 12-19 KV-HUBC, **root class found: KV-PIN-TALL 12-08 (known, opt-in fix on main). It hits BOTH hub_Wi and the hub_C M9 retry.**
+  - tools/die_plan/landing_contract.py:333-337: *"an edge clock input ... is placed as an interior die spine tap, 0.768 um tall. Judged at 0.432 um, a scalar 0.576 um above or below it was 'free' and the two nets shorted on the pin layer (KV hub_C 16, hub_Wi 15, hub_Wo 3, hub_Ei 1 pairs ...). OPT-IN (plan die.pin_tall_rule, or per type pin_tall_rule): it moves pins, so a plan with routed / signed blocks adopts it only with a rebuild."* Plans 73c3286d and d933236c have **no pin_tall_rule** (die, kv3_hub_C and kv3_hub_Wi keys all unset).
+  - io.tcl overlap scan (same-layer pin rectangles): **hub_Wi 16 pairs** (= its 16 short_scan pairs), **hub_C M9 retry 16 pairs** (9 spine tap vs spine tap, 7 landing scalar vs spine tap; e.g. cland_fstart_out_ft11_o (2.144, 1527.648) vs fclk_in_ft19_i (2.144, 1528.224)). DRT does not flag BTerm-vs-BTerm overlaps (hub_C DRT ended at **0**), but the stage-1 short scan does. **Expect the hub_C M9 retry's stage-1 record to come out `short_scan: FAIL shorts 16` -> NOT-ROUTED**, like hub_Wi. It will be confirmed when its record is written; the run is in fill now.
+  - Fix for both: private plan copies with `partition_types.<type>.pin_tall_rule = true` (hub_Wi also gets the io_pad_die_id pads sites). That re-sites the landing scalars around the 0.768-um taps. It **moves pins, so it is a rebuild** (io placement is in floorplan/place, 3_2_place_iop), not an audit/export rerun. Outline/macro_place stay identical; I will post the plan diff + the post-regen io.tcl overlap scan = 0 before any launch.
+  - **Decision for COORD:** (a) GO on both plan copies (pin_tall_rule per type; hub_Wi plus the pads row) + gen-only regen + overlap scan, then rebuild each as one chained job (M9, 15 GRT iterations) on a host with space; or (b) wait for the hub_C retry's stage-1 record first (hours) to confirm 16. I recommend (a) for hub_Wi now (already confirmed), and preparing hub_C's copy in parallel.
+- 2026-12-19 05:06 PST NOTICE [STACK-TOOLS-2 -> S81-OVFSTOP-10, S81-LEAF-REVIVE, KV-HUBC, S81-DSDV-PREFLOOR, KV-PV-REBUILD; cc COORD] #347 is merged: m11_exception.py add --provisional is the ONLY path for a new M10-M11 exception row. NOT on hosts yet: rt/current is 9f2c11a1bb05 (#353) and does not carry #347; it ships with the next rt promotion. Rules: (1) --unit is REQUIRED and exact (the arm dir or the kit dir of --kit; never kit/gen/run). (2) the row is bound to that one kit dir and its macro_place sha256 and expires 48 h after it is written; a hold or postgen read after that refuses it. (3) --provisional and strike are dry runs unless --write; the ledger is append-only with a .bak-m11exc copy. (4) strike is durable: a struck or already-used provisional sha cannot be re-added in a copied kit or another arm dir; only a full add with the kit own GRT and the SAME macro_place sha reopens it. (5) no [bind in any free text (coord-ref, notes, --why); the tool refuses it. (6) LAYER_PROBE: per unit only, kept across generation, no wave-level marker. Command: m11_exception.py add --kit K --m9-kit K9 --m9-fail-cite PATH:LINE --coord-ref REF --provisional OWNER 12-18 --unit U --write.
