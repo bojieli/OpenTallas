@@ -189,14 +189,16 @@ def _flat(values):
 
 def one_bit_aliases(db_names, gen_names):
     """{database name: generated name}: the routed database names a one-bit bus port NAME[0] where the generator declares the scalar NAME.
-    Only when the database has no other bit of that bus and the generator has no NAME[..] of its own."""
+    Only when the database has no other bit of that bus, the database does not also hold the scalar NAME (a collision: both stay
+    distinct, so the extra NAME[0] is reported as MISSING instead of being overwritten by, or overwriting, the scalar) and the generator
+    has no NAME[..] of its own.  Only index 0: a lone NAME[3] is never the scalar NAME."""
     out = {}
     for n in db_names:
         m = re.match(r"(.+)\[0\]\Z", n)
         if not m or m.group(1) not in gen_names:
             continue
         base = m.group(1)
-        if any(x.startswith(base + "[") and x != n for x in db_names) or any(x.startswith(base + "[") for x in gen_names):
+        if base in db_names or any(x.startswith(base + "[") and x != n for x in db_names) or any(x.startswith(base + "[") for x in gen_names):
             continue
         out[n] = base
     return out

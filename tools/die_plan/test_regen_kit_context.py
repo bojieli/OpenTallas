@@ -329,3 +329,80 @@ def test_single_latency_database_against_a_generated_window_is_reported_as_windo
     rc, rep, out = run(plan, tmp_path / "out", f)
     assert rc == 4 and rep["db_sdc"]["n_window_vs_single"] == 1 and "port:clk_c0.early" in rep["db_sdc"]["window_vs_single"]
     assert "(WINDOW: database holds a single latency)" in out
+
+
+# ---- re-review f40632e: the one-bit alias must never mask, only index 0 of a one-bit bus, unreadable create_clock => rc 5 ----
+COLL = "set_clock_latency -source -early -clock clk 999.0000 [get_ports {clk_c0[0]}]\n"
+
+
+@pytest.mark.parametrize("before", [True, False])
+def test_database_with_both_scalar_and_bit0_is_reported_in_either_order(plan, tmp_path, before):
+    """a database holding clk_c0 AND clk_c0[0] (the extra 999 ps line) must never exit 0: the order of the two statements is irrelevant"""
+    P, tt, ff = gen_texts(plan)
+    scalar = "set_clock_latency -source -clock clk -147.5000 [get_ports clk_c0]\n"
+    f = db_sdc(plan, tmp_path, edit=(lambda t: t.replace(scalar, COLL + scalar)) if before else (lambda t: t.replace(scalar, scalar + COLL)))
+    rc, rep, out = run(plan, tmp_path / "out", f)
+    assert rc == 7 and "REGEN MISSING: port:clk_c0[0].early in the database SDC" in out and "REGEN PASS" not in out
+    assert rep["db_sdc"]["one_bit_bus_aliases"] == {} and rep["db_sdc"]["n_latency_diff"] == 0
+
+
+def test_alias_function_collision_and_guards():
+    f = R.one_bit_aliases
+    assert f({"a[0]"}, {"a"}) == {"a[0]": "a"}
+    assert f({"a[0]", "a"}, {"a"}) == {}                      # the database holds the scalar too: no rename
+    assert f({"a[0]", "a[1]"}, {"a"}) == {}                   # not a one-bit bus
+    assert f({"a[0]"}, {"a", "a[1]"}) == {}                   # the generator declares NAME[..] itself
+    assert f({"a[0]"}, {"a[0]"}) == {}                        # nothing to rename: the generator has no scalar
+    assert f({"a[3]"}, {"a"}) == {}                           # only index 0, never a lone bit 3
+    assert f({"a[12]"}, {"a"}) == {} and f({"a[10]"}, {"a"}) == {}
+
+
+def test_a_lone_bit_3_database_port_is_not_the_scalar_and_is_missing(plan, tmp_path):
+    f = db_sdc(plan, tmp_path, edit=lambda t: t.replace("[get_ports clk_c0]", "[get_ports {clk_c0[3]}]"))
+    rc, rep, out = run(plan, tmp_path / "out", f)
+    assert rc == 7 and rep["db_sdc"]["one_bit_bus_aliases"] == {} and "REGEN MISSING: port:clk_c0[3].early in the database SDC" in out
+
+
+def test_generator_declaring_bits_blocks_the_alias_in_the_comparison():
+    v = lambda *n: {("port", x): {"early": 1.0, "late": 1.0} for x in n}      # noqa: E731
+    c = R.compare_latency(v("a[0]"), v("a", "a[1]"), {})
+    assert c["aliases"] == {} and "port:a[0].early" in c["missing_in_generated"] and "port:a.early" in c["missing_in_database"]
+    c = R.compare_latency(v("a[0]"), v("a"), {})
+    assert c["aliases"] == {"a[0]": "a"} and not c["value_diff"] and not c["missing_in_generated"] and not c["missing_in_database"]
+
+
+def test_clock_list_collision_is_not_aliased(plan, tmp_path):
+    f = db_sdc(plan, tmp_path, ck_extra=["clk_c0[0]"])
+    rc, rep, out = run(plan, tmp_path / "out", f)
+    assert rc == 7 and rep["db_sdc"]["clk_ports_db_not_in_ctx"] == ["clk_c0[0]"]
+
+
+def test_partly_unreadable_create_clock_list_is_unparsed_exit_5(plan, tmp_path):
+    """one readable statement + one whose port list cannot be read: must not shrink to the readable part (continue) but fail closed"""
+    f = db_sdc(plan, tmp_path, edit=lambda t: t + "create_clock -name clk -period 833.0 -add [get_ports $extra]\n")
+    rc, rep, out = run(plan, tmp_path / "out", f)
+    assert rc == 5 and "no create_clock -name clk port list" in out and "REGEN PASS" not in out
+    assert R.parse_clk_ports("create_clock -name clk -period 1 [get_ports {a}]\ncreate_clock -name clk -period 1 -add [get_ports $x]\n") is None
+
+
+@pytest.mark.parametrize("line", [
+    "set_clock_latency -source -early -early -clock clk -3.0000 [get_ports a]",                        # duplicate flag
+    "set_clock_latency -source -late -late -clock clk -3.0000 [get_ports a]",
+    "set_clock_latency -source -source -early -clock clk -3.0000 [get_ports a]",                       # duplicate -source
+    "set_clock_latency -source -early -clock [get_clocks {a}] -clock [get_clocks {b}] -3.0000 [get_ports a]",    # two -clock selectors
+    "set_clock_latency -source -early -clock [get_clocks {a*}] -3.0000 [get_ports a]",                  # unreadable -clock selector
+    "set_clock_latency -source -early -clock clk -3.0000 [get_ports {a}",                               # no closing bracket
+    "set_clock_latency -source -early -clock clk -3.0000 [get_ports {a}] [get_ports {b}]"])             # two main selectors
+def test_more_unreadable_statements_stay_unparsed(line):
+    r = R.parse_latency(line + "\n")
+    assert r.n_source == 1 and r.n_parsed == 0 and r.unparsed == [line]
+
+
+def test_alias_needs_the_generator_scalar():
+    assert R.one_bit_aliases({"a[0]"}, {"b"}) == {}
+
+
+def test_create_clock_statement_without_ports_is_unparsed_exit_5(plan, tmp_path):
+    f = db_sdc(plan, tmp_path, edit=lambda t: t.replace(t.splitlines()[0], "create_clock -name clk -period 833.0"))
+    rc, rep, out = run(plan, tmp_path / "out", f)
+    assert rc == 5 and "no create_clock -name clk port list" in out
