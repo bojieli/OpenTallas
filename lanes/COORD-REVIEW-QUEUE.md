@@ -83650,3 +83650,17 @@ intel3: ok
 - OPS-LANE 12:51 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc7: 1797713175 SIGTERM pid 614551 openroad 11136MiB;0;]
 - 2026-12-19 12:51 PST FLEET die-memwatch: intel3 MemAvailable 6% (62 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-1593761-1797698168;ot-heavy-exit oth-ubuntu-1735486-1797659879;ot-heavy-exit oth-ubuntu-2376770-1797700198;ot-heavy-exit oth-ubuntu-3197591-1797690432;]; largest resident containers: prd-s2eco-dp_ot_s81sl_leaf__t13-3879708 43.65GiB;prd-s2eco-dp_kv3_pv_v1e-1346851 48.46GiB;prd-s2eco-dp_sle_fe_v2-1748511 56.7GiB;prd-s2eco-dp_cbn_q00__cldbcda913-1216883 53.72GiB;kvhubc-hold-hubc-pt-i3 776KiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
 - 2026-12-19 20:51 UTC: dsdv_slice_c1x_C__t6 M9 arm build REFUSED: rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1356) [sender=3.4.1]
+- 2026-12-19 12:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-19 12:52 PST: 232 running jobs, PROGRESSING 213, PLATEAU 0, SLOW 6, NO-PROGRESS 13, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 82.2 h job 85.2 h: no new meaningful log line for 81.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc14 gen 3_5_place_dp stage 26.6 h job 27.8 h: no new meaningful log line for 26.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc8 svc_lo_dsdv_svc_rs__t3 3_5_place_dp stage 23.7 h job 26.3 h: no new meaningful log line for 23.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 23.3 h job 24.5 h: no new meaningful log line for 23.0 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 23.1 h job 24.5 h: no new meaningful log line for 22.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 21.4 h job 22.6 h: no new meaningful log line for 21.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 21.3 h job 22.5 h: no new meaningful log line for 21.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 hubWi_ptb bind stage 7.0 h job 7.2 h: last event 6.8 h ago, log write 6.8 h ago (8595 lines), cpu idle (hung)
+  NO-PROGRESS intel3 hubC_pt bind stage 5.1 h job 5.5 h: last event 4.8 h ago, log write 4.8 h ago (3565 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 v3band pre_CLOSUREKV_v3 stage 2.7 h job 3.7 h: last event 2.5 h ago, log write 2.5 h ago (534 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 c5_v3_reband_m9 marker_keeper stage 1.5 h job 1.5 h: last event 1.6 h ago, log write 1.6 h ago (3 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 c5_v3_reband_m11 marker_keeper stage 1.5 h job 1.5 h: last event 1.6 h ago, log write 1.6 h ago (3 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 7.5 h: no stage log, cpu idle 0.0 cores, job 7.5 h (hung)
