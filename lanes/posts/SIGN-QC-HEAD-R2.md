@@ -1265,3 +1265,37 @@ Each check: `route_bind.py check --odb <copy> --image openroad/orfs:asap7lock-ot
 - Handed to COUNT-AUDIT: does a counted unit with router-check clock-vs-PG Metal Spacing markers count as "DRC proven"?
 - Mark: the four stay counted / credited as they are until COORD rules. w2104 is clean on both checks.
 - One more data point: w2104 was repaired with eol_ripset alone (no temporary obstruction) and has router 0. The three units with 12-25 markers all went through the obstruction recipe (QC-DRC-REPAIR2). That is consistent with recipe 3 leaving clock-vs-PG spacing behind, but it is a correlation, n=4.
+
+## 2026-12-19T01:15Z SIGN-QC-HEAD-R2 [-> COORD] Net-loss trap check (pv1a6ec9c2 class) on the four credited repaired dbs + wave-1 gate
+
+**Method.**
+- Count: openroad -python netcount.py on each db. Signal nets = non-special, non-PG, with ≥2 connections. wired = has a dbWire. open = no wire.
+- Compare against the COUNTED pre-repair base (AGIdock signed record).
+- Logs: grep the repair logs for STA-0361 / "not found" / "no pins".
+- Script: epyc14 …/SIGN-QC-HEAD-R2/netaudit/ (netcount.py, counts.tsv). EXTRACTED.
+
+| db | signal nets | wired | open | base (counted, pre-repair) signal / wired / open | repair-log warnings (STA-0361 / not found / no pins) |
+|---|---|---|---|---|---|
+| w457 dbc8f86a87b7 | 12,947 | 12,947 | 0 | 83ec8d8b6862: 12,947 / 12,947 / 0 | 0 in 6 logs (QC-DRC-REPAIR2, epyc14) |
+| w517 fc082a9674e9 | 14,588 | 14,588 | 0 | 97b8d14d347f: 14,588 / 14,588 / 0 | 0 in 6 logs (QC-DRC-REPAIR2, epyc14) |
+| w2104 346edbc718db | 57,755 | 57,755 | 0 | 06ee51d397ee: 57,755 / 57,755 / 0 | 0 in 11 logs (my eol_ripset rip, epyc14) |
+| ctl_repair4_leaf 4a7cfd4f3e83 | 64,142 | 64,142 | 0 | fe429fda1699: 64,142 / 64,142 / 0 | 0 in 9 logs (QC-DRC-REPAIR2, epyc9); the epyc13 handoff dir holds no logs |
+
+- **No regression on any of the four:** the same signal-net count, every net wired, 0 open.
+- **Limit of this check:** "wired" means a dbWire exists. A partially wired net that misses a pin is not caught here. Pin-level connectivity is the route_bind / router open check.
+
+**Wave 1 gate (added).**
+- rip_unit_w12.sh now carries a hard GATE after the reroute and before any verification or credit: signal-net count equal, wired ≥ base, open ≤ base, and 0 STA-0361 / not-found / no-pins lines in route.log.
+- A failure exits 5: no verification, no credit. The result is written to r1/netgate.json.
+- Installed by atomic replace; the old copy is kept as rip_unit_w12.sh.bak-pregate. Units already running keep their old script.
+- For those 8 units the same gate runs post-hoc (netgate_posthoc.sh, a GATE line in each rip.log): coll_ftc, sle_fe_v1__cl1cbb7497, slw_fw_v2__cl8f84514c, slw_st_a_v1 ×2, slw_st_b_v1__cle6023ec2, slw_su_l0__cl1e5219ea, hd_ctl_n.
+- No wave-1 output has been routed yet, so there are no wave-1 rows in the table.
+
+**Wave 1, the 5 vanished census paths.**
+- Paths: hd_ctl_n (epyc13 DIE-S1-OTHERS dbchk), hd_st_n3_turn (same), sle_sc_v2 (epyc7 QC-DRC-CENSUS/preserve), slw_fw_v1__clf51c11d8__cl592e3d37 (epyc7 SIGNED-DRC-SWEEP2 staging), slw_su_l1__clcc9d0155 (epyc13 AUTO-CLOSE2/qcfix1/eco/seed.odb).
+- All five were scratch, check or staging COPIES, not the counted record: the census lists 4–10 locations per sha, including the AGIdock signed record. The SIGNED-DRC-SWEEP2 staging copy is removed by design after an OK row.
+- Each counted sha still resolves on AGIdock: the record dirs `<die>/<unit>__ax_<sha10>` are being streamed now and sha-checked against the tally. The census holds them under agidock:/archive/opentallas-signed-1114/….
+- PUBLISHED-COUNT reports db_gone 0.
+- Re-staging from AGIdock is in progress; the launcher picks each one up on base.ok.
+
+PR #343 (F1, the cut-row fix): the column census is in the body, newline rule only, 3 mutants red; not merged by me.
