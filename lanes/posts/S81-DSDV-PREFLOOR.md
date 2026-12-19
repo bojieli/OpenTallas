@@ -1232,3 +1232,24 @@ formG events were composed by S81-FORMG2 / S81-INT-R3 through row_gate (S81-FORM
 - 2026-12-19 15:26 UTC: epyc13 OUT of the batch entirely (FLEET-FIX: slow scratch, dsync canary 61.5 s / 56.0 s; the hold lift is under COORD review) -- no unit and no generation there.  Wave 1 plan now: epyc9 = t5, t7, c3x_t1; intel3 = t8, t10, lepw_mus (both carry the verified 0ccf995aeaef image); a third unit on a host launches ONLY if MemAvailable >= 144 G (3 x --mem 48) at launch time, else it queues for the first freed slot.  Wave 2: kv512, lepe_mu, lepe_nh_mus on freed epyc9 / intel3 / epyc8 slots.  live_regen_batch.sh enforces it (host exclusion epyc7/epyc13/epyc14; memory check at start and before launch; generation pinned to the arm host via private-spec --host); sha256 b15fa39fbc4131cd.
 
 - 2026-12-19 15:31 UTC: BATCH waves 1+2 (live_regen_batch.sh sha256 b15fa39fbc4131cd): SKIPPED by the live-run rule -- each unit already has a live M11 regen container run by S81-OVFSTOP-10 under S81-OVFSTOP-10/m11regen/: dsdv_slice_c1x_C__t5 (t5x_m11, intel2, oth-ubuntu-2317881-1797689682), t7 (t7x_m11, oth-ubuntu-2260889-1797689613), t8 (t8x_m11, oth-ubuntu-2206891-1797689545), t10 (t10x_m11, oth-ubuntu-3981282-1797691852), dsdv_slice_c3x_C__t1 (c3xx_m11, oth-ubuntu-2374142-1797689750), dsdv_slice_kv512_C__t1 (kv512x_m11, oth-ubuntu-3574521-1797691320), dsdv_slice_lepe_mu_C__t1 (lepex_m11, oth-ubuntu-4062471-1797691944), all started 14:12-14:53 UTC today; dsdv_slice_lepw_mus_C__t1 (S81-DSDV-XSTREET parallelLeaf1217/pg_route, epyc8, oth-ubuntu-1896301-1797642558).  No duplicate launched.  RUNNING: dsdv_slice_lepe_nh_mus_C__t1 -> epyc9 (generation in progress).
+
+
+## 2026-12-19 15:40 UTC [DSDV-PREFLOOR] lepw_mus XSTREET run checked against the gates; image ids of OVFSTOP-10's seven regens
+
+lepw_mus = S81-DSDV-XSTREET epyc8 .../S81-DSDV-XSTREET/parallelLeaf1217/pg_route/gen/dsdv_slice_lepw_mus_C__t1
+(unit oth-ubuntu-1896301-1797642558, container 96e613617cd3, still running a post-route step since 12-16 03:11 at 99% CPU):
+- plan: dsdv_rebuild_manifest.json plan = .../S81-DSDV-REBUILD/plandir/plan_s81_trim_die.json sha256 6688cc8d2f38 = the SEALED plan
+  (not the plan of record 33aebeb712b4).
+- views: xrt1 LEF c1f0a4ab6350 (11-30 view, not exact aaece3e8); norm_finish LEF 6dedab2a7bbd (1 'PIN VDD').
+- pdn.tcl: PG-CORECONN-2 = 1 -- pdn.tcl:19 'macro u_bound.u_u_s_0S_u_sl_u_xr skipped, view has no landable PG geometry'.
+- MAX_ROUTING_LAYER = M9, PLACE_DENSITY 0.2.  Image: openroad/orfs:asap7lock (= :latest) 16470cea1d34 on epyc8 -- not any ot6 build.
+- results: 5_1_grt.odb, 5_2_route.odb, 6_final.odb/def/v/spef exist (routed at M9).
+VERDICT: it CANNOT count as is -- u_xr is off the power grid (stage-1 pg_connectivity will fail, as on t1_m11), sealed plan, non-exact
+xrt1, a non-fleet image.  PROPOSED REPLACEMENT: live-plan regen (plan 33aebeb712b4, exact views) via tools/live_regen_batch.sh at
+M9 (it already routes at M9 on the old placement, so no M10-M11 exception is needed), on intel3 or epyc9 with the pinned
+openroad/orfs:asap7lock-ot6-e13-0ccf995a (0ccf995aeaef); gates as for every unit.  Not launched: S81-DSDV-XSTREET owns the run --
+it should stop it by exact unit or say it is still wanted.
+OVFSTOP-10's seven live-plan M11 regens on intel2 (all pass the gates: PG-CORECONN-2 = 0, M11, xrt1 aaece3e8 except c3x_t1 which has
+no xrt1) all run openroad/orfs:asap7lock-ot6 = sha256:28f202661a342fe0542aeb332f46147742168e301fd96... (intel2's native build):
+t5 oth-ubuntu-2317881-1797689682, t7 oth-ubuntu-2260889-1797689613, t8 oth-ubuntu-2206891-1797689545, t10 oth-ubuntu-3981282-1797691852,
+c3x_t1 oth-ubuntu-2374142-1797689750, kv512 oth-ubuntu-3574521-1797691320, lepe_mu oth-ubuntu-4062471-1797691944.
