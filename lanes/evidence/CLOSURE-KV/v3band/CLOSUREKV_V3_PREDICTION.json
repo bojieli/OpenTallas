@@ -1,0 +1,28 @@
+{
+ "schema": "opentallas.closurekv_v3_prediction.v1",
+ "lane": "CLOSURE-KV",
+ "written_before": ["strict bind of plan_row_CLOSUREKV_v3", "plan_gate_pre", "ADV", "dry gen", "any kit / placement / GRT of this plan"],
+ "plan": "epyc8:/srv/opentallas-scratch2/claude/CLOSURE-KV/v3band/plan_row_CLOSUREKV_v3.json sha256 6062ca28639062cc...",
+ "chain": "P16 plan_row_KV-AREA-C5.p16_v2ne_padram.json (7146c1054fba) -> apply_hard_core_move_override pvg2_p3 +14.85 um y (327cb5a182b0) -> tools_closurekv_band: bands.i_vport_W_N_vo_d2 5 rects -> 2 rects (1c93f8d2d6ea) -> compact (canonical equal) -> cabind settle 796 (6062ca286390)",
+ "design": "kv3_pv_v3 only, inside the 2160 x 1520.64 outline (no growth, unsplit lineage, ring stays soft). Band of u_cland_i_vport_W_N_vo_d2: [1724.76,23.76,2121.066,36.45] (5,029.1 um2, directly above the S-face pin window x 2019-2069) + [2112.102,61.02,2142.72,183.06] (3,736.6 um2, the ring's own east-strip reservation); total 8,765.7 um2 vs reserve 6,947.5; hops 330.69 / 256.78 um.",
+ "deviation_from_the_order": "COORD asked for ONE contiguous band. MEASURED (band_candidates.py with cland_band_fit.obstacles on the moved plan): the largest clear rectangle in the zone freed by the +14.85 um raise is 5,470 um2 (431 x 12.69 um), below the 6,947.5 reserve; rectangles in the p3-p2 gap are 493-518 um from the pins (limit 402.84). So the band is two rectangles, 25 um apart around the SE corner of pvg2_p3, none above the core.",
+ "baseline": {"kit": "epyc7 c5_v3_o11c (plan P9o11, M11)", "real_2D_overflow_at_stop": 2158137, "iteration0_2D": 2714260, "capped_report_sum": 178097, "report_markers_in_SE_box_x_gt_1820_y_lt_340": "20000 of 20000", "ring_group_nets_touching_box_1940_0_2160_320": 46638, "ring_group_hpwl_um_in_that_box": 3054034, "ring_cells_in_box": 44634, "ring_buffers_in_box": 30247, "note": "the P17 kit c5_v3_p17m (KV-PV-REBUILD, split lineage) is a second reference when it reports"},
+ "no_claim": "No number here reaches GRT <= 999. This is a measurement arm (DO_NOT_COUNT, OT_LAYER_PROBE).",
+ "predictions": {
+  "P1_3_place (box.py on the kit geom dump, box 1940 0 2160 320)": "HPWL of the u_cland_i_vport_W_N_vo_d2 net group <= 2.0 M um (baseline 3.05 M); its buffer count in the box <= 22,000 (baseline 30,247)",
+  "P2_M11_GRT": "real 2D overflow at the stop <= 1.73 M (>= 20 % below 2,158,137); iteration-0 2D <= 2.3 M (baseline 2,714,260)",
+  "P3_report": "congestion-10.rpt markers are no longer all in the SE box: share of the reported congestion sum in x > 1820, y < 340 below 70 %",
+  "P4_M9_pair": "same macro_place.tcl sha as the M11 kit; M9 real 2D overflow above the M11 value (the M9 cite for any later exception)"
+ },
+ "falsifiers": {
+  "F1": "ring-group HPWL in the box > 2.75 M um (within 10 % of baseline): unifying the band did nothing; the fragment geometry was not the cause",
+  "F2": "M11 real 2D overflow >= 1.94 M with the report still 100 % in the SE box",
+  "F3": "gen places the ring outside the two rects or OT_CLAND BAND FAIL at 3_3: the row was not honoured (arm void, not a verdict)"
+ },
+ "what_each_result_justifies": {
+  "P1+P2 hold, SE box cleared, overflow still > 100k elsewhere": "next lever = the next cluster named by fine.py on this kit (candidates seen on the baseline: east strip x 2116-2160, station rows y 0-43 and y 604); no growth",
+  "P1 holds but SE box still dominant": "next lever = design G (pvg2_p3 -28.62 x, east strip 52 -> 76 um, one 13.5k um2 band; needs tap 37 and reader-start stage 4 of i_vport_E_N_vo_d2 reseated) or the hard-ring seat",
+  "F1": "the ring wire is intrinsic to the soft ring, not to its band: hard ring seat (needs the twin ring moved; 25-31 station bit sites, 6-8 taps, 3-7 reader-start stages to reseat) is the only remaining in-outline lever",
+  "F2 with P1 holding": "the SE overflow is the 3,700 pins and the twin ring's routes over pvg2_p3, not this ring"
+ }
+}
