@@ -82043,3 +82043,4 @@ Verdict: REQUEST-CHANGES only for item 2 (one-line fix + test); after that I wou
 Scratch deleted; no hub writes.
 - 09:49 DIE-QC epyc14 scratch2 free 1909 GB, falling 83 GB/h, floor ETA 22 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-19 09:50 PST FLEET epyc8 disk 09:50 PST: 96% used, 367 GB free
+- OPS-LANE 09:50 PST trend: intel3 scratch2 232182 MB.
