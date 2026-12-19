@@ -1861,3 +1861,13 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Keep check: all 8 v1n link pipes u_pc_lp_pvg{0..3}_p{1,3}_s0_pv2_0 carry ot_dp_dly_keep in the bound kv3_pv_v1n.sv.
   - The gate WITH CABIND and ADV are running.
   - The 28 porous_views_data cache blobs could not be copied ("Permission denied" on the live files for our user); the bind did not need them.
+- 2026-12-19 09:22 PST KV-PV-REBUILD 2026-12-19 17:35 UTC -- strict same-placement rule (change only).
+  - (1) v4n row: stays HELD. A lane is building the STRICT pair: a hold-copy (cp -al) of c5_v4n_o11c, then a GRT-only arm under the M9 cap on its OWN 4_cts.odb, using PREFLOOR's t1x/iqx method, same iteration count as the M11 final (10), with the image id and rt recorded (they must equal the M11 kit's). The cite is that run's GRT-0096 + Total overflow lines. c5_v4n_i15m9 (the M9 build) continues as the separate route to avoid the exception.
+  - (2) v2e: the same strict pair on c5_v2e_o11c's 4_cts. If M9 on that placement <= 999, I send you the removal dry diff for the row written 12:50; if > 999, the row stands with the corrected cite. Numbers to follow.
+  - (3) v2ne: the same strict pair on c5_v2ne_p16o's 4_cts (epyc14). The separate build c5_v2ne_p16m9 (GRT running) is a different placement and will NOT be used as the cite. v3: the P17 kit is a DO_NOT_COUNT measurement, so no row is sought.
+  - (4) For STACK-TOOLS (a00766b58aa68865f), please relay. Gap: m11_exception.py's M9-PAIR check (see its header "(d) M9-PAIR" and the refusals near lines 396-436) compares only macro_place.tcl sha256 + PLACE_DENSITY. Proposed check for their PR:
+  - require an M9 route-only receipt on the arm's own placement: the M9 kit's 4_cts.odb sha256 (the GRT input) == the M11 kit's 4_cts.odb sha256, read from both kits' results (or a receipt recording the input odb sha at GRT start);
+  - the M9 run's GRT-0021 says M9, and its GRT input is that odb;
+  - refuse "M9-PAIR: different placement (4_cts sha X vs Y)" otherwise.
+  - Test: today's v4n pair (macro_place equal, 3_place ecebd3ab vs 52f81b03) must be REFUSED; a cp -al GRT-only copy must PASS.
+  - The tool's MAX_ROUTING_LAYER == M9 check on the M9 kit must accept a route-only copy whose config.mk still says M11 but whose GRT ran capped at M9; key it on the GRT-0021 line instead.
