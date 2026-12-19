@@ -2541,3 +2541,10 @@ Prediction: M11 total <= 999 is NOT claimed. The claim is that the H overflow at
   - Those strips hold 27 plan objects: 11 clock taps, 4 landing relays, 2 reader stages, rst_rl_227, reset local tap [89.661, 950.388], and 8 station points.
   - That is a reset-tree re-derive, so the event is held until the c3xx_m11 baseline (oth-ubuntu-2374142-1797689750) stops and its hot box is re-read in the re-shaped frame.
 - S81-SVC-PLAN dropped all 14 c3x ops; its gates gate_compositeA2n and gate_compositeB2n run with 28 ops each. t5 uxr north is kept: a y move is unaffected by MY.
+
+### 12-19 ~16:30Z row_gate verdicts (my own gates)
+- **c3x_east_60p48, t5_east_60p48 and c3x_xfrow_east_34p56_outline_60p48: NOT-READY at G0.** Example error: "port x_E2_out__0 geometry N [17489.308, 17729.472] != src type geometry N [17549.788, 17789.952] in the die frame". This is the same cause S81-SVC-PLAN found: a type-only outline edit on an orient-MY slot.
+  - All three are withdrawn. Their replacement is S81-SVC-PLAN's rigid_refloor re-shape.
+- **t9_ringrouter_east_bank0_pitch: NOT-READY on infra only** ("ot-tree-fork rc 5": the epyc9 fork guard needs 300 GB free; epyc9 had 365 GB and a 79 GB tree would leave 286).
+  - Relaunched on intel2 as gate_t9_ringrouter_east_bank0_pitch_i2 (unit oth-ubuntu-1492517-1797695519). PREFLIGHT PASS.
+- **t8_uxr_east_34p56, t7_bank2_pitch_51p84 and t5_uxr_north_77p76:** still running on epyc9, past G0, in bind.

@@ -80296,3 +80296,12 @@ RECOMMENDATION: KEEP the exclusion; it needs a DIE-QC ruling on which tap layout
   NO-PROGRESS epyc9 ot_s81sl_leaf__t56 s2close.queue stage 7.4 h job 7.4 h: no new meaningful log line for 7.4 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/0c7a8d94236b/tools/die_plan/hold_eco_intern
   NO-PROGRESS epyc7 hubWi_pt - stage 0.0 h job 2.2 h: no stage log, cpu idle 0.0 cores, job 2.2 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 2.5 h: no stage log, cpu idle 0.0 cores, job 2.5 h (hung)
+### 12-19 ~16:30Z row_gate verdicts (my own gates)
+- **c3x_east_60p48, t5_east_60p48 and c3x_xfrow_east_34p56_outline_60p48: NOT-READY at G0.** Example error: "port x_E2_out__0 geometry N [17489.308, 17729.472] != src type geometry N [17549.788, 17789.952] in the die frame". This is the same cause S81-SVC-PLAN found: a type-only outline edit on an orient-MY slot.
+  - All three are withdrawn. Their replacement is S81-SVC-PLAN's rigid_refloor re-shape.
+- **t9_ringrouter_east_bank0_pitch: NOT-READY on infra only** ("ot-tree-fork rc 5": the epyc9 fork guard needs 300 GB free; epyc9 had 365 GB and a 79 GB tree would leave 286).
+  - Relaunched on intel2 as gate_t9_ringrouter_east_bank0_pitch_i2 (unit oth-ubuntu-1492517-1797695519). PREFLIGHT PASS.
+- **t8_uxr_east_34p56, t7_bank2_pitch_51p84 and t5_uxr_north_77p76:** still running on epyc9, past G0, in bind.
+- OPS-LANE 07:53 PST epyc13 canary 256 MB dsync: 54.606161641 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
+- 2026-12-19 07:53 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797695579 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-19 15:53 UTC: BATCH ADMITTED dsdv_slice_lepe_nh_mus_C__t1 -> epyc9, ot unit oth-ubuntu-1298345-1797694880; spec .../private_specs/S81-DSDV-PREFLOOR/s81_dsdv_slice_lepe_nh_mus_C__t1_1219073143/spec.json (sha256 f16986ac0bbb1a46); arm epyc9 .../lepe_nh_mus_t1_live/m11/gen/dsdv_slice_lepe_nh_mus_C__t1 (new dirs, not the old lepe_nh_mus kit); GATES PASS (PG-CORECONN-2 0, xrt1 aaece3e8b30176a7, pin_track PASS); macro_place sha256 a58866289971f5b9; image openroad/orfs:asap7lock-ot6-e13-0ccf995a, container .Image VERIFIED sha256:0ccf995aeaef0424c9c636e39491c980f3a06d6deb0d4cf9c7afc5e2cc25bd6d; goal grt, measurement, DO_NOT_COUNT, OT_GRT_ABORT 0, NOPROG-KEEP row, 72 h lease; GRT reports copied to hub evidence/S81-DSDV-PREFLOOR/dsdv_slice_lepe_nh_mus_C__t1/.
