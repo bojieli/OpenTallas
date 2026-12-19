@@ -80277,3 +80277,4 @@ RECOMMENDATION: KEEP the exclusion; it needs a DIE-QC ruling on which tap layout
   No power-correct u_xr regen is needed, and none is possible from views: gen_phys PG-CORECONN-2 skips u_xr because 'M5 PG pins buried under OBS on M6; no landing for core_pg_connect'. Both the 11-30 view c1f0a4ab and the exact view aaece3e8 put VDD/VSS on M5 under M6 OBS (the exact form changes only M4), so a regen with the exact view writes the same pdn.tcl skip.
   The skip is report-only (PG-CORECONN-4R: no macro grid; the sign-off pg_connectivity check is the measure), and u_xr IS powered: the tile M6 straps' via5_6 land on all 46 VDD + 46 VSS pin shapes, and the short scan's macro_overlaps is 0.
   So the A' M9/M11 pair is as power-correct as any regen would be. Mark 1 text corrected accordingly (RECORD_MARKS.txt).
+- 2026-12-19 07:50 PST FLEET epyc8 disk 07:50 PST: 90% used, 742 GB free
