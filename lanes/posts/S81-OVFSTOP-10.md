@@ -2179,3 +2179,8 @@ My own pairs, checked (EXTRACTED):
   - Do NOT use the sealed plan copy 6688cc8d, which resolves the old xrt_rfj_1104 view.
   - The formG source tree exists on epyc13, intel2, intel3, epyc7 and epyc9.
   - The rebuilt kit's xrt1 is aaece3e8 (macro_views row shows `88d1ce73 -> lef_view_store/aaece3e8`). Owners: S81-DSDV-PREFLOOR (12), S81-LEPW-MUS builders (6), the orphaned vl3s sources (25).
+- **12-19 t9 exception row REPLACED (COORD 'write now'):** M11 cite t9_m11 (1,550) -> exporting arm epyc9 ae_t9_arm (968).
+  - Method: `flock lanes/ ow_apply.py --replace --bak-tag ovfstop10-t9cite`, under the writer's directory lock.
+  - Ledger sha c00a506170901cf8 -> 294d9a6b91d89707. diff = 1 line (150c150), identical to the dry diff. Backup .bak-ovfstop10-t9cite-*.
+  - Hub commit aefb01dcf97.
+  - Re-validation: m11_exception.py has no `check` verb, so I re-ran `add --dry-run` against the ledger minus the t9 row. The regenerated row is byte-identical to the written row, and the unit has exactly 1 row.
