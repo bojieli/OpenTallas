@@ -518,7 +518,11 @@ def test_a_record_under_an_unconfirmed_struck_or_expired_row_keeps_the_old_stack
         shutil.copy(exc, lanes / "M10-M11-EXCEPTIONS.tsv")
         assert sha in TM.old_stack(str(lanes)), state                                              # still marked: not a granted exception
     (lanes / "M10-M11-EXCEPTIONS.tsv").write_text(exc.read_text() + "%s\tM11\tcounted\tS81\tcounted (baseline)\tS81\t-\n" % NEW)
-    assert sha not in TM.old_stack(str(lanes))                                                    # the control: a `counted` row does except it
+    assert sha in TM.old_stack(str(lanes))                                                        # a counted M11 row with a blank sha excepts nothing (#379: M11 needs a bound database)
+    (lanes / "M10-M11-EXCEPTIONS.tsv").write_text(exc.read_text() + "%s\tM11\tcounted\tS81\tcounted (baseline)\tS81\t%s\n" % (NEW, sha[:12]))
+    assert sha not in TM.old_stack(str(lanes))                                                    # the control: a `counted` row bound to the record's database does except it
+    (lanes / "M10-M11-EXCEPTIONS.tsv").write_text(exc.read_text() + "%s\tM11\tcounted\tS81\tcounted (baseline)\tS81\t%s\n" % (NEW, "cd" * 6))
+    assert sha in TM.old_stack(str(lanes))                                                        # bound to ANOTHER database: still marked
 
 
 # ---- postgen fail-closed branches ---------------------------------------------------------------------------------------------------------
