@@ -6250,3 +6250,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel2 | 798 / 1007 | 613 | 17.67 / 112 | ? / ? | -
 - 2026-12-19 06:24 PST ALERT [FLEET-OPS-R -> COORD] lane quota: SIGN-QC-HEAD-R2 on epyc7 wrote 33 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-19 07:05 PST HOST-REPORT 2026-12-19 07:05 | tolera L34.53/112 units0 free604G | loved- L100.53/96 units21 free3470G | outgoi L18.58/96 units21 free833G | renewe L39.53/96 units32 free435G | civil- L27.47/96 units9 free202G | mighty L32.77/96 units28 free3137G | exact- L126.31/96 units29 free2008G | helped L18.96/112 units11 free394G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-19 07:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
