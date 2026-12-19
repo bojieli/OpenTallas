@@ -87623,3 +87623,5 @@ intel3: ok
   epyc14 | 571 / 1007 | 2192 | 66.51 / 96 | ? / ? | -
   intel3 | 728 / 1007 | 389 | 40.54 / 112 | ? / ? | -
   intel2 | 718 / 1007 | 647 | 46.01 / 112 | ? / ? | -
+- OPS-LANE 00:06 PST trend: epyc10 scratch2 107855 MB (floor 50 GB), epyc14 scratch2 2245136 MB (floor 150 GB).
+- 2026-12-19 00:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
