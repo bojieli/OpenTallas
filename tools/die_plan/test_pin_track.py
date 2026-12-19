@@ -198,6 +198,30 @@ def test_plan_renamed_copy_of_another_macro_stays_unjudged(tmp_path):
     assert "LIST PINTRACK judged=0 unjudged=1 (1 LEF/module pair(s) not read)" in out
 
 
+@pytest.mark.parametrize("macro, lef_name, module", [
+    # #366 review: a bare prefix is not a name -- after the module there must be '_', '.' or the end
+    ("ot_s81sl_xrt10", "ot_s81sl_xrt10.lef", "ot_s81sl_xrt1"),
+    ("ot_hdc_v41x_attn_tr_x16_bb", "ot_hdc_v41x_attn_tr_x16_bb.lef", "ot_hdc_v41x_attn_tr_x"),
+    ("ot_hdc_v41x_attn_tr_xy", "ot_hdc_v41x_attn_tr_xy.lef", "ot_hdc_v41x_attn_tr_x"),
+    ("views_a", "ot_s81sl_xrt10.lef", "ot_s81sl_xrt1"),                  # the LEF basename alone is a bare prefix
+])
+def test_plan_bare_prefix_of_another_name_stays_unjudged(tmp_path, macro, lef_name, module):
+    out = PT.plan_findings(*_single_macro_plan(tmp_path, macro, lef_name, module))
+    assert fails(out) == [], out
+    assert any(x.startswith(f"WARN PINTRACK-UNJUDGED {module}: hard-core LEF lef/{lef_name} has no MACRO {module} (its only MACRO "
+                            f"{macro} is not named after it)") for x in out), out
+
+
+@pytest.mark.parametrize("macro, lef_name", [
+    ("ot_attn_x_xoff16", "views_16.lef"),      # MACRO name: module + '_'
+    ("views_a", "ot_attn_x.lef"),              # LEF basename: module + '.'
+    ("views_b", "ot_attn_x_xoff24.lef"),       # LEF basename: module + '_'
+])
+def test_plan_names_after_the_module_at_a_boundary_are_judged(tmp_path, macro, lef_name):
+    out = PT.plan_findings(*_single_macro_plan(tmp_path, macro, lef_name, "ot_attn_x"))
+    assert len(fails(out)) == 1 and fails(out)[0].startswith("FAIL PINTRACK t9: hard core u_c.u_xr (ot_attn_x R0)"), out
+
+
 def test_plan_two_macros_none_named_after_the_module_stay_unjudged(tmp_path):
     raw, plan = _plan(tmp_path, [6.4, 6.4], [0.0, 0.032])
     (tmp_path / "lef" / "ot_xr.lef").write_text(_two_macro_lef())
