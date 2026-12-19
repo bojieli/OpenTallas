@@ -1762,3 +1762,7 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Side findings:
   - NEXT_ITERATION for v1n records PLACE_DENSITY 0.35, but config.mk:17 and 3_3_place_gp.log:830 say 0.5: the classifier reads a wrong value (tools issue).
   - v1n 3_4_place_resized.odb and 3_5_place_dp.odb are 0 bytes on epyc14.
+- 2026-12-19 07:27 PST KV-PV-REBUILD 2026-12-19 15:35 UTC -- v3 P17 M11 measurement kit: lint result, completing the receipt (change only).
+  - c5_v3_p17m (epyc7, unit runitem-kv3_pv_v3-a56a40f7) is past gen and in place since 15:26Z; config MAX_ROUTING_LAYER M11.
+  - gen_lint.log (EXTRACTED): 'GEN_LINT PASS issues 0'; pins_vs_plan, clock_export_form, macro_tcl, kit_rtl_paths, rtl_check, memory_bits, key_resolve and seat_miss all PASS; bump_pin_at_macro, abstract_via_obs and macro_site_count NA.
+  - The lint set has no separate PINTRACK key; pin placement is covered by pins_vs_plan PASS plus the io.tcl scan of the dry gen (17,215 pins, 0 overlapping pairs).
