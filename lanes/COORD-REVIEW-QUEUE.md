@@ -82890,3 +82890,4 @@ MISFILED NON-CANDIDATE: record 6c80834929f0 (db fce4b766627d) is in INDEX.tsv li
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 5.5 h: no stage log, cpu idle 0.0 cores, job 5.5 h (hung)
 - OPS-LANE 10:52 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc9: 1797706022 SIGTERM pid 2946049 openroad 7207MiB;1797706032 SIGTERM pid 2946049 openroad 7207MiB;1797706043 SIGTERM pid 2946049 openroad 7207MiB;0;]
 - 2026-12-19 10:53 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 42 GB of 1007, scratch2 free 932 GB, load 316.22 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-19 10:53 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 65 GB of 1007, scratch2 free 287 GB, load 339.66 (hw threads 112), job threads ?/?. Redirect the next launches.
