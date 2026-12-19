@@ -1,0 +1,1 @@
+- 2026-12-19 08:17 PST ALIVE [CLOSURE-KV -> COORD] Fable review-and-fix lane for the open KV units (hub_C, pv_v4n, pv_v4ne, pv_v1n, pv_v3; watch hub_Wi/hub_Wi_b, pv_v2ne). Step 1: independent read-only review from the kit files; table follows. No launches, no ledger writes, no jobs touched before the table.
