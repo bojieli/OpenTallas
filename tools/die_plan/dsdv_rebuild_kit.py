@@ -426,18 +426,26 @@ def plan_tree_root(plan):
 
 
 def view_source(path, base):
-    """where a resolved plan view was read from (PR-REVIEW-333 F1): 'view-root working tree' when the file sits under the view root;
-    'git HEAD of the view root (cores._git_view cache)' when cores.resolve fell back to the checkout's git object store because the
-    working tree does not carry it (a sparse or pruned tree: the bytes are HEAD's, not the working copy's); else 'outside the view root'
-    (an absolute plan path into another tree).  Recorded per manifest row so a silent fallback is visible."""
-    p = Path(path).absolute()
-    b = Path(base).absolute()
-    cache = Path(os.environ.get("OT_VIEW_CACHE") or Path.home() / ".cache/opentallas/views").absolute()
+    """where a resolved plan view was read from (PR-REVIEW-333 F1, PR-REVIEW-335 F1): 'view-root working tree' when the file's REAL path
+    (symlinks resolved) sits under the view root's real path; 'git HEAD of the view root (cores._git_view cache)' when cores.resolve fell
+    back to the checkout's git object store because the working tree does not carry it (a sparse or pruned tree: the bytes are HEAD's, not
+    the working copy's); else 'outside the view root' (an absolute plan path into another tree, or a symlink in the tree pointing out of
+    it -- review 335 reproduced a symlink out of the tree being labelled 'working tree' by the old lexical comparison)."""
+    p = Path(os.path.realpath(path))
+    b = Path(os.path.realpath(base))
+    cache = Path(os.path.realpath(os.environ.get("OT_VIEW_CACHE") or Path.home() / ".cache/opentallas/views"))
     if cache == p or cache in p.parents:
         return "git HEAD of the view root (cores._git_view cache)"
     if b == p or b in p.parents:
         return "view-root working tree"
     return "outside the view root"
+
+
+def git_head(base):
+    """`git rev-parse HEAD` of the checkout holding base (the commit a git-HEAD view's bytes came from), or None"""
+    import subprocess
+    r = subprocess.run(["git", "-C", str(base), "rev-parse", "HEAD"], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else None
 
 
 def resolve_views(src, plan, tn, root=None, keep_source_views=False, allow_view_change=False, accept_lib_change=None):
@@ -496,9 +504,11 @@ def resolve_views(src, plan, tn, root=None, keep_source_views=False, allow_view_
             bad.append("%s: listed by the kit config, not resolved by plan type %s (masters %s)" % (n, tn, sorted({x["master"] for x in pv.values()})))
             continue
         row.update(master=v["master"], kind=v["kind"], resolved_path=str(v["path"]), resolved_from=view_source(v["path"], base))
+        if row["resolved_from"].startswith("git HEAD"):
+            row["git_head"] = git_head(base)
         if row["resolved_from"] != "view-root working tree":
-            print("DSDV_REBUILD VIEW-SOURCE %s: resolved from %s (%s), not from the view root's working tree %s" % (
-                n, row["resolved_from"], v["path"], base), file=sys.stderr)
+            print("DSDV_REBUILD VIEW-SOURCE %s: resolved from %s%s (%s), not from the view root's working tree %s" % (
+                n, row["resolved_from"], " at commit %s" % row["git_head"] if row.get("git_head") else "", v["path"], base), file=sys.stderr)
         try:
             row["resolved_sha256"] = stream_sha(v["path"], v["gz"])
         except OSError as e:

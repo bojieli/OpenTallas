@@ -700,3 +700,39 @@ def test_design_change_still_refused_under_the_default_root(tmp_path, monkeypatc
     monkeypatch.delenv("OT_REPO_ROOT", raising=False)
     err = refused(capsys, lambda: D.rebuild(src, out, plan, "dp_x", accept_lib_change="FF-LIB-REGEN 11-24 exact FF"))
     assert "design" in err.lower() or "SIZE" in err
+
+
+
+def test_symlink_out_of_the_tree_is_not_labelled_working_tree(tmp_path, monkeypatch):
+    """PR-REVIEW-335 F1: a symlink inside the view root pointing OUTSIDE it is 'outside the view root' (realpath), not 'working tree'"""
+    monkeypatch.setenv("OT_VIEW_CACHE", str(tmp_path / "cache"))
+    root = tmp_path / "tree"
+    (root / "views").mkdir(parents=True)
+    ext = tmp_path / "elsewhere" / "ot_m.lef"
+    ext.parent.mkdir()
+    ext.write_text(NEW_LEF)
+    (root / "views" / "ot_m.lef").symlink_to(ext)
+    assert D.view_source(root / "views" / "ot_m.lef", root) == "outside the view root"
+
+
+def test_view_absent_from_working_tree_but_at_head_is_recorded_with_the_commit(tmp_path, monkeypatch, capsys):
+    """PR-REVIEW-335 F2 end to end: the plan view is committed in the view root's git checkout but missing from its working tree;
+    cores.resolve reads it from HEAD (the _git_view cache) and the manifest row + stderr say so, with the HEAD commit."""
+    import subprocess
+    src, _plan, out, root = view_setup(tmp_path, monkeypatch)
+    monkeypatch.setenv("OT_VIEW_CACHE", str(tmp_path / "viewcache"))
+    monkeypatch.delenv("OT_REPO_ROOT", raising=False)
+    git = lambda *a: subprocess.run(["git", "-C", str(root), *a], check=True, capture_output=True, text=True).stdout.strip()
+    git("init", "-q")
+    git("add", "-A")
+    git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "views")
+    head = git("rev-parse", "HEAD")
+    (root / "views/eol_1130/ot_m.lef").unlink()                       # gone from the working tree, still at HEAD
+    ok, man = D.rebuild(src, out, _plan, "dp_x", view_root=root, accept_lib_change="FF-LIB-REGEN 11-24 exact FF")
+    err = capsys.readouterr().err
+    assert ok, man["check"]
+    row = next(r for r in man["macro_views"]["files"] if r["name"] == "ot_m.lef")
+    assert row["resolved_from"] == "git HEAD of the view root (cores._git_view cache)"
+    assert row["git_head"] == head
+    assert row["resolved_sha256"] == hashlib.sha256(NEW_LEF.encode()).hexdigest()
+    assert "DSDV_REBUILD VIEW-SOURCE ot_m.lef: resolved from git HEAD" in err and head in err
