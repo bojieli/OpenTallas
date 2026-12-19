@@ -80772,3 +80772,4 @@ not a registered arm and not same-placement with the M11 arm.  Stopped 16:36 UTC
 S81-DSDV-PREFLOOR; OT-KILL-LEDGER t 16:36:28Z).  The lepe_nh_mus M9 pair is instead built like t6's: a sha-verified copy of the
 M11 arm (lepe_nh_mus_t1_live/m11, unit oth-ubuntu-1298345-1797694880, image 0ccf995aeaef) through its 4_cts.odb, MAX_ROUTING_LAYER
 M9 labelled, the same image 0ccf995aeaef pinned via OT_KIT_ORFS_IMAGE and docker-inspected; prediction unchanged.
+- OPS-LANE 08:38 PST trend: epyc10 scratch2 193827 MB (floor 50 GB), epyc14 scratch2 2031442 MB (floor 150 GB).
