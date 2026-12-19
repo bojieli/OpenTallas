@@ -1102,3 +1102,26 @@ Overlay route = tools/die_plan/type_overlay.py (kit_wave private-spec --overlay;
 Decision needed (COORD): register a corrected t4 lever (e.g. contents overlay moving the g_bank[1] u_mem column west by
 34.56 um into the 70-um gap to g_bank[0], widening the bank1/bank2 channel from 69 to ~104 um) and a t3 lever that is
 positions-only (u_xr move), each with a new prediction, or drop both.  No kit, overlay file or job was created.
+
+
+## 2026-12-19 05:55 PST [DSDV-PREFLOOR] t6 LIVE-PLAN REGEN: gates PASS, M11 arm launching (COORD 12-19 order 1) -- posted BEFORE launch
+
+Spec: intel2:/home/ubuntu/coord/autopilot/private_specs/S81-DSDV-PREFLOOR/s81_dsdv_slice_c1x_C__t6_1219045706/spec.json (sha256
+f99448ae4df43a34...); kit_wave private-spec s81 dsdv_slice_c1x_C__t6 --plan formG plan_s81_formG2g_nonsvc_1203.json (33aebeb712b4)
+--bind-out formG postbind out --rt dcdb0ae28da3 --host epyc7 --ab OT_LEF_STRICT=1 --goal place; outline 1442.88x1226.88 = counted.
+Generated kit epyc7:/srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/livegen_c1x_t6/gen/dsdv_slice_c1x_C__t6 (gen, gen_kit,
+stack13_postgen PASS; run-item still in gen_lint).  M11 arm built from it ONCE: dsdv_rebuild_kit --plan <live> --narrow
+--keep-source-views --no-ff-swap --max-layer M11 --driver <gen run_kit.sh> -> DSDV_REBUILD PASS ->
+epyc7:/srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/t6_live/m11/gen/dsdv_slice_c1x_C__t6.
+GATES on the M11 arm (script /tmp/s81preflo/t6live_gates.sh; PINTRACK with PR #345's pin_track.py at 144823531224):
+- grep -c PG-CORECONN-2 pdn.tcl = 0  PASS
+- macros/ot_s81sl_xrt1.lef sha256 aaece3e8b30176a7  PASS
+- macros/ot_s81dv_norm_finish.lef sha256 556d1a06e57bdcde, PG pins VDD, VSS (xfin_signed_1126sgn)  PASS
+- PINTRACK: `pin_track.py kit` -> PASS macro_pin_track (47 macros, 2114 M6/M7 signal pins on track).  NOTE: u_xr is MX in the
+  plan of record (440.748, 993.636; y mod 0.064 = 0.036), not R0 -- the "R0 y mod 0.064 = 0.028" form of the rule is the R0 case;
+  the checker applies the orientation and passes.
+macro_place.tcl sha256 7b2bc317f249778d (the M9 arm will carry the SAME file: it is built from the M11 arm's own CTS result,
+MAX_ROUTING_LAYER = M9, GRT only, resume plan written by hand and labelled -- identical placement by construction).
+Labels: DO_NOT_COUNT, LAYER_PROBE (measurement), OT_GRT_ABORT = 0, OT_AUTO_EXPORT = 0 (config.mk sha256 556d949361bed8b5),
+.no-ff-swap, 72 h lease on t6_live, NOPROG-KEEP rows t6_live/m11 + t6_live/m9.  Launch: epyc7, --mem 48, --priority die,
+OT_LAYER_PROBE=1, goal grt.  The c1x_t6.m11eol swap arm is untouched; no exception row is written.

@@ -1662,3 +1662,4 @@
 2026-12-18 16:41 run 1218164122-1b88ae9c	KV	kv3_pv_v2e	stage1 yes signed no	stage1 yes signed no	counted database swapped: database fb1910d6309c -> 1aaa5b470ae4, record 54d257e3474f -> cadce7c8963f (count unchanged)
 2026-12-18 21:41 run 1218214119-060f3baf	S81	col_h9_r0_p2__t1__cl9f71e63d__pv291547b4	stage1 no signed no	stage1 yes signed no	new record / database cb39b6c98c7f
 2026-12-18 23:41 run 1218234125-1f428d91	KV	kv3_pv_v3e	stage1 no signed no	stage1 yes signed no	new record / database c1fea24e75d8
+2026-12-19 05:41 run 1219054127-db6b7d34	KV	kv3_pv_v4e	stage1 yes signed no	stage1 yes signed no	counted database swapped: database d5cedea3b555 -> bfe98de623ce, record 9a277808c988 -> 811e83e28b89 (count unchanged)

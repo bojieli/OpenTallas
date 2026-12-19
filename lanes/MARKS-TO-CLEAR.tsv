@@ -1313,4 +1313,3 @@ KV	kv3_sys_c	slot-fit	OUTLINE-OWED: plan row owed: record 2160x1036.8 vs plan 43
 KV	kv3_hgi	slot-not-checked	NOT-CHECKED: not read	KV-DISPATCH	check-only	pin dump of the cited database or plan ports for the unit (DIE-FIT)	routed
 KV	kv3_hub_Ei	slot-not-checked	NOT-CHECKED: not read	KV-DISPATCH	check-only	pin dump of the cited database or plan ports for the unit (DIE-FIT)	routed
 KV	kv3_io_cor	slot-not-checked	NOT-CHECKED: not read	KV-DISPATCH	check-only	pin dump of the cited database or plan ports for the unit (DIE-FIT)	routed
-KV	kv3_pv_v4e	trim-spacing	post-route strap trim: 52 new M5 Metal Spacing marker(s) in a fresh check_drc (markers 1925 -> 1923; measured by KV-PV-STRAP drt::check_drc before/after (pg_strap_trim drc.tcl, openroad/orfs:asap7lock	KV-PV	re-route	KV post-route strap trim moved strap starts: fresh check_drc shows new M5 Metal Spacing markers the router's count does not see; the halo rebuild replaces the record	routed
