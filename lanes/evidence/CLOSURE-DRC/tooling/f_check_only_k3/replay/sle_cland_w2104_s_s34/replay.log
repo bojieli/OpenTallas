@@ -1,0 +1,6 @@
+== 2026-12-19T18:22:29Z sle_cland_w2104_s_s34 346edbc718dbe4774a0860bd7c11f7b2cdad75bbc5d444cd23afa9c353d4e6b7 on epyc14 image 0ccf995aeaef rt /srv/opentallas-scratch2/claude/rt/a54046a816b7 PR route_bind.py 7d11124a9bb2
+PR rc=0 ROUTE_BIND OK sha 346edbc718db drc 0 obstructions 0 design 0
+PR-RECEIPT {"drc": 0, "violations": 0, "markers_total": null, "markers_exempt": null, "obstructions": 0, "open_nets": 0, "written_by": "route_bind"}
+K3EX K3 total 0 exempt 0 left 0
+COMPARE sle_cland_w2104_s_s34 PR total/exempt/left None None 0 | k3_exempt total/exempt/left 0 0 0 | DISAGREE
+== 2026-12-19T18:32:09Z sle_cland_w2104_s_s34 done

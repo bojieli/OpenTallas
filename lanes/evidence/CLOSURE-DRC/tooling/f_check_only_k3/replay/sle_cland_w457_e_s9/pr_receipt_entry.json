@@ -1,0 +1,179 @@
+{
+ "kind": "router",
+ "odb": "6_final.odb",
+ "odb_sha256": "dbc8f86a87b7fdce6a7802e921382d240bc028763c655c704560baf79d7000a1",
+ "drc": 0,
+ "antenna": null,
+ "tool": "route_bind check-only",
+ "how": "router check-only (detailed_route -droute_end_iter 0 on a copy that the geometry digest shows equal to this database); count = its DRC report; 13 of 13 markers clock/NDR M1/M2 exempt (measured)",
+ "written_by": "route_bind",
+ "report": "route_binding.dbc8f86a87b7fdce.drc.rpt",
+ "report_sha256": "d2a09ff0ea41a694ae74158ce5b1781c7e3c9293a45e49003839b38019c02dcd",
+ "violations": 13,
+ "obstructions": 0,
+ "open_nets": 0,
+ "nets_checked": 12947,
+ "evidence": {
+  "rpt": "route_binding.dbc8f86a87b7fdce.drc.rpt",
+  "rpt_sha256": "d2a09ff0ea41a694ae74158ce5b1781c7e3c9293a45e49003839b38019c02dcd",
+  "log": "route_binding.dbc8f86a87b7fdce.router.log",
+  "log_sha256": "f11078a572a9817ec060771ed9da5c4cdafdebbc2567af061a5ed855f845da37"
+ },
+ "markers_total": 13,
+ "markers_exempt": 13,
+ "exempt_nets": [
+  "VDD",
+  "VSS",
+  "clk",
+  "clknet_0_clk",
+  "clknet_0_fclk",
+  "fclk"
+ ],
+ "exempt_first": [
+  "Metal Spacing | srcs: net:VDD net:clknet_0_clk | bbox = (7.7940, 27.8190) - (7.8300, 27.8370) on Layer M1",
+  "Metal Spacing | srcs: net:VDD net:clknet_0_clk | bbox = (7.7980, 27.8190) - (7.8350, 27.8460) on Layer M2",
+  "Metal Spacing | srcs: net:VDD net:clknet_0_fclk | bbox = (13.7340, 71.5590) - (13.7700, 71.5770) on Layer M1",
+  "Metal Spacing | srcs: net:VDD net:clknet_0_fclk | bbox = (13.7380, 71.5590) - (13.7750, 71.5860) on Layer M2",
+  "Metal Spacing | srcs: net:VDD net:clknet_0_fclk | bbox = (23.2510, 47.7990) - (23.3510, 47.8260) on Layer M2",
+  "Metal Spacing | srcs: net:VDD net:clknet_0_fclk | bbox = (30.6310, 71.5590) - (30.7310, 71.5860) on Layer M2",
+  "Metal Spacing | srcs: net:VSS net:clknet_0_clk | bbox = (7.9020, 66.4290) - (7.9380, 66.4470) on Layer M1",
+  "Metal Spacing | srcs: net:VSS net:clknet_0_clk | bbox = (7.9060, 66.4290) - (7.9430, 66.4560) on Layer M2",
+  "Metal Spacing | srcs: net:clk inst:clk_tb0_d0 | bbox = (1.2280, 45.2970) - (1.2420, 45.3150) on Layer M1",
+  "Metal Spacing | srcs: net:clk | bbox = (1.2060, 45.2340) - (1.2420, 45.2680) on Layer M1",
+  "Metal Spacing | srcs: net:clknet_0_fclk | bbox = (23.2740, 47.8170) - (23.2920, 47.8460) on Layer M1",
+  "Metal Spacing | srcs: net:fclk net:VDD | bbox = (22.1580, 47.7990) - (22.1940, 47.8170) on Layer M1",
+  "Metal Spacing | srcs: net:fclk net:VDD | bbox = (22.1620, 47.7990) - (22.1990, 47.8260) on Layer M2"
+ ],
+ "measured": [
+  {
+   "marker": "Metal Spacing | srcs: net:VDD net:clknet_0_clk | bbox = (7.7940, 27.8190) - (7.8300, 27.8370) on Layer M1",
+   "spacing": 18,
+   "shapes": [
+    30,
+    4
+   ],
+   "inst_on_net": true,
+   "gap": 18.0
+  },
+  {
+   "marker": "Metal Spacing | srcs: net:VDD net:clknet_0_clk | bbox = (7.7980, 27.8190) - (7.8350, 27.8460) on Layer M2",
+   "spacing": 18,
+   "shapes": [
+    9,
+    3
+   ],
+   "inst_on_net": true,
+   "gap": 27.0
+  },
+  {
+   "marker": "Metal Spacing | srcs: net:VDD net:clknet_0_fclk | bbox = (13.7340, 71.5590) - (13.7700, 71.5770) on Layer M1",
+   "spacing": 18,
+   "shapes": [
+    26,
+    5
+   ],
+   "inst_on_net": true,
+   "gap": 18.0
+  },
+  {
+   "marker": "Metal Spacing | srcs: net:VDD net:clknet_0_fclk | bbox = (13.7380, 71.5590) - (13.7750, 71.5860) on Layer M2",
+   "spacing": 18,
+   "shapes": [
+    6,
+    3
+   ],
+   "inst_on_net": true,
+   "gap": 27.0
+  },
+  {
+   "marker": "Metal Spacing | srcs: net:VDD net:clknet_0_fclk | bbox = (23.2510, 47.7990) - (23.3510, 47.8260) on Layer M2",
+   "spacing": 18,
+   "shapes": [
+    6,
+    3
+   ],
+   "inst_on_net": true,
+   "gap": 27.0
+  },
+  {
+   "marker": "Metal Spacing | srcs: net:VDD net:clknet_0_fclk | bbox = (30.6310, 71.5590) - (30.7310, 71.5860) on Layer M2",
+   "spacing": 18,
+   "shapes": [
+    6,
+    3
+   ],
+   "inst_on_net": true,
+   "gap": 27.0
+  },
+  {
+   "marker": "Metal Spacing | srcs: net:VSS net:clknet_0_clk | bbox = (7.9020, 66.4290) - (7.9380, 66.4470) on Layer M1",
+   "spacing": 18,
+   "shapes": [
+    23,
+    4
+   ],
+   "inst_on_net": true,
+   "gap": 18.0
+  },
+  {
+   "marker": "Metal Spacing | srcs: net:VSS net:clknet_0_clk | bbox = (7.9060, 66.4290) - (7.9430, 66.4560) on Layer M2",
+   "spacing": 18,
+   "shapes": [
+    9,
+    3
+   ],
+   "inst_on_net": true,
+   "gap": 27.0
+  },
+  {
+   "marker": "Metal Spacing | srcs: net:clk inst:clk_tb0_d0 | bbox = (1.2280, 45.2970) - (1.2420, 45.3150) on Layer M1",
+   "spacing": 18,
+   "shapes": [
+    5,
+    9
+   ],
+   "inst_on_net": true,
+   "gap": 18.0
+  },
+  {
+   "marker": "Metal Spacing | srcs: net:clk | bbox = (1.2060, 45.2340) - (1.2420, 45.2680) on Layer M1",
+   "spacing": 18,
+   "shapes": [
+    5
+   ],
+   "inst_on_net": true,
+   "notch_clear": true
+  },
+  {
+   "marker": "Metal Spacing | srcs: net:clknet_0_fclk | bbox = (23.2740, 47.8170) - (23.2920, 47.8460) on Layer M1",
+   "spacing": 18,
+   "shapes": [
+    4
+   ],
+   "inst_on_net": true,
+   "notch_clear": true
+  },
+  {
+   "marker": "Metal Spacing | srcs: net:fclk net:VDD | bbox = (22.1580, 47.7990) - (22.1940, 47.8170) on Layer M1",
+   "spacing": 18,
+   "shapes": [
+    4,
+    33
+   ],
+   "inst_on_net": true,
+   "gap": 18.0
+  },
+  {
+   "marker": "Metal Spacing | srcs: net:fclk net:VDD | bbox = (22.1620, 47.7990) - (22.1990, 47.8260) on Layer M2",
+   "spacing": 18,
+   "shapes": [
+    3,
+    6
+   ],
+   "inst_on_net": true,
+   "gap": 27.0
+  }
+ ],
+ "exempt_rule": "route_bind.exempt M1/M2 Metal Spacing clock/NDR, measured gap >= default spacing",
+ "at": "2026-12-19T18:26:09+00:00"
+}

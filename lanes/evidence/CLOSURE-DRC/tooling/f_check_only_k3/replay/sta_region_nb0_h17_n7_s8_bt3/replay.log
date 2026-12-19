@@ -1,0 +1,6 @@
+== 2026-12-19T18:29:13Z sta_region_nb0_h17_n7_s8_bt3 1d8230501dac787f4537751546170a1af8386e02f868ea896ac5bec589ddd38a on epyc14 image 0ccf995aeaef rt /srv/opentallas-scratch2/claude/rt/ee254263d294 PR route_bind.py 7d11124a9bb2
+PR rc=0 ROUTE_BIND OK sha 1d8230501dac drc 0 obstructions 0 design 0 markers_total 26 markers_exempt 26
+PR-RECEIPT {"drc": 0, "violations": 26, "markers_total": 26, "markers_exempt": 26, "obstructions": 0, "open_nets": 0, "written_by": "route_bind"}
+K3EX K3 total 26 exempt 26 left 0
+COMPARE sta_region_nb0_h17_n7_s8_bt3 PR total/exempt/left 26 26 0 | k3_exempt total/exempt/left 26 26 0 | AGREE
+== 2026-12-19T18:37:49Z sta_region_nb0_h17_n7_s8_bt3 done

@@ -1,0 +1,23 @@
+{
+ "kind": "router",
+ "odb": "6_final.odb",
+ "odb_sha256": "346edbc718dbe4774a0860bd7c11f7b2cdad75bbc5d444cd23afa9c353d4e6b7",
+ "drc": 0,
+ "antenna": null,
+ "tool": "route_bind check-only",
+ "how": "router check-only (detailed_route -droute_end_iter 0 on a copy that the geometry digest shows equal to this database); count = its DRC report",
+ "written_by": "route_bind",
+ "report": "route_binding.346edbc718dbe477.drc.rpt",
+ "report_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "violations": 0,
+ "obstructions": 0,
+ "open_nets": 0,
+ "nets_checked": 57755,
+ "evidence": {
+  "rpt": "route_binding.346edbc718dbe477.drc.rpt",
+  "rpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "log": "route_binding.346edbc718dbe477.router.log",
+  "log_sha256": "2cb3ae7962e0b1e8e84e41b4a61bde3d244d5e8c7457dfd72d71ff0768080231"
+ },
+ "at": "2026-12-19T18:31:33+00:00"
+}

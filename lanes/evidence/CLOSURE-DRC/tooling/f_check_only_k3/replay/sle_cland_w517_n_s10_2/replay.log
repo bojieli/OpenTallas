@@ -1,0 +1,6 @@
+== 2026-12-19T18:22:28Z sle_cland_w517_n_s10_2 fc082a9674e9048a2ba32b1a553392b22b0c3192b04ca8ef32346ff3fcad0319 on epyc14 image 0ccf995aeaef rt /srv/opentallas-scratch2/claude/rt/a54046a816b7 PR route_bind.py 7d11124a9bb2
+PR rc=0 ROUTE_BIND OK sha fc082a9674e9 drc 0 obstructions 0 design 0 markers_total 12 markers_exempt 12
+PR-RECEIPT {"drc": 0, "violations": 12, "markers_total": 12, "markers_exempt": 12, "obstructions": 0, "open_nets": 0, "written_by": "route_bind"}
+K3EX K3 total 12 exempt 12 left 0
+COMPARE sle_cland_w517_n_s10_2 PR total/exempt/left 12 12 0 | k3_exempt total/exempt/left 12 12 0 | AGREE
+== 2026-12-19T18:24:43Z sle_cland_w517_n_s10_2 done

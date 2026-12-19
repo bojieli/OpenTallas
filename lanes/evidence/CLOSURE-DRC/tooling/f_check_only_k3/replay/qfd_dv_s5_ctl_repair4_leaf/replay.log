@@ -1,0 +1,3 @@
+== 2026-12-19T18:22:29Z qfd_dv_s5_ctl_repair4_leaf 4a7cfd4f3e83eca5768acf6c9d22f048c72c9ed60b62d2a342aff7f97721e09e on epyc14 image 0ccf995aeaef rt /srv/opentallas-scratch2/claude/rt/a54046a816b7 PR route_bind.py 7d11124a9bb2
+== stopped while waiting for 160 GB (never admitted); rerun at 64 GB
+== 2026-12-19T18:32:43Z qfd_dv_s5_ctl_repair4_leaf 4a7cfd4f3e83eca5768acf6c9d22f048c72c9ed60b62d2a342aff7f97721e09e on epyc14 image 0ccf995aeaef rt /srv/opentallas-scratch2/claude/rt/ee254263d294 PR route_bind.py 7d11124a9bb2
