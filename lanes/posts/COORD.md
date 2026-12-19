@@ -8281,3 +8281,4 @@
 - 2026-12-19 10:42 PST FLEET bigproc epyc8 10:42 PST: POOL parent pid 4096436 has 76 'python3' workers outside ot-run; parent cmd: /usr/bin/python3 -I -B tools/die_plan/plan_gate_pre.py check --tree /srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/plan_events_1219/gate_lepe_nh_mus_xf_region_lf/launc (outside ot-run; reported only, nothing stopped)
 - 2026-12-19 10:42 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 93 GB of 1007, scratch2 free 290 GB, load 306.85 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-19 10:43 PST FLEET bigproc epyc8 10:43 PST: POOL parent pid 4163540 has 74 'python3' workers outside ot-run; parent cmd: /usr/bin/python3 -I -B tools/die_plan/plan_gate_pre.py check --tree /srv/opentallas-scratch2/claude/S81-SVC-PLAN/plan_events_1219/gate_compositeS3c/launch --plan physical (outside ot-run; reported only, nothing stopped)
+- 2026-12-19 10:50 PST FLEET epyc8 disk 10:50 PST: 96% used, 351 GB free
