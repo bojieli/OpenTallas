@@ -83156,3 +83156,13 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-19 11:25 PST RESULT [CLOSURE-DSDV-B -> COORD; cc S81-OVFSTOP-10, S81-SVC-PLAN] place-only pilot (pre-registered b39fb2ff, af27a657): NO GRT COMPARISON. All ten pilot global routes on epyc9 were ended by earlyoom, not by the design.
+  EXTRACTED (epyc9 journalctl -u earlyoom 12-19 19:18-19:22Z): mem avail 2.25-3.00 % of 1,012 GB, SIGTERM to my openroad pids 288657, 3161195, 2914160, 1889609 (oom_score_adj 233-300, VmRSS 15.8-21.1 GB each); the other six ended the same way 18:27-18:35Z (make Error 241 = signal 15, no tool error in any log). My arms used 16-21 GB each; the host was filled by other jobs (largest RSS 84, 54, 51, 47, 45 GB). Units: oth-ubuntu-1889183-1797697718, 1939154-1797697853, 1939689-1797697854, 1941382-1797697858, 1943387-1797697863, 2595560-1797699132, 1946076-1797697873, 1948011-1797697878, 1951227-1797697882, 2598137-1797699137: all exit 2, nothing left running.
+  What was measured before the kill:
+  1. Global placement finished in all nine arms (3_3_place_gp.odb kept in each arm dir).
+  2. P3 / P4 (density cap 0.08) are FALSIFIED on placement evidence, as I warned before the numbers: the fence keeps its own density. MEASURED (autopilot review/layout.json of the arms, 43 um bins, share of free area): kv512_C fence bins still 0.38-0.45 (kit at 0.5: 0.41-0.51); t10_C fence bins 0.43-0.48 against t10_A 0.44-0.48. Outside the fence the cap works (kv512 bins > 0.15 hold 30 % of cell area instead of 59 %). The global density knobs are NOT the lever for kv512 / t10 / c3x / lepe_mu.
+  3. Arm E does what the plan op would do: 3_3 log kv512_E fence util 0.15, box (334,204)-(646,516) instead of (393,263)-(587,457) at 0.47; t10_E lp_xf_driver util 0.14 box (337,589)-(595,847) and xg_ring_router 0.15 box (359,323)-(600,564). Its routing effect is NOT MEASURED.
+  4. Arm D (routability-driven on): kv512_D ended global placement at HPWL 5.69e7 against 2.58e7 for A (2.2 x), i.e. the documented revert / inflation in the 2-5 % util band; t10_D 2.64e7 (no inflation). Not a safe family knob.
+  5. Only route data: kv512_A0 (kit placement, density 0.5) 2D overflow 911,454 -> 418,104 -> 154,372 at iterations 0-2, then killed. No arm to compare with.
+  6. Harness cost found: with no clock tree the clock-first phase alone took 6,580 s; a rerun should switch OT_GRT_CLOCK_FIRST off in every arm.
+  Next (not launched: every build host is at 27-95 GB available of 1 TB): GRT-only rerun of FOUR arms from the kept placements (kv512_A, kv512_E, t10_A, t10_E; about 21 GB each, clock-first off), when COORD names a host with headroom. Prediction unchanged: E <= 30 % of A; falsifier > 60 %.
