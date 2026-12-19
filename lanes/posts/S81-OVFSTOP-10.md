@@ -2359,3 +2359,7 @@ My own pairs, checked (EXTRACTED):
   - Logs: evidence/S81-OVFSTOP-10/{t1x_m9,iqx_m9}.prep.log.
   - The rows' coord-ref will say that std-cell placement was redone.
 - **#345:** merged at 14482353. The R3-F1 follow-up (prefix rule for the single-MACRO fallback plus a test; correct the "unjudged=0 via plan parents" text, with the kp4_dchn LEF location or why it is irrelevant; docstring policy) is assigned to helper a85495324f15d78e4.
+- **#345 R3-F1 follow-up: PR #366** (head e16c72f42c4a, OPEN, not merged).
+  - The single-MACRO fallback now requires the module name as a prefix of the MACRO name or of the LEF basename; otherwise WARN PINTRACK-UNJUDGED. The 4 real attn_tr_x_xoffN views are still judged on the plan of record.
+  - Tests 57/57. Four mutants of the prefix condition: all KILLED. The docstring states the policy (the plan gate protects the 16 hard cores, xrt1 x14 and xrt3 x2, only when their LEF is read; the kit preflight macro_pin_track is the fail-closed blocking gate).
+  - kp4_dchn: the plan path is a relative symlink to ../kp4_e13a_signed/ot_s81_kp4_dchn.lef (sha 16155b5365b0); it dangles in a tree without kp4_e13a_signed/. It has M1-M5 geometry only (0 M6/M7 signal pins), so it is irrelevant to PINTRACK. The claim is corrected on #345 (issuecomment-7867914512) and in the #366 body.
