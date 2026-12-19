@@ -204,3 +204,38 @@ def test_once_exit_codes(tmp_path, monkeypatch):
     assert H.main(["--home", str(tmp_path), "--once"]) == 0
     monkeypatch.setattr(H.subprocess, "call", lambda argv: 1)
     assert H.main(["--home", str(tmp_path), "--once"]) == 1, "the final results.tsv push failing makes --once exit 1"
+
+
+# ---- #364 review survivors ---------------------------------------------------------------------------------------------------
+def test_latest_row_found_again_at_a_later_index(tmp_path):
+    """the re-find loop: B's row moved to a LATER index than the stored one; an older A row must not take the unit file"""
+    hub = Hub()
+    write(tmp_path, row("x", A, 0), row("u", B, 1))                       # B harvested at index 1
+    H.harvest_once(str(tmp_path), fetch=Host({"x": {"odb_sha256": A}, "u": {"odb_sha256": B}}).fetch, push=hub.push)
+    write(tmp_path, row("y", A, 0), row("u", A, 2), row("u", B, 1))        # rewritten: A at 1, B's same row now at 2
+    H.harvest_once(str(tmp_path), fetch=Host({"y": {"odb_sha256": A}, "u": {"odb_sha256": A}}).fetch, push=hub.push)
+    assert hub.files[f"u/{A[:12]}/result.json"]["odb_sha256"] == A
+    assert hub.files["u/result.json"]["odb_sha256"] == B, "B's re-found row (index 2) is newer than A's (index 1)"
+
+
+def test_latest_row_gone_counts_as_minus_one(tmp_path):
+    hub = Hub()
+    write(tmp_path, row("x", A, 0), row("u", B, 1))                       # B at index 1
+    H.harvest_once(str(tmp_path), fetch=Host({"x": {"odb_sha256": A}, "u": {"odb_sha256": B}}).fetch, push=hub.push)
+    write(tmp_path, row("u", A, 2))                                       # B's row gone; A at index 0 (< the stale 1)
+    H.harvest_once(str(tmp_path), fetch=Host({"u": {"odb_sha256": A}}).fetch, push=hub.push)
+    assert hub.files["u/result.json"]["odb_sha256"] == A, "a vanished latest row is -1: any present row is newer"
+
+
+def test_unreadable_result_goes_through_the_bounded_retry(tmp_path, monkeypatch):
+    monkeypatch.setattr(H, "MAX_TRIES", 2)
+    write(tmp_path, row("u", A, 0))
+
+    def fetch(h, u, d):
+        Path(d, "result.json").write_text("{not json")
+        Path(d, "run.log").write_text("")
+        return True
+    H.harvest_once(str(tmp_path), fetch=fetch, push=Hub().push, log=lambda *a: None)
+    H.harvest_once(str(tmp_path), fetch=fetch, push=Hub().push, log=lambda *a: None)
+    assert H.harvest_once.unfetchable == [("u", A)]
+    assert "unreadable result.json" in (tmp_path / "results_markers.tsv").read_text()

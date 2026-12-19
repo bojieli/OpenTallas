@@ -17,7 +17,10 @@ unit's last OK row, 16 of them with a real-0 last row).
   * push first, record after: a failed push (any ssh / scp rc != 0) is not recorded, is retried next pass, and makes a
     --once run exit 1;
   * a pair whose result cannot be fetched or names another database (host dir gone or re-staged; S81 results-file sweeps
-    with no host dir) is retried at most HARVEST_MAX_TRIES (5) passes, then recorded UNFETCHABLE in results_markers.tsv;
+    with no host dir) is retried at most HARVEST_MAX_TRIES (5) passes, then recorded UNFETCHABLE in results_markers.tsv.
+    An UNFETCHABLE pair is NEVER retried automatically.  To retry one by hand: delete its UNFETCHABLE row from
+    results_markers.tsv AND its res/<unit>/<sha12>/tries file (which still reads the try count, so one more failure would
+    record it UNFETCHABLE again at once);
   * latest.json keeps the row index AND the row text hash: a compacted results.tsv re-resolves the index by the hash.
 
     python3 -I harvest.py [--home ~/sweep2] [--once]
