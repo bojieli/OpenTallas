@@ -636,6 +636,47 @@ def test_an_existing_receipt_wins_over_a_refresh_record(prov, tmp_path, capsys):
     refused(capsys, "M9-PAIR", addp(m11, m9, exc))                                              # the receipt's sha says the placement changed: the record cannot save it
 
 
+@pytest.mark.parametrize("order", ["honest then forged", "forged then honest", "honest twice"])
+def test_every_item_naming_the_wrapper_must_carry_its_blob_id(prov, capsys, order):
+    """the rule (review of #383): a record counts only if EVERY item whose file is grt183_make.sh has `new` = the kit wrapper's blob id; one forged item refuses the record,
+    whichever position it has (a last-item-only check let [forged, honest] through)"""
+    root, m11, m9, exc = prov
+    refreshed_kit(m9, 3_000_000, record=False)
+    refresh_record(m9, 3_000_000)
+    rec = json.loads((m9 / "flow_refresh.jsonl").read_text())
+    honest = dict(rec["replaced"][0])
+    forged = dict(honest, new=T.X.blob12(b"forged"))
+    rec["replaced"] = {"honest then forged": [honest, forged], "forged then honest": [forged, honest], "honest twice": [honest, dict(honest)]}[order]
+    (m9 / "flow_refresh.jsonl").write_text(json.dumps(rec) + "\n")
+    if order == "honest twice":
+        assert M9_FLOW_READ(m9) == 3_000_000
+        assert addp(m11, m9, exc) == 0, capsys.readouterr().err
+    else:
+        assert M9_FLOW_READ(m9) is None
+        refused(capsys, "M9-PAIR", addp(m11, m9, exc))
+
+
+def test_a_receipt_wins_over_a_refresh_record_and_the_row_says_receipt(prov, tmp_path, capsys):
+    """review of #383: a kit with a valid receipt AND a refresh record that would qualify (wrapper newer than the log) is judged on the receipt: the row carries the receipt label"""
+    root, m11, m9, exc = ready(prov, tmp_path)
+    os.utime(m9 / "grt183_make.sh", (9_000_000, 9_000_000))                                    # the wrapper is newer than the log, so the fallback WOULD apply
+    refresh_record(m9, 9_000_000)
+    assert M9_FLOW_READ(m9) == 9_000_000
+    assert addp(m11, m9, exc) == 0, capsys.readouterr().err
+    row = exc.read_text().splitlines()[-1]
+    assert "m9 run receipt sha256" in row and "refreshed after log" not in row
+
+
+def test_the_shipped_table_is_the_wrapper_history():
+    """the table equals `git log` over the wrapper path (plus the working-tree file): tools/die_plan/gen_grt183_make_blobs.py regenerates it; skips without history"""
+    import gen_grt183_make_blobs as GEN
+    try:
+        want = GEN.table_text(GEN.history_ids())
+    except (OSError, RuntimeError, subprocess.CalledProcessError):
+        pytest.skip("the git history of grt183_make.sh is not available")
+    assert open(GEN.TABLE).read() == want, "run tools/die_plan/gen_grt183_make_blobs.py"
+
+
 @pytest.mark.parametrize("name", ["not_grt183_make.sh", "grt183_make.sh.orig", "xgrt183_make.sh", "grt183_make.shx"])
 def test_only_the_exact_file_name_grt183_make_sh_counts(prov, capsys, name):
     """the match is the file's basename, exactly: a longer name that ends / starts with it is another file"""

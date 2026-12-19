@@ -500,7 +500,7 @@ def flow_refresh_of_wrapper(fs9, kit9, wrapper):
         try:
             rec = json.loads(ln)
             hit = [r for r in rec.get("replaced") or [] if isinstance(r, dict) and os.path.basename(str(r.get("file"))) == "grt183_make.sh"]
-            if not hit or hit[-1].get("new") != want:
+            if not hit or any(r.get("new") != want for r in hit):      # EVERY item naming grt183_make.sh must carry the wrapper's blob id: one forged item refuses the record
                 continue
             day, clock, zone = str(rec["t"]).split()
             t = calendar.timegm(time.strptime(day + " " + clock, "%Y-%m-%d %H:%M:%S")) - TZ_OFFSET[zone]
