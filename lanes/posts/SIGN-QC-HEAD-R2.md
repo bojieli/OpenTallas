@@ -1164,3 +1164,11 @@ So for #318/#319 the analogue is steps 1–5 on a private fork, to build and pro
 - **Size guard overridden ONCE, with COORD approval:** COORD_SIZE_GUARD=off for commit 6446c590569f on lanes/AUTO-RESIGN-HOLD.tsv only (a legitimate 71-row shrink, 15323 -> 2059 B). It will not be used for any other file or commit.
 - One QC4 row is left: slw_stm_v1__cle34a73c3, which lifts with its rebuild record.
 - Batch 1 after 3 auto re-sign passes: 0 regressions, no re-sign attempted. The single regression watch over the three snapshots (batch1, batch2, rest) is running.
+
+## 2026-12-19T00:05Z SIGN-QC-HEAD-R2 DAILY DRC-PROVEN (HEAD/QC), extracted from PUBLISHED-COUNT.txt (run 1218154104-cee27b90 written 2026-12-18 15:41; sign-off c)
+| utc | HEAD timing | HEAD DRC proven | HEAD unknown | HEAD fail | QC timing | QC DRC proven | QC unknown | QC fail | HEAD+QC proven | change |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-17T02:41Z | 29 | 11 | 3 | 15 | 176 | 42 | 4 | 130 | 53 |  |
+| 2026-12-17T06:12Z | 29 | 11 | 3 | 15 | 177 | 42 | 5 | 130 | 53 | +0 |
+| 2026-12-18T00:05Z | 29 | 11 | 3 | 15 | 176 | 51 | 6 | 119 | 62 | +9 |
+| 2026-12-19T00:05Z | 29 | 11 | 4 | 14 | 176 | 55 | 17 | 104 | 66 | +4 |
