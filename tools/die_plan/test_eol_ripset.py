@@ -176,8 +176,9 @@ def test_recipe_actions_per_marker_class():
 def test_default_classes_keep_the_old_behaviour_and_unknown_class_is_refused():
     import pytest
     p = E.plan(FIVE, info(FIVE))
-    assert [r["action"] for r in p["markers"]] == ["not_this_class", "not_this_class", "rip", "skipped", "no_lever"]
+    assert [r["action"] for r in p["markers"]] == ["not_this_class", "rip", "skipped"]          # corner / Metal Spacing markers are not even rows
     assert p["ripped_nets"] == ["tw_a", "tw_b"] and p["block_spots"] == []
+    assert "classes" not in p and all(set(r) <= {"index", "layer", "box", "nets", "action", "why", "clock"} for r in p["markers"])
     with pytest.raises(ValueError):
         E.plan(FIVE, info(FIVE), classes=("two-net", "corners"))
 
@@ -335,3 +336,20 @@ def test_route_tcl_fails_closed_when_a_temporary_obstruction_would_be_written(tm
     leak = "namespace eval odb { proc dbObstruction_destroy {o} {} }\n"          # the destroy did not remove them
     r = route_fragment(tmp_path, "set ::env(OT_HEI_BLOCK_DIR) @D\n" + leak, {"block_M2.tsv": "1 2 3 4\n"})
     assert r.returncode != 0 and "obstruction count 4 != base 3" in r.stderr and "AFTER" not in r.stdout
+
+
+def test_metal_spacing_m1_and_m6_are_no_lever_never_ripped_other_layers_are_not_this_class():
+    m6 = mk("Metal Spacing", "M6", ["m6_a", "m6_b"], [100, 200, 132, 232])
+    m4 = mk("Metal Spacing", "M4", ["m4_a", "m4_b"], [100, 200, 124, 224])
+    p = E.plan([m6, m4], info([m6, m4]), classes=ALL)
+    assert [(r["layer"], r["action"]) for r in p["markers"]] == [("M6", "no_lever"), ("M4", "not_this_class")]
+    assert p["ripped_nets"] == [] and "M6" in p["markers"][0]["why"]
+
+
+def test_default_path_writes_nothing_new(tmp_path):
+    marks = FIX["hd_st_n3_turn"]
+    E.write_outputs(E.plan(marks, info(marks), block=True), tmp_path)
+    assert not (tmp_path / "block_manifest.tsv").exists()
+    assert sorted(f.name for f in tmp_path.iterdir()) == ["block_M2.tsv", "block_M6.tsv", "ft.txt", "fz_skip.txt", "nets.txt", "plan.json"]
+    E.write_outputs(E.plan(marks, info(marks), block=True, classes=ALL), tmp_path / "new")
+    assert (tmp_path / "new/block_manifest.tsv").exists()

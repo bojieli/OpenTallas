@@ -20,6 +20,9 @@ Classes (--classes, default two-net only; DRC-RECIPE (b) 12-19):
   Metal Spacing on M1 and M6 (real) is reported `no_lever` and never ripped; so is Corner Spacing off M2.  Clock nets stay skipped.
   A frozen neighbour net whose wire (marker `near`) lies in a block spot of the new recipes is added to the rip set (h16_n9_s11: a rerouted net
   was laid over a frozen neighbour = Short); the wave must still run the merged short scan and stop on shorts > 0.
+  Default path (--classes two-net, no --prev-marks) is byte-identical to before EXCEPT: ft.txt/plan.json `ft` is empty (with a note) whenever
+  netinfo max_guide is above the computed ceiling (DRT-0155 plan-time rule below).  plan.json keys `classes`, row `rule`, row `spots`, and
+  block_manifest.tsv appear only with --classes other than two-net or --prev-marks.
   Spots are written per layer (block_<layer>.tsv + block_manifest.tsv) for OT_HEI_BLOCK_DIR of hold_eco_internal_route.tcl.
 
 Layer ceiling: max(default M7, top wire layer of the ripped nets + margin); margin 0 reproduces the validated hand picks (M7/M7/M7/M8), +1 would not.  DRT-0155 plan-time rule: when the block's highest guide (netinfo max_guide) is above the computed ceiling the force is NOT written (ft.txt empty; DRT-0155 fires on a
@@ -41,6 +44,7 @@ RULE = "Lef58EolKeepOut"
 CORNER_RULE = "Corner Spacing"
 SPACING_RULE = "Metal Spacing"
 CLASSES = ("two-net", "same-net", "corner")
+DEFAULT_CLASSES = ("two-net",)
 NO_LEVER_SPACING_LAYERS = ("M1", "M6")
 SAME_NET_GROW_NM = 30
 TWO_NET_GROW_NM = 20
@@ -97,6 +101,12 @@ def spots_um(spots):
     return [(l, x0 / 1000.0, y0 / 1000.0, x1 / 1000.0, y1 / 1000.0) for l, x0, y0, x1, y1 in spots]
 
 
+def legacy_spots(rows, block):
+    """the default path's --block spots, computed as before the recipes existed (same float values in plan.json)"""
+    return [(r["layer"], r["box"][0] / 1000.0 - 0.020, r["box"][1] / 1000.0 - 0.020, r["box"][2] / 1000.0 + 0.020, r["box"][3] / 1000.0 + 0.020)
+            for r in rows if block and r["action"] == "rip" and r["box"]]
+
+
 def frozen_neighbours(marker, spots, ripped_names):
     """signal nets whose `near` wire/via/rect overlaps a block spot (spots in nm) of the marker's layer: a reroute would be laid over them"""
     out = []
@@ -114,16 +124,20 @@ def plan(marks, netinfo, allow_clock=False, default_top=DEFAULT_TOP, block=False
     if unknown:
         raise ValueError("unknown class %s (known: %s)" % (",".join(unknown), ",".join(CLASSES)))
     info = netinfo.get("nets", netinfo)
-    real = real_marker_ids(marks, (RULE, CORNER_RULE, SPACING_RULE))
+    recipe = tuple(classes) != DEFAULT_CLASSES or prev_marks is not None       # the default path writes exactly what it wrote before the recipes
+    rules = (RULE, CORNER_RULE, SPACING_RULE) if recipe else (RULE,)
+    real = real_marker_ids(marks, rules)
     prev_boxes = {(m.get("layer"), tuple(m.get("box") or ())) for m in (prev_marks or ()) if m.get("rule") == RULE}
     rows, ripped, skipped = [], [], []
     pending = []                                     # (row, marker) of the new recipes, for the frozen-neighbour pass
     for i, m in enumerate(marks):
-        if m.get("rule") not in (RULE, CORNER_RULE, SPACING_RULE) or i not in real:
+        if m.get("rule") not in rules or i not in real:
             continue
         ns = net_srcs(m)
         rule, layer = m.get("rule"), m.get("layer")
-        row = dict(index=i, rule=rule, layer=layer, box=m.get("box"), nets=ns)
+        row = dict(index=i, layer=layer, box=m.get("box"), nets=ns)
+        if recipe:
+            row["rule"] = rule
         spots, kind = [], None
         if rule == SPACING_RULE:
             if layer in NO_LEVER_SPACING_LAYERS:
@@ -152,7 +166,7 @@ def plan(marks, netinfo, allow_clock=False, default_top=DEFAULT_TOP, block=False
                     spots = [grow_spot(layer, m["box"], TWO_NET_GROW_NM)]
         elif len(ns) == 1 and len(m["srcs"]) == 1 and rule == RULE:
             if "same-net" not in classes:
-                row.update(action="not_this_class", why="1 net(s) in srcs (same-net keep-out is the own-metal-cover class: needs --classes same-net)")
+                row.update(action="not_this_class", why="1 net(s) in srcs (same-net keep-out is the own-metal-cover class, not ripped here)")
             elif not m.get("box"):
                 row.update(action="not_this_class", why="same-net marker without a box")
             else:
@@ -214,9 +228,12 @@ def plan(marks, netinfo, allow_clock=False, default_top=DEFAULT_TOP, block=False
             ft = ""
     fz_skip = [n for r in rows if r["action"] == "rip" for n in r["nets"] if n in ripped and is_clock(n, info)]
     for r in rows:
-        r["spots"] = [list(sp) for sp in r.get("spots", ())]
+        if recipe:
+            r["spots"] = [list(sp) for sp in r.get("spots", ())]
+        else:
+            r.pop("spots", None)
     return dict(schema="opentallas.eol_ripset.v1", markers=rows, ripped_nets=ripped, skipped=skipped, ft=ft, force_top_ceiling=ceil, fz_skip=sorted(set(fz_skip)),
-                block_spots=spots_um(spots), notes=notes, drt0155_fallback=fallback, allow_clock=bool(allow_clock), classes=list(classes))
+                block_spots=spots_um(spots) if recipe else legacy_spots(rows, block), notes=notes, drt0155_fallback=fallback, allow_clock=bool(allow_clock), **(dict(classes=list(classes)) if recipe else {}))
 
 
 def tcl_word(n):
@@ -237,7 +254,7 @@ def write_outputs(p, outdir):
         by[sp[0]].append("%.3f %.3f %.3f %.3f" % sp[1:])
     for layer, rows in by.items():
         (d / ("block_%s.tsv" % layer)).write_text("\n".join(sorted(set(rows))) + "\n")
-    if by:                                                    # the per-layer manifest the route (OT_HEI_BLOCK_DIR) is checked against
+    if by and "classes" in p:                                 # new-recipe plans only: the default path writes no manifest; the per-layer manifest the route (OT_HEI_BLOCK_DIR) is checked against
         (d / "block_manifest.tsv").write_text("".join("%s\tblock_%s.tsv\t%d\n" % (l, l, len(set(by[l]))) for l in sorted(by, key=lvl)))
     if len(by) == 1:                                          # fixfz.sh blocks every row on EVERY layer of one list: only a one-layer plan maps onto one run
         layer = next(iter(by))
