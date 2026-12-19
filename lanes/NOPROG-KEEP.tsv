@@ -33,3 +33,5 @@ c1x_t6.m11eol	S81-DSDV-PREFLOOR	COORD 12-19 order (1): t6 M11 + 11-30 xrt1 swap 
 t6_live/m11	S81-DSDV-PREFLOOR	COORD 12-19 order (1): t6 live-plan regen M11 measurement arm (GRT); keep
 t6_live/m9	S81-DSDV-PREFLOOR	COORD 12-19 order (1): t6 live-plan regen M9 same-placement arm (GRT); keep
 lepe_nh_mus_t1_live/m11	S81-DSDV-PREFLOOR	dsdv_slice_lepe_nh_mus_C__t1 live-plan regen (33aebeb712b4) M11 arm (measurement, COORD 12-19)
+t6_live_e8/m11	S81-DSDV-PREFLOOR	COORD 12-19: t6 live-plan regen M11 arm moved to epyc8 (resumed from synth); keep
+t6_live_e8/m9	S81-DSDV-PREFLOOR	COORD 12-19: t6 live-plan regen M9 same-placement arm (epyc8); keep
