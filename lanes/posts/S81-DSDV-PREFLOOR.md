@@ -1214,3 +1214,5 @@ its --out dir, never the shared plan):
   findings); ops files identical on intel2/epyc7/epyc8/epyc13.
 OWNER of a plan event on the S81 live plan: kit_wave.json dies.s81.owner_lane = "S81 die owner (COORD)" (lane KIT-WAVE-3); the
 formG events were composed by S81-FORMG2 / S81-INT-R3 through row_gate (S81-FORMG2.md 12-01 'one batched delta ... stock row_gate.py').
+
+- 2026-12-19 15:00 UTC: the t6 regen run-item (spec s81_dsdv_slice_c1x_C__t6_1219045706) started its OWN place job on the generated kit (not needed by either arm; left running per the lane): service kwp-7141f9c2af96d7575046, ot unit oth-ubuntu-3940043-1797688972, epyc7, --mem 48 --threads 8, goal place at M9 (the generated kit's default stack), dir livegen_c1x_t6/gen/dsdv_slice_c1x_C__t6.  The two measurement arms run from their own copies (t6_live/m11 now; t6_live/m9 from m11's CTS).
