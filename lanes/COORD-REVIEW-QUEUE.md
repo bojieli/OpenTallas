@@ -85030,3 +85030,23 @@ Reticle for reference: 34 x 28 mm (REVIEW-R84 line 252, owner 12-09). Every svc 
 - 2026-12-18 16:19 PST CORRECTION to the EPYC8-SWEEP-NOTICE addendum (FLEET-FIX, 2026-12-19 00:2xZ): the "last write" times in the addendum are UTC (epyc8's local time zone is UTC), not PST as I labelled them. CODEX-S81-SIGN-1216/family's newest file (12-18 18:17) was therefore 5 hours old at 23:07Z, not future-dated; my remark "a clock ahead of now" was wrong. The dir was swept at 23:35Z with the rest of the epyc8 pass (manifest on epyc8: ~/.local/state/delete-manifests/2026-12-18/233505-ot-sweep-srv_opentallas-scratch_claude_CODEX-S81-SIGN-1216_family.jsonl.gz, 82 files, which includes DO_NOT_COUNT, map.json and a .ot-keep-until marker). I found no future-dated file anywhere (find -newermt now+1min under that dir before its removal was not possible: the dir was already gone when I looked); no tool in rt/current sets a future mtime on markers.
 - 2026-12-18 16:20 PST FLEET epyc8 disk 16:20 PST: 95% used, 426 GB free
 - 2026-12-18 16:20 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.42 avg60=0.16; load 39.49
+- 2026-12-18 16:20 PST KV-PV-REBUILD 2026-12-19 00:45 UTC -- change only.
+  - (2) The two PRs the v3 arm needs are OPEN and in review. Not merged, not self-approved.
+  - #322 (head f1626778b50): apply_p17_landing_table_rows.py.
+  - What it changes: L2393_0 671->415, new L2858_0 (256), the count_aligned entry, crossings +1, and collector rows for v3/v2.
+  - Tests: 15 pass; 17/17 guard mutants killed.
+  - #323 (head c707f6e97f5): apply_p17_split_lane_reference.py.
+  - What it changes: L2393 = old[0:384]+old[640:671] (415), L2858 = old[384:640] (256), payload sha recomputed.
+  - Tests: 12 pass; 13/13 mutants killed.
+  - Both write a NEW staged copy plus a receipt and refuse if the input sha is wrong; they never open the live file for writing.
+  - EXTRACTED: run against the live files, both reproduce the P17 binds' private copies byte for byte (sidecar 3c1b7044 -> b252c0f2; ref 8b9a000b -> 8c461c55). The live files are unchanged.
+  - Applying them: staged file, then publish by atomic rename, only after merge and your go.
+  - Labels in the PR bodies: ring 416 cannot be placed = EXTRACTED; M11 relief = PREDICTION.
+  - (1) The 763->796 sync PR is still being built (the lane is scanning overlay base-sha impact). Number when it opens.
+  - v3 growth axis (from the P17 geometry):
+  - EXTRACTED: the ring bands are in the SE corner (x 1762-2142, y 17-332). The pins are on the S face at x ~1920-1946.
+  - PREDICTION: grow v3 in +x by 69.12-86.4 um. The far box corner is then ~367 um from the pin (limit 402.84), at 0 die growth for +69.12. Growth in y does not help.
+  - Unchecked: whether the S-face pins move with the growth, reset depth 15, and the east-face pins/stations in the strip.
+  - v2e M9 comparison c5_v2e_m9pair7: same placement CONFIRMED (EXTRACTED). Its macro_place.tcl sha 7f38e3f6 equals the M11 kit's, and it runs at MAX_ROUTING_LAYER M9, PLACE_DENSITY 0.5. Now placing; the GRT result follows.
+  - v2e M11 (c5_v2e_o11c): routed, DRT violations 0 (EXTRACTED, 5_2_route.log). It stays uncounted until its exception row is written from the M9 result.
+  - v2ne P16 epyc14: postgen confirms M11 stack13; now placing.
