@@ -337,5 +337,12 @@
   "md5": "a4def17fa30843c3d03f4949f0f94cf6",
   "external": true,
   "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 8509377be625 for ot_s81sl_xrt3 (abstract_exact.py form, layers M4, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "ot_dsrom_su_hcpost_lane_pr.lef": {
+  "base_sha256": "6d30752d8cca3bd70a5f045cf5327ca4c2bc083cf3b21776251640b7e88764ec",
+  "sha256": "e37236c4b2965d9c5f9c19ed99a17a443a8d22d9bd9c996eac716963151797f1",
+  "md5": "e2f55ddf5d5ccd818bb97b9986968d51",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-19 (S81-LEAF-2, COORD GO): exact M4-M5 view of counted ODB ae9461d88bbb for ot_dsrom_su_hcpost_lane_pr, formed on the PLAN-NATIVE base ot_dsrom_su_hcpost_lane_pr_signed_1101 (279 pins = the ODB pin set) instead of the ref_tile 343-pin LEF (abstract_exact.py form, layers M4,M5, splice problems [], receipt verdict OK, pin_eol {}); store = content-addressed outside source control"
  }
 }
