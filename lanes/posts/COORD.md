@@ -8207,3 +8207,4 @@
 - 2026-12-19 05:31 PST FLEET load table: 2026-12-19T13:31:33Z | intel2 25.19/112 779GB MemAvailable, disk 83% used | epyc7 81.62/96 610GB MemAvailable, disk 53% used | epyc8 11.72/96 876GB MemAvailable, disk 87% used | epyc9 20.41/96 751GB MemAvailable, disk 88% used | epyc10 34.12/96 437GB MemAvailable, disk 100% used | epyc13 29.28/96 811GB MemAvailable, disk 56% used | epyc14 116.35/96 361GB MemAvailable, disk 71% used | intel3 32.10/112 695GB MemAvailable, disk 89% used
 - 2026-12-19 05:40 PST FLEET epyc8 disk 05:40 PST: 87% used, 1017 GB free
 - 2026-12-19 05:41 PST FLEET bigproc intel2 05:41 PST: POOL parent pid 3626508 has 23 'python3' workers outside ot-run; parent cmd: /usr/lib/systemd/systemd --user (outside ot-run; reported only, nothing stopped)
+- 2026-12-19 05:42 PST FLEET hourly rt/current promotion: f8856ebd8e32 -> 514a65beac62 (rc 0); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
