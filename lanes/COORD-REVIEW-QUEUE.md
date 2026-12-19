@@ -77080,3 +77080,5 @@ intel3: ok
 - 2026-12-19 04:20 PST FLEET epyc8 disk 04:20 PST: 87% used, 1020 GB free
 - OPS-LANE 04:21 PST epyc13 canary 256 MB dsync: 2.462706658 s
 - 2026-12-19 04:22 PST ALERT [FLEET-OPS-R -> COORD] lane quota: kw43-wave-1109 on epyc7 wrote 36 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- OPS-LANE 04:23 PST trend: intel3 scratch2 378367 MB.
+- 2026-12-19 04:23 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=2.38 avg60=2.57; load 20.34
