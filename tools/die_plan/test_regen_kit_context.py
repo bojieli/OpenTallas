@@ -132,24 +132,24 @@ def test_continuation_lines_are_joined():
 
 
 # ---- 2 stale plan: the database has a tap / a clock port the plan does not ----
-def test_database_with_one_more_tap_port_is_exit_4_and_names_it(plan, tmp_path):
+def test_database_with_one_more_tap_port_is_exit_7_missing_and_names_it(plan, tmp_path):
     extra = "set_clock_latency -source -clock clk -140.0000 [get_ports clk_c1]\n"
     rc, rep, out = run(plan, tmp_path / "out", db_sdc(plan, tmp_path, extra=extra))
-    assert rc == 4 and "clk_c1" in out and "REGEN PASS" not in out
-    assert any("clk_c1" in k for k in rep["db_sdc"]["latency_diff"])
+    assert rc == 7 and "REGEN MISSING: port:clk_c1" in out and "REGEN PASS" not in out
+    assert any("clk_c1" in k for k in rep["db_sdc"]["missing_in_generated"])
 
 
-def test_database_with_one_more_clock_port_only_is_exit_4_and_names_it(plan, tmp_path):
+def test_database_with_one_more_clock_port_only_is_exit_7_missing_and_names_it(plan, tmp_path):
     """latencies equal to the plan, only the create_clock list differs: must not stay green on latency equality alone"""
     rc, rep, out = run(plan, tmp_path / "out", db_sdc(plan, tmp_path, ck_extra=["clk_c1"]))
-    assert rc == 4 and rep["db_sdc"]["clk_ports_db_not_in_ctx"] == ["clk_c1"] and rep["db_sdc"]["n_latency_diff"] == 0
+    assert rc == 7 and rep["db_sdc"]["clk_ports_db_not_in_ctx"] == ["clk_c1"] and rep["db_sdc"]["n_latency_diff"] == 0
     assert "clk_c1" in out and "REGEN PASS" not in out
 
 
-def test_database_missing_a_generated_tap_is_exit_4(plan, tmp_path):
+def test_database_missing_a_generated_tap_is_exit_7_missing(plan, tmp_path):
     f = db_sdc(plan, tmp_path, edit=lambda t: t.replace("set_clock_latency -source -clock clk -147.5000 [get_ports clk_c0]\n", ""))
     rc, rep, out = run(plan, tmp_path / "out", f)
-    assert rc == 4 and "clk_c0" in out
+    assert rc == 7 and "REGEN MISSING: port:clk_c0.early in the regenerated SDC" in out
 
 
 # ---- 3 latency difference: exact, no rounding ----
@@ -205,7 +205,7 @@ def test_tt_only_targets_are_reported_as_not_compared(plan, tmp_path):
 
 def test_strict_does_not_hide_a_real_failure(plan, tmp_path):
     f = db_sdc(plan, tmp_path, ck_extra=["clk_c1"])
-    assert run(plan, tmp_path / "out", f, strict=True)[0] == 4
+    assert run(plan, tmp_path / "out", f, strict=True)[0] == 7
 
 
 # ---- 5 lint gate ----
@@ -255,3 +255,77 @@ def test_cli_accepts_options_before_the_positionals(plan, tmp_path, capsys):
     assert R.main(["--db-sdc", str(f), str(plan), TN, str(tmp_path / "out")]) == 0
     assert "REGEN PASS (NOT COMPARED 2" in capsys.readouterr().out
     assert R.main([str(plan), TN, str(tmp_path / "out2"), "--db-sdc", str(f), "--strict"]) == 6
+
+
+# ---- COORD 12-19 (PR #404 live test): bus-bit ports, reverse clock-port check, MISSING as its own class, WINDOW ----
+LIVE = ("set_clock_latency -source -early -131.7000  -clock [get_clocks {fclk_in_cland_dn_0}] [get_ports {fclk_in_cland_dn_0[0]}]",
+        "set_clock_latency -source -late 0.0000  -clock [get_clocks {fclk_in_cland_dn_0}] [get_ports {fclk_in_cland_dn_0[0]}]")     # strings of the live post
+
+
+def test_parser_reads_the_live_bus_bit_form():
+    r = R.parse_latency("\n".join(LIVE) + "\n")
+    assert r.n_source == r.n_parsed == 2 and not r.unparsed
+    assert r.values == {("port", "fclk_in_cland_dn_0[0]"): {"early": -131.7, "late": 0.0}}
+
+
+@pytest.mark.parametrize("sel,names", [
+    ("[get_ports {a[0] a[1]}]", ["a[0]", "a[1]"]),
+    ("[get_ports {a\\[0\\]}]", ["a[0]"]),
+    ("[get_ports a\\[0\\]]", ["a[0]"]),
+    ("[get_ports {x[12]}]", ["x[12]"])])
+def test_parser_reads_bus_bit_groups_and_escapes(sel, names):
+    r = R.parse_latency("set_clock_latency -source -early -clock clk -3.0000 %s\n" % sel)
+    assert not r.unparsed and sorted(n for (_k, n) in r.values) == sorted(names)
+
+
+@pytest.mark.parametrize("sel", ["[get_ports {a[0]*}]", "[get_ports a[$i]]", "[get_ports {a[x]}]", "[get_ports [list a[0]]]",
+                                 "[get_ports {a[0] [list b]}]", "[get_ports {a[0]]", "[get_ports a[3]]"])
+def test_a_bus_bit_selector_it_cannot_read_stays_unparsed(sel):
+    r = R.parse_latency("set_clock_latency -source -early -clock clk -3.0000 %s\n" % sel)
+    assert r.n_source == 1 and r.n_parsed == 0 and len(r.unparsed) == 1
+
+
+def test_one_bit_bus_database_ports_compare_and_pass(plan, tmp_path):
+    """the routed database names the one-bit tap bus clk_c0[0] where the generator declares clk_c0 (live: fclk_in_cland_dn_0[0])"""
+    f = db_sdc(plan, tmp_path, edit=lambda t: t.replace("[get_ports clk_c0]", "[get_ports {clk_c0[0]}]"))
+    rc, rep, out = run(plan, tmp_path / "out", f)
+    assert rc == 0 and rep["db_sdc"]["one_bit_bus_aliases"] == {"clk_c0[0]": "clk_c0"} and rep["db_sdc"]["n_compared"] == 4
+
+
+def test_recognised_bus_bit_form_still_compares_values(plan, tmp_path):
+    f = db_sdc(plan, tmp_path, edit=lambda t: t.replace("-147.5000 [get_ports clk_c0]", "-147.6000 [get_ports {clk_c0[0]}]"))
+    rc, rep, out = run(plan, tmp_path / "out", f)
+    assert rc == 4 and "port:clk_c0.early" in rep["db_sdc"]["latency_diff"]
+
+
+def test_multi_bit_bus_is_not_aliased_and_is_missing(plan, tmp_path):
+    extra = "set_clock_latency -source -clock clk -147.5000 [get_ports {clk_c0[1]}]\n"
+    f = db_sdc(plan, tmp_path, edit=lambda t: t.replace("[get_ports clk_c0]", "[get_ports {clk_c0[0]}]"), extra=extra)
+    rc, rep, out = run(plan, tmp_path / "out", f)
+    assert rc == 7 and "REGEN MISSING: port:clk_c0[1]" in out and "REGEN MISSING: port:clk_c0.early in the regenerated SDC" in out
+
+
+def test_reverse_clock_port_check_reports_generated_ports_the_database_lacks(plan, tmp_path):
+    f = db_sdc(plan, tmp_path, edit=lambda t: t.replace(" clk_t5 ", " "))
+    rc, rep, out = run(plan, tmp_path / "out", f)
+    assert rc == 7 and rep["db_sdc"]["clk_ports_generated_not_in_db"] == ["clk_t5"]
+    assert "REGEN MISSING: clock port clk_t5 in the regenerated create_clock list" in out and rep["db_sdc"]["n_latency_diff"] == 0
+
+
+def test_missing_is_a_different_class_from_a_value_mismatch(plan, tmp_path):
+    f = db_sdc(plan, tmp_path, ck_extra=["clk_c1"], edit=lambda t: t.replace("-147.5000 [get_ports clk_c0]", "-100.0000 [get_ports clk_c0]"))
+    rc, rep, out = run(plan, tmp_path / "out", f)
+    assert rc == 4 and "REGEN MISMATCH" in out and "REGEN MISSING" in out       # a value mismatch outranks missing, both are reported
+    only = db_sdc(plan, tmp_path, ck_extra=["clk_c1"])
+    assert run(plan, tmp_path / "out2", only)[0] == 7
+
+
+def test_single_latency_database_against_a_generated_window_is_reported_as_window(plan, tmp_path, monkeypatch):
+    """CLOSURE-QC-STAGE: cl1e5219ea / cl086d85ba database SDCs hold ONE latency per lane-core tap, the live generator a 25-60 ps window"""
+    real = G.core_tap_ff_sdc
+    line = "set_clock_latency -source -early -clock clk -172.5000 [get_ports clk_c0]\n"
+    monkeypatch.setattr(G, "core_tap_ff_sdc", lambda P, tn: real(P, tn) + line)
+    f = db_sdc(plan, tmp_path, edit=lambda t: t.replace(line, ""))
+    rc, rep, out = run(plan, tmp_path / "out", f)
+    assert rc == 4 and rep["db_sdc"]["n_window_vs_single"] == 1 and "port:clk_c0.early" in rep["db_sdc"]["window_vs_single"]
+    assert "(WINDOW: database holds a single latency)" in out
