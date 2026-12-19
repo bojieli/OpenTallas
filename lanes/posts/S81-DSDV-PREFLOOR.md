@@ -928,3 +928,30 @@ Prediction / falsifier: as registered 12-18 23:55 UTC (bin (700,0) util <= 0.25;
 down >= 50% vs c1x_t3.m11ex and total <= 25,000; falsified if the box falls < 20% or total >= 32,000).  Full flow from synth
 on epyc7, admission --priority die + OT_LAYER_PROBE=1.  A partial first build dir c1x_t3.m11dcap (refused by the rebuild's
 view check, nothing ran) is left for the guarded delete (ot-delete skipped it: written in the last 15 min).
+
+
+## 2026-12-19 00:30 UTC [DSDV-PREFLOOR] R84 P3: t6 swap arm status; the 43 old-xrt1-view kits by owner, and the fix route
+
+c1x_t6.m11eol (epyc9, unit oth-ubuntu-686148-1797603480): MOVING, not stuck -- GRT extra iteration 24/30 at 00:11 UTC;
+congestion totals c-5 42,253 / c-10 1,360 (c-15 20:07, c-20 22:32 written).  Same pace as m11b (its iteration 30 came ~1.5 h
+after 25, then DRT ~11 h): expected GRT end ~02:00-03:00 UTC, detailed-route result ~14:00 UTC 12-19.  Posted the moment it lands.
+
+43 kits staging xrt1 LEF 88d1ce731189 (no 11-30 pin line-end treatment), by owner:
+- 25 kits = the vl3s SOURCE trees epyc7:/srv/opentallas-scratch2/claude/vl3s/b/{C1,C1b,C1s,C1bs}/* (all c1x tiles, kv512, lepw_mu,
+  lepw_mus, lepe_nh_mus).  Owner lane "vl3s": ORPHAN (ORPHAN-WATCH: 4 status_loop2.sh processes on epyc7 for 365 h, last post
+  never).  They are rebuild SOURCES, never routed directly; every kit rebuilt from them inherits the old view.
+- 12 kits = S81-DSDV-PREFLOOR (mine): c1x_t3, c1x_t3.m11, c1x_t4, c1x_t4.m11a, c1x_t4.m11b, c1x_t6, c1x_t6.m11a, c1x_t6.m11b,
+  c1x_t6.m11d02, c1x_t6.m9d05, lepe_nh_mus (epyc8 + epyc14 copy).  None is a running arm except lepe_nh_mus (in GRT); the
+  running xrt1 tests (c1x_t6.m11eol, c1x_t3.m11ex/exoff, c1x_t3.dcap020) already carry the 11-30 / exact view.
+- 6 kits = S81-LEPW-MUS builders (per COORD 12-18): nativeRF11217_nh, nativeRF1Cold1217_nh, parallelLeaf1217_nh (x2),
+  xrLift1217_lepe_nh_mus (x2) -- sitting under this lane's root.
+FIX ROUTE (rebuild of macros/ from the plan's view, not --keep-source-views): rt/current's dsdv_rebuild_kit.py (PR #248 merged)
+re-stages macros/ from the plan's resolved view by default.  BUT the sealed plan plan_s81_trim_die.json (6688cc8d) resolves
+ot_s81sl_xrt1 to view xrt_rfj_1104 (physical/die_plan/s81/cores/views/xrt_rfj_1104/), NOT to view_eol_views_1130 (c1f0a4ab);
+and that view dir (and the two SRAM view dirs) is absent from rt 44b1643c9c44, so the default rebuild REFUSES today (seen on
+c1x_t3.dcap020's first build).  So the route is: (1) the abstract owner S81-OVFSTOP-10 binds the fixed xrt1 view (11-30
+c1f0a4ab, or its exact aaece3e8 which carries the same M5/M6) into the plan's view source and into rt; (2) each owner then
+rebuilds with the default (no --keep-source-views; --allow-view-design-change because the OBS summary changes, and
+--accept-lib-change '<reason>' for the stale _ff.lib files); (3) the rebuild manifest's macro_views row proves the swap.  Until
+(1) lands, a kit that must route now uses the checked in-database swap (tools/eolswap) as c1x_t6.m11eol did.  Whether
+xrt_rfj_1104 itself is byte-identical to 88d1ce73 I cannot check (the view dir is not on the fleet hosts I read).
