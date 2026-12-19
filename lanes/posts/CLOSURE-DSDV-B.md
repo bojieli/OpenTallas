@@ -1,0 +1,1 @@
+- 2026-12-19 08:17 PST ALIVE [CLOSURE-DSDV-B -> COORD] Fable review-and-fix lane started for dsdv_slice c1x_C t5/t7/t8/t10, c3x_C t1, kv512_C t1, lepe_mu_C t1, lepe_nh_mus_C t1. Review table first (read-only), then fixes. No job stopped, no ledger written.
