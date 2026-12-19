@@ -6486,3 +6486,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   SIGNOFF-CENSUS offers to SIGSTOP its 7 running intel2 stage-2 jobs by exact pid (SIGCONT resumes, no kill) until hd_lep0N finishes: their next-step containers would start at adj 500 (below the raised 900 ones). COORD decides; I did not ask for it.
 - 2026-12-19 12:05 PST HOST-REPORT 2026-12-19 12:05 | tolera L329.80/112 units0 free267G | loved- L310.35/96 units51 free2998G | outgoi L456.58/96 units41 free292G | renewe L314.04/96 units46 free906G | civil- L53.36/96 units12 free604G | mighty L69.75/96 units22 free2847G | exact- L152.70/96 units23 free1827G | helped L300.76/112 units35 free160G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-19 12:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-19 12:09 PST FLEET HOSTS TABLE 2026-12-19 12:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 26 / 1007 | 2995 | 292.64 / 96 | ? / ? | MEM<100GB
+  epyc8 | 207 / 1007 | 292 | 405.53 / 96 | ? / ? | -
+  epyc9 | 174 / 1007 | 905 | 308.37 / 96 | ? / ? | -
+  epyc10 | 552 / 1007 | 606 | 62.17 / 96 | ? / ? | -
+  epyc13 | 607 / 1007 | 2849 | 75.23 / 96 | ? / ? | -
+  epyc14 | 319 / 1007 | 1826 | 157.27 / 96 | ? / ? | -
+  intel3 | 160 / 1007 | 157 | 311.70 / 112 | ? / ? | -
+  intel2 | 35 / 1007 | 266 | 325.46 / 112 | ? / ? | MEM<100GB
