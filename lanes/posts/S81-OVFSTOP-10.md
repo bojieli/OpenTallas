@@ -2435,3 +2435,41 @@ All are on intel2, goal grt, M11, live plan 33aebeb712b4, rt dcdb0ae28da3, OT_LE
 - **dsdv_slice_c1x_C__t4: NOT built by me. It stays with S81-DSDV-PREFLOOR.**
   - PREFLOOR already runs the same unmodified live-plan exact-view regen as the t4 baseline (spec S81-DSDV-PREFLOOR/s81_dsdv_slice_c1x_C__t4_1219054050), plus a g_bank[1]-west plan event. It says COORD kept t4 with it about an hour before the hourly push.
   - To avoid a duplicate, my t4 spec (s81_dsdv_slice_c1x_C__t4_1219060101) is generation only and will never be built. PREFLOOR cites my diagnosis row. COORD: confirm or reassign.
+
+### 12-19 ~15:30Z plan-event packages (PREFLOOR method; NOT launched)
+Method: row_gate.py gate, rt dcdb0ae28da3. Steps: FORK of the formG source tree, APPLY ops, NORMALIZE, PRE-DIFF (plan_gate_pre --tier block), ELAB, R8, strict BIND --types auto, LAT.
+- Base: physical/die_plan/s81/plan_s81_formG2g_nonsvc_1203.json in .../S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203. This is the copy the live pipeline reads (kit_wave dies.s81.plan, sha256 33aebeb712b4, 292,960,720 B).
+- The gate writes only its --out dir: intel2:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/plan_events_1219/gate_<event>/ (ROW-READY.json). The ops files are copied identically to epyc7, epyc8, epyc9 and epyc13.
+- All four gates: PREFLIGHT PASS so far; the full gate chain is running. No arm launches before plan_gate_pre shows 0 FAIL.
+
+**t8: plan_ops_t8_uxr_east_34p56.json** (sha256 6f49f1d9fb2f...). Dry diff, 3 replace ops:
+- hard_cores/1 (u_c.u_xr) origin [440.64, 69.12] -> [475.2, 69.12]
+- clock/taps/50 (u_c.u_xr.clk, core tap) [527.112, 224.556] -> [561.672, 224.556]
+- clock/taps/38 (clk_t38, 9.12 um off the u_xr east face) [657.12, 205.728] -> [691.68, 205.728]
+
+Why: the hot box [430,43,473,86] straddles the u_xr west edge. The capc5r|u_xr west channel widens from 69.12 to 103.68 um. East of u_xr the gap to the g_mac[6] SRAM (x 734.4) shrinks from 86.4 to 51.84 um.
+- The strip newly covered (x 648-682.56, y 69-233) holds only clk_t38, which is moved.
+- 34.56 = 540 x 0.064, so the M7 track residue is kept.
+- Not chosen: moving u_xr north (the t3 lever). In t8 the area above u_xr holds 9 added clock taps, 3 collector relays, 1 tap and 2 internal-station points.
+
+Prediction for the event arm: M11 total <= 999. Falsifier: > 999, or the 10-um re-read of x 430-473 / y 43-86 is not below 20% of the t8x_m11 baseline.
+
+**t7: plan_ops_t7_bank2_pitch_51p84.json** (sha256 b33f95a28fc1...). Dry diff, 4 replace ops on g_bank[2].g_mac[4..7].u_mem (g_mac[3] stays at y 414.732):
+- contents/21: [406.08, 457.932] -> [406.08, 466.572]
+- contents/22: [406.08, 501.132] -> [406.08, 518.412]
+- contents/23: [406.08, 544.332] -> [406.08, 570.252]
+- contents/24: [406.08, 587.532] -> [406.08, 622.092]
+
+Why: the SRAM is 94.824 x 41.064 um, so the 43.2 pitch left 2.14-um gaps. The column is H-starved (H 24,198 / V 1,627, 77% over-macro). Pitch 51.84 gives 10.78-um H channels; the column top goes from 628.596 to 663.156, and no macro sits in x 406-501 below the eng_finish at y 734.4.
+- Honest caveat: the old t7 arm (macro_place a6b48855) had this column at x 449.28, but the live plan has it at x 406.08 (macro_place d2ba4f29). The hot box is from the old placement. The t7x_m11 baseline (oth-ubuntu-2260889-1797689613) re-measures it on the live placement. If its hot box is not over this column, this package is withdrawn.
+
+Prediction: M11 total <= 999 is NOT claimed. The claim is that the H overflow at the column falls >= 50% against the t7x_m11 baseline. Falsifier: < 50%.
+
+**c3x_C__t1 and t5: first growth step, plan_ops_{c3x,t5}_east_60p48.json.** Each is 1 op: outline_um [1442.88, 1226.88] -> [1503.36, 1226.88].
+- Measured with the DIE-S81-SIZE box method on 33aebeb712b4: c3x (slot s_4S_C, box x 16692.48-18135.36) and t5 (s_4N_C, same x) each have exactly 60.48 um free to the east (neighbours s_5S_L0 / s_5N_C). N, S and W are 0. So +60.48 moves no neighbour, and the die stays 33.0307 x 25.9805 mm.
+- Honest: +4.2% area is not expected to close 59-60k with 51-55% open. It is the free step.
+- The next step is a row push: every extra um east of 60.48 shifts the s_5.. to s_N row. The die has a 103.68-um east margin, so up to +164.16 total keeps the die width. Beyond that the die width grows 1:1 (ESTIMATE, rigid push), and lateral seams break on the pushed row (count owed).
+
+**kv512_C__t1 (DIE-WIDE, 72% open):** slot s_3N_C has 0 um free on all four sides (neighbours s_3N_L0/L1, s_2N_L1, s_4N_C). There is no free step. Any growth is a cascade: push the s_3N.. row east, or the column north. Die size grows 1:1 past the 103.68-um east margin. No package yet; it needs a COORD decision on the cascade first.
+
+**t10 / lepe_mu:** the kv512x, t10x and lepex specs are generating (s81_dsdv_slice_{kv512_C__t1_1219061750, c1x_C__t10_1219061752, lepe_mu_C__t1_1219061755}). Each launches by itself after the gate. The class rows will be added from the new arms' stops.
