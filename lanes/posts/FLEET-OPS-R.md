@@ -6509,3 +6509,14 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   epyc14 | 290 / 1007 | 1821 | 118.94 / 96 | ? / ? | -
   intel3 | 48 / 1007 | 157 | 270.90 / 112 | ? / ? | MEM<100GB
   intel2 | 28 / 1007 | 256 | 414.63 / 112 | ? / ? | MEM<100GB
+- 2026-12-19 14:05 PST HOST-REPORT 2026-12-19 14:05 | tolera L427.69/112 units0 free251G | loved- L425.66/96 units34 free2963G | outgoi L428.85/96 units41 free341G | renewe L318.45/96 units46 free971G | civil- L19.18/96 units11 free629G | mighty L16.85/96 units13 free2931G | exact- L85.18/96 units19 free1807G | helped L267.84/112 units27 free153G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-19 14:05 PST FLEET HOSTS TABLE 2026-12-19 14:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 55 / 1007 | 2964 | 437.78 / 96 | ? / ? | MEM<100GB
+  epyc8 | 78 / 1007 | 340 | 427.17 / 96 | ? / ? | MEM<100GB
+  epyc9 | 123 / 1007 | 970 | 320.30 / 96 | ? / ? | -
+  epyc10 | 767 / 1007 | 628 | 19.63 / 96 | ? / ? | -
+  epyc13 | 731 / 1007 | 2930 | 16.97 / 96 | ? / ? | -
+  epyc14 | 432 / 1007 | 1806 | 84.53 / 96 | ? / ? | -
+  intel3 | 66 / 1007 | 152 | 271.42 / 112 | ? / ? | MEM<100GB
+  intel2 | 35 / 1007 | 250 | 427.86 / 112 | ? / ? | MEM<100GB
