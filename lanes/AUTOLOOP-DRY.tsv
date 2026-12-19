@@ -1,4 +1,4 @@
-# AUTOLOOP dry list 2026-12-19 12:52 PST
+# AUTOLOOP dry list 2026-12-19 13:02 PST
 # SETUP rows 67 measured (+41 left out: setup not measured 41) | HELD-REDESIGN 63, NOT-AUTO 1, WATCH 3
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 0, S81 1; held for redesign: KV 18, S81 45
 action	die	type	stage	wns	host	family	owner	why	kit
@@ -62,7 +62,7 @@ HELD-REDESIGN	KV	kv3_pc_v1__cl7f648944__r8f64f1de3	route	-2906.6	epyc9	kv	KV-PC 
 HELD-REDESIGN	S81	ot_s81sl_leaf__t53__cl958451dd	route	-3006.3	epyc9	s81_leaf	S81-PLAN	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanJ/ot_s81sl_leaf__t53__cl958451dd/kit/gen__s2r1/ot_s81sl_leaf__t53__cl958451dd
 HELD-REDESIGN	KV	kv3_pc_v1__cl7f648944__r8c6505067	route	-3196.7	epyc10	kv	KV-PC (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/PC-REBUILD/kv3_pc_v1__cl7f648944__r8c6505067_rb1/gen/kv3_pc_v1__cl7f648944__r8c6505067
 HELD-REDESIGN	S81	col_h9_r0_p1__t1__pv697f40c9	grt	-121.4	epyc9	s81_col	S81-C9-ROWS+FAM-S81-COL-H9R0	family s81-column under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/RELAUNCH-ALL-M9/col_h9_r0_p1__t1__pv697f40c9_1218060718/gen/col_h9_r0_p1__t1__pv697f40c9
-HELD-REDESIGN	S81	dsdv_slice_iq_C__t1	grt	-640.9	intel2	s81_dsdv	S81-DSDV (lane silent)	family s81-dsdv under redesign (OWNER 12-03): no rebuild; hub client /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/iqx_m11/gen/dsdv_slice_iq_C__t1	/srv/opentallas-scratch2/claude/CLOSURE-DSDV-A/iq_ins/gen/dsdv_slice_iq_C__t1
+HELD-REDESIGN	S81	dsdv_slice_iq_C__t1	grt	-640.9	intel2	s81_dsdv	S81-DSDV (lane silent)	family s81-dsdv under redesign (OWNER 12-03): no rebuild; hub client /srv/opentallas-scratch2/claude/CLOSURE-DSDV-A/iq_ins/gen/dsdv_slice_iq_C__t1	/srv/opentallas-scratch2/claude/CLOSURE-DSDV-A/iq_ins/gen/dsdv_slice_iq_C__t1
 HELD-REDESIGN	S81	svc_hi_dsdv_svc_rs__t2_att	grt	-1661.7	epyc7	s81_svc	S81-SVC (lane silent)	family s81-svc under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/PLACE-S81-SVC/kits/t2att_B/gen/svc_hi_dsdv_svc_rs__t2_att
 HELD-REDESIGN	S81	ot_s81sl_leaf__t54__cl706d9749	cts	-719.2	epyc7	s81_leaf	S81-LEAF-ERR (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-LEAF-ERR/t54__cl706d9749grow/gen/ot_s81sl_leaf__t54__cl706d9749
 HELD-REDESIGN	S81	dsdv_slice_c1x_C__t3	cts	-1647.0	epyc7	s81_dsdv	S81-DSDV (lane silent)	family s81-dsdv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/c1x_t3.dcap020/gen/dsdv_slice_c1x_C__t3
