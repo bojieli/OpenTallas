@@ -1,0 +1,1 @@
+- 2026-12-19 06:08 PST DONE [S81-LEAF-2] ot-run oth-ubuntu-410185-1797689141 on mighty-parakeet: rc=0 after 196 s, ended 14:08:55, log /srv/opentallas-scratch2/claude/S81-LEAF-2/t8/xv_m11/ot_s81sl_leaf__t8/spec/kit_rtl.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/S81-LEAF-2/t8/xv_m11/ot_s81sl_leaf__t8/kit --hosts epyc13 -- bash -c [ -f /srv/op
