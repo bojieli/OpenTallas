@@ -41,7 +41,7 @@ def parse_awk(out):
 
 def write_old_stack(lanes, rows, counted):
     """rows: LAYERS-MEASURED rows [sha, die, unit, top, p10, p11, source] of the counted databases; counted: {sha: ...}.  Rewrites lanes/OLD-STACK.tsv (atomic) from the
-    measured rows (classify) plus the earlier listings of databases that are no longer counted.  -> (old rows, unmeasured rows)"""
+    measured rows (classify); an earlier listing of a database that is no longer counted is SKIPPED and named in a `# skipped N rows` header comment.  -> (old rows, unmeasured rows)"""
     old = [r for r in rows if r[3] != "UNMEASURED" and classify(int(r[3][1:]), int(r[4]), int(r[5]))]
     unm = [r for r in rows if r[3] == "UNMEASURED"]
     tmp = lanes + "/OLD-STACK.tsv.tmp"
@@ -50,13 +50,14 @@ def write_old_stack(lanes, rows, counted):
         prior = [ln.rstrip("\n").split("\t") for ln in open(lanes + "/OLD-STACK.tsv") if not ln.startswith("#") and ln.strip()]
     with open(tmp, "w") as fh:
         fh.write("# odb sha256\tdie\tunit\ttop signal layer\t(GENERATED from the databases by evidence/LAYERS2/layers_measured.py; superseded stack: OWNER 12-08 reroute pending; do not edit)\n")
-        done = set()
+        done = {r[0] for r in old}
+        # COUNT-AUDIT 12-19: a database that is no longer counted is SKIPPED, not carried (7 of 13 listed rows were uncounted M12 databases): the header says how many and which
+        # units, so the loss is visible in the file itself.  A database that comes back is measured again by the next run.
+        skipped = [r for r in prior if len(r) >= 4 and r[0] not in done and r[0] not in counted]
+        names = sorted({r[2] for r in skipped})
+        fh.write("# skipped %d rows: db not counted: %s\n" % (len(skipped), ", ".join(names[:40]) + (" ... (%d more)" % (len(names) - 40) if len(names) > 40 else "") if skipped else "none"))
         for r in old:
             fh.write("\t".join(r[:4]) + "\n")
-            done.add(r[0])
-        for r in prior:                      # a listed database that is no longer counted stays listed (it may come back)
-            if len(r) >= 4 and r[0] not in done and r[0] not in counted:
-                fh.write("\t".join(r[:4]) + "\n")
     os.replace(tmp, lanes + "/OLD-STACK.tsv")
     return old, unm
 
