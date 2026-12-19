@@ -1,4 +1,4 @@
-# 2026-12-19 00:41 tools/autopilot/stage1_tally.py
+# 2026-12-19 01:11 tools/autopilot/stage1_tally.py
 die	unit	kind	stage1	basis	signed	outline	record	odb_sha256	drc_router	stage	blocker	owner	alias_of	layout_replace	db_verified	equivalence	mdrc_recheck	slot_fit	die_keepout	old_stack	die_obligation	param_default	router_drc	no_readback	gate_check	open_pins	slot_unchecked	archive_pending	record_drc	bytes_gone	grt_layer	trim_spacing	fam_drc	signed_record	signed_record_note
 S81	bk_sel__t2	type	yes	EVIDENCE	no		439af1517e185397280693d7078be77b7dde314145ed9e6f9dfc11a359cfca24	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0.0			S81-SVC				PENDING													record DRC NOT MEASURED: CalledProcessError						
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	type	no		no					route	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																							
@@ -471,7 +471,7 @@ S81	svc_lo_dsdv_svc_rs__t2	type	no		no					floorplan	DEAD-AFTER-FLOORPLAN-NO-ERR
 S81	svc_lo_dsdv_svc_rs__t3	type	no		no					place	RUNNING-IN-PLACE (S81-SVC-DSDV-LANE)	S81-SVC																							
 S81	svc_lo_dsdv_svc_rs__t4	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE)	S81-SVC																							
 S81	svc_lo_dsdv_svc_rs__t5	type	no		no					cts	SILENT-3H-IN-GRT (S81-SVC-DSDV-LANE)	S81-SVC																							
-S81	svc_lo_dsdv_svc_rs__t6	type	no		no					place	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10)	S81-SVC																							
+S81	svc_lo_dsdv_svc_rs__t6	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10)	S81-SVC																							
 S81	svc_lo_dsdv_svc_rs__t7	type	no		no					cts	SILENT-3H-IN-PLACE (S81-SVC-DSDV-LANE)	S81-SVC																							
 S81	svc_lo_dsdv_svc_rs_w__t1	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE)	S81-SVC																							
 HEAD	hd_ctl	type	yes	EVIDENCE	yes		787a60c16d8b8e863d5a7abd6b23e99c8de08acf43423f5ed0ac97c4e374b48c	2504eecda99a59007d8598b7305e11f6d6fde3e8547f06684b4ef876b97eed12	0.0							PENDING			die clock spots not reserved in the kit: 123 of 856 occupied (HEAD-FIX old arm, measured); being rebuilt with the reservation (clkspot-v2); die obligation: ECO reroute then re-time. Unit-level		DRC bound by ECO router report receipt; real DRC claim rests on fresh drc_truth (real 0 twice); pins, PG pins and macros identical to f0936b698c (HEAD-FIX digests); equivalence PENDING													787a60c16d8b8e863d5a7abd6b23e99c8de08acf43423f5ed0ac97c4e374b48c	
@@ -784,7 +784,7 @@ KV	kv3_pv_v3n	type	yes	EVIDENCE	no		dd06c124484558e2f9eb7ac754c0a6ff3dc76d0f1273
 KV	kv3_pv_v3ne	type	yes	EVIDENCE	no		ad69a80bd93cd0ecedcef6425e75e653c70cc290155fd4271fe41a5e638a7be7	457c7ced7c2d0df051d1bf980c94a3d6d7e2eba720db3eb2629c7831dc9f1a66	54.0			KV-PV		KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)		PENDING							router DRC 54												
 KV	kv3_pv_v4	type	yes	EVIDENCE	no		474d20a857531146673c34875d159036578a3ee388b8815e34c9dc2e11bfec98	b99ad471b4111e9528b85fcf09ba4355fbc98a245648ec17491a0eb929e12cff	22.0			KV-PV		KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)		PENDING							router DRC 22												
 KV	kv3_pv_v4e	type	yes	EVIDENCE	no		9a277808c9888581855f92e7ac0f5984af7763733f94f61203b7c70c7cb9ead1	d5cedea3b555a5284901df9b769fc0c078d1986811df223e29504d24ba1107a5	90.0			KV-PV		KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)		PENDING							router DRC 90									post-route strap trim: 52 new M5 Metal Spacing marker(s) in a fresh check_drc (markers 1925 -> 1923; measured by KV-PV-STRAP drt::check_drc before/after (pg_strap_trim drc.tcl, openroad/orfs:asap7lock, rt 3f7f4c31ace2) 2026-12-18)			
-KV	kv3_pv_v4n	type	no		no					grt	WAITS-FAMILY-ROUTE	KV-PV																							
+KV	kv3_pv_v4n	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PV																							
 KV	kv3_pv_v4ne	type	no		no					cts	WAITS-FAMILY-ROUTE	KV-PV																							
 KV	kv3_pv_v5	type	yes	EVIDENCE	no		85d1e1c6349358c0c5037c72ce1ed5cbb8874c0e420eda8ffb2a3d161fd204b8	200f71e548d7bebf80408dc83917eee2d9f8db109be763b155e552dd062409f5	3.0			KV-PV		KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)		PENDING							router DRC 3												
 KV	kv3_pv_v5e	type	yes	EVIDENCE	no		d2e08cbc6d18f3e6202aa8c581b0ac7ea1b103871cf59a5ea03f98453cde265c	6aea2957b936e9addd26180171b1c28b1d907d92085bff2628e806ac40d8a67a	78.0			KV-PV		KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)		PENDING							router DRC 78												
