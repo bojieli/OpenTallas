@@ -86837,3 +86837,4 @@ intel3: ok
   - epyc7 pid 1658195 349 h lane COL-BFT (last post 325 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 348 h lane CODEX-H2 (last post 343 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 348 h lane QC-WAVE (last post 346 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
+- 2026-12-19 23:17 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 44 GB of 1007, scratch2 free 667 GB, load 364.57 (hw threads 112), job threads ?/?. Redirect the next launches.
