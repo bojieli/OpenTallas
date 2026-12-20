@@ -39,7 +39,7 @@ KV	router-DRC>0	39	ECO
 KV	record-DRC-rule FAIL	17	ECO
 KV	die-obligation	7	ECO
 KV	keepout	6	ECO
-KV	old-stack	6	re-route
+KV	old-stack	5	re-route
 KV	record-DRC-NOT-MEASURED	4	check-only
 KV	signed-source-unverified	3	re-sign-off
 KV	slot-fit	3	re-route

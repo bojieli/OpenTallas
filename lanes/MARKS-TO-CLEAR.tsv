@@ -1251,7 +1251,6 @@ KV	kv3_hgi_v1__cl42bc8b12	old-stack	built on the old metal stack	KV-DISPATCH	re-
 KV	kv3_hgi_v6	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
 KV	kv3_hgi_v7	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
 KV	kv3_hgi_v8	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
-KV	kv3_pv_v2ne	old-stack	built on the old metal stack	KV-PV	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
 KV	kv3_hg_v1p2	parameters-default	PARAMETERS DEFAULT: PENDING pair image (KV-AREA-SYSIO 12-08, COORD rule): counted routed, never signed until rebuilt on the recompiled pair image; record 524f1b4cf59a: C3 bind, hook failed (EX_ADD at 	KV-AREA	re-route	rebuild with the die-bound leaf parameters	routed
 KV	kv3_pv_v12e	parameters-default	PARAMETERS DEFAULT: PENDING pair image (KV-AREA census, COORD 12-08): the KV bind dropped every leaf parameter override since the die stretch; counted routed, never signed until rebuilt on the recompi	KV-PV	re-route	rebuild with the die-bound leaf parameters	routed
 KV	kv3_pc_v3	record-DRC-NOT-MEASURED	record DRC NOT MEASURED: PermissionError	KV-PC	check-only	the record's own drc_truth classifier did not run (infrastructure error): re-run it, then classify	routed
