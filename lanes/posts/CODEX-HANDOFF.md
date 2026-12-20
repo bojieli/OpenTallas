@@ -2508,3 +2508,7 @@ Holder fork and bind only pending verification of bound outputs and placement se
 ## 2026-12-20 20:59:34 UTC
 
 E10 v1n M11 capacity-only private diagnostic 136GiB 8T 35GiB after prior reservations incl C466 Wi v4ne, strict LAYER_PROBE DO_NOT_COUNT 600s and IO and floor. E14 scoped QC pilot retry after T2 with restored pins and verified predecessor, same 64GiB/4T. Local HEAD hd_mesh 64GiB 1T after E8 classifier suspended under both locks, >100GiB net, no duplicate.
+
+## 2026-12-20 21:02:30 UTC
+
+E8 CODEX-1220/c147-head-verify 24GiB 4T 8GiB disk private serial structural and formal checks and check_antennas of exact b3cef4d1c5c0 post-ECO hd_turn_a under ot-run. E8 HEAD private sender placement after this serial slot 32GiB 4T stage only, fresh capacity checks with 150GiB net after prior reservations. Signed capsule views and clock means matched to c147 grid, no release.
