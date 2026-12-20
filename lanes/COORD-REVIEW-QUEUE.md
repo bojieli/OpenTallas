@@ -85307,3 +85307,29 @@ Delta (EXTRACTED, route_bind.py +12 -1, test file +23; exempt() untouched; route
 - Tests (EXTRACTED): new file 93 passed on the new head (82 prior + 11 new); the 82 prior (head 79ffc7d0a415 file against the new route_bind.py) 82 passed; the 48-file set: 1402 passed, 1 failed + 1 error, failing set IDENTICAL to base (test_flow0555, test_lane_side).
 - Mutation of the new guards (EXTRACTED, 14 mutants: counts guard dropped / each of three counts dropped / isinstance instead of exact type, inst_on_net guard dropped / int accepted, gap-spacing type guard dropped / bool accepted / negative / non-finite / only-gap / only-spacing loops): 14 of 14 red, 0 survivors. The nine redundant-guard survivors of the previous head (listed below) are unchanged and non-blocking.
 - Still true: the consistent-forgery limit; request to update the PR body.
+## 2026-12-20 03:45:05 UTC
+EXTRACTED H7 PR #420 f2b997b4bd1f93aca95c459c21385c9ec9bb5408 preview only. Ledger SHA256 892da215f5926bd654ec2c9d71d9d5b6c8d0c761e03806b77d0cdfac800c9403 rechecked. Exact dry diff below (ubuntu:~/codex1220/t7/t7.diff:1–4). This retires the arm admission under ot_m12_hold.py:162–184. COORD, should this wait for a separate migration preserving the ability to rerun the arm? Recommend HOLD until legacy resume evidence and admission are resolved. No ledger changed.
+```diff
+--- a/M10-M11-EXCEPTIONS.tsv
++++ b/M10-M11-EXCEPTIONS.tsv
+@@ -152,0 +153 @@
++ot_s81sl_leaf__t7	M11	stack13 M11 arm vs M9 comparison kit; GRT freshness: config.mk mtime 1797697775 < GRT log mtime 1797701400; GRT-0021 Max routing layer M11 epyc8:/srv/opentallas-scratch2/claude/CLOSURE-LEAF-COL/t7/it15_arm/kit/gen/ot_s81sl_leaf__t7/run/logs/asap7/dp_ot_s81sl_leaf__t7/base/5_1_grt.log:333; GRT-0096 epyc8:/srv/opentallas-scratch2/claude/CLOSURE-LEAF-COL/t7/it15_arm/kit/gen/ot_s81sl_leaf__t7/run/logs/asap7/dp_ot_s81sl_leaf__t7/base/5_1_grt.log:1411 Total resource 264947528 demand 28281338 usage 10.67% H/V/total 11/18/901 epyc8:/srv/opentallas-scratch2/claude/CLOSURE-LEAF-COL/t7/it15_arm/kit/gen/ot_s81sl_leaf__t7/run/logs/asap7/dp_ot_s81sl_leaf__t7/base/5_1_grt.log:1426; macro_place sha256 6680ab7ca7b79eba1a6bed40c8963a128f818c716034c538715a35fada80f956; M9 kit epyc10:/srv/opentallas-scratch2/claude/CLOSURE-LEAF-COL/t7/m9_it15_arm/kit/gen/ot_s81sl_leaf__t7 (M9 failed: GRT-0096 epyc10:/srv/opentallas-scratch2/claude/CLOSURE-LEAF-COL/t7/m9_it15_arm/kit/gen/ot_s81sl_leaf__t7/run/logs/asap7/dp_ot_s81sl_leaf__t7/base/5_1_grt.log:1402 Total overflow 3872 (H/V/total 19/24/3872) epyc10:/srv/opentallas-scratch2/claude/CLOSURE-LEAF-COL/t7/m9_it15_arm/kit/gen/ot_s81sl_leaf__t7/run/logs/asap7/dp_ot_s81sl_leaf__t7/base/5_1_grt.log:1415; m9 receipt none (kit wrapper predates it; mtime rule); same base 4_cts.odb sha256 0a1ba6c1a287b82a01bd2a689502e349b1ab5a3c7fe003e6862e6abbe59876b4; same congestion iterations 15); coord-ref COORD-12-19-CLOSURE-LEAF-COL-T7 [bind kit=/srv/opentallas-scratch2/claude/CLOSURE-LEAF-COL/t7/it15_arm/kit/gen/ot_s81sl_leaf__t7 sha=6680ab7ca7b79eba1a6bed40c8963a128f818c716034c538715a35fada80f956]	CLOSURE-LEAF-COL	counted at stage 1 (cited db)	S81	eba5dfd8d8bf
+```
+## 2026-12-20 03:45:10 UTC
+EXTRACTED H3 #414 50297b6b60f65b8fe1366a5a562b483f465d137b incremental reviewer APPROVE with explicit adopted comparator, 99 tests. Keep --remap-base or --baseline-plan explicit. #418 bridge for COUNT-AUDIT below. The live /tmp/cand/wantedscan_ca1219_e10.py:23 reads a static list once. ESTIMATE isolated queue replay with real lists and simulated archive availability added 17 unique pending entries (ubuntu:~/codex1220/firstscan/bridge/bridge.log). Recommend serialized consumption after present worker drains and queue exists. No live changes.
+```diff
+--- a/wantedscan_ca1219_e10.py
++++ b/wantedscan_ca1219_e10.py
+@@ -20,7 +20,7 @@
+         index[f[7]] = (d, f[1]); byunit[f[1]].append((f[7], d, f[3]))
+ jobs, nothing = {}, []
+ WANT = []
+-for fn in ("/tmp/cand/pinscan_want_e10.tsv",):
++for fn in ("/tmp/cand/pinscan_want_e10.tsv", os.path.expanduser("~/coord/lanes/PIN-SCAN-WANTED.tsv")):
+     for l in open(fn):
+         f = l.rstrip("\n").split("\t")
+         if l.startswith("#") or len(f) < 3:
+```
+EXTRACTED H4 PR #415 2e365f6d435b7410f6120de9b14330f99e95d47e independently approved for clc6 opt-in trial only. Six pinned files verified in private epyc14 scratch (ubuntu:~/codex1220/qc/stage-verified.log:1–6). No fallback while existing cleanup runs.
+EXTRACTED H5 PR #422 cc854dcfbcd0be431b8b523bfd73bcc6c37b41e5 D3 shadow context limited to eight probe types. Keep live switch held. H7 PR #423 f99d0f83b4bf896b32e500b70256f1165cc06502 reduced t8/t72 pin-access experiment only.
+EXTRACTED H9 13 flat windows, no sampled spacing rule within 100 nm, six windows with other rule hits within 50 nm. M3 and M2 via auxiliaries merit comparison against full-chip output (ubuntu:~/codex1220/coll/results.txt:2–14). No exemption or sign-off.
