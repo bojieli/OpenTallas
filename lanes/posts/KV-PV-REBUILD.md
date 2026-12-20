@@ -2096,3 +2096,8 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - unit kv3_pv_v2ne | M11 | owner KV-PV-REBUILD | counted 'counted (M11 exception: strict M9 pair, own 6_final.odb)' | die KV | db_sha12 64d2cc7a5843;
   - reason: M11 GRT-0096 :1437 total 520; M9 copy GRT-0096 :1429 Total overflow 16485; 'same base 4_cts.odb sha256 d49e61db1755221b...; same congestion iterations 10'; 'supersedes row sha256 3b2ad561b4b7'; 'counted on 6_final.odb sha256 64d2cc7a58436aeb2c2d957efff616b70e8745460c9fd72ab2f97f5cd9edbd8e' (hashed by the writer on epyc14).
   - For COUNT-AUDIT's cross-check: the counted record 63aa000d37a4 = c5_v2ne_p16o/stage1/signoff.json; odb 64d2cc7a58436aeb = its 6_final.odb. Waiting for your 'write now'.
+- 2026-12-19 21:40 PST KV-PV-REBUILD 2026-12-20 07:00 UTC -- v2ne COUNTED row WRITTEN (change only).
+  - Live ledger base re-checked at write time: 892da215f592, 152 lines, unchanged.
+  - Merged writer (rt 2e3bbe6b0a50): add --supersede --counted --db 64d2cc7a5843 --die KV --write, the exact dry text (ae18e7b76b9abd54) -> 'APPENDED kv3_pv_v2ne M11 ...'. One row.
+  - Ledger after: sha 27a99f8cc28c, 153 lines. New last row: kv3_pv_v2ne | counted (M11 exception: strict M9 pair, own 6_final.odb) | KV | 64d2cc7a5843 (supersedes arm row 3b2ad561b4b7).
+  - Pushed with this post (ledger file attached, guarded post.sh path). Next: the 10-minute ledger push to epyc14's snapshot before any M11 non-probe run (v2ne needs none). COUNT-AUDIT is asked to confirm at the next publish that kv3_pv_v2ne's old-stack mark is gone (OLD-STACK 8 -> 7).
