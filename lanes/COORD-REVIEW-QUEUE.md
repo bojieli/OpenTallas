@@ -84403,3 +84403,12 @@ REGISTER E9 private CTL segM4 48GiB 8T behind T7 and earlier balances >440GiB fr
 ## 2026-12-20 19:41:14 UTC
 REGISTER E10 private C466 diagnostic CTS continuation 80GiB 8T 12GiB after pilot release and post-pair checks >300GiB plus existing commitments. Local S81 M4 2GiB 1T host-only.lock >32GiB read-only dbWireDecoder and GCell reduction. E9/E10 HEAD ROM read-only archived generator and metadata pull <=50MB. DO_NOT_COUNT no export strict no spill.
 - 2026-12-20 11:41 PST FLEET hourly rt/current promotion: 85ad31c09c7b -> c147f11817fd (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-20 11:42 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797795725 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+## 2026-12-20 19:42:03 UTC
+E14 VE_M parentview2 verified archive d70b2a74dd4521a455085ccafb7af7343cf89e03522f48f49097de6bcef45b0e visual/t72root/live/vsnext/ve2/parentview2.tgz same 24GiB 2T slot only before re-sign. Strict private no count/export.
+## 2026-12-20 19:42:35 UTC
+E14 VE_M private re-sign after parentview2, same resources/path, updated parent bbfedf20e68d, replacement archive e289fa2ebc6a85e0e7c5133aacd9458f74b697143171e829fd631771343bea74  visual/t72root/live/vsnext/ve2/tagproof/match/vem-resign-match.tgz verified. DO_NOT_COUNT no export.
+## 2026-12-20 19:42:54 UTC
+HEAD memory verification local matching AGI 659MB signed ODBs 63bb24 and 44c8f2, host-only.lock 3.4GiB >34.5GiB available 1T bounded private read-only no export DO_NOT_COUNT.
+## 2026-12-20 19:43:27 UTC
+REGISTER E13 QC336 zero after QC337/T3/VS extension 72GiB 8T 45GB private same slot, 20:50 earliest after local ODB, full fresh guards incl stagger. E8 alternative VE_M view2 24GiB 2T 221MB source only if E14 waiting admission withdrawn verified, fresh prior balances net >350GiB and no duplicate. Strict no spill DO_NOT_COUNT no export.
