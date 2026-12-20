@@ -2656,8 +2656,18 @@ def run_pg_connectivity(disc, out, image=IMAGE, docker=DOCKER_DEFAULT):
         stage = " --label org.opentallas.stage=routed-final-signoff" if final_routed_inputs(disc) else ""
         result = PGC.run(disc.get("odb"), out, image, OPENROAD, docker=docker, stage_label=stage,
                          tag=str(abs(hash(disc.get("base"))) % 100000), kit=disc.get("kit"))
-        if result.get("verdict") in PGC.PASSING and result.get("tcl_sha256") != PG_CONNECTIVITY_TCL_SHA256:
-            return dict(result, verdict="NOT RUN", reason="ERROR: missing or stale PG extractor, refresh the PG bundle")
+        if result.get("tcl_sha256") != PG_CONNECTIVITY_TCL_SHA256:
+            # A failed obligation-only result can be promoted during re-evaluation,
+            # or answer an open-pin census even without that promotion. Preserve
+            # measured defects, but do not accept either use of a stale extractor.
+            stale = dict(result, stale_extractor=True, die_obligation_only=False)
+            stale.pop("finding_verdict", None)
+            blocking = stale.get("blocking") and stale.get("blocking_defects")
+            stale["verdict"] = "FAIL" if blocking or result.get("verdict") == "FAIL" else "NOT RUN"
+            stale["reason"] = "ERROR: missing or stale PG extractor, refresh the PG bundle."
+            if result.get("reason"):
+                stale["reason"] += " " + str(result["reason"])
+            return stale
         return result
     except Exception as exc:  # noqa: BLE001
         return dict(verdict="NOT RUN", reason=f"ERROR: {type(exc).__name__}: {str(exc)[:200]}", odb=disc.get("odb"))

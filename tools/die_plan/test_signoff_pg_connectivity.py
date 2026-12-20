@@ -765,3 +765,23 @@ def test_legacy_pg_helper_cannot_claim_a_fresh_pass(tmp_path, monkeypatch):
     monkeypatch.setattr(PGC, "run", lambda *a, **k: dict(verdict="PASS"))
     result = signoff.run_pg_connectivity(dict(odb="fixture.odb"), tmp_path)
     assert result["verdict"] == "NOT RUN" and "stale PG" in result["reason"]
+
+
+@pytest.mark.parametrize("verdict", [PGC.PASS_DIE, "FAIL", "NOT RUN"])
+def test_stale_pg_cannot_answer_open_term_census(tmp_path, monkeypatch, verdict):
+    old = dict(verdict=verdict, die_obligation_only=True, die_obligations=[{}], open_after=0,
+               supply_iterms_connected_by_signoff=3, tcl_sha256="old")
+    monkeypatch.setattr(PGC, "run", lambda *a, **k: old)
+    result = signoff.run_pg_connectivity(dict(odb="fixture.odb"), tmp_path)
+    assert result["stale_extractor"] and not result["die_obligation_only"]
+    check = signoff.pg_connectivity_check(dict(pg_connectivity=result))
+    assert check["finding_verdict"] in ("NOT RUN", "FAIL")
+    assert not signoff.pg_census_answered(dict(verdict="FAIL", open_terms=3), check)
+
+
+def test_stale_pg_retains_measured_blocking_defects(tmp_path, monkeypatch):
+    old = dict(verdict="FAIL", blocking=True, blocking_defects=[dict(inst="u_phy")], reason="unpowered macro supply pin")
+    monkeypatch.setattr(PGC, "run", lambda *a, **k: old)
+    result = signoff.run_pg_connectivity(dict(odb="fixture.odb"), tmp_path)
+    check = signoff.pg_connectivity_check(dict(pg_connectivity=result))
+    assert check["verdict"] == "FAIL" and check["blocking"] and check["blocking_defects"] == old["blocking_defects"]
