@@ -84865,3 +84865,7 @@ epyc10: codex-iqx-lanes-grt1220.service,codex-kv-WI-eol9-1220.service,codex-kvc-
 epyc13: codex-kv3-p17-1220.service,codex-qc337-persist-1220.service,codex-rsw-280-1220.service
 epyc14: codex-dsdv-t5-t41-bind-1220-v3.service,codex-dsdv-t5-t41-gen-1220-v4.service,codex-dsdv-t5-t41-gen-1220-v5-watch.service,codex-dsdv-t5-t41-gen-1220-v5.service,codex-dsdv-t5-t41-gen-1220-v6-watch.service,codex-dsdv-t5-t41-gen-1220.service,codex-dsdv-t5-t41-rtl-1220-v4.service,codex-leaft2-g5r10-1220.service,codex-leaft2-g5r9-1220.service,codex-qcbind-1220-pilot.service,codex-qcbind-1220-pilot2.service,codex-qcbind-1220-pilot3pv.service,ff-ramp-watch.service
 intel3: codex-lp-sta1-1220.service
+- OPS-LANE 13:25 PST trend: intel3 scratch2 324300 MB.
+- OPS-LANE 13:25 PST trend: epyc10 scratch2 539805 MB (floor 50 GB), epyc14 scratch2 1785077 MB (floor 150 GB).
+## 2026-12-20 21:25:17 UTC
+PR queue checkpoint. Reviewed and merged 505, 506 and 507, main 1717cc899a34, 108 verified consecutive merges. Only draft 267 remains, selector detailed routing still active. LP clock and supply witnesses and pending checks described on GitHub. HEAD sender 4_cts.odb 73a20f85dbb0 reached global routing in the prior serial slot. Placed register chains show 60 west and 111 east spans above 600 µm, none in the middle. Bit 463 spans 12, 6 and 697 µm. Redistributing intermediate registers under private review. Tally 835/878 routed, 408 timing, 155 proven DRC among signed, HEAD and QC 73/227. No private trials counted.
