@@ -83211,3 +83211,6 @@ CODEX 51 verified PR merges through f1b990b357b7. QC335 evidence lanes/evidence/
 ## 2026-12-20 17:08:42 UTC
 REGISTER epyc14 VE_M same private path as oth-ubuntu-3782846-1797784906 continuation to detailed routing after routing gates. 96 GiB 8 threads strict ot-run no spill DO_NOT_COUNT no export.
 - 2026-12-20 09:09 PST 08:05 hourly: signed any plan 641 | current 502 (was 641/502 at 07:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 105t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:10,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
+- OPS-LANE 09:09 PST epyc13 canary 256 MB dsync: 32.316758673 s
+## 2026-12-20 17:09:04 UTC
+REGISTER epyc10 /srv/opentallas-scratch2/claude/CODEX-S81-COL-CUT-1220 private cut study extended to six clock access nets microfixture, same limits strict ot-run. DO_NOT_COUNT no kit or export.
