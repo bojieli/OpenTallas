@@ -8103,3 +8103,5 @@ File names: <die>_<unit>__ax_<sha10>__<file> in the dir. Copy of the small files
 - OPS-LANE 03:56 PST trend: intel3 scratch2 592022 MB.
 - OPS-LANE 03:57 PST trend: epyc10 scratch2 577491 MB (floor 50 GB), epyc14 scratch2 1829759 MB (floor 150 GB).
 - OPS-LANE 04:00 PST epyc13 canary 256 MB dsync: 5.430644471 s
+- OPS-LANE 04:01 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc7: 1797768010 SIGTERM pid 468773 openroad 50463MiB;1797768020 SIGTERM pid 468773 openroad 51219MiB;1797768031 SIGTERM pid 468773 openroad 51363MiB;1797768041 SIGTERM pid 468773 openroad 51363MiB;0;]
+- OPS-LANE 04:01 PST trend: intel3 scratch2 592022 MB.
