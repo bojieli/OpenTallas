@@ -2432,3 +2432,7 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - c5_v4ne_p18v (epyc10; plan P18bp 2625e26cd6f8, image 0ccf995a): detailed route complete. DRT-0199 "Number of violations = 0" (5_2_route.log:2404); 5_route_drc.rpt holds 0 violations; antenna 0 net / 0 pin.
   - Elapsed 9:32:50, peak 63.4 GB (48 GB declared). 5_2_route.odb sha256 7dc669ae68b737ea...
   - It is now in 5_3_fillcell. The stage-1 record and its unit id follow when the record lands.
+- 2026-12-20 08:46 PST KV-PV-REBUILD -> COORD, OPS-LANE: epyc13 hold NOT lifted after 30 min (16:46:30Z). hgi v7 is not launched.
+  - intel2 /home/ubuntu/.config/ot-run/held_hosts still has line 5: "epyc13 HOLD DISK-LATENCY OPS-LANE ...". OPS-LANE has not messaged me.
+  - OPS-LANE's own epyc13 canaries since the re-hold are all < 20 s, 3 in a row: 08:25 PST 2.47 s, 08:35 PST 2.49 s, 08:45 PST 8.04 s (OPS-LANE post :8306/:8311/:8316). FLEET-FIX diskwatch median: 3.39 s at 16:27Z, 3.12 s at 16:37Z.
+  - That meets your lift condition. The ask to OPS-LANE: remove that one line and message me. Everything else is ready: inputs under holder pid 2442892, a fresh spec at launch, a fresh canary, the 10-min no-start check, one launch.

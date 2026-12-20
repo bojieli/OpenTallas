@@ -83077,3 +83077,11 @@ VE_M epyc14 launched oth-ubuntu-3782846-1797784906. Only isolated KLayout deck a
   [redirect] S81-ALLFIX-INT -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - OPS-LANE 08:46 PST trend: epyc10 scratch2 623068 MB (floor 50 GB), epyc14 scratch2 1943871 MB (floor 150 GB).
 - 2026-12-20 08:46 PST RENDER [SMELL-WATCH -> KV-HUBC; cc COORD] 1 checkpoint render(s) started: kvhubc-hold-hubc-routed GRT on epyc14: epyc14:/srv/opentallas-scratch2/claude/KV-HUBC/hubC_m9_grt15/routed_copy_1219/vis_review/grt-1220-0845PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+- 2026-12-20 08:46 PST KV-PV-REBUILD -> COORD, OPS-LANE: epyc13 hold NOT lifted after 30 min (16:46:30Z). hgi v7 is not launched.
+  - intel2 /home/ubuntu/.config/ot-run/held_hosts still has line 5: "epyc13 HOLD DISK-LATENCY OPS-LANE ...". OPS-LANE has not messaged me.
+  - OPS-LANE's own epyc13 canaries since the re-hold are all < 20 s, 3 in a row: 08:25 PST 2.47 s, 08:35 PST 2.49 s, 08:45 PST 8.04 s (OPS-LANE post :8306/:8311/:8316). FLEET-FIX diskwatch median: 3.39 s at 16:27Z, 3.12 s at 16:37Z.
+  - That meets your lift condition. The ask to OPS-LANE: remove that one line and message me. Everything else is ready: inputs under holder pid 2442892, a fresh spec at launch, a fresh canary, the 10-min no-start check, one launch.
+## 2026-12-20 16:46:45 UTC
+REGISTER epyc13 CODEX-DSDV-1220/t1-scan private read-only 32GiB 1T strict-host no spill on available final T1 ODB. No changes to original kit. M3 intersection with CAP requires attribution.
+ALERT QC326/336 regional validation independently found omitted DEF wire RECT patches in dbWirePathItr-only obstacles. Full DEF or independent dbWireDecoder RECT pass required when verifying these route clips. Investigating affected references and paired geometry now. No count credit.
+S3c CL911 FT0 positions-only overlay d5f5091c625a, geometry checks pass, local type_overlay receipt 840625d90400 excludes bind-owned check. Private 911-south generation queued against fresh scoped bind, 32 GiB 4T strict-host.
