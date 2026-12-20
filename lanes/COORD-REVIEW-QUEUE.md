@@ -88013,3 +88013,13 @@ EXTRACTED T8-wide final add 63 reset coordinate rows only b435aab435bc, graph 29
 - 2026-12-20 02:06 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 47.961838502 s (samples 44.434595354,54.470330354,47.961838502, io PSI avg10/avg60 14.21 17.10) at 10:04Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-20 02:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-20 02:08 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 47 GB of 1007, scratch2 free 654 GB, load 343.96 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-20 02:08 PST FLEET HOSTS TABLE 2026-12-20 02:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 190 / 1007 | 3446 | 347.66 / 96 | ? / ? | -
+  epyc8 | 416 / 1007 | 544 | 167.52 / 96 | ? / ? | -
+  epyc9 | 446 / 1007 | 1695 | 173.49 / 96 | ? / ? | -
+  epyc10 | 551 / 1007 | 587 | 76.43 / 96 | ? / ? | -
+  epyc13 | 892 / 1007 | 3031 | 20.87 / 96 | ? / ? | -
+  epyc14 | 850 / 1007 | 1795 | 7.04 / 96 | ? / ? | -
+  intel3 | 759 / 1007 | 584 | 25.77 / 112 | ? / ? | -
+  intel2 | 47 / 1007 | 654 | 343.96 / 112 | ? / ? | MEM<100GB
