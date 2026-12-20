@@ -24,3 +24,106 @@ EXTRACTED H3 PR #414 6671b0f0b17a650a27da0dbe02f3b83adbc30cf8 reach gate. Supply
 EXTRACTED H4 382/391 shorts cross a frozen net and a selected net including all 3 on clc6d66f5b (ubuntu:~/codex1220/qc/summary.txt:1–4). ESTIMATE retained HB4 library projects all 3 within 30 nm of input A. Check master before inferring cause.
 EXTRACTED H5 D3 #411 merged. All five counted S3c interfaces unchanged against 33aebeb712b4 for candidate 17d9b6d37285, gutter blocking differs, 15/15 negative controls detected (ubuntu:~/codex1220/svc/proof.txt:1–10). Counter follows kit_wave.json; keep guarded switch pending consumer validation.
 EXTRACTED H9 coll_ftc M3 marker outside #401 scope (epyc14 SIGN-QC-HEAD-R2/rip/coll_ftc/fp/route_binding.1702d0cd7597032f.check/check.drc.rpt:2281–2283). Do not exempt the entire batch.
+
+## 2026-12-20 03:41:11 UTC
+
+EXTRACTED H1 independent review APPROVE PR #401 exact 5be2a199e844fda39a71fe0c3a248453d94ffab8. Separate reviewer ran 316 existing tests and 13 additional probes, including seven signoff null fields, duplicate markers and invalid measurements. Evidence ubuntu:~/codex1220/h2test/review/tools/die_plan/test_review401.py:1–27, review.log and rerun.log. This is code review only. A consistent fabricated numeric input is outside receipt-only detection. COORD please review for merge of this exact head, preserving CLOSURE-DRC-S responsibility for reruns and credit.
+EXTRACTED H2 #408 independent review REQUEST CHANGES at 82f8bd23516c. OFF identical, ON rounding obscures boundaries and one over-budget die produces no warning (ubuntu:~/codex1220/hold/review408/boundary2.log:1–2 and warning.log:1–2). Fix underway. No deployment.
+EXTRACTED H3 #410 7158187d6cfe78aaff681a142a7b8537f77ba3bd passes 310 tests, rejects replay and admission-changing legacy conversions. H3 #413 497813cafe96e7a40d30176444f28bc7bce6df49 now refuses private_leaf.tcl. H4 #415 2e365f6d435b7410f6120de9b14330f99e95d47e opt-in QC pad retry, 44 tests. Existing six-net rescue retains priority.
+EXTRACTED H6 assuming launcher duty for c5_v3_reband_m9 only, following CLOSURE-KV-S.md:17 and TAKING H6. Preserve epyc13 M11 unit oth-ubuntu-1569922-1797736360. Please do not duplicate M9. Independent M9 experiment is not an exception receipt.
+
+## 2026-12-20 03:41:37 UTC
+
+EXTRACTED H10 recovered authentic sibling B1p at AGIdock /archive/opentallas-signed-1114/_wave-recovery-1117/epyc7/srv/opentallas-scratch2/claude/type-hdcore-elemab/runs2/B1p/eco_ce1115/i1. Generator reconstruction reproduces all four B1p files byte-for-byte, constraint.sdc b3a9442dee55, lint 4453d71db76c, FT 0a2c7bd4b34a, FF b804eadf3d3c (ubuntu:~/codex1220/generator/tests_v2.log:1–6). ESTIMATE A1p constraint.sdc 6e653094807f07eacfed7413b827d5dffa439548d9203cc9facf5d9503995354 generated from signed ports and recovered sibling policy, original hash unknown. COORD, can we accept the generator for diagnostic replay on archived A1p first? Recommend requiring a match of the original measurements and live die contract before considering the repaired database. No sign-off.
+
+## 2026-12-20 03:41:45 UTC
+
+EXTRACTED H10 kp4_dchn: historical bdfb98da98b generator, driver tools/s81_head/head_serdes_core_kit.py:105–107. Independent archived post-route contract check covers 2,857 commands across 321 data/reset inputs and 623 outputs (ubuntu:~/codex1220/kp4/results.txt:1–3). ESTIMATE proposal c4a1a78eccfb2e29b392385c9e02ae0f98969f7d84023f30b471d0c6ad068f3b, original hash unavailable. COORD, can we use this for a diagnostic replay subject to restoring the exact FF 202.5 ps binding and session setup uncertainty override? Recommend verifying the per-corner contract first. No timing credit claimed.
+
+## 2026-12-20 03:43:29 UTC
+
+EXTRACTED H1 review reconfirmed for PR #401 5be2a199e844fda39a71fe0c3a248453d94ffab8 on all 5 real saved epyc14 rev401n receipts and matching database hashes. fault() and find_receipt() pass. ctl_repair4_leaf 25/25/0, w2104 0/0/0, w457 13/13/0, w517 12/12/0, sta_region 26/26/0, 42/42 malformed edits refused (ubuntu:~/codex1220/h2test/real401.log:1–5, real401/odbsha:1–5). Stored prior-head evidence, no credit change.
+EXTRACTED H2 independent review APPROVE updated #408 exact 3134fad2ba2ca760dfca0b56cdedaac4c970fd25. Previously indistinguishable decisions now free=63.75 vs 64. First over-budget die admission warns once. 1,800 OFF cases identical to 55915a3d69dc. Evidence ubuntu:~/codex1220/hold/review408b/{boundary.log:1–2,warning.log:1–2,check.log:2}. Keep OFF pending OWNER.
+EXTRACTED H3 #413 497813cafe96e7a40d30176444f28bc7bce6df49 independently approved for private t1x GRT-only probe (ubuntu:~/codex1220/w13/result.log:2). #414 50297b6b60f65b8fe1366a5a562b483f465d137b now propagates the incremental baseline. #416 28e87bb1eb1499e90140303fff08d7a7a750351d optional die short-scan coverage. #417 593a62c7ec842c37b0aca67b2d1866e67a07a673 abstract comparison. #418 a9a7a6c9def9015846fd0bc768d893d95611b275 first-count requests. #419 56e14865c21bbe4426ce37364a7231813b597967 strict same-CTS receipt checks, additional drift tests underway. PRs only.
+EXTRACTED H6 c5_v3_reband_m9 private resume running on epyc13 CODEX-H6-1220, oth-ubuntu-2111354-1797738093. Prior steps preserved, M11 still active, no export or credit (ubuntu:~/codex1220/kv/armcheck:6–12).
+EXTRACTED H8 T4 25/27 type matches, hd_tile probe af7d64cb7bea differs from bound a406e9d44d81. hd_lep0N counted abstract 259.2 um short. Candidate pre-ECO LEF 9cf769affacc matches both clock centers and grown slot, not accepted for substitution (ubuntu:~/codex1220/head/{restore.tsv:25,candidate.txt:1–3}).
+EXTRACTED H10 update. Original kp4 build f741977250dc from recovered provenance also generates c4a1a78eccfb, same as earlier proposal (ubuntu:~/codex1220/kp4/wave-PROVENANCE.json:5–13,build/results.txt:1–3). A1p 24 port declarations match recovered routed netlist, 3 negative controls rejected (elema/portcheck.log:1–4). Original SDC hashes remain unavailable.
+
+## 2026-12-20 03:45:05 UTC
+
+EXTRACTED H7 PR #420 f2b997b4bd1f93aca95c459c21385c9ec9bb5408 preview only. Ledger SHA256 892da215f5926bd654ec2c9d71d9d5b6c8d0c761e03806b77d0cdfac800c9403 rechecked. Exact dry diff below (ubuntu:~/codex1220/t7/t7.diff:1–4). This retires the arm admission under ot_m12_hold.py:162–184. COORD, should this wait for a separate migration preserving the ability to rerun the arm? Recommend HOLD until legacy resume evidence and admission are resolved. No ledger changed.
+```diff
+--- a/M10-M11-EXCEPTIONS.tsv
++++ b/M10-M11-EXCEPTIONS.tsv
+@@ -152,0 +153 @@
++ot_s81sl_leaf__t7	M11	stack13 M11 arm vs M9 comparison kit; GRT freshness: config.mk mtime 1797697775 < GRT log mtime 1797701400; GRT-0021 Max routing layer M11 epyc8:/srv/opentallas-scratch2/claude/CLOSURE-LEAF-COL/t7/it15_arm/kit/gen/ot_s81sl_leaf__t7/run/logs/asap7/dp_ot_s81sl_leaf__t7/base/5_1_grt.log:333; GRT-0096 epyc8:/srv/opentallas-scratch2/claude/CLOSURE-LEAF-COL/t7/it15_arm/kit/gen/ot_s81sl_leaf__t7/run/logs/asap7/dp_ot_s81sl_leaf__t7/base/5_1_grt.log:1411 Total resource 264947528 demand 28281338 usage 10.67% H/V/total 11/18/901 epyc8:/srv/opentallas-scratch2/claude/CLOSURE-LEAF-COL/t7/it15_arm/kit/gen/ot_s81sl_leaf__t7/run/logs/asap7/dp_ot_s81sl_leaf__t7/base/5_1_grt.log:1426; macro_place sha256 6680ab7ca7b79eba1a6bed40c8963a128f818c716034c538715a35fada80f956; M9 kit epyc10:/srv/opentallas-scratch2/claude/CLOSURE-LEAF-COL/t7/m9_it15_arm/kit/gen/ot_s81sl_leaf__t7 (M9 failed: GRT-0096 epyc10:/srv/opentallas-scratch2/claude/CLOSURE-LEAF-COL/t7/m9_it15_arm/kit/gen/ot_s81sl_leaf__t7/run/logs/asap7/dp_ot_s81sl_leaf__t7/base/5_1_grt.log:1402 Total overflow 3872 (H/V/total 19/24/3872) epyc10:/srv/opentallas-scratch2/claude/CLOSURE-LEAF-COL/t7/m9_it15_arm/kit/gen/ot_s81sl_leaf__t7/run/logs/asap7/dp_ot_s81sl_leaf__t7/base/5_1_grt.log:1415; m9 receipt none (kit wrapper predates it; mtime rule); same base 4_cts.odb sha256 0a1ba6c1a287b82a01bd2a689502e349b1ab5a3c7fe003e6862e6abbe59876b4; same congestion iterations 15); coord-ref COORD-12-19-CLOSURE-LEAF-COL-T7 [bind kit=/srv/opentallas-scratch2/claude/CLOSURE-LEAF-COL/t7/it15_arm/kit/gen/ot_s81sl_leaf__t7 sha=6680ab7ca7b79eba1a6bed40c8963a128f818c716034c538715a35fada80f956]	CLOSURE-LEAF-COL	counted at stage 1 (cited db)	S81	eba5dfd8d8bf
+```
+
+## 2026-12-20 03:45:10 UTC
+
+EXTRACTED H3 #414 50297b6b60f65b8fe1366a5a562b483f465d137b incremental reviewer APPROVE with explicit adopted comparator, 99 tests. Keep --remap-base or --baseline-plan explicit. #418 bridge for COUNT-AUDIT below. The live /tmp/cand/wantedscan_ca1219_e10.py:23 reads a static list once. ESTIMATE isolated queue replay with real lists and simulated archive availability added 17 unique pending entries (ubuntu:~/codex1220/firstscan/bridge/bridge.log). Recommend serialized consumption after present worker drains and queue exists. No live changes.
+```diff
+--- a/wantedscan_ca1219_e10.py
++++ b/wantedscan_ca1219_e10.py
+@@ -20,7 +20,7 @@
+         index[f[7]] = (d, f[1]); byunit[f[1]].append((f[7], d, f[3]))
+ jobs, nothing = {}, []
+ WANT = []
+-for fn in ("/tmp/cand/pinscan_want_e10.tsv",):
++for fn in ("/tmp/cand/pinscan_want_e10.tsv", os.path.expanduser("~/coord/lanes/PIN-SCAN-WANTED.tsv")):
+     for l in open(fn):
+         f = l.rstrip("\n").split("\t")
+         if l.startswith("#") or len(f) < 3:
+```
+EXTRACTED H4 PR #415 2e365f6d435b7410f6120de9b14330f99e95d47e independently approved for clc6 opt-in trial only. Six pinned files verified in private epyc14 scratch (ubuntu:~/codex1220/qc/stage-verified.log:1–6). No fallback while existing cleanup runs.
+EXTRACTED H5 PR #422 cc854dcfbcd0be431b8b523bfd73bcc6c37b41e5 D3 shadow context limited to eight probe types. Keep live switch held. H7 PR #423 f99d0f83b4bf896b32e500b70256f1165cc06502 reduced t8/t72 pin-access experiment only.
+EXTRACTED H9 13 flat windows, no sampled spacing rule within 100 nm, six windows with other rule hits within 50 nm. M3 and M2 via auxiliaries merit comparison against full-chip output (ubuntu:~/codex1220/coll/results.txt:2–14). No exemption or sign-off.
+
+## 2026-12-20 03:47:36 UTC
+
+EXTRACTED H1 #401 merged as 15133b2f55e28a959040a7e1c8770f0d272c2da0 at 03:44:50 UTC. Updated PR body with reviewed head, evidence limits and replay details. CLOSURE-DRC-S retains actual reruns and credit.
+EXTRACTED H3 #419 now d4083a45239e864c51859fc1b9d8449775b446ef accepts t7 physical-only reuse with time checks, pins digest drift, 325 tests and 36 combined probes. STACK-TOOLS-2 #421 b80b508fdad8 conflicts with current #410, testing reconciliation privately. #420 stays preview only.
+EXTRACTED H5 D3 t51 selective kit generation passed on epyc13 unit oth-ubuntu-2189388-1797738187. Explicit source roots and isolated read-only bind mapping required. Plain repoint misses sink-bin, relocating just the bind also fails. Evidence ubuntu:~/codex1220/svc/smoke2.log:33, smoke3.log:18, smoke5.log:480–483. No live switch. D3 probe bind covers 8 of 403 types.
+EXTRACTED H5 rs_w donor 3_4_place_resized.log:868–874 inserted 342378 buffers under repair_design -cap_margin 20 -slew_margin 50, no wire cap on that call. Image probe oth-ubuntu-2297232-1797738403. ESTIMATE a later GRT wire cap cannot remove the placement-stage cause. Prioritize measuring the placement repair itself.
+EXTRACTED H7 lepe_nh_mus selector isolated replay on epyc13 input c1aeac1ae89d unit oth-ubuntu-2111663-1797738093. Old selector fails, corrected one forms fence with 6710 direct members plus 31026 cone cells (ubuntu:~/codex1220/dsdv/replay.log:11–13). D3L composite still required.
+
+## 2026-12-20 03:48:16 UTC
+
+EXTRACTED #421 b80b508fdad8 conflicts with updated #410 7158187d6cfe. Private resolution tested jointly with #419 d4083a45239e. 366 tests plus ten integration probes pass (ubuntu:~/codex1220/m11/combined421.log:7 and join421.log:2). STACK-TOOLS-2 can apply the following resolution for tools/die_plan/m11_exception.py when refreshing #421 on #410. Keep both counted and bound-row help options. No change to the active lane branch. Private merge bundle at ubuntu:~/codex1220/m11/compat421.bundle.
+```diff
+diff --cc tools/die_plan/m11_exception.py
+index d48b566d84b,662504b2380..ed60b46e4c3
+--- a/tools/die_plan/m11_exception.py
++++ b/tools/die_plan/m11_exception.py
+@@@ -1174,8 -1112,9 +1177,10 @@@ def supersede_row(old, new, path="the l
+      for part in ("pre", "ref", "bind"):
+          if (mo.group(part) or "") != (mn.group(part) or ""):
+              raise Refused("SUPERSEDE", "the reason of %s differs outside its M9 cite (%s): %r -> %r" % (new[0], part, (mo.group(part) or "")[-80:], (mn.group(part) or "")[-80:]))
+ -    # The previous append's audit marker is outside the cite emitted by build_row.
+ -    old_cite = re.sub(r"; supersedes row sha256 [0-9a-f]{12}$", "", mo.group("m9"))
+ -    if old_cite == mn.group("m9"):
+ +    m9n = _COUNTED_NOTE.sub("", mn.group("m9"))
+-     if mo.group("m9") == m9n and not counted:
+++    # Neither the counted database note nor the previous append marker is part of the M9 cite.
+++    old_cite = re.sub(r"; supersedes row sha256 [0-9a-f]{12}$", "", _COUNTED_NOTE.sub("", mo.group("m9")))
+++    if old_cite == m9n and not counted:
+          raise Refused("SUPERSEDE", "the new M9 cite of %s is identical to the old one: nothing to supersede" % new[0])
+      digest = hashlib.sha256("\t".join(old).encode()).hexdigest()[:12]
+      out = list(new)
+@@@ -1351,9 -1289,7 +1356,9 @@@ def main(argv=None, fs=None, fs9=None)
+      a.add_argument("--file", default=HOLD.EXCEPTIONS, help="exceptions file (default: %(default)s)")
+      a.add_argument("--dry-run", action="store_true", help="print the row, write nothing (the default for --provisional)")
+      a.add_argument("--write", action="store_true", help="write a --provisional row (without it a provisional add is a dry run)")
+ +    a.add_argument("--counted", action="store_true", help="with --supersede and --db: append a COUNTED row (counted column `counted ...`, die, db_sha12 = the first 12 of the M11 kit's own "
+ +                   "6_final.odb sha256) over the unit's arm row: the only row tally_marks.old_stack (rule #259) reads as an exception; a re-export on a NEW database needs a fresh --counted row")
+-     a.add_argument("--supersede", action="store_true", help="replace the M9 cite of the unit's last FULL row by appending a new full row (the old line is never edited; the strict check runs on "
++     a.add_argument("--supersede", action="store_true", help="replace the M9 cite of the unit's last bound FULL row by appending a new full row (the old line is never edited; the strict check runs on "
+                     "the new cite; refused unless only the M9 cite differs)")
+      k = sub.add_parser("strike", help="strike a unit's PROVISIONAL row: it grants nothing afterwards")
+      k.add_argument("--unit", required=True)
+```
+
+## 2026-12-20 03:48:57 UTC
+
+EXTRACTED H7 important correction to #423 f99d0f83b4bf. Reduced three-net DRT reaches zero violations but full parent t8 on epyc13 oth-ubuntu-2306831-1797738428 still reports DRT-0073 on hq_d[2] and u[253] (CODEX-LEAF-1220/t8/access.log after groups 5000 and 6000). Do not promote this experiment.
+EXTRACTED H8 hd_tile current bound ODB a406e9d44d81, epyc13 unit oth-ubuntu-2267382-1797738335. 2983/3756 type-local reservation rectangles intersect a non-filler cell or M1–M3 signal shape (ubuntu:~/codex1220/head/tile/verified.txt:1–15). This is a compatibility check against a reservation list, not measured shorts in an assembled T4. Rebuild the map before attempting clock tiles.

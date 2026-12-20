@@ -1,4 +1,4 @@
-# 2026-12-19 19:33 tools/autopilot/stage1_tally.py
+# 2026-12-19 19:47 tools/autopilot/stage1_tally.py
 die	unit	kind	stage1	basis	signed	outline	record	odb_sha256	drc_router	stage	blocker	owner	alias_of	layout_replace	db_verified	equivalence	mdrc_recheck	slot_fit	die_keepout	old_stack	die_obligation	param_default	router_drc	no_readback	gate_check	open_pins	slot_unchecked	archive_pending	record_drc	bytes_gone	grt_layer	trim_spacing	fam_drc	signed_record	signed_record_note
 S81	bk_sel__t2	type	yes	EVIDENCE	no		439af1517e185397280693d7078be77b7dde314145ed9e6f9dfc11a359cfca24	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0.0			S81-SVC				PENDING													record DRC NOT MEASURED: CalledProcessError						
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	type	no		no					route	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																							
@@ -300,7 +300,7 @@ S81	ot_s81sl_capc5r	core	yes	EVIDENCE	yes		7420f321e78a88d75526c559f298fc7bca52a
 S81	ot_s81sl_egg	core	yes	EVIDENCE	yes		8cbf2493f09b95f72477ceaedd47e9878a90b770750740ba50da362b08877654	5ea83db0b52c98ad60f8654cab8b9acb5c64daed0daea943cbecab00db339ec2	0.0							EQUIVALENT																	UNJUDGED candidates=6 (Lef58EolKeepOut M4-M7)	1ea93e0825ae7455766f108906da1b44901c0de662756ab4fc888e2b3e33dcf6	independent signed-record 1ea93e0825ae is a different record of the same database than the cited 8cbf2493f09b
 S81	ot_s81sl_egn	core	yes	EVIDENCE	yes		fba3deea0f0b38a6be7cbb47d4f80dcb406c4ef51cb934d7c465937cd29ae724	1864cc3e9ddd00023520f641f7c4f4be2992931df43884fdb4cc00e94aa959fd	0.0							EQUIVALENT																	UNJUDGED candidates=0 (Lef58EolKeepOut M4-M7)	67948b4c0e78d232ea9d61574a36e80a09446c9281a2743f49ee9229309584a4	independent signed-record 67948b4c0e78 is a different record of the same database than the cited fba3deea0f0b
 S81	ot_s81sl_kv_leaf__t1	type	yes	EVIDENCE	no		5709039cb3f026aacf18af5961dfe0da4f49ade66524e165504554aead68c794	d9827f3f7ac52a1cabaef03fdad21ad5ae54f78430163960599b50d6cb01ac6c	0.0			S81-WIDEN-BIND		PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL		PENDING																			
-S81	ot_s81sl_kv_leaf__t2	type	no		no					floorplan	DEAD (S81-LEAF-OVF)	S81-WIDEN-BIND																							
+S81	ot_s81sl_kv_leaf__t2	type	no		no					place	DEAD (S81-LEAF-OVF)	S81-WIDEN-BIND																							
 S81	ot_s81sl_kv_leaf__t3	type	yes	EVIDENCE	no		b39a5beb565765fc74e89e0afecab334a0b25e5d92b960af12f2318ebfcbc809	caac73d4b90a206e14bf51d39ec8514d6470adb5f255f493e3f8ab829e735292	0.0			S81-WIDEN-BIND				PENDING																			
 S81	ot_s81sl_kv_leaf__t4	type	yes	EVIDENCE	no		a9c0588201501a8ceeed4f096f0a4bc32f5c6c350a5c79f37ef200bd909a5150	cf8ad09d3b39a5890e31083dc55c3d3746ab8e19a9f04f1b577078e6625c2b8c	0.0			S81-WIDEN-BIND		PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL		PENDING																			
 S81	ot_s81sl_kv_leaf__t5	type	yes	EVIDENCE	yes		ed814c8e5532fe3028ec9f6a3e66bb96870c34730d2597b9bc9d92491c8413cb	9caefad63bc534bc78cdbe2d52640bc4ae23639b2dd785dc3c712eaa9ae5897c	0.0					PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL		PENDING							fresh bare check_drc 683 markers on database 9caefad63bc5 (12-09, RECORDS-HYGIENE; mostly Lef58EolKeepOut / Metal Spacing); the route-step count did not see them: not "routed, DRC 0"										UNJUDGED candidates=23 (Lef58EolKeepOut M4-M7)		no independent signed-record entry names this database
@@ -470,7 +470,7 @@ S81	svc_lo_dsdv_svc_rs__t1	type	no		no					floorplan	DEAD-AFTER-CTS-GRT-OVERFLOW
 S81	svc_lo_dsdv_svc_rs__t2	type	no		no					floorplan	DEAD-AFTER-FLOORPLAN-NO-ERROR-LINE (S81-SVC-DSDV-LANE)	S81-SVC																							
 S81	svc_lo_dsdv_svc_rs__t3	type	no		no					floorplan	RUNNING-IN-PLACE (S81-SVC-DSDV-LANE)	S81-SVC																							
 S81	svc_lo_dsdv_svc_rs__t4	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE)	S81-SVC																							
-S81	svc_lo_dsdv_svc_rs__t5	type	no		no					cts	SILENT-3H-IN-GRT (S81-SVC-DSDV-LANE)	S81-SVC																							
+S81	svc_lo_dsdv_svc_rs__t5	type	no		no					none	SILENT-3H-IN-GRT (S81-SVC-DSDV-LANE)	S81-SVC																							
 S81	svc_lo_dsdv_svc_rs__t6	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10)	S81-SVC																							
 S81	svc_lo_dsdv_svc_rs__t7	type	no		no					cts	SILENT-3H-IN-PLACE (S81-SVC-DSDV-LANE)	S81-SVC																							
 S81	svc_lo_dsdv_svc_rs_w__t1	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE)	S81-SVC																							
