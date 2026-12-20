@@ -1,0 +1,54 @@
+# COUNT-AUDIT R91 K04 (12-20 EXTRACTED): rows added to SIGNED-DRC-SWEEP2/results.tsv since the 07:46 version (git 14a63c192a5)
+unit	db sha12	status	real	markers	time	host	harvest (results_markers.tsv)	counted unit signed	drc state it gives
+col_h9_r2__t1__clce45cab5__pv7a260fc0	c4bce1dd72a0	OK	4	422	2026-12-20T08:01:49	intel3	HARVESTED	no	-
+sle_su_l1__clc6d66f5b	290b70f4259f	OK	32	1636	2026-12-20T08:24:55	intel3	HARVESTED	not counted	-
+col_h9_r2__t1__clce45cab5__pv843b0fff	23b9718b78dc	OK	5	436	2026-12-20T08:34:12	intel3	HARVESTED	no	-
+col_h9_r2__t1__clce45cab5__pv9cc104a8	3f29bfa5bbc8	OK	4	429	2026-12-20T09:06:26	intel3	HARVESTED	no	-
+sle_cland_w517_n_200	ee80414b943d	OK	0	14	2026-12-20T09:25:44	epyc13	UNFETCHABLE	yes	proven
+ot_qwen_tp8_pv_join_t_172.8x172.8_85aaf398c3a917d9	0b1241897b41	OK	0	225	2026-12-20T17:27:03	epyc9	UNFETCHABLE	no	-
+qkd_kvs_pcf	bd980c620872	OK	6	240	2026-12-20T17:26:12	epyc9	UNFETCHABLE	yes	fail
+dsdv_gunit_l2	afaba7beabdd	OK	4	143	2026-12-20T09:31:50	intel3	UNFETCHABLE	yes	fail
+dsfd_cfifo_crs4	be76a1e3db98	OK	0	117	2026-12-20T09:31:01	intel3	UNFETCHABLE	yes	proven
+dsfd_node_NNfu	6a9459a0a974	OK	0	16	2026-12-20T09:27:44	intel3	UNFETCHABLE	yes	proven
+dsfd_qbank_S	9449f1c8154a	OK	0	14	2026-12-20T09:26:16	intel3	UNFETCHABLE	yes	proven
+ot_dsrom_su_hcpost_lane_pr	ae9461d88bbb	OK	0	80	2026-12-20T09:31:14	intel3	UNFETCHABLE	yes	proven
+ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26	4889224bfc96	OK	0	113	2026-12-20T09:33:11	intel3	UNFETCHABLE	yes	proven
+ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	535da5d19c53	OK	0	129	2026-12-20T09:31:24	intel3	UNFETCHABLE	yes	proven
+ot_s81_cfg7_seq_bfp	ba6f142adeaa	OK	1	20	2026-12-20T09:28:30	intel3	UNFETCHABLE	yes	fail
+ot_s81_mu72_lnland	cdf96f7c0c91	OK	0	114	2026-12-20T09:31:18	intel3	UNFETCHABLE	yes	proven
+ot_s81_mu72_lnland_nst	394a4bcc32e7	OK	0	97	2026-12-20T09:31:19	intel3	UNFETCHABLE	yes	proven
+ot_s81_sstn_base566	f13e2df909f5	OK	0	9	2026-12-20T09:25:23	intel3	UNFETCHABLE	yes	proven
+qkd_kvs_ctl	38d497c78203	OK	11	197	2026-12-20T17:33:28	epyc9	UNFETCHABLE	yes	fail
+dsdv_bk_g	449a377934ec	OK	0	111	2026-12-20T09:35:27	intel3	UNFETCHABLE	yes	proven
+dsdv_gunit_l0	c6afa1f282a0	OK	0	58	2026-12-20T09:35:46	intel3	UNFETCHABLE	yes	proven
+dsdv_gunit_l3	5385ccbde304	OK	0	88	2026-12-20T09:35:45	intel3	UNFETCHABLE	yes	proven
+ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	95a37e0cd906	OK	0	129	2026-12-20T09:33:17	intel3	UNFETCHABLE	yes	proven
+ot_s81_su_smc	9601dd59ebf8	OK	0	114	2026-12-20T09:33:35	intel3	UNFETCHABLE	yes	proven
+col_h9_r2__t1__clce45cab5__pva8c07948	f3cf8a5e5d33	OK	12	490	2026-12-20T09:40:00	intel3	HARVESTED	no	-
+dsdv_gunit_l1	cce90e90465e	OK	1	64	2026-12-20T09:40:20	intel3	UNFETCHABLE	yes	fail
+dsdv_gunit_l1c	c295dfdfac28	OK	4	151	2026-12-20T09:40:46	intel3	UNFETCHABLE	yes	fail
+dsfd_su_t_rxsf	fd8a6e2aea5e	OK	1	144	2026-12-20T09:40:46	intel3	UNFETCHABLE	yes	fail
+ot_s81_sstn_payload536	4508bc7cafa2	OK	0	0	2026-12-20T09:37:25	intel3	UNFETCHABLE	yes	proven
+ot_s81sl_egn	1864cc3e9ddd	OK	0	154	2026-12-20T09:38:36	intel3	UNFETCHABLE	yes	proven
+ot_s81sl_vq	9e4df6ba54ba	OK	3	172	2026-12-20T09:38:39	intel3	UNFETCHABLE	yes	fail
+ot_v41_rom_elem_q_qxpq_w10_gb_he	8096babd0bb2	OK	0	393	2026-12-20T09:37:40	intel3	UNFETCHABLE	yes	proven
+dsdv_gunit_l4	bd39039f564b	OK	1	257	2026-12-20T09:43:22	intel3	UNFETCHABLE	yes	fail
+ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	363b6f50f8e3	OK	2	162	2026-12-20T09:42:47	intel3	UNFETCHABLE	yes	fail
+ot_s81_su_sml_fold2	b1717dab03b3	OK	0	210	2026-12-20T09:41:15	intel3	UNFETCHABLE	yes	proven
+ot_s81sl_capc5r	1bd42f9b082c	OK	2	54	2026-12-20T09:43:05	intel3	UNFETCHABLE	yes	fail
+ot_v41_bf16_half	3f6755b8bc62	OK	4	339	2026-12-20T09:43:36	intel3	UNFETCHABLE	yes	fail
+dsdv_gunit_l1f_ba0	97866b7d4f8e	OK	1	216	2026-12-20T09:46:31	intel3	UNFETCHABLE	yes	fail
+dsdv_gunit_l1f_ba1	3d1df6a8acf2	OK	1	241	2026-12-20T09:44:13	intel3	UNFETCHABLE	yes	fail
+ot_s81_su_smd_fold2	22342baf8789	OK	3	77	2026-12-20T09:45:56	intel3	UNFETCHABLE	yes	fail
+ot_s81_su_smr	5a5694f83bce	OK	1	44	2026-12-20T09:44:08	intel3	UNFETCHABLE	yes	fail
+ot_s81_svc_idx_hslice_fp	31eac4678512	OK	2	245	2026-12-20T09:48:20	intel3	UNFETCHABLE	yes	fail
+ot_v41_bf_col3_c	9228721635f5	OK	6	365	2026-12-20T09:48:30	intel3	UNFETCHABLE	yes	fail
+dsdv_gunit_l0r	244d2bde6236	OK	1	223	2026-12-20T09:52:44	intel3	UNFETCHABLE	yes	fail
+dsfd_bf_front_roots	cf4bae456ed1	OK	1	359	2026-12-20T09:52:09	intel3	UNFETCHABLE	yes	fail
+ot_s81_svc_merge_h4	c191ce94c328	OK	2	174	2026-12-20T09:51:48	intel3	UNFETCHABLE	yes	fail
+ot_s81sl_vsw	1b153a66d697	OK	4	322	2026-12-20T09:52:19	intel3	UNFETCHABLE	yes	fail
+ot_s81sl_xrt1	6a1fb6f8764a	OK	8	455	2026-12-20T09:53:08	intel3	UNFETCHABLE	yes	fail
+ot_s81dv_eng_finish	5a5c86d969e9	OK	9	700	2026-12-20T09:58:13	intel3	no results_markers row	yes	fail
+ot_s81dv_norm_finish	647beff11680	OK	6	386	2026-12-20T09:56:22	intel3	no results_markers row	yes	fail
+ot_s81sl_egg	5ea83db0b52c	OK	6	323	2026-12-20T09:56:12	intel3	no results_markers row	yes	fail
+ot_s81sl_xrt3	8509377be625	OK	4	629	2026-12-20T09:57:45	intel3	no results_markers row	yes	fail
