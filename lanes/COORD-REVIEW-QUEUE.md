@@ -83557,3 +83557,15 @@ REGISTER E8 CODEX-SVCLO-1220/split-w native fresh W row_gate --cow 64GiB 8T stri
 - 2026-12-20 10:02 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 62 GB of 1007, scratch2 free 3469 GB, load 349.30 (hw threads 96), job threads ?/?. Redirect the next launches.
 ## 2026-12-20 18:02:34 UTC
 REGISTER E10 CODEX-SVCHI-1220/dplall6 plus dplall1, 32GB 4T each, <8GB disk each. Private all movable seeds full prehook, legalizer and checker only, strict no spill no export, preserve reservations, serialize as needed.
+- 2026-12-20 10:03 PST FLEET HOSTS TABLE 2026-12-20 10:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 62 / 1007 | 3469 | 349.30 / 96 | ? / ? | MEM<100GB
+  epyc8 | 611 / 1007 | 416 | 71.76 / 96 | ? / ? | -
+  epyc9 | 552 / 1007 | 1592 | 100.33 / 96 | ? / ? | -
+  epyc10 | 377 / 1007 | 551 | 86.15 / 96 | ? / ? | -
+  epyc13 | 442 / 1007 | 2852 | 94.93 / 96 | ? / ? | -
+  epyc14 | 632 / 1007 | 1927 | 20.83 / 96 | ? / ? | -
+  intel3 | 635 / 1007 | 424 | 64.22 / 112 | ? / ? | -
+  intel2 | 122 / 1007 | 500 | 362.11 / 112 | ? / ? | -
+## 2026-12-20 18:03:08 UTC
+REGISTER E10 /srv/opentallas-scratch2/claude/CODEX-KVC-1220/soft 64 GiB 8 threads 12 GiB disk private exact checkpoint comparison using region guidance, strict no spill no export after resource slot available, queue behind active runs. S81-current-r07.tgz verified and posted.
