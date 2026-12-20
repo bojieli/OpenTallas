@@ -1,0 +1,34 @@
+"""Kit clocks can declare several physical input taps in one port selection."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import die_sta as ds  # noqa: E402
+
+
+def test_clock_ports_cover_all_taps_and_forwarded_clocks(tmp_path):
+    sdc = tmp_path / "6_final.sdc"
+    sdc.write_text(r"""
+create_clock -name clk -period 833 [get_ports {clk clk_t1 \
+    clk_t2 clk_t3}]
+create_clock -period 833 [list [get_ports {clk_c0}] \
+                              [get_ports {clk_c1}]]
+create_clock -period 833 [get_ports fclk_in]; create_clock -period 833 [get_ports -quiet clk_aux]
+create_clock -period 833 [get_ports {pma_rck[0] pma_rck[1]}]
+""")
+    assert ds.sdc_clock_ports(sdc) == {
+        "clk", "clk_t1", "clk_t2", "clk_t3", "clk_c0", "clk_c1",
+        "fclk_in", "clk_aux", "pma_rck[0]", "pma_rck[1]"}
+
+
+def test_clock_ports_exclude_virtual_clocks_and_other_commands(tmp_path):
+    sdc = tmp_path / "6_final.sdc"
+    sdc.write_text("""
+# create_clock -period 833 [get_ports ghost]
+create_clock -name vclk -period 833; # [get_ports not_a_clock]
+create_clock -name vclk2 -period 833; set_input_delay 1 [get_ports d]
+create_clock -period 833 [get_pins clkbuf/Y]
+create_clock -period 833 [get_ports $computed]
+create_clock -period 833 [get_ports {data*}]
+""")
+    assert ds.sdc_clock_ports(sdc) is None

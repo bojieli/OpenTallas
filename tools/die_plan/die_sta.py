@@ -1151,9 +1151,20 @@ def sdc_clock_ports(sdc):
         return None
     text = Path(sdc).read_text(errors="replace").replace("\\\n", " ")
     out = set()
+    # Generated SDC uses both [get_ports {clk clk_t1 ...}] and
+    # [list [get_ports {clk}] [get_ports {clk_t1}] ...]. Keep bit suffixes.
+    ports = re.compile(r"\[\s*get_ports\s+(?:-quiet\s+)?(?:\{([^{}]*)\}|([^\s\[\]{}]+))\s*\]")
     for line in text.splitlines():
-        if line.strip().startswith("create_clock"):
-            out.update(re.findall(r"get_ports\s+\{?([^}\]\s]+)\}?", line))
+        for command in line.split(";"):
+            if command.lstrip().startswith("#"):
+                break
+            if not re.match(r"\s*create_clock\s", command):
+                continue
+            for group, single in ports.findall(command):
+                # Only literal port names provide evidence, never patterns or Tcl expressions.
+                for name in (group or single).split():
+                    if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_./]*(?:\[\d+\])?", name):
+                        out.add(name)
     return out or None
 
 
