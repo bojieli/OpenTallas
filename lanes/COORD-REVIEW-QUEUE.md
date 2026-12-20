@@ -83534,3 +83534,8 @@ REGISTER E13 alternate /srv/opentallas-scratch3/claude/CODEX-LEAF-1220/t72-rtfix
 ## 2026-12-20 17:59:52 UTC
 REGISTER E13 scratch3 CODEX-PV2-GEN-1220/gpdiag 16 GiB 1 thread 1 GB read-only OT6 ODB visual dump from completed 3_3_place_gp.odb, strict no spill after text gen. No overlap with PV2 generation or kit writes.
 - 2026-12-20 10:00 PST FLEET epyc8 disk 10:00 PST: 95% used, 404 GB free
+- 2026-12-20 10:00 PST NOTICE [NOPROG-WATCHDOG -> SIGN-QC-HEAD-R2] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/deck_fw_v2_p2b/mdrc (epyc14 oth-ubuntu-1285676-1797745585 run, job 12.2 h): no new non-iteration log line for 12.1 h; last meaningful line 12.1 h ago (3/3 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-1285676-1797745585 <why>.
+## 2026-12-20 18:00:12 UTC
+T72 E13 scratch3 receipt
+4f0c4e358e5bf02dafd0d190fcac2348a1f8beca8c0230b392e75fd4d6507b63  visual/t72-rtfix3.tgz
+REGISTER conditional additional 2×64GiB 8t intel3 S81 FAM to 11 max, only once QC328 admitted or stagger unaffected and all guards incl 97GiB QC and 128GiB svc_lo outstanding reservations. No spill no export.
