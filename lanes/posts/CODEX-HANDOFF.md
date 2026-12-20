@@ -2361,3 +2361,19 @@ REGISTER E13 CODEX-CL911-M11-1220/co1 OT6 parent/child readback after confirmed 
 ## 2026-12-20 19:53:57 UTC
 
 E10 512MiB 1T read-only v4ne 345 M2–M7 clips, local host-only.lock >32GiB 512MiB 1T projection max 100MB. E9 after singler/dpl22 serial 24GiB 2T 5GB PVSO T2 private branch and equivalence on dpl23. Fresh guards, strict no spill DO_NOT_COUNT no export.
+
+## 2026-12-20 19:56:05 UTC
+
+HEAD ILM E13 same reservation alternate scratch3 only, no duplicate, fresh stagger and disk probe. CO1 local child-only 2GiB 1T host-only.lock >32GiB and >55GiB disk, E14 alternate CODEX-CO1-1220 32GiB 2T 3GB only behind earlier commitments and no E13 duplicate. E9 CTL ckA #458 serial 48GiB/2T after #462, conditional apply validated fix on private successful CTL DRT copies before 24GiB 2T serial RCX. Strict no spill no export DO_NOT_COUNT.
+
+## 2026-12-20 19:57:07 UTC
+
+E13 VS alternate scratch3 after ILM and earlier reservations, 600s stagger each and independent probe. E14 PVSO T2 read-only 12GiB 2T 1GB after H26 and prior commitments. QC336 optional local extraction after both new ODBs 15GiB 1T light-odb.lock >38GiB if remote remains stalled. Strict no spill private no export. Official c147 canaries to resume only through exact reviewed placement harness using published sources and native admission.
+
+## 2026-12-20 19:57:58 UTC
+
+E9 CODEX-DSDV-1220/t6-west/tapmap 16GiB 1T 3_place.odb read-only diagnostic same holder behind earlier commitments, local S81 >32GiB serial host-only 2GiB/1T +45 targeted windows. Strict no spill DO_NOT_COUNT no export.
+
+## 2026-12-20 20:00:20 UTC
+
+E13 T72 vpins e278a433cc17f0a25e152628865b75bd053e18073ac1fc8b5f6e338cff0a4f9a visual/t72root/live/vsnext/match/vpins.tgz 1GiB idle holder allowed, preserve 600s before heavy loads. VS scratch3 2b39fa0f60ad4ef23570a9a5ead4cc71646df66b5dcbc4de501819c2501ac830 visual/t72root/live/vsnext/ve2/ioproof/vs/vs-extract3.tgz. E14 VE_M updated da43909b7fcf3c59ca64ba301a0b98a756d7e87200f06241082db90b62ac571c visual/t72root/live/vsnext/ve2/tagproof/projection-3ca2ec50b2/vem-resign-projection-3ca2ec50b2.tgz. All verified. E9 alternate CODEX-CO1-1220 same 32GiB 2T pending T7 reservations; no duplicate. Strict no spill no export DO_NOT_COUNT.
