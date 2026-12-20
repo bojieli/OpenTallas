@@ -85501,3 +85501,4 @@ EXTRACTED H7 kv_leaf__t2 gen_lint.json:4 PASS. Private CTS-only submitted, codex
   epyc14 | 571 / 1007 | 1754 | 63.88 / 96 | ? / ? | -
   intel3 | 707 / 1007 | 136 | 41.53 / 112 | ? / ? | -
   intel2 | 69 / 1007 | 215 | 510.00 / 112 | ? / ? | MEM<100GB
+- OPS-LANE 20:04 PST trend: intel3 scratch2 139718 MB.
