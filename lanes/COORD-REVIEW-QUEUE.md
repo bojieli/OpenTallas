@@ -88241,3 +88241,4 @@ EXTRACTED C9-pin2497-private.tgz README.md:58 corrected private strict KV candid
 f3367908cadcb3addf32681671c56227f3f84ce5b1f192f10f7a36b2942f8876  HEAD8.tgz
 - OPS-LANE 02:56 PST trend: intel3 scratch2 595432 MB.
 - 2026-12-20 02:56 PST FLEET load table: 2026-12-20T10:56:28Z | intel2 327.18/112 149GB MemAvailable, disk 82% used | epyc7 325.18/96 119GB MemAvailable, disk 54% used | epyc8 124.98/96 502GB MemAvailable, disk 93% used | epyc9 172.59/96 367GB MemAvailable, disk 77% used | epyc10 73.67/96 549GB MemAvailable, disk 93% used | epyc13 23.49/96 852GB MemAvailable, disk 60% used | epyc14 18.50/96 797GB MemAvailable, disk 75% used | intel3 38.12/112 686GB MemAvailable, disk 83% used
+- OPS-LANE 02:57 PST trend: epyc10 scratch2 599658 MB (floor 50 GB), epyc14 scratch2 1836973 MB (floor 150 GB).
