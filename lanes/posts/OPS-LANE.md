@@ -8150,3 +8150,6 @@ PROPOSED EXCLUSION (dry diff, a PR, not applied):
 and in the type_status loop (f[10]): 'if f[9] in cand and f[10].startswith("/") and "/.push-tmp/" not in f[10]:'.
 Effect when applied: the c1x_t6 row becomes RUNNING-IN-SYNTH / its own owner row again (the DSDV closure lane keeps the row, parked on overflow 19,793); the 3 other .push-tmp pointers vanish from the probe. No hub ledger write by me; BLOCKERS/GAP-UNITS regenerate on the next gap_run.
 - OPS-LANE 04:52 PST trend: intel3 scratch2 589907 MB.
+- OPS-LANE 04:53 PST trend: epyc10 scratch2 563498 MB (floor 50 GB), epyc14 scratch2 1817675 MB (floor 150 GB).
+- OPS-LANE 04:57 PST trend: intel3 scratch2 590378 MB.
+- OPS-LANE 04:58 PST trend: epyc10 scratch2 559751 MB (floor 50 GB), epyc14 scratch2 1817172 MB (floor 150 GB).

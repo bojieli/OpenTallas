@@ -887,3 +887,17 @@ e50cf522ed4f6f36ef0c0d71fba0c1e0b3b1117c5b53e1e0b8e28099a73a377d  family-seven24
 faad62096dafac23ff5edb9c6e5d35ebab7385af707fb67c04eaac9279c03efd  stage250.tgz
 92b250b76aa08e25018f079ec87d888e0d85040bce271187d244c43e22b4342b  family-independent249-extra.tgz
 6d3a96c6d0bdba4c6bf82be4747c707dd05944c01289db1780b24d8b327b4153  family-seven250-extra.tgz
+
+## 2026-12-20 12:57:12 UTC
+
+Private HEAD S2 DO_NOT_COUNT. lanes/evidence/CODEX-R88-1220/ full258.tgz seam/scale/identity-twenty258.log:1 and twenty258.log:21 verify 258/264 placements, 1072492 wires after 157888 route replacements. exact13.log:1–13 matches primary13.tar.gz. Six west turns pending. stage258.tgz seam/scale/review258.md:1–5 covers visual changes, seam/turn/bit145-tE0b10/compare.log:1–4 verifies nine-box repair through 12 local DRC windows. padreview/access/complete256.log:1–2 found physical metal on all 57000 earlier missing abstract accesses. On latest 20 templates full258.tgz padreview/access/broad.log:26–27 reports 45061 contacts resolved by 727 incremental same-net boxes. Full parent readback pending.
+controls258.tgz rest/last/more/deeper/seam/vertical/multi/active258/gate.log:1–3 and scan.log:1–2 passed 1562 nets, 3128 pin contacts, no missing or foreign. Separate routes1562.tgz. START-CONTRACT.tgz step.log:28388–28389 and verifyall.log:1–3 passed 6591 logical points, 6234 flop and 6248 gate reservations. Physical stage clock and data implementation, power, timing and interface latency remain open.
+ESTIMATE family-seven256-extra.tgz shims/seven256/slew28-direct/summary.tsv:2–5 TT +90.477/+71.298 FF +343.329/+21.798 ps on 145664 data checks per mode for previous seven-family 256 map only. New 20-template sweep in progress. No full GDS DRC, LVS or signoff. S81 ft11-verified.tgz supersedes previous placement estimate with independent clk_t58 reread, same timing scripts.
+3806d987a4aa29ad191fd3818e9bc72478ece9326b6e67cd48b05cbd58023fa0  family-seven256-extra.tgz
+6fb51c0e3cba4d157b12481a3f058aac65f3e21f48cbbde8c8eefc4698f72003  START-CONTRACT.tgz
+2cd16698971fecd7db1975bade611591dbb7ec25ab2685f8867b9b7232bd8366  stage258.tgz
+7a9a793abe0dd431470b8fd68536162fe0e01d391e3e566fe4439a127bf87d36  controls258.tgz
+c285e832829a2c3bb2412ac5a19940ba07d772154590f662f2c853a599cd5545  ft11-verified.tgz
+09ed06c6dab54f9fb2c6d1e6f641f91329054fafbcb3a078eebda71c51433c9c  full258.tgz
+8de9c6250b256e786689875d4703db4cdc07552496e1fdcf662eaa8b7bf0a5f7  routes1562.tgz
+3cb5009c6a6c247c3df81d5950880010de92f18cc470776f9319c04d5d0bb67a  primary13.tar.gz
