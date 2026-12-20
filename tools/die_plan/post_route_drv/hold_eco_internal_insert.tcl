@@ -15,6 +15,26 @@ proc ot_hei_read_plan {path} {
   close $fh
   return $rows
 }
+# A retry after the short scan failed. Project the old markers onto placement
+# rows with a 36 nm clearance. Leave the routing geometry and net set alone.
+proc ot_hei_avoid_shorts {boxes rows rowh dbu} {
+  upvar 1 occ occ
+  set halo [expr {ceil(0.036 * $dbu)}]
+  foreach box $boxes {
+    lassign $box x0 y0 x1 y1
+    set left [expr {int(floor($x0 * $dbu) - $halo)}]
+    set right [expr {int(ceil($x1 * $dbu) + $halo)}]
+    set bottom [expr {floor($y0 * $dbu) - $halo}]
+    set top [expr {ceil($y1 * $dbu) + $halo}]
+    foreach rw $rows {
+      set ry [lindex $rw 0]
+      if {$ry < $top && $ry + $rowh > $bottom} {
+        dict lappend occ $ry [list $left $right]
+      }
+    }
+  }
+  puts "OT_HEI retry boxes [llength $boxes]"
+}
 proc ot_hei_run {} {
   set plan [ot_hei_read_plan $::env(OT_PRD_HOLD_PLAN)]
   set radius [expr {[info exists ::env(OT_HOLD_SLOT_RADIUS_UM)] && $::env(OT_HOLD_SLOT_RADIUS_UM) ne "" ? $::env(OT_HOLD_SLOT_RADIUS_UM) : 7.2}]
@@ -79,6 +99,9 @@ proc ot_hei_run {} {
     }
     close $fh_sp
     puts "OT_HEI die spots busy: $sp_n"
+  }
+  if {[info exists ::ot_hei_retry_boxes]} {
+    ot_hei_avoid_shorts $::ot_hei_retry_boxes $rows $rowh $dbu
   }
   set gone [dict create]; set allnames {}
   set total 0; set nruns 0; set removed 0; set skipped 0; set out [open $::env(RESULTS_DIR)/hold_eco_internal_cells.tsv w]

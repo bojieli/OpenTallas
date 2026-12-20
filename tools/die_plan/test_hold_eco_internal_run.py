@@ -403,3 +403,49 @@ set names {x}
     r = subprocess.run(["tclsh", str(tmp_path / "frag.tcl")], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     assert "OT_HEI_ROUTE skipped 2 unconnected signal iterm(s)" in r.stdout and "SEL n_a" in r.stdout
+
+
+def test_retry_boxes_reject_partial_empty_and_invalid_scans():
+    import pytest
+    valid = dict(schema="opentallas.odb_short_scan.v1", truncated=False, shorts=1,
+                 sites=[dict(bbox_um=[0, 0, 1, 1])])
+    for update in [dict(truncated=True), dict(shorts=2), dict(schema="other"),
+                   dict(sites=[], shorts=0), dict(sites=[{}])]:
+        with pytest.raises(ValueError):
+            H.retry_boxes({**valid, **update})
+    for value in [True, "0", None, float("nan"), float("inf"), 2]:
+        with pytest.raises(ValueError):
+            H.retry_boxes({**valid, "sites": [dict(bbox_um=[value, 0, 1, 1])]})
+
+
+def test_retry_boxes_on_three_real_m2_sites(tmp_path):
+    """Replay clc6d66f5b's three markers against the rejected insert's three HB4 rows."""
+    import subprocess
+    boxes = H.retry_boxes(dict(schema="opentallas.odb_short_scan.v1", truncated=False, shorts=3,
+                               sites=[dict(bbox_um=b) for b in [
+                                   [438.061, 228.024, 438.179, 228.042],
+                                   [436.333, 541.116, 436.379, 541.134],
+                                   [440.059, 552.060, 440.123, 552.078]]]))
+    base = H.drv_tcl(20)
+    assert "ot_hei_retry_boxes" not in base
+    driver = H.retry_driver(base, boxes)
+    assignment = next(line for line in driver.splitlines() if line.startswith("set ::ot_hei_retry_boxes "))
+    tcl = (HERE / "post_route_drv/hold_eco_internal_insert.tcl").read_text()
+    # Exercise the actual insertion hook without an OpenDB session.
+    body = tcl[:tcl.index("proc ot_hei_run")]
+    hook = tcl[tcl.index("  if {[info exists ::ot_hei_retry_boxes]"):tcl.index("  set gone ")]
+    script = tmp_path / "check.tcl"
+    script.write_text(body + assignment + """
+set rows {{227880} {541080} {551880} {552150}}
+set rowh 270
+set dbu 1000
+set occ [dict create 227880 {{10 20}}]
+""" + hook + """
+foreach row $rows {
+  set y [lindex $row 0]
+  if {[dict exists $occ $y]} {puts "$y [dict get $occ $y]"}
+}
+""")
+    assert subprocess.check_output(["tclsh", str(script)], text=True).splitlines() == [
+        "OT_HEI retry boxes 3", "227880 {10 20} {438025 438215}",
+        "541080 {436297 436415}", "551880 {440023 440159}"]
