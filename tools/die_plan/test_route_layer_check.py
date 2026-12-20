@@ -106,3 +106,14 @@ def test_guard_sets_the_route_layer_check_to_fail_with_the_reason(tmp_path):    
     rec = S.route_layer_guard(_rec(k))
     assert rec["checks"]["route_layer"]["verdict"] == "FAIL" and rec["checks"]["route_layer"]["reason"].startswith("GRANT-UNVERIFIED")
     assert rec["reasons"] == [("route_layer: FAIL " + rec["checks"]["route_layer"]["reason"])[:420]]
+
+
+def test_stack13_kit_with_grant_and_passing_reservation_stays_signed_and_missing_text_is_specific(tmp_path):
+    k = kit(tmp_path, "export MAX_ROUTING_LAYER = M8\nexport OT_GRANTED_LAYERS = M9\n")
+    (tmp_path / "stack13_kit.json").write_text("{}")
+    rec = S.route_layer_guard(_rec(k, dict(verdict="PASS", stack=13)))
+    assert rec["verdict"] == "SIGNED" and not rec["reasons"]
+    rec = S.route_layer_guard(_rec(k))                                              # no reservation key at all
+    assert rec["verdict"] == "NOT SIGNED"
+    assert "m9_reservation: missing result" in rec["reasons"][0]
+    assert "without a stack" not in rec["reasons"][0]
