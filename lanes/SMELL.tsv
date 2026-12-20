@@ -8085,3 +8085,8 @@ t	kit	die	type	stage	trigger	value	render	owner
 1797748206	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_hgi_v6_m9_1219/gen/kv3_hgi_v6	?	kv3_hgi_v6	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	epyc10:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_hgi_v6_m9_1219/gen/kv3_hgi_v6/vis_review/place-gp-1219-2230PST	KV-PV-REBUILD
 1797748206	/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/t1x_m9/gen	S81	t1x_m9	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	epyc13:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/t1x_m9/gen/dsdv_slice_c1x_C__t1/vis_review/place-gp-1219-2230PST	S81-OVFSTOP-10
 1797749105	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v4n_i15m9/gen/kv3_pv_v4n	?	kv3_pv_v4n	GRT	CHECKPOINT	GRT render rendering	epyc7:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v4n_i15m9/gen/kv3_pv_v4n/vis_review/grt-1219-2245PST	KV-PV-REBUILD
+1797750005	/srv/opentallas-scratch2/claude/CODEX-LEAFT2-1220	?	CODEX-LEAFT2-1220	4_1_cts	CTS	CTS stage 2.1 h (> 2 h)	epyc10:/srv/opentallas-scratch2/claude/CODEX-LEAFT2-1220/gen/ot_s81sl_kv_leaf__t2/smell_review/4_1_cts-1219-2300PST (rendering)	CODEX-LEAFT2-1220
+1797750005	/srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/fz_real_1219_e10/pads1/mdrc	?	mdrc	run	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	SIGN-QC-HEAD-R2
+1797750005	/srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/deck_fw_v2_p2b/mdrc	?	mdrc	run	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	SIGN-QC-HEAD-R2
+1797750005	/srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/deck_sle_fe_v1_p2b/mdrc	?	mdrc	run	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	SIGN-QC-HEAD-R2
+1797750005	/srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/deck_slw_fw_v1_p2b/mdrc	?	mdrc	run	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	SIGN-QC-HEAD-R2
