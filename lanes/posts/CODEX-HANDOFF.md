@@ -915,3 +915,11 @@ ESTIMATE family-twenty258-extra.tgz shims/twenty258/startdrop-direct/score.log:1
 cd795054532a190ef6799716d0400dc12d201ce2bc46cca21b035e04d72499f7  family-twenty258-extra.tgz
 ee8466c0b296a5935270587076bf037b787f1dfa712f435ac220b748e6ee9b08  access1303.tgz
 2c3ee8bb589eda5a4b8e5ba36dd6f80f84b9cb95c11dc8427414cdb44ebf48db  family-late22-extra.tgz
+
+## 2026-12-20 13:10:55 UTC
+
+Private HEAD S2 DO_NOT_COUNT. Under lanes/evidence/CODEX-R88-1220, west264.tgz seam/scale/westidentity.log:1 verifies 44,478 additional wires and preservation of existing routes and terminals. seam/scale/candidate264.tsv:1–264 covers all 264 sites. Candidate DEF fe38491e5c9e7f055170c91092f8375fea48fcdeb55d263edc85ea5b96029185. proof264.tgz check264.log:1–7 and retained264.log:1 verify 359 transforms, 3128 control contacts, zero lost contacts.
+family-candidate264-extra.tgz west/native.log:1–12 shows zero markers across 12 native west windows. ESTIMATE shims/candidate264/startdrop-direct/summary.tsv:2–5 reports 150216 signals per corner/mode. TT setup/hold +92.808/+68.037 ps, FF +332.375/+21.893 ps. Limiting FF hold at tE2b3 to tE2b2 o[472]. Pending parent readback, provider data, PG, child binding, extraction, full DRC/LVS and timing signoff. Local window results do not establish full design closure.
+542a0fb3e2f076313b2779c6032c894f7cd20baca52acc9e74e722c3e07f40a1  west264.tgz
+70ed5913c03d5bf0101fdd630f4bff0b1e222474c7581ae91ebadf52439d2a96  proof264.tgz
+eee2a588565adcd8410714f32e856aff4cb0c04e6a6d892c5fbb760b8e1ac552  family-candidate264-extra.tgz
