@@ -2,6 +2,8 @@
 (fixtures/eol_ripset_marks.json: hd_turn_b, hd_st_n3_turn, ot_s81hd_he_epc), skips what is not its class, freezes clocks, and falls back on DRT-0155.
 Local, no OpenROAD.   python3 -m pytest -q tools/die_plan/test_eol_ripset.py"""
 import json
+import shutil
+import pytest
 import sys
 from pathlib import Path
 
@@ -353,3 +355,102 @@ def test_default_path_writes_nothing_new(tmp_path):
     assert sorted(f.name for f in tmp_path.iterdir()) == ["block_M2.tsv", "block_M6.tsv", "ft.txt", "fz_skip.txt", "nets.txt", "plan.json"]
     E.write_outputs(E.plan(marks, info(marks), block=True, classes=ALL), tmp_path / "new")
     assert (tmp_path / "new/block_manifest.tsv").exists()
+
+
+def test_power_marker_skipped_even_with_clock_override():
+    # S81 C1x T1 standalone marker 2150 (M4). The other source is a PG wire.
+    for name, sig in (("VSS", None), ("core/vdd", None), ("domain_hi", "POWER"), ("return_a", "GROUND")):
+        m = mk(E.RULE, "M4", [r"u_bound.u_u_s_1S_u_lp_u_xg.ro_e\[605\]", name],
+               [576552, 306132, 576552, 306168])
+        ni = info([m])
+        if sig:
+            ni["nets"][name]["sig_type"] = sig
+        for opts in ({}, {"allow_clock": True}, {"allow_clock_leaf": True}):
+            p = E.plan([m], ni, classes=ALL, **opts)
+            assert not p["ripped_nets"] and not p["fz_skip"]
+            assert "supply" in p["skipped"][0]["why"]
+
+
+def test_supply_neighbour_is_never_added_to_rip_set():
+    m = mk(E.RULE, "M2", ["sn_a"], [1000, 2000, 1018, 2009],
+           [dict(box=[1040, 1990, 1060, 2020], kind="wire", owner="return_a")])
+    ni = info([m])
+    ni["nets"]["return_a"] = dict(sig_type="GROUND", top_wire="M4")
+    p = E.plan([m], ni, classes=ALL)
+    assert p["ripped_nets"] == ["sn_a"]
+    assert any("supply neighbour return_a" in s for s in p["notes"])
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="tclsh unavailable")
+def test_router_refuses_live_rail_before_deleting_any_wire_or_resuming(tmp_path):
+    import subprocess
+
+    # Simulate a stale list with an ordinary signal first, then an arbitrary rail name.
+    # Any attempt to read a wire is already too late.
+    (tmp_path / "cells").write_text("header\n")
+    (tmp_path / "libs").touch()
+    (tmp_path / "out").mkdir()
+    (tmp_path / "selected_nets.txt").write_text("data\nreturn_a\n")
+    script = tmp_path / "check.tcl"
+    script.write_text(r"""
+namespace eval ord {proc get_db_block {} {return block}; proc get_db_tech {} {return tech}}
+proc tech {method} {return {}}
+proc block {method name} {return $name}
+proc data {method} {
+  switch -- $method {
+    getGuides {return guide}
+    getSigType {return SIGNAL}
+    getName {return data}
+    default {error "early wire access: $method"}
+  }
+}
+proc return_a {method} {
+  switch -- $method {
+    getGuides {return guide}
+    getSigType {return GROUND}
+    getName {return return_a}
+    default {error "unexpected access: $method"}
+  }
+}
+foreach cmd {read_db set_thread_count set_routing_layers set_global_routing_layer_adjustment} {
+  proc $cmd {args} {}
+}
+foreach key [array names env OT_HEI_*] {unset env($key)}
+set env(OT_HEI_CELLS) cells
+set env(OT_HEI_LIBS) libs
+set env(OT_HEI_OUT) out
+set env(OT_HEI_IN) in.odb
+set env(OT_HEI_EXTRA_NETS) {data return_a}
+if {[lindex $argv 1]} {set env(OT_HEI_GRT_IN) saved.odb}
+source [lindex $argv 0]
+""")
+    route = HERE / "post_route_drv/hold_eco_internal_route.tcl"
+    for resume in ("0", "1"):
+        p = subprocess.run(["tclsh", str(script), str(route), resume], cwd=tmp_path,
+                           capture_output=True, text=True)
+        assert p.returncode != 0 and "refusing to reroute supply net return_a" in p.stderr, p.stderr
+
+
+def test_odb_supply_type_avoids_load_enumeration(monkeypatch):
+    from types import SimpleNamespace
+
+    class Rail:
+        def getSigType(self):
+            return "POWER"
+
+        def getGuides(self):
+            return []
+
+        def getITerms(self):
+            raise AssertionError("the rail load list must stay unread")
+
+    rail = Rail()
+    block = SimpleNamespace(findNet=lambda name: rail, getNets=lambda: [rail])
+    chip = SimpleNamespace(getBlock=lambda: block)
+    db = SimpleNamespace(getChip=lambda: chip)
+    odb = SimpleNamespace(dbDatabase=SimpleNamespace(create=lambda: db), read_db=lambda *_: None)
+    monkeypatch.setitem(sys.modules, "odb", odb)
+    m = mk(E.RULE, "M2", ["domain_hi"], [1000, 2000, 1018, 2009])
+    ni = E.netinfo_from_odb("sample.odb", [m])
+    assert ni["nets"]["domain_hi"]["sig_type"] == "POWER"
+    assert not E.plan([m], ni, classes=ALL)["ripped_nets"]

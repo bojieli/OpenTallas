@@ -4,6 +4,13 @@
 # OT_HEI_OUT (output dir), OT_HEI_LIBS (file, one TT liberty path per line), OT_HEI_PG_DIR (optional kit dir with
 # pg_track_truth.tcl / pg_pair_cap.tcl, replayed around the global route like the kit), OT_HEI_THREADS (default 4).
 # Only the nets of the new HB4 cells are ripped and re-routed; every other wire is kept.  Fails closed on a count mismatch.
+# Recheck the live net even for old rip lists, manually named extras and resumed routes.
+proc ot_hei_check_supply {net} {
+  set name [$net getName]
+  if {[$net getSigType] in {POWER GROUND} || [string toupper [lindex [split $name /] end]] in {VDD VSS VCC GND}} {
+    error "OT_HEI_ROUTE refusing to reroute supply net $name"
+  }
+}
 source [file join [file dirname [info script]] eco_drt_guard.tcl]
 # STAGE2-FREEZE 12-17 (opt-in, OT_HEI_FREEZE_UNRELATED=1, unset = unchanged): every net the ECO does not have to change is held FIXED during
 # the route and given its original wire back (eco_freeze_unrelated.tcl); needs clk_freeze.tcl (OT_HEI_CLK_FREEZE, default ../clk_freeze.tcl)
@@ -60,6 +67,7 @@ if {$resume} {
   foreach name $resumed_nets {
     set net [$blk findNet $name]
     if {$net eq "NULL" || ![llength [$net getGuides]]} { error "OT_HEI_ROUTE no saved guide for $name" }
+    ot_hei_check_supply $net
   }
   puts "OT_HEI_ROUTE resuming detail route of [llength $resumed_nets] nets from $input"
   if {!$hei_fz && [file exists [file join [file dirname $input] fz_state.tsv]]} {
@@ -102,10 +110,13 @@ if {[info exists ::env(OT_HEI_EXTRA_NETS)]} {
     dict set selected $name $net
   }
 }
+dict for {name net} $selected { ot_hei_check_supply $net }
 if {$hei_fz} {
   # stale nets (a pin moved off them) are ripped like the selected ones; every other wired net is frozen
   foreach nm [ot_fz_freeze $selected] {
-    dict set selected $nm [$blk findNet $nm]
+    set net [$blk findNet $nm]
+    ot_hei_check_supply $net
+    dict set selected $nm $net
   }
 }
 set f [open $out/selected_nets.txt w]; set deleted 0
