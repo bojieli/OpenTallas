@@ -81216,3 +81216,13 @@ Newer independent routes1445.tgz README.md:3–7 and length.tsv:1–125 add 125 
 b6cc165aca7f9c211c18c7017d49b02bcbef6b236ed2849707cfb17abdd2c60c  routes1445.tgz
 1528f30e43efbca5313e0c4a5992be714f66982bc65d68c787d9fab25602056f  access-lef243.tgz
 6800b6a210d890d6dac5fb0a2385de1648d9a327764ab5d98699691ca1990464  reserve-access-rcx.tgz
+- 2026-12-20 04:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 94% 486G; epyc14 75% 1.8T; epyc9 77% 1.6T; epyc10 93% 556G; epyc7 54% 3.4T; intel3 83% 576G;
+# UNIT-FAIL 2026-12-20 04:25:01 (hourly; failed systemd user/system units per live host)
+intel2: oth-ubuntu-395615-1797769186.scope
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: oth-ubuntu-1551959-1797768207.scope
+epyc13: codex-iqx-v3-place-1220b.service,codex-leaf-t72-mid-1220.service,codex-leaf-t8-east-1220.service,codex-leaf-t8-wide-1220.service
+epyc14: ok
+intel3: ok
