@@ -87988,3 +87988,4 @@ EXTRACTED PR #435 3a6f99aa75829c04d16be05068005817ddf0d22d prevents reporting a 
 Evidence CODEX-R88-1220/
 0ce828415e827722b8770bc3f252030431898e83b55163e96b87cd6c6c829c71  repack-evidence.tgz
 - 2026-12-20 01:57 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 58 GB of 1007, scratch2 free 655 GB, load 369.40 (hw threads 112), job threads ?/?. Redirect the next launches.
+- OPS-LANE 01:57 PST epyc13 canary 256 MB dsync: 14.184490250 s
