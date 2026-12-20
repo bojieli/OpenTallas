@@ -15,6 +15,7 @@
 #               a parent M4 wire overlapping a core M4 wire, a parent M4 box abutting its end with zero gap, a parent M8 shape overlapping a core M8 shape, and a parent V6 via pair 30 nm apart next to a core shape (V6.S).
 # mode=compare: merged.lyrdb minus (parent_only.lyrdb + macros_only.lyrdb), matched by (category, marker bbox at 1 dbu);
 #               -> compare.json: per category counts, every NEW marker (bbox, category, nearest hard-core instance).
+import hashlib
 import json
 import re
 
@@ -107,6 +108,61 @@ def fill_std(ly, top, gds_files):
         ly.read(f)
 
 
+# Stack13 deck input layers with actual drawing rules. 145/0 (V13) has
+# an input declaration but no rules. 100/0 is the tech's BOUNDARY annotation.
+PG_DRAWING = {1, 2, 7, 8, 10, 11, 12, 13, 16, 17, 18, 19, 20, 21, 25, 30, 35,
+              40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 88, 90, 95, 97, 98,
+              99, 110, 115, 120, 125, 130, 135, 140}
+
+
+def verify_pg_geometry(src):
+    for cell in src.each_cell():
+        drawing = False
+        for index in src.layer_indexes():
+            layer = src.get_info(index)
+            for shape in cell.shapes(index).each():
+                if shape.is_text() or (layer.layer, layer.datatype) == (100, 0):
+                    continue
+                if (layer.layer not in PG_DRAWING or layer.datatype != 0 or
+                        not (shape.is_box() or shape.is_polygon() or shape.is_path()) or shape.area() <= 0):
+                    raise RuntimeError("unsupported PG geometry in %s on %s" % (cell.name, layer))
+                drawing = True
+        if not drawing and cell.is_leaf():
+            raise RuntimeError("PG leaf has no supported drawing geometry: " + cell.name)
+
+
+def insert_pg(ly, top, out_dir, meta_sha):
+    """Each PG tree belongs to merged and parent_only, once at die origin."""
+    with open(out_dir + "/run_meta.json", "rb") as fp:
+        raw = fp.read()
+    if hashlib.sha256(raw).hexdigest() != meta_sha:
+        raise RuntimeError("PG manifest changed")
+    receipt = []
+    for row in json.loads(raw)["pg_overlays"]:
+        name = row["top"]
+        path = out_dir + "/" + row["path"]
+        h = hashlib.sha256()
+        with open(path, "rb") as fp:
+            for chunk in iter(lambda: fp.read(1 << 20), b""):
+                h.update(chunk)
+        if h.hexdigest() != row["sha256"]:
+            raise RuntimeError("PG hash mismatch: " + name)
+        src = pya.Layout()
+        src.read(path)
+        if src.dbu != ly.dbu or [c.name for c in src.top_cells()] != [name]:
+            raise RuntimeError("wrong PG top or dbu: " + name)
+        if ly.cell(name) is not None or any(c.is_empty() for c in src.each_cell()):
+            raise RuntimeError("duplicate or incomplete PG tree: " + name)
+        verify_pg_geometry(src)
+        dest = ly.create_cell(name)
+        dest.copy_tree(src.cell(name))
+        top.insert(pya.CellInstArray(dest.cell_index(), pya.Trans()))
+        receipt.append(row)
+    if not receipt:
+        raise RuntimeError("empty PG manifest")
+    return receipt
+
+
 if mode == "core":
     ly = read_def(in_def, tech_file)  # noqa: F821
     top = top_cell(ly, design_name)  # noqa: F821
@@ -151,6 +207,7 @@ elif mode == "parent":
         if ne:
             below[m] = ne
     pins_to_drawing(ly)              # parent BTerms + core pins (also core GDS written before this fix); idempotent overlap
+    pg = insert_pg(ly, top, out_dir, g["pg_sha"]) if g.get("pg_sha") else []
     # instances of the hard cores and of empty cells
     insts, empties, missing = [], [], set()
     for inst in top.each_inst():
@@ -169,7 +226,7 @@ elif mode == "parent":
                 missing.add(nm)
     for m, ne in nested.items():
         missing.update("%s>%s" % (m, n) for n in ne)
-    json.dump(dict(filled=filled, hard_core_insts=insts, empty_allowed=empties, missing=sorted(missing), nested_empty=nested, nested_cells_empty=below, dbu=ly.dbu),
+    json.dump(dict(filled=filled, hard_core_insts=insts, empty_allowed=empties, missing=sorted(missing), nested_empty=nested, nested_cells_empty=below, dbu=ly.dbu, **({"pg_overlays": pg} if pg else {})),
               open(out_dir + "/parent_cells.json", "w"), indent=1)  # noqa: F821
     if missing:
         raise RuntimeError("cells with neither GDS nor allow_empty: %s" % sorted(missing))
