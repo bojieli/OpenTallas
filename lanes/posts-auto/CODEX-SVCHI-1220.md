@@ -1,0 +1,1 @@
+- 2026-12-19 19:41 PST DIED [CODEX-SVCHI-1220] ot-run oth-ubuntu-1406138-1797738099 on civil-redfish: rc=127 after 7 s, ended 03:41:43, log none, cmd: --mem 32 --threads 4 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/CODEX-SVCHI-1220 -- bash /srv/opentallas-scratch2/cl | class=SETUP cause=command could not start (rc 127)
