@@ -41,6 +41,15 @@ width-dependent spacing (die_infra.pg_spacing: 0.04 below 0.49975 um, 0.5 / 1.0 
 CLI:  m8_grant.py report --plan PLAN [--guide G] [--types T ...] [--out TSV]
       m8_grant.py lock   --plan PLAN --grant m8_grant.json [--guide G]
       m8_grant.py fixlef --grant m8_grant.json LEF [LEF ...]
+      m8_grant.py fixlef --grant m8_grant.json --detail SAME_ODB_BLOAT_0.lef PRIVATE_TARGET.lef
+
+For the second form, export the exact LEF with write_abstract_lef -bloat_factor 0 from the same routed
+ODB used to generate PRIVATE_TARGET.lef. The detailed export must include the child-side die reservations.
+The target retains its lower layers, pins and cuts. In addition to the type's full-track obstructions, the
+target receives every detailed grant-layer rectangle that extends beyond those strips. This operation
+checks the macro name, size and reservation geometry. It assumes the caller has verified ODB provenance
+and independently checked the routed wires for reserved-track conflicts. A wire hidden entirely under a
+reservation in the merged bloat-0 export cannot be identified from that export alone.
 """
 import argparse
 import hashlib
@@ -319,11 +328,124 @@ def grants_of(doc):
     return [doc] + [x for x in (doc.get("extra_grants") or []) if isinstance(x, dict)]
 
 
-def fix_abstract_lef(text, g):
+def _dbu(value):
+    x = float(value) * 1000
+    if abs(x - round(x)) > 1e-6:
+        raise ValueError(f"off-nm grant geometry: {value}")
+    return round(x)
+
+
+def _macro_header(lines):
+    macros = [s.split()[1] for s in lines if s.strip().startswith("MACRO ")]
+    sizes = [s.split() for s in lines if s.strip().startswith("SIZE ")]
+    if len(macros) != 1 or len(sizes) != 1 or len(sizes[0]) != 5 or sizes[0][2::2] != ["BY", ";"]:
+        raise ValueError("grant detail needs one MACRO and one SIZE")
+    return macros[0], tuple(_dbu(x) for x in sizes[0][1::2])
+
+
+def _detail_obs(path, layers):
+    """Stream a single OpenROAD bloat-0 export. Reject unknown geometry on the layers being opened."""
+    header, rows = [], {}
+    obs = done = False
+    layer = None
+    with open(path) as src:
+        for line in src:
+            s = line.strip()
+            if s.startswith(("MACRO ", "SIZE ")):
+                header.append(s)
+            if s == "OBS":
+                if obs or done:
+                    raise ValueError("multiple OBS in grant detail")
+                obs = True
+            elif obs and s == "END":
+                obs, done = False, True
+            elif obs and s.startswith("LAYER "):
+                fields = s.split()
+                if len(fields) != 3 or fields[-1] != ";":
+                    raise ValueError(f"unsupported OBS layer: {s}")
+                layer = fields[1]
+                if layer in layers:
+                    rows.setdefault(layer, set())
+            elif obs and s and (layer is None or layer in layers):
+                fields = s.split()
+                if layer is None or len(fields) != 6 or fields[0] != "RECT" or fields[-1] != ";":
+                    raise ValueError(f"unsupported grant detail OBS: {s}")
+                rows[layer].add(tuple(_dbu(v) for v in fields[1:5]))
+    if not done or any(not rows.get(layer) for layer in layers):
+        raise ValueError("missing OBS or granted layer in detail")
+    return _macro_header(header), rows
+
+
+def _supplement(g, rows):
+    """Keep actual jogs, patches and via enclosures outside preferred-direction track strips."""
+    import bisect
+    w, h = map(_dbu, g["outline_um"])
+    axis = 0 if g.get("dir") == "V" else 1
+    pitch, offset = _dbu(g["pitch_um"]), _dbu(g["offset_um"])
+    if pitch < _dbu(WIRE_W + MIN_SP) or not 0 <= offset < pitch:
+        raise ValueError("invalid grant track grid")
+    extent = (w, h)[axis]
+    n = (extent - offset) // pitch + 1 if extent > offset else 0
+    seen = set()
+    for key in ("type_runs", "die_runs"):
+        for lo, hi in g[key]:
+            if type(lo) is not int or type(hi) is not int or not 0 <= lo <= hi < n:
+                raise ValueError(f"invalid {key} bounds")
+            if any(k in seen for k in range(lo, hi + 1)):
+                raise ValueError("duplicate or overlapping grant tracks")
+            seen.update(range(lo, hi + 1))
+        if key == "type_runs" and len(seen) != g.get("type_tracks", len(seen)):
+            raise ValueError("inconsistent type track count")
+    if n == 0 or len(seen) != n or g.get("n_tracks", n) != n:
+        raise ValueError("incomplete grant track partition")
+    reserved = {tuple(map(_dbu, r)) for r in _track_rects(g, g["die_runs"])}
+    if not reserved <= rows:
+        raise ValueError(f"{g['layer']} detailed OBS missing die-reservation strips")
+    reserved_starts = sorted(r[axis] for r in reserved)
+    granted = {_dbu(r[axis]): _dbu(r[axis+2]) for r in abstract_obs_rects(g)}
+    width = _dbu(WIRE_W)
+    gap = _dbu(MIN_SP)
+    extra = []
+    for r in sorted(rows - reserved):
+        if not (0 <= r[0] < r[2] <= w and 0 <= r[1] < r[3] <= h):
+            raise ValueError(f"{g['layer']} invalid detail rectangle {r}")
+        if min(r[2] - r[0], r[3] - r[1]) >= WIDE_W * 1000:
+            raise ValueError(f"{g['layer']} unsupported wide detail rectangle {r}")
+        a, b = r[axis], r[axis + 2]
+        j = bisect.bisect_right(reserved_starts, a - width - gap)
+        if j < len(reserved_starts) and reserved_starts[j] < b + gap:
+            raise ValueError(f"{g['layer']} detail conflicts with die reservation: {r}")
+        if not any(granted.get(k, -1) >= b for k in range(b - width, a + 1)):
+            extra.append(tuple(v / 1000 for v in r))
+    return extra
+
+
+def fix_detailed_lef(base, doc, detail):
+    """Require matching single-macro bloat-0 geometry including all child-side die obstructions."""
+    extras = doc.get("extra_grants", [])
+    if not isinstance(extras, list) or any(not isinstance(g, dict) or "extra_grants" in g for g in extras):
+        raise ValueError("invalid extra_grants")
+    grants = grants_of(doc)
+    layers = [g["layer"] for g in grants]
+    if len(set(layers)) != len(layers) or not set(layers) <= set(LAYERS):
+        raise ValueError("invalid layers in grant")
+    header, rows = _detail_obs(detail, layers)
+    if _macro_header(base.splitlines()) != header:
+        raise ValueError("base and grant detail MACRO or SIZE differ")
+    for g in grants:
+        if g.get("dir", "H") != ("V" if g["layer"] == "M9" else "H"):
+            raise ValueError("invalid grant direction")
+        if tuple(map(_dbu, g["outline_um"])) != header[1]:
+            raise ValueError("grant outline does not match detail SIZE")
+        base = fix_abstract_lef(base, g, _supplement(g, rows[g["layer"]]))
+    return base
+
+
+def fix_abstract_lef(text, g, extra=()):
     """Replace the M8 part of the macro OBS by the granted-track rects (add an OBS block when there is none)."""
     out, i, lines = [], 0, text.splitlines()
     # an OBS section ends with a bare "END"; the macro ends with "END <name>"
-    rects = [f"      RECT {a:.3f} {b:.3f} {c:.3f} {d:.3f} ;" for a, b, c, d in abstract_obs_rects(g)]
+    rects = [f"      RECT {a:.3f} {b:.3f} {c:.3f} {d:.3f} ;" for a, b, c, d in [*abstract_obs_rects(g), *extra]]
     new = [f"    LAYER {g['layer']} ;"] + rects if rects else []
     in_obs = done = False
     skip = False
@@ -524,10 +646,29 @@ def main(argv=None):
     lk.add_argument("--guide")
     fx = sub.add_parser("fixlef")
     fx.add_argument("--grant", required=True)
+    fx.add_argument("--detail", help="same ODB write_abstract_lef -bloat_factor 0, including die strips")
     fx.add_argument("lef", nargs="+")
     a = ap.parse_args(argv)
     if a.cmd == "fixlef":
         doc = json.loads(Path(a.grant).read_text())
+        if a.detail is not None:
+            if len(a.lef) != 1 or Path(a.detail).samefile(a.lef[0]):
+                ap.error("--detail requires one distinct target LEF")
+            target = Path(a.lef[0])
+            text = fix_detailed_lef(target.read_text(), doc, a.detail)
+            import tempfile
+            target = target.resolve()
+            with tempfile.NamedTemporaryFile(dir=target.parent, mode="w", delete=False) as tmp:
+                staged = Path(tmp.name)
+                try:
+                    tmp.write(text)
+                    tmp.close()
+                    staged.chmod(target.stat().st_mode & 0o777)
+                    staged.replace(target)
+                finally:
+                    staged.unlink(missing_ok=True)
+            print(f"M8GRANT fixlef {target} with exact OBS from {a.detail}")
+            return 0
         for f in a.lef:
             for g in grants_of(doc):          # the M8 grant, then the M9 grant of an M9 kit (extra_grants)
                 Path(f).write_text(fix_abstract_lef(Path(f).read_text(), g))

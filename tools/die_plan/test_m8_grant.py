@@ -457,3 +457,123 @@ def test_default_kit_is_the_m9_stack_and_the_old_m8_path_is_refused_without_the_
     monkeypatch.setenv("OT_GEN_STACK13", "0")
     with tempfile.TemporaryDirectory() as a, pytest.raises(StackCeilingRefused, match="OT_ALLOW_LOW_STACK"):
         _kit(a)
+
+
+def _jog_grant(layer):
+    doc = dict(layer=layer, outline_um=[0.4, 0.4], pitch_um=0.08, offset_um=0.04,
+               type_runs=[[1, 4]], die_runs=[[0, 0]], sha="test")
+    if layer == "M9":
+        doc["dir"] = "V"
+    return doc
+
+
+_JOG_BASE = """MACRO t
+  SIZE 0.4 BY 0.4 ;
+  PIN x
+    PORT
+      LAYER M5 ;
+        RECT 0 0 0.024 0.048 ;
+    END
+  END x
+  OBS
+    LAYER M6 ;
+      RECT 0 0 0.4 0.4 ;
+    LAYER M8 ;
+      RECT 0 0 0.4 0.4 ;
+    LAYER M9 ;
+      RECT 0 0 0.4 0.4 ;
+  END
+END t
+END LIBRARY
+"""
+_JOG_DETAIL = _JOG_BASE.replace("LAYER M8 ;\n      RECT 0 0 0.4 0.4 ;", """LAYER M8 ;
+      RECT 0 0.02 0.4 0.06 ;
+      RECT 0 0.1 0.35 0.14 ;
+      RECT 0.12 0.1 0.16 0.22 ;""").replace("LAYER M9 ;\n      RECT 0 0 0.4 0.4 ;", """LAYER M9 ;
+      RECT 0.02 0 0.06 0.4 ;
+      RECT 0.18 0.1 0.3 0.14 ;""")
+
+
+def test_fixlef_detail_encloses_jogs_without_duplicating_straight_tracks(tmp_path):
+    doc = dict(_jog_grant("M8"), extra_grants=[_jog_grant("M9")])
+    detail = tmp_path / "detail.lef"
+    detail.write_text(_JOG_DETAIL)
+    old = _JOG_BASE
+    for g in MG.grants_of(doc):
+        old = MG.fix_abstract_lef(old, g)
+    new = MG.fix_detailed_lef(_JOG_BASE, doc, detail)
+    assert new.split("    LAYER M8 ;")[0] == _JOG_BASE.split("    LAYER M8 ;")[0]
+    assert new.count("RECT") == old.count("RECT") + 2
+    for jog in ("RECT 0.120 0.100 0.160 0.220", "RECT 0.180 0.100 0.300 0.140"):
+        assert jog not in old and new.count(jog) == 1
+    assert MG.fix_detailed_lef(new, doc, detail) == new
+    assert detail.read_text() == _JOG_DETAIL
+
+
+@pytest.mark.parametrize("before,after,msg", [
+    ("MACRO t", "MACRO x", "MACRO or SIZE"),
+    ("0.4 BY 0.4", "0.4 BY 0.5", "MACRO or SIZE"),
+    ("0.02 0 0.06 0.4", "0.02 0 0.06 0.3", "missing die-reservation"),
+    ("0.18 0.1 0.3 0.14", "0.099 0.1 0.3 0.14", "conflicts"),
+    ("0.18 0.1 0.3 0.14", "0.0999 0.1 0.3 0.14", "off-nm"),
+    ("0.18 0.1 0.3 0.14", "0.18 0.1 0.401 0.14", "invalid detail"),
+    ("RECT 0.18", "POLYGON 0.18", "unsupported"),
+    ("LAYER M9", "LAYER M7", "missing OBS"),
+])
+def test_fixlef_detail_bad_second_layer_keeps_original(tmp_path, before, after, msg):
+    doc = dict(_jog_grant("M8"), extra_grants=[_jog_grant("M9")])
+    grant, detail, base = (tmp_path / f for f in ("g.json", "detail.lef", "base.lef"))
+    grant.write_text(json.dumps(doc))
+    detail.write_text(_JOG_DETAIL.replace(before, after))
+    base.write_text(_JOG_BASE)
+    with pytest.raises(ValueError, match=msg):
+        MG.main(["fixlef", "--grant", str(grant), "--detail", str(detail), str(base)])
+    assert base.read_text() == _JOG_BASE
+
+
+def test_fixlef_detail_cli_keeps_source_and_refuses_in_place_detail(tmp_path):
+    doc = dict(_jog_grant("M8"), extra_grants=[_jog_grant("M9")])
+    grant, detail, base = (tmp_path / f for f in ("g.json", "detail.lef", "base.lef"))
+    grant.write_text(json.dumps(doc))
+    detail.write_text(_JOG_DETAIL)
+    base.write_text(_JOG_BASE)
+    args = ["fixlef", "--grant", str(grant), "--detail", str(detail)]
+    assert MG.main(args + [str(base)]) == 0
+    assert base.read_text() == MG.fix_detailed_lef(_JOG_BASE, doc, detail)
+    with pytest.raises(SystemExit):
+        MG.main(args + [str(detail)])
+    assert detail.read_text() == _JOG_DETAIL
+
+
+@pytest.mark.parametrize("runs", [[[0, 4]], [[1, 3]], [[1, 5]], [[1, 3], [3, 4]], [[4, 1]], [[-1, 4]]])
+def test_detail_bad_track_partition(tmp_path, runs):
+    detail = tmp_path / "detail.lef"
+    detail.write_text(_JOG_DETAIL)
+    doc = dict(_jog_grant("M8"), extra_grants=[dict(_jog_grant("M9"), type_runs=runs)])
+    with pytest.raises(ValueError):
+        MG.fix_detailed_lef(_JOG_BASE, doc, detail)
+
+
+@pytest.mark.parametrize("extras", [["bad"], {}, None, [{"extra_grants": []}]])
+def test_detail_bad_extra_grants(tmp_path, extras):
+    doc = dict(_jog_grant("M8"), extra_grants=extras)
+    with pytest.raises(ValueError, match="invalid extra_grants"):
+        MG.fix_detailed_lef(_JOG_BASE, doc, tmp_path / "unused")
+
+
+def test_detail_refuses_wide_shapes_and_hard_link(tmp_path):
+    g = dict(_jog_grant("M8"), outline_um=[2.4, 2.4], type_runs=[[1, 29]])
+    with pytest.raises(ValueError, match="wide detail"):
+        MG._supplement(g, {(0, 20, 2400, 60), (0, 100, 2000, 700)})
+    grant, detail, base = (tmp_path / f for f in ("g.json", "detail.lef", "base.lef"))
+    grant.write_text(json.dumps(_jog_grant("M8")))
+    detail.write_text(_JOG_DETAIL)
+    os.link(detail, base)
+    with pytest.raises(SystemExit):
+        MG.main(["fixlef", "--grant", str(grant), "--detail", str(detail), str(base)])
+    assert detail.read_text() == _JOG_DETAIL
+
+
+def test_clipped_first_strip_requires_supplement():
+    g = dict(_jog_grant("M8"), offset_um=0, die_runs=[], type_runs=[[0, 5]])
+    assert MG._supplement(g, {(0, 0, 50, 35)}) == [(0.0, 0.0, 0.05, 0.035)]
