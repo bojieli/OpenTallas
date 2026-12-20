@@ -480,3 +480,53 @@ def test_spool_read_has_its_own_short_limit(monkeypatch):
     got = AE.collect(['slow', 'fast'], scan=False)
     assert [u['host'] for u in got] == ['fast']
     assert seen[('slow', 'spool')] == AE.SPOOL_PROBE_S <= 600
+
+
+def _pending(tmp_path, monkeypatch):
+    import signoff as SO
+    monkeypatch.setenv('OT_AUTO_EXPORT_SPOOL', str(tmp_path / 'sp'))
+    for k in ('DIE', 'ELEMENT', 'KIND'):
+        monkeypatch.delenv('OT_EXPORT_' + k, raising=False)
+    so = tmp_path / 'signoff.json'
+    so.write_text(json.dumps(rec()))
+    p = Path(SO.auto_export_enqueue(so, rec()))
+    return so, p
+
+
+def test_pending_hook_uses_later_explicit_hints_and_keeps_them(tmp_path, monkeypatch):
+    import signoff as SO
+    so, p = _pending(tmp_path, monkeypatch)
+    assert not json.loads(p.read_text())['die']
+    assert AE.enqueue(so, die='qwen_compute', element='slw_su', kind='t', supersede_die='s81_head') == str(p)
+    before = json.loads(p.read_text())
+    assert (before['die'], before['element'], before['kind']) == ('qwen_compute', 'slw_su', 't')
+    assert SO.auto_export_enqueue(so, rec()) == str(p)
+    assert json.loads(p.read_text()) == before
+
+
+def test_pending_partial_hints_compose_and_latest_value_wins(tmp_path, monkeypatch):
+    so, p = _pending(tmp_path, monkeypatch)
+    AE.enqueue(so, die='s81_head', element='dp_hd_ctl_n', kind='t')
+    AE.enqueue(so, element='hd_ctl_n')
+    AE.enqueue(so)
+    row = json.loads(p.read_text())
+    assert (row['die'], row['element'], row['kind']) == ('s81_head', 'hd_ctl_n', 't')
+
+
+def test_pending_cannot_inherit_a_different_record(tmp_path, monkeypatch):
+    so, p = _pending(tmp_path, monkeypatch)
+    original = json.loads(p.read_text())
+    wrong = dict(original, die='s81', record=original['record'][:16] + 'a' * 48)
+    p.write_text(json.dumps(wrong))
+    import pytest
+    with pytest.raises(ValueError, match='record'):
+        AE.enqueue(so, element='hd_ctl_n')
+    assert json.loads(p.read_text()) == wrong
+
+
+def test_pending_supersede_operations_stay_exclusive(tmp_path, monkeypatch):
+    so, p = _pending(tmp_path, monkeypatch)
+    AE.enqueue(so, die='qwen_compute', supersede_die='s81_head')
+    AE.enqueue(so, regate_supersede=True)
+    row = json.loads(p.read_text())
+    assert row['die'] == 'qwen_compute' and row['regate_supersede'] and 'supersede_die' not in row

@@ -575,10 +575,36 @@ def enqueue(signoff, rec=None, die=None, element=None, kind=None, spool=None, su
     if hit:                                   # EXPORT-NOW 12-15: audit only; the drain re-checks the lift on the hashed database
         row['codex_lift'] = codex_lift_info(hit)
     p = os.path.join(spool, sha[:16] + '.json')
-    tmp = p + '.tmp%d' % os.getpid()
-    with open(tmp, 'w') as f:
-        json.dump(row, f)
-    os.replace(tmp, p)
+    # Serialize explicit read/merge/replace with the standalone signoff hook.
+    # A pending filename is only a prefix. Never borrow hints across records.
+    fd = os.open(spool, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        try:
+            with open(p) as f:
+                pending = json.load(f)
+        except FileNotFoundError:
+            pending = None
+        if pending is not None:
+            if pending.get('record') != sha:
+                raise ValueError('pending spool record differs at ' + p)
+            for field in ('die', 'element', 'kind'):
+                if not row[field]:
+                    row[field] = pending.get(field)
+            # Do not combine two different supersede operations. A plain
+            # refresh must not silently cancel a pending correction.
+            if not supersede_die and not regate_supersede:
+                for field in ('supersede_die', 'regate_supersede'):
+                    if pending.get(field):
+                        row[field] = pending[field]
+            if pending.get('queued'):
+                row['queued'] = pending['queued']
+        tmp = p + '.tmp%d' % os.getpid()
+        with open(tmp, 'w') as f:
+            json.dump(row, f)
+        os.replace(tmp, p)
+    finally:
+        os.close(fd)
     return p
 
 
