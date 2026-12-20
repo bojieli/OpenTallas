@@ -83921,3 +83921,9 @@ REGISTER E10 /srv/opentallas-scratch2/claude/CODEX-LEAFT2-CLOCK-1220/g5 96 GiB 4
 REGISTER SVC_HI E13 scratch3 bind31 32GB/2T <5GB controlled workers + T6_RS S3c M11 full private h31 intel3 144GB/8T after west1 closes. Respect QC328 and prior reservations, strict no spill no export. S81-current-r08.tgz posted five fully adjudicated submitted, rr_e held unjudged.
 - OPS-LANE 10:12 PST epyc13 canary 256 MB dsync: 17.463666068 s
 - 2026-12-20 10:12 PST DIED [CODEX-KV-SWEEP-1220] ot-run oth-ubuntu-3327451-1797790109 on renewed-glider: rc=1 after 227 s, ended 18:12:14, log /srv/opentallas-scratch2/claude/CODEX-KV-SWEEP-1220/ctlKit/ctlbtime.log, cmd: --mem 48 --threads 2 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/CODEX-KV-SWEEP-1220 -- bash /srv/opentalla | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./ctlKit/ctlbtime.log: SO OCV5_WNS_MIN -80.20 | evidence=./ctlKit/ctlbtime.log: SO STD_WNS_MIN -59.05 ./ctlKit/ctlbtime.log: SO OCV5_WNS_MAX -60.54 ./ctlKit/ctlbtime.log: SO OCV5_WNS_MIN -80.20 ./ctlKit/ctlbtime.log: b4e78b42b233b4b07ac6c7267549590c95b0a5f362c4872b22ab6eb5451e67fb libraries.json ./ctlKit/ctlbtime.log: libraries.json: FAILED ./ctlKit/ctlbt
+- OPS-LANE 10:12 PST trend: epyc10 scratch2 557871 MB (floor 50 GB), epyc14 scratch2 1973343 MB (floor 150 GB).
+## 2026-12-20 18:12:35 UTC
+T2 g5 receipt verified
+4ff3f8c0080cf763710e41b333c6b4558f91e9f8c5a797749b8fa94036e26ed5  visual/t2k/g5.tgz
+BK final signal GRT 735 overflow, 712 at (2300..2400,300..400) um, no release. LEPE still in DRT.
+- 2026-12-20 10:13 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 86 GB of 1007, scratch2 free 3465 GB, load 314.49 (hw threads 96), job threads ?/?. Redirect the next launches.
