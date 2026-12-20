@@ -84078,3 +84078,4 @@ REGISTER E10 /srv/opentallas-scratch2/claude/CODEX-KVC-1220/ctllef 12 GiB 1T 1Gi
 REGISTER E9 KV IO V1 64GiB 4T serial paired RCX/STA after exact SDC and full DRC plus #458 check-only when native minimum <=64GiB using same slot per required threads. Strict no spill prior guards DO_NOT_COUNT no export.
 ## 2026-12-20 18:36:33 UTC
 REGISTER E13 /srv/opentallas-scratch2/claude/CODEX-HDSPN-1220/explicit 96GiB 8T CTL then SPN serial explicit FF SPEF pinned 16470cea1d34. Strict native no spill, fresh dsync 256MiB <20s, >=600s from last bulk start, 150GiB floor net prior reservations. Private DO_NOT_COUNT no export.
+- 2026-12-20 10:37 PST FLEET epyc13 hourly: dockerd D-state 0 of 226 threads; io PSI avg10=0.46 avg60=1.25; load 85.51
