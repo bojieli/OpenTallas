@@ -309,6 +309,7 @@ def test_launch_queues_the_new_client_then_stops_the_old_unit(tmp_path, monkeypa
             order.append(("queue", cmd[2].endswith("ot-run"), cmd[cmd.index("--dir") + 1]))
         def poll(self):
             return None
+    monkeypatch.setattr(R, "ssh_ok", lambda host: True)  # Isolate the client queue and stop calls from host discovery.
     monkeypatch.setattr(R.subprocess, "Popen", P)
     monkeypatch.setattr(R.subprocess, "call", lambda cmd, **kw: order.append(("stop", cmd[-1])) or 0)
     monkeypatch.setattr("time.sleep", lambda s: None)
@@ -365,7 +366,7 @@ def test_main_passes_priority_to_plan_and_local_fallback_sets_env(tmp_path, monk
     (k.parent / "run_kit.sh").write_text("")
     seen = {}
     real_plan = R.plan
-    monkeypatch.setattr(R, "stage1_runner", lambda s: (s, [], []))
+    monkeypatch.setattr(R, "stage1_runner", lambda s, notes=None: (s, [], []))
     monkeypatch.setattr(R, "gate_core_hooks", lambda kit, **kw: [])
     monkeypatch.setattr(R, "plan", lambda *a, **kw: seen.update(prio=kw.get("priority")) or real_plan(*a, **kw))
     assert R.main([str(k)]) == 0
@@ -379,8 +380,108 @@ def test_main_passes_priority_to_plan_and_local_fallback_sets_env(tmp_path, monk
             seen.update(cmd=cmd, env=kw.get("env"))
         def poll(self):
             return None
+    monkeypatch.setattr(R, "ssh_ok", lambda host: True)  # Isolate the client queue and stop calls from host discovery.
     monkeypatch.setattr(R.subprocess, "Popen", P)
     monkeypatch.setattr(R, "ssh_ok", lambda h: False)
     monkeypatch.setattr("time.sleep", lambda s: None)
     assert R.main([str(k), "--launch"]) == 0
     assert seen["cmd"][0] == "ot-heavy" and seen["env"]["OT_HEAVY_PRIO"] == "die"
+
+
+# ------------------------------------------------------------------ S1-RESID-CEILING 12-16
+# The GRT-0116 residual ceiling of a stage-1 runner.  The owner's OVERFLOW-STOP decision (a9d80fadf02, 12-06 20:26 PST: "overflow >= 1,000
+# never routes") replaced the 5,000 introduced that morning with 999, but it reached only gen_phys.RUN_KIT and stage1_resume's own EDITS.
+# The KV core runner template kept 5,000 for ten more days and was copied verbatim into 62 kits on the fleet; 266 fleet drivers in total
+# carried it, 225 of them in kits whose own failfast_rules.py has no clamp, and three CODEX3-SPINE arms continued a global route at
+# 1125 / 1190 / 1580 overflow into a detailed route.  These tests judge the CONTRACT -- what stage1_runner emits for every runner a
+# generator can produce -- not one spelling in one file, because the `if "OT_S1" in text: return` early-out makes an anchor grep pass
+# vacuously for exactly the runners that carry a stale value.
+S1_RUNNER_EXEMPT = {
+    # runner -> why it carries no OT_GRT_RESID_MAX (stage1_runner cannot retrofit it: its anchors are absent)
+    "physical/die_plan/hbm_arch_cores/run_kit_hbm.sh": "HBM is parked; no stage-1 switch (STAGE1-PROFILE 12-06)",
+    "physical/die_plan/hbm/cores/harden/kits/run_kit.sh": "legacy 21-line HBM core runner, no repair steps to switch off",
+    "physical/die_plan/qwen_kvsys/cores/harden/run_kit_chain.sh": "chain driver, not a kit runner: it invokes run_kit_kv.sh",
+    "physical/die_plan/s81/cores/eng/kits/run_kit.sh": "legacy 21-line S81 core runner, no repair steps to switch off",
+    "physical/die_plan/s81/cores/svc/run_kit.sh": "legacy 21-line S81 svc runner, no repair steps to switch off",
+    "physical/die_plan/s81/cores/svc/kits/run_kit.sh": "legacy 21-line S81 svc runner, no repair steps to switch off",
+    "physical/die_plan/s81/cores/svc/kits/ot_s81c_attn_hcore__157.68x259.2/run_kit.sh": "legacy per-kit copy of the svc runner",
+    "physical/die_plan/s81/cores/svc/kits/ot_s81c_attn_hcore__157.68x259.2_wpre/run_kit.sh": "legacy per-kit copy of the svc runner",
+}
+
+
+def _repo_runners():
+    """every runner a generator can emit, DISCOVERED, not listed: gen_phys.RUN_KIT plus every checked-in run_kit*.sh under physical/"""
+    import gen_phys
+    repo = Path(__file__).resolve().parents[2]
+    out = [("gen_phys.RUN_KIT", gen_phys.RUN_KIT)]
+    found = sorted((repo / "physical").rglob("run_kit*.sh"))
+    assert found, "no run_kit*.sh found under physical/: the discovery itself is broken, which is a failure, not a pass"
+    out += [(str(p.relative_to(repo)), p.read_text()) for p in found]
+    return out
+
+
+S1_CEILING_RE = r'-e OT_GRT_RESID_MAX="\$\{OT_GRT_RESID_MAX:-\$\{S1:\+([0-9]+)\}\}"'
+
+
+def test_every_runner_template_emits_the_documented_residual_ceiling():
+    """TEST THE CONTRACT, on BOTH paths a template reaches a kit by.
+
+    `as written` is the checked-in text: gen_core_kit_kv.py copies run_kit_kv.sh into a kit verbatim, which is how 62 byte-identical copies
+    of the 5,000 ceiling reached the fleet, so the file's own value is a contract in its own right.  `as emitted` is what stage1_runner
+    returns, which is the path a retrofit or resume takes.  Checking only the emitted text would let the repair added in this change mask a
+    stale value in the source -- the mutation run proved exactly that, so both are asserted here."""
+    import re
+    runners = _repo_runners()
+    assert len(runners) >= 9, "expected gen_phys.RUN_KIT plus the checked-in runners, got %d" % len(runners)
+    carried = 0
+    for name, text in runners:
+        out, _missed, fatal = R.stage1_runner(text, [])
+        for where, body in (("as written", text), ("as emitted by stage1_runner", out)):
+            vals = re.findall(S1_CEILING_RE, body)
+            if not vals:
+                assert name in S1_RUNNER_EXEMPT, (
+                    "%s (%s) carries no -e OT_GRT_RESID_MAX: a kit it generates inherits the 500 default instead of the stage-1 ceiling. "
+                    "Forward the knob, or add it to S1_RUNNER_EXEMPT with the reason." % (name, where))
+                assert fatal, "%s is exempt as un-retrofittable but stage1_runner retrofitted it: forward the knob instead" % name
+                continue
+            if where == "as written":
+                carried += 1
+            assert vals == ["999"] * len(vals), (
+                "%s %s carries OT_GRT_RESID_MAX=%s; the stage-1 ceiling is 999 (OVERFLOW-STOP: a global route at or above 1,000 overflow "
+                "never reaches repair or detailed route). A core runner is "
+                "copied into the kit verbatim, so a stale value here ships." % (name, where, vals))
+    assert carried >= 2, "only %d runner(s) carried the knob as written: the assertion would pass vacuously" % carried
+
+
+def test_already_stage1_runner_has_its_stale_knob_repaired_and_reported():
+    """the OT_S1 early-out used to accept whatever the inline form carried; it must now repair and SAY SO"""
+    import gen_phys
+    stale = gen_phys.RUN_KIT.replace("${S1:+999}", "${S1:+5000}").replace("${OT_LAYOUT_RENDER:-${S1:+0}}", "${OT_LAYOUT_RENDER:-${S1:+1}}")
+    assert "OT_S1" in stale and "${S1:+5000}" in stale                      # takes the early-out, carries the superseded value
+    notes = []
+    out, missed, fatal = R.stage1_runner(stale, notes)
+    assert (missed, fatal) == ([], [])
+    assert "${S1:+5000}" not in out and '-e OT_GRT_RESID_MAX="${OT_GRT_RESID_MAX:-${S1:+999}}"' in out
+    assert '-e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}"' in out
+    assert len(notes) == 2
+    assert any("OT_GRT_RESID_MAX was 5000" in n and "999" in n for n in notes)
+    assert any("OT_LAYOUT_RENDER was 1" in n for n in notes)
+    clean = []
+    assert R.stage1_runner(gen_phys.RUN_KIT, clean)[0] == gen_phys.RUN_KIT and clean == []   # a correct runner: untouched and silent
+
+
+def test_main_prints_and_logs_the_knob_repair(tmp_path, capsys):
+    import gen_phys
+    k = tmp_path / "gen" / "kit"
+    k.mkdir(parents=True)
+    (k / "config.mk").write_text("x\n")
+    (k.parent / "run_kit.sh").write_text(gen_phys.RUN_KIT.replace("${S1:+999}", "${S1:+5000}"))
+    assert R.main([str(k)]) == 0
+    out = capsys.readouterr().out
+    assert "stale stage-1 knob repaired" in out and "OT_GRT_RESID_MAX was 5000" in out
+    assert not (k / "STAGE1_ADVISORY.log").exists()
+    assert not (k.parent / "run_kit_stage1.sh").exists()
+    assert _launch([str(k)]) == 0
+    assert "stale stage-1 knob repaired" in capsys.readouterr().out
+    assert "stale stage-1 knob repaired" in (k / "STAGE1_ADVISORY.log").read_text()
+    assert "${S1:+5000}" not in (k.parent / "run_kit_stage1.sh").read_text()

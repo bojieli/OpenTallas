@@ -78,6 +78,13 @@ LAYER_RE = re.compile(r"\bon Layer (\S+)")
 FINAL_RE = re.compile(r"^(M\d+|V\d+|Total)\s+\d+\s+\d+\s+[\d.]+%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)\s*$")
 
 
+# S1-RESID-CEILING 12-16: keys the KIT'S OWN config.mk settles, above anything the process environment carries.  Every kit runner passes
+# `-e OT_GRT_RESID_MAX="${OT_GRT_RESID_MAX:-${S1:+999}}"` as a generic stage-1 DEFAULT, and the environment used to beat config.mk, so that
+# default silently overrode a lane's deliberate per-kit value -- UPWARD.  Measured on the F5 pv4cfde03b config (OT_GRT_ABORT_FINAL_OVF 4000,
+# OT_GRT_RESID_MAX 2000): config alone gave 2000, config plus a driver `-e OT_GRT_RESID_MAX=5000` gave 3999.  A lane that sets nothing in
+# config.mk is unaffected: QC-PLACE cl622 arm A passed 1999 through the environment with config.mk untouched on purpose, and still does.
+CONFIG_WINS = ("OT_GRT_RESID_MAX",)
+
 M11_RESID_BINS = 12     # P10 12-18: the standing ruling's N <= 12 for stack13 M10 / M11 kits (concentration advisory-widened; the total stays hard)
 
 
@@ -90,7 +97,8 @@ def exception_stack_kit(config_text):
 
 
 def config_values(env=None, config_text=""):
-    """DEFAULTS overridden by `export KEY = value` lines of the kit config.mk, then by the environment"""
+    """DEFAULTS overridden by `export KEY = value` lines of the kit config.mk, then by the environment (except CONFIG_WINS keys, where an
+    explicit config.mk line is final and the environment is only a fallback)"""
     env = os.environ if env is None else env
     out = dict(DEFAULTS)
     explicit = set()
@@ -99,7 +107,7 @@ def config_values(env=None, config_text=""):
         # `export OT_GRT_RESID_BINS = 8  # COORD 12-18 ...` lines did not match and were silently ignored)
         ms = re.findall(r"(?m)^export %s[ \t]*=[ \t]*(-?\d+)[ \t]*(?:#.*)?$" % re.escape(k), config_text or "")
         v = ms[-1] if ms else None
-        if k in env and re.fullmatch(r"-?\d+", str(env[k]).strip()):
+        if (v is None or k not in CONFIG_WINS) and k in env and re.fullmatch(r"-?\d+", str(env[k]).strip()):
             v = env[k].strip()
         if v is not None:
             out[k] = int(v)
