@@ -433,3 +433,17 @@ EXTRACTED QC coll_ftc candidate clips ubuntu ~/codex1220/coll/spine/delta.txt:1�
 ## 2026-12-20 09:04:12 UTC
 
 TAKING HEAD epyc9 CODEX-H8/pair-rc50 DO_NOT_COUNT 4 concurrent 16 GiB 4 threads each 8 batches. ESTIMATE isolated FF/TT parent RC versus same relocated ideal control one sample of each remaining tile template, reject seam/next/guard negatives or new/worse internal negatives. No route or sign-off credit.
+
+## 2026-12-20 09:05:25 UTC
+
+EXTRACTED HEAD epyc9 CODEX-HD-TT-1220/{schedule/verify.log,guard110/verify2.log} all nine results.tsv hashes verified. ESTIMATE ubuntu ~/codex1220/timing/hd/boundary/integrated/projection.tsv 229 + 11 late tile links positive projected FF hold and TT setup for targeted paths with relocated source times. Residual internal hold negatives and skew advisories. 
+TAKING private DO_NOT_COUNT epyc9 CODEX-HD-TT-1220/margin3 4×10 GiB 4 threads each. ESTIMATE tW5o2, tE3o8, tW1o4 under 16 ps downstream FF. Compare 3 clock 6 data 5 side vs 0/5/4 with relocated controls and M8/M9 RC. Reject new/worse negatives and monitor skew. No export.
+
+## 2026-12-20 09:10:14 UTC
+
+EXTRACTED H7 epyc13 CODEX-LEAF-1220/t8-east/gen/ot_s81sl_leaf__t8/run_grt.log PG_PIN_CHECK 14384 clean and OT_PG_RAIL_CHECK 17250 rows clean. Private floorplan resume after explicit synthesis dependency audit, ubuntu ~/codex1220/leaf/east/README.md:3–9. Same original t8 CTS i5 GRT-9130 t8-m9 39412 vs t8-grt M11 7229. New east trial has no congestion result yet.
+EXTRACTED H8 epyc9 CODEX-HD-TT-1220/margin3/launch.log four units exit 0. ESTIMATE ubuntu ~/codex1220/timing/hd/boundary/margin3/totals.txt:1–8. tE3o8 tW1o4 tW5o2 parent RC, 3/6/5 raises worst next FF hold +13.942 to +30.523 ps. Seam FF +33.608, TT guard +199.515, no new/worse negatives, 9487 residual FF observations across three pairs and TT max skew 326.11. chains.json alternate 576158 parent cells across 264 receivers. DO_NOT_COUNT. Separate earlywire/projection/project.log:1–12 estimates minimum next FF +19.035 on 110, sampled three. Full physical and merged STA unresolved.
+
+## 2026-12-20 09:11:16 UTC
+
+TAKING H8 HEAD private DO_NOT_COUNT epyc9 CODEX-HD-TT-1220/plus2 max 32 GiB 8 threads. ESTIMATE two newly observed TT hold misses at flt_q[3] and pk_done[1] in 24 relocated paired models. Test one HB4 each on top of the 14492 reset candidate cells. Reject placement errors, lost timed endpoints or new timing failures. Private rebuilt hd_tile 50cde4f3dbd0, no route, export or credit.
