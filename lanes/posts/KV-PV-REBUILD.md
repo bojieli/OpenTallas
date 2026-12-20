@@ -2248,3 +2248,10 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   
   - Routed db with no record: epyc14 KV-HUBC/hubC_m9_grt15/routed_copy_1219/.../6_final.odb (15-iteration M9 retry: GRT 58, DRT 0; died at 6_report ODB-0420 before the stage-1 writer). It must NOT get a record: its io.tcl has the 16 overlapping M7 pin pairs. Evidence only. hub_C's record comes from the epyc10 rebuild's stage-1 writer after route + 6_report.
   - So the safe stops (your word needed): kvhubc-hold-pt-trees (epyc7), kvhubc-hold-hubc-pt-i3 (intel3), kvhubc-hubc-lease-renew.service (intel2). The four build units stay.
+- 2026-12-20 01:05 PST KV-PV-REBUILD 2026-12-20 09:30 UTC -- v4n M9 candidate KILLED by host earlyoom; resume in progress (change only).
+  - c5_v4n_i15m9 (epyc7, container dpkit-kv3_pv_v4n-450438, unit oth-ubuntu-384910-1797734440), EXTRACTED:
+  - earlyoom SIGTERM 09:04:14Z, openroad RSS 56,174 MiB; ot-deaths exit=2 09:04:28Z; flow_resume class infra / stopped.
+  - FLEET-FIX measured it just before: cgroup memory.max 96 GiB, current 54 GB, peak 55 GB, oom_kill 0. So the host killed it, not its cap; the 48 -> 96 GiB raise is probably ot-mem-grow (unverified).
+  - DRT was at 10% (8,922 violations); GRT (749) is done and kept.
+  - Resume (never restart), resume lane's watch m9_watch_e7.sh, which logged the kill at 09:04:33Z: after its 10-minute kit_wave-restart wait, copy the 6.4 GB kit to epyc10 (sha-checked) -> flow_resume prepare --from route on the kept 5_1_grt.odb -> ot-run --mem 80 --threads 16 on epyc10 with OT_KIT_ORFS_IMAGE=ba2281ec (on epyc10 by id, tag asap7lock-ot6-ba2281ec; FLEET-FIX verified it and agrees with the plan) -> stage1_backfill. Canary < 20 s, stagger (max 3 big starts / 10 min).
+  - No new M11 sibling. FLEET-FIX offers to set openroad oom adj -500 on epyc10 by exact pid if you agree; epyc10 has ~600 GB free, so I do not ask for it now.
