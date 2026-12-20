@@ -81698,3 +81698,4 @@ bbc1c828776567a655f30736e348f54f165d1737e6a308010492899f0e601df3  head-start-lea
 - 2026-12-20 05:40 PST FLEET epyc8 disk 05:40 PST: 94% used, 469 GB free
 - OPS-LANE 05:41 PST epyc13 canary 256 MB dsync: 2.515802386 s
 - 2026-12-20 05:40 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797774008 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- OPS-LANE 05:42 PST trend: intel3 scratch2 590479 MB.
