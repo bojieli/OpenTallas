@@ -83102,3 +83102,4 @@ REGISTER epyc8 CODEX-SVCLO-1220/split-extra private S3c plan gate T1/2/3/5/7 wit
 ## 2026-12-20 16:49:03 UTC
 REGISTER epyc10 /srv/opentallas-scratch2/claude/CODEX-S81-COL-CUT-1220 private abstract_exact diagnostic V4 V5 V6 cuts for 17 SHA-pinned current ODBs via strict ot-run. No route launch or credit. Current cfifo 61a548a2 view refers to be76a1e3 yet omits V4 obstructions.
 - 2026-12-20 08:49 PST DIED [CODEX-S81-COL-CUT-1220] ot-run oth-ubuntu-3071499-1797785373 on civil-redfish: rc=123 after 18 s, ended 16:49:48, log /srv/opentallas-scratch2/claude/CODEX-S81-COL-CUT-1220/extract.log, cmd: --mem 24 --threads 4 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/CODEX-S81-COL-CUT-1220 -- bash /srv/opentallas-scrat | class=SETUP cause=OT-RUN-EVIDENCE ./cuts/ot_v41_rom_elem_q_qxpq_w10_gb_hw.log: /bin/bash: line 1: openroad: command not found
+- 2026-12-20 08:50 PST FLEET epyc8 disk 08:50 PST: 94% used, 474 GB free
