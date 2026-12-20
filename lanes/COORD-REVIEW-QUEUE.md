@@ -84386,3 +84386,4 @@ REGISTER private DO_NOT_COUNT no export strict fresh guards. HEAD nested memory 
 ## 2026-12-20 19:37:54 UTC
 REGISTER S81 original ot6 image paired mini-window diagnostic Intel3 2GiB 1T serial <1MB input. E13 CODEX-LEAF-1220/vs-extract VS 812b98c5 16GiB 2T 4GiB disk behind HEAD ILM and QC337 then T3 reservations and 600s stagger, fresh disk canary. Strict no spill private LAYER_PROBE DO_NOT_COUNT OT_AUTO_EXPORT=0, net 150GiB.
 - 2026-12-20 11:38 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 62 GB of 1007, scratch2 free 452 GB, load 403.07 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-20 11:38 PST FLEET epyc13 hourly: dockerd D-state 0 of 226 threads; io PSI avg10=0.00 avg60=0.35; load 77.97
