@@ -1,0 +1,1 @@
+- 2026-12-19 20:47 PST DONE [KVPVR-RESUME] ot-run oth-ubuntu-454149-1797736954 on civil-redfish: rc=0 after 5072 s, ended 04:47:02 env=wave+4, log /tmp/kvpvr_resume/c5_v4ne_p18v.place_resume.log, cmd: --mem 48 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v4ne_p18v/gen/kv3_pv_v4ne -- bash -c bash /srv/op
