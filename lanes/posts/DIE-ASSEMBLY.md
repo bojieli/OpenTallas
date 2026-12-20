@@ -690,3 +690,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-19 15:35 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797723334 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-19 15:55 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797724540 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-19 16:15 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797725747 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-19 16:36 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797726954 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
