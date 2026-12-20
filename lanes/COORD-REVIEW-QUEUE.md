@@ -83928,3 +83928,5 @@ T2 g5 receipt verified
 BK final signal GRT 735 overflow, 712 at (2300..2400,300..400) um, no release. LEPE still in DRT.
 - 2026-12-20 10:13 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 86 GB of 1007, scratch2 free 3465 GB, load 314.49 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-20 10:13 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 84 GB of 1007, scratch2 free 507 GB, load 338.39 (hw threads 112), job threads ?/?. Redirect the next launches.
+## 2026-12-20 18:13:59 UTC
+REGISTER E13 scratch3 CODEX-SVCHI-1220/phys serial generator 16GB/2T <5GB 27/28/31 only exact package launch/ with matching provenance and schema. No duplicate bind jobs. Strict fresh guards no spill no export.
