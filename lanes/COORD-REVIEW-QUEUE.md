@@ -83335,3 +83335,13 @@ REGISTER E8 /srv/opentallas-scratch2/claude/CODEX-RECT448-1220/bands strict ot-r
 REGISTER epyc13 SPN repaired private ODB read-only 32GiB 1 thread dump for verification of all 5229 archived pins, strict ot-run DO_NOT_COUNT.
 ## 2026-12-20 17:24:49 UTC
 REGISTER contingency E9 CODEX-KV-SWEEP-1220 48GiB 2t per small only after confirmed OOM, strict ot-run no spill DO_NOT_COUNT. QC517 ee80414b943d independent fresh 14 raw 0 real E13, preparing exact sweep evidence.
+- 2026-12-20 09:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 95% 440G; epyc14 73% 1.9T; epyc9 78% 1.6T; epyc10 93% 578G; epyc7 54% 3.4T; intel3 86% 501G;
+# UNIT-FAIL 2026-12-20 09:25:01 (hourly; failed systemd user/system units per live host)
+intel2: codex-qc328-1220-resume6.service,codex-qc328-1220-resume7.service,codex-qc328-1220-resume8.service
+epyc7: ok
+epyc8: codex-rect448-hd_host_w.service,codex-rect448-hd_mesh.service,codex-rect448-split.service,codex-s81-nhkvlp-row.service,codex-s81-nhkvlp-row2.service,codex-s81-nhkvlp-row3.service,codex-svclo-split-gate.service
+epyc9: codex-svclo-t4-m11.service
+epyc10: codex-iqx-hq-replay-1220.service,codex-iqx-lanes-release-1220b.service,codex-leaft2-g2-1220.service
+epyc13: codex-267-bk1.service,codex-col911south4-1220.service,codex-kv3-probe-gen-1220.service,codex-leaf-t72-vsfix-1220.service
+epyc14: codex-pvchan.service,codex-rect448-qc335.service
+intel3: codex-west1-now.service
