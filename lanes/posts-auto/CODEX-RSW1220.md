@@ -1,0 +1,1 @@
+- 2026-12-19 20:02 PST DONE [CODEX-RSW1220] ot-run oth-ubuntu-2363247-1797738600 on mighty-parakeet: rc=0 after 738 s, ended 04:02:16, log /srv/opentallas-scratch2/claude/CODEX-RSW1220/K.log, cmd: --mem 24 --threads 8 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/CODEX-RSW1220 -- bash /srv/opentallas-scratch2/claude/CODEX-RSW122
