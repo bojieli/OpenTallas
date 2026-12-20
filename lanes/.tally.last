@@ -1,4 +1,4 @@
-# 2026-12-19 15:46 tools/autopilot/stage1_tally.py
+# 2026-12-19 16:16 tools/autopilot/stage1_tally.py
 die	unit	kind	stage1	basis	signed	outline	record	odb_sha256	drc_router	stage	blocker	owner	alias_of	layout_replace	db_verified	equivalence	mdrc_recheck	slot_fit	die_keepout	old_stack	die_obligation	param_default	router_drc	no_readback	gate_check	open_pins	slot_unchecked	archive_pending	record_drc	bytes_gone	grt_layer	trim_spacing	fam_drc	signed_record	signed_record_note
 S81	bk_sel__t2	type	yes	EVIDENCE	no		439af1517e185397280693d7078be77b7dde314145ed9e6f9dfc11a359cfca24	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0.0			S81-SVC				PENDING													record DRC NOT MEASURED: CalledProcessError						
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	type	no		no					cts	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																							
