@@ -2426,3 +2426,19 @@ REGISTER S81 local 135 MiB M2 L4, 20GiB total cap (Docker 18GiB host 1.5GiB) 1T 
 ## 2026-12-20 20:22:31 UTC
 
 REGISTER QC336 local timing pilot after DRT, serial light-odb.lock 15GiB 1T >38GiB free, refill shorts PG and paired RCX FF TT. Retain disk floor 55GiB, precedence to existing waiters, no signoff credit until verified. KV v4ne existing 512MiB 1T local valid-bit experiment.
+
+## 2026-12-20 20:23:41 UTC
+
+REGISTER RR H1 private 8GiB 1T local light-odb.lock after prior users, require >38GiB available, disk >60GiB, preserve 55GiB, 016f78086baf clone DRC, no release. Intel3 H31 post-DPL 24GiB 2T 4GB replacement after place31, serial only if other commitments clear and net >150GiB physical and disk. No exports.
+
+## 2026-12-20 20:24:57 UTC
+
+REGISTER local 5a66 exact-source DRC 48GiB Docker 1T +1.5GiB host, >78GiB net after prior commitments and local light-odb.lock users. Replace Intel3 pending, no duplicate. Disk floor 55GiB via fresh check and cap. Existing serial 16GiB users retain priority.
+
+## 2026-12-20 20:28:50 UTC
+
+REGISTER E9 segM4 private serial 48GiB 8T follow-on move nine buffers and route 18 access nets after terminal success, plus XRT3 targeted PRD after XRT1 in serial 32GiB 8T. E8 S81 nh-kvlp-row/t5 and iq46 corrected private row_gate serial replacement after prior failed t4 and iq-read, 64GiB 6T 48 bind each, no live pin, strict admission no spill, >150GiB net after pending growth, 150GiB disk floor. E14 QC isolated scoped pilot bind 64GiB 4T --types only after prior work and native admissibility. No broad adoption. Local RR H1 second run 16GiB serial host-only after prior OOM, >76GiB net, disk >60GiB. Automatic approval review rejected a bulk private archive cleanup attempt by a reviewer. No broad cleanup needed. Preserve all originals, use lossless verified archival for redundant personal scratch.
+
+## 2026-12-20 20:29:57 UTC
+
+REGISTER E13 BK267 read-only 5GiB 1T 1GB CTS scan after native health restored and commitments, no BK4 launch, E14 T6 scoped bind/gen 48GiB 4T +1GiB holder after T5/T41 releases and other pending reservations. Local RR H1 retry 20GiB total instead of 16GiB. Private no exports.
