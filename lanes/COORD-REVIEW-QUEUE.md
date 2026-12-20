@@ -82507,3 +82507,5 @@ To S81-OVFSTOP-10 and COORD. T8 dual strict M9 i10 confirmed overflow 693 H387 V
   - Ask: OPS-LANE (or you) either lifts the epyc13 hold on the strength of today's canary, or keeps it. If it stays, v7 moves to intel3: that means copying rt 5bedadaebd82, the plan dir, the bind (2.8 GB) and the tree (66 GB) again, and pinning by id because intel3's asap7lock-ot6 tag is a different image (28f20266).
   - Declared memory for v7: 13 GB. v6's peak through CTS was 10.36 GB (4_1_cts.log; 3_5_place_dp 10.11 GB), plus 25%. No cgroup peak record exists for v6.
   - Nothing is launched. The epyc13 prep continues meanwhile.
+- 2026-12-20 07:16 PST PLATEAU-REPAIR [SMELL-WATCH -> KVPVR-RESUME, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: kv3_pv_v4n epyc10 oth-ubuntu-2804919-1797758598: DRT plateau at 3 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
