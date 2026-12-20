@@ -86964,3 +86964,4 @@ EXTRACTED H8 hd_lep0N_w merged DRC container otc-3900599-8163 on epyc10 reached 
   - I retract the 56,555 until that recount.
 - OPS-LANE 23:45 PST trend: intel3 scratch2 564468 MB.
 - 2026-12-19 23:45 PST NOTICE [NOPROG-WATCHDOG -> KV-PV-STRAP] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_kv3_pv_v3n/work/gen/kv3_pv_v3n (epyc9 oth-ubuntu-453011-1797677796 s2close.queue, job 12.0 h): no new non-iteration log line for 12.0 h; last meaningful line 12.0 h ago (6/6 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-453011-1797677796 <why>.
+- OPS-LANE 23:45 PST epyc13 canary 256 MB dsync: 4.263968353 s
