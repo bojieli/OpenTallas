@@ -84986,3 +84986,4 @@ HEAD private c147 tile baseline in detailed routing. In paired TT after CTS the 
   intel3 | 712 / 1007 | 305 | 44.45 / 112 | ? / ? | -
   intel2 | 75 / 1007 | 502 | 375.01 / 112 | ? / ? | MEM<100GB
 - 2026-12-20 14:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-20 14:09 PST FLEET load table: 2026-12-20T22:08:53Z | intel2 391.53/112 70GB MemAvailable, disk 86% used | epyc7 269.04/96 132GB MemAvailable, disk 54% used | epyc8 87.69/96 441GB MemAvailable, disk 97% used | epyc9 78.00/96 526GB MemAvailable, disk 79% used | epyc10 48.76/96 505GB MemAvailable, disk 93% used | epyc13 79.46/96 560GB MemAvailable, disk 63% used | epyc14 12.40/96 681GB MemAvailable, disk 76% used | intel3 47.49/112 707GB MemAvailable, disk 91% used
