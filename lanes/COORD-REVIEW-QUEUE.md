@@ -85147,3 +85147,5 @@ epyc10: ok
 epyc13: ok
 epyc14: codex-leaft2-g5r13-1220.service,codex-pvchan-v2.service
 intel3: codex-lepwx-m9.service
+- OPS-LANE 15:26 PST trend: intel3 scratch2 312847 MB.
+- OPS-LANE 15:27 PST trend: epyc10 scratch2 560420 MB (floor 50 GB), epyc14 scratch2 1767608 MB (floor 150 GB).
