@@ -16,7 +16,7 @@ parent may route over the core on M4/M5/M6) is checked here against the REAL cor
   python3 -I merged_gds_drc.py verdict --out DIR      (re-judge an existing DIR)
 
 Standalone run --deck stack13-full uses the pinned, uncut Stack13 deck on differential windows.
-M10-M13 rules are assumptions. A clean diagnostic returns REPORT-ONLY (exit 1). No LVS is performed.
+M10-M13 rules are assumptions, M10 shares 110/0 with SRAMVT, V13 is unchecked. A clean diagnostic returns REPORT-ONLY (exit 1). No LVS is performed.
 The kit gate stays on calibrated BEOL, and --deck full continues to use the platform deck.
 Optional --pg-overlays pg.json with stack13-full takes a JSON array of records like
   {"path":"fill/restore.gds", "top":"RESTORE", "sha256":"<64 lowercase hex digits>"}
@@ -623,10 +623,10 @@ def run(a):
                 halo_um=float(a.halo_um), deck=getattr(a, "deck", "beol"), cores=sorted(m for m, _ in cores),
                 tool_sha256=tool_sha256(), core_sha256={m: sha256_file(src) for m, src in cores},
                 core_db_sha256={m: core_db_sha(src) for m, src in cores})
-    if getattr(a, "pg_overlays", None):
-        meta.update(stage_pg(a.pg_overlays, out))
-    (out / "run_meta.json").write_text(json.dumps(meta, indent=1))
     try:
+        if getattr(a, "pg_overlays", None):
+            meta.update(stage_pg(a.pg_overlays, out))
+        (out / "run_meta.json").write_text(json.dumps(meta, indent=1))
         return _run(a, out, cores)
     except SystemExit:
         raise
@@ -786,8 +786,7 @@ def _bind(v, out):
         v.update(deck_sha256=STACK13_PINS["stack.lydrc"], stack_inputs=STACK13_PINS,
                  scope="Differential windows only, assumed upper-layer rules, no LVS", report_only=True,
                  unchecked_parent=cells.get("empty_allowed", []))
-        if v["verdict"] == "PASS":
-            v["verdict"] = "REPORT-ONLY"
+        v["deck_limitations"] = ["M10 shares 110/0 with SRAMVT", "V13 has no rules"]
         return v
     deck = out / "beol.lydrc"
     v["deck_sha256"] = sha256_file(deck) if deck.is_file() else None
@@ -867,6 +866,8 @@ def _verdict(a, out):
     if v["verdict"] == "PASS" and not (out / "run_meta.json").is_file():
         v["verdict"] = "NOT-BOUND"        # N4: a re-judged legacy dir has no parent-DEF/core/deck binding: evidence only, never a PASS
         v["problems"] = list(v.get("problems") or []) + ["no run_meta.json: verdict is not bound to a parent DEF / core GDS"]
+    if v["verdict"] == "PASS" and v.get("deck") == "stack13-full":
+        v["verdict"] = "REPORT-ONLY"
     if v["verdict"] == "PASS" and v.get("deck_sha256") not in DECK_PINS:
         v["verdict"] = "FAIL"
         v["problems"] = list(v.get("problems") or []) + ["BEOL deck is not the pinned calibration deck (sha256 %s)" % v.get("deck_sha256")]

@@ -48,11 +48,39 @@ def test_report_only(tmp_path):
     cells = tmp_path / "parent_cells.json"
     cells.write_text(json.dumps(dict(empty_allowed=["sram"])))
     v = M._bind(dict(verdict="PASS"), tmp_path)
-    assert v["verdict"] == "REPORT-ONLY" and v["unchecked_parent"] == ["sram"]
+    assert v["report_only"] and v["unchecked_parent"] == ["sram"]
     assert M._bind(dict(verdict="FAIL"), tmp_path)["verdict"] == "FAIL"
     cells.write_text(json.dumps(dict(pg_overlays=["unexpected"])))
     with pytest.raises(ValueError):
         M._bind(dict(verdict="PASS"), tmp_path)
+
+
+@pytest.mark.parametrize("empty,expected", [([], "REPORT-ONLY"), (["required_logic"], "UNVERIFIABLE")])
+def test_rejudge_preserves_nested_logic_gap(tmp_path, empty, expected):
+    M.stage_stack(tmp_path)
+    cells = dict(hard_core_insts=[dict(master="C", bbox=[0, 0, 10, 10])],
+                 dbu=.00025, nested_cells_empty=dict(C=empty))
+    (tmp_path / "parent_cells.json").write_text(json.dumps(cells))
+    (tmp_path / "run_meta.json").write_text(json.dumps(dict(deck="stack13-full")))
+    (tmp_path / "run_complete").touch()
+    win = tmp_path / "win"
+    win.mkdir()
+    for kind in ("merged", "parent_only", "macros_only"):
+        (win / (kind + "_windows.json")).write_text(json.dumps([dict(i=0, master="C", bbox=[-5, -5, 15, 15])]))
+        (win / (kind + "_0.lyrdb")).write_text("<report-database><items></items></report-database>")
+    (win / "shorts_0.json").write_text("{}")
+    assert M.verdict(args(tmp_path)) == 1
+    assert json.loads((tmp_path / "verdict.json").read_text())["verdict"] == expected
+
+
+def test_manifest_error_verdict(tmp_path):
+    a = args(tmp_path)
+    a.parent_def = str(tmp_path / "p.def")
+    Path(a.parent_def).touch()
+    a.core = []
+    a.pg_overlays = str(tmp_path / "missing")
+    assert M.run(a) == 2
+    assert json.loads((tmp_path / "verdict.json").read_text())["verdict"] == "ERROR"
 
 
 def setup_manifest(tmp_path):
@@ -83,7 +111,7 @@ def layout(db, name):
     return ly, ly.create_cell(name)
 
 
-@pytest.mark.parametrize("mutation", [None, "top", "dbu", "collision", "empty", "staged", "meta"])
+@pytest.mark.parametrize("mutation", [None, "top", "dbu", "collision", "empty", "staged", "meta", "M14", "V13", "nested", "text", "boundary", "purpose"])
 def test_insert_and_baselines(tmp_path, mutation):
     db = pytest.importorskip("pya")
     parent, top = layout(db, "P")
@@ -92,8 +120,16 @@ def test_insert_and_baselines(tmp_path, mutation):
         parent.create_cell("PG")
     for name in ("core", "PG"):
         ly, t = layout(db, name)
-        if name == "core" or mutation != "empty":
-            t.shapes(ly.layer(110, 0)).insert(db.Box(0, 0, 100, 100))
+        kind = mutation if name == "PG" else None
+        if kind == "text":
+            t.shapes(ly.layer(110, 0)).insert(db.Text("text", db.Trans()))
+        elif kind != "empty":
+            layer = {"M14": 150, "V13": 145, "boundary": 100}.get(kind, 110)
+            t.shapes(ly.layer(layer, int(kind == "purpose"))).insert(db.Box(0, 0, 100, 100))
+        if kind == "nested":
+            child = ly.create_cell("unsupported")
+            child.shapes(ly.layer(150, 0)).insert(db.Box(0, 0, 100, 100))
+            t.insert(db.CellInstArray(child.cell_index(), db.Trans()))
         if name == "PG" and mutation == "dbu":
             ly.dbu = .001
         ly.write(str(tmp_path / (name + ".gds")))
