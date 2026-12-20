@@ -84433,3 +84433,4 @@ intel3: ok
 - 2026-12-19 17:05 PST HOST-REPORT 2026-12-19 17:05 | tolera L472.76/112 units0 free239G | loved- L382.03/96 units32 free2966G | outgoi L396.67/96 units39 free335G | renewe L205.86/96 units43 free1004G | civil- L30.97/96 units10 free643G | mighty L2.34/96 units7 free2939G | exact- L47.58/96 units12 free1763G | helped L170.37/112 units26 free154G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - OPS-LANE 17:06 PST epyc13 canary 256 MB dsync: 5.352101294 s
 - 2026-12-19 17:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- OPS-LANE 17:08 PST trend: intel3 scratch2 156674 MB.
