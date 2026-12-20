@@ -84247,3 +84247,13 @@ intel3: ok
 - 2026-12-19 16:01 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 90 GB of 1007, scratch2 free 340 GB, load 421.02 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-19 16:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 7 flagged of 173 containers {'NO-PROGRESS': 7, 'YOUNG': 39, 'NO-DATA': 20, 'KEEP': 90, 'PROGRESS': 17}; full table lanes/NOPROG-TABLE.md; flagged: epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp [NO-PROGRESS: no new non-iteration log line for 20.0 h] REPORT-ONLY: lane-own kit (S; epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp [NO-PROGRESS: no new non-iteration log line for 20.1 h] REPORT-ONLY: lane-own kit (S; epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp [NO-PROGRESS: no new non-iteration log line for 20.0 h] REPORT-ONLY: lane-own kit (S; epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp [NO-PROGRESS: no new non-iteration log line for 20.1 h] REPORT-ONLY: lane-own kit (S; epyc14 svc_lo_dsdv_svc_rs__t2 3_5_place_dp [NO-PROGRESS: no new non-iteration log line for 20.1 h] REPORT-ONLY: lane-own kit (S; epyc8 svc_lo_dsdv_svc_rs__t3 3_5_place_dp [NO-PROGRESS: no new non-iteration log line for 20.3 h] REPORT-ONLY: lane-own kit (S; intel3 sle_st_a_v2 5_2_route [NO-PROGRESS: drt_violations best 2830 vs 2220 before window: < 2 % in 7.5] REPORTED (cancel next pass)
 - 2026-12-19 16:01 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 57 GB of 1007, scratch2 free 241 GB, load 511.07 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-19 16:02 PST FLEET HOSTS TABLE 2026-12-19 16:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 54 / 1007 | 2951 | 389.94 / 96 | ? / ? | MEM<100GB
+  epyc8 | 90 / 1007 | 340 | 421.02 / 96 | ? / ? | MEM<100GB
+  epyc9 | 301 / 1007 | 1035 | 221.07 / 96 | ? / ? | -
+  epyc10 | 616 / 1007 | 632 | 20.94 / 96 | ? / ? | -
+  epyc13 | 958 / 1007 | 2938 | 16.83 / 96 | ? / ? | -
+  epyc14 | 733 / 1007 | 1774 | 29.85 / 96 | ? / ? | -
+  intel3 | 155 / 1007 | 150 | 236.41 / 112 | ? / ? | -
+  intel2 | 57 / 1007 | 241 | 511.07 / 112 | ? / ? | MEM<100GB
