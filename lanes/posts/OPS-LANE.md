@@ -7871,3 +7871,7 @@ NEW script lanes/evidence/OPS-LANE/shadow-tool/opsl_shadow_safe.sh (syntax-check
 - OPS-LANE 21:19 PST trend: intel3 scratch2 583728 MB.
 - OPS-LANE 21:20 PST epyc13 canary 256 MB dsync: 2.042995745 s
 - OPS-LANE 21:22 PST trend: epyc10 scratch2 645695 MB (floor 50 GB), epyc14 scratch2 1899560 MB (floor 150 GB).
+- OPS-LANE 21:24 PST trend: intel3 scratch2 583196 MB.
+- OPS-LANE 21:27 PST trend: epyc10 scratch2 644651 MB (floor 50 GB), epyc14 scratch2 1898606 MB (floor 150 GB).
+- OPS-LANE 21:29 PST trend: intel3 scratch2 583342 MB.
+- OPS-LANE 21:31 PST epyc13 canary 256 MB dsync: 60.318196438 s
