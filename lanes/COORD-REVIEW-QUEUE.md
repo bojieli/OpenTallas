@@ -83310,3 +83310,5 @@ REGISTER epyc13 CODEX-DSDV-1220/t1-scan/p2 full scan 64 GiB 8 threads earliest 1
 REGISTER epyc8 /srv/opentallas-scratch2/claude/CODEX-RECT448-1220/taps strict ot-run 48GiB 1 thread disk 1GiB read-only #452 v3 scan d1cde1ed3bda.
 REGISTER epyc13 EPC private serial 32 GiB 4 threads matched donor script STA for 63bb24d399d3 and 414277bbb5ae. All DO_NOT_COUNT no export.
 REGISTER read only S81 FAM intel2:~/FAM-RECORD-DRC, coord/lanes/evidence, intel3 and epyc9 raw evidence, AGIdock receipts. QC sle_cland_w517_n_200 21MiB exact epyc13 QC-DRC-REPAIR/u2/ov_new2 read only for independent local scan.
+- 2026-12-20 09:20 PST FLEET epyc8 disk 09:20 PST: 95% used, 443 GB free
+- 2026-12-20 09:20 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 40 GB of 1007, scratch2 free 3440 GB, load 333.97 (hw threads 96), job threads ?/?. Redirect the next launches.
