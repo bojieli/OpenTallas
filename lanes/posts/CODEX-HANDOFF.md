@@ -169,3 +169,8 @@ PR #423 head 900598184f36 completed t8 pin_access on epyc13, unit oth-ubuntu-245
 ## 2026-12-20 04:11:41 UTC
 
 H5 rs_w__t1 ARM W admitted to kit_rtl after successful bind and RTL probe. Source verification returned 1 under the existing S1 advisory policy. launch/src_manifest.log reports modified ot_s81_cfg7_seq_bfp.lef, extra stack_tools_svc_hardcores_1212.json and shared-tree symlink warnings. Neither named file appears in snapshot d6431089b8c8b72aad8dfb1ab809052b3d51dcbe MANIFEST.json. Treat as diagnostic only, no clean source seal. No shared source changes made.
+
+## 2026-12-20 05:07:45 UTC
+
+EXTRACTED from 04:30 UTC tally and 05:08 UTC fleet snapshot across epyc7–10, epyc13–14, intel2–3. Of 426 routed unsigned, 88 unique unit names match active Stage 2 ECO (81) or TT/FF sign-off containers (7). S81 79 of 318, KV 7 of 83, HEAD 2 of 3, QC 0 of 22 exact matches. Includes other lanes. This screen excludes short-only checks, cleanup and queued work. No conclusion about ownership or slack for unmatched units. Evidence ubuntu ~/codex1220/timing/timing-coverage.csv. Two KV PV names v3e and v3ne each match ECOs on two hosts, check distinct experiments before any further dispatch.
+H5 ARM W stopped at kit_rtl on absolute donor paths in its copied type record. Verified all three referenced RTL/reset hashes and context, relocated private references only, zero missing bind.f paths. Retried epyc13 codex-rsw-280-1220.service invocation d896811ecc174237a57f79ea91924606. Source manifest advisory still applies. No routing result.
