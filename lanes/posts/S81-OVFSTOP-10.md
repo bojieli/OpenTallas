@@ -2735,3 +2735,15 @@ Prediction: M11 total <= 999 is NOT claimed. The claim is that the H overflow at
 - **t1x M9 arm (oth-ubuntu-951133-1797747845, epyc13): ENDED.** GRT-0021 M9 (5_1_grt.log:322). Final GRT-0096 (line 1386) Total **11,847** (line 1399; H 26 / V 15 max). FINAL_OVERFLOW, exit 21. M9 FAILS on the same 4_cts.odb 548798fc..., which is the M9-PAIR cite for the t1 re-point. The --supersede dry run is in progress; the diff to COORD follows.
 - **t1x_m11 route (oth-ubuntu-1865411-1797764428, epyc13): RUNNING**, detailed route; last DRT count 231,207 (early iteration).
 - Still live on intel2: c3xx (it8 1,695,234), kv512x (it8 706,087), t10x (it7 305,480), pvso_t2 GRT-50 (it13/50 29,561).
+
+### 12-20 ~14:30Z t1 row re-point: DRY ONLY, needs a COORD decision
+- **`m11_exception.py add --supersede --dry-run` is REFUSED:** "legacy unbound or malformed row for dsdv_slice_c1x_C__t1: adding a bind changes host admission and needs a separate COORD decision".
+  - --supersede also only permits a NEW M9 cite. This re-point changes the M11 kit too (old epyc13 m11arms/t1_m11, old view, GRT 646, which cannot reach stage-1 tier -> intel2 t1x_m11, exact views, GRT 527).
+  - Note: an outer `flock lanes` self-deadlocks the writer (it flocks lanes itself). Run it without the wrapper.
+- **Plain `add --dry-run`** against the ledger minus the t1 row produces a valid BOUND row:
+  - M11: GRT-0021 M11 at 5_1_grt.log:328; GRT-0096 Total 527 at :1411.
+  - M9: epyc13 t1x_m9, GRT-0096 :1386, Total 11,847 at :1399.
+  - Same base 4_cts.odb 548798fc...; same congestion iterations 10; macro_place c30fb6e9; bind sha c30fb6e9.
+  - Owner S81-OVFSTOP-10, die S81, "arm (not counted)". Evidence: t1_repoint_newrow_dry_1220.txt and t1_repoint_newrow_1220.tsv (7 cols).
+- **Guarded replace, DRY:** `ow_apply.py --cols 7 --dry --replace "c0=dsdv_slice_c1x_C__t1;c1=M11" --with t1_repoint_newrow_1220.tsv` changes exactly line 149 (diff in t1_repoint_owapply_dry_1220.txt). Hub commit 9d7be16275a. NOT written.
+  - COORD decides: replace (adds the bind, so host admission changes), or another route.
