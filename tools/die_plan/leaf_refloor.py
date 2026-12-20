@@ -435,9 +435,18 @@ def kit_landing(K, sol, rd, wr, log, lcores=None, mcores=None):
         fy = dH if (dH and a[3] >= H0 - FACE_STRIP) else 0.0
         if fx or fy:
             return [a[0] + fx, a[1] + fy, a[2] + fx, a[3] + fy], 1
-        if (a[0] < FACE_STRIP or a[1] < FACE_STRIP) and not LF.rect_stranded(a, a, mcores):        # W / S face strip: the face does not move, its bands (pin rings, face blockages) stay
+        # A fixed face keeps its clear bands, even when the nearest macro moves toward it.
+        fixed_face = (a[0] < FACE_STRIP or a[1] < FACE_STRIP or
+                      (not dW and a[2] >= W0 - FACE_STRIP) or
+                      (not dH and a[3] >= H0 - FACE_STRIP))
+        if fixed_face and not LF.rect_stranded(a, a, mcores):
             return list(a), 3
         dx, dy = LF.ride_of(a, lcores)
+        # If the fixed band is now blocked, move only as far as the die allows.
+        # check() still rejects a band left under the moving macro.
+        if fixed_face:
+            dx = max(-a[0], min(dx, W0 + dW - a[2]))
+            dy = max(-a[1], min(dy, H0 + dH - a[3]))
         return [a[0] + dx, a[1] + dy, a[2] + dx, a[3] + dy], 2
 
     def check(new, old, what):

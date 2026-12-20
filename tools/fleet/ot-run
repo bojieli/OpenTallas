@@ -1542,6 +1542,9 @@ def die_disk_reserved(host, dev=None):
 
 ETA_HORIZON_H = float(os.environ.get("OT_RUN_ETA_HORIZON_H", "1"))     # FABLE-FLOW-1900 (C): hours of the measured fall that must still fit above the floor
 ETA_MAX_AGE_S = 2700
+# FLEET-FIX 12-18 (COORD R83, OWNER 12-13: memory is the only admission limit): the fall-rate / lane hold is ADVISORY by default -- it says so and admits.  The absolute
+# floors (drop_low_disk, place --disk, HARD_SCRATCH_FLOOR_GB) still apply.  OT_RUN_ETA_HOLD=1 restores the hold (opt-in).
+ETA_HOLD = os.environ.get("OT_RUN_ETA_HOLD", "0") == "1"
 
 
 def eta_refusal(row, need_gb, now=None):
@@ -1565,7 +1568,7 @@ def lane_hold_refusal(row, d, now=None):
         return ""
     for t, p in row.get("lane_holds") or ():
         if (now or time.time()) - t <= ETA_MAX_AGE_S and (os.path.abspath(d) == p or os.path.abspath(d).startswith(p.rstrip("/") + "/")):
-            return f"disk-ETA lane hold: {p} is this host's top writer and its scratch falls to the floor within the hour; no new admission under it (running units untouched)"
+            return f"disk-ETA lane hold: {p} is this host's top writer and its scratch falls to the floor within the hour; advisory only: new work under it is admitted anyway unless OT_RUN_ETA_HOLD=1 (running units untouched)"
     return ""
 
 
@@ -1582,7 +1585,10 @@ def drop_eta(ok, need_gb, say=None, now=None, d=None, plan=False):
         return out, held
     for h, r in ok.items():
         why = lane_hold_refusal(r, d, now) or eta_refusal(r, need_gb, now)
-        if why:
+        if why and not ETA_HOLD:
+            if say:
+                say(f"ot-run: ADVISORY {h} (admitted, not held; disk is not an admission limit): {why}")
+        elif why:
             out.pop(h); held[h] = why
             if say:
                 say(f"ot-run: HOLD {h}: {why}")
@@ -3356,6 +3362,18 @@ def run(host, mem, cmd, d=None, max_wait=None, env="", quiet=False, quiet_notrun
         _v = os.environ.get(_k, "")
         if re.fullmatch(r"[A-Za-z0-9_.#x-]{1,120}", _v) and (_k + "=") not in env:
             env = f"{_k}={_v} " + env
+    # GRT-ABORT-PASS 12-18 (COORD): the stage-local GRT knobs (grt_env_pass.GRT_PASS_ENV, the same list run_kit.sh passes into
+    # the container) reach the remote unit when set non-empty; an unsafe value is dropped and named.  Unset adds nothing.
+    try:
+        import grt_env_pass as _GEP
+        _gw, _gr = _GEP.env_words(os.environ)
+    except ImportError:
+        _gw, _gr = [], [k for k in os.environ if k.startswith("OT_GRT_ABORT") or k in ("OT_GRT_RESID_BINS", "OT_GRT_RESID_SINGLE")]
+    for _w in _gw:
+        if (_w.split("=")[0] + "=") not in env:
+            env = f"{_w} " + env
+    if _gr:
+        print("ot-run: GRT knob(s) NOT passed to the job (unsafe value, or grt_env_pass.py missing): " + " ".join(sorted(_gr)), file=sys.stderr, flush=True)   # even with --quiet
     _oimg = os.environ.get("OT_KIT_ORFS_IMAGE", "")      # R58 item 5 (COORD 12-13): the pinned ORFS image tag / id reaches the remote unit (the gate checked it before placement)
     if re.fullmatch(r"[A-Za-z0-9_./:@-]{1,160}", _oimg):
         env = f"OT_KIT_ORFS_IMAGE={_oimg} " + env

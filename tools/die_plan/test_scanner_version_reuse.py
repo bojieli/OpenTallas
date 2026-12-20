@@ -53,7 +53,7 @@ def cached(tmp_path, **scan):
     odb.write_bytes(b"routed")
     sha = SO._sha_file(odb)
     (tmp_path / "stage1").mkdir(exist_ok=True)
-    ss = dict(verdict="PASS", shorts=0, odb_sha256=sha, macro_pin_landing=dict(rule=2), **scan)
+    ss = dict(verdict="PASS", shorts=0, odb_sha256=sha, macro_pin_landing=dict(rule=2), macro_pin_contact=dict(rule=1), **scan)
     (tmp_path / "stage1" / "signoff.json").write_text(json.dumps(dict(inputs=dict(odb_sha256=sha), checks=dict(short_scan=ss))))
     return SO.prior_geometry_results(dict(kit=str(tmp_path), odb=str(odb)))
 

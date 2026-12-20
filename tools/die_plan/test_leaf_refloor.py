@@ -88,6 +88,33 @@ class T(unittest.TestCase):
             r = json.load(open(o)); self.assertEqual(r["leaf_tiles"], 2); self.assertEqual(r["stacks"]["s_1N"]["tiles"], 2)
             self.assertGreater(r["stacks"]["s_1N"]["sum_dH"], 0); self.assertGreaterEqual(r["stacks"]["s_1N"]["max_dW"], 0)
 
+    def test_fixed_faces_do_not_follow_nearest_macro_off_die(self):
+        for dx, dy, box in [(90, 0, [570, 240, 575, 245]), (0, 90, [280, 390, 285, 395])]:
+            core = dict(inst="macro", x=250, y=150, w=120, h=120, dx=dx, dy=dy, nx=250+dx, ny=150+dy)
+            plan = dict(outline_um=[600, 400], outline_old_um=[600, 400], cores=[core])
+            with self.subTest(box=box), tempfile.TemporaryDirectory() as t:
+                lp = Path(t, "landing_placement.tcl")
+                band = " {u_start {%d %d %d %d} reader-start:ft1}" % tuple(box)
+                lp.write_text(band)
+                ct = Path(t, "landing_contract.json")
+                ct.write_text(json.dumps({"rect_um": box}))
+                R.kit_landing(t, plan, lambda f: Path(t, f).read_text(),
+                              lambda f, v: Path(t, f).write_text(v), [])
+                self.assertEqual(lp.read_text(), band)
+                self.assertEqual(json.loads(ct.read_text())["rect_um"], box)
+
+    def test_fixed_face_band_blocked_by_moved_macro(self):
+        # Like the T72 FT1 ring, the old band is now covered by the macro.
+        # A full translation would put its far edge outside the die.
+        core = dict(inst="macro", x=360, y=150, w=120, h=120, dx=50, dy=0, nx=410, ny=150)
+        plan = dict(outline_um=[600, 400], outline_old_um=[600, 400], cores=[core])
+        with tempfile.TemporaryDirectory() as t:
+            lp = Path(t, "landing_placement.tcl")
+            lp.write_text(" {u_start {510 240 570 245} reader-start:ft1}")
+            R.kit_landing(t, plan, lambda f: Path(t, f).read_text(),
+                          lambda f, v: Path(t, f).write_text(v), [])
+            self.assertIn("{540.00000 240.00000 600.00000 245.00000}", lp.read_text())
+
     def test_kit_face_anchored_landing_follows_face(self):
         _, _, s = sol(80)
         W0, H0 = s["outline_old_um"]

@@ -78,17 +78,36 @@ LAYER_RE = re.compile(r"\bon Layer (\S+)")
 FINAL_RE = re.compile(r"^(M\d+|V\d+|Total)\s+\d+\s+\d+\s+[\d.]+%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)\s*$")
 
 
+M11_RESID_BINS = 12     # P10 12-18: the standing ruling's N <= 12 for stack13 M10 / M11 kits (concentration advisory-widened; the total stays hard)
+
+
+def exception_stack_kit(config_text):
+    """True for a stack13 kit (last TECH_LEF is stack13.lef) whose last MAX_ROUTING_LAYER is M10 or M11"""
+    t = config_text or ""
+    tech = re.findall(r"(?m)^[ \t]*(?:override[ \t]+)?(?:export[ \t]+)?TECH_LEF[ \t]*[:?]?=[ \t]*(\S+)", t)
+    lay = re.findall(r"(?m)^[ \t]*(?:override[ \t]+)?(?:export[ \t]+)?MAX_ROUTING_LAYER[ \t]*[:?]?=[ \t]*M(\d+)\b", t)
+    return bool(tech and tech[-1].rsplit("/", 1)[-1] == "stack13.lef" and lay and int(lay[-1]) in (10, 11))
+
+
 def config_values(env=None, config_text=""):
     """DEFAULTS overridden by `export KEY = value` lines of the kit config.mk, then by the environment"""
     env = os.environ if env is None else env
     out = dict(DEFAULTS)
+    explicit = set()
     for k in out:
-        ms = re.findall(r"(?m)^export %s[ \t]*=[ \t]*(-?\d+)[ \t]*$" % re.escape(k), config_text or "")
+        # a same-line make comment (`export K = 8  # why`) is part of the line, not of the value (P10 12-18: COORD's own
+        # `export OT_GRT_RESID_BINS = 8  # COORD 12-18 ...` lines did not match and were silently ignored)
+        ms = re.findall(r"(?m)^export %s[ \t]*=[ \t]*(-?\d+)[ \t]*(?:#.*)?$" % re.escape(k), config_text or "")
         v = ms[-1] if ms else None
         if k in env and re.fullmatch(r"-?\d+", str(env[k]).strip()):
             v = env[k].strip()
         if v is not None:
             out[k] = int(v)
+            explicit.add(k)
+    # P10 12-18 standing ruling (S81-OVFSTOP-10): a stack13 M10 / M11 kit with a total <= OT_GRT_RESID_MAX (<= 999) is judged on the smallest
+    # N <= 12 whose top-N bins hold >= 60 %, i.e. OT_GRT_RESID_BINS = 12 unless the kit or the environment sets it
+    if "OT_GRT_RESID_BINS" not in explicit and exception_stack_kit(config_text):
+        out["OT_GRT_RESID_BINS"] = M11_RESID_BINS
     # OVERFLOW-STOP: no residual allowance reaches the limit that never routes
     if out["OT_GRT_ABORT"] and out["OT_GRT_ABORT_FINAL_OVF"] > 0:
         out["OT_GRT_RESID_MAX"] = min(out["OT_GRT_RESID_MAX"], out["OT_GRT_ABORT_FINAL_OVF"] - 1)
@@ -415,27 +434,44 @@ def report_bins(text, bin_um=43.0):
 def resid_decide(text, c):
     """FLOW-GRT-RESID: the congestion report of the last round at the cap -> None or {total, bins, top_share}.  Total overflow <= OT_GRT_RESID_MAX
     (0 = off) and concentrated: the overflow lies in at most OT_GRT_RESID_BINS 43-um bins, or the top OT_GRT_RESID_BINS bins hold >= 60 % of it."""
+    return resid_judge(text, c)[0]
+
+
+def resid_judge(text, c):
+    """resid_decide with the reason: -> (decision or None, why).  P10 12-18: a refusal names the test that failed, never only the total
+    (a 968 total that failed the CONCENTRATION test was reported as 'above the residual rule').  Two tests: TOTAL (<= OT_GRT_RESID_MAX, hard)
+    and CONCENTRATION (<= OT_GRT_RESID_BINS bins, or the top OT_GRT_RESID_BINS bins hold >= 60 %)."""
     mx = c.get("OT_GRT_RESID_MAX", 0)
+    k = max(1, c.get("OT_GRT_RESID_BINS", 3))
     if mx <= 0:
-        return None
+        return None, "the residual rule is off (OT_GRT_RESID_MAX=%d)" % mx
     total = parse_report(text)["total"]
-    if total <= 0 or total > mx:
-        return None
+    if total <= 0:
+        return None, "no overflow total in the report"
+    if total > mx:
+        capped = any(n >= REPORT_DIR_MARKER_CAP for n in cong_markers(text)[3].values())
+        return None, ("FAILED the TOTAL test: total overflow %d%s > %d (OT_GRT_RESID_MAX, at most OT_GRT_ABORT_FINAL_OVF-1)"
+                      % (total, " (capped report: a lower bound)" if capped else "", mx))
     bins = report_bins(text)
     if not bins:
-        return None
-    k = max(1, c.get("OT_GRT_RESID_BINS", 3))
-    top = sum(v for _b, v in bins.most_common(k))
-    share = top / float(sum(bins.values()))
+        return None, "total %d passes the TOTAL test but the report has no bbox markers: the CONCENTRATION test cannot run" % total
+    ranked = [v for _b, v in bins.most_common()]
+    all_ = float(sum(ranked))
+    top = sum(ranked[:k])
+    share = top / all_
     if len(bins) > k and share < 0.6:
-        return None
-    return {"total": total, "bins": len(bins), "top_share": round(share, 2), "max": mx}
+        return None, ("total %d <= %d passes the TOTAL test; FAILED the CONCENTRATION test: %d bins of 43 um, top-%d share %.1f%% < 60%% "
+                      "(OT_GRT_RESID_BINS=%d)" % (total, mx, len(bins), k, 100 * share, k))
+    need = next((n for n in range(1, len(ranked) + 1) if n >= len(ranked) or sum(ranked[:n]) / all_ >= 0.6), len(ranked))
+    return {"total": total, "bins": len(bins), "top_share": round(share, 2), "max": mx, "k": k, "need": need}, ""
 
 
 def resid_line(d, stamp=True):
-    return ("OT_GRT_RESID stage=grt class=GRT_RESID: round limit with total overflow %d <= %d in %d bins (top-%d share %.0f%%); finishing GRT with -allow_congestion, "
+    k = d.get("k", 3)
+    extra = "; smallest N=%d" % d["need"] if k != 3 and "need" in d else ""
+    return ("OT_GRT_RESID stage=grt class=GRT_RESID: round limit with total overflow %d <= %d in %d bins (top-%d share %.0f%%%s); finishing GRT with -allow_congestion, "
             "repair and detailed route continue (FLOW-GRT-RESID)%s"
-            % (d["total"], d["max"], d["bins"], 3, 100 * d["top_share"], time.strftime(" %Y-%m-%d %H:%M:%S", time.gmtime()) if stamp else ""))
+            % (d["total"], d["max"], d["bins"], k, 100 * d["top_share"], extra, time.strftime(" %Y-%m-%d %H:%M:%S", time.gmtime()) if stamp else ""))
 
 
 def resid_work(work, t0=0.0, env=None):
@@ -460,6 +496,12 @@ def single_pass_gate(work, t0=0.0, env=None):
     """BLK-S81-GRTOVF 11-29 (OT_GRT_RESID_SINGLE): the first full route already ran with -allow_congestion; judge it right there instead
     of failing it and routing again (about 5 h per S81 col kit).  -> ("clean", None) no congestion in this run's GRT log, ("accept", d) the
     FLOW-GRT-RESID rule holds on the final report, ("refuse", total or None) otherwise."""
+    verdict, d, _why = single_pass_verdict(work, t0, env)
+    return verdict, d
+
+
+def single_pass_verdict(work, t0=0.0, env=None):
+    """single_pass_gate with the reason: -> (verdict, d, why); on "refuse" d is the total (or None) and why names the failing test (P10 12-18)"""
     config_text = ""
     try:
         config_text = open(os.path.join(work, "config.mk"), errors="replace").read()
@@ -470,14 +512,14 @@ def single_pass_gate(work, t0=0.0, env=None):
     log = os.path.join(lg or "/nonexistent", "5_1_grt.tmp.log")
     with open(log, errors="replace") as f:                       # missing log: raise, the Tcl caller fails the stage
         if not any("GRT-0115]" in ln for ln in f):
-            return "clean", None
+            return "clean", None, ""
     final = os.path.join(rp or "/nonexistent", "congestion.rpt")
     reps = _fresh([final], t0) or [p for _n, _m, p in reports_now(rp, t0, -10 ** 9)][-1:]
     if not reps:
-        return "refuse", None
+        return "refuse", None, "no congestion report of this run"
     text = open(reps[0], errors="replace").read()
-    d = resid_decide(text, c)
-    return ("accept", d) if d else ("refuse", parse_report(text)["total"])
+    d, why = resid_judge(text, c)
+    return ("accept", d, "") if d else ("refuse", parse_report(text)["total"], why)
 
 
 def resid_marker(work):
@@ -610,6 +652,12 @@ def _grt_reports(rp, t0):
     return sorted(_fresh(ps, t0), key=os.path.getmtime)
 
 
+def report_capped(text):
+    """True when the congestion report was truncated by FastRoute: the combined count is at REPORT_MARKER_CAP or EITHER direction is at its own REPORT_DIR_MARKER_CAP
+    (S81-SVC-OWNER congestion-10_pvso_entry__t2_m11.rpt: 12,071 markers, H 10,000 + V 2,071, truncated far below the combined cap)"""
+    return text.count("violation type:") >= REPORT_MARKER_CAP or any(n >= REPORT_DIR_MARKER_CAP for n in cong_markers(text)[3].values())
+
+
 def ovf_work(work, t0=0.0, c=None, env=None, route=False, settle_s=20, now=None):
     """kit work dir -> decision or None.  route=False: this run's GRT logs (mtime >= t0): iteration rule and final table; stock images print
     no per-iteration line, their congestion-<N>.rpt are read instead.  route=True (before detailed route): the final table of the GRT log that
@@ -650,13 +698,16 @@ def ovf_work(work, t0=0.0, c=None, env=None, route=False, settle_s=20, now=None)
                 d, wait_final = None, True      # GRT is writing its final table: stop on that total, not on the capped iteration count
         if d:
             d["log"] = os.path.basename(p)
+            d["overflow_total_source"] = "final GRT table" if d["rule"] == "FINAL_OVERFLOW" else "GRT-9130 iteration line"
+            d["overflow_lower_bound"] = False
             break
     if not d and not route and not in_clock and not wait_final:      # clock-only pass running: its reports are not the signal route
         now = time.time() if now is None else now
-        pts = []
+        pts, capped = [], False
         for n, _mt, p in reports_now(rp, t0, settle_s, now):
             text = "".join(_read_lines(p))
             tot = parse_report(text)["total"]
+            capped = report_capped(text)          # combined cap OR either direction at its own cap (a 12,071-marker report is H-truncated)
             if text.count("violation type:") >= REPORT_MARKER_CAP:
                 tot = max(tot, c["OT_GRT_ABORT_ITER_OVF"] + 1)
             if pts and n <= pts[-1][0]:
@@ -665,6 +716,10 @@ def ovf_work(work, t0=0.0, c=None, env=None, route=False, settle_s=20, now=None)
         d = ovf_iter_decide(pts, c)
         if d:
             d["log"] = "congestion-%d.rpt" % d["iteration"]
+            # P8 (R86): this image printed no GRT-9130 line, so `overflow` is the congestion REPORT's sum; a report at its marker cap holds a sample (20,000 markers of
+            # 4,289,077 overflow on S81-SVC-OWNER row_t7): its sum is a LOWER BOUND, never the router's total
+            d["overflow_total_source"] = "congestion report sum (capped: LOWER BOUND, no GRT-9130 line in this log)" if capped else "congestion report sum"
+            d["overflow_lower_bound"] = capped
     if not d:
         return None
     base = os.path.basename(os.path.dirname(lg))
@@ -685,6 +740,7 @@ def ovf_record(work, d, c, now=None):
     if "cong" not in d:
         d["cong"] = cong_work(work, d)      # CONG-CLASS: the kind of congestion and its fix (the wave launches the next attempt with gen_env)
     rec = {"schema": "opentallas.next_iteration.v1", "type": d["type"], "work": work, "rule": d["rule"], "overflow": d["overflow"],
+           "overflow_total_source": d.get("overflow_total_source"), "overflow_lower_bound": bool(d.get("overflow_lower_bound")),
            "cong_class": d["cong"].get("class"), "fix": d["cong"].get("fix"), "cong": d["cong"],
            "iteration": d["iteration"], "why": d["why"], "log": d.get("log"), "hotspot": d["hotspot"], "pass": d.get("pass", "signal"),
            "kept": "placed / CTS databases under run/results", "action": "widen the floorplan at the hot spot and launch the next iteration; "
@@ -963,12 +1019,15 @@ def cong_classify(f):
                        "congested_bins": len(f.get("bins") or {}), "layer_rows": len(layers),
                        "die_known": bool(f.get("die")), "macros_read": len(f.get("macros") or []),
                        "placement_read": False}      # these rules read routing demand, never the placement verdict (auto_geom.json)
-    ev.append("examined: overflow total %s%s, %d congestion markers (H %d V %d)%s, %d congested gcell bins, %d layer rows, die %s, %d macros"
+    ev.append("examined: overflow total %s%s, %s%d congestion markers (H %d V %d)%s, %d congested gcell bins, %d layer rows, die %s, %d macros"
               % ("NOT READ" if total_read is None else total, "" if not f.get("total_source") else " from %s" % f["total_source"],
-                 marks, marks_hv.get("H", 0), marks_hv.get("V", 0),
+                 "a sample of " if any(cap_hv.values()) else "", marks, marks_hv.get("H", 0), marks_hv.get("V", 0),
                  " AT THE PER-DIRECTION MARKER CAP (%s): its SUMS are lower bounds and its SHARES are not bounds at all"
                  % ",".join(k for k in ("H", "V") if cap_hv.get(k)) if any(cap_hv.values()) else "",
                  len(f.get("bins") or {}), len(layers), "read" if f.get("die") else "UNKNOWN", len(f.get("macros") or [])))
+
+    if f.get("total_lower_bound_why"):
+        ev.append("the stop overflow %s is a LOWER BOUND, not the router's total (%s): the class and its shares are judged on a sample of markers" % (total, f["total_lower_bound_why"]))
 
     def done(cls, **kw):
         fx = CONG_FIX[cls]
@@ -1141,6 +1200,8 @@ def cong_features(work, decision=None, macros_path=None, read_odb=False):
         f["total"] = decision.get("overflow")
         if f["total"] is not None:
             f["total_source"] = "the stop decision (%s)" % (decision.get("rule") or "overflow")
+        if decision.get("overflow_lower_bound"):       # P8: said in the evidence only; the class and its fix are judged as before
+            f["total_lower_bound_why"] = decision.get("overflow_total_source") or "capped congestion report"
     cfg = "".join(_read_lines(os.path.join(work, "config.mk")))
     m = re.search(r"(?m)^export DIE_AREA\s*=\s*([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)", cfg)
     if m:
@@ -1613,7 +1674,7 @@ def main(argv=None):
         return 0
     if len(a) >= 2 and a[0] == "gate":
         # failfast_rules.py gate WORK [T0_EPOCH]: single-pass residual rule right after the first full route; exit 1 = refuse
-        verdict, d = single_pass_gate(a[1], float(a[2]) if len(a) > 2 else 0.0)
+        verdict, d, why = single_pass_verdict(a[1], float(a[2]) if len(a) > 2 else 0.0)
         if verdict == "accept":
             line = resid_line(d)
             print(line)
@@ -1621,7 +1682,7 @@ def main(argv=None):
                 with open(os.path.join(base, "5_1_grt.resid_allow.json"), "w") as f:
                     json.dump({"schema": "opentallas.grt_resid.v1", "by": "failfast_rules.py gate", "rc_attempt1": 0, "resid_max": d["max"], "line": line[:200]}, f)
         elif verdict == "refuse":
-            print("OT_GRT_RESID_REFUSE total overflow %s is above the residual rule (FLOW-GRT-RESID)" % ("unreported" if d is None else d))
+            print("OT_GRT_RESID_REFUSE total overflow %s: %s (FLOW-GRT-RESID)" % ("unreported" if d is None else d, why))
             return 1
         return 0
     if len(a) >= 2 and a[0] == "resid":

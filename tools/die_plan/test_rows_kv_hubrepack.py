@@ -603,6 +603,42 @@ class BandMovesAndReview(unittest.TestCase):
         R.apply_band_moves(t1, {"a": [0.0, 100.0]})                    # a clean move
         self.assertEqual(R.band_move_findings(t0, t1, ["a"], cores), [])
 
+    def test_moved_hard_ring_owns_only_its_single_footprint(self):
+        t0, t1 = self.typ(), self.typ()
+        band = t1["clock"]["landing_contract"]["bands"]["a"]
+        band.update(hard_core="cl_a", instance="u_cland_a", rect_um=[200, 100, 240, 120])
+        core = dict(inst="cl_a", physical_inst="u_bound.u_cland_a", origin_um=[200, 100], outline_um=[40, 20])
+        t1["hard_cores"].append(core)
+        cores = {"cl_a": [200, 100 + 1e-12, 240, 120]}
+
+        def check():
+            return R.band_move_findings(t0, t1, ["a"], cores)
+
+        self.assertEqual(check(), [])
+        for obj, field, value in [
+            (band, "hard_core", None),
+            (band, "instance", "u_cland_b"),
+            (core, "physical_inst", "u_bound.u_cland_b"),
+            (band, "rect_um", [200, 100, 240, 120.001]),
+            (band, "rects_um", [band["rect_um"], [300, 300, 305, 305]]),
+        ]:
+            with self.subTest(field=field):
+                saved = obj.copy()
+                obj[field] = value
+                self.assertTrue(any("hard core cl_a" in s for s in check()))
+                obj.clear()
+                obj.update(saved)
+        core["inst"] = "foreign"
+        self.assertTrue(any("hard core cl_a" in s for s in check()))
+        core["inst"] = "cl_a"
+        t1["hard_cores"].append(dict(core, inst="duplicate"))
+        self.assertTrue(any("hard core cl_a" in s for s in check()))
+        t1["hard_cores"].pop()
+        cores["foreign"] = cores["cl_a"]
+        self.assertTrue(any("hard core foreign" in s for s in check()))
+        t1["clock"]["landing_contract"]["bands"]["b"]["rects_um"] = [band["rect_um"]]
+        self.assertTrue(any("overlaps band b" in s for s in check()))
+
     def test_unknown_band_refuses(self):
         with self.assertRaises(SystemExit):
             R.apply_band_moves(self.typ(), {"nope": [1.0, 0.0]})

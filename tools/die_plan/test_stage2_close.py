@@ -1,5 +1,6 @@
 import json
 import os
+import re
 """AUTO-CLOSE 12-06: stage2_close.py (pure planner) + post_route_drv/clk_trim_insert.tcl (pure helpers) + the --insert-tcl runner hook."""
 import shutil
 import subprocess
@@ -739,7 +740,7 @@ def test_signoff_reuses_the_stage1_scan_of_the_same_database(tmp_path):
     odb.write_text("db")
     sha = SO._sha_file(odb)
     (tmp_path / "stage1").mkdir()
-    (tmp_path / "stage1" / "signoff.json").write_text(json.dumps(dict(inputs=dict(odb_sha256=sha), checks=dict(short_scan=dict(verdict="PASS", shorts=0, odb_sha256=sha, macro_pin_landing=dict(rule=2), scanner_version=SO.SHORT_SCAN_SCANNER_VERSION)),
+    (tmp_path / "stage1" / "signoff.json").write_text(json.dumps(dict(inputs=dict(odb_sha256=sha), checks=dict(short_scan=dict(verdict="PASS", shorts=0, odb_sha256=sha, macro_pin_landing=dict(rule=2), macro_pin_contact=dict(rule=1), scanner_version=SO.SHORT_SCAN_SCANNER_VERSION)),
                                                                    pg_connectivity=dict(verdict="PASS"))))
     got = SO.prior_geometry_results(dict(kit=str(tmp_path), odb=str(odb)))
     assert got["short_scan"]["shorts"] == 0 and got["pg_connectivity"]["verdict"] == "PASS"
@@ -1105,11 +1106,13 @@ def test_accept_sum_better_keeps_a_round_that_lowers_the_total_hold_violation():
     """hd_st_m 12-10: worst -29.38 -> -1.91 with 2 -> 5 failing ends: restored by the old rule, accepted with sum_better; a worse total is still restored"""
     before = _hold_c([-29.38, -0.5])
     after = _hold_c([-1.91, -1.5, -1.2, -1.0, -0.6])
-    keep_old, _ = S2.gain(before, after)
+    keep_default, why_default = S2.gain(before, after)
     keep_new, why = S2.gain(before, after, sum_better=True)
-    assert not keep_old and keep_new and "accept-sum-better" in why
+    # CLOSURE-TIMING 12-19 (COORD): the default rule now keeps this shape too (worst slack better, total not larger), with its own reason
+    assert keep_default and "worst slacks not worse" in why_default
+    assert keep_new and "accept-sum-better" in why
     worse = _hold_c([-10.0, -9.0, -8.0, -7.0, -6.0, -5.0])          # worst better, total worse
-    assert not S2.gain(before, worse, sum_better=True)[0]
+    assert not S2.gain(before, worse, sum_better=True)[0] and not S2.gain(before, worse)[0]
     setup_new = _hold_c([-1.0, -1.0], tt=-50.0)                         # a new setup failure is never accepted
     assert not S2.gain(before, setup_new, sum_better=True)[0]
 
@@ -1242,3 +1245,129 @@ switch [lindex $argv 1] {
     for mode in ("unchanged", "swap", "missing", "flip"):
         proof = subprocess.check_output(["tclsh", script, tcl, mode], text=True).strip()
         assert HR.empty_setup_repair(tmp_path, log.replace(marker, proof)) == (mode == "unchanged")
+
+
+# ---- CLOSURE-TIMING 12-19 (COORD): the keep rule judges the two worst slacks, not the number of failing ends ----
+def _c(hold, setup, ok_tt=100.0):
+    """hold: internal FF hold slacks (ps, < 0); setup: TT setup slacks below the gate; one more TT end (ok_tt) keeps tt non-empty"""
+    rows = [dict(end="h/%d/D" % i, start="s/QN", sk="reg", ek="reg", ff=v) for i, v in enumerate(hold)]
+    tt = {"t/%d/D" % i: v for i, v in enumerate(setup)}
+    tt["ok/D"] = ok_tt
+    return S2.classify(rows, tt)
+
+
+# hd_lep0N_w clock step 12-16 (intel2 SIGN-QC-HEAD-R2/agi_stage_1218/epyc7__hd_lep0N_w_k2/kit/s2c_1clock/S2CLOSE.json): TT -52.03 (1 end
+# below the gate) -> -38.38 (0 ends); internal hold -16.38 / 5 ends -> -1.83 / 10 ends.  The slacks are the S2CLOSE residual list (before)
+# and so_out/ff/ep_ff.tsv (after: 8 listed; the census counts 10, so the 2 unlisted ends are set to the worst value, the upper bound).
+LEP_BEFORE = dict(hold=[-16.38, -1.21, -0.04, -0.03, -0.005], setup=[-52.03])
+LEP_AFTER = dict(hold=[-1.83, -1.64, -1.55, -0.51, -0.45, -0.30, -0.19, -0.04, -1.83, -1.83], setup=[], ok_tt=-38.38)
+
+
+def test_keep_rule_keeps_the_hd_lep0n_w_clock_step_that_was_restored():
+    before, after = _c(**LEP_BEFORE), _c(**LEP_AFTER)
+    sb, sa = S2.summary(before), S2.summary(after)
+    assert sb["tt_wns_ps"] == -52.03 and sb["setup_ends_below_gate"] == 1 and sb["internal_hold_ends"] == 5
+    assert sa["tt_wns_ps"] == -38.38 and sa["setup_ends_below_gate"] == 0 and sa["internal_hold_ends"] == 10
+    keep, why = S2.gain(before, after)
+    assert keep and "worst slacks not worse" in why and "hold -16.38/5 -> -1.83/10" in why
+
+
+T44 = json.loads((Path(__file__).parent / "testdata" / "stage2_keep_t44.json").read_text())
+
+
+def _t44(step, side, extra_hold=()):
+    """the classify() dict of one real sign-off of the t44 record: every TT setup slack below the gate and every internal FF hold slack
+    below 0 (endpoint names dropped; the rule does not read them).  ok_tt = the record's TT WNS when no end is below the gate, else any
+    value above it"""
+    r = T44[step][side]
+    return _c(hold=r["internal_hold_ps"] + list(extra_hold), setup=r["setup_below_gate_ps"],
+              ok_tt=r["tt_wns_ps"] if not r["setup_below_gate_ps"] else 100.0)
+
+
+# CLOSURE-TIMING 12-19 (SPEC-389-T44-REAL-ENDLISTS): ot_s81sl_leaf__t44__clf4ea6d4b, counted db b587cf5c10a6; both clock steps were
+# RESTORED by the old rule and are KEPT by the merged one, on the real per-end slacks (fixture testdata/stage2_keep_t44.json)
+T44_STEPS = {  # step: (tt_wns, setup ends, hold wns, hold ends) before, after
+    "step2_clock": ((-280.13, 237, -318.78, 11887), (-85.53, 35, -144.97, 14489)),
+    "step4_clock": ((-276.98, 272, -126.63, 405), (-89.82, 270, -56.29, 465)),
+}
+
+
+@pytest.mark.parametrize("step", sorted(T44_STEPS))
+def test_keep_rule_keeps_the_leaf_t44_clock_step_on_the_real_end_lists(step):
+    before, after = _t44(step, "before"), _t44(step, "after")
+    for c, want in ((before, T44_STEPS[step][0]), (after, T44_STEPS[step][1])):
+        s = S2.summary(c)
+        assert (s["tt_wns_ps"], s["setup_ends_below_gate"], s["internal_hold_wns_ps"], s["internal_hold_ends"]) == want
+    keep, why = S2.gain(before, after)
+    assert keep and why.startswith("worst slacks not worse and one better"), why
+    m = re.search(r"totals setup (-?[\d.]+) -> (-?[\d.]+), hold (-?[\d.]+) -> (-?[\d.]+) ps", why)
+    want = [T44[step][side]["%s_total_ps" % k] for k in ("setup", "hold") for side in ("before", "after")]
+    assert [float(x) for x in m.groups()] == pytest.approx(want, abs=0.01), why
+    # the hold END count rises while the hold total shrinks: the case the rule exists for
+    assert len(after["hold_internal"]) > len(before["hold_internal"]) and S2.neg_sum(after) > S2.neg_sum(before)
+
+
+def test_keep_rule_restores_the_leaf_t44_step4_when_extra_hold_ends_make_the_total_larger():
+    """built from the real step 4 'after' list: append hold ends at -56.29 ps (the real worst, so the worst slack is unchanged) until the
+    hold total is below the 'before' total (-10,030.03): more ends with a larger total is not progress even with the same worst slacks"""
+    before = _t44("step4_clock", "before")
+    extra = []
+    while S2.neg_sum(_t44("step4_clock", "after", extra)) >= T44["step4_clock"]["before"]["hold_total_ps"]:
+        extra.append(-56.29)
+    after = _t44("step4_clock", "after", extra)
+    assert len(extra) == 37 and S2.summary(after)["internal_hold_wns_ps"] == -56.29
+    assert S2.neg_sum(after) < S2.neg_sum(before)
+    keep, why = S2.gain(before, after)
+    assert not keep and why.startswith("no gain"), why
+    # one end fewer and the total is still better than before: kept again (the boundary is the total, nothing else)
+    assert S2.gain(before, _t44("step4_clock", "after", extra[:-1]))[0]
+
+
+def test_keep_rule_restores_when_either_worst_slack_is_worse():
+    before = _c(**LEP_BEFORE)
+    hold_worse = _c(hold=[-20.0], setup=[], ok_tt=-38.38)                   # setup closed, fewer ends, but the worst hold 3.6 ps worse
+    assert not S2.gain(before, hold_worse)[0]
+    setup_worse = _c(hold=[-1.83] * 3, setup=[-60.0])                       # hold much better on fewer ends, setup 8 ps worse
+    assert not S2.gain(before, setup_worse)[0]
+    # coll_core pads step 12-19 (epyc14 s2q/coll_core_regen/s2.log): margin -433.02 -> -442.80 with 4,929 -> 368 ends stays restored
+    assert not S2.gain(_c(hold=[-100.0] * 4672, setup=[-433.02] * 257), _c(hold=[-100.0] * 300, setup=[-442.80] * 68))[0]
+
+
+def test_keep_rule_more_ends_need_a_better_worst_slack_and_no_larger_total():
+    before = _c(**LEP_BEFORE)
+    same_worst_more_ends = _c(hold=[-16.38] * 9, setup=[-52.03])           # nothing better, more ends
+    assert not S2.gain(before, same_worst_more_ends)[0]
+    setup_better_hold_ends_up = _c(hold=[-16.38, -1.21, -0.04, -0.03, -0.005, -0.5], setup=[], ok_tt=-38.38)
+    assert not S2.gain(before, setup_better_hold_ends_up)[0]               # hold ends 5 -> 6 with the same worst hold: not kept
+    worse_total = _c(hold=[-9.0] * 10, setup=[], ok_tt=-38.38)             # worst hold better (-16.38 -> -9), total -17.67 -> -90
+    assert not S2.gain(before, worse_total)[0]
+    passed_before_fails_now = _c(hold=[-1.0], setup=[-50.0])
+    assert not S2.gain(_c(hold=[-16.38], setup=[], ok_tt=-30.0), passed_before_fails_now)[0]     # the setup gate that passed must still pass
+
+
+# ---- review of #389 (COORD 12-19): the SETUP side of the rule, mirror of the hold tests (three surviving mutants) ----
+SETUP_BASE = dict(hold=[-5.0, -4.0, -3.0], setup=[-60.0])                  # setup depth -18 (the worst margin), hold -5 on 3 ends
+
+
+def test_keep_rule_setup_may_not_worsen_beyond_the_noise_tolerance():
+    """setup 3 ps worse (-60 -> -63) while hold improves on the same ends: restored.  3 ps is above eps (0.5) and above the 2 ps the older
+    per-dimension branch grants the other dimension, so only the new branch's own setup clause decides (a 5 ps tolerance there keeps it)"""
+    before = _c(**SETUP_BASE)
+    assert not S2.gain(before, _c(hold=[-1.0, -0.8, -0.6], setup=[-63.0]))[0]
+    assert S2.gain(before, _c(hold=[-1.0, -0.8, -0.6], setup=[-60.3]))[0]   # inside the 0.5 ps noise tolerance: kept
+
+
+def test_keep_rule_more_setup_ends_need_a_better_worst_setup():
+    """setup ends 1 -> 2 at the same worst setup slack, hold better: restored (the end-count clause on the setup side)"""
+    before = _c(**SETUP_BASE)
+    assert not S2.gain(before, _c(hold=[-1.0, -0.8, -0.6], setup=[-60.0, -50.0]))[0]
+
+
+def test_keep_rule_more_setup_ends_need_no_larger_setup_total():
+    """setup worst better with more ends: kept when the total setup violation shrinks, restored when it grows (hold unchanged)"""
+    before = _c(hold=[-5.0, -4.0, -3.0], setup=[-60.0, -59.0])            # total below the gate -35
+    smaller_total = _c(hold=[-5.0, -4.0, -3.0], setup=[-45.0, -44.0, -43.0])          # worst +15, 2 -> 3 ends, total -6
+    keep, why = S2.gain(before, smaller_total)
+    assert keep and "totals setup -35.00 -> -6.00" in why
+    larger_total = _c(hold=[-5.0, -4.0, -3.0], setup=[-55.0] * 5)          # worst +5, 2 -> 5 ends, total -65
+    assert not S2.gain(before, larger_total)[0]

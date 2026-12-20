@@ -296,7 +296,8 @@ def contacts13(pin, net, inst_y0, inst_y1, rows, metal=(), blocked_y=(), w12=DEF
             continue
         row_y = y
         if blocked_y:
-            moved = slide(y, blocked_y, w12 // 2 - PAD_H // 2)
+            # Keep the full M12 via enclosure inside the stripe, including after a slide.
+            moved = slide(y, blocked_y, w12 // 2 - M12_LANDING_HALF)
             if moved is None:
                 why["no_free_y"] += 1
                 continue

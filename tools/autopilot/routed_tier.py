@@ -186,6 +186,19 @@ def record_drc_mark(rec):
     return "record DRC rule FAIL: %s of %s markers (router %s)" % (rule, t.get("report_markers", "?"), t.get("router_drc", "?"))
 
 
+def wire_top(rec):
+    """-> the highest metal layer number that carries SIGNAL / CLOCK wire in the record's own route evidence (0 = not recorded).  Read from checks.route_layer.wire_layers
+    (signoff.route_layer_check: {"M2": nets, ..., "M11": nets}), else the record's short_scan.wire_layers census; a layer counts only with a non-zero count.  COORD 12-19:
+    the old-stack mark is derived from this every publish, not from a hand-kept file (OLD-STACK.tsv listed only what layers_measured could measure: 5369 of 6637 UNMEASURED)."""
+    rec = rec or {}
+    for wl in (((rec.get("checks") or {}).get("route_layer") or {}).get("wire_layers"), (rec.get("short_scan") or {}).get("wire_layers")):
+        if isinstance(wl, dict) and wl:
+            tops = [int(k[1:]) for k, n in wl.items() if isinstance(k, str) and re.fullmatch(r"M\d+", k) and n]
+            if tops:
+                return max(tops)
+    return 0
+
+
 def kit_hooks_gate(rec):
     """SILENT-SKIP 12-08: -> (ok, note).  A record without a checks.kit_hooks section (older) is unchanged.  A kit that needs the PRL
     spacing hook but whose database carries the stock table (or whose table was not measured) is not ROUTED+DRC; tier ROUTED is unaffected."""
@@ -350,6 +363,7 @@ def classify_record(rec, row, *, clean=False, recheck=None, scans=None, pwr=None
         truth_ok, truth_note = False, hook_note
     out["routed_drc"] = ev["drc_router"] == 0 and truth_ok
     out["record_drc"] = record_drc_mark(rec)
+    out["wire_top"] = wire_top(rec)
     out["routed_timing"] = out["timing_label"] == "EXTRACTED" and timing_passes(ev)
     source = "RECHECKED DRC 0 verified" if out.get("verified_recheck") else "router DRC %s recorded" % ev["drc_router"]
     return done("routed export, hash-bound, %s, short scan 0, powered" % source
@@ -533,6 +547,11 @@ def drop_path_held(result, paths):
 
 
 NO_PIN_PAIR = "no pin-pair scan of this database"
+# PR #100: the scanner's conclusion changed (SCANNER_VERSION 2), so a stored scan of an older scanner is re-run; until it is, the
+# record is dropped for THAT reason, not for "no pin-pair scan" (a test pins the number equal to odb_short_scan.SCANNER_VERSION).
+NO_PIN_PAIR_RESCAN = "scanner version changed: re-scan pending"
+NO_PIN_PAIR_RESCAN_NOVER = NO_PIN_PAIR_RESCAN + " (no version recorded)"
+SCAN_SCANNER_VERSION = 2
 
 
 def _mandatory_evidence_candidate(result):
@@ -579,8 +598,13 @@ def drop_unswept(result, rec, swept):
         if (isinstance(scan, dict) and scan.get("verdict") == "PASS" and (scan.get("block_pin_shapes") or 0) > 0
                 and scan.get("odb_sha256") in (None, sha)):
             return
+    # a scan with no scanner_version at all is from before the number existed: older than any current scanner
+    ver = [scan.get("scanner_version") for scan in ((rec.get("checks") or {}).get("short_scan"), rec.get("short_scan"))
+           if isinstance(scan, dict) and scan.get("verdict") in ("PASS", "FAIL") and scan.get("odb_sha256") in (None, sha)
+           and (scan.get("scanner_version") is None or (isinstance(scan["scanner_version"], int) and scan["scanner_version"] < SCAN_SCANNER_VERSION))]
+    reason = NO_PIN_PAIR if not ver else (NO_PIN_PAIR_RESCAN if all(v is not None for v in ver) else NO_PIN_PAIR_RESCAN_NOVER)
     result.update(routed=False, routed_drc=False, routed_timing=False, routed_evidence=False, routed_drc_evidence=False,
-                  routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE, excluded=True, reason=NO_PIN_PAIR)
+                  routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE, excluded=True, reason=reason)
 
 
 SLOT_DIE = {"s81": "S81", "s81_head": "HEAD", "qwen_compute": "QC", "qwen_kvsys": "KV"}
@@ -1188,7 +1212,7 @@ def rate_lines(items, stamp):
 
 COLS = ("tier", "signed_off", "routed", "routed_drc", "routed_timing", "die", "element", "record", "odb_sha256", "plan", "reason",
         "drc_router", "drc_fresh_check", "short_scan", "short_basis", "power", "power_label", "tt_ps", "ff_ps", "timing_label", "merged_drc", "label", "source", "stage2_record", "tier_basis", "signed_conflict",
-        "routed_evidence", "routed_drc_evidence", "routed_timing_evidence", "src", "repair_unproven", "archive_pending", "generated", "scan_die_um", "deck_mark", "deck_signed", "deck_hold", "record_drc")
+        "routed_evidence", "routed_drc_evidence", "routed_timing_evidence", "src", "repair_unproven", "archive_pending", "generated", "scan_die_um", "deck_mark", "deck_signed", "deck_hold", "record_drc", "wire_top")
 
 
 def to_tsv(items):

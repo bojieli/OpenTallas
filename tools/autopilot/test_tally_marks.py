@@ -147,7 +147,10 @@ def test_a_routed_record_needs_a_pin_pair_check_of_its_database():              
         res = new()
         T.drop_unswept(res, rec, swept)
         assert res["routed"] is routed, (rec, swept)
-        assert routed or res["reason"] == T.NO_PIN_PAIR
+        # PR #100: a stored scan with no scanner_version is older than any current scanner, so a dropped record carrying one says "re-scan pending"
+        # (no version recorded) instead of "no pin-pair scan"; a record with no scan at all still says NO_PIN_PAIR
+        has_old_scan = isinstance((rec.get("checks") or {}).get("short_scan") or rec.get("short_scan"), dict)
+        assert routed or res["reason"] == (T.NO_PIN_PAIR_RESCAN_NOVER if has_old_scan else T.NO_PIN_PAIR), (rec, res["reason"])
     # COUNT-CHANGES flap fix (12-15): the gate must run in the early window too -- hash_bound True, routed False, reason
     # still one of stage1_tally.EXPORT_ONLY_OK's own allowed soft labels because this record's OWN router-DRC evidence
     # simply has not landed yet (this is exactly the live state ~20 kv3_pc/kv3_pc_v1 records flapped through, 10-15x/day)
@@ -505,6 +508,60 @@ def test_a_header_only_file_with_an_old_header_gets_the_current_header_and_nothi
         assert M.ensure_bytes_gone_file(tmp_path) is False and p.read_text() == keep               # rows, comments, anything else: never touched
 
 
+EXC_H = "# unit\tlayer\treason\towner\tcounted\tdie\tdb_sha12\n"
+CNT = "counted at stage 1 (cited db)"
+
+
+def _old_stack_file(tmp_path, *rows):
+    (tmp_path / "OLD-STACK.tsv").write_text("# h\n" + "".join("%s\t%s\t%s\t%s\n" % r for r in rows))
+
+
+def test_old_stack_exception_binds_to_unit_die_and_database(tmp_path):
+    """COORD 12-18: an exception row excepts only its own unit (and die, and database when it names one)"""
+    a, b, c = "1" * 64, "2" * 64, "3" * 64
+    _old_stack_file(tmp_path, (a, "KV", "u1", "M11"), (b, "KV", "u2", "M10"), (c, "QC", "u3", "M10"))
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(
+        EXC_H + "u1\tM11\tr\to\t%s\tKV\t%s\n" % (CNT, "9" * 12)             # right unit and die, a DIFFERENT database: not excepted
+        + "other\tM10\tr\to\t%s\tKV\t-\n" % CNT                              # another unit at the same layer and die: u2 stays marked
+        + "u3\tM10\tr\to\t%s\tKV\t-\n" % CNT)                                # right unit, other die (u3 is QC): stays marked
+    assert M.old_stack(tmp_path) == {a, b, c}
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\tKV\t%s\n" % (CNT, a[:12]) + "u2\tM10\tr\to\t%s\tkv\t-\n" % CNT + "u3\tM10\tr\to\t%s\tQC\t-\n" % CNT)
+    assert M.old_stack(tmp_path) == set()
+
+
+def test_a_malformed_db_sha12_is_refused_and_logged_never_a_wildcard(tmp_path, capsys):
+    """#259 review HIGH: a malformed db_sha12 acted as a wildcard and excepted the unit for ANY database, including a re-route above the grant"""
+    a = "ab" * 32
+    _old_stack_file(tmp_path, (a, "KV", "u1", "M11"))
+    for bad in ("abc", a[:11], a[:12].upper(), "zz" * 6, a[:16], "ab cd ef gh "):
+        (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\tKV\t%s\n" % (CNT, bad))
+        assert M.old_stack(tmp_path) == {a}, bad                                       # still marked: the row excepts nothing
+        assert "1 refused row(s)" in capsys.readouterr().err
+    for blank in ("-", ""):                                                            # 12-19: a blank sha is the M10 wildcard only; an M11 record needs a row bound to its database
+        (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\tKV\t%s\n" % (CNT, blank))
+        assert M.old_stack(tmp_path) == {a}, repr(blank)
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\tKV\t%s\n" % (CNT, a[:12]))     # the exact 12 hex digits = that one
+    assert M.old_stack(tmp_path) == set()
+
+
+def test_only_counted_exception_rows_except_and_die_dash_is_a_wildcard(tmp_path, capsys):
+    """#259 review: m11_exception.py writes ARM rows ('arm (not counted)'); the `counted` column must start with 'counted'; die '-' is the writer's default;
+    a row with fewer than six columns (no die) is refused"""
+    a = "cd" * 32
+    _old_stack_file(tmp_path, (a, "S81", "u1", "M11"))
+    for col in ("arm (not counted)", "unrouted", "not the cited database", "", "not counted"):
+        (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\ts81\t-\n" % col)
+        assert M.old_stack(tmp_path) == {a}, col
+    for col in ("counted", "counted (baseline route)", CNT):
+        (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\t-\t%s\n" % (col, a[:12]))   # die '-' is a wildcard; an M11 record needs the sha
+        assert M.old_stack(tmp_path) == set(), col
+    capsys.readouterr()
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\n")                                           # two columns: unit + layer only
+    assert M.old_stack(tmp_path) == {a} and "1 refused row(s)" in capsys.readouterr().err
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\n" % CNT)                        # five columns: no die
+    assert M.old_stack(tmp_path) == {a}
+
+
 def test_a_non_utf8_file_is_left_untouched_not_a_crash(tmp_path):
     """#251 review: UnicodeDecodeError was not caught in the header branch"""
     p = tmp_path / "evidence" / "COUNTED-BYTES-GONE.tsv"
@@ -749,3 +806,48 @@ def test_conflicting_judged_rows_resolve_to_the_worse_count_and_unknown_caveat_t
     assert M._SWEEP[a] == 2                                                       # 2 then 0: the worse value, not the last
     assert b in M._SWEEP and b not in M._CAVEAT and "unknown caveat= token" in err and "caveat=UNJUDGED_EOLX" in err
     M._SWEEP.clear(); M._CAVEAT.clear(); M._CONFLICTS.clear()
+
+
+
+def test_sweep_rows_ignore_a_row_cut_mid_write(tmp_path):        # #331 review F1
+    """a last line without its newline is a row cut mid-write: 'u sha OK 12' must not bind as a judged OK result"""
+    ev = tmp_path / "evidence"; (ev / "SIGNED-DRC-SWEEP2").mkdir(parents=True)
+    a, b = "a" * 64, "b" * 64
+    (ev / "SIGNED-DRC-SWEEP2" / "results.tsv").write_text(f"u1\t{a}\tOK\t0\t5\t.\t1\t64\tfinal\t\th\nu2\t{b}\tOK\t12")
+    assert M.set_sweep(tmp_path) == 1 and M._SWEEP == {a: 0}
+    M._SWEEP.clear(); M._CAVEAT.clear(); M._CONFLICTS.clear()
+
+
+
+# ---- review of #375 (12-19): blank-sha M11 guard, sha prefix, the #core second lookup ------------------------------------------------------------------
+def test_a_blank_sha_never_grants_an_m11_record_but_still_grants_m10(tmp_path, capsys):
+    a, b = "ef" * 32, "12" * 32
+    _old_stack_file(tmp_path, (a, "KV", "u1", "M11"), (b, "KV", "u2", "M10"))
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\tKV\t-\n" % CNT + "u2\tM10\tr\to\t%s\tKV\t-\n" % CNT)
+    assert M.old_stack(tmp_path) == {a}                                                  # u2 at M10 keeps its (live-norm) blank-sha grant; u1 at M11 does not
+    assert "1 counted M11 row(s) name no db_sha12 and grant nothing at M11 (first 3: u1)" in capsys.readouterr().err
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\tKV\t-\n" % CNT + "u2\tM11\tr\to\t%s\tKV\t-\n" % CNT)
+    assert M.old_stack(tmp_path) == {a}                                                  # a blank-sha row at layer M11 still excuses an M10 record
+    assert M.granted([("u", "kv", 11, "")], "u", "KV", "1" * 64, 11) is False and M.granted([("u", "kv", 11, "")], "u", "KV", "1" * 64, 10) is True
+
+
+def test_the_sha_is_matched_by_prefix_not_by_substring():
+    sha = "0123456789abcdef" * 4
+    assert M.granted([("u", "", 11, sha[:12])], "u", "KV", sha, 11)
+    assert not M.granted([("u", "", 11, sha[2:14])], "u", "KV", sha, 11)                 # a substring of the database sha is no grant
+    assert not M.granted([("u", "", 11, sha[:12])], "u", "KV", "ff" + sha, 11)
+
+
+def test_the_derived_mark_looks_up_the_unit_with_and_without_the_core_suffix(tmp_path):
+    sha = "34" * 32
+    exc = lambda u: [(u, "kv", 11, sha[:12])]
+    for row_unit, granted_unit in (("u#core", "u"), ("u#core", "u#core"), ("u", "u")):
+        rows = [dict(die="KV", unit=row_unit, stage1="yes", signed="no", basis="EVIDENCE", odb_sha256=sha, wire_top=11, record="r", old_stack="")]
+        (tmp_path / "OLD-STACK.tsv").write_text("# h\n")
+        (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "%s\tM11\tr\to\t%s\tKV\t%s\n" % (granted_unit, CNT, sha[:12]))
+        M.apply(rows, tmp_path)
+        assert rows[0]["old_stack"] == "", (row_unit, granted_unit)
+    rows = [dict(die="KV", unit="u#core", stage1="yes", signed="no", basis="EVIDENCE", odb_sha256=sha, wire_top=11, record="r", old_stack="")]
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "other\tM11\tr\to\t%s\tKV\t%s\n" % (CNT, sha[:12]))
+    M.apply(rows, tmp_path)
+    assert rows[0]["old_stack"] == "yes"

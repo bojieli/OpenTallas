@@ -241,7 +241,7 @@ def probe(wanted):
     roots = glob.glob("/srv/opentallas-scratch*/claude")
     cmd = ["find"] + roots + ["-maxdepth", "16", "(", "-name", "ot-store", "-o", "-name", ".git", "-o", "-name", "obj_dir*", "-o",
            "-name", "rt-data", "-o", "-name", "objects", "-o", "-name", "layout_review", "-o", "-name", "tools", "-o", "-name", "physical",
-           "-o", "-name", "rtl", "-o", "-name", "logs", ")", "-prune", "-o", "-type", "d", "-name", "results", "-print", "-prune"]
+           "-o", "-name", "rtl", "-o", "-name", "logs", "-o", "-name", ".push-tmp", ")", "-prune", "-o", "-type", "d", "-name", "results", "-print", "-prune"]
     p = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
     out = []
     for res in p.stdout.splitlines():

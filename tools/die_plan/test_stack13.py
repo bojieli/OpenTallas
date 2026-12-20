@@ -388,11 +388,11 @@ def test_a_reused_scan_without_port_names_is_scanned_again(tmp_path):
     sha = SO._sha_file(odb)
     (k / "stage1").mkdir()
     for named, want in ((False, False), (True, True)):
-        ss = dict(pad_scan(k, **({} if named else OLD)), odb_sha256=sha, macro_pin_landing=dict(rule=2), scanner_version=SO.SHORT_SCAN_SCANNER_VERSION)
+        ss = dict(pad_scan(k, **({} if named else OLD)), odb_sha256=sha, macro_pin_landing=dict(rule=2), macro_pin_contact=dict(rule=1), scanner_version=SO.SHORT_SCAN_SCANNER_VERSION)
         (k / "stage1" / "signoff.json").write_text(json.dumps(dict(inputs=dict(odb_sha256=sha), short_scan=ss)))
         assert ("short_scan" in SO.prior_geometry_results(dict(kit=str(k), odb=str(odb)))) is want, named
     (k / "run/logs/asap7/x/base/2_4_floorplan_pdn.log").write_text("STACK13 keepout: 1 PG stack sites and 5 clock tap pads on M8 M9\n")
-    ss = dict(pad_scan(k, **OLD), odb_sha256=sha, macro_pin_landing=dict(rule=2), scanner_version=SO.SHORT_SCAN_SCANNER_VERSION)      # a kit with its log: old scans stay reusable
+    ss = dict(pad_scan(k, **OLD), odb_sha256=sha, macro_pin_landing=dict(rule=2), macro_pin_contact=dict(rule=1), scanner_version=SO.SHORT_SCAN_SCANNER_VERSION)      # a kit with its log: old scans stay reusable
     (k / "stage1" / "signoff.json").write_text(json.dumps(dict(inputs=dict(odb_sha256=sha), short_scan=ss)))
     assert "short_scan" in SO.prior_geometry_results(dict(kit=str(k), odb=str(odb)))
 

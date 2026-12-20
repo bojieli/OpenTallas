@@ -3,7 +3,9 @@
 (run_eq.sh).  The macro blackboxes (physical/asap7_memory_macros_v2/<m>/<m>_bb.v) have no SAT model, so equiv_simple cannot prove anything
 whose cone crosses one.  Each stand-in has the macro's exact port list and drives EVERY output bit with the XOR-reduction of EVERY input
 bit: both designs under comparison get the same stand-in, so the proof covers all logic around the macros, and a change in what drives a
-macro input (or in how a macro output is used) shows up as unproven cells (run_eq.sh flips an input to prove that).  The macros
+macro input (or in how a macro output is used) shows up as unproven cells when the change alters WHICH signals feed a macro (an added or removed driver, or a changed value).  A pure
+permutation of a macro's input bits is invisible to the proof (the XOR is symmetric), and run_eq.sh does not test that: its negative
+controls are the XOUT1 builds.  The macros
 themselves (their contents and timing) are NOT covered.  Needs only the _bb.v files; the three macros of ot_s81sl_xs4 are generated."""
 import os
 import re

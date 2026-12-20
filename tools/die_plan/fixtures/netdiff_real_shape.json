@@ -1,0 +1,15 @@
+{
+ "stats": {
+  "u_ft_t_s1/net5236": {
+   "before": {"len_nm": {"M5": 1200, "M6": 4300}, "total_nm": 5500, "nvias": 4},
+   "after": {"len_nm": {"M5": 900, "M6": 4100}, "total_nm": 5000, "nvias": 4}
+  }
+ },
+ "nets_a": 3,
+ "nets_b": 3,
+ "changed_nets": [
+  "u_ft_t_s1/net5236",
+  "u_ft_t_s1/net8366"
+ ],
+ "n_changed": 2
+}

@@ -2020,6 +2020,29 @@ open(k+'/stack_ceiling.json','w').write(json.dumps(rec,indent=1)+'\n')
 print('KW_NOTE stack_ceiling.json written by the old-rt fallback: effective signal ceiling %s%s'%(eff,lifted))"""
 
 
+PROBE_KEEP = ".layer_probe_keep"
+
+
+def probe_keep_cmd(W):
+    """P9 12-18 (R84, review 12-19): the shell that runs BEFORE generation wipes W/gen: the kept copy of every unit PRESENT in W/gen is dropped first (a marker the
+    lane removed is not resurrected); copies of units not present are kept, so a retry after a failed generation (W/gen already wiped) still finds them, then every W/gen/<unit>/LAYER_PROBE (the measurement marker tools/fleet/ot_m12_hold.py reads) is copied to
+    W/.layer_probe_keep/<unit>, so the wipe no longer deletes it.  Per unit only: there is NO wave-level marker.  Always exits 0."""
+    w = shlex.quote(str(W))
+    return (f'mkdir -p {w}/{PROBE_KEEP}; for d in {w}/gen/*/; do [ -d "$d" ] || continue; u="$(basename "$d")"; rm -f {w}/{PROBE_KEEP}/"$u"; '
+            f'[ -f "$d"LAYER_PROBE ] && cp -p "$d"LAYER_PROBE {w}/{PROBE_KEEP}/"$u"; done; true')
+
+
+def probe_restore_cmd(W):
+    """P9 12-18: the shell that runs AFTER generation: each regenerated W/gen/<unit>/ that HAD a marker gets it back from the copy probe_keep_cmd took,
+    with a provenance line appended; the kept copy is deleted once restored (it never outlives one generation).  A unit with no kept copy gets nothing,
+    and an existing marker is left alone.  Always exits 0."""
+    w = shlex.quote(str(W))
+    return (f'for d in {w}/gen/*/; do u="$(basename "$d")"; [ -d "$d" ] && [ -f {w}/{PROBE_KEEP}/"$u" ] || continue; '
+            f'[ -e "$d"LAYER_PROBE ] || {{ cp -p {w}/{PROBE_KEEP}/"$u" "$d"LAYER_PROBE && '
+            f'echo "restored by kit_wave after generation, from the marker the lane wrote on $(date -u +%FT%TZ)" >> "$d"LAYER_PROBE; }}; '
+            f'rm -f {w}/{PROBE_KEEP}/"$u"; done; true')
+
+
 def stack13_postgen_cmd(root, kit, plan, T, max_layer, runner=None, plan_opt_in=False, default_stack=False, low_reason="", stack_off=False, cons_request=""):
     """ONE shell command: rt ROOT's stack13_postgen.py on KIT; a ROOT without the tool prints a FAIL line and exits 3 (never a silent skip)"""
     q = shlex.quote
@@ -6171,6 +6194,23 @@ def pad_chain_site_default(cfg, die, item):
 
 # TOOL-AB 11-29 (OWNER): turning any <x>_default die default on (new, widened to a die, opt-in -> on) needs a no-measured-harm verdict of
 # tools/release/tool_ab/tool_ab.py (checked by release probe default_flip).  It gates the default change only, never a die plan or kit.
+# GEN-ENV-SCRUB 12-18: opt-in keys that change the kit the generator writes must come from the spec's gen_env only; a stale export on the gen
+# host would otherwise leak into every type.  The generator command unsets each key the spec does not name (unset, not a refusal: the host
+# state is not the spec's business and the spec stays the whole truth about the kit).
+GEN_ENV_SCRUB_KEYS = ("OT_GPL_PLAIN_OPTIN",)
+
+
+def gen_env_scrub(gen_env):
+    """shell prefix unsetting every GEN_ENV_SCRUB_KEYS key the spec's gen_env does not name ('' when it names them all)"""
+    named = gen_env or {}
+    return "".join(f"unset {k}; " for k in GEN_ENV_SCRUB_KEYS if k not in named)
+
+
+def gen_env_exports(gen_env, quote=shlex.quote):
+    """the one place the generator's env prefix is built (type gen and core gen): scrub of unnamed opt-in keys, then the spec's exports"""
+    return gen_env_scrub(gen_env) + "".join(f"export {k}={quote(v)}; " for k, v in sorted((gen_env or {}).items()))
+
+
 def wave_gen_env(cfg, die, item):
     """the gen env a wave attempt of die/item gets now: die flow_tag -> OT_FLOW_TAG, die_gen_env + item_env (validated), stops_off cell waiver,
     the multi-VT die default (multivt_default), the tap_assign die opt-in (tap_assign_default, off by default), the tool-placed relay default (toolplace_default), the QC pad-chain siting default (pad_chain_site_default).  spec_for and private-spec / run-item's
@@ -10988,6 +11028,17 @@ def resolve_tree_inputs(cfg, die, item, sp, tree, host=None, bind_out=None, rt=N
                      f"{str(sp.get('tools_sha') or '')[:12]} or pass --rt <the sha the bind was made on>")
 
 
+def pre_fork_plan(plan, tree, fork_of):
+    """Source path for checks before ot-tree-fork creates the destination, or None to use the selected plan."""
+    if not (plan and tree and fork_of):
+        return None
+    try:
+        rel = Path(os.path.abspath(plan)).relative_to(os.path.abspath(tree))
+    except ValueError:
+        return None
+    return str(Path(fork_of) / rel)
+
+
 def private_prov_views(cfg, die, item, hub, sp, kind="type", plan_view=None):
     """FLOW-PRIVSPEC-R1 (QC-RELAUNCH-R1: private slw_su_c kits died at synth ORD-2013, LEF master ot_sram_1r1w_128x256_m1_r2c2 not found): the
     wave launch() gives a type whose child views are unsigned PROVISIONAL child views (sp prov_views -> prov_view.py adds the child LEF/lib to
@@ -11192,7 +11243,9 @@ def private_spec(cfg, die, item, hub, plan=None, tree=None, overlays=(), ab=(), 
         sp["private"]["tree_inputs"] = ti["record"]
     if landing:
         sp["private"]["bind_landing"] = landing
-    pv = private_prov_views(cfg, die, item, hub, sp, kind, plan_view=plan_view)
+    # Check the source on the selected gen host. The saved spec must still name the future private copy.
+    read_plan = pre_fork_plan(sp.get("plan"), tree, fork_of)
+    pv = private_prov_views(cfg, die, item, hub, dict(sp, plan=read_plan) if read_plan else sp, kind, plan_view=plan_view)
     if pv:
         sp["prov_views"] = pv
         sp["private"]["prov_views"] = {"modules": list(pv.get("modules") or []), "from": "wave launch rule (prov_item + prov_spec) on plan " + str(sp["plan"])}
@@ -12071,9 +12124,7 @@ def private_spec_cmd(a):
         print("private-spec: --allow-off-outline needs a reason (WHY), not a blank", file=sys.stderr)
         return 2
     _ack = (_ack or "").strip()
-    _rp = None
-    if fork_src and a.tree and str(sp.get("plan") or "").startswith(a.tree.rstrip("/") + "/"):   # the fork is made later: read its source copy
-        _rp = fork_src.rstrip("/") + str(sp["plan"])[len(a.tree.rstrip("/")):]
+    _rp = pre_fork_plan(sp.get("plan"), a.tree, fork_src)
     _wp = (sp.get("private") or {}).get("wave_plan")
     _explicit = bool(a.plan) and not same_plan_file(os.path.abspath(a.plan), _wp)          # --plan <the wave plan> is no explicit choice
     _oc = private_outline_guard(sp, a.die, a.item, _explicit, _ack, hub, AP.rpy, read_plan=_rp)
@@ -13852,11 +13903,12 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
                                f"{DRAIN_WAIT_S // 60} min apart, and none holds this kit")
         if not hosts:
             raise RuntimeError("heavy stage refused: every target host is the hub (KW-FIX-45 hub guard)")
+        local_runtime = hosts == [local_runtime_host]
         inner = cmd
         if action in OTA_STAGES and _ota.get("bundle") and d == W and ota_ready(hosts):
-            inner = ota_wrap(sp, action, W, cmd, tsrc, _ota["bundle"], tokens)   # TOOL-CAS: cached + sandboxed (OT-ACTION HIT / STORED)
+            inner = ota_wrap(sp, action, W, cmd, tsrc, _ota["bundle"], tokens, local_runtime=local_runtime)
             roam = False                                  # the action's store is on the gen host; a roamed stage would miss it
-        command = rt_tree_cmd(sp, local_runtime=hosts == [local_runtime_host]) + inner
+        command = rt_tree_cmd(sp, local_runtime=local_runtime) + inner
         argv = [sp["ot_run"], "--mem", str(mem), "--threads", str(thr), "--dir", d, "--hosts", ",".join(hosts)]
         argv += wave_stage_args(sp, d, command, extra_inputs, event_env=os.environ.get("OT_RUN_EVENT_ENV"),
                                 source_seal=_seal)
@@ -13876,6 +13928,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         """STACK13-POSTGEN 12-16: after gen + the gen flow refresh, a row that asks for stack13 never goes on as an M8 kit (stack13_postgen_step).
         The tool loads the same plan gen loaded, so it gets the gen's memory (S81 rs__t3 copy, 403-type formG plan: 12 s, 1.2 GB peak).
         -> None (go on) or the fail rc."""
+        run("layer_probe_restore", remote(probe_restore_cmd(W)), idempotent=True)   # P9: generation wiped W/gen; the marker comes back (never fatal)
         ok, line = stack13_postgen_step(sp, K, plan, T, flow_refresh_root(sp, tsrc)[0],
                                         lambda c: run("stack13_postgen", otrun(sp["gen_mem_gb"], 2, W, c, gh, roam=False, action="stack13_postgen")),
                                         lambda c: run("stack13_probe", remote(c), idempotent=True), runner=runner, core=core)
@@ -14705,7 +14758,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
     # A completed early-stage receipt owns RTL across a same-attempt retry.
     mkdir = f"mkdir -p {q(W)}/logs {q(sp['root'])}"
     if not own_rtl and not sp.get("kit_rtl_reuse"):
-        mkdir += f" && rm -rf {q(W)}/gen {q(W)}/rtl {q(W)}/geom"
+        mkdir += f" && {probe_keep_cmd(W)} && rm -rf {q(W)}/gen {q(W)}/rtl {q(W)}/geom"
     def mkdir_generation_work():
         nonlocal generation_holder
         rc, txt = run("mkdir", idempotent=True, argv=remote(mkdir))
@@ -14900,7 +14953,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
                 KRR.write(rtl_receipt_path, {"host": G, "rtl": rtl_path,
                                              "payload": kit_rtl_handoff_result(txt)})
             if own_rtl:
-                rc, txt = run("kit_rtl_prepare_gen", remote(f"rm -rf {q(W)}/gen {q(W)}/geom"), idempotent=True)
+                rc, txt = run("kit_rtl_prepare_gen", remote(f"{probe_keep_cmd(W)} && rm -rf {q(W)}/gen {q(W)}/geom"), idempotent=True)
                 if rc:
                     return fail("kit_rtl_prepare_gen", txt)
             # Preserve ordinary stage eligibility and separately name transport
@@ -14915,7 +14968,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         rgp, rga = region_guide_cmd(sp, True)
         # WAVE-ENV-CORE-1122 (COORD, FABLE-KV-DIE): the core generator gets the row's gen env exactly as the type gen does (it
         # writes the env-only knobs into the core kit's config.mk); before this a kind=core row generated with no gen env at all
-        cenv = "".join(f"export {k}={q(v)}; " for k, v in sorted((sp.get("gen_env") or {}).items())) + "export OT_KIT_WAVE=1; "
+        cenv = gen_env_exports(sp.get("gen_env"), q) + "export OT_KIT_WAVE=1; "
         rc, txt = run("gen", otrun(sp["gen_mem_gb"], 2, W, f"cd {q(tsrc)} && {cenv}{rgp}{gcmd}{rga}", gh, action="gen"))
         if rc:
             return fail("gen", txt)
@@ -15123,7 +15176,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         if plan is None:
             return prc
     if not core:
-        genv = "".join(f"export {k}={q(v)}; " for k, v in sorted((sp.get("gen_env") or {}).items()))
+        genv = gen_env_exports(sp.get("gen_env"), q)
         # FLOW-NOADV-R3 11-20: PLACE-SETUP-STOP applies to kit-wave gens only (shell exports, not part of the spec / input hashes); re-sign picks are exempt
         genv += "export OT_KIT_WAVE=1; " + ("export OT_RESIGN=1; " if sp.get("resign") else "")
         if reviewed_station:
@@ -18892,8 +18945,8 @@ def ota_install_argv(host, hub, bundle, d):
             + shlex.quote(f"{host}:{dest}/")]
 
 
-def ota_wrap(sp, stage, W, cmd, tsrc, bundle, tokens=()):
-    """the stage command run as an action: roots = the attempt dir W (always), the launch tree, the rt dir and its host mirror; tokens = the rt
+def ota_wrap(sp, stage, W, cmd, tsrc, bundle, tokens=(), *, local_runtime=False):
+    """the stage command run as an action: roots = the attempt dir W (always), the launch tree, the rt dir and any required host mirror; tokens = the rt
     sha and any attempt-stamped file name the stage writes (preflight.<time>.json)"""
     q = shlex.quote
     roots = []
@@ -18903,7 +18956,10 @@ def ota_wrap(sp, stage, W, cmd, tsrc, bundle, tokens=()):
     rt = str(sp.get("tools_rt") or "").rstrip("/")
     if rt:
         roots.append(("RT", rt))
-        roots.append(("RTM", rt_mirror_path(sp["src"], rt)))
+        # Local composition creates no fallback mirror. Naming it here also stages it before ot_action runs.
+        mirror = rt_mirror_path(sp["src"], rt)
+        if not local_runtime or mirror in cmd:
+            roots.append(("RTM", mirror))
         if re.fullmatch(r"[0-9a-f]{12}", os.path.basename(rt)):
             toks.append(("RTSHA", os.path.basename(rt)))
     args = "".join(f" --root {q(k + '=' + v)}" for k, v in roots) + "".join(f" --token {q(k + '=' + v)}" for k, v in toks)

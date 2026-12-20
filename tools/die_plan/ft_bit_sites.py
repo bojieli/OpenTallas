@@ -132,6 +132,57 @@ def site_findings(slots, core_box, site_w=0.054, row_h=0.27):
     return dict(offcore=off, collide=col, sample=sample)
 
 
+def check_placed_macros(slots, placed):
+    """Reject explicit FT footprints inside final place_macro boxes, including epoch cells.
+
+    The plan check precedes pinband moves, manual moves and track snapping. Use the
+    same LEF dimensions and orientation as macro_grid_snap, with the precision of
+    the emitted Tcl coordinates. Index by y so large kits avoid a full cross product.
+    """
+    if not placed or not any(s.get('bit_sites_um') for s in slots):
+        return
+    import macro_grid_snap as grid
+
+    size = {}
+    bands = {}
+    band_um = 32.0
+
+    def rows(bottom, top):
+        return range(math.floor(bottom / band_um), math.floor(top / band_um) + 1)
+
+    for p in placed:
+        key = (p['lef'], p['master'])
+        if key not in size:
+            spec = grid.lef_master(*key) if p['lef'] else None
+            if not spec:
+                raise ValueError(f"FT sites: missing LEF dimensions for {p['inst']} ({p['master']})")
+            size[key] = (*spec[:2], ())
+        x, y = float(f"{p['x']:.4f}"), float(f"{p['y']:.4f}")
+        box = grid._box(size[key], x, y, p['o'])
+        for band in rows(box[1], box[3]):
+            bands.setdefault(band, []).append((p['inst'], box))
+
+    count, samples = 0, []
+    for s in slots:
+        if not s.get('bit_sites_um'):
+            continue
+        validate_slot(s)
+        w, h = s['bit_site_cell_um']
+        first = 0 if len(s['bit_sites_um']) == int(s.get('stations', 1)) else 1
+        for j, stage in enumerate(s['bit_sites_um'], first):
+            for bit, (x, y) in enumerate(stage):
+                site = (x, y, x + w, y + h)
+                for band in rows(y, y + h):
+                    hit = next((n for n, b in bands.get(band, ()) if grid._overlap(site, b)), None)
+                    if hit is not None:
+                        count += 1
+                        if len(samples) < 3:
+                            samples.append(f"{s['name']},{j},{bit} at ({x:g},{y:g}) overlaps {hit}")
+                        break
+    if count:
+        raise ValueError(f"{count} explicit FT site(s) overlap final macro placement: " + "; ".join(samples))
+
+
 def table(slots):
     lines = ['# Generated explicit FT cell lower-left sites (um); stage j starts at 1.',
              'set ff_bit_sites {}', 'set ff_bit_site_cells {}']

@@ -373,17 +373,28 @@ def judge_plan(plan_path, root=None, types=None):
                                           why=['PHY supply-region domain (die.pg.domains)']))
                 continue
             f = None
+            ov_why, ov_stop = [], False
             try:                                   # the kit takes the gen-time LEF correction (lef_overrides/), so judge that view
                 import lef_override
-                lef = lef_override.select(lef, lambda l: C.resolve(l, root), log=lambda *_: None)
-            except (ImportError, ValueError, OSError):
+                # type_macros already returned the corrected path, so this second select sees a non-base plan LEF: that "not applied" line is
+                # expected noise; every other advisory (view absent, fallback) is kept
+                lef = lef_override.select(lef, lambda l: C.resolve(l, root),
+                                          log=lambda s: None if "plan LEF is not the base" in s else ov_why.append(s))
+            except ImportError:
                 pass
+            except (ValueError, OSError) as e:     # a corrupt/absent-in-strict view must not silently judge the OLD view
+                ov_why.append(f'lef_override stopped: {type(e).__name__}: {str(e)[:160]}')
+                ov_stop = True
             for cand in (C.resolve(lef, root), Path(plan_path).parent / lef):
                 if Path(cand).is_file():
                     f = Path(cand)
                     break
             m = dict(inst=inst, master=mod, orient=orient, verdict='UNJUDGED', why=[], pins_missing=[])
             rec['macros'].append(m)
+            m['why'].extend(ov_why)                # OT_LEF_OVERRIDE advisories (applied / not applied) stay visible in the record
+            if ov_stop:
+                m['why'].append('UNJUDGED: the kit-gen LEF correction could not be taken, the plan view is not judged in its place')
+                continue
             if f is None:
                 m['why'].append(f'LEF {lef} not resolvable')
                 continue

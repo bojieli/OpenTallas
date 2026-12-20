@@ -1,0 +1,2080 @@
+{
+ "blocking": false,
+ "die_obligation_binding": {
+  "block_type": "dsdv_slice_lepw_mus_C__t1",
+  "plan_sha256": {
+   "33aebeb712b43bdd5c0228be4e40b5b5730a588a5e120d153a9c4e8d097cad4a": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/die_plan/s81/plan_s81_formG2g_nonsvc_1203.json",
+   "ecd23efa3a7da30d54bae33d09e6e0b3e13084e361e15f3965837c3cf447fcf2": "kit_plan.json"
+  }
+ },
+ "die_obligation_only": true,
+ "die_obligation_problems": [
+  "no die-level evidence (/srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/parallelLeaf1217/pg_route/gen/dsdv_slice_lepw_mus_C__t1/pg_die_obligation.json)"
+ ],
+ "die_obligations": [
+  {
+   "bbox_um": [
+    54.964,
+    209.523,
+    55.252,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      54.964,
+      209.523,
+      55.252,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 0,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    65.764,
+    209.523,
+    66.052,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      65.764,
+      209.523,
+      66.052,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 1,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    76.564,
+    209.523,
+    76.852,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      76.564,
+      209.523,
+      76.852,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 2,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    87.364,
+    209.523,
+    87.652,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      87.364,
+      209.523,
+      87.652,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 3,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    98.164,
+    209.523,
+    98.452,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      98.164,
+      209.523,
+      98.452,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 4,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    108.964,
+    209.523,
+    109.252,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      108.964,
+      209.523,
+      109.252,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 5,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    119.764,
+    209.523,
+    120.052,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      119.764,
+      209.523,
+      120.052,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 6,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    130.564,
+    209.523,
+    130.852,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      130.564,
+      209.523,
+      130.852,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 7,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    141.364,
+    209.523,
+    141.652,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      141.364,
+      209.523,
+      141.652,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 8,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    152.164,
+    209.523,
+    152.452,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      152.164,
+      209.523,
+      152.452,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 9,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    162.964,
+    209.523,
+    163.252,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      162.964,
+      209.523,
+      163.252,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 10,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    173.764,
+    209.523,
+    174.052,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      173.764,
+      209.523,
+      174.052,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 11,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    184.564,
+    209.523,
+    184.852,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      184.564,
+      209.523,
+      184.852,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 12,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    195.364,
+    209.523,
+    195.652,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      195.364,
+      209.523,
+      195.652,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 13,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    206.164,
+    209.523,
+    206.452,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      206.164,
+      209.523,
+      206.452,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 14,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    216.964,
+    209.523,
+    217.252,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      216.964,
+      209.523,
+      217.252,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 15,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    227.764,
+    209.523,
+    228.052,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      227.764,
+      209.523,
+      228.052,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 16,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    238.564,
+    209.523,
+    238.852,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      238.564,
+      209.523,
+      238.852,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 17,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    249.364,
+    209.523,
+    249.652,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      249.364,
+      209.523,
+      249.652,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 18,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    260.164,
+    209.523,
+    260.452,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      260.164,
+      209.523,
+      260.452,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 19,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    270.964,
+    209.523,
+    271.252,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      270.964,
+      209.523,
+      271.252,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 20,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    281.764,
+    209.523,
+    282.052,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      281.764,
+      209.523,
+      282.052,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 21,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    292.564,
+    209.523,
+    292.852,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      292.564,
+      209.523,
+      292.852,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 22,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    303.364,
+    209.523,
+    303.652,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      303.364,
+      209.523,
+      303.652,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 23,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    314.164,
+    209.523,
+    314.452,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      314.164,
+      209.523,
+      314.452,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 24,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    324.964,
+    209.523,
+    325.252,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      324.964,
+      209.523,
+      325.252,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 25,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    335.764,
+    209.523,
+    336.052,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      335.764,
+      209.523,
+      336.052,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 26,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    346.564,
+    209.523,
+    346.852,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      346.564,
+      209.523,
+      346.852,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 27,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    357.364,
+    209.523,
+    357.652,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      357.364,
+      209.523,
+      357.652,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 28,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    368.164,
+    209.523,
+    368.452,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      368.164,
+      209.523,
+      368.452,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 29,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    378.964,
+    209.523,
+    379.252,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      378.964,
+      209.523,
+      379.252,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 30,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VSS",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    60.364,
+    209.523,
+    60.652,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      60.364,
+      209.523,
+      60.652,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 0,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    71.164,
+    209.523,
+    71.452,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      71.164,
+      209.523,
+      71.452,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 1,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    81.964,
+    209.523,
+    82.252,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      81.964,
+      209.523,
+      82.252,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 2,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    92.764,
+    209.523,
+    93.052,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      92.764,
+      209.523,
+      93.052,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 3,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    103.564,
+    209.523,
+    103.852,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      103.564,
+      209.523,
+      103.852,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 4,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    114.364,
+    209.523,
+    114.652,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      114.364,
+      209.523,
+      114.652,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 5,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    125.164,
+    209.523,
+    125.452,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      125.164,
+      209.523,
+      125.452,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 6,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    135.964,
+    209.523,
+    136.252,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      135.964,
+      209.523,
+      136.252,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 7,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    146.764,
+    209.523,
+    147.052,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      146.764,
+      209.523,
+      147.052,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 8,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    157.564,
+    209.523,
+    157.852,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      157.564,
+      209.523,
+      157.852,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 9,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    168.364,
+    209.523,
+    168.652,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      168.364,
+      209.523,
+      168.652,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 10,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    179.164,
+    209.523,
+    179.452,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      179.164,
+      209.523,
+      179.452,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 11,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    189.964,
+    209.523,
+    190.252,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      189.964,
+      209.523,
+      190.252,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 12,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    200.764,
+    209.523,
+    201.052,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      200.764,
+      209.523,
+      201.052,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 13,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    211.564,
+    209.523,
+    211.852,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      211.564,
+      209.523,
+      211.852,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 14,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    222.364,
+    209.523,
+    222.652,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      222.364,
+      209.523,
+      222.652,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 15,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    233.164,
+    209.523,
+    233.452,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      233.164,
+      209.523,
+      233.452,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 16,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    243.964,
+    209.523,
+    244.252,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      243.964,
+      209.523,
+      244.252,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 17,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    254.764,
+    209.523,
+    255.052,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      254.764,
+      209.523,
+      255.052,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 18,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    265.564,
+    209.523,
+    265.852,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      265.564,
+      209.523,
+      265.852,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 19,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    276.364,
+    209.523,
+    276.652,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      276.364,
+      209.523,
+      276.652,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 20,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    287.164,
+    209.523,
+    287.452,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      287.164,
+      209.523,
+      287.452,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 21,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    297.964,
+    209.523,
+    298.252,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      297.964,
+      209.523,
+      298.252,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 22,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    308.764,
+    209.523,
+    309.052,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      308.764,
+      209.523,
+      309.052,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 23,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    319.564,
+    209.523,
+    319.852,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      319.564,
+      209.523,
+      319.852,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 24,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    330.364,
+    209.523,
+    330.652,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      330.364,
+      209.523,
+      330.652,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 25,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    341.164,
+    209.523,
+    341.452,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      341.164,
+      209.523,
+      341.452,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 26,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    351.964,
+    209.523,
+    352.252,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      351.964,
+      209.523,
+      352.252,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 27,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    362.764,
+    209.523,
+    363.052,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      362.764,
+      209.523,
+      363.052,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 28,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    373.564,
+    209.523,
+    373.852,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      373.564,
+      209.523,
+      373.852,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 29,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  },
+  {
+   "bbox_um": [
+    384.364,
+    209.523,
+    384.652,
+    619.941
+   ],
+   "boxes": [
+    {
+     "bbox_um": [
+      384.364,
+      209.523,
+      384.652,
+      619.941
+     ],
+     "layer": "M7"
+    }
+   ],
+   "instances_on_island": 1,
+   "island": 30,
+   "layers": {
+    "M7": 1
+   },
+   "macro_instances": [
+    {
+     "inst": "u_bound.u_u_s_0S_u_sl_u_cap",
+     "master": "ot_s81sl_capc5r"
+    }
+   ],
+   "net": "VDD",
+   "shapes": 1
+  }
+ ],
+ "errors": [],
+ "image": "openroad/orfs:asap7lock",
+ "instances": 5000869,
+ "log": "/srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/parallelLeaf1217/pg_route/gen/dsdv_slice_lepw_mus_C__t1/stage1/pg_connectivity/pg_check.log",
+ "macros": 47,
+ "macros_without_supply_pin": 0,
+ "nets": {
+  "VDD": {
+   "bterms": 1,
+   "iterms": 5000869,
+   "psm": {
+    "error_file": "/srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/parallelLeaf1217/pg_route/gen/dsdv_slice_lepw_mus_C__t1/stage1/pg_connectivity/psm_VDD.err",
+    "error_file_violations": 32,
+    "mode": "bterm",
+    "msg": "PSM-0069",
+    "rc": 1
+   },
+   "sshapes": 2378209,
+   "type": "POWER"
+  },
+  "VSS": {
+   "bterms": 1,
+   "iterms": 5000869,
+   "psm": {
+    "error_file": "/srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/parallelLeaf1217/pg_route/gen/dsdv_slice_lepw_mus_C__t1/stage1/pg_connectivity/psm_VSS.err",
+    "error_file_violations": 32,
+    "mode": "bterm",
+    "msg": "PSM-0069",
+    "rc": 1
+   },
+   "sshapes": 2374390,
+   "type": "GROUND"
+  }
+ },
+ "odb": "/srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/parallelLeaf1217/pg_route/gen/dsdv_slice_lepw_mus_C__t1/run/results/asap7/dp_dsdv_slice_lepw_mus_C__t1/base/6_final.odb",
+ "odb_sha256": "55691c390efb32333de38e9b8571d76e9db4b4c7a19e42f153d0567720b6e5fa",
+ "open_after": 0,
+ "open_before_global_connect": 0,
+ "open_by_master": {},
+ "open_macro_supply_iterms": 0,
+ "open_stdcell_supply_iterms": 0,
+ "rc": 0,
+ "reason": "die_obligation_unproven: 62 terminal-carrying supply island(s): no die-level evidence (/srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/parallelLeaf1217/pg_route/gen/dsdv_slice_lepw_mus_C__t1/pg_die_obligation.json)",
+ "schema": "opentallas.pg_connectivity.v1",
+ "supply_iterms_connected_by_signoff": 0,
+ "tcl_reasons": [
+  "psm_VSS_unconnected",
+  "psm_VDD_unconnected"
+ ],
+ "tcl_verdict": "FAIL",
+ "unconnected_instance_messages": 2,
+ "unconnected_instances": [
+  "u_bound.u_u_s_0S_u_sl_u_cap/VSS at (217.108um, 414.732um)",
+  "u_bound.u_u_s_0S_u_sl_u_cap/VDD at (222.508um, 414.732um)"
+ ],
+ "unconnected_node_messages": 62,
+ "unconnected_nodes": [
+  "Unconnected shape on net VSS at (54.964um, 209.523um) - (55.252um, 619.941um), layer: M7.",
+  "Unconnected shape on net VSS at (65.764um, 209.523um) - (66.052um, 619.941um), layer: M7.",
+  "Unconnected shape on net VSS at (76.564um, 209.523um) - (76.852um, 619.941um), layer: M7.",
+  "Unconnected shape on net VSS at (87.364um, 209.523um) - (87.652um, 619.941um), layer: M7.",
+  "Unconnected shape on net VSS at (98.164um, 209.523um) - (98.452um, 619.941um), layer: M7.",
+  "Unconnected shape on net VSS at (108.964um, 209.523um) - (109.252um, 619.941um), layer: M7.",
+  "Unconnected shape on net VSS at (119.764um, 209.523um) - (120.052um, 619.941um), layer: M7.",
+  "Unconnected shape on net VSS at (130.564um, 209.523um) - (130.852um, 619.941um), layer: M7.",
+  "Unconnected shape on net VSS at (141.364um, 209.523um) - (141.652um, 619.941um), layer: M7.",
+  "Unconnected shape on net VSS at (152.164um, 209.523um) - (152.452um, 619.941um), layer: M7.",
+  "Unconnected shape on net VSS at (162.964um, 209.523um) - (163.252um, 619.941um), layer: M7.",
+  "Unconnected shape on net VSS at (173.764um, 209.523um) - (174.052um, 619.941um), layer: M7.",
+  "Unconnected shape on net VSS at (184.564um, 209.523um) - (184.852um, 619.941um), layer: M7.",
+  "Unconnected shape on net VSS at (195.364um, 209.523um) - (195.652um, 619.941um), layer: M7.",
+  "Unconnected shape on net VSS at (206.164um, 209.523um) - (206.452um, 619.941um), layer: M7.",
+  "Unconnected shape on net VSS at (216.964um, 209.523um) - (217.252um, 619.941um), layer: M7.",
+  "Unconnected shape on net VSS at (227.764um, 209.523um) - (228.052um, 619.941um), layer: M7.",
+  "Unconnected shape on net VSS at (238.564um, 209.523um) - (238.852um, 619.941um), layer: M7.",
+  "Unconnected shape on net VSS at (249.364um, 209.523um) - (249.652um, 619.941um), layer: M7.",
+  "Unconnected shape on net VSS at (260.164um, 209.523um) - (260.452um, 619.941um), layer: M7."
+ ],
+ "verdict": "FAIL",
+ "wall_s": 3838.9
+}

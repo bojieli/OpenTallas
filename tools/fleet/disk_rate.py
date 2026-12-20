@@ -96,7 +96,7 @@ def top_writer_lane(host, run=None, root=LANE_ROOT):
 
 def hold_top_lane(host, run=None, switch_off=None):
     """-> post text.  COORD 11-17: NEVER cancel a running unit.  ALERT naming the top writer lane + its directory, and a per-host lane hold file
-    (~/.local/state/disk_eta_lanes: '<epoch> <dir>') that ot-run's probe reads: no NEW admission under that directory on that host (not --priority plan) until
+    (~/.local/state/disk_eta_lanes: '<epoch> <dir>') that ot-run's probe reads: ot-run only logs an ADVISORY for new work under that directory (admitted anyway; OT_RUN_ETA_HOLD=1 restores the hold, not --priority plan) until
     the hold is cleared (free space recovered: every run rewrites the file) or ~/.config/ot-disk-eta/OFF exists."""
     if os.path.exists(switch_off or STOP_OFF):
         return " LANE-HOLD disabled (OFF file)"
@@ -109,7 +109,7 @@ def hold_top_lane(host, run=None, switch_off=None):
         sh_host(host, "mkdir -p ~/.local/state && printf '%%d %%s\\n' $(date +%%s) %s > ~/%s" % (shlex.quote(path), LANE_HOLD_FILE), run, 60)
     except Exception as e:
         return " LANE-HOLD %s failed to write: %s" % (lane, str(e)[:80])
-    return " ALERT top writer lane %s (%s, %.0f GB written in the last hour): no new admission under it on %s until space recovers; running units untouched" % (lane, path, gb, host)
+    return " ALERT top writer lane %s (%s, %.0f GB written in the last hour) on %s: its scratch falls to the floor within the hour; ot-run logs an ADVISORY line for new work under it but still admits it (disk is not an admission limit, owner 12-13); nothing is held or stopped; running units untouched" % (lane, path, gb, host)
 
 
 def clear_lane_hold(host, run=None):

@@ -99,6 +99,18 @@ def stage_of_text(t):
             return st
     return ""
 
+def parse_kit_line(p):
+    """one `K` line of a host probe (already split on tabs) -> the kit-dir dict the audit reads"""
+    return dict(state=p[2], design=p[3] if len(p) > 3 else "", odbs=p[4] if len(p) > 4 else "", log=p[5] if len(p) > 5 else "",
+                log_t=int(p[6]) if len(p) > 6 and p[6].isdigit() else 0, last=p[7] if len(p) > 7 else "", err=p[8] if len(p) > 8 else "",
+                nit=p[9] if len(p) > 9 else "", gst=p[10] if len(p) > 10 else "", fail=p[11] if len(p) > 11 else "")
+
+
+def odb_times(odbs):
+    """mtimes (epoch s) of every .odb the probe listed for a kit dir (`name.odb@mtime`, any stage name: a database of any stage is resumable state)"""
+    return [int(t) for _n, t in re.findall(r"(\S+?\.odb)@(\d+)", odbs or "")]
+
+
 def stage_of_odbs(odbs):
     best = "none"
     for name in re.findall(r"(\S+?)@\d+", odbs or ""):
@@ -108,6 +120,81 @@ def stage_of_odbs(odbs):
         if st and RANK[st] > RANK[best]:
             best = st
     return best
+
+CONG_LOW_TOTAL = 1000     # = physical/common_flow/failfast_rules.CONG_LOW_TOTAL (pinned by tools/fleet/test_gap_audit_writer.py): NOT-CONGESTED is only a verdict below it
+
+
+def nit_text(nit):
+    """K7 / K8 (R84 12-18): the kit NEXT_ITERATION.json quote (host_probe.sh: `rule:X overflow:N cong_class:Y fix:Z [report_capped:true|false]`) as GAP-UNITS prints it.
+      K7  the overflow is a sum over a congestion report truncated at 10000 markers per direction: `report_capped:true` -> `overflow:N+ (capped: lower bound, real is higher)`;
+          a quote from a probe that predates the token -> `(cap status unknown: probe predates report_capped)`; false -> unchanged.
+      K8  `cong_class:NOT-CONGESTED fix:none` at overflow >= CONG_LOW_TOTAL is the stale kit-copy classifier's false zero (clock-only Total 0/0/0;
+          COUNT-AUDIT-R82-K9-1218): printed as UNMEASURED with the one-line fix `measure`, never `fix:none`."""
+    nit = (nit or "").strip()
+    m = re.search(r"overflow:(\d+)", nit)
+    if not m:
+        return nit
+    n = int(m.group(1))
+    cap = re.search(r"report_capped:(true|false)", nit)
+    ct = re.search(r"cong_total:(\d+)", nit)
+    nit = re.sub(r"\s*(?:report_capped:(?:true|false)|cong_total:\d+)", "", nit)
+    if cap and cap.group(1) == "true" and ct and int(ct.group(1)) != n:
+        # `report_capped` describes the congestion REPORT; this overflow came from the log (final table / iteration line), not from that sum: label it so
+        nit = nit.replace("overflow:%d" % n, "overflow:%d (from the log; the congestion report is capped, its own sum %d is a lower bound)" % (n, int(ct.group(1))), 1)
+    elif cap and cap.group(1) == "true":
+        nit = nit.replace("overflow:%d" % n, "overflow:%d+ (capped: lower bound, real is higher)" % n, 1)
+    elif not cap and n >= CONG_LOW_TOTAL:
+        nit = nit.replace("overflow:%d" % n, "overflow:%d (cap status unknown: probe predates report_capped)" % n, 1)
+    if n >= CONG_LOW_TOTAL:
+        nit = re.sub(r"cong_class:NOT-CONGESTED\s+fix:none",
+                     "cong_class:UNMEASURED(stale kit classifier said NOT-CONGESTED at overflow %d; ignored) fix:measure" % n, nit)
+    return nit.strip()
+
+
+STALE_EVIDENCE_H = 24
+STALE_EVIDENCE_NOTE = "all evidence is old (no live job, newest log and newest database more than %d h old): rebuild from the plan, do not resume" % STALE_EVIDENCE_H
+
+
+def stale_evidence_age_h(containers, kit_dirs, now):
+    """COORD 12-18 (S81-SVC-OWNER, review of #350): hours of age of the unit's newest log when ALL of its evidence is old: no container, the newest log of
+    any of the unit's kit dirs and the newest .odb of ANY of them (a database in another dir is resumable too) are each older than STALE_EVIDENCE_H;
+    else None.  kit_dirs: the dicts of parse_kit_line for the unit's existing dirs.  The row stays listed (BLOCKERS counts it) under its own class."""
+    if containers:
+        return None
+    logs = [k["log_t"] for k in kit_dirs if k.get("log_t")]
+    if not logs:
+        return None
+    newest = max(logs + [t for k in kit_dirs for t in odb_times(k.get("odbs"))])
+    age = int((now - newest) // 3600)
+    return int((now - max(logs)) // 3600) if age >= STALE_EVIDENCE_H else None
+
+
+def grt_stop_blocker(lastraw, lastnit, lastlog):
+    """the first_blocker text of a unit whose GRT was stopped by the overflow watchdog (the quote of NEXT_ITERATION goes through nit_text)"""
+    return "GRT overflow watchdog stop (%s); NEXT_ITERATION: %s; fix class = floorplan/placement change, NOT resume || %s" % (
+        lastraw[:90], nit_text(lastnit) or "not read (older probe; re-run gap_collect)", lastlog[:140])
+
+
+LIVE_CLASS = re.compile(r"^(RUNNING|PAUSED|SILENT-3H)(-|$)")
+DEADISH_CLASS = re.compile(r"^(DEAD|NEVER-STARTED|RETIRED)(-|$)")
+STAGE_IN_CLASS = re.compile(r"^(?:RUNNING|PAUSED|SILENT-3H)-(?:IN-)?([A-Z]+)$")
+
+
+def class_state_conflict(cls, state, active):
+    """K9 (R84 12-18): '' when the class agrees with the unit's state, else why not.  A hand-kept owner_override.tsv class replaced the computed one
+    whatever the unit was doing: kv_leaf t2 RUNNING but class DEAD, rs__t5 NEVER-STARTED but RUNNING-IN-PLACE, pvso_entry t2_rs in grt but RUNNING-IN-FLOORPLAN.
+    Three tests: a live job (RUNNING / PAUSED) with a DEAD / NEVER-STARTED / RETIRED class; no live job (DEAD / NEVER-STARTED / QUEUED) with a RUNNING / PAUSED /
+    SILENT class; a RUNNING-IN-<STAGE> class whose stage is not the stage of the live job."""
+    cls = cls or ""
+    if state in ("RUNNING", "PAUSED") and DEADISH_CLASS.match(cls):
+        return "class %s but state %s (a job is live)" % (cls, state)
+    if state not in ("RUNNING", "PAUSED") and LIVE_CLASS.match(cls):
+        return "class %s but state %s (no live job)" % (cls, state)
+    m = STAGE_IN_CLASS.match(cls)
+    if m and state in ("RUNNING", "PAUSED") and active in RANK and m.group(1).lower() != active:
+        return "class %s names stage %s but the live job is in %s" % (cls, m.group(1).lower(), active)
+    return ""
+
 
 def lane_of(path):
     m = re.search(r"/private/([^/]+)/", path) or re.search(r"/claude/([^/]+)/", path) or re.search(r"/dev/shm/([^/]+)/", path)
@@ -144,8 +231,7 @@ def load():
             elif p[0] == "P" and len(p) >= 10:
                 procs[p[8]].append(dict(pid=p[1], stat=p[2], et=int(p[3]), ct=int(p[4]), nlwp=int(p[5]), comm=p[7], args=p[9]))
             elif p[0] == "K" and len(p) >= 3 and p[2] != "SHALLOW":
-                kits[(host, p[1])] = dict(state=p[2], design=p[3] if len(p) > 3 else "", odbs=p[4] if len(p) > 4 else "", log=p[5] if len(p) > 5 else "",
-                                          log_t=int(p[6]) if len(p) > 6 and p[6].isdigit() else 0, last=p[7] if len(p) > 7 else "", err=p[8] if len(p) > 8 else "", nit=p[9] if len(p) > 9 else "", gst=p[10] if len(p) > 10 else "", fail=p[11] if len(p) > 11 else "")
+                kits[(host, p[1])] = parse_kit_line(p)
         for c in cl:
             c["procs"] = procs.get(c["cid"], [])
             c["dirs"] = [m.split(">")[0] for m in c["mounts"].split() if re.match(r"^/(srv|dev/shm|home)", m) and not re.search(r">/(OpenROAD|usr|etc|opt|platforms)", m)]
@@ -199,6 +285,33 @@ def err_class(text):
         if re.search(pat, text or ""):
             return c
     return "OTHER-ERROR" if (text or "").strip() else ""
+
+def apply_overrides(out, ovr):
+    """owner_override.tsv rows (die, unit glob, class, lane, agent id, fix, next) onto the computed rows, then the K9 class-vs-state check on every row"""
+    for r in out:
+        r["ovr_lane"] = r["ovr_fix"] = r["ovr_next"] = r["class_check"] = ""
+        for o in ovr:
+            if len(o) >= 7 and o[0] == r["die"] and fnmatch.fnmatchcase(r["unit"], o[1]):
+                if o[2]:
+                    # K9: a hand-kept class that contradicts the probed state / stage is NOT printed; the computed class stays and the override is named
+                    bad = class_state_conflict(o[2], r["state"], r["active_stage"])
+                    if bad:
+                        r["class_check"] = "OVERRIDE-CLASS-IGNORED (owner_override.tsv %s %s): %s" % (o[0], o[1], bad)
+                    else:
+                        r["class"] = o[2]
+                if o[3]: r["live_owner"], r["owner_id"], r["ovr_lane"] = o[3], o[4], o[3]
+                r["ovr_fix"], r["ovr_next"] = o[5], o[6]
+                break
+    for r in out:
+        if not r["class_check"]:
+            bad = class_state_conflict(r["class"], r["state"], r["active_stage"])
+            if bad:
+                r["class_check"] = "CLASS-STATE-CONFLICT: " + bad
+        if (r["active_stage"] in RANK and r["done_stage"] in RANK and RANK[r["active_stage"]] <= RANK["synth"]
+                and RANK[r["done_stage"]] >= RANK["grt"]):      # a restart from synthesis over a grt / route / final database; a rebuild in place after an older cts database is normal (review of #349)
+            # K9: a live job behind the newest database of the unit (a column in synth with done_stage final): a rebuild or an older kit dir, say which stage is which
+            r["class_check"] = (r["class_check"] + "; " if r["class_check"] else "") + "STAGE-BEHIND: live job in %s, newest database stage %s (a restart from scratch, or a stale kit dir)" % (r["active_stage"], r["done_stage"])
+
 
 def main():
     if not HUB.is_dir():
@@ -316,7 +429,7 @@ def main():
             if bestgst: lastraw = bestgst; lastnit = bestnit or lastnit
             if re.search(r"OT_GRT_STOP|GRT-0116|OT_GRT_OVERFLOW_ABORT", lastraw):   # 12-11 COORD (S81-DEAD-RESUME): global-route overflow watchdog stop, not "no error line"; a resume repeats the same GRT
                 cls = "DEAD-AFTER-%s-GRT-OVERFLOW-STOP" % done.upper()
-                first = "GRT overflow watchdog stop (%s); NEXT_ITERATION: %s; fix class = floorplan/placement change, NOT resume || %s" % (lastraw[:90], lastnit or "not read (older probe; re-run gap_collect)", lastlog[:140])
+                first = grt_stop_blocker(lastraw, lastnit, lastlog)
             elif fails:   # GRT-TOOLING: a FAIL_* marker file in the kit dir is the first blocker (was shown as NO-ERROR-LINE)
                 mk = re.match(r".*\| (FAIL_[A-Za-z0-9_]+):", fails[0])
                 cls = "DEAD-AFTER-%s-%s" % (done.upper(), (mk.group(1) if mk else "FAIL-MARKER").replace("_", "-"))
@@ -326,7 +439,12 @@ def main():
             elif exist and wlast.get("status") == "RUNNING":
                 cls = "SCHEDULER-SAYS-RUNNING-NO-PROCESS"; first = "scheduler %s (updated %s) but no container and no hub client; last file: %s" % (wstat, wlast.get("updated", ""), lastlog[:220])
             elif exist:
-                cls = "DEAD-AFTER-%s-NO-ERROR-LINE" % done.upper(); first = lastlog[:300]
+                age = stale_evidence_age_h(len(act), [k for _h, _d, k in p["dirs"] if k["state"] != "GONE"], NOW)
+                if age is not None:   # COORD 12-18: a DEAD row whose evidence is all old is a rebuild from the plan, not a resume
+                    cls = "STALE-EVIDENCE-%s" % ((t.get("blocker") or "unknown")[:60])
+                    first = "newest log %d h old, no container, no stage odb newer than %d h || %s" % (age, STALE_EVIDENCE_H, lastlog[:240])
+                else:
+                    cls = "DEAD-AFTER-%s-NO-ERROR-LINE" % done.upper(); first = lastlog[:300]
             else:
                 wc = err_class(wreason)
                 if wlast.get("status") == "RUNNING":
@@ -364,14 +482,7 @@ def main():
                         wave=wstat, wave_fail_rows=len(wfail), tally_stage=t.get("stage"), tally_blocker=t.get("blocker"), tally_owner=t.get("owner"),
                         lanes_from_paths=",".join(ll[:4]), live_owner=live_owner or "NONE", owner_id=alias_id, owner_was=",".join(sorted(set(alias_used))), vs_prev=changed))
     ovr = [l.split("\t") for l in (HUB / "owner_override.tsv").read_text().split("\n") if l and not l.startswith("#")] if (HUB / "owner_override.tsv").exists() else []
-    for r in out:
-        r["ovr_lane"] = r["ovr_fix"] = r["ovr_next"] = ""
-        for o in ovr:
-            if len(o) >= 7 and o[0] == r["die"] and fnmatch.fnmatchcase(r["unit"], o[1]):
-                if o[2]: r["class"] = o[2]
-                if o[3]: r["live_owner"], r["owner_id"], r["ovr_lane"] = o[3], o[4], o[3]
-                r["ovr_fix"], r["ovr_next"] = o[5], o[6]
-                break
+    apply_overrides(out, ovr)
     cols = list(out[0].keys())
     stamp = time.strftime("%Y-%m-%d %H:%M %Z")
     (HUB / "GAP-UNITS.tsv").write_text("# GAP-UNITS %s: one row per open unit of STAGE1-TALLY (%d), first blocker from host probes (raw/) + scheduler rows; generated by lanes/GAP-AUDIT/gap_audit.py\n" % (stamp, len(out))
@@ -401,7 +512,7 @@ def main():
         key = cls + "|" + die
         seen.setdefault(key, n.get("first_seen") or stamp)
         brow.append(dict(**{"class": cls}, units=len(g), die=die, evidence=ev, first_seen=seen[key], owner=own, fix_running=fix,
-                         next_action=("; ".join("%s: %s" % (r["unit"].replace("ot_s81sl_leaf__", "").replace("kv3_", ""), r["ovr_next"]) for r in g if r.get("ovr_next")) if any(r.get("ovr_next") for r in g) else "") or n.get("next_action") or "", same_as_prev_run=sum(r["vs_prev"] == "same" for r in g), source="units",
+                         next_action=("; ".join("%s: %s" % (r["unit"].replace("ot_s81sl_leaf__", "").replace("kv3_", ""), r["ovr_next"]) for r in g if r.get("ovr_next")) if any(r.get("ovr_next") for r in g) else "") or n.get("next_action") or (STALE_EVIDENCE_NOTE if cls.startswith("STALE-EVIDENCE-") else "") or "", same_as_prev_run=sum(r["vs_prev"] == "same" for r in g), source="units",
                          owner_original="; ".join("%s %d" % kv for kv in was.most_common(4))))
     for r in rows(HUB / "die_rows.tsv"):
         key = r["class"] + "|" + r["die"]

@@ -1,6 +1,7 @@
 """KIT-SCOPE 12-17 (DISK-EPYC10, epyc9 02:45:27Z): ot-delete removed KV-PV-STRAP/relay/kv3_pv_v8/run while the kit's sibling s2close/ chain (queued
 signoff.py / hold_eco_internal_run.py --base .../run/results/...) was live and written that hour.  A target inside a kit is now refused while any
 other part of the kit is live or was written in the last 48 h."""
+import pytest
 import os
 import subprocess
 import sys
@@ -92,7 +93,7 @@ def test_live_sibling_refuses_the_target(tmp_path, monkeypatch):
         why = G.kit_scope_refusal(str(run), mounts="")
         assert why and why.startswith("kit-scope:") and "s2close" in why
         _fresh_cache()
-        assert (G.refuse(str(run)) or "").startswith("kit-scope:")
+        assert (G.refuse(str(run)) or "").startswith(("kit-scope:", "kit-consumer:"))
     finally:
         p.kill(); p.wait()
     seen(monkeypatch, k / "s2close")
@@ -583,7 +584,7 @@ def test_ot_delete_rechecks_the_kit_before_rm(tmp_path, monkeypatch, capsys):
         for p in procs:
             p.kill(); p.wait()
     out = capsys.readouterr().out
-    assert removed == [] and "SKIP %s: kit-scope:" % run in out, out
+    assert removed == [] and ("SKIP %s: kit-scope:" % run in out or "SKIP %s: kit-consumer:" % run in out), out      # the consumer check (PR-REVIEW-276) also repeats before the rm
 
 
 # the root re-walk is non-interactive (sudo -n, as sudo_rm) and only a clean exit counts (U1, U5)
@@ -905,3 +906,12 @@ def test_hidden_process_with_an_open_file_in_the_kit(tmp_path, monkeypatch):
         ["sudo"], 0, "/proc/%d/cwd /\n/proc/%d/fd \n/proc/%d/fd/7 %s\n" % (pid, pid, pid, k / "s2close" / "steps.txt"), ""))
     _fresh_cache()
     assert (G.kit_live_refusal(str(run), mounts="") or "").startswith("kit-scope: kit %s is in use" % k)
+
+
+# OWNER RULE 6 (COORD 12-18): the default delete guard no longer applies the marker / 48 h kit recency / copied-data ctime holds.  These tests exercise those rules as
+# the opt-in rules they now are (G.KEEP_MARKERS, G.KIT_SCOPE_RECENT_H, G.RECENT_CTIME; OT_GUARD_KEEP_MARKERS=1 etc. in the environment).
+@pytest.fixture(autouse=True)
+def _rule6_opt_in(monkeypatch):
+    monkeypatch.setattr(G, "KEEP_MARKERS", True)
+    monkeypatch.setattr(G, "KIT_SCOPE_RECENT_H", 48.0)
+    monkeypatch.setattr(G, "RECENT_CTIME", True)
