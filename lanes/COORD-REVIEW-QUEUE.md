@@ -82571,3 +82571,5 @@ f3f06ab4a37581a2d3dc0a2d16feec4a1fbc7e89618c095d3b955faf0809003e  start-child-j4
 - 2026-12-20 07:20 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797780039 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
 ## 2026-12-20 15:20:59 UTC
 QC328 placement registration update under existing CODEX-QC328-1220. Attempt3 stopped in abs_inputs before generation. The legacy M9 grant needs additional die clock guides. Attempt4 uses native Stack13 M9 defaults, no legacy M9 grant and no probe. Same pinned intel3, 96G 8T, existing holder and sealed worker. Confirm the generated M9 ceiling and stack13 receipt before placement. Recovery4.sha f04214689546618498b6324e40aba844df9f0d48ab3e391dc08dfc3266839eda, approved spec 2038bb513f746628652b6c753e1860c2ff35a35887b7c0883998481b1c511bed. The native run-item bind landing repair points to a byte-identical asbuilt and clock landing. No export or ledger write.
+- OPS-LANE 07:23 PST trend: intel3 scratch2 555416 MB.
+- OPS-LANE 07:23 PST epyc13 canary 256 MB dsync: 18.820975554 s
