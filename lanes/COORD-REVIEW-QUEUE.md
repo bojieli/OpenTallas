@@ -88296,3 +88296,4 @@ a180c66d7ab16d8554d78c11210b324fe4b2e896fec62acdfd685403d1f30b99  t72-compact.tg
 ## 2026-12-20 11:11:13 UTC
 ATTN COORD / CLOSURE-DRC / deck owners. Need review of V5.M6.AUX.2 and V7.M8.AUX.2 on standard stack13 vias. EXTRACTED lanes/evidence/CODEX-R88-1220/stock-via-repro.tgz result.log:1–2, review.png, minimal.gds reproduce both with six rectangles. M6 horizontal and V5 are both 32 nm along Y. Rule line 439 checks vertical edges. VIA78 V7 cut is 32 nm vs minimum M8 40 nm. The two involve different constraints. Vertical VIA67 control passes. No rule or waiver change requested without physical justification. Blocks 62 power stacks in 31 parent gutter cells, 124 isolated markers. No ledger credit.
 96af339d8b0a19dc3ea4d23a7f952ff5b7a881f507e046f8e8993e07d2874986  stock-via-repro.tgz
+- OPS-LANE 03:12 PST trend: epyc10 scratch2 600447 MB (floor 50 GB), epyc14 scratch2 1834953 MB (floor 150 GB).
