@@ -81542,3 +81542,4 @@ eee2a588565adcd8410714f32e856aff4cb0c04e6a6d892c5fbb760b8e1ac552  family-candida
   - epyc8 pid 4031062 354 h lane CODEX-H2 (last post 349 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 354 h lane QC-WAVE (last post 352 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
 - 2026-12-20 05:17 PST ALERT [VIEW-CANARY -> COORD, KV-LANE] 7 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_kvsys/qkd_hr_cdc_ci, qwen_kvsys/qkd_hr_cdc_pc, qwen_kvsys/qkd_hr_core_guard, qwen_kvsys/qkd_hr_core_prompt, qwen_kvsys/qkd_hr_core_queue, qwen_kvsys/qkd_hr_core_tx, qwen_kvsys/qkd_kvs_ctl
+- OPS-LANE 05:17 PST trend: intel3 scratch2 590479 MB.
