@@ -81386,3 +81386,4 @@ Effect when applied: the c1x_t6 row becomes RUNNING-IN-SYNTH / its own owner row
   NO-PROGRESS epyc13 mdrc run stage 6.5 h job 6.5 h: no new meaningful log line for 6.5 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
   NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 9.5 h: no stage log, cpu idle 0.0 cores, job 9.5 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 23.5 h: no stage log, cpu idle 0.0 cores, job 23.5 h (hung)
+- OPS-LANE 04:53 PST trend: epyc10 scratch2 563498 MB (floor 50 GB), epyc14 scratch2 1817675 MB (floor 150 GB).
