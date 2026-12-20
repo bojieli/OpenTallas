@@ -8,8 +8,8 @@
   "max": 18
  },
  "COUNT-DO-NOT-COUNT.tsv": {
-  "last": 1120,
-  "max": 1120
+  "last": 1123,
+  "max": 1123
  },
  "COUNT-OWNER-RETIRED.tsv": {
   "last": 3,
@@ -64,7 +64,7 @@
   "max": 884
  },
  "TYPE-STATUS.tsv": {
-  "last": 636,
+  "last": 637,
   "max": 637
  },
  "UNIT-LEFT-ACK.tsv": {
@@ -88,7 +88,7 @@
   "max": 49
  },
  "evidence/SIGNED-DRC-SWEEP2/results.tsv": {
-  "last": 746,
-  "max": 746
+  "last": 747,
+  "max": 747
  }
 }
