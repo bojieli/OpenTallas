@@ -800,7 +800,8 @@ def _normalize_alias_map(nl, src, dst):
         if base.startswith("*"):
             name = mapped(base)
             if not name:
-                return
+                _alias_check(coupling or not cur, f"unrelated RC endpoint {tok}")
+                return None
             if name in nets:
                 _alias_check(sep and pin.isascii() and pin.isdecimal(), f"invalid node {tok}")
                 owner = name
@@ -809,10 +810,12 @@ def _normalize_alias_map(nl, src, dst):
         else:
             name = vnorm(base)
             if name not in names:
-                return
+                _alias_check(coupling or not cur, f"unrelated RC endpoint {tok}")
+                return None
             _alias_check(base in outputs and not sep, f"literal alias node {tok}")
             owner = aliases[_INTERNAL + base][1]
         _alias_check(coupling or (owner == cur if owner else not cur), f"wrong RC endpoint {tok}")
+        return owner
 
     with _open(src) as inp, open(dst, "x") as out:
         for line in inp:
@@ -892,8 +895,9 @@ def _normalize_alias_map(nl, src, dst):
             elif rc:
                 _alias_check(key.isdecimal() and (len(fields) == 4 or rc == "*CAP" and len(fields) == 3),
                              "malformed RC record")
-                for tok in fields[1:-1]:
-                    check_node(tok, rc == "*CAP" and len(fields) == 4)
+                coupling = rc == "*CAP" and len(fields) == 4
+                owners = [check_node(tok, coupling) for tok in fields[1:-1]]
+                _alias_check(not cur or cur in owners, "unrelated coupling")
             elif section == "nets":
                 _alias_check(False, f"unsupported connection record {key}")
             out.write(line)

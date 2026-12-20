@@ -146,3 +146,16 @@ def test_duplicate_mapped_net(tmp_path):
     v, s = prepare(tmp_path, s=S+"*D_NET *01 0.022\n*CONN\n*END\n")
     with pytest.raises(ValueError, match="internal SPEF alias"):
         D.part_spef(v, s, tmp_path)
+
+
+@pytest.mark.parametrize("src,dst", [
+    ("1 *3:Y *1:1", "1 *6:Y *1:1"),
+    ("1 *3:Y *1:1", "1 other:Y *1:1"),
+    ("2 *2:2 *1:1", "2 *6:Y *1:1"),
+    ("1 *1:1 0.011", "1 *6:Y 0.011"),
+])
+def test_unrelated_rc(tmp_path, src, dst):
+    s = S.replace("*5 endbuf", "*5 endbuf\n*6 other").replace(src, dst)
+    v, sp = prepare(tmp_path, s=s)
+    with pytest.raises(ValueError, match="internal SPEF alias"):
+        D.part_spef(v, sp, tmp_path)
