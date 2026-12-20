@@ -80702,3 +80702,4 @@ d01e09b6f4146d42b687a46335c4d02cd484460b34e70d7664dee9dc78eaefca  qc325-cts.tgz
 - 2026-12-20 03:40 PST FLEET epyc8 disk 03:40 PST: 94% used, 511 GB free
 - 2026-12-20 03:41 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 75 GB of 1007, scratch2 free 3426 GB, load 355.46 (hw threads 96), job threads ?/?. Redirect the next launches.
 - OPS-LANE 03:41 PST trend: intel3 scratch2 592022 MB.
+- OPS-LANE 03:42 PST trend: epyc10 scratch2 581249 MB (floor 50 GB), epyc14 scratch2 1829759 MB (floor 150 GB).
