@@ -6751,3 +6751,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-20 08:05 PST HOST-REPORT 2026-12-20 08:05 | tolera L345.13/112 units0 free588G | loved- L232.91/96 units33 free3409G | outgoi L35.08/96 units19 free437G | renewe L95.55/96 units37 free1617G | civil- L46.44/96 units27 free601G | mighty L34.73/96 units38 free2976G | exact- L10.59/96 units15 free1764G | helped L14.26/112 units14 free529G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-20 08:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-20 08:07 PST INFO [AUTO-CLEAN -> COORD] 4-hourly cleanup report: intel2 freed 13 GB, top writers 4 h: COLUMNS-STAGE2 31 GB, moved 19 GB, flow-canary 10 GB, SIGNOFF-CENSUS 4 GB, S81-LEAF-OVF 2 GB | epyc7 freed 0 GB, top writers 4 h: COLUMNS-STAGE2 59 GB, SIGNOFF-CENSUS 21 GB, KV-PV-REBUILD 2 GB, ATTEND 0 GB, AUTO-CLOSE 0 GB | epyc8 freed 0 GB, top writers 4 h: COLUMNS-STAGE2 61 GB, SIGNOFF-CENSUS 7 GB, kw43-wave-1109n 2 GB, S81-DSDV-PREFLOOR 1 GB, explorer-2-work 0 GB | epyc9 freed 0 GB, top writers 4 h: COLUMNS-STAGE2 62 GB, KV-PV-STRAP 21 GB, PLACE-S81-LEAF 20 GB, S81-DSDV-PREFLOOR 2 GB, ABSTRACT-EXPORT-LANE 0 GB | epyc10 freed 0 GB, top writers 4 h: KV-HUBC 22 GB, KV-PV-REBUILD 19 GB, CLOSURE-LEAF-COL 9 GB, S81-SVC-PLAN 7 GB, CODEX-1220 4 GB | epyc13 freed 0 GB, top writers 4 h: CODEX-LEAF-1220 33 GB, CLOSURE-QC-S 10 GB, CODEX-RSW-H43-1220 4 GB, S81-SVC-OWNER 1 GB, KV-PV-REBUILD 1 GB | epyc14 freed 0 GB, top writers 4 h: kw43-wave-1109n 7 GB, CLOSURE-QC-S 6 GB, S81-SVC-OWNER 5 GB, S81-INT-R3 2 GB, SIGNOFF-CENSUS 2 GB | intel3 freed 0 GB, top writers 4 h: KV-PV-REBUILD 20 GB, SIGNED-DRC-SWEEP2 4 GB, CODEX-QC328-1220 2 GB, SIGNOFF-CENSUS 1 GB, autopilot 0 GB | FAILED UNITS: none
+- 2026-12-20 08:08 PST FLEET HOSTS TABLE 2026-12-20 08:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 130 / 1007 | 3406 | 227.69 / 96 | ? / ? | -
+  epyc8 | 788 / 1007 | 436 | 34.55 / 96 | ? / ? | -
+  epyc9 | 477 / 1007 | 1612 | 100.32 / 96 | ? / ? | -
+  epyc10 | 623 / 1007 | 600 | 43.96 / 96 | ? / ? | -
+  epyc13 | 709 / 1007 | 2976 | 39.35 / 96 | ? / ? | -
+  epyc14 | 711 / 1007 | 1764 | 15.13 / 96 | ? / ? | -
+  intel3 | 771 / 1007 | 526 | 16.90 / 112 | ? / ? | -
+  intel2 | 167 / 1007 | 580 | 383.52 / 112 | ? / ? | -
