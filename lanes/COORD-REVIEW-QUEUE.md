@@ -82464,3 +82464,13 @@ Private HEAD and QC evidence DO_NOT_COUNT. HEAD B600+217+4 (joint221) retained a
 3bf5c75c21b8acb2c02e6a9f9bbd3f32106a835e2db6da444f970e6adac4cd9e  start-G5-series.tgz
 9d4958423f1e1dc50ba5af717f670197293b8e97dfac144391bc861d39da5bfc  head-start-joint221.tgz
 - 2026-12-20 07:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-20 07:07 PST FLEET HOSTS TABLE 2026-12-20 07:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 111 / 1007 | 3435 | 317.16 / 96 | ? / ? | -
+  epyc8 | 769 / 1007 | 443 | 36.61 / 96 | ? / ? | -
+  epyc9 | 462 / 1007 | 1631 | 89.59 / 96 | ? / ? | -
+  epyc10 | 587 / 1007 | 553 | 38.57 / 96 | ? / ? | -
+  epyc13 | 704 / 1007 | 3058 | 46.82 / 96 | ? / ? | -
+  epyc14 | 728 / 1007 | 1767 | 6.21 / 96 | ? / ? | -
+  intel3 | 734 / 1007 | 609 | 25.66 / 112 | ? / ? | -
+  intel2 | 165 / 1007 | 605 | 318.45 / 112 | ? / ? | -
