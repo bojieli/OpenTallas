@@ -1903,6 +1903,19 @@ def ramp_figures(mem, cls, avail, units=None, hist=None, young=None):
     charged, rows = _AL.ramp_charge(units, p90_of, young)
     need = _AL.ceil_peak(mem, p90_of(cls))
     _ok, free = _AL.ramp_decision(avail, charged, conf("INV_HEADROOM_GB"), need, die_slice_gb())
+    if not units:
+        # An idle host and a broken cgroup path both yield an empty scan.
+        # Keep the R2 charge intact. Clamping to today's free memory would
+        # silently waive the ceiling precisely when visibility is weakest.
+        warning = ("PEAK_RAMP_CHARGE WARNING: no live oth-*.scope observed "
+                   f"(idle or cgroup scan unavailable), pending={len(rows)}")
+        if not rows and float(mem) <= free < need:
+            warning += f", class peak exceeds idle budget: {cls} need={need} free={free}"
+        try:
+            with open(f"{D}/reconcile.log", "a") as fh:
+                print(time.strftime("%Y-%m-%dT%H:%M:%S%z"), warning, file=fh)
+        except OSError as exc:
+            print(f"{warning} (reconcile.log unavailable: {exc})", file=sys.stderr)
     return (avail, need, free, charged, rows)
 
 

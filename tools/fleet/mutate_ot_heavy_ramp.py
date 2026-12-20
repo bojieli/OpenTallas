@@ -1,4 +1,4 @@
-"""Run directly to verify each of 12 ramp-charge mutations fails a CLI assertion."""
+"""Run directly to verify each ramp-charge mutation fails a CLI assertion."""
 
 import tempfile
 import subprocess
@@ -10,6 +10,13 @@ R = "ot-heavy-reconcile"
 L = "ot_admit_ledger.py"
 T = "test_ot_heavy_ramp_cli.py"
 mutants = [
+    (
+        "silent-empty",
+        R,
+        "if not units:\n        # An idle",
+        "if False:\n        # An idle",
+    ),
+    ("silent-oversize", R, "if not rows and float(mem) <= free < need:", "if False:"),
     ("round-replay", L, "repr(float(x))", "repr(round(float(x)))"),
     ("warning-only-on-burst", "ot-heavy", 'if [ -n "$_over" ] || [', "if ["),
     (

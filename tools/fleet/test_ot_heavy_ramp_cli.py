@@ -64,6 +64,38 @@ class RampCLI(unittest.TestCase):
         self.assertTrue(out.endswith("[avail=182 grow=70 charged_growth=70 ceil_peak=64 free=64 ledger=30 class=ordinary]"), out)
         self.assertTrue(self.gate(181).startswith("NO "))
 
+    def test_idle_host_oversized_class_peak_is_visible(self):
+        # Even at MemAvailable == MemTotal, 980 > 1024 - 48. R2 requires
+        # refusal. Repeated retries without a history change cannot advance.
+        peaks = self.d / "peaks.tsv"
+        peaks.write_text("a\tb\tcandidate\t64\t980\tx\t0\n" * 3)
+        self.assertTrue(self.gate(1024, PEAK_RAMP_CHARGE="0").startswith("OK "))
+        log = self.d / "reconcile.log"
+        self.assertFalse(log.exists())
+        for _ in range(2):
+            out = self.gate(1024)
+            self.assertTrue(out.startswith("NO "), out)
+            self.assertIn("ceil_peak=980 free=976", out)
+        self.assertTrue(log.exists())
+        self.assertEqual(log.read_text().count("class peak exceeds idle budget"), 2)
+        peaks.write_text("a\tb\tcandidate\t64\t976\tx\t0\n" * 3)
+        self.assertTrue(self.gate(1024).startswith("OK "))
+        self.assertEqual(log.read_text().count("class peak exceeds idle budget"), 2)
+
+    def test_empty_scope_scan_warns_only_when_active(self):
+        log = self.d / "reconcile.log"
+        self.gate(120, PEAK_RAMP_CHARGE="0")
+        self.assertFalse(log.exists())
+        self.reserve("oth-new", 8)
+        self.assertIn("charged_growth=8", self.gate(120))
+        self.assertTrue(log.exists())
+        self.assertEqual(log.read_text().count("no live oth-*.scope"), 1)
+        cg = self.d / "cg/user.slice/user-1.slice/user@1.service/app.slice/oth-new.scope"
+        cg.mkdir(parents=True)
+        (cg / "memory.current").write_text(str(8 << 30))
+        self.assertIn("charged_growth=0", self.gate(120))
+        self.assertEqual(log.read_text().count("no live oth-*.scope"), 1)
+
     def test_fractional_decisions_replay(self):
         peaks = self.d / "peaks.tsv"
         self.reserve("oth-live", 100)
