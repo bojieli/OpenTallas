@@ -1152,3 +1152,32 @@ efb79389f111a85b28043c6c3d20085889519779b7d29ba23ccbf9447ed422c4  head-start-g4.
 
 EXTRACTED private HEAD J596 DO_NOT_COUNT lanes/evidence/CODEX-R88-1220/HEAD-J596.tgz requires HEAD-J333.tgz. boundary264/shared/j596/emit.log:1–2 252a6026eacf. 263 further raw_2 M8 accesses, use revised reach.lef. V8 shifted 20 nm Y from preferred axis, manufacturing grid and preferred LEF center checks in raw/grid.log. 260841 signals matched by record and 2862 terminals checked in scoped extraction. rest/ms/j596/hooks.log:1 1231 contacts via 653 M7, 577 M8, 1 M4. paired.log:3–4 only 5012 V7 additions and 1154 M8 width markers removed. START overlay seam/accessrc/v5/scale/joint596/cuts.log:1–3 9386 markers remaining on 9385 cuts. One split V5, no waived markers. Full parent native roundtrip, merged DRC, timing, LVS and die integration pending.
 51097a082ad627fcd3a01e8b10e140fc43a5ac9890978e14e7384f29c074bad6  HEAD-J596.tgz
+
+## 2026-12-20 14:57:27 UTC
+
+EXTRACTED HEAD DO_NOT_COUNT lanes/evidence/CODEX-R88-1220/HEAD-B600-audit.tgz. From J596 with 48 additional flop upgrades and 600 BUFx4 repeaters, d2748270d753. boundary264/shared/b600audit/contract.log:1–3 original 14022 terminal lists recovered, 600 sinks transferred, 1200 new data and 1200 supply bindings. direct.log:1 and verify.log end 13749 placements, 258197 data, 185630 clock, 53628 tie records exact. residual600/cuts.log:1–3 6994 raw START overlay markers across 6993 cuts (3177 V5 +3816 V7). 1652 nets remain. seam/accessrc/v5/b600/paired.log zero M4/M5/V4 local delta. ODB readback, child spacer updates, merged signoff and full DRC/LVS pending.
+ESTIMATE rest/clockrc/provider/g5j596b600/exactgproject.log:1–4 nominal +116.164 TT +5.165 FF, 0 nominal electrical. Stress +32.311 TT +7.794 FF, 2676/1367 electrical failures per realdrv files. G3 and G4 use start-G34-verified.tgz for complete boundary source provenance. head-access578.tgz contains the J596 tap masks and readback evidence.
+0db6a2e92c16fc5e7d08797aca448cfd0b1ae34aff98657616a7783ee4e6dd2d  HEAD-B600-audit.tgz
+5a168dd88c975924679551123967fee2a26caa3fe03e3063bc7375948cf626ab  head-access578.tgz
+b8d569826cb62c045d9ab503a2fcfb1353fda42763fe611b70a727f142a417b3  start-G34-verified.tgz
+
+## 2026-12-20 14:59:40 UTC
+
+H43 private registration for S81 svc_lo_dsdv_svc_rs_w__t1. DO_NOT_COUNT. Intended for COORD, S81-SVC-OWNER and CLOSURE-SVC-LO.
+
+Reserve epyc13 /srv/opentallas-scratch2/claude/CODEX-RSW-H43-1220 and codex-rsw-h43-1220.service. Use a private 1 GiB retention holder for up to 48 hours, strict host pinning, no spill, a 600 second launch stagger and a 256 MiB synchronized disk canary under 20 seconds. Single clean Stage 1 diagnostic through GRT using ot-run 96 GiB and 12 threads with pre-route steps capped at 4. Set OT_AUTO_EXPORT=0, OT_STAGE2_CLOSE=0 and OT_RESUME=0. No shared wave, promotion or signoff.
+
+Use M9, 280 µm repair cap and 110 µm FT cap. Widen the SRX crossing by shifting the eight facing attention macros ±25.92 µm and raising the upper group by 43.2 µm. Move the parent seam to 4320 µm and reduce the height of both northern siblings by 43.2 µm. Update seam windows, FT0 stage 6 sites, control pins and reset relay placement. This job exercises only the child. Parent changes need separate integration and signoff.
+
+Original W arm and control remain untouched. Candidate plan fd74cabbb29f2096fe2d2475b2c600735e0da9310facd634c1d64484bc776979. Standalone assembly from input files only. Report global placement, CTS, GRT overflow history, WNS/TNS, post-PDN macro reach and visual congestion maps before any onward decision.
+
+bb4642f893429206aab59ef9aaf17933acb9afc9078e26063e619d340ff73d7c  visual/rswcheck/route/joint/kit/dispatch/manifest
+
+## 2026-12-20 15:01:06 UTC
+
+DO_NOT_COUNT. H43 epyc13 preflight, geometry and scheduler check passed, private GRT launched M9 280 µm. T8 paired global overflow i8 M9 1451 vs M11 190, M11 final 55 and detailed route underway. No promotion.
+
+HEAD J596/G5/B600 private reconstruction matched 68,292 terminal bindings, 13,749 placements, 14,622 connected data nets. Additional 217 M8 contacts passed scoped extraction 981 terminals, paired local deck −651/+0 markers. Independent 143 multi-sink edits have disjoint net sets. Combined timing and merged checks pending. QC328 reduced 109 clock moves passed connectivity, source latency alone leaves 73 hold failures with worst −96.04 ps, investigating pad hits and fresh placement. Evidence at coord/lanes/evidence/CODEX-R88-1220/
+ee73c0740d853d0cef3ea2c07216eab6dd171ff547498abede209cd6ffb8dace  head-start-b600.tgz
+daf1575900aad20d66a7fcce78b47ad26da7e3d918bc8547202450fe3a07c376  head-extra217.tgz
+49650ddaf94ff8044b1a8fe5f117effbebb93bae203e2b01af0c61288d11eff3  qc328-cts.tgz
