@@ -425,6 +425,50 @@ proc tb_hang_path {it src nb tag pts x y} {
   }
   return $nb
 }
+# The placement pass can rehang a grid sink under clk_c*. Its tb_hung entry
+# disappears on reload. Only recover an isolated, self-owned placement leaf.
+# A driver named for another pin, another sink, or a GRT tag disqualifies it.
+proc tb_placement_leaf {it p} {
+  global tb_master
+  if {$it in {NULL ""} || [tb_pin_name $it] ne $p} { return 0 }
+  set net [$it getNet]
+  if {$net in {NULL ""} || [$net getSigType] ne "CLOCK" || [llength [$net getBTerms]]} { return 0 }
+  set prefix [regsub -all {[^A-Za-z0-9_]} $p _]
+  if {![regexp {^(.*)_c([be])([0-9]+)_tree$} [$net getName] -> stem kind pass] || $stem ne $prefix} { return 0 }
+  set terms [$net getITerms]
+  if {[llength $terms] != 2} { return 0 }
+  set tag "${prefix}_c${kind}${pass}"
+  set sink 0
+  set driver 0
+  foreach t $terms {
+    if {[$t getId] == [$it getId]} {
+      set sink [expr {[[$t getMTerm] getIoType] eq "INPUT"}]
+    } else {
+      set inst [$t getInst]
+      set driver [expr {[[$t getMTerm] getIoType] eq "OUTPUT"
+                        && [[$inst getMaster] getName] eq [$tb_master getName]
+                        && [regexp {^(.*)_d[0-9]+$} [$inst getName] -> name] && $name eq $tag}]
+    }
+  }
+  return [expr {$sink && $driver}]
+}
+# One stage only when the measured deficit is outside both windows and
+# a single stage is the nearest estimate. Stay off the shared tap itself.
+proc tb_restore_leaf {p tap deficit} {
+  global tb_grt tb_tag tb_etap tb_conv tb_blk tb_win tb_tol tb_cstage
+  if {!$tb_grt || $tb_tag ne "p" || !$tb_etap || $tb_conv
+      || ![info exists ::env(OT_TAP_GRT_LEAF)] || $::env(OT_TAP_GRT_LEAF) ne "1"
+      || ![regexp {^clk_c[0-9]+$} $tap] || $deficit <= max($tb_win,$tb_tol,$tb_cstage/2.0)
+      || $deficit >= 1.5*$tb_cstage} { return 0 }
+  set it [$tb_blk findITerm $p]
+  if {![tb_placement_leaf $it $p]} { return 0 }
+  lassign [tb_outside $it] x y
+  set tag "[regsub -all {[^A-Za-z0-9_]} $p _]_cbp0"
+  set n [tb_hang $it [$it getNet] 1 $tag $x $y]
+  if {$n} { puts "OT_TAP_GRT_LEAF $p on $tap early by $deficit ps, one private stage $tag" }
+  return $n
+}
+
 proc tb_core_report {tgt} {
   global tb_cores tb_win tb_tol
   set warn 0
@@ -709,6 +753,11 @@ if {[dict size $tb_clat]} {
         dict set tb_cprev $p [list [expr {$a + $L}] $nb]
         lassign [tb_outside $it] ccx ccy
         incr tb_added [tb_hang $it [$it getNet] $nb "[regsub -all {[^A-Za-z0-9_]} $p _]_cc${tb_tag}${ci}" $ccx $ccy]
+        set todo 1
+        continue
+      }
+      if {$ci == 0 && ![dict exists $tb_hung $p] && [tb_restore_leaf $p $tap [expr {$tgt - ($a + $L)}]]} {
+        incr tb_added
         set todo 1
         continue
       }
