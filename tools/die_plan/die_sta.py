@@ -58,6 +58,8 @@ with CPPR), pairskew_<c>_over / _pairs, ffspread_<c>_info, status.
 """
 import argparse
 import gzip
+import hashlib
+import tempfile
 import json
 import os
 import re
@@ -489,6 +491,8 @@ def read_verilog(path, want=None):
                 nl.insts.append([cell, inst, conns])
                 i = j + 2                               # past ');'
         nl.expand_buses()
+        if nl.name in mods:
+            raise ValueError(f"die_sta: duplicate module {nl.name}")
         mods[nl.name] = nl
         i += 1
         if want and want in mods:
@@ -703,6 +707,257 @@ def write_ilm_verilog(nl, red, wires, path):
 
 
 # ---------------------------------------------------------------------------------------------------------------- SPEF
+# A corrected write_verilog view can retain a port spelling on a DIFFERENT
+# physical net in the ODB / SPEF. Only handle the explicit scalar buffer
+# split. A textual replacement would rename the real *P as well.
+_INTERNAL = "ot_unique_internal_"
+
+
+def _alias_check(ok, why):
+    if not ok:
+        raise ValueError("die_sta: internal SPEF alias: " + why)
+
+
+def _buffer_aliases(nl):
+    aliases = {}
+    for net, msb, _ in nl.wires:
+        if not net.startswith(_INTERNAL):
+            continue
+        port = net[len(_INTERNAL):]
+        _alias_check(msb is None and re.fullmatch(r"[A-Za-z_]\w*", port) and net not in aliases,
+                     f"not a unique scalar wire: {net}")
+        _alias_check([p for p in nl.ports if p[1] in (net, port)] == [("output", port, None, None)],
+                     f"expected a unique output {port}")
+        drivers = [rhs for lhs, rhs in nl.assigns if lhs == port]
+        _alias_check(len(drivers) == 1, f"ambiguous output assign: {port}")
+        driver = drivers[0]
+        _alias_check(driver not in (port, net) and [w for w in nl.wires if w[0] == driver] == [(driver, None, None)]
+                     and not any(p[1] == driver for p in nl.ports), f"expected a separate driver wire: {port}")
+        _alias_check([(a, b) for a, b in nl.assigns if {a, b} & {port, net, driver}] == [(port, driver)],
+                     f"additional assigns: {port}")
+        aliases[net] = (port, driver)
+    if not aliases:
+        return {}
+    nets = {n for net, pair in aliases.items() for n in (net, *pair)}
+    _alias_check(len(nets) == 3 * len(aliases), "overlapping aliases")
+    ends = defaultdict(list)
+    counts = defaultdict(int)
+    for cell, inst, pins in nl.insts:
+        counts[inst] += 1
+        for pin, bits in pins:
+            for bit in bits:
+                if bit in nets:
+                    _alias_check(len(bits) == 1 and pin in ("A", "Y") and re.fullmatch(r"BUF\w*", cell)
+                                 and sum(p == pin for p, _ in pins) == 1, f"unsupported buffer pin {inst}/{pin}")
+                    ends[bit].append((inst, pin, "I" if pin == "A" else "O", cell))
+    expected = {}
+    for net, (port, driver) in aliases.items():
+        inner, outer = ends[net], ends[driver]
+        _alias_check(sorted(x[1] for x in inner) == ["A", "Y"] and [x[1] for x in outer] == ["Y"]
+                     and not ends[port], f"ambiguous Verilog endpoints at {port}")
+        insts = {x[0] for x in inner + outer}
+        _alias_check(len(insts) == 3 and all(counts[i] == 1 and i not in nets for i in insts),
+                     f"ambiguous instance at {port}")
+        expected[net] = (port, driver, inner, outer)
+    return expected
+
+
+def _normalize_alias_map(nl, src, dst):
+    """Validate the original OpenRCX *CONN sets and change only the private name map.
+    Numeric references (including cross-net capacitances) retain their original IDs.
+    """
+    aliases = _buffer_aliases(nl)
+    if not aliases:
+        return {}
+    names, pins, outputs = {}, {}, set()
+    for net, (port, driver, inner, outer) in aliases.items():
+        outputs.add(port)
+        for name in (net, port, driver):
+            names[name] = net if name == port else name
+        for inst, pin, direction, cell in inner + outer:
+            names[inst] = inst
+            pins[inst, pin] = net if (inst, pin, direction, cell) in inner else driver
+
+    ids, declared, seen, lookup = set(), set(), set(), {}
+    nets = set(names) - {i for i, _ in pins}
+    expected, got, ports = {}, [], []
+    for net, (port, driver, inner, outer) in aliases.items():
+        expected[net] = sorted(inner)
+        expected[driver] = sorted(outer + [(port, "", "O", "")])
+    section, cur, design = "header", None, None
+    in_conn = have_conn = False
+    rc = None
+    net_ids = set()
+
+    def mapped(ref):
+        if not (ref.startswith("*") and ref[1:].isascii() and ref[1:].isdecimal()
+                and ref[1] != "0" and int(ref[1:]) in ids):
+            raise ValueError(f"die_sta: internal SPEF alias: invalid mapped reference {ref}")
+        return lookup.get(ref, "")
+
+    def check_node(tok, coupling):
+        base, sep, pin = tok.partition(":")
+        if base.startswith("*"):
+            name = mapped(base)
+            if not name:
+                _alias_check(coupling or not cur, f"unrelated RC endpoint {tok}")
+                return None
+            if name in nets:
+                _alias_check(sep and pin.isascii() and pin.isdecimal(), f"invalid node {tok}")
+                owner = name
+            else:
+                owner = pins.get((name, pin))
+        else:
+            name = vnorm(base)
+            if name not in names:
+                _alias_check(coupling or not cur, f"unrelated RC endpoint {tok}")
+                return None
+            _alias_check(base in outputs and not sep, f"literal alias node {tok}")
+            owner = aliases[_INTERNAL + base][1]
+        _alias_check(coupling or (owner == cur if owner else not cur), f"wrong RC endpoint {tok}")
+        return owner
+
+    with _open(src) as inp, open(dst, "x") as out:
+        for line in inp:
+            fields = line.split()
+            if not fields:
+                out.write(line)
+                continue
+            key = fields[0]
+            if key == "*DESIGN":
+                _alias_check(design is None and fields[1:] == [f'"{nl.name}"'], "wrong or duplicate design")
+                design = nl.name
+            elif key == "*NAME_MAP":
+                _alias_check(section == "header" and design, "missing design or duplicate map")
+                section = "map"
+            elif key == "*PORTS":
+                _alias_check(section == "map", "missing map or duplicate ports")
+                section = "ports"
+            elif key == "*D_NET":
+                _alias_check(section == "nets" and cur is None or section == "ports", "incomplete D_NET")
+                _alias_check(len(fields) == 3 and vnorm(fields[1]) not in nets, "ambiguous literal D_NET")
+                section = "nets"
+                cur = mapped(fields[1])
+                _alias_check(fields[1] not in net_ids, "duplicate D_NET")
+                net_ids.add(fields[1])
+                rc = None
+                _alias_check(cur not in seen and cur not in (names.keys() - nets), f"ambiguous D_NET {cur}")
+                got = []
+                in_conn = have_conn = False
+            elif key == "*CONN":
+                _alias_check(cur is not None and not have_conn, "invalid *CONN")
+                in_conn = have_conn = True
+            elif key in ("*CAP", "*RES", "*INDUC"):
+                _alias_check(cur is not None and have_conn, "missing *CONN")
+                rc = key
+                in_conn = False
+            elif section == "map":
+                _alias_check(len(fields) == 2 and key.startswith("*") and key[1:].isascii()
+                             and key[1:].isdecimal() and key[1] != "0",
+                             "malformed name-map entry")
+                ident = int(key[1:])
+                _alias_check(ident not in ids, f"duplicate map ID {key}")
+                ids.add(ident)
+                word = vnorm(fields[1])
+                if word in names:
+                    _alias_check(fields[1] == word, "noncanonical name")
+                    _alias_check(names[word] not in declared, f"ambiguous map name {word}")
+                    declared.add(names[word])
+                    lookup[key] = names[word]
+                    if word in outputs:
+                        line = line.replace(fields[1], names[word], 1)
+            elif section == "ports":
+                _alias_check(key not in lookup, "mapped port uses a reserved ID")
+                if vnorm(key) in nets:
+                    _alias_check(key in outputs and fields[1:2] == ["O"], f"wrong port {key}")
+                    ports.append(key)
+            elif key == "*END":
+                _alias_check(cur is not None, "stray *END")
+                if cur:
+                    _alias_check(sorted(got) == expected[cur], f"endpoint mismatch {cur}: {got}")
+                    seen.add(cur)
+                cur = rc = None
+            elif key in ("*I", "*P"):
+                _alias_check(cur is not None and in_conn and len(fields) >= 3, "connection outside *CONN")
+                if key == "*P":
+                    port = fields[1]
+                    if cur or vnorm(port) in nets or port in lookup:
+                        _alias_check(port in outputs and cur == aliases[_INTERNAL + port][1],
+                                     f"unexpected port {port}")
+                        got.append((port, "", fields[2], ""))
+                else:
+                    inst, _, pin = fields[1].partition(":")
+                    inst = mapped(inst)
+                    if cur or (inst, pin) in pins or inst in nets:
+                        _alias_check(pins.get((inst, pin)) == cur and len(fields) == 5 and fields[3] == "*D",
+                                     f"unexpected endpoint {inst}/{pin}")
+                        got.append((inst, pin, fields[2], fields[4]))
+            elif rc:
+                _alias_check(key.isdecimal() and (len(fields) == 4 or rc == "*CAP" and len(fields) == 3),
+                             "malformed RC record")
+                coupling = rc == "*CAP" and len(fields) == 4
+                owners = [check_node(tok, coupling) for tok in fields[1:-1]]
+                _alias_check(not cur or cur in owners, "unrelated coupling")
+            elif section == "nets":
+                _alias_check(False, f"unsupported connection record {key}")
+            out.write(line)
+    _alias_check(cur is None and seen == set(expected) and sorted(ports) == sorted(outputs),
+                 "missing net, output port or *END")
+    return {net: dict(port=p, driver=d, internal_pins=i, driver_pins=o)
+            for net, (p, d, i, o) in aliases.items()}
+
+
+def _alias_hash(path):
+    digest = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _alias_module(netlist):
+    with _open(netlist) as f:
+        if not any(_INTERNAL in line for line in f):
+            return None
+    mods = read_verilog(netlist)
+    _alias_check(len(mods) == 1, "expected one child module")
+    return next(iter(mods.values()))
+
+
+def part_spef(netlist, spef, out, nl=None):
+    """Return an original path or private child RC copy, with its alias receipt."""
+    if not spef:
+        return None, None
+    nl = nl or _alias_module(netlist)
+    if nl is None or not _buffer_aliases(nl):
+        return str(spef), None
+    directory = Path(tempfile.mkdtemp(prefix="internal_alias_", dir=out))
+    dst = directory / "child.spef"
+    try:
+        aliases = _normalize_alias_map(nl, spef, dst)
+        return str(dst), dict(aliases=aliases, netlist_sha256=_alias_hash(netlist),
+                              spef_sha256=_alias_hash(spef), mapped_sha256=_alias_hash(dst))
+    except BaseException:
+        shutil.rmtree(directory)
+        raise
+
+
+def _check_alias_cache(netlist, spef, ad, st):
+    """A filtered ILM may have already lost the renamed net. Never repair it in place."""
+    receipt = st.get("internal_alias")
+    nl = _alias_module(netlist) if spef else None
+    if not receipt and (nl is None or not _buffer_aliases(nl)):
+        return
+    _alias_check(receipt and spef and nl and
+                 json.dumps(receipt.get("aliases"), sort_keys=True) == json.dumps({
+                     n: dict(port=p, driver=d, internal_pins=i, driver_pins=o)
+                     for n, (p, d, i, o) in _buffer_aliases(nl).items()}, sort_keys=True) and
+                 all(receipt.get(key) == _alias_hash(path) for key, path in (
+                     ("netlist_sha256", netlist), ("spef_sha256", spef),
+                     ("ilm_netlist_sha256", ad / "6_final.v"), ("ilm_spef_sha256", ad / "6_final.spef"))),
+                 f"stale alias data in {ad}, regenerate with --rebuild")
+
+
 def filter_spef(src, dst, kept_nets):
     """copy SPEF src -> dst keeping only the *D_NET blocks of kept nets (canonical names) and the name-map entries
     they reference.  -> (nets kept, nets total)."""
@@ -1236,8 +1491,14 @@ def make_ilm(netlist, spef, out, libs, sdc=None, clock_re=CLOCK_PORT_RE):
         raise SystemExit(f"die_sta ilm: hierarchical netlist ({sorted(hier)[:3]}): flatten first")
     cps = sdc_clock_ports(sdc) or {n for d, n, *_ in nl.ports if d == "input" and re.match(clock_re, n)}
     red, kept, wires, st = extract_ilm(nl, cells, cps)
-    write_ilm_verilog(nl, red, wires, out / "6_final.v")
-    nk, nt = filter_spef(spef, out / "6_final.spef", kept) if spef else (0, 0)
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        mapped, alias = part_spef(netlist, spef, tmp, nl=nl)
+        write_ilm_verilog(nl, red, wires, out / "6_final.v")
+        nk, nt = filter_spef(mapped, out / "6_final.spef", kept) if mapped else (0, 0)
+    if alias:
+        alias.update(ilm_netlist_sha256=_alias_hash(out / "6_final.v"),
+                     ilm_spef_sha256=_alias_hash(out / "6_final.spef"))
+        st["internal_alias"] = alias
     st.update(module=nl.name, clock_ports=sorted(cps), spef_nets=nt, spef_nets_kept=nk, netlist=str(netlist),
               spef=str(spef), seconds=round(time.time() - t0, 1))
     (out / "ilm.json").write_text(json.dumps(st, indent=1) + "\n")
@@ -1924,12 +2185,15 @@ def cmd_run(a):
         cl_info = dict(cells=sorted(cl), libs={c: v[0] for c, v in cl_lib.items()}, tap_load_ff=CLAT_CIN_FF, note=(
             "stand-in clock taps drive one kit-root load and reach their flops after the bound TT / FF pin-register "
             "insertion (kit CTS tree modelled by its contract)"))
-    mod_files, abstracts = {}, {}
+    mod_files, abstracts, alias_views = {}, {}, {}
     for m in sorted(set(inst_mods.values())):
         d = parts[m]
         sp = d / "6_final.spef"
         if a.mode == "flat":
-            mod_files[m] = dict(v=str(d / "6_final.v"), spef=str(sp) if sp.is_file() else None)
+            child, alias = part_spef(d / "6_final.v", sp if sp.is_file() else None, out)
+            mod_files[m] = dict(v=str(d / "6_final.v"), spef=child)
+            if alias:
+                alias_views[m] = alias
         elif a.mode == "ilm":
             ad = out / "ilm" / m
             if not (ad / "ilm.json").is_file() or a.rebuild:
@@ -1937,6 +2201,7 @@ def cmd_run(a):
                               sdc=d / "6_final.sdc")
             else:
                 st = json.loads((ad / "ilm.json").read_text())
+                _check_alias_cache(d / "6_final.v", sp if sp.is_file() else None, ad, st)
             abstracts[m] = st
             mod_files[m] = dict(v=str(ad / "6_final.v"), spef=str(ad / "6_final.spef") if sp.is_file() else None)
     if a.spine_tree and a.spine_branch:
@@ -1947,6 +2212,8 @@ def cmd_run(a):
                instances=inst_mods, parts={m: str(parts[m]) for m in mod_files or parts}, abstracts=abstracts, corners={},
                seam_groups=len(groups), seam_bits=len(seams))
     res["clock_transfers"] = clock_transfers
+    if alias_views:
+        res["internal_alias"] = alias_views
     res["netlist_alias"] = part_netlist_alias(parts, set(inst_mods.values()))
     # Parent IO-HOLD qualification never treats a budget stand-in as a real view.
     from io_hold_qualification import view_snapshot
