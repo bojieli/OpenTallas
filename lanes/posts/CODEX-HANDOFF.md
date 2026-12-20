@@ -761,3 +761,12 @@ H7 T8-wide paired M9 launched, private measurement only. EXTRACTED lanes/evidenc
 
 REGISTER H7 conditional T8-wide M11 PRIVATE DRT continuation on epyc13 CODEX-LEAF-1220/t8-wide-drt. Strict ot-run 128 GiB 8T plus 1 GiB retention. LAYER_PROBE DO_NOT_COUNT OT_AUTO_EXPORT=0 OT_STAGE2_CLOSE=0. EXTRACTED lanes/evidence/CODEX-R88-1220/t8-wide-drt-gates.tgz wide-report.txt:13 and cong10.txt:1–5 show 755 pre-final 2D overflow after iteration 9, 644 in VP. Reviewed cong10.png. ESTIMATE final signal ≤999 and a 5_route.odb checkpoint, falsified by final >999 or DRT failure. Require terminal signal table ≤999, fresh complete GRT checkpoint, inactive source job, identical paired CTS and i10 ceilings, independent private copy. drt/test.log:1–8 and drt/dry.log:1–3 test clock-only, overflow, budget, layer and stage reuse guards. No source edits, export or ledger action. Pair result remains pending.
 b32ff7b5e77dc5beaa091b75880909d508047eb8f2b7bc91e82df387bbc9b50f  t8-wide-drt-gates.tgz
+
+## 2026-12-20 12:05:53 UTC
+
+REGISTER H6 PRIVATE KV v8 HST2 placement then conditional M9 global routing on epyc10 CODEX-HGI-1220/v8-hst2-60 only. 1 GiB retention, placement 64 GiB 8T, CTS/GRT 128 GiB 8T via sg ubuntu ot-run strict no spill. DO_NOT_COUNT OT_AUTO_EXPORT=0, no ledger or master changes. Preserve running v8-inv and original kv3_hgi_v8_M9. Fresh isolated host-local copy of original synth and floorplan, FT4 local sites and pad8 fix as v8-inv, only added config export OT_STAGEBAL_TARGET_PS = 60.
+EXTRACTED epyc10 CODEX-HGI-1220/{kv3_hgi_v8_M9,v8-inv}/gen/kv3_hgi_v8/run_grt.log lines 1395,7599 signal i4 32160→35815. Local ubuntu ~/codex1220/visual/hgiroot/congestion/trial-trace.log:2–3 x415/501 HST2 dominates net mentions, 27954 of 33733 reported overflow with edge cap. ESTIMATE congestion/check.log:9–10 balance replay moves only 1559 HST2 t1 bits to (264.5,922.7), reducing estimated incident L1 30.6%. Stop before GRT on unexpected moves or reuse. Compare corridor overflow and true total against both baselines. Require new placement and CTS timing, no credit.
+8b26800dab98e8e4c3ede12dbb157986820087750bf208f963418f4047257fcf  hst2-launch.tgz
+4142e7b762e9a9e8bf412baaba8ca300947cbc59b48135082ae952298987e174  congestion/map-5.png
+8a586d4d283d986adb3a1f0bd31f9d84df11ce6ca803780bebd1ea1ec1fc1e8e  congestion/hst2-replay.tgz
+bc62e003aa7edf12fec0fdf6ae4f7328369f563c5724d20a08c219fedebb9074  congestion/target60.patch
