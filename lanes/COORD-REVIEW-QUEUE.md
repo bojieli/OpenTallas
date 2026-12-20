@@ -88208,3 +88208,5 @@ c78ed2e7e82c9939a94e0201a134d9e9edfb2d7f4e683ef585bcb9d9dfe427d4  redistributed-
 | iq_C__t1 | M9 | oth-ubuntu-1120397-1797748384 (epyc13) | LIVE, GRT | - | - | - | no (iqx M11 failed) |
 - **The BLOCKERS 3 -> 4** (dsdv_slice_c1x_C__t7, overflow 37,538+) is my t7x_m11 measurement arm: a registered watchdog stop, not unexpected. The real router size is GRT-9130 it9 = 86,400.
 - t1x_m11 (527, 5_1_grt.odb) is the first exact-view S81 dsdv arm through GRT <= 999. Routing it is a launch, so it waits for COORD.
+- 02:50 DIE-QC epyc14 scratch2 free 1794 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 02:51 PST trend: intel3 scratch2 595432 MB.
