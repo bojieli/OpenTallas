@@ -81087,3 +81087,4 @@ QC325 prior estimate on shared 4_cts.sdc only. Formal FF core tap overlay and 20
 ## 2026-12-20 12:09:50 UTC
 QC325 CORRECTION private ESTIMATE in lanes/evidence/CODEX-R88-1220/qc325-frames1.tgz final-ff-frame.log:38–43 and place7.txt:1–7. Shared post-CTS SDC zeros do not carry to formal core-tap overlay plus vclk. Placement estimate with that overlay finds 7 FF negatives, WNS −22.008 ps TNS −49.577 ps. Reset and run inputs −22.008 and −21.740 ps, five internal violations to −1.726 ps. Alternate wire model 3 negatives WNS −33.561 ps. No signoff, no promotion.
 2a49a9661c79c2fbee20e3788dbd93a549aca202ebe98edc18f61d0909b7b69f  qc325-frames1.tgz
+- 2026-12-20 04:10 PST FLEET epyc8 disk 04:10 PST: 94% used, 491 GB free
