@@ -2498,3 +2498,13 @@ Conditional E9 H23 factor23 private 24GiB/2T/4GB serialized after earlier slots 
 ## 2026-12-20 20:55:00 UTC
 
 Intel3 QC328 east 1GiB native holder + 48GiB 2T bind then 96GiB 8T placement 90GiB disk behind all prior claims, conditional net physical and disk 150GiB, private review only. Local H23 24GiB 1T alternate instead of E9 after prior light-odb.lock users, >78GiB net and >60GiB remaining disk. Local c147 sender kit generation from exact committed inputs, 4GiB cap, private no export or signoff credit.
+
+## 2026-12-20 20:58:20 UTC
+
+QC328 EAST PLACE intel3 96G 8T 8f2410e6337f45332e2674f1e8257d32d8602685acc76e81b295ee1c8e61d1dd
+QC328 EAST BIND2 intel3 48G 2T ad213b9ea3adf2e46df2e92bd40dbc65af44be9c2f1ffa8036f02e4038cd1c15
+Holder fork and bind only pending verification of bound outputs and placement seal. QC325 E9 conditional canonical private check in existing 72GiB/8T serial slot, unchanged controls. Local HEAD first quarter 64GiB/1T locks net >100 RAM and >80 disk. Local H25 24GiB/1T test under H23 serial slot.
+
+## 2026-12-20 20:59:34 UTC
+
+E10 v1n M11 capacity-only private diagnostic 136GiB 8T 35GiB after prior reservations incl C466 Wi v4ne, strict LAYER_PROBE DO_NOT_COUNT 600s and IO and floor. E14 scoped QC pilot retry after T2 with restored pins and verified predecessor, same 64GiB/4T. Local HEAD hd_mesh 64GiB 1T after E8 classifier suspended under both locks, >100GiB net, no duplicate.
