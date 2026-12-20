@@ -83901,3 +83901,5 @@ REGISTER E10 reserved serial CTS 80 GiB 8 threads, 12GiB disk under CODEX-KVC-12
 REGISTER E13 scratch3 CODEX-PV2-GEN-1220/gpdiag second read-only GP diagnosis, 16GiB/1t/1GB strict after previous exits no overlap, no writes to live kits.
 ## 2026-12-20 18:07:22 UTC
 REGISTER E9 24GiB 2T serial original CTL/PCFH helper-only via trials, reviewed coordinates, exact post-write checks and DRC short PG. 0.5 GB scratch strict no spill no export.
+## 2026-12-20 18:08:02 UTC
+REGISTER conditional Intel3 CODEX-S81-FAM-1220 private via repairs within existing 11-slot total, same 64GiB 8t per slot one command stream per source, prioritize unfinished sweep and QC328. E9 64GiB 4T serial KV IO geometry extraction and isolated trials after original checks, no overlap with older 64G jobs. All fresh guards, strict no spill no export.
