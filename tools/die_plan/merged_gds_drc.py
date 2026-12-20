@@ -121,6 +121,13 @@ def check_stream_vias(log):
     return f"if grep -Fq 'Invalid via name: OT_PG_V4_M5_120' {log}; then cat {log} >&2; exit 6; fi"
 
 
+def check_declared_macros(log):
+    """The DEF reader may succeed after substituting an incorrectly placed dummy."""
+    log = shlex.quote(log)
+    return (f"if grep -iE 'macro not found in LEF|creating dummy macro' {log} >&2; "
+            "then exit 6; else test $? -eq 1 || exit 6; fi")
+
+
 def stack_inputs(run_dir, seen_as):
     """-> (deck source, KLayout tech template) of a run directory staged by stage_stack (seen_as: its path inside the image)"""
     have = all((Path(run_dir) / n).is_file() for n in ("stack.lydrc", "stack.lyt"))
@@ -502,7 +509,8 @@ def build_script(a, cores, P):
     lines = ["set -e", "cd %s" % q(O), "K='klayout -b -r %s/merged_gds_drc_pya.py'" % P["tool"],
              "python3 %s/util/generate_klayout_tech.py --template %s --output %s/k.lyt "
              "--lef-files %s" % (ORFS, stack_inputs(a.out, O)[1], O, " ".join(lefs))]
-    if getattr(a, "deck", None) == "stack13-full":
+    isolated = getattr(a, "deck", None) == "stack13-full"
+    if isolated:
         # Apply to both parent and core imports, including DEFs generated from ODB.
         lines.append('K="$K -rd explicit_lefs=1"')
         verify_stack13(a.out)
@@ -528,6 +536,8 @@ def build_script(a, cores, P):
                      "-rd master=%s -rd tech_file=%s/k.lyt -rd gds_files=%s -rd out_file=%s/core_%s.gds "
                      "> %s/core_%s.log 2>&1" % (cdef, cdef, m, O, q(" ".join(STD_GDS)), O, m, O, m))
         lines.append(check_stream_vias(f"{O}/core_{m}.log"))
+        if isolated:
+            lines.append(check_declared_macros(f"{O}/core_{m}.log"))
         cmap[m] = "%s/core_%s.gds" % (O, m)
     Path(a.out, "macro_map.json").write_text(json.dumps(cmap, indent=1))
     lines.append("$K -rd mode=parent -rd in_def=%s/%s -rd design_name=%s -rd tech_file=%s/k.lyt -rd gds_files=%s "
@@ -535,6 +545,8 @@ def build_script(a, cores, P):
                  % (P["pdef"], os.path.basename(a.parent_def), q(a.design), O, q(" ".join(STD_GDS)), O,
                     q(a.allow_empty or ""), O, pg, O))
     lines.append(check_stream_vias(f"{O}/parent.log"))
+    if isolated:
+        lines.append(check_declared_macros(f"{O}/parent.log"))
     deck = DECK
     if getattr(a, "deck", "beol") == "beol":
         Path(a.out, "beol.awk").write_text(BEOL_AWK)

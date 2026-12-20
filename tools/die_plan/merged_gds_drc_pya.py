@@ -41,6 +41,12 @@ def tech_layout_options(tech_file):
 def read_def(def_file, tech_file):
     ly = pya.Layout()
     ly.read(def_file, tech_layout_options(tech_file))
+    if g.get("explicit_lefs"):
+        # Before fill_std or core GDS replacement can hide a dummy's empty bbox.
+        # Mirrored placements require the declared LEF dimensions at DEF read time.
+        missing = sorted(c.name for c in ly.each_cell() if c.is_empty() and not c.is_top())
+        if missing:
+            raise RuntimeError("missing LEF geometry for placed cells: %s" % missing)
     return ly
 
 
