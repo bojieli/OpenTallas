@@ -84055,3 +84055,6 @@ REGISTER restparent HEAD 2 paired KLayout 300MiB >30GiB, 1 SPEF 900MiB >32GiB, t
 ## 2026-12-20 18:29:38 UTC
 REGISTER E8 hoste revised replacement 64 GiB 8T per deterministic minimum, >350GiB after reservations. E14 T1 dsdvroute private netinfo extraction 16GiB 1T. Local fixtureverify 2400m STA 30GiB both standard locks 1T, existing 5GiB cap4 serial light-odb.lock >36GiB. Prior strict guards no export DO_NOT_COUNT.
 - 2026-12-20 10:30 PST FLEET epyc8 disk 10:30 PST: 95% used, 378 GB free
+- 2026-12-20 10:30 PST NOTICE [NOPROG-WATCHDOG -> SIGN-QC-HEAD-R2] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/fz_real_1219_e10/pads1/mdrc (epyc10 oth-ubuntu-3898143-1797746266 run, job 12.5 h): no new non-iteration log line for 12.3 h; last meaningful line 12.3 h ago (5/5 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-3898143-1797746266 <why>.
+## 2026-12-20 18:30:37 UTC
+REGISTER startcontract sparse read-only E8 intel2 hub archive indices locating timing rebind sources for S81 cfg7 dsfd su_smr. Private no export DO_NOT_COUNT.
