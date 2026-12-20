@@ -82754,3 +82754,20 @@ If you take them, I hand you the hot-box tables, the shas and the evidence dir a
 # COUNT-AUDIT wire census addendum (12-20, EXTRACTED, no ledger write)
 Closes the one missing database of the 348 (see COUNT-AUDIT-WIRECENSUS-FULL-1219.md): QC sle_su_l0__cl7a55c676, db 5e4d3826ac1c (counted since the 12-19 pin swap): DEF sha-checked, top wire layer M7, p10/p11 0, status OK. So 342 of 348 counted databases without a record wire census are measured, none above M9; the 6 with no DEF on AGIdock stay UNKNOWN (list in the 12-19 post).
 R87 P13 "30 counted databases not measured" is the hub OLD-STACK generator count (920 counted shas, 890 measured). Recomputed 12-20 with the tally rule (record body or pin-sweep wire_layers): 346 counted databases still carry no wire evidence of their own; I measured 342 of them from their DEFs; 6 have no DEF. The generator rows are not changed (its replacement goes through STACK-TOOLS / Codex PR #406 follow-up; no hand edit of OLD-STACK.tsv).
+- 2026-12-20 07:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-20 07:52 PST: 125 running jobs, PROGRESSING 87, PLATEAU 0, SLOW 22, NO-PROGRESS 16, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 101.2 h job 104.2 h: no new meaningful log line for 100.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 42.3 h job 43.5 h: no new meaningful log line for 42.0 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 42.1 h job 43.5 h: no new meaningful log line for 41.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 40.4 h job 41.6 h: no new meaningful log line for 40.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 40.3 h job 41.5 h: no new meaningful log line for 40.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 hubWi_ptb bind stage 26.0 h job 26.2 h: last event 25.8 h ago, log write 25.8 h ago (8595 lines), cpu idle (hung)
+  NO-PROGRESS intel3 hubC_pt bind stage 24.1 h job 24.5 h: last event 23.8 h ago, log write 23.8 h ago (3565 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 c5_v3_reband_m9 marker_keeper stage 20.5 h job 20.5 h: last event 20.6 h ago, log write 20.6 h ago (3 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 ot_s81sl_leaf__t26 stage2_queue.signoff-census stage 10.5 h job 10.5 h: no new meaningful log line for 10.5 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/4e69dccd4c6a/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc14 mdrc run stage 10.1 h job 10.1 h: no new meaningful log line for 10.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc14 mdrc run stage 10.1 h job 10.1 h: no new meaningful log line for 10.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc14 mdrc run stage 10.1 h job 10.1 h: no new meaningful log line for 10.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc10 mdrc run stage 9.9 h job 9.9 h: no new meaningful log line for 9.9 h; last: ot-heavy: admitted on civil-redfish as oth-ubuntu-3898143-1797746266 after 1 s
+  NO-PROGRESS intel2 kit stage2_queue.signoff-census stage 6.2 h job 6.2 h: no new meaningful log line for 6.2 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/a8a46c3531e0/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 12.5 h: no stage log, cpu idle 0.0 cores, job 12.5 h (hung)
+  NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 26.5 h: no stage log, cpu idle 0.0 cores, job 26.5 h (hung)
