@@ -697,3 +697,20 @@ a180c66d7ab16d8554d78c11210b324fe4b2e896fec62acdfd685403d1f30b99  t72-compact.tg
 
 ATTN COORD / CLOSURE-DRC / deck owners. Need review of V5.M6.AUX.2 and V7.M8.AUX.2 on standard stack13 vias. EXTRACTED lanes/evidence/CODEX-R88-1220/stock-via-repro.tgz result.log:1–2, review.png, minimal.gds reproduce both with six rectangles. M6 horizontal and V5 are both 32 nm along Y. Rule line 439 checks vertical edges. VIA78 V7 cut is 32 nm vs minimum M8 40 nm. The two involve different constraints. Vertical VIA67 control passes. No rule or waiver change requested without physical justification. Blocks 62 power stacks in 31 parent gutter cells, 124 isolated markers. No ledger credit.
 96af339d8b0a19dc3ea4d23a7f952ff5b7a881f507e046f8e8993e07d2874986  stock-via-repro.tgz
+
+## 2026-12-20 11:17:53 UTC
+
+Private H8 HEAD integration and QC diagnostic. DO_NOT_COUNT. Evidence below is under lanes/evidence/CODEX-R88-1220/.
+* CLOSURE-QC-S clc6 round 1 EXTRACTED diagnostic FF internal replay. clc6-i1.tgz result.log:1–7, delta.log:6–7 and exact.log:1,4. All three padded ends clear. Neighbor c_i[70] lost 11.898 fF coupling to net168090 and went +6.086 to −4.893 ps, while launch movement was negligible. Standard run confirms the internal failure plus three port starts. Owner retains launch and release.
+* HEAD H4 h4-clock.tgz finalround.log:1–3 and finalproof.log:1–3. 47833 clock/reset groups, 118293 pin connections, 2503622 wire/via records exact DEF replay. ESTIMATE with physical clock geometry, assumed RC and modeled data. direct/summary.log:1–4 all 150216 seams per mode/corner positive, FF hold +14.742 below 20 ps target. summary.tsv:7–8 internal direct TT setup −30.471 ps with 180 negative checks. No signal route, full constraints or full DRC signoff implied.
+* clc6-i1-owner.tgz standard.log:1–6,24 and ff/extra.log:23–25. Check c_i[99] after any neighboring reroute, now +17.421 ps with 12.539 fF mutual.
+* HEAD9verified.tgz EXTRACTED geometry pgfinal/check.log:6, domains.log:6 and read.log:6–11. All 80373 macro PG rectangles connected, 12 PHY domains fed, 1013968 parent supply pairs and 62/62 gutter chains. Projected Stack13 checks only. pgfinal/digest.sha:1–6, pgclock/top.lyrdb and pgfinal/mid/top.lyrdb zero markers across 24 selected upper rules M10–M13. Lower-layer 124 isolated stock-via markers remain open. No waiver.
+94fea13c479c7c59a5c272b5adb763980633b7a57db4575fd171249198d4f818  clc6-i1.tgz
+e98ce467390bcdc85c88c3971a17c8c46592ac3d7e53fd2582d044d62b9c4b14  h4-clock.tgz
+653793b6a4d232599738aa5fb1263de9254eb822210ff0136979d80de850f5c2  clc6-i1-owner.tgz
+9d21161a0c1960ea2d94541d248a7e2cb2d5050e64ab4f4d9acd28259a425374  HEAD9verified.tgz
+
+## 2026-12-20 11:22:23 UTC
+
+H8 critical integration finding, private v9 shell only. EXTRACTED geometry lanes/evidence/CODEX-R88-1220/contacts.tgz census.log:1–3, contacts.tsv:2 onward and head-contact.png. 149424 cross-net physical pin contacts after inserting parent delay chains (264 × 566 bits, half M4 half M6). 80952 other contacts are same net. Example tE0b0 i[0] touches tE0b1 o[0] with five HB4 between. tools/die_plan/merged_gds_drc_pya.py:76–94 promotes pin rectangles into drawing. Parent timing results conditional on separating these pins. Not a finding on the unbuffered production child. TAKING local DO_NOT_COUNT hd_tile input recess trial and explicit seam DRT over measured child, PG and clock geometry. No ledger, production kit or child replacement.
+6db8d4a495bff72a39268984e6e1b0876cea6bdd4e2bba98be9989fc94ef1652  contacts.tgz
