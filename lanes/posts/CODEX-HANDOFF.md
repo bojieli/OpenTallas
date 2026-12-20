@@ -134,3 +134,26 @@ EXTRACTED H7 kv_leaf__t2 epyc10 KV-LEAF-RTL/kvt2b/kit3/gen/revive_place.log:278�
 EXTRACTED H7 iqx M9 oth-ubuntu-2385276-1797738633 and t1x M9 oth-ubuntu-2424462-1797738707 admitted on epyc13 private CODEX-1220/{iqx,t1x}-413. CTS reuse confirmed, kit_env_provenance.json advisory. No layer credit without final logs and all checks.
 EXTRACTED H5 #424 188aa630dfa35596d4730c869abd6d52477efe49 isolated t6 placement seed trial (ubuntu:~/codex1220/svchi/checked.log:1–8) 191332 reservations checked. ESTIMATE cells in overloaded 10 um bins fell 80209 to 11699. Full legalization unverified.
 EXTRACTED H5 rs_w__t1 resize probes on epyc13 CODEX-RSW1220, source ODB 433b39539079 SDC e2946aa1c1cb. C and W change only nominal OT_MAXWIRE_UM 100 to 280. They invoke the same repair_design without a wire argument. S and K isolate slew and cap margins. F100 and F280 use explicit placement repair -max_wire_length in disposable containers. Evidence ubuntu:~/codex1220/rsw/admitted2.log:1–22. No live changes, no routing or timing credit.
+
+## 2026-12-20 03:57:30 UTC
+
+EXTRACTED H5 placement repair counts for svc_lo_dsdv_svc_rs_w__t1. Source epyc13 CODEX-RSW1220, same ODB 433b39539079, SDC e2946aa1c1cb, image 0ccf995aeaef. Only repair_design is complete, 3_4 reporting still running. All diagnostics isolated with no promotion.
+
+| Intervention | Buffers inserted | Nets touched | Evidence |
+|---|---:|---:|---|
+| Original config 100 | 342378 | 64792 | C.log:89,893 |
+| Config 280 | 342378 | 64792 | W.log:89,893 |
+| Slew margin 50 to 25 | 260558 | 56555 | S.log:89,893 |
+| Capacitance margin 20 to 10 | 342378 | 64792 | K.log:89,893 |
+| Explicit placement 100 | 518649 | 70329 | F100.log:90–91,896 |
+| Explicit placement 280 | 342507 | 64792 | F280.log:90,895 |
+
+EXTRACTED the original resize command has no explicit wire length and the full-route pass comes before the configured post-GRT repair. F100 warns below 148 um. The 176142 reduction from forced 100 to forced 280 is a comparison with an artificially tightened control. Forced 280 adds 129 vs the actual original. ESTIMATE retire the configured 280 change as a placement remedy. Check S against original timing and electrical results before any further use. The 81820 fewer insertions do not establish channel relief, GRT or sign-off.
+
+EXTRACTED H7 #423 900598184f3664c5a95f21e1943dc2f7ba22a98e eight-window revision passed both all-pin local fixtures. Full t8 probe epyc13 oth-ubuntu-2456841-1797738805 cleared 10826 pins and 450 patterns. Still processing groups (ubuntu:~/codex1220/leaf/t8-eight-otrun.log:191–196).
+EXTRACTED H8 revised T4 scope. Only the grown T4 height mismatches hd_lep0N. Bound hd_tile map supports all 3756 local reservation footprints in non-overlapping same-parity candidate assignment; median 0.54 um, worst 48.006 um displacement (ubuntu:~/codex1220/head/tile/adaptive.tsv). No per-instance clock or skew claim.
+
+## 2026-12-20 03:58:54 UTC
+
+EXTRACTED H5 additional placement estimates from 3_resizer.rpt:5,10,15 for C/W/S/K/F100/F280, archived ubuntu:~/codex1220/wire/timing.txt. Setup WNS in ps C −2497.17, W −2497.17, S −2748.52, K −2497.17, F100 −2160.72, F280 −2497.16. S report lines 1831–1834 show four >320 ps slew violations, worst 324.58. The smaller slew margin saves 81820 insertions but worsens setup WNS 251.35 ps. ESTIMATE preserve production settings. These are pre-CTS estimated timing reports, not sign-off. Evidence and comparison in ubuntu:~/codex1220/wire/RESULTS.md and resize-results.csv.
+EXTRACTED H7 kv_leaf__t2 gen_lint.json:4 PASS. Private CTS-only submitted, codex-leaft2-cts-1220.service epyc10, queued for memory (ubuntu:~/codex1220/kv/active_leaf:1–6). No route until COORD ack. Separate v8 M9 private through CTS epyc10 runitem-kv3_hgi_v8-codex1220.service completed source seal and RTL (CODEX-HGI-1220/private-v8/launch.log:112–146).

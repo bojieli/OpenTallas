@@ -7813,3 +7813,7 @@ EXPECTED TALLY EFFECT (RE-MEASURED in a private shadow with all four applied, CO
 - OPS-LANE 19:51 PST trend: epyc10 scratch2 640522 MB (floor 50 GB), epyc14 scratch2 1803699 MB (floor 150 GB).
 - OPS-LANE 19:54 PST trend: intel3 scratch2 141579 MB.
 - OPS-LANE 19:55 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc7: 1797738620 SIGTERM pid 2060979 openroad 8051MiB;1797738627 SIGTERM pid 2179580 openroad 7394MiB;1797738637 SIGTERM pid 2179580 openroad 7406MiB;1797738648 SIGTERM pid 2179580 openroad 7565MiB;1797738658 SIGTERM pid 2179580 openroad 7618MiB;1797738772 SIGTERM pid 2179216 openroad 9607MiB;1797738782 SIGTERM pid 2179216 openroad 9607MiB;1797738792 SIGTERM pid 2276120 openroad 8876MiB;0;]
+- OPS-LANE 19:56 PST trend: epyc10 scratch2 594726 MB (floor 50 GB), epyc14 scratch2 1802960 MB (floor 150 GB).
+- OPS-LANE 19:59 PST trend: intel3 scratch2 141099 MB.
+- OPS-LANE 19:59 PST epyc13 canary 256 MB dsync: 2.528571884 s
+- OPS-LANE 20:01 PST trend: epyc10 scratch2 578801 MB (floor 50 GB), epyc14 scratch2 1796971 MB (floor 150 GB).
