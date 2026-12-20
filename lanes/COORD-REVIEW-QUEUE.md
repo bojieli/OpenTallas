@@ -86769,3 +86769,14 @@ intel3: ok
   - Margin is thin (990 vs 999). If a later reroute needs headroom, the 15-iteration setting (v4n: 1,386 -> 749) is the cheap lever, not a twin move.
 - 2026-12-20 07:06Z CLOSURE-QC-S TRIAL 2 RESULT (frozen route, six nets, fresh copy of fdcb4551): FALSIFIER HIT = RESTORE (the step db stays; trial copy epyc14 CLOSURE-QC-S/clc6_clean2 is evidence). What held: the freeze did exactly its job: "OT_FZ thaw OK: 293,392 unrelated nets carry their input wire byte for byte", 0 frozen nets dirtied by GRT, route selected 6 nets (the prediction "only the six change" is met by construction; no netdiff needed beyond the thaw check). What failed: shorts 3 -> 2 (not 0). Router log ends "Number of violations = 2, Short 1 1". Both remaining shorts are between a ripped net and a FROZEN unrelated neighbour that cannot move: (1) M2 x_su_c_p1_i__u_lane5_3_s6_q[428] vs u_ft_rsf_o_1/net99871 [436.333,541.188] 46x18 nm; (2) M3 u_ist_x_su_c_p1_i__u_lane5_3_6/net109848 vs u_ist_x_su_c_o__u_lane6_2_0/net79268 [439.884,552.055] 18x130 nm. Not run: sign-off timing (a restore ends the trial). PROPOSAL, awaiting COORD: trial 3 = same recipe, selected nets = the six + the two frozen partners net99871 and net79268 (8 nets, the minimal closure of the shorted pairs); prediction: shorts 0, DRC 0, thaw OK on every other net, TT >= 11.43, internal hold not worse than -9.96/27; falsifier: any short, any net outside the 8 changed, TT < 11.43. General rule for the column rounds: a short-clean set must be the CLOSURE of the short pairs (both nets of every pair), because the freeze holds every other net.
 - 2026-12-19 23:06 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 45 GB of 1007, scratch2 free 667 GB, load 369.40 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-19 23:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-19 23:07 PST FLEET HOSTS TABLE 2026-12-19 23:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 171 / 1007 | 3518 | 269.18 / 96 | ? / ? | -
+  epyc8 | 162 / 1007 | 627 | 266.81 / 96 | ? / ? | -
+  epyc9 | 244 / 1007 | 1857 | 236.37 / 96 | ? / ? | -
+  epyc10 | 549 / 1007 | 607 | 46.29 / 96 | ? / ? | -
+  epyc13 | 678 / 1007 | 3172 | 12.85 / 96 | ? / ? | -
+  epyc14 | 637 / 1007 | 1810 | 49.12 / 96 | ? / ? | -
+  intel3 | 676 / 1007 | 552 | 30.65 / 112 | ? / ? | -
+  intel2 | 45 / 1007 | 667 | 369.40 / 112 | ? / ? | MEM<100GB
