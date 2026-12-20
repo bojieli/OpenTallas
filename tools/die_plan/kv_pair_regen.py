@@ -224,7 +224,9 @@ def local_token_gate(text, home, root, face, wide=False):
 def gate_env(env0=None):
     """environment of the token gate: it builds two verilator benches, and the whole-die gate runs this step in a namespace whose home
     is read-only, so ccache (verilated.mk) must not be used (KV m2: "ccache: error: Read-only file system", no sim)"""
-    return dict(env0 or os.environ, PYTHONDONTWRITEBYTECODE="1", CCACHE_DISABLE="1")
+    # Verilator uses OBJCACHE ?= ccache. CCACHE_DISABLE still launches
+    # the wrapper, which fails on hosts without a ccache binary.
+    return dict(env0 or os.environ, PYTHONDONTWRITEBYTECODE="1", CCACHE_DISABLE="1", OBJCACHE="")
 
 
 def build_reason(gate):
