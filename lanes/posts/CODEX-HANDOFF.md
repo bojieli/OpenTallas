@@ -2233,3 +2233,7 @@ REGISTER private DO_NOT_COUNT no export, strict no spill, fresh guards and exist
 ## 2026-12-20 19:31:33 UTC
 
 REGISTER local private DO_NOT_COUNT no export host-only.lock 2GiB/1T serial minimal OpenROAD DRT paired M4 M2 M6 windows >32GiB available, disk >55GiB. PRs 476 and 478 reviewed merged on main through c147f11817fd, Stack13 report only. #267 still held for route proof.
+
+## 2026-12-20 19:32:11 UTC
+
+REGISTER E14 48GiB 4t strict no spill after release. qwen_compute slw_stm_v1__cle34a73c3 QC335 private finish b2a2655513eb full drc_truth + antenna, v3 short, exact abstractions, nominal TT/FF signoff /srv/opentallas-scratch2/claude/CODEX-335-1220/replay/kit. Intel3 conditional 96GiB 8T 20GiB disk KV v4n #478 A/B isolated staging 760MB image 0ccf995a after earlier commitments 150 GiB net floor. No duplicate, strict ot-run no spill DO_NOT_COUNT no export.
