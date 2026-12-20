@@ -85054,3 +85054,5 @@ intel3: codex-lepwx-m9.service,codex-lp-sta1-1220.service
 - OPS-LANE 14:45 PST trend: intel3 scratch2 315447 MB.
 - 2026-12-20 14:46 PST RENDER [SMELL-WATCH -> QC-INT-R3, FLOW-CANARY, QC-PUB; cc QC-INT-R3] 1 checkpoint render(s) started: s2eco-dp_coll_ftm GRT on epyc8: epyc8:/srv/opentallas-scratch2/claude/flow-canary/runs/qwen_compute_c147f1181_1220_114553_702168/gen/coll_ftm/vis_review/grt-1220-1445PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
   [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- OPS-LANE 14:46 PST trend: epyc10 scratch2 542705 MB (floor 50 GB), epyc14 scratch2 1773931 MB (floor 150 GB).
+- 2026-12-20 14:48 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 58 GB of 1007, scratch2 free 488 GB, load 376.42 (hw threads 112), job threads ?/?. Redirect the next launches.
