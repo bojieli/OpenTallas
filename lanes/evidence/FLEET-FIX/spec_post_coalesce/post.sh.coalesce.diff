@@ -1,0 +1,34 @@
+--- post.sh.before
++++ post.sh.after
+@@ -74,4 +74,31 @@
+ # first line as is, later lines indented (so the view keeps them in this post's block)
+ body=$(printf '%s\n' "$text" | awk 'NR==1{print; next} {sub(/^[ \t]*/, "  "); print}')
++# FLEET-FIX R88 Q42: opt-in coalescing of repeated status posts.  lanes/POST-COALESCE.tsv rows "LANE<TAB>ERE<TAB>SECONDS": a post to LANE whose first line matches ERE is
++# a repeat when its digit-normalised body (stamp removed, every digit run -> 0) equals the last one sent for the same LANE + matched text and fewer than SECONDS passed:
++# it is not written (exit 0, one line on stderr), only counted.  The next post that goes out says "[repeated N times since HH:MM]".  No row = no change in behaviour.
++_ct="$C/lanes/POST-COALESCE.tsv"
++if [ -f "$_ct" ] && [ "$auto" != 1 ]; then
++  _l1=$(printf '%s\n' "$body" | head -1)
++  while IFS=$'\t' read -r _cl _ce _cs _rest; do
++    [ -n "$_cl" ] && [ "${_cl#\#}" = "$_cl" ] && [ "$_cl" = "$lane" ] || continue
++    _m=$(printf '%s\n' "$_l1" | grep -oE -m1 "$_ce" | head -1) || true
++    [ -n "$_m" ] || continue
++    _cd="${POST_COALESCE_DIR:-$HOME/.local/state/post-coalesce}"; mkdir -p "$_cd"
++    _st="$_cd/$(printf '%s' "$lane|$_m" | sha256sum | cut -c1-20)"
++    _nb=$(printf '%s\n' "$body" | sed '1s/^- [0-9-]\{10\} [0-9:]\{5\} [A-Z]* //' | sed 's/[0-9][0-9]*/0/g' | sha256sum | cut -c1-20)
++    _now=$(date +%s); _oh=""; _ot=0; _on=0; _os=0
++    [ -f "$_st" ] && { read -r _oh _ot _on _os < "$_st" || true; }
++    if [ "$_oh" = "$_nb" ] && [ $((_now - ${_ot:-0})) -lt "${_cs:-3600}" ]; then
++      echo "$_oh $_ot $(( ${_on:-0} + 1 )) $([ "${_on:-0}" = 0 ] && echo "$_now" || echo "$_os")" > "$_st"
++      echo "post.sh: coalesced (same normalised post as the one sent $(( _now - _ot )) s ago; $(( ${_on:-0} + 1 )) suppressed)" >&2
++      exit 0
++    fi
++    if [ "${_on:-0}" -gt 0 ]; then
++      body=$(printf '%s\n' "$body" | awk -v n="$_on" -v t="$(date -d "@$_os" '+%H:%M')" 'NR==1{print $0 " [repeated " n " times since " t "]"; next} {print}')
++    fi
++    echo "$_nb $_now 0 0" > "$_st"
++    break
++  done < "$_ct"
++fi
+ if [ "$auto" = 1 ]; then
+   nf="lanes/posts/$lane.md"
