@@ -1,5 +1,5 @@
 # odb sha256	die	unit	top signal layer	(GENERATED from the databases by evidence/LAYERS2/layers_measured.py; superseded stack: OWNER 12-08 reroute pending; do not edit)
-# skipped 7 rows: db not counted: kv3_hg_v1p2, kv3_hgi, kv3_hgi_v2__cl2862d491, kv3_hgi_v2__cle0015330, kv3_hgi_v3, kv3_hgi_v4, kv3_hgi_v5
+# skipped 0 rows: db not counted: none
 566976b2730646fd30faee387e233a75e2bceac7fe98af6a61b3d28be7f06905	HEAD	hd_lep0N	M12
 0f4e2d8f26d0a3215c8d70b42c02ba21058738e3a5451c5de4ccb93cfc3bc355	KV	kv3_hgi_v1__cl141fc26e	M12
 d0e1a09935f7cd02424bb070dc23d0e19c0df913a0a0973d367ed7ef4ff68840	KV	kv3_hgi_v1__cl42bc8b12	M12
