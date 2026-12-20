@@ -2758,3 +2758,53 @@ Prediction: M11 total <= 999 is NOT claimed. The claim is that the H overflow at
      - the new record's db sha.
   3. Dry diff to COORD with the base sha at that time. COORD decides the admission-changing bind there and gives the write. Nothing written until then.
 - No outer flock around m11_exception.py.
+
+### 12-20 ~15:30Z ot_s81sl_leaf__t72: taken over from S81-LEAF-OVF (COORD BLOCKER-PUSH); READ-ONLY
+Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot_s81sl_leaf__t72. This is the 7,453 run; I found no "xv5_m11" dir on epyc13. Its macro_place matches the plan-of-record positions (+track offsets). DIE 1494.72 x 1278.72, M11.
+
+**Final GRT-0096 table** (EXTRACTED, 5_1_grt.log:1420-1435):
+| layer | overflow |
+|---|---|
+| M2 | 0 |
+| M3 | 14 |
+| M4 | 1 |
+| M5 | 13 |
+| M6 | 3,218 |
+| M7 | 9 |
+| M8 | 3,407 |
+| M9 | 14 |
+| M10 | 772 |
+| M11 | 5 |
+| **Total** | **7,453** (Max H 24 / Max V 18) |
+
+- 99.3% of the overflow sits on M6/M8/M10.
+
+**Axis, from the reports (EXTRACTED):**
+- congestion-5.rpt (2,363 markers, sum 7,880): **Vertical 7,732 vs Horizontal 148, V share 0.981.**
+  - So this stack reports M6/M8/M10 congestion as VERTICAL. The rules' comment "M2 M4 M6 M8 horizontal" is the plain asap7 map, not this kit's.
+- congestion-10.rpt holds only 18 markers (59 of 7,453 = 0.8%). It is not representative.
+  - The stop record's CHANNEL class (channel 91%, hot box [1118,645,1161,688] 81%, worst gap 28.1 um) comes from that tiny report.
+  - A reclass with current rules (`reclass_next_iteration.py --out`, read-only) reproduces CHANNEL on it.
+
+**Bin table** (43-um bins, congestion-5): [1204,602] 2,401; [1161,602] 1,759; [1204,645] 1,244; [1161,645] 1,067; [1118,602] 579; [1118,645] 477.
+- That is the 28.08-um channel between g_ln[14] (x 1036.80-1151.28, y 596.16-710.64) and g_ln[2] (x 1179.36-1293.84, y 622.08-736.56), plus g_ln[2] itself.
+- About 51% sits in the channel area.
+
+**Does CHANNEL hold by the project's own test?**
+- In failfast_rules.cong_classify the axis test (CONG_AXIS_SHARE 0.85) is the FALLBACK. CHANNEL (channel share >= 0.4) and OVER-MACRO are decided before it. So the rules do not turn a V-dominated CHANNEL into V-STARVED.
+- On a representative report it would be CHANNEL or OVER-MACRO, and V-dominated (0.98).
+- Either way the lever is the same:
+  - CHANNEL's widen_axis is x when V >= H.
+  - V-STARVED's fix is an M9 grant, which is moot: the kit already routes to M11, "else widen in x".
+- **Lever: widen the g_ln[14] | g_ln[2] channel in x.**
+
+**Slack:**
+- Slot s_7N_L1 (orient MY), box x 21185.28-22680.0, y 19690.56-20969.28. Free gap on all four sides = 0 um, so no outline growth without a cascade (the cascade is shelved).
+- Inside the outline, the east column (10 cores at x 1179.36 and 1321.92) can move +34.56 um (540 x 0.064, site-aligned). The new east edge would be 1470.96, inside the 1494.72 outline. The channel would go 28.08 -> 62.64 um.
+- Cost: the strips it would cover hold about 100 plan objects. These are the fixed clock band ft1_i (band_fixed_um + landing_contract bands), 31 landing_contract relays, 13 landing_writer_start stages, 37 internal-station points and 1 relay site.
+- ft1_i is the band LEAF-2'"'"'s replace-only t72 event (f372142d300e) already changes. **So no clean op list from me:** a t72 channel event must be composed WITH LEAF-2'"'"'s ft1_i rect change, not alone.
+
+**Next (no launch):**
+- I will ask S81-LEAF-2 for its ft1_i rect values.
+- Then I will draft one combined op list (east column +34.56 with its 10 core taps, and the landing objects shifted with the band) for S81-SVC-PLAN to gate fresh on 33aebeb7.
+- Prediction for that event arm, to be registered with the ops: the channel bins (x 1118-1247, y 559-688) fall >= 50% on GRT-9130 at iteration 10.
