@@ -84597,3 +84597,8 @@ REGISTER QC336 local serial source and PG pilot 16GiB/1T after QC326 and prior w
 REGISTER E8 HEAD east private serial follow-on after prior canary/T2/T12/HEAD+QC stage2 commitments. SHORT profile 32GiB then separate 64GiB overlapping 4 diagnostic windows serial, disk 30/60GB, native net >240 physical net >350 disk net >200 GiB, retain measured full deck need, no export. E14 rather than E10 QC isolated staging only if prior reservations clear, 8GiB 2T disk 20GiB, no postbind launch.
 ## 2026-12-20 20:21:54 UTC
 REGISTER S81 local 135 MiB M2 L4, 20GiB total cap (Docker 18GiB host 1.5GiB) 1T light-odb.lock after M4 and prior workers, >44GiB available >58GiB disk plus retain 55GiB floor, no credit until verified.
+- 2026-12-20 12:22 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797798138 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+## 2026-12-20 20:22:31 UTC
+REGISTER QC336 local timing pilot after DRT, serial light-odb.lock 15GiB 1T >38GiB free, refill shorts PG and paired RCX FF TT. Retain disk floor 55GiB, precedence to existing waiters, no signoff credit until verified. KV v4ne existing 512MiB 1T local valid-bit experiment.
+## 2026-12-20 20:23:41 UTC
+REGISTER RR H1 private 8GiB 1T local light-odb.lock after prior users, require >38GiB available, disk >60GiB, preserve 55GiB, 016f78086baf clone DRC, no release. Intel3 H31 post-DPL 24GiB 2T 4GB replacement after place31, serial only if other commitments clear and net >150GiB physical and disk. No exports.
