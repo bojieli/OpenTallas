@@ -2864,3 +2864,15 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
     - (a) if t8-dual-m9-drt routes clean, convert it to the production record (remove the probe markers, then short scan, PG and export by me as record owner), with no second route;
     - (b) a separate production M9 route by me from the same 5_1_grt.odb.
   - I prefer (a): it avoids a duplicate route. No launch from me until COORD and Codex agree.
+
+### 12-20 ~17:20Z t8-dual record: COORD option (a) recorded; MARKER FLAG for COORD
+- **COORD rule:** Codex's t8-dual-m9-drt (oth-ubuntu-2746014-1797781020) is the only M9 detailed route. I launch nothing. I am the single record owner. Codex's M11 route (oth-ubuntu-1614673-1797777396) is evidence only.
+- **Condition (1) check, done now: the kit as run CARRIES markers.**
+  - epyc13 CODEX-LEAF-1220/t8-dual-m9-drt/gen/ot_s81sl_leaf__t8 has **DO_NOT_COUNT**, **LAYER_PROBE** and **PROBE.json**.
+  - The DO_NOT_COUNT text is inherited from an older kit: "CLOSURE-LEAF-COL 12-19: M11 exact-view MEASUREMENT kit of ot_s81sl_leaf__t8 (no M10-M11-EXCEPTIONS row); never counted, never exported". The kit itself is config M9.
+  - Per COORD I do NOT strip any marker. **COORD to rule:** accept this run as the record source despite the markers, or name another path.
+- **Ready once COORD rules and the run exits clean:**
+  - a sha-verified copy plus holder;
+  - short scan, PG, and the record writer on the copy, citing hcpost 6d30752d8cca3bd7, 4_cts b8b78387..., macro_place 72d2ab2a1c9e2264, strict-pair M9 GRT 693 (t8-dual-m9 5_1_grt.log:1411/1424) and M11 55 (t8-dual 5_1_grt.log:1420);
+  - mark OUTLINE/PRIVATE-PLACEMENT "owed plan row".
+  - No ledger row is needed (M9 <= 999).
