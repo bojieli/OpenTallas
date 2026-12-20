@@ -1,0 +1,1 @@
+- 2026-12-20 10:18 PST DONE [CODEX-KV-V4N-1220] ot-run oth-ubuntu-1184526-1797788195 on civil-redfish: rc=0 after 2520 s, ended 18:18:33, log /srv/opentallas-scratch2/claude/CODEX-KV-V4N-1220/egress/full/check.dispatch.log, cmd: --mem 128 --threads 8 --hosts epyc10 --strict-host --no-spill --disk 25 --dir /srv/opentallas-scratch2/claude/CODEX-KV-V4N-1220/egress/full 
