@@ -87892,3 +87892,6 @@ b1d8d474c0624bae571fb1f93dbc2600d40b8e623eec8dcba5cd1653a319010a  h2-r12.tar.gz
 f0977558d3c458cfa751528f6e4b31e9b848b72762994314f973879caaa42c2f  c7.tgz
 f2ee9ed00d8e0b1e68460f206de0e6f27b280ada4a2f1581581aaeb937f3372a  drain.tgz
 - 2026-12-20 01:40 PST FLEET epyc8 disk 01:40 PST: 93% used, 567 GB free
+- OPS-LANE 01:41 PST trend: intel3 scratch2 599001 MB.
+- OPS-LANE 01:41 PST trend: epyc10 scratch2 605017 MB (floor 50 GB), epyc14 scratch2 1843116 MB (floor 150 GB).
+- 2026-12-20 09:41 UTC: dsdv_slice_c1x_C__t3 M9 GRT-only arm build REFUSED: rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1356) [sender=3.4.1]
