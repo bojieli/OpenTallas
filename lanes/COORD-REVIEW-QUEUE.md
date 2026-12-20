@@ -84985,3 +84985,4 @@ HEAD private c147 tile baseline in detailed routing. In paired TT after CTS the 
   epyc14 | 681 / 1007 | 1741 | 14.12 / 96 | ? / ? | -
   intel3 | 712 / 1007 | 305 | 44.45 / 112 | ? / ? | -
   intel2 | 75 / 1007 | 502 | 375.01 / 112 | ? / ? | MEM<100GB
+- 2026-12-20 14:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
