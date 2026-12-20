@@ -84402,3 +84402,4 @@ REGISTER E9 sequential after single6 20GiB/2T/<5GB read-only extraction of dpl23
 REGISTER E9 private CTL segM4 48GiB 8T behind T7 and earlier balances >440GiB free, native strict no spill same insertion ODB, visually inspect M4–M7 signal guides before DRT M2–M7. No placement/clock changes or promotion. DO_NOT_COUNT no export.
 ## 2026-12-20 19:41:14 UTC
 REGISTER E10 private C466 diagnostic CTS continuation 80GiB 8T 12GiB after pilot release and post-pair checks >300GiB plus existing commitments. Local S81 M4 2GiB 1T host-only.lock >32GiB read-only dbWireDecoder and GCell reduction. E9/E10 HEAD ROM read-only archived generator and metadata pull <=50MB. DO_NOT_COUNT no export strict no spill.
+- 2026-12-20 11:41 PST FLEET hourly rt/current promotion: 85ad31c09c7b -> c147f11817fd (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
