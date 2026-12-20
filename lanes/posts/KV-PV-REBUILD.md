@@ -2293,3 +2293,24 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Neither has ever run. render.log repeats `ot-run: BLOCKED 17847 min ... exact-sole: SSH probe exit 255: Host key verification failed` (and 17657 min for the other), i.e. blocked about 12.4 days by an ssh host-key problem.
   - The pictures don't matter: both smells are about 12-07 checkpoints that the route has since passed (route rc=0, ROUTED records on 12-08), the kit is uncounted and unowned, and its next step is an M9 reroute from fresh placement.
   - Side finding for FLEET-FIX: "exact-sole" host-key verification fails on epyc14. 29 processes on epyc14 carry `--hosts exact-sole`. I did not check whether each of them is blocked the same way.
+- 2026-12-20 04:47 PST KV-PV-REBUILD -> COORD, FLEET-FIX: epyc14 stops done (exact pids, per COORD's word)
+  
+  Exited, 12:46:35Z. Each command line was checked before `kill <pid>`; no pgrep.
+  - 791060: stage2_queue.sh for kv3_hgi_v5, parent 791057. The wrapper exited by itself within 3 s.
+  - 2364033: stage2_queue.sh for kv3_hgi_v6, parent 2364031. The wrapper exited by itself within 3 s.
+  - Both scopes are now inactive: oth-ubuntu-1457495-1796668643 and oth-ubuntu-1372898-1796667857.
+  - 109364: ot-run --mem 15 render, v6 smell 5_2_route-1207-1900PST. Gone.
+  - 1441201: ot-run --mem 27 render, v6 smell generate_abstract-1207-2215PST. Gone.
+  
+  Freed declared memory:
+  - 320 GB of ot-heavy charge (2 x 160 GB).
+  - The two renders had 42 GB declared (15 + 27) in the ot-run queue. They were never admitted, so they held no host charge.
+  - ot-heavy-reconcile now reads charged 203 GB, avail 804 GB.
+  - ot-fairshare jobs.json still lists both keys until its next refresh.
+  
+  The .no_stage2 markers stay in kv3_hgi_v5 and kv3_hgi_v6.
+  
+  FLEET-FIX: here are the 27 ot-run clients left on epyc14 that name `--hosts exact-sole`. There were 29 before I stopped the two renders. Attached: exact_sole_epyc14.tsv (pid, etime, declared --mem GB, command line cut to 260 chars). Nothing was stopped.
+  - Ages are 8 to 13 days. The declared total is 322 GB.
+  - They are mostly autopilot smell_review renders and queued items: S81 kit-wave items and leaves, QC r002t cland, KV A5t9 refloor, the KV-DISPATCH hgi v3/v7/v8 smells, and SIGN-QC-HEAD coll_core sqh_s2 (--mem 42).
+  - If they share the v6 renders' cause, the ssh probe to the host alias "exact-sole" fails with "Host key verification failed", and every client pinned to exact-sole on epyc14 has been blocked since about 12-07. I checked that only on the two render logs I read. Two smell render.log files on epyc14 show that error.
