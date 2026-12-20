@@ -1,4 +1,6 @@
 lane	since	reason
+DIE-ASSEMBLY	2026-12-20 03:30	not live (COORD R86 P45)
+DIE-QC	2026-12-20 03:30	not live (COORD R86 P46)
 CODEX-B3	2026-12-05 19:18	first-race Codex lane, agent gone (COORD order 12-05, LEDGER-INTEG); posts are monitor/templated lines; revived only by lanes/heartbeat/CODEX-B3 newer than since
 CODEX-G3	2026-12-05 19:18	first-race Codex lane, agent gone (COORD order 12-05, LEDGER-INTEG); posts are monitor/templated lines; revived only by lanes/heartbeat/CODEX-G3 newer than since
 CODEX-K	2026-12-05 19:18	first-race Codex lane, agent gone (COORD order 12-05, LEDGER-INTEG); posts are monitor/templated lines; revived only by lanes/heartbeat/CODEX-K newer than since
