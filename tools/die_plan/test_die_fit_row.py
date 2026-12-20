@@ -439,3 +439,54 @@ def test_a_die_bound_pin_swaps_only_with_the_row_this_tool_wrote(tmp_path, capsy
         assert (a["record"], a["odb_sha256"]) == ("2" * 64, Y) and "SWAP VIA DIE-BOUND PIN" in err
     else:
         assert (a["record"], a["odb_sha256"]) == ("1" * 64, X) and "candidate waiting: KV a" in err and "SWAP VIA DIE-BOUND PIN" not in err
+
+
+@pytest.mark.parametrize("change", ["ok", "wrong_die", "wrong_unit", "wrong_db", "prefix", "mismatch",
+                                     "absent", "extra", "truncated", "duplicate", "ambiguous", "unrelated", "unknown", "no_path"])
+def test_live_archive_candidate(tmp_path, change):
+    # Same header and status as the hd_lep0N_w export on 12-20.
+    header = "die element kind record db rtx_db size sha256 pack meta status src".split()
+    fields = ["s81_head", "hd_lep0N_w", "t", OTHER, "", "/export/6_final.odb", "849235870",
+              SHA, "display", "meta", "RTX-FULL-AGI-META", "source"]
+    if change == "wrong_die":
+        fields[0] = "qwen_compute"
+    if change == "wrong_unit":
+        fields[1] = "hd_lep0N"
+    if change == "wrong_db":
+        fields[7] = OTHER
+    if change == "prefix":
+        fields[7] = SHA[:12]
+    if change in ("mismatch", "absent"):
+        fields[10] = "SHA-DIFFERS-FROM-RECORD" if change == "mismatch" else "NO-DB"
+    if change == "unknown":
+        fields[10] = "UNVERIFIED"
+    if change == "no_path":
+        fields[5] = ""
+    if change == "extra":
+        fields.append("extra")
+    if change == "truncated":
+        fields.pop()
+    if change in ("duplicate", "ambiguous"):
+        header.append("sha256" if change == "duplicate" else "odb_sha256")
+        fields.append(OTHER)
+    if change == "unrelated":
+        header[5] = "other"
+    ix = tmp_path / "archive.json"
+    ix.write_text(json.dumps({"agidock_index_tsv": "\t".join(header) + "\n" + "\t".join(fields) + "\n"}))
+    assert D.is_candidate("HEAD", "hd_lep0N_w", SHA, index=ix) == (change == "ok")
+
+
+@pytest.mark.parametrize("errors", [
+    ["interior pins: [Errno 2] No such file or directory: 'sink_bins_8.json'"],
+    ["interior pins 3", "interior pins: missing tap"],
+    ["interior pins 3 truncated"],
+    [None],
+])
+def test_partial_plan_ports_refuse_dry_run_and_write(tmp_path, capsys, errors):
+    # planports.py emits the bus pins even if interior pin generation failed.
+    files = make(tmp_path, verdict_ports={"pins": {"a[0]": pp()}, "errors": errors})
+    before = files[-1].read_bytes()
+    for extra in ((), ("--write",)):
+        assert D.main(args(*files, *extra)) == 2
+        assert "NOT-CHECKED" in capsys.readouterr().err
+        assert files[-1].read_bytes() == before
