@@ -161,14 +161,15 @@ def retry_driver(driver, boxes):
     return driver.replace(mark, "set ::ot_hei_retry_boxes {" + rows + "}\n" + mark)
 
 
-def drv_tcl(slot_radius_um=None):
+def drv_tcl(slot_radius_um=None, avoid_frozen_m2=False):
     """the insert driver; slot_radius_um (opt-in) widens the free-site search around a capture pin (insert default 7.2 um): a hard-core
     edge with hundreds of padded pins has no site that close (PARENT2 12-05: slw_su_l0 u_lane0/c_i[105]).  Recorded in RESULT.json."""
-    if slot_radius_um is None:
-        return DRV
+    settings = "set ::ot_hei_avoid_frozen_m2 1\n" if avoid_frozen_m2 else ""
+    if slot_radius_um is not None:
+        settings += "set ::env(OT_HOLD_SLOT_RADIUS_UM) %g\n" % slot_radius_um
     mark = "source /ro/hold_eco_internal_insert.tcl\n"
     assert DRV.count(mark) == 1
-    return DRV.replace(mark, "set ::env(OT_HOLD_SLOT_RADIUS_UM) %g\n" % slot_radius_um + mark)
+    return DRV.replace(mark, settings + mark)
 
 
 DIE_SPOT_LAYERS = "M1 M2 M3 M4 M5 M6 M7 M8 M9"      # die_bays.py: for a "die_clock" spot anything drawn counts (cell, signal wire on any layer)
@@ -652,6 +653,7 @@ def main(argv=None):
     ap.add_argument("--avoid-short-scan", type=Path, help="HB4 retry only: prior short_scan.json from this block in the same coordinate frame. Exclude pad sites within 36 nm of projected short boxes. Does not obstruct routing or replace the fresh scan.")
     ap.add_argument("--die-spots", help="die clock-spot list (x0 y0 x1 y1 um, block frame, die_spots/<die>/<type>.tsv): no pad cell is placed on a spot and the ECO route avoids them (obstructions on --die-spots-layers, removed before the database is written)")
     ap.add_argument("--die-spots-layers", default=DIE_SPOT_LAYERS, help="routing layers the spots are obstructed on during the ECO route (default every signal layer M1-M9: the die spot check counts a cell, a signal wire on ANY layer, or PG above M2 inside the box, die_bays.py)")
+    ap.add_argument("--avoid-frozen-m2", action="store_true", help="reject HB4 sites crossed by unrelated M2 wires or via enclosures (use with --freeze-unrelated --slot-radius-um 20)")
     ap.add_argument("--slot-radius-um", type=float, help="free-site search radius around a padded capture pin (default: the insert's 7.2)")
     ap.add_argument("--insert-tcl", help="custom insert script run in place of the HB4 insert (needs --plan-file in that script's format)")
     ap.add_argument("--insert-corner", default="tt", choices=("tt", "ff"), help="libraries of the --insert-tcl session (default tt)")
@@ -683,6 +685,10 @@ def main(argv=None):
         raise SystemExit("%s exists and is not empty (never overwrite a previous ECO)" % out)
     previous = a.resume_route_from.resolve() if a.resume_route_from is not None else None
     prior = route_checkpoint(previous, base, kit, a.name, routed) if previous is not None else None
+    if a.avoid_frozen_m2 and custom is not None:
+        raise SystemExit("--avoid-frozen-m2 requires the standard HB4 insert")
+    if a.avoid_frozen_m2 and prior is not None and not prior.get("avoid_frozen_m2"):
+        raise SystemExit("cannot enable --avoid-frozen-m2 on an unguarded saved insert")
     if previous is not None and (prior is None or a.dry_run or not a.first_signoff):
         raise SystemExit("--resume-route-from needs a matching legal insert and --first-signoff")
     user = ["-u", "%d:%d" % (os.getuid(), os.getgid())]
@@ -711,7 +717,7 @@ def main(argv=None):
     if prior is not None:
         for f in RESUME_FILES:
             link_readonly(previous / f, out / f)
-        for key in ("steps", "limits", "custom_insert", "supplied_plan", "slot_radius_um", "avoid_short_scan"):
+        for key in ("steps", "limits", "custom_insert", "supplied_plan", "slot_radius_um", "avoid_frozen_m2", "avoid_short_scan"):
             if key in prior:
                 res[key] = prior[key]
         res["resumed_from"] = str(previous)
@@ -789,7 +795,7 @@ def main(argv=None):
             if setup_frame is not None:
                 res["setup_vclk"] = {"clock": setup_frame[0], "latency_ps": float(setup_frame[1])}
         shutil.copy(out / "plan.tsv", out / "ins" / "plan.tsv")
-        driver = custom_drv_tcl(custom.name, setup_frame) if custom is not None else drv_tcl(a.slot_radius_um)
+        driver = custom_drv_tcl(custom.name, setup_frame) if custom is not None else drv_tcl(a.slot_radius_um, a.avoid_frozen_m2)
         if a.die_spots:
             shutil.copyfile(a.die_spots, out / "ins" / "spots.tsv")           # mounted as /out/spots.tsv in the insert and the route sessions
             driver = driver.replace("source /ro/hold_eco_internal_insert.tcl\n", "set ::env(OT_HEI_SPOTS) /out/spots.tsv\nsource /ro/hold_eco_internal_insert.tcl\n") if custom is None else driver
@@ -821,6 +827,10 @@ def main(argv=None):
                 kind = "cause not classified"
             return finish(3, "insert failed (ins/drv.log): %s; %s" % (note, kind))
         drv_log = (out / "ins" / "drv.log").read_text()
+        if a.avoid_frozen_m2:
+            if "OT_HEI frozen_m2 rejected_sites " not in drv_log:
+                return finish(3, "missing frozen M2 guard evidence from insert")
+            res["avoid_frozen_m2"] = True
         net_viol = [ln for ln in drv_log.splitlines() if ln.startswith("OT_LIMIT")]
         if net_viol:
             res["limits"]["violations"] = net_viol

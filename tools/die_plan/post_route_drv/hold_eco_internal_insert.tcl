@@ -15,6 +15,67 @@ proc ot_hei_read_plan {path} {
   close $fh
   return $rows
 }
+# Index the input dbWires once, before insert_buffer can split a net. A via's
+# union bbox can extend past M2, so project only its M2 enclosures.
+proc ot_hei_index_m2 {blk bin} {
+  set bins {}
+  set itr [odb::dbWirePathItr]; set path [odb::dbWirePath]; set ps [odb::dbWirePathShape]
+  foreach net [$blk getNets] {
+    if {[$net getSigType] in {POWER GROUND}} continue
+    set wire [$net getWire]
+    if {$wire eq "NULL"} continue
+    set name [$net getName]
+    $itr begin $wire
+    while {[$itr getNextPath $path]} {
+      while {[$itr getNextShape $ps]} {
+        set s [$ps cget -shape]
+        if {[$s isVia]} {
+          set via [$s getTechVia]
+          if {$via eq "NULL"} { set via [$s getVia] }
+          if {![info exists m2($via)]} {
+            set m2($via) {}
+            foreach b [$via getBoxes] {
+              if {[[$b getTechLayer] getName] eq "M2"} { lappend m2($via) $b }
+            }
+          }
+          set boxes $m2($via)
+          if {![llength $boxes]} continue
+          set p [$ps cget -point]
+          set dx [$p getX]; set dy [$p getY]
+        } else {
+          if {[[$s getTechLayer] getName] ne "M2"} continue
+          set boxes [list $s]; set dx 0; set dy 0
+        }
+        foreach b $boxes {
+          set x0 [expr {$dx + [$b xMin]}]; set x1 [expr {$dx + [$b xMax]}]
+          set y0 [expr {$dy + [$b yMin]}]; set y1 [expr {$dy + [$b yMax]}]
+          set box [list $x0 $y0 $x1 $y1 $name]
+          for {set x [expr {$x0 / $bin}]} {$x * $bin < $x1} {incr x} {
+            for {set y [expr {$y0 / $bin}]} {$y * $bin < $y1} {incr y} {
+              dict lappend bins $x,$y $box
+            }
+          }
+        }
+      }
+    }
+  }
+  return $bins
+}
+
+proc ot_hei_m2_blocked {bins bin selected current x0 y0 x1 y1} {
+  for {set x [expr {$x0 / $bin}]} {$x * $bin < $x1} {incr x} {
+    for {set y [expr {$y0 / $bin}]} {$y * $bin < $y1} {incr y} {
+      if {![dict exists $bins $x,$y]} continue
+      foreach box [dict get $bins $x,$y] {
+        lassign $box a b c d name
+        if {$a < $x1 && $x0 < $c && $b < $y1 && $y0 < $d &&
+            $name ne $current && ![dict exists $selected $name]} { return 1 }
+      }
+    }
+  }
+  return 0
+}
+
 # A retry after the short scan failed. Project the old markers onto placement
 # rows with a 36 nm clearance. Leave the routing geometry and net set alone.
 proc ot_hei_avoid_shorts {boxes rows rowh dbu} {
@@ -100,6 +161,12 @@ proc ot_hei_run {} {
     close $fh_sp
     puts "OT_HEI die spots busy: $sp_n"
   }
+  set guard [info exists ::ot_hei_avoid_frozen_m2]
+  if {$guard} {
+    set m2 [ot_hei_index_m2 $blk $dbu]
+    set mh [$master getHeight]
+    set selected {}; set rejects 0
+  }
   if {[info exists ::ot_hei_retry_boxes]} {
     ot_hei_avoid_shorts $::ot_hei_retry_boxes $rows $rowh $dbu
   }
@@ -166,18 +233,26 @@ proc ot_hei_run {} {
       }
     }
     set cands [lsort -integer -index 0 $cands]
+    # Only exempt this net and successful earlier insertions. A later plan
+    # row can still be skipped, leaving its original net frozen.
+    if {$guard} { set current [$oldnet getName] }
     set chosen {}
     foreach c $cands {
       lassign $c d px ry ror
       set clash 0
       foreach s $chosen { lassign $s sx sy; if {$sy == $ry && $px < $sx + $mw && $sx < $px + $mw} { set clash 1; break } }
       if {$clash} continue
+      if {$guard && [ot_hei_m2_blocked $m2 $dbu $selected $current $px $ry [expr {$px+$mw}] [expr {$ry+$mh}]]} {
+        incr rejects
+        continue
+      }
       lappend chosen [list $px $ry $ror]
       dict lappend occ $ry [list $px [expr {$px + $mw}]]
       if {[llength $chosen] == $n} break
     }
     # SIGN-S81 12-07: one end without a free site is that end's problem, not the pass's (2818 ends / 4236 pads were lost to one)
     if {[llength $chosen] < $n} { puts "OT_HEI skip no_site capture $capture: [llength $chosen] of $n within $radius um"; incr skipped $n; continue }
+    if {$guard} { dict set selected $current 1 }
     # remove removable filler under the chosen slots
     foreach s $chosen {
       lassign $s px ry ror
@@ -255,6 +330,7 @@ proc ot_hei_run {} {
     incr nruns
   }
   close $out
+  if {$guard} { puts "OT_HEI frozen_m2 rejected_sites $rejects" }
   # fail closed: every cell we report must still be in the block, and the census must match the plan
   foreach nm $allnames { if {[$blk findInst $nm] eq "NULL"} { error "OT_HEI inserted cell lost: $nm" } }
   set want 0; foreach row $plan { incr want [lindex $row 1] }

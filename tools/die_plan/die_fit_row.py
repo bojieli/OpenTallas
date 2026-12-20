@@ -14,7 +14,7 @@ Default is a DRY RUN: the one row and the unified diff the append would make; th
 way to pass one in.
 
 The database must be known: a row of the tally for (die, unit) with this odb_sha256 (stage1 / signed from that row), or, for a pin-swap target that is still
-an uncounted CANDIDATE, a row of --candidates (lanes/CANDIDATES-WAITING.tsv) or --index (archive index, odb_sha256 column) for the same die and unit (the row then
+an uncounted CANDIDATE, a row of --candidates (lanes/CANDIDATES-WAITING.tsv) or --index (archive index, sha256 or legacy odb_sha256 column) for the same die and unit (the row then
 says stage1 no / signed no).  A sha known to none of them, or a candidate of another die or unit, is refused.  --tally is always required.
 
 Known mismatch with the spec text: fitcmp.py (kept as is) puts a core-face pin that is off position (> 1 um) in `moved` (PIN-MOVED), not in the soft
@@ -63,7 +63,12 @@ def fit_verdict(plan_ports, db_pins, bbox, slot, sha=True):
     if not db_pins:
         return "NOT-CHECKED layout not read", miss, tap, moved, soft
     P = plan_ports
-    if not P or not P.get("pins") or any(not e.startswith("interior pins") for e in P.get("errors") or []):
+    # Preserve legacy count notices. "interior pins: <exception>" means
+    # planports.py returned a partial pin list, even if every bus pin fits.
+    if not P or not P.get("pins") or any(
+        not isinstance(e, str) or not re.fullmatch(r"interior pins [0-9]+", e)
+        for e in P.get("errors") or []
+    ):
         return "NOT-CHECKED no plan ports", miss, tap, moved, soft
     pins = {norm(x): y for x, y in db_pins.items()}
     for name, p in P["pins"].items():
@@ -198,7 +203,7 @@ def read_tally(path, die, unit, sha):
 
 def is_candidate(die, unit, sha, candidates=None, index=None):
     """True when `sha` is a candidate database of (die, unit): a row of lanes/CANDIDATES-WAITING.tsv (die, unit, counted record, candidate record, candidate
-    database, ...; written by every publish) or a row of the archive index whose odb_sha256 column is `sha` (die as the archive names it, element = unit).
+    database, ...; written by every publish) or a row of the archive index whose database digest is `sha` (die as the archive names it, element = unit).
     A candidate of another die or unit is not one."""
     if candidates:
         try:
@@ -217,9 +222,22 @@ def is_candidate(die, unit, sha, candidates=None, index=None):
         except (OSError, ValueError) as e:
             raise Refused("cannot read the archive index %s: %s" % (index, e))
         head = lines[0].split("\t") if lines else []
+        # die_bound.index_pairs reads the database hash from sha256 in the fleet index.
+        # Recognize that exact schema so an unrelated digest cannot qualify an export.
+        fleet = head == "die element kind record db rtx_db size sha256 pack meta status src".split()
+        if len(set(head)) != len(head) or ("sha256" in head and not fleet):
+            return False
+        key = "sha256" if fleet else "odb_sha256"
         for ln in lines[1:]:
-            r = dict(zip(head, ln.split("\t")))
-            if (r.get("die"), r.get("element"), r.get("odb_sha256")) == (TALLY_TO_ARCHIVE.get(die), unit, sha):
+            fields = ln.split("\t")
+            if len(fields) != len(head):
+                continue
+            r = dict(zip(head, fields))
+            if fleet and (r["status"] not in {"RTX-FULL-AGI-META", "ARCHIVED-BOTH", "ARCHIVED-BOTH-NO-VIEWPACK",
+                                              "ARCHIVED-NO-VIEWPACK", "ARCHIVED-AGIDOCK-1106-RTX-PENDING",
+                                              "ARCHIVED-BOTH-VIEWPACK"} or not (r["db"] or r["rtx_db"])):
+                continue
+            if (r.get("die"), r.get("element"), r.get(key)) == (TALLY_TO_ARCHIVE.get(die), unit, sha):
                 return True
     return False
 

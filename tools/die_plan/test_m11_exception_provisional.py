@@ -430,8 +430,10 @@ def test_an_unlistable_arm_dir_admits_nothing(prov, monkeypatch):
 
     def boom(p):
         raise OSError("no")
-    monkeypatch.setattr(H.os, "listdir", boom)
-    assert H.refusal(str(root / NEW), BUILD, env={}).startswith("HELD")
+    # Restore the process-wide os.listdir before the test harness scans /proc at teardown.
+    with monkeypatch.context() as scoped:
+        scoped.setattr(H.os, "listdir", boom)
+        assert H.refusal(str(root / NEW), BUILD, env={}).startswith("HELD")
 
 
 def test_a_bind_without_a_sha_and_an_unreadable_placement_never_grants(prov):

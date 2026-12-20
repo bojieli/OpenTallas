@@ -1228,3 +1228,63 @@ def test_negation_window_is_two_sentences_not_the_whole_entry(stopped, capsys):
     far = "- 2026-12-18 OWNER (via COORD): It is banned. Fine. Fine. go with M11 for t72.\n"          # 3 sentences away: outside the window
     (root / "hub" / "OWNER-RULES-1206.md").write_text("# R\n" + far)
     assert waive(m11, m9, exc, "--dry-run") == 0, capsys.readouterr().err
+
+
+@pytest.mark.parametrize("bad", [
+    None, "config.mk", "macro_place.tcl", "5_1_grt.log", "4_cts.odb", "4_cts.sdc",
+    "5_1_grt.odb", "5_1_grt.sdc", "missing", "record", "db", "layer", "kit", "unit",
+    "wrong_die", "duplicate", "stage1", "final", "invalid_json", "stage", "path",
+])
+def test_relay_counted(env, monkeypatch, capsys, bad):
+    """Only the destination has a 6_final.odb. The source remains the cited GRT host."""
+    _, kit, m9, exc = env
+    assert add(kit, m9, exc, "--unit", UNIT) == 0
+    before = exc.read_bytes()
+    base = Path(X.placed_db(str(kit))).parent
+    for name in ("4_cts.sdc", "5_1_grt.sdc", "5_1_grt.odb"):
+        (base / name).write_text(name)
+    db = "b" * 64
+    # Same 12-digit prefix tests the full-digest check independently of --db.
+    changed = db[:12] + "c" * 52
+    rec = dict(stage=2 if bad == "stage" else 1, max_layer_used="M9" if bad == "layer" else "M11",
+               name="dp_" + ("other" if bad == "unit" else UNIT),
+               inputs=dict(kit="wrong" if bad == "kit" else str(kit), odb_sha256=db,
+                           odb=str(base / ("other" if bad == "path" else "6_final.odb"))))
+    raw = b"{" if bad == "invalid_json" else json.dumps(rec).encode()
+    digest = "d" * 64 if bad == "record" else hashlib.sha256(raw).hexdigest()
+    row = [UNIT, "KV" if bad == "wrong_die" else "S81", "no" if bad == "stage1" else "yes",
+           digest, changed if bad == "db" else db]
+    table = "unit\tdie\tstage1\trecord\todb_sha256\n" + ("\t".join(row) + "\n") * (2 if bad == "duplicate" else 1)
+    orig_read, orig_sha = X.Fs.read, X.Fs.sha256
+
+    def read(fs, path):
+        if fs.host == "hub":
+            assert path == X.HUB_TALLY
+            return table.encode()
+        if fs.host == "dest":
+            assert path == str(kit / "stage1/signoff.json")
+            return raw
+        return orig_read(fs, path)
+
+    def sha(fs, path):
+        if fs.host != "dest":
+            return orig_sha(fs, path)
+        if path == str(base / "6_final.odb"):
+            return changed if bad == "final" else db
+        if bad == "missing":
+            return None
+        return changed if Path(path).name == bad else orig_sha(X.Fs(), path)
+
+    monkeypatch.setattr(X, "hub_fs", lambda run: X.Fs("hub"))
+    monkeypatch.setattr(X.Fs, "read", read)
+    monkeypatch.setattr(X.Fs, "sha256", sha)
+    rc = add(kit, m9, exc, "--unit", UNIT, "--supersede", "--counted",
+             "--db", db[:12], "--final-host", "dest")
+    if bad:
+        refused(capsys, "RELAY", rc)
+        assert exc.read_bytes() == before
+    else:
+        assert rc == 0 and exc.read_bytes().startswith(before)
+        line = exc.read_text().splitlines()[-1]
+        assert "final-host=dest record=" + digest in line and "counted on 6_final.odb sha256 " + db in line
+        assert UNIT in granted(exc)

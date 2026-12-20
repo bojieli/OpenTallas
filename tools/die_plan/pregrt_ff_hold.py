@@ -44,15 +44,20 @@ MARK = "# A separate FF-only process: do not impersonate the shared multi-mode c
 CONFIG = "export OT_PREGRT_FF_HOLD = 1"
 GUARD_PS = 45.0
 # the single-scene read of hold_gate.tcl; replaced (exactly once, fail closed) by the two-scene read below
-READ = ("foreach l $::env(PLIBS) { read_liberty $l }\n"
-        "read_db $::env(ODB)\n"
-        "read_sdc $::env(SDC)\n"
-        "set_propagated_clock [all_clocks]\n")
+READ_TAIL = ("read_db $::env(ODB)\n"
+             "read_sdc $::env(SDC)\n"
+             "set_propagated_clock [all_clocks]\n")
+# a kit's own (older) hold_gate.tcl head reads the raw libs; the current one reads them through ot_hg_lib (the K/.busfit fit libs: all_registers segfaults without them,
+# STACK-TOOLS-2 12-19).  Both heads are accepted, each exactly once; the two-scene read below goes through ot_hg_lib when the head defines it.
+READ_OLD = "foreach l $::env(PLIBS) { read_liberty $l }\n" + READ_TAIL
+READ_NEW = "foreach l $::env(PLIBS) { read_liberty [ot_hg_lib $l] }\n" + READ_TAIL
+READ = READ_NEW        # the current hold_gate.tcl head (tests and callers that build a head from it)
 READ2 = r"""# R-CLOCK HOLD BUILD: TLIBS (TC_LIB_FILES) given -> scene TC / mode tt (setup) + scene BC / mode ff (hold); the
 # overlay below is applied in mode ff.  No TLIBS (a runner older than the rule): the FF-only read of hold_gate.tcl.
+proc ot_pg_lib {l} { if {[llength [info commands ot_hg_lib]]} { return [ot_hg_lib $l] }; return $l }
 set pg_two [expr {[info exists ::env(TLIBS)] && [llength $::env(TLIBS)]}]
 if {$pg_two} {
-  foreach l [concat $::env(TLIBS) $::env(PLIBS)] { read_liberty $l }
+  foreach l [concat $::env(TLIBS) $::env(PLIBS)] { read_liberty [ot_pg_lib $l] }
   set_mode tt
   set_mode ff
   define_scene TC -mode tt -liberty $::env(TLIBS)
@@ -67,7 +72,7 @@ if {$pg_two} {
   set_propagated_clock [all_clocks]
   set_false_path -setup -from [all_clocks]
 } else {
-  foreach l $::env(PLIBS) { read_liberty $l }
+  foreach l $::env(PLIBS) { read_liberty [ot_pg_lib $l] }
   read_db $::env(ODB)
   read_sdc $::env(SDC)
   set_propagated_clock [all_clocks]
@@ -696,9 +701,9 @@ def tcl_text(hold_gate_text, amin=-1, *, rc_basis="placement"):
     if hold_gate_text.count(MARK) != 1:
         raise ValueError("pregrt_ff_hold: hold_gate.tcl context marker not found exactly once; fails closed")
     head = hold_gate_text.split(MARK)[0]
-    if head.count(READ) != 1:
+    if head.count(READ_OLD) + head.count(READ_NEW) != 1:
         raise ValueError("pregrt_ff_hold: hold_gate.tcl library / database read not found exactly once; fails closed")
-    text = head.replace(READ, READ2) + tail_text(amin)
+    text = head.replace(READ_NEW if head.count(READ_NEW) else READ_OLD, READ2) + tail_text(amin)
     if same_leaf_on():
         text = same_leaf_text(text)
     if rc_basis not in ("placement", "global_routing"):

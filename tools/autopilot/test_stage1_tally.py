@@ -310,7 +310,7 @@ def test_the_published_count_has_one_headline_without_hbm():                    
     import stage1_tally as S
     rows = [dict(die="QC", stage1="yes", signed="yes", equivalence="EQUIVALENT"), dict(die="HBM", stage1="yes", signed="yes"), dict(die="KV", stage1="yes", signed="no", equivalence="EQUIVALENT")]
     txt = S.published_text(rows, "t", "r", {}, "s")
-    assert "HEADLINE (use this one): signed 1 / routed 2 (viewable not computed; clean routed, no mark: 2; block-pin short scan done: not computed) across the four dies; of the signed: DRC proven 0 / unknown 1 / fail 0; routed under the current gate (no die-pad-hit label) 2 of 2; signed units with no database 0; HBM parked, separate, not in the headline: signed 1" in txt
+    assert txt.splitlines()[2] == "HEADLINE (use this one): HEAD+QC sign-off, timing + DRC proven: 0 of 1 counted units (HEAD 0 of 0, QC 0 of 1); signed as counted 1 / routed 2 (viewable not computed; clean routed, no mark: 2; block-pin short scan done: not computed) across the four dies; of the signed: DRC proven 0 / unknown 1 / fail 0; routed under the current gate (no die-pad-hit label) 2 of 2; signed units with no database 0; HBM parked, separate, not in the headline: signed 1"
 
 
 def test_held_note_splits_real_shorts_from_the_cfg7_clock_open(tmp_path):          # COORD 12-09
@@ -1355,9 +1355,15 @@ def test_drc_proven_line_counts_signed_proven_head_and_qc_only():
             dict(base, die="QC", unit="q3", odb_sha256=sha("d")),                                  # real markers: fail
             dict(base, die="QC", unit="q4", odb_sha256=sha("f")),                                  # not swept: unknown
             dict(base, die="HEAD", unit="h2", odb_sha256=sha("e"), signed="no"),                   # not signed
+            dict(base, die="HEAD", unit="h4", odb_sha256=sha("b"), signed="no"),
             dict(base, die="HEAD", unit="h3", odb_sha256=sha("e"), stage1="no")]                   # not counted
     try:
         assert S.drc_proven_line(rows, "T") == "T\t1\t2\t3"
+        # Q20: use every counted unit in the denominator, even unsigned h2 and h4.
+        text = S.published_text(rows, "t", "r", {}, "s")
+        assert text.splitlines()[2].startswith(
+            "HEADLINE (use this one): HEAD+QC sign-off, timing + DRC proven: 3 of 7 counted units "
+            "(HEAD 1 of 3, QC 2 of 4); signed as counted 7 / routed 8 (")
     finally:
         TM._SWEEP.clear()
 

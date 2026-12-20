@@ -9,6 +9,7 @@ import calendar
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -19,7 +20,7 @@ import pytest
 import test_grt183_kit as G
 import test_m11_exception as T
 from test_m11_exception import env, hub, stopped  # noqa: F401  (fixtures prov, the waiver test and the cancel-cite test build on)
-from test_m11_exception_provisional import NEW, addp, prov, refused  # noqa: F401  (prov is a fixture)
+from test_m11_exception_provisional import NEW, addp, prov, refused, strike  # noqa: F401  (prov is a fixture)
 
 
 def run_grt(m9, tmp_path, *args):
@@ -327,6 +328,512 @@ def test_only_a_real_global_route_command_line_counts(prov, capsys):
     assert T.X.grt_iterations(T.X.Fs(""), str(log)) == 30
     log.write_text(log.read_text() + "global_route_extra -congestion_iterations 7\nglobal_routex -congestion_iterations 8\n")
     assert T.X.grt_iterations(T.X.Fs(""), str(log)) == 30
+
+
+# ---- add --supersede (COORD ruling 12-19, KV-PV-REBUILD kv3_pv_v2e): replace a full row's M9 cite by APPENDING a new full row -------------------------------
+def second_m9(root, arm="c1x_t6.b"):
+    """another M9 kit of the same unit (a route-only GRT copy on the M11 kit's own database): same bytes, same placement, its own log"""
+    k = T.make_kit(root, arm, T.M9_CFG, grt=T.M9_LOG)
+    (k / "grt183_make.sh").write_bytes(T.OLD_WRAPPER)                                         # an older committed wrapper: the older mtime rule applies
+    return k
+
+
+def first_row(prov):
+    root, m11, m9, exc = prov
+    ran, rc = full_add(root, m9, exc)
+    assert rc == 0
+    return ran
+
+
+def test_supersede_appends_a_row_and_never_edits_the_old_line(prov, capsys):
+    root, m11, m9, exc = prov
+    ran = first_row(prov)
+    before = exc.read_bytes()
+    old_line = before.decode().rstrip("\n").split("\n")[-1]
+    m9b = second_m9(root)
+    assert T.add(ran, m9b, exc, "--supersede") == 0, capsys.readouterr().err
+    after = exc.read_bytes()
+    assert after.startswith(before) and len(after) > len(before)                           # append only: the old bytes are a prefix
+    new_line = after.decode().rstrip("\n").split("\n")[-1]
+    assert new_line != old_line and "supersedes row sha256 %s" % hashlib.sha256(old_line.encode()).hexdigest()[:12] in new_line
+    assert str(m9b) in new_line and new_line.split("\t")[0] == old_line.split("\t")[0]
+    assert T.granted(exc) == T.granted(exc) and "same base 4_cts.odb" in new_line          # the strict check ran on the new cite
+
+
+def test_without_the_flag_a_second_row_is_still_a_duplicate(prov, capsys):
+    root, m11, m9, exc = prov
+    ran = first_row(prov)
+    before = exc.read_bytes()
+    assert "already has a row for unit" in refused(capsys, "DUP", T.add(ran, second_m9(root), exc))
+    assert exc.read_bytes() == before
+
+
+def test_supersede_runs_the_strict_check_on_the_new_cite(prov, capsys):
+    """a new M9 cite from another build of the placement (its 4_cts differs) is refused like any add"""
+    root, m11, m9, exc = prov
+    ran = first_row(prov)
+    m9b = second_m9(root)
+    cts(m9b).write_bytes(b"another build\n")
+    os.utime(cts(m9b), (1_500_000, 1_500_000))
+    before = exc.read_bytes()
+    assert "not the M11 kit's" in refused(capsys, "M9-PAIR", T.add(ran, m9b, exc, "--supersede"))
+    assert exc.read_bytes() == before
+
+
+def test_supersede_needs_an_existing_full_row(prov, capsys):
+    root, m11, m9, exc = prov
+    ran = T.make_kit(root, "c1x_t6.m11o", (T.FIX / "m11_config.mk").read_text())
+    assert "has no row for unit" in refused(capsys, "SUPERSEDE", T.add(ran, m9, exc, "--supersede"))
+    assert addp(ran, m9, exc, unit="c1x_t6.m11o") == 0                                       # a provisional row for the M11 arm
+    assert "only a FULL row is superseded" in refused(capsys, "SUPERSEDE", T.add(ran, m9, exc, "--supersede"))
+
+
+def test_supersede_refuses_a_struck_row(prov, capsys):
+    root, m11, m9, exc = prov
+    ran = T.make_kit(root, "c1x_t6.m11o", (T.FIX / "m11_config.mk").read_text())
+    assert addp(ran, m9, exc, unit="c1x_t6.m11o") == 0
+    assert strike(exc, "c1x_t6.m11o", "x", "--write") == 0
+    assert "only a FULL row is superseded" in refused(capsys, "SUPERSEDE", T.add(ran, m9, exc, "--supersede"))
+
+
+def test_supersede_refuses_a_change_outside_the_m9_cite(prov, capsys):
+    root, m11, m9, exc = prov
+    ran = first_row(prov)
+    m9b = second_m9(root)
+    before = exc.read_bytes()
+    base = ["add", "--kit", str(ran), "--m9-kit", str(m9b), "--die", "S81", "--file", str(exc), "--m9-fail-cite", "%s/%s:358" % (m9b, T.GRT9), "--supersede"]
+    err = refused(capsys, "SUPERSEDE", T.X.main(base + ["--coord-ref", "ANOTHER-REF", "--owner", "S81-DSDV-OUTLINE"]))
+    assert "differs outside its M9 cite (ref)" in err and exc.read_bytes() == before
+    err = refused(capsys, "SUPERSEDE", T.X.main(base + ["--coord-ref", "COORD-12-17-M11EXC", "--owner", "OTHER-LANE"]))
+    assert "only the M9 cite may change" in err and exc.read_bytes() == before
+
+
+def test_supersede_refuses_a_row_of_another_m11_cite(prov, capsys):
+    """the same unit, but the M11 kit's own GRT cite (its log path) is another kit's: the row differs outside the M9 segment"""
+    root, m11, m9, exc = prov
+    first_row(prov)
+    root2 = root / "second"
+    root2.mkdir()
+    ran2 = T.make_kit(root2, "c1x_t6.m11o", (T.FIX / "m11_config.mk").read_text())
+    before = exc.read_bytes()
+    err = refused(capsys, "SUPERSEDE", T.add(ran2, second_m9(root), exc, "--supersede"))
+    assert "differs outside its M9 cite (pre)" in err and exc.read_bytes() == before
+
+
+def test_supersede_refuses_rows_whose_bind_differs():
+    """a bind token (the last token of the reason) must be identical: a different bound kit / sha is another row, not a new M9 cite"""
+    base = "stack13 M11 arm vs M9 comparison kit; macro_place sha256 %s; M9 kit /a/m9 (x); coord-ref C" % ("ab" * 32)
+    old = ["u", "M11", base + " [bind kit=/k sha=%s]" % ("ab" * 32), "o", "arm (not counted)", "S81", "-"]
+    new = list(old)
+    new[2] = base.replace("/a/m9", "/b/m9") + " [bind kit=/other sha=%s]" % ("ab" * 32)
+    with pytest.raises(T.X.Refused) as e:
+        T.X.supersede_row(old, new)
+    assert "differs outside its M9 cite (bind)" in str(e.value)
+    new[2] = base.replace("/a/m9", "/b/m9") + " [bind kit=/k sha=%s]" % ("ab" * 32)
+    assert "supersedes row sha256" in T.X.supersede_row(old, new)[2] and T.X.supersede_row(old, new)[2].endswith("]")      # the bind stays the LAST token
+
+
+def test_supersede_with_provisional_is_refused(prov, capsys):
+    root, m11, m9, exc = prov
+    before = exc.read_bytes()
+    assert "a provisional row supersedes nothing" in refused(capsys, "SUPERSEDE", addp(m11, m9, exc, "--supersede"))
+    assert exc.read_bytes() == before
+
+
+def test_supersede_refuses_an_identical_cite(prov, capsys):
+    root, m11, m9, exc = prov
+    ran = first_row(prov)
+    before = exc.read_bytes()
+    assert "identical to the old one" in refused(capsys, "SUPERSEDE", T.add(ran, m9, exc, "--supersede"))
+    assert exc.read_bytes() == before
+
+
+def test_supersede_refuses_replay_after_a_replacement(prov, capsys):
+    root, _, _, exc = prov
+    ran = first_row(prov)
+    other = second_m9(root)
+    assert T.add(ran, other, exc, "--supersede") == 0
+    before = exc.read_bytes()
+    assert "identical to the old one" in refused(capsys, "SUPERSEDE", T.add(ran, other, exc, "--supersede"))
+    assert exc.read_bytes() == before
+
+
+def test_supersede_cannot_turn_legacy_hub_row_into_host_grant(prov, capsys, monkeypatch):
+    # The legacy kv3_pv_v2e shape has no bind. Hosts ignore it, the hub grants by unit.
+    root, _, _, exc = prov
+    ran = first_row(prov)
+    lines = exc.read_text().splitlines()
+    row = lines[-1].split("\t")
+    row[2], bind = row[2].rsplit(" [bind ", 1)
+    assert bind.endswith("]")
+    lines[-1] = "\t".join(row)
+    exc.write_text("\n".join(lines) + "\n")
+    before = exc.read_bytes()
+    assert row[0] in T.granted(exc)
+    monkeypatch.setattr(T.H, "SNAPSHOT", str(exc))
+    assert not T.granted(exc)
+    assert "legacy unbound" in refused(capsys, "SUPERSEDE", T.add(ran, second_m9(root), exc, "--supersede"))
+    assert exc.read_bytes() == before
+    assert not T.granted(exc)
+
+
+def test_a_supersede_dry_run_writes_nothing(prov, capsys):
+    root, m11, m9, exc = prov
+    ran = first_row(prov)
+    before = exc.read_bytes()
+    assert T.add(ran, second_m9(root), exc, "--supersede", "--dry-run") == 0
+    assert "supersedes row sha256" in capsys.readouterr().out and exc.read_bytes() == before
+
+
+def test_status_judges_the_last_row_and_marks_the_old_one_superseded(prov, capsys):
+    root, m11, m9, exc = prov
+    ran = first_row(prov)
+    assert T.add(ran, second_m9(root), exc, "--supersede") == 0
+    got = T.X.strict_status(str(exc))
+    kinds = [st for _u, st, _d in got]
+    assert kinds == ["SUPERSEDED", "PASS"] and "by line" in got[0][2]
+    assert T.X.main(["status", "--file", str(exc)]) == 0
+    assert "0 need the strict re-measure" in capsys.readouterr().out
+
+
+def test_the_grants_are_unchanged_by_a_supersede(prov, capsys):
+    root, m11, m9, exc = prov
+    ran = first_row(prov)
+    g1 = T.granted(exc)
+    assert T.add(ran, second_m9(root), exc, "--supersede") == 0
+    assert T.granted(exc) == g1 and g1
+
+
+def test_a_superseded_row_can_be_superseded_again_on_the_last_row(prov, capsys):
+    root, m11, m9, exc = prov
+    ran = first_row(prov)
+    assert T.add(ran, second_m9(root), exc, "--supersede") == 0
+    root2 = root / "third"
+    root2.mkdir()
+    m9c = second_m9(root2, "c1x_t6.c")
+    assert T.add(ran, m9c, exc, "--supersede") == 0
+    assert exc.read_text().count("supersedes row sha256") == 2
+
+
+# ---- add --supersede --counted (COORD 12-19, CLOSURE-LEAF-S: t7 / v2ne): a COUNTED exception row; rule #259 (tally_marks.old_stack) reads only a row whose counted column starts `counted`,
+# die set, layer M11, db_sha12 = a prefix of the COUNTED database's sha -------------------------------------------------------------------------------------------------------------
+FINAL = b"the exported detailed-route database of the M11 kit\n"
+
+
+def final_db(kit, data=FINAL):
+    f = kit / "run" / "results" / "asap7" / ("dp_" + kit.name) / "base" / "6_final.odb"
+    f.write_bytes(data)
+    return hashlib.sha256(data).hexdigest()
+
+
+def counted_add(ran, m9, exc, db, *extra):
+    return T.add(ran, m9, exc, "--supersede", "--counted", "--db", db, *extra)
+
+
+def old_stack_of(tmp_path, exc, unit, sha, layer="M11"):
+    """tally_marks.old_stack (the one count-side reader) on an OLD-STACK.tsv row of UNIT at SHA and a copy of the ledger"""
+    import sys
+    sys.path.insert(0, str(T.HERE.parent / "autopilot"))
+    import tally_marks as TM
+    lanes = tmp_path / "countlanes"
+    lanes.mkdir(exist_ok=True)
+    (lanes / "OLD-STACK.tsv").write_text("%s\tS81\t%s\t%s\n" % (sha, unit, layer))
+    shutil.copy(exc, lanes / "M10-M11-EXCEPTIONS.tsv")
+    return TM.old_stack(str(lanes))
+
+
+def arm_unit(prov):
+    root, m11, m9, exc = prov
+    ran = first_row(prov)
+    return ran, "c1x_t6.m11o"
+
+
+def test_a_counted_row_excepts_the_unit_from_old_stack_and_the_arm_row_does_not(prov, tmp_path, capsys):
+    root, m11, m9, exc = prov
+    ran, unit = arm_unit(prov)
+    sha = final_db(ran)
+    assert sha in old_stack_of(tmp_path, exc, unit, sha)                                  # the arm row grants nothing: the unit stays old-stack (the t7 / v2ne case)
+    before = exc.read_bytes()
+    assert counted_add(ran, m9, exc, sha[:12]) == 0, capsys.readouterr().err
+    after = exc.read_bytes()
+    assert after.startswith(before) and len(after) > len(before)                          # append only
+    row = after.decode().rstrip("\n").split("\n")[-1].split("\t")
+    assert row[0] == unit and row[4].startswith("counted") and row[5] == "S81" and row[6] == sha[:12] and "; counted on 6_final.odb sha256 %s" % sha in row[2]
+    assert "supersedes row sha256" in row[2] and row[2].endswith("]") and "[bind" in row[2]
+    assert old_stack_of(tmp_path, exc, unit, sha) == set()                                # 0 old-stack marks
+    assert sha[:11] + ("0" if sha[11] != "0" else "1") + "0" * 52 in old_stack_of(tmp_path, exc, unit, sha[:11] + ("0" if sha[11] != "0" else "1") + "0" * 52)   # another db of the unit: still marked
+
+
+def test_the_counted_row_does_not_remove_the_units_admission(prov, tmp_path, capsys, monkeypatch):
+    """ot_m12_hold.exception_rows (the hold and stack13_postgen) reads ARM rows and the last row of a unit decides: a counted row must not end the admission of a re-run"""
+    root, m11, m9, exc = prov
+    ran, unit = arm_unit(prov)
+    sha = final_db(ran)
+    before = [r["unit"] for r in T.H.exception_rows(str(exc))]
+    assert unit in before
+    assert counted_add(ran, m9, exc, sha[:12]) == 0
+    assert [r["unit"] for r in T.H.exception_rows(str(exc))] == before
+
+
+def test_a_counted_row_first_then_an_arm_row_is_still_replaced_by_the_arm_row(tmp_path):
+    """the reader change only keeps an ARM row against a LATER counted row; an earlier counted row (a baseline route) is still replaced by a later arm row as before"""
+    f = tmp_path / "L.tsv"
+    f.write_text("unit\tlayer\treason\towner\tcounted\tdie\tdb_sha12\nu\tM11\tbase\to\tcounted (baseline route)\tS81\t-\nu\tM11\tarm\to\tarm (not counted)\tS81\t-\n")
+    assert [r["counted"] for r in T.H.exception_rows(str(f))] == ["arm (not counted)"]
+
+
+@pytest.mark.parametrize("what", ["wrong db", "no db", "no 6_final", "no die"])
+def test_a_counted_row_needs_the_kits_own_final_database_and_a_die(prov, capsys, what):
+    root, m11, m9, exc = prov
+    ran, unit = arm_unit(prov)
+    before = exc.read_bytes()
+    if what == "no 6_final":
+        rc = counted_add(ran, m9, exc, "a" * 12)
+        msg = "has no exported database to count"
+    else:
+        sha = final_db(ran)
+        if what == "wrong db":
+            rc, msg = counted_add(ran, m9, exc, "0" * 12), "is not the M11 kit's own 6_final.odb"
+        elif what == "no db":
+            rc, msg = counted_add(ran, m9, exc, "-"), "needs --db <12 lower-case hex digits>"
+        else:
+            rc, msg = T.X.main(["add", "--kit", str(ran), "--m9-kit", str(m9), "--coord-ref", "COORD-12-17-M11EXC", "--owner", "S81-DSDV-OUTLINE", "--file", str(exc),
+                                "--m9-fail-cite", "%s/%s:358" % (m9, T.GRT9), "--supersede", "--counted", "--db", sha[:12]]), "needs --die"
+    assert msg in refused(capsys, "COUNTED", rc) and exc.read_bytes() == before
+
+
+def test_counted_needs_supersede_and_never_goes_with_provisional(prov, capsys):
+    root, m11, m9, exc = prov
+    ran, unit = arm_unit(prov)
+    sha = final_db(ran)
+    before = exc.read_bytes()
+    assert "--counted needs --supersede" in refused(capsys, "COUNTED", T.add(ran, m9, exc, "--counted", "--db", sha[:12]))
+    assert "--counted with --owner-waiver / --provisional" in refused(capsys, "COUNTED", T.add(ran, m9, exc, "--provisional", "OWNER 12-18", "--unit", unit, "--supersede", "--counted", "--db", sha[:12]))
+    assert exc.read_bytes() == before
+
+
+def test_counted_with_an_owner_waiver_is_refused_and_writes_nothing(stopped, capsys):
+    """review of #421: `--supersede --counted --owner-waiver` returned rc 0 and wrote a row labelled counted with basis=OWNER-WAIVER: a waiver is not the strict pair, and old_stack
+    would have read the row as a grant.  Refused in counted_args and in main, whatever the old row"""
+    root, m11, m9, exc = stopped
+    sha = final_db(m11)
+    before = exc.read_bytes()
+    assert "--counted with --owner-waiver / --provisional" in refused(capsys, "COUNTED", T.waive(m11, m9, exc, "--supersede", "--counted", "--db", sha[:12]))
+    assert exc.read_bytes() == before
+    assert T.waive(m11, m9, exc) == 0                                                        # the plain waiver row, an arm row
+    before = exc.read_bytes()
+    assert "--counted with --owner-waiver / --provisional" in refused(capsys, "COUNTED", T.waive(m11, m9, exc, "--supersede", "--counted", "--db", sha[:12]))
+    assert exc.read_bytes() == before and "COUNTED" not in exc.read_text().split("\n")[-2].split("\t")[4]
+
+
+def test_counted_args_refuses_a_waiver_or_provisional_on_its_own():
+    """the guard lives in counted_args as well as in main (a caller of build_row cannot reach a counted waiver row)"""
+    class A:
+        counted, supersede, db, die = True, True, "a" * 12, "S81"
+        owner_waiver, provisional = "OWNER 12-18", None
+    with pytest.raises(T.X.Refused, match="--counted with --owner-waiver / --provisional"):
+        T.X.counted_args(A, T.X.Fs(""), "/k/gen/u", "u")
+    A.owner_waiver, A.provisional = None, "OWNER 12-18"
+    with pytest.raises(T.X.Refused, match="--counted with --owner-waiver / --provisional"):
+        T.X.counted_args(A, T.X.Fs(""), "/k/gen/u", "u")
+
+
+@pytest.mark.parametrize("short", ["", "ab", "cccccccccccc0", "ccccccccccc"])
+def test_a_db_sha12_that_is_not_12_hex_prefix_digits_is_refused(short):
+    """an empty or short prefix is a prefix of every sha: the 12-digit check is not redundant with the prefix test"""
+    old, new = pair_rows()
+    new[6] = short
+    with pytest.raises(T.X.Refused, match="not the prefix of the counted 6_final.odb"):
+        sup(old, new)
+
+
+@pytest.mark.parametrize("what", ["short old row", "long new row", "bad old shape", "bad new shape"])
+def test_a_bad_shape_or_column_count_is_a_refusal_not_an_exception(what):
+    old, new = pair_rows()
+    if what == "short old row":
+        old = old[:5]
+    elif what == "long new row":
+        new = new + ["x"]
+    elif what == "bad old shape":
+        old[2] = "free text without the writer's shape [bind kit=/k sha=%s]" % ("ab" * 32)           # BOUND, so only the shape check can refuse it
+    else:
+        new[2] = "free text without the writer's shape [bind kit=/k sha=%s]" % ("ab" * 32)
+    with pytest.raises(T.X.Refused) as e:
+        sup(old, new)
+    assert ("not in the writer's shape" if "shape" in what else "columns") in str(e.value)
+
+
+def test_a_plain_supersede_over_a_counted_row_is_refused_not_replayed(prov, capsys):
+    """a non-counted new row over a COUNTED old row (whose M9 segment ends with the counted note, not the supersedes marker) is refused on the counted column, before the replay
+    comparison: the $-anchored strip never has to see a counted old row"""
+    root, m11, m9, exc = prov
+    ran, unit = arm_unit(prov)
+    sha = final_db(ran)
+    assert counted_add(ran, m9, exc, sha[:12]) == 0
+    before = exc.read_bytes()
+    assert "column 4 of" in refused(capsys, "SUPERSEDE", T.add(ran, second_m9(root), exc, "--supersede"))
+    assert exc.read_bytes() == before
+
+
+def test_the_replay_guard_still_recognises_an_old_counted_row(prov, tmp_path, capsys):
+    """review of #421 (1): #410's $-anchored replay regex strips `; supersedes row sha256 X` at the end of the old M9 segment; a COUNTED old row ends that segment with the
+    counted note instead.  Superseding a counted row with an identical cite and a new database must still be a refusal for a replayed cite, and the counted note must not be taken for a new cite"""
+    root, m11, m9, exc = prov
+    ran, unit = arm_unit(prov)
+    sha = final_db(ran)
+    assert counted_add(ran, m9, exc, sha[:12]) == 0
+    old = [r for r in T.X._rows_of(exc.read_bytes()) if r[0] == unit][-1]
+    assert T.X._COUNTED_NOTE.search(old[2]) and not old[2].split("; coord-ref")[0].endswith("supersedes row sha256")
+    sha2 = final_db(ran, FINAL + b"re-export\n")
+    assert counted_add(ran, m9, exc, sha2[:12]) == 0, capsys.readouterr().err                  # a new database, same cite: allowed for a counted row
+    before = exc.read_bytes()
+    assert "COUNTED" in refused(capsys, "COUNTED", counted_add(ran, m9, exc, sha2[:12]))       # the same database again: refused
+    assert exc.read_bytes() == before
+
+
+def test_counted_runs_the_strict_pair_check_again(prov, capsys):
+    """a counted row is not a back door around the pair: another M9 build (its 4_cts.odb differs) is refused here as it is for any add"""
+    root, m11, m9, exc = prov
+    ran, unit = arm_unit(prov)
+    sha = final_db(ran)
+    m9b = second_m9(root)
+    cts(m9b).write_bytes(b"another build\n")
+    os.utime(cts(m9b), (1_500_000, 1_500_000))
+    before = exc.read_bytes()
+    assert "not the M11 kit's" in refused(capsys, "M9-PAIR", counted_add(ran, m9b, exc, sha[:12]))
+    assert exc.read_bytes() == before
+
+
+def test_counted_may_cite_a_new_strict_m9_pair_in_the_same_write(prov, tmp_path, capsys):
+    """the strict pair of the unit (a route-only M9 on the M11 kit's own 4_cts.odb) arrives with the counted row: the new M9 cite replaces the old"""
+    root, m11, m9, exc = prov
+    ran, unit = arm_unit(prov)
+    sha = final_db(ran)
+    m9b = second_m9(root)
+    assert counted_add(ran, m9b, exc, sha[:12]) == 0, capsys.readouterr().err
+    row = exc.read_text().rstrip("\n").split("\n")[-1]
+    assert str(m9b) in row and row.count("; counted on 6_final.odb") == 1 and row.count("supersedes row sha256") == 1
+    assert old_stack_of(tmp_path, exc, unit, sha) == set()
+
+
+def test_a_counted_row_needs_the_base_the_old_row_was_written_against(prov, capsys):
+    root, m11, m9, exc = prov
+    ran, unit = arm_unit(prov)
+    sha = final_db(ran)
+    text = exc.read_text()
+    exc.write_text(re.sub(r"same base 4_cts\.odb sha256 [0-9a-f]{64}", "same base 4_cts.odb sha256 " + "9" * 64, text, count=1))
+    before = exc.read_bytes()
+    assert "is not the one the old row" in refused(capsys, "COUNTED", counted_add(ran, m9, exc, sha[:12]))
+    assert exc.read_bytes() == before
+
+
+def test_an_old_row_without_the_base_note_is_judged_on_its_kits_4_cts(prov, tmp_path, capsys):
+    """a row written before #398 has no `same base` note: the base is hashed from the 4_cts.odb of the M11 kit its reason names; it equals the new kit's, so it passes"""
+    root, m11, m9, exc = prov
+    ran, unit = arm_unit(prov)
+    sha = final_db(ran)
+    exc.write_text(re.sub(r"; same base 4_cts\.odb sha256 [0-9a-f]{64}", "", exc.read_text(), count=1))
+    assert counted_add(ran, m9, exc, sha[:12]) == 0, capsys.readouterr().err
+    assert old_stack_of(tmp_path, exc, unit, sha) == set()
+
+
+def test_a_counted_row_is_not_superseded_by_the_same_database_but_by_a_new_one(prov, tmp_path, capsys):
+    """a re-export with a NEW db sha (t7 stage-2 ECO) needs a fresh --counted row; the same database again is refused"""
+    root, m11, m9, exc = prov
+    ran, unit = arm_unit(prov)
+    sha = final_db(ran)
+    assert counted_add(ran, m9, exc, sha[:12]) == 0
+    before = exc.read_bytes()
+    assert "replaces an ARM row, or an earlier counted row of ANOTHER database" in refused(capsys, "COUNTED", counted_add(ran, m9, exc, sha[:12]))
+    assert exc.read_bytes() == before
+    sha2 = final_db(ran, FINAL + b"stage-2 ECO re-export\n")
+    assert counted_add(ran, m9, exc, sha2[:12]) == 0, capsys.readouterr().err
+    assert old_stack_of(tmp_path, exc, unit, sha2) == set()                                  # the new database is excepted
+    assert old_stack_of(tmp_path, exc, unit, sha) == set()                                   # the tally reader takes EVERY counted row: the earlier database stays excepted (it is no longer the unit's counted record)
+
+
+def test_a_counted_row_with_a_blank_sha_at_m11_still_marks(tmp_path):
+    """#379: a counted M11 row naming no database grants nothing, whoever wrote it"""
+    f = tmp_path / "L.tsv"
+    f.write_text("unit\tlayer\treason\towner\tcounted\tdie\tdb_sha12\nu\tM11\tx\to\tcounted (hand)\tS81\t-\n")
+    sha = "ab" * 32
+    assert sha in old_stack_of(tmp_path, f, "u", sha)
+
+
+def test_a_counted_dry_run_writes_nothing_and_status_marks_the_old_row(prov, tmp_path, capsys):
+    root, m11, m9, exc = prov
+    ran, unit = arm_unit(prov)
+    sha = final_db(ran)
+    before = exc.read_bytes()
+    assert counted_add(ran, m9, exc, sha[:12], "--dry-run") == 0
+    assert "; counted on 6_final.odb sha256 %s" % sha in capsys.readouterr().out and exc.read_bytes() == before
+    assert counted_add(ran, m9, exc, sha[:12]) == 0
+    assert [st for _u, st, _d in T.X.strict_status(str(exc))] == ["SUPERSEDED", "PASS"]
+
+
+class FakeFs:
+    """just the sha256 a counted supersede asks of the old row's kit"""
+    def __init__(self, sha=None):
+        self.sha = sha
+
+    def sha256(self, path):
+        return self.sha
+
+
+def pair_rows(old_counted="arm (not counted)", new_counted="counted (M11 exception: strict M9 pair, own 6_final.odb)", old_db="-", new_db=None, old_die="S81", new_die="S81",
+              old_owner="O", new_owner="O", old_base="b" * 64, new_base="b" * 64, final="c" * 64, note=True):
+    """a synthetic old (arm) row and the new counted row the writer would build, as lists of columns"""
+    pre = "stack13 M11 arm vs M9 comparison kit; GRT freshness: x; GRT-0021 Max routing layer M11 /k/run/logs/asap7/dp_u/base/5_1_grt.log:334; macro_place sha256 %s; " % ("ab" * 32)
+    bind = " [bind kit=/k sha=%s]" % ("ab" * 32)
+    old = ["u", "M11", pre + "M9 kit /m9a (same base 4_cts.odb sha256 %s); coord-ref C%s" % (old_base, bind), old_owner, old_counted, old_die, old_db]
+    reason = pre + "M9 kit /m9a (same base 4_cts.odb sha256 %s)%s; coord-ref C%s" % (new_base, "; counted on 6_final.odb sha256 %s" % final if note else "", bind)
+    return old, ["u", "M11", reason, new_owner, new_counted, new_die, new_db or final[:12]]
+
+
+def sup(old, new, fs=None):
+    return T.X.supersede_row(old, new, "L", FakeFs("b" * 64) if fs is None else fs)
+
+
+def test_supersede_row_accepts_the_counted_shape_and_keeps_one_note():
+    old, new = pair_rows()
+    out = sup(old, new)
+    assert out[4].startswith("counted") and out[6] == "c" * 12 and out[2].count("; counted on 6_final.odb sha256 %s" % ("c" * 64)) == 1 and out[2].endswith("]")
+
+
+@pytest.mark.parametrize("kw,msg", [
+    (dict(note=False), "disagree"),                                                      # counted column without the 6_final note
+    (dict(new_db="d" * 12), "not the prefix of the counted 6_final.odb"),
+    (dict(new_db="C" * 12), "not the prefix of the counted 6_final.odb"),
+    (dict(new_die="-"), "needs a die"),
+    (dict(old_die="S81", new_die="HEAD"), "die of u changes"),
+    (dict(new_owner="OTHER"), "column 3 of u differs"),
+    (dict(new_base="d" * 64), "base of the new row"),
+])
+def test_supersede_row_refuses_each_counted_guard(kw, msg):
+    old, new = pair_rows(**kw)
+    with pytest.raises(T.X.Refused) as e:
+        sup(old, new)
+    assert msg in str(e.value)
+
+
+def test_a_counted_note_on_an_arm_row_is_refused_and_the_blank_die_may_be_filled():
+    old, new = pair_rows(new_counted="arm (not counted)")                                 # a note without a counted column
+    with pytest.raises(T.X.Refused):
+        sup(old, new)
+    old, new = pair_rows(old_die="-")                                                    # an old row with no die: the counted row names it
+    assert sup(old, new)[5] == "S81"
+
+
+def test_the_old_base_is_hashed_from_its_kit_when_the_row_has_no_note():
+    old, new = pair_rows()
+    old[2] = old[2].replace(" (same base 4_cts.odb sha256 %s)" % ("b" * 64), " (x)")
+    assert sup(old, new, FakeFs("b" * 64))[4].startswith("counted")
+    with pytest.raises(T.X.Refused):
+        sup(old, new, FakeFs("e" * 64))                                                  # another base
+    with pytest.raises(T.X.Refused):
+        sup(old, new, FakeFs(None))                                                      # not hashable: unknown, refused
+    with pytest.raises(T.X.Refused):
+        T.X.supersede_row(old, new, "L", None)                                           # no fs at all
 
 
 def test_status_applies_the_iteration_rule_to_existing_rows(prov, tmp_path):
