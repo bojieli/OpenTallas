@@ -72,3 +72,109 @@ def test_refuse(pair, change):
         put(source / base.replace("/results/", "/logs/") / "4_1_cts.log", T0 + 400, "[ERROR RSZ-0074] boom\n")
     with pytest.raises(ValueError):
         plan(source, copy)
+
+
+ARGS = "export GLOBAL_ROUTE_ARGS = -congestion_report_iter_step 5 -verbose -congestion_iterations "
+
+
+@pytest.fixture
+def trio(pair):
+    source, low = pair
+    for k, count in ((source, 10), (low, 15)):
+        cfg = k / "config.mk"
+        put(cfg, T0, cfg.read_text() + ARGS + str(count) + "\n")
+    high = source.parent / "high"
+    shutil.copytree(source, high)
+    put(high / "config.mk", T0 + 900, (source / "config.mk").read_text().replace("iterations 10", "iterations 15"))
+    return source, low, high
+
+
+def test_pair15_cli(trio):
+    source, low, high = trio
+    with pytest.raises(ValueError):
+        plan(source, low)
+    tool = Path(__file__).with_name("m9_cts_probe.py")
+    result = json.loads(subprocess.check_output([sys.executable, tool, source, low, "--pair15-m11", high]))
+    assert set(result) == {"M9", "M11"}
+    for layer, k in (("M9", low), ("M11", high)):
+        rec = result[layer]
+        assert rec["start"] == "grt" and rec["reused_steps"] == ["synth", "floorplan", "place", "cts"]
+        assert rec["changed"] == (["MAX_ROUTING_LAYER"] if k == low else []) + ["GLOBAL_ROUTE_ARGS"]
+        assert rec["pair15"]["iterations"] == 15
+        assert rec["pair15"]["copies"] == {"M9": str(low), "M11": str(high)}
+        assert rec["pair15"]["layer"] == layer
+        assert ("m9_probe" in rec) == (k == low)
+        assert not (k / kr.RESUME_FILE).exists()
+        (k / kr.RESUME_FILE).write_text(json.dumps(rec))
+        assert kr.auto_write(str(k), "grt") is None and kr.verify(str(k)) == []
+
+
+@pytest.mark.parametrize("arm", [1, 2])
+@pytest.mark.parametrize("change", ["iterations", "flag", "stale", "shared", "hook", "duplicate", "layer", "alias"])
+def test_pair15_refuse(trio, arm, change):
+    from m9_cts_probe import pair15
+    source, low, high = trio
+    k = trio[arm]
+    cfg = k / "config.mk"
+    if change == "iterations":
+        cfg.write_text(cfg.read_text().replace("iterations 15", "iterations 10"))
+    elif change == "flag":
+        cfg.write_text(cfg.read_text().replace("step 5", "step 3"))
+    elif change == "stale":
+        put(k / "run_grt.log", T0)
+    elif change == "shared":
+        p = Path(kr.checkpoint(str(k))["base"]) / "4_cts.sdc"
+        (k / p).unlink()
+        (k / p).hardlink_to(source / p)
+    elif change == "hook":
+        put(k / "cts_post.tcl", T0, "changed")
+    elif change == "duplicate":
+        for folder in trio:
+            f = folder / "config.mk"
+            put(f, T0, f.read_text() + ARGS + "10\n")
+    elif change == "layer":
+        cfg.write_text(cfg.read_text().replace("M11" if arm == 2 else "M9", "M10"))
+    elif change == "alias":
+        high = low if arm == 1 else source
+    with pytest.raises(ValueError):
+        pair15(source, low, high)
+
+
+@pytest.mark.parametrize("index", [0, 1, 2])
+def test_pair15_no_symlink_roots(trio, index):
+    from m9_cts_probe import pair15
+    roots = list(trio)
+    alias = roots[index].parent / "alias"
+    alias.symlink_to(roots[index], target_is_directory=True)
+    roots[index] = alias
+    with pytest.raises(ValueError):
+        pair15(*roots)
+
+
+@pytest.mark.parametrize("change", ["symlink", "nested", "hardlink", "include", "eval",
+                                    "continuation", "override", "source15", "extra"])
+def test_pair15_private_generated_only(trio, change):
+    from m9_cts_probe import pair15
+    source, low, high = trio
+    if change == "symlink":
+        (high / "unlisted").symlink_to(source / "macro_place.tcl")
+    elif change == "nested":
+        high = high.rename(low / "nested")
+    elif change == "hardlink":
+        (high / "unlisted").hardlink_to(low / "macro_place.tcl")
+    else:
+        for k in trio:
+            cfg = k / "config.mk"
+            text = cfg.read_text()
+            if change == "source15":
+                text = text.replace("iterations 10", "iterations 15")
+            elif change == "continuation":
+                text = text.replace("= M11\n", "= M11\\\n").replace("= M9\n", "= M9\\\n")
+            else:
+                text += {"include": "include other.mk\n",
+                         "eval": "export X = $(eval $(Y))\n",
+                         "override": "override export GLOBAL_ROUTE_ARGS = -verbose\n",
+                         "extra": "export OTHER = -congestion_iterations 3\n"}[change]
+            put(cfg, T0, text)
+    with pytest.raises(ValueError):
+        pair15(source, low, high)
