@@ -1,7 +1,7 @@
 """Emit a GRT-only measurement plan for a private M9 copy of an M11 kit.
 
 Run outside both kits, inspect stdout, then install it as resume.json only
-in the idle M9 copy and run with goal grt. Never use for production routing.
+in the idle M9 copy and run with OT_STAGE=1, goal grt. Never use for production routing.
 The two GRT logs still need independent iteration and layer checks.
 """
 import argparse
@@ -16,6 +16,8 @@ import kit_resume as kr
 
 def plan(source, copy):
     source, copy = Path(source).resolve(), Path(copy).resolve()
+    if os.path.lexists(copy / "private_leaf.tcl"):
+        raise ValueError("private_leaf.tcl may rewrite the CTS database before GRT")
     if os.path.lexists(copy / kr.RESUME_FILE) or kr.resume_cap(str(copy)):
         raise ValueError("existing resume plan or cap")
     cfg = (source / "config.mk").read_bytes()

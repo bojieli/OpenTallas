@@ -38,7 +38,7 @@ def test_only_explicit_probe_reuses_cts(pair):
 
 
 @pytest.mark.parametrize("change", ["config", "duplicate", "macro", "hook", "odb", "sdc",
-                                    "shared", "resume", "stale", "failed", "late", "cap"])
+                                    "shared", "resume", "stale", "failed", "late", "cap", "leaf"])
 def test_refuse(pair, change):
     source, copy = pair
     base = kr.checkpoint(str(copy))["base"]
@@ -61,6 +61,9 @@ def test_refuse(pair, change):
         put(copy / kr.RESUME_FILE, T0)
     elif change == "stale":
         put(copy / base / "5_1_grt.odb", T0)
+    elif change == "leaf":
+        for k in pair:
+            put(k / "private_leaf.tcl", T0)
     elif change == "late":
         put(source / "config.mk", T0 + 900, (source / "config.mk").read_text())
     elif change == "cap":
