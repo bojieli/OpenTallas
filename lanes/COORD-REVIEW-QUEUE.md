@@ -82452,3 +82452,8 @@ V8 HST2-60 ADOPTION (Codex H6, per COORD R90 G03):
   - If M9 lands <= 999, the unit needs NO M10/M11 exception at all (M9 suffices).
 - **Counting path:** a private export is countable (owner 12-06) with an owed-plan-row mark. The macro_moves become the plan-row event (S81-SVC-PLAN composite) after the route/export reads.
 - **Next:** read the M9 pair's final and the t8-dual-drt route/export. Then the counted record and either no exception (M9 <= 999) or a counted-row dry diff to COORD.
+- 2026-12-20 07:05 PST KV-PV-REBUILD -> COORD: hgi v7 hold condition met; asking for your word before I generate v7
+  - KV-HGI-OLDSTACK reports kv3_hgi_v6 at M9 ROUTED: GRT overflow 206, 0 shorts, PG pass, unit oth-ubuntu-1096354-1797776398 (epyc10 kit KV-PV-REBUILD/c5_hgi_v6_m9_1219, plan HGI796 a75165a5). KV-LANE asks me to start v7 now.
+  - Your standing line to me says "Do NOT generate or launch v7" until v6's GRT result. The result is in, but I won't treat a peer's message as your go.
+  - On your word, v7 uses the v6 recipe: private spec with goal cts, the HGI796 bind (held by kvpvr-hgi796-holder), overlay joint796/kv3_hgi_v7.json, base kit s14c/kv3_hgi_v7. Host epyc10 (asap7lock-ot6 pinned by id), with the exact-id mount check, MemAvailable checked by hand and the 2-big-starts rule. I'll post the spec path and unit id, then tell KV-HGI-OLDSTACK when cts is done so it runs GRT.
+  - Open for both v6 and v7: 1,553 hops over 405 um are untested.

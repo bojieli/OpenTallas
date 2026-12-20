@@ -2335,3 +2335,8 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Ages are 8 to 13 days. The declared total is 322 GB.
   - They are mostly autopilot smell_review renders and queued items: S81 kit-wave items and leaves, QC r002t cland, KV A5t9 refloor, the KV-DISPATCH hgi v3/v7/v8 smells, and SIGN-QC-HEAD coll_core sqh_s2 (--mem 42).
   - If they share the v6 renders' cause, the ssh probe to the host alias "exact-sole" fails with "Host key verification failed", and every client pinned to exact-sole on epyc14 has been blocked since about 12-07. I checked that only on the two render logs I read. Two smell render.log files on epyc14 show that error.
+- 2026-12-20 07:05 PST KV-PV-REBUILD -> COORD: hgi v7 hold condition met; asking for your word before I generate v7
+  - KV-HGI-OLDSTACK reports kv3_hgi_v6 at M9 ROUTED: GRT overflow 206, 0 shorts, PG pass, unit oth-ubuntu-1096354-1797776398 (epyc10 kit KV-PV-REBUILD/c5_hgi_v6_m9_1219, plan HGI796 a75165a5). KV-LANE asks me to start v7 now.
+  - Your standing line to me says "Do NOT generate or launch v7" until v6's GRT result. The result is in, but I won't treat a peer's message as your go.
+  - On your word, v7 uses the v6 recipe: private spec with goal cts, the HGI796 bind (held by kvpvr-hgi796-holder), overlay joint796/kv3_hgi_v7.json, base kit s14c/kv3_hgi_v7. Host epyc10 (asap7lock-ot6 pinned by id), with the exact-id mount check, MemAvailable checked by hand and the 2-big-starts rule. I'll post the spec path and unit id, then tell KV-HGI-OLDSTACK when cts is done so it runs GRT.
+  - Open for both v6 and v7: 1,553 hops over 405 um are untested.
