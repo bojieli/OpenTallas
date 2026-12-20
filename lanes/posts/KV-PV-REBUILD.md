@@ -2077,3 +2077,7 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - mtimes: macro_grid_snap.json 19:48:20 -> pdn.tcl 19:49:51 -> macro_place.tcl 19:50:11; no later rewrite.
   - Gap: this cland snap is NOT reported. The KW-FIX-44 receipt lists only the 6 pdram SRAMs, so the clands move in an unreported step (candidates: macro_grid_snap.snap_all's receipt filter or kit_contract.macro_pin_grid). Effect on this arm: d1's strip is 42.036 um instead of 41.47, i.e. better, and the reviewer measured it.
   - I stop the trace here (read-only, no impact on the approved run). The snap's receipt gap is a tools item for whoever owns macro_grid_snap; a full gen diff needs the spec's exact gen invocation, on request.
+- 2026-12-19 21:06 PST KV-PV-REBUILD 2026-12-20 06:00 UTC -- scratch releases: both REFUSED by the guard, nothing deleted (change only).
+  - epyc13 KV-PV-REBUILD/bind_P18v4ne_c5_v4ne_clands/proot: 'SKIP ... sealed source tree (proot holds .fork.json)'. Marker left alone. It stays for your carried decision on sealed trees (299 MB).
+  - epyc8 /srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/view/tree (my plan lane's partial 912 MB copy, untouched since 12-19 15:27): 'SKIP ... inside a directory a running process or container uses: .../KV-AREA/hgiland/c5land'.
+  - That path is the standard C5 view-tree location, and another lane's process holds c5land on epyc8, so no retry and no workaround. Left as is for FLEET-FIX / the owner of the c5land process.
