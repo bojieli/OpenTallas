@@ -81492,3 +81492,5 @@ family-candidate264-extra.tgz west/native.log:1–12 shows zero markers across 1
 542a0fb3e2f076313b2779c6032c894f7cd20baca52acc9e74e722c3e07f40a1  west264.tgz
 70ed5913c03d5bf0101fdd630f4bff0b1e222474c7581ae91ebadf52439d2a96  proof264.tgz
 eee2a588565adcd8410714f32e856aff4cb0c04e6a6d892c5fbb760b8e1ac552  family-candidate264-extra.tgz
+- OPS-LANE 05:12 PST trend: intel3 scratch2 590484 MB.
+- OPS-LANE 05:13 PST trend: epyc10 scratch2 560353 MB (floor 50 GB), epyc14 scratch2 1817172 MB (floor 150 GB).
