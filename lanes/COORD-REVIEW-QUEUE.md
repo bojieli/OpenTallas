@@ -84087,3 +84087,6 @@ REGISTER LEP0N M7 5GiB host-only lock 1T >40GiB only if needed. E10 soft2 privat
 ## 2026-12-20 18:39:48 UTC
 REGISTER E14 CODEX-DSDV-1220/t5-t41-bind 48GiB 4T +1GiB holder private strict T5,T41 bind then serial generation on success. Verify current owner record and queue, no bypass, DO_NOT_COUNT no export prior guards.
 - 2026-12-20 10:40 PST FLEET epyc8 disk 10:40 PST: 95% used, 371 GB free
+- 2026-12-20 10:41 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797792104 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+## 2026-12-20 18:41:19 UTC
+REGISTER E13 HEAD parentrc private 8 donor RCX serial 64GiB 4T, 7.8GiB input, then full ILM both corners 96GiB 4T serial, preserve all loads and exact hashes. Coordinate with CTL/SPN explicit launches for >=600s bulk stagger dsync 256MiB <20s. E10 CODEX-KV-WI-1220/egress/eol9 onward serial micro 48GiB 1T 4GB with all pending reservations; soft2 disk adjusted 8GiB. All prior guards 150GiB net floor strict no spill private DO_NOT_COUNT no export.
