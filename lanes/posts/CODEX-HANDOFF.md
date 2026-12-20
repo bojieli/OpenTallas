@@ -714,3 +714,9 @@ e98ce467390bcdc85c88c3971a17c8c46592ac3d7e53fd2582d044d62b9c4b14  h4-clock.tgz
 
 H8 critical integration finding, private v9 shell only. EXTRACTED geometry lanes/evidence/CODEX-R88-1220/contacts.tgz census.log:1–3, contacts.tsv:2 onward and head-contact.png. 149424 cross-net physical pin contacts after inserting parent delay chains (264 × 566 bits, half M4 half M6). 80952 other contacts are same net. Example tE0b0 i[0] touches tE0b1 o[0] with five HB4 between. tools/die_plan/merged_gds_drc_pya.py:76–94 promotes pin rectangles into drawing. Parent timing results conditional on separating these pins. Not a finding on the unbuffered production child. TAKING local DO_NOT_COUNT hd_tile input recess trial and explicit seam DRT over measured child, PG and clock geometry. No ledger, production kit or child replacement.
 6db8d4a495bff72a39268984e6e1b0876cea6bdd4e2bba98be9989fc94ef1652  contacts.tgz
+
+## 2026-12-20 11:24:01 UTC
+
+TAKING IQX epyc10 CODEX-1220/iqx-router-release 96 GiB 8 threads strict ot-run + 1 GiB holder, private stage 1 M11 LAYER_PROBE DO_NOT_COUNT OT_AUTO_EXPORT=0 through GRT on 0ccf995aeaef. ESTIMATE reviewed cross-core path from g_v to gv_q and fence drift, test membership correction isolated from lanes experiment. Source and checks lanes/evidence/CODEX-R88-1220/iqroot-launch.tgz README.md:1–9 plus iqroot-launch-proof.tgz. Resume donor synth and floorplan checkpoints, new placement. No ledger request.
+7b871186e6e16fc0be6568cfc7a9063dbeb8da1cd2019d730ec05eb37b79c8cb  iqroot-launch.tgz
+dd175bd98107ca779d014fab2ca65051a8f1a0de718f90a54a17ab4cdbfe9f5d  iqroot-launch-proof.tgz
