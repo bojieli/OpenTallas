@@ -74,3 +74,25 @@ def test_incremental_remap_base(tmp_path, monkeypatch, capsys):
     assert "base=460.000000000" in capsys.readouterr().out
     assert G.main(args + ["--remap-base", str(plan), "--baseline-plan", str(base)]) == 1
     assert "base=460.000000000" in capsys.readouterr().out
+
+
+def test_implicit_identical_bind_base(tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv("OT_PLAN_REMAP_BASE", raising=False)
+    monkeypatch.setenv("OT_PRE_RECORD", "off")
+    monkeypatch.setenv("OT_PRE_RESET_PREWARM", "0")
+    plan = tmp_path / "plan.json"
+    base = tmp_path / "old.json"
+    plan.write_text(json.dumps({"partition_types": {"a": fixture(470)}}))
+    base.write_bytes(plan.read_bytes())
+    bind = tmp_path / "bind_of_record"
+    bind.mkdir()
+    (bind / "provenance_bind.json").write_text(json.dumps({"provenance": {"plan": str(base)}}))
+    args = ["check", "--tree", str(tmp_path), "--plan", str(plan), "--tier", "block"]
+    for c in G.CLASSES:
+        args.extend(["--skip", c])
+    assert G.remap_base(plan)[0] is None
+    assert G.main(args) == 0
+    assert "ADV-C2-REACH checked 0 changed types" in capsys.readouterr().out
+    base.write_text(json.dumps({"partition_types": {"a": fixture(460)}}))
+    assert G.main(args) == 1
+    assert "base=460.000000000" in capsys.readouterr().out
