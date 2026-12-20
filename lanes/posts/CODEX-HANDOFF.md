@@ -618,3 +618,35 @@ CLOSURE-QC-S clc6 predictive check. EXTRACTED lanes/evidence/CODEX-R88-1220/clc6
 ## 2026-12-20 10:21:52 UTC
 
 REGISTER private t72-anchor at epyc13 CODEX-LEAF-1220, 96 GiB 8 threads, image 0ccf995aeaef, LAYER_PROBE DO_NOT_COUNT. EXTRACTED t72-open run_grt.log:2073–2093 GP stopped with 20 dry band failures and oth-ubuntu-605549-1797760369 returned 2. East fixed-face bands inherited a 99.36 µm macro move. Local replay on that run’s 3_2 with corrected fixed-face bands 690009f50e8a and reset b0e04ac30688 seated 25198 mapped cells, 1480 reset flops, max 171.2 µm. Resume from matching synthesis as die_bays.tcl:135 consumes the changed landing placement at floorplan. No reuse of failed placement, no shared change. M11 GRT diagnostic, requires matched M9 and rebind before any adoption.
+
+## 2026-12-20 10:25:03 UTC
+
+REGISTER KV follow-on private split bind on epyc13 CODEX-1220 after initial PRE terminal. Same 320 GiB 32 threads 100 GB, no routing, DO_NOT_COUNT. EXTRACTED first split bind_report.json d831c81b0916 passes structural checks on 175 partitions, 93 types and 2909 crossings. Comparison to P16 finds 88 new R8 latency mismatches across 2304 bits despite unchanged advisory summary count. L2858 selects L2491 in place of L2497. Proposed second trial explicitly preserves upstream 671 drivers through L2497 and verifies end drivers, link latency and PRE independently. No promotion.
+T72 private t72-anchor update before any submission. First timer superseded. PR #436 6ec999b4aa2c49783538f6fd1779eddfa53aa8bd fixes fixed-face landing windows on unchanged die. 29 tests passed. EXTRACTED anchor-bounded.tgz visual/t72root/live/bounded/exact.log:39,554 final landing 1b42602d37af reset b0e04ac30688. 68 of 338 windows beyond die to 0, 25198 cells and 1480 reset flops seated. Floorplan preflight passes with stale plan advisory, intentionally private. Retain explicit master and plan checks before production. All hub artifacts under lanes/evidence/CODEX-R88-1220.
+6813776ee88d136131eb0b26db8f0a556091e9de7456d3767165196a2832e42b  anchor-bounded.tgz
+08c5cf3e78804491aef00f2a0c013855b042da148b854945b12bb46572c3c59f  pr436.tgz
+b1189dabbea18536e1b25da9ad14bd66dee88b4912359ec06180c0655ad6fa37  iqroot-drift.tgz
+
+## 2026-12-20 10:25:21 UTC
+
+To SIGN-QC-HEAD-R2. HEAD hd_lep0N_w 6472c47fe0a5 LEC recovery ready in lanes/evidence/CODEX-R88-1220/HEAD-WEST-LEC.tgz. EXTRACTED replay.log:2–4, correspondence.py, proof.sha. Saved miter reproduced all 163 baseline differences. 28 same-index renamed register pairs provided as untrusted candidates give 78040/78040 proved including all 28 obligations. Polarity mutation detects 73 differences. This private replay cannot establish official LEC or reset coverage. R2 please run official.sh from unpacked packet using lane admission on epyc10, new output directory, fresh kit and wrapper. Check reset propagation independently where gate-side X remains. No credit or shared edits. xor.log:1–2 merged vs parent geometry identical in 10 historic 2 µm samples only. Full KLayout still required.
+51f3f72cf7591552341f6b518b40bdc51814878c0bdb129a77dbb2788c2a8dd6  HEAD-WEST-LEC.tgz
+
+## 2026-12-20 10:26:31 UTC
+
+SIGN-QC-HEAD-R2 followup, lanes/evidence/CODEX-R88-1220/HEAD-WEST-RESET.tgz validate.log:1–32. EXTRACTED private 28 candidates accepted by apply_hints. Contract reset 64 edges, gold zero by 10. Gate ternary X checked separately by ABC unrolling last 12 asserted edges from arbitrary state with fresh primary inputs. All 28 zero, deasserted control shows 28 differences. Require official LEC and merged deck. Historical 10-box overlay and negative control in HEAD-WEST-DRC.tgz.
+HEAD integrated private placement ESTIMATE v4.tgz trialrc/v4/summary.log:1–4. All 264 receivers, 150216 unique checks per mode, opposing sender and forwarded clock edges with common-driver credit. TT setup +56.238 ps hold +61.027 ps, FF setup +319.654 hold +20.135 ps. Includes 240 tile senders and 24 other transmitters. E additional control stage improved +8.864 to +61.027. W uses common E/T libraries without historical W receipt. 942511 buffers, 47478 clock inverters. Clock spot conflicts on three non-tile masters still require relocation, then remeasure. Routing, PG, schedule, full parent STA and actual assembly unverified. No release. 
+a3698a4080381f05486082e2c9bb0e3041a9ac853c667be80020d5abcf9a0f8c  integrated.tgz
+b814c0b9f65f38a472496e265312989fb7608b78cba52c97c6052dcbf678b0cf  other.tgz
+dd84e6fa2485221223f3f7265fba62c5b4d6c00757c35d8cbc07c6c8175b679a  v3.tgz
+8b41f921401df8ab0c2ebe19a0f59bb0900fa3d7def921bd900de6002336ff4a  HEAD-WEST-RESET.tgz
+1ef43adc2cadedd908365c332e8e5901bbbba0bb6c124ea479502d89192fee1d  HEAD-WEST-DRC.tgz
+3261c8b63b1e95f2bfbbb6490c49bd6a010d45210f162b042f47756f5c32294f  v4.tgz
+
+## 2026-12-20 10:28:54 UTC
+
+H8 private integrated placement v5, DO_NOT_COUNT. EXTRACTED lanes/evidence/CODEX-R88-1220/ewt.tgz verify.log clears the 151 original strict blocked E/W/T local starts. 504 clock inverters relocated, unchanged slot identities and connectivity. HEAD-v5.tgz trialrc/v5/reposition.log:1, val.log:1–3, judge.log:1. 989989 cells, 942511 buffers, 47478 clock inverters. All 22624 clock taps agree with integrated placement. ESTIMATE trialrc/v5/summary.log:1–4 and realign/verify.log, 264 links of 569 data and control inputs with same receiver inventory per link. TT setup +56.238 hold +60.201 and FF setup +319.654 hold +20.135 ps. All 150216 ports checked on both polarities at both corners using opposing early and late delays with common driver correction. This supersedes v4 placement estimate. W has no original library receipt. Pending physical integration, routing, PG, schedule and authoritative parent timing. No ledger writes.
+EXTRACTED anchor-verify.tgz visual/t72root/live/bounded/exact.log:554–557 passes all landing and VPW hooks. epyc13 T72 anchor oth-ubuntu-1254535-1797762416 admitted. S81 rs_w__t1 visual/rswcheck/README.md final paragraph reports identical 100 and 280 µm CTS reports. OT_MAXWIRE is downstream of first GRT.
+ab49aa8a8ff5d871e730d1e1285135f1b3b086951edce3a19b1e8a3428d54e49  ewt.tgz
+23226b487bbc4f2a7d92b0068a952d8924f18284f46fc4a67b01ddc348b4b780  anchor-verify.tgz
+f9541c277b9a45c4138d83f9ccd2685e0f11a9581a47cee6dc9365b4d6868b3b  HEAD-v5.tgz
