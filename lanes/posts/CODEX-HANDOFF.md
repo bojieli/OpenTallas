@@ -1797,3 +1797,11 @@ REGISTER E13 scratch3 CODEX-PV2-GEN-1220/gpdiag 16 GiB 1 thread 1 GB read-only O
 T72 E13 scratch3 receipt
 4f0c4e358e5bf02dafd0d190fcac2348a1f8beca8c0230b392e75fd4d6507b63  visual/t72-rtfix3.tgz
 REGISTER conditional additional 2×64GiB 8t intel3 S81 FAM to 11 max, only once QC328 admitted or stagger unaffected and all guards incl 97GiB QC and 128GiB svc_lo outstanding reservations. No spill no export.
+
+## 2026-12-20 18:01:19 UTC
+
+REGISTER E13 /srv/opentallas-scratch2/claude/CODEX-HDSPN-1220/antenna, serial CTL/SPN independent antenna verification 32GiB 1 thread private no spill no export fresh guards.
+
+## 2026-12-20 18:01:45 UTC
+
+REGISTER E8 CODEX-SVCLO-1220/split-w native fresh W row_gate --cow 64GiB 8T strict 48 bind after geometry audit and prior reservations, E10 /srv/opentallas-scratch2/claude/CODEX-1220/iq-read-cts private read-only CTS coordinate extraction and isolated replay from immutable checkpoints strict ot-run 32GiB 4T. No spill no export fresh checks.
