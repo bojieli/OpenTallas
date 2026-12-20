@@ -83425,3 +83425,4 @@ REGISTER CODEX-S81-FAM-1220 intel3 additional 2 × 64 GiB 8 threads for AGIdock 
 ## 2026-12-20 17:43:41 UTC
 T72 trial receipt verified. Start only after M11 and all fresh guards including stagger.
 a087626d500e39ebd76ac784d777dcfcd4e9647ea003f261f7a6ba2f0587e5e3  visual/t72-rtfix.tgz
+- OPS-LANE 09:43 PST trend: intel3 scratch2 506178 MB.
