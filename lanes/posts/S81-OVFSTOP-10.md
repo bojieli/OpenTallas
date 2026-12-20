@@ -2674,3 +2674,16 @@ Prediction: M11 total <= 999 is NOT claimed. The claim is that the H overflow at
   - lepex_m11 | oth-ubuntu-4062471-1797691944 | GRT | no iteration line yet
   - t10x_m11 | oth-ubuntu-3981282-1797691852 | CTS | -
   - pvso_t2 GRT-50 | oth-ubuntu-4179337-1797698819 | GRT | iteration 10/50 = 30,545 (iteration 9 = 33,542; the registered read-outs are iteration 20/30)
+
+### 12-20 ~04:30Z M9 GRT-only arms via PR #413 (COORD), t8-north gate READY
+- **Planner:** tools/autopilot/m9_cts_probe.py at PR #413 head 497813cafe96 (staged with its kit_resume.py, identical to rt/current, in intel2 .../S81-OVFSTOP-10/m9probe_tool_413/). It ran outside both kits. Neither M11 kit was edited and no make-line override was used.
+- **t1x M9 arm: oth-ubuntu-951133-1797747845 on epyc13** (image asap7lock-ot6; FLEET-FIX: comparable).
+  - The copy is the intel2 t1x_m9 kit (config.mk identical to t1x_m11 except MAX_ROUTING_LAYER M9; same congestion_iterations 10), rsync'd to epyc13 and sha-verified (533 files).
+  - The planner output was installed exclusively as resume.json. ot-run printed "STAGE_RESUME start step 4 (synth..cts from tolerant-swine t1x_m11)".
+  - **4_cts.odb sha256 548798fc719c64e33f664a369d64d394f67dad3b13187355525db52af04ab74d** in both the M11 kit and the copy (4_cts.sdc 41a4660977b7... both). This matches Codex's dry-run evidence. The odb was unchanged on epyc13 after launch.
+  - A GRT-0021 (M9) check is armed and will be posted.
+- **iqx M9 arm: oth-ubuntu-1120397-1797748384 on epyc13**, same path.
+  - 4_cts.odb sha256 98d5d64cd3c56edd63fb7289b18df9145bd6dd967a041aa39f9e54f1451d9a2a in both (sdc 6318a17d7477... both). 611 files verified.
+  - STAGE_RESUME start step 4.
+- **Superseded:** the old intel2 waiters (m9_from_one_build.sh); both are gone, and neither launched anything.
+- **t8_uxr_north_43p2: READY.** Elab rc 0; bind rc 0, 0 errors, 0 advisories. ROW-READY: epyc8 .../gate_t8_uxr_north_43p2_lf/ROW-READY.json. Sent to S81-SVC-PLAN. D4 without t9 is t8-north alone; adoption is COORD's call.
