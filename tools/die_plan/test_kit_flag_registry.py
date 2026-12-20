@@ -133,3 +133,48 @@ def test_kit_env_provenance_records_the_export():
     assert got["OT_FT_LANE_MONO"] == "1" and got["OT_FT_LANE_MONO_FILL"] == "0.4"
     # the gen env of the kit is recorded as "env" and compared with the wave env: a flag set in only one of them is a diff
     assert EP.env_diff({}, {"OT_FT_LANE_MONO": "1"}) == ["OT_FT_LANE_MONO"]
+
+
+def test_generation_flags_keep_their_consumers_and_defaults():
+    import stack14
+
+    defaults = {
+        "OT_ALLOW_STACK14": "off, refuse OT_GEN_STACK14=1",
+        "OT_GEN_STACK14": "off",
+        "OT_GEN_STACK14_MAX": stack14.SIGNAL_TOP,
+        "OT_GEN_DIE_BAYS": "patch only with a spot list",
+        "OT_S81_SVC_SITE_PACK": "off",
+        "OT_SERDES_FINAL_BIND": "off",
+        "OT_SERDES_FINAL_BIND_CORES": "empty",
+        "OT_SERDES_FINAL_BIND_EMPTY": "empty",
+    }
+    for key, default in defaults.items():
+        entry = kit_flags.KIT_FLAGS[key]
+        assert entry["consumer"] == "gen_phys.py"
+        assert entry["config"] == key
+        assert entry["budgets"] == ()
+        assert entry["default"] == default
+
+
+def test_dpl_window_cap_schema_matches_documented_settings():
+    import jsonschema
+
+    prop = BUDGET_PROPS["dpl_window_cap_um"]
+    plan = json.loads((HERE / "examples" / "tiny_plan.json").read_text())
+    budgets = plan.setdefault("budgets", {})
+    assert gen_phys._dpl_window_cap({}) == 400
+    for value, cap in [(5e-324, 1), (400.25, 401), (1200, 1200), (0, 0), (False, 0)]:
+        budgets["dpl_window_cap_um"] = value
+        assert schema.validate_structure(plan) == []
+        assert schema.validate(plan) == []
+        jsonschema.validate(value, prop)
+        assert gen_phys._dpl_window_cap({"dpl_window_cap_um": value}) == cap
+    for invalid in [-1, -0.25, True, None, "0", [400], {}, 1e309, -1e309, 10**310, float("nan")]:
+        budgets["dpl_window_cap_um"] = invalid
+        for validate in (schema.validate_structure, schema.validate):
+            assert any("budgets.dpl_window_cap_um" in msg for msg in validate(plan))
+        with pytest.raises(SystemExit, match="budgets.dpl_window_cap_um"):
+            gen_phys._dpl_window_cap(budgets)
+        if invalid == invalid:  # NaN is outside JSON and unordered under numeric comparisons.
+            with pytest.raises(jsonschema.ValidationError):
+                jsonschema.validate(invalid, prop)

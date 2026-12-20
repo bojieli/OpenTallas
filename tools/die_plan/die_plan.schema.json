@@ -12092,6 +12092,18 @@
     "cland_fit_resize": {
      "type": "boolean"
     },
+    "dpl_window_cap_um": {
+     "oneOf": [
+      {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1.7976931348623157e+308
+      },
+      {
+       "const": false
+      }
+     ]
+    },
     "dpl_legalizer": {
      "enum": [
       "diamond"

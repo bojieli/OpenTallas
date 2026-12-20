@@ -1724,6 +1724,9 @@ SCHEMA = {
             # FLOW-7 10-30 opt-in: gen phys exports DETAIL_PLACEMENT_ARGS=-use_diamond_legalizer (3_5 DPL). KV-022 SD
             # sdpg 3_4: the default negotiation legalizer stalled at 902 illegal cells after 2847 s around 12308 FIRM
             # landing cells (fragmented 5/9-site gaps, 92.9 % fixed); diamond legalised in 44 s; unset = unchanged kits
+            # gen_phys._dpl_window_cap rounds up in um. Zero or false selects the whole outline.
+            dpl_window_cap_um={"oneOf": [{"type": "number", "minimum": 0, "maximum": sys.float_info.max},
+                                         {"const": False}]},
             dpl_legalizer={"enum": ["diamond"]},
             dpl_legalizer_types={"type": "array", "uniqueItems": True, "items": _name},
             # DIE-QC-66/PLAN 11-03: landing-band kits default to diamond DPL with a whole-kit window; named types opt out
@@ -3104,10 +3107,22 @@ def station_model_errors(obj):
     return errs
 
 
+def valid_dpl_window_cap(value):
+    """Only explicit false or a finite nonnegative JSON number in the generator's float range."""
+    if value is False:
+        return True
+    return (isinstance(value, (int, float)) and not isinstance(value, bool)
+            and 0 <= value <= sys.float_info.max)
+
+
 def validate_structure(obj):
     errs = []
     opt = isinstance(obj, dict) and obj.get("station_model_keys") is True
     _check(obj, _schema_station_model() if opt else SCHEMA, "$", errs)
+    # The dependency-free checker does not implement oneOf. Check this field before generation too.
+    budgets = obj.get("budgets") if isinstance(obj, dict) else None
+    if isinstance(budgets, dict) and "dpl_window_cap_um" in budgets and not valid_dpl_window_cap(budgets["dpl_window_cap_um"]):
+        errs.append("$.budgets.dpl_window_cap_um: expected a finite nonnegative number or false")
     if opt and not errs:
         errs += station_model_errors(obj)
     if not errs and isinstance(obj, dict) and any(t.get("pad_landing") for t in obj.get("partition_types", {}).values()):
