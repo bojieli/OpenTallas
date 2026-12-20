@@ -36,6 +36,101 @@ def sha256_file(p):
     return h.hexdigest()
 
 
+def tech_routing_rules(lef_text):
+    """-> [(layer, width_um, spacing_um)] of the ROUTING layers of a tech LEF, in file order (spacing: first plain SPACING, else PITCH - WIDTH)"""
+    rows, cur = [], None
+    for ln in lef_text.splitlines():
+        t = ln.split()
+        if cur is None and ln.startswith("LAYER ") and len(t) == 2:
+            cur = dict(name=t[1], type=None, width=None, spacing=None, pitch=None)
+        elif cur is not None and t:
+            if t[0] == "END" and len(t) > 1 and t[1] == cur["name"]:
+                if cur["type"] == "ROUTING" and cur["width"] is not None:
+                    sp = cur["spacing"] if cur["spacing"] is not None else (cur["pitch"] - cur["width"] if cur["pitch"] else cur["width"])
+                    rows.append((cur["name"], cur["width"], sp))
+                cur = None
+            elif t[0] == "TYPE" and len(t) > 1:
+                cur["type"] = t[1].rstrip(";")
+            elif t[0] == "WIDTH" and cur["width"] is None and len(t) > 1:
+                cur["width"] = float(t[1].rstrip(";"))
+            elif t[0] == "SPACING" and cur["spacing"] is None and len(t) > 1 and t[1].replace(".", "", 1).isdigit():
+                cur["spacing"] = float(t[1])
+            elif t[0] == "PITCH" and cur["pitch"] is None and len(t) > 1:
+                cur["pitch"] = float(t[1].rstrip(";"))
+    return rows
+
+
+def pad_ndr(def_path, out_path, tech_text):
+    """OpenROAD's DEF reader flags '[WARNING ODB-0387] error: Non-default rule X has no rule for layer Mn' for every routing layer of the tech
+    that a NONDEFAULTRULES block lacks, then fails the whole read at the end with ODB-0421 (pv0713a75a, 12-18: CTS_NDR_0 had M1-M9 + Pad, the
+    stack13 tech has M10-M13).  Write a COPY of the DEF with the missing layers (width / spacing from the tech LEF) appended to every NDR block
+    that lacks them; the original is untouched.  -> None when no block needs padding (nothing written: the caller reads the original, byte-identical
+    behaviour), else {"blocks": {name: [layers]}, "path": out_path}."""
+    import re
+    rules = tech_routing_rules(tech_text)
+    if not rules:
+        return None
+    dbu = 1000
+    names = [r[0] for r in rules]
+    # pass 1: header only (the NDR section sits before COMPONENTS)
+    need = {}
+    in_ndr = False
+    cur = None
+    with open(def_path, errors="replace") as fh:
+        for ln in fh:
+            if ln.startswith("UNITS DISTANCE MICRONS"):
+                dbu = int(ln.split()[3])
+            elif ln.startswith("NONDEFAULTRULES"):
+                in_ndr = True
+            elif ln.startswith("END NONDEFAULTRULES"):
+                break
+            elif ln.startswith("COMPONENTS"):
+                break
+            elif in_ndr:
+                m = re.match(r"\s+-\s+(\S+)", ln)
+                if m:
+                    cur = m.group(1); need[cur] = set()
+                else:
+                    m = re.match(r"\s+\+\s+LAYER\s+(\S+)", ln)
+                    if m and cur is not None:
+                        need[cur].add(m.group(1))
+    todo = {n: [l for l in names if l not in have] for n, have in need.items()}
+    todo = {n: v for n, v in todo.items() if v}
+    if not todo:
+        return None
+    w = {r[0]: r[1:] for r in rules}
+    cur = None
+    in_ndr = False
+    done = set()
+    with open(def_path, errors="replace") as src, open(out_path, "w") as out:
+        for ln in src:
+            if ln.startswith("NONDEFAULTRULES"):
+                in_ndr = True
+            elif ln.startswith("END NONDEFAULTRULES"):
+                in_ndr = False
+            elif in_ndr:
+                m = re.match(r"\s+-\s+(\S+)", ln)
+                if m:
+                    cur = m.group(1)
+                elif cur in todo and ln.rstrip().endswith(";"):
+                    eol = "\r\n" if ln.endswith("\r\n") else "\n"
+                    alone = ln.strip() == ";"
+                    if not alone:                       # the rule's ';' sits on its last layer line: move it to its own line after the new layers
+                        out.write(ln.rstrip()[:-1].rstrip() + eol)
+                    for l in todo[cur]:
+                        out.write("      + LAYER %s WIDTH %d SPACING %d%s" % (l, round(w[l][0] * dbu), round(w[l][1] * dbu), eol))
+                    done.add(cur)
+                    cur = None
+                    if not alone:
+                        out.write("    ;" + eol)
+                        continue
+            out.write(ln)
+    if set(todo) != done:   # never report a pad that was not made
+        raise ValueError("NDR pad requested for %s but no terminating ';' was found for %s: refusing to read a copy that is not padded"
+                         % (sorted(todo), sorted(set(todo) - done)))
+    return dict(blocks=todo, path=str(out_path), dbu=dbu)
+
+
 def witness(row):
     """-> pin name when the SHORT row is a same-pin landing, else None.  row: one net_ownership.json entry."""
     pn, cn = row.get("parent_nets") or {}, row.get("child_nets") or {}
@@ -109,8 +204,22 @@ def run(a):
         if not local:
             mounts += ["-v", "%s:/core%d:ro" % (os.path.dirname(p), i)]
             cdir[m] = "/core%d/%s" % (i, os.path.basename(p))
-    lefs = STD_LEFS + ["%s/%s" % (LD, os.path.basename(l)) for l in a.lef]
-    tcl = "\n".join(["read_lef %s" % l for l in lefs] + ["read_def %s/%s" % (PD, os.path.basename(a.parent_def)), "write_db %s/witness_parent.odb" % O])
+    # Use the same staged technology as stream-out. The stock ASAP7 LEF lacks
+    # fixed vias such as OT_PG_V4_M5_120 referenced in stack13 parent DEFs.
+    tech = O + "/stack.lef" if (out / "stack.lef").is_file() else STD_LEFS[0]
+    lefs = [tech, *STD_LEFS[1:]] + ["%s/%s" % (LD, os.path.basename(l)) for l in a.lef]
+    # the DEF the reader gets: the original, unless a NONDEFAULTRULES block lacks a routing layer of the staged tech (then a padded copy in OUT)
+    def_arg = "%s/%s" % (PD, os.path.basename(a.parent_def))
+    (out / "ndr_pad.json").unlink(missing_ok=True)
+    (out / "parent_ndrpad.def").unlink(missing_ok=True)
+    if (out / "stack.lef").is_file():
+        pad = pad_ndr(a.parent_def, out / "parent_ndrpad.def", (out / "stack.lef").read_text())
+        if pad:
+            def_arg = "%s/parent_ndrpad.def" % O
+            (out / "ndr_pad.json").write_text(json.dumps(dict(blocks=pad["blocks"], source_def_sha256=sha256_file(a.parent_def), padded_def=pad["path"]), indent=1))
+            print("NDR-PAD: %s padded with routing layers of the tech LEF that the DEF NONDEFAULTRULES lacked (OpenROAD ODB-0387 -> ODB-0421); "
+                  "original DEF untouched, padded copy %s" % (", ".join("%s +%s" % (n, "/".join(v)) for n, v in sorted(pad["blocks"].items())), pad["path"]))
+    tcl = "\n".join(["read_lef %s" % l for l in lefs] + ["read_def %s" % def_arg, "write_db %s/witness_parent.odb" % O])
     (out / "witness_parent.tcl").write_text(tcl + "\n")
     sh = ["set -e", "cd %s" % O, "%s -no_init -exit %s/witness_parent.tcl > %s/witness_parent.log 2>&1" % (OPENROAD, O, O),
           "NW_OUT=%s NW_PARENT_ODB=%s/witness_parent.odb NW_CORES=%s %s -python -no_init -exit %s/merged_net_witness_odb.py > %s/witness.log 2>&1"

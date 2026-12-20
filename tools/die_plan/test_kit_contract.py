@@ -70,7 +70,9 @@ def verdicts(kd):
 def test_fixture_passes_every_check(kit):
     r = KC.run_all(kit)
     # macro_instances is NA here: the fixture places by master (foreach {master sites}), no instance paths
-    want = {k: "NA" if k in {"macro_instances", "reserved_macro_pin_access"} else "PASS" for k in KC.CHECKS}
+    # plan_fidelity / plan_frame (report-only) are NA: no place_macro-by-instance sites and no plan for the fixture
+    want = {k: "NA" if k in {"macro_instances", "reserved_macro_pin_access", *KC.PLAN_REPORT_CHECKS} else "PASS"
+            for k in KC.CHECKS}
     assert {k: v["verdict"] for k, v in r.items()} == want, \
         {k: v["errors"] for k, v in r.items() if v["errors"]}
 
@@ -168,7 +170,7 @@ def test_preflight_emits_beside_freeze(kit):
     # OWNER 11-03 07:0x: blocking checks = TOOL_FAIL_CHECKS; the rest are reported in contract_advisory
     rows = dict(rec["checks"], **rec["contract_advisory"])
     assert set(KC.TOOL_FAIL_CHECKS) <= set(rec["checks"]) and set(KC.CHECKS) <= set(rows)
-    inapplicable = {"macro_instances", "reserved_macro_pin_access"}
+    inapplicable = {"macro_instances", "reserved_macro_pin_access", *KC.PLAN_REPORT_CHECKS}
     assert all(rows[c]["verdict"] == ("NA" if c in inapplicable else "PASS") for c in KC.CHECKS)
     assert rc == int(rec["verdict"] != "PASS")
 

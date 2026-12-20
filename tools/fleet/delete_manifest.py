@@ -37,6 +37,9 @@ import stat as _stat
 import sys
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ot_marker as _M                   # MARKER-READ-1216: one home for the non-blocking open (this file had a sixth copy of it)
+
 SCHEMA = "opentallas.delete_manifest/1"
 INPUT_EXT = {".json", ".tsv", ".tcl", ".sdc", ".py", ".sv", ".v", ".vh", ".md", ".sh", ".mk", ".txt", ".yaml", ".yml", ".cfg", ".csv"}
 
@@ -51,15 +54,9 @@ def _kind(mode):
 
 
 def _open_regular(path):
-    """O_NONBLOCK open + fstat: a FIFO swapped in after the lstat must not block (raises OSError for a non-regular file)"""
-    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | getattr(os, "O_CLOEXEC", 0))
-    try:
-        if not _stat.S_ISREG(os.fstat(fd).st_mode):
-            raise OSError(22, "not a regular file", path)
-        return os.fdopen(fd, "rb", buffering=0)
-    except BaseException:
-        os.close(fd)
-        raise
+    """O_NONBLOCK open + fstat: a FIFO swapped in after the lstat must not block (raises OSError for a non-regular file).
+    MARKER-READ-1216: was a sixth hand-written copy of this primitive; ot_marker owns it now and NotRegular is an OSError, so callers are unchanged."""
+    return _M.open_regular(path, buffering=0)
 
 
 def _sha(path, cap):

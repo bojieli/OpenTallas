@@ -7,6 +7,24 @@ import stage1_resume as R
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "die_plan"))
 
 
+class _FakeP:
+    pid, returncode = 4242, 0
+
+    def __init__(self, cmd, **kw):
+        pass
+
+    def poll(self):
+        return 0
+
+
+def _launch(args):
+    """main() as --launch with the client stubbed: the only path that writes (a dry run writes nothing)"""
+    from unittest import mock
+    with mock.patch.object(R.subprocess, "Popen", _FakeP), mock.patch.object(R, "ssh_ok", lambda h: True), mock.patch("time.sleep", lambda s: None), \
+            mock.patch.object(R.subprocess, "call", lambda *a, **k: 0):
+        return R.main(list(args) + ["--launch"])
+
+
 def _old_runner():
     """the runner as generated before the profile: today's RUN_KIT with the switch edits undone is not available, so rebuild it from the
     edits themselves (new -> old), which also proves every edit matches the generated text exactly once"""
@@ -114,9 +132,11 @@ def test_main_dry_writes_runner_and_resume_from(tmp_path, capsys):
     (k / "config.mk").write_text("export OT_TOOLPLACE_CTS_REPAIR = 1\n")
     (k.parent / "run_kit.sh").write_text(gen_phys.RUN_KIT)
     assert R.main([str(k), "--from", "cts", "--unit", "oth-x"]) == 0
+    assert "STAGE1-RESUME DRY" in capsys.readouterr().out
+    assert not (k.parent / "run_kit_stage1.sh").exists() and not (k / ".resume_from").exists()        # a dry run writes nothing
+    assert _launch([str(k), "--from", "cts", "--unit", "oth-x"]) == 0
     assert (k.parent / "run_kit_stage1.sh").read_text() == gen_phys.RUN_KIT and (k / ".resume_from").read_text() == "cts\n"
     assert (k / "config.mk").read_text() == "export OT_TOOLPLACE_CTS_REPAIR = 1\n"       # kit inputs untouched
-    assert "STAGE1-RESUME DRY" in capsys.readouterr().out
     assert R.main([str(tmp_path)]) == 2
 
 
@@ -134,10 +154,12 @@ def test_stage2_needs_the_stage1_record_then_runs_the_full_flow(tmp_path, capsys
     (k / "stage1" / "signoff.json").write_text(json.dumps(dict(profile="stage1", tier="ROUTED")))
     assert R.main([str(k), "--stage", "2", "--mode", "cts"]) == 0
     out = capsys.readouterr().out
-    assert "OT_STAGE=2 bash" in out and "stage1_backfill.py" not in out.split("STAGE1-RESUME DRY")[1] and (k / ".resume_from").read_text() == "cts\n"
+    assert "OT_STAGE=2 bash" in out and "stage1_backfill.py" not in out.split("STAGE1-RESUME DRY (add --launch)")[-1] and not (k / ".resume_from").exists()   # a dry run writes nothing
+    assert _launch([str(k), "--stage", "2", "--mode", "cts"]) == 0 and (k / ".resume_from").read_text() == "cts\n"
+    capsys.readouterr()
     (k / ".resume_from").unlink()
     assert R.main([str(k), "--stage", "2"]) == 0                 # default: resume FROM the routed database (sign-off, then post-route ECO)
-    out = capsys.readouterr().out.split("STAGE1-RESUME DRY")[1]
+    out = capsys.readouterr().out.split("STAGE1-RESUME DRY (add --launch)")[1]
     assert "signoff.py run --run-dir" in out and "signoff_stage2_" in out and "eco_loop.py run --kit" in out and "--owner-override" in out
     assert "run_kit_stage1.sh %s route" % k not in out and not (k / ".resume_from").exists()      # the kit is not re-routed
 
@@ -152,7 +174,7 @@ def test_stage2_reuses_the_cts_hook_when_resuming_later(tmp_path):
         hook = kit / "leaf_affinity.tcl"
         hook.write_text(original)
 
-        assert R.main([str(kit), "--stage", "2", "--mode", "cts", "--from", start, "--force"]) == 0
+        assert _launch([str(kit), "--stage", "2", "--mode", "cts", "--from", start, "--force"]) == 0
         assert (kit / ".resume_from").read_text() == f"{start}\n"
         if start == "cts":
             assert "OT_LEAF_AFF_MAX_S" in hook.read_text()
@@ -176,7 +198,7 @@ def test_core_kit_runner_is_retrofitted(tmp_path, capsys):
     k.mkdir(parents=True)
     (k / "config.mk").write_text("x\n")
     (gen / "run_kit.sh").write_text(old)
-    assert R.main([str(gen), "--from", "cts"]) == 0            # the gen dir above the kit is accepted
+    assert _launch([str(gen), "--from", "cts"]) == 0            # the gen dir above the kit is accepted
     assert (gen / "run_kit_stage1.sh").read_text() == out and (gen / "run_kit.sh").read_text() == old
     assert "runner retrofitted" in (k / "STAGE1_ADVISORY.log").read_text()
     (gen / "run_kit.sh").rename(gen / "run_kit_kv.sh")
@@ -215,9 +237,9 @@ def test_set_writes_config_keeps_mtime_and_records_the_label(tmp_path, capsys):
     cfg.write_text("export DESIGN_NAME = d\nexport OT_LAYOUT_RENDER = 1\n")
     os.utime(cfg, ns=(10**18, 10**18))
     (k.parent / "run_kit.sh").write_text(gen_phys.RUN_KIT)
-    assert R.main([str(k), "--from", "grt", "--set", "OT_SYNTH_ARGS=x"]) == 5 and cfg.read_text().count("\n") == 2      # refused: nothing written
+    assert _launch([str(k), "--from", "grt", "--set", "OT_SYNTH_ARGS=x"]) == 5 and cfg.read_text().count("\n") == 2      # refused: nothing written
     assert R.main([str(k), "--set", "OT_GRT_ALLOW_CONGESTION=1"]) == 5                                                 # no restart stage
-    assert R.main([str(k), "--from", "grt", "--set", "OT_GRT_ALLOW_CONGESTION=1", "--set", "OT_LAYOUT_RENDER=0"]) == 0
+    assert _launch([str(k), "--from", "grt", "--set", "OT_GRT_ALLOW_CONGESTION=1", "--set", "OT_LAYOUT_RENDER=0"]) == 0
     assert cfg.read_text() == "export DESIGN_NAME = d\nexport OT_LAYOUT_RENDER = 0\nexport OT_GRT_ALLOW_CONGESTION = 1\n"
     assert cfg.stat().st_mtime_ns == 10**18                                       # no rebuild of earlier stages
     assert Path(str(k) + ".config.mk.pre_stage1_set").read_text() == "export DESIGN_NAME = d\nexport OT_LAYOUT_RENDER = 1\n"
@@ -270,7 +292,7 @@ def test_fleet_name_and_runner_inside_a_core_kit(tmp_path):
     (k / "config.mk").write_text("x\n")
     (k / "run_kit_kv.sh").write_text((Path(__file__).with_name("stage1_core_runner_fixture.sh.txt")).read_text())
     assert R.find_kit(k) == (k, k / "run_kit_kv.sh") and R.find_kit(k.parent) == (k, k / "run_kit_kv.sh")
-    assert R.main([str(k.parent)]) == 0 and (k.parent / "run_kit_stage1.sh").is_file()
+    assert _launch([str(k.parent)]) == 0 and (k.parent / "run_kit_stage1.sh").is_file()
 
 
 def test_launch_queues_the_new_client_then_stops_the_old_unit(tmp_path, monkeypatch, capsys):
@@ -287,6 +309,7 @@ def test_launch_queues_the_new_client_then_stops_the_old_unit(tmp_path, monkeypa
             order.append(("queue", cmd[2].endswith("ot-run"), cmd[cmd.index("--dir") + 1]))
         def poll(self):
             return None
+    monkeypatch.setattr(R, "ssh_ok", lambda host: True)  # Isolate the client queue and stop calls from host discovery.
     monkeypatch.setattr(R.subprocess, "Popen", P)
     monkeypatch.setattr(R.subprocess, "call", lambda cmd, **kw: order.append(("stop", cmd[-1])) or 0)
     monkeypatch.setattr("time.sleep", lambda s: None)
@@ -311,12 +334,12 @@ def test_core_kit_post_grt_repair_hooks_are_gated(tmp_path, capsys):
     old = "puts begin\nrepair_timing\n"
     (k / "core_final_repair.tcl").write_text(old)
     os.utime(k / "core_final_repair.tcl", ns=(10**18, 10**18))
-    assert R.main([str(k)]) == 0
+    assert _launch([str(k)]) == 0
     new = (k / "core_final_repair.tcl").read_text()
     assert new.endswith(old) and new.startswith("# STAGE1-PROFILE") and "::env(OT_S1)" in new and (k / "core_final_repair.tcl").stat().st_mtime_ns == 10**18
     assert Path(str(k) + ".core_final_repair.tcl.pre_stage1").read_text() == old
     assert "kit hook gated for stage 1" in (k / "STAGE1_ADVISORY.log").read_text() and "kit hook gated" in capsys.readouterr().out
-    assert R.main([str(k)]) == 0 and (k / "core_final_repair.tcl").read_text() == new      # idempotent
+    assert _launch([str(k)]) == 0 and (k / "core_final_repair.tcl").read_text() == new      # idempotent
 
 
 def test_local_cmd_runs_the_same_payload_under_ot_heavy():
@@ -344,7 +367,7 @@ def test_main_passes_priority_to_plan_and_local_fallback_sets_env(tmp_path, monk
     seen = {}
     real_plan = R.plan
     monkeypatch.setattr(R, "stage1_runner", lambda s, notes=None: (s, [], []))
-    monkeypatch.setattr(R, "gate_core_hooks", lambda kit: [])
+    monkeypatch.setattr(R, "gate_core_hooks", lambda kit, **kw: [])
     monkeypatch.setattr(R, "plan", lambda *a, **kw: seen.update(prio=kw.get("priority")) or real_plan(*a, **kw))
     assert R.main([str(k)]) == 0
     assert seen["prio"] == "die" and "--priority die" in capsys.readouterr().out
@@ -357,6 +380,7 @@ def test_main_passes_priority_to_plan_and_local_fallback_sets_env(tmp_path, monk
             seen.update(cmd=cmd, env=kw.get("env"))
         def poll(self):
             return None
+    monkeypatch.setattr(R, "ssh_ok", lambda host: True)  # Isolate the client queue and stop calls from host discovery.
     monkeypatch.setattr(R.subprocess, "Popen", P)
     monkeypatch.setattr(R, "ssh_ok", lambda h: False)
     monkeypatch.setattr("time.sleep", lambda s: None)
@@ -424,7 +448,7 @@ def test_every_runner_template_emits_the_documented_residual_ceiling():
                 carried += 1
             assert vals == ["999"] * len(vals), (
                 "%s %s carries OT_GRT_RESID_MAX=%s; the stage-1 ceiling is 999 (OVERFLOW-STOP: a global route at or above 1,000 overflow "
-                "never reaches repair or detailed route). A runner that already carries OT_S1 is never re-edited, and a core runner is "
+                "never reaches repair or detailed route). A core runner is "
                 "copied into the kit verbatim, so a stale value here ships." % (name, where, vals))
     assert carried >= 2, "only %d runner(s) carried the knob as written: the assertion would pass vacuously" % carried
 
@@ -455,5 +479,9 @@ def test_main_prints_and_logs_the_knob_repair(tmp_path, capsys):
     assert R.main([str(k)]) == 0
     out = capsys.readouterr().out
     assert "stale stage-1 knob repaired" in out and "OT_GRT_RESID_MAX was 5000" in out
+    assert not (k / "STAGE1_ADVISORY.log").exists()
+    assert not (k.parent / "run_kit_stage1.sh").exists()
+    assert _launch([str(k)]) == 0
+    assert "stale stage-1 knob repaired" in capsys.readouterr().out
     assert "stale stage-1 knob repaired" in (k / "STAGE1_ADVISORY.log").read_text()
     assert "${S1:+5000}" not in (k.parent / "run_kit_stage1.sh").read_text()

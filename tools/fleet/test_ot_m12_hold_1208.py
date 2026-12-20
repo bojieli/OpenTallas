@@ -20,7 +20,10 @@ def kit(tmp_path, layer, tech="stack13", name="unit_a"):
 
 def allow(tmp_path, monkeypatch, *units):
     f = tmp_path / "exc.tsv"
-    f.write_text("die\tunit\tfix\n" + "".join("KV\t%s\tx\n" % u for u in units))
+    # the real file's layout (M11-EXC 12-17): unit is column 0.  This fixture used to put the unit in column 1, which is
+    # how exceptions() came to read the LAYER column of the real file and grant no unit.
+    f.write_text("# unit\tlayer\treason\towner\tcounted\tdie\tdb_sha12\n"
+                 + "".join("%s\tM11\tx\tKV-AREA\tarm (not counted)\tKV\t-\n" % u for u in units))
     monkeypatch.setattr(H, "EXCEPTIONS", str(f))
     monkeypatch.delenv("OT_LAYER_PROBE", raising=False)
 
@@ -50,7 +53,7 @@ def test_marked_probe_records_and_die_pass(tmp_path, monkeypatch):
 
 def test_die_lane_kits_are_not_block_builds(tmp_path, monkeypatch):
     allow(tmp_path, monkeypatch)
-    assert H.refusal("/srv/x/claude/DIE-QC/qc3/kit", BUILD) == ""
+    assert H.m12_refusal("/srv/x/claude/DIE-QC/qc3/kit", BUILD) == ""      # the M10+ rules exempt die lanes (LAYER-DEFAULT: the low-stack rule does not, see test_ot_low_stack_hold)
     assert H.die_chain(None, ["bash", "/srv/x/claude/DIE-S81-KV/s81/run_kit.sh"])
     assert not H.die_chain("/srv/x/claude/S81-LEAF-ERR/t5/gen", BUILD)
 

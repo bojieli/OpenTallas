@@ -704,6 +704,23 @@ def pwr_precheck(kit, plan_dir=None, plan=None, record=None):
     return pg_precheck.block_lines(rec), []
 
 
+# PINTRACK-1219 (S81-OVFSTOP-10, COORD): S81 kit c1x_t9 placed ot_s81sl_xrt1 at R0 y 97.356; all 2114 M6 edge pins sat 0.048 um off the
+# M6 tracks (0.032 + 0.064 k um) and detailed route died DRT-0255 'Maze Route cannot find path' on 20 nets, after place + CTS + GRT.
+# kit_contract.macro_pin_grid is advisory and SKIPs without a plan; this check BLOCKS and resolves masters without one (plan entry,
+# else synthesized netlist, else kit RTL).  Fail closed: a placed macro with no master or no kit LEF is an error (pin_track.kit_errors).
+def macro_pin_track(kit, plan_dir=None, plan=None):
+    try:
+        import pin_track
+    except ImportError:          # a kit whose kit_preflight.py was refreshed without its new sibling: refuse, never a silent pass
+        return ['pin_track.py is not staged beside kit_preflight.py: placed macro M6/M7 pin track grid NOT checked '
+                '(re-stage the kit tools)']
+    info = {}
+    errors = pin_track.kit_errors(kit, plan_dir=plan_dir, plan=plan, info=info)
+    if info.get('not_read'):
+        print('KIT_PREFLIGHT ADVISORY macro_pin_track: ' + info['not_read'], flush=True)
+    return errors
+
+
 def check(kit, plan_dir=None, contract=False, *, plan=None):
     kit = Path(kit).resolve()
     issues, checks = [], {}
@@ -798,6 +815,7 @@ def check(kit, plan_dir=None, contract=False, *, plan=None):
     if cap_record:
         checks['cell_budget']['estimate'] = cap_record
     run('ring_ff', lambda: ring_ff(kit))
+    run('macro_pin_track', lambda: macro_pin_track(kit, plan_dir, plan))
     # WF-1 11-14 (OWNER: delete the conservative limits; S81 leaf t17 clk_c4 at 382 um was stopped): the core tap reach is ADVISORY.  The
     # rows are reported in checks['core_tap_reach']['advisory'] (and logged); CTS and STA judge the real effect.  Never an issue.
     def core_tap_advisory():
@@ -875,9 +893,18 @@ def check(kit, plan_dir=None, contract=False, *, plan=None):
         geometry_verdict = 'FINDINGS'
     else:
         geometry_verdict = 'PASS' if 'PASS' in statuses else 'NA'
+    # MACRO-PLACE-PLAN-FIDELITY 12-15 (OWNER: report, never block): a SKIP means the geometry was NOT CHECKED, while the
+    # kit verdict (blocking checks only) can still read PASS; say so in a field nobody has to infer from the verdict
+    skipped = sorted(name for name, status in geometry.items() if status == 'SKIP')
+    reasons = sorted({advisory[name]['info'].get('reason', '') for name in skipped})
+    geometry_record = dict(verdict=geometry_verdict, checks=geometry, checked=not skipped)
+    if skipped:
+        geometry_record.update(not_checked=skipped, not_checked_reason='; '.join(r for r in reasons if r),
+                               not_checked_short='no plan' if reasons == [kit_contract.MACRO_PLAN_UNAVAILABLE]
+                               else 'see not_checked_reason')
     return dict(schema='opentallas.kit_preflight.v2', kit=str(kit), contract=list(kit_contract.CHECKS),
                 contract_binding=binding, contract_advisory=advisory,
-                macro_geometry=dict(verdict=geometry_verdict, checks=geometry),
+                macro_geometry=geometry_record,
                 verdict='FAIL' if issues else 'PASS', verdict_scope='blocking_checks', checks=checks, issues=issues,
                 deferred=['RTL elaboration/SELRANGE', 'synthesis face/fanout/port binding/LEC',
                           'placed and routed PG', 'TT setup / FF hold', 'routed LEC'])
@@ -906,8 +933,12 @@ def main(argv=None):
         # Never overwrite an existing failure/success receipt.
         with args.out.open('x') as handle:
             handle.write(json.dumps(record, indent=1)+'\n')
-    print('KIT_PREFLIGHT', record['verdict'], 'issues', len(record['issues']))
     geometry = record['macro_geometry']
+    # A PASS line must not read as "geometry checked" when it was skipped.  The FAIL line keeps its exact form
+    # ('KIT_PREFLIGHT FAIL issues N' + newline): kit_wave / ot_deathclass / autopilot classify on it.
+    unchecked = (f" (macro geometry NOT CHECKED: {geometry['not_checked_short']})"
+                 if record['verdict'] == 'PASS' and geometry.get('checked') is False else '')
+    print('KIT_PREFLIGHT', record['verdict'], 'issues', f"{len(record['issues'])}{unchecked}")
     print('KIT_MACRO_GEOMETRY', geometry['verdict'], '(advisory)',
           ' '.join(f'{name}={status}' for name, status in geometry['checks'].items()))
     # KITDEF-PARITY (S81-OWN-SLICE 11-24, COORD, report-only r703): kit defines vs the bind's effective per-type set
@@ -924,6 +955,16 @@ def main(argv=None):
             print('KIT_PREFLIGHT ADVISORY', name, (row.get('errors') or [''])[0][:200])
         elif row.get('verdict') == 'SKIP':
             print('KIT_PREFLIGHT SKIP', name, row['info']['reason'])
+    # MACRO-PLACE-PLAN-FIDELITY 12-15: report-only plan rows (never an issue), one summary line each when they fire
+    fid = (record.get('contract_advisory') or {}).get('plan_fidelity') or {}
+    if fid.get('verdict') == 'FAIL':
+        fi = fid.get('info') or {}
+        print('KIT_PLAN_FIDELITY STALE (report-only)', f"off_plan={fi.get('off_plan', 0)}/{fi.get('compared', 0)}",
+              f"max_off_um={fi.get('max_off_um', 0)}",
+              f"macro_place_newer_s={fi.get('macro_place_newer_than_kit_plan_s')}", 'plan=' + str(fi.get('plan')))
+    frame = (record.get('contract_advisory') or {}).get('plan_frame') or {}
+    if frame.get('verdict') == 'FAIL':
+        print('KIT_PLAN_FRAME MISMATCH (report-only)', (frame.get('errors') or [''])[0])
     # RELAY-ORIENT (S81-STAGE-SEAT 11-25, COORD; default on, OT_RELAY_ORIENT=0 off): relay / exit-relay seats oriented by their
     # outgoing hop in macro_place.tcl before macro placement (relay_orient.py); a kit without a seats json is SKIP
     try:

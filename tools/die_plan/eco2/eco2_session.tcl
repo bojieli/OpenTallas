@@ -11,7 +11,7 @@
 # that meets the targets (OT_ECO2_TARGET_SETUP default -42 + margin, hold 0 + margin).  The clock network is frozen
 # (clk_freeze.tcl: FIXED wires, LOCKED instances, dont_touch), every ECO change is recorded (eco_changes.tcl,
 # schema opentallas.eco_change.v1, for LEC guidance), and only the nets the ECO touched are re-routed:
-#   their wires are destroyed, GRT routes exactly those nets (set_nets_to_route), DRT starts with every other net as
+#   their wires are destroyed, GRT routes exactly those nets (grt::add_net_to_route), DRT starts with every other net as
 #   initial routing (its INCR iterations route only the unrouted nets; later iterations repair markers locally).
 # A VT-only result needs no route at all: the session writes the DB with the routed SPEF unchanged.
 # Env (all set by eco2.py):
@@ -69,6 +69,39 @@ if {$vt ne ""} {
 }
 foreach c $::corners { foreach f $libs($c) { read_liberty $f } }
 read_db $::env(OT_ECO2_ODB)
+# S81-LEAF-OVF F5: a block routed with the die pad keepout (block property OT_PAD_KEEPOUT_ROUTE) gets it again around every re-route
+# below and loses it before any write_db (pad_keepout.tcl ot_pad_eco_begin / _end); any other block: no-op
+# pad_keepout.tcl from OT_PAD_KEEPOUT_TCL, else the kit's /work copy, else beside this file (eco2_run.sh / eco2.py copy it) or one up
+foreach c [list [env_or OT_PAD_KEEPOUT_TCL ""] /work/pad_keepout.tcl [file join [file dirname [info script]] pad_keepout.tcl] \
+               [file join [file dirname [info script]] .. pad_keepout.tcl]] {
+  if {$c ne "" && [file exists $c]} { unset -nocomplain ::ot_pad_keepout_version; source $c
+    if {[info exists ::ot_pad_keepout_version] && $::ot_pad_keepout_version >= 2} break }   ;# review-177 M1: an older copy -> next candidate
+}
+proc ot_eco2_pad {step} {
+  if {[ot_pad_eco_file_ok]} { return [ot_pad_eco_$step eco2] }
+  return [ot_pad_eco_nofile $step eco2]
+}
+# review-177 M1: a pad_keepout.tcl counts only at ::ot_pad_keepout_version >= 2 (its ot_pad_eco_end drops tagged leftovers); an older copy
+# (a kit's /work copy from #168: begin / end without the drop) is treated like a missing file, so the fallback below decides.
+proc ot_pad_eco_file_ok {} {
+  expr {[info exists ::ot_pad_keepout_version] && $::ot_pad_keepout_version >= 2 && [llength [info procs ot_pad_eco_begin]] && [llength [info procs ot_pad_eco_end]]}
+}
+# S81-LEAF-OVF N3 (same proc in hold_eco.tcl, eco_drt_guard.tcl, eco_reroute.tcl): no pad_keepout.tcl reachable.  FAIL CLOSED: a block
+# that wants the keepout (OT_PAD_KEEPOUT_ROUTE) or already holds tagged keepouts is refused at begin, before anything is routed or
+# written.  OT_PAD_ECO=0 re-routes without it and removes the tagged leftovers by property (pure OpenDB), so no output carries them.
+proc ot_pad_eco_nofile {step tag} {
+  if {[info commands odb::dbIntProperty_find] eq ""} { return 0 }
+  set b [ord::get_db_block]
+  set tagged {}
+  foreach o [$b getObstructions] { if {[odb::dbIntProperty_find $o OT_PAD_KEEPOUT] ne "NULL"} { lappend tagged $o } }
+  set off [expr {[info exists ::env(OT_PAD_ECO)] && $::env(OT_PAD_ECO) ne "" && !$::env(OT_PAD_ECO)}]
+  if {$step eq "begin" && !$off && ([llength $tagged] || [odb::dbIntProperty_find $b OT_PAD_KEEPOUT_ROUTE] ne "NULL")} {
+    error "OT_PAD_ECO REFUSED ($tag): the block wants the die pad keepout (OT_PAD_KEEPOUT_ROUTE, [llength $tagged] tagged obstructions) but no pad_keepout.tcl is reachable: nothing routed or written (OT_PAD_ECO=0 re-routes without it)"
+  }
+  foreach o $tagged { odb::dbObstruction_destroy $o }
+  if {[llength $tagged]} { puts "OT_PAD_ECO $tag: [llength $tagged] tagged pad keepouts removed (no pad_keepout.tcl)" }
+  return [llength $tagged]
+}
 if {$vt ne ""} {
   foreach f [env_or OT_ECO2_VT_LEFS ""] { read_lef -library $f }
   set probe [expr {$vt eq "lvt" ? "BUFx2_ASAP7_75t_L" : "BUFx2_ASAP7_75t_SL"}]
@@ -423,7 +456,17 @@ for {set ::round 1} {$::round <= $rounds} {incr ::round} {
       if {[$n getSigType] in {POWER GROUND} || [lsearch -exact $rip $n] >= 0} continue
       set w [$n getWire]; if {$w ne "NULL" && $w ne ""} { dict set keep_sig [$n getName] [list [$w length] [$w count]] }
     }
-    set_nets_to_route [lmap n $rip {$n getName}]
+    # $rip already holds the exact dbNets, so hand them to GRT and skip STA name resolution altogether, as
+    # tools/physloop/actions/eco_reroute.tcl:366 does for the same reason.  Every name-based form marshals the names
+    # through get_nets, which re-parses its argument as a Tcl list of patterns and drops whatever that mangles: the
+    # list form doubled the backslashes of escaped bus bits (ci\[203\]) and lost 94 of 167 nets, and the join form
+    # that replaced it splits any name holding a space.  Either way get_nets warns STA-0361 for a net that is in the
+    # DB, GRT never gets it, DRT leaves it with no wire, and an unrouted net cannot violate spacing: the run then
+    # reports DRC 0 over nets it destroyed and never re-routed.  set_nets_to_route adds no setup of its own -- its
+    # whole body is get_nets plus one grt::add_net_to_route per resolved net (test_eco2_grt_net_names.py proves that
+    # both ways round: the GRT commands it reaches, and byte-identical guides on a plain-name design).
+    foreach n $rip { grt::add_net_to_route $n }
+    ot_eco2_pad begin
     global_route -allow_congestion -verbose
     ot_clk_freeze_assert eco2_grt
     set noguide {}
@@ -461,6 +504,7 @@ for {set ::round 1} {$::round <= $rounds} {incr ::round} {
     detailed_route -droute_end_iter $::drt_end_iter -verbose 1 -output_drc $out/eco2_drc.rpt {*}[env_or OT_ECO2_DRT_ARGS ""]
     ot_clk_freeze_assert eco2_drt
     set drvs [drt::detailed_route_num_drvs]
+    ot_eco2_pad end
     say "DRT violations $drvs"
     # opens: every ripped net with 2+ terminals has a wire again; kept nets keep theirs (DRC iterations may re-route a
     # kept net near a marker: counted, not an error)

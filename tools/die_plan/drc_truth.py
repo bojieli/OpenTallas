@@ -130,6 +130,57 @@ def table_ok(A, B, layer, need):
                 if gap < need or (prl_layer and gap < 25 and prl <= 43): return False
     return True
 
+# LEF58_EOLKEEPOUT of the ASAP7 tech LEF on the upper layers: (EOL width < nm, backward, side, forward extension nm), CORNERONLY; M4/M6 run horizontal, M5/M7 vertical
+EOLKO = dict(M4=(25, 48, 24.25, 48), M5=(25, 48, 24.25, 48), M6=(50, 48, 32.25, 48), M7=(50, 48, 32.25, 48))
+EOLKO_HORIZ = dict(M4=True, M5=False, M6=True, M7=False)
+def _exposed(rects, right):
+    """exposed vertical edge segments of the union of rects (right edges when `right`, else left edges) -> [(x, y0, y1)]; collinear touching pieces are one edge"""
+    out = collections.defaultdict(list)
+    for r in rects:
+        x = r[2] if right else r[0]
+        cov = sorted((a[1], a[3]) for a in rects if ((a[0] <= x < a[2]) if right else (a[0] < x <= a[2])))
+        p = r[1]
+        for lo, hi in cov:
+            if hi <= p: continue
+            if r[1] < lo < r[3] and lo > p: out[x].append((p, lo))
+            p = max(p, hi)
+            if p >= r[3]: break
+        if p < r[3]: out[x].append((p, r[3]))
+    segs = []
+    for x, iv in out.items():
+        iv.sort(); cur = list(iv[0])
+        for lo, hi in iv[1:]:
+            if lo <= cur[1]: cur[1] = max(cur[1], hi)
+            else: segs.append((x, cur[0], cur[1])); cur = [lo, hi]
+        segs.append((x, cur[0], cur[1]))
+    return segs
+def eol_keepout_check(m):
+    """two-net Lef58EolKeepOut marker on M4-M7 -> (status, why).  The keep-out window of every EOL edge of each net's MERGED metal (an edge shorter than the
+    layer's EOL width) that reaches the marker is tested for other-net metal.  CONFIRMED = such a window holds other-net metal (the marker is real geometry and
+    the blocker is named); UNJUDGED = anything else.  Neither is ever an artifact: this only says what the geometry shows."""
+    layer = str(m.get("layer")); nets = [s[4:] for s in m["srcs"] if s.startswith("net:")]
+    if layer not in EOLKO or len(nets) != 2 or len(nets) != len(m["srcs"]) or not m.get("box") or not m.get("near"):
+        return "UNJUDGED", "not a two-net M4-M7 marker with a geometry dump"
+    tr = (lambda b: list(b)) if EOLKO_HORIZ[layer] else (lambda b: [b[1], b[0], b[3], b[2]])      # work with horizontal wires: EOL edges are vertical
+    by = {o: [tr(b) for b in boxes] for o, boxes in _by_owner(m).items()}
+    mb = tr(m["box"]); eolw, back, side, fwd = EOLKO[layer]
+    if not all(by.get(n) for n in nets):
+        return "UNJUDGED", "a net of the marker has no shape in the dump"
+    seen = 0
+    for n in nets:
+        oth = [(o, r) for o, rs in by.items() if o != n for r in rs]
+        for right in (True, False):
+            for x, y0, y1 in _exposed(by[n], right):
+                if y1 - y0 >= eolw: continue
+                w = (x - back if right else x - fwd, y0 - side, x + fwd if right else x + back, y1 + side)
+                if not (w[0] - 1 <= mb[2] and mb[0] <= w[2] + 1 and w[1] - 1 <= mb[3] and mb[1] <= w[3] + 1): continue
+                seen += 1
+                blk = [(o, r) for o, r in oth if r[0] < w[2] and w[0] < r[2] and r[1] < w[3] and w[1] < r[3]]
+                if blk:
+                    return "CONFIRMED", "EOL edge of %s (%s edge at %s, width %s) has %s inside its keep-out window" % (n, "right" if right else "left", x, y1 - y0, blk[0][0])
+    return "UNJUDGED", "no merged EOL edge window that reaches the marker holds other-net metal (%d window(s) reach it)" % seen
+
+
 def _by_owner(m):
     by = collections.defaultdict(list)
     for n in m.get("near", ()):
@@ -187,8 +238,22 @@ def judge(m, need=MIN_GAP_NM):
             return "ARTIFACT-B", "merged maximal rectangles of the two nets meet the spacing table (marker measured on a via pad alone)"
         return "REAL-CANDIDATE", why
     if len(nets) == 2 and rule == "Lef58EolKeepOut":
-        return "REAL-CANDIDATE", "two-net EOL keep-out"          # class E is decided against the report's class-D patches in classify()
+        if layer in EOLKO:          # M4-M7: measured on real databases, never waved through; the geometry only says which of CONFIRMED / UNJUDGED it is
+            st, why = eol_keepout_check(m)
+            return "REAL-CANDIDATE", "two-net EOL keep-out %s: %s" % (st, why)
+        return "REAL-CANDIDATE", "two-net EOL keep-out"          # M2/M3 class E is decided against the report's class-D patches in classify()
     return "REAL-CANDIDATE", "two-net non-spacing" if len(nets) == 2 else "not a judged class"
+
+
+def _real_examples(rows, limit=32):
+    """Keep the first real marker per rule and layer, prioritizing shorts when capped."""
+    groups = {}
+    for row in rows:
+        if row["verdict"] == "REAL-CANDIDATE":
+            groups.setdefault((row["rule"], row["layer"]), row)
+    # Stable order within each priority preserves the report's first occurrence.
+    keys = sorted(groups, key=lambda key: key[0] != "Short")
+    return [groups[k] for k in keys[:limit]], max(0, len(keys) - limit)
 
 
 def classify(marks, need=MIN_GAP_NM):
@@ -214,10 +279,14 @@ def classify(marks, need=MIN_GAP_NM):
             hit = [d for d in dbox.get((layer, nets[0]), []) if d[0] <= b[0] and b[2] <= d[2] and d[1] <= b[1] and b[3] <= d[3] and (b[1] in (d[1], d[3]) or b[0] in (d[0], d[2]))]
             if hit:
                 r.update(verdict="ARTIFACT-D", why="edge of class-D patch %s" % (hit[0],))
+    # Stage 1 trims real_first to five rows. Save a separate sample after all reclassifications.
+    examples, omitted = _real_examples(rows)
     cnt = collections.Counter(r["verdict"] for r in rows)
     by_rule = collections.Counter("%s %s %s" % (r["verdict"], r["rule"], r["layer"]) for r in rows)
     return dict(report_markers=len(rows), class_a=cnt["ARTIFACT-A"], class_b=cnt["ARTIFACT-B"], class_c=cnt["ARTIFACT-C"], class_d=cnt["ARTIFACT-D"],
-                class_e=cnt["ARTIFACT-E"], real_candidates=cnt["REAL-CANDIDATE"], by_rule=dict(sorted(by_rule.items())),
+                class_e=cnt["ARTIFACT-E"], real_candidates=cnt["REAL-CANDIDATE"],
+                eol_m4_m7_confirmed=sum(1 for r in rows if "EOL keep-out CONFIRMED" in r["why"]), eol_m4_m7_unjudged=sum(1 for r in rows if "EOL keep-out UNJUDGED" in r["why"]), by_rule=dict(sorted(by_rule.items())),
+                real_rule_layer_examples=examples, real_rule_layers_omitted=omitted,
                 real_first=[r for r in rows if r["verdict"] == "REAL-CANDIDATE"][:20])
 
 

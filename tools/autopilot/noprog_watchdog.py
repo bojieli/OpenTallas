@@ -431,6 +431,24 @@ SYNTH_STALL_PASSES = ("SHARE", "OPT_MEM_PRIORITY")
 SYNTH_STALL_S = 3600
 
 
+GRT_NDR_DROP = re.compile(r"(?m)^[ \t]*\[(?:WARNING|ERROR) GRT-0273\]")
+GRT_2D = re.compile(r"(?m)^[ \t]*\[INFO GRT-913[02]\] OT congestion iteration (\d+)/(\d+): "
+                    r"2D overflow (\d+) \(H (\d+) V (\d+)\)")
+
+
+def grt_overflow_samples(text, reports):
+    """Current route only. The per-edge reports can be capped and lag the printed total."""
+    totals = []
+    for m in GRT_2D.finditer(text):
+        n, limit, total, h, v = map(int, m.groups())
+        if n > limit or total != h + v:
+            continue
+        if totals and n <= totals[-1][0]:
+            totals.clear()
+        totals.append((n, total))
+    return totals or reports
+
+
 def grt_rounds(report_dir):
     """[(extra-iteration N, total overflow)] from the congestion-N.rpt files FastRoute writes every 5 extra iterations
     (the stage log prints no overflow while it loops).  Overflow = sum of the `congestion:K` values of the violations."""
@@ -482,7 +500,7 @@ GRT_HOPELESS_OVF = 10000
 
 def grt_early(rounds, log_text=""):
     """True when the latest GRT report is before GRT_DECIDE_ROUND, its overflow is not hopeless and no clock NDR was dropped (GRT-0273).  Pure."""
-    if not rounds or "GRT-0273" in log_text:
+    if not rounds or GRT_NDR_DROP.search(log_text):
         return False
     n, v = rounds[-1]
     return n < GRT_DECIDE_ROUND and 0 < v <= GRT_HOPELESS_OVF
@@ -531,7 +549,7 @@ def judge_grt_rounds(rounds, log_text=""):
     across 2 consecutive rounds.  A measurement of the rounds, not a time limit."""
     trend = " -> ".join(f"{n}:{v}" for n, v in rounds[-6:])
     detail = f"grt rounds {len(rounds)} overflow {trend}"
-    if "GRT-0273" in log_text:
+    if GRT_NDR_DROP.search(log_text):
         return "DESIGN-FAIL", "GRT-0273 (clock NDR dropped under congestion)", detail, "GRT-CONGESTION"
     late = [(n, v) for n, v in rounds if n >= 10]
     if late:
@@ -1305,19 +1323,59 @@ FLOW_RESUME_WINDOW_S = 2 * 3600          # a kit that left the live set longer a
 
 
 def flow_resume_act_on():
-    """FLOW-RESUME 12-06: the dead-kit pass LAUNCHES only when a host opts in (policy/flow_resume.act, or NOPROG_FLOW_RESUME=act); otherwise it reports the
+    """FLOW-RESUME 12-06: an acting scan launches only when a host opts in (policy/flow_resume.act, or NOPROG_FLOW_RESUME=act); otherwise it reports the
     plan and the exact command (NOPROG_FLOW_RESUME=off: no pass)"""
     v = os.environ.get("NOPROG_FLOW_RESUME", "")
     return "off" if v == "off" else "act" if (v == "act" or os.path.exists(os.path.join(STATE_DIR, "policy", "flow_resume.act"))) else "report"
 
 
-def flow_resume_pass(rows, now=None, launch=None, state_dir=None):
+# A stage observed inside a full route can still be placement. Unknown stages need an owner.
+RESUME_STAGES = {"cts", "grt", "drt", "route", "finish", "signoff", "4_1_cts", "4_2_tapbal_grt",
+                 "5_1_grt", "5_2_route", "5_3_fillcell", "6_1_fill", "6_1_merge", "6_report", "generate_abstract"}
+
+
+def _resume_host():
+    # The installed watchdog has no sibling fleet tools. flow_resume_pass adds the runtime's fleet directory.
+    from ot_delete_guard import self_alias
+    host = self_alias()
+    if host not in HOSTS:
+        raise RuntimeError("unknown fleet alias, cannot verify resume holds")
+    return host
+
+
+def _hub_ssh():
+    return ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", HUB]
+
+
+def _resume_hold(host):
+    """Check both policies before preparing a kit. A worker's local list may lag the hub."""
+    names = {host, socket.gethostname()}
+    if host == HUB:
+        names.add("localhost")
+    try:
+        with open(os.path.expanduser("~/.config/ot-run/held_hosts")) as f:
+            policies = [f.read()]
+        if host != HUB:
+            policies.append(subprocess.check_output(_hub_ssh() + ["cat ~/.config/ot-run/held_hosts"], text=True, timeout=15))
+    except (OSError, subprocess.SubprocessError) as e:
+        return f"cannot verify held_hosts: {e}"
+    for policy in policies:
+        for line in policy.splitlines():
+            fields = line.split()
+            if fields and fields[0] in names:
+                return f"held host: {line.strip()}"
+    return ""
+
+
+def flow_resume_pass(rows, now=None, launch=None, state_dir=None, act=False):
     """FLOW-RESUME 12-06 (COORD: "wire noprog_watchdog to auto-resume tool / infra deaths (bounded retries) so lanes never have to notice"): the kits this
     watchdog saw running in an earlier pass and no longer sees are looked at once.  flow_resume.plan (automatic: tool / infra causes with a mechanical
     fix only, never a design verdict, a deliberate stop named in the kill ledger, an unnamed SIGTERM or an unknown cause; at most 2 per cause and 6 per kit
-    in KIT/flow_resume.jsonl) decides; in act mode the kit is prepared and its own runner (or the sign-off-only chain) is started through ot-heavy with the
-    memory the dead job had (1.5x after a kill).  Wave kits (kit-wave items, not private) are left to the wave.  -> [action records]"""
+    in KIT/flow_resume.jsonl) decides. Launch requires an acting scan and opt-in. Use pinned ot-run with the declared limit
+    (1.5x after a kill). Wave kits (kit-wave items, not private) are left to the wave.  -> [action records]"""
     mode = flow_resume_act_on()
+    if mode == "act" and not act:
+        mode = "report"
     if mode == "off":
         return []
     now = now or time.time()
@@ -1345,7 +1403,8 @@ def flow_resume_pass(rows, now=None, launch=None, state_dir=None):
         k = str(r.get("kit") or "").split(":", 1)[-1] if str(r.get("kit") or "").startswith(("/", "epyc", "intel")) else ""
         k = k if k.startswith("/") else ""
         if k:
-            live[k] = {"t": now, "gb": float(r.get("gb") or 0) + float((live.get(k) or {}).get("gb") or 0) * 0, "threads": int(r.get("threads") or 8),
+            live[k] = {"t": now, "limit_gb": max(r.get("limit_gb") or 0, (live.get(k) or {}).get("limit_gb") or 0),
+                       "threads": int(r.get("threads") or 8),
                        "unit": r.get("unit") or (prev.get(k) or {}).get("unit") or "", "stage": r.get("stage") or ""}
     out = []
     for K, v in sorted(prev.items()):
@@ -1355,7 +1414,7 @@ def flow_resume_pass(rows, now=None, launch=None, state_dir=None):
         if "/kit-wave/" in K and "/private/" not in K:
             continue                                   # the wave's own INFRA relaunch + stage resume owns these
         logs = sorted(glob.glob(os.path.join(K, "run_*.log")), key=os.path.getmtime)
-        goal = os.path.basename(logs[-1])[4:-4] if logs else "route"
+        goal = os.path.basename(logs[-1])[4:-4] if logs else ""
         text = ""
         try:
             with open(logs[-1], "rb") as f:
@@ -1367,15 +1426,30 @@ def flow_resume_pass(rows, now=None, launch=None, state_dir=None):
         if k:
             text += f"\not-run: OT-KILL unit {k.get('unit') or '-'} stopped by {k.get('who')} ({k.get('tool')}, class {k.get('cls')}): {k.get('why')}"
             rec["killed_by"] = KL.one_line(k)
-        mem = int(round(float(v.get("gb") or 0))) or 32
+        # gb is instantaneous usage, not admission memory. Old snapshots lack a declared limit.
+        mem = v.get("limit_gb")
         try:
-            d = FR.plan(K, goal if goal in ("cts", "grt", "route", "finish") else "route", text, None, auto=True, mem=mem)
+            d = FR.plan(K, goal, text, None, auto=True, mem=mem)
             rec.update(action=d["action"], origin=d["origin"], cls=d["cls"], start=d.get("from"), resume_mode=d.get("mode"), why=str(d.get("why"))[:300])
-            if d["action"] == "resume":
+            # Never promote a missing/unknown goal, or cross the placement review boundary.
+            if goal not in ("cts", "grt", "route", "finish"):
+                rec.update(action="none", why=f"missing or unsupported run goal {goal!r}")
+            elif d["action"] == "resume":
+                if v.get("stage") not in RESUME_STAGES:
+                    rec.update(action="none", why=f"unsupported interrupted stage {v.get('stage')!r}")
+                elif d.get("from") not in ("cts", "grt", "route", "finish", "signoff"):
+                    rec.update(action="none", why="requires placement review before continuation")
+                elif not isinstance(mem, int) or mem <= 0:
+                    rec.update(action="none", why="missing declared memory limit")
+                elif mode == "act":
+                    hold = _resume_hold(_resume_host())
+                    if hold:
+                        rec.update(action="none", why=hold)
+            if rec["action"] == "resume":
                 cmd = FR.command(K, d, mem=mem, threads=int(v.get("threads") or 8))
                 rec["cmd"] = cmd
                 if mode == "act":
-                    rc, d2 = FR.prepare(K, d["goal"], text, None, auto=True, mem=mem, why="noprog_watchdog dead-kit pass")
+                    rc, d2 = FR.prepare(K, d["goal"], text, None, auto=True, mem=mem, why="noprog_watchdog dead-kit pass", expected_from=d["from"])
                     if rc == 0:
                         cmd = FR.command(K, d2, mem=mem, threads=int(v.get("threads") or 8))
                         rec.update(cmd=cmd, launched=(launch or flow_resume_launch)(K, cmd, int(cmd[-2])))
@@ -1399,11 +1473,21 @@ def flow_resume_pass(rows, now=None, launch=None, state_dir=None):
 
 
 def flow_resume_launch(K, cmd, mem):
-    """start the prepared resume under the host's own admission (ot-heavy), detached; its log is KIT/flow_resume_launch.log"""
-    env = dict(os.environ, OT_LANE=os.environ.get("OT_LANE") or "NOPROG-FLOW-RESUME")
-    log = open(os.path.join(K, "flow_resume_launch.log"), "ab")
-    p = subprocess.Popen(["/usr/local/bin/ot-heavy", "--mem", str(mem), "--"] + list(cmd), stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
-                         cwd=K, env=env, start_new_session=True)
+    """Submit through the hub's stock scheduler, pinned to the host owning this kit."""
+    host = _resume_host()
+    lane = os.environ.get("OT_LANE") or "NOPROG-FLOW-RESUME"
+    target = "localhost" if host == HUB else host
+    args = ["--hosts", target, "--strict-host", "--no-spill", "--mem", str(mem), "--threads", str(cmd[-1]), "--dir", K, "--"] + list(cmd)
+    env = dict(os.environ, OT_LANE=lane, OT_RUN_NO_SPILL="1")
+    env.pop("OT_RUN_INCLUDE_HELD", None)
+    if host == HUB:
+        argv = [os.path.expanduser("~/.local/bin/ot-run")] + args
+    else:
+        argv = _hub_ssh() + ["env -u OT_RUN_INCLUDE_HELD OT_RUN_NO_SPILL=1 OT_LANE=" + shlex.quote(lane)
+                             + ' "$HOME"/.local/bin/ot-run ' + shlex.join(args)]
+    with open(os.path.join(K, "flow_resume_launch.log"), "ab") as log:
+        p = subprocess.Popen(argv, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+                             cwd=K, env=env, start_new_session=True)
     return {"pid": p.pid, "log": log.name}
 
 
@@ -1434,6 +1518,8 @@ def scan(now=None, act=False, probe_s=4):
         work = work_dir(mounts)
         unit = pid2unit.get(owner_pid(name))
         kit, prio, text, lane = work, "", name, ""
+        cap = (c.get("HostConfig") or {}).get("Memory") or 0
+        limit_gb = (cap + (1 << 30) - 1) // (1 << 30)
         if unit:
             for p in sc[unit]:
                 cmd, cwd = proc_info(p)
@@ -1442,6 +1528,9 @@ def scan(now=None, act=False, probe_s=4):
                     kit = cwd
                 prio = prio or proc_env_prio(p)
                 lane = lane or proc_env(p, "OT_LANE")
+                declared = proc_env(p, "OT_HEAVY_MEM_GB")
+                if declared.isdecimal():
+                    limit_gb = max(limit_gb, int(declared))
         th = re.search(r"NUM_CORES=(\d+)", " ".join(c["Config"].get("Cmd") or []))
         log, mt = candidate_logs(work, mounts, name, started)
         kind = stage_kind(log) if log else "other"
@@ -1455,6 +1544,7 @@ def scan(now=None, act=False, probe_s=4):
         cg, cpu_a = cg0[c["Id"]]
         row = {"host": hostname, "container": name, "unit": unit, "type": base_type(name), "kit": kit, "work": work,
                "log": log, "stage": stage, "kind": kind, "age_h": round((now - started) / 3600, 1),
+               "limit_gb": limit_gb,
                "threads": int(th[1]) if th else 1, "gb": round(mem_gb(cg), 1), "prio": prio, "lane": lane, "image": c["Config"].get("Image", ""), "_cg": cg, "_cpu0": cpu_a}
         ident = " ".join([name, kit or "", work or "", log or ""])
         k = keep_match(keep, ident)
@@ -1496,16 +1586,22 @@ def scan(now=None, act=False, probe_s=4):
                 row["grt_repair"] = f"{v}: {why}"[:160]      # NOPROG-GRTHOLD-1124: the repair step's own verdict (judge), kept next to the round label
             if kind == "grt" and log:
                 rdir = os.path.dirname(log).replace("/logs/", "/reports/")
-                rounds_ = grt_rounds(rdir)
+                report_rounds = grt_rounds(rdir)
+                rounds_ = grt_overflow_samples(log_text, report_rounds)
                 resid_ = grt_resid_range(rounds_)             # FLOW-GRT-RESID range: the flow takes this residual to detail route
                 row["grt_flat"] = "" if resid_ else grt_flat(rounds_)
                 if rounds_:
                     row["grt_ovf"] = rounds_[-1][1]       # GRT-LABEL-NOTICE-1122: latest total overflow (hub tracks it over time)
+                    row["grt_iter"] = rounds_[-1][0]      # the iteration counter of that total: a drop = a round restart (S81 12-19)
+                    try:
+                        row["host_load"], row["host_cores"] = round(os.getloadavg()[0], 1), os.cpu_count()
+                    except OSError:
+                        pass
                 row["grt_falling"] = grt_falling(rounds_)      # NOPROG-GRTFALL-1124: a falling overflow is progress, never a design cancel
                 row["grt_resid"] = resid_
                 row["grt_loop"] = "GRT-0102] Start extra iteration" in log_text and not grt_repair_phase(log_text)
                 row["grt_early"] = grt_early(rounds_, log_text)  # P3-OVERFLOW: no flat / label / stuck cancel before GRT_DECIDE_ROUND
-                row["grt_round_s"] = round(grt_round_interval(rdir, rounds_))
+                row["grt_round_s"] = round(grt_round_interval(rdir, report_rounds))
                 special = None if resid_ else judge_grt_rounds(rounds_, log_text)
                 if special:
                     # OWNER rule 11-14 deleted the GRT early stop: the round metric is a LABEL (class + trend + NEEDS-LANE), never a cancel
@@ -1546,7 +1642,7 @@ def scan(now=None, act=False, probe_s=4):
                 if str(stage).startswith("4_1_cts"):
                     cm = CTS_POST_RE.findall(log_text)
                     cts_ = (float(cm[-1][0]), float(cm[-1][1]) if cm[-1][1] else None) if cm else None
-                rounds_s = grt_rounds(os.path.dirname(log).replace("/logs/", "/reports/")) if kind == "grt" else None
+                rounds_s = rounds_ if kind == "grt" and log else None
                 row["smell"] = smell_triggers(kind, stage, (now - mt) / 3600, (now - lbirth) / 3600, rounds_s, drt_vals, drc_t, log_text if kind == "gpl" else "", cts_)
                 if drt_vals:
                     row["drt_vals"] = [float(x) for x in drt_vals[-300:]]
@@ -3992,6 +4088,17 @@ def design_fail_exempt(r):
     return ""
 
 
+GRT_FLAT_MIN_ITERS = 5      # on an overloaded host a flat overflow is judged only after this many iterations of the same round were seen (one report interval)
+
+
+def host_overloaded(r):
+    """the host's 1-minute load is above its core count (the row carries host_load / host_cores from the host half); unknown = not overloaded"""
+    try:
+        return float(r["host_load"]) > float(r["host_cores"])
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def design_fail_evidence(r, track, now):
     """-> evidence text or ''.  track: the per-unit {first, ov0} overflow clock (reset by a >= 2 % fall).  Pure apart from track."""
     if r.get("verdict") != GRT_LABEL or not str(r.get("why") or "").startswith("DESIGN-FAIL") or design_fail_exempt(r):
@@ -4007,13 +4114,22 @@ def design_fail_evidence(r, track, now):
     if grt_repair_progress(r):
         track.update(first=now, ov0=ov, last=now, ov=ov)     # NOPROG-GRTHOLD-1124: GRT routing finished, post-route repair progressing: restart the flat clock
         return ""
-    if track.get("ov0") is None or ov < float(track["ov0"]) * (1 - MIN_IMPROVE):
-        track.update(first=now, ov0=ov)
-    track.update(last=now, ov=ov)
+    it = r.get("grt_iter")
+    it = None if it is None else int(it)
+    restart = it is not None and track.get("it") is not None and it < int(track["it"])
+    if restart or track.get("ov0") is None or ov < float(track["ov0"]) * (1 - MIN_IMPROVE):
+        # S81 12-19: a round RESTART (the iteration counter fell back, e.g. 15 -> 5 after FastRoute dropped the clock NDR, the total jumping 28,645 -> 93,023)
+        # is a new window, not a regression: two valid arms were cancelled "no 2 % fall" across one
+        track.update(first=now, ov0=ov, it0=it)
+    track.update(last=now, ov=ov, it=it)
     if r.get("grt_early"):
         return ""                                       # P3-OVERFLOW: before GRT_DECIDE_ROUND (the flat clock above keeps running)
     if float(r.get("age_h") or 0) <= DF_MIN_AGE_H:
         return                                          # NOPROG-GRTHOLD-1124: a job of 3 h or less is never a design cancel (the overflow clock above keeps running)
+    if it is not None and track.get("it0") is not None and it <= int(track["it0"]):
+        return ""                                       # S81 12-19: no NEWER report (iteration) since the flat clock started: the same report compared with itself over time is no evidence
+    if host_overloaded(r) and (it is None or track.get("it0") is None or it - int(track["it0"]) < GRT_FLAT_MIN_ITERS):
+        return ""                                       # S81 12-19: on a host whose load exceeds its cores wall time is not evidence; the iteration counter must have advanced
     # NOPROG-GRTFALL-1124: flat means no 2 % fall for DF_FLAT_S AND for 1.5 GRT rounds (slow FastRoute rounds are not a stall)
     if now - float(track["first"]) >= max(DF_FLAT_S, 1.5 * float(r.get("grt_round_s") or 0)):
         return f"GRT-LABEL {why}; overflow {float(track['ov0']):.0f} -> {ov:.0f}, no 2 % fall in {(now - float(track['first'])) / 3600:.1f} h; {str(r.get('detail') or '')[:100]}"
@@ -4112,9 +4228,9 @@ def main(argv=None):
         rows, actions = scan(act=a.act or a.cmd == "tick", probe_s=a.probe)
         print(f"noprog scan: {len(rows)} containers, {sum(r['verdict'] in ('NO-PROGRESS', 'CANCEL-NOW') for r in rows)} flagged, {len(actions)} cancelled")
         try:
-            fr = flow_resume_pass(rows)
+            fr = flow_resume_pass(rows, act=a.act or a.cmd == "tick")
             if fr:
-                print(f"noprog flow-resume ({flow_resume_act_on()}): {len(fr)} dead kit(s), {sum(x.get('action') == 'resume' for x in fr)} resumable, "
+                print(f"noprog flow-resume ({fr[0]['mode']}): {len(fr)} dead kit(s), {sum(x.get('action') == 'resume' for x in fr)} resumable, "
                       f"{sum(bool(x.get('launched')) for x in fr)} launched")
                 for x in fr:
                     print(f"  {x.get('action')} {x.get('origin')}/{x.get('cls')} from {x.get('start')} {x['kit']}: {str(x.get('why'))[:160]}")

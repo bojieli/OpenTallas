@@ -75,3 +75,183 @@ def test_receipt_only_when_used(tmp_path, monkeypatch):
     L.write_receipt(kd, [("i", "m", f, None, 0, 0, "R0")])
     r = json.loads((kd / "lef_override.json").read_text())
     assert r["rows"][0]["lef"] == "m.lef" and r["rows"][0]["md5"]
+
+
+FIVE_OVERRIDDEN = ("dsdv_bksel_c.lef", "dsdv_bksel_q.lef", "dsdv_gunit_l1f_bf.lef", "dsfd_coll_lane_e_safe8_ntf.lef", "dsfd_coll_lane_w_safe8_ntf.lef")
+
+
+def setup_external(tmp_path, monkeypatch, base="BASE\n", new="NEW\n"):
+    d, p = setup(tmp_path, monkeypatch, base, new)
+    store = tmp_path / "store"; store.mkdir()
+    sha = hashlib.sha256(new.encode()).hexdigest()
+    (store / sha).mkdir()
+    (d / "m.lef").unlink()                                   # the corrected view is NOT in the repo dir
+    m = json.loads((d / "map.json").read_text()); m["m.lef"]["external"] = True
+    (d / "map.json").write_text(json.dumps(m))
+    monkeypatch.setenv("OT_LEF_VIEW_STORE", str(store)); monkeypatch.setattr(L, "FALLBACK", {})
+    return store, sha, p
+
+
+def test_external_view_applied_from_store(tmp_path, monkeypatch):
+    store, sha, p = setup_external(tmp_path, monkeypatch)
+    (store / sha / "m.lef").write_text("NEW\n")
+    assert L.select(str(p), Path) == str(store / sha / "m.lef") and not L.FALLBACK
+
+
+def test_external_view_sha_mismatch_stops(tmp_path, monkeypatch):
+    store, sha, p = setup_external(tmp_path, monkeypatch)
+    (store / sha / "m.lef").write_text("TAMPERED\n")
+    with pytest.raises(ValueError, match="pinned sha256"):
+        L.select(str(p), Path)
+
+
+def test_external_view_absent_falls_back_loudly_and_is_receipted(tmp_path, monkeypatch):
+    store, sha, p = setup_external(tmp_path, monkeypatch)
+    logs = []
+    assert L.select(str(p), Path, log=logs.append) == str(p)
+    assert len(logs) == 1 and "ADVISORY" in logs[0] and "NOT APPLIED" in logs[0]
+    kd = tmp_path / "kit"; kd.mkdir()
+    L.write_receipt(kd, [("i", "m", str(p), None, 0, 0, "R0")])
+    r = json.loads((kd / "lef_override.json").read_text())
+    assert r["rows"] == [] and r["fallbacks"][0]["sha256"] == sha
+
+
+def test_map_external_rows_are_pinned_and_do_not_shadow_existing_rows():
+    here = Path(L.__file__).parent / "lef_overrides"
+    rows = json.loads((here / "map.json").read_text())
+    ext = {k: v for k, v in rows.items() if v.get("external")}
+    assert len(ext) >= 39
+    for k, v in ext.items():
+        assert len(v["sha256"]) == 64 and len(v["md5"]) == 32 and len(v["base_sha256"]) == 64 and v["sha256"] != v["base_sha256"], k
+        assert not (here / k).exists(), k
+    for k in FIVE_OVERRIDDEN:
+        assert not rows[k].get("external"), k      # COORD 12-18: kept on their corrected-LEF rows until re-formed views are probed (follow-up PR)
+
+
+def test_external_row_with_non_hex_sha_is_refused(tmp_path, monkeypatch):
+    store, sha, p = setup_external(tmp_path, monkeypatch)
+    for bad in ("../x", "A" * 64, sha[:-1], "a" * 63 + "/"):
+        m = json.loads((L.DIR / "map.json").read_text()); m["m.lef"]["sha256"] = bad
+        (L.DIR / "map.json").write_text(json.dumps(m)); monkeypatch.setattr(L, "_map", None)
+        with pytest.raises(ValueError, match="lowercase hex"):
+            L.select(str(p), Path)
+
+
+def test_external_view_truncated_file_stops(tmp_path, monkeypatch):
+    store, sha, p = setup_external(tmp_path, monkeypatch)
+    (store / sha / "m.lef").write_text("NEW\n"[:2])          # a half-copied store file (right name, short bytes)
+    with pytest.raises(ValueError, match="pinned sha256"):
+        L.select(str(p), Path)
+    (store / sha / "m.lef").write_text("")                   # and an empty one
+    with pytest.raises(ValueError, match="pinned sha256"):
+        L.select(str(p), Path)
+
+
+def test_strict_turns_absent_view_into_a_stop(tmp_path, monkeypatch):
+    store, sha, p = setup_external(tmp_path, monkeypatch)
+    monkeypatch.setenv("OT_LEF_STRICT", "1")
+    with pytest.raises(ValueError, match="OT_LEF_STRICT"):
+        L.select(str(p), Path)
+    monkeypatch.setenv("OT_LEF_STRICT", "0")                  # explicit 0 = default behaviour (loud fallback)
+    assert L.select(str(p), Path, log=lambda *_: None) == str(p)
+
+
+def test_fallback_is_receipted_even_if_a_later_step_rewrote_the_staged_path(tmp_path, monkeypatch):
+    store, sha, p = setup_external(tmp_path, monkeypatch)
+    L.select(str(p), Path, log=lambda *_: None)
+    kd = tmp_path / "kit"; kd.mkdir()
+    staged = kd / "macros" / "m.lef"                          # the staged copy has another directory but the same file name
+    L.write_receipt(kd, [("i", "m", str(staged), None, 0, 0, "R0")])
+    assert json.loads((kd / "lef_override.json").read_text())["fallbacks"][0]["sha256"] == sha
+
+
+def test_pg_precheck_does_not_judge_the_old_view_when_the_override_stops(tmp_path, monkeypatch):
+    import types as T
+    import pg_precheck as PP
+    import schema as S
+    import lef_override as LO
+    gp = T.SimpleNamespace(type_macros=lambda P, tn: [("u_m", "m", "a/m.lef", None, 0.0, 0.0, "R0")],
+                           phy_pg_domains=lambda P, tn: [], core_pg_tile_pdn=lambda t: (None, (0.0, 0.0)), pg_top_stripes=lambda p: {})
+    monkeypatch.setattr(PP, "_gp", lambda: gp)
+    monkeypatch.setattr(S, "Plan", lambda raw, path: T.SimpleNamespace(types={"t": {}}))
+    plan = tmp_path / "plan.json"; plan.write_text("{}")
+    (tmp_path / "a").mkdir(); (tmp_path / "a" / "m.lef").write_text("MACRO m\n  SIZE 1 BY 1 ;\nEND m\n")   # resolvable: without the stop it WOULD be judged
+
+    def boom(lef, resolve, log=print):
+        log("OT_LEF_OVERRIDE ADVISORY x")
+        raise ValueError("stored view does not match")
+    monkeypatch.setattr(LO, "select", boom)
+    rec = PP.judge_plan(plan, root=tmp_path)["t"]
+    m = rec["macros"][0]
+    assert m["verdict"] == "UNJUDGED" and any("lef_override stopped" in w for w in m["why"]) and any("ADVISORY" in w for w in m["why"])
+    assert any("could not be taken" in w for w in m["why"]), m["why"]     # the stop branch ran: nothing was read from the plan view
+    assert not any("no VDD/VSS pin" in w for w in m["why"]), m["why"]          # the plan view was not read and judged in the override's place
+
+
+def test_external_row_with_non_hex_md5_or_base_sha_is_refused(tmp_path, monkeypatch):
+    store, sha, p = setup_external(tmp_path, monkeypatch)
+    for key in ("md5", "base_sha256"):
+        for bad in ("../x", "G" * (32 if key == "md5" else 64), "ab"):
+            m = json.loads((L.DIR / "map.json").read_text()); good = m["m.lef"][key]
+            m["m.lef"][key] = bad
+            (L.DIR / "map.json").write_text(json.dumps(m)); monkeypatch.setattr(L, "_map", None)
+            with pytest.raises(ValueError, match="lowercase hex"):
+                L.select(str(p), Path)
+            m["m.lef"][key] = good; (L.DIR / "map.json").write_text(json.dumps(m)); monkeypatch.setattr(L, "_map", None)
+
+
+def test_plan_view_with_sibling_gds_is_refused_for_an_external_view(tmp_path, monkeypatch):
+    store, sha, p = setup_external(tmp_path, monkeypatch)
+    (store / sha / "m.lef").write_text("NEW\n")
+    assert L.select(str(p), Path) == str(store / sha / "m.lef")          # control: no sibling, applied
+    for suf in (".gds", ".gds.gz", ".gds.json"):
+        q = p.with_suffix(suf); q.write_text("x")
+        with pytest.raises(ValueError, match="sibling"):
+            L.select(str(p), Path)
+        q.unlink()
+
+
+def test_every_external_row_matches_the_extraction_manifest_so_a_typo_cannot_never_match():
+    """EXTERNAL-VIEWS.tsv is written from the abstract_exact receipts (base_sha256 = sha of the plan LEF the view was formed from, taken from
+    the live plan source tree): a typo in a map row's base_sha256 or sha256 no longer finds its manifest row"""
+    here = Path(L.__file__).parent / "lef_overrides"
+    rows = json.loads((here / "map.json").read_text())
+    man = {}
+    for ln in (here / "EXTERNAL-VIEWS.tsv").read_text().splitlines()[1:]:
+        v, md5, b, db, t, _src = ln.split("\t")
+        assert v not in man
+        man[v] = (b, db, t, md5)
+    ext = {k: r for k, r in rows.items() if r.get("external")}
+    assert set(man) == {r["sha256"] for r in ext.values()}
+    for k, r in ext.items():
+        assert man[r["sha256"]][0] == r["base_sha256"], f"{k}: base_sha256 is not the sha of the plan LEF the view was formed from"
+        assert len(man[r["sha256"]][1]) == 64
+        assert man[r["sha256"]][3] == r["md5"], f"{k}: md5 differs from the manifest (the loader checks sha256 AND md5)"
+
+
+def test_held_type_has_no_row():
+    """ot_dsrom_su_hcpost_lane_pr: the plan view has 343 pins, the counted ODB exports 279 (64 r0..r3[0..15] pins absent) and 6 c*[] M3 pins sit
+    1-3 tracks away: the exact view belongs to a different design vintage. HELD (no row) until a view of the matching ODB/pin set exists."""
+    rows = json.loads((Path(L.__file__).parent / "lef_overrides" / "map.json").read_text())
+    assert "ot_dsrom_su_hcpost_lane_pr.lef" not in rows
+
+
+def test_pg_precheck_keeps_real_advisories_but_not_the_expected_second_select_noise(tmp_path, monkeypatch):
+    import types as T
+    import pg_precheck as PP
+    import schema as S
+    import lef_override as LO
+    gp = T.SimpleNamespace(type_macros=lambda P, tn: [("u_m", "m", "a/m.lef", None, 0.0, 0.0, "R0")],
+                           phy_pg_domains=lambda P, tn: [], core_pg_tile_pdn=lambda t: (None, (0.0, 0.0)), pg_top_stripes=lambda p: {})
+    monkeypatch.setattr(PP, "_gp", lambda: gp)
+    monkeypatch.setattr(S, "Plan", lambda raw, path: T.SimpleNamespace(types={"t": {}}))
+    plan = tmp_path / "plan.json"; plan.write_text("{}")
+    (tmp_path / "a").mkdir(); (tmp_path / "a" / "m.lef").write_text("MACRO m\n  SIZE 1 BY 1 ;\nEND m\n")
+
+    def sel(lef, resolve, log=print):
+        log('OT_LEF_OVERRIDE {"lef": "m.lef", "action": "not applied: plan LEF is not the base of this correction"}')
+        log('OT_LEF_OVERRIDE ADVISORY {"action": "NOT APPLIED: corrected view absent on this host, plan view kept"}')
+        return lef
+    monkeypatch.setattr(LO, "select", sel)
+    why = PP.judge_plan(plan, root=tmp_path)["t"]["macros"][0]["why"]
+    assert any("NOT APPLIED" in w for w in why) and not any("is not the base" in w for w in why), why

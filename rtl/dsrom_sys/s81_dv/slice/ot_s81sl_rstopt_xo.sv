@@ -59,10 +59,33 @@
 `ifndef OT_S81SL_RSTOP_XMID
 `define OT_S81SL_RSTOP_XMID 0
 `endif
+// XOUT (lane S81-DSDV-OUTLINE 12-17; structural fix "register relays" for the E / W line out legs): XOUT plain flops on
+// ro_e / ro_w (1,104 b each) after the output registers, so the 1.0-1.1 mm leg from the stop centre to the E / W pin
+// registers (xring_o0 / xring_o1) is cut into <= 405 um hops (reach 405).  Bit 0 of each word (the valid bit) keeps the
+// async reset of the output register; the 1,103 data bits are unreset, as roe_d / row_d.  Opt-in, default 0 = byte-identical
+// logic.  Bare plan defines OT_S81SL_RSTOP_XOUT1 .. OT_S81SL_RSTOP_XOUT4 (or +define+OT_S81SL_RSTOP_XOUT=n).
+// Latency: ro_e / ro_w = the default form XOUT edges later; every other output (vo, nx_*, g_*, dl_*, fault) is NOT delayed, so
+// the line hop time becomes 2 + XOUT edges against an unchanged V rung / own-beat schedule: bench tb_s81sl_rstop_xout
+// proves the per-port delay only, the ring-level schedule is not re-proved (equivalence PENDING, owner 12-09).
+// Mutants (negative controls): OT_S81SL_RSTOP_MUT_XOUT = the chain has XOUT - 1 stages; OT_S81SL_RSTOP_MUT_XORST = the chain valid bits have no reset.
+`ifndef OT_S81SL_RSTOP_XOUT
+`ifdef OT_S81SL_RSTOP_XOUT4
+`define OT_S81SL_RSTOP_XOUT 4
+`elsif OT_S81SL_RSTOP_XOUT3
+`define OT_S81SL_RSTOP_XOUT 3
+`elsif OT_S81SL_RSTOP_XOUT2
+`define OT_S81SL_RSTOP_XOUT 2
+`elsif OT_S81SL_RSTOP_XOUT1
+`define OT_S81SL_RSTOP_XOUT 1
+`else
+`define OT_S81SL_RSTOP_XOUT 0
+`endif
+`endif
 module ot_s81sl_rstopt_xo #(
     parameter integer W = 1104,
     parameter integer V = 276,
-    parameter integer XMID = `OT_S81SL_RSTOP_XMID   // XG-1: +1 input face stage (see the note above the module)
+    parameter integer XMID = `OT_S81SL_RSTOP_XMID,  // XG-1: +1 input face stage (see the note above the module)
+    parameter integer XOUT = `OT_S81SL_RSTOP_XOUT   // XOUT: extra flops on ro_e / ro_w (see the note above the module)
 ) (
     input  wire            clk,
     input  wire            rst_n,
@@ -416,7 +439,32 @@ module ot_s81sl_rstopt_xo #(
         if (!rs_b) begin roe0 <= 1'b0; row0 <= 1'b0; end
         else begin roe0 <= e_nx[0]; row0 <= w_nx[0]; end
     always @(posedge clk) begin roe_d <= e_nx[W-1:1]; row_d <= w_nx[W-1:1]; end
-    assign ro_e = {roe_d, roe0}; assign ro_w = {row_d, row0};
+`ifdef OT_S81SL_RSTOP_MUT_XOUT
+    localparam integer XO_N = (XOUT > 0) ? XOUT - 1 : 0;
+`else
+    localparam integer XO_N = XOUT;
+`endif
+    // XOUT chain: one named register per stage (valid bit reset, data unreset); XO_N = 0 is the plain wires
+    wire [W-1:0] xe_c [0:XO_N];
+    wire [W-1:0] xw_c [0:XO_N];
+    assign xe_c[0] = {roe_d, roe0};
+    assign xw_c[0] = {row_d, row0};
+    genvar xs;
+    generate for (xs = 0; xs < XO_N; xs = xs + 1) begin : g_xo
+        (* keep = "true" *) reg xe_v, xw_v;
+        (* keep = "true" *) reg [W-1:1] xe_d, xw_d;
+`ifdef OT_S81SL_RSTOP_MUT_XORST
+        always @(posedge clk) begin xe_v <= xe_c[xs][0]; xw_v <= xw_c[xs][0]; end
+`else
+        always @(posedge clk or negedge rs_b)
+            if (!rs_b) begin xe_v <= 1'b0; xw_v <= 1'b0; end
+            else begin xe_v <= xe_c[xs][0]; xw_v <= xw_c[xs][0]; end
+`endif
+        always @(posedge clk) begin xe_d <= xe_c[xs][W-1:1]; xw_d <= xw_c[xs][W-1:1]; end
+        assign xe_c[xs+1] = {xe_d, xe_v};
+        assign xw_c[xs+1] = {xw_d, xw_v};
+    end endgenerate
+    assign ro_e = xe_c[XO_N]; assign ro_w = xw_c[XO_N];
 
     // ---------------------------------------------------------------- V output
     reg [V-1:0] v_nxw;

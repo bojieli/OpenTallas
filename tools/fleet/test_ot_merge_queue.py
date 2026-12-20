@@ -374,6 +374,9 @@ class EndToEnd(unittest.TestCase):
         self.assertIn("gate it again", r.stdout)
 
     def _redwatch_pick(self, free_gb):
+        # Keep the 210 GB admission threshold independent of the test volume and host defaults.
+        self.env["OT_RUN_SCRATCH_DISK_FLOOR_GB_HOSTS"] = "localhost=150"
+        self.env["OT_RUN_SCRATCH_SECOND_FLOOR_GB"] = "150"
         bindir = self.d / "bin"
         bindir.mkdir(exist_ok=True)
         shim = bindir / "ot-run"
@@ -388,8 +391,6 @@ class EndToEnd(unittest.TestCase):
     def test_redwatch_defers_untested_commit_without_losing_it_to_the_newest_cap(self):
         q = self._auto_setup()
         self.env["MQ_REDWATCH_MAX"] = "1"
-        self.env["OT_RUN_SCRATCH_DISK_FLOOR_GB_HOSTS"] = "localhost=150"
-        self.env["OT_RUN_SCRATCH_SECOND_FLOOR_GB"] = "150"
         self._redwatch_pick(175)
         state = self.d / "mq/redwatch.json"
 
@@ -512,6 +513,32 @@ class EndToEnd(unittest.TestCase):
         n = log.count("READY claude/")
         self.tick()
         self.assertEqual((self.d / "mq/log").read_text().count("READY claude/"), n)   # each READY judged once
+
+    def test_pytest_without_a_result_cannot_issue_a_gate_stamp(self):
+        # Missing pytest exits 1 just like a failed test, but produces no FAILED node IDs.
+        runner = self.d / "runner"
+        self.env["MQ_PYTHON"] = str(runner)
+        for rc, phase, prefix in ((1, "primary", ""), (5, "primary", ""), (1, "baseline", ""), (1, "serial", ""),
+                                  (1, "timeout-retry", ""), (1, "serial", "ERROR "), (1, "primary", "FAILED ")):
+            with self.subTest(rc=rc, phase=phase, prefix=prefix):
+                self.env["MQ_HOME"] = str(self.d / f"mq-{phase}-{rc}-{prefix.strip()}")
+                runner.write_text(f"""#!/bin/sh
+phase=primary
+case "$PWD" in */base-*) phase=baseline ;; esac
+case "$*" in *::test_f*) phase=serial ;; *-t\\ *) phase=timeout-retry ;; esac
+if [ "{phase}" = timeout-retry ] && [ "$phase" = primary ]; then exit 124; fi
+if [ "$phase" = "{phase}" ]; then echo "{prefix}pytest unavailable in $phase" >&2; exit {rc}; fi
+if [ "$phase" = primary ]; then echo 'FAILED tools/x/test_mod.py::test_f'; exit 1; fi
+exit 0
+""")
+                runner.chmod(0o755)
+                r = self._omq("gate", "claude/good")
+                self.assertNotEqual(r.returncode, 0, r.stdout)
+                self.assertIn("INFRA", r.stdout)
+                self.assertIn("pytest unavailable in " + phase, r.stdout)
+                self.assertFalse(list((self.d / "wt").glob("base-*")))
+                self.assertNotIn("GATE main=", r.stdout)
+                self.assertFalse((Path(self.env["MQ_HOME"]) / "gates" / f"{self.shas['good']}.json").exists())
 
     def test_gate_command_prints_the_stamp_for_green_and_touches_no_state(self):
         g = subprocess.run([sys.executable, "-I", P, "gate", "claude/good"], env=self.env, capture_output=True, text=True, timeout=600)
@@ -815,6 +842,35 @@ class SparseResultFiles(unittest.TestCase):
 
 
 class ImportedDirectoryInputs(unittest.TestCase):
+    def test_hbm_coordinator_stages_only_tracked_fixture_files_for_that_test(self):
+        from unittest.mock import patch
+        test = 'tools/test_hbm_die_coordinator.py'
+        other = 'tools/test_other.py'
+        views = 'physical/hbm_accel_die_views'
+        fixture = {
+            'physical/asap7_memory_macros_v2/ot_hbm3e_phy_v41x_aw30_e8p5/ot_hbm3e_phy_v41x_aw30_e8p5.lef',
+            'physical/asap7_v41x_pdie_macros_v2/ot_pdie_serdes/ot_pdie_serdes.lef',
+            f'{views}/phy_bb/ot_hbm_host_phy/ot_hbm_host_phy.lef',
+            'results/uarch/hbm_current_target_portmap_20261005/model_portmap.json',
+            'results/closure_loop/hbm_cmdproc_n_orph2_a75cb556b-ttref-hm25-ioreffix/verdict.json',
+            'rtl/hbm_accel/sm/ot_hbm_accel_sm_v.sv',
+            f'{views}/cmdproc/split/hfd_cmdproc_n/ports.json',
+            f'{views}/svc/split/hfd_svc_SE_s8/ports.json',
+            f'{views}/stations/hfd_gath_r25/route_cl/hfd_gath_r25.lef',
+        }
+        lef = f'{views}/cmdproc/view_n/hfd_cmdproc_n.lef'
+        files = fixture | {lef, 'results/closure_loop/unrelated/verdict.json'}
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / 'tools').mkdir()
+            (root / test).write_text(f"check(ROOT / '{lef}')\n")
+            (root / other).write_text("import hbm_die_views\n")
+            with patch.object(M, '_tops', return_value=['tools', 'physical', 'results', 'rtl']), \
+                 patch.object(M, '_tree_types', side_effect=lambda rev, paths: {p: 'blob' for p in paths if p in files}):
+                self.assertEqual(M.test_deps(root, 'main', [other]), set())
+                entries = M.test_deps(root, 'main', [other, test])
+                self.assertEqual(entries, {'file:' + p for p in fixture} | {f'{views}/cmdproc/view_n'})
+
     def test_unused_module_output_root_is_not_a_fixture_but_exact_file_is(self):
         from unittest.mock import patch
         with tempfile.TemporaryDirectory() as td:
@@ -975,6 +1031,18 @@ class Case({base}):
 
 
 class FailureOutputRetention(unittest.TestCase):
+    def test_collection_error_and_failure_ids_belong_to_the_selected_files(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            m = load({'MQ_HOME': str(root / 'mq'), 'MQ_WT': str(root / 'wt')})
+            output = ("ERROR worker unavailable\nFAILED unrelated.py::test_wrong\n"
+                      "ERROR tools/test_import.py - ImportError\nFAILED tools/test_case.py::test_a\n")
+            with patch.object(m, 'run', return_value=subprocess.CompletedProcess([], 1, output, '')), \
+                 patch.object(m, 'missing_src', return_value=[]):
+                items = ['tools/test_import.py', 'tools/test_case.py::test_a']
+                self.assertEqual(m.pytest(root, items, 'mixed', 1)[1], set(items))
+
     def test_primary_and_followup_failures_keep_distinct_immutable_output(self):
         from unittest.mock import patch
         with tempfile.TemporaryDirectory() as td:

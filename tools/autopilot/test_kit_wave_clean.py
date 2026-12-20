@@ -19,6 +19,8 @@ def fake_run_factory(calls, fail_stage=None):
         out, rc = "", 0
         if "KW_GEOM_TOOLS_OK" in s:
             out = re.search(r"KW_GEOM_TOOLS_OK [0-9a-f]{16}", s).group(0) + "\n"
+        elif "stack13_postgen.py" in s:
+            out = "STACK13_POSTGEN PRESENT /w/gen/T: stack13_kit.json present\n"
         elif "run_kit.sh" in s:
             out = "ot-run: RAN on epyc2 (unit oth-1): exit 0\n"
         elif "3_place.odb" in s:
@@ -66,6 +68,7 @@ class Clean(unittest.TestCase):
 
     def test_no_clean_when_push_fails(self):
         calls = self.go(fail_stage="/w/gen/ intel1:")
+        self.assertTrue(any("rsync" in c and "/w/gen/ intel1:" in c for c in calls))
         self.assertFalse([c for c in calls if "rm -rf /w/gen" in c and "mkdir" not in c])
 
     def test_shared_bind_reserves_threads_only_on_cache_miss(self):

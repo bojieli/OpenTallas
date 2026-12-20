@@ -13,6 +13,14 @@ def unit(name, via):
     return dict(host='h1', odb='/k/%s/base/6_final.odb' % name, signoff='/k/%s/signoff.json' % name, files=[('/k/%s/base' % name, '6_final.odb')], via=via)
 
 
+def _isolate_scan(monkeypatch, collect):
+    # drain also discovers counted and routed kits before it re-polls the spool.
+    # Neither live hub scan belongs in the timing of the simulated scan.
+    monkeypatch.setattr(AE, 'collect', collect)
+    monkeypatch.setattr(AE, 'collect_counted', lambda L, hosts: [])
+    monkeypatch.setattr(AE, 'collect_routed', lambda L, hosts: [])
+
+
 def test_spools_drain_before_and_during_a_slow_scan(tmp_path, monkeypatch):
     monkeypatch.setattr(AE, 'STATE', str(tmp_path))
     monkeypatch.setattr(AE, 'SPOOL_POLL_S', 0.05)
@@ -37,7 +45,7 @@ def test_spools_drain_before_and_during_a_slow_scan(tmp_path, monkeypatch):
         if exported and len(spools) == 1:
             release.set()                         # the scan ends only after the second spool unit went out
         return got
-    monkeypatch.setattr(AE, 'collect', collect)
+    _isolate_scan(monkeypatch, collect)
     a = argparse.Namespace(hosts='h1', evidence=False, scan=True, list_only=False, budget_s=60)
     t0 = time.time()
     assert AE.drain(a) == 0
@@ -64,7 +72,7 @@ def test_a_scan_longer_than_the_budget_is_still_exported(tmp_path, monkeypatch):
             time.sleep(1.0)                      # longer than the whole budget
             return [unit('old', 'scan')]
         return []
-    monkeypatch.setattr(AE, 'collect', collect)
+    _isolate_scan(monkeypatch, collect)
     assert AE.drain(argparse.Namespace(hosts='h1', evidence=False, scan=True, list_only=False, budget_s=0.5)) == 0
     assert exported == ['old']
 

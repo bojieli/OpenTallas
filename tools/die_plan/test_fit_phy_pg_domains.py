@@ -4,6 +4,8 @@ NW_io (0,6065.28) 648 x 4320 holds the PHY u_lk_N0 at (34.56,34.56) 600.048 x 60
 at (112.32,1088.64); its window/bump field is (0,6065.28)-(634.608,7115.28), the domain that field + 63.64 um.  The
 halo covers 63.64 um of NW_su21 (q_su21, no macro) and cuts u_ep_N0, so gen_phys.phy_pg_domains stops both types.
 """
+import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -48,6 +50,40 @@ class FakePlan:
 def domain(rect=(0.0, 6001.64, 698.248, 7178.92)):
     return dict(name="phy_NW_io_u_lk_N0", nets=["VDDPHY", "VSS"], io=["io_NW_io_u_lk_N0"], rect_um=list(rect),
                 bumps=dict(rect_um=[0.0, 6065.28, 634.608, 7115.28], pitch_um=45.0), grid=[])
+
+
+# ---- PLAN-PROV 12-16 group (b): main()'s note path, which fit_domain's own tests never reach ----
+
+def _main_note(tmp_path, monkeypatch, changed, prior=None):
+    """Drive main() with run() stubbed, so this exercises the provenance wiring rather than re-testing fit_domain."""
+    pin, pout, led = tmp_path / "in.json", tmp_path / "out.json", tmp_path / "led.json"
+    raw = {"die": {"pg": {"domains": []}}}
+    if prior is not None:
+        raw["note"] = prior
+    pin.write_text(json.dumps(raw))
+    monkeypatch.setattr(F, "run", lambda r, p=None: (json.loads(json.dumps(r)),
+                                                     dict(changed=changed, domains=[1, 2, 3])))
+    monkeypatch.setattr(F.PROV, "_git", lambda *a, **k: None)      # unversioned scratch copy: the fleet's normal case
+    assert F.main(["fit_phy_pg_domains.py", str(pin), str(pout), str(led)]) == 0
+    return json.loads(pout.read_text()).get("note")
+
+
+def test_main_stamps_provenance_with_the_counts_the_prose_used_to_carry(tmp_path, monkeypatch):
+    note = _main_note(tmp_path, monkeypatch, changed=2, prior="base plan v3")
+    head, _, tail = note.partition(" <- ")
+    assert head.startswith("DIE-HBM-90-TSTRAP fit_phy_pg_domains@unknown in=")
+    assert " n=2 domains=3 argv=[" in head          # was "(2 PHY PG domain rects fitted ...)"
+    assert tail == "base plan v3"                   # prior note still chained
+    assert " in=%s " % hashlib.sha256((tmp_path / "in.json").read_bytes()).hexdigest()[:12] in head
+
+
+def test_main_still_writes_no_note_when_nothing_changed(tmp_path, monkeypatch):
+    """Pre-existing behaviour, deliberately preserved: a no-op run leaves the plan's note alone."""
+    assert _main_note(tmp_path, monkeypatch, changed=0, prior="base plan v3") == "base plan v3"
+
+
+def test_main_note_path_with_no_prior_note_leaves_a_bare_arrow(tmp_path, monkeypatch):
+    assert _main_note(tmp_path, monkeypatch, changed=1).endswith(" <- ")
 
 
 def test_measured_shape_fails_gen_before_fit():

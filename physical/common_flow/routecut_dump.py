@@ -1,6 +1,6 @@
 """routecut_dump.py -- CHECK-ROUTECUT, OpenROAD side.  Runs INSIDE the ORFS container on a placed DB (read only):
 
-    openroad -python -exit routecut_dump.py        (env OT_ODB=<3_place.odb>, OT_OUT=<dump.npz>, OT_MAX_LAYER=<M7|M8>)
+    openroad -python -exit routecut_dump.py        (env OT_ODB=<3_place.odb>, OT_OUT=<dump.npz>, OT_MAX_LAYER=<M2..M11>)
 
 Writes die box, hard-macro boxes, per-layer routing obstruction rects (macro LEF OBS transformed + block obstructions) and the
 signal nets as pin positions, each net with a label (the bus / instance name with indices removed) so a cut can be attributed.
@@ -51,7 +51,7 @@ max_layer = os.environ.get("OT_MAX_LAYER", "M7")
 fan_max = int(os.environ.get("OT_FANOUT_MAX", "1000"))
 log("read", os.environ["OT_ODB"], "insts", len(block.getInsts()))
 
-LAYERS = ["M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9"]
+LAYERS = ["M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11"]
 obs = {l: [] for l in LAYERS}
 macros, mnames, mmasters = [], [], []
 master_obs = {}

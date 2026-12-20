@@ -26,6 +26,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import plan_prov as PROV  # noqa: E402
 
 EPS = 1e-6
 
@@ -130,10 +131,12 @@ def main(argv):
     except ValueError as exc:
         print(f"fit_phy_pg_domains: FAIL {exc}", file=sys.stderr)
         return 1
-    note = (f"DIE-HBM-90-TSTRAP fit_phy_pg_domains ({led['changed']} PHY PG domain rects fitted to their SerDes "
-            "partition, endpoint cores cut out)")
     if led["changed"]:
-        out["note"] = note + " <- " + raw["note"] if raw.get("note") else note
+        # run() returns `out` as a deep copy of `raw`, so PROV.stamp(out, ...) would read the same prior today;
+        # the explicit prior= keeps the provenance correct even if run() ever stops copying the note through.
+        out["note"] = PROV.note("DIE-HBM-90-TSTRAP", __file__, str(pin), argv[1:],
+                                prior=raw.get("note", ""), n=led["changed"],
+                                fields=dict(domains=len(led["domains"])))
     pout.write_text(json.dumps(out))
     ledger.write_text(json.dumps(led, indent=1, sort_keys=True) + "\n")
     print(f"fit_phy_pg_domains: {led['changed']} of {len(led['domains'])} domains fitted")

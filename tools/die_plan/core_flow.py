@@ -203,6 +203,8 @@ def stage_grt183(kd):
     # PG-AUDIT/EARLYCHK 12-03: unpowered hard macros stop the build at floorplan / place (grt183_make.sh hooks these in)
     for f in PG_MACRO_REACH_FILES:
         shutil.copyfile(TOOL / f, Path(kd) / f)
+    # GRT-FLOW-FIX 12-17: the run-time GRT-0021 layer check (grt183_make.sh runs `ot_m12_hold.py grt-layer` after a successful GRT; a flag, never a stop)
+    shutil.copyfile(TOOL.parents[0] / "fleet" / "ot_m12_hold.py", Path(kd) / "ot_m12_hold.py")
 
 
 CLK_ROOT_CROSS_TCL, CLK_ROOT_CROSS_PY = "clk_root_cross.tcl", "clk_root_cross.py"

@@ -51,6 +51,10 @@ sudo -n install -d -m 1777 /var/tmp/ot-heavy
 sudo -n install -m 0755 "$here/ot-direct-pending" /usr/local/bin/ot-direct-pending
 sudo -n install -m 0755 "$here/ot-heavy" /usr/local/bin/ot-heavy
 sudo -n install -m 0755 "$here/ot-heavy-reconcile" /usr/local/bin/ot-heavy-reconcile
+# PR-REVIEW-189 B1: ot-heavy-reconcile imports these two from ITS OWN directory (the script crashed on every call, and ot-heavy fell back to the plain rule,
+# when only the single file was installed)
+sudo -n install -m 0644 "$here/ot_job_class.py" /usr/local/bin/ot_job_class.py
+sudo -n install -m 0644 "$here/ot_admit_ledger.py" /usr/local/bin/ot_admit_ledger.py
 sudo -n install -m 0755 "$here/ot-heavy-exit" /usr/local/lib/ot-heavy/ot-heavy-exit
 sudo -n install -m 0755 "$here/ot-heavy-docker" /usr/local/lib/ot-heavy/bin/docker
 sudo -n python3 "$here/install_vl_jcap.py" "$here/ot-vl-jcap" >/dev/null

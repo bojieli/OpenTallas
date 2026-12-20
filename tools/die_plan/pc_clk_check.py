@@ -13,6 +13,15 @@ FALSE_RECTS = {"qkd_kvs_pcc": ("ft_ck_i_1", {(90060, 63749, 93036, 63803)}),
                "qkd_kvs_pcf": ("ck[0]", {(44700, 132287, 45516, 133777), (44700, 133856, 45516, 135025)})}
 
 
+def sha256_file(path):
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 24), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
 def hit(a, b):
     return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
 
@@ -76,7 +85,7 @@ def check(path):
                         wire.append((s.getTechLayer().getName(), (s.xMin(), s.yMin(), s.xMax(), s.yMax())))
         rows.append(dict(inst=inst.getName(), master=m.getName(), real_rects=len(real), wire_shapes=len(wire),
                          reaches_real_pin=any(L == L2 and hit(b, r) for L, b in wire for L2, r in real)))
-    return dict(schema="opentallas.pc_clk_check.v1", db=path, instances=n, open=sum(not r["reaches_real_pin"] for r in rows),
+    return dict(schema="opentallas.pc_clk_check.v1", db=path, db_sha256=sha256_file(path), instances=n, open=sum(not r["reaches_real_pin"] for r in rows),
                 verdict=verdict(rows, n), rows=rows)
 
 
@@ -85,6 +94,9 @@ if __name__ == "__main__":
     if os.environ.get("PCCLK_OUT"):
         with open(os.environ["PCCLK_OUT"], "w") as f:
             json.dump(res, f, indent=1)
-    print("PCCLK", json.dumps({k: res[k] for k in ("instances", "open", "verdict")}), json.dumps(res["rows"][:12]), flush=True)
+    # PCCLK-BIND 12-17: the line names the database it judged (full sha256), so a writer binds the verdict to the db itself,
+    # never to a header line of the calling script
+    print("PCCLK", json.dumps({k: res[k] for k in ("instances", "open", "verdict", "db_sha256")}), json.dumps(res["rows"][:12]),
+          flush=True)
     sys.stdout.flush()
     os._exit(0)

@@ -80,7 +80,7 @@ def test_small_final_overflow_continues(tmp_path):
 
 
 def test_judge_stops_a_running_route_also_with_failfast_off(tmp_path):
-    k = kit(tmp_path, [it(0, 90000), it(10, 30000)])
+    k = kit(tmp_path, [it(0, 90000, of=15), it(10, 30000, of=15)])
     lines = R.judge(str(k), 0.0, env={"OT_FAILFAST": "0"}, settle_s=0)
     assert lines and "rule=ITER_OVERFLOW" in lines[0]
 
@@ -128,10 +128,10 @@ def test_clock_first_transient_clock_pass_overflow_does_not_stop(tmp_path):
 
 
 def test_clock_first_diverging_signal_pass_still_stops(tmp_path):
-    k = kit(tmp_path, [GCF_ON] + CLOCK_PASS + [total(0), GCF_SIG, it(0, 90000), it(5, 9000), it(10, 8000)])
+    k = kit(tmp_path, [GCF_ON] + CLOCK_PASS + [total(0), GCF_SIG, it(0, 90000, of=15), it(5, 9000, of=15), it(10, 8000, of=15)])
     line = R.ovf_judge(str(k), 0.0, env={}, settle_s=0)
     assert line and "rule=NOT_FALLING" in line and "overflow=8000" in line
-    k2 = kit(tmp_path / "b", [GCF_ON] + CLOCK_PASS + [total(0), GCF_SIG, it(0, 90000), it(10, 30000)])
+    k2 = kit(tmp_path / "b", [GCF_ON] + CLOCK_PASS + [total(0), GCF_SIG, it(0, 90000, of=15), it(10, 30000, of=15)])
     assert "rule=ITER_OVERFLOW" in R.ovf_judge(str(k2), 0.0, env={}, settle_s=0)
     k3 = kit(tmp_path / "c", [GCF_ON] + CLOCK_PASS + [total(0), GCF_SIG, it(10, 900), total(1965)], name="5_1_grt.log")
     assert "rule=FINAL_OVERFLOW" in R.ovf_judge(str(k3), 0.0, env={}, route=True)      # the signal FINAL gate is unchanged
@@ -159,7 +159,10 @@ def test_clock_first_open_clock_pass_skips_iteration_reports(tmp_path):
 
 def test_non_clock_first_log_unchanged(tmp_path):
     k = kit(tmp_path, ["global_route -congestion_iterations 10"] + CLOCK_PASS)
-    rec_line = R.ovf_judge(str(k), 0.0, env={}, settle_s=0)
+    # At the final iteration wait for the uncapped table, then stop if it never arrives.
+    now = time.time()
+    assert R.ovf_judge(str(k), 0.0, env={}, settle_s=0, now=now) is None
+    rec_line = R.ovf_judge(str(k), 0.0, env={}, settle_s=0, now=now + C["OT_GRT_ABORT_LAST_WAIT"] + 1)
     assert "rule=NOT_FALLING" in rec_line and "overflow=4158" in rec_line
     rec = json.loads((k / "NEXT_ITERATION.json").read_text())
     assert rec["rule"] == "NOT_FALLING" and rec["pass"] == "signal"
@@ -186,7 +189,7 @@ def run_wrapper(k, s, body, env=None):
 
 
 def test_wrapper_kills_a_running_route_and_writes_the_record(tmp_path):
-    k, s, _out, body = _wrapper_kit(tmp_path, [it(0, 90000), it(10, 30000)])
+    k, s, _out, body = _wrapper_kit(tmp_path, [it(0, 90000, of=15), it(10, 30000, of=15)])
     t = time.time()
     p = run_wrapper(k, s, body + "; sleep 60", env={"OT_GRT_EARLY_SETTLE_S": "0"})
     assert p.returncode == 21 and time.time() - t < 45, p.stdout + p.stderr

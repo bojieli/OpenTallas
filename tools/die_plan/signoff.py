@@ -490,7 +490,8 @@ KIT_TOOL_DEPENDENCIES = {
     "die_sta.py": ("netlist_alias_check.py", "multivt.py"),
     "multivt.py": ("nomcap.py",),
     "kit_preflight.py": ("sdc_lint.py", "rtl_lint.py", "master_slice.py", "core_infra.py", "core_infra.tcl", "ft_ports.py",
-                         "kit_contract.py", "die_sta_related.py", "data_droop.py", "cap_estimate.py", "view_eol_rule.py"),
+                         "kit_contract.py", "die_sta_related.py", "data_droop.py", "cap_estimate.py", "view_eol_rule.py",
+                         "pin_track.py"),
     "postcts_gate.tcl": ("pinreg_measure.tcl", "clock_family.tcl"),
     "pinreg_pad.tcl": ("pinreg_measure.tcl", "clock_family.tcl"),
     "tap_balance.tcl": ("clock_family.tcl", "clk_obs_halo.tcl"),
@@ -1161,8 +1162,42 @@ read_db /base/@ODB@
 # FLOW 10-26 PG: every POWER/GROUND MTerm of every instance master bound to a net of that type in the signed ODB
 # (global_connect skips dont_touch cells: s8b ot_ms_* spine buffers had VDD/VSS open in 6_final.odb).
 set so_pg_terms 0; set so_pg_open 0; set so_pg_first "-"
+# A missing Liberty model can silently break a data path even with CK_ERRORS 0.
+# Query once per master per corner. A spare without a driven path must not mask
+# a later connected instance of the same missing master.
+proc so_check_model {inst master} {
+  global so_model_state
+  set name [$master getName]
+  if {![info exists so_model_state($name)]} {
+    set so_model_state($name) skip
+    if {[regexp {_ASAP7_75t_(R|L|SL)$} $name] && [$master getType] eq "CORE"} {
+      if {[llength [get_lib_cells -quiet */$name]]} {
+        set so_model_state($name) linked
+      } else {
+        set so_model_state($name) missing
+      }
+    }
+  }
+  if {$so_model_state($name) ne "missing"} { return }
+  set input 0
+  set output 0
+  foreach it [$inst getITerms] {
+    set pin [$it getMTerm]
+    if {[$pin getSigType] ni {SIGNAL CLOCK} || [$it getNet] in {NULL {}}} continue
+    switch -- [$pin getIoType] {
+      INPUT {set input 1}
+      OUTPUT {set output 1}
+    }
+    if {$input && $output} {
+      error "OT_TIMING_LIBS @C@: missing Liberty cell $name for connected instance [$inst getName]"
+    }
+  }
+}
+unset -nocomplain so_model_state
 foreach so_i [[ord::get_db_block] getInsts] {
-  foreach so_mt [[$so_i getMaster] getMTerms] {
+  set so_master [$so_i getMaster]
+  so_check_model $so_i $so_master
+  foreach so_mt [$so_master getMTerms] {
     set so_r [$so_mt getSigType]
     if {$so_r ni {POWER GROUND}} continue
     incr so_pg_terms
@@ -1436,10 +1471,12 @@ proc so_ckport_of {it} {
 }
 foreach c [all_clocks] { if {[llength [get_property $c sources]]} { set_clock_latency -source 0 $c } }
 set so_ck_err 0
+set so_ck_unclocked 0
 set so_cf [llength [info commands ot_cf_wire]]
 if {$so_cf} { catch {ot_cf_refresh} }
 dict for {i p} $so_regs {
   set cl [get_property $p clocks]
+  if {![llength $cl]} { incr so_ck_unclocked }
   if {[llength $cl] != 1} { incr so_ck_err; continue }
   set a ""
   if {$so_cf} { catch {set a [ot_cf_wire $p [lindex $cl 0]]} }
@@ -1460,6 +1497,7 @@ dict for {i p} $so_regs {
   }
 }
 so CK_ERRORS $so_ck_err
+so CK_UNCLOCKED $so_ck_unclocked
 so DONE 1
 exit
 """
@@ -2014,7 +2052,10 @@ def parse_session(text):
             continue
         if ln.startswith("SO_PATH_END"):
             if blk:
-                r["blocks"][blk] = "\n".join(buf)[-20000:]
+                # CHECK_SETUP is input to the coverage counters. Verbose endpoint lists can
+                # exceed the diagnostic tail limit and push all warning headers out of it.
+                body = "\n".join(buf)
+                r["blocks"][blk] = body if blk == "CHECK_SETUP" else body[-20000:]
             blk = None
             continue
         if blk is not None:
@@ -2235,7 +2276,7 @@ def check_setup_counts(text, ft_out=(), static_strap_endpoints=(), hard_signed=(
                     c["unconstrained"] -= len(hv)
                     c["hard_view_unconstrained"] = len(hv)
                     c["hard_view_instances"] = sorted({under_hard(x, hard_signed) for x in hv})
-        m = re.search(r"There (?:are|is) (\d+) register/latch pins? with no clock", ln)
+        m = re.search(r"There (?:are|is) (\d+) (?:register/latch pins? with no clock|unclocked register/latch pins?\b)", ln)
         if m:
             c["unclocked"] = int(m.group(1))
         m = re.search(r"There (?:are|is) (\d+) combinational loops?", ln)
@@ -2297,6 +2338,8 @@ def corner_result(parsed, hard_signed=()):
     if ftd:
         out["ft_die_timed"] = " ".join(ftd)
     out["ck_errors"] = _f(kv.get("CK_ERRORS"))
+    if "CK_UNCLOCKED" in kv:
+        out["ck_unclocked"] = _f(kv["CK_UNCLOCKED"])
     pg = (kv.get("PG") or "").split()
     out["pg_terms"] = _f(pg[0]) if pg else None
     out["pg_open"] = _f(pg[1]) if len(pg) > 1 else None
@@ -2779,6 +2822,43 @@ def stack13_keepout_check(kit, cfg, top, n=13):
     return dict(out, verdict="PASS", pg_stack_sites=int(said[-1][0]), evidence="2_4_floorplan_pdn.log")
 
 
+_UNRESOLVED_LAYER = "unresolved"
+
+
+def _kit_max_routing_layer(cfg):
+    """Resolve generated config.mk literals without executing the kit.
+
+    A later override can supersede the original export. Unsupported active
+    assignments must not silently leave an earlier ceiling in force.
+    """
+    layer, overridden, depth = None, False, 0
+    for line in re.sub(r"\\\r?\n", " ", cfg).splitlines():
+        line = line.partition("#")[0].strip()
+        if re.match(r"(?:ifeq|ifneq|ifdef|ifndef)\b", line):
+            depth += 1
+        elif line == "endif":
+            depth = max(0, depth - 1)
+        match = re.fullmatch(r"((?:(?:override|export|private)\s+)*)(?:(undefine|define)\s+)?MAX_ROUTING_LAYER\b(.*)", line)
+        if not match:
+            continue
+        modifiers, directive, rhs = match.groups()
+        override = "override" in modifiers.split()
+        if overridden and not override:
+            continue
+        rhs = rhs.strip()
+        if not directive and (not rhs or (rhs.startswith("?=") and layer is not None)):
+            continue
+        if depth:
+            return _UNRESOLVED_LAYER
+        if directive == "undefine":
+            layer, overridden = None, False
+            continue
+        literal = re.fullmatch(r"(?:\?|:{1,3})?=\s*(M[1-9]\d*)", rhs)
+        layer = literal[1] if literal and not directive else _UNRESOLVED_LAYER
+        overridden = override
+    return layer
+
+
 def m9_reservation_check(kit):
     """M9-RESERVE 12-07 (OWNER "1 yes": a block may use M9 over its own area once the die plan has first reserved the M9 tracks the die's
     power, clock and reset need there; COORD: tonight's M9 arms routed with zero M9 obstructions).  A kit whose config.mk routes up to M9
@@ -2788,12 +2868,14 @@ def m9_reservation_check(kit):
         cfg = (Path(kit) / "config.mk").read_text(errors="replace")
     except (OSError, TypeError):
         return dict(verdict="NA", reason="no kit config.mk")
-    top = re.findall(r"(?m)^export MAX_ROUTING_LAYER\s*=\s*(\S+)", cfg)
+    top = _kit_max_routing_layer(cfg)
+    if top == _UNRESOLVED_LAYER:
+        return dict(verdict="FAIL", reason="unresolved MAX_ROUTING_LAYER assignment in config.mk")
     for n in (13, 14):
-        if top and top[-1] in ("M8", "M9", "M10", "M11") and (Path(kit) / ("stack%d_kit.json" % n)).is_file():
-            return stack13_keepout_check(kit, cfg, top[-1], n)
-    if not top or top[-1] != "M9":
-        return dict(verdict="NA", max_routing_layer=top[-1] if top else None)
+        if top in ("M8", "M9", "M10", "M11") and (Path(kit) / ("stack%d_kit.json" % n)).is_file():
+            return stack13_keepout_check(kit, cfg, top, n)
+    if top != "M9":
+        return dict(verdict="NA", max_routing_layer=top)
     text = ""
     for f in sorted(Path(kit).glob("pdn*.tcl")) + sorted(Path(kit).glob("post_pdn*.tcl")):
         try:
@@ -2857,8 +2939,10 @@ def die_pad_rule(kit):
         cfg = (k / "config.mk").read_text(errors="replace")
     except (OSError, TypeError):
         return None
-    top = re.findall(r"(?m)^export MAX_ROUTING_LAYER\s*=\s*M(\d+)", cfg)
-    if not top or int(top[-1]) < 8:
+    top = _kit_max_routing_layer(cfg)
+    if top == _UNRESOLVED_LAYER:
+        return "enforce"
+    if not top or int(top[1:]) < 8:
         return None
     return "enforce" if any((k / f).is_file() for f in ("stack13_kit.json", "stack14_kit.json")) or die_spot_reserved(k) else "report"
 
@@ -2900,6 +2984,18 @@ def reservation_geometry(kit, check, scan, db_sha=None):
             return fail("no pad map in the scan: the die keepouts were not checked")
         if not dp.get("pg_pads") or not dp.get("tap_pads"):
             return fail("no PG strap sites or no tap pins found (%s / %s): nothing to check" % (dp.get("pg_pads"), dp.get("tap_pads")))
+        # DIE-PADS-UNCHECKED 12-16 (issue #115): a scan that examined nothing must not read as clean.  checked is False only on records
+        # written by odb_short_scan from 12-16 on; older vacuous records are caught by the pad counts above.
+        if dp.get("checked") is False:
+            return fail("the pad scan examined no pad site: %s" % (dp.get("reason") or "unchecked"))
+        # shapes_checked == 0 WITH upper-layer metal in the same record's own per_layer census = the scan looked nowhere.  Two exclusions,
+        # both measured: a database with no M8-M11 metal at all legitimately checks 0 shapes (nothing can be inside a pad), and a record
+        # from a scanner that predates the field has shapes_checked ABSENT, not 0 -- it probably did look and simply did not count, so
+        # absent must not be read as zero (6 such records on the fleet 12-16, e.g. slw_hc1__cl68f9248e__cle683a076; they stay on the pad
+        # counts above).  `== 0` rather than `not ...` is what separates "examined nothing" from "did not record how much".
+        upper = sum((scan.get("per_layer") or {}).get(l, {}).get("shapes") or 0 for l in ("M8", "M9", "M10", "M11"))
+        if dp.get("shapes_checked") == 0 and upper:
+            return fail("no upper-layer shape was examined although the database carries %d shape(s) on M8-M11: the pad scan looked nowhere" % upper)
         if dp.get("pg_hits") or dp.get("tap_hits"):
             return fail("foreign signal metal in %d PG site(s) and %d clock / reset pad(s)" % (dp["pg_hits"], dp["tap_hits"]))
     if check.get("verdict") == "FAIL" and check.get("evidence_missing"):
@@ -2988,12 +3084,14 @@ def route_layer_check(kit, scan):
         cfg = (Path(kit) / "config.mk").read_text(errors="replace")
     except (OSError, TypeError):
         return dict(verdict="NA", reason="no kit config.mk")
-    top = re.findall(r"(?m)^(?:override\s+)?(?:export\s+)?MAX_ROUTING_LAYER\s*\??=\s*M(\d+)\s*$", cfg)
+    top = _kit_max_routing_layer(cfg)
+    if top == _UNRESOLVED_LAYER:
+        return dict(verdict="FAIL", reason="unresolved MAX_ROUTING_LAYER assignment in config.mk")
     used = (scan or {}).get("wire_layers")
     grt = grt_max_layer(kit)
     if not top or not (isinstance(used, dict) and used or grt):
         return dict(verdict="NA", reason="no MAX_ROUTING_LAYER, or neither a wire-layer census nor a global-route log")
-    top = int(top[-1])
+    top = int(top[1:])
     basis = None
     if head_block(kit, cfg) and top < HEAD_POLICY_TOP:
         top, basis = HEAD_POLICY_TOP, "HEAD policy M%d" % HEAD_POLICY_TOP        # policy-driven, scoped to HEAD blocks only
@@ -3003,6 +3101,7 @@ def route_layer_check(kit, scan):
             return dict(out, verdict="FAIL", reason="global route ran to M%d (GRT-0021) above the kit MAX_ROUTING_LAYER M%d" % (grt, top))
         return dict(verdict="NA", reason="no wire-layer census in the short scan")
     granted = {x for line in re.findall(r"(?m)^(?:export\s+)?OT_GRANTED_LAYERS\s*\??=\s*(.*)$", cfg) for x in re.findall(r"M\d+", line)}
+    explicit_granted = set(granted)
     granted |= set((scan or {}).get("pin_layers") or [])
     above = {k: n for k, n in used.items() if k[1:].isdigit() and int(k[1:]) > top and k not in granted}
     out = dict(max_routing_layer="M%d" % top, wire_layers=used, allowed_above=sorted(granted), **({"basis": basis} if basis else {}))
@@ -3011,7 +3110,13 @@ def route_layer_check(kit, scan):
     if above:
         return dict(out, verdict="FAIL", above=above, reason="routed above the kit MAX_ROUTING_LAYER M%d: %s" % (
             top, ", ".join("%s on %d net(s)" % kv for kv in sorted(above.items()))))
-    return dict(out, verdict="PASS")
+    # GRANT-UNVERIFIED 12-18: wires on a die-owned layer (M8 and above) that only an explicit OT_GRANTED_LAYERS line of the kit lets through
+    gu = sorted(k for k in used if k[1:].isdigit() and int(k[1:]) >= DIE_LAYER_FROM and int(k[1:]) > top and k in explicit_granted
+                and k not in set((scan or {}).get("pin_layers") or []))
+    return dict(out, verdict="PASS", **({"grant_used": gu} if gu else {}))
+
+
+DIE_LAYER_FROM = 8      # the die owns M8 / M9 (METHODOLOGY 12.1): a grant on these needs the die reservation as evidence
 
 
 def route_layer_guard(rec):
@@ -3022,6 +3127,19 @@ def route_layer_guard(rec):
     if c["verdict"] == "NA":
         return rec
     rec.setdefault("checks", {})["route_layer"] = c
+    if c["verdict"] == "PASS" and c.get("grant_used"):
+        res = (rec.get("checks") or {}).get("m9_reservation")
+        if not (isinstance(res, dict) and res.get("verdict") == "PASS"):          # no die reservation evidence: the grant passes without being looked at
+            c["verdict"] = "FAIL"
+            c["reason"] = ("GRANT-UNVERIFIED: OT_GRANTED_LAYERS lets %s wires through but the die M9 reservation check has no PASS (m9_reservation: %s)"
+                           % (", ".join(c["grant_used"]), (res or {}).get("verdict") if isinstance(res, dict) else "did not run"))
+            why = f"route_layer: FAIL {c['reason']}"[:420]
+            rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("route_layer:")] + [why]
+            rec["verdict"] = "NOT SIGNED"
+            for k in ("local_verdict", "release_qualified"):
+                if k in rec:
+                    rec[k] = False if k == "release_qualified" else "NOT SIGNED"
+            return rec
     if c["verdict"] == "FAIL":
         why = f"route_layer: FAIL {c['reason']}"[:420]
         rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("route_layer:")] + [why]
@@ -3053,6 +3171,7 @@ def m9_reservation_guard(rec):
 
 SHORT_SCAN_TOOL = "odb_short_scan.py"
 SHORT_SCAN_SCHEMA = "opentallas.signoff_short_scan.v1"
+SHORT_SCAN_SCANNER_VERSION = 2       # = odb_short_scan.SCANNER_VERSION (a test pins the two equal): a stored scan by another scanner is not reused
 SHORT_SCAN_FALLBACK = "/srv/opentallas-scratch2/claude/rt/current/tools/die_plan/odb_short_scan.py"
 
 
@@ -3099,20 +3218,37 @@ def short_scan_result(report, rc, **info):
         info["die_pads_mark"] = "DIE-PAD-HITS pg %d tap %d (kit without die-spot reservation: not failed)" % (hit["pg_hits"], hit["tap_hits"])
     land = (stats.get("macro_pin_landing") or {}).get("open_on_suspect")
     dp = stats.get("die_pads")
+    # DIE-PADS-UNCHECKED 12-16 (issue #115): a pad record that examined nothing must never set a PASS verdict.  `checked` is False only on
+    # records written from 12-16 on; older vacuous ones are caught by the pad counts.  shapes_checked 0 against upper-layer metal in this
+    # same report's per_layer census means the scan looked nowhere.
+    upper = sum((report.get("per_layer") or {}).get(l, {}).get("shapes") or 0 for l in ("M8", "M9", "M10", "M11"))
     pad_bad = dp is not None and info.get("die_pads_mode") != "report" and (
         ("die_pads: signal metal on M8 / M9 inside %d PG site(s) and %d clock / reset pad(s) of the die" % (dp["pg_hits"], dp["tap_hits"]))
         if dp.get("pg_hits") or dp.get("tap_hits") else
-        ("die_pads: no PG strap sites or no tap pins found in the database: the keepout content could not be judged") if not (dp.get("pg_pads") and dp.get("tap_pads")) else None)
-    bad = stack_violation(stats) or (land and "macro_pin: %d connection(s) end on abstract metal that is not pin metal (open)" % land) or pad_bad
+        ("die_pads: the pad scan examined no pad site (%s): not a clean pad result" % (dp.get("reason") or "unchecked"))
+        if dp.get("checked") is False else
+        ("die_pads: no PG strap sites or no tap pins found in the database: the keepout content could not be judged")
+        if not (dp.get("pg_pads") and dp.get("tap_pads")) else
+        ("die_pads: no upper-layer shape examined although the database carries %d shape(s) on M8-M11: the scan looked nowhere" % upper)
+        if dp.get("shapes_checked") == 0 and upper else None)
+    # CFG7-CLOCK-OPEN 12-16 (issue #96): the positive form.  macro_pin_landing is silent once the false rectangle has been
+    # deleted from the view, because it needs that rectangle to report anything; this asks whether the wire reached the pin.
+    noc = (stats.get("macro_pin_contact") or {}).get("open_no_contact")
+    bad = (stack_violation(stats)
+           or (land and "macro_pin: %d connection(s) end on abstract metal that is not pin metal (open)" % land)
+           or (noc and "macro_pin: %d routed connection(s) have no wire on the pin's own metal (open; abutted pins are report-only and not counted here, see macro_pin_contact.limit)" % noc)
+           or pad_bad)
     if bad:
-        return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="FAIL", shorts=n, reason=bad, wire_layers=stats.get("wire_layers"),
+        return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="FAIL", shorts=n, reason=bad, scanner_version=report.get("scanner_version"), wire_layers=stats.get("wire_layers"),
                     shapes=report.get("shapes"), nets_wired=stats.get("wired"), die_pads=stats.get("die_pads"),
-                    tech_top=stats.get("tech_top"), macro_pin_landing=stats.get("macro_pin_landing"), spacing_table=stats.get("spacing_table"))
-    return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="PASS" if n == 0 else "FAIL", shorts=n, block_pin_shapes=stats.get("block_pin_shapes"),
+                    tech_top=stats.get("tech_top"), macro_pin_landing=stats.get("macro_pin_landing"),
+                    macro_pin_contact=stats.get("macro_pin_contact"), spacing_table=stats.get("spacing_table"))
+    return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="PASS" if n == 0 else "FAIL", shorts=n, scanner_version=report.get("scanner_version"), block_pin_shapes=stats.get("block_pin_shapes"),
                 die_um=stats.get("die_um"),
                 short_pairs=report.get("short_pairs"), shapes=report.get("shapes"), nets_wired=stats.get("wired"),
                 fixed_wired=stats.get("fixed_wired"), layers=sorted(report.get("per_layer") or {}),
-                macro_pin_landing=stats.get("macro_pin_landing"), die_pads=stats.get("die_pads"), tech_top=stats.get("tech_top"), spacing_table=stats.get("spacing_table"),
+                macro_pin_landing=stats.get("macro_pin_landing"), macro_pin_contact=stats.get("macro_pin_contact"),
+                die_pads=stats.get("die_pads"), tech_top=stats.get("tech_top"), spacing_table=stats.get("spacing_table"),
                 wire_layers=stats.get("wire_layers"), pin_layers=stats.get("pin_layers"),
                 first=[dict(layer=x["layer"], a=x["a"], b=x["b"], bbox_um=x["bbox_um"]) for x in sites[:20]])
 
@@ -3141,9 +3277,12 @@ def prior_geometry_results(disc):
         # an older PASS never looked where a wire lands on a macro pin (CFG7-CLK 12-08): scan again
         # nor one without the pad map this kit needs (R25 B6)
         pads_ok = die_pad_rule(kit) is None or "own_net_excluded" in (ss.get("die_pads") or {})
+        # nor one by an older scanner (SCANNER-KEY 12-16): the database sha does not change when the scanner is fixed, so without this
+        # number a PASS that read nothing (die_pads unchecked, before #132) was reused for ever
         # nor, for a kit whose keepouts are judged from the database (no floorplan log), one without tap port names (TAP-PORTS 12-16)
         pads_ok = pads_ok and (not names_needed or all(isinstance((ss.get("die_pads") or {}).get(k), list) for k in ("tap_terms", "tap_unpadded_terms", "tap_edge_terms")))
-        if "short_scan" not in out and ss.get("verdict") in ("PASS", "FAIL") and ss.get("odb_sha256") == sha and pads_ok and (ss.get("macro_pin_landing") or {}).get("rule") == 2:
+        if "short_scan" not in out and ss.get("verdict") in ("PASS", "FAIL") and ss.get("odb_sha256") == sha and pads_ok and (ss.get("macro_pin_landing") or {}).get("rule") == 2 and (ss.get("macro_pin_contact") or {}).get("rule") == 1 \
+                and ss.get("scanner_version") == SHORT_SCAN_SCANNER_VERSION:
             out["short_scan"] = dict(ss, reused_from=str(f))
         if "pg_connectivity" not in out and pg.get("verdict") in ("PASS", "FAIL"):
             out["pg_connectivity"] = dict(pg, reused_from=str(f))
@@ -3378,6 +3517,8 @@ def drc_check(route):
             kw["antenna_measured"] = b.get("antenna")           # information: the antenna check keeps the router's record
         if (b.get("markers") or {}).get("exempt"):
             kw["added_exempt"] = b["markers"]["exempt"]
+        if b.get("receipt_markers"):                 # TOOLING-F: the check-only receipt's split; `count` stays the receipt's drc
+            kw["check_total"], kw["check_exempt"] = b["receipt_markers"].get("total"), b["receipt_markers"].get("exempt")
         if b.get("note"):
             kw["note"] = b["note"]
         if state == "UNBOUND":
@@ -4220,6 +4361,15 @@ def port_only_hold(ff):
             and bool(s.get("ports") or s.get("oports")))
 
 
+def drc_text(c):
+    """the DRC count of a checks.drc entry for a summary line: 'n', or 'n (m clock/NDR exempt of t)' when a check-only receipt set
+    measured clock/NDR markers aside (the count itself is always the receipt's drc)"""
+    n = (c or {}).get("count")
+    if (c or {}).get("check_exempt"):
+        return f"{n} ({c['check_exempt']} clock/NDR exempt of {c.get('check_total')})"
+    return f"{n}"
+
+
 def _detail(k, c):
     if k in ("setup_tt", "hold_ff") and c.get("wns_ps") is not None:
         r = f"; {c['reason']}" if k == "hold_ff" and str(c.get("reason") or "").startswith("FAIL_SIGNOFF") else ""
@@ -4238,7 +4388,7 @@ def _detail(k, c):
         if c.get("reason"):
             return f" ({c['reason']})"
     if k in ("drc", "antenna") and c.get("count") is not None:
-        return f" {c['count']} ({c.get('source')})"
+        return f" {drc_text(c) if k == 'drc' else c['count']} ({c.get('source')})"
     if k == "drc" and c.get("reason"):
         return f" ({c['reason']})"
     if k == "macro_libs":
@@ -4268,7 +4418,7 @@ def summary_line(rec):
             f"{rec.get('achieved_period_ps')} ps]") if rec.get("profile") == "minimal" else ""
     return (f"{rec.get('name')}: {rec.get('verdict')}{prof} | TT setup {g('setup_tt', 'wns_ps')} | FF hold "
             f"{g('hold_ff', 'wns_ps')} (sdc {g('hold_ff', 'sdc_wns_ps')}) | SS setup (info) {g('ss', 'setup_wns_ps')} | "
-            f"pair skew TT/FF {ps['tt']:.1f}/{ps['ff']:.1f} (spread info {pf['tt']}/{pf['ff']}) | DRC {g('drc', 'count')} ant {g('antenna', 'count')} | "
+            f"pair skew TT/FF {ps['tt']:.1f}/{ps['ff']:.1f} (spread info {pf['tt']}/{pf['ff']}) | DRC {drc_text(C.get('drc'))} ant {g('antenna', 'count')} | "
             f"sdc_lint {g('sdc_lint', 'verdict')} face_guard {g('face_guard', 'verdict')}"
             f" | clock pin cap {(rec.get('policy') or {}).get('clock_pin_cap', 'range')}")
 
@@ -4685,7 +4835,8 @@ def stage1_record(disc, out, image=IMAGE, docker=DOCKER_DEFAULT, name=None, prio
         hooks = _KH.record(disc.get("kit"), (ss or {}).get("spacing_table")) if disc.get("kit") else None
     except Exception as exc:  # noqa: BLE001 - not recorded is not "ok": routed_tier reads a missing section as unchanged, an error as withheld
         hooks = dict(error="%s: %s" % (type(exc).__name__, str(exc)[:160]), prl_ok=False)
-    truth = drc_truth_check(disc, sha, image, docker, default_on=not prior)
+    # Container-owned ODB directories can be read-only. Keep temporary DRC reports and DEF under the writable record directory.
+    truth = drc_truth_check(disc, sha, image, docker, default_on=not prior, work=out.resolve())
     if truth is not None:
         import drc_truth as _DT
         ok, why_t = _DT.count_rule(drc if isinstance(drc, int) else None, truth.get("odb_sha256"), sha, truth)
@@ -4704,11 +4855,12 @@ def stage1_record(disc, out, image=IMAGE, docker=DOCKER_DEFAULT, name=None, prio
                            **({"kit_hooks": hooks} if hooks else {}),
                            **({"drc_truth": {k: v for k, v in truth.items() if k != "real_first"} | {"real_first": truth.get("real_first", [])[:5]}} if truth else {})),
                pg_connectivity=pgc, backfill_of=pr.get("name") and disc.get("record"), orfs_image=image_record(image, docker))
+    auto_export_scan_mark(rec)
     (out / "signoff.json").write_text(json.dumps(rec, indent=1, sort_keys=True, default=str) + "\n")
     return rec
 
 
-def drc_truth_check(disc, odb_sha, image=IMAGE, docker=DOCKER_DEFAULT, default_on=False):
+def drc_truth_check(disc, odb_sha, image=IMAGE, docker=DOCKER_DEFAULT, default_on=False, work=None):
     """DRC-TRUTH 12-08: the absolute DRC count of THIS database (standalone check_drc with the class A / class B artifacts split
     out, drc_truth.py).  Run when OT_STAGE1_DRC_TRUTH=1 (it costs a check_drc pass), else a result an ECO tool already wrote into
     the run's 5_2_route.json for this very database is reused.  -> dict or None (nothing computed, nothing recorded)
@@ -4724,7 +4876,7 @@ def drc_truth_check(disc, odb_sha, image=IMAGE, docker=DOCKER_DEFAULT, default_o
     if (flag == "1" or (default_on and flag != "0")) and disc.get("odb") and Path(disc["odb"]).is_file():
         heavy = ["/usr/local/bin/ot-heavy", "--mem", "40", "--"] if Path("/usr/local/bin/ot-heavy").is_file() else []
         try:
-            return dt.run(disc["odb"], image=image, docker=tuple(heavy + docker.split()), mem=32)
+            return dt.run(disc["odb"], image=image, docker=tuple(heavy + docker.split()), mem=32, work=work)
         except Exception as exc:  # noqa: BLE001 - a crashed check is reported, never a pass
             return dict(schema="opentallas.drc_truth.v1", error="%s: %s" % (type(exc).__name__, str(exc)[:200]), odb_sha256=odb_sha)
     for p in glob.glob(str(Path(disc.get("base") or ".") / ".." / ".." / ".." / ".." / "logs" / "asap7" / "*" / "base" / "5_2_route.json")):
@@ -4811,6 +4963,20 @@ def stage2_kit_capsule(kit, out, max_file=96 << 20, max_total=2 << 30):
         return None
 
 
+def auto_export_scan_mark(rec):
+    """SCAN-HOLD 12-18: a stage-1 record written with OT_AUTO_EXPORT=0 says so in its own bytes, so the drain's host scans (auto_export.py PROBE
+    unit(scan_hold=True): the periodic scan, mode scan, and the ROUTED-kit pass, mode stage1, which looks only at a kit's newest stage-1 record) do
+    not export it either.  Before, OT_AUTO_EXPORT=0 only kept the record off the spool, and the scan exported it anyway (kv3_pv_v3ne 96 nm re-trim,
+    epyc14 .../t96/kv3_pv_v3ne/kit/stage1_bf_20261218_165719, exported 12-18 11:58 PST before its gate).  The marker never holds the spool (the
+    lane releases the record by calling auto_export_enqueue on it after its gate, with OT_AUTO_EXPORT unset), the counted list (a record the
+    release counter credits is exported) or the evidence backfill of an exported record.  Stage-1 records only (R-MINIMAL records are not marked).
+    Written into the record before it is hashed, so only new records change; existing records are never rewritten."""
+    if os.environ.get("OT_AUTO_EXPORT", "1") == "0":
+        rec["auto_export"] = dict(scan=False, reason="OT_AUTO_EXPORT=0",
+                                  release="the lane enqueues this record (signoff.auto_export_enqueue) after its gate; the host scan never exports it")
+    return rec
+
+
 def auto_export_enqueue(signoff, rec):
     """AUTO-EXPORT-1118 (OWNER r711): an R-MINIMAL SIGNED record is spooled for the hub export to AGIdock + rtx-pro
     (tools/autopilot/auto_export.py drain).  Inline, not a bundle import, so every kit copy of signoff.py carries it.
@@ -4869,9 +5035,27 @@ def auto_export_enqueue(signoff, rec):
         if codex_lift:                 # audit: the spool row says the record was queued under the Codex lift (the drain re-checks it)
             row["codex_lift"] = codex_lift
         p = os.path.join(spool, sha[:16] + ".json")
-        tmp = "%s.tmp%d" % (p, os.getpid())
-        Path(tmp).write_text(json.dumps(row))
-        os.replace(tmp, p)
+        # A later hook may refresh a path but must not erase an explicit
+        # enqueue correction. Lock the same directory as auto_export.enqueue.
+        import fcntl
+        fd = os.open(spool, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            try:
+                pending = json.loads(Path(p).read_text())
+            except FileNotFoundError:
+                pending = None
+            if pending is not None:
+                if pending.get("record") != sha:
+                    raise ValueError("pending spool record differs at " + p)
+                for field in ("die", "element", "kind", "supersede_die", "regate_supersede", "queued"):
+                    if pending.get(field):
+                        row[field] = pending[field]
+            tmp = "%s.tmp%d" % (p, os.getpid())
+            Path(tmp).write_text(json.dumps(row))
+            os.replace(tmp, p)
+        finally:
+            os.close(fd)
         print(f"AUTO_EXPORT queued {p}")
         return p
     except Exception as exc:  # the export is downstream; a spool problem never touches the verdict

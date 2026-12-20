@@ -4,6 +4,8 @@ from pathlib import Path
 import sys
 from types import SimpleNamespace
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import split_lane_reference_export as X
 import split_source_guard as SSG
@@ -43,7 +45,6 @@ def test_exported_reference_equals_the_frozen_payload_and_prefills_the_split(tmp
 
 
 def test_unknown_group_base_partition_fails(tmp_path, monkeypatch):
-    import pytest
     b, lanes = base_binder(tmp_path)
     with pytest.raises(ValueError, match="not a partition of the base plan"):
         X.build(b, lanes, {"Z": ["Z0", "Z1"]})
@@ -52,3 +53,52 @@ def test_unknown_group_base_partition_fails(tmp_path, monkeypatch):
 def test_usage_without_separator_prints_help(capsys):
     assert X.main(["ref.json", "groups.json", "bind"]) == 2
     assert "split_lane_reference" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("exists", [False, True])
+@pytest.mark.parametrize("serial", [False, True])
+@pytest.mark.parametrize("gate_rc,errors,expected", [(2, [], 2), (0, ["unplanned lane"], 2), (0, [], 0)])
+def test_export_waits_for_pre_and_clean_buses(tmp_path, monkeypatch, exists, serial, gate_rc, errors, expected):
+    import bind
+
+    class Binder:
+        def plan_lanes(self):
+            return {}
+
+        def build_buses(self):
+            self.errors = errors
+
+    def invoke(argv):
+        rc = bind._pg_run(SimpleNamespace(out=str(tmp_path)))
+        if rc:
+            return rc
+        b = Binder()
+        b.plan_lanes()
+        b.build_buses()
+
+    monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
+    monkeypatch.setenv("OT_PLAN_GATE_PRE_SERIAL", "1" if serial else "0")
+    monkeypatch.delenv("OT_PLAN_GATE_PRE", raising=False)
+    monkeypatch.setattr(bind, "_PG_CHILD", {})
+    monkeypatch.setattr(bind, "_plan_gate_pre", lambda a: gate_rc)
+    monkeypatch.setattr(bind, "Binder", Binder)
+    monkeypatch.setattr(bind, "_main", invoke)
+    monkeypatch.setattr(X, "build", lambda *a: dict(lanes=[], cells={}, rtl_sources=[], payload_sha256="test"))
+    monkeypatch.setattr(sys, "argv", ["test"])
+    path = tmp_path / "ref.json"
+    if exists:
+        path.write_text("previous\n")
+    try:
+        rc = X.main([str(path), "-", "--", "bind", "plan"])
+    except SystemExit as exc:
+        rc = exc.code
+    assert "pid" not in bind._PG_CHILD
+    if not serial and gate_rc:
+        assert (tmp_path / "PLAN_GATE_PRE_REFUSED.txt").is_file()
+    assert rc == expected
+    if expected:
+        assert path.exists() == exists
+        if exists:
+            assert path.read_text() == "previous\n"
+    else:
+        assert '"payload_sha256":"test"' in path.read_text()

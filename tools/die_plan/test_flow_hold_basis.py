@@ -77,7 +77,7 @@ def test_kit_carries_the_binding_rc_basis_and_hooks():
         assert sdc_lint.lint_kit_files(kd) == []
 
 
-def test_stock_rc_opt_out_and_mcmm_opt_out():
+def test_stock_rc_opt_out_and_mcmm_opt_out(low_stack_optin):
     with tempfile.TemporaryDirectory() as d:
         kd = gen_phys.write_type_kit(_plan(), "src", d, [], hold_ff_margin=None, rc_cal=False)
         cfg = (kd / "config.mk").read_text()
@@ -263,3 +263,16 @@ def test_ff_grt_step_also_runs_for_goal_grt():
     # SIGNOFF-MODES-2 (ROOT-MERGE-36): 4 goal gates = kit_modes cts check, kit-corner cts, two-mode GRT, FF-only GRT
     assert len(gates) == 4 and all("[ $GOAL = grt ]" in g and "[ $GOAL = finish ]" in g and "[ $GOAL = route ]" in g
                                    for g in gates)
+
+
+def test_default_kit_is_the_m9_stack_and_a_low_stack_is_refused_without_the_optin(monkeypatch):
+    """LAYER-DEFAULT 12-17: no low_stack_optin in this test: the kit this file generates is M1-M9 by default, and OT_GEN_STACK13=0 alone is refused."""
+    from stack13 import StackCeilingRefused
+    for k in ("OT_GEN_STACK13", "OT_ALLOW_LOW_STACK", "OT_ALLOW_LOW_STACK_REASON"):
+        monkeypatch.delenv(k, raising=False)
+    with tempfile.TemporaryDirectory() as d:
+        kd = gen_phys.write_type_kit(_plan(), "src", d, [])
+        assert "export MAX_ROUTING_LAYER = M9" in (kd / "config.mk").read_text()
+    monkeypatch.setenv("OT_GEN_STACK13", "0")
+    with tempfile.TemporaryDirectory() as d, pytest.raises(StackCeilingRefused, match="OT_ALLOW_LOW_STACK"):
+        gen_phys.write_type_kit(_plan(), "src", d, [])

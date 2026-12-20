@@ -33,6 +33,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parents[1]))
 import reset_tree as RT  # noqa: E402
 import schema as S  # noqa: E402
+import plan_prov as PROV  # noqa: E402
 
 
 def load_plan(raw, plan_path):
@@ -151,7 +152,7 @@ def main(argv=None):
         P = load_plan(raw, a.plan)
     W2, after = long_parts(P)
     led["after"] = {p: list(v) for p, v in after.items()}
-    raw["note"] = "S81-HOPS-RESET reset_long_hops <- " + raw.get("note", "")[:200]
+    PROV.stamp(raw, "S81-HOPS-RESET", __file__, a.plan, argv)
     Path(a.out).write_text(json.dumps(raw) + "\n")
     Path(a.ledger).write_text(json.dumps(led, indent=1) + "\n")
     print("reset long hops before:", sorted(longp), "after:", sorted(after))

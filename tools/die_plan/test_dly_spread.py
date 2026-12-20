@@ -423,7 +423,7 @@ def test_dly_repair_repairs_moved_nets_with_liberty():
     """DLY-REPAIR-1 (3): with liberty loaded, the nets of the moved cells get a repair_design (others dont_touch)."""
     if not shutil.which("docker"):
         pytest.skip("no docker")
-    libs = "".join(f"read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_{g}_RVT_TT_nldm_{v}.lib{"" if g == "SEQ" else ".gz"}\n"
+    libs = "".join(f"read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_{g}_RVT_TT_nldm_{v}.lib{'' if g == 'SEQ' else '.gz'}\n"
                    for g, v in (("AO", "211120"), ("INVBUF", "220122"), ("OA", "211120"), ("SIMPLE", "211120"), ("SEQ", "220123")))
     tcl = TCL.replace("read_verilog /w/t.v", libs + "read_verilog /w/t.v").replace(
         "set ::env(OT_DLY_SPREAD) warn", "set ::env(OT_DLY_SPREAD) warn\nsource /OpenROAD-flow-scripts/flow/platforms/asap7/setRC.tcl")

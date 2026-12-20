@@ -44,6 +44,11 @@ KIT_FLAGS = {
                "timing-driven GPL kept).  An explicit OT_GPL_SPARSE_UTIL / OT_GPL_SPARSE_OVERFLOW still wins over it",
         "budgets": (), "config": "OT_GPL_RECIPE", "consumer": "face_flops.tcl",
         "default": "off: no class recipe, kit byte-identical (gate = one matched unit on this recipe at routed export + DRC 0 + timing pass)"},
+    "OT_GPL_PLAIN_OPTIN": {
+        "set": "OPT-IN: gen env or a private-spec --ab; =1 puts any type (with or without ft_slots) on plain GPL as --gpl-plain does (gen_phys.gpl_plain_optin_on); "
+               "the explicit --gpl-plain argument still refuses a type without ft_slots",
+        "budgets": (), "config": "GPL_ROUTABILITY_DRIVEN", "consumer": "gen_phys.py",
+        "default": "off: kit byte-identical (plain GPL drops timing-driven repair-buffer keeping)"},
     "OT_GPL_RECIPE": {
         "set": "gen_phys.gpl_sparse_util_cfg writes it (svc_lo_sparse_exit) for an opted-in s81 svc_lo dsdv service type, S81-SVC-HPWL-CLASS 12-16, "
                "only while the whole class recipe is in effect (gen_phys.gpl_svc_lo_recipe): not written without OT_GPL_SVC_LO_RECIPE=1, when the "

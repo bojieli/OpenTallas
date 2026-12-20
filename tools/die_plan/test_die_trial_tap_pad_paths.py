@@ -87,3 +87,16 @@ def test_actual_cli_preserves_body_packer_sibling_sites(tmp_path, monkeypatch):
     # Existing counts-only envelope and direct function input stay unchanged.
     path.write_text(json.dumps(dict(pad=raw["pad"], source="old metadata")))
     assert D.load_tap_pad(path) == raw["pad"]
+
+
+@pytest.mark.parametrize("pads", [None, {"t_part__ck": 2}])
+def test_clock_kit_estimates_terminal_wires_after_loading_taps(tmp_path, monkeypatch, pads):
+    monkeypatch.setattr(D, "clock_taps", lambda p: [])
+    monkeypatch.setattr(D, "build_htree", lambda *a, **k: copy.deepcopy(nodes()))
+    out = tmp_path / "clock"
+    D.clock_kit(SimpleNamespace(W=100., H=100.), out, 100., 450., tap_pad=pads)
+    tcl = (out / "ctree.tcl").read_text()
+    load = f"set_load {D.TAP_LOAD_FF} [all_outputs]"
+    estimate = "estimate_parasitics -placement"
+    assert tcl.count(load) == tcl.count(estimate) == 1
+    assert tcl.index(load) < tcl.index(estimate) < tcl.index("get_property $p slack_max_rise")

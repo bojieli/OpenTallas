@@ -23,7 +23,11 @@ def test_hold_when_the_fall_plus_the_job_crosses_the_floor():
 
 def test_drop_eta_keeps_the_other_hosts_and_reports_the_held_one():
     ok = {"a": row(100, 40), "b": row(400, 40)}
-    out, held = m.drop_eta(ok, 20, now=NOW)
+    m.ETA_HOLD = True                                   # opt-in OT_RUN_ETA_HOLD=1
+    try:
+        out, held = m.drop_eta(ok, 20, now=NOW)
+    finally:
+        m.ETA_HOLD = False
     assert list(out) == ["b"] and list(held) == ["a"]
 
 
@@ -73,7 +77,11 @@ def test_lane_hold_refuses_new_admission_under_the_lane_dir_only():
     assert m.lane_hold_refusal(r, "/srv/opentallas-scratch2/claude/qc-types-r2/x", NOW) == ""     # prefix of the name is not under it
     assert m.lane_hold_refusal(dict(r, lane_holds=[(NOW - 9000, r["lane_holds"][0][1])]), "/srv/opentallas-scratch2/claude/qc-types-r/x", NOW) == ""   # stale hold ends
     ok = {"a": r, "b": dict(disk_gb=500)}
-    out, held = m.drop_eta(ok, 20, now=NOW, d="/srv/opentallas-scratch2/claude/qc-types-r/x")
+    m.ETA_HOLD = True                                   # opt-in OT_RUN_ETA_HOLD=1
+    try:
+        out, held = m.drop_eta(ok, 20, now=NOW, d="/srv/opentallas-scratch2/claude/qc-types-r/x")
+    finally:
+        m.ETA_HOLD = False
     assert list(out) == ["b"] and list(held) == ["a"]
     out, held = m.drop_eta(ok, 20, now=NOW, d="/srv/opentallas-scratch2/claude/qc-types-r/x", plan=True)
     assert sorted(out) == ["a", "b"] and not held                                           # --priority plan jobs are never held
@@ -97,10 +105,48 @@ def test_die_class_is_exempt_from_the_fall_rate_hold_but_not_the_floor():
     assert list(out) == ["a", "b"] and held == {}
     assert any(x.startswith("ot-run: ADMIT die-class exempt from fall-rate hold") and "free 100 GB" in x and "600 GB/h" in x for x in msgs)
     assert len(msgs) == 1                                                      # b is not falling into the floor: no line
-    out, held = m.drop_eta(ok, 20, now=NOW, plan=False)                        # other jobs still held
+    m.ETA_HOLD = True
+    try:
+        out, held = m.drop_eta(ok, 20, now=NOW, plan=False)                    # opt-in hold: other jobs held
+    finally:
+        m.ETA_HOLD = False
     assert list(out) == ["b"] and list(held) == ["a"]
 
 
 def test_call_site_passes_the_die_class_flag():
     src = open(os.path.join(os.path.dirname(__file__), "ot-run")).read()
     assert "plan=bool(PREFER_DIE[0])" in src
+
+
+def test_default_is_advisory_the_job_is_admitted_with_a_warning():
+    assert m.ETA_HOLD is False
+    ok = {"a": row(100, 40), "b": row(400, 40)}
+    msgs = []
+    out, held = m.drop_eta(ok, 20, say=msgs.append, now=NOW)
+    assert list(out) == ["a", "b"] and held == {}
+    assert len(msgs) == 1 and msgs[0].startswith("ot-run: ADVISORY a") and "disk-ETA: 100 GB free" in msgs[0] and "HOLD" not in msgs[0]
+
+
+def test_default_advisory_covers_the_lane_hold_too():
+    r = dict(row(400, 0), lane_holds=[(NOW - 60, "/srv/x/claude/L")])
+    out, held = m.drop_eta({"a": r}, 20, d="/srv/x/claude/L/job", now=NOW)
+    assert list(out) == ["a"] and held == {}
+
+
+def test_env_switch_is_read_from_OT_RUN_ETA_HOLD():
+    src = open(os.path.join(os.path.dirname(__file__), "ot-run")).read()
+    assert 'os.environ.get("OT_RUN_ETA_HOLD", "0") == "1"' in src
+
+
+def test_the_absolute_floor_is_untouched_by_the_advisory():
+    src = open(os.path.join(os.path.dirname(__file__), "ot-run")).read()
+    assert "def drop_low_disk" in src and "HARD_SCRATCH_FLOOR_GB" in src
+
+
+def test_a_fresh_load_is_advisory_unless_the_env_switch_is_set():
+    from unittest import mock
+    with mock.patch.dict(os.environ, {}, clear=False):
+        os.environ.pop("OT_RUN_ETA_HOLD", None)
+        assert T.load().ETA_HOLD is False
+    with mock.patch.dict(os.environ, {"OT_RUN_ETA_HOLD": "1"}):
+        assert T.load().ETA_HOLD is True

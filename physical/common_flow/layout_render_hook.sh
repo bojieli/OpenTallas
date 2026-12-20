@@ -12,6 +12,10 @@
 main() {
   local stage=$1 src=$2 W=${OT_GRT183_WORK:-/work}
   [ "${OT_LAYOUT_RENDER:-1}" = 0 ] && return 0
+  # KNOWN ASYMMETRY (ROUTECUT-FORCE 12-16, routecut.tcl header): these two are an OR, so config.mk wins for the OFF
+  # direction and a host cannot force a render back ON for one run.  Deliberate: this hook is advisory.  A gate whose
+  # host override must beat config.mk needs a separate name read LAST (OT_ROUTECUT_FORCE), because ORFS make exports
+  # config.mk into the recipe environment and would otherwise undo an override of the same name.
   grep -q '^ *export OT_LAYOUT_RENDER *[:?]*= *0' "$W/config.mk" 2>/dev/null && return 0
   local labels
   case "$stage" in

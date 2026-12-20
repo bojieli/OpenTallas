@@ -18,7 +18,7 @@ sys.path.insert(0, str(HERE))
 import kit_wave as KW  # noqa: E402
 
 REPO = HERE.parents[1]
-COPY = ("stack13.py", "stack13_postgen.py", "kit_m9_cap_check.py", "signoff.py", "sdc_lint.py", "signoff_profile.py")
+COPY = ("stack13.py", "stack13_postgen.py", "kit_m9_cap_check.py", "signoff.py", "sdc_lint.py", "signoff_profile.py", "m11_exception.py")
 SCHEMA_STUB = '''import json
 from pathlib import Path
 def load(p):
@@ -46,6 +46,11 @@ def rt(tmp_path):
     for n in COPY:
         shutil.copy(REPO / "tools" / "die_plan" / n, dp / n)
     (dp / "schema.py").write_text(SCHEMA_STUB)
+    (r / "tools" / "fleet").mkdir()
+    shutil.copy(REPO / "tools" / "fleet" / "ot_m12_hold.py", r / "tools" / "fleet" / "ot_m12_hold.py")   # P9: the reader of the exceptions file
+    import socket
+    hold = r / "tools" / "fleet" / "ot_m12_hold.py"                                                      # this machine plays the hub: a ledger at ~/coord is trusted only there
+    hold.write_text(hold.read_text().replace('HUB_HOSTNAME = "tolerant-swine"', 'HUB_HOSTNAME = %r' % socket.gethostname()))
     (r / "physical" / "common_flow").mkdir(parents=True)
     (r / "physical" / "common_flow" / "stack13").symlink_to(REPO / "physical" / "common_flow" / "stack13")
     return r
@@ -100,6 +105,7 @@ def snap(k):
 def restored(k, before):
     after = snap(k)
     after.pop("stack13_postgen.json", None)
+    after.pop("stack_ceiling.json", None)
     return after == before and not (k / ".stack13_postgen_backup").exists()
 
 
@@ -133,7 +139,7 @@ def test_requested_max_layer_stack13_refuses_is_refused_and_restored(tmp_path):
     k = m8_kit(tmp_path)
     before = snap(k)
     ok, line = step({"gen_env": {"OT_GEN_STACK13": "1", "OT_GEN_STACK13_MAX": "M12"}}, k, plan(tmp_path), rt(tmp_path))
-    assert not ok and "STACK13_POSTGEN FAIL" in line and "M12 or above" in line and "kit restored" in line, line
+    assert not ok and "STACK13_POSTGEN FAIL" in line and "M12 or above" in line, line
     assert restored(k, before)
 
 
@@ -238,11 +244,14 @@ def test_a_present_kit_that_fails_a_check_is_refused(tmp_path):
 
 
 @pytest.mark.parametrize("env", [{}, {"OT_GEN_STACK13": "yes"}])
-def test_plan_opt_in_without_env_is_patched(tmp_path, env):
+def test_default_stack_without_env_is_patched(tmp_path, env):
+    """LAYER-DEFAULT 12-17: a row that sets no OT_GEN_STACK13 (e.g. a die_gen_env carrying only OT_GEN_M8_GRANT) gets M9 + the stack13 files,
+    whatever the plan says (the plan no longer opts in)"""
     k, calls = m8_kit(tmp_path), []
-    ok, line = step({"gen_env": env}, k, plan(tmp_path, stack_layers=13), rt(tmp_path), calls, run_sh=runner(tmp_path))
-    assert ok and line.startswith("STACK13_POSTGEN PATCHED") and "stack_layers = 13" in line, line
-    assert "--plan-opt-in" in calls[0] and "MAX_ROUTING_LAYER = M9" in (k / "config.mk").read_text()
+    ok, line = step({"gen_env": dict(env, OT_GEN_M8_GRANT="1")}, k, plan(tmp_path), rt(tmp_path), calls, run_sh=runner(tmp_path))
+    assert ok and line.startswith("STACK13_POSTGEN PATCHED") and "default stack M1-M9" in line, line
+    assert "--default-stack" in calls[0] and "--low-stack-reason" not in calls[0] and "MAX_ROUTING_LAYER = M9" in (k / "config.mk").read_text()
+    assert json.loads((k / "stack_ceiling.json").read_text())["max_layer"] == "M9"
 
 
 @pytest.mark.parametrize("value,hit", [('13', 0), ('"13"', 0), ('13.5', 1), ('130', 1), ('"13x"', 1), ('"M3-M7"', 1), ('9', 1)])
@@ -264,20 +273,149 @@ def test_the_plan_wants_check_reads_the_die_layer_budget(tmp_path, doc, rc):
     assert bash([])(KW.stack13_plan_wants_cmd(str(p)))[0] == 2
 
 
-@pytest.mark.parametrize("env,lb", [({}, {}), ({"OT_GEN_STACK13": ""}, {"stack_layers": 9}), ({"OT_GEN_STACK13_MAX": "M9"}, {}),
-                                    ({"OT_GEN_STACK13": "0"}, {"stack_layers": 13}), ({"OT_GEN_STACK13": "yes"}, {"stack_layers": 9})])
-def test_not_requested_is_unchanged(tmp_path, env, lb):
-    k, calls, probes = m8_kit(tmp_path), [], []
+LOWR = {"OT_ALLOW_LOW_STACK": "1", "OT_ALLOW_LOW_STACK_REASON": "fixture: owner-listed low stack"}
+
+
+@pytest.mark.parametrize("env", [{"OT_GEN_STACK13_MAX": "M8"}, {"OT_GEN_STACK13": "0"}, {"OT_GEN_STACK13": "1", "OT_GEN_STACK13_MAX": "M7"},
+                                 {"OT_GEN_STACK13_MAX": "M8", "OT_ALLOW_LOW_STACK": "1"}, {"OT_GEN_STACK13_MAX": "M8", "OT_ALLOW_LOW_STACK_REASON": "x"}])
+def test_a_low_ceiling_without_the_override_is_refused_and_the_kit_untouched(tmp_path, env):
+    k, calls = m8_kit(tmp_path), []
     before = snap(k)
-    assert step({"gen_env": env}, k, plan(tmp_path, **lb), rt(tmp_path), calls, probes) == (True, "")
+    ok, line = step({"gen_env": env}, k, plan(tmp_path), rt(tmp_path), calls)
+    assert not ok and line.startswith("STACK13_POSTGEN FAIL") and "OT_ALLOW_LOW_STACK" in line, line
     assert calls == [] and snap(k) == before
-    assert len(probes) == (0 if env.get("OT_GEN_STACK13") == "0" else 1)    # one cheap grep of the plan, no plan load
 
 
-def test_an_m7_max_stack13_kit_is_patched(tmp_path):
+def test_a_plan_asking_a_low_stack_is_refused_by_the_postgen_tool(tmp_path):
     k = m8_kit(tmp_path)
-    ok, line = step({"gen_env": {"OT_GEN_STACK13": "1", "OT_GEN_STACK13_MAX": "M7"}}, k, plan(tmp_path), rt(tmp_path))
-    assert ok and "PATCHED" in line and '"max_routing_layer": "M7"' in line, line
+    before = snap(k)
+    ok, line = step({"gen_env": {}}, k, plan(tmp_path, stack_layers=9), rt(tmp_path))
+    assert not ok and "routing ceiling refused" in line and "stack_layers=9" in line and "OT_ALLOW_LOW_STACK" in line, line
+    assert restored(k, before)
+
+
+def test_the_documented_override_is_logged_and_lets_a_low_ceiling_through(tmp_path):
+    k, calls = m8_kit(tmp_path / "a"), []
+    before = snap(k)
+    ok, line = step({"gen_env": dict(LOWR, OT_GEN_STACK13="0")}, k, plan(tmp_path / "a"), rt(tmp_path / "a"), calls)
+    assert ok and "LOW-STACK" in line and LOWR["OT_ALLOW_LOW_STACK_REASON"] in line and calls == [] and snap(k) == before
+    k, calls = m8_kit(tmp_path / "b"), []
+    ok, line = step({"gen_env": dict(LOWR, OT_GEN_STACK13_MAX="M8")}, k, plan(tmp_path / "b"), rt(tmp_path / "b"), calls, run_sh=runner(tmp_path / "b"))
+    assert ok and "PATCHED" in line and '"max_routing_layer": "M8"' in line, line
+    assert f"--low-stack-reason" in calls[0]
+    rec = json.loads((k / "stack_ceiling.json").read_text())
+    assert rec["max_layer"] == "M8" and rec["low_stack_reason"] == LOWR["OT_ALLOW_LOW_STACK_REASON"]
+
+
+EXC_HEADER = "# unit\tlayer\treason\towner\tcounted\tdie\tdb_sha12\n"
+
+
+def exc_file(tmp_path, monkeypatch, *rows):
+    """HOME -> tmp, with ~/coord/lanes/M10-M11-EXCEPTIONS.tsv holding ROWS (the hold's default path, which the tool reads on the build host)"""
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    f = tmp_path / "home" / "coord" / "lanes" / "M10-M11-EXCEPTIONS.tsv"
+    f.parent.mkdir(parents=True)
+    f.write_text(EXC_HEADER + "".join("\t".join(r) + "\n" for r in rows))
+    return f
+
+
+def with_placement(k, body=b"place_macro u0 1 2 R0\n"):
+    """give the kit a fixed macro placement file (what m11_exception binds a row to) -> its sha256"""
+    import hashlib
+    (k / "macro_place.tcl").write_bytes(body)
+    (k / "config.mk").write_text((k / "config.mk").read_text() + "export MACRO_PLACEMENT_TCL = /work/macro_place.tcl\n")
+    return hashlib.sha256(body).hexdigest()
+
+
+def prov_row(k, sha, unit="s81_t", layer="M11", counted="arm (not counted; basis=PROVISIONAL)", expires=None, bind=True):
+    import time
+    exp = expires or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + 3600))
+    b = " [bind kit=%s host=h sha=%s expires=%s]" % (k, sha, exp) if bind else ""
+    return (unit, layer, "basis=PROVISIONAL ref=OWNER 12-18; M9 kit x" + b, "S81", counted, "S81", "-")
+
+
+def test_a_provisional_exceptions_row_stands_in_for_the_plans_stack_exception(tmp_path, monkeypatch):
+    """P9 12-18: the plan lists no stack_exception; the exceptions file's BOUND arm row for this very kit admits M11 here, as it does at the hold"""
+    k = m8_kit(tmp_path)
+    sha = with_placement(k)
+    f = exc_file(tmp_path, monkeypatch, prov_row(k, sha))
+    ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M11"}}, k, plan(tmp_path), rt(tmp_path))
+    assert ok and '"max_routing_layer": "M11"' in line and '"exception_row"' in line and "PROVISIONAL" in line, line
+    rec = json.loads((k / "stack13_postgen.json").read_text())["exception_row"]
+    assert rec["unit"] == "s81_t" and rec["file"] == str(f) and len(rec["file_sha256"]) == 64 and rec["bind"]["kit"] == str(k)     # the receipt names its source
+    import hashlib
+    assert rec["file_sha256"] == hashlib.sha256(f.read_bytes()).hexdigest()
+    ceil = json.loads((k / "stack_ceiling.json").read_text())
+    assert ceil["max_layer"] == "M11" and "exceptions file" in json.dumps(ceil)
+    # each way the row stops granting, one at a time: the kit is refused and untouched
+    import time
+    past = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 60))
+    cases = (("struck", lambda k, s: prov_row(k, s, counted="struck (not counted; basis=PROVISIONAL-STRUCK)")),
+             ("other unit bound elsewhere", lambda k, s: prov_row("/elsewhere/gen/x", s)),
+             ("layer M10", lambda k, s: prov_row(k, s, layer="M10")),
+             ("old stack row", lambda k, s: prov_row(k, s, counted="counted")),
+             ("expired", lambda k, s: prov_row(k, s, expires=past)),
+             ("no bind (an old unit-name row)", lambda k, s: prov_row(k, s, bind=False, counted="arm (not counted)")),
+             ("other placement", lambda k, s: prov_row(k, "0" * 64)))
+    for name, mk in cases:
+        d = tmp_path / name.replace(" ", "_")
+        k = m8_kit(d)
+        s = with_placement(k)
+        f.write_text(EXC_HEADER + "\t".join(mk(k, s)) + "\n")
+        before = snap(k)
+        ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M11"}}, k, plan(d), rt(d))
+        assert not ok and "stack_exception" in line and ("no bound arm row" in line or "bound to macro_place" in line), (name, line)
+        restored(k, before)
+
+
+def test_the_exceptions_row_never_admits_what_it_does_not_name(tmp_path, monkeypatch):
+    k = m8_kit(tmp_path)
+    sha = with_placement(k)
+    exc_file(tmp_path, monkeypatch, prov_row(k, sha))
+    ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M12"}}, k, plan(tmp_path), rt(tmp_path))     # M12 is never a block layer
+    assert not ok and "M12" in line, line
+    k = m8_kit(tmp_path / "x")
+    ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M11"}}, k, plan(tmp_path / "x", stack_exception={"max": "M10", "reason": "listed"}), rt(tmp_path / "x"))
+    assert not ok, line                                       # a plan that lists a DIFFERENT exception is not overridden by the file
+
+
+def test_the_exceptions_cli_argument_reaches_ensure(tmp_path, monkeypatch):
+    """--exceptions FILE (P9): run the tool itself with a file that is not ~/coord's"""
+    k = m8_kit(tmp_path)
+    sha = with_placement(k)
+    monkeypatch.setenv("HOME", str(tmp_path / "emptyhome"))
+    f = tmp_path / "my.tsv"
+    f.write_text(EXC_HEADER + "\t".join(prov_row(k, sha)) + "\n")
+    r = rt(tmp_path)
+    cmd = ["python3", "-I", str(r / "tools/die_plan/stack13_postgen.py"), str(k), "--plan", str(plan(tmp_path)), "--type", "s81_t", "--max-layer", "M11"]
+    p = subprocess.run(cmd, capture_output=True, text=True)
+    assert p.returncode == 3 and "STACK13_POSTGEN FAIL" in p.stdout, p.stdout                          # ~/coord has no file: refused
+    p = subprocess.run(cmd + ["--exceptions", str(f)], capture_output=True, text=True)
+    assert p.returncode == 0 and "STACK13_POSTGEN PATCHED" in p.stdout and "exception_row" in p.stdout, p.stdout + p.stderr
+
+
+def test_a_present_kit_records_the_row_in_its_receipt_too(tmp_path, monkeypatch):
+    """the generator applied stack13 itself (PRESENT path): the receipt still names the row the ceiling came from"""
+    k = m8_kit(tmp_path)
+    sha = with_placement(k)
+    exc_file(tmp_path, monkeypatch, prov_row(k, sha))
+    rtp, pl = rt(tmp_path), plan(tmp_path)
+    ok, _ = step({"gen_env": {"OT_GEN_STACK13_MAX": "M11"}}, k, pl, rtp)
+    assert ok
+    ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M11"}}, k, pl, rtp)      # second pass: the kit is already stack13 -> PRESENT
+    assert ok and "PRESENT" in line and '"exception_row"' in line, line
+    assert json.loads((k / "stack13_postgen.json").read_text())["exception_row"]["unit"] == "s81_t"
+
+
+def test_m10_m11_need_the_plans_listed_exception(tmp_path, monkeypatch):
+    exc_file(tmp_path, monkeypatch)                           # no row: hermetic against the real hub file
+    k = m8_kit(tmp_path / "a")
+    ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M11"}}, k, plan(tmp_path / "a"), rt(tmp_path / "a"))
+    assert not ok and "stack_exception" in line, line
+    k = m8_kit(tmp_path / "b")
+    ok, line = step({"gen_env": {"OT_GEN_STACK13_MAX": "M11"}}, k, plan(tmp_path / "b", stack_exception={"max": "M11", "reason": "listed"}),
+                    rt(tmp_path / "b"))
+    assert ok and '"max_routing_layer": "M11"' in line, line
 
 
 def test_a_failed_patch_restores_files_the_patch_renames_over(tmp_path):
@@ -306,7 +444,7 @@ def test_a_core_kit_is_checked_never_patched_and_only_warned(tmp_path):
     ok, line = KW.stack13_postgen_step(SP_ON, str(k), str(plan(tmp_path)), "core__v0123", r, bash(calls), bash([]), core=True)
     assert ok and "CORE-NOT-STACK13" in line and "NOT a stack13 kit" in line and calls == [] and snap(k) == before
     ok, line = KW.stack13_postgen_step({"gen_env": {}}, str(k), str(plan(tmp_path, stack_layers=13)), "core__v0123", r, bash(calls), bash([]), core=True)
-    assert ok and "CORE-NOT-STACK13" in line
+    assert (ok, line) == (True, "")                     # the default stack never patches (nor warns about) a hardened core kit: it keeps its own ceiling
     (k / "stack13_kit.json").write_text("{}")
     ok, line = KW.stack13_postgen_step(SP_ON, str(k), str(plan(tmp_path)), "core__v0123", r, bash(calls), bash([]), core=True)
     assert ok and "PRESENT" in line and calls == []
@@ -348,7 +486,7 @@ def test_run_item_runs_the_guard_after_each_gen_flow_refresh_and_on_resume():
             < src.index('if sp.get("prov_views"):', typ))
     res = src.index("    if (resume_from or resume_reviewed) and _s13mode:")
     blk = src[res:src.index("    if resume_from:\n        kh_, _, K_", res)]
-    assert "stack13_resume_cmd(K_, _pl)" in blk and 'res.get("stack13_plan")' in blk
+    assert "stack13_resume_cmd(K_, _pl, m9_config_ok=" in blk and 'res.get("stack13_plan")' in blk
     assert 'if "STACK13_RESUME_MISSING" in (_txt or ""):' in blk and 'return fail("stack13_resume", f"INFRA:' in blk     # no answer is not a stack13 refusal
     assert 'res["stack13_plan"] = str(plan)' in src[guard:guard + 1500]
 
@@ -509,3 +647,75 @@ def test_run_item_auto_receipt_on_resume():
     i = blk.index('if "STACK13_RESUME_NORECEIPT" in (_txt or ""):')
     assert i < blk.index('if "STACK13_RESUME_INVALID" in (_txt or ""):') < blk.index('if "STACK13_RESUME_MISSING" in (_txt or ""):')
     assert "stack13_receipt_cmd(flow_refresh_root(sp, None)[0], K_" in blk and "if not _aok:" in blk
+
+
+@pytest.mark.parametrize("mode", ["lift", "rollback", "no-request", "check-only"])
+def test_generator_already_applied_stack_but_cons_signal_cap_lags(tmp_path, monkeypatch, mode):
+    r = rt(tmp_path)
+    monkeypatch.syspath_prepend(str(r / "tools" / "die_plan"))
+    for m in ("signoff", "stack13", "stack13_postgen", "kit_m9_cap_check", "schema"):
+        monkeypatch.delitem(sys.modules, m, raising=False)
+    pg = importlib.import_module("stack13_postgen")
+    k = m8_kit(tmp_path)
+    p = str(plan(tmp_path))
+    assert pg.ensure(k, p, "s81_t")["verdict"] == "PATCHED"
+    cfg = k / "config.mk"
+    cfg.write_text(cfg.read_text() + "export OT_CONS_SIGNAL_MAX = M8\n")
+    meta = k / "cons_kit.json"
+    meta.write_text('{"signal_max_layer":{"signal_max":"M8"}}')
+    for f in (cfg, meta):
+        (tmp_path / f.name).hardlink_to(f)
+    if mode == "rollback":
+        monkeypatch.setattr(pg, "checks", lambda *a: (["forced rejection"], {}))
+    if mode == "check-only":
+        got = pg.check_only(k, p)
+    else:
+        got = pg.ensure(k, p, "s81_t", cons_request=None if mode == "no-request" else "M9")
+    assert "OT_CONS_SIGNAL_MAX = M8" in (tmp_path / cfg.name).read_text()
+    assert "M8" in (tmp_path / meta.name).read_text()
+    if mode == "lift":
+        assert got["verdict"] == "PATCHED", got
+        receipt = json.loads((k / "stack_ceiling.json").read_text())
+        assert not receipt["pending_m9apply"] and receipt["effective_signal_max"] == "M9"
+        assert json.loads(meta.read_text())["signal_max_layer"]["signal_max"] == "M9"
+        assert pg.ensure(k, p, "s81_t", cons_request="M9")["verdict"] == "PRESENT"
+    else:
+        assert got["verdict"] == ("FAIL" if mode == "rollback" else "PRESENT"), got
+        for f in (cfg, meta):
+            assert f.read_bytes() == (tmp_path / f.name).read_bytes()
+
+
+def test_partial_save_and_repeated_restore(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(HERE.parent / "die_plan"))
+    import stack13_postgen as pg
+    k = m8_kit(tmp_path)
+    before = snap(k)
+    original = pg.shutil.copy2
+    def fail(src, dst):
+        if src.name == "make_tracks.tcl":
+            raise OSError("no space")
+        return original(src, dst)
+    with monkeypatch.context() as m:
+        m.setattr(pg.shutil, "copy2", fail)
+        with pytest.raises(OSError):
+            pg._backup(k, pg.PATCH_FILES)
+    assert restored(k, before)
+    had = pg._backup(k, pg.PATCH_FILES)
+    (k / "config.mk").write_text("partial")
+    with monkeypatch.context() as m:
+        m.setattr(pg.shutil, "copy2", fail)
+        with pytest.raises(OSError):
+            pg._restore(k, pg.PATCH_FILES, had)
+    pg._restore(k, pg.PATCH_FILES, had)
+    assert restored(k, before)
+
+
+def test_cons_override_does_not_silently_keep_m8(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(HERE.parent / "die_plan"))
+    import stack13_postgen as pg
+    k = m8_kit(tmp_path)
+    with (k / "config.mk").open("a") as f:
+        f.write("override export OT_CONS_SIGNAL_MAX := M8\nexport OT_CONS_SIGNAL_MAX = M9\n")
+    (k / "stack13_kit.json").write_text("{}")
+    got = pg.ensure(k, taps=[], layer_budget={}, cons_request="M9")
+    assert got["verdict"] == "FAIL" and "ambiguous" in got["reason"]

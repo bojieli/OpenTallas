@@ -45,6 +45,22 @@ INOUTLINE (FP-CONVERGE-S81 11-25, COORD): WARN INOUTLINE by default, FAIL INOUTL
   reach/sink sites, added taps, landing bands, landing-contract collector root / outs / relays / local sources / pins) lies > 1 um outside outline_um.
   With --base only NEW or CHANGED lines block (PRE-DIFF).  Replaces the WARN ADV-IN-OUTLINE / ADV-FT-OUTSIDE lines in this gate.
 
+BANDREACH (KV-PV2NE 12-16, COORD; band_reach.py): WARN BANDREACH <type>/<band> when a soft clock-landing ring band's far hop to
+  its REAL port window (clock_landing_plan._bus_xy after the window fills, not the pin the contract records) exceeds
+  405 - 2.16 = 402.84 um, and WARN BANDREACH-PIN <type>/<band> when the recorded collector_local_sources pin_xy_um is not inside
+  the band's own port window -- on the right face outside it, or on another face entirely (the band changed face and the source
+  kept the old pin).  An INTERIOR recorded pin is legal and is only counted.  REPORT-ONLY always, filed in
+  gate_policy.REPORT_ONLY, no FAIL line and no env flag that turns blocking on (COORD 12-16): the measure cannot separate a
+  real band from a sound one -- i_kvs_hroot_Q_o_cN scores identically at 1547.1 um in kv3_hg where it is REAL and kv3_hg_v1p6
+  where it is SOUND -- so no threshold on it can be right; 49 of the 106 bands in the ten counted records are false positives.
+  A vacuous run (bands declared, none measured) gets WARN BANDREACH-VACUOUS; band_reach.py's doc has the open question about
+  making that actually block.  Nothing else in the gate path measured this: PRE,
+  collector_reach (which judges the collector tree's edges, not band-to-entry-pin) and apply_hard_core_move_override
+  --max-hop-um all passed kv3_pv_v1e's P7r plan while its 1056-bit i_slg_E_N_rsp_d1 band sat 479.7 um from its real window,
+  76.9 over.  The measured hop is deliberately NOT in the finding text (PRE-DIFF fails any text change, so an IMPROVED hop would
+  have blocked): it is in the LIST BANDREACH-HOP lines and --tsv, which PRE-DIFF does not judge.  Band AREA is not measured
+  here -- KV-BAND-CENSUS showed the macro-free shortfall is the band's own ring child covering it, foreign cover 0 um2.
+
 SITE-OFF-OUTLINE (COORD K10 11-25): FAIL ADV-SITE-OFF-OUTLINE <type>, always blocking: a station site / bit site, relay site, CLAND seat
   (collector local source, reset tap), port pin or clock tap outside outline_um (adv_site_in_macro.off_outline_findings).  The
   ADV-SITE-IN-MACRO advisory no longer WARNs off-outline sites.  KV A5t8: 10 hg o_ectl station regs + kv3_pv_v1e port (GRT-0209 in D29).
@@ -247,6 +263,15 @@ SITEGRID-1123 (ADV-SITEGRID-1123, FLOW-OPS-R3, COORD 16:1x; KV D29 HGFORM: 70,20
   origins (origin + track_offset) off the manufacturing grid are WARN SITEGRID-MACRO; off the site column / row and plan cell
   hints the kit legalises are counted in WARN SITEGRID-SUMMARY only (adopted kits place with them).  Seconds.
 
+PINTRACK-1219 (S81-OVFSTOP-10, COORD; S81 c1x_t9: ot_s81sl_xrt1 at R0 y 97.356 put all 2114 M6 edge pins 0.048 um off track, detailed
+  route DRT-0255 on 20 nets): every hard core (partition_types.*.hard_cores with a lef) placed at origin_um + track_offset_um must have each
+  M6 signal pin centre y and M7 signal pin centre x on the track grid (die.layers, else 0.032 + 0.064 k um), orientation-aware.  FAIL
+  PINTRACK <type> per core: instance, layer, offset in um, and the track_offset_um that puts the pins on track (pin_track.py).  A LEF
+  not found (gate tree, $OT_REPO, plan parents, cores.resolve), or holding neither MACRO <module> nor exactly one MACRO, is WARN
+  PINTRACK-UNJUDGED <module> with its core count (the kit preflight macro_pin_track is the fail-closed gate on the placed macros);
+  LIST PINTRACK judged= unjudged= sums it up, LIST PINTRACK-LEF-SEARCH / -LEF-SOURCE record where the views came from.  FAIL PINTRACK
+  blocks.  Seconds.
+
 FENCEGEOM-1127 (C-FENCE-GEOM-ILLEGAL, FABLE-FLOW-0910 a8; QC TT compact GPL-0304 at iteration 0 on six singleton-FF fences, HEAD East
   nine-flop zero-area band, S81 shares the generators): every plan fence / region box (place_regions[].box_um, logic_cluster_rects_um,
   rck_island) that is zero-area, under one row / one site, or outside the type outline, and every fence / soft place_region with cone
@@ -310,7 +335,7 @@ import gate_policy as GP  # noqa: E402
 PROOF_SCHEMA = "opentallas.rows_proof.v1"
 ROWS_KEY = "consumer_localization"
 LIST_KEYS = ("files", "prefer", "netlist", "rtl_roots", "hard_params")
-CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO")
+CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK")
 # GEOM scope.  Stations of the adopted plans already lie over planned cores (KV 7u: 335 sites over head/pvg cores; S81 B6gE 51,
 # QC S4q7e 24: through-stations over native / lane cores), and G0 accepts them, so a plain "no site inside any core" would refuse
 # every adopted plan.  Default: refuse the overlaps with the landing ring cores the ring split adds (instance name cl_*), the
@@ -2792,6 +2817,21 @@ def check_softreach(plan, bind_dir):
         return [f"WARN ADV-SOFTREACH not checked: {type(e).__name__}: {str(e)[:200]}"]
 
 
+def check_bandreach(plan):
+    """BANDREACH (KV-PV2NE 12-16, COORD): a soft clock-landing ring band whose far hop to its REAL port window is over
+    402.84 um, and a recorded collector_local_sources pin_xy_um outside that window (band_reach.py has the rule and the
+    evidence).  Reads the plan only, ~10 s on the 53 MB C5 plan.  REPORT-ONLY always: WARN lines, no FAIL and no flag, and the
+    class is in gate_policy.REPORT_ONLY so it cannot block (COORD 12-16; the measure cannot separate real from sound).
+    Why it is its own class: plan_gate_pre, collector_reach and apply_hard_core_move_override --max-hop-um all passed
+    kv3_pv_v1e's P7r plan while its 1056-bit i_slg_E_N_rsp_d1 band sat 479.7 um from its real window."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import band_reach as BR
+    try:
+        return BR.findings(plan)
+    except Exception as e:  # noqa: BLE001 - a checker crash names itself, it never passes silently
+        return [f"WARN BANDREACH-UNCHECKED {type(e).__name__}: {str(e)[:200]}"]
+
+
 def check_seatmatch(plan, bind_dir, baseline=None):
     """SEATMATCH-1124 lines (see the doc); no finished bind RTL = not run"""
     out = gendry_bind_out(bind_dir)
@@ -3654,6 +3694,9 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
     _pt.mark("SOFTREACH")
     if "SOFTREACH" not in skip:                          # C-SOFTCELL-FANOUT-REACH 11-29: REACH-FAIL soft-cell legs, ADVISORY (never a FAIL)
         findings += check_softreach(plan, elab_dir)
+    _pt.mark("BANDREACH")
+    if "BANDREACH" not in skip:                          # BANDREACH 12-16 (COORD): band far hop vs its REAL port window, seconds
+        findings += check_bandreach(plan)
     _pt.mark("RESETPUB")
     if "RESETPUB" not in skip:                           # RESETPUB-1122: published reset tree vs the tree the bind emits
         findings += check_resetpub(tree, plan, base=_base,
@@ -3686,6 +3729,14 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
         sys.path.insert(0, str(Path(__file__).resolve().parent))          # -I drops the script dir
         import kit_fit as KF
         findings += ["FAIL " + m for m in KF.findings((_load(plan) or {}).get("partition_types") or {}, halo)]
+    _pt.mark("PINTRACK")
+    if "PINTRACK" not in skip:                           # PINTRACK-1219: placed hard-core M6/M7 signal pins on the track grid, seconds
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        try:
+            import pin_track as PT
+            findings += PT.plan_findings(_load(plan) or {}, plan, tree)
+        except Exception as e:  # noqa: BLE001 - a checker crash is a FAIL, never a silent pass
+            findings.append(f"FAIL PINTRACK not checked: {type(e).__name__}: {str(e)[:200]}")
     _pt.mark("BIND_ROWCHECK")
     if not set(skip) >= {"FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "RELAYSINK"}:       # BIND-SPEED-1118: bind_rowcheck.py, seconds
         sys.path.insert(0, str(Path(__file__).resolve().parent))

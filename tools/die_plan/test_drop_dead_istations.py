@@ -2,6 +2,7 @@
 its bound RTL no longer have (the d44v class that stopped 25 HBM types in kit_istations: 'internal station on
 unknown bus'), keeps every other entry byte for byte, and fails closed on a stale entry that is still live."""
 import copy
+import hashlib
 import json
 import subprocess
 import sys
@@ -118,5 +119,11 @@ def test_cli_writes_plan_and_ledger(tmp_path):
                           "--bound-rtl", str(r)], capture_output=True, text=True)
     assert res.returncode == 0, res.stderr
     new = json.loads(out.read_text())
-    assert new["note"].startswith("DIE-HBM-90-ISTA drop_dead_istations (3 dead entries on 2 type buses, 1 types)")
+    # PLAN-PROV 12-16 group (b): the prose became a provenance stamp, but every count it carried is preserved --
+    # n=<dead entries> buses=<type buses> types=<types>, was "(3 dead entries on 2 type buses, 1 types)".
+    head = new["note"].partition(" <- ")[0]
+    assert head.startswith("DIE-HBM-90-ISTA drop_dead_istations@")
+    assert " n=3 buses=2 types=1 " in head
+    assert " in=%s " % hashlib.sha256(p.read_bytes()).hexdigest()[:12] in head   # the plan it actually read
+    assert new["note"].endswith(" <- base")                                      # prior note still chained
     assert json.loads(led.read_text())["entries"] == 3

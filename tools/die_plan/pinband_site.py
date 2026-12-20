@@ -1,7 +1,7 @@
 """PINBAND-1 (COORD ruling 17:4x 11-06, class found by QC-A0C-B6): gen-time hard-child siting check, default-on.
 
 Class: a hard child's signal M5 pin that lies under a parent M6 PG stripe band (add_pdn_stripe -grid top -layer M6:
-offset + k*pitch, band = 2*width + spacing wide) has no via up to M6 that does not short VDD/VSS.  QC NL (DRC 3) and NK
+first center = offset + k*pitch, band = 2*width + spacing wide) has no via up to M6 that does not short VDD/VSS.  QC NL (DRC 3) and NK
 (DRC 50) were this class: the rawfault clk pin sits mid-macro inside the macro's M5 OBS, so the via up is its only
 access.
 
@@ -37,7 +37,7 @@ def enabled():
 
 
 def stripes(pdn_text):
-    """[(offset, pitch, band)] of the M6 stripes of the non-macro grids of a pdn.tcl text"""
+    """[(lower edge relative to core, pitch, band width)] of the M6 stripes of the non-macro grids of a pdn.tcl text"""
     macro_grids = set(re.findall(r"define_pdn_grid\s+-macro\b.*?-name\s+\{?([^\s}]+)", pdn_text))
     out = []
     for ln in pdn_text.splitlines():
@@ -51,7 +51,9 @@ def stripes(pdn_text):
         if not v["pitch"]:
             continue
         band = round(2 * v["width"] + v["spacing"] if v["spacing"] is not None else v["width"], 6)
-        out.append((v["offset"] or 0.0, v["pitch"], band))
+        # OpenROAD places the first stripe center at -offset. row_bad needs its lower edge.
+        lower = round((v["offset"] or 0.0) - v["width"] / 2, 6)
+        out.append((lower, v["pitch"], band))
     return sorted(set(out))
 
 

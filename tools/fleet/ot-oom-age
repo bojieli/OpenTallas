@@ -6,7 +6,7 @@ per hour, floor 0.  An adj of 800 outweighs any RSS (1 GB of 1 TB = 1 point), so
 Stage: an openroad in DRT or past GRT is set to 0, one in GRT to 3/8 of its age value, 300 for a new one (stage_adj).  Only these tool comms are touched, and never a process whose current adj is outside [0, 800] (die containers run at -999, the
 closure-loop runner at 900).  Lowering an adj needs root (CAP_SYS_RESOURCE): run from root cron / systemd timer.
   ot-oom-age [--dry-run] [--now-offset SECONDS] [--comm a,b] [--pid N ...]"""
-import argparse, json, os, re, signal, subprocess, sys, time
+import argparse, json, math, os, re, signal, subprocess, sys, time
 
 COMMS = {"openroad", "yosys", "yosys-abc", "verilator_bin", "verilator_bin_dbg", "cc1plus", "cc1", "klayout", "vvp"}
 STARTADJ, STEP, FLOOR, MAXMANAGED = 800, 100, 0, 800
@@ -126,16 +126,33 @@ def late_eco_container(name):
     return bool(name) and bool(LATE_ECO_CONTAINER.match(name))
 
 
+WORKLOST_C0, WORKLOST_MAX = 10.0, 40000.0      # GB-min: the scale of the log curve, and the work lost at which a process reaches adj 0 (40 GB for 16 h)
+WORKLOST_TOP = 799                              # a process with no work to lose: the same cap as the former young rule
+SMALL_VICTIM_GB, SMALL_VICTIM_ADJ = 8.0, 300    # killing a job under 8 GB frees nothing: it ranks after the cheap big jobs (VICTIM_RSS_1114), before the expensive ones
+
+
+def work_lost(age_s, rss_gb):
+    """GB-minutes of work a kill throws away: the process age (AGECREDIT: resubmitted jobs keep their earlier attempts) times its RSS"""
+    return max(0.0, age_s) / 60.0 * max(0.0, rss_gb)
+
+
+def work_lost_adj(age_s, rss_gb):
+    """FLEET-FIX 12-17 (COORD, epyc7 06:22: a 47 GB job 40 percent through DRT was killed first): the process that loses the LEAST work is the first victim.
+    adj falls from 799 (nothing to lose) to 0 (>= WORKLOST_MAX GB-min) on a log curve, so the order is by work lost and RSS (earlyoom adds 1 point per 1/1000 of RAM)
+    only breaks near-ties.  Replaces the "young: 520 + 10 per GB" rule, which made the BIGGEST young job the first victim whatever its stage."""
+    frac = min(1.0, math.log1p(work_lost(age_s, rss_gb) / WORKLOST_C0) / math.log1p(WORKLOST_MAX / WORKLOST_C0))
+    adj = int(round(WORKLOST_TOP * (1.0 - frac)))
+    if rss_gb < SMALL_VICTIM_GB:
+        adj = min(adj, SMALL_VICTIM_ADJ)
+    return max(FLOOR, min(WORKLOST_TOP, adj))
+
+
 def victim_adj(cmdline, age_s, rss_gb):
-    """VICTIM_RSS_1114 (COORD 11-14): killing a 4 GB job frees nothing, so earlyoom kept killing small young jobs until it reached a big one (10 h of victims: 40 percent
-    of openroad kills under 8 GB, 115 of 156 young).  Early-stage jobs younger than YOUNG_S get adj 520 + 10 per GB of RSS (max 799): the largest young process dies first and
-    a job under 8 GB (adj <= 599) never goes before a larger young one; older early-stage jobs decay from 500 by age.  Late stages (0) and GRT (scaled) keep STAGEADJ."""
-    age_adj = target_adj(age_s)
-    if LATE_RE.search(cmdline) or GRT_RE.search(cmdline):
-        return stage_adj(cmdline, age_adj)
-    if age_s < YOUNG_S:
-        return YOUNG_BASE + min(YOUNG_SPAN, int(max(0.0, rss_gb) * YOUNG_PER_GB))
-    return min(500, age_adj)
+    """the oom_score_adj of a build process.  Late stages (detail_route / fillcell / final_report / route_cleanup) keep 0 (STAGEADJ 11-14); every other process is ranked by
+    the work a kill would lose (work_lost_adj), so a 6 min eco_pad of 27 GB goes before an 86 GB GRT that has run 148 min"""
+    if LATE_RE.search(cmdline):
+        return FLOOR
+    return work_lost_adj(age_s, rss_gb)
 
 
 PLAN_DIR = "/var/tmp/ot-heavy"
@@ -208,6 +225,12 @@ def container_owner_in(pid, names, plans):
     if not m:
         return False
     return m.group(1) in plans or bool(plan_ancestor(m.group(1), plans))
+
+
+def plan_member(p, names, plans):
+    """a process of a plan job: its oth-/otc- scope or container (plan_key), a marked launcher among its ancestors, or a container named after a marked launcher
+    (container_owner_in; FLEET-FIX 12-17: the adj loop did not have this one, only the guard did)"""
+    return bool(plan_key(p, names) in plans or plan_ancestor(p, plans) or container_owner_in(p, names, plans))
 
 
 def plan_ancestor(pid, plans, depth=12):
@@ -402,7 +425,7 @@ def main(argv=None):
     for p in pids:
         try:
             comm = open(f"/proc/{p}/comm").read().strip()
-            if plans and (comm in comms or comm in PLAN_EXTRA) and (plan_key(p, names) in plans or plan_ancestor(p, plans)):
+            if plans and (comm in comms or comm in PLAN_EXTRA) and plan_member(p, names, plans):
                 # PLANBYPASS_1114 (OWNER 11-14 19:40): plan connectivity jobs are never the earlyoom / kernel victim while any other job can die instead
                 if int(open(f"/proc/{p}/oom_score_adj").read()) != PLAN_ADJ:
                     if not a.dry_run:

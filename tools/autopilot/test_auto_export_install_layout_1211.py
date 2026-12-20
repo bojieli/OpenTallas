@@ -50,7 +50,7 @@ def test_cron_installs_each_fetched_file_and_checks_the_staged_exporter_first():
 
 
 def test_exporter_starts_in_the_installed_layout(tmp_path):
-    for sub, srcs in (("ot-auto-export", ["auto_export", "signed_compress"]), ("fleet", ["not_record"]), ("die_plan", ["export_gate", "codex_lift"])):
+    for sub, srcs in (("ot-auto-export", ["auto_export", "signed_compress", "grt_layer_table"]), ("fleet", ["not_record"]), ("die_plan", ["export_gate", "codex_lift"])):
         (tmp_path / sub).mkdir()
         for n in srcs:
             shutil.copy(local_modules()[n], tmp_path / sub / (n + ".py"))

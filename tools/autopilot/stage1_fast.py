@@ -29,11 +29,16 @@ result.  Three rules keep that from recurring:
      (`check`, LAUNCH_CHECK in the launchers: FAIL_PREFLOOR STAGE1-FOREIGN-GUARD, exit 10) when it is a hand-written
      script or sits in a hook carrying mandatory / chained-in work; an edited shipped hook is recorded only (EDITED HOOK).
      A check that cannot run (CHECK_ERROR, no tools tree, no python) launches, and the advisory log says it did not run.
-KIT/stage1_fast.jsonl is the receipt of what did NOT run, one record per apply / refusal: guarded, kept, foreign_guards.
+     The scan reads EXECUTABLE KIT SOURCES, never documentation (THE SCOPE RULE below): a marker quoting OT_S1 in prose
+     is not a guard.  It refuses a kit in which it found NO source at all, and reports the size of every input it read.
+KIT/stage1_fast.jsonl is the receipt of what did NOT run, one record per apply / refusal: guarded, kept, foreign_guards,
+and `scanned` -- what the scan examined, per input, with its size.
 """
 import argparse
 import collections
+import fnmatch
 import json
+import hashlib
 import os
 import re
 import subprocess
@@ -260,8 +265,25 @@ def _named_in_config(kit):
     return {os.path.normpath(m) for m in re.findall(r"/work/([^\s'\"$()]+)", cfg)}
 
 
-def _code_file(p, fn, rel, named):
-    """is this a file the flow can execute: a code suffix, config.mk, a file config.mk names, or a #! script"""
+# THE SCOPE RULE (FOREIGNGUARD-SCOPE 12-16).  The scan reads EXECUTABLE KIT SOURCES.  It is not a token search over the
+# kit: a kit's hand-written EVIDENCE_ONLY marker quoted its runner's forwarding list -- "(OT_FLOW_TAG, OT_S1,
+# OT_LAYOUT_RENDER, OT_GRT_RESID_MAX, OT_GRT_TRANSITION_MODE) and" -- as PROSE, and the generated-code tier below read
+# that sentence as a hand-written fix script: FAIL_PREFLOOR STAGE1-FOREIGN-GUARD on a legitimate run (12-16 13:19).  A
+# sentence cannot skip a step; only code the flow runs can.  So a kit file is in scope when, and ONLY when:
+#   1. it has a flow code suffix (CODE_SUFFIXES) -- the languages the flow executes; or
+#   2. it is config.mk, or a /work/<path> config.mk names (ORFS sources those whatever their suffix); or
+#   3. its first two bytes are `#!` -- a script, whatever it is called; or
+#   4. an execute bit is set on it and it is text -- something chmod +x'd it in order to run it; or
+#   5. (the generated-code tier only, _text_files) a REACHED CODE LINE NAMES IT, or GLOBS / LISTS A DIRECTORY THAT HOLDS IT
+#      (code_globs: `[glob /work/fixes/*]`, `[glob /work/*.fix]`, `os.listdir`), so a writer or `eval [read ...]` can turn
+#      its text into code: the template case.  A glob names no file, so a glob's own pattern is the scope: `*.fix` admits
+#      a.fix and not EVIDENCE_ONLY.  A full-line comment is not a code line, so prose never admits a file.
+# Everything else is OUT OF SCOPE WHATEVER TOKEN IT CARRIES: documentation, markers (EVIDENCE_ONLY, do_not_promote),
+# receipts, JSON records, logs, reports, netlists, LEF/DEF/libs.  Rules 1-4 judge the FILE; rule 5 is the only admission
+# that depends on other files, and it needs the kit's own code to name this one.  To disagree: rules 1-4 are
+# executable_source() and CODE_SUFFIXES, rule 5 is code_names() and _text_files().
+def executable_source(p, fn, rel, named):
+    """THE SCOPE RULE, rules 1-4: is this file an executable kit source -- something the flow runs AS CODE?"""
     if p.suffix.lower() in CODE_SUFFIXES or fn == "config.mk":
         return True
     if rel in named and not p.suffix:                # a hook config.mk names without a suffix; never its .sv / .lef inputs
@@ -270,7 +292,12 @@ def _code_file(p, fn, rel, named):
         return False
     try:
         with open(p, "rb") as fh:
-            return fh.read(2) == b"#!"
+            head = fh.read(2048)
+        if head[:2] == b"#!":
+            return True
+        # the execute bit: an extensionless fix script someone chmod +x'd is kit code even with no shebang.  Text only --
+        # a binary dropped in a kit is not a source this tool can read, and decoding it would only invent lines.
+        return bool(os.stat(p).st_mode & 0o111) and b"\0" not in head
     except OSError:
         return False
 
@@ -304,7 +331,7 @@ def _kit_files(kit):
         for fn in sorted(fns):
             p = Path(dp) / fn
             rel = p.relative_to(kit).as_posix()
-            if (fn.startswith("test_") and fn.endswith(".py")) or not _code_file(p, fn, rel, named):
+            if (fn.startswith("test_") and fn.endswith(".py")) or not executable_source(p, fn, rel, named):
                 continue
             files[rel] = p
     return files, unreadable
@@ -568,6 +595,9 @@ MAKES_CODE = re.compile(r"\beval\s+\[read\b"
                         r"|\.(?:tcl|sh|py)['\"]\s*\)\s*\.write_(?:text|bytes)\s*\("
                         r"|>>?\s*\S*\.(?:tcl|sh|py)\b|\btee\s+(?:-a\s+)?\S*\.(?:tcl|sh|py)\b")
 TEXT_SKIP = {RECEIPT, "STAGE1_ADVISORY.log", "FAIL_PREFLOOR", FLAG}          # this tool's own records name OT_S1
+# record / data / HDL suffixes, excluded from the generated-code tier even when a reached code line names them: the flow
+# names its own logs and reports all the time (`> /work/x.log`), and a stage-1 log quotes OT_S1 by construction.  This is
+# a SECOND filter, not the scope rule -- rule 5 of THE SCOPE RULE is what admits a file in the first place.
 TEXT_SKIP_SUFFIXES = {".log", ".jsonl", ".json", ".rpt", ".md", ".rst", ".html", ".odb", ".gz", ".lef", ".def", ".lib",
                       ".v", ".sv", ".gds", ".oas"}
 
@@ -578,9 +608,234 @@ def makes_code(path, line):
     return bool(MAKES_CODE.search(line))
 
 
-def _text_files(kit, files, record):
-    """-> [(rel, path, text)] of the kit's plain text files (not code, not this tool's records, not data / HDL) that
-    mention OT_S1"""
+# a file name a code line mentions: every path-like token, and its last segment (`/work/fixes/x` names `fixes/x` and
+# `x`).  Deliberately generous within a code line -- being scanned costs nothing, not being scanned costs a skipped fix
+# -- and it is the CODE LINES that scope it: a note, a header comment or a marker names nothing.
+PATH_TOKEN = re.compile(r"[A-Za-z0-9_.+-]+(?:/[A-Za-z0-9_.+-]+)*")
+
+
+def code_names(text):
+    """THE SCOPE RULE, rule 5: the file names the CODE lines of this text mention (full-line comments are not code)"""
+    out = set()
+    for ln in code_lines(text):
+        for tok in PATH_TOKEN.findall(ln):
+            out.add(tok)
+            if "/" in tok:
+                out.add(tok.rsplit("/", 1)[-1])
+                out.add(tok.split("/", 1)[1])        # `work/fixes/x` as the kit-relative `fixes/x`
+    return out
+
+
+# a code line that GLOBS or LISTS a directory names no file, and still hands every file in it to the code that reads them
+# (`foreach f [glob /work/fixes/*] { source $f }`, `eval [read [open $f]]` over a glob).  Static names are the narrowing;
+# this is the case it must not narrow (PR #106 review, reproduced against foreign_guards): the glob's own pattern is the scope,
+# so `[glob /work/*.fix]` admits a.fix and not EVIDENCE_ONLY, and `[glob /work/fixes/*]` admits the whole directory.
+GLOB_TOKEN = re.compile(r"[A-Za-z0-9_.+/-]*[*?][A-Za-z0-9_.+*?/-]*")
+DIR_TOKEN = re.compile(r"(?<![A-Za-z0-9_.+*?/-])/?[A-Za-z0-9_.+-]+(?:/[A-Za-z0-9_.+-]+)+(?![A-Za-z0-9_.+*?/-])")   # a path with no wildcard in it
+LISTS_DIR = re.compile(r"\bglob\b|\brglob\b|\bls\b|\bfind\b|\blistdir\b|\biterdir\b|\bscandir\b|\bwalk\b")
+
+
+def _kit_relative(tok):
+    """a /work/<path> or kit-relative name as the kit-relative path; None for an absolute path outside the kit"""
+    if tok.startswith("/work/"):
+        tok = tok[len("/work/"):]
+    elif tok.startswith("/"):
+        return None
+    while tok.startswith("./"):
+        tok = tok[2:]
+    return tok
+
+
+VAR_REF = re.compile(r"\$\{[A-Za-z_]\w*\}|\$::env\(\w+\)|\$[A-Za-z_]\w*")
+VAR_ASSIGN = re.compile(r"""^(?:set\s+(\w+)\s+|(\w+)=)["']?([^\s"'$\[]+)["']?$""")
+PATH_VAR = re.compile(r"(?<=[\w./-])(?:\$\{[A-Za-z_]\w*\}|\$::env\(\w+\)|\$[A-Za-z_]\w*)|(?:\$\{[A-Za-z_]\w*\}|\$::env\(\w+\)|\$[A-Za-z_]\w*)(?=[\w./-])")
+FILE_JOIN = re.compile(r"\[file join ([^\]]+)\]")
+
+
+PY_LITERAL_ASSIGN = re.compile(r"""^\s*(\w+)\s*=\s*(?:Path\(|os\.path\.join\()?\s*['"](/work[^'"]*)['"]((?:\s*,\s*['"][^'"]*['"])*)\s*\)?\s*$""")
+
+
+PY_NAME = re.compile(r"""(?<![\w.$'"/])(\w+)\b(?!\s*=[^=])""")
+PY_DIV_ASSIGN = re.compile(r"""^\s*(\w+)\s*=\s*(?:Path\()?\s*['"](/work[^'"]*)['"]\s*\)?((?:\s*/\s*['"][^'"]*['"])+)\s*$""")
+
+
+def _py_literals_substituted(lines):
+    """PR #106 round 7: the Python spelling of `set d /work/fixes` / `d=/work/fixes`.  `d = '/work/fixes'` (also Path('/work/..'),
+    os.path.join('/work', 'fixes'), `Path('/work') / 'fixes'`) is substituted into every LATER use of `d` in the file, also through
+    a second variable (`base = Path('/work'); d = base / 'fixes'`), so `os.listdir(d)`, `os.walk(d)`, `Path(d).glob('*')`,
+    `glob.glob(os.path.join(d, '*'))`, `d.rglob('*')`, `glob.glob(d + '/*')` read as the /work directory they list.
+
+    LIMITS, each LAUNCHES a kit whose loader main refused (PR #106 follow-up, stated and pinned by tests): a directory held in a
+    name that is never assigned a /work literal or an environment value -- `d = sys.argv[1]` then `os.listdir(d)`; `run =
+    sys.argv[1:]` then `os.listdir('.')`; a function parameter (`Path(kd).glob('*')`, which the stale kit_contract.py does in every
+    generated kit, so counting it would bring the 12-16 false refusals back).  A lister that takes sys.argv / os.environ DIRECTLY
+    on the line (`os.scandir(sys.argv[1])`) does count (reads_unnamed).  Also a known limit (it existed on main): a same-line chain
+    `a = '/work'; d = os.path.join(a, 'fixes')` is not resolved -- only a whole-line assignment is."""
+    known, out = {}, []
+    for ln in lines:
+        # ONE pass over the line's identifiers, however many names are tracked (a file with thousands of path constants took
+        # seconds with one regex per name); same rule as before: a whole identifier not preceded by `. $ ' " /` and not assigned
+        sub = PY_NAME.sub(lambda m: known.get(m.group(1), m.group(1)), ln) if known else ln
+        m = PY_LITERAL_ASSIGN.match(sub)
+        d = PY_DIV_ASSIGN.match(sub)
+        if m or d:
+            m = m or d
+            parts = [m.group(2).rstrip("/")] + [a.strip("/") for a in re.findall(r"""['"]([^'"]*)['"]""", m.group(3) or "")]
+            known[m.group(1)] = "'%s'" % "/".join(p for p in parts if p)
+        out.append(sub if not (m or d) else ln)
+    return out
+
+
+def _expanded_lines(text):
+    """the code lines of `text` with variables resolved as far as the file itself says: `set d /work/fixes` / `d=/work/fixes`
+    (a literal, whole-line assignment) is substituted; any other variable reference becomes `*` (it may be anything), and
+    `[file join a b]` becomes `a/b`.  So `glob $d/*` is `glob /work/fixes/*` when the file sets d, and `glob */*` when it does
+    not; `source /work/fixes/${n}_fix` is `/work/fixes/*_fix`.  (PR #106 re-review: a directory or a file name held in a variable
+    named nothing, and the kit launched.)  A name a Python line builds (os.path.join, f-string) is not a `$var`: reads_unnamed() admits every text file for it."""
+    known, lines = {}, _py_literals_substituted(code_lines(text))
+    for ln in lines:
+        m = VAR_ASSIGN.match(ln)
+        if m:
+            known[m.group(1) or m.group(2)] = m.group(3)
+
+    def sub(m):
+        name = m.group(0).lstrip("$").strip("{}")
+        return known.get(name, "*")
+    for ln in lines:
+        # inside [file join ...] every argument is a path part, so every variable there is a wildcard
+        ln = FILE_JOIN.sub(lambda m: "/".join(VAR_REF.sub(sub, a) for a in m.group(1).split()), ln)
+        # elsewhere only a variable that is PART of a path word counts (`$d/*`, `${n}_fix`); a bare `$f` names no path
+        ln = PATH_VAR.sub(sub, ln)
+        yield ln
+
+
+def _strip_star_dirs(rel):
+    while rel.startswith("*/"):
+        rel = rel[2:]
+    return rel
+
+
+NOT_FILES = re.compile(r"\blsearch\b|\bstring\s+match\b|\bregexp\b|\bregsub\b|\blsort\b.*-glob|\bswitch\b|^\s*def\s|\blambda\b")
+PY_GLOBISH = re.compile(r"\.r?glob\(|\bglob\.glob\(|\bos\.path\.join\(|\bPath\(")
+
+
+def code_globs(text):
+    """THE SCOPE RULE, rule 5 for a directory: the fnmatch patterns (kit-relative) of the files a CODE line globs or lists.
+    `glob /work/fixes/*` -> fixes/* ; `glob /work/*.fix` -> *.fix ; `os.listdir('/work/fixes')` -> fixes/* .  A wildcard
+    with no name in it (`*`, `/*`) counts only on a line that lists a directory, so `expr {$a * $b}` admits nothing."""
+    out = set()
+    for ln in _expanded_lines(text):
+        if NOT_FILES.search(ln):
+            continue                                              # `lsearch -glob`, `string match`, `regexp`: a pattern over a list or a string
+        lists = bool(LISTS_DIR.search(ln))
+        for tok in GLOB_TOKEN.findall(ln):
+            rel = _kit_relative(tok)
+            if rel is None:
+                continue
+            rel = _strip_star_dirs(rel)
+            if re.fullmatch(r"\*{2,}/?", rel):                     # `**kw`, `**opts`: not a pattern
+                continue
+            if re.fullmatch(r"[*?]/?", rel) and PY_GLOBISH.search(ln) and "/work" not in ln:
+                continue                                           # `kit/'rtl').rglob('*')`: a Python listing of a directory this rule cannot tie to /work
+            if lists or ("/" in rel and re.search(r"[A-Za-z0-9_.+]", rel)):    # `$w*h`, `*_*`, a regex: not a path, not on a listing line
+                out.add(rel)
+        if lists:
+            for tok in DIR_TOKEN.findall(ln):
+                rel = _kit_relative(tok)
+                if rel:
+                    out.add(rel.rstrip("/") + "/*")
+    return out
+
+
+# THE UNNAMED-READ FALLBACK (PR #106 round 3).  A code line that reads files it cannot NAME -- `for f in *` after a `cd`, a Python
+# f-string / os.path.join / `+` path -- hands every file of some directory to the code that reads them, and neither
+# code_names nor code_globs can say which.  Main scanned every text file, so a narrowing that gives up here would launch a kit
+# main refused.  On such a line the scope is every text file ("being scanned costs nothing, not being scanned costs a skipped fix").
+FOR_STAR = re.compile(r"\bfor\s+\w+\s+in\s+(?:[^;]*\s)?\*(?=\s|;|$)")
+PY_LISTER = re.compile(r"\blistdir\b|\biterdir\b|\bscandir\b|\bglob\b|\brglob\b|\bwalk\b|\bfind\b|\bls\b")
+PY_READER = re.compile(r"\bopen\(|\bread_text\b|\bread_bytes\b|" + PY_LISTER.pattern)   # a word that lists or reads: a bare `Path(x) / y` or a prefix strip does neither
+ENV_ASSIGN = re.compile(r"^\s*(\w+)\s*=.*(?:\benviron\b|\bgetenv\b)")
+ENV_WORD = re.compile(r"\benviron\b|\bgetenv\b|\bsys\.argv\b")
+PY_COMPUTED = re.compile(r"""\bf['"]|os\.path\.join|\bjoinpath\b|\.format\(|['"]\s*%\s|['"]\s*\+|\+\s*['"]|\bPath\([^)]*\)\s*/""")
+
+
+CD_LINE = re.compile(r"\b(?:cd|pushd)\s+\S")
+
+
+def reads_unnamed(text, env_only=False):
+    """-> the first CODE line of `text` that reads files by a name or pattern this scope rule cannot resolve (see above), else ''.
+    Narrow on purpose (PR #106 round 4: 11 of 18 real kits were falsely refused when any computed path counted): `for f in *`
+    counts after a `cd` / `pushd` (or when the line itself names /work), and a Python computed path counts only on a line that
+    names /work -- the kit's own directory is the thing an unnamed read can hand over."""
+    cd_seen, env_vars = False, set()
+    for ln in _py_literals_substituted(code_lines(text)):
+        m = ENV_ASSIGN.match(ln)
+        if m:
+            env_vars.add(m.group(1))
+        if CD_LINE.search(ln):
+            cd_seen = True
+        if not env_only and FOR_STAR.search(ln) and (cd_seen or "/work" in ln):
+            return ln.strip()
+        if not env_only and "/work" in ln and PY_READER.search(ln) and PY_COMPUTED.search(ln):
+            return ln.strip()
+        # a directory taken from the environment is as unnamed as a computed one: it may be the kit's own
+        for call in re.findall(r"\b(?:listdir|scandir|iterdir|glob|rglob|walk)\(([^)]*)\)?", ln):
+            if ENV_WORD.search(call) or any(re.search(r"\b%s\b" % re.escape(v), call) for v in env_vars):
+                return ln.strip()
+    return ""
+
+
+_SHIPPED_HASHES = {}
+
+
+def shipped_identical(path):
+    """a file byte-identical to a shipped tool of the same name (a kit-copied env_provenance.py / kit_contract.py): its
+    `os.path.join` lines are the tool's own, not a kit loader.  The fallback never fires on such a copy (PR #106 round 4: it fired
+    on 12 of 18 real generated kits and brought back the 12-16 false refusal)."""
+    p = Path(path)
+    if not _SHIPPED_HASHES:
+        for name, paths in _index().items():
+            for q in paths:
+                try:
+                    _SHIPPED_HASHES.setdefault(name, set()).add(hashlib.sha256(Path(q).read_bytes()).hexdigest())
+                except OSError:
+                    pass
+        _SHIPPED_HASHES.setdefault("", set())
+    try:
+        return hashlib.sha256(p.read_bytes()).hexdigest() in _SHIPPED_HASHES.get(p.name, ())
+    except OSError:
+        return False
+
+
+def _own_names(path, text):
+    """code_names, but for an unchanged shipped tool only the tokens that look like a file (a `/` or a suffix): its docstring
+    words (`NOTE`, `FAIL`) are prose, and naming them would put every marker file of the kit back in scope"""
+    names = code_names(text)
+    return {n for n in names if "/" in n or "." in n} if shipped_identical(path) else names
+
+
+def unnamed_read_trigger(path, text):
+    """the line that makes this REACHED file a loader of unnamed files, or ''.  Needs a /work or writer context (the kit's own
+    scripts name /work; a stdlib helper that only joins paths does not) and a file that is not a shipped tool unchanged."""
+    if shipped_identical(path):
+        return ""
+    env = reads_unnamed(text, env_only=True)        # a lister fed from the environment / argv is no stdlib helper: no /work gate
+    if env:
+        return env
+    if "/work" not in text and not any(makes_code(path, ln) for ln in code_lines(text)):
+        return ""
+    return reads_unnamed(text)
+
+
+def _admitted(rel, fn, named, globs):
+    return rel in named or fn in named or any(fnmatch.fnmatchcase(rel, g) or fnmatch.fnmatchcase(fn, g) for g in globs)
+
+
+def _text_files(kit, files, record, named, globs=()):
+    """THE SCOPE RULE, rule 5 -- the generated-code tier.  -> [(rel, path, text)] of the kit's non-source text files
+    that a REACHED CODE LINE NAMES (so a writer or `eval [read ...]` can turn their text into code) and that mention
+    OT_S1.  A text file the kit's own code never names is documentation, not a template: it is not scanned, whatever
+    token it carries (FOREIGNGUARD-SCOPE 12-16, the EVIDENCE_ONLY marker)."""
     kit, out = Path(kit), []
     for dp, dirs, fns in os.walk(kit):
         skip = SCAN_SKIP_DIRS | (RUN_SKIP_DIRS if Path(dp) == kit / "run" else set())
@@ -590,6 +845,8 @@ def _text_files(kit, files, record):
             rel = p.relative_to(kit).as_posix()
             if rel in files or fn in TEXT_SKIP or p.suffix.lower() in TEXT_SKIP_SUFFIXES:
                 continue
+            if not _admitted(rel, fn, named, globs):
+                continue                             # named or globbed by no reached code line: prose, a marker, a record
             try:
                 if p.stat().st_size > 4_000_000:
                     continue
@@ -602,7 +859,7 @@ def _text_files(kit, files, record):
     return out
 
 
-def scan(kit):
+def scan(kit, sizes=None):
     """-> (refuse, record): kit flow code that reads OT_S1 in a line no shipped copy of that file carries.
 
     RESEAT-GUARD-BUG 12-15: this tool's guard was hand-copied (its [file exists stage1_fast.on] half dropped) into the
@@ -611,13 +868,24 @@ def scan(kit):
     read must be accounted for; THE FOREIGN-GUARD RULE above says which findings refuse the launch and which are only
     recorded.  Scans the whole kit (sub-directories and KIT/run too, not ORFS output), every file the flow can execute,
     and the files outside the kit that its reachable code sources by absolute path.  A finding in a file nothing
-    reaches (reachable()) is recorded, not refused: it cannot skip anything."""
+    reaches (reachable()) is recorded, not refused: it cannot skip anything.
+
+    What is in scope is THE SCOPE RULE above, not "every file that holds the token".  `sizes`, when a list is passed,
+    is filled with one entry PER EXAMINED INPUT (file, scope, bytes, code_lines, ot_s1_reads): a scoped scan has to say
+    how much it actually read, or it cannot be told from a scan that read nothing."""
     kit, refuse, record = Path(kit), [], []
     _index()                                             # the shipped sources ...
     if Path(__file__).name not in _SOURCES:              # ... must at least hold this file itself
         raise RuntimeError("no shipped tools tree beside %s: nothing to account OT_S1 reads against" % Path(__file__).resolve())
     files, unreadable = _kit_files(kit)
     record += ["%s: could not be read, so it was NOT checked" % u for u in unreadable]
+    if not files:
+        # THE VACUOUS-CHECK RULE.  Scoping that finds NOTHING cannot tell "no foreign guard in this kit" from "this kit
+        # was never scanned", and launching on it would read an unexamined kit as a clean one.  Every kit the flow can
+        # run carries at least config.mk, so zero sources means the kit or the scope rule is broken: refuse, loudly.
+        refuse.append("%s: NO EXECUTABLE KIT SOURCE was found to scan (not even config.mk), so NOTHING was examined and "
+                      "no OT_S1 read in this kit is accounted for" % kit)
+        return refuse, record
     texts = {}
     for rel, p in files.items():
         try:
@@ -627,13 +895,42 @@ def scan(kit):
             continue
         texts[rel] = data.decode(errors="replace")
     live, outside = reachable(kit, files, texts)
-    items = [(rel, files[rel], texts[rel], rel in live) for rel in sorted(texts)]
-    items += [(path, Path(path), text, True) for path, text in sorted(outside.items())]
-    # a reached file that evals text it reads, or writes a code file, can run a guard kept in ANY text file (a template,
-    # an extensionless note): then the kit's plain text files are scanned as live code too
+    fallbacks = {}                                       # file -> the line that opened the unnamed-read fallback
+    items = [(rel, files[rel], texts[rel], rel in live, "source") for rel in sorted(texts)]
+    items += [(path, Path(path), text, True, "outside") for path, text in sorted(outside.items())]
+    # a reached file that evals text it reads, or writes a code file, can run a guard kept in a TEXT file (a template):
+    # then the text files that reached code NAMES are scanned as live code too (THE SCOPE RULE, rule 5).  Text files no
+    # code line names are documentation and stay out: that is the whole difference from scanning the kit's prose.
     if any(makes_code(files[rel], ln) for rel in live if rel in texts for ln in code_lines(texts[rel])):
-        items += [(rel, path, text, True) for rel, path, text in _text_files(kit, files, record)]
-    for rel, p, text, is_live in items:
+        named, globs = set(), set()
+        for rel in live:
+            if rel in texts:
+                named |= _own_names(files[rel], texts[rel])
+                if not shipped_identical(files[rel]):          # a shipped tool's regex literals are not kit globs
+                    globs |= code_globs(texts[rel])
+                trig = unnamed_read_trigger(files[rel], texts[rel])
+                if trig:
+                    globs.add("*")
+                    fallbacks[rel] = trig
+        for path, text in outside.items():
+            named |= _own_names(path, text)
+            if not shipped_identical(path):
+                globs |= code_globs(text)
+            trig = unnamed_read_trigger(path, text)
+            if trig:
+                globs.add("*")
+                fallbacks[path] = trig
+        record += ["%s: reads files it cannot name (%s), so EVERY text file of the kit was scanned" % (k, v[:100]) for k, v in sorted(fallbacks.items())]
+        items += [(rel, path, text, True, "named-text") for rel, path, text in _text_files(kit, files, record, named, globs)]
+    for rel, p, text, is_live, scope in items:
+        if sizes is not None:
+            # THE VACUOUS-CHECK RULE: per INPUT, not per run -- every input this scan read, and how much of it
+            try:
+                nbytes = p.stat().st_size
+            except OSError:
+                nbytes = len(text)
+            sizes.append(dict(file=rel, scope=scope, live=bool(is_live), bytes=nbytes,
+                              code_lines=len(code_lines(text)), ot_s1_reads=len(reads(text)), fallback=fallbacks.get(rel, "")))
         if "OT_S1" not in text or is_launcher(p, text):
             continue
         fn = p.name
@@ -864,8 +1161,9 @@ def apply(kit, balance="auto", dry=False):
         if not dry:
             os.replace(ax, str(ax) + DEFERRED)
         applied.append("abstract_exact (deferred)")
+    scanned = []
     try:
-        foreign, edited = scan(kit)        # also names a kept hook whose guard could not be removed (BEGIN without END)
+        foreign, edited = scan(kit, scanned)   # also names a kept hook whose guard could not be removed (BEGIN without END)
     except Exception as e:                 # the guards above are written either way; say the check did not run
         foreign, edited = [], ["CHECK DID NOT RUN (%s: %s)" % (type(e).__name__, e)]
     if applied and not dry:
@@ -878,7 +1176,8 @@ def apply(kit, balance="auto", dry=False):
                + [FOREIGN_LINE % g for g in foreign] + [EDITED_LINE % g for g in edited])
         append_record(kit, dict(at=time.strftime("%Y-%m-%dT%H:%M:%S%z"), kit=str(kit), step=current_step(kit),
                                 balance="kept" if keep else "skipped", guarded=applied, kept=kept,
-                                foreign_guards=foreign, edited_hooks=edited))     # kit: a record a cp -al copy inherited names its source
+                                foreign_guards=foreign, edited_hooks=edited,      # kit: a record a cp -al copy inherited names its source
+                                scanned=scanned))                                 # per-input sizes (THE VACUOUS-CHECK RULE)
     return dict(kit=str(kit), step=current_step(kit), done=sorted(done), balance="kept" if keep else "skipped",
                 applied=applied, kept=kept, foreign_guards=foreign, edited_hooks=edited)
 
@@ -961,16 +1260,18 @@ def abstract(kit, image):
     return subprocess.call(["docker", "run", "--rm", "-u", "%d:%d" % (os.getuid(), os.getgid()), "-v", "%s:/work" % kit, image, "bash", "-c", inner])
 
 
-def check(kit):
+def check(kit, sizes=None):
     """-> (refuse, record) of a kit's scan, recorded in its receipt and advisory log when there are any.
-    The decision is the scan's: a record that cannot be written never turns a refusal into a launch."""
+    The decision is the scan's: a record that cannot be written never turns a refusal into a launch.
+    `sizes`, when a list is passed, is filled with scan()'s per-input inventory and goes into the receipt."""
     kit = Path(kit).resolve()
-    refuse, record = scan(kit)
+    refuse, record = scan(kit, sizes)
     if refuse or record:
         try:
             advise(kit, [FOREIGN_LINE % g for g in refuse] + [EDITED_LINE % g for g in record])
             append_record(kit, dict(at=time.strftime("%Y-%m-%dT%H:%M:%S%z"), kit=str(kit), step=current_step(kit),
-                                    check="refused" if refuse else "launched", foreign_guards=refuse, edited_hooks=record))
+                                    check="refused" if refuse else "launched", foreign_guards=refuse, edited_hooks=record,
+                                    scanned=sizes if sizes is not None else []))
         except Exception as e:                     # the record is best effort; the decision above stands
             print("STAGE1-FAST check record NOT written (%s): %s" % (kit, e), file=sys.stderr)
     return refuse, record
@@ -1014,11 +1315,18 @@ def main(argv=None):
     if args.cmd == "off":
         off(args.kit)
     elif args.cmd == "check":
+        sizes = []
         try:
-            refuse, record = check(args.kit)
+            refuse, record = check(args.kit, sizes)
         except Exception as e:                     # the scan itself failed: say so loudly, and let the launcher record it
             print("STAGE1-FAST CHECK DID NOT RUN (%s: %s): foreign guards were NOT checked" % (type(e).__name__, e))
             return CHECK_ERROR
+        # THE VACUOUS-CHECK RULE: say what was examined, per input, so a scan that read nothing cannot pass for a clean one
+        for s in sizes:
+            print("STAGE1-FAST SCANNED %s scope=%s live=%d bytes=%d code_lines=%d ot_s1_reads=%d"
+                  % (s["file"], s["scope"], s["live"], s["bytes"], s["code_lines"], s["ot_s1_reads"]))
+        print("STAGE1-FAST SCANNED %d input(s), %d code line(s), %d byte(s)"
+              % (len(sizes), sum(s["code_lines"] for s in sizes), sum(s["bytes"] for s in sizes)))
         for g in refuse:
             print("STAGE1-FAST FOREIGN GUARD %s" % g)
         for g in record:

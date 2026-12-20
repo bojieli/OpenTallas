@@ -277,10 +277,28 @@ endmodule
 def test_transport_relay_copy_is_kept_dly_and_never_merge_flagged():
     out, rep = RB.apply(DLY, [{"inst": "tp_x_1", "copies": [{"name": "tp_x_c_1", "sinks": ["c"]}]}])
     assert "ot_dp_dly_keep #(.W(4), .D(2)) u_tp_x_c_1 (.clk(clk), .d(s0_q), .q(w_tp_x_c_1_q));" in out
+    assert "ot_dp_dly_keep #(.W(4), .D(2)) u_tp_x_1 (.clk(clk), .d(s0_q), .q(s1_q));" in out
+    assert "ot_dp_dly #(.W(4), .D(1)) u_tp_x_0" in out
+    legacy = out.replace("ot_dp_dly_keep", "ot_dp_dly", 1)
+    assert RB.copies_distinct(legacy, rep) == [("u_tp_x_1", "u_tp_x_c_1")]
     assert "wire [3:0] w_tp_x_c_1_q;" in out
     assert re.search(r"u_c \(\n\s+\.ck\(clk\),\n\s+\.xi\(w_tp_x_c_1_q\[3:0\]\)", out)
     assert re.search(r"u_b \(\n\s+\.ck\(clk\),\n\s+\.xi\(s1_q\[3:0\]\)", out)
     assert rep[0]["kept"] is True and RB.copies_distinct(out, rep) == []
+
+
+def test_transport_relay_keeps_attributes_and_checks_both_banks():
+    text = DLY.replace("ot_dp_dly #(.W(4), .D(2))", '(* src = "ot_dp_dly" *) ot_dp_dly #(.W(4), .D(2))')
+    out, rep = RB.apply(text, [{"inst": "tp_x_1", "copies": [{"name": "other", "sinks": ["c"]}]}])
+    assert '(* src = "ot_dp_dly" *) ot_dp_dly_keep #(.W(4), .D(2)) u_tp_x_1' in out
+    stale = out.replace("ot_dp_dly_keep #(.W(4), .D(2)) u_other", "ot_dp_dly #(.W(4), .D(2)) u_other")
+    assert RB.copies_distinct(stale, rep) == [("u_tp_x_1", "u_other")]
+
+
+def test_transport_copy_all_sinks_does_not_keep_dead_original():
+    out, rep = RB.apply(DLY, [{"inst": "tp_x_1", "copies": [{"name": "both", "sinks": ["b", "c"]}]}])
+    assert "ot_dp_dly #(.W(4), .D(2)) u_tp_x_1" in out
+    assert RB.copies_distinct(out, rep) == []
 
 
 def test_transport_chain_only_last_stage_is_a_candidate():

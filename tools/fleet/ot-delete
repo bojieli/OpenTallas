@@ -5,7 +5,10 @@ a partial delete inside a source tree) is SKIPPED, not an error (exit 0, 'SKIP <
 (directories made writable first, never files: a hardlinked file shares its inode with the base tree) and df before/after is printed.
 A single regular FILE goes the same way (FLOW-OPS-1000, COORD 11-21: lanes stranded stray files in shared dirs): same guard, same manifest,
 then unlink.  A symlink, socket, fifo or device is SKIPPED.  --dry lists what would go.  Needs the guard list
-fleet-ops-r/protected_struct.txt or OT_GUARD_LIST (fail-closed: no list = every source tree is skipped)."""
+fleet-ops-r/protected_struct.txt or OT_GUARD_LIST (fail-closed: no list = every source tree is skipped).
+KIT-SCOPE (12-17): a path inside a kit (a dir holding config.mk, s2close/ or a *.queue.log) is SKIPPED while any other part of the kit is live or was
+written in the last 48 h.  The calling shell counts as a user of the kit: `cd <kit> && ot-delete run` is refused; run ot-delete from OUTSIDE the kit
+with an absolute path."""
 import importlib.util, os, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.realpath(__file__))
@@ -102,6 +105,10 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
             print("SKIP all: guard list unreadable: %s" % err); return 0
     def live_now(t):
         reason = g.live_usage_refusal(t, fresh=True)
+        if not reason and hasattr(g, "kit_consumer_refusal"):
+            reason = g.kit_consumer_refusal(t, fresh=True)      # a stage-2 holder that took its lock after refuse() (PR-REVIEW-276)
+        if not reason and hasattr(g, "kit_live_refusal"):
+            reason = g.kit_live_refusal(t, levels=g.EVID.get("kit_levels"))   # KIT-SCOPE: a consumer (or a kit marker) that appeared after refuse()
         if reason:
             print("SKIP %s: %s" % (t, reason))
         return bool(reason)

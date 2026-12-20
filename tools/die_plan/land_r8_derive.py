@@ -59,7 +59,8 @@ def derive(raw, bg, opts):
 def pinned(text, pre, extra):
     """DIE-QC-102 deliberate R8 pin (pin_r8_v2.py) applied on a derivation: returns the pinned table text"""
     import pin_r8_v2 as P
-    t = P.apply_pin(json.loads(text), P.load(pre), extra, log=lambda *a: None)
+    import hashlib
+    t = P.apply_pin(json.loads(text), P.load(pre), extra, log=lambda *a: None, pre_sha256=hashlib.sha256(Path(pre).read_bytes()).hexdigest())
     return json.dumps(t, indent=1) + "\n"
 
 

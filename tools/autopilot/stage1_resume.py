@@ -134,14 +134,25 @@ ENV_PROV_NEW = '''  if [ $EPR = 14 ]; then case "${OT_STAGE:-$(head -1 "$K/stage
 '''
 
 
-def var_stage(key):
-    '''the first stage that reads a config.mk variable; "synth" when unknown'''
+class KitResumeUnavailable(RuntimeError):
+    """kit_resume.py (the single source of the variable -> first-stage table) cannot be imported: never a silent fall back to 'synth'"""
+
+
+def _kit_resume():
+    """kit_resume.py beside this file; python3 -I puts no script directory on sys.path (Python 3.14: the script's own folder is left off), so it is inserted explicitly"""
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
     try:
-        import kit_resume as KR
-        tables = (getattr(KR, "RUNNER_VARS", {}), getattr(KR, "VAR_STAGE", {}))
-    except ImportError:
-        tables = ()
-    for t in tables:
+        import kit_resume
+    except ImportError as exc:
+        raise KitResumeUnavailable("cannot import kit_resume.py from %s (%s): the variable -> first-stage table is not available, so no --set can be judged" % (HERE, exc))
+    return kit_resume
+
+
+def var_stage(key):
+    '''the first stage that reads a config.mk variable; "synth" when unknown.  Raises KitResumeUnavailable when kit_resume cannot be imported'''
+    KR = _kit_resume()
+    for t in (getattr(KR, "RUNNER_VARS", {}), getattr(KR, "VAR_STAGE", {})):
         if t.get(key) in STEPS:
             return t[key]
     return SET_STAGE.get(key, "synth")
@@ -151,7 +162,49 @@ def _idx(stage):
     return len(STEPS) if stage == "post" else STEPS.index(stage)
 
 
-def check_sets(sets, start):
+STACK_KIT_FILES = ("stack13_kit.json", "stack14_kit.json")        # the files kit_preflight.layer_reservation / signoff.stack13_keepout_check key on
+
+
+def _layer_number(text):
+    m = re.fullmatch(r"M(\d+)", str(text or "").strip().strip("\"'"))
+    return int(m.group(1)) if m else 0
+
+
+def _config_value(text, key):
+    """the last config.mk value of KEY without a trailing `# comment` and quotes, '' when unset"""
+    found = re.findall(r"^[ \t]*(?:override[ \t]+)?(?:export[ \t]+)?%s[ \t]*[:?]?=[ \t]*(.*?)[ \t]*$" % key, text, re.M)
+    return re.sub(r"[ \t]+#.*$", "", found[-1]).strip().strip("\"'") if found else ""
+
+
+def stack13_layer_refusal(kit, key, value):
+    """-> refusal text for `key=value` on a stack13 / stack14 kit (it has stack13_kit.json / stack14_kit.json, as the preflight decides), else ''.
+    * MAX_ROUTING_LAYER raised above the kit's current cap: the PG-stack and tap-pad keepouts of the kit were generated for that cap (pdn.tcl, layers M8..MAX) and preflight
+      layer_reservation refuses a kit routing above them; a resume does not regenerate them: regenerate with OT_GEN_STACK13_MAX.
+    * MAX_ROUTING_LAYER lowered below M9: fewer layers pass the keepout check, but LAYER-DEFAULT admission refuses a routing build below M9 (default routing stack M1-M9), so it is
+      refused here, with that reason.
+    * the same value, a lowering to M9 or above, MIN_ROUTING_LAYER and every other variable: not judged here"""
+    if kit is None or key != "MAX_ROUTING_LAYER" or not any((Path(kit) / f).is_file() for f in STACK_KIT_FILES):
+        return ""
+    new = _layer_number(re.sub(r"[ \t]+#.*$", "", str(value)))
+    if not new:
+        return ("%s=%s is not a literal M<n> on a stack13 / stack14 kit: its layer cannot be judged against the generated keepouts (a `# comment`, `$(VAR)` or any other text is refused); "
+                "give the layer as M<n>" % (key, str(value).strip()))
+    try:
+        cur = _layer_number(_config_value((Path(kit) / "config.mk").read_text(errors="replace"), key))
+    except OSError:
+        cur = 0
+    if new == cur:
+        return ""
+    if cur and new < cur:
+        if new >= 9:
+            return ""
+        return ("%s=%s: M%d is refused by LAYER-DEFAULT admission (the default routing stack is M1-M9; a routing build below M9 needs a recorded low-stack reason), "
+                "so a resume at that layer could not be launched" % (key, value.strip(), new))
+    return ("%s=%s raises the routing cap of a stack13 kit above M%s: a resume cannot change the stack13 keepout set (the PG-stack and tap-pad keepouts were generated for the cap "
+            "the kit was generated with, and preflight layer_reservation then refuses it); regenerate the kit with OT_GEN_STACK13_MAX=%s" % (key, value.strip(), cur or "?", value.strip()))
+
+
+def check_sets(sets, start, kit=None):
     '''-> ([(key, value, stage)], [refusal text]): KEY=VAL is accepted when its first-affected stage is at or after the restart stage'''
     ok, bad = [], []
     for item in sets or ():
@@ -160,11 +213,19 @@ def check_sets(sets, start):
         if not sep or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", k) or "\n" in v:
             bad.append("%r is not KEY=VAL" % item)
             continue
-        st = var_stage(k)
+        try:
+            st = var_stage(k)
+        except KitResumeUnavailable as exc:
+            bad.append("%s: %s" % (k, exc))
+            continue
+        why13 = stack13_layer_refusal(kit, k, v)
+        if why13:
+            bad.append(why13)
+            continue
         if start is None:
             bad.append("%s: --set needs --from STAGE (the restart stage)" % k)
         elif _idx(st) < _idx(start):
-            bad.append("%s first affects %s, before the restart stage %s: the saved %s result would not match it (restart at %s or regenerate the kit)" % (k, st, start, st, st))
+            bad.append("%s first affects %s, before the restart stage %s: the saved %s result would not match it (restart with --from %s, or regenerate the kit)" % (k, st, start, st, st))
         else:
             ok.append((k, v.strip(), st))
     return ok, bad
@@ -211,7 +272,7 @@ def _apply(text, edits):
 
 
 # S1-RESID-CEILING 12-16: the stage-1 knob VALUES this tool guarantees in a runner it writes.  A runner that already carries OT_S1 takes the
-# early-out below and is never re-edited, so until 12-16 it kept whatever values its inline form happened to carry -- and 266 drivers on the
+# early-out below. Until 12-16 it kept whatever values its inline form happened to carry -- and 266 drivers on the
 # fleet (225 of them in kits whose own failfast_rules.py has no OVERFLOW-STOP clamp) carried OT_GRT_RESID_MAX=5000, the value the owner's
 # OVERFLOW-STOP decision replaced with 999 on 12-06 ten hours after it was introduced (a9d80fadf02; overflow >= 1,000 never routes).  Three
 # CODEX3-SPINE recut arms did continue a global route at 1125 / 1190 / 1580 overflow into a detailed route on such a kit.  The early-out now
@@ -261,8 +322,8 @@ HOOK_GATE = ('# STAGE1-PROFILE (stage1_resume.py): stage 1 = exported detailed r
 CORE_HOOKS = ("core_final_repair.tcl", "core_drv_repair.tcl")
 
 
-def gate_core_hooks(kit):
-    '''give an old core kit's own post-GRT repair hooks the stage-1 gate new kits have (mtime kept, old file kept beside the kit, recorded)'''
+def gate_core_hooks(kit, dry=False):
+    '''give an old core kit's own post-GRT repair hooks the stage-1 gate new kits have (mtime kept, old file kept beside the kit, recorded).  dry: only name the hooks, write nothing'''
     import json
     import time
     done = []
@@ -273,6 +334,9 @@ def gate_core_hooks(kit):
         text = f.read_text()
         if "::env(OT_S1)" in text:
             continue
+        if dry:
+            done.append(name)
+            continue
         st = f.stat()
         bak = Path(str(kit) + "." + name + ".pre_stage1")
         if not bak.exists():
@@ -281,7 +345,7 @@ def gate_core_hooks(kit):
         f.write_text(HOOK_GATE % name.split(".")[0].upper().replace("CORE_", "OT_CORE_") + text)
         os.utime(f, ns=(st.st_atime_ns, st.st_mtime_ns))
         done.append(name)
-    if done:
+    if done and not dry:
         with open(Path(kit) / "stage1_config_changes.jsonl", "a") as fh, open(Path(kit) / "STAGE1_ADVISORY.log", "a") as lg:
             fh.write(json.dumps(dict(hooks=done, label="kit hook gated for stage 1 (post-GRT repair): " + ", ".join(done), at=time.strftime("%Y-%m-%dT%H:%M:%S%z"))) + "\n")
             lg.write("STAGE1-RESUME kit hook gated for stage 1 (mtime kept, old file beside the kit as <KIT>.<hook>.pre_stage1): %s\n" % ", ".join(done))
@@ -451,33 +515,43 @@ def main(argv=None):
             return 4
         if a.mode == "cts":
             a.start = a.start or "cts"
-    sets, bad = check_sets(a.sets, a.start)
+    sets, bad = check_sets(a.sets, a.start, kit)
     if bad:
         print("STAGE1-RESUME REFUSED --set: " + "; ".join(bad))
         return 5
     runner, cmd = plan(kit, a.unit, a.mem, a.threads, a.goal, stage=a.stage, mode=a.mode, priority=a.priority)
-    for n in write_sets(kit, sets, a.start) if sets else ():
-        print("STAGE1-RESUME " + n["label"] + " (first read at %s)" % n["first_stage"])
-    Path(runner).write_text(text)                    # the original runner is not touched: it is the pre-stage-1 copy
-    for h in gate_core_hooks(kit):
-        print("STAGE1-RESUME kit hook gated for stage 1: " + h)
-    # Replacing a CTS hook would invalidate the checkpoint needed by a later-stage replay.
-    if a.stage == 2 and a.mode == "cts" and a.start in ("floorplan", "place", "cts") and bound_leaf_affinity(kit):
-        print("STAGE2-RESUME leaf_affinity.tcl: time-limited copy installed (OT_LEAF_AFF_MAX_S, default 3600 s)")
-    try:
-        with open(kit / "STAGE1_ADVISORY.log", "a") as fh:
-            fh.write("STAGE1-RESUME runner retrofitted: %s = %s + stage-1 switch (%d optional steps absent); stage %d, resume-from %s\n"
-                     % (runner, src, len(missed), a.stage, a.start or "newest valid stage"))
-            for r in repairs:
-                fh.write("STAGE1-RESUME stale stage-1 knob repaired: %s\n" % r)
-    except OSError:
-        pass
-    for r in repairs:                                # S1-RESID-CEILING 12-16: an already-stage-1 runner is no longer accepted value-blind
-        print("STAGE1-RESUME stale stage-1 knob repaired: " + r)
-    for m in missed:
-        print("STAGE1-RESUME note: step not in this runner (nothing to switch off): " + m)
-    if a.start:
-        (kit / ".resume_from").write_text(a.start + "\n")
+    if not a.launch:
+        # a dry run is read-only: it reports what --launch would write and writes nothing (config.mk, runner, hooks, advisory log, .resume_from)
+        for k, v, vs in sets:
+            print("STAGE1-RESUME DRY would set %s=%s in %s (first read at %s)" % (k, v, kit / "config.mk", vs))
+        print("STAGE1-RESUME DRY would write the runner %s from %s" % (runner, src))
+        for h in gate_core_hooks(kit, dry=True):
+            print("STAGE1-RESUME DRY would gate kit hook for stage 1: " + h)
+        if a.start:
+            print("STAGE1-RESUME DRY would write %s = %s" % (kit / ".resume_from", a.start))
+    else:
+        for n in write_sets(kit, sets, a.start) if sets else ():
+            print("STAGE1-RESUME " + n["label"] + " (first read at %s)" % n["first_stage"])
+        Path(runner).write_text(text)                    # the original runner is not touched: it is the pre-stage-1 copy
+        for h in gate_core_hooks(kit):
+            print("STAGE1-RESUME kit hook gated for stage 1: " + h)
+        # Replacing a CTS hook would invalidate the checkpoint needed by a later-stage replay.
+        if a.stage == 2 and a.mode == "cts" and a.start in ("floorplan", "place", "cts") and bound_leaf_affinity(kit):
+            print("STAGE2-RESUME leaf_affinity.tcl: time-limited copy installed (OT_LEAF_AFF_MAX_S, default 3600 s)")
+        try:
+            with open(kit / "STAGE1_ADVISORY.log", "a") as fh:
+                fh.write("STAGE1-RESUME runner retrofitted: %s = %s + stage-1 switch (%d optional steps absent); stage %d, resume-from %s\n"
+                         % (runner, src, len(missed), a.stage, a.start or "newest valid stage"))
+                for r in repairs:
+                    fh.write("STAGE1-RESUME stale stage-1 knob repaired: %s\n" % r)
+        except OSError:
+            pass
+        for m in missed:
+            print("STAGE1-RESUME note: step not in this runner (nothing to switch off): " + m)
+        if a.start:
+            (kit / ".resume_from").write_text(a.start + "\n")
+    for r in repairs:
+        print("STAGE1-RESUME %sstale stage-1 knob repaired: %s" % ("" if a.launch else "DRY would have ", r))
     env = None
     if a.launch and not ssh_ok(cmd[cmd.index("--hosts") + 1]):
         print("STAGE1-RESUME this host cannot ssh to itself: running locally under ot-heavy", flush=True)

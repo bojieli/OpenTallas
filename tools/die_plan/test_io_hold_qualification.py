@@ -75,7 +75,7 @@ def test_matching_parent_receipt_is_required(tmp_path,mutation):
     signoff.evaluate(r)
     # a stale / partial / failing parent RECEIPT is paper (parent_hold_buf.py closes it); only a measured negative
     # parent TT setup on the kit's own ports still holds the verdict
-    assert (r['verdict']=='SIGNED') == (mutation!='negative_setup')
+    assert (r.get('legacy_strict_verdict', r['verdict']) == 'SIGNED') == (mutation != 'negative_setup')
     assert r['release_qualified'] == (mutation is None)
     assert r['parent_qualification']['blocks_closure'] == (mutation=='negative_setup')
 
@@ -94,3 +94,49 @@ def test_parent_accepts_nominal_and_existing_legacy_setup(unc_setup):
     sta = _sta(3)
     sta["unc_setup_ps"] = unc_setup
     assert parent.check(_plan("sender_min"), sta)["verdict"] == "PASS"
+
+
+@pytest.mark.parametrize("case,blocks", [
+    ("setup", True), ("neg_count", True), ("hold", False), ("other_type", False),
+    ("other_bus", False), ("wrong_die", False), ("stale_plan", False),
+    ("stale_netlist", False), ("stale_spef", False), ("untimed", False),
+])
+@pytest.mark.parametrize("profile", ["legacy", "minimal"])
+def test_native_failed_parent_setup_is_scoped(tmp_path, case, blocks, profile, monkeypatch):
+    monkeypatch.setenv("OT_SIGNOFF_PROFILE", profile)
+    plan = _plan('sender_min')
+    r = a_record(tmp_path)
+    sta = _sta(-3.0 if case == "hold" else 3.0)
+    receiver = sta['view_evidence'][sta['instances']['pfb']]
+    receiver.update(netlist_sha256=Q.digest(r['inputs']['final_v']),
+                    spef_sha256=Q.digest(r['inputs']['spef']))
+    seam = "pfb->pfa/r_i" if case == "other_type" else "pfa->pfb/x_i"
+    if case != "hold":
+        sta['corners']['TT']['seams'][seam]['max'].update(
+            worst=1 if case == "neg_count" else -1, neg=1)
+    if case == "untimed":
+        sta['corners']['FF'].pop('exit')
+    proof = parent.check(plan, sta)
+    assert proof['verdict'] == ('INCOMPLETE' if case == "untimed" else 'FAIL')
+    r['io_hold'].update(die=proof['plan'], plan_sha256=proof['plan_sha256'])
+    if case == "other_bus":
+        r['io_hold']['input_ports'] = ['z_i']
+    if case == "wrong_die":
+        r['io_hold']['die'] = 'other'
+    if case == "stale_plan":
+        r['io_hold']['plan_sha256'] = 'old'
+    if case == "stale_netlist":
+        Path(r['inputs']['final_v']).write_text('module newer; endmodule\n')
+    if case == "stale_spef":
+        Path(r['inputs']['spef']).write_text('*SPEF newer\n')
+    r['io_hold_parent_receipt'] = proof
+    signoff.evaluate(r)
+    assert r['local_verdict'] == 'SIGNED'
+    expected = 'LOCAL_PASS_NEEDS_PARENT' if blocks else 'SIGNED'
+    assert r['verdict'] == (expected if profile == 'legacy' else 'SIGNED')
+    if profile == 'minimal':
+        assert r['legacy_strict_verdict'] == expected
+    assert r['parent_qualification']['status'] == ('NEEDS_PARENT' if blocks else 'CONTRACT')
+    assert r['parent_qualification']['blocks_closure'] is blocks
+    assert r['checks']['io_hold_parent']['verdict'] == ('FAIL' if blocks else 'NOT RUN')
+    assert r['release_qualified'] is False

@@ -328,6 +328,8 @@ def chain_fixture(tmp_path, monkeypatch, probe=None, receipt=None, proc_rcs=(0,)
             return 0, "KW_CHAIN_RECEIPT " + json.dumps(rc_rcpt) + "\n"
         if stage == "chain_export":
             return 0, 'AP_JSON {"queued": "/host/spool/record.json"}\n'
+        if stage == "stack13_ceiling":                          # LAYER-DEFAULT route gate: the kit is M9
+            return 0, "STACK13_CEILING OK effective signal ceiling M9 (fixture)\n"
         return 0, ""
     rcs = list(proc_rcs)
 

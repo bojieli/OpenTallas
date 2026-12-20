@@ -2,7 +2,9 @@
 """counted_dbs: hub builder of the counted-database list the delete guard reads (FLEET 12-11, COORD).
 usage: counted_dbs.py [--tally lanes/STAGE1-TALLY.tsv] [--out counted_dbs.txt] [--enable | --disable]
 Writes '# built <epoch> enabled <0|1>' then one line per counted unit: <odb_sha256>\t<unit>\t<die>.  A counted unit is a STAGE1-TALLY row with stage1 == yes and
-a 64-hex odb_sha256.  The guard (ot_delete_guard.counted_db_refusal) refuses a tree that holds such a database until the sha is in exported_records.txt."""
+a 64-hex odb_sha256.  The guard (ot_delete_guard.counted_db_refusal) refuses a tree that holds such a database until the sha is in a trusted archived_dbs.txt
+(archive bytes verified, ARCHIVED-BYTES 12-16).
+  counted_dbs.py --warm DIR... [--warm-budget-s N]   (each build host) pre-hash every *.odb under DIR into the guard's sha cache"""
 import argparse, csv, os, re, sys, time
 
 
@@ -39,11 +41,12 @@ if __name__ == "__main__":
     ap.add_argument("--enable", action="store_true", help="REFUSE mode (enabled 1)")
     ap.add_argument("--warn", action="store_true", help="DEPRECATED no-op (WARN mode was removed; kept so an old cron line that passes it still builds the list)")
     ap.add_argument("--warm", nargs="+", metavar="DIR", help="hash every *.odb under DIR into the guard sha cache (run on each host, cron) and exit")
+    ap.add_argument("--warm-budget-s", type=float, help="with --warm: start no new hash after this many seconds (the next run resumes; cron-safe)")
     a = ap.parse_args()
     if a.warm:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import ot_delete_guard
-        print("counted_dbs: hashed %d new databases" % ot_delete_guard.warm_odb_cache(a.warm))
+        print("counted_dbs: hashed %d new databases" % ot_delete_guard.warm_odb_cache(a.warm, budget_s=a.warm_budget_s))
         raise SystemExit(0)
     mode = 1                      # the guard always refuses; the header value is informational only (WARN / off were removed: they let counted databases be deleted)
     print("counted_dbs: %d counted databases, enabled=%d -> %s" % (build(a.tally, a.out, mode), mode, a.out))

@@ -278,7 +278,16 @@ def routed_tier_pass(rec, receipt_ok=False):
                 and bool(ob.get("accepted")) and ob.get("rejected") == 0)
         # PER-RECORD RULING (COORD 12-07, kv3_sys_c): this one database's die obligation is proven by DIE-S81-KV on the gP1c die
         # (lanes/evidence/DIE-S81-KV/kv3_sys_c, 92/92 boxes TIED; only the kit's older plan sha differed).  Not a general rule.
-        ruled = pgc.get("verdict") == "PASS-WITH-DIE-OBLIGATION" and h in ("f948c5ee885352a71d6d667bcb92ba2effbe66c2516a4bf97420974536ddfb5a",)
+        # PG-SUPPLY-JOIN 12-18: in general a PASS-WITH-DIE-OBLIGATION verdict counts when it carries the die evidence it was accepted
+        # with (pg_connectivity.apply_obligation embeds die_obligation_evidence = dict(file, sha256, content) only on acceptance), bound to
+        # THIS database: the PG result's odb_sha256 is the short-scan sha, and evidence content that names a database names this one.
+        evid = d(pgc.get("die_obligation_evidence"))
+        body = d(evid.get("content"))
+        bound = (ok_hex(evid.get("sha256")) and body.get("schema") == "opentallas.pg_die_obligation.v1" and bool(body.get("die_plan_sha256"))
+                 and ok_hex(pgc.get("odb_sha256")) and pgc.get("odb_sha256") == h
+                 and all(body.get(k) in (None, h) for k in ("odb_sha256", "record_odb_sha256")))
+        ruled = pgc.get("verdict") == "PASS-WITH-DIE-OBLIGATION" and (
+            bound or h in ("f948c5ee885352a71d6d667bcb92ba2effbe66c2516a4bf97420974536ddfb5a",))
         if not (pgc.get("verdict") == "PASS" or rail or ruled) or pgc.get("macros_without_supply_pin") or pgc.get("open_macro_supply_iterms"):
             return False
     elif not (pg and pg.get("verdict") == "PASS" and not pg.get("open_terms")):
@@ -330,6 +339,8 @@ def marker_defect(so, lift=None, rec=None):
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "die_plan"))
 import export_gate as EG   # noqa: E402  EXPORT-GATE 12-11: the one rule shared with signoff.py
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import grt_layer_table as GLT    # noqa: E402  GRT-LAYER 12-17: lanes/evidence/GRT-LAYER-FINDINGS.tsv
 import codex_lift as CL    # noqa: E402  EXPORT-NOW 12-15: the one reader of lanes/CODEX-DNC-LIFT.tsv, shared with signoff.py
 from codex_lift import read_lift, codex_lift_hit, DEFECT_RE   # noqa: E402  (bare names: the same marker_defect text runs in the host probe)
 CODEX_LIFT = None          # None: read the lift file here; the host probe gets the hub's rows instead (probe_script)
@@ -416,6 +427,67 @@ def export_hold(path=None):
         return []
 
 
+RETIRED_STATUS = ('RETIRED', 'RETRACTED')
+MARKER_TIMEOUT_S = 20      # the refusal marker is best effort: a serial 120 s per refusal stalled the drain on an unreachable host
+
+
+def index_row_retired(r):
+    """an INDEX row whose STATUS column is exactly RETIRED / RETRACTED does not hold a unit name; free text (the src column, a note that mentions 'retired')
+    never retires a live row"""
+    return len(r) > 10 and str(r[10]).strip().upper() in RETIRED_STATUS
+
+
+def counted_name_blocker(u, rows, osha):
+    """-> the INDEX row that makes this scan record a SECOND database of an already exported name, else None.
+    COORD R83 (4): a record the host SCAN / ROUTED-kit pass found by itself (via scan / stage1, not counted) whose HASHED database is not one the unit's
+    name (die + element) already has an INDEX row for is not exported: a second database of a counted name is a swap and must be explicit, by its lane's
+    own enqueue (spool) or the counter (via count).  Rule: ANY INDEX row of the die + element blocks, a ROUTED-tier row too, except a retired / retracted
+    row.  kv3_pv_v3ne / v4e 12-18: the scan exported newer ungated 96 nm databases over counted ones.  The SAME database at a new path (the
+    SUPERSEDE-RECORD flow) and a first export (no INDEX row of that name) are unaffected.  Repaired databases of a counted name go in by enqueue
+    (spool), not by the scan."""
+    if u.get('via') not in ('scan', 'stage1') or u.get('counted'):
+        return None
+    die, el, _kind, _how = infer(u, rows)
+    same = [r for r in rows if r[0] == die and r[1] == el and not index_row_retired(r)]
+    if same and not any(len(r) > 7 and r[7] == osha for r in same):
+        return same[0]
+    return None
+
+
+def counted_name_err(u, rows, osha):
+    """-> '' or the reason a scan record is refused as a second database of an exported name (see counted_name_blocker)"""
+    r = counted_name_blocker(u, rows, osha)
+    if r is None:
+        return ''
+    return 'unit %s %s already has an exported record %s on another database: the host scan does not export a second database; its lane enqueues it explicitly' % (
+        r[0], r[1], str(r[3])[:12])
+
+
+def refusal_text(u, rows, osha):
+    """the text a lane needs: the reason, the blocking INDEX row and the exact enqueue command for this record"""
+    r = counted_name_blocker(u, rows, osha)
+    die, el, _k, _h = infer(u, rows)
+    cmd = 'python3 -I %s enqueue %s --die %s --element %s' % (os.path.abspath(__file__), u.get('signoff'), die, el)
+    return ('REFUSED-COUNTED-NAME: record %s (database %s) is a second database of %s %s, which already has INDEX record %s (database %s); the host scan does not '
+            'export it.  To export it deliberately, on %s: %s   (a lane that wants it counted also needs its SWAP-ALLOWED.tsv / DIE-BOUND row from COORD)'
+            % (str(u.get('record'))[:16], str(osha)[:12], die, el, str(r[3]) if r else '-', str(r[7])[:12] if r else '-', u.get('host'), cmd))
+
+
+def prune_counted_name_blocked(L, rows):
+    """drop the ledger's counted_name_blocked entries that must be re-evaluated: the record has an INDEX row now, or the blocking row retired / left"""
+    blocked = L.get('counted_name_blocked') or {}
+    for rec in list(blocked):
+        ent = blocked[rec]
+        if not isinstance(ent, dict):                        # an old-format entry is re-evaluated, never trusted
+            del blocked[rec]
+            continue
+        blocker = ent.get('blocker')
+        # an entry whose blocking row has an EMPTY record column cannot be matched back to a row: it is kept (pruning it re-hashed and re-logged every tick);
+        # it is re-evaluated when the record gains its own INDEX row
+        if any(r[3] == rec for r in rows) or (blocker and not any(r[3] == blocker and not index_row_retired(r) for r in rows)):
+            del blocked[rec]
+
+
 def export_hold_err(u, held=None):
     """-> '' or the reason.  An entry is a record sha256 prefix (that record) or "signed-db:<db sha prefix>" (any SIGNED record of that database,
     present or future: a rerun writes new bytes, so a record prefix alone cannot hold it)."""
@@ -443,6 +515,27 @@ def receipt_scope_err(u, named=None):
     return 'receipt-only ROUTED record on a timing-ECO iteration path, not exported (name it in lanes/RECEIPT-HANDOVER.tsv to export it)'
 
 
+LANE_HOLD_SAY_S = 7 * 24 * 3600
+
+
+def skip_note(L, u, now=None):
+    """pick()'s log line for a unit it skips for its err, or None.  A spool unit is named on every tick (as before).  SCAN-HOLD 12-18: a record its
+    lane holds (OT_AUTO_EXPORT=0 marker, unit lane_hold) is named ONCE per record sha256 (ledger lane_hold_said), not on every scan / stage1 tick
+    of the 72 h window; the note is repeated after LANE_HOLD_SAY_S if the record is still held, and entries older than that are dropped."""
+    if u.get('lane_hold') and isinstance(u.get('record'), str):
+        now = time.time() if now is None else now
+        said = L.setdefault('lane_hold_said', {})
+        for k in [k for k, t in said.items() if now - t > LANE_HOLD_SAY_S]:
+            del said[k]
+        if u['record'] in said:
+            return None
+        said[u['record']] = now
+        return '%s %s:%s skipped (record %s): %s' % (u.get('via'), u.get('host'), u.get('signoff'), u['record'][:16], u.get('err'))
+    if u.get('via') == 'spool':
+        return 'spool %s:%s skipped: %s' % (u.get('host'), u.get('signoff'), u.get('err'))
+    return None
+
+
 def ff_text(u):
     """FF hold figure of a unit for INDEX / post lines; a negative figure that is port-start only says so (FF is the hold slack, input-port starts included)"""
     ff = u.get('ff')
@@ -453,7 +546,7 @@ def r_minimal_pass(rec):
     return rec.get('profile') == 'minimal' and rec.get('verdict') == 'SIGNED' and not r_minimal_measured(rec)
 
 
-def enqueue(signoff, rec=None, die=None, element=None, kind=None, spool=None, supersede_die=None):
+def enqueue(signoff, rec=None, die=None, element=None, kind=None, spool=None, supersede_die=None, regate_supersede=False):
     """spool one R-MINIMAL SIGNED record; -> spool path or None (not R-MINIMAL PASS / disabled)."""
     if os.environ.get('OT_AUTO_EXPORT', '1') == '0':
         return None
@@ -476,14 +569,42 @@ def enqueue(signoff, rec=None, die=None, element=None, kind=None, spool=None, su
                kind=kind or os.environ.get('OT_EXPORT_KIND') or None)
     if supersede_die:                         # WRONG-DIE-SUPERSEDE 12-14: only the explicit flag adds the field (spool schema unchanged otherwise)
         row['supersede_die'] = supersede_die
+    if regate_supersede:                      # REGATE-SUPERSEDE 12-18: same field rule; the drain decides on the hashed bytes and the INDEX
+        row['regate_supersede'] = True
     hit = codex_lift_hit(os.path.dirname(signoff), rec, codex_lift_rows())
     if hit:                                   # EXPORT-NOW 12-15: audit only; the drain re-checks the lift on the hashed database
         row['codex_lift'] = codex_lift_info(hit)
     p = os.path.join(spool, sha[:16] + '.json')
-    tmp = p + '.tmp%d' % os.getpid()
-    with open(tmp, 'w') as f:
-        json.dump(row, f)
-    os.replace(tmp, p)
+    # Serialize explicit read/merge/replace with the standalone signoff hook.
+    # A pending filename is only a prefix. Never borrow hints across records.
+    fd = os.open(spool, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        try:
+            with open(p) as f:
+                pending = json.load(f)
+        except FileNotFoundError:
+            pending = None
+        if pending is not None:
+            if pending.get('record') != sha:
+                raise ValueError('pending spool record differs at ' + p)
+            for field in ('die', 'element', 'kind'):
+                if not row[field]:
+                    row[field] = pending.get(field)
+            # Do not combine two different supersede operations. A plain
+            # refresh must not silently cancel a pending correction.
+            if not supersede_die and not regate_supersede:
+                for field in ('supersede_die', 'regate_supersede'):
+                    if pending.get(field):
+                        row[field] = pending[field]
+            if pending.get('queued'):
+                row['queued'] = pending['queued']
+        tmp = p + '.tmp%d' % os.getpid()
+        with open(tmp, 'w') as f:
+            json.dump(row, f)
+        os.replace(tmp, p)
+    finally:
+        os.close(fd)
     return p
 
 
@@ -583,9 +704,11 @@ def known_defect(rec, sod, kit, dbd, sha_of):
     if v == "KEEP FAIL":
         return "C-KEPT-REGISTER-MISSING", "%%s: KEEP FAIL (kept registers missing from the netlist)" %% q
     return "", ""
-def unit(so, hint=None, counted=False):
+def unit(so, hint=None, counted=False, scan_hold=False):
     # counted=True: the release counter already credits this record (its pending-archive list, or a released hold), so the export judges only the
     # record's own numbers (OWNER 11-29: routed + viewable + passing timing; verdict string / probe-through / port hold / LEC are metadata).
+    # scan_hold=True: the caller is a host scan that found the record by itself (mode scan, mode stage1), so a lane's OT_AUTO_EXPORT=0 marker holds it.
+    # Opt-in: the spool (the lane enqueued it), the counted list (the counter credits it) and the evidence backfill (already exported) never pass it.
     if not counted and marker_defect(so):
         return dict(signoff=so, err="marker names a defect / canary: " + marker_defect(so))
     try:
@@ -594,6 +717,16 @@ def unit(so, hint=None, counted=False):
         return dict(signoff=so, err="unreadable: %%s" %% str(e)[:120])
     o = dict(signoff=so, record=hashlib.sha256(raw).hexdigest(), name=rec.get("name"), generated=rec.get("generated"),
              rec_host=rec.get("host"), profile=rec.get("profile"), verdict=rec.get("verdict"), hint=hint or {})
+    # SCAN-HOLD 12-18: a stage-1 record written with OT_AUTO_EXPORT=0 (signoff.py auto_export_scan_mark: auto_export.scan false) is not exported by
+    # the periodic host scan (mode scan) or the ROUTED-kit pass (mode stage1, which looks only at a kit's NEWEST stage-1 record: a marked newest record
+    # holds the kit, an older unmarked record of that kit is not taken instead).  It is exported once its lane enqueues it (spool), or when the release
+    # counter credits it (mode counted).  kv3_pv_v3ne 12-18: the scan exported a gated record.  Only an explicit scan false holds (a missing key or any
+    # other value does not).  Hashed first, so the drain log names the exact record.
+    _ae = rec.get("auto_export") if isinstance(rec, dict) else None
+    if scan_hold and isinstance(_ae, dict) and _ae.get("scan") is False:
+        o["lane_hold"] = str(_ae.get("reason") or "auto_export.scan false")
+        o["err"] = "not enqueued by its lane (" + o["lane_hold"] + "): the host scan does not export it; the lane's own enqueue does"
+        return o
     if not counted:       # EXPORT-NOW 12-15: passed the marker check on the Codex lift; the hub checks the hashed database against it (codex_lift_export_err)
         _hit = codex_lift_hit(os.path.dirname(os.path.realpath(so)), rec, codex_lift_rows())
         if _hit:
@@ -619,6 +752,7 @@ def unit(so, hint=None, counted=False):
             o["err"] = "record of host %%s (copy)" %% rec.get("host"); return o
         o["copy_of"] = rec.get("host")
     inp = rec.get("inputs") or {}
+    o["bound_dbs"] = [x for x in (rec.get("odb_sha256"), inp.get("odb_sha256"), ((rec.get("checks") or {}).get("short_scan") or rec.get("short_scan") or {}).get("odb_sha256")) if isinstance(x, str)]
     odb = inp.get("odb") or (inp.get("base") and os.path.join(inp["base"], "6_final.odb"))
     if not odb or not os.path.isfile(odb):          # autopilot relocated copy: <dest>/kit/<signoff dir>/ next to <dest>/base/
         d = os.path.dirname(so)
@@ -772,6 +906,16 @@ def unit(so, hint=None, counted=False):
         except (OSError, ValueError, AttributeError): continue
         if isinstance(j, dict): nl_cnt.append(dict(instances_in_odb=j.get("instances_in_odb"), recorded_cells=j.get("recorded_cells")))
     o["netlist"] = dict(lec_shas=nl_sha, counts=nl_cnt)
+    # Only carry a check for this routed database's own ORFS design.
+    try:
+        _why = []
+        layer = checked_grt_layer(inp, odb, _why)
+        if layer:
+            o["grt_layer"] = layer
+        else:
+            o["grt_layer_not_checked"] = _why[0] if _why else "not checked"
+    except (OSError, ValueError, TypeError, AttributeError) as _e:
+        o["grt_layer_not_checked"] = "the check record could not be read: " + type(_e).__name__   # Missing or unreadable evidence never blocks export.
     o["short_sha"] = ((rec.get("checks") or {}).get("short_scan") or rec.get("short_scan") or {}).get("odb_sha256")
     o["routed_ok"] = bool(routed_tier_pass(rec, receipt_ok=True))
     o["drc_count"] = (rec.get("checks") or {}).get("drc", {}).get("count") if isinstance((rec.get("checks") or {}).get("drc"), dict) else None
@@ -786,6 +930,47 @@ def unit(so, hint=None, counted=False):
     o.update(odb=os.path.realpath(odb), odb_size=os.path.getsize(odb), odb_mtime=os.path.getmtime(odb), files=files,
              display=disp, top=top_of(rec, so), tt=tt, ff=ff, drc=((rec.get("route") or {}).get("drc")), lec=lec_info, lec_status=lec_status)
     return o
+def checked_grt_layer(inp, odb, why=None):
+    why = why if why is not None else []
+    def no(r):
+        why.append(r)
+        return None
+    kit, db_sha = inp.get("kit"), inp.get("odb_sha256")
+    if not kit or not db_sha:
+        return no('no kit or no odb sha256 in the record')
+    check = os.path.join(kit, "GRT_LAYER_CHECKED.json")
+    if os.path.islink(check):
+        return no('GRT_LAYER_CHECKED.json is a symlink (not read)')
+    if not os.path.isfile(check):
+        return no('the kit has no GRT_LAYER_CHECKED.json (the check did not run or did not finish, or the kit predates the check)')
+    parts = os.path.relpath(odb, kit).split(os.sep)
+    if (len(parts) != 6 or parts[:3] != ["run", "results", "asap7"] or parts[4] != "base"
+            or parts[5] != "6_final.odb" or (inp.get("design") and inp["design"] != parts[3])):
+        return no('the exported database is not run/results/asap7/<design>/base/6_final.odb of the kit')
+    rel = os.path.join("run", "logs", "asap7", parts[3], "base", "5_1_grt.log")
+    log = os.path.join(kit, rel)
+    if glob.glob(os.path.join(glob.escape(kit), "run", "logs", "asap7", "*", "base", "5_1_grt.log")) != [log]:
+        return no('the kit does not have exactly one 5_1_grt.log for this design')
+    if os.path.realpath(log) != os.path.join(os.path.realpath(kit), os.path.relpath(log, kit)):
+        return no('the GRT log is reached through a symlink')
+    if os.path.realpath(odb) != os.path.join(os.path.realpath(kit), os.path.relpath(odb, kit)):
+        return no('the exported database is reached through a symlink')
+    with open(check) as fh:
+        g = json.load(fh)
+    if g.get("schema") == "opentallas.grt_layer_checked.v1" and not g.get("final_odb_sha256"):
+        return no('the check recorded no database hash: ' + str(g.get('final_odb_why') or 'no reason recorded (a check older than the reason field)'))
+    if (g.get("schema") != "opentallas.grt_layer_checked.v1" or g.get("checked") != "yes"
+            or g.get("final_odb_sha256") != db_sha
+            or g.get("log_rel") != rel or g.get("log_mtime_ns") != os.stat(log).st_mtime_ns
+            or g["log_mtime_ns"] > os.stat(odb).st_mtime_ns or sha(log, {})[0] != g.get("log_sha256")):
+        return no('the record does not match the exported database or the log (6_final.odb replaced after the check, a later GRT run, or mtimes not preserved by a copy)')
+    configs = {name: sha(os.path.join(kit, name), {})[0] for name in ("config.mk", "run_kit.sh")
+               if os.path.isfile(os.path.join(kit, name))}
+    if (not configs or configs != g.get("config_shas")
+            or any(os.stat(os.path.join(kit, name)).st_mtime_ns > g["log_mtime_ns"] for name in configs)):
+        return no('config.mk / run_kit.sh differ from the compared run or are newer than its log')
+    return dict(finding=g.get("finding"), effective=g.get("effective"), grt_0021=g.get("grt_0021"),
+                kit=kit, log_sha256=g["log_sha256"], odb_sha256=db_sha)
 def sha(p, cache):
     st = os.stat(p); k = "%%s|%%d|%%d" %% (p, st.st_size, int(st.st_mtime))
     if k not in cache:
@@ -801,7 +986,7 @@ if mode == "spool":
         if not f.endswith(".json"): continue
         try: s = json.load(open(os.path.join(SPOOL, f)))
         except Exception: continue
-        u = unit(s["signoff"], {k: s.get(k) for k in ("die", "element", "kind", "supersede_die") if s.get(k) is not None or k != "supersede_die"}) if os.path.isfile(s.get("signoff", "")) else dict(signoff=s.get("signoff"), err="signoff.json gone")
+        u = unit(s["signoff"], {k: s.get(k) for k in ("die", "element", "kind", "supersede_die", "regate_supersede") if s.get(k) is not None or k not in ("supersede_die", "regate_supersede")}) if os.path.isfile(s.get("signoff", "")) else dict(signoff=s.get("signoff"), err="signoff.json gone")
         u["spool"] = f
         try: u["spool_age_s"] = round(time.time() - os.path.getmtime(os.path.join(SPOOL, f)), 1)
         except OSError: pass
@@ -824,8 +1009,8 @@ elif mode == "scan":
             with open(so, "rb") as f: head = f.read()
             if b'"minimal"' not in head and b'"stage1"' not in head: continue      # STAGE1-PROFILE: stage-1 records (profile stage1, tier ROUTED) are export candidates too
         except OSError: continue
-        u = unit(so)
-        if "err" not in u: print(json.dumps(u), flush=True)
+        u = unit(so, scan_hold=True)
+        if "err" not in u or u.get("lane_hold"): print(json.dumps(u), flush=True)     # SCAN-HOLD: a lane-held record is reported (the drain logs why), never exported
 elif mode == "stage1":
     # STAGE1-PROFILE 12-06 (COORD: a ROUTED kit must always become an exported record without any lane action): for each ROUTED kit path of the
     # wave, the newest stage-1 record as a unit; a routed database with no stage-1 record (the sealed runner could not write / spool it) is
@@ -834,7 +1019,7 @@ elif mode == "stage1":
     for K in arg["paths"]:
         recs = [q for pat in ("stage1*/signoff.json", "*/stage1*/signoff.json", "gen/*/stage1*/signoff.json") for q in _g.glob(os.path.join(_g.escape(K), pat))]
         if recs:
-            u = unit(max(recs, key=os.path.getmtime)); u["kit"] = K
+            u = unit(max(recs, key=os.path.getmtime), scan_hold=True); u["kit"] = K
             print(json.dumps(u), flush=True)
             continue
         dbs = [q for pat in ("run/results/*/*/base/6_final.odb", "*/run/results/*/*/base/6_final.odb", "gen/*/run/results/*/*/base/6_final.odb") for q in _g.glob(os.path.join(_g.escape(K), pat))]
@@ -954,6 +1139,13 @@ elif mode == "asidespool":
         if re.fullmatch(r"[0-9a-f]{16}\.json", f) and os.path.isfile(os.path.join(SPOOL, f)):
             os.replace(os.path.join(SPOOL, f), os.path.join(fd, f))
             open(os.path.join(fd, f + ".reason"), "w").write(json.dumps(dict(reason=why, at=time.strftime("%%Y-%%m-%%dT%%H:%%M:%%S%%z"))) + "\n")
+    print("{}")
+elif mode == "refusal":
+    so = arg["signoff"]
+    if os.path.basename(so) == "signoff.json" and os.path.isfile(so):
+        tmp = os.path.join(os.path.dirname(so), ".REFUSED-COUNTED-NAME.tmp")
+        open(tmp, "w").write(str(arg["text"])[:4000] + "\n")
+        os.replace(tmp, os.path.join(os.path.dirname(so), "REFUSED-COUNTED-NAME.txt"))
     print("{}")
 elif mode == "rmspool":
     for f in arg["files"]:
@@ -1100,7 +1292,7 @@ def supersede_key(key, rec):
 # inert for the counter, and the export is idempotent by host:odb#record, so a plain re-enqueue under the right die is dropped.  An explicit
 # `enqueue --die <right> --supersede-die <wrong>` files the record of the SAME database as a NEW unit under the right die; the wrong-die unit, its files
 # and its INDEX row stay (both rows are kept, the old die is logged in the src column).  Refused when a row of the right die for that database and record
-# already exists, when the ledger already holds the new unit, when no SIGNED wrong-die row of the database exists, or when the dies are not plan dies.
+# already exists, when the ledger already holds the new unit, when a wrong-die row is neither SIGNED nor TIER-ROUTED, or when the dies are not plan dies.
 def wrongdie_key(key, rec, die):
     """ledger key of a wrong-die superseding unit"""
     return '%s#die=%s#record=%s' % (key, die, rec[:16])
@@ -1115,6 +1307,10 @@ def wd_die(u, rows):
         return infer(u, rows or [])[0]
     except Exception:      # noqa: BLE001
         return None
+
+
+def row_is_routed(row):
+    return 'TIER-ROUTED[' in (row[11] if len(row) > 11 else '')
 
 
 def wrongdie_supersedes(L, u, osha, rows):
@@ -1132,14 +1328,51 @@ def wrongdie_supersedes(L, u, osha, rows):
     if u.get('verdict') != 'SIGNED':
         return None, 'record is not SIGNED'
     wrong = [r for r in rows or () if r[7] == osha and r[0] == old]
-    if not wrong or any(row_not_signed(r) for r in wrong):
-        return None, 'no SIGNED row of this database under die %r' % old
+    if not wrong or any(row_not_signed(r) and not row_is_routed(r) for r in wrong):
+        return None, 'missing SIGNED or TIER-ROUTED evidence for this database under die %r' % old
     if any(r[7] == osha and r[0] == die and r[3] == rec for r in rows or ()):
         return None, 'a row of die %r for this database and record already exists' % die
     key = '%s:%s' % (u.get('host'), u.get('odb'))
     if wrongdie_key(key, rec, die) in L['units']:
         return None, 'the ledger already holds this unit'
     return sorted({r[3] for r in wrong if r[3]}) or ['-'], None
+
+
+# REGATE-SUPERSEDE 12-18 (COORD, qfd_dv_s5_ctl_repair4_leaf / qwen_compute): a database first exported as TIER-ROUTED because its export gate said DRC-NOT-RUN,
+# then the evidence was fixed (drc_truth bound to the database sha, real 0) and sign-off re-run: a SIGNED record of the SAME database bytes.  The export is
+# idempotent by database sha, so the stock path dropped it.  The explicit `enqueue --regate-supersede` files it as a NEW unit (__r<record10>) of the SAME die
+# with its own INDEX row; the ROUTED row, unit and files stay (append-only; the new row's src names the record it supersedes).  Refused unless (a) an INDEX row
+# of this database on this die is TIER-ROUTED (and none of this record exists), (b) the export gate passes now (EG.gate through signed_drc_gate), (c) the
+# hashed database equals the INDEX sha, (d) the candidate is a SIGNED, non-ROUTED R-MINIMAL record whose own bound database sha is this one.
+def regate_supersedes(L, u, osha, die, rows, final_v_sha=None):
+    """-> (archived record ids of the ROUTED rows the candidate supersedes, None) or (None, reason)"""
+    rec = u.get('record')
+    if not (u.get('hint') or {}).get('regate_supersede'):
+        return None, 'no regate_supersede'
+    if die not in DIES:
+        return None, 'die %r is not a plan die' % (die,)
+    if not (isinstance(osha, str) and re.fullmatch(r'[0-9a-f]{64}', osha)) or not (isinstance(rec, str) and re.fullmatch(r'[0-9a-f]{64}', rec)):
+        return None, 'ODB sha or record id missing'
+    mine = [r for r in rows or () if r[7] == osha]
+    same = [r for r in mine if r[0] == die]
+    old = [r for r in same if row_is_routed(r)]
+    if not old:                                                       # (a)
+        return None, 'no TIER-ROUTED INDEX row of this database under die %r' % die
+    if any(r[3] == rec for r in mine):
+        return None, 'a row of this database and record already exists'
+    if any(not row_is_routed(r) and not row_not_signed(r) for r in same):
+        return None, 'die %r already has a signed-tier row of this database' % die
+    if u.get('verdict') != 'SIGNED' or u.get('tier') == 'ROUTED' or u.get('profile') != 'minimal' or u.get('err'):     # (d)
+        return None, 'record is not a SIGNED non-ROUTED R-MINIMAL record'
+    bound = u.get('bound_dbs') or []
+    if not bound or any(b != osha for b in bound):
+        return None, 'the sign-off record is not bound to this database sha'
+    if signed_drc_gate(u, osha, die, final_v_sha):                      # (b)
+        return None, 'the export gate does not pass: %s' % signed_drc_gate(u, osha, die, final_v_sha)
+    key = '%s:%s' % (u.get('host'), u.get('odb'))
+    if supersede_key(key, rec) in L['units']:
+        return None, 'the ledger already holds this unit'
+    return sorted({r[3] for r in old if r[3]}) or ['-'], None
 
 
 def index_has(rows, u):
@@ -1628,6 +1861,8 @@ def spool_triage(L, cands, now=None, rows=None):
         if (u.get('hint') or {}).get('supersede_die') and isinstance(u.get('record'), str) and okey:
             k3 = wrongdie_key(okey, u['record'], wd_die(u, rows))     # WRONG-DIE-SUPERSEDE: the spool follows the wrong-die unit's own ledger unit
             prev = L['units'].get(k3) or {}
+        elif (u.get('hint') or {}).get('regate_supersede') and k2:      # REGATE-SUPERSEDE 12-18: never judged by the database's first unit; follows its own unit
+            prev = L['units'].get(k2) or {}
         elif k2 in L['units']:                          # SUPERSEDE-RECORD: this record has its own unit; the spool follows that unit's state
             prev = L['units'][k2] or {}
         elif prev.get('state') in ('done', 'skip', 'agi', 'meta') and superseded_records(L, u, prev.get('odb_sha'), rows):
@@ -2245,6 +2480,418 @@ def write_guard_exported(L, rows, hosts, push=True, git_dir=None):
     return len(shas)
 
 
+def grt_layer_row(die, element, osha, u):
+    """GRT-LAYER 12-17: append the checked kit's row to lanes/evidence/GRT-LAYER-FINDINGS.tsv (grt_layer_table): die, element, the exported database sha, the finding.  Never blocks an
+    export: any failure is a printed line.  A unit whose kit carried no check has no row"""
+    g = u.get('grt_layer')
+    if not g:
+        say('GRT-LAYER NOT-CHECKED {}/{}: no row (a missing row means not checked, never clean): {}'.format(
+            die, element, u.get('grt_layer_not_checked') or 'no reason carried (a record from a probe older than the reason field)'))
+        return False
+    try:
+        row = GLT.row_of(die, element, osha, g, g.get('kit'))
+        if row is None or g.get('odb_sha256') != osha:
+            say('GRT-LAYER row not written for %s/%s: malformed check record %r' % (die, element, str(g)[:120]))
+            return False
+        return GLT.append_row(row)
+    except (OSError, ValueError, KeyError) as e:
+        say('GRT-LAYER row not written for %s/%s: %s' % (die, element, e))
+        return False
+
+
+# ARCHIVED-BYTES 12-16 (COORD ruling): the delete guard released a counted database when its sha was in exported_records.txt, i.e. when it was an INDEX
+# row.  674 of the 905 counted shas (12-16) were rows of status RTX-FULL-AGI-META only: AGIdock holds the meta, the DB was to be at rtx-pro (rtx_db column)
+# and none of those 674 files exists any more.  The guard now reads archived_dbs.txt instead: a sha is listed only when an archive copy of its BYTES was
+# seen: a file of the INDEX size whose sha256 is the INDEX sha256.
+#   AGIdock: archive_lookup (ONE content lookup, also `auto_export.py archive-lookup --shas FILE` for the census) finds every regular file of the exact INDEX
+#     size anywhere under the archive root (<die>/<unit>__ax_<sha10>/, the plain <die>/<unit>/, any other path: no layout is assumed) and hashes them,
+#     INDEX db path and <sha10> dirs first, until one matches.  Run on AGIdock over the AGIdock key, source shipped by agidock_lookup.
+#   rtx-pro: the hub has no route to it; rtx-pull hashes its INDEX rtx_db files and sends rtx_verified_dbs.txt to the hub, each row with its own check time.
+# Hashes are cached per (path, inode, ctime_ns, size, mtime_ns) and re-hashed after a per-entry window in [0.5, 1] x ARCHIVE_REVERIFY_H (staggered, so a
+# warm-up does not expire all at once); a file not hashed within the run's budget is not listed.  Every row carries the epoch its file was last seen
+# (present, right size, sha verified within the window); the builder and the guard drop a row older than ARCHIVED_ROW_MAX_AGE_H, whatever the header.
+# When either source cannot be read (AGIdock lookup fails, rtx-pro report missing, malformed, future-dated or older than RTX_REPORT_MAX_AGE_H) the list
+# is written '# archived-bytes-UNVERIFIED' with no rows, and the guard releases nothing.  exported_records.txt (signed-record export) is unchanged.
+INDEX_COLS = 12               # die element kind record db rtx_db size sha256 pack meta status src
+ARCHIVE_REVERIFY_S = float(os.environ.get('OT_ARCHIVE_REVERIFY_H', 168)) * 3600
+ARCHIVE_VERIFY_BUDGET_S = float(os.environ.get('OT_ARCHIVE_VERIFY_BUDGET_S', 120))     # AGIdock hashing per drain (the cache carries it over)
+RTX_VERIFY_BUDGET_S = float(os.environ.get('OT_RTX_VERIFY_BUDGET_S', 600))             # rtx-pro hashing per rtx-pull
+RTX_REPORT_MAX_AGE_H = float(os.environ.get('OT_RTX_REPORT_MAX_AGE_H', 12))
+ARCHIVED_ROW_MAX_AGE_H = 12.0  # = ot_delete_guard.ARCHIVED_MAX_AGE_H default: a row whose file was last seen longer ago is not listed
+AGI_VERIFY_CACHE = '~/.local/state/ot-archive-verify/sha_cache.json'
+ARCHIVED_HEADER = '# archived-bytes-verified'
+ARCHIVED_UNVERIFIED = '# archived-bytes-UNVERIFIED'
+RTX_REPORT_HEADER = '# rtx-bytes-verified'
+SHA64 = re.compile(r'[0-9a-f]{64}')
+SCP = ['scp', '-q', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20', '-o', 'ControlPath=none']
+
+
+def bytes_cache_load(cache_path):
+    """the sha cache {key: [sha256, hashed_epoch]} ({} when missing or malformed).  Self-contained: shipped to AGIdock."""
+    import json
+    try:
+        c = json.load(open(cache_path))
+    except (OSError, ValueError):
+        return {}
+    return c if isinstance(c, dict) else {}
+
+
+def bytes_cache_save(cache_path, cache, now, reverify_s):
+    """write the cache, dropping entries hashed more than 2 x reverify_s ago or in the future.  Self-contained: shipped to AGIdock."""
+    import json, os
+    keep = {k: v for k, v in cache.items() if isinstance(v, list) and len(v) == 2 and isinstance(v[1], (int, float)) and 0 <= now - v[1] <= 2 * reverify_s}
+    try:
+        os.makedirs(os.path.dirname(cache_path), exist_ok=True)
+        tmp = '%s.tmp%d' % (cache_path, os.getpid())
+        with open(tmp, 'w') as f:
+            json.dump(keep, f)
+        os.replace(tmp, cache_path)
+    except OSError:
+        pass
+
+
+def bytes_check(path, size, want, cache, now, reverify_s, deadline):
+    """-> [status, seen_epoch]: ok (regular file, size and sha256 equal; seen_epoch = now), missing (absent, not a regular file, unreadable), size, sha
+    (size equal, content differs) or pending (would need a hash after `deadline`).  The sha is cached per (path, inode, ctime_ns, size, mtime_ns): a
+    file replaced in place or by rename, even with its size and mtime kept (cp -p, rsync -a), is hashed again.  An entry is reused for a window in
+    [0.5, 1] x reverify_s fixed per key (staggered expiry); one hashed in the future is never reused.  Self-contained: shipped to AGIdock."""
+    import hashlib, os, stat, time
+    try:
+        st = os.lstat(path)
+    except OSError:
+        return ['missing', None]
+    if not stat.S_ISREG(st.st_mode):
+        return ['missing', None]
+    if st.st_size != int(size):
+        return ['size', None]
+    key = '%s|%d|%d|%d|%d' % (path, st.st_ino, st.st_ctime_ns, st.st_size, st.st_mtime_ns)
+    win = reverify_s * (0.5 + 0.5 * int(hashlib.sha256(key.encode()).hexdigest()[:8], 16) / 0xffffffff)
+    c = cache.get(key)
+    if not (isinstance(c, list) and len(c) == 2 and isinstance(c[0], str) and isinstance(c[1], (int, float)) and 0 <= now - c[1] <= win):
+        if time.time() > deadline:
+            return ['pending', None]
+        h = hashlib.sha256()
+        try:
+            with open(path, 'rb') as f:
+                for b in iter(lambda: f.read(8 << 20), b''):
+                    h.update(b)
+        except OSError:
+            return ['missing', None]
+        c = cache[key] = [h.hexdigest(), now]
+    return ['ok' if c[0] == want else 'sha', now]
+
+
+def verify_bytes(items, cache_path, budget_s, reverify_s, now=None):
+    """items [[path, size, sha256], ...] -> [[status, seen_epoch], ...] in the same order (bytes_check).  Self-contained: shipped to AGIdock."""
+    import time
+    now = time.time() if now is None else now
+    deadline = time.time() + budget_s
+    cache = bytes_cache_load(cache_path)
+    out = [bytes_check(p, s, w, cache, now, reverify_s, deadline) for p, s, w in items]
+    bytes_cache_save(cache_path, cache, now, reverify_s)
+    return out
+
+
+def archive_lookup(searches, root, cache_path, budget_s, reverify_s, now=None):
+    """THE content lookup (ARCHIVED-BYTES 12-16).  searches [[sha256, size, [hint paths]], ...] -> [[sha256, status, path, seen_epoch], ...] in the same
+    order.  Every regular file (symlinks not followed) under root whose size is exactly `size` is a candidate, whatever its path or name; the hints (the
+    INDEX db path) and paths holding sha[:10] are hashed first, the rest in path order; the first whose sha256 equals the sha is the answer (status ok).
+    Otherwise status none (no candidate of that size), sha (candidates, none matches) or pending (budget spent before every candidate was hashed).
+    Self-contained: shipped to AGIdock with bytes_check / bytes_cache_load / bytes_cache_save."""
+    import os, stat, time
+    now = time.time() if now is None else now
+    deadline = time.time() + budget_s
+    sizes = {int(s[1]) for s in searches}
+    by_size = {}
+    for d, ds, fs in os.walk(root, followlinks=False):      # a symlinked dir is never entered (bytes outside the root are not archive bytes)
+        for f in fs:
+            p = os.path.join(d, f)
+            try:
+                st = os.lstat(p)
+            except OSError:
+                continue
+            if stat.S_ISREG(st.st_mode) and st.st_size in sizes:
+                by_size.setdefault(st.st_size, []).append(p)
+    cache = bytes_cache_load(cache_path)
+    out = []
+    for sha, size, hints in searches:
+        cands = by_size.get(int(size), [])
+        hs = set(hints or ())
+        cands = sorted(cands, key=lambda p: (p not in hs, sha[:10] not in p, p))
+        res = [sha, 'none' if not cands else 'sha', None, None]
+        for p in cands:
+            r = bytes_check(p, size, sha, cache, now, reverify_s, deadline)
+            if r[0] == 'ok':
+                res = [sha, 'ok', p, r[1]]
+                break
+            if r[0] == 'pending':
+                res = [sha, 'pending', None, None]
+        out.append(res)
+    bytes_cache_save(cache_path, cache, now, reverify_s)
+    return out
+
+
+AGI_RETRY_S = float(os.environ.get('OT_AGI_LOOKUP_RETRY_S', 20))
+AGI_MIN_RETRY_S = float(os.environ.get('OT_AGI_LOOKUP_MIN_RETRY_S', 60))      # a retry needs at least this much of the shared deadline left
+
+
+AGI_LOOKUP_DRIVER = '''
+import json, os, sys
+d = json.load(sys.stdin)
+json.dump(archive_lookup(d["searches"], d["root"], os.path.expanduser(d["cache"]), d["budget"], d["reverify"]), sys.stdout)
+'''
+
+
+def agidock_lookup(searches, budget_s=None, runner=None):
+    """archive_lookup on AGIdock over the AGIdock key; raises when AGIdock cannot be reached or the answer is not one well-formed result per search"""
+    budget_s = ARCHIVE_VERIFY_BUDGET_S if budget_s is None else budget_s
+    script = ''.join(inspect.getsource(f) + '\n\n' for f in (bytes_cache_load, bytes_cache_save, bytes_check, archive_lookup)) + AGI_LOOKUP_DRIVER
+    payload = json.dumps(dict(searches=searches, root=AGI_ROOT, cache=AGI_VERIFY_CACHE, budget=budget_s, reverify=ARCHIVE_REVERIFY_S))
+    # FLEET-FIX 12-18: one failed run (rc 1 at 20:15Z, 12-18) turned the whole list UNVERIFIED and refused every counted-database delete on epyc8/epyc10 until
+    # the next drain; its reason was cut to 'File "<string>", line' so the cause was lost.  A transient failure (ssh drop, AGIdock busy) is retried once after
+    # AGI_RETRY_S; the error now leads with the LAST stderr line (the exception) before anything else.
+    run = runner or agi
+    r = None
+    # #309 review F1: the two attempts share ONE deadline, so the worst case stays at the old single-timeout bound (budget_s + 900) plus the retry sleep,
+    # not 2 x (budget_s + 900) + AGI_RETRY_S (2060 s at the 120 s default, longer than the 900 s drain WALL_S).  The retry is for fast failures (rc 1, ssh drop);
+    # a first attempt that used the whole timeout is not retried.
+    t_start = time.time()
+    deadline = t_start + budget_s + 900 + AGI_RETRY_S
+    for attempt in (1, 2):
+        left = deadline - time.time() if attempt == 2 else budget_s + 900
+        if attempt == 2 and left < AGI_MIN_RETRY_S:
+            break
+        try:
+            r = run('python3 -I -c %s' % shlex.quote(script), input=payload, timeout=left)
+            res = json.loads(r.stdout) if not r.returncode else None
+        except (subprocess.TimeoutExpired, OSError, ValueError) as e:
+            r, res = None, None
+            last = '%s: %s' % (type(e).__name__, str(e)[:150])
+        if res is not None:
+            break
+        if r is not None:
+            lines = [l for l in (r.stderr or '').strip().splitlines() if l.strip()]
+            last = lines[-1][:200] if lines else 'no stderr'
+        if attempt == 1:
+            time.sleep(AGI_RETRY_S)
+    if res is None:
+        raise RuntimeError('AGIdock archive lookup failed twice (rc %s): %s' % (r.returncode if r is not None else 'none', last))
+    if not isinstance(res, list) or len(res) != len(searches) or not all(isinstance(x, list) and len(x) == 4 and x[0] == s[0] for x, s in zip(res, searches)):
+        raise RuntimeError('AGIdock archive lookup: malformed answer')
+    return res
+
+
+def index_searches(rows, shas):
+    """-> [[sha256, size, [INDEX db paths]]] for every sha of `shas` with a well-formed INDEX row (one search per (sha, size)); shas without a row: none"""
+    want, out = {}, []
+    for c in rows:
+        if len(c) == INDEX_COLS and c[7] in shas and SHA64.fullmatch(c[7]) and c[6].isdigit():
+            want.setdefault((c[7], int(c[6])), set()).update([c[4]] if c[4].startswith('/') else [])
+    for (sha, size), hints in sorted(want.items()):
+        out.append([sha, size, sorted(hints)])
+    return out
+
+
+def index_db_items(rows, column, root):
+    """-> [(path, size, sha256)] of well-formed INDEX rows whose `column` (4 db, 5 rtx_db) is a *.odb under root (garbled rows, other paths, the NO-DB
+    rows whose rtx_db is their signoff.json: none)"""
+    out = []
+    for c in rows:
+        if len(c) != INDEX_COLS or not SHA64.fullmatch(c[7]) or not c[6].isdigit():
+            continue
+        p = c[column]
+        if p.startswith(root.rstrip('/') + '/') and p.endswith('.odb') and '/../' not in p and '/./' not in p:
+            out.append((p, int(c[6]), c[7]))
+    return out
+
+
+def rtx_verified_report(root=None, cache_path=None, budget_s=None, now=None):
+    """rtx-pro side: hash every rtx_db file of the local INDEX -> report text for the hub ('# rtx-bytes-verified <epoch> ...', then <sha256>\\t<path>\\t
+    <size>\\t<seen epoch> per verified file), or None when the local INDEX is unreadable (the hub copy then goes stale: the guard releases nothing)"""
+    root = root or RTX_ROOT
+    now = time.time() if now is None else now
+    try:
+        lines = open(os.path.join(root, 'INDEX.tsv')).read().splitlines()
+    except OSError:
+        return None
+    items = sorted(set(index_db_items([l.split('\t') for l in lines[1:]], 5, root)))
+    res = verify_bytes([list(x) for x in items], cache_path or os.path.join(STATE, 'rtx_verify_cache.json'),
+                       RTX_VERIFY_BUDGET_S if budget_s is None else budget_s, ARCHIVE_REVERIFY_S, now=now)
+    ok = [(it, r) for it, r in zip(items, res) if r[0] == 'ok']
+    head = '%s %d root=%s files=%d %s\n' % (RTX_REPORT_HEADER, now, root, len(items),
+                                            ' '.join('%s=%d' % kv for kv in sorted(collections.Counter(r[0] for r in res).items())))
+    return head + ''.join('%s\t%s\t%d\t%d\n' % (it[2], it[0], it[1], r[1]) for it, r in ok)
+
+
+def read_rtx_report(path, now=None):
+    """-> ({(sha, path, size): seen_epoch}, None) or (None, reason) when the rtx-pro report is missing, malformed, future-dated or older than
+    RTX_REPORT_MAX_AGE_H"""
+    now = time.time() if now is None else now
+    try:
+        with open(path) as f:
+            m = re.match(re.escape(RTX_REPORT_HEADER) + r' (\d+) ', f.readline())
+            if not m:
+                return None, 'rtx-pro byte report has no %r header' % RTX_REPORT_HEADER
+            age = now - int(m.group(1))
+            if age < -600:
+                return None, 'rtx-pro byte report is dated in the future (%d)' % int(m.group(1))
+            if age > RTX_REPORT_MAX_AGE_H * 3600:
+                return None, 'rtx-pro byte report is %.1f h old (bound %g h)' % (age / 3600, RTX_REPORT_MAX_AGE_H)
+            out = {}
+            for ln in f:
+                a = ln.rstrip('\n').split('\t')
+                if len(a) == 4 and SHA64.fullmatch(a[0]) and a[2].isdigit() and a[3].isdigit():
+                    out[(a[0], a[1], int(a[2]))] = int(a[3])
+            return out, None
+    except OSError as e:
+        return None, 'rtx-pro byte report unreadable: %s' % (e.strerror or e)
+
+
+def under_root(p, root):
+    """p is an absolute, normalised path strictly under root (no '..' / '.' / '//' component can carry it outside)"""
+    return isinstance(p, str) and p.startswith(root.rstrip('/') + '/') and os.path.normpath(p) == p
+
+
+def row_fresh(seen, now):
+    """a list row is kept only when its file was seen in the last ARCHIVED_ROW_MAX_AGE_H (and not in the future)"""
+    return isinstance(seen, (int, float)) and -600 <= now - seen <= ARCHIVED_ROW_MAX_AGE_H * 3600
+
+
+def build_guard_archived(rows, lookup=None, rtx_report=None, counted=(), now=None):
+    """-> text of archived_dbs.txt.  rows: the AGIdock INDEX this drain read; counted: the counted shas (only they are looked up: only they are gated).
+    A sha is listed once per verified copy: AGIdock (archive_lookup over its INDEX size, any path) or rtx-pro (rtx_db column, listed in the rtx-pro report
+    with the very (sha, path, size) of an INDEX row and seen within ARCHIVED_ROW_MAX_AGE_H).  An exception from the lookup or an untrusted rtx-pro report
+    -> '# archived-bytes-UNVERIFIED <epoch> <reason>' and no row."""
+    now = time.time() if now is None else now
+    searches = index_searches(rows, set(counted))
+    rtx_rows = set((sha, p, size) for p, size, sha in index_db_items(rows, 5, RTX_ROOT))
+
+    def unverified(why):
+        return '%s %d %s\n' % (ARCHIVED_UNVERIFIED, now, re.sub(r'\s+', ' ', why)[:300])
+    try:
+        res = (lookup or agidock_lookup)(searches)
+        if len(res) != len(searches):
+            raise RuntimeError('%d answers for %d searches' % (len(res), len(searches)))
+    except Exception as e:      # noqa: BLE001 -- any failure: nothing is verified
+        return unverified('AGIdock archive lookup failed: %s' % e)
+    rtx, why = read_rtx_report(rtx_report or os.path.join(STATE, 'rtx_verified_dbs.txt'), now=now)
+    if rtx is None:
+        return unverified(why)
+    lines = ['%s\tagidock\t%s\t%d\t%d\n' % (r[0], r[2], s[1], r[3]) for s, r in zip(searches, res)
+             if r[1] == 'ok' and r[0] == s[0] and under_root(r[2], AGI_ROOT) and row_fresh(r[3], now)]
+    rtx_ok = [(k, v) for k, v in sorted(rtx.items()) if k in rtx_rows and row_fresh(v, now)]
+    lines += ['%s\trtx-pro\t%s\t%d\t%d\n' % (k[0], k[1], k[2], v) for k, v in rtx_ok]
+    st = collections.Counter(r[1] for r in res)
+    head = '%s %d agidock=%d/%d rtx-pro=%d/%d counted_listed=%d/%d (agidock %s)\n' % (
+        ARCHIVED_HEADER, now, st['ok'], len(searches), len(rtx_ok), len(rtx_rows),
+        len({l.split('\t')[0] for l in lines} & set(counted)), len(set(counted)), ' '.join('%s=%d' % kv for kv in sorted(st.items())))
+    return head + ''.join(sorted(lines))
+
+
+_ALERTED = {}
+
+
+def alert(msg, key=None):
+    """ALERT line in the drain log, and a COORD post at most once per hour per key (post.sh; never raises)"""
+    say('ALERT ' + msg)
+    k = key or msg
+    if time.time() - _ALERTED.get(k, 0) < 3600:
+        return
+    _ALERTED[k] = time.time()
+    try:
+        post('ALERT ' + msg)
+    except Exception as e:      # noqa: BLE001
+        say('alert post failed: %s' % e)
+
+
+def push_guard_file(out, name, hosts, epoch):
+    """copy a guard list to every build host's ~/.local/state/ot-delete-guard/<name>: scp to <name>.new, then install it ONLY when the copy succeeded and
+    the .new's header epoch (field 3) is `epoch`, this run's: a stale .new left by an earlier failed copy is never installed.  -> [(host, why)] failures"""
+    bad = []
+    for h in hosts:
+        try:
+            r = subprocess.run(SCP + [out, '%s:.local/state/ot-delete-guard/%s.new' % (h, name)], timeout=120, capture_output=True)
+            if r.returncode:
+                bad.append((h, 'copy failed rc %d' % r.returncode))
+                continue
+            chk = ('f="$HOME/.local/state/ot-delete-guard/%s"; [ "$(head -n 1 "$f.new" | cut -d " " -f 3)" = "%d" ] && mv -f "$f.new" "$f"' % (name, epoch))
+            r = subprocess.run(SSH + [h, chk], timeout=120, capture_output=True)
+            if r.returncode:
+                bad.append((h, 'not installed: %s.new is not this run\'s list (epoch %d) or mv failed' % (name, epoch)))
+        except Exception as e:      # noqa: BLE001
+            bad.append((h, str(e)[-200:]))
+    for h, why in bad:
+        alert('guard %s push to %s: %s (the host keeps its old list, which ages out: counted databases stay refused)' % (name, h, why), key='push ' + h)
+    return bad
+
+
+def write_guard_archived(rows, hosts, push=True, lookup=None, now=None):
+    """hub, every drain: archived_dbs.txt (build_guard_archived) -> ~/.local/state/ot-delete-guard and every build host.  -> its header line, or None
+    when another run holds archive_verify.lock (e.g. a manual `verify-archive --budget-s N` warm-up): the list stays as it was."""
+    d = os.path.join(HOME, '.local/state/ot-delete-guard')
+    os.makedirs(d, exist_ok=True)
+    os.makedirs(STATE, exist_ok=True)
+    now = int(time.time() if now is None else now)
+    with open(os.path.join(STATE, 'archive_verify.lock'), 'a') as lk:
+        try:
+            fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            return None
+        counted = set()
+        try:
+            counted = {l.split('\t')[0] for l in open(os.path.join(d, 'counted_dbs.txt')) if SHA64.match(l)}
+        except OSError:
+            pass
+        text = build_guard_archived(rows, lookup=lookup, counted=counted, now=now)
+        out = os.path.join(d, 'archived_dbs.txt')
+        with open(out + '.tmp', 'w') as f:
+            f.write(text)
+        os.replace(out + '.tmp', out)
+    head = text.split('\n', 1)[0]
+    if not text.startswith(ARCHIVED_HEADER + ' '):
+        alert('guard archived list NOT verified (every counted database stays undeletable): %s' % head[:300], key='archived-unverified')
+    if push:
+        push_guard_file(out, 'archived_dbs.txt', hosts, now)
+    return head
+
+
+def archive_lookup_cli(shas_file, rows, lookup, out=None):
+    """`archive-lookup --shas FILE`: the same lookup the builder uses.  stdout: sha<TAB>path<TAB>size<TAB>verified epoch per verified copy; stderr: one line per
+    sha without one (NOT-IN-INDEX, none, sha, pending).  -> 0"""
+    out = out or sys.stdout
+    shas = [l.split()[0] for l in open(shas_file) if l.split() and SHA64.fullmatch(l.split()[0])]
+    searches = index_searches(rows, set(shas))
+    res = lookup(searches)
+    found = set()
+    for s, r in zip(searches, res):
+        if r[1] == 'ok' and r[0] == s[0]:
+            found.add(s[0])
+            out.write('%s\t%s\t%d\t%d\n' % (s[0], r[2], s[1], r[3]))
+    have = {s[0] for s in searches}
+    for sha in shas:
+        if sha not in found:
+            st = ','.join(r[1] for s, r in zip(searches, res) if s[0] == sha) if sha in have else 'NOT-IN-INDEX'
+            sys.stderr.write('%s\t%s\n' % (sha, st))
+    return 0
+
+
+def send_rtx_verified(hub, report=None):
+    """rtx-pro, each rtx-pull before the pulls: rtx_verified_report -> the hub's rtx_verified_dbs.txt (no report, or a failed send, leaves the hub copy to
+    age out: the guard then releases nothing).  -> True when sent"""
+    try:
+        text = report if report is not None else rtx_verified_report()
+        if text is None:
+            say('rtx byte report: local INDEX unreadable, nothing sent')
+            return False
+        subprocess.run(SSH + [hub, 'cat > .local/state/ot-auto-export/rtx_verified_dbs.txt.new && mv -f .local/state/ot-auto-export/rtx_verified_dbs.txt.new .local/state/ot-auto-export/rtx_verified_dbs.txt'],
+                       input=text, text=True, timeout=300, check=True)
+        say('rtx byte report sent: %s' % text.split('\n', 1)[0])
+        return True
+    except Exception as e:      # noqa: BLE001 -- never stops the pull
+        say('rtx byte report: %s' % e)
+        return False
+
+
 def unreadable(files, hs):
     """-> '' or 'path: reason' of the first record file the host could not hash (probe value [None, reason])"""
     for d, f in files:
@@ -2333,6 +2980,11 @@ def drain(a):
         write_guard_exported(L, rows, HOSTS)
     except Exception as e:
         say('guard exported list: %s' % e)
+    try:          # ARCHIVED-BYTES 12-16: the counted-db guard's release list (verified archive bytes only)
+        if not getattr(a, 'list_only', False):
+            write_guard_archived(rows, HOSTS)
+    except Exception as e:      # noqa: BLE001 -- the hosts' copy then ages out and the guard releases nothing
+        say('guard archived list: %s' % e)
     if a.evidence:
         evidence_backfill(L, a.budget_s)
         return 0
@@ -2392,18 +3044,24 @@ def drain(a):
             if repoll:
                 poll_spool()
 
+    marker_dead = set()      # hosts whose refusal marker probe already failed in this drain: not tried again (an unreachable host stalled every refusal)
+
     def pick(cands):
         todo = []
         named, held_ = receipt_handover(), export_hold()
+        prune_counted_name_blocked(L, rows)
         for u in cands:
             if 'err' not in u:
                 _why = export_hold_err(u, held_) or receipt_scope_err(u, named)
                 if _why:
                     u['err'] = _why
             if 'err' in u:
-                if u.get('via') == 'spool':
-                    say('spool %s:%s skipped: %s' % (u['host'], u.get('signoff'), u['err']))
+                _line = skip_note(L, u)
+                if _line:
+                    say(_line)
                 continue
+            if u.get('via') in ('scan', 'stage1') and str(u.get('record')) in (L.get('counted_name_blocked') or {}):
+                continue          # COORD R83 (4): already refused as a second database of a counted name; only a lane's spool enqueue reaches it
             key = '%s:%s' % (u['host'], u['odb'])
             prev = L['units'].get(key, {})
             k2 = supersede_key(key, u['record']) if isinstance(u.get('record'), str) else None
@@ -2413,6 +3071,9 @@ def drain(a):
             if (u.get('hint') or {}).get('supersede_die') and isinstance(u.get('record'), str):
                 k3 = wrongdie_key(key, u['record'], wd_die(u, rows))   # WRONG-DIE-SUPERSEDE: own ledger unit; decided on the hashed bytes in export_one
                 key, prev = k3, L['units'].get(k3) or {}
+                u['supersedes'] = prev.get('supersedes') or ['-']
+            elif (u.get('hint') or {}).get('regate_supersede') and k2:      # REGATE-SUPERSEDE 12-18: own ledger unit; decided on the hashed bytes in export_one
+                key, prev = k2, L['units'].get(k2) or {}
                 u['supersedes'] = prev.get('supersedes') or ['-']
             elif k2 in L['units']:                     # SUPERSEDE-RECORD: this record already has its own unit (err: retried like any unit)
                 key, prev = k2, L['units'][k2] or {}
@@ -2471,11 +3132,36 @@ def drain(a):
         k2 = supersede_key(key, u['record']) if isinstance(u.get('record'), str) else None
         sup = superseded_records(L, u, osha, rows)
         own = L['units'].get(k2) or {} if k2 else {}
+        _why = counted_name_err(u, rows, osha)
+        if _why:
+            # {record: {odb, blocker}}: pick() skips the record from now on (no re-hash on every scan tick of the 72 h window, no second log line, no second
+            # marker); a spool enqueue is not affected.  Saved BEFORE the log line and the marker, so a crash after them cannot repeat them.
+            _blk = counted_name_blocker(u, rows, osha)
+            L.setdefault('counted_name_blocked', {})[str(u.get('record'))] = dict(odb=osha, blocker=str(_blk[3]) if _blk else '')
+            if not a.list_only:
+                save_ledger(L)
+            _text = refusal_text(u, rows, osha)
+            say('%s %s:%s: %s' % (u.get('via'), u.get('host'), u.get('signoff'), _text))
+            if not a.list_only:
+                if u['host'] not in marker_dead:
+                    try:        # LANE-VISIBLE: the kit's own stage1 dir gets the same text (the lane that owns the kit reads it there); best effort, short timeout
+                        probe(u['host'], 'refusal', dict(signoff=u['signoff'], text=_text), timeout=MARKER_TIMEOUT_S)
+                    except Exception as e:      # noqa: BLE001
+                        marker_dead.add(u['host'])
+                        say('refusal marker %s: %s (no more marker tries on %s in this drain)' % (u.get('signoff'), e, u['host']))
+            return
         wd = None
         if (u.get('hint') or {}).get('supersede_die'):
             wd, _why = wrongdie_supersedes(L, u, osha, rows)
             if not wd:
                 say('wrong-die supersede %s record %s: refused, %s' % (key, str(u.get('record'))[:12], _why))
+                u.pop('supersedes', None)
+                return
+        rg = None
+        if (u.get('hint') or {}).get('regate_supersede') and not wd:
+            rg, _why = regate_supersedes(L, u, osha, infer(u, rows)[0], rows, shas.get('6_final.v'))
+            if not rg:
+                say('regate supersede %s record %s: refused, %s' % (key, str(u.get('record'))[:12], _why))
                 u.pop('supersedes', None)
                 return
         if wd:
@@ -2486,6 +3172,10 @@ def drain(a):
             key = wrongdie_key(key, u['record'], wdie)
             u['supersedes'] = wd
             u['superseded_die'] = u['hint']['supersede_die']
+        elif rg:
+            key = k2
+            u['supersedes'] = rg
+            u['regate'] = True
         elif sup or (u.get('supersedes') and own.get('odb_sha') == osha):
             key = k2
             u['supersedes'] = sup or own.get('supersedes') or u['supersedes']
@@ -2514,8 +3204,10 @@ def drain(a):
             'SIGNED' if u.get('verdict') in (None, 'SIGNED') else 'EXPORTED, count decided by the counter gates (record verdict %s)' % u['verdict'], u.get('tt'), ff_text(u),
             u.get('lec_status') or '-', ' DRV %s informational (OWNER 12-01)' % u['drv_info'] if u.get('drv_info') else '',
             ' SUPERSEDES record %s of the same ODB (archived record %s; its unit and row are kept)' % (','.join(x[:12] for x in u['supersedes']), 'has no short scan, this ROUTED record has one' if u.get('verdict') != 'SIGNED' else 'not SIGNED')
-            if u.get('supersedes') and not u.get('superseded_die') else
+            if u.get('supersedes') and not u.get('superseded_die') and not u.get('regate') else
             ' SUPERSEDES the row of the same ODB filed under die %s (record %s; its unit and row are kept, WRONG-DIE-SUPERSEDE 12-14)' % (u['superseded_die'], ','.join(x[:12] for x in u['supersedes']))
+            if u.get('supersedes') and u.get('superseded_die') else
+            ' SUPERSEDES the TIER-ROUTED row of the same ODB and die (record %s; its unit and row are kept, REGATE-SUPERSEDE 12-18: export gate passes now)' % ','.join(x[:12] for x in u['supersedes'])
             if u.get('supersedes') else ''))
         if u.get('tier') == 'ROUTED':      # TIER-ROUTED 12-06: label the explorer row; no R-MINIMAL token, so the counter never reads it as a declared sign-off
             u['src'] = u['src'].replace(' R-MINIMAL ', ' TIER-ROUTED[router DRC %s, NOT signed off%s] ' % (u.get('drc_router'), ', ' + u['drc_gate'] if u.get('drc_gate') else ''), 1)
@@ -2524,6 +3216,7 @@ def drain(a):
         listed.append(u)
         if a.list_only:
             return
+        grt_layer_row(die, el, osha, u)
         say('export %s/%s from %s:%s' % (die, u['unit'], u['host'], u['signoff']))
         err = export_agi_meta(u)
         if err:
@@ -2686,6 +3379,7 @@ def rtx_pull(a):
             say('pending routed LEC refresh deferred', exc)
     if getattr(a, 'refresh_lec_only', False):
         return 0
+    send_rtx_verified(a.hub)
     make_room()
     reports = []
     er = subprocess.run(SSH + [a.hub, 'cat .local/state/ot-auto-export/evidence_rtx.json'], capture_output=True, text=True, timeout=120)
@@ -2853,6 +3547,7 @@ def main(argv=None):
     e.add_argument('--element')
     e.add_argument('--kind', choices=('t', 'c'))
     e.add_argument('--supersede-die', dest='supersede_die', help='the WRONG die an earlier export of this database was filed under; --die (a plan die) is optional, the drain infers it otherwise')
+    e.add_argument('--regate-supersede', dest='regate_supersede', action='store_true', help='replace a same-die, same-database TIER-ROUTED INDEX row by this SIGNED record once its export gate passes (the drain refuses otherwise; the old row is kept)')
     d = sub.add_parser('drain')
     d.add_argument('--scan', action='store_true')
     d.add_argument('--list-only', action='store_true')
@@ -2865,7 +3560,19 @@ def main(argv=None):
     r.add_argument('--record', help='exact signoff digest for a targeted pending evidence refresh')
     sub.add_parser('refresh-pending-lec', help=argparse.SUPPRESS)
     sub.add_parser('view-packs', help='cut + publish the queued routed-layout packs (started by the drain)')
+    v = sub.add_parser('verify-archive', help='hub: rebuild + push archived_dbs.txt now (warm-up: --budget-s N hashes AGIdock copies for N s)')
+    v.add_argument('--budget-s', type=float, default=ARCHIVE_VERIFY_BUDGET_S)
+    v.add_argument('--no-push', action='store_true')
+    lu = sub.add_parser('archive-lookup', help='hub: content lookup of shas on AGIdock (sha<TAB>path<TAB>size<TAB>verified per found copy; the census tool)')
+    lu.add_argument('--shas', required=True, help='file: one sha256 per line (first column); sizes come from the AGIdock INDEX')
+    lu.add_argument('--budget-s', type=float, default=ARCHIVE_VERIFY_BUDGET_S)
     a = ap.parse_args(argv)
+    if a.cmd == 'verify-archive':
+        head = write_guard_archived(agi_index(), HOSTS, push=not a.no_push, lookup=lambda s: agidock_lookup(s, a.budget_s))
+        print(head or 'another verification holds archive_verify.lock: nothing written')
+        return 0 if head and head.startswith(ARCHIVED_HEADER + ' ') else 1
+    if a.cmd == 'archive-lookup':
+        return archive_lookup_cli(a.shas, agi_index(), lambda s: agidock_lookup(s, a.budget_s))
     if a.cmd == 'refresh-pending-lec':
         print(refresh_pending_lec(json.load(sys.stdin)))
         return 0
@@ -2879,7 +3586,10 @@ def main(argv=None):
             return 2
         if a.supersede_die and a.die is None:
             print('no --die: the drain infers the die with infer() and refuses when it equals %s' % a.supersede_die)
-        p = enqueue(a.signoff, die=a.die, element=a.element, kind=a.kind, supersede_die=a.supersede_die)
+        if a.regate_supersede and (a.supersede_die or (a.die is not None and a.die not in DIES)):
+            print('--regate-supersede excludes --supersede-die and needs --die (when given) to be a plan die (%s): nothing queued' % ', '.join(DIES))
+            return 2
+        p = enqueue(a.signoff, die=a.die, element=a.element, kind=a.kind, supersede_die=a.supersede_die, regate_supersede=a.regate_supersede)
         print(p or 'not R-MINIMAL SIGNED: nothing queued')
         return 0
     return drain(a) if a.cmd == 'drain' else rtx_pull(a)

@@ -80,6 +80,20 @@ def _num(x):
     return v if math.isfinite(v) and abs(v) < TIMING_ABS_MAX_PS else None
 
 
+def unclocked_reason(rec, corner):
+    """An unclocked capture pin is outside STA's path census. CK_ERRORS alone can also
+    mean multiple clocks or an unavailable arrival property, so do not use that total."""
+    data = (rec.get("corners") or {}).get(corner)
+    for row in (data, rec.get("ff_census") if corner == "ff" else None):
+        if not isinstance(row, dict):
+            continue
+        checks = row.get("check_setup")
+        for count in (row.get("ck_unclocked"), checks.get("unclocked") if isinstance(checks, dict) else None):
+            if count is not None and _num(count) != 0:
+                return f"{corner.upper()} unclocked register/latch pins: {count}, incomplete timing census"
+    return ""
+
+
 def internal_hold_measurement(rec):
     """Complete native internal census, or a complete nonnegative all-path bound.
 
@@ -123,11 +137,12 @@ def internal_hold_measurement(rec):
         source = c.get("source") or "typed internal hold summary"
     # a worst slack that prints as -0.00 ps is below the 0.01 ps resolution of the census (lep_west 12-08: two reg-to-reg ends, core_n 2,
     # core_wns -0.00): n > 0 with w == 0 is a complete census, not an ambiguous one.  n > 0 with a positive w stays ambiguous.
-    valid = (complete and w is not None and n is not None and n >= 0 and n.is_integer()
+    gap = unclocked_reason(rec, "ff")
+    valid = (not gap and complete and w is not None and n is not None and n >= 0 and n.is_integer()
              and ((n == 0 and w >= 0) or (n > 0 and w <= 0)))
     return dict(schema="opentallas.internal_ff_hold.v1", complete=bool(valid),
                 wns_ps=w if valid else None, violators=int(n) if valid else None,
-                source=source, reason=None if valid else "missing or ambiguous complete internal FF measurement")
+                source=source, reason=None if valid else (gap or "missing or ambiguous complete internal FF measurement"))
 
 
 def boundary_hold_metric(rec):
@@ -161,6 +176,8 @@ def metrics(rec):
         tt = _num(st.get("sdc_wns_ps"))
     if tt is None:
         tt = _num(rec.get("tt_wns"))
+    if unclocked_reason(rec, "tt"):
+        tt = None
     internal = internal_hold_measurement(rec)
     ff, src = internal["wns_ps"], internal["source"]
     return (None if drc is None else int(drc)), tt, ff, src
@@ -345,12 +362,17 @@ def judge(rec, die=None):
     reasons = []
     if gates["drc"] != "PASS":
         reasons.append(f"drc: {gates['drc']}" + ("" if drc is None else f" {drc}"))
-    if pprob:
+    tt_gap, ff_gap = unclocked_reason(rec, "tt"), unclocked_reason(rec, "ff")
+    if tt_gap:
+        reasons.append(f"setup_tt: NOT RUN ({tt_gap})")
+    elif pprob:
         reasons.append(f"setup_tt: FAIL period: {pprob}")
     elif gates["setup_tt"] != "PASS":
         reasons.append(f"setup_tt: {gates['setup_tt']}" + ("" if tt is None else f" WNS {tt:+.2f} ps < -{tol:g} "
                                                             + (f"at signed period {sp:g} ps" if sp is not None else f"(P_die {die_period_ps(die):g} ps)")))
-    if gates["hold_ff"] != "PASS":
+    if ff_gap:
+        reasons.append(f"hold_ff: NOT RUN ({ff_gap})")
+    elif gates["hold_ff"] != "PASS":
         reasons.append(f"hold_ff: {gates['hold_ff']}" + ("" if ff is None else f" WNS {ff:+.2f} ps < {HOLD_MIN_PS:g}"))
     pgx = pg_connectivity_problem(rec)
     if pgx:

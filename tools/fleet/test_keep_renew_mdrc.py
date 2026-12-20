@@ -99,20 +99,21 @@ def test_owner_marker_on_a_fail_run_stays_absolute(monkeypatch, tmp_path):
 
 
 def test_removed_marker_does_not_make_an_old_entry_new_again(tmp_path):
+    # Test marker age on a healthy disk. The disk alarm has its own autoscope tests.
     d = tmp_path / "LANE" / "old"
     d.mkdir(parents=True)
     f = d / "out.db"
     f.write_text("x")
     _at(f, 40)
     os.utime(d, (NOW, NOW))                                          # the dir's own mtime, as a marker removal leaves it
-    out = _run(tmp_path, "--apply")
+    out = _run(tmp_path, "--apply", KEEP_RENEW_DISK_ALARM_GB="0")
     assert out["added"] == 0 and not (d / MK).exists()
     g = tmp_path / "LANE" / "fresh"
     g.mkdir()
     h = g / "o.db"
     h.write_text("x")
     _at(h, 2)
-    assert _run(tmp_path, "--apply")["added"] == 1
+    assert _run(tmp_path, "--apply", KEEP_RENEW_DISK_ALARM_GB="0")["added"] == 1
 
 
 def _stale_marker(path, text="merged-DRC evidence (keep_renew, live or undecided run)"):
@@ -157,3 +158,12 @@ def test_rec_dirs_at_any_depth_are_protected(monkeypatch, tmp_path):
     _guard(monkeypatch, tmp_path)
     assert "keep marker" in (T.refuse(deep / "r.json") or "")
     assert T.refuse(runs["f"] / "mgd" / "big.gds") is None
+
+
+# OWNER RULE 6 (COORD 12-18): the default delete guard no longer applies the marker / 48 h kit recency / copied-data ctime holds.  These tests exercise those rules as
+# the opt-in rules they now are (G.KEEP_MARKERS, G.KIT_SCOPE_RECENT_H, G.RECENT_CTIME; OT_GUARD_KEEP_MARKERS=1 etc. in the environment).
+@pytest.fixture(autouse=True)
+def _rule6_opt_in(monkeypatch):
+    monkeypatch.setattr(T.G, "KEEP_MARKERS", True)
+    monkeypatch.setattr(T.G, "KIT_SCOPE_RECENT_H", 48.0)
+    monkeypatch.setattr(T.G, "RECENT_CTIME", True)

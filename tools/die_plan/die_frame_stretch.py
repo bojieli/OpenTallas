@@ -51,7 +51,10 @@ POINT_KEYS = {"xy", "xy_um", "pin_xy_um", "tap_um", "sites_um", "bit_sites_um", 
               "root_um", "relay_sites", "tap", "origin_um"}
 RECT_KEYS = {"rect_um", "rects_um", "origin_rect_um", "reseated_from_um", "resited_from_um", "resized_from_um",
              "tap_windows_um", "band_tap_windows_um", "keepouts_um", "tap_reserved_um", "box_um", "bbox_um", "exclude_um",
-             "esd_um", "core_strip_um", "phy_macro_um"}
+             "esd_um", "core_strip_um", "phy_macro_um",
+             # KV-CLAND-CLIP 12-16: the remaining band-history rects, so a stretched type does not leave them in the
+             # old frame beside a moved rect_um -- the exact defect the KV-AREA 12-08 note below records for other rows
+             "halo_repaired_from_um", "repaired_from_um", "band_anchored_from_um"}
 BOX_PARENTS = {"hard_cores", "contents"}          # rigid bodies: origin_um + outline_um
 RIGID_RECT_PARENTS = {"macro_under_ft"}           # rigid rect_um
 # KV-AREA 12-08 (gates A / C1-C3): rows the walker did not know, so they stayed in the old frame inside stretched types, silently

@@ -35,6 +35,8 @@ SKIP_FILE = lambda p: p.name.startswith("test_") or p.name == "schema.py" or p.n
 # Key = (file, dotted path prefix); "" = every read in that file.  A prefix matches the path itself and everything below it.
 _MANIFEST = "reads the as-built / bind manifest (opentallas as-built JSON), which the code calls plan/raw; a die plan has no 'asbuilt' key"
 _CORE = "dict named plan/raw here is a core-infra / hook plan (core_tree, cells, clock_ndr ...), not a die plan"
+_CLAND_GEOM = ("read-only use of clock_landing_plan's in-memory helper key: frame_shift.bus_windows takes the face window from "
+               "it when the landing planner has already resolved one, and never writes it")
 NOT_PLAN = {
     ("halo_check.py", "name"): "top-level die name of a plan (plan.get('die') or plan.get('name')) used only to recognise the KV die; not a schema key read for content",
     ("reflow_kv.py", "partitions.*.orientation"): "legacy fallback `p.get('orient') or p.get('orientation')`: the plan key is partitions[].orient; 'orientation' is only an old-fork spelling",
@@ -51,6 +53,9 @@ NOT_PLAN = {
     ("tree_precheck.py", "asbuilt"): _MANIFEST,
     ("adv_gpl_td.py", "types"): "legacy fallback `plan.get('partition_types') or plan.get('types')`: the 'types' spelling is not a plan key",
     ("clock_landing_plan.py", "partition_types.*._cland_geom"): "underscore key is derived in memory by the landing planner on P.types, never plan input",
+    ("frame_shift.py", "partition_types.*._cland_geom"): _CLAND_GEOM,
+    ("frame_shift.py", "partition_types.*._cland_geom.*.face"): _CLAND_GEOM,
+    ("frame_shift.py", "partition_types.*._cland_geom.*.window_um"): _CLAND_GEOM,
     ("core_clock_contract.py", ""): "core clock contract record (pins/signed/signoff_*), not a die plan",
     ("core_clock_routing.py", ""): _CORE,
     ("core_infra.py", ""): _CORE,

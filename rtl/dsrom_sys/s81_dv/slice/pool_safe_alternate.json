@@ -5,10 +5,10 @@
   "table_bits_per_copy": 1,
   "generator": "tools/s81_dv/rtlgap_sukv_1021/pool_safe_source.py",
   "inputs_sha256": {
-    "tools/s81_dv/rtlgap_sukv_1021/pool_safe_template.sv": "cfe1e6419bb8795d32aaeaf16e04dc55a78dd0fd3e3679152a51f964eb18c1f4",
-    "rtl/hdc/v41x/ot_hdc_v41x_sfu.sv": "804cf233a0e051d0d72fb3cf1a8b11d3e8c65bdbab3d8f664d98c07ae7c8797b"
+    "tools/s81_dv/rtlgap_sukv_1021/pool_safe_template.sv": "9d112ee363670e195f9adf4a01fe037e8f2a0ca1007d08ddcde380fe2ee58ec2",
+    "rtl/hdc/v41x/ot_hdc_v41x_sfu.sv": "87bf127acbbf7f1f2cc979de493ef8d4a8b77f7747250be624f2098bf7e965d5"
   },
-  "generated_sha256": "2f559615fe955c50de48ccae3effb5f1fb574dfa9883bb1466c402d28cd05ea4",
+  "generated_sha256": "d60742c6d2dad5501749874a1dfb969293d16527ecf375674742220d7895d59a",
   "unit_latency": {
     "add": 6,
     "mul": 7,

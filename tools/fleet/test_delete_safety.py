@@ -29,6 +29,12 @@ def _old(path):
     os.utime(path, (1, 1))
 
 
+def _later(monkeypatch, days=2):
+    """os.utime ages the mtime but its own call moves the ctime to now, and the recent-write guard tests ctime too (FLEET-FIX 12-17): the fixture is idle
+    only if the guard's clock has moved on.  Move the guard's clock (the G.CLOCK seam), never the guard's rule."""
+    monkeypatch.setattr(G, "CLOCK", lambda: time.time() + days * 86400)
+
+
 def test_docker_without_an_answer_refuses(monkeypatch, tmp_path):
     _env(monkeypatch, mounts=None)
     d = _dir(tmp_path)
@@ -54,7 +60,7 @@ def test_docker_timeout_and_error_are_none_missing_binary_is_empty(monkeypatch):
 
 def test_recent_scan_that_does_not_finish_refuses(monkeypatch, tmp_path):
     _env(monkeypatch, recent=15)
-    d = _dir(tmp_path); _old(d)
+    d = _dir(tmp_path); _old(d); _later(monkeypatch)
     real = subprocess.run
     def slow(cmd, *a, **k):
         if cmd[0] == "find":

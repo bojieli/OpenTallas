@@ -23,6 +23,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parents[1]))
 import schema as S  # noqa: E402
 import check as C  # noqa: E402
+import plan_prov as PROV  # noqa: E402
 import ft_seam_fix as SF  # noqa: E402
 
 import os as _os_cbc, sys as _sys_cbc
@@ -322,7 +323,7 @@ def main(argv=None):
     led["after"] = [[x[0], round(x[1], 1), list(x[2] or []), x[3], x[4]] for x in rest]
     led["latency_delta"] = {l: [lat0[l].get("cycles"), raw["latency"]["lanes"][l].get("cycles")]
                             for l in raw["latency"]["lanes"] if lat0.get(l) != raw["latency"]["lanes"][l]}
-    raw["note"] = "S81-LEAF-PLAN ft_hop_fix <- " + raw.get("note", "")[:200]
+    PROV.stamp(raw, "S81-LEAF-PLAN", __file__, a.plan, argv)
     Path(a.out).write_text(json.dumps(raw) + "\n")
     Path(a.ledger).write_text(json.dumps(led, indent=1) + "\n")
     print("hops > %g: %d on %d lanes; grown %d types; after: %d hops on %d lanes; lanes re-priced %d" % (
