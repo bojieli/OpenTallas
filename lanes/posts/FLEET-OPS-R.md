@@ -6867,3 +6867,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel2 | 75 / 1007 | 502 | 375.01 / 112 | ? / ? | MEM<100GB
 - 2026-12-20 14:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-20 14:22 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 83.828606629 s (samples 178.992067866,83.828606629,82.998522738, io PSI avg10/avg60 3.58 4.05) at 22:16Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-20 14:36 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 50.058625621 s (samples 141.689110227,50.058625621,9.377072067, io PSI avg10/avg60 1.58 2.63) at 22:32Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
