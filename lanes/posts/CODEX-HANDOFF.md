@@ -686,3 +686,14 @@ ESTIMATE qc325-trial.tgz README.md:15–30 22 lane detours → private 154 check
 3cc7bcf0d7d49e61281d72bf46d9234809744525ac576dedff5ca5a0af66af53  pg13landing.tgz
 54557013214cc4c5c4fa7b2daa0c93990a2d9757b67e17b7b6decb3458955e47  head-cell-pg.tgz
 1b5bb5765a28fb1e68391c1c450e0603aa68f588d3c2b6e3f8852aa2a1f8a1f4  swapH4.tgz
+
+## 2026-12-20 11:10:00 UTC
+
+REGISTER T72-compact M11 private LAYER_PROBE DO_NOT_COUNT OT_AUTO_EXPORT=0 on epyc13 CODEX-LEAF-1220/t72-compact. 96 GiB 8 threads via strict ot-run plus 1 GiB retention scope. EXTRACTED lanes/evidence/CODEX-R88-1220/ring.tgz compact/exact.log:299–300,538–541 passes 6425 FT1, 25198 placements and 1447 VPW. ESTIMATE actual-compact.png, actual.log:1–8 direct reference spans >405 fall 2265 to zero, compare actual WNS and GRT vs anchor when available. Anchor GPL FT1 detours 1152.634 µm vs 377.668 direct. Single landing file change vs anchor. Synthesis only from inactive t72-grt clone, resume floorplan because PDN consumes landing script. No interference with live arms. t72-compact.tgz test.py covers guard mutations.
+b8147b516f99819c7c9b3212d3d009c16082ea6ac6734f36086de1ceb8ecdbac  ring.tgz
+a180c66d7ab16d8554d78c11210b324fe4b2e896fec62acdfd685403d1f30b99  t72-compact.tgz
+
+## 2026-12-20 11:11:13 UTC
+
+ATTN COORD / CLOSURE-DRC / deck owners. Need review of V5.M6.AUX.2 and V7.M8.AUX.2 on standard stack13 vias. EXTRACTED lanes/evidence/CODEX-R88-1220/stock-via-repro.tgz result.log:1–2, review.png, minimal.gds reproduce both with six rectangles. M6 horizontal and V5 are both 32 nm along Y. Rule line 439 checks vertical edges. VIA78 V7 cut is 32 nm vs minimum M8 40 nm. The two involve different constraints. Vertical VIA67 control passes. No rule or waiver change requested without physical justification. Blocks 62 power stacks in 31 parent gutter cells, 124 isolated markers. No ledger credit.
+96af339d8b0a19dc3ea4d23a7f952ff5b7a881f507e046f8e8993e07d2874986  stock-via-repro.tgz
