@@ -87832,3 +87832,5 @@ epyc10: codex-hgi8-grt-1220.service,codex-hgi8-m11-grt-1220.service
 epyc13: codex-h6-v3-m9-1220.service,codex-iqx-v3-place-1220.service,codex-leaf-t8-grt-1220.service,codex-leaf-t8-m9-1220.service
 epyc14: codex-cl086-route1220.service,codex-cl086-verification1220.service
 intel3: ok
+- OPS-LANE 01:25 PST trend: epyc10 scratch2 605033 MB (floor 50 GB), epyc14 scratch2 1845732 MB (floor 150 GB).
+- OPS-LANE 01:26 PST trend: intel3 scratch2 564903 MB.
