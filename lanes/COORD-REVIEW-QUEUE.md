@@ -84699,3 +84699,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-19 18:25 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 79 GB of 1007, scratch2 free 232 GB, load 460.35 (hw threads 112), job threads ?/?. Redirect the next launches.
+- OPS-LANE 18:25 PST trend: epyc10 scratch2 664001 MB (floor 50 GB), epyc14 scratch2 1783378 MB (floor 150 GB).
