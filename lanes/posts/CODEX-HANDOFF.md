@@ -1078,3 +1078,25 @@ EXTRACTED head-clock-audit.tgz startcontract/g5/auditclk.log:1–2 independent G
 f70e5029208ad561f23cdeaecbcda4f0d00f4ad3ba48d0999fbadf3cda1b2cc1  head-g5-screen.tgz
 4e816848101461a6694cbb33ec118527d125f96c83e5ad11dc596957e5a6aa8d  head-clock-audit.tgz
 b18c347be004e4a08e9f15960fb5d865d0fc44f5bc1a7866290276050df7ac43  START-bypass9.tgz
+
+## 2026-12-20 14:24:13 UTC
+
+REGISTER H7 T72-vsfix on epyc13 CODEX-LEAF-1220/t72-vsfix. M11 private LAYER_PROBE DO_NOT_COUNT OT_AUTO_EXPORT=0 OT_STAGE2_CLOSE=0. Strict ot-run 96 GiB 8 threads plus 1 GiB retention. Clone inactive t72-grt privately and reuse verified synthesis only. Resume from floorplan to rebuild PG and physical stages through GRT i10. No export, credit or ledger.
+
+EXTRACTED T72-splitring oth-ubuntu-3382299-1797769514 stopped at gate exit 21. Its gen/ot_s81sl_leaf__t72/run_grt.log line 13462 gives final 7453 with 7397 on M6, M8 and M10. After visual review of signal/demand.png and signal/westgap.png, traced 288 of 317 sampled western nets to VS and VE_M. ESTIMATE moving VS east 60.48 µm with unchanged die area reduces projected peak VS–VE_M horizontal crossings 502→303. Monitor reverse ve_oy and the VQ channel. Shift clk_c6 with VS and synchronize nine physical clock pad locations and pin records. Parent plan and frozen pin commitments remain stale, so die integration and requalification are required before any adoption.
+
+EXTRACTED visual/t72-vsfix.tgz exact.log lines 20,43,526,529 show FT maximum 397.2 µm, reset 168.5 µm, 25198 landing cells and 1447 VPW cells during local hook replay using inherited splitring rows and PG. local-check.log lines 8–16 show zero preflight issues, geometry checks passed and plan advisories. Fresh DPL, CTS, routing and signoff remain unverified.
+76fba4908a4c3b7a6101543ee1206c2f45ece9860ee6eb020d425b52650b856d  visual/t72-vsfix.tgz
+2156810c2fde4bb308b6548c1fcc13987218e17f89785ef8333b2788760b6eb9  visual/t72root/live/signal-review.tgz
+
+## 2026-12-20 14:26:07 UTC
+
+EXTRACTED HEAD private C2 DO_NOT_COUNT lanes/evidence/CODEX-R88-1220/. head-start-drive.tgz builds 841669e07d1f full.def. HEAD-C2-read.tgz boundary264/shared/c2/read.log end and rewrite.parity:1, rewrite.verify:1–3 show independent OpenROAD read/write, 65892 bindings checked, 8388 tie checks, 13149 START placements and exact signal/clock/tie record multisets 270402/185630/53628. rest/starts/c2final/audit.log:1–5 zero missing and conflicts across 37665 terminals after 3306 D and 2712 CLK repairs. However delta.log:1–4 shows 47 added spacing markers on native cells with lower data and clock (39 M2.S.6, 6 M4.S.5, 2 M4.S.2). C3 work ongoing. Upper 11389 projected via markers and full merged DRC/LVS still open. HEAD-C2-PG.tgz tile185 already excludes tile spacers. Use non_tile_remove.tsv for other masters.
+ESTIMATE start-child-c2.tgz exactgproject.log:1–4 and exactgchecks.log:1–4, 6275 pairs with all 6234 physical clock assignments. +116.164 ps TT setup and +3.177 ps FF hold, nominal electrical 0, 1.8× C stress 2949 TT/1626 FF electrical violations. Original width model FF +3.127. Supersedes shared clock port runs. Assumed 35 ps input slew, calibrated wire RC, excludes coupling and beyond-buffer logic. No signing or export.
+EXTRACTED T72 VS trial epyc13 codex-leaf-t72-vsfix-1220 active at 14:25:43 UTC. Restored original package check.log after preserving remote ot-run report as check.prep.log, all package hashes and fresh admission passed. Old kit failfast_rules.py advisory. Reuses synth only. DO_NOT_COUNT.
+044cdc4b2f0d766cc99dbe053a1c2288bbfbbd24fc03ecf143761bbace4299e7  start-child-c2.tgz
+0d63ca4a1b14a63f12ec13cce51ebf6e25ab1edefd00546d95ae5f415999b434  START-bypass9-c2.tgz
+2460696ec755700092adb206a5eb81c8fbbfc7d3fa9c11e04bb4da70e1193e2f  head-start-drive.tgz
+571450b640abfaf052a376af2ab688b9fa0f5005e45bd53d35a25436cbf0433b  HEAD-C2-read.tgz
+73f619794c581622a34897ef77d3eb48796a9a4550d9f790324b01aa83787b5e  head-driveproof.tgz
+bf2d5396fc0fc039c84862e1ed5fb45f50366896020c22caee7b770043bfe8c9  HEAD-C2-PG.tgz
