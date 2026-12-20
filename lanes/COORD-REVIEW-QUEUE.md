@@ -87835,3 +87835,7 @@ intel3: ok
 - OPS-LANE 01:25 PST trend: epyc10 scratch2 605033 MB (floor 50 GB), epyc14 scratch2 1845732 MB (floor 150 GB).
 - OPS-LANE 01:26 PST trend: intel3 scratch2 564903 MB.
 - 2026-12-20 01:26 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 43 GB of 1007, scratch2 free 654 GB, load 343.77 (hw threads 112), job threads ?/?. Redirect the next launches.
+- OPS-LANE 01:26 PST epyc13 canary 256 MB dsync: 2.645687058 s
+## 2026-12-20 09:27:13 UTC
+TAKING H7 private epyc13 CODEX-LEAF-1220/t72-mid 96 GiB 8 threads M11 LAYER_PROBE DO_NOT_COUNT from verified synth through floorplan to GRT i10. EXTRACTED sibling t72-grt/gen/ot_s81sl_leaf__t72/run_grt.log:1423,1428 i10 18597, final layer 30487. ESTIMATE FT1 stages 2–5 4420 explicit seats dfcfc8e0e8b8→ac8c42d182cf. Target southern region <6000 and final layer <24000. Reject ≥8134 south or ≥30487 total, overlapping truncation bounds inconclusive, reject failed placement or preflight. No owner kit changes or credit.
+EXTRACTED H4 epyc14 CODEX-H4-1220/cl086-clean/route.log:413,472,527,593–597 113→6→0 detailed violations, 251838 unchanged wired nets, clock NDR and pin sets preserved, output a4c705a49527de82dac9c7f78387f5af0ae2698b2f88d69585f1b3222759e611. Independent scan initiated, no signoff claim.
