@@ -382,3 +382,69 @@ def test_the_eol_rule_refuses_when_it_cannot_decide(m):
     v, why = T.judge(m)
     assert v == "REAL-CANDIDATE" and "CONFIRMED" not in why
     assert T.eol_keepout_check(m)[0] == "UNJUDGED"
+
+
+# dsdv_eng_rr_e M6. The return wire above the via belongs to the same net but
+# is disjoint from the via's right edge. The 32 nm gap to the other net falls
+# inside the 32.25 nm keep-out. Reflecting the clip exercises left edges too.
+_RETURN = r"u_win.u_map.g_sel\[3\].u_b/net17303"
+EOL_RETURN = mk("Lef58EolKeepOut", [78755, 229408, 78757, 229440], "M6",
+                ["net:net15673", "net:" + _RETURN], [
+                    ([78044, 229440, 78796, 229472], "net15673"),
+                    ([78764, 229440, 81484, 229472], "net15673"),
+                    ([78757, 229440, 78803, 229472], "net15673"),
+                    ([75116, 229376, 78748, 229408], _RETURN),
+                    ([78709, 229376, 78755, 229408], _RETURN),
+                    ([78716, 229504, 86092, 229536], _RETURN),
+                    ([78709, 229504, 78755, 229536], _RETURN),
+                ])
+
+
+@pytest.mark.parametrize("m", [EOL_RETURN, _mirror(EOL_RETURN)])
+def test_disjoint_return_leaves_eol_exposed(m):
+    for shapes in (m["near"], list(reversed(m["near"]))):
+        clip = dict(m, near=shapes)
+        verdict, why = T.judge(clip)
+        assert verdict == "REAL-CANDIDATE"
+        assert "CONFIRMED" in why and "net15673" in why and _RETURN in why
+        result = T.classify([clip])
+        assert result["real_candidates"] == result["eol_m4_m7_confirmed"] == 1
+        assert result["eol_m4_m7_unjudged"] == 0
+
+
+@pytest.mark.parametrize("lo, hi, expected", [
+    (11, 13, [(0, 10)]), (10, 13, [(0, 10)]), (-3, 0, [(0, 10)]),
+    (-3, 3, [(3, 10)]), (7, 10, [(0, 7)]), (4, 6, [(0, 4), (6, 10)]),
+    (0, 10, []),
+])
+def test_cover_stops_at_edge_end(lo, hi, expected):
+    rectangles = [(0, 0, 3, 10), (3, lo, 5, hi), (3, 15, 5, 16)]
+    got = [(a, b) for x, a, b in T._exposed(rectangles, True) if x == 3]
+    assert got == expected
+
+
+def test_exposed_matches_union_of_integer_cells():
+    import random
+
+    rng = random.Random(8108)
+    for _ in range(500):
+        rects = []
+        cells = set()
+        for _ in range(rng.randrange(1, 10)):
+            x, u = sorted(rng.sample(range(-5, 7), 2))
+            y, v = sorted(rng.sample(range(-5, 7), 2))
+            rects.append((x, y, u, v))
+            cells.update((i, j) for i in range(x, u) for j in range(y, v))
+        for right in (False, True):
+            step = 1 if right else -1
+            edges = {(x + int(right), y) for x, y in cells if (x + step, y) not in cells}
+            expected = []
+            for x, y in sorted(edges):
+                if (x, y - 1) in edges:
+                    continue
+                end = y + 1
+                while (x, end) in edges:
+                    end += 1
+                expected.append((x, y, end))
+            assert sorted(T._exposed(rects, right)) == expected
+            assert sorted(T._exposed(rects[::-1], right)) == expected

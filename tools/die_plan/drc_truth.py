@@ -141,6 +141,7 @@ def _exposed(rects, right):
         cov = sorted((a[1], a[3]) for a in rects if ((a[0] <= x < a[2]) if right else (a[0] < x <= a[2])))
         p = r[1]
         for lo, hi in cov:
+            if lo >= r[3]: break  # remaining spans start at or above the edge end
             if hi <= p: continue
             if r[1] < lo < r[3] and lo > p: out[x].append((p, lo))
             p = max(p, hi)
