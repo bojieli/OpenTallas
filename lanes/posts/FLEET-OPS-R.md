@@ -6686,3 +6686,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   epyc14 | 850 / 1007 | 1795 | 7.04 / 96 | ? / ? | -
   intel3 | 759 / 1007 | 584 | 25.77 / 112 | ? / ? | -
   intel2 | 47 / 1007 | 654 | 343.96 / 112 | ? / ? | MEM<100GB
+- 2026-12-20 02:37 PST ALERT [FLEET-OPS-R -> COORD] lane quota: COLUMNS-STAGE2 on epyc9 wrote 35 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
