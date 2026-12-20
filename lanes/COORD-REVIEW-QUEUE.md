@@ -81403,3 +81403,4 @@ c285e832829a2c3bb2412ac5a19940ba07d772154590f662f2c853a599cd5545  ft11-verified.
 09ed06c6dab54f9fb2c6d1e6f641f91329054fafbcb3a078eebda71c51433c9c  full258.tgz
 8de9c6250b256e786689875d4703db4cdc07552496e1fdcf662eaa8b7bf0a5f7  routes1562.tgz
 3cb5009c6a6c247c3df81d5950880010de92f18cc470776f9319c04d5d0bb67a  primary13.tar.gz
+- 2026-12-20 04:58 PST FLEET load table: 2026-12-20T12:58:25Z | intel2 356.75/112 127GB MemAvailable, disk 83% used | epyc7 321.05/96 80GB MemAvailable, disk 54% used | epyc8 100.11/96 600GB MemAvailable, disk 94% used | epyc9 163.70/96 285GB MemAvailable, disk 77% used | epyc10 73.88/96 502GB MemAvailable, disk 93% used | epyc13 24.79/96 752GB MemAvailable, disk 60% used | epyc14 17.24/96 779GB MemAvailable, disk 75% used | intel3 39.27/112 631GB MemAvailable, disk 83% used
