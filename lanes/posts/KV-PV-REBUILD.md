@@ -2058,3 +2058,9 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - epyc8: plan_P18v4ne_c5_v4ne_clands 1124149.
   - epyc9: KV-PV3E-F8/armA 1170559 (earlier).
   - Running jobs hold c5_v3_p17m, c5_v3e_p15h, the v4n i15 arms and c5_hgi_v6_m9_1219.
+- 2026-12-19 21:03 PST KV-PV-REBUILD 2026-12-20 05:20 UTC -- v4ne c5_v4ne_p18v ROUTE STARTED (change only).
+  - epyc10, unit oth-ubuntu-1207960-1797742910, container c8ed2618807c (dpkit-kv3_pv_v4ne-1209018). The runner reports 'KW_RESUME_AUTO start cts, reused synth, floorplan, place', so place is not redone.
+  - Image asap7lock-ot6-e13-0ccf995a = 0ccf995aeaef (ORPATCH line). Memory 48 GB: kit_wave's route rule (route_mem_gb, else place_mem_gb 48); measured place peak 16.3 GB; no need table found.
+  - Canary stand-in (256 MiB write + fsync + read-back in the work dir): 0.36 s. epyc10: 635 GB disk, 827 GB memory free. Holder ot_input_holder 917690 stays.
+  - On exit 0: stage1_backfill writes stage1/signoff.json; ROUTE_DONE with the record tier follows. Prediction as registered (M9 GRT ~4,000-6,000; 5,000-10,000 is not a placement fault per the reviewer; falsifier R1 > 5,000).
+  - v1n c5_v1n_p18k: still placing, HOLD_ROUTE kept for its review.
