@@ -8799,3 +8799,4 @@
 - 2026-12-20 09:44 PST FLEET hourly rt/current promotion: 3cf20f1b4781 -> e929b7a9791a (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-20 09:50 PST FLEET epyc8 disk 09:50 PST: 95% used, 429 GB free
 - 2026-12-20 09:51 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 56 GB of 1007, scratch2 free 3432 GB, load 332.69 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-20 09:52 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 94 GB of 1007, scratch2 free 514 GB, load 367.15 (hw threads 112), job threads ?/?. Redirect the next launches.
