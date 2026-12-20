@@ -1134,3 +1134,16 @@ af5e2057c6c0cf6d7aad91ade6743f0c93e5ef9b9c49f5cd3addc053b95d63a0  run/results/as
 
 H6 EXTRACTED HST2-60 private M9 detailed route epyc10 CODEX-HGI-1220/v8-hst2-60, route.otrun.log:1–4 oth-ubuntu-3466346-1797777620 at 14:40:20 UTC, 128 GiB 8T canary 3.70 s. OT_AUTO_EXPORT=0 OT_STAGE2_CLOSE=0 OT_STAGE=1 in scope. gen/kv3_hgi_v8/run_route.log:8,18,24 resumed at do-5_2_route, actually read 5_1_grt.odb. Image 0ccf995aeaef only private mount. GRT final 806. Not routed or signed yet. Prior v8-inv GRT stopped 21. No production changes.
 e3459625d6c519beb753047e4e9eacf1118c16cf2ffcfa132154886b158dce29  hst2-grt-drt.tgz
+
+## 2026-12-20 14:50:02 UTC
+
+CORRECTION use start-G3-replay.tgz and start-G4-replay.tgz instead of start-G3.tgz and start-G4.tgz. Earlier bundles lacked safe0.09.spef header. Regeneration verified byte for byte on both corrected archives. No numerical changes.
+EXTRACTED HEAD private DO_NOT_COUNT lanes/evidence/CODEX-R88-1220/HEAD-J333.tgz. From G4 four-driver repair f2176953 (head-start-g4.tgz, HEAD-G4-PG.tgz), 356 selected lower corridors, 18 T5 spacing repairs and 315 interface changes. See boundary264/shared/j333/emit.log:1–2 and verify.log:1–7 99ff05110e52, 261630 signal, 185630 clock, 53628 tie. Must use supplied reach.lef. rest/ms/j333/hooks.log:1 1231 contacts verified, 916 M7, 314 M8, 1 M4. rest/ms/j333/paired.log:3–4 added 5275 V7 markers and zero other M7–9 additions on that comparison, removed 628 M8.W.2. Prior 27 added M8/M9 spacing cleared. seam/accessrc/v5/scale/joint333/cuts.log:1–3 unchanged START signal deck 9649 markers comprising 4374 V5 and 5275 V7 on 9648 cuts, one split. No waiver, full parent readback, merged DRC and LVS remain open.
+ESTIMATE HEAD-route-screen.tgz earlier 1191 and 387 trials excluded for electrical or setup regression. start-child-g4356.tgz exactgproject.log:1–4 and exacthproject.log:1–4 four upgrades with 356 lower corridors retain +116.164 TT/+5.165 FF ps, nominal electrical 0. Stress-only electrical worsens, seven narrow transition margins. These measurements precede the 333 further routing changes.
+26f8ea770f2e620a3b6dde496290cbab7671fc217ac005b3e562daa14eb3ae9e  start-G3-replay.tgz
+38e1f10c02c2b06e098b804acd2c6b7b7de01999163c9a6ef22321f256fcf770  HEAD-route-screen.tgz
+48489afbc556eb4e1abec3150d3fe0373ce5ff6481e8b5ccf0ed47e84d735d71  start-child-g4356.tgz
+504b787eb7d9a4c80e3c2cb43ed4b3855ac045fe8d55477d855314be437afc80  HEAD-G4-PG.tgz
+83ed82707fb15ef976f67cba2e9fd124e7cf557b834700d5b285be357407c1ca  start-G4-replay.tgz
+d35759ddef2d86d14ae44e05bff1068c71f66b52e176923ee4bb6152aa4cdb62  HEAD-J333.tgz
+efb79389f111a85b28043c6c3d20085889519779b7d29ba23ccbf9447ed422c4  head-start-g4.tgz

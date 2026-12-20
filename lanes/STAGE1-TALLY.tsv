@@ -1,4 +1,4 @@
-# 2026-12-20 06:29 tools/autopilot/stage1_tally.py
+# 2026-12-20 06:45 tools/autopilot/stage1_tally.py
 die	unit	kind	stage1	basis	signed	outline	record	odb_sha256	drc_router	stage	blocker	owner	alias_of	layout_replace	db_verified	equivalence	mdrc_recheck	slot_fit	die_keepout	old_stack	die_obligation	param_default	router_drc	no_readback	gate_check	open_pins	slot_unchecked	archive_pending	record_drc	bytes_gone	grt_layer	trim_spacing	fam_drc	signed_record	signed_record_note
 S81	bk_sel__t2	type	yes	EVIDENCE	no		439af1517e185397280693d7078be77b7dde314145ed9e6f9dfc11a359cfca24	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0.0			S81-SVC				PENDING													record DRC NOT MEASURED: CalledProcessError						
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	type	no		no					route	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																							
@@ -239,7 +239,7 @@ S81	dsdv_gunit_l5f	core	yes	EVIDENCE	yes		84cad3a6ba798115e1ab774f2b3a22d10c2c01
 S81	dsdv_idx_tx_n32	core	yes	EVIDENCE	yes		a307853e68a45be0d5b8428f1a73f88d0df6c7f32216ee301b5be92122c2b4c9	5cf8b78f6ea476b00d8589ca31ef2979e4a801d4b3e4bcb3219bd7612ddbb2b4	0.0							PENDING																	UNJUDGED candidates=2 (Lef58EolKeepOut M4-M7)	809a343cb7c47de8003f30f11ecd18169d3444689b1d0268c356b99def605aea	independent signed-record 809a343cb7c4 is a different record of the same database than the cited a307853e68a4
 S81	dsdv_slice_c1x_C__t1	type	no		no					route	RUNNING-IN-CTS (S81-OVFSTOP-10)	S81-DSDV																							
 S81	dsdv_slice_c1x_C__t10	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10)	S81-DSDV																							
-S81	dsdv_slice_c1x_C__t3	type	no		no					cts	RUNNING-IN-SYNTH (S81-SVC-DSDV-LANE)	S81-DSDV																							
+S81	dsdv_slice_c1x_C__t3	type	no		no					grt	RUNNING-IN-SYNTH (S81-SVC-DSDV-LANE)	S81-DSDV																							
 S81	dsdv_slice_c1x_C__t4	type	no		no					cts	RUNNING-IN-PLACE (S81-SVC-DSDV-LANE)	S81-DSDV																							
 S81	dsdv_slice_c1x_C__t5	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10)	S81-DSDV																							
 S81	dsdv_slice_c1x_C__t6	type	no		no					route	RUNNING-IN-SYNTH (S81-SVC-DSDV-LANE)	S81-DSDV																							
@@ -377,7 +377,7 @@ S81	ot_s81sl_leaf__t72	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81
 S81	ot_s81sl_leaf__t73	type	yes	EVIDENCE	no		9dbc85d9ba5810d6309ead96f8456e7194cda72489527f05a1e1371a91626390	5ea954cdeb757ec15d9a336bf723064da51f6e4cb6ef78c1609a65716aa4c0dd	0.0			S81-WIDEN-BIND				PENDING																			
 S81	ot_s81sl_leaf__t74	type	yes	EVIDENCE	no		8bbd48d3b94b71af0f84c33b4f1eb6895980d49e3c93462a02244aebb747d63c	bd961f957426767b00d955d510aff11975d378bd9e44acc83b6b61b635736413	0.0			S81-WIDEN-BIND		PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL		PENDING					DRC FAIL MARK UNBOUND (names no db); DRC FAIL: RE-MEASURED 12-14 (MERGED-DRC-2): full-layout merged DRC on the counted db bd961f957426 (record 8bbd48d3b94b) FAILS with 6 new hard-core markers, all M4.S.5 in dsfd_su_t_rxsb at (311.148,934.212) (311.148,934.236) (311.148,934.260) (311.148,934.284) (451.547,859.044) (451.547,859.068) um; 10 hard cores real layouts, SRAM empty (allowed), 0 SHORT.M5, 71 same-pin SHORT.M4 non-gating, 0 parent/unchecked, landing 0 violations/0 opens; cores NOT matched to an exact build because the record names no Liberty files. Supersedes the 12-06 measurement (31 markers incl. 19 M5 shorts) which was on db 4380ede852c1. Routed credit stays (DRC mark only, no hold), not signed off; fix owner S81-LANE (core dsfd_su_t_rxsb M4.S.5), QUEUED. Evidence epyc7:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/out/drc/s81__ot_s81sl_leaf__t74__bd961f95/record.json														
 S81	ot_s81sl_leaf__t75	type	yes	EVIDENCE	no		2ee9b2174a0753942945abe181a745a012bc06cf26e8ced05a2c6076dc337218	2a5b5827b535550d4623590bb350ea96f1db545590a65160a7426cf708c6a9e5	0.0			S81-WIDEN-BIND				PENDING																			
-S81	ot_s81sl_leaf__t8	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10)	S81-WIDEN-BIND																							
+S81	ot_s81sl_leaf__t8	type	no		no					grt	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10)	S81-WIDEN-BIND																							
 S81	ot_s81sl_leaf__t9	type	yes	EVIDENCE	no		b861b339971a90d33ecc86e2c3723874472764cf82dcf6665bca200d4509beec	acb58a66f7069d3cec309acea0071bb276e1cd2ada50c008a87a0f254f29a70a	0.0			S81-WIDEN-BIND				PENDING					DIE-PAD-HITS tap-pad hits on M9 kit with reservation: pg 0 / tap 164 (live scan of the counted odb, S81-PAD-CENSUS-RESULTS.tsv 12-12; EXTRACTED); label only, count unchanged														
 S81	ot_s81sl_ve_m	core	yes	EVIDENCE	yes		1d20e3ba3151cf94d1f45f5f41cdfa9cc46851b76aaec624e64aa88c48bb1eb9	2e13f623b612f5ba9598ac806206cdfdf325c27c871a6de596a820c2183c3505	0.0							EQUIVALENT																	UNJUDGED candidates=4 (Lef58EolKeepOut M4-M7)	1d20e3ba3151cf94d1f45f5f41cdfa9cc46851b76aaec624e64aa88c48bb1eb9	
 S81	ot_s81sl_ve_s	core	yes	EVIDENCE	yes		ca40975a5dcaac3af032c130d57608c81de0171725f6116c4581c376ac67f9cb	cb9be51d939d5be99af44de23b52ac13b1352e860358b4f4a8abad4a24b67cb5	0.0							EQUIVALENT																	UNJUDGED candidates=6 (Lef58EolKeepOut M4-M7)	0648c3e9a7fd3a2caf1d782ad22182afa351ff6ce14a0f88e86f7679d43de1a2	independent signed-record 0648c3e9a7fd is a different record of the same database than the cited ca40975a5dca
@@ -468,7 +468,7 @@ S81	svc_hi_dsdv_svc_rs__t6	type	no		no					floorplan	DEAD-AFTER-CTS-GRT-OVERFLOW
 S81	svc_hi_dsdv_svc_rs__t6_rs	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE)	S81-SVC																							
 S81	svc_lo_dsdv_svc_rs__t1	type	no		no					floorplan	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE)	S81-SVC																							
 S81	svc_lo_dsdv_svc_rs__t2	type	no		no					place	DEAD-AFTER-FLOORPLAN-NO-ERROR-LINE (S81-SVC-DSDV-LANE)	S81-SVC																							
-S81	svc_lo_dsdv_svc_rs__t3	type	no		no					place	RUNNING-IN-PLACE (S81-SVC-DSDV-LANE)	S81-SVC																							
+S81	svc_lo_dsdv_svc_rs__t3	type	no		no					cts	RUNNING-IN-PLACE (S81-SVC-DSDV-LANE)	S81-SVC																							
 S81	svc_lo_dsdv_svc_rs__t4	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE)	S81-SVC																							
 S81	svc_lo_dsdv_svc_rs__t5	type	no		no					none	SILENT-3H-IN-GRT (S81-SVC-DSDV-LANE)	S81-SVC																							
 S81	svc_lo_dsdv_svc_rs__t6	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10)	S81-SVC																							
