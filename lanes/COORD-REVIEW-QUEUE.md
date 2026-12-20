@@ -83058,3 +83058,12 @@ REGISTER C3x epyc10 CODEX-DSDV-1220/c3x-west strict-host 64GiB 8T +1GB holder. K
 ## 2026-12-20 16:41:34 UTC
 VE_M epyc14 additional launch receipt. Original source unchanged.
 e02ef3fc5f4de95241e91f3c1c97585fa3f3988f77a91ab365c2364519e3b257  visual/t72root/live/vsnext/scan-aware.tgz
+- 2026-12-20 08:42 PST AUTO-EXPORT s81/col_h9_r0_p6__t1__pv082a7609 (spool epyc9:/srv/opentallas-scratch2/claude/COLUMNS-STAGE2/kits/col_h9_r0_p6__t1__pv082a7609/s2close/i4_pads/eco/so_out/signoff.json) RTX-FULL-AGI-META s81/col_h9_r0_p6__t1__pv082a7609__ax_66348e93c8 (full record rtx-pro, metadata+display AGIdock), ODB sha 66348e93c8f4, record 56966c1481c8, TT 81.69 FF -75.64 (hold, input-port starts only; internal >= 0), INDEX rows on both
+## 2026-12-20 16:42:00 UTC
+REGISTER epyc8 CODEX-HEAD2-1220 paired hd_host_w and hd_mesh candidate vs original fresh RCX and TT/FF timing, 32 GiB 4 threads per unit/version sequential corners. Private trial only, identical patch generation on epyc8 under existing resource limits. No adoption.
+REGISTER epyc8 CODEX-SVCLO-1220/split-gate scope T4/T6 only private canonical row_gate.py --cow 64GiB 8T 48GiB bind strict host no spill. Gate taps and reset assignments change, so a fresh bind is required. No changes to sealed sources or ledgers.
+## 2026-12-20 16:42:09 UTC
+REGISTER epyc8 /srv/opentallas-scratch2/claude/CODEX-1220/nh-kvlp-row 64GB 6T private guarded S3c row_gate for LEPE, LEPW, KV512 and NH selector. Strict-host no spill, no production changes.
+## 2026-12-20 16:42:20 UTC
+VE_M epyc14 launched oth-ubuntu-3782846-1797784906. Only isolated KLayout deck and read-only short scan excluded from epyc14 launcher guard.
+4ec8fb28cab86f2aac021619929a02b2a27d27563ef3d26d9b4efeae56ceadcc  visual/t72root/live/vsnext/deck-aware.tgz
