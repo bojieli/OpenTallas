@@ -83348,3 +83348,6 @@ intel3: codex-west1-now.service
 ## 2026-12-20 17:25:21 UTC
 REGISTER intel3 CODEX-S81-FAM-1220 up to four simultaneous independent 16GiB 1t strict ot-run scans conditional headroom, serial staging. Retain immutable evidence no export.
 - 2026-12-20 09:26 PST FLEET watch: epyc7 MemAvailable 3.4% (line 10%, level 2). Top 3 by memory: 59 GB /prd-s2eco-dp_kv3_pc_v1__cl7f648944__r8e7d31598-2405249 paused=false oth-ubuntu-2280467-1797699603;51 GB /prd-s2eco-dp_ot_s81sl_leaf__t2-3222877 paused=false oth-ubuntu-1826994-1797699108;47 GB /prd-s2eco-dp_ot_s81sl_leaf__t24__cl81374cd8-2173354 paused=false oth-ubuntu-2083469-1797699382; No action by me.
+- OPS-LANE 09:27 PST trend: epyc10 scratch2 590224 MB (floor 50 GB), epyc14 scratch2 1973052 MB (floor 150 GB).
+## 2026-12-20 17:27:44 UTC
+REGISTER epyc9 CODEX-KV-SWEEP-1220 PCF private M2 repair tests same 24GiB 2t holder, DO_NOT_COUNT no export. Published QC517-truth.tgz SHA ddef8d916d7a06038f672bcd2705fed1ddb5464e1f761a25d5a727dbe6ed8986 lanes/evidence/CODEX-R88-1220. Exact sweep appended via ~/sweep2/results.tsv and synced to hub by existing process at 17:26:04 UTC. Only current ee80414b943d result, older cec1348818e9 retained unchanged.
