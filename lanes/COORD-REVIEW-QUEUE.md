@@ -83196,3 +83196,7 @@ REGISTER epyc14 QC335 private SIGN-QC-HEAD-R2 bounded STA probe with exact 5100b
 ## 2026-12-20 17:06:17 UTC
 REGISTER epyc8 /srv/opentallas-scratch2/claude/CODEX-RECT448-1220/{hd_host_w,hd_mesh,split} 48 GiB 1 thread per job 2 GiB disk strict ot-run DO_NOT_COUNT read-only #448 scans of c32600930ae5,960f2e00f9a9,7e9cb2f39c88 with matching archive pins and exact source OT6 bb6f6068fa3b.
 REGISTER /srv/opentallas-scratch2/claude/CODEX-LEAFT2-CLOCK-1220 epyc10 single 96 GiB 4 threads strict ot-run no spill T2 fresh scoping and private regeneration. No export DO_NOT_COUNT.
+- OPS-LANE 09:06 PST trend: epyc10 scratch2 617619 MB (floor 50 GB), epyc14 scratch2 1982522 MB (floor 150 GB).
+## 2026-12-20 17:06:44 UTC
+REGISTER epyc13 CODEX-DSDV-1220/t1-scan T1 64 GiB 8 threads strict ot-run, parent full source and candidate serial check_drc and drc_truth comparison DO_NOT_COUNT no export.
+- 2026-12-20 09:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
