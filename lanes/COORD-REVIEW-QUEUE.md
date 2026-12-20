@@ -84309,3 +84309,6 @@ REGISTER local alternative S81 EOL pilot 16GiB 1T >38GiB light-odb.lock after QC
 - 2026-12-20 11:22 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797794517 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
 ## 2026-12-20 19:22:21 UTC
 REGISTER E8 hd_host_e corrective bit97 + DRV trial continuation sequential FF margin 2T 14GiB then physical 1T 3.5GiB then qualification 8T 64GiB. E13 Term comparison includes physical R14 load parity under same 96GiB reservation. Strict guards net previous commitments private DO_NOT_COUNT no export.
+- 2026-12-20 11:22 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc7: rt/current 31c60bb34669 != hub c8dd851b30bd. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
+- 2026-12-20 11:22 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc7: rt/current c62ae2151a17 != hub 2385edb44867
+- 2026-12-20 11:22 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 424 min, rt/current c8dd851b30bd: exit 4 (see /home/ubuntu/merge-queue/log)

@@ -6829,3 +6829,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   epyc14 | 628 / 1007 | 1887 | 20.45 / 96 | ? / ? | -
   intel3 | 727 / 1007 | 418 | 38.86 / 112 | ? / ? | -
   intel2 | 115 / 1007 | 469 | 331.49 / 112 | ? / ? | -
+- 2026-12-20 11:22 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 424 min, rt/current c8dd851b30bd: exit 4 (see /home/ubuntu/merge-queue/log)
