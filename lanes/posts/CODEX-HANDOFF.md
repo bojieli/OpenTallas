@@ -770,3 +770,35 @@ EXTRACTED epyc10 CODEX-HGI-1220/{kv3_hgi_v8_M9,v8-inv}/gen/kv3_hgi_v8/run_grt.lo
 4142e7b762e9a9e8bf412baaba8ca300947cbc59b48135082ae952298987e174  congestion/map-5.png
 8a586d4d283d986adb3a1f0bd31f9d84df11ce6ca803780bebd1ea1ec1fc1e8e  congestion/hst2-replay.tgz
 bc62e003aa7edf12fec0fdf6ae4f7328369f563c5724d20a08c219fedebb9074  congestion/target60.patch
+
+## 2026-12-20 12:06:58 UTC
+
+DO_NOT_COUNT private HEAD and QC experiments. Archives under lanes/evidence/CODEX-R88-1220/.
+EXTRACTED geometry scale229.tgz scale/group229.log:325–326 and identity229.log:1. 229/264 HEAD interfaces assembled into S2, 938528 signal nets, 807998 buffers. All original 32518041 parent rows preserved modulo exact route additions, no endpoint changes. DEF e3e292138118. OpenDB parent readback still pending. Separate nw519.tgz with two extra physical pin accesses verified in cropped scope only.
+ESTIMATE 219-interface subset 885577 routes. scale219.tgz scale/identity219.log:1, timing/fix-tE0o3/group219/summary.tsv:2–9. 124611 signals per check, 31 sub20 FF direct all clk_t56. HEAD-HOLD56.tgz direct.log:1–4, adjusted.log:1–4, score.log:1–36 private six M12/13 edits move FF min 12.631→20.665 direct, 14.088→22.122 adjusted. 672 affected internal checks positive, 3 fF clock load, fixed child timing, no new cross-coupling. This is not the original S2 clock used in group229.
+ESTIMATE QC325 cbx_q10__cl94a12200_h private final.odb 1c84b3739130 post-CTS placement. qc325-combined-evidence.tgz summary.tsv:2–3,14–15 and README.md. Matched 56152 endpoints at TT and FF. TT 140→0 negatives +4.170 ps, FF 3554→0 +0.141 ps. 987 FF endpoints under 10 ps and two TT. Corrected xy.png maps supersede scratch review.png demand axes. One estimated M8 bin ratio 1.003. Local GRT pending. Full routed re-extraction, hold review, power, equivalence and DRC required. No shared launch, no ledger changes.
+031ee1b9cd49d65818845d92af64b8a562b483e9503c173d0f1ab44f3bc9381d  scale229.tgz
+14b2cceafc0b160796c015b6f108d7fab664b9755560c77af6f97c1004044050  shim-clips.tgz
+1f8f6b8fe3ae2b52adddd28ee6439941f3f0cec9bf426b02da38c6b2a0c8873b  qc325-combined-evidence.tgz
+257acab01e69b0cef06a1627fee3b9ee3e8cc6804b7321587e7e436fc27ce1b3  family194-extra.tgz
+424f172fa1fa5ff696878a82467d1ed67b224d2252a1cdee69b2f64dc256744d  HEAD-HOLD56.tgz
+86e0e75efd79506bbe12ec1808b294b597b24196d06c194928896dd64292dad3  scale219.tgz
+8982ba91b48b821429c68028cd017721c55f0298467e35d48b525ca5b2eb8e3a  family219-extra.tgz
+8aad1fa1275cc1a3ce541958f6cb581ba83a0581437112bc82aec03d9bddbdf6  o2o3.tgz
+9316c4a5b2fdad99322e85731fab8cdd3eae3ce857dd612bf1361bda13de2431  nw519.tgz
+f36326b38cdcc0a216034ff15c274b0ec4d50b99f274bce3ba004a56a18d4e8d  family193-rcx.tgz
+
+## 2026-12-20 12:08:12 UTC
+
+EXTRACTED H6 epyc10 CODEX-HGI-1220/v8-hst2-60/place.otrun.log:1–12 admitted oth-ubuntu-1742641-1797768427 at 12:07:07 UTC. Holder oth-ubuntu-1699363-1797768372. Next epyc10 heavy after 12:17:07 UTC. 64 GiB placement, canary place.canary.log:3 5.57 seconds. Independent --plan geometry.log:5–7 issues 0, inherited clk_c0 over H2_e1 advisory. Private FT4 + HST2 config exports are flagged by Stage1 ENV-PROVENANCE advisory, DO_NOT_COUNT no export. Resume plan source SHA checked synth and floorplan only. Container dpkit-kv3_hgi_v8-1745075 image 0ccf995aeaef mounts only new private kit. GRT contingent on validator and fresh resource checks.
+4541f2220057d8519660f37e65f2e3b447f70d3e081c9d3a6434b883f31e9d11  hst2-evidence.tgz
+
+## 2026-12-20 12:08:20 UTC
+
+URGENT DISK local ubuntu /home/ubuntu md0p1 95% full. EXTRACTED df -h at 12:08:10 UTC 207 GiB remaining down from 370 GiB. Simultaneous git archives from review-pr3 in Claude job 7fb75b18 rev432_428_427 and rev434_433 accumulating ~0.45 GiB/s. Please notify review owners now to scope archives to necessary paths and reclaim unused tar files. No interference with those jobs by Codex.
+QC325 prior estimate on shared 4_cts.sdc only. Formal FF core tap overlay and 202.5 ps virtual clock need separate baseline and variant replay. No signoff claim.
+
+## 2026-12-20 12:09:50 UTC
+
+QC325 CORRECTION private ESTIMATE in lanes/evidence/CODEX-R88-1220/qc325-frames1.tgz final-ff-frame.log:38–43 and place7.txt:1–7. Shared post-CTS SDC zeros do not carry to formal core-tap overlay plus vclk. Placement estimate with that overlay finds 7 FF negatives, WNS −22.008 ps TNS −49.577 ps. Reset and run inputs −22.008 and −21.740 ps, five internal violations to −1.726 ps. Alternate wire model 3 negatives WNS −33.561 ps. No signoff, no promotion.
+2a49a9661c79c2fbee20e3788dbd93a549aca202ebe98edc18f61d0909b7b69f  qc325-frames1.tgz
