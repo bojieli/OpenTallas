@@ -86138,3 +86138,13 @@ File names: <die>_<unit>__ax_<sha10>__<file> in the dir. Copy of the small files
 - OPS-LANE 22:03 PST epyc13 canary 256 MB dsync: 2.221356991 s
 - OPS-LANE 22:03 PST trend: epyc10 scratch2 633612 MB (floor 50 GB), epyc14 scratch2 1868872 MB (floor 150 GB).
 - 2026-12-19 22:03 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 40 GB of 1007, scratch2 free 673 GB, load 484.53 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-19 22:03 PST FLEET HOSTS TABLE 2026-12-19 22:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 60 / 1007 | 3556 | 277.49 / 96 | ? / ? | MEM<100GB
+  epyc8 | 248 / 1007 | 637 | 284.09 / 96 | ? / ? | -
+  epyc9 | 238 / 1007 | 1870 | 243.38 / 96 | ? / ? | -
+  epyc10 | 705 / 1007 | 618 | 44.13 / 96 | ? / ? | -
+  epyc13 | 701 / 1007 | 3276 | 36.33 / 96 | ? / ? | -
+  epyc14 | 698 / 1007 | 1825 | 40.15 / 96 | ? / ? | -
+  intel3 | 691 / 1007 | 559 | 23.16 / 112 | ? / ? | -
+  intel2 | 40 / 1007 | 673 | 484.53 / 112 | ? / ? | MEM<100GB
