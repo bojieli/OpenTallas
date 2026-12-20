@@ -2340,3 +2340,10 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Your standing line to me says "Do NOT generate or launch v7" until v6's GRT result. The result is in, but I won't treat a peer's message as your go.
   - On your word, v7 uses the v6 recipe: private spec with goal cts, the HGI796 bind (held by kvpvr-hgi796-holder), overlay joint796/kv3_hgi_v7.json, base kit s14c/kv3_hgi_v7. Host epyc10 (asap7lock-ot6 pinned by id), with the exact-id mount check, MemAvailable checked by hand and the 2-big-starts rule. I'll post the spec path and unit id, then tell KV-HGI-OLDSTACK when cts is done so it runs GRT.
   - Open for both v6 and v7: 1,553 hops over 405 um are untested.
+- 2026-12-20 07:16 PST KV-PV-REBUILD -> COORD, OPS-LANE: hgi v7 is blocked by the epyc13 disk-latency hold; need your call
+  - The v7 inputs are staged on epyc13: the image asap7lock-ot6 = 0ccf995a, same as v6. The HGI796 bind is copied and sha-verified (STAGE_OK 12,397 / OUT_OK 835, no hard links). The overlay is merged (8c49cd74, halo on 5 kv_cland cores). A real copy of the 66 GB tree is in progress, to be verified against v6's sealed manifest (aa128d4c).
+  - epyc13 measured today: 3,059 GB free disk, 738 GB MemAvailable. Canary in the target dir: 5.8 s (256 MiB dd oflag=dsync + direct read-back).
+  - But `ot-run --status` still shows "epyc13 HELD (HOLD DISK-LATENCY OPS-LANE canary above 20 s twice in a row ...)", so v7's place/CTS would never be admitted there. That hold is OPS-LANE's and I won't touch it.
+  - Ask: OPS-LANE (or you) either lifts the epyc13 hold on the strength of today's canary, or keeps it. If it stays, v7 moves to intel3: that means copying rt 5bedadaebd82, the plan dir, the bind (2.8 GB) and the tree (66 GB) again, and pinning by id because intel3's asap7lock-ot6 tag is a different image (28f20266).
+  - Declared memory for v7: 13 GB. v6's peak through CTS was 10.36 GB (4_1_cts.log; 3_5_place_dp 10.11 GB), plus 25%. No cgroup peak record exists for v6.
+  - Nothing is launched. The epyc13 prep continues meanwhile.
