@@ -2540,3 +2540,11 @@ E14 T2 r13 staged private 48 GiB / 4 threads, prior slot and admission guards un
 ## 2026-12-20 21:25:17 UTC
 
 PR queue checkpoint. Reviewed and merged 505, 506 and 507, main 1717cc899a34, 108 verified consecutive merges. Only draft 267 remains, selector detailed routing still active. LP clock and supply witnesses and pending checks described on GitHub. HEAD sender 4_cts.odb 73a20f85dbb0 reached global routing in the prior serial slot. Placed register chains show 60 west and 111 east spans above 600 µm, none in the middle. Bit 463 spans 12, 6 and 697 µm. Redistributing intermediate registers under private review. Tally 835/878 routed, 408 timing, 155 proven DRC among signed, HEAD and QC 73/227. No private trials counted.
+
+## 2026-12-20 21:29:11 UTC
+
+QC4 E14 CODEX-QCBIND-1220/dry-probe 16 GiB 2T 20 GiB private dry-control slot with Intel2 ~/codex-qcbind-dry4-1220 controller after T2 coordination. KV access9 successor 48 GiB 8T then validation 24 GiB 2T in existing serial reservation. HEAD tile-02 placed and CTS complete, E8 global route active and 8 GiB 1T readback queued on memory guard. No changes to release gates.
+
+## 2026-12-20 21:29:18 UTC
+
+QC328 EAST PLACE intel3 96G 8T b83b2e67bc15d942eaad4e23e201a1f081a556d053c1918261acc1b3925bbe6e
