@@ -134,3 +134,67 @@ def test_literal_two_relay_family_keeps_bits_separate_and_joins_only_actual_sour
     ident=tuple(t.call('::ot_tap_chain::identity',f'u_bound.u_u_suvm_u_vm8q_u_{pair}1.q[88]$_DFF_P_'))
     assert ident[2]=='88'
     assert not t.call('::ot_tap_chain::identity',f'u_bound.u_u_suvm_u_vm8q_u_{pair}3.q[87]$_DFF_P_')
+
+
+def test_v4n_ts_export_only_for_explicit_matching_type():
+    import sys
+    sys.path.insert(0, str(HELPER.parent))
+    import gen_phys
+
+    spec = {}
+    row = {"clock": {"tap_chain_affinity": spec}}
+    export = "export OT_TAP_CHAIN_V4N_TS = 1"
+    assert export not in gen_phys.tap_chain_affinity_exports(row, "kv3_pv_v4n")
+    spec["v4n_ts_relays"] = True
+    assert export in gen_phys.tap_chain_affinity_exports(row, "kv3_pv_v4n")
+    for other in (None, "kv3_pv_v4ne"):
+        with pytest.raises(ValueError, match="requires kv3_pv_v4n"):
+            gen_phys.tap_chain_affinity_exports(row, other)
+    for invalid in (1, "true", None):
+        spec["v4n_ts_relays"] = invalid
+        with pytest.raises(ValueError, match="boolean"):
+            gen_phys.tap_chain_affinity_exports(row, "kv3_pv_v4n")
+
+
+@pytest.mark.parametrize("strip,width", [("g0_j_ts0_0", 1024), ("g2_j_ts0_1", 512)])
+def test_v4n_ts_relay_identity(monkeypatch, strip, width):
+    monkeypatch.setenv("OT_TAP_CHAIN_V4N_TS", "0")
+    t, _, _ = fixture()
+    prefix = f"u_bound.u_y_xd_pv_u_{strip}"
+    def ident(name):
+        return t.call("::ot_tap_chain::identity", name)
+    name = prefix + "_0.q[510]$_DFF_P_"
+    assert not ident(name)
+    t.setvar("env(OT_TAP_CHAIN_V4N_TS)", "1")
+    monkeypatch.setenv("DESIGN_NAME", "kv3_pv_v4ne")
+    t.setvar("env(DESIGN_NAME)", "kv3_pv_v4ne")
+    assert not ident(name)
+    t.setvar("env(DESIGN_NAME)", "kv3_pv_v4n")
+    for stage in (0, 1):
+        for bit in (0, 510, width - 1):
+            raw = rf"{prefix}_{stage}.q\[{bit}\]$_DFF_P_"
+            assert tuple(map(str, ident(raw))) == (prefix, str(stage), str(bit))
+    for wrong in (name.replace(strip, "g2_j_ts0_0"), name.replace("[510]", f"[{width}]"),
+                  name.replace("_0.q", "_2.q"), name.replace("_P_", "_PN0_"),
+                  "other." + name, name + "_dup"):
+        assert not ident(wrong)
+
+
+@pytest.mark.parametrize("cap,radius,bit,joined", [(4, 200, 510, True), (4, 100, 510, False),
+                                                    (2, 200, 510, False), (4, 200, 511, False)])
+def test_v4n_ts_relay_preserves_reach_capacity_bit_and_clock_source(monkeypatch, cap, radius, bit, joined):
+    monkeypatch.setenv("OT_TAP_CHAIN_V4N_TS", "1")
+    monkeypatch.setenv("DESIGN_NAME", "kv3_pv_v4n")
+    t, state, insts = fixture(x1=151, cap=cap, radius=radius)
+    t.setvar("ct_taps", (("clk", "tap0", 0, 0), ("clk_t1", "tap1", 151, 0)))
+    for i in range(4):
+        insts[f"inst{i}"]["name"] = f"u_bound.u_y_xd_pv_u_g2_j_ts0_1_{i%2}.q[{bit if i==1 else 510}]$_DFF_P_"
+    state["it1"] = "tap0"
+    t.call("::ot_tap_chain::capture", "tap0")
+    state["it1"] = "tap1"
+    if cap == 2:
+        state["filler"] = "tap1"
+        t.createcommand("filler", lambda method: int(method == "isInputSignal"))
+    t.call("::ot_tap_chain::apply")
+    assert (state["it0"] == state["it1"]) is joined
+    assert state["it2"] == "gated" and state["it3"] == "tap0"

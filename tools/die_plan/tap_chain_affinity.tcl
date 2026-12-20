@@ -18,6 +18,14 @@ namespace eval ::ot_tap_chain {
   if {[regexp {^(.*(?:u_d[0-9]+_|u_lpad_|u_r8b_strap_|u_pd[0-9]+_).+[/.])q\$_DFF_P} $name -> prefix]} {
    return [list ${prefix}r terminal scalar]
   }
+  # The v4n TS relay stages are separate one-cycle cells. Only these
+  # two strips have paired stages. The adjacent g2_j_ts0_0 is single-stage.
+  if {[info exists ::env(OT_TAP_CHAIN_V4N_TS)] && $::env(OT_TAP_CHAIN_V4N_TS) eq "1"
+      && [info exists ::env(DESIGN_NAME)] && $::env(DESIGN_NAME) eq "kv3_pv_v4n"
+      && [regexp {^(u_bound\.u_y_xd_pv_u_(?:g0_j_ts0_0|g2_j_ts0_1))_([01])\.q\[(0|[1-9][0-9]{0,3})\]\$_DFF_P_$} $name -> strip stage bit]
+      && $bit < ([string match *_g0_j_ts0_0 $strip] ? 1024 : 512)} {
+   return [list $strip $stage $bit]
+  }
   # Exact no-reset CROM read/table-write relay pairs from vm8q_rp1.
   # Each bit is a separate two-register group, never a whole vector.
   if {[regexp {^(.*u_suvm_u_vm8q_u_)(crh|crl|twl|twh)([12])[/.]q\[([0-9]+)\]\$_DFF_P_} $name -> prefix pair stage bit]} {
