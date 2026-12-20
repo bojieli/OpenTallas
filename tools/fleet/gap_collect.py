@@ -74,7 +74,7 @@ def candidates(units):
             if f[9] in cand and f[10].startswith("/"):
                 cand[f[9]].add(f[10].rstrip("/"))
             add(f[14].split(" ")[0])
-    return cand
+    return {h: {p for p in paths if ".push-tmp" not in Path(p).parts} for h, paths in cand.items()}
 
 def probe(host, dirs, out):
     script = (HUB / "host_probe.sh").read_text()
