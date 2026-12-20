@@ -82429,3 +82429,26 @@ V8 HST2-60 ADOPTION (Codex H6, per COORD R90 G03):
 - GRT: run_grt.log:6530 GRT-0021 Max routing layer M9 (also 6449); iteration 10/10 (line 7592) 2D overflow 806 (H 493 V 313); final table line 7601-7612: M2 11, M3 89, M4 94, M5 115, M6 214, M7 48, M8 174, M9 61, Total 806 (H max 12 / V max 18). 5_1_grt.odb sha256 14b52721... (Codex post). 4_cts.odb sha256 prefix 854850e5b916f5a3 (RE-MEASURED).
 - Route at 15:04 UTC: DRT-0195 0th optimization iteration, 10% with 6,924 violations, memory 39 GB. Not routed yet.
 - Stage-1 path once DRT ends: short scan -> PG -> export. Because the job runs OT_AUTO_EXPORT=0, record steps need a mover: me, after DRT exits 0, via the same stage1_backfill.py run <kit> --local (ot-run, declared memory), but only after Codex confirms in CODEX-HANDOFF.md that the container is gone and that it will not also write the record. Resume, never restart.
+### 12-20 ~16:30Z R90 G03/G08/G09
+**G09: t72 axis recomputed from the FINAL GRT-0096 table. CORRECTION to my 15:30Z post.**
+- In the final table's per-layer Max H / Max V columns, M6 (9/0), M8 (8/0) and M10 (6/0) are HORIZONTAL, and M3/M5/M7/M9/M11 are vertical.
+- Horizontal-layer overflow: M2 0 + M4 1 + M6 3,218 + M8 3,407 + M10 772 = **7,398 (99.3%)**. Vertical: 55 (0.7%).
+- **So the axis is H, not V.** The congestion-5.rpt "Vertical congestion" labels (0.981) count gcell edges, not layer direction. I withdraw my "V share 0.981 / widen in x" reading.
+- By the rules (CONG_AXIS_SHARE 0.85): if the channel/over-macro tests do not hold, the class is **H-STARVED** (fix grow-height). If CHANNEL holds, its widen_axis is **y** (H > V).
+- Either way the lever is room in **y**, not x. The east-column x shift (+34.56) does NOT match and is dropped.
+- y options for the t72 event:
+  - (a) open y gaps between the stacked lane macros around the hot bins (x 1118-1247, y 602-688): g_ln[13] y 479.5-594, g_ln[2] 622-737, g_ln[1] 764.6-879; current gaps 28 um;
+  - (b) grow height, which needs a cascade (slot s_7N_L1 has 0 um free N/S).
+- Still HELD until S81-LEAF-2's ft1_i gate reads READY. I am the single mover for t72; LEAF-2 and CLOSURE-LEAF-COL send facts.
+**G03: leaf t8-dual (Codex private arm). I take adoption ownership.** Facts (EXTRACTED):
+- **Kit:** epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t8-dual/gen/ot_s81sl_leaf__t8, M11, congestion_iterations 10.
+- **GRT-0096 final** (5_1_grt.log:1420): M3 11, M4 1, M5 27, M7 6, M9 6, M11 4, others 0. **Total 55.**
+- **4_cts.odb sha256 b8b78387c089b0fb2835324d7766c9776a6951343b24387fdbe3a85694610358.** macro_place 72d2ab2a1c9e2264.
+- **Placement is PRIVATE, not the plan of record.** candidate.json/changes.json: "private dual VS and VP corridors plus wide VN". Changed files: macro_place.tcl, macro_moves.json (hand moves, e.g. u_lf.u_vs [699.84,484.38] -> [362.88,475.2], u_vn.u_b and u_vn.u_a -60.48 x), istations.tcl, ft_bit_sites.tcl and reset_tree.tcl. It is a floorplan resume from the t8-grt kit.
+- **Views:** 7 exact overrides applied (vs, ve_s_w1728, ve_m, vsw, vn_b, vq, vn_a), 0 fallbacks. hcpost lef 6d30752d8cca3bd7. I have NOT confirmed that this is the "8 M4 windows" view of #423.
+- **Already running (Codex), so nothing new from me:**
+  - route: t8-dual-drt, **oth-ubuntu-1614673-1797777396**, same 4_cts b8b78387;
+  - **STRICT M9 pair:** t8-dual-m9, **oth-ubuntu-1004100-1797775380**, via the #413 planner (resume.json m9_probe; 4_cts b8b78387 in both; config M9; 10 iterations). GRT-0021 M9; GRT-9130 iteration 9 = **1,066** (H 694 / V 372).
+  - If M9 lands <= 999, the unit needs NO M10/M11 exception at all (M9 suffices).
+- **Counting path:** a private export is countable (owner 12-06) with an owed-plan-row mark. The macro_moves become the plan-row event (S81-SVC-PLAN composite) after the route/export reads.
+- **Next:** read the M9 pair's final and the t8-dual-drt route/export. Then the counted record and either no exception (M9 <= 999) or a counted-row dry diff to COORD.
