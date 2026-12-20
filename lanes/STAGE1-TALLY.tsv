@@ -1,7 +1,7 @@
-# 2026-12-20 15:30 tools/autopilot/stage1_tally.py
+# 2026-12-20 15:46 tools/autopilot/stage1_tally.py
 die	unit	kind	stage1	basis	signed	outline	record	odb_sha256	drc_router	stage	blocker	owner	alias_of	layout_replace	db_verified	equivalence	mdrc_recheck	slot_fit	die_keepout	old_stack	die_obligation	param_default	router_drc	no_readback	gate_check	open_pins	slot_unchecked	archive_pending	record_drc	bytes_gone	grt_layer	trim_spacing	fam_drc	signed_record	signed_record_note
 S81	bk_sel__t2	type	yes	EVIDENCE	no		439af1517e185397280693d7078be77b7dde314145ed9e6f9dfc11a359cfca24	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0.0			S81-SVC				PENDING													record DRC NOT MEASURED: CalledProcessError						
-S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	type	no		no					cts	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																							
+S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	type	no		no					grt	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																							
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	type	yes	EVIDENCE	no		87d63f564e0230da68dfaad9d7bcacd89d29284f8cf618c022b782fc0f054f66	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	0.0			COL-CREDIT				PENDING	clock-repair record: controls (fresh check_drc, template hashes) not passed (lanes/COLREPAIR-PROVEN.tsv); merged deck FAIL, spacing/width/enclosure only (M4.W.3 1, V4.M5.AUX.2 3, V4.S.1-2-3 38): routed, not routed+DRC, sign-off held																		
 S81	col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f	type	yes	EVIDENCE	no	PRIVATE-KIT	4f6a0123297a0548e09d5cc8ac8b911cefe93418bde86094f0483dde48a75a10	d5e1b006d791520682e9b047b7481b6bccfe38b993d3241c72752f31a1dea460	0.0			COL-CREDIT				PENDING	merged deck FAIL, spacing/width/enclosure only (V4.M5.AUX.2 2, V4.S.1-2-3 49): routed, not routed+DRC, sign-off held												record DRC rule FAIL: 21 real DRC candidate(s) (class A 1919, class B 3748) of 5924 markers (router 0)						
 S81	col_h10_r0_p1__t1__cl574cc59d__pvd7af8531	type	yes	EVIDENCE	no		484b0f3ea90189ae3eb60be05d42a0fe3daeca47eb499821787a0d5962e8aab3	b3c4be001819a030dcd6577a934ad2671497d856cfca0b034441f00105ff3063	0.0			COL-CREDIT				PENDING	clock-repair record: controls (fresh check_drc, template hashes) not passed (lanes/COLREPAIR-PROVEN.tsv); merged deck not run												record DRC rule FAIL: 71 real DRC candidate(s) (class A 2184, class B 0) of 2578 markers (router 0)						
@@ -251,7 +251,7 @@ S81	dsdv_slice_iq_C__t1	type	no		no					grt	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S8
 S81	dsdv_slice_kv512_C__t1	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10)	S81-DSDV																							
 S81	dsdv_slice_lepe_mu_C__t1	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE)	S81-DSDV																							
 S81	dsdv_slice_lepe_mu_LP__t2	type	yes	EVIDENCE	no		61a2b6de4f60f9f69d48165e28903c3dcb5381d00baf34214a86333167eae306	7f5c9e6ec7b3c44c6354ce4d3a805bba6bbaed25e1b331d72d661acfb385a623	16.0			S81-DSDV		PD-LINT HIGH: LONG-DATA-LEG,LONG-RESET-LEG,NARROW-CHANNEL		PENDING							router DRC 16												
-S81	dsdv_slice_lepe_nh_mus_C__t1	type	no		no					cts	RUNNING-IN-GRT (S81-SVC-DSDV-LANE)	S81-DSDV																							
+S81	dsdv_slice_lepe_nh_mus_C__t1	type	no		no					grt	RUNNING-IN-GRT (S81-SVC-DSDV-LANE)	S81-DSDV																							
 S81	dsdv_slice_lepe_nh_mus_LP__t1	type	yes	EVIDENCE	no		58e915c1cb068b888b8e765e7ab0f6114cd30d3304f75558d0018871527478ad	03399c61820c20ef9e8ff438aaaebff63826dbe86e73fa5d0099ea3203f0ef82	4.0			S81-DSDV		PD-LINT HIGH: LONG-DATA-LEG,LONG-RESET-LEG,NARROW-CHANNEL		PENDING							router DRC 4												
 S81	dsdv_slice_lepw_mu_C__t1	type	no		no					grt	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE)	S81-DSDV																							
 S81	dsdv_slice_lepw_mu_LP__t2	type	yes	EVIDENCE	no		b9f3617c4af5774e0fb662e76f69817cd1fe178fadba201d2f04fc11bc28e62d	f6e03dc3ea4a451f57aaf262511cf57522a77fe3f1413859d480a1b093716da3	16.0			S81-DSDV		PD-LINT HIGH: LONG-DATA-LEG,LONG-RESET-LEG,NARROW-CHANNEL		PENDING							router DRC 16												
@@ -470,7 +470,7 @@ S81	svc_lo_dsdv_svc_rs__t1	type	no		no					floorplan	DEAD-AFTER-CTS-GRT-OVERFLOW
 S81	svc_lo_dsdv_svc_rs__t2	type	no		no					place	DEAD-AFTER-FLOORPLAN-NO-ERROR-LINE (S81-SVC-DSDV-LANE)	S81-SVC																							
 S81	svc_lo_dsdv_svc_rs__t3	type	no		no					cts	RUNNING-IN-PLACE (S81-SVC-DSDV-LANE)	S81-SVC																							
 S81	svc_lo_dsdv_svc_rs__t4	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE)	S81-SVC																							
-S81	svc_lo_dsdv_svc_rs__t5	type	no		no					floorplan	SILENT-3H-IN-GRT (S81-SVC-DSDV-LANE)	S81-SVC																							
+S81	svc_lo_dsdv_svc_rs__t5	type	no		no					place	SILENT-3H-IN-GRT (S81-SVC-DSDV-LANE)	S81-SVC																							
 S81	svc_lo_dsdv_svc_rs__t6	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10)	S81-SVC																							
 S81	svc_lo_dsdv_svc_rs__t7	type	no		no					cts	SILENT-3H-IN-PLACE (S81-SVC-DSDV-LANE)	S81-SVC																							
 S81	svc_lo_dsdv_svc_rs_w__t1	type	no		no					cts	DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE)	S81-SVC																							
