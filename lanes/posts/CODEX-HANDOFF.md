@@ -1118,3 +1118,14 @@ EXTRACTED T72-vscheck.tgz verified fresh VS placement and all data IO delay cons
 8c25942b38561b5e1aa0c82146c6bffc89bc0b8bcd72121bc02c2d17172fe587  HEAD-C3-PGCLOCK.tgz
 bb9bf2d648bb78251a77b6f2b5f66c30bad195ea21f0a7f37080a2e16be0cacd  HEAD-G3-read.tgz
 f7b37339c096ab4c6ec66278958593aa614b33f6c31d4ef22145329dcca1f304  start-G3.tgz
+
+## 2026-12-20 14:39:33 UTC
+
+REGISTER H6 PRIVATE HGI v8 HST2-60 M9 detailed route continuation epyc10 CODEX-HGI-1220/v8-hst2-60 only. Strict sg ubuntu ot-run 128 GiB 8T no spill after resource, holder and canary checks. DO_NOT_COUNT, OT_AUTO_EXPORT=0 and OT_STAGE2_CLOSE=0 in job. No production, ledger or master changes.
+EXTRACTED epyc10 oth-ubuntu-4048948-1797771659 grt.otrun.log exit 0, grt.terminal.log:1–6. gen/kv3_hgi_v8/run_grt.log:6530,7592,7597,7614 signal M9 806 2D and 806 after layer assignment vs original 5218 and FT4-only 15257. ubuntu ~/codex1220/visual/hgiroot/seats/three.png and details.log:2–3. Residual 759/806 near x717–803 H2_e5 and H3_e4. Receipt first-writer M9 floorplan unchanged. Content-keyed marker do-place, do-cts, do-grt. Private validation rejects repeated placement, clock-only, >999 and wrong layer. Detailed-route pin access and shorts still open.
+66f9614e164130ac82ca9507fc7fa01924571b3ef63120e15764d3a408183afd  drt.tgz
+b196f168413dd8f0de7c2e9eeecb7a394ec08b5c13db8dd892b7a821a2afb79f  seats/three.png
+14b52721af548950977072ff8e8ebceea3ac6f8d4c227a95878c08d0d5108cf2  run/results/asap7/dp_kv3_hgi_v8/base/5_1_grt.odb
+af5e2057c6c0cf6d7aad91ade6743f0c93e5ef9b9c49f5cd3addc053b95d63a0  run/results/asap7/dp_kv3_hgi_v8/base/5_1_grt.sdc
+7486bb746b67fdde02e9abf5762087c14298d59b340faa777d980fd40e19046b  run_grt.log
+9c4b5358c106343708689e04e4229bdafa6855706c6408350a37d59243445030  grt_run_receipt.json
