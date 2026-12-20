@@ -575,5 +575,5 @@ def test_detail_refuses_wide_shapes_and_hard_link(tmp_path):
 
 
 def test_clipped_first_strip_requires_supplement():
-    g = dict(_jog_grant("M8"), offset_um=0, die_runs=[], type_runs=[[0, 4]])
+    g = dict(_jog_grant("M8"), offset_um=0, die_runs=[], type_runs=[[0, 5]])
     assert MG._supplement(g, {(0, 0, 50, 35)}) == [(0.0, 0.0, 0.05, 0.035)]
