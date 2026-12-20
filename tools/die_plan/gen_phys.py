@@ -633,10 +633,9 @@ def _dpl_window_cap(budgets):
     whole-outline behaviour.  budgets.dpl_window_cap_um overrides DPL_WINDOW_CAP_UM; 0 / false disables the cap so a
     plan that really needs the whole outline can have it without a code change.  Sizing and limits: _dpl_args."""
     v=budgets.get("dpl_window_cap_um", DPL_WINDOW_CAP_UM)
-    if v is None or v is False:return 0
-    c=int(math.ceil(float(v)))
-    if c<0:raise SystemExit(f"gen phys: budgets.dpl_window_cap_um {v!r} is negative")
-    return c
+    if not S.valid_dpl_window_cap(v):
+        raise SystemExit("gen phys: budgets.dpl_window_cap_um must be a finite nonnegative number or false")
+    return 0 if v is False else math.ceil(float(v))
 
 
 def _dpl_off(budgets, tn):

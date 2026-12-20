@@ -160,10 +160,21 @@ def test_dpl_window_cap_schema_matches_documented_settings():
     import jsonschema
 
     prop = BUDGET_PROPS["dpl_window_cap_um"]
+    plan = json.loads((HERE / "examples" / "tiny_plan.json").read_text())
+    budgets = plan.setdefault("budgets", {})
     assert gen_phys._dpl_window_cap({}) == 400
-    for value, cap in [(400.25, 401), (1200, 1200), (0, 0), (False, 0)]:
+    for value, cap in [(5e-324, 1), (400.25, 401), (1200, 1200), (0, 0), (False, 0)]:
+        budgets["dpl_window_cap_um"] = value
+        assert schema.validate_structure(plan) == []
+        assert schema.validate(plan) == []
         jsonschema.validate(value, prop)
         assert gen_phys._dpl_window_cap({"dpl_window_cap_um": value}) == cap
-    for invalid in [-1, -0.25, True, None, "0", [400], {}]:
-        with pytest.raises(jsonschema.ValidationError):
-            jsonschema.validate(invalid, prop)
+    for invalid in [-1, -0.25, True, None, "0", [400], {}, 1e309, -1e309, 10**310, float("nan")]:
+        budgets["dpl_window_cap_um"] = invalid
+        for validate in (schema.validate_structure, schema.validate):
+            assert any("budgets.dpl_window_cap_um" in msg for msg in validate(plan))
+        with pytest.raises(SystemExit, match="budgets.dpl_window_cap_um"):
+            gen_phys._dpl_window_cap(budgets)
+        if invalid == invalid:  # NaN is outside JSON and unordered under numeric comparisons.
+            with pytest.raises(jsonschema.ValidationError):
+                jsonschema.validate(invalid, prop)
