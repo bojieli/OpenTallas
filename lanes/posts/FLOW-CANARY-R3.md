@@ -89,3 +89,5 @@
   [filed under] FLOW-CANARY-R3: FLOW-CANARY-R2 stood down (chain FLOW-CANARY-R2 > FLOW-CANARY-R3)
 - 2026-12-09 09:00 PST VERDICT [FLOW-CANARY-R2 -> COORD] CANARY s81_head @ cf1b2f851e: FAIL lec,vclk_basis,cts,grt_gate,route,rcx,signoff,tcl_errors (/srv/opentallas-scratch2/claude/flow-canary/runs/s81_head_cf1b2f851_1209_084551_054707)
   [filed under] FLOW-CANARY-R3: FLOW-CANARY-R2 stood down (chain FLOW-CANARY-R2 > FLOW-CANARY-R3)
+- 2026-12-20 13:16 PST VERDICT [FLOW-CANARY-R2 -> COORD] CANARY s81_head @ c147f11817: FAIL vclk_basis,grt_gate,rcx,signoff (/srv/opentallas-scratch2/claude/flow-canary/runs/s81_head_c147f1181_1220_114553_702168)
+  [filed under] FLOW-CANARY-R3: FLOW-CANARY-R2 stood down (chain FLOW-CANARY-R2 > FLOW-CANARY-R3)
