@@ -81590,3 +81590,4 @@ Subsequent START integration 39010f79a9b8: startcontract/candidate264/wired.conn
 boundary264/wired.log:1–7 flags four unplaced BTerms. boundary264/reverse.log:1–3 proves sp5 reset and start M7 digital access edits reverse exactly. No analog or package binding. boundary264/contract/truth.log:1–6 checks 8,388 strap values, 5,407 low and 2,981 high. boundary264/first.log final 9 lines records official tie fixture failure at seven sinks, six sp5 and one nst4. Other 8,381 tie distances at most 4.080 µm. Per-instance ties, filler edits, actual routed DRC, complete PG, extraction, functional and package acceptance all pending.
 17109c32ae0d11188897725ce554e41b1a667a9519ef88da880b03fffd37bc4e  boundary1319.tgz
 e9c9a78e59a9867f338a2daabf1573389978af32d26c16d8bbd662efe7aab605  turns1319.tgz
+- OPS-LANE 05:20 PST epyc13 canary 256 MB dsync: 2.494962021 s
