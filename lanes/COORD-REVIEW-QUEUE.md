@@ -87171,3 +87171,4 @@ REGISTER PAIR-EARLY10 epyc9 CODEX-HD-TT-1220/pairEarly 2 × 32 GB 4 threads. Pri
 ## 2026-12-20 08:20:00 UTC
 TAKING private QC coll_ftc 1048 alternate Y pin via M1 extension and M6 detour, differential unchanged full ASAP7 deck vs 5 µm baseline clip. Reject any added marker or sub-default clearance. M1 taper NDR shortfall needs separate review even on clean deck. 2155 alternate M2 escape if geometrically possible. epyc13 8GB ot-run private CODEX-COLL-1220/escape. DO_NOT_COUNT, no export or shared changes.
 - 2026-12-20 00:20 PST FLEET epyc8 disk 00:20 PST: 92% used, 609 GB free
+- 2026-12-20 00:20 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 36 GB of 1007, scratch2 free 3478 GB, load 363.52 (hw threads 96), job threads ?/?. Redirect the next launches.
