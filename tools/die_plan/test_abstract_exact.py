@@ -289,3 +289,38 @@ def test_pin_eol_repair_removes_only_duplicate_signal_pin_obs(tmp_path):
     assert AE.pin_eol_findings(base)["M4"]["pins"] == 1
     assert AE.pin_eol_fix(base, fixed)["after"] == {}
     assert fixed.read_text() == lef.replace("\n     RECT  0.495 19.9 0.535 20.024 ;", "")
+
+
+def test_enclosed_stack_patch():
+    # XRT1 lo_d[500] has a 7nm patch on its vertical M5 wire.
+    wire = "        RECT  37.008 0.068 37.032 0.23 ;\n"
+    patch = "        RECT  37.008 0.223 37.032 0.230 ;\n"
+    base = ["PIN lo_d[500]\n", "PORT\n", "LAYER M5 ;\n", wire, "    END\n", "END lo_d[500]\n"]
+    generated = []
+    lines, n = AE.add_pin_stack(base, {"lo_d[500]": {"stack": [["M5", 37008, 223, 37032, 230]]}}, {"M5"}, generated)
+    assert generated == [patch] and n == 1
+    # Wire merging flattens the two same-layer groups into one.
+    lines = base[:4] + generated + base[4:]
+    out, proof = AE.omit_enclosed_stack_rects(lines, generated)
+    assert out == base
+    assert proof == [dict(pin="lo_d[500]", layer="M5", rect_nm=(37008, 223, 37032, 230),
+                          inside_nm=(37008, 68, 37032, 230))]
+    # Even an identical base rectangle is never eligible for removal.
+    assert patch is not generated[0]
+    assert AE.omit_enclosed_stack_rects(base[:4] + [patch] + generated + base[4:], generated)[0].count(patch) == 1
+
+
+def test_stack_patch_requires_complete_unambiguous_same_port_coverage():
+    prefix = ["PIN a", "PORT", "LAYER M5 ;", "RECT 0 0 1 1 ;"]
+    patch = "RECT 0 0 1 0.007 ;"
+    for boundary, candidate in [
+        (["END", "PORT", "LAYER M5 ;"], patch),
+        (["END", "END a", "PIN b", "PORT", "LAYER M5 ;"], patch),
+        (["LAYER M4 ;"], patch),
+        ([], "RECT 0 0 1.001 0.007 ;"),
+        ([], "RECT 0 0 1.0004 0.007 ;"),
+        ([], "RECT MASK 1 0 0 1 0.007 ;"),
+        ([], "RECT 0 0 1 1 ;"),
+    ]:
+        rows = prefix + boundary + [candidate, "END", "END a"]
+        assert AE.omit_enclosed_stack_rects(rows, [candidate]) == (rows, [])
