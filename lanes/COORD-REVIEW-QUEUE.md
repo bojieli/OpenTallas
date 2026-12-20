@@ -81185,3 +81185,4 @@ HEAD private update. Correct previous evidence pointers to stage233.tgz group233
   - epyc10 pid 1984037 353 h lane QC-WAVE (last post 351 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
 - OPS-LANE 04:18 PST trend: epyc10 scratch2 569638 MB (floor 50 GB), epyc14 scratch2 1829087 MB (floor 150 GB).
 - 2026-12-20 04:18 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 8b7cec08e480: exit 4 (see /home/ubuntu/merge-queue/log)
+- 2026-12-20 04:18 PST DONE 04:18 hourly: 641 any / 502 current (+0 / +0 vs 03:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
