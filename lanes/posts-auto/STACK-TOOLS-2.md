@@ -1,1 +1,2 @@
 - 2026-12-19 19:15 PST DONE [STACK-TOOLS-2] ot-run oth-ubuntu-3172177-1797736399 on outgoing-giraffe: rc=0 after 129 s, ended 03:15:22, log none, cmd: --mem 40 --threads 8 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/STACK-TOOLS-2 -- bash hg_repro.sh busfit
+- 2026-12-19 19:27 PST DONE [STACK-TOOLS-2] ot-run oth-ubuntu-3403454-1797736977 on outgoing-giraffe: rc=0 after 284 s, ended 03:27:36, log none, cmd: --mem 60 --threads 8 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/STACK-TOOLS-2 -- bash hg_full.sh
