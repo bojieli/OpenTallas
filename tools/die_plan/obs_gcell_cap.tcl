@@ -226,6 +226,14 @@ proc ot_obsgc_block_boxes {} {
   }
   puts "OT_GRT_BLOCK_BOXES $n region adjustments (layers $layers) for: $spec"
 }
+# Grow before clipping. A gcell outside the core can still intersect the die,
+# but a wholly exterior obstruction has no capacity to adjust.
+proc ot_obsgc_die_region {x0 y0 x1 y1 gc eps dx0 dy0 dx1 dy1} {
+  set x0 [expr {max($dx0, $x0 * $gc - $eps)}]; set y0 [expr {max($dy0, $y0 * $gc - $eps)}]
+  set x1 [expr {min($dx1, $x1 * $gc + $eps)}]; set y1 [expr {min($dy1, $y1 * $gc + $eps)}]
+  if {$x0 >= $x1 || $y0 >= $y1} { return {} }
+  return [list $x0 $y0 $x1 $y1]
+}
 proc ot_obsgc_add {} {
   ot_obsgc_block_boxes
   if {[ot_obsgc_env OT_OBS_GCELL_CAP 1] eq "0"} { puts "OT_OBS_GCELL off (OT_OBS_GCELL_CAP=0)"; return }
@@ -326,16 +334,17 @@ proc ot_obsgc_add {} {
   }
   set plan [ot_obsgc_plan $srcd $blkd $tracksd $pinsd $clrd $gc $minfree]
   set st [lindex $plan end]
-  array set n {}; set nerr 0
+  array set n {}; set nerr 0; set outside 0
   foreach g [lrange $plan 0 end-1] {
     lassign $g ln a0 c0 a1 c1
     if {$hor($ln)} { set x0 $a0; set y0 $c0; set x1 $a1; set y1 $c1 } else { set x0 $c0; set y0 $a0; set x1 $c1; set y1 $a1 }
-    set x0 [expr {max($dx0, $x0 * $gc - $eps)}]; set y0 [expr {max($dy0, $y0 * $gc - $eps)}]
-    set x1 [expr {min($dx1, $x1 * $gc + $eps)}]; set y1 [expr {min($dy1, $y1 * $gc + $eps)}]
+    set rect [ot_obsgc_die_region $x0 $y0 $x1 $y1 $gc $eps $dx0 $dy0 $dx1 $dy1]
+    if {![llength $rect]} { incr outside; continue }
+    lassign $rect x0 y0 x1 y1
     if {[catch {set_global_routing_region_adjustment [list [expr {double($x0)/$u}] [expr {double($y0)/$u}] [expr {double($x1)/$u}] [expr {double($y1)/$u}]] -layer $ln -adjustment 1.0} err]} {
       puts "OT_OBS_GCELL error $ln: $err"; incr nerr; continue
     }
     if {![info exists n($ln)]} { set n($ln) 0 }; incr n($ln)
   }
-  puts "OT_OBS_GCELL sliver gcells cut [dict get $st cut] of [dict get $st candidates] partly covered (pin-exempt [dict get $st exempt], tap pins in reserved rects [expr {[info exists ntap] ? $ntap : 0}]); sources $nsrc (block masters $nmac); regions by layer [array get n]; errors $nerr (gcell_um $gcum min_tracks $minfree eps_dbu $eps layers $layers)"
+  puts "OT_OBS_GCELL sliver gcells cut [dict get $st cut] of [dict get $st candidates] partly covered (pin-exempt [dict get $st exempt], tap pins in reserved rects [expr {[info exists ntap] ? $ntap : 0}]); sources $nsrc (block masters $nmac); regions by layer [array get n]; outside $outside; errors $nerr (gcell_um $gcum min_tracks $minfree eps_dbu $eps layers $layers)"
 }
