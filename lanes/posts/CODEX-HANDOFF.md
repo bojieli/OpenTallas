@@ -406,3 +406,20 @@ REGISTER HEAD PAIR-GUARD110 private epyc9 CODEX-HD-TT-1220/guard110, up to 8 con
 EXTRACTED H6 v8 M9 epyc10 CODEX-HGI-1220/kv3_hgi_v8_M9/gen/kv3_hgi_v8/run_grt.log:1407,1416,1429 10 iterations final 5218, above 999. OWNER-RULES-1206.md:144 provisional ARM dry attempt refused DUP at legacy M12 row 13 kv3_hgi_v8 ffb770b4c983. ubuntu ~/codex1220/hubc/m11/dry.log:1. Preparing narrow opt-in writer for distinct v8m11 arm with explicit historical SHA, preserving that counted row. No approval or grant claimed.
 EXTRACTED H7 epyc13 CODEX-LEAF-1220/t8-grt/gen/ot_s81sl_leaf__t8/run_grt.log:1426,1431,1450 5163 2D at i10, 13856 final M11 after assignment. ~/codex1220/leaf/spots/near.txt:1–11 VN gap held 3975 of 5330 i9, reviewing FT12 relocation with eight M4 windows retained. T72 i7 130597. Matched t8 M9 still running.
 EXTRACTED H8 offline geometry ubuntu ~/codex1220/head/bays/clock/audit.log:1–8 37975 clock bodies fit on exact rebuilt tile map across 264 copies, worst 402.516 µm. seats.log:1–2 eight configurations, five negative cases rejected. ESTIMATE wire/report.txt:1–8 M8/M9 parent RC sensitivity of late and mid arms includes 596 downstream pins and 569 seam bits. FF next minimum +20.983 ps, TT next +172.946 ps. Parent RC approximated, no die integration. 24 shim/turn→tile models all positive on adjusted chains, ~/codex1220/timing/hd/boundary/pairOther24/tuned/summary.txt. Separate 110 tile guard trial active. Clock skew, other internal holds and physical implementation remain open.
+
+## 2026-12-20 08:58:29 UTC
+
+TAKING H8 private DO_NOT_COUNT HEAD kit259 clock relocation STA epyc14 CODEX-H8/tile50-clock 48 GiB 8 threads 16470cea1d34. ESTIMATE compare FF and TT arrival changes at 14176 taps against reference, check skew and projected setup/hold after legalizing tile seats. No integrated timing claim.
+
+TAKING H7 private independent M11 LAYER_PROBE DO_NOT_COUNT t8-east PR #423 on epyc13 CODEX-LEAF-1220/t8-east 96 GiB 8 threads through GRT i10. Parked owner kits untouched. EXTRACTED baseline CODEX-LEAF-1220/t8-grt/gen/ot_s81sl_leaf__t8/run_grt.log:1426–1450 final 13856. ESTIMATE change FT12 stage 2 only 598 sites ft_bit_sites.tcl db1355f36515→2bbcd150ecb7 before PDN, floorplan from synth 1a0298569627/b8229b5da188 subject to synth independence. Target VN gap i9 <3000 and final <11000. Reject at ≥3975 local or ≥13856 final or DPL/PA failure. No count, export or ledger changes.
+
+ATTN COORD KV hgi_v8 M9 EXTRACTED epyc10 CODEX-HGI-1220/kv3_hgi_v8_M9/gen/kv3_hgi_v8/run_grt.log:1429 terminal 5218. M9 checkpoint lacks M11 PG protection. Request independent review #431 7c35039221f4 and authorization for separately bound provisional M11 fresh generation preserving historical M12 row. Copied-ledger simulation only. No activation.
+
+## 2026-12-20 09:01:10 UTC
+
+EXTRACTED HEAD epyc14 CODEX-H8/tile50-clock oth-ubuntu-3217404-1797757115 exit 0. ESTIMATE ubuntu ~/codex1220/head/bays/clock/sta/compare.tsv:2–9 maximum tile source shift 21.678 ps at TT after clock relocation. No sign-off claim.
+TAKING private HEAD PAIR-OTHER24-RC epyc9 CODEX-HD-TT-1220/pairOther24/relocated 4×32 GiB/4 threads, admission >278 GiB, DO_NOT_COUNT. ESTIMATE rerun tuned east/turn/west links with relocated arrivals and M8/M9 wire models. Reject new hold/setup failure on 569 seam or 596 receiver checks or worse internal negatives. No credit or export.
+
+## 2026-12-20 09:01:33 UTC
+
+TAKING H8 epyc9 CODEX-HD-TT-1220/earlywire private DO_NOT_COUNT 4×16 GiB/4 threads after PAIR-OTHER24-RC admission clears. ESTIMATE relocated sources, tE0b4 tE1b5 tE2b10 earlier sender tap, compare 1136 parent RC segments with same ideal wire cases. Reject seam/next/guard negatives or new/worse internal failures. No export or integration.
