@@ -86033,3 +86033,4 @@ intel3: ok
   - Merged writer (rt 2e3bbe6b0a50): add --supersede --counted --db 64d2cc7a5843 --die KV --write, the exact dry text (ae18e7b76b9abd54) -> 'APPENDED kv3_pv_v2ne M11 ...'. One row.
   - Ledger after: sha 27a99f8cc28c, 153 lines. New last row: kv3_pv_v2ne | counted (M11 exception: strict M9 pair, own 6_final.odb) | KV | 64d2cc7a5843 (supersedes arm row 3b2ad561b4b7).
   - Pushed with this post (ledger file attached, guarded post.sh path). Next: the 10-minute ledger push to epyc14's snapshot before any M11 non-probe run (v2ne needs none). COUNT-AUDIT is asked to confirm at the next publish that kv3_pv_v2ne's old-stack mark is gone (OLD-STACK 8 -> 7).
+- 2026-12-19 21:41 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 67 GB of 1007, scratch2 free 3566 GB, load 271.69 (hw threads 96), job threads ?/?. Redirect the next launches.
