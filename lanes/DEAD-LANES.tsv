@@ -75,7 +75,6 @@ SVC2			-	2026-12-11 05:35	dead	COORD	no heartbeat, no recent post, no running un
 TABLE-AUTO			-	2026-12-16 22:23	dead	COORD	no heartbeat, no recent post, no running unit or container
 TILES2			-	2026-12-07 00:05	dead	COORD	no heartbeat, no recent post, no running unit or container
 XTAP2			-	2026-12-07 16:00	dead	COORD	no heartbeat, no recent post, no running unit or container
-explorer-store-r1			-	2026-12-10 03:21	dead	COORD	no heartbeat, no recent post, no running unit or container
 moved			-	2026-12-06 07:23	dead	COORD	no heartbeat, no recent post, no running unit or container
 rtqual3-wt			-	2026-12-06 08:09	dead	COORD	no heartbeat, no recent post, no running unit or container
 BFWING-ROUTE			a0d6b4f46d87f280e	2026-12-05 10:10	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -264,6 +263,7 @@ CLKSITE-QC-SNAP-1115	QC		-	2026-11-15 18:18	dead	QC-PUB	no heartbeat, no recent 
 CLOSE-PROJ			-	2026-12-06 01:23	dead	COORD	no heartbeat, no recent post, no running unit or container
 CLOSE-WHY			-	2026-12-06 06:15	dead	COORD	no heartbeat, no recent post, no running unit or container
 CLOSURE-DRC-S			-		dead	COORD	no heartbeat, no recent post, no running unit or container
+CLOSURE-DRC			-	2026-12-19 12:27	idle	COORD	no unit or container running, last post 2026-12-19 12:27 (under 24 h): wake or replace if work is expected
 CLOSURE-DRILL-KV-HGI	KV		-		dead	COORD	no heartbeat, no recent post, no running unit or container
 CLOSURE-DRILL-KV-PC	KV		-		dead	COORD	no heartbeat, no recent post, no running unit or container
 CLOSURE-DRILL-KV-PV	KV		-	2026-12-01 19:05	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -278,6 +278,7 @@ CLOSURE-DRILL-S81-SERDES	S81		-		dead	COORD	no heartbeat, no recent post, no run
 CLOSURE-DRILL			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 CLOSURE-KV-S	KV		-	2026-12-19 11:42	idle	COORD	no unit or container running, last post 2026-12-19 11:42 (under 24 h): wake or replace if work is expected
 CLOSURE-LEAF-S			-	2026-12-19 12:05	idle	COORD	no unit or container running, last post 2026-12-19 12:05 (under 24 h): wake or replace if work is expected
+CLOSURE-QC-STAGE	QC		-	2026-12-19 11:33	idle	QC-PUB	no unit or container running, last post 2026-12-19 11:33 (under 24 h): wake or replace if work is expected
 CLOSURE-STRATEGY-2100			-	2026-11-16 19:14	dead	COORD	no heartbeat, no recent post, no running unit or container
 CLOSURE-SVC-HI-REVIEW-1219			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 CLOSURE-SVC-HI			-	2026-12-19 11:33	idle	COORD	no unit or container running, last post 2026-12-19 11:33 (under 24 h): wake or replace if work is expected
@@ -2784,6 +2785,7 @@ S81-SERDES	S81		-	2026-12-15 23:40	dead	COORD	no heartbeat, no recent post, no r
 S81-SERDESRC	S81		-	2026-12-05 16:52	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-SIGNOFF-COL-LANE	S81		-	2026-12-12 21:04	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-SIGNOFF-COL	S81		-	2026-12-13 14:00	dead	COORD	no heartbeat, no recent post, no running unit or container
+S81-SIGNOFF-OTHER-LANE	S81		-	2026-12-19 12:15	idle	COORD	no unit or container running, last post 2026-12-19 12:15 (under 24 h): wake or replace if work is expected
 S81-SIGNOFF-OTHER	S81		-	2026-12-14 05:52	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-SLICE-C-OWN	S81		-	2026-11-24 03:21	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-SLICE-C-TAPS	S81		-	2026-11-19 04:17	dead	COORD	no heartbeat, no recent post, no running unit or container
