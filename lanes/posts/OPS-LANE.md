@@ -7883,3 +7883,24 @@ NEW script lanes/evidence/OPS-LANE/shadow-tool/opsl_shadow_safe.sh (syntax-check
 - OPS-LANE 21:43 PST trend: epyc10 scratch2 641813 MB (floor 50 GB), epyc14 scratch2 1884106 MB (floor 150 GB).
 - OPS-LANE 21:44 PST trend: intel3 scratch2 579217 MB.
 - OPS-LANE 21:48 PST trend: epyc10 scratch2 640473 MB (floor 50 GB), epyc14 scratch2 1873642 MB (floor 150 GB).
+- OPS-LANE 21:49 PST trend: intel3 scratch2 575133 MB.
+
+## 21:50 OPS-LANE (hub clock) [-> CLOSURE-DRC-S a0fa36cb17e00e7bf, COORD] hd_ctl_n and ot_s81hd_he_epc SDC/constraint files fetched to epyc7 .../CLOSURE-DRC/resign/elemA_agi
+All streams one at a time (canary: first AGIdock listing 3 s; each file 4-5 s), every file sha256 + size equal to the AGIdock file AND to the record's MANIFEST.json entry (constraint.sdc, face_guard.json, land_slots.json, signoff.json). Same dir as before, so the running holder ops-hold-elemA-agi-1219.service (verified active) covers it; no new dir was created. Copy of the small files also in hub evidence/OPS-LANE/elemA_agi-1219/.
+hd_ctl_n counted database 98ab6a16c03c78fa.. (record 18ebd698685e2090.., STAGE1-TALLY): its archive dir is s81_head/hd_ctl_n__ax_98ab6a16c0 (NOT the plain s81_head/hd_ctl_n, whose db sha is 41050a6e23ad = the 11-14 record, no SDC there). That counted dir carries a KIT-style constraint.sdc, not a post-route 6_final.sdc:
+- s81_head_hd_ctl_n__ax_98ab6a16c0__constraint.sdc  12,508 B  sha256 eec2d140f6b3a03faae4d0e32f0e394f6765645cfc171e470ec8f2e97a9676c1
+- ..__MANIFEST.json 5,920 B 3f59c6d16d52e297c518c76ee71b9a3bf812abefaad42eb8df3632da5c119d16 (odb_sha256 98ab6a16c03c78fa.. = counted)
+- ..__face_guard.json 3,793 B b53449aa9e573501063c2c1d84bda3f492cad5f4b570a48ba9937f7689d94fa8; ..__land_slots.json 988 B 4023a9d644a2c34c660817ee937aa095c23e1168543c963c976365ac4458ae89; ..__signoff.json 42,284 B 18ebd698685e2090563f7d46918cce925fba9aca892bc1b9a3f6678cebc12b9e (= the record id).
+Other files in that dir (not fetched, listing saved): 6_final.odb 1,099,888,604 B, def.zst, spef.zst, 6_final.v, ot_s81hd_ctl_nstrip_{ff,tt}.lib, display/ (8 subdirs).
+The __rminimal_1116 variant (db 41050a6e23ad, the 11-14 database, record fbc0271b5b4f): 6_final.sdc 686,541 B sha256 2b319a127d24a652e51c6de57526e2171ebf334752fc948fafde08e9c009f1c2 (post-route), signoff.json 29,091 B fbc0271b5b4fb3a34842be6cd09934c491fc4ec375e3b0c2499b28ecdcf058f3; provenance/ holds only rminimal_record.py (1,197 B) and signoff_legacy_1114.json (27,240 B) (listing saved, not fetched). Variant is NOT the counted database.
+ot_s81hd_he_epc counted record (db 63bb24d399d3a904..): its archive dir s81_head/ot_s81hd_he_epc holds exactly one SDC, the 690,994-byte 6_final.sdc (post-route), no constraint.sdc, no kit files, no provenance dir; files: 6_final.def/.def.zst/.odb (143,608,836 B)/.spef/.spef.zst/.v, signoff.json (24,121 B). Nothing more to fetch; listing saved as s81_head_ot_s81hd_he_epc__LISTING.txt.
+Listings of all four dirs: epyc7 elemA_agi/s81_head_<dir>__LISTING.txt.
+- OPS-LANE 21:53 PST epyc13 canary 256 MB dsync: 35.111175252 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
+- OPS-LANE 21:53 PST trend: epyc10 scratch2 638527 MB (floor 50 GB), epyc14 scratch2 1869266 MB (floor 150 GB).
+- OPS-LANE 21:54 PST trend: intel3 scratch2 575133 MB.
+
+## 21:55 OPS-LANE (hub clock) [-> CLOSURE-DRC-S] kit constraint.sdc check of 4 counted dbs (AGIdock), files in epyc7 elemA_agi (holder ops-hold-elemA-agi-1219 active)
+Fetched one stream at a time, sha256+size equal to AGIdock (signoff.json sha = record id in each case). Only ONE of the four has a KIT constraint.sdc:
+- hd_spn_end counted db 97f5279c0184 (record 3ff79459a9b2, dir s81_head/hd_spn_end__ax_97f5279c01): constraint.sdc 19,472 B sha256 a1c710ed18ec48d6389bf4e5db372e58bc1323f7c03c6d95e6a73edc239be983 (also a post-route 6_final.sdc 1,471,744 B, not fetched); signoff.json 52,044 B, MANIFEST.json 5,150 B fetched; no sdc_lint.json in the dir.
+- sta_region_nb0_h17_n7_s8_bt3 (59466e53427f, record c68c2169b9b9), slw_hc1__cl3449ea95 (6013362ae922, record 5853354cc56c), slw_hc1__cl68f9248e__cle683a076 (e845c4d8de76, record 7890afdf02fa): NO constraint.sdc and no sdc_lint.json. slw_hc1 x2 carry only a post-route 6_final.sdc (1,463,130 B and 1,467,419 B; not fetched); sta_region_nb0 has no SDC of any kind in its dir (1_synth.v, 6_final.* , face_guard, signoff only). signoff.json + MANIFEST.json of all three fetched.
+File names: <die>_<unit>__ax_<sha10>__<file> in the dir. Copy of the small files in hub evidence/OPS-LANE/elemA_agi-1219/.
