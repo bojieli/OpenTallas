@@ -1,4 +1,4 @@
-# 2026-12-19 21:48 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-19 22:05 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	0	330200	332316	7282	-	-	95	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
@@ -647,7 +647,7 @@ QC	slw_su_l0__cl1a1c1f8f	18f47304c3b1129cfd34bde9d9cbeed66dbf81d12f506cff4753fe8
 QC	slw_su_l0__cl1e5219ea	5e6503963035d8547794706789a078121cebf408c1343b5fe5d1112cc22e2b30	0	245760	245798	4446	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	slw_su_l0__cl76fb247e	c2521d89e6ea64418ef16df9203e5f61417861094b4adcccf5b3a7ba654be235	0	229816	229849	4441	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	slw_su_l1__cla2a78701	bfd909d09b7c810de195adabd31c821d744825c616be8017e660bb26e0e4e91b	0	194946	195007	6570	-	-	10	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-QC	slw_su_l1__clcc9d0155	9ceee1712e8e04e483df7f2eebfa99bea2f850e3e9665f6542a053b9b704af38	0	202175	202240	6573	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
+QC	slw_su_l1__clcc9d0155	54dc3460bb4bc0ba8d7adb1e8fa21f38e6a02070444c3df97ecbdd80f538e7ef	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 QC	sta_cland_w1081_e_s18	2953fa25cd1aefbcab0f604eea46097a021de46decb5ea1cdf62736aec34f7fe	0	29926	29931	2212	-	PASS	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	sta_cland_w1574_e_s26	bdfecbb5b0ded0576837a0127d42ec169d8fe4de0f07dc5f71fd750ff7d05f60	0	43400	43407	3207	-	-	0	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
 QC	sta_cland_w259_s_s6	8f56ce7d830993b5cc82e9ff9158408e550dc1fbf6f9e99077df9339852b4dce	0	7558	7565	556	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-

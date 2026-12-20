@@ -200,7 +200,6 @@ QC	slw_hc1__cl68f9248e__cle683a076	keepout	die keepout violated	QC-PLACE	ECO	die
 QC	slw_st_a_v1__clb036e152	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	slw_st_a_v1__clfc5867a6__pvf82a6c28	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	slw_st_a_v2__clf4365a62	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
-QC	slw_su_l1__clcc9d0155	keepout	die keepout violated	QC-STAGE	ECO	die keepout / clock-reset reservation conflict (die lane)	routed
 QC	cbf_q00__cl1b5a6458	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	cbf_q00__cl870de686	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	cbf_q00_s2	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	QC-PLACE	re-route	replacement layout of the block (owner of the type)	routed
@@ -256,7 +255,6 @@ QC	cbn_q01__cldd6ea846	mdrc-recheck	RE-CHECK false	MDRC-CORES	check-only	merged-
 QC	sle_st_a_v1__cl989804f6__cl18eece69	mdrc-recheck	RE-CHECK unknown	MDRC-CORES	check-only	merged-DRC re-check result (MDRC-CORES)	signed
 QC	sle_su_l1__cl5ea486db	mdrc-recheck	RE-CHECK unknown	QC-STAGE	check-only	merged-DRC re-check result (MDRC-CORES)	routed
 QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	mdrc-recheck	RE-CHECK unknown	MDRC-CORES	check-only	merged-DRC re-check result (MDRC-CORES)	signed
-QC	qfd_dv_s5_ctl_repair4_leaf	not-equivalent	equivalence verdict NOT-EQUIVALENT	QC-PLACE	re-route	repair or retire (owner answer): rebuild from the die RTL	signed
 QC	cbf_q00_s2	record-DRC-rule FAIL	record DRC rule FAIL: 9 real DRC candidate(s) (class A 958, class B 0) of 1122 markers (router 0)	QC-PLACE	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
 QC	sle_ctl__cla4f6f12f	record-DRC-rule FAIL	record DRC rule FAIL: 27 real DRC candidate(s) (class A 1454, class B 0) of 1864 markers (router 0)	ATTEND	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
 QC	slw_su_c__cl92142dac	record-DRC-rule FAIL	record DRC rule FAIL: 37 real DRC candidate(s) (class A 1340, class B 0) of 1719 markers (router 0)	ATTEND	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
