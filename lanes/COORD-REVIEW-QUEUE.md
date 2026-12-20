@@ -84337,3 +84337,5 @@ epyc10: codex-kv-v4n-persist-both-1220.service,codex-leaft2-g4-1220.service,code
 epyc13: codex-svchi-bind31.service,codex-svchi-bindgen.service,codex-svclo-queue-t3.service,codex-svclo-release-3.service
 epyc14: codex-dsdv-t1-netinfo-1220.service,codex-dsdv-t5-t41-bind-1220-v2.service,codex-dsdv-t5-t41-bind-1220.service
 intel3: codex-kvc-pair-trial1.service,codex-svchi-h31.service,codex-west1-retry.service
+## 2026-12-20 19:25:27 UTC
+REGISTER E13 QC337 final after independent zero337 PG and KLayout, prior serial 32GiB 2T +8GiB disk .../QC337-GCELL/persist/complete after prior T72/HEAD and 600s bulk stagger. S81 dsdv_gunit_l4 second serial after M4 in same local 16GiB 1T >38GiB light-odb.lock >55GiB disk. Strict no spill DO_NOT_COUNT no export. #477 85ad31c09c7 merged, 77 verified through KV opt-in calendar.
