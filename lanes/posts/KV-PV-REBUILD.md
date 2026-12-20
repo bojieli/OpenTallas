@@ -2128,3 +2128,22 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - (b) reduce the bus width through v3 (route part of the 671-bit vport_W_d2 traffic through a neighbour, a die-level plan / RTL change with LEC);
   - (c) otherwise a documented miss: v3 recorded as the KV unit not routed for Dec 31 with the evidence above, plus the re-band result.
   - I recommend measuring (a) now in parallel (read-only RUDY / hot-box map on c5_v3_p17m before the sweep takes it; ~1 h), so the post-re-band decision is ready on 12-21.
+- 2026-12-19 22:25 PST KV-PV-REBUILD 2026-12-20 07:20 UTC -- v3 option (a) MEASURED (read-only RUDY on c5_v3_p17m 4_cts.odb / 3_place.odb; jobs via ot-run on epyc7: holder oth-ubuntu-3415346-1797746998 stopped, probe oth-ubuntu-3500735-1797747168 done; change only).
+  - Where: NOT die-wide (only 5 H / 3 V windows of 995 are >= 1.0). ~98% of the capped overflow sits around hard core u_pvg2_p3 (kv3_pv_pair 380.16 x 190.08 at 1727.616, 25.92 MX):
+  - (i) bottom row x1824-2109, y0-57 (p3's 25.9 um bottom channel): H demand up to 5,511 tracks vs supply 2,890, worst window (2052,0) at 1.89x;
+  - (ii) right strip x2109-2160, y57-228 (52.2 um from p3 to the die edge): V demand up to 5,704 vs 3,473, worst 1.47x.
+  - Supply 68.1 tracks/um in the open, 36.2 over a pv pair; M10/M11 are already counted (config.mk:14 M11).
+  - Owners:
+  - the bottom landing bands under p3: i_vport_W_N_vo_d2 416 bits (x2018-2049), _s2 257 (2050-2069), i_vport_E_N_vo_d2 672 (2070-2119) = 1,345 pins in 101 um;
+  - their sinks sit above p3 (cland E_N_vo_d2 at y242-298; d2_s2 at 1918, y268);
+  - the E edge carries another 1,060 pins (astk).
+  - The 671-bit vport_W_d2 bus is 65-72% of H in (i) and 49-58% of V in (ii).
+  - The w416 ring is SOFT: its 4,337 std cells sit in both hot boxes (utilisation 0.44). The P17 plan row (p17_v3split.json:4543013) names hard_core cl_i_vport_W_N_vo_d2, but no w416 core was built (no LEF or place_macro, die_plan hard_cores lists 16 without it), consistent with P17's 'w416 cannot be placed'.
+  - Candidate rearrangements inside the 2160 x 1520.64 slot (plan rows only, no RTL):
+  - (a1) lift pvg2_p3 by +55 um (y25.92 -> 80.9): the bottom channel 25.9 -> ~81 um covers 5,511 tracks. Clands E_N_vo_d2 and d2_s2 must move to y >= 271 (10.2 um under p2 at 336.96); the p3-p2 gap 120.96 -> 66 um. Edits: 3 hard_core origin rows + station re-seats near y216-336.
+  - (a2) shift the pvg2 column (p0-p3, g2_j) left 32 um: the right strip 52.2 -> 84 um covers 5,704; 7.3 um left to cland pvw_b_d1. Edits: 5 hard_core origin rows.
+  - Geometry alone needs a1 + a2.
+  - (a3) with the corner opened, seat the w416 ring HARD (what P17 could not do within 402.84 um); this takes its 4.3k cells out of both hot boxes. Effect is an inference (the cell vs net split is NOT MEASURED).
+  - Option (b) (narrow the bus): removing the vport_W_d2 bus alone brings both worst windows under supply ((2052,0) 1,953 vs 2,890; (2109,114) 2,418 vs 3,473). It is the v2 -> v3 lane, so an RTL + plan change with the bijection re-proved and an equivalence (LEC) check (P17_LEC_PLAN.txt:8-9, :36).
+  - Recommendation for 12-21: if the re-band arm misses, the in-slot structural arm is a1 + a2 (+ a3), a die-level plan event (8+ hard_core rows + re-seats), bind + gate + one M11 GRT. It needs the same tap / reset-tree verify discipline as P18c (that is where P18c failed). Option (b) is the fallback with an RTL change + LEC. Nothing placed or routed from this.
+  - Not measured: the full GRT overflow map (report capped), clock-net demand, the ring-cells vs bus-nets split. epyc7 /tmp is tmpfs, so the 2.2 s canary there measured RAM, not disk.
