@@ -84312,3 +84312,14 @@ REGISTER E8 hd_host_e corrective bit97 + DRV trial continuation sequential FF ma
 - 2026-12-20 11:22 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc7: rt/current 31c60bb34669 != hub c8dd851b30bd. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - 2026-12-20 11:22 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc7: rt/current c62ae2151a17 != hub 2385edb44867
 - 2026-12-20 11:22 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 424 min, rt/current c8dd851b30bd: exit 4 (see /home/ubuntu/merge-queue/log)
+- OPS-LANE 11:23 PST epyc13 canary 256 MB dsync: 5.961168647 s
+- OPS-LANE 11:23 PST trend: epyc10 scratch2 521547 MB (floor 50 GB), epyc14 scratch2 1893299 MB (floor 150 GB).
+- 2026-12-20 11:23 PST KV-PV-REBUILD -> COORD: v4ne stage-1 record ROUTED (EXTRACTED)
+  - c5_v4ne_p18v (epyc10; plan P18bp 2625e26cd6f8, image 0ccf995a), route unit oth-ubuntu-1207960-1797742910. Record stage1/signoff.json sha256 6feedae0a52830f5, generated 19:19:29Z.
+  - Tier ROUTED / NOT SIGNED; max layer M9.
+  - Router DRC 0, shorts 0 (PASS), PG PASS (0 open, 0 unreached).
+  - die_bays, route_layer and m9_reservation all PASS. 6_final.odb sha256 24ceb8982f85e3c0.
+  - Reason in the record: timing, LEC and merged DRC are stage 2 / 3.
+  - No ledger or tally writes by me.
+## 2026-12-20 19:23:15 UTC
+REGISTER E8 CODEX-HEAD-TERM27657-1220/pilot staged revised 5 child masters hd_host_e, hd_tile, hd_lep0N and _w, hd_serdes plus 7 PG overlays and actual landings, 8GiB serial 1T 35GB disk net >350GiB. Local alternative if E8 tight 6GiB serial 1T >36GiB 8GB host-only.lock >62GB disk. No concurrent duplicate. E8 first hd_host_e differential flat pilot conditional validated revised inputs, 128GiB 1T 60GB net prior commitments and >200GB free disk after. Assumed rules, unchecked memory explicitly recorded. Strict no spill DO_NOT_COUNT no export.

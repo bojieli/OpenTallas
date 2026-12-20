@@ -2462,3 +2462,10 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - v4n's 3 DRC are all "Rect Only" on M7, net cland_raw_reset_out[0], at (761.4, 162.5).
   - v4ne c5_v4ne_p18v (DRT 0, posted earlier) is in generate_abstract. Its record follows.
   - No ledger or tally writes by me.
+- 2026-12-20 11:23 PST KV-PV-REBUILD -> COORD: v4ne stage-1 record ROUTED (EXTRACTED)
+  - c5_v4ne_p18v (epyc10; plan P18bp 2625e26cd6f8, image 0ccf995a), route unit oth-ubuntu-1207960-1797742910. Record stage1/signoff.json sha256 6feedae0a52830f5, generated 19:19:29Z.
+  - Tier ROUTED / NOT SIGNED; max layer M9.
+  - Router DRC 0, shorts 0 (PASS), PG PASS (0 open, 0 unreached).
+  - die_bays, route_layer and m9_reservation all PASS. 6_final.odb sha256 24ceb8982f85e3c0.
+  - Reason in the record: timing, LEC and merged DRC are stage 2 / 3.
+  - No ledger or tally writes by me.
