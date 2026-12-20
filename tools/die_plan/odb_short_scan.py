@@ -317,10 +317,11 @@ def place_rect(inst, x0, y0, x1, y1):
 
 
 LANDING_RULE = 2            # bump when what counts as suspect changes: older results are then not reused
-SCANNER_VERSION = 2         # bump when this scanner's CONCLUSION about the same database changes (a new gate, an unchecked read no
+SCANNER_VERSION = 3         # bump when this scanner's CONCLUSION about the same database changes (a new gate, an unchecked read no
                             # longer clean): a stored result without this number, or with another, is not reused -- the database sha
                             # is unchanged by a scanner fix, so only this number tells a vacuous old PASS from a measured one.
                             # 1 = die_pads: an unchecked pad scan is not a clean one (#132).  2 = macro_pin_contact gate (#100).  Absent = scanned before #132.
+                            # 3 = regular-wire RECT patches included in occupancy and pin contact (#448).
 
 
 def suspect_rects(pins, supply, unit=1.0, size=None):

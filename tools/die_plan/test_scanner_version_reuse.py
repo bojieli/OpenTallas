@@ -91,3 +91,57 @@ def test_the_record_of_a_gate_failure_carries_the_version_too():
     rep["stats"]["macro_pin_landing"] = dict(rule=2, open_on_suspect=2, checked=5)
     r = SO.short_scan_result(rep, 0, odb_sha256="ab" * 32)
     assert r["verdict"] == "FAIL" and "macro_pin" in r["reason"] and r["scanner_version"] == O.SCANNER_VERSION
+
+
+@pytest.mark.parametrize("version", [None, 2, str(O.SCANNER_VERSION), float(O.SCANNER_VERSION), O.SCANNER_VERSION + 1])
+def test_pre_rect_or_unknown_scanner_cannot_issue_a_fresh_pass(tmp_path, version):
+    assert O.SCANNER_VERSION >= 3
+    result = SO.short_scan_result(report(version), 0)
+    assert result["verdict"] == "NOT RUN" and result["shorts"] is None
+    assert result["scanner_version"] == version and "version" in result["reason"]
+    assert "short_scan" not in cached(tmp_path, scanner_version=version)
+
+
+def test_mixed_kit_skips_pre_rect_copy_and_refuses_stale_fallback(tmp_path, monkeypatch):
+    monkeypatch.delenv("OT_SHORT_SCAN_TOOL", raising=False)
+    monkeypatch.setattr(SO, "HERE", tmp_path)
+    old = tmp_path / SO.SHORT_SCAN_TOOL
+    old.write_text("SCANNER_VERSION = 2\n")
+    current = Path(O.__file__)
+    assert SO.short_scan_tool(current) == current
+    assert SO.short_scan_tool(old) is None
+    old.write_text("# no scanner version\n")
+    assert SO.short_scan_tool(current) == current
+    monkeypatch.setenv("OT_SHORT_SCAN_TOOL", str(old))
+    assert SO.short_scan_tool(current) is None  # never silently bypass an explicit override
+
+
+def test_exec_report_is_checked_even_after_current_tool_selection(tmp_path, monkeypatch):
+    from test_signoff_short_scan import disc, fake_docker
+    monkeypatch.delenv("OT_SHORT_SCAN_TOOL", raising=False)
+    monkeypatch.setattr(SO, "HERE", tmp_path)
+    (tmp_path / SO.SHORT_SCAN_TOOL).write_text("SCANNER_VERSION = 2\n")
+    monkeypatch.setattr(SO, "SHORT_SCAN_FALLBACK", O.__file__)
+    out = tmp_path / "out"
+    for version, want in ((O.SCANNER_VERSION, "PASS"), (2, "NOT RUN"), (None, "NOT RUN")):
+        result = SO.run_short_scan(disc(tmp_path), out, docker=fake_docker(tmp_path, report(version)))
+        assert result["verdict"] == want and result["scanner_version"] == version, result
+        assert result["tool_sha256"] == SO._sha_file(O.__file__)
+
+
+@pytest.mark.parametrize("verdict", ["PASS", "FAIL"])
+def test_pg_reuse_requires_current_tcl_and_this_database(tmp_path, verdict):
+    odb = tmp_path / "6_final.odb"
+    odb.write_bytes(b"routed")
+    sha = SO._sha_file(odb)
+    tcl = SO._sha_file(SO.HERE / "pg_connectivity.tcl")
+    assert tcl == SO.PG_CONNECTIVITY_TCL_SHA256  # review extractor changes before updating the signer pin
+    stage = tmp_path / "stage1"
+    stage.mkdir()
+    for db, script, expected in ((sha, tcl, True), ("old", tcl, False), (sha, "stale", False), (sha, None, False)):
+        pg = dict(verdict=verdict, odb_sha256=db)
+        if script:
+            pg["tcl_sha256"] = script
+        (stage / "signoff.json").write_text(json.dumps(dict(inputs=dict(odb_sha256=sha), pg_connectivity=pg)))
+        got = SO.prior_geometry_results(dict(kit=str(tmp_path), odb=str(odb)))
+        assert ("pg_connectivity" in got) == expected, got

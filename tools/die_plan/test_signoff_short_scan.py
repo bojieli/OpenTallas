@@ -27,7 +27,7 @@ def _env(monkeypatch):
 
 
 def report(shorts=0, shapes=1000, wired=10):
-    return dict(shapes=shapes, shorts=shorts, short_pairs=shorts, per_layer={"M2": {}, "M5": {}},
+    return dict(scanner_version=signoff.SHORT_SCAN_SCANNER_VERSION, shapes=shapes, shorts=shorts, short_pairs=shorts, per_layer={"M2": {}, "M5": {}},
                 stats=dict(wired=wired, fixed_wired=2), sites=[SITE] * shorts)
 
 
@@ -153,3 +153,12 @@ def test_short_scan_without_pins_json_is_unknown_and_continues(tmp_path, capsys)
     r = signoff.run_short_scan(disc(tmp_path), tmp_path / "so", docker=fake_docker(tmp_path, report(0), 0))
     assert r["verdict"] == "PASS" and r["pins_expected"] == "unknown"
     assert "pins expected: unknown" in capsys.readouterr().out
+
+
+def test_legacy_records_are_not_rejudged_as_fresh_scans():
+    rec = new_record(report(0))
+    rec["short_scan"]["scanner_version"] = 2
+    assert signoff.evaluate(rec)["checks"]["short_scan"]["verdict"] == "PASS"
+    old = dict(report(0), scanner_version=2)
+    assert signoff.evaluate(new_record(old))["checks"]["short_scan"]["verdict"] == "NOT RUN"
+    assert signoff.short_scan_result(dict(report(1), scanner_version=2), 0)["verdict"] == "FAIL"

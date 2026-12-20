@@ -218,6 +218,7 @@ def test_run_writes_evidence_and_mounts_the_routed_db(tmp_path):
                                     docker=_fake_docker(tmp_path, SYN_FAIL))
     od = tmp_path / "out" / "pg_connectivity"
     assert r["verdict"] == "FAIL" and r["odb_sha256"] == PGC._sha256(odb)
+    assert r["tcl_sha256"] == PGC._sha256(od / PGC.TCL_NAME) == signoff.PG_CONNECTIVITY_TCL_SHA256
     assert Path(r["log"]).read_text() == SYN_FAIL and (od / "pg_connectivity.tcl").is_file()
     argv = (tmp_path / "argv").read_text()
     assert f"{odb}:/input.odb:ro" in argv and "/out/pg_connectivity.tcl" in argv and signoff.OPENROAD in argv
@@ -746,3 +747,41 @@ def test_block_rail_tcl_step(tmp_path):
                          PG_BLOCK_RAIL_SHA=RAIL_SHA), capture_output=True, text=True, check=True).stdout
     assert f"PGCHK BLOCK_RAIL listed=9 accepted=2 rejected=7 file_sha256={RAIL_SHA}" in out
     assert "GONE good/VDD good/VSS prot/VDD prot/VSS" in out and "REASONS block_rail_rejected=7" in out and "DT prot" in out
+
+
+def test_staging_a_stale_pg_tcl_cannot_issue_a_fresh_pass(tmp_path, monkeypatch):
+    db = tmp_path / "6_final.odb"
+    db.write_bytes(b"db")
+    script = tmp_path / PGC.TCL_NAME
+    script.write_text("# old extractor\n")
+    monkeypatch.setattr(PGC, "__file__", str(tmp_path / "pg_connectivity.py"))
+    r = signoff.run_pg_connectivity(dict(odb=str(db), base=str(tmp_path)), tmp_path / "out",
+                                     docker=_fake_docker(tmp_path, SYN_PASS))
+    assert r["tcl_sha256"] == PGC._sha256(script) != signoff.PG_CONNECTIVITY_TCL_SHA256
+    assert r["verdict"] == "NOT RUN" and "stale PG" in r["reason"]
+
+
+def test_legacy_pg_helper_cannot_claim_a_fresh_pass(tmp_path, monkeypatch):
+    monkeypatch.setattr(PGC, "run", lambda *a, **k: dict(verdict="PASS"))
+    result = signoff.run_pg_connectivity(dict(odb="fixture.odb"), tmp_path)
+    assert result["verdict"] == "NOT RUN" and "stale PG" in result["reason"]
+
+
+@pytest.mark.parametrize("verdict", [PGC.PASS_DIE, "FAIL", "NOT RUN"])
+def test_stale_pg_cannot_answer_open_term_census(tmp_path, monkeypatch, verdict):
+    old = dict(verdict=verdict, die_obligation_only=True, die_obligations=[{}], open_after=0,
+               supply_iterms_connected_by_signoff=3, tcl_sha256="old")
+    monkeypatch.setattr(PGC, "run", lambda *a, **k: old)
+    result = signoff.run_pg_connectivity(dict(odb="fixture.odb"), tmp_path)
+    assert result["stale_extractor"] and not result["die_obligation_only"]
+    check = signoff.pg_connectivity_check(dict(pg_connectivity=result))
+    assert check["finding_verdict"] in ("NOT RUN", "FAIL")
+    assert not signoff.pg_census_answered(dict(verdict="FAIL", open_terms=3), check)
+
+
+def test_stale_pg_retains_measured_blocking_defects(tmp_path, monkeypatch):
+    old = dict(verdict="FAIL", blocking=True, blocking_defects=[dict(inst="u_phy")], reason="unpowered macro supply pin")
+    monkeypatch.setattr(PGC, "run", lambda *a, **k: old)
+    result = signoff.run_pg_connectivity(dict(odb="fixture.odb"), tmp_path)
+    check = signoff.pg_connectivity_check(dict(pg_connectivity=result))
+    assert check["verdict"] == "FAIL" and check["blocking"] and check["blocking_defects"] == old["blocking_defects"]

@@ -2643,14 +2643,32 @@ def child_bindings(corners, index=None):
 
 
 # ---- physical PG connectivity (PG-AUDIT 12-03) ----------------------------------------------------------------------
+# Pin the reviewed extractor independently of the local kit. Comparing two copies
+# of the same old kit would otherwise bless the pre-RECT extractor (#448).
+PG_CONNECTIVITY_TCL_SHA256 = "d64fbccd155ebeee97311e97edaf44377a02076106aba2b0df6fbf0359aa39e7"
+
+
 def run_pg_connectivity(disc, out, image=IMAGE, docker=DOCKER_DEFAULT):
     """the PG connectivity result of the final routed database (pg_connectivity.py); never raises (a crash is NOT RUN,
     which is report-only)"""
     try:
         import pg_connectivity as PGC
         stage = " --label org.opentallas.stage=routed-final-signoff" if final_routed_inputs(disc) else ""
-        return PGC.run(disc.get("odb"), out, image, OPENROAD, docker=docker, stage_label=stage,
-                       tag=str(abs(hash(disc.get("base"))) % 100000), kit=disc.get("kit"))
+        result = PGC.run(disc.get("odb"), out, image, OPENROAD, docker=docker, stage_label=stage,
+                         tag=str(abs(hash(disc.get("base"))) % 100000), kit=disc.get("kit"))
+        if result.get("tcl_sha256") != PG_CONNECTIVITY_TCL_SHA256:
+            # A failed obligation-only result can be promoted during re-evaluation,
+            # or answer an open-pin census even without that promotion. Preserve
+            # measured defects, but do not accept either use of a stale extractor.
+            stale = dict(result, stale_extractor=True, die_obligation_only=False)
+            stale.pop("finding_verdict", None)
+            blocking = stale.get("blocking") and stale.get("blocking_defects")
+            stale["verdict"] = "FAIL" if blocking or result.get("verdict") == "FAIL" else "NOT RUN"
+            stale["reason"] = "ERROR: missing or stale PG extractor, refresh the PG bundle."
+            if result.get("reason"):
+                stale["reason"] += " " + str(result["reason"])
+            return stale
+        return result
     except Exception as exc:  # noqa: BLE001
         return dict(verdict="NOT RUN", reason=f"ERROR: {type(exc).__name__}: {str(exc)[:200]}", odb=disc.get("odb"))
 
@@ -3173,16 +3191,28 @@ def m9_reservation_guard(rec):
 
 SHORT_SCAN_TOOL = "odb_short_scan.py"
 SHORT_SCAN_SCHEMA = "opentallas.signoff_short_scan.v1"
-SHORT_SCAN_SCANNER_VERSION = 2       # = odb_short_scan.SCANNER_VERSION (a test pins the two equal): a stored scan by another scanner is not reused
+SHORT_SCAN_SCANNER_VERSION = 3       # = odb_short_scan.SCANNER_VERSION (a test pins the two equal): a stored scan by another scanner is not reused
 SHORT_SCAN_FALLBACK = "/srv/opentallas-scratch2/claude/rt/current/tools/die_plan/odb_short_scan.py"
 
 
-def short_scan_tool(fallback=SHORT_SCAN_FALLBACK):
-    """the scanner next to this signoff.py, else (a kit whose signoff.py was refreshed alone) the runtime release copy"""
-    for p in (os.environ.get("OT_SHORT_SCAN_TOOL"), HERE / SHORT_SCAN_TOOL, fallback):
-        if p and Path(p).is_file():
+def short_scan_tool(fallback=None):
+    """Skip obsolete standalone kit copies. The executed scanner must also stamp its report."""
+    override = os.environ.get("OT_SHORT_SCAN_TOOL")
+    candidates = [override] if override else [HERE / SHORT_SCAN_TOOL, fallback or SHORT_SCAN_FALLBACK]
+    for p in candidates:
+        try:
+            # Inspect the literal declaration without importing an OpenROAD tool on the host.
+            versions = re.findall(r"^SCANNER_VERSION[ \t]*=[ \t]*([0-9]+)[ \t]*(?:#.*)?$", Path(p).read_text(), re.M)
+        except (OSError, UnicodeError):
+            continue
+        if versions == [str(SHORT_SCAN_SCANNER_VERSION)]:
             return Path(p)
     return None
+
+
+def current_short_scan(result):
+    version = result.get("scanner_version")
+    return type(version) is int and version == SHORT_SCAN_SCANNER_VERSION
 
 
 def stack_violation(stats):
@@ -3240,6 +3270,12 @@ def short_scan_result(report, rc, **info):
            or (land and "macro_pin: %d connection(s) end on abstract metal that is not pin metal (open)" % land)
            or (noc and "macro_pin: %d routed connection(s) have no wire on the pin's own metal (open; abutted pins are report-only and not counted here, see macro_pin_contact.limit)" % noc)
            or pad_bad)
+    # This is the fresh-run boundary. Preserve failures and the scanner's real stamp.
+    # Re-evaluating historical records goes through short_scan_check instead.
+    if not bad and n == 0 and not current_short_scan(report):
+        version = report.get("scanner_version")
+        return dict(not_run(f"ERROR: short scanner version {version!r}, expected {SHORT_SCAN_SCANNER_VERSION}"),
+                    scanner_version=version)
     if bad:
         return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="FAIL", shorts=n, reason=bad, scanner_version=report.get("scanner_version"), wire_layers=stats.get("wire_layers"),
                     shapes=report.get("shapes"), nets_wired=stats.get("wired"), die_pads=stats.get("die_pads"),
@@ -3284,9 +3320,10 @@ def prior_geometry_results(disc):
         # nor, for a kit whose keepouts are judged from the database (no floorplan log), one without tap port names (TAP-PORTS 12-16)
         pads_ok = pads_ok and (not names_needed or all(isinstance((ss.get("die_pads") or {}).get(k), list) for k in ("tap_terms", "tap_unpadded_terms", "tap_edge_terms")))
         if "short_scan" not in out and ss.get("verdict") in ("PASS", "FAIL") and ss.get("odb_sha256") == sha and pads_ok and (ss.get("macro_pin_landing") or {}).get("rule") == 2 and (ss.get("macro_pin_contact") or {}).get("rule") == 1 \
-                and ss.get("scanner_version") == SHORT_SCAN_SCANNER_VERSION:
+                and current_short_scan(ss):
             out["short_scan"] = dict(ss, reused_from=str(f))
-        if "pg_connectivity" not in out and pg.get("verdict") in ("PASS", "FAIL"):
+        if ("pg_connectivity" not in out and pg.get("verdict") in ("PASS", "FAIL")
+                and pg.get("odb_sha256") == sha and pg.get("tcl_sha256") == PG_CONNECTIVITY_TCL_SHA256):
             out["pg_connectivity"] = dict(pg, reused_from=str(f))
     return out
 
@@ -3310,7 +3347,7 @@ def run_short_scan(disc, out, image=IMAGE, docker=DOCKER_DEFAULT):
         tool = short_scan_tool()
         if not db.is_file() or tool is None:
             return short_scan_result(None, None, **info) | dict(
-                reason=f"ERROR: routed database missing: {db}" if tool else f"ERROR: {SHORT_SCAN_TOOL} not in this sign-off bundle")
+                reason=f"ERROR: routed database missing: {db}" if tool else f"ERROR: no {SHORT_SCAN_TOOL} version {SHORT_SCAN_SCANNER_VERSION} in override, bundle or fallback")
         od = Path(out).resolve() / "short_scan"
         od.mkdir(parents=True, exist_ok=True)
         for old in (od / "short_scan.json", od / "scan.log"):

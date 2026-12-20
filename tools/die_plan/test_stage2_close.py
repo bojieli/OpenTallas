@@ -741,7 +741,8 @@ def test_signoff_reuses_the_stage1_scan_of_the_same_database(tmp_path):
     sha = SO._sha_file(odb)
     (tmp_path / "stage1").mkdir()
     (tmp_path / "stage1" / "signoff.json").write_text(json.dumps(dict(inputs=dict(odb_sha256=sha), checks=dict(short_scan=dict(verdict="PASS", shorts=0, odb_sha256=sha, macro_pin_landing=dict(rule=2), macro_pin_contact=dict(rule=1), scanner_version=SO.SHORT_SCAN_SCANNER_VERSION)),
-                                                                   pg_connectivity=dict(verdict="PASS"))))
+                                                                   pg_connectivity=dict(verdict="PASS", odb_sha256=sha,
+                                                                                        tcl_sha256=SO.PG_CONNECTIVITY_TCL_SHA256))))
     got = SO.prior_geometry_results(dict(kit=str(tmp_path), odb=str(odb)))
     assert got["short_scan"]["shorts"] == 0 and got["pg_connectivity"]["verdict"] == "PASS"
     rec = tmp_path / "stage1" / "signoff.json"

@@ -693,6 +693,7 @@ def run(odb, out, image, openroad, docker="sudo docker", tag="", stage_label="",
         for old in [od / LOG_NAME, od / "census.tsv", od / "fast_ok.txt", od / "fast.json", *od.glob("psm_*.err"), *od.glob("isl_*.tsv*")]:  # own outputs
             old.unlink(missing_ok=True)
         shutil.copyfile(Path(__file__).resolve().with_name(TCL_NAME), od / TCL_NAME)
+        info["tcl_sha256"] = _sha256(od / TCL_NAME)
         info["odb_sha256"] = _sha256(db)
         info["log"] = str(od / LOG_NAME)
         rail, rail_args = None, ""

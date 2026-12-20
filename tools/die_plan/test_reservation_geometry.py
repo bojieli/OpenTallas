@@ -61,7 +61,7 @@ def test_plain_kit_records_hits_without_a_new_verdict(tmp_path):
 
 
 def test_report_mode_does_not_fail_the_scan():
-    rep = dict(shorts=0, shapes=5, stats=dict(wired=5, die_pads=dict(PADS, tap_hits=2)))
+    rep = dict(scanner_version=S.SHORT_SCAN_SCANNER_VERSION, shorts=0, shapes=5, stats=dict(wired=5, die_pads=dict(PADS, tap_hits=2)))
     got = S.short_scan_result(rep, 0, die_pads_mode="report")
     assert got["verdict"] == "PASS" and got["die_pads_mark"].startswith("DIE-PAD-HITS pg 0 tap 2") and got["die_pads"]["tap_hits"] == 2
     assert S.short_scan_result(rep, 0, die_pads_mode="enforce")["verdict"] == "FAIL"

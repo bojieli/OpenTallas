@@ -62,7 +62,7 @@ def test_the_scan_records_why_it_did_not_look():
 
 def report(dp, per_layer=None):
     """an odb_short_scan JSON as signoff.short_scan_result() receives it: die_pads lives under stats there, not at top level"""
-    return dict(shorts=0, shapes=137103432, per_layer=per_layer if per_layer is not None else PER_LAYER,
+    return dict(scanner_version=S.SHORT_SCAN_SCANNER_VERSION, shorts=0, shapes=137103432, per_layer=per_layer if per_layer is not None else PER_LAYER,
                 stats=dict(wired=132131, die_pads=dp))
 
 
