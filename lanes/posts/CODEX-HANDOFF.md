@@ -2237,3 +2237,39 @@ REGISTER local private DO_NOT_COUNT no export host-only.lock 2GiB/1T serial mini
 ## 2026-12-20 19:32:11 UTC
 
 REGISTER E14 48GiB 4t strict no spill after release. qwen_compute slw_stm_v1__cle34a73c3 QC335 private finish b2a2655513eb full drc_truth + antenna, v3 short, exact abstractions, nominal TT/FF signoff /srv/opentallas-scratch2/claude/CODEX-335-1220/replay/kit. Intel3 conditional 96GiB 8T 20GiB disk KV v4n #478 A/B isolated staging 760MB image 0ccf995a after earlier commitments 150 GiB net floor. No duplicate, strict ot-run no spill DO_NOT_COUNT no export.
+
+## 2026-12-20 19:33:48 UTC
+
+REGISTER update VE_M private same-DB re-sign E14 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/vem-resign serial after parentview instead of 24GiB re-sign, strict pinned ot-run 96 GiB 8 threads, 1 GiB/1 thread 48h holder, canary and 600s stagger. Release flow-20261210-ei-s81 at 436f8c48328e, private scope of 11 inputs bound to full parent plan SHA 89fc95759163 and existing unchanged −40ps SDC, no count/promotion/export. No spill, prior balances and net 150 GiB. No duplicate.
+
+## 2026-12-20 19:34:16 UTC
+
+REGISTER E10 512MiB hard cap 1T read-only geometry scan pinned KV v4ne 6_final.def 9f3704d6f0c6 M4/5 LEF and PG /srv/opentallas-scratch2/claude/CODEX-KV-PV14-1220/geom. Prior guards no spill private DO_NOT_COUNT no export.
+
+## 2026-12-20 19:34:34 UTC
+
+VE_M E14 private re-sign verified archive 5d540f9f9cfe2bcb6882df7a76399e5cc7e90451b30f46e0448fdbe29328d1e9  visual/t72root/live/vsnext/ve2/tagproof/vem-resign.tgz. Prior parentview release required.
+
+## 2026-12-20 19:35:18 UTC
+
+REGISTER E8 HEAD staging only 8GiB serial readback require physical MemAvailable net >350GiB after all pending reservations and native admits >158GiB. No change to 128GiB pilot. E10 KV hub C private 466-tap f18f7dc173cc clock-only pilot on clone 32 GiB 1T 4 GiB disk, behind prior Wi/V4N/micro and earlier reservations, net 150GiB floor. All strict ot-run no spill DO_NOT_COUNT no export.
+
+## 2026-12-20 19:36:35 UTC
+
+REGISTER E8 private host_e paired corner diagnostics inside registered 64GiB/8T total, 24GiB 4T each, formal binding and DRC separately serial. E8 HEAD parent profile 48GiB/1T after staging, physical >350GiB net and native admits >240GiB net, single window flatten profile serial only if footprint permits. 128GiB DRC unchanged. Local S81 M4 source tech extraction under existing 2GiB 1T host-only.lock. No duplicate, strict prior balances no spill DO_NOT_COUNT no export.
+
+## 2026-12-20 19:37:15 UTC
+
+REGISTER private DO_NOT_COUNT no export strict fresh guards. HEAD nested memory readbacks local host-only.lock serial 2 GiB >33GiB elemA/B hd_ctl, 5GiB >36GiB hd_mesh, 3.4GiB >34.5GiB indirect SRAM parent GDS checks; E8 8GiB 1T >350GiB net shared reviewclose slot. CTL #458 48GiB 2T same slot after exit for serial read-only geometry. E9 serial dprunb 20GiB/2T/5GB same-slot then single6 24GiB/2T/5GB single-tail and structural equivalence preserving earlier reservations. E13 coll_ftc full_merged.lyrdb read-only streaming after deck exit 1T 512MiB cap for all 761 markers in CODEX-COLL-1220. No spill.
+
+## 2026-12-20 19:37:54 UTC
+
+REGISTER S81 original ot6 image paired mini-window diagnostic Intel3 2GiB 1T serial <1MB input. E13 CODEX-LEAF-1220/vs-extract VS 812b98c5 16GiB 2T 4GiB disk behind HEAD ILM and QC337 then T3 reservations and 600s stagger, fresh disk canary. Strict no spill private LAYER_PROBE DO_NOT_COUNT OT_AUTO_EXPORT=0, net 150GiB.
+
+## 2026-12-20 19:38:34 UTC
+
+REGISTER KV v4ne local M4 M5 bars/PG/obstacles <=220MB read only and serial 512MiB 1T >32GiB host-only.lock private projection. E9 Wi slot after T7 before held H23 preserving prior balances. No production changes or export.
+
+## 2026-12-20 19:38:44 UTC
+
+REGISTER Intel3 CODEX-DSDV-1220/{t8-direct,t9-stagger} serial after T7 and KV 478, each 48GiB 8T +1GiB holder GRT only; T5/T41 continued serial 48GiB/4T kit generation. Strict no spill prior reservations and net 150 GiB. No count/export.
