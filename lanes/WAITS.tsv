@@ -1,6 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-13 14:12:16	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-DSDV-LANE/svc_hi_dsdv_svc_rs__t5_1212224900/gen/svc_hi_dsdv_svc_rs__t5:cts	0	1080	no	-
-2026-12-13 14:23:28	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-DSDV-LANE/svc_hi_dsdv_svc_pvso_entry__t2_1212224653/gen/svc_hi_dsdv_svc_pvso_entry__t2:cts	124	1800	yes	-
 2026-12-13 14:42:16	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-DSDV-LANE/svc_hi_dsdv_svc_rs__t5_1212224900/gen/svc_hi_dsdv_svc_rs__t5:grt	124	1800	yes	-
 2026-12-13 14:53:28	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-DSDV-LANE/svc_hi_dsdv_svc_pvso_entry__t2_1212224653/gen/svc_hi_dsdv_svc_pvso_entry__t2:cts	124	1800	yes	-
 2026-12-13 15:10:35	civil-redfish	S81-LANE	kit	/srv/opentallas-scratch2/claude/S81-LANE/q6c/t15/kit_t7b/gen/ot_s81sl_leaf__t7:cts	0	849	no	-
@@ -2532,6 +2530,7 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-20 13:55:05	helped-puma	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_pvso_entry__t1_1219164857/gen/svc_hi_dsdv_svc_pvso_entry__t1:grt	124	1800	yes	-
 2026-12-20 14:03:35	mighty-parakeet	-	kit	/srv/opentallas-scratch2/claude/CODEX-RSW1220/arm_w/gen/svc_lo_dsdv_svc_rs_w__t1:grt	124	1808	yes	-
 2026-12-20 14:13:37	helped-puma	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_pvso_entry__t2_1219161858/gen/svc_hi_dsdv_svc_pvso_entry__t2:grt	124	1800	yes	-
+2026-12-20 14:20:36	tolerant-swine	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs__t3_1218101304/gen/svc_lo_dsdv_svc_rs__t3:grt	124	1818	yes	-
 2026-12-20 14:25:05	helped-puma	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_pvso_entry__t1_1219164857/gen/svc_hi_dsdv_svc_pvso_entry__t1:grt	124	1800	yes	-
 2026-12-20 14:27:37	helped-puma	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_pvso_entry__t2_1219161858/gen/svc_hi_dsdv_svc_pvso_entry__t2:grt	1	840	no	-
 2026-12-20 14:33:43	mighty-parakeet	-	kit	/srv/opentallas-scratch2/claude/CODEX-RSW1220/arm_w/gen/svc_lo_dsdv_svc_rs_w__t1:grt	124	1807	yes	-
@@ -2553,3 +2552,4 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-20 20:46:01	exact-sole	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs_w__t1_1220160529/gen/svc_lo_dsdv_svc_rs_w__t1:cts	0	1320	no	-
 2026-12-20 21:16:01	exact-sole	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs_w__t1_1220160529/gen/svc_lo_dsdv_svc_rs_w__t1:grt	124	1800	yes	-
 2026-12-20 21:46:02	exact-sole	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs_w__t1_1220160529/gen/svc_lo_dsdv_svc_rs_w__t1:grt	124	1800	yes	-
+2026-12-20 22:16:02	exact-sole	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs_w__t1_1220160529/gen/svc_lo_dsdv_svc_rs_w__t1:grt	124	1800	yes	-
