@@ -84958,3 +84958,4 @@ HEAD private c147 tile baseline in detailed routing. In paired TT after CTS the 
 - 2026-12-20 13:55 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 74 GB of 1007, scratch2 free 504 GB, load 384.09 (hw threads 112), job threads ?/?. Redirect the next launches.
 - OPS-LANE 13:55 PST trend: intel3 scratch2 315024 MB.
 - OPS-LANE 13:56 PST trend: epyc10 scratch2 543570 MB (floor 50 GB), epyc14 scratch2 1782595 MB (floor 150 GB).
+- OPS-LANE 13:56 PST epyc13 canary 256 MB dsync: 7.004832094 s
