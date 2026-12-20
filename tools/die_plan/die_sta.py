@@ -1200,19 +1200,50 @@ def find_parts(parts_dir):
     return out
 
 
-def port_dirs(netlist):
-    """{port: (direction, msb, lsb)} from a netlist header (stops at the first wire / instance)."""
-    out = {}
-    with _open(netlist) as f:
-        for line in f:
-            m = re.match(r"\s*(input|output|inout)\s+(?:wire\s+)?(?:\[(\d+):(\d+)\]\s*)?(.*);", line)
-            if m:
-                for n in m.group(4).split(","):
-                    out[vnorm(n.strip())] = (m.group(1), int(m.group(2)) if m.group(2) else None,
-                                             int(m.group(3)) if m.group(3) else None)
-            elif out and re.match(r"\s*(wire|reg)\b", line):
+def _header_statements(lines):
+    """Stream semicolon-delimited declarations without interpreting punctuation inside escaped identifiers."""
+    token = re.compile(r"\\\S+|//.*|/\*|;|[^\\;/]+|.")
+    comment = False
+    fields = []
+    for line in lines:
+        pos = 0
+        while pos < len(line):
+            if comment:
+                end = line.find("*/", pos)
+                if end < 0:
+                    break
+                comment, pos = False, end + 2
+                continue
+            m = token.match(line, pos)
+            pos = m.end()
+            s = m.group()
+            if s.startswith("//"):
+                fields.append(" ")
                 break
-            elif out and re.match(r"\s*[A-Za-z_\\]\S*\s+\S+\s*\(", line):
+            if s == "/*":
+                fields.append(" ")
+                comment = True
+            elif s == ";":
+                yield "".join(fields).strip()
+                fields.clear()
+            else:
+                fields.append(s)
+
+
+def port_dirs(netlist):
+    """{port: (direction, msb, lsb)} from the first structural module."""
+    out = {}
+    decl = re.compile(r"(input|output|inout)\s+(?:(?:wire|reg|logic|signed)\s+)*"
+                      r"(?:\[\s*(\d+)\s*:\s*(\d+)\s*\]\s*)?(.*)", re.S)
+    with _open(netlist) as f:
+        for stmt in _header_statements(f):
+            m = decl.fullmatch(stmt)
+            if m:
+                msb, lsb = (int(x) if x is not None else None for x in m.group(2, 3))
+                for n in re.findall(r"\\\S+|[^,\s]+", m.group(4)):
+                    out[vnorm(n)] = (m.group(1), msb, lsb)
+            # OpenROAD exports can interleave internal wires with I/O declarations.
+            elif re.match(r"endmodule\b", stmt) or (out and re.match(r"[A-Za-z_\\]\S*\s+\S+\s*\(", stmt)):
                 break
     return out
 
