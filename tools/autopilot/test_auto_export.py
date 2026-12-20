@@ -530,3 +530,141 @@ def test_pending_supersede_operations_stay_exclusive(tmp_path, monkeypatch):
     AE.enqueue(so, regate_supersede=True)
     row = json.loads(p.read_text())
     assert row['die'] == 'qwen_compute' and row['regate_supersede'] and 'supersede_die' not in row
+
+
+def test_pending_plain_refresh_keeps_supersede_flags(tmp_path, monkeypatch):
+    so, p = _pending(tmp_path, monkeypatch)
+    for flag, value in [('supersede_die', 's81_head'), ('regate_supersede', True)]:
+        AE.enqueue(so, **{flag: value})
+        AE.enqueue(so)
+        assert json.loads(p.read_text())[flag] == value
+
+
+def test_pending_refresh_keeps_original_queue_priority(tmp_path, monkeypatch):
+    so, p = _pending(tmp_path, monkeypatch)
+    queued = '2000-01-01T12:00:00+0000'
+    p.write_text(json.dumps(dict(json.loads(p.read_text()), queued=queued)))
+    AE.enqueue(so, element='hd_ctl_n')
+    assert json.loads(p.read_text())['queued'] == queued
+
+
+def test_pending_hook_rejects_mismatched_full_record(tmp_path, monkeypatch, capsys):
+    import signoff as SO
+    so, p = _pending(tmp_path, monkeypatch)
+    row = json.loads(p.read_text())
+    row['record'] = row['record'][:16] + '0' * 48
+    p.write_text(json.dumps(row))
+    # The hook catches the mismatch so signoff itself can still succeed.
+    assert SO.auto_export_enqueue(so, rec()) is None
+    assert 'AUTO_EXPORT not queued: pending spool record differs' in capsys.readouterr().out
+    assert json.loads(p.read_text()) == row
+
+
+def _local_spool_probe(home):
+    def run(host, mode, arg):
+        r = subprocess.run([sys.executable, '-I', '-', mode, json.dumps(arg)], input=AE.PROBE,
+                           text=True, env=dict(os.environ, HOME=str(home)), capture_output=True, check=True)
+        return [json.loads(line) for line in r.stdout.splitlines() if line.startswith('{')]
+    return run
+
+
+def test_spool_cleanup_keeps_correction_until_fresh_probe(tmp_path, monkeypatch):
+    spool = tmp_path / AE.SPOOL_REL
+    so = tmp_path / 'signoff.json'
+    so.write_text(json.dumps(rec()))
+    monkeypatch.setenv('OT_AUTO_EXPORT_SPOOL', str(spool))
+    monkeypatch.setattr(AE, 'export_hold', lambda: [])
+
+    local_probe = _local_spool_probe(tmp_path)
+    monkeypatch.setattr(AE, 'probe', local_probe)
+    for aside in (False, True):
+        p = Path(AE.enqueue(so))
+        ledger = dict(units={'host:db': {'state': 'done'}})
+
+        def snapshot():
+            u, = local_probe('host', 'spool', {})
+            # Use explicit paths so the pytest temp dir cannot trigger the canary rule.
+            return dict(u, host='host', via='spool', odb='db',
+                        signoff='/flow-canary/signoff.json' if aside else '/work/signoff.json')
+
+        stale = snapshot()
+        AE.enqueue(so, element='corrected')
+        corrected = p.read_bytes()
+        AE.apply_spool_triage(ledger, [stale], rows=[])
+        assert p.read_bytes() == corrected
+        assert not (spool / 'failed' / p.name).exists()
+        AE.apply_spool_triage(ledger, [snapshot()], rows=[])
+        assert not p.exists()
+        if aside:
+            assert (spool / 'failed' / p.name).read_bytes() == corrected
+
+
+def test_rmspool_checks_content_after_taking_writer_lock(tmp_path, monkeypatch):
+    import fcntl
+    spool = tmp_path / AE.SPOOL_REL
+    spool.mkdir(parents=True)
+    p = spool / ('a' * 16 + '.json')
+    p.write_bytes(b'{"element":"old"}')
+    arg = dict(files=[p.name], expected={p.name: hashlib.sha256(p.read_bytes()).hexdigest()})
+    monkeypatch.setenv('HOME', str(tmp_path))
+    monkeypatch.setattr(sys, 'argv', ['-', 'rmspool', json.dumps(arg)])
+    flock = fcntl.flock
+
+    def acquire(fd, mode):
+        # Simulate the last writer completing while the drain waits for it.
+        assert os.path.samestat(os.fstat(fd), spool.stat()) and mode == fcntl.LOCK_EX
+        p.write_bytes(b'{"element":"new"}')
+        return flock(fd, mode)
+
+    monkeypatch.setattr(fcntl, 'flock', acquire)
+    exec(AE.PROBE, {})
+    assert p.read_bytes() == b'{"element":"new"}'
+
+
+def test_finish_cleans_only_the_verified_snapshot(tmp_path, monkeypatch):
+    spool = tmp_path / AE.SPOOL_REL
+    spool.mkdir(parents=True)
+    p = spool / ('b' * 16 + '.json')
+    p.write_bytes(b'{"element":"new"}')
+    digest = hashlib.sha256(p.read_bytes()).hexdigest()
+    monkeypatch.setattr(AE, 'STATE', str(tmp_path))
+    monkeypatch.setattr(AE, 'append_agi_index', lambda *a: True)
+    monkeypatch.setattr(AE, 'index_row', lambda u: '')
+    for name in ('post', 'queue_view_packs', 'save_ledger'):
+        monkeypatch.setattr(AE, name, lambda *a: None)
+
+    local_probe = _local_spool_probe(tmp_path)
+    monkeypatch.setattr(AE, 'probe', local_probe)
+    for snapshot in (None, 'a' * 64, digest):
+        unit = dict(state='meta', spool=p.name, via='spool', host='host', die='s81', element='x',
+                    unit='x', signoff='/work/signoff.json', record='b' * 64, odb_sha='abcd')
+        if snapshot:
+            unit['spool_sha'] = snapshot
+        (tmp_path / 'rtx_done.jsonl').write_text(json.dumps(dict(key='db', ok=True)) + '\n')
+        AE.finish(dict(units={'db': unit}), set())
+        assert unit['state'] == 'done'
+        assert p.exists() == (snapshot != digest)
+
+
+def test_cleanup_spool_bounds_ssh_arguments_across_batches(monkeypatch):
+    import shlex
+    names = [f'{n:016x}.json' for n in range(1200)]
+    units = [dict(host='h', spool=f, spool_sha='a' * 64) for f in names]
+    units.append(dict(host='h', spool=names[0], spool_sha='b' * 64))
+    for mode in ('rmspool', 'asidespool'):
+        seen = []
+
+        def probe(host, operation, arg):
+            assert host == 'h' and operation == mode
+            assert len(shlex.quote(json.dumps(arg)).encode()) <= 96 * 1024
+            batch = arg['files'] if mode == 'rmspool' else [f for f, _ in arg['items']]
+            assert set(batch) == set(arg['expected'])
+            for f in batch:
+                assert arg['expected'][f] == (None if f == names[0] else 'a' * 64)
+            seen.extend(batch)
+            return [dict(changed=[f for f in batch if arg['expected'][f]])]
+
+        monkeypatch.setattr(AE, 'probe', probe)
+        kwargs = dict(files=names) if mode == 'rmspool' else dict(items=[(f, "can't export " * 35) for f in names])
+        assert AE.cleanup_spool('h', units, **kwargs) == set(names[1:])
+        assert seen == names
