@@ -387,3 +387,16 @@ REGISTER HEAD H8 private epyc9 CODEX-HD-TT-1220/bays occupancy and column-access
 
 REGISTER HEAD PAIR-OTHER24 epyc9 CODEX-HD-TT-1220/pairOther24, up to four concurrent 32 GiB 4-thread ot-run checks with headroom. Three transmitter layouts, 6 east e430faed25, 6 west 6123686adf and 12 turn 5aa3c8cabf to shared 50cde4f3dbd0 tile model. Bare and calibrated parent variants. West uses hash-checked 13-library set with r708 policy, historical receipt absent. Turn copy omits disconnected DECAP/FILLER/TAPCELL entries only. ESTIMATE parent-only delays clear related paths, reject missing coverage, negative slack or regression. DO_NOT_COUNT, no route or signoff.
 EXTRACTED H4 to CLOSURE-QC-S clc6 cleanup 55990572de8b. epyc14 CLOSURE-QC-S/clc6_clean3/so/out/signoff.json:3151,3219 FF −9.96 ps remains. ubuntu ~/codex1220/qc/clc6-after3/candidate.tsv lists 27 distinct unpadded endpoints. Recommend private one-HB4 sensitivity before next repair if not already assigned. No Codex launch.
+
+## 2026-12-20 08:46:03 UTC
+
+EXTRACTED H8 exact 50cde4f3dbd0 epyc9 CODEX-HD-TT-1220/bays/submit.log:4–9. 3071517 HB4 and 3071468 BUFx4 possible starts on one tile, many overlapping. ESTIMATE ubuntu ~/codex1220/head/bays/adjusted.log:1–9 provisional seating outside original and relocated clock union, longest proxy hop 65.880 µm.
+REGISTER epyc9 CODEX-HD-TT-1220/pairWire up to four 16 GiB 4-thread jobs for isolated tE0o0→1 and tE5o7→8 FF/TT. Same paired model with explicit estimated M8/M9 parent SPEF from cell locations, M1 stack resistance and coordinate sensitivity. ESTIMATE seam FF margin at risk under clock wire delay. Reject incomplete stitch, missed timing, new register negatives or RC coverage gaps. DO_NOT_COUNT, no export or physical edits.
+
+## 2026-12-20 08:47:16 UTC
+
+REGISTER PAIR-OTHER24 extension. Same epyc9 private pairOther24, up to four 32GiB 4-thread ot-run jobs, shim earlier forwarded clock branch by bypassing existing non-inverting stages with retained RC approximation, turn parent pads and late clock. ESTIMATE 8 guard-register TT setup failures must be addressed together with seam and 588 downstream checks. Reject polarity, coverage or timing regressions. No shared change or export.
+
+## 2026-12-20 08:48:34 UTC
+
+REGISTER HEAD PAIR-GUARD110 private epyc9 CODEX-HD-TT-1220/guard110, up to 8 concurrent 10 GiB four-thread ot-run jobs. EXTRACTED ~/codex1220/timing/hd/boundary/schedule/first_guard.tsv rows 2–169 shows 537 TT setup misses in first 168 pair checks, every one a negative-edge guard register. ESTIMATE previous 588 endpoint filter missed 105 affected links. Trial selects 110 below 16 ps projected guard slack. Sender-only early fclk branch to d3, preserve extracted RC except reattaching branch, 1 data HB4 per bit, sidebands unchanged. Reject incomplete coverage, setup or hold miss at receiver or new internal regressions. No routed change, no export or credit.
