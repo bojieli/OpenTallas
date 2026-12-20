@@ -53,7 +53,7 @@ class Check:
             return dict(me.digest_result)
         monkeypatch.setattr(RB.Session, "digest", digest)
 
-    def run(self, report, special=("clk",), gaps=None, ndr=True):
+    def run(self, report, special=("clk",), gaps=None, ndr=True, antenna=""):
         self.gaps = gaps or {}
 
         def runner(cmd, log):
@@ -62,7 +62,7 @@ class Check:
             if ndr:
                 (work / "ndr.txt").write_text("\n".join(special))
             (work / "after.odb").write_text("copy of the database")
-            Path(log).write_text("OT_OBSTRUCTIONS 0\n%sOT_CHECK_DONE\n" % CLEAN_LOG)
+            Path(log).write_text("OT_OBSTRUCTIONS 0\n%s%sOT_CHECK_DONE\n" % (CLEAN_LOG, antenna))
             return 0
         RB.check_only(self.p, "img", runner=runner, mem=8)
         return RB.receipts(self.tmp / "base")[0]
@@ -472,3 +472,36 @@ def test_exempt_fault_checks_drc_independently_of_router_count(chk):
     e = chk.run(r, gaps={key(r): OK})
     assert RB.exempt_fault(e, r) is None
     assert RB.exempt_fault(dict(e, drc=1), r)
+
+
+def antenna_result(nets=0, pins=0, result=0):
+    return ("[INFO ANT-0002] Found %s net violations.\n[INFO ANT-0001] Found %s pin violations.\n"
+            "OT_ANT_NETS %s\n" % (nets, pins, result))
+
+
+@pytest.mark.parametrize("n,p", [(0, 0), (3, 5)])
+def test_check_antenna_retained_and_verified(chk, n, p):
+    e = chk.run("", antenna=antenna_result(n, p, n))
+    assert e["antenna"] == n and e["drc"] == 0
+    assert RB.fault(chk.p.parent, e) is None
+    assert RB.find_receipt(chk.p.parent, None, sha(chk.p))["antenna"] == n
+    assert RB.fault(chk.p.parent, dict(e, antenna=n + 1, tool="custom", how="edited"))[0] == "antenna"
+    for wrong in (n + 1, False, str(n)):
+        assert RB.fault(chk.p.parent, dict(e, antenna=wrong))[0] == "antenna"
+
+
+@pytest.mark.parametrize("output", [
+    "", "OT_ANT_ERROR failed\n", "OT_ANT_NETS 0\n", "OT_ANT_ERROR failed\n" + antenna_result(),
+    antenna_result() * 2, antenna_result(1, 1, 0), antenna_result(0, 2, 0), antenna_result(3, 1, 3),
+    antenna_result(result=-1), antenna_result(result="0 extra"), antenna_result(result="9" * 5000),
+    antenna_result() + "x" * RB.LOG_TAIL + "\n",
+])
+def test_check_antenna_unknown_preserves_drc(chk, output):
+    e = chk.run("", antenna=output)
+    assert e["antenna"] is None and e["drc"] == 0 and RB.fault(chk.p.parent, e) is None
+    assert RB.fault(chk.p.parent, dict(e, antenna=0))[0] == "antenna"
+
+
+def test_check_antenna_incomplete():
+    assert RB.check_antenna_count(antenna_result()) is None
+    assert RB.check_antenna_count("OT_CHECK_DONE\n" + antenna_result()) is None

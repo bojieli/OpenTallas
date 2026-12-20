@@ -246,13 +246,17 @@ def receipts(base):
         return []
 
 
+def log_tail(log_path):
+    with open(log_path, "rb") as f:
+        f.seek(max(0, os.path.getsize(log_path) - LOG_TAIL))
+        return f.read()
+
+
 def write_evidence(directory, odb_sha, rpt_text, log_path):
     """the DRC report and the router-log tail a receipt rests on, stored beside it -> evidence record"""
     directory = Path(directory)
     stem = "route_binding.%s" % odb_sha[:16]
-    with open(log_path, "rb") as f:
-        f.seek(max(0, os.path.getsize(log_path) - LOG_TAIL))
-        tail = f.read()
+    tail = log_tail(log_path)
     if not COUNT_LINE.search(tail.decode(errors="replace")):          # the clean line may lie before the tail: carry it along
         last = None
         with open(log_path, "rb") as f:
@@ -342,6 +346,23 @@ def exempt_fault(e, text):
     return None
 
 
+def check_antenna_count(log):
+    """Return the completed check-only session's measured net count, or None for absent or conflicting evidence."""
+    lines = [line.strip() for line in log.splitlines()
+             if any(tag in line for tag in ("ANT-0001", "ANT-0002", "OT_ANT_", "OT_CHECK_DONE"))]
+    if len(lines) != 4 or lines[-1] != "OT_CHECK_DONE":
+        return None
+    nets = re.fullmatch(r"\[INFO ANT-0002\] Found ([0-9]{1,10}) net violations\.", lines[0])
+    pins = re.fullmatch(r"\[INFO ANT-0001\] Found ([0-9]{1,10}) pin violations\.", lines[1])
+    result = re.fullmatch(r"OT_ANT_NETS ([0-9]{1,10})", lines[2])
+    if not (nets and pins and result):
+        return None
+    n, p = int(nets[1]), int(pins[1])
+    if int(result[1]) == n and p >= n and bool(p) == bool(n):
+        return n
+    return None
+
+
 def fault(directory, e):
     """why a receipt entry is NOT believed -> (field, file, reason), or None when it stands (receipt guard 12-18).  Applies to NEW
     sign-offs: an earlier sign-off record is read as it was written (find_receipt, kind "record").
@@ -372,6 +393,10 @@ def fault(directory, e):
     if bad:
         return "markers_exempt", f, bad
     if e.get("kind") == "router":
+        check_only_log = "OT_CHECK_DONE" in tail or e.get("tool") == "route_bind check-only"
+        if e.get("antenna") is not None and check_only_log:
+            if type(e["antenna"]) is not int or check_antenna_count(tail) != e["antenna"]:
+                return "antenna", str(paths["log"]), "check-only antenna count disagrees with the saved router log"
         if e.get("report_sha256") != ev["rpt_sha256"]:
             return "report_sha256", str(paths["rpt"]), "the receipt does not name this report's sha256"
         if e.get("report") != ev["rpt"]:
@@ -974,7 +999,11 @@ def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, t
     if design:
         how += "; holds the %d design obstructions of the counted base %s identically (set %s)" % (
             design["count"], design["base_odb_sha256"][:12], design["set_sha256"][:12])
-    return router_receipt(odb, rpt, tool, work / "check.log", obstructions=design["count"] if design else 0, how=how,
+    # Only record a measurement reproducible from the log tail kept by write_evidence.
+    antenna = check_antenna_count(log)
+    if antenna is not None and check_antenna_count(log_tail(work / "check.log").decode(errors="replace")) != antenna:
+        antenna = None
+    return router_receipt(odb, rpt, tool, work / "check.log", antenna=antenna, obstructions=design["count"] if design else 0, how=how,
                           open_nets=o["open"], nets_checked=o.get("checked"), design_obstructions=design, exempt_info=ex)
 
 
