@@ -2402,3 +2402,27 @@ REGISTER E8 private HEAD hd_turn_a and QC coll_ftm matched stage2 serial single 
 ## 2026-12-20 20:14:16 UTC
 
 REGISTER E9 serial XRT1 ECO private 32GiB 8T in place of prior XRT1 slot after canonical verdict and exit, only if required. All guard and staging conditions unchanged, retain raw evidence. No signoff credit until verified.
+
+## 2026-12-20 20:17:06 UTC
+
+REGISTER E13 /srv/opentallas-scratch3/claude/CODEX-1220/QC-336337-DRC 72GiB 8T disk 8GiB serial replacement after current QC job exits, 2GiB GEO temp within cap, ODBs 4350MB, enforce 256MiB dsync under 20s and 600s stagger with all big copies/stage2/route_bind, coordinate VS vpins T3, >150GiB net after other reservations, private no spill. S81 rr_h1 existing local 2GiB serial 1T host-only.lock >32GiB for DRC clips.
+
+## 2026-12-20 20:17:30 UTC
+
+REGISTER QC335 west sender E13 or E14 one slot only before transfer. Private 28GiB 4T sender FF STA eedf68201d98 and 0c7ed5d829ae to measure 4359 arrivals. Hold for prior commitments, reserve net 150GiB physical and disk, stagger with big copies and stage-2 incl 256MiB dsync <20s on E13. DO_NOT_COUNT, no exports.
+
+## 2026-12-20 20:19:28 UTC
+
+REGISTER QC336 local serial source and PG pilot 16GiB/1T after QC326 and prior waiters under light-odb.lock, physical >38GiB disk ≥65GiB prior and >60GiB per stage, max 7GiB added floor 55, one stage per lock, private no export. E10 CODEX-QCBIND-1220 isolated prep only 8GiB 2T disk ≤20GiB after Wi and C466 reservations and guards, no postbind yet. E9 16GiB 2T 2GB read-only H22 after branch23 in existing slot. E13 priority VS then QC335 then QC336/337 then vpins, conditional release, preserve all 600s stagger and guards.
+
+## 2026-12-20 20:20:19 UTC
+
+REGISTER E8 HEAD east private serial follow-on after prior canary/T2/T12/HEAD+QC stage2 commitments. SHORT profile 32GiB then separate 64GiB overlapping 4 diagnostic windows serial, disk 30/60GB, native net >240 physical net >350 disk net >200 GiB, retain measured full deck need, no export. E14 rather than E10 QC isolated staging only if prior reservations clear, 8GiB 2T disk 20GiB, no postbind launch.
+
+## 2026-12-20 20:21:54 UTC
+
+REGISTER S81 local 135 MiB M2 L4, 20GiB total cap (Docker 18GiB host 1.5GiB) 1T light-odb.lock after M4 and prior workers, >44GiB available >58GiB disk plus retain 55GiB floor, no credit until verified.
+
+## 2026-12-20 20:22:31 UTC
+
+REGISTER QC336 local timing pilot after DRT, serial light-odb.lock 15GiB 1T >38GiB free, refill shorts PG and paired RCX FF TT. Retain disk floor 55GiB, precedence to existing waiters, no signoff credit until verified. KV v4ne existing 512MiB 1T local valid-bit experiment.
