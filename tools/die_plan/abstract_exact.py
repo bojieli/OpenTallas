@@ -369,7 +369,43 @@ def regrow(lef_in, lef_out, layers, extra=None):
     return stats
 
 
-def add_pin_stack(lines, stack, layers):
+def omit_enclosed_stack_rects(lines, emitted):
+    """Drop only strictly contained generated RECTs in one uninterrupted, unmasked LAYER group.
+
+    A via patch can be shorter than its width. Kept separately after its pin wire has merged,
+    its short axis makes it appear to have an independent line end. The containing RECT proves
+    that removing the patch representation leaves the exact pin metal and access area unchanged.
+    """
+    generated = {id(s) for s in emitted}  # retain the original strings throughout the wire merge
+    drop, group, pin, layer = {}, [], None, None
+    for i, line in enumerate(lines):
+        s = line.strip()
+        if s == "OBS":
+            break
+        m = _RECT.fullmatch(s) if layer else None
+        if m and "MASK" not in s and all(len(v.partition(".")[2]) <= 3 for v in m.groups()):
+            r = tuple(_nm(v) for v in m.groups())
+            if r[0] < r[2] and r[1] < r[3]:
+                group.append((i, r))
+                continue
+        for j, r in group:
+            if id(lines[j]) not in generated:
+                continue
+            for _, q in group:
+                if q != r and q[0] <= r[0] and q[1] <= r[1] and r[2] <= q[2] and r[3] <= q[3]:
+                    drop[j] = dict(pin=pin, layer=layer, rect_nm=r, inside_nm=q)
+                    break
+        group, layer = [], None
+        if s.startswith("PIN "):
+            pin = s.split()[1]
+        elif s.startswith("END "):
+            pin = None
+        elif pin and re.fullmatch(r"LAYER\s+M[4-7]\s*;", s):
+            layer = s.split()[1]
+    return [s for i, s in enumerate(lines) if i not in drop], list(drop.values())
+
+
+def add_pin_stack(lines, stack, layers, emitted=None):
     """PIN-STACK 11-25 (hd_host_e in_data[127]): the core's own routed metal of each signal BTerm net next to its pin
     (pin_stack json from tools/die_plan/pinstack_def.py on the signed core DEF) becomes PIN geometry on `layers`: the router
     may land on it (it is that net's metal) instead of seeing it as OBS over the pin.  lines keepends.  -> (lines, n rects)"""
@@ -385,6 +421,8 @@ def add_pin_stack(lines, stack, layers):
                 for r in add:
                     if r[0] == L:
                         out.append("        RECT  %.3f %.3f %.3f %.3f ;\n" % tuple(v / 1000 for v in r[1:]))
+                        if emitted is not None:
+                            emitted.append(out[-1])
                         n += 1
             cur = None
         out.append(ln)
@@ -695,8 +733,11 @@ def form(base, detail, out, receipt=None, layers="auto", pin_stack=None, cuts=No
     with open(tmp) as fh:
         lns = fh.readlines()
     if pin_stack:     # first: the stack becomes pin shape, then its touching exact metal (via enclosures) merges in too
-        lns, rec["pin_stack_rects"] = add_pin_stack(lns, json.load(open(pin_stack)), set(sel))
+        emitted = []
+        lns, rec["pin_stack_rects"] = add_pin_stack(lns, json.load(open(pin_stack)), set(sel), emitted)
     lns, rec["pin_wire_merge"] = A.merge_pin_wires(lns, set(sel))
+    if pin_stack:
+        lns, rec["enclosed_stack_rects"] = omit_enclosed_stack_rects(lns, emitted)
     # PIN-SLIVER 12-05 (WING-NM): a disconnected pin fragment shorter than the min wire length (write_abstract_lef clips the net at the
     # pin window) leaves the PIN; it is exact metal, so the PIN-METAL step below puts it back as OBS (never exposed)
     lns, rec["pin_slivers"] = A.demote_pin_slivers(lns, set(sel))
