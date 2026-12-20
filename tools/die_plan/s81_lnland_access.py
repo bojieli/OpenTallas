@@ -2,6 +2,8 @@
 
 Run python3 tools/die_plan/s81_lnland_access.py --out /path/to/new/directory
 with Yosys on PATH. Only the trial modifies the two data pin positions.
+Add --repair-port-hold to include IO paths in the existing FF hold repair.
+The original constraints and parent timing obligations remain in force.
 The generated child still needs a routing stack, routing, extraction, signoff
 and new views before any parent can adopt it.
 """
@@ -98,13 +100,30 @@ def verify(kit):
             raise ValueError(f'unexpected H2 placement of {name}')
 
 
-def regenerate(out):
+def enable_port_hold(kit):
+    config = kit / 'config.mk'
+    prior = config.read_text()
+    if 'override export OT_HOLD_MM = 1' not in prior.splitlines():
+        raise ValueError('expected H2 two-mode hold repair')
+    if any(key in prior for key in ('OT_HOLD_REPAIR_SCOPE', 'OT_HOLD_SKIP_PORTS')):
+        raise ValueError('H2 port hold scope already specified')
+    with config.open('a') as f:
+        f.write("""
+# Include input and output paths in FF repair under unchanged original SDC.
+export OT_HOLD_REPAIR_SCOPE = all
+export OT_HOLD_SKIP_PORTS = 0
+""")
+
+
+def regenerate(out, *, repair_port_hold=False):
     out = out.resolve()
     stage(out)
     subprocess.run([sys.executable, GEN, '--module', MODULE, '--recipes', out / 'recipes.json',
                     '--plan', out / 'plan.json', '--out', out], cwd=S81, check=True)
     kit = out / (MODULE + '_h2')
     (kit / 'DO_NOT_COUNT').touch()
+    if repair_port_hold:
+        enable_port_hold(kit)
     verify(kit)
     report = out / 'preflight.json'
     subprocess.run([sys.executable, ROOT / 'tools/die_plan/kit_preflight.py', '--contract',
@@ -117,4 +136,7 @@ def regenerate(out):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, required=True)
-    regenerate(parser.parse_args().out)
+    parser.add_argument('--repair-port-hold', action='store_true',
+                        help='Include IO paths in FF repair for this private kit')
+    args = parser.parse_args()
+    regenerate(args.out, repair_port_hold=args.repair_port_hold)
