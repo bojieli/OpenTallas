@@ -24,10 +24,52 @@ namespace eval ::ot_tap_rst {
   }
   return [list $async $other]
  }
+ # When the next pass splits the same reset cones, it can clock a local
+ # copy on the receiving tap instead of pulling a distant DFF into its box.
+ proc span_limit {dbu} {
+  if {![info exists ::env(OT_TAP_RESET_SPAN_GUARD)]} {return 0}
+  if {$::env(OT_TAP_RESET_SPAN_GUARD) eq "0"} {return 0}
+  if {$::env(OT_TAP_RESET_SPAN_GUARD) ne "1" ||
+      ![info exists ::env(OT_TAP_SPAN_UM)] ||
+      ![string is double -strict $::env(OT_TAP_SPAN_UM)] ||
+      !($::env(OT_TAP_SPAN_UM) > 0 && $::env(OT_TAP_SPAN_UM) < Inf)} {
+   error "OT_TAP_RESET_SPAN_GUARD requires a positive finite OT_TAP_SPAN_UM"
+  }
+  if {![info exists ::env(OT_TAP_RESET_SPLIT)] || $::env(OT_TAP_RESET_SPLIT) ne "1"} {
+   error "OT_TAP_RESET_SPAN_GUARD requires OT_TAP_RESET_SPLIT=1"
+  }
+  foreach {key expected} {
+   OT_TAP_RESET_SPLIT_DEPTH 4 OT_TAP_RESET_SPLIT_MIN 1
+   OT_TAP_RESET_SPLIT_MAX_TAPS 0 OT_TAP_RESET_SPLIT_LAUNCH 0
+  } {
+   if {[info exists ::env($key)] && $::env($key) ne $expected} {
+    error "OT_TAP_RESET_SPAN_GUARD requires $key=$expected"
+   }
+  }
+  return [expr {$::env(OT_TAP_SPAN_UM) * $dbu}]
+ }
+ proc center {inst} {
+  set bb [$inst getBBox]
+  return [list [expr {([$bb xMin]+[$bb xMax])/2.0}] [expr {([$bb yMin]+[$bb yMax])/2.0}]]
+ }
+ proc fits {dst inst limit} {
+  # Match OT_TAP_SPAN's DFF center measurement. Read current membership
+  # because this pass moves reset sources one at a time.
+  set points {}
+  foreach it [$dst getITerms] {
+   if {[[$it getMTerm] getIoType] ne "INPUT"} continue
+   set cell [$it getInst]
+   set master [$cell getMaster]
+   if {[$master isBlock] || ![string match DFF* [$master getName]]} continue
+   lappend points [center $cell]
+  }
+  return [ct_span_fits [ct_span_grow {} $points] [list [center $inst]] $limit]
+ }
  proc run {} {
   global ct_taps
   set blk [ord::get_db_block]
   set dbu [expr {double([[ord::get_db_tech] getDbUnitsPerMicron])}]
+  set limit [span_limit $dbu]; set deferred 0
   set tapnets {}
   foreach tp $ct_taps {dict set tapnets [[lindex $tp 1] getName] [lindex $tp 0]}
   set moved 0; set cand 0; set same 0; set maxd 0.0
@@ -58,8 +100,14 @@ namespace eval ::ot_tap_rst {
    dict for {k v} $cnt {if {$v > $bn || ($v == $bn && [string compare $k $best] < 0)} {set best $k; set bn $v}}
    if {$best eq [[$clk getNet] getName]} {incr same; continue}
    set dst [$blk findNet $best]
+   if {$limit > 0 && ![fits $dst $inst $limit]} {
+    puts "OT_TAP_RESET_SPAN defer [$inst getName] from [[$clk getNet] getName] to $best for split"
+    incr deferred
+    continue
+   }
    $clk disconnect; $clk connect $dst; incr moved
   }
+  if {$limit > 0} {puts "OT_TAP_RESET_SPAN deferred $deferred"}
   puts "OT_TAP_RESET candidates $cand moved $moved already_on_sink_tap $same"
  }
 }
