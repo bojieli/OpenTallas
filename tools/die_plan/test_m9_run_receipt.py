@@ -447,6 +447,35 @@ def test_supersede_refuses_an_identical_cite(prov, capsys):
     assert exc.read_bytes() == before
 
 
+def test_supersede_refuses_replay_after_a_replacement(prov, capsys):
+    root, _, _, exc = prov
+    ran = first_row(prov)
+    other = second_m9(root)
+    assert T.add(ran, other, exc, "--supersede") == 0
+    before = exc.read_bytes()
+    assert "identical to the old one" in refused(capsys, "SUPERSEDE", T.add(ran, other, exc, "--supersede"))
+    assert exc.read_bytes() == before
+
+
+def test_supersede_cannot_turn_legacy_hub_row_into_host_grant(prov, capsys, monkeypatch):
+    # The legacy kv3_pv_v2e shape has no bind. Hosts ignore it, the hub grants by unit.
+    root, _, _, exc = prov
+    ran = first_row(prov)
+    lines = exc.read_text().splitlines()
+    row = lines[-1].split("\t")
+    row[2], bind = row[2].rsplit(" [bind ", 1)
+    assert bind.endswith("]")
+    lines[-1] = "\t".join(row)
+    exc.write_text("\n".join(lines) + "\n")
+    before = exc.read_bytes()
+    assert row[0] in T.granted(exc)
+    monkeypatch.setattr(T.H, "SNAPSHOT", str(exc))
+    assert not T.granted(exc)
+    assert "legacy unbound" in refused(capsys, "SUPERSEDE", T.add(ran, second_m9(root), exc, "--supersede"))
+    assert exc.read_bytes() == before
+    assert not T.granted(exc)
+
+
 def test_a_supersede_dry_run_writes_nothing(prov, capsys):
     root, m11, m9, exc = prov
     ran = first_row(prov)

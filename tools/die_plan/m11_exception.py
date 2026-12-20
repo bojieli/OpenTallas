@@ -1106,10 +1106,15 @@ def supersede_row(old, new, path="the ledger"):
     mo, mn = _SHAPE.match(old[2]), _SHAPE.match(new[2])
     if not mo or not mn:
         raise Refused("SUPERSEDE", "the reason of the %s row is not in the writer's shape (macro_place sha256; M9 kit ...; coord-ref ...): not superseded" % ("old" if not mo else "new"))
+    # Host snapshots ignore unbound rows. Adding the writer's bind would grant host admission.
+    if HOLD.parse_bind(old[2]) is None:
+        raise Refused("SUPERSEDE", "legacy unbound or malformed row for %s: adding a bind changes host admission and needs a separate COORD decision" % new[0])
     for part in ("pre", "ref", "bind"):
         if (mo.group(part) or "") != (mn.group(part) or ""):
             raise Refused("SUPERSEDE", "the reason of %s differs outside its M9 cite (%s): %r -> %r" % (new[0], part, (mo.group(part) or "")[-80:], (mn.group(part) or "")[-80:]))
-    if mo.group("m9") == mn.group("m9"):
+    # The previous append's audit marker is outside the cite emitted by build_row.
+    old_cite = re.sub(r"; supersedes row sha256 [0-9a-f]{12}$", "", mo.group("m9"))
+    if old_cite == mn.group("m9"):
         raise Refused("SUPERSEDE", "the new M9 cite of %s is identical to the old one: nothing to supersede" % new[0])
     digest = hashlib.sha256("\t".join(old).encode()).hexdigest()[:12]
     out = list(new)
@@ -1284,7 +1289,7 @@ def main(argv=None, fs=None, fs9=None):
     a.add_argument("--file", default=HOLD.EXCEPTIONS, help="exceptions file (default: %(default)s)")
     a.add_argument("--dry-run", action="store_true", help="print the row, write nothing (the default for --provisional)")
     a.add_argument("--write", action="store_true", help="write a --provisional row (without it a provisional add is a dry run)")
-    a.add_argument("--supersede", action="store_true", help="replace the M9 cite of the unit's last FULL row by appending a new full row (the old line is never edited; the strict check runs on "
+    a.add_argument("--supersede", action="store_true", help="replace the M9 cite of the unit's last bound FULL row by appending a new full row (the old line is never edited; the strict check runs on "
                    "the new cite; refused unless only the M9 cite differs)")
     k = sub.add_parser("strike", help="strike a unit's PROVISIONAL row: it grants nothing afterwards")
     k.add_argument("--unit", required=True)
