@@ -2711,7 +2711,7 @@ def chain_remap_base(plan):
         return None, "", f"receipt chain of {plan} unreadable ({e})"
 
 
-def remap_base(plan, explicit=None, baseline=None):
+def remap_base(plan, explicit=None, baseline=None, *, keep_identical=False):
     """(path, how) of the LANDREMAP / ISTCYC base (REMAP-BASE-1122); (None, why) when none resolves or it is the plan itself.
     Order: --remap-base, --baseline-plan, $OT_PLAN_REMAP_BASE, the plan's receipt-chain root (REMAP-BASE-CHAIN-1216, sha-verified),
     <plan dir>/bind_of_record.  A receipt chain whose root is missing / sha-mismatched is (None, "FAIL ...") - never bind_of_record."""
@@ -2733,7 +2733,7 @@ def remap_base(plan, explicit=None, baseline=None):
         try:
             if not Path(c).is_file():
                 continue
-            if Path(c).resolve() == Path(plan).resolve() or Path(c).read_bytes() == Path(plan).read_bytes():
+            if not keep_identical and (Path(c).resolve() == Path(plan).resolve() or Path(c).read_bytes() == Path(plan).read_bytes()):
                 return None, f"{how} {c} is the plan itself"
         except OSError:
             continue
@@ -3534,6 +3534,21 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
     _stop = input_stop(findings)                       # PRE-INPUT-STOP-1124: missing inputs stop PRE here, in seconds
     if _stop:
         return findings + [_stop, _pt.line()]
+    _pt.mark("C2-REACH")
+    try:
+        import adv_c2_reach
+        # ot-build supplies its adopted plan via --remap-base. remap_base()
+        # deliberately drops byte-identical plans, which here mean zero changes.
+        reach_base = baseline or remap or os.environ.get("OT_PLAN_REMAP_BASE") or rb
+        if not reach_base:
+            # An implicit byte-identical bind or receipt base means zero changed types.
+            # Resolve it even when both legacy remap checks were skipped.
+            reach_base, how = remap_base(plan, keep_identical=True)
+            if how.startswith("FAIL "):
+                raise ValueError(how)
+        findings += adv_c2_reach.reader_gate(_load(plan), _load(reach_base) if reach_base else None, _SCOPE)
+    except Exception as e:  # fail closed on incomplete stage geometry or unreadable baseline
+        findings.append(f"FAIL ADV-C2-REACH-UNCHECKED {type(e).__name__}: {str(e)[:200]}")
     warmed_plans = {}
     # PRE-UNRESOLVED-FAIL-1216: START-SETTLE's as-built is resolved ONCE (the plan's own), so the reset-tree prewarm selects the same
     # STARTSETTLE types the check then solves (an as-built found only inside check_startsettle meant ~460 serial tree solves)
@@ -4607,7 +4622,7 @@ def main(argv=None):
     c.add_argument("--asbuilt")
     c.add_argument("--compose-tree")
     c.add_argument("--baseline-plan")
-    c.add_argument("--remap-base", help="REMAP-BASE-1122: base plan for LANDREMAP / ISTCYC only (default: --baseline-plan, $OT_PLAN_REMAP_BASE, <plan dir>/bind_of_record)")
+    c.add_argument("--remap-base", help="REMAP-BASE-1122: base plan for LANDREMAP / ISTCYC and reader reach when --baseline-plan is absent (default: --baseline-plan, $OT_PLAN_REMAP_BASE, <plan dir>/bind_of_record)")
     c.add_argument("--rows-proof", action="append", default=[])
     c.add_argument("--rows", action="append", default=[])
     c.add_argument("--skip", action="append", default=[], choices=CLASSES)

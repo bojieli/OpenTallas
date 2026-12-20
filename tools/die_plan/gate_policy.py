@@ -45,8 +45,8 @@ REPORT_ONLY = {
     "RESET-RECEIPT": "re-sign receipt flag",
     "STRAP-REACH": "strap reach estimator (STRAPREACH's line token)",
 }
-# ADVISORY's lines are ADV-<CHECK> (a crash: ADV-<CHECK>-UNCHECKED); these two ADV- checks are blocking classes of their own
-BLOCKING_ADV = ("ADV-SITE-OFF-OUTLINE", "ADV-PHASE-BIND")
+# ADVISORY's lines are ADV-<CHECK> (a crash: ADV-<CHECK>-UNCHECKED); these ADV- checks are blocking classes of their own
+BLOCKING_ADV = ("ADV-SITE-OFF-OUTLINE", "ADV-PHASE-BIND", "ADV-C2-REACH")
 # classes whose run is skipped in the block tier (the others in REPORT_ONLY cost seconds or share a pass with a blocking class)
 SKIP_IN_BLOCK = ("ADVISORY", "TREEPRE", "ABSPATH", "TOOLSTALE", "ROWS", "R8STALE", "R8BOUND", "DEPTH", "RSTREACH", "TAPREACH",
                  "STALETABLE", "STNINV", "INOUTLINE", "STNXREF", "HALOCORNER", "FTSITE", "FENCEGEOM", "STRAPREACH",

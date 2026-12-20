@@ -399,6 +399,9 @@ class BindStage:
         (self.root / "tmp").mkdir(parents=True, exist_ok=True)
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", TMPDIR=str(self.root / "tmp"), OT_RT_CURRENT=str(self.rt_dir))
         env.update(self.env)
+        if name == "bind.py" and self.remap_base:
+            # The in-bind PRE must see the same base as run_pre, even after chdir.
+            env["OT_PLAN_REMAP_BASE"] = str(self.remap_base)
         env.update(extra_env or {})
         cmd = [sys.executable, "-I", "-B", f"tools/die_plan/{name}"] + [str(x) for x in argv]
         lf = ld / logname
@@ -822,7 +825,7 @@ def parser():
     b.add_argument("--upto", choices=BIND_NODES)
     b.add_argument("--force", action="append", default=[], choices=BIND_NODES)
     b.add_argument("--type", action="append", default=[], help="report this type's plan-block and bound-RTL hashes (kit stamp inputs)")
-    b.add_argument("--remap-base", help="REMAP-BASE-1122: base plan for plan_gate_pre LANDREMAP / ISTCYC (default $OT_PLAN_REMAP_BASE, else the tree bind_of_record plan)")
+    b.add_argument("--remap-base", help="REMAP-BASE-1122: base plan for plan_gate_pre LANDREMAP / ISTCYC / reader reach (default $OT_PLAN_REMAP_BASE, else the tree bind_of_record plan)")
     b.add_argument("--r8-pin-pre")
     b.add_argument("--r8-pin-extra")
     b.set_defaults(fn=cmd_bind)

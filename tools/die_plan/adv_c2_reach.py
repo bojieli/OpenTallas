@@ -1,4 +1,4 @@
-"""ADV-C2-REACH (FP-CONVERGE-QC 11-25; WARN only, never a gate): single-cycle reach of the three long hops that
+"""ADV-C2-REACH (FP-CONVERGE-QC 11-25; legacy advisory plus a separate reader-start PRE gate): single-cycle reach of the three long hops that
 stopped the QC C2 GRT kits (SETUP_TRIAGE, 11-24): rstart (landing_reader_start origin -> u_cland_rstart_tx_p*/q relays ->
 pin cland_rstart_out; measured 1128 um, TT -170..-178), flt_o (internal_stations bus:flt_o from -> regs -> to; 1623 um, TT -174)
 and btab (g_btb[*].u_m macros -> nearest planned g_read relay site; none planned -> 8 repeaters, TT -153).  FAIL-tier when a
@@ -124,3 +124,47 @@ def findings(raw, plan_path=None, tree=None, **_kw):
         out.append(f"WARN ADV-C2-REACH summary: {nf} hop(s) > {REACH_UM:.0f} um or missing btab read sites, "
                    f"{len(out) - nf} hop(s) > CBC {CBC_HOP_UM:.0f} um")
     return out
+
+
+def reader_hops(t):
+    """Stable keys for each consecutive reader stage and each cland TX hop."""
+    reader = (t.get("clock") or {}).get("landing_reader_start") or {}
+    for name, branch in sorted((reader.get("branches") or {}).items()):
+        stages = branch["stages"]
+        for i, (a, b) in enumerate(zip(stages, stages[1:])):
+            yield (name, i, i + 1), md(a["xy_um"], b["xy_um"])
+    rect = reader.get("origin_rect_um")
+    if rect:
+        pin = _find_named(t, "cland_rstart_out")
+        if pin:
+            chain = [("origin", [(rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2])]
+            chain.extend(sorted((int(m[1]), xy) for key, xy in (t.get("relay_sites") or {}).items()
+                                if (m := re.fullmatch(r"u_cland_rstart_tx_p(\d+)/q", key))))
+            chain.append(("out", pin))
+            for (i, a), (j, b) in zip(chain, chain[1:]):
+                yield ("cland_rstart_tx", f"p{i}" if isinstance(i, int) else i,
+                       f"p{j}" if isinstance(j, int) else j), md(a, b)
+
+
+def reader_gate(plan, baseline=None, scope=None):
+    """Compare individual hops, never rounded advisory strings or per-type maxima."""
+    import math
+    base = baseline["partition_types"] if baseline is not None else {}
+    out = []
+    count = 0
+    for tn, t in sorted(plan.get("partition_types", {}).items()):
+        if (scope is not None and tn not in scope) or t == base.get(tn):
+            continue
+        count += 1
+        old = dict(reader_hops(base.get(tn, {})))
+        for key, distance in reader_hops(t):
+            was = old.get(key)
+            if not math.isfinite(distance) or (was is not None and not math.isfinite(was)):
+                raise ValueError(f"{tn} {key} non-finite reader-start hop")
+            if distance <= CBC_HOP_UM + 1e-9:
+                continue
+            branch, i, j = key
+            status = "FAIL ADV-C2-REACH" if was is None or distance > was + 1e-9 else "LIST ADV-C2-REACH LISTED"
+            prior = "new" if was is None else f"{was:.9f}"
+            out.append(f"{status} {tn} {branch} {i}->{j} {distance:.9f} um > {CBC_HOP_UM:g} um base={prior}")
+    return out + [f"LIST ADV-C2-REACH checked {count} changed types, {len(out)} over-limit reader hops"]

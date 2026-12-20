@@ -15,6 +15,8 @@ import json, os, sys
 from pathlib import Path
 a = sys.argv[1:]
 cmd, plan = a[0], a[1]
+if os.environ.get("STUB_EXPECT_REMAP"):
+    assert os.environ.get("OT_PLAN_REMAP_BASE") == os.environ["STUB_EXPECT_REMAP"]
 out = Path(a[a.index("--out") + 1])
 ab = json.loads(Path(a[a.index("--asbuilt") + 1]).read_text())
 open(os.environ["STUB_LOG"], "a").write("bind.py " + cmd + " J=" + os.environ.get("OT_BIND_EMIT_J", "") + "\n")
@@ -150,6 +152,15 @@ def test_remap_base_change_rechecks_pre(env):
     logs = list(env["root"].glob("b_*/.ot-build/logs/pre.log"))
     assert len(logs) == 2
     assert all(f"--remap-base {base}" in p.read_text() for p in logs)
+
+
+def test_in_bind_pre_inherits_remap_base(env, monkeypatch):
+    base = env["tmp"] / "remap.json"
+    base.write_text("{}")
+    monkeypatch.setenv("OT_PLAN_REMAP_BASE", "stale.json")
+    monkeypatch.setenv("STUB_EXPECT_REMAP", str(base))
+    assert run(env, extra=["--remap-base", str(base)]) == 0
+    assert any(line.startswith("bind.py bind ") for line in calls(env))
 
 
 def test_first_build_then_fresh(env, capsys):
