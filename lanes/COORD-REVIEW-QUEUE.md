@@ -83523,3 +83523,5 @@ REGISTER E8 CODEX-HEAD2-1220/receipt official route_bind.py private receipt vali
 CORRECTION supersede 64GiB E8 CODEX-HEAD2-1220/receipt request with 132 GiB 8t (container 128) under >350 GiB free guard, only one run, same strict private scope. Independent regeneration 8GiB unchanged.
 ## 2026-12-20 17:57:20 UTC
 REGISTER epyc14 /srv/opentallas-scratch2/claude/CODEX-DSDV-1220/t4-west 48GiB 8t strict-host no-spill M11 GRT-only no-export plus 1GiB holder. Preserve prior reservations, fresh guards. Private only DO_NOT_COUNT.
+## 2026-12-20 17:58:40 UTC
+REGISTER E13 /srv/opentallas-scratch3/claude/CODEX-SVCHI-1220/bindgen alternate 32GB/2T <5GB text kit-RTL gen only after stopping pending scratch2 retry, strict fresh guards, no route spill or export.
