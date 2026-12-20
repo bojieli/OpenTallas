@@ -1916,3 +1916,51 @@ REGISTER E13 previous QC336/route6 is vislo1 serial replacement after patch-336,
 ## 2026-12-20 18:22:51 UTC
 
 Progress 2026-12-20 18:22 UTC. Verified merges through f39e6c9beb10 include #459 #460 #462 #463. #461 PG record validation and #267 routing probes still in review. Hub results.tsv recompute with current STAGE1-TALLY after S81 r09 gives 834 routed / 408 signed timing / 153 DRC proven / 15 unknown / 240 fail. HEAD native35 separated-cone screen SHA dbd25aede9e9ea3c3fa7aeedd63484713e4443b7adcde9a22c363a7b5fd7e51e 48320 checks clear, 2 nominal FF under 1ps. Revised metal, tile and merged electrical validation pending. QC336/337 screening indicates systematic M4/M5.S.5 gap for projection below 44nm at 24nm spacing, 37174 candidate pairs pending merged geometry rule checks. All experiments DO_NOT_COUNT, no export.
+
+## 2026-12-20 18:23:37 UTC
+
+REGISTER QC337 local private 14 control persistence light-odb.lock serial 16GiB cap fresh >38GiB 1T, E14 remaining four LEFs read-only same kit. DO_NOT_COUNT no export, existing guards.
+
+## 2026-12-20 18:24:04 UTC
+
+REGISTER E9 svcroute h25 fresh full private T1 M11 #460 row seed, 144GiB/8T, 45GB after T1 predecessor, reserve pending 128GiB T7, DO_NOT_COUNT strict native no spill no export, fresh capacity and prior guards.
+
+## 2026-12-20 18:24:50 UTC
+
+REGISTER E9 CODEX-KV-CTL-PHASE-1220 24GiB 2T strict no spill serial private CTL-B 1040036ba64f exact NOMCAP both corners STA, geometry extraction, repair and reroute checks, E7 E9 read-only evidence retrieval, fresh capacity and prior guards no export DO_NOT_COUNT.
+
+## 2026-12-20 18:25:03 UTC
+
+REGISTER E9 svcroute h30 T6 M11 serial after h25 144GiB 8T <45GiB same guards and reserves. E14 QC337 read-only all remaining kit LEFs incl qfd_dv_s8x_vmr. DO_NOT_COUNT no export.
+
+## 2026-12-20 18:25:50 UTC
+
+REGISTER E9 QC325 /srv/opentallas-scratch2/claude/CODEX-QC325-1220/fixed/full/run.full 128GiB 8T disk 100 strict no spill after capacity guard. E9 PCFH and CTL receipt-only additional two slots each 48GiB 2T conditional after higher-priority routing commitments (incl QC325 h25 T7), no duplicate serial watchers. KV v4n eolfull include last two reviewed nets after topology proof. All private DO_NOT_COUNT no export prior guards and 150GiB floor after commitments.
+
+## 2026-12-20 18:26:38 UTC
+
+REGISTER QC337 generalized ODB after validated DEF, QC336 likewise after validated DEF, serialized behind prior QC336/337 controls shared light-odb.lock local 1T 16GiB each >38GiB. reviewclose HEAD export checks retain 512MiB host-only.lock 1T >33GiB. Private DO_NOT_COUNT no export.
+
+## 2026-12-20 18:27:09 UTC
+
+REGISTER E14 QC335 /srv/opentallas-scratch2/claude/CODEX-335-1220/replay/kit 24GiB 4T 20GB disk after E13 audit 28a6818e to ORFS fill+finish only. Strict native fresh capacity and prior guards DO_NOT_COUNT no export.
+
+## 2026-12-20 18:28:15 UTC
+
+REGISTER E8 pgtrace/hoste/production.odb 5ccd3123325a official receipt and STA checks serial 24 GiB 1T >260GiB available +20GiB disk or higher per native minimum, verify route-bind sizing before starting. No export DO_NOT_COUNT strict no spill all prior guards.
+
+## 2026-12-20 18:28:39 UTC
+
+REGISTER E8 hoste official route_bind and checks replace 24GiB 1T registration with 48GiB 8T serial >350GiB after other demand, prior guards unchanged, no export DO_NOT_COUNT.
+
+## 2026-12-20 18:29:10 UTC
+
+REGISTER restparent HEAD 2 paired KLayout 300MiB >30GiB, 1 SPEF 900MiB >32GiB, two STA 300MiB >30GiB host-only.lock 1T serial, no export DO_NOT_COUNT all prior guards. #461 merged 55ca25bd5f37. S81 r10 and final two KV IO truth submitted. Current recomputed signed tally 154 proven, 245 fail, 9 unknown.
+
+## 2026-12-20 18:29:38 UTC
+
+REGISTER E8 hoste revised replacement 64 GiB 8T per deterministic minimum, >350GiB after reservations. E14 T1 dsdvroute private netinfo extraction 16GiB 1T. Local fixtureverify 2400m STA 30GiB both standard locks 1T, existing 5GiB cap4 serial light-odb.lock >36GiB. Prior strict guards no export DO_NOT_COUNT.
+
+## 2026-12-20 18:30:37 UTC
+
+REGISTER startcontract sparse read-only E8 intel2 hub archive indices locating timing rebind sources for S81 cfg7 dsfd su_smr. Private no export DO_NOT_COUNT.
