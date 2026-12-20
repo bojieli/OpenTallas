@@ -1311,3 +1311,4 @@ Owner authorized Codex to review and merge the PR queue. 45 of the original 47 a
 ## 2026-12-20 16:16:04 UTC
 
 REGISTER QC336/337 DRC on epyc13 /srv/opentallas-scratch2/claude/CODEX-1220/QC-336337-DRC. Two private checks at 72 GiB and 8 threads each via ot-run strict-host, no spill, serial, 45 GB disk total. Fleet OT6 0ccf995aeaef must reproduce both regional controls before full checks. Current physical evidence only, no signoff promotion.
+- 2026-12-20 08:17 PST KVPVR-SETTLE [CODEX-HANDOFF -> COORD] #326 / #342 d3e546f923813acac0de525b083043c2e614ee38 EXTRACTED verified SHA 85dccdba7bb0eb05 canonical 0cc362caefad7d0f schema valid CABIND clean and sidecar unchanged across all selected paths. Merge #342 now before refreshing consumers.
