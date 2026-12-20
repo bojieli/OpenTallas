@@ -1,4 +1,4 @@
-# 2026-12-19 23:29 tools/autopilot/stage1_tally.py
+# 2026-12-19 23:46 tools/autopilot/stage1_tally.py
 die	unit	kind	stage1	basis	signed	outline	record	odb_sha256	drc_router	stage	blocker	owner	alias_of	layout_replace	db_verified	equivalence	mdrc_recheck	slot_fit	die_keepout	old_stack	die_obligation	param_default	router_drc	no_readback	gate_check	open_pins	slot_unchecked	archive_pending	record_drc	bytes_gone	grt_layer	trim_spacing	fam_drc	signed_record	signed_record_note
 S81	bk_sel__t2	type	yes	EVIDENCE	no		439af1517e185397280693d7078be77b7dde314145ed9e6f9dfc11a359cfca24	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0.0			S81-SVC				PENDING													record DRC NOT MEASURED: CalledProcessError						
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	type	no		no					route	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																							
@@ -785,7 +785,7 @@ KV	kv3_pv_v3ne	type	yes	EVIDENCE	no		ad69a80bd93cd0ecedcef6425e75e653c70cc290155
 KV	kv3_pv_v4	type	yes	EVIDENCE	no		474d20a857531146673c34875d159036578a3ee388b8815e34c9dc2e11bfec98	b99ad471b4111e9528b85fcf09ba4355fbc98a245648ec17491a0eb929e12cff	22.0			KV-PV		KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)		PENDING							router DRC 22												
 KV	kv3_pv_v4e	type	yes	EVIDENCE	no		811e83e28b8904cee81b4e6557087c212f15c14ee88906413e160b6c644a9148	bfe98de623ce67c43b9bd2e959db700ab19b3287f3327ac43f51a9e0a805e6c8	90.0			KV-PV		KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)		PENDING							router DRC 90												
 KV	kv3_pv_v4n	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PV																							
-KV	kv3_pv_v4ne	type	no		no					cts	WAITS-FAMILY-ROUTE	KV-PV																							
+KV	kv3_pv_v4ne	type	no		no					grt	WAITS-FAMILY-ROUTE	KV-PV																							
 KV	kv3_pv_v5	type	yes	EVIDENCE	no		85d1e1c6349358c0c5037c72ce1ed5cbb8874c0e420eda8ffb2a3d161fd204b8	200f71e548d7bebf80408dc83917eee2d9f8db109be763b155e552dd062409f5	3.0			KV-PV		KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)		PENDING							router DRC 3												
 KV	kv3_pv_v5e	type	yes	EVIDENCE	no		d2e08cbc6d18f3e6202aa8c581b0ac7ea1b103871cf59a5ea03f98453cde265c	6aea2957b936e9addd26180171b1c28b1d907d92085bff2628e806ac40d8a67a	78.0			KV-PV		KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)		PENDING							router DRC 78												
 KV	kv3_pv_v5n	type	yes	EVIDENCE	no		2a6e8560c6c0ca745a26b476a5c34c122737e5b4d1ef89e8fb4b953ca127c4fd	8c8a628d6759f84804abbfa83cd2b723a93022016ee64a6342ff216fc70c4bd3	57.0			KV-PV		KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)		PENDING							router DRC 57												
