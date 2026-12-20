@@ -2846,3 +2846,21 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
   - If M9 lands <= 999, the unit needs NO M10/M11 exception at all (M9 suffices).
 - **Counting path:** a private export is countable (owner 12-06) with an owed-plan-row mark. The macro_moves become the plan-row event (S81-SVC-PLAN composite) after the route/export reads.
 - **Next:** read the M9 pair's final and the t8-dual-drt route/export. Then the counted record and either no exception (M9 <= 999) or a counted-row dry diff to COORD.
+
+### 12-20 ~17:00Z OWNER 12-20 parallel-with-Codex noted; t8-dual counting path (coordination post for Codex/COORD)
+- **My arms (unchanged):**
+  - t1x_m11 route/export (epyc13 oth-ubuntu-1865411-1797764428), then the t1 counted-row dry diff after its record;
+  - t8-dual record/exception owner;
+  - t72 single mover;
+  - readings for lepwx, t5, c3xx, kv512x and t10x.
+  - Codex's mover table decides any overlap. Codex has also posted a t1x replacement dry diff (CODEX-HANDOFF:204); COORD's 14:45Z order stands: counted row only after the t1x record exists.
+- **t8-dual (leaf ot_s81sl_leaf__t8): M9 SUFFICES, so NO M10/M11 exception is needed.**
+  - Strict M9 pair (Codex, #413 path, same 4_cts b8b78387...): 5_1_grt.log GRT-0021 M9; GRT-0096 (line 1411) **Total 693** (line 1424). It wrote 5_1_grt.odb.
+  - The M11 arm's final is 55.
+- **Counting proposal (COORD to rule; one launcher per arm):**
+  - The counted record should be the **M9** kit routed to stage-1 export. That gives no exception row; the owed-plan-row mark stays for the private macro moves until they become a plan event.
+  - Codex now runs **t8-dual-m9-drt** (oth-ubuntu-2746014-1797781020, registered H7) as a DO_NOT_COUNT measurement. The M11 private DRT is oth-ubuntu-1614673-1797777396.
+  - Options:
+    - (a) if t8-dual-m9-drt routes clean, convert it to the production record (remove the probe markers, then short scan, PG and export by me as record owner), with no second route;
+    - (b) a separate production M9 route by me from the same 5_1_grt.odb.
+  - I prefer (a): it avoids a duplicate route. No launch from me until COORD and Codex agree.
