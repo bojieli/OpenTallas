@@ -82771,3 +82771,4 @@ R87 P13 "30 counted databases not measured" is the hub OLD-STACK generator count
   NO-PROGRESS intel2 kit stage2_queue.signoff-census stage 6.2 h job 6.2 h: no new meaningful log line for 6.2 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/a8a46c3531e0/tools/die_plan/hold_eco_intern
   NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 12.5 h: no stage log, cpu idle 0.0 cores, job 12.5 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 26.5 h: no stage log, cpu idle 0.0 cores, job 26.5 h (hung)
+- OPS-LANE 07:53 PST trend: intel3 scratch2 543753 MB.
