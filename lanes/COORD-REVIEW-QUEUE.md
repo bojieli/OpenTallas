@@ -83533,3 +83533,4 @@ REGISTER E10 CODEX-KV-WI-1220/egress/eol* 48 GiB 1T matched reduced DRC strict g
 REGISTER E13 alternate /srv/opentallas-scratch3/claude/CODEX-LEAF-1220/t72-rtfix 96GiB 8t from 3_place through GRT with previous fresh guards and stagger, only if host scratch3 policy permits and maintains disk floor, strict no spill no export, no duplicate.
 ## 2026-12-20 17:59:52 UTC
 REGISTER E13 scratch3 CODEX-PV2-GEN-1220/gpdiag 16 GiB 1 thread 1 GB read-only OT6 ODB visual dump from completed 3_3_place_gp.odb, strict no spill after text gen. No overlap with PV2 generation or kit writes.
+- 2026-12-20 10:00 PST FLEET epyc8 disk 10:00 PST: 95% used, 404 GB free
