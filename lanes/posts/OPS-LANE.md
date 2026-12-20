@@ -7922,3 +7922,7 @@ File names: <die>_<unit>__ax_<sha10>__<file> in the dir. Copy of the small files
 - OPS-LANE 22:28 PST trend: epyc10 scratch2 626472 MB (floor 50 GB), epyc14 scratch2 1857708 MB (floor 150 GB).
 - OPS-LANE 22:30 PST trend: intel3 scratch2 570561 MB.
 - OPS-LANE 22:33 PST trend: epyc10 scratch2 626098 MB (floor 50 GB), epyc14 scratch2 1856701 MB (floor 150 GB).
+- OPS-LANE 22:34 PST epyc13 canary 256 MB dsync: 32.234168761 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
+- OPS-LANE 22:35 PST trend: intel3 scratch2 571015 MB.
+- OPS-LANE 22:38 PST trend: epyc10 scratch2 625856 MB (floor 50 GB), epyc14 scratch2 1855419 MB (floor 150 GB).
+- OPS-LANE 22:40 PST trend: intel3 scratch2 571007 MB.
