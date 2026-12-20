@@ -84757,3 +84757,4 @@ E9 KV variant L 128GiB 8T 25GB COW bind only behind T7, H23, H22/H28b, H25/H30b,
 E8 c147 hd_turn_a exact post-ECO b3cef4d1c5c0 independent drc_truth under 12GiB/2T ot-run 3GiB disk within released structural verification slot, physical>490GiB disk>220GiB native check no spill. Separate private output only. Structural, formal and antenna checks passed. No release.
 ## 2026-12-20 21:05:53 UTC
 E14 XRT3 private bind + generation only 48GiB/4T +1 holder after T6 releases and new grant checks, serial CODEX-DSDV-1220/xrt3-parent. Intel3 QC328 structural after EAST placement and review only, reuse serial reservation with fresh sealed inputs, no live kit edits. E8 HOSTE nominal reservation released.
+- 2026-12-20 13:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
