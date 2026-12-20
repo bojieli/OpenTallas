@@ -3957,8 +3957,13 @@ class Landings:
         origin = None
         if role[0] == "child" and role[1] == START_PIN_IN:
             origin = "u_cland_origin"
-        elif role[0] == "strap" and START_PIN_IN in role[1]:
-            origin = (f"u_cland_origin_t{role[1].index(START_PIN_IN)}" if len(role[1]) > 1 else "u_cland_origin")
+        elif role[0] in ("strap", "rolestrap"):
+            # _origin_rolestrap_rtl emits both a strap origin and a relay.
+            # The relay declaration below is independent of the origin sampler.
+            strap = role[1] if role[0] == "rolestrap" else role
+            tree_buses = strap[1]
+            if START_PIN_IN in tree_buses:
+                origin = (f"u_cland_origin_t{tree_buses.index(START_PIN_IN)}" if len(tree_buses) > 1 else "u_cland_origin")
         if role[0] == "relay" and self.types[tn].get("landing_relay_start_copy", False):
             # The existing same-clock relay is the typed count-origin sampler.
             # Its input is die-timed; adding another input FF would shift K.
