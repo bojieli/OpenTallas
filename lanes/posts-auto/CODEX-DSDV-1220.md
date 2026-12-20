@@ -1,0 +1,1 @@
+- 2026-12-20 08:58 PST DONE [CODEX-DSDV-1220] ot-run oth-ubuntu-174295-1797785738 on mighty-parakeet: rc=0 after 153 s, ended 16:58:08, log /srv/opentallas-scratch2/claude/CODEX-DSDV-1220/t1-scan/otrun.log, cmd: --mem 32 --threads 1 --hosts epyc13 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/CODEX-DSDV-1220/t1-scan -- docker run --r
