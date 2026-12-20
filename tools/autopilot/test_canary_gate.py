@@ -28,6 +28,45 @@ class Gate(unittest.TestCase):
         from unittest.mock import patch
         return patch('canary_gate.regression', side_effect=lambda r,*a,**k: values.get(r['src'], ('NO-REGRESSION','ok')))
 
+    def test_stale_checkout_cannot_release_unstarted_flow(self):
+        from canary_gate import regression
+        (self.repo/'tools/flow_canary/baseline.py').write_text(
+            "def verdict(*args, **kwargs): return dict(verdict='INFO', why='stale checkout')")
+        ref = self.runref('unstarted', 'FAIL')
+        (ref/'GENERATED').touch()
+        (ref/'otrun.log').write_text("Permission denied")
+        verdict, why = regression({'run': str(ref)}, self.root, self.repo, seed=False)
+        self.assertEqual(verdict, 'INFRA')
+        self.assertIn('never started', why)
+
+    def test_missing_runtime_baseline_never_falls_back_to_checkout(self):
+        from unittest.mock import patch
+        from canary_gate import regression
+        (self.repo/'tools/flow_canary/baseline.py').write_text(
+            "def verdict(*args, **kwargs): return dict(verdict='INFO', why='stale checkout')")
+        with patch('canary_gate.RUNTIME_BASELINE', self.root/'absent.py'):
+            verdict, why = regression({'run': 'missing'}, self.root, self.repo, seed=False)
+        self.assertEqual(verdict, 'NO-BASELINE')
+        self.assertIn('regression verdict error', why)
+
+    def test_runtime_switch_does_not_change_loaded_gate_policy(self):
+        import importlib.util
+        link = self.root/'current'
+        for name in ('first', 'next'):
+            tools = self.root/name/'tools'
+            (tools/'autopilot').mkdir(parents=True)
+            (tools/'flow_canary').mkdir()
+            (tools/'flow_canary/baseline.py').write_text(f"identity = {name!r}")
+            (tools/'autopilot/canary_gate.py').write_bytes(
+                Path(__file__).with_name('canary_gate.py').read_bytes())
+        link.symlink_to(self.root/'first')
+        spec = importlib.util.spec_from_file_location('test_gate', link/'tools/autopilot/canary_gate.py')
+        loaded = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(loaded)
+        link.unlink()
+        link.symlink_to(self.root/'next')
+        self.assertEqual(loaded._baseline_mod().identity, 'first')
+
     def test_missing_and_pending_are_background(self):
         self.assertTrue(self.gate())
         self.runref('pending')
