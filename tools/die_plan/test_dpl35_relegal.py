@@ -46,6 +46,53 @@ def test_behaviour(tmp_path, bad, want):
     assert subprocess.run(["tclsh", str(t)], capture_output=True, text=True, check=True).stdout.strip().splitlines()[-1] == want
 
 
+FULL_CFG = "export OT_DPL_WINDOW_FULL = 1124 2878\n"
+
+
+def test_capped_kit_escalates_the_retry_to_the_full_window(tmp_path):
+    """DPL-WINDOW-CAP 12-16: gen_phys caps DETAIL_PLACEMENT_ARGS at 400 um and writes OT_DPL_WINDOW_FULL beside it;
+    the place-stage retry then escalates to the uncapped outline, which is the fallback cts/grt already had."""
+    (tmp_path / "a").mkdir()
+    out = wrap(tmp_path / "a", FULL_CFG)
+    assert out.count(";# OT_DPL35_RELEGAL") == 1
+    assert "-max_displacement {1124 2878}" in out and "full window" in out
+    # a kit with no OT_DPL_WINDOW_FULL keeps the old retry byte for byte
+    (tmp_path / "b").mkdir()
+    plain = wrap(tmp_path / "b")
+    assert "OT_DPL_WINDOW_FULL" not in plain and "full window" not in plain
+    assert "log_cmd detailed_placement {*}$dpl_args } ;# OT_DPL35_RELEGAL" in plain
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="no tclsh")
+def test_escalated_retry_actually_runs_the_full_window(tmp_path):
+    t = tmp_path / "t.tcl"
+    t.write_text("set ::log {}\nnamespace eval utl { proc info {args} {} }\n"
+                 "proc check_placement {args} { if {[llength $args]} { lappend ::log report; return } ; "
+                 "lappend ::log check; error DPL-0033 }\n"
+                 "proc log_cmd {c args} { if {$c eq \"optimize_mirroring\"} { lappend ::log mirror } "
+                 "else { lappend ::log [join [linsert $args 0 dpl] |] } }\n"
+                 + wrap(tmp_path, FULL_CFG) + "do_dpl\nputs [join $::log { }]\n")
+    last = subprocess.run(["tclsh", str(t)], capture_output=True, text=True, check=True).stdout.strip().splitlines()[-1]
+    assert last == "mirror check dpl|-use_diamond_legalizer|-max_displacement|1124 2878 report"
+
+
+def test_orfs_hold_mm_still_recognizes_the_escalated_retry(tmp_path):
+    """The fail-closed matcher must accept the per-kit window literal and still refuse an unrecognized retry."""
+    import runpy
+
+    patch = runpy.run_path(str(ROOT / "tools/orfs_hold_mm.py"))["patch_final_dpl"]
+    wrapped = wrap(tmp_path, FULL_CFG)
+    scripts = tmp_path / "scripts"
+    target = scripts / "detail_place.tcl"
+    assert patch(scripts) == "patched"
+    merged = target.read_text()
+    assert merged.index("OT_FINAL_DPL") < merged.index("OT_DPL35_RELEGAL") < merged.index("Placement violations")
+    assert patch(scripts) == "already patched"
+    target.write_text(wrapped.replace("one more detailed_placement", "unexpected retry"))
+    with pytest.raises(SystemExit, match="unrecognized residual-site retry"):
+        patch(scripts)
+
+
 def test_two_mode_legalization_preserves_residual_retry(tmp_path):
     import runpy
 

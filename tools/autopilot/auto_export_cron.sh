@@ -4,7 +4,7 @@
 # (<stage>/ot-auto-export, <stage>/fleet, <stage>/die_plan: auto_export.py imports ../fleet and ../die_plan), the staged
 # exporter must start (--help imports everything) before ANY file is installed, then all are installed together.
 # Keep the previous copies if any file is unavailable, cannot be parsed or the staged exporter cannot start.
-# EXPORT-GATE 12-11: export_gate.py (tools/die_plan) joined the list (EXPORT-NOW 12-15: codex_lift.py too); a new import of auto_export.py must be added here
+# EXPORT-GATE 12-11: export_gate.py (tools/die_plan) joined the list (EXPORT-NOW 12-15: codex_lift.py too; GRT-LAYER 12-17: autopilot/grt_layer_table.py beside auto_export.py); a new import of auto_export.py must be added here
 # (tools/autopilot/test_auto_export_install_layout_1211.py compares the two).
 D=/home/ubuntu/bin/ot-auto-export
 F=/home/ubuntu/bin/fleet
@@ -26,6 +26,7 @@ refresh() {
     snapshot=$(ssh -n -o BatchMode=yes -o ConnectTimeout=15 intel2 "readlink '$R/current'") || return 1
     [[ "$snapshot" =~ ^[0-9a-f]{12}$ ]] || return 1
     fetch "$snapshot" autopilot/signed_compress.py ot-auto-export/signed_compress.py &&
+        fetch "$snapshot" autopilot/grt_layer_table.py ot-auto-export/grt_layer_table.py &&
         fetch "$snapshot" fleet/not_record.py fleet/not_record.py &&
         fetch "$snapshot" die_plan/export_gate.py die_plan/export_gate.py &&
         fetch "$snapshot" die_plan/codex_lift.py die_plan/codex_lift.py &&
@@ -33,6 +34,7 @@ refresh() {
         "$python" -I "$stage/ot-auto-export/auto_export.py" --help >/dev/null 2>"$stage/start.err" || {
             printf '%s staged exporter does not start: %s\n' "$(date -Is)" "$(tail -n 1 "$stage/start.err" 2>/dev/null)" >&2; return 1; }
     mv -f -- "$stage/ot-auto-export/signed_compress.py" "$D/signed_compress.py" &&
+        mv -f -- "$stage/ot-auto-export/grt_layer_table.py" "$D/grt_layer_table.py" &&
         mv -f -- "$stage/fleet/not_record.py" "$F/not_record.py" &&
         mv -f -- "$stage/die_plan/export_gate.py" "$P/export_gate.py" &&
         mv -f -- "$stage/die_plan/codex_lift.py" "$P/codex_lift.py" &&

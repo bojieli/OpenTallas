@@ -41,8 +41,11 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import hold_eco_internal as HEI  # noqa: E402
 import hold_eco_internal_run as HR  # noqa: E402
+import signoff_profile as SP  # noqa: E402
 
 GS, GH = -42.0, 0.0
+HEI_AVOID_FROZEN_M2 = False
+HEI_FREEZE_UNRELATED = False   # --hei-freeze-unrelated (STAGE2-FREEZE 12-17): the ECO routes hold every unrelated net FIXED (off = today's route)
 HEI_ALLOW_CONGESTION = 0        # --hei-allow-congestion N (AUTO-CLOSE2 12-11): tolerate up to N global-route overflows in the ECO route (0 = off)
 PAD_CAP = 12                      # pads per end (the manual tool stops at 4; here the setup room decides)
 
@@ -144,6 +147,110 @@ def short_fail(so):
         return 1
 
 
+def _int(v):
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return None
+
+
+DRC_BOUND = ("BOUND-IDENTICAL", "BOUND-GEOMETRY", "BOUND-RECEIPT", "RECHECKED", "FLOW-UNEDITED")   # route_rule.VERIFIED + FLOW
+
+
+def physical_counts(so):
+    """-> {drc, drc_bound, short, pairs, open_pairs, open_signal_pins} of a sign-off record.
+    drc: checks.drc.count; drc_bound: that count is bound to THIS database (route_bind VERIFIED or FLOW-UNEDITED; 'RECHECKED added=N'
+    read as RECHECKED).  short: the short scan verdict.  pairs: {(layer, net, net): overlaps} of every different-net pair outside the
+    '<open>' class, COMPLETE, from the scanner's uncapped pairs_full ([layer, a, b, count] rows); {} for a PASS; None when it cannot be
+    known completely (no or unreadable report, a scanner older than pairs_full, a row without its count).  open_pairs: overlaps that
+    involve an unconnected signal pin ('<open>' after #147), summed from pairs_full.  open_signal_pins: the scanner's own count of
+    unconnected signal pins (report stats), None when absent."""
+    out = {"drc": None, "drc_bound": False, "short": None, "pairs": None, "open_pairs": None, "open_signal_pins": None}
+    j, _gap = load_record(so)
+    if j is None:
+        return out
+    c = _d(j.get("checks"))
+    drc = _d(c.get("drc"))
+    out["drc"] = _int(drc.get("count"))
+    out["drc_bound"] = str(drc.get("binding") or "").split(" ")[0] in DRC_BOUND
+    sc = _d(c.get("short_scan") or j.get("short_scan"))
+    out["short"] = sc.get("verdict")
+    rep = sc.get("report_file") or _d(j.get("short_scan")).get("report_file")
+    try:
+        r = json.loads(Path(rep).read_text()) if rep else None
+    except (OSError, ValueError):
+        r = None
+    r = r if isinstance(r, dict) else {}
+    out["open_signal_pins"] = _int(_d(r.get("stats")).get("open_signal_pins"))
+    full = r.get("pairs_full")
+    if out["short"] == "PASS" and full is None:
+        out["pairs"], out["open_pairs"] = {}, 0
+    elif isinstance(full, list):
+        pairs, opens, ok = {}, 0, True
+        for x in full:
+            n = _int(x[3]) if isinstance(x, (list, tuple)) and len(x) >= 4 else None
+            if n is None:
+                ok = False
+                break
+            if "<open>" in (str(x[1]) + str(x[2])):
+                opens += n
+            else:
+                key = (str(x[0]), *sorted((str(x[1]), str(x[2]))))
+                pairs[key] = pairs.get(key, 0) + n
+        if ok:
+            out["pairs"], out["open_pairs"] = pairs, opens
+    return out
+
+
+def physical_regression(so_base, so_step):
+    """-> why, when an ECO step's database cannot be shown to be physically no worse than the base it was made from, else ''.
+    The old keep check (short_fail(step) and not short_fail(base)) is blind once the base already reads FAIL: on hd_lep0N_w (12-16) the
+    clean base (router DRC 0) read 29,676 'M1 VDD vs <open>' shorts and pad ECOs that added router DRC 46 and 15 real different-net shorts
+    were KEPT.  Fail-closed rules, whatever the base's verdict:
+      router DRC: both counts must be readable, the step's bound to the step's own database, and the step's must not exceed the base's;
+      unconnected signal pins: the step may not raise the scanner's open_signal_pins count, nor the overlaps that involve one ('<open>');
+      shorts: the complete per-pair overlap counts of both sides must be known unless the step's scan PASSes, and no different-net pair
+      may appear or grow (a pair already in the base may not gain overlaps)."""
+    b, t = physical_counts(so_base), physical_counts(so_step)
+    if t["drc"] is None or not t["drc_bound"]:
+        return "the step's router DRC is not measured on its own database (count %s, binding not verified)" % t["drc"]
+    if b["drc"] is None:
+        return "the base's router DRC count is unreadable: cannot show the step adds none"
+    if t["drc"] > b["drc"]:
+        return "router DRC rises %d -> %d" % (b["drc"], t["drc"])
+    if b["open_signal_pins"] is not None:
+        if t["open_signal_pins"] is None:
+            return "the step's scan has no open_signal_pins count (the base has %d): cannot show it adds none" % b["open_signal_pins"]
+        if t["open_signal_pins"] > b["open_signal_pins"]:
+            return "unconnected signal pins rise %d -> %d" % (b["open_signal_pins"], t["open_signal_pins"])
+    if b["open_pairs"] is not None and t["open_pairs"] is not None and t["open_pairs"] > b["open_pairs"]:
+        return "overlaps on unconnected signal pins ('<open>') rise %d -> %d" % (b["open_pairs"], t["open_pairs"])
+    if t["short"] == "PASS" and not t["pairs"]:
+        return ""
+    if t["pairs"] is None:
+        return "the step's short scan %s has no complete per-pair overlap list (pairs_full): cannot show it adds no short" % t["short"]
+    if b["pairs"] is None:
+        return "the base's short scan %s has no complete per-pair overlap list (pairs_full): cannot compare" % b["short"]
+    worse = sorted(((k, b["pairs"].get(k, 0), n) for k, n in t["pairs"].items() if n > b["pairs"].get(k, 0)), key=str)
+    if worse:
+        (lay, x, y), n0, n1 = worse[0]
+        return "%d different-net pair(s) appear or grow, e.g. %s: %s vs %s %d -> %d overlaps" % (len(worse), lay, x, y, n0, n1)
+    return ""
+
+
+def record_keep(keep, why, so, so2):
+    """the record checks a timing gain must also pass before a step is KEPT (so = the base's sign-off, so2 = the step's) -> (keep, why)"""
+    if keep and load_record(so2)[1]:                            # #57 review: the step's record itself is untrusted: never kept
+        return False, "the step's record is not readable: %s" % load_record(so2)[1]
+    if keep and measurement_gap(so2) and not measurement_gap(so):
+        return False, "the step's record is not fully measured: %s" % measurement_gap(so2)
+    if keep and short_fail(so2) and not short_fail(so):          # a step that creates shorts is never kept
+        return False, "the step's database has %d shorts (short scan FAIL)" % short_fail(so2)
+    if keep and (worse := physical_regression(so, so2)):         # counts against the base: not blind when the base already FAILs
+        return False, "the step's database is physically worse than its base: %s" % worse
+    return keep, why
+
+
 def measurement_gap(so, internal_ends=None):
     """Why a record cannot close despite clean endpoint tables. An optional count checks the tables against the internal census.
     R73 follow-up (12-16): a sign-off that exits normally but leaves an unreadable, truncated or non-object signoff.json, or timing tables
@@ -151,9 +258,13 @@ def measurement_gap(so, internal_ends=None):
     j, gap = load_record(so)
     if j is None:
         return gap                                  # '' only when there is no sign-off of its own at all (the unit tests)
-    for k in ("checks", "internal_hold"):
+    for k in ("checks", "internal_hold", "corners"):
         if j.get(k) is not None and not isinstance(j[k], dict):
             return "signoff.json %s is not an object" % k
+    for corner in ("tt", "ff"):
+        gap = SP.unclocked_reason(j, corner)
+        if gap:
+            return gap
     s = _d(j.get("checks")).get("short_scan") or j.get("short_scan") or {}
     if not isinstance(s, dict):
         return "signoff.json short_scan is not an object"
@@ -294,7 +405,8 @@ def neg_sum(c):
 
 
 def gain(before, after, eps=0.5, sum_better=False):
-    """pure keep-only-on-gain: fewer failing ends without a worse worst margin, or a better worst margin without more failing ends;
+    """pure keep-only-on-gain: fewer failing ends without a worse worst margin, or a better worst margin without more failing ends,
+    or (12-19) neither worst slack worse and one better, where an end count may rise only in a dimension whose own worst slack improved;
     a gate that passed must still pass."""
     def m(c):
         return min((c["tt_wns"] if c["tt_wns"] is not None else -1e9) - GS, c["hold_wns"] - GH)
@@ -324,6 +436,24 @@ def gain(before, after, eps=0.5, sum_better=False):
         (wb, cb), (wa, ca), (ob, ocb), (oa, oca) = dim(before, k), dim(after, k), dim(before, other), dim(after, other)
         if ca <= cb and (ca < cb or wa > wb + eps) and wa >= wb - eps and oca <= ocb and oa >= ob - 2.0:
             return True, "%s %.2f/%d -> %.2f/%d, the other unchanged" % (k.split("_")[0], wb, cb, wa, ca)
+    # CLOSURE-TIMING 12-19 (COORD): the count-rule metrics are the two worst slacks (TT setup vs the gate, internal FF hold vs 0), not the
+    # number of failing ends.  hd_lep0N_w 12-16: a clock step took TT -52.03 -> -38.38 (setup gate crossed, 1 -> 0 ends) and worst
+    # internal hold -16.38 -> -1.83, and was restored because the hold ENDS went 5 -> 10 (a database 1.83 ps from PASS thrown away); leaf
+    # t44__clf4ea6d4b step 4 (-276.98/-126.63 -> -89.82/-56.29, hold ends 405 -> 465) is the same shape.  Kept when NEITHER violation depth
+    # is worse (beyond eps), at least one is better (beyond eps), and a dimension whose end count rises has itself a better worst slack AND
+    # no larger total violation (the hd_st_m 12-10 contract: more ends with a worse total is not progress).
+    def tot(c, k):
+        return sum(s - GS for _e, s in c["setup_fail"]) if k == "setup_fail" else neg_sum(c)
+
+    def more_ok(k, wb, cb, wa, ca):
+        return ca <= cb or (wa > wb + eps and tot(after, k) >= tot(before, k) - eps)
+    (sb, scb), (sa, sca) = dim(before, "setup_fail"), dim(after, "setup_fail")
+    (hb, hcb), (ha, hca) = dim(before, "hold_internal"), dim(after, "hold_internal")
+    if sa >= sb - eps and ha >= hb - eps and (sa > sb + eps or ha > hb + eps) \
+            and more_ok("setup_fail", sb, scb, sa, sca) and more_ok("hold_internal", hb, hcb, ha, hca):
+        return True, ("worst slacks not worse and one better: setup %.2f/%d -> %.2f/%d, hold %.2f/%d -> %.2f/%d (violation depth ps / failing "
+                      "ends); totals setup %.2f -> %.2f, hold %.2f -> %.2f ps") % (
+            sb, scb, sa, sca, hb, hcb, ha, hca, tot(before, "setup_fail"), tot(after, "setup_fail"), neg_sum(before), neg_sum(after))
     return False, "no gain: margin %.2f -> %.2f, failing ends %d -> %d" % (mb, ma, nb, na)
 
 
@@ -478,6 +608,21 @@ def pairs_dump(kit, base, so, out, smax=150):
     return ok, {"rc": rc, "spef": bool(spefs)}
 
 
+def out_not_under_kit(kit, out):
+    """-> the refusal line when the step tree `out` is not inside `kit`, else ''.  The clock step dumps launch/capture pairs in a container
+    that mounts ONLY the kit (pairs_dump), so a routed database outside the kit cannot be read there.  With --out outside the kit the first
+    clock step still works (the base is the kit's own routed database) and every later one refuses, once a kept pad / setup round has moved
+    the base into --out: the lever silently stops being available after the first improvement, and the refusal names a condition rather than
+    the two paths (SIGN-QC-HEAD-R2 12-16, hd_lep0N_w: 4 clock steps lost this way).  The tool's own default, <kit>/s2close, always passes."""
+    try:
+        Path(out).resolve().relative_to(Path(kit).resolve())
+    except ValueError:
+        return ("--out %s is not under --kit %s: the clock step mounts only the kit, so every clock step after the first kept round would "
+                "refuse to read the routed database. Use --out %s (the default) or a directory under the kit."
+                % (Path(out).resolve(), Path(kit).resolve(), Path(kit).resolve() / "s2close"))
+    return ""
+
+
 def mem_available_gb(path="/proc/meminfo"):
     try:
         for ln in open(path):
@@ -561,6 +706,10 @@ def eco_once(kit, base, name, so, out, threads, plan_file, insert_tcl=None, resu
         cmd += ["--die-spots", ds]
     if HEI_ALLOW_CONGESTION > 0:
         cmd += ["--allow-congestion", HEI_ALLOW_CONGESTION]
+    if HEI_AVOID_FROZEN_M2 and not insert_tcl:
+        cmd += ["--avoid-frozen-m2"]
+    if HEI_FREEZE_UNRELATED:
+        cmd += ["--freeze-unrelated"]
     if insert_tcl:
         cmd += ["--insert-tcl", insert_tcl, "--insert-corner", corner]
     if resume_from is not None:
@@ -568,8 +717,41 @@ def eco_once(kit, base, name, so, out, threads, plan_file, insert_tcl=None, resu
     if sign_image:                                  # the ECO's own sign-off uses the image the driver signs with (the re-measure does too)
         cmd += ["--sign-image", sign_image]
     rc = sh(cmd, str(out) + ".log")
-    res = json.loads((out / "RESULT.json").read_text()) if (out / "RESULT.json").is_file() else {}
-    return rc, res
+    return read_step_result(out, rc)
+
+
+def read_step_result(out, rc):
+    """-> (rc, res) of one ECO step from OUT/RESULT.json.  STAGE2-RESULT 12-17 (t12le, epyc8): a RESULT.json left at 0 bytes by the 12-14
+    i2_clock step made every later start of this driver die in json.loads (JSONDecodeError: 61 of 64 restarts 12-14 22:13 .. 12-17 01:37),
+    and each restart re-ran the first sign-off.  An empty or unparsable (or non-object) RESULT.json is now a FAILED STEP with its reason:
+    the file is renamed RESULT.json.bad.<epoch> (kept as evidence, never read again) and the loop's failed-step policy goes on (rc 3 when
+    the runner itself said 0 / 1).  No RESULT.json at all keeps the old meaning (res {}, the runner's rc decides)."""
+    f = Path(out) / "RESULT.json"
+    if not f.is_file():
+        return rc, {}
+    try:
+        raw = f.read_bytes()
+    except OSError as e:
+        raw, err = None, e
+    else:
+        try:
+            res = json.loads(raw)
+            if isinstance(res, dict):
+                return rc, res
+            err = ValueError("RESULT.json is a %s, not an object" % type(res).__name__)
+        except ValueError as e:
+            err = e
+    bad = f.with_name("RESULT.json.bad.%d" % time.time_ns())
+    try:
+        os.replace(f, bad)
+        where = "renamed to %s" % bad.name
+    except OSError as e:
+        where = "could not be renamed (%s)" % type(e).__name__
+    why = "step RESULT.json %s (%s bytes, %s: %s); %s: the step is FAILED" % (
+        "empty" if raw == b"" else "unreadable" if raw is None else "unparsable", "?" if raw is None else len(raw),
+        type(err).__name__, str(err)[:120], where)
+    print("S2CLOSE " + why, flush=True)
+    return (3 if rc in (0, 1) else rc), {"why": why, "result_json_bad": str(bad)}
 
 
 def stage_db(base):
@@ -885,9 +1067,30 @@ def affinity_fork(kit, base, launch=True):
     cmd = [sys.executable, "-I", str(HERE.parent / "autopilot" / "stage1_resume.py"), str(fkit), "--stage", "2", "--mode", "cts",
            "--from", "cts", "--set", "OT_LEAF_AFFINITY=1", "--priority", "none", "--launch"]
     out = {"fork": str(fkit), "cmd": " ".join(cmd)}
+    # COORD ruling (LAYER-DEFAULT 12-17): a stage-2 sign-off fork of an ALREADY ROUTED kit that sits below M9 is admitted with an auto-recorded reason (an owner-exception
+    # class created by COORD for sign-off).  Decided on the SOURCE kit (its routed database), stage 2 only; the reason is recorded in the fork's stack_ceiling.json, passed
+    # to the launcher, and one line goes to the hub-readable LOW-STACK-SIGNOFF.tsv when the fork launches.
+    env = dict(os.environ)
+    try:
+        sys.path.insert(0, str(HERE.parent / "fleet"))
+        import low_stack_signoff as LSS
+        low = LSS.grant(kit, kit.name, 2)
+    except Exception:
+        low = {}
+    if low:
+        LSS.write_fork_receipt(fkit, low["OT_ALLOW_LOW_STACK_REASON"])
+        env.update(low)
+        out["low_stack_signoff"] = low["OT_ALLOW_LOW_STACK_REASON"]
     if launch:
+        if low:
+            where = LSS.record(kit.name, str(kit), str(fkit), low["OT_ALLOW_LOW_STACK_REASON"])
+            out["low_stack_signoff_recorded"] = where
+            if not where:      # the hub list could not be written: keep the line beside the fork, loudly
+                print("S2CLOSE WARN LOW-STACK-SIGNOFF could not be recorded on the hub; kept in %s" % (fgen / "LOW-STACK-SIGNOFF.tsv"), flush=True)
+                with open(fgen / "LOW-STACK-SIGNOFF.tsv", "a") as fh:
+                    fh.write(LSS._row(kit.name, str(kit), str(fkit), os.uname().nodename, low["OT_ALLOW_LOW_STACK_REASON"], time.time()) + "\n")
         log = open(fgen / "s2_affinity_resume.log", "w")
-        subprocess.Popen(["setsid"] + cmd, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, cwd=str(fgen))
+        subprocess.Popen(["setsid"] + cmd, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, cwd=str(fgen), env=env)
         out["launched"] = str(fgen / "s2_affinity_resume.log")
     return out
 
@@ -942,6 +1145,146 @@ def matching_signoff(kit, routed, given=None):
         sha = sha or odb_sha256(routed)
         if want == sha:
             return so
+    return None
+
+
+# STAGE2-SO0 12-17 (t12le, epyc8: 68 first sign-offs in OUT/so0 in 64 restarts, which filled epyc9): matching_signoff() looks only in
+# KIT/signoff*/ (or --first-signoff), never in this driver's own OUT/so0, so every start signed off again.  OUT/so0 is now reused when the
+# inputs it was made from match the current ones BY SHA.  The record alone cannot say that: signoff.json "inputs" carries odb_sha256 but
+# the SDC only as a path ("sdc": ".../constraint.sdc", no sha), the image as {"tag", "id"}, "tool_commit" null, and liberty shas only for
+# the clock-endpoint models.  So the driver writes its own manifest, OUT/so0/S2_SO0_INPUTS.json, after a first sign-off that left the
+# timing tables and a trusted record, and reuses so0 only when every entry of it equals the current one.
+SO0_MANIFEST = "S2_SO0_INPUTS.json"
+SIGNOFF_SOURCE = None       # the directory signoff.signoff_bundle_sources() lists (None = the tree signoff.py lives in; tests point it at a copy)
+
+
+def _sha_or_none(p, memo={}):
+    p = Path(p)
+    if not p.is_file():
+        return None
+    st = p.stat()
+    k = (str(p), st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+    if k not in memo:
+        memo[k] = odb_sha256(p)
+    return memo[k]
+
+
+def image_id(image):
+    """the local docker image id of IMAGE (the sign-off image), or None when it cannot be read"""
+    if not image:
+        return None
+    try:
+        r = subprocess.run(["docker", "image", "inspect", "--format", "{{.Id}}", str(image)], capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if r.returncode != 0:
+        return None
+    return r.stdout.strip() or None
+
+
+def kit_libs(kit):
+    """the liberty files the kit's config.mk names inside the kit (/work/... -> KIT/...); platform libraries are in the image"""
+    import signoff as SO
+    cfg, kit = SO.kit_config(kit)
+    if cfg is None:
+        return []
+    out = set()
+    for tok in re.findall(r"(/work/\S+?\.lib(?:\.gz)?)\b", cfg.read_text(errors="replace")):
+        p = Path(kit) / tok[len("/work/"):]
+        if p.is_file():
+            out.add(p)
+    return sorted(out)
+
+
+def signoff_tool_shas(source=None):
+    """-> {bundle file: sha256} of the WHOLE sign-off tool the first sign-off runs: signoff.signoff_bundle_sources() (signoff.py and every
+    file it ships into the sign-off: route_bind.py, route_digest.py, route_geom.py, clock_family.tcl, the PG / bays bundles ...), so a change
+    to any of them forces a new first sign-off (#197 review B1: signoff.py alone let a changed route_bind.py reuse an old so0).  A bundle
+    that cannot be listed is recorded as such (the key then never matches a good manifest, so so0 is signed again)."""
+    import signoff as SO
+    try:
+        paths = SO.signoff_bundle_sources(source or SO.HERE, running=True)
+    except (ValueError, OSError) as e:
+        return {"<bundle>": "unlisted: %s" % e}
+    return {n: _sha_or_none(p) for n, p in sorted(paths.items())}
+
+
+def so0_inputs(kit, base, routed, image, name):
+    """-> the inputs a first sign-off is made from, each by sha256 (None = absent): the routed database, the SDC signoff_cmd passes
+    (KIT/constraint.sdc), the FF overlay and the routed SDC when present, the kit config.mk and every kit liberty it names, every file of
+    the sign-off tool bundle (signoff_tool_shas), and the sign image (tag and LOCAL id: the same tag with another id on another host means
+    another image, so a so0 made on one host is signed again on a host whose id differs); plus the fixed run settings (profile minimal,
+    margin policy nominal, corners tt,ff)"""
+    kit, base = Path(kit), Path(base)
+    sha = {"routed_db": _sha_or_none(routed), "sdc": _sha_or_none(kit / "constraint.sdc"), "ff_overlay_sdc": _sha_or_none(kit / "core_taps_ff.sdc"),
+           "routed_sdc": _sha_or_none(base / "6_final.sdc"), "config_mk": _sha_or_none(kit / "config.mk")}
+    sha.update({"tool:" + n: s for n, s in signoff_tool_shas(SIGNOFF_SOURCE).items()})
+    import signoff as SO
+    cfg, root = SO.kit_config(kit)
+    sha.update({"lib:" + str(p.relative_to(root)): _sha_or_none(p) for p in kit_libs(kit)})
+    sha["effective_config"] = _sha_or_none(cfg) if cfg else None
+    sha["spef"] = _sha_or_none(base / "6_final.spef")
+    for n in ("ft_ports.json", "sdc_lint.json", "core_taps_ff.sdc", "pins.json",
+              "core_latency.txt", "core_latency_ff.txt"):
+        sha["context:" + n] = _sha_or_none(kit / n if (kit / n).is_file() else root / n)
+    hooks = set(SO.KIT_TOOL_DEPENDENCIES)
+    hooks.update(dep for deps in SO.KIT_TOOL_DEPENDENCIES.values() for dep in deps)
+    for n in sorted(hooks | {"core_latency.json", "core_latency.txt", "core_latency_ff.txt", "kit_rtl_paths.json",
+                             "pins.json", "plan_pins.json", "record.json", "KITLESS.json", "NO_SDC.json"}):
+        sha["kit:" + n] = _sha_or_none(kit / n)
+    for view in sorted(set(SO.signed_hard_instances(kit).values())):
+        sha["child:" + view] = _sha_or_none(Path(view) / "signoff.json")
+    return {"schema": "opentallas.stage2_close.so0_inputs.v3", "nomcap": os.environ.get("OT_NOMCAP", "1"), "name": str(name), "profile": "minimal", "margin_policy": "nominal",
+            "corners": "tt,ff", "sign_image": image, "sign_image_id": image_id(image), "sha256": sha}
+
+
+def so0_outputs(so):
+    return {n: _sha_or_none(so / n) for n in ("signoff.json", "tt/ep_tt.tsv", "ff/ep_ff.tsv", "ff/ep_ff_reg.tsv")}
+
+
+def archive_so0(so):
+    # Separate each retry from prior attempts, including those killed between corners.
+    if so.is_symlink():
+        raise ValueError("refusing symlink sign-off directory %s" % so)
+    if so.exists():
+        so.rename(so.with_name("so0.previous.%d" % time.time_ns()))
+
+
+def so0_reuse(so, want):
+    """-> None when the first sign-off in SO may be reused for the inputs WANT, else why not (it is then signed again)"""
+    so = Path(so)
+    if so.is_symlink():
+        return "symlink sign-off directory"
+    mf = so / SO0_MANIFEST
+    if not mf.is_file():
+        return "no %s (a first sign-off that did not finish, or one from before this check): signed again" % SO0_MANIFEST
+    try:
+        have = json.loads(mf.read_text())
+    except (OSError, ValueError) as e:
+        return "%s unreadable (%s): signed again" % (SO0_MANIFEST, type(e).__name__)
+    if not isinstance(have, dict):
+        return "%s is not a record: signed again" % SO0_MANIFEST
+    outputs = have.pop("outputs", None)
+    if not want.get("sign_image_id") or "tool:<bundle>" in want["sha256"]:
+        return "unresolved sign-off image or bundle"
+    for k in sorted(set(want) | set(have)):
+        if k == "sha256":
+            continue
+        if have.get(k) != want.get(k):
+            return "%s changed (%s -> %s): signed again" % (k, have.get(k), want.get(k))
+    hs, ws = _d(have.get("sha256")), _d(want.get("sha256"))
+    for k in sorted(set(hs) | set(ws)):
+        if hs.get(k) != ws.get(k):
+            return "input %s changed by sha (%s -> %s): signed again" % (k, str(hs.get(k))[:12], str(ws.get(k))[:12])
+    if outputs != so0_outputs(so):
+        return "sign-off record or timing tables changed"
+    rec, gap = load_record(so)
+    if rec is None:
+        return "no trusted record (%s): signed again" % (gap or "no signoff.json")
+    if _d(rec.get("inputs")).get("odb_sha256") != ws.get("routed_db"):
+        return "the record names another database (inputs.odb_sha256 %s): signed again" % str(_d(rec.get("inputs")).get("odb_sha256"))[:12]
+    if not ((so / "tt" / "ep_tt.tsv").is_file() and (so / "ff" / "ep_ff.tsv").is_file()) or not read_signoff(so)[1]:
+        return "timing tables missing: signed again"
     return None
 
 
@@ -1012,6 +1355,22 @@ def reroute_fork(kit, base, sd, acl, n, launch=True):
     return out
 
 
+def fresh_step_dir(out, it, step):
+    """Keep interrupted step records and sibling logs intact across queue retries."""
+    stem = "i%d_%s" % (it, step)
+    retry = 0
+    while True:
+        d = out / (stem if retry == 0 else "%s_retry%d" % (stem, retry))
+        retry += 1
+        if os.path.lexists(str(d) + ".log"):
+            continue
+        try:
+            d.mkdir()
+        except FileExistsError:
+            continue
+        return d
+
+
 def run(a):
     os.environ.setdefault("OT_HEAVY_STAGE", "2")            # every container of this driver starts at stage-2 CPU priority
     if not a.no_docker_check and subprocess.run(["docker", "ps", "-q"], capture_output=True).returncode:
@@ -1027,7 +1386,7 @@ def run(a):
         kdir = Path(a.out).resolve() / "kit"
         try:
             made = KL.build_kit(a.kitless, a.odb, a.sha, kdir, a.export_root, a.donor, a.macro_root, a.spef, plan=a.plan, allow_missing_overlay=a.allow_missing_overlay, spef_manifest=a.spef_manifest) if not (kdir / "KITLESS.json").is_file() \
-                else json.loads((kdir / "KITLESS.json").read_text())
+                else KL.cached_kit(kdir / "KITLESS.json", a.sha)
         except KL.KitlessError as e:
             Path(a.out).mkdir(parents=True, exist_ok=True)
             (Path(a.out) / "S2CLOSE.json").write_text(json.dumps({"name": a.name, "exit": 3, "verdict": "FAILED-INPUT: kitless: %s" % e}) + "\n")
@@ -1039,7 +1398,15 @@ def run(a):
     out = Path(a.out).resolve() if a.out else kit / "s2close"
     out.mkdir(parents=True, exist_ok=True)
     steps_allowed = a.steps.split(",")
-    rec = {"schema": "opentallas.stage2_close.v1", "name": a.name, "kit": str(kit), "gates": {"tt_setup_ps": GS, "internal_ff_hold_ps": GH},
+    why = out_not_under_kit(kit, out)               # kitless only (the parser refuses it for an explicit --kit with the clock step)
+    if why and "clock" in steps_allowed:
+        kitless = Path(kit).resolve().parent == Path(out).resolve()
+        print("S2CLOSE ADVISORY clock lever limited: %s" % (
+            "the kitless kit %s is built under --out %s, so a kept round moves the routed database outside the kit and the clock step "
+            "cannot read it there; the clock lever is available for the first round only" % (Path(kit).resolve(), Path(out).resolve())
+            if kitless else why), flush=True)
+    rec = {"schema": "opentallas.stage2_close.v1", "name": a.name, "kit": str(kit), "out": str(out), "out_under_kit": not why,
+           "gates": {"tt_setup_ps": GS, "internal_ff_hold_ps": GH},
            "equivalence": "PENDING", "steps": [], "sign_image": a.sign_image}
 
     def finish(code, verdict):
@@ -1056,7 +1423,13 @@ def run(a):
     found = matching_signoff(kit, routed0, a.first_signoff) if routed0.is_file() else None
     rec["first_signoff"] = str(found) if found else "fresh (no record of this database%s)" % (": --first-signoff is of another database" if a.first_signoff else "")
     so = found.resolve() if found else out / "so0"
-    if not found:
+    so0_want = so0_inputs(kit, base, routed0, a.sign_image, a.name) if not found else None
+    so0_why = so0_reuse(so, so0_want) if not found else None
+    if not found and so0_why is None:
+        rec["first_signoff"] = "reused %s: every input it recorded in %s matches by sha" % (so, SO0_MANIFEST)
+        print("S2CLOSE first sign-off reused: %s (inputs match by sha)" % so, flush=True)
+    elif not found:
+        rec["first_signoff_redo"] = so0_why
         n = stage_nomcap(kit)
         if n:
             print("S2CLOSE staged %d nomcap libraries the kit's config.mk reads but did not carry" % n, flush=True)
@@ -1064,12 +1437,33 @@ def run(a):
             if k:
                 print("S2CLOSE first sign-off stopped without an error (attempt %d of 3)" % k, flush=True)
                 wait_for_memory(64)
-            sh(HR.signoff_cmd(HERE.parent.parent, base, kit, a.name, so, a.sign_image), out / "so0.log",
-               env=dict(os.environ, OT_SIGNOFF_PROFILE="minimal"), cwd=str(HERE.parent.parent))
-            if signoff_error(out / "so0.log", so):
+            try:
+                archive_so0(so)
+            except (OSError, ValueError) as exc:
+                return finish(3, "cannot isolate previous sign-off: %s" % exc)
+            rc = sh(HR.signoff_cmd(HERE.parent.parent, base, kit, a.name, so, a.sign_image), out / "so0.log",
+                    env=dict(os.environ, OT_SIGNOFF_PROFILE="minimal"), cwd=str(HERE.parent.parent))
+            error = signoff_error(out / "so0.log", so)
+            if error:
+                return finish(3, "first sign-off error: %s" % error)
+            # signoff.py returns 1 for a completed NOT SIGNED verdict. ECO needs its tables.
+            if rc not in (0, 1):
+                continue
+            record, gap = load_record(so)
+            if gap or record is None:
+                continue
+            if _d(record.get("inputs")).get("odb_sha256") != so0_want["sha256"]["routed_db"]:
+                return finish(3, "first sign-off record names a different database")
+            outputs = so0_outputs(so)
+            if not outputs["ff/ep_ff.tsv"] or not (so / "ff/ep_ff.tsv").stat().st_size:
+                return finish(3, "first sign-off has no FF table")
+            if read_signoff(so)[1]:
+                manifest = dict(so0_want, outputs=outputs)
+                (so / SO0_MANIFEST).write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
                 break
-            if read_signoff(so)[1] and not load_record(so)[1]:  # #57 review: tables AND a trusted record; a record lost to a kill is run again
-                break
+        else:
+            if rc not in (0, 1) or read_signoff(so)[1]:
+                return finish(3, "first sign-off interrupted or incomplete (rc %s)" % rc)
     ff, tt = read_signoff(so)
     if not tt and not (kit / "constraint.sdc").is_file() and not (base / "6_final.sdc").is_file():
         # R34: a job dir without its constraint.sdc cannot be signed off: name the missing file (the result used to read "first null, final null")
@@ -1092,8 +1486,8 @@ def run(a):
         step = choose(cur, rows, unpaid, tried, a.clock_first, can_register=can_register(kit, base), can_affinity=can_affinity(kit, base, a.name), can_setup=True)
         if step is None:
             break
-        d = out / ("i%d_%s" % (it, step))
-        st = {"iter": it, "step": step, "before": summary(cur)}
+        d = fresh_step_dir(out, it, step)
+        st = {"iter": it, "step": step, "before": summary(cur), "step_dir": str(d)}
         rec["steps"].append(st)
         if step == "affinity":
             tried.add("affinity")
@@ -1126,7 +1520,8 @@ def run(a):
                     # again with the cut target raised by that gap, so the same paths are cut
                     tgt = register_target(fw, cur["tt_wns"])
                     st["frame"] = {"stage_frame_wns_ps": fw, "extracted_wns_ps": cur["tt_wns"], "cut_target_ps": tgt}
-                    d = out / ("i%d_register_guard" % it)
+                    d = fresh_step_dir(out, it, "register_guard")
+                    st["guard_dir"] = str(d)
                     d.mkdir(parents=True, exist_ok=True)
                     st["rc"] = sh(["bash", HERE / "autoclose_run.sh", kit, "/work/%s/%s" % (rel, sd), d, 6], str(d) + ".log", env=dict(env, ACL_TARGET="%.1f" % tgt))
                     fw, added = acl_iters(d / "iters.tsv")
@@ -1224,12 +1619,7 @@ def run(a):
         if step == "pads" and can_affinity(kit, base, a.name):
             tried.add("pads")                           # time box: the pad attempt that precedes a CTS rebuild is one round; its gain is in the record
             st["pad_round"] = {"hold_wns_before_ps": cur["hold_wns"], "hold_wns_after_ps": new["hold_wns"], "internal_hold_ends": [len(cur["hold_internal"]), len(new["hold_internal"])]}
-        if keep and load_record(so2)[1]:                            # #57 review: the step's record itself is untrusted: never kept
-            keep, why = False, "the step's record is not readable: %s" % load_record(so2)[1]
-        if keep and measurement_gap(so2) and not measurement_gap(so):
-            keep, why = False, "the step's record is not fully measured: %s" % measurement_gap(so2)
-        if keep and short_fail(so2) and not short_fail(so):          # a step that creates shorts is never kept
-            keep, why = False, "the step's database has %d shorts (short scan FAIL)" % short_fail(so2)
+        keep, why = record_keep(keep, why, so, so2)
         st["result"] = ("KEEP: " if keep else "RESTORE: ") + why
         print("S2CLOSE step", it, step, st["result"], flush=True)
         if keep:
@@ -1277,6 +1667,8 @@ def main(argv=None):
     r.add_argument("--no-docker-check", action="store_true")
     r.add_argument("--no-reroute", action="store_true", help="register step: build the fork but do not start its route")
     r.add_argument("--hei-allow-congestion", type=int, default=0, metavar="N", help="ECO routes (pads, setup): tolerate up to N global-route congestion overflows (a single capacity-0 gcell artefact) instead of dying with GRT-0116; detail route and the DRC check decide (0 = off)")
+    r.add_argument("--hei-avoid-frozen-m2", action="store_true", help="avoid unrelated M2 wires and via enclosures at HB4 pad sites (20 um search, default off)")
+    r.add_argument("--hei-freeze-unrelated", action="store_true", help="ECO routes (clock, pads, setup, port): hold every net the ECO does not change FIXED during the route and give its wire back byte for byte, so the route adds no DRC / short outside the inserted cells' nets (default off)")
     r.add_argument("--clock-first", action="store_true", help="try the clock offsets before any hold pad (default: only when pads cannot pay or setup fails)")
     m = sp.add_parser("remeasure", help="measure again the ECO databases a run left in S2CLOSE.json infra_checkpoints (killed sign-offs)")
     m.add_argument("s2close", help="the S2CLOSE.json of the run")
@@ -1286,10 +1678,16 @@ def main(argv=None):
     p.add_argument("--target", type=float, default=8.0)
     a = ap.parse_args(argv)
     if a.cmd == "run":
-        global HEI_ALLOW_CONGESTION
+        global HEI_ALLOW_CONGESTION, HEI_FREEZE_UNRELATED, HEI_AVOID_FROZEN_M2
+        HEI_AVOID_FROZEN_M2 = a.hei_avoid_frozen_m2
         HEI_ALLOW_CONGESTION = max(0, a.hei_allow_congestion)
+        HEI_FREEZE_UNRELATED = bool(a.hei_freeze_unrelated)
         if not a.kitless and not (a.kit and a.base):
             ap.error("run needs --kit and --base (or --kitless UNIT --odb --sha --out)")
+        if not a.kitless and a.kit and a.out and "clock" in a.steps.split(","):
+            why = out_not_under_kit(a.kit, a.out)       # only the clock lever needs the kit mount: --steps without it runs anywhere
+            if why:
+                ap.error(why)
         return run(a)
     if a.cmd == "remeasure":
         res = remeasure_checkpoints(a.s2close, a.sign_image)

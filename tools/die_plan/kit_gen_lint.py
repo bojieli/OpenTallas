@@ -16,6 +16,8 @@ finding only at synth, place or CTS:
                      coincides, layer and rect, with its macro's LEF pin at the PLACED site (MACRO_PLACEMENT_TCL
                      place_macro, i.e. after macro_grid_snap / OT_MACRO_MOVES); a bump left at the plan origin of a
                      snapped macro died at detail route (DRT-0421 / DRT-0255) ~13 h in.  Kits without bump_ports are NA.
+                     An "abut" bump (plan pads[].macro_pin.abut, PAD-ABUT-SITE 12-19) must instead ABUT that pin from
+                     outside the macro (kit_contract.abut_rect); coinciding with it is then a FAIL (ODB-0420 at 6_report).
   macro_site_count  (MACRO-SITES-GEN-1122, COORD 20:1x) a kit whose MACRO_PLACEMENT_TCL is the KV static site form
                      (cores/macro_sites/macro_sites.py) lists exactly as many sites per master as the ELABORATED design has
                      instances of it (yosys flatten + select t:<master>); 2 sites for a 4-SRAM core (KV ectl q1/q2) failed
@@ -218,6 +220,18 @@ def macro_place_sites(text):
     return sites, bad
 
 
+def _abut_landing(kd, cfg, box):
+    """PAD-ABUT-SITE review #370 S1: refusal text when an abut bump's box leaves the kit DIE_AREA; a kit without a readable
+    DIE_AREA FAILs (fail closed).  The neighbour-macro case is refused at generation (gen_phys.bump_pin_sites), where every
+    placed macro's master and size are known; the kit alone does not name the masters of its place_macro instances."""
+    m = re.search(r"^\s*export\s+DIE_AREA\s*:?=\s*(\S+)\s+(\S+)\s+(\S+)\s+(\S+)", (kd / "config.mk").read_text(errors="replace"), re.M) \
+        if (kd / "config.mk").is_file() else None
+    if m is None:
+        return "abut die pin: config.mk has no DIE_AREA, so where the abutting site lands is not checkable"
+    x0, y0, x1, y1 = (float(v) for v in m.groups())
+    return kit_contract.abut_landing_problem((box[0] - x0, box[1] - y0, box[2] - x0, box[3] - y0), (x1 - x0, y1 - y0), [])
+
+
 def bump_pin_at_macro(kd):
     """BUMP-AT-PLACED 12-15: each bump die pin of io.tcl (budget.json bump_ports, gen_phys bump_pin_sites) must coincide
     with its macro's LEF pin rect at the site MACRO_PLACEMENT_TCL places the macro.  NA only for a kit with neither
@@ -271,7 +285,20 @@ def bump_pin_at_macro(kd):
             ln, cx, cy, pw, ph = got
             box = (cx - pw / 2, cy - ph / 2, cx + pw / 2, cy + ph / 2)
             same = [r for layer, r in rects[key] if layer == ln]
+            if b.get("abut"):
+                # PAD-ABUT-SITE 12-19: the die pin must ABUT the macro pin from outside (kit_contract.abut_rect), nowhere else
+                mbox = kit_contract._place_rect((0.0, 0.0, *sizes[mod]), x, y, o, *sizes[mod])
+                try:
+                    same = [kit_contract.abut_rect(r, mbox) for r in same]
+                except ValueError as exc:
+                    errs.append(f"bump {b['port']}[{i}]: {exc}")
+                    continue
             if any(all(abs(a - c) <= BUMP_TOL_UM for a, c in zip(box, r)) for r in same):
+                if b.get("abut"):
+                    # review #370 S1: the abutting site itself must be inside the type outline and outside every placed macro
+                    why = _abut_landing(kd, cfg, box)
+                    if why:
+                        errs.append(f"bump {b['port']}[{i}]: {why}")
                 continue
             near = min(same or [r for _l, r in rects[key]],
                        key=lambda r: abs((r[0] + r[2]) / 2 - cx) + abs((r[1] + r[3]) / 2 - cy))
@@ -651,6 +678,35 @@ def hook_status_nets(kd, check_problems=None):
     return warns, True
 
 
+def abstract_via_obs(kd):
+    """VIA FIDELITY (S81-COLMERGE-R2 12-16): the kit's own generated views must declare every cut layer their core has at a
+    pin stack.  Reads the abstract_exact receipt the generate_abstract step leaves in the kit, so the check costs nothing and
+    needs no OpenROAD: `cut_missing` names a layer the view omits, and a REFUSED verdict means the cut export failed and the
+    view would have been published cut-blind.  Measured cause 12-15: 17 of 17 S81 column masters carried no V4 while every
+    core has a V4 at each pin-access stack; the parent router then placed its own via 24 nm from the core's (rule 33 nm),
+    giving 447 V4.S.1-2-3 + 2 SHORT.V4 merged-DRC markers in 18 of 18 failing columns.  NA when the kit has no receipt
+    (a kit whose cores ship no generated abstract)."""
+    rec = Path(kd) / "abstract_exact_receipt.json"
+    if not rec.is_file():
+        return [], False
+    try:
+        doc = json.loads(rec.read_text())
+    except (OSError, ValueError) as e:
+        return ["abstract_exact_receipt.json not read: %s: %s" % (type(e).__name__, e)], True
+    errors = []
+    miss = doc.get("cut_missing") or {}
+    if miss:
+        errors.append("the generated view omits cut layers its core has at a pin: %s (view %s); re-form it with --cuts from "
+                      "the core's AE_CUTS_ODB export" % (", ".join("%s core_selected=%s" % (k, v.get("core_selected"))
+                                                                   for k, v in sorted(miss.items())), doc.get("out_sha256")))
+    if doc.get("verdict") == "REFUSED" and any("--require-cuts" in str(p) for p in (doc.get("problems") or [])):
+        errors.append("abstract_exact refused: no cut export was offered, so the view would carry no cut layer "
+                      "(see abstract_exact_cuts.log)")
+    if doc.get("cut_obs_error"):
+        errors.append("the core's cut OBS could not be written into the view: %s" % doc["cut_obs_error"])
+    return errors, True
+
+
 def lint(kd, plan_dir=None, yosys=True, image=IMAGE, mem_gb=8, probe_only=False):
     kd = Path(kd).resolve()
     checks = {}
@@ -677,6 +733,7 @@ def lint(kd, plan_dir=None, yosys=True, image=IMAGE, mem_gb=8, probe_only=False)
     put("cfg7_net1454_obs", lambda: cfg7_net1454_obs(kd))
     put("hdly_nets_dnt", lambda: hdly_nets_dnt(kd))
     put("kit_rtl_paths", lambda: kit_rtl_paths(kd))
+    put("abstract_via_obs", lambda: abstract_via_obs(kd))
     cfg = _cfg(kd)
     res = {}
     if yosys and cfg.get("DESIGN_NAME"):

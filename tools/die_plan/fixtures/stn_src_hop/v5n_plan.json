@@ -1,0 +1,61 @@
+{
+ "source": "epyc7 KV-PV2NE/plan_P8_c5_v1e_gapout/plan_row_KV-AREA-C5.v1e_gapout.json partition_types.kv3_pv_v5n + lane L2776",
+ "outline_um": [
+  2160.0,
+  1520.64
+ ],
+ "internal_stations": [
+  {
+   "bits": 12,
+   "conn": "bus:i_vport_E_N_vo_d3_p",
+   "from_um": [
+    2160.0,
+    1081.08
+   ],
+   "launch": "face:E",
+   "note": "KV-LANDREACH cutroute_stage --rcv-legs (PVCUT-RCV-STAGE): cut-route receiver leg i_vport_E_N_vo_d3_p -> face:o_vport_E_N_vo_d3, routed 1149 um round the hard cores, 0 register stage(s) credited on the least-registered reader path; wire_pipe count -> +1 station(s) after u_bin; seeds at equal arc length (TOOL-STAGEBAL may move them); +1 cycle(s) on L2776 (OWNER pre-approved) | STREET-RULE-1 street widened the path to 1151.111 um: 1 -> 3 regs (+2 cycle(s), owner pre-approved)",
+   "regs_um": [
+    [
+     2090.88,
+     790.56
+    ],
+    [
+     2090.88,
+     432.0
+    ],
+    [
+     2090.88,
+     73.44
+    ]
+   ],
+   "to_um": [
+    2091.7909,
+    0.0
+   ]
+  }
+ ],
+ "buses": [
+  {
+   "dir": "out",
+   "kind": "data",
+   "name": "o_vport_E_N_vo_d3",
+   "width": 652
+  },
+  {
+   "dir": "in",
+   "kind": "data",
+   "name": "i_vport_E_N_vo_d3_p",
+   "width": 12
+  }
+ ],
+ "lanes": [
+  {
+   "fixed_cycles": 3,
+   "id": "L2776",
+   "note": "d29pvcut_all_b5: cut route leaf o_vport_E_N_vo_d3 piece 1 -> 0",
+   "ports": [
+    "L2776_0"
+   ]
+  }
+ ]
+}

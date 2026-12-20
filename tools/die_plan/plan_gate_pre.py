@@ -263,6 +263,15 @@ SITEGRID-1123 (ADV-SITEGRID-1123, FLOW-OPS-R3, COORD 16:1x; KV D29 HGFORM: 70,20
   origins (origin + track_offset) off the manufacturing grid are WARN SITEGRID-MACRO; off the site column / row and plan cell
   hints the kit legalises are counted in WARN SITEGRID-SUMMARY only (adopted kits place with them).  Seconds.
 
+PINTRACK-1219 (S81-OVFSTOP-10, COORD; S81 c1x_t9: ot_s81sl_xrt1 at R0 y 97.356 put all 2114 M6 edge pins 0.048 um off track, detailed
+  route DRT-0255 on 20 nets): every hard core (partition_types.*.hard_cores with a lef) placed at origin_um + track_offset_um must have each
+  M6 signal pin centre y and M7 signal pin centre x on the track grid (die.layers, else 0.032 + 0.064 k um), orientation-aware.  FAIL
+  PINTRACK <type> per core: instance, layer, offset in um, and the track_offset_um that puts the pins on track (pin_track.py).  A LEF
+  not found (gate tree, $OT_REPO, plan parents, cores.resolve), or holding neither MACRO <module> nor exactly one MACRO, is WARN
+  PINTRACK-UNJUDGED <module> with its core count (the kit preflight macro_pin_track is the fail-closed gate on the placed macros);
+  LIST PINTRACK judged= unjudged= sums it up, LIST PINTRACK-LEF-SEARCH / -LEF-SOURCE record where the views came from.  FAIL PINTRACK
+  blocks.  Seconds.
+
 FENCEGEOM-1127 (C-FENCE-GEOM-ILLEGAL, FABLE-FLOW-0910 a8; QC TT compact GPL-0304 at iteration 0 on six singleton-FF fences, HEAD East
   nine-flop zero-area band, S81 shares the generators): every plan fence / region box (place_regions[].box_um, logic_cluster_rects_um,
   rck_island) that is zero-area, under one row / one site, or outside the type outline, and every fence / soft place_region with cone
@@ -326,7 +335,7 @@ import gate_policy as GP  # noqa: E402
 PROOF_SCHEMA = "opentallas.rows_proof.v1"
 ROWS_KEY = "consumer_localization"
 LIST_KEYS = ("files", "prefer", "netlist", "rtl_roots", "hard_params")
-CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH")
+CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO", "BANDREACH", "PINTRACK")
 # GEOM scope.  Stations of the adopted plans already lie over planned cores (KV 7u: 335 sites over head/pvg cores; S81 B6gE 51,
 # QC S4q7e 24: through-stations over native / lane cores), and G0 accepts them, so a plain "no site inside any core" would refuse
 # every adopted plan.  Default: refuse the overlaps with the landing ring cores the ring split adds (instance name cl_*), the
@@ -3720,6 +3729,14 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
         sys.path.insert(0, str(Path(__file__).resolve().parent))          # -I drops the script dir
         import kit_fit as KF
         findings += ["FAIL " + m for m in KF.findings((_load(plan) or {}).get("partition_types") or {}, halo)]
+    _pt.mark("PINTRACK")
+    if "PINTRACK" not in skip:                           # PINTRACK-1219: placed hard-core M6/M7 signal pins on the track grid, seconds
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        try:
+            import pin_track as PT
+            findings += PT.plan_findings(_load(plan) or {}, plan, tree)
+        except Exception as e:  # noqa: BLE001 - a checker crash is a FAIL, never a silent pass
+            findings.append(f"FAIL PINTRACK not checked: {type(e).__name__}: {str(e)[:200]}")
     _pt.mark("BIND_ROWCHECK")
     if not set(skip) >= {"FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "RELAYSINK"}:       # BIND-SPEED-1118: bind_rowcheck.py, seconds
         sys.path.insert(0, str(Path(__file__).resolve().parent))

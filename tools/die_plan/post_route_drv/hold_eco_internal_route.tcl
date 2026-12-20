@@ -5,6 +5,13 @@
 # pg_track_truth.tcl / pg_pair_cap.tcl, replayed around the global route like the kit), OT_HEI_THREADS (default 4).
 # Only the nets of the new HB4 cells are ripped and re-routed; every other wire is kept.  Fails closed on a count mismatch.
 source [file join [file dirname [info script]] eco_drt_guard.tcl]
+# STAGE2-FREEZE 12-17 (opt-in, OT_HEI_FREEZE_UNRELATED=1, unset = unchanged): every net the ECO does not have to change is held FIXED during
+# the route and given its original wire back (eco_freeze_unrelated.tcl); needs clk_freeze.tcl (OT_HEI_CLK_FREEZE, default ../clk_freeze.tcl)
+set hei_fz [expr {[info exists ::env(OT_HEI_FREEZE_UNRELATED)] && $::env(OT_HEI_FREEZE_UNRELATED) eq "1"}]
+if {$hei_fz} {
+  source [expr {[info exists ::env(OT_HEI_CLK_FREEZE)] ? $::env(OT_HEI_CLK_FREEZE) : [file join [file dirname [info script]] .. clk_freeze.tcl]}]
+  source [file join [file dirname [info script]] eco_freeze_unrelated.tcl]
+}
 foreach v {OT_HEI_IN OT_HEI_CELLS OT_HEI_OUT OT_HEI_LIBS} { if {![info exists ::env($v)]} { error "OT_HEI_ROUTE: $v unset" } }
 set fh [open $::env(OT_HEI_LIBS) r]
 foreach f [split [read $fh] \n] { if {$f ne ""} { read_liberty $f } }
@@ -55,7 +62,17 @@ if {$resume} {
     if {$net eq "NULL" || ![llength [$net getGuides]]} { error "OT_HEI_ROUTE no saved guide for $name" }
   }
   puts "OT_HEI_ROUTE resuming detail route of [llength $resumed_nets] nets from $input"
+  if {!$hei_fz && [file exists [file join [file dirname $input] fz_state.tsv]]} {
+    error "OT_HEI_ROUTE the checkpoint $input comes from a frozen route (fz_state.tsv): resume it with OT_HEI_FREEZE_UNRELATED=1, else its FIXED wires would leak into the routed database"
+  }
+  if {$hei_fz} {
+    set fz_state [file join [file dirname $input] fz_state.tsv]
+    if {![file exists $fz_state]} { error "OT_HEI_ROUTE OT_HEI_FREEZE_UNRELATED=1 but the checkpoint has no fz_state.tsv" }
+    file copy -force $fz_state $out/fz_state.tsv
+    ot_fz_load_state $out/fz_state.tsv
+  }
   ot_eco_detailed_route -output_drc $out/hei_drc.rpt -output_maze $out/hei_maze.log -verbose 1
+  if {$hei_fz} { ot_fz_thaw }
   write_db $out/hei_routed.odb
   puts "OT_HEI_ROUTE_DONE nets [llength $resumed_nets]"
   exit
@@ -85,6 +102,12 @@ if {[info exists ::env(OT_HEI_EXTRA_NETS)]} {
     dict set selected $name $net
   }
 }
+if {$hei_fz} {
+  # stale nets (a pin moved off them) are ripped like the selected ones; every other wired net is frozen
+  foreach nm [ot_fz_freeze $selected] {
+    dict set selected $nm [$blk findNet $nm]
+  }
+}
 set f [open $out/selected_nets.txt w]; set deleted 0
 dict for {name net} $selected {
   puts $f $name
@@ -102,6 +125,7 @@ if {$pg ne "" && [file exists $pg/pg_track_truth.tcl] && [file exists $pg/pg_pai
 # OT_HEI_BLOCK_TSV (AUTO-CLOSE2 12-08): "x0 y0 x1 y1" um rows (reserved die spots / bays) + OT_HEI_BLOCK_LAYERS: routing obstructions for this route
 # only, destroyed again before the routed database is written (the selected nets then avoid the spots; kept wires are untouched)
 set hei_blocks {}
+set hei_base_obs [llength [$blk getObstructions]]
 if {[info exists ::env(OT_HEI_BLOCK_TSV)] && [file exists $::env(OT_HEI_BLOCK_TSV)]} {
   set hei_bl [expr {[info exists ::env(OT_HEI_BLOCK_LAYERS)] ? $::env(OT_HEI_BLOCK_LAYERS) : "M9"}]
   set hei_dbu [$blk getDbUnitsPerMicron]
@@ -116,11 +140,33 @@ if {[info exists ::env(OT_HEI_BLOCK_TSV)] && [file exists $::env(OT_HEI_BLOCK_TS
   close $fh
   puts "OT_HEI_ROUTE blocked [llength $hei_blocks] spot rect(s) on $hei_bl for this route"
 }
+# OT_HEI_BLOCK_DIR (DRC-RECIPE b 12-19, opt-in): a directory of block_<layer>.tsv ("x0 y0 x1 y1" um rows, eol_ripset.py plan output); each file's rects are
+# obstructed ONLY on the layer named by its file (the corner recipe needs a different rect on M2 and on M3).  Same life cycle as OT_HEI_BLOCK_TSV.
+if {[info exists ::env(OT_HEI_BLOCK_DIR)] && $::env(OT_HEI_BLOCK_DIR) ne ""} {
+  if {![file isdirectory $::env(OT_HEI_BLOCK_DIR)]} { error "OT_HEI_ROUTE OT_HEI_BLOCK_DIR $::env(OT_HEI_BLOCK_DIR) is not a directory" }
+  set hei_dbu [$blk getDbUnitsPerMicron]
+  foreach hei_f [lsort [glob -nocomplain -directory $::env(OT_HEI_BLOCK_DIR) block_M*.tsv]] {
+    if {![regexp {^block_(M[0-9]+)\.tsv$} [file tail $hei_f] -> hei_ln]} continue
+    set hei_n 0
+    set fh [open $hei_f r]
+    foreach ln [split [read $fh] \n] {
+      if {![regexp {^\s*-?[0-9.]+\s+-?[0-9.]+\s+-?[0-9.]+\s+-?[0-9.]+} $ln]} continue
+      lassign $ln bx0 by0 bx1 by1
+      lappend hei_blocks [odb::dbObstruction_create $blk [[ord::get_db_tech] findLayer $hei_ln] [expr {int(round($bx0 * $hei_dbu))}] [expr {int(round($by0 * $hei_dbu))}] [expr {int(round($bx1 * $hei_dbu))}] [expr {int(round($by1 * $hei_dbu))}]]
+      incr hei_n
+    }
+    close $fh
+    puts "OT_HEI_ROUTE blocked $hei_n rect(s) on $hei_ln from [file tail $hei_f] for this route"
+  }
+}
 dict for {name net} $selected { grt::add_net_to_route $net }
 pin_access
 # OT_HEI_ALLOW_CONGESTION=N (AUTO-CLOSE2 12-11, opt-in, unset = unchanged): global_route -allow_congestion, then fail when the congestion report
 # counts more than N overflows (one capacity-0 gcell under a kept wire must not stop the step; detail route and the DRC check decide).
 set hei_allow 0
+# S81-LEAF-OVF F5: a block routed with the die pad keepout gets it again for this GRT too (eco_drt_guard.tcl ot_edg_pad; the DRT lays it
+# again, idempotent, and removes it before hei_routed.odb; the intermediate hei_grt.odb holds it)
+if {[llength [info procs ot_edg_pad]]} { ot_edg_pad begin }
 if {[info exists ::env(OT_HEI_ALLOW_CONGESTION)] && [string is integer -strict $::env(OT_HEI_ALLOW_CONGESTION)] && $::env(OT_HEI_ALLOW_CONGESTION) > 0} { set hei_allow $::env(OT_HEI_ALLOW_CONGESTION) }
 if {$hei_allow > 0} {
   # FAIL CLOSED: never count 0 on an unusable report.  OpenROAD writes NO report file when global routing has no congestion (measured,
@@ -153,9 +199,15 @@ if {$hei_allow > 0} {
   global_route -guide_file $out/route.guide -congestion_report_file $out/grt_congestion.rpt -congestion_iterations 30 -verbose
 }
 if {[llength [info commands ot_pgtt_remove]]} { ot_pgtt_remove }
+if {$hei_fz} { ot_fz_after_grt $out }
 write_db $out/hei_grt.odb
 ot_eco_detailed_route -output_drc $out/hei_drc.rpt -output_maze $out/hei_maze.log -verbose 1
+if {$hei_fz} { ot_fz_thaw }
 foreach hei_o $hei_blocks { odb::dbObstruction_destroy $hei_o }
+# the written db holds exactly the base's obstruction set (route_bind check --base-odb enforces it too): a temporary one left behind fails here
+set hei_left [llength [$blk getObstructions]]
+puts "OT_HEI_ROUTE obstructions base $hei_base_obs written $hei_left temporary [llength $hei_blocks]"
+if {[llength $hei_blocks] > 0 && $hei_left != $hei_base_obs} { error "OT_HEI_ROUTE obstruction count $hei_left != base $hei_base_obs after removing the temporary block rects" }
 write_db $out/hei_routed.odb
 puts "OT_HEI_ROUTE_DONE nets [dict size $selected]"
 exit

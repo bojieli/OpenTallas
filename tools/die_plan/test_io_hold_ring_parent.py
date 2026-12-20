@@ -116,10 +116,13 @@ def _ring_record(tmp_path, receipt=None):
         kit=str(kd), sdc_lint_ctx=str(kd / 'sdc_lint.json'), final_v=str(v), spef=str(sp)))
 
 
-def test_ring_only_kit_signs_with_matching_receipt_and_waits_without(tmp_path):
+def test_ring_only_kit_signs_with_matching_receipt_and_keeps_contract_without(tmp_path):
     import io_hold_qualification as Q
     r = Q.apply_obligation(_ring_record(tmp_path / 'a' if (tmp_path / 'a').mkdir() is None else None, receipt=True))
     assert r['verdict'] == 'SIGNED' and r['parent_qualification']['status'] == 'PASS', r['reasons']
+    assert r['release_qualified'] is True
     (tmp_path / 'b').mkdir()
     r = Q.apply_obligation(_ring_record(tmp_path / 'b'))
-    assert r['verdict'] == 'LOCAL_PASS_NEEDS_PARENT' and r['parent_qualification']['status'] == 'NEEDS_PARENT'
+    assert r['verdict'] == 'SIGNED' and r['parent_qualification']['status'] == 'CONTRACT'
+    assert r['parent_qualification']['blocks_closure'] is False
+    assert r['release_qualified'] is False

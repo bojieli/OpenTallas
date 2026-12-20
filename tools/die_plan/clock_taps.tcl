@@ -573,6 +573,15 @@ if {[info exists ::env(OT_TAP_SPAN_UM)] && [string is double -strict $::env(OT_T
   set ct_span [expr {$::env(OT_TAP_SPAN_UM) * $ct_dbu}]
   puts "OT_CLOCK_TAPS sink region rule: cap pass and cap recheck keep every receiving tap inside W+H <= $::env(OT_TAP_SPAN_UM) um"
 }
+# Every move needs a destination below cap, including the last hop of
+# a cascade. Check actual loads each pass: total demand above capacity
+# does not rule out spare slots, and latch moves can reopen a full tap.
+proc ct_has_room {by cap} {
+  dict for {name sinks} $by {
+    if {[llength $sinks] < $cap} { return 1 }
+  }
+  return 0
+}
 set ct_span_refused 0
 if {[llength $ct_taps] >= 2} {
   set ct_by {}
@@ -594,6 +603,31 @@ if {[llength $ct_taps] >= 2} {
   set ct_sbox {}
   set ct_span_dirty {}
   set ct_spill [expr {[info exists ::env(OT_TAP_SPILL_UM)] ? $::env(OT_TAP_SPILL_UM) * $ct_dbu : 0}]
+  # Absolute reach on integer DBU coordinates.  A source can only reach
+  # taps at most this far from the tile containing the source.  Retain
+  # original tap order and let the regular code decide all exact costs.
+  set ct_tile [expr {$ct_span == 0 && [info exists ::env(OT_TAP_REASSIGN_UM)] && $ct_cascade}]
+  if {$ct_tile} {
+    set ct_bound [expr {max($ct_spill,$ct_maxx)}]
+    set ct_pitch [expr {max(1,int(ceil($ct_bound/4.0)))}]
+    set ct_cache {}
+    proc ct_candidates {x y} {
+      upvar 1 ct_pitch pitch ct_bound limit ct_cache cache ct_taps taps
+      set x0 [expr {($x / $pitch)*$pitch}]
+      set y0 [expr {($y / $pitch)*$pitch}]
+      if {![dict exists $cache $x0 $y0]} {
+        set near {}
+        foreach tap $taps {
+          lassign $tap name net tx ty
+          if {max(0,$x0-$tx,$tx-$x0-$pitch)+max(0,$y0-$ty,$ty-$y0-$pitch) <= $limit} {
+            lappend near $tap
+          }
+        }
+        dict set cache $x0 $y0 $near
+      }
+      return [dict get $cache $x0 $y0]
+    }
+  }
   for {set pass 0} {$pass < 8 * [llength $ct_taps]} {incr pass} {
     set over ""
     foreach tp $ct_taps {
@@ -601,7 +635,8 @@ if {[llength $ct_taps] >= 2} {
     }
     if {$over eq ""} break
     set on [lindex $over 0]
-    if {$ct_span > 0} {
+    set ct_room [ct_has_room $ct_by $ct_cap]
+    if {$ct_room && $ct_span > 0} {
       if {$pass == 0} {
         set ct_sbox [ct_span_init $ct_by]
       } else {
@@ -617,14 +652,21 @@ if {[llength $ct_taps] >= 2} {
     set ct_lim [expr {$on in $ct_spilled ? $ct_spill : $ct_maxx}]
     set excess [expr {[llength [dict get $ct_by $on]] - $ct_cap}]
     # extra distance of each sink to every other tap with room
+    set ct_intermediate {}
     set cand {}
-    foreach it [dict get $ct_by $on] {
+    foreach it [expr {$ct_room ? [dict get $ct_by $on] : {}}] {
       if {[dict exists $ct_pinned $it]} continue
       set loc [[$it getInst] getLocation]; set x [lindex $loc 0]; set y [lindex $loc 1]
       set d0 [expr {abs($x - [lindex $over 2]) + abs($y - [lindex $over 3])}]
       set best ""; set bd 0
-      foreach tp $ct_taps {
-        if {[lindex $tp 0] eq $on || [llength [dict get $ct_by [lindex $tp 0]]] >= $ct_cap} continue
+      set ct_local $ct_taps
+      if {$ct_tile} { set ct_local [ct_candidates $x $y] }
+      foreach tp $ct_local {
+        if {[lindex $tp 0] eq $on} continue
+        if {[llength [dict get $ct_by [lindex $tp 0]]] >= $ct_cap} {
+          if {$ct_tile} { dict set ct_intermediate [lindex $tp 0] 1 }
+          continue
+        }
         set d [expr {abs($x - [lindex $tp 2]) + abs($y - [lindex $tp 3]) - $d0}]
         if {[info exists ::env(OT_TAP_REASSIGN_UM)] && $d+$d0 > $ct_lim} continue
         if {$ct_span > 0 && ![ct_span_fits [dict get $ct_sbox [lindex $tp 0]] [list [list $x $y]] $ct_span]} { incr ct_span_refused; continue }
@@ -632,7 +674,7 @@ if {[llength $ct_taps] >= 2} {
       }
       if {$best ne "" && $bd <= $ct_lim} { lappend cand [list $bd $it $best] }
     }
-    if {![llength $cand] && [info exists ct_grp]} {
+    if {$ct_room && ![llength $cand] && [info exists ct_grp]} {
       # CLOCK-RESET 10-25: over-full tap of pinned groups -> move the WHOLE group (with its followers' sinks staying
       # on their own nets) that costs the least extra centroid distance to a tap with room for all of it
       set gbest ""; set gbd 0; set gtgt ""
@@ -670,7 +712,7 @@ if {[llength $ct_taps] >= 2} {
         continue
       }
     }
-    if {![llength $cand] && $ct_cascade} {
+    if {$ct_room && ![llength $cand] && $ct_cascade} {
       # CT_CASCADE (TAP-GRID-R2 11-21, FABLE-VISUAL-0030 cause 5; opt-in OT_TAP_CAP_CASCADE=1, set by plan clock.tap_grid or
       # clock.tap_cap_cascade): the one-hop pass above fills the near neighbours of a dense tap to the cap first, and then the
       # dense tap keeps its excess because every tap in reach is full (KV pc_v3 clk_t4 10,960 / cap 1,200 beside clk_t2 46 and
@@ -681,13 +723,18 @@ if {[llength $ct_taps] >= 2} {
       foreach tf $ct_taps {
         set fn [lindex $tf 0]
         if {$fn eq $on || [llength [dict get $ct_by $fn]] < $ct_cap} continue
+        # Full taps outside all movable source tiles cannot receive a sink.
+        # A successful group move restarts the pass before this scan.
+        if {$ct_tile && ![dict exists $ct_intermediate $fn]} continue
         set l {}
         foreach it2 [dict get $ct_by $fn] {
           if {[dict exists $ct_pinned $it2]} continue
           lassign [[$it2 getInst] getLocation] x2 y2
           set d02 [expr {abs($x2 - [lindex $tf 2]) + abs($y2 - [lindex $tf 3])}]
           set rb ""; set rd 0
-          foreach tr $ct_taps {
+          set ct_local $ct_taps
+          if {$ct_tile} { set ct_local [ct_candidates $x2 $y2] }
+          foreach tr $ct_local {
             set rn [lindex $tr 0]
             if {$rn eq $on || $rn eq $fn || [llength [dict get $ct_by $rn]] >= $ct_cap} continue
             set d [expr {abs($x2 - [lindex $tr 2]) + abs($y2 - [lindex $tr 3]) - $d02}]
@@ -705,7 +752,9 @@ if {[llength $ct_taps] >= 2} {
           if {[dict exists $ct_pinned $it]} continue
           lassign [[$it getInst] getLocation] x y
           set d0 [expr {abs($x - [lindex $over 2]) + abs($y - [lindex $over 3])}]
-          foreach tf $ct_taps {
+          set ct_local $ct_taps
+          if {$ct_tile} { set ct_local [ct_candidates $x $y] }
+          foreach tf $ct_local {
             set fn [lindex $tf 0]
             if {![dict exists $ej $fn]} continue
             set d [expr {abs($x - [lindex $tf 2]) + abs($y - [lindex $tf 3]) - $d0}]
@@ -810,6 +859,7 @@ if {[llength $ct_taps] >= 2} {
   foreach tp $ct_taps { lappend l "[lindex $tp 0] [llength [dict get $ct_by [lindex $tp 0]]]" }
   puts "OT_CLOCK_TAPS cap $ct_cap sinks/tap: $ct_moves sinks re-assigned; per tap: [join $l {, }]"
   if {$ct_cascade} { puts "OT_CLOCK_TAPS CAP_CASCADE $ct_cascaded ejection chains (over-full tap -> full neighbour -> tap with room)" }
+  unset -nocomplain ct_cache ct_intermediate ct_local
   # capacity: sinks the cap pass could move vs taps x cap (log only; a die that needs more taps needs bank taps, clock.tap_grid regs)
   set ct_ns 0; dict for {k v} $ct_by { incr ct_ns [llength $v] }
   if {$ct_ns > [llength $ct_taps] * $ct_cap} {
@@ -1202,10 +1252,11 @@ if {[llength $ct_taps] >= 2 && $ct_cap > 0} {
     }
     if {$over eq ""} break
     set on [lindex $over 0]
-    set ct_sbox [expr {$ct_span > 0 ? [ct_span_init $ct_by] : {}}]
+    set ct_room [ct_has_room $ct_by $ct_cap]
+    set ct_sbox [expr {$ct_room && $ct_span > 0 ? [ct_span_init $ct_by] : {}}]
     set excess [expr {[llength [dict get $ct_by $on]] - $ct_cap}]
     set cand {}
-    foreach it [dict get $ct_by $on] {
+    foreach it [expr {$ct_room ? [dict get $ct_by $on] : {}}] {
       if {[dict exists $ct_pinned $it] || [dict exists $ct_hcap $it] || [dict exists $ct_inu $it]} continue
       if {![catch {[[$it getInst] getMaster] isBlock} ct_isb] && $ct_isb eq "1"} continue
       set mem [list $it]
@@ -1268,7 +1319,9 @@ if {[llength [info commands ::ot_tap_assign::checkpoint]]} { ::ot_tap_assign::ch
 # would pass the cap), and every other sink on a pin-face port moves to its nearest ordinary tap, so the pin-face trees carry
 # boundary registers only (light, shallow trees near the bound insertion; pinreg_pad.tcl can then pad, never trim).
 if {[llength $ct_taps] >= 2 && [info exists ::env(OT_PINREG_TAPS)] && [string trim $::env(OT_PINREG_TAPS)] ne ""} {
-  set ct_prre [expr {[info exists ::env(OT_PINREG_TAP_RE)] && $::env(OT_PINREG_TAP_RE) ne "" ? $::env(OT_PINREG_TAP_RE) : {(?:^|[/.])(u_b(?:in|out)_[A-Za-z0-9_]+)[/.](?:q\[([0-9]+)\])?}}]
+  # OpenDB may return q\[bit\] or q[bit]. Missing the index folds a whole
+  # boundary bus into its scalar control group and defeats OT_PINREG_CHUNK.
+  set ct_prre [expr {[info exists ::env(OT_PINREG_TAP_RE)] && $::env(OT_PINREG_TAP_RE) ne "" ? $::env(OT_PINREG_TAP_RE) : {(?:^|[/.])(u_b(?:in|out)_[A-Za-z0-9_]+)[/.](?:q\\?\[([0-9]+)\\?\])?}}]
   set ct_prch [expr {[info exists ::env(OT_PINREG_CHUNK)] ? int($::env(OT_PINREG_CHUNK)) : 32}]
   if {$ct_prch < 1} {error "OT_PINREG_CHUNK must be >= 1"}
   set ct_prp {}; set ct_pro {}

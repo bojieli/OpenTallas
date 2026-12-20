@@ -38,3 +38,11 @@ def test_no_credit_without_a_hash_bound_record_or_verification():
     assert run([rec("rep")], cfg={"dies": {"s81": {"event": "ev", "type_template": False}}})["m1"]["stage1"] == "no"
     assert run([rec("rep")], cfg={"dies": {"s81": {"event": "ev", "type_template_build": ["m1"]}}})["m1"]["stage1"] == "no"
     assert run([rec("m1")])["rep"]["stage1"] == "no"                                # a member never credits its representative
+
+
+def test_an_alias_member_carries_its_representatives_record_drc_mark():
+    """COUNT-AUDIT (#178 review F5): the member is credited with the representative's record, so it carries that record's own DRC-rule mark"""
+    mark = "record DRC rule FAIL: 14 real DRC candidate(s) (class A 576, class B 0) of 691 markers (router 0)"
+    rows = run([rec("rep", record_drc=mark)])
+    assert rows["rep"]["record_drc"] == rows["m1"]["record_drc"] == rows["m2"]["record_drc"] == mark and rows["m1"]["basis"] == S.ALIAS
+    assert run([rec("rep")])["m1"]["record_drc"] == ""

@@ -115,16 +115,57 @@ def test_place_setup_ideal_port_macro_artifact(tmp_path):
     assert truth(-176.72) == {"place_setup": -11.29}
 
 
+def test_signed_exclude_unsigns_a_unit_like_the_tally():
+    """COUNT-AUDIT I9 (R79): 6 QC units carry SIGNED-EXCLUDE rows; the header counted them signed (182 vs the published 176)"""
+    rows = [dict(die="qwen_compute", type="sle_su_l0__cl086d85ba", signed=True, any="yes"),
+            dict(die="qwen_compute", type="other", signed=True, any="yes"),
+            dict(die="qwen_kvsys", type="sle_su_l0__cl086d85ba", signed=True, any="yes")]
+    n = TS.apply_signed_exclude(rows, {("QC", "sle_su_l0__cl086d85ba"): "QC-STAGE R29"})
+    assert n == 1 and [r["signed"] for r in rows] == [False, True, True]
+    assert rows[0]["excluded"] == "QC-STAGE R29" and rows[0]["any"] == "yes"
+
+
+def test_signed_exclusions_reads_the_file(tmp_path):
+    (tmp_path / "lanes").mkdir()
+    (tmp_path / "lanes/SIGNED-EXCLUDE.tsv").write_text("# c\nQC\tu1\twhy one\nKV\tu2\n")
+    assert TS.signed_exclusions(str(tmp_path)) == {("QC", "u1"): "why one"}
+    assert TS.signed_exclusions(str(tmp_path / "none")) == {}
+
+
+def test_load_universe_applies_the_exclusions(tmp_path, monkeypatch):
+    """#155 review: run load_universe on real files.  A source-string check let a mutant survive (the call moved after `return`)."""
+    import json
+    import os
+    state = tmp_path / "state"
+    state.mkdir()
+    cache = {"plans": {"p": {"die": "qwen_compute", "plan_types": {"u_signed": None, "u_excl": None, "u_open": None}, "signed_types": {"u_signed": [], "u_excl": []},
+                             "designs": {}, "signed_designs": {}}}, "signed_records": [], "retired_records": []}
+    (state / "release_tree_plan_cache.json").write_text(json.dumps(cache))
+    (state / "agidock_archive_index.json").write_text(json.dumps({"agidock_index_tsv": "die\telement\tkind\n"}))
+    coord = tmp_path / "coord"
+    (coord / "lanes").mkdir(parents=True)
+    (coord / "lanes" / "SIGNED-EXCLUDE.tsv").write_text("# why\nQC\tu_excl\tDIE-QC 12-08: does not fit\nKV\tu_signed\tother die\n")
+    monkeypatch.setenv("COUNT_LEDGER", str(tmp_path / "no-ledger.json"))
+    rows, _ = TS.load_universe(os.path.dirname(os.path.abspath(TS.__file__)), str(coord), str(state))
+    got = {r["type"]: (r["signed"], r["any"], r.get("excluded")) for r in rows}
+    assert got["u_signed"][0] is True and got["u_open"][0] is False and "excluded" not in {k for r in rows for k in r if r["type"] == "u_signed"}
+    assert got["u_excl"] == (False, "yes", "DIE-QC 12-08: does not fit")            # the exclusion ran inside load_universe
+
+
+def test_apply_signed_exclude_leaves_unsigned_rows_alone():
+    rows = [dict(die="qwen_compute", type="u", signed=False, any="no")]
+    assert TS.apply_signed_exclude(rows, {("QC", "u"): "why"}) == 0 and rows[0] == dict(die="qwen_compute", type="u", signed=False, any="no")
+
 
 # ---- stage-2 records (12-16): the layout copies col_h9_r0_p2__t1__cl9f71e63d__pva4376595 (AUTO-CLOSE snap) ----------------------------
-SHA = "fe36b61f3c94c23a9a54dbcc220ba7587daeb5df6610954082f53429a5d3a38e"
+SHA = "15d66fcc29389dc841152d056ae00c0e399789da9f5868461874a0e4b2fd6709"
 
 
 def _record(path, setup, ihold, odb, sha=SHA, drc=0, verdict="NOT SIGNED"):
     import json
     path.mkdir(parents=True, exist_ok=True)
     rec = {"checks": {"setup_tt": {"wns_ps": setup}, "hold_ff": {"wns_ps": ihold}}, "internal_hold": {"complete": True, "wns_ps": ihold},
-           "route": {"drc": drc, "binding": {"odb": str(odb), "odb_sha256": sha, "drc": drc}}, "verdict": verdict}
+           "route": {"drc": drc, "binding": {"state": "BOUND-RECEIPT", "odb": str(odb), "odb_sha256": sha, "drc": drc}}, "inputs": {"odb_sha256": sha}, "verdict": verdict}
     (path / "signoff.json").write_text(json.dumps(rec))
     return path / "signoff.json"
 
@@ -185,13 +226,30 @@ def test_stage2_record_needs_its_database(tmp_path):
     assert _probe(_stage2_kit(tmp_path / "c", wrong_base))["so"]["setup"] == -450.66
 
 
-def test_stage2_without_pointer_takes_newest_bound_record_by_mtime(tmp_path):
-    def drop_pointer(K, kept, f):
-        (K / "s2close/S2CLOSE.json").unlink()
-        for r in (K / "s2close/i3_pads/eco/so_run/results/asap7/dp_a/base").glob("route_binding.*"):
-            r.unlink()                                # the newer i3 record has no receipt for its database: unbound
-    assert _probe(_stage2_kit(tmp_path / "a", drop_pointer))["so"]["setup"] == -31.2
+def test_stage2_unpointed_or_replaced_database_is_ignored(tmp_path):
+    import os
+    k = _stage2_kit(tmp_path)
+    odb = next((k / "s2close/i5_pads").rglob("6_final.odb"))
+    odb.write_bytes(b"new")
+    os.utime(odb, (1990, 1990))
+    assert _probe(k)["so"]["setup"] == -450.66
+    odb.write_bytes(b"odb")
+    os.utime(odb, (1990, 1990))
+    (k / "s2close/S2CLOSE.json").unlink()
+    assert _probe(k)["so"]["setup"] == -450.66
 
-    def drop_pointer_only(K, kept, f):
-        (K / "s2close/S2CLOSE.json").unlink()
-    assert _probe(_stage2_kit(tmp_path / "b", drop_pointer_only))["so"]["setup"] == -2000.0     # newest bound by mtime
+
+def test_stage2_rejects_invalid_provenance(tmp_path):
+    import json
+    import os
+    for i, (field, value) in enumerate((("state", "UNBOUND"), ("odb_sha256", SHA[:16]), ("drc", 1), ("input", "a"*64))):
+        k = _stage2_kit(tmp_path / str(i))
+        p = k / "s2close/i5_pads/eco/so_out/signoff.json"
+        rec = json.loads(p.read_text())
+        if field == "input":
+            rec["inputs"]["odb_sha256"] = value
+        else:
+            rec["route"]["binding"][field] = value
+        p.write_text(json.dumps(rec))
+        os.utime(p, (2000, 2000))
+        assert _probe(k)["so"]["setup"] == -450.66

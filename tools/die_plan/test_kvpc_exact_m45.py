@@ -164,3 +164,144 @@ def test_rect_index_matches_brute_force():
         touching = [i for i, p in enumerate(rs) if p[0] <= q[2] and p[2] >= q[0] and p[1] <= q[3] and p[3] >= q[1]]
         near = ix.near(q)
         assert near == sorted(near) and set(touching) <= set(near)
+
+
+# ---- v4 own-wire rule, on REAL coordinates of the signed kvpc cores (pcc ODB c303603e, pcf ODB bd980c62) -------------------
+def _lef(pins, m4=(), m5=()):
+    """pins: [(name, use, layer, [rects um])]; m4 / m5: exact OBS rects (um).  A 300 x 270 macro like qkd_kvs_pcc."""
+    out = ["VERSION 5.8 ;", "MACRO core", "  CLASS BLOCK ;", "  SIZE 300 BY 270 ;"]
+    for name, use, layer, rects in pins:
+        out += [f"  PIN {name}", "    DIRECTION INOUT ;", f"    USE {use} ;", "    PORT", f"      LAYER {layer} ;"]
+        out += [f"        RECT  {a} {b} {c} {d} ;" for a, b, c, d in rects]
+        out += ["    END", f"  END {name}"]
+    out += ["  OBS", "    LAYER M4 ;"] + [f"     RECT  {a} {b} {c} {d} ;" for a, b, c, d in m4]
+    out += ["    LAYER M5 ;"] + [f"     RECT  {a} {b} {c} {d} ;" for a, b, c, d in m5]
+    return "\n".join(out + ["  END", "END core", ""])
+
+
+def _gm(tmp_path, text, grow=0.048, own_cut=True, tag="o"):
+    src, out = tmp_path / f"{tag}_in.lef", tmp_path / f"{tag}_out.lef"
+    src.write_text(text)
+    st = K.grow_merge(src, out, grow, own_cut=own_cut)
+    new = out.read_text()
+    return st, _rects(new, "M4"), _rects(new, "M5")
+
+
+def _nmr(r):
+    return tuple(K._nm(v) for v in r)
+
+
+def _uncovered(rect, obs, minus=()):
+    """parts of rect (um) not covered by obs, after removing `minus` (pin shapes, which never are OBS)"""
+    return K.union_minus([_nmr(rect)], [_nmr(o) for o in obs] + [_nmr(m) for m in minus])
+
+
+def _flush(rects, pin, d=0.024):
+    q = (pin[0] - d, pin[1] - d, pin[2] + d, pin[3] + d)
+    return [r for r in rects if r[0] < q[2] - 1e-9 and r[2] > q[0] + 1e-9 and r[1] < q[3] - 1e-9 and r[3] > q[1] + 1e-9]
+
+
+PCC_ES187 = (0, 28.86, 0.192, 28.884)          # pc__land_es[187] (M4, west face) and its own wire
+PCC_ES187_WIRE = (0.168, 28.86, 4.017, 28.884)
+PCC_PO273 = (277.356, 0, 277.38, 0.192)        # pc__po[273] (M5, south face) and its own wire
+PCC_PO273_WIRE = (277.356, 0.16, 277.38, 4.596)
+
+
+def test_v4_own_wire_leaves_no_halo_m4_m5(tmp_path):
+    lef = _lef([("es187", "SIGNAL", "M4", [PCC_ES187]), ("po273", "SIGNAL", "M5", [PCC_PO273])],
+               m4=[PCC_ES187_WIRE], m5=[PCC_PO273_WIRE])
+    st, m4, m5 = _gm(tmp_path, lef)
+    assert _flush(m4, PCC_ES187) == [] and _flush(m5, PCC_PO273) == []
+    assert st["M4"]["own_wire_rects"] == 1 and st["M5"]["own_wire_rects"] == 1
+    # without the v4 cut the halo is there (this is the published 1125c form): the test sees the defect it fixes
+    _, r4, r5 = _gm(tmp_path, lef, own_cut=False, tag="ref")
+    assert _flush(r4, PCC_ES187) and _flush(r5, PCC_PO273)
+    # the own wire away from its pin stays covered
+    assert _uncovered((0.3, 28.86, 4.017, 28.884), m4) == [] and _uncovered((277.356, 0.3, 277.38, 4.596), m5) == []
+
+
+def test_v4_accepted_tradeoff_own_core_opened_inside_zone(tmp_path):
+    # F1, stated: the own wire's exact metal inside its pin's zone is no longer OBS (it is the pin's net on the pin's track)
+    lef = _lef([("es187", "SIGNAL", "M4", [PCC_ES187])], m4=[PCC_ES187_WIRE])
+    _, m4, _ = _gm(tmp_path, lef)
+    _, r4, _ = _gm(tmp_path, lef, own_cut=False, tag="ref")
+    pt = (0.2, 28.865, 0.21, 28.879)            # on the own wire, 8..18 nm east of the pin end
+    assert _uncovered(pt, r4) == [] and _uncovered(pt, m4) != []
+    far = (0.26, 28.865, 0.27, 28.879)          # beyond pin + grow: still covered
+    assert _uncovered(far, m4) == []
+
+
+def test_v4_flush_edge_touch_is_own_but_off_track_metal_is_not(tmp_path):
+    lef = _lef([("es187", "SIGNAL", "M4", [PCC_ES187])], m4=[(0.192, 28.86, 4.017, 28.884)])   # abuts the pin end only
+    st, m4, _ = _gm(tmp_path, lef)
+    assert st["M4"]["own_wire_rects"] == 1 and _flush(m4, PCC_ES187) == []
+    under = (0, 28.836, 4, 28.86)                # same-pin metal flush UNDER the pin, on the next track: not own_wire
+    st, m4, _ = _gm(tmp_path, _lef([("es187", "SIGNAL", "M4", [PCC_ES187])], m4=[under]), tag="u")
+    assert st["M4"]["own_wire_rects"] == 0 and _uncovered(under, m4, minus=[PCC_ES187]) == []
+
+
+PCC_FTCK = [(90.048, 63.615, 90.096, 64.095), (90.06, 63.749, 93.036, 63.803)]    # ft_ck_i_1 M5: real pin + 3 um stub
+PCC_FTCK_CROSS = [(90.444, 63.572, 90.468, 64.068), (91.26, 59.82, 91.284, 128.292), (91.644, 63.228, 91.668, 122.004),
+                  (92.172, 48.396, 92.196, 118.02)]                                 # clknet_leaf_1286_ck[0], _023583_, net18149, net18135
+PCC_STRAPS = [(92.724, 4.297, 92.844, 263.543), (92.916, 4.311, 93.036, 263.529)]   # VSS, VDD (strap metal is OBS)
+
+
+def test_v4_stub_over_foreign_wires_and_pg_changes_nothing(tmp_path):
+    lef = _lef([("ft_ck_i_1", "SIGNAL", "M5", PCC_FTCK)], m5=PCC_FTCK_CROSS + PCC_STRAPS)
+    st, _, m5 = _gm(tmp_path, lef)
+    _, _, r5 = _gm(tmp_path, lef, own_cut=False, tag="ref")
+    assert st["M5"]["own_wire_rects"] == 0 and sorted(m5) == sorted(r5)
+    for r in PCC_FTCK_CROSS + PCC_STRAPS:
+        assert _uncovered(r, m5, minus=PCC_FTCK) == [], r
+
+
+PCF_CK0 = [(45.312, 133.68, 45.36, 134.16), (44.7, 132.287, 45.516, 133.777), (44.7, 133.856, 45.516, 135.025)]  # ck[0], 2 false ports
+PCF_CK0_FOREIGN = [(45.084, 122.508, 45.108, 233.172), (44.7, 124.812, 44.724, 248.772), (44.892, 133.212, 44.916, 136.692),
+                   (45.204, 134.232, 45.324, 263.543), (45.204, 4.297, 45.324, 133.608),
+                   (45.396, 134.232, 45.516, 263.529), (45.396, 4.311, 45.516, 133.608)]   # _010215_, _010221_, net5328, VSS x2, VDD x2
+
+
+def test_v4_false_port_blocks_over_foreign_wires_and_pg_change_nothing(tmp_path):
+    lef = _lef([("ck0", "SIGNAL", "M5", PCF_CK0)], m5=PCF_CK0_FOREIGN)
+    st, _, m5 = _gm(tmp_path, lef)
+    _, _, r5 = _gm(tmp_path, lef, own_cut=False, tag="ref")
+    assert st["M5"]["own_wire_rects"] == 0 and sorted(m5) == sorted(r5)
+
+
+def test_v4_own_wire_of_pin_a_is_foreign_at_pin_b(tmp_path):
+    a_pin, a_wire = (9.8, 28.812, 10, 28.836), (0, 28.812, 9.9, 28.836)     # A's wire runs one min spacing under pin b
+    lef = _lef([("b", "SIGNAL", "M4", [PCC_ES187]), ("a", "SIGNAL", "M4", [a_pin])], m4=[PCC_ES187_WIRE, a_wire])
+    st, m4, _ = _gm(tmp_path, lef, grow=0.1)                    # a large grow opens a wire-wide band if the rule is wrong
+    assert st["M4"]["own_wire_rects"] == 2
+    assert _uncovered((0, 28.812, 0.5, 28.836), m4) == []       # A's real metal under pin b stays covered
+
+
+def test_v4_one_conductor_own_wire_of_two_pins(tmp_path):
+    d_pin = (8, 28.86, 8.192, 28.884)
+    wire = (0.168, 28.86, 8.024, 28.884)                         # same track, touches pin b at one end and pin d at the other
+    foreign = (0, 28.812, 4, 28.836)
+    pins = [("b", "SIGNAL", "M4", [PCC_ES187]), ("d", "SIGNAL", "M4", [d_pin])]
+    st, m4, _ = _gm(tmp_path, _lef(pins, m4=[wire]))
+    assert st["M4"]["own_wire_rects"] == 1
+    assert _flush(m4, PCC_ES187) == [] and _flush(m4, d_pin) == []      # no own-wire halo at EITHER pin
+    # with a foreign wire one min spacing under pin b, that wire keeps its whole grown OBS (also beside the pin)
+    _, m4f, _ = _gm(tmp_path, _lef(pins, m4=[wire, foreign]), tag="f")
+    assert _uncovered(foreign, m4f, minus=[PCC_ES187]) == [] and _flush(m4f, d_pin) == []
+
+
+def test_v4_same_centreline_but_other_width_is_not_own(tmp_path):
+    # "same width" is half the rule: a wider or a narrower rect on the pin's centreline is not the pin continued, so its
+    # growth stays (output identical to the reference)
+    for i, rect in enumerate(((0.168, 28.848, 4.017, 28.896), (0.168, 28.866, 4.017, 28.878))):
+        lef = _lef([("es187", "SIGNAL", "M4", [PCC_ES187])], m4=[rect])
+        st, m4, _ = _gm(tmp_path, lef, tag=f"w{i}")
+        _, r4, _ = _gm(tmp_path, lef, own_cut=False, tag=f"r{i}")
+        assert st["M4"]["own_wire_rects"] == 0 and sorted(m4) == sorted(r4)
+
+
+def test_v4_grow_below_two_min_widths_refused(tmp_path):
+    lef = _lef([("es187", "SIGNAL", "M4", [PCC_ES187])], m4=[PCC_ES187_WIRE])
+    import pytest
+    with pytest.raises(ValueError):
+        _gm(tmp_path, lef, grow=0.03)
+    _gm(tmp_path, lef, grow=0.048, tag="ok")

@@ -42,6 +42,13 @@ case "$MUT" in
   n_off) D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS_MUT_OFF";;
   n_tpar) D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS4_MUT_TPAR";;
   n_exp) D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS4_MUT_EXP";;
+  # S81-DSDV-OUTLINE 12-17: XOUT x out-leg relay stages (xw_v / xw_d = main + 1 + K edges), must PASS every case;
+  # mutxout4 (K - 1 stages) is its negative control: its two cases must FAIL, so the bench prints PASS when the mutant is detected
+  xout1) D="+define+OT_S81SL_XS4_XOUT1 +define+OT_S81SL_XS4_XOUT_TB";;
+  xout4) D="+define+OT_S81SL_XS4_XOUT4 +define+OT_S81SL_XS4_XOUT_TB";;
+  # fault-chain reset: xout4 runs the L0_frst case (fault set at ~451, reset at 520); mutfrst4 (no reset on the fault chain stages) must FAIL it
+  mutfrst4) D="+define+OT_S81SL_XS4_XOUT4 +define+OT_S81SL_XS4_XOUT_TB +define+OT_S81SL_XS4_MUT_FRST";;
+  mutxout4) D="+define+OT_S81SL_XS4_XOUT4 +define+OT_S81SL_XS4_XOUT_TB +define+OT_S81SL_XS4_MUT_XOUT";;
   *) echo "unknown mutant $MUT"; echo "XS4_EQUIV_BENCH FAIL"; exit 2;;
 esac
 case "$D" in *RHOP*) ;; *) D="$D +define+OT_S81SL_XS4_RHOP=0 +define+OT_S81SL_XS4_PHOP=0";; esac
@@ -52,7 +59,7 @@ MAC="physical/asap7_memory_macros_v2/ot_rom_4096x72_m8/ot_rom_4096x72_m8.v physi
 mkdir -p $O/ref
 sed -e 's/OT_S81SL_XS_MUT_/OT_S81SL_XS_REFNOMUT_/g' -e 's/^module ot_s81sl_xs \([(#]\)/module ot_s81sl_xs_refm \1/' $S/ot_s81sl_xs.sv > $O/ref/ot_s81sl_xs_refm.sv
 grep -q '^module ot_s81sl_xs_refm' $O/ref/ot_s81sl_xs_refm.sv || { echo "ref rename failed"; echo "XS4_EQUIV_BENCH FAIL"; exit 3; }
-SRC="rtl/lib/ot_rst_relay.sv rtl/v41rom/ot_v41_kreg.sv rtl/common/ot_prefix.sv rtl/dsrom_sys/s81_static_control/ot_s81_pq_calendar_reader.sv rtl/dsrom_sys/s81_ph/pq/ot_s81_pq_stream_rom4_sel.sv rtl/dsrom_sys/s81_die_bind/dsfd_sp_pq_n.sv $MAC $S/ot_s81sl_xs_ctl.sv $O/ref/ot_s81sl_xs_refm.sv $S/ot_s81sl_xs4.sv $S/test/tb_s81sl_xs4_equiv.sv"
+SRC="rtl/lib/ot_rst_relay.sv rtl/v41rom/ot_v41_kreg.sv rtl/common/ot_prefix.sv rtl/dsrom_sys/s81_static_control/ot_s81_pq_calendar_reader.sv rtl/dsrom_sys/s81_ph/pq/ot_s81_pq_stream_rom4_sel.sv rtl/dsrom_sys/s81_die_bind/dsfd_sp_pq_n.sv $MAC $S/ot_s81sl_xs_ctl.sv $O/ref/ot_s81sl_xs_refm.sv ${XS4_SRC:-$S/ot_s81sl_xs4.sv} $S/test/tb_s81sl_xs4_equiv.sv"
 $V --cc --exe --build -j ${J:-8} -O2 -Wno-fatal -Wno-lint -Wno-style -Wno-TIMESCALEMOD -Wno-MULTIDRIVEN --x-assign 0 --x-initial 0 \
   +define+DSFD_PQ_STATIC_X2 --prefix Vxs4eq --top-module tb_s81sl_xs4_equiv --Mdir $O/obj $D $SRC \
   $S/test/tb_s81sl_xs4_equiv.cpp -o tb > $O/build.log 2>&1 || { echo BUILD_FAILED; grep -i error $O/build.log | head -20; tail -5 $O/build.log; echo "XS4_EQUIV_BENCH FAIL"; exit 3; }
@@ -90,7 +97,7 @@ run() {  # case program expect(PASS|FAIL) plusargs...
 L0="--stage-dir $CAT/stage0"; L2="--stage-dir $CAT/stage3"
 prog L0n5  $L0 --order near --slice 5 || ALL=0
 prog L2n9  $L2 --order near --slice 9 || ALL=0
-if [ -z "$MUT" ] || [ "$MUT" = wreg ] || [ "$MUT" = rdq ] || [ "$MUT" = rdqw ] || [ "$MUT" = hops ] || [ "$MUT" = hopsw ] || [ "$MUT" = narrow ] || [ "$MUT" = narrowh ]; then
+if [ -z "$MUT" ] || [ "$MUT" = wreg ] || [ "$MUT" = rdq ] || [ "$MUT" = rdqw ] || [ "$MUT" = hops ] || [ "$MUT" = hopsw ] || [ "$MUT" = narrow ] || [ "$MUT" = narrowh ] || [ "$MUT" = xout1 ] || [ "$MUT" = xout4 ]; then
   prog L0f0  $L0 --order far --slice 0 --off 52 || ALL=0
   prog L0r15 $L0 --order rand --slice 15 --seed 7 --off 29 || ALL=0
   prog L2r3  $L2 --order rand --slice 3 --seed 11 --off 44 || ALL=0
@@ -111,6 +118,9 @@ if [ -z "$MUT" ] || [ "$MUT" = wreg ] || [ "$MUT" = rdq ] || [ "$MUT" = rdqw ] |
   for k in 1 2 7; do run L2_inj$k L2n9 PASS +inj=$k +injt=$((440 + 17 * k)); done
   run L2_reset     L2n9  PASS +legal=1 +rstat=500
   run L0_reset     L0n5  PASS +legal=1 +rstat=900
+  case "$MUT" in ""|xout1|xout4) run L0_frst L0n5 PASS +inj=1 +injt=443 +rstat=520 +frst=1;; esac
+elif [ "$MUT" = mutfrst4 ]; then
+  run L0_frst L0n5 FAIL +inj=1 +injt=443 +rstat=520 +frst=1
 else
   run L0_near_s5   L0n5  FAIL +legal=1
   run L2_near_s9   L2n9  FAIL +legal=1

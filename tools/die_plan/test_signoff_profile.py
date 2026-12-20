@@ -346,3 +346,40 @@ def test_postroute_sdc_kit_marks_the_record_and_is_not_signed(tmp_path, monkeypa
     monkeypatch.setenv("OT_POSTROUTE_SDC_SIGNS", "1")
     r2 = SO.postroute_sdc_guard(dict(rec))
     assert r2["verdict"] == "SIGNED" and r2["sdc_provenance"] == "post-route SDC, not golden"
+
+
+@pytest.mark.parametrize("corner,gate", [("tt", "setup_tt"), ("ff", "hold_ff")])
+@pytest.mark.parametrize("evidence", [dict(check_setup={"unclocked": 731}),
+                                      dict(ck_unclocked=731, check_setup={"unclocked": 0})])
+def test_unclocked_pins_invalidate_only_affected_timing_census(tmp_path, corner, gate, evidence):
+    import stage2_close
+    r = rec()
+    r["corners"].setdefault(corner, {}).update(evidence)
+    SP.apply(r)
+    assert r["verdict"] == "NOT SIGNED"
+    assert r["profile_gates"][gate] == "NOT RUN"
+    assert r["profile_gates"]["hold_ff" if corner == "tt" else "setup_tt"] == "PASS"
+    assert "731" in r["reasons"][0] and "unclocked" in r["reasons"][0]
+    assert r["internal_hold"]["complete"] == (corner == "tt")
+    (tmp_path / "signoff.json").write_text(json.dumps(r))
+    assert "unclocked" in stage2_close.measurement_gap(tmp_path)
+
+
+def test_unclocked_disables_all_path_fallback_and_summary():
+    r = rec()
+    ff = r.pop("corners")["ff"]
+    ff.pop("std_min_start")
+    ff.update(ck_unclocked=731, std_wns_min=10, std_nviol_min=0)
+    r["ff_census"] = ff
+    assert SP.metrics(r)[2] is None
+    assert not SP.internal_hold_measurement(r)["complete"]
+    ff.update(ck_errors=731, ck_unclocked=0)
+    assert SP.metrics(r)[2] == 10
+
+
+def test_native_zero_clock_counter_is_distinct_from_arrival_errors():
+    import signoff
+    log = "SO CK_ERRORS 735\nSO CK_UNCLOCKED 731\nSO DONE 1\n"
+    c = signoff.corner_result(signoff.parse_session(log))
+    assert c["ck_errors"] == 735 and c["ck_unclocked"] == 731
+    assert "so CK_UNCLOCKED $so_ck_unclocked" in signoff.SESSION_TCL

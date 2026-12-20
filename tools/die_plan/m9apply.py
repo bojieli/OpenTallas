@@ -5,6 +5,30 @@ on M8/M9 (stack14.pad_rects), PLUS 0.4 um pads over every clock-tap / reset pin 
 route; without them the stage-1 record fails "die_pads").  usage: m9apply.py KIT [--launch]   (--launch = resume from the furthest
 saved stage).  Re-running it on a kit made by an older copy adds the missing pin pads and die-bay keepouts (m9_bays.tcl)."""
 import glob, os, re, subprocess, sys
+# LAYER-DEFAULT 12-17: a stack13 kit (default stack M1-M9) already carries this step (config.mk, pdn.tcl, grt_pre_nonport.tcl, tap pads): applying
+# m9apply on top rewrites them again and adds m9stack.tcl.  Skip, loudly, rc 0, before anything is imported.  ONE part of m9apply is not in stack13: the
+# cons signal cap.  A cons kit whose OT_CONS_SIGNAL_MAX is still below M9 (a kit made before the cons cap followed the stack13 top, or by an rt that
+# clamped it to the kit top) is lifted to M9 here (config.mk, cons_kit.json, stack_ceiling.json), exactly what m9apply did to it.
+if len(sys.argv) > 1 and os.path.exists(os.path.join(sys.argv[1], "stack13_kit.json")):
+    import json as _json
+    _k = sys.argv[1].rstrip("/")
+    _cfg = open(_k + "/config.mk").read() if os.path.exists(_k + "/config.mk") else ""
+    _cap = re.findall(r"(?m)^export\s+OT_CONS_SIGNAL_MAX\s*=\s*M(\d+)\s*$", _cfg)
+    _lift = bool(_cap) and int(_cap[-1]) < 9
+    if _lift:
+        _st = os.stat(_k + "/config.mk")
+        os.unlink(_k + "/config.mk")                     # kits hardlink their files: never write through
+        open(_k + "/config.mk", "w").write(re.sub(r"(?m)^(export\s+OT_CONS_SIGNAL_MAX\s*=\s*)M\d+\s*$", r"\g<1>M9", _cfg))
+        os.utime(_k + "/config.mk", (_st.st_atime, _st.st_mtime))
+        for _f, _fix in (("cons_kit.json", lambda r: r.setdefault("signal_max_layer", {}).update(signal_max="M9", lifted_by="m9apply")),
+                         ("stack_ceiling.json", lambda r: r.update(effective_signal_max="M9", pending_m9apply=False, lifted_by="m9apply"))):
+            if os.path.exists(_k + "/" + _f):
+                _r = _json.load(open(_k + "/" + _f))
+                _fix(_r)
+                open(_k + "/" + _f, "w").write(_json.dumps(_r, indent=1) + "\n")
+    print("m9apply SKIP: %s is a stack13 kit (stack13_kit.json): the M9 step is already part of it, nothing changed%s"
+          % (_k, "; OT_CONS_SIGNAL_MAX M%s -> M9 lifted (the one part stack13 does not do)" % _cap[-1] if _lift else ""))
+    sys.exit(0)
 RT = "/srv/opentallas-scratch2/claude/rt/current"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE if os.path.exists(os.path.join(HERE, "stack14.py")) else RT + "/tools/die_plan")

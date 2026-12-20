@@ -194,17 +194,25 @@ class _R:
         return self.r[3]
 
 
-def _core_with_patch():
+def _core_with_patch(patch=True):
     """qbank_N d_r1[11] (S81-COLMERGE-R2 12-15, f17e6104): the M5 pin and its M4 wire come back from the path iterator, the
-    `NEW M4 ( 34860 8508 ) RECT ( 0 -12 61 12 )` patch only from the wire decoder (checked on OpenROAD 26Q3: dbWirePathItr
-    returns no RECT patch)"""
+    `NEW M4 ( 34860 8508 ) RECT ( 0 -12 61 12 )` patch only from the wire decoder.
+
+    The iterator's behaviour here is MEASURED, not assumed (LANDING-ITER 12-16, coord lanes/evidence/LANDING-ITER/iterator-result-1216.md):
+    on OpenROAD 26Q3-1510-g6cb3f2b704 -- the binary and image the checker itself runs in -- walking this very port of the routed
+    `dsfd_qbank_N__7aed6bb4/6_final.odb` gave 9 paths but only 7 shapes, and the two shapeless paths were exactly the two
+    patches.  getNextPath() steps onto a patch's own PATH POINT RECT triple; getNextShape() serves SEGMENT, TECH_VIA and VIA
+    only, so it yields nothing there.  Across 7 core databases the iterator returned 0 of 6298 patches.  So the fake keeps the
+    patch's path and leaves it shapeless, rather than hiding the path: a reader that trusts the iterator must come up empty.
+    patch=False is the same port with no patch in the wire at all."""
     import types
 
     segments = [_R("M5", (34860, 8496, 34884, 8604)), _R("M4", (29988, 8496, 34872, 8520))]
+    paths = [[segments[0]], [segments[1]]] + ([[]] if patch else [])      # the patch's path is walked and yields no shape
 
     class Itr:
         def begin(self, w):
-            self.todo = [list(segments)]
+            self.todo = [list(q) for q in paths]
 
         def getNextPath(self, path):
             if not self.todo:
@@ -219,10 +227,16 @@ def _core_with_patch():
             return True
 
     class Dec:
-        END_DECODE, POINT, POINT_EXT, RECT = range(4)
+        END_DECODE, POINT, POINT_EXT, RECT, PATH, TECH_VIA = range(6)
 
         def begin(self, w):
-            self.ops = [(Dec.POINT, (34860, 8508)), (Dec.RECT, 0)]
+            # the opcode stream MEASURED on this port: three wire paths and four via paths, then the patch as its own
+            # PATH POINT RECT.  A pass that fires on anything but RECT therefore has ops here to fire on wrongly.
+            ext = [(Dec.PATH, 0), (Dec.POINT, (34860, 8508)), (Dec.POINT_EXT, (34860, 8592, 0))]
+            seg = [(Dec.PATH, 0), (Dec.POINT, (34857, 7515)), (Dec.POINT, (34857, 8508))]
+            via = [(Dec.PATH, 0), (Dec.POINT, (34857, 8508)), (Dec.TECH_VIA, 0)]
+            rect = [(Dec.PATH, 0), (Dec.POINT, (34860, 8508)), (Dec.RECT, 0)]
+            self.ops = ext + seg * 2 + via * 4 + (rect if patch else [])
 
         def next(self):
             if not self.ops:
@@ -231,6 +245,9 @@ def _core_with_patch():
             return self.op[0]
 
         def getPoint(self):
+            return list(self.op[1])
+
+        def getPoint_ext(self):
             return list(self.op[1])
 
         def getJunctionId(self):
@@ -251,6 +268,12 @@ def _core_with_patch():
     return odb, blk
 
 
+def _real_pins(patch=True):
+    """the core-side `real` list the landing check is given, built through port_metal as the flow builds it"""
+    odb, blk = _core_with_patch(patch)
+    return [(layer, (a, b, c, d), "u_bn5", "d_r1[11]", "n") for layer, a, b, c, d in L.port_metal(odb, blk)["d_r1[11]"]]
+
+
 def test_port_metal_carries_the_wire_rect_patches():
     odb, blk = _core_with_patch()
     assert ["M4", 34860, 8496, 34921, 8520] in L.port_metal(odb, blk)["d_r1[11]"]
@@ -258,8 +281,29 @@ def test_port_metal_carries_the_wire_rect_patches():
 
 def test_parent_landing_only_on_a_core_rect_patch_is_not_an_open():
     """the parent M4 of d_r1[11] overlaps only the core's RECT patch (x 34884-34921): connected in metal, so no open"""
-    odb, blk = _core_with_patch()
-    real = [(layer, (a, b, c, d), "u_bn5", "d_r1[11]", "n") for layer, a, b, c, d in L.port_metal(odb, blk)["d_r1[11]"]]
-    chk = L.Landing([], real)
+    chk = L.Landing([], _real_pins())
     chk.feed("M4", (34900, 8496, 34946, 8520), "n", "SIGNAL")
     assert chk.result()["opens"] == 0
+
+
+def test_a_parent_beside_the_patch_is_still_an_open():
+    """Over-fire control.  The patch is 61 x 24 nm (x 34860-34921, y 8496-8520), not a blanket over the pin.  Parent metal one
+    nanometre past either edge touches no core metal at all and must still be reported open: the one thing worse than the 27
+    false opens this fix clears is 27 false passes.  On e6e451f1 the true gap was 2 nm, so a patch widened by even a track's
+    worth would hide a real break (LANDING-ITER 12-16)."""
+    real = _real_pins()
+    for shape in (("M4", (34922, 8496, 35000, 8520)),        # 1 nm past the patch's right edge
+                  ("M4", (34890, 8521, 34950, 8545))):       # one track above the patch, overlapping it in x only
+        chk = L.Landing([], real)
+        chk.feed(shape[0], shape[1], "n", "SIGNAL")
+        r = chk.result()
+        assert r["opens"] == 1 and r["open_examples"][0]["pin"] == "d_r1[11]", shape
+
+
+def test_port_metal_invents_no_metal_for_a_wire_without_patches():
+    """a wire with no RECT op must yield the iterator's shapes and nothing else: `patches: 0` has to mean the wire held none,
+    not that the decoder pass fired on every point it walked past"""
+    plain = L.port_metal(*_core_with_patch(patch=False))["d_r1[11]"]
+    assert [s[0] for s in plain] == ["M5", "M5", "M4"]                    # the bterm box and the two walked segments
+    assert ["M4", 34860, 8496, 34921, 8520] not in plain
+    assert len(L.port_metal(*_core_with_patch())["d_r1[11]"]) == len(plain) + 1

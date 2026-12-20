@@ -3,6 +3,7 @@ import json
 import sys
 import tempfile
 import unittest
+import pytest
 from pathlib import Path
 from unittest.mock import patch
 
@@ -29,6 +30,7 @@ class NativeKitOnly(unittest.TestCase):
     def emit(self, out, **kwargs):
         return GP.write_phys(self.raw, out, trial=True, skip_ir=True, rc_cal=False, **kwargs)
 
+    @pytest.mark.usefixtures('low_stack_optin')
     def test_selected_actual_kit_readset_matches_full_top_baseline(self):
         baseline, fast = self.root / 'baseline', self.root / 'selected'
         original = GR.write_rtl
@@ -53,6 +55,7 @@ class NativeKitOnly(unittest.TestCase):
         self.assertEqual((baseline / 'run_kit.sh').read_bytes(), (fast / 'run_kit.sh').read_bytes())
         print('NATIVE_ONLY_IDENTICAL selected_kit_files=' + str(len(before)))
 
+    @pytest.mark.usefixtures('low_stack_optin')
     def test_unselected_full_die_call_retains_top(self):
         out = self.root / 'all'
         self.emit(out)
@@ -64,6 +67,15 @@ class NativeKitOnly(unittest.TestCase):
         with self.assertRaisesRegex(GR.GenError, 'plan invalid'):
             self.emit(self.root / 'invalid', types=['mid'])
         self.assertFalse((self.root / 'invalid' / 'mid').exists())
+
+    def test_low_stack_request_is_refused_without_the_optin(self):
+        """LAYER-DEFAULT 12-17: no low_stack_optin here: a low-stack request on the native kit path stops."""
+        import stack13
+        with patch.dict('os.environ', {'OT_GEN_STACK13': '0'}):
+            for k in ('OT_ALLOW_LOW_STACK', 'OT_ALLOW_LOW_STACK_REASON'):
+                __import__('os').environ.pop(k, None)
+            with self.assertRaises(stack13.StackCeilingRefused):
+                self.emit(self.root / 'low', types=['mid'])
 
 
 if __name__ == '__main__':

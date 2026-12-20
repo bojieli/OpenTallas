@@ -74,6 +74,8 @@ SHRINK_EXEMPT = {
     "TYPE-STATUS.tsv": "lists the types NOT YET signed off, so it empties as the programme succeeds -- "
                        "a floor here would refuse the publish exactly when we win",
     "EXPORT-HOLD.tsv": "export holds are lifted in bulk and zero is the goal, not a defect",
+    "UNIT-LEFT-ACK.tsv": "COORD's acks of a counted unit leaving the plan: each row is removed once the plan id is restored, so it legitimately empties",
+    "evidence/COUNTED-BYTES-GONE.tsv": "rows only for a counted sha with ZERO verified copies (the census has none today); header-only is the normal state",
     "OLD-STACK.tsv": "lists the units that still OWE a reroute off M10+, so it empties as the reroutes "
                       "land -- the same win-shaped shrink as TYPE-STATUS, and stage1_tally already "
                       "reports a 'not listed yet' state for it",
@@ -114,9 +116,19 @@ REQUIRED_LEDGERS = (
     "LEC-UNIT.tsv",                # the published header because it moves the number, so their absence
     "PCCLK-CHECK.tsv",             # moves it too
     "COLREPAIR-PROVEN.tsv",
+    # The published header hashes the judged sweeps and the advisory FAM rows.
+    "evidence/SIGNED-DRC-SWEEP2/results.tsv",
+    "evidence/SIGNED-DRC-SWEEP2/results-s81-other-lane.tsv",
+    "evidence/S81-DRC-SWEEP-RESULTS.tsv",
+    "evidence/S81-FAM-RECORD-DRC-RESULTS.tsv",
     # found by the partition test below, not by me reading the list: net_line() subtracts old-stack
     # records from "stage 1 that stands" and swallows OSError, so an absent file inflates the net line
     "OLD-STACK.tsv",
+    # #156 / #250 added these two to stage1_tally.PUBLISH_INPUTS; the membership rule above makes them required.  BOTH MUST EXIST ON THE HUB BEFORE this
+    # release is promoted: UNIT-LEFT-ACK.tsv (header/comment-only: no acks yet; the guard of #156 reads acked units from it) and
+    # evidence/COUNTED-BYTES-GONE.tsv (the tally writer creates it header-only; no rows until the census finds a sha with zero copies)
+    "UNIT-LEFT-ACK.tsv",
+    "evidence/COUNTED-BYTES-GONE.tsv",
 )
 
 # Count inputs that are NOT required, each with the reason it cannot inflate the count.  Three kinds:
@@ -125,7 +137,13 @@ REQUIRED_LEDGERS = (
 # counted, and a waiver that is missing is simply not applied) -- failing safe in the deflating
 # direction, which is the direction we can live with.
 OPTIONAL_LEDGERS = {
+    "CODEX-DNC-LIFT.tsv": "absent, private control holds remain in force for all records",
     "STAGE1-SERIES.tsv": "an OUTPUT of the count, appended by stage1_tally; never read as credit",
+    ".tally.last": "the swap guard baseline (the previous published tally): absent, the guard is off and the header says so (SWAP GUARD OFF); tracked so a restore cannot silently change it",
+    "SWAP-ALLOWED.tsv": "a permission list (swap_allowed.py): absent, no counted unit may change its record and every newer candidate waits; it can only keep a count and its marks",
+    "evidence/KV-TRIM-SPACING.tsv": "KV-PV-STRAP's measured new M5 spacing markers of trimmed records; absent = nothing measured, no mark (it can only make the count stricter)",
+    "CANDIDATES-WAITING.tsv": "an OUTPUT of the count (the candidates held back by the swap guard, one publish), written by stage1_tally; never read as credit",
+    "DRC-PROVEN-SERIES.tsv": "an OUTPUT of the count (one row per publish: HEAD/QC DRC proven), appended by stage1_tally; never read as credit",
     "COUNT-CHANGES.tsv": "an OUTPUT of the count, appended by stage1_tally; never read as credit",
     FLOOR_FILE: "the collapse baseline itself; absent by design until the first successful publish",
     "PWR-PRECHECK.tsv": "genuinely absent on the live hub and correctly treated as empty there",

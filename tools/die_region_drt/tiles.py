@@ -630,6 +630,7 @@ def plan():
         return
     st['seam_lines_through_cells'] = bx + by
     man = dict(ckpt=cfg['ckpt'], clock_ndr=cfg['clock_ndr'], dbu=dbu, xs=xs, ys=ys, region=cfg.get('region'),
+               local_pin_obs=cfg.get('local_pin_obs', False),
                stats=st, tiles=[f't{i}_{j}' for i, j in pick], tiles_with_work=tiles_with_work)
     (out / 'seams.json').write_text(json.dumps([s for s in seams]))
     (out / 'tiles.json').write_text(json.dumps(man, indent=1))
@@ -671,7 +672,8 @@ def plan():
             try:
                 os.environ['DRD_OUT'] = str(d / 'region.odb.tmp')
                 R.cut(db, dict(win=[xs[i] / dbu, ys[j] / dbu, xs[i + 1] / dbu, ys[j + 1] / dbu], name=name,
-                               clock_ndr=cfg['clock_ndr'], like_full=True, terms=dict(terms.get((i, j), {}))))
+                               clock_ndr=cfg['clock_ndr'], like_full=True, local_pin_obs=cfg.get('local_pin_obs', False),
+                               terms=dict(terms.get((i, j), {}))))
                 os.replace(d / 'region.odb.tmp.json', d / 'region.odb.json')
                 os.replace(d / 'region.odb.tmp', d / 'region.odb')
                 code = 0
@@ -962,6 +964,7 @@ def host_plan(a):
         ckpt='/ck/' + ck.name, out='/work', tile_um=a.tile_um, offset_um=a.offset_um, jobs=a.jobs, threads=a.threads,
         drt_iters=a.drt_iters, clock_ndr=a.clock_ndr, region=[float(v) for v in a.region.split(',')] if a.region else None,
         check_only=a.check_only, legacy_seams=a.legacy_seams, thin_um=a.thin_um,
+        local_pin_obs=getattr(a, "local_pin_obs", False),
         reuse_plan='/reuse' if reuse else None)))
     (out / 'run.json').write_text(json.dumps(dict(ckpt=str(ck), ckpt_sha256=ck_sha, image=a.image, gcell_um=a.gcell)))
     cmd = docker(a, tag(out) + '_plan', mounts,
@@ -1155,6 +1158,8 @@ def main(argv=None):
     p.add_argument('--tile-um', type=float, default=600)
     p.add_argument('--offset-um', type=float, default=5.4, help='seam shift off the die GRT gcell edges (half a gcell)')
     p.add_argument('--region', default='', help='x0,y0,x1,y1 (um): cut only the tiles touching it')
+    p.add_argument('--local-pin-obs', action='store_true',
+                   help='preserve M4-M7 obstructions outside 96 nm access windows around each clipped macro pin')
     p.add_argument('--jobs', type=int, default=16, help='tiles cut in parallel')
     p.add_argument('--threads', type=int, default=8, help='router threads written into drt.tcl')
     p.add_argument('--drt-iters', type=int, default=12)

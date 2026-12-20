@@ -27,12 +27,12 @@
   "note": "KV-AREA-C5, the COUNTED plan of record: SLOT-OUTLINES.tsv and stage1_tally count it, and COORD's 12-13 order and the owner's 12-14 lineage ruling name it. kit_wave.json still LAUNCHES from plan_row_REFLOOR-KV.json (5974a7f6a57773dd911f1169c9432520e3086d03ce51831f7c45f1ce25f75971, on epyc10): COORD ruled on 2026-12-16 NOT to repoint kit_wave, because 93 types would re-generate, 22+ counted pc units would go BIND-STALE, and several lineage rows (hub_Wi repack aad524cf, owner shrink 58dbc382, hg ectl widen e6fa3554, pv_v3 band 854ef6d4/f58f8393/050f19c4, pv_v6 tap_group 89415e5a, varF9 04337ec4, the KV-PV-REBUILD M9 grant) are not in C5. Four counted KV records carry REFLOOR geometry, two of them signed (kv3_hub_Eo, kv3_io_ft, kv3_io_ft_v1, kv3_sys_c). Do not 'fix' the split by editing this entry. Verified byte-identical on all three hosts listed, 2026-12-16."
  },
  "s81": {
-  "path": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/die_plan/s81/plan_s81_formG2g_nonsvc_1203.json",
-  "sha256": "33aebeb712b43bdd5c0228be4e40b5b5730a588a5e120d153a9c4e8d097cad4a",
-  "canonical_sha256": "f3a462667e89ea8afe3ad616cec8e438ca6da9c3e180dc24722be17421862767",
-  "hosts": ["epyc7", "loved-redfish", "epyc8", "outgoing-giraffe", "epyc9", "renewed-glider", "epyc10", "civil-redfish", "epyc13", "mighty-parakeet", "intel2", "tolerant-swine"],
-  "adopted": "2026-12-16",
-  "note": "formG2g_nonsvc_1203, the file both kit_wave and the counter use. S81 lane posts call q6c (3f554b071d84, die 34240.32 wide) the plan of record, but kit_wave and the counter both use this one (die 33030.72); COORD has not resolved that naming. Verified byte-identical on all six hosts listed, 2026-12-16."
+  "path": "/srv/opentallas-scratch2/claude/S81-PLAN-D3/plan_s81_formG2g_S3c.json",
+  "sha256": "17d9b6d372854c2db4780585ddbaa9e65eafc22a1f9f41e43cdc54ed43654f2b",
+  "canonical_sha256": "6655d1d806169c328db715b502e4981a50f11d06ca87a45a9fb3e5510987d1e9",
+  "hosts": ["epyc7", "loved-redfish", "epyc8", "outgoing-giraffe", "epyc9", "renewed-glider", "epyc13", "mighty-parakeet", "epyc14", "exact-sole", "intel2", "tolerant-swine", "intel3", "helped-puma"],
+  "adopted": "2026-12-20",
+  "note": "S3c (S81-SVC-PLAN gate_compositeS3c): D3 (32078a551daf) plus the rs__t3 attn_i1 band (88cd36eda2a3), the rs__t7 band v2 (4d9a194df301), the rs__t5 cells row, the rs__t5_att +34.56 top-row move and budgets.gutter_block_types 12 -> 36. Differs from D3 in four types only (svc_hi rs__t3 clock, rs__t5 cells, rs__t5_att contents/hard_cores/clock, svc_lo rs__t7 clock) and top-level budgets.gutter_block_types and tap_remap; the five counted svc_hi types are identical to D3. NOT on epyc10 (civil-redfish). Byte-identical (sha256 above) on the seven hosts listed (epyc7/8/9/13/14/intel2/intel3, ssh alias and real name), 2026-12-20. Previous entry: D3 32078a551daf / canonical e8578daddab2, at /srv/opentallas-scratch2/claude/S81-PLAN-D3/plan_s81_formG2g_D3.json."
  },
  "s81_head": {
   "path": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130/physical/die_plan/s81_head/prep/NF15f/prep_r18w14a_int_1130/source_plan.json",

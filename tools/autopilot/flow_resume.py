@@ -266,10 +266,13 @@ def rebind_runtime(K, now=None):
     return old
 
 
-def prepare(K, goal="route", text="", rc=None, start=None, auto=True, mem=None, why="", now=None):
+def prepare(K, goal="route", text="", rc=None, start=None, auto=True, mem=None, why="", now=None, *, expected_from=None):
     """plan + apply to the kit (no launch).  -> (rc, record): 0 ready, 3 no resume, 15 a tool is missing"""
     K = os.path.abspath(K)
     d = plan(K, goal, text, rc, start, auto, mem)
+    # Check the fresh plan before any kit write. A checkpoint can disappear during the scheduler hold lookup.
+    if expected_from is not None and d.get("from") != expected_from:
+        return 3, dict(d, action="none", why=f"resume stage changed from {expected_from} to {d.get('from')}, recheck the kit")
     rec = {"t": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime(now or time.time())), "action": d["action"], "origin": d["origin"], "cls": d["cls"],
            "fix": d["fix"], "from": d["from"], "mode": d["mode"], "reuse": d["reuse"], "goal": goal, "auto": bool(auto and start is None), "rc": rc,
            "line": d["line"][:200], "why": (why + "; " if why else "") + d.get("why", ""), "host": os.uname().nodename}

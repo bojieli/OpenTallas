@@ -31,6 +31,10 @@ The advisory macro geometry checks report SKIP if an instance-based placement la
                        ASAP7 platform make_tracks), i.e. the macro origin keeps its pins on the track grid (FLOW-GEN-2
                        (f): KV pv_pair, a pair 18 nm off the M4 grid: 794 off-grid pin warnings, DRT-0255)
   edge_obstruction_hooks  no PRE/POST_DETAIL_ROUTE hook that blocks the tracks along macro edges (COL-ABUT, abut_g0.py)
+  plan_fidelity        REPORT-ONLY: the plan the kit is judged against still describes its static macro sites
+                       (macro_place.tcl not rewritten after kit_plan.json; no site off its plan by > PLAN_ENVELOPE_UM
+                       without a macro_moves.json row)
+  plan_frame           REPORT-ONLY: config.mk DIE_AREA extent == the plan's partition_types[type].outline_um
 """
 import hashlib
 import json
@@ -1488,7 +1492,7 @@ def _island_rects(kd):
     return unique
 
 
-def island_macro_clear(kd):
+def island_macro_clear(kd, plan_dir=None):
     """COORD 10-27 (KV-CORES-R9): no macro or macro halo over a plan clock island.  Static macro sites: every
     MACRO_PLACE_HALO-grown macro box clear of every declared island reservation.  rtl_macro_placer: the island_macro_guard hooks
     (PRE_MACRO_PLACE blockages + PRE_TAPCELL check) staged with every island rect."""
@@ -1499,7 +1503,9 @@ def island_macro_clear(kd):
         return [], dict(applies=False, reason="no island reservations" if not isl else "no macros")
     halo = max([_num(t) or 0.0 for t in cfg.get("MACRO_PLACE_HALO", "0").split()] or [0.0])
     err = []
-    boxes, prob = macro_boxes(kd) if cfg.get("MACRO_PLACEMENT_TCL") else (None, "rtlmp")
+    # MACRO-PLACE-PLAN-FIDELITY 12-15: run_all hands the plan through, so a place_macro-by-instance kit resolves its masters
+    # here exactly as the macro geometry checks do (was macro_boxes(kd): MACRO_PLAN_UNAVAILABLE even with a plan)
+    boxes, prob = macro_boxes(kd, plan_dir) if cfg.get("MACRO_PLACEMENT_TCL") else (None, "rtlmp")
     if boxes:
         for b in boxes:
             g = (b[1] - halo, b[2] - halo, b[3] + halo, b[4] + halo)
@@ -1523,6 +1529,130 @@ def island_macro_clear(kd):
     if float(g.get("halo_um", 0)) + TOL < halo:
         err.append(f"guard halo {g.get('halo_um')} < MACRO_PLACE_HALO {halo:g}")
     return err, dict(applies=True, mode="rtlmp+guard", islands=len(isl), halo_um=halo)
+
+
+# ------------------------------------------------------------------------------------- plan fidelity (report-only)
+# MACRO-PLACE-PLAN-FIDELITY 12-15 (COORD; lane PLACE-COLLAPSE-1215; OWNER: no new blocking gates).  7.6% of the fleet's
+# plan-carrying kits were re-placed in place after kit_plan.json was copied (macro_place.tcl rewritten, every move
+# receipt empty), so the plan they carry no longer describes them; 42 kits have a DIE_AREA their plan's outline_um does
+# not have.  Both rows only REPORT: they are not TOOL_FAIL_CHECKS (never a kit issue) and not MACRO_GEOMETRY_CHECKS
+# (never the macro_geometry verdict published_place_ready.claim_private reads).
+KIT_PLAN_FILE = "kit_plan.json"
+# the most gen_phys moves a site off plan origin + track_offset without a macro_moves.json row:
+# macro_grid_snap.SNAP_MAX_UM (4.32, x and y) + pinband_site.MAX_DY (4.32, y only)
+PLAN_ENVELOPE_UM = 8.64
+PLAN_MTIME_SLACK_S = 1.0
+PLAN_REPORT_CHECKS = ("plan_fidelity", "plan_frame")
+_PLACE_MACRO = re.compile(r"place_macro\s+-macro_name\s+(\S+)\s+-location\s+\{\s*" + _NUM + r"\s+" + _NUM + r"\s*\}")
+
+
+def _report_plan(kd, plan_dir):
+    """the plan a report row compares against: the run's plan (a _MacroPlan, a plan dir holding die_plan.json, or a plan
+    file) when it has this kit's type, else the kit's own kit_plan.json."""
+    kd = Path(kd)
+    if isinstance(plan_dir, _MacroPlan):
+        source = plan_dir
+    elif plan_dir:
+        source = _MacroPlan(kd, plan_dir, directory=not Path(plan_dir).is_file())
+    else:
+        source = None
+    if source is not None and source.path and source.type_entry:
+        return source
+    return _MacroPlan(kd, kd / KIT_PLAN_FILE, directory=False)
+
+
+def _is_kit_plan(kd, source):
+    try:
+        return source.path is not None and source.path.resolve() == (Path(kd) / KIT_PLAN_FILE).resolve()
+    except OSError:
+        return False
+
+
+def _macro_moves(kd):
+    p = Path(kd) / "macro_moves.json"
+    try:
+        doc = json.loads(p.read_text()) if p.is_file() else {}
+    except ValueError:
+        return {}
+    return doc if isinstance(doc, dict) else {}
+
+
+def plan_fidelity(kd, plan_dir=None, envelope_um=PLAN_ENVELOPE_UM):
+    """REPORT-ONLY.  One finding when macro_place.tcl is newer than the kit's kit_plan.json, and one per place_macro
+    site farther than envelope_um (either axis) from its plan origin_um + track_offset_um, or from its macro_moves.json
+    row when it has one.  Sites the plan does not name (e.g. kit_dly_ram pad-delay RAMs) are counted, not judged."""
+    kd = Path(kd)
+    cfg = _mk(kd)
+    mp = _kfile(kd, cfg.get("MACRO_PLACEMENT_TCL", "") or "/")
+    if not cfg.get("MACRO_PLACEMENT_TCL") or mp is None or not mp.is_file():
+        return [], dict(applies=False, reason="no static macro placement")
+    err = []
+    info = dict(applies=True, report_only=True, envelope_um=envelope_um)
+    source = _report_plan(kd, plan_dir)
+    info["plan"] = str(source.path) if source.path else None
+    kp = kd / KIT_PLAN_FILE
+    # only when the kit is judged against its own copy: kit_wave's gen preflight (--plan-dir) runs before it refreshes
+    # kit_plan.json, so a regenerated kit dir still holds the previous copy at that point
+    if _is_kit_plan(kd, source) and kp.is_file():
+        newer = mp.stat().st_mtime - kp.stat().st_mtime
+        info["macro_place_newer_than_kit_plan_s"] = round(newer, 1)
+        if newer > PLAN_MTIME_SLACK_S:
+            err.append(f"{mp.name} rewritten {newer / 3600:.1f} h after {KIT_PLAN_FILE} was copied: the kit plan may "
+                       "not describe this placement")
+    sites = [(m.group(1).strip("{}").replace("\\[", "[").replace("\\]", "]"), float(m.group(2)), float(m.group(3)))
+             for m in _PLACE_MACRO.finditer(mp.read_text(errors="replace"))]
+    # gen_phys.type_macros places a hard_cores entry at its own site and skips a contents entry of the same inst
+    entries = _plan_contents(kd, source, prefer_hard=True) if sites else None
+    if not sites or entries is None:
+        info["reason"] = "no place_macro-by-instance sites" if not sites else "no plan contents for this kit type"
+        info["applies"] = bool(err)
+        return err, info
+    moves = _macro_moves(kd)
+    off, unknown, compared = [], [], 0
+    for name, x, y in sites:
+        ent = entries.get(name)
+        if ent is None or not ent.get("origin_um"):
+            unknown.append(name)
+            continue
+        mv = moves.get(name) or moves.get(ent.get("inst"))
+        if isinstance(mv, dict) and "x" in mv and "y" in mv:
+            ex, ey, basis = float(mv["x"]), float(mv["y"]), "macro_moves.json"
+        else:
+            ox, oy = (ent.get("track_offset_um") or [0.0, 0.0])[:2]
+            ex, ey, basis = float(ent["origin_um"][0]) + ox, float(ent["origin_um"][1]) + oy, "plan"
+        compared += 1
+        dx, dy = x - ex, y - ey
+        if max(abs(dx), abs(dy)) > envelope_um + 1e-6:
+            off.append((max(abs(dx), abs(dy)), name, x, y, ex, ey, basis))
+    for d, name, x, y, ex, ey, basis in off:
+        why = "no macro_moves.json row" if basis == "plan" else "its macro_moves.json row does not explain it"
+        err.append(f"place_macro {name} at ({x:g}, {y:g}) is {d:.3f} um off its {basis} site ({ex:.4f}, {ey:.4f}): "
+                   f"beyond the {envelope_um:g} um generator envelope, {why}")
+    info.update(sites=len(sites), compared=compared, off_plan=len(off),
+                max_off_um=round(max((o[0] for o in off), default=0.0), 4))
+    if unknown:
+        info.update(not_in_plan=len(unknown), not_in_plan_sample=unknown[:5])
+    return err, info
+
+
+def plan_frame(kd, plan_dir=None):
+    """REPORT-ONLY: config.mk DIE_AREA extent vs the plan's partition_types[type].outline_um."""
+    kd = Path(kd)
+    v = [_num(t) for t in _mk(kd).get("DIE_AREA", "").split()]
+    if len(v) != 4 or None in v:
+        return [], dict(applies=False, reason="no DIE_AREA")
+    source = _report_plan(kd, plan_dir)
+    pt = source.type_entry
+    outline = (pt or {}).get("outline_um")
+    if not outline or len(outline) < 2:
+        return [], dict(applies=False, reason="no plan outline_um for this kit type")
+    w, h = v[2] - v[0], v[3] - v[1]
+    info = dict(applies=True, report_only=True, die_area_um=[round(w, 4), round(h, 4)],
+                plan_outline_um=[float(outline[0]), float(outline[1])], plan=str(source.path))
+    if abs(w - float(outline[0])) > TOL or abs(h - float(outline[1])) > TOL:
+        return [f"DIE_AREA {w:g} x {h:g} um != plan outline_um {float(outline[0]):g} x {float(outline[1]):g} um "
+                f"({source.path.name})"], info
+    return [], info
 
 
 # ------------------------------------------------------------------------------------------- 12 macro pin grid
@@ -1613,6 +1743,44 @@ def _place_rect(r, x, y, o, w, h):
         raise ValueError(f"orientation {o}")
     (ax, ay), (bx, by) = f(x0, y0), f(x1, y1)
     return x + min(ax, bx), y + min(ay, by), x + max(ax, bx), y + max(ay, by)
+
+
+ABUT_TOL_UM = 0.001
+
+
+def abut_rect(pin, box, tol=ABUT_TOL_UM):
+    """PAD-ABUT-SITE 12-19 (KV-HUBC kv3_hub_C ODB-0420): the die pin of a pads[].macro_pin.abut pad sits OUTSIDE its macro,
+    abutting the macro pin.  pin = the placed macro pin rect, box = the placed macro rect (same frame).  -> the pin rect
+    shifted outward by its own width (W / E edge) or height (S / N edge).  The pin must touch exactly one macro edge.
+    Why: a die pin coincident with the macro pin makes pad_abut_wire.tcl draw p0 -> p0 + width, which leaves both pin
+    boxes, so pad_abut_strip.tcl keeps it and OpenRCX stops ("tmg_conn::detachTilePins: tilepin inside iterm").  An
+    abutting pin gives a centre-to-centre segment inside the two boxes, which the strip removes before extraction."""
+    x0, y0, x1, y1 = pin
+    bx0, by0, bx1, by1 = box
+    w, h = x1 - x0, y1 - y0
+    edges = [e for e, hit in (("W", abs(x0 - bx0) <= tol), ("E", abs(x1 - bx1) <= tol),
+                              ("S", abs(y0 - by0) <= tol), ("N", abs(y1 - by1) <= tol)) if hit]
+    if len(edges) != 1:
+        raise ValueError(f"abut pad pin {tuple(round(v, 4) for v in pin)} touches {len(edges)} edge(s) {edges} of its macro "
+                         f"{tuple(round(v, 4) for v in box)}: an abutting die pin needs a macro pin on exactly one edge")
+    dx, dy = {"W": (-w, 0.0), "E": (w, 0.0), "S": (0.0, -h), "N": (0.0, h)}[edges[0]]
+    return x0 + dx, y0 + dy, x1 + dx, y1 + dy
+
+
+def abut_landing_problem(box, outline, macro_rects, tol=ABUT_TOL_UM):
+    """PAD-ABUT-SITE 12-19 (review #370 S1): where an abutting die pin box lands.  -> a refusal text, or None when the box
+    lies inside the type outline (0, 0)-(W, H) and overlaps no placed macro rect (touching its own macro is the point,
+    so only a positive-area overlap counts).  outline = (W, H); macro_rects = [(name, x0, y0, x1, y1)] in the same frame."""
+    x0, y0, x1, y1 = box
+    W, H = outline
+    if x0 < -tol or y0 < -tol or x1 > W + tol or y1 > H + tol:
+        return (f"abut die pin {tuple(round(v, 4) for v in box)} lands outside the type outline (0, 0)-({W:g}, {H:g}): "
+                f"its macro pin faces the outline edge, so there is no outside to abut from")
+    for name, a0, b0, a1, b1 in macro_rects:
+        if x0 < a1 - tol and a0 < x1 - tol and y0 < b1 - tol and b0 < y1 - tol:
+            return (f"abut die pin {tuple(round(v, 4) for v in box)} lands inside placed macro {name} "
+                    f"({a0:g}, {b0:g})-({a1:g}, {b1:g}): a neighbour covers the abutting site")
+    return None
 
 
 def macro_pin_grid(kd, plan_dir=None):
@@ -1927,7 +2095,7 @@ def edge_obstruction_hooks(kd):
 
 CHECKS = ("corner_modes", "ff_binding", "clock_pin_geometry", "rc_calibration", "duplicate_modules", "keep_hook",
           "pins_canonical", "mesh_vias", "macro_channels", "clock_entry_clear", "island_macro_clear", "macro_pin_grid",
-          "reserved_macro_pin_access", "macro_instances", "edge_obstruction_hooks")
+          "reserved_macro_pin_access", "macro_instances", "edge_obstruction_hooks", "plan_fidelity", "plan_frame")
 # OWNER 11-03 07:0x (KW-FIX-4): the only contract checks that block a kit (kit_preflight) are certain tool failures:
 # duplicate_modules = Yosys "Re-definition of module"; macro_instances = place_macro / MACRO_PLACEMENT_TCL on an instance
 # the netlist does not have (OpenROAD error).  Every other check is a design target, reported as contract_advisory.
@@ -1954,11 +2122,14 @@ def is_core_kit(kd):
 def run_all(kd, plan_dir=None, *, plan=None):
     out = {}
     macro_plan = _MacroPlan(kd, plan or plan_dir, directory=not plan)
+    report_plan = _report_plan(kd, macro_plan)     # one parse shared by the report-only plan rows
     for name in CHECKS:
         fn = globals()[name]
         try:
-            if name in MACRO_GEOMETRY_CHECKS:
+            if name in MACRO_GEOMETRY_CHECKS or name == "island_macro_clear":
                 errors, info = fn(kd, macro_plan)
+            elif name in PLAN_REPORT_CHECKS:
+                errors, info = fn(kd, report_plan)
             elif name == "pins_canonical":
                 errors, info = fn(kd, plan_dir)
             else:

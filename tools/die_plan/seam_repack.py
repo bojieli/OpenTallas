@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""seam_repack.py PLAN OUT --S TYPE (--run LO,HI ... | --auto) [--target 6.0] [--gap 2.16] [--ext 150]   (KV-AREA-HUB 12-10)
+"""seam_repack.py PLAN OUT (--S TYPE | --pair T0,T1) (--run LO,HI ... | --auto) [--target 6.0] [--gap 2.16] [--ext 150]   (KV-AREA-HUB 12-10)
 
 PV west-edge pile (class: a station / receiver bank packed on a short seam window).  A cut-route port window is a pin-track span on the
 shared E/W edge of two abutting partitions (pieces S | S+'e' of a split type); its bits sit at bits/(window length) pins per um.  This tool
@@ -15,7 +15,8 @@ lengthens every movable window denser than --target to bits/target and re-flows 
   `hop_over_reach` lists endpoints that move a leg beyond --reach (405 um): price them with wire_pipe solve (adds the stage, never fails).
 Self-checks on the output (raise): order of the run kept, gap >= --gap, starts on the grid, no overlap with a port outside the run,
 density target met unless the run is full (then `target_unmet` is reported).
-Usage: seam_repack.py PLAN OUT --S kv3_pv_v12 --run 14104.8,14465.5 [--auto] [--target 6] ; library: repack(raw, S, runs, target, ...)"""
+--pair T0,T1 (SVC-SEAM 12-19, CLOSURE-SVC-HI): the two piece types by name, for splits not named S | S+'e' (S81 svc J8 private pieces).
+Usage: seam_repack.py PLAN OUT --S kv3_pv_v12 --run 14104.8,14465.5 [--auto] [--target 6] ; library: repack(raw, S, runs, target, ..., pair=)"""
 import argparse
 import copy
 import json
@@ -30,7 +31,7 @@ import cut_seam_reorder as C  # noqa: E402
 MULTI = re.compile(r"_\d+[a-z]+$")
 
 
-def _seam_ports(raw, S):
+def _seam_ports(raw, S, pair=None):
     parts = {r["name"]: r for r in raw["partitions"]}
     TT = raw["partition_types"]
     out = {}
@@ -38,7 +39,8 @@ def _seam_ports(raw, S):
         if p.get("face") not in ("E", "W") or "window_um" not in p:
             continue
         ta, tb = parts.get(p["src"]["part"], {}).get("type"), parts.get(p["dst"]["part"], {}).get("type")
-        if ta in (S, S + "e") and tb in (S, S + "e") and p["src"]["part"] != p["dst"]["part"]:
+        tt = tuple(pair) if pair else (S, S + "e")
+        if ta in tt and tb in tt and p["src"]["part"] != p["dst"]["part"]:
             out.setdefault(frozenset((p["src"]["part"], p["dst"]["part"])), []).append(p)
     return parts, TT, out
 
@@ -108,9 +110,17 @@ def _pass(run, L, busy, left, right, gap, snap, backward=False):
     return st
 
 
-def repack(raw, S, runs=None, target=6.0, gap=2.16, ext=150.0, margin=8.64, reach=405.0):
+def repack(raw, S, runs=None, target=6.0, gap=2.16, ext=150.0, margin=8.64, reach=405.0, pair=None):
+    if pair is not None and not (len(pair) == 2 and all(isinstance(v, str) and v for v in pair) and pair[0] != pair[1]):
+        raise ValueError(f"pair must be two different type names (got {pair!r})")
     new = copy.deepcopy(raw)
-    parts, TT, seams = _seam_ports(new, S)
+    parts, TT, seams = _seam_ports(new, S, pair)
+    if pair is not None:
+        miss = [t for t in pair if t not in TT]
+        if miss:
+            raise ValueError(f"pair types not in the plan: {miss}")
+    if not seams:       # NO-SEAM (review of #387): nothing to look at is a refusal, not "moved 0"
+        raise ValueError("no seam found: no E/W port window between partitions of %s" % (" | ".join(pair) if pair else f"{S} | {S}e"))
     orig = {p["id"]: list(p["window_um"]) for p in new["ports"] if "window_um" in p}
     ports = {p["id"]: p for p in new["ports"]}
     rep = dict(runs=[], moved=0, endpoint_shift_um=0.0, hop_over_reach=[], target=target)
@@ -170,8 +180,17 @@ def repack(raw, S, runs=None, target=6.0, gap=2.16, ext=150.0, margin=8.64, reac
                         if hop > reach:
                             rep["hop_over_reach"].append(dict(type=tn, conn=e["conn"], end=k, hop_um=round(hop, 1)))
     rep["moved"] = len(moved)
-    # self-checks
-    for key, ps in _seam_ports(new, S)[2].items():
+    self_check(new, S, pair, moved)
+    return new, rep
+
+
+def self_check(new, S, pair, moved):
+    """raise SystemExit when the result has overlapping seam windows, moved an immovable port, or has no seam to look at"""
+    ports = {p["id"]: p for p in new["ports"]}
+    checked = _seam_ports(new, S, pair)[2]
+    if not checked:
+        raise SystemExit("SEAM_REPACK self-check: no seam found to check")
+    for key, ps in checked.items():
         ps = sorted(ps, key=lambda p: p["window_um"][0])
         for a_, b_ in zip(ps, ps[1:]):
             if b_["window_um"][0] < a_["window_um"][1] - 1e-6 and not (a_.get("segments") or b_.get("segments")):
@@ -179,21 +198,30 @@ def repack(raw, S, runs=None, target=6.0, gap=2.16, ext=150.0, margin=8.64, reac
     for pid in moved:
         if MULTI.search(pid) or ports[pid].get("segments"):
             raise SystemExit("SEAM_REPACK self-check: immovable port %s moved" % pid)
-    return new, rep
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("plan"); ap.add_argument("out"); ap.add_argument("--S", required=True)
+    ap.add_argument("plan"); ap.add_argument("out"); ap.add_argument("--S")
+    ap.add_argument("--pair", metavar="T0,T1", help="the two piece types by name (splits not named S | S+'e')")
     ap.add_argument("--run", action="append"); ap.add_argument("--auto", action="store_true")
     ap.add_argument("--target", type=float, default=6.0); ap.add_argument("--gap", type=float, default=2.16)
     ap.add_argument("--ext", type=float, default=150.0)
     a = ap.parse_args(argv)
     if not a.run and not a.auto:
         ap.error("--run LO,HI or --auto")
+    if bool(a.S) == bool(a.pair):
+        ap.error("exactly one of --S TYPE and --pair T0,T1")
+    pair = tuple(a.pair.split(",")) if a.pair else None
+    if pair is not None and (len(pair) != 2 or not all(pair) or pair[0] == pair[1]):
+        ap.error(f"--pair {a.pair!r}: want T0,T1, two different type names")
     raw = json.loads(Path(a.plan).read_text())
     runs = [tuple(float(v) for v in r.split(",")) for r in a.run] if a.run else None
-    new, rep = repack(raw, a.S, runs, a.target, a.gap, a.ext)
+    try:
+        new, rep = repack(raw, a.S, runs, a.target, a.gap, a.ext, pair=pair)
+    except ValueError as e:
+        print("SEAM_REPACK REFUSE", e)
+        return 2
     Path(a.out).write_text(json.dumps(new, indent=1) + "\n")
     Path(a.out + ".rep.json").write_text(json.dumps(rep, indent=1) + "\n")
     print(json.dumps(rep)[:1500])

@@ -56,8 +56,16 @@ if [ -z "$LECA" ] && { [ "${OT_LEC_ASYNC:-1}" != 0 ] || [ -f "$K/lec_async.on" ]
   echo "LEC_ASYNC KIT WARNING: async LEC is on but $K/lec_async.sh is missing; LEC skipped, flow continues (LEC is advisory, R-MINIMAL). Copy tools/die_plan/lec_async.sh into the kit to get the async LEC." >&2
   echo "LEC skipped: lec_async.sh missing" > "$K/lec_preplace.off"
 fi
+# ROUTECUT-FORCE 12-16: OT_ROUTECUT_FORCE sets the pre-CTS routing supply/demand gate (routecut.tcl, sourced by
+# grt183_make.sh below) to report-only for ONE run, without a config.mk edit (a synth-stage resume input: editing it
+# discards the placement checkpoint).  routecut.tcl reads it after make's own config.mk export, which is why plain
+# OT_ROUTECUT cannot do this.  Unset stays unset, as for the OT_LAYOUT_RENDER / OT_GRT_RESID_MAX siblings beside it.
+# GRT-ABORT-PASS 12-18 (COORD): each GRT knob in tools/fleet/grt_env_pass.py GRT_PASS_ENV set non-empty in the launching env
+# (e.g. OT_GRT_ABORT=0) goes into the container as -e NAME=value; unset or empty adds nothing (docker argv unchanged); a value
+# outside [A-Za-z0-9._-] stops here.  The next line is grt_env_pass.SHELL_LINE verbatim (test-enforced).
+KWRS_GRTA=; for v in OT_GRT_ABORT OT_GRT_ABORT_ITER OT_GRT_ABORT_ITER_OVF OT_GRT_ABORT_FINAL_OVF OT_GRT_ABORT_FALL_SPAN OT_GRT_ABORT_FALL_PCT OT_GRT_ABORT_LAST_WAIT OT_GRT_RESID_BINS OT_GRT_RESID_SINGLE; do if [ -n "${!v:-}" ]; then case "${!v}" in *[!A-Za-z0-9._-]*) echo "FAIL_PREFLOOR GRT knob $v='${!v}' (values are [A-Za-z0-9._-])" | tee -a "$K/FAIL_PREFLOOR"; exit 10;; esac; KWRS_GRTA+="-e $v=${!v} "; fi; done  # KWRS
 $DK run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="${MEM}g" -v "$K":/work \
-  -e HUID=$(id -u) -e HGID=$(id -g) -e OT_S1="$S1" -e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}" -e OT_GRT_RESID_MAX="${OT_GRT_RESID_MAX:-${S1:+5000}}" -w /OpenROAD-flow-scripts/flow "$IMAGE" bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; \
+  -e HUID=$(id -u) -e HGID=$(id -g) -e OT_S1="$S1" -e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}" -e OT_GRT_RESID_MAX="${OT_GRT_RESID_MAX:-${S1:+5000}}" -e OT_ROUTECUT_FORCE="${OT_ROUTECUT_FORCE:-}" ${KWRS_GRTA}-w /OpenROAD-flow-scripts/flow "$IMAGE" bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; \
   M='make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base NUM_CORES=$CPUS'; \
   if [ '${OT_GRT183_RESUME:-1}' != 0 ] && [ -f /work/grt183_make.sh ]; then M=\"bash /work/grt183_make.sh \$M\"; fi; \
   rc=0; if [ -f /work/orfs_hold_mm.py ] && grep -q 'def patch_intermediate_power' /work/orfs_hold_mm.py; then python3 -I /work/orfs_hold_mm.py /OpenROAD-flow-scripts/flow/scripts --metrics-only > /work/orfs_metrics.log 2>&1 || { cat /work/orfs_metrics.log; echo 'INTERMEDIATE_POWER optimization unavailable: full power reporting retained'; }; fi; MM=\$(grep -c '^override export OT_HOLD_MM = 1' /work/config.mk); \

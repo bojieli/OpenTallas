@@ -64,5 +64,278 @@
   "sha256": "58bb631100410c2d840875cf55ac820cd7cc954f0db3d7451ce2d0849e57b3de",
   "md5": "e635371317c302c280674873541e4172",
   "source": "ORPHANS 12-07 (signed ODB 8ef3c88665): M6/M7 OBS = exact metal of the signed ODB (was PDN-0006 in kv3_hub_Wi); M5 PG pins; static reach 70/70 70/70. Netlist and Liberty untouched."
+ },
+ "dsdv_bk_g.lef": {
+  "base_sha256": "4ecce946fb82f68c748312a198150c50fd218910ad3f8b46fd2fb75022d2b890",
+  "sha256": "7f2292640e6f312a3467fe6461eadebe5fddb1db51deeba2401d00fcf6bab72b",
+  "md5": "781fe2d73bec92a9782494ba2e5d6b4d",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 449a377934ec for dsdv_bk_g (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "dsdv_eng_rr_e_clkm5_1101.lef": {
+  "base_sha256": "193a6c2a89ed5ed37b7ba855c7c9776930ce67e88addd58dac3c4a4d8bffd7eb",
+  "sha256": "85460af83fdd35fb5c8a95f2b065646617a4fe1c2d5c2bb7d27ad2f3187ef10d",
+  "md5": "978dacdbfb67c8f3ccf8fd94b5770516",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB e2eb598de76e for dsdv_eng_rr_e (abstract_exact.py form, layers M5,M6, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "dsdv_eng_rr_h0.lef": {
+  "base_sha256": "008bfa96be6d2b34b9c78e170eef3ad09c4a43fc30a064f1f850516113389ee1",
+  "sha256": "d66baaa721b6a128732ebe805734a139f6ccd9d326a69423c9b91a76ad405149",
+  "md5": "245ba7c842bae0493d6c323a6c5d1914",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB e85ca92d5794 for dsdv_eng_rr_h0 (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "dsdv_eng_rr_h1.lef": {
+  "base_sha256": "65f0fdaa2110de26cddde6e8aeeac24460f0b34ec1b8bf54221c435cf15b4eb8",
+  "sha256": "b287f4d58fb32d0b82f814896107221a90c46488c284c990c2db6420ac700223",
+  "md5": "516fa524cd53ad4f2b79d15790cb83bd",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB fb5089a9f370 for dsdv_eng_rr_h1 (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "dsdv_gunit_l0.lef": {
+  "base_sha256": "882829706629dd1d4e554beec379f4a1b42985a8d4ee75d58b293bc736d8a6ed",
+  "sha256": "e48c7c4569df63b52d14032dab5fe949bb388d1dbf0b812f0f4ea1a68234d9e1",
+  "md5": "b2316827531d44ce07c302fa10a077ec",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB c6afa1f282a0 for dsdv_gunit_l0 (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "dsdv_gunit_l0r.lef": {
+  "base_sha256": "5e3b2a06ffd8399634d7b83a79db8c3bb20ca0cca8a769edbb7bfa5f125c7848",
+  "sha256": "752a6bcc01a195fd087cf88a6e11182417b553481c55a5a845c6c245e9b613cf",
+  "md5": "a8aea803d0900d813238f48aa27a1c53",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 244d2bde6236 for dsdv_gunit_l0r (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "dsdv_gunit_l1.lef": {
+  "base_sha256": "8e721ade1f0a64df4ee2984faea96e88587a19643375a6be6f29f4c2b8503130",
+  "sha256": "9aaf3703ca487e8f84f51a18791e833f74407aa9330c326b1d0a8d4ab6d42fc5",
+  "md5": "00795859a58244db8e3713b80f8635ad",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB cce90e90465e for dsdv_gunit_l1 (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "dsdv_gunit_l1c.lef": {
+  "base_sha256": "6e914209b960896dcc62ee4ffe8bb3a86025cd49ee3b991708d2f511dd5476a9",
+  "sha256": "024cdd6f0cc21a30a6cbb720f4f1f90c6184eb66ce64b6a0a31e6b2f31967c05",
+  "md5": "199c477c420eec3bdfbd8351344443ab",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB c295dfdfac28 for dsdv_gunit_l1c (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "dsdv_gunit_l2.lef": {
+  "base_sha256": "2cac49497296e6bd3958aa8d57724b2762ae2914965769d8a6f82bf04ac71194",
+  "sha256": "54a7aa15f7a0dd07c3bee32bb160eb4aec99db1c9ab1283e567e1a6fc8ec436d",
+  "md5": "0d1b7809520b1ceef85f2c663abd1947",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB afaba7beabdd for dsdv_gunit_l2 (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "dsdv_gunit_l3.lef": {
+  "base_sha256": "f3af8724c2c3cda6acbbc19f67ce419a2b04c4ffa8a40d1f08e01a970962b2ca",
+  "sha256": "403387ac037a4e7e4002bf9484d4300d278dd7968ffb3e1bb59f8ae87ce85c9b",
+  "md5": "c768313b4149258afa951edfd813af8f",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 5385ccbde304 for dsdv_gunit_l3 (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "dsdv_gunit_l4.lef": {
+  "base_sha256": "a1d55c60edea7d15f710b802a32922f59b362916cddf9c0d4d0531cc9b6a775c",
+  "sha256": "79c486b40ff0a21c3df4b29657b56b2117ecd89341074f7f18388e1bbbb091c1",
+  "md5": "758cbda7a168120adf297672298f7363",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB bd39039f564b for dsdv_gunit_l4 (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "dsfd_bf_front_roots.lef": {
+  "base_sha256": "70aaf97be0cebc8b1a78acfe94ac364e2791a00212612f44d9190d955412667a",
+  "sha256": "58e6162e7710e8dca85dabf2cc045eb57933735e4cbeba0159e1a4a178985047",
+  "md5": "2d3cae473aff715a7aae6812cfae1a26",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB cf4bae456ed1 for dsfd_bf_front_roots (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "dsfd_node_LLd.lef": {
+  "base_sha256": "d4db37c56f4b8343e3bd7baed36b58e47a180ff1010d37d8f4c5e190d8e1efd1",
+  "sha256": "893a35dd57e26b30880feaa36ade1a82d82ddb57a7ada8f7f2e62158020268b5",
+  "md5": "fd5d66557bce17587446f195e57965ae",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 932488f00d60 for dsfd_node_LLd (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "dsfd_node_LLfd.lef": {
+  "base_sha256": "b6405c298205070be484d57bb1c4e25b92d375f31edfcf061646e854132153d1",
+  "sha256": "6ad2854d533fd2cd7c237ec26f6b2d73454cf59df7fce0562f4812eb05d7729a",
+  "md5": "6d7fe404a1f687862c943458f28be513",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB f9cb03b476b4 for dsfd_node_LLfd (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "ot_s81sl_ve_m_tpl.lef": {
+  "base_sha256": "d1253ccf988540e8ce501c584d745ebbb26de483e6fae81e03610bafa31da2b8",
+  "sha256": "58d7b89afa35fe9bf3b965a30c8efd42ed8471caefc706a69ac408c07dd89c8f",
+  "md5": "1c5bf6403f7fdc4e313bb6f02aeeba72",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 2e13f623b612 for ot_s81sl_ve_m (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "ot_s81sl_ve_s_tpl_w1728.lef": {
+  "base_sha256": "76b41f3caf7cd698b56b8a7a5544ffc19b3585123a8a7f2983ad1277b9388304",
+  "sha256": "27149f3ab4a12f8cd79eec68a9c0b2e307707b9ed3d2fac5a6bf9c58c15d05cb",
+  "md5": "0b9764a298f093565fecb153fa306031",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB cb9be51d939d for ot_s81sl_ve_s (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "ot_s81sl_vn_a_tpl.lef": {
+  "base_sha256": "7e1999201817af45e0c1e4071c0f0598527ee9562a506d34fec810768845e204",
+  "sha256": "fc26a51b7af5c4863e7778b9841a20a3d508d51855fc7014387f151e191871f7",
+  "md5": "c450e5095dddada966e1b87e5512242a",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 3dd80461ccd5 for ot_s81sl_vn_a (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "ot_s81sl_vn_b_tpl.lef": {
+  "base_sha256": "866dd8bcfc9356653d65607fd90c899831d12277056dbe698b63ceaf3a4f8956",
+  "sha256": "a03581d54e191db3bd490575e680c76ebf82c8de273abaa357bf472af5825e81",
+  "md5": "c040333e4991f920e76815408e510b6b",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 5f7472e81291 for ot_s81sl_vn_b (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "ot_s81sl_vq_tpl.lef": {
+  "base_sha256": "bcd1a6c6d1a9780c106d1c7fcda6b1446e1187d6a73dc685eb83c7301d10c5ef",
+  "sha256": "af4495c8cafb1ca6590ad92d8f37971800e33099d79b3e20e9e5a357fe8d2b15",
+  "md5": "87c115b8db112e08dba65095d0c57026",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 9e4df6ba54ba for ot_s81sl_vq (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "ot_s81sl_vsw_tpl.lef": {
+  "base_sha256": "9296977acd62dcc2a0f8178db68b2105b3115919592c5f4527d5594f35627fd9",
+  "sha256": "7ac7d2a15d3c55f127d0e97017aa700ec52910e032e9ba599a0e8749d37cab02",
+  "md5": "b13941f3b51d1a5fc96d50973b06d191",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 1b153a66d697 for ot_s81sl_vsw (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "ot_v41_bf16_half.lef": {
+  "base_sha256": "ee99b0590ce67acfe1a3d046bac34c1beb5a04dc42c33396341ab8e2bc7f2464",
+  "sha256": "73f63877c1f622f501a3fc0d6a4eb370d5a194bb0a8fa5570e266e6fae9e1d9a",
+  "md5": "e77ad706104fb94480e5bd098d2317ad",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 3f6755b8bc62 for ot_v41_bf16_half (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "ot_v41_rom_elem_q_qxpq_w10_gb_he.lef": {
+  "base_sha256": "2b6de51c97b5f915c861950b0d207ad9a4eb28b16259b4ec0667154ab15e09a7",
+  "sha256": "640662d03c36b3269ae0d56ac2597cc89a9a04edf3cb88de2864f793106d3b2a",
+  "md5": "8dcc925f250553577d79d32c8bff7977",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 8096babd0bb2 for ot_v41_rom_elem_q_qxpq_w10_gb_he (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "ot_v41_rom_elem_q_qxpq_w10_gb_hw.lef": {
+  "base_sha256": "996bfbfe9fcf3e5187858478efb7972b1e00c4e75ee66107dfdca6c54a52b3b6",
+  "sha256": "efc7969ea5cf66b70547251ed8e480c680e9a2006a1ef758877c9b39fad8030f",
+  "md5": "875f1035f4ef33b915f5dcbc55c49b6b",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 45250970cbb5 for ot_v41_rom_elem_q_qxpq_w10_gb_hw (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "dsdv_idx_tx_n32.lef": {
+  "base_sha256": "54748b045dc6745f238b67ba8aa0735024c647c0429fdacbcfbe1099d41306ab",
+  "sha256": "396516f68b693d09f354377fb551bfdc49d213aebdecf716498713d35cdeb3c4",
+  "md5": "004284c9c95c9325c601d315927536b1",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 5cf8b78f6ea4 for dsdv_idx_tx_n32 (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "dsfd_node_LLfu.lef": {
+  "base_sha256": "b84636b8bab94cd98341c52d1edd0fe1e96e5957f717376256507897a8e637bf",
+  "sha256": "aa011a7c9aa87a639831b90b9dd3c6092d551b3728de4d5b626a0457f47855c6",
+  "md5": "426cd1312bf1347d66d1584bab034e0f",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB db095894cb86 for dsfd_node_LLfu (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "dsfd_node_NNfu.lef": {
+  "base_sha256": "f4e0985f2836bdafb992d3954e6424b87fdd97dbdbdedd8d9c62d8667e0851de",
+  "sha256": "0b8086054c6d037fdb79876d7bb2a873b6d2a62d49646e6ae647233bd907efe7",
+  "md5": "6d9672ffe0ee8b5ffb31917d1a173b66",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 6a9459a0a974 for dsfd_node_NNfu (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "dsfd_qbank_S.lef": {
+  "base_sha256": "31134d920412b76acd31f36b6195237e6667d5bec854621b5dc32043a37c7035",
+  "sha256": "d781fd48e24091ec40ccc522ad6f6a1bcce25ce827cdba7e40da602376042bc8",
+  "md5": "1be6dd4fe3bf2c924b7a0219060c7f99",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 9449f1c8154a for dsfd_qbank_S (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "dsfd_rstg.lef": {
+  "base_sha256": "9c458cd0efdb8dee1215855023866a932a82952aba9da49b7c3c1e96be272a2e",
+  "sha256": "2294c81c03c40c02e9e04f66fb4a1047f2f93020477a4c1498be724dd33c7872",
+  "md5": "466c85395673f215d9ad45cfb713bc40",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 4491a8aa8e79 for dsfd_rstg (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "ot_s81_mu72_lnland.lef": {
+  "base_sha256": "ffda109aeb2993191617082565305d816c021fb4093ea6a3bb99d1e6e3e3a325",
+  "sha256": "4d4c05c9236068da1d6ee08fa3e9880e4e89663a08c0425ed7a87726cfc1f2ed",
+  "md5": "d86b1330db7252a29c9b436fdb081011",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB cdf96f7c0c91 for ot_s81_mu72_lnland (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "ot_s81_mu72_lnland_nst.lef": {
+  "base_sha256": "0c347e3a3d10684d1fadade88c57638c64b2d5ac2ff26572ebe48d639f94db24",
+  "sha256": "4688af338b529fafed4e47eb2da3ac78249880d1ba570ee7cf40c44665d2dbd5",
+  "md5": "f65a031a01e079504dc9ecdbbc7f7dfc",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 394a4bcc32e7 for ot_s81_mu72_lnland_nst (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "ot_s81_sstn_payload536.lef": {
+  "base_sha256": "5c14147f7d851126987c5a03532880a00070159f6655ad7b49b8b49aaff78381",
+  "sha256": "687d60adb75ca9e087a02f8bf2c81e4c5f27e29cbcc201dc93d7e9d49a8a25f7",
+  "md5": "03d3cd46791e3adaf18ab8a7e9f24833",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 4508bc7cafa2 for ot_s81_sstn_payload536 (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "ot_s81c_attn_hcore.lef": {
+  "base_sha256": "f6b367c80a314dbb63a6a5b95fa22b9ef984ca12aae44c207106a4109a8b0afd",
+  "sha256": "c852362c4031bc520a659861f88a0a9bc1e855886022476acde0f19bb534feff",
+  "md5": "920eb29de7f7a1f902d506c7a88156e5",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB b158a0182132 for ot_s81c_attn_hcore (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "ot_s81dv_eng_finish.lef": {
+  "base_sha256": "b51d28719ccc0ffafa3ccbfef9a8e19e92484feedf8c8d98fcd3bf0419f6b8f3",
+  "sha256": "1c380c720c490bf51883f1a2b2d79d921cb8722fbd185e6175e4de8b49e8b33b",
+  "md5": "5aafea4921608e311793197062e8216c",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 5a5c86d969e9 for ot_s81dv_eng_finish (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "ot_s81dv_norm_finish.lef": {
+  "base_sha256": "6dedab2a7bbd86c62e745efa3baccd6b2bcb8fcf40ce440a237ef3aa33f3a1a6",
+  "sha256": "556d1a06e57bdcde289600e70106773f6aad6415288f46d13e63b91c0d884f2c",
+  "md5": "fabf200a0cece74a216396a1015a855b",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 647beff11680 for ot_s81dv_norm_finish (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "ot_s81sl_egg.lef": {
+  "base_sha256": "6c4bb870c9c2f00f348a2b8d8c34a2786d4ba5b270d8c27cbaee644e36691b05",
+  "sha256": "465077c08cec00f995e6182ebb1380c29d86cc87f2d045b01532187698a14737",
+  "md5": "2937111159464ce7ca61e119b319b400",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 5ea83db0b52c for ot_s81sl_egg (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "ot_s81sl_egn.lef": {
+  "base_sha256": "c267ce72643325f719eaf12d256c5e303eb1128036091a9839738c8ba15c9e6c",
+  "sha256": "ec9ded748360149c4a4a07da10c74f26fd0163b38d636253fe5cfceac7480229",
+  "md5": "66f0be78deeeb12c6a5cc648baf254e7",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 1864cc3e9ddd for ot_s81sl_egn (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "ot_s81sl_vs.lef": {
+  "base_sha256": "95545c1475d73d0da43f0bdbd20fbf461a75915b92688e5c854fc5ebf53104e7",
+  "sha256": "1f4e20cb383c30a1b323232ff57656a9900358cdc356b59b5f6324f1fa7afbfc",
+  "md5": "afad86f519ad46cc07ee439d6820125e",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 812b98c5fe77 for ot_s81sl_vs (abstract_exact.py form, layers M4,M5, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "ot_s81sl_xrt1.lef": {
+  "base_sha256": "c1f0a4ab6350d4b5eafa5e44f64d222b3f9bcf4f11ce930ed879f8beceabcdbd",
+  "sha256": "aaece3e8b30176a778267fcf4166403bd58e6dd6d5bc49eb91a08fcf00cfb8de",
+  "md5": "b8a2b6314635fa6963204fd55628536b",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 6a1fb6f8764a for ot_s81sl_xrt1 (abstract_exact.py form, layers M4, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
+ },
+ "ot_s81sl_xrt3.lef": {
+  "base_sha256": "48c0189d3b710750a8a681ca509887402c256b3dbadb74e5cc88cacac2b1928c",
+  "sha256": "e92523e9490f80f6c5799a7dd35d5484deb7f8c4c144d980c0e755a854fe2432",
+  "md5": "a4def17fa30843c3d03f4949f0f94cf6",
+  "external": true,
+  "source": "ABSTRACT-EXPORT 12-18 (owner: fix abstracts at source from the signed DB): exact M4-M6 view of counted ODB 8509377be625 for ot_s81sl_xrt3 (abstract_exact.py form, layers M4, receipt verdict OK, pin_eol {}); store = content-addressed outside git"
  }
 }

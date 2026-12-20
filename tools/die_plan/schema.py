@@ -306,6 +306,13 @@ SCHEMA = {
                 "streets": {"type": "object"},   # 12.10c street rule config (streets.config: reach/width/raster/clock/hold/ft/fill, mode, enforce, note)
                 "layer_budget": {"type": "object", "additionalProperties": False, "properties": {
                     "partition_signal_max": _layer,
+                    # LAYER-DEFAULT 12-17 (stack13.resolve): the default routing stack is M1-M9 whatever these say.  stack_layers: 13 = the
+                    # default spelled out; any other value is a LOW stack (refused without OT_ALLOW_LOW_STACK + reason).  stack_exception =
+                    # the plan's listed M1-M10 / M1-M11 exception (a reason is required; OT_GEN_STACK13_MAX must name the same layer).
+                    "stack_layers": {"type": ["integer", "string"]},
+                    "require_signal_m9": {"type": "boolean"},
+                    "stack_exception": {"type": "object", "additionalProperties": False, "required": ["max", "reason"],
+                                        "properties": {"max": {"enum": ["M10", "M11"]}, "reason": {"type": "string", "minLength": 1}}},
                     "die_layers": {"type": "array", "items": _layer},
                     "die_use": {"type": "array", "items": {"enum": ["clock_spine", "pg", "ft_reserved", "reset"]}},
                     "cut_avail": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0,
@@ -652,9 +659,11 @@ SCHEMA = {
                                        "note": {"type": "string"},
                                        # S81-SERDES-PHY-3 (opt-in, gen_phys.pad_bumps): the pad IS this placed hard
                                        # part's pin (line side, no face flop, top pin on the macro pin)
+                                       # PAD-ABUT-SITE 12-19 (opt-in macro_pin.abut): the top pin ABUTS the macro pin from
+                                       # outside the macro instead of coinciding with it (kit_contract.abut_rect)
                                        "macro_pin": {"type": "object", "additionalProperties": False,
                                                      "required": ["inst", "pin"],
-                                                     "properties": {"inst": _name, "pin": _name}}}}},
+                                                     "properties": {"inst": _name, "pin": _name, "abut": {"type": "boolean"}}}}}},
                     "ft_slots": {"type": "array", "items": {
                         "type": "object", "required": ["name", "in_face", "out_face", "width"],
                         "additionalProperties": False,
@@ -1028,8 +1037,9 @@ SCHEMA = {
                     "core_m6_clear": {"type": "boolean"},
                     # clock_pin_access.py rule A: {master: pins.json of the signed child's BTerm shapes}; extra advertised ports are cut
                     "clock_pin_reconcile": {"type": "object", "additionalProperties": {"type": "string"}},
-                    # S81-COL-LANE 12-13 PAD-KEEPOUT (column types only, default off): the die pads (PG via sites on M7 straps, clock / reset
-                    # tap pads) are kept free of signal M8/M9 at route time (pad_keepout.tcl chained onto PRE_GLOBAL_PLACE / PRE_GLOBAL_ROUTE)
+                    # S81-COL-LANE 12-13 PAD-KEEPOUT: the die pads (PG via sites on M7 straps, clock / reset tap pads) are kept free of
+                    # signal M8/M9 at route time (pad_keepout.tcl chained onto PRE_GLOBAL_PLACE / PRE_GLOBAL_ROUTE, removed again at
+                    # POST_DETAIL_ROUTE).  S81-LEAF-OVF 12-17: the key decides for any type; absent = off
                     "pad_keepout": {"type": "boolean"},
                     # hard cores built on PLATFORM tracks (macros inside): a per-core placement offset puts their
                     # boundary pins on the plan tracks (COORD 10-23 08:36; A0: y +0.012)
@@ -4616,6 +4626,21 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
                        "properties": {"name": {"type": "string", "minLength": 1},
                                       "pins": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 3}},
                                       "site_um": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}}}}}}}
+
+# Duplicate only selected data slices of a fixed-depth packed lane pad in the staged kit.
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["lane_pad_fork"] = {
+    "type": "object", "additionalProperties": False,
+    "required": ["bound_sha256", "name", "tail", "slices", "sinks", "sites"],
+    "properties": {
+        "bound_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "name": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z_0-9]*$"},
+        "tail": {"type": "integer", "minimum": 2},
+        "slices": {"type": "array", "minItems": 1, "items": {
+            "type": "array", "minItems": 3, "maxItems": 3, "prefixItems": [
+                {"type": "string", "minLength": 1}, {"type": "integer", "minimum": 0}, {"type": "integer", "minimum": 0}]}},
+        "sinks": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "sites": {"type": "object", "minProperties": 1, "additionalProperties": {
+            "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": 0}}}}}
 
 # DIE-S81-92 R-COL-2 (B3x2): plan budgets that gen_phys already reads (gutter_block.tcl) were not in the schema -> G0 schema ERROR x3
 SCHEMA["properties"]["budgets"]["properties"]["gutter_block_um"] = {"type": "number", "exclusiveMinimum": 0}

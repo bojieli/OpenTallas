@@ -152,6 +152,11 @@ def translated(key, value, config_text, forms):
         return None
     if str(value) in [str(x) for x in f.get("noop") or []]:
         return True
+    if f.get("norm") == "g":                                # the generator writes the :g form (0.30 -> 0.3): compare normalised values
+        try:
+            value = format(float(str(value).strip()), "g")
+        except ValueError:
+            return False                                    # a non-number cannot have been written
     rx = re.compile(f["re"].replace("{v}", re.escape(str(value))), re.M)
     return bool(rx.search(config_text or ""))
 

@@ -76,47 +76,62 @@ def _signoff(path):
             record = hashlib.sha256(f.read()).hexdigest()
     except OSError:
         record = ""
-    bnd = (d.get("route") or {}).get("binding") or {}
+    bnd = (d.get("route") or {}).get("binding")
+    bnd = bnd if isinstance(bnd, dict) else {}
+    inputs = d.get("inputs") if isinstance(d.get("inputs"), dict) else {}
     libs = sorted({str(x) for c in (d.get("corners") or {}).values() if isinstance(c, dict) for x in c.get("macro_libs") or []})
     return {"record": record, "generated": d.get("generated"), "macro_libs": libs,
             "path": path, "t": _mtime(path), "verdict": d.get("verdict"), "setup": (ch.get("setup_tt") or {}).get("wns_ps"),
             "hold": hold, "internal": internal, "drc": (d.get("route") or {}).get("drc"), "probe": bool(d.get("probe")),
-            "odb": bnd.get("odb"), "odb_sha": bnd.get("odb_sha256"),
+            "odb": bnd.get("odb"), "odb_sha": bnd.get("odb_sha256"), "input_sha": inputs.get("odb_sha256"),
+            "bound_state": bnd.get("state"), "bound_drc": bnd.get("drc"),
             "reasons": [str(r)[:160] for r in (d.get("reasons") or [])[:4]]}
 
 
-S2_GLOBS = ("s2close/i*/eco/so_out/signoff.json", "s2close/i*/eco/*/so_out/signoff.json")
-
-
-def s2_bound(s, final_base=None):
-    """a stage-2 record counts only for the database it was measured on: the route binding names an existing odb, written no later than the
-    record (a database edited after the record is another database), whose sha256 prefix names the router's receipt files beside it
-    (route_binding.<sha16>.*), and (when S2CLOSE.json names one) that is the kept database's directory.  The ECO forks the routed database
-    on purpose, so the kit's own run/results odb is NOT the comparison: a stage-2 record never matches it."""
-    odb, sha = s.get("odb"), str(s.get("odb_sha") or "")
-    if not odb or len(sha) < 16 or not os.path.isfile(odb) or _mtime(odb) > s["t"] + 2:
-        return False
-    if final_base and os.path.dirname(odb) != final_base:
-        return False
-    return bool(glob.glob(os.path.join(os.path.dirname(odb), "route_binding.%s.*" % sha[:16])))
-
-
-def s2close_signoff(K):
-    """the stage-2 sign-off of the database the kit ended on.  s2close/S2CLOSE.json names it (final_signoff, the KEPT database: a later
-    iteration that was rolled back (RESTORE) also wrote an eco/so_out record, which describes a rejected database); without that pointer
-    (stage 2 still running, or it stopped before a final) the newest bound s2close/i*/eco/so_out record by mtime.  None when no record
-    is bound.  Found 12-16: type_status never looked here, so 36 of 141 SETUP rows showed the older first record."""
-    s2 = _json(os.path.join(K, "s2close", "S2CLOSE.json")) or {}
-    fin = s2.get("final_signoff")
-    if fin:
-        cands = [os.path.join(fin, "signoff.json")]
-    else:
-        cands = sorted({p for g in S2_GLOBS for p in glob.glob(os.path.join(K, g))}, key=_mtime, reverse=True)
-    for p in cands:
-        s = _signoff(p)
-        if s and s2_bound(s, s2.get("final_base") if fin else None):
-            return s
-    return None
+def s2close_signoff(K, newest=0):
+    """Only the kept result is authoritative. An unpointed ECO iteration can be a rollback."""
+    ptr = _json(os.path.join(K, "s2close", "S2CLOSE.json"))
+    if not isinstance(ptr, dict):
+        return None
+    fin, base = ptr.get("final_signoff"), ptr.get("final_base")
+    if not all(isinstance(d, str) and os.path.isabs(d) for d in (fin, base)):
+        return None
+    root = os.path.realpath(K)
+    record = os.path.join(fin, "signoff.json")
+    if any(os.path.commonpath((root, os.path.realpath(d))) != root for d in (record, base)):
+        return None
+    s = _signoff(record)
+    if not s or s["probe"] or s["t"] < newest or not s["internal"]:
+        return None
+    # Match signoff.ROUTE_VERIFIED. A report-only measurement is insufficient.
+    if s["bound_state"] not in ("BOUND-IDENTICAL", "BOUND-GEOMETRY", "BOUND-RECEIPT", "RECHECKED"):
+        return None
+    odb, sha = s["odb"], s["odb_sha"]
+    if not isinstance(sha, str) or not re.fullmatch("[0-9a-f]{64}", sha) or sha != s["input_sha"]:
+        return None
+    if s["bound_drc"] is None or s["bound_drc"] != s["drc"]:
+        return None
+    if not isinstance(odb, str) or not os.path.isabs(odb) or not odb.endswith(".odb"):
+        return None
+    if os.path.dirname(os.path.realpath(odb)) != os.path.realpath(base) or not os.path.isfile(odb):
+        return None
+    if _mtime(odb) > s["t"] + 2 or not glob.glob(os.path.join(glob.escape(base), "route_binding.%s.*" % sha[:16])):
+        return None
+    # The receipt can survive replacement of the ODB, even when mtime is preserved.
+    try:
+        digest = hashlib.sha256()
+        with open(odb, "rb") as f:
+            before = os.fstat(f.fileno())
+            for block in iter(lambda: f.read(1 << 20), b""):
+                digest.update(block)
+        after = os.stat(odb)
+    except OSError:
+        return None
+    if (before.st_dev, before.st_ino, before.st_ctime_ns) != (after.st_dev, after.st_ino, after.st_ctime_ns) or not before.st_size:
+        return None
+    if digest.hexdigest() != sha or ptr != _json(os.path.join(K, "s2close", "S2CLOSE.json")):
+        return None
+    return s if _signoff(record) == s else None
 
 
 def passes(s):
@@ -249,8 +264,8 @@ def probe_kit(rundir, design, base):
         out["so"] = sorted(got, key=lambda s: (gap(s), -s["t"]))[0]
         out["stage"] = "signoff"
         out["t"] = max(out["t"], max(s["t"] for s in got))
-    s2 = s2close_signoff(K)
-    if s2 and all(s2["t"] >= s["t"] for s in got):     # the newest measurement of the database the kit ended on
+    s2 = s2close_signoff(K, max((s["t"] for s in got), default=0))
+    if s2:
         out["so"] = s2
         out["stage"] = "signoff"
         out["t"] = max(out["t"], s2["t"])
@@ -585,6 +600,34 @@ def closeness(row):
     return (4, -RANK[st], max(0.0, SETUP_LIMIT - pen.get("grt_tt_est", pen.get("cts_setup", pen.get("place_setup", -1e6)))))
 
 
+def signed_exclusions(coord):
+    """COUNT-AUDIT I9 (R79): {(die short name, unit): why} of lanes/SIGNED-EXCLUDE.tsv -- the rows by which stage1_tally withholds a signed unit
+    (12-08 rulings: counted layout does not fit the die plan, built from older RTL).  The counter's signed set does not know them, so this
+    file counted them as signed (QC header 182 against the published 176)."""
+    out = {}
+    try:
+        with open(os.path.join(coord, "lanes/SIGNED-EXCLUDE.tsv")) as fh:
+            for ln in fh:
+                f = ln.rstrip("\n").split("\t")
+                if ln.strip() and not ln.startswith("#") and len(f) >= 3:
+                    out[(f[0], f[1])] = f[2]
+    except OSError:
+        pass
+    return out
+
+
+def apply_signed_exclude(rows, excluded):
+    """a unit with a SIGNED-EXCLUDE row is not signed (same rule as stage1_tally); marks r["excluded"]; returns the number changed"""
+    short = dict(DIES)
+    n = 0
+    for r in rows:
+        why = excluded.get((short.get(r["die"], r["die"]), r["type"]))
+        if why and r["signed"]:
+            r["signed"], r["any"], r["excluded"] = False, "yes", why
+            n += 1
+    return n
+
+
 def load_universe(here, coord, state_dir):
     """-> (rows {die, type, kind, names, signed, any}, totals) from the counter's cache + AGIdock index"""
     sys.path.insert(0, here)
@@ -626,6 +669,7 @@ def load_universe(here, coord, state_dir):
                 anyp = "no"
             rows.append(dict(die=die, type=name, kind=kind, names=names, signed=signed, any="yes" if signed else anyp, index_hit=bool(names & ix),
                              defect=sorted(set().union(*[defects.get(n, set()) for n in names]))))
+    apply_signed_exclude(rows, signed_exclusions(coord))
     return rows, cache
 
 

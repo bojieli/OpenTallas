@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hub_coord  # noqa: E402  (stdlib only; the name of the ledger-row baseline lives there)
 
 INPUTS = tuple("lanes/" + n for n in (
-    "COUNT-DO-NOT-COUNT.tsv", "COUNT-REVOKED.tsv", "SIGNED-EXCLUDE.tsv", "DIE-BOUND.tsv", "DB-OUTLINE.tsv", "SLOT-OUTLINES.tsv",
+    "CODEX-DNC-LIFT.tsv", "COUNT-DO-NOT-COUNT.tsv", "COUNT-REVOKED.tsv", "SIGNED-EXCLUDE.tsv", "DIE-BOUND.tsv", "DB-OUTLINE.tsv", "SLOT-OUTLINES.tsv",
     "OUTLINE-AGREED.tsv", "COUNT-ALIAS.tsv", "COUNT-OWNER-RETIRED.tsv", "DIE-OBLIGATION.tsv", "DIE-KEEPOUT-EXTRA.tsv", "SLOT-CHECK.tsv",
     "SLOT-CLEARED.tsv", "PCCLK-CHECK.tsv", "COLREPAIR-PROVEN.tsv", "LEC-UNIT.tsv", "LEC-EVIDENCE.tsv", "LEC-OVERRIDE.tsv",
     "COUNT-LEC-AUDIT.tsv", "SHORT-SCAN.tsv", "PWR-PRECHECK.tsv", "SIGNED-VERIFIED.tsv", "OLD-STACK.tsv", "RECORD-DB.tsv",
@@ -17,14 +17,16 @@ INPUTS = tuple("lanes/" + n for n in (
     # 12-10 21:46 hub loss: tables edited by hand after the last autosave were reverted by a sync; these are committed with the rest
     "EXCLUDE-LIFT-OK.tsv", "ROUTER-DRC-READ.tsv", "MDRC-WITNESS.tsv", "MARKS-JOBS.tsv", "M10-M11-EXCEPTIONS.tsv", "GATE-UNVERIFIABLE.tsv",
     "DIE-FIT.tsv", "DIEBAY-GATE.tsv", "DIEBAY-READBACK.tsv", "DRC-FRESH.tsv", "COLUMN-DECK.tsv", "COLUMN-DECK-WITHDRAWN.tsv",
-    "MDRC-COLUMN-OPENPINS.tsv", "STAGE1-SERIES.tsv", "COUNT-CHANGES.tsv",
+    "MDRC-COLUMN-OPENPINS.tsv", "STAGE1-SERIES.tsv", "COUNT-CHANGES.tsv", "DRC-PROVEN-SERIES.tsv", "CANDIDATES-WAITING.tsv",
     # PUBLISH-PATH-TRUTH 12-16, found by the REQUIRED/OPTIONAL partition test: the count READS these
     # three and Gate A now REQUIRES them, but they were outside this list -- so the one guarantee this
     # module exists to give (committed BEFORE they are read, so a checkout restore cannot drop a hand
     # edit) did not cover them.  They are tracked in coord git, but committed later and by someone
     # else, which is precisely the 12-08 flap that created this module.  Committing a clean file is a
     # no-op: dirty() only ever lists the modified and untracked ones.
-    "EXPORT-HOLD.tsv", "RECORD-PICK-LEGACY.tsv", "TYPE-STATUS.tsv",
+    "EXPORT-HOLD.tsv", "RECORD-PICK-LEGACY.tsv", "SWAP-ALLOWED.tsv", ".tally.last", "TYPE-STATUS.tsv", "UNIT-LEFT-ACK.tsv", "evidence/COUNTED-BYTES-GONE.tsv", "evidence/KV-TRIM-SPACING.tsv",
+    "evidence/SIGNED-DRC-SWEEP2/results.tsv", "evidence/SIGNED-DRC-SWEEP2/results-s81-other-lane.tsv",
+    "evidence/S81-DRC-SWEEP-RESULTS.tsv", "evidence/S81-FAM-RECORD-DRC-RESULTS.tsv",
     # COORD 12-16 (PUBLISH-PATH-TRUTH): the ledger-row baseline the collapse gate checks against is a
     # recorded INPUT of the count, not scratch.  Two reasons, and the second is the stronger one.
     #   1. durability: an untracked baseline can be dropped by a routine hub sync restore, and the

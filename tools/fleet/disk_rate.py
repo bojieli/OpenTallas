@@ -96,7 +96,7 @@ def top_writer_lane(host, run=None, root=LANE_ROOT):
 
 def hold_top_lane(host, run=None, switch_off=None):
     """-> post text.  COORD 11-17: NEVER cancel a running unit.  ALERT naming the top writer lane + its directory, and a per-host lane hold file
-    (~/.local/state/disk_eta_lanes: '<epoch> <dir>') that ot-run's probe reads: no NEW admission under that directory on that host (not --priority plan) until
+    (~/.local/state/disk_eta_lanes: '<epoch> <dir>') that ot-run's probe reads: ot-run only logs an ADVISORY for new work under that directory (admitted anyway; OT_RUN_ETA_HOLD=1 restores the hold, not --priority plan) until
     the hold is cleared (free space recovered: every run rewrites the file) or ~/.config/ot-disk-eta/OFF exists."""
     if os.path.exists(switch_off or STOP_OFF):
         return " LANE-HOLD disabled (OFF file)"
@@ -109,7 +109,7 @@ def hold_top_lane(host, run=None, switch_off=None):
         sh_host(host, "mkdir -p ~/.local/state && printf '%%d %%s\\n' $(date +%%s) %s > ~/%s" % (shlex.quote(path), LANE_HOLD_FILE), run, 60)
     except Exception as e:
         return " LANE-HOLD %s failed to write: %s" % (lane, str(e)[:80])
-    return " ALERT top writer lane %s (%s, %.0f GB written in the last hour): no new admission under it on %s until space recovers; running units untouched" % (lane, path, gb, host)
+    return " ALERT top writer lane %s (%s, %.0f GB written in the last hour) on %s: its scratch falls to the floor within the hour; ot-run logs an ADVISORY line for new work under it but still admits it (disk is not an admission limit, owner 12-13); nothing is held or stopped; running units untouched" % (lane, path, gb, host)
 
 
 def clear_lane_hold(host, run=None):
@@ -195,13 +195,22 @@ def level(hours):
     return 0 if hours is None else 3 if hours <= STOP_HOURS else 2 if hours <= AUTO_HOURS else 1 if hours <= HORIZON_H else 0
 
 
+def save_history(history):
+    """Keep the previous sample intact even if the cron deadline interrupts a write."""
+    os.makedirs(os.path.dirname(HIST), exist_ok=True)
+    tmp = f"{HIST}.{os.getpid()}.tmp"
+    with open(tmp, "w") as f:
+        json.dump(history, f)
+    os.replace(tmp, HIST)
+
+
 def main(post=True, now=None, pusher=None, stopper=None, clearer=None, holder=None, writers=None):
     now = now or time.time()
     try:
         h = json.load(open(HIST))
     except (OSError, ValueError):
         h = {"pts": {}, "alerted": {}}
-    alerts = []
+    pending = []
     for host in HOSTS:
         for disk, free in sample(host).items():
             k = host + "|" + disk
@@ -213,15 +222,24 @@ def main(post=True, now=None, pusher=None, stopper=None, clearer=None, holder=No
                     (clearer or clear_lane_hold)(host)        # recovered (or never held): the lane hold ends
             lv = level(pr[0] if pr else None)
             prev = h.setdefault("level", {}).get(k, 0)
-            h["level"][k] = lv
-            if lv > prev:                                   # one alert per state change (entering or escalating), never a repeat
-                h["alerted"][k] = now
-                alerts.append("DISK-RATE %s %s: free %.0f GB, falling %.0f GB/h, floor 50 GB in %.1f h (state %d, was %d)" % (host, disk, free / 1e9, pr[1], pr[0], lv, prev)
-                              + (holder or holders_text)(host, disk) + (writers or writers_text)(host) + auto_retire(host, disk, pr[0])
-                              + ((stopper or hold_top_lane)(host) if pr[0] <= STOP_HOURS and disk.endswith("scratch2") else ""))
-    os.makedirs(os.path.dirname(HIST), exist_ok=True)
-    json.dump(h, open(HIST, "w"))
-    for a in alerts:
+            if lv > prev:
+                pending.append((k, host, disk, free, pr, lv, prev))
+            else:
+                h["level"][k] = lv
+
+    # The 300 s cron budget can expire during a single lane scan. Publish every
+    # host's rate and persist its samples before starting any alert-side work.
+    # Keep the previous level for unfinished alerts so they remain eligible.
+    save_history(h)
+    alerts = []
+    for k, host, disk, free, pr, lv, prev in pending:
+        a = ("DISK-RATE %s %s: free %.0f GB, falling %.0f GB/h, floor 50 GB in %.1f h (state %d, was %d)" % (host, disk, free / 1e9, pr[1], pr[0], lv, prev)
+             + (holder or holders_text)(host, disk) + (writers or writers_text)(host) + auto_retire(host, disk, pr[0])
+             + ((stopper or hold_top_lane)(host) if pr[0] <= STOP_HOURS and disk.endswith("scratch2") else ""))
+        h["level"][k] = lv
+        h["alerted"][k] = now
+        save_history(h)
+        alerts.append(a)
         print(a)
         if post:
             subprocess.run(["bash", os.path.expanduser("~/coord/bin/post.sh"), "FLEET-OPS-R", a + " (cron disk_rate.py; read-only)"], capture_output=True, timeout=120)

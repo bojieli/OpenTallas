@@ -21,6 +21,9 @@ COLS = ["lane", "die", "classes", "agent", "last_post", "status", "integrator", 
 INTEGRATOR = {"S81": "COORD", "HEAD": "COORD", "QC": "QC-PUB", "KV": "COORD", "FLEET": "COORD"}
 # TABLE-HYGIENE 12-05: lanes also stamp "2026-12-05T08:14:30-08:00" / without the "- " bullet (CODEX-* posts were absent from LIVE-LANES.tsv)
 STAMP = re.compile(r"^(?:- )?(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})(?::\d{2})?(Z| UTC)?")
+# FLEET-FIX 12-17 (R78 C2): DIE-QC posts "- 17:46 DIE-QC ..." every 30 min with no date, so it read dead since 12-12.  A time-only stamp is read
+# only on the LAST such line of a file and anchored to the file's mtime (it must be within 90 min of it: the line is what the last write appended)
+TIME_ONLY = re.compile(r"^(?:- )?(\d{2}):(\d{2})(?::\d{2})?\s")
 DIE_TOKEN = re.compile(r"(?:^|[-_.])(S81|HEAD|QC|KV|FLEET)(?:[-_.]|$)", re.I)
 
 
@@ -59,14 +62,49 @@ def hub_stamp(day, hhmm, utc="", now=None):
     return "" if t > now + datetime.timedelta(minutes=10) else t.strftime("%Y-%m-%d %H:%M")
 
 
+def time_only_stamp(path, lines, now=None):
+    """-> "YYYY-MM-DD HH:MM" for the last undated "HH:MM" line of `lines` when the trailing run of them is a cadence, anchored to the mtime of `path`; "" otherwise"""
+    run = []                                 # the undated HH:MM lines after the last dated line, in file order
+    for ln in lines:
+        m = TIME_ONLY.match(ln)
+        if m:
+            hh, mm = int(m.group(1)), int(m.group(2))
+            if hh > 23 or mm > 59:           # "- 99:99 x" is not a time; it neither counts nor breaks the run
+                continue
+            run.append(hh * 60 + mm)
+        elif STAMP.match(ln):
+            run = []                         # a dated line after them is the newer evidence
+    # R78 PR-REVIEW-150 D3: ONE undated line proves nothing (a touch of a file at the same clock time on another day, rsync / git rewriting it,
+    # stamps it as today).  A cron-style cadence is the evidence: the last THREE undated times must strictly advance by 1 min .. 6 h each
+    # (one midnight wrap allowed); a single line or a flat / backwards series is ignored.
+    if len(run) < 3:
+        return ""
+    tail = run[-3:]
+    for x, y in zip(tail, tail[1:]):
+        gap = (y - x) % 1440
+        if not 1 <= gap <= 360:
+            return ""
+    try:
+        mt = datetime.datetime.fromtimestamp(os.path.getmtime(path), datetime.timezone(datetime.timedelta(hours=-8))).replace(tzinfo=None)
+    except OSError:
+        return ""
+    t = mt.replace(hour=run[-1] // 60, minute=run[-1] % 60, second=0, microsecond=0)
+    if t > mt + datetime.timedelta(minutes=10):
+        t -= datetime.timedelta(days=1)
+    return t.strftime("%Y-%m-%d %H:%M") if mt - t <= datetime.timedelta(minutes=90) else ""
+
+
 def last_post(posts_dir, lane):
     """newest stamp in posts/<lane>.md and in posts-auto/<lane>.md (the ot-run automatic lines, split out 12-05: a running job is still lane activity)"""
     last = ""
     for d in (posts_dir, posts_dir.rstrip("/") + "-auto"):
         try:
-            with open(post_file(d, lane), errors="replace") as fh:
+            pf = post_file(d, lane)
+            with open(pf, errors="replace") as fh:
                 seen = set()
-                for ln in fh:
+                lines = fh.readlines()
+                last = max(last, time_only_stamp(pf, lines))
+                for ln in lines:
                     m = STAMP.match(ln)
                     if m:
                         # LEDGER-INTEG 12-05: a line whose text (stamp removed) repeats an earlier line of the file is a templated heartbeat
@@ -84,8 +122,10 @@ def last_post(posts_dir, lane):
 def own_post(posts_dir, lane):
     """has the lane itself written a stamped line (posts-auto holds only ot-run's automatic job lines)"""
     try:
-        with open(post_file(posts_dir, lane), errors="replace") as fh:
-            return any(STAMP.match(ln) for ln in fh)
+        pf = post_file(posts_dir, lane)
+        with open(pf, errors="replace") as fh:
+            lines = fh.readlines()
+        return any(STAMP.match(ln) for ln in lines) or bool(time_only_stamp(pf, lines))
     except OSError:
         return False
 

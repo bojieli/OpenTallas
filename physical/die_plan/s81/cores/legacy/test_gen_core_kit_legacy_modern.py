@@ -34,6 +34,25 @@ def test_run_kit_templates():
     assert i_lint < i_sdc < i_fg < i_rf < i_ff < i_goal
 
 
+def test_routecut_force_reaches_the_container_in_the_modern_runner():
+    """ROUTECUT-FORCE 12-16: 'OT_ROUTECUT_FORCE=report run_kit.sh ...' sets the pre-CTS routing gate (routecut.tcl) to
+    report-only for one run; unset stays unset.  A --legacy-flow kit carries neither grt183_make.sh nor routecut.tcl
+    (core_flow.stage_grt183 runs under core_flow.apply, modern only), so it can never reach that gate and its bytes stay.
+
+    Contract, not an anchor grep: the new -e is placed before the -e HUID pair so stage1_resume.py's exact-string
+    CORE_EDITS anchor stays contiguous, and what is asserted is that the stage-1 retrofit behaves IDENTICALLY with and
+    without the forward.  (Measured: stage1_runner already reports fatal edits for this runner -- it is the KV/type
+    template that CORE_EDITS targets -- so asserting an empty fatal list would fail on main as well as here.)"""
+    sys.path.insert(0, str(HERE.parents[4] / "tools/autopilot"))
+    import stage1_resume as R  # noqa: PLC0415
+
+    leg, mod = G.run_kit(False), G.run_kit(True)
+    forward = '-e OT_ROUTECUT_FORCE="${OT_ROUTECUT_FORCE:-}"'
+    assert forward in mod and forward not in leg
+    for t in (leg, mod):
+        assert R.stage1_runner(t)[2] == R.stage1_runner(t.replace(forward + " ", ""))[2]
+
+
 @pytest.mark.skipif(not (G.S81 / "die_plan.json").is_file(), reason="sparse checkout without the S81 plan")
 def test_modern_vs_legacy_kit(tmp_path):
     leg = _gen(tmp_path / "leg", "--legacy-flow")

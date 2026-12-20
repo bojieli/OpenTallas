@@ -21,6 +21,7 @@ sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parents[1]))
 import schema as S  # noqa: E402
 import check as C  # noqa: E402
 import ft_corridor as FC  # noqa: E402
+import plan_prov as PROV  # noqa: E402
 from gen_phys import type_pins  # noqa: E402
 from placement_obstacles import placement_boxes  # noqa: E402
 from tools.die_trial.legal_sites import RowAllocator  # noqa: E402
@@ -303,7 +304,7 @@ def main():
                 s["regs_um"] = regs
                 rec.update(mode="regs", len_um=round(L, 1), max_slide_um=round(smax, 1))
             ledger.append(rec)
-    raw["note"] = "CLOCK-KV-R12 ft_nudge <- " + raw.get("note", "")[:200]
+    PROV.stamp(raw, "CLOCK-KV-R12", __file__, plan)   # main() rebinds argv to the positionals; use sys.argv
     Path(out).write_text(json.dumps(raw, indent=indent) + "\n")
     Path(ledger_f).write_text(json.dumps(ledger, indent=1) + "\n")
     print(f"slots {len(ledger)}; max slide {max([r.get('max_slide_um', 0) for r in ledger] or [0])} um; "

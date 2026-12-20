@@ -169,6 +169,36 @@ def drc_truth_gate(rec):
     return False, "absolute DRC count: " + str(t.get("count_rule") or t.get("error") or "not measured")
 
 
+def record_drc_mark(rec):
+    """COUNT-AUDIT (REVIEW R79, t15): -> the mark text of a record whose OWN DRC count rule (checks.drc_truth) is not met, else ''.  drc_truth_gate withholds the
+    routed+DRC tier for such a record, but tier ROUTED stays true and nothing reached the tally: 187 counted units failed their own rule with no mark.  A record
+    WITHOUT the section (every record counted before the classifier) and a record whose rule is met carry no mark; a mark is never a count change."""
+    t = ((rec or {}).get("checks") or {}).get("drc_truth")
+    if not isinstance(t, dict) or t.get("count_rule_ok") is True:
+        return ""
+    rule = str(t.get("count_rule") or "")
+    if rule.startswith("router DRC"):                    # router violations: the router_drc column already says it (28 live rows duplicated it)
+        return ""
+    if rule.startswith("NOT MEASURED") or not rule:      # the classifier did not run (CalledProcessError / PermissionError ...): a re-run, not a repair
+        said = str(t.get("error") or rule)
+        said = re.sub(r"^NOT MEASURED \(absolute DRC count did not run: ", "", said)
+        return "record DRC NOT MEASURED: %s" % (re.split(r"[:)]", said, maxsplit=1)[0].strip()[:60] or "no count rule recorded")
+    return "record DRC rule FAIL: %s of %s markers (router %s)" % (rule, t.get("report_markers", "?"), t.get("router_drc", "?"))
+
+
+def wire_top(rec):
+    """-> the highest metal layer number that carries SIGNAL / CLOCK wire in the record's own route evidence (0 = not recorded).  Read from checks.route_layer.wire_layers
+    (signoff.route_layer_check: {"M2": nets, ..., "M11": nets}), else the record's short_scan.wire_layers census; a layer counts only with a non-zero count.  COORD 12-19:
+    the old-stack mark is derived from this every publish, not from a hand-kept file (OLD-STACK.tsv listed only what layers_measured could measure: 5369 of 6637 UNMEASURED)."""
+    rec = rec or {}
+    for wl in (((rec.get("checks") or {}).get("route_layer") or {}).get("wire_layers"), (rec.get("short_scan") or {}).get("wire_layers")):
+        if isinstance(wl, dict) and wl:
+            tops = [int(k[1:]) for k, n in wl.items() if isinstance(k, str) and re.fullmatch(r"M\d+", k) and n]
+            if tops:
+                return max(tops)
+    return 0
+
+
 def kit_hooks_gate(rec):
     """SILENT-SKIP 12-08: -> (ok, note).  A record without a checks.kit_hooks section (older) is unchanged.  A kit that needs the PRL
     spacing hook but whose database carries the stock table (or whose table was not measured) is not ROUTED+DRC; tier ROUTED is unaffected."""
@@ -183,17 +213,124 @@ def kit_hooks_gate(rec):
     return False, "kit hooks: " + why
 
 
-def _scan_size_text(rec):
+def _scan_outline(rec, odb_sha):
+    """Minimal signoff keeps die_um in the detailed scan, outside checks.short_scan.
+    Never fill a summary from another database or replace an explicit measurement."""
     rec = rec if isinstance(rec, dict) else {}
-    scan = (rec.get("checks") or {}).get("short_scan") or rec.get("short_scan") or {}
-    wh = scan.get("die_um") if isinstance(scan, dict) else None
+    checks = rec.get("checks") or {}
+    summary = checks.get("short_scan") if isinstance(checks, dict) else None
+    detail = rec.get("short_scan")
+    scan = summary or detail
+    if not isinstance(scan, dict):
+        return None
+    if summary and "die_um" not in summary:
+        if not isinstance(detail, dict) or not isinstance(odb_sha, str) or not HEX64.fullmatch(odb_sha):
+            return None
+        for source in (summary, detail):
+            if source.get("odb_sha256") != odb_sha or source.get("verdict") != "PASS":
+                return None
+            if any(source.get(key, 0) != 0 for key in ("shorts", "short_pairs")):
+                return None
+        scan = detail
+    wh = scan.get("die_um")
+    if not isinstance(wh, (list, tuple)) or len(wh) != 2 or any(isinstance(v, bool) for v in wh):
+        return None
     try:
-        return "%gx%g" % (float(wh[0]), float(wh[1])) if wh else ""
-    except (TypeError, ValueError, IndexError):
-        return ""
+        size = tuple(float(v) for v in wh)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return size if all(math.isfinite(v) and v > 0 for v in size) else None
 
 
-def classify_record(rec, row, *, clean=False, scans=None, pwr=None, record_db=None, merged=None):
+def _scan_size_text(rec, odb_sha=None):
+    size = _scan_outline(rec, odb_sha)
+    return "%gx%g" % size if size else ""
+
+
+def read_recheck(lanes, row, bodies):
+    """Optional evidence for an INDEX record verified by record_bodies, never an unverified fallback."""
+    rid, db = row.get("record"), row.get("sha256")
+    if not all(isinstance(x, str) and HEX64.fullmatch(x) for x in (rid, db)) or rid not in bodies:
+        return None
+    root = Path(lanes) / "evidence/OPS-LANE/routed-rechecks" / rid
+    if not root.is_dir() or root.is_symlink():
+        return None
+    stem = "route_binding." + db[:16]
+    paths = [root / name for name in (stem + ".router.log", stem + ".drc.rpt", "drc_truth.json")]
+    try:
+        if any(p.is_symlink() or not p.is_file() or p.stat().st_size > 1 << 20 for p in paths):
+            return None
+        return tuple(p.read_bytes() for p in paths)
+    except OSError:
+        return None
+
+
+def verified_recheck(rec, db, evidence):
+    """A native RECHECKED zero is distinct from the original route's DRC count.
+    Require both the final database receipt and its independently measured absolute DRC."""
+    if not evidence or rec.get("verdict") != "SIGNED" or rec.get("schema") != "opentallas.signoff.v1":
+        return False
+    try:
+        log, report, raw = evidence
+        route, drc = rec["route"], rec["checks"]["drc"]
+        b = route["binding"]
+        if (b["schema"] != "opentallas.route_binding.v1" or b["state"] != "RECHECKED" or b["rechecked_state"] != "RECHECKED"
+                or drc["binding"] != "RECHECKED added=0" or drc["verdict"] != "PASS"
+                or not (route["drc_source"] == b["source"] == drc["source"])
+                or not b["source"].endswith("check_drc added 0 markers, 0 open nets")):
+            return False
+        antenna = rec["checks"]["antenna"]
+        if (antenna["verdict"] != "NOT RUN" or antenna["count"] is not None or antenna["source"] is not None
+                or route["antenna_nets"] is not None or route["antenna_source"] is not None
+                or b["antenna_source"] != "check_antennas on the final database"
+                or any(b[k] is not None for k in ("receipt", "iter0", "reason"))
+                or b["source"] != b["report_source"] + "; final DB differs from the router DB (nets): check_drc added 0 markers, 0 open nets"):
+            return False
+        truth = json.loads(raw)
+        if not (db == b["odb_sha256"] == rec["inputs"]["odb_sha256"] == drc["odb_sha256"] == rec["checks"]["short_scan"]["odb_sha256"] == truth["odb_sha256"]):
+            return False
+        seed, digest = b["seed"], b["digest"]
+        if (seed != drc["seed"] or {k: digest[k] for k in ("seed_digest", "final_digest", "equal", "added_fillers")} != drc["digest"] or not seed["anchor"] or seed["sha256"] == db
+                or digest["equal"] is not False or digest["seed_digest"] == digest["final_digest"]):
+            return False
+        hashes = (db, seed["sha256"], digest["seed_digest"], digest["final_digest"], truth["tool_sha256"], truth["geo_sha256"])
+        if not all(isinstance(v, str) and HEX64.fullmatch(v) for v in hashes):
+            return False
+        markers, opens = b["markers"], digest["opens"]
+        if type(opens["checked"]) is not int or opens["checked"] <= 0 or opens["first"] != []:
+            return False
+        zero = (route["drc"], b["drc"], b["report_drc"], b["added"], b["antenna"], markers["exempt"], digest["rejected"], opens["open"], opens["unresolved"],
+                drc["count"], drc["report_count"], drc["added"], drc["open_nets"], drc["antenna_measured"], truth["real_candidates"])
+        if not all(type(v) is int and v == 0 for v in zero):
+            return False
+        counts = [markers["seed"], markers["final"], truth["report_markers"], *truth["by_rule"].values(), *(truth["class_" + x] for x in "abcde")]
+        if not all(type(v) is int and v >= 0 for v in counts) or markers["final"] > markers["seed"]:
+            return False
+        if (truth["schema"] != "opentallas.drc_truth.v1" or truth.get("error") or truth["real_first"] != []
+                or markers["added"] != [] or markers["final"] != truth["report_markers"]
+                or markers["final"] != sum(truth["class_" + x] for x in "abcde")
+                or markers["final"] != sum(truth["by_rule"].values())):
+            return False
+        if (markers["exempt_first"] != [] or not isinstance(markers["file"], str)
+                or not markers["file"].endswith("/added_markers.rpt") or markers["file"] != drc["added_markers"]):
+            return False
+        totals = {"ARTIFACT-" + x: 0 for x in "ABCDE"}
+        for name, n in truth["by_rule"].items():
+            label, _, rule = name.partition(" ")
+            if label not in totals or not rule.strip() or not n:
+                return False
+            totals[label] += n
+        if any(totals["ARTIFACT-" + x] != truth["class_" + x.lower()] for x in "ABCDE"):
+            return False
+        ev = b["evidence"]
+        stem = "route_binding." + db[:16]
+        return bool(log and report == b"" and ev["log"] == stem + ".router.log" and ev["rpt"] == stem + ".drc.rpt"
+                    and ev["log_sha256"] == hashlib.sha256(log).hexdigest() and ev["rpt_sha256"] == hashlib.sha256(report).hexdigest())
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return False
+
+
+def classify_record(rec, row, *, clean=False, recheck=None, scans=None, pwr=None, record_db=None, merged=None):
     """-> dict(tier, reason, + columns).  rec: signoff record dict or None; row: INDEX row dict (die, element, record, sha256, status).
     clean: the counter already credits this row.  Pure: no file access."""
     from merged_drc_gate import record_db_sha
@@ -206,7 +343,7 @@ def classify_record(rec, row, *, clean=False, scans=None, pwr=None, record_db=No
                merged_drc=merged or ev["merged_drc"], label="EXTRACTED", timing_label="EXTRACTED",
                signed_off=bool(clean), routed=False, routed_drc=False, routed_timing=False, hash_bound=False, excluded=False,
                generated=str((rec or {}).get("generated") or ""),
-               scan_die_um=_scan_size_text(rec))                       # the record's own short-scan die size "WxH" (outline gate input), '' when absent     # R49-21: the record time, used by the tally to pick the newest of equal-evidence records
+               scan_die_um=_scan_size_text(rec, rsha))                       # the record's own short-scan die size "WxH" (outline gate input), '' when absent     # R49-21: the record time, used by the tally to pick the newest of equal-evidence records
 
     def done(reason):
         if out["signed_off"]:
@@ -216,7 +353,7 @@ def classify_record(rec, row, *, clean=False, scans=None, pwr=None, record_db=No
         else:
             top = NONE
         return dict(out, tier=top, reason=reason)
-    why = _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean)
+    why = _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean, recheck)
     if why:
         return done(("signed off by the counter; not ROUTED: " if clean else "") + why)
     out["routed"] = True
@@ -225,8 +362,11 @@ def classify_record(rec, row, *, clean=False, scans=None, pwr=None, record_db=No
     if not hook_ok:
         truth_ok, truth_note = False, hook_note
     out["routed_drc"] = ev["drc_router"] == 0 and truth_ok
+    out["record_drc"] = record_drc_mark(rec)
+    out["wire_top"] = wire_top(rec)
     out["routed_timing"] = out["timing_label"] == "EXTRACTED" and timing_passes(ev)
-    return done("routed export, hash-bound, router DRC %s recorded, short scan 0, powered" % ev["drc_router"]
+    source = "RECHECKED DRC 0 verified" if out.get("verified_recheck") else "router DRC %s recorded" % ev["drc_router"]
+    return done("routed export, hash-bound, %s, short scan 0, powered" % source
                 + ("" if truth_ok else "; routed+DRC withheld, " + truth_note))
 
 
@@ -261,7 +401,7 @@ def pin_metal_missing(rec, odb_sha=None):
     return "macro unit recorded without the pin-metal check result (sign-off tools older than 12-08 14:35Z): record again"
 
 
-def _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean=False):
+def _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean=False, recheck=None):
     """-> why the record is not ROUTED (tier 1), or None.  Mutates out for sidecar-filled columns."""
     from merged_drc_gate import record_db_sha
     no = lambda r: r
@@ -290,7 +430,17 @@ def _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean=Fa
     out["hash_bound"] = True
     src_ = str(ev["drc_router_source"] or "")
     # 12-09 COORD: a count the record took from a router receipt bound to these database bytes (route_binding.json; source says "receipt for these DB bytes")
-    if ev["drc_router"] is None or not ("5_2_route" in src_ or "receipt for these DB bytes" in src_ or src_ == "route.binding BOUND-RECEIPT odb %s" % rsha):
+    route = rec.get("route")
+    binding = route.get("binding") if isinstance(route, dict) else None
+    native = isinstance(binding, dict) and binding.get("state") == "RECHECKED"
+    # Existing rechecks with an actual 5_2_route.json source keep their normal route.
+    # A source substring cannot turn a record:drc binding into one of those records.
+    if native and not (binding.get("report_source") == "5_2_route.json" and src_.startswith("5_2_route.json; ")
+                       and src_ == binding.get("source") == route.get("drc_source")):
+        if not clean or ev["drc_router"] != 0 or not verified_recheck(rec, rsha, recheck):
+            return no("router DRC count from 5_2_route.json not recorded")
+        out["verified_recheck"] = True
+    elif ev["drc_router"] is None or not ("5_2_route" in src_ or "receipt for these DB bytes" in src_ or src_ == "route.binding BOUND-RECEIPT odb %s" % rsha):
         return no("router DRC count from 5_2_route.json not recorded")
     scan, shorts = ev["short_scan"], ev["short_scan_shorts"]
     if ev["short_scan_odb"] not in (None, rsha):
@@ -397,6 +547,11 @@ def drop_path_held(result, paths):
 
 
 NO_PIN_PAIR = "no pin-pair scan of this database"
+# PR #100: the scanner's conclusion changed (SCANNER_VERSION 2), so a stored scan of an older scanner is re-run; until it is, the
+# record is dropped for THAT reason, not for "no pin-pair scan" (a test pins the number equal to odb_short_scan.SCANNER_VERSION).
+NO_PIN_PAIR_RESCAN = "scanner version changed: re-scan pending"
+NO_PIN_PAIR_RESCAN_NOVER = NO_PIN_PAIR_RESCAN + " (no version recorded)"
+SCAN_SCANNER_VERSION = 2
 
 
 def _mandatory_evidence_candidate(result):
@@ -426,18 +581,30 @@ def _mandatory_evidence_candidate(result):
 def drop_unswept(result, rec, swept):
     """COORD 12-08: a routed record is taken in only with a block pin-to-pin check of its database (drt::check_drc reports no pin-pin
     overlap; scanners before d918ab17ac5 did not read block pins).  Evidence: a pins-only sweep result of the database, or the record's own
-    all-layer scan that says how many block pin shapes it read.
+    all-layer scan that says how many block pin shapes it read -- under checks.short_scan, or at top level for a stage-2-profile record.
     BUGFIX (COUNT-CHANGES flap, 12-15): gate on _mandatory_evidence_candidate, never on routed alone -- see that function's docstring."""
     if not _mandatory_evidence_candidate(result):
         return
-    if (result.get("odb_sha256") or "") in swept:                 # a non-zero result is dropped by drop_known_short
+    sha = result.get("odb_sha256") or ""
+    if sha in swept:                                              # a non-zero result is dropped by drop_known_short
         return
     rec = rec if isinstance(rec, dict) else {}
-    scan = ((rec.get("checks") or {}).get("short_scan") or rec.get("short_scan") or {})
-    if isinstance(scan, dict) and scan.get("verdict") == "PASS" and (scan.get("block_pin_shapes") or 0) > 0:
-        return
+    # BUGFIX 12-16: read BOTH places, as pin_metal_missing (above) and auto_export.routed_tier_pass already do for the macro landing result.
+    # A record written by the stage-2 / "minimal" profile keeps only a SUMMARY (verdict, shorts, no block_pin_shapes) under
+    # checks.short_scan and retains the FULL scan at top level, so the old `or` chain stopped at the summary, read 0 block pin shapes and
+    # dropped a record whose evidence sat in the next key (84 of 105 drops, 12-16).  Same binding guard as pin_metal_missing: a scan that
+    # names a database must name THIS one; one that names none stays as lenient as before.
+    for scan in ((rec.get("checks") or {}).get("short_scan"), rec.get("short_scan")):
+        if (isinstance(scan, dict) and scan.get("verdict") == "PASS" and (scan.get("block_pin_shapes") or 0) > 0
+                and scan.get("odb_sha256") in (None, sha)):
+            return
+    # a scan with no scanner_version at all is from before the number existed: older than any current scanner
+    ver = [scan.get("scanner_version") for scan in ((rec.get("checks") or {}).get("short_scan"), rec.get("short_scan"))
+           if isinstance(scan, dict) and scan.get("verdict") in ("PASS", "FAIL") and scan.get("odb_sha256") in (None, sha)
+           and (scan.get("scanner_version") is None or (isinstance(scan["scanner_version"], int) and scan["scanner_version"] < SCAN_SCANNER_VERSION))]
+    reason = NO_PIN_PAIR if not ver else (NO_PIN_PAIR_RESCAN if all(v is not None for v in ver) else NO_PIN_PAIR_RESCAN_NOVER)
     result.update(routed=False, routed_drc=False, routed_timing=False, routed_evidence=False, routed_drc_evidence=False,
-                  routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE, excluded=True, reason=NO_PIN_PAIR)
+                  routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE, excluded=True, reason=reason)
 
 
 SLOT_DIE = {"s81": "S81", "s81_head": "HEAD", "qwen_compute": "QC", "qwen_kvsys": "KV"}
@@ -742,11 +909,9 @@ def drop_wrong_outline(result, rec, outlines, aliases=None):
     changes, not what it does with them.  Stamps excluded=True on the UNREAD demotion so no later gate re-fires on this record."""
     if not _mandatory_evidence_candidate(result):
         return
-    rec = rec if isinstance(rec, dict) else {}
-    scan = ((rec.get("checks") or {}).get("short_scan") or rec.get("short_scan") or {})
     element = (aliases or {}).get((result.get("die"), result.get("element")), result.get("element") or "")   # 12-08: judged as the unit it counts for
     said = outline_verdict(outlines, result.get("die") or "", element, result.get("odb_sha256") or "",
-                           scan.get("die_um") if isinstance(scan, dict) else None)
+                           _scan_outline(rec, result.get("odb_sha256")))
     if said.startswith("MISMATCH"):
         # OWNER 12-13: a type routed at another outline than the current plan slot still counts at stage 1 (the plan change is separate from
         # the routing); the tally marks it (tally_marks.apply: slot_fit + die_obligation "plan row owed") instead of dropping the record.
@@ -961,7 +1126,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
     for r in rows:
         rec = bodies.get(r["record"]) or index_record(a, r, Path(coord) / "signed-store")
         c = classify_record(rec, r, clean=(r["die"], r["element"], r["record"], r["sha256"]) in clean, scans=scans, pwr=pwr,
-                            record_db=recdb, merged=merged_column(coord, r["record"], r["sha256"]))
+                            record_db=recdb, recheck=read_recheck(lanes, r, bodies), merged=merged_column(coord, r["record"], r["sha256"]))
         join_stage2_timing(c, rec, lanes, stage2.get(r["record"]))
         drop_known_short(c, held, scans)
         nest(c)
@@ -1047,7 +1212,7 @@ def rate_lines(items, stamp):
 
 COLS = ("tier", "signed_off", "routed", "routed_drc", "routed_timing", "die", "element", "record", "odb_sha256", "plan", "reason",
         "drc_router", "drc_fresh_check", "short_scan", "short_basis", "power", "power_label", "tt_ps", "ff_ps", "timing_label", "merged_drc", "label", "source", "stage2_record", "tier_basis", "signed_conflict",
-        "routed_evidence", "routed_drc_evidence", "routed_timing_evidence", "src", "repair_unproven", "archive_pending", "generated", "scan_die_um", "deck_mark", "deck_signed", "deck_hold")
+        "routed_evidence", "routed_drc_evidence", "routed_timing_evidence", "src", "repair_unproven", "archive_pending", "generated", "scan_die_um", "deck_mark", "deck_signed", "deck_hold", "record_drc", "wire_top")
 
 
 def to_tsv(items):

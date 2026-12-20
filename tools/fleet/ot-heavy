@@ -81,6 +81,7 @@ HEADROOM_GB=32
 [ -f "${OT_HEAVY_CONF:-/etc/ot-heavy.conf}" ] && . "${OT_HEAVY_CONF:-/etc/ot-heavy.conf}"
 D=/var/tmp/ot-heavy; mkdir -p $D 2>/dev/null; chmod 1777 $D 2>/dev/null
 UNIT="oth-$(id -un)-$$-$(date +%s)"
+_ramp_hold_logged=0
 waited=0; T0=$(date +%s)
 LASTRES=""
 # DIE_WATCHDOG_1021 (live since 10-21, restored to the repo 11-01 by FLOW-21: the 11:38 repo install dropped it): use the
@@ -98,9 +99,13 @@ die_burst_note() {
     tail -n 200 "$D/die-bypass.log" > "$D/die-bypass.log.tmp" 2>/dev/null && mv -f "$D/die-bypass.log.tmp" "$D/die-bypass.log" 2>/dev/null
   fi
   read -r _n _g < <(awk -v t="$_now" -v w="${DIE_BURST_WINDOW_S:-60}" '$1>t-w{c++; s+=$3} END{printf "%d %d\n", c, s}' "$D/die-bypass.log" 2>/dev/null)
-  if [ "${_n:-0}" -gt "${DIE_BURST_N:-4}" ]; then
+  local _over=""
+  if [ -n "${3:-}" ] && [ -n "${4:-}" ] && LC_ALL=C awk -v need="$3" -v free="$4" 'BEGIN {exit !(need+0 > free+0)}'; then
+    _over=" over budget (ceil_peak=${3}G free=${4}G)"
+  fi
+  if [ -n "$_over" ] || [ "${_n:-0}" -gt "${DIE_BURST_N:-4}" ]; then
     _av=$(awk '/MemAvailable/{printf "%d", $2/1048576}' "${OT_HEAVY_MEMINFO:-/proc/meminfo}" 2>/dev/null)
-    _m="$(date -Is) DIE-BURST WARNING: ${_n} die-class admissions on $(hostname) within ${DIE_BURST_WINDOW_S:-60} s, ${_g} GB declared in total, MemAvailable ${_av:-?} GB (die-class jobs skip the memory gate); latest $1"
+    _m="$(date -Is) DIE-BURST WARNING: ${_n} die-class admissions on $(hostname) within ${DIE_BURST_WINDOW_S:-60} s, ${_g} GB declared in total, MemAvailable ${_av:-?} GB (die-class jobs skip the memory gate); latest $1${_over}"
     echo "$_m" >> "$D/die-admit.log" 2>/dev/null
     echo "ot-heavy: $_m" >&2
   fi
@@ -163,14 +168,21 @@ while :; do
     _dbm="${DIE_BYPASS_MAX_GB:-16}"; _mi="${MEM%%.*}"
     if [ "${_dbm:-0}" = 0 ] || { [[ "$_mi" =~ ^[0-9]+$ ]] && [ "$_mi" -le "$_dbm" ]; }; then _dieby=1; fi
   fi
-  if [ "$_dieby" = 1 ]; then
+  # Even small die jobs need a ramp snapshot for the warning and admit log.
+  if [ "$_dieby" = 1 ] && ! [[ ${PEAK_RAMP_CHARGE:-0} =~ [1-9] && ${SIMPLE_ADMIT:-0} =~ [1-9] && ${SIMPLE_PEAK:-0} =~ [1-9] ]]; then
     GATE="OK $MEM die | DIECLASS_1125: die-level job admitted at once (no memory / load / CPU check; no MemoryMax, oom_score_adj -1000, nice 0)"
   else
-  GATE=$(THREAD_CAP_FACTOR="$_thread_cap_factor" timeout -k 2 30 /usr/local/bin/ot-heavy-reconcile --gate "$MEM" -- "$@" 2>/dev/null)
+  _gerr="$D/gate.err.$$"
+  GATE=$(THREAD_CAP_FACTOR="$_thread_cap_factor" timeout -k 2 30 /usr/local/bin/ot-heavy-reconcile --gate "$MEM" -- "$@" 2>"$_gerr"); _grc=$?
   fi
   V=${GATE%% *}; R=${GATE#* }; RES=${R%% *}; R=${R#* }; CLS=${R%% *}; WHY=${GATE#*| }
   case "$RES" in ''|*[!0-9]*) V="";; esac
   if [ "$V" != OK ] && [ "$V" != NO ]; then
+    # PR-REVIEW-189 B1: a gate that cannot run (a missing module, a crash) must not look like a working one: one stderr line, a line in admit.log and a counter
+    # file ($D/gate-unavailable.count) every time the plain rule below is used
+    echo "ot-heavy: GATE UNAVAILABLE on $(hostname): ot-heavy-reconcile --gate rc=$_grc ($(head -c 300 "$_gerr" 2>/dev/null | tail -n 1 | tr -d '\n')): admitting by the plain rule" >&2
+    echo "$(date -Is) $UNIT GATE UNAVAILABLE rc=$_grc: $(head -c 300 "$_gerr" 2>/dev/null | tail -n 1 | tr -d '\n')" >> "$D/admit.log" 2>/dev/null
+    echo $(( $(cat "$D/gate-unavailable.count" 2>/dev/null || echo 0) + 1 )) > "$D/gate-unavailable.count" 2>/dev/null
     # the gate did not answer (python or the size table broken): the plain rule, every unit charged its reservation
     RES=$MEM; CLS="?"; avail=$(awk '/MemAvailable/{print int($2/1048576)}' /proc/meminfo); grow=0
     for f in "$D"/res.*; do
@@ -400,10 +412,30 @@ while :; do
     echo "${OT_HEAVY_THREADS:-8}" > "$D/thr.$UNIT"   # LOADGATE_1110: counted as fresh load for LOAD_FRESH_S
     echo "${OT_HEAVY_THREADS:-8}" > "$D/cthr.$UNIT"   # THREADCAP_1116: committed for as long as res.$UNIT exists
     echo "$MEM $CLS" > "$D/meta.$UNIT"
+    # FLEET-FIX 12-17: the per-host reserved-memory ledger (written under admit.lock; the gate charges the unramped part of every die / plan / bypass entry)
+    _prio=ordinary
+    case "${OT_HEAVY_PRIO:-}" in plan|die) _prio=$OT_HEAVY_PRIO;; esac
+    case "$WHY" in PLAN_BYPASS*) _prio=bypass;; PLAN_PRIO*) _prio=plan;; esac
+    # PR-REVIEW-189 S2: the class the GATE gave the job (die / plan / bypass by command line too) is what the ledger records
+    case "$GATE" in *"class="*) _gc=${GATE##*class=}; _gc=${_gc%%]*}; case "$_gc" in die|plan|bypass) _prio=$_gc;; esac;; esac
+    /usr/local/bin/ot-heavy-reconcile --ledger-add "$UNIT" "$MEM" "$CLS" "$_prio" 2>/dev/null || true
     [ "$RES" != "$MEM" ] && echo "$(date -Is) $UNIT DOWNSIZE request ${MEM}G -> reserved ${RES}G (${WHY##*; })" >> "$D/admit.log"
-    A=${WHY#*available }; G=${WHY#*growth charged }
-    echo "$(date -Is) $UNIT mem ${MEM}G avail ${A%% *}G grow ${G%% *}G: $*" >> "$D/admit.log"
-    [ "$_dieclass" = 1 ] && die_burst_note "$UNIT" "$MEM"
+    # FLEET-FIX 12-17: the real figures come from the gate's machine-readable tail [avail=N grow=N ledger=N]; the old text parse printed the literal
+    # labels "SIMPLE_PEAK:G" / "PLAN_PRIO:G" (no "available " / "growth charged " in those lines).  The plain-rule fallback keeps its own text.
+    case "$GATE" in
+      *"[avail="*) _f=${GATE##*\[avail=}; A=${_f%% *}; _f=${_f#*grow=}; G=${_f%% *}; _f=${_f#*ledger=}; LG=${_f%%]*};;
+      *) A=${WHY#*available }; A=${A%% *}; G=${WHY#*growth charged }; G=${G%% *}; LG=0;;
+    esac
+    # FLEET-FIX 12-19 (R5): PEAK_RAMP_CHARGE=1 adds charged_growth / ceil_peak / free (gate tail) to the line so the decision can be replayed; OFF = line unchanged
+    _rf="" _cp="" _fr=""
+    case "$GATE" in *"charged_growth="*)
+      LG=${LG%% *}  # The tail includes class= after ledger=. Keep OFF logs unchanged.
+      _cg=${GATE##*charged_growth=}; _cg=${_cg%% *}; _cp=${GATE##*ceil_peak=}; _cp=${_cp%% *}; _fr=${GATE##*free=}; _fr=${_fr%% *}
+      _rf=" charged_growth=${_cg}G ceil_peak=${_cp}G free=${_fr}G";;
+    esac
+    echo "$(date -Is) $UNIT mem ${MEM}G avail ${A}G grow ${G}G${_rf}: $*" >> "$D/admit.log"
+    [ "${LG:-0}" != 0 ] && echo "$(date -Is) $UNIT LEDGER charged ${LG}G of earlier die / plan jobs at admission ($_prio)" >> "$D/admit.log"
+    [ "$_dieclass" = 1 ] && die_burst_note "$UNIT" "$MEM" "$_cp" "$_fr"
     flock -u 8; exec 8>&-
     # v7: say that the command starts NOW (after a wait, or for ot-run, which refuses to report an exit status of a
     # command it never saw start)
@@ -487,7 +519,9 @@ while :; do
       [ "${KIT_NICE:-10}" != 0 ] && _NI=(nice -n "${KIT_NICE:-10}")   # KITNICE_1125: --crit kit stages too (CPUWeight 1000 stays)
     fi
     if [ "${OT_HEAVY_PRIO:-}" = proof ] || /usr/local/bin/ot-heavy-reconcile --is-proof -- "$@"; then : > "$D/proof.job.$$"; fi   # PROOF-PRIO-1119: ot-oom-age guard spares this job while a wave job can be the victim
-    if [ "${OT_HEAVY_PRIO:-}" = plan ]; then : > "$D/plan.job.$$"; fi   # PLANBYPASS_1114: ot-oom-age sets this job's openroad/yosys/python processes to -1000 (marker = launcher pid)
+    # FLEET-FIX 12-17: the marker is also written for a job the gate classified as plan (PLAN_BYPASS / PLAN_PRIO by command line); before, only the env flag wrote it, so
+    # ot-oom-age never protected those (the live a8 eco_pad run had 0 plan.job markers while PLAN_PRIO-admitted)
+    if [ "${OT_HEAVY_PRIO:-}" = plan ] || [ "${_prio:-}" = bypass ] || [ "${_prio:-}" = plan ]; then : > "$D/plan.job.$$"; fi   # PLANBYPASS_1114: ot-oom-age sets this job's openroad/yosys/python processes to -1000 (marker = launcher pid)
     # Pass argv verbatim. The payload shell owns variable expansion.
     if [ "$_short" = 1 ]; then
       # Keep the lease in this waiting parent: systemd may close inherited FDs.
@@ -496,6 +530,11 @@ while :; do
       _rc=$?; exec 9>&-; exit "$_rc"
     fi
     exec systemd-run --user --scope -q --expand-environment=no --unit="$UNIT" "${_MM[@]}" "${_CW[@]}" -- "${_NI[@]}" "${_OTX[@]}" "$@"
+  fi
+  # Canary evidence: count a unit once, after priority overrides. A later
+  # successful admission remains a separate record in admit.log.
+  if [[ "$_ramp_hold_logged" = 0 && "$GATE" = "NO "*" | PEAK_RAMP_CHARGE: "* ]]; then
+    echo "$(date -Is) $UNIT RAMP_HOLD mem ${MEM}G $GATE" >> "$D/ramp-hold.log" && _ramp_hold_logged=1
   fi
   flock -u 8; exec 8>&-
   case "$WHY" in "load cap:"*|"load gate:"*) _wf=load;; "short pool:"*) _wf=short-slot;; "io gate:"*) _wf=io;; *) _wf=memory;; esac

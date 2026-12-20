@@ -276,6 +276,12 @@ def apply(text, rows):
             inserts.append((dl + 1, [f"    wire {rng}{WC};  // {TAG}"]))
             rep.append(dict(relay=inst, copy=cname, sinks=sorted(sinks), readers=len(hit), D=int(c.get("D", 0)),
                             **({"kept": True} if S["mod"] in KEEP_COPY else {})))
+        if seen and readers.keys() - seen and S["mod"] == "ot_dp_dly":
+            # opt_merge can fold an unkept original into its kept copy.  Protect
+            # both banks when the original still has consumers (e.g. KV hub_C).
+            j = S["lines"][0]
+            edits[j] = re.sub(r"^(\s*(?:\(\*.*?\*\)\s*)?)ot_dp_dly\b", r"\1ot_dp_dly_keep",
+                              edits.get(j, N.lines[j]))
     lines = [edits.get(j, ln) for j, ln in enumerate(N.lines)]
     for pos, block in sorted(inserts, key=lambda x: -x[0]):
         lines[pos:pos] = block
@@ -289,7 +295,12 @@ def copies_distinct(text, rep):
     bad = []
     for r in rep:
         if r.get("kept"):
-            continue                    # an ot_dp_dly_keep copy: kept registers are never merged
+            original = N.st[N.by_inst[r["relay"]]]
+            copy = N.st[N.by_inst[r["copy"]]]
+            if copy["mod"] != "ot_dp_dly_keep" or (original["mod"] != "ot_dp_dly_keep"
+                                                   and N.consumers(original["ports"]["q"])):
+                bad.append((r["relay"], r["copy"]))
+            continue
         a, b = N.st[N.by_inst[r["relay"]]]["ports"], N.st[N.by_inst[r["copy"]]]["ports"]
         if all(a.get(p) == e for p, e in b.items() if p != "o"):
             bad.append((r["relay"], r["copy"]))

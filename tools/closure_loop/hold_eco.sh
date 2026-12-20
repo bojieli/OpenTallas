@@ -102,10 +102,14 @@ fi
 # config.mk as ROUTE_CFG; without it a missing config.mk is reported loudly.
 RCFG=${ROUTE_CFG:-$(dirname $(dirname $(dirname $(dirname $RB))))/config.mk}
 [ -f "$RCFG" ] || echo "OT_ECO WARNING: route config $RCFG missing -> layer cap / face-pin keepout of the route NOT applied" | tee -a "$OUT/eco.log"
+# S81-LEAF-OVF #168 / review-168 N1: BEHAVIOUR CHANGE for every kit, not only pad-keepout kits: the two hook scans below read
+# `override export` and `:=` lines too (a kit's chained hooks: grt_pre_nonport.tcl, macro_ff_pre_grt.tcl, pad_grt_pre.tcl, ...), so ECO_PK /
+# ECO_MEG can now switch on for a kit whose chained hook carries a face-pin keepout or macro-edge guard.  Measured 12-17 (read-only, all 8
+# fleet hosts): 13,427 of 192,225 config.mk files have such lines; ECO_PK / ECO_MEG change for none of them (counted kits: 297 located, 0).
 if [ -z "${ECO_PK:-}" ]; then
   ECO_PK=0
   if [ -f "$RCFG" ]; then
-    for hk in $(sed -n 's/^export \(PRE_GLOBAL_ROUTE_TCL\|POST_DETAIL_ROUTE_TCL\) *= *//p' "$RCFG"); do
+    for hk in $(sed -n 's/^\(override \)\{0,1\}export \(PRE_GLOBAL_ROUTE_TCL\|POST_DETAIL_ROUTE_TCL\) *:\{0,1\}= *//p' "$RCFG"); do
       case "$hk" in *_pk.tcl|*pinko*|*stn_pin_keepout*) ECO_PK=1;; esac
       for hf in $(find "$(dirname "$RCFG")/.." -maxdepth 3 -name "$(basename "$hk")" 2>/dev/null); do  # chained hook (rm_chain_*)
         grep -q -E 'stn_pin_keepout|pinko_add|_pk\.tcl' "$hf" && ECO_PK=1
@@ -118,7 +122,7 @@ fi
 if [ -z "${ECO_MEG:-}" ]; then
   ECO_MEG=0
   if [ -f "$RCFG" ]; then
-    for hk in $(sed -n 's/^export \(PRE_GLOBAL_ROUTE_TCL\|POST_DETAIL_ROUTE_TCL\) *= *//p' "$RCFG"); do
+    for hk in $(sed -n 's/^\(override \)\{0,1\}export \(PRE_GLOBAL_ROUTE_TCL\|POST_DETAIL_ROUTE_TCL\) *:\{0,1\}= *//p' "$RCFG"); do
       for hf in $(find "$(dirname "$RCFG")/.." -maxdepth 3 -name "$(basename "$hk")" 2>/dev/null); do
         if grep -q 'macro_edge_via_guard' "$hf"; then ECO_MEG=1; fi
         for sf in $(grep -o '/src/[^ ;"]*\.tcl' "$hf" | sed 's|^/src/||'); do   # one level down: a kit wrapper that sources it
@@ -130,6 +134,8 @@ if [ -z "${ECO_MEG:-}" ]; then
 fi
 echo "OT_ECO macro-edge via guard in the re-route: $ECO_MEG" | tee -a "$OUT/eco.log"
 PK_ENV=(-e OT_ECO_PK=$ECO_PK -e OT_ECO_MEG=$ECO_MEG)
+# S81-LEAF-OVF F5: the die pad keepout is decided inside hold_eco.tcl from the block itself (OT_PAD_KEEPOUT_ROUTE); OT_PAD_ECO=0/1 overrides
+[ -z "${OT_PAD_ECO:-}" ] || PK_ENV+=(-e OT_PAD_ECO=$OT_PAD_ECO)
 # Recover the source-pinned M6 stub depth from the kit hook, including old
 # kits whose hook predates the explicit add/remove API. Never toggle it.
 M6_STUB=$(python3 "$CLD/m6_stub_config.py" "$RCFG")

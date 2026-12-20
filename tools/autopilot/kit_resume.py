@@ -29,6 +29,7 @@ a source on a host we cannot reach) -> full rebuild.  Stdlib only: the same file
 fleet host (python3 - <args> < kit_resume.py).
 """
 import errno
+import fnmatch
 import hashlib
 import glob
 import json
@@ -62,6 +63,9 @@ SKIP_TOP |= {"FAIL_PREFLOOR"}
 # P-STAGE-REFRESH-REWRITES-CONSUMED-INPUT (2.14, SHARED-LAUNCH 11-29): every top-level stamp the flow tooling rewrites at a stage is bookkeeping, never a
 # kit input (ot-tools-sync KIT_STAMP_RE: .rt_launch_ok, rt_pin*, kit_env_provenance.json, *stamp*).  RUN_BIND_FILE alone was named; the next stamp would
 # have refused every reviewed resume the same way.  Atomic-write temp names of a stamp (.<stamp>.<pid>) are covered too.
+# FALSE-DISCARD 12-17: stage1_fast.py's own outputs (the stage1_fast.on flag, an abstract_exact.py renamed to abstract_exact.py.s1deferred) are written after the stages ran and
+# are inert for every stage database: counted as inputs they were "newer than synth, no baseline" and threw a good checkpoint away.  Only those two exact names, and only while no
+# kit file outside the guard blocks names them (a hook config.mk sources under that name is a real input): see fast_stamp_names / drop_fast_stamps.
 STAMP_RE = re.compile(r"^\.?(?:rt_launch_ok|rt_pin.*|kit_env_provenance\.json|.*stamp.*)$", re.I)
 
 
@@ -143,6 +147,130 @@ RUNNER_VARS = {
     "OT_PREGRT_HOLD_R2R_CHUNK_BUFS": "cts",
     "OT_PREGRT_SKIP_SETUP_PS": "cts",
 }
+# GRT-FLOW-FIX 12-16 (OUTLINE lane, S81-DSDV-OUTLINE): the GRT overflow stop / residual-allowance knobs are read only by the global-route stage (grt183_make.sh and
+# failfast_rules.py, which the stage runs, and the Tcl gates it installs in 5_1_grt): changing one cannot change synth / floorplan / place / cts.  STAGE_LOCAL_GRT
+# is the one list: RUNNER_VARS below (var -> grt) and auto_plan's config.mk content check both read it.
+STAGE_LOCAL_GRT = ("OT_GRT_ABORT", "OT_GRT_ABORT_ITER", "OT_GRT_ABORT_ITER_OVF", "OT_GRT_ABORT_FINAL_OVF", "OT_GRT_ABORT_FALL_SPAN", "OT_GRT_ABORT_FALL_PCT",
+                   "OT_GRT_ABORT_LAST_WAIT", "OT_GRT_RESID_MAX", "OT_GRT_RESID_BINS", "OT_GRT_RESID_SINGLE")
+RUNNER_VARS.update({v: "grt" for v in STAGE_LOCAL_GRT})
+_KNOB = (r"[ \t]*(?:override[ \t]+)?export[ \t]+(?:%s)[ \t]*[:?]?=[ \t]*-?\d+[ \t]*(?:#[^\n\r]*)?(?<!\\)\r?(?:\n|\Z)" % "|".join(STAGE_LOCAL_GRT))
+# a knob line: a PLAIN integer value only (the one failfast_rules.config_values reads) -- a value with make syntax ($(eval ...), $(shell ...), backticks, `;`, a continuation) has side
+# effects on the rest of config.mk or on every make run, so such a line is not stripped and the file no longer equals the known-unchanged sha.  Its own `# comment` may not end in a
+# backslash (make joins the next line to it), and the line end may be CRLF.
+STAGE_LOCAL_LINE_RE = re.compile("^" + _KNOB, re.M)
+# the same, with the whole-line comments and blank lines directly above it (no-ops for make unless they end in a backslash: then they are not matched and the guard below refuses)
+STAGE_LOCAL_BLOCK_RE = re.compile(r"^(?:[ \t]*(?:#[^\n\r]*)?(?<!\\)\r?\n)*" + _KNOB, re.M)
+_CONTINUED = ("\\\n", "\\\r\n")
+
+
+_BLOCK_OPEN = re.compile(r"^[ \t]*(?:(?:override|export)[ \t]+)*(?:define\b|ifeq\b|ifneq\b|ifdef\b|ifndef\b)")
+_BLOCK_CLOSE = re.compile(r"^[ \t]*(?:endef\b|endif\b)")
+
+
+def _make_block_depth(prefix):
+    """> 0 when the end of `prefix` lies inside a make `define ... endef` or `ifeq / ifneq / ifdef / ifndef ... endif` block: a knob line there is not a plain top-level assignment (it may be
+    the text of a macro, or conditional).  Nesting is counted over the lines of the prefix (comment lines skipped); an unbalanced file reads as inside"""
+    depth = 0
+    for ln in prefix.splitlines():
+        if ln.lstrip().startswith("#"):
+            continue
+        if _BLOCK_OPEN.match(ln):
+            depth += 1
+        elif _BLOCK_CLOSE.match(ln):
+            depth = max(0, depth - 1)
+    return depth
+
+
+def config_without_stage_local(text):
+    """config.mk text without its stage-local GRT knob lines: the variants of it an earlier (pre-edit) file can have been (the knob lines appended or edited later), with or without
+    the comment / blank lines directly above them.  [] when a knob line follows a line ending in a backslash (it is that line's CONTINUATION for make: PLACE_DENSITY = "0.4 export
+    OT_GRT_ABORT = 0"), LF or CRLF: no stripped variant of the file may then be offered as the earlier one"""
+    for rx in (STAGE_LOCAL_LINE_RE, STAGE_LOCAL_BLOCK_RE):
+        if any(text[:m.start()].endswith(_CONTINUED) or _make_block_depth(text[:m.start()]) for m in rx.finditer(text)):
+            return []
+    out = []
+    blocks = list(STAGE_LOCAL_BLOCK_RE.finditer(text))
+    most = max([len(m.group(0).splitlines(True)) - 1 for m in blocks] or [0])
+    for j in range(most + 1):          # j = how many of the comment / blank lines directly above each knob were appended with it (the earlier ones belong to the baseline)
+        def drop(m, j=j):
+            lines = m.group(0).splitlines(True)
+            return "".join(lines[:max(0, len(lines) - 1 - j)])
+        stripped = STAGE_LOCAL_BLOCK_RE.sub(drop, text)
+        base = stripped.rstrip("\r\n")
+        out += [stripped, base, base + "\n"]
+    return list(dict.fromkeys(out))
+
+
+CONFIG_VARS_KEY = "__config_vars__"     # in the baseline: {"sha": sha of config.mk, "vars": parse_config of it} = the variables the checkpoint was built with
+
+
+CONFIG_VARS_CAP = 400
+PLAIN_VALUE_RE = re.compile(r"[A-Za-z0-9_.+\-/:=,@% #\n]*")
+
+
+def config_change_after(base, config, texts, stage, s):
+    """KNOWN LIMITS (the safe direction is always a discard; these are the cases where this keeps a checkpoint it could not prove): a COMPUTED name (K = ABORT, then
+    PLACE_DENSITY = $(OT_GRT_$(K))) never mentions the changed name literally, and a variable first read by a hook through a name built at run time is not seen.  The reference
+    closure is cubic in the number of variables (100 variables 0.07 s, 600 variables 18.6 s): real configs are far smaller, and past CONFIG_VARS_CAP variables the file is a
+    synth input again (printed, never silent).
+    FALSE-DISCARD 12-17: True when config.mk differs from the baseline ONLY in variables whose first reader is a step after s (or a gate).  config_only_stage_local needs
+    the knob lines to be ABSENT from the baseline text; a knob that was already there with another value (OT_GRT_ABORT = 1 -> 0), or any other later-stage variable, fails it.  The
+    baseline keeps the parsed variables beside the sha.  False when no snapshot matches the baseline sha (the file is then a synth input, as before), when only comments or
+    spacing differ; a free-form (non-assignment) line is a synth variable (config_var_stages), so it discards."""
+    snap = base.get(CONFIG_VARS_KEY)
+    if not isinstance(snap, dict) or not base.get("config.mk") or snap.get("sha") != base["config.mk"] or not isinstance(snap.get("vars"), dict):
+        return False
+    old = snap["vars"]
+    # make syntax anywhere in the file ($(eval ...), ifeq, define, include, a continuation: all non-assignment lines) can move an assignment's effect to another variable
+    if any(k.startswith("__line__") for k in set(old) | set(config)):
+        return False
+    changed = [k for k in set(old) | set(config) if old.get(k) != config.get(k)]
+    if not changed:
+        return False        # only comments / spacing differ: the sha said changed, keep the strict answer
+    # a changed value is ignored only as plain tokens: $(..) ${..} backticks, a backslash continuation or anything else make could evaluate may set another variable
+    if not all(PLAIN_VALUE_RE.fullmatch(v) for k in changed for v in (str(old.get(k, "")), str(config.get(k, "")))):
+        return False
+    if len(set(old) | set(config)) > CONFIG_VARS_CAP:
+        print("KW_RESUME_CONFIG_CAP config.mk has %d variables (cap %d): the per-variable check is skipped, config.mk counts as a synth input" % (len(set(old) | set(config)), CONFIG_VARS_CAP), file=sys.stderr)
+        return False
+    # a variable whose (unchanged, so old == new) value mentions a changed one ($(N), ${N}, a bare name) is affected by the change: judged by ITS stage too, transitively
+    affected = set(changed)
+    grew = True
+    while grew:
+        grew = False
+        for u in set(old) | set(config):
+            if u in affected:
+                continue
+            if any(re.search(r"(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % re.escape(n), str(v)) for n in affected for v in (config.get(u, ""),)):
+                affected.add(u)
+                grew = True
+    st = config_var_stages({k: config.get(k, "") for k in affected}, texts, stage)
+    return all(st[k] == GATE or (st[k] in IDX and IDX[st[k]] > IDX[s]) for k in affected)
+
+
+def config_baseline_sha(K, base):
+    """the sha of config.mk known unchanged: the content baseline, else the sha gen recorded (.kw_inputs.json); None = none"""
+    if base.get("config.mk"):
+        return base["config.mk"]
+    try:
+        return (json.load(open(os.path.join(K, INPUTS_FILE))).get("files") or {}).get("config.mk")
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def config_only_stage_local(K, base):
+    """True when K/config.mk, with its stage-local GRT knob lines removed, is byte-identical to the config.mk sha known unchanged: the only edit since is to those knobs.
+    'Known unchanged' means: identical to what existed when the file's mtime said it had not changed since the step that reads it (the baseline is recorded by auto_plan / rebaseline
+    from such a file).  It is NOT an independent integrity check: an in-place edit that kept the old mtime is blessed into the baseline exactly as a plain auto_plan already does"""
+    import hashlib
+    want = config_baseline_sha(K, base)
+    try:
+        text = open(os.path.join(K, "config.mk"), "rb").read().decode("utf-8", "surrogateescape")      # bytes: a CRLF file keeps its CR (text mode would fold it)
+    except OSError:
+        return False
+    return bool(want) and any(hashlib.sha256(v.encode("utf-8", "surrogateescape")).hexdigest() == want for v in config_without_stage_local(text))
+
+
 # TOOL-ORPATCH image knobs (gen_phys.ORPATCH_FLAG_KNOBS + OT_GRT_NET_LAYERS): the patched OpenROAD binary reads them, no kit script names them.
 # Each maps to the first step whose tool call reads it (TOOL-RESUME 12-04: OT_DRT_TOP_WRONGWAY was unmapped -> synth -> resume_cts_refused).
 RUNNER_VARS.update({"OT_DRT_TOP_WRONGWAY": "route",                                   # detailed_route wrong-way edges on the top layer (patch 80)
@@ -163,7 +291,16 @@ for _s, _vs in (("floorplan", "DIE_AREA CORE_AREA CORE_UTILIZATION CORE_ASPECT_R
                 ("place", "PLACE_DENSITY PLACE_DENSITY_LB_ADDON GPL_TIMING_DRIVEN GPL_ROUTABILITY_DRIVEN "
                           "MIN_PLACE_STEP_COEF MAX_PLACE_STEP_COEF CELL_PAD_IN_SITES_GLOBAL_PLACEMENT "
                           "PRE_GLOBAL_PLACE_TCL POST_GLOBAL_PLACE_TCL PRE_DETAIL_PLACE_TCL POST_DETAIL_PLACE_TCL "
-                          "PRE_RESIZE_TCL POST_RESIZE_TCL PRE_IO_PLACEMENT_TCL POST_IO_PLACEMENT_TCL GPL_KEEP_OVERFLOW"),
+                          "PRE_RESIZE_TCL POST_RESIZE_TCL PRE_IO_PLACEMENT_TCL POST_IO_PLACEMENT_TCL GPL_KEEP_OVERFLOW "
+                          # S81-OVFSTOP-10 12-16: the routing-layer window was unlisted, so an M8 -> M9 retry fell to
+                          # synth and re-synthesised a kit whose netlist was already proved (RESYNTH-GUARD then refuses
+                          # with rc 12, so the cheap retry looks impossible).  place, not grt: the placement-stage RC
+                          # estimate is computed over the router's layer range, and gen_phys.orpatch_post_gpl_lines
+                          # refuses OT_EST_NET_LAYERS=1 without OT_GRT_NET_LAYERS because "an estimate on layers the
+                          # router is not given is a false gain" -- resuming at grt would keep an estimate built for the
+                          # old window.  Same shape as OT_DRT_TOP_WRONGWAY (TOOL-RESUME 12-04) and PRE/POST_PDN_TCL
+                          # (KV-PC-STUCK 12-15) above.
+                          "MIN_ROUTING_LAYER MAX_ROUTING_LAYER"),
                 ("cts", "PRE_CTS_TCL POST_CTS_TCL CTS_BUF_DISTANCE CTS_CLUSTER_SIZE CTS_CLUSTER_DIAMETER CTS_BUF_LIST "
                         "CTS_LIB_NAME CTS_ARGS "
                         # TOOL-RESET T2 11-28: rst_tree.tcl runs inside PRE_CTS, so turning it on resumes a placed kit at CTS
@@ -263,6 +400,44 @@ def parse_config(text):
     return out
 
 
+FAST_STAMPS = ("stage1_fast.on", "abstract_exact.py.s1deferred")
+_FAST_GUARD_RE = re.compile(r"(?ms)^[ \t]*# STAGE1-FAST-BEGIN\b.*?^[ \t]*# STAGE1-FAST-END[^\n]*\n?")
+
+
+_GLOB_RE = re.compile(r"[\w.\-/]*[*?\[][\w.\-/*?\[\]]*")
+
+
+def _glob_forms(token):
+    """the basename patterns a glob token can mean, or [] when it cannot name a stamp.  The stamp lives in the kit root, so the glob's directory must be empty, '.' or /work (a
+    glob over /work/fixes/ or /work/rpt/ never reaches it).  CHOICE (12-18): a pattern made only of wildcards (/work/*, /work/??) does NOT count: a hook that globs the whole kit root
+    reads whatever is there and is not a reader of the stamp the tool writes after every run; a pattern with a literal stem or tail that matches the name (stage1_fast.*, *.on) does.
+    Forms: as written, and without the closing ']' of a Tcl [glob ...]; the token regex keeps it because a bracket expression may end a glob (stage1_fast.o[n])"""
+    d, _, base = token.rpartition("/")
+    if d not in ("", ".", "/work"):
+        return []
+    return [f for f in dict.fromkeys((base, base.rstrip("]"))) if f.replace("*", "").replace("?", "")]
+
+
+def drop_fast_stamps(K, files):
+    """files without the two stage1_fast.py outputs, unless some other kit text (guard blocks removed: they name the flag by design) mentions the name: then it is read, an input"""
+    cand = [f for f in files if f in FAST_STAMPS]
+    if not cand:
+        return files
+    named = set()
+    for rel in files:
+        if rel in FAST_STAMPS or os.path.basename(rel).startswith(".kit_resume"):
+            continue
+        p = os.path.join(K, rel)
+        try:
+            if os.path.islink(p) or os.path.getsize(p) > TEXT_MAX or rel.endswith((".odb", ".lef", ".lib", ".gz", ".def", ".gds")):
+                continue
+            txt = _FAST_GUARD_RE.sub("", open(p, errors="replace").read())
+        except OSError:
+            continue
+        named.update(n for n in cand if n in txt or any(fnmatch.fnmatchcase(n, h) for g in _GLOB_RE.findall(txt) for h in _glob_forms(g)))   # a glob (/work/stage1_fast.*) names it too
+    return [f for f in files if f not in FAST_STAMPS or f in named]
+
+
 def input_files(K, cutoff=None):
     """kit input files (rel paths): K/.kw_inputs.json when gen recorded it, else files not newer than cutoff"""
     rec = os.path.join(K, INPUTS_FILE)
@@ -271,7 +446,7 @@ def input_files(K, cutoff=None):
             d = _load(rec)
             # TOOL-MULTIVT 11-29: kits recorded before RUN_BIND_FILE joined SKIP_TOP list the stamp; every stage rewrites it, so a
             # reviewed resume was refused "inputs newer than synth ... .rt_pin_run.json" (QC glue / S81 t12 private A/B, 12:39 UTC)
-            return sorted(f for f in d["files"] if not is_stamp(f)), "recorded"
+            return drop_fast_stamps(K, sorted(f for f in d["files"] if not is_stamp(f))), "recorded"
         except (OSError, ValueError, KeyError):
             pass
     out = []
@@ -290,7 +465,7 @@ def input_files(K, cutoff=None):
             if cutoff is not None and os.path.getmtime(p) > cutoff + 2:
                 continue
             out.append(rel)
-    return sorted(out), ("mtime<=gen_end" if cutoff is not None else "all")
+    return drop_fast_stamps(K, sorted(out)), ("mtime<=gen_end" if cutoff is not None else "all")
 
 
 LANDING_CONTRACT = "landing_contract.json"
@@ -1237,10 +1412,22 @@ def auto_plan(K, goal="route", now=None, why_out=None, prior=None):
                     same.append(rel)
             except OSError:
                 pass
+        # GRT-FLOW-FIX 12-16: config.mk edited ONLY in stage-local GRT knob lines (STAGE_LOCAL_GRT, read at grt) cannot change a step before grt; proved by content
+        # (the file minus those lines equals the known-unchanged sha), never by name or mtime.  Any other edit stays a synth input.
+        if "config.mk" in newer and IDX[s] < IDX["grt"] and config_only_stage_local(K, base):
+            newer.remove("config.mk")
+            same.append("config.mk")
+        # FALSE-DISCARD 12-17: the general form, by variable: only variables first read after s changed (stage map: RUNNER_VARS / VAR_STAGE / the producers that name them)
+        if "config.mk" in newer and config_change_after(base, config, texts, stage, s):
+            newer.remove("config.mk")
+            notes.append(f"config.mk changed only variables first read after {s}")
         if same:
             notes.append(f"{len(same)} input(s) with a newer mtime but the baseline content ({','.join(sorted(same)[:3])}) are not counted")
         if newer:
             valid_why = f"inputs newer than {s} and changed or without a content baseline: " + ",".join(sorted(newer)[:6])
+            if "config.mk" in newer and STAGE_LOCAL_LINE_RE.search(open(os.path.join(K, "config.mk"), errors="replace").read()):
+                valid_why += (" (config.mk carries stage-local GRT knob lines, but without them it is not the content recorded as unchanged: the baseline is older than the end of "
+                              "its step or config.mk was edited otherwise; `kit_resume.py rebaseline KIT` BEFORE appending knob lines records the current content)")
             break
         valid = s
         synth_ok = synth_ok or s == "synth"
@@ -1261,8 +1448,20 @@ def auto_plan(K, goal="route", now=None, why_out=None, prior=None):
     try:
         t_last = max(v["end"] for v in ck["steps"].values() if v.get("end"))
         for rel, t in mt.items():
-            if t <= t_last + 2 and rel not in nb and os.path.getsize(os.path.join(K, rel)) <= SHA_MAX:
+            if os.path.getsize(os.path.join(K, rel)) > SHA_MAX:
+                continue
+            # a baseline entry older than the end of the step that reads the input is untrustworthy (the gen-time sha of a config.mk its owner edited before synth ran, with an
+            # older mtime): an input whose mtime is not newer than the end of its own first-reading step is recorded as it is NOW, replacing the entry
+            se = (ck["steps"].get(stage.get(rel)) or {}).get("end")
+            if se and t <= se + 2:
                 nb[rel] = _sha(os.path.join(K, rel))
+            elif t <= t_last + 2 and rel not in nb:
+                nb[rel] = _sha(os.path.join(K, rel))
+        # FALSE-DISCARD 12-17: keep the variables config.mk has while its content still equals the recorded sha (newer mtime or not), for config_change_after
+        cpath = os.path.join(K, "config.mk")
+        if nb.get("config.mk") and os.path.getsize(cpath) <= SHA_MAX and _sha(cpath) == nb["config.mk"] \
+                and (nb.get(CONFIG_VARS_KEY) or {}).get("sha") != nb["config.mk"]:
+            nb[CONFIG_VARS_KEY] = {"sha": nb["config.mk"], "vars": config}
         if nb != base:
             tmp_ = os.path.join(K, INPUT_SHA_FILE + ".tmp")
             json.dump(nb, open(tmp_, "w"))
@@ -1612,6 +1811,9 @@ def main(argv):
     a = sub.add_parser("auto", help="in-place restart: write K/resume.json from the newest valid stage result (run_kit.sh does this unless OT_RESUME=0)")
     a.add_argument("kit")
     a.add_argument("goal", nargs="?", default="route")
+    a = sub.add_parser("rebaseline", help="record the CURRENT content sha of every input whose mtime is not newer than the end of the step that first reads it (the content baseline "
+                                          "the stage-local knob check compares against); writes only K/.kit_resume_inputs.json.  Run it BEFORE appending a knob line to config.mk")
+    a.add_argument("kit")
     a = sub.add_parser("clean", help="drop stale .kwrs_done.* step markers (run after cp -al of a kit, before launch)")
     a.add_argument("kit")
     a = sub.add_parser("toolcheck", help="FLOW-RESUME: every signoff bundle member the kit's signoff.py declares is in the kit (copied from the run's rt "
@@ -1648,6 +1850,12 @@ def main(argv):
         if r is None:
             quarantine_stale_results(os.path.abspath(a.kit), a.goal)
         print("KW_RESUME_AUTO " + (json.dumps({"start": r["start"], "reused": r["reused_steps"] + (["route"] if r.get("route_reuse") else []), "why": r["why"]}) if r else "none (full flow: nothing past synth is reusable, or the kit has a wave resume plan; reason in K/resume_auto_none.json)"), file=sys.stderr)
+    elif a.cmd == "rebaseline":
+        K = os.path.abspath(a.kit)
+        auto_plan(K, "route", why_out={})              # records the baseline as it plans; writes no resume.json, quarantines nothing
+        rec = _load_baseline(K)
+        print("KW_REBASELINE config.mk sha256 %s (%d inputs recorded in %s)" % (rec.get("config.mk", "none: config.mk is newer than the step that reads it"), len(rec), INPUT_SHA_FILE), file=sys.stderr)
+        return 0
     elif a.cmd == "verify":
         bad = verify(a.kit)
         print("KW_RESUME_VERIFY " + json.dumps({"ok": not bad, "bad": bad[:20]}))

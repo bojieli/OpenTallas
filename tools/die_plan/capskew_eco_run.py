@@ -358,7 +358,9 @@ def main(argv=None):
                      "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; " + " ".join(gcmd)], out / "ins" / "guides.log")
     if not (out / "ins" / "guided.odb").is_file():
         return finish(3, "guides failed (ins/guides.log)")
-    HR.run(common + ["-v", "%s:/out" % (out / "ins"), "-v", "%s:/ro:ro" % ro, "-e", "X_IN=/out/guided.odb", "-e", "X_OUT=/out/5_2_route.odb",
+    # S81-LEAF-OVF F5: the die pad keepout of a block routed with it (eco_drt_guard.tcl ot_edg_pad; other blocks: no-op)
+    HR.run(common + ["-v", "%s:/out" % (out / "ins"), "-v", "%s:/ro:ro" % ro, "-v", "%s:/padko:ro" % (rt / "tools/die_plan"),
+                     "-e", "OT_PAD_KEEPOUT_TCL=/padko/pad_keepout.tcl", "-e", "X_IN=/out/guided.odb", "-e", "X_OUT=/out/5_2_route.odb",
                      "-e", "X_DIR=/out", "-e", "X_THREADS=%d" % a.threads, a.image, OPENROAD, "-no_init", "-exit", "/ro/capskew_eco_route.tcl"],
            out / "ins" / "route.log")
     rlog = (out / "ins" / "route.log").read_text(errors="replace")
@@ -400,7 +402,7 @@ def main(argv=None):
     try:                                  # route binding: this copy is the database the ECO's router wrote
         sys.path.append(str(HERE))
         import route_bind as RB
-        RB.router_receipt(b2 / "6_final.odb", drc, "capskew ECO incremental route", out / "ins" / "route.log")
+        RB.router_receipt(b2 / "6_final.odb", drc, "capskew ECO incremental route", out / "ins" / "route.log", obstructions=obs_out)
     except Exception as exc:  # noqa: BLE001 - the sign-off then measures by itself
         print("ROUTE_BIND no receipt: %s: %s" % (type(exc).__name__, exc), flush=True)
     os.environ.setdefault("OT_ROUTE_BIND_BUDGET_S", "10800")    # an edited database: the re-measurement gets a larger budget

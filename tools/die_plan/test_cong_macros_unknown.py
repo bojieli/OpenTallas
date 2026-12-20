@@ -314,6 +314,9 @@ def test_macros_unknown_does_not_touch_classes_that_never_read_macros(tmp_path, 
     # below 1000 overflow: NOT-CONGESTED as before, and the placed database is never read
     (k / ("run/logs/asap7/%s/base/5_1_grt.log" % DESIGN)).write_text(
         "[INFO GRT-0096] Final congestion report:\nM6   100  50  50.00%   0 /  0 / 500\nTotal        1000       500     50.00%    0 /  0 / 500\n")
+    # the fixture's congestion report is the 50000-overflow one; empty it too, or the kit asserts a total of 500 beside a report of 50000
+    # and CONG-CLASS-MEASURED 12-16 refuses to class it (UNMEASURED).  This test is about never reading the ODB, not about that conflict.
+    (k / ("run/reports/asap7/%s/base/congestion.rpt" % DESIGN)).write_text("")
     assert R.cong_work(str(k), read_odb=True)["class"] == "NOT-CONGESTED" and not calls.exists()
 
 

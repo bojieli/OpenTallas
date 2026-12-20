@@ -142,6 +142,22 @@ def test_the_threshold_is_load_bearing():
     assert AP.MIN_VERIFIABLE == 1 and AP.vacuous_errors(s), "threshold restored"
 
 
+def test_the_shipped_threshold_is_one():
+    """MIN_VERIFIABLE's shipped value, asserted on its own and not as a side effect.
+
+    test_the_threshold_is_load_bearing already ends with this assertion, and mutating the constant on main does
+    fail it in both directions (2 -> 1 failure, 0 -> 2 failures). But there it reads as the restore check after
+    that test's own monkeypatch, so a future reader tidying up is liable to delete it as redundant -- and a guard
+    that survives only by being misread is one refactor from gone.
+
+    The 12-16 fleet mutation sweep found this exact pattern in five PRs: a threshold tested at an injected value
+    and never at its shipped one (HOP_MAX 405, a 24 h window cuttable to 36 seconds, a 48 h cap cuttable to 6 h,
+    a 4 h delete hold cuttable to 0 whose own conftest forced it to 0 for the whole session). This file's constant
+    was the only one already covered. Two lines to keep it that way on purpose rather than by accident.
+    """
+    assert AP.MIN_VERIFIABLE == 1
+
+
 def _write_plan(p, obj):
     data = json.dumps(obj).encode()
     if str(p).endswith(".gz"):
