@@ -88281,3 +88281,4 @@ ESTIMATE qc325-trial.tgz README.md:15–30 22 lane detours → private 154 check
 3cc7bcf0d7d49e61281d72bf46d9234809744525ac576dedff5ca5a0af66af53  pg13landing.tgz
 54557013214cc4c5c4fa7b2daa0c93990a2d9757b67e17b7b6decb3458955e47  head-cell-pg.tgz
 1b5bb5765a28fb1e68391c1c450e0603aa68f588d3c2b6e3f8852aa2a1f8a1f4  swapH4.tgz
+- 2026-12-20 03:09 PST 02:05 hourly: signed any plan 641 | current 502 (was 641/502 at 01:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 105t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:10,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
