@@ -1925,7 +1925,6 @@ def spool_triage(L, cands, now=None, rows=None):
 def cleanup_spool(host, units, *, files=None, items=None):
     """Remove or set aside only the observed versions. Old ledger rows without
     a digest wait for a fresh spool probe on the next drain."""
-    args = dict(files=files) if files is not None else dict(items=items)
     names = set(files) if files is not None else {f for f, _ in items}
     expected = {}
     for u in units:
@@ -1933,8 +1932,30 @@ def cleanup_spool(host, units, *, files=None, items=None):
             f, digest = u['spool'], u.get('spool_sha')
             if expected.setdefault(f, digest) != digest:
                 expected[f] = None  # conflicting snapshots in the batch
-    result = probe(host, 'rmspool' if files is not None else 'asidespool', dict(args, expected=expected))
-    return {f for row in result for f in row.get('changed', [])}
+    # probe sends one shell-quoted ssh argument. Leave headroom below the
+    # Linux 128 KiB argument cap, including when reasons contain quotes.
+    # Resolve conflicting snapshots above across the entire host batch.
+    changed = set()
+
+    def send(batch):
+        keys = batch if files is not None else [f for f, _ in batch]
+        args = dict(files=batch) if files is not None else dict(items=batch)
+        args['expected'] = {f: expected.get(f) for f in keys}
+        if len(shlex.quote(json.dumps(args)).encode()) > 96 * 1024:
+            mid = len(batch) // 2
+            if not mid:
+                say('spool %s: oversized cleanup request, leaving %s pending' % (host, keys[0]))
+                return
+            send(batch[:mid])
+            send(batch[mid:])
+            return
+        for row in probe(host, 'rmspool' if files is not None else 'asidespool', args):
+            changed.update(row.get('changed', []))
+
+    entries = files if files is not None else items
+    for start in range(0, len(entries), 512):
+        send(entries[start:start + 512])
+    return changed
 
 
 def apply_spool_triage(L, cands, rows=None):

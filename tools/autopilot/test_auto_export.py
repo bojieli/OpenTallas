@@ -644,3 +644,27 @@ def test_finish_cleans_only_the_verified_snapshot(tmp_path, monkeypatch):
         AE.finish(dict(units={'db': unit}), set())
         assert unit['state'] == 'done'
         assert p.exists() == (snapshot != digest)
+
+
+def test_cleanup_spool_bounds_ssh_arguments_across_batches(monkeypatch):
+    import shlex
+    names = [f'{n:016x}.json' for n in range(1200)]
+    units = [dict(host='h', spool=f, spool_sha='a' * 64) for f in names]
+    units.append(dict(host='h', spool=names[0], spool_sha='b' * 64))
+    for mode in ('rmspool', 'asidespool'):
+        seen = []
+
+        def probe(host, operation, arg):
+            assert host == 'h' and operation == mode
+            assert len(shlex.quote(json.dumps(arg)).encode()) <= 96 * 1024
+            batch = arg['files'] if mode == 'rmspool' else [f for f, _ in arg['items']]
+            assert set(batch) == set(arg['expected'])
+            for f in batch:
+                assert arg['expected'][f] == (None if f == names[0] else 'a' * 64)
+            seen.extend(batch)
+            return [dict(changed=[f for f in batch if arg['expected'][f]])]
+
+        monkeypatch.setattr(AE, 'probe', probe)
+        kwargs = dict(files=names) if mode == 'rmspool' else dict(items=[(f, "can't export " * 35) for f in names])
+        assert AE.cleanup_spool('h', units, **kwargs) == set(names[1:])
+        assert seen == names
