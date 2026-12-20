@@ -84931,3 +84931,24 @@ HEAD private c147 tile baseline in detailed routing. In paired TT after CTS the 
 - 13:51 DIE-QC epyc14 scratch2 free 1742 GB, falling 5 GB/h, floor ETA 342 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 13:50 PST trend: intel3 scratch2 317431 MB.
 - OPS-LANE 13:50 PST trend: epyc10 scratch2 546461 MB (floor 50 GB), epyc14 scratch2 1783137 MB (floor 150 GB).
+- 12-20 21:55 UTC KV-HUBC: **hub_Wi_b (arm ptb, HALO-1 4.32 um) ROUTED. Its registered prediction is FALSIFIED.** epyc10 oth-ubuntu-2049403-1797738852 `RAN ... exit 0` 21:52 UTC.
+  - **Record `stage1/signoff.json` sha256 41dc276b603998f6:** tier ROUTED, short_scan PASS (0), PIN_AUDIT PASS 15958/15958 extra 0, route_layer PASS, pg not blocking, 6_final.odb 535ed8c183a288ae.
+  - **Router DRC 13:** **10 against host__qkd_hr_core_peer** (M3 Short 4, M4 Short 2, M5 Short 1, M3 Metal Spacing 2, M4 Metal Spacing 1) + 3 M4 Rect Only on io_pad_die_id[0] (pad on the horizontal layer, as in arm pt).
+  - **Prediction was DRT <= 2, 0 shorts, 0 against core_peer. Measured: 13 / 7 shorts / 10 core_peer.** The HALO-1 placement ring (standard cells kept off a 4.32-um strip) did **not** remove the macro-edge shorts. It is no better than no halo: arm pt has 3 core_peer violations, s13b 12. So the class is not (only) the repair-buffer-at-edge mechanism of HALO-1; the remaining core_peer shorts vary run to run (3 / 10 / 12).
+  - **Better record: arm pt (91b4ebef7aafad9b): DRC 12, 3 core_peer, otherwise identical gates.** It is the one to export if COORD clears it; the ptb record stays unexported (DO_NOT_COUNT 'never export' in its kit).
+  - **Next for hub_Wi DRC (proposal, not launched):** (1) move io_pad_die_id to M5 (removes the 9/3 Rect Only); (2) the core_peer edge: measure where the remaining shorts sit vs the OBS notches on this record before choosing a lever. A routing-blockage band over the two OBS notch regions (W x 3.7-4.1, top y 306-307 local) is the remaining candidate, now that the placement halo is shown not to help.
+- 2026-12-20 13:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-20 13:52 PST: 145 running jobs, PROGRESSING 114, PLATEAU 1, SLOW 16, NO-PROGRESS 14, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 107.2 h job 110.2 h: no new meaningful log line for 106.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 48.3 h job 49.5 h: no new meaningful log line for 48.0 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 48.1 h job 49.5 h: no new meaningful log line for 47.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 46.4 h job 47.6 h: no new meaningful log line for 46.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 46.3 h job 47.5 h: no new meaningful log line for 46.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel3 hubC_pt bind stage 30.1 h job 30.5 h: last event 29.8 h ago, log write 29.8 h ago (3565 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 c5_v3_reband_m9 marker_keeper stage 26.5 h job 26.5 h: last event 26.6 h ago, log write 26.6 h ago (3 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 mdrc run stage 16.1 h job 16.1 h: no new meaningful log line for 16.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc14 mdrc run stage 16.1 h job 16.1 h: no new meaningful log line for 16.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc14 mdrc run stage 16.1 h job 16.1 h: no new meaningful log line for 16.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS intel2 kit stage2_queue.signoff-census stage 12.2 h job 12.2 h: no new meaningful log line for 12.2 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/a8a46c3531e0/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc7 hubWi_pt - stage 0.0 h job 32.2 h: no stage log, cpu idle 0.0 cores, job 32.2 h (hung)
+  NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 18.5 h: no stage log, cpu idle 0.0 cores, job 18.5 h (hung)
+  NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 32.5 h: no stage log, cpu idle 0.0 cores, job 32.5 h (hung)
