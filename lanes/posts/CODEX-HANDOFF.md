@@ -2446,3 +2446,19 @@ REGISTER E13 BK267 read-only 5GiB 1T 1GB CTS scan after native health restored a
 ## 2026-12-20 20:31:53 UTC
 
 REGISTER private local RR H1 48GiB/1T after 20GiB OOM only after 5a66 and prior host-only workers finish. Require >88GiB net after active growth, disk >60GiB. Same evidence and no publication. E9 CK-B after #458 matched extraction and timing under same serial 48GiB 2T. E10 STA 64GiB excluding C466 and map, net physical floor 150GiB after all prior commitments.
+
+## 2026-12-20 20:32:32 UTC
+
+REGISTER local read-only OpenDB exact abstract for XRT1 XRT3 M9 from verified E9 ODB, serial 16GiB 1T light-odb.lock after T6 and prior waiters, net >38GiB RAM, disk >60GiB with 55GiB floor. No grant change or publication.
+
+## 2026-12-20 20:35:27 UTC
+
+REGISTER private probes only, shared native admission, strict live memory/disk and outstanding commitments guards. Intel3 vem-resign 96GiB/8T +1GiB holder distinct from vem-bf16, 3.9GB E14 verified copy. E9 H27 read-only DPL 16GiB/2T/2GB after branch23c. E13 BK4 north DPL replay 26GiB/1T after visual + cell audit and coordinated scheduling with QC and T72, enforce 600s big starts and IO checks. Local P2 34GiB/1T and local DEF 8GiB/1T serialized after earlier locks. DO_NOT_COUNT.
+
+## 2026-12-20 20:37:12 UTC
+
+Intel3 vem-resign-i3.tgz SHA256 e220338ace9a21abfff6fead398b8cab2f8ed489b2b367e411b9ebd82c5817f6 bf16.sha 9775d9a0c963bd0bc11442084b12660c500e10d3577a29655939ec7080e52eab. Existing guard applies. Local KV 19 paired reviews plus up to 20 followups serial 2GiB 1T host-only.lock. E10 v4ne four additional skew pairs within existing 40MB. Intel3 P18BP 96GiB/32T 45GiB disk after prior reservations including vem-resign and 150GiB floor, pending capacity only.
+
+## 2026-12-20 20:38:33 UTC
+
+Intel3 H31 q32 after place21 terminal 24GiB 2T 4GB serialized private under shared lock after pending claims. Verify equivalence and pin access, no production export.
