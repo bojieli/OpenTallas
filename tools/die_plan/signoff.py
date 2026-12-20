@@ -3517,6 +3517,8 @@ def drc_check(route):
             kw["antenna_measured"] = b.get("antenna")           # information: the antenna check keeps the router's record
         if (b.get("markers") or {}).get("exempt"):
             kw["added_exempt"] = b["markers"]["exempt"]
+        if b.get("receipt_markers"):                 # TOOLING-F: the check-only receipt's split; `count` stays the receipt's drc
+            kw["check_total"], kw["check_exempt"] = b["receipt_markers"].get("total"), b["receipt_markers"].get("exempt")
         if b.get("note"):
             kw["note"] = b["note"]
         if state == "UNBOUND":
@@ -4359,6 +4361,15 @@ def port_only_hold(ff):
             and bool(s.get("ports") or s.get("oports")))
 
 
+def drc_text(c):
+    """the DRC count of a checks.drc entry for a summary line: 'n', or 'n (m clock/NDR exempt of t)' when a check-only receipt set
+    measured clock/NDR markers aside (the count itself is always the receipt's drc)"""
+    n = (c or {}).get("count")
+    if (c or {}).get("check_exempt"):
+        return f"{n} ({c['check_exempt']} clock/NDR exempt of {c.get('check_total')})"
+    return f"{n}"
+
+
 def _detail(k, c):
     if k in ("setup_tt", "hold_ff") and c.get("wns_ps") is not None:
         r = f"; {c['reason']}" if k == "hold_ff" and str(c.get("reason") or "").startswith("FAIL_SIGNOFF") else ""
@@ -4377,7 +4388,7 @@ def _detail(k, c):
         if c.get("reason"):
             return f" ({c['reason']})"
     if k in ("drc", "antenna") and c.get("count") is not None:
-        return f" {c['count']} ({c.get('source')})"
+        return f" {drc_text(c) if k == 'drc' else c['count']} ({c.get('source')})"
     if k == "drc" and c.get("reason"):
         return f" ({c['reason']})"
     if k == "macro_libs":
@@ -4407,7 +4418,7 @@ def summary_line(rec):
             f"{rec.get('achieved_period_ps')} ps]") if rec.get("profile") == "minimal" else ""
     return (f"{rec.get('name')}: {rec.get('verdict')}{prof} | TT setup {g('setup_tt', 'wns_ps')} | FF hold "
             f"{g('hold_ff', 'wns_ps')} (sdc {g('hold_ff', 'sdc_wns_ps')}) | SS setup (info) {g('ss', 'setup_wns_ps')} | "
-            f"pair skew TT/FF {ps['tt']:.1f}/{ps['ff']:.1f} (spread info {pf['tt']}/{pf['ff']}) | DRC {g('drc', 'count')} ant {g('antenna', 'count')} | "
+            f"pair skew TT/FF {ps['tt']:.1f}/{ps['ff']:.1f} (spread info {pf['tt']}/{pf['ff']}) | DRC {drc_text(C.get('drc'))} ant {g('antenna', 'count')} | "
             f"sdc_lint {g('sdc_lint', 'verdict')} face_guard {g('face_guard', 'verdict')}"
             f" | clock pin cap {(rec.get('policy') or {}).get('clock_pin_cap', 'range')}")
 
