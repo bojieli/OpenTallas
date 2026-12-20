@@ -85090,3 +85090,5 @@ intel3: codex-lepwx-m9.service,codex-lp-sta1-1220.service
 - 2026-12-20 15:00 PST FLEET epyc8 disk 15:00 PST: 98% used, 214 GB free
 - 2026-12-20 15:00 PST AUTO-EXPORT s81/col_h9_r0_p6__t1__pv6398a5b7 (spool epyc7:/srv/opentallas-scratch2/claude/COLUMNS-STAGE2/kits/col_h9_r0_p6__t1__pv6398a5b7/s2close/i3_pads/eco/so_out/signoff.json) RTX-FULL-AGI-META s81/col_h9_r0_p6__t1__pv6398a5b7__ax_c7032054ee (full record rtx-pro, metadata+display AGIdock), ODB sha c7032054ee91, record bc666700855a, TT 32.4 FF -68.34 (hold, input-port starts only; internal >= 0), INDEX rows on both
 - 2026-12-20 15:00 PST FLEET epyc8 scratch2 free 213 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- OPS-LANE 15:01 PST trend: intel3 scratch2 313583 MB.
+- OPS-LANE 15:01 PST trend: epyc10 scratch2 540592 MB (floor 50 GB), epyc14 scratch2 1774885 MB (floor 150 GB).
