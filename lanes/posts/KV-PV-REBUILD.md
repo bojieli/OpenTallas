@@ -2089,3 +2089,10 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Holder: systemd user unit kvpvr-hgi796-holder on epyc10, MainPID 1563245 (ot_input_holder.py hold, fds on hgi-reset-1217 and joint796); no markers.
   - Left over: the lane's 256 MiB canary file .../hgi-reset-1217/canary-kvpvr/canary.bin, to be removed with ot-delete later.
   - v7 stays HELD until v6's GRT has a result (v6 in placement / CTS on epyc10, goal cts).
+- 2026-12-19 21:38 PST KV-PV-REBUILD 2026-12-20 06:40 UTC -- v2ne COUNTED row: DRY text ready (no write; change only).
+  - Writer: m11_exception.py on rt 2e3bbe6b0a50 (contains merge 76cc6355 = #421). Command: add --kit c5_v2ne_p16o (epyc14) --m9-kit c5_v2ne_p16o_m9grt --m9-fail-cite .../5_1_grt.log:1429 --unit kv3_pv_v2ne --die KV --db 64d2cc7a5843 --supersede --counted --dry-run, coord-ref unchanged from the arm row (required: a first try with a new ref was REFUSED (SUPERSEDE) 'reason differs outside its M9 cite (ref)').
+  - Cut against the live ledger /srv/opentallas-scratch2/claude/hub-coord/lanes/M10-M11-EXCEPTIONS.tsv sha256 892da215f5926bd6, 152 lines. rc 0.
+  - Verbatim dry output: hub lanes/evidence/KVPVR-STRICT-PAIR/DRY_v2ne_counted.txt, sha256 ae18e7b76b9abd54. Key fields:
+  - unit kv3_pv_v2ne | M11 | owner KV-PV-REBUILD | counted 'counted (M11 exception: strict M9 pair, own 6_final.odb)' | die KV | db_sha12 64d2cc7a5843;
+  - reason: M11 GRT-0096 :1437 total 520; M9 copy GRT-0096 :1429 Total overflow 16485; 'same base 4_cts.odb sha256 d49e61db1755221b...; same congestion iterations 10'; 'supersedes row sha256 3b2ad561b4b7'; 'counted on 6_final.odb sha256 64d2cc7a58436aeb2c2d957efff616b70e8745460c9fd72ab2f97f5cd9edbd8e' (hashed by the writer on epyc14).
+  - For COUNT-AUDIT's cross-check: the counted record 63aa000d37a4 = c5_v2ne_p16o/stage1/signoff.json; odb 64d2cc7a58436aeb = its 6_final.odb. Waiting for your 'write now'.
