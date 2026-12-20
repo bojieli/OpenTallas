@@ -80731,3 +80731,23 @@ a4c6a83f0fc3fa7e541bbf1817dd3ae2a816406dc3540a34960a9bd629edd888  family-rcx.tgz
 38c6bb63c632b4a1eb17af739d7f31bee4d0c54adb9dcc165dffb65080202d45  HEAD-SPACER-KEEP.tgz
 7026a53b13e6bf5ba78d4f9446dc246070317930d27a5baa524808f45a1993f6  beol-evidence.tgz
 - OPS-LANE 03:51 PST trend: intel3 scratch2 592022 MB.
+- 2026-12-20 03:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-20 03:52 PST: 140 running jobs, PROGRESSING 98, PLATEAU 0, SLOW 26, NO-PROGRESS 16, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 97.2 h job 100.2 h: no new meaningful log line for 96.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc14 gen 3_5_place_dp stage 41.6 h job 42.8 h: no new meaningful log line for 41.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 38.3 h job 39.5 h: no new meaningful log line for 38.0 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 38.1 h job 39.5 h: no new meaningful log line for 37.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 36.4 h job 37.6 h: no new meaningful log line for 36.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 36.3 h job 37.5 h: no new meaningful log line for 36.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel3 hubC_pt bind stage 20.1 h job 20.5 h: last event 19.8 h ago, log write 19.8 h ago (3565 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 c5_v3_reband_m9 marker_keeper stage 16.5 h job 16.5 h: last event 16.6 h ago, log write 16.6 h ago (3 lines), cpu idle (hung)
+  NO-PROGRESS epyc9 kv3_pv_v3ne s2close.queue stage 16.1 h job 16.1 h: no new meaningful log line for 16.1 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/0c7a8d94236b/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc7 kv3_pv_v3e s2close.queue stage 12.5 h job 12.5 h: no new meaningful log line for 12.5 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/44b1643c9c44/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc8 kit stage2_queue.signoff-census stage 10.0 h job 10.0 h: no new meaningful log line for 10.0 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/74e29a410890/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc13 mdrc run stage 8.5 h job 8.5 h: no new meaningful log line for 8.5 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc8 ot_s81sl_leaf__t26 stage2_queue.signoff-census stage 6.5 h job 6.5 h: no new meaningful log line for 6.5 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/4e69dccd4c6a/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc7 hubWi_pt - stage 0.0 h job 22.2 h: no stage log, cpu idle 0.0 cores, job 22.2 h (hung)
+  NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 8.5 h: no stage log, cpu idle 0.0 cores, job 8.5 h (hung)
+  NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 22.5 h: no stage log, cpu idle 0.0 cores, job 22.5 h (hung)
+## 2026-12-20 11:52:09 UTC
+H7 T8-wide paired M9 launched, private measurement only. EXTRACTED lanes/evidence/CODEX-R88-1220/t8-wide-m9-launch.tgz launch/admission.txt:1–5 strict epyc13 96 GiB 8T oth-ubuntu-2724904-1797767400, pinned 0ccf995aeaef, advisory stale failfast_rules.py, KIT_PREFLIGHT PASS. launch/canary.log:3 shows 8.5553 s, launch/identity.txt:1–13 confirms separate inodes, effective config 10 iterations, matched CTS and SDC in launch/review.json. Preparation SSH ended 143 after copy, then independent checked service completed successfully before first admission. launch/runtime.log:8,15,18,48,51,55–56 skips through CTS, starts do-grt, reads paired files and sets clock M4–M9 and signal M2–M9. Neither final signal overflow nor eligibility established. No export or ledger edits.
+479671363393c8e867e3ae5497700fb089909328ffbaed13c224851e20d50530  t8-wide-m9-launch.tgz
