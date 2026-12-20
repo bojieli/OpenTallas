@@ -87057,3 +87057,5 @@ ESTIMATE ubuntu ~/codex1220/kv/spatial/RING.md:7–32. 5 µm routecut 360430 bas
 - OPS-LANE 23:54 PST trend: epyc10 scratch2 618871 MB (floor 50 GB), epyc14 scratch2 1849862 MB (floor 150 GB).
 - 2026-12-19 23:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 2 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-19 23:02:04 post-checkout flag=0 prev=223c1f32c425 new=223c1f32c425 user=ubuntu cwd=/home/ubuntu/coord cmd:[1794744 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
   2026-12-19 23:46:33 post-checkout flag=0 prev=508b694cee3f new=508b694cee3f user=ubuntu cwd=/home/ubuntu/coord cmd:[3498681 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
+- OPS-LANE 23:55 PST trend: intel3 scratch2 565048 MB.
+- OPS-LANE 23:55 PST epyc13 canary 256 MB dsync: 4.245904579 s
