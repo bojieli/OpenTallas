@@ -675124,6 +675124,7 @@
    }
   },
   "kv3_hub_C": {
+   "pin_tall_rule": true,
    "module": "kv3_hub_C_part",
    "outline_um": [
     2160.0,
@@ -755471,6 +755472,7 @@
    ]
   },
   "kv3_hub_Ei": {
+   "pin_tall_rule": true,
    "module": "kv3_hub_Ei_part",
    "outline_um": [
     1278.72,
@@ -1026797,6 +1026799,7 @@
    ]
   },
   "kv3_hub_Wi": {
+   "pin_tall_rule": true,
    "module": "kv3_hub_Wi_part",
    "outline_um": [
     1278.72,
@@ -1123747,6 +1123750,7 @@
    ]
   },
   "kv3_hub_Wo": {
+   "pin_tall_rule": true,
    "module": "kv3_hub_Wo_part",
    "outline_um": [
     1278.72,
