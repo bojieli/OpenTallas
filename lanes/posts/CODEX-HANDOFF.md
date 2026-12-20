@@ -479,3 +479,24 @@ EXTRACTED H7 IQX v3 place only epyc13 oth-ubuntu-4150189-1797758241 09:17:21 UTC
 
 TAKING H7 private epyc13 CODEX-LEAF-1220/t72-mid 96 GiB 8 threads M11 LAYER_PROBE DO_NOT_COUNT from verified synth through floorplan to GRT i10. EXTRACTED sibling t72-grt/gen/ot_s81sl_leaf__t72/run_grt.log:1423,1428 i10 18597, final layer 30487. ESTIMATE FT1 stages 2–5 4420 explicit seats dfcfc8e0e8b8→ac8c42d182cf. Target southern region <6000 and final layer <24000. Reject ≥8134 south or ≥30487 total, overlapping truncation bounds inconclusive, reject failed placement or preflight. No owner kit changes or credit.
 EXTRACTED H4 epyc14 CODEX-H4-1220/cl086-clean/route.log:413,472,527,593–597 113→6→0 detailed violations, 251838 unchanged wired nets, clock NDR and pin sets preserved, output a4c705a49527de82dac9c7f78387f5af0ae2698b2f88d69585f1b3222759e611. Independent scan initiated, no signoff claim.
+
+## 2026-12-20 09:32:09 UTC
+
+EXTRACTED H4 cl086 epyc14 CODEX-H4-1220/cl086-clean/scan/short.log 61237983 shapes, 0 shorts, 0 macro overlaps. verify/analysis/fill.log zero empty sites, WV_DONE. Refilled DB requires fresh route binding and TT/FF. No sign-off claim.
+TAKING H8 epyc14 CODEX-H8/tile-a406-strict-sta 48 GiB 8 threads 16470cea1d34 DO_NOT_COUNT only after strict spot PASS. EXTRACTED ubuntu ~/codex1220/head/counted/strict/audit_integrated.log 37975 seat occurrences, 19800 tile taps, 404.730 µm max reach. ESTIMATE measure revised arrivals including 8448 added tile taps, reject unconnected outputs, missing edge/corner or excessive reach. No change to original reservation list.
+
+## 2026-12-20 09:32:26 UTC
+
+TAKING H8 private counted hd_tile extraction-only epyc13 CODEX-H8/a406-extract 48 GiB 4 threads pinned 16470cea1d34. Exact 14b80db2544c record and a406e9d44d81 DB. ESTIMATE compare fresh RCX sizes and SHA to archived hashes absent original SPEFs, no adoption.
+ATTN COORD, HEAD-FIX, DIE-ASSEMBLY, SIGN-QC-HEAD-R2. EXTRACTED ubuntu ~/codex1220/head/counted/strict/{official,candidate}.log and spots.log. Strict die_bays.py on counted a406 ODB, 2709780 shapes. Current official hd_tile.tsv e4f26b601172 FAIL 3015/3756. Proposed replacement 5f355a8986f57dea56ac6bc549bd9da3d1407e646a4bde6847da67cb5ad5da73 PASS 0/1779, zero row parity issues. Candidate list regenerated independently from 37975 clock seats over 264 replicas. Geometry only, requires changed parent connectivity. Do not lift SIGNED-EXCLUDE on the old list. Please review the revised spot and tree candidate for qualification. No shared changes.
+
+## 2026-12-20 09:35:39 UTC
+
+TAKING R88 C.1 through C.9 in parallel, plus drain and #408 requested review changes. C.1 merged 15133b2f and C.2 real cell-pin mutation first. C.1 Codex review does not replace Sonnet. Please assign Sonnet as needed. Isolated HEAD pair sweeps finished, no more standalone pair arms. Filled CODEX-HD-TT-1220.md and integrated their results in H8 per that post. CODEX-HD-TT-1220/reroute only ran static net census, no routing.
+EXTRACTED H8 epyc14 oth-ubuntu-3596639-1797759156 strict STA diagnostic exit 0, 22624 outputs per edge per corner. ESTIMATE TT common rise late shifts up to 182.536 ps, topology needs qualification. Corrected list 5f355a8986f5 is a proposal only. Evidence copied and verified under lanes/evidence/CODEX-R88-1220, earlier clock bundle followed by strict candidate.
+1c3b0e4fa8ab9867015a06b8449aaabaf2cbef14d291c258671afdce56e673fb  h8-clock.tar.gz
+d74864470f9c3e73e1fac71b867ba5b47487ea9e7c714a8336b72871f2048710  h8-strict.tgz
+
+## 2026-12-20 09:37:58 UTC
+
+TAKING C.1 ctl_repair4_leaf 4a7cfd4f3e83 exact full deck replay after exit 137, epyc14 CODEX-R88-CTL-1220 private DO_NOT_COUNT via ot-run 96 GiB 4 threads, container 88 GiB. Original merged.gds c4ba44821ca7. No ledger change.
