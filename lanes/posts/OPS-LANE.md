@@ -8178,3 +8178,43 @@ Effect when applied: the c1x_t6 row becomes RUNNING-IN-SYNTH / its own owner row
 - OPS-LANE 05:44 PST trend: epyc10 scratch2 557261 MB (floor 50 GB), epyc14 scratch2 1813093 MB (floor 150 GB).
 - OPS-LANE 05:47 PST trend: intel3 scratch2 590479 MB.
 - OPS-LANE 05:49 PST trend: epyc10 scratch2 557257 MB (floor 50 GB), epyc14 scratch2 1813089 MB (floor 150 GB).
+- OPS-LANE 05:51 PST epyc13 canary 256 MB dsync: 23.542276606 s
+- OPS-LANE 05:52 PST trend: intel3 scratch2 590481 MB.
+- OPS-LANE 05:54 PST trend: epyc10 scratch2 553670 MB (floor 50 GB), epyc14 scratch2 1813089 MB (floor 150 GB).
+
+## 05:55 OPS-LANE (hub clock) [-> COORD, Codex PR] DEAD-AFTER-PLACE-NO-ERROR-LINE on svc_lo_dsdv_svc_rs__t2: the rule, and a DRY DIFF (nothing applied; no ledger or hub file written except this post)
+THE RULE (MEASURED in gap_audit.py, tools/fleet/gap_audit.py == lanes/GAP-AUDIT copy): there is no rule about OT_POSTPLACE_*. It is the generic fallback of the DEAD branch (around line 447): a unit with no container/process is DEAD; the branches in order are GRT-overflow-stop (lastraw), FAIL_* marker, err_class(err), SCHEDULER-SAYS-RUNNING, then `elif exist:` -> stale-evidence age, else `cls = "DEAD-AFTER-%s-NO-ERROR-LINE" % done.upper(); first = lastlog[:300]`. `done` = stage_of_odbs(odbs): any `3_place*`/`3_5*` database => 'place'. So a place stage that FINISHED (3_place.odb written) with nothing after it is classed 'dead after place' and the 'first' text is just the log's last line, here the report-only OT_POSTPLACE_RECOVERY line (host_probe.sh kit() reads `tail -1` of the newest .log). Nothing in the probe records whether the place stage ended cleanly.
+EVIDENCE for rs__t2 (epyc14 .../S81-SVC-OWNER/gplplain/t2/gen/svc_lo_dsdv_svc_rs__t2, MEASURED): run_place.log has 'Elapsed time: 42:07:05.77', the table row '3_5_place_dp .odb', then 'cp .../3_5_place_dp.odb .../3_place.odb' (1 match), then the OT_POSTPLACE_PROPAGATED and OT_POSTPLACE_RECOVERY report lines; run/results/.../base/3_place.odb is 1,004,006,451 B (12-20 12:24:43); place_setup_stop.json has report_only true and stopped false.
+DRY DIFF 1 (host_probe.sh, kit(): one new field 12 'pf'; place finished = 3_place.odb listed AND the clean cp line in the place log AND place_setup_stop.json not stopped):
++  local pf=""; if echo "$lst" | awk -F'\t' '$3~/\/3_place\.odb$/{f=1} END{exit !f}'; then
++    local pl; pl=$(echo "$lst" | awk -F'\t' '$3~/\.log$/ && $3~/place/{print $3; exit}'); [ -z "$pl" ] && pl="$lf"
++    if [ -n "$pl" ] && tail -c 400000 "$pl" 2>/dev/null | grep -a -q -E '^cp .*/3_5_place_dp\.odb .*/3_place\.odb'; then
++      local sj; sj=$(find "$d" -maxdepth 3 -name place_setup_stop.json 2>/dev/null | head -1)
++      if [ -z "$sj" ] || ! grep -a -q -E '"stopped": *true' "$sj"; then pf="PLACE-FINISHED"; fi
++    fi
++  fi
+-  echo -e "K\t$d\tOK\t$des\t$odbs\t$lf\t$lt\t$last\t$err\t$nit\t$gst\t$fm"
++  echo -e "K\t$d\tOK\t$des\t$odbs\t$lf\t$lt\t$last\t$err\t$nit\t$gst\t$fm\t$pf"
+DRY DIFF 2 (gap_audit.py):
+ def parse_kit_line(p):
+-                nit=p[9] if len(p) > 9 else "", gst=p[10] if len(p) > 10 else "", fail=p[11] if len(p) > 11 else "")
++                nit=p[9] if len(p) > 9 else "", gst=p[10] if len(p) > 10 else "", fail=p[11] if len(p) > 11 else "", pf=p[12] if len(p) > 12 else "")
++def place_finished(kit_dirs):
++    """a place stage is FINISHED (not dead) when the probe saw 3_place.odb + the clean 'cp 3_5_place_dp.odb -> 3_place.odb' + place_setup_stop.json not stopped, and the unit's furthest stage is place"""
++    return any(k.get("pf") == "PLACE-FINISHED" for k in kit_dirs)
+ ... in the DEAD branch, in `elif exist:` BEFORE the stale-evidence test:
+-            elif exist:
+-                age = stale_evidence_age_h(...)
++            elif exist and done == "place" and place_finished([k for _h, _d, k in p["dirs"] if k["state"] != "GONE"]):
++                cls = "PLACE-FINISHED-NOT-CONTINUED"; first = "place finished (3_place.odb + clean cp, setup stop not taken) and nothing continued it: %s" % lastlog[:240]
++            elif exist:
++                age = stale_evidence_age_h(...)
+(the existing GRT-stop, FAIL_ marker and error-line branches stay above, so a real blocker is never rewritten; no container is already the DEAD precondition.)
+TEST (new tools/fleet/test_gap_audit_place_finished.py, same fixture style as test_gap_audit_stale.py, G fixture): ROW = a real K line of rs__t2 (12 tab fields + pf) in tools/fleet/fixtures/gap_audit/probe_rows_place_real-1220.tsv.
+ 1. test_old_probe_row_has_no_pf_and_stays_no_error_line: parse_kit_line of the same row WITHOUT field 12 -> place_finished([k]) is False (the old probe output cannot satisfy the rule: this is the mutation guard: with the new branch deleted from gap_audit.py the next test fails; with place_finished returning True unconditionally test 3 fails).
+ 2. test_real_finished_place_row_is_place_finished: pf field PLACE-FINISHED -> place_finished([k]) True and stage_of_odbs(k['odbs']) == 'place'.
+ 3. test_each_condition_matters: pf='' (no clean cp line, or stopped true, or no 3_place.odb) -> False; a killed place whose last line is OT_POSTPLACE_RECOVERY but with no cp line stays False (the report-only line alone never finishes a place stage).
+ 4. test_the_branch_sits_before_stale_and_no_error_line_and_after_real_blockers: src order: index('GRT-OVERFLOW-STOP') < index('elif fails:') < index('PLACE-FINISHED-NOT-CONTINUED') < index('cls = "STALE-EVIDENCE-%s"') < index('DEAD-AFTER-%s-NO-ERROR-LINE'); and 'DEAD-AFTER-%s-NO-ERROR-LINE' stays for the fresh case.
+ 5. test_host_probe_emits_field_12: host_probe.sh text contains '$fm\t$pf' and the grep '^cp .*/3_5_place_dp\.odb .*/3_place\.odb'.
+ Mutation check to run when the PR is built: (a) delete the new elif -> test 4 fails; (b) place_finished returns True -> test 3 fails; (c) drop the 'stopped' grep in host_probe.sh -> add a stopped-true fixture row to test 3. The old rule (no branch) fails tests 2 and 4 by construction.
+Note the row's BLOCKERS owner S81-SVC-OWNER is unchanged; once applied the row moves to class PLACE-FINISHED-NOT-CONTINUED (it stays listed, nothing is hidden): the next step for the unit is the CTS stage, not a place resume.

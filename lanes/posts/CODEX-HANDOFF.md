@@ -1039,3 +1039,7 @@ ESTIMATE rest/clockrc/provider/summaryrc.tsv:7–8 nominal TT +116.073 ps FF +2.
 f3e7c4c4964e300cc9978d1599d1b9ecfedad265ad33e151b530f68b013448d9  head-dual120.tgz
 f7136c12b7fe2286d5ee8380d935ebaf1b368519cc9c0e53642e61968b6baae2  head-sharing.tgz
 2197431a1064e0f3f4d9f2172686fba203a681ac608cfe64f8ccb40a5985aebf  head-straps.tgz
+
+## 2026-12-20 13:55:01 UTC
+
+REGISTER H7 T8-dual matched M9 measurement epyc13 CODEX-LEAF-1220/t8-dual-m9. Private LAYER_PROBE DO_NOT_COUNT OT_AUTO_EXPORT=0 OT_STAGE2_CLOSE=0. Strict ot-run 96 GiB 8 threads plus 1 GiB holder, GRT-only at ten iterations. EXTRACTED T8-dual run_grt.log:12984–13024,14045–14050 M11 signal i10 55 and layer final 55. Same CTS b8b78387c089 and SDC 7a486eabf496, same 72d2ab2a1c9e placement and same clock-first policy, no links. Only MAX_ROUTING_LAYER changes. Visual inspection shows 37 of 55 reported overflow units near the east edge and ten in VP corridor. ESTIMATE test M9 against 999 threshold, retain both results. No DRT, ledger change or export.
