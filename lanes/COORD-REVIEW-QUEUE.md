@@ -81279,3 +81279,4 @@ be83b244b9ee2e060ddafa1e5e350bef63badff3620ff8656c1ed2848464fad9  shimW2fix.tgz
 - 2026-12-20 04:39 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797770388 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-20 04:40 PST AUTO-EXPORT s81/col_h10_r2__t1__cl99efd374__pv1619ecc6 (spool epyc8:/srv/opentallas-scratch2/claude/COLUMNS-STAGE2/kits/col_h10_r2__t1__cl99efd374__pv1619ecc6/s2close/i2_pads/eco/so_out/signoff.json) RTX-FULL-AGI-META s81/col_h10_r2__t1__cl99efd374__pv1619ecc6__ax_d1d27b3ca4 (full record rtx-pro, metadata+display AGIdock), ODB sha d1d27b3ca4c7, record d0aafc57e463, TT 126.16 FF -64.1 (hold, input-port starts only; internal >= 0), INDEX rows on both
 - 2026-12-20 04:40 PST FLEET epyc8 disk 04:40 PST: 94% used, 478 GB free
+- OPS-LANE 04:40 PST epyc13 canary 256 MB dsync: 2.881901738 s
