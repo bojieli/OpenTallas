@@ -84427,3 +84427,5 @@ REGISTER private local host-only.lock QC337 via-aware KLayout M2–M7 clips 163 
 VE_M E8 parentview2 alt verified archive 5c97e7e5e23bde6acfbbb6edffc16fd64a56d816def82e01e56fe1dcee80f2dd visual/t72root/live/vsnext/ve2/alt.tgz prior E14 inactive. Same private admission guards, no export.
 ## 2026-12-20 19:45:29 UTC
 REGISTER local private HEAD 32x64 functional memory mapping using ASAP7 models iverilog and Yosys 2GiB 1T hard cap serial host-only.lock >32GiB >55GiB disk. No live edits, no export DO_NOT_COUNT.
+## 2026-12-20 19:45:58 UTC
+E14 T2 serial g5r10 same 48GiB 4T path correction, verified 31f177276a08660c14fda04a053e7e889628ef51b1a337ab0b7c5fed6fc2c6a2 visual/t2k/t2move/r10.tgz. Private DO_NOT_COUNT strict fresh guards no spill no export.
