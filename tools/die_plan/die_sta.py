@@ -918,7 +918,39 @@ def top_conns(top_nl, pdirs):
     return on
 
 
-def write_stitch(top_nl, pdirs, inst_spef, out_dir, die_spef=None, leaf_insts=()):
+def _flat_pin_tokens(module, netlist, port_nets):
+    """Escape literal slashes inside verified flat leaf instance names only.
+
+    The child SPEF can spell a flat Verilog escaped identifier with bare
+    slashes. In a top-level SPEF those slashes become hierarchy separators.
+    Retain the source spelling of every other escape and of the pin suffix.
+    """
+    if not netlist:
+        return {}
+    candidates = {}
+    for net in {id(v): v for v in port_nets.values()}.values():
+        for token, _ in net.pins:
+            name, sep, pin = token.rpartition(":")
+            if sep and pin and re.search(r"(?<!\\)/", name):
+                candidates[token] = (name, pin)
+    if not candidates:
+        return {}
+    mods = read_verilog(netlist)
+    if set(mods) != {module}:  # no inference through potentially nested module definitions
+        return {}
+    insts = mods[module].insts
+    names = {inst for _, inst, _ in insts}
+    flat = {(inst, pin) for _, inst, conns in insts if "/" in inst for pin, _ in conns}
+    fixed = {}
+    for token, (name, pin) in candidates.items():
+        inst = vnorm(name)
+        if (inst, vnorm(pin)) not in flat or any(inst[:i] in names for i, c in enumerate(inst) if c == "/"):
+            continue
+        fixed[token] = re.sub(r"(?<!\\)/", r"\\/", name) + ":" + pin
+    return fixed
+
+
+def write_stitch(top_nl, pdirs, inst_spef, out_dir, die_spef=None, leaf_insts=(), module_netlists=None):
     """die-level stitch SPEF.  inst_spef: {instance: partition SPEF} (the per-module SPEF of every instance read with
     -path); each module's SPEF is split once into OUT/<module>.core.spef (read with -path instead of the original) and
     its port nets.  leaf_insts: instances whose pins are leaf pins (ETM cells): attached at the junction as *I.
@@ -935,6 +967,7 @@ def write_stitch(top_nl, pdirs, inst_spef, out_dir, die_spef=None, leaf_insts=()
     for inst, sp in inst_spef.items():
         mods[(inst_mod[inst], str(sp))].append(inst)
     port_nets, core_of, stats = {}, {}, dict(modules={}, nets=0, skipped_multi_top=[], merged_die_nets=0)
+    rewritten = {}
     for (m, sp), insts in sorted(mods.items()):
         # a port net with ports on several top nets (partition feedthrough) or none (open / tied port) stays in the
         # core SPEF (old behaviour: no stitch)
@@ -953,6 +986,7 @@ def write_stitch(top_nl, pdirs, inst_spef, out_dir, die_spef=None, leaf_insts=()
                 for net in keep.values():
                     o.writelines(net.raw)
             pn = {p: x for p, x in pn.items() if id(x) not in keep}
+        rewritten[m] = _flat_pin_tokens(m, (module_netlists or {}).get(m), pn)
         st["port_nets_kept_in_core"] = len(keep)
         stats["modules"][m] = st
         for inst in insts:
@@ -1041,15 +1075,16 @@ def write_stitch(top_nl, pdirs, inst_spef, out_dir, die_spef=None, leaf_insts=()
         for inst, net in segs:
             pre = spef_esc(inst) + "/"
             ploc = {t: (inst, vnorm(t)) for t, _ in net.ports}
-            pins = {t for t, _ in net.pins}
-            conn += [f"*I {pre}{t} {dr}" for t, dr in net.pins]
+            mapping = rewritten[inst_mod[inst]]
+            pins = {t: pre + mapping.get(t, t) for t, _ in net.pins}
+            conn += [f"*I {pins[t]} {dr}" for t, dr in net.pins]
             inmap = {}
 
             def node(t, net=net, ploc=ploc, pins=pins, pre=pre, inmap=inmap):
                 if t in ploc:
                     return junction.get(ploc[t]) or junction.setdefault(ploc[t], new_node())
                 if t in pins:
-                    return pre + t
+                    return pins[t]
                 b, _, x = t.rpartition(":")
                 if b == net.name and x:
                     if t not in inmap:
@@ -1937,7 +1972,8 @@ def cmd_run(a):
     if not a.no_stitch and inst_spef:
         stop = next(iter(read_verilog(top_path).values()))
         leaf = set(inst_mods) if a.mode == "etm" else set()
-        sp, core, die_core, st = write_stitch(stop, pdirs, inst_spef, out / "stitch", a.die_spef, leaf_insts=leaf)
+        sp, core, die_core, st = write_stitch(stop, pdirs, inst_spef, out / "stitch", a.die_spef, leaf_insts=leaf,
+                                             module_netlists={m: d["v"] for m, d in mod_files.items()})
         stitch = dict(core=core, spef=str(sp.resolve()) if sp else None, die_core=die_core)
         res["stitch"] = st
     else:

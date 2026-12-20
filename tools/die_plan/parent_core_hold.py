@@ -318,7 +318,8 @@ def run(a):
     for bit in [b for group in bits.values() for b in group]:
         if net_of.get((a.receiver,bit)) not in parent_nets:
             raise ValueError('actual parent routed port RC missing: ' + a.receiver + '/' + bit)
-    seams, cores, parent_core, stats = D.write_stitch(nl,pdirs,ps,out/'stitch',die_spef=parent/'6_final.spef')
+    seams, cores, parent_core, stats = D.write_stitch(nl,pdirs,ps,out/'stitch',die_spef=parent/'6_final.spef',
+        module_netlists={m: Path(v['base'])/'6_final.v' for m,v in by_module.items()})
     if not seams or not stats['merged_die_nets']:
         raise ValueError('no actual parent port RC stitched; no ideal seam is permitted')
     shutil.copyfile(HERE/'pair_skew.tcl',out/'pair_skew.tcl')
