@@ -84323,3 +84323,5 @@ REGISTER E8 hd_host_e corrective bit97 + DRV trial continuation sequential FF ma
   - No ledger or tally writes by me.
 ## 2026-12-20 19:23:15 UTC
 REGISTER E8 CODEX-HEAD-TERM27657-1220/pilot staged revised 5 child masters hd_host_e, hd_tile, hd_lep0N and _w, hd_serdes plus 7 PG overlays and actual landings, 8GiB serial 1T 35GB disk net >350GiB. Local alternative if E8 tight 6GiB serial 1T >36GiB 8GB host-only.lock >62GB disk. No concurrent duplicate. E8 first hd_host_e differential flat pilot conditional validated revised inputs, 128GiB 1T 60GB net prior commitments and >200GB free disk after. Assumed rules, unchecked memory explicitly recorded. Strict no spill DO_NOT_COUNT no export.
+## 2026-12-20 19:24:01 UTC
+REGISTER E10 16GiB 1T 1GB read-only soft2 88a03bd56bb8 clock root and sink census. E9 20GiB 2T 5GB serial DP PR verification post track6c exact north6 only. All prior pending reservations preserved strict net 150GiB no spill private DO_NOT_COUNT no export. Local preserve disk >55GiB.
