@@ -377,7 +377,7 @@ QC	sle_cland_w515_n_300	yes	yes	2e19de443f80	FITS	0	0	0
 QC	sle_cland_w515_n_301	yes	yes	2a8cf1b9ce6c	FITS	0	0	0	
 QC	sle_cland_w515_s_200	yes	yes	c2ab3f6d9990	FITS	0	0	0	
 QC	sle_cland_w515_s_201	yes	yes	17363fd0d649	FITS	0	0	0	
-QC	sle_cland_w517_n_200	yes	yes	cec1348818e9	FITS	0	0	0	
+# COUNT-AUDIT 12-20 superseded by the row for db ee80414b943d (counted since the 12-20 swap): QC sle_cland_w517_n_200 yes yes cec1348818e9 FITS 0 0 0
 QC	sle_cland_w517_n_s10	yes	yes	dfa901519e28	FITS	0	0	0	
 QC	sle_cland_w517_n_s10_1	yes	yes	d252a0b34577	FITS	0	0	0	
 QC	sle_cland_w517_n_s10_2	yes	yes	97b8d14d347f	FITS	0	0	0	
@@ -482,7 +482,7 @@ QC	slw_su_l0__cl1a1c1f8f	yes	yes	18f47304c3b1	FITS	0	0	0
 QC	slw_su_l0__cl1e5219ea	yes	yes	5e6503963035	FITS	0	0	0	
 QC	slw_su_l0__cl76fb247e	yes	yes	c2521d89e6ea	FITS	0	0	0	
 QC	slw_su_l1__cla2a78701	yes	yes	1ba48cf83597	FITS	0	0	0	
-QC	slw_su_l1__clcc9d0155	yes	yes	9ceee1712e8e	FITS	0	0	0	
+# COUNT-AUDIT 12-20 superseded by the row for db 54dc3460bb4b (counted since the 12-19 swap): QC slw_su_l1__clcc9d0155 yes yes 9ceee1712e8e FITS 0 0 0
 QC	sta_cland_w1081_e_s18	yes	yes	2953fa25cd1a	FITS	0	0	0	
 QC	sta_cland_w1574_e_s26	yes	yes	7c4de145e6a4	FITS	0	0	0	
 QC	sta_cland_w259_s_s6	yes	yes	3f3c7b6b5a00	FITS	0	0	0	
