@@ -165,11 +165,7 @@ def test_cli_refuses_out_equal_to_input(tmp_path):
 
 
 def test_postcondition_diff_guard_catches_a_stray_change(monkeypatch):
-    real = T.rn
-
-    def evil(x, a, b):          # a bug that also edits a row outside the allowed set
-        return real(x, a, b)
-    d = table()
+    d = table()      # a bug that also edits a row outside the allowed set (here: top-level "schema")
     orig = T.copy.deepcopy
 
     def sneaky(o):
@@ -196,3 +192,35 @@ def test_cli_refuses_missing_output_directory(tmp_path):
                           "--expect-sha", hashlib.sha256(src.read_bytes()).hexdigest()],
                          stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
     assert rc == 2
+
+
+def _split():
+    return T.split_table(table(), "L2393_0", "L2858_0", 415, 256, A_IN, B_IN, A_OUT, B_OUT, "kv3_pv_v2", "kv3_pv_v3")[0]
+
+
+def test_bus_geometry_window_split_point_is_pinned():
+    # window [2119.8, 2169.6] split in the ratio of the ring widths 416 : 257 (data + epoch): mid = lo + (hi - lo) * 416 / 673
+    o = _split()
+    for tn, a, b in (("kv3_pv_v3", A_IN, B_IN), ("kv3_pv_v2", A_OUT, B_OUT)):
+        ga, gb = o["collector"]["types"][tn]["bus_geometry"][a], o["collector"]["types"][tn]["bus_geometry"][b]
+        assert ga["window_um"] == [2119.8, 2150.5828], tn
+        assert gb["window_um"] == [2150.5828, 2169.6], tn
+        assert gb["name"] == b and ga["name"] == a
+
+
+def test_band_flop_counts_pinned_and_formula_reproduces_the_live_671_band():
+    # EXTRACTED from the live plan (kv3_pv_v3 band i_vport_W_N_vo_d2, 671 data bits, ring 704): live_data_storage_flops
+    # 3360 = 5 * 672, padded 3520 = 5 * 704, forwarded_write_flops 2816 = 4 * 704, local_read_flops 704.
+    # The tool's formula must reproduce them, and the two new bands are pinned to literal numbers.
+    def formula(nb):
+        w = nb + 1
+        rw = -(-w // 64) * 64
+        return dict(live=5 * w, padded=5 * rw, fw=4 * rw, lr=rw)
+    assert formula(671) == dict(live=3360, padded=3520, fw=2816, lr=704)
+    bands = _split()["collector"]["types"]["kv3_pv_v3"]["bands"]
+    a, b = bands[A_IN], bands[B_IN]
+    assert (a["live_data_storage_flops"], a["padded_data_storage_flops"], a["clock_roles"]) == \
+        (2080, 2240, {"forwarded_write_flops": 1792, "local_read_flops": 448})
+    assert (b["live_data_storage_flops"], b["padded_data_storage_flops"], b["clock_roles"]) == \
+        (1285, 1600, {"forwarded_write_flops": 1280, "local_read_flops": 320})
+    assert (a["width"], b["width"], a["ring_width"], b["ring_width"]) == (415, 256, 448, 320)

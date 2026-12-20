@@ -36,8 +36,12 @@ def _plan(bind=None, extra=None):
     return p
 
 
-def _side(settle=796):
-    return {"boot_budget": {"ready_at_glue_max_cycles": 763},
+def _side(settle=796, release=447, depth=328, budget=True):
+    """collector boot model shaped like sidecar_kvdie_row6_1201: ready bound = release 447 + ring train 21 + chain depth
+    = 796 (plan_gate_pre.start_settle_bound gives 796 on the real sidecar at its release 447, EXTRACTED 12-18)"""
+    bud = {"ready_at_glue_max_cycles": 763, "ring_train_max_cycles": 21, "raw_reset_release_max_cycles": release,
+           "local_registered_depths": {"hub_C": depth}}
+    return {"collector": ({"root": "hub_C", "edges": [], "boot_budget": bud} if budget else {}),
             "count_aligned": {"schema": "opentallas.count_align_bind.v2", "root": "hub_C", "pad": 0,
                               "root_settle_cycles": settle, "ports": {}}}
 
@@ -279,3 +283,61 @@ def test_sync_refuses_a_rewrite_with_other_byte_changes(monkeypatch):
     monkeypatch.setattr(M, "serialise", spaced)
     with pytest.raises(M.SyncError, match="more than the one"):
         M.sync(_compact(_plan()), _side(), 796)
+
+
+# ---- review follow-up: ready-bound guard, symlink and is-file refusals ----------------------------------------------
+
+def test_fixture_bound_is_the_gates_bound():
+    assert G.start_settle_bound(_side(), 447) == 796
+    assert M.ready_bound(_side()) == (796, 447)
+
+
+def test_refuses_settle_below_the_ready_bound(tmp_path):
+    """the sidecar's own settle (790) is below its ready bound (796): syncing it would carry the START race into the plan"""
+    pp, sp = _files(tmp_path, side=_side(settle=790))
+    out = tmp_path / "out.json"
+    r = _cli(pp, sp, str(out), settle=790)
+    _refuses(tmp_path, r, 1, out)
+    assert "< the collector ready bound 796" in r.stderr
+
+
+def test_settle_equal_to_the_bound_passes(tmp_path):
+    pp, sp = _files(tmp_path, side=_side(settle=796, depth=328))
+    out = tmp_path / "out.json"
+    assert _cli(pp, sp, str(out)).returncode == 0
+
+
+@pytest.mark.parametrize("side,msg", [(lambda: _side(budget=False), "raw_reset_release_max_cycles"),
+                                      (lambda: _side(release="447"), "raw_reset_release_max_cycles"),
+                                      (lambda: dict(_side(), collector={"boot_budget": {"raw_reset_release_max_cycles": 447}}),
+                                       "local_registered_depths")])
+def test_refuses_without_a_boot_budget_to_check(tmp_path, side, msg):
+    pp, sp = _files(tmp_path, side=side())
+    out = tmp_path / "out.json"
+    r = _cli(pp, sp, str(out))
+    _refuses(tmp_path, r, 1, out)
+    assert msg in r.stderr
+
+
+def test_replace_refuses_a_symlinked_plan(tmp_path):
+    pp, sp = _files(tmp_path)
+    real = tmp_path / "real_plan.json"
+    pp.rename(real)
+    pp.symlink_to(real)
+    r0 = real.read_bytes()
+    r = _cli(pp, sp, "--replace", psha=_sha(r0))
+    assert r.returncode == 2 and "is a symlink" in r.stderr
+    assert pp.is_symlink() and real.read_bytes() == r0
+    assert not list(tmp_path.glob("*.pre-cabind-settle.*")) and not list(tmp_path.glob("*.receipt.json"))
+
+
+@pytest.mark.parametrize("which", ["plan", "sidecar"])
+def test_refuses_when_an_input_is_not_a_file(tmp_path, which):
+    pp, sp = _files(tmp_path)
+    psha, ssha = _sha(pp.read_bytes()), _sha(sp.read_bytes())
+    gone = pp if which == "plan" else sp
+    gone.unlink()
+    gone.mkdir()                                                           # exists, but is a directory
+    out = tmp_path / "out.json"
+    r = _cli(pp, sp, str(out), psha=psha, ssha=ssha)
+    assert r.returncode == 2 and "is not a file" in r.stderr and not out.exists()

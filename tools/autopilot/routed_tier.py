@@ -366,6 +366,8 @@ def classify_record(rec, row, *, clean=False, recheck=None, scans=None, pwr=None
     out["wire_top"] = wire_top(rec)
     out["routed_timing"] = out["timing_label"] == "EXTRACTED" and timing_passes(ev)
     source = "RECHECKED DRC 0 verified" if out.get("verified_recheck") else "router DRC %s recorded" % ev["drc_router"]
+    if out["record_drc"].startswith("record DRC NOT MEASURED") and not out.get("verified_recheck"):
+        source += " (router count only; the record's own DRC %s: a re-run is owed)" % out["record_drc"].replace("record DRC ", "")      # COORD R82 N5
     return done("routed export, hash-bound, %s, short scan 0, powered" % source
                 + ("" if truth_ok else "; routed+DRC withheld, " + truth_note))
 

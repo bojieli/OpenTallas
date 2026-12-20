@@ -307,3 +307,42 @@ def test_port_metal_invents_no_metal_for_a_wire_without_patches():
     assert [s[0] for s in plain] == ["M5", "M5", "M4"]                    # the bterm box and the two walked segments
     assert ["M4", 34860, 8496, 34921, 8520] not in plain
     assert len(L.port_metal(*_core_with_patch())["d_r1[11]"]) == len(plain) + 1
+
+
+def test_head_full_deck_splits_large_clips_without_dropping_reports(tmp_path):
+    """Sizes from hd_lep0N_w. The 96 GiB container killed two of three concurrent workers."""
+    import subprocess
+    import merged_gds_drc as M
+    win = tmp_path / "win"
+    win.mkdir()
+    for family, sizes in {"macros_only": (60506104, 58855069), "merged": (62064618, 60496898),
+                          "parent_only": (1299215, 1339455)}.items():
+        for i, size in enumerate(sizes):
+            with (win / f"{family}_{i}.gds").open("wb") as f:
+                f.truncate(size)
+    # Observe actual dispatch, then use real xargs with a fake deck.
+    for name, body in {
+        "xargs": 'tee "$TRACE.$2" | /usr/bin/xargs "$@"',
+        "klayout": 'for a in "$@"; do case "$a" in report_file=*) echo ok > "${a#report_file=}";; esac; done',
+    }.items():
+        tool = tmp_path / name
+        tool.write_text("#!/bin/bash\n" + body + "\n")
+        tool.chmod(0o755)
+    script = "set -e\n" + "\n".join(M.window_lines(str(tmp_path), "/t", M.DECK, jobs=3))
+    subprocess.run(["bash", "-c", script], env=dict(PATH=f"{tmp_path}:/usr/bin:/bin", TRACE=str(tmp_path / "jobs")), check=True)
+    assert sorted((tmp_path / "jobs.3").read_text().splitlines()) == sorted(map(str, win.glob("parent_only*.gds")))
+    assert sorted((tmp_path / "jobs.1").read_text().splitlines()) == sorted(map(str, [*win.glob("macros*.gds"), *win.glob("merged*.gds")]))
+    assert len(list(win.glob("*.lyrdb"))) == 6
+
+
+def test_large_window_dispatch_obeys_memory_and_job_caps():
+    import merged_gds_drc as M
+    def dispatch(deck, jobs, mem):
+        return [line.split()[2] for line in M.window_lines("/out", "/t", deck, jobs=jobs, mem_gb=mem)
+                if line.startswith("xargs ")]
+    assert dispatch(M.DECK, 3, 48) == ["3", "1"]
+    assert dispatch(M.DECK, 6, 191) == ["6", "1"]
+    assert dispatch(M.DECK, 6, 192) == ["6", "2"]
+    assert dispatch(M.DECK, 2, 384) == ["2"]
+    assert dispatch(M.DECK, 1, 48) == ["1"]
+    assert dispatch("/out/beol.lydrc", 4, 64) == ["4"]

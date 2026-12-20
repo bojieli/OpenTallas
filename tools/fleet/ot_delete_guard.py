@@ -1639,20 +1639,24 @@ def kit_consumer_refusal(t, ptext=None, mounts=None, fresh=False):
     t = t.rstrip("/")
     inner, capped = kits_at_or_below(t)
     locks = _proc_locks()
+    res = held_stage2_kits()      # the descriptor scan (0.014 s): it sees a holder whose lock FILE was unlinked (readlink "... (deleted)"), which a stat of the lock path cannot (PR-REVIEW-276 R4)
+    if res is not None:
+        for hk in res[0]:
+            if _under(hk, t):
+                ev.update(kit=hk, result="lock-inside (fd scan)", terminal=stage2_terminal(hk))
+                return "kit-consumer: stage-2 holder alive on kit %s inside the target (found through the holder's open lock descriptor)" % hk
+            if _under(t, hk):
+                ev.update(kit=hk, result="lock (fd scan)", terminal=stage2_terminal(hk))
+                return "kit-consumer: stage-2 holder alive on kit %s above the target (found through the holder's open lock descriptor)" % hk
     if capped:
         # the walk was cut off: test the held stage-2 locks directly (no tree walk) and KEEP the kits the partial walk found (they are checked below).  Refuse when a held
         # .stage2-queue.lock is at or below the target, or when a held lock on the target's device cannot be matched to any readable descriptor (fail closed, with an alert)
-        res = held_stage2_kits()
         ev["capped"] = True
         if res is None:
             msg = "kit-consumer: %s is too big to walk (cap %d dirs / %g s) and /proc/locks cannot be read: cannot tell whether a stage-2 holder is inside (fail closed)" % (t, KIT_CONSUMER_MAX_DIRS, KIT_CONSUMER_WALK_S)
             guard_alert(msg)
             return msg
         held, unresolved, unlistable = res
-        for k in held:
-            if _under(k, t):
-                ev.update(kit=k, result="lock-inside (direct)")
-                return "kit-consumer: stage-2 holder alive on kit %s inside the target (found through /proc/locks; the tree was too big to walk)" % k
         try:
             sd = os.stat(t).st_dev
             tdev = (os.major(sd), os.minor(sd))
@@ -1671,7 +1675,7 @@ def kit_consumer_refusal(t, ptext=None, mounts=None, fresh=False):
                 expr = []
                 for n in inums:
                     expr += (["-o"] if expr else []) + ["-inum", str(n)]
-                r, err = run_find([t, "(", *expr, ")", "-printf", "%p\\0", "-quit"], RECENT_SCAN_S, fev)
+                r, err = run_find([t, "-xdev", "(", *expr, ")", "-printf", "%p\\0", "-quit"], RECENT_SCAN_S, fev)      # -xdev: an equal inode number on a mount below the target is not the lock
                 if err:
                     why = "%d held lock(s) on its device cannot be matched to a readable process descriptor and the look-up for them in the tree failed (%s)" % (len(inums), err)
                 elif r.stdout.strip("\0"):

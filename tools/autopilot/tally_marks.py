@@ -586,13 +586,13 @@ def ensure_bytes_gone_file(lanes, wait_s=None, _hook=None):
     wait = HEADER_LOCK_WAIT_S if wait_s is None else wait_s
     try:
         with open(p, "r+", encoding="utf-8") as fh:
-            deadline = time.time() + wait
+            deadline = time.monotonic() + wait
             while True:
                 try:
                     fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
                     break
                 except OSError:                               # lock held by another writer
-                    if time.time() >= deadline:
+                    if time.monotonic() >= deadline:
                         print("tally_marks: COUNTED-BYTES-GONE.tsv header upgrade skipped: file lock held for %.0fs (cosmetic, retried next publish)" % wait, file=sys.stderr)
                         return False
                     time.sleep(0.05)

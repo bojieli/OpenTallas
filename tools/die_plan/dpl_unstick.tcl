@@ -45,6 +45,8 @@ if {![info exists ::env(OT_DPL_UNSTICK)] || $::env(OT_DPL_UNSTICK) ne "0"} {
   }
   set ou_core [$ou_blk getCoreArea]
   set ou_lim [list [$ou_core xMin] [$ou_core yMin] [$ou_core xMax] [$ou_core yMax]]
+  set ou_spread [llength [info commands ot_unstick::spread]]
+  set ou_targets {}
   set ou_n 0
   set ou_stuck 0
   set ou_max 0
@@ -79,9 +81,14 @@ if {![info exists ::env(OT_DPL_UNSTICK)] || $::env(OT_DPL_UNSTICK) ne "0"} {
     }
     if {$ou_best eq {}} { incr ou_stuck; continue }
     $ou_i setLocation [expr {[lindex $ou_best 0] - $ou_w / 2}] [expr {[lindex $ou_best 1] - $ou_h / 2}]
+    if {$ou_spread} {dict set ou_targets $ou_i 1}
     incr ou_n
     if {$ou_bd > $ou_max} { set ou_max $ou_bd }
   }
   puts [format "OT_DPL_UNSTICK moved %d cells out of macros / hard blockages (farthest %.1f um), %d without an exit, %.1f s" \
           $ou_n [expr {double($ou_max) / $ou_u}] $ou_stuck [expr {([clock milliseconds] - $ou_t0) / 1000.0}]]
+  if {$ou_spread} {
+    ot_unstick::spread $ou_blk $ou_targets
+    unset ou_targets
+  }
 }

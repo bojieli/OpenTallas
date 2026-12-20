@@ -641,11 +641,13 @@ def open_pin_net(term, sigtype, pg_nets):
     return names[0] if len(names) == 1 else None
 
 
-def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
+def load_odb(path, macro=True, special=True, S=None, instance_pins=True, die_top=None):
     import odb
     db = odb.dbDatabase.create()
     odb.read_db(db, path)
     block = db.getChip().getBlock()
+    if die_top is not None and block.getName() != die_top:
+        raise ValueError("expected die top %r, found %r" % (die_top, block.getName()))
     S = Shapes() if S is None else S
     if hasattr(S, "window"):
         S.window([(b.xMin(), b.yMin(), b.xMax(), b.yMax()) for b in (i.getBBox() for i in block.getInsts() if i.getMaster().isBlock())])
@@ -693,6 +695,9 @@ def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
             if tl is not None:
                 S.add(tl.getName(), sh.xMin(), sh.yMin(), sh.xMax(), sh.yMax(), oid)
     stats = dict(nets=0, wired=0, fixed_wired=0, special=0, macros=0)
+    if die_top is not None:
+        stats["die_routes"] = {kind: dict(required=0, with_segment=0, missing=[])
+                               for kind in ("SIGNAL", "CLOCK")}
     # route-layer census (12-07, AUTO-CLOSE: a hold ECO routed above its kit's MAX_ROUTING_LAYER): {metal layer: signal/clock nets whose
     # ROUTED WIRE (never PG special wire, never a macro shape) touches it}, and the metal layers the block's own pins are on
     wire_layers = {}
@@ -719,6 +724,7 @@ def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
         stats["nets"] += 1
         nm = net.getName()
         w = net.getWire()
+        has_segment = False
         if w is not None:
             oid = S.owner(nm)
             stats["wired"] += 1
@@ -740,9 +746,14 @@ def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
                         used.update(box[0] for box in via_boxes(v))
                     elif sh.getTechLayer() is not None:
                         used.add(sh.getTechLayer().getName())
+                        if die_top is not None and not has_segment:
+                            has_segment = (sh.getTechLayer().getType() == "ROUTING" and
+                                           sh.xMax() > sh.xMin() and sh.yMax() > sh.yMin())
             keep[0] = None
             for ln in used:
                 wire_layers[ln] = wire_layers.get(ln, 0) + 1
+        if die_top is not None:
+            count_die_route(stats["die_routes"], net, has_segment)
         if special:
             for sw in net.getSWires():
                 oid = S.owner(nm)
@@ -1213,6 +1224,39 @@ def expected_pins(a_expect, pins_json):
     return None
 
 
+def count_die_route(routes, net, has_segment):
+    row = routes.get(str(net.getSigType()))
+    if row is None or net.getITermCount() + net.getBTermCount() < 2:
+        return
+    row["required"] += 1
+    if has_segment:
+        row["with_segment"] += 1
+    elif len(row["missing"]) < 20:
+        row["missing"].append(net.getName())
+
+
+def die_scope(stats):
+    issues = []
+    routes = stats["die_routes"]
+    if not sum(r["required"] for r in routes.values()):
+        issues.append("no multi-terminal signal or clock nets")
+    for kind, row in routes.items():
+        if row["with_segment"] != row["required"]:
+            issues.append("%s segments on %d of %d nets" % (kind, row["with_segment"], row["required"]))
+    if stats["macros"]:
+        issues.append("BLOCK instances with abstract views only: %d" % stats["macros"])
+    return issues
+
+
+def die_digest(path):
+    import hashlib
+    digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(4 * 1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def main(argv):
     import argparse
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1234,7 +1278,16 @@ def main(argv):
     ap.add_argument("--min-wired-frac", type=float, default=MIN_WIRED_FRAC, help="exit 3 (FAIL VACUOUS) when fewer than this share of the nets have a wire (default 0.5)")
     ap.add_argument("--fail-exit", action="store_true", help="exit 1 when shorts or macro crossings > 0 (default: 0 = scanned, read the JSON)")
     ap.add_argument("--allow-unrouted", action="store_true", help="scan a database with 0 wired nets (power grid only); recorded")
+    ap.add_argument("--die-top", help="require complete die scan scope for this top block (DIE_SHORT_SCOPE.md)")
+    ap.add_argument("--die-sha256", help="expected merged die ODB digest, required with --die-top")
     a = ap.parse_args(argv)
+    if a.die_top is not None or a.die_sha256 is not None:
+        if not a.die_top or not a.db or not re.fullmatch("[0-9a-f]{64}", a.die_sha256 or ""):
+            ap.error("die scan needs DB.odb, --die-top NAME and --die-sha256 HASH")
+        if (a.rects is not None or a.deff is not None or a.no_macro or a.no_special or a.no_instance_pins
+                or a.pins_only or a.macro_only or a.allow_unrouted or not MIN_WIRED_FRAC <= a.min_wired_frac <= 1):
+            ap.error("die scan requires full ODB geometry and wired checks")
+        a.fail_exit = True
     t0 = time.time()
     if a.die_pads:
         os.environ["OT_DIE_PADS"] = "1"
@@ -1245,8 +1298,13 @@ def main(argv):
             fh = sys.stdin if a.deff == "-" else open(a.deff, errors="replace")
             S, dbu, stats, name = load_def(fh, a.tech_lef, special=not a.no_special, S=PinSink() if a.pins_only else None)
         elif a.db:
+            if a.die_top and die_digest(a.db) != a.die_sha256:
+                raise ValueError("die ODB digest mismatch")
             S, dbu, stats, name = load_odb(a.db, macro=not a.no_macro, special=not a.no_special, S=PinSink() if a.pins_only else MacroSink() if a.macro_only else None,
-                                            instance_pins=not (a.no_instance_pins or a.pins_only or a.macro_only))
+                                            instance_pins=not (a.no_instance_pins or a.pins_only or a.macro_only),
+                                            **({"die_top": a.die_top} if a.die_top else {}))
+            if a.die_top and die_digest(a.db) != a.die_sha256:
+                raise ValueError("die ODB changed during extraction")
         else:
             ap.error("DB.odb or --rects FILE")
         t1 = time.time()
@@ -1272,6 +1330,14 @@ def main(argv):
     if pin_line:
         print("ODB_SHORT_SCAN %s %s%s" % (name, pin_line, " FAIL " + pin_bad if pin_bad else ""), flush=True)
     rep.update(unrouted=unrouted, allow_unrouted=bool(a.allow_unrouted))
+    if a.die_top:
+        issues = die_scope(stats)
+        if unrouted:
+            issues.append(unrouted)
+        if pin_bad == "COUNT-MISMATCH":
+            issues.append(pin_line)
+        rep.update(schema="opentallas.die_short_diagnostic.v1", die_sha256=a.die_sha256, scope_issues=issues)
+        print("ODB_SHORT_SCAN DIE-SCOPE", name, json.dumps(issues or ["geometry only"]), flush=True)
     if a.out:
         with open(a.out, "w") as fh:
             json.dump(rep, fh, indent=1)
@@ -1284,6 +1350,9 @@ def main(argv):
     loaded = {k: stats.get(k) for k in ("wired", "special", "block_pin_shapes", "macros", "macro_pin_shapes", "macro_obs_shapes",
                                         "cell_insts", "cell_pin_shapes", "open_pg_pins_mapped", "open_pg_pins_skipped", "open_signal_pins", "unknown_vias") if k in stats}
     print("ODB_SHORT_SCAN LOADED %s %s" % (name, json.dumps(loaded)), flush=True)
+    if a.die_top and issues:
+        print("ODB_SHORT_SCAN INCOMPLETE DIE SCOPE", name, flush=True)
+        return 3
     if unrouted:
         print("ODB_SHORT_SCAN FAIL VACUOUS %s: %s; the shorts count above is NOT a result" % (name, unrouted), flush=True)
         print("ODB_SHORT_SCAN UNROUTED %s: %s; the shorts count above is NOT a result" % (name, unrouted), flush=True)

@@ -1055,8 +1055,23 @@ def _ov(a, b, eps=1e-6):
     return a[0] < b[2] - eps and b[0] < a[2] - eps and a[1] < b[3] - eps and b[1] < a[3] - eps
 
 
+def _own_ring(t, name, rects, inst, footprint):
+    """hard_ring_seat represents a single landing ring as both a band and a hard core."""
+    if inst != "cl_" + name or len(rects) != 1:
+        return False
+    band = t["clock"]["landing_contract"]["bands"][name]
+    local = "u_cland_" + name
+    if band.get("hard_core") != inst or band.get("instance") != local:
+        return False
+    physical = "u_bound." + local
+    matches = [h for h in t.get("hard_cores") or []
+               if h["inst"] == inst or h.get("physical_inst") == physical]
+    return (len(matches) == 1 and matches[0]["inst"] == inst and matches[0].get("physical_inst") == physical
+            and all(abs(a - b) < 1e-6 for a, b in zip(rects[0], footprint)))
+
+
 def band_move_findings(t0, t1, names, core_rects):
-    """landing / G0-equivalent checks of moved bands on the final layout: inside the outline, off every hard core footprint, off every
+    """landing / G0-equivalent checks of moved bands on the final layout: inside the outline, off every other core footprint, off every
     other band (an overlap the input plan already had is not new) -> [lines]"""
     W, H = (float(v) for v in t1["outline_um"])
     b0, b1, bad = band_rects(t0), band_rects(t1), []
@@ -1065,7 +1080,7 @@ def band_move_findings(t0, t1, names, core_rects):
             if r[0] < -1e-6 or r[1] < -1e-6 or r[2] > W + 1e-6 or r[3] > H + 1e-6:
                 bad.append("band %s rect %s leaves the outline" % (n, r))
             for inst, c in core_rects.items():
-                if _ov(r, c):
+                if _ov(r, c) and not _own_ring(t1, n, b1[n], inst, c):
                     bad.append("band %s rect %s overlaps hard core %s %s" % (n, r, inst, [round(v, 3) for v in c]))
             for m, rs in b1.items():
                 if m == n:

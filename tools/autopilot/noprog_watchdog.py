@@ -3301,6 +3301,44 @@ def _detach_popen(argv, **kw):
     return detach.Popen(argv, **kw)
 
 
+try:
+    RENDER_MIN_AVAIL_GB = float(os.environ.get("NOPROG_RENDER_MIN_AVAIL_GB", "150"))
+except ValueError:
+    RENDER_MIN_AVAIL_GB = 150.0  # An invalid render setting must not disable the watchdog.
+RENDER_OFF_FILE = os.path.expanduser(os.environ.get("NOPROG_RENDER_OFF_FILE", "~/.config/noprog/render_off"))
+
+
+def render_skip_reason(work, mem_avail_gb=None, off_file=None, min_avail_gb=None):
+    """Skip only the picture. The hub still records and posts the alert.
+
+    Search the resolved kit and up to four parents, stopping after the lane
+    below claude or private. Other scratch and spill paths (including ot-jobs)
+    have no inferred lane boundary. A shared marker within reach applies too.
+    """
+    d = os.path.realpath(work or "")
+    for _ in range(5):
+        marker = os.path.join(d, "DO_NOT_COUNT")
+        if os.path.isfile(marker):
+            return "DO_NOT_COUNT arm: " + marker
+        parent = os.path.dirname(d)
+        if parent == d or os.path.basename(parent) in ("claude", "private"):  # d is the lane directory
+            break
+        d = parent
+    switch = off_file or RENDER_OFF_FILE
+    if os.path.exists(switch):
+        return f"render off on this host: {switch}"
+    if mem_avail_gb is None:
+        try:
+            with open("/proc/meminfo") as info:
+                mem_avail_gb = int(next(line for line in info if line.startswith("MemAvailable:")).split()[1]) / 2**20
+        except (OSError, StopIteration, ValueError, IndexError):
+            mem_avail_gb = None
+    lim = RENDER_MIN_AVAIL_GB if min_avail_gb is None else min_avail_gb
+    if mem_avail_gb is not None and mem_avail_gb < lim:
+        return f"MemAvailable {mem_avail_gb:.0f} GB < {lim:g} GB"
+    return ""
+
+
 def smell_render(work, kit, stage, image, rid, summary, now=None, popen=None, tools_roots=None, odb=None, tag="smell_review", nice=False, snapshot=False):
     """HOST half of (a): render the kit's CURRENT DB through the existing render_review.sh (an ot-run --direct job, 2 threads, read-only on the kit).
     Review output lives next to the kit, or on the same scratch volume outside an ephemeral spill job.  -> (status, review_dir).
@@ -3310,6 +3348,9 @@ def smell_render(work, kit, stage, image, rid, summary, now=None, popen=None, to
     odb = odb or find_current_odb(work or "")
     if not odb:
         return "no-odb-yet", ""
+    skip = render_skip_reason(work)
+    if skip:
+        return f"render-skipped: {skip}", ""
     bad = host_unfit()
     if bad:
         return f"host-unfit: {bad}", ""      # COORD: no render is parked on a draining / root>95 % host (4 sat NOT RUN on epyc2)
@@ -3657,8 +3698,8 @@ def vis_pass(rows, state, state_dir, now, render=smell_render, pp=None):
                 return pr
             status, rev = render(r["work"], r.get("kit") or r["work"], cp.lower(), r.get("image", ""), (r.get("container") or "x")[:40], [f"checkpoint {cp}"], now=now,
                                  popen=popen, odb=odb, tag="vis_review", nice=True, snapshot=True)
-            if str(status).startswith("host-unfit"):
-                return None            # try again on a later tick; never parked and never marked done
+            if str(status).startswith(("host-unfit", "render-skipped: MemAvailable ")):
+                return None            # transient host pressure, retry this checkpoint on the next tick
             done[key] = now
             if status == "rendering":
                 os.makedirs(state_dir, exist_ok=True)
