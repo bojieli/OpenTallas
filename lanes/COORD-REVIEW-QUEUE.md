@@ -83345,3 +83345,5 @@ epyc10: codex-iqx-hq-replay-1220.service,codex-iqx-lanes-release-1220b.service,c
 epyc13: codex-267-bk1.service,codex-col911south4-1220.service,codex-kv3-probe-gen-1220.service,codex-leaf-t72-vsfix-1220.service
 epyc14: codex-pvchan.service,codex-rect448-qc335.service
 intel3: codex-west1-now.service
+## 2026-12-20 17:25:21 UTC
+REGISTER intel3 CODEX-S81-FAM-1220 up to four simultaneous independent 16GiB 1t strict ot-run scans conditional headroom, serial staging. Retain immutable evidence no export.
