@@ -449,3 +449,26 @@ def test_exemption_keys_on_a_receipt_with_nothing_to_exempt_are_refused(chk):
     d = chk.tmp / "base"
     assert refused(chk, d, markers_total=None, markers_exempt=None)
     assert refused(chk, d, markers_total=0, markers_exempt=0)
+
+
+@pytest.mark.parametrize("delta", [
+    dict(gap="18"), dict(spacing="18"), dict(gap=float("inf")), dict(spacing=-1),
+    dict(spacing=False), dict(inst_on_net="false"), dict(inst_on_net=1),
+])
+def test_invalid_measurement_is_refused_without_raising(chk, delta):
+    r = entry("net:clk inst:delaybuf_1")
+    e = chk.run(r, gaps={key(r): OK})
+    assert RB.fault(chk.tmp / "base", e) is None
+    assert refused(chk, chk.tmp / "base", measured=[dict(e["measured"][0], **delta)])
+
+
+@pytest.mark.parametrize("delta", [dict(markers_total=True), dict(drc=False), dict(violations=True)])
+def test_boolean_exemption_counts_are_refused(chk, delta):
+    assert refused(chk, good(chk), **delta)
+
+
+def test_exempt_fault_checks_drc_independently_of_router_count(chk):
+    r = entry("net:VDD net:clk")
+    e = chk.run(r, gaps={key(r): OK})
+    assert RB.exempt_fault(e, r) is None
+    assert RB.exempt_fault(dict(e, drc=1), r)

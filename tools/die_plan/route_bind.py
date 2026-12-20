@@ -57,6 +57,7 @@ import glob
 import hashlib
 import itertools
 import json
+import math
 import os
 import re
 import shlex
@@ -302,7 +303,9 @@ def exempt_fault(e, text):
     x = e.get("markers_exempt")
     if not isinstance(x, int) or isinstance(x, bool) or x <= 0:
         return "markers_exempt %r is not a positive count" % (x,)
-    if not isinstance(e.get("drc"), int) or e.get("markers_total") != e["drc"] + x:
+    if any(type(e.get(k)) is not int for k in ("markers_total", "drc", "violations")):
+        return "exemption counts must be integers"
+    if e.get("markers_total") != e["drc"] + x:
         return "markers_total %r is not drc %r + markers_exempt %d" % (e.get("markers_total"), e.get("drc"), x)
     sp, ms = e.get("special_nets"), e.get("measured")
     if not isinstance(sp, list) or not sp or not all(isinstance(n, str) for n in sp) or not isinstance(ms, list) or not ms:
@@ -311,6 +314,14 @@ def exempt_fault(e, text):
     for d in ms:
         if not isinstance(d, dict) or not isinstance(d.get("marker"), str) or d["marker"] in meas:
             return "measured entry %r is not one measurement of one marker" % (d,)
+        # Receipt JSON is untrusted. Check types before exempt() evaluates truth and ordering.
+        if "inst_on_net" in d and type(d["inst_on_net"]) is not bool:
+            return "inst_on_net must be a boolean"
+        for field in ("gap", "spacing"):
+            if field in d:
+                v = d[field]
+                if type(v) not in (int, float) or v < 0 or (isinstance(v, float) and not math.isfinite(v)):
+                    return "%s must be a finite nonnegative measurement" % field
         meas[d["marker"]] = {k: v for k, v in d.items() if k != "marker"}
     found = PED.drc_markers(text)
     derived = {m for m in found if exempt(m, meas.get(m), set(sp))}
