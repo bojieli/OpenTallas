@@ -1678,3 +1678,4 @@
 2026-12-19 22:18 run 1219223052-05aa8072	QC	slw_su_l1__clcc9d0155	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 54dc3460bb4b
 2026-12-20 09:46 run 1220094631-79d292aa	KV	kv3_pv_v4n	stage1 no signed no	stage1 yes signed no	new record / database 11382bee7e25
 2026-12-20 13:16 run 1220131633-39b632bf	KV	kv3_pv_v4ne	stage1 no signed no	stage1 yes signed no	new record / database 24ceb8982f85
+2026-12-20 14:16 run 1220141644-69d590ff	KV	kv3_hub_Wi	stage1 no signed no	stage1 yes signed no	new record / database b46b9bd960ad
