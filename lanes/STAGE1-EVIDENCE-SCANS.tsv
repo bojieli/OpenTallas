@@ -1,4 +1,4 @@
-# 2026-12-19 21:05 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-19 21:32 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	0	330200	332316	7282	-	-	95	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
@@ -311,7 +311,7 @@ S81	ot_s81sl_leaf__t3	c72fd9380e18279e23a0bc9b2d3e3bc5817b8c35c6562bfcdc0c6a4e31
 S81	ot_s81sl_leaf__t30	4550973dd2d7d35bdc90e0d1a738bdcdea14d7af7991f8aec8208533945af77e	0	102481	102633	2263	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	ot_s81sl_leaf__t31	909ce04e3a0dc9de78035f157db10317b18ecced4bd87b983355984fc6d1bace	0	165716	165792	6816	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	ot_s81sl_leaf__t32	2031a973db3c598f612919a40e3f3d07cfce759fe53ed08e3d00e4bfed683e44	0	255971	256054	9133	-	-	27	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-S81	ot_s81sl_leaf__t33	d6c6ee205b1ba83468bb36a4f96e401afae8e12b711a03973f3a87fe4c4eda19	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+S81	ot_s81sl_leaf__t33	d6c6ee205b1ba83468bb36a4f96e401afae8e12b711a03973f3a87fe4c4eda19	0	275856	276006	11749	-	-	27	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	ot_s81sl_leaf__t34	3de436490ecc5e8debf03435fe2b8053461c8997b956645ce0efb9afe395835f	0	194725	194788	6485	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	ot_s81sl_leaf__t35	db244bd7f5fb93aab59bcc79879b797fc234e5b5a25a67fe525f9ea27979fd5b	0	138372	138485	3934	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	ot_s81sl_leaf__t36	8ad69f8c62e0e2a4077bf1cbd4015da3fea86d4dd8054c7755ccfd1f10247a95	0	209470	209572	6502	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
@@ -333,13 +333,13 @@ S81	ot_s81sl_leaf__t47	326e7a0b8a8567d03049d4b7cd73b99f325ba91531c49f483d048c261
 S81	ot_s81sl_leaf__t5	f9095e2b42710d3029c3e1cdd15e1f07cf240f7ea29ee2cfc79604b7b1ca484e	0	166955	167042	4015	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	ot_s81sl_leaf__t50	28c0e445c4c30f82ed115127dc0a82c7ed7b1bcd174496d6453a1b6af35b85cb	0	154890	155044	5492	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	ot_s81sl_leaf__t51	f1deca607355da0c224b4e20ba620b0d0bd831cbba41948117aca8014773d053	0	190853	190993	5397	-	-	27	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
-S81	ot_s81sl_leaf__t52	d201d2c183adc6add614db6e30170a0155976f3927bf65dbe614057a7cab22c1	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+S81	ot_s81sl_leaf__t52	d201d2c183adc6add614db6e30170a0155976f3927bf65dbe614057a7cab22c1	0	294694	294810	13312	-	-	27	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	ot_s81sl_leaf__t53__cl958451dd	87f450a0c32f904dc572721acc46b2017f465cd9b77cdd37199bdf6a82c3fff6	0	204671	204750	6792	-	-	27	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
 S81	ot_s81sl_leaf__t53__clb66fa5cb	7033f322dce6015a512a2d565cccf80a88c3ab5b2692d3bb91100b935f5371d3	0	203470	203596	6837	-	-	27	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
 S81	ot_s81sl_leaf__t54__cl501e5681	00b8204798eeb367b8d9677088eb4fca5de461d033e4e41b24e5a040f3ea3896	0	124157	124265	4232	-	-	27	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
 S81	ot_s81sl_leaf__t54__cl706d9749	d9c0e21cae1ca3ed535a11300f85236b5e1bf1eb6e9011541972df0ac6410c73	0	150463	150585	4258	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	ot_s81sl_leaf__t55	4d1c9d6fb93f16b7cd7e85edd6c8f4450f82b6a3d83afbc57c468c5e295d38a9	0	220410	220520	6899	-	-	27	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
-S81	ot_s81sl_leaf__t56	8edab3c04255ff0b4127a46e4b493ed069f34c3eaccb3234553bf2dac26ebe46	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+S81	ot_s81sl_leaf__t56	8edab3c04255ff0b4127a46e4b493ed069f34c3eaccb3234553bf2dac26ebe46	0	359191	359347	13026	-	-	27	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	ot_s81sl_leaf__t57	8ac5a3cc729fa36b2380fe7aef3d7d56b9553c54db07e0729caab6cbec9d896f	0	267634	267752	10217	-	-	27	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
 S81	ot_s81sl_leaf__t58	4c7eb3da324b36f51cbfdbef1f8ab656270fde7865d08ae63da6bfa8fa6958d3	0	261239	261414	11875	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	ot_s81sl_leaf__t59	ac960ddeb9c2897a597c6e51541c1aa0824e102215adb9b1ee2e7d49905ced62	0	155059	155167	4008	-	-	27	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-

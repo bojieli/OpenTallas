@@ -5,7 +5,7 @@ HEAD	layout-to-replace	1	re-route
 HEAD	mdrc-recheck	1	check-only
 HEAD	old-stack	1	re-route
 HEAD	router-DRC>0	1	ECO
-QC	die-obligation	114	ECO
+QC	die-obligation	113	ECO
 QC	layout-to-replace	47	re-route
 QC	keepout	30	ECO
 QC	equivalence-unproven	9	check-only
