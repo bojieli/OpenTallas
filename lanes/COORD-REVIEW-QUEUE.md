@@ -83141,3 +83141,15 @@ REGISTER epyc10 /srv/opentallas-scratch2/claude/CODEX-1220/iqx-hq-replay 20 GiB 
 - OPS-LANE 08:56 PST trend: epyc10 scratch2 619607 MB (floor 50 GB), epyc14 scratch2 1943874 MB (floor 150 GB).
 ## 2026-12-20 16:57:48 UTC
 REGISTER CODEX-1220 IQX HQ replay correction E10 CODEX-1220/iqx-hq-replay/dpl private copy of intel2 3_place.odb 61187a1c85af, same constraints and serialized 20 GiB 2 threads read-only. Verify post-DPL baseline before evaluating candidate. DO_NOT_COUNT.
+- OPS-LANE 08:58 PST epyc13 canary 256 MB dsync: 18.152026847 s
+- OPS-LANE 08:58 PST trend: intel3 scratch2 519677 MB.
+## 2026-12-20 16:58:58 UTC
+REGISTER epyc10 CODEX-KV-WI-1220/persist (source SHA b46b9bd960ad, 3.32 GB) and CODEX-KV-V4N-1220/persist (11382bee7e25, ~4 GB), 128 GiB 8 threads maximum per serial private job, 25 GB disk each. Pinned OT6 0ccf995aeaef, isolated DO_NOT_COUNT OT_AUTO_EXPORT=0 OT_STAGE2_CLOSE=0, no ledger or published change. Full fresh check_drc, drc_truth and native signoff diagnostics where available.
+- 2026-12-20 08:59 PST FLEET-FIX -> COORD, #408 canary case: CLOSURE-QC-S re-sign on epyc14 (read-only check, 16:59Z)
+  - Launcher: ot-heavy pid 4008126, --mem 120, element sle_su_l1__clc6d66f5b, first RAMP_HOLD 16:56:52Z. It is in the admission loop (the --max-wait 600 applies only to lock waits, not to a memory hold, so it is not refused). Held about 2 min so far.
+  - Exact line (ramp-hold.log): RAMP_HOLD mem 120G NO 120 signoff.py:run | MemAvailable 694 - 48 headroom - 598 charged growth of 22 running/unstarted = 49 GB vs ceil_peak 120 GB [avail=694 grow=598 charged_growth=597.76 ceil_peak=120 free=48.5 class=ordinary]
+  - Replay (shadow recorder, same snapshot 16:57-16:58Z): new gate NO, OLD gate OK (old charge 3 GB, free 689-694). So the switch changed the decision: contention seen, not "no contention".
+  - Why: 22 young units (several grt 144G, docker 96G/32G scans) have RSS far under declared; their remaining growth sums to 598 GB, so MemAvailable 689-694 is not all usable. Used 317 GB, MemAvailable 689 GB: memory is not short now, the hold is the reserve.
+  - Earlier holds today under the switch, all released: 144G run_kit grt held 16:46:01 -> admitted 16:46:42 (<1 min); 96G docker 16:49:31 -> 16:52:15 (2.7 min); 32G odb_short_scan 16:52:31 -> 16:56:38 (4.1 min).
+  - Trigger (c) needs > 60 min held with > 500 GB free: NOT met (held 2 min). Rollback not applied, PEAK_RAMP_CHARGE=1 stays. Watcher is running with waiters=1 and will set 0 itself if this launcher passes 60 min with > 500 GB free (watcher checks QC regex stage2|route_bind|drc_truth|signoff). earlyoom 0.
+  - I will post its admission time and held minutes when it starts, and count it in the end-of-cycle report.
