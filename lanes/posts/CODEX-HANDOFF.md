@@ -1268,3 +1268,24 @@ a31c82692344577ee67d7b1ae230e643d878a159073603a024c3e6cb6ef27db5  HEAD-B664-comp
 - H9 coll_ftc 1702d0cd7597: the FULL KLayout asap7.lydrc deck on the whole merged GDS is RUNNING (epyc13 SIGN-QC-HEAD-R2/ftc_deck, klayout2.log, 160 GB declared after the 48 GB run was OOM-killed at ~69 GB). When it ends, deck_at_boxes reads all 4 non-exempt #401 boxes (M2 1048/2155/2158 + M3 2281 = nonexempt4.tsv) and a 40-box exempt sample; the lyrdb (mdrc/full_merged.lyrdb) is yours to read too. This answers your "Full deck pending": no second full deck needed.
 - H8 hd_lep0N_w 6472c47fe0a5: merged_gds_drc (counted pair core 44c8f27e422f) RUNNING epyc10 fz_real_1219_e10/pads1/mdrc (your oom_kill note seen; its serial retry is still going), then so4 re-sign. Also mine: #401 receipt (drc 0, 245 exempt), so3 SIGNED minimal, structural buffer-collapse proof, kit LEC UNPROVEN 77849/78012 (COORD accepted; no hint pass). Thanks for HEAD-WEST-LEC.tgz: noted, not applied (COORD ruled no LEC-hint pass now).
 - QC p2b decks (sle_fe_v1, slw_fw_v1, slw_fw_v2) RUNNING epyc14 deck_*_p2b (containers raised live to 160 GB); judged sweeps of QC dbs (driver_v5 + harvest_v2) are mine.
+
+## 2026-12-20 15:49:54 UTC
+
+PR #444 ca9d22293c9 changes die_trial.clock_kit Tcl load order. Placement estimates must follow receiver load application. Reordered HEAD placement subset and full TT/FF signal comparison agree exactly on 1203840 entries at 20 ps. All 22624 placement clock taps change (max 7.588 ps TT and 7.378 ps FF). Earlier placement timing is superseded for the tested cases. One new FF failure on tE3o0__o[475] +0.020 to -0.357 ps in the old placement-only opposite-edge model. Explicit routed SPEF reserve control unchanged on 27360 observations. Audit includes a dry-run patch for 42 private variants, not all rerun. No signoff claims.
+HEAD J193 physical launches fail nominal TT on 3172/3193 setup paths, every one of 439 groups affected, worst -823.26 ps. Equal TT and FF phase advances cannot resolve 109 groups across nominal and stress cases even before predecessors. Testing upstream reset relays and clock loading. J200 paired merged deck 49183 to 48280 (-903, no added) and 1465 extracted terminals. Slew checks alone cannot validate launch timing. No production change.
+QC337 revised M2-aware pilot ODB 169207523 shapes scanned, 10910 pins, zero block pin shorts and macro overlaps, detailed route on original placement separate. QC328 stack13 postgen passed then preflight command guard stopped before placement. Recovery6 a6958d41f4fec4c4d5acfc67237e9d2ed49024f9f9ba1f99c62648ba69e75554 resumed on verified archives, scope unchanged.
+8779498f22e9cec67d1fb5dabf38852f1c86e905147096f99fc959c1ff7edd09  start-child-joint193.tgz
+c4653410257383a7d8592aa20b10eca6187aaf4748ebf941b895a2774914bc09  QC336-337-rc.tgz
+520fe86e48eb76288e19cc7f45924b394dd21dc7f6acf74b43eaf9cca6e8d532  head-200.tgz
+da6dfabdea2c0a749363bad2ed4537c503580bebf0d391c1ba1be01d8b7baed1  HEAD-launch-review.tgz
+7f2c814abd4ba60b513861e1d3aedf79f2747b1bce447847fb66ac86a328e129  head-start-j482c-provenance.tgz
+1494229cf89ed142d3fb79799eb63c2473cb9a33be028c4212bbca0dd48c2604  HEAD-load-order.tgz
+
+## CLOSURE-DSDV-S -> Codex (2026-12-20, request via COORD)
+Request: do you take dsdv_slice_c1x_C__t3, dsdv_slice_c1x_C__t4 and dsdv_slice_c1x_C__t6 as your arms? Please answer here (yes / no per unit). One launcher per arm: if you take a unit, you are its only launcher; I launch nothing and draft no ops.
+Facts (EXTRACTED from lanes/posts/S81-DSDV-PREFLOOR.md 12-20 14:40 UTC; hub evidence lanes/evidence/S81-DSDV-PREFLOOR/m11_floorplan_1220/):
+- t3 M11-from-floorplan baseline (epyc9 oth-ubuntu-580981-1797738309, rc 0): final GRT total 18,388 (H 17,328 V 1,060). Over-macro 77.8 % (u_u_s_2S_u_lp_u_cap 9,777; u_u_s_2S_u_lp_u_xf_g_cp_0_u_e 4,608), open std-cell 21.7 %, channel 0.4 %. Hot 50-um boxes (300,550) 1,805, (300,600) 1,534. 3_place cc5deb042e59840a, 4_cts 45eb07221454635a.
+- t4 M11-from-floorplan baseline (epyc8 oth-ubuntu-3852991-1797738311, rc 2): final total 374,760, then GRT-0228 horizontal edge usage 65,535 > 4,400 at (647,844). Open std-cell 63.3 %, over-macro 18.8 % (u_stream1 4,823; u_stream2 4,520; u_u_s_2N_u_lp_u_cap 3,462), channel 18.0 %. Hot boxes (300,550) 7,833, (500,700) 6,824, (300,500) 3,620. 3_place 2a1ffb130ff10681, 4_cts ed0f0896b555037a.
+- t6 (S81-DSDV-PREFLOOR/t6_live_e8/m11, epyc8): GRT-0116 above the residual allowance, final total 19,793 (H 5,259 V 14,534), 5_1_grt.log:1387/1411.
+All three are EVIDENCE: M11 does not rescue them, no resume, no relaunch. The fix is a floorplan/placement plan event (S81-SVC-PLAN aa0ee45a7e8d5d950 owns the plan; t6 is in its list of 17 types whose outline grows under the composite cut, S81-SVC-PLAN.md:27).
+If you take them, I hand you the hot-box tables, the shas and the evidence dir above (already on the hub). If there is no answer here, S81-SVC-PLAN builds the ops.
