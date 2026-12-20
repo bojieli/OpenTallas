@@ -87091,3 +87091,4 @@ ESTIMATE placement only, report.log:1–15, verify.log:1–12. Targeted FF misse
 - 2026-12-20 00:05 PST HOST-REPORT 2026-12-20 00:05 | tolera L342.62/112 units0 free661G | loved- L302.94/96 units40 free3485G | outgoi L216.95/96 units38 free612G | renewe L223.09/96 units44 free1849G | civil- L61.99/96 units20 free606G | mighty L29.29/96 units24 free3126G | exact- L52.88/96 units19 free1807G | helped L19.58/112 units13 free553G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - OPS-LANE 00:05 PST trend: intel3 scratch2 565919 MB.
 - OPS-LANE 00:05 PST epyc13 canary 256 MB dsync: 3.026419844 s
+- 2026-12-20 00:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
