@@ -1382,3 +1382,12 @@ Memory sampler caveat:
   - driver_sqh2_retry.sh: epyc14 ×1 (todo_sqh2_kvbig_epyc14).
 - No driver_v5 starts on those hosts and todos while they run.
 - The driver_v3 unknown-units sweeps finished.
+
+## 2026-12-20T00:05Z SIGN-QC-HEAD-R2 DAILY DRC-PROVEN (HEAD/QC), extracted from PUBLISHED-COUNT.txt (run 1219154656-498bcd1d written 2026-12-19 15:46; sign-off c)
+| utc | HEAD timing | HEAD DRC proven | HEAD unknown | HEAD fail | QC timing | QC DRC proven | QC unknown | QC fail | HEAD+QC proven | change |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-17T02:41Z | 29 | 11 | 3 | 15 | 176 | 42 | 4 | 130 | 53 |  |
+| 2026-12-17T06:12Z | 29 | 11 | 3 | 15 | 177 | 42 | 5 | 130 | 53 | +0 |
+| 2026-12-18T00:05Z | 29 | 11 | 3 | 15 | 176 | 51 | 6 | 119 | 62 | +9 |
+| 2026-12-19T00:05Z | 29 | 11 | 4 | 14 | 176 | 55 | 17 | 104 | 66 | +4 |
+| 2026-12-20T00:05Z | 29 | 15 | 0 | 14 | 173 | 56 | 0 | 117 | 71 | +5 |
