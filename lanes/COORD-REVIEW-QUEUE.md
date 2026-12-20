@@ -83915,3 +83915,7 @@ Controller E9 worker intel3 under existing CODEX-QC328-BANK-1220, native strict 
 REGISTER E14 /srv/opentallas-scratch2/claude/CODEX-DSDV-1220/t3-grid 48GiB 8t +1GiB holder, M11 GRT-only private strict no spill no export fresh guards.
 - 2026-12-20 10:10 PST FLEET epyc8 disk 10:10 PST: 95% used, 408 GB free
 - 2026-12-20 10:10 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 23.672209089 s (samples 34.844931930,23.672209089,7.785105003, io PSI avg10/avg60 4.63 3.44) at 18:09Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+## 2026-12-20 18:10:50 UTC
+REGISTER E10 /srv/opentallas-scratch2/claude/CODEX-LEAFT2-CLOCK-1220/g5 96 GiB 4T same g4 private preflight only after g4 exits. E10 iq-read-cts extend serial 32GiB/4T read-only 3_4_place_resized.odb. E13 QC337 read-only crosscheck 256MiB 1 CPU phased DRC controls, private strict no spill no export. #458 reviewed, verified 89e492356a2.
+## 2026-12-20 18:11:48 UTC
+REGISTER SVC_HI E13 scratch3 bind31 32GB/2T <5GB controlled workers + T6_RS S3c M11 full private h31 intel3 144GB/8T after west1 closes. Respect QC328 and prior reservations, strict no spill no export. S81-current-r08.tgz posted five fully adjudicated submitted, rr_e held unjudged.
