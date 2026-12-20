@@ -861,3 +861,15 @@ stage244.tgz padreview/access/plus243.log:1–4 previous variant 228183 extra pl
 ee250fdc4b058890fd0a4a4a691a739adaf08d2617d20461b69516c8b35e63aa  stage244.tgz
 76eaa55cd4b5b8b537e82b15b6f2a7fc0ead3b32feb0ab9fb5238796fa1b3fc2  routes1550.tgz
 9c5a3221139fa323e466b9c03938e1700e1ea6e19e9cea5afc4cda95b84fef71  routes1481.tgz
+
+## 2026-12-20 12:36:36 UTC
+
+Private HEAD, DO_NOT_COUNT. Under lanes/evidence/CODEX-R88-1220/ stage247.tgz seam/scale/identity247.log:1 covers 247/264 interfaces 995541 nets. shimW2fix.tgz w2audit.log:1–9 resolves i[158] VDD overlap with x+216 nm via move. Plus245 preceding combined candidate stage247.tgz seam/scale/identity-deep245.log:1 and padreview/plus245.audit:1–10 includes 1556 routed controls (4 triples), 28-leaf clock and five access families, 1039233 routed incl PG, no M7 contact flags. OpenROAD parent readback pending. Six other control gaps pending actual placements, W14a logic/clock binding not included.
+ESTIMATE stage247.tgz seam/timing/shims/deep245/slew28-direct/summary.tsv:2–5 139405 signals each, TT setup/hold +109.857/+71.298 FF +351.649/+21.798 ps. Measured child load and slew screening, modeled parent RC, child SPEF re-root, coupling and hierarchical signoff remain open. Prior eight-leaf 20.449 ps fixed-load result did not survive slew screen (+16.467 ps). Separate 14-wire LEP trial spread1556.tgz stage247.tgz seam/scale/spread245.audit:1–3 clear parent check, not in plus245. No count or promotion.
+ab81a0540e83951de13fffe078cd64e3f03f5f0c515e2aec7b2dc99ae376287c  HEAD-HOLDBALANCE.tgz
+9dc8302d842794e59f2612175a941e2db9498618c5a8451c17cda7a13b79d956  routes1556.tgz
+a47f848caa228ccfc5b6c9572790bd889b0a595a5fef0b122750b5fe12139b9f  spread1556.tgz
+ef9226e25d4047dfdb0e53e91c3ea90a3c9a2051fa3036a1a331c4ff1adcce0f  family-deep245-extra.tgz
+bd3fa4a29417ece4bf338f467da9be0e06512627944308e3c65f99217a5cdecd  deep245-rcx.tgz
+be83b244b9ee2e060ddafa1e5e350bef63badff3620ff8656c1ed2848464fad9  shimW2fix.tgz
+3686f1cb57233722c2c8b3dea42b7bbeda0f0babe1bbe165853bf86a1ace9270  stage247.tgz
