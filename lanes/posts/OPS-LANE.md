@@ -8126,3 +8126,27 @@ File names: <die>_<unit>__ax_<sha10>__<file> in the dir. Copy of the small files
 - OPS-LANE 04:40 PST epyc13 canary 256 MB dsync: 2.881901738 s
 - OPS-LANE 04:42 PST trend: intel3 scratch2 589310 MB.
 - OPS-LANE 04:43 PST trend: epyc10 scratch2 564471 MB (floor 50 GB), epyc14 scratch2 1818183 MB (floor 150 GB).
+- OPS-LANE 04:47 PST trend: intel3 scratch2 590283 MB.
+- OPS-LANE 04:48 PST trend: epyc10 scratch2 564398 MB (floor 50 GB), epyc14 scratch2 1818184 MB (floor 150 GB).
+- OPS-LANE 04:50 PST epyc13 canary 256 MB dsync: 9.596135187 s
+
+## 04:50 OPS-LANE (hub clock) [-> COORD, S81-DSDV closure lane] c1x_t6 'routed database' under .push-tmp = pytest fixture stub; the probe that finds it; exclusion as DRY DIFF (nothing written, nothing deleted)
+EVIDENCE (epyc10, ls only): /srv/opentallas-scratch2/claude/.push-tmp/ot-full-suite-f1rtofft/bt/popen-gw4/test_a_counted_dry_run_writes_0/ (created 2026-12-20 11:33:16, drwx pytest tmp of the push gate 'ot-full-suite', 11 such suite processes running now; sibling dirs c1x_t6, c1x_t6.m11b, c1x_t6.m11n, c1x_t6.m11o, hub, lanes, wrapper_blobs.txt, 14 files in total). The 'routed database' is c1x_t6.m11o/gen/dsdv_slice_c1x_C__t6/run/results/asap7/dp_dsdv_slice_c1x_C__t6/base/6_final.odb: 52 bytes, text 'the exported detailed-route database of the M11 kit' (mtime 11:33:16); 4_cts.odb is 29 bytes 'placed database of one build' with a 1970 mtime. Stubs written by test_a_counted_dry_run_writes_0, not a database.
+WHICH PROBE: not gap_collect and not the host probe: the path comes from TYPE-STATUS.tsv, written by tools/autopilot/type_status.py probe() (line 239): it runs find over EVERY /srv/opentallas-scratch*/claude root (maxdepth 16, prune list ot-store, .git, obj_dir*, rt-data, objects, layout_review, tools, physical, rtl, logs), takes every dir results/asap7/<design>/base whose design or kit name is a wanted unit, and records the newest as the unit's kit (cols 10-11 host/dir, 15 hint). The prune list has no .push-tmp, so the fixture stubs match by name. GAP-AUDIT then reads col 11/15 of TYPE-STATUS.tsv (gap_collect.py candidates(), lines 60-77), host_probe.sh sees an '.odb' file in the dir (kit() stage detection by file name only), gap_audit.py line 375 counts stage >= route -> route_dirs -> ROUTED-DB-NO-EXPORT-RECORD (line 416). Other rows of TYPE-STATUS.tsv already pointing into .push-tmp (same cause, MEASURED): dsdv_slice_c1x_C__t6 (225), kv3_hg_v1p2 (524, col 11), and hint col 15 of ot_s81sl_leaf__t29 (254) and kv3_pv_v8 (502).
+PROPOSED EXCLUSION (dry diff, a PR, not applied):
+--- a/tools/autopilot/type_status.py
+@@ def probe(wanted):
+-    cmd = ["find"] + roots + ["-maxdepth", "16", "(", "-name", "ot-store", "-o", "-name", ".git", "-o", "-name", "obj_dir*", "-o",
++    cmd = ["find"] + roots + ["-maxdepth", "16", "(", "-name", ".push-tmp", "-o", "-name", "ot-store", "-o", "-name", ".git", "-o", "-name", "obj_dir*", "-o",
+(path prefix /srv/opentallas-scratch*/claude/.push-tmp/; one added -name ".push-tmp" in the prune group, plus one test: a results/asap7/dp_X/base/6_final.odb under .push-tmp/ is not returned.)
+--- a/lanes/GAP-AUDIT/gap_collect.py  (belt and braces for rows already in TYPE-STATUS.tsv until it is regenerated)
+@@ def candidates(units):
+-    def add(spec):
+-        m = re.match(r"^(\w+):(/\S+)", spec or "")
+-        if m and m.group(1) in cand:
++    def add(spec):
++        m = re.match(r"^(\w+):(/\S+)", spec or "")
++        if m and m.group(1) in cand and "/.push-tmp/" not in m.group(2):
+and in the type_status loop (f[10]): 'if f[9] in cand and f[10].startswith("/") and "/.push-tmp/" not in f[10]:'.
+Effect when applied: the c1x_t6 row becomes RUNNING-IN-SYNTH / its own owner row again (the DSDV closure lane keeps the row, parked on overflow 19,793); the 3 other .push-tmp pointers vanish from the probe. No hub ledger write by me; BLOCKERS/GAP-UNITS regenerate on the next gap_run.
+- OPS-LANE 04:52 PST trend: intel3 scratch2 589907 MB.

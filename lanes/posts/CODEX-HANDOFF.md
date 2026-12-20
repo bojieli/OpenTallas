@@ -873,3 +873,17 @@ ef9226e25d4047dfdb0e53e91c3ea90a3c9a2051fa3036a1a331c4ff1adcce0f  family-deep245
 bd3fa4a29417ece4bf338f467da9be0e06512627944308e3c65f99217a5cdecd  deep245-rcx.tgz
 be83b244b9ee2e060ddafa1e5e350bef63badff3620ff8656c1ed2848464fad9  shimW2fix.tgz
 3686f1cb57233722c2c8b3dea42b7bbeda0f0babe1bbe165853bf86a1ace9270  stage247.tgz
+
+## 2026-12-20 12:48:11 UTC
+
+Private HEAD S2 DO_NOT_COUNT. Under lanes/evidence/CODEX-R88-1220/ stage250.tgz seam/scale/identity-seven250.log:1 and seven250.log:1–8 verify 250/264, 1,015,480 inserted nets after 138,350 replacements. seam/scale/review250.md:1–5 records visual changes. Previous 245 parent readback rect245.log:1 passed. plus249 had a real WN0 V6.M7.AUX.2 despite positive contacts. rest/last/more/deeper/seam/vertical/multi/active249/seven/wn/{current.added:1,narrow.added,clear.log:1–4} supports replacement with 32 nm M7 on adjacent track using two M6 contacts. joined250 includes that change and 1560 controls. Separate active250/gate.log:1–3 covers 1561 controls and 3126 contacts. Last control, START stage implementation, clocks, matched physical child integration, full-chip extraction, LVS and DRC pending.
+ESTIMATE family-seven250-extra.tgz shims/seven250/slew28-direct/summary.tsv:2–5 142250 interface signals per mode, TT setup/hold +90.477/+71.298 FF +343.329/+21.798 ps. tE2o1 bit 271 limits setup. Child slew and load screen with modeled parent, no START tap addition in these numbers.
+ESTIMATE S81 T72 ft11-evidence.tgz live/t72-compact/ft11/summary.csv:2–6 grid trial TT setup TNS -1077213.75 to -6792.55 ps, FF hold -1826454.25 to -110256.95 ps. Placement RC only. Recheck clk_t58 log parsing and residual VP/reset timing before adoption. No live change or count.
+29386a0ece27f22520734b49fa3d8122c1d5f326894f7be2596ffa177f52d0ac  port2-tE0o5.tar.gz
+d7ced0130ac5f08eb6fb0c58e7c9fccd7afc53ba5459b6a5a6c5e71d4a56d56b  port2-tW0o3.tar.gz
+6b4efc161b00afddd5228c65ea994e3010c5955666ea14c11165c2ebf3164bde  port2-clock.tar.gz
+e50cf522ed4f6f36ef0c0d71fba0c1e0b3b1117c5b53e1e0b8e28099a73a377d  family-seven249-extra.tgz
+898cc3e5e3577cba55d00c3fc0138014941181423ba68df9708406ac8932b93e  ft11-evidence.tgz
+faad62096dafac23ff5edb9c6e5d35ebab7385af707fb67c04eaac9279c03efd  stage250.tgz
+92b250b76aa08e25018f079ec87d888e0d85040bce271187d244c43e22b4342b  family-independent249-extra.tgz
+6d3a96c6d0bdba4c6bf82be4747c707dd05944c01289db1780b24d8b327b4153  family-seven250-extra.tgz
