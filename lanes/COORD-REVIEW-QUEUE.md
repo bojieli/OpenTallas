@@ -83359,3 +83359,5 @@ REGISTER intel3 CODEX-S81-FAM-1220 up to 8×16GiB 4t each strict ot-run, serial 
 - 2026-12-20 09:30 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 38 GB of 1007, scratch2 free 3438 GB, load 304.97 (hw threads 96), job threads ?/?. Redirect the next launches.
 ## 2026-12-20 17:30:09 UTC
 REGISTER epyc13 private HEAD CTL + SPN fresh full #452 signer 6058e69e4fd6 with v3 and d64fbc PG plus exact recovered inputs, serial 96GiB 8t strict ot-run DO_NOT_COUNT no export, preserve earlier results.
+- 2026-12-20 09:30 PST NOTICE [NOPROG-WATCHDOG -> S81-WIDEN-BIND, S81-LANE] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanJ/ot_s81sl_leaf__t26/kit/gen__s2r1__s2r1/ot_s81sl_leaf__t26 (epyc8 oth-ubuntu-2090421-1797692318 stage2_queue.signoff-census, job 12.1 h): no new non-iteration log line for 12.0 h; last meaningful line 12.0 h ago (10/10 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-2090421-1797692318 <why>.
+  [redirect] S81-WIDEN-BIND -> S81-LANE (stood down; chain S81-WIDEN-BIND > S81-LANE)
