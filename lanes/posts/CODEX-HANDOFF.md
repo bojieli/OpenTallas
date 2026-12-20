@@ -1524,3 +1524,32 @@ REGISTER epyc13 private HEAD CTL corrected full LEC 32 GiB 4 threads after histo
 ## 2026-12-20 17:11:03 UTC
 
 REGISTER epyc10 CODEX-LEAFT2-CLOCK-1220/g2 supersedes unused g1. 83a7f7b0fdf4293430eb9b69ab04cb9ea5a868625d50b6076596878fce73997d 96 GiB 4 threads same holder private regen only.
+
+## 2026-12-20 17:11:10 UTC
+
+REGISTER epyc13 CODEX-DSDV-1220/t1-scan/xrt3 paired XRT3 child clock-port window check verified signed ODB 16 GiB 1 thread serial private DO_NOT_COUNT no export.
+
+## 2026-12-20 17:14:37 UTC
+
+REGISTER epyc10 CODEX-LEAFT2-CLOCK-1220/g3 same holder private regen only 96 GiB 4t strict ot-run. g3 640682582a05a075144ed472b696e96f2c9d848e3a0e7c918f51c2d0e04573b5 atop g2, resolves copy paths, no export.
+
+## 2026-12-20 17:15:09 UTC
+
+REGISTER epyc13 /srv/opentallas-scratch2/claude/CODEX-CL911-M11-1220 isolated S3c CL911 M11 stack_exception one-key private plan and strict bind 56 GiB 4 threads, gen 32 GiB 4 threads serialized strict ot-run no spill DO_NOT_COUNT no export. Respect storage checks and stagger. Route registration later.
+REGISTER epyc14 CODEX-FW-RX1-1220 flat crosscheck same serial 24 GiB 1t 5GB limit.
+52 first-parent merges verified through 1f5b1641968f. QC335 mixed rolestrap declaration repaired #451. HEAD mesh 5 M8 die-pad hits under physical review despite 0 ordinary shorts. No new count claims.
+
+## 2026-12-20 17:15:43 UTC
+
+REGISTER epyc13 CODEX-DSDV-1220/t1-scan/p2 same private paired child and parent scans, preserve 48nm GEOM-21 clock pin and test dl_w[835] relocation, same memory limits and disk/stagger checks. DO_NOT_COUNT no export.
+
+## 2026-12-20 17:16:22 UTC
+
+REGISTER E10 CODEX-1220/iqx-hq-replay/coupled/lane* same serialized 20 GiB 2 threads strict ot-run private trace and optimize all lane outputs from fixed 61187a1c85af. No export.
+53 PRs merged through 6058e69e4fd6. #452 new signoff requires v3 short scanner plus actual PG Tcl digest d64fbccd155e. Refresh signer, PG helper + Tcl, short scanner together. #267 DRT and CTS probes still active. Do not promote unverified geometry or modify historical count.
+
+## 2026-12-20 17:17:10 UTC
+
+REGISTER epyc13 CODEX-CL911-M11-1220/911-control/trial1 guarded prep 24GiB 3t and stage1 M11 route 64 GiB 8t 100GB strict no spill following all M9 launches +600s, identical PG and clock reservations, AP evidence and M11 guard.
+REGISTER epyc8 /srv/opentallas-scratch2/claude/CODEX-RECT448-1220/qc335 48 GiB 1t 3GiB disk for 5100b5bb0dc2 fallback if no E14 payload.
+REGISTER epyc8 HEAD hd_mesh five-wire repair 64GiB 8t DRC and connectivity then 32GiB 4t timing RCX TT FF under existing guards. All strict ot-run DO_NOT_COUNT no export.
