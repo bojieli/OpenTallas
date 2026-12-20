@@ -23,13 +23,15 @@ def require(ok, message):
 
 def verify_resume(fs, kit, log):
     resume = kit + "/resume.json"
-    row = json.loads(fs.read(resume) or b"{}")
+    raw = fs.read(resume) or b"{}"
+    row = json.loads(raw)
     steps = row.get("reused_steps")
     require(row.get("schema") == "opentallas.kw_stage_resume.v1" and
             row.get("start") == "grt" and isinstance(steps, list) and "cts" in steps,
             "M9 must resume at GRT with CTS reused")
-    layer = m.last_grt_layer((fs.read(log) or b"").decode().splitlines())
-    require(layer and layer[1] == "M9", "last M9 comparator GRT-0021 must say M9")
+    layers = [line for line in (fs.read(log) or b"").decode().splitlines()
+              if line.startswith("[INFO GRT-0021]")]
+    require(layers and layers[-1].rstrip() == "[INFO GRT-0021] Max routing layer: M9", "last M9 comparator GRT-0021 must say M9")
     t, end = fs.mtime(resume), fs.mtime(log)
     require(t and end and t <= end, "resume missing or newer than log")
     base = str(Path(m.placed_db(kit)).parent)
@@ -38,6 +40,7 @@ def verify_resume(fs, kit, log):
     for p in paths:
         ts = fs.mtime(p)
         require(ts and ts <= t, "stage 1-4 output missing or newer than resume: " + p)
+    return hashlib.sha256(raw).hexdigest()
 
 
 def preview(ledger, tally, args, fs):
@@ -70,7 +73,7 @@ def preview(ledger, tally, args, fs):
             rec["inputs"]["odb"] == odb and rec["inputs"]["odb_sha256"] == db and
             fs.sha256(odb) == db, "record, kit, layer or final ODB mismatch")
 
-    verify_resume(fs, args.m9_kit, args.m9_fail_cite.rpartition(":")[0])
+    resume_sha = verify_resume(fs, args.m9_kit, args.m9_fail_cite.rpartition(":")[0])
     replay = argparse.Namespace(**vars(args), owner=old[3], die=old[5], db="-",
                                 m9_fail_host=fs.host)
     fresh = m.build_row(replay, fs, fs)
@@ -81,6 +84,14 @@ def preview(ledger, tally, args, fs):
         require(m.HOST_OK.fullmatch(args.original_host) and fs.host, "invalid original host")
         prefix = args.kit + "/run/logs/"
         reason = reason.replace(args.original_host + ":" + prefix, fs.host + ":" + prefix)
+    # #419 enriches the same-base text. For legacy arms only, reconstruct
+    # that exact enrichment with the old common digest and our resume hash.
+    if fresh[2] != reason:
+        reason = re.sub(
+            r"same base 4_cts[.]odb sha256 ([a-f0-9]{64}); same congestion iterations ([0-9]+)\)",
+            lambda hit: (f"same base 4_cts.odb sha256 {hit[1]}; M9 4_cts.odb sha256 {hit[1]}; "
+                         f"same congestion iterations {hit[2]}; GRT reusing CTS, resume.json sha256 {resume_sha})"),
+            reason, count=1)
     require(fresh == old[:2] + [reason] + old[3:], "freshly measured arm differs from ledger")
     new = old.copy()
     new[4], new[6] = "counted at stage 1 (cited db)", db[:12]

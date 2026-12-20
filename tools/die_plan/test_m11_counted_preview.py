@@ -85,3 +85,17 @@ def test_refused(case, bad):
         row[2] += "changed cite"
     with pytest.raises(ValueError):
         p.preview(*inputs)
+
+
+def test_strict_replay_of_legacy_arm(case):
+    inputs, data, row = case
+    base = "same base 4_cts.odb sha256 " + "a" * 64
+    it = "; same congestion iterations 15"
+    resume_sha = hashlib.sha256(data[inputs[2].m9_kit + "/resume.json"]).hexdigest()
+    inputs[0] = inputs[0].replace("old:", base + it + ") old:")
+    row[2] = (base + "; M9 4_cts.odb sha256 " + "a" * 64 + it +
+              "; GRT reusing CTS, resume.json sha256 " + resume_sha + ") " + row[2])
+    assert "counted at stage 1" in p.preview(*inputs)
+    row[2] = row[2].replace(resume_sha, "c" * 64)
+    with pytest.raises(ValueError):
+        p.preview(*inputs)
