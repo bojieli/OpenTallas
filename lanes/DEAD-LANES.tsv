@@ -33,7 +33,6 @@ HEAD-DECKFIX	HEAD		-	2026-12-07 01:32	dead	COORD	no heartbeat, no recent post, n
 HEAD-DECKFIX2	HEAD		-	2026-12-08 02:00	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-HL8	HEAD		-	2026-12-06 19:26	dead	COORD	no heartbeat, no recent post, no running unit or container
 HICHAIN-DESIGN			-	2026-12-06 07:45	dead	COORD	no heartbeat, no recent post, no running unit or container
-HOST-WATCH			-	2026-12-17 04:02	dead	COORD	no heartbeat, no recent post, no running unit or container
 KIT-WAVE			-	2026-12-11 00:53	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-DIEPLAN-J	KV		-	2026-12-06 20:14	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-DIEPLAN-M	KV		-	2026-12-06 20:48	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -96,7 +95,7 @@ KV-AREA-HUB	KV	lane id added 12-11 (COORD)	ae4d82f17a5be4210	2026-12-12 18:47	de
 KV-AREA	KV	lane id added 12-11 (COORD)	a7721fd6e05af3124	2026-12-15 21:03	dead	COORD	no heartbeat, no recent post, no running unit or container
 PLACE-HEAD	HEAD	lane id added 12-11 (COORD)	acf211f229ab4fc71	2026-12-12 18:56	dead	COORD	no heartbeat, no recent post, no running unit or container
 TOOL-CHECKS	ALL	lane id added 12-11 (COORD)	a6ae986e9df9efeec		dead	COORD	no heartbeat, no recent post, no running unit or container
-DIE-ASSEMBLY	ALL	lane id added 12-11 (COORD)	a377f0b88273b7e5b	2026-12-20 12:02	dead	COORD	pinned dead since 2026-12-20 03:30 (post/job activity not trusted)
+DIE-ASSEMBLY	ALL	lane id added 12-11 (COORD)	a377f0b88273b7e5b	2026-12-20 13:02	dead	COORD	pinned dead since 2026-12-20 03:30 (post/job activity not trusted)
 HEAD-LEP0N	HEAD	lane id added 12-11 (COORD)	a40509ac2803f5ca1	2026-12-13 05:09	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-REFLOW	KV	lane id added 12-11 (COORD)	a2944d98106722722	2026-12-11 20:45	dead	COORD	no heartbeat, no recent post, no running unit or container
 SIGNED-DRC-SWEEP		lane id added 12-11 (COORD R47)	af418d76edc8d19fc		dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -281,6 +280,8 @@ CLOSURE-DSDV-B			-	2026-12-19 11:28	dead	COORD	no heartbeat, no recent post, no 
 CLOSURE-DSDV-S			-	2026-12-20 00:20	idle	COORD	no unit or container running, last post 2026-12-20 00:20 (under 24 h): wake or replace if work is expected
 CLOSURE-KV-S	KV		-	2026-12-19 23:00	idle	COORD	no unit or container running, last post 2026-12-19 23:00 (under 24 h): wake or replace if work is expected
 CLOSURE-LEAF-S			-	2026-12-19 23:00	idle	COORD	no unit or container running, last post 2026-12-19 23:00 (under 24 h): wake or replace if work is expected
+CLOSURE-QC-S	QC		-	2026-12-19 23:07	idle	QC-PUB	no unit or container running, last post 2026-12-19 23:07 (under 24 h): wake or replace if work is expected
+CLOSURE-QC-STAGE	QC		-	2026-12-19 11:33	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 CLOSURE-STRATEGY-2100			-	2026-11-16 19:14	dead	COORD	no heartbeat, no recent post, no running unit or container
 CLOSURE-SVC-HI-REVIEW-1219			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 CLOSURE-SVC-HI			-	2026-12-19 11:33	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -516,7 +517,7 @@ DIE-LEVEL-ROWS			-	2026-12-14 08:35	dead	COORD	no heartbeat, no recent post, no 
 DIE-PORT-HOLD			-	2026-12-12 02:08	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-PROTO			-	2026-11-25 22:10	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-QC-R2	QC		-	2026-12-17 11:55	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
-DIE-QC	QC		-	2026-12-20 11:51	dead	QC-PUB	pinned dead since 2026-12-20 03:30 (post/job activity not trusted)
+DIE-QC	QC		-	2026-12-20 12:51	dead	QC-PUB	pinned dead since 2026-12-20 03:30 (post/job activity not trusted)
 DIE-ROUTE			-	2026-12-01 02:00	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-S1-OTHERS-wt			-	2026-12-07 17:00	dead	COORD	no heartbeat, no recent post, no running unit or container
 DIE-S81-92	S81		-	2026-12-05 16:45	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -1000,7 +1001,6 @@ FLEET2			-		dead	COORD	no heartbeat, no recent post, no running unit or containe
 FLOW-CANARY-1121			-	2026-11-21 10:22	dead	COORD	no heartbeat, no recent post, no running unit or container
 FLOW-CANARY-R2			-	2026-11-25 03:30	dead	COORD	no heartbeat, no recent post, no running unit or container
 FLOW-CANARY-R3			-	2026-12-09 09:00	dead	COORD	no heartbeat, no recent post, no running unit or container
-FLOW-CANARY			-	2026-11-25 21:12	dead	COORD	no heartbeat, no recent post, no running unit or container
 FLOW-CLKGRT-1121			-	2026-11-21 09:02	dead	COORD	no heartbeat, no recent post, no running unit or container
 FLOW-CLKGRT-R2			-	2026-11-23 16:13	dead	COORD	no heartbeat, no recent post, no running unit or container
 FLOW-DEATHCLASS-R1			-	2026-11-21 23:58	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2679,7 +2679,6 @@ S81-INT-R3-TAPLOAD	S81		-	2026-11-29 07:40	dead	COORD	no heartbeat, no recent po
 S81-INT-R3-VIEWS	S81		-	2026-11-28 20:09	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-INT-R3-WAITER	S81		-	2026-11-27 13:18	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-INT-R3-XTAP	S81		-	2026-11-27 11:58	dead	COORD	no heartbeat, no recent post, no running unit or container
-S81-INT-R3	S81		-	2026-12-05 16:44	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-INTAKE-NORM-RXSB	S81		-	2026-11-24 09:22	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-IQC-T1	S81		-	2026-11-23 20:27	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-IQF-RELAY	S81		-	2026-11-24 11:25	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2809,7 +2808,7 @@ S81-SERDES	S81		-	2026-12-15 23:40	dead	COORD	no heartbeat, no recent post, no r
 S81-SERDESRC	S81		-	2026-12-05 16:52	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-SIGNOFF-COL-LANE	S81		-	2026-12-12 21:04	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-SIGNOFF-COL	S81		-	2026-12-13 14:00	dead	COORD	no heartbeat, no recent post, no running unit or container
-S81-SIGNOFF-OTHER-LANE	S81		-	2026-12-19 12:15	idle	COORD	no unit or container running, last post 2026-12-19 12:15 (under 24 h): wake or replace if work is expected
+S81-SIGNOFF-OTHER-LANE	S81		-	2026-12-19 12:15	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-SIGNOFF-OTHER	S81		-	2026-12-14 05:52	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-SLICE-C-OWN	S81		-	2026-11-24 03:21	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-SLICE-C-TAPS	S81		-	2026-11-19 04:17	dead	COORD	no heartbeat, no recent post, no running unit or container

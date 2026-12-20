@@ -2512,3 +2512,19 @@ E10 v1n M11 capacity-only private diagnostic 136GiB 8T 35GiB after prior reserva
 ## 2026-12-20 21:02:30 UTC
 
 E8 CODEX-1220/c147-head-verify 24GiB 4T 8GiB disk private serial structural and formal checks and check_antennas of exact b3cef4d1c5c0 post-ECO hd_turn_a under ot-run. E8 HEAD private sender placement after this serial slot 32GiB 4T stage only, fresh capacity checks with 150GiB net after prior reservations. Signed capsule views and clock means matched to c147 grid, no release.
+
+## 2026-12-20 21:03:50 UTC
+
+E9 KV variant L 128GiB 8T 25GB COW bind only behind T7, H23, H22/H28b, H25/H30b, QC325, #267 LP and CTL, Wi and prior balances. Private no credit, enforce live charges and floor. Local 512MiB 1T tiny synthetic rule test. Verified merges through #502. HEAD c147 automatic single pad timing correction passes minimal at b3cef4d1c5c0 with 568 boundary holds outstanding, no ledger promotion.
+
+## 2026-12-20 21:05:20 UTC
+
+E8 c147 hd_turn_a exact post-ECO b3cef4d1c5c0 independent drc_truth under 12GiB/2T ot-run 3GiB disk within released structural verification slot, physical>490GiB disk>220GiB native check no spill. Separate private output only. Structural, formal and antenna checks passed. No release.
+
+## 2026-12-20 21:05:53 UTC
+
+E14 XRT3 private bind + generation only 48GiB/4T +1 holder after T6 releases and new grant checks, serial CODEX-DSDV-1220/xrt3-parent. Intel3 QC328 structural after EAST placement and review only, reuse serial reservation with fresh sealed inputs, no live kit edits. E8 HOSTE nominal reservation released.
+
+## 2026-12-20 21:11:23 UTC
+
+HEAD c147 sender replacement on E8 c147-tile-02 in the existing 32 GiB / 4 thread slot. The first attempt stopped on strap_row0[15] colliding with a clock site. Visual review identified a second clearance risk at bit 12. Regenerated six M7 strap positions around both sites, preserving all 6,816 receiver connections. Preflight passed. Private placement only. Repaired hd_turn_a passed independent structural and formal replay (4,110 points) and antenna check. Parent timing, independent DRC and release remain outstanding. PRs 501 and 502 merged after independent review. Main 95bab933c509. Draft 267 awaits physical validation.
