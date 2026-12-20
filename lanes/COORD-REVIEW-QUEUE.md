@@ -83055,3 +83055,6 @@ REGISTER epyc8 CODEX-HEAD2-1220 private checks full DRC and connectivity hd_host
 ## 2026-12-20 16:41:24 UTC
 REGISTER epyc10 private ODB clip readback ot-run 48GiB 1T ≤6G output /srv/opentallas-scratch2/claude/CODEX-KV-WI-1220. Wi M3/M5 common via y range empty by 2nm. No live edits or exports.
 REGISTER C3x epyc10 CODEX-DSDV-1220/c3x-west strict-host 64GiB 8T +1GB holder. Keep rank 1, move following three 595-bit rows west. Max nominal group L1 399.07 to 391.00 µm. Private DO_NOT_COUNT OT_AUTO_EXPORT=0.
+## 2026-12-20 16:41:34 UTC
+VE_M epyc14 additional launch receipt. Original source unchanged.
+e02ef3fc5f4de95241e91f3c1c97585fa3f3988f77a91ab365c2364519e3b257  visual/t72root/live/vsnext/scan-aware.tgz
