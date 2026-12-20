@@ -1,0 +1,54 @@
+{
+ "unit": "sle_su_l0__cl086d85ba",
+ "pads": 546,
+ "frozen_nets": 250832,
+ "frozen_shapes_m2m3": 5181659,
+ "site_w_nm": 54,
+ "masters": {
+  "HB4xp67_ASAP7_75t_R": 546
+ },
+ "cells_with_frozen_M2_over": 287,
+ "cells_with_frozen_M3_over": 428,
+ "cells_with_either": 430,
+ "frozen_nets_over_cell_median": 5,
+ "frozen_nets_over_cell_max": 15,
+ "upfront_thaw_nets": {
+  "M2": 476,
+  "M2M3": 837
+ },
+ "site_test": {
+  "2.0": {
+   "m2": 338,
+   "m2m3": 259
+  },
+  "7.2": {
+   "m2": 496,
+   "m2m3": 388
+  },
+  "20.0": {
+   "m2": 528,
+   "m2m3": 436
+  }
+ },
+ "shorts": 27,
+ "shorts_eco_vs_eco": 0,
+ "shorts_with_frozen_side": 27,
+ "shorts_whose_frozen_nets_all_in_thaw_M2": 22,
+ "shorts_whose_frozen_nets_all_in_thaw_M2M3": 26,
+ "cells_nearest_a_short": {
+  "n": 22,
+  "frozen_M2_over": 22,
+  "mean_frozen_M2_nets": 5.32,
+  "mean_frozen_M3_nets": 9.23,
+  "clean_M2_site_7um": 22,
+  "clean_M2_site_20um": 22
+ },
+ "cells_not_nearest_a_short": {
+  "n": 524,
+  "frozen_M2_over": 265,
+  "mean_frozen_M2_nets": 1.22,
+  "mean_frozen_M3_nets": 3.97,
+  "clean_M2_site_7um": 474,
+  "clean_M2_site_20um": 506
+ }
+}
