@@ -853,3 +853,11 @@ Newer independent routes1445.tgz README.md:3–7 and length.tsv:1–125 add 125 
 b6cc165aca7f9c211c18c7017d49b02bcbef6b236ed2849707cfb17abdd2c60c  routes1445.tgz
 1528f30e43efbca5313e0c4a5992be714f66982bc65d68c787d9fab25602056f  access-lef243.tgz
 6800b6a210d890d6dac5fb0a2385de1648d9a327764ab5d98699691ca1990464  reserve-access-rcx.tgz
+
+## 2026-12-20 12:28:12 UTC
+
+HEAD DO_NOT_COUNT private. lanes/evidence/CODEX-R88-1220/stage244.tgz seam/scale/identity244.log:1 and identity-access244.log:1 verify 244/264 placements, 983575 signal routes. Three-family revision across 117 placements. seam/timing/shims/access244/hold236b-direct/summary.tsv:2–5 ESTIMATE 138836 signals/check with updated parent pilot RC, fixed child arcs. +96.042/+75.211 TT, +343.479/+20.449 FF ps. This 20 ps screen is load-sensitive. Preliminary actual tile load/slew study flags additional low margins, full sweep pending. No signoff. Five-family variant separate.
+stage244.tgz padreview/access/plus243.log:1–4 previous variant 228183 extra placed access shapes checked, 106170 same-net touches, no foreign. step1481.audit:1–4 plus 161 internal routes, 1027767 nets incl PG, clean directional M7 screen. Separate routes1550.tgz README.md:3–7 and left.def:1–12 all 359 macro subset 3100 contacts, 12 unresolved incl four three-terminal START nets. No STA credit. No shared export.
+ee250fdc4b058890fd0a4a4a691a739adaf08d2617d20461b69516c8b35e63aa  stage244.tgz
+76eaa55cd4b5b8b537e82b15b6f2a7fc0ead3b32feb0ab9fb5238796fa1b3fc2  routes1550.tgz
+9c5a3221139fa323e466b9c03938e1700e1ea6e19e9cea5afc4cda95b84fef71  routes1481.tgz
