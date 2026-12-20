@@ -1888,3 +1888,31 @@ REGISTER E13 BK2 lightweight 4_cts.odb read-only placement scan, 1 CPU 5GiB 1GB 
 ## 2026-12-20 18:14:29 UTC
 
 REGISTER two serial E10 final DPL visual dumps on hard and soft /srv/opentallas-scratch2/claude/CODEX-KVC-1220/{hardmap,softmap} OT6 read_db 20 GiB 1 thread 120MiB each replacing prod capacity, strict no spill no export. #459 merged and verified.
+
+## 2026-12-20 18:15:34 UTC
+
+REGISTER E10 CODEX-KV-V4N-1220/egress/eolfull 128 GiB 8T 25GB scratch strict serial replacement only after existing 128 slot v4n #452 chain exits, contingent on topology verification and visual review, no spill no export.
+
+## 2026-12-20 18:16:25 UTC
+
+REGISTER E9 PCF-D/PCFH-A/CTL-B serial receipt-only route_bind.check_only 48GiB 2T after checking minimum memory. E13 BK2 private DPL 3_4_place_resized.odb 1CPU 8GiB 2GB, no GRT. All private strict fresh admission no spill no export.
+
+## 2026-12-20 18:18:58 UTC
+
+REGISTER private DO_NOT_COUNT no export. E10 rectimpact soft arm additional 64 GiB 8T alongside hard. E13 reviewclose BK spread retry standalone 26 GiB 1T no reroute. accessrc local additional KLayout 2T 2GiB. reusereview serial native helper reclassification/readback 24 GiB 2T within previous reservation. Prior guards and strict native admission apply including fresh capacity after reservations, disk and IO gates.
+
+## 2026-12-20 18:20:30 UTC
+
+REGISTER E14 /srv/opentallas-scratch2/claude/CODEX-DSDV-1220/t5-peek 16GiB 1 thread +1GiB holder strict private standalone read-only T5 CTS and T41 placement ODB extraction, usual capacity and IO guards, DO_NOT_COUNT no export.
+
+## 2026-12-20 18:21:51 UTC
+
+REGISTER E13 private BK3 under CODEX-267-1220 160GiB 8T 100GB scratch M9 route and QC336 /srv/opentallas-scratch2/claude/CODEX-1220/QC-336337-DRC/336/route6 72GiB 8T serial replay/check after persistence. QC336 first when ready, stagger >=600s bulk launches, dsync 256MiB <20s, strict native admission no spill, fresh headroom 150GiB floor after reservations, no export DO_NOT_COUNT.
+
+## 2026-12-20 18:21:57 UTC
+
+REGISTER E13 previous QC336/route6 is vislo1 serial replacement after patch-336, 45GB disk. Extend same single slot to corrected 337 at /srv/opentallas-scratch2/claude/CODEX-1220/QC-336337-DRC once ready, 72GiB 8T unchanged. BK3 may start first with all previous guards.
+
+## 2026-12-20 18:22:51 UTC
+
+Progress 2026-12-20 18:22 UTC. Verified merges through f39e6c9beb10 include #459 #460 #462 #463. #461 PG record validation and #267 routing probes still in review. Hub results.tsv recompute with current STAGE1-TALLY after S81 r09 gives 834 routed / 408 signed timing / 153 DRC proven / 15 unknown / 240 fail. HEAD native35 separated-cone screen SHA dbd25aede9e9ea3c3fa7aeedd63484713e4443b7adcde9a22c363a7b5fd7e51e 48320 checks clear, 2 nominal FF under 1ps. Revised metal, tile and merged electrical validation pending. QC336/337 screening indicates systematic M4/M5.S.5 gap for projection below 44nm at 24nm spacing, 37174 candidate pairs pending merged geometry rule checks. All experiments DO_NOT_COUNT, no export.
