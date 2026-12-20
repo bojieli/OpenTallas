@@ -159,3 +159,25 @@ def test_tap_pin_in_reserved_rect_exempts_neighbour_gcell_rows_on_every_layer():
 
 
 M6_HW = tracks(32, 64, 160000, 175000)
+
+
+@needs_tcl
+@pytest.mark.parametrize("cells,die,expected", [
+    # HEAD east edge at 708.48 um. Even after growth the first site starts 20 nm outside.
+    ((1243, 828, 1244, 829), (0, 0, 708480, 1036800), ""),
+    ((1246, 828, 1247, 829), (0, 0, 708480, 1036800), ""),
+    ((1242, 828, 1243, 829), (0, 0, 708480, 1036800), "707930 471950 708480 472540"),
+    # The growth margin alone can enter the die. Preserve even a 1 DBU intersection.
+    ((2, 1, 3, 2), (50, 50, 1131, 1800), "1130 560 1131 1150"),
+    ((2, 1, 3, 2), (50, 50, 1130, 1800), ""),
+    ((1, 0, 2, 1), (10, 580, 2000, 2000), ""),
+    ((0, 1, 1, 2), (581, 0, 2000, 2000), ""),
+    ((1, 2, 2, 3), (0, 0, 2000, 1100), ""),
+    ((0, 0, 1, 1), (20, 30, 2000, 2000), "20 30 580 580"),
+])
+def test_die_region(cells, die, expected):
+    args = " ".join(map(str, (*cells, GC, 10, *die)))
+    script = f"source {{{TOOL}}}\nputs [ot_obsgc_die_region {args}]\n"
+    p = subprocess.run([TCLSH], input=script, text=True, capture_output=True, check=True)
+    assert not p.stderr
+    assert p.stdout.strip() == expected
