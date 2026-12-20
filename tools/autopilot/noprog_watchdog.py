@@ -3309,11 +3309,17 @@ RENDER_OFF_FILE = os.path.expanduser(os.environ.get("NOPROG_RENDER_OFF_FILE", "~
 
 
 def render_skip_reason(work, mem_avail_gb=None, off_file=None, min_avail_gb=None):
-    """Return a reason to skip just the picture. The hub still records and posts the alert."""
-    d = os.path.abspath(work or "")
+    """Skip only the picture. The hub still records and posts the alert.
+
+    Search the resolved kit and up to four parents, stopping after the lane
+    below claude or private. Other scratch and spill paths (including ot-jobs)
+    have no inferred lane boundary. A shared marker within reach applies too.
+    """
+    d = os.path.realpath(work or "")
     for _ in range(5):
-        if d and os.path.exists(os.path.join(d, "DO_NOT_COUNT")):
-            return "DO_NOT_COUNT arm: " + os.path.join(d, "DO_NOT_COUNT")
+        marker = os.path.join(d, "DO_NOT_COUNT")
+        if os.path.isfile(marker):
+            return "DO_NOT_COUNT arm: " + marker
         parent = os.path.dirname(d)
         if parent == d or os.path.basename(parent) in ("claude", "private"):  # d is the lane directory
             break
@@ -3692,8 +3698,8 @@ def vis_pass(rows, state, state_dir, now, render=smell_render, pp=None):
                 return pr
             status, rev = render(r["work"], r.get("kit") or r["work"], cp.lower(), r.get("image", ""), (r.get("container") or "x")[:40], [f"checkpoint {cp}"], now=now,
                                  popen=popen, odb=odb, tag="vis_review", nice=True, snapshot=True)
-            if str(status).startswith("host-unfit"):
-                return None            # try again on a later tick; never parked and never marked done
+            if str(status).startswith(("host-unfit", "render-skipped: MemAvailable ")):
+                return None            # transient host pressure, retry this checkpoint on the next tick
             done[key] = now
             if status == "rendering":
                 os.makedirs(state_dir, exist_ok=True)

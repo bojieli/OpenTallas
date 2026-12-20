@@ -664,3 +664,56 @@ def test_render_marker_search_depth_and_lane_boundary(tmp_path):
         (lane.parent / "DO_NOT_COUNT").touch()
         assert not reason(work.parent)
         assert not reason(lane)
+
+
+def test_vis_pass_retries_checkpoint_after_low_memory(tmp_path, monkeypatch):
+    import io
+    from types import SimpleNamespace
+
+    fit_host(monkeypatch)
+    monkeypatch.delenv("NOPROG_VIS_MODE", raising=False)
+    monkeypatch.setattr(nw, "RENDER_MIN_AVAIL_GB", 150)
+    available = 149
+
+    def host_open(name, *args, **kwargs):
+        if name == "/proc/meminfo":
+            return io.StringIO(f"MemAvailable: {available * 2**20} kB\n")
+        return open(name, *args, **kwargs)
+
+    monkeypatch.setattr(nw, "open", host_open, raising=False)
+    launches = []
+    monkeypatch.setattr(nw, "_detach_popen", lambda argv, **kw: launches.append(argv) or SimpleNamespace(pid=123))
+    monkeypatch.setattr(nw, "odb_snapshot", lambda odb, rev: (odb, ""))
+    work = mkkit(tmp_path, names=("3_3_place_gp.odb",))
+    row = {"work": work, "kit": work, "container": "c1", "verdict": "PROGRESS", "kind": "gpl", "image": "i"}
+    state, directory = {}, str(tmp_path / "state")
+    assert nw.vis_pass([row], state, directory, NOW) is None
+    assert not state["vis_done"] and not launches and "vis" not in row
+    available = 150
+    assert nw.vis_pass([row], state, directory, NOW + 60) is row
+    assert row["vis"]["checkpoint"] == "PLACE-GP"
+    assert len(launches) == len(state["vis_done"]) == 1
+
+
+def test_render_marker_resolves_alias_and_requires_file(tmp_path):
+    work = tmp_path / "claude/LANE/arm/gen/unit"
+    work.mkdir(parents=True)
+    alias = tmp_path / "alias"
+    alias.symlink_to(work, target_is_directory=True)
+    marker = work.parents[1] / "DO_NOT_COUNT"
+    marker.mkdir()
+    opts = dict(mem_avail_gb=150, min_avail_gb=150, off_file=str(tmp_path / "off"))
+    assert not nw.render_skip_reason(work, **opts)
+    marker.rmdir()
+    marker.touch()
+    assert nw.render_skip_reason(alias, **opts) == f"DO_NOT_COUNT arm: {marker}"
+
+
+def test_render_spill_marker_search_is_bounded(tmp_path):
+    work = tmp_path / "scratch/ot-jobs/job/gen/unit"
+    work.mkdir(parents=True)
+    opts = dict(mem_avail_gb=150, min_avail_gb=150, off_file=str(tmp_path / "off"))
+    (tmp_path / "DO_NOT_COUNT").touch()
+    assert not nw.render_skip_reason(work, **opts)
+    (tmp_path / "scratch/DO_NOT_COUNT").touch()
+    assert nw.render_skip_reason(work, **opts).startswith("DO_NOT_COUNT")
