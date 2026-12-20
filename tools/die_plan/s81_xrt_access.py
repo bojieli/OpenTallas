@@ -114,14 +114,14 @@ def child_frame(parent, module):
     return child, sorted(patterns)
 
 
-def reserve_layers(kit, plan, module):
+def reserve_layers(kit, plan, module, plan_dir=S81):
     """Reserve the RF1 die PG and provisional clock and reset tracks in the child."""
     import die_infra
     import m8_grant
     import m9_provisional_guide as provisional
     import schema
 
-    parent = schema.Plan(plan, S81 / 'die_plan.json')
+    parent = schema.Plan(plan, plan_dir / 'die_plan.json')
     child, patterns = child_frame(parent, module)
     guides, taps = provisional.boxes(parent, patterns)
     if not all(taps.values()) or set(taps) & provisional.UNVALIDATED.keys():
