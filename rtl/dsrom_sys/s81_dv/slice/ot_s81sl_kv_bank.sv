@@ -127,6 +127,30 @@ module ot_s81sl_kv_bank #(
     wire [NKQ*10-1:0]   kq_ee;
     wire                kqxv [0:NKQ-1];
     wire [255:0]        kqxq [0:NKQ-1];
+`ifdef OT_S81_KV_GAIN_TREE
+    // Keep explicit per-block depths and added input stages on their original relays.
+    localparam USE_GAIN_TREE = KST == 0 && XIN == 0 && XINS == 0;
+    wire [NKE*5-1:0] gain_q;
+    if (USE_GAIN_TREE) begin : g_gain_tree
+        // Each quadrant feeds four quant blocks of four engines each.
+        // The control path has the same unreset three-cycle latency as the data.
+        // ot_keep_regs.tcl preserves the replicas through opt_merge.
+        genvar q, b, l;
+        for (q = 0; q < 4; q = q + 1) begin : g_gain_quad
+            (* keep = 1 *) reg [4:0] quadr;
+            always @(posedge sk) quadr <= {kt_gk, kt_gr, kt_gw};
+            for (b = 0; b < 4; b = b + 1) begin : g_gain_block
+                (* keep = 1 *) reg [4:0] blockr;
+                always @(posedge sk) blockr <= quadr;
+                for (l = 0; l < 4; l = l + 1) begin : g_gain_lane
+                    (* keep = 1 *) reg [4:0] laner;
+                    always @(posedge sk) laner <= blockr;
+                    assign gain_q[5 * (16 * q + 4 * b + l) +: 5] = laner;
+                end
+            end
+        end
+    end
+`endif
     genvar ke;
     generate for (ke = 0; ke < NKE; ke = ke + 1) begin : g_kve
         // engine ke = position ke / 2, data half ke % 2 = quarters 2 (ke % 2), 2 (ke % 2) + 1; equal-depth relays
@@ -149,12 +173,30 @@ module ot_s81sl_kv_bank #(
         end
         assign iv = relay_iv[NS];
         assign ix = relay_d[NS];
+`ifdef OT_S81_KV_GAIN_TREE
+        if (USE_GAIN_TREE) begin : g_use_gain_tree
+            assign {igk, igr, igw} = gain_q[5 * ke +: 5];
+        end else begin : g_existing_gain
+`endif
         ot_hdc_delay #(.W(5), .D(NS + XINS)) u_ic (.clk(sk), .rst_n(rst[0]), .d({kt_gk, kt_gr, kt_gw}), .q({igk, igr, igw}));
+`ifdef OT_S81_KV_GAIN_TREE
+        end
+`endif
 `else
         ot_hdc_delay #(.W(1), .D(NS + XINS), .RESET(1)) u_iv (.clk(sk), .rst_n(rst[0]), .d(kt_v[2 * KH][KP]), .q(iv));
+`ifdef OT_S81_KV_GAIN_TREE
+        if (USE_GAIN_TREE) begin : g_use_gain_tree
+            assign {igk, igr, igw} = gain_q[5 * ke +: 5];
+            ot_hdc_delay #(.W(256), .D(ERL)) u_id (.clk(sk), .rst_n(rst[0]),
+                .d({kt_d[2 * KH + 1][128 * KP +: 128], kt_d[2 * KH][128 * KP +: 128]}), .q(ix));
+        end else begin : g_existing_gain
+`endif
         ot_hdc_delay #(.W(256 + 5), .D(NS + XINS)) u_id (.clk(sk), .rst_n(rst[0]),
             .d({kt_d[2 * KH + 1][128 * KP +: 128], kt_d[2 * KH][128 * KP +: 128], kt_gk, kt_gr, kt_gw}),
             .q({ix, igk, igr, igw}));
+`ifdef OT_S81_KV_GAIN_TREE
+        end
+`endif
 `endif
         ot_hdc_delay #(.W(1), .D(ERL + XR), .RESET(1)) u_rv (.clk(sk), .rst_n(rst[0]), .d(ks_v), .q(rv));
         ot_hdc_delay #(.W(32), .D(ERL + XR)) u_rd (.clk(sk), .rst_n(rst[0]), .d(ks_d), .q(rd));
