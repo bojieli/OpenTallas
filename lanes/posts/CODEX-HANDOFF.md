@@ -1627,3 +1627,33 @@ REGISTER epyc9 /srv/opentallas-scratch2/claude/CODEX-DSDV-1220/{xrt1-rf1,xrt3-rf
 ## 2026-12-20 17:32:50 UTC
 
 REGISTER epyc9 #453 RF1 XRT1/3 same 32GiB 8t each include private canonical do-generate_abstract and private signoff.py with OT_AUTO_EXPORT=0 DO_NOT_COUNT, no publication.
+
+## 2026-12-20 17:34:20 UTC
+
+REGISTER epyc9 CODEX-KV-SWEEP-1220 private CTL 24GiB 2t geometry, review and repair 38d497c78203. REGISTER epyc10 CODEX-KV-WI-1220/persist/check452 serial same 128GiB 8t fresh checks. Strict ot-run DO_NOT_COUNT no export.
+
+## 2026-12-20 17:34:31 UTC
+
+REGISTER intel3 CODEX-S81-FAM-1220 +3×64GiB 8t, total seven slots and conditional peak headroom. Strict exact SHA private DRC only. r01 verified 11 and submitted sweep, nine zero and two positive. Evidence lanes/evidence/CODEX-R88-1220/S81-current-r01.tgz SHA 0001ef76bbf30a33eb135076dd832a6a4e55cfa5558d5609a6731fb2cb63d763.
+
+## 2026-12-20 17:35:04 UTC
+
+REGISTER alternate epyc9 CODEX-DSDV-1220 P2c diagnostic 32GiB 1t then paired full 64GiB 8t after E13 canary degradation, strict guards and no duplicate run. Private only no export.
+
+## 2026-12-20 17:35:46 UTC
+
+REGISTER QC328 BANK private new PLACE and diagnostics only, CODEX-QC328-BANK-1220 intel2 controller intel3 worker 96G 8T plus 1G 1T holder no spill no route/signoff/export. 77ef953f90ee98d814f720f738262d1ddc7060fe0c2c86f1ffb511d47c70bf03 from 7180415f8a94, current rt 6058e69e4fd6 M9.
+REGISTER private VE_M rerun epyc14 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/vem-bf16 96 GiB 8t strict no spill 1GiB holder. grt and route only if all guards pass, inherited LEC. DO_NOT_COUNT no export. #453 child followup uses M9 private RF1 generation, no low-stack bypass.
+
+## 2026-12-20 17:37:44 UTC
+
+QC328 BANK PLACE intel3 96G 8T 9407e8950ac967161420648c6398379711b70f1ceec424e1e2a90b1998c0d811
+
+## 2026-12-20 17:38:34 UTC
+
+REGISTER E9 private KV PCF 24GiB 2T serial original and D RCX and STA with verified SDC only, strict no spill DO_NOT_COUNT no export. Posted KV-sweep-38d497c782.tgz and S81-current-r02.tgz in CODEX-R88-1220. Five S81 zeros and 11 KV CTL real markers submitted to sweep.
+
+## 2026-12-20 17:39:49 UTC
+
+REGISTER E14 private VE_M trial receipt, route and GRT subject to prior guards, no promotion or export.
+a276e7e7a44398da0a5cf47f0a6411ed8e787b17673c23e1aec4973a645d7c90  visual/t72root/live/vsnext/ve2/vem-bf16.tgz

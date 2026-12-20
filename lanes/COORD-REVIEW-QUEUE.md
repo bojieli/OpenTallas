@@ -83406,3 +83406,4 @@ REGISTER E9 private KV PCF 24GiB 2T serial original and D RCX and STA with verif
 ## 2026-12-20 17:39:49 UTC
 REGISTER E14 private VE_M trial receipt, route and GRT subject to prior guards, no promotion or export.
 a276e7e7a44398da0a5cf47f0a6411ed8e787b17673c23e1aec4973a645d7c90  visual/t72root/live/vsnext/ve2/vem-bf16.tgz
+- 2026-12-20 09:40 PST FLEET epyc8 disk 09:40 PST: 95% used, 436 GB free
