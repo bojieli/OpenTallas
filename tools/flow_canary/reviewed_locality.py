@@ -22,13 +22,19 @@ HUB_REPO = "/srv/opentallas-scratch2/git/OpenTallas.git"
 RUNTIME_ROOT = SCRATCH / "rt"
 WORKER_SETUP = Path("tools/flow_canary/reviewed_locality.py")
 RUNTIME_PROBE = """
-import json, sys
+import json, subprocess, sys
 from pathlib import Path
 root, sha, helper = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3])
 name = sha[:12]
 with (root / f"{name}.manifest.json").open() as stream:
     manifest = json.load(stream)
-sys.exit(not (manifest["sha"] == sha and str(helper) in manifest["files"]
+warm = root.parent / "warm" / "OpenTallas.git"
+if not warm.is_dir():
+    sys.exit(1)
+probe = subprocess.run(["git", "--git-dir=" + str(warm), "rev-parse", "--is-bare-repository"],
+                       capture_output=True, text=True)
+sys.exit(not (probe.returncode == 0 and probe.stdout.strip() == "true"
+              and manifest["sha"] == sha and str(helper) in manifest["files"]
               and (root / name / helper).is_file()))
 """
 OT_RUN = Path.home() / ".local/bin/ot-run"
@@ -137,12 +143,16 @@ def pick_ready_worker(spec, sha, readiness):
 
 
 def stage_worker_source(worker, run, sha):
+    # The usual runs root is a destination on the worker. Passing it as an
+    # absolute input to ot-run would require it to exist before the first job.
+    root = SCRATCH / "flow-canary" / "runs"
+    args = [sha] if run.parent == root else [str(run.parent), sha]
     log = run / "worker-source.log"
     with log.open("a") as output:
         result = subprocess.run([str(OT_RUN), "--hosts", worker, "--strict-host", "--no-spill",
                                  "--dir", str(SCRATCH), "--mem", "8", "--threads", "4",
                                  "--disk", str(SOURCE_DISK_GB), "--", "python3", "-I", "-B",
-                                 str(RUNTIME_ROOT / sha[:12] / WORKER_SETUP), "prepare", str(run.parent), sha],
+                                 str(RUNTIME_ROOT / sha[:12] / WORKER_SETUP), "prepare", *args],
                                 stdout=output, stderr=subprocess.STDOUT)
     if result.returncode:
         raise ValueError(f"source setup on {worker} exited {result.returncode} (see {log})")
@@ -233,15 +243,21 @@ def run_stage(run, stage):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", choices=("prepare", "place", "route"))
-    parser.add_argument("path", type=Path)
+    parser.add_argument("path", type=Path, help="canary path, or SHA alone for prepare on the default worker root")
     parser.add_argument("sha", nargs="?")
     args = parser.parse_args()
+    if args.stage == "prepare" and args.sha is None:
+        args.sha = str(args.path)
+        args.path = SCRATCH / "flow-canary" / "runs"
     path = args.path.resolve()
     try:
-        if not args.path.is_absolute() or not path.is_relative_to(SCRATCH / "flow-canary"):
+        if not args.path.is_absolute() or SCRATCH / "flow-canary" not in path.parents:
             raise ValueError("canary path is outside its dedicated scratch root")
         if args.stage == "prepare":
-            return prepare_source(path, args.sha or "")
+            if not re.fullmatch(r"[0-9a-f]{40}", args.sha):
+                raise ValueError("invalid source revision")
+            path.mkdir(parents=True, exist_ok=True)
+            return prepare_source(path, args.sha)
         return run_stage(path, args.stage)
     except (KeyError, OSError, subprocess.SubprocessError, ValueError) as error:
         print(f"ot-run: NOT RUN: canary locality setup: {error}", file=sys.stderr)
