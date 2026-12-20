@@ -1,4 +1,6 @@
 class	owner	first_seen	next_action
+STALE-FAIL-PREFLOOR-MARKER-REAL-STOP-GRT-OVERFLOW	S81-SVC-PLAN aa0ee45a7e8d5d950 (plan) / S81-SVC-OWNER (kit, after Dec 24)	2026-12-20 04:55 (COORD R86 / SVC-DIAG)	stale FAIL_PREFLOOR marker (the marker file stays); real stop = GRT ITER_OVERFLOW 80,633 (HPWL-ARMS t6rs_armB 12-16); next = plan row widening the channel around dsdv_svc_sx_hrow (S81-SVC-PLAN)
+OVERFLOW-ABORT-RC21-NO-KIT-PLAN-ADOPTION-PENDING	S81-SVC-PLAN aa0ee45a7e8d5d950 (plan) / S81-SVC-OWNER (kit, after Dec 24)	2026-12-20 04:55 (COORD R86 / SVC-DIAG)	overflow abort rc=21 (armD 61,939 at iteration 10, armA 33,899; capped reports); no kit; plan d952c824 gutter_block_types is carried by composite S3c (READY, pointer PR in progress); next = adopt S3c then a fresh kit-wave item to GRT iteration 10
 PAUSED-IN-*		2026-12-07 00:10 (fairshare start)	none while fairshare rotates; if same_as_prev_run stays high for 2 runs (6 h) the family is starved: raise its tier or free route slots (see ROUTE-CAPACITY-ON-QC-DIE-TILES)
 RUNNING-IN-*			watch; row is a problem only when same_as_prev_run = units on the next run
 SILENT-3H-*			owner reads the log named in GAP-UNITS; stop or resume from last stage
