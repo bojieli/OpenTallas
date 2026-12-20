@@ -1805,3 +1805,51 @@ REGISTER E13 /srv/opentallas-scratch2/claude/CODEX-HDSPN-1220/antenna, serial CT
 ## 2026-12-20 18:01:45 UTC
 
 REGISTER E8 CODEX-SVCLO-1220/split-w native fresh W row_gate --cow 64GiB 8T strict 48 bind after geometry audit and prior reservations, E10 /srv/opentallas-scratch2/claude/CODEX-1220/iq-read-cts private read-only CTS coordinate extraction and isolated replay from immutable checkpoints strict ot-run 32GiB 4T. No spill no export fresh checks.
+
+## 2026-12-20 18:02:34 UTC
+
+REGISTER E10 CODEX-SVCHI-1220/dplall6 plus dplall1, 32GB 4T each, <8GB disk each. Private all movable seeds full prehook, legalizer and checker only, strict no spill no export, preserve reservations, serialize as needed.
+
+## 2026-12-20 18:03:08 UTC
+
+REGISTER E10 /srv/opentallas-scratch2/claude/CODEX-KVC-1220/soft 64 GiB 8 threads 12 GiB disk private exact checkpoint comparison using region guidance, strict no spill no export after resource slot available, queue behind active runs. S81-current-r07.tgz verified and posted.
+
+## 2026-12-20 18:03:18 UTC
+
+REGISTER E8 CODEX-HEAD2-1220/evidence 24 GiB 4t antenna check, exact candidate comparison and clean view inputs. Subsequent official minimal signoff 64 GiB 8t OT_AUTO_EXPORT=0 OT_SIGNOFF_REUSE=0 DO_NOT_COUNT after valid route_bind check, fresh guards >350 GiB floor no export.
+
+## 2026-12-20 18:04:08 UTC
+
+REGISTER conditional split-W native M9 route 280 µm 128 GiB 8T then 16T upon placement visual GOOD on epyc9 behind T7 only after ROW-READY, fresh resource and runtime validation, strict no spill no export.
+
+## 2026-12-20 18:04:17 UTC
+
+REGISTER E9 in place of E10 CODEX-SVCHI-1220/dplall6 plus dplall1 32GiB/4T <8GB each, transfers <1GB each, no duplicate. Strict fresh admission and host reservations no export.
+
+## 2026-12-20 18:04:57 UTC
+
+REGISTER E8 CODEX-HEAD2-1220/truth fresh current classifier on b7627aa before signoff 64GiB 8t private strict no spill no export after accounting for active reservations. Use verified classifier hashes.
+
+## 2026-12-20 18:05:09 UTC
+
+QC328 BANK PLACE intel3 96G 8T 07b34e2a564cfb42eb01aa7b5beb64fcf246648e06f821f7fb40da36bd54a261
+
+## 2026-12-20 18:05:22 UTC
+
+REGISTER E10 reserved serial CTS 80 GiB 8 threads, 12GiB disk under CODEX-KVC-1220/soft after both physical DPL reports pass review. Strict fresh guards no spill no export. PR #457 verified landed 352b663d025.
+
+## 2026-12-20 18:07:11 UTC
+
+REGISTER E13 scratch3 CODEX-PV2-GEN-1220/gpdiag second read-only GP diagnosis, 16GiB/1t/1GB strict after previous exits no overlap, no writes to live kits.
+
+## 2026-12-20 18:07:22 UTC
+
+REGISTER E9 24GiB 2T serial original CTL/PCFH helper-only via trials, reviewed coordinates, exact post-write checks and DRC short PG. 0.5 GB scratch strict no spill no export.
+
+## 2026-12-20 18:08:02 UTC
+
+REGISTER conditional Intel3 CODEX-S81-FAM-1220 private via repairs within existing 11-slot total, same 64GiB 8t per slot one command stream per source, prioritize unfinished sweep and QC328. E9 64GiB 4T serial KV IO geometry extraction and isolated trials after original checks, no overlap with older 64G jobs. All fresh guards, strict no spill no export.
+
+## 2026-12-20 18:08:28 UTC
+
+REGISTER E10 read-only native validation under CODEX-KVC-1220/prod 20GiB 1 thread 100MiB disk exact posthook ODB, no new design run. Fresh guards strict no spill no export.
