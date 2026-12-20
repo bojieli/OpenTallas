@@ -1,4 +1,4 @@
-# die	unit	record sha256 (new)	gate result (the gate and its evidence path)	author	UTC time
+# die	unit	record sha256 (new)	gate result (the gate and its evidence path)	author	UTC time	sha256 of the cited evidence file	cited path (first path of the gate text)
 KV	kv3_pv_v7e	d70b3bc76cf9a6dddb81503912b683c7333b0d62688de23e6e03f1cb01e25941	gate96 PASS lanes/evidence/KV-PV-STRAP/gate96_kv3_pv_v7e.txt: check_drc 1538/1538/1514, 0 new vs original+counted, 24 M5 spacing cleared, short 0, PG PASS, router DRC 54=54, NETS same	ubuntu	2026-12-18T22:48:39Z
 KV	kv3_pv_v5ne	c3a8830cf9cf761a84bcac5c67dc6b041e85218a87758710ad4615164a24809f	gate96 PASS lanes/evidence/KV-PV-STRAP/gate96_kv3_pv_v5ne.txt: check_drc 2201/2200/2187, 0 new vs original+counted, 13 M5 spacing cleared, short 0, PG PASS, router DRC 54=54, NETS same	ubuntu	2026-12-18T22:48:39Z
 KV	kv3_pv_v3ne	ad69a80bd93cd0ecedcef6425e75e653c70cc290155fd4271fe41a5e638a7be7	gate96 PASS lanes/evidence/KV-PV-STRAP/gate96_kv3_pv_v3ne.txt: check_drc 1983/1983/1960, 0 new vs original+counted, 23 M5 spacing cleared, short 0, PG PASS, router DRC 54=54, NETS same	ubuntu	2026-12-18T22:48:39Z
