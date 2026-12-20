@@ -128,6 +128,8 @@ dict for {name net} $selected {
 }
 close $f
 puts "OT_HEI_ROUTE cells [llength $names] nets [dict size $selected] ripped_original_wires $deleted"
+# PG track obstructions are temporary too. Compare the final count to the original input.
+set hei_base_obs [llength [$blk getObstructions]]
 set pg [expr {[info exists ::env(OT_HEI_PG_DIR)] ? $::env(OT_HEI_PG_DIR) : ""}]
 if {$pg ne "" && [file exists $pg/pg_track_truth.tcl] && [file exists $pg/pg_pair_cap.tcl]} {
   source $pg/pg_track_truth.tcl; ot_pgtt_add
@@ -136,7 +138,6 @@ if {$pg ne "" && [file exists $pg/pg_track_truth.tcl] && [file exists $pg/pg_pai
 # OT_HEI_BLOCK_TSV (AUTO-CLOSE2 12-08): "x0 y0 x1 y1" um rows (reserved die spots / bays) + OT_HEI_BLOCK_LAYERS: routing obstructions for this route
 # only, destroyed again before the routed database is written (the selected nets then avoid the spots; kept wires are untouched)
 set hei_blocks {}
-set hei_base_obs [llength [$blk getObstructions]]
 if {[info exists ::env(OT_HEI_BLOCK_TSV)] && [file exists $::env(OT_HEI_BLOCK_TSV)]} {
   set hei_bl [expr {[info exists ::env(OT_HEI_BLOCK_LAYERS)] ? $::env(OT_HEI_BLOCK_LAYERS) : "M9"}]
   set hei_dbu [$blk getDbUnitsPerMicron]

@@ -272,6 +272,7 @@ def test_cli_classes_and_prev_marks(tmp_path):
 ROUTE = HERE / "post_route_drv" / "hold_eco_internal_route.tcl"
 STUB = """
 set ::OBS {}
+unset -nocomplain ::env(OT_HEI_PG_DIR) ::env(OT_HEI_BLOCK_DIR) ::env(OT_HEI_BLOCK_TSV)
 set ::BASE 3
 for {set i 0} {$i < $::BASE} {incr i} { lappend ::OBS [list base$i M1 0 0 1 1] }
 namespace eval ord { proc get_db_tech {} {return tech} }
@@ -301,11 +302,12 @@ def route_fragment(tmp_path, env_lines, files=None):
     for name, text in (files or {}).items():
         (d / name).write_text(text)
     tcl = ROUTE.read_text()
-    a, b = tcl.index("set hei_blocks {}"), tcl.index(ADD)
+    a, b = tcl.index("\n", tcl.index('puts "OT_HEI_ROUTE cells')), tcl.index(ADD)
     thaw = "if {$hei_fz} { ot_fz_thaw }\n"
     c = tcl.rindex(thaw) + len(thaw)                           # whole lines from here on: a commented-out destroy loop stays commented
     e = tcl.index("write_db $out/hei_routed.odb", c)
     mid = 'puts "DURING [lsort [lmap o $::OBS {lrange $o 1 end}]]"\n'
+    mid += tcl[tcl.index("if {[llength [info commands ot_pgtt_remove]]}"):tcl.index("if {$hei_fz} { ot_fz_after_grt")]
     (tmp_path / "frag.tcl").write_text(STUB + env_lines.replace("@D", str(d)) + tcl[a:b] + mid + tcl[c:e] + 'puts "AFTER [llength $::OBS]"\n')
     return subprocess.run(["tclsh", str(tmp_path / "frag.tcl")], capture_output=True, text=True)
 
@@ -319,6 +321,30 @@ def test_route_tcl_per_layer_files_obstruct_only_their_layer_and_leave_none(tmp_
     assert during.count("M2 1000 2000 1160 2070") == 1 and during.count("M3 3000 4000 3055 4220") == 1 and during.count("M3 5000 6000 7000 8000") == 1
     assert "M2 3000" not in during and "M3 1000" not in during and "M2 5000" not in during and "9000" not in during
     assert "obstructions base 3 written 3 temporary 3" in r.stdout and "AFTER 3" in r.stdout
+
+
+@pytest.mark.parametrize("drop_base", [False, True])
+def test_route_tcl_pg_tracks_and_spots_preserve_base(tmp_path, drop_base):
+    # Model PG truth adding one temporary track before GRT and removing it after GRT.
+    remove = "odb::dbObstruction_destroy $::track"
+    if drop_base:
+        remove += "; odb::dbObstruction_destroy [lindex $::OBS 0]"
+    files = {
+        "pg_track_truth.tcl": (
+            "proc ot_pgtt_add {} { set ::track [odb::dbObstruction_create blk M5 10 20 30 40] }\n"
+            "proc ot_pgtt_remove {} { " + remove + " }\n"
+        ),
+        "pg_pair_cap.tcl": "proc ot_pgcap_add {} {}\n",
+        "block_M2.tsv": "1 2 3 4\n",
+    }
+    env = "set ::env(OT_HEI_PG_DIR) @D\nset ::env(OT_HEI_BLOCK_DIR) @D\n"
+    r = route_fragment(tmp_path, env, files)
+    assert "M5 10 20 30 40" in r.stdout and "M2 1000 2000 3000 4000" in r.stdout
+    if drop_base:
+        assert r.returncode != 0 and "obstruction count 2 != base 3" in r.stderr
+        assert "AFTER" not in r.stdout
+    else:
+        assert r.returncode == 0 and "obstructions base 3 written 3 temporary 1" in r.stdout
 
 
 def test_route_tcl_without_block_dir_is_unchanged_and_tsv_still_works(tmp_path):
