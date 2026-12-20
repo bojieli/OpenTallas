@@ -84790,3 +84790,4 @@ intel3: ok
 - 2026-12-19 19:00 PST FLEET epyc8 disk 19:00 PST: 96% used, 331 GB free
 - OPS-LANE 19:00 PST trend: epyc10 scratch2 663660 MB (floor 50 GB), epyc14 scratch2 1775347 MB (floor 150 GB).
 - 2026-12-19 19:02 PST AUTO-EXPORT qwen_kvsys/kv3_pv_v2e (spool epyc7:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v2e_o11c/gen__s2r1/kv3_pv_v2e/stage1_bf_20261220_004438/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pv_v2e__ax_b150734fdf (full record rtx-pro, metadata+display AGIdock), ODB sha b150734fdf75, record d2db1814fff9, TT None FF None, INDEX rows on both
+- OPS-LANE 19:03 PST trend: intel3 scratch2 153490 MB.
