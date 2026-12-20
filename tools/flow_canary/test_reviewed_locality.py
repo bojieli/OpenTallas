@@ -42,15 +42,16 @@ def test_first_eligible_ready_worker_does_not_wait_for_remaining_workers(monkeyp
 def test_runtime_uses_full_sealed_revision_and_ignores_remote_current(tmp_path, monkeypatch):
     sha = "a" * 40
     other = sha[:12] + "b" * 28
-    version = tmp_path / sha[:12]
+    runtime = tmp_path / "rt"
+    version = runtime / sha[:12]
     setup = version / locality.WORKER_SETUP
     setup.parent.mkdir(parents=True)
     setup.write_text("# fixture")
-    manifest = tmp_path / f"{sha[:12]}.manifest.json"
+    manifest = runtime / f"{sha[:12]}.manifest.json"
     manifest.write_text(json.dumps({"sha": sha, "files": {str(locality.WORKER_SETUP): "verified"}}))
-    current = tmp_path / "current"
+    current = runtime / "current"
     current.symlink_to("c" * 12)
-    monkeypatch.setattr(locality, "RUNTIME_ROOT", tmp_path)
+    monkeypatch.setattr(locality, "RUNTIME_ROOT", runtime)
     assert not locality.hub_runtime_ready(sha)
     current.unlink()
     current.symlink_to(version)
@@ -58,7 +59,12 @@ def test_runtime_uses_full_sealed_revision_and_ignores_remote_current(tmp_path, 
     assert not locality.hub_runtime_ready(other)
     current.unlink()
     current.symlink_to("d" * 12)
-    probe = [sys.executable, "-I", "-B", "-c", locality.RUNTIME_PROBE, str(tmp_path)]
+    probe = [sys.executable, "-I", "-B", "-c", locality.RUNTIME_PROBE, str(runtime)]
+    warm = tmp_path / "warm" / "OpenTallas.git"
+    assert subprocess.run([*probe, sha, str(locality.WORKER_SETUP)]).returncode != 0
+    warm.mkdir(parents=True)
+    assert subprocess.run([*probe, sha, str(locality.WORKER_SETUP)]).returncode != 0
+    subprocess.run(["git", "init", "--bare", "-q", str(warm)], check=True)
     assert subprocess.run([*probe, sha, str(locality.WORKER_SETUP)]).returncode == 0
     assert subprocess.run([*probe, other, str(locality.WORKER_SETUP)]).returncode != 0
 
@@ -128,3 +134,39 @@ def test_corrupted_returned_receipt_keeps_worker_stage(tmp_path, monkeypatch):
                         lambda _: (_ for _ in ()).throw(ValueError("changed checkpoint")))
     with pytest.raises(locality.PlacementReceiptError, match="changed checkpoint"):
         locality.check_placement_copyback(tmp_path, tmp_path / "kit", 0)
+
+
+def test_fresh_worker_gets_no_missing_absolute_runs_input(tmp_path, monkeypatch):
+    hub = tmp_path / "hub"
+    run = hub / "flow-canary" / "runs" / "s81_head_example"
+    run.mkdir(parents=True)
+    monkeypatch.setattr(locality, "SCRATCH", hub)
+    calls = []
+    monkeypatch.setattr(locality.subprocess, "run", lambda args, **_: calls.append(args)
+                        or subprocess.CompletedProcess(args, 0))
+    sha = "1" * 40
+    locality.stage_worker_source("epyc7", run, sha)
+    command = calls[0]
+    assert command[-2:] == ["prepare", sha]
+    assert str(run.parent) not in command
+    worker = tmp_path / "worker"
+    worker.mkdir()
+    monkeypatch.setattr(locality, "SCRATCH", worker)
+    monkeypatch.setattr(locality, "prepare_source", lambda path, rev: (path, rev))
+    monkeypatch.setattr(sys, "argv", ["worker", *command[-2:]])
+    root = worker / "flow-canary" / "runs"
+    assert not root.exists()
+    assert locality.main() == (root, sha)
+    assert root.is_dir()
+    monkeypatch.setattr(sys, "argv", ["worker", "prepare", str(root), sha])
+    assert locality.main() == (root, sha)
+
+
+def test_prepare_rejects_bad_revision_and_outside_root(tmp_path, monkeypatch):
+    monkeypatch.setattr(locality, "SCRATCH", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["worker", "prepare", "bad"])
+    assert locality.main() == 96
+    assert not (tmp_path / "flow-canary").exists()
+    monkeypatch.setattr(sys, "argv", ["worker", "prepare", str(tmp_path / "escape"), "a" * 40])
+    assert locality.main() == 96
+    assert not (tmp_path / "escape").exists()
