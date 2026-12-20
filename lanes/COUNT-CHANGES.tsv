@@ -1676,3 +1676,4 @@
 2026-12-19 21:16 run 1219211642-131786a2	QC	sle_cland_w517_n_200	stage1 yes signed yes	stage1 yes signed yes	counted database swapped: database cec1348818e9 -> ee80414b943d, record 049a7aa72876 -> e41f1d4f04b1 (count unchanged); SWAP VIA DIE-BOUND PIN
 2026-12-19 22:16 run 1219221641-8dcffbb4	QC	slw_su_l1__clcc9d0155	stage1 yes signed no	stage1 yes signed no	counted database swapped: database 9ceee1712e8e -> 54dc3460bb4b, record 221e2c49d93d -> e7a6445afc1b (count unchanged); SWAP VIA DIE-BOUND PIN
 2026-12-19 22:18 run 1219223052-05aa8072	QC	slw_su_l1__clcc9d0155	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 54dc3460bb4b
+2026-12-20 09:46 run 1220094631-79d292aa	KV	kv3_pv_v4n	stage1 no signed no	stage1 yes signed no	new record / database 11382bee7e25

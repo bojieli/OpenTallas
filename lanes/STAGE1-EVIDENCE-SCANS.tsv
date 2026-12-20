@@ -1,4 +1,4 @@
-# 2026-12-20 09:30 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-20 09:46 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	0	330200	332316	7282	-	-	95	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
@@ -741,6 +741,7 @@ KV	kv3_pv_v3n	6d4788474567b1cda164fe942b6c5303dcb560dff775369314ac223a7088a577	0
 KV	kv3_pv_v3ne	457c7ced7c2d0df051d1bf980c94a3d6d7e2eba720db3eb2629c7831dc9f1a66	0	463374	467016	17387	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv3_pv_v4	b99ad471b4111e9528b85fcf09ba4355fbc98a245648ec17491a0eb929e12cff	0	457087	460304	18817	-	-	25	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv3_pv_v4e	bfe98de623ce67c43b9bd2e959db700ab19b3287f3327ac43f51a9e0a805e6c8	0	466526	469390	18355	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
+KV	kv3_pv_v4n	11382bee7e2523b20a2573be9cb686c09219d141aed9253d273bd5c86ef38402	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 KV	kv3_pv_v5	200f71e548d7bebf80408dc83917eee2d9f8db109be763b155e552dd062409f5	0	488040	491333	19014	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv3_pv_v5e	6aea2957b936e9addd26180171b1c28b1d907d92085bff2628e806ac40d8a67a	0	472873	476390	18802	-	-	25	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv3_pv_v5n	8c8a628d6759f84804abbfa83cd2b723a93022016ee64a6342ff216fc70c4bd3	0	528690	532009	19083	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-

@@ -33,8 +33,8 @@ S81	gate-unverifiable	2	re-sign-off
 S81	not-equivalent	1	re-route
 S81	old-stack	1	re-route
 S81	slot-not-checked	1	check-only
-KV	layout-to-replace	78	re-route
-KV	router-DRC>0	39	ECO
+KV	layout-to-replace	79	re-route
+KV	router-DRC>0	40	ECO
 KV	record-DRC-rule FAIL	17	ECO
 KV	die-obligation	7	ECO
 KV	keepout	6	ECO

@@ -1657,3 +1657,41 @@ REGISTER E9 private KV PCF 24GiB 2T serial original and D RCX and STA with verif
 
 REGISTER E14 private VE_M trial receipt, route and GRT subject to prior guards, no promotion or export.
 a276e7e7a44398da0a5cf47f0a6411ed8e787b17673c23e1aec4973a645d7c90  visual/t72root/live/vsnext/ve2/vem-bf16.tgz
+
+## 2026-12-20 17:41:03 UTC
+
+REGISTER T72 private trial epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-rtfix 96GiB 8 threads separate holder, fresh 3_place through GRT only with tap_reset_split_repair after visual review. Strict admission including disk canary and 600s stagger, DO_NOT_COUNT no export.
+
+## 2026-12-20 17:42:28 UTC
+
+REGISTER private epyc14 /srv/opentallas-scratch2/claude/CODEX-QC325-1220/fixed 44GiB 4 threads +150GiB floor fixed 45-trunk GRT and TT/FF only, strict no spill no export. DO_NOT_COUNT. #454 #455 reviewed, merged and verified. S81-current-r03.tgz and S81-bound-router11.tgz posted in CODEX-R88-1220.
+
+## 2026-12-20 17:42:52 UTC
+
+REGISTER CODEX-S81-FAM-1220 intel3 additional 2 × 64 GiB 8 threads for AGIdock large units, serialized streams and mutual exclusion with medium transfers, fresh resource guards including QC328 reserved 96GiB and holder, strict no spill no export.
+
+## 2026-12-20 17:43:41 UTC
+
+T72 trial receipt verified. Start only after M11 and all fresh guards including stagger.
+a087626d500e39ebd76ac784d777dcfcd4e9647ea003f261f7a6ba2f0587e5e3  visual/t72-rtfix.tgz
+
+## 2026-12-20 17:45:49 UTC
+
+REGISTER E10 /srv/opentallas-scratch2/claude/CODEX-KVC-1220 private copy kv3_hub_C DPL recovery and comparison OT6 0ccf995aeaef, 80 GiB 8 threads 25GiB disk strict ot-run no spill no export, DO_NOT_COUNT. Preserve distinct current owner. S81-current-r04.tgz posted.
+
+## 2026-12-20 17:46:11 UTC
+
+QC328 BANK PLACE intel3 96G 8T ef9e3053ee528aaef33065b716f39251a895d9803558b0c00dded16459e0a946
+REGISTER CODEX-SVCHI-1220 private M11 wave after visual review. intel3 144GB 8T PVSO t1 + t2_rs serial, epyc9 144GB 8T PVSO t1_rs + RS t5 serial, epyc8 144GB 8T RS t5_att + t4_att serial, epyc14 144GB 8T RS t3, epyc10 32GB 4T isolated RS t1 row legalization. 45GB per kit, preserve reservations including QC328 and S81 FAM, strict no spill no export. DO_NOT_COUNT.
+
+## 2026-12-20 17:46:34 UTC
+
+REGISTER KV CTL paired RCX/STA epyc9 48GiB 2T serial subject to full DRC clear and other reservations, strict no spill no export. DO_NOT_COUNT.
+
+## 2026-12-20 17:46:39 UTC
+
+REGISTER E14 alternate /srv/opentallas-scratch2/claude/CODEX-CL911-M11-1220 64 GiB 8 threads strict ot-run 100GB, 127 MB verified kit plus 280 MB plan. Only upon failed E13 admission, no concurrent or duplicate route. DO_NOT_COUNT, no export.
+
+## 2026-12-20 17:47:15 UTC
+
+REGISTER E10 CODEX-KV-WI-1220/egress unchanged-LEF reduced 15 landing trials, 48 GiB 1 thread serial ≤8GB scratch strict ot-run OT6 pinned, preserve E10 other reservations, no spill no export DO_NOT_COUNT.
