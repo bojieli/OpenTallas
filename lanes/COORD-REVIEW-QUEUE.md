@@ -84165,3 +84165,9 @@ REGISTER E13 CODEX-HDSPN-1220/lec_final 32GiB 4T serial private CTL/SPN LEC afte
 - 2026-12-20 10:56 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 74 GB of 1007, scratch2 free 483 GB, load 328.70 (hw threads 112), job threads ?/?. Redirect the next launches.
 ## 2026-12-20 18:56:22 UTC
 REGISTER E9 north6 32GiB/4T <5GB after s6sta exact polarity checks. E14 /srv/opentallas-scratch2/claude/CODEX-QC333-1220 8GiB 1T 2GB scratch read-only ODB extraction. Local 512m KLayout strips >30GiB host-only.lock 1T. Strict fresh guards net reservations 150GiB no spill DO_NOT_COUNT no export.
+## 2026-12-20 18:56:49 UTC
+REGISTER local HEAD sp5 read-only 3250m at >31.5GiB host-only.lock 1T. No export DO_NOT_COUNT. S81 r13 two records submitted incl 16 + 1 real.
+## 2026-12-20 18:57:05 UTC
+REGISTER E8 R14 500MiB 1T serialized inside reviewclose reservation. E8 private D47p native six types sequential 8GiB 1T 10GB scratch net 350GiB prior and source hashes. E8 HEAD LEC 32GiB 4T 15GB net 350GiB prior alternative to E13 only, exact tools/inputs. All strict native no spill DO_NOT_COUNT no export.
+## 2026-12-20 18:57:53 UTC
+REGISTER local 27 in-memory HEAD child validation runs af971398d91e, 1T host-only.lock release per child, 1–6GiB caps require MemAvailable >30+cap GiB, read-only mounts, <200 MB receipts. DO_NOT_COUNT no export. #468 verified 9a49a57684d 69 merges. Latest sweep 155 proven, 3 unknown, 250 failing.
