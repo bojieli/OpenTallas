@@ -690,6 +690,12 @@ def ovf_work(work, t0=0.0, c=None, env=None, route=False, settle_s=20, now=None)
     d, in_clock, wait_final = None, False, False
     for p in logs:
         lines = list(_read_lines(p))
+        # tapbal_grt.tcl estimates RC on the pre-balance clock tree. Its
+        # explicitly congestion-tolerant route never supplies the DRT guides.
+        # Require both the dedicated log and command, even on a mixed log set.
+        if os.path.basename(p) in ("4_2_tapbal_grt.log", "4_2_tapbal_grt.tmp.log") and any(
+                line.startswith("OT_TAP_GRT_PRE global_route ") and "-allow_congestion" in line.split() for line in lines):
+            continue
         pts, final, final_clock, open_clock = ovf_scan(lines, detail=True)
         in_clock = in_clock or open_clock
         d = ovf_final_decide(final, c)
