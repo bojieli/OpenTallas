@@ -81469,3 +81469,13 @@ ee8466c0b296a5935270587076bf037b787f1dfa712f435ac220b748e6ee9b08  access1303.tgz
 - 2026-12-20 05:05 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] kvt2-flat-1212[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_kv_leaf__t2  export MAX_ROUTING_LAYER = M8 ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st41-kvdie[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_leaf__t41   ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st47-court[3_5_place_dp.log  PSL_GRT_FINAL  ] LIVE
 - 2026-12-20 05:05 PST HOST-REPORT 2026-12-20 05:05 | tolera L343.04/112 units0 free600G | loved- L297.00/96 units31 free3448G | outgoi L67.34/96 units25 free471G | renewe L164.10/96 units42 free1637G | civil- L77.03/96 units31 free548G | mighty L24.89/96 units33 free2965G | exact- L14.02/96 units15 free1775G | helped L38.51/112 units14 free577G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-20 05:05 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 99 GB of 1007, scratch2 free 3447 GB, load 297.40 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-20 05:06 PST FLEET HOSTS TABLE 2026-12-20 05:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 99 / 1007 | 3447 | 297.40 / 96 | ? / ? | MEM<100GB
+  epyc8 | 617 / 1007 | 470 | 68.90 / 96 | ? / ? | -
+  epyc9 | 286 / 1007 | 1636 | 157.73 / 96 | ? / ? | -
+  epyc10 | 484 / 1007 | 547 | 77.29 / 96 | ? / ? | -
+  epyc13 | 757 / 1007 | 2964 | 23.91 / 96 | ? / ? | -
+  epyc14 | 769 / 1007 | 1774 | 13.56 / 96 | ? / ? | -
+  intel3 | 633 / 1007 | 576 | 35.40 / 112 | ? / ? | -
+  intel2 | 130 / 1007 | 618 | 338.94 / 112 | ? / ? | -
