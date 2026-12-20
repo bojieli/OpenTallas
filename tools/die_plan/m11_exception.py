@@ -1003,6 +1003,31 @@ def provisional_row(args, fs, fs9, kit9, unit, layer, text):
     return [clean(vals[c]) for c in COLUMNS]
 
 
+COUNTED_TEXT = "counted (M11 exception: strict M9 pair, own 6_final.odb)"      # starts with `counted`: tally_marks.m10_m11_exceptions reads it; ot_m12_hold.exception_rows does not (arm rows only)
+FINAL_DB = "6_final.odb"
+
+
+def counted_args(args, fs, kit, unit):
+    """--counted: -> the sha256 of the M11 kit's own 6_final.odb, or None when --counted is not given.  A COUNTED exception grants (tally_marks.granted, rule #259) only a row whose
+    counted column starts `counted`, die is set, layer is M11 and db_sha12 is a prefix of the COUNTED database's sha: so --db must be 12 lower-case hex digits and equal the first 12
+    of the kit's own 6_final.odb (a database the writer hashes itself, never a sha the caller types).  Only with --supersede (a counted row replaces an arm row of the same unit)."""
+    if not getattr(args, "counted", False):
+        return None
+    if not getattr(args, "supersede", False):
+        raise Refused("COUNTED", "--counted needs --supersede: a counted row is appended over the unit's arm row, never written as a first row")
+    if not re.fullmatch(r"[0-9a-f]{12}", args.db or ""):
+        raise Refused("COUNTED", "--counted needs --db <12 lower-case hex digits> (the first 12 of the M11 kit's 6_final.odb sha256): %r" % (args.db,))
+    if (args.die or "").strip() in ("", "-"):
+        raise Refused("COUNTED", "--counted needs --die: a counted row with no die is a wildcard")
+    final = os.path.join(kit, "run/results/asap7/dp_%s/base/%s" % (os.path.basename(kit.rstrip("/")), FINAL_DB))
+    h = fs.sha256(final)
+    if h is None:
+        raise Refused("COUNTED", "no %s: the M11 kit has no exported database to count (%s)" % (FINAL_DB, fs.where(final)))
+    if not h.startswith(args.db):
+        raise Refused("COUNTED", "--db %s is not the M11 kit's own %s (sha256 %s): a counted exception names the database it counts" % (args.db, FINAL_DB, h[:12]))
+    return h
+
+
 def build_row(args, fs=None, fs9=None):
     """every check, in order (a) (b) (c) (d) -> the row's values in COLUMNS order"""
     kit, kit9 = args.kit.rstrip("/"), args.m9_kit.rstrip("/")
@@ -1054,9 +1079,12 @@ def build_row(args, fs=None, fs9=None):
                  fs.where(log), ltot, sha, fs9.where(kit9), m9, args.coord_ref))
     if waiver is not None:
         reason = "%s ref=%s; M9 stop evidence %s; %s" % (WAIVER_BASIS, clean(waiver), args.m9_stop_cite, reason)
+    counted = counted_args(args, fs, kit, unit)
+    if counted:
+        reason = reason.replace("; coord-ref ", "; counted on 6_final.odb sha256 %s; coord-ref " % counted, 1)
     reason = with_bind(reason, bind_text(kit, sha))
     vals = {"unit": unit, "layer": layer, "reason": reason, "owner": args.owner or "-",
-            "counted": WAIVER_COUNTED if waiver is not None else "arm (not counted)",
+            "counted": COUNTED_TEXT if counted else WAIVER_COUNTED if waiver is not None else "arm (not counted)",
             "die": args.die or "-", "db_sha12": args.db or "-"}
     return [clean(vals[c]) for c in COLUMNS]
 
@@ -1089,7 +1117,21 @@ def _sha(row):
 _SHAPE = re.compile(r"^(?P<pre>.*macro_place sha256 [0-9a-f]{64}; )M9 kit (?P<m9>.*); coord-ref (?P<ref>[^\[]*?)(?P<bind> \[bind .*\])?$")
 
 
-def supersede_row(old, new, path="the ledger"):
+_BASE = re.compile(r"same base 4_cts\.odb sha256 ([0-9a-f]{64})")
+_COUNTED_NOTE = re.compile(r"; counted on 6_final\.odb sha256 ([0-9a-f]{64})")
+
+
+def old_base_sha(old, fs):
+    """the 4_cts.odb sha256 an existing row was written against: the `same base` note of a row written since #398, else (an older row) the sha256 of the 4_cts.odb of the M11 kit its
+    reason names (its GRT cite path), hashed now; None when neither can be had"""
+    m = _BASE.search(old[2])
+    if m:
+        return m.group(1)
+    a = _PAIR_M11.search(old[2])
+    return fs.sha256(placed_db(a.group(2))) if a else None
+
+
+def supersede_row(old, new, path="the ledger", fs=None):
     """-> NEW with a `; supersedes row sha256 <12>` note (placed after the M9 segment, before coord-ref; the bind stays last).  COORD ruling 12-19 (KV-PV-REBUILD, kv3_pv_v2e):
     a full row's M9 cite is replaced by APPENDING a new full row.  Refused unless the unit's last row exists and is a FULL row (a provisional or struck row is confirmed / reopened
     by a plain full `add`), both rows have the writer's shape, every column except the reason is equal, the reason is equal outside the `M9 kit ...` segment (M11 GRT cite,
@@ -1100,9 +1142,32 @@ def supersede_row(old, new, path="the ledger"):
         raise Refused("SUPERSEDE", "the last row of %s is %s: only a FULL row is superseded (a provisional row is confirmed, a struck one reopened, by a plain full `add`)" % (new[0], _kind(old)))
     if len(old) != len(new) or len(old) < 3:
         raise Refused("SUPERSEDE", "the old row of %s has %d columns, the new one %d" % (new[0], len(old), len(new)))
+    cn = _COUNTED_NOTE.search(new[2])
+    counted = new[4].startswith("counted")
+    if counted != bool(cn):
+        raise Refused("SUPERSEDE", "the counted column and the `counted on 6_final.odb` note of %s disagree" % new[0])
+    if counted:
+        # COUNTED grant (COORD 12-19): only the counted / die / db_sha12 columns change, from an ARM row of the unit (or, for a re-export on a NEW database, from an earlier counted row
+        # of ANOTHER database); the strict pair ran in build_row; the base must be the one the old row was written against
+        if not (old[4].startswith("arm") or (old[4].startswith("counted") and old[6] != new[6])):
+            raise Refused("COUNTED", "the last row of %s is %s (db %s): a counted row replaces an ARM row, or an earlier counted row of ANOTHER database (a re-export with a new db sha needs "
+                          "its own fresh --counted row)" % (new[0], old[4][:40], old[6]))
+        if not cn.group(1).startswith(new[6]) or not re.fullmatch(r"[0-9a-f]{12}", new[6]):
+            raise Refused("COUNTED", "db_sha12 %r of %s is not the prefix of the counted 6_final.odb sha256" % (new[6], new[0]))
+        if new[5].strip() in ("", "-"):
+            raise Refused("COUNTED", "a counted row of %s needs a die" % new[0])
+        nb, ob = _BASE.search(new[2]), (old_base_sha(old, fs) if fs is not None else None)
+        if not nb or not ob or nb.group(1) != ob:
+            raise Refused("COUNTED", "the 4_cts.odb base of the new row (%s) is not the one the old row of %s was written against (%s): another build is not superseded by a counted row"
+                          % ((nb.group(1)[:12] if nb else "none"), new[0], (ob or "unknown")[:12]))
+        free = (4, 5, 6)
+    else:
+        free = ()
     for i in range(len(old)):
-        if i != 2 and old[i] != new[i]:
+        if i != 2 and i not in free and old[i] != new[i]:
             raise Refused("SUPERSEDE", "column %d of %s differs (%r -> %r): only the M9 cite may change" % (i, new[0], old[i][:60], new[i][:60]))
+    if counted and old[5] not in ("-", "") and old[5] != new[5]:
+        raise Refused("SUPERSEDE", "the die of %s changes (%r -> %r): a counted row keeps the old row's die" % (new[0], old[5], new[5]))
     mo, mn = _SHAPE.match(old[2]), _SHAPE.match(new[2])
     if not mo or not mn:
         raise Refused("SUPERSEDE", "the reason of the %s row is not in the writer's shape (macro_place sha256; M9 kit ...; coord-ref ...): not superseded" % ("old" if not mo else "new"))
@@ -1112,17 +1177,20 @@ def supersede_row(old, new, path="the ledger"):
     for part in ("pre", "ref", "bind"):
         if (mo.group(part) or "") != (mn.group(part) or ""):
             raise Refused("SUPERSEDE", "the reason of %s differs outside its M9 cite (%s): %r -> %r" % (new[0], part, (mo.group(part) or "")[-80:], (mn.group(part) or "")[-80:]))
-    # The previous append's audit marker is outside the cite emitted by build_row.
-    old_cite = re.sub(r"; supersedes row sha256 [0-9a-f]{12}$", "", mo.group("m9"))
-    if old_cite == mn.group("m9"):
+    # The previous append's audit markers (`; supersedes row sha256 X`, and for a counted row `; counted on 6_final.odb sha256 Y` before it) are outside the cite build_row emits:
+    # strip the counted note first, then the supersedes marker, which is then the last thing of the old M9 segment
+    m9n = _COUNTED_NOTE.sub("", mn.group("m9"))
+    old_cite = re.sub(r"; supersedes row sha256 [0-9a-f]{12}$", "", _COUNTED_NOTE.sub("", mo.group("m9")))
+    if old_cite == m9n and not counted:
         raise Refused("SUPERSEDE", "the new M9 cite of %s is identical to the old one: nothing to supersede" % new[0])
     digest = hashlib.sha256("\t".join(old).encode()).hexdigest()[:12]
     out = list(new)
-    out[2] = "%sM9 kit %s; supersedes row sha256 %s; coord-ref %s%s" % (mn.group("pre"), mn.group("m9"), digest, mn.group("ref"), mn.group("bind") or "")
+    note = "; counted on 6_final.odb sha256 %s" % cn.group(1) if counted else ""
+    out[2] = "%sM9 kit %s; supersedes row sha256 %s%s; coord-ref %s%s" % (mn.group("pre"), m9n, digest, note, mn.group("ref"), mn.group("bind") or "")
     return out
 
 
-def append_row(path, row, dry_run=False, mode="full", also=()):
+def append_row(path, row, dry_run=False, mode="full", also=(), fs=None):
     """APPEND one row atomically (flock, content-match RACE check, mode kept, a .bak-m11exc-<UTC> copy of the file first); the existing bytes are
     the prefix of the new file, nothing is rewritten or erased (P9 review 12-19).  The last row of a unit decides, so a later row supersedes.
       mode full         the unit has no row, or its last row is provisional / struck (a full row confirms or reopens it, the earlier rows stay)
@@ -1155,7 +1223,7 @@ def append_row(path, row, dry_run=False, mode="full", also=()):
                 raise Refused("DUP", "%s already has a row for %s (%s): a provisional row is neither renewed nor re-added under another token of the "
                               "kit; a struck unit is reopened only by a full `add` with the kit's own GRT" % (path, ", ".join(seen), _kind(_last(rows, seen[0]))))
         elif mode == "supersede":
-            row = supersede_row(last, row, path)
+            row = supersede_row(last, row, path, fs)
         elif mode == "strike":
             if _kind(last) != "provisional":
                 raise Refused("STRIKE", "the last row of %s is %s: only a provisional row is struck" % (row[0], _kind(last) or "absent"))
@@ -1289,6 +1357,8 @@ def main(argv=None, fs=None, fs9=None):
     a.add_argument("--file", default=HOLD.EXCEPTIONS, help="exceptions file (default: %(default)s)")
     a.add_argument("--dry-run", action="store_true", help="print the row, write nothing (the default for --provisional)")
     a.add_argument("--write", action="store_true", help="write a --provisional row (without it a provisional add is a dry run)")
+    a.add_argument("--counted", action="store_true", help="with --supersede and --db: append a COUNTED row (counted column `counted ...`, die, db_sha12 = the first 12 of the M11 kit's own "
+                   "6_final.odb sha256) over the unit's arm row: the only row tally_marks.old_stack (rule #259) reads as an exception; a re-export on a NEW database needs a fresh --counted row")
     a.add_argument("--supersede", action="store_true", help="replace the M9 cite of the unit's last bound FULL row by appending a new full row (the old line is never edited; the strict check runs on "
                    "the new cite; refused unless only the M9 cite differs)")
     k = sub.add_parser("strike", help="strike a unit's PROVISIONAL row: it grants nothing afterwards")
@@ -1322,10 +1392,12 @@ def main(argv=None, fs=None, fs9=None):
         row = build_row(args, fs, fs9)
         prov = args.provisional is not None
         dry = args.dry_run or (prov and not args.write)
+        if getattr(args, "counted", False) and prov:
+            raise Refused("COUNTED", "--counted with --provisional: a provisional row counts nothing")
         if args.supersede and prov:
             raise Refused("SUPERSEDE", "--supersede with --provisional: a provisional row supersedes nothing")
         line = append_row(args.file, row, dry, mode="provisional" if prov else "supersede" if args.supersede else "full",
-                          also=[t for t in unit_tokens(args.kit.rstrip("/")) if t != row[0]] if prov else ())
+                          fs=fs or Fs(args.host), also=[t for t in unit_tokens(args.kit.rstrip("/")) if t != row[0]] if prov else ())
     except Refused as e:
         print(str(e), file=sys.stderr)
         return 2
