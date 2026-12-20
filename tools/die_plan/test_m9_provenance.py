@@ -82,3 +82,44 @@ def test_newer_report_also_invalidates_reuse(env, capsys):
     reports.mkdir(parents=True)
     (reports / "3_place.rpt").write_text("rerun")
     assert "3_place.rpt" in T.refused(capsys, "M9-PAIR", T.add(arm, m9, ledger))
+
+
+def test_t7_grt_resume_has_no_synth_entry(env, capsys):
+    _, arm, m9, ledger = env
+    rec = m9 / "resume.json"
+    rec.write_text(json.dumps({**json.loads(rec.read_text()), "reused_steps": ["floorplan", "place", "cts"]}))
+    os.utime(rec, (1_700_000, 1_700_000))
+    assert T.add(arm, m9, ledger) == 0, capsys.readouterr().err
+    assert T.X.strict_status(str(ledger))[0][1] == "PASS"
+
+
+@pytest.mark.parametrize("change", ["resume", "both CTS", "M9 hash", "M11 hash", "missing resume hash"])
+def test_status_compares_recorded_evidence(env, capsys, change):
+    _, arm, m9, ledger = env
+    assert T.add(arm, m9, ledger) == 0, capsys.readouterr().err
+    assert T.X.strict_status(str(ledger))[0][1] == "PASS"
+    if change == "resume":
+        rec = m9 / "resume.json"
+        rec.write_text(json.dumps({**json.loads(rec.read_text()), "why": "another run"}))
+        os.utime(rec, (1_700_000, 1_700_000))
+    elif change == "both CTS":
+        for kit in (m9, arm):
+            path = Path(T.X.placed_db(str(kit)))
+            path.write_bytes(b"other database")
+            os.utime(path, (1_500_000, 1_500_000))
+    else:
+        label = {"M9 hash": "M9 4_cts.odb sha256 ", "M11 hash": "same base 4_cts.odb sha256 ",
+                 "missing resume hash": "resume.json sha256 "}[change]
+        ledger.write_text(ledger.read_text().replace(label, label + "wrong" if change != "missing resume hash" else ""))
+    before = ledger.read_bytes()
+    _, status, detail = T.X.strict_status(str(ledger))[0]
+    assert status == "FAIL" and "recorded" in detail
+    assert before == ledger.read_bytes()
+
+
+def test_waiver_status_checks_the_stopped_cite(stopped, capsys):
+    _, arm, m9, ledger = stopped
+    assert T.waive(arm, m9, ledger) == 0, capsys.readouterr().err
+    assert T.X.strict_status(str(ledger), run=T.ssh_as("epyc14").run)[0][1] == "PASS"
+    (m9 / "resume.json").unlink()
+    assert T.X.strict_status(str(ledger), run=T.ssh_as("epyc14").run)[0][1] == "FAIL"

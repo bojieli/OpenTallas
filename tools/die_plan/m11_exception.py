@@ -24,7 +24,7 @@ It REFUSES (exit 2, one `REFUSED (<code>): ...` line) unless all of these hold:
                    and the same PLACE_DENSITY (a mismatch names both values); AND, for a full row, SAME BASE: the cited M9 run
                    routed the M11 kit's own placed database (sha256 of 4_cts.odb equal in both kits, the M9 kit's not newer
                    than the cited log; the cite must be a log of the M9 kit) -- a route-only M9 GRT re-run on a copy of it.
-                   M9 resume.json must start at GRT with synth through CTS reused, predate or match the log, and have
+                   M9 resume.json must start at GRT with floorplan through CTS reused, predate or match the log, and have
                    no newer stage 1-4 outputs. The last GRT-0021 must name M9. Both CTS hashes go in the row.
   (e) M9-FAIL      COORD 12-17: --m9-fail-cite PATH:LINE proves M9 FAILED on that placement: a GRT-0096 line of the M9 kit's
                    own 5_1_grt[.tmp].log whose Total overflow is > 999 (or, for a provisional row, a lanes/CANCEL-DESIGN-FAIL.tsv row
@@ -579,9 +579,11 @@ def check_m9_resume(fs, kit, log):
         rec = json.loads(raw or b"")
     except (ValueError, RecursionError):
         raise Refused("M9-PAIR", "missing or invalid GRT resume record %s" % fs.where(path))
+    # Legacy route-only plans (e.g. t7) list the physical stages only.
+    physical = ["floorplan", "place", "cts"]
     if (not isinstance(rec, dict) or rec.get("schema") != "opentallas.kw_stage_resume.v1"
-            or rec.get("start") != "grt" or rec.get("reused_steps") != ["synth", "floorplan", "place", "cts"]):
-        raise Refused("M9-PAIR", "%s must start at grt and reuse synth through cts" % fs.where(path))
+            or rec.get("start") != "grt" or rec.get("reused_steps") not in (physical, ["synth"] + physical)):
+        raise Refused("M9-PAIR", "%s must start at grt and reuse floorplan through cts" % fs.where(path))
 
     # Compare on the kit host, preserving subsecond timestamps and following relay links.
     # A single scan avoids one ssh invocation per ORFS result. Check the record against
@@ -1228,7 +1230,7 @@ def _read(path):
 STRICT_DEADLINE = "2026-12-26T23:59Z"     # COORD 12-19: every existing M11 pair row that fails the strict rule is re-measured by then (route-only M9 GRT on a copy of the M11 kit's own 4_cts.odb)
 _PAIR_M11 = re.compile(r"GRT-0021 Max routing layer M1[01] (?:(\w[\w.-]*):)?(/\S+?)/run/logs/(\S+?\.log):")
 _PAIR_M9 = re.compile(r"M9 kit (?:(\w[\w.-]*):)?(/\S+?) \(")
-_PAIR_CITE = re.compile(r"\(M9 failed: GRT-0096 (?:\w[\w.-]*:)?(/\S+?:\d+)")
+_PAIR_CITE = re.compile(r"\(M9 (?:failed: GRT-0096|stopped by the overflow stop:) (?:\w[\w.-]*:)?(/\S+?:\d+)")
 
 
 def strict_status(file, run=subprocess.run):
@@ -1252,6 +1254,12 @@ def strict_status(file, run=subprocess.run):
         try:
             note = check_m9_same_base(Fs(a.group(1) or "", run), a.group(2), Fs(b.group(1) or "", run), b.group(2), c.group(1) if c else "",
                                       log11=a.group(2) + "/run/logs/" + a.group(3))
+            # Historical pairs lack this evidence bundle. For new rows compare the
+            # writer's entire note, including both hashes, iterations and resume.
+            evidence = reason[b.end():].partition("; coord-ref ")[0]
+            if "M9 4_cts.odb" in evidence or "GRT reusing CTS" in evidence:
+                if not evidence.partition("; supersedes row sha256 ")[0].endswith("; " + note + ")"):
+                    raise Refused("M9-PAIR", "current evidence differs from the recorded M9 comparison")
             out.append((unit, "PASS", note))
         except Refused as e:
             msg = str(e)
