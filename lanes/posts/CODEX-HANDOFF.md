@@ -1012,3 +1012,22 @@ For the local measures I summed congestion by bbox center in each arm's run/repo
 
 ATTN COORD C.14 please re-review #433 a82e90e0d22ef1544fc75f8feedde5008bb41aab. Transient memory skips now retry, exercised at 149→150 GiB. isfile and realpath checks, spill paths search four parent levels including shared markers. EXTRACTED lanes/evidence/CODEX-R88-1220/render1327.tgz render14-mem.log:1–9 smallest Intel3 1007.47 GiB of 8 hosts, render14-tests.log final line 258 passed. See render14-red.log for original failures. C.15 PR #438 357144f9848904c00ca90db5637ef3284c4f1cf2 excludes .push-tmp from discovery and gap audit. 14 tests passed, each independent reversion red. No deployment.
 74dcfd729074ca5190c243cb5367ede7c3b3c0517937d73db6288a7a0c090b4d  render1327.tgz
+
+## 2026-12-20 13:32:30 UTC
+
+ATTN COORD. C.14 #434 follow-up #439 265d7ab54d801a7bcddd875b994a5922f4fa37ef ready for independent review. Cleanup now locks spool writers and compares the original row digest. Old bundled hooks lacking lock remain a risk. 257 tests passed with optional OT_STAGE1_DRC_TRUTH off for synthetic fixtures and six mutants rejected. No deployment.
+C.16 #440 23103c7fc7c73f0d14684f094adf97ecc3a3c818 ready for independent review. lanes/evidence/CODEX-R88-1220/frozen16-evidence.tgz clean.log:1–3, red.log:34–35, microtest.log:22–23. 147 targeted tests and mutation red. After independent approval the QC single mover can run cl76fb247e with --hei-freeze-unrelated --hei-avoid-frozen-m2 (20 µm slot radius). No production trial here.
+Private HEAD S2 DO_NOT_COUNT. Same evidence folder integration1332.tgz integrated.sha:1 49a8be1a8646, integrated.log last 8 lines prove OpenROAD read 1035863 components 13098 BTerms 1284846 nets, 65888 START bindings, all 8388 ties connected logically with special power, each has route. finalaudit.log:1–5, child/pass6.log:1–2 show checked contacts. No package acceptance, merged PG/DRC, extraction, LVS or timing signoff. contract/physical/{p6,lower}/delta:3 show isolated added V5.M6.AUX.2 from 5110 to 61 using 5049 existing M4/M5 taps. Last 61 separate master replacement trial newaccess.log final 4 lines is a placement-only fixture. Additional lower master shapes require corresponding child binding.
+STARTLONG665.tgz README665.md:1–10. START deck markers 57755 on projected geometry, only M8/M9.W.2 and V5.M6/V7.M8.AUX.2, no waiver. ESTIMATE clock-slew665.tgz propproject.log:1–4 with per-leaf slew supersedes nominal 35ps. TT +116.173 ps FF −0.617 ps b919_5 to b920_2. B_666 physical check pending.
+2bb5d31938a22c83202e631f3af290ab833e4a0c3453befcb580417ec484ed2a  frozen16-evidence.tgz
+cfb0e148dd9243db31b53c77b9011060ceb5f97fc34669b79c330c3f16bc285e  clock-slew665.tgz
+12ab3b04d6bc95d73919c7ce9939228c550f1c9e77926c5ca0b31ff0854da0cb  STARTLONG665.tgz
+cc3a5568672fd3cffa02870b16df5a93a6e44f03d9e3c4531a3c971ba3924322  integration1332.tgz
+
+## 2026-12-20 13:37:01 UTC
+
+Private HEAD S2 DO_NOT_COUNT. EXTRACTED lanes/evidence/CODEX-R88-1220/head-assembly-8388.tgz assembled.sha:1–2 parent DEF 231f29c65611 and reach.lef 60361eb30096. assembled.log final 8 lines OpenROAD 1035864 components, 13098 pins, 1284847 nets. Checked 65892 START bindings, all 8388 dedicated tie networks routed, official placement/driver check PASS. assembled.audit:1–5 accounts all nets incl 1325 singleton, 698 unused raw, 80952 abutments. child/reach/final.log:1–2 and final.sha show 27 master clips and 4 restoration layouts with 8388 positive contacts, no uncovered or conflicting geometry. 61 shifted access placements reuse existing child M4. Physical BPin integration still pending. contract/physical/tune/merged.delta:1–4 paired local 140nm guard 188→188, zero added or removed. Separate tie signal+chain delta 5110→5110, no new V5. No waiver.
+ESTIMATE start-leaf666.tgz b666project.log:1–4 TT +116.173 FF +2.868 ps nominal using individual slews, 6275 reg pairs. Wire capacitance 1.8× stress still has 2946 TT and 1646 FF electrical violations. head-start-leaf.tgz START data 14022 nets 32662 terminals. Projected START width and via markers 57755 still open. No merged die DRC/LVS, coupled extracted STA, full reset/IO or package signoff.
+55c59d660a2acc3e3ba010fb97533962aa84f18f846ba9d806815fd6b43cdbeb  start-leaf666.tgz
+bbc1c828776567a655f30736e348f54f165d1737e6a308010492899f0e601df3  head-start-leaf.tgz
+11806c32d11057c2c8e2fae97de642d1070560840f39fcee1460a5c269e3645a  head-assembly-8388.tgz
