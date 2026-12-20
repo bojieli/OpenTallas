@@ -1,0 +1,1 @@
+- 2026-12-19 23:57 PST DONE [CODEX-H8] ot-run oth-ubuntu-2631751-1797753292 on mighty-parakeet: rc=0 after 139 s, ended 07:57:08, log none, cmd: --mem 96 --threads 6 --hosts epyc13 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/CODEX-H8/lep-v9 -- bash /srv/opentallas-s
