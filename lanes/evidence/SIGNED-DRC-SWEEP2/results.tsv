@@ -639,3 +639,4 @@ col_h9_r2__t1__clce45cab5__pvcd1d9f5f	a4317523803e5a375e1fbdb5b03b1c8bca763073d6
 col_h9_r1__t1__cl49d7a23e__pv8ea75ee5	4750ab266d51afbb91b3fdf39756fd85945be201dc2af9144d43b2c5b4de1a08	OK	7	685	2026-12-20T00:34:48-08:00	1	64	final	./run.log:	intel3
 col_h9_r2__t1__clce45cab5__pvdc7d4221	8d4bc140a87257ee2053e1f0df8d5c0ba59e0f909b76fa3fc0d6c11868f8ba6d	OK	8	343	2026-12-20T00:56:35-08:00	1	64	final	./run.log:	epyc10
 col_h9_r1__t1__cl49d7a23e__pva7e46565	e138c410deadc1a904de98a78a6a49fa04063f5b513800b104a84ed6cda3214e	OK	9	662	2026-12-20T01:04:21-08:00	1	64	final	./run.log:	intel3
+col_h9_r2__t1__clce45cab5__pve171243a	731fea3bca2f8ecc6fb3b9b0ffb678cfa491cb9d66a5b96c468270d0def5e3d8	OK	5	436	2026-12-20T01:20:58-08:00	1	64	final	./run.log:	epyc10
