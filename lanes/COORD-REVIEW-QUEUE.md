@@ -82803,3 +82803,4 @@ a62ac5e7444652b6bef65fd90a30b504f5be5c2d0f4a606de4191940d3832e59  HEAD-tile-laun
 41a621433a208d112481de823226cb7f88b28778f15ef973519e5707d58b0b80  HEAD-J301-phase.tgz
 f9cf6ecba57463b3a8559a3c44bc3a7619624781719afab13dcd261d72f47a36  head-mid60.tgz
 - 2026-12-20 08:00 PST FLEET epyc8 disk 08:00 PST: 95% used, 437 GB free
+- 2026-12-20 08:00 PST SMELL [SMELL-WATCH -> S81-SVC-OWNER; cc COORD] 1 kit-class(es): t2cts 4_1_cts [CTS] epyc13: CTS stage 2.1 h (> 2 h); render epyc13:/srv/opentallas-scratch2/claude/S81-SVC-OWNER/t2cts/gen/svc_lo_dsdv_svc_rs__t2/smell_review/4_1_cts-1220-0800PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
