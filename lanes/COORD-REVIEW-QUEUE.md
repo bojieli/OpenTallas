@@ -88291,3 +88291,4 @@ REGISTER T72-compact M11 private LAYER_PROBE DO_NOT_COUNT OT_AUTO_EXPORT=0 on ep
 b8147b516f99819c7c9b3212d3d009c16082ea6ac6734f36086de1ceb8ecdbac  ring.tgz
 a180c66d7ab16d8554d78c11210b324fe4b2e896fec62acdfd685403d1f30b99  t72-compact.tgz
 - 2026-12-20 03:10 PST FLEET epyc8 disk 03:10 PST: 93% used, 522 GB free
+- 2026-12-20 03:10 PST FLEET die-memwatch: epyc7 MemAvailable 7% (76 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-3147930-1797406838;]; largest resident containers: prd-s2eco-dp_ot_s81sl_leaf__t2-789598 51.41GiB;prd-s2eco-dp_kv3_pv_v3e-3002386 53.03GiB;kvhubc-hold-pt-trees 420KiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
