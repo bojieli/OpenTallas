@@ -375,7 +375,7 @@ endmodule
 // chunk8, add8), identical arithmetic and latency; r3: regional resets from the top relay (rq), valid-only-reset FP
 // units (ot_s81sl_ve_qmul / _qadd), unit valids chained from the unit before, kept operand copies, ring delay lines.
 // ---------------------------------------------------------------------------------------------------------------------
-module ot_s81sl_ve_mul4 #(parameter integer LM=5,MUT=0)(
+module ot_s81sl_ve_mul4 #(parameter integer LM=5,MUT=0,PACKED_H=0)(
  input wire clk,input wire [3:0] rq,input wire v,phase,input wire [127:0] h,k,w,
  output wire vo,output wire vpre,output wire [127:0] hh,kk,dot,output reg fault);
  wire rn=rq[0];
@@ -390,9 +390,12 @@ module ot_s81sl_ve_mul4 #(parameter integer LM=5,MUT=0)(
   // one kept operand register per decode (r2: hr fed mh a, mh b and mw a; kr fed mk a, mk b and the key line);
   // VE4: plus a kept second copy of every multiplier operand (the unit's normalise operand: ot_s81sl_ve_fp.sv)
   (* keep = "true" *) reg [31:0] ha,hb,hwa,ka,kb,kl,wl,ha2,hb2,hwa2,ka2,kb2,wl2;
-  always @(posedge clk)begin ha<=hp[32*l+:32];hb<=hp[32*l+:32];hwa<=hp[32*l+:32];
+  // Only the split VE_M path expands packed BF16. Restate the zero low half
+  // here so all operand copies see it on the first edge after power-up.
+  wire [31:0] hp_word = PACKED_H ? {hp[32*l+16+:16],16'b0} : hp[32*l+:32];
+  always @(posedge clk)begin ha<=hp_word;hb<=hp_word;hwa<=hp_word;
    ka<=kp[32*l+:32];kb<=kp[32*l+:32];kl<=kp[32*l+:32];wl<=wp[32*l+:32];
-   ha2<=hp[32*l+:32];hb2<=hp[32*l+:32];hwa2<=hp[32*l+:32];ka2<=kp[32*l+:32];kb2<=kp[32*l+:32];wl2<=wp[32*l+:32];end
+   ha2<=hp_word;hb2<=hp_word;hwa2<=hp_word;ka2<=kp[32*l+:32];kb2<=kp[32*l+:32];wl2<=wp[32*l+:32];end
   wire [31:0] kd,kd2,dr,hw2,nc0,nc1,nc2;wire vh,vk,vw;
   ot_s81sl_ve_qmul #(LM) mh(clk,rq[l],vr,ha,ha2,hb,hb2,hs[32*l+:32],nc0,vh,f[4*l]);
   ot_s81sl_ve_qmul #(LM) mk(clk,rq[l],vr,ka,ka2,kb,kb2,ks[32*l+:32],nc1,vk,f[4*l+1]);
@@ -532,7 +535,12 @@ module ot_s81sl_ve_m #(parameter integer LM = 5, LA = 4, MUT = 0) (
     wire         mv, mvpre;
     wire [127:0] mhh, mkk, mdd;
     wire         mf;
-    ot_s81sl_ve_mul4 #(.LM(LM), .MUT(MUT == 1 ? 1 : 0)) mul (clk, rq[4:1], rv_q, 1'b0, rh_q, rk_q, rw_q,
+`ifdef OT_S81_VE_M_PACKED_H
+    localparam integer PACKED_MUL_H = 1;
+`else
+    localparam integer PACKED_MUL_H = 0;
+`endif
+    ot_s81sl_ve_mul4 #(.LM(LM), .MUT(MUT == 1 ? 1 : 0), .PACKED_H(PACKED_MUL_H)) mul (clk, rq[4:1], rv_q, 1'b0, rh_q, rk_q, rw_q,
                                                               mv, mvpre, mhh, mkk, mdd, mf);
     // partition output flops toward ve_s (+1 edge)
     always @(posedge clk or negedge rn)
