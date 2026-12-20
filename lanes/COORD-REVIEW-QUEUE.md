@@ -85873,3 +85873,4 @@ H5 ARM W stopped at kit_rtl on absolute donor paths in its copied type record. V
   - Left over: the lane's 256 MiB canary file .../hgi-reset-1217/canary-kvpvr/canary.bin, to be removed with ot-delete later.
   - v7 stays HELD until v6's GRT has a result (v6 in placement / CTS on epyc10, goal cts).
 - 2026-12-19 21:08 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 53 GB of 1007, scratch2 free 686 GB, load 448.10 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-19 21:09 PST 20:05 hourly: signed any plan 641 | current 501 (was 641/501 at 19:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 104t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:11,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
