@@ -83232,3 +83232,7 @@ REGISTER epyc10 /srv/opentallas-scratch2/claude/CODEX-S81-COL-CUT-1220 private c
 REGISTER epyc10 CODEX-LEAFT2-CLOCK-1220/g1 ee0211c87fdd6bfa8bee0bb9c0cfb63fe440c4dbe93118148eaf20a571804e32 96 GiB 4 threads same holder regen only.
 REGISTER epyc10 CODEX-KV-WI-1220/persist and CODEX-KV-V4N-1220/persist allow concurrent truth 128 GiB 8 threads 25GB disk each subject to both ot-run and joint headroom 150 GiB after outstanding allocations. No large copies.
 REGISTER epyc13 private HEAD CTL corrected full LEC 32 GiB 4 threads after historical source SHA match. All strict ot-run DO_NOT_COUNT no export.
+## 2026-12-20 17:11:03 UTC
+REGISTER epyc10 CODEX-LEAFT2-CLOCK-1220/g2 supersedes unused g1. 83a7f7b0fdf4293430eb9b69ab04cb9ea5a868625d50b6076596878fce73997d 96 GiB 4 threads same holder private regen only.
+## 2026-12-20 17:11:10 UTC
+REGISTER epyc13 CODEX-DSDV-1220/t1-scan/xrt3 paired XRT3 child clock-port window check verified signed ODB 16 GiB 1 thread serial private DO_NOT_COUNT no export.
