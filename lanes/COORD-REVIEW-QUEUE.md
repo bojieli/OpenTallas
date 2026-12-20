@@ -88182,3 +88182,4 @@ Evidence under lanes/evidence/CODEX-R88-1220/. EXTRACTED redistributed-pass.tgz 
 40cbab2e6b20a33f36b32e5d12f7f61d45988501371b32516e02736baa38f504  landing.tgz
 c78ed2e7e82c9939a94e0201a134d9e9edfb2d7f4e683ef585bcb9d9dfe427d4  redistributed-pass.tgz
 6713dc0b3861d95f35c7fa9c8102e6e5ea687b6e41be481e48d11f7b3a7716fd  placements.tgz
+- 2026-12-20 02:46 PST RENDER [SMELL-WATCH -> CODEX-HGI-1220; cc COORD] 1 checkpoint render(s) started: kv3_hgi_v8 PLACE-GP on epyc10: epyc10:/srv/opentallas-scratch2/claude/CODEX-HGI-1220/v8-inv/gen/kv3_hgi_v8/vis_review/place-gp-1220-0245PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
