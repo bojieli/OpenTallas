@@ -55,12 +55,39 @@ def test_two_scene_read_replaces_the_single_read_once(tmp_path):
     t = (tmp_path / "pregrt_ff_hold.tcl").read_text()
     # TT setup scene + FF hold scene when the runner passes TLIBS; the FF-only read is kept for an older runner
     assert "define_scene TC -mode tt -liberty $::env(TLIBS)" in t and "define_scene BC -mode ff -liberty $::env(PLIBS)" in t
-    assert t.index("foreach l [concat $::env(TLIBS) $::env(PLIBS)] { read_liberty $l }") < t.index("define_scene TC")
+    assert t.index("foreach l [concat $::env(TLIBS) $::env(PLIBS)] { read_liberty [ot_pg_lib $l] }") < t.index("define_scene TC")
     assert "set_false_path -hold -from [all_clocks]" in t and "set_false_path -setup -from [all_clocks]" in t
     # the overlay of the gate (vclk FF bind, input / output min delays) runs after the scene read, in mode ff
     assert t.index("set_mode ff\n  set_propagated_clock [all_clocks]\n  set_false_path -setup") < t.index("ot_vclk_bind ff")
-    assert "} else {\n  foreach l $::env(PLIBS) { read_liberty $l }\n  read_db $::env(ODB)\n  read_sdc $::env(SDC)\n" in t
+    assert "} else {\n  foreach l $::env(PLIBS) { read_liberty [ot_pg_lib $l] }\n  read_db $::env(ODB)\n  read_sdc $::env(SDC)\n" in t
     assert t.count("read_db $::env(ODB)") == 2 and t.count(PG.READ) == 0
+
+
+def test_both_hold_gate_heads_are_accepted_exactly_once_and_both_reach_the_fit_libs(tmp_path):
+    """STACK-TOOLS-2 12-19: the current hold_gate.tcl head reads libs through ot_hg_lib (.busfit); a kit's OLDER head reads them raw.  Each is replaced exactly once; the derived
+    two-scene read goes through ot_pg_lib, which uses ot_hg_lib when the head defines it and the raw lib otherwise"""
+    new_head = (HERE / "hold_gate.tcl").read_text()
+    assert new_head.count(PG.READ_NEW) == 1 and new_head.count(PG.READ_OLD) == 0
+    old_head = new_head.replace(PG.READ_NEW, PG.READ_OLD)
+    for head in (new_head, old_head):
+        t = PG.tcl_text(head)
+        assert t.count("read_db $::env(ODB)") == 2 and PG.READ_NEW not in t and PG.READ_OLD not in t
+        assert t.count("[ot_pg_lib $l]") == 2 and "proc ot_pg_lib" in t
+    assert "proc ot_hg_lib" in PG.tcl_text(new_head)
+    tclsh = shutil.which("tclsh")
+    if tclsh:                                                     # ot_pg_lib: the fit when the head defines ot_hg_lib, else the raw lib
+        proc = re.search(r"proc ot_pg_lib \{l\} \{.*?\n", PG.READ2).group(0)
+        out = subprocess.run([tclsh], input=proc + "puts A=[ot_pg_lib x]\nproc ot_hg_lib {f} {return fit-$f}\nputs B=[ot_pg_lib x]\n", capture_output=True, text=True).stdout
+        assert "A=x" in out and "B=fit-x" in out
+
+
+@pytest.mark.parametrize("what", ["none", "twice-new", "old-and-new"])
+def test_a_head_without_exactly_one_read_fails_closed(what):
+    new_head = (HERE / "hold_gate.tcl").read_text()
+    head = {"none": new_head.replace(PG.READ_NEW, "# read removed\n"), "twice-new": new_head.replace(PG.MARK, PG.READ_NEW + PG.MARK, 1),
+            "old-and-new": new_head.replace(PG.MARK, PG.READ_OLD + PG.MARK, 1)}[what]
+    with pytest.raises(ValueError, match="not found exactly once"):
+        PG.tcl_text(head)
 
 
 def test_route_guard_is_cross_tap_only(tmp_path):
