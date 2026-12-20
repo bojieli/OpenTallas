@@ -85117,3 +85117,4 @@ intel3: codex-lepwx-m9.service,codex-lp-sta1-1220.service
 - 2026-12-20 15:10 PST FLEET load table: 2026-12-20T23:09:58Z | intel2 342.59/112 96GB MemAvailable, disk 87% used | epyc7 301.39/96 183GB MemAvailable, disk 54% used | epyc8 65.45/96 508GB MemAvailable, disk 98% used | epyc9 48.34/96 545GB MemAvailable, disk 79% used | epyc10 61.52/96 413GB MemAvailable, disk 93% used | epyc13 69.33/96 504GB MemAvailable, disk 64% used | epyc14 12.44/96 718GB MemAvailable, disk 76% used | intel3 27.07/112 794GB MemAvailable, disk 91% used
 - OPS-LANE 15:11 PST trend: intel3 scratch2 313365 MB.
 - OPS-LANE 15:12 PST trend: epyc10 scratch2 560420 MB (floor 50 GB), epyc14 scratch2 1770218 MB (floor 150 GB).
+- OPS-LANE 15:12 PST epyc13 canary 256 MB dsync: 6.443152523 s
