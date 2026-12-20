@@ -20,11 +20,11 @@
  },
  "qwen_kvsys": {
   "path": "/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/view/tree/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-AREA-C5.json",
-  "sha256": "8357b39a47656d5bfb01246003379ced6919405708c0294d0fd0e67a10b67850",
-  "canonical_sha256": "96839e7504579764ca73f43015c74284a647decc8e978822353bb390b66ee30c",
+  "sha256": "85dccdba7bb0eb056c3bffadba20a20bb812b97f1a7318689a39efec3368ebf3",
+  "canonical_sha256": "0cc362caefad7d0f405797b62ce078d6b6d3ce1f6e67de114604ccd829448a2f",
   "hosts": ["epyc7", "loved-redfish", "epyc10", "civil-redfish", "epyc13", "mighty-parakeet"],
-  "adopted": "2026-12-16",
-  "note": "KV-AREA-C5, the COUNTED plan of record: SLOT-OUTLINES.tsv and stage1_tally count it, and COORD's 12-13 order and the owner's 12-14 lineage ruling name it. kit_wave.json still LAUNCHES from plan_row_REFLOOR-KV.json (5974a7f6a57773dd911f1169c9432520e3086d03ce51831f7c45f1ce25f75971, on epyc10): COORD ruled on 2026-12-16 NOT to repoint kit_wave, because 93 types would re-generate, 22+ counted pc units would go BIND-STALE, and several lineage rows (hub_Wi repack aad524cf, owner shrink 58dbc382, hg ectl widen e6fa3554, pv_v3 band 854ef6d4/f58f8393/050f19c4, pv_v6 tap_group 89415e5a, varF9 04337ec4, the KV-PV-REBUILD M9 grant) are not in C5. Four counted KV records carry REFLOOR geometry, two of them signed (kv3_hub_Eo, kv3_io_ft, kv3_io_ft_v1, kv3_sys_c). Do not 'fix' the split by editing this entry. Verified byte-identical on all three hosts listed, 2026-12-16."
+  "adopted": "2026-12-18",
+  "note": "KV-AREA-C5, the COUNTED plan of record: SLOT-OUTLINES.tsv and stage1_tally count it, and COORD's 12-13 order and the owner's 12-14 lineage ruling name it. kit_wave.json still LAUNCHES from plan_row_REFLOOR-KV.json (5974a7f6a57773dd911f1169c9432520e3086d03ce51831f7c45f1ce25f75971, on epyc10): COORD ruled on 2026-12-16 NOT to repoint kit_wave, because 93 types would re-generate, 22+ counted pc units would go BIND-STALE, and several lineage rows (hub_Wi repack aad524cf, owner shrink 58dbc382, hg ectl widen e6fa3554, pv_v3 band 854ef6d4/f58f8393/050f19c4, pv_v6 tap_group 89415e5a, varF9 04337ec4, the KV-PV-REBUILD M9 grant) are not in C5. Four counted KV records carry REFLOOR geometry, two of them signed (kv3_hub_Eo, kv3_io_ft, kv3_io_ft_v1, kv3_sys_c). Do not 'fix' the split by editing this entry. Verified byte-identical on all three hosts listed, 2026-12-16. KVPVR-SETTLE (COORD 12-19): re-recorded for the #326 apply (apply_cabind_settle_sync.py --replace, clock.landing_network.count_aligned_bind.root_settle_cycles 763 -> 796 to match sidecar_kvdie_row6_1201 3c1b7044a233; only change). Previous record: sha256 8357b39a47656d5bfb01246003379ced6919405708c0294d0fd0e67a10b67850, canonical 96839e7504579764ca73f43015c74284a647decc8e978822353bb390b66ee30c. Values computed on dry copies on epyc7/epyc10/epyc13 (identical); valid only once the apply has run on all three hosts."
  },
  "s81": {
   "path": "/srv/opentallas-scratch2/claude/S81-PLAN-D3/plan_s81_formG2g_S3c.json",
