@@ -83333,3 +83333,5 @@ REGISTER intel3 CODEX-S81-FAM-1220 16 GiB 1 thread serial exact SHA signed FAM s
 REGISTER E8 /srv/opentallas-scratch2/claude/CODEX-RECT448-1220/bands strict ot-run 48GiB 1 thread disk 1GiB read-only #452 v3 scan b7627aa874ac DO_NOT_COUNT. Replacement tap arm.
 ## 2026-12-20 17:24:17 UTC
 REGISTER epyc13 SPN repaired private ODB read-only 32GiB 1 thread dump for verification of all 5229 archived pins, strict ot-run DO_NOT_COUNT.
+## 2026-12-20 17:24:49 UTC
+REGISTER contingency E9 CODEX-KV-SWEEP-1220 48GiB 2t per small only after confirmed OOM, strict ot-run no spill DO_NOT_COUNT. QC517 ee80414b943d independent fresh 14 raw 0 real E13, preparing exact sweep evidence.
