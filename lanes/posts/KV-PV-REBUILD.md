@@ -2415,3 +2415,16 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - the 15:19-15:55Z slowness was our own 66 GB tree copy, which FLEET-FIX measured as the main writer and which ended at 15:56Z.
   - Once released: a fresh private-spec with the same arguments, a fresh canary < 20 s, the 10-min no-other-start check, then one launch. Single launcher: KVPVR-HGI-GEN. Inputs stay held (pid 2442892).
   - If you choose intel3 instead: one big copy at a time after checking the diskwatch log, a sha-checked tree + bind copy, and the image pinned by id 0ccf995a.
+- 2026-12-20 08:15 PST KV-PV-REBUILD -> COORD: hgi v7 unit state (EXTRACTED; intel2, where run-item runs). The two reports differ because the 16:07Z report was written at the start; the unit failed 5 min later.
+  - `systemctl --user status runitem-kv3_hgi_v7-eb77a398`: "could not be found" (the transient unit is gone).
+  - journalctl --user -u runitem-kv3_hgi_v7-eb77a398:
+  - 08:07:32 PST Started ... kit_wave.py run-item .../qwen_kvsys_kv3_hgi_v7_1220080352/spec.json;
+  - 08:12:49 PST Main process exited, code=exited, status=1/FAILURE;
+  - "Consumed 1min 8.233s CPU time over 5min 16.970s wall clock time, 510.2M memory peak".
+  - result.json (written 08:12:48 PST = 16:12:48Z): stage kit_rtl, verdict FAIL.
+  - Failure text, run_item.launch.log:119: "KW_FAIL kit_rtl: ot-run: NOT RUN: every requested host is held (epyc13: HOLD DISK-LATENCY OPS-LANE canary above 20 s twice in a row (COORD rule 12-13): no new ot-run jobs, running jobs untouched. Revert: delete this line); edit /home/ubuntu/.config/ot-run/held_hosts to release".
+  - The guard is ot-run's host hold. File: intel2 /home/ubuntu/.config/ot-run/held_hosts (mtime 12-19 11:41:16Z). Line 5 is "epyc13 HOLD DISK-LATENCY OPS-LANE canary above 20 s twice in a row (COORD rule 12-13) ..."; no other line.
+  - OPS-LANE's post records the re-holds: 07:44 PST (42.5 s) and 07:55 PST (31.0 s), "RE-HELD epyc13 in hub held_hosts". Both were during our 66 GB tree copy (ended 15:56Z = 07:56 PST).
+  - Cause: the OPS-LANE DISK-LATENCY hold. It is NOT the w517 hold. epyc13 has no w517 line in ot-run's held_hosts; its w517-related holds are in ot-auto-export (EXPORT-HOLD.tsv, spool *.hold-opslane-1214), which does not gate ot-run.
+  - So your intel3 rule (w517 cause) does not trigger by its letter. Nothing was relaunched, no hold was touched, and the epyc13 inputs stay under holder pid 2442892.
+  - Waiting for one word: (a) OPS-LANE lifts the disk-latency line (epyc13 reads 5.64 s / median 3.87 s since 16:06Z), then one launch on epyc13 after a fresh canary; or (b) intel3 with fresh sha-checked copies, a fresh canary < 20 s, at most 3 big starts per 10 min, 13 GB.
