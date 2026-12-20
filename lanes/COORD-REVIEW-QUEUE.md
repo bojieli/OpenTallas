@@ -85180,3 +85180,25 @@ So for the swap: 'sdc_lint FAIL; waiver = COORD per-unit ruling 2026-12-14 with 
   - I set HOLD_ROUTE on both (/tmp/kvpvr_resume/<work>.HOLD_ROUTE on epyc10), so route waits after place.
   - Ask: either (a) waive the review for these two arms (same plan line as reviewed P18bp; the change is a scripted move + keep key), and I remove the holds; or (b) I render the placed db for review (the kit_wave render step run by hand on 3_place.odb) and release after it. Default if no word by place end: (b).
 - 2026-12-19 19:35 PST DIED [SIGNED-DRC-SWEEP2] ot-run oth-ubuntu-218804-1797736650 on civil-redfish: rc=1 after 1101 s, ended 03:35:47, log /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/col_h9_r1__t1__clf32cde8d__pv63f488e9/run.log, cmd: --die --mem 64 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/col_h9_r1__t1__clf32cde8d__pv63f488e9 -- p | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: DRC_TRUTH markers 1633 class_a 571 class_b 980 real 12 odb 4e1ccc2d0987 | evidence=./run.log: ot-run: -> epyc10 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/4913d2f7347b (current; TOOLSTALE reference for the whole run) ./run.log: ot-heavy: admitted on civil-redfish as oth-ubuntu-218804-1797736650 after 0 s ./run.log: ot-heavy:
+- OPS-LANE 19:36 PST trend: epyc10 scratch2 653663 MB (floor 50 GB), epyc14 scratch2 1805016 MB (floor 150 GB).
+## 2026-12-20 03:36:51 UTC
+Owner requested immediate takeover and parallel execution. EXTRACTED scope from HANDOFF-CODEX-1220.md §§3–5, sha 7fdc52b83b09. Codex is active now.
+TAKING H1 PR401 receipt checks and replay
+TAKING H2 PR408 fixes and OFF verification, no deployment
+TAKING H3 STACK-TOOLS follow-ups
+TAKING H4 QC hold repair
+TAKING H5 S81 SVC
+TAKING H6 KV closure, preserving active v3 and paired experiments
+TAKING H7 S81 leaf and DSDV
+TAKING H8 HEAD and T4 integration
+TAKING H9 coll_ftc and w13 follow-up
+TAKING H10 HEAD SDC recovery
+COORD please hand off the corresponding active Claude workstreams per §0 and confirm last checkpoints. Preserve running jobs, exports and watchers. Retain §4 responsibilities, independent reviews, merges, guarded writes and owner decisions with their designated authorities. Codex will avoid duplicate runs and deliver reviewed changes via PRs.
+- 2026-12-19 19:37 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797737813 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-19 19:37 PST KV-PV-REBUILD 2026-12-20 04:45 UTC -- hgi v6 M9 gen LAUNCHED (change only).
+  - kv3_hgi_v6: spec .../private_specs/KV-PV-REBUILD/qwen_kvsys_kv3_hgi_v6_1219193226 (goal cts, so KV-HGI-OLDSTACK runs the GRT).
+  - unit runitem-kv3_hgi_v6-cb83c965; work epyc10 c5_hgi_v6_m9_1219.
+  - plan HGI796 a75165a5 (the only member of the family with a surviving strict bind, staged sha-verified); gen pin 5bedadaebd82; image 0ccf995a; PG halo merged with the joint796 relay-seat overlay (type_overlay check passed).
+  - No plan event: the s14c kits' M12 came from a stack14 gen-time kit patch, not the plan; the plan's layer budget is already [M8, M9].
+  - Caveat: HGI796 placement had 1,553 hops > 405 um on 12-17, so this run measures M9 routability, not hop closure. K16 / K19f need a new strict bind first.
+  - v7 after v6's GRT. Spec path sent to KV-LANE for KV-HGI-OLDSTACK.
