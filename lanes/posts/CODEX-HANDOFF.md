@@ -2277,3 +2277,55 @@ REGISTER Intel3 CODEX-DSDV-1220/{t8-direct,t9-stagger} serial after T7 and KV 47
 ## 2026-12-20 19:39:50 UTC
 
 REGISTER E9 sequential after single6 20GiB/2T/<5GB read-only extraction of dpl23 ODB connectivity and candidate rows for H23 timing review. Strict guards no spill no duplicate DO_NOT_COUNT no export. S81 T12 plan receipt verified commit 8dd043d131dd; separate placement review pending. HEAD 361 drawing-only contacts on single connected GDS polygons confirmed using KLayout and independent Shapely checks. ROM base lacks M4 signal landings; no complete-memory claim.
+
+## 2026-12-20 19:40:44 UTC
+
+REGISTER E9 private CTL segM4 48GiB 8T behind T7 and earlier balances >440GiB free, native strict no spill same insertion ODB, visually inspect M4–M7 signal guides before DRT M2–M7. No placement/clock changes or promotion. DO_NOT_COUNT no export.
+
+## 2026-12-20 19:41:14 UTC
+
+REGISTER E10 private C466 diagnostic CTS continuation 80GiB 8T 12GiB after pilot release and post-pair checks >300GiB plus existing commitments. Local S81 M4 2GiB 1T host-only.lock >32GiB read-only dbWireDecoder and GCell reduction. E9/E10 HEAD ROM read-only archived generator and metadata pull <=50MB. DO_NOT_COUNT no export strict no spill.
+
+## 2026-12-20 19:42:03 UTC
+
+E14 VE_M parentview2 verified archive d70b2a74dd4521a455085ccafb7af7343cf89e03522f48f49097de6bcef45b0e visual/t72root/live/vsnext/ve2/parentview2.tgz same 24GiB 2T slot only before re-sign. Strict private no count/export.
+
+## 2026-12-20 19:42:35 UTC
+
+E14 VE_M private re-sign after parentview2, same resources/path, updated parent bbfedf20e68d, replacement archive e289fa2ebc6a85e0e7c5133aacd9458f74b697143171e829fd631771343bea74  visual/t72root/live/vsnext/ve2/tagproof/match/vem-resign-match.tgz verified. DO_NOT_COUNT no export.
+
+## 2026-12-20 19:42:54 UTC
+
+HEAD memory verification local matching AGI 659MB signed ODBs 63bb24 and 44c8f2, host-only.lock 3.4GiB >34.5GiB available 1T bounded private read-only no export DO_NOT_COUNT.
+
+## 2026-12-20 19:43:27 UTC
+
+REGISTER E13 QC336 zero after QC337/T3/VS extension 72GiB 8T 45GB private same slot, 20:50 earliest after local ODB, full fresh guards incl stagger. E8 alternative VE_M view2 24GiB 2T 221MB source only if E14 waiting admission withdrawn verified, fresh prior balances net >350GiB and no duplicate. Strict no spill DO_NOT_COUNT no export.
+
+## 2026-12-20 19:44:04 UTC
+
+REGISTER E9 private serial 20GiB/2T/5GB after export23 for DP collision repair replay, E10 C466 32GiB same pilot slot diagnostic re-run before any further CTS, strict prior balances no spill DO_NOT_COUNT no export.
+
+## 2026-12-20 19:44:25 UTC
+
+REGISTER private local host-only.lock QC337 via-aware KLayout M2–M7 clips 163 branches diagnostic 512MiB 1T >32GiB max 250MB. No edits DO_NOT_COUNT no export.
+
+## 2026-12-20 19:45:09 UTC
+
+VE_M E8 parentview2 alt verified archive 5c97e7e5e23bde6acfbbb6edffc16fd64a56d816def82e01e56fe1dcee80f2dd visual/t72root/live/vsnext/ve2/alt.tgz prior E14 inactive. Same private admission guards, no export.
+
+## 2026-12-20 19:45:29 UTC
+
+REGISTER local private HEAD 32x64 functional memory mapping using ASAP7 models iverilog and Yosys 2GiB 1T hard cap serial host-only.lock >32GiB >55GiB disk. No live edits, no export DO_NOT_COUNT.
+
+## 2026-12-20 19:45:58 UTC
+
+E14 T2 serial g5r10 same 48GiB 4T path correction, verified 31f177276a08660c14fda04a053e7e889628ef51b1a337ab0b7c5fed6fc2c6a2 visual/t2k/t2move/r10.tgz. Private DO_NOT_COUNT strict fresh guards no spill no export.
+
+## 2026-12-20 19:46:36 UTC
+
+Intel3 CODEX-KVC-P18BP-1220 strict bind updated ceiling 96GiB total 32T 45GiB from earlier 320 after verified 36.4GiB previous peak, prior balances and 150 net required no E13 duplicate, no spill DO_NOT_COUNT no export.
+
+## 2026-12-20 19:47:32 UTC
+
+REGISTER HEAD mesh E8 read-only clips and corrected build + classifier before candidate receipt 8GiB 1T, serial staging, prior guards. E13 safe336 at 19:13:54 and QC337 control 19:24:09 lacked prelaunch dsync. QC337 post-canary 2.518s at 19:29:38 is not preflight. Keep both private diagnostics, new admissions require explicit fresh 256MiB <20s, stagger and balances. No export DO_NOT_COUNT.
