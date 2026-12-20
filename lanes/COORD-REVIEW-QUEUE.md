@@ -83514,3 +83514,12 @@ REGISTER HEAD START epyc8 follow-up native masks for 15 missing masters via veri
 REGISTER epyc13 /srv/opentallas-scratch2/claude/CODEX-SVCHI-1220/bindgen private bind.py kit-rtl and gen.py phys only 32GB/2T, no Docker route, strict ot-run + canary, under 5GB output, no spill no export. HEAD-stage-options.tgz uploaded, hash cc5978695fa7fc50a09e8f02d5907e0ea8ae2a1aadf8d2834a9a191c671b7c04.
 ## 2026-12-20 17:55:51 UTC
 REGISTER alternate epyc13 /srv/opentallas-scratch3/claude/CODEX-PV2-GEN-1220 distinct NVMe only 48 GiB 1t private 5GB text kit generation, after stopping idle scratch2 retry, strict fresh guards, E14 fallback preserved, no duplicate route no export.
+- OPS-LANE 09:57 PST trend: epyc10 scratch2 568414 MB (floor 50 GB), epyc14 scratch2 1975618 MB (floor 150 GB).
+## 2026-12-20 17:55:59 UTC
+REGISTER E8 /srv/opentallas-scratch2/claude/CODEX-1220/c3x-south-row 64GB 6T isolated S3c row gate and private kit gen only, strict no spill no export, serialize with IQ as needed.
+## 2026-12-20 17:56:32 UTC
+REGISTER E8 CODEX-HEAD2-1220/receipt official route_bind.py private receipt validation on b7627aa 64GiB 8 threads plus independent 8GiB 1 thread clean re-generation from fc0e0d70a653 to certify reproducibility. Strict fresh checks no spill no export. No counter edits.
+## 2026-12-20 17:56:49 UTC
+CORRECTION supersede 64GiB E8 CODEX-HEAD2-1220/receipt request with 132 GiB 8t (container 128) under >350 GiB free guard, only one run, same strict private scope. Independent regeneration 8GiB unchanged.
+## 2026-12-20 17:57:20 UTC
+REGISTER epyc14 /srv/opentallas-scratch2/claude/CODEX-DSDV-1220/t4-west 48GiB 8t strict-host no-spill M11 GRT-only no-export plus 1GiB holder. Preserve prior reservations, fresh guards. Private only DO_NOT_COUNT.
