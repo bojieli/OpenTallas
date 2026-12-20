@@ -1964,3 +1964,23 @@ REGISTER E8 hoste revised replacement 64 GiB 8T per deterministic minimum, >350G
 ## 2026-12-20 18:30:37 UTC
 
 REGISTER startcontract sparse read-only E8 intel2 hub archive indices locating timing rebind sources for S81 cfg7 dsfd su_smr. Private no export DO_NOT_COUNT.
+
+## 2026-12-20 18:32:48 UTC
+
+REGISTER startcontract scoped RTX-pro archive read-only stat/fetch 3 rows SDC timing donors cfg7 dsfd su_smr. Local fixtureverify small cap4 masters ≤2GiB ≥33GiB shared light-odb.lock, restparent B serial 900MiB >32GiB/300MiB >30GiB host-only.lock 1T. Prior guards, DO_NOT_COUNT no export.
+
+## 2026-12-20 18:34:38 UTC
+
+REGISTER E9 svcroute read-only T6 netlist extraction after dplall6 if needed 16GiB 2T 1GB. Intel3/E9 restore missing sweep host result.json and run.log from matching published evidence only, no overwrite, replay missing per-SHA markers. Local startcontract dry kitless 512MiB 1T >32GiB no ODB. DO_NOT_COUNT trial work, prior guards.
+
+## 2026-12-20 18:35:23 UTC
+
+REGISTER E10 /srv/opentallas-scratch2/claude/CODEX-KVC-1220/ctllef 12 GiB 1T 1GiB CTL B LEF generation from exact E9 SHA1040036b private ODB. Prior strict native guards no export DO_NOT_COUNT.
+
+## 2026-12-20 18:36:00 UTC
+
+REGISTER E9 KV IO V1 64GiB 4T serial paired RCX/STA after exact SDC and full DRC plus #458 check-only when native minimum <=64GiB using same slot per required threads. Strict no spill prior guards DO_NOT_COUNT no export.
+
+## 2026-12-20 18:36:33 UTC
+
+REGISTER E13 /srv/opentallas-scratch2/claude/CODEX-HDSPN-1220/explicit 96GiB 8T CTL then SPN serial explicit FF SPEF pinned 16470cea1d34. Strict native no spill, fresh dsync 256MiB <20s, >=600s from last bulk start, 150GiB floor net prior reservations. Private DO_NOT_COUNT no export.
