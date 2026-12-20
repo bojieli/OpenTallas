@@ -145,3 +145,18 @@ if {{[catch {{repeater_rows::apply {{{path}}}}} msg]}} {{puts $msg}}
     else:
         assert r.stdout.splitlines() == [
             "setLocation 50 0", "check -verbose", "REPEATER_ROWS moved 1 buffers"]
+
+
+def test_conflicting_repeaters_can_use_distinct_sites():
+    # Four spare sites for five interior buffers. A shortest placement
+    # without conflict checks assigns two stages to y = 1000 um.
+    rows = {y: [(499950, 500550)] for y in [200000, 400000, 600000, 1000000]}
+    orient = {j*200000: "R0" for j in range(7)}
+    run = [(f"wire{i}", x, 200000*i, 400)
+           for i, x in enumerate([500000, 800000, 200000, 800000, 200000, 800000, 500000])]
+    args = rows, orient, [run], 50, 0, 1000
+    moves = solve(*args)
+    assert moves == solve(*args)
+    assert len(moves) == 4
+    assert {(u, v) for _, _, _, u, v in moves} == {(500000, y) for y in rows}
+    assert all(n not in {"wire0", "wire6"} for n, *_ in moves)
