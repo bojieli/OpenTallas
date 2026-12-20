@@ -1,10 +1,13 @@
 {
  "die": "S81",
- "note": "live plan = HASHBIND manifest (sealed tree, read only); generators = this checkout; committed consumers = HEAD of this checkout",
+ "note": "S3c on epyc8. Sealed formG2g supplies relative inputs. The bound scan covers the S3c probe only.",
+ "plan_sha256": "17d9b6d372854c2db4780585ddbaa9e65eafc22a1f9f41e43cdc54ed43654f2b",
+ "bind_latency_sha256": "c506f7d40945f28fb00aade65c21b7d38f48367d4661b3bfc5013143b74f362d",
  "vars": {
+  "plan_dir": "/srv/opentallas-scratch2/claude/S81-PLAN-D3",
   "snap": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203",
   "plan_root": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/die_plan/s81",
-  "bind_dir": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203_postbind_1203103800/_postbind/out"
+  "bind_dir": "/srv/opentallas-scratch2/claude/S81-SVC-PLAN/plan_events_1219/gate_compositeS3c/bind"
  },
  "trees": [
   {
@@ -23,13 +26,13 @@
   },
   {
    "name": "live",
-   "src": "{plan_root}",
+   "src": "{plan_dir}",
    "files": [
-    "plan_s81_formG2g_nonsvc_1203.json"
+    "plan_s81_formG2g_S3c.json"
    ]
   }
  ],
- "plan": "{live}/plan_s81_formG2g_nonsvc_1203.json",
+ "plan": "{live}/plan_s81_formG2g_S3c.json",
  "class_subs": [
   [
    "^([A-Za-z]+)(?![A-Za-z]).*$",
@@ -41,7 +44,7 @@
   "to": 839,
   "edits": [
    {
-    "file": "{live}/plan_s81_formG2g_nonsvc_1203.json",
+    "file": "{live}/plan_s81_formG2g_S3c.json",
     "every_key": "period_ps"
    }
   ]
@@ -76,7 +79,7 @@
     "-B",
     "{repo}/tools/die_plan/gen.py",
     "latency",
-    "{live}/plan_s81_formG2g_nonsvc_1203.json",
+    "{live}/plan_s81_formG2g_S3c.json",
     "--out",
     "{gen}/lat"
    ],
@@ -159,6 +162,7 @@
  "tables": [],
  "watch": [],
  "not_run": [
+  "S3c gate probe emitted 18 of 403 types. The other 385 were skipped. No full-die coverage claim.",
   "bind.py (bound latency, param_regen hooks, LATCHECK)",
   "gen.py rtl / phys (gen_rtl.py does not read fixed_cycles)",
   "frame calendars / DV layer programme generators (tools/s81_dv): take their own inputs, not run",
