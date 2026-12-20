@@ -84035,3 +84035,5 @@ epyc14: codex-leaf-vem-pins-1220-grt.service,codex-pvchan.service,codex-rect448-
 intel3: codex-west1-now.service
 ## 2026-12-20 18:25:03 UTC
 REGISTER E9 svcroute h30 T6 M11 serial after h25 144GiB 8T <45GiB same guards and reserves. E14 QC337 read-only all remaining kit LEFs incl qfd_dv_s8x_vmr. DO_NOT_COUNT no export.
+## 2026-12-20 18:25:50 UTC
+REGISTER E9 QC325 /srv/opentallas-scratch2/claude/CODEX-QC325-1220/fixed/full/run.full 128GiB 8T disk 100 strict no spill after capacity guard. E9 PCFH and CTL receipt-only additional two slots each 48GiB 2T conditional after higher-priority routing commitments (incl QC325 h25 T7), no duplicate serial watchers. KV v4n eolfull include last two reviewed nets after topology proof. All private DO_NOT_COUNT no export prior guards and 150GiB floor after commitments.
