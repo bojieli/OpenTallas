@@ -1,6 +1,20 @@
 # FF-only post-CTS structural hold gate, before any hold repair (owner 2026-10-25 00:46).
 if {![info exists ::env(PLIBS)] || ![llength $::env(PLIBS)]} { error "hold gate: BC_LIB_FILES missing" }
-foreach l $::env(PLIBS) { read_liberty $l }
+# STACK-TOOLS-2 12-19 (PREFLOOR dsdv_slice_lepe_nh_mus_C__t1, 12-16 + 12-19): `all_registers -clock_pins` SEGFAULTS (sta::FindRegClkPins::matchPin <- visitReg) when a kit
+# macro's liberty cell lacks pins its LEF has (ORD-2001 "LEF macro ... pin r[..] missing from liberty cell").  The kit already carries the fit
+# libraries K/.busfit/<lib> (KW-FIX-5: the lib plus the LEF-only pins, direction only), but only a make-run read_liberty is redirected to them
+# (kwrs_busfit.py, and only once a stage ODB exists); this standalone `openroad -exit hold_gate.tcl` read the raw kit libs.  Same rule as
+# timing_libs.tcl ot_lib_load: use K/.busfit/<tail> only when its first line carries the sha256 of exactly this kit lib.  Reproduced on the 12-16 4_cts.odb:
+# raw libs -> Signal 11 at all_registers; the .busfit lib -> 95,455 clock pins.
+proc ot_hg_lib {f} {
+  set g [file join [file dirname [file dirname $f]] .busfit [file tail $f]]
+  if {[file exists $g] && [file exists $f]} {
+    set c [open $g]; gets $c h; close $c
+    if {[string first [lindex [exec sha256sum -- $f] 0] $h] >= 0} { puts "OT_HOLD_GATE busfit lib $g"; return $g }
+  }
+  return $f
+}
+foreach l $::env(PLIBS) { read_liberty [ot_hg_lib $l] }
 read_db $::env(ODB)
 read_sdc $::env(SDC)
 set_propagated_clock [all_clocks]

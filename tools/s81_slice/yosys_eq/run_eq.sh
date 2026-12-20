@@ -73,14 +73,14 @@ for n in rstop rstop_ctl xs4 xs4_ctl; do ( rc=0; "$Y" -q -l $n.log $n.ys > $n.ou
 wait
 bad=0
 for n in rstop xs4; do
-  rc=$(cat $n.rc); p=$(sed -n 's/.*Of those cells \([0-9]*\) are proven and \([0-9]*\) are unproven.*/proven=\1 unproven=\2/p' $n.status 2>/dev/null)
+  rc=$(cat $n.rc); p=$(sed -n 's/.*Of those cells \([0-9]*\) are proven and \([0-9]*\) are unproven.*/proven=\1 unproven=\2/p' $n.status 2>/dev/null || true)
   if [ "$rc" = 0 ] && [[ "$p" =~ ^proven=[1-9][0-9]*" unproven=0"$ ]] && grep -q "Equivalence successfully proven" $n.status 2>/dev/null; then echo "$n: PROVEN ($p)  (expected PROVEN)"
   else echo "$n: NOT PROVEN rc=$rc ($p)  (expected PROVEN)"; bad=1; fi
 done
 for n in rstop_ctl xs4_ctl; do
   rc=$(cat "$n.rc")
   # The pre-assert status and the fatal assertion must report the same nonzero count.
-  u=$(sed -n 's/^  Of those cells [0-9][0-9]* are proven and \([1-9][0-9]*\) are unproven\.$/\1/p' "$n.status")
+  u=$(sed -n 's/^  Of those cells [0-9][0-9]* are proven and \([1-9][0-9]*\) are unproven\.$/\1/p' "$n.status" 2>/dev/null || true)
   if [ "$rc" = 0 ] || grep -q "Equivalence successfully proven" $n.status 2>/dev/null; then echo "$n: PROVEN  (negative control must be UNPROVEN) -> FAIL"; bad=1
   elif [ "$rc" = 1 ] && [[ "$u" =~ ^[1-9][0-9]*$ ]] &&
        grep -Fxq "ERROR: Found $u unproven \$equiv cells in 'equiv_status -assert'." "$n.out"; then echo "$n: UNPROVEN ($u unproven cells)  (expected UNPROVEN)"

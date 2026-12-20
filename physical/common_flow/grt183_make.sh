@@ -476,9 +476,58 @@ watch_run() {
 }
 pre_clean() { local Rc; Rc=$(ls -d "$W"/run/results/asap7/*/base 2>/dev/null | head -1); [ -z "$Rc" ] || rm -f "$Rc/5_1_grt.prerepair.odb" "$Rc/5_1_grt.prerepair.shapes"; }
 stall_clean() { local Rc; Rc=$(ls -d "$W"/run/results/asap7/*/base 2>/dev/null | head -1); [ -z "$Rc" ] || rm -f "$Rc/5_1_grt.stall_resume.odb" "$Rc/5_1_grt.stall_resume.shapes"; }
+# M9-RECEIPT 12-19 (P9, COORD; review round 2): the make chain's own wrapper records WHICH macro placement the run consumed, so an M10 / M11 exception row that
+# cites this run (tools/die_plan/m11_exception.py) is bound to it and not to a file mtime (touch defeated the mtime rule).  Rules, each from a review finding:
+#   - written only when a make chain really starts (here, right before the first stage run; a `true` or a print- target writes nothing), never by the cite writer;
+#   - FIRST WRITER WINS: an existing receipt is never replaced.  A later invocation that sees a different placement file appends it to `later` (the writer refuses);
+#   - `floorplan_present` says whether a floorplan database already existed when the receipt was taken: true = a resume, the placement was consumed by an earlier
+#     run that left no receipt, so the receipt proves nothing about consumption (the writer refuses it);
+#   - prints one `OT_GRT_RECEIPT written ...` line (run_grt.log shows a receipt was taken for this run).  Report-only: a failure never stops the stage.
+case "$*" in *make*)
+python3 -I - "$W" "$*" <<'OT_GRT_RECEIPT_PY' || echo "OT_GRT_RECEIPT NOT_WRITTEN (report only)"
+import glob, hashlib, json, os, re, sys, time
+w, cmd = sys.argv[1], sys.argv[2]
+try:
+    cfg = open(os.path.join(w, "config.mk"), errors="replace").read()
+except OSError:
+    sys.exit(0)
+mp = re.findall(r"(?m)^\s*(?:override\s+)?(?:export\s+)?MACRO_PLACEMENT_TCL\s*[:?]?=\s*(\S+)\s*$", cfg)
+ml = re.findall(r"(?m)^\s*(?:override\s+)?(?:export\s+)?MAX_ROUTING_LAYER\s*[:?]?=\s*(M\d+)\b", cfg)
+f = mp[-1] if mp and "$" not in mp[-1] else None
+if f and f.startswith("/work/"):
+    f = os.path.join(w, f[len("/work/"):])
+elif f and not f.startswith("/"):
+    f = os.path.join(w, f)
+try:
+    sha = hashlib.sha256(open(f, "rb").read()).hexdigest() if f else None
+except OSError:
+    sha = None
+now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+path = os.path.join(w, "grt_run_receipt.json")
+try:
+    rec = json.load(open(path))
+    assert rec["schema"] == "opentallas.grt_run_receipt.v2"
+except (OSError, ValueError, KeyError, AssertionError):
+    rec = None
+if rec is None:
+    fp = bool(glob.glob(os.path.join(w, "run", "results", "asap7", "*", "base", "2_*.odb")))
+    rec = {"schema": "opentallas.grt_run_receipt.v2", "by": "grt183_make.sh", "macro_place_file": os.path.basename(f) if f else None, "macro_place_sha256": sha,
+           "max_routing_layer": ml[-1] if ml else None, "written_utc": now, "cmd": cmd[:200], "floorplan_present": fp, "later": []}
+    note = "written sha256=%s floorplan_present=%s" % (sha, str(fp).lower())
+elif sha != rec.get("macro_place_sha256"):
+    rec.setdefault("later", []).append({"written_utc": now, "macro_place_sha256": sha, "cmd": cmd[:200]})
+    note = "kept first sha256=%s; placement CHANGED since (now %s)" % (rec.get("macro_place_sha256"), sha)
+else:
+    sys.exit(0)
+tmp = os.path.join(w, ".grt_run_receipt.json.tmp")
+open(tmp, "w").write(json.dumps(rec, indent=1) + "\n")
+os.replace(tmp, path)
+print("OT_GRT_RECEIPT " + note)
+OT_GRT_RECEIPT_PY
+;; esac
 watch_run "$@"; rc=$?
 if [ -n "$gstop" ]; then stall_clean; pre_clean; echo "OT_GRT_STOP $gstop: stage rc $rc -> 21 (no re-run)"; exit 21; fi
-[ "$rc" != 0 ] || { stall_clean; pre_clean; if [ -f "$W/ot_m12_hold.py" ]; then timeout 60 python3 -I "$W/ot_m12_hold.py" grt-layer "$W" 2>/dev/null || true; else echo "OT_GRT_LAYER_CHECK NOT-RUN: ot_m12_hold.py is not in this kit (generated before the check shipped): the router layer was not compared"; fi; exit 0; }   # GRT-FLOW-FIX 12-17: GRT-0021 vs the effective layer, a flag
+[ "$rc" != 0 ] || { stall_clean; pre_clean; if [ -f "$W/ot_m12_hold.py" ]; then LT=60; for lf in "$W"/run/results/asap7/*/base/6_final.odb; do [ -f "$lf" ] || continue; LS=$(stat -c %s "$lf" 2>/dev/null) && [ "$LS" -ge 0 ] 2>/dev/null && LT=$((60 + LS / 20000000)); done; [ "$LT" -le 1800 ] || LT=1800; ERRF=$(mktemp "$W/grt_layer_check.err.XXXXXX" 2>/dev/null) || ERRF=/dev/null; timeout "$LT" python3 -I "$W/ot_m12_hold.py" grt-layer "$W" 2>"$ERRF"; lrc=$?; [ "$lrc" = 0 ] || echo "OT_GRT_LAYER_CHECK NOT-RUN: the check ended with rc $lrc$([ "$lrc" = 124 ] && echo " (timeout after ${LT}s: 60 s plus 6_final.odb size at 20 MB/s, capped at 1800 s)") (stderr in $ERRF): the router layer was not compared, no record is written"; else echo "OT_GRT_LAYER_CHECK NOT-RUN: ot_m12_hold.py is not in this kit (generated before the check shipped): the router layer was not compared"; fi; exit 0; }   # GRT-FLOW-FIX 12-17: GRT-0021 vs the effective layer, a flag
 # OVERFLOW-STOP: the stage ended by itself (a Tcl gate, or GRT-0116) before the watch loop saw it: same class and record, never a re-run
 if [ -f "$FF" ]; then
   oline=""

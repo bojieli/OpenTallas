@@ -125,6 +125,7 @@ if {$pg ne "" && [file exists $pg/pg_track_truth.tcl] && [file exists $pg/pg_pai
 # OT_HEI_BLOCK_TSV (AUTO-CLOSE2 12-08): "x0 y0 x1 y1" um rows (reserved die spots / bays) + OT_HEI_BLOCK_LAYERS: routing obstructions for this route
 # only, destroyed again before the routed database is written (the selected nets then avoid the spots; kept wires are untouched)
 set hei_blocks {}
+set hei_base_obs [llength [$blk getObstructions]]
 if {[info exists ::env(OT_HEI_BLOCK_TSV)] && [file exists $::env(OT_HEI_BLOCK_TSV)]} {
   set hei_bl [expr {[info exists ::env(OT_HEI_BLOCK_LAYERS)] ? $::env(OT_HEI_BLOCK_LAYERS) : "M9"}]
   set hei_dbu [$blk getDbUnitsPerMicron]
@@ -138,6 +139,25 @@ if {[info exists ::env(OT_HEI_BLOCK_TSV)] && [file exists $::env(OT_HEI_BLOCK_TS
   }
   close $fh
   puts "OT_HEI_ROUTE blocked [llength $hei_blocks] spot rect(s) on $hei_bl for this route"
+}
+# OT_HEI_BLOCK_DIR (DRC-RECIPE b 12-19, opt-in): a directory of block_<layer>.tsv ("x0 y0 x1 y1" um rows, eol_ripset.py plan output); each file's rects are
+# obstructed ONLY on the layer named by its file (the corner recipe needs a different rect on M2 and on M3).  Same life cycle as OT_HEI_BLOCK_TSV.
+if {[info exists ::env(OT_HEI_BLOCK_DIR)] && $::env(OT_HEI_BLOCK_DIR) ne ""} {
+  if {![file isdirectory $::env(OT_HEI_BLOCK_DIR)]} { error "OT_HEI_ROUTE OT_HEI_BLOCK_DIR $::env(OT_HEI_BLOCK_DIR) is not a directory" }
+  set hei_dbu [$blk getDbUnitsPerMicron]
+  foreach hei_f [lsort [glob -nocomplain -directory $::env(OT_HEI_BLOCK_DIR) block_M*.tsv]] {
+    if {![regexp {^block_(M[0-9]+)\.tsv$} [file tail $hei_f] -> hei_ln]} continue
+    set hei_n 0
+    set fh [open $hei_f r]
+    foreach ln [split [read $fh] \n] {
+      if {![regexp {^\s*-?[0-9.]+\s+-?[0-9.]+\s+-?[0-9.]+\s+-?[0-9.]+} $ln]} continue
+      lassign $ln bx0 by0 bx1 by1
+      lappend hei_blocks [odb::dbObstruction_create $blk [[ord::get_db_tech] findLayer $hei_ln] [expr {int(round($bx0 * $hei_dbu))}] [expr {int(round($by0 * $hei_dbu))}] [expr {int(round($bx1 * $hei_dbu))}] [expr {int(round($by1 * $hei_dbu))}]]
+      incr hei_n
+    }
+    close $fh
+    puts "OT_HEI_ROUTE blocked $hei_n rect(s) on $hei_ln from [file tail $hei_f] for this route"
+  }
 }
 dict for {name net} $selected { grt::add_net_to_route $net }
 pin_access
@@ -184,6 +204,10 @@ write_db $out/hei_grt.odb
 ot_eco_detailed_route -output_drc $out/hei_drc.rpt -output_maze $out/hei_maze.log -verbose 1
 if {$hei_fz} { ot_fz_thaw }
 foreach hei_o $hei_blocks { odb::dbObstruction_destroy $hei_o }
+# the written db holds exactly the base's obstruction set (route_bind check --base-odb enforces it too): a temporary one left behind fails here
+set hei_left [llength [$blk getObstructions]]
+puts "OT_HEI_ROUTE obstructions base $hei_base_obs written $hei_left temporary [llength $hei_blocks]"
+if {[llength $hei_blocks] > 0 && $hei_left != $hei_base_obs} { error "OT_HEI_ROUTE obstruction count $hei_left != base $hei_base_obs after removing the temporary block rects" }
 write_db $out/hei_routed.odb
 puts "OT_HEI_ROUTE_DONE nets [dict size $selected]"
 exit

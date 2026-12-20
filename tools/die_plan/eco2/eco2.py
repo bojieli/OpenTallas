@@ -157,7 +157,7 @@ def short_scan(d, step, mem, image, dk):
                 first=[f"{x['layer']} {x['a']} | {x['b']} @ {x['bbox_um']}" for x in (r.get("sites") or [])[:6]], report=str(out))
 
 
-def refresh_route_record(d):
+def refresh_route_record(d, image=None, docker=None):
     """the sign-off reads DRC / antenna from ORFS run/logs/.../5_2_route.json (else reports/.../5_route_drc.rpt); the staged
     copies describe the SEED route.  After an eco2 re-route they are replaced by this route's own DRT report and counts
     (the old ones kept as *.seed beside them)."""
@@ -184,7 +184,9 @@ def refresh_route_record(d):
     if (b / "5_2_route.odb").is_file() and log is not None:
         try:
             import route_bind as RB
-            RB.router_receipt(b / "5_2_route.odb", rp, "eco2 incremental route", log, antenna=int(r["antenna_nets"]), drc=int(r["drvs"]))
+            RB.router_receipt(b / "5_2_route.odb", rp, "eco2 incremental route", log, antenna=int(r["antenna_nets"]), drc=int(r["drvs"]),
+                              obstructions=RB.obstruction_count(b / "5_2_route.odb", image or os.environ.get("OT_ORFS_IMAGE", "openroad/orfs:asap7lock"),
+                                                              docker=docker))
         except Exception as exc:  # noqa: BLE001 - the sign-off then measures by itself; never an ECO error
             print(f"ECO2_ROUTE_BIND no receipt: {type(exc).__name__}: {exc}", flush=True)
     return dict(json=str(lg), drc_rpt=str(rp), drc=int(r["drvs"]), antenna_nets=int(r["antenna_nets"]))
@@ -338,7 +340,7 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
             return end("NOT_ROUTED_CLEAN", f"the routed database holds {sc['shorts']} net-to-net metal overlaps the router did not report "
                                            f"(eco2_short_scan.json; {'; '.join(sc['first'][:3])}): no finish / sign-off on a shorted route")
         try:
-            it["route_record"] = refresh_route_record(d)
+            it["route_record"] = refresh_route_record(d, eimg, EL.docker())
         except (OSError, ValueError) as e:
             return end("ERROR", f"route record refresh: {e}")
     if not r.get("routed"):

@@ -915,3 +915,592 @@ def test_p_python_running_computed_code_reaches_everything(tmp_path, name, gen):
 ])
 def test_python_exec_import_and_glob_aliases(line, dynamic):
     assert F.dynamic_line(Path("a.py"), line) == dynamic
+
+
+# ------------------------------------------------- FOREIGNGUARD-SCOPE (12-16): the scan reads EXECUTABLE KIT SOURCES
+# The live FAIL_PREFLOOR of 2026-12-16 13:19, kit
+# /srv/opentallas-scratch2/claude/S81-SVC-HPWL-ARMS/t6rs_armB/gen/svc_hi_dsdv_svc_rs__t6_rs: the lane's own hand-written
+# EVIDENCE_ONLY marker (extensionless, kit root, mode 664) quoted the runner's -e forwarding list IN PROSE, and the
+# generated-code tier read that sentence as a hand-written fix script.  The middle line is the one the receipt names:
+#   "EVIDENCE_ONLY: (OT_FLOW_TAG, OT_S1, OT_LAYOUT_RENDER, OT_GRT_RESID_MAX, OT_GRT_TRANSITION_MODE) and"
+EVIDENCE_ONLY = (
+    "EVIDENCE ONLY -- this kit is a record, not a build.\n"
+    "\n"
+    "  The knob could not be delivered any other way: run_kit.sh forwards only a fixed -e allowlist\n"
+    "  (OT_FLOW_TAG, OT_S1, OT_LAYOUT_RENDER, OT_GRT_RESID_MAX, OT_GRT_TRANSITION_MODE) and\n"
+    "  OT_GRT_LAYER_ADJ is not in it, so config.mk is the only route.\n")
+# what opened the text tier in that kit, and has nothing to do with the marker: a reached hook that writes a .tcl at run
+# time (the real kit's s81_vpw_bank.tcl:22 is `set f [open /work/vpw_bank_clock.tcl w]`)
+WRITES_TCL = 'set f [open /work/vpw_bank_clock.tcl w]\nputs $f "puts hi"\nclose $f\n'
+
+
+def test_fgs_the_live_false_refusal_a_marker_is_documentation_not_kit_code(tmp_path):
+    """FOREIGNGUARD-SCOPE 12-16.  The marker is still a positive for every part of the old rule -- the token is there,
+    on a line the tool's own reads() calls a read, in a kit whose reached code writes a .tcl -- and it is no longer a
+    finding, because prose is not an executable kit source.  A sentence cannot skip a step."""
+    k = _chained_kit(tmp_path, "evid", CHAIN, {"chain.tcl": WRITES_TCL, "EVIDENCE_ONLY": EVIDENCE_ONLY})
+    marker = (k / "EVIDENCE_ONLY").read_text()
+    assert F.reads(marker) == ["(OT_FLOW_TAG, OT_S1, OT_LAYOUT_RENDER, OT_GRT_RESID_MAX, OT_GRT_TRANSITION_MODE) and"]
+    assert any(F.makes_code(k / "chain.tcl", ln) for ln in F.code_lines((k / "chain.tcl").read_text()))
+    assert not os.access(k / "EVIDENCE_ONLY", os.X_OK) and not (k / "EVIDENCE_ONLY").suffix
+    assert F.foreign_guards(k) == [] and F.main(["check", str(k)]) == 0
+
+
+def test_fgs_the_same_kits_real_runner_still_refuses(tmp_path):
+    """the negative of the pair: move the very same guard into the .tcl the flow SOURCES and the launcher still refuses
+    the kit -- through the real LAUNCH_CHECK, exit 10, FAIL_PREFLOOR on disk."""
+    k = _chained_kit(tmp_path, "real", CHAIN, {
+        "chain.tcl": WRITES_TCL + "source /work/channel_reseat_a.tcl\n",
+        "channel_reseat_a.tcl": FIX, "EVIDENCE_ONLY": EVIDENCE_ONLY})
+    assert [g.split(":", 1)[0] for g in F.foreign_guards(k)] == ["channel_reseat_a.tcl"]
+    r = subprocess.run(["bash", "-c", F.LAUNCH_CHECK.format(s1f='"%s"' % Path(F.__file__).resolve(), kit='"%s"' % k)
+                        + "; echo LAUNCHED"], capture_output=True, text=True)
+    assert r.returncode == 10 and "LAUNCHED" not in r.stdout
+    assert "STAGE1-FOREIGN-GUARD" in (k / "FAIL_PREFLOOR").read_text()
+
+
+def test_fgs_rule5_admits_the_template_the_code_reads_and_only_that(tmp_path):
+    """rule 5 IS the change: with one writer in the kit, the template a reached code line names stays in scope and the
+    note nothing names drops out.  Both files carry the same guard text, byte for byte."""
+    k = _chained_kit(tmp_path, "tmpl", CHAIN, {
+        "chain.tcl": "exec python3 /work/gen.py\nsource /work/out.tcl\n",
+        "gen.py": "open('/work/out.tcl', 'w').write(open('/work/tmpl.in').read())\n",
+        "tmpl.in": FIX, "NOTE": FIX})
+    assert (k / "tmpl.in").read_text() == (k / "NOTE").read_text()
+    assert [g.split(":", 1)[0] for g in F.foreign_guards(k)] == ["tmpl.in"]
+    names = F.code_names((k / "gen.py").read_text())
+    assert "tmpl.in" in names and "NOTE" not in names
+
+
+def test_fgs_an_executable_fix_script_is_in_scope_without_any_writer(tmp_path):
+    """rule 4: chmod +x is how a kit says 'this file is run'.  No writer anywhere, so the generated-code tier never
+    opens; the execute bit alone has to put the hand-written fix in scope."""
+    body = 'if [ -n "$OT_S1" ]; then exit 0; fi\not_channel_reseat t5\n'
+    k = _chained_kit(tmp_path, "xbit", CHAIN, {"chain.tcl": "exec bash /work/fixes/reseat\n", "fixes/reseat": body})
+    assert not any(F.makes_code(k / "chain.tcl", ln) for ln in F.code_lines((k / "chain.tcl").read_text()))
+    assert F.foreign_guards(k) == []                        # mode 644, no suffix, no shebang: not a source
+    (k / "fixes" / "reseat").chmod(0o755)
+    assert [g.split(":", 1)[0] for g in F.foreign_guards(k)] == ["fixes/reseat"]
+
+
+@pytest.mark.parametrize("fn, body, mode, scope", [
+    ("fix.tcl", "reseat\n", 0o644, True),                   # 1 a flow code suffix
+    ("fix.sh", "reseat\n", 0o644, True),
+    ("config.mk", "export DESIGN_NAME = x\n", 0o644, True),  # 2 config.mk itself
+    ("hook", "#!/bin/sh\nreseat\n", 0o644, True),           # 3 a shebang, whatever the name
+    ("fix", "reseat\n", 0o755, True),                       # 4 the execute bit
+    ("EVIDENCE_ONLY", EVIDENCE_ONLY, 0o664, False),         # the live false refusal
+    ("NOTES.txt", EVIDENCE_ONLY, 0o644, False),
+    ("stage1_fast.jsonl", '{"foreign_guards": ["OT_S1"]}\n', 0o644, False),
+    ("flow.log", "STAGE1-FAST skip OT_S1\n", 0o644, False),
+    ("blob", "\x7fELF\x00\x00 OT_S1\n", 0o755, False),      # executable, but not text: not a source either
+])
+def test_fgs_executable_source_is_the_stated_criterion(tmp_path, fn, body, mode, scope):
+    """THE SCOPE RULE, rules 1-4, on real files: a reviewer who disagrees argues with this table"""
+    p = tmp_path / fn
+    p.write_bytes(body.encode("latin-1"))
+    p.chmod(mode)
+    assert F.executable_source(p, fn, fn, set()) is scope
+
+
+def test_fgs_a_scan_that_found_no_source_refuses_instead_of_passing(tmp_path):
+    """THE VACUOUS-CHECK RULE: scoping that examined NOTHING must not come back as 'no foreign guard'."""
+    k = tmp_path / "docs_only"
+    (k / "run").mkdir(parents=True)
+    (k / "EVIDENCE_ONLY").write_text(EVIDENCE_ONLY)
+    assert [g for g in F.foreign_guards(k) if "NO EXECUTABLE KIT SOURCE" in g]
+    assert F.main(["check", str(k)]) == 3
+    sizes = []
+    refuse, record = F.scan(k, sizes)
+    assert sizes == [] and len(refuse) == 1
+
+
+def test_fgs_the_check_reports_the_size_of_every_input_per_input(tmp_path, capsys):
+    """THE VACUOUS-CHECK RULE: the size of what was examined, per INPUT, measured against the files on disk."""
+    k = _chained_kit(tmp_path, "sz", CHAIN, {"chain.tcl": WRITES_TCL, "EVIDENCE_ONLY": EVIDENCE_ONLY})
+    sizes = []
+    F.scan(k, sizes)
+    byfile = {s["file"]: s for s in sizes}
+    assert set(byfile) == {"config.mk", "chain.tcl"}        # the marker was not examined, and does not claim to be
+    for rel, s in byfile.items():
+        p = k / rel
+        assert s["bytes"] == p.stat().st_size > 0           # the real file, not a number this test remembers
+        assert s["code_lines"] == len(F.code_lines(p.read_text())) > 0
+    assert F.main(["check", str(k)]) == 0
+    out = capsys.readouterr().out
+    for rel, s in byfile.items():
+        assert "STAGE1-FAST SCANNED %s scope=source live=1 bytes=%d code_lines=%d" % (
+            rel, s["bytes"], s["code_lines"]) in out
+    assert "STAGE1-FAST SCANNED 2 input(s)" in out
+
+
+# ---------------------------------------------- PR #106 review (12-16): a glob / directory read names no file, and must still scope
+# Reproduced against foreign_guards: a hand fix with no suffix, mode 644 and no shebang, reached by
+# `foreach f [glob /work/fixes/*] { source $f }`, was refused on main and launched on the narrowed head, because rule 5
+# admitted a file only when a reached line NAMED it as a token.  The glob's own pattern is now the scope.
+def _names(k):
+    return [g.split(":", 1)[0] for g in F.foreign_guards(k)]
+
+
+def test_fgs_a_hand_fix_sourced_through_a_directory_glob_still_refuses(tmp_path):
+    """review kit 1: extensionless, mode 644, no shebang, `source $f` over `glob /work/fixes/*`"""
+    k = _chained_kit(tmp_path, "glob1", CHAIN, {
+        "chain.tcl": WRITES_TCL + "foreach f [glob /work/fixes/*] {\n  source $f\n}\n",
+        "fixes/reseat": FIX, "EVIDENCE_ONLY": EVIDENCE_ONLY})
+    assert not os.access(k / "fixes" / "reseat", os.X_OK) and not (k / "fixes" / "reseat").suffix
+    assert _names(k) == ["fixes/reseat"]
+    assert F.main(["check", str(k)]) == 3
+
+
+def test_fgs_a_hand_fix_eval_read_over_a_glob_still_refuses(tmp_path):
+    """review kit 2: `eval [read [open $f]]` over `glob /work/*.fix`, file a.fix.  The marker beside it, carrying the
+    same token and matched by no pattern, stays out: the glob's own pattern is the scope, not the whole kit"""
+    k = _chained_kit(tmp_path, "glob2", CHAIN, {
+        "chain.tcl": WRITES_TCL + "foreach f [glob /work/*.fix] {\n  eval [read [open $f]]\n}\n",
+        "a.fix": FIX, "EVIDENCE_ONLY": EVIDENCE_ONLY, "NOTE": FIX})
+    assert _names(k) == ["a.fix"]
+
+
+def test_fgs_a_glob_that_matches_nothing_in_the_kit_admits_nothing(tmp_path):
+    """the narrowing survives a glob: a kit with a glob over *.fix and a prose marker is still not refused for the marker"""
+    k = _chained_kit(tmp_path, "glob3", CHAIN, {
+        "chain.tcl": WRITES_TCL + "foreach f [glob /work/*.fix] {\n  eval [read [open $f]]\n}\n",
+        "EVIDENCE_ONLY": EVIDENCE_ONLY, "NOTE": FIX})
+    assert _names(k) == []
+
+
+def test_fgs_the_glob_may_sit_on_another_line_than_the_read(tmp_path):
+    k = _chained_kit(tmp_path, "glob4", CHAIN, {
+        "chain.tcl": WRITES_TCL + "set fs [glob /work/fixes/*]\nforeach f $fs {\n  eval [read [open $f]]\n}\n",
+        "fixes/reseat": FIX})
+    assert _names(k) == ["fixes/reseat"]
+
+
+def test_fgs_a_directory_listing_scopes_like_a_glob(tmp_path):
+    k = _chained_kit(tmp_path, "glob5", CHAIN, {
+        "chain.tcl": WRITES_TCL + "foreach f [lsort [glob -directory /work/fixes *]] {\n  eval [read [open $f]]\n}\n",
+        "fixes/reseat": FIX})
+    assert _names(k) == ["fixes/reseat"]
+
+
+@pytest.mark.parametrize("line, want", [
+    ("foreach f [glob /work/fixes/*] { source $f }", {"fixes/*"}),
+    ("foreach f [glob /work/*.fix] { eval [read [open $f]] }", {"*.fix"}),
+    ("foreach f [glob fixes/a?.tcl] {", {"fixes/a?.tcl"}),
+    ("for f in /work/fixes/*; do . $f; done", {"fixes/*"}),
+    ("for p in os.listdir('/work/fixes'):", {"fixes/*"}),
+    ("expr {$a * $b}", set()),
+    ("set n [expr {$w*h}]", set()),                         # arithmetic, a name char on one side: not a pattern
+    ("regsub {s*export} $x y", set()),                      # a regexp is not a path or a listing                              # a bare wildcard on a line that lists nothing
+    ("# foreach f [glob /work/fixes/*] { source $f }", set()),   # a comment is not a code line
+    ("set x [glob /tmp/elsewhere/*]", set()),               # outside the kit
+    ("source /work/fixes/x.tcl", set()),                    # a static name is code_names' job, not a pattern
+])
+def test_fgs_code_globs_table(line, want):
+    assert F.code_globs(line + "\n") == want
+
+
+def test_fgs_code_names_reads_code_lines_only_and_both_path_forms():
+    """review: the inert mutations of code_names -- raw lines instead of code lines, and each path-suffix variant"""
+    names = F.code_names("# source /work/NOTE\nsource /work/fixes/x\n")
+    assert "NOTE" not in names and "work/NOTE" not in names               # a full-line comment names nothing
+    assert {"work/fixes/x", "x", "fixes/x"} <= names                       # the token, its last segment, its kit-relative form
+
+
+def test_fgs_a_template_named_only_by_a_file_outside_the_kit_is_scanned(tmp_path):
+    """review: the `outside` contribution to rule 5.  The kit's own code only SOURCES an absolute path outside the kit
+    and writes a .tcl (so the text tier opens); the template is named by the outside file alone."""
+    out = tmp_path / "shared_gen.tcl"
+    out.write_text("eval [read [open /work/tmpl.in]]\n")
+    k = _chained_kit(tmp_path, "outside", CHAIN, {"chain.tcl": WRITES_TCL + "source %s\n" % out, "tmpl.in": FIX, "NOTE": FIX})
+    assert _names(k) == ["tmpl.in"]
+
+
+def test_fgs_the_receipt_carries_what_was_scanned(tmp_path):
+    """review: both receipt fields.  apply() and check() write `scanned`, per input, measured against the file on disk"""
+    k = _chained_kit(tmp_path, "rcpt", CHAIN, {"chain.tcl": "source /work/channel_reseat_a.tcl\n", "channel_reseat_a.tcl": FIX})
+    assert F.main(["check", str(k)]) == 3
+    rec = json.loads((k / F.RECEIPT).read_text().splitlines()[-1])
+    assert rec["check"] == "refused" and rec["scanned"]
+    assert {s["file"] for s in rec["scanned"]} == {"config.mk", "chain.tcl", "channel_reseat_a.tcl"}
+    for s in rec["scanned"]:
+        assert s["bytes"] == (k / s["file"]).stat().st_size > 0 and s["scope"] == "source"
+    k2 = _chained_kit(tmp_path, "rcpt2", CHAIN, {"chain.tcl": "source /work/channel_reseat_a.tcl\n", "channel_reseat_a.tcl": FIX})
+    assert F.main(["apply", str(k2)]) == 3
+    rec = json.loads((k2 / F.RECEIPT).read_text().splitlines()[-1])
+    assert {s["file"] for s in rec["scanned"]} >= {"config.mk", "chain.tcl", "channel_reseat_a.tcl"}
+
+
+def test_fgs_a_glob_in_a_file_outside_the_kit_scopes_too(tmp_path):
+    """the outside file globs the directory; the kit's own code only sources it and writes a .tcl"""
+    out = tmp_path / "shared_loader.tcl"
+    out.write_text("foreach f [glob /work/fixes/*] {\n  eval [read [open $f]]\n}\n")
+    k = _chained_kit(tmp_path, "outglob", CHAIN, {"chain.tcl": WRITES_TCL + "source %s\n" % out, "fixes/reseat": FIX, "NOTE": FIX})
+    assert _names(k) == ["fixes/reseat"]
+
+
+def test_fgs_a_relative_glob_is_matched_on_the_file_name_too(tmp_path):
+    """a pattern without a directory (the flow's working directory is not the kit root) matches a nested file by its name"""
+    k = _chained_kit(tmp_path, "relglob", CHAIN, {
+        "chain.tcl": WRITES_TCL + "foreach f [glob ab*.fix] {\n  eval [read [open $f]]\n}\n",
+        "sub/abc.fix": FIX, "NOTE": FIX})
+    assert _names(k) == ["sub/abc.fix"]
+
+
+# ---------------------------------------------- PR #106 re-review (12-17): the directory or the file name lives in a variable
+def test_fgs_a_glob_over_a_directory_held_in_a_variable_still_refuses(tmp_path):
+    """re-review repro: `set d /work/fixes; foreach f [glob $d/*] { source $f }` was refused on main, launched on the head"""
+    k = _chained_kit(tmp_path, "var1", CHAIN, {
+        "chain.tcl": WRITES_TCL + "set d /work/fixes\nforeach f [glob $d/*] { source $f }\n",
+        "fixes/reseat": FIX, "EVIDENCE_ONLY": EVIDENCE_ONLY})
+    assert _names(k) == ["fixes/reseat"]
+
+
+def test_fgs_a_variable_directory_the_file_does_not_resolve_admits_every_text_file(tmp_path):
+    """the directory comes from the environment: it may be anything, so the glob's pattern is `*` -- generous on purpose,
+    being scanned costs nothing and not being scanned costs a skipped fix"""
+    k = _chained_kit(tmp_path, "var2", CHAIN, {
+        "chain.tcl": WRITES_TCL + "foreach f [glob $::env(FIXDIR)/*] { source $f }\n", "fixes/reseat": FIX})
+    assert _names(k) == ["fixes/reseat"]
+
+
+def test_fgs_a_file_name_built_from_a_variable_still_refuses(tmp_path):
+    """`${n}_fix` and `[file join /work/fixes $n]`: the name is computed, the directory and the suffix are not"""
+    k = _chained_kit(tmp_path, "var3", CHAIN, {
+        "chain.tcl": WRITES_TCL + "foreach n {a b} { source /work/fixes/${n}_fix }\n", "fixes/a_fix": FIX, "fixes/NOTE": FIX})
+    assert _names(k) == ["fixes/a_fix"]
+    k = _chained_kit(tmp_path, "var4", CHAIN, {
+        "chain.tcl": WRITES_TCL + "foreach n {a b} { source [file join /work/fixes $n] }\n", "fixes/a": FIX, "NOTE": FIX})
+    assert _names(k) == ["fixes/a"]
+
+
+def test_fgs_a_bare_variable_names_no_path_and_admits_nothing(tmp_path):
+    """the narrowing survives: `source $f` and `[glob ...]` with a bare variable argument admit nothing by themselves"""
+    k = _chained_kit(tmp_path, "var5", CHAIN, {
+        "chain.tcl": WRITES_TCL + "foreach f $files { source $f }\n", "EVIDENCE_ONLY": EVIDENCE_ONLY, "NOTE": FIX})
+    assert _names(k) == []
+
+
+def test_fgs_python_computed_names_admit_every_text_file(tmp_path):
+    """round 3: a file name a PYTHON line builds with os.path.join is not resolved, so the fallback scans every text file
+    (it was a stated limit; main refused this kit)"""
+    k = _chained_kit(tmp_path, "var6", CHAIN, {
+        "chain.tcl": "exec python3 /work/gen.py\nsource /work/out.tcl\n",
+        "gen.py": "import os, sys\nn = sys.argv[1]\nopen('/work/out.tcl', 'w').write(open(os.path.join('/work/tmpl', n)).read())\n",
+        "tmpl/x": FIX})
+    assert _names(k) == ["tmpl/x"]
+
+
+def test_fgs_python_fstring_glob_admits_every_text_file(tmp_path):
+    k = _chained_kit(tmp_path, "fstr", CHAIN, {
+        "chain.tcl": "exec python3 /work/gen.py\nsource /work/out.tcl\n",
+        "gen.py": "import glob\nd = 'fixes'\nfor f in glob.glob(f'/work/{d}/*'):\n    open('/work/out.tcl', 'a').write(open(f).read())\n",
+        "fixes/reseat": FIX})
+    assert _names(k) == ["fixes/reseat"]
+
+
+def test_fgs_cd_then_for_star_admits_every_text_file(tmp_path):
+    """`cd /work/fixes; for f in *; do . $f; done`: no line names a file"""
+    k = _chained_kit(tmp_path, "cdstar", CHAIN, {
+        "chain.tcl": WRITES_TCL + "exec sh /work/run.sh\n",
+        "run.sh": "cd /work/fixes\nfor f in *; do . $f; done\n", "fixes/reseat": FIX})
+    assert _names(k) == ["fixes/reseat"]
+
+
+def _shipped(name):
+    return next(Path(F.__file__).resolve().parents[2].glob("tools/*/" + name))
+
+
+@pytest.mark.parametrize("name", ["env_provenance.py", "kit_contract.py"])
+def test_fgs_a_kit_copied_shipped_tool_with_os_path_join_does_not_open_the_fallback(tmp_path, name):
+    """round 4, the 18-kit sample shape: generated kits carry byte-identical copies of these tools; their os.path.join lines are
+    not a loader.  The prose marker must stay out of scope (the 12-16 false refusal)."""
+    src = _shipped(name).read_text()
+    k = _chained_kit(tmp_path, "copy_" + name[:3], CHAIN, {
+        "chain.tcl": WRITES_TCL + "exec python3 /work/%s\n" % name, name: src, "EVIDENCE_ONLY": EVIDENCE_ONLY, "NOTE": FIX})
+    assert _names(k) == []
+    sizes = []
+    F.scan(k, sizes)
+    assert not any(s["fallback"] for s in sizes)
+
+
+def test_fgs_an_outside_shipped_tool_unchanged_opens_no_globs_or_fallback(tmp_path):
+    """the same exemption for a file outside the kit that reached code sources by absolute path"""
+    src = _shipped("kit_contract.py")
+    k = _chained_kit(tmp_path, "outship", CHAIN, {"chain.tcl": WRITES_TCL + "source %s\n" % src, "EVIDENCE_ONLY": EVIDENCE_ONLY, "NOTE": FIX})
+    sizes = []
+    F.scan(k, sizes)
+    if any(s["scope"] == "outside" for s in sizes):                      # only when reached code treats it as a loadable source
+        assert _names(k) == []
+
+
+STALE_KIT = Path(__file__).resolve().parent / "fixtures" / "stale_kit"
+
+
+def _stale_files():
+    """{kit file name: text}; `<kit>__name.txt` is `name` of that kit (two kits carry their own stale signoff.py / kit_contract.py)"""
+    return {p.name[:-4].split("__")[-1]: p.read_text() for p in sorted(STALE_KIT.glob("*.txt"))}
+
+
+def test_fgs_a_real_stale_generated_kit_tool_set_plus_the_prose_marker_still_launches(tmp_path):
+    """round 4, measured on 18 real hub kits: generated kits carry OLDER copies of the flow tools (bytes differ from the shipped
+    ones, so a hash skip cannot help) and kit scripts with `*` arithmetic, regexes and computed paths.  These files are copied
+    unchanged from S81-DSDV-PREFLOOR/nativeRF1Cold1217_nh/gen/dsdv_slice_lepe_nh_mus_C__t1, S81-OVFSTOP-10/codex1217/cluster/place1 (stale
+    signoff.py, kit_contract.py: they name /work in prefix-strips) and S81-ENG-RR/e-source-spread-1208 (lec_async.sh) (stored as .txt so the shipped-tool
+    index does not see them).  With the writer tier open and the 12-16 prose marker added the kit must launch."""
+    files = _stale_files()
+    assert len(files) == 10 and {"signoff.py", "kit_contract.py", "lec_async.sh"} <= set(files)
+    chain = WRITES_TCL + "".join("source /work/%s\n" % n for n in files if n.endswith(".tcl")) + \
+        "".join("exec python3 /work/%s\n" % n for n in files if n.endswith(".py")) + "exec sh /work/lec_async.sh\n"
+    k = _chained_kit(tmp_path, "stale", CHAIN, dict(files, **{"chain.tcl": chain, "EVIDENCE_ONLY": EVIDENCE_ONLY, "NOTE": FIX}))
+    for n in files:                                                 # none of them is a byte copy of a shipped tool
+        assert not F.shipped_identical(k / n), n
+    sizes = []
+    F.scan(k, sizes)
+    assert any(s["scope"] == "source" and s["file"] == "kit_modes.py" for s in sizes)
+    assert _names(k) == []
+    assert not any(s["fallback"] for s in sizes)
+
+
+def test_fgs_the_stale_tool_set_does_not_hide_a_real_loader(tmp_path):
+    chain = WRITES_TCL + "".join("source /work/%s\n" % n for n in _stale_files() if n.endswith(".tcl")) + "exec sh /work/load.sh\n"
+    k = _chained_kit(tmp_path, "stale2", CHAIN, dict(_stale_files(), **{
+        "chain.tcl": chain, "load.sh": "cd /work/fixes\nfor f in *; do . $f; done\n", "fixes/reseat": FIX, "NOTE": FIX}))
+    assert "fixes/reseat" in _names(k)
+
+
+@pytest.mark.parametrize("text, want", [
+    ('p = Path(kit) / w[len("/work/"):]\n', False),                      # a bare /work prefix strip (stale signoff.py)
+    ('p = Path(kd) / value.replace("/work/", "", 1)\n', False),         # (stale kit_contract.py)
+    ('if not all(hook=="/work/"+n or "source /work/"+n in hooktext for n in names):\n', False),
+    ('for f in os.listdir(os.environ["FIXDIR"]):\n', True),             # main refused: an environment-derived directory counts
+    ('d = os.environ.get("FIXDIR")\nfor f in os.listdir(d):\n', True),
+    ('for f in glob.glob(os.path.join(d, "*")):\n', False),             # a name `d` we know nothing about: a stated limit below
+    ('d = os.environ.get("X")\nprint(d)\nfor f in os.listdir("/work/fixes"):\n', False),
+    ('for f in glob.glob(os.path.join(os.environ["D"], "fixes", "*")):\n', True),
+    ('open(os.path.join("/work", n)).read()\n', True),
+])
+def test_fgs_reads_unnamed_needs_a_reading_word_with_the_work_path_or_an_env_dir(text, want):
+    assert bool(F.reads_unnamed(text)) is want
+
+
+@pytest.mark.parametrize("line, want", [
+    ("set i [lsearch -glob $names *s]", set()),                  # a pattern over a list
+    ("def f(*args, **kw): return find(**kw)", set()),
+    ("g = lambda *a: walk(*a)", set()),
+    ("for f in sorted((k / 'rtl').rglob('*')):", set()),         # Python listing of a directory not tied to /work
+    ("for f in glob.glob(os.path.join(root, '*', 'base')):", set()),
+    ("for f in sorted(Path('/work/fixes').rglob('*')):", {"*", "fixes/*"}),
+    ("foreach f [glob *] { source $f }", {"*"}),                 # Tcl: unchanged
+])
+def test_fgs_code_globs_noise_table(line, want):
+    assert F.code_globs(line + "\n") == want
+
+
+PY_HEAD = "import os, sys, glob\nfrom pathlib import Path\n"
+PY_LOADERS = {                     # every one is refused on main; round 7: a Python loader that assigns a /work literal or reads the environment
+    "listdir_var": "d = '/work/fixes'\nfor n in os.listdir(d):\n    exec(open(os.path.join(d, n)).read())\n",
+    "walk_var": "d = '/work/fixes'\nfor r, ds, fs in os.walk(d):\n    for n in fs:\n        exec(open(os.path.join(r, n)).read())\n",
+    "path_glob_var": "d = '/work/fixes'\nfor p in Path(d).glob('*'):\n    exec(p.read_text())\n",
+    "glob_join_var": "d = \"/work/fixes\"\nfor p in glob.glob(os.path.join(d, '*')):\n    exec(open(p).read())\n",
+    "rglob_path_var": "d = Path('/work/fixes')\nfor p in d.rglob('*'):\n    exec(p.read_text())\n",
+    "glob_plain_var": "d = '/work/fixes'\nfor p in glob.glob(d + '/*'):\n    exec(open(p).read())\n",
+    "join_assigned_var": "d = os.path.join('/work', 'fixes')\nfor n in os.listdir(d):\n    exec(open(os.path.join(d, n)).read())\n",
+    "chained_literal": "base = Path('/work')\nd = base / 'fixes'\nfor p in d.glob('*'):\n    exec(p.read_text())\n",
+    "chained_join": "base = '/work'\nd = os.path.join(base, 'fixes')\nfor n in os.listdir(d):\n    exec(open(os.path.join(d, n)).read())\n",
+    "env_var_no_work": "d = os.environ.get('FIXDIR')\nfor n in os.listdir(d):\n    exec(open(os.path.join(d, n)).read())\n",
+    "env_direct": "for n in os.listdir(os.environ['FIXDIR']):\n    exec(open(n).read())\n",
+    "argv_scandir": "for e in os.scandir(sys.argv[1]):\n    exec(open(e.path).read())\n",
+}
+
+
+@pytest.mark.parametrize("name", sorted(PY_LOADERS))
+def test_fgs_a_python_loader_main_refused_is_still_refused(tmp_path, name):
+    k = _chained_kit(tmp_path, "pyl_" + name, CHAIN, {
+        "chain.tcl": WRITES_TCL + "exec python3 /work/l.py\n", "l.py": PY_HEAD + PY_LOADERS[name], "fixes/reseat": FIX})
+    assert "fixes/reseat" in _names(k)
+
+
+def test_fgs_a_python_literal_assignment_is_substituted_into_later_uses_only(tmp_path):
+    lines = F._py_literals_substituted(F.code_lines("d = '/work/fixes'\nx = os.listdir(d)\ny = os.listdir(kd)\nd2 = d\n"))
+    assert lines[1] == "x = os.listdir('/work/fixes')" and lines[2] == "y = os.listdir(kd)"
+    lines = F._py_literals_substituted(F.code_lines("d = os.path.join('/work', 'fixes')\nglob.glob(d + '/*')\n"))
+    assert lines[1] == "glob.glob('/work/fixes' + '/*')"
+    # a name never assigned a /work literal stays a name (the stale kit_contract.py: `kd.glob('*')` with kd a parameter)
+    assert F._py_literals_substituted(F.code_lines("def f(kd):\n    return kd.glob('*')\n"))[1].strip() == "return kd.glob('*')"
+
+
+@pytest.mark.parametrize("body", [
+    "d = sys.argv[1]\nfor n in os.listdir(d):\n    exec(open(os.path.join(d, n)).read())\n",
+    "run = sys.argv[1:]\nfor n in os.listdir('.'):\n    exec(open(n).read())\n",
+    "def load(kd):\n    for p in Path(kd).glob('*'):\n        exec(p.read_text())\n",
+])
+def test_fgs_the_python_launch_limits_are_pinned(tmp_path, body):
+    """PR #106 follow-up: the three shapes main refused that this rule cannot tell from the stale tools' own listings (see the
+    LIMITS paragraph of _py_literals_substituted); pinned so a change is noticed, not decided by accident"""
+    k = _chained_kit(tmp_path, "lim", CHAIN, {
+        "chain.tcl": WRITES_TCL + "exec python3 /work/l.py\n", "l.py": PY_HEAD + body, "fixes/reseat": FIX})
+    assert "fixes/reseat" not in _names(k)
+
+
+def test_fgs_python_listing_of_a_variable_directory_is_a_stated_limit(tmp_path):
+    """STATED LIMIT (rounds 5-7, narrowed): a directory held in a variable that is NOT assigned a /work literal or an environment
+    value in the file (a parameter, `kd`, an argv slice) cannot be told from the stale tools' own listings (kit_contract.py does
+    exactly this); it is not scanned.  A /work literal assignment and an environment value ARE resolved (tests above)."""
+    k = _chained_kit(tmp_path, "pylimit", CHAIN, {
+        "chain.tcl": "exec python3 /work/gen.py\nsource /work/out.tcl\n",
+        "gen.py": "import sys\nfrom pathlib import Path\nd = Path(sys.argv[1])\ntext = ''.join(p.read_text() for p in d.glob('*'))\nopen('/work/out.tcl', 'w').write(text)\n",
+        "fixes/reseat": FIX})
+    assert _names(k) == []
+
+
+def test_fgs_a_format_built_python_path_still_refuses(tmp_path):
+    """`glob.glob('/work/{}/*'.format(d))` was refused on main; dropping `.format(` had launched it (round 4)"""
+    k = _chained_kit(tmp_path, "fmt", CHAIN, {
+        "chain.tcl": "exec python3 /work/gen.py\nsource /work/out.tcl\n",
+        "gen.py": "import glob\nfor f in glob.glob('/work/{}/*'.format('fixes')):\n    open('/work/out.tcl', 'a').write(open(f).read())\n",
+        "fixes/reseat": FIX})
+    assert _names(k) == ["fixes/reseat"]
+
+
+def test_fgs_a_modified_copy_of_a_shipped_tool_is_not_exempt(tmp_path):
+    src = _shipped("env_provenance.py").read_text() + "\nopen(os.path.join('/work', sys.argv[1]))\n"
+    k = _chained_kit(tmp_path, "modcopy", CHAIN, {
+        "chain.tcl": WRITES_TCL + "exec python3 /work/env_provenance.py\n", "env_provenance.py": src, "NOTE": FIX})
+    assert _names(k) == ["NOTE"]
+
+
+def test_fgs_a_kit_script_with_os_path_join_but_no_work_or_writer_context_does_not_trigger(tmp_path):
+    k = _chained_kit(tmp_path, "noctx", CHAIN, {
+        "chain.tcl": WRITES_TCL + "exec python3 /work/h.py\n", "h.py": "import os\nopen(os.path.join('a', 'b'))\n",
+        "NOTE": FIX})
+    # h.py is a kit script: it names no /work and writes nothing, so its join is not a loader of unnamed files
+    assert _names(k) == []
+
+
+def test_fgs_the_fallback_names_the_line_that_opened_it_in_the_receipt(tmp_path):
+    k = _chained_kit(tmp_path, "rcptfb", CHAIN, {
+        "chain.tcl": WRITES_TCL + "exec sh /work/run.sh\n",
+        "run.sh": "cd /work/fixes\nfor f in *; do . $f; done\n", "fixes/reseat": FIX})
+    sizes = []
+    refuse, record = F.scan(k, sizes)
+    assert {s["file"]: s["fallback"] for s in sizes}["run.sh"] == "for f in *; do . $f; done"
+    assert any("run.sh" in r and "for f in *" in r for r in record)
+    assert F.main(["check", str(k)]) == 3
+    rec = json.loads((k / F.RECEIPT).read_text().splitlines()[-1])
+    assert any(s.get("fallback") for s in rec["scanned"])
+
+
+def test_fgs_an_outside_loader_with_unnamed_reads_admits_every_text_file(tmp_path):
+    out = tmp_path / "shared_loader2.tcl"
+    out.write_text("cd /work/fixes\nfor f in *; do . $f; done\n")
+    k = _chained_kit(tmp_path, "outfall", CHAIN, {"chain.tcl": WRITES_TCL + "source %s\n" % out, "fixes/reseat": FIX})
+    assert _names(k) == ["fixes/reseat"]
+
+
+def test_fgs_the_fallback_does_not_widen_a_kit_that_names_static_paths(tmp_path):
+    k = _chained_kit(tmp_path, "static", CHAIN, {
+        "chain.tcl": WRITES_TCL + "set n [expr {$a * $b}]\nsource /work/a.fix\n", "a.fix": FIX, "NOTE": FIX})
+    assert _names(k) == ["a.fix"]
+
+
+@pytest.mark.parametrize("text, want", [
+    ("cd /work/fixes\nfor f in *; do . $f; done\n", True),
+    ("cd d\nfor f in a *; do . $f; done\n", True),
+    ("(cd /work/fixes; for f in *; do . $f; done)\n", True),
+    ("for f in /work/a *; do . $f; done\n", True),               # the line itself names /work
+    ("for f in *; do . $f; done\n", False),                    # no cd, no /work: a loop over the working directory of a tool
+    ("glob.glob('/work/{}/*'.format(d))\n", True),            # .format( pinned (main refuses it)
+    ("print('{}/*'.format(d), open(os.path.join(a, b)))\n", False),   # no /work on the line
+    ("for f in /work/fixes/*; do . $f; done\n", False),
+    ("glob.glob(f'/work/{d}/*')\n", True),
+    ("open(os.path.join('/work', n))\n", True),
+    ("open('/work/' + n)\n", True),
+    ("open('/work/%s' % n)\n", True),
+    ("open('/work/a.txt')\n", False),
+    ("x = os.path.join('a', 'b')\n", False),            # joins, reads nothing
+    ("# for f in *; do . $f; done\n", False),
+    ("set n [expr {$a * $b}]\n", False),
+])
+def test_fgs_reads_unnamed_table(text, want):
+    assert bool(F.reads_unnamed(text)) is want
+
+
+def test_fgs_receipt_scope_labels_named_text_and_outside(tmp_path):
+    """round 3: pin the two scope labels this PR adds"""
+    out = tmp_path / "shared_gen.tcl"
+    out.write_text("eval [read [open /work/tmpl.in]]\n")
+    k = _chained_kit(tmp_path, "scopes", CHAIN, {"chain.tcl": WRITES_TCL + "source %s\n" % out, "tmpl.in": FIX})
+    sizes = []
+    F.scan(k, sizes)
+    by = {s["file"]: s["scope"] for s in sizes}
+    assert by["tmpl.in"] == "named-text" and by[str(out)] == "outside" and by["chain.tcl"] == "source"
+
+
+@pytest.mark.parametrize("text, want", [
+    ("set d /work/fixes\nforeach f [glob $d/*] { source $f }\n", {"fixes/*"}),
+    ("d=/work/fixes\nfor f in $d/*; do . $f; done\n", {"fixes/*"}),
+    ("foreach f [glob $d/*] { source $f }\n", {"*"}),
+    ("source /work/fixes/${n}_fix\n", {"fixes/*_fix"}),
+    ("source [file join /work/fixes $n]\n", {"fixes/*"}),
+    ("foreach f [glob [file join /work/fixes *]] { x }\n", {"fixes/*"}),
+    ("source $f\n", set()),
+])
+def test_fgs_code_globs_variables_table(text, want):
+    assert F.code_globs(text) == want
+
+
+def test_fgs_a_file_with_thousands_of_path_constants_scans_fast():
+    """one pass per line, not one regex per tracked name: 5,000 /work constants used 3 s per 400 before; must be < 2 s"""
+    import time
+    body = "".join("p%d = '/work/d%d'\nq%d = os.path.join(p%d, 'x')\n" % (i, i, i, i) for i in range(2500))
+    body += "".join("print(os.listdir(p%d))\n" % i for i in range(0, 2500, 5))
+    t0 = time.time()
+    lines = F._py_literals_substituted(F.code_lines(body))
+    assert time.time() - t0 < 2.0
+    assert "print(os.listdir('/work/d5'))" in lines and "q7 = os.path.join(p7, 'x')" in lines
+    t0 = time.time()
+    F.code_globs(body)
+    F.reads_unnamed(body)
+    assert time.time() - t0 < 4.0
+
+
+# PR #277 review: the substitution rule pinned input by input (an independent differential showed old == new; these make the
+# guards of PY_NAME -- not after a word char, `.` / `$`, a quote or `/`; not an assignment target `=` but `==` is -- red when loosened)
+_SUBST_SETUP = "d = '/work/fixes'"
+
+
+@pytest.mark.parametrize("line, want", [
+    ("os.listdir(d)", "os.listdir('/work/fixes')"),
+    ("print(d, d)", "print('/work/fixes', '/work/fixes')"),
+    ("os.listdir(d2)", "os.listdir(d2)"),                           # a name that is a prefix of another
+    ("x.d.glob('*')", "x.d.glob('*')"),                             # attribute access
+    ("base.d", "base.d"),
+    ("print('d')", "print('d')"),                                   # a name inside a string: the quote guard
+    ('print("d")', 'print("d")'),
+    ("f'{d}/x'", "f'{'/work/fixes'}/x'"),                           # an f-string field is a use
+    ("f(d=d)", "f(d='/work/fixes')"),                               # a keyword is not a use, its value is
+    ("d\u00e9 = 1", "d\u00e9 = 1"),                                 # a unicode identifier is one token
+    ("\u00e9d = 1", "\u00e9d = 1"),
+    ("d = d + '/x'", "d = '/work/fixes' + '/x'"),                   # assignment and use on one line: the target stays
+    ("d == 1", "'/work/fixes' == 1"),                               # == is a comparison, a use
+    ("d != 1", "'/work/fixes' != 1"),
+    ("d += 1", "'/work/fixes' += 1"),
+    ("x == d", "x == '/work/fixes'"),
+    ("echo $d", "echo $d"),                                         # a shell variable
+    ("os.listdir(x/d)", "os.listdir(x/d)"),                         # a path component
+    ("os.listdir('/work/d')", "os.listdir('/work/d')"),             # the literal contains the name
+    ("1d", "1d"), ("d1", "d1"), ("_d", "_d"), ("d_", "d_"),         # word characters either side
+])
+def test_fgs_python_substitution_edge_table(line, want):
+    assert F._py_literals_substituted([_SUBST_SETUP, line])[1] == want
+
+
+@pytest.mark.parametrize("setup, line, want", [
+    (["d = '/work/fixes'", "e = os.path.join(d, 'x')"], "os.listdir(e)", "os.listdir('/work/fixes/x')"),   # chain order
+    (["s = '/work/my dir'"], "os.listdir(s)", "os.listdir('/work/my dir')"),                                 # a space
+    ([r"b = '/work/a\\b'"], "os.listdir(b)", r"os.listdir('/work/a\\b')"),                                  # a backslash
+    (["a = '/work'; d = os.path.join(a,'fixes')"], "os.listdir(d)", "os.listdir(d)"),                        # known limit: a same-line chain
+])
+def test_fgs_python_substitution_chain_table(setup, line, want):
+    assert F._py_literals_substituted(setup + [line])[-1] == want

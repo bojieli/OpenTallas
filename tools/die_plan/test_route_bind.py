@@ -408,8 +408,8 @@ def test_receipt_for_these_bytes_binds_only_while_its_evidence_verifies(tmp_path
     k = Kit(tmp_path)
     p = odb(k.base / "6_final.odb")
     (tmp_path / "r.rpt").write_text("")
-    (tmp_path / "r.log").write_text("routed\n")
-    RB.router_receipt(p, tmp_path / "r.rpt", "t", tmp_path / "r.log", antenna=0)
+    (tmp_path / "r.log").write_text("routed\n[INFO DRT-0199]   Number of violations = 0\n")
+    RB.router_receipt(p, tmp_path / "r.rpt", "t", tmp_path / "r.log", antenna=0, obstructions=0)
     rec, c = k.signoff()
     assert (c["verdict"], c["binding"]) == ("PASS", "BOUND-RECEIPT") and drc_clear(rec)
     rpt = next(k.base.glob("route_binding.*.drc.rpt"))
@@ -494,21 +494,24 @@ def test_keep_routed_carries_the_anchored_checkpoint_or_says_it_cannot(tmp_path)
     assert "SystemExit" not in m4[m4.index("RB.keep_routed"):m4.index('(B / "5_2_route.odb").unlink()')]              # it only warns
 
 
-def test_eco2_refresh_writes_a_router_receipt_with_its_report_and_log(tmp_path):
+def test_eco2_refresh_writes_a_router_receipt_with_its_report_and_log(tmp_path, monkeypatch):
     sys.path.insert(0, str(HERE / "eco2"))
     import eco2
     import route_bind as RB
+    probed = []
+    monkeypatch.setattr(RB, "obstruction_count", lambda odb, image, **kw: probed.append((Path(odb).name, image, kw.get("docker"))) or 3)   # a container
     b = tmp_path / "run/results/asap7/x/base"
     b.mkdir(parents=True)
     odb(b / "5_2_route.odb")
     (b / "eco2_result.json").write_text(json.dumps(dict(routed=True, drvs=0, antenna_nets=0)))
     (b / "eco2_drc.rpt").write_text("")
     (tmp_path / "eco2.log").write_text("OT_ECO2 DRT violations 0\n")
-    eco2.refresh_route_record(tmp_path)
+    eco2.refresh_route_record(tmp_path, "KITIMG", "sudo docker")
+    assert probed == [("5_2_route.odb", "KITIMG", "sudo docker")]              # the receipted file, in the kit image, with the host docker
     e = RB.receipts(b)[0]
-    assert e["kind"] == "router" and RB.verified_entry(b, e) and e["antenna"] == 0
+    assert e["kind"] == "router" and e["antenna"] == 0 and RB.verified_entry(b, e) and e["obstructions"] == 3 and isinstance(e["obstructions"], int)
     for tool in ("capskew_eco_run.py", "hold_eco_internal_run.py"):
-        assert re.search(r'RB\.router_receipt\(b2 / "6_final\.odb".*\n?.*route\.log', (HERE / tool).read_text()), tool
+        assert re.search(r'RB\.router_receipt\(b2 / "6_final\.odb".*\n?.*route\.log.*(\n\s*)?.*obstructions=obs_out\)', (HERE / tool).read_text()), tool
 
 
 # ---- failures (S1-10, S3) -------------------------------------------------------------------------------------------
@@ -964,15 +967,18 @@ def test_a_new_kit_whose_hook_cannot_be_wrapped_is_reported_and_still_generated(
 
 
 @pytest.mark.parametrize("prehook", [True, False])
-def test_a_late_eco_pass_leaves_a_router_receipt_the_signoff_verifies(tmp_path, prehook):
+def test_a_late_eco_pass_leaves_a_router_receipt_the_signoff_verifies(tmp_path, prehook, monkeypatch):
     import eco_loop as E
     import route_bind as RB
+    probed = []
+    monkeypatch.setattr(RB, "obstruction_count", lambda odb, image, **kw: probed.append((Path(odb).name, image, kw.get("docker"))) or 0)
+    monkeypatch.setattr(E, "docker", lambda: "DK")
     k = Kit(tmp_path, config="export POST_DETAIL_ROUTE_TCL = /work/edit.tcl\n")
     (k.kit / "edit.tcl").write_text("set x 1\n")
     p = odb(k.base / "5_2_route.odb", extra_path="NEW M2 ( 270 135 ) RECT ( -23 -9 0 9 )")     # as the hook left it
     if prehook:
         q = odb(k.base / "5_2_route.prehook.odb")
-        k.log(p, prehook=q)
+        k.log(p, "[INFO DRT-0199]   Number of violations = 0.\n", prehook=q)
     else:
         k.log(p)
     got = E.pass_route_receipt(k.kit)
@@ -980,6 +986,9 @@ def test_a_late_eco_pass_leaves_a_router_receipt_the_signoff_verifies(tmp_path, 
         assert "edits and no pre-hook" in got["skipped"]
         return
     assert got["odb"].endswith("5_2_route.prehook.odb") and got["drc"] == 0
+    assert probed == [("5_2_route.prehook.odb", E.kit_image(k.kit, E.IMAGE), "DK")]       # `odb` (the receipted file), not 5_2_route.odb
+    e = RB.receipts(k.base)[0]
+    assert e["obstructions"] == 0 and RB.verified_entry(k.base, e)                         # eco_loop measures the count it passes
     f = odb(k.base / "6_final.odb", fillers=1)
     rec, c = k.signoff()
     assert (c["verdict"], c["binding"]) == ("PASS", "BOUND-GEOMETRY") and drc_clear(rec)
@@ -1130,3 +1139,22 @@ def test_a_corner_to_corner_same_net_gap_is_not_exempt():
     assert not G.notch_clear((100, 18, 110, 28), [(0, 0, 100, 18), (110, 28, 200, 46)], 18)      # 14 nm across the corner
     assert G.notch_clear((100, 18, 130, 40), [(0, 0, 100, 18), (130, 40, 200, 58)], 18)           # far enough
     assert G.notch_clear((100, 18, 110, 28), [(0, 0, 100, 18), (110, 28, 200, 46), (90, 10, 120, 36)], 18)      # filled: no gap
+
+
+def test_the_router_receipt_carries_the_open_and_checked_net_counts(tmp_path):
+    """R84: a repair that lost wires passes every marker count; the receipt now carries the open-net check's numbers (None when not measured)"""
+    import route_bind as RB
+    k = Kit(tmp_path)
+    p = odb(k.base / "6_final.odb")
+    (tmp_path / "r.rpt").write_text("")
+    (tmp_path / "r.log").write_text("routed\n[INFO DRT-0199]   Number of violations = 0\n")
+    RB.router_receipt(p, tmp_path / "r.rpt", "t", tmp_path / "r.log", antenna=0, obstructions=0, open_nets=0, nets_checked=1234)
+    e = json.loads((k.base / "route_binding.json").read_text())["entries"][-1]
+    assert (e["open_nets"], e["nets_checked"]) == (0, 1234)
+    RB.router_receipt(p, tmp_path / "r.rpt", "t2", tmp_path / "r.log", antenna=0, obstructions=0)                 # not measured: None, never 0
+    e = json.loads((k.base / "route_binding.json").read_text())["entries"][-1]
+    assert (e["open_nets"], e["nets_checked"]) == (None, None)
+    import re
+    src = (HERE / "route_bind.py").read_text()
+    assert re.search(r'open_nets=o\["open"\], nets_checked=o\.get\("checked"\)[,)]', src)                       # check_only passes the open check's numbers
+

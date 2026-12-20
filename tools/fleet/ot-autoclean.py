@@ -97,6 +97,15 @@ def guard_refuse(path, trimmed_dirs=None):
     return _dg.refuse(path, trimmed_dirs=trimmed_dirs)
 
 
+def live_now_refuse(path):
+    """FLEET-FIX 12-19 (PR-REVIEW-355-R2): one FRESH process/container scan per tree immediately before rm_tree, as ot-delete does.
+    guard_refuse() may answer from a cached scan; a holder that started after that answer (a live 67 GB replicate partial) must still stop
+    the whole-tree delete.  ~70 ms, once per tree, never per file."""
+    if _dg is None:
+        return "ot_delete_guard module missing (fail closed)"
+    return _dg.live_usage_refusal(path, fresh=True)
+
+
 def unseal_dirs(top):
     """FLEET-R3 12-03: sealed attempt dirs (mode 555, e.g. ff_exact_tool/ff_exact) made every class-a delete of their attempt
     fail with Permission denied (epyc8 175 GB, epyc10 53 GB).  Restore owner write on the directories this user owns below a
@@ -2403,6 +2412,9 @@ class Job:
             except (OSError, AttributeError):
                 pass
             if cls == "a":
+                _lr = live_now_refuse(f)                  # a holder that appeared after guard_refuse (fresh scan, once per tree)
+                if _lr:
+                    raise OSError("delete guard: live holder: " + _lr)
                 _, size, _ = tree_info_c(f)
                 unseal_dirs(f)                            # only here: after the emergency hold and the delete guard
                 kept = self.keep_reports(f)

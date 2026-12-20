@@ -1,5 +1,6 @@
 """tally_marks: layout-to-be-replaced, signed-flag database verification and equivalence-pending marks (RECORDS-HYGIENE 12-08)."""
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -12,7 +13,7 @@ A, B = "a" * 64, "b" * 64
 
 
 def row(unit, die="QC", stage1="yes", basis="EVIDENCE", **kw):
-    return dict(dict(die=die, unit=unit, stage1=stage1, basis=basis, signed="no", record="", odb_sha256=""), **kw)
+    return dict(dict(die=die, unit=unit, stage1=stage1, basis=basis, signed="no", record="", odb_sha256="", drc_router="0.0"), **kw)
 
 
 def lanes_dir(tmp_path, **files):
@@ -146,7 +147,10 @@ def test_a_routed_record_needs_a_pin_pair_check_of_its_database():              
         res = new()
         T.drop_unswept(res, rec, swept)
         assert res["routed"] is routed, (rec, swept)
-        assert routed or res["reason"] == T.NO_PIN_PAIR
+        # PR #100: a stored scan with no scanner_version is older than any current scanner, so a dropped record carrying one says "re-scan pending"
+        # (no version recorded) instead of "no pin-pair scan"; a record with no scan at all still says NO_PIN_PAIR
+        has_old_scan = isinstance((rec.get("checks") or {}).get("short_scan") or rec.get("short_scan"), dict)
+        assert routed or res["reason"] == (T.NO_PIN_PAIR_RESCAN_NOVER if has_old_scan else T.NO_PIN_PAIR), (rec, res["reason"])
     # COUNT-CHANGES flap fix (12-15): the gate must run in the early window too -- hash_bound True, routed False, reason
     # still one of stage1_tally.EXPORT_ONLY_OK's own allowed soft labels because this record's OWN router-DRC evidence
     # simply has not landed yet (this is exactly the live state ~20 kv3_pc/kv3_pc_v1 records flapped through, 10-15x/day)
@@ -342,7 +346,7 @@ def test_drc_fail_signed_units_are_counted_apart():
 def test_three_number_table_per_die_and_drc_three_way():
     sha = lambda c: c * 64
     M._SWEEP.clear(); M._SWEEP.update({sha("a"): 0, sha("b"): 3})
-    base = dict(stage1="yes", signed="no", die_obligation="", odb_sha256="")
+    base = dict(stage1="yes", signed="no", die_obligation="", odb_sha256="", drc_router="0.0")
     rows = [dict(base, die="QC", signed="yes", odb_sha256=sha("a")), dict(base, die="QC", signed="yes", die_obligation="DRC FAIL: 2 real markers", odb_sha256=sha("a")),
             dict(base, die="QC", signed="yes", odb_sha256=sha("b")), dict(base, die="QC", signed="yes", odb_sha256=sha("c")),
             dict(base, die="KV"), dict(base, die="S81", signed="yes"), dict(base, die="HBM", signed="yes")]
@@ -368,23 +372,23 @@ def test_provisional_waiver_line_lists_only_coord_provisional_rows(tmp_path):
 
 def test_one_drc_fail_set_and_db_gone_and_headline_counts():
     sha = lambda c: c * 64
-    M._SWEEP.clear(); M._SWEEP.update({sha("a"): 0, sha("b"): 3}); M._GONE.clear(); M._GONE.add("u_gone")
-    base = dict(stage1="yes", signed="yes", die_obligation="", odb_sha256="")
+    M._SWEEP.clear(); M._SWEEP.update({sha("a"): 0, sha("b"): 3})
+    base = dict(stage1="yes", signed="yes", die_obligation="", odb_sha256="", drc_router="0.0")
     rows = [dict(base, die="QC", unit="q1", odb_sha256=sha("a")), dict(base, die="QC", unit="q2", odb_sha256=sha("b")),
             dict(base, die="S81", unit="u_gone", odb_sha256=sha("c")), dict(base, die="S81", unit="s2", die_obligation="DIE-PAD-HITS 5 pg")]
     assert M.drc_counts(rows) == (1, 2, 1)
     assert M.drc_fail_alt(rows) == (3, 1) and (M.drc_fail_line(rows)[0], M.drc_fail_line(rows)[1].split(";")[0]) == (1, "QC 1")      # strict total = signed - fail = the table's DRC number
+    rows[2]["bytes_gone"] = "counted bytes have zero verified copies: x"
     assert [r["unit"] for r in rows if M.db_gone(r)] == ["u_gone"] and len(M.current_gate_routed(rows)) == 3
-    M._SWEEP.clear(); M._GONE.clear()
+    M._SWEEP.clear()
 
-def test_set_sweep_reads_the_s81_results_file_and_set_dbgone_the_30_list(tmp_path):         # R58 item 4
+def test_set_sweep_reads_the_s81_results_file(tmp_path):         # R58 item 4
     ev = tmp_path / "evidence"; (ev / "SIGNED-DRC-SWEEP2").mkdir(parents=True)
     (ev / "SIGNED-DRC-SWEEP2" / "results.tsv").write_text("a\t" + "a" * 64 + "\tOK\t0\n")
     (ev / "S81-DRC-SWEEP-RESULTS.tsv").write_text("unit\tsha256\tstatus\treal\nu1\t" + "b" * 64 + "\tOK\t4\nu2\t" + "c" * 64 + "\tFAILED\t0\n")
     (ev / "S81-SIGNED-DB-GONE-30.tsv").write_text("unit\tsha256\treason\nu_gone\t" + "d" * 64 + "\tx\n")
     assert M.set_sweep(tmp_path) == 2 and M._SWEEP["b" * 64] == 4 and "c" * 64 not in M._SWEEP     # only status OK rows
-    assert M.set_dbgone(tmp_path) == 1 and "u_gone" in M._GONE
-    M._SWEEP.clear(); M._GONE.clear()
+    M._SWEEP.clear()
 
 
 def test_set_sweep_reads_the_s81_lane_mirror_and_fam_record_results(tmp_path):
@@ -421,69 +425,280 @@ def test_unjudged_fam_zero_is_labelled_in_published_tally(tmp_path):
     assert "FAM-RECORD-DRC UNJUDGED on 1 routed" in (lanes / "PUBLISHED-COUNT.txt").read_text()
 
 
-SYN = "e" * 64                                   # a synthetic second unit: slw_fe_v1 turned out to have bytes on AGIdock (COORD correction 12-17)
+SYN = "e" * 64                                   # a synthetic unit with zero verified copies in the census
 COLL = "58a9891160cc238b5f8d699a294494899277c63e2f73b47996da5efe08ff3a6a"
+CEN = "2026-12-18\tfleet+rtx-pro+AGIdock all path forms+zst, size then sha256\t0"
+HEAD6 = "die\tunit\tsha256\treason\tcensus_date\tmethod\tverified_copies\n"
 
 
-def _gone_file(tmp_path):
+def _gone_file(tmp_path, *lines):
     ev = tmp_path / "evidence"
     ev.mkdir(exist_ok=True)
-    (ev / "COUNTED-BYTES-GONE.tsv").write_text(
-        "die\tunit\tsha256\treason\nQC\tsynthetic_gone_unit\t%s\tsynthetic second row\n"
-        "QC\tcoll_ft__cla4a25d77\t%s\tnot on AGIdock (plain dir holds 410e8ce44e30), no fleet copy of 58a9891160cc (COUNT-AUDIT 12-17)\n" % (SYN, COLL))
+    (ev / "COUNTED-BYTES-GONE.tsv").write_text(HEAD6 + "".join(lines))
 
 
-def test_counted_bytes_not_on_the_fleet_is_a_mark_bound_to_the_sha_and_no_count_change(tmp_path):
-    """COORD 12-17: coll_ft__cla4a25d77 is counted AND signed with no verified bytes anywhere (the one real unit; a synthetic second row)"""
-    _gone_file(tmp_path)
+def test_zero_copy_census_row_is_a_mark_bound_to_the_sha_and_no_count_change(tmp_path):
+    """12-18: only a sha with ZERO verified copies in the by-bytes census marks (none exist today); coll_ft has bytes after all"""
+    _gone_file(tmp_path, "QC\tsynthetic_gone_unit\t%s\tzero verified copies\t%s\n" % (SYN, CEN))
     rows = M.apply([row("synthetic_gone_unit", odb_sha256=SYN, signed="yes"), row("coll_ft__cla4a25d77", odb_sha256=COLL, signed="yes"),
-                    row("other", odb_sha256=A, signed="yes"), row("coll_ft__cla4a25d77", die="KV", odb_sha256=COLL)], tmp_path)
-    assert rows[0]["bytes_gone"].startswith("counted bytes not on the fleet: synthetic second row") and rows[1]["bytes_gone"]
-    assert rows[2]["bytes_gone"] == "" and rows[3]["bytes_gone"] == ""                    # other units, other die: no mark
+                    row("synthetic_gone_unit", die="KV", odb_sha256=SYN)], tmp_path)
+    assert rows[0]["bytes_gone"] == "counted bytes have zero verified copies: zero verified copies [census 2026-12-18, fleet+rtx-pro+AGIdock all path forms+zst, size then sha256]"
+    assert rows[1]["bytes_gone"] == "" and rows[2]["bytes_gone"] == ""                    # absent from the census = not checked, never gone; other die: no mark
     assert [(r["stage1"], r["signed"]) for r in rows[:2]] == [("yes", "yes")] * 2           # counted and signed stay
     assert ("counted-bytes-not-found", rows[0]["bytes_gone"]) in M.mark_classes(rows[0])
     assert M.class_fix("counted-bytes-not-found") != M.UNCLASSIFIED and "bytes_gone" in M.MARK_COLS
-    assert M.db_gone(rows[0]) and not M.db_gone(rows[2])                                  # joins the 'signed with no database' count
+    assert M.db_gone(rows[0]) and not M.db_gone(rows[1])
 
 
 def test_a_replacement_database_unmarks_the_unit_by_itself(tmp_path):
-    _gone_file(tmp_path)
-    rows = M.apply([row("coll_ft__cla4a25d77", odb_sha256="c" * 64, signed="yes")], tmp_path)     # the QC repair lane re-routed it: new counted sha
+    _gone_file(tmp_path, "QC\tx\t%s\tzero verified copies\t%s\n" % (SYN, CEN))
+    rows = M.apply([row("x", odb_sha256="c" * 64, signed="yes")], tmp_path)                   # re-routed: new counted sha
     assert rows[0]["bytes_gone"] == "" and not M.db_gone(rows[0])
 
 
-def test_the_legacy_s81_list_is_read_for_the_mark_too(tmp_path):
+def test_the_legacy_s81_list_is_no_longer_read(tmp_path):
+    """12-18 census: all 30 rows of S81-SIGNED-DB-GONE-30.tsv have 2-41 verified copies (the old lookup checked only the __ax_ path)"""
     ev = tmp_path / "evidence"; ev.mkdir()
     (ev / "S81-SIGNED-DB-GONE-30.tsv").write_text("unit\tsha256\treason\nu_gone\t%s\tno signed-store record\n" % B)
     rows = M.apply([row("u_gone", die="S81", odb_sha256=B, signed="yes")], tmp_path)
-    assert rows[0]["bytes_gone"] == "counted bytes not on the fleet: no signed-store record"
+    assert rows[0]["bytes_gone"] == "" and not M.db_gone(rows[0]) and M.bytes_gone_read(tmp_path) == {}
+    assert not M.db_gone(rows[0]) and not hasattr(M, "_GONE") and not hasattr(M, "set_dbgone")      # the dead path is gone, not just empty
 
 
 def test_a_stale_sha_row_after_the_counted_sha_row_does_not_clear_the_mark(tmp_path):
     """#183 review hole: the loader kept only the LAST row per (die, unit), so a later row with an old sha silently cleared the mark"""
-    ev = tmp_path / "evidence"; ev.mkdir()
-    (ev / "COUNTED-BYTES-GONE.tsv").write_text("die\tunit\tsha256\treason\nQC\tcoll_ft__cla4a25d77\t%s\tcounted sha row\nQC\tcoll_ft__cla4a25d77\t%s\tolder database\n" % (COLL, SYN))
-    r = M.apply([row("coll_ft__cla4a25d77", odb_sha256=COLL, signed="yes")], tmp_path)[0]
-    assert r["bytes_gone"] == "counted bytes not on the fleet: counted sha row"
-    r2 = M.apply([row("coll_ft__cla4a25d77", odb_sha256=SYN, signed="yes")], tmp_path)[0]       # and each sha binds only its own row
-    assert r2["bytes_gone"].endswith("older database")
+    _gone_file(tmp_path, "QC\tu\t%s\tcounted sha row\t%s\nQC\tu\t%s\tolder database\t%s\n" % (COLL, CEN, SYN, CEN))
+    r = M.apply([row("u", odb_sha256=COLL, signed="yes")], tmp_path)[0]
+    assert r["bytes_gone"].startswith("counted bytes have zero verified copies: counted sha row")
+    r2 = M.apply([row("u", odb_sha256=SYN, signed="yes")], tmp_path)[0]                       # and each sha binds only its own row
+    assert "older database" in r2["bytes_gone"]
 
 
-def test_malformed_rows_are_logged_not_skipped_silently(tmp_path, capsys):
-    ev = tmp_path / "evidence"; ev.mkdir()
-    (ev / "COUNTED-BYTES-GONE.tsv").write_text("die\tunit\tsha256\treason\nQC\tu1\tnot-a-sha\tx\nQC\tu2\n" + "QC\tu3\t" + COLL.upper() + "\tupper\n"
-                                               "QC\tok\t" + COLL + "\tfine\n")
-    assert M.bytes_gone_read(tmp_path) == {("QC", "ok"): {COLL: "fine"}}
+def test_a_row_without_census_evidence_or_with_copies_is_malformed_not_a_mark(tmp_path, capsys):
+    """no census evidence = not checked, never gone; a row saying the sha HAS verified copies must never mark (#245 review: the reader trusted the row)"""
+    m = "fleet+AGIdock"
+    _gone_file(tmp_path, "QC\tu1\tnot-a-sha\tx\t2026-12-18\t%s\t0\n" % m, "QC\tu2\n", "QC\tu3\t%s\tupper\t2026-12-18\t%s\t0\n" % (COLL.upper(), m),
+               "QC\tu4\t%s\tno census\n" % COLL, "QC\tu5\t%s\tblank date\t\t%s\t0\n" % (COLL, m), "QC\tu6\t%s\tblank method\t2026-12-18\t \t0\n" % COLL,
+               "QC\tu7\t%s\tthree copies\t2026-12-18\t%s\t3\n" % (COLL, m), "QC\tu8\t%s\tcopies not a number\t2026-12-18\t%s\tzero\n" % (COLL, m),
+               "QC\tu9\t%s\tblank copies\t2026-12-18\t%s\t\n" % (COLL, m), "QC\tu10\t%s\tsix columns only\t2026-12-18\t%s\n" % (COLL, m),
+               "QC\tu11\t%s\t\t2026-12-18\t%s\t0\n" % (COLL, m), "QC\tu12\t%s\tone copy\t2026-12-18\t%s\t1\n" % (COLL, m), "QC\tok\t%s\tfine\t2026-12-18\t%s\t0\n" % (COLL, m))
+    assert list(M.bytes_gone_read(tmp_path)) == [("QC", "ok")]
     err = capsys.readouterr().err
-    assert "3 malformed row(s) skipped" in err and "COUNTED-BYTES-GONE.tsv:2" in err and "header" not in err
+    assert "12 malformed row(s) skipped" in err and "COUNTED-BYTES-GONE.tsv:2" in err and "header" not in err
 
 
 def test_the_writer_creates_the_file_header_only_and_never_touches_an_existing_one(tmp_path):
     assert M.ensure_bytes_gone_file(tmp_path) is True
     p = tmp_path / "evidence" / "COUNTED-BYTES-GONE.tsv"
-    assert p.read_text() == "die\tunit\tsha256\treason\n" and M.bytes_gone_read(tmp_path) == {}
-    p.write_text("die\tunit\tsha256\treason\nQC\tx\t%s\tkept\n" % COLL)
+    assert p.read_text() == HEAD6 and M.bytes_gone_read(tmp_path) == {}
+    p.write_text(HEAD6 + "QC\tx\t%s\tkept\t%s\n" % (COLL, CEN))
     assert M.ensure_bytes_gone_file(tmp_path) is False and "kept" in p.read_text()
+
+
+def test_a_header_only_file_with_an_old_header_gets_the_current_header_and_nothing_else_is_touched(tmp_path):
+    """COORD 12-18: the hub file was created header-only with 4 columns before verified_copies existed"""
+    p = tmp_path / "evidence" / "COUNTED-BYTES-GONE.tsv"
+    p.parent.mkdir()
+    for old in ("die\tunit\tsha256\treason\n", "die\tunit\tsha256\treason\tcensus_date\tmethod\n"):
+        p.write_text(old)
+        assert M.ensure_bytes_gone_file(tmp_path) is True and p.read_text() == HEAD6
+        assert M.ensure_bytes_gone_file(tmp_path) is False and p.read_text() == HEAD6             # idempotent
+    for keep in ("die\tunit\tsha256\treason\nQC\tx\t%s\trow\n" % COLL, "# hand edit\ndie\tunit\tsha256\treason\n", "die\tunit\tsha256\treason\n\n", ""):
+        p.write_text(keep)
+        assert M.ensure_bytes_gone_file(tmp_path) is False and p.read_text() == keep               # rows, comments, anything else: never touched
+
+
+EXC_H = "# unit\tlayer\treason\towner\tcounted\tdie\tdb_sha12\n"
+CNT = "counted at stage 1 (cited db)"
+
+
+def _old_stack_file(tmp_path, *rows):
+    (tmp_path / "OLD-STACK.tsv").write_text("# h\n" + "".join("%s\t%s\t%s\t%s\n" % r for r in rows))
+
+
+def test_old_stack_exception_binds_to_unit_die_and_database(tmp_path):
+    """COORD 12-18: an exception row excepts only its own unit (and die, and database when it names one)"""
+    a, b, c = "1" * 64, "2" * 64, "3" * 64
+    _old_stack_file(tmp_path, (a, "KV", "u1", "M11"), (b, "KV", "u2", "M10"), (c, "QC", "u3", "M10"))
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(
+        EXC_H + "u1\tM11\tr\to\t%s\tKV\t%s\n" % (CNT, "9" * 12)             # right unit and die, a DIFFERENT database: not excepted
+        + "other\tM10\tr\to\t%s\tKV\t-\n" % CNT                              # another unit at the same layer and die: u2 stays marked
+        + "u3\tM10\tr\to\t%s\tKV\t-\n" % CNT)                                # right unit, other die (u3 is QC): stays marked
+    assert M.old_stack(tmp_path) == {a, b, c}
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\tKV\t%s\n" % (CNT, a[:12]) + "u2\tM10\tr\to\t%s\tkv\t-\n" % CNT + "u3\tM10\tr\to\t%s\tQC\t-\n" % CNT)
+    assert M.old_stack(tmp_path) == set()
+
+
+def test_a_malformed_db_sha12_is_refused_and_logged_never_a_wildcard(tmp_path, capsys):
+    """#259 review HIGH: a malformed db_sha12 acted as a wildcard and excepted the unit for ANY database, including a re-route above the grant"""
+    a = "ab" * 32
+    _old_stack_file(tmp_path, (a, "KV", "u1", "M11"))
+    for bad in ("abc", a[:11], a[:12].upper(), "zz" * 6, a[:16], "ab cd ef gh "):
+        (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\tKV\t%s\n" % (CNT, bad))
+        assert M.old_stack(tmp_path) == {a}, bad                                       # still marked: the row excepts nothing
+        assert "1 refused row(s)" in capsys.readouterr().err
+    for blank in ("-", ""):                                                            # 12-19: a blank sha is the M10 wildcard only; an M11 record needs a row bound to its database
+        (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\tKV\t%s\n" % (CNT, blank))
+        assert M.old_stack(tmp_path) == {a}, repr(blank)
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\tKV\t%s\n" % (CNT, a[:12]))     # the exact 12 hex digits = that one
+    assert M.old_stack(tmp_path) == set()
+
+
+def test_only_counted_exception_rows_except_and_die_dash_is_a_wildcard(tmp_path, capsys):
+    """#259 review: m11_exception.py writes ARM rows ('arm (not counted)'); the `counted` column must start with 'counted'; die '-' is the writer's default;
+    a row with fewer than six columns (no die) is refused"""
+    a = "cd" * 32
+    _old_stack_file(tmp_path, (a, "S81", "u1", "M11"))
+    for col in ("arm (not counted)", "unrouted", "not the cited database", "", "not counted"):
+        (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\ts81\t-\n" % col)
+        assert M.old_stack(tmp_path) == {a}, col
+    for col in ("counted", "counted (baseline route)", CNT):
+        (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\t-\t%s\n" % (col, a[:12]))   # die '-' is a wildcard; an M11 record needs the sha
+        assert M.old_stack(tmp_path) == set(), col
+    capsys.readouterr()
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\n")                                           # two columns: unit + layer only
+    assert M.old_stack(tmp_path) == {a} and "1 refused row(s)" in capsys.readouterr().err
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\n" % CNT)                        # five columns: no die
+    assert M.old_stack(tmp_path) == {a}
+
+
+def test_a_non_utf8_file_is_left_untouched_not_a_crash(tmp_path):
+    """#251 review: UnicodeDecodeError was not caught in the header branch"""
+    p = tmp_path / "evidence" / "COUNTED-BYTES-GONE.tsv"
+    p.parent.mkdir()
+    raw = b"die\tunit\tsha256\treason\n\xff\xfe\x80 not utf-8\n"
+    p.write_bytes(raw)
+    assert M.ensure_bytes_gone_file(tmp_path) is False and p.read_bytes() == raw
+
+
+def test_the_header_upgrade_waits_for_the_flock_and_keeps_a_locked_appenders_row(tmp_path):
+    """#251 review: the writer takes the same lock as the row writers (flock on the file itself); a row appended under that lock is never lost"""
+    import fcntl
+    import threading
+    import time
+    p = tmp_path / "evidence" / "COUNTED-BYTES-GONE.tsv"
+    p.parent.mkdir()
+    p.write_text("die\tunit\tsha256\treason\n")
+    row = "QC\tx\t%s\treason\t2026-12-18\tm\t0\n" % COLL
+    held, released = threading.Event(), threading.Event()
+
+    def appender():
+        with open(p, "a") as fh:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+            held.set()
+            time.sleep(0.4)
+            fh.write(row)
+            fh.flush()
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+        released.set()
+
+    t = threading.Thread(target=appender)
+    t.start()
+    assert held.wait(5)
+    t0 = time.time()
+    got = M.ensure_bytes_gone_file(tmp_path)                    # must block until the appender releases, then see its row
+    waited = time.time() - t0
+    t.join()
+    assert released.is_set() and waited >= 0.3                  # it really waited for the lock
+    assert got is False and p.read_text() == "die\tunit\tsha256\treason\n" + row      # the row survived, the old header was not rewritten over it
+
+
+OLD4 = "die\tunit\tsha256\treason\n"
+
+
+def _old_file(tmp_path, text=OLD4):
+    p = tmp_path / "evidence" / "COUNTED-BYTES-GONE.tsv"
+    p.parent.mkdir(exist_ok=True)
+    p.write_text(text)
+    return p
+
+
+def test_a_held_lock_costs_one_skipped_upgrade_not_a_hung_publish(tmp_path, capsys):
+    """#253 review: no timeout on the flock let one hung holder hang every publish; a SHARED holder must also block the exclusive writer"""
+    import fcntl
+    import time
+    p = _old_file(tmp_path)
+    with open(p) as holder:
+        fcntl.flock(holder.fileno(), fcntl.LOCK_SH)
+        t0 = time.time()
+        assert M.ensure_bytes_gone_file(tmp_path, wait_s=0.3) is False                   # a shared lock excludes an exclusive one: skipped
+        assert 0.25 <= time.time() - t0 < 5
+    assert p.read_text() == OLD4 and "header upgrade skipped" in capsys.readouterr().err
+    assert M.ensure_bytes_gone_file(tmp_path, wait_s=0.3) is True and p.read_text() == HEAD6        # lock free: upgraded
+
+
+def test_a_file_renamed_over_the_path_is_not_upgraded_through_its_orphan(tmp_path):
+    """#253 review: the path was replaced between open and flock: the writer locked the orphaned inode but reported True"""
+    import fcntl
+    import threading
+    import time
+    p = _old_file(tmp_path)
+    new = tmp_path / "evidence" / "other"
+    new.write_text("# replaced by another writer\n")
+    with open(p) as holder:
+        fcntl.flock(holder.fileno(), fcntl.LOCK_EX)
+        out = []
+        t = threading.Thread(target=lambda: out.append(M.ensure_bytes_gone_file(tmp_path, wait_s=5)))
+        t.start()
+        time.sleep(0.3)
+        os.replace(new, p)                                    # swapped while the writer waits on the old inode's lock
+        fcntl.flock(holder.fileno(), fcntl.LOCK_UN)
+    t.join()
+    assert out == [False] and p.read_text() == "# replaced by another writer\n"
+
+
+def test_an_unlocked_append_after_the_read_survives(tmp_path):
+    """#253 review (size check dropped): a writer that appends WITHOUT the lock between our read and our write must not lose its row"""
+    p = _old_file(tmp_path)
+    row = "QC\tx\t%s\tr\t2026-12-18\tm\t0\n" % COLL
+
+    def hook(stage):
+        if stage == "after_read":
+            with open(p, "a") as fh:
+                fh.write(row)
+    assert M.ensure_bytes_gone_file(tmp_path, _hook=hook) is False and p.read_text() == OLD4 + row
+
+
+def test_the_read_happens_after_the_lock(tmp_path):
+    """#253 review (read before lock): content replaced under the lock by something of the SAME length must be seen, not the stale header"""
+    import fcntl
+    import threading
+    import time
+    p = _old_file(tmp_path)
+    same_len = "#" + "x" * (len(OLD4) - 2) + "\n"
+    assert len(same_len) == len(OLD4)
+    started = threading.Event()
+    with open(p, "r+") as holder:
+        fcntl.flock(holder.fileno(), fcntl.LOCK_EX)
+        out = []
+        t = threading.Thread(target=lambda: (started.set(), out.append(M.ensure_bytes_gone_file(tmp_path, wait_s=5))))
+        t.start()
+        started.wait(5)
+        time.sleep(0.3)
+        holder.seek(0)
+        holder.write(same_len)
+        holder.flush()
+        fcntl.flock(holder.fileno(), fcntl.LOCK_UN)
+    t.join()
+    assert out == [False] and p.read_text() == same_len
+
+
+def test_the_lock_is_held_until_the_header_is_written(tmp_path):
+    """#253 review (unlock before write): while the header is being written the lock must still be held"""
+    import fcntl
+    p = _old_file(tmp_path)
+    seen = []
+
+    def hook(stage):
+        with open(p) as other:
+            try:
+                fcntl.flock(other.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                seen.append((stage, "free"))
+                fcntl.flock(other.fileno(), fcntl.LOCK_UN)
+            except OSError:
+                seen.append((stage, "held"))
+    assert M.ensure_bytes_gone_file(tmp_path, _hook=hook) is True
+    assert seen == [("after_read", "held"), ("after_write", "held")]
 
 
 G1 = "1" * 64
@@ -530,3 +745,109 @@ def test_an_old_stack_unit_is_not_marked_twice_by_the_grt_layer_mark(tmp_path):
     _grt_file(tmp_path, ("KV", "kv3_x", G1, "GRT-LAYER-MISMATCH", "M11", "M9", "/k", "yes"))
     r = M.apply([row("x", die="KV", odb_sha256=G1)], tmp_path)[0]
     assert r["old_stack"] == "yes" and r["grt_layer"] == ""
+
+
+def test_caveat_column_conflict_and_unbound_router_are_not_proven(tmp_path):      # FAM-RECORD-DRC 12-18 (COORD)
+    ev = tmp_path / "evidence"; (ev / "SIGNED-DRC-SWEEP2").mkdir(parents=True)
+    a, b, c = "a" * 64, "b" * 64, "c" * 64
+    (ev / "SIGNED-DRC-SWEEP2" / "results.tsv").write_text(f"u1\t{a}\tOK\t0\t5\t.\t1\t64\tfinal\tcaveat=UNJUDGED_EOL\nu2\t{b}\tOK\t0\t5\nu3\t{c}\tOK\t0\t5\n")
+    (ev / "S81-DRC-SWEEP-RESULTS.tsv").write_text(f"u3\t{c}\tOK\t2\t9\n")
+    rows = [row("x1", odb_sha256=a, signed="yes"), row("x2", odb_sha256=b, signed="yes", drc_router=""), row("x3", odb_sha256=b, signed="yes", drc_router="", db_verified="PASS")]
+    M.set_sweep(tmp_path, rows)
+    assert a not in M._SWEEP and M._CAVEAT[a] == 0 and rows[0]["fam_drc"] and M.drc_state(rows[0]) == "unknown"     # labelled caveat column, any file
+    assert M.drc_state(rows[1]) == "unknown" and M.drc_state(rows[2]) == "proven"                                    # router not bound -> not proven
+    assert list(M._CONFLICTS) == [c] and "SWEEP CONFLICTS (EXTRACTED): 1" in M.sweep_conflict_line()
+    M._SWEEP.clear(); M._CAVEAT.clear(); M._CONFLICTS.clear()
+
+
+def test_conflict_and_caveat_reach_the_published_files(tmp_path):
+    from test_stage1_tally import _publish, item
+    sha = "6" * 64
+    ev = tmp_path / "lanes/evidence"; (ev / "SIGNED-DRC-SWEEP2").mkdir(parents=True)
+    (ev / "SIGNED-DRC-SWEEP2" / "results.tsv").write_text(f"a\t{sha}\tOK\t0\n")
+    (ev / "S81-DRC-SWEEP-RESULTS.tsv").write_text(f"a\t{sha}\tOK\t3\n")
+    rows, lanes = _publish(tmp_path, [item("a", odb_sha256=sha)])
+    assert "SWEEP CONFLICTS (EXTRACTED): 1" in (lanes / "PUBLISHED-COUNT.txt").read_text()
+
+
+def test_router_bound_accepts_numeric_zero_and_not_bool():                          # FAM-RECORD-DRC 12-18 follow-up (1)
+    assert M.router_bound(dict(drc_router=0)) and M.router_bound(dict(drc_router=0.0)) and M.router_bound(dict(drc_router="0.0"))
+    assert not M.router_bound(dict(drc_router=3)) and not M.router_bound(dict(drc_router=False)) and not M.router_bound(dict(drc_router=""))
+    assert M.router_bound(dict(drc_router="", db_verified="PASS"))
+
+
+def test_same_file_duplicate_sha_with_different_counts_is_a_conflict_and_warns_on_stderr(tmp_path, capsys):      # (2) (3)
+    ev = tmp_path / "evidence"; (ev / "SIGNED-DRC-SWEEP2").mkdir(parents=True)
+    a, b = "a" * 64, "b" * 64
+    (ev / "SIGNED-DRC-SWEEP2" / "results.tsv").write_text(f"u1\t{a}\tOK\t0\nu1\t{a}\tOK\t2\nu2\t{b}\tOK\t1\nu2\t{b}\tOK\t1\n")
+    M.set_sweep(tmp_path)
+    err = capsys.readouterr().err
+    assert list(M._CONFLICTS) == [a] and "TALLY WARNING: 1 database sha(s)" in err and a[:12] in err           # agreeing repeats are not a conflict
+    assert "a judged row beats a caveat/FAM row" in err and "later file wins" not in err and "worse count" in err                  # (5) wording
+    M._SWEEP.clear(); M._CAVEAT.clear(); M._CONFLICTS.clear()
+
+
+def test_caveat_token_is_matched_whole_word_inside_any_later_column(tmp_path):                                # (4)
+    ev = tmp_path / "evidence"; (ev / "SIGNED-DRC-SWEEP2").mkdir(parents=True)
+    a, b, c = "a" * 64, "b" * 64, "c" * 64
+    (ev / "SIGNED-DRC-SWEEP2" / "results.tsv").write_text(
+        f"u1\t{a}\tOK\t0\t5\tfoo,caveat=UNJUDGED_EOL\nu2\t{b}\tOK\t0\t5\txcaveat=UNJUDGED_EOLy\nu3\t{c}\tOK\t0\t5\tcaveat=UNJUDGED_EOL\n")
+    M.set_sweep(tmp_path)
+    assert a in M._CAVEAT and a not in M._SWEEP and c in M._CAVEAT and b in M._SWEEP and b not in M._CAVEAT
+    M._SWEEP.clear(); M._CAVEAT.clear(); M._CONFLICTS.clear()
+
+
+def test_conflicting_judged_rows_resolve_to_the_worse_count_and_unknown_caveat_tokens_warn(tmp_path, capsys):
+    ev = tmp_path / "evidence"; (ev / "SIGNED-DRC-SWEEP2").mkdir(parents=True)
+    a, b = "a" * 64, "b" * 64
+    (ev / "SIGNED-DRC-SWEEP2" / "results.tsv").write_text(f"u1\t{a}\tOK\t2\nu1\t{a}\tOK\t0\nu2\t{b}\tOK\t0\t5\tcaveat=UNJUDGED_EOLX\n")
+    M.set_sweep(tmp_path)
+    err = capsys.readouterr().err
+    assert M._SWEEP[a] == 2                                                       # 2 then 0: the worse value, not the last
+    assert b in M._SWEEP and b not in M._CAVEAT and "unknown caveat= token" in err and "caveat=UNJUDGED_EOLX" in err
+    M._SWEEP.clear(); M._CAVEAT.clear(); M._CONFLICTS.clear()
+
+
+
+def test_sweep_rows_ignore_a_row_cut_mid_write(tmp_path):        # #331 review F1
+    """a last line without its newline is a row cut mid-write: 'u sha OK 12' must not bind as a judged OK result"""
+    ev = tmp_path / "evidence"; (ev / "SIGNED-DRC-SWEEP2").mkdir(parents=True)
+    a, b = "a" * 64, "b" * 64
+    (ev / "SIGNED-DRC-SWEEP2" / "results.tsv").write_text(f"u1\t{a}\tOK\t0\t5\t.\t1\t64\tfinal\t\th\nu2\t{b}\tOK\t12")
+    assert M.set_sweep(tmp_path) == 1 and M._SWEEP == {a: 0}
+    M._SWEEP.clear(); M._CAVEAT.clear(); M._CONFLICTS.clear()
+
+
+
+# ---- review of #375 (12-19): blank-sha M11 guard, sha prefix, the #core second lookup ------------------------------------------------------------------
+def test_a_blank_sha_never_grants_an_m11_record_but_still_grants_m10(tmp_path, capsys):
+    a, b = "ef" * 32, "12" * 32
+    _old_stack_file(tmp_path, (a, "KV", "u1", "M11"), (b, "KV", "u2", "M10"))
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\tKV\t-\n" % CNT + "u2\tM10\tr\to\t%s\tKV\t-\n" % CNT)
+    assert M.old_stack(tmp_path) == {a}                                                  # u2 at M10 keeps its (live-norm) blank-sha grant; u1 at M11 does not
+    assert "1 counted M11 row(s) name no db_sha12 and grant nothing at M11 (first 3: u1)" in capsys.readouterr().err
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\tKV\t-\n" % CNT + "u2\tM11\tr\to\t%s\tKV\t-\n" % CNT)
+    assert M.old_stack(tmp_path) == {a}                                                  # a blank-sha row at layer M11 still excuses an M10 record
+    assert M.granted([("u", "kv", 11, "")], "u", "KV", "1" * 64, 11) is False and M.granted([("u", "kv", 11, "")], "u", "KV", "1" * 64, 10) is True
+
+
+def test_the_sha_is_matched_by_prefix_not_by_substring():
+    sha = "0123456789abcdef" * 4
+    assert M.granted([("u", "", 11, sha[:12])], "u", "KV", sha, 11)
+    assert not M.granted([("u", "", 11, sha[2:14])], "u", "KV", sha, 11)                 # a substring of the database sha is no grant
+    assert not M.granted([("u", "", 11, sha[:12])], "u", "KV", "ff" + sha, 11)
+
+
+def test_the_derived_mark_looks_up_the_unit_with_and_without_the_core_suffix(tmp_path):
+    sha = "34" * 32
+    exc = lambda u: [(u, "kv", 11, sha[:12])]
+    for row_unit, granted_unit in (("u#core", "u"), ("u#core", "u#core"), ("u", "u")):
+        rows = [dict(die="KV", unit=row_unit, stage1="yes", signed="no", basis="EVIDENCE", odb_sha256=sha, wire_top=11, record="r", old_stack="")]
+        (tmp_path / "OLD-STACK.tsv").write_text("# h\n")
+        (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "%s\tM11\tr\to\t%s\tKV\t%s\n" % (granted_unit, CNT, sha[:12]))
+        M.apply(rows, tmp_path)
+        assert rows[0]["old_stack"] == "", (row_unit, granted_unit)
+    rows = [dict(die="KV", unit="u#core", stage1="yes", signed="no", basis="EVIDENCE", odb_sha256=sha, wire_top=11, record="r", old_stack="")]
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "other\tM11\tr\to\t%s\tKV\t%s\n" % (CNT, sha[:12]))
+    M.apply(rows, tmp_path)
+    assert rows[0]["old_stack"] == "yes"

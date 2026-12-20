@@ -41,6 +41,19 @@ def reference_dir(env=None):
     return Path(__file__).resolve().parents[2] / "physical" / "common_flow"
 
 
+def resume_reference(env=None):
+    """STALE-KIT-TOOL 12-18 (S81-DSDV-PREFLOOR t3: a kit-local kit_resume.py from before #182 made run_kit.sh's in-run `auto` discard a good checkpoint that the rt copy keeps):
+    kit_resume.py is shipped from tools/autopilot, not physical/common_flow.  $OT_STALE_KIT_RESUME_REF, else <rt>/tools/autopilot beside this script (not when a test or caller names
+    its own OT_STALE_KIT_REF).  Warn only: never replaced.  -> Path | None"""
+    env = os.environ if env is None else env
+    given = env.get("OT_STALE_KIT_RESUME_REF")
+    if given:
+        return Path(given)
+    if env.get("OT_STALE_KIT_REF"):
+        return None
+    return Path(__file__).resolve().parent.parent / "autopilot" / "kit_resume.py"
+
+
 def only_names(env=None):
     env = os.environ if env is None else env
     v = env.get("OT_STALE_KIT_TOOLS_ONLY", "").strip()
@@ -84,7 +97,7 @@ def abc_script(kit, reference):
     return "".join(line for line in text.splitlines(True) if not line.lstrip().startswith("#")).encode()
 
 
-def stale_tools(kit, ref, only=None):
+def stale_tools(kit, ref, only=None, extra=None):
     """-> [(name, kit_md5, rt_md5, kit_bytes, rt_bytes)] for kit-local files whose name exists in ref and whose bytes differ"""
     out = []
     kit, ref = Path(kit), Path(ref)
@@ -95,7 +108,7 @@ def stale_tools(kit, ref, only=None):
     for name in names:
         if only is not None and name not in only:
             continue
-        r = ref / name
+        r = (extra or {}).get(name) or ref / name
         try:
             if r.is_symlink() or not r.is_file():
                 continue
@@ -149,13 +162,18 @@ def check(kits, env=None, out=print):
     if not ref.is_dir():
         out("STALE-KIT-TOOL not checked: no rt reference directory %s" % ref)
         return 0
+    rr = resume_reference(env)
+    extra = {"kit_resume.py": rr} if rr else None
     for kit in kits:
-        for name, km, rm, kb, rb in stale_tools(kit, ref, only):
+        for name, km, rm, kb, rb in stale_tools(kit, ref, only, extra):
             if name == "abc_kit.script" and km == rm:
                 out("STALE-KIT-TOOL abc_kit.script unresolved raw template in %s" % kit)
                 continue
-            out("STALE-KIT-TOOL %s md5 %s != rt %s (kit %d B, rt %d B) in %s" % (name, km, rm, kb, rb, kit))
-            if replace:
+            out("STALE-KIT-TOOL %s md5 %s != rt %s (kit %d B, rt %d B) in %s%s" % (name, km, rm, kb, rb, kit,
+                                                                                  " (differs from rt; the kit copy may be newer)" if name in (extra or {}) else ""))
+            if replace and name in (extra or {}):
+                out("STALE-KIT-TOOL %s NOT replaced: warn only (copy it from rt by hand)" % name)
+            elif replace:
                 try:
                     stage = Path(kit) / "stage"
                     if (env.get("OT_STAGE", "1") != "1" or os.path.lexists(Path(kit) / "signed_parent_source.json")

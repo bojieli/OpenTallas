@@ -26,12 +26,40 @@ def classify(top, p10, p11):
         return "wire on M11 at %d nm pitch" % p11
     if top == 10 and p10 != 124:
         return "wire on M10 at %d nm pitch" % p10
+    if top in (10, 11):
+        # stack13 at 124 nm: OWNER 12-17 / 12-08: the default routing stack is M1-M9 and M10 / M11 signal wire is allowed ONLY as a listed exception
+        # (lanes/M10-M11-EXCEPTIONS.tsv).  Until 12-19 this returned None, so a counted record with wire on M10 / M11 and no exception row carried no
+        # old-stack mark (kv3_pv_v2ne: 7167 / 1904 wire units, counted unmarked).  It is listed here; tally_marks.old_stack drops the rows an exception grants.
+        return "signal wire on M%d (124 nm stack13): counts only with a listed M10-M11 exception" % top
     return None
 
 
 def parse_awk(out):
     top, p10, p11, seen = (int(x) for x in out.split())
     return (top, p10, p11) if seen else None
+
+
+def write_old_stack(lanes, rows, counted):
+    """rows: LAYERS-MEASURED rows [sha, die, unit, top, p10, p11, source] of the counted databases; counted: {sha: ...}.  Rewrites lanes/OLD-STACK.tsv (atomic) from the
+    measured rows (classify); an earlier listing of a database that is no longer counted is SKIPPED and named in a `# skipped N rows` header comment.  -> (old rows, unmeasured rows)"""
+    old = [r for r in rows if r[3] != "UNMEASURED" and classify(int(r[3][1:]), int(r[4]), int(r[5]))]
+    unm = [r for r in rows if r[3] == "UNMEASURED"]
+    tmp = lanes + "/OLD-STACK.tsv.tmp"
+    prior = []
+    if os.path.exists(lanes + "/OLD-STACK.tsv"):
+        prior = [ln.rstrip("\n").split("\t") for ln in open(lanes + "/OLD-STACK.tsv") if not ln.startswith("#") and ln.strip()]
+    with open(tmp, "w") as fh:
+        fh.write("# odb sha256\tdie\tunit\ttop signal layer\t(GENERATED from the databases by evidence/LAYERS2/layers_measured.py; superseded stack: OWNER 12-08 reroute pending; do not edit)\n")
+        done = {r[0] for r in old}
+        # COUNT-AUDIT 12-19: a database that is no longer counted is SKIPPED, not carried (7 of 13 listed rows were uncounted M12 databases): the header says how many and which
+        # units, so the loss is visible in the file itself.  A database that comes back is measured again by the next run.
+        skipped = [r for r in prior if len(r) >= 4 and r[0] not in done and r[0] not in counted]
+        names = sorted({r[2] for r in skipped})
+        fh.write("# skipped %d rows: db not counted: %s\n" % (len(skipped), ", ".join(names[:40]) + (" ... (%d more)" % (len(names) - 40) if len(names) > 40 else "") if skipped else "none"))
+        for r in old:
+            fh.write("\t".join(r[:4]) + "\n")
+    os.replace(tmp, lanes + "/OLD-STACK.tsv")
+    return old, unm
 
 
 def main():
@@ -94,22 +122,7 @@ def main():
     with concurrent.futures.ThreadPoolExecutor(5) as ex:
         list(ex.map(measure, [s for s in counted if s not in have]))
     rows = [have[s] for s in counted if s in have]
-    old = [r for r in rows if r[3] != "UNMEASURED" and classify(int(r[3][1:]), int(r[4]), int(r[5]))]
-    unm = [r for r in rows if r[3] == "UNMEASURED"]
-    tmp = lanes + "/OLD-STACK.tsv.tmp"
-    prior = []
-    if os.path.exists(lanes + "/OLD-STACK.tsv"):
-        prior = [ln.rstrip("\n").split("\t") for ln in open(lanes + "/OLD-STACK.tsv") if not ln.startswith("#") and ln.strip()]
-    with open(tmp, "w") as fh:
-        fh.write("# odb sha256\tdie\tunit\ttop signal layer\t(GENERATED from the databases by evidence/LAYERS2/layers_measured.py; superseded stack: OWNER 12-08 reroute pending; do not edit)\n")
-        done = set()
-        for r in old:
-            fh.write("\t".join(r[:4]) + "\n")
-            done.add(r[0])
-        for r in prior:                      # a listed database that is no longer counted stays listed (it may come back)
-            if len(r) >= 4 and r[0] not in done and r[0] not in counted:
-                fh.write("\t".join(r[:4]) + "\n")
-    os.replace(tmp, lanes + "/OLD-STACK.tsv")
+    old, unm = write_old_stack(lanes, rows, counted)
     print("LAYERS counted %d measured %d unmeasured %d old-stack %d" % (len(counted), len(rows) - len(unm), len(unm), len(old)), flush=True)
     for r in unm[:40]:
         print("LAYERS UNMEASURED", r[1], r[2], r[0][:16])

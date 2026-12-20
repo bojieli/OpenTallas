@@ -294,28 +294,37 @@ def synth_sdc_lint(rec):
         if h[1] > 0:
             # SIGN-HQ 12-12: a positive logged out_min is hold_out_min_ps (plan contract, <= 0) PLUS the plan's tap window, which also shifts the
             # input max delays (gen_phys.tap_window_io_shift); the record logs only the sum, so the split cannot be recovered without the plan row
-            raise KitlessError("archived record applied out_min %g > 0 = plan hold_out_min_ps + tap window: no sdc_lint can be synthesised from the record "
-                               "alone; give the plan row (--plan, sdc_lint.kit_context) of the unit" % h[1])
+            # KITLESS-OUTMIN-TEXT-1219: --plan does not help here (it only regenerates core_taps_ff.sdc); the old text said it did
+            raise KitlessError("archived record applied out_min %g > 0 = plan hold_out_min_ps + tap window: the split is not recoverable from the "
+                               "record, so no sdc_lint.json is synthesised; give the kit's own sdc_lint.json (the original kit's sdc_lint.kit_context) "
+                               "through --donor DIR beside a constraint.sdc equal to the golden one.  --plan does not supply sdc_lint: it only "
+                               "regenerates core_taps_ff.sdc" % h[1])
         out["hold_in_min_ps"], out["hold_out_min_ps"] = h
     check_lint_keeps_hold(rec, out)
     return out
 
 
 def regen_core_taps_ff(unit, plan, tools=None):
-    """the FF clock-tap overlay of one plan row (the generator the kit was built with: gen_phys.core_tap_ff_sdc); a plan whose
-    sink_bins_file paths are relative is resolved beside the plan file"""
+    """the FF clock-tap overlay of one plan row (the generator the kit was built with: gen_phys.core_tap_ff_sdc).
+    KITLESS-PLANROOT-1219: a relative sink_bins_file is repository-relative ('physical/die_plan/<die>/...'); joining it to the
+    plan file's directory doubled physical/die_plan/<die>/plan_of_record/.  It resolves through taps.input_path, the one plan
+    input resolution order (plan folder, then the plan's tree roots = its ancestors, the tool tree last)"""
     sys.path.insert(0, str(tools or Path(__file__).resolve().parent))
     import gen_phys
     import schema
+    import taps
     plan = Path(plan)
     raw = json.loads(plan.read_text())
     row = (raw.get("partition_types") or {}).get(unit)
     if row is None:
         raise KitlessError("plan %s has no partition type %s" % (plan, unit))
-    for r in raw["partition_types"].values():
+    for tn, r in raw["partition_types"].items():
         f = ((r.get("clock") or {}).get("sink_bins_file"))
         if f and not os.path.isabs(f):
-            r["clock"]["sink_bins_file"] = str(plan.parent / f)
+            # KITLESS-DOTDOT-1219: a relative plan input that still climbs out after normalisation could bind a file above the tree
+            if os.path.normpath(f).split(os.sep)[0] == os.pardir:
+                raise KitlessError("plan %s row %s: clock.sink_bins_file %s leaves the plan tree ('..'): refused" % (plan, tn, f))
+            r["clock"]["sink_bins_file"] = str(taps.input_path(f, plan.resolve().parent))
     P = schema.Plan(raw, path=plan)
     text = gen_phys.core_tap_ff_sdc(P, unit)
     if not text.strip():

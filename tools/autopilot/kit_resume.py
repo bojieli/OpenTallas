@@ -29,6 +29,7 @@ a source on a host we cannot reach) -> full rebuild.  Stdlib only: the same file
 fleet host (python3 - <args> < kit_resume.py).
 """
 import errno
+import fnmatch
 import hashlib
 import glob
 import json
@@ -62,6 +63,9 @@ SKIP_TOP |= {"FAIL_PREFLOOR"}
 # P-STAGE-REFRESH-REWRITES-CONSUMED-INPUT (2.14, SHARED-LAUNCH 11-29): every top-level stamp the flow tooling rewrites at a stage is bookkeeping, never a
 # kit input (ot-tools-sync KIT_STAMP_RE: .rt_launch_ok, rt_pin*, kit_env_provenance.json, *stamp*).  RUN_BIND_FILE alone was named; the next stamp would
 # have refused every reviewed resume the same way.  Atomic-write temp names of a stamp (.<stamp>.<pid>) are covered too.
+# FALSE-DISCARD 12-17: stage1_fast.py's own outputs (the stage1_fast.on flag, an abstract_exact.py renamed to abstract_exact.py.s1deferred) are written after the stages ran and
+# are inert for every stage database: counted as inputs they were "newer than synth, no baseline" and threw a good checkpoint away.  Only those two exact names, and only while no
+# kit file outside the guard blocks names them (a hook config.mk sources under that name is a real input): see fast_stamp_names / drop_fast_stamps.
 STAMP_RE = re.compile(r"^\.?(?:rt_launch_ok|rt_pin.*|kit_env_provenance\.json|.*stamp.*)$", re.I)
 
 
@@ -195,6 +199,53 @@ def config_without_stage_local(text):
         base = stripped.rstrip("\r\n")
         out += [stripped, base, base + "\n"]
     return list(dict.fromkeys(out))
+
+
+CONFIG_VARS_KEY = "__config_vars__"     # in the baseline: {"sha": sha of config.mk, "vars": parse_config of it} = the variables the checkpoint was built with
+
+
+CONFIG_VARS_CAP = 400
+PLAIN_VALUE_RE = re.compile(r"[A-Za-z0-9_.+\-/:=,@% #\n]*")
+
+
+def config_change_after(base, config, texts, stage, s):
+    """KNOWN LIMITS (the safe direction is always a discard; these are the cases where this keeps a checkpoint it could not prove): a COMPUTED name (K = ABORT, then
+    PLACE_DENSITY = $(OT_GRT_$(K))) never mentions the changed name literally, and a variable first read by a hook through a name built at run time is not seen.  The reference
+    closure is cubic in the number of variables (100 variables 0.07 s, 600 variables 18.6 s): real configs are far smaller, and past CONFIG_VARS_CAP variables the file is a
+    synth input again (printed, never silent).
+    FALSE-DISCARD 12-17: True when config.mk differs from the baseline ONLY in variables whose first reader is a step after s (or a gate).  config_only_stage_local needs
+    the knob lines to be ABSENT from the baseline text; a knob that was already there with another value (OT_GRT_ABORT = 1 -> 0), or any other later-stage variable, fails it.  The
+    baseline keeps the parsed variables beside the sha.  False when no snapshot matches the baseline sha (the file is then a synth input, as before), when only comments or
+    spacing differ; a free-form (non-assignment) line is a synth variable (config_var_stages), so it discards."""
+    snap = base.get(CONFIG_VARS_KEY)
+    if not isinstance(snap, dict) or not base.get("config.mk") or snap.get("sha") != base["config.mk"] or not isinstance(snap.get("vars"), dict):
+        return False
+    old = snap["vars"]
+    # make syntax anywhere in the file ($(eval ...), ifeq, define, include, a continuation: all non-assignment lines) can move an assignment's effect to another variable
+    if any(k.startswith("__line__") for k in set(old) | set(config)):
+        return False
+    changed = [k for k in set(old) | set(config) if old.get(k) != config.get(k)]
+    if not changed:
+        return False        # only comments / spacing differ: the sha said changed, keep the strict answer
+    # a changed value is ignored only as plain tokens: $(..) ${..} backticks, a backslash continuation or anything else make could evaluate may set another variable
+    if not all(PLAIN_VALUE_RE.fullmatch(v) for k in changed for v in (str(old.get(k, "")), str(config.get(k, "")))):
+        return False
+    if len(set(old) | set(config)) > CONFIG_VARS_CAP:
+        print("KW_RESUME_CONFIG_CAP config.mk has %d variables (cap %d): the per-variable check is skipped, config.mk counts as a synth input" % (len(set(old) | set(config)), CONFIG_VARS_CAP), file=sys.stderr)
+        return False
+    # a variable whose (unchanged, so old == new) value mentions a changed one ($(N), ${N}, a bare name) is affected by the change: judged by ITS stage too, transitively
+    affected = set(changed)
+    grew = True
+    while grew:
+        grew = False
+        for u in set(old) | set(config):
+            if u in affected:
+                continue
+            if any(re.search(r"(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % re.escape(n), str(v)) for n in affected for v in (config.get(u, ""),)):
+                affected.add(u)
+                grew = True
+    st = config_var_stages({k: config.get(k, "") for k in affected}, texts, stage)
+    return all(st[k] == GATE or (st[k] in IDX and IDX[st[k]] > IDX[s]) for k in affected)
 
 
 def config_baseline_sha(K, base):
@@ -349,6 +400,44 @@ def parse_config(text):
     return out
 
 
+FAST_STAMPS = ("stage1_fast.on", "abstract_exact.py.s1deferred")
+_FAST_GUARD_RE = re.compile(r"(?ms)^[ \t]*# STAGE1-FAST-BEGIN\b.*?^[ \t]*# STAGE1-FAST-END[^\n]*\n?")
+
+
+_GLOB_RE = re.compile(r"[\w.\-/]*[*?\[][\w.\-/*?\[\]]*")
+
+
+def _glob_forms(token):
+    """the basename patterns a glob token can mean, or [] when it cannot name a stamp.  The stamp lives in the kit root, so the glob's directory must be empty, '.' or /work (a
+    glob over /work/fixes/ or /work/rpt/ never reaches it).  CHOICE (12-18): a pattern made only of wildcards (/work/*, /work/??) does NOT count: a hook that globs the whole kit root
+    reads whatever is there and is not a reader of the stamp the tool writes after every run; a pattern with a literal stem or tail that matches the name (stage1_fast.*, *.on) does.
+    Forms: as written, and without the closing ']' of a Tcl [glob ...]; the token regex keeps it because a bracket expression may end a glob (stage1_fast.o[n])"""
+    d, _, base = token.rpartition("/")
+    if d not in ("", ".", "/work"):
+        return []
+    return [f for f in dict.fromkeys((base, base.rstrip("]"))) if f.replace("*", "").replace("?", "")]
+
+
+def drop_fast_stamps(K, files):
+    """files without the two stage1_fast.py outputs, unless some other kit text (guard blocks removed: they name the flag by design) mentions the name: then it is read, an input"""
+    cand = [f for f in files if f in FAST_STAMPS]
+    if not cand:
+        return files
+    named = set()
+    for rel in files:
+        if rel in FAST_STAMPS or os.path.basename(rel).startswith(".kit_resume"):
+            continue
+        p = os.path.join(K, rel)
+        try:
+            if os.path.islink(p) or os.path.getsize(p) > TEXT_MAX or rel.endswith((".odb", ".lef", ".lib", ".gz", ".def", ".gds")):
+                continue
+            txt = _FAST_GUARD_RE.sub("", open(p, errors="replace").read())
+        except OSError:
+            continue
+        named.update(n for n in cand if n in txt or any(fnmatch.fnmatchcase(n, h) for g in _GLOB_RE.findall(txt) for h in _glob_forms(g)))   # a glob (/work/stage1_fast.*) names it too
+    return [f for f in files if f not in FAST_STAMPS or f in named]
+
+
 def input_files(K, cutoff=None):
     """kit input files (rel paths): K/.kw_inputs.json when gen recorded it, else files not newer than cutoff"""
     rec = os.path.join(K, INPUTS_FILE)
@@ -357,7 +446,7 @@ def input_files(K, cutoff=None):
             d = _load(rec)
             # TOOL-MULTIVT 11-29: kits recorded before RUN_BIND_FILE joined SKIP_TOP list the stamp; every stage rewrites it, so a
             # reviewed resume was refused "inputs newer than synth ... .rt_pin_run.json" (QC glue / S81 t12 private A/B, 12:39 UTC)
-            return sorted(f for f in d["files"] if not is_stamp(f)), "recorded"
+            return drop_fast_stamps(K, sorted(f for f in d["files"] if not is_stamp(f))), "recorded"
         except (OSError, ValueError, KeyError):
             pass
     out = []
@@ -376,7 +465,7 @@ def input_files(K, cutoff=None):
             if cutoff is not None and os.path.getmtime(p) > cutoff + 2:
                 continue
             out.append(rel)
-    return sorted(out), ("mtime<=gen_end" if cutoff is not None else "all")
+    return drop_fast_stamps(K, sorted(out)), ("mtime<=gen_end" if cutoff is not None else "all")
 
 
 LANDING_CONTRACT = "landing_contract.json"
@@ -1328,6 +1417,10 @@ def auto_plan(K, goal="route", now=None, why_out=None, prior=None):
         if "config.mk" in newer and IDX[s] < IDX["grt"] and config_only_stage_local(K, base):
             newer.remove("config.mk")
             same.append("config.mk")
+        # FALSE-DISCARD 12-17: the general form, by variable: only variables first read after s changed (stage map: RUNNER_VARS / VAR_STAGE / the producers that name them)
+        if "config.mk" in newer and config_change_after(base, config, texts, stage, s):
+            newer.remove("config.mk")
+            notes.append(f"config.mk changed only variables first read after {s}")
         if same:
             notes.append(f"{len(same)} input(s) with a newer mtime but the baseline content ({','.join(sorted(same)[:3])}) are not counted")
         if newer:
@@ -1364,6 +1457,11 @@ def auto_plan(K, goal="route", now=None, why_out=None, prior=None):
                 nb[rel] = _sha(os.path.join(K, rel))
             elif t <= t_last + 2 and rel not in nb:
                 nb[rel] = _sha(os.path.join(K, rel))
+        # FALSE-DISCARD 12-17: keep the variables config.mk has while its content still equals the recorded sha (newer mtime or not), for config_change_after
+        cpath = os.path.join(K, "config.mk")
+        if nb.get("config.mk") and os.path.getsize(cpath) <= SHA_MAX and _sha(cpath) == nb["config.mk"] \
+                and (nb.get(CONFIG_VARS_KEY) or {}).get("sha") != nb["config.mk"]:
+            nb[CONFIG_VARS_KEY] = {"sha": nb["config.mk"], "vars": config}
         if nb != base:
             tmp_ = os.path.join(K, INPUT_SHA_FILE + ".tmp")
             json.dump(nb, open(tmp_, "w"))

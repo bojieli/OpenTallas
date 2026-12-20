@@ -81,6 +81,41 @@ def _error(why):
     return dict(verdict="ERROR", reason=why)
 
 
+def exception_grant(kit, layer, path=None, now=None):
+    """P9 12-18: -> (row dict or None, why).  The row of the exceptions file (tools/fleet/ot_m12_hold.exception_rows: the SAME reader the admission
+    hold uses) that grants THIS kit at this layer.  Only a row BOUND to a kit (`[bind kit=PATH host= sha=]`, written by m11_exception.py since P9)
+    grants here, and only for exactly that kit dir whose macro placement still has the bound sha256; the 4 older rows (a unit name, no bind) grant the
+    hold only, never postgen (grandfathered as before).  A provisional row is read only while unexpired.  Fail closed: an unreadable file or reader
+    grants nothing.  The row returned carries the file path and its sha256 for the receipt."""
+    try:
+        import hashlib
+        import m11_exception
+        hold = m11_exception.HOLD
+    except Exception as exc:
+        return None, f"the exception reader (m11_exception / ot_m12_hold) could not be loaded ({type(exc).__name__}: {exc})"
+    path = hold.ledger_path(path, now)          # the hub ledger, else this host's verified snapshot (P9 host fix 12-19)
+    kitp = os.path.abspath(str(kit)).rstrip("/")
+    why = f"no bound arm row for {layer} naming the kit {kitp} in {path}"
+    for r in hold.exception_rows(path, now):
+        b = r["bind"]
+        if not b or r["layer"] != layer or b["kit"].rstrip("/") != kitp:
+            continue
+        try:
+            text = (Path(kitp) / "config.mk").read_text(errors="replace")
+            sha = m11_exception.macro_sha(m11_exception.Fs(""), kitp, text)[0]
+        except Exception as exc:
+            return None, f"row {r['unit']}: the kit's macro placement could not be read ({type(exc).__name__}: {exc})"
+        if not sha or sha != b.get("sha"):              # an unreadable macro placement grants nothing
+            why = f"row {r['unit']} is bound to macro_place sha256 {b.get('sha')} but the kit has {sha}"
+            continue
+        try:
+            fsha = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        except OSError as exc:
+            return None, f"exceptions file unreadable ({exc})"
+        return dict(r, file=str(path), file_sha256=fsha, from_snapshot=str(path) == str(hold.SNAPSHOT)), ""
+    return None, why
+
+
 def _load_plan(plan):
     import schema as S
     return S.Plan(S.load(plan), Path(plan))
@@ -212,7 +247,7 @@ def _receipt(kit, ceil):
 
 
 def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None, runner=None, plan_opt_in=False,
-           default_stack=False, low_reason=None, stack_off=False, cons_request=None):
+           default_stack=False, low_reason=None, stack_off=False, cons_request=None, exceptions=None):
     """-> {verdict: PRESENT | PATCHED | NOTREQ | FAIL | ERROR, reason, ...}.  taps / layer_budget: given (tests) or from the plan's type TN.
     FAIL (a definite failed check) is written to the receipt; ERROR (transient: the check could not run) is not, so the next attempt retries.
     LAYER-DEFAULT 12-17: the ceiling is judged by stack13.resolve (default M9; below M9 / OT_GEN_STACK13=0 / a plan stack_layers != 13 only with
@@ -238,10 +273,25 @@ def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None
         renv["OT_GEN_STACK13"] = "0"
     if low_reason:
         renv.update({stack13.LOW_STACK_ENV: "1", stack13.LOW_STACK_REASON_ENV: low_reason})
+    granted = None
     try:
-        ceil = stack13.resolve(layer_budget, renv)
+        try:
+            ceil = stack13.resolve(layer_budget, renv)
+        except stack13.StackCeilingRefused as exc:
+            # P9 12-18: M10 / M11 with no plan stack_exception is also admitted by a row of the exceptions file (the hold's reader), e.g. the
+            # provisional row written from the M9 fail cite; the plan stays the first source
+            if _n(max_layer) not in (10, 11) or (layer_budget or {}).get("stack_exception") is not None:
+                raise
+            granted, why = exception_grant(kit, max_layer, exceptions)
+            if not granted:
+                raise stack13.StackCeilingRefused(f"{exc} [no exceptions-file row either: {why}]") from exc
+            layer_budget = dict(layer_budget or {}, stack_exception={
+                "max": max_layer, "reason": f"row {granted['unit']} of the exceptions file ({granted['counted']})"})
+            ceil = stack13.resolve(layer_budget, renv)
     except stack13.StackCeilingRefused as exc:
         return _write(kit, dict(verdict="FAIL", reason=f"routing ceiling refused (OWNER 12-17: default stack M1-M9): {exc}"))
+    via_row = {"exception_row": dict(unit=granted["unit"], layer=granted["layer"], counted=granted["counted"], bind=granted["bind"],
+                                                       file=granted["file"], file_sha256=granted["file_sha256"], from_snapshot=granted["from_snapshot"])} if granted else {}
     if not ceil["wanted"]:
         _receipt(kit, ceil)
         return dict(verdict="NOTREQ", reason=f"low stack by the documented override ({'; '.join(ceil['asked'])}): {ceil['low_stack_reason']}")
@@ -274,7 +324,7 @@ def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None
         if bad:
             return _write(kit, dict(out, verdict="FAIL", reason=f"stack13 kit ({via}) fails: " + "; ".join(bad)))
         _receipt(kit, ceil)
-        return _write(kit, dict(out, verdict="PRESENT", reason=f"the generator applied stack13 ({via}); checks pass"))
+        return _write(kit, dict(out, **via_row, verdict="PRESENT", reason=f"the generator applied stack13 ({via}); checks pass"))
     names = PATCH_FILES + tuple(sorted(p.name for p in stack13.FILES.glob("stack13.*")))
     if (kit / "cons_kit.json").is_file():
         names += ("cons_kit.json",)
@@ -311,7 +361,7 @@ def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None
         return _write(kit, dict(out, verdict="FAIL", reason=f"stack13 patched kit ({via}) fails: " + "; ".join(bad) + "; kit restored"))
     _finish_backup(kit)
     _receipt(kit, ceil)
-    return _write(kit, dict(out, verdict="PATCHED", reason=f"stack13 applied after gen ({via}); checks pass"))
+    return _write(kit, dict(out, **via_row, verdict="PATCHED", reason=f"stack13 applied after gen ({via}); checks pass"))
 
 
 def main(argv=None):
@@ -325,14 +375,15 @@ def main(argv=None):
     ap.add_argument("--default-stack", action="store_true", help="the row did not set OT_GEN_STACK13: the default stack M1-M9 applies (OWNER 12-17)")
     ap.add_argument("--low-stack-reason", help="the row's OT_ALLOW_LOW_STACK_REASON (a ceiling below M9 is refused without it)")
     ap.add_argument("--cons-request", help="the row is a cons kit (OT_CONS_KIT=1) that asked this signal cap (OT_CONS_MAX_LAYER): M9+ lifts OT_CONS_SIGNAL_MAX")
+    ap.add_argument("--exceptions", help="M10-M11-EXCEPTIONS.tsv read for an M10 / M11 ceiling the plan does not list (P9 12-18; default: the hold's path)")
     ap.add_argument("--stack-off", action="store_true", help="the row set OT_GEN_STACK13=0 (a low stack: needs --low-stack-reason)")
     ap.add_argument("--check-only", action="store_true", help="a kit with stack13_kit.json: check and write the receipt, never patch")
     a = ap.parse_args(argv)
     r = (check_only(a.kit, a.plan, runner=a.runner) if a.check_only
          else ensure(a.kit, a.plan, a.tn, a.max_layer, runner=a.runner, plan_opt_in=a.plan_opt_in,
-                  default_stack=a.default_stack, low_reason=a.low_stack_reason, stack_off=a.stack_off, cons_request=a.cons_request))
+                  default_stack=a.default_stack, low_reason=a.low_stack_reason, stack_off=a.stack_off, cons_request=a.cons_request, exceptions=a.exceptions))
     keys = ("max_routing_layer", "die_reservation_removed", "clock_taps", "reset_pin_pads", "m9_cap_advisory", "runner_warning", "m9_reservation_note",
-            "plan_note", "cons_signal_max_lifted")
+            "plan_note", "cons_signal_max_lifted", "exception_row")
     print(f"STACK13_POSTGEN {r['verdict']} {a.kit}: {r['reason']}"
           + ("  " + json.dumps({k: r[k] for k in keys if k in r}) if r["verdict"] in ("PATCHED", "PRESENT") else ""), flush=True)
     return 3 if r["verdict"] in ("FAIL", "ERROR") else 0

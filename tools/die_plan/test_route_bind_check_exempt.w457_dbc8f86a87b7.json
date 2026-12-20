@@ -1,0 +1,292 @@
+{
+ "odb_sha256": "dbc8f86a87b7fdce6a7802e921382d240bc028763c655c704560baf79d7000a1",
+ "image": "openroad/orfs:asap7lock-ot6",
+ "total": 13,
+ "exempt": 13,
+ "rows": [
+  {
+   "exempt": "Y",
+   "why": "",
+   "layer": "M1",
+   "srcs": "net:VDD net:clknet_0_clk",
+   "sig": "VDD=POWER/-;clknet_0_clk=CLOCK/CTS_NDR_0",
+   "measured": {
+    "spacing": 18,
+    "shapes": [
+     30,
+     4
+    ],
+    "inst_on_net": true,
+    "gap": 18.0
+   },
+   "box": [
+    7794,
+    27819,
+    7830,
+    27837
+   ]
+  },
+  {
+   "exempt": "Y",
+   "why": "",
+   "layer": "M2",
+   "srcs": "net:VDD net:clknet_0_clk",
+   "sig": "VDD=POWER/-;clknet_0_clk=CLOCK/CTS_NDR_0",
+   "measured": {
+    "spacing": 18,
+    "shapes": [
+     9,
+     3
+    ],
+    "inst_on_net": true,
+    "gap": 27.0
+   },
+   "box": [
+    7798,
+    27819,
+    7835,
+    27846
+   ]
+  },
+  {
+   "exempt": "Y",
+   "why": "",
+   "layer": "M1",
+   "srcs": "net:VDD net:clknet_0_fclk",
+   "sig": "VDD=POWER/-;clknet_0_fclk=CLOCK/CTS_NDR_0",
+   "measured": {
+    "spacing": 18,
+    "shapes": [
+     26,
+     5
+    ],
+    "inst_on_net": true,
+    "gap": 18.0
+   },
+   "box": [
+    13734,
+    71559,
+    13770,
+    71577
+   ]
+  },
+  {
+   "exempt": "Y",
+   "why": "",
+   "layer": "M2",
+   "srcs": "net:VDD net:clknet_0_fclk",
+   "sig": "VDD=POWER/-;clknet_0_fclk=CLOCK/CTS_NDR_0",
+   "measured": {
+    "spacing": 18,
+    "shapes": [
+     6,
+     3
+    ],
+    "inst_on_net": true,
+    "gap": 27.0
+   },
+   "box": [
+    13738,
+    71559,
+    13775,
+    71586
+   ]
+  },
+  {
+   "exempt": "Y",
+   "why": "",
+   "layer": "M2",
+   "srcs": "net:VDD net:clknet_0_fclk",
+   "sig": "VDD=POWER/-;clknet_0_fclk=CLOCK/CTS_NDR_0",
+   "measured": {
+    "spacing": 18,
+    "shapes": [
+     6,
+     3
+    ],
+    "inst_on_net": true,
+    "gap": 27.0
+   },
+   "box": [
+    23251,
+    47799,
+    23351,
+    47826
+   ]
+  },
+  {
+   "exempt": "Y",
+   "why": "",
+   "layer": "M2",
+   "srcs": "net:VDD net:clknet_0_fclk",
+   "sig": "VDD=POWER/-;clknet_0_fclk=CLOCK/CTS_NDR_0",
+   "measured": {
+    "spacing": 18,
+    "shapes": [
+     6,
+     3
+    ],
+    "inst_on_net": true,
+    "gap": 27.0
+   },
+   "box": [
+    30631,
+    71559,
+    30731,
+    71586
+   ]
+  },
+  {
+   "exempt": "Y",
+   "why": "",
+   "layer": "M1",
+   "srcs": "net:VSS net:clknet_0_clk",
+   "sig": "VSS=GROUND/-;clknet_0_clk=CLOCK/CTS_NDR_0",
+   "measured": {
+    "spacing": 18,
+    "shapes": [
+     23,
+     4
+    ],
+    "inst_on_net": true,
+    "gap": 18.0
+   },
+   "box": [
+    7902,
+    66429,
+    7938,
+    66447
+   ]
+  },
+  {
+   "exempt": "Y",
+   "why": "",
+   "layer": "M2",
+   "srcs": "net:VSS net:clknet_0_clk",
+   "sig": "VSS=GROUND/-;clknet_0_clk=CLOCK/CTS_NDR_0",
+   "measured": {
+    "spacing": 18,
+    "shapes": [
+     9,
+     3
+    ],
+    "inst_on_net": true,
+    "gap": 27.0
+   },
+   "box": [
+    7906,
+    66429,
+    7943,
+    66456
+   ]
+  },
+  {
+   "exempt": "Y",
+   "why": "",
+   "layer": "M1",
+   "srcs": "net:clk inst:clk_tb0_d0",
+   "sig": "clk=CLOCK/CTS_NDR_0",
+   "measured": {
+    "spacing": 18,
+    "shapes": [
+     5,
+     9
+    ],
+    "inst_on_net": true,
+    "gap": 18.0
+   },
+   "box": [
+    1228,
+    45297,
+    1242,
+    45315
+   ]
+  },
+  {
+   "exempt": "Y",
+   "why": "",
+   "layer": "M1",
+   "srcs": "net:clk",
+   "sig": "clk=CLOCK/CTS_NDR_0",
+   "measured": {
+    "spacing": 18,
+    "shapes": [
+     5
+    ],
+    "inst_on_net": true,
+    "notch_clear": true
+   },
+   "box": [
+    1206,
+    45234,
+    1242,
+    45268
+   ]
+  },
+  {
+   "exempt": "Y",
+   "why": "",
+   "layer": "M1",
+   "srcs": "net:clknet_0_fclk",
+   "sig": "clknet_0_fclk=CLOCK/CTS_NDR_0",
+   "measured": {
+    "spacing": 18,
+    "shapes": [
+     4
+    ],
+    "inst_on_net": true,
+    "notch_clear": true
+   },
+   "box": [
+    23274,
+    47817,
+    23292,
+    47846
+   ]
+  },
+  {
+   "exempt": "Y",
+   "why": "",
+   "layer": "M1",
+   "srcs": "net:fclk net:VDD",
+   "sig": "fclk=CLOCK/CTS_NDR_0;VDD=POWER/-",
+   "measured": {
+    "spacing": 18,
+    "shapes": [
+     4,
+     33
+    ],
+    "inst_on_net": true,
+    "gap": 18.0
+   },
+   "box": [
+    22158,
+    47799,
+    22194,
+    47817
+   ]
+  },
+  {
+   "exempt": "Y",
+   "why": "",
+   "layer": "M2",
+   "srcs": "net:fclk net:VDD",
+   "sig": "fclk=CLOCK/CTS_NDR_0;VDD=POWER/-",
+   "measured": {
+    "spacing": 18,
+    "shapes": [
+     3,
+     6
+    ],
+    "inst_on_net": true,
+    "gap": 27.0
+   },
+   "box": [
+    22162,
+    47799,
+    22199,
+    47826
+   ]
+  }
+ ]
+}

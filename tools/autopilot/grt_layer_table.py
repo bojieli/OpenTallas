@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """lanes/evidence/GRT-LAYER-FINDINGS.tsv: one row per exported database whose kit carried a GRT layer check (KIT/GRT_LAYER_CHECKED.json, written by ot_m12_hold.py grt-layer after a GRT).
 Columns: die, unit, odb_sha256, finding, effective, grt_0021, kit, checked.  finding = clean | GRT-LAYER-MISMATCH | GRT-LAYER-NO-LINE | GRT-LAYER-UNREADABLE; checked = yes (every
-row is a checked kit).  A kit with no check has NO row: 'no row' means not checked, never clean.  Only GRT-LAYER-MISMATCH becomes a tally mark (count-audit's side, bound to the
+row is a checked kit).  A kit with no check has NO row: 'no row' means not checked, never clean.  This also holds for: a check that ran before 6_final.odb existed (a wrapped make that stops at GRT; the usual case, the check normally runs at the end of the GRT step), an export whose
+6_final.odb was replaced after the check, a kit copied without preserving mtimes (refused, fail closed), a later GRT run, a timed-out check; the exporter prints a
+'GRT-LAYER NOT-CHECKED die/unit: <reason>' line for each, with the cause of that export.  Only GRT-LAYER-MISMATCH becomes a tally mark (count-audit's side, bound to the
 counted sha).  The writer is exclusive-create for the header and a locked append for rows (#183 lesson); a row already present (same die, unit, sha, finding) is not repeated;
 malformed rows are reported by read_rows, never silently dropped.
     python3 -I grt_layer_table.py ensure|show [TABLE]"""

@@ -105,6 +105,8 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
             print("SKIP all: guard list unreadable: %s" % err); return 0
     def live_now(t):
         reason = g.live_usage_refusal(t, fresh=True)
+        if not reason and hasattr(g, "kit_consumer_refusal"):
+            reason = g.kit_consumer_refusal(t, fresh=True)      # a stage-2 holder that took its lock after refuse() (PR-REVIEW-276)
         if not reason and hasattr(g, "kit_live_refusal"):
             reason = g.kit_live_refusal(t, levels=g.EVID.get("kit_levels"))   # KIT-SCOPE: a consumer (or a kit marker) that appeared after refuse()
         if reason:

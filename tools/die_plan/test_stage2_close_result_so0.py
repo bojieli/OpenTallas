@@ -378,3 +378,23 @@ def test_bad_result_json_names_never_collide(tmp_path):
         (tmp_path / "RESULT.json").write_bytes(b"")
         S2.read_step_result(tmp_path, 0)
     assert len(list(tmp_path.glob("RESULT.json.bad.*"))) == 3
+
+
+def test_so0_retention_ignores_lookalikes_links_and_files(tmp_path):
+    manual = tmp_path / "so0.previous.0-manual"
+    manual.mkdir()
+    evidence = manual / "record"
+    evidence.write_text("retain")
+    link = tmp_path / "so0.previous.99999999999999999999.42"
+    link.symlink_to(manual)
+    regular = tmp_path / "so0.previous.99999999999999999999.43"
+    regular.write_text("keep")
+    archived = []
+    for _ in range(S2.SO0_KEEP_PREVIOUS + 1):
+        so = tmp_path / "so0"
+        so.mkdir()
+        archived.append(S2.archive_so0(so))
+    assert not archived[0].exists()
+    assert all(d.is_dir() for d in archived[1:])
+    assert evidence.read_text() == "retain" and link.is_symlink()
+    assert regular.read_text() == "keep"

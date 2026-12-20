@@ -28,7 +28,7 @@ def test_a_real_edit_still_invalidates_and_the_discard_is_loud(tmp_path, capsys)
     put(k / "cts_post.tcl", T0 + 9000, "# cts hook EDITED\n")
     r = KR.auto_write(str(k), "route")
     assert r["start"] == "cts"                                                   # cts_post is a cts input: redo cts (not floorplan)
-    put(k / "config.mk", T0 + 9000, "export POST_CTS_TCL = /work/cts_post.tcl\n# changed\n")
+    put(k / "config.mk", T0 + 9000, (k / "config.mk").read_text() + "export CORE_UTILIZATION = 30\n")   # a floorplan variable (a variable first read after cts no longer discards: test_kit_resume_config_vars)
     assert KR.auto_write(str(k), "route") is None
     err = capsys.readouterr().err
     assert "KW_RESUME_AUTO_DISCARD" in err and "config.mk" in err

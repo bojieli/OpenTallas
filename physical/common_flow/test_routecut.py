@@ -333,3 +333,86 @@ def test_stage_grt183_is_what_puts_the_gate_in_a_kit(tmp_path):
     for f in core_flow.ROUTECUT_FILES + ("grt183_make.sh",):
         assert (tmp_path / f).is_file(), f
     assert (tmp_path / "routecut.tcl").read_bytes() == (HERE / "routecut.tcl").read_bytes()
+
+
+@pytest.mark.parametrize("layer", ["M9", "M10", "M11", "M12", "M13"])
+def test_full_layer_token_and_unsupported_stack(tmp_path, layer, capsys):
+    (tmp_path / "config.mk").write_text("export MAX_ROUTING_LAYER = M8\n"
+                                        f"override export MAX_ROUTING_LAYER := {layer} # top\n")
+    odb = tmp_path / "run/results/foo/3_place.odb"
+    assert R.max_layer_of(odb) == layer
+    if layer in ("M12", "M13"):
+        with pytest.raises(SystemExit) as ex:
+            R.main(["--odb", str(odb), "--out", str(tmp_path), "--mode", "stop"])
+        assert ex.value.code == 2
+        assert "unsupported routing ceiling" in capsys.readouterr().err
+        assert not (tmp_path / "routecut.json").exists()
+
+
+def test_upper_stack_supply_and_legacy_dump(tmp_path):
+    dump = make(tmp_path, strip_nets(50))
+    assert R.densities("M9")["M9"] == 0
+    assert R.analyse(dump, max_layer="M9")["verdict"] == "PASS"
+    with pytest.raises(R.LayerError, match="obs_M10"):
+        R.analyse(dump, max_layer="M11")
+    z = dict(np.load(dump))
+    z["obs_M10"] = np.array([[0, 0, 5, 5]])
+    z["obs_M11"] = np.array([[5, 5, 10, 10]])
+    np.savez(dump, **z)
+    for top in ("M10", "M11"):
+        assert R.analyse(dump, max_layer=top)["max_layer"] == top
+    _, _, caps = R.supply(z, z["die"], 5, 2, 2, "M11", R.densities("M11"))
+    assert caps["M9"][0, 0] == pytest.approx(5 * 8.985, abs=0.01)
+    assert caps["M10"][0, 0] == caps["M11"][1, 1] == 0
+    assert caps["M10"][1, 1] == pytest.approx(5 * 5.264, abs=0.01)
+    assert caps["M11"][0, 0] == pytest.approx(2.5 * 5.265, abs=0.01)
+
+
+def test_dump_upper_macro_and_block_obstructions(tmp_path, monkeypatch):
+    import runpy
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    def box(layer, x, y, right, top):
+        rect = Mock()
+        rect.getTechLayer().getName.return_value = layer
+        rect.xMin.return_value, rect.yMin.return_value = x, y
+        rect.xMax.return_value, rect.yMax.return_value = right, top
+        return rect
+
+    design, inst, obstruction = Mock(), Mock(), Mock()
+    block = design.getBlock()
+    block.getDbUnitsPerMicron.return_value = 1000
+    block.getDieArea.return_value = box(None, 0, 0, 50000, 50000)
+    block.getName.return_value = "top"
+    block.getNets.return_value = []
+    block.getInsts.return_value = [inst]
+    block.getObstructions.return_value = [obstruction]
+    obstruction.getBBox.return_value = box("M11", 0, 1000, 2000, 3000)
+    inst.getBBox.return_value = box(None, 10000, 20000, 20000, 30000)
+    inst.getName.return_value = "inst"
+    inst.getOrient.return_value = "MY"
+    master = inst.getMaster()
+    master.getName.return_value = "core"
+    master.getWidth.return_value = master.getHeight.return_value = 10000
+    master.getObstructions.return_value = [box("M10", 1000, 2000, 4000, 5000)]
+    monkeypatch.setitem(sys.modules, "openroad", SimpleNamespace(Tech=Mock, Design=lambda tech: design))
+    monkeypatch.setenv("OT_ODB", "placed.odb")
+    monkeypatch.setenv("OT_MAX_LAYER", "M11")
+    monkeypatch.setenv("OT_OUT", str(tmp_path / "dump.npz"))
+    runpy.run_path(str(HERE / "routecut_dump.py"))
+    with np.load(tmp_path / "dump.npz") as z:
+        np.testing.assert_array_equal(z["obs_M10"], [[16, 22, 19, 25]])
+        np.testing.assert_array_equal(z["obs_M11"], [[0, 1, 2, 3]])
+
+
+def test_layer_variable_and_malformed_literal(tmp_path, capsys):
+    cfg = tmp_path / "config.mk"
+    odb = tmp_path / "3_place.odb"
+    cfg.write_text("export MAX_ROUTING_LAYER = M9\nexport MAX_ROUTING_LAYER = $(TOP)\n")
+    assert R.max_layer_of(odb) == "M9"
+    cfg.write_text("export MAX_ROUTING_LAYER = M11foo # bad suffix\n")
+    with pytest.raises(SystemExit) as ex:
+        R.main(["--odb", str(odb), "--out", str(tmp_path)])
+    assert ex.value.code == 2
+    assert "M11foo" in capsys.readouterr().err

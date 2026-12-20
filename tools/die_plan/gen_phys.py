@@ -50,6 +50,8 @@ ENV_CONFIG_FORMS = {
     "OT_GRT_CONG_ITERS": {"re": r"^\s*export\s+GLOBAL_ROUTE_ARGS\s*=.*\s-congestion_iterations\s+{v}(\s|$)", "noop": ["0", "30"]},
     "OT_GRT_ALLOW_CONGESTION": {"re": r"^\s*export\s+GLOBAL_ROUTE_ARGS\s*=.*\s-allow_congestion(\s|$)", "noop": []},
     "OT_SYNTH_ARGS": {"re": r"^\s*export\s+SYNTH_ARGS\s*=", "noop": []},
+    # config.mk gets the :g form of the value (0.30 -> 0.3), so the consumed check compares the normalised value ("norm": "g")
+    "OT_PLACE_DENSITY": {"re": r"^\s*export\s+PLACE_DENSITY\s*=\s*{v}\s*$", "noop": [], "norm": "g"},
 }
 
 
@@ -1194,6 +1196,33 @@ def _cland_pinslot_dense(budgets, tn):
     on = list(budgets.get("cland_pinslot_dense_types") or [])
     return tn in on or tn.split("__")[0] in on
 
+# OT_PLACE_DENSITY (S81-SVC-OWNER 12-19, COORD via CLOSURE-SVC-HI): explicit, density-only generator knob.  OT_CONS_KIT also swaps the
+# pre-global-place script and caps the layer, so it cannot test density alone.  Unset = the kit is byte-identical; set = config.mk
+# `export PLACE_DENSITY = <value>` written exactly (format :g), refused outside PLACE_DENSITY_MIN..PLACE_DENSITY_MAX.  The env key is
+# a kit-wave A/B key, so the spec's ENV-PROVENANCE records it.
+PLACE_DENSITY_MIN, PLACE_DENSITY_MAX = 0.2, 0.7
+
+
+def place_density_override(cfg, env=None):
+    """OT_PLACE_DENSITY -> rewrite the one `export PLACE_DENSITY = ` line of cfg in place; returns the value or None when unset.
+    ValueError on a non-number, a value outside 0.2..0.7, or a cfg without exactly one PLACE_DENSITY line."""
+    env = os.environ if env is None else env
+    raw = str(env.get("OT_PLACE_DENSITY", "")).strip()
+    if not raw:
+        return None
+    try:
+        v = float(raw)
+    except ValueError:
+        raise ValueError(f"OT_PLACE_DENSITY={raw!r}: not a number")
+    if not (PLACE_DENSITY_MIN <= v <= PLACE_DENSITY_MAX):
+        raise ValueError(f"OT_PLACE_DENSITY={raw!r}: outside {PLACE_DENSITY_MIN:g}..{PLACE_DENSITY_MAX:g}")
+    idx = [k for k, c in enumerate(cfg) if c.startswith("export PLACE_DENSITY = ")]
+    if len(idx) != 1:
+        raise ValueError(f"OT_PLACE_DENSITY: config has {len(idx)} PLACE_DENSITY lines, expected exactly 1")
+    cfg[idx[0]] = f"export PLACE_DENSITY = {v:g}"
+    return v
+
+
 # KW-FIX-24/CONSKIT 11-06 (OWNER standing rule, COORD 21:5x): a type row that failed congestion or setup gets a
 # conservative re-kit in the next batch relaunch.  Opt-in per row through the kit wave item_env (gen.py phys env),
 # OFF by default: without OT_CONS_KIT=1 the kit (config.mk and every file) is byte-identical.
@@ -1222,8 +1251,12 @@ CONS_KIT_PIN_LAYER_ADJ = 0.9
 _CONS_PLACE_PIN_LAYER = re.compile(r"^\s*place_pin\b[^\n]*?\s-layer\s+(M\d+)\b", re.M)
 
 
-def cons_kit_settings(env=None):
-    """OT_CONS_* env -> dict(util, max_layer, pin_layer_adj), or None when OT_CONS_KIT is unset / 0."""
+def cons_kit_settings(env=None, layer_budget=None):
+    """OT_CONS_* env -> dict(util, max_layer, pin_layer_adj), or None when OT_CONS_KIT is unset / 0.
+    OT_CONS_MAX_LAYER is a routing layer M2..M9.  OWNER 12-18 ("go with M11 immediately"): M10 / M11 also, but ONLY when
+    stack13.resolve(layer_budget, env) lifts this kit to that very layer through the plan's listed exception
+    (layer_budget.stack_exception max = that layer, OT_GEN_STACK13_MAX = that layer).  The density clamp (OT_CONS_UTIL)
+    is unchanged, so an M11 arm keeps the placement density of its failed M9 cons arm (m11_exception M9-PAIR)."""
     env = os.environ if env is None else env
     on = str(env.get("OT_CONS_KIT", "")).strip()
     if on in ("", "0"):
@@ -1234,8 +1267,19 @@ def cons_kit_settings(env=None):
     if not 0.0 < util <= 1.0:
         raise ValueError(f"OT_CONS_UTIL={util}: must be in (0, 1]")
     layer = str(env.get("OT_CONS_MAX_LAYER") or CONS_KIT_MAX_LAYER)
-    if not re.fullmatch(r"M[2-9]", layer):
-        raise ValueError(f"OT_CONS_MAX_LAYER={layer!r}: a routing layer M2..M9")
+    if re.fullmatch(r"M1[01]", layer):
+        import stack13 as _S13
+        try:
+            r = _S13.resolve(layer_budget, env)
+        except _S13.StackCeilingRefused as e:
+            raise ValueError(f"OT_CONS_MAX_LAYER={layer!r}: {e}")
+        exc = r.get("exception") or {}
+        if not (r.get("wanted") and r.get("max_layer") == layer and exc.get("max") == layer):
+            raise ValueError(f"OT_CONS_MAX_LAYER={layer!r}: M10 / M11 only on a stack13 kit lifted to {layer} by the plan's listed "
+                             f"exception (layer_budget.stack_exception max {layer}, OT_GEN_STACK13_MAX={layer}); stack13 resolves "
+                             f"wanted={r.get('wanted')} max {r.get('max_layer')} exception {exc or None} (OWNER 12-18)")
+    elif not re.fullmatch(r"M[2-9]", layer):
+        raise ValueError(f"OT_CONS_MAX_LAYER={layer!r}: a routing layer M2..M9 (M10 / M11 only with the stack13 exception)")
     adj = float(env.get("OT_CONS_PIN_LAYER_ADJ") or CONS_KIT_PIN_LAYER_ADJ)
     if not 0.0 <= adj < 1.0:
         raise ValueError(f"OT_CONS_PIN_LAYER_ADJ={adj}: in [0, 1) (1 leaves no track for the pin access itself)")
@@ -3053,7 +3097,10 @@ def pad_bumps(P, tn, kit_rtl_filelist=None, root=None):
         if bop is not None and bop.get(p["name"]) != (d, w):
             raise gen_rtl.GenError(f"type {tn}: pad {p['name']} ({p['dir']} {w}) is not a bound-only pin of the kit-rtl "
                                    f"wrapper ({bop.get(p['name'])})")
-        out.append(dict(port=p["name"], inst=inst, module=views[inst], pin=pin, dir=d, width=w))
+        row = dict(port=p["name"], inst=inst, module=views[inst], pin=pin, dir=d, width=w)
+        if p["macro_pin"].get("abut"):          # PAD-ABUT-SITE 12-19: only when set, so a kit without it stays byte-identical
+            row["abut"] = True
+        out.append(row)
     return out
 
 
@@ -3193,10 +3240,22 @@ def _orient_rect(o, w, h, x0, y0, x1, y1):
 
 def bump_pin_sites(P, tn, bumps, macros, base):
     """[(port, bit, layer, cx, cy, w, h)] type frame: every bump bit ON its hard core's own LEF pin shape (the bump is
-    the hard IP's pin: no partition wiring, the die connects to it from above)."""
+    the hard IP's pin: no partition wiring, the die connects to it from above).  A pads[].macro_pin.abut pad (bump
+    "abut") instead sits one pin width OUTSIDE the macro, abutting that pin shape (PAD-ABUT-SITE 12-19)."""
     by_inst = {m[0]: m for m in macros}
     out = []
     cache = {}
+    placed = None                               # every placed macro box, only built when a bump abuts (review #370 S1)
+
+    def placed_boxes():
+        boxes = []
+        for inst_, mod_, lef_, _lib, x_, y_, o_ in macros:
+            if lef_ not in cache:
+                cache[lef_] = _lef_macro_pins(_CR.resolve(lef_, base), mod_)
+            a0, b0, a1, b1 = _orient_rect(o_, *cache[lef_][1], 0.0, 0.0, *cache[lef_][1])
+            boxes.append((inst_, x_ + a0, y_ + b0, x_ + a1, y_ + b1))
+        return boxes
+
     for b in bumps:
         if b["inst"] not in by_inst:
             raise ValueError(f"type {tn}: bump {b['port']}: hard core {b['inst']} has no placed view (lef/origin)")
@@ -3210,6 +3269,14 @@ def bump_pin_sites(P, tn, bumps, macros, base):
                 raise ValueError(f"type {tn}: bump {b['port']}[{i}]: {lef} MACRO {mod} has no pin {key}")
             ln, *r = pins[key]
             x0, y0, x1, y1 = _orient_rect(o, mw, mh, *r)
+            if b.get("abut"):
+                # PAD-ABUT-SITE 12-19: one pin width outside the macro, abutting its pin (kit_gen_lint re-checks it)
+                import kit_contract as KC
+                x0, y0, x1, y1 = KC.abut_rect((x0, y0, x1, y1), _orient_rect(o, mw, mh, 0.0, 0.0, mw, mh))
+                placed = placed_boxes() if placed is None else placed
+                why = KC.abut_landing_problem((x + x0, y + y0, x + x1, y + y1), tuple(P.types[tn]["outline_um"]), placed)
+                if why:
+                    raise ValueError(f"type {tn}: bump {b['port']}[{i}]: {why}")
             out.append((b["port"], i, ln, round(x + (x0 + x1) / 2, 4), round(y + (y0 + y1) / 2, 4),
                         round(x1 - x0, 4), round(y1 - y0, 4)))
     return out
@@ -7327,11 +7394,13 @@ def core_pg_grids(P, tn, macros, root=None, exclude=()):
         return []
     import cores as C
     groups, skipped, published = {}, [], []
+    why = {}                       # placed inst -> reason it is in no macro grid (PG-EDGE-HALO-2 receipt)
     halo = core_pg_halos(P, tn)
     strict = _core_pg_strict(P, tn)
     for m in macros:
         inst, lef = m[0], m[2]
         if inst in exclude:
+            why[inst] = "PHY-domain macro: landed in the PHY region grid with -halo 0"
             continue
         try:
             path = C.resolve(lef, root)
@@ -7340,17 +7409,22 @@ def core_pg_grids(P, tn, macros, root=None, exclude=()):
             if strict:
                 raise
             skipped.append((inst, str(ex)))
+            why[inst] = f"skipped, no landable PG geometry: {str(ex)[:100]}"
             continue
         if mode[0] == "publish":
             published.append(inst)
+            why[inst] = "M7 publish path (PG-CORECONN-3): no macro grid"
             continue
         lo, hi = mode[1:]
         if not strict and hi in macro_obs_layers(path):
             pdn, ll = core_pg_tile_pdn(P.types[tn])
             if core_pg_unreached(pdn, [m], ll, root)[0]:
                 skipped.append((inst, f"{path}: {lo} PG pins buried under OBS on {hi}; no landing for core_pg_connect"))
+                why[inst] = f"skipped, {lo} PG pins buried under OBS on {hi}"
                 continue
         groups.setdefault(mode[1:] + (halo.get(inst, 0.0),), []).append(inst)
+    for ln in _halo_default_census(P, tn, {i for g in groups.values() for i in g}, why):
+        print(ln, file=sys.stderr)
     t = [f"# PG-CORECONN-2 (default-on): macro {i} skipped, view has no landable PG geometry: {e[:200]}"
          for i, e in skipped]
     t += [f"# PG-CORECONN-3: macro {i} M7 PG straps published as tile VDD/VSS pins (pg_publish.tcl); die M8 lands them"
@@ -7375,13 +7449,50 @@ def _fmt_um(v):
 # edge (st_a regions, cland S cores) otherwise land ~2/15 of those pins under the 4.32-um tile M5 VDD/VSS stripes, whose
 # ends sit 0.1 um off the edge under an M6 strap: the pins have no escape and DRT leaves Short/Spacing (st_a: 72 DRC,
 # all M5).  The M6 straps over the core (its M5 PG pins -> M6 connect) are unchanged.  Unset/0 = kit bytes unchanged.
+# PG-EDGE-HALO-2 12-18 (KV-PV-REBUILD): the halo above was opt-in per kit (type overlay via kit_wave --overlay), and the KV kits
+# were generated without it.  Measured on routed kv3_pv_v4 (and v6, v6n, v7, v3e): 4-24 M5 VSS/signal Shorts of 20-24 x 35-40 nm at
+# the cland _ns top face; the VSS shape is the tile M5 strap (0.12 um, pitch 4.32) that pdngen -halo 0 starts 96 nm above the macro
+# (strap [1712.724, 66.684, ..] over macro top 66.588), touching the signal wire to the face pin.  Pilot kv3_pv_v5 with halo 1.296:
+# strap shorts 13 -> 0, router DRC 57 -> 3.  So a kv_cland_w<W>_ns_* hard core whose row has no (or null) pg_halo_um gets KV_CLAND_NS_HALO_UM;
+# any explicit value (an overlay's, or 0 = opt out) wins.  Other cores and modules are unchanged.
+import pg_halo_default as _PHD  # noqa: E402  (PG-EDGE-HALO-2: one class + value, shared with kv_cland_pghalo_overlay)
+KV_CLAND_NS_MODULE = _PHD.NS_MODULE
+KV_CLAND_NS_HALO_UM = _PHD.HALO_UM
+_halo_defaulted = _PHD.defaulted
+
+
 def core_pg_halos(P, tn):
-    """{placed macro inst (physical_inst or inst): pg_halo_um} of the type's hard_cores with pg_halo_um > 0."""
+    """{placed macro inst (physical_inst or inst): pg_halo_um} of the type's hard_cores with a halo > 0, the PG-EDGE-HALO-2
+    default (kv_cland _ns cores with no / null pg_halo_um) included."""
     out = {}
     for c in P.types[tn].get("hard_cores", []):
-        h = float(c.get("pg_halo_um") or 0.0)
+        h = _PHD.effective_halo_um(c)
         if h > 0:
             out[c.get("physical_inst") or c["inst"]] = h
+    return out
+
+
+def core_pg_halo_defaults(P, tn):
+    """[placed inst] whose halo comes from the PG-EDGE-HALO-2 default"""
+    return [c.get("physical_inst") or c["inst"] for c in P.types[tn].get("hard_cores", []) if _halo_defaulted(c)]
+
+
+def _halo_default_census(P, tn, landed, reasons):
+    """PG-EDGE-HALO-2 receipt lines (stderr; pdn.tcl stays byte-identical to the overlay kit).  Denominator = every core that
+    takes the default plus every contents[] row placing an _ns master (which no pg_halo_um reaches); each one that did not land in
+    a halo grid is named with its reason."""
+    dset = core_pg_halo_defaults(P, tn)
+    rows = [(c.get("inst"), "contents[] row places an _ns master: pg_halo_um is a hard_cores[] key, the default does not reach it")
+            for c in P.types[tn].get("contents", []) or []
+            if isinstance(c, dict) and c.get("lef")
+            and any(KV_CLAND_NS_MODULE.match(str(c.get(k) or "")) for k in ("physical_master", "module"))]
+    if not dset and not rows:
+        return []
+    miss = [(i, reasons.get(i, "not among the type's placed macros")) for i in dset if i not in landed] + rows
+    n = len(dset) + len(rows)
+    out = [f"PG-EDGE-HALO-2 type {tn}: pg_halo_um defaulted to {KV_CLAND_NS_HALO_UM:g} um: {n - len(miss)} of {n} kv_cland _ns "
+           "core(s) landed in a halo grid; set pg_halo_um explicitly (0 = off) to override"]
+    out += [f"PG-EDGE-HALO-2 type {tn}: NOT LANDED {i}: {why}" for i, why in miss]
     return out
 
 
@@ -9322,6 +9433,9 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     macro_moves = macro_move_table(t, tn)
     if gpl_plain and not t.get("ft_slots"):
         raise ValueError(f"type {tn}: --gpl-plain is for pure-FT corridor kits; the type has no ft_slots")
+    plain_optin = False
+    if not gpl_plain and gpl_plain_optin_on():     # OT_GPL_PLAIN_OPTIN: explicit opt-in, any type (with or without ft_slots)
+        gpl_plain = plain_optin = True
     import core_clock_groups as CG
     grouped = CG.network_manifest(P, tn)  # reject incomplete endpoint/network data before writing a kit
     ib = insertion_binding(P, tn)
@@ -9638,6 +9752,10 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         cg = core_pg_grids(P, tn, macros, root)
         if cg:
             pdn += "\n".join(cg) + "\n"
+    if not core_pg_on(P, tn):      # PG-EDGE-HALO-2 receipt: core_pg_grids is not called, so the inert default is reported here
+        for ln in _halo_default_census(P, tn, set(), {i: "core_pg_connect is false: no macro grid, the halo is inert"
+                                                      for i in core_pg_halo_defaults(P, tn)}):
+            print(ln, file=sys.stderr)
     pg_pub = core_pg_published(P, tn, macros, root, exclude={i for d in phy_doms for i in d[4]})
     if pg_die_phase_on():
         pdn = pdn_die_phase(pdn, kit_core_area(t))
@@ -9955,6 +10073,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
            # KV-KITS-5 10-27 (opt-in gen.py phys --gpl-plain TYPES): pure-FT corridor kits (stations FIRM at their
            # plan sites, ~3k um2 movable vs 200k fixed) place on plain wirelength; routability-driven GPL inflated
            # +1495% and diverged on kv3_hub_Ei (GPL-0305 after 2h25m), plain GPL converged in 438 s
+           *(["# OT_GPL_PLAIN_OPTIN=1 effective: plain GPL (opt-in, not the default)"] if plain_optin else []),
            *(["export GPL_ROUTABILITY_DRIVEN = 0", "export GPL_TIMING_DRIVEN = 0"] if gpl_plain else []),
            *(["export SKIP_INCREMENTAL_REPAIR = 1   # proof kit: seam / abutment proof, partition IO budgets not "
               "closed (the post-GRT repair loop otherwise runs for hours on the IO paths)"] if proof else []),
@@ -10263,11 +10382,12 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     cfg += rck_early_exports(P, tn)
     import pad_clock as PC
     PC.write_contract(P, tn, kd)
-    cons = cons_kit_settings()
+    cons = cons_kit_settings(layer_budget=P.layer_budget)
     if cons:
         import stack13 as _S13
         _pre = _S13.resolve(P.layer_budget, os.environ)   # LAYER-DEFAULT 12-17: the default stack lifts the kit top to M9: a cons row asking M9 gets M9, not the M7 clamp
         cons_kit_apply(cfg, kd, cons, io_text, top, mlef, cap_top=_pre["max_layer"] if _pre["wanted"] else None)
+    place_density_override(cfg)   # OT_PLACE_DENSITY, after OT_CONS_KIT so an explicit value wins; unset = unchanged
     cfg += explicit_pg_cfg(cfg)  # Explicit PG intent survives an ordinary RFLOW=0 profile.
     cfg += txl_mid_exports(cfg, kd, defines=type_verilog_defines(t, kit_defines))
     install_head_post_gpl_reseat(cfg, kd, P.name, tn, P.raw)
@@ -10819,6 +10939,8 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     ft_kit_slots, ft_snapped = ft_bit_sites_snap(ft_kit_slots, _fca[:2], core_box=_fca, blocks=ft_type_blocks(t))
     if ft_snapped:
         print(f"[gen] {tn}: FT_SITE_SNAP {ft_snapped} explicit bit sites snapped to the core site/row grid")
+    from ft_bit_sites import check_placed_macros
+    check_placed_macros(ft_kit_slots, placed if macros else [])
     (kd / "ft_bit_sites.tcl").write_text(ft_bit_sites_table(ft_kit_slots))
     if ft_kit_slots:
         try:                                 # advisory report only: never a gen failure
@@ -11513,6 +11635,17 @@ def gpl_sparse_overflow(die=None, tn=None, env=None):
 SVC_LO_RECIPE_FLAG = "OT_GPL_SVC_LO_RECIPE"
 
 
+# OT_GPL_PLAIN_OPTIN: explicit opt-in that lets ANY type (with or without ft_slots) take plain global placement (as --gpl-plain does for pure-FT
+# corridor kits).  Off by default: plain GPL drops timing-driven repair-buffer keeping, so the explicit --gpl-plain refusal stays for non-FT kits.
+GPL_PLAIN_OPTIN_FLAG = "OT_GPL_PLAIN_OPTIN"
+
+
+def gpl_plain_optin_on(env=None):
+    """True when the gen env opts a type (any) into plain GPL (OT_GPL_PLAIN_OPTIN=1)."""
+    env = os.environ if env is None else env
+    return str(env.get(GPL_PLAIN_OPTIN_FLAG, "")).strip().lower() in ("1", "true", "on", "yes")
+
+
 def gpl_svc_lo_recipe_on(env=None):
     """True when the gen env opts this kit into the svc_lo class recipe (OT_GPL_SVC_LO_RECIPE=1)."""
     env = os.environ if env is None else env
@@ -11840,6 +11973,10 @@ if [ -n "$GRTM" ]; then  # GRTM
   printf '{"mode": "%s", "image": "%s", "image_id": "%s", "goal": "%s"}\n' "$GRTM" "$GIMAGE" "$GID" "$GOAL" > "$K/grt_transition.json"  # GRTM
   echo "GRTM mode $GRTM image $GIMAGE $GID"  # GRTM
 fi  # GRTM
+# GRT-ABORT-PASS 12-18 (COORD): each GRT knob in tools/fleet/grt_env_pass.py GRT_PASS_ENV set non-empty in the launching env  # KWRS
+# (e.g. OT_GRT_ABORT=0) goes into the container as -e NAME=value; unset or empty adds nothing (docker argv unchanged); a value  # KWRS
+# outside [A-Za-z0-9._-] stops here.  KWRS-tagged line + KWRS_GRTA token: the runner fingerprint is unchanged.  # KWRS
+KWRS_GRTA=; for v in OT_GRT_ABORT OT_GRT_ABORT_ITER OT_GRT_ABORT_ITER_OVF OT_GRT_ABORT_FINAL_OVF OT_GRT_ABORT_FALL_SPAN OT_GRT_ABORT_FALL_PCT OT_GRT_ABORT_LAST_WAIT OT_GRT_RESID_BINS OT_GRT_RESID_SINGLE; do if [ -n "${!v:-}" ]; then case "${!v}" in *[!A-Za-z0-9._-]*) echo "FAIL_PREFLOOR GRT knob $v='${!v}' (values are [A-Za-z0-9._-])" | tee -a "$K/FAIL_PREFLOOR"; exit 10;; esac; KWRS_GRTA+="-e $v=${!v} "; fi; done  # KWRS
 # TOOL-ORPATCH 11-28: K/orfs_image (gen env OT_KIT_ORFS_IMAGE) or host env OT_KIT_ORFS_IMAGE selects the patched OpenROAD image  # ORPATCH
 # (tools/openroad_patches: asap7lock + grt transition-mode v3 + opt-in patches) for the ORFS main run ONLY; LEC and sign-off keep  # ORPATCH
 # $IMAGE.  It replaces the GRTM image too (ot1 carries the v3 transition patch; FAIL_GRT_MODE still checks GRT-9103).  # ORPATCH
@@ -12244,7 +12381,7 @@ if [ -n "$S1" ] && [ "${OT_S1_FAST:-1}" != 0 ] && [ -f "$S1F" ]; then python3 -I
 # synth-stage resume input: editing it discards the placement checkpoint).  It is read after make's own config.mk export,
 # which is why plain OT_ROUTECUT cannot do this.  Unset here stays unset in the container, so the default path is unchanged.
 docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="${MEM}g" -v "$K":/work "${CHILD_RO[@]}" -e OT_FLOW_TAG="$FT" \
-  -e HUID=$(id -u) -e HGID=$(id -g) -e OT_S1="$S1" -e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}" -e OT_GRT_RESID_MAX="${OT_GRT_RESID_MAX:-${S1:+999}}" -e OT_ROUTECUT_FORCE="${OT_ROUTECUT_FORCE:-}" "${LEC_MATCH_DOCKER[@]}" "${GRTD[@]}" -e OT_KIT_IR=${OT_KIT_IR:-defer} -e OT_LEC_HINTS_PRESEED="${OT_LEC_HINTS_PRESEED:-0}" -e OT_LEC_EARLY_COMPARE="${OT_LEC_EARLY_COMPARE:-0}" -e OT_LEC_SUPERSET_VEC="${OT_LEC_SUPERSET_VEC:-$LEC_SUPERSET_DEFAULT}" -w /OpenROAD-flow-scripts/flow "$GIMAGE" bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; \
+  -e HUID=$(id -u) -e HGID=$(id -g) -e OT_S1="$S1" -e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}" -e OT_GRT_RESID_MAX="${OT_GRT_RESID_MAX:-${S1:+999}}" -e OT_ROUTECUT_FORCE="${OT_ROUTECUT_FORCE:-}" "${LEC_MATCH_DOCKER[@]}" "${GRTD[@]}" ${KWRS_GRTA}-e OT_KIT_IR=${OT_KIT_IR:-defer} -e OT_LEC_HINTS_PRESEED="${OT_LEC_HINTS_PRESEED:-0}" -e OT_LEC_EARLY_COMPARE="${OT_LEC_EARLY_COMPARE:-0}" -e OT_LEC_SUPERSET_VEC="${OT_LEC_SUPERSET_VEC:-$LEC_SUPERSET_DEFAULT}" -w /OpenROAD-flow-scripts/flow "$GIMAGE" bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; \
   M='make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base NUM_CORES=$CPUS'; ${KWRS_PT}${KWRS_F}${KWRS_M}${KWRS_G}rc=0; if [ -f /work/orfs_hold_mm.py ] && grep -q 'def patch_intermediate_power' /work/orfs_hold_mm.py; then python3 -I /work/orfs_hold_mm.py /OpenROAD-flow-scripts/flow/scripts --metrics-only > /work/orfs_metrics.log 2>&1 || { cat /work/orfs_metrics.log; echo 'INTERMEDIATE_POWER optimization unavailable: full power reporting retained'; }; fi; \
   python3 -I /work/native_bb.py /OpenROAD-flow-scripts/flow/scripts/synth_preamble.tcl --physical-synth /OpenROAD-flow-scripts/flow/scripts/synth.tcl || exit 9; \
   [ ! -f /work/abc_kit.script ] || cp /work/abc_kit.script /OpenROAD-flow-scripts/flow/scripts/abc_speed.script || exit 9; \
