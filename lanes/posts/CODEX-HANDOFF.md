@@ -1100,3 +1100,9 @@ EXTRACTED T72 VS trial epyc13 codex-leaf-t72-vsfix-1220 active at 14:25:43 UTC. 
 571450b640abfaf052a376af2ab688b9fa0f5005e45bd53d35a25436cbf0433b  HEAD-C2-read.tgz
 73f619794c581622a34897ef77d3eb48796a9a4550d9f790324b01aa83787b5e  head-driveproof.tgz
 bf2d5396fc0fc039c84862e1ed5fb45f50366896020c22caee7b770043bfe8c9  HEAD-C2-PG.tgz
+
+## 2026-12-20 14:29:53 UTC
+
+EXTRACTED HEAD START private C3 DO_NOT_COUNT lanes/evidence/CODEX-R88-1220/HEAD-C3-read.tgz. startcontract/drive/c3/emit.log:1–2 841669e07d1f → 5f3eaf2467ed through 147 record changes on 42 nets. Reviewed rest/starts/markers.png and compare.png. Native-cell plus routed data and clock KLayout M1–4 V1–3 rest/starts/c3final/delta.log:1–4 combined 0, down from 47 in C2. 39 QN one-track changes and four M4 edits. head-start-m4.tgz local windows retain 72 V4 enclosure markers. boundary264/shared/c3/rewrite.parity:1 and rewrite.verify:1–4 independent OpenROAD round trip preserved all 13149 compared placements, 270402 data, 185630 clock, 53628 tie records. startlong/residual/c3read/check.log:1–6 all 244338 shapes passed upper geometry comparison, 1231/1231 contacts. connected.log:1 signals 14022 no opens or floating fragments. No conclusion on merged DRC, upper via failures, LVS or signoff. C3 timing still pending.
+ce8bf47ac30efe7729bd4612ebb0afdbcddc479a3ab7b1738b01fc8cc828de7d  head-start-m4.tgz
+e9ea5af1e37bfb72169a98f3c9998146e7b2fe2d7c62cf057466c830f4833a15  HEAD-C3-read.tgz
