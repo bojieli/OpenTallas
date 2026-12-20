@@ -9,3 +9,5 @@ ot_s81sl_leaf__t7	epyc10:/srv/opentallas-scratch2/claude/CLOSURE-LEAF-COL/t7/m9_
 ot_s81sl_leaf__t7	epyc8:/srv/opentallas-scratch2/claude/CLOSURE-LEAF-COL/t7/it15_arm/kit/gen/ot_s81sl_leaf__t7/run/logs/asap7/dp_ot_s81sl_leaf__t7/base/5_1_grt.log	142581	6a9d7b68cccaf08e6106f769c55f1dd336ad3099df689265b1b908633271b2b1
 kv3_pv_v2ne	epyc14:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v2ne_p16o/gen/kv3_pv_v2ne/run/logs/asap7/dp_kv3_pv_v2ne/base/5_1_grt.log	100062	d8814441ad5f7e9b479a7f0b0493e6521d6d072c1504c00c1d7dd9a4ad8e79c5
 kv3_pv_v2ne	epyc14:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v2ne_p16o_m9grt/gen/kv3_pv_v2ne/run/logs/asap7/dp_kv3_pv_v2ne/base/5_1_grt.log	99255	f540a10409ce6d7b972b537ab9ca9999460f735d5dbc964540ab01649f4cadf3
+dsdv_slice_lepw_mus_C__t1	AGIdock:/archive/opentallas-localhost-backup/lane-evidence-1218/S81-LEPW-MUS/epyc7__mus/.../base/5_1_grt.log	106752	68d4ddfadb32b5d1388858147ddbc93c66b5ed9536748c466d521604c8b67d12
+dsdv_slice_lepw_mus_C__t1	AGIdock:/archive/opentallas-localhost-backup/lane-evidence-1218/S81-LEPW-MUS/epyc8__mus/.../base/5_1_grt.log	103032	9e42def4232a1e6ebbde467af8ccf8abe385275d8b518b4f1891e4ce086877c3
