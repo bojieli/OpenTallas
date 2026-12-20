@@ -84431,3 +84431,5 @@ intel3: ok
 - OPS-LANE 17:04 PST trend: epyc10 scratch2 657534 MB (floor 50 GB), epyc14 scratch2 1804687 MB (floor 150 GB).
 - OPS-LANE 17:05 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc7: 1797728406 SIGTERM pid 1766912 openroad 4282MiB;1797728416 SIGTERM pid 1766912 openroad 5496MiB;1797728426 SIGTERM pid 1766912 openroad 6417MiB;0;]
 - 2026-12-19 17:05 PST HOST-REPORT 2026-12-19 17:05 | tolera L472.76/112 units0 free239G | loved- L382.03/96 units32 free2966G | outgoi L396.67/96 units39 free335G | renewe L205.86/96 units43 free1004G | civil- L30.97/96 units10 free643G | mighty L2.34/96 units7 free2939G | exact- L47.58/96 units12 free1763G | helped L170.37/112 units26 free154G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- OPS-LANE 17:06 PST epyc13 canary 256 MB dsync: 5.352101294 s
+- 2026-12-19 17:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
