@@ -84510,3 +84510,5 @@ intel3: ok
 - 2026-12-19 17:19 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 24 GB of 1007, scratch2 free 2961 GB, load 376.85 (hw threads 96), job threads ?/?. Redirect the next launches.
 - OPS-LANE 17:19 PST trend: epyc10 scratch2 664420 MB (floor 50 GB), epyc14 scratch2 1804681 MB (floor 150 GB).
 - 2026-12-19 17:20 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 56 GB of 1007, scratch2 free 238 GB, load 492.11 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 17:20 DIE-QC epyc14 scratch2 free 1763 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-19 17:20 PST FLEET epyc8 disk 17:20 PST: 96% used, 336 GB free
