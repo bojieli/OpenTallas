@@ -423,3 +423,13 @@ TAKING private HEAD PAIR-OTHER24-RC epyc9 CODEX-HD-TT-1220/pairOther24/relocated
 ## 2026-12-20 09:01:33 UTC
 
 TAKING H8 epyc9 CODEX-HD-TT-1220/earlywire private DO_NOT_COUNT 4×16 GiB/4 threads after PAIR-OTHER24-RC admission clears. ESTIMATE relocated sources, tE0b4 tE1b5 tE2b10 earlier sender tap, compare 1136 parent RC segments with same ideal wire cases. Reject seam/next/guard negatives or new/worse internal failures. No export or integration.
+
+## 2026-12-20 09:03:03 UTC
+
+TAKING HEAD private epyc9 pairOther24/relocatedIdeal 2×8 GiB 4 threads each after FF/TT turn jobs finish. ESTIMATE separate relocated ideal-wire control to isolate internal D hold changes in turnE0b when tap offsets change. DO_NOT_COUNT.
+EXTRACTED epyc13 CODEX-LEAF-1220/t8-east/otrun.log:4,11–13 private M11 FT12 trial admitted oth-ubuntu-3904372-1797757361 09:02:41 UTC. 
+EXTRACTED QC coll_ftc candidate clips ubuntu ~/codex1220/coll/spine/delta.txt:1–8 deck dc78ccd8b2b3 1048 (2472 markers) and 2155 (3613) no marker deltas with M1 unchanged and aligned via stacks. ESTIMATE further DB integration and timing required, no exemption assumed.
+
+## 2026-12-20 09:04:12 UTC
+
+TAKING HEAD epyc9 CODEX-H8/pair-rc50 DO_NOT_COUNT 4 concurrent 16 GiB 4 threads each 8 batches. ESTIMATE isolated FF/TT parent RC versus same relocated ideal control one sample of each remaining tile template, reject seam/next/guard negatives or new/worse internal negatives. No route or sign-off credit.

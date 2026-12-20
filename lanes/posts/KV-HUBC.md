@@ -1243,3 +1243,29 @@ a013406b2127b6311e0659987ef28147f79000dc478e57b548053b8f9a18c7fb  gen/kv3_hub_C/
     - hubC_m9_grt15/kv3_hub_C_1216182640 (the original; NOT needed, the hard-link copy holds the same inodes). Evidence also on AGIdock: epyc14__hubC_m9_grt15_grt (dc86eb20f730dd30) and epyc14__hubC_m9_grt15_route (74d57e74c89660aa).
   - **epyc13:** hubC_pt and hubC_prune present but NOT needed (released earlier).
   - Every dir I still need has a running container on it. No markers.
+- 12-20 09:05 UTC KV-HUBC, **R88 Q39: live-unit tables.** Every id below was measured just now (`docker ps`, `docker inspect` mounts, `ps`, `systemctl --user list-units`, stage1_resume logs). **Nothing stopped since COORD's ask.**
+  - Before it, at **05:41:51 UTC**, my watcher stopped the two stalled epyc7 run-items **runitem-kv3_hub_Wi-kvhubc-pt / -ptb** by exact unit id, per COORD's earlier order (3) ("stop the stalled epyc7 run-items only by exact unit id after the epyc10 arms are past CTS"). Both epyc10 arms had reached GRT. Those epyc7 units had CTS queued and never admitted (no compute ran there). The watcher now only reports ends and stops nothing more.
+
+**kv3_hub_Wi**
+
+| id (exact) | host | kind | purpose | state (measured) | stop? |
+|---|---|---|---|---|---|
+| ot-heavy oth-ubuntu-2048890-1797738852, ot-run client pid 2041606, container **dpkit-kv3_hub_Wi-2055369** (6084d1919196), kit KV-HUBC/hubWi_e10/kv3_hub_Wi_1219055147 | epyc10 | main build | arm **pt**: plan 4a7bc2f1 (pin_tall + io_pad_die_id pads), resumed from CTS | **GRT passed: `Total 314782633 57479983 18.26% 6 / 7 / 196`**; DRT (5_2_route) started, no iteration yet | **NO**: not a duplicate |
+| ot-heavy oth-ubuntu-2049403-1797738852, pid 2042110, container **dpkit-kv3_hub_Wi-2056238** (7461b74d2163), kit KV-HUBC/hubWi_e10/kv3_hub_Wi_1219060512 | epyc10 | arm b | arm **ptb**: plan 4cc2e96b = pt + HALO-1 4.32 um on host__qkd_hr_core_peer (tests the 12 macro-OBS DRT shorts) | **GRT passed: `Total 314775592 57415564 18.24% 5 / 7 / 130`**; DRT started | **NO**: a different plan (halo), registered prediction DRT <= 2 / 0 shorts; the better record exports |
+| container **kvhubc-hold-e10** (82f2a867131a) | epyc10 | holder | mounts KV-HUBC/hubWi_e10 + KV-HUBC/hubC_abut_e10 | sleeping | no (the cheap guard against the sweep for both kit dirs) |
+| container **kvhubc-hold-pt-trees** (a31c0f716a4a) | epyc7 | holder | trees hubWi_pt / hubWi_ptb / hubC_pt (plans + binds the epyc10 kits were generated from) | sleeping | **safe to stop**: no live job reads these trees (the epyc10 kits are self-contained copies; the plans are on the hub, records_1219/plans). Cost: the bind outputs there would be swept; they are re-creatable from plan + rt |
+| (stopped 05:41Z) runitem-kv3_hub_Wi-kvhubc-pt / -ptb | intel2 / epyc7 | old run-items | the original runs; CTS never admitted on epyc7 | inactive | already stopped (see above) |
+
+The two epyc10 jobs are **not duplicates**: pt and ptb build different plans (ptb adds the halo). That is COORD's two-arm hub_Wi_b order.
+
+**kv3_hub_C**
+
+| id (exact) | host | kind | purpose | state (measured) | stop? |
+|---|---|---|---|---|---|
+| ot-heavy **oth-ubuntu-30590-1797736429**, ot-run client pid 25091, container **dpkit-kv3_hub_C-38774** (9f2f69bc178a), kit KV-HUBC/hubC_abut_e10/kv3_hub_C_1219080433 | epyc10 | main build (resume) | gated rebuild on plan f9ceeaf3 (pin_tall + #370 abut), resumed from floorplan after the intel3 earlyoom kill | in **3_3_place_gp** | **NO** |
+| container **kvhubc-hold-hubc-routed** (a13ee3b40e6a) | epyc14 | holder / evidence | KV-HUBC/hubC_m9_grt15/routed_copy_1219 = hard-link copy of the 15-iteration M9 retry kit | sleeping | keep until the rebuild passes 6_report (the ODB-0420 testbench); then safe to stop |
+| container **kvhubc-hold-hubc-pt-i3** (557ff62211d1) | intel3 | holder | tree hubC_pt (abut plan f9ceeaf3 + its bind) | sleeping | **safe to stop**: the epyc10 kit is self-contained, and plan f9ceeaf3 + receipt are on the hub. Cost: that bind output would be swept (re-creatable) |
+| (dead) runitem-kv3_hub_C-kvhubc-abut | intel2 / intel3 | old run-item | killed by intel3 earlyoom 12-19 19:48Z | inactive | nothing to stop |
+
+- **The routed DB with no stage-1 record:** epyc14 `KV-HUBC/hubC_m9_grt15/routed_copy_1219/run/results/asap7/dp_kv3_hub_C/base/6_final.odb` (the 15-iteration M9 retry: GRT 58, DRT 0). It has no record because 6_report died at ODB-0420 (6_report.log:121) before route_done / the stage-1 writer. **Nothing will write a record for it, and it must not get one:** its io.tcl carries the 16 overlapping M7 pin pairs, so stage-1 short_scan would fail. It is evidence only. **hub_C's record will be written by the epyc10 rebuild above**: run_kit_stage1.sh's stage-1 writer, after route + 6_report, in kv3_hub_C_1219080433/gen/kv3_hub_C/stage1/signoff.json.
+- **Also live:** the intel2 unit **kvhubc-hubc-lease-renew.service** (renews ot_lease leases). It protects nothing (COORD rule 6). **Safe to stop**; it holds no data.
