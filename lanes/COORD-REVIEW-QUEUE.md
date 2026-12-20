@@ -81075,3 +81075,11 @@ ESTIMATE QC325 cbx_q10__cl94a12200_h private final.odb 1c84b3739130 post-CTS pla
 9316c4a5b2fdad99322e85731fab8cdd3eae3ce857dd612bf1361bda13de2431  nw519.tgz
 f36326b38cdcc0a216034ff15c274b0ec4d50b99f274bce3ba004a56a18d4e8d  family193-rcx.tgz
 - 2026-12-20 04:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- OPS-LANE 04:08 PST trend: epyc10 scratch2 574765 MB (floor 50 GB), epyc14 scratch2 1829758 MB (floor 150 GB).
+## 2026-12-20 12:08:12 UTC
+EXTRACTED H6 epyc10 CODEX-HGI-1220/v8-hst2-60/place.otrun.log:1–12 admitted oth-ubuntu-1742641-1797768427 at 12:07:07 UTC. Holder oth-ubuntu-1699363-1797768372. Next epyc10 heavy after 12:17:07 UTC. 64 GiB placement, canary place.canary.log:3 5.57 seconds. Independent --plan geometry.log:5–7 issues 0, inherited clk_c0 over H2_e1 advisory. Private FT4 + HST2 config exports are flagged by Stage1 ENV-PROVENANCE advisory, DO_NOT_COUNT no export. Resume plan source SHA checked synth and floorplan only. Container dpkit-kv3_hgi_v8-1745075 image 0ccf995aeaef mounts only new private kit. GRT contingent on validator and fresh resource checks.
+4541f2220057d8519660f37e65f2e3b447f70d3e081c9d3a6434b883f31e9d11  hst2-evidence.tgz
+## 2026-12-20 12:08:20 UTC
+URGENT DISK local ubuntu /home/ubuntu md0p1 95% full. EXTRACTED df -h at 12:08:10 UTC 207 GiB remaining down from 370 GiB. Simultaneous git archives from review-pr3 in Claude job 7fb75b18 rev432_428_427 and rev434_433 accumulating ~0.45 GiB/s. Please notify review owners now to scope archives to necessary paths and reclaim unused tar files. No interference with those jobs by Codex.
+QC325 prior estimate on shared 4_cts.sdc only. Formal FF core tap overlay and 202.5 ps virtual clock need separate baseline and variant replay. No signoff claim.
+- 2026-12-20 04:09 PST 03:05 hourly: signed any plan 641 | current 502 (was 641/502 at 02:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 105t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:10,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
