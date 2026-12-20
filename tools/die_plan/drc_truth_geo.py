@@ -60,6 +60,20 @@ def add(l,box,kind,owner): shapes.setdefault(l,[]).append((box,kind,owner))
 def txr(tr,g):
     p=odb.Point(g.xMin(),g.yMin()); q=odb.Point(g.xMax(),g.yMax()); tr.apply(p); tr.apply(q)
     return [min(p.x(),q.x()),min(p.y(),q.y()),max(p.x(),q.x()),max(p.y(),q.y())]
+
+
+def add_via(via, xy, net):
+    vx, vy = xy
+    for box in via.getBoxes():
+        layer = box.getTechLayer()
+        if layer is None:
+            continue
+        name = layer.getName()
+        bounds = [box.xMin() + vx, box.yMin() + vy, box.xMax() + vx, box.yMax() + vy]
+        if want(name, bounds):
+            add(name, bounds, "via", net.getName())
+
+
 for net in blk.getNets():
     w=net.getWire()
     if w:
@@ -68,18 +82,18 @@ for net in blk.getNets():
             while it.getNextShape(ps):
                 s=ps.shape
                 if s.isVia():
-                    v=s.getTechVia() or s.getVia(); xy=s.getViaXY(); vx,vy=xy[0],xy[1]
-                    for vb in v.getBoxes():
-                        L=vb.getTechLayer()
-                        if L is None: continue
-                        bx=[vb.xMin()+vx,vb.yMin()+vy,vb.xMax()+vx,vb.yMax()+vy]
-                        if want(L.getName(),bx): add(L.getName(),bx,"via",net.getName())
+                    add_via(s.getTechVia() or s.getVia(), s.getViaXY(), net)
                 else:
                     L=s.getTechLayer().getName(); bx=[s.xMin(),s.yMin(),s.xMax(),s.yMax()]
                     if want(L,bx): add(L,bx,"wire",net.getName())
     for sw in net.getSWires():
         for sb in sw.getWires():
-            if sb.isVia(): continue
+            if sb.isVia():
+                # The SBox spans all layers. Its envelope is only a spatial filter,
+                # never evidence of metal on a particular layer.
+                if all_windows.contains_overlap([sb.xMin(), sb.yMin(), sb.xMax(), sb.yMax()]):
+                    add_via(sb.getTechVia() or sb.getBlockVia(), sb.getViaXY(), net)
+                continue
             L=sb.getTechLayer().getName(); bx=[sb.xMin(),sb.yMin(),sb.xMax(),sb.yMax()]
             if want(L,bx): add(L,bx,"swire",net.getName())
 for bt in blk.getBTerms():

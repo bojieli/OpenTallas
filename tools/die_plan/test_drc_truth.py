@@ -448,3 +448,59 @@ def test_exposed_matches_union_of_integer_cells():
                 expected.append((x, y, end))
             assert sorted(T._exposed(rects, right)) == expected
             assert sorted(T._exposed(rects[::-1], right)) == expected
+
+
+@pytest.mark.parametrize("tech", [False, True], ids=["def-via", "tech-via"])
+def test_special_wire_via_supplies_actual_pad_and_cut_geometry(tmp_path, monkeypatch, tech):
+    """A 14 by 30 nm M4 corner gap to a supply via remains a real candidate."""
+    import runpy
+    from types import SimpleNamespace as Obj
+
+    def box(layer, x1, y1, x2, y2):
+        return Obj(xMin=lambda: x1, yMin=lambda: y1, xMax=lambda: x2, yMax=lambda: y2,
+                   getTechLayer=lambda: Obj(getName=lambda: layer))
+
+    # The M5 pad is wider than the M4 pad. Treating the envelope as M4
+    # would erase the actual M4 corner. Neither cut covers the via center.
+    shapes = [box("M4", -52, -12, 52, 12), box("M5", -60, -23, 60, 23),
+              box("V4", -41, -12, -17, 12), box("V4", 17, -12, 41, 12)]
+    via = Obj(getBoxes=lambda: shapes)
+    pad = box(None, 10836, 116887, 10956, 116933)
+    pad.isVia = lambda: True
+    pad.getViaXY = lambda: [10896, 116910]
+    pad.getTechVia = lambda: via if tech else None
+    pad.getBlockVia = lambda: None if tech else via
+    far = box(None, 30000, 30000, 30120, 30046)
+    far.isVia = lambda: True  # No via lookup should be needed outside all windows.
+    data = box("M4", 10962, 116844, 11581, 116868)
+    data.isVia = lambda: False
+
+    def net(owner, boxes):
+        return Obj(getWire=lambda: None, getName=lambda: owner,
+                   getSWires=lambda: [Obj(getWires=lambda: boxes)])
+
+    block = Obj(getNets=lambda: [net("VDD", [pad, far]), net("data", [data])],
+                getBTerms=lambda: [], getInsts=lambda: [])
+    db = Obj(getChip=lambda: Obj(getBlock=lambda: block))
+    monkeypatch.setitem(sys.modules, "odb", Obj(dbDatabase=Obj(create=lambda: db), read_db=lambda *_: None))
+    report, out = tmp_path / "markers.rpt", tmp_path / "geo.json"
+    report.write_text(
+        "violation type: Corner Spacing\n    srcs: net:VDD net:data\n"
+        "    bbox = (10.948, 116.868) - (10.962, 116.898) on Layer M4\n"
+        "violation type: Short\n    srcs: net:VDD net:data\n"
+        "    bbox = (10.855, 116.898) - (10.879, 116.922) on Layer V4\n"
+        "violation type: Short\n    srcs: net:VDD net:data\n"
+        "    bbox = (10.895, 116.900) - (10.897, 116.902) on Layer V4\n"
+    )
+    for key, value in dict(ODB="fake.odb", RPT=report, OUT=out, GEO_DEF=0, HALO=0).items():
+        monkeypatch.setenv(key, str(value))
+    runpy.run_path(str(Path(__file__).with_name("drc_truth_geo.py")))
+    corner, cut, center = json.loads(out.read_text())
+    assert corner["near"] == [
+        dict(box=[10844, 116898, 10948, 116922], kind="via", owner="VDD"),
+        dict(box=[10962, 116844, 11581, 116868], kind="swire", owner="data"),
+    ]
+    assert T.judge(corner) == ("REAL-CANDIDATE", "true corner to corner dx 14 dy 30")
+    assert cut["near"] == [dict(box=[10855, 116898, 10879, 116922], kind="via", owner="VDD")]
+    assert center["near"] == []
+    assert T.judge(cut)[0] == T.judge(center)[0] == "REAL-CANDIDATE"
