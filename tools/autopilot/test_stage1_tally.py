@@ -1068,6 +1068,43 @@ def test_grt_layer_mismatch_row_through_the_real_publish_path(tmp_path):
     assert "grt_layer" in (lanes1 / "STAGE1-TALLY.tsv").read_text().splitlines()[1].split("\t")
 
 
+def test_grt_layer_summary_line_tells_clean_from_never_checked(tmp_path):
+    """R86 P21: the grt_layer column is blank for clean AND never checked; STAGE1-SUMMARY says how many counted databases have a usable verdict (clean / mismatch) and that
+    the rest are not checked (no row, or NO-LINE / UNREADABLE): never read as clean"""
+    sm, cl, un, nl = "6" * 64, "7" * 64, "8" * 64, "9" * 64
+    seed_required_ledgers(tmp_path)
+    ev = tmp_path / "lanes" / "evidence"
+    ev.mkdir(parents=True, exist_ok=True)
+    (ev / "GRT-LAYER-FINDINGS.tsv").write_text("die\tunit\todb_sha256\tfinding\teffective\tgrt_0021\tkit\tchecked\n"
+                                              "KV\ta\t%s\tGRT-LAYER-MISMATCH\tM9\tM7\t/srv/kit\tyes\n"
+                                              "KV\tb\t%s\tclean\tM9\tM9\t/srv/kit\tyes\n"
+                                              "KV\td\t%s\tGRT-LAYER-NO-LINE\t-\t-\t/srv/kit\tyes\n" % (sm, cl, nl))
+    rows, lanes = _publish(tmp_path, [item("a", odb_sha256=sm), item("b", odb_sha256=cl), item("c", odb_sha256=un), item("d", odb_sha256=nl)])
+    line = [ln for ln in (lanes / "STAGE1-SUMMARY.txt").read_text().splitlines() if ln.startswith("GRT LAYER:")]
+    assert line == ["GRT LAYER: checked 2 of 4 counted databases (clean 1, mismatch 1); not checked = no row, never read as clean"]
+    assert [by_unit(rows)[u]["grt_layer"] for u in "bcd"] == ["", "", ""]                      # the column stays mark-only
+    assert by_unit(rows)["a"]["grt_layer"].startswith("GRT layer mismatch")
+
+
+def test_the_grt_layer_line_counts_the_same_rows_as_the_other_counted_lines(tmp_path):
+    """HBM rows and rows not at stage 1 are not counted databases here either (same filter as WIRE CENSUS / OLD-STACK)"""
+    lanes = tmp_path / "lanes"
+    (lanes / "evidence").mkdir(parents=True)
+    rows = [{"die": "KV", "stage1": "yes", "odb_sha256": "1" * 64}, {"die": "HBM", "stage1": "yes", "odb_sha256": "2" * 64}, {"die": "KV", "stage1": "no", "odb_sha256": "3" * 64}]
+    assert S.grt_layer_line(rows, lanes) == "GRT LAYER: checked 0 of 1 counted databases (clean 0, mismatch 0); not checked = no row, never read as clean\n"
+
+
+def test_a_mismatch_row_wins_over_a_clean_one_in_the_summary(tmp_path):
+    sha = "6" * 64
+    seed_required_ledgers(tmp_path)
+    ev = tmp_path / "lanes" / "evidence"
+    ev.mkdir(parents=True, exist_ok=True)
+    (ev / "GRT-LAYER-FINDINGS.tsv").write_text("die\tunit\todb_sha256\tfinding\teffective\tgrt_0021\tkit\tchecked\n"
+                                              "KV\ta\t%s\tGRT-LAYER-MISMATCH\tM9\tM7\t/srv/kit\tyes\nKV\ta\t%s\tclean\tM9\tM9\t/srv/kit2\tyes\n" % (sha, sha))
+    rows, lanes = _publish(tmp_path, [item("a", odb_sha256=sha)])
+    assert "GRT LAYER: checked 1 of 1 counted databases (clean 0, mismatch 1)" in (lanes / "STAGE1-SUMMARY.txt").read_text()
+
+
 def _renamed(cache, old, new):
     c = json.loads(json.dumps(cache))
     p = c["plans"]["p"]

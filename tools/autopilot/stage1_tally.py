@@ -214,6 +214,16 @@ def wire_census_line(rows):
         len(none), len(four), ", ".join("%s %d" % kv for kv in sorted(Counter(r["die"] for r in none).items())) or "none")
 
 
+def grt_layer_line(rows, lanes):
+    """R86 P21 (COUNT-AUDIT): the grt_layer column is blank for 'clean' and for 'never checked' alike (it only marks a mismatch); this line tells them apart from the same reader:
+    how many counted rows have a usable GRT layer verdict in GRT-LAYER-FINDINGS.tsv (joined on the counted odb_sha256).  No row = not checked, never read as clean."""
+    found = tally_marks.grt_layer_findings(lanes)
+    four = [r for r in rows if r["die"] != "HBM" and r["stage1"] == "yes"]
+    clean = sum(found.get(r["odb_sha256"]) == "clean" for r in four)
+    bad = sum(found.get(r["odb_sha256"]) == "mismatch" for r in four)
+    return "GRT LAYER: checked %d of %d counted databases (clean %d, mismatch %d); not checked = no row, never read as clean\n" % (clean + bad, len(four), clean, bad)
+
+
 def _wire_top(r):
     try:
         return int(r.get("wire_top") or 0)
@@ -1160,7 +1170,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
         ["\t".join(COLS)] + ["\t".join(str(r.get(k, "")).replace("\t", " ") for k in COLS) for r in rows]) + "\n")
     note = held_note(lanes)
     _put(lanes / ".tally.last", (lanes / "STAGE1-TALLY.tsv").read_text())
-    _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + repair_ledger.summary_line(lanes.parent) + per_day_lines(lanes) + pin_scan_line(rows, lanes) + cell_pins_line(rows, lanes) + explorer_numbers(rows, lanes) + alias_line(lanes) + old_stack_line(rows, lanes) + wire_census_line(rows)
+    _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + repair_ledger.summary_line(lanes.parent) + per_day_lines(lanes) + pin_scan_line(rows, lanes) + cell_pins_line(rows, lanes) + explorer_numbers(rows, lanes) + alias_line(lanes) + old_stack_line(rows, lanes) + wire_census_line(rows) + grt_layer_line(rows, lanes)
          + tally_marks.provisional_waiver_line(lanes) + tally_marks.summary_lines(rows) + tally_marks.unknown_after_drop_line([r for r in rows if r["die"] != "HBM"]) + tally_marks.three_number_table(rows) + summary_text(rows, stamp) + note)
     _put(lanes / "CANDIDATES-WAITING.tsv", "# %s die\tunit\tcounted record\tcandidate record\tcandidate database\ttier of the candidate\tgenerated (swap_allowed.py list-waiting)\n" % stamp
          + "".join("\t".join(w[:2] + (w[2], w[3], w[4], w[5], w[6])) + "\n" for w in waiting))
