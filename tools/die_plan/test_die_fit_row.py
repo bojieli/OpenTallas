@@ -474,3 +474,19 @@ def test_live_archive_candidate(tmp_path, change):
     ix = tmp_path / "archive.json"
     ix.write_text(json.dumps({"agidock_index_tsv": "\t".join(header) + "\n" + "\t".join(fields) + "\n"}))
     assert D.is_candidate("HEAD", "hd_lep0N_w", SHA, index=ix) == (change == "ok")
+
+
+@pytest.mark.parametrize("errors", [
+    ["interior pins: [Errno 2] No such file or directory: 'sink_bins_8.json'"],
+    ["interior pins 3", "interior pins: missing tap"],
+    ["interior pins 3 truncated"],
+    [None],
+])
+def test_partial_plan_ports_refuse_dry_run_and_write(tmp_path, capsys, errors):
+    # planports.py emits the bus pins even if interior pin generation failed.
+    files = make(tmp_path, verdict_ports={"pins": {"a[0]": pp()}, "errors": errors})
+    before = files[-1].read_bytes()
+    for extra in ((), ("--write",)):
+        assert D.main(args(*files, *extra)) == 2
+        assert "NOT-CHECKED" in capsys.readouterr().err
+        assert files[-1].read_bytes() == before

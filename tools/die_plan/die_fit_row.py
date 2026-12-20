@@ -63,7 +63,12 @@ def fit_verdict(plan_ports, db_pins, bbox, slot, sha=True):
     if not db_pins:
         return "NOT-CHECKED layout not read", miss, tap, moved, soft
     P = plan_ports
-    if not P or not P.get("pins") or any(not e.startswith("interior pins") for e in P.get("errors") or []):
+    # Preserve legacy count notices. "interior pins: <exception>" means
+    # planports.py returned a partial pin list, even if every bus pin fits.
+    if not P or not P.get("pins") or any(
+        not isinstance(e, str) or not re.fullmatch(r"interior pins [0-9]+", e)
+        for e in P.get("errors") or []
+    ):
         return "NOT-CHECKED no plan ports", miss, tap, moved, soft
     pins = {norm(x): y for x, y in db_pins.items()}
     for name, p in P["pins"].items():
