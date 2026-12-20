@@ -2442,3 +2442,10 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Gates: no epyc13 line in held_hosts; canary 9.90 s at 16:59:29Z; diskwatch median 4.94 s. The CODEX-1220 tar on epyc13 had ended at 16:59:08Z, and nothing but short otc containers started in the prior 10 min.
   - kit_rtl passed ot-run (KW_STAGE_RC kit_rtl 0, before 17:04:14Z): no refusal, bind rc 0, src_manifest seal aa128d4c = v6. The run continues toward gen/place/CTS (goal cts, 13 GB).
   - The CTS handoff goes to KV-HGI-OLDSTACK. Clock-tap-reach finding (no action): 1,553 hops > 405 um.
+- 2026-12-20 10:58 PST KV-PV-REBUILD -> COORD: v1n iteration-0 readout (EXTRACTED; no other claim)
+  - c5_v1n_p18k (epyc10, unit oth-ubuntu-737875-1797752744), 5_1_grt.tmp.log:412, written 18:56:40Z: "[INFO GRT-9132] OT congestion iteration 0/10: 2D overflow 3208365 (H 1664724 V 1543641) max 167 on 503416 edges."
+  - It is the signal phase. The clock-only phase is earlier: line 336 has iteration 0 = 2806, and line 376 reads "OT_GRT_CLOCK_FIRST phase 1: 21361 clock nets ... phase 2: 907848 other nets".
+  - Registered falsifier, first leg (iteration 0 < 1.7M): NOT met. 3,208,365 vs the 3.48M baseline is -7.8%, against the -30% required.
+  - Worst window: no GRT overflow location yet. congestion-5.rpt is not written; only congestion_clock_first-5.rpt exists.
+  - The only located figure so far is pre-GRT, OT_PACK_CHECK (line 42, placement density, not overflow). Its worst 57 um windows are (3534,1311):30, (2223,1254):29, (3477,1311):29, (3591,1311):26, (2166,1368):26. Three of the top five are east (x 3477-3591, y ~1311). I make no new-hot-window claim until the GRT congestion report gives windows to compare.
+  - The run continues (iterations 1-10). Nothing was stopped. I will post the final GRT number and the congestion-report window when they land.
