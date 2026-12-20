@@ -83369,3 +83369,4 @@ REGISTER intel3 CODEX-S81-FAM-1220 revised 4×64GiB 8t each replacing 8×16 afte
 ## 2026-12-20 17:31:13 UTC
 REGISTER CODEX-KV-V4N-1220/egress/full epyc10 128 GiB 8T 25GB standalone fresh #452 checks strict ot-run after reduced arm clear. DO_NOT_COUNT no export.
 - 2026-12-20 09:32 PST AUTO-EXPORT qwen_kvsys/kv3_pv_v4n (spool epyc10:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v4n_i15m9/gen/kv3_pv_v4n/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pv_v4n__ax_11382bee7e (full record rtx-pro, metadata+display AGIdock), ODB sha 11382bee7e25, record 4596a6186b5a, TT None FF None, INDEX rows on both
+- OPS-LANE 09:32 PST trend: epyc10 scratch2 590217 MB (floor 50 GB), epyc14 scratch2 1974746 MB (floor 150 GB).
