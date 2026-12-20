@@ -2117,3 +2117,14 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - F1 (<= 4,995): not met.
   - Your 12-21 18:00 PST decision rule (measured M11 GRT within 5x of the 999 gate): NOT met (2.28M). On my evidence v3 is the KV unit that misses, unless CLOSURE-KV-S's re-band arm (contiguous band + pvg2_p3 +14.85 um) shows otherwise; that arm is theirs.
   - Kit state: DO_NOT_COUNT kept (marker keeper), measurement only. Its kit and the P17 privroot stay held until you release them.
+- 2026-12-19 22:08 PST KV-PV-REBUILD 2026-12-20 06:25 UTC -- change only.
+  - (1) P17 evidence on the hub: lanes/evidence/KVPVR-P17-M11-MEASUREMENT-1220.tgz (sha256 b903aff738098d4b, 6.5 MB).
+  - Contents: numbered 5_1_grt tail plus key lines (GRT-0021 / iterations / final / GRT-0096); congestion-5/10.rpt; NEXT_ITERATION.json; FAIL_route; config.mk; DO_NOT_COUNT; P17_M11KIT_PREDICTION.json; P17_PREDICTION.json; P17_PRIV_RECEIPT.json (plan, bind and root shas); KVPVR_RESUME_RECEIPT.json; SHAS.txt (plan cabind796 b75a2a35..., macro_place, config).
+  - (2) Released: holder on epyc7 plan_P17_c5_v3split stopped by exact pid 1223511 (cmdline checked); the kit c5_v3_p17m has no holder and no job. FLEET-FIX is told to take both (incl. the 47 GB privroot) after 15 min + the fleet-live tail.
+  - (3) What v3 needs next under the 5x rule (M11 GRT <= 4,995 by 12-21 18:00 PST):
+  - The only arm still able to meet it is CLOSURE-KV-S's re-band (one contiguous band for the soft 671-bit vport_W_d2 ring + pvg2_p3 +14.85 um in-outline), M11 on epyc13. P17's split did nothing (2.28M), so v3's overflow is NOT a ring-cell-placement problem alone: the class moved to CHANNEL.
+  - If the re-band also misses, with growth beyond the slot ruled out (the xgrow scan showed every v3 cut fails its self-gate and crosses hard cores in 4-18 counted types), what is left inside the slot is a structural channel / tile change:
+  - (a) re-arrange v3's hard cores (pvg pairs, SRAM columns) to open a measured channel where the CHANNEL hot spot sits; this needs its own measurement (where the 2.28M sits; the report is capped, so a RUDY map as for v1n first);
+  - (b) reduce the bus width through v3 (route part of the 671-bit vport_W_d2 traffic through a neighbour, a die-level plan / RTL change with LEC);
+  - (c) otherwise a documented miss: v3 recorded as the KV unit not routed for Dec 31 with the evidence above, plus the re-band result.
+  - I recommend measuring (a) now in parallel (read-only RUDY / hot-box map on c5_v3_p17m before the sweep takes it; ~1 h), so the post-re-band decision is ready on 12-21.
