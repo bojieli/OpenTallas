@@ -26,7 +26,11 @@ def check_shapes(io, pins):
         w, h = (0.048, 0.480) if name == 'clk' else SHAPES[layer]
         commands.append(f'place_pin -pin_name {{{name}}} -layer {layer} '
                         f'-location {{{p["x"]:.4f} {p["y"]:.4f}}} -pin_size {{{w:.4f} {h:.4f}}}')
-    if [line for line in io.splitlines() if not line.startswith('#')] != commands:
+    # Tcl continues backslash-newline even inside a comment. Only permit
+    # printable ASCII in this generated format, split at physical LF.
+    lines = io.removesuffix('\n').split('\n')
+    if (any(not line.isascii() or not line.isprintable() or line.endswith('\\') for line in lines)
+            or [line for line in lines if not line.startswith('#')] != commands):
         raise ValueError('expected exactly the RF1 raw pin shapes')
 
 
@@ -75,7 +79,7 @@ def build(parent, plan_dir, digest, module, out):
     subprocess.run([sys.executable, str(xrt.GEN), '--module', module, '--recipes', str(out / 'recipes.json'),
                     '--plan', str(plan), '--out', str(out)], cwd=xrt.S81, check=True)
     (kit / 'DO_NOT_COUNT').touch()
-    check_shapes((kit / 'io.tcl').read_text(), pins)
+    check_shapes((kit / 'io.tcl').read_bytes().decode('ascii'), pins)
     xrt.verify(kit)
     report = out / 'preflight.json'
     subprocess.run([sys.executable, str(xrt.ROOT / 'tools/die_plan/kit_preflight.py'), '--contract',

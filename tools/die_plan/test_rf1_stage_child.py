@@ -69,6 +69,9 @@ def test_refuse_reimported_stack_or_shape_change():
     clk = 'place_pin -pin_name {clk} -layer M5 -location {103.6440 163.9200} -pin_size {0.0480 0.4800}'
     io = f'# Generated\n{data}\n{clk}\n'
     child.check_shapes(io, pins)
+    for separator in ('\\\n', '\v', '\u2028', '\r', '\x1a\n'):
+        with pytest.raises(ValueError, match='raw pin shapes'):
+            child.check_shapes(io.replace('\n', separator, 1), pins)
     for bad in (io + 'odb::dbBox_create $ot_mp_bp ...', io.replace('0.0480', '0.0240'), io + data,
                 io.replace('0.0840', '0.0850'), io.replace(data, 'set bt [findBTerm {dl_w[835]}]')):
         with pytest.raises(ValueError, match='raw pin shapes'):
