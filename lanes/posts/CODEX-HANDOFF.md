@@ -1347,3 +1347,8 @@ ceabcc32e8f50ce607f8d341b775cf3de15f07bf5eef23c3f2b8d3e8d37976db  visual/t72root
 
 REGISTER LEPW paired M11 and M9 same CTS 59ebb4a10010, 15 iterations private GRT at intel3 /srv/opentallas-scratch2/claude/CODEX-1220/lepwx-426, 96 GB 8 threads each strict ot-run no-spill staggered DO_NOT_COUNT OT_AUTO_EXPORT=0 LAYER_PROBE. Measured SRAM congestion in prior trial motivates controlled comparison.
 REGISTER epyc14 /srv/opentallas-scratch2/claude/CODEX-DSDV-1220/t6-west M11 GRT-only diagnostic 64 GiB 8 threads via ot-run strict-host no spill. Same 0.5 util and 44,845-member xg_ring_router fence center x358.72 to 246.4, opening 144.4µm corridor beside Finish0. OT_AUTO_EXPORT=0 DO_NOT_COUNT.
+
+## 2026-12-20 16:31:12 UTC
+
+REGISTER HEAD-C5-1220 CTL epyc14 /srv/opentallas-scratch2/claude/CODEX-HDCTL-1220 exact deck from epyc13 resign/deck_hd_ctl_n, ODB f2a4ca6159c2 DEF 59781c3651e8 merged.gds 8d646c0833b695a54678a06889918c6e0392d64d083307207323d7539f881c1f. Image 0ccf995aeaef, full ASAP7 KLayout 128G ot-run 120G docker 4 threads, 243 boxes. Active E14 CODEX-R88-CTL is qfd 4a7cfd4f3e83, a separate unit. SPN epyc13 /srv/opentallas-scratch2/claude/CODEX-HDSPN-1220 isolated current driver 96 GiB 8 threads (72 Docker), hd_spn_end 7eb06b09e96d, private results only, plus sequential 32 GiB OpenROAD write_verilog counted 97f5279c0184 vs repaired identity check. Both 256MB canary, serialized per host, no ledger edits.
+REGISTER epyc9 CODEX-SVCLO-1220/t4-m11 private M11 LAYER_PROBE DO_NOT_COUNT 120 GiB 8 threads on pinned 0ccf995aeaef strict ot-run, read-only G donor 4_cts.odb db609a105284. Enlarged layout still shows congestion in central 41.04 µm gap. Compare to M9 iteration 4 overflow 136880.
