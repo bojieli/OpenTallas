@@ -84657,3 +84657,6 @@ Intel3 H31 q32 after place21 terminal 24GiB 2T 4GB serialized private under shar
 - 2026-12-20 12:40 PST FLEET epyc8 disk 12:40 PST: 97% used, 292 GB free
 - OPS-LANE 12:40 PST epyc13 canary 256 MB dsync: 182.836921724 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
 - OPS-LANE 12:40 PST trend: intel3 scratch2 401132 MB.
+## 2026-12-20 20:40:46 UTC
+E9 #458 route_bind 48GiB 2T serial after Access9 physical evidence and 24GiB 2T RCX checks on exact candidate. E14 T2 private build/gen7 synthesis only 128GiB 4T 80GiB after gen/lint/preflight PASS, then separate 224GiB 8T placement only after verified synthesis and fresh admission. Preserve all earlier reservations and 150GiB physical floor. Private no export or credit. E13 QC337 scratch3 may follow QC336 heavy container exits with GEO matched and only small final hash/classifier still running, all stagger and IO guards apply.
+- 2026-12-20 12:41 PST FLEET hourly rt/current promotion: 7186d282b4b8 -> 3fea7141eb85 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
