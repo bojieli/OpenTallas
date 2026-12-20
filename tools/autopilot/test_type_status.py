@@ -156,3 +156,15 @@ def test_load_universe_applies_the_exclusions(tmp_path, monkeypatch):
 def test_apply_signed_exclude_leaves_unsigned_rows_alone():
     rows = [dict(die="qwen_compute", type="u", signed=False, any="no")]
     assert TS.apply_signed_exclude(rows, {("QC", "u"): "why"}) == 0 and rows[0] == dict(die="qwen_compute", type="u", signed=False, any="no")
+
+
+def test_probe_skips_push_tmp(monkeypatch, tmp_path):
+    root = tmp_path / "claude"
+    for lane in (".push-tmp", ".push-tmp-backup"):
+        base = root / lane / "kit/run/results/asap7/dp_X/base"
+        base.mkdir(parents=True)
+        (base / "6_final.odb").write_text("pytest stub")
+    glob = TS.glob.glob
+    monkeypatch.setattr(TS.glob, "glob", lambda p: [str(root)] if p == "/srv/opentallas-scratch*/claude" else glob(p))
+    kits = TS.probe({"X"})
+    assert [(k["K"], k["stage"]) for k in kits] == [(str(root / ".push-tmp-backup/kit"), "route")]
