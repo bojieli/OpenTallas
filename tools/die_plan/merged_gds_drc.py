@@ -15,6 +15,14 @@ parent may route over the core on M4/M5/M6) is checked here against the REAL cor
       -> DIR/verdict.json; exit 0 iff PASS (no NEW marker at a hard core, no cell without GDS outside --allow-empty)
   python3 -I merged_gds_drc.py verdict --out DIR      (re-judge an existing DIR)
 
+Standalone run --deck stack13-full uses the pinned, uncut Stack13 deck on differential windows.
+M10-M13 rules are assumptions. A clean diagnostic returns REPORT-ONLY (exit 1). No LVS is performed.
+The kit gate stays on calibrated BEOL, and --deck full continues to use the platform deck.
+Optional --pg-overlays pg.json with stack13-full takes a JSON array of records like
+  {"path":"fill/restore.gds", "top":"RESTORE", "sha256":"<64 lowercase hex digits>"}
+Use a fresh output directory and GDS files below the manifest directory. Each tree is inserted once
+at the origin of merged and parent_only. The DEF-only short witness is disabled for these runs.
+
 Generated memory macros (fakeram-style, no GDS) are named by --allow-empty: they stay empty and any NEW marker over
 them is reported UNCHECKED (not gating; their LEF is the only model).  Gate use: signoff.py runs this for every type
 whose plan binds an exact-abstract view (abstract_obs.exact_view_bound) and refuses SIGNED unless verdict PASS.
@@ -156,7 +164,8 @@ MAX_HALO_UM = WINDOW_MARGIN_UM  # no marker exists outside the window, so a larg
 # tool_sha256 of the merged_gds_drc.py + merged_gds_drc_pya.py this change replaced: a verdict they wrote stays valid while its
 # other bindings hold (the digest flags must not turn a PASS into NOT RUN).  AT LANDING it must still be main's value.
 # A SET: if main changes either file before landing, append main's digest (test_merged_report_only checks it).
-PRIOR_TOOL_SHA256 = {"994f3d6944f980783b9a538a33773ac72be68f7047c542db7e981bfb32f1a86b",  # before full-deck clip scheduling
+PRIOR_TOOL_SHA256 = {"1331a621ff0fae69bfa94b839afc9a8db976078ecb0a8c7217236e13d78107bd",
+                     "994f3d6944f980783b9a538a33773ac72be68f7047c542db7e981bfb32f1a86b",  # before full-deck clip scheduling
                      "9fb0b747b1491cfea5fea09189e9266a8cfcc3dc1f257f256899af36ec58d0d8",
                      "cffa411baa2bbd72f82e9b95055c5f3013e9f1f48dc71bb69dc1090b2aa725c8",     # f5d86f3007e (core ODBs by digest)
                      "659813deeb3bd75b0b9606066f58214b7929a437aa3adf361979654f893dada7",     # e8fb3c07e86 (before CORRIDOR-GATE)
@@ -185,6 +194,52 @@ def sha256_file(path):
     return h.hexdigest()
 
 
+# Standalone differential diagnostics only. Stack13.v1 uses assumed upper-layer rules.
+STACK13_PINS = {
+    "stack.lydrc": "e6db8156b98ee9cdd616cdf9aa38ea0003e550b18450b7035ac5a2a4bea8ade4",
+    "stack.lyt": "63d3a7d9a16bf59ed4a4f2a0e07aeacd2b1b0f431964db175d34404d3239d14e",
+    "stack.lef": "e96e8a98aa6980911fc4be5ef9bab39ff2c9ee781cfc9433e1f4635c440d9b84",
+}
+
+
+def verify_stack13(out):
+    for name, digest in STACK13_PINS.items():
+        path = Path(out) / name
+        if not path.is_file() or sha256_file(path) != digest:
+            raise ValueError("missing or unpinned Stack13 input: " + name)
+
+
+def stage_pg(manifest, out):
+    """Stage immutable, digest-bound parent GDS inputs under container-visible names."""
+    src = Path(manifest).resolve()
+    raw = src.read_bytes()
+    rows = json.loads(raw)
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("expected a nonempty PG overlay array")
+    staged = []
+    for i, row in enumerate(rows):
+        if not isinstance(row, dict) or set(row) != {"path", "top", "sha256"} or not all(
+                isinstance(x, str) and x for x in row.values()):
+            raise ValueError("invalid PG overlay record")
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+", row["top"]) or not re.fullmatch(r"[0-9a-f]{64}", row["sha256"]):
+            raise ValueError("invalid PG top or sha256")
+        if any(old[k] == row[k] for old in staged for k in ("top", "sha256")):
+            raise ValueError("duplicate PG overlay")
+        path = Path(row["path"])
+        source = (src.parent / path).resolve()
+        if path.is_absolute() or src.parent not in source.parents or source.suffix != ".gds" or not source.is_file():
+            raise ValueError("expected relative GDS under manifest directory")
+        name = "overlay_%04d.gds" % i
+        dest = out / name
+        with source.open("rb") as r, dest.open("xb") as w:
+            for chunk in iter(lambda: r.read(1 << 20), b""):
+                w.write(chunk)
+        if sha256_file(dest) != row["sha256"]:
+            raise ValueError("PG overlay checksum mismatch: " + row["top"])
+        staged.append(dict(row, path=name))
+    return dict(pg_manifest_sha256=hashlib.sha256(raw).hexdigest(), pg_overlays=staged)
+
+
 def validate_run_args(a, masters):
     """F5: refuse parameters that can turn the gate into a vacuous PASS."""
     halo = float(a.halo_um)
@@ -198,8 +253,10 @@ def validate_run_args(a, masters):
         hit = sorted(m for m in masters if rx.match(m))
         if hit:
             raise SystemExit("--allow-empty matches hard-core master(s) %s: a core with GDS can never be allowed empty" % hit)
-    if getattr(a, "deck", "beol") not in ("beol", "full"):
-        raise SystemExit("--deck must be beol or full")
+    if getattr(a, "deck", "beol") not in ("beol", "full", "stack13-full"):
+        raise SystemExit("--deck must be beol, full or stack13-full")
+    if getattr(a, "pg_overlays", None) and a.deck != "stack13-full":
+        raise SystemExit("--pg-overlays requires --deck stack13-full")
 _NUM = re.compile(r"-?\d+(?:\.\d+)?(?:e-?\d+)?")
 
 
@@ -443,6 +500,13 @@ def build_script(a, cores, P):
     lines = ["set -e", "cd %s" % q(O), "K='klayout -b -r %s/merged_gds_drc_pya.py'" % P["tool"],
              "python3 %s/util/generate_klayout_tech.py --template %s --output %s/k.lyt "
              "--lef-files %s" % (ORFS, stack_inputs(a.out, O)[1], O, " ".join(lefs))]
+    if getattr(a, "deck", None) == "stack13-full":
+        verify_stack13(a.out)
+        for name, digest in STACK13_PINS.items():
+            lines.insert(2, "echo %s | sha256sum -c - || exit 5" % q(digest + "  " + name))
+    pg = ""
+    if getattr(a, "pg_overlays", None):
+        pg = " -rd pg_sha=" + sha256_file(Path(a.out) / "run_meta.json")
     cmap = {}
     for i, (m, src) in enumerate(cores):
         d = P["core%d" % i]
@@ -463,9 +527,9 @@ def build_script(a, cores, P):
         cmap[m] = "%s/core_%s.gds" % (O, m)
     Path(a.out, "macro_map.json").write_text(json.dumps(cmap, indent=1))
     lines.append("$K -rd mode=parent -rd in_def=%s/%s -rd design_name=%s -rd tech_file=%s/k.lyt -rd gds_files=%s "
-                 "-rd macro_map=%s/macro_map.json -rd allow_empty=%s -rd out_dir=%s > %s/parent.log 2>&1"
+                 "-rd macro_map=%s/macro_map.json -rd allow_empty=%s -rd out_dir=%s%s > %s/parent.log 2>&1"
                  % (P["pdef"], os.path.basename(a.parent_def), q(a.design), O, q(" ".join(STD_GDS)), O,
-                    q(a.allow_empty or ""), O, O))
+                    q(a.allow_empty or ""), O, pg, O))
     lines.append(check_stream_vias(f"{O}/parent.log"))
     deck = DECK
     if getattr(a, "deck", "beol") == "beol":
@@ -473,6 +537,8 @@ def build_script(a, cores, P):
         lines.append("awk -f %s/beol.awk %s > %s/beol.lydrc" % (O, stack_inputs(a.out, O)[0], O))
         lines.append(deck_pin_line(O))
         deck = "%s/beol.lydrc" % O
+    elif a.deck == "stack13-full":
+        deck = O + "/stack.lydrc"
     lines += window_lines(O, P["tool"], deck, jobs=window_jobs(getattr(a, "mem_gb", 0)),
                           mem_gb=getattr(a, "mem_gb", 0))
     if getattr(a, "hier", False):          # report only: the deep-mode full-chip run under-reports and never gates
@@ -520,7 +586,7 @@ def window_lines(O, tool, deck, jobs=6, mem_gb=0):
     one = "klayout -b -r %s -rd in_gds=$f -rd report_file=${f%%.gds}.lyrdb > ${f%%.gds}.log 2>&1" % deck
     L.append("rm -f %s/win/*.lyrdb" % O)
     batches = [("jobs", jobs)]
-    if deck == DECK and jobs > 1:
+    if (deck == DECK or deck.endswith("/stack.lydrc")) and jobs > 1:
         large_jobs = max(1, min(jobs, mem_gb // LARGE_CLIP_GIB))
         if large_jobs < jobs:
             L += [f": > {O}/win/small.txt; : > {O}/win/large.txt",
@@ -557,6 +623,8 @@ def run(a):
                 halo_um=float(a.halo_um), deck=getattr(a, "deck", "beol"), cores=sorted(m for m, _ in cores),
                 tool_sha256=tool_sha256(), core_sha256={m: sha256_file(src) for m, src in cores},
                 core_db_sha256={m: core_db_sha(src) for m, src in cores})
+    if getattr(a, "pg_overlays", None):
+        meta.update(stage_pg(a.pg_overlays, out))
     (out / "run_meta.json").write_text(json.dumps(meta, indent=1))
     try:
         return _run(a, out, cores)
@@ -570,7 +638,13 @@ def run(a):
 
 
 def _run(a, out, cores):
-    stage_stack(out, "stack14" if def_uses_m14(a.parent_def) else STACK_CURRENT)
+    m14 = def_uses_m14(a.parent_def)
+    if getattr(a, "deck", None) == "stack13-full":
+        if m14:
+            raise ValueError("Stack13 deck cannot check M14")
+        for name in STACK13_PINS:
+            (out / name).unlink(missing_ok=True)
+    stage_stack(out, "stack14" if m14 else STACK_CURRENT)
     lefdir = out / "lefs"
     lefdir.mkdir(exist_ok=True)
     for i, l in enumerate(a.lef):
@@ -701,6 +775,20 @@ def _bind(v, out):
     meta_path = out / "run_meta.json"
     if meta_path.is_file():
         v.update(json.loads(meta_path.read_text()))
+    if v.get("deck") == "stack13-full":
+        verify_stack13(out)
+        cells = json.loads((out / "parent_cells.json").read_text())
+        if cells.get("pg_overlays", []) != v.get("pg_overlays", []):
+            raise ValueError("PG overlay receipt mismatch")
+        for row in v.get("pg_overlays", []):
+            if sha256_file(out / row["path"]) != row["sha256"]:
+                raise ValueError("PG overlay bytes changed")
+        v.update(deck_sha256=STACK13_PINS["stack.lydrc"], stack_inputs=STACK13_PINS,
+                 scope="Differential windows only, assumed upper-layer rules, no LVS", report_only=True,
+                 unchecked_parent=cells.get("empty_allowed", []))
+        if v["verdict"] == "PASS":
+            v["verdict"] = "REPORT-ONLY"
+        return v
     deck = out / "beol.lydrc"
     v["deck_sha256"] = sha256_file(deck) if deck.is_file() else None
     return v
@@ -757,9 +845,10 @@ def _verdict(a, out):
         except (OSError, ValueError, KeyError, ElementTree.ParseError) as exc:
             v = dict(verdict="ERROR", problems=[f"Incomplete flat-window evidence: {exc}"])
         else:
-            if getattr(a, "_witness_cores", None) is not None:
+            # A DEF-only witness cannot account for externally supplied geometry.
+            if not cells.get("pg_overlays") and getattr(a, "_witness_cores", None) is not None:
                 _net_witness(a, out, a._witness_cores)        # needs the new_markers.jsonl just written; it used to run BEFORE it existed and was always "skipped"
-            if (out / "run_meta.json").is_file():
+            if not cells.get("pg_overlays") and (out / "run_meta.json").is_file():
                 cmp = apply_witness(cmp, out, json.loads((out / "run_meta.json").read_text()).get("parent_def_sha256"))
             (out / "compare_windows.json").write_text(json.dumps(cmp, indent=1))
             v = judge(cmp, cells, hier)
@@ -1288,7 +1377,9 @@ def main(argv=None):
     r.add_argument("--hier", action="store_true", help="also run the hierarchical full-chip deck (report only, never gates)")
     r.add_argument("--allow-empty", default="", help="regex of generated macros without GDS (UNCHECKED, not gating)")
     r.add_argument("--halo-um", type=float, default=1.0)
-    r.add_argument("--deck", choices=("beol", "full"), default="beol")
+    r.add_argument("--deck", choices=("beol", "full", "stack13-full"), default="beol",
+                   help="beol (gate), full (platform), stack13-full (report only, assumed M10-M13 rules)")
+    r.add_argument("--pg-overlays", help="stack13-full only, JSON array of {path, top, sha256}, relative to manifest")
     r.add_argument("--out", required=True)
     r.add_argument("--image", default="openroad/orfs:asap7lock")
     r.add_argument("--mem-gb", type=int, default=64)
