@@ -2165,3 +2165,43 @@ REGISTER Intel2 AGIdock sparse DEF/ODB read only or E9 FAM for S81 EOL. Intel3 C
 ## 2026-12-20 19:16:42 UTC
 
 QC328 BANK PLACE intel3 96G 8T a28f4897630f9b7fd15a128e24752b0f8bbf29e96b374259cd35be3b56c7367b
+
+## 2026-12-20 19:17:21 UTC
+
+REGISTER E8 alternative S81 EOL pilot 16GiB 4T one 100MB ODB after tool identity verification, net >350GiB prior, no simultaneous Intel3 launch, strict no spill DO_NOT_COUNT no export.
+
+## 2026-12-20 19:17:53 UTC
+
+REGISTER E9 /srv/opentallas-scratch2/claude/CODEX-DSDV-1220/t7-split and t10-driver sequential only 48GiB 8T +1GiB holder, T10 replacement E14 only if no live job, preserve all prior growth incl SVC_LO T7. E14 QC333 full paired FF 16GiB 2T 2GB serial post-corner exact inputs, report-only slack expansion. Strict native net 150GiB after prior, no spill DO_NOT_COUNT no export.
+
+## 2026-12-20 19:18:21 UTC
+
+REGISTER E8 H29 M11 ODB visualization 12GiB 2T <1GB read-only behind HEAD and H27 private strict net growth guards DO_NOT_COUNT. E8 EOL alternate requires paired marker verification for image bb6f6068, private diagnostics only. #475 canary readiness merged ca4372779154.
+
+## 2026-12-20 19:19:26 UTC
+
+REGISTER E9 track6c 20GiB 2T 3GB replacement serial after prguard exact hierarchical placement only with Verilog equality, preserve T7 prior and net 150GiB fresh strict. S81 r15 submitted verified final 155 proven 1 unknown 252 fail of 408 signed, rr_h1 pending. #473 merged a235bd517251 after physical replay. E8 CTL/SPN new LEC both equivalent, all shown, no full die signoff. DO_NOT_COUNT no export.
+
+## 2026-12-20 19:20:16 UTC
+
+REGISTER conditional Intel3 alternative C1x T7-split 48GiB 8T +1GiB holder after rr_h1 exit, prior T1b QC328 H21/H31b and all active balances 150GiB net, P18BP waits. No E9 duplicate. E13 HEAD additional selected-edge Term27657 comparison with active359 loads within same 96GiB 4T serial ILM. Strict no spill DO_NOT_COUNT.
+
+## 2026-12-20 19:20:54 UTC
+
+REGISTER E8 Term27657 correspondence 500MiB 1T read-only reuse R14 slot; QC336 joint ODB validation serial local 16GiB 1T >38GiB light-odb.lock after QC326 FF, no duplicate prior candidate exact touched and untouched verification. All private DO_NOT_COUNT no export.
+
+## 2026-12-20 19:21:09 UTC
+
+REGISTER local alternative S81 EOL pilot 16GiB 1T >38GiB light-odb.lock after QC326, scratch <3GB >55GiB disk floor, no competing remote. E8 H29b 144GiB 8T 45GB serial replacement behind H27 pending HEAD/QC and all prior guards, no bypasses strict native net 150GiB floor DO_NOT_COUNT no export.
+
+## 2026-12-20 19:22:21 UTC
+
+REGISTER E8 hd_host_e corrective bit97 + DRV trial continuation sequential FF margin 2T 14GiB then physical 1T 3.5GiB then qualification 8T 64GiB. E13 Term comparison includes physical R14 load parity under same 96GiB reservation. Strict guards net previous commitments private DO_NOT_COUNT no export.
+
+## 2026-12-20 19:23:15 UTC
+
+REGISTER E8 CODEX-HEAD-TERM27657-1220/pilot staged revised 5 child masters hd_host_e, hd_tile, hd_lep0N and _w, hd_serdes plus 7 PG overlays and actual landings, 8GiB serial 1T 35GB disk net >350GiB. Local alternative if E8 tight 6GiB serial 1T >36GiB 8GB host-only.lock >62GB disk. No concurrent duplicate. E8 first hd_host_e differential flat pilot conditional validated revised inputs, 128GiB 1T 60GB net prior commitments and >200GB free disk after. Assumed rules, unchecked memory explicitly recorded. Strict no spill DO_NOT_COUNT no export.
+
+## 2026-12-20 19:24:01 UTC
+
+REGISTER E10 16GiB 1T 1GB read-only soft2 88a03bd56bb8 clock root and sink census. E9 20GiB 2T 5GB serial DP PR verification post track6c exact north6 only. All prior pending reservations preserved strict net 150GiB no spill private DO_NOT_COUNT no export. Local preserve disk >55GiB.
