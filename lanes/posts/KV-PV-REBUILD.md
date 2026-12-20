@@ -2150,3 +2150,12 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
 - 2026-12-19 22:27 PST KV-PV-REBUILD 2026-12-20 07:45 UTC -- change only.
   - v3 map outputs copied off epyc7's tmpfs to the hub and verified: lanes/evidence/KVPVR-V3-HOTSPOT-MAP-1220.tgz, sha256 1d4be73c37779238 on both ends, 21 members (window tables 4_cts / 3_place rudy, owners, macros, bterms, cells .tsv; scripts dump.tcl, rudy*.py, v3_rank.py, analyze.py, cut.py, lefpins.py, v3_run.sh). The copy is verified, so no holder is needed on /tmp/kvpvr_cong.
   - H6 handoff posted to lanes/posts/CODEX-HANDOFF.md ('KV-PV-REBUILD -> H6'): the map, the a1/a2/a3 geometry with numbers, the sanctioned tools, the P18c lesson (verify tap binding and reset-tree depth AND relay count after every move), a gate WITHOUT --skip CABIND on a compact private copy with the #326 settle, base P16 (not P17), and the private-root recipe. Candidate rows + bind + plan_gate_pre only; no adoption, no launch.
+- 2026-12-19 22:42 PST KV-PV-REBUILD 2026-12-20 06:50 UTC -- v4n at M9: GRT PASSES the gate (EXTRACTED; change only).
+  - c5_v4n_i15m9 (epyc7; plan P9o11, bind t4c, gen pin 4c244daa7433, halo overlay p9o11, MAX_ROUTING_LAYER M9 per 5_1_grt.log:325 GRT-0021, OT_GRT_CONG_ITERS=15):
+  - iterations 10-15: 1,384 / 1,130 / 1,197 / 1,026 / 862 / 749 (:1380-1390); final total 749 (:1395), GRT-0096 :1399. 749 <= 999: GRT passes at M9.
+  - Now in detailed route (5_2_route).
+  - Prediction 'M9 <= 999 at iteration 15' (KVPVR-V4N-ITER15-PREDICTION-1219.json, 027199d9): MET. Falsifier (> 999): not triggered.
+  - Consequence: v4n needs NO M10/M11 exception. The held v4n row (strict pair, M9 1,261 at 10 iterations) stays unwritten.
+  - The M9 arm is the v4n candidate once it routes clean: stage-1 record after DRT; the halo prediction (M3 PG-spacing cluster absent, DRT <= 3) is judged there.
+  - The M11 sibling c5_v4n_i15m11 (GRT 0, in DRT) becomes the fallback only.
+  - Lesson for KV: 15 congestion iterations took v4n from 1,386 (10 iterations) to 749 at M9. Worth applying to the other near-miss M9 units before any M10/M11 exception.
