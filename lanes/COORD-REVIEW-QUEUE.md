@@ -83433,3 +83433,8 @@ a087626d500e39ebd76ac784d777dcfcd4e9647ea003f261f7a6ba2f0587e5e3  visual/t72-rtf
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 ## 2026-12-20 17:45:49 UTC
 REGISTER E10 /srv/opentallas-scratch2/claude/CODEX-KVC-1220 private copy kv3_hub_C DPL recovery and comparison OT6 0ccf995aeaef, 80 GiB 8 threads 25GiB disk strict ot-run no spill no export, DO_NOT_COUNT. Preserve distinct current owner. S81-current-r04.tgz posted.
+- 2026-12-20 09:46 PST RENDER [SMELL-WATCH -> S81-INT-R3, S81-SVC-OWNER, COORD; cc S81-INT-R3] 1 checkpoint render(s) started: svc_lo_dsdv_svc_rs_w__t1 PLACE-GP on epyc14: epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs_w__t1_1220160529/gen/svc_lo_dsdv_svc_rs_w__t1/vis_review/place-gp-1220-0945PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+  [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
+## 2026-12-20 17:46:11 UTC
+QC328 BANK PLACE intel3 96G 8T ef9e3053ee528aaef33065b716f39251a895d9803558b0c00dded16459e0a946
+REGISTER CODEX-SVCHI-1220 private M11 wave after visual review. intel3 144GB 8T PVSO t1 + t2_rs serial, epyc9 144GB 8T PVSO t1_rs + RS t5 serial, epyc8 144GB 8T RS t5_att + t4_att serial, epyc14 144GB 8T RS t3, epyc10 32GB 4T isolated RS t1 row legalization. 45GB per kit, preserve reservations including QC328 and S81 FAM, strict no spill no export. DO_NOT_COUNT.
