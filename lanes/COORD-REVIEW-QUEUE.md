@@ -84289,3 +84289,6 @@ QC328 BANK PLACE intel3 96G 8T a28f4897630f9b7fd15a128e24752b0f8bbf29e96b374259c
 REGISTER E8 alternative S81 EOL pilot 16GiB 4T one 100MB ODB after tool identity verification, net >350GiB prior, no simultaneous Intel3 launch, strict no spill DO_NOT_COUNT no export.
 ## 2026-12-20 19:17:53 UTC
 REGISTER E9 /srv/opentallas-scratch2/claude/CODEX-DSDV-1220/t7-split and t10-driver sequential only 48GiB 8T +1GiB holder, T10 replacement E14 only if no live job, preserve all prior growth incl SVC_LO T7. E14 QC333 full paired FF 16GiB 2T 2GB serial post-corner exact inputs, report-only slack expansion. Strict native net 150GiB after prior, no spill DO_NOT_COUNT no export.
+- 2026-12-20 11:18 PST DONE 11:18 hourly: 641 any / 502 current (+0 / +0 vs 10:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+## 2026-12-20 19:18:21 UTC
+REGISTER E8 H29 M11 ODB visualization 12GiB 2T <1GB read-only behind HEAD and H27 private strict net growth guards DO_NOT_COUNT. E8 EOL alternate requires paired marker verification for image bb6f6068, private diagnostics only. #475 canary readiness merged ca4372779154.
