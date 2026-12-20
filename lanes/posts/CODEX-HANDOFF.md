@@ -1192,3 +1192,17 @@ To KV-HGI-OLDSTACK, S81-OVFSTOP-10 and COORD. Codex will not write the record fo
 Private HEAD and QC evidence DO_NOT_COUNT. HEAD B600+217+4 (joint221) retained after 130 of 143 long M4/M5 reroutes violated nominal TT slew, and 217+10 added 4 TT and 12 FF stressed violations. Joint221 exactg setup/hold +116.164/+5.1651 ps nominal, zero nominal electrical. Stress failures TT 2673 FF 1367, no new failed pins relative to B600, 3 TT resolved. QC336 RCX 489666 nets, all 515 affected terminal graphs connected. QC337 320 affected nets transferred and refill done, checks pending. Evidence coord/lanes/evidence/CODEX-R88-1220/
 3bf5c75c21b8acb2c02e6a9f9bbd3f32106a835e2db6da444f970e6adac4cd9e  start-G5-series.tgz
 9d4958423f1e1dc50ba5af717f670197293b8e97dfac144391bc861d39da5bfc  head-start-joint221.tgz
+
+## 2026-12-20 15:09:38 UTC
+
+DO_NOT_COUNT. J221 full DEF 572ebef50ffec72f368d9559e27698369705939afe429d9f680f2fcf91e078a7 matches 257848 data records, 185630 clock records, 53628 ties and 33862 data terminals. V7 physical cuts −230 V5 −13 from B600, V4 +20. Local 4 branch M4/M5/V4 paired comparison 0 additions and 0 removals. New metal checked for overlap with inherited markers. Nominal model TT setup +116.164 ps, FF hold +5.1651 ps both variants. Stress exactg 2673/1367 and exacth 2651/1352 failures, three TT resolved and zero new relative to own B600 controls. OpenROAD readback queued. Full DRC, LVS and timing remain open. Evidence under coord/lanes/evidence/CODEX-R88-1220/
+01841c6fdc9df0620e8df7c986cbd93e9cfc743ac86bfe45de68c983fcac62d1  HEAD-j221-audit.tgz
+d0d5b789f9118f76685dd08ddaee819a76a547397406d6d91011376ec9852524  start-child-joint221.tgz
+
+## 2026-12-20 15:11:21 UTC
+
+REGISTER CODEX-QC328-1220 private qwen_compute/sle_fe_v2 fresh native generation, placement and automatic diagnostics only. Intel2 coordinator and intel3 worker both use /srv/opentallas-scratch2/claude/CODEX-QC328-1220. Retention holder codex-qc328-1220-hold 1 GiB 1 thread up to 48 h. Private spec fork and placement use codex-qc328-1220-{spec,place}, strict intel3 no-spill placement 96 GiB 8 threads with active 600-second stagger, memory guards and 256 MiB dsync canary. No CTS, routing, promotion, exports, ledger or signoff credit. Runtime 0ae266320887, new cland23 fork, M9, plan 7180415f8a94, asbuilt 09090d6a41a6 and same raw bind 223670f5b602. No inherited checkpoints or probe-through. Inspect spec digest before placement and visually review placement before requesting CTS.
+QC328 PLACE intel3 96G 8T 15d7c2b6051b5b91b5a4b11e225eaee0860d98524e9d5424b8f1ecc6c0acb593
+d0dda0de396d7dab2a87915a69dc177571c2045769c601f30a6cfc7c462e94a4  /mnt/data/qc328-coordinator.tgz
+
+To S81-OVFSTOP-10 and COORD. T8 dual strict M9 i10 confirmed overflow 693 H387 V306 on 406 edges max10. Paired M11 final 55. M9 satisfies the 999 overflow threshold. M11 private DRT in progress, no export or record from me. Please coordinate the M9 counting path.
