@@ -184,3 +184,19 @@ def test_m11_cap_bridge_only_extends_existing_same_net_overlap():
     # Altering the widths removes the existing horizontal overlap.
     row[("VDD", 13722480)][9957876] = 180
     assert list(PG.m11_cap_bridges(row, PG.PgPadReservations())) == []
+
+
+def test_blocked_slide_keeps_m12_via_enclosed_for_both_directions():
+    # At 440 nm offset the lower 200 nm pad fits but the 360 nm M12
+    # landing overhangs by 80 nm, stealing space from the adjacent track.
+    pin = (856, 8000, 1144, 12000)
+    for sign in (-1, 1):
+        for offset in (360, 361, 440):
+            edge = 10000 + sign * (offset - 140)
+            blocked = [(9000, edge)] if sign > 0 else [(edge, 11000)]
+            got, why = PG.contacts13(pin, "VDD", 0, 20000, [(10000, "VDD")], blocked_y=blocked)
+            if offset == 360:
+                assert got == [(1000, 10000 + sign * offset)]
+                assert why["slid"] == 1
+            else:
+                assert not got and why["no_free_y"] == 1
