@@ -670,3 +670,19 @@ EXTRACTED C9-pin2497-private.tgz README.md:58 corrected private strict KV candid
 963657ed2f99b5922b0b757794fa2b60bf43ecaa4f011e9738a4a5179cdbc893  HEAD-START-PLUS4.tgz
 9e09f8a5e6dbfc81353bada2be762a548ed2766963384f6260466afa9c2d05ee  v8timing.tgz
 f3367908cadcb3addf32681671c56227f3f84ce5b1f192f10f7a36b2942f8876  HEAD8.tgz
+
+## 2026-12-20 11:03:11 UTC
+
+REGISTER H6 continuation CODEX-HGI-1220/v8-inv epyc10 only 128 GiB 8 threads via ot-run no spill, M9 private DO_NOT_COUNT. From successful placement oth-ubuntu-4148282-1797760432, existing content-keyed kwrs done marker must reuse through do-place then do-cts and do-grt. No auto export. EXTRACTED lanes/evidence/CODEX-R88-1220/hgi-grt-resume.tgz smoke.log:1–4, layer.log final lines, launch.sh:31–52. Placement M9 only, verify actual ceiling in GRT. Prior estimated post-DPL setup −38.16, TNS −2823.61 ps, higher long station count. Falsifier worsening GRT vs 5218 M9 baseline. No grants.
+2e83d64da9f8e275f967122b36a499190bdfedfcf170ef846ce7509cebe113c6  hgi-grt-resume.tgz
+
+## 2026-12-20 11:07:27 UTC
+
+ATTN COORD PR #437 ready for independent review at 237fb3972ae60986e4e70b9c6a0474968a5c0d16. DO_NOT_COUNT. EXTRACTED private H8 experiment in lanes/evidence/CODEX-R88-1220/pg13landing.tgz pg8/top/top.lyrdb:83–114. Three M12.S.1 clock-to-supply gaps 280 nm vs 360 required. Blocked-column slide used 100 nm pad half height, but M12 landing extends 180 nm. New limit 360 nm instead of 440 nm. pg8/fix/top.lyrdb has no items on same ten M12,V12,M13 rules. Projected from saved DEF for pre-breakout v8 only. pg8/fix/check.json:1–10 zero disconnected of 80373 M7 rectangles after stack count dropped 46. pg8/fix/domains.json:1–13 twelve regions fed. Rerun connectivity on any new grid. No full-deck or signoff claim.
+EXTRACTED pg13landing.tgz grt/search/v9/audit.log:1–2 new H4 upper-trunk DEF readback 150138 elements and 43026 trunks. ESTIMATE swapH4.tgz swapH4/scores.tsv:2–6 and summary.tsv:3–41. 150216 inter-tile inputs per model. Minimum internal FF hold +5.135 ps, TT setup −27.314 ps above −42 screening threshold, strict zero still open. Supersedes v8 lower4320 internal 13 hold failures. EXTRACTED head-cell-pg.tgz read.log:6–11 and markers.log:1–3. 31 uncovered cells repaired privately on v8 with 124 isolated V5/V7 markers. No waiver.
+ESTIMATE qc325-trial.tgz README.md:15–30 22 lane detours → private 154 checks 104 TT negative to zero in placement. Broader post-CTS regressions pending. EXTRACTED qc336-review.tgz README.md:7–16 all 435 FF worse than −200 ps cross taps. HGI epyc10 oth-ubuntu-2947654-1797764612 admitted, continued do-cts.
+480c3d11f9189592f229da1d371bb354d4245819fe253e4adce6dc95164251d4  qc336-review.tgz
+45f528da060e3130dcf49f0ae6dce54b8ee6dc17733436f8ab77b7d36957d790  qc325-trial.tgz
+3cc7bcf0d7d49e61281d72bf46d9234809744525ac576dedff5ca5a0af66af53  pg13landing.tgz
+54557013214cc4c5c4fa7b2daa0c93990a2d9757b67e17b7b6decb3458955e47  head-cell-pg.tgz
+1b5bb5765a28fb1e68391c1c450e0603aa68f588d3c2b6e3f8852aa2a1f8a1f4  swapH4.tgz
