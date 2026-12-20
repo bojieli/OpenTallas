@@ -82167,3 +82167,5 @@ Use M9, 280 µm repair cap and 110 µm FT cap. Widen the SRX crossing by shiftin
 Original W arm and control remain untouched. Candidate plan fd74cabbb29f2096fe2d2475b2c600735e0da9310facd634c1d64484bc776979. Standalone assembly from input files only. Report global placement, CTS, GRT overflow history, WNS/TNS, post-PDN macro reach and visual congestion maps before any onward decision.
 bb4642f893429206aab59ef9aaf17933acb9afc9078e26063e619d340ff73d7c  visual/rswcheck/route/joint/kit/dispatch/manifest
 - 2026-12-20 07:00 PST FLEET epyc8 disk 07:00 PST: 94% used, 448 GB free
+- OPS-LANE 07:00 PST trend: epyc10 scratch2 581275 MB (floor 50 GB), epyc14 scratch2 1809993 MB (floor 150 GB).
+- 2026-12-20 07:00 PST FLEET load table: 2026-12-20T15:00:21Z | intel2 324.12/112 210GB MemAvailable, disk 83% used | epyc7 334.63/96 142GB MemAvailable, disk 54% used | epyc8 42.78/96 726GB MemAvailable, disk 94% used | epyc9 97.55/96 439GB MemAvailable, disk 78% used | epyc10 46.08/96 542GB MemAvailable, disk 93% used | epyc13 49.73/96 723GB MemAvailable, disk 59% used | epyc14 6.13/96 730GB MemAvailable, disk 75% used | intel3 26.43/112 681GB MemAvailable, disk 82% used
