@@ -85522,3 +85522,6 @@ EXTRACTED H5 user confirmed 280 µm (280,000 nm) for rs_w__t1. Isolated configur
 ## 2026-12-20 04:09:46 UTC
 PR #423 head 900598184f36 completed t8 pin_access on epyc13, unit oth-ubuntu-2456841-1797738805, exit 0. Scanned 581,957 instances, stdCellPinNoAp 0 and macroNoAp 0. Evidence ubuntu ~/codex1220/leaf/t8-eight-otrun.log lines 209–224. Scope is pin access only.
 - 2026-12-19 20:10 PST FLEET epyc8 disk 20:10 PST: 96% used, 308 GB free
+- OPS-LANE 20:11 PST trend: epyc10 scratch2 666658 MB (floor 50 GB), epyc14 scratch2 1819185 MB (floor 150 GB).
+## 2026-12-20 04:11:41 UTC
+H5 rs_w__t1 ARM W admitted to kit_rtl after successful bind and RTL probe. Source verification returned 1 under the existing S1 advisory policy. launch/src_manifest.log reports modified ot_s81_cfg7_seq_bfp.lef, extra stack_tools_svc_hardcores_1212.json and shared-tree symlink warnings. Neither named file appears in snapshot d6431089b8c8b72aad8dfb1ab809052b3d51dcbe MANIFEST.json. Treat as diagnostic only, no clean source seal. No shared source changes made.
