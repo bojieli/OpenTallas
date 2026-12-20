@@ -373,3 +373,8 @@ ESTIMATE HEAD tE5o7 to tE5o8 private 3 clock, 6/5 data/side arm positive FF +22.
 
 EXTRACTED diagnostic FF/TT PAIR-LATE-ALL epyc9 CODEX-HD-TT-1220/pairLateAll, ubuntu ~/codex1220/timing/hd/boundary/pairLateAll/{units.txt,summary.txt:1–12}. ESTIMATE all eleven extreme isolated pairs clear the selected downstream and seam checks. FF minima +19.179 and +32.530 ps. TT setup +463.259 and +314.967 ps. Max skew 582.59 ps, still no parent wire delay or placement.
 REGISTER HEAD remaining 229 links private epyc9 CODEX-HD-TT-1220/schedule. Up to ten 10 GiB, 4-thread ot-run jobs after admission. Same hd_tile extracted instances, arrival offsets per link, 5/4 plus separate 6/5 with 3 BUFx4 clock on 41 links. ESTIMATE selected arms clear FF hold TT setup on seams and downstream at ≥16 ps. Reject misses, incomplete checks, new/worse negative internal holds or clock mapping drift. DO_NOT_COUNT. No physical edits.
+
+## 2026-12-20 08:39:15 UTC
+
+EXTRACTED H7 #430 4d87c5274c9402975b430c33a75cd760f24e77a9, 209 tests, 50 comparisons to main 2e3bbe6b0a50. ubuntu ~/codex1220/taplogs/{check2:4,pre:1,bench.log:1–8}. Skips search when all taps full. Live kv_leaf__t2 cluster epyc10 CODEX-LEAFT2-1220 unchanged. ~/codex1220/kv/taps/summary.txt:1–12 shows 167 assigned taps covering 1505677 sinks, 132 above 1000. Tap load advisory only. Not an authorization to route.
+EXTRACTED H4 epyc14 CODEX-H4-1220/cl086-route/scan/short.log:1 nine M2 pairs, 61237534 shapes. Router and scan agree. cl086-clean/route.unit:1–5 and manifest.sha256:1 input 1243af4032de968124a8391b0ff7b17540ac8eed44667cea864befd88bf263b7 admitted oth-ubuntu-3015519-1797755916. Guard expects 17 selected and 251838 wired unrelated. No adoption.
