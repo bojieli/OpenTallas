@@ -1695,3 +1695,55 @@ REGISTER E14 alternate /srv/opentallas-scratch2/claude/CODEX-CL911-M11-1220 64 G
 ## 2026-12-20 17:47:15 UTC
 
 REGISTER E10 CODEX-KV-WI-1220/egress unchanged-LEF reduced 15 landing trials, 48 GiB 1 thread serial ≤8GB scratch strict ot-run OT6 pinned, preserve E10 other reservations, no spill no export DO_NOT_COUNT.
+
+## 2026-12-20 17:47:47 UTC
+
+REGISTER KV-PV-REBUILD follow-up private E10 /srv/opentallas-scratch2/claude/CODEX-KV-PV14-1220/{v4ne,v1n} serial fresh #452 v3 scanner + PG only 128 GiB 8 threads 25 GB scratch after owners and backfill exit and no competing v3. Finalized digest verified read-only.
+REGISTER E14 CODEX-QC325-1220/fixed private DRT through RCX/STA only upon successful GRT + timing reviewed, 128 GiB 8 threads and 6GiB scratch, preserve concurrent CL911 and SVC_HI. Both strict no spill fresh guards, no export DO_NOT_COUNT.
+
+## 2026-12-20 17:48:26 UTC
+
+REGISTER epyc10 CODEX-LEAFT2-CLOCK-1220/g4, 96 GiB 4 threads holder, bind gen lint preflight only, strict no spill no export, DO_NOT_COUNT after g3 and pending E10 host guards. CL911 M11 admitted E13 at 17:48:05, alternate E14 withdrawn.
+
+## 2026-12-20 17:48:43 UTC
+
+REGISTER epyc13 /srv/opentallas-scratch2/claude/CODEX-1220/visual/ringroot/pv2split. Private paired P17 C9/2497 kv3_pv_v2 gen and preflight with current runtime composed over same private source 48 GiB 1t, then guarded M9 stage1 route 160 GiB 8t 120 GB only if exact split pin pair, visual, PRE and preflight pass. OT_AUTO_EXPORT=0 OT_STAGE2_CLOSE=0 DO_NOT_COUNT OT6 strict-host no spill. Separate /srv/opentallas-scratch2/claude/CODEX-1220/visual/ringroot/pv3finish 160 GiB 8t 120 GB private continuation after probe3 GRT pass, no duplicate. One heavy slot at a time, observe E13 stagger and canary.
+
+## 2026-12-20 17:48:53 UTC
+
+QC328 BANK PLACE intel3 96G 8T 9b6db01ea4c0d9d0b08dd213e72440c1849b498f2ebe3e5188fcd53d24feaf53
+E9 controller replacing hub controller, unchanged worker, only one launch.
+
+## 2026-12-20 17:49:58 UTC
+
+REGISTER E8 CODEX-1220/iq-read-row 64GB 6T ot-run --die strict no spill private gate then kit gen for IQ packed SRAM plan, no route or export DO_NOT_COUNT. S81-current-r05.tgz published.
+
+## 2026-12-20 17:50:42 UTC
+
+REGISTER epyc8 HEAD host E V4 full DRC one trial matched 3bc2808210f1 no new control 24 GiB 1 thread strict no spill no export DO_NOT_COUNT.
+T2 g4 receipt verified
+4999032d0e926dce5e9b14f4857852ac8daef69dce826743d7d126aa3b0164d6  visual/t2k/g4.tgz
+
+## 2026-12-20 17:51:10 UTC
+
+REGISTER private strict no spill DO_NOT_COUNT no export on fresh guards subject to active and pending reservations.
+E14 /srv/opentallas-scratch2/claude/CODEX-PV2-1220 160 GiB 8T 120 GB M9 route fallback if E13 fails subsequent canary, one route only.
+E10 CODEX-KV-WI-1220/egress/full 128 GiB 8T ≤25GB after clean reduced and current 128G worker exits, strict guard write/read and fresh #452 PG/scan v3 + truth.
+E8 CODEX-SVCLO-1220 split T4 and T6 private native full-route goals after ROW-READY + verified new typed bind. Each 128G/8T for placement (16T after visual placement GOOD), M9 under S3c stack contract. Serialize when lacking headroom.
+
+## 2026-12-20 17:52:31 UTC
+
+REGISTER KV v4n E10 serial reduced 48G/1T ≤8GB scratch CODEX-KV-V4N-1220/egress/eol* under prior reduced guard only after Wi reduced exits. Strict no spill no export. #456 independently reviewed, merged and verified 688741ba2b6f.
+
+## 2026-12-20 17:52:52 UTC
+
+QC328 BANK PLACE intel3 96G 8T 8d0930de7902d1ef39a423f88bbcf2aae30f4c6f6d63ff15cbf3947e57fdbed5
+Preserve existing fork and holder. KV PV2 may use registered E14 fallback directly after successful E13 gen and guards if E13 congested. One route.
+
+## 2026-12-20 17:53:22 UTC
+
+REGISTER conditional private SVCLO split T7 epyc9, T1 intel3, T5 epyc14, T3 epyc13 and T2 epyc10 each M9 private route 128 GiB/8T placement then 16T upon visual GOOD after verified typed bind and ROW-READY. Queue behind prior reservations fresh host checks, respect E13 canary and stagger. Strict no spill no export DO_NOT_COUNT.
+
+## 2026-12-20 17:53:50 UTC
+
+REGISTER E9 PCF_H private 24GiB 2T serial existing KV sweep directory fresh inputs and checks, 1GB ODB/DEF plus logs. Strict no spill no export.
