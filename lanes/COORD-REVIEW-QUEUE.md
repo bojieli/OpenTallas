@@ -84627,3 +84627,5 @@ REGISTER E9 segM4 private serial 48GiB 8T follow-on move nine buffers and route 
 - OPS-LANE 12:29 PST trend: epyc10 scratch2 565957 MB (floor 50 GB), epyc14 scratch2 1811447 MB (floor 150 GB).
 ## 2026-12-20 20:29:57 UTC
 REGISTER E13 BK267 read-only 5GiB 1T 1GB CTS scan after native health restored and commitments, no BK4 launch, E14 T6 scoped bind/gen 48GiB 4T +1GiB holder after T5/T41 releases and other pending reservations. Local RR H1 retry 20GiB total instead of 16GiB. Private no exports.
+- OPS-LANE 12:30 PST trend: intel3 scratch2 407921 MB.
+- 2026-12-20 12:30 PST FLEET epyc8 disk 12:30 PST: 97% used, 294 GB free
