@@ -279,3 +279,122 @@ def test_retry_keeps_interrupted_eco_and_uses_new_step_dir(tmp_path, fake):
     assert (stale.parent / "eco.log").read_text() == "previous interruption"
     assert (out / "i0_pads_retry2.log").read_text() == "prior log"
     assert not (tmp_path / "absent").exists()
+
+
+# ---- #197 review (PR-REVIEW-191-197-1217): the reviewer's B1 cases and the surviving mutants M5 / M6 / M8 -----------------------------
+
+@pytest.mark.parametrize("how", ["error_line", "rc137"])
+def test_b1_failed_or_killed_resign_is_never_reused_on_the_next_start(tmp_path, fake, monkeypatch, how):
+    """reviewer test_a1 / test_a9: sign-off 1 ok; the SDC changes; the re-sign errors (an `Error:` line) or is killed (rc 137, no line);
+    the NEXT start must sign again (3 sign-offs in all), never reuse the first run's tables under the new inputs"""
+    kit, base, f = fake
+    out = tmp_path / "out"
+    a = args(kit, base, out, steps="register")
+    S2.run(a)
+    assert f.signoffs == 1
+    (kit / "constraint.sdc").write_text("create_clock -period 0.900 [get_ports clk]\n")
+
+    def broken(cmd, log, **kw):
+        if [str(c) for c in cmd][0] == "signoff-fake":
+            f.signoffs += 1
+            Path(log).write_text("Error: sta failed\n" if how == "error_line" else "")
+            return 1 if how == "error_line" else 137
+        return f(cmd, log, **kw)
+
+    monkeypatch.setattr(S2, "sh", broken)
+    assert S2.run(a) == 3
+    assert not (out / "so0" / MANIFEST).exists()
+    monkeypatch.setattr(S2, "sh", f)
+    S2.run(a)
+    assert f.signoffs == (3 if how == "error_line" else 5)      # rc 137: the first start retries 3 times, then the next start signs again
+    rec = json.loads((out / "S2CLOSE.json").read_text())
+    assert "signed again" in rec["first_signoff_redo"] or "run id" in rec["first_signoff_redo"]
+
+
+def _partial(f, so_of, what):
+    """a sign-off that completes (rc 1: NOT SIGNED) but leaves WHAT broken: 'record' = signoff.json truncated, 'tt' = no TT table"""
+    def sign(cmd, log, **kw):
+        rc = f(cmd, log, **kw)
+        if [str(c) for c in cmd][0] == "signoff-fake":
+            so = Path(cmd[1])
+            if what == "record":
+                (so / "signoff.json").write_text('{"inputs": {"odb_sha')
+            else:
+                (so / "tt" / "ep_tt.tsv").unlink()
+            return 1
+        return rc
+    return sign
+
+
+def test_m6_no_manifest_without_a_trusted_record(tmp_path, fake, monkeypatch):
+    """surviving mutant M6: a sign-off that wrote its tables but a truncated record gets NO manifest (and so is never reused)"""
+    kit, base, f = fake
+    out = tmp_path / "out"
+    monkeypatch.setattr(S2, "sh", _partial(f, None, "record"))
+    rc = S2.run(args(kit, base, out, steps="register"))
+    assert rc == 3 and not (out / "so0" / MANIFEST).exists()
+    assert f.signoffs == 3                                    # retried as a cut-short record, then given up
+
+
+def test_m8_no_manifest_without_the_tt_table(tmp_path, fake, monkeypatch):
+    """surviving mutant M8: a sign-off with a record and the FF table but no TT table gets NO manifest and the driver stops (exit 3)"""
+    kit, base, f = fake
+    out = tmp_path / "out"
+    monkeypatch.setattr(S2, "sh", _partial(f, None, "tt"))
+    rc = S2.run(args(kit, base, out, steps="register"))
+    assert rc == 3 and not (out / "so0" / MANIFEST).exists()
+
+
+def test_m9_a_record_damaged_after_the_manifest_is_not_reused(tmp_path, fake):
+    """surviving mutant M9 (trusted-record check): after a complete run, the record is replaced by a non-object; the next start signs again"""
+    kit, base, f = fake
+    out = tmp_path / "out"
+    a = args(kit, base, out, steps="register")
+    S2.run(a)
+    (out / "so0" / "signoff.json").write_text("[]")
+    S2.run(a)
+    assert f.signoffs == 2
+
+
+def test_archive_keeps_small_evidence_and_the_newest_attempts_only(tmp_path):
+    """disk: every re-sign archives the previous so0; the 1 GB generated view libs are not kept, and only 3 archives stay"""
+    so = tmp_path / "so0"
+    for k in range(5):
+        so.mkdir()
+        (so / "signoff.json").write_text("{}")
+        (so / "big.lib").write_bytes(b"x" * (S2.SO0_ARCHIVE_MAX_BYTES + 1))
+        dst = S2.archive_so0(so)
+        assert dst is not None and (dst / "signoff.json").is_file() and not (dst / "big.lib").exists()
+    assert not so.exists() and len(list(tmp_path.glob("so0.previous.*"))) == S2.SO0_KEEP_PREVIOUS
+    link = tmp_path / "so0"
+    link.symlink_to(tmp_path / "elsewhere")
+    with pytest.raises(ValueError):
+        S2.archive_so0(link)
+    assert "symlink" in S2.so0_reuse(link, {})
+
+
+def test_bad_result_json_names_never_collide(tmp_path):
+    for k in range(3):
+        (tmp_path / "RESULT.json").write_bytes(b"")
+        S2.read_step_result(tmp_path, 0)
+    assert len(list(tmp_path.glob("RESULT.json.bad.*"))) == 3
+
+
+def test_so0_retention_ignores_lookalikes_links_and_files(tmp_path):
+    manual = tmp_path / "so0.previous.0-manual"
+    manual.mkdir()
+    evidence = manual / "record"
+    evidence.write_text("retain")
+    link = tmp_path / "so0.previous.99999999999999999999.42"
+    link.symlink_to(manual)
+    regular = tmp_path / "so0.previous.99999999999999999999.43"
+    regular.write_text("keep")
+    archived = []
+    for _ in range(S2.SO0_KEEP_PREVIOUS + 1):
+        so = tmp_path / "so0"
+        so.mkdir()
+        archived.append(S2.archive_so0(so))
+    assert not archived[0].exists()
+    assert all(d.is_dir() for d in archived[1:])
+    assert evidence.read_text() == "retain" and link.is_symlink()
+    assert regular.read_text() == "keep"

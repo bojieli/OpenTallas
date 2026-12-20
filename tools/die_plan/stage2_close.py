@@ -1242,12 +1242,47 @@ def so0_outputs(so):
     return {n: _sha_or_none(so / n) for n in ("signoff.json", "tt/ep_tt.tsv", "ff/ep_ff.tsv", "ff/ep_ff_reg.tsv")}
 
 
+SO0_RUN = "S2_SO0_RUN"          # the run id of the sign-off attempt that made so0: written before the sign-off starts, copied into the manifest
+SO0_KEEP_PREVIOUS = 3           # archived so0 attempts kept (small evidence only: files above SO0_ARCHIVE_MAX_BYTES are dropped)
+SO0_ARCHIVE_MAX_BYTES = 64 << 20
+
+
 def archive_so0(so):
-    # Separate each retry from prior attempts, including those killed between corners.
+    """#197 review B1: every (re-)sign starts from an EMPTY so0.  The previous attempt (a complete old run, or one killed or failed half
+    way) is moved aside to so0.previous.<ns>.<pid>, so its tables and record can never be read as this attempt's.  Disk: the 68 so0 runs of
+    t12le filled epyc9, so an archive keeps only its small evidence (record, tables, logs; files above SO0_ARCHIVE_MAX_BYTES, i.e. the
+    generated 1 GB view liberties, are removed) and only the newest SO0_KEEP_PREVIOUS archives stay."""
+    so = Path(so)
     if so.is_symlink():
         raise ValueError("refusing symlink sign-off directory %s" % so)
-    if so.exists():
-        so.rename(so.with_name("so0.previous.%d" % time.time_ns()))
+    if not so.exists():
+        return None
+    dst = so.with_name("so0.previous.%d.%d" % (time.time_ns(), os.getpid()))
+    so.rename(dst)
+    for f in dst.rglob("*"):
+        try:
+            if f.is_file() and not f.is_symlink() and f.stat().st_size > SO0_ARCHIVE_MAX_BYTES:
+                f.unlink()
+        except OSError:
+            pass
+    # Only rotate directories with the exact timestamp/PID names generated above.
+    old = sorted((d for d in so.parent.glob("so0.previous.*")
+                  if re.fullmatch(r"so0\.previous\.[0-9]+\.[0-9]+", d.name)
+                  and not d.is_symlink() and d.is_dir()),
+                 key=lambda d: tuple(map(int, d.name.split(".")[-2:])))
+    for d in old[:-SO0_KEEP_PREVIOUS]:
+        if d.is_dir() and not d.is_symlink():
+            shutil.rmtree(d, ignore_errors=True)
+    return dst
+
+
+def start_so0(so):
+    """-> (run id, start ns): a fresh so0 carrying the id of the attempt about to run"""
+    so = Path(so)
+    so.mkdir(parents=True, exist_ok=False)
+    run_id = "%d.%d.%s" % (time.time_ns(), os.getpid(), os.urandom(6).hex())
+    (so / SO0_RUN).write_text(run_id + "\n")
+    return run_id, time.time_ns()
 
 
 def so0_reuse(so, want):
@@ -1265,6 +1300,13 @@ def so0_reuse(so, want):
     if not isinstance(have, dict):
         return "%s is not a record: signed again" % SO0_MANIFEST
     outputs = have.pop("outputs", None)
+    run_id = have.pop("run_id", None)
+    try:
+        here = (so / SO0_RUN).read_text().strip()
+    except OSError:
+        here = None
+    if not run_id or here != run_id:
+        return "the manifest's run id is not this so0's (%s vs %s): signed again" % (run_id, here)
     if not want.get("sign_image_id") or "tool:<bundle>" in want["sha256"]:
         return "unresolved sign-off image or bundle"
     for k in sorted(set(want) | set(have)):
@@ -1439,6 +1481,7 @@ def run(a):
                 wait_for_memory(64)
             try:
                 archive_so0(so)
+                run_id, started = start_so0(so)
             except (OSError, ValueError) as exc:
                 return finish(3, "cannot isolate previous sign-off: %s" % exc)
             rc = sh(HR.signoff_cmd(HERE.parent.parent, base, kit, a.name, so, a.sign_image), out / "so0.log",
@@ -1452,13 +1495,15 @@ def run(a):
             record, gap = load_record(so)
             if gap or record is None:
                 continue
+            if (so / "signoff.json").stat().st_mtime_ns < started - 2 * 10 ** 9:   # written by THIS attempt (2 s for coarse clocks)
+                continue
             if _d(record.get("inputs")).get("odb_sha256") != so0_want["sha256"]["routed_db"]:
                 return finish(3, "first sign-off record names a different database")
             outputs = so0_outputs(so)
             if not outputs["ff/ep_ff.tsv"] or not (so / "ff/ep_ff.tsv").stat().st_size:
                 return finish(3, "first sign-off has no FF table")
             if read_signoff(so)[1]:
-                manifest = dict(so0_want, outputs=outputs)
+                manifest = dict(so0_want, outputs=outputs, run_id=run_id)
                 (so / SO0_MANIFEST).write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
                 break
         else:
