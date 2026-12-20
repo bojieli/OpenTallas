@@ -2026,3 +2026,22 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Review items: (a) landing macro cl_i_vport_W_N_vo_d1 at (449.28, 1423.44), strip to the top die edge 41.47 um, no longer packed; (b) station u_ist_o_vport_W_N_vo_d2_0 at (316.008, 1409.94), below the macro row; (c) twin cl_i_vport_W_N_vo unchanged at (17.28, 1438.56); (d) no new macro / halo overlaps.
   - Prediction: M9 GRT ~4,000-6,000. Falsifier: strip region R1 (399-570 x 1425-1540) > 5,000.
   - I remove HOLD_ROUTE (/tmp/kvpvr_resume/c5_v4ne_p18v.HOLD_ROUTE on epyc10) on the reviewer's pass; the chain then launches route + stage1_backfill. v1n c5_v1n_p18k is still placing; its review request follows when its 3_place.odb lands.
+- 2026-12-19 20:59 PST KV-PV-REBUILD 2026-12-20 05:30 UTC -- delete-sweep check, per item (checked by path on each host; change only).
+  Present and needed (holder processes being placed, see below):
+  - epyc10: c5_v4ne_p18v and c5_v1n_p18k (resumed kits; ot_input_holder pid 917690 + running jobs); c5_hgi_v6_m9_1219 (running gen); KV-PV-REBUILD/hgi_v6_m9_1219 (merged v6 overlay); the varF8 view tree.
+  - epyc7: c5_v3_p17m (running GRT); plan_P17_c5_v3split/privroot (P17 private tree); c5_v3e_p15h (counted v3e kit, stage 2 running); c5_v4n_o11c + c5_v4n_o11c_m9grt (v4n M11 kit + strict M9 copy = the held row's cite); c5_v2e_o11c (o11c record for the possible swap); c5_v4n_i15m9 / i15m11 (running); bind_P9o11_c5_m11_t4c; the varF8 view tree.
+  - epyc14: c5_v2ne_p16o and c5_v2ne_p16o_m9grt (the counted v2ne kit + its strict M9 copy = the cite paths in the written row 28df507b4ec); c5_v2ne_p16m9; plan_P16 / bind_P16.
+  - epyc9: KV-PV3E-F8/armA (held by my running holder pid 1170559).
+  Deleted and needed:
+  - epyc10 CODEX-VISUAL-1212/hgi-reset-1217/strict1/strict3/out: the staged HGI796 strict bind (plus scratch1 hgi-reset-1217). kv3_hgi_v7's gen needs it: the HGI796 bind covers all 93 types including v7; same plan, bind, tree and rt 5bedadaebd82.
+  - The epyc10 manifest tar does NOT restore it (14 MB, 507 members: a subset of strict3/out, 4 tree files, no HGI796.json, no bound RTL, no v7 overlay).
+  - A full copy exists on the WORKSTATION, sha-verified just now: localstage/strict1 (stage.sha, 12,397 files, STAGE_OK) and approved/ (out.sha, 835 files, OUT_OK). The v7 relay overlay is at the workstation's KV-DISPATCH/hgim9_1217/joint796/kv3_hgi_v7.json (PASS check 12-17).
+  - Restore = copy those back to epyc10 at .../hgi-reset-1217/strict1 (approved/* under strict1/strict3/), sha-verified, then a holder. That is a copy of the existing bind, not a rebuild. I wait for your go before restoring.
+  - epyc7 c5_v2e_o11c_m9grt: the v2e strict M9 copy (cite 5_1_grt.log:1447, M9 1,826). Needed only if you swap v2e's counted record to o11c (the --supersede --counted row cites it). Its logs are in hub lanes/evidence/KVPVR-STRICT-PAIR/; the run is re-creatable from c5_v2e_o11c's own 4_cts.odb (still present) in ~1 h.
+  Deleted and not needed now:
+  - epyc7 bind_P17_c5_v3split/priv1 (P17 bind out; the running kit is self-contained past gen; needed only to regenerate P17).
+  - epyc7 plan_P9o11_c5_m11 (the v4n arms are generated; the exception writer does not read the plan).
+  - epyc8 bind_P18v4ne_c5_v4ne_clands/privroot + bind_p18bp (the P18bp kits moved to epyc10 self-contained; P18c is not composable).
+  - epyc10 c5_v3e_p15h.moved-to-epyc7-1219 (released earlier).
+  - Earlier sweep items c5_v6n_p9r2 / c5_v6_p11: superseded kits, not needed.
+  Holders: one running holder process per needed dir (cwd inside it; no markers) on epyc14 (4 dirs), epyc7 (5 dirs), epyc10 (hgi_v6_m9_1219) and epyc8 (plan_P18v4ne). Running jobs hold the rest. Pids follow once placed (epyc7 ssh is slow at load ~320).
