@@ -37,6 +37,40 @@ def test_action_mode_default_declared(monkeypatch):
     assert "--declared" in a
 
 
+@pytest.mark.parametrize("mode", ["declared", "traced"])
+def test_cached_local_runtime_stages_only_required_inputs(mode):
+    src, work = "/srv/x/tree", "/srv/x/attempt"
+    rt, bind = "/srv/rt/dd297e399df5", "/srv/x/bind"
+    sp = dict(src=src, tools_rt=rt, work=work, private=True, kind="type", action_mode=mode,
+              kit_rtl={"bind_out": bind})
+    launch = KW.sp_launch_path(sp)
+    mirror = KW.rt_mirror_path(src, rt)
+    seal = {"manifest_hash": "c" * 64}
+
+    def stage(local, cmd):
+        wrapped = KW.ota_wrap(sp, "kit_rtl", work, cmd, launch, "b" * 16, local_runtime=local)
+        command = KW.rt_tree_cmd(sp, local_runtime=local) + wrapped
+        args = KW.wave_stage_args(sp, work, command, (), event_env="", source_seal=seal)
+        return shlex.split(wrapped), args
+
+    command = f"cd {launch} && python3 tools/die_plan/bind.py kit-rtl --out {bind}"
+    wrapped, args = stage(True, command)
+    assert f"RTM={mirror}" not in wrapped and mirror not in wrapped and mirror not in args
+    assert wrapped[wrapped.index("--sealed") + 1] == src
+    assert f"RT={rt}" in wrapped and f"T={launch}" in wrapped and "RTSHA=dd297e399df5" in wrapped
+    assert args == [v for path in (src, rt, launch, bind) for v in ("--stage", path)] + ["--no-spill"]
+    if mode == "declared":
+        assert wrapped[wrapped.index(rt) - 1] == "--immutable"
+        assert wrapped[wrapped.index(launch) - 1] == "--input"
+        assert wrapped[wrapped.index(bind) - 1] == "--input"
+
+    for local, cmd in ((False, command), (True, f"cd {mirror} && true")):
+        wrapped, args = stage(local, cmd)
+        assert f"RTM={mirror}" in wrapped and mirror in args
+        if mode == "declared":
+            assert wrapped[wrapped.index(mirror) - 1] == "--immutable"
+
+
 def test_wrap_names_roots_and_tokens():
     sp = {"src": "/srv/x/pub/tree", "tools_rt": "/srv/x/claude/rt/dd297e399df5", "action_mode": "traced"}
     w = KW.ota_wrap(sp, "preflight", "/srv/x/w", "cd /srv/x/pub/L && python3 tools/a.py 'q x'", "/srv/x/pub/L", "b" * 16,

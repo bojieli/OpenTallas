@@ -13892,11 +13892,12 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
                                f"{DRAIN_WAIT_S // 60} min apart, and none holds this kit")
         if not hosts:
             raise RuntimeError("heavy stage refused: every target host is the hub (KW-FIX-45 hub guard)")
+        local_runtime = hosts == [local_runtime_host]
         inner = cmd
         if action in OTA_STAGES and _ota.get("bundle") and d == W and ota_ready(hosts):
-            inner = ota_wrap(sp, action, W, cmd, tsrc, _ota["bundle"], tokens)   # TOOL-CAS: cached + sandboxed (OT-ACTION HIT / STORED)
+            inner = ota_wrap(sp, action, W, cmd, tsrc, _ota["bundle"], tokens, local_runtime=local_runtime)
             roam = False                                  # the action's store is on the gen host; a roamed stage would miss it
-        command = rt_tree_cmd(sp, local_runtime=hosts == [local_runtime_host]) + inner
+        command = rt_tree_cmd(sp, local_runtime=local_runtime) + inner
         argv = [sp["ot_run"], "--mem", str(mem), "--threads", str(thr), "--dir", d, "--hosts", ",".join(hosts)]
         argv += wave_stage_args(sp, d, command, extra_inputs, event_env=os.environ.get("OT_RUN_EVENT_ENV"),
                                 source_seal=_seal)
@@ -18933,8 +18934,8 @@ def ota_install_argv(host, hub, bundle, d):
             + shlex.quote(f"{host}:{dest}/")]
 
 
-def ota_wrap(sp, stage, W, cmd, tsrc, bundle, tokens=()):
-    """the stage command run as an action: roots = the attempt dir W (always), the launch tree, the rt dir and its host mirror; tokens = the rt
+def ota_wrap(sp, stage, W, cmd, tsrc, bundle, tokens=(), *, local_runtime=False):
+    """the stage command run as an action: roots = the attempt dir W (always), the launch tree, the rt dir and any required host mirror; tokens = the rt
     sha and any attempt-stamped file name the stage writes (preflight.<time>.json)"""
     q = shlex.quote
     roots = []
@@ -18944,7 +18945,10 @@ def ota_wrap(sp, stage, W, cmd, tsrc, bundle, tokens=()):
     rt = str(sp.get("tools_rt") or "").rstrip("/")
     if rt:
         roots.append(("RT", rt))
-        roots.append(("RTM", rt_mirror_path(sp["src"], rt)))
+        # Local composition creates no fallback mirror. Naming it here also stages it before ot_action runs.
+        mirror = rt_mirror_path(sp["src"], rt)
+        if not local_runtime or mirror in cmd:
+            roots.append(("RTM", mirror))
         if re.fullmatch(r"[0-9a-f]{12}", os.path.basename(rt)):
             toks.append(("RTSHA", os.path.basename(rt)))
     args = "".join(f" --root {q(k + '=' + v)}" for k, v in roots) + "".join(f" --token {q(k + '=' + v)}" for k, v in toks)
