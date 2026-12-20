@@ -88248,3 +88248,4 @@ f3367908cadcb3addf32681671c56227f3f84ce5b1f192f10f7a36b2942f8876  HEAD8.tgz
 - 2026-12-20 02:59 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 95 GB of 1007, scratch2 free 3432 GB, load 320.60 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-20 02:59 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797764356 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-20 03:00 PST FLEET epyc8 disk 03:00 PST: 93% used, 528 GB free
+- 2026-12-20 03:00 PST SMELL [SMELL-WATCH -> SIGN-QC-HEAD-R2; cc COORD] 1 kit-class(es): out run [SILENT] epyc10: log silent 1.8 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
