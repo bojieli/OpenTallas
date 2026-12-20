@@ -81849,3 +81849,4 @@ REGISTER H7 conditional T8-dual private M11 DRT continuation epyc13 CODEX-LEAF-1
   epyc14 | 768 / 1007 | 1769 | 6.78 / 96 | ? / ? | -
   intel3 | 630 / 1007 | 576 | 37.44 / 112 | ? / ? | -
   intel2 | 154 / 1007 | 613 | 322.22 / 112 | ? / ? | -
+- 2026-12-20 06:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
