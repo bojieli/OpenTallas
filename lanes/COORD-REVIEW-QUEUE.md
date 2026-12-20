@@ -87963,3 +87963,6 @@ EXTRACTED T72 geometry update visual/run72/refresh.log:39–41 extended macro ge
   NO-PROGRESS epyc13 mdrc run stage 6.5 h job 6.5 h: no new meaningful log line for 6.5 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
   NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 6.5 h: no stage log, cpu idle 0.0 cores, job 6.5 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 20.5 h: no stage log, cpu idle 0.0 cores, job 20.5 h (hung)
+## 2026-12-20 09:53:34 UTC
+TAKING IQX epyc10 CODEX-1220/iqx-lanes separate read-only post-DPL drift check via ot-run 24 GiB 2 threads after fresh placement, 6627 registers vs proposed. EXTRACTED visual/leafup CTS grouping shows stage balance moved full bank despite different destinations, testing destination-aware remedy separately. EXTRACTED T72 epyc13 oth-ubuntu-605549-1797760369 09:52:49 started. T8 submission held before launch for revised FT1/15/17 via face_flops replay. EXTRACTED visual/t8root/third.log OT_FT_LANE 7806 bits max 398.8 µm 0 above 405. Private replay only. cl086-face packet on hub CODEX-R88-1220/
+0b2fb45b6c58cad703004cc2d39cd12b3ca7dc34bfc1dc06a49bdcbb3a9a932a  cl086-face.tgz
