@@ -83546,3 +83546,5 @@ REGISTER conditional additional 2×64GiB 8t intel3 S81 FAM to 11 max, only once 
 - 2026-12-20 10:01 PST NOTICE [NOPROG-WATCHDOG -> SIGN-QC-HEAD-R2] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/deck_slw_fw_v1_p2b/mdrc (epyc14 oth-ubuntu-1294139-1797745631 run, job 12.2 h): no new non-iteration log line for 12.1 h; last meaningful line 12.1 h ago (3/3 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-1294139-1797745631 <why>.
 ## 2026-12-20 18:01:19 UTC
 REGISTER E13 /srv/opentallas-scratch2/claude/CODEX-HDSPN-1220/antenna, serial CTL/SPN independent antenna verification 32GiB 1 thread private no spill no export fresh guards.
+## 2026-12-20 18:01:45 UTC
+REGISTER E8 CODEX-SVCLO-1220/split-w native fresh W row_gate --cow 64GiB 8T strict 48 bind after geometry audit and prior reservations, E10 /srv/opentallas-scratch2/claude/CODEX-1220/iq-read-cts private read-only CTS coordinate extraction and isolated replay from immutable checkpoints strict ot-run 32GiB 4T. No spill no export fresh checks.
