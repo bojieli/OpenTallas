@@ -263,5 +263,86 @@ class RunKitBlock(Base):
         self.assertEqual(tmp.read_bytes(), b"unrelated")
 
 
+
+class FollowUp170(Base):
+    """PR-REVIEW-170 round 2: silent-clean paths and unpinned guards"""
+    def test_an_empty_reference_dir_is_not_silently_clean(self):
+        for f in list(self.ref.iterdir()):
+            f.unlink()
+        (self.kit / "grt183_make.sh").write_bytes(OLD)
+        rc, lines = self.run_check()
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(lines), 1)
+        self.assertIn("is empty or unreadable", lines[0])
+
+    def test_empty_common_flow_still_checks_separate_resume_reference(self):
+        for f in self.ref.iterdir():
+            f.unlink()
+        rr = self.ref.parent / "kit_resume.py"
+        rr.write_bytes(NEW)
+        (self.kit / "kit_resume.py").write_bytes(OLD)
+        rc, lines = self.run_check({"OT_STALE_KIT_RESUME_REF": str(rr)})
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(lines), 2)
+        self.assertIn("is empty or unreadable", lines[0])
+        self.assertIn("kit_resume.py md5", lines[1])
+
+    def test_a_nonexistent_kit_path_says_so(self):
+        lines = []
+        S.check([str(self.kit / "nope"), str(self.kit)], env=self.env, out=lines.append)
+        self.assertEqual(len(lines), 1)
+        self.assertIn("is not a directory", lines[0])
+
+    def test_a_kit_symlink_to_a_stale_file_is_not_compared(self):
+        other = Path(self.tmp.name) / "other.sh"
+        other.write_bytes(OLD)
+        os.symlink(other, self.kit / "grt183_make.sh")
+        self.assertEqual(self.run_check(), (0, []))
+
+    def test_a_reference_symlink_is_not_compared(self):
+        (self.ref / "grt183_make.sh").unlink()
+        real = Path(self.tmp.name) / "real.sh"
+        real.write_bytes(NEW)
+        os.symlink(real, self.ref / "grt183_make.sh")
+        (self.kit / "grt183_make.sh").write_bytes(OLD)
+        self.assertEqual(self.run_check(), (0, []))
+
+    def test_a_link_failure_leaves_the_kit_file_and_no_temp_file(self):
+        (self.kit / "grt183_make.sh").write_bytes(OLD)
+        orig = os.link
+        os.link = lambda *a, **k: (_ for _ in ()).throw(OSError("link refused"))
+        try:
+            with self.assertRaises(OSError):
+                S.replace_atomic(self.kit, self.ref, "grt183_make.sh")
+        finally:
+            os.link = orig
+        self.assertEqual((self.kit / "grt183_make.sh").read_bytes(), OLD)
+        self.assertEqual([p.name for p in self.kit.iterdir()], ["grt183_make.sh"])
+
+    def test_a_replace_failure_keeps_the_old_file_and_removes_the_temp_file(self):
+        (self.kit / "grt183_make.sh").write_bytes(OLD)
+        orig = os.replace
+        os.replace = lambda *a, **k: (_ for _ in ()).throw(OSError("replace refused"))
+        try:
+            with self.assertRaises(OSError):
+                S.replace_atomic(self.kit, self.ref, "grt183_make.sh")
+        finally:
+            os.replace = orig
+        self.assertEqual((self.kit / "grt183_make.sh").read_bytes(), OLD)
+        names = sorted(p.name for p in self.kit.iterdir())
+        self.assertEqual(len([n for n in names if n.startswith(".grt183_make.sh.stalekit.")]), 0, names)
+
+    def test_check_reports_a_failed_replace_and_does_not_stop(self):
+        (self.kit / "grt183_make.sh").write_bytes(OLD)
+        (self.kit / "stage").write_text("1\n")
+        orig = os.replace
+        os.replace = lambda *a, **k: (_ for _ in ()).throw(OSError("replace refused"))
+        try:
+            rc, lines = self.run_check({"OT_STALE_KIT_TOOLS": "replace"})
+        finally:
+            os.replace = orig
+        self.assertEqual(rc, 0)
+        self.assertTrue(any("NOT replaced: OSError" in l for l in lines), lines)
+
 if __name__ == "__main__":
     unittest.main()

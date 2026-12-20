@@ -162,9 +162,18 @@ def check(kits, env=None, out=print):
     if not ref.is_dir():
         out("STALE-KIT-TOOL not checked: no rt reference directory %s" % ref)
         return 0
+    try:
+        empty = not any(ref.iterdir())
+    except OSError:
+        empty = True
+    if empty:      # PR-REVIEW-170: an empty reference directory compared nothing and read as clean
+        out("STALE-KIT-TOOL not checked: the rt reference directory %s is empty or unreadable" % ref)
     rr = resume_reference(env)
     extra = {"kit_resume.py": rr} if rr else None
     for kit in kits:
+        if not Path(kit).is_dir():      # PR-REVIEW-170: a kit path that does not exist (a typo, a moved kit) read as clean
+            out("STALE-KIT-TOOL not checked: %s is not a directory" % kit)
+            continue
         for name, km, rm, kb, rb in stale_tools(kit, ref, only, extra):
             if name == "abc_kit.script" and km == rm:
                 out("STALE-KIT-TOOL abc_kit.script unresolved raw template in %s" % kit)
