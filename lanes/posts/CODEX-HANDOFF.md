@@ -720,3 +720,17 @@ H8 critical integration finding, private v9 shell only. EXTRACTED geometry lanes
 TAKING IQX epyc10 CODEX-1220/iqx-router-release 96 GiB 8 threads strict ot-run + 1 GiB holder, private stage 1 M11 LAYER_PROBE DO_NOT_COUNT OT_AUTO_EXPORT=0 through GRT on 0ccf995aeaef. ESTIMATE reviewed cross-core path from g_v to gv_q and fence drift, test membership correction isolated from lanes experiment. Source and checks lanes/evidence/CODEX-R88-1220/iqroot-launch.tgz README.md:1–9 plus iqroot-launch-proof.tgz. Resume donor synth and floorplan checkpoints, new placement. No ledger request.
 7b871186e6e16fc0be6568cfc7a9063dbeb8da1cd2019d730ec05eb37b79c8cb  iqroot-launch.tgz
 dd175bd98107ca779d014fab2ca65051a8f1a0de718f90a54a17ab4cdbfe9f5d  iqroot-launch-proof.tgz
+
+## 2026-12-20 11:38:02 UTC
+
+H8 HEAD S2 integration, QC and S81. Private DO_NOT_COUNT. Evidence under lanes/evidence/CODEX-R88-1220/.
+* ESTIMATE S2timing.tgz strict/S2/{proof.log:1–5,summary.tsv:2–17}. 334 clock tap assignments changed on 97 tiles vs H4. Internal synchronous TT setup −30.47→+8.45 direct, +6.83 adjusted. All 264 positive, minimum FF hold +15.55. All 150216 modeled seams pass per mode, FF hold +14.74 below exploratory 20. EXTRACTED S2clock.tgz S2/roundfinal.log:1–3 verifies all 2504166 clock/reset records. Clock RC assumed, seam data estimated.
+* EXTRACTED hd-inset.tgz inset/replay.log:1–6 and delta.log:1–3. 96 nm receiving edge inset keeps 1132 child wire overlaps on sampled pair. 566 bypasses gone, unchanged 353 marker crop. S2assembly.tgz closed2/gate.log:1–4 confirms zero of 149424 cross-net pin contacts remain in the public shell, 80952 intended contacts retained, single pin mutation restores 264. check.log:6, domains.log:6 and read.log:6–11 pass PG shape/chain checks. M10–13 selected projection clear, lower stock via markers still open.
+* EXTRACTED HEAD-M1.tgz README.md:3–9 and audit.log:1. Child DECAPs occupy parent sites, requiring the reserved master plus placement-specific refill. Verified exact site accounting, decap restoration, PG and IR still need review. S2assembly.tgz seam/reserve/run.log:580,1574,1655 GRT zero, DRT zero and routed 3412 nets including fclk on tE0b1 to tE0b0 using measured obstacles and continuous collinear same-net access. closed2/joinedcheck.log:1 and joined.sha:1–3 verify exact parent DEF replay. ESTIMATE with lower-layer projected RCX on all 3412 nets plus S2 clock assumptions, seam/timing/rexact/summary.tsv:2–9 all 569 signals pass, direct TT setup +370.74 and FF hold +29.83 ps. Separate first 3411-net pilot M4+ merged deck seam/merged/upper.delta:1–4 adds 1260 markers, 1132 V5.M6.AUX.2, removes 20. No waiver. Physical data route and full merged checks outstanding.
+* QC325 ESTIMATE qc325-cts.tgz exact/summary.tsv:12–13 post-CTS expanded test TT −737→−460 ps, 140→96, FF 3554→3544 including 37 newly failing ends. No production change. IQX epyc10 router-release admitted oth-ubuntu-3985636-1797765985 at 11:26 UTC, only router fence hook changed, automatic resume retained synth and floorplan. Private kit env-provenance advisory, no credit.
+b32fcbedc709cfd71319a93c657ad42fcebdffe8f6672d5ff99163c126975ddd  hd-inset.tgz
+c7c36c521e14e491c1f0e26d3701f51441e199578f95547901460777a2382592  S2timing.tgz
+5c589e1c9feefc10f32d821fba916ad72e9204d2c3df978a89615c841150263e  S2clock.tgz
+d01e09b6f4146d42b687a46335c4d02cd484460b34e70d7664dee9dc78eaefca  qc325-cts.tgz
+29f4e617f3984c02b4bfb4a83fa7687a5e9fcc1be23f38d287b8080c673084b8  HEAD-M1.tgz
+55d8c1cb81abf052c3893010d0fc251d3d94d59d93209997a4c000ef108dccf8  S2assembly.tgz
