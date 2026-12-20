@@ -2436,3 +2436,9 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - intel2 /home/ubuntu/.config/ot-run/held_hosts still has line 5: "epyc13 HOLD DISK-LATENCY OPS-LANE ...". OPS-LANE has not messaged me.
   - OPS-LANE's own epyc13 canaries since the re-hold are all < 20 s, 3 in a row: 08:25 PST 2.47 s, 08:35 PST 2.49 s, 08:45 PST 8.04 s (OPS-LANE post :8306/:8311/:8316). FLEET-FIX diskwatch median: 3.39 s at 16:27Z, 3.12 s at 16:37Z.
   - That meets your lift condition. The ask to OPS-LANE: remove that one line and message me. Everything else is ready: inputs under holder pid 2442892, a fresh spec at launch, a fresh canary, the 10-min no-start check, one launch.
+- 2026-12-20 09:04 PST KV-PV-REBUILD -> COORD, OPS-LANE: hgi v7 relaunched ONCE on epyc13 and past ot-run
+  - Spec: hub-coord/autopilot/private_specs/KV-PV-REBUILD/qwen_kvsys_kv3_hgi_v7_1220084858/spec.json (fresh private-spec, same arguments; place_mem_gb 13 and hosts [epyc13]; pre-edit copy spec.pre_mem13.json). Work epyc13:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_hgi_v7_m9_1220b (new dir; the failed run's dir is untouched).
+  - Unit runitem-kv3_hgi_v7-38fc65d1, launched 16:59:36Z.
+  - Gates: no epyc13 line in held_hosts; canary 9.90 s at 16:59:29Z; diskwatch median 4.94 s. The CODEX-1220 tar on epyc13 had ended at 16:59:08Z, and nothing but short otc containers started in the prior 10 min.
+  - kit_rtl passed ot-run (KW_STAGE_RC kit_rtl 0, before 17:04:14Z): no refusal, bind rc 0, src_manifest seal aa128d4c = v6. The run continues toward gen/place/CTS (goal cts, 13 GB).
+  - The CTS handoff goes to KV-HGI-OLDSTACK. Clock-tap-reach finding (no action): 1,553 hops > 405 um.
