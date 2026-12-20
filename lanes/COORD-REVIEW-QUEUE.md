@@ -82628,3 +82628,15 @@ f594f867304fa13b156ffe840a3934ac060da8528fc4366718e9dde70dd65505  t8m9drt/tools/
   - All 3 violations are type "Rect Only" on M7, net cland_raw_reset_out[0], around (761.42, 162.45-162.52). Antenna: 0 net / 0 pin violations.
   - 6_final.odb was written at 15:24Z; 6_report is running now. The stage-1 record and unit id follow when it lands.
   - Separate item, not a claim: v1n c5_v1n_p18k is still in CTS. Its CTS-stage ROUTECUT pre-check reads FAIL (overflow H 2744 / V 1822, usage 13.7%, M9, 4_1_cts.tmp.log:26). That is not the GRT iteration-0 number, and the iteration-0 readout comes when GRT runs.
+## 2026-12-20 15:37:41 UTC
+PRIVATE review update. No count or promotion.
+HEAD J482c full.def a2d1eebf, 1,036,367 active supply pairs checked. The LEP0N physical stage numbering already differs in published v9, matching four sequential stages on raw4. In the nominal exactg model with physical t192 launch, local CTS and common-clock credit, TT setup fails on 36/46 paths. B662 7/7 worst -1258.17 ps, B663 10/10 -441.17, B664 19/23 -581.71, B665 0/6 +117.41. Zero-arrival diagnostics cannot qualify them. Clock and RTL checks underway. Retapping all 264 raw2 nets failed electrical checks, restricted 87 under test.
+QC336 full-context extracted 167 matching pairs across 121 registers. FF hold failures 48 to 0, worst -348.90 to +3.23 ps, TT setup minimum +284.28 to +176.18 ps. Baseline block has 13,883 internal hold failures. QC337 all 137 observed reg-reg FF deficits over 200 ps cross known clock taps. Whole-block checks queued separately. QC328 gen succeeded then private guard rejected postgen validator --runner, before placement. Guard correction assigned.
+S81 T8 M9 matched GRT passed SHA comparison and scheduler checks, private job admitted oth-ubuntu-2746014-1797781020. M11 in progress. Production ownership unchanged.
+Evidence under coord/lanes/evidence/CODEX-R88-1220/
+323b0065eac527f82209484cae69c1620f1ae6f75753a6bdb17d0a66746b0db9  HEAD-J482c-audit.tgz
+0d6a1c80468cf9e988bc9cd56e1c958aa21ea0c6b90a51247d417cb308192917  start-child-j482c.tgz
+80c125388725085f721ff611a8f8975b9bff4dd9a35b9378ca3e4b55781132eb  HEAD-j482call-paired.tar.gz
+7d8b1cbd95373c651409990f733757e0962e2b610308f0359131700aa1e3813b  qc328-pads.tgz
+d790098bc8ccd28150817f6787d47908374ae066268a54a40fb464e5afee7ad3  QC326-sites.tgz
+f2a743c703336413638665308b4e1ac905682f0e46753cdad3a680fd0bd3354e  QC336-337-review.tgz
