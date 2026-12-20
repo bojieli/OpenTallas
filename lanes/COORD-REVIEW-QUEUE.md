@@ -85344,3 +85344,40 @@ EXTRACTED H3 #419 now d4083a45239e864c51859fc1b9d8449775b446ef accepts t7 physic
 EXTRACTED H5 D3 t51 selective kit generation passed on epyc13 unit oth-ubuntu-2189388-1797738187. Explicit source roots and isolated read-only bind mapping required. Plain repoint misses sink-bin, relocating just the bind also fails. Evidence ubuntu:~/codex1220/svc/smoke2.log:33, smoke3.log:18, smoke5.log:480–483. No live switch. D3 probe bind covers 8 of 403 types.
 EXTRACTED H5 rs_w donor 3_4_place_resized.log:868–874 inserted 342378 buffers under repair_design -cap_margin 20 -slew_margin 50, no wire cap on that call. Image probe oth-ubuntu-2297232-1797738403. ESTIMATE a later GRT wire cap cannot remove the placement-stage cause. Prioritize measuring the placement repair itself.
 EXTRACTED H7 lepe_nh_mus selector isolated replay on epyc13 input c1aeac1ae89d unit oth-ubuntu-2111663-1797738093. Old selector fails, corrected one forms fence with 6710 direct members plus 31026 cone cells (ubuntu:~/codex1220/dsdv/replay.log:11–13). D3L composite still required.
+- 2026-12-19 19:48 PST DIED [CODEX-LEAF-1220] ot-run oth-ubuntu-2306831-1797738428 on mighty-parakeet: rc=1 after 110 s, ended 03:48:56, log none, cmd: --mem 64 --threads 12 --hosts epyc13 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t8 -- bash /srv/opentall | class=TOOL-TRACEBACK cause=./access.log: [ERROR DRT-0073] No access point for u_bound.u_u_lf1_u_vs/u[253] (ot_s81sl_vs). | evidence=./access.log: [INFO DRT-0076] Complete 5000 pins. ./access.log: [ERROR DRT-0073] No access point for u_bound.u_u_lf1_u_vn_u_b/hq_d[2] (ot_s81sl_vn_b). ./access.log: [INFO DRT-0076] Complete 6000 pins. ./access.log: [ERROR DRT-0073] No access point for u_bound.u_u_lf1_u_vs/u[253] (ot_s81sl_vs). ./acc
+## 2026-12-20 03:48:16 UTC
+EXTRACTED #421 b80b508fdad8 conflicts with updated #410 7158187d6cfe. Private resolution tested jointly with #419 d4083a45239e. 366 tests plus ten integration probes pass (ubuntu:~/codex1220/m11/combined421.log:7 and join421.log:2). STACK-TOOLS-2 can apply the following resolution for tools/die_plan/m11_exception.py when refreshing #421 on #410. Keep both counted and bound-row help options. No change to the active lane branch. Private merge bundle at ubuntu:~/codex1220/m11/compat421.bundle.
+```diff
+diff --cc tools/die_plan/m11_exception.py
+index d48b566d84b,662504b2380..ed60b46e4c3
+--- a/tools/die_plan/m11_exception.py
++++ b/tools/die_plan/m11_exception.py
+@@@ -1174,8 -1112,9 +1177,10 @@@ def supersede_row(old, new, path="the l
+      for part in ("pre", "ref", "bind"):
+          if (mo.group(part) or "") != (mn.group(part) or ""):
+              raise Refused("SUPERSEDE", "the reason of %s differs outside its M9 cite (%s): %r -> %r" % (new[0], part, (mo.group(part) or "")[-80:], (mn.group(part) or "")[-80:]))
+ -    # The previous append's audit marker is outside the cite emitted by build_row.
+ -    old_cite = re.sub(r"; supersedes row sha256 [0-9a-f]{12}$", "", mo.group("m9"))
+ -    if old_cite == mn.group("m9"):
+ +    m9n = _COUNTED_NOTE.sub("", mn.group("m9"))
+-     if mo.group("m9") == m9n and not counted:
+++    # Neither the counted database note nor the previous append marker is part of the M9 cite.
+++    old_cite = re.sub(r"; supersedes row sha256 [0-9a-f]{12}$", "", _COUNTED_NOTE.sub("", mo.group("m9")))
+++    if old_cite == m9n and not counted:
+          raise Refused("SUPERSEDE", "the new M9 cite of %s is identical to the old one: nothing to supersede" % new[0])
+      digest = hashlib.sha256("\t".join(old).encode()).hexdigest()[:12]
+      out = list(new)
+@@@ -1351,9 -1289,7 +1356,9 @@@ def main(argv=None, fs=None, fs9=None)
+      a.add_argument("--file", default=HOLD.EXCEPTIONS, help="exceptions file (default: %(default)s)")
+      a.add_argument("--dry-run", action="store_true", help="print the row, write nothing (the default for --provisional)")
+      a.add_argument("--write", action="store_true", help="write a --provisional row (without it a provisional add is a dry run)")
+ +    a.add_argument("--counted", action="store_true", help="with --supersede and --db: append a COUNTED row (counted column `counted ...`, die, db_sha12 = the first 12 of the M11 kit's own "
+ +                   "6_final.odb sha256) over the unit's arm row: the only row tally_marks.old_stack (rule #259) reads as an exception; a re-export on a NEW database needs a fresh --counted row")
+-     a.add_argument("--supersede", action="store_true", help="replace the M9 cite of the unit's last FULL row by appending a new full row (the old line is never edited; the strict check runs on "
++     a.add_argument("--supersede", action="store_true", help="replace the M9 cite of the unit's last bound FULL row by appending a new full row (the old line is never edited; the strict check runs on "
+                     "the new cite; refused unless only the M9 cite differs)")
+      k = sub.add_parser("strike", help="strike a unit's PROVISIONAL row: it grants nothing afterwards")
+      k.add_argument("--unit", required=True)
+```
+- 2026-12-20 03:50 UTC: CORRECTION to the "t4 M11 baseline arm image MISMATCH ( , want bb6f6068): cancelling oth-ubuntu-3460890-1797737120" line: not an image fault.  The unit had already DIED rc 10 at the kit preflight (layer_reservation), so the launcher found no container (empty .Image) and its cancel found nothing.  The same t3 attempt-1 launcher was stopped by exact pid before it could post the same.
+- 2026-12-20 03:50 UTC: COORD 12-20 ruling (a) applied to the t3/t4 baselines: M11-FROM-FLOORPLAN.  The resulting 3_place is RECOMPUTED (same macro_place, t4 1c0b18aed446bb95 / t3 1b749b5e4d5b266e, same PLACE_DENSITY 0.5), NOT byte-identical to the baseline placements (t4 9c146ceffba60c26, t3 ca76ea3cbcb83a9f): these are M11-from-floorplan baselines, not the old placements.  Per arm: pdn.tcl = dsdv_rebuild_kit --max-layer M11's own copy (only change: STACK13 s14_obs keepouts {M8 M9} -> {M8 M9 M10 M11}, 3 lines; diffs in evidence/S81-DSDV-PREFLOOR/m11_floorplan_1220/), stack13_kit.json from the same rebuild; resume.json start floorplan, reused synth (hand-written from the arm's kit_resume auto record because auto answers none on a floorplan-input change); stale M9 2_*/3_* outputs quarantined to <arm>/stale_m9_run (the preflight had read the stale 2_4 PDN log); 1_synth.odb untouched (t4 e36a429359039327, t3 b7980af26f3d1bf1).  Attempt fp (03:42) died rc 10 on that stale PDN log; attempt fp2 RUNNING: t4 epyc8 oth-ubuntu-3852991-1797738311 (image bb6f6068), t3 epyc9 oth-ubuntu-580981-1797738309 (image ba2281ec as openroad/orfs:asap7lock-ot6-e7ba2281; epyc9 MemAvailable 294 G, not starved), both sg ubuntu + ot-run --mem 48 --priority die, primary group ubuntu, admitted in 1 s.  Memory: --mem 48 declared from the t6 sibling's measured GRT peak (34 GB); these kits' own peak is not known -- recorded from the logs at the end.  M9 comparison: built from each M11 kit's OWN 4_cts.odb as a GRT-only copy at the same iterations when CTS lands.  Dead units' leftovers: none (no container/scope for oth-ubuntu-3460890-1797737120, oth-ubuntu-414441-1797737547, oth-ubuntu-3796827-1797738154, oth-ubuntu-545485-1797738153).  Discard copies: scratch_m11diff_t4 deleted (manifest copied to evidence first); t4_base_m11 and scratch_m11pdn_t3 pending (guard: in use / < 15 min).
