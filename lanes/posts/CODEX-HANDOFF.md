@@ -2532,3 +2532,11 @@ HEAD c147 sender replacement on E8 c147-tile-02 in the existing 32 GiB / 4 threa
 ## 2026-12-20 21:17:55 UTC
 
 Merged 503 and 504 after independent review. Verified main b42e92e01775, 105 consecutive merge receipts. The rr_h1 helper replays only the exact private reviewed candidate. Flat instance name escaping restored six missing loads in dedicated timing regression. Nested CTL alias work continues separately. HEAD c147 repaired receiver b3cef4d1c5c0 independent drc_truth completed E8 with four M3 class A artifacts and zero real candidates. Released its slot. E8 sender floorplan PG passed all 744 hard macro supply shapes and 9,680 rails. Global placement running. The map shows 24 empty clock windows over hard cores and 11 in the final 8.48 µm edge strip. No parent qualification or tally change.
+
+## 2026-12-20 21:20:33 UTC
+
+E14 T2 r13 staged private 48 GiB / 4 threads, prior slot and admission guards unchanged. Archive 09740398248cf44cd8110d4ac8c607198d404c761697a2a834a778941c182e63. HEAD E8 placement completed ff68a1dff15e, private layout readback 8 GiB serial completed. Reviewing −121.98 ps placement setup on output bit 463. No release credit.
+
+## 2026-12-20 21:25:17 UTC
+
+PR queue checkpoint. Reviewed and merged 505, 506 and 507, main 1717cc899a34, 108 verified consecutive merges. Only draft 267 remains, selector detailed routing still active. LP clock and supply witnesses and pending checks described on GitHub. HEAD sender 4_cts.odb 73a20f85dbb0 reached global routing in the prior serial slot. Placed register chains show 60 west and 111 east spans above 600 µm, none in the middle. Bit 463 spans 12, 6 and 697 µm. Redistributing intermediate registers under private review. Tally 835/878 routed, 408 timing, 155 proven DRC among signed, HEAD and QC 73/227. No private trials counted.
