@@ -2462,3 +2462,23 @@ Intel3 vem-resign-i3.tgz SHA256 e220338ace9a21abfff6fead398b8cab2f8ed489b2b367e4
 ## 2026-12-20 20:38:33 UTC
 
 Intel3 H31 q32 after place21 terminal 24GiB 2T 4GB serialized private under shared lock after pending claims. Verify equivalence and pin access, no production export.
+
+## 2026-12-20 20:40:46 UTC
+
+E9 #458 route_bind 48GiB 2T serial after Access9 physical evidence and 24GiB 2T RCX checks on exact candidate. E14 T2 private build/gen7 synthesis only 128GiB 4T 80GiB after gen/lint/preflight PASS, then separate 224GiB 8T placement only after verified synthesis and fresh admission. Preserve all earlier reservations and 150GiB physical floor. Private no export or credit. E13 QC337 scratch3 may follow QC336 heavy container exits with GEO matched and only small final hash/classifier still running, all stagger and IO guards apply.
+
+## 2026-12-20 20:42:08 UTC
+
+Private only. Intel3 RR H1 64GiB/8T <12GiB disk serial under launch.lock ot-run no spill, physical>=503 native>=353 disk>=150 zero waiters load<78, all earlier reservations and net floor 150GiB. E13 QC337 post-failure-only 24GiB/1T serial diagnostic DEF and terminal checks behind prior claims, IO and 600s guards. T72 guard2.tgz cf86e3ded788ffbb150b0719aa5bac142886e115e392a207cc0dc37ddeaf8631 disk net >200GiB after pending plus 24. Local H22/H27 serial 8GiB/1T light-odb.lock >65GiB free >38GiB RAM 2GB total writes. Local QC337 branch map 512MiB 1T host-only.lock.
+
+## 2026-12-20 20:42:56 UTC
+
+REGISTER E14 T2 48GiB/4T serial generation replacement r12.tgz ef6f1e8cc82f9f797bfb59709af74163dc7bdec78ba48703af020d9f58a5670e. QC336 local serial 16GiB 1T dedicated lock, >70GiB net after previous commitments, preserve 55GiB disk net, no duplicate.
+
+## 2026-12-20 20:43:06 UTC
+
+E9 #267 LP read-only 6_final.odb clock landing and native supply check 32GiB 2T after prior reservations, no reimplementation, strict net floor 150GiB. Coordinate any E13 source transfer with QC337/QC335/T72, 600s large starts and disk IO guard. Local space reclaimed by converting merged clean #437 checkout to sparse mode, no commit changes.
+
+## 2026-12-20 20:44:09 UTC
+
+E8 CODEX-1220 private corrected LEF store from intel2 (<400MiB exact map, checksums mandatory) for postgate generation after READY only. E13 #267 LP in-place alternative 16GiB 2T read-only clock witness, prior growth/net/IO guards no duplicate. E10 v4ne 128GiB 8T 25GiB after STA, C466, Wi and existing claims, native, disk >175GiB plus pending, stagger as agreed. Local RR H1 alternative 64GiB/4T under both shared locks >105GiB net including separate QC336 growth, disk>75GiB, pinned tool verification, no duplicate, do not publish.
