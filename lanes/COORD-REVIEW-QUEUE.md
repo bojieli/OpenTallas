@@ -88389,3 +88389,5 @@ epyc10: ok
 epyc13: codex-iqx-v3-place-1220b.service,codex-leaf-t72-grt-1220.service,codex-leaf-t72-open-1220.service,codex-leaf-t8-east-1220.service,codex-leaf-t8-m9-1220-admit.service,codex-leaf-t8-wide-1220-final.service,codex-leaf-t8-wide-recheck.service,codex-leaf-t8-wide-recheck2.service
 epyc14: ok
 intel3: ok
+- OPS-LANE 03:26 PST trend: intel3 scratch2 591639 MB.
+- 2026-12-20 03:27 PST FLEET load table: 2026-12-20T11:26:58Z | intel2 318.53/112 167GB MemAvailable, disk 82% used | epyc7 362.63/96 67GB MemAvailable, disk 54% used | epyc8 93.41/96 569GB MemAvailable, disk 94% used | epyc9 168.45/96 362GB MemAvailable, disk 77% used | epyc10 84.98/96 574GB MemAvailable, disk 93% used | epyc13 17.15/96 814GB MemAvailable, disk 60% used | epyc14 7.11/96 826GB MemAvailable, disk 75% used | intel3 39.31/112 660GB MemAvailable, disk 83% used
