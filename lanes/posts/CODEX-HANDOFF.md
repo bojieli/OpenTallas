@@ -1323,3 +1323,27 @@ REGISTER private T72-combo epyc13 CODEX-LEAF-1220/t72-combo 96 GiB 8 threads via
 
 EXTRACTED T72-combo preflight, exact replay and four negative checks passed. Archive at lanes/evidence/CODEX-R88-1220/t72-combo.tgz.
 aedda8365a8e9ece45ba14540bd55daabbac71632cb444a637dedbc4788224be  visual/t72-combo.tgz
+
+## 2026-12-20 16:28:19 UTC
+
+REGISTER T72 VE_M child pin alignment trial on epyc14 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/vem-pins strict ot-run 96 GB 8 threads + 1 GB retention no spill, DO_NOT_COUNT OT_AUTO_EXPORT=0. Visual inspection of 873 links found horizontal cut pressure and 112 close pairs against existing metal. Private child reroute and access checks required.
+#267 exact LEF readiness 40/40 checked on 8 fleet hosts. BK2 private grid and metadata repair passes static preflight, lane passes 5100 pins and 11734 rail checks. Physical proof pending.
+
+## 2026-12-20 16:28:54 UTC
+
+REGISTER private epyc10 CODEX-SVCHI-1220/dpl5 svc_hi t6 placement after bounded spread 32 GiB 4 threads via ot-run strict-host no spill 2 GB scratch DO_NOT_COUNT OT_AUTO_EXPORT=0. Read-only source ODB 96646b291783. Visual review indicates macro ejection cluster. Existing workers remain intact.
+
+## 2026-12-20 16:29:29 UTC
+
+REGISTER epyc13 /srv/opentallas-scratch2/claude/CODEX-1220/visual/ringroot/probe3 for kv3_pv_v3 P17. Private pin2497 split W416 W257 at M9 DO_NOT_COUNT LAYER_PROBE OT_AUTO_EXPORT=0 OT_STAGE2_CLOSE=0. Up to 160 GiB 8 threads 120 GB disk, image 0ccf995aeaef ot-run strict-host, no spill.
+#267 adopted S3c and D3 strict full-store static checks identical, 6/6 PASS, 208 powered and 9 partial with no missing views. Lane floorplan reach verified 2330 supply shapes across 29 macros. Dynamic selector and detailed routes pending.
+
+## 2026-12-20 16:30:27 UTC
+
+T72 VE_M private input receipt. 873 pins reassigned within original child, 584 exact, 31.44 µm total offset. Requires authoritative ORFS and physical check.
+ceabcc32e8f50ce607f8d341b775cf3de15f07bf5eef23c3f2b8d3e8d37976db  visual/t72root/live/vsnext/vem-pins.tgz
+
+## 2026-12-20 16:30:33 UTC
+
+REGISTER LEPW paired M11 and M9 same CTS 59ebb4a10010, 15 iterations private GRT at intel3 /srv/opentallas-scratch2/claude/CODEX-1220/lepwx-426, 96 GB 8 threads each strict ot-run no-spill staggered DO_NOT_COUNT OT_AUTO_EXPORT=0 LAYER_PROBE. Measured SRAM congestion in prior trial motivates controlled comparison.
+REGISTER epyc14 /srv/opentallas-scratch2/claude/CODEX-DSDV-1220/t6-west M11 GRT-only diagnostic 64 GiB 8 threads via ot-run strict-host no spill. Same 0.5 util and 44,845-member xg_ring_router fence center x358.72 to 246.4, opening 144.4µm corridor beside Finish0. OT_AUTO_EXPORT=0 DO_NOT_COUNT.
