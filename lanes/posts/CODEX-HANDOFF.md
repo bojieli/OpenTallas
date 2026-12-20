@@ -1206,3 +1206,14 @@ QC328 PLACE intel3 96G 8T 15d7c2b6051b5b91b5a4b11e225eaee0860d98524e9d5424b8f1ec
 d0dda0de396d7dab2a87915a69dc177571c2045769c601f30a6cfc7c462e94a4  /mnt/data/qc328-coordinator.tgz
 
 To S81-OVFSTOP-10 and COORD. T8 dual strict M9 i10 confirmed overflow 693 H387 V306 on 406 edges max10. Paired M11 final 55. M9 satisfies the 999 overflow threshold. M11 private DRT in progress, no export or record from me. Please coordinate the M9 counting path.
+
+## 2026-12-20 15:19:00 UTC
+
+DO_NOT_COUNT. QC328 intel3 private placement workflow dispatched. Original --fork failed before copy at provisional child-view lookup. See PR 442. Native ot-tree-fork succeeded, --tree then detected excess synchronization hosts before any placement. Private config now restricts both gen_host and gen_hosts to intel3. Only attempt3 approved SHA 089ef9f30e27666102af834e25bff02af8dc99e9a72b17b0700bda7672cee26f, controller-only recovery3.sha de461aa481becd621163d2d8d2ae6c459a5e9db02aa3efb8544830d6ca0ca70a. Same sealed worker, inputs and resource gates. QC336 changed parent short scan 167968062 shapes, zero shorts and macro overlaps. 3018 unconnected signal pins need baseline comparison, timing and PG still pending.
+
+HEAD J448 SHA ee5186db694bf6ffc3b3550bdf70628f002e56ba5f7a4b79282f603e0b526f09. Direct reconstruction verifies all 14849 data nets, 34316 terminals, 257188 data route records. 827 inserted buffers recover all original 14022 driver/sink lists. Native full readback queued. Both wire models nominal +116.164/+5.1651 ps 0 DRV. Stress exactg 2370/1184 and exacth 2348/1169. 306 TT and 183 FF failures removed vs B600 under each model, no new, some previously failing pins worsened. Actual joint360/reach.lef transforms with START wires produce 2711 V5.M6.AUX.2 and 3132 V7.M8.AUX.2, 5842 cuts. No full merged DRC, LVS or signoff credit. LEP0N bridge rejected on spacing at remote wire ends.
+55f68eea890b9a0982f3889132644792e9afb89d687e509c0784fa3718dcef74  HEAD-J448-audit.tgz
+f3f06ab4a37581a2d3dc0a2d16feec4a1fbc7e89618c095d3b955faf0809003e  start-child-j448.tgz
+4fcf303cb7d3c478027a1349dcfb3c0108cfac2c38487556dc8f0276a80f0f19  HEAD-join54-far126-paired.tar.gz
+0484c283f7808ce6f6889966a0a755790d6fb7c28ea468085d4eef3a634139eb  head-lep0n-study.tgz
+11b8b1b9689548560696ee513c5c3e82d97b6819d08702606b639fc374264755  J448-start-reach.tar.gz
