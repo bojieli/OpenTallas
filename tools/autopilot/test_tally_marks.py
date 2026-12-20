@@ -613,6 +613,21 @@ def _old_file(tmp_path, text=OLD4):
     return p
 
 
+def _bounded(fn, deadline_s=10.0):
+    """run fn in a thread and wait at most deadline_s: a hang regression is a red assertion, not a hung CI job (no pytest-timeout in the repo)"""
+    import threading
+    out = []
+    t = threading.Thread(target=lambda: out.append(fn()), daemon=True)
+    t.start()
+    t.join(deadline_s)
+    assert not t.is_alive(), "call did not return within %.0fs: the lock wait is unbounded" % deadline_s
+    return out[0]
+
+
+def test_the_lock_wait_constant_is_bounded():
+    assert 0 < M.HEADER_LOCK_WAIT_S <= 60
+
+
 def test_a_held_lock_costs_one_skipped_upgrade_not_a_hung_publish(tmp_path, capsys):
     """#253 review: no timeout on the flock let one hung holder hang every publish; a SHARED holder must also block the exclusive writer"""
     import fcntl
@@ -620,9 +635,9 @@ def test_a_held_lock_costs_one_skipped_upgrade_not_a_hung_publish(tmp_path, caps
     p = _old_file(tmp_path)
     with open(p) as holder:
         fcntl.flock(holder.fileno(), fcntl.LOCK_SH)
-        t0 = time.time()
-        assert M.ensure_bytes_gone_file(tmp_path, wait_s=0.3) is False                   # a shared lock excludes an exclusive one: skipped
-        assert 0.25 <= time.time() - t0 < 5
+        t0 = time.monotonic()
+        assert _bounded(lambda: M.ensure_bytes_gone_file(tmp_path, wait_s=0.3)) is False        # a shared lock excludes an exclusive one: skipped
+        assert 0.25 <= time.monotonic() - t0 < 5
     assert p.read_text() == OLD4 and "header upgrade skipped" in capsys.readouterr().err
     assert M.ensure_bytes_gone_file(tmp_path, wait_s=0.3) is True and p.read_text() == HEAD6        # lock free: upgraded
 
