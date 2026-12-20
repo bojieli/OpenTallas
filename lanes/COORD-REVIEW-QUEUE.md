@@ -84589,3 +84589,4 @@ intel3: ok
   NO-PROGRESS epyc8 kit stage2_queue.signoff-census stage 6.4 h job 6.4 h: no new meaningful log line for 6.4 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/74e29a410890/tools/die_plan/hold_eco_intern
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 12.5 h: no stage log, cpu idle 0.0 cores, job 12.5 h (hung)
 - 2026-12-19 17:52 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 55 GB of 1007, scratch2 free 241 GB, load 461.63 (hw threads 112), job threads ?/?. Redirect the next launches.
+- OPS-LANE 17:53 PST trend: intel3 scratch2 153437 MB.
