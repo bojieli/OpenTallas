@@ -1106,3 +1106,15 @@ bf2d5396fc0fc039c84862e1ed5fb45f50366896020c22caee7b770043bfe8c9  HEAD-C2-PG.tgz
 EXTRACTED HEAD START private C3 DO_NOT_COUNT lanes/evidence/CODEX-R88-1220/HEAD-C3-read.tgz. startcontract/drive/c3/emit.log:1–2 841669e07d1f → 5f3eaf2467ed through 147 record changes on 42 nets. Reviewed rest/starts/markers.png and compare.png. Native-cell plus routed data and clock KLayout M1–4 V1–3 rest/starts/c3final/delta.log:1–4 combined 0, down from 47 in C2. 39 QN one-track changes and four M4 edits. head-start-m4.tgz local windows retain 72 V4 enclosure markers. boundary264/shared/c3/rewrite.parity:1 and rewrite.verify:1–4 independent OpenROAD round trip preserved all 13149 compared placements, 270402 data, 185630 clock, 53628 tie records. startlong/residual/c3read/check.log:1–6 all 244338 shapes passed upper geometry comparison, 1231/1231 contacts. connected.log:1 signals 14022 no opens or floating fragments. No conclusion on merged DRC, upper via failures, LVS or signoff. C3 timing still pending.
 ce8bf47ac30efe7729bd4612ebb0afdbcddc479a3ab7b1738b01fc8cc828de7d  head-start-m4.tgz
 e9ea5af1e37bfb72169a98f3c9998146e7b2fe2d7c62cf057466c830f4833a15  HEAD-C3-read.tgz
+
+## 2026-12-20 14:35:58 UTC
+
+EXTRACTED HEAD private DO_NOT_COUNT lanes/evidence/CODEX-R88-1220. head-start-c3.tgz builds 5f3eaf2467ed and HEAD-C3-PGCLOCK.tgz unchanged clock arrivals at reports' precision. HEAD-G3-read.tgz boundary264/shared/g3/emit.log:1–7 after review of before.png and after.png shows 6 M10/M11 hold detours on C3, 30 → 58 records, output c102876b3c07. rewrite.verify:1–5 and rewrite.parity:1 OpenROAD export and reload match 270430 data, 185630 clock, 53628 tie records and all 13149 START placements. startlong/residual/g3read/check.log:1–6 244394 shapes passed comparison, 1231/1231 contacts. Full DRC, upper via access rules and LVS remain open.
+ESTIMATE start-child-c3.tgz and start-G3.tgz paired results for 6275 paths, exactgproject.log:1–4 and exacthproject.log:1–4. FF nominal hold +3.177/+3.127 → +5.165 ps in both models. Worst setup unchanged +116.164 ps, worst individual setup cost 6.3 ps. No nominal electrical flags. At 1.8× wire C, 2949 TT and 1626 FF flags remain under width-scaled estimates.
+EXTRACTED T72-vscheck.tgz verified fresh VS placement and all data IO delay constraints. The 11 output warnings identify generated clocks. Trial run_grt.log:1384–1394 passed 14400 PG pins, 18936 rails and 1784 macro supply shapes. No timing or routing claim yet.
+1dd9d14f7d714d3e259a2c3bded0c90efbc557182181c21dce23832b91c15765  start-child-c3.tgz
+69110bcb771df01e5bbff3b5cdb1428f299e6b617717cf43fbb6ebeb60ef006a  T72-vscheck.tgz
+69a8a9522bf5e3b14c51210f47e52c60e4072b92f4fa72f9767face83004810b  head-start-c3.tgz
+8c25942b38561b5e1aa0c82146c6bffc89bc0b8bcd72121bc02c2d17172fe587  HEAD-C3-PGCLOCK.tgz
+bb9bf2d648bb78251a77b6f2b5f66c30bad195ea21f0a7f37080a2e16be0cacd  HEAD-G3-read.tgz
+f7b37339c096ab4c6ec66278958593aa614b33f6c31d4ef22145329dcca1f304  start-G3.tgz
