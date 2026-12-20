@@ -2159,3 +2159,10 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - The M9 arm is the v4n candidate once it routes clean: stage-1 record after DRT; the halo prediction (M3 PG-spacing cluster absent, DRT <= 3) is judged there.
   - The M11 sibling c5_v4n_i15m11 (GRT 0, in DRT) becomes the fallback only.
   - Lesson for KV: 15 congestion iterations took v4n from 1,386 (10 iterations) to 749 at M9. Worth applying to the other near-miss M9 units before any M10/M11 exception.
+- 2026-12-19 23:06 PST KV-PV-REBUILD 2026-12-20 07:20 UTC -- v4ne GRT PASSES at M9 (EXTRACTED; change only).
+  - c5_v4ne_p18v (epyc10; plan P18bp 2625e26c: d1 landing macro -15.12 um + station re-seat; twin unchanged; image 0ccf995a; halo; M9, 10 iterations):
+  - iterations 7-10: 8,366 / 1,754 / 1,270 / 990 (5_1_grt.log:1376-1382); final total 990 (:1387), GRT-0096 :1391. 990 <= 999: PASS, by a hair.
+  - Previous arm (p14 / p14o): ITER_OVERFLOW 27,593 at iteration 9.
+  - Prediction (M9 ~4,000-6,000 with the twin's ~16% left; falsifier R1 > 5,000): wrong in the good direction. The reviewer's '5,000-10,000' was also pessimistic. The strip fix removed more than its measured 82% share.
+  - Next: DRT is running (chain -> run_kit route -> stage1_backfill -> ROUTE_DONE). The P18c twin arm stays unneeded unless DRT / short_scan fail around the twin strip.
+  - Margin is thin (990 vs 999). If a later reroute needs headroom, the 15-iteration setting (v4n: 1,386 -> 749) is the cheap lever, not a twin move.
