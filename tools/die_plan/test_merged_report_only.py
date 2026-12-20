@@ -236,6 +236,9 @@ def test_a_runner_copy_without_view_sources_still_runs(tmp_path, monkeypatch):
     monkeypatch.setattr(Q, "exact_offer", lambda *a: ([], {}))
     monkeypatch.setattr(Q, "note_tried", lambda *a: None)
     monkeypatch.setattr(Q, "sh", lambda host, cmd, *a, **k: sent.append(cmd) or '{"verdict": "PASS"}')
+    # This staging test uses a synthetic host. Never acquire a live fleet hold.
+    monkeypatch.setattr(Q, "stage_hold", lambda name: None)
+    monkeypatch.setattr(Q, "release_hold", lambda handle: None)
     monkeypatch.setattr(Q.subprocess, "run", lambda *a, **k: None)
     monkeypatch.setattr(Q.G, "mgd_hard_macros", lambda r: ["ot_core"])
     u = dict(die="d", element="e", odb_sha=A, dir=str(tmp_path), signoff={})
@@ -329,6 +332,9 @@ def test_the_exact_offer_is_removed_after_the_run(tmp_path, monkeypatch):
     monkeypatch.setattr(Q, "exact_offer", lambda *a: ([], {"ot_core__" + A: str(tmp_path)}))
     monkeypatch.setattr(Q, "note_tried", lambda *a: None)
     monkeypatch.setattr(Q, "sh", lambda host, cmd, *a, **k: sent.append(cmd) or '{"verdict": "PASS"}')
+    # This staging test uses a synthetic host. Never acquire a live fleet hold.
+    monkeypatch.setattr(Q, "stage_hold", lambda name: None)
+    monkeypatch.setattr(Q, "release_hold", lambda handle: None)
     monkeypatch.setattr(Q.subprocess, "run", lambda *a, **k: sent.append("RUN"))
     monkeypatch.setattr(Q.G, "mgd_hard_macros", lambda r: ["ot_core"])
     u = dict(die="d", element="e", odb_sha=A, dir=str(tmp_path), signoff={})
