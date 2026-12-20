@@ -82581,3 +82581,14 @@ T8 M9 5_1_grt.odb f4adadf1fb37, final 693. M11 DRT 20% first pass at 15715 provi
 227a04df2ce9832bd07d7c458976e2160554f2ff34000a92f087fc46f8694dce  head-start-448.tgz
 3c5323a26bf1407554c05f21c9862275082073b052545e5440593c1821fa6e34  J473-start-reach.tar.gz
 - 2026-12-20 07:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/sle_su_l1__clc6d66f5b signed but not counted for 2.9 h: missing gate merged-GDS DRC (retired record sle_su_l1__clc6d66f5b: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-20 07:24 PST DIED [CODEX-QC328-1220] ot-run otrun-tolerant-swine-4083151 on tolerant-swine: rc=78 after 2 s, ended 07:24:30, log none, cmd: --check --strict-host --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/CODEX-QC328-1220/work --hosts intel3 --stage /srv/opentallas | class=NOT-RUN cause=NOT-RUN SETUP: SETUP: --stage path /srv/opentallas-scratch2/claude/CODEX-QC328-1220/rt_tools_launch/.rt/0ae266
+- 2026-12-20 07:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 95% 442G; epyc14 75% 1.8T; epyc9 77% 1.6T; epyc10 93% 543G; epyc7 54% 3.4T; intel3 84% 543G;
+# UNIT-FAIL 2026-12-20 07:25:01 (hourly; failed systemd user/system units per live host)
+intel2: codex-qc328-1220-place.service,codex-qc328-1220-place4.service,codex-qc328-1220-spec.service,codex-qc328-1220-spec2.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: codex-leaf-t72-splitring-1220.service
+epyc14: ok
+intel3: ok
