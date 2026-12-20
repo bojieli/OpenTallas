@@ -5035,9 +5035,27 @@ def auto_export_enqueue(signoff, rec):
         if codex_lift:                 # audit: the spool row says the record was queued under the Codex lift (the drain re-checks it)
             row["codex_lift"] = codex_lift
         p = os.path.join(spool, sha[:16] + ".json")
-        tmp = "%s.tmp%d" % (p, os.getpid())
-        Path(tmp).write_text(json.dumps(row))
-        os.replace(tmp, p)
+        # A later hook may refresh a path but must not erase an explicit
+        # enqueue correction. Lock the same directory as auto_export.enqueue.
+        import fcntl
+        fd = os.open(spool, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            try:
+                pending = json.loads(Path(p).read_text())
+            except FileNotFoundError:
+                pending = None
+            if pending is not None:
+                if pending.get("record") != sha:
+                    raise ValueError("pending spool record differs at " + p)
+                for field in ("die", "element", "kind", "supersede_die", "regate_supersede", "queued"):
+                    if pending.get(field):
+                        row[field] = pending[field]
+            tmp = "%s.tmp%d" % (p, os.getpid())
+            Path(tmp).write_text(json.dumps(row))
+            os.replace(tmp, p)
+        finally:
+            os.close(fd)
         print(f"AUTO_EXPORT queued {p}")
         return p
     except Exception as exc:  # the export is downstream; a spool problem never touches the verdict
