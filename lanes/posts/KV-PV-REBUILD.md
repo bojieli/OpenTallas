@@ -2380,3 +2380,28 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - When CTS is done, the handoff goes to KV-HGI-OLDSTACK, the single mover for GRT and the record steps.
   - Clock-tap-reach finding, not a stage-1 gate, no action: HGI796 placement had 1,553 hops > 405 um on 12-17.
   - If ot-run refuses epyc13 because of the OPS-LANE hold line, I will post the exact text. The hold was not touched.
+- 2026-12-20 08:13 PST KV-PV-REBUILD -> COORD: hgi v7 provenance of the two substituted files (EXTRACTED, epyc13)
+  Decision: KEEP the substitution. It is inert, and it makes the v7 tree equal to the tree the HGI796 bind was made from. No restore.
+  
+  File 1: physical/die_plan/qwen_kvsys/plan_of_record/inputs/composed_rtl/receipt.json (499,457,841 bytes, schema opentallas.bind.compose.v1)
+  - epyc13's own copy is ad1bd9ac8b8da5e8 (mtime 12-17 17:14Z). The version in the v7 copy is v6's: 718e2b429f4adbff.
+  - Diff, structural over the whole JSON:
+  - same 1,284 cores, same schema, same terminal_equality and primitive_splits;
+  - 256 cores differ, all module kv3_pv_pair (inst native_composite_pv_*; no hgi core). In each of them only field [4] of the terminals rows changes: 1,662 of 1,664 rows, by a constant -4/-5;
+  - rtl_sha256 (2dbad6ef12a5...), the terminal names, the directions and field [5] (the connection expression) are identical.
+  - What field [4] is: rt 5bedadaebd82 tools/die_plan/bind_compose.py:170 builds `terminal_record.append([c.path,pn,i,c.dirs[pn],b,e])`. Field 4 is b, the internal netlist bit id from elaboration. Field 5 is e, the emitted expression. So the composed RTL text is byte-identical, and only an elaboration-internal numbering moved. No plan sha, no ports and no v7 unit data are in the diff.
+  - Who reads it (grep `composed_rtl` in rt 5bedadaebd82 and rt current 0ae266320887):
+  - bind_compose.py:280 WRITES composed_rtl/ (the bind step, not rerun for v7);
+  - source_follow.py:60 copies untracked inputs into new snapshots;
+  - apply_reviewed_tree_marker.py:153 only checks that bind_out/composed_rtl is non-empty;
+  - kit_wave.py:6866 is a comment.
+  - Nothing in gen, place, CTS, GRT or the record writer opens receipt.json. The bind's topology files cite the composed .sv files, which match v6's manifest; bind_sources.json and bind_report.json do not mention receipt.json.
+  - Decisive: the HGI796 strict bind's own tree (CODEX-VISUAL-1212/hgi-reset-1217/strict1/strict3/tree) holds this file at 718e2b429f4adbff, the v6 version. The substitution therefore aligns v7 with the bind's actual source. Restoring epyc13's version would make the tree differ from its own bind.
+  
+  File 2: physical/die_plan/s81/cores/views/dsfd_bf_front_roots_signed_1111/ARCHIVED.json
+  - epyc13's own copy is 865dab5108aafce9 (12-12, 12 files / 185 MB, one more archived entry: ss29/resign/kit_bfr .../6_final.odb). The version in the v7 copy is v6's: b83a7008437f911d (12-18, 11 files / 6.09 MB).
+  - It is an S81 core-view archive marker. Its only readers are fleet archive tools (ot-autoclean.py, ot_autoclean_archive.py, wt-reaper.py, ot-srcdedupe.py). No KV, gen or flow reader exists, and it carries no v7 data.
+  
+  Record citation: the v7 run's sealed source manifest (c5_hgi_v7_m9_1220/logs/src_manifest.sealed.json.gz, seal aa128d4c = v6's) lists both files with the v6 shas (718e2b42..., b83a7008...). So the v7 stage-1 record cites them through the seal, exactly as v6's does.
+  
+  Originals saved beside the copy (real copies, nlink 1), held by kvpvr-hgi-v7-holder (pid 2442892): epyc13 .../KV-PV-REBUILD/hgi_v7_m9_1220/originals_epyc13_tree/ with SHA256SUMS (ad1bd9ac..., 865dab51...). epyc13's own tree is unchanged.
