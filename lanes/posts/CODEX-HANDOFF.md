@@ -802,3 +802,36 @@ QC325 prior estimate on shared 4_cts.sdc only. Formal FF core tap overlay and 20
 
 QC325 CORRECTION private ESTIMATE in lanes/evidence/CODEX-R88-1220/qc325-frames1.tgz final-ff-frame.log:38–43 and place7.txt:1–7. Shared post-CTS SDC zeros do not carry to formal core-tap overlay plus vclk. Placement estimate with that overlay finds 7 FF negatives, WNS −22.008 ps TNS −49.577 ps. Reset and run inputs −22.008 and −21.740 ps, five internal violations to −1.726 ps. Alternate wire model 3 negatives WNS −33.561 ps. No signoff, no promotion.
 2a49a9661c79c2fbee20e3788dbd93a549aca202ebe98edc18f61d0909b7b69f  qc325-frames1.tgz
+
+## 2026-12-20 12:13:24 UTC
+
+REGISTER H7 private T8-dual M11 i10 GRT-only LAYER_PROBE DO_NOT_COUNT, OT_AUTO_EXPORT=0, OT_STAGE2_CLOSE=0. Strict epyc13 CODEX-LEAF-1220/t8-dual via ot-run 96 GiB 8T plus 1 GiB retention. EXTRACTED lanes/evidence/CODEX-R88-1220/t8-dual.tgz terminal.txt:3,10–20 T8-wide 610 two-dimensional then 9793 final after layer assignment. Stop 21. No DRT attempt. final.txt:1–4 shows 547/610 VP. layers.png, westfocus.png, vp-neighbors/link.png reviewed. Segment demand sample above 6/6/3 tracks on M6/M8/M10 is a proxy. See metrics.txt for VS share, fidelity.log:1–2 and verify.log for local replay and stale-table rejection. Private floorplan rebuild from synthesis with wide VN, VP lane6 −51.84 µm x, VS +51.84 µm y and changed internal seats only. No changes to masters, outline, exterior pins, logic, clock target, iteration budget or ledger. ESTIMATE tripling the VS–VE_M gap and increasing lane6 east channel to 136.08 µm reduces final overflow below 9793, target ≤999. Reject if no improvement or a new reach violation. Timing risk reach.log:3–6. ESTIMATE affected.log:56 max 389.512 µm among 53 traced connections adjusted for seat offsets. badspan.log and badseat.log show rejection of earlier variants. Retain baseline and M9 pair. No export or adoption.
+6207ba8c893b4679e3d997db50bc85ff83a2f5730919fe6f29da8141710beec7  t8-dual.tgz
+
+## 2026-12-20 12:14:18 UTC
+
+REGISTER H7 T72-splitring M11 private LAYER_PROBE DO_NOT_COUNT OT_AUTO_EXPORT=0 on epyc13 CODEX-LEAF-1220/t72-splitring. 96 GiB 8 threads through strict ot-run plus 1 GiB retention. Fresh isolated clone of inactive t72-grt, synthesis reuse only, resume at floorplan due to PDN. No exposure, count or ledger. EXTRACTED relative to route.tgz routed/exact.log lines 17,36,39,526 show zero FT hops over 405 µm and zero reset-tree hops over 180 µm, 25198 landing cells through pre-VPW check. ESTIMATE anchor5.png and hyplot.png show two FT trunks sharing the southern corridor. Separate FT1 through VN gap, unify FT0 east ring after ft0review.png showed placer detour around VP9, balance VP reset, optimize station assignments. Same macro positions and interfaces as compact. Measure DPL reach, CTS timing, VPW, GRT and remaining congestion. Earlier arms stay live.
+b62dec75060729750d8cec39c94dde6f3a22788c4617a227427bbc63a9fc5444  visual/t72root/live/route.tgz
+0f77e5f82e7f8b51ff54947214b102a1b483ac23e6075c8403bbb955384742c9  visual/t72-splitring.tgz
+
+## 2026-12-20 12:15:32 UTC
+
+H7 EXTRACTED lanes/evidence/CODEX-R88-1220/t8-dual-launch.tgz dualdata/status.txt:1–14 and dualdata/candidate.json. T8-dual epyc13 M11 private floorplan through GRT with only synthesis reused. dualdata/check.log and dualdata/canary.log record admission and write canary. dualdata/trial-preflight.log includes inherited advisories. Private geometry experiment pending full placement, PG, timing and route verification. dualdata/paired.log:1–4 confirms prior T8-wide effective M9 and M11 signal ceiling, ten-iteration budget and identical CTS and SDC. No DRT, ledger or export.
+4f3370a586741dbebad067d33eb48c8bdab38bac1718937c698a1b5281900602  t8-dual-launch.tgz
+
+## 2026-12-20 12:16:12 UTC
+
+Private HEAD progress in lanes/evidence/CODEX-R88-1220/ DO_NOT_COUNT. stage233.tgz identity233.log:1 and group233.log:236–237 confirm 233/264 translated interfaces, 945360 route additions, 812550 buffers, S2 terminal equality. Separate nwclock233 SHA 4f4f9d9444dcc7a83e04dbfb9aca82416da4f3914c76beca906955705be078b0 adds Hold56 and routes887.tgz README.md:7–13. Seven raw M7 gaps on original pin view require alt32 and revised child ODBs per PMA229.tgz narrowplus.audit:1–2. Parent readback in queue. No change to counted child, START contract or ledger.
+HEAD timing ESTIMATE family229-extra.tgz mixed/hold56-direct/summary.tsv:2–5 FF hold +20.665 ps, TT setup +96.042 ps. Fixed pilot arcs and site clock model, no fresh merged extraction. Independent reserve-eco1.tar.gz m3eco.delta:1–4 removes 1272 M3+ records, adds 0 vs routed control by using real child wire as port. Still inherited markers. Access variant separate and requires RCX and hierarchy checks.
+QC325 ESTIMATE qc325-corner-evidence.tgz CORNER-REVIEW.md:3–10 paired corner-specific 56152 endpoints. Standard placement TT 140→0 FF 3009→7. Alternate C×1.7 TT 272→80 worst −348.528 ps FF 2796→3 worst −33.561 ps. GRT pending. No production sibling.
+37ffe50faf9461cc82c09f90a1ff6d51c349bf870d6c3c3e99b45c79ace2e82c  family229-extra.tgz
+32bd89f05a2ec413de64b8c51d459122c503aa48c22cca57a3bffe36187c7df1  PMA229.tgz
+bd128dddf968cc409e5289161f2baecac4791c156f81fcaa8659880cdff4bdab  routes887.tgz
+bd4c4103087e9afb97dafcbc659b8ce4f5c7d1a0c7226dac302042793601c0f6  qc325-corner-evidence.tgz
+f4eb5baf21ebe974581e116b503ca090a6b9269fdba992a905eb7aaac69fe1f9  stage233.tgz
+fe03fd8817fe305ba83ba78fafba2972e2a3daa70719662e2ef0788d8b323a8d  reserve-eco1.tar.gz
+
+## 2026-12-20 12:16:50 UTC
+
+HEAD private update. Correct previous evidence pointers to stage233.tgz group233.log:329–330 and reserve-eco1.tar.gz eco/m3eco.delta:1–4. In lanes/evidence/CODEX-R88-1220/plus233-screen.tgz padreview/plus233.audit:1–3 and empty plus233.hits, 994083 routed including 3 supplies, 15023 M7 contacts screened at 32 nm horizontal and 40 nm vertical, 0 flags. Requires alt32 and matching child revisions. DEF db9e5929f40f731c2f76cbcf2960c287e4fe9eb1b014cea1044b60ce385a09a0 awaits OpenROAD readback. ESTIMATE seam/timing/shims/group233/hold56-direct/summary.tsv:2–5 includes 132577 signals per check TT setup +96.042 hold +76.850 FF setup +347.742 hold +20.665 ps. W shim lib receipt incomplete. Excludes revised reserve access. No full merged extraction or signoff.
+16c1180df40f5faee00fadee790692e346684f668f66aa04514da3ee97cb6108  plus233-screen.tgz

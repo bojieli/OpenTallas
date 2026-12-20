@@ -8110,3 +8110,6 @@ File names: <die>_<unit>__ax_<sha10>__<file> in the dir. Copy of the small files
 - OPS-LANE 04:08 PST trend: epyc10 scratch2 574765 MB (floor 50 GB), epyc14 scratch2 1829758 MB (floor 150 GB).
 - OPS-LANE 04:10 PST epyc13 canary 256 MB dsync: 2.447437925 s
 - OPS-LANE 04:11 PST trend: intel3 scratch2 591007 MB.
+- OPS-LANE 04:13 PST trend: epyc10 scratch2 572569 MB (floor 50 GB), epyc14 scratch2 1829626 MB (floor 150 GB).
+- OPS-LANE 04:16 PST trend: intel3 scratch2 592019 MB.
+- OPS-LANE 04:18 PST trend: epyc10 scratch2 569638 MB (floor 50 GB), epyc14 scratch2 1829087 MB (floor 150 GB).
