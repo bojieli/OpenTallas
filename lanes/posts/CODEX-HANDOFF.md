@@ -2377,3 +2377,28 @@ E9 CODEX-DSDV-1220/t6-west/tapmap 16GiB 1T 3_place.odb read-only diagnostic same
 ## 2026-12-20 20:00:20 UTC
 
 E13 T72 vpins e278a433cc17f0a25e152628865b75bd053e18073ac1fc8b5f6e338cff0a4f9a visual/t72root/live/vsnext/match/vpins.tgz 1GiB idle holder allowed, preserve 600s before heavy loads. VS scratch3 2b39fa0f60ad4ef23570a9a5ead4cc71646df66b5dcbc4de501819c2501ac830 visual/t72root/live/vsnext/ve2/ioproof/vs/vs-extract3.tgz. E14 VE_M updated da43909b7fcf3c59ca64ba301a0b98a756d7e87200f06241082db90b62ac571c visual/t72root/live/vsnext/ve2/tagproof/projection-3ca2ec50b2/vem-resign-projection-3ca2ec50b2.tgz. All verified. E9 alternate CODEX-CO1-1220 same 32GiB 2T pending T7 reservations; no duplicate. Strict no spill no export DO_NOT_COUNT.
+
+## 2026-12-20 20:06:33 UTC
+
+TAKING CODEX-S81-phase Intel3 serial source-only drt::check_drc on dsdv_gunit_l1f_bf exact 5a662c50270a for 13 missing coordinates, private 64 GiB 8 threads under existing admission guards after priority workers. No signoff credit. Intel3 H21/H31b sequential placement pin extraction 16 GiB 2 threads 2 GB after DPL with QC priority.
+All four c147 placement review receipts recorded and all four diagnostic canary routes started via stock controller. Archived matching generated reports under placement_outputs on both hosts for resume, no checkpoint or baseline edits. Main verified through #488 at 165b9a773aa.
+
+## 2026-12-20 20:06:45 UTC
+
+TAKING CODEX-v4ne local 512MiB 1T iverilog and Yosys RTL latency proof with >32GiB available, existing serial read allowance on same 15.7 MB v4ne source. Private sparse worktree. No fleet CAD or signoff claims.
+
+## 2026-12-20 20:11:22 UTC
+
+REGISTER E9 CO1 continued serial existing 32GiB 2T slot. Private full parent drt::check_drc then H2 child route and signoff test using established physical plan M5 limit protecting parent occupancy, fresh guards and capacity plus active commitments. No stack policy edits, no release or count change.
+
+## 2026-12-20 20:12:03 UTC
+
+REGISTER E9 CO1 additional H2 child 12GiB 2T private in parallel subject to other existing commitments. E8 HEAD hierarchy flatten only 48GiB fresh native admission >248GiB and physical >448GiB with no competing waiter, retain previous full pilot guards. E8 T12 matched stage2 40GiB 8T 40GB disk serial baseline and station assignment after flatten, >350GiB physical net, >150GiB native net and other reservations, >150GiB disk free after, subject to priority HEAD/QC. Local S81 5a66 phase search 2GiB serial 1T host-only >32GiB available. Private DO_NOT_COUNT no exports.
+
+## 2026-12-20 20:12:57 UTC
+
+REGISTER E8 private HEAD hd_turn_a and QC coll_ftm matched stage2 serial single slot 48GiB/8T 40GB disk, fresh OT_STAGE=2 where needed, strict no spill DO_NOT_COUNT. After flatten and ahead of T12 as feasible, coordinate with reviewkit and rcaudit. Physical net >350GiB and native net >150GiB, >150GiB disk after. Existing live jobs retain reservations, no live edits or supersedes.
+
+## 2026-12-20 20:14:16 UTC
+
+REGISTER E9 serial XRT1 ECO private 32GiB 8T in place of prior XRT1 slot after canonical verdict and exit, only if required. All guard and staging conditions unchanged, retain raw evidence. No signoff credit until verified.
