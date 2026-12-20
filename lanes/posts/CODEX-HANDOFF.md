@@ -2329,3 +2329,35 @@ Intel3 CODEX-KVC-P18BP-1220 strict bind updated ceiling 96GiB total 32T 45GiB fr
 ## 2026-12-20 19:47:32 UTC
 
 REGISTER HEAD mesh E8 read-only clips and corrected build + classifier before candidate receipt 8GiB 1T, serial staging, prior guards. E13 safe336 at 19:13:54 and QC337 control 19:24:09 lacked prelaunch dsync. QC337 post-canary 2.518s at 19:29:38 is not preflight. Keep both private diagnostics, new admissions require explicit fresh 256MiB <20s, stagger and balances. No export DO_NOT_COUNT.
+
+## 2026-12-20 19:48:49 UTC
+
+QC337 final ODB only conditional local 16GiB 1T 8GiB scratch under light-odb.lock >38GiB available >65GiB disk after QC326 QC336 ahead of EOL if E13 disk still slow. No simultaneous E13 final launch, controls separate. Private DO_NOT_COUNT no export.
+
+## 2026-12-20 19:49:10 UTC
+
+E8 HEAD revised mesh after 8GiB corrected build, 64GiB classifier then 132GiB receipt and validation serial behind earlier guards, no duplicates. Strict balances DO_NOT_COUNT no export. PR #479 pinned placement only, #481 runtime baseline, #480 inline tee lint verified merged to 4602b858e5ee. Earlier canary sources c147f11817fd all four workers prepared successfully.
+
+## 2026-12-20 19:50:43 UTC
+
+E9 CTL-B CK reconnect diagnostic per #458 serial slot 48GiB 2T after visual and prior guards, full checks. Local host-only.lock >32GiB 2GiB 1T extend S81 matched-phase diagnostics to 10 sites, then qualifying remainder of 176 if >=80% reproduce unedited baseline. Strict no spill DO_NOT_COUNT no export.
+
+## 2026-12-20 19:51:13 UTC
+
+E9 private post-dpfixrun 24GiB/2T/5GB serial replay explicit branch with final Tcl wrapper and equivalence strict no spill prior balances. No duplicate, DO_NOT_COUNT no export.
+
+## 2026-12-20 19:51:37 UTC
+
+E13 scratch3 CODEX-LEAF-1220/t72-vpins 96GiB/8T after HEAD/QC/T3/VS priorities with fresh stagger and dsync, same 45GB QC337 transfer only after local proof and fresh guard. Private no export DO_NOT_COUNT strict no spill.
+
+## 2026-12-20 19:51:56 UTC
+
+E8 HEAD mesh R3 serial 24GiB/4T evidence and ORFS and 64GiB/8T signoff conditional on zero classifier + receipt. Local pgtrace-only serial 3500MiB 1T >32GiB read-only. No export DO_NOT_COUNT prior guards strict no spill.
+
+## 2026-12-20 19:52:49 UTC
+
+REGISTER E13 CODEX-CL911-M11-1220/co1 OT6 parent/child readback after confirmed persistence 32GiB 2T serial matched true-port repair and paired check_drc/PG/access gated by fresh 256MiB <20s, 600s stagger, prior reservations. E9 H22 conditional 32GiB/2T/5GB after singler after 20:08 if still in diamond. Strict DO_NOT_COUNT no export no spill.
+
+## 2026-12-20 19:53:57 UTC
+
+E10 512MiB 1T read-only v4ne 345 M2–M7 clips, local host-only.lock >32GiB 512MiB 1T projection max 100MB. E9 after singler/dpl22 serial 24GiB 2T 5GB PVSO T2 private branch and equivalence on dpl23. Fresh guards, strict no spill DO_NOT_COUNT no export.
