@@ -86880,3 +86880,4 @@ epyc14: ok
 intel3: ok
 - OPS-LANE 23:25 PST trend: intel3 scratch2 565933 MB.
 - OPS-LANE 23:25 PST epyc13 canary 256 MB dsync: 2.441432410 s
+- 2026-12-19 23:28 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 66 GB of 1007, scratch2 free 666 GB, load 362.00 (hw threads 112), job threads ?/?. Redirect the next launches.
