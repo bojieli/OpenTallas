@@ -32,3 +32,17 @@ create_clock -period 833 [get_ports $computed]
 create_clock -period 833 [get_ports {data*}]
 """)
     assert ds.sdc_clock_ports(sdc) is None
+
+
+def test_only_complete_literal_clock_targets_are_evidence(tmp_path):
+    sdc = tmp_path / "6_final.sdc"
+    for command in [
+        "-name {[get_ports virtual]} -period 2",
+        "-period 2 [remove_from_collection [get_ports {clk t1}] [get_ports t1]]",
+        "-period 2 [get_ports {clk * t1}]",
+        "-period 2 [get_ports {$clock clk_t1}]",
+        "-period 2 [list [get_ports clk] [get_ports t*]]",
+        r"-period 2 [get_ports {clk \clk_t1}]",
+    ]:
+        sdc.write_text("create_clock " + command + "\n")
+        assert ds.sdc_clock_ports(sdc) is None, command

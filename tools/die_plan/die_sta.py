@@ -1151,20 +1151,36 @@ def sdc_clock_ports(sdc):
         return None
     text = Path(sdc).read_text(errors="replace").replace("\\\n", " ")
     out = set()
-    # Generated SDC uses both [get_ports {clk clk_t1 ...}] and
-    # [list [get_ports {clk}] [get_ports {clk_t1}] ...]. Keep bit suffixes.
-    ports = re.compile(r"\[\s*get_ports\s+(?:-quiet\s+)?(?:\{([^{}]*)\}|([^\s\[\]{}]+))\s*\]")
+    # A clock declaration is evidence only when its entire target is literal.
+    # Generated SDC uses either a single get_ports or a list of such selections.
+    name = r"[A-Za-z_][A-Za-z0-9_./]*(?:\[\d+\])?"
+    literal = re.compile(rf"\[\s*get_ports\s+(?:-quiet\s+)?(?:\{{\s*({name}(?:\s+{name})*)\s*\}}|({name}))\s*\]")
+    options = re.compile(r"create_clock(?:\s+(?:-name\s+[\w./-]+|-period\s+[\d.eE+-]+"
+                         r"|-waveform\s+\{[\d.eE+\s-]+\}|-add))*\s+")
     for line in text.splitlines():
         for command in line.split(";"):
-            if command.lstrip().startswith("#"):
+            command = command.strip()
+            if command.startswith("#"):
                 break
-            if not re.match(r"\s*create_clock\s", command):
+            prefix = options.match(command)
+            if not prefix:
                 continue
-            for group, single in ports.findall(command):
-                # Only literal port names provide evidence, never patterns or Tcl expressions.
-                for name in (group or single).split():
-                    if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_./]*(?:\[\d+\])?", name):
-                        out.add(name)
+            target = command[prefix.end():]
+            many = re.fullmatch(r"\[list\s+(.+)\]", target)
+            if many:
+                target = many.group(1).strip()
+            names = set()
+            while target:
+                m = literal.match(target)
+                if not m:
+                    break
+                names.update((m.group(1) or m.group(2)).split())
+                if m.end() == len(target):
+                    out.update(names)
+                    break
+                if not many or not target[m.end()].isspace():
+                    break
+                target = target[m.end():].lstrip()
     return out or None
 
 
