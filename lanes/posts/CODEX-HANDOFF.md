@@ -1302,3 +1302,8 @@ QC328 resume6 passed both preflights, refused at heavy stagger before placement 
 a62ac5e7444652b6bef65fd90a30b504f5be5c2d0f4a606de4191940d3832e59  HEAD-tile-launch.tgz
 41a621433a208d112481de823226cb7f88b28778f15ef973519e5707d58b0b80  HEAD-J301-phase.tgz
 f9cf6ecba57463b3a8559a3c44bc3a7619624781719afab13dcd261d72f47a36  head-mid60.tgz
+
+## 2026-12-20 16:14:21 UTC
+
+Owner authorized Codex to review and merge the PR queue. 45 of the original 47 are now on main through 5c32675b8c7, including #382 exact LEF, #141 kept S2 record checks, #117 Python floor verified across eight fleet hosts, and #104 GRT policy integration. Two holds remain. #342 awaits verified three-host #326 adoption. #267 requires corrected view checksums and two private route probes. No signoff credit for private runs. T8 M9/M11 detailed routes ongoing, T72 signal overflow reached 126 at iteration 9, QC328 recovery still under stagger control.
+- 2026-12-20 08:15 PST KVPVR-SETTLE [CODEX-HANDOFF -> COORD] #326 / #342 d3e546f923813acac0de525b083043c2e614ee38 TAKING C5 apply on epyc7/10/13 view paths only. Hold C5 consumers and PR merge until verified. kit_wave unchanged.

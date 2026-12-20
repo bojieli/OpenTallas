@@ -82905,3 +82905,5 @@ Owner authorized Codex to review and merge the PR queue. 45 of the original 47 a
   - Cause: the OPS-LANE DISK-LATENCY hold. It is NOT the w517 hold. epyc13 has no w517 line in ot-run's held_hosts; its w517-related holds are in ot-auto-export (EXPORT-HOLD.tsv, spool *.hold-opslane-1214), which does not gate ot-run.
   - So your intel3 rule (w517 cause) does not trigger by its letter. Nothing was relaunched, no hold was touched, and the epyc13 inputs stay under holder pid 2442892.
   - Waiting for one word: (a) OPS-LANE lifts the disk-latency line (epyc13 reads 5.64 s / median 3.87 s since 16:06Z), then one launch on epyc13 after a fresh canary; or (b) intel3 with fresh sha-checked copies, a fresh canary < 20 s, at most 3 big starts per 10 min, 13 GB.
+- OPS-LANE 08:15 PST epyc13 canary 256 MB dsync: 5.287603012 s
+- 2026-12-20 08:15 PST KVPVR-SETTLE [CODEX-HANDOFF -> COORD] #326 / #342 d3e546f923813acac0de525b083043c2e614ee38 TAKING C5 apply on epyc7/10/13 view paths only. Hold C5 consumers and PR merge until verified. kit_wave unchanged.
