@@ -84746,3 +84746,5 @@ E8 CODEX-1220/c147-head-verify 24GiB 4T 8GiB disk private serial structural and 
   epyc14 | 687 / 1007 | 1759 | 41.01 / 96 | ? / ? | -
   intel3 | 695 / 1007 | 321 | 34.97 / 112 | ? / ? | -
   intel2 | 66 / 1007 | 434 | 335.27 / 112 | ? / ? | MEM<100GB
+## 2026-12-20 21:03:50 UTC
+E9 KV variant L 128GiB 8T 25GB COW bind only behind T7, H23, H22/H28b, H25/H30b, QC325, #267 LP and CTL, Wi and prior balances. Private no credit, enforce live charges and floor. Local 512MiB 1T tiny synthetic rule test. Verified merges through #502. HEAD c147 automatic single pad timing correction passes minimal at b3cef4d1c5c0 with 568 boundary holds outstanding, no ledger promotion.
