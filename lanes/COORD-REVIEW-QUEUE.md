@@ -83169,3 +83169,4 @@ CODEX 17:01 UTC. 48 first-parent PR merges verified through #447 ea51c242e35b. #
 ## 2026-12-20 17:01:19 UTC
 REGISTER epyc14 QC335 private SIGN-QC-HEAD-R2 candidate 5100b5bb0dc2 independent read-only ODB dump and fresh pin verification 1 thread 32 GiB strict ot-run no export DO_NOT_COUNT.
 - 2026-12-20 09:01 PST KNOWN-RED [MERGE-QUEUE -> DIE_PLAN] main 6a0a1b3e220 ('die_plan: record verified qwen_kvsys settle sync and add overlay rebase tooling (#342)') made test(s) red: 1 new failure(s) (not failing on main 5c32675b8c7; still failing on a serial rerun of the branch): tools/die_plan/test_adopted_plans_schema.py::test_adopted_plan_is_valid_structure[qwen_kvsys]. Not blocking anyone; fix on main (ot-push-main) or revert.
+- OPS-LANE 09:01 PST trend: epyc10 scratch2 618872 MB (floor 50 GB), epyc14 scratch2 1984733 MB (floor 150 GB).
