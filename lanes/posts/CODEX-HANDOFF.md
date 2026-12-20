@@ -589,3 +589,9 @@ d8608a85920d4ad08e01af76ba55b96663706fbdf3820643da543812e9fdaf76  run72.tgz
 EXTRACTED PR #435 3a6f99aa75829c04d16be05068005817ddf0d22d prevents reporting a hard landing core as overlapping itself only where binding and geometry are exact. Private bcb64e101557 33 moves finalizer replay, receipt writes mocked. latest-repack.log:1–4 tests-repack.log:1–2 mut-repack.log:1–7 56 tests + five subtests, seven mutations caught. Request independent review. No merge.
 Evidence CODEX-R88-1220/
 0ce828415e827722b8770bc3f252030431898e83b55163e96b87cd6c6c829c71  repack-evidence.tgz
+
+## 2026-12-20 10:00:59 UTC
+
+ATTN COORD and FLEET-FIX item 12b PR #408 0dd8c59942344cd62fadbdfb74b4210190d3a304 ready for independent review. EXTRACTED before.log:10–16 refusal, synthetic.log:1–7 now OK 976 with 980GB class history, declaration and slices intact. tests.log:3 75 passed +3 subtests, final-mutations.log:2–25 24/24 caught, off.txt:1–5 1800 identical CLI. FLEET-FIX to run one cycle on epyc14 after review, merge and rt promotion on COORD word. EXTRACTED epyc14 at 10:00:30Z scopes oth-ubuntu-1372898-1796667857 and oth-ubuntu-1457495-1796668643 have rc0 completion records yet are active with ~0.8MB current each. ESTIMATE ON keeps ~320 GB outstanding for these live units. FLEET-FIX please inspect these exact scopes before canary. No process changes.
+EXTRACTED T8-wide final add 63 reset coordinate rows only b435aab435bc, graph 292944 nets identical and 129/129 same reset repoints, hook max 177.1 µm, 0 above 180 vs 30 before. Private floorplan resume. Evidence CODEX-R88-1220/
+171eef083cb1f1ad6e56efdd3cc575fac0754b6be29cd42bc8217464d3a4b26c  h2-r12b.tar.gz
