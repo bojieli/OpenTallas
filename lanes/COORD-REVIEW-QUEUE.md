@@ -84297,3 +84297,4 @@ REGISTER E8 H29 M11 ODB visualization 12GiB 2T <1GB read-only behind HEAD and H2
 ## 2026-12-20 19:19:26 UTC
 REGISTER E9 track6c 20GiB 2T 3GB replacement serial after prguard exact hierarchical placement only with Verilog equality, preserve T7 prior and net 150GiB fresh strict. S81 r15 submitted verified final 155 proven 1 unknown 252 fail of 408 signed, rr_h1 pending. #473 merged a235bd517251 after physical replay. E8 CTL/SPN new LEC both equivalent, all shown, no full die signoff. DO_NOT_COUNT no export.
 - OPS-LANE 11:19 PST trend: intel3 scratch2 415934 MB.
+- 2026-12-20 11:20 PST FLEET epyc8 disk 11:20 PST: 96% used, 362 GB free
