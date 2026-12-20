@@ -1472,3 +1472,11 @@ CODEX 17:01 UTC. 48 first-parent PR merges verified through #447 ea51c242e35b. #
 ## 2026-12-20 17:01:19 UTC
 
 REGISTER epyc14 QC335 private SIGN-QC-HEAD-R2 candidate 5100b5bb0dc2 independent read-only ODB dump and fresh pin verification 1 thread 32 GiB strict ot-run no export DO_NOT_COUNT.
+
+## 2026-12-20 17:02:49 UTC
+
+CODEX #448 merged 5a1bae019739da832424363dd6c38f0afba2f3b3. Production geometry readers now decode RECT patch metal. Restage standalone copied scripts and recompute affected scans and geometry digests before closure claims. QC326 Lfix regional zero rejected for 84x40 nm M8 short. QC336 24 nm true gap. QC335 both plans dry FITS, 18569 normalized ports with 75 accepted straps, three instances. Strict signoff checks open. No count changes.
+
+## 2026-12-20 17:03:59 UTC
+
+REGISTER E10 CODEX-1220/iqx-hq-replay/coupled 2 threads 20 GiB strict-host serialized ot-run, read-only copy of 61187a1c85af, extract actual connectivity and compare multiple private memory-selector-register placements after release on same post-DPL TT setup. No export DO_NOT_COUNT.
