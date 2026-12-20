@@ -85001,3 +85001,4 @@ PEAK_RAMP_CHARGE=1 deployment (PR #408): undeployed; do not deploy.
   - epyc7 pid 1658195 345 h lane COL-BFT (last post 321 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 344 h lane CODEX-H2 (last post 339 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 344 h lane QC-WAVE (last post 342 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
+- 2026-12-19 19:17 PST FLEET watch: epyc7 MemAvailable 8.6% (line 10%, level 1). Top 3 by memory: 52 GB /prd-s2eco-dp_kv3_pv_v3e-3002386 paused=false oth-ubuntu-4171350-1797689479;45 GB /prd-s2eco-dp_kv3_pc_v1__cl7f648944__r8422a4b86-935835 paused=false oth-ubuntu-1815143-1797699095;44 GB /prd-s2eco-dp_ot_s81sl_leaf__t34-3030672 paused=false oth-ubuntu-2770874-1797700124; No action by me.
