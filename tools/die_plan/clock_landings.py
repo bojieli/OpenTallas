@@ -2664,7 +2664,8 @@ class Landings:
                     # DIE-KV-32 10-29 face_guard 'shared': cland_start drives the internal ring/landing loads (44-678
                     # on KV io_cor/io_ft/hub_Ei), so the pin takes its OWN face flop u_cland_tstart_o, the same form
                     # as u_cland_fstart_<b> (d = start's D-side, start's raw reset): equal to cland_start every cycle.
-                    logic.append(f"    ot_dp_landing_relay u_cland_tstart_o (.clk(clk), .rst_raw_n(cland_start_raw), "
+                    tstart_raw = self._branch_raw(tn, "tstart", "cland_start_raw")
+                    logic.append(f"    ot_dp_landing_relay u_cland_tstart_o (.clk(clk), .rst_raw_n({tstart_raw}), "
                                  f".d(cland_start_d), .q({START_PIN_OUT}));")
                 else:
                     logic.append(f"    assign {START_PIN_OUT} = cland_start;")
