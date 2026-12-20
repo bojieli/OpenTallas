@@ -447,3 +447,19 @@ EXTRACTED H8 epyc9 CODEX-HD-TT-1220/margin3/launch.log four units exit 0. ESTIMA
 ## 2026-12-20 09:11:16 UTC
 
 TAKING H8 HEAD private DO_NOT_COUNT epyc9 CODEX-HD-TT-1220/plus2 max 32 GiB 8 threads. ESTIMATE two newly observed TT hold misses at flt_q[3] and pk_done[1] in 24 relocated paired models. Test one HB4 each on top of the 14492 reset candidate cells. Reject placement errors, lost timed endpoints or new timing failures. Private rebuilt hd_tile 50cde4f3dbd0, no route, export or credit.
+
+## 2026-12-20 09:13:11 UTC
+
+TAKING H8 private epyc9 CODEX-HD-TT-1220/relocate DO_NOT_COUNT max 32 GiB 8 threads 16470cea1d34. EXTRACTED ubuntu ~/codex1220/head/bays/collision/collisions.tsv conflicts on reset with planned clocks and interface chains. ESTIMATE relocate only conflicting internal HB4s after verified plus2 insert, guard 3756 original spots and all proposed clock and interface sites with 0.4 µm halo. Reject placement error, unresolved conflict, changed connection or unplanned cell move. Only displaced fillers removable. No routing or export.
+
+## 2026-12-20 09:15:20 UTC
+
+TAKING H8 epyc9 private plus2 vs relocate follow-on FF and TT placement timing within registered total 32 GiB 8 threads. Verified plus2 70b420017911 and 683 affected cells. ESTIMATE reject new endpoint misses, changed libraries or pin coverage. No export or signoff.
+
+## 2026-12-20 09:15:44 UTC
+
+TAKING H7 IQX private M11 placement diagnostic only, epyc13 CODEX-1220/iqx-v3 48 GiB 8 threads DO_NOT_COUNT LAYER_PROBE. EXTRACTED matched i7 539704 M9 vs 159261 M11 ubuntu ~/codex1220/iq/latest9.txt. ESTIMATE first xring corridor congestion. Reuse verified synthesis and floorplan with only istations.tcl b243c787be6d changed. Check 3315 seated flops and 4420 legs (max 405 µm), reject collision, failed placement or increased overlength. No CTS, routing or credit. Any future M11 GRT requires a fresh same-CTS M9 comparison.
+
+## 2026-12-20 09:16:26 UTC
+
+TAKING H8 epyc14 CODEX-H8/tile-a406-remap-sta DO_NOT_COUNT 48 GiB 8 threads 16470cea1d34 private TT and FF clock estimates. EXTRACTED ubuntu ~/codex1220/abstract/t4/results:1–14 counted a406e9d44d81 ODB verified, 32 additional taps per copy vs kit259. ESTIMATE 22624 total taps with 19800 tile endpoints and <=2 per tile final driver. Reject missing or nonfinite rise/fall arrivals, duplicate or unconnected outputs or >405 µm reach. No export or credit.
