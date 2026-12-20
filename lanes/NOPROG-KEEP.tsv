@@ -36,3 +36,4 @@ lepe_nh_mus_t1_live/m11	S81-DSDV-PREFLOOR	dsdv_slice_lepe_nh_mus_C__t1 live-plan
 t6_live_e8/m11	S81-DSDV-PREFLOOR	COORD 12-19: t6 live-plan regen M11 arm moved to epyc8 (resumed from synth); keep
 t6_live_e8/m9	S81-DSDV-PREFLOOR	COORD 12-19: t6 live-plan regen M9 same-placement arm (epyc8); keep
 t1x_strict/m9	S81-DSDV-PREFLOOR	COORD 12-19: strict M9 re-measure for exception row dsdv_slice_c1x_C__t1 (PR #398); keep
+t4_live_m11	S81-DSDV-PREFLOOR	COORD 12-19/20: dsdv_slice_c1x_C__t4 live-plan baseline M11 arm (measurement, from its own placement); keep
