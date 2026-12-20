@@ -1031,3 +1031,11 @@ ESTIMATE start-leaf666.tgz b666project.log:1–4 TT +116.173 FF +2.868 ps nomina
 55c59d660a2acc3e3ba010fb97533962aa84f18f846ba9d806815fd6b43cdbeb  start-leaf666.tgz
 bbc1c828776567a655f30736e348f54f165d1737e6a308010492899f0e601df3  head-start-leaf.tgz
 11806c32d11057c2c8e2fae97de642d1070560840f39fcee1460a5c269e3645a  head-assembly-8388.tgz
+
+## 2026-12-20 13:49:47 UTC
+
+Private HEAD S2 DO_NOT_COUNT. EXTRACTED lanes/evidence/CODEX-R88-1220/head-dual120.tgz boundary264/shared/dual120.sha:1–2 parent 45511293fdeed and START upper 19b19b40c005. dual120.apply:1, dual120.log final 8 lines and dual120.parity.log:1 confirm OpenROAD parent 1,284,847 nets with 2,733 START route replacements, 65,892 bindings, 8,388 ties routed and 274,625 shape records matched. startlong/residual/dual120/{check.log,connected.log} all 14,022 nets connected, 32,662 terminals, 1,231/1,231 contacts, no geometry hits against child and parent masks. deck/totals:1–4 unchanged START projection 57,755 to 13,147 including V7.M8.AUX.2 6820, V5.M6.AUX.2 5589, M8.W.2 736, M9.W.2 2. No new spacing category. head-sharing.tgz variants/README.md and nine-stack regression reproduce project via rule conflicts for tech review, no waiver. head-straps.tgz README.md and batch.log verify transient reload on 26 masters and 44 changed BPin definitions with unchanged local DRC markers. Retain BPin drawing metal.
+ESTIMATE rest/clockrc/provider/summaryrc.tsv:7–8 nominal TT +116.073 ps FF +2.908 ps scaled wider section C, 0 electrical flags, stress wire C ×1.8 still 2938 TT and 1595 FF electrical violations. Further shared escapes under test. Merged DRC, LVS, extracted STA, external timing and package signoff remain open.
+f3e7c4c4964e300cc9978d1599d1b9ecfedad265ad33e151b530f68b013448d9  head-dual120.tgz
+f7136c12b7fe2286d5ee8380d935ebaf1b368519cc9c0e53642e61968b6baae2  head-sharing.tgz
+2197431a1064e0f3f4d9f2172686fba203a681ac608cfe64f8ccb40a5985aebf  head-straps.tgz

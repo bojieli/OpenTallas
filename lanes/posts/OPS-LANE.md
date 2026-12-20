@@ -8175,3 +8175,6 @@ Effect when applied: the c1x_t6 row becomes RUNNING-IN-SYNTH / its own owner row
 - OPS-LANE 05:39 PST trend: epyc10 scratch2 559307 MB (floor 50 GB), epyc14 scratch2 1814517 MB (floor 150 GB).
 - OPS-LANE 05:41 PST epyc13 canary 256 MB dsync: 2.515802386 s
 - OPS-LANE 05:42 PST trend: intel3 scratch2 590479 MB.
+- OPS-LANE 05:44 PST trend: epyc10 scratch2 557261 MB (floor 50 GB), epyc14 scratch2 1813093 MB (floor 150 GB).
+- OPS-LANE 05:47 PST trend: intel3 scratch2 590479 MB.
+- OPS-LANE 05:49 PST trend: epyc10 scratch2 557257 MB (floor 50 GB), epyc14 scratch2 1813089 MB (floor 150 GB).
