@@ -145,10 +145,11 @@ def apply_aliases(rows, aliases):
     return rows
 
 
-def pin_scan_line(rows, lanes):
+def pin_scan_line(rows, lanes, done=None):
     """R22 12-08: how many counted units the pin-aware short scan has read; the others are pending, not dropped"""
     from routed_tier import pin_sweep
-    done = pin_sweep(lanes)
+    if done is None:
+        done = pin_sweep(lanes)
     one = [r for r in rows if r["stage1"] == "yes" and r["die"] != "HBM"]
     nodb = sum(not r["odb_sha256"] for r in one)
     covered = sum(r["odb_sha256"] in done for r in one if r["odb_sha256"])
@@ -767,18 +768,20 @@ def roster_text(rows, items, lanes):
     return "\n".join(out) + "\n"
 
 
-def proven_counts(rows, lanes):
+def proven_counts(rows, lanes, done=None):
     """(counted units whose database has a pin-aware scan with shorts 0, counted units): R40 11, stage 1 is proven only for these"""
     from routed_tier import pin_sweep
-    done = pin_sweep(lanes)
+    if done is None:
+        done = pin_sweep(lanes)
     one = [r for r in rows if r["stage1"] == "yes" and r["die"] != "HBM"]
     return sum(done.get(r["odb_sha256"]) == 0 for r in one if r["odb_sha256"]), len(one)
 
 
-def unscanned_by_die(rows, lanes):
+def unscanned_by_die(rows, lanes, done=None):
     """R50-21: counted units (stage 1, four dies) without a pin-aware scan with shorts 0 on their database, per die; 'name' text for the headline"""
     from routed_tier import pin_sweep
-    done = pin_sweep(lanes)
+    if done is None:
+        done = pin_sweep(lanes)
     c = Counter(r["die"] for r in rows if r["stage1"] == "yes" and r["die"] != "HBM" and (not r["odb_sha256"] or done.get(r["odb_sha256"]) != 0))
     return "%d (%s)" % (sum(c.values()), ", ".join("%s %d" % (s, c.get(s, 0)) for _, s in DIES[:4]))
 
@@ -1088,6 +1091,24 @@ def pin_scan_wanted(items):
                    if c.get("reason") in PIN_SCAN_REASONS and c.get("plan", "current") == "current"})
 
 
+def publish_scan_requests(items, rows, swept):
+    """R86 P30: queue each counted ODB on first publication and until swept.
+    Preserve gate requests. The pinsweep worker keys jobs by database SHA.
+    A nonzero result is a finding, not a missing scan.
+    """
+    wanted = pin_scan_wanted(items)
+    requested = {sha for _, _, sha in wanted}
+    active = {short: die for die, short in DIES[:4]}
+    for row in rows:
+        die = active.get(row["die"])
+        sha = row.get("odb_sha256") or ""
+        if (die and row["stage1"] == "yes" and HEX64_RE.fullmatch(sha)
+                and sha not in swept and sha not in requested):
+            wanted.append((die, row["unit"], sha))
+            requested.add(sha)
+    return sorted(wanted)
+
+
 def die_fit_fits(path):
     """lanes/DIE-FIT.tsv (die, unit, stage1, signed, db 12 hex, verdict, ...) -> {(die, unit, db12)} of the rows whose verdict is FITS.  A missing file is an EMPTY set (no swap
     via a DIE-BOUND pin without a FITS row: fail closed), not 'no requirement'."""
@@ -1182,7 +1203,9 @@ def _write_locked(items, cache_path, coord, stamp=None):
         ["\t".join(COLS)] + ["\t".join(str(r.get(k, "")).replace("\t", " ") for k in COLS) for r in rows]) + "\n")
     note = held_note(lanes)
     _put(lanes / ".tally.last", (lanes / "STAGE1-TALLY.tsv").read_text())
-    _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + repair_ledger.summary_line(lanes.parent) + per_day_lines(lanes) + pin_scan_line(rows, lanes) + cell_pins_line(rows, lanes) + explorer_numbers(rows, lanes) + alias_line(lanes) + old_stack_line(rows, lanes) + wire_census_line(rows) + grt_layer_line(rows, lanes)
+    from routed_tier import pin_sweep
+    swept = pin_sweep(lanes)
+    _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + repair_ledger.summary_line(lanes.parent) + per_day_lines(lanes) + pin_scan_line(rows, lanes, swept) + cell_pins_line(rows, lanes) + explorer_numbers(rows, lanes) + alias_line(lanes) + old_stack_line(rows, lanes) + wire_census_line(rows) + grt_layer_line(rows, lanes)
          + tally_marks.provisional_waiver_line(lanes) + tally_marks.summary_lines(rows) + tally_marks.unknown_after_drop_line([r for r in rows if r["die"] != "HBM"]) + tally_marks.three_number_table(rows) + summary_text(rows, stamp) + note)
     _put(lanes / "CANDIDATES-WAITING.tsv", "# %s die\tunit\tcounted record\tcandidate record\tcandidate database\ttier of the candidate\tgenerated (swap_allowed.py list-waiting)\n" % stamp
          + "".join("\t".join(w[:2] + (w[2], w[3], w[4], w[5], w[6])) + "\n" for w in waiting))
@@ -1194,8 +1217,8 @@ def _write_locked(items, cache_path, coord, stamp=None):
     _put(pp, tally_marks.marks_progress(pp.read_text() if pp.exists() else "", mcnt, stamp, tally_marks.marks_jobs(lanes)))
     _put(lanes / "STAGE1-EVIDENCE-SCANS.tsv", evidence_scan_text(rows, lanes, stamp))
     _put(lanes / "SIGNED-DAILY.tsv", daily_signed(lanes))
-    wanted = pin_scan_wanted(items)
-    _put(lanes / "PIN-SCAN-WANTED.tsv", "# %s exports not taken in until a pins-only scan of the database is in the sweep results: die element db_sha256\n" % stamp
+    wanted = publish_scan_requests(items, rows, swept)
+    _put(lanes / "PIN-SCAN-WANTED.tsv", "# %s pins-only sweeps requested for waiting exports and counted databases without a sweep: die element db_sha256\n" % stamp
          + "".join("\t".join(w) + "\n" for w in wanted))
     unread = sorted({(c.get("die") or "", c.get("element") or "", c.get("odb_sha256") or "") for c in items
                      if c.get("reason") == "outline of this database not read" and c.get("plan", "current") == "current"})
@@ -1204,8 +1227,8 @@ def _write_locked(items, cache_path, coord, stamp=None):
     _put(lanes / "REPLICATION.tsv", replication_text(rows, stamp))
     _put(lanes / "COLUMN-ROSTER.tsv", roster_text(rows, items, lanes))
     _put(lanes / "PUBLISHED-COUNT.txt", published_text(rows, stamp, run, hashes,
-                                                      time.strftime("%Y-%m-%d %H:%M", time.localtime(scanned)) if scanned else "unknown", proven_counts(rows, lanes),
-                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes), drift) + tally_marks.provisional_waiver_line(lanes) + per_day_lines(lanes))
+                                                      time.strftime("%Y-%m-%d %H:%M", time.localtime(scanned)) if scanned else "unknown", proven_counts(rows, lanes, swept),
+                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes, swept), drift) + tally_marks.provisional_waiver_line(lanes) + per_day_lines(lanes))
     _put(lanes / ".tally.scan", "%f\n" % scanned)
     return rows
 

@@ -2255,3 +2255,40 @@ def test_the_evidence_allow_list_and_a_real_file_outside_the_tree(tmp_path):
         row, _ = swap_allowed.append(tmp_path / "w" / "lanes", "KV", "a", r2, "gate PASS %s ok" % cite, index=idx, coord=root, write=False)
         assert row.split("\t")[-1] == cite
 
+
+
+def test_first_count_requests_scan_and_retries_until_result(tmp_path):
+    lanes = seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    db = "b" * 64
+    items = [item("b", record="a" * 64, odb_sha256=db)]
+
+    def publish():
+        rows = S.write(items, cache, tmp_path, "now")
+        assert by_unit(rows)["b"]["stage1"] == "yes"
+        return (lanes / "PIN-SCAN-WANTED.tsv").read_text().splitlines()[1:]
+
+    expected = ["qwen_kvsys\tb\t" + db]
+    assert publish() == expected
+    assert publish() == expected
+    directory = lanes / T.PIN_SWEEP
+    directory.mkdir(parents=True)
+    result = directory / (db + ".json")
+    result.write_text('{"shorts":0}')
+    assert publish() == expected  # scanner did not inspect pins
+    result.write_text('{"shorts":0,"pin_shapes":11}')
+    assert publish() == []
+
+
+def test_scan_requests_follow_counted_odb_and_keep_gate_requests():
+    def row(unit, sha, die="HEAD", stage="yes"):
+        return dict(die=die, unit=unit, odb_sha256=sha, stage1=stage)
+
+    old, new, held, failed = [c * 64 for c in "abcd"]
+    items = [dict(die="s81", element="hold", odb_sha256=held, reason=T.NO_PIN_PAIR)]
+    rows = [row("swap", new), row("alias", new), row("shared", held),
+            row("bad", failed), row("parked", "e" * 64, "HBM"), row("missing", ""),
+            row("invalid", "xyz"), row("pending", "f" * 64, stage="no")]
+    assert S.publish_scan_requests(items, rows, {old: 0, failed: 1}) == [
+        ("s81", "hold", held), ("s81_head", "swap", new)]
