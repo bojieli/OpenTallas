@@ -2494,6 +2494,7 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-20 08:57:26	renewed-glider	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/halo_v5n/work/gen/kv3_pv_v5n:route	0	61	no	-
 2026-12-20 09:04:32	loved-redfish	-	pid	450438	70	770	no	-
 2026-12-20 09:13:34	helped-puma	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_pvso_entry__t2_1219161858/gen/svc_hi_dsdv_svc_pvso_entry__t2:grt	124	1800	yes	-
+2026-12-20 09:18:18	tolerant-swine	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_lo_dsdv_svc_rs__t3_1218101304/gen/svc_lo_dsdv_svc_rs__t3:grt	124	1820	yes	-
 2026-12-20 09:25:02	helped-puma	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_pvso_entry__t1_1219164857/gen/svc_hi_dsdv_svc_pvso_entry__t1:grt	124	1800	yes	-
 2026-12-20 09:43:35	helped-puma	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_pvso_entry__t2_1219161858/gen/svc_hi_dsdv_svc_pvso_entry__t2:grt	124	1800	yes	-
 2026-12-20 09:55:02	helped-puma	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_pvso_entry__t1_1219164857/gen/svc_hi_dsdv_svc_pvso_entry__t1:grt	124	1800	yes	-
@@ -2532,3 +2533,4 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-20 15:33:58	mighty-parakeet	-	kit	/srv/opentallas-scratch2/claude/CODEX-RSW1220/arm_w/gen/svc_lo_dsdv_svc_rs_w__t1:grt	124	1808	yes	-
 2026-12-20 16:04:05	mighty-parakeet	-	kit	/srv/opentallas-scratch2/claude/CODEX-RSW1220/arm_w/gen/svc_lo_dsdv_svc_rs_w__t1:grt	124	1807	yes	-
 2026-12-20 16:34:12	mighty-parakeet	-	kit	/srv/opentallas-scratch2/claude/CODEX-RSW1220/arm_w/gen/svc_lo_dsdv_svc_rs_w__t1:grt	124	1807	yes	-
+2026-12-20 17:04:20	mighty-parakeet	-	kit	/srv/opentallas-scratch2/claude/CODEX-RSW1220/arm_w/gen/svc_lo_dsdv_svc_rs_w__t1:grt	124	1808	yes	-
