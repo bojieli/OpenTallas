@@ -88377,3 +88377,4 @@ H8 critical integration finding, private v9 shell only. EXTRACTED geometry lanes
 TAKING IQX epyc10 CODEX-1220/iqx-router-release 96 GiB 8 threads strict ot-run + 1 GiB holder, private stage 1 M11 LAYER_PROBE DO_NOT_COUNT OT_AUTO_EXPORT=0 through GRT on 0ccf995aeaef. ESTIMATE reviewed cross-core path from g_v to gv_q and fence drift, test membership correction isolated from lanes experiment. Source and checks lanes/evidence/CODEX-R88-1220/iqroot-launch.tgz README.md:1–9 plus iqroot-launch-proof.tgz. Resume donor synth and floorplan checkpoints, new placement. No ledger request.
 7b871186e6e16fc0be6568cfc7a9063dbeb8da1cd2019d730ec05eb37b79c8cb  iqroot-launch.tgz
 dd175bd98107ca779d014fab2ca65051a8f1a0de718f90a54a17ab4cdbfe9f5d  iqroot-launch-proof.tgz
+- 2026-12-20 11:24 UTC: dsdv_slice_c1x_C__t4 M9 GRT-only arm stage guard: 2026-12-20T11:24:11Z STAGE-GUARD: 90 min without a GRT log; last: new=[] sha=ed0f0896b555 grt=
