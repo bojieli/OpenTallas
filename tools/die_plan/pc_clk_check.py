@@ -70,8 +70,9 @@ def check(path):
                     real.append((g.getTechLayer().getName(), place((box.xMin(), box.yMin()), orient, m.getWidth(), m.getHeight(), r)))
         net = term.getNet()
         wire = []
-        if net and net.getWire():
-            itr.begin(net.getWire())
+        native = net.getWire() if net else None
+        if native:
+            itr.begin(native)
             while itr.getNextPath(wp):
                 while itr.getNextShape(ps):
                     s = ps.shape
@@ -83,6 +84,21 @@ def check(path):
                                                               s.xMin() + b.xMax() - ox, s.yMin() + b.yMax() - oy)) for b in bs]
                     elif s.getTechLayer():
                         wire.append((s.getTechLayer().getName(), (s.xMin(), s.yMin(), s.xMax(), s.yMax())))
+            # dbWirePathItr skips RECT. The four signed offsets start at the decoder index.
+            dec = odb.dbWireDecoder()
+            dec.begin(native)
+            for _op_index in range(native.length() + 1):
+                op = dec.next()
+                if op == dec.END_DECODE:
+                    break
+                if op == dec.RECT:
+                    j = dec.getJunctionId()
+                    x, y = dec.getPoint()
+                    dx0, dy0, dx1, dy1 = (native.getData(j + i) for i in range(4))
+                    patch = (x + min(dx0, dx1), y + min(dy0, dy1), x + max(dx0, dx1), y + max(dy0, dy1))
+                    wire.append((dec.getLayer().getName(), patch))
+            else:
+                raise RuntimeError("wire decoder exceeded opcode count")
         rows.append(dict(inst=inst.getName(), master=m.getName(), real_rects=len(real), wire_shapes=len(wire),
                          reaches_real_pin=any(L == L2 and hit(b, r) for L, b in wire for L2, r in real)))
     return dict(schema="opentallas.pc_clk_check.v1", db=path, db_sha256=sha256_file(path), instances=n, open=sum(not r["reaches_real_pin"] for r in rows),

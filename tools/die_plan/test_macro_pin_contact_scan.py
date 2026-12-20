@@ -107,7 +107,7 @@ class _Inst(_Named):
 class _Net(_Named):
     def __init__(self, name, shapes=None):
         super().__init__(name)
-        self.wire = types.SimpleNamespace(shapes=shapes) if shapes is not None else None
+        self.wire = types.SimpleNamespace(shapes=shapes, length=lambda: 1) if shapes is not None else None
 
     def getWire(self): return self.wire
     def getSigType(self): return "SIGNAL"
@@ -139,9 +139,9 @@ def fake_odb(block):
             return True
 
     class Dec:
-        PATH = 1
-        def begin(self, w): pass
-        def next(self): return 1
+        PATH, END_DECODE, RECT = 1, 2, 3
+        def begin(self, w): self.ops = iter((self.PATH, self.END_DECODE))
+        def next(self): return next(self.ops)
         def getWireType(self): return "FIXED"
 
     mod = types.ModuleType("odb")

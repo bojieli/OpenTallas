@@ -36,7 +36,7 @@ def judge(pins):
     return recs, sum(all(v) for v in by.values()), len(by), sum(r["ok"] for r in recs), len(recs)
 
 
-def net_shapes(odb, net):
+def net_shapes(odb, net, pin=None):
     out, wlen = [], 0
     w = net.getWire()
     if not w:
@@ -49,6 +49,26 @@ def net_shapes(odb, net):
             out.append((s.xMin(), s.yMin(), s.xMax(), s.yMax()))
             if not s.isVia():
                 wlen += max(s.xMax() - s.xMin(), s.yMax() - s.yMin())
+    # A patch can complete a pin landing without adding a centre-line length.
+    # Check against actual port metal so a patch on another layer cannot connect it.
+    if pin is not None:
+        ports = list(pin.getGeometries())
+        dec = odb.dbWireDecoder()
+        dec.begin(w)
+        for _op_index in range(w.length() + 1):
+            op = dec.next()
+            if op == dec.END_DECODE:
+                break
+            if op == dec.RECT:
+                j = dec.getJunctionId()
+                x, y = dec.getPoint()
+                dx0, dy0, dx1, dy1 = (w.getData(j + i) for i in range(4))
+                patch = (x + min(dx0, dx1), y + min(dy0, dy1), x + max(dx0, dx1), y + max(dy0, dy1))
+                if any(layer.getName() == dec.getLayer().getName()
+                       and touches([patch], (r.xMin(), r.yMin(), r.xMax(), r.yMax())) for layer, r in ports):
+                    out.append(patch)
+        else:
+            raise RuntimeError("wire decoder exceeded opcode count")
     return out, wlen
 
 
@@ -72,7 +92,7 @@ def main():
             if n is None:
                 pins.append(dict(inst=nm, pin=it.getMTerm().getName(), net="", terms=2, shapes=[], box=(0, 0, 0, 0)))
                 continue
-            sh, _ = net_shapes(odb, n)
+            sh, _ = net_shapes(odb, n, it)
             pins.append(dict(inst=nm, pin=it.getMTerm().getName(), net=n.getName(), terms=len(n.getITerms()) + len(n.getBTerms()), shapes=sh,
                              box=(b.xMin(), b.yMin(), b.xMax(), b.yMax())))
     recs, cok, ctot, pok, ptot = judge(pins)

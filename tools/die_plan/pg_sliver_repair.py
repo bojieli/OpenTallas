@@ -193,6 +193,22 @@ def collect(db, layer=LAYER):
                 if sh.isVia() or sh.getTechLayer() is None or sh.getTechLayer().getName() != layer:
                     continue
                 foreign.append((net.getName(), (sh.xMin(), sh.yMin(), sh.xMax(), sh.yMax()), "wire|" + net.getName()))
+        # dbWirePathItr skips RECT. The four signed offsets start at the decoder index.
+        dec = odb.dbWireDecoder()
+        dec.begin(wr)
+        for _op_index in range(wr.length() + 1):
+            op = dec.next()
+            if op == dec.END_DECODE:
+                break
+            if op == dec.RECT:
+                j = dec.getJunctionId()
+                x, y = dec.getPoint()
+                dx0, dy0, dx1, dy1 = (wr.getData(j + i) for i in range(4))
+                patch = (x + min(dx0, dx1), y + min(dy0, dy1), x + max(dx0, dx1), y + max(dy0, dy1))
+                if dec.getLayer().getName() == layer:
+                    foreign.append((net.getName(), patch, "wire|" + net.getName()))
+        else:
+            raise RuntimeError("wire decoder exceeded opcode count")
     return pg, foreign, same, handles
 
 

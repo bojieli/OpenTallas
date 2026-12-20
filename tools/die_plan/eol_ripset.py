@@ -339,6 +339,17 @@ def netinfo_from_odb(odb_path, marks):
                     s = ps.shape
                     if not s.isVia():
                         top = max(top, lvl(s.getTechLayer().getName()))
+            # A patch on the upper landing also sets the reroute ceiling.
+            dec = odb.dbWireDecoder()
+            dec.begin(w)
+            for _op_index in range(w.length() + 1):
+                op = dec.next()
+                if op == dec.END_DECODE:
+                    break
+                if op == dec.RECT:
+                    top = max(top, lvl(dec.getLayer().getName()))
+            else:
+                raise RuntimeError("wire decoder exceeded opcode count")
         gt = max([lvl(g.getLayer().getName()) for g in net.getGuides()] or [0])
         out[n] = dict(clock=str(net.getSigType()) == "CLOCK", top_wire="M%d" % top if top else "", top_guide="M%d" % gt if gt else "")
         out[n].update(clock_load_info(net))

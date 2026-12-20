@@ -75,6 +75,7 @@ proc pvb_mark {layer x0 y0 x1 y1} {
     }
   }
 }
+set pvb_dec [odb::dbWireDecoder]
 set pvb_it [odb::dbWirePathItr]; set pvb_path [odb::dbWirePath]; set pvb_ps [odb::dbWirePathShape]
 foreach n [$pvb_blk getNets] {
   if {[$n getName] eq "VSS"} continue
@@ -104,6 +105,21 @@ foreach n [$pvb_blk getNets] {
         if {$t eq "M6" || $t eq "M7"} { pvb_mark $t [$sh xMin] [$sh yMin] [$sh xMax] [$sh yMax] }
       }
     }
+  }
+  # dbWirePathItr omits DEF RECT. Decode offsets at the current reference point.
+  set patch_budget [expr {[info exists ::env(OT_WIRE_DECODE_MAX_OPS)] ? $::env(OT_WIRE_DECODE_MAX_OPS) : max(1000, [$w length] + 16)}]
+  $pvb_dec begin $w
+  while {[set op [$pvb_dec next]] != $odb::dbWireDecoder_END_DECODE} {
+    if {[incr patch_budget -1] < 0} {error "wire decoder did not reach END_DECODE"}
+    if {$op != $odb::dbWireDecoder_RECT} continue
+    set j [$pvb_dec getJunctionId]
+    lassign [$pvb_dec getPoint] px py
+    set dx0 [$w getData $j]; set dy0 [$w getData [expr {$j+1}]]
+    set dx1 [$w getData [expr {$j+2}]]; set dy1 [$w getData [expr {$j+3}]]
+    set x0 [expr {$px + min($dx0,$dx1)}]; set x1 [expr {$px + max($dx0,$dx1)}]
+    set y0 [expr {$py + min($dy0,$dy1)}]; set y1 [expr {$py + max($dy0,$dy1)}]
+    set layer [[$pvb_dec getLayer] getName]
+    if {$layer in {M6 M7}} { pvb_mark $layer $x0 $y0 $x1 $y1 }
   }
 }
 set pvb_n 0; set k 0

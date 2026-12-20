@@ -85,6 +85,23 @@ def wire_geometry(net):
                 raise ValueError("clock via needs exactly two routing enclosures")
             bonds.append(tuple(pieces))
             records.append(("via", via.getName(), x, y))
+    # dbWirePathItr skips RECT. The four signed offsets start at the decoder index.
+    dec = odb.dbWireDecoder()
+    dec.begin(wire)
+    for _op_index in range(wire.length() + 1):
+        op = dec.next()
+        if op == dec.END_DECODE:
+            break
+        if op == dec.RECT:
+            j = dec.getJunctionId()
+            x, y = dec.getPoint()
+            dx0, dy0, dx1, dy1 = (wire.getData(j + i) for i in range(4))
+            patch = (x + min(dx0, dx1), y + min(dy0, dy1), x + max(dx0, dx1), y + max(dy0, dy1))
+            # Patches can connect metal, but cannot substitute for access segments.
+            nodes.append((dec.getLayer().getName(), patch))
+            records.append(("patch", dec.getLayer().getName(), *patch))
+    else:
+        raise RuntimeError("wire decoder exceeded opcode count")
     return nodes, bonds, records, segments
 
 
