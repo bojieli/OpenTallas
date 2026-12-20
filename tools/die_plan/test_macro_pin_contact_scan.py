@@ -417,7 +417,7 @@ def test_main_exits_0_when_the_wire_reaches_the_pin(monkeypatch, tmp_path, capsy
 
 # ------------------------------------------------------------------------------------------------ signoff: the record verdict
 def report():
-    return dict(shapes=1000, shorts=0, short_pairs=0, per_layer={"M5": {}}, sites=[], stats=dict(wired=10, fixed_wired=2))
+    return dict(scanner_version=SO.SHORT_SCAN_SCANNER_VERSION, shapes=1000, shorts=0, short_pairs=0, per_layer={"M5": {}}, sites=[], stats=dict(wired=10, fixed_wired=2))
 
 
 def stats_with(noc):

@@ -85,7 +85,7 @@ def test_negative_check_catches_80nm_tracks_and_the_old_tech(tmp_path):
 
 
 def scan(wl, pitch):
-    return dict(shapes=10, shorts=0, short_pairs=0, per_layer={}, sites=[], stats=dict(wired=5, wire_layers=wl, tech_pitch_nm=pitch))
+    return dict(scanner_version=SO.SHORT_SCAN_SCANNER_VERSION, shapes=10, shorts=0, short_pairs=0, per_layer={}, sites=[], stats=dict(wired=5, wire_layers=wl, tech_pitch_nm=pitch))
 
 
 def test_record_scan_refuses_m12_signal_and_80nm_wire():
