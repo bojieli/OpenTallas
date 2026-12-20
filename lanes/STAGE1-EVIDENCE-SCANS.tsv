@@ -1,4 +1,4 @@
-# 2026-12-20 13:47 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-20 14:16 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0	279745	279853	4750	-	-	7	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	0	330200	332316	7282	-	-	95	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
@@ -695,6 +695,7 @@ KV	kv3_hgi_v8	ffb770b4c9835a66c2dfda58f69c2655d157cd8769cdf5a4f2c5c780a527f97e	0
 KV	kv3_hroot	8c8d549758487482d1bbe20d6f42c9af02bcc2b335b0704254b3690266d52e40	0	108211	108328	5078	-	-	0	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
 KV	kv3_hub_Ei	19bb0b151d7ffaced6a10ee20239e6a8ce2559b0ac6500ce457de97d85c68aac	0	344128	344373	15893	-	-	7	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
 KV	kv3_hub_Eo	49e6b9e631df7b1cb05ca694b56f9093cac23111859fe39a0644dd07ded0963a	0	329714	330182	12944	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
+KV	kv3_hub_Wi	b46b9bd960ad74bf9f30c90964566d0e8143ba09513b9557bffa23e0e9e471d0	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 KV	kv3_hub_Wo	edf4290de338c77e911efbd4cf829c77d862b9b16deb00eb4a532e0dcfac9406	0	329793	330564	12990	-	-	17	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv3_io_cor	7eb9bcf07cd211db8da0e02cb22ef1a20aceadf8d89448d8611be012a96303cb	0	172346	172405	7612	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv3_io_cor_v1	0e5f5164187f1b6ce53bc7d08c7d0114e5772b9b9336b99aa2cde1e22522abca	0	163581	163699	6791	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
