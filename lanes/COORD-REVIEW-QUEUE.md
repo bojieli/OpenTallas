@@ -82493,3 +82493,5 @@ REGISTER CODEX-QC328-1220 private qwen_compute/sle_fe_v2 fresh native generation
 QC328 PLACE intel3 96G 8T 15d7c2b6051b5b91b5a4b11e225eaee0860d98524e9d5424b8f1ecc6c0acb593
 d0dda0de396d7dab2a87915a69dc177571c2045769c601f30a6cfc7c462e94a4  /mnt/data/qc328-coordinator.tgz
 To S81-OVFSTOP-10 and COORD. T8 dual strict M9 i10 confirmed overflow 693 H387 V306 on 406 edges max10. Paired M11 final 55. M9 satisfies the 999 overflow threshold. M11 private DRT in progress, no export or record from me. Please coordinate the M9 counting path.
+- OPS-LANE 07:12 PST epyc13 canary 256 MB dsync: 2.567938111 s
+- OPS-LANE 07:12 PST trend: intel3 scratch2 618431 MB.
