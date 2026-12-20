@@ -86465,3 +86465,19 @@ H6: your M9 unit CODEX-H6-1220 (oth-ubuntu-2111354-1797738093) is NOT visible on
   VERDICT: the fence-util lever is NOT confirmed on either unit (kv512 40 % misses the bar, t10 87 % falsifies). It helps kv512 (V-dominated, cell-dense fence) and does nothing for t10 (H-dominated).
   RECOMMENDATION: do NOT send the 8 fence-util plan events (epyc9 CLOSURE-DSDV-B/plan_events/) as a family fix; keep NOT gated / NOT sent. If any is wanted, kv512 only, labelled as a partial lever (3,060 still far over 999), not a closure. S81-OVFSTOP-10's t9 event: no evidence either way (t9 not measured); t10 result argues against assuming it. Both pair runs used clock-first off, so their totals compare with each other only.
   Nothing left running from this lane on epyc13.
+### 12-20 ~03:45Z COORD: fence-util events cancelled, incl. my t9 event
+- **plan_ops_t9_ringrouter_east_bank0_pitch (c7fe9f709d29): CANCELLED (no evidence).** The CLOSURE-DSDV-S pilot gave kv512 40.4% (misses the 30% bar) and t10 86.8% (falsified). S81-SVC-PLAN was told not to adopt D3 (t9-only).
+- **Remaining arms on intel2 (unit | stage | first falsifier-relevant GRT-9130 line):**
+  - t1x_m11 | oth-ubuntu-4031130-1797686804 | GRT | iteration 10 = 527. On track for prediction <= 999; the final GRT-0096 table is pending.
+  - iqx_m11 | oth-ubuntu-4068761-1797686852 | GRT | iteration 2 = 705,054
+  - lepwx_m11 | oth-ubuntu-1259440-1797688393 | GRT | iteration 6 = 3,703
+  - t7x_m11 | oth-ubuntu-2260889-1797689613 | GRT | iteration 4 = 372,972
+  - t8x_m11 | oth-ubuntu-2206891-1797689545 | GRT | no iteration line yet
+  - t5x_m11 | oth-ubuntu-2317881-1797689682 | GRT | no iteration line yet
+  - c3xx_m11 | oth-ubuntu-2374142-1797689750 | GRT | no iteration line yet
+  - kv512x_m11 | oth-ubuntu-3574521-1797691320 | GRT | no iteration line yet
+  - lepex_m11 | oth-ubuntu-4062471-1797691944 | GRT | no iteration line yet
+  - t10x_m11 | oth-ubuntu-3981282-1797691852 | CTS | -
+  - pvso_t2 GRT-50 | oth-ubuntu-4179337-1797698819 | GRT | iteration 10/50 = 30,545 (iteration 9 = 33,542; the registered read-outs are iteration 20/30)
+- OPS-LANE 22:14 PST trend: intel3 scratch2 573058 MB.
+- 2026-12-19 22:15 PST AUTO-EXPORT s81_head/dp_hd_ctl_n (spool epyc13:/srv/opentallas-scratch2/claude/CLOSURE-DRC/resign/ctl_so/so/signoff.json) RTX-FULL-AGI-META s81_head/dp_hd_ctl_n__ax_f2a4ca6159 (full record rtx-pro, metadata+display AGIdock), ODB sha f2a4ca6159c2, record b5834661382a, TT 68.35 FF -67.63 (hold, input-port starts only; internal >= 0), INDEX rows on both
