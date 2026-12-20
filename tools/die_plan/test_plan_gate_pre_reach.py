@@ -1,0 +1,57 @@
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import adv_c2_reach as A
+import plan_gate_pre as G
+
+
+def fixture(distance, rev=0, name="branch"):
+    stages = [{"xy_um": [0, 0]}, {"xy_um": [200, distance - 200]}]
+    return {"rev": rev, "clock": {"landing_reader_start": {"branches": {name: {"stages": stages}}}}}
+
+
+@pytest.mark.parametrize("old,new,status", [
+    (None, 470, "FAIL"), (470, 470, "LISTED"), (470, 480, "FAIL"), (470, 454, "LISTED"),
+    (None, 405, "clean"), (None, 405.1, "FAIL"), (405.1, 405.11, "FAIL")])
+def test_gate(tmp_path, monkeypatch, capsys, old, new, status):
+    monkeypatch.setenv("OT_PRE_RECORD", "off")
+    monkeypatch.setenv("OT_PRE_RESET_PREWARM", "0")
+    args = ["check", "--tree", str(tmp_path), "--tier", "block"]
+    for c in G.CLASSES:
+        args.extend(["--skip", c])
+    for option, value, rev in [("--baseline-plan", old, 0), ("--plan", new, 1)]:
+        path = tmp_path / option
+        types = {"unchanged": fixture(800)}
+        if value is not None:
+            types["changed"] = fixture(value, rev)
+        path.write_text(json.dumps({"partition_types": types}))
+        args.extend([option, str(path)])
+    rc = G.main(args)
+    log = capsys.readouterr().out
+    assert "LIST ADV-C2-REACH checked 1 changed types" in log, log
+    assert "unchanged " not in log
+    assert ("FAIL ADV-C2-REACH changed branch 0->1" in log) == (status == "FAIL")
+    assert ("LIST ADV-C2-REACH LISTED changed" in log) == (status == "LISTED")
+    assert rc == int(status == "FAIL"), log
+
+
+def test_identity_and_scope():
+    new = {"partition_types": {"a": fixture(480), "b": fixture(900)}}
+    old = {"partition_types": {"a": fixture(500, name="other")}}
+    result = A.reader_gate(new, old, {"a"})
+    assert len(result) == 2 and result[0].startswith("FAIL ADV-C2-REACH a branch")
+    assert "base=new" in result[0]
+
+
+def test_tx_hop_and_nonfinite():
+    t = {"clock": {"landing_reader_start": {"origin_rect_um": [0, 0, 2, 2]}},
+         "relay_sites": {"u_cland_rstart_tx_p2/q": [201, 301]},
+         "pins": [{"name": "cland_rstart_out", "xy_um": [201, 601]}]}
+    assert list(A.reader_hops(t)) == [(("cland_rstart_tx", "origin", "p2"), 500),
+                                      (("cland_rstart_tx", "p2", "out"), 300)]
+    with pytest.raises(ValueError):
+        A.reader_gate({"partition_types": {"x": fixture(float("nan"))}})

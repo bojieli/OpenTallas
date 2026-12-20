@@ -3534,6 +3534,12 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
     _stop = input_stop(findings)                       # PRE-INPUT-STOP-1124: missing inputs stop PRE here, in seconds
     if _stop:
         return findings + [_stop, _pt.line()]
+    _pt.mark("C2-REACH")
+    try:
+        import adv_c2_reach
+        findings += adv_c2_reach.reader_gate(_load(plan), _load(baseline) if baseline else None, _SCOPE)
+    except Exception as e:  # fail closed on incomplete stage geometry or unreadable baseline
+        findings.append(f"FAIL ADV-C2-REACH-UNCHECKED {type(e).__name__}: {str(e)[:200]}")
     warmed_plans = {}
     # PRE-UNRESOLVED-FAIL-1216: START-SETTLE's as-built is resolved ONCE (the plan's own), so the reset-tree prewarm selects the same
     # STARTSETTLE types the check then solves (an as-built found only inside check_startsettle meant ~460 serial tree solves)
