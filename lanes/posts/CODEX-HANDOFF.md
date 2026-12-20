@@ -901,3 +901,17 @@ c285e832829a2c3bb2412ac5a19940ba07d772154590f662f2c853a599cd5545  ft11-verified.
 09ed06c6dab54f9fb2c6d1e6f641f91329054fafbcb3a078eebda71c51433c9c  full258.tgz
 8de9c6250b256e786689875d4703db4cdc07552496e1fdcf662eaa8b7bf0a5f7  routes1562.tgz
 3cb5009c6a6c247c3df81d5950880010de92f18cc470776f9319c04d5d0bb67a  primary13.tar.gz
+
+## 2026-12-20 13:03:50 UTC
+
+EXTRACTED H6 epyc10 CODEX-HGI-1220/v8-hst2-60 placement oth-ubuntu-1742641-1797768427 exit 0. gen/kv3_hgi_v8/run_place.log:265,277,999–1002,1371,1385,1397. Exactly 1559 HST2 t1 placed by stage balancer, zero refused, reset 287.3 µm PASS, 1044 FT4 pairs. vs v8-inv, >580 µm station paths 2820→1695, max worsened 875→966. Propagated FT18 setup −38.16→−39.98 ps. Local ~/codex1220/visual/hgiroot/seats/hpwl.log:1–6 DPL HST2 g + t1 output trees HPWL 2706→1921 mm, connected pins inside x415–501 y680–850 dropped 16366→0. Verify upper/west pressure after GRT.
+EXTRACTED grt.otrun.log:1–4, grt.canary.log:3 and run_grt.log:8,17 epyc10 oth-ubuntu-4048948-1797771659 128 GiB 8T admitted 13:00:59 UTC. 8.45s canary. Placement reused, make do-cts only so far. Private M9 DO_NOT_COUNT, no export.
+2e5caec01d0ced697e52b97569bc04d4fd2b669bc6ee026d88cf51876cba6e9c  hst2-dpl.tgz
+
+## 2026-12-20 13:04:09 UTC
+
+Private HEAD DO_NOT_COUNT. lanes/evidence/CODEX-R88-1220/access1303.tgz padreview/access/ports258broad.count:1 covers 294120/294120 positive seam endpoint contacts, 0 foreign in plus258. seam/scale/access1303.md:1–4 describes separate variants. In rest/last/more/deeper/seam/vertical/multi/matched258, gate.log:1–3 passes 1562 control nets and 3128 contacts. region.log:1 and matched.delta:1–4 show 49 bridge removals paired with 31 M7 edits across 133 placed pins, regional 386→258 markers, zero additions. rest/serdes/child/bridge.log:8 verifies private child updates, padreview/access/ports258bridge.count:1 confirms same 294120 endpoint coverage. Independent GDS and electrical verification remain open. OpenRCX did not distinguish changed RECT widths. WN0 START and READY in particular need a width-sensitive analysis.
+ESTIMATE family-twenty258-extra.tgz shims/twenty258/startdrop-direct/score.log:1–4 146802 signals per mode, TT setup/hold +90.738/+68.037 FF +340.917/+21.893 ps. Separate revised upstream W5/E4 access1303.tgz seam/scale/late22.log:1–3 changes 1349 routes. latest/two258/minima.tsv:22–25 unchanged limiting margins, see family-late22-extra.tgz. Only +1.893 ps margin over 20 ps FF guard at tE2b3→tE2b2 o[472]. Excludes six western turns and START provider data timing. No signoff.
+cd795054532a190ef6799716d0400dc12d201ce2bc46cca21b035e04d72499f7  family-twenty258-extra.tgz
+ee8466c0b296a5935270587076bf037b787f1dfa712f435ac220b748e6ee9b08  access1303.tgz
+2c3ee8bb589eda5a4b8e5ba36dd6f80f84b9cb95c11dc8427414cdb44ebf48db  family-late22-extra.tgz
