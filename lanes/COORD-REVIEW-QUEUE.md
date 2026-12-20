@@ -84225,3 +84225,13 @@ REGISTER E8 CODEX-QC333-1220/rem 48GiB 4T 10GB net >350GiB after prior T4 and HE
 ## 2026-12-20 19:06:52 UTC
 REGISTER Intel3 corrected varF8 trial3 serial 32GiB 4T 15GiB exact no-install pair behind T1 and QC328/rr_h1, serialized with P18BP. Strict guards DO_NOT_COUNT no export. SVC_LO T4 recovered using login groups; T3/T7 checksum rsync zero differences excluding .cow-work.
 - 2026-12-20 11:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-20 11:07 PST FLEET HOSTS TABLE 2026-12-20 11:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 106 / 1007 | 3497 | 295.39 / 96 | ? / ? | -
+  epyc8 | 549 / 1007 | 362 | 75.62 / 96 | ? / ? | -
+  epyc9 | 631 / 1007 | 1546 | 79.92 / 96 | ? / ? | -
+  epyc10 | 281 / 1007 | 509 | 87.58 / 96 | ? / ? | -
+  epyc13 | 421 / 1007 | 2811 | 86.23 / 96 | ? / ? | -
+  epyc14 | 628 / 1007 | 1887 | 20.45 / 96 | ? / ? | -
+  intel3 | 727 / 1007 | 418 | 38.86 / 112 | ? / ? | -
+  intel2 | 115 / 1007 | 469 | 331.49 / 112 | ? / ? | -
