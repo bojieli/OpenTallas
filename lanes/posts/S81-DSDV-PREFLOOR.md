@@ -1339,3 +1339,13 @@ export path is the live-plan t6 (t6_live_e8 m11/m9).  Its NOPROG-KEEP row (c1x_t
 - 2026-12-20 06:07 UTC: dsdv_slice_c1x_C__t3 M11 baseline arm stage guard: 2026-12-20T06:07:54Z FLOORPLAN started, synth not re-run: new=[] sha=b7980af26f3d cts=logs/asap7/dp_dsdv_slice_c1x_C__t3/base/2_1_floorplan.tmp.log
 
 - 2026-12-20 09:21 UTC: dsdv_slice_c1x_C__t4 M9 GRT-only arm build REFUSED: rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1356) [sender=3.4.1]
+
+- 2026-12-20 09:41 UTC: dsdv_slice_c1x_C__t3 M9 GRT-only arm build REFUSED: rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1356) [sender=3.4.1]
+
+- 2026-12-20 09:42 UTC: dsdv_slice_c1x_C__t3 M9 GRT-only arm build REFUSED: rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1356) [sender=3.4.1]
+
+- 2026-12-20 09:42 UTC: dsdv_slice_c1x_C__t4 M9 GRT-only arm build REFUSED: rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1356) [sender=3.4.1]
+
+- 2026-12-20 09:43 UTC: dsdv_slice_c1x_C__t3 M9 GRT-only arm build REFUSED: REFUSE: kit_resume auto on the copy does not say start grt
+
+- 2026-12-20 09:43 UTC: dsdv_slice_c1x_C__t4 M9 GRT-only arm build REFUSED: REFUSE: kit_resume auto on the copy does not say start grt
