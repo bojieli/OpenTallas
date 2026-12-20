@@ -84236,3 +84236,5 @@ REGISTER Intel3 corrected varF8 trial3 serial 32GiB 4T 15GiB exact no-install pa
   intel3 | 727 / 1007 | 418 | 38.86 / 112 | ? / ? | -
   intel2 | 115 / 1007 | 469 | 331.49 / 112 | ? / ? | -
 - 2026-12-20 11:07 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc7: rt/current c62ae2151a17 != hub 2385edb44867. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
+## 2026-12-20 19:07:46 UTC
+REGISTER E9 Wi #471 conditional 32GiB 4T 15GB private after synthesis, floorplan then placement only after visual review behind T7/H23. Local alternative QC336 second persistence 16GiB 1T >38GiB light-odb.lock only if E14 unavailable no duplicate. All prior guards strict. HEAD parent d7e5b5da and 27/27 child in-memory readback passed, 24196 removals incl 1289 previously absent. DO_NOT_COUNT no export.
