@@ -114,4 +114,6 @@ def test_stack13_kit_with_grant_and_passing_reservation_stays_signed_and_missing
     rec = S.route_layer_guard(_rec(k, dict(verdict="PASS", stack=13)))
     assert rec["verdict"] == "SIGNED" and not rec["reasons"]
     rec = S.route_layer_guard(_rec(k))                                              # no reservation key at all
-    assert "no die reservation check" in rec["reasons"][0] and "did not run" not in rec["reasons"][0]
+    assert rec["verdict"] == "NOT SIGNED"
+    assert "m9_reservation: missing result" in rec["reasons"][0]
+    assert "without a stack" not in rec["reasons"][0]

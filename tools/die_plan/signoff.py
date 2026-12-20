@@ -3130,8 +3130,10 @@ def route_layer_guard(rec):
         res = (rec.get("checks") or {}).get("m9_reservation")
         if not (isinstance(res, dict) and res.get("verdict") == "PASS"):          # no die reservation evidence: the grant passes without being looked at
             c["verdict"] = "FAIL"
+            evidence = (res.get("verdict") if isinstance(res, dict) else
+                        "missing result, check the kit stack declaration and reservation evidence for this database")
             c["reason"] = ("GRANT-UNVERIFIED: OT_GRANTED_LAYERS lets %s wires through but the die M9 reservation check has no PASS (m9_reservation: %s)"
-                           % (", ".join(c["grant_used"]), (res or {}).get("verdict") if isinstance(res, dict) else "absent: an M8-capped kit without a stack13/stack14 kit file has no die reservation check, so no evidence can exist for its grant"))
+                           % (", ".join(c["grant_used"]), evidence))
             why = f"route_layer: FAIL {c['reason']}"[:420]
             rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("route_layer:")] + [why]
             rec["verdict"] = "NOT SIGNED"
