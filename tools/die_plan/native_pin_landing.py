@@ -190,16 +190,19 @@ def check_supplies(row):
     require(coverage["checked"] is True and coverage["miswired"] == []
             and all(zero(coverage[k]) for k in ("miswired_count", "untouched_pins", "unreached_pieces")),
             "incomplete supply pin coverage")
+    require(set(coverage["nets"]) == set(nets), "missing rail coverage")
     for name, net in nets.items():
-        require(all(type(net[k]) is int and net[k] >= 0 for k in ("sshapes", "iterms", "bterms")),
+        require(all(type(net[k]) is int and net[k] > 0 for k in ("sshapes", "iterms", "bterms")),
                 "invalid supply counts")
-        require(not net["iterms"] or net["sshapes"], "missing special wires")
-        require(net["psm"] and zero(net["psm"]["rc"]) and net["psm"]["mode"] != "noterm",
+        require(net["psm"] and zero(net["psm"]["rc"]) and net["psm"]["mode"] == "bterm",
                 "unverified supply network")
-        if net["iterms"]:
-            pins = coverage["nets"][name]
-            require(all(zero(pins[k]) for k in ("untouched", "partial_pins", "unreached_pieces")),
-                    "unconnected supply pins")
+        pins = coverage["nets"][name]
+        # pg_uf reports "pins" as the number of rectangles. A macro ITerm
+        # may have several disjoint pieces, each made of several rectangles.
+        require(all(type(pins[k]) is int for k in ("pins", "pin_rects", "pieces"))
+                and pins["pin_rects"] == pins["pins"] >= pins["pieces"] >= net["iterms"]
+                and all(zero(pins[k]) for k in ("untouched", "partial_pins", "unreached_pieces")),
+                "inconsistent supply pin coverage")
 
 
 def verify(base, out):

@@ -103,7 +103,7 @@ def test_directory_postcheck_and_immutable_output(tmp_path):
     (out / "trial.json").write_text(json.dumps(receipt))
     rails = {name: dict(type=kind, sshapes=5, bterms=1, iterms=8, psm=dict(mode="bterm", rc=0))
              for name, kind in (("VDD", "POWER"), ("VSS", "GROUND"))}
-    coverage = {name: dict(pins=8, pieces=8, untouched=0, partial_pins=0, unreached_pieces=0)
+    coverage = {name: dict(pin_rects=10, pins=10, pieces=9, untouched=0, partial_pins=0, unreached_pieces=0)
                 for name in rails}
     pg = dict(schema="opentallas.pg_connectivity.v1", rc=0, tcl_verdict="PASS", errors=[], tcl_reasons=[],
               open_macro_supply_iterms=0, open_stdcell_supply_iterms=0, open_after=0,
@@ -116,6 +116,12 @@ def test_directory_postcheck_and_immutable_output(tmp_path):
                  macro_pin_landing=dict(open_on_suspect=0), macro_pin_contact=dict(open_no_contact=0),
                  odb_sha256=digest, scanner_version=3, verdict="PASS",
                  tool_sha256=n.sha(root / "odb_short_scan.py"))
+    for edits in (dict(pins=0, pieces=0, pin_rects=0), dict(pieces=7), dict(pieces=11), dict(pin_rects=9)):
+        bad = dict(coverage, VDD=dict(coverage["VDD"], **edits))
+        with pytest.raises(ValueError):
+            n.check_supplies(dict(pg, pin_coverage=dict(pg["pin_coverage"], nets=bad)))
+    with pytest.raises(ValueError):
+        n.check_supplies(dict(pg, pin_coverage=dict(pg["pin_coverage"], nets={})))
     for q, r in (("short", short), ("pg", pg)):
         (out / (q + ".json")).write_text(json.dumps(r))
     n.verify(base, out)
@@ -132,6 +138,9 @@ def test_directory_postcheck_and_immutable_output(tmp_path):
                          ("pg", pg, dict(nets={"VDD": rails["VDD"]})),
                          ("pg", pg, dict(nets={"VSS": rails["VSS"]})),
                          ("pg", pg, dict(macros_without_supply_pin=1)),
+                         ("pg", pg, dict(nets=dict(rails, VDD=dict(rails["VDD"], iterms=0)))),
+                         ("pg", pg, dict(nets=dict(rails, VDD=dict(rails["VDD"], bterms=0)))),
+                         ("pg", pg, dict(nets=dict(rails, VDD=dict(rails["VDD"], psm=dict(mode=None, rc=0))))),
                          ("pg", pg, dict(nets=dict(rails, VSS=dict(rails["VSS"], sshapes=0)))),
                          ("pg", pg, dict(nets=dict(rails, VDD=dict(rails["VDD"], psm=None)))),
                          ("pg", pg, dict(errors=["open"])),
