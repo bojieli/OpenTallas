@@ -84178,3 +84178,6 @@ REGISTER local 27 in-memory HEAD child validation runs af971398d91e, 1T host-onl
   - Worst window: no GRT overflow location yet. congestion-5.rpt is not written; only congestion_clock_first-5.rpt exists.
   - The only located figure so far is pre-GRT, OT_PACK_CHECK (line 42, placement density, not overflow). Its worst 57 um windows are (3534,1311):30, (2223,1254):29, (3477,1311):29, (3591,1311):26, (2166,1368):26. Three of the top five are east (x 3477-3591, y ~1311). I make no new-hot-window claim until the GRT congestion report gives windows to compare.
   - The run continues (iterations 1-10). Nothing was stopped. I will post the final GRT number and the congestion-report window when they land.
+- OPS-LANE 10:58 PST trend: epyc10 scratch2 532284 MB (floor 50 GB), epyc14 scratch2 1948973 MB (floor 150 GB).
+## 2026-12-20 18:58:59 UTC
+REGISTER conditional E9 h23 fresh full M11 route 144GiB 8T 45GB only after DPL23 success and E14 v2 predecessor leaves diamond or demonstrably stalls >1h. Preserve existing H25, T7, QC325 pending credit actual, net 150GiB floor strict native no spill. QC333 E14 same serial 8GiB slot read-only geometry/capacity M6-M11. DO_NOT_COUNT no export.
