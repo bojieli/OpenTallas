@@ -1553,3 +1553,49 @@ REGISTER E10 CODEX-1220/iqx-hq-replay/coupled/lane* same serialized 20 GiB 2 thr
 REGISTER epyc13 CODEX-CL911-M11-1220/911-control/trial1 guarded prep 24GiB 3t and stage1 M11 route 64 GiB 8t 100GB strict no spill following all M9 launches +600s, identical PG and clock reservations, AP evidence and M11 guard.
 REGISTER epyc8 /srv/opentallas-scratch2/claude/CODEX-RECT448-1220/qc335 48 GiB 1t 3GiB disk for 5100b5bb0dc2 fallback if no E14 payload.
 REGISTER epyc8 HEAD hd_mesh five-wire repair 64GiB 8t DRC and connectivity then 32GiB 4t timing RCX TT FF under existing guards. All strict ot-run DO_NOT_COUNT no export.
+
+## 2026-12-20 17:18:54 UTC
+
+REGISTER epyc13 CODEX-DSDV-1220/t1-scan/p2 full scan 64 GiB 8 threads earliest 17:58 UTC after col11 and reviewclose actual bulk starts plus 600s. Strict ot-run DO_NOT_COUNT no export.
+
+## 2026-12-20 17:19:36 UTC
+
+REGISTER epyc8 /srv/opentallas-scratch2/claude/CODEX-RECT448-1220/taps strict ot-run 48GiB 1 thread disk 1GiB read-only #452 v3 scan d1cde1ed3bda.
+REGISTER epyc13 EPC private serial 32 GiB 4 threads matched donor script STA for 63bb24d399d3 and 414277bbb5ae. All DO_NOT_COUNT no export.
+REGISTER read only S81 FAM intel2:~/FAM-RECORD-DRC, coord/lanes/evidence, intel3 and epyc9 raw evidence, AGIdock receipts. QC sle_cland_w517_n_200 21MiB exact epyc13 QC-DRC-REPAIR/u2/ov_new2 read only for independent local scan.
+
+## 2026-12-20 17:20:11 UTC
+
+REGISTER epyc7 /srv/opentallas-scratch2/claude/CODEX-KV-SWEEP-1220 isolated 5 read-only drc_truth + #452 scans, 3 small at 24GiB 2T each and 2 large 64 GiB 4T each strict ot-run conditional headroom, 20GB disk. No export DO_NOT_COUNT.
+
+## 2026-12-20 17:20:34 UTC
+
+REGISTER KV-SWEEP-1220 changed to epyc9 alternate intel3 instead of epyc7. Same limits. REGISTER epyc13 /srv/opentallas-scratch2/claude/CODEX-QC517-1220, 16GiB 2 threads 1GB disk strict ot-run no spill fresh matched SHA ee80414b943d drc_truth and v3 short scan using 6058e69e4fd6. No export.
+
+## 2026-12-20 17:23:05 UTC
+
+REGISTER QC335 ECO alternate E13 24 GiB 4t exact 16470cea, 925MB ODB, 1GB DEF. Only after E14 waiter stopped with no admitted payload. Strict ot-run no export DO_NOT_COUNT.
+
+## 2026-12-20 17:23:13 UTC
+
+REGISTER epyc10 CODEX-KV-V4N-1220/egress, private one-at-time OT6 48GiB 1 thread scratch ≤8 GiB DRC-box or reduced-subject route trials of 16 M5 egress connections, source SHA11382bee, no export DO_NOT_COUNT.
+
+## 2026-12-20 17:23:45 UTC
+
+REGISTER intel3 CODEX-S81-FAM-1220 16 GiB 1 thread serial exact SHA signed FAM sweep replays via strict ot-run no spill with small-batch AGIdock staging, no export.
+
+## 2026-12-20 17:24:07 UTC
+
+REGISTER E8 /srv/opentallas-scratch2/claude/CODEX-RECT448-1220/bands strict ot-run 48GiB 1 thread disk 1GiB read-only #452 v3 scan b7627aa874ac DO_NOT_COUNT. Replacement tap arm.
+
+## 2026-12-20 17:24:17 UTC
+
+REGISTER epyc13 SPN repaired private ODB read-only 32GiB 1 thread dump for verification of all 5229 archived pins, strict ot-run DO_NOT_COUNT.
+
+## 2026-12-20 17:24:49 UTC
+
+REGISTER contingency E9 CODEX-KV-SWEEP-1220 48GiB 2t per small only after confirmed OOM, strict ot-run no spill DO_NOT_COUNT. QC517 ee80414b943d independent fresh 14 raw 0 real E13, preparing exact sweep evidence.
+
+## 2026-12-20 17:25:21 UTC
+
+REGISTER intel3 CODEX-S81-FAM-1220 up to four simultaneous independent 16GiB 1t strict ot-run scans conditional headroom, serial staging. Retain immutable evidence no export.
