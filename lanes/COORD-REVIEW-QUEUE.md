@@ -82592,3 +82592,4 @@ epyc10: ok
 epyc13: codex-leaf-t72-splitring-1220.service
 epyc14: ok
 intel3: ok
+- OPS-LANE 07:25 PST trend: epyc10 scratch2 555025 MB (floor 50 GB), epyc14 scratch2 1809993 MB (floor 150 GB).
