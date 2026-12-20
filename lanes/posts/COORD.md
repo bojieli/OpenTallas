@@ -8792,3 +8792,4 @@
 - 2026-12-20 09:30 PST FLEET epyc8 disk 09:30 PST: 95% used, 439 GB free
 - 2026-12-20 09:30 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 38 GB of 1007, scratch2 free 3438 GB, load 304.97 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-20 09:33 PST FLEET load table: 2026-12-20T17:33:07Z | intel2 313.67/112 152GB MemAvailable, disk 85% used | epyc7 312.64/96 30GB MemAvailable, disk 54% used | epyc8 80.25/96 634GB MemAvailable, disk 95% used | epyc9 54.55/96 669GB MemAvailable, disk 78% used | epyc10 62.42/96 522GB MemAvailable, disk 93% used | epyc13 67.35/96 527GB MemAvailable, disk 62% used | epyc14 12.46/96 683GB MemAvailable, disk 73% used | intel3 25.93/112 816GB MemAvailable, disk 86% used
+- 2026-12-20 09:37 PST FLEET epyc13 hourly: dockerd D-state 0 of 226 threads; io PSI avg10=3.59 avg60=7.81; load 66.36

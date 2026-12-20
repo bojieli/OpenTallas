@@ -83390,3 +83390,5 @@ REGISTER alternate epyc9 CODEX-DSDV-1220 P2c diagnostic 32GiB 1t then paired ful
 ## 2026-12-20 17:35:46 UTC
 REGISTER QC328 BANK private new PLACE and diagnostics only, CODEX-QC328-BANK-1220 intel2 controller intel3 worker 96G 8T plus 1G 1T holder no spill no route/signoff/export. 77ef953f90ee98d814f720f738262d1ddc7060fe0c2c86f1ffb511d47c70bf03 from 7180415f8a94, current rt 6058e69e4fd6 M9.
 REGISTER private VE_M rerun epyc14 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/vem-bf16 96 GiB 8t strict no spill 1GiB holder. grt and route only if all guards pass, inherited LEC. DO_NOT_COUNT no export. #453 child followup uses M9 private RF1 generation, no low-stack bypass.
+- OPS-LANE 09:37 PST trend: epyc10 scratch2 583942 MB (floor 50 GB), epyc14 scratch2 1973237 MB (floor 150 GB).
+- 2026-12-20 09:37 PST FLEET epyc13 hourly: dockerd D-state 0 of 226 threads; io PSI avg10=3.59 avg60=7.81; load 66.36
