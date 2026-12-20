@@ -11,6 +11,11 @@ Default on for diamond kits; OT_DPL_UNSTICK=0 (in the kit environment) skips the
 Experimental OT_DPL_SPREAD=1 at generation time reserves actual site spans for displaced cells
 before DPL. Requires single-site horizontal rows, no regions/groups and python3.
 
+Experimental OT_DPL_RELEASE_ROUTER_BRIDGES=<exact kit directory name> at generation
+time releases single-load INV/BUF cells seeded outside the XG ring router region
+when both neighbours are near that seed and ungrouped. Requires a fresh diamond
+kit with one rectangular XG router fence. Other kits are unchanged.
+
   dpl_unstick.py KIT...      add the hook to an existing kit that has not reached 3_5 (file mtimes kept)"""
 import base64
 import os
@@ -40,9 +45,17 @@ def install(kd, tcl=HERE / TCL):
         template = (HERE / "dpl_unstick_spread.tcl").read_bytes()
         python = (HERE / "dpl_unstick_spread.py").read_bytes()
         hook = template.replace(b"@PYTHON@", base64.b64encode(python)) + hook
+    release = os.environ.get("OT_DPL_RELEASE_ROUTER_BRIDGES") == kd.name
+    if release:
+        if spread or os.environ.get("OT_DPL_ROW_SEED") == "1":
+            raise ValueError("router bridge release cannot be combined with DPL placement experiments")
+        hook += b"\n" + (HERE / "dpl_router_bridges.tcl").read_bytes()
     prev = eff.get("PRE_DETAIL_PLACE_TCL")
     if prev and prev[1] == "/work/" + CHAIN:
-        if spread and (kd / TCL).read_bytes() != hook:
+        installed = (kd / TCL).read_bytes() if (kd / TCL).is_file() else None
+        if (release or (installed and b"proc ot_release_router_bridges" in installed)) and installed != hook:
+            raise ValueError("dpl_unstick: router bridge release requires a fresh kit")
+        if spread and installed != hook:
             raise ValueError("dpl_unstick: spread requires a fresh kit")
         return True
     if prev and not prev[1].startswith("/work/"):
