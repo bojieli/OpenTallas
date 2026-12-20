@@ -84349,3 +84349,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- OPS-LANE 16:25 PST epyc13 canary 256 MB dsync: 6.143899947 s
