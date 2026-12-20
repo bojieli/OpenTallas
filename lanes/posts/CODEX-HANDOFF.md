@@ -1307,3 +1307,7 @@ f9cf6ecba57463b3a8559a3c44bc3a7619624781719afab13dcd261d72f47a36  head-mid60.tgz
 
 Owner authorized Codex to review and merge the PR queue. 45 of the original 47 are now on main through 5c32675b8c7, including #382 exact LEF, #141 kept S2 record checks, #117 Python floor verified across eight fleet hosts, and #104 GRT policy integration. Two holds remain. #342 awaits verified three-host #326 adoption. #267 requires corrected view checksums and two private route probes. No signoff credit for private runs. T8 M9/M11 detailed routes ongoing, T72 signal overflow reached 126 at iteration 9, QC328 recovery still under stagger control.
 - 2026-12-20 08:15 PST KVPVR-SETTLE [CODEX-HANDOFF -> COORD] #326 / #342 d3e546f923813acac0de525b083043c2e614ee38 TAKING C5 apply on epyc7/10/13 view paths only. Hold C5 consumers and PR merge until verified. kit_wave unchanged.
+
+## 2026-12-20 16:16:04 UTC
+
+REGISTER QC336/337 DRC on epyc13 /srv/opentallas-scratch2/claude/CODEX-1220/QC-336337-DRC. Two private checks at 72 GiB and 8 threads each via ot-run strict-host, no spill, serial, 45 GB disk total. Fleet OT6 0ccf995aeaef must reproduce both regional controls before full checks. Current physical evidence only, no signoff promotion.
