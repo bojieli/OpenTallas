@@ -83914,3 +83914,4 @@ Controller E9 worker intel3 under existing CODEX-QC328-BANK-1220, native strict 
 ## 2026-12-20 18:09:58 UTC
 REGISTER E14 /srv/opentallas-scratch2/claude/CODEX-DSDV-1220/t3-grid 48GiB 8t +1GiB holder, M11 GRT-only private strict no spill no export fresh guards.
 - 2026-12-20 10:10 PST FLEET epyc8 disk 10:10 PST: 95% used, 408 GB free
+- 2026-12-20 10:10 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 23.672209089 s (samples 34.844931930,23.672209089,7.785105003, io PSI avg10/avg60 4.63 3.44) at 18:09Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
