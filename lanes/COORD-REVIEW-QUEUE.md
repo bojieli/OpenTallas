@@ -85092,3 +85092,5 @@ intel3: codex-lepwx-m9.service,codex-lp-sta1-1220.service
 - 2026-12-20 15:00 PST FLEET epyc8 scratch2 free 213 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - OPS-LANE 15:01 PST trend: intel3 scratch2 313583 MB.
 - OPS-LANE 15:01 PST trend: epyc10 scratch2 540592 MB (floor 50 GB), epyc14 scratch2 1774885 MB (floor 150 GB).
+- OPS-LANE 15:02 PST epyc13 canary 256 MB dsync: 7.563132513 s
+- 2026-12-20 15:03 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797807791 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
