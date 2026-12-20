@@ -115,7 +115,48 @@ def append(path, unit, declared_gb, cls, prio, now, ramp_s=RAMP_S, rotate=ROTATE
     return line
 
 
-def admit_figures(avail_gb, grow_gb, ledger_gb, cls="-"):
+def class_p90(peaks, pct=0.9, min_n=3):
+    """FLEET-FIX 12-19: pct-quantile of the completed peaks of a class (sorted list, GB); None when fewer than min_n runs (no history)"""
+    v = sorted(peaks or [])
+    return v[min(len(v) - 1, int(pct * len(v)))] if len(v) >= min_n else None
+
+
+def ceil_peak(declared_gb, p90_gb=None):
+    """FLEET-FIX 12-19 (R1): the most a unit is expected to take = max(declared, class p90 of completed peaks); p90 is NOT capped at declared
+    (stage2 class: declared 51-94 GB, completed p90 111 GB, max 127 GB)"""
+    return max(float(declared_gb), float(p90_gb or 0.0))
+
+
+def ramp_charge(units, p90_of, young=()):
+    """FLEET-FIX 12-19 (R1, R4): GB the running jobs of EVERY class (die / plan included) are still going to take on top of MemAvailable.
+    units: [(unit, declared_gb, cls, rss_now_gb)] of the live scopes; young: [(unit, declared_gb, cls)] admitted, no scope yet (charged in full).
+    charge(u) = max(0, ceil_peak(u) - rss_now(u)): it ends when the RSS reaches ceil_peak or the unit exits, never on a timer.
+    p90_of(cls) -> GB or None.  Returns (total_gb, [(unit, declared, ceil_peak, rss_now, charge)])"""
+    rows, total = [], 0.0
+    for u, dec, cls, rss in units:
+        cp = ceil_peak(dec, p90_of(cls))
+        c = max(0.0, cp - float(rss))
+        rows.append((u, float(dec), cp, float(rss), c))
+        total += c
+    for u, dec, cls in young:
+        cp = ceil_peak(dec, p90_of(cls))
+        rows.append((u, float(dec), cp, 0.0, cp))
+        total += cp
+    return total, rows
+
+
+def ramp_decision(avail_gb, charged_gb, headroom_gb, need_gb, slice_gb=0.0):
+    """FLEET-FIX 12-19 (R2): (ok, free) with free = MemAvailable - sum(charge) - HEADROOM (- die slice); admit iff free >= ceil_peak(candidate)"""
+    free = float(avail_gb) - float(charged_gb) - float(headroom_gb) - float(slice_gb)
+    return free >= float(need_gb), free
+
+
+def admit_figures(avail_gb, grow_gb, ledger_gb, cls="-", ramp=None):
     """the machine-readable tail of a gate line: ot-heavy copies these numbers into admit.log (the literal labels SIMPLE_PEAK:G / PLAN_PRIO:G of
     12-17 came from parsing prose with `${WHY#*available }`)"""
+    if ramp:    # FLEET-FIX 12-19 (R5): only with PEAK_RAMP_CHARGE=1, before ledger= / class= so the existing ot-heavy parse of those two is unchanged
+        # Round-trippable floats preserve decisions on either side of a fractional GB.
+        charged, peak, free = (repr(float(x)).removesuffix(".0") for x in ramp)
+        return (f"[avail={round(avail_gb)} grow={round(grow_gb)} charged_growth={charged} "
+                f"ceil_peak={peak} free={free} ledger={round(ledger_gb)} class={cls}]")
     return "[avail=%d grow=%d ledger=%d class=%s]" % (round(avail_gb), round(grow_gb), round(ledger_gb), cls)
