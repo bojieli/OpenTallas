@@ -386,3 +386,14 @@ def test_reviewed_reports_cannot_cover_drift(reported_placement, case):
     with pytest.raises(ValueError):
         R.prepare_route(args)
     assert not (kit / "resume.json").exists()
+
+
+def test_before_place_allows_generated_netpipe_inputs(tmp_path, capsys):
+    kit = tmp_path / "leaf"
+    (kit / "np_tools/netpipe").mkdir(parents=True)
+    (kit / "netpipe.conf").write_text('{"mode":"post"}')
+    (kit / ".keep_stage_odbs").touch()
+    (kit / "kit_resume.py").write_bytes((Path(R.__file__).parents[1] / "autopilot/kit_resume.py").read_bytes())
+    (tmp_path / "run_kit.sh").write_text("# stock fixture\n")
+    R.before_place(SimpleNamespace(kit=kit))
+    assert json.loads(capsys.readouterr().out) == R.report_producers(kit)
