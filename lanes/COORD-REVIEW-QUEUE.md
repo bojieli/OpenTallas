@@ -87895,3 +87895,14 @@ f2ee9ed00d8e0b1e68460f206de0e6f27b280ada4a2f1581581aaeb937f3372a  drain.tgz
 - OPS-LANE 01:41 PST trend: intel3 scratch2 599001 MB.
 - OPS-LANE 01:41 PST trend: epyc10 scratch2 605017 MB (floor 50 GB), epyc14 scratch2 1843116 MB (floor 150 GB).
 - 2026-12-20 09:41 UTC: dsdv_slice_c1x_C__t3 M9 GRT-only arm build REFUSED: rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1356) [sender=3.4.1]
+- 2026-12-20 09:42 UTC: dsdv_slice_c1x_C__t3 M9 GRT-only arm build REFUSED: rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1356) [sender=3.4.1]
+- 2026-12-20 09:42 UTC: dsdv_slice_c1x_C__t4 M9 GRT-only arm build REFUSED: rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1356) [sender=3.4.1]
+## 2026-12-20 09:42:07 UTC
+EXTRACTED C9 C9.md, requested.log:1–10, cutcheck.log:1–5. P16 includes all 37 K1.8. Refused combined shift with 4.32, 5.832, 7.776 gaps vs 10.8 µm minimum. Of 154 reduced p3 probes f4 7472fc81098e keeps reset count/depth and 92 sibling types but alters relay locations, W672 NO_SITE. P17 W416 cannot substitute without counted v2 changes. No legal combined candidate for bind/PRE or launch.
+EXTRACTED owner visual request. visual.tgz stats:1–80. T8 identical CTS i9 overflow 22604 M9 vs 5330 M11. VN gap 3976/5330. T72 M11 final report east VN and southern VE clusters 13895/17161 sampled. IQX M11 48025/72820 sampled near Finish 0. PV v3 M11 332127/363214 sampled immediately under pvg2_p3. Reports capped, these proportions are not full-chip. HGI v8 M9 facing edges. No count.
+EXTRACTED H8 private parent/validate.log:1–3 counted tile interface 264/264 matches 75 clocks, inherited 2873 open outputs. 359 macros connected, overlay DEF roundtrip 623636 cells 323585 pins 774117 nets. No full route/PG or timing claim.
+Hub evidence CODEX-R88-1220/
+a13a96f1596fd5c5cb0477a7a65727e115245f6d0fff31016a63c4fd1c64e645  C9-probe.tgz
+3e86fe06434ddb03d3dc396f2ef188d301e17fc8dd4bc563b9c6886a3eed3a88  visual.tgz
+- 2026-12-20 09:43 UTC: dsdv_slice_c1x_C__t3 M9 GRT-only arm build REFUSED: REFUSE: kit_resume auto on the copy does not say start grt
+- 2026-12-20 09:43 UTC: dsdv_slice_c1x_C__t4 M9 GRT-only arm build REFUSED: REFUSE: kit_resume auto on the copy does not say start grt
