@@ -10939,6 +10939,8 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     ft_kit_slots, ft_snapped = ft_bit_sites_snap(ft_kit_slots, _fca[:2], core_box=_fca, blocks=ft_type_blocks(t))
     if ft_snapped:
         print(f"[gen] {tn}: FT_SITE_SNAP {ft_snapped} explicit bit sites snapped to the core site/row grid")
+    from ft_bit_sites import check_placed_macros
+    check_placed_macros(ft_kit_slots, placed if macros else [])
     (kd / "ft_bit_sites.tcl").write_text(ft_bit_sites_table(ft_kit_slots))
     if ft_kit_slots:
         try:                                 # advisory report only: never a gen failure
