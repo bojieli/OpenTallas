@@ -84716,3 +84716,5 @@ Conditional E9 H23 factor23 private 24GiB/2T/4GB serialized after earlier slots 
 - OPS-LANE 12:55 PST trend: intel3 scratch2 391722 MB.
 ## 2026-12-20 20:55:00 UTC
 Intel3 QC328 east 1GiB native holder + 48GiB 2T bind then 96GiB 8T placement 90GiB disk behind all prior claims, conditional net physical and disk 150GiB, private review only. Local H23 24GiB 1T alternate instead of E9 after prior light-odb.lock users, >78GiB net and >60GiB remaining disk. Local c147 sender kit generation from exact committed inputs, 4GiB cap, private no export or signoff credit.
+- OPS-LANE 12:56 PST epyc13 canary 256 MB dsync: 350.597747923 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
+- 2026-12-20 12:56 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 228.426506257 s (samples 205.635680427,258.542664866,228.426506257, io PSI avg10/avg60 20.35 22.88) at 20:44Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
