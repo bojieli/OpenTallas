@@ -44,6 +44,7 @@ import hold_eco_internal_run as HR  # noqa: E402
 import signoff_profile as SP  # noqa: E402
 
 GS, GH = -42.0, 0.0
+HEI_AVOID_FROZEN_M2 = False
 HEI_FREEZE_UNRELATED = False   # --hei-freeze-unrelated (STAGE2-FREEZE 12-17): the ECO routes hold every unrelated net FIXED (off = today's route)
 HEI_ALLOW_CONGESTION = 0        # --hei-allow-congestion N (AUTO-CLOSE2 12-11): tolerate up to N global-route overflows in the ECO route (0 = off)
 PAD_CAP = 12                      # pads per end (the manual tool stops at 4; here the setup room decides)
@@ -705,6 +706,8 @@ def eco_once(kit, base, name, so, out, threads, plan_file, insert_tcl=None, resu
         cmd += ["--die-spots", ds]
     if HEI_ALLOW_CONGESTION > 0:
         cmd += ["--allow-congestion", HEI_ALLOW_CONGESTION]
+    if HEI_AVOID_FROZEN_M2 and not insert_tcl:
+        cmd += ["--avoid-frozen-m2"]
     if HEI_FREEZE_UNRELATED:
         cmd += ["--freeze-unrelated"]
     if insert_tcl:
@@ -1664,6 +1667,7 @@ def main(argv=None):
     r.add_argument("--no-docker-check", action="store_true")
     r.add_argument("--no-reroute", action="store_true", help="register step: build the fork but do not start its route")
     r.add_argument("--hei-allow-congestion", type=int, default=0, metavar="N", help="ECO routes (pads, setup): tolerate up to N global-route congestion overflows (a single capacity-0 gcell artefact) instead of dying with GRT-0116; detail route and the DRC check decide (0 = off)")
+    r.add_argument("--hei-avoid-frozen-m2", action="store_true", help="avoid unrelated M2 wires and via enclosures at HB4 pad sites (20 um search, default off)")
     r.add_argument("--hei-freeze-unrelated", action="store_true", help="ECO routes (clock, pads, setup, port): hold every net the ECO does not change FIXED during the route and give its wire back byte for byte, so the route adds no DRC / short outside the inserted cells' nets (default off)")
     r.add_argument("--clock-first", action="store_true", help="try the clock offsets before any hold pad (default: only when pads cannot pay or setup fails)")
     m = sp.add_parser("remeasure", help="measure again the ECO databases a run left in S2CLOSE.json infra_checkpoints (killed sign-offs)")
@@ -1674,7 +1678,8 @@ def main(argv=None):
     p.add_argument("--target", type=float, default=8.0)
     a = ap.parse_args(argv)
     if a.cmd == "run":
-        global HEI_ALLOW_CONGESTION, HEI_FREEZE_UNRELATED
+        global HEI_ALLOW_CONGESTION, HEI_FREEZE_UNRELATED, HEI_AVOID_FROZEN_M2
+        HEI_AVOID_FROZEN_M2 = a.hei_avoid_frozen_m2
         HEI_ALLOW_CONGESTION = max(0, a.hei_allow_congestion)
         HEI_FREEZE_UNRELATED = bool(a.hei_freeze_unrelated)
         if not a.kitless and not (a.kit and a.base):
