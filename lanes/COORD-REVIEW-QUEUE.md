@@ -84618,3 +84618,4 @@ epyc10: codex-iqx-lanes-grt1220.service,codex-kv-WI-eol9-1220.service,codex-kvc-
 epyc13: codex-svclo-queue-t3.service,codex-svclo-release-3.service
 epyc14: codex-dsdv-t5-t41-bind-1220-v2.service,codex-dsdv-t5-t41-bind-1220-v3.service,codex-dsdv-t5-t41-bind-1220.service,codex-dsdv-t5-t41-gen-1220.service,codex-leaft2-g5r9-1220.service,codex-vem-parentview-1220.service,ff-ramp-watch.service
 intel3: codex-kvc-pair-trial1.service,codex-svchi-h31.service
+- OPS-LANE 12:27 PST epyc13 canary 256 MB dsync: 306.401149737 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
