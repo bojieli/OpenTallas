@@ -64,6 +64,55 @@ class RampCLI(unittest.TestCase):
         self.assertTrue(out.endswith("[avail=182 grow=70 charged_growth=70 ceil_peak=64 free=64 ledger=30 class=ordinary]"), out)
         self.assertTrue(self.gate(181).startswith("NO "))
 
+    def test_fractional_decisions_replay(self):
+        peaks = self.d / "peaks.tsv"
+        self.reserve("oth-live", 100)
+        cg = self.d / "cg/user.slice/user-1.slice/user@1.service/app.slice/oth-live.scope"
+        cg.mkdir(parents=True)
+        for rss, peak, expect, free in [(100, 64, "OK", 64), (100, 64.1, "NO", 64),
+                                         (99.75, 64, "NO", 63.75), (100, 64.00000000000001, "NO", 64)]:
+            (cg / "memory.current").write_text(str(int(rss * (1 << 30))))
+            peaks.write_text(f"a\tb\tcandidate\t64\t{peak}\tx\t0\n" * 3)
+            out = self.gate(112)
+            self.assertEqual(out.split()[0], expect)
+            values = dict(x.split("=") for x in out.rsplit("[", 1)[1][:-1].split())
+            self.assertTrue({"free", "ceil_peak", "charged_growth"} <= values.keys(), out)
+            self.assertEqual(float(values["free"]), free)
+            self.assertEqual(float(values["ceil_peak"]), peak)
+            self.assertEqual(float(values["charged_growth"]), 100 - rss)
+            self.assertTrue({"free", "ceil_peak", "charged_growth"} <= values.keys(), out)
+            self.assertEqual(float(values["free"]) >= float(values["ceil_peak"]), expect == "OK")
+
+    def test_die_shell_warning_and_admit_log(self):
+        # Run the actual shell bypass selection, gate, log parser and warning hook.
+        shell = (HERE / "ot-heavy").read_text()
+        fn = shell[shell.index("# DIE_BURST_FN BEGIN"):shell.index("# DIE_BURST_FN END")]
+        gate = shell[shell.index("  _dieby=0"):shell.index("  case \"$RES\" in")]
+        gate = gate.replace("/usr/local/bin/ot-heavy-reconcile", f"{sys.executable} {self.cmd}")
+        log = shell[shell.index("    # FLEET-FIX 12-17: the real figures"):shell.index("    flock -u 8;", shell.index("    # FLEET-FIX 12-17: the real figures"))]
+        env = dict(PYTHONPATH=str(HERE), OT_HEAVY_CONF=os.devnull, _thread_cap_factor="0",
+                   SIMPLE_ADMIT="1", SIMPLE_PEAK="1", INV_HEADROOM_GB="48",
+                   D=str(self.d), _dieclass="1", UNIT="one", _prio="die", MEM="8",
+                   OT_HEAVY_PRIO="die", OT_HEAVY_MEMINFO=str(self.d / "meminfo"))
+        (self.d / "meminfo").write_text(f"MemTotal: {1024 << 20} kB\nMemAvailable: {56 << 20} kB\n")
+        for peak, enabled, burst, warnings in [(8.1, "0", "4", 0), (8, "1", "4", 0),
+                                               (8.1, "1", "4", 1), (8.1, "1", "0", 1)]:
+            (self.d / "peaks.tsv").write_text(f"a\tb\tcandidate\t8\t{peak}\tx\t0\n" * 3)
+            for name in ("die-admit.log", "die-bypass.log"):
+                (self.d / name).write_text("")
+            env.update(PEAK_RAMP_CHARGE=enabled, DIE_BURST_N=burst)
+            script = fn + gate + '  [ "$V" = OK ] || exit 2\n' + log
+            r = subprocess.run(["bash", "-uc", script, "--", "candidate"], cwd=self.d, env=env,
+                               capture_output=True, text=True, timeout=10)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(r.stderr.count("DIE-BURST WARNING"), warnings)
+            self.assertEqual((self.d / "die-admit.log").read_text().count("DIE-BURST WARNING"), warnings)
+            last = (self.d / "admit.log").read_text().splitlines()[-1]
+            if enabled == "1":
+                self.assertIn(f"ceil_peak={peak}G free=8G:", last)
+            else:
+                self.assertNotIn("ceil_peak=", last)
+
     def test_minimum_history(self):
         (self.d / "peaks.tsv").write_text("a\tb\tcandidate\t64\t90\tx\t0\n" * 3)
         self.assertIn("ceil_peak=64 ", self.gate(120, PEAK_MIN_N="4"))

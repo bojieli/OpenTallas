@@ -155,6 +155,8 @@ def admit_figures(avail_gb, grow_gb, ledger_gb, cls="-", ramp=None):
     """the machine-readable tail of a gate line: ot-heavy copies these numbers into admit.log (the literal labels SIMPLE_PEAK:G / PLAN_PRIO:G of
     12-17 came from parsing prose with `${WHY#*available }`)"""
     if ramp:    # FLEET-FIX 12-19 (R5): only with PEAK_RAMP_CHARGE=1, before ledger= / class= so the existing ot-heavy parse of those two is unchanged
-        return "[avail=%d grow=%d charged_growth=%d ceil_peak=%d free=%d ledger=%d class=%s]" % (
-            round(avail_gb), round(grow_gb), round(ramp[0]), round(ramp[1]), round(ramp[2]), round(ledger_gb), cls)
+        # Round-trippable floats preserve decisions on either side of a fractional GB.
+        charged, peak, free = (repr(float(x)).removesuffix(".0") for x in ramp)
+        return (f"[avail={round(avail_gb)} grow={round(grow_gb)} charged_growth={charged} "
+                f"ceil_peak={peak} free={free} ledger={round(ledger_gb)} class={cls}]")
     return "[avail=%d grow=%d ledger=%d class=%s]" % (round(avail_gb), round(grow_gb), round(ledger_gb), cls)

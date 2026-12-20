@@ -1958,6 +1958,10 @@ def gate_locked(mem, argv):
         # FLEET-FIX 12-17: unchanged (owner rule 11-24: die-level work is never queued); the job is written to the ledger by ot-heavy, so the NEXT non-die admission sees it
         print(f"OK {mem} {cls} | PLAN_BYPASS: plan job admitted immediately (MemAvailable {avail:.0f} GB, no headroom / reserve / cap); revert: PLAN_BYPASS=0 in /etc/ot-heavy.conf")
         return
+    if _ramp_on and os.environ.get("OT_HEAVY_PRIO") in ("die", "plan") and os.environ.get("OT_HEAVY_DIECLASS", "1") != "0":
+        # Keep die priority. The wrapper warns once if free < ceil_peak.
+        print(f"OK {mem} {cls} | PEAK_RAMP_CHARGE: {_gclass} priority admission")
+        return
     if _gclass == "ordinary" and not _ramp_on:      # PR-REVIEW-189 S2: the ledger CHARGES die / plan jobs but never delays them (owner rule 11-24: die-level work is never queued)
         avail = avail - _led      # FLEET-FIX 12-17: an ordinary job reads MemAvailable minus the unramped part of the ledger
     if not _ramp_on and conf("PLAN_RESERVE"):   # Already in ramp_charge. PLANRESERVE_1114 (COORD): while a plan job runs here, its remaining expected peak is not available to non-plan admissions

@@ -10,6 +10,14 @@ R = "ot-heavy-reconcile"
 L = "ot_admit_ledger.py"
 T = "test_ot_heavy_ramp_cli.py"
 mutants = [
+    ("round-replay", L, "repr(float(x))", "repr(round(float(x)))"),
+    ("warning-only-on-burst", "ot-heavy", 'if [ -n "$_over" ] || [', "if ["),
+    (
+        "skip-small-snapshot",
+        "ot-heavy",
+        'if [ "$_dieby" = 1 ] && ! [[',
+        'if [ "$_dieby" = 1 ] || ! [[',
+    ),
     ("slice-math", L, " - float(slice_gb)", ""),
     ("slice-log", R, "need, die_slice_gb())", "need, 0)"),
     ("slice-decision", R, "_rcp, die_slice_gb())", "_rcp, 0)"),
@@ -70,7 +78,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         dest = Path(tmp)
         for name, file, old, new in [("baseline", R, None, None), *mutants]:
-            for filename in [R, L, T, "ot_job_class.py"]:
+            for filename in [R, L, T, "ot_job_class.py", "ot-heavy"]:
                 shutil.copy(here / filename, dest / filename)
             if old is not None:
                 target = dest / file
