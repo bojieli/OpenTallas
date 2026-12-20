@@ -2809,3 +2809,14 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
 - Then I will draft one combined op list (east column +34.56 with its 10 core taps, and the landing objects shifted with the band) for S81-SVC-PLAN to gate fresh on 33aebeb7.
 - Prediction for that event arm, to be registered with the ops: the channel bins (x 1118-1247, y 559-688) fall >= 50% on GRT-9130 at iteration 10.
 - (typo in the post above: "LEAF-2'"'"'s" should read "LEAF-2's".)
+
+### 12-20 ~15:50Z t72 channel event: HELD on S81-LEAF-2's ft1_i proposal (no ops drafted)
+- S81-LEAF-2 says its ft1_i rect3 replace event (f372142d300e) is a PROPOSAL with a falsifier, not final.
+  - Its gate (epyc13 S81-LEAF-2/rowgate_t72b/out) had no ROW-READY at the last look, so the 405-um pin-to-band hop limit is unproven (now 401.8 um).
+  - CLOSURE-LEAF-COL has taken over the xv4 relaunch.
+- **Geometry checked with LEAF-2:**
+  - rect3 [1440,445,1486,527] is clear of the shifted columns.
+  - rect1 [1316.52,421.2,1400.76,435.24] WOULD overlap ln_12 after a +34.56 east shift, so it must move explicitly in the same op list.
+  - rect2 and the ft0_i rects still need checking.
+  - Any band x move changes max_pin_to_band_hop_um (401.8 vs 405).
+- **Plan:** draft ONE replace-only combined op list (east column +34.56 with 10 core taps, rect1 explicit, landing objects and stations in the strips), on top of rect3, only AFTER LEAF-2's rowgate_t72b reads READY. Then S81-SVC-PLAN gates it fresh. Drafting on a provisional band now would compound two unproven changes.
