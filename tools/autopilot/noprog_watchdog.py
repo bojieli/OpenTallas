@@ -3301,29 +3301,31 @@ def _detach_popen(argv, **kw):
     return detach.Popen(argv, **kw)
 
 
-RENDER_MIN_AVAIL_GB = float(os.environ.get("NOPROG_RENDER_MIN_AVAIL_GB", "150"))      # FLEET-FIX R87: a review render is optional; below this MemAvailable it only queues behind real work
-RENDER_OFF_FILE = os.path.expanduser(os.environ.get("NOPROG_RENDER_OFF_FILE", "~/.config/noprog/render_off"))   # present on a starved host = no renders launched from it
+try:
+    RENDER_MIN_AVAIL_GB = float(os.environ.get("NOPROG_RENDER_MIN_AVAIL_GB", "150"))
+except ValueError:
+    RENDER_MIN_AVAIL_GB = 150.0  # An invalid render setting must not disable the watchdog.
+RENDER_OFF_FILE = os.path.expanduser(os.environ.get("NOPROG_RENDER_OFF_FILE", "~/.config/noprog/render_off"))
 
 
 def render_skip_reason(work, mem_avail_gb=None, off_file=None, min_avail_gb=None):
-    """FLEET-FIX R87: why a smell/vis review render is NOT launched ('' = launch).  A render is a visual review, not part of any sign-off.  (1) the kit (or an ancestor up to 4 levels,
-    never past the lane dir) holds a DO_NOT_COUNT marker: a measurement arm nobody reviews by picture; (2) this host has the off file (a starved host: intel2, epyc7, epyc8 today);
-    (3) MemAvailable is under NOPROG_RENDER_MIN_AVAIL_GB (default 150): the render would wait for memory for hours (37 clients waited 1-13 h on 12-20).  The SMELL text, the
-    SMELL.tsv row and the post still go out; only the picture is skipped."""
+    """Return a reason to skip just the picture. The hub still records and posts the alert."""
     d = os.path.abspath(work or "")
     for _ in range(5):
         if d and os.path.exists(os.path.join(d, "DO_NOT_COUNT")):
             return "DO_NOT_COUNT arm: " + os.path.join(d, "DO_NOT_COUNT")
         parent = os.path.dirname(d)
-        if parent == d or os.path.basename(os.path.dirname(parent)) == "claude":      # d is a lane dir child: stop at the lane dir
+        if parent == d or os.path.basename(parent) in ("claude", "private"):  # d is the lane directory
             break
         d = parent
-    if os.path.exists(off_file or RENDER_OFF_FILE):
-        return "render off on this host: " + (off_file or RENDER_OFF_FILE)
+    switch = off_file or RENDER_OFF_FILE
+    if os.path.exists(switch):
+        return f"render off on this host: {switch}"
     if mem_avail_gb is None:
         try:
-            mem_avail_gb = int(next(l for l in open("/proc/meminfo") if l.startswith("MemAvailable")).split()[1]) / 2**20
-        except (OSError, StopIteration, ValueError):
+            with open("/proc/meminfo") as info:
+                mem_avail_gb = int(next(line for line in info if line.startswith("MemAvailable:")).split()[1]) / 2**20
+        except (OSError, StopIteration, ValueError, IndexError):
             mem_avail_gb = None
     lim = RENDER_MIN_AVAIL_GB if min_avail_gb is None else min_avail_gb
     if mem_avail_gb is not None and mem_avail_gb < lim:
