@@ -172,6 +172,48 @@ class T4Die(unittest.TestCase):
         self.assertEqual(tot, 96.0)
 
 
+class RampRegressions(unittest.TestCase):
+    def test_all_fast_paths_charge_the_die_and_full_headroom(self):
+        for lane, settings in (
+                ("small", {"SMALL_JOB_GB": "8", "STATIC_JOB_GB": "0"}),
+                ("probe", {"SMALL_JOB_GB": "4", "SMALL_PROBE_GB": "8",
+                           "OT_HEAVY_THREADS": "2", "STATIC_JOB_GB": "0"}),
+                ("static", {"STATIC_JOB_GB": "8", "SMALL_JOB_GB": "0"})):
+            with self.subTest(lane=lane):
+                cfg = dict(settings, PEAK_RAMP_CHARGE="1")
+                # 287 outstanding + 48 headroom + 8 requested.
+                for avail, expected in ((342, False), (343, True)):
+                    out = Gate(avail, T4Die.DIE, conf=cfg).run(8, cls="measure")
+                    self.assertEqual(ok(out), expected, out)
+                    self.assertIn("287 charged growth", out)
+
+    def test_only_terminal_completion_releases_a_young_reservation(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "completions").mkdir()
+            for i in range(20):
+                u = f"unit{i}"
+                (root / f"res.{u}").write_text(f"{u} 8\n")
+                (root / "completions" / u).write_text(f"{u}\t1\t2\t{i}\n")
+            gate = Gate(110, [], hist={}, conf={"PEAK_RAMP_CHARGE": "1"}, d=d)
+            self.assertTrue(ok(gate.run(62)))
+            self.assertEqual(R.FIG["ramp"][3], 0)
+            for status in ("running", "unknown", "256"):
+                (root / "completions/unit0").write_text(f"unit0\t1\t\t{status}\n")
+                self.assertFalse(ok(gate.run(62)))
+                self.assertEqual(R.FIG["ramp"][3], 8)
+
+    def test_bypass_does_not_inherit_prior_gate_figures(self):
+        Gate(400, T4Die.DIE, conf={"PEAK_RAMP_CHARGE": "1"}).run(62)
+        cfg = {"PLAN_BYPASS": "1", "OT_HEAVY_PRIO": "plan"}
+        for enabled in ("1", "0"):
+            g = Gate(10, [], conf=dict(cfg, PEAK_RAMP_CHARGE=enabled))
+            out = g.run(320, cls="bind.py:elab", argv=["bind_x.sh"])
+            self.assertIn("PLAN_BYPASS", out)
+            self.assertEqual(R.FIG["ramp"][3] if enabled == "1" else R.FIG["ramp"],
+                             0 if enabled == "1" else None)
+
+
 class T5Lock(unittest.TestCase):
     def test_two_admissions_within_1s_admit_exactly_one(self):
         d = tempfile.mkdtemp()

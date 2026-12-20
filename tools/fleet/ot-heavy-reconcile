@@ -1893,7 +1893,9 @@ def ramp_figures(mem, cls, avail, units=None, hist=None, young=None):
             try:
                 if time.time() - os.path.getmtime(_f) < conf("LEDGER_RAMP_S"):
                     _u, _m = open(_f).read().split()[:2]
-                    if _u not in _live:
+                    # ot-heavy-exit publishes a terminal status before the
+                    # reconciler removes res.*. Only a known exit releases it.
+                    if _u not in _live and not completion_status(_u).isdigit():
                         _mm = rd(f"{D}/meta.{_u}").split()
                         young.append((_u, float(_m), _mm[1] if len(_mm) > 1 else "?"))
             except (OSError, ValueError, IndexError):
@@ -1947,18 +1949,18 @@ def gate_locked(mem, argv):
                else "plan" if plan_like(argv, os.getcwd(), _env) else "ordinary")
     FIG.update(avail=avail, grow=0.0, ledger=_led, **{"class": _gclass})
     _led_note = "".join(f" {u}:{d:g}-{c:g}" for u, d, c, _x in _ledrows[:6])
+    _ramp_on = bool(conf("PEAK_RAMP_CHARGE") and conf("SIMPLE_ADMIT") and conf("SIMPLE_PEAK"))     # FLEET-FIX 12-19: ramp charge supersedes the ledger / stage-growth / unstarted terms; OFF = unchanged
+    FIG["ramp"] = None
+    if _ramp_on:
+        FIG["ramp"] = ramp_figures(mem, cls, avail)      # figures of every decision, die / plan / bypass included (R3, R5)
     if conf("PLAN_BYPASS") and bypass_like(argv, [f"OT_HEAVY_PRIO={os.environ['OT_HEAVY_PRIO']}"] if os.environ.get("OT_HEAVY_PRIO") else []):
         # PLANBYPASS_1114 (OWNER 11-14 19:40): plan connectivity jobs (die-plan bind, LATCHECK, G0) are admitted at once: no headroom, growth reserve, peak table, drain wait or PLAN_MAX_RUNNING cap
         # FLEET-FIX 12-17: unchanged (owner rule 11-24: die-level work is never queued); the job is written to the ledger by ot-heavy, so the NEXT non-die admission sees it
         print(f"OK {mem} {cls} | PLAN_BYPASS: plan job admitted immediately (MemAvailable {avail:.0f} GB, no headroom / reserve / cap); revert: PLAN_BYPASS=0 in /etc/ot-heavy.conf")
         return
-    _ramp_on = bool(conf("PEAK_RAMP_CHARGE") and conf("SIMPLE_ADMIT") and conf("SIMPLE_PEAK"))     # FLEET-FIX 12-19: ramp charge supersedes the ledger / stage-growth / unstarted terms; OFF = unchanged
-    FIG["ramp"] = None
-    if _ramp_on:
-        FIG["ramp"] = ramp_figures(mem, cls, avail)      # figures of every decision, die / plan / bypass included (R3, R5)
     if _gclass == "ordinary" and not _ramp_on:      # PR-REVIEW-189 S2: the ledger CHARGES die / plan jobs but never delays them (owner rule 11-24: die-level work is never queued)
         avail = avail - _led      # FLEET-FIX 12-17: an ordinary job reads MemAvailable minus the unramped part of the ledger
-    if conf("PLAN_RESERVE"):   # PLANRESERVE_1114 (COORD): while a plan job runs here, its remaining expected peak is not available to non-plan admissions
+    if not _ramp_on and conf("PLAN_RESERVE"):   # Already in ramp_charge. PLANRESERVE_1114 (COORD): while a plan job runs here, its remaining expected peak is not available to non-plan admissions
         _pp = live_plan_pids()
         if _pp:
             _pr = plan_reserve(running_units_light(), peak_history(), _pp, conf("PEAK_PCT") or 0.9, conf("PEAK_MIN_N") or 3, conf("PEAK_FALLBACK_SHARE") or 0.5)
@@ -2011,6 +2013,13 @@ def gate_locked(mem, argv):
             elif not small_like(mem) and _pwait and conf("PLAN_DRAIN_S") <= max(_pwait) < conf("PLAN_HOLD_MAX_S"):   # PLAN_DRAIN_S: a plan job waiting this long puts the host in drain (no new non-plan admits > SMALL_JOB_GB)
                 print(f"NO {mem} {cls} | PLAN-FIRST: host held for {len(_pwait)} waiting plan job(s) (oldest {max(_pwait):.0f} s, hold ends at {conf('PLAN_HOLD_MAX_S'):g} s)")
                 return
+        # Apply the same headroom and ramp to small, probe and static jobs.
+        if _ramp_on:    # FLEET-FIX 12-19 (R1/R2/R4): charge every running unit max(0, ceil_peak - RSS now); independent of PEAK_GROWTH_FRAC; no timer
+            _rc, _rcp, _rrows = FIG["ramp"][3], FIG["ramp"][1], FIG["ramp"][4]
+            _rok, _rfree = _AL.ramp_decision(avail, _rc, conf("INV_HEADROOM_GB"), _rcp, die_slice_gb())
+            FIG["grow"] = _rc
+            print(f"{'OK' if _rok else 'NO'} {math.ceil(_rcp)} {cls} | PEAK_RAMP_CHARGE: MemAvailable {avail:.0f} - {conf('INV_HEADROOM_GB'):g} headroom - {_rc:.0f} charged growth of {len(_rrows)} running/unstarted (max(0, max(declared, class p90) - RSS now)) = {_rfree:.0f} GB vs ceil_peak {_rcp:.0f} GB of class '{cls}'")
+            return
         _static = static_like(mem, cls)
         if small_like(mem) or _static:   # SMALL_JOB_1114; P1 FLOW-FLEET-R2: probes (<= SMALL_THREADS threads, <= SMALL_PROBE_GB) take the same line
             _probe = probe_like(mem) and mem > conf("SMALL_JOB_GB") and not _static
@@ -2031,12 +2040,6 @@ def gate_locked(mem, argv):
             _need = math.ceil(expected_peak(cls, mem, _h, conf("PEAK_PCT"), conf("PEAK_MIN_N")))
             _units = running_units_light()
             _grow = peak_reserve(_units, _h, conf("PEAK_GROWTH_FRAC"), conf("PEAK_PCT"), conf("PEAK_MIN_N"), conf("PEAK_FALLBACK_SHARE"))
-            if _ramp_on:    # FLEET-FIX 12-19 (R1/R2/R4): charge every running unit max(0, ceil_peak - RSS now); independent of PEAK_GROWTH_FRAC; no timer
-                _rc, _rcp, _rrows = FIG["ramp"][3], FIG["ramp"][1], FIG["ramp"][4]
-                _rok, _rfree = _AL.ramp_decision(avail, _rc, conf("INV_HEADROOM_GB"), _rcp, die_slice_gb())
-                FIG["grow"] = _rc
-                print(f"{'OK' if _rok else 'NO'} {math.ceil(_rcp)} {cls} | PEAK_RAMP_CHARGE: MemAvailable {avail:.0f} - {conf('INV_HEADROOM_GB'):g} headroom - {_rc:.0f} charged growth of {len(_rrows)} running/unstarted (max(0, max(declared, class p90) - RSS now)) = {_rfree:.0f} GB vs ceil_peak {_rcp:.0f} GB of class '{cls}'")
-                return
             _young = 0   # res files younger than SIMPLE_FRESH_S with no scope yet: whole expected peak
             _live = {u for u, _, _, _ in _units}
             for _f in glob.glob(f"{D}/res.*"):
