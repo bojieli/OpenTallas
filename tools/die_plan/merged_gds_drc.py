@@ -17,6 +17,7 @@ parent may route over the core on M4/M5/M6) is checked here against the REAL cor
 
 Standalone run --deck stack13-full uses the pinned, uncut Stack13 deck on differential windows.
 M10-M13 rules are assumptions, M10 shares 110/0 with SRAMVT, V13 is unchecked. A clean diagnostic returns REPORT-ONLY (exit 1). No LVS is performed.
+Supply every macro LEF explicitly. Stack13-full does not auto-load sibling LEFs beside a DEF.
 The kit gate stays on calibrated BEOL, and --deck full continues to use the platform deck.
 Optional --pg-overlays pg.json with stack13-full takes a JSON array of records like
   {"path":"fill/restore.gds", "top":"RESTORE", "sha256":"<64 lowercase hex digits>"}
@@ -164,7 +165,8 @@ MAX_HALO_UM = WINDOW_MARGIN_UM  # no marker exists outside the window, so a larg
 # tool_sha256 of the merged_gds_drc.py + merged_gds_drc_pya.py this change replaced: a verdict they wrote stays valid while its
 # other bindings hold (the digest flags must not turn a PASS into NOT RUN).  AT LANDING it must still be main's value.
 # A SET: if main changes either file before landing, append main's digest (test_merged_report_only checks it).
-PRIOR_TOOL_SHA256 = {"1331a621ff0fae69bfa94b839afc9a8db976078ecb0a8c7217236e13d78107bd",
+PRIOR_TOOL_SHA256 = {"316472a34d46c03615a212394e48e87097b588f82d6d184bafaf91542b814e40",
+                     "1331a621ff0fae69bfa94b839afc9a8db976078ecb0a8c7217236e13d78107bd",
                      "994f3d6944f980783b9a538a33773ac72be68f7047c542db7e981bfb32f1a86b",  # before full-deck clip scheduling
                      "9fb0b747b1491cfea5fea09189e9266a8cfcc3dc1f257f256899af36ec58d0d8",
                      "cffa411baa2bbd72f82e9b95055c5f3013e9f1f48dc71bb69dc1090b2aa725c8",     # f5d86f3007e (core ODBs by digest)
@@ -501,6 +503,8 @@ def build_script(a, cores, P):
              "python3 %s/util/generate_klayout_tech.py --template %s --output %s/k.lyt "
              "--lef-files %s" % (ORFS, stack_inputs(a.out, O)[1], O, " ".join(lefs))]
     if getattr(a, "deck", None) == "stack13-full":
+        # Apply to both parent and core imports, including DEFs generated from ODB.
+        lines.append('K="$K -rd explicit_lefs=1"')
         verify_stack13(a.out)
         for name, digest in STACK13_PINS.items():
             lines.insert(2, "echo %s | sha256sum -c - || exit 5" % q(digest + "  " + name))

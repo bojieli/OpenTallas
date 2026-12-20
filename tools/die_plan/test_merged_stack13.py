@@ -180,3 +180,53 @@ def test_real_upper_width_markers(tmp_path):
         seen = {name for name, _ in M.parse_lyrdb(report, ly.dbu)}
         expected = {f"M{n}.W.1" for n in range(10, 14)}
         assert (expected <= seen if width == 100 else not seen)
+
+
+def test_only_stack13_full_isolates_core_and_parent(tmp_path):
+    M.stage_stack(tmp_path)
+    paths = dict(out="/out", lefs="/lef", tool="/tool", pdef="/parent", core0="/core")
+    for mode in ("stack13-full", "beol", "full"):
+        a = args(tmp_path)
+        a.deck = mode
+        script = M.build_script(a, [("A", "a.def")], paths)
+        if mode == "stack13-full":
+            assert script.index("explicit_lefs=1") < script.index("$K -rd mode=core") < script.index("$K -rd mode=parent")
+        else:
+            assert "explicit_lefs" not in script
+
+
+def test_def_ignores_duplicate_sibling_only_in_isolated_mode(tmp_path):
+    pytest.importorskip("pya")
+    M.stage_stack(tmp_path)
+    lef = tmp_path / "configured.lef"
+    lef.write_text("""VERSION 5.8 ;
+MACRO EXPLICIT
+  CLASS BLOCK ;
+  SIZE 1 BY 1 ;
+END EXPLICIT
+END LIBRARY
+""")
+    # The extra sibling reproduces the duplicate macro error seen during HEAD assembly.
+    sibling = tmp_path / "def"
+    sibling.mkdir()
+    shutil.copyfile(lef, sibling / "unexpected.lef")
+    design = sibling / "top.def"
+    design.write_text("""VERSION 5.8 ;
+DESIGN TOP ;
+UNITS DISTANCE MICRONS 1000 ;
+DIEAREA ( 0 0 ) ( 10000 10000 ) ;
+COMPONENTS 1 ;
+- inst EXPLICIT + FIXED ( 2000 2000 ) N ;
+END COMPONENTS
+END DESIGN
+""")
+    template = tmp_path / "stack.lyt"
+    template.write_text(template.read_text().replace("./platforms/asap7/lef/asap7_tech_1x_201209.lef", str(lef)))
+    env = {}
+    exec(M.PYA.read_text().split('if mode == "core":')[0], env)
+    with pytest.raises(RuntimeError, match="Duplicate MACRO"):
+        env["read_def"](str(design), str(template))
+    env["explicit_lefs"] = "1"
+    ly = env["read_def"](str(design), str(template))
+    assert [inst.cell.name for inst in ly.cell("TOP").each_inst()] == ["EXPLICIT"]
+    assert ly.cell("EXPLICIT").dbbox().width() == 1

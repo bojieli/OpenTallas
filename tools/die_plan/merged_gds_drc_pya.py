@@ -28,7 +28,14 @@ mode = g.get("mode")
 def tech_layout_options(tech_file):
     tech = pya.Technology()
     tech.load(tech_file)
-    return tech.load_layout_options
+    opts = tech.load_layout_options
+    if g.get("explicit_lefs"):
+        # KLayout defaults to reading arbitrary LEFs next to the DEF as well as
+        # the generated tech's configured list. Its configuration is a copy.
+        config = opts.lefdef_config
+        config.read_lef_with_def = False
+        opts.lefdef_config = config
+    return opts
 
 
 def read_def(def_file, tech_file):
