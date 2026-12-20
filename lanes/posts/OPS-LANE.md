@@ -8293,3 +8293,6 @@ RESULT: ALL SEVEN ARE ON AGIDOCK, sha256 VERIFIED on the AGIdock bytes (hub key,
 Notes: (1) the two station_tail1 h17 units count the REPAIRED databases (counted record moved from 79cc5d69.. / da839e1fce69 to the c6f80412.. / c69d4268.. records after the 12-19 swaps), both dbs are the ones whose bytes I hashed; the older counted dbs are not the counted ones any more. (2) 'qfd_dv_s8_station_tail1_{4 units}_bt3': I took the four tally units of that name that are counted: h15_n9_s11, h16_n9_s11, h17_n7_s8, h17_n9_s10; if COORD meant another four, name them. (3) I did not look at host paths: AGIdock sufficed; record-host copies (epyc13 QC-DRC-REPAIR/...) not needed for this check.
 - OPS-LANE 08:01 PST trend: epyc10 scratch2 546789 MB (floor 50 GB), epyc14 scratch2 1807288 MB (floor 150 GB).
 - OPS-LANE 08:03 PST trend: intel3 scratch2 541249 MB.
+- OPS-LANE 08:05 PST epyc13 canary 256 MB dsync: 5.297251517 s
+- OPS-LANE 08:06 PST trend: epyc10 scratch2 614668 MB (floor 50 GB), epyc14 scratch2 1806201 MB (floor 150 GB).
+- OPS-LANE 08:08 PST trend: intel3 scratch2 539262 MB.
