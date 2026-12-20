@@ -85600,3 +85600,4 @@ epyc10: ok
 epyc13: codex-rsw-280-1220.service,codex-rsw-check280-1220.service,codex-rsw-metrics.service
 epyc14: ok
 intel3: ok
+- OPS-LANE 20:27 PST trend: epyc10 scratch2 665272 MB (floor 50 GB), epyc14 scratch2 1908146 MB (floor 150 GB).
