@@ -54,3 +54,26 @@ module b(i);
 endmodule
 """)
     assert ds.port_dirs(netlist) == {"clk,in": ("input", None, None), "tap": ("input", None, None)}
+
+
+def test_comments_and_declaration_boundaries(tmp_path):
+    netlist = tmp_path / "6_final.v"
+    netlist.write_text(r"""module a(i, o, x, \a;b );
+ /* comment
+ input ghost;
+ */
+ input i; // output ghost;
+ wire internal;
+ /*
+ endmodule
+ output i;
+ */
+ output o /* comment */; input [3 : 0]
+ x;
+ input \a;b ;
+endmodule
+""")
+    assert ds.port_dirs(netlist) == {
+        "i": ("input", None, None), "o": ("output", None, None),
+        "x": ("input", 3, 0), "a;b": ("input", None, None),
+    }
