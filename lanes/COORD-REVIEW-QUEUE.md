@@ -84998,3 +84998,6 @@ HEAD private c147 tile baseline in detailed routing. In paired TT after CTS the 
 - OPS-LANE 14:15 PST trend: intel3 scratch2 323757 MB.
 - 2026-12-20 14:15 PST RENDER [SMELL-WATCH -> QC-INT-R3, FLOW-CANARY, QC-PUB; cc QC-INT-R3] 1 checkpoint render(s) started: 2249242 PLACE-GP on epyc8: epyc8:/srv/opentallas-scratch2/claude/flow-canary/runs/qwen_compute_c147f1181_1220_114553_702168/gen/coll_ftm/vis_review/place-gp-1220-1415PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
   [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- OPS-LANE 14:16 PST trend: epyc10 scratch2 549419 MB (floor 50 GB), epyc14 scratch2 1780935 MB (floor 150 GB).
+- 2026-12-20 14:16 PST VERDICT [FLOW-CANARY-R2 -> COORD] CANARY s81 @ c147f11817: FAIL vclk_basis,grt_gate,rcx,signoff (/srv/opentallas-scratch2/claude/flow-canary/runs/s81_c147f1181_1220_114553_702168)
+  [filed under] FLOW-CANARY-R3: FLOW-CANARY-R2 stood down (chain FLOW-CANARY-R2 > FLOW-CANARY-R3)
