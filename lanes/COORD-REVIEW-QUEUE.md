@@ -85101,3 +85101,13 @@ intel3: codex-lepwx-m9.service,codex-lp-sta1-1220.service
 - OPS-LANE 15:06 PST trend: intel3 scratch2 313581 MB.
 - OPS-LANE 15:06 PST trend: epyc10 scratch2 557528 MB (floor 50 GB), epyc14 scratch2 1772425 MB (floor 150 GB).
 - 2026-12-20 15:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-20 15:08 PST FLEET HOSTS TABLE 2026-12-20 15:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 182 / 1007 | 3429 | 304.28 / 96 | ? / ? | -
+  epyc8 | 511 / 1007 | 211 | 61.49 / 96 | ? / ? | -
+  epyc9 | 546 / 1007 | 1485 | 50.66 / 96 | ? / ? | -
+  epyc10 | 419 / 1007 | 549 | 67.09 / 96 | ? / ? | -
+  epyc13 | 498 / 1007 | 2732 | 72.18 / 96 | ? / ? | -
+  epyc14 | 724 / 1007 | 1730 | 13.83 / 96 | ? / ? | -
+  intel3 | 798 / 1007 | 306 | 26.87 / 112 | ? / ? | -
+  intel2 | 100 / 1007 | 482 | 344.97 / 112 | ? / ? | -
