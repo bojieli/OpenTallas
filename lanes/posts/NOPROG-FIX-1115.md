@@ -4698,3 +4698,20 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc7 hubWi_pt - stage 0.0 h job 17.2 h: no stage log, cpu idle 0.0 cores, job 17.2 h (hung)
   NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 3.5 h: no stage log, cpu idle 0.0 cores, job 3.5 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 17.5 h: no stage log, cpu idle 0.0 cores, job 17.5 h (hung)
+- 2026-12-19 23:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-19 23:52 PST: 163 running jobs, PROGRESSING 110, PLATEAU 0, SLOW 37, NO-PROGRESS 16, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 93.2 h job 96.2 h: no new meaningful log line for 92.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc14 gen 3_5_place_dp stage 37.6 h job 38.8 h: no new meaningful log line for 37.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 34.3 h job 35.5 h: no new meaningful log line for 34.0 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 34.1 h job 35.5 h: no new meaningful log line for 33.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 32.4 h job 33.6 h: no new meaningful log line for 32.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 32.3 h job 33.5 h: no new meaningful log line for 32.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 hubWi_ptb bind stage 18.0 h job 18.2 h: last event 17.8 h ago, log write 17.8 h ago (8595 lines), cpu idle (hung)
+  NO-PROGRESS intel3 hubC_pt bind stage 16.1 h job 16.5 h: last event 15.8 h ago, log write 15.8 h ago (3565 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 c5_v3_reband_m9 marker_keeper stage 12.5 h job 12.5 h: last event 12.6 h ago, log write 12.6 h ago (3 lines), cpu idle (hung)
+  NO-PROGRESS epyc9 kv3_pv_v3ne s2close.queue stage 12.1 h job 12.1 h: no new meaningful log line for 12.1 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/0c7a8d94236b/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc9 kv3_pv_v3n s2close.queue stage 12.1 h job 12.1 h: no new meaningful log line for 12.1 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/0c7a8d94236b/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc7 kv3_pv_v3e s2close.queue stage 8.5 h job 8.5 h: no new meaningful log line for 8.5 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/44b1643c9c44/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc7 kit stage2_queue.signoff-census stage 7.4 h job 7.4 h: no new meaningful log line for 7.4 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/a8a46c3531e0/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc8 kit stage2_queue.signoff-census stage 6.0 h job 6.0 h: no new meaningful log line for 6.0 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/74e29a410890/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc10 hubC_abut_e10 - stage 0.0 h job 4.5 h: no stage log, cpu idle 0.0 cores, job 4.5 h (hung)
+  NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 18.5 h: no stage log, cpu idle 0.0 cores, job 18.5 h (hung)
