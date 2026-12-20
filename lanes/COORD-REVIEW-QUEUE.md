@@ -87973,3 +87973,18 @@ Evidence in CODEX-R88-1220/
 74f15fb145da78d0613f9380a84321c11b16e59bb6dbd56d999cc0d84531de14  leafup.tgz
 c47a18256bbd2f383285c0334f1528fdba6ff4973821bdd31a69526d391c0e70  kvroot.tgz
 - 2026-12-20 01:55 PST FLEET load table: 2026-12-20T09:55:23Z | intel2 378.08/112 55GB MemAvailable, disk 82% used | epyc7 297.07/96 199GB MemAvailable, disk 54% used | epyc8 172.17/96 420GB MemAvailable, disk 93% used | epyc9 139.00/96 410GB MemAvailable, disk 76% used | epyc10 75.17/96 560GB MemAvailable, disk 93% used | epyc13 10.91/96 902GB MemAvailable, disk 59% used | epyc14 7.98/96 846GB MemAvailable, disk 75% used | intel3 17.77/112 765GB MemAvailable, disk 83% used
+- OPS-LANE 01:56 PST trend: intel3 scratch2 599001 MB.
+- OPS-LANE 01:56 PST trend: epyc10 scratch2 600593 MB (floor 50 GB), epyc14 scratch2 1840026 MB (floor 150 GB).
+- 2026-12-20 01:56 PST RESULT [AUTO-CLOSE stage2_queue, outgoing-giraffe] dp_col_h9_r1__t1__cl49d7a23e__pv58f6356d: FAILED: clock: step failed: insert failed (ins/drv.log): rc 137 SIGKILL (memory kill or docker kill); host MemAvailable 21 GB; cause not classified; pads: RESTORE: the step's database has 668 shorts (short scan FAIL) (0 setup ends, 6995 internal hold ends still open) | timed from fresh (no record of this database) | first {"tt_wns_ps": -17.56, "setup_ends_below_gate": 0, "internal_hold_wns_ps": -130.7, "internal_hold_ends": 6995, "port_hold_ends_parent": 736, "passed": false} | final {"tt_wns_ps": -17.56, "setup_ends_below_gate": 0, "internal_hold_wns_ps": -130.7, "internal_hold_ends": 6995, "port_hold_ends_parent": 736, "passed": false} | steps: clock -> step failed: insert failed (ins/drv.log): rc 137 SIGKILL (memory kill or docker kill); host MemAvailable 21 GB; cause not classified; pads -> RESTORE: the step's database has 668 shorts (short scan FAIL) (/srv/opentallas-scratch2/claude/COLUMNS-STAGE2/kits/col_h9_r1__t1__cl49d7a23e__pv58f6356d/s2close/S2CLOSE.json)
+## 2026-12-20 09:56:07 UTC
+EXTRACTED T72 visual/run72/started.log:6–10 admitted 09:52:49 UTC epyc13 oth-ubuntu-605549-1797760369 resumed floorplan. HGI M9 epyc10 oth-ubuntu-4148282-1797760432 placement from floorplan after 455 input audit, visual/hgiroot/reset.log:29,41 reset replay max 287.28. Clock advisory persists. IQX verified plan geometry proof/plan-preflight.log:10–12,21,29–30,45–49, awaiting admission. T8 queue 10:04:40 UTC after stagger. visual/t8root/finalcheck.log 49765 positions 45791 explicit matched. RESET_TREE 30 above 180 µm, clock entry and channel advisories remain, diagnostics only.
+Hub evidence CODEX-R88-1220/
+d8608a85920d4ad08e01af76ba55b96663706fbdf3820643da543812e9fdaf76  run72.tgz
+200e568adc2ff0c00d2b993e5b5a8e0e2e2e9e1573479cee3a002c78e0cadab3  reset-live.tgz
+4cfa3da4b41ae135e996d9efb6dc8c7ecd52617b562a71c51f6166737f4a3b2e  t8-preflight.tgz
+31a51729467e71a9374b51759ad03a5a89e6e0883aa39f7b89896664e93d9c6e  iqroot-preflight.tgz
+## 2026-12-20 09:56:48 UTC
+EXTRACTED PR #435 3a6f99aa75829c04d16be05068005817ddf0d22d prevents reporting a hard landing core as overlapping itself only where binding and geometry are exact. Private bcb64e101557 33 moves finalizer replay, receipt writes mocked. latest-repack.log:1–4 tests-repack.log:1–2 mut-repack.log:1–7 56 tests + five subtests, seven mutations caught. Request independent review. No merge.
+Evidence CODEX-R88-1220/
+0ce828415e827722b8770bc3f252030431898e83b55163e96b87cd6c6c829c71  repack-evidence.tgz
+- 2026-12-20 01:57 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 58 GB of 1007, scratch2 free 655 GB, load 369.40 (hw threads 112), job threads ?/?. Redirect the next launches.
