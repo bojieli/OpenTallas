@@ -6837,3 +6837,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-20 12:27 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 488 min, rt/current 3f45a59ee354: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-20 12:33 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 240.501148986 s (samples 288.590534025,240.501148986,89.191295821, io PSI avg10/avg60 18.36 20.77) at 20:23Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-20 12:56 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 228.426506257 s (samples 205.635680427,258.542664866,228.426506257, io PSI avg10/avg60 20.35 22.88) at 20:44Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-20 13:02 PST FLEET HOSTS TABLE 2026-12-20 13:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 181 / 1007 | 3442 | 258.07 / 96 | ? / ? | -
+  epyc8 | 509 / 1007 | 268 | 77.64 / 96 | ? / ? | -
+  epyc9 | 524 / 1007 | 1483 | 111.69 / 96 | ? / ? | -
+  epyc10 | 261 / 1007 | 538 | 52.34 / 96 | ? / ? | -
+  epyc13 | 423 / 1007 | 2770 | 62.79 / 96 | ? / ? | -
+  epyc14 | 687 / 1007 | 1759 | 41.01 / 96 | ? / ? | -
+  intel3 | 695 / 1007 | 321 | 34.97 / 112 | ? / ? | -
+  intel2 | 66 / 1007 | 434 | 335.27 / 112 | ? / ? | MEM<100GB

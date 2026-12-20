@@ -84735,3 +84735,14 @@ E10 v1n M11 capacity-only private diagnostic 136GiB 8T 35GiB after prior reserva
 - 2026-12-20 13:02 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 66 GB of 1007, scratch2 free 434 GB, load 335.27 (hw threads 112), job threads ?/?. Redirect the next launches.
 ## 2026-12-20 21:02:30 UTC
 E8 CODEX-1220/c147-head-verify 24GiB 4T 8GiB disk private serial structural and formal checks and check_antennas of exact b3cef4d1c5c0 post-ECO hd_turn_a under ot-run. E8 HEAD private sender placement after this serial slot 32GiB 4T stage only, fresh capacity checks with 150GiB net after prior reservations. Signed capsule views and clock means matched to c147 grid, no release.
+- 2026-12-20 13:02 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797800552 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-20 13:02 PST FLEET HOSTS TABLE 2026-12-20 13:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 181 / 1007 | 3442 | 258.07 / 96 | ? / ? | -
+  epyc8 | 509 / 1007 | 268 | 77.64 / 96 | ? / ? | -
+  epyc9 | 524 / 1007 | 1483 | 111.69 / 96 | ? / ? | -
+  epyc10 | 261 / 1007 | 538 | 52.34 / 96 | ? / ? | -
+  epyc13 | 423 / 1007 | 2770 | 62.79 / 96 | ? / ? | -
+  epyc14 | 687 / 1007 | 1759 | 41.01 / 96 | ? / ? | -
+  intel3 | 695 / 1007 | 321 | 34.97 / 112 | ? / ? | -
+  intel2 | 66 / 1007 | 434 | 335.27 / 112 | ? / ? | MEM<100GB
