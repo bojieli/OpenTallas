@@ -80700,3 +80700,4 @@ d01e09b6f4146d42b687a46335c4d02cd484460b34e70d7664dee9dc78eaefca  qc325-cts.tgz
 - OPS-LANE 03:39 PST epyc13 canary 256 MB dsync: 5.217501799 s
 - 2026-12-20 03:39 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797766769 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-20 03:40 PST FLEET epyc8 disk 03:40 PST: 94% used, 511 GB free
+- 2026-12-20 03:41 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 75 GB of 1007, scratch2 free 3426 GB, load 355.46 (hw threads 96), job threads ?/?. Redirect the next launches.
