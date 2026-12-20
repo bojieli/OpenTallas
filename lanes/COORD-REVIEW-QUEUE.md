@@ -83927,3 +83927,4 @@ T2 g5 receipt verified
 4ff3f8c0080cf763710e41b333c6b4558f91e9f8c5a797749b8fa94036e26ed5  visual/t2k/g5.tgz
 BK final signal GRT 735 overflow, 712 at (2300..2400,300..400) um, no release. LEPE still in DRT.
 - 2026-12-20 10:13 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 86 GB of 1007, scratch2 free 3465 GB, load 314.49 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-20 10:13 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 84 GB of 1007, scratch2 free 507 GB, load 338.39 (hw threads 112), job threads ?/?. Redirect the next launches.
