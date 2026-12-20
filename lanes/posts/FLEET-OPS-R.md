@@ -6830,3 +6830,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel3 | 727 / 1007 | 418 | 38.86 / 112 | ? / ? | -
   intel2 | 115 / 1007 | 469 | 331.49 / 112 | ? / ? | -
 - 2026-12-20 11:22 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 424 min, rt/current c8dd851b30bd: exit 4 (see /home/ubuntu/merge-queue/log)
+- 2026-12-20 11:51 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 73.122035770 s (samples 73.122035770,11.038116883,188.800469978, io PSI avg10/avg60 7.57 8.80) at 19:46Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
