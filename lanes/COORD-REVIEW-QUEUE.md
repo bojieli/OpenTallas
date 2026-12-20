@@ -83903,3 +83903,9 @@ REGISTER E13 scratch3 CODEX-PV2-GEN-1220/gpdiag second read-only GP diagnosis, 1
 REGISTER E9 24GiB 2T serial original CTL/PCFH helper-only via trials, reviewed coordinates, exact post-write checks and DRC short PG. 0.5 GB scratch strict no spill no export.
 ## 2026-12-20 18:08:02 UTC
 REGISTER conditional Intel3 CODEX-S81-FAM-1220 private via repairs within existing 11-slot total, same 64GiB 8t per slot one command stream per source, prioritize unfinished sweep and QC328. E9 64GiB 4T serial KV IO geometry extraction and isolated trials after original checks, no overlap with older 64G jobs. All fresh guards, strict no spill no export.
+## 2026-12-20 18:08:28 UTC
+REGISTER E10 read-only native validation under CODEX-KVC-1220/prod 20GiB 1 thread 100MiB disk exact posthook ODB, no new design run. Fresh guards strict no spill no export.
+- 2026-12-20 10:09 PST 09:05 hourly: signed any plan 641 | current 502 (was 641/502 at 08:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 105t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:10,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
+## 2026-12-20 18:09:03 UTC
+QC328 BANK BIND intel3 48G 2T dc9699f75bfccf81618ad26162f9d5cfd61ce6c5d9bbdeec1813c62023d9fe30
+Controller E9 worker intel3 under existing CODEX-QC328-BANK-1220, native strict full bind.py only, private bind1, no verify elab route or promotion.
