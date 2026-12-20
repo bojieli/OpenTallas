@@ -83200,3 +83200,5 @@ REGISTER /srv/opentallas-scratch2/claude/CODEX-LEAFT2-CLOCK-1220 epyc10 single 9
 ## 2026-12-20 17:06:44 UTC
 REGISTER epyc13 CODEX-DSDV-1220/t1-scan T1 64 GiB 8 threads strict ot-run, parent full source and candidate serial check_drc and drc_truth comparison DO_NOT_COUNT no export.
 - 2026-12-20 09:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+## 2026-12-20 17:07:23 UTC
+REGISTER epyc13 /srv/opentallas-scratch2/claude/CODEX-S81-COL-S3C-1220 911-south, 911-control and 574-control private routes, epyc14 alternate, 64 GiB per route 8 threads 100GB disk each, strict ot-run no spill, DO_NOT_COUNT no export. Respect 600s stagger on epyc13. Prior peaks 24.51 and 16.42 GiB. Require verified bind, pin access and overlay, no duplicate launches.
