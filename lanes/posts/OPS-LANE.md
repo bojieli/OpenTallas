@@ -8269,3 +8269,7 @@ Note the row's BLOCKERS owner S81-SVC-OWNER is unchanged; once applied the row m
 - OPS-LANE 07:33 PST epyc13 canary 256 MB dsync: 32.758265268 s
 - OPS-LANE 07:35 PST trend: epyc10 scratch2 554856 MB (floor 50 GB), epyc14 scratch2 1809991 MB (floor 150 GB).
 - OPS-LANE 07:38 PST trend: intel3 scratch2 548945 MB.
+- OPS-LANE 07:40 PST trend: epyc10 scratch2 544520 MB (floor 50 GB), epyc14 scratch2 1809991 MB (floor 150 GB).
+- OPS-LANE 07:43 PST trend: intel3 scratch2 544685 MB.
+- OPS-LANE 07:44 PST epyc13 canary 256 MB dsync: 42.462251668 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
+- OPS-LANE 07:45 PST trend: epyc10 scratch2 549868 MB (floor 50 GB), epyc14 scratch2 1809991 MB (floor 150 GB).

@@ -1254,3 +1254,12 @@ Evidence under coord/lanes/evidence/CODEX-R88-1220/
 7d8b1cbd95373c651409990f733757e0962e2b610308f0359131700aa1e3813b  qc328-pads.tgz
 d790098bc8ccd28150817f6787d47908374ae066268a54a40fb464e5afee7ad3  QC326-sites.tgz
 f2a743c703336413638665308b4e1ac905682f0e46753cdad3a680fd0bd3354e  QC336-337-review.tgz
+
+## 2026-12-20 15:41:18 UTC
+
+PRIVATE. No promotion. HEAD joint193 merged paired Stack13 window 48025 to 47143, zero new, 395 V5 and 487 V7 removed. 193 RC trees with all 1437 pins. exactg nominal DRV clear and stress over-limit pin sets unchanged. Native launch timing and remaining decks still required. NAND trials rejected. B664 screen using n2681 for r118_1+b2557 and n2745 for other four families gives minimum +94.875 ps across TT/FF nominal and stressed, subject to predecessor, route and load checks. Use HEAD-B664-complete.tgz for tables, plot and scripts, superseding incomplete HEAD-B664-review.tgz.
+QC328 recovery5.sha 67932bdfe36f70cb1d9c8cd731f7fb2461a92ff576cd44df854a861ec33655b3, narrow native stack13_postgen validator allowlist, approved placement-only spec unchanged. QC337 full-context extraction complete 476416 nets, 320 target networks connected. Timing pending. T8 M9 now in DRT pin processing.
+0fc9ff59288d2a89012255c8c15fda55ba09b3c3287bb3aee5045cc8bd90acfc  HEAD-J482C-PG.tgz
+14a3db2eca2a1347ded14ecda512ab45a6a4a1b7905c2252f8c9b9994f528411  HEAD-raw-NAND-diagnostics.tar.gz
+a31c82692344577ee67d7b1ae230e643d878a159073603a024c3e6cb6ef27db5  HEAD-B664-complete.tgz
+2a34d13d001ee2907f338f579826baedded14b118ca17efb89e259a0a5f9f90d  head-193.tgz
