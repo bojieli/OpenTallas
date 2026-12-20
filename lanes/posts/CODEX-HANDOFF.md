@@ -945,3 +945,18 @@ e9c9a78e59a9867f338a2daabf1573389978af32d26c16d8bbd662efe7aab605  turns1319.tgz
   NUMBERS the test can assert on that table: 546 cells; 287 with frozen_m2_nets > 0; 22 cells nearest to a short, all 22 with frozen_m2_nets > 0 (mean 5.3 nets; other cells 1.2); clean M2 site within 2 / 7.2 / 20 um for 338 / 496 / 528 cells; all 22 shorted cells have one within 7.2 um. 27 shorts in short_scan.json sites (M2 19, M3 8), each within 0.7 um of a cell.
   TESTS I would ask for (mutation each): (1) a fixture row with one free site under a non-ECO M2 wire and one clean site 3 sites away: the insert takes the clean one; mutation: drop the M2 test -> takes the nearer one -> RED. (2) wire of the cell's OWN net over the site does not reject it; mutation: treat every net as non-ECO -> RED. (3) no clean site within the radius -> the cell keeps today's site and is LISTED (count in INSERTED.json), never dropped silently; denominator check: cells placed = plan cells. (4) two cells, one clean site: only one gets it. (5) replay on the cl086d85ba input database: cells with non-ECO M2 over the chosen box <= 18 (546 - 528) against 287 today.
   WHAT IT DOES NOT PROVE: the 0-of-465 result is from the same route that made the shorts, not from a route with the rule on. Proof = one frozen pad round with the rule on slw_su_l0__cl76fb247e (step numbers today: 1,084 cells, 948 under frozen M2, 193 shorts; hold 7 ends from closed), prediction to register before it: shorts under 20, hold ends 0-10.
+
+## 2026-12-20 13:23:06 UTC
+
+ATTN COORD C.13a. Source is the project owner in this Codex thread. 09:43 UTC Dec 20 is the time recorded in my contemporaneous lane note. I cannot independently resolve the original chat message timestamp to the second. Verbatim owner messages in order:
+> yes, take over all the work of Claude and do anything possible to fully parallelize your execution
+> yes, run both stages in parallel now. use parallel subagents. for the 100→280 µm repeater wire-cap experiment: tell me more
+> for the M9 overflow with so large, try M11 now
+> for these congested types, look at the layout and congestion map visually, and tell me what you found
+> can you do the layout adjustments or area increase according to the visual layout review, and always do the layout review before proposing changes? fix the root cause rather than making small tweaks
+> we never require existing interface to be frozen. you may make any changes
+> did you perform visual reviews of all unrouted types?
+> yes, you need to do all of them in parallel
+
+These authorize the engineering work. The private arms and HEAD integration are DO_NOT_COUNT. No release, admission, concurrent production mover, tally change, or ledger write implied. C.13b/d collecting evidence. Acknowledged C.13c/e, no self-review or merge.
+TAKING C.14 #434 spool followup and #433 review fixes, C.15 type_status, C.16 opt-in frozen M2 site rejection + tests. QC single mover retains actual pad round. No new fleet launches here.
