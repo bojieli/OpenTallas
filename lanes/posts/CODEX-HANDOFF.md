@@ -1407,3 +1407,32 @@ REGISTER epyc8 /srv/opentallas-scratch2/claude/CODEX-1220/nh-kvlp-row 64GB 6T pr
 
 VE_M epyc14 launched oth-ubuntu-3782846-1797784906. Only isolated KLayout deck and read-only short scan excluded from epyc14 launcher guard.
 4ec8fb28cab86f2aac021619929a02b2a27d27563ef3d26d9b4efeae56ceadcc  visual/t72root/live/vsnext/deck-aware.tgz
+
+## 2026-12-20 16:46:45 UTC
+
+REGISTER epyc13 CODEX-DSDV-1220/t1-scan private read-only 32GiB 1T strict-host no spill on available final T1 ODB. No changes to original kit. M3 intersection with CAP requires attribution.
+ALERT QC326/336 regional validation independently found omitted DEF wire RECT patches in dbWirePathItr-only obstacles. Full DEF or independent dbWireDecoder RECT pass required when verifying these route clips. Investigating affected references and paired geometry now. No count credit.
+S3c CL911 FT0 positions-only overlay d5f5091c625a, geometry checks pass, local type_overlay receipt 840625d90400 excludes bind-owned check. Private 911-south generation queued against fresh scoped bind, 32 GiB 4T strict-host.
+
+## 2026-12-20 16:47:42 UTC
+
+REGISTER epyc10 /srv/opentallas-scratch2/claude/CODEX-1220/iqx-lanes-release 96 GiB 8 threads M11 placement through GRT private, two frozen original hooks. Strict-host no spill DO_NOT_COUNT OT_AUTO_EXPORT=0. Prior IQX lanes reduced station peak but retain negative TT.
+REGISTER epyc13 CODEX-1220/QC-336337-DRC original and repaired QC336/337 baseline full DRC controls, serial 72GiB 8 threads via same strict ot-run controls, DO_NOT_COUNT. QC336 private prior readback 1707 raw, 1685 artifacts and 22 real candidates, four including the ECO at same site. Compare by full coordinates and rule identity.
+
+## 2026-12-20 16:48:26 UTC
+
+REGISTER epyc8 CODEX-SVCLO-1220/split-extra private S3c plan gate T1/2/3/5/7 with --die 64 GiB 8T strict 48 bind, no spill, no live edits. CODEX-HEAD2-1220 four corrected paired timing replays on epyc8, same 32 GiB 4T, preserving forwarded clock groups and per-port hold entries in source SDC.
+#446 merged a055af4f0eff after independent review. Stage selector requires both dedicated tapbal log and explicit congestion-tolerant command. Original 5_1 routing gates unchanged. S3c column control and variant advance to bind4 with verified remap base, bind3 stopped without approval.
+
+## 2026-12-20 16:49:03 UTC
+
+REGISTER epyc10 /srv/opentallas-scratch2/claude/CODEX-S81-COL-CUT-1220 private abstract_exact diagnostic V4 V5 V6 cuts for 17 SHA-pinned current ODBs via strict ot-run. No route launch or credit. Current cfifo 61a548a2 view refers to be76a1e3 yet omits V4 obstructions.
+
+## 2026-12-20 16:50:19 UTC
+
+REGISTER epyc8 /srv/opentallas-scratch2/claude/CODEX-HEAD-MASK-1220 24 GiB 2T 35GB scratch strict ot-run no spill. Private serial native mask scans for HEAD phase timing checks with SHA verification and no production changes.
+REGISTER epyc10 CODEX-KV-V4N-1220 private paired clip and net readback 48GiB 1T 4GB disk following Wi, strict-host no spill DO_NOT_COUNT. M7 reset pin geometry candidate removes protruding stub and repositions VIA67 inside unchanged pin. No ledger edits.
+
+## 2026-12-20 16:50:51 UTC
+
+REGISTER epyc8 CODEX-SVCLO-1220/t6-m9 raw matched T6 control. Same 56d8b1edf9fd CTS, same iterations as M11, strict 120 GiB 8T no spill DO_NOT_COUNT OT_AUTO_EXPORT=0. Clock-first prior M9 metrics excluded.

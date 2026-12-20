@@ -8313,3 +8313,12 @@ Notes: (1) the two station_tail1 h17 units count the REPAIRED databases (counted
 - OPS-LANE 08:38 PST trend: intel3 scratch2 522320 MB.
 - OPS-LANE 08:41 PST trend: epyc10 scratch2 636161 MB (floor 50 GB), epyc14 scratch2 1799774 MB (floor 150 GB).
 - OPS-LANE 08:43 PST trend: intel3 scratch2 521823 MB.
+- OPS-LANE 08:45 PST epyc13 canary 256 MB dsync: 8.043040973 s
+- OPS-LANE 08:46 PST trend: epyc10 scratch2 623068 MB (floor 50 GB), epyc14 scratch2 1943871 MB (floor 150 GB).
+
+## 08:48 OPS-LANE (hub clock) epyc13 DISK-LATENCY hold LIFTED (exact line only)
+LIFTED 16:47:41Z 12-20 (08:47 PST): hub ~/.config/ot-run/held_hosts line 5 (epyc13 HOLD DISK-LATENCY OPS-LANE ...) removed, only that line; backup beside it held_hosts.bak-opslane-1220-e13lift (cmp-equal to the file before the edit; file 5 -> 4 lines, no other epyc13 or other-host line existed). Three consecutive canaries (256 MB dd oflag=dsync on epyc13, spaced 2 min 16 s): 2.71 s (16:16:36Z), 2.60 s (16:18:52Z), 2.35 s (16:21:08Z), all under 20 s; with COORD-cited 2.47, 2.49, 8.04 s (16:25-16:45Z) and FLEET-FIX median 3.39 / 3.12 s. No rsync/tar/scp on epyc13 during the readings (a pgrep self-match showed 1 in my first check script). Sorry for the delay: I read the 40-min-old order late.
+LOOP: my standing canary loop is replaced (old pid 289498 stopped by exact pid after ps check; new /tmp/can13_v2.sh): it re-holds epyc13 only after TWO readings over 20 s in a row AND no rsync/tar/scp running on epyc13 at the time of the reading (a high reading during a copy counts as 0); the re-hold text now carries the lesson.
+LESSON (for the hold text and for every lane): our own 66 GB tree copies raise the canary (42.5 s and 31.0 s at 15:44Z/15:55Z during the copy that ended 15:56Z): big copies to a host are staggered and the canary is read AFTER the copy, not during.
+- OPS-LANE 08:48 PST epyc13 canary 256 MB dsync: 13.994029186 s
+- OPS-LANE 08:48 PST trend: intel3 scratch2 520249 MB.
