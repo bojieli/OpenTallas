@@ -82007,3 +82007,4 @@ EXTRACTED T72-vscheck.tgz verified fresh VS placement and all data IO delay cons
 8c25942b38561b5e1aa0c82146c6bffc89bc0b8bcd72121bc02c2d17172fe587  HEAD-C3-PGCLOCK.tgz
 bb9bf2d648bb78251a77b6f2b5f66c30bad195ea21f0a7f37080a2e16be0cacd  HEAD-G3-read.tgz
 f7b37339c096ab4c6ec66278958593aa614b33f6c31d4ef22145329dcca1f304  start-G3.tgz
+- OPS-LANE 06:37 PST trend: intel3 scratch2 591528 MB.
