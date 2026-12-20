@@ -5,6 +5,10 @@ registers two extra PV age bits above the legacy packed bytes and one
 calendar delay bit above the legacy attention bundle. Preserve those
 ports and the original D3 / D44 / D4 pipeline lengths.
 
+With --c5-programme PAIR_REGEN_DIR, specialize the R17 calendar for
+the reviewed varF8 reference and replay all contexts using Icarus.
+The default overlay only widens the interfaces.
+
 This tool emits only the four replacement RTL files and their hashes.
 The binding owner must regenerate kit receipts, boot image, timing models
 and clock constraints before a physical trial. Do not overlay an active kit.
@@ -13,6 +17,7 @@ and clock constraints before a physical trial. Do not overlay an active kit.
 import argparse
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 HUB = "kv3_hub_C_part_bound.sv"
@@ -110,11 +115,16 @@ def widen(name, text):
     return text
 
 
-def generate(parent, child, output):
+def generate(parent, child, output, *, c5_programme=None):
     checked(child, CHILD)
     source = checked(parent, PARENT)
     replacements = {name: widen(name, source[name].decode()).encode() for name in EDITS}
     replacements.update(checked(PV_SOURCE.parent, {PV: PV_SHA256}))
+    calendar = None
+    if c5_programme is not None:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from kvc_bound_calendar import bind_calendar
+        calendar = bind_calendar(c5_programme, replacements)
     receipt = {
         "schema": "kvc_wide_parent.v1",
         "child_sha256": CHILD,
@@ -122,6 +132,8 @@ def generate(parent, child, output):
         "remove": [NARROW],
         "replacements_sha256": {k: digest(v) for k, v in replacements.items()},
     }
+    if calendar:
+        receipt["calendar"] = calendar
     output.mkdir()
     for name, data in replacements.items():
         (output / name).write_bytes(data)
@@ -133,5 +145,6 @@ if __name__ == "__main__":
     parser.add_argument("parent_rtl", type=Path)
     parser.add_argument("child_rtl", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--c5-programme", type=Path)
     args = parser.parse_args()
-    generate(args.parent_rtl, args.child_rtl, args.output)
+    generate(args.parent_rtl, args.child_rtl, args.output, c5_programme=args.c5_programme)
