@@ -2070,3 +2070,10 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Ruled out by code reading: the PG halo overlay (pg_halo_um only), OT_MACRO_MOVES (unset), KW-FIX-44 snap (its receipt lists only the 6 pdram SRAMs).
   - Plan origins of those macros are identical in P10, P16 and P18bp, so the +0.96 vs p14 is not a P-event of this lane. The P14 plan dir no longer exists for a direct check.
   - Next: a fresh gen.py phys on the same plan, diffed against the kit's macro_place.tcl (read-only, scratch dir), to tell generation from a post-gen rewrite. Answer to follow.
+- 2026-12-19 21:04 PST KV-PV-REBUILD 2026-12-20 05:45 UTC -- v4ne cland y offsets: conclusion (change only).
+  - Not a plan change: the kit's own input plan (c5_v4ne_p18v/plan_overlaid.json) has the P18bp origins unchanged (d1 [449.28, 1423.44], twin [17.28, 1438.56], pvw y 17.28, astk_E y 1451.52, each track_offset_um [0.012, 0.012]).
+  - It is a generator track-phase snap inside the generation pass. The p14 kit already shows it: pvw d1 written at 16.908 = 17.28 + 0.012 - 0.384; the p18 kit writes 17.868 = 17.292 + 0.576. The same plan origin gives a different snap result, each a multiple of the 0.048 track pitch.
+  - The '+0.96 vs p14' is the difference of two snap results (+0.576 - (-0.384)); d1's -0.576 is the same mechanism.
+  - mtimes: macro_grid_snap.json 19:48:20 -> pdn.tcl 19:49:51 -> macro_place.tcl 19:50:11; no later rewrite.
+  - Gap: this cland snap is NOT reported. The KW-FIX-44 receipt lists only the 6 pdram SRAMs, so the clands move in an unreported step (candidates: macro_grid_snap.snap_all's receipt filter or kit_contract.macro_pin_grid). Effect on this arm: d1's strip is 42.036 um instead of 41.47, i.e. better, and the reviewer measured it.
+  - I stop the trace here (read-only, no impact on the approved run). The snap's receipt gap is a tools item for whoever owns macro_grid_snap; a full gen diff needs the spec's exact gen invocation, on request.
