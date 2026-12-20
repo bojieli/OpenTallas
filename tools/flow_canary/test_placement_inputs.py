@@ -149,3 +149,20 @@ def test_reset_contract_provenance_path_is_normalized_only_with_exact_bytes(tmp_
     (roots[1] / "reset.json").write_bytes(b"different contract")
     with pytest.raises(ValueError, match="contract evidence differ"):
         inputs.freeze_identity(kit, stock, roots[1])
+
+
+def test_reuse_preflight_failure_leaves_fresh_gen_for_native_place(kit, monkeypatch):
+    _, new, _, _ = previous_and_candidate(kit.parent, capture(kit))
+    target = new / "gen/tile"
+    target.mkdir(parents=True)
+    receipt = new / inputs.PREFLIGHT
+    receipt.unlink()
+    (target / "kit_preflight.py").write_text(
+        "import sys, pathlib\n"
+        "if '--no-emit' not in sys.argv: pathlib.Path(sys.argv[1], 'preflight.json').write_text('FAIL')\n"
+        "pathlib.Path(sys.argv[sys.argv.index('--out')+1]).write_text('FAIL')\n"
+        "sys.exit(1)\n")
+    monkeypatch.setattr(inputs.sys, "argv", ["placement_inputs.py", "propose", str(new)])
+    assert inputs.main() == 1
+    assert receipt.read_text() == "FAIL"
+    assert not (target / "preflight.json").exists()

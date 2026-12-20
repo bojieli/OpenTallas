@@ -863,8 +863,9 @@ def cmd_submit(a):
                 render += ["--input-certificate", str(harness / "placement-inputs.json")]
                 proposal = shlex.join([*input_script, "propose", str(run)])
                 reuse = f"if {proposal}; then echo CANARY_PLACEMENT_REUSE_PROPOSED; exit 0; fi\n"
-            (harness / "place.sh").write_text(f"#!/bin/bash\n{reuse}{place}\nrc=$?\necho CANARY_PLACE_RC $rc\n"
-                                               f"[ \"$rc\" = 0 ] || exit \"$rc\"\n{shlex.join(render)} || exit $?\n"
+            before = shlex.join(cmd_prefix + ["before-place", "--kit", kit])
+            (harness / "place.sh").write_text(f"#!/bin/bash\n{reuse}before=$({before}) || exit $?\n{place}\nrc=$?\necho CANARY_PLACE_RC $rc\n"
+                                               f"[ \"$rc\" = 0 ] || exit \"$rc\"\n{shlex.join(render)} --before-place \"$before\" || exit $?\n"
                                                f"{geom} || echo CANARY_AUTO_GEOM_UNAVAILABLE\n")
             if not a.dry:
                 (run / ".keep").write_text(review.keep_text(run))

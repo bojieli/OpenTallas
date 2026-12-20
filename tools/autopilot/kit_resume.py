@@ -497,7 +497,34 @@ def flow_refresh_audit_only(text):
                               and not row.get("runner_override") and not row.get("partial") for row in rows)
 
 
-def classify(texts, files, config, *, early_readers=None):
+def check_report_readers(reports, named, stage, texts):
+    """Check the actual producer graph before the unknown-file synth fallback.
+
+    The cell and rail hooks write these paths. Strip only the stock write
+    expressions so a second use in the same file still counts as a read.
+    """
+    writes = {
+        "native_cell_cap.tcl": ("[open /work/native_cell_count.json w]", "[open /work/cap_projection.json w]"),
+        "pg_rail_check.tcl": ("open [prc::env OT_PG_RAIL_CHECK_JSON /work/pg_rail_check.json] w",),
+    }
+    for src, refs in named.items():
+        if stage.get(src) in (None, GATE) or not refs.intersection(reports):
+            continue
+        text = texts[src]
+        if src.endswith(".tcl"):
+            text = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+        for expr in writes.get(src, ()):
+            text = text.replace(expr, "")
+        for report in refs.intersection(reports):
+            # Python helpers use the ordinary word "preflight" as a function
+            # name, which is not a reference to the kit's preflight.json.
+            if report == "preflight.json" and src.endswith(".py") and "preflight.json" not in text:
+                continue
+            if src not in writes or os.path.basename(report) in text:
+                raise ValueError(f"placement report {report} is read by {stage[src]} producer {src}")
+
+
+def classify(texts, files, config, *, early_readers=None, reviewed_reports=None):
     """{rel: step | GATE} -- the earliest make step that reads each kit input file.
 
     Roots: config.mk hook variables (VAR_STAGE; any other variable whose value names a file -> synth), the files
@@ -584,6 +611,8 @@ def classify(texts, files, config, *, early_readers=None):
             if rel not in stage:
                 stage[rel] = GATE
                 changed = True
+    if reviewed_reports:
+        check_report_readers(reviewed_reports, named, stage, texts)
     if early_readers is not None:
         early_readers.update(rel for rel, step in stage.items() if step in ("synth", "floorplan"))
     for rel in files:
@@ -1352,7 +1381,39 @@ def route_verify(K):
     return bad
 
 
-def auto_plan(K, goal="route", now=None, why_out=None, prior=None):
+# Only generated diagnostics from a freshly placed type canary qualify. These
+# names remain ordinary inputs for stock callers and without a reviewed digest.
+PLACEMENT_REPORT = re.compile(
+    r"(?:native_cell_count|cap_projection|pg_rail_check|place_setup_stop|preflight|"
+    r"kit_preflight_[0-9]{8}_[0-9]{6}_[0-9]+)\.json|grt_layer_check\.err\.[A-Za-z0-9]{6}|"
+    r"netpipe/last_measure\.json|netpipe/meas_place\.tsv|netpipe_iters\.tsv")
+
+
+def placement_reports(K):
+    """Inventory only regular, unaliased reports. Never include NETPIPE configuration or run state."""
+    reports = {}
+    for sub in ("", "netpipe"):
+        directory = os.path.join(K, sub)
+        if os.path.islink(directory):
+            raise ValueError("placement report directory is a symlink")
+        if not os.path.isdir(directory):
+            continue
+        for name in os.listdir(directory):
+            rel = os.path.join(sub, name)
+            if not PLACEMENT_REPORT.fullmatch(rel):
+                continue
+            path = os.path.join(K, rel)
+            if os.path.islink(path) or not os.path.isfile(path) or os.stat(path).st_nlink != 1:
+                raise ValueError("aliased or non-regular placement report: " + rel)
+            if not os.path.getsize(path) and not rel.startswith("grt_layer_check.err."):
+                raise ValueError("empty placement report: " + rel)
+            if rel.startswith("grt_layer_check.err.") and os.path.getsize(path):
+                raise ValueError("nonempty layer-check error file: " + rel)
+            reports[rel] = _sha(path)
+    return reports
+
+
+def auto_plan(K, goal="route", now=None, why_out=None, prior=None, reviewed_reports=None):
     """FLOW-FIX-2045 (S81-GEOM-OPUS 39ed0e56: run_kit.sh restarted in place with no resume file redid floorplan onward, keeping only synth): the plan of an IN-PLACE restart.  The newest step of
     K/run that is complete, passed, and whose inputs are not newer than its outputs is reused; the run starts at the step after it.  Input = a kit file classify() says is read at that step or
     earlier (gates and files nobody reads do not count; logs, markers and the helpers the wave ships are never inputs).  -> resume record (not yet written) or None when nothing past synth can be reused"""
@@ -1363,6 +1424,9 @@ def auto_plan(K, goal="route", now=None, why_out=None, prior=None):
         why_out["why"] = ("checkpoint reaches only " + str(ck.get("upto")) + "; " + "; ".join(f"{k}: {v.get('why')}" for k, v in ck.get("steps", {}).items() if v.get("why"))
                           + (f"; {ck['why']}" if ck.get("why") else ""))[:600]
         return None
+    if reviewed_reports is not None:
+        if goal != "route" or ck["upto"] != "place" or placement_reports(K) != reviewed_reports:
+            raise ValueError("reviewed placement reports or checkpoint changed")
     files, how = input_files(K)
     files = [f for f in files if not AUTO_SKIP_RE.search(f)]
     texts = {}
@@ -1382,8 +1446,13 @@ def auto_plan(K, goal="route", now=None, why_out=None, prior=None):
     # Its text names every hook, and once a hook names "config.mk" the propagation made config.mk synth and then every
     # CTS/GRT hook synth, so a hook edited after place forced a full rerun.  manifest() already leaves it out.
     # The file itself stays synth: an in-place restart cannot tell which variable changed.
+    if reviewed_reports:
+        # A generated name explicitly selected as an input is not a diagnostic.
+        cfg = texts.get("config.mk", "")
+        if not cfg or any(os.path.basename(rel) in cfg for rel in reviewed_reports):
+            raise ValueError("cannot separate placement reports from configured inputs")
     texts.pop("config.mk", None)
-    stage = classify(texts, files, config)
+    stage = classify(texts, files, config, reviewed_reports=reviewed_reports)
     if "config.mk" in stage:
         stage["config.mk"] = "synth"
     mt = {}
@@ -1402,6 +1471,8 @@ def auto_plan(K, goal="route", now=None, why_out=None, prior=None):
         if not (st.get("complete") and st.get("passed")):
             break
         newer = [rel for rel, t in mt.items() if stage.get(rel) not in (None, GATE) and IDX[stage[rel]] <= IDX[s] and t > st["end"] + 2]
+        if reviewed_reports:
+            newer = [rel for rel in newer if rel not in reviewed_reports]
         # STAGE-PLATEAU 11-25 (HEAD-OBSGC: valid cts checkpoints were discarded and the kit redid floorplan): a kit copy, a tools refresh or a move reorders mtimes
         # without changing a byte.  A file whose content equals the baseline sha recorded when it was last known unchanged is not newer.
         same = []
@@ -1564,7 +1635,7 @@ def quarantine_stale_results(K, goal="route", now=None):
     return dest
 
 
-def auto_write(K, goal="route"):
+def auto_write(K, goal="route", *, reviewed_reports=None):
     """write K/resume.json for an in-place restart.  A resume.json that is not auto (the wave's own stage-resume plan) is never touched; an auto one is recomputed.  -> the record or None"""
     p = os.path.join(K, RESUME_FILE)
     prior = None
@@ -1576,8 +1647,10 @@ def auto_write(K, goal="route"):
         except (OSError, ValueError):
             return None
     why = {}
-    rec = auto_plan(K, goal, why_out=why, prior=prior)
-    if rec is None and prior and _prior_valid(K, prior):
+    rec = auto_plan(K, goal, why_out=why, prior=prior, reviewed_reports=reviewed_reports)
+    if reviewed_reports is not None and placement_reports(K) != reviewed_reports:
+        raise ValueError("reviewed placement reports changed while planning")
+    if reviewed_reports is None and rec is None and prior and _prior_valid(K, prior):
         # the plan this kit arrived with is exact by content: keep it, pointing its source at this directory
         rec = dict(prior)
         rec["source"] = dict(prior.get("source") or {}, host=os.uname().nodename, kit=K, attempt_dir=K)

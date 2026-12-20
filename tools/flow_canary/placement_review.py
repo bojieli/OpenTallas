@@ -68,6 +68,59 @@ def checkpoint(kit):
     return odb
 
 
+def resume_module(kit):
+    kr = importlib.util.spec_from_file_location("kit_resume", kit / "kit_resume.py")
+    if not kr or not kr.loader:
+        raise ValueError("kit does not support the stock stage resume")
+    resume = importlib.util.module_from_spec(kr)
+    kr.loader.exec_module(resume)
+    return resume
+
+
+def report_producers(kit):
+    return {"kit": str(kit), "runner": digest(kit.parent / "run_kit.sh"),
+            "classifier": digest(kit / "kit_resume.py")}
+
+
+def before_place(a):
+    """The harness holds this evidence in memory across the stock place command."""
+    kit = Path(a.kit)
+    if (kit / "run/results").exists() or resume_module(kit).placement_reports(str(kit)):
+        raise ValueError("expected fresh GEN without placement checkpoints or reports")
+    print(json.dumps(report_producers(kit)))
+
+
+def placed_reports(kit, before):
+    if report_producers(kit) != before:
+        raise ValueError("placement runner or classifier changed")
+    reports = resume_module(kit).placement_reports(str(kit))
+    for name in reports:
+        if name.endswith(".json"):
+            obj = json.loads((kit / name).read_text())
+            if not isinstance(obj, dict):
+                raise ValueError("invalid placement report: " + name)
+            if name.startswith(("kit_preflight_", "preflight.")):
+                ok = (obj.get("schema") == "opentallas.kit_preflight.v2" and obj.get("kit") == str(kit)
+                      and obj.get("verdict") == "PASS")
+            elif name == "place_setup_stop.json":
+                ok = obj.get("stopped") is False and "wns" in obj
+            elif name == "netpipe/last_measure.json":
+                ok = obj.get("db") == "3_place.odb" and obj.get("stage") == "place"
+            else:
+                ok = obj.get("schema") == "opentallas." + Path(name).stem + ".v1"
+            if not ok:
+                raise ValueError("invalid placement report: " + name)
+        elif name.endswith(".tsv"):
+            prefix = b"#tt_path_dump v1 endpoints " if "/" in name else b"time\titer\tstage\twns_ps\ttns_ps\tnfail\taction\tdb\n"
+            with (kit / name).open("rb") as stream:
+                if stream.read(len(prefix)) != prefix:
+                    raise ValueError("invalid placement report: " + name)
+    if "preflight.json" in reports and not any(
+            k.startswith("kit_preflight_") and v == reports["preflight.json"] for k, v in reports.items()):
+        raise ValueError("preflight differs from dated placement report")
+    return reports
+
+
 def render(a):
     kit, out = Path(a.kit), Path(a.out)
     odb = checkpoint(kit)
@@ -91,6 +144,10 @@ def render(a):
            "kit": str(kit), "kit_location": f"{a.host}:{kit}", "odb": str(odb),
            "odb_sha256": placed_sha, "runner_sha256": digest(kit.parent / "run_kit.sh"), "ready_at": time.time(),
            "images": {name: digest(out / name) for name in IMAGES}}
+    if getattr(a, "before_place", None):
+        before = json.loads(a.before_place)
+        doc["placement_producers"] = before
+        doc["placement_reports"] = placed_reports(kit, before)
     certificate = getattr(a, "input_certificate", None)
     if certificate:
         path = Path(certificate)
@@ -281,12 +338,14 @@ def prepare_route(a):
     validate_placement(kit, receipt, doc)
     if runner != kit.parent / "run_kit.sh":
         raise ValueError("route runner does not belong to the reviewed kit")
-    kr = importlib.util.spec_from_file_location("kit_resume", kit / "kit_resume.py")
-    if not kr or not kr.loader or "OT_STAGE_RESUME_V1" not in runner.read_text():
+    if "OT_STAGE_RESUME_V1" not in runner.read_text():
         raise ValueError("kit runner does not support the stock stage resume")
-    resume = importlib.util.module_from_spec(kr)
-    kr.loader.exec_module(resume)
-    plan = resume.auto_write(str(kit), "route") or {}
+    options = {}
+    if "placement_reports" in doc or "placement_producers" in doc:
+        if report_producers(kit) != doc["placement_producers"] or not isinstance(doc["placement_reports"], dict):
+            raise ValueError("placement runner or classifier changed")
+        options["reviewed_reports"] = doc["placement_reports"]
+    plan = resume_module(kit).auto_write(str(kit), "route", **options) or {}
     if plan.get("start") != "cts" or "place" not in plan.get("reused_steps", ()):
         raise ValueError("stock runner cannot resume directly from retained placement")
 
@@ -298,6 +357,9 @@ def main():
     for name in ("kit", "out", "tools", "die", "item", "src-commit", "host", "image"):
         placement.add_argument(f"--{name}", required=True)
     placement.add_argument("--input-certificate")
+    placement.add_argument("--before-place")
+    before = sub.add_parser("before-place")
+    before.add_argument("--kit", required=True)
     g = sub.add_parser("geom")
     for name in ("kit", "out", "tools", "die", "item", "image", "mem"):
         g.add_argument(f"--{name}", required=True)
@@ -308,7 +370,7 @@ def main():
         route.add_argument(f"--{name}", required=True)
     a = cli.parse_args()
     try:
-        return {"render": render, "geom": geom, "publish-geom": publish_geom, "prepare-route": prepare_route}[a.command](a) or 0
+        return {"before-place": before_place, "render": render, "geom": geom, "publish-geom": publish_geom, "prepare-route": prepare_route}[a.command](a) or 0
     except (OSError, TypeError, ValueError, KeyError, subprocess.SubprocessError) as exc:
         print(f"CANARY {a.command.upper()} REFUSED [{exc}]")
         return 3

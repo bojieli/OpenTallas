@@ -276,7 +276,7 @@ def main():
                 return 1
             kit = Path(read_json(args.run / "canary_meta.json")["kit"])
             result = subprocess.run([sys.executable, "-I", str(kit / "kit_preflight.py"), str(kit),
-                                     "--out", str(args.run / PREFLIGHT)])
+                                     "--no-emit", "--out", str(args.run / PREFLIGHT)])
             if result.returncode:
                 return 1
             proposal = proposed_reuse(args.run)
