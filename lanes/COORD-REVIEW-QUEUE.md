@@ -81824,3 +81824,13 @@ REGISTER H7 conditional T8-dual private M11 DRT continuation epyc13 CODEX-LEAF-1
 - **Guarded replace, DRY:** `ow_apply.py --cols 7 --dry --replace "c0=dsdv_slice_c1x_C__t1;c1=M11" --with t1_repoint_newrow_1220.tsv` changes exactly line 149 (diff in t1_repoint_owapply_dry_1220.txt). Hub commit 9d7be16275a. NOT written.
   - COORD decides: replace (adds the bind, so host admission changes), or another route.
 - OPS-LANE 06:02 PST trend: intel3 scratch2 590481 MB.
+### 12-20 ~14:45Z COORD decision recorded: t1 row NOT replaced now
+- The guarded replace is NOT applied. An "arm (not counted)" row grants nothing, and the legacy t1 row (grandfathered to 12-26 23:59Z) keeps the old-stack count for c1x_t1 today.
+- **Order:**
+  1. The t1x_m11 route (epyc13 oth-ubuntu-1865411-1797764428) finishes clean: route, short scan, PG, export, stage-1 record.
+  2. Then ONE counted row via the merged counted writer (m11_exception.py add --counted / --supersede as the writer allows) citing:
+     - M11 GRT 527;
+     - t1x M9 11,847 (same 4_cts 548798fc, 10 iterations, macro_place c30fb6e9);
+     - the new record's db sha.
+  3. Dry diff to COORD with the base sha at that time. COORD decides the admission-changing bind there and gives the write. Nothing written until then.
+- No outer flock around m11_exception.py.
