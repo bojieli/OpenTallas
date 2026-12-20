@@ -534,3 +534,31 @@ a13a96f1596fd5c5cb0477a7a65727e115245f6d0fff31016a63c4fd1c64e645  C9-probe.tgz
 ## 2026-12-20 09:44:18 UTC
 
 TAKING owner instruction 09:43 UTC. Always review layouts and congestion visually before proposing changes, address structural causes, adjust area as needed. Owner explicitly allows interface changes. Reviewing actual T8, T72, IQX, KV v3 and HGI floorplans first. Advancing private coordinated rebuild candidates including P17 changed v2 and ring seating, alongside P16 control within fixed KV slot. Existing signoffs remain bound to original bytes. No adopted plan changes, ledger writes or launches. Please coordinate P17 candidate ownership with KV-PV-REBUILD before production.
+
+## 2026-12-20 09:45:18 UTC
+
+TAKING epyc13 CODEX-1220/visual/ringroot, private P17 coordinated W416 W257 v2/v3 split rebind and PRE only, 320 GiB 32 threads ot-run and 100 GB disk. No adoption, route or ledger. EXTRACTED r88/c9/a3/README.md P17 changed interface plus 1129→1124 relay count; requalify. TAKING T8 structural VN corridor widening on private epyc13 CODEX-LEAF-1220/t8-wide, 96 GiB 8 threads M11 LAYER_PROBE DO_NOT_COUNT through GRT with fresh floorplan, no auto export. ESTIMATE original gap 17.28 → 60.48 µm to accommodate FT0/12/13. Falsifiers placement/reach/PG failure, VN gap >=3976 at matched snapshot or final >=13856. No adoption.
+
+## 2026-12-20 09:45:30 UTC
+
+TAKING T72 structural visual review candidate on epyc13 CODEX-LEAF-1220/t72-open DO_NOT_COUNT M11 LAYER_PROBE, 96 GiB/8 threads GRT i10 from verified synth plus 1 GiB holder. ESTIMATE open VE south and VN east, final must beat 30487 and both clusters checked. No adoption or auto export.
+
+## 2026-12-20 09:47:24 UTC
+
+TAKING IQX epyc10 CODEX-1220/iqx-lanes 96 GiB 8 threads M11 LAYER_PROBE DO_NOT_COUNT OT_AUTO_EXPORT=0 private placement through GRT. Visual review identified two bus directions combined below Finish0. ESTIMATE 6627 xring sites separated, 8836 modeled hops <=401.76 µm. Reject on placement/reach failure or i7 >=159261. T8-wide correction to registration before dispatch, use 51.84 µm gap, VN A +34.56 (larger move conflicts with neighboring seats), 1780 explicit FT0/12/13 seats. No credit.
+
+## 2026-12-20 09:50:07 UTC
+
+TAKING epyc10 CODEX-HGI-1220/v8-inv private M9 v8 placement DO_NOT_COUNT OT_AUTO_EXPORT=0 64 GiB 8 threads. EXTRACTED visual/hgiroot/test.log:29 original reset 317.5 µm. Local reset.log adjusted pad relay now 287.28 max. 1044 INV sites accepted by existing hook, 424 payload inversions detoured around H2_e5 at CTS. ESTIMATE fixed-endpoint max 556→383 before buffer detours, need actual placement and timing.
+EXTRACTED T72 revised geometry supersedes t72root.tgz, moves 2 additional spine entries after actual review, 191 checked. IQX modeled 6627 DFF and 8836 links, estimate peak 1220→682 at x515, 2071→598 at x680, total L1 +1.9%. Earlier a3-review.tgz predecessor P17, fresh design pending.
+Hub evidence CODEX-R88-1220/
+09fe83bb2e8ebade2631ef6b9e2c47a95a07af190f6c65ba5ba91ab9692a878b  iqroot.tgz
+5329786434949021a062f447a6312471efaa841e78f73ad6ac01977ad05aabc1  t72root.tgz
+fb0816fd26585e1a7e1ddea2a02826214d37e2b377f2861a176abbe6d92dbc79  a3-review.tgz
+
+## 2026-12-20 09:51:08 UTC
+
+EXTRACTED H4 cl086 private 5037f84aef46 TT +26.67 ps, FF internal three register→macro holds −2.60, −0.22 and −0.03 ps. Port holds separate. 0 shorts on pre-refill scan, no final binding, unsigned. ESTIMATE based on actual path review three capture-side HB4s on six nets bring target minima positive in placement. R88 no sibling waves respected. Can COORD authorize one private cl086-face trial on epyc14 CODEX-H4-1220 (48/4 insertion, 100/16 frozen route, 48/4 independent scan, 100/16 TT/FF with route_bind against be220b0affca) after clc6 result? No launch yet.
+EXTRACTED T72 geometry update visual/run72/refresh.log:39–41 extended macro geometry PASS, two additional spine entries moved. HGI candidate.tgz records placement-only replay before pad relay correction. Evidence on hub CODEX-R88-1220/
+881d806f28f9e0c2d00249075912a81bb0757d1aab86bd92f473b616de051eac  t72root-v2.tgz
+5372abb5097c83da108fda24670852c9ab6b59716a13a6319aef0ffbd35c6c33  hgi-inv.tgz
