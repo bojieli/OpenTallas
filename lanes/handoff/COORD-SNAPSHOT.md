@@ -1,4 +1,4 @@
-# COORD snapshot 2026-12-19 21:00 PST
+# COORD snapshot 2026-12-19 21:15 PST
 
 Generated every 15 min by ~/coord/bin/coord_snapshot.py (cron on intel2, no LLM). It is the freshest COORD state if Claude stops on a limit. Read it right after ~/coord/CODEX-HANDOFF.md (the hand-written method and lane table) and ~/coord/lanes/handoff/<LANE>.md (each lane's own state). Facts only; the queue is the source.
 
@@ -12,13 +12,13 @@ Generated every 15 min by ~/coord/bin/coord_snapshot.py (cron on intel2, no LLM)
 ## Live lanes (queue posts + LANE-STATUS + agent_ids)
 - LANE-STATUS rows 256; agent_ids.tsv 132 (lists many old lanes, so liveness here = posted in the last 3 h and not stood-down): 24 live
 - CLOSURE-LEAF-S agent ? last post 2026-12-19 23:00 FINDING
+- SIGNED-DRC-SWEEP2 agent ? last post 2026-12-19 21:14 STATUS
+- SMELL-WATCH agent ? last post 2026-12-19 21:00 SMELL
+- NOPROG-WATCHDOG agent ? last post 2026-12-19 21:00 STATE
 - SVC-DIAG agent ? last post 2026-12-19 21:00 RESULT
-- SIGNED-DRC-SWEEP2 agent ? last post 2026-12-19 20:59 STATUS
 - FLEET-FIX agent ? last post 2026-12-19 20:58 DIED
 - NOPROG-FIX-1115 agent ? last post 2026-12-19 20:52 STATE
 - SIGN-QC-HEAD-R2 agent ? last post 2026-12-19 20:52 DIED
-- SMELL-WATCH agent ? last post 2026-12-19 20:45 RENDER
-- NOPROG-WATCHDOG agent ? last post 2026-12-19 20:45 STATE
 - AUTO-CLOSE agent ? last post 2026-12-19 20:22 RESULT
 - CBC-RULES-1119 agent ? last post 2026-12-19 20:17 HOURLY
 - MERGE-QUEUE agent ? last post 2026-12-19 20:07 STATE
@@ -40,7 +40,7 @@ Generated every 15 min by ~/coord/bin/coord_snapshot.py (cron on intel2, no LLM)
 - [ ] S81.CLK Die clock 12.25 · S81 / DIE-S81-65 · PASS (kits pending) · plan dd2cd280def6 approved 10-31 21:4x: clock-tree GRT0, TT +49.70, CA 0/2330 (older pass counts, OWNER); retained FF +10.75 on 65420 pairs; remaining real-view hold pairs measured as kit
 
 ## Failure breakdown (tools/failure_breakdown.py)
-## FAILURES · unsigned cores and types by class (auto, 2026-12-19 21:00 PST)
+## FAILURES · unsigned cores and types by class (auto, 2026-12-19 21:15 PST)
 count_hourly (row 2026-12-19 20:05): signed any plan 641 | current plan 501 | deferred re-sign 19 (head 1, kv 2, qc 11, s81 5) | retired-plan 121 (kv 16, qc 74, s81 31)
 - [ ] FAIL.S81.CORES 71/72 signed · open: no kit-wave row 1 (dsdv_svc_sx_hrow)
 - [ ] FAIL.S81.TYPES 46/402 signed · kit rows: running (lint advisory) 153 (col_h10_r1__t1__cl95b37463__pv0713a75a, +152) · held by die owner (plan event pending) 152 (col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97, +151) · other flow error 25 (bk_sel__t2, +24) · timing after route 6 (col_h9_r0_p1__t1__p
@@ -52,8 +52,9 @@ count_hourly (row 2026-12-19 20:05): signed any plan 641 | current plan 501 | de
 - [ ] FAIL.KV.TYPES 6/93 signed · kit rows: held by die owner (plan event pending) 82 (kv3_hg, +81) · timing after route 1 (kv3_io_cor) · other flow error 1 (kv3_io_cor_v1) · cancelled (superseded) 1 (kv3_sys_c)
 - [ ] FAIL.HBM.CORES 90/119 signed · open: no kit-wave row 13 (accel_smh_pt_w, hfd_coll_q3_body_ctl, hgi_sfu_opsa_group0, +10) · running, no result 9 (hfd_coll_q2n2_vm_core, hfd_hgi_vms_glue_nw_t, hgi_coll_tkm_m_tp192__root, +6) · cancelled (superseded) 6 (hnx_vms_bank_q0_faces__vecd4ae, idx_query_s
 - [ ] FAIL.HBM.TYPES 4/81 signed · kit rows: cancelled (superseded) 99 (NW_io, +98) · held by die owner (plan event pending) 7 (NE_io, +6)
-### STALE · unsigned plan cores/types with no live job and no kit-wave row change >= 6 h: 60 current-event (+5 on a superseded plan block, not counted) (live check: ps/systemd/docker on all hosts, NOT SEEN: intel1 epyc2; wave state: hub; full list lanes/STALE.tsv)
-- [ ] STALE.S81 11 (cores 0, types 11) · by owner: S81-INT-R3 11
+### STALE · unsigned plan cores/types with no live job and no kit-wave row change >= 6 h: 61 current-event (+5 on a superseded plan block, not counted) (live check: ps/systemd/docker on all hosts, NOT SEEN: intel1 epyc2; wave state: hub; full list lanes/STALE.tsv)
+- [ ] STALE.S81 12 (cores 1, types 11) · by owner: S81-INT-R3 12
+  - core dsdv_svc_sx_hrow · no kit-wave row · owner S81-INT-R3
   - type svc_hi_dsdv_svc_pvso_entry__t1_rs · no kit-wave row · owner S81-INT-R3
   - type svc_hi_dsdv_svc_pvso_entry__t2_rs · no kit-wave row · owner S81-INT-R3
   - type svc_hi_dsdv_svc_rs__t1_rs · no kit-wave row · owner S81-INT-R3
@@ -62,65 +63,65 @@ count_hourly (row 2026-12-19 20:05): signed any plan 641 | current plan 501 | de
   - type svc_hi_dsdv_svc_rs__t4_att · no kit-wave row · owner S81-INT-R3
   - type svc_hi_dsdv_svc_rs__t5_att · no kit-wave row · owner S81-INT-R3
   - type svc_hi_dsdv_svc_rs__t6_rs · no kit-wave row · owner S81-INT-R3
-  - type slice_station__t27 · CANCELLED kit_rtl SUPERSEDED @ 2026-12-10 21:52 (215.1h) · owner S81-INT-R3
-  - type slice_station__t36 · CANCELLED geom SUPERSEDED @ 2026-12-10 21:52 (215.1h) · owner S81-INT-R3
-  - type slice_station__t43 · CANCELLED geom SUPERSEDED @ 2026-12-10 21:52 (215.1h) · owner S81-INT-R3
+  - type slice_station__t27 · CANCELLED kit_rtl SUPERSEDED @ 2026-12-10 21:52 (215.4h) · owner S81-INT-R3
+  - type slice_station__t36 · CANCELLED geom SUPERSEDED @ 2026-12-10 21:52 (215.4h) · owner S81-INT-R3
+  - type slice_station__t43 · CANCELLED geom SUPERSEDED @ 2026-12-10 21:52 (215.4h) · owner S81-INT-R3
 - [ ] STALE.QC 1 (cores 0, types 1) · by owner: QC-PLAN 1
-  - type sle_fe_v2 · CANCELLED geom SUPERSEDED @ 2026-12-10 21:52 (215.1h) · owner QC-PLAN
-- [ ] STALE.KV 53 (cores 0, types 53) · by owner: OPUS-FIX-KV-HGI-R6 22, OPUS-FIX-KV-PV-R7 15, KV-WAITBIND-R1 9, OPUS-FIX-KV-HUB-R6 3, FAM-KV-IOPC-R4 2, unowned 1, FAM-KV-HUBC-SYSC-R2 1
-  - type kv3_hub_Ei · CANCELLED geom SUPERSEDED @ 2026-12-10 21:52 (215.1h) · owner OPUS-FIX-KV-HUB-R6
-  - type kv3_io_cor · FAIL signoff TIMING @ 2026-12-10 23:18 (213.7h) · owner FAM-KV-IOPC-R4
-  - type kv3_io_cor_v1 · ROUTED stage2 @ 2026-12-12 03:47 (185.2h) · owner FAM-KV-IOPC-R4
-  - type kv3_sys_c · CANCELLED place MANUAL-CANCEL @ 2026-12-13 19:08 (145.9h) · owner FAM-KV-HUBC-SYSC-R2
-  - type kv3_hg · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1__r889141819 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1__r88f4bfb40 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1__r8dffc461a · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1p2 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1p3__r81da466fe · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1p3__r838481cd7 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1p3__r8c662a835 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1p4 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1p5 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v1p6 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hg_v3 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v1__cl141fc26e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v1__cl42bc8b12 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v2__cl2862d491 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v2__cle0015330 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v3 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v4 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v5 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v6 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hgi_v7 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-HGI-R6
-  - type kv3_hub_Eo · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-HUB-R6
-  - type kv3_hub_Wo · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-HUB-R6
-  - type kv3_pc__cl5a95b461__r882954158 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner unowned
-  - type kv3_pc_v1__cl4ea58a5c__r877307f5d · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl4ea58a5c__r8c9cba7ae · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl4ea58a5c__r8ef700d7c · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl7f648944__r817e6c402 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl7f648944__r825eb3cd0 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl7f648944__r87bd89c1f · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl7f648944__r8898d69cf · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl7f648944__r8b2213035 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner KV-WAITBIND-R1
-  - type kv3_pc_v1__cl7f648944__r8c6505067 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner KV-WAITBIND-R1
-  - type kv3_pv_v12 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v12e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v1e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v2 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v2n · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v2ne · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v4 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v4ne · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v5 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v5e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v6e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v6n · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v6ne · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v7 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-PV-R7
-  - type kv3_pv_v8 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (74.9h) · owner OPUS-FIX-KV-PV-R7
+  - type sle_fe_v2 · CANCELLED geom SUPERSEDED @ 2026-12-10 21:52 (215.4h) · owner QC-PLAN
+- [ ] STALE.KV 53 (cores 0, types 53) · by owner: OPUS-FIX-KV-HGI-R6 23, OPUS-FIX-KV-PV-R7 14, KV-WAITBIND-R1 9, OPUS-FIX-KV-HUB-R6 3, FAM-KV-IOPC-R4 2, unowned 1, FAM-KV-HUBC-SYSC-R2 1
+  - type kv3_hub_Ei · CANCELLED geom SUPERSEDED @ 2026-12-10 21:52 (215.4h) · owner OPUS-FIX-KV-HUB-R6
+  - type kv3_io_cor · FAIL signoff TIMING @ 2026-12-10 23:18 (214h) · owner FAM-KV-IOPC-R4
+  - type kv3_io_cor_v1 · ROUTED stage2 @ 2026-12-12 03:47 (185.5h) · owner FAM-KV-IOPC-R4
+  - type kv3_sys_c · CANCELLED place MANUAL-CANCEL @ 2026-12-13 19:08 (146.1h) · owner FAM-KV-HUBC-SYSC-R2
+  - type kv3_hg · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1__r889141819 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1__r88f4bfb40 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1__r8dffc461a · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1p2 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1p3__r81da466fe · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1p3__r838481cd7 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1p3__r8c662a835 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1p4 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1p5 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v1p6 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hg_v3 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v1__cl141fc26e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v1__cl42bc8b12 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v2__cl2862d491 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v2__cle0015330 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v3 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v4 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v5 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v6 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v7 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hgi_v8 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-HGI-R6
+  - type kv3_hub_Eo · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-HUB-R6
+  - type kv3_hub_Wo · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-HUB-R6
+  - type kv3_pc__cl5a95b461__r882954158 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner unowned
+  - type kv3_pc_v1__cl4ea58a5c__r877307f5d · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl4ea58a5c__r8c9cba7ae · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl4ea58a5c__r8ef700d7c · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl7f648944__r817e6c402 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl7f648944__r825eb3cd0 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl7f648944__r87bd89c1f · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl7f648944__r8898d69cf · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl7f648944__r8b2213035 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner KV-WAITBIND-R1
+  - type kv3_pc_v1__cl7f648944__r8c6505067 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner KV-WAITBIND-R1
+  - type kv3_pv_v12 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v12e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v1e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v2 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v2n · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v2ne · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v4 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v5 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v5e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v6e · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v6n · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v6ne · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v7 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-PV-R7
+  - type kv3_pv_v8 · LINT-ADVISORY prelint LINT @ 2026-12-16 18:06 (75.2h) · owner OPUS-FIX-KV-PV-R7
 ### TOOLS-LAG · die tool fixes missing from the pinned trees
 - TOOLS-LAG qwen_compute 0 commits / missing none
 - TOOLS-LAG qwen_kvsys 2478 commits / missing none
@@ -131,55 +132,50 @@ count_hourly (row 2026-12-19 20:05): signed any plan 641 | current plan 501 | de
 - TAP-INSERTION s81: 7388 taps in 83 types, 16 over 1650 sinks; insertion max 675 ps (p50 458, p90 468), skew max 232 ps; oversized taps: ins max 468 ps, skew max 66 ps
 
 ## Host load and disk (latest HOST-REPORT, this host df/uptime)
-    HOST-REPORT 2026-12-19 20:05 | tolera L496.19/112 units0 free216G | loved- L326.16/96 units34 free2918G | outgoi L249.85/96 units40 free310G | renewe L221.60/96 units41 free1856G | civil- L52.32/96 units19 free656G | mighty L36.95/96 units9 free2890G | exact- L65.29/96 units13 free1755G | helped L38.45/112 units13 free137G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+    HOST-REPORT 2026-12-19 21:05 | tolera L436.74/112 units0 free688G | loved- L272.01/96 units32 free3576G | outgoi L201.51/96 units41 free667G | renewe L234.10/96 units43 free1887G | civil- L34.78/96 units17 free637G | mighty L16.07/96 units11 free3366G | exact- L55.28/96 units14 free1857G | helped L49.29/112 units11 free573G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
     Filesystem      Size  Used Avail Use% Mounted on | /dev/nvme1n1p2  468G  338G  107G  77% /
-    21:00:29 up 56 days, 16:40, 209 users,  load average: 424.38, 421.06, 429.92
+    21:15:25 up 56 days, 16:55, 211 users,  load average: 431.57, 437.60, 435.67
 
 ## ot-run status
-    ot-run status: localhost admits 0 GB (avail 47, reserve 0, fresh 0, peak 0) load 424/112 waiters 27:369 GB oldest 0.2 h run 41 threads 378/112 root 77% scratch 
-    epyc7 admits 15 GB (avail 98, reserve 0, fresh 0, peak 220.6) load 277/96 waiters 38:2661 GB oldest 12.1 h run 34 threads 438/96 root 55% scratch 3577 GB
-    epyc8 admits 125 GB (avail 268, reserve 0, fresh 0, peak 829.7) load 210/96 run 41 threads 382/96 root 67% scratch 670 GB
-    epyc9 admits 147 GB (avail 301, reserve 0, fresh 0, peak 804.3) load 240/96 run 43 threads 598/96 root 69% scratch 1893 GB
-    epyc10 admits 496 GB (avail 838, reserve 0, fresh 0, peak 68.6) load 24/96 run 16 threads 586/96 root 55% scratch 636 GB
+    ot-run status: localhost admits 0 GB (avail 59, reserve 0, fresh 0, peak 0) load 432/112 waiters 28:372 GB oldest 0.2 h run 41 threads 378/112 root 77% scratch 
+    epyc7 admits 19 GB (avail 104, reserve 0, fresh 0, peak 277.4) load 251/96 waiters 39:2675 GB oldest 12.3 h run 35 threads 439/96 root 55% scratch 3572 GB
+    epyc8 admits 167 GB (avail 332, reserve 0, fresh 0, peak 853.7) load 218/96 run 42 threads 383/96 root 67% scratch 659 GB
+    epyc9 admits 115 GB (avail 252, reserve 0, fresh 0, peak 799.9) load 254/96 run 43 threads 598/96 root 69% scratch 1882 GB
+    epyc10 admits 466 GB (avail 792, reserve 0, fresh 0, peak 67.1) load 30/96 run 15 threads 594/96 root 55% scratch 631 GB
     epyc13 HELD (HOLD DISK-LATENCY OPS-LANE canary above 20 s twice in a row (COORD rule 12-13): no new ot-run jobs, running jobs untouched. Revert: delete this lin
-    epyc14 admits 283 GB (avail 510, reserve 0, fresh 0, peak 582.1) load 60/96 run 14 threads 568/96 root 20% scratch 1857 GB
-    intel3 admits 483 GB (avail 768, reserve 0, fresh 0, peak 117.9) load 53/112 run 11 threads 226/112 root 8% scratch 572 GB
+    epyc14 admits 288 GB (avail 518, reserve 0, fresh 0, peak 592.2) load 55/96 run 14 threads 568/96 root 20% scratch 1855 GB
+    intel3 admits 461 GB (avail 746, reserve 0, fresh 0, peak 117.9) load 50/112 run 11 threads 226/112 root 8% scratch 572 GB
     next 16-thread 32 GB job -> epyc10
-    ot-run status: BLOCKED 615 min PLACE-S81-LEAF /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/w61b-1210/ot_s81sl_leaf__t61/kit/gen/ot_s81sl_leaf__t61/review: 20:
-    ot-run status: BLOCKED 600 min PLACE-S81-LEAF /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/w61b-1210/ot_s81sl_leaf__t61/kit/gen/ot_s81sl_leaf__t61/vis_review/
-    ot-run status: BLOCKED 599 min SIGNOFF-CENSUS /srv/opentallas-scratch2/claude/SIGNOFF-CENSUS/restage/restore/ot_s81sl_leaf__t15/kit/smell_review/stage2_queue.si
-    ot-run status: BLOCKED 585 min S81-OVFSTOP-10 /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/t5x_m11/gen/dsdv_slice_c1x_C__t5/smell_review/3_5_place_dp
-    ot-run status: BLOCKED 585 min S81-OVFSTOP-10 /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/iqx_m11/gen/dsdv_slice_iq_C__t1/smell_review/4_1_cts-1219-
-    ot-run status: BLOCKED 570 min S81-OVFSTOP-10 /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/t1x_m11/gen/dsdv_slice_c1x_C__t1/smell_review/4_1_cts-1219
-    ot-run status: BLOCKED 570 min S81-OVFSTOP-10 /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/c3xx_m11/gen/dsdv_slice_c3x_C__t1/smell_review/3_5_place_d
-    ot-run status: BLOCKED 525 min CLOSURE-DSDV-A /srv/opentallas-scratch2/claude/CLOSURE-DSDV-A/t9_halo/halo/kit/smell_review/3_5_place_dp-1219-1215PST: 20:55 --di
-    ot-run status: BLOCKED 509 min S81-LEAF-OVF /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t5/armB_relayout/kit/gen/ot_s81sl_leaf__t5/smell_review/stage2_queue.si
-    ot-run status: BLOCKED 480 min S81-OVFSTOP-10 /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/t10x_m11/gen/dsdv_slice_c1x_C__t10/smell_review/3_5_place_
-    ot-run status: BLOCKED 480 min CLOSURE-DSDV-A /srv/opentallas-scratch2/claude/CLOSURE-DSDV-A/iq_ins/gen/dsdv_slice_iq_C__t1/smell_review/5_2_route-1219-1300PST:
-    ot-run status: BLOCKED 480 min S81-OVFSTOP-10 /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/lepwx_m11/gen/dsdv_slice_lepw_mu_C__t1/smell_review/4_1_ct
-    ot-run status: BLOCKED 465 min PLACE-S81-LEAF /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/w61b-1210/ot_s81sl_leaf__t61/kit/gen/ot_s81sl_leaf__t61/smell_revie
-    ot-run status: BLOCKED 454 min KV-HUBC /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/pri
-    ot-run status: BLOCKED 454 min KV-HUBC /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/pri
-    ot-run status: BLOCKED 450 min S81-OVFSTOP-10 /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/t8x_m11/gen/dsdv_slice_c1x_C__t8/smell_review/4_1_cts-1219
-    ot-run status: BLOCKED 450 min SIGNOFF-CENSUS /srv/opentallas-scratch2/claude/SIGNOFF-CENSUS/restage/restore/ot_s81sl_leaf__t17/kit/smell_review/stage2_queue.si
-    ot-run status: BLOCKED 435 min SIGNOFF-CENSUS /srv/opentallas-scratch2/claude/SIGNOFF-CENSUS/restage/restore/ot_s81sl_leaf__t16/kit/smell_review/stage2_queue.si
-    ot-run status: BLOCKED 420 min S81-OVFSTOP-10 /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/t7x_m11/gen/dsdv_slice_c1x_C__t7/smell_review/4_1_cts-1219
-    ot-run status: BLOCKED 420 min S81-OVFSTOP-10 /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/t5x_m11/gen/dsdv_slice_c1x_C__t5/smell_review/4_1_cts-1219
+    ot-run status: BLOCKED 630 min PLACE-S81-LEAF /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/w61b-1210/ot_s81sl_leaf__t61/kit/gen/ot_s81sl_leaf__t61/review: 21:
+    ot-run status: BLOCKED 615 min PLACE-S81-LEAF /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/w61b-1210/ot_s81sl_leaf__t61/kit/gen/ot_s81sl_leaf__t61/vis_review/
+    ot-run status: BLOCKED 614 min SIGNOFF-CENSUS /srv/opentallas-scratch2/claude/SIGNOFF-CENSUS/restage/restore/ot_s81sl_leaf__t15/kit/smell_review/stage2_queue.si
+    ot-run status: BLOCKED 600 min S81-OVFSTOP-10 /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/t5x_m11/gen/dsdv_slice_c1x_C__t5/smell_review/3_5_place_dp
+    ot-run status: BLOCKED 600 min S81-OVFSTOP-10 /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/iqx_m11/gen/dsdv_slice_iq_C__t1/smell_review/4_1_cts-1219-
+    ot-run status: BLOCKED 585 min S81-OVFSTOP-10 /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/t1x_m11/gen/dsdv_slice_c1x_C__t1/smell_review/4_1_cts-1219
+    ot-run status: BLOCKED 585 min S81-OVFSTOP-10 /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/c3xx_m11/gen/dsdv_slice_c3x_C__t1/smell_review/3_5_place_d
+    ot-run status: BLOCKED 540 min CLOSURE-DSDV-A /srv/opentallas-scratch2/claude/CLOSURE-DSDV-A/t9_halo/halo/kit/smell_review/3_5_place_dp-1219-1215PST: 21:06 --di
+    ot-run status: BLOCKED 524 min S81-LEAF-OVF /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t5/armB_relayout/kit/gen/ot_s81sl_leaf__t5/smell_review/stage2_queue.si
+    ot-run status: BLOCKED 495 min S81-OVFSTOP-10 /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/t10x_m11/gen/dsdv_slice_c1x_C__t10/smell_review/3_5_place_
+    ot-run status: BLOCKED 495 min CLOSURE-DSDV-A /srv/opentallas-scratch2/claude/CLOSURE-DSDV-A/iq_ins/gen/dsdv_slice_iq_C__t1/smell_review/5_2_route-1219-1300PST:
+    ot-run status: BLOCKED 495 min S81-OVFSTOP-10 /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/lepwx_m11/gen/dsdv_slice_lepw_mu_C__t1/smell_review/4_1_ct
+    ot-run status: BLOCKED 480 min PLACE-S81-LEAF /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/w61b-1210/ot_s81sl_leaf__t61/kit/gen/ot_s81sl_leaf__t61/smell_revie
+    ot-run status: BLOCKED 469 min KV-HUBC /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/pri
+    ot-run status: BLOCKED 469 min KV-HUBC /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/pri
+    ot-run status: BLOCKED 465 min S81-OVFSTOP-10 /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/t8x_m11/gen/dsdv_slice_c1x_C__t8/smell_review/4_1_cts-1219
+    ot-run status: BLOCKED 465 min SIGNOFF-CENSUS /srv/opentallas-scratch2/claude/SIGNOFF-CENSUS/restage/restore/ot_s81sl_leaf__t17/kit/smell_review/stage2_queue.si
+    ot-run status: BLOCKED 450 min SIGNOFF-CENSUS /srv/opentallas-scratch2/claude/SIGNOFF-CENSUS/restage/restore/ot_s81sl_leaf__t16/kit/smell_review/stage2_queue.si
+    ot-run status: BLOCKED 435 min S81-OVFSTOP-10 /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/t7x_m11/gen/dsdv_slice_c1x_C__t7/smell_review/4_1_cts-1219
+    ot-run status: BLOCKED 435 min S81-OVFSTOP-10 /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/t5x_m11/gen/dsdv_slice_c1x_C__t5/smell_review/4_1_cts-1219
 
 ## KIT-WAVE (autopilot log, last 6)
-    2026-12-19 20:58:31 PST AUTOPILOT: KIT-WAVE RELAUNCH-ON-FIX qwen_compute/slw_su_l0__cl1e5219ea: changed env (env keys: OT_MULTIVT,OT_PAD_CHAIN_SITE,OT_TOOLPLACE)
-    2026-12-19 20:58:32 PST AUTOPILOT: KIT-WAVE TOOL-SKEW-SKIP tick 3812 (every 3, rt tools:767b36): last measurement reused
-    2026-12-19 21:00:04 PST AUTOPILOT: KIT-WAVE PRIVATE-VISUAL-REVIEW {'GOOD': 1, 'BAD': 0, 'HELD': 0, 'NODATA': 0, 'RESUMED': 0}
-    2026-12-19 21:00:04 PST AUTOPILOT: KIT-WAVE TICK-PHASE retry_enqueue 86.6s (after 26 launch(es))
-    2026-12-19 21:00:06 PST AUTOPILOT: KIT-WAVE HOLD-AUDIT HELD-BUT-LAUNCHED=0 HOLD-LEAK=0 TERM-UNREACHABLE=0 TERM-VARIANT=0 HOLD-SUPERSEDED=0 HOLD-ZERO-MATCH=0 PROOF-HELD=0 PILOT-DEADLOCK=0
-    2026-12-19 21:00:16 PST AUTOPILOT: UNDER-USE HELD SKIP-HELD 30: hbm/* 3 [owner (die lane KIT-WAVE-3), 215.1 h, FLAGGED NO-OWNER+NO-ETA>24h]; hbm/q_b002 1 [owner (die lane KIT-WAVE-3), 215.1 h, FLAGGED
+    2026-12-19 21:13:20 PST AUTOPILOT: KIT-WAVE RELAUNCH-ON-FIX qwen_compute/slw_su_l0__cl1a1c1f8f: changed env (env keys: OT_MULTIVT,OT_PAD_CHAIN_SITE,OT_TOOLPLACE)
+    2026-12-19 21:13:20 PST AUTOPILOT: KIT-WAVE RELAUNCH-ON-FIX qwen_compute/slw_su_l0__cl1e5219ea: changed env (env keys: OT_MULTIVT,OT_PAD_CHAIN_SITE,OT_TOOLPLACE)
+    2026-12-19 21:13:21 PST AUTOPILOT: KIT-WAVE TOOL-SKEW-SKIP tick 3814 (every 3, rt tools:767b36): last measurement reused
+    2026-12-19 21:14:49 PST AUTOPILOT: KIT-WAVE TICK-PHASE retry_enqueue 82.9s (after 26 launch(es))
+    2026-12-19 21:14:51 PST AUTOPILOT: KIT-WAVE HOLD-AUDIT HELD-BUT-LAUNCHED=0 HOLD-LEAK=0 TERM-UNREACHABLE=0 TERM-VARIANT=0 HOLD-SUPERSEDED=0 HOLD-ZERO-MATCH=0 PROOF-HELD=0 PILOT-DEADLOCK=0
+    2026-12-19 21:15:01 PST AUTOPILOT: UNDER-USE HELD SKIP-HELD 30: hbm/* 3 [owner (die lane KIT-WAVE-3), 215.4 h, FLAGGED NO-OWNER+NO-ETA>24h]; hbm/q_b002 1 [owner (die lane KIT-WAVE-3), 215.4 h, FLAGGED
 
 ## Last 60 queue posts (cut to 420 chars; full text in the queue)
-- 2026-12-19 19:35 PST DIED [SIGNED-DRC-SWEEP2] ot-run oth-ubuntu-218804-1797736650 on civil-redfish: rc=1 after 1101 s, ended 03:35:47, log /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/col_h9_r1__t1__clf32cde8d__pv63f488e9/run.log, cmd: --die --mem 64 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/col_h9_r1__t1__clf32cde8d__pv63f488e9 -- p | class=DESIGN-FAIL cause=OT-RUN-EVI
-- 2026-12-19 19:38 PST DIED [SIGN-QC-HEAD-R2] ot-run oth-ubuntu-2496592-1797733439 on renewed-glider: rc=1 after 4454 s, ended 03:38:08 env=wave+0, log /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/ftc_repaired_so/so2.log, cmd: --mem 96 --threads 16 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/ftc_repaired_so -- python3 -I /srv/opentallas-scra | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./so2.l
-- 2026-12-19 19:39 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-19T19:35:49-08:00; HEAD: to-run 27, done 29, real 0 15, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_a', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 4; QC: to-run 164, done 170, real 0 51, real>0 97 ['sta_cland_w259_s_
-- 2026-12-19 19:40 PST DIED [CODEX-S81-D3-1220] ot-run oth-ubuntu-2071490-1797738025 on mighty-parakeet: rc=1 after 5 s, ended 03:40:26, log none, cmd: --mem 32 --threads 2 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/CODEX-S81-D3-1220 -- python3 /srv/opentallas-scratch2/claude/CODEX | class=SETUP cause=died after 5 s with no log: the command failed at start (rc 1)
-- 2026-12-19 19:41 PST DIED [CODEX-S81-D3-1220] ot-run oth-ubuntu-2098458-1797738075 on mighty-parakeet: rc=1 after 15 s, ended 03:41:28, log none, cmd: --mem 32 --threads 2 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/CODEX-S81-D3-1220 -- python3 /srv/opentallas-scratch2/claude/CODEX | class=NO-LOG cause=rc 1 after 15 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-12-19 19:41 PST DIED [CODEX-SVCHI-1220] ot-run oth-ubuntu-1406138-1797738099 on civil-redfish: rc=127 after 7 s, ended 03:41:43, log none, cmd: --mem 32 --threads 4 --hosts epyc10 --strict-host --dir /srv/opentallas-scratch2/claude/CODEX-SVCHI-1220 -- bash /srv/opentallas-scratch2/cl | class=SETUP cause=command could not start (rc 127)
 - 2026-12-19 19:42 PST DIED [CODEX-S81-D3-1220] ot-run oth-ubuntu-2120015-1797738107 on mighty-parakeet: rc=1 after 29 s, ended 03:42:15, log none, cmd: --mem 32 --threads 2 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/CODEX-S81-D3-1220 -- python3 /srv/opentallas-scratch2/claude/CODEX | class=NO-LOG cause=rc 1 after 29 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-12-19 19:42 PST DIED [CODEX-S81-D3-1220] ot-run oth-ubuntu-2178969-1797738175 on mighty-parakeet: rc=1 after 5 s, ended 03:42:56, log none, cmd: --mem 32 --threads 2 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/CODEX-S81-D3-1220 -- bash /srv/opentallas-scratch2/claude/CODEX-S8 | class=SETUP cause=died after 5 s with no log: the command failed at start (rc 1)
@@ -235,4 +231,9 @@ count_hourly (row 2026-12-19 20:05): signed any plan 641 | current plan 501 | de
 - 2026-12-19 20:58 PST DIED [FLEET-FIX] ot-run oth-ubuntu-1071073-1797742394 on loved-redfish: rc=143 after 335 s, ended 04:58:43, log /srv/opentallas-scratch2/claude/FLEET-FIX/holdtest/h3.log, cmd: --mem 1 --threads 1 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/FLEET-FIX/holdtest/root/LANE-T/D_otrun_fleethold -- ot-fleet-hold -- | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped
 - 2026-12-19 20:58 PST DIED [FLEET-FIX] ot-run oth-ubuntu-1070405-1797742394 on loved-redfish: rc=143 after 335 s, ended 04:58:43, log /srv/opentallas-scratch2/claude/FLEET-FIX/holdtest/h1.log, cmd: --mem 1 --threads 1 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/FLEET-FIX/holdtest/root/LANE-T/B_otrun_sleep -- sleep 172800 | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped
 - 2026-12-19 20:59 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-19T20:57:09-08:00; HEAD: to-run 27, done 29, real 0 15, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_a', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 4; QC: to-run 164, done 170, real 0 51, real>0 97 ['sta_cland_w259_s_
+- 2026-12-19 21:00 PST SMELL [SMELL-WATCH -> S81-INT-R3, S81-OVFSTOP-10, COORD; cc S81-INT-R3] 1 kit-class(es): pvso_t2_m11 5_1_grt [GRT] intel2: overflow 30545 at iteration 10 (> 1000 at iteration >= 10); render intel2:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/pvso_t2_m11/gen/svc_hi_dsdv_svc_pvso_entry__t2/smell_review/5_1_grt-1219-2100PST (rendering). Early trigger (OWNER 04:1x): start the visual revi
+- 2026-12-19 21:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 11 flagged of 190 containers {'NO-PROGRESS': 10, 'GRT-LABEL': 1, 'YOUNG': 48, 'NO-DATA': 27, 'KEEP': 85, 'PROGRESS': 19}; full table lanes/NOPROG-TABLE.md; flagged: epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp [NO-PROGRESS: no new non-iteration log line for 20.1 h] REPORT-ONLY: lane-own kit (S; epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp [NO-PROG
+- 2026-12-19 21:04 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-19T20:57:09-08:00; HEAD: to-run 27, done 29, real 0 15, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_a', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 4; QC: to-run 164, done 170, real 0 51, real>0 97 ['sta_cland_w259_s_
+- 2026-12-19 21:09 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-19T20:57:09-08:00; HEAD: to-run 27, done 29, real 0 15, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_a', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 4; QC: to-run 164, done 170, real 0 51, real>0 97 ['sta_cland_w259_s_
+- 2026-12-19 21:14 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-19T20:57:09-08:00; HEAD: to-run 27, done 29, real 0 15, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_a', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 4; QC: to-run 164, done 170, real 0 51, real>0 97 ['sta_cland_w259_s_
 
