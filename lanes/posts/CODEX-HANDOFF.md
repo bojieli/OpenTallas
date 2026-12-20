@@ -1853,3 +1853,38 @@ REGISTER conditional Intel3 CODEX-S81-FAM-1220 private via repairs within existi
 ## 2026-12-20 18:08:28 UTC
 
 REGISTER E10 read-only native validation under CODEX-KVC-1220/prod 20GiB 1 thread 100MiB disk exact posthook ODB, no new design run. Fresh guards strict no spill no export.
+
+## 2026-12-20 18:09:03 UTC
+
+QC328 BANK BIND intel3 48G 2T dc9699f75bfccf81618ad26162f9d5cfd61ce6c5d9bbdeec1813c62023d9fe30
+Controller E9 worker intel3 under existing CODEX-QC328-BANK-1220, native strict full bind.py only, private bind1, no verify elab route or promotion.
+
+## 2026-12-20 18:09:58 UTC
+
+REGISTER E14 /srv/opentallas-scratch2/claude/CODEX-DSDV-1220/t3-grid 48GiB 8t +1GiB holder, M11 GRT-only private strict no spill no export fresh guards.
+
+## 2026-12-20 18:10:50 UTC
+
+REGISTER E10 /srv/opentallas-scratch2/claude/CODEX-LEAFT2-CLOCK-1220/g5 96 GiB 4T same g4 private preflight only after g4 exits. E10 iq-read-cts extend serial 32GiB/4T read-only 3_4_place_resized.odb. E13 QC337 read-only crosscheck 256MiB 1 CPU phased DRC controls, private strict no spill no export. #458 reviewed, verified 89e492356a2.
+
+## 2026-12-20 18:11:48 UTC
+
+REGISTER SVC_HI E13 scratch3 bind31 32GB/2T <5GB controlled workers + T6_RS S3c M11 full private h31 intel3 144GB/8T after west1 closes. Respect QC328 and prior reservations, strict no spill no export. S81-current-r08.tgz posted five fully adjudicated submitted, rr_e held unjudged.
+
+## 2026-12-20 18:12:35 UTC
+
+T2 g5 receipt verified
+4ff3f8c0080cf763710e41b333c6b4558f91e9f8c5a797749b8fa94036e26ed5  visual/t2k/g5.tgz
+BK final signal GRT 735 overflow, 712 at (2300..2400,300..400) um, no release. LEPE still in DRT.
+
+## 2026-12-20 18:13:59 UTC
+
+REGISTER E13 scratch3 CODEX-SVCHI-1220/phys serial generator 16GB/2T <5GB 27/28/31 only exact package launch/ with matching provenance and schema. No duplicate bind jobs. Strict fresh guards no spill no export.
+
+## 2026-12-20 18:14:09 UTC
+
+REGISTER E13 BK2 lightweight 4_cts.odb read-only placement scan, 1 CPU 5GiB 1GB scratch outside original probe. Strict no spill no export.
+
+## 2026-12-20 18:14:29 UTC
+
+REGISTER two serial E10 final DPL visual dumps on hard and soft /srv/opentallas-scratch2/claude/CODEX-KVC-1220/{hardmap,softmap} OT6 read_db 20 GiB 1 thread 120MiB each replacing prod capacity, strict no spill no export. #459 merged and verified.
