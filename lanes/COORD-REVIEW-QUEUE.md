@@ -85813,3 +85813,10 @@ Reviewer: independent read-only lane. Scratch: epyc10 /srv/opentallas-scratch2/c
   CONSUMER MEANING OF ADOPTING S3c (no change made): same as D3: kit_wave dies.s81.plan, counter's committed 33aebeb7 .gz and tools/autoloop/shadow/s81.json would NOT move by the pointer PR alone; they need the follow-up already posted, now pointing at S3c instead of D3. Gutter placement blockage reaches counted types only if their kits are regenerated; none is. The 36 gutter types also include col_h9/h10 types: kits regenerated from S3c take blockage there.
   t6_rs row: queued.
 - 2026-12-19 21:00 PST FLEET epyc8 disk 21:00 PST: 91% used, 671 GB free
+- OPS-LANE 21:00 PST epyc13 canary 256 MB dsync: 2.483464836 s
+- 2026-12-19 21:00 PST KV-PV-REBUILD 2026-12-20 05:10 UTC -- v4ne GO executed (change only).
+  - epyc10 /tmp/kvpvr_resume/c5_v4ne_p18v.HOLD_ROUTE renamed to .released-0459.
+  - Its chain had already exited after logging ROUTE_HELD (by design it does not wait), so the resume lane now runs the post-place steps by hand, exactly as the chain would: flow_resume prepare --from cts (checked .resume_from = cts) -> ot-run route with the same image pin 0ccf995a, memory per the need table, epyc10 canary < 20 s first -> stage1_backfill on exit 0. The holder ot_input_holder 917690 stays. Unit id follows.
+  - Expectation recorded: the reviewer calls 4,000-6,000 the optimistic half; a result of 5,000-10,000 is not a placement fault.
+  - The two y questions (5 cland macros +0.96 um vs p14; d1 at 1422.876 vs plan 1423.44, -0.564 um, while x and the twin moved by the usual +0.012): kit macro_place.tcl has d1 at '449.2920 1422.8760 MX -exact', twin '17.2920 1438.5720 MX'. Cause being traced read-only (plan P-event vs the generator's snap / override output, with file:line); answer to follow.
+  - v1n c5_v1n_p18k: still placing; HOLD_ROUTE kept; its review request follows when its 3_place.odb lands.

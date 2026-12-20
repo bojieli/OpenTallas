@@ -2045,3 +2045,9 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - epyc10 c5_v3e_p15h.moved-to-epyc7-1219 (released earlier).
   - Earlier sweep items c5_v6n_p9r2 / c5_v6_p11: superseded kits, not needed.
   Holders: one running holder process per needed dir (cwd inside it; no markers) on epyc14 (4 dirs), epyc7 (5 dirs), epyc10 (hgi_v6_m9_1219) and epyc8 (plan_P18v4ne). Running jobs hold the rest. Pids follow once placed (epyc7 ssh is slow at load ~320).
+- 2026-12-19 21:00 PST KV-PV-REBUILD 2026-12-20 05:10 UTC -- v4ne GO executed (change only).
+  - epyc10 /tmp/kvpvr_resume/c5_v4ne_p18v.HOLD_ROUTE renamed to .released-0459.
+  - Its chain had already exited after logging ROUTE_HELD (by design it does not wait), so the resume lane now runs the post-place steps by hand, exactly as the chain would: flow_resume prepare --from cts (checked .resume_from = cts) -> ot-run route with the same image pin 0ccf995a, memory per the need table, epyc10 canary < 20 s first -> stage1_backfill on exit 0. The holder ot_input_holder 917690 stays. Unit id follows.
+  - Expectation recorded: the reviewer calls 4,000-6,000 the optimistic half; a result of 5,000-10,000 is not a placement fault.
+  - The two y questions (5 cland macros +0.96 um vs p14; d1 at 1422.876 vs plan 1423.44, -0.564 um, while x and the twin moved by the usual +0.012): kit macro_place.tcl has d1 at '449.2920 1422.8760 MX -exact', twin '17.2920 1438.5720 MX'. Cause being traced read-only (plan P-event vs the generator's snap / override output, with file:line); answer to follow.
+  - v1n c5_v1n_p18k: still placing; HOLD_ROUTE kept; its review request follows when its 3_place.odb lands.
