@@ -84111,3 +84111,4 @@ REGISTER same worker/controller private bind2 after bind1 exits. Intel3 rxsf cfg
 REGISTER E13 /srv/opentallas-scratch2/claude/CODEX-1220/QC337-GCELL/persist and E14 /srv/opentallas-scratch2/claude/CODEX-1220/QC336-GCELL/persist each 32GiB 2T 30GiB disk serial private persistence replacing local, prior strict guards E13 stagger 600s after prior bulk incl HEAD parent, fresh dsync. S81 rr_h1 metadata read-only E2 AGIdock via intel2, 800MB staging. All private DO_NOT_COUNT no export.
 ## 2026-12-20 18:45:32 UTC
 REGISTER intel3 S81 rr_h1 official raw ODB 016f78086baf route_bind 36GiB 8T within S81 sweep slots after fresh available check and prior pending reservations. Strict no spill DO_NOT_COUNT no export.
+- 2026-12-20 10:46 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 42 GB of 1007, scratch2 free 487 GB, load 391.19 (hw threads 112), job threads ?/?. Redirect the next launches.
