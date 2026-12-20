@@ -984,12 +984,16 @@ if mode == "spool" and CODEX_LIFT_HUB:
 if mode == "spool":
     for f in sorted(os.listdir(SPOOL)) if os.path.isdir(SPOOL) else ():
         if not f.endswith(".json"): continue
-        try: s = json.load(open(os.path.join(SPOOL, f)))
+        try:
+            with open(os.path.join(SPOOL, f), "rb") as pending:
+                raw = pending.read()
+                mtime = os.fstat(pending.fileno()).st_mtime
+            s = json.loads(raw)
         except Exception: continue
         u = unit(s["signoff"], {k: s.get(k) for k in ("die", "element", "kind", "supersede_die", "regate_supersede") if s.get(k) is not None or k not in ("supersede_die", "regate_supersede")}) if os.path.isfile(s.get("signoff", "")) else dict(signoff=s.get("signoff"), err="signoff.json gone")
         u["spool"] = f
-        try: u["spool_age_s"] = round(time.time() - os.path.getmtime(os.path.join(SPOOL, f)), 1)
-        except OSError: pass
+        u["spool_sha"] = hashlib.sha256(raw).hexdigest()
+        u["spool_age_s"] = round(time.time() - mtime, 1)
         print(json.dumps(u), flush=True)
 elif mode == "counted":
     for so in arg["paths"]:
@@ -1133,24 +1137,45 @@ elif mode == "signoff-source":
 elif mode == "evidence":
     u = unit(arg["signoff"])
     print(json.dumps(dict(files=[x for x in u.get("files", []) if x[1] in ("land_slots.json", "face_guard.json", "1_synth.v") or "/" in x[1]], err=u.get("err"))))
-elif mode == "asidespool":
-    fd = os.path.join(SPOOL, "failed"); os.makedirs(fd, exist_ok=True)
-    for f, why in arg["items"]:
-        if re.fullmatch(r"[0-9a-f]{16}\.json", f) and os.path.isfile(os.path.join(SPOOL, f)):
-            os.replace(os.path.join(SPOOL, f), os.path.join(fd, f))
-            open(os.path.join(fd, f + ".reason"), "w").write(json.dumps(dict(reason=why, at=time.strftime("%%Y-%%m-%%dT%%H:%%M:%%S%%z"))) + "\n")
-    print("{}")
+elif mode in ("asidespool", "rmspool"):
+    # Compare the exact row read by the drain under both writers' directory
+    # lock. A correction can keep the signoff record and filename unchanged.
+    import fcntl
+    aside = mode == "asidespool"
+    items = arg["items"] if aside else [(f, None) for f in arg["files"]]
+    changed = []
+    if os.path.isdir(SPOOL):
+        lock = os.open(SPOOL, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            for f, why in items:
+                expected = arg.get("expected", {}).get(f)
+                if not expected or not re.fullmatch(r"[0-9a-f]{16}\.json", f): continue
+                path = os.path.join(SPOOL, f)
+                if not os.path.isfile(path): continue
+                try:
+                    with open(path, "rb") as pending:
+                        if hashlib.sha256(pending.read()).hexdigest() != expected: continue
+                except FileNotFoundError:
+                    continue
+                if aside:
+                    failed = os.path.join(SPOOL, "failed")
+                    os.makedirs(failed, exist_ok=True)
+                    os.replace(path, os.path.join(failed, f))
+                    with open(os.path.join(failed, f + ".reason"), "w") as reason:
+                        reason.write(json.dumps(dict(reason=why, at=time.strftime("%%Y-%%m-%%dT%%H:%%M:%%S%%z"))) + "\n")
+                else:
+                    os.unlink(path)
+                changed.append(f)
+        finally:
+            os.close(lock)
+    print(json.dumps(dict(changed=changed)))
 elif mode == "refusal":
     so = arg["signoff"]
     if os.path.basename(so) == "signoff.json" and os.path.isfile(so):
         tmp = os.path.join(os.path.dirname(so), ".REFUSED-COUNTED-NAME.tmp")
         open(tmp, "w").write(str(arg["text"])[:4000] + "\n")
         os.replace(tmp, os.path.join(os.path.dirname(so), "REFUSED-COUNTED-NAME.txt"))
-    print("{}")
-elif mode == "rmspool":
-    for f in arg["files"]:
-        if re.fullmatch(r"[0-9a-f]{16}\.json", f) and os.path.isfile(os.path.join(SPOOL, f)):
-            os.unlink(os.path.join(SPOOL, f))
     print("{}")
 ''' % dict(spool=SPOOL_REL)
 PROBE_LIFT_LINE = 'CODEX_LIFT = {}   # EXPORT-NOW 12-15: replaced by the hub lift rows in probe_script()\nCODEX_LIFT_HUB = False\n'
@@ -1897,26 +1922,46 @@ def spool_triage(L, cands, now=None, rows=None):
     return keep, aside, drop
 
 
+def cleanup_spool(host, units, *, files=None, items=None):
+    """Remove or set aside only the observed versions. Old ledger rows without
+    a digest wait for a fresh spool probe on the next drain."""
+    args = dict(files=files) if files is not None else dict(items=items)
+    names = set(files) if files is not None else {f for f, _ in items}
+    expected = {}
+    for u in units:
+        if u.get('host') == host and u.get('spool') in names:
+            f, digest = u['spool'], u.get('spool_sha')
+            if expected.setdefault(f, digest) != digest:
+                expected[f] = None  # conflicting snapshots in the batch
+    result = probe(host, 'rmspool' if files is not None else 'asidespool', dict(args, expected=expected))
+    return {f for row in result for f in row.get('changed', [])}
+
+
 def apply_spool_triage(L, cands, rows=None):
     """spool_triage + the host probes; -> the units to export"""
     keep, aside, drop = spool_triage(L, cands, rows=rows)
+    n_aside = n_drop = 0
     for h, items in aside.items():
         try:
-            probe(h, 'asidespool', dict(items=items))
+            changed = cleanup_spool(h, cands, items=items)
+            n_aside += len(changed)
             for f, why in items:
+                if f not in changed:
+                    continue
                 say('spool %s:%s SET ASIDE: %s' % (h, f, why[:300]))
         except Exception as e:
             say('asidespool %s: %s' % (h, e))
     for h, files in drop.items():
         try:
-            probe(h, 'rmspool', dict(files=files))
-            say('spool %s: %d file(s) dropped (already exported / in INDEX)' % (h, len(files)))
+            changed = cleanup_spool(h, cands, files=files)
+            n_drop += len(changed)
+            say('spool %s: %d file(s) dropped (already exported / in INDEX)' % (h, len(changed)))
         except Exception as e:
             say('rmspool %s: %s' % (h, e))
     sp = [u for u in cands if u.get('via') == 'spool']
     if sp:
         say('SPOOL %d file(s), oldest %.1f h; %d set aside, %d dropped' % (
-            len(sp), max(u.get('spool_age_s', 0) for u in sp) / 3600, sum(map(len, aside.values())), sum(map(len, drop.values()))))
+            len(sp), max(u.get('spool_age_s', 0) for u in sp) / 3600, n_aside, n_drop))
     return keep
 
 
@@ -1972,7 +2017,7 @@ def finish(L, have):
     if done:
         for h in {u['host'] for u in done if u.get('spool')}:
             try:
-                probe(h, 'rmspool', dict(files=[u['spool'] for u in done if u['host'] == h and u.get('spool')]))
+                cleanup_spool(h, done, files=[u['spool'] for u in done if u['host'] == h and u.get('spool')])
             except Exception as e:
                 say('rmspool %s: %s' % (h, e))
         lines = ['AUTO-EXPORT %s/%s (%s %s:%s) %s %s/%s (%s), ODB sha %s, record %s, TT %s FF %s, INDEX rows on both'
