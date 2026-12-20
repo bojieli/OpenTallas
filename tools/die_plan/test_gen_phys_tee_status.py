@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 
 SRC = (Path(__file__).resolve().parent / "gen_phys.py").read_text()
-OK = re.compile(r"^(?:\S+\)\s*)?(echo|printf|grep|sed|cat)\b")      # optional case label: *) echo ...
+OK = re.compile(r"^(?:(?:case\s+\S+\s+in\s+)?\S+\)\s*)?(echo|printf|grep|sed|cat)(?=\s|$)")      # optional case label: *) echo ...
 SEP = re.compile(r"(?:;|&&|\|\||\||\(|\{|\bthen\b|\belse\b|\bdo\b)")
 
 
@@ -40,3 +40,11 @@ def test_lint_catches_the_keep_rc_pattern():
     assert [p for _n, p in tee_producers(old)] == ["python3 -I /work/tt_setup_keep.py /work/a.log /work/b.log"]
     fixed = 'x && ( KL=$(python3 -I /work/tt_setup_keep.py a b); kk=$?; echo \\"$KL\\" | tee -a /work/k.log; exit $kk )'
     assert all(OK.match(p) for _n, p in tee_producers(fixed))
+
+
+def test_inline_case_checks_the_command_after_the_label():
+    prefix = 'then case "${!v}" in *[!A-Za-z0-9._-]*) '
+    suffix = ' | tee -a "$K/FAIL_PREFLOOR"; exit 10;; esac'
+    for cmd, safe in [('echo "invalid knob"', True), ('python3 -I check.py', False), ('echo-check', False), ('cat.py', False)]:
+        [(_, producer)] = tee_producers(prefix + cmd + suffix)
+        assert bool(OK.match(producer)) == safe
