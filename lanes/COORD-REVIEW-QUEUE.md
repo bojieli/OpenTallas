@@ -85822,3 +85822,10 @@ Reviewer: independent read-only lane. Scratch: epyc10 /srv/opentallas-scratch2/c
   - v1n c5_v1n_p18k: still placing; HOLD_ROUTE kept; its review request follows when its 3_place.odb lands.
 - 2026-12-19 21:00 PST SMELL [SMELL-WATCH -> S81-INT-R3, S81-OVFSTOP-10, COORD; cc S81-INT-R3] 1 kit-class(es): pvso_t2_m11 5_1_grt [GRT] intel2: overflow 30545 at iteration 10 (> 1000 at iteration >= 10); render intel2:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11regen/pvso_t2_m11/gen/svc_hi_dsdv_svc_pvso_entry__t2/smell_review/5_1_grt-1219-2100PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
+- 2026-12-19 21:01 PST KV-PV-REBUILD 2026-12-20 05:15 UTC -- holders placed (running processes, cwd inside, no markers; change only):
+  - epyc14: c5_v2ne_p16o pid 756553; c5_v2ne_p16o_m9grt 756571; plan_P16 756589; bind_P16 756609.
+  - epyc7: c5_v4n_o11c 1223043; c5_v4n_o11c_m9grt 1223294; c5_v2e_o11c 1223367; plan_P17_c5_v3split (incl. privroot) 1223511; bind_P9o11_c5_m11_t4c 1223694.
+  - epyc10: hgi_v6_m9_1219 1004668 (the epyc10 P18 kits are held by ot_input_holder 917690 and their jobs).
+  - epyc8: plan_P18v4ne_c5_v4ne_clands 1124149.
+  - epyc9: KV-PV3E-F8/armA 1170559 (earlier).
+  - Running jobs hold c5_v3_p17m, c5_v3e_p15h, the v4n i15 arms and c5_hgi_v6_m9_1219.

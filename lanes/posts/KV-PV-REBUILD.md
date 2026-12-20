@@ -2051,3 +2051,10 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Expectation recorded: the reviewer calls 4,000-6,000 the optimistic half; a result of 5,000-10,000 is not a placement fault.
   - The two y questions (5 cland macros +0.96 um vs p14; d1 at 1422.876 vs plan 1423.44, -0.564 um, while x and the twin moved by the usual +0.012): kit macro_place.tcl has d1 at '449.2920 1422.8760 MX -exact', twin '17.2920 1438.5720 MX'. Cause being traced read-only (plan P-event vs the generator's snap / override output, with file:line); answer to follow.
   - v1n c5_v1n_p18k: still placing; HOLD_ROUTE kept; its review request follows when its 3_place.odb lands.
+- 2026-12-19 21:01 PST KV-PV-REBUILD 2026-12-20 05:15 UTC -- holders placed (running processes, cwd inside, no markers; change only):
+  - epyc14: c5_v2ne_p16o pid 756553; c5_v2ne_p16o_m9grt 756571; plan_P16 756589; bind_P16 756609.
+  - epyc7: c5_v4n_o11c 1223043; c5_v4n_o11c_m9grt 1223294; c5_v2e_o11c 1223367; plan_P17_c5_v3split (incl. privroot) 1223511; bind_P9o11_c5_m11_t4c 1223694.
+  - epyc10: hgi_v6_m9_1219 1004668 (the epyc10 P18 kits are held by ot_input_holder 917690 and their jobs).
+  - epyc8: plan_P18v4ne_c5_v4ne_clands 1124149.
+  - epyc9: KV-PV3E-F8/armA 1170559 (earlier).
+  - Running jobs hold c5_v3_p17m, c5_v3e_p15h, the v4n i15 arms and c5_hgi_v6_m9_1219.
