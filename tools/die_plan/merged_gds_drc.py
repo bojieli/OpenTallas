@@ -17,6 +17,7 @@ parent may route over the core on M4/M5/M6) is checked here against the REAL cor
 
 Standalone run --deck stack13-full uses the pinned, uncut Stack13 deck on differential windows.
 M10-M13 rules are assumptions, M10 shares 110/0 with SRAMVT, V13 is unchecked. A clean diagnostic returns REPORT-ONLY (exit 1). No LVS is performed.
+Supply every macro LEF explicitly. Stack13-full does not auto-load sibling LEFs beside a DEF.
 The kit gate stays on calibrated BEOL, and --deck full continues to use the platform deck.
 Optional --pg-overlays pg.json with stack13-full takes a JSON array of records like
   {"path":"fill/restore.gds", "top":"RESTORE", "sha256":"<64 lowercase hex digits>"}
@@ -120,6 +121,13 @@ def check_stream_vias(log):
     return f"if grep -Fq 'Invalid via name: OT_PG_V4_M5_120' {log}; then cat {log} >&2; exit 6; fi"
 
 
+def check_declared_macros(log):
+    """The DEF reader may succeed after substituting an incorrectly placed dummy."""
+    log = shlex.quote(log)
+    return (f"if grep -iE 'macro not found in LEF|creating dummy macro' {log} >&2; "
+            "then exit 6; else test $? -eq 1 || exit 6; fi")
+
+
 def stack_inputs(run_dir, seen_as):
     """-> (deck source, KLayout tech template) of a run directory staged by stage_stack (seen_as: its path inside the image)"""
     have = all((Path(run_dir) / n).is_file() for n in ("stack.lydrc", "stack.lyt"))
@@ -164,7 +172,8 @@ MAX_HALO_UM = WINDOW_MARGIN_UM  # no marker exists outside the window, so a larg
 # tool_sha256 of the merged_gds_drc.py + merged_gds_drc_pya.py this change replaced: a verdict they wrote stays valid while its
 # other bindings hold (the digest flags must not turn a PASS into NOT RUN).  AT LANDING it must still be main's value.
 # A SET: if main changes either file before landing, append main's digest (test_merged_report_only checks it).
-PRIOR_TOOL_SHA256 = {"1331a621ff0fae69bfa94b839afc9a8db976078ecb0a8c7217236e13d78107bd",
+PRIOR_TOOL_SHA256 = {"316472a34d46c03615a212394e48e87097b588f82d6d184bafaf91542b814e40",
+                     "1331a621ff0fae69bfa94b839afc9a8db976078ecb0a8c7217236e13d78107bd",
                      "994f3d6944f980783b9a538a33773ac72be68f7047c542db7e981bfb32f1a86b",  # before full-deck clip scheduling
                      "9fb0b747b1491cfea5fea09189e9266a8cfcc3dc1f257f256899af36ec58d0d8",
                      "cffa411baa2bbd72f82e9b95055c5f3013e9f1f48dc71bb69dc1090b2aa725c8",     # f5d86f3007e (core ODBs by digest)
@@ -500,7 +509,10 @@ def build_script(a, cores, P):
     lines = ["set -e", "cd %s" % q(O), "K='klayout -b -r %s/merged_gds_drc_pya.py'" % P["tool"],
              "python3 %s/util/generate_klayout_tech.py --template %s --output %s/k.lyt "
              "--lef-files %s" % (ORFS, stack_inputs(a.out, O)[1], O, " ".join(lefs))]
-    if getattr(a, "deck", None) == "stack13-full":
+    isolated = getattr(a, "deck", None) == "stack13-full"
+    if isolated:
+        # Apply to both parent and core imports, including DEFs generated from ODB.
+        lines.append('K="$K -rd explicit_lefs=1"')
         verify_stack13(a.out)
         for name, digest in STACK13_PINS.items():
             lines.insert(2, "echo %s | sha256sum -c - || exit 5" % q(digest + "  " + name))
@@ -524,6 +536,8 @@ def build_script(a, cores, P):
                      "-rd master=%s -rd tech_file=%s/k.lyt -rd gds_files=%s -rd out_file=%s/core_%s.gds "
                      "> %s/core_%s.log 2>&1" % (cdef, cdef, m, O, q(" ".join(STD_GDS)), O, m, O, m))
         lines.append(check_stream_vias(f"{O}/core_{m}.log"))
+        if isolated:
+            lines.append(check_declared_macros(f"{O}/core_{m}.log"))
         cmap[m] = "%s/core_%s.gds" % (O, m)
     Path(a.out, "macro_map.json").write_text(json.dumps(cmap, indent=1))
     lines.append("$K -rd mode=parent -rd in_def=%s/%s -rd design_name=%s -rd tech_file=%s/k.lyt -rd gds_files=%s "
@@ -531,6 +545,8 @@ def build_script(a, cores, P):
                  % (P["pdef"], os.path.basename(a.parent_def), q(a.design), O, q(" ".join(STD_GDS)), O,
                     q(a.allow_empty or ""), O, pg, O))
     lines.append(check_stream_vias(f"{O}/parent.log"))
+    if isolated:
+        lines.append(check_declared_macros(f"{O}/parent.log"))
     deck = DECK
     if getattr(a, "deck", "beol") == "beol":
         Path(a.out, "beol.awk").write_text(BEOL_AWK)
