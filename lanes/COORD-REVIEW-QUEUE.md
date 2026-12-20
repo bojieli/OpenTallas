@@ -80773,3 +80773,13 @@ b32ff7b5e77dc5beaa091b75880909d508047eb8f2b7bc91e82df387bbc9b50f  t8-wide-drt-ga
 - OPS-LANE 04:01 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc7: 1797768010 SIGTERM pid 468773 openroad 50463MiB;1797768020 SIGTERM pid 468773 openroad 51219MiB;1797768031 SIGTERM pid 468773 openroad 51363MiB;1797768041 SIGTERM pid 468773 openroad 51363MiB;0;]
 - OPS-LANE 04:01 PST trend: intel3 scratch2 592022 MB.
 - 2026-12-20 04:02 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 74 GB of 1007, scratch2 free 3457 GB, load 375.84 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-20 04:02 PST FLEET HOSTS TABLE 2026-12-20 04:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 74 / 1007 | 3457 | 375.84 / 96 | ? / ? | MEM<100GB
+  epyc8 | 661 / 1007 | 493 | 64.28 / 96 | ? / ? | -
+  epyc9 | 337 / 1007 | 1648 | 193.84 / 96 | ? / ? | -
+  epyc10 | 508 / 1007 | 562 | 90.80 / 96 | ? / ? | -
+  epyc13 | 758 / 1007 | 2978 | 31.66 / 96 | ? / ? | -
+  epyc14 | 761 / 1007 | 1786 | 21.10 / 96 | ? / ? | -
+  intel3 | 631 / 1007 | 578 | 37.50 / 112 | ? / ? | -
+  intel2 | 145 / 1007 | 644 | 311.74 / 112 | ? / ? | -
