@@ -11,6 +11,10 @@ the gen env as "env", the exported value as "config_ot".
 """
 
 KIT_FLAGS = {
+    "OT_DPL_DEFER_PERIOD_REPORTS": {
+        "set": "generation environment =1 to omit only detailed-place period and Fmax reports",
+        "budgets": (), "config": "OT_DPL_DEFER_PERIOD_REPORTS",
+        "consumer": "../../physical/common_flow/grt183_make.sh", "default": "off"},
     "OT_FT_LANE_MONO": {
         "set": "DEFAULT ON for S81 kv_leaf ft_slots types (11-30); off: item_env OT_FT_LANE_MONO=0 or plan budgets.ft_lane_mono false; "
                "elsewhere opt-in: item_env =1 or plan budgets.ft_lane_mono / budgets.ft_lane_mono_types",
