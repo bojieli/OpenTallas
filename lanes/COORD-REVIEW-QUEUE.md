@@ -84879,3 +84879,4 @@ QC328 EAST PLACE intel3 96G 8T b83b2e67bc15d942eaad4e23e201a1f081a556d053c191826
 - OPS-LANE 13:30 PST trend: intel3 scratch2 323397 MB.
 - OPS-LANE 13:30 PST trend: epyc10 scratch2 544797 MB (floor 50 GB), epyc14 scratch2 1788959 MB (floor 150 GB).
 - 2026-12-20 13:30 PST SMELL [SMELL-WATCH -> CODEX-1220; cc COORD] 1 kit-class(es): iqx-lanes-release 4_1_cts [CTS] epyc10: CTS stage 2.0 h (> 2 h); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/CODEX-1220/iqx-lanes-release/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-20 13:32 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 553 min, rt/current 1717cc899a34: exit 4 (see /home/ubuntu/merge-queue/log)
