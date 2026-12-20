@@ -85697,3 +85697,20 @@ ot_s81sl_leaf__t8 and t72 (DO_NOT_COUNT M11 measurement regens, intel3) fail `FA
   NO-PROGRESS epyc9 dsdv_slice_c1x_C__t3 sdc_lint stage 1.1 h job 1.1 h: last event 1.1 h ago, log write 1.1 h ago (1 lines), cpu idle (hung)
   NO-PROGRESS epyc10 hubC_abut_e10 - stage 0.0 h job 1.5 h: no stage log, cpu idle 0.0 cores, job 1.5 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 15.5 h: no stage log, cpu idle 0.0 cores, job 15.5 h (hung)
+- 12-20 KV-HUBC, **after the 04:12Z delete sweep (checked by path on each host):**
+  - **epyc10, still present (held), needed:**
+    - hubC_abut_e10/kv3_hub_C_1219080433 (hub_C resume: running container dpkit-kv3_hub_C-38774 + kvhubc-hold-e10);
+    - hubWi_e10/kv3_hub_Wi_1219055147 and kv3_hub_Wi_1219060512 (hub_Wi pt/ptb resumes: running containers dpkit-kv3_hub_Wi-2055369 / -2056238 + kvhubc-hold-e10).
+  - **epyc7, still present:**
+    - kits kv3_hub_Wi_1219055147 / kv3_hub_Wi_1219060512 (the source kits; protected by their queued run-items). Needed only until the epyc10 arms reach GRT; then I stop those run-items and the kits may go.
+    - trees hubWi_pt / hubWi_ptb / hubC_pt, held by kvhubc-hold-pt-trees, still needed (the plan/bind sources; the plans are also on the hub).
+    - hubWi_qnorth2, hubC_m11x, hubC_4320, hubC_prune: present but NOT needed. Superseded; their records are on AGIdock / the hub. They may go.
+  - **epyc7, DELETED and not needed:** private/KV-HUBC/kv3_hub_Wi_1218055538 (the old s13b routed DB; superseded by the rebuild). Its evidence is on AGIdock: epyc7__hubWi_s13b_route (401 files, 77727b160ce42721) and epyc7__hubWi_s13b_stage1 (22 files, 04e386e427891bb9).
+  - **intel3, still present:**
+    - hubC_pt (held by kvhubc-hold-hubc-pt-i3; needed: the abut plan f9ceeaf3 tree + bind);
+    - kits kv3_hub_C_1219080433 (the dead source of the epyc10 resume; NOT needed, the copy is sha-identical) and hubC_4320 (NOT needed).
+  - **epyc14, still present:**
+    - hubC_m9_grt15/routed_copy_1219 (held by kvhubc-hold-hubc-routed; **the ODB-0420 evidence/testbench, needed** until hub_C's 6_report passes);
+    - hubC_m9_grt15/kv3_hub_C_1216182640 (the original; NOT needed, the hard-link copy holds the same inodes). Evidence also on AGIdock: epyc14__hubC_m9_grt15_grt (dc86eb20f730dd30) and epyc14__hubC_m9_grt15_route (74d57e74c89660aa).
+  - **epyc13:** hubC_pt and hubC_prune present but NOT needed (released earlier).
+  - Every dir I still need has a running container on it. No markers.
