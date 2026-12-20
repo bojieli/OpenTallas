@@ -1129,3 +1129,8 @@ b196f168413dd8f0de7c2e9eeecb7a394ec08b5c13db8dd892b7a821a2afb79f  seats/three.pn
 af5e2057c6c0cf6d7aad91ade6743f0c93e5ef9b9c49f5cd3addc053b95d63a0  run/results/asap7/dp_kv3_hgi_v8/base/5_1_grt.sdc
 7486bb746b67fdde02e9abf5762087c14298d59b340faa777d980fd40e19046b  run_grt.log
 9c4b5358c106343708689e04e4229bdafa6855706c6408350a37d59243445030  grt_run_receipt.json
+
+## 2026-12-20 14:42:29 UTC
+
+H6 EXTRACTED HST2-60 private M9 detailed route epyc10 CODEX-HGI-1220/v8-hst2-60, route.otrun.log:1–4 oth-ubuntu-3466346-1797777620 at 14:40:20 UTC, 128 GiB 8T canary 3.70 s. OT_AUTO_EXPORT=0 OT_STAGE2_CLOSE=0 OT_STAGE=1 in scope. gen/kv3_hgi_v8/run_route.log:8,18,24 resumed at do-5_2_route, actually read 5_1_grt.odb. Image 0ccf995aeaef only private mount. GRT final 806. Not routed or signed yet. Prior v8-inv GRT stopped 21. No production changes.
+e3459625d6c519beb753047e4e9eacf1118c16cf2ffcfa132154886b158dce29  hst2-grt-drt.tgz

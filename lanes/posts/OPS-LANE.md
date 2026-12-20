@@ -8240,3 +8240,5 @@ Note the row's BLOCKERS owner S81-SVC-OWNER is unchanged; once applied the row m
 - OPS-LANE 06:34 PST trend: epyc10 scratch2 588152 MB (floor 50 GB), epyc14 scratch2 1809755 MB (floor 150 GB).
 - OPS-LANE 06:37 PST trend: intel3 scratch2 591528 MB.
 - OPS-LANE 06:39 PST trend: epyc10 scratch2 587155 MB (floor 50 GB), epyc14 scratch2 1809754 MB (floor 150 GB).
+- OPS-LANE 06:42 PST epyc13 canary 256 MB dsync: 5.244457789 s
+- OPS-LANE 06:42 PST trend: intel3 scratch2 591528 MB.
