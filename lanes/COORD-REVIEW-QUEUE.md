@@ -88379,3 +88379,13 @@ TAKING IQX epyc10 CODEX-1220/iqx-router-release 96 GiB 8 threads strict ot-run +
 dd175bd98107ca779d014fab2ca65051a8f1a0de718f90a54a17ab4cdbfe9f5d  iqroot-launch-proof.tgz
 - 2026-12-20 11:24 UTC: dsdv_slice_c1x_C__t4 M9 GRT-only arm stage guard: 2026-12-20T11:24:11Z STAGE-GUARD: 90 min without a GRT log; last: new=[] sha=ed0f0896b555 grt=
 - 2026-12-20 11:24 UTC: dsdv_slice_c1x_C__t3 M9 GRT-only arm stage guard: 2026-12-20T11:24:20Z STAGE-GUARD: 90 min without a GRT log; last: new=[] sha=45eb07221454 grt=
+- 2026-12-20 03:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 93% 519G; epyc14 75% 1.8T; epyc9 77% 1.7T; epyc10 93% 572G; epyc7 54% 3.4T; intel3 83% 578G;
+# UNIT-FAIL 2026-12-20 03:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: codex-iqx-v3-place-1220b.service,codex-leaf-t72-grt-1220.service,codex-leaf-t72-open-1220.service,codex-leaf-t8-east-1220.service,codex-leaf-t8-m9-1220-admit.service,codex-leaf-t8-wide-1220-final.service,codex-leaf-t8-wide-recheck.service,codex-leaf-t8-wide-recheck2.service
+epyc14: ok
+intel3: ok
