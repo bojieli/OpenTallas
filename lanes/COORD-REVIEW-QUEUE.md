@@ -84148,3 +84148,11 @@ REGISTER HEAD parent final consolidation streaming splice J361 1 CPU 1536MiB >33
   NO-PROGRESS epyc14 CODEX-R88-CTL-1220 full stage 9.2 h job 9.2 h: no new meaningful log line for 8.4 h; last: "not_interacting" in: asap7.lydrc:186
   NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 15.5 h: no stage log, cpu idle 0.0 cores, job 15.5 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 29.5 h: no stage log, cpu idle 0.0 cores, job 29.5 h (hung)
+- OPS-LANE 10:53 PST epyc13 canary 256 MB dsync: 19.979879092 s
+- OPS-LANE 10:53 PST trend: epyc10 scratch2 534235 MB (floor 50 GB), epyc14 scratch2 1951116 MB (floor 150 GB).
+## 2026-12-20 18:52:49 UTC
+REGISTER Intel3 /srv/opentallas-scratch2/claude/CODEX-KVC-P18BP-1220 strict full bind 320GiB 32 threads 30GiB disk using read-only source and private copied mutable files, fresh guards 470GiB available after outstanding reservations and 220GiB disk. No generation or installation. DO_NOT_COUNT no export.
+## 2026-12-20 18:53:31 UTC
+REGISTER E13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-combo in-place private route only after GRT success 96GiB 8T LAYER_PROBE behind HEAD RCX and QC336/337, 600s bulk stagger dsync 256MiB <20s strict native no spill fresh 150GiB floor net reservations DO_NOT_COUNT no export.
+## 2026-12-20 18:53:38 UTC
+REGISTER E8 private J361 merge 4GiB then 16GiB validation same reservation total <10GB scratch, strict net 350GiB prior. E9 16GiB 2T read-only south6 STA and placement/netlist extraction after E9 probe <3GB. Strict net 150GiB after pending no spill DO_NOT_COUNT no export.
