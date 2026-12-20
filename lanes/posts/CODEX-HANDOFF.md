@@ -835,3 +835,21 @@ fe03fd8817fe305ba83ba78fafba2972e2a3daa70719662e2ef0788d8b323a8d  reserve-eco1.t
 
 HEAD private update. Correct previous evidence pointers to stage233.tgz group233.log:329–330 and reserve-eco1.tar.gz eco/m3eco.delta:1–4. In lanes/evidence/CODEX-R88-1220/plus233-screen.tgz padreview/plus233.audit:1–3 and empty plus233.hits, 994083 routed including 3 supplies, 15023 M7 contacts screened at 32 nm horizontal and 40 nm vertical, 0 flags. Requires alt32 and matching child revisions. DEF db9e5929f40f731c2f76cbcf2960c287e4fe9eb1b014cea1044b60ce385a09a0 awaits OpenROAD readback. ESTIMATE seam/timing/shims/group233/hold56-direct/summary.tsv:2–5 includes 132577 signals per check TT setup +96.042 hold +76.850 FF setup +347.742 hold +20.665 ps. W shim lib receipt incomplete. Excludes revised reserve access. No full merged extraction or signoff.
 16c1180df40f5faee00fadee790692e346684f668f66aa04514da3ee97cb6108  plus233-screen.tgz
+
+## 2026-12-20 12:19:56 UTC
+
+HEAD private 236/264 S2 baseline in lanes/evidence/CODEX-R88-1220/access236.tgz seam/scale/identity236.log:1 with 957312 routes and 822792 buffers. ESTIMATE seam/timing/shims/group236/hold56-direct/summary.tsv:2–5 134284 signals, setup TT +96.042, hold FF +9.752 ps. 43 sub20 on clk_t56, see FF.min.sub20.tsv:2–44. Previous 233-site minimum +20.665 does not cover new placements. Two-leaf extension in test. No closure claim.
+Separate access variant seam/scale/access236.log:1–4 and identity-access236.log:1. 74271 routes across 117 placements changed using actual child metal (M4/M5 access replacing redundant transitions). Identical terminals and 6762189 wire parts vs 6978997. New port geometry requires bounded same-net access, fresh RCX and full merged deck. No timing carryover. Earlier full219 readback delta limited to three extra spaces before M7 RECT terminators, rect219.log:1–4.
+e7f6dd9f77a2008d386232b1b4b48f66a977e9e516701df5dd41dfcebe731f7c  access236.tgz
+
+## 2026-12-20 12:24:45 UTC
+
+HEAD private progress. Evidence in lanes/evidence/CODEX-R88-1220/. stage243.tgz seam/scale/identity243.log:1 243/264 interfaces, 978450 routed seam nets and 839940 HB4. Eight clk_t56 leaves on original S2 clock. ESTIMATE seam/timing/shims/group243/hold236b-direct/summary.tsv:2–5 138267 signals, TT setup +96.042 hold +75.211 ps, FF setup +343.479 hold +20.449. Former 43 below20 cleared. 0.449 ps reserve against diagnostic threshold. HEAD-HOLD236B.tgz clock leaf study uses projected loads. No coupled extraction.
+Separate revised port variant stage243.tgz seam/scale/identity-access243.log:1 and padreview/plus243.audit:1–4. 117 placements changed. Combined with 1320 internal routes, PMA, eight clock branches, nominal S2 PG. Parent DEF SHA 48356cd79bd94595384cdecde94f2620b732c196f5a456e867d116c562617835. 1027606 wired incl three supplies and 0 directional M7 port flags. seam/scale/deckcross243.txt:1–18 checks parent signals within each pilot, including V4 33 nm deck limit. Waiting full readback, fresh timing, DRC/LVS. Merged geometry has no timing credit from previous paragraph.
+Newer independent routes1445.tgz README.md:3–7 and length.tsv:1–125 add 125 internal routes including 30 fclk. The 30 with box sum over 280 µm are all START, maximum 376.204 µm. Longest new fclk 186.646 µm. 117 remain plus external and seam work. No ledger change.
+2a25e4a168ae9bd59ffcd177a5d1ebb1c9c7aa9c1ca0f15e52157da2449e58a8  stage243.tgz
+3cdc911612096c89ae0cddf303a0bc597f7931e2ab8097a99d59970ab74b961f  HEAD-HOLD236B.tgz
+9205e180d772ba9b9f07f1823380ee44d2695ff89fd7b0086b8dcd81a7763c35  routes1320.tgz
+b6cc165aca7f9c211c18c7017d49b02bcbef6b236ed2849707cfb17abdd2c60c  routes1445.tgz
+1528f30e43efbca5313e0c4a5992be714f66982bc65d68c787d9fab25602056f  access-lef243.tgz
+6800b6a210d890d6dac5fb0a2385de1648d9a327764ab5d98699691ca1990464  reserve-access-rcx.tgz
