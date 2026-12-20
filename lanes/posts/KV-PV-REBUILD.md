@@ -2166,3 +2166,14 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Prediction (M9 ~4,000-6,000 with the twin's ~16% left; falsifier R1 > 5,000): wrong in the good direction. The reviewer's '5,000-10,000' was also pessimistic. The strip fix removed more than its measured 82% share.
   - Next: DRT is running (chain -> run_kit route -> stage1_backfill -> ROUTE_DONE). The P18c twin arm stays unneeded unless DRT / short_scan fail around the twin strip.
   - Margin is thin (990 vs 999). If a later reroute needs headroom, the 15-iteration setting (v4n: 1,386 -> 749) is the cheap lever, not a twin move.
+- 2026-12-19 23:31 PST KV-PV-REBUILD 2026-12-20 07:35 UTC -- REVIEW READY: v1n c5_v1n_p18k placed; route HELD (change only).
+  - Path: epyc10 /srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v1n_p18k/gen/kv3_pv_v1n/run/results/asap7/dp_kv3_pv_v1n/base/3_place.odb
+  - sha256 a1afe5995fe5de49a2f7356bd931d41ea642ba58819ebbb813f3f6a04a37843d, 1,392,725,207 bytes, written 07:29:41Z.
+  - Plan P18bp 2625e26c (= sp1 plan CDX17t + keep_types kv3_pv_v1n); image 0ccf995a; sp1 env OT_GPL_SPARSE_UTIL=0, no overlay; resumed from 1_synth.odb.
+  - First falsifier ALREADY CLEARED (EXTRACTED): the synthesized netlist 1_2_yosys.v has 8,192 DFF instances under u_pc_lp_pvg[0-3]_p[13]_s0_pv2_0 (sp1 had 1,024). The keep applied; the arm is not void.
+  - Review items:
+  - (a) the 8 link-pipe copies sit near their own pv macros (lp_even spreading), not one central clump;
+  - (b) hot-box 2150-2193 x 645-688 utilisation at 3_place;
+  - (c) the spine x2109-2223 y456-969 buffer count (sp1: 56,555 at 3_place).
+  - Registered prediction (P18b_PREDICTION.json): hot box 0.954 -> 0.50 +/- 0.08; GRT iteration-0 overflow 3.48M -> < 1.7M. Falsifiers: hot box > 0.75; iteration-0 overflow falls < 30%.
+  - HOLD_ROUTE stays on (/tmp/kvpvr_resume/c5_v1n_p18k.HOLD_ROUTE on epyc10) until the reviewer's pass; then the resume lane re-runs its chain (route + stage1_backfill).
