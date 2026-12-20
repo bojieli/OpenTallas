@@ -322,3 +322,24 @@ ESTIMATE epyc13 CODEX-H8/lep-v9/sta-adjust oth-ubuntu-2988380-1797754469 FF/TT e
 
 EXTRACTED H8 controls and ESTIMATE HEAD 5/4 results. ubuntu ~/codex1220/timing/hd/boundary/pair54/report.txt:1-22. Paired tE0o0 → tE0o1 569/569 previously negative bits pass, FF min −155.954 → +33.409 ps, TT setup +723.476 → +462.544 ps, 2417 skew pairs unchanged above 80 ps. die_sta.py:2044–2051 and stage2_close.py:503 confirm 80 ps WARN only. Partition parasitics only, no parent route or wire RC, no signoff credit.
 REGISTER PAIR-EARLY10 epyc9 CODEX-HD-TT-1220/pairEarly 2 × 32 GB 4 threads. Private timing model only. Shift sender fclk branch sink clkbuf_0_clk_t25/A from d13/Y to d3/Y, same polarity, keep launch tree, RC segment reused as estimate. Test unpadded. ESTIMATE ~220 ps TT and ~164 ps FF advance. Require full 569-bit coverage, TT setup and FF hold >=0 ps, report all 2417 pairs and internal regressions. No shared edits, routing, or promotion.
+
+## 2026-12-20 08:20:00 UTC
+
+TAKING private QC coll_ftc 1048 alternate Y pin via M1 extension and M6 detour, differential unchanged full ASAP7 deck vs 5 µm baseline clip. Reject any added marker or sub-default clearance. M1 taper NDR shortfall needs separate review even on clean deck. 2155 alternate M2 escape if geometrically possible. epyc13 8GB ot-run private CODEX-COLL-1220/escape. DO_NOT_COUNT, no export or shared changes.
+
+## 2026-12-20 08:21:18 UTC
+
+REGISTER H6 kv3_hgi_v8 M11 private diagnostic on epyc10 CODEX-HGI-1220/v8m11, 128 GB 16 threads via ot-run, no spill. EXTRACTED kv3_hgi_v8_M9/gen/kv3_hgi_v8/run_grt.log:345,1401 M9 signal i7 8850 (7102 H,1748 V). Clone pinned 4_cts.odb 4136721fae9f6d4317feb8caea294a3465f43eca2d87768763aef0d7cd5c3edc, image 0ccf995aeaef, 10 iterations. ESTIMATE M11 signal GRT ≤999, falsified above 999 or any incomplete run. GRT-only, unchanged hooks, LAYER_PROBE and DO_NOT_COUNT, no DRT/export or exception claim. Independent strict M9 rerun on M11-owned CTS required before credit.
+REGISTER HEAD PAIR-INTERNAL54, epyc9 CODEX-HD-TT-1220/pairInternal, 2×32 GB 4 threads via ot-run. Same 5/4 and base controls plus 588 targeted detailed checks for min/max and all register dumps, unchanged clocks and constraints, no physical edits. ESTIMATE 5/4 leaves 588 receiver-internal holds unchanged, falsify on any regression. DO_NOT_COUNT.
+
+## 2026-12-20 08:23:12 UTC
+
+REGISTER H7 T8 M9 private comparison epyc13 CODEX-LEAF-1220/t8-m9 96 GiB, 10 iterations, no spill, DO_NOT_COUNT, automatic export off. EXTRACTED prepare.log:11–53 PR #413 497813cafe96 private nonlinked 4_cts a107b7e0b3fa SDC 7a486eabf496, identical #423 hook 516b58261a10. Live M11 3/10 18536 (run_grt.log:1412). ESTIMATE M9 >999, falsify ≤999, reject mismatched inputs or settings. No adoption.
+REGISTER H4 private cl086 sparse 86-pad placement FF and TT sensitivity epyc14 CODEX-H4-1220/cl086-sparse via ot-run 32 GiB each 6 threads. DO_NOT_COUNT, no route, export or shared changes. ESTIMATE zero internal FF misses and TT ≥26.67 ps. Reject on missing paths, regression or placement conflict. Compare 114-pad plan.
+
+## 2026-12-20 08:24:59 UTC
+
+EXTRACTED H6 kv3_hgi_v8 attempt epyc10 CODEX-HGI-1220/v8m11/otrun.log:18–20 exit 10 preflight. M9 pdn.tcl:1404,1408 and 2_4_floorplan_pdn.log:41 protect only M8/M9 across 120400 PG sites and 195 taps. No M11 routing. M9 kv3_hgi_v8_M9/gen/kv3_hgi_v8/run_grt.log:1403 iteration 8 overflow 8186. Owner requested M11 for large M9 overflow. COORD please supply provisional ARM reference for fresh generation with M10/M11 reservations if signal M9 final >999. Follow with strict M9 from that build. No ledger changes.
+EXTRACTED H6 pv_v3 epyc13 CODEX-H6-1220/gen/kv3_pv_v3/run_grt.log:14152 M9 iteration 8 overflow 3290190. Docker dpkit-kv3_pv_v3-2112310 memory.peak 56273166336 bytes at 08:23 UTC, M11 Docker peak still unverified. Do not use launcher memory.
+ESTIMATE ubuntu ~/codex1220/kv/spatial/repairs/{soft,s1935.372}-{M9,M11}.log:7. Stock routecut assigns M9 zero density. Using GRT-derived upper layer densities from epyc13 CLOSURE-KV/c5_v3_reband_m11/gen/kv3_pv_v3/run_grt.log:13041–43 and M9 :13131 on the same GP, soft M9 312398, M11 233210. Hard W672 proxy (1935.372,239.772) estimates zero both. Optimistic M10/11 obstruction maps empty, three control nets omitted. verify.log:1–6 E resized_from keepout conflicts despite physical gap 4.752 µm. 38 direct FIRM conflicts, 84 within 4.32, taps 35 and 40. No adoption.
+ESTIMATE HEAD tE0o0 to tE0o1 model 5/4 pads leave 588 internal misses unchanged, FF min −199.885. Advancing fclk worsens these. ubuntu ~/codex1220/timing/hd/boundary/pairInternal/report.txt:1–14. No clock change recommended on this evidence.
