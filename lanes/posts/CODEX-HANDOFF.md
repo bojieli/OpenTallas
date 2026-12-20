@@ -562,3 +562,30 @@ EXTRACTED H4 cl086 private 5037f84aef46 TT +26.67 ps, FF internal three register
 EXTRACTED T72 geometry update visual/run72/refresh.log:39–41 extended macro geometry PASS, two additional spine entries moved. HGI candidate.tgz records placement-only replay before pad relay correction. Evidence on hub CODEX-R88-1220/
 881d806f28f9e0c2d00249075912a81bb0757d1aab86bd92f473b616de051eac  t72root-v2.tgz
 5372abb5097c83da108fda24670852c9ab6b59716a13a6319aef0ffbd35c6c33  hgi-inv.tgz
+
+## 2026-12-20 09:53:34 UTC
+
+TAKING IQX epyc10 CODEX-1220/iqx-lanes separate read-only post-DPL drift check via ot-run 24 GiB 2 threads after fresh placement, 6627 registers vs proposed. EXTRACTED visual/leafup CTS grouping shows stage balance moved full bank despite different destinations, testing destination-aware remedy separately. EXTRACTED T72 epyc13 oth-ubuntu-605549-1797760369 09:52:49 started. T8 submission held before launch for revised FT1/15/17 via face_flops replay. EXTRACTED visual/t8root/third.log OT_FT_LANE 7806 bits max 398.8 µm 0 above 405. Private replay only. cl086-face packet on hub CODEX-R88-1220/
+0b2fb45b6c58cad703004cc2d39cd12b3ca7dc34bfc1dc06a49bdcbb3a9a932a  cl086-face.tgz
+
+## 2026-12-20 09:54:11 UTC
+
+TAKING private strict PRE and bind preparation P16 kv3_pv_v3 on epyc13 CODEX-1220/visual/kvroot 320 GiB 32 threads after P17 transfer and capacity check. No launch of routing or adoption. EXTRACTED visual/kvroot/ready.log:13–18,52 private bcb64e101557 opens south p3 origin to 133.92, right gap to 112.32 with E/W below p3. Unchanged v2, reset 15/1136. Private geometry patch required to avoid hard ring overlapping itself, upstream PR being prepared. P17 alternative d831c81b0916 changed v2/v3, split L2393 original 671 data indices [0..383,640..670] and [384..639] into 415 and 256 plus epochs. Both modeled eight cycles (visual/ringroot/checks.log:1–4). No sufficiency claim. T8 final FT1/15/17 seats 891def0d3aa8.
+Evidence in CODEX-R88-1220/
+74f15fb145da78d0613f9380a84321c11b16e59bb6dbd56d999cc0d84531de14  leafup.tgz
+c47a18256bbd2f383285c0334f1528fdba6ff4973821bdd31a69526d391c0e70  kvroot.tgz
+
+## 2026-12-20 09:56:07 UTC
+
+EXTRACTED T72 visual/run72/started.log:6–10 admitted 09:52:49 UTC epyc13 oth-ubuntu-605549-1797760369 resumed floorplan. HGI M9 epyc10 oth-ubuntu-4148282-1797760432 placement from floorplan after 455 input audit, visual/hgiroot/reset.log:29,41 reset replay max 287.28. Clock advisory persists. IQX verified plan geometry proof/plan-preflight.log:10–12,21,29–30,45–49, awaiting admission. T8 queue 10:04:40 UTC after stagger. visual/t8root/finalcheck.log 49765 positions 45791 explicit matched. RESET_TREE 30 above 180 µm, clock entry and channel advisories remain, diagnostics only.
+Hub evidence CODEX-R88-1220/
+d8608a85920d4ad08e01af76ba55b96663706fbdf3820643da543812e9fdaf76  run72.tgz
+200e568adc2ff0c00d2b993e5b5a8e0e2e2e9e1573479cee3a002c78e0cadab3  reset-live.tgz
+4cfa3da4b41ae135e996d9efb6dc8c7ecd52617b562a71c51f6166737f4a3b2e  t8-preflight.tgz
+31a51729467e71a9374b51759ad03a5a89e6e0883aa39f7b89896664e93d9c6e  iqroot-preflight.tgz
+
+## 2026-12-20 09:56:48 UTC
+
+EXTRACTED PR #435 3a6f99aa75829c04d16be05068005817ddf0d22d prevents reporting a hard landing core as overlapping itself only where binding and geometry are exact. Private bcb64e101557 33 moves finalizer replay, receipt writes mocked. latest-repack.log:1–4 tests-repack.log:1–2 mut-repack.log:1–7 56 tests + five subtests, seven mutations caught. Request independent review. No merge.
+Evidence CODEX-R88-1220/
+0ce828415e827722b8770bc3f252030431898e83b55163e96b87cd6c6c829c71  repack-evidence.tgz
