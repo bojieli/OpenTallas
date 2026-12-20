@@ -985,12 +985,24 @@ def _label_extra(rows, unscanned):
     return "\n".join(out)
 
 
+def _headline_goal(rows):
+    """R88 Q20: show timing plus proven DRC against all counted HEAD and QC units."""
+    def counts(die):
+        counted = [r for r in rows if r["die"] == die and r["stage1"] == "yes"]
+        return tally_marks.drc_counts(counted)[0], len(counted)
+
+    h, nh = counts("HEAD")
+    q, nq = counts("QC")
+    return (f"HEAD+QC sign-off, timing + DRC proven: {h + q} of {nh + nq} counted units "
+            f"(HEAD {h} of {nh}, QC {q} of {nq})")
+
+
 def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None, unscanned=None, drift=None):
     act = [r for r in rows if r["die"] != "HBM"]
     line = lambda f: "%d (%s)" % (sum(map(f, act)), ", ".join("%s %d" % (s, sum(r["die"] == s and f(r) for r in act)) for _, s in DIES[:4]))
     return ("# THE published count (four dies; HBM parked, not included). One writer: tools/autopilot/stage1_tally.py under a lock.\n"
             "run %s written %s; sign-off counter scan %s\n"
-            "HEADLINE (use this one): signed %d / routed %d (%s; clean routed, no mark: %d; block-pin short scan done: %s) across the four dies; of the signed: DRC proven %d / unknown %d / fail %d; routed under the current gate (no die-pad-hit label) %d of %d; signed units with no database %d; HBM parked, separate, not in the headline: signed %d\n"
+            "HEADLINE (use this one): %s; signed as counted %d / routed %d (%s; clean routed, no mark: %d; block-pin short scan done: %s) across the four dies; of the signed: DRC proven %d / unknown %d / fail %d; routed under the current gate (no die-pad-hit label) %d of %d; signed units with no database %d; HBM parked, separate, not in the headline: signed %d\n"
             "SIGNED OFF (sign-off counter): %s\n"
             "ROUTED, stage 1 (NOT a sign-off number): %s\n"
             "CLEAN ROUTED, NO MARK: %d of %d routed; UNMARKED SIGNED: %d of %d signed (marks: layout, merged-deck / PRL / repair controls, slot, keepout, old stack, obligation, parameters, router DRC, no die-bay read-back, equivalence)\n"
@@ -1004,7 +1016,7 @@ def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None
             "inputs: %s\n"
             "per-unit changes with reasons: COUNT-CHANGES.tsv\n"
             "TOOLS (written by): %s\n") % (
-                run, stamp, scanned, sum(r["signed"] == "yes" for r in act), sum(r["stage1"] == "yes" for r in act),
+                run, stamp, scanned, _headline_goal(act), sum(r["signed"] == "yes" for r in act), sum(r["stage1"] == "yes" for r in act),
                 ("routed (viewable) %d, exported awaiting pack %d, not in the explorer snapshot %d" % (viewable["viewable"], viewable["awaiting"], viewable["unknown"])) if viewable else "viewable not computed",
                 tally_marks.clean_counts(act)[0], ("%d of %d" % proven + (", unscanned %s" % unscanned if unscanned else "")) if proven else "not computed",
                 *tally_marks.drc_counts(act), len(tally_marks.current_gate_routed(act)), sum(r["stage1"] == "yes" for r in act),
