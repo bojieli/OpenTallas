@@ -361,3 +361,15 @@ REGISTER HEAD PAIR-LATE-ALL epyc9 CODEX-HD-TT-1220/pairLateAll up to 4 concurren
 ## 2026-12-20 08:30:06 UTC
 
 REGISTER HEAD PAIR-LATE3 epyc9 CODEX-HD-TT-1220/pairLate3 unique tE5o7→tE5o8 offsets on two extracted hd_tile copies. Two 16 GiB 4-thread jobs via ot-run, arm and control serial per corner. 3 BUFx4 on forwarded branch, 6/5 HB4 on data/sideband. ESTIMATE worst downstream requirement among 20 moderate FF hold links is 29.371 ps per pairMax/links_checked.tsv. Expect FF hold +18 ps and TT setup positive on 569 seam and 588 downstream pins, no new negative register D pins. Reject incomplete coverage, negative slack or regression. No shared changes, export or signoff credit.
+
+## 2026-12-20 08:34:20 UTC
+
+EXTRACTED H4 cl086d85ba epyc14 CODEX-H4-1220/cl086-route/route.log:1328,1396 nine violations, 251630 FIXED wires retained at DRT guard. routed/hei_drc.rpt:1–27 nine M2 short pairs, 17 distinct participants, eight outside the 225 selected. Thaw/ODB independent scan pending.
+REGISTER conditional private cl086-clean epyc14 CODEX-H4-1220/cl086-clean after successful thaw, validated ODB and complete independent scan. Use union of both sides of all nine router short pairs only if it covers the entire independent scan without clock/PG additions, zero released unrelated nets. Same runtime, no placement changes. ot-run 100 GiB route, 48 GiB scan then 100 GiB verification sequentially. ESTIMATE 0 router violations, no shorts, no wire change outside 17, no new FF internal holds and TT ≥26.67 ps. Reject missing coverage or failed guard. DO_NOT_COUNT and export off.
+EXTRACTED H6 W672 private proposed moves ubuntu ~/codex1220/kv/spatial/repairs/firm/summary.txt:1–9 38 direct conflicts (84 with halo), 180 proposed relocations, no FIRM overlap. ESTIMATE lockup leg peak grows 71.361→78.489 µm, clk_t35 and 40 shift. E keepout #11 matches prior E resize. PG, reset and tap rebuild, movable legalization and owner binding unresolved.
+ESTIMATE HEAD tE5o7 to tE5o8 private 3 clock, 6/5 data/side arm positive FF +22.730 seam and +18.716 next stage. TT +459.513 and +490.109. No new negative D pins. Ubuntu ~/codex1220/timing/hd/boundary/pairLate3/report.txt:1–18. No die wires, signoff or adoption.
+
+## 2026-12-20 08:36:37 UTC
+
+EXTRACTED diagnostic FF/TT PAIR-LATE-ALL epyc9 CODEX-HD-TT-1220/pairLateAll, ubuntu ~/codex1220/timing/hd/boundary/pairLateAll/{units.txt,summary.txt:1–12}. ESTIMATE all eleven extreme isolated pairs clear the selected downstream and seam checks. FF minima +19.179 and +32.530 ps. TT setup +463.259 and +314.967 ps. Max skew 582.59 ps, still no parent wire delay or placement.
+REGISTER HEAD remaining 229 links private epyc9 CODEX-HD-TT-1220/schedule. Up to ten 10 GiB, 4-thread ot-run jobs after admission. Same hd_tile extracted instances, arrival offsets per link, 5/4 plus separate 6/5 with 3 BUFx4 clock on 41 links. ESTIMATE selected arms clear FF hold TT setup on seams and downstream at ≥16 ps. Reject misses, incomplete checks, new/worse negative internal holds or clock mapping drift. DO_NOT_COUNT. No physical edits.
