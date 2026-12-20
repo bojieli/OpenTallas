@@ -53,6 +53,7 @@ def test_phase_sweep(axis, offset):
     ("", ""), (WIDTH, WIDTH), (M4, ""), (M4, WIDTH), (M4, M4 + M4), (M4 + M4, M4),
     (M4, M4.replace("net1166", "net1167")), (M4, M4.replace("M4", "M5")),
     (M4, M4.replace("297.2600", "297.2610")), (M4, M4.replace("297.2600", "297.2601")), (M4, M4 + "truncated"),
+    (M4, M4.replace("297.2600", "297.26000000000000000000000000000001")),
     (M4.replace("297.2600", "0.0000"), M4.replace("297.2600", "0.0000")),
 ])
 def test_reject_inadequate_controls(targets, observed):

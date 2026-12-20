@@ -20,7 +20,7 @@ import argparse
 import re
 from collections import Counter
 from dataclasses import dataclass
-from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 
 from native_pin_landing import raw_report
@@ -111,7 +111,7 @@ def markers(text):
             raise ValueError("empty or mismatched marker sources")
         line = lines[3 * i + 2]
         coords = re.findall(r"-?\d+(?:\.\d+)?", re.split(r"\s+on Layer ", line)[0])
-        if [Decimal(v) * 1000 for v in coords] != row["box"]:
+        if [Fraction(v) * 1000 for v in coords] != row["box"]:
             raise ValueError("marker coordinates must be exact nm")
     return Counter((r["rule"], r["layer"], tuple(r["box"]), tuple(sorted(r["srcs"]))) for r in rows)
 
