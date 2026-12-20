@@ -1480,3 +1480,47 @@ CODEX #448 merged 5a1bae019739da832424363dd6c38f0afba2f3b3. Production geometry 
 ## 2026-12-20 17:03:59 UTC
 
 REGISTER E10 CODEX-1220/iqx-hq-replay/coupled 2 threads 20 GiB strict-host serialized ot-run, read-only copy of 61187a1c85af, extract actual connectivity and compare multiple private memory-selector-register placements after release on same post-DPL TT setup. No export DO_NOT_COUNT.
+
+## 2026-12-20 17:04:47 UTC
+
+REGISTER epyc14 /srv/opentallas-scratch2/claude/CODEX-RECT448-1220/qc335 96 GiB 1 thread 6 GiB disk, strict ot-run OT6 private #448 full short scan on SHA 5100b5bb0dc2, no export DO_NOT_COUNT.
+
+## 2026-12-20 17:05:15 UTC
+
+REGISTER epyc14 QC335 private SIGN-QC-HEAD-R2 bounded STA probe with exact 5100b5bb0dc2 copy for slew correction. 48 GiB 4 threads strict ot-run no export DO_NOT_COUNT.
+
+## 2026-12-20 17:06:17 UTC
+
+REGISTER epyc8 /srv/opentallas-scratch2/claude/CODEX-RECT448-1220/{hd_host_w,hd_mesh,split} 48 GiB 1 thread per job 2 GiB disk strict ot-run DO_NOT_COUNT read-only #448 scans of c32600930ae5,960f2e00f9a9,7e9cb2f39c88 with matching archive pins and exact source OT6 bb6f6068fa3b.
+REGISTER /srv/opentallas-scratch2/claude/CODEX-LEAFT2-CLOCK-1220 epyc10 single 96 GiB 4 threads strict ot-run no spill T2 fresh scoping and private regeneration. No export DO_NOT_COUNT.
+
+## 2026-12-20 17:06:44 UTC
+
+REGISTER epyc13 CODEX-DSDV-1220/t1-scan T1 64 GiB 8 threads strict ot-run, parent full source and candidate serial check_drc and drc_truth comparison DO_NOT_COUNT no export.
+
+## 2026-12-20 17:07:23 UTC
+
+REGISTER epyc13 /srv/opentallas-scratch2/claude/CODEX-S81-COL-S3C-1220 911-south, 911-control and 574-control private routes, epyc14 alternate, 64 GiB per route 8 threads 100GB disk each, strict ot-run no spill, DO_NOT_COUNT no export. Respect 600s stagger on epyc13. Prior peaks 24.51 and 16.42 GiB. Require verified bind, pin access and overlay, no duplicate launches.
+
+## 2026-12-20 17:08:28 UTC
+
+REGISTER epyc14 /srv/opentallas-scratch2/claude/CODEX-FW-RX1-1220 24 GiB 1 thread strict isolated read-only netlist/SPEF ILM from FW eedf6820 + RX1 5100b5bb, 5 GB private disk, no changes/export.
+CODEX 51 verified PR merges through f1b990b357b7. QC335 evidence lanes/evidence/CODEX-R88-1220/QC335-FIT.tgz 8ccbd3f790b141e365596bf32589a2894abde01f73a0dda699ed936bb45803db. #450 read-only pair check. #448 use fresh scanner OT_SIGNOFF_REUSE=0 until version correction, legacy v2 cached short scans predate RECT coverage. No count changes.
+
+## 2026-12-20 17:08:42 UTC
+
+REGISTER epyc14 VE_M same private path as oth-ubuntu-3782846-1797784906 continuation to detailed routing after routing gates. 96 GiB 8 threads strict ot-run no spill DO_NOT_COUNT no export.
+
+## 2026-12-20 17:09:04 UTC
+
+REGISTER epyc10 /srv/opentallas-scratch2/claude/CODEX-S81-COL-CUT-1220 private cut study extended to six clock access nets microfixture, same limits strict ot-run. DO_NOT_COUNT no kit or export.
+
+## 2026-12-20 17:10:34 UTC
+
+REGISTER epyc10 CODEX-LEAFT2-CLOCK-1220/g1 ee0211c87fdd6bfa8bee0bb9c0cfb63fe440c4dbe93118148eaf20a571804e32 96 GiB 4 threads same holder regen only.
+REGISTER epyc10 CODEX-KV-WI-1220/persist and CODEX-KV-V4N-1220/persist allow concurrent truth 128 GiB 8 threads 25GB disk each subject to both ot-run and joint headroom 150 GiB after outstanding allocations. No large copies.
+REGISTER epyc13 private HEAD CTL corrected full LEC 32 GiB 4 threads after historical source SHA match. All strict ot-run DO_NOT_COUNT no export.
+
+## 2026-12-20 17:11:03 UTC
+
+REGISTER epyc10 CODEX-LEAFT2-CLOCK-1220/g2 supersedes unused g1. 83a7f7b0fdf4293430eb9b69ab04cb9ea5a868625d50b6076596878fce73997d 96 GiB 4 threads same holder private regen only.
