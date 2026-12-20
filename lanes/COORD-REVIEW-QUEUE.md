@@ -84247,3 +84247,4 @@ REGISTER HEAD local preflights serial host-only.lock 1T 1GiB >31GiB Yosys pin gr
 - OPS-LANE 11:09 PST trend: intel3 scratch2 421776 MB.
 ## 2026-12-20 19:09:51 UTC
 TRANSFER E14 /srv/opentallas-scratch2/claude/CODEX-LEAFT2-CLOCK-1220/g5 single 48GiB/4T strict stage2 onward 1GiB holder up to 48h, no E10 duplicate; E9 conditional CODEX-KV-CTL-PHASE-1220 replacement 112GiB 12T only if prior DRT fails from exact GRT checkpoint >410GiB free and pending guards after T7, serial 24GiB 2T measure. Strict native no spill 150GiB net prior DO_NOT_COUNT no export.
+- 2026-12-20 11:10 PST FLEET epyc8 disk 11:10 PST: 96% used, 368 GB free
