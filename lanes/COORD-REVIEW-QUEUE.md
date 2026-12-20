@@ -82972,3 +82972,4 @@ REGISTER private T72-combo epyc13 CODEX-LEAF-1220/t72-combo 96 GiB 8 threads via
 ## 2026-12-20 16:21:46 UTC
 EXTRACTED T72-combo preflight, exact replay and four negative checks passed. Archive at lanes/evidence/CODEX-R88-1220/t72-combo.tgz.
 aedda8365a8e9ece45ba14540bd55daabbac71632cb444a637dedbc4788224be  visual/t72-combo.tgz
+- OPS-LANE 08:23 PST trend: intel3 scratch2 542789 MB.
