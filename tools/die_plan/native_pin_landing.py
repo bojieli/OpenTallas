@@ -183,6 +183,25 @@ def check_delta(sites, before, after):
     require(new["real_candidates"] == old["real_candidates"] - len(sites), "unexpected real DRC delta")
 
 
+def check_supplies(row):
+    nets = row["nets"]
+    require({"POWER", "GROUND"} <= {v["type"] for v in nets.values()}, "missing supply kind")
+    coverage = row["pin_coverage"]
+    require(coverage["checked"] is True and coverage["miswired"] == []
+            and all(zero(coverage[k]) for k in ("miswired_count", "untouched_pins", "unreached_pieces")),
+            "incomplete supply pin coverage")
+    for name, net in nets.items():
+        require(all(type(net[k]) is int and net[k] >= 0 for k in ("sshapes", "iterms", "bterms")),
+                "invalid supply counts")
+        require(not net["iterms"] or net["sshapes"], "missing special wires")
+        require(net["psm"] and zero(net["psm"]["rc"]) and net["psm"]["mode"] != "noterm",
+                "unverified supply network")
+        if net["iterms"]:
+            pins = coverage["nets"][name]
+            require(all(zero(pins[k]) for k in ("untouched", "partial_pins", "unreached_pieces")),
+                    "unconnected supply pins")
+
+
 def verify(base, out):
     receipt = read(out / "trial.json")
     before, after = evidence(base), evidence(out)
@@ -203,15 +222,13 @@ def verify(base, out):
             require(row.get("scanner_version") == 3 and row.get("tool_sha256") ==
                     sha(Path(__file__).with_name("odb_short_scan.py")), "stale short scanner")
         else:
+            check_supplies(row)
             require(row.get("schema") == "opentallas.pg_connectivity.v1"
                     and zero(row["rc"]) and row["tcl_verdict"] == "PASS" and row["errors"] == []
                     and row["tcl_reasons"] == [] and row["unconnected_instances"] == []
                     and row["unconnected_nodes"] == [] and all(zero(row[k]) for k in (
-                        "open_macro_supply_iterms", "open_stdcell_supply_iterms", "open_after",
-                        "unconnected_instance_messages", "unconnected_node_messages"))
-                    and row["pin_coverage"]["checked"] is True
-                    and all(zero(row["pin_coverage"][k]) for k in ("miswired_count", "untouched_pins", "unreached_pieces"))
-                    and row["nets"] and all(zero(v["psm"]["rc"]) for v in row["nets"].values()),
+                        "open_macro_supply_iterms", "open_stdcell_supply_iterms", "open_after", "macros_without_supply_pin",
+                        "unconnected_instance_messages", "unconnected_node_messages")),
                     "inconsistent PG check")
             require(row.get("blocking") is False and row.get("tcl_sha256") ==
                     sha(Path(__file__).with_name("pg_connectivity.tcl")), "stale or blocking PG check")

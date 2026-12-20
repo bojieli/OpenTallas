@@ -101,11 +101,16 @@ def test_directory_postcheck_and_immutable_output(tmp_path):
     digest = n.sha(out / "6_final.odb")
     receipt = dict(sites=[site], helper=n.sha(Path(n.__file__)), candidate=digest)
     (out / "trial.json").write_text(json.dumps(receipt))
+    rails = {name: dict(type=kind, sshapes=5, bterms=1, iterms=8, psm=dict(mode="bterm", rc=0))
+             for name, kind in (("VDD", "POWER"), ("VSS", "GROUND"))}
+    coverage = {name: dict(pins=8, pieces=8, untouched=0, partial_pins=0, unreached_pieces=0)
+                for name in rails}
     pg = dict(schema="opentallas.pg_connectivity.v1", rc=0, tcl_verdict="PASS", errors=[], tcl_reasons=[],
               open_macro_supply_iterms=0, open_stdcell_supply_iterms=0, open_after=0,
               unconnected_instances=[], unconnected_nodes=[], unconnected_instance_messages=0,
-              unconnected_node_messages=0, nets={"VDD": {"psm": {"rc": 0}}},
-              pin_coverage=dict(checked=True, miswired_count=0, untouched_pins=0, unreached_pieces=0),
+              unconnected_node_messages=0, nets=rails, macros_without_supply_pin=0,
+              pin_coverage=dict(checked=True, miswired_count=0, miswired=[], untouched_pins=0,
+                                unreached_pieces=0, nets=coverage),
               odb_sha256=digest, tcl_sha256=n.sha(root / "pg_connectivity.tcl"), blocking=False, verdict="PASS")
     short = dict(schema="opentallas.signoff_short_scan.v1", shorts=0, short_pairs=0, first=[],
                  macro_pin_landing=dict(open_on_suspect=0), macro_pin_contact=dict(open_no_contact=0),
@@ -124,6 +129,11 @@ def test_directory_postcheck_and_immutable_output(tmp_path):
                          ("short", short, dict(short_pairs=1)),
                          ("short", short, dict(scanner_version=2)),
                          ("pg", pg, dict(rc=1)),
+                         ("pg", pg, dict(nets={"VDD": rails["VDD"]})),
+                         ("pg", pg, dict(nets={"VSS": rails["VSS"]})),
+                         ("pg", pg, dict(macros_without_supply_pin=1)),
+                         ("pg", pg, dict(nets=dict(rails, VSS=dict(rails["VSS"], sshapes=0)))),
+                         ("pg", pg, dict(nets=dict(rails, VDD=dict(rails["VDD"], psm=None)))),
                          ("pg", pg, dict(errors=["open"])),
                          ("pg", pg, dict(open_after=1)),
                          ("short", short, dict(odb_sha256=site["sha"])),
