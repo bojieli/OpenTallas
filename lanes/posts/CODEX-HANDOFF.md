@@ -1231,3 +1231,12 @@ QC328 native input gate, manifest and bind passed, tool consistency in progress.
 T8 M9 5_1_grt.odb f4adadf1fb37, final 693. M11 DRT 20% first pass at 15715 provisional, no export. HEAD J481 private hashed assembly exactg TT/FF stress 2346/1183 and exacth 2324/1168, nominal +116.164/+5.1651 ps 0 nominal DRV. J448 full direct recipe and J473 placed LEF results in coord/lanes/evidence/CODEX-R88-1220/
 227a04df2ce9832bd07d7c458976e2160554f2ff34000a92f087fc46f8694dce  head-start-448.tgz
 3c5323a26bf1407554c05f21c9862275082073b052545e5440593c1821fa6e34  J473-start-reach.tar.gz
+
+## 2026-12-20 15:28:54 UTC
+
+REGISTER H7 T8 dual private M9 detailed-route measurement, epyc13 CODEX-LEAF-1220/t8-dual-m9-drt, 128 GiB and 8 threads plus independent 1 GiB holder. No spill. No counting, export, promotion, signoff or stage 2. S81-OVFSTOP-10 retains the production lane. All source probe markers remain in force.
+
+EXTRACTED from t8-dual-m9 run_grt.log lines 55–56, 288, 362, 1417, 1422 and 1439. Both clock and signal ceilings were reset to M9. Signal i10 and final layer overflow each 693, comprising 387 horizontal and 306 vertical units. The signal map shows 289 south, 219 VP and 151 east. M11 final 55 on the matched CTS b8b78387c089. The M9 owner exited 0 with no triage stops passed. Donor 5_1_grt.odb f4adadf1fb37, SDC 7a486eabf496. Native checkpoint through GRT, route start only.
+
+ESTIMATE the M9 result may pass into detailed routing under the <1000 signal rule. Its south FT13, FT9 and FT0 crossing plus the eastern FT1 landing are at risk of residual DRCs. Compare private M9 and M11 guide use, completion, marker locations and PG. Require a fresh private route decision and unchanged source and copy hashes. Do not use the GRT-only resume for route.
+f594f867304fa13b156ffe840a3934ac060da8528fc4366718e9dde70dd65505  t8m9drt/tools/tools.sha
