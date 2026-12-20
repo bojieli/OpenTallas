@@ -2442,3 +2442,7 @@ REGISTER E9 segM4 private serial 48GiB 8T follow-on move nine buffers and route 
 ## 2026-12-20 20:29:57 UTC
 
 REGISTER E13 BK267 read-only 5GiB 1T 1GB CTS scan after native health restored and commitments, no BK4 launch, E14 T6 scoped bind/gen 48GiB 4T +1GiB holder after T5/T41 releases and other pending reservations. Local RR H1 retry 20GiB total instead of 16GiB. Private no exports.
+
+## 2026-12-20 20:31:53 UTC
+
+REGISTER private local RR H1 48GiB/1T after 20GiB OOM only after 5a66 and prior host-only workers finish. Require >88GiB net after active growth, disk >60GiB. Same evidence and no publication. E9 CK-B after #458 matched extraction and timing under same serial 48GiB 2T. E10 STA 64GiB excluding C466 and map, net physical floor 150GiB after all prior commitments.
