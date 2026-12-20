@@ -87202,3 +87202,7 @@ epyc14: codex-cl086-check1220.service
 intel3: ok
 - OPS-LANE 00:25 PST trend: epyc10 scratch2 617620 MB (floor 50 GB), epyc14 scratch2 1841785 MB (floor 150 GB).
 - OPS-LANE 00:25 PST trend: intel3 scratch2 564918 MB.
+- OPS-LANE 00:26 PST epyc13 canary 256 MB dsync: 6.928318303 s
+## 2026-12-20 08:27:08 UTC
+REGISTER HEAD PAIR-LATE15, private epyc9 CODEX-HD-TT-1220/pairLate. Two ot-run allocations 32 GB/4 threads each, FF and TT. Worst tE0o0→tE0o1 isolated parent 15×BUFx4_ASAP7_75t_R in fclk wire and 12×HB4 per data / 11×HB4 per sideband, 6840 cells total. No tile clock, constraint, route or live source edit. Compare against verified 5/4 control, 569 seam bits, 2417 pairs, 588 target paths, register D pins and clock slew. ESTIMATE FF seam +49 / downstream +46 ps, TT seam +318 / downstream bound +134 ps. Reject hold/setup failure or inadequate coverage. Arm plus one tuned variant if needed. DO_NOT_COUNT.
+REGISTER HEAD PAIR-FCLK-MAX epyc9 CODEX-HD-TT-1220/pairMax single 32 GiB 4 threads TT STA with same 5/4 control. ESTIMATE restricting startpoints to receiver fclk flops will resolve all 568 obscured max paths. Falsify with incomplete coverage. No route, clock changes or export.
