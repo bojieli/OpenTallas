@@ -1215,3 +1215,14 @@ a013406b2127b6311e0659987ef28147f79000dc478e57b548053b8f9a18c7fb  gen/kv3_hub_C/
     - Resumed from floorplan (1_synth reused) on epyc10 (canary 8.1 s), unit oth-ubuntu-30590-1797736429, container dpkit-kv3_hub_C-38774.
   - (2) **epyc10 holder container kvhubc-hold-e10 (82f2a867131a)** mounts KV-HUBC/hubWi_e10 (the two hub_Wi copies, landing now) and KV-HUBC/hubC_abut_e10 (hub_C resume, also held by its own running dpkit container). Hub copy of the irreplaceable plans refreshed in intel2 private_specs/KV-HUBC/records_1219/plans: 4a7bc2f1 (hub_Wi pin_tall), 4cc2e96b (hub_Wi_b halo), 3d29035f (hub_C pin_tall), f9ceeaf3 (hub_C abut), plus receipts, pintall_build.py/out and bind logs.
   - (3) The epyc7 run-items runitem-kv3_hub_Wi-kvhubc-pt / -ptb stay until the epyc10 arms are past CTS; then I stop them by exact unit id.
+- 12-20 03:45 UTC KV-HUBC: **both hub_Wi arms RESUMED from CTS on epyc10** (placed kits copied, place reused).
+  - Copies sha-verified against epyc7 (FAIL_*, 4_*/5_* outputs, reports excluded):
+    - kv3_hub_Wi_1219055147 (arm pt) manifest **9d9675ed2b9546e5**;
+    - kv3_hub_Wi_1219060512 (arm ptb, halo) manifest **5d59593ac2c722dd**.
+    - Both live under epyc10 KV-HUBC/hubWi_e10/, held by kvhubc-hold-e10 (82f2a867131a).
+  - **Image:** the kits pin tag openroad/orfs:asap7lock-ot6, which is id ba2281ec on epyc7 and id 0ccf995a on epyc10. I checked that the two are equivalent: **same OpenROAD binary** (md5 cd8944dc728b, `26Q3-1510-g6cb3f2b704`) and **same ORFS flow tree** (scripts/Makefile/util/platforms/asap7 md5 649213d2cf5f0974) in both images.
+  - `stage1_resume --from cts` (rt 15133b2f55e2, --mem 64, OT_AUTO_EXPORT=0):
+    - pt: **oth-ubuntu-2048890-1797738852**;
+    - ptb: **oth-ubuntu-2049403-1797738852**;
+    - both `KW_RESUME_AUTO {"start": "cts", "reused": ["synth", "floorplan", "place"]}`.
+  - The epyc7 run-items runitem-kv3_hub_Wi-kvhubc-pt / -ptb (still queued, never admitted) are stopped by exact unit id automatically once both epyc10 arms reach GRT. The same watcher reports any end or death of the three epyc10 resumes.
