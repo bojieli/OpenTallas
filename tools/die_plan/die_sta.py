@@ -1201,16 +1201,19 @@ def find_parts(parts_dir):
 
 
 def port_dirs(netlist):
-    """{port: (direction, msb, lsb)} from a netlist header (stops at the first wire / instance)."""
+    """{port: (direction, msb, lsb)} from the first structural module."""
     out = {}
     with _open(netlist) as f:
         for line in f:
             m = re.match(r"\s*(input|output|inout)\s+(?:wire\s+)?(?:\[(\d+):(\d+)\]\s*)?(.*);", line)
             if m:
-                for n in m.group(4).split(","):
-                    out[vnorm(n.strip())] = (m.group(1), int(m.group(2)) if m.group(2) else None,
-                                             int(m.group(3)) if m.group(3) else None)
-            elif out and re.match(r"\s*(wire|reg)\b", line):
+                msb, lsb = (int(x) if x is not None else None for x in m.group(2, 3))
+                # A Verilog escaped name ends at whitespace and can contain commas.
+                for n in re.findall(r"\\\S+|[^,\s]+", m.group(4)):
+                    out[vnorm(n)] = (m.group(1), msb, lsb)
+            # OpenROAD exports can interleave internal wires with I/O declarations.
+            # Stop at the first instance or module boundary.
+            elif re.match(r"\s*endmodule\b", line):
                 break
             elif out and re.match(r"\s*[A-Za-z_\\]\S*\s+\S+\s*\(", line):
                 break
