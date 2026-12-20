@@ -202,3 +202,29 @@ puts [list $input $invert]
         "wire10 {reg QN 1}",
         "tapnet 1",
     ]
+
+
+def test_single_tail_requires_nearby_tap_and_nonempty_load():
+    assert run("""
+foreach pair {{0 12000} {1 12000} {1 95000} {2 95000}} {
+    lassign $pair loads x
+    lset path 0 4 $loads
+    lset path 9 2 $x
+    puts [llength [return_branch::select $path 1000]]
+}
+""").splitlines() == ["0", "8", "0", "8"]
+
+
+def test_single_load_tail_only_scanned_on_explicit_input():
+    assert run("""
+namespace eval ord {proc get_db_block {} {return b}}
+proc b {op} {return wire10}
+proc wire10 {op} {return wire10}
+proc return_branch::candidate {b n single} {
+    if {!$single} {return {}}
+    lset ::path 0 4 1
+    return [select $::path 1000]
+}
+puts [llength [return_branch::propose]]
+puts [llength [return_branch::propose {wire10}]]
+""").splitlines() == ["0", "1"]
