@@ -85111,3 +85111,4 @@ intel3: codex-lepwx-m9.service,codex-lp-sta1-1220.service
   epyc14 | 724 / 1007 | 1730 | 13.83 / 96 | ? / ? | -
   intel3 | 798 / 1007 | 306 | 26.87 / 112 | ? / ? | -
   intel2 | 100 / 1007 | 482 | 344.97 / 112 | ? / ? | -
+- 2026-12-20 15:09 PST 14:05 hourly: signed any plan 641 | current 502 (was 641/502 at 13:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 105t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:10,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
