@@ -1368,3 +1368,13 @@ REGISTER intel3 CODEX-SVCLO-1220/t6-m11 private DO_NOT_COUNT LAYER_PROBE OT_AUTO
 ## 2026-12-20 16:35:22 UTC
 
 REGISTER change T6 only epyc8 replaces intel3 for private CODEX-SVCLO-1220/t6-m11 120GiB 8T strict-host ot-run no-spill DO_NOT_COUNT OT_AUTO_EXPORT=0. Single 955MB CTS input, requires disk check, same pinned image. No duplicate.
+
+## 2026-12-20 16:39:18 UTC
+
+REGISTER epyc13 CODEX-QC337-1220 private full placement reroute. ot-run 128 GiB 16T disk 90 GB strict-host no spill. Pinned OT6 0ccf995aeaef controls must reproduce 9 and 0 before full trial. DO_NOT_COUNT OT_AUTO_EXPORT=0. Extracted selected 87 paths in pilot had FF 51 negative to 0, min +0.795ps and TT min +141.321ps. Larger changes need new timing.
+REGISTER HEAD-C5-SO-1220 epyc13 /srv/opentallas-scratch2/claude/CODEX-HDSPN-1220/{ctl_sign,spn_sign}. Sequential 96 GiB / 8 threads strict no-spill and 256 MiB canary, exact private kit and ODB f2a4ca6159c2 or 7eb06b09e96d, SDC eec2d140f6b3 or a1c710ed18ec, nominal TT/FF 833 ps rebind, nominal-r708, identical prior OpenROAD image 16470cea1d34, no auto-export. Use 6a0a1b3e220aa2e577e96df6923ad4c7d5e8d25f OT_SRC_COMMIT, flow_tag UNRESOLVED. Require DRC, bindings, clock, timing, short, PG, export and identity checks. No supersede, credit or ledger change.
+
+## 2026-12-20 16:39:34 UTC
+
+REGISTER epyc13 /srv/opentallas-scratch2/claude/CODEX-S81-COL-S3C-1220, private scoped strict bind3 cl911743eb and cl574cc59d__pv3d0d4d97. S3c 17d9b6d37285, source_s81_formG2g_nonsvc_1203 manifest 424ae0f88ee5, E8 cached elaboration dd9b1b38807600f62f26fe2d32b2a285e4844950debeb9e94f3568c39b31f9ab, rt 6a0a1b3e220a. Isolated strict bind via current tools. Controls 574-control and 911-control, variant 911-south. M9 stack13 without extra grant. 911 candidate preserves bit order and moves 5525 interior FT0 sites 37.8 µm away from north frame corridor, historical 374/376 diagnostic units near x700..800. DO_NOT_COUNT.
+REGISTER replace epyc14 staging with epyc9 /srv/opentallas-scratch2/claude/CODEX-DSDV-1220/t6-west same strict guards 64 GiB 8 threads + 1 GB holder, no duplicate. REGISTER private epyc8 /srv/opentallas-scratch2/claude/CODEX-HOSTE-1220-cQPH0Iwf strict-host no-spill 14GiB disk 20 1 thread, sequential control and candidate 3bc2808210f1 df4946754fa0 ddc6459f2062 geometry hashes required. No count or ledger changes.
