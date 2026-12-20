@@ -82474,3 +82474,4 @@ Private HEAD and QC evidence DO_NOT_COUNT. HEAD B600+217+4 (joint221) retained a
   epyc14 | 728 / 1007 | 1767 | 6.21 / 96 | ? / ? | -
   intel3 | 734 / 1007 | 609 | 25.66 / 112 | ? / ? | -
   intel2 | 165 / 1007 | 605 | 318.45 / 112 | ? / ? | -
+- OPS-LANE 07:07 PST trend: intel3 scratch2 624184 MB.
