@@ -2204,3 +2204,11 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Lever: a 5th stage for those two chains, or a driver copy nearer the far end (a die-level plan / RTL change; cycle count +1 on those paths, accepted by the multicycle / latency rules).
   - For stage 1 routing this is a timing / wire-length matter, not a GRT blocker. It goes to stage 2 unless the v1n GRT shows these lanes in its hot windows.
   - v1n route: released 07:44Z; the unit id and iteration-0 overflow follow from the resume lane.
+- 2026-12-19 23:48 PST KV-PV-REBUILD 2026-12-20 08:20 UTC -- v1n ROUTE STARTED (change only).
+  - c5_v1n_p18k on epyc10: unit oth-ubuntu-737875-1797752744, container cefad447f267 (dpkit-kv3_pv_v1n-739585).
+  - 'KW_RESUME_AUTO start cts, reused synth, floorplan, place'; image 0ccf995aeaef (ORPATCH line).
+  - Memory 136 GB: v4ne (672,562 instances) measured 53.4 GB at GRT and 55.9 GiB in DRT; v1n has 1,295,068 instances (1.93x); x1.25 headroom. epyc10 had 470 GB available.
+  - Canary 0.31 s; started ~2.7 h after v4ne's route (no other heavy start); holder ot_input_holder 917690 stays.
+  - Your falsifier is wired: a watcher captures the signal-phase 'iteration 0' line (the second GRT-9132 iteration 0, after OT_GRT_CLOCK_FIRST), the OT_PACK_CHECK worst windows and the congestion report head; the result goes into my post.
+  - Reference: v4ne's signal-phase iteration 0 was 1,008,071 (5_1_grt.log:361) -> 990 at iteration 10.
+  - Note for FLEET-FIX (EXTRACTED by the resume lane): the v4ne route container launched with 48 GB now shows a 96 GiB limit, cause not found. The flow's 48 GB route figure would have been too low for v4ne (GRT peak 53.4 GB).
