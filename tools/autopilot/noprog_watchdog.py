@@ -3301,6 +3301,36 @@ def _detach_popen(argv, **kw):
     return detach.Popen(argv, **kw)
 
 
+RENDER_MIN_AVAIL_GB = float(os.environ.get("NOPROG_RENDER_MIN_AVAIL_GB", "150"))      # FLEET-FIX R87: a review render is optional; below this MemAvailable it only queues behind real work
+RENDER_OFF_FILE = os.path.expanduser(os.environ.get("NOPROG_RENDER_OFF_FILE", "~/.config/noprog/render_off"))   # present on a starved host = no renders launched from it
+
+
+def render_skip_reason(work, mem_avail_gb=None, off_file=None, min_avail_gb=None):
+    """FLEET-FIX R87: why a smell/vis review render is NOT launched ('' = launch).  A render is a visual review, not part of any sign-off.  (1) the kit (or an ancestor up to 4 levels,
+    never past the lane dir) holds a DO_NOT_COUNT marker: a measurement arm nobody reviews by picture; (2) this host has the off file (a starved host: intel2, epyc7, epyc8 today);
+    (3) MemAvailable is under NOPROG_RENDER_MIN_AVAIL_GB (default 150): the render would wait for memory for hours (37 clients waited 1-13 h on 12-20).  The SMELL text, the
+    SMELL.tsv row and the post still go out; only the picture is skipped."""
+    d = os.path.abspath(work or "")
+    for _ in range(5):
+        if d and os.path.exists(os.path.join(d, "DO_NOT_COUNT")):
+            return "DO_NOT_COUNT arm: " + os.path.join(d, "DO_NOT_COUNT")
+        parent = os.path.dirname(d)
+        if parent == d or os.path.basename(os.path.dirname(parent)) == "claude":      # d is a lane dir child: stop at the lane dir
+            break
+        d = parent
+    if os.path.exists(off_file or RENDER_OFF_FILE):
+        return "render off on this host: " + (off_file or RENDER_OFF_FILE)
+    if mem_avail_gb is None:
+        try:
+            mem_avail_gb = int(next(l for l in open("/proc/meminfo") if l.startswith("MemAvailable")).split()[1]) / 2**20
+        except (OSError, StopIteration, ValueError):
+            mem_avail_gb = None
+    lim = RENDER_MIN_AVAIL_GB if min_avail_gb is None else min_avail_gb
+    if mem_avail_gb is not None and mem_avail_gb < lim:
+        return f"MemAvailable {mem_avail_gb:.0f} GB < {lim:g} GB"
+    return ""
+
+
 def smell_render(work, kit, stage, image, rid, summary, now=None, popen=None, tools_roots=None, odb=None, tag="smell_review", nice=False, snapshot=False):
     """HOST half of (a): render the kit's CURRENT DB through the existing render_review.sh (an ot-run --direct job, 2 threads, read-only on the kit).
     Review output lives next to the kit, or on the same scratch volume outside an ephemeral spill job.  -> (status, review_dir).
@@ -3310,6 +3340,9 @@ def smell_render(work, kit, stage, image, rid, summary, now=None, popen=None, to
     odb = odb or find_current_odb(work or "")
     if not odb:
         return "no-odb-yet", ""
+    skip = render_skip_reason(work)
+    if skip:
+        return f"render-skipped: {skip}", ""
     bad = host_unfit()
     if bad:
         return f"host-unfit: {bad}", ""      # COORD: no render is parked on a draining / root>95 % host (4 sat NOT RUN on epyc2)
