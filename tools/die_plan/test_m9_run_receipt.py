@@ -19,7 +19,7 @@ import pytest
 import test_grt183_kit as G
 import test_m11_exception as T
 from test_m11_exception import env, hub, stopped  # noqa: F401  (fixtures prov, the waiver test and the cancel-cite test build on)
-from test_m11_exception_provisional import NEW, addp, prov, refused  # noqa: F401  (prov is a fixture)
+from test_m11_exception_provisional import NEW, addp, prov, refused, strike  # noqa: F401  (prov is a fixture)
 
 
 def run_grt(m9, tmp_path, *args):
@@ -327,6 +327,191 @@ def test_only_a_real_global_route_command_line_counts(prov, capsys):
     assert T.X.grt_iterations(T.X.Fs(""), str(log)) == 30
     log.write_text(log.read_text() + "global_route_extra -congestion_iterations 7\nglobal_routex -congestion_iterations 8\n")
     assert T.X.grt_iterations(T.X.Fs(""), str(log)) == 30
+
+
+# ---- add --supersede (COORD ruling 12-19, KV-PV-REBUILD kv3_pv_v2e): replace a full row's M9 cite by APPENDING a new full row -------------------------------
+def second_m9(root, arm="c1x_t6.b"):
+    """another M9 kit of the same unit (a route-only GRT copy on the M11 kit's own database): same bytes, same placement, its own log"""
+    k = T.make_kit(root, arm, T.M9_CFG, grt=T.M9_LOG)
+    (k / "grt183_make.sh").write_bytes(T.OLD_WRAPPER)                                         # an older committed wrapper: the older mtime rule applies
+    return k
+
+
+def first_row(prov):
+    root, m11, m9, exc = prov
+    ran, rc = full_add(root, m9, exc)
+    assert rc == 0
+    return ran
+
+
+def test_supersede_appends_a_row_and_never_edits_the_old_line(prov, capsys):
+    root, m11, m9, exc = prov
+    ran = first_row(prov)
+    before = exc.read_bytes()
+    old_line = before.decode().rstrip("\n").split("\n")[-1]
+    m9b = second_m9(root)
+    assert T.add(ran, m9b, exc, "--supersede") == 0, capsys.readouterr().err
+    after = exc.read_bytes()
+    assert after.startswith(before) and len(after) > len(before)                           # append only: the old bytes are a prefix
+    new_line = after.decode().rstrip("\n").split("\n")[-1]
+    assert new_line != old_line and "supersedes row sha256 %s" % hashlib.sha256(old_line.encode()).hexdigest()[:12] in new_line
+    assert str(m9b) in new_line and new_line.split("\t")[0] == old_line.split("\t")[0]
+    assert T.granted(exc) == T.granted(exc) and "same base 4_cts.odb" in new_line          # the strict check ran on the new cite
+
+
+def test_without_the_flag_a_second_row_is_still_a_duplicate(prov, capsys):
+    root, m11, m9, exc = prov
+    ran = first_row(prov)
+    before = exc.read_bytes()
+    assert "already has a row for unit" in refused(capsys, "DUP", T.add(ran, second_m9(root), exc))
+    assert exc.read_bytes() == before
+
+
+def test_supersede_runs_the_strict_check_on_the_new_cite(prov, capsys):
+    """a new M9 cite from another build of the placement (its 4_cts differs) is refused like any add"""
+    root, m11, m9, exc = prov
+    ran = first_row(prov)
+    m9b = second_m9(root)
+    cts(m9b).write_bytes(b"another build\n")
+    os.utime(cts(m9b), (1_500_000, 1_500_000))
+    before = exc.read_bytes()
+    assert "not the M11 kit's" in refused(capsys, "M9-PAIR", T.add(ran, m9b, exc, "--supersede"))
+    assert exc.read_bytes() == before
+
+
+def test_supersede_needs_an_existing_full_row(prov, capsys):
+    root, m11, m9, exc = prov
+    ran = T.make_kit(root, "c1x_t6.m11o", (T.FIX / "m11_config.mk").read_text())
+    assert "has no row for unit" in refused(capsys, "SUPERSEDE", T.add(ran, m9, exc, "--supersede"))
+    assert addp(ran, m9, exc, unit="c1x_t6.m11o") == 0                                       # a provisional row for the M11 arm
+    assert "only a FULL row is superseded" in refused(capsys, "SUPERSEDE", T.add(ran, m9, exc, "--supersede"))
+
+
+def test_supersede_refuses_a_struck_row(prov, capsys):
+    root, m11, m9, exc = prov
+    ran = T.make_kit(root, "c1x_t6.m11o", (T.FIX / "m11_config.mk").read_text())
+    assert addp(ran, m9, exc, unit="c1x_t6.m11o") == 0
+    assert strike(exc, "c1x_t6.m11o", "x", "--write") == 0
+    assert "only a FULL row is superseded" in refused(capsys, "SUPERSEDE", T.add(ran, m9, exc, "--supersede"))
+
+
+def test_supersede_refuses_a_change_outside_the_m9_cite(prov, capsys):
+    root, m11, m9, exc = prov
+    ran = first_row(prov)
+    m9b = second_m9(root)
+    before = exc.read_bytes()
+    base = ["add", "--kit", str(ran), "--m9-kit", str(m9b), "--die", "S81", "--file", str(exc), "--m9-fail-cite", "%s/%s:358" % (m9b, T.GRT9), "--supersede"]
+    err = refused(capsys, "SUPERSEDE", T.X.main(base + ["--coord-ref", "ANOTHER-REF", "--owner", "S81-DSDV-OUTLINE"]))
+    assert "differs outside its M9 cite (ref)" in err and exc.read_bytes() == before
+    err = refused(capsys, "SUPERSEDE", T.X.main(base + ["--coord-ref", "COORD-12-17-M11EXC", "--owner", "OTHER-LANE"]))
+    assert "only the M9 cite may change" in err and exc.read_bytes() == before
+
+
+def test_supersede_refuses_a_row_of_another_m11_cite(prov, capsys):
+    """the same unit, but the M11 kit's own GRT cite (its log path) is another kit's: the row differs outside the M9 segment"""
+    root, m11, m9, exc = prov
+    first_row(prov)
+    root2 = root / "second"
+    root2.mkdir()
+    ran2 = T.make_kit(root2, "c1x_t6.m11o", (T.FIX / "m11_config.mk").read_text())
+    before = exc.read_bytes()
+    err = refused(capsys, "SUPERSEDE", T.add(ran2, second_m9(root), exc, "--supersede"))
+    assert "differs outside its M9 cite (pre)" in err and exc.read_bytes() == before
+
+
+def test_supersede_refuses_rows_whose_bind_differs():
+    """a bind token (the last token of the reason) must be identical: a different bound kit / sha is another row, not a new M9 cite"""
+    base = "stack13 M11 arm vs M9 comparison kit; macro_place sha256 %s; M9 kit /a/m9 (x); coord-ref C" % ("ab" * 32)
+    old = ["u", "M11", base + " [bind kit=/k sha=%s]" % ("ab" * 32), "o", "arm (not counted)", "S81", "-"]
+    new = list(old)
+    new[2] = base.replace("/a/m9", "/b/m9") + " [bind kit=/other sha=%s]" % ("ab" * 32)
+    with pytest.raises(T.X.Refused) as e:
+        T.X.supersede_row(old, new)
+    assert "differs outside its M9 cite (bind)" in str(e.value)
+    new[2] = base.replace("/a/m9", "/b/m9") + " [bind kit=/k sha=%s]" % ("ab" * 32)
+    assert "supersedes row sha256" in T.X.supersede_row(old, new)[2] and T.X.supersede_row(old, new)[2].endswith("]")      # the bind stays the LAST token
+
+
+def test_supersede_with_provisional_is_refused(prov, capsys):
+    root, m11, m9, exc = prov
+    before = exc.read_bytes()
+    assert "a provisional row supersedes nothing" in refused(capsys, "SUPERSEDE", addp(m11, m9, exc, "--supersede"))
+    assert exc.read_bytes() == before
+
+
+def test_supersede_refuses_an_identical_cite(prov, capsys):
+    root, m11, m9, exc = prov
+    ran = first_row(prov)
+    before = exc.read_bytes()
+    assert "identical to the old one" in refused(capsys, "SUPERSEDE", T.add(ran, m9, exc, "--supersede"))
+    assert exc.read_bytes() == before
+
+
+def test_supersede_refuses_replay_after_a_replacement(prov, capsys):
+    root, _, _, exc = prov
+    ran = first_row(prov)
+    other = second_m9(root)
+    assert T.add(ran, other, exc, "--supersede") == 0
+    before = exc.read_bytes()
+    assert "identical to the old one" in refused(capsys, "SUPERSEDE", T.add(ran, other, exc, "--supersede"))
+    assert exc.read_bytes() == before
+
+
+def test_supersede_cannot_turn_legacy_hub_row_into_host_grant(prov, capsys, monkeypatch):
+    # The legacy kv3_pv_v2e shape has no bind. Hosts ignore it, the hub grants by unit.
+    root, _, _, exc = prov
+    ran = first_row(prov)
+    lines = exc.read_text().splitlines()
+    row = lines[-1].split("\t")
+    row[2], bind = row[2].rsplit(" [bind ", 1)
+    assert bind.endswith("]")
+    lines[-1] = "\t".join(row)
+    exc.write_text("\n".join(lines) + "\n")
+    before = exc.read_bytes()
+    assert row[0] in T.granted(exc)
+    monkeypatch.setattr(T.H, "SNAPSHOT", str(exc))
+    assert not T.granted(exc)
+    assert "legacy unbound" in refused(capsys, "SUPERSEDE", T.add(ran, second_m9(root), exc, "--supersede"))
+    assert exc.read_bytes() == before
+    assert not T.granted(exc)
+
+
+def test_a_supersede_dry_run_writes_nothing(prov, capsys):
+    root, m11, m9, exc = prov
+    ran = first_row(prov)
+    before = exc.read_bytes()
+    assert T.add(ran, second_m9(root), exc, "--supersede", "--dry-run") == 0
+    assert "supersedes row sha256" in capsys.readouterr().out and exc.read_bytes() == before
+
+
+def test_status_judges_the_last_row_and_marks_the_old_one_superseded(prov, capsys):
+    root, m11, m9, exc = prov
+    ran = first_row(prov)
+    assert T.add(ran, second_m9(root), exc, "--supersede") == 0
+    got = T.X.strict_status(str(exc))
+    kinds = [st for _u, st, _d in got]
+    assert kinds == ["SUPERSEDED", "PASS"] and "by line" in got[0][2]
+    assert T.X.main(["status", "--file", str(exc)]) == 0
+    assert "0 need the strict re-measure" in capsys.readouterr().out
+
+
+def test_the_grants_are_unchanged_by_a_supersede(prov, capsys):
+    root, m11, m9, exc = prov
+    ran = first_row(prov)
+    g1 = T.granted(exc)
+    assert T.add(ran, second_m9(root), exc, "--supersede") == 0
+    assert T.granted(exc) == g1 and g1
+
+
+def test_a_superseded_row_can_be_superseded_again_on_the_last_row(prov, capsys):
+    root, m11, m9, exc = prov
+    ran = first_row(prov)
+    assert T.add(ran, second_m9(root), exc, "--supersede") == 0
+    root2 = root / "third"
+    root2.mkdir()
+    m9c = second_m9(root2, "c1x_t6.c")
+    assert T.add(ran, m9c, exc, "--supersede") == 0
+    assert exc.read_text().count("supersedes row sha256") == 2
 
 
 def test_status_applies_the_iteration_rule_to_existing_rows(prov, tmp_path):
