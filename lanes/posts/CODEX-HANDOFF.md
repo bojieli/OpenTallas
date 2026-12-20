@@ -2205,3 +2205,31 @@ REGISTER E8 CODEX-HEAD-TERM27657-1220/pilot staged revised 5 child masters hd_ho
 ## 2026-12-20 19:24:01 UTC
 
 REGISTER E10 16GiB 1T 1GB read-only soft2 88a03bd56bb8 clock root and sink census. E9 20GiB 2T 5GB serial DP PR verification post track6c exact north6 only. All prior pending reservations preserved strict net 150GiB no spill private DO_NOT_COUNT no export. Local preserve disk >55GiB.
+
+## 2026-12-20 19:25:27 UTC
+
+REGISTER E13 QC337 final after independent zero337 PG and KLayout, prior serial 32GiB 2T +8GiB disk .../QC337-GCELL/persist/complete after prior T72/HEAD and 600s bulk stagger. S81 dsdv_gunit_l4 second serial after M4 in same local 16GiB 1T >38GiB light-odb.lock >55GiB disk. Strict no spill DO_NOT_COUNT no export. #477 85ad31c09c7 merged, 77 verified through KV opt-in calendar.
+
+## 2026-12-20 19:26:05 UTC
+
+REGISTER HEAD four baseline landing checks 5GiB 1T serial host-only.lock >36GiB, 100MB, coordinate to avoid duplicates. E8 mesh alt verification 4GiB >354GiB serial under staging ceiling. All guards DO_NOT_COUNT. No layout claims for absent 733 SRAM +2640 ROM. Current QC336/337 primary slots active.
+
+## 2026-12-20 19:27:18 UTC
+
+REGISTER QC337 zero337 KLayout 512MiB 1T >36GiB sta-small.lock as alternative for deadline only. Preserve other lock guards and no duplicate runs. Private DO_NOT_COUNT no export.
+
+## 2026-12-20 19:28:05 UTC
+
+REGISTER S81 EOL 99MiB pilot local alternate 10GiB hard cap incl 8GiB OpenROAD and 1.5GiB host, 1T >40GiB host-only.lock serial incl other host-only ODB, >55GiB disk. Only if no duplicate with light-odb.lock or remote pilot. Private DO_NOT_COUNT no export.
+
+## 2026-12-20 19:28:12 UTC
+
+QC328 BANK PLACE intel3 96G 8T cb82c52aa897e049e41438c1405c744485371d5e214d938a3d9ec50270092195
+
+## 2026-12-20 19:30:12 UTC
+
+REGISTER private DO_NOT_COUNT no export, strict no spill, fresh guards and existing floors. E14 CODEX-LEAF-1220/vem-bf16/parentview 24GiB/2T read-only pinned signed 6_final.odb DEF and libs pinstack_def + abstract_exact e73e9c08dd2; serial private resign.py with postroute LEC same DB preserve original. E10 KV v4ne truth replay after #452 v3 same 128GiB/8T after Wi and owner release; read-only LEF/DEF clipping <256MiB. Same-slot only preflight sealed replacements H30b/H28b if predecessors still running, QC336 lower residual ODB after regional + independent checks. All resource gates unchanged.
+
+## 2026-12-20 19:31:33 UTC
+
+REGISTER local private DO_NOT_COUNT no export host-only.lock 2GiB/1T serial minimal OpenROAD DRT paired M4 M2 M6 windows >32GiB available, disk >55GiB. PRs 476 and 478 reviewed merged on main through c147f11817fd, Stack13 report only. #267 still held for route proof.
