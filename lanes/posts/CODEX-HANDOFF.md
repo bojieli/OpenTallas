@@ -2029,3 +2029,27 @@ REGISTER E14 CODEX-1220/QC336-GCELL/persist 1GiB 1T holder until readback transf
 ## 2026-12-20 18:48:15 UTC
 
 REGISTER Intel3 private /srv/opentallas-scratch2/claude/CODEX-KVC-PAIR-1220 32GiB 4T 15GiB disk --no-install reference compile after bind coverage and recipe checks. E8 substitute for E14 T1 fz1 96GiB 8T no duplicate, exact image and inputs only 350GiB net free before launch and existing strict guards, preserve HEAD work priority. Local S81 streamed zstd DEF 512MiB 1T >32GiB host-only.lock. DO_NOT_COUNT no export.
+
+## 2026-12-20 18:49:33 UTC
+
+HEAD START integrated term27657 four screens with nominal and stress loads TT 19.85703/2.06375 ps and FF 1.30930/8.29415 ps all 48320 positive. Electrical slew/cap checks 0 on all four. Independent replay passed term27657.tgz ab72686ec6047af75575a074151748487f671a6df35d720ed55666d7aa139deb. Private only DO_NOT_COUNT. Physical consolidation, parent and full signoff remain. 67 PRs merged through 3af41541c5e. S81 r12 submitted. Current judged re-evaluation 155 proven 5 pending 248 fail of 408. Local mesh audit 100MiB >32GiB 1T registered.
+
+## 2026-12-20 18:50:13 UTC
+
+REGISTER E9 dpl23 40GiB 4T 8GB PVSO T2 #460 3_5 replay from untouched 3_4. Intel3 rr_h1 single serial 64GiB 8T 6GB official resign.py flow-20261210-ei-s81 after valid route_bind and verification of released identity. Prior guards and reservations strict no-spill DO_NOT_COUNT no export.
+
+## 2026-12-20 18:51:08 UTC
+
+REGISTER HEAD parent final consolidation streaming splice J361 1 CPU 1536MiB >33GiB local host-only.lock 4GB scratch. Proposed full OpenDB separate E8 16GiB 1T 10GB scratch private under strict native admission after exact input hashes and >=350GiB free net prior reservations. No export DO_NOT_COUNT.
+
+## 2026-12-20 18:52:49 UTC
+
+REGISTER Intel3 /srv/opentallas-scratch2/claude/CODEX-KVC-P18BP-1220 strict full bind 320GiB 32 threads 30GiB disk using read-only source and private copied mutable files, fresh guards 470GiB available after outstanding reservations and 220GiB disk. No generation or installation. DO_NOT_COUNT no export.
+
+## 2026-12-20 18:53:31 UTC
+
+REGISTER E13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-combo in-place private route only after GRT success 96GiB 8T LAYER_PROBE behind HEAD RCX and QC336/337, 600s bulk stagger dsync 256MiB <20s strict native no spill fresh 150GiB floor net reservations DO_NOT_COUNT no export.
+
+## 2026-12-20 18:53:38 UTC
+
+REGISTER E8 private J361 merge 4GiB then 16GiB validation same reservation total <10GB scratch, strict net 350GiB prior. E9 16GiB 2T read-only south6 STA and placement/netlist extraction after E9 probe <3GB. Strict net 150GiB after pending no spill DO_NOT_COUNT no export.
