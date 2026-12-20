@@ -4560,3 +4560,17 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc8 c5_v3_reband_m9 marker_keeper stage 4.5 h job 4.5 h: last event 4.6 h ago, log write 4.6 h ago (3 lines), cpu idle (hung)
   NO-PROGRESS epyc8 c5_v3_reband_m11 marker_keeper stage 4.5 h job 4.5 h: last event 4.6 h ago, log write 4.6 h ago (3 lines), cpu idle (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 10.5 h: no stage log, cpu idle 0.0 cores, job 10.5 h (hung)
+- 2026-12-19 16:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-19 16:52 PST: 171 running jobs, PROGRESSING 109, PLATEAU 1, SLOW 48, NO-PROGRESS 13, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 86.2 h job 89.2 h: no new meaningful log line for 85.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc14 gen 3_5_place_dp stage 30.6 h job 31.8 h: no new meaningful log line for 30.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc8 svc_lo_dsdv_svc_rs__t3 3_5_place_dp stage 27.7 h job 30.3 h: no new meaningful log line for 27.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 27.3 h job 28.5 h: no new meaningful log line for 27.0 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 27.1 h job 28.5 h: no new meaningful log line for 26.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 25.4 h job 26.6 h: no new meaningful log line for 25.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 25.3 h job 26.5 h: no new meaningful log line for 25.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 hubC_pt bind stage 11.2 h job 11.2 h: last event 11.0 h ago, log write 11.0 h ago (3606 lines), cpu idle (hung)
+  NO-PROGRESS intel3 hubC_pt bind stage 9.1 h job 9.5 h: last event 8.8 h ago, log write 8.8 h ago (3565 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 v3band pre_CLOSUREKV_v3 stage 6.7 h job 7.7 h: last event 6.5 h ago, log write 6.5 h ago (534 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 c5_v3_reband_m9 marker_keeper stage 5.5 h job 5.5 h: last event 5.6 h ago, log write 5.6 h ago (3 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 c5_v3_reband_m11 marker_keeper stage 5.5 h job 5.5 h: last event 5.6 h ago, log write 5.6 h ago (3 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 11.5 h: no stage log, cpu idle 0.0 cores, job 11.5 h (hung)
