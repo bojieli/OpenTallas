@@ -16,6 +16,43 @@
 # not under a macro holds the cells at the target utilisation.  A region without cells is an
 # error (a plan key that matches nothing must not pass silently).  One line per region: OT_PLACE_REGION ...
 uplevel #0 {
+# DPL-HANG-2 12-18 (C13, S81 lepw_mus M11 r2: DPL-0004 "Placed in rows check failed (1)" -> DPL-0033): a region box that overlaps a hard
+# placement blockage (die bay, die relay group) lets the diamond legalizer seat a member on the bay's last site (it treats the site as
+# inside the fence) while check_placement treats it as blocked: a fixed point no second pass moves.  The fence is therefore cut around every
+# hard blockage, the blockage first grown OUTWARD onto the site / row grid so every piece stays on the grid.
+# ot_pr_cut is pure (tclsh test, test_place_regions.py): box {x0 y0 x1 y1} minus blockages (grid-snapped) -> list of boxes.
+proc ot_pr_cut {box hard ox oy sw rh} {
+  set rects [list $box]
+  foreach h $hard {
+    lassign $h a c d e
+    set a [expr {$ox + (($a - $ox) / $sw) * $sw}]; set d [expr {$ox + (($d - $ox + $sw - 1) / $sw) * $sw}]
+    set c [expr {$oy + (($c - $oy) / $rh) * $rh}]; set e [expr {$oy + (($e - $oy + $rh - 1) / $rh) * $rh}]
+    set nr {}
+    foreach r $rects {
+      lassign $r x0 y0 x1 y1
+      if {!($d > $x0 && $a < $x1 && $e > $y0 && $c < $y1)} { lappend nr $r; continue }
+      if {$c > $y0} { lappend nr [list $x0 $y0 $x1 $c] }
+      if {$e < $y1} { lappend nr [list $x0 $e $x1 $y1] }
+      set ya [expr {max($c, $y0)}]; set yb [expr {min($e, $y1)}]
+      if {$a > $x0} { lappend nr [list $x0 $ya $a $yb] }
+      if {$d < $x1} { lappend nr [list $d $ya $x1 $yb] }
+    }
+    set rects $nr
+  }
+  return $rects
+}
+# Count only whole sites in the actual fence pieces. Subtraction is idempotent
+# where two macro halos overlap each other or the hard blockages already cut.
+proc ot_pr_capacity {pieces macros ox oy sw rh} {
+  set area 0
+  foreach piece $pieces {
+    foreach rect [ot_pr_cut $piece $macros $ox $oy $sw $rh] {
+      lassign $rect a b c d
+      incr area [expr {($c-$a)*($d-$b)}]
+    }
+  }
+  return $area
+}
 if {[info exists ::ot_place_regions]} {
 set pr_blk [ord::get_db_block]
 set pr_dbu [expr {double([[ord::get_db_tech] getDbUnitsPerMicron])}]
@@ -25,8 +62,23 @@ set pr_cx1 [expr {[$pr_core xMax]/$pr_dbu}]; set pr_cy1 [expr {[$pr_core yMax]/$
 set pr_site [[lindex [$pr_blk getRows] 0] getSite]; set pr_sw [$pr_site getWidth]; set pr_rh [$pr_site getHeight]
 set pr_insts {}
 foreach i [$pr_blk getInsts] { lappend pr_insts [list [string map {\\ {}} [$i getName]] $i] }
+set pr_hard {}
+if {![info exists ::env(OT_PLACE_REGION_BAYCUT)] || $::env(OT_PLACE_REGION_BAYCUT) ne "0"} {
+  foreach pr_k [$pr_blk getBlockages] {
+    if {[$pr_k isSoft] || [$pr_k getInstance] ne "NULL"} continue
+    set pr_kb [$pr_k getBBox]; lappend pr_hard [list [$pr_kb xMin] [$pr_kb yMin] [$pr_kb xMax] [$pr_kb yMax]]
+  }
+}
 set pr_macros {}
-foreach pr_p $pr_insts { set i [lindex $pr_p 1]; if {[[$i getMaster] isBlock]} { set b [$i getBBox]; lappend pr_macros [list [expr {[$b xMin]/$pr_dbu-2.0}] [expr {[$b yMin]/$pr_dbu-2.0}] [expr {[$b xMax]/$pr_dbu+2.0}] [expr {[$b yMax]/$pr_dbu+2.0}]] } }
+set pr_halo [expr {round(2.0*$pr_dbu)}]
+foreach pr_p $pr_insts {
+  set i [lindex $pr_p 1]
+  if {[[$i getMaster] isBlock]} {
+    set b [$i getBBox]
+    lappend pr_macros [list [expr {[$b xMin]-$pr_halo}] [expr {[$b yMin]-$pr_halo}] \
+                            [expr {[$b xMax]+$pr_halo}] [expr {[$b yMax]+$pr_halo}]]
+  }
+}
 foreach pr_row $::ot_place_regions {
   lassign $pr_row pr_name pr_re pr_util pr_x pr_y pr_near pr_kind pr_box pr_rad pr_cone
   if {$pr_cone eq ""} { set pr_cone auto }
@@ -118,30 +170,27 @@ foreach pr_row $::ot_place_regions {
     if {$pr_w > $pr_cx1-$pr_cx0} { set pr_w [expr {$pr_cx1-$pr_cx0}]; set pr_h [expr {$pr_area/$pr_w}] }
     if {$pr_h > $pr_cy1-$pr_cy0} { set pr_h [expr {$pr_cy1-$pr_cy0}]; set pr_w [expr {min($pr_area/$pr_h, $pr_cx1-$pr_cx0)}] }
     set pr_x0 [expr {max($pr_cx0, min($pr_x-$pr_w/2.0, $pr_cx1-$pr_w))}]; set pr_y0 [expr {max($pr_cy0, min($pr_y-$pr_h/2.0, $pr_cy1-$pr_h))}]
-    set pr_blk_a 0.0
-    foreach pr_mb $pr_macros {
-      lassign $pr_mb a0 b0 a1 b1
-      set ox [expr {min($a1, $pr_x0+$pr_w) - max($a0, $pr_x0)}]; set oy [expr {min($b1, $pr_y0+$pr_h) - max($b0, $pr_y0)}]
-      if {$ox > 0 && $oy > 0} { set pr_blk_a [expr {$pr_blk_a + $ox*$oy}] }
-    }
-    set pr_free [expr {$pr_w*$pr_h - $pr_blk_a}]
+    # SNAP (11-19, DPL-0033 on QC glue kit H and S81 leaf t27fence): the box goes OUTWARD onto the placement grid (site
+    # width in x, row height in y, from the core origin).  An off-grid edge lets the legaliser put a member in the last
+    # site column / row with its edge a fraction of a site outside the box, and check_placement fails the region check
+    # (kit H: 41 straddling members = "Region placement check failed (41)", none outside, utilisation unchanged).
+    # Multiplying a reported native-grid decimal can end a fraction of
+    # a DBU below that grid line. Keep exact boxes on their declared line.
+    set pr_epsilon [expr {$pr_cone eq "exact" ? 1.e-6 : 0.0}]
+    set pr_bx0 [expr {[$pr_core xMin] + ((int($pr_x0*$pr_dbu+$pr_epsilon) - [$pr_core xMin]) / $pr_sw) * $pr_sw}]
+    set pr_by0 [expr {[$pr_core yMin] + ((int($pr_y0*$pr_dbu+$pr_epsilon) - [$pr_core yMin]) / $pr_rh) * $pr_rh}]
+    set pr_bx1 [expr {min([$pr_core xMax], [$pr_core xMin] + ((int(($pr_x0+$pr_w)*$pr_dbu+$pr_epsilon) - [$pr_core xMin] + $pr_sw - 1) / $pr_sw) * $pr_sw)}]
+    set pr_by1 [expr {min([$pr_core yMax], [$pr_core yMin] + ((int(($pr_y0+$pr_h)*$pr_dbu+$pr_epsilon) - [$pr_core yMin] + $pr_rh - 1) / $pr_rh) * $pr_rh)}]
+    set pr_pieces [ot_pr_cut [list $pr_bx0 $pr_by0 $pr_bx1 $pr_by1] $pr_hard [$pr_core xMin] [$pr_core yMin] $pr_sw $pr_rh]
+    set pr_free [expr {[ot_pr_capacity $pr_pieces $pr_macros [$pr_core xMin] [$pr_core yMin] $pr_sw $pr_rh] / ($pr_dbu*$pr_dbu)}]
     if {$pr_cone eq "exact" || $pr_free >= $pr_need || ($pr_w >= $pr_cx1-$pr_cx0 && $pr_h >= $pr_cy1-$pr_cy0)} break
     set pr_area [expr {$pr_area*1.05}]
   }
   if {$pr_free < $pr_need} { error "OT_PLACE_REGION $pr_name: the core has $pr_free um2 free of macros, the region needs $pr_need" }
+  if {![llength $pr_pieces]} { error "OT_PLACE_REGION $pr_name: the box lies wholly under hard blockages" }
   set pr_r [odb::dbRegion_create $pr_blk ot_region_$pr_name]
-  # SNAP (11-19, DPL-0033 on QC glue kit H and S81 leaf t27fence): the box goes OUTWARD onto the placement grid (site
-  # width in x, row height in y, from the core origin).  An off-grid edge lets the legaliser put a member in the last
-  # site column / row with its edge a fraction of a site outside the box, and check_placement fails the region check
-  # (kit H: 41 straddling members = "Region placement check failed (41)", none outside, utilisation unchanged).
-  # Multiplying a reported native-grid decimal can end a fraction of
-  # a DBU below that grid line. Keep exact boxes on their declared line.
-  set pr_epsilon [expr {$pr_cone eq "exact" ? 1.e-6 : 0.0}]
-  set pr_bx0 [expr {[$pr_core xMin] + ((int($pr_x0*$pr_dbu+$pr_epsilon) - [$pr_core xMin]) / $pr_sw) * $pr_sw}]
-  set pr_by0 [expr {[$pr_core yMin] + ((int($pr_y0*$pr_dbu+$pr_epsilon) - [$pr_core yMin]) / $pr_rh) * $pr_rh}]
-  set pr_bx1 [expr {min([$pr_core xMax], [$pr_core xMin] + ((int(($pr_x0+$pr_w)*$pr_dbu+$pr_epsilon) - [$pr_core xMin] + $pr_sw - 1) / $pr_sw) * $pr_sw)}]
-  set pr_by1 [expr {min([$pr_core yMax], [$pr_core yMin] + ((int(($pr_y0+$pr_h)*$pr_dbu+$pr_epsilon) - [$pr_core yMin] + $pr_rh - 1) / $pr_rh) * $pr_rh)}]
-  odb::dbBox_create $pr_r $pr_bx0 $pr_by0 $pr_bx1 $pr_by1
+  foreach pr_pc $pr_pieces { odb::dbBox_create $pr_r {*}$pr_pc }
+  if {[llength $pr_pieces] > 1} { puts "OT_PLACE_REGION_BAYCUT $pr_name: box cut around hard placement blockages into [llength $pr_pieces] boxes" }
   set pr_g [odb::dbGroup_create $pr_r ot_region_${pr_name}_grp]
   $pr_g setType PHYSICAL_CLUSTER
   foreach pr_i $pr_grp { $pr_g addInst $pr_i }
