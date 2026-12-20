@@ -87305,3 +87305,4 @@ REGISTER HEAD PAIR-GUARD110 private epyc9 CODEX-HD-TT-1220/guard110, up to 8 con
   NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 5.5 h: no stage log, cpu idle 0.0 cores, job 5.5 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 19.5 h: no stage log, cpu idle 0.0 cores, job 19.5 h (hung)
 - 2026-12-20 00:53 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 32 GB of 1007, scratch2 free 3472 GB, load 380.39 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-20 00:53 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 36 GB of 1007, scratch2 free 656 GB, load 356.67 (hw threads 112), job threads ?/?. Redirect the next launches.
