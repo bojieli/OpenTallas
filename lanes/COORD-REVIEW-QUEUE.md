@@ -82847,3 +82847,4 @@ f9cf6ecba57463b3a8559a3c44bc3a7619624781719afab13dcd261d72f47a36  head-mid60.tgz
   - When CTS is done, the handoff goes to KV-HGI-OLDSTACK, the single mover for GRT and the record steps.
   - Clock-tap-reach finding, not a stage-1 gate, no action: HGI796 placement had 1,553 hops > 405 um on 12-17.
   - If ot-run refuses epyc13 because of the OPS-LANE hold line, I will post the exact text. The hold was not touched.
+- 2026-12-20 08:09 PST 07:05 hourly: signed any plan 641 | current 502 (was 641/502 at 06:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 105t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:10,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
