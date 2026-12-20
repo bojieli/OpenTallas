@@ -84002,3 +84002,8 @@ REGISTER private DO_NOT_COUNT no export. E10 rectimpact soft arm additional 64 G
 - 10:20 DIE-QC epyc14 scratch2 free 1926 GB, falling 11 GB/h, floor ETA 172 h; exported 2004 tiles, region.odb deleted 1164
 ## 2026-12-20 18:20:30 UTC
 REGISTER E14 /srv/opentallas-scratch2/claude/CODEX-DSDV-1220/t5-peek 16GiB 1 thread +1GiB holder strict private standalone read-only T5 CTS and T41 placement ODB extraction, usual capacity and IO guards, DO_NOT_COUNT no export.
+- 2026-12-20 10:21 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797790898 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+## 2026-12-20 18:21:51 UTC
+REGISTER E13 private BK3 under CODEX-267-1220 160GiB 8T 100GB scratch M9 route and QC336 /srv/opentallas-scratch2/claude/CODEX-1220/QC-336337-DRC/336/route6 72GiB 8T serial replay/check after persistence. QC336 first when ready, stagger >=600s bulk launches, dsync 256MiB <20s, strict native admission no spill, fresh headroom 150GiB floor after reservations, no export DO_NOT_COUNT.
+## 2026-12-20 18:21:57 UTC
+REGISTER E13 previous QC336/route6 is vislo1 serial replacement after patch-336, 45GB disk. Extend same single slot to corrected 337 at /srv/opentallas-scratch2/claude/CODEX-1220/QC-336337-DRC once ready, 72GiB 8T unchanged. BK3 may start first with all previous guards.
