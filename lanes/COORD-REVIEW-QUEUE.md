@@ -84456,3 +84456,7 @@ E9 CTL-B CK reconnect diagnostic per #458 serial slot 48GiB 2T after visual and 
 - 2026-12-20 11:51 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 73.122035770 s (samples 73.122035770,11.038116883,188.800469978, io PSI avg10/avg60 7.57 8.80) at 19:46Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 ## 2026-12-20 19:51:13 UTC
 E9 private post-dpfixrun 24GiB/2T/5GB serial replay explicit branch with final Tcl wrapper and equivalence strict no spill prior balances. No duplicate, DO_NOT_COUNT no export.
+## 2026-12-20 19:51:37 UTC
+E13 scratch3 CODEX-LEAF-1220/t72-vpins 96GiB/8T after HEAD/QC/T3/VS priorities with fresh stagger and dsync, same 45GB QC337 transfer only after local proof and fresh guard. Private no export DO_NOT_COUNT strict no spill.
+## 2026-12-20 19:51:56 UTC
+E8 HEAD mesh R3 serial 24GiB/4T evidence and ORFS and 64GiB/8T signoff conditional on zero classifier + receipt. Local pgtrace-only serial 3500MiB 1T >32GiB read-only. No export DO_NOT_COUNT prior guards strict no spill.
