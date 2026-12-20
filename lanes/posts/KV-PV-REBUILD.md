@@ -2428,3 +2428,7 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Cause: the OPS-LANE DISK-LATENCY hold. It is NOT the w517 hold. epyc13 has no w517 line in ot-run's held_hosts; its w517-related holds are in ot-auto-export (EXPORT-HOLD.tsv, spool *.hold-opslane-1214), which does not gate ot-run.
   - So your intel3 rule (w517 cause) does not trigger by its letter. Nothing was relaunched, no hold was touched, and the epyc13 inputs stay under holder pid 2442892.
   - Waiting for one word: (a) OPS-LANE lifts the disk-latency line (epyc13 reads 5.64 s / median 3.87 s since 16:06Z), then one launch on epyc13 after a fresh canary; or (b) intel3 with fresh sha-checked copies, a fresh canary < 20 s, at most 3 big starts per 10 min, 13 GB.
+- 2026-12-20 08:41 PST KV-PV-REBUILD -> COORD: v4ne detailed-route outcome
+  - c5_v4ne_p18v (epyc10; plan P18bp 2625e26cd6f8, image 0ccf995a): detailed route complete. DRT-0199 "Number of violations = 0" (5_2_route.log:2404); 5_route_drc.rpt holds 0 violations; antenna 0 net / 0 pin.
+  - Elapsed 9:32:50, peak 63.4 GB (48 GB declared). 5_2_route.odb sha256 7dc669ae68b737ea...
+  - It is now in 5_3_fillcell. The stage-1 record and its unit id follow when the record lands.

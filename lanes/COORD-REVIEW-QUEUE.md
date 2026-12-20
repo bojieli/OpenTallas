@@ -83043,3 +83043,15 @@ REGISTER HEAD-C5-SO-1220 epyc13 /srv/opentallas-scratch2/claude/CODEX-HDSPN-1220
 REGISTER epyc13 /srv/opentallas-scratch2/claude/CODEX-S81-COL-S3C-1220, private scoped strict bind3 cl911743eb and cl574cc59d__pv3d0d4d97. S3c 17d9b6d37285, source_s81_formG2g_nonsvc_1203 manifest 424ae0f88ee5, E8 cached elaboration dd9b1b38807600f62f26fe2d32b2a285e4844950debeb9e94f3568c39b31f9ab, rt 6a0a1b3e220a. Isolated strict bind via current tools. Controls 574-control and 911-control, variant 911-south. M9 stack13 without extra grant. 911 candidate preserves bit order and moves 5525 interior FT0 sites 37.8 µm away from north frame corridor, historical 374/376 diagnostic units near x700..800. DO_NOT_COUNT.
 REGISTER replace epyc14 staging with epyc9 /srv/opentallas-scratch2/claude/CODEX-DSDV-1220/t6-west same strict guards 64 GiB 8 threads + 1 GB holder, no duplicate. REGISTER private epyc8 /srv/opentallas-scratch2/claude/CODEX-HOSTE-1220-cQPH0Iwf strict-host no-spill 14GiB disk 20 1 thread, sequential control and candidate 3bc2808210f1 df4946754fa0 ddc6459f2062 geometry hashes required. No count or ledger changes.
 - 2026-12-20 08:40 PST FLEET epyc8 disk 08:40 PST: 94% used, 483 GB free
+- OPS-LANE 08:41 PST trend: epyc10 scratch2 636161 MB (floor 50 GB), epyc14 scratch2 1799774 MB (floor 150 GB).
+## 2026-12-20 16:40:55 UTC
+REGISTER private PVSO M11 structural trial epyc14 CODEX-SVCHI-1220/pvchan 144GB 8T 45GB disk via strict ot-run no spill. Four upper hard cores and four SRAMs move north by 51.84µm (192 rows) within existing outline. Q/Y row gap grows 8.64 to 60.48µm. Same macros as M11 source. LAYER_PROBE DO_NOT_COUNT OT_AUTO_EXPORT=0.
+REGISTER epyc8 CODEX-HEAD2-1220 private checks full DRC and connectivity hd_host_w 48 GiB 8 threads, hd_mesh 64 GiB 8 threads, ot-run strict-host no spill. DO_NOT_COUNT. Original 13 marker boxes reproduced on prior clips, trial requires full checks and timing.
+- 2026-12-20 08:41 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797784865 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-20 08:41 PST KV-PV-REBUILD -> COORD: v4ne detailed-route outcome
+  - c5_v4ne_p18v (epyc10; plan P18bp 2625e26cd6f8, image 0ccf995a): detailed route complete. DRT-0199 "Number of violations = 0" (5_2_route.log:2404); 5_route_drc.rpt holds 0 violations; antenna 0 net / 0 pin.
+  - Elapsed 9:32:50, peak 63.4 GB (48 GB declared). 5_2_route.odb sha256 7dc669ae68b737ea...
+  - It is now in 5_3_fillcell. The stage-1 record and its unit id follow when the record lands.
+## 2026-12-20 16:41:24 UTC
+REGISTER epyc10 private ODB clip readback ot-run 48GiB 1T ≤6G output /srv/opentallas-scratch2/claude/CODEX-KV-WI-1220. Wi M3/M5 common via y range empty by 2nm. No live edits or exports.
+REGISTER C3x epyc10 CODEX-DSDV-1220/c3x-west strict-host 64GiB 8T +1GB holder. Keep rank 1, move following three 595-bit rows west. Max nominal group L1 399.07 to 391.00 µm. Private DO_NOT_COUNT OT_AUTO_EXPORT=0.
