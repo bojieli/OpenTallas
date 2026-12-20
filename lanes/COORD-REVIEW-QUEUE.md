@@ -84620,3 +84620,4 @@ epyc14: codex-dsdv-t5-t41-bind-1220-v2.service,codex-dsdv-t5-t41-bind-1220-v3.se
 intel3: codex-kvc-pair-trial1.service,codex-svchi-h31.service
 - OPS-LANE 12:27 PST epyc13 canary 256 MB dsync: 306.401149737 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
 - 2026-12-20 12:27 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 488 min, rt/current 3f45a59ee354: exit 4 (see /home/ubuntu/merge-queue/log)
+- 2026-12-20 12:28 PST HOST-UP epyc14 after 5 min
