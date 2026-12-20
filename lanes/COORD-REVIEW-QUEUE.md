@@ -84620,3 +84620,5 @@ intel3: ok
 - 2026-12-19 18:05 PST HOST-REPORT 2026-12-19 18:05 | tolera L484.74/112 units0 free242G | loved- L326.97/96 units32 free2959G | outgoi L366.61/96 units39 free331G | renewe L206.21/96 units42 free1881G | civil- L24.81/96 units8 free651G | mighty L2.84/96 units7 free2939G | exact- L19.02/96 units11 free1751G | helped L117.08/112 units21 free149G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-19 18:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - OPS-LANE 18:07 PST epyc13 canary 256 MB dsync: 5.312969923 s
+- OPS-LANE 18:08 PST trend: intel3 scratch2 151540 MB.
+- 2026-12-19 18:09 PST 17:05 hourly: signed any plan 641 | current 501 (was 641/501 at 16:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 104t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:11,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
