@@ -256,8 +256,10 @@ def test_pinned_recipe_beside_the_tool():
 
 
 def test_token_gate_env_disables_ccache():
-    e = PR.gate_env(dict(PATH="/bin", CCACHE_DISABLE="0"))
+    e = PR.gate_env(dict(PATH="/bin", CCACHE_DISABLE="0", OBJCACHE="ccache"))
     assert e["CCACHE_DISABLE"] == "1" and e["PATH"] == "/bin"
+    assert e["OBJCACHE"] == ""
+    assert PR.gate_env({"PATH": "/bin"})["OBJCACHE"] == ""
 
 
 def test_build_failure_names_its_reason(tmp_path):
