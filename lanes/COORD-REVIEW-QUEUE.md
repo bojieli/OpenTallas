@@ -83320,3 +83320,11 @@ REGISTER epyc7 /srv/opentallas-scratch2/claude/CODEX-KV-SWEEP-1220 isolated 5 re
 REGISTER KV-SWEEP-1220 changed to epyc9 alternate intel3 instead of epyc7. Same limits. REGISTER epyc13 /srv/opentallas-scratch2/claude/CODEX-QC517-1220, 16GiB 2 threads 1GB disk strict ot-run no spill fresh matched SHA ee80414b943d drc_truth and v3 short scan using 6058e69e4fd6. No export.
 - 2026-12-20 09:21 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797787278 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-20 09:22 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (2 new): epyc8: rt/current 6058e69e4fd6 != hub f1b990b357b7 ; intel3: rt/current 6058e69e4fd6 != hub f1b990b357b7. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
+- OPS-LANE 09:22 PST trend: epyc10 scratch2 591770 MB (floor 50 GB), epyc14 scratch2 1973343 MB (floor 150 GB).
+- OPS-LANE 09:23 PST trend: intel3 scratch2 512029 MB.
+## 2026-12-20 17:23:05 UTC
+REGISTER QC335 ECO alternate E13 24 GiB 4t exact 16470cea, 925MB ODB, 1GB DEF. Only after E14 waiter stopped with no admitted payload. Strict ot-run no export DO_NOT_COUNT.
+## 2026-12-20 17:23:13 UTC
+REGISTER epyc10 CODEX-KV-V4N-1220/egress, private one-at-time OT6 48GiB 1 thread scratch ≤8 GiB DRC-box or reduced-subject route trials of 16 M5 egress connections, source SHA11382bee, no export DO_NOT_COUNT.
+## 2026-12-20 17:23:45 UTC
+REGISTER intel3 CODEX-S81-FAM-1220 16 GiB 1 thread serial exact SHA signed FAM sweep replays via strict ot-run no spill with small-batch AGIdock staging, no export.
