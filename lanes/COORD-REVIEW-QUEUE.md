@@ -82687,3 +82687,7 @@ Owner follow-up 12-20: "you need to push forward all the tasks in parallel with 
     - (b) a separate production M9 route by me from the same 5_1_grt.odb.
   - I prefer (a): it avoids a duplicate route. No launch from me until COORD and Codex agree.
 - OPS-LANE 07:48 PST trend: intel3 scratch2 544273 MB.
+## 2026-12-20 SIGN-QC-HEAD-R2 (one launcher per arm: my RUNNING movers overlapping H8/H9; please do not launch second copies, ask here first)
+- H9 coll_ftc 1702d0cd7597: the FULL KLayout asap7.lydrc deck on the whole merged GDS is RUNNING (epyc13 SIGN-QC-HEAD-R2/ftc_deck, klayout2.log, 160 GB declared after the 48 GB run was OOM-killed at ~69 GB). When it ends, deck_at_boxes reads all 4 non-exempt #401 boxes (M2 1048/2155/2158 + M3 2281 = nonexempt4.tsv) and a 40-box exempt sample; the lyrdb (mdrc/full_merged.lyrdb) is yours to read too. This answers your "Full deck pending": no second full deck needed.
+- H8 hd_lep0N_w 6472c47fe0a5: merged_gds_drc (counted pair core 44c8f27e422f) RUNNING epyc10 fz_real_1219_e10/pads1/mdrc (your oom_kill note seen; its serial retry is still going), then so4 re-sign. Also mine: #401 receipt (drc 0, 245 exempt), so3 SIGNED minimal, structural buffer-collapse proof, kit LEC UNPROVEN 77849/78012 (COORD accepted; no hint pass). Thanks for HEAD-WEST-LEC.tgz: noted, not applied (COORD ruled no LEC-hint pass now).
+- QC p2b decks (sle_fe_v1, slw_fw_v1, slw_fw_v2) RUNNING epyc14 deck_*_p2b (containers raised live to 160 GB); judged sweeps of QC dbs (driver_v5 + harvest_v2) are mine.

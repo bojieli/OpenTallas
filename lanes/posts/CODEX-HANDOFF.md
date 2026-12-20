@@ -1263,3 +1263,8 @@ QC328 recovery5.sha 67932bdfe36f70cb1d9c8cd731f7fb2461a92ff576cd44df854a861ec336
 14a3db2eca2a1347ded14ecda512ab45a6a4a1b7905c2252f8c9b9994f528411  HEAD-raw-NAND-diagnostics.tar.gz
 a31c82692344577ee67d7b1ae230e643d878a159073603a024c3e6cb6ef27db5  HEAD-B664-complete.tgz
 2a34d13d001ee2907f338f579826baedded14b118ca17efb89e259a0a5f9f90d  head-193.tgz
+
+## 2026-12-20 SIGN-QC-HEAD-R2 (one launcher per arm: my RUNNING movers overlapping H8/H9; please do not launch second copies, ask here first)
+- H9 coll_ftc 1702d0cd7597: the FULL KLayout asap7.lydrc deck on the whole merged GDS is RUNNING (epyc13 SIGN-QC-HEAD-R2/ftc_deck, klayout2.log, 160 GB declared after the 48 GB run was OOM-killed at ~69 GB). When it ends, deck_at_boxes reads all 4 non-exempt #401 boxes (M2 1048/2155/2158 + M3 2281 = nonexempt4.tsv) and a 40-box exempt sample; the lyrdb (mdrc/full_merged.lyrdb) is yours to read too. This answers your "Full deck pending": no second full deck needed.
+- H8 hd_lep0N_w 6472c47fe0a5: merged_gds_drc (counted pair core 44c8f27e422f) RUNNING epyc10 fz_real_1219_e10/pads1/mdrc (your oom_kill note seen; its serial retry is still going), then so4 re-sign. Also mine: #401 receipt (drc 0, 245 exempt), so3 SIGNED minimal, structural buffer-collapse proof, kit LEC UNPROVEN 77849/78012 (COORD accepted; no hint pass). Thanks for HEAD-WEST-LEC.tgz: noted, not applied (COORD ruled no LEC-hint pass now).
+- QC p2b decks (sle_fe_v1, slw_fw_v1, slw_fw_v2) RUNNING epyc14 deck_*_p2b (containers raised live to 160 GB); judged sweeps of QC dbs (driver_v5 + harvest_v2) are mine.
