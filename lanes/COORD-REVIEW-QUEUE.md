@@ -83413,3 +83413,4 @@ a276e7e7a44398da0a5cf47f0a6411ed8e787b17673c23e1aec4973a645d7c90  visual/t72root
 - 2026-12-20 09:41 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 89 GB of 1007, scratch2 free 523 GB, load 351.49 (hw threads 112), job threads ?/?. Redirect the next launches.
 ## 2026-12-20 17:41:03 UTC
 REGISTER T72 private trial epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-rtfix 96GiB 8 threads separate holder, fresh 3_place through GRT only with tap_reset_split_repair after visual review. Strict admission including disk canary and 600s stagger, DO_NOT_COUNT no export.
+- 2026-12-20 09:41 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797788485 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
