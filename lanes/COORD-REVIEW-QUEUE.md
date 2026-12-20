@@ -85639,3 +85639,4 @@ ot_s81sl_leaf__t8 and t72 (DO_NOT_COUNT M11 measurement regens, intel3) fail `FA
 - OPS-LANE 20:39 PST trend: intel3 scratch2 591229 MB.
 - OPS-LANE 20:40 PST epyc13 canary 256 MB dsync: 4.044726230 s
 - 2026-12-19 20:40 PST FLEET epyc8 disk 20:40 PST: 91% used, 695 GB free
+- OPS-LANE 20:42 PST trend: epyc10 scratch2 658310 MB (floor 50 GB), epyc14 scratch2 1908124 MB (floor 150 GB).
