@@ -1,6 +1,7 @@
 """Fail-closed qualification for the private C5 R17 overlay."""
 
 import json
+import re
 from pathlib import Path
 import shutil
 import sys
@@ -88,6 +89,7 @@ def test_all_contexts_and_single_gap_mutation():
     attn = cal.ROOT / "rtl/qwen_sys/kv_bootage_20261019" / wide.ATTN
     assert wide.digest(attn.read_bytes()) == wide.PARENT[wide.ATTN]
     candidate = cal.specialize(wide.widen(wide.ATTN, attn.read_text()))
+    assert not re.search(r"\d+'d\d+\?", candidate)
     cal.simulate(candidate)
     with pytest.raises(ValueError, match="RTL calendar"):
         cal.simulate(cal.replace_once(candidate, "14'd3000", "14'd3001"))
