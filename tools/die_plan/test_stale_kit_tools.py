@@ -275,6 +275,18 @@ class FollowUp170(Base):
         self.assertEqual(len(lines), 1)
         self.assertIn("is empty or unreadable", lines[0])
 
+    def test_empty_common_flow_still_checks_separate_resume_reference(self):
+        for f in self.ref.iterdir():
+            f.unlink()
+        rr = self.ref.parent / "kit_resume.py"
+        rr.write_bytes(NEW)
+        (self.kit / "kit_resume.py").write_bytes(OLD)
+        rc, lines = self.run_check({"OT_STALE_KIT_RESUME_REF": str(rr)})
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(lines), 2)
+        self.assertIn("is empty or unreadable", lines[0])
+        self.assertIn("kit_resume.py md5", lines[1])
+
     def test_a_nonexistent_kit_path_says_so(self):
         lines = []
         S.check([str(self.kit / "nope"), str(self.kit)], env=self.env, out=lines.append)

@@ -168,7 +168,6 @@ def check(kits, env=None, out=print):
         empty = True
     if empty:      # PR-REVIEW-170: an empty reference directory compared nothing and read as clean
         out("STALE-KIT-TOOL not checked: the rt reference directory %s is empty or unreadable" % ref)
-        return 0
     rr = resume_reference(env)
     extra = {"kit_resume.py": rr} if rr else None
     for kit in kits:
