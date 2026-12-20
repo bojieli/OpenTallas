@@ -83237,3 +83237,4 @@ REGISTER epyc10 CODEX-LEAFT2-CLOCK-1220/g2 supersedes unused g1. 83a7f7b0fdf4293
 ## 2026-12-20 17:11:10 UTC
 REGISTER epyc13 CODEX-DSDV-1220/t1-scan/xrt3 paired XRT3 child clock-port window check verified signed ODB 16 GiB 1 thread serial private DO_NOT_COUNT no export.
 - OPS-LANE 09:11 PST trend: epyc10 scratch2 607041 MB (floor 50 GB), epyc14 scratch2 1978428 MB (floor 150 GB).
+- OPS-LANE 09:13 PST trend: intel3 scratch2 514058 MB.
