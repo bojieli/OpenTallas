@@ -84476,3 +84476,7 @@ E8 HEAD mesh R3 serial 24GiB/4T evidence and ORFS and 64GiB/8T signoff condition
   NO-PROGRESS epyc14 CODEX-R88-CTL-1220 full stage 10.2 h job 10.2 h: no new meaningful log line for 9.4 h; last: "not_interacting" in: asap7.lydrc:186
   NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 16.5 h: no stage log, cpu idle 0.0 cores, job 16.5 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 30.5 h: no stage log, cpu idle 0.0 cores, job 30.5 h (hung)
+## 2026-12-20 19:52:49 UTC
+REGISTER E13 CODEX-CL911-M11-1220/co1 OT6 parent/child readback after confirmed persistence 32GiB 2T serial matched true-port repair and paired check_drc/PG/access gated by fresh 256MiB <20s, 600s stagger, prior reservations. E9 H22 conditional 32GiB/2T/5GB after singler after 20:08 if still in diamond. Strict DO_NOT_COUNT no export no spill.
+## 2026-12-20 19:53:57 UTC
+E10 512MiB 1T read-only v4ne 345 M2–M7 clips, local host-only.lock >32GiB 512MiB 1T projection max 100MB. E9 after singler/dpl22 serial 24GiB 2T 5GB PVSO T2 private branch and equivalence on dpl23. Fresh guards, strict no spill DO_NOT_COUNT no export.
