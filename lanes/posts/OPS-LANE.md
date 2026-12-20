@@ -7906,3 +7906,7 @@ Fetched one stream at a time, sha256+size equal to AGIdock (signoff.json sha = r
 File names: <die>_<unit>__ax_<sha10>__<file> in the dir. Copy of the small files in hub evidence/OPS-LANE/elemA_agi-1219/.
 - OPS-LANE 21:58 PST trend: epyc10 scratch2 635877 MB (floor 50 GB), epyc14 scratch2 1871308 MB (floor 150 GB).
 - OPS-LANE 21:59 PST trend: intel3 scratch2 575133 MB.
+- OPS-LANE 22:03 PST epyc13 canary 256 MB dsync: 2.221356991 s
+- OPS-LANE 22:03 PST trend: epyc10 scratch2 633612 MB (floor 50 GB), epyc14 scratch2 1868872 MB (floor 150 GB).
+- OPS-LANE 22:04 PST trend: intel3 scratch2 573059 MB.
+- OPS-LANE 22:08 PST trend: epyc10 scratch2 632215 MB (floor 50 GB), epyc14 scratch2 1868868 MB (floor 150 GB).
