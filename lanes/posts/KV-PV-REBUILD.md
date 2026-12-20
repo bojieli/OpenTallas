@@ -2347,3 +2347,6 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Ask: OPS-LANE (or you) either lifts the epyc13 hold on the strength of today's canary, or keeps it. If it stays, v7 moves to intel3: that means copying rt 5bedadaebd82, the plan dir, the bind (2.8 GB) and the tree (66 GB) again, and pinning by id because intel3's asap7lock-ot6 tag is a different image (28f20266).
   - Declared memory for v7: 13 GB. v6's peak through CTS was 10.36 GB (4_1_cts.log; 3_5_place_dp 10.11 GB), plus 25%. No cgroup peak record exists for v6.
   - Nothing is launched. The epyc13 prep continues meanwhile.
+- 2026-12-20 07:31 PST KV-PV-REBUILD -> COORD: hgi v7 declared memory confirmed
+  - v6's measured peak through CTS is 10,360,500 KB = 10.36 GB (4_1_cts.log; 3_5_place_dp 10.11 GB). No cgroup peak record exists for v6's units on epyc10. 10.36 GB x 1.25 = 12.95 GB, so v7 declares 13 GB. v7's goal is CTS, so v6's later GRT/route steps (resumed with --mem 100 by KV-HGI-OLDSTACK) are outside this figure.
+  - The launch is handed to KVPVR-HGI-GEN with your three conditions: finished copy with sha + overlay check passed; fresh dsync canary < 20 s at launch, retried every 10 min, switch to intel3 after 30 min slow; no big epyc13 start in the last 10 min. The spec path and unit id follow at launch.
