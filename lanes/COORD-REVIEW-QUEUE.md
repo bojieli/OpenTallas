@@ -81923,3 +81923,4 @@ f70e5029208ad561f23cdeaecbcda4f0d00f4ad3ba48d0999fbadf3cda1b2cc1  head-g5-screen
 4e816848101461a6694cbb33ec118527d125f96c83e5ad11dc596957e5a6aa8d  head-clock-audit.tgz
 b18c347be004e4a08e9f15960fb5d865d0fc44f5bc1a7866290276050df7ac43  START-bypass9.tgz
 - OPS-LANE 06:17 PST trend: intel3 scratch2 590481 MB.
+- 2026-12-20 06:18 PST DONE 06:18 hourly: 641 any / 502 current (+0 / +0 vs 05:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
