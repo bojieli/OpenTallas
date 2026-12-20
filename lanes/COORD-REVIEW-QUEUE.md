@@ -84410,3 +84410,4 @@ intel3: ok
   NO-PROGRESS epyc8 c5_v3_reband_m9 marker_keeper stage 5.5 h job 5.5 h: last event 5.6 h ago, log write 5.6 h ago (3 lines), cpu idle (hung)
   NO-PROGRESS epyc8 c5_v3_reband_m11 marker_keeper stage 5.5 h job 5.5 h: last event 5.6 h ago, log write 5.6 h ago (3 lines), cpu idle (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 11.5 h: no stage log, cpu idle 0.0 cores, job 11.5 h (hung)
+- OPS-LANE 16:52 PST trend: intel3 scratch2 156675 MB.
