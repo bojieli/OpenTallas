@@ -85079,3 +85079,10 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-19 19:25 PST KV-PV-REBUILD 2026-12-20 04:00 UTC -- v4ne twin arm (P18c): NOT composable as a contained plan event (change only).
+  - The twin landing macro cl_i_vport_W_N_vo must clear >= 41 um to the die edge; gap = 26.352 + shift, so shift >= 14.85 um on the 0.27 grid.
+  - For every shift >= ~14 um, its footprint + tap clearance covers y >= ~1417 at x 54. The sanctioned override then moves tap clk_t112 (clock.taps[130]) below it, and every such site regrows the reset tree by one relay (735 -> 734, depth 12) with tap binding not equal.
+  - Tested sites: 12, plus override dry runs at -14.04 / -14.58 (gap fails) / -14.85 (gap passes).
+  - Evidence: plan_P18v4ne_c5_v4ne_clands/p18v_tools dry_twin_m14.*.out, p18c_g{1,2,3}.out.
+  - Moving the tap with a rebind (touches the reset tree) is ruled out, so no P18c plan, no bind.
+  - The live v4ne arm stays P18bp (d1 cleared, twin in place; prediction 4-6k from the twin's ~16%). If its resumed GRT is still > 999 from R2, the remaining lever is a reset-tree-aware tap move (owner question: is a one-relay reset regrowth with re-verified binding acceptable?), not a plan-only move.
