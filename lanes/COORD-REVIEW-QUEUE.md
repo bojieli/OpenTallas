@@ -85858,3 +85858,4 @@ Reviewer: independent read-only lane. Scratch: epyc10 /srv/opentallas-scratch2/c
   - epyc13 KV-PV-REBUILD/bind_P18v4ne_c5_v4ne_clands/proot: 'SKIP ... sealed source tree (proot holds .fork.json)'. Marker left alone. It stays for your carried decision on sealed trees (299 MB).
   - epyc8 /srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/view/tree (my plan lane's partial 912 MB copy, untouched since 12-19 15:27): 'SKIP ... inside a directory a running process or container uses: .../KV-AREA/hgiland/c5land'.
   - That path is the standard C5 view-tree location, and another lane's process holds c5land on epyc8, so no retry and no workaround. Left as is for FLEET-FIX / the owner of the c5land process.
+- 2026-12-19 21:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.

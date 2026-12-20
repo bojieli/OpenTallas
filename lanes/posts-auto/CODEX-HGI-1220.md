@@ -1,0 +1,1 @@
+- 2026-12-19 21:06 PST DONE [CODEX-HGI-1220] ot-run oth-ubuntu-961072-1797742599 on civil-redfish: rc=0 after 622 s, ended 05:06:58 env=wave+5, log /srv/opentallas-scratch2/claude/CODEX-HGI-1220/private-v8/chain_a1.live.log, cmd: --mem 64 --threads 16 --dir /srv/opentallas-scratch2/claude/CODEX-HGI-1220/kv3_hgi_v8_M9/gen/kv3_hgi_v8 --stage /srv/opentallas-scratch2/cla
