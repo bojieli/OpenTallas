@@ -84366,3 +84366,4 @@ REGISTER E14 48GiB 4t strict no spill after release. qwen_compute slw_stm_v1__cl
 - OPS-LANE 11:33 PST epyc13 canary 256 MB dsync: 4.624769086 s
 ## 2026-12-20 19:33:48 UTC
 REGISTER update VE_M private same-DB re-sign E14 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/vem-resign serial after parentview instead of 24GiB re-sign, strict pinned ot-run 96 GiB 8 threads, 1 GiB/1 thread 48h holder, canary and 600s stagger. Release flow-20261210-ei-s81 at 436f8c48328e, private scope of 11 inputs bound to full parent plan SHA 89fc95759163 and existing unchanged −40ps SDC, no count/promotion/export. No spill, prior balances and net 150 GiB. No duplicate.
+- OPS-LANE 11:34 PST trend: epyc10 scratch2 575831 MB (floor 50 GB), epyc14 scratch2 1838884 MB (floor 150 GB).
