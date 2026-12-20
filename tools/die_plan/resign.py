@@ -32,6 +32,7 @@ import socket
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 TAG_RE = re.compile(r'^flow-\d{8}-[a-z]+(?:-(qc|s81|head|kv|hbm))?$')  # = release_tree_plan.check_resign_tag
 SHA_RE = re.compile(r'^[0-9a-f]{40}$')
@@ -459,6 +460,85 @@ def run_cmds(kit, run_dir, tools, out, image, name, lec_netlist=None, mem='32g',
     return so, lec
 
 
+def antenna_record(a):
+    """Replay ONLY an already passing antenna measurement for identical routed bytes.
+    The unabridged check session is separately pinned because the route receipt stores only its tail."""
+    if not (a.auto and a.routed_db and a.source_record) or a.no_db_hash:
+        raise ResignError('--bound-antenna needs --auto, --routed-db, --source-record and DB hashing')
+    tools = Path(a.tools).resolve()
+    try:
+        for n in ('route_bind', 'post_edit_drc', 'route_geom', 'route_prehook', 'route_rule'):
+            if sha256(tools / (n + '.py')) != tag_file_sha(a.repo, a.tag, 'tools/die_plan/' + n + '.py'):
+                raise ResignError('unverified antenna verifier: ' + n)
+        # route_bind imports its sibling modules. Never accept a verifier from another checkout.
+        saved = sys.path[:]
+        try:
+            sys.path.insert(0, str(tools))
+            import route_bind as rb
+        finally:
+            sys.path[:] = saved
+        if any(Path(m.__file__).resolve().parent != tools for m in (rb, rb.PED, rb.G, rb.RP, rb.RULE)):
+            raise ResignError('wrong antenna verifier directory')
+        return verified_antenna(rb, a.routed_db, a.source_record, *a.bound_antenna)
+    except (OSError, ImportError, UnicodeError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        raise ResignError('invalid bound antenna evidence: %s' % exc) from exc
+
+
+def verified_antenna(rb, routed_db, source_record, source_sha, receipt_sha, log, log_sha):
+    odb = Path(routed_db).resolve()
+    base = odb.parent
+    receipt = base / rb.RECEIPT
+    parent = Path(source_record).read_bytes()
+    full = Path(log).read_bytes()
+    if (hashlib.sha256(parent).hexdigest() != source_sha or sha256(receipt) != receipt_sha
+            or hashlib.sha256(full).hexdigest() != log_sha):
+        raise ResignError('antenna source, route receipt or full log changed')
+    db = sha256(odb)
+    prior = json.loads(parent)
+    entries = [e for e in rb.receipts(base) if e.get('odb_sha256') == db]
+    if len(entries) != 1 or not rb.verified_entry(base, entries[0]):
+        raise ResignError('need one verified route receipt for the routed DB')
+    entry = entries[0]
+    ev = entry['evidence']
+    if (entry['kind'] != 'router' or entry['tool'] != 'route_bind check-only' or entry['odb'] != odb.name
+            or type(entry['drc']) is not int or entry['drc'] != 0
+            or type(entry['open_nets']) is not int or entry['open_nets'] != 0
+            or type(entry['nets_checked']) is not int or entry['nets_checked'] <= 0):
+        raise ResignError('not a clean check-only router receipt')
+    check_antenna_binding(prior, db, ev)
+    text = full.decode()
+    if (not text.startswith('OpenROAD ') or '[ERROR' in text or not text.rstrip().endswith('OT_CHECK_DONE')
+            or len(re.findall(r'(?i)\b(?:net|pin)\s+violations?\b', text)) != 2
+            or rb.check_antenna_count(text) != 0 or rb.check_antenna_count(full[-rb.LOG_TAIL:].decode(errors='replace')) != 0
+            or full[-rb.LOG_TAIL:] != (base / ev['log']).read_bytes()):
+        raise ResignError('incomplete, conflicting or nonzero check-only antenna log')
+    return dict(antenna_nets=0, source_record_sha256=source_sha, odb_sha256=db,
+                route_receipt_sha256=receipt_sha, check_log_sha256=log_sha, evidence=ev)
+
+
+def check_antenna_binding(so, db, ev):
+    """Require both the parent and the new sign-off to agree with the native router evidence."""
+    try:
+        route = so['route']
+        binding = route['binding']
+        gate = so['checks']['antenna']
+        drc = so['checks']['drc']
+        receipt = binding['receipt']
+        # Pre-#458 router receipts may omit the count. A conflicting measured count is never optional.
+        counts = (binding.get('antenna'), receipt.get('antenna'), drc.get('antenna_measured'))
+        if (so['verdict'] == 'SIGNED' and so['inputs']['odb_sha256'] == binding['odb_sha256'] == db
+                and binding['state'] == 'BOUND-RECEIPT' and receipt['kind'] == 'router'
+                and receipt['evidence'] == binding['evidence'] == ev
+                and gate['verdict'] == drc['verdict'] == 'PASS' and drc['odb_sha256'] == db
+                and all(x is None or (type(x) is int and x == 0) for x in counts)
+                and all(type(x) is int and x == 0 for x in
+                        (gate['count'], route['antenna_nets'], binding['drc'], route['drc'], receipt['drc'], drc['count']))):
+            return
+    except (KeyError, TypeError, AttributeError):
+        pass
+    raise ResignError('sign-off does not confirm the bound antenna and route evidence')
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -484,6 +564,9 @@ def main(argv=None):
             s.add_argument('--dry-run', action='store_true', help='print the commands only')
             s.add_argument('--auto', action='store_true', help='the unattended form (module doc)')
             s.add_argument('--lec-mem', default='32g', help='LEC container memory')
+            s.add_argument('--bound-antenna', nargs=4, metavar=('SOURCE_SHA', 'RECEIPT_SHA', 'CHECK_LOG', 'LOG_SHA'),
+                           help='--auto only: replay zero antenna from --source-record and the SHA-pinned full '
+                                'route_bind check-only session on --routed-db. Requires a tag with the native verifier.')
             s.add_argument('--source-record', help='signoff.json being re-signed: its FF reference is replayed when the kit '
                            'has no insertion_ff_ps of its own (ff_vclk_args)')
         else:
@@ -511,19 +594,42 @@ def main(argv=None):
             name = a.name or default_container_suffix(a.out)
             so, lec = run_cmds(a.kit, a.run_dir or os.path.join(a.kit, 'run'), a.tools, a.out, a.image, name,
                                a.lec_netlist, mem=a.lec_mem, superset=a.auto, source_record=a.source_record)
+            if a.bound_antenna:
+                witness = antenna_record(a)
+                record = Path(a.out).resolve() / 'antenna.json'
+                so.extend(['--record', str(record)])
+                if not a.dry_run:
+                    if any((record.parent / n).exists() for n in ('signoff', 'lec', 'PROVENANCE.json')):
+                        raise ResignError('bound antenna requires a fresh re-sign output')
+                    try:
+                        with record.open('x') as f:
+                            json.dump(witness, f, sort_keys=True)
+                        witness_sha = sha256(record)
+                    except OSError as exc:
+                        raise ResignError('cannot stage antenna record: %s' % exc) from exc
             if a.dry_run:
                 print(' '.join(so)); print(' '.join(lec)); return 0
             env = dict(os.environ, SIGNOFF_DOCKER=os.environ.get('SIGNOFF_DOCKER', 'docker'),
                        OT_FLOW_TAG=a.tag)   # COORD 11-02 (d): signed child ETMs count at the same flow tag
+            if a.bound_antenna:
+                env.update(OT_AUTO_EXPORT='0', OT_STAGE2_CLOSE='0', OT_SRC_COMMIT=tag_commit(a.repo, a.tag))
             for n, cmd in (('signoff', so), ('lec', lec)):
                 with open(os.path.join(a.out, n + '.log'), 'w') as log:
                     rc = subprocess.call(cmd, stdout=log, stderr=subprocess.STDOUT, env=env)
                 print('%s rc=%d %s' % (n, rc, time.strftime('%H:%M:%S')))
+                if a.bound_antenna and rc:
+                    raise ResignError('%s failed with exit %s' % (n, rc))
                 if n == 'signoff' and a.auto:   # no LEC slot on a re-sign that did not pass; the record says why
                     try:
                         so_rec = load(os.path.join(a.out, 'signoff', 'signoff.json'))
                     except Exception as e:
                         raise ResignError('no sign-off record (%s)' % e)
+                    if a.bound_antenna:
+                        signoff_sha = sha256(Path(a.out) / 'signoff/signoff.json')
+                        check_antenna_binding(so_rec, witness['odb_sha256'], witness['evidence'])
+                        if (so_rec['inputs'].get('record') != str(record)
+                                or so_rec['route'].get('antenna_source') != 'record:antenna_nets'):
+                            raise ResignError('sign-off did not consume the antenna record')
                     if so_rec.get('verdict') != 'SIGNED' and not needs_parent_only(so_rec):
                         raise ResignError('re-sign verdict %s, LEC not run' % so_rec.get('verdict'))
             d, lec_p = a.out, None
@@ -532,6 +638,13 @@ def main(argv=None):
         rec = build_record(d, a.kit, a.tag, repo=a.repo, tools=a.tools, build_commit=a.build_commit,
                            routed_db=a.routed_db, lec=lec_p, lane=a.lane, note=a.note, pincmp=a.pincmp,
                            hash_db=not a.no_db_hash, auto=a.cmd == 'run' and a.auto)
+        if a.cmd == 'run' and a.bound_antenna:
+            if (rec['routed_db_sha256'] != witness['odb_sha256'] or antenna_record(a) != witness
+                    or sha256(rec['resign_signoff']) != signoff_sha
+                    or not record.is_file() or sha256(record) != witness_sha):
+                raise ResignError('antenna evidence changed during re-sign')
+            rec['bound_antenna'] = witness
+            rec['resign_signoff_sha256'] = signoff_sha
     except ResignError as e:
         print('RESIGN NOT RECORDED: %s' % e, file=sys.stderr)
         return 1
