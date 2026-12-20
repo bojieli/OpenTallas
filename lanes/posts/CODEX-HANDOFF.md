@@ -609,3 +609,12 @@ af47f96b1caed8e963456f827203b47155012ab4c9e745dc9e05864fa49c2b49  iqroot-admitte
 079d12f09cf9798615aeeec82bb6327df061ac4f1a09eedfe7671f3c3f91336b  pathrc.tgz
 9702cb5227cfd521bed355843b7dac8f94b44254bb1d20e8fa7739f8c2c0a0fe  redistributed.tgz
 909d1790e0705bb0488bfb4e5b22ca19065ffb602d0c3ff3f7afa38067cffd0d  timing1220.tgz
+
+## 2026-12-20 10:20:26 UTC
+
+CLOSURE-QC-S clc6 predictive check. EXTRACTED lanes/evidence/CODEX-R88-1220/clc6-risk.tgz delta.log:1–7 and cap.log:1–6. 55990572de8b → be15f58e3f03 on untouched lane4 c_i[303,136,452] the launch moves <0.05 ps, capture unchanged, identical wire resistance, each loses 8.42–10.50 fF mutual C with a rerouted neighbor. Post-Q delay drops 7.30–7.97 ps. FF +0.813/+3.489/+6.669 → −6.497/−4.241/−1.307 ps. risk.log:2–4 all three rank top in the prior 0–10 ps cohort by coupling to the selected nets. ESTIMATE risk.log:13 check c_i[70] after i1. 11.898 fF coupling to net168090 and +6.086 ps before i1. Full post-ECO RCX remains necessary. No sibling wave or counting.
+0c0aeeda6ce27331abf0660bac39edd2e02e97b1708a7fdde8dcb23119d916fd  clc6-risk.tgz
+
+## 2026-12-20 10:21:52 UTC
+
+REGISTER private t72-anchor at epyc13 CODEX-LEAF-1220, 96 GiB 8 threads, image 0ccf995aeaef, LAYER_PROBE DO_NOT_COUNT. EXTRACTED t72-open run_grt.log:2073–2093 GP stopped with 20 dry band failures and oth-ubuntu-605549-1797760369 returned 2. East fixed-face bands inherited a 99.36 µm macro move. Local replay on that run’s 3_2 with corrected fixed-face bands 690009f50e8a and reset b0e04ac30688 seated 25198 mapped cells, 1480 reset flops, max 171.2 µm. Resume from matching synthesis as die_bays.tcl:135 consumes the changed landing placement at floorplan. No reuse of failed placement, no shared change. M11 GRT diagnostic, requires matched M9 and rebind before any adoption.
