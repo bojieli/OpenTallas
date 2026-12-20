@@ -2716,3 +2716,14 @@ Prediction: M11 total <= 999 is NOT claimed. The claim is that the H overflow at
 | iq_C__t1 | M9 | oth-ubuntu-1120397-1797748384 (epyc13) | LIVE, GRT | - | - | - | no (iqx M11 failed) |
 - **The BLOCKERS 3 -> 4** (dsdv_slice_c1x_C__t7, overflow 37,538+) is my t7x_m11 measurement arm: a registered watchdog stop, not unexpected. The real router size is GRT-9130 it9 = 86,400.
 - t1x_m11 (527, 5_1_grt.odb) is the first exact-view S81 dsdv arm through GRT <= 999. Routing it is a launch, so it waits for COORD.
+
+### 12-20 ~07:00Z COORD GO applied: t1x_m11 route launched; iqx M9 already ended
+- **t1x_m11 ROUTE: oth-ubuntu-1865411-1797764428 on epyc13** (stage 1: route, short scan, PG, export).
+  - Kit: a sha-verified copy (551 files) of intel2 m11regen/t1x_m11 at the same path. The root-owned grt_layer_check.err temp files are unreadable and were not copied.
+  - Resumed with the kit's own kit_resume: start=route, reused synth..grt ("STAGE_RESUME start step 5"). No config edit; M11 as built.
+  - 5_1_grt.odb f263bc047fda9a07 is unchanged after launch.
+  - Declared --mem 80 (the old t1 M11 route peak was 58.6 GB), 16 threads. epyc13 canary: 256 MB dsync 7.8 s.
+  - Holders: epyc13 copy dir oth-ubuntu-1864619-1797764427; intel2 original (the M11 GRT cite for the row) oth-ubuntu-1076284-1797763925. Both run 48 h; refresh within 24 h.
+- **iqx M9 arm (oth-ubuntu-1120397-1797748384): already ENDED before the stop order.** ITER_OVERFLOW watchdog, exit 21 (FAIL_route). GRT-0021 M9; GRT-9130 iteration 9 = 359,583.
+  - Nothing to stop; logs and the copy dir are kept.
+  - The live epyc13 iq container dpkit-dsdv_slice_iq_C__t1-4150249 is Codex's (CODEX-1220/iqx-v3), not mine.
