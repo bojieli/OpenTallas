@@ -573,6 +573,15 @@ if {[info exists ::env(OT_TAP_SPAN_UM)] && [string is double -strict $::env(OT_T
   set ct_span [expr {$::env(OT_TAP_SPAN_UM) * $ct_dbu}]
   puts "OT_CLOCK_TAPS sink region rule: cap pass and cap recheck keep every receiving tap inside W+H <= $::env(OT_TAP_SPAN_UM) um"
 }
+# Every move needs a destination below cap, including the last hop of
+# a cascade. Check actual loads each pass: total demand above capacity
+# does not rule out spare slots, and latch moves can reopen a full tap.
+proc ct_has_room {by cap} {
+  dict for {name sinks} $by {
+    if {[llength $sinks] < $cap} { return 1 }
+  }
+  return 0
+}
 set ct_span_refused 0
 if {[llength $ct_taps] >= 2} {
   set ct_by {}
@@ -626,7 +635,8 @@ if {[llength $ct_taps] >= 2} {
     }
     if {$over eq ""} break
     set on [lindex $over 0]
-    if {$ct_span > 0} {
+    set ct_room [ct_has_room $ct_by $ct_cap]
+    if {$ct_room && $ct_span > 0} {
       if {$pass == 0} {
         set ct_sbox [ct_span_init $ct_by]
       } else {
@@ -644,7 +654,7 @@ if {[llength $ct_taps] >= 2} {
     # extra distance of each sink to every other tap with room
     set ct_intermediate {}
     set cand {}
-    foreach it [dict get $ct_by $on] {
+    foreach it [expr {$ct_room ? [dict get $ct_by $on] : {}}] {
       if {[dict exists $ct_pinned $it]} continue
       set loc [[$it getInst] getLocation]; set x [lindex $loc 0]; set y [lindex $loc 1]
       set d0 [expr {abs($x - [lindex $over 2]) + abs($y - [lindex $over 3])}]
@@ -664,7 +674,7 @@ if {[llength $ct_taps] >= 2} {
       }
       if {$best ne "" && $bd <= $ct_lim} { lappend cand [list $bd $it $best] }
     }
-    if {![llength $cand] && [info exists ct_grp]} {
+    if {$ct_room && ![llength $cand] && [info exists ct_grp]} {
       # CLOCK-RESET 10-25: over-full tap of pinned groups -> move the WHOLE group (with its followers' sinks staying
       # on their own nets) that costs the least extra centroid distance to a tap with room for all of it
       set gbest ""; set gbd 0; set gtgt ""
@@ -702,7 +712,7 @@ if {[llength $ct_taps] >= 2} {
         continue
       }
     }
-    if {![llength $cand] && $ct_cascade} {
+    if {$ct_room && ![llength $cand] && $ct_cascade} {
       # CT_CASCADE (TAP-GRID-R2 11-21, FABLE-VISUAL-0030 cause 5; opt-in OT_TAP_CAP_CASCADE=1, set by plan clock.tap_grid or
       # clock.tap_cap_cascade): the one-hop pass above fills the near neighbours of a dense tap to the cap first, and then the
       # dense tap keeps its excess because every tap in reach is full (KV pc_v3 clk_t4 10,960 / cap 1,200 beside clk_t2 46 and
@@ -1242,10 +1252,11 @@ if {[llength $ct_taps] >= 2 && $ct_cap > 0} {
     }
     if {$over eq ""} break
     set on [lindex $over 0]
-    set ct_sbox [expr {$ct_span > 0 ? [ct_span_init $ct_by] : {}}]
+    set ct_room [ct_has_room $ct_by $ct_cap]
+    set ct_sbox [expr {$ct_room && $ct_span > 0 ? [ct_span_init $ct_by] : {}}]
     set excess [expr {[llength [dict get $ct_by $on]] - $ct_cap}]
     set cand {}
-    foreach it [dict get $ct_by $on] {
+    foreach it [expr {$ct_room ? [dict get $ct_by $on] : {}}] {
       if {[dict exists $ct_pinned $it] || [dict exists $ct_hcap $it] || [dict exists $ct_inu $it]} continue
       if {![catch {[[$it getInst] getMaster] isBlock} ct_isb] && $ct_isb eq "1"} continue
       set mem [list $it]

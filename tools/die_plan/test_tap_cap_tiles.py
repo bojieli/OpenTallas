@@ -83,6 +83,29 @@ def test_seeded_cascades(tmp_path, old=None):
         compare(tmp_path, body, env, old)
 
 
+@pytest.mark.parametrize("span,cascade", [(0, 0), (0, 1), (50, 1)])
+def test_full_taps_skip_location_searches_but_keep_warnings(tmp_path, span, cascade):
+    # Nearest assignment reads each location once. Both cap passes see full
+    # taps, even when the first pass retries with a larger spill radius.
+    body, env = inputs([(0, 0), (10, 0), (20, 0)], [(0, 0)] * 5 + [(10, 0)] * 3 + [(20, 0)] * 2,
+                       2, 10, 20)
+    trace = TRACE.replace('return $::X($name)', 'puts "LOCATION $name"; return $::X($name)')
+    env += f'\nset ::env(OT_TAP_SPAN_UM) {span}\nset ::env(OT_TAP_CAP_CASCADE) {cascade}'
+    out, _, report = taps.run(tmp_path, trace + body, env)
+    assert out.count('LOCATION ') == 10
+    assert out.count('spill reach 20') == 2
+    assert out.count('no tap with room within 10 um') == 2
+    assert out.count('WARN CAP_AFTER_HOP_LATCH') == 2
+    assert report['over_cap'] == ['clk', 'clk_t1']
+
+
+def test_capacity_shortfall_still_fills_last_slot(tmp_path):
+    body, env = inputs([(0, 0), (10, 0)], [(0, 0)] * 6 + [(10, 0)], 2, 10, 20)
+    out, _, report = compare(tmp_path, body, env)
+    assert report['sinks'] == {'clk': 5, 'clk_t1': 2}
+    assert '1 sinks re-assigned' in out
+
+
 if __name__ == '__main__':
     import tempfile
 
