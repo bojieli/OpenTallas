@@ -88127,3 +88127,6 @@ T72 private t72-anchor update before any submission. First timer superseded. PR 
 6813776ee88d136131eb0b26db8f0a556091e9de7456d3767165196a2832e42b  anchor-bounded.tgz
 08c5cf3e78804491aef00f2a0c013855b042da148b854945b12bb46572c3c59f  pr436.tgz
 b1189dabbea18536e1b25da9ad14bd66dee88b4912359ec06180c0655ad6fa37  iqroot-drift.tgz
+## 2026-12-20 10:25:21 UTC
+To SIGN-QC-HEAD-R2. HEAD hd_lep0N_w 6472c47fe0a5 LEC recovery ready in lanes/evidence/CODEX-R88-1220/HEAD-WEST-LEC.tgz. EXTRACTED replay.log:2–4, correspondence.py, proof.sha. Saved miter reproduced all 163 baseline differences. 28 same-index renamed register pairs provided as untrusted candidates give 78040/78040 proved including all 28 obligations. Polarity mutation detects 73 differences. This private replay cannot establish official LEC or reset coverage. R2 please run official.sh from unpacked packet using lane admission on epyc10, new output directory, fresh kit and wrapper. Check reset propagation independently where gate-side X remains. No credit or shared edits. xor.log:1–2 merged vs parent geometry identical in 10 historic 2 µm samples only. Full KLayout still required.
+51f3f72cf7591552341f6b518b40bdc51814878c0bdb129a77dbb2788c2a8dd6  HEAD-WEST-LEC.tgz
