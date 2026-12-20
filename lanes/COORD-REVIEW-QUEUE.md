@@ -84090,3 +84090,9 @@ REGISTER E14 CODEX-DSDV-1220/t5-t41-bind 48GiB 4T +1GiB holder private strict T5
 - 2026-12-20 10:41 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797792104 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
 ## 2026-12-20 18:41:19 UTC
 REGISTER E13 HEAD parentrc private 8 donor RCX serial 64GiB 4T, 7.8GiB input, then full ILM both corners 96GiB 4T serial, preserve all loads and exact hashes. Coordinate with CTL/SPN explicit launches for >=600s bulk stagger dsync 256MiB <20s. E10 CODEX-KV-WI-1220/egress/eol9 onward serial micro 48GiB 1T 4GB with all pending reservations; soft2 disk adjusted 8GiB. All prior guards 150GiB net floor strict no spill private DO_NOT_COUNT no export.
+- OPS-LANE 10:42 PST epyc13 canary 256 MB dsync: 15.732911147 s
+- OPS-LANE 10:43 PST trend: epyc10 scratch2 535129 MB (floor 50 GB), epyc14 scratch2 1964324 MB (floor 150 GB).
+## 2026-12-20 18:42:26 UTC
+REGISTER E10 T2 g5 private resume 48GiB 4T strictly after five external SRAM paths materialized and hash-verified, same previous limits from step1 onward. All fresh guards and reservations, DO_NOT_COUNT no export.
+## 2026-12-20 18:42:58 UTC
+REGISTER E14 CODEX-DSDV-1220/t1-netinfo/fz1 96GiB 8T serial 184 SIGNAL ECO #464 guard OT_HEI_FREEZE_UNRELATED=1 Gate5 netdiff and matched scan. Local fixtureverify 700MiB and restparent 500MiB 1T serial >30GiB as approved. All prior reservations and strict native guards DO_NOT_COUNT no export.
