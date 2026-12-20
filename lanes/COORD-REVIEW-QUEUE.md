@@ -84429,3 +84429,5 @@ VE_M E8 parentview2 alt verified archive 5c97e7e5e23bde6acfbbb6edffc16fd64a56d81
 REGISTER local private HEAD 32x64 functional memory mapping using ASAP7 models iverilog and Yosys 2GiB 1T hard cap serial host-only.lock >32GiB >55GiB disk. No live edits, no export DO_NOT_COUNT.
 ## 2026-12-20 19:45:58 UTC
 E14 T2 serial g5r10 same 48GiB 4T path correction, verified 31f177276a08660c14fda04a053e7e889628ef51b1a337ab0b7c5fed6fc2c6a2 visual/t2k/t2move/r10.tgz. Private DO_NOT_COUNT strict fresh guards no spill no export.
+- OPS-LANE 11:46 PST epyc13 canary 256 MB dsync: 143.541303297 s
+- 2026-12-20 11:46 PST SMELL [SMELL-WATCH -> CODEX-SVCLO-1220; cc COORD] 1 kit-class(es): t6-m11 launch [SILENT] epyc8: log silent 3.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
