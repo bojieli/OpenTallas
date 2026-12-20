@@ -1,1 +1,2 @@
 - 2026-12-19 19:43 PST DONE [CODEX-COLL-1220] ot-run oth-ubuntu-2039456-1797737941 on mighty-parakeet: rc=0 after 257 s, ended 03:43:14, log none, cmd: --mem 48 --threads 8 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/CODEX-COLL-1220 -- bash prep.sh
+- 2026-12-19 19:45 PST DONE [CODEX-COLL-1220] ot-run oth-ubuntu-2114665-1797738095 on mighty-parakeet: rc=0 after 205 s, ended 03:44:58, log none, cmd: --mem 16 --threads 8 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/CODEX-COLL-1220 -- bash deck.sh
