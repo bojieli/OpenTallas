@@ -1226,6 +1226,7 @@ KV	kv3_pv_v3ne	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 
 KV	kv3_pv_v4	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v4e	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v4n	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
+KV	kv3_pv_v4ne	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v5	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v5e	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v5n	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
@@ -1270,6 +1271,7 @@ KV	kv3_pc_v1__cl7f648944__r8e7d31598	record-DRC-rule FAIL	record DRC rule FAIL: 
 KV	kv3_pc_v1__cl7f648944__r8f64f1de3	record-DRC-rule FAIL	record DRC rule FAIL: 56 real DRC candidate(s) (class A 1122, class B 0) of 1405 markers (router 0)	KV-PC	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
 KV	kv3_pv_v2ne	record-DRC-rule FAIL	record DRC rule FAIL: 60 real DRC candidate(s) (class A 2363, class B 0) of 2851 markers (router 0)	KV-PV	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
 KV	kv3_pv_v3e	record-DRC-rule FAIL	record DRC rule FAIL: 45 real DRC candidate(s) (class A 1518, class B 0) of 1801 markers (router 0)	KV-PV	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
+KV	kv3_pv_v4ne	record-DRC-rule FAIL	record DRC rule FAIL: 44 real DRC candidate(s) (class A 1653, class B 0) of 2083 markers (router 0)	KV-PV	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
 KV	kv3_pv_v6	record-DRC-rule FAIL	record DRC rule FAIL: 33 real DRC candidate(s) (class A 1472, class B 0) of 1877 markers (router 0)	KV-PV	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
 KV	kv3_pv_v8e	record-DRC-rule FAIL	record DRC rule FAIL: 18 real DRC candidate(s) (class A 1092, class B 0) of 1342 markers (router 0)	KV-PV	ECO	the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify	routed
 KV	kv3_hg	router-DRC>0	router DRC 3	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed

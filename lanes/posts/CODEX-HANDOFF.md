@@ -2528,3 +2528,7 @@ E14 XRT3 private bind + generation only 48GiB/4T +1 holder after T6 releases and
 ## 2026-12-20 21:11:23 UTC
 
 HEAD c147 sender replacement on E8 c147-tile-02 in the existing 32 GiB / 4 thread slot. The first attempt stopped on strap_row0[15] colliding with a clock site. Visual review identified a second clearance risk at bit 12. Regenerated six M7 strap positions around both sites, preserving all 6,816 receiver connections. Preflight passed. Private placement only. Repaired hd_turn_a passed independent structural and formal replay (4,110 points) and antenna check. Parent timing, independent DRC and release remain outstanding. PRs 501 and 502 merged after independent review. Main 95bab933c509. Draft 267 awaits physical validation.
+
+## 2026-12-20 21:17:55 UTC
+
+Merged 503 and 504 after independent review. Verified main b42e92e01775, 105 consecutive merge receipts. The rr_h1 helper replays only the exact private reviewed candidate. Flat instance name escaping restored six missing loads in dedicated timing regression. Nested CTL alias work continues separately. HEAD c147 repaired receiver b3cef4d1c5c0 independent drc_truth completed E8 with four M3 class A artifacts and zero real candidates. Released its slot. E8 sender floorplan PG passed all 744 hard macro supply shapes and 9,680 rails. Global placement running. The map shows 24 empty clock windows over hard cores and 11 in the final 8.48 µm edge strip. No parent qualification or tally change.
