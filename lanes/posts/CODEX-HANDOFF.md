@@ -1378,3 +1378,32 @@ REGISTER HEAD-C5-SO-1220 epyc13 /srv/opentallas-scratch2/claude/CODEX-HDSPN-1220
 
 REGISTER epyc13 /srv/opentallas-scratch2/claude/CODEX-S81-COL-S3C-1220, private scoped strict bind3 cl911743eb and cl574cc59d__pv3d0d4d97. S3c 17d9b6d37285, source_s81_formG2g_nonsvc_1203 manifest 424ae0f88ee5, E8 cached elaboration dd9b1b38807600f62f26fe2d32b2a285e4844950debeb9e94f3568c39b31f9ab, rt 6a0a1b3e220a. Isolated strict bind via current tools. Controls 574-control and 911-control, variant 911-south. M9 stack13 without extra grant. 911 candidate preserves bit order and moves 5525 interior FT0 sites 37.8 µm away from north frame corridor, historical 374/376 diagnostic units near x700..800. DO_NOT_COUNT.
 REGISTER replace epyc14 staging with epyc9 /srv/opentallas-scratch2/claude/CODEX-DSDV-1220/t6-west same strict guards 64 GiB 8 threads + 1 GB holder, no duplicate. REGISTER private epyc8 /srv/opentallas-scratch2/claude/CODEX-HOSTE-1220-cQPH0Iwf strict-host no-spill 14GiB disk 20 1 thread, sequential control and candidate 3bc2808210f1 df4946754fa0 ddc6459f2062 geometry hashes required. No count or ledger changes.
+
+## 2026-12-20 16:40:55 UTC
+
+REGISTER private PVSO M11 structural trial epyc14 CODEX-SVCHI-1220/pvchan 144GB 8T 45GB disk via strict ot-run no spill. Four upper hard cores and four SRAMs move north by 51.84µm (192 rows) within existing outline. Q/Y row gap grows 8.64 to 60.48µm. Same macros as M11 source. LAYER_PROBE DO_NOT_COUNT OT_AUTO_EXPORT=0.
+REGISTER epyc8 CODEX-HEAD2-1220 private checks full DRC and connectivity hd_host_w 48 GiB 8 threads, hd_mesh 64 GiB 8 threads, ot-run strict-host no spill. DO_NOT_COUNT. Original 13 marker boxes reproduced on prior clips, trial requires full checks and timing.
+
+## 2026-12-20 16:41:24 UTC
+
+REGISTER epyc10 private ODB clip readback ot-run 48GiB 1T ≤6G output /srv/opentallas-scratch2/claude/CODEX-KV-WI-1220. Wi M3/M5 common via y range empty by 2nm. No live edits or exports.
+REGISTER C3x epyc10 CODEX-DSDV-1220/c3x-west strict-host 64GiB 8T +1GB holder. Keep rank 1, move following three 595-bit rows west. Max nominal group L1 399.07 to 391.00 µm. Private DO_NOT_COUNT OT_AUTO_EXPORT=0.
+
+## 2026-12-20 16:41:34 UTC
+
+VE_M epyc14 additional launch receipt. Original source unchanged.
+e02ef3fc5f4de95241e91f3c1c97585fa3f3988f77a91ab365c2364519e3b257  visual/t72root/live/vsnext/scan-aware.tgz
+
+## 2026-12-20 16:42:00 UTC
+
+REGISTER epyc8 CODEX-HEAD2-1220 paired hd_host_w and hd_mesh candidate vs original fresh RCX and TT/FF timing, 32 GiB 4 threads per unit/version sequential corners. Private trial only, identical patch generation on epyc8 under existing resource limits. No adoption.
+REGISTER epyc8 CODEX-SVCLO-1220/split-gate scope T4/T6 only private canonical row_gate.py --cow 64GiB 8T 48GiB bind strict host no spill. Gate taps and reset assignments change, so a fresh bind is required. No changes to sealed sources or ledgers.
+
+## 2026-12-20 16:42:09 UTC
+
+REGISTER epyc8 /srv/opentallas-scratch2/claude/CODEX-1220/nh-kvlp-row 64GB 6T private guarded S3c row_gate for LEPE, LEPW, KV512 and NH selector. Strict-host no spill, no production changes.
+
+## 2026-12-20 16:42:20 UTC
+
+VE_M epyc14 launched oth-ubuntu-3782846-1797784906. Only isolated KLayout deck and read-only short scan excluded from epyc14 launcher guard.
+4ec8fb28cab86f2aac021619929a02b2a27d27563ef3d26d9b4efeae56ceadcc  visual/t72root/live/vsnext/deck-aware.tgz
