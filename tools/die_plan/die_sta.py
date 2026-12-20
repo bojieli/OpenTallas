@@ -1151,9 +1151,38 @@ def sdc_clock_ports(sdc):
         return None
     text = Path(sdc).read_text(errors="replace").replace("\\\n", " ")
     out = set()
+    # A clock declaration is evidence only when its entire target is literal.
+    # Generated SDC uses either a single get_ports or a list of such selections.
+    name = r"[A-Za-z_][A-Za-z0-9_./]*(?:\[\d+\])?"
+    literal = re.compile(rf"\[\s*get_ports\s+(?:-quiet\s+)?(?:\{{\s*({name}(?:\s+{name})*)\s*\}}|({name}))\s*\]")
+    clock_name = r'(?:[\w./-]+|\{[\w./-]+\}|"[\w./-]+")'
+    period = r"(?:[\d.eE+-]+|\$[A-Za-z_]\w*|\$\{[A-Za-z_]\w*\})"
+    options = re.compile(rf"create_clock(?:\s+(?:-name\s+{clock_name}|-period\s+{period}"
+                         r"|-waveform\s+\{[\d.eE+\s-]+\}|-add))*\s+")
     for line in text.splitlines():
-        if line.strip().startswith("create_clock"):
-            out.update(re.findall(r"get_ports\s+\{?([^}\]\s]+)\}?", line))
+        for command in line.split(";"):
+            command = command.strip()
+            if command.startswith("#"):
+                break
+            prefix = options.match(command)
+            if not prefix:
+                continue
+            target = command[prefix.end():]
+            many = re.fullmatch(r"\[list\s+(.+)\]", target)
+            if many:
+                target = many.group(1).strip()
+            names = set()
+            while target:
+                m = literal.match(target)
+                if not m:
+                    break
+                names.update((m.group(1) or m.group(2)).split())
+                if m.end() == len(target):
+                    out.update(names)
+                    break
+                if not many or not target[m.end()].isspace():
+                    break
+                target = target[m.end():].lstrip()
     return out or None
 
 
