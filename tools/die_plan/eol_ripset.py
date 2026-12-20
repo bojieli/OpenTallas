@@ -2,7 +2,8 @@
 """EOL-RIPSET 12-16: a unit's drc_truth keep-all marker list -> the inputs of the frozen-net rip-and-reroute (HEAD-DRC-REPAIR fixfz.sh).
 
 Class handled: the TWO-NET Lef58EolKeepOut marker that drc_truth keeps as a real candidate (the EOL net and the blocker net are both
-named in the marker's srcs).  Rule (COORD 12-16): rip BOTH nets of the marker; a marker with a clock net is SKIPPED with the reason (the clock
+named in the marker's srcs).  POWER and GROUND nets always stay frozen, even with clock overrides.
+Rule (COORD 12-16): rip BOTH nets of the marker; a marker with a clock net is SKIPPED with the reason (the clock
 is frozen) unless ECO_ALLOW_CLOCK=1 is set deliberately (env or --allow-clock).  Same-net keep-out markers (own-metal cover) are not this tool's
 class; they are reported as `not_this_class` and never ripped.
 
@@ -86,6 +87,12 @@ def real_marker_ids(marks, rules=(RULE,)):
         if T.classify(patches + [m])["real_candidates"] - base == 1:
             out.add(i)
     return out
+
+
+def is_supply(name, info):
+    """Older netinfo lacks sig_type. Recognize conventional rail names there too."""
+    return ((info.get(name) or {}).get("sig_type") in ("POWER", "GROUND")
+            or name.rsplit("/", 1)[-1].upper() in ("VDD", "VSS", "VCC", "GND"))
 
 
 def is_clock(name, info):
@@ -194,9 +201,12 @@ def plan(marks, netinfo, allow_clock=False, default_top=DEFAULT_TOP, block=False
             row.update(action="not_this_class", why="%d net(s) in srcs (same-net keep-out is the own-metal-cover class, not ripped here)" % len(ns))
         if kind is not None:
             missing = [n for n in ns if n not in info]
+            supplies = [n for n in ns if is_supply(n, info)]
             clk = [n for n in ns if is_clock(n, info)]
             if missing:
                 row.update(action="skipped", why="net not found in the netinfo/odb: %s" % ",".join(missing))
+            elif supplies:
+                row.update(action="skipped", why="supply net %s is frozen" % ",".join(supplies))
             elif clk and not allow_clock and not allow_clock_leaf:
                 row.update(action="skipped", why="clock net %s is frozen (set ECO_ALLOW_CLOCK=1 to rip it deliberately)" % ",".join(clk))
             elif clk and not allow_clock and any(leaf_problem(n, info) for n in clk):
@@ -218,6 +228,8 @@ def plan(marks, netinfo, allow_clock=False, default_top=DEFAULT_TOP, block=False
         for n in frozen_neighbours(m, row["spots"], set(ripped)):
             if n not in info:
                 notes.append("frozen neighbour %s sits in the block spot of marker %d but is not in the netinfo: not ripped, check the merged short scan" % (n, row["index"]))
+            elif is_supply(n, info):
+                notes.append("frozen supply neighbour %s at marker %d stays untouched" % (n, row["index"]))
             elif is_clock(n, info) and not allow_clock and not (allow_clock_leaf and leaf_problem(n, info) is None):
                 notes.append("frozen CLOCK neighbour %s sits in the block spot of marker %d: not ripped (frozen), check the merged short scan" % (n, row["index"]))
             else:
@@ -329,6 +341,10 @@ def netinfo_from_odb(odb_path, marks):
         net = blk.findNet(n) or blk.findNet(n.replace("\\", ""))
         if net is None:
             continue
+        sig_type = str(net.getSigType())
+        out[n] = dict(sig_type=sig_type, clock=sig_type == "CLOCK", top_wire="", top_guide="")
+        if is_supply(n, out):
+            continue  # A rail can have hundreds of thousands of terminals.
         top = 0
         w = net.getWire()
         if w:
@@ -351,7 +367,7 @@ def netinfo_from_odb(odb_path, marks):
             else:
                 raise RuntimeError("wire decoder exceeded opcode count")
         gt = max([lvl(g.getLayer().getName()) for g in net.getGuides()] or [0])
-        out[n] = dict(clock=str(net.getSigType()) == "CLOCK", top_wire="M%d" % top if top else "", top_guide="M%d" % gt if gt else "")
+        out[n].update(top_wire="M%d" % top if top else "", top_guide="M%d" % gt if gt else "")
         out[n].update(clock_load_info(net))
     mg = 0
     for net in blk.getNets():
