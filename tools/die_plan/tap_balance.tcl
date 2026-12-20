@@ -588,6 +588,7 @@ proc tb_bound_guard {m} {
   foreach n $undo {
     set c [dict get $tb_last $n]
     tb_undo $n $c
+    if {[info exists ::tb_caps] && [dict exists $::tb_caps $n]} { dict incr ::tb_used $n -[llength [lindex $c 2]] }
     dict set tb_ncap $n [expr {[llength [lindex $c 2]] - 1}]
     incr tb_undone
     puts "OT_TAP_BOUND $n max [format %.0f [lindex [dict get $m $n] 2]] > bound [format %.0f $lim] ps after [llength [lindex $c 2]] stage(s): chain removed, next pad <= [dict get $tb_ncap $n]"
@@ -596,6 +597,56 @@ proc tb_bound_guard {m} {
   set tb_last {}
   return 1
 }
+# OT_TAP_MEASURED_CAP is a placement-only experiment. Each comma-separated row is
+# tap:source_signature:raw_mean:raw_min:raw_max:sinks:target:window:grt_min:stages:cap.
+# Use the reviewed control's routed minimum and connected placement stage count.
+# A tap mean alone can hide early sinks. Never move core siblings with a flop tree.
+proc tb_cap_source {n v} {
+  global tb_blk tb_clat
+  set bt [lindex $v 4]
+  set bb [$bt getBBox]
+  set pins [lsort [tb_sinks [$bt getNet]]]
+  if {[llength $pins] != [lindex $v 3] || [llength [lsort -unique $pins]] != [llength $pins]} {
+    error "OT_TAP_MEASURED_CAP incomplete sink measurement on $n"
+  }
+  foreach p $pins {
+    if {[dict exists $tb_clat $p]} { error "OT_TAP_MEASURED_CAP core sink $p on $n" }
+  }
+  set key [list [$tb_blk getName] $n [$bb xMin] [$bb yMin] [$bb xMax] [$bb yMax] $pins]
+  return [lindex [exec sha256sum << $key] 0]
+}
+proc tb_cap_init {m} {
+  global tb_grt tb_tag tb_conv tb_guard tb_win tgt
+  set res {}
+  if {$tb_grt || ![info exists ::env(OT_TAP_MEASURED_CAP)]} { return $res }
+  set spec $::env(OT_TAP_MEASURED_CAP)
+  if {$spec eq "" || $tb_tag ne "" || $tb_conv || !$tb_guard} {
+    error "OT_TAP_MEASURED_CAP requires the ordinary guarded placement pass"
+  }
+  foreach row [split $spec ,] {
+    set fields [split $row :]
+    lassign $fields n signature mean lo hi sinks target window routed stages cap
+    if {[llength $fields] != 11 || ![regexp {^clk_t[1-9][0-9]*$} $n] ||
+        ![regexp {^[0-9a-f]{64}$} $signature] || ![dict exists $m $n] || [dict exists $res $n]} {
+      error "OT_TAP_MEASURED_CAP invalid or repeated row $row"
+    }
+    foreach f [lrange $fields 2 end] {
+      if {![regexp {^(0|[1-9][0-9]{0,7})$} $f]} { error "OT_TAP_MEASURED_CAP invalid number on $n" }
+    }
+    set v [dict get $m $n]
+    if {$target != $tgt || $window != $tb_win || $routed <= $tgt + $tb_win ||
+        $cap < 1 || $cap >= $stages || $sinks < 1 || $sinks != [lindex $v 3] ||
+        [format "%.0f:%.0f:%.0f" {*}[lrange $v 0 2]] ne "$mean:$lo:$hi" ||
+        [tb_cap_source $n $v] ne $signature} {
+      error "OT_TAP_MEASURED_CAP stale or unsafe row for $n"
+    }
+    dict set res $n $cap
+    puts "OT_TAP_MEASURED_CAP $n source $signature, prior $stages stages, routed minimum $routed ps, cap $cap"
+  }
+  return $res
+}
+set tb_caps {}
+set tb_used {}
 proc tb_tap_pass {it} {
   global tb_blk tb_master tb_target tb_win tb_tol tb_tag tb_grt tb_added tgt tb_conv tb_cwin tb_raise tb_price tb_prev tb_coreonly
   global tb_cdirect tb_cdmax tb_slowest tb_slow_max tb_ncap tb_last
@@ -638,6 +689,7 @@ proc tb_tap_pass {it} {
     }
     set tb_prev {}
   }
+  if {$it == 0 && [info exists ::env(OT_TAP_MEASURED_CAP)]} { set ::tb_caps [tb_cap_init $m] }
   puts "[tb_line "OT_TAP_BALANCE[expr {$tb_grt ? { GRT} : {}}] it$it target [format %.0f $tgt]:" $m]"
   set todo 0
   tb_begin
@@ -655,6 +707,11 @@ proc tb_tap_pass {it} {
     # TAP-GRID-2130 converge: a core-only early tap (clk_c<k>) is not padded at its port (a port-side pad drives the whole port -> core
     # wire: KV pv v8c 82 ps a stage, clk_c14 209 -> 373 against 250); the core pass pads in front of the pin instead (short net)
     if {$tb_conv && [string match clk_c* $n] && [dict exists $tb_coreonly $n]} continue
+    if {[info exists ::tb_caps] && [dict exists $::tb_caps $n]} {
+      if {![dict exists $::tb_used $n]} { dict set ::tb_used $n 0 }
+      set left [expr {[dict get $::tb_caps $n] - [dict get $::tb_used $n]}]
+      if {$left <= 0} continue
+    }
     set todo 1
     # ~18 ps per BUFx4 stage on a short local net; insert 3/4 of the estimate per pass and re-measure
     if {$tb_conv && [dict exists $tb_price $n]} {
@@ -667,6 +724,7 @@ proc tb_tap_pass {it} {
       if {[dict get $tb_ncap $n] < 1} continue
       set nb [expr {min($nb, [dict get $tb_ncap $n])}]
     }
+    if {[info exists ::tb_caps] && [dict exists $::tb_caps $n]} { set nb [expr {min($nb,$left)}] }
     if {[tb_name_taken "tap $n pass $it" "${n}_tb${tb_tag}${it}" $nb]} continue
     if {$tb_conv} { dict set tb_prev $n [list [lindex $v 0] $nb] }
     set bt [lindex $v 4]
@@ -694,6 +752,10 @@ proc tb_tap_pass {it} {
       $inst setPlacementStatus PLACED
       set prev $nxt
       incr tb_added
+    }
+    if {[info exists ::tb_caps] && [dict exists $::tb_caps $n]} {
+      dict incr ::tb_used $n $nb
+      puts "OT_TAP_MEASURED_CAP $n pass $it stages [llength $tb_ci], retained [dict get $::tb_used $n]"
     }
     dict set tb_last $n [list $root $tree $tb_ci $tb_cn]
   }
