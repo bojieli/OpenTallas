@@ -90,6 +90,7 @@ The append is atomic (temp file + rename, under a flock of the directory); the b
 are.  Read-only on the build hosts: the kit is read locally, else over `ssh HOST`."""
 import argparse
 import calendar
+import csv
 import fcntl
 import glob as globmod
 import hashlib
@@ -1007,7 +1008,43 @@ COUNTED_TEXT = "counted (M11 exception: strict M9 pair, own 6_final.odb)"      #
 FINAL_DB = "6_final.odb"
 
 
-def counted_args(args, fs, kit, unit):
+HUB_TALLY = "/srv/opentallas-scratch2/claude/hub-coord/lanes/STAGE1-TALLY.tsv"
+
+
+def relay_final(src, dst, hub, kit, log, mp, unit, die):
+    """Verify a routed export on another host against the original arm and the published Stage 1 tally."""
+    if unit != os.path.basename(kit) or not dst.host or dst.host == src.host:
+        raise Refused("RELAY", "need a different destination host and the exact kit unit")
+    base = os.path.dirname(placed_db(kit))
+    for path in [os.path.join(kit, "config.mk"), log, mp] + [
+            os.path.join(base, name + ext) for name in ("4_cts", "5_1_grt") for ext in (".odb", ".sdc")]:
+        digest = src.sha256(path)
+        if not digest or digest != dst.sha256(path):
+            raise Refused("RELAY", "source and destination need identical " + path)
+    raw = dst.read(os.path.join(kit, "stage1/signoff.json"))
+    tally = hub.read(HUB_TALLY)
+    if not raw or not tally:
+        raise Refused("RELAY", "missing destination Stage 1 record or hub tally")
+    try:
+        rows = csv.DictReader((ln for ln in tally.decode().splitlines() if not ln.startswith("#")), delimiter="\t")
+        found = [r for r in rows if r["unit"] == unit and r["die"] == die]
+        record_sha = hashlib.sha256(raw).hexdigest()
+        if len(found) != 1 or found[0]["stage1"] != "yes" or found[0]["record"] != record_sha:
+            raise Refused("RELAY", "need a unique hub Stage 1 row matching the exported record")
+        record = json.loads(raw)
+        inputs = record["inputs"]
+        final = os.path.join(base, FINAL_DB)
+        db = found[0]["odb_sha256"]
+        if not (record["stage"] == 1 and record["name"] == "dp_" + unit and record["max_layer_used"] == "M11"
+                and inputs["kit"] == kit and inputs["odb"] == final and inputs["odb_sha256"] == db
+                and re.fullmatch(r"[a-f0-9]{64}", db) and dst.sha256(final) == db):
+            raise Refused("RELAY", "Stage 1 record, layer, kit or full database digest mismatch")
+    except (ValueError, TypeError, KeyError, csv.Error) as e:
+        raise Refused("RELAY", "malformed Stage 1 evidence: %s" % e) from e
+    return db, record_sha
+
+
+def counted_args(args, fs, kit, unit, relay_db=None):
     """--counted: -> the sha256 of the M11 kit's own 6_final.odb, or None when --counted is not given.  A COUNTED exception grants (tally_marks.granted, rule #259) only a row whose
     counted column starts `counted`, die is set, layer is M11 and db_sha12 is a prefix of the COUNTED database's sha: so --db must be 12 lower-case hex digits and equal the first 12
     of the kit's own 6_final.odb (a database the writer hashes itself, never a sha the caller types).  Only with --supersede (a counted row replaces an arm row of the same unit)."""
@@ -1022,7 +1059,7 @@ def counted_args(args, fs, kit, unit):
     if (args.die or "").strip() in ("", "-"):
         raise Refused("COUNTED", "--counted needs --die: a counted row with no die is a wildcard")
     final = os.path.join(kit, "run/results/asap7/dp_%s/base/%s" % (os.path.basename(kit.rstrip("/")), FINAL_DB))
-    h = fs.sha256(final)
+    h = relay_db if relay_db is not None else fs.sha256(final)
     if h is None:
         raise Refused("COUNTED", "no %s: the M11 kit has no exported database to count (%s)" % (FINAL_DB, fs.where(final)))
     if not h.startswith(args.db):
@@ -1035,6 +1072,9 @@ def build_row(args, fs=None, fs9=None):
     kit, kit9 = args.kit.rstrip("/"), args.m9_kit.rstrip("/")
     fs = fs or Fs(args.host)
     fs9 = fs9 or Fs(args.m9_host if args.m9_host is not None else args.host)
+    final_host = getattr(args, "final_host", None)
+    if final_host is not None and (not getattr(args, "counted", False) or getattr(args, "provisional", None) is not None):
+        raise Refused("RELAY", "--final-host requires a counted full row")
     tokens = unit_tokens(kit)
     if not tokens:
         raise Refused("UNIT", "%s is not a kit directory <arm>/gen/<unit> with a grantable name: a row for a lane or arm dir "
@@ -1081,12 +1121,20 @@ def build_row(args, fs=None, fs9=None):
                  fs.where(log), ltot, sha, fs9.where(kit9), m9, args.coord_ref))
     if waiver is not None:
         reason = "%s ref=%s; M9 stop evidence %s; %s" % (WAIVER_BASIS, clean(waiver), args.m9_stop_cite, reason)
-    counted = counted_args(args, fs, kit, unit)
+    relay_db = None
+    label = COUNTED_TEXT
+    if final_host is not None:
+        if layer != "M11":
+            raise Refused("RELAY", "only M11 arms can use --final-host")
+        dst = Fs(final_host, fs.run)
+        relay_db, record_sha = relay_final(fs, dst, hub_fs(fs.run), kit, log, mp, unit, args.die)
+        label += " final-host=%s record=%s" % (dst.host, record_sha)
+    counted = counted_args(args, fs, kit, unit, relay_db)
     if counted:
         reason = reason.replace("; coord-ref ", "; counted on 6_final.odb sha256 %s; coord-ref " % counted, 1)
     reason = with_bind(reason, bind_text(kit, sha))
     vals = {"unit": unit, "layer": layer, "reason": reason, "owner": args.owner or "-",
-            "counted": COUNTED_TEXT if counted else WAIVER_COUNTED if waiver is not None else "arm (not counted)",
+            "counted": label if counted else WAIVER_COUNTED if waiver is not None else "arm (not counted)",
             "die": args.die or "-", "db_sha12": args.db or "-"}
     return [clean(vals[c]) for c in COLUMNS]
 
@@ -1360,6 +1408,7 @@ def main(argv=None, fs=None, fs9=None):
     a.add_argument("--file", default=HOLD.EXCEPTIONS, help="exceptions file (default: %(default)s)")
     a.add_argument("--dry-run", action="store_true", help="print the row, write nothing (the default for --provisional)")
     a.add_argument("--write", action="store_true", help="write a --provisional row (without it a provisional add is a dry run)")
+    a.add_argument("--final-host", help="for --supersede --counted only, verify an identical kit at the same path on the final route host against hub Stage 1 evidence")
     a.add_argument("--counted", action="store_true", help="with --supersede and --db: append a COUNTED row (counted column `counted ...`, die, db_sha12 = the first 12 of the M11 kit's own "
                    "6_final.odb sha256) over the unit's arm row: the only row tally_marks.old_stack (rule #259) reads as an exception; a re-export on a NEW database needs a fresh --counted row")
     a.add_argument("--supersede", action="store_true", help="replace the M9 cite of the unit's last bound FULL row by appending a new full row (the old line is never edited; the strict check runs on "
