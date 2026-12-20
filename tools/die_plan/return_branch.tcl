@@ -15,7 +15,7 @@
 namespace eval return_branch {}
 
 proc return_branch::signal {net} {
-    if {$net eq "NULL" || [$net getSigType] ne "SIGNAL" || [$net isSpecial]
+    if {$net in {NULL {}} || [$net getSigType] ne "SIGNAL" || [$net isSpecial]
         || [$net isDoNotTouch] || [llength [$net getBTerms]]} {return 0}
     return 1
 }
@@ -90,10 +90,36 @@ proc return_branch::select {path dbu} {
     return {}
 }
 
+# A SIGNAL net may feed a buffer whose OUTPUT is a clock or async
+# control. Check the entire tap tree, including the shared fork and its
+# other loads. Decline specialized clock / hold cells outright.
+proc return_branch::data_tree {tap} {
+    set pending [list [output $tap]]
+    set seen {}
+    for {set j 0} {$j < [llength $pending]} {incr j} {
+        set net [lindex $pending $j]
+        if {[driver $net] eq "NULL"} {return 0}
+        set id [$net getId]
+        if {[dict exists $seen $id]} {return 0}
+        dict set seen $id 1
+        foreach pin [$net getITerms] {
+            if {[$pin getIoType] ne "INPUT"} {continue}
+            set sink [$pin getInst]
+            if {[regexp {^(HB|CK|ICG|CLK)} [[$sink getMaster] getName]]} {return 0}
+            if {[kind $sink] ne "CELL"} {
+                lappend pending [output $sink]
+            }
+        }
+    }
+    return 1
+}
+
 proc return_branch::candidate {b tail} {
     if {![regexp {^wire[0-9]+$} $tail]} {return {}}
     set i [$b findInst $tail]
-    if {$i eq "NULL" || [kind $i] ne "BUF" || [llength [[output $i] getITerms]] < 3} {return {}}
+    if {$i eq "NULL" || [kind $i] ne "BUF"} {return {}}
+    set initial [output $i]
+    if {$initial in {NULL {}} || [llength [$initial getITerms]] < 3} {return {}}
     set path {}
     set visited {}
     for {set j 0} {$j < 256} {incr j} {
@@ -113,7 +139,9 @@ proc return_branch::candidate {b tail} {
         set i [$prev getInst]
     }
     if {[kind $i] ne "CELL"} {return {}}
-    return [select $path [$b getDbUnitsPerMicron]]
+    set proposal [select $path [$b getDbUnitsPerMicron]]
+    if {$proposal ne "" && ![data_tree [$b findInst [lindex $proposal 1]]]} {return {}}
+    return $proposal
 }
 
 proc return_branch::propose {{tails {}}} {

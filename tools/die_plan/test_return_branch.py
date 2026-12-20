@@ -106,3 +106,99 @@ proc in {{op}} {{
 proc out {{op}} {{return OUTPUT}}
 puts [return_branch::driver net]
 """) == expected
+
+
+def test_disconnected_tail_is_skipped():
+    assert run("""
+proc b {op name} {return wire7}
+proc wire7 {op args} {if {$op eq "getMaster"} {return m}; return y}
+proc m {op} {return BUFx2_ASAP7_75t_R}
+proc y {op} {return NULL}
+puts [llength [return_branch::candidate b wire7]]
+""") == "0"
+
+
+def test_control_beyond_first_repeater_and_cycles():
+    assert run("""
+proc net {id op} {
+    switch $op {
+        getId {return $id}
+        getSigType {return SIGNAL}
+        getITerms {return [list out pin$id]}
+        getBTerms {return {}}
+        default {return 0}
+    }
+}
+proc out {op} {return OUTPUT}
+proc pin {id op} {
+    switch $op {
+        getIoType {return INPUT}
+        getInst {return i$id}
+        getMTerm {return pin$id}
+        getName {return $::names($id)}
+        isClocked {return 0}
+    }
+}
+proc cell {id op args} {
+    switch $op {
+        getMaster {return i$id}
+        getName {return $::masters($id)}
+        findITerm {return i$id}
+        getNet {return $::outputs($id)}
+    }
+}
+foreach id {0 1 2} {
+    interp alias {} n$id {} net $id
+    interp alias {} pin$id {} pin $id
+    interp alias {} i$id {} cell $id
+    set names($id) A
+}
+array set outputs {0 n1 1 n2 2 n1}
+array set masters {1 BUFx2_ASAP7_75t_SL 2 DFFASRHQNx1_ASAP7_75t_R}
+foreach names(2) {D CK RESETN SETN} {puts [return_branch::data_tree i0]}
+set names(2) A
+foreach masters(2) {HB1x1_ASAP7_75t_R CKINVDCx1_ASAP7_75t_R INVx1_ASAP7_75t_R} {
+    puts [return_branch::data_tree i0]
+}
+""").splitlines() == ["1", "0", "0", "0", "0", "0", "0"]
+
+
+def test_apply_inverts_tail_and_repairs_only_tap_and_tail():
+    assert run("""
+namespace eval ord {proc get_db_block {} {return b}; proc get_db {} {return db}}
+proc db {args} {return inv}
+proc b {op name} {return $name}
+proc return_branch::candidate {b n} {return [select $::path 1000]}
+proc return_branch::key {net} {
+    if {$net eq "tapnet"} {return {reg QN 0}}
+    if {$net ne "tailnet"} {error "unexpected net"}
+    return [list reg QN [expr {($::input eq "forknet") ^ $::invert}]]
+}
+proc wire10 {op args} {
+    if {$op eq "swapMaster"} {
+        set ::invert [expr {$args eq "inv"}]
+        return $::invert
+    }
+    return tail$args
+}
+proc tap {op pin} {return tap$pin}
+proc tailA {op args} {
+    if {$op eq "disconnect"} {set ::input NULL}
+    if {$op eq "connect" && $::input eq "NULL"} {set ::input [lindex $args 0]}
+}
+proc tailY {op} {return tailnet}
+proc tapY {op} {return tapnet}
+proc ls_remove {b names} {puts $names; return [llength $names]}
+proc ls_repair {b pins} {puts $pins; return [llength $pins]}
+set input forknet
+set invert 0
+set review [list [return_branch::select $path 1000]]
+puts [return_branch::apply $review]
+puts [list $input $invert]
+""").splitlines() == [
+        "wire11 wire12 wire13 wire14 wire15 wire16",
+        "tailY tapY",
+        "RETURN_BRANCH tails 1 removed 6 repair_scope 2",
+        "wire10 {reg QN 1}",
+        "tapnet 1",
+    ]
