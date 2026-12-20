@@ -31,6 +31,12 @@ class ResultFaceDelay(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'inconsistent.*F_DLY'):
                 C.result_face_delay(dict(boot_ages=table, schedule=dict(attn=dict(F_DLY=54))))
 
+    def test_null_table_is_not_a_legacy_profile(self):
+        self.assertEqual(C.result_face_delay({}), 1)
+        for key in ('schedule', 'boot_ages'):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, 'F_DLY'):
+                C.result_face_delay({key: None})
+
     def test_invalid_field_does_not_default_to_one(self):
         for value in (0, -1, 128, None, False, True, 1.5, '55'):
             with self.subTest(value=value), self.assertRaisesRegex(ValueError, 'F_DLY'):

@@ -705,9 +705,9 @@ def result_face_delay(ages):
     """
     delays = {}
     for key in ('schedule', 'boot_ages'):
-        table = ages.get(key)
-        if table is None:
+        if key not in ages:
             continue
+        table = ages[key]
         if not isinstance(table, dict):
             raise ValueError(f'{key} must be a table with attn.F_DLY')
         if key == 'boot_ages' and 'ages' in table:
@@ -1479,7 +1479,7 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
     # ---- attention words ----
     att = dict(compiled_rx_cmd=LR.RX_CMD, compiled_tx_first=tx_first, compiled_end=tx_end, service_end=service_end,
                start_qk_run_age=start_qk - run_ev, law='calendar(T) = attention_calendar(T, profile, service_end): R stretched so '
-               'PV_START + max(P0, P1, R) + 49 = service_end for every T in 1..8192',
+               'PV_START + max(P0, P1, R) + 48 + F_DLY = service_end for every T in 1..8192',
                samples={}, control=att_ctl, retirement=retirement)
     for T in (1, 128, 1000, 2048, 4096, 6144, 8192):
         c = attention_calendar(T, pr, service_end)
