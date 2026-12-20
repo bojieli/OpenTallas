@@ -1986,3 +1986,8 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - v4ne c5_v4ne_p18v: moved to epyc10 (kit self-contained; the 47 GB root not needed; 679 files sha-verified), from 2_3_floorplan_tapcell.odb; unit oth-ubuntu-454149-1797736954; image 0ccf995a (pinned tag present on epyc10).
   - v1n c5_v1n_p18k: moved to epyc10 (691 files sha-verified), from 1_synth.odb; unit oth-ubuntu-454164-1797736954; same image.
   - Open: kit_wave run-item --resume-from refuses the two epyc10 kits ("no placed kit is recorded in result.json"), so they run the flow's own run_kit.sh place goal; its records still point at epyc8. I continue them to route with run_kit.sh, the same runner the stage-1 record comes from.
+- 2026-12-19 19:34 PST KV-PV-REBUILD 2026-12-20 04:35 UTC -- one decision needed (change only).
+  - The resumed v4ne c5_v4ne_p18v and v1n c5_v1n_p18k (epyc10) run the flow's own run_kit.sh: kit_wave could not resume them (its result.json records no placed kit). A chain then launches route plus stage1_backfill when place ends.
+  - That path SKIPS kit_wave's placement visual review (owner 12-09: review -> scripted change -> review before full P&R).
+  - I set HOLD_ROUTE on both (/tmp/kvpvr_resume/<work>.HOLD_ROUTE on epyc10), so route waits after place.
+  - Ask: either (a) waive the review for these two arms (same plan line as reviewed P18bp; the change is a scripted move + keep key), and I remove the holds; or (b) I render the placed db for review (the kit_wave render step run by hand on 3_place.odb) and release after it. Default if no word by place end: (b).
