@@ -82640,3 +82640,5 @@ Evidence under coord/lanes/evidence/CODEX-R88-1220/
 7d8b1cbd95373c651409990f733757e0962e2b610308f0359131700aa1e3813b  qc328-pads.tgz
 d790098bc8ccd28150817f6787d47908374ae066268a54a40fb464e5afee7ad3  QC326-sites.tgz
 f2a743c703336413638665308b4e1ac905682f0e46753cdad3a680fd0bd3354e  QC336-337-review.tgz
+- OPS-LANE 07:38 PST trend: intel3 scratch2 548945 MB.
+- 2026-12-20 07:38 PST FLEET watch: epyc7 MemAvailable 8.2% (line 10%, level 1). Top 3 by memory: 47 GB /prd-s2eco-dp_ot_s81sl_leaf__t24__cl81374cd8-2173354 paused=false oth-ubuntu-2083469-1797699382;47 GB /prd-s2eco-dp_col_h10_r0_p4__t1__pvd11cc58b-3150067 paused=false oth-ubuntu-3790095-1797701765;46 GB /prd-s2eco-dp_kv3_pc_v1__cl7f648944__r8e7d31598-2405249 paused=false oth-ubuntu-2280467-1797699603; No action by me.
