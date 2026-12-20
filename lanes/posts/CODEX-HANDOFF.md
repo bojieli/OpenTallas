@@ -1217,3 +1217,17 @@ f3f06ab4a37581a2d3dc0a2d16feec4a1fbc7e89618c095d3b955faf0809003e  start-child-j4
 4fcf303cb7d3c478027a1349dcfb3c0108cfac2c38487556dc8f0276a80f0f19  HEAD-join54-far126-paired.tar.gz
 0484c283f7808ce6f6889966a0a755790d6fb7c28ea468085d4eef3a634139eb  head-lep0n-study.tgz
 11b8b1b9689548560696ee513c5c3e82d97b6819d08702606b639fc374264755  J448-start-reach.tar.gz
+
+## 2026-12-20 15:20:59 UTC
+
+QC328 placement registration update under existing CODEX-QC328-1220. Attempt3 stopped in abs_inputs before generation. The legacy M9 grant needs additional die clock guides. Attempt4 uses native Stack13 M9 defaults, no legacy M9 grant and no probe. Same pinned intel3, 96G 8T, existing holder and sealed worker. Confirm the generated M9 ceiling and stack13 receipt before placement. Recovery4.sha f04214689546618498b6324e40aba844df9f0d48ab3e391dc08dfc3266839eda, approved spec 2038bb513f746628652b6c753e1860c2ff35a35887b7c0883998481b1c511bed. The native run-item bind landing repair points to a byte-identical asbuilt and clock landing. No export or ledger write.
+
+## 2026-12-20 15:24:09 UTC
+
+DO_NOT_COUNT. QC336 full parent FF targeted post-route check across the same 121 registers in both directions, 167 unique path pairs exactly matched, 48 negative to zero and worst −348.900360 to +3.230444 ps. Original worst endpoint now +148.807770. Scope limited to affected registers. 515 changed physical nets and 489666 extracted nets. TT, full coverage, unconnected-pin and PG checks pending.
+
+QC328 native input gate, manifest and bind passed, tool consistency in progress. Actual legacy pad geometry: 322 M8 shapes hit 1310 PG sites, 1580 of 1590 overlaps on ±40 nm offsets. Native Stack13 keepout replay covers hits, post-route scan required.
+
+T8 M9 5_1_grt.odb f4adadf1fb37, final 693. M11 DRT 20% first pass at 15715 provisional, no export. HEAD J481 private hashed assembly exactg TT/FF stress 2346/1183 and exacth 2324/1168, nominal +116.164/+5.1651 ps 0 nominal DRV. J448 full direct recipe and J473 placed LEF results in coord/lanes/evidence/CODEX-R88-1220/
+227a04df2ce9832bd07d7c458976e2160554f2ff34000a92f087fc46f8694dce  head-start-448.tgz
+3c5323a26bf1407554c05f21c9862275082073b052545e5440593c1821fa6e34  J473-start-reach.tar.gz
