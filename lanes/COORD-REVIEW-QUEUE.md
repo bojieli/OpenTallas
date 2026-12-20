@@ -86010,3 +86010,4 @@ intel3: ok
 - 2026-12-19 21:31 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync took 68 s at 05:30Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-19 21:31 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=13.48 avg60=12.39; load 26.25
 - OPS-LANE 21:31 PST epyc13 canary 256 MB dsync: 60.318196438 s
+- OPS-LANE 21:33 PST trend: epyc10 scratch2 645657 MB (floor 50 GB), epyc14 scratch2 1892585 MB (floor 150 GB).
