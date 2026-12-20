@@ -2273,3 +2273,7 @@ REGISTER KV v4ne local M4 M5 bars/PG/obstacles <=220MB read only and serial 512M
 ## 2026-12-20 19:38:44 UTC
 
 REGISTER Intel3 CODEX-DSDV-1220/{t8-direct,t9-stagger} serial after T7 and KV 478, each 48GiB 8T +1GiB holder GRT only; T5/T41 continued serial 48GiB/4T kit generation. Strict no spill prior reservations and net 150 GiB. No count/export.
+
+## 2026-12-20 19:39:50 UTC
+
+REGISTER E9 sequential after single6 20GiB/2T/<5GB read-only extraction of dpl23 ODB connectivity and candidate rows for H23 timing review. Strict guards no spill no duplicate DO_NOT_COUNT no export. S81 T12 plan receipt verified commit 8dd043d131dd; separate placement review pending. HEAD 361 drawing-only contacts on single connected GDS polygons confirmed using KLayout and independent Shapely checks. ROM base lacks M4 signal landings; no complete-memory claim.
