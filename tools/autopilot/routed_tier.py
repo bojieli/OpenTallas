@@ -550,10 +550,10 @@ def drop_path_held(result, paths):
 
 NO_PIN_PAIR = "no pin-pair scan of this database"
 # PR #100: the scanner's conclusion changed (SCANNER_VERSION 2), so a stored scan of an older scanner is re-run; until it is, the
-# record is dropped for THAT reason, not for "no pin-pair scan" (a test pins the number equal to odb_short_scan.SCANNER_VERSION).
-NO_PIN_PAIR_RESCAN = "scanner version changed: re-scan pending"
+# Version 3 includes explicit DEF RECT patches. Keep this in sync with odb_short_scan.SCANNER_VERSION
+# so records missing usable pin evidence report the pending rescan when appropriate.
 NO_PIN_PAIR_RESCAN_NOVER = NO_PIN_PAIR_RESCAN + " (no version recorded)"
-SCAN_SCANNER_VERSION = 2
+SCAN_SCANNER_VERSION = 3
 
 
 def _mandatory_evidence_candidate(result):
