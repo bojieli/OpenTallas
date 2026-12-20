@@ -1279,3 +1279,4 @@ time	die	class	state	posted	text
 2026-12-18 08:11:09	qwen_compute	NO-PROGRESS	alert	yes	NO-PROGRESS qwen_compute: 7 eligible rows, 0 KIT-WAVE LAUNCH for 1148 min (last 13:02) and 0 private-spec launches for 60 min (last 09:24 private_specs/AUTO-CLOSE/qwen_compute_slw_su_c__cl19bb38ef_1217092452); 81 hold(s): 0 without eta, 68 overdue, next eta 12-31 12:00; NO-LAUNCH x96
 2026-12-18 22:32:57	hbm	PARKED	parked	no	PARKED hbm: DIE-OFF is intentional (parked), not alerting
 2026-12-19 20:45:41	s81	NO-PROGRESS	alert	yes	NO-PROGRESS s81: 6 eligible rows, 0 KIT-WAVE LAUNCH for >24 h (last none in window) and 0 private-spec launches for 60 min (last 08:34 ot-run RELAUNCH-ALL-M9 col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97); 195 hold(s): 0 without eta, 190 overdue, next eta 12-20 12:00; NO-LAUNCH x1
+2026-12-19 22:36:31	hbm	PARKED	parked	no	PARKED hbm: DIE-OFF is intentional (parked), not alerting
