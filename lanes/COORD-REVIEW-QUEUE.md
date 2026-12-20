@@ -82580,3 +82580,4 @@ QC328 native input gate, manifest and bind passed, tool consistency in progress.
 T8 M9 5_1_grt.odb f4adadf1fb37, final 693. M11 DRT 20% first pass at 15715 provisional, no export. HEAD J481 private hashed assembly exactg TT/FF stress 2346/1183 and exacth 2324/1168, nominal +116.164/+5.1651 ps 0 nominal DRV. J448 full direct recipe and J473 placed LEF results in coord/lanes/evidence/CODEX-R88-1220/
 227a04df2ce9832bd07d7c458976e2160554f2ff34000a92f087fc46f8694dce  head-start-448.tgz
 3c5323a26bf1407554c05f21c9862275082073b052545e5440593c1821fa6e34  J473-start-reach.tar.gz
+- 2026-12-20 07:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/sle_su_l1__clc6d66f5b signed but not counted for 2.9 h: missing gate merged-GDS DRC (retired record sle_su_l1__clc6d66f5b: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
