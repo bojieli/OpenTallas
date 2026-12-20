@@ -39,6 +39,7 @@ write hold_eco_internal_cells.tsv; the incremental route, filler refill, obstruc
 limits and the data-net check do not apply (the script fails closed by itself); --insert-corner ff reads the FF libraries for it.
 """
 import math
+import hashlib
 import argparse
 import json
 import os
@@ -131,6 +132,33 @@ def custom_drv_tcl(name, setup_frame=None):
         text = text.replace("/out/libs_std.txt", "/out/libs.txt")
         setup += f"set ::env(S2S_NATIVE_TT_VCLK) [list {{{clock}}} {latency}]\n"
     return text.replace(b, setup + f"source /ins_tcl/{name}\n")
+
+
+def retry_boxes(scan):
+    """Placement-only exclusion hints for a retry on the same block and coordinate frame."""
+    if (not isinstance(scan, dict) or scan.get("schema") != "opentallas.odb_short_scan.v1"
+            or scan.get("truncated") is not False or not isinstance(scan.get("sites"), list)
+            or type(scan.get("shorts")) is not int or scan["shorts"] != len(scan["sites"])
+            or not scan["sites"]):
+        raise ValueError("need a complete, nonempty short scan")
+    boxes = []
+    for site in scan["sites"]:
+        box = site.get("bbox_um") if isinstance(site, dict) else None
+        if (not isinstance(box, list) or len(box) != 4
+                or not all(type(x) in (int, float) and math.isfinite(x) for x in box)
+                or box[0] > box[2] or box[1] > box[3]):
+            raise ValueError("invalid short bbox_um")
+        boxes.append(box)
+    return boxes
+
+
+def retry_driver(driver, boxes):
+    # Only JSON numbers reach Tcl. Do not propagate short coordinates into routing obstructions.
+    mark = "source /ro/hold_eco_internal_insert.tcl\n"
+    if driver.count(mark) != 1:
+        raise ValueError("missing HB4 insert")
+    rows = " ".join("{" + " ".join(map(str, b)) + "}" for b in boxes)
+    return driver.replace(mark, "set ::ot_hei_retry_boxes {" + rows + "}\n" + mark)
 
 
 def drv_tcl(slot_radius_um=None, avoid_frozen_m2=False):
@@ -622,6 +650,7 @@ def main(argv=None):
     ap.add_argument("--allow-port-nets", action="store_true", help="with --plan-file: a capture pin on a net that has a block port is allowed")
     ap.add_argument("--allow-congestion", type=int, default=0, metavar="N", help="ECO route: pass -allow_congestion to global_route and fail only when the congestion report counts more than N overflows (OT_HEI_ALLOW_CONGESTION; 0 = off, env OT_HEI_ALLOW_CONGESTION is the default)")
     ap.add_argument("--freeze-unrelated", action="store_true", help="ECO route: hold every net outside the ECO's own nets (nets of the inserted cells, nets a pin moved off) FIXED during the route and give its wire back byte for byte (post_route_drv/eco_freeze_unrelated.tcl; env OT_HEI_FREEZE_UNRELATED=1 is the default; off = today's route that re-routes ~2,000 unrelated nets)")
+    ap.add_argument("--avoid-short-scan", type=Path, help="HB4 retry only: prior short_scan.json from this block in the same coordinate frame. Exclude pad sites within 36 nm of projected short boxes. Does not obstruct routing or replace the fresh scan.")
     ap.add_argument("--die-spots", help="die clock-spot list (x0 y0 x1 y1 um, block frame, die_spots/<die>/<type>.tsv): no pad cell is placed on a spot and the ECO route avoids them (obstructions on --die-spots-layers, removed before the database is written)")
     ap.add_argument("--die-spots-layers", default=DIE_SPOT_LAYERS, help="routing layers the spots are obstructed on during the ECO route (default every signal layer M1-M9: the die spot check counts a cell, a signal wire on ANY layer, or PG above M2 inside the box, die_bays.py)")
     ap.add_argument("--avoid-frozen-m2", action="store_true", help="reject HB4 sites crossed by unrelated M2 wires or via enclosures (use with --freeze-unrelated --slot-radius-um 20)")
@@ -631,6 +660,10 @@ def main(argv=None):
     ap.add_argument("--resume-route-from", type=Path, help="continue a failed incremental route in a fresh output directory")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
+    if a.avoid_short_scan and (a.insert_tcl or a.resume_route_from):
+        raise SystemExit("--avoid-short-scan requires a fresh default HB4 insert")
+    retry_scan = a.avoid_short_scan.read_bytes() if a.avoid_short_scan else None
+    boxes = retry_boxes(json.loads(retry_scan)) if retry_scan is not None else None
     custom = Path(a.insert_tcl).resolve() if a.insert_tcl else None
     if custom is not None and (not a.plan_file or not custom.is_file()):
         raise SystemExit("--insert-tcl needs an existing script and --plan-file")
@@ -684,7 +717,7 @@ def main(argv=None):
     if prior is not None:
         for f in RESUME_FILES:
             link_readonly(previous / f, out / f)
-        for key in ("steps", "limits", "custom_insert", "supplied_plan", "slot_radius_um", "avoid_frozen_m2"):
+        for key in ("steps", "limits", "custom_insert", "supplied_plan", "slot_radius_um", "avoid_frozen_m2", "avoid_short_scan"):
             if key in prior:
                 res[key] = prior[key]
         res["resumed_from"] = str(previous)
@@ -767,6 +800,10 @@ def main(argv=None):
             shutil.copyfile(a.die_spots, out / "ins" / "spots.tsv")           # mounted as /out/spots.tsv in the insert and the route sessions
             driver = driver.replace("source /ro/hold_eco_internal_insert.tcl\n", "set ::env(OT_HEI_SPOTS) /out/spots.tsv\nsource /ro/hold_eco_internal_insert.tcl\n") if custom is None else driver
             res["die_spots"] = {"file": str(Path(a.die_spots).resolve()), "rows": sum(1 for ln in Path(a.die_spots).read_text().splitlines() if re.match(r"\s*-?[0-9.]+\s", ln)), "layers": a.die_spots_layers}
+        if boxes:
+            driver = retry_driver(driver, boxes)
+            res["avoid_short_scan"] = {"file": str(a.avoid_short_scan.resolve()), "boxes": len(boxes),
+                                       "sha256": hashlib.sha256(retry_scan).hexdigest()}
         (out / "ins" / "drv.tcl").write_text(driver)
         if custom is not None:
             sdc = base / (routed.stem + ".sdc")
@@ -799,6 +836,8 @@ def main(argv=None):
             res["limits"]["violations"] = net_viol
             return finish(4, "REFUSED by limits: " + "; ".join(net_viol))
         skipped = [ln for ln in drv_log.splitlines() if ln.startswith("OT_HEI skip ")]
+        if boxes and ("OT_HEI retry boxes %d" % len(boxes) not in drv_log.splitlines() or skipped):
+            return finish(4, "REFUSED: short retry guard missing or incomplete placement (ins/drv.log)")
         if skipped:
             res["limits"]["skipped_ends"] = {"count": len(skipped), "first": skipped[:50]}
         if supplied is not None and skipped and len(skipped) >= len(supplied):       # nothing at all could be placed
