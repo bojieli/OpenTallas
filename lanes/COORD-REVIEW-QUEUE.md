@@ -84235,3 +84235,4 @@ REGISTER Intel3 corrected varF8 trial3 serial 32GiB 4T 15GiB exact no-install pa
   epyc14 | 628 / 1007 | 1887 | 20.45 / 96 | ? / ? | -
   intel3 | 727 / 1007 | 418 | 38.86 / 112 | ? / ? | -
   intel2 | 115 / 1007 | 469 | 331.49 / 112 | ? / ? | -
+- 2026-12-20 11:07 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc7: rt/current c62ae2151a17 != hub 2385edb44867. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
