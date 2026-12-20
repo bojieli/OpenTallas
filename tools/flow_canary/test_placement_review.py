@@ -397,3 +397,30 @@ def test_before_place_allows_generated_netpipe_inputs(tmp_path, capsys):
     (tmp_path / "run_kit.sh").write_text("# stock fixture\n")
     R.before_place(SimpleNamespace(kit=kit))
     assert json.loads(capsys.readouterr().out) == R.report_producers(kit)
+
+
+@pytest.mark.parametrize("variable", ["PRE_FLOORPLAN_TCL", "PRE_SYNTH_TCL", "PRE_GLOBAL_ROUTE_TCL"])
+def test_hook_read_stays_an_input_even_when_report_bytes_match(reported_placement, variable):
+    kit, args, _ = reported_placement
+    cfg = kit / "config.mk"
+    hook = kit / "from_report.tcl"
+    cfg.write_text(cfg.read_text() + f"export {variable} = /work/from_report.tcl\n")
+    hook.write_text("if {[file exists /work/place_setup_stop.json]} {set opt [read [open /work/place_setup_stop.json r]]}\n")
+    for path in (cfg, hook):
+        os.utime(path, (time.time()-500,)*2)
+    with pytest.raises(ValueError, match="is read by"):
+        R.prepare_route(args)
+
+
+def test_stock_write_does_not_hide_an_additional_reader(reported_placement):
+    kit, args, _ = reported_placement
+    cfg = kit / "config.mk"
+    writer = kit / "native_cell_cap.tcl"
+    cfg.write_text(cfg.read_text() + "export PRE_FLOORPLAN_TCL = /work/native_cell_cap.tcl\n")
+    writer.write_text("set out [open /work/native_cell_count.json w]\n")
+    for path in (cfg, writer):
+        os.utime(path, (time.time()-500,)*2)
+    R.prepare_route(args)
+    writer.write_text(writer.read_text() + "set opts [read [open /work/native_cell_count.json r]]\n")
+    with pytest.raises(ValueError, match="is read by"):
+        R.prepare_route(args)

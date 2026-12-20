@@ -497,7 +497,34 @@ def flow_refresh_audit_only(text):
                               and not row.get("runner_override") and not row.get("partial") for row in rows)
 
 
-def classify(texts, files, config, *, early_readers=None):
+def check_report_readers(reports, named, stage, texts):
+    """Check the actual producer graph before the unknown-file synth fallback.
+
+    The cell and rail hooks write these paths. Strip only the stock write
+    expressions so a second use in the same file still counts as a read.
+    """
+    writes = {
+        "native_cell_cap.tcl": ("[open /work/native_cell_count.json w]", "[open /work/cap_projection.json w]"),
+        "pg_rail_check.tcl": ("open [prc::env OT_PG_RAIL_CHECK_JSON /work/pg_rail_check.json] w",),
+    }
+    for src, refs in named.items():
+        if stage.get(src) in (None, GATE) or not refs.intersection(reports):
+            continue
+        text = texts[src]
+        if src.endswith(".tcl"):
+            text = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+        for expr in writes.get(src, ()):
+            text = text.replace(expr, "")
+        for report in refs.intersection(reports):
+            # Python helpers use the ordinary word "preflight" as a function
+            # name, which is not a reference to the kit's preflight.json.
+            if report == "preflight.json" and src.endswith(".py") and "preflight.json" not in text:
+                continue
+            if src not in writes or os.path.basename(report) in text:
+                raise ValueError(f"placement report {report} is read by {stage[src]} producer {src}")
+
+
+def classify(texts, files, config, *, early_readers=None, reviewed_reports=None):
     """{rel: step | GATE} -- the earliest make step that reads each kit input file.
 
     Roots: config.mk hook variables (VAR_STAGE; any other variable whose value names a file -> synth), the files
@@ -584,6 +611,8 @@ def classify(texts, files, config, *, early_readers=None):
             if rel not in stage:
                 stage[rel] = GATE
                 changed = True
+    if reviewed_reports:
+        check_report_readers(reviewed_reports, named, stage, texts)
     if early_readers is not None:
         early_readers.update(rel for rel, step in stage.items() if step in ("synth", "floorplan"))
     for rel in files:
@@ -1423,7 +1452,7 @@ def auto_plan(K, goal="route", now=None, why_out=None, prior=None, reviewed_repo
         if not cfg or any(os.path.basename(rel) in cfg for rel in reviewed_reports):
             raise ValueError("cannot separate placement reports from configured inputs")
     texts.pop("config.mk", None)
-    stage = classify(texts, files, config)
+    stage = classify(texts, files, config, reviewed_reports=reviewed_reports)
     if "config.mk" in stage:
         stage["config.mk"] = "synth"
     mt = {}
