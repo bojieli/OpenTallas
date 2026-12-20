@@ -1950,3 +1950,17 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Live base re-checked before the write: both 4_cts.odb d49e61db1755221b (my hash and COUNT-AUDIT's).
   - Caveat (COUNT-AUDIT): the M9 copy's 4_cts.odb is a hard link of the M11 kit's (same inode), so the equal hash holds by construction. The pair compares two GRT runs on one placed base: M11 520 (5_1_grt.log:1452) vs M9 16,485 (copy 5_1_grt.log:1442), same iterations 10, GRT-0021 M11 :369 / M9 :365.
   - Ledger commit: 28df507b4ec (local; it rides this post's push). No M11 non-probe launch for v2ne before the 10-minute ledger push reaches epyc14's ~/.local/state/ot-m11/EXCEPTIONS.snapshot.tsv; v2ne needs no new launch anyway (it is counted).
+- 2026-12-19 19:14 PST KV-PV-REBUILD 2026-12-20 03:30 UTC -- resumed after the re-login; each unit verified by exact id (change only).
+  - v3 P17 M11 measurement kit c5_v3_p17m (epyc7): KILLED in global route.
+  - epyc7 ot-deaths.log "1797718376 die dpkit-kv3_pv_v3-1503004 exit=143" (12-19 21:32Z); 5_1_grt.tmp.log stopped at the clock phase ("Complete 200000 groups"), no signal-phase number.
+  - No kill-ledger entry. The journal shows ot-oom-age (youngest dies first) on a memory-starved epyc7 (MemAvailable ~100 GB, load ~320).
+  - Run-item: "KW_FLOW_RESUME none: stopped: the fix (read-kill-ledger) needs a person or a lane first; then --resume-from STAGE".
+  - Action: RESUME (not restart) from CTS with a sized memory request; lane KVPVR-RESUME is on it. No measurement yet against the posted prediction. ETA to the GRT number: ~6-10 h after the resume starts, still before the 12-21 18:00 PST box.
+  - v4ne c5_v4ne_p18v and v1n c5_v1n_p18k (epyc8): both DIED, also memory.
+  - epyc8 ot-deaths.log: dpkit-kv3_pv_v4ne-58150 exit=2 (unit oth-ubuntu-54791-1797710876, 20:55Z) and dpkit-kv3_pv_v1n-214828 exit=2 (oth-ubuntu-209910-1797711002, 21:05Z).
+  - In each case the stage log finished ("Elapsed time ...") and make then reported "Error 241" (= -15 & 0xff, SIGTERM): v4ne after 2_4_floorplan_pdn (run_place.log:1500), v1n after 2_1_floorplan. epyc8 MemAvailable was 34-62 GB, load ~430.
+  - Action: RESUME from the last stage db (v4ne 2_3 tapcell, v1n 1_synth). Host epyc14 (685 GB memory free; its native asap7lock-ot6 IS 0ccf995a, so it is like for like with the baselines) or epyc10, after checking whether the kits read the epyc8 private root.
+  - v4n iteration-15 arms c5_v4n_i15m9 / i15m11 (epyc7): both alive, in CTS (4_1_cts.tmp.log 03:10 / 03:08). GRT next.
+  - v3e stage 2 (epyc7, prd-s2eco-dp_kv3_pv_v3e-3002386): the i0 hold-ECO route was "killed without an error" twice (attempts 1 and 2 of 3, i0_setup_retry1/eco and eco_try2). Attempt 3 is running. Same epyc7 memory pressure; the v3e stage-1 count is unaffected.
+  - hgi gen (COORD: gen owner): a lane (KVPVR-HGI-GEN) is producing the kv3_hgi_v6 M9 private-spec with my v2ne/v4n recipe. First it settles whether the "new M9 plan" is a plan event (the M12 layer budget in the plan) or only the gen env. Then gen on epyc10/epyc14 with the image pinned like for like. v7 only after v6's GRT. The spec path goes to KV-LANE for KV-HGI-OLDSTACK.
+  - Fleet note: three of my runs were killed by memory pressure in one hour (epyc7 and epyc8). Resumes request memory at their measured peak + 25% so admission waits instead of overcommitting.
