@@ -4949,3 +4949,18 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc7 hubWi_pt - stage 0.0 h job 32.2 h: no stage log, cpu idle 0.0 cores, job 32.2 h (hung)
   NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 18.5 h: no stage log, cpu idle 0.0 cores, job 18.5 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 32.5 h: no stage log, cpu idle 0.0 cores, job 32.5 h (hung)
+- 2026-12-20 14:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-20 14:52 PST: 133 running jobs, PROGRESSING 99, PLATEAU 0, SLOW 20, NO-PROGRESS 14, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 108.2 h job 111.2 h: no new meaningful log line for 107.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 49.3 h job 50.5 h: no new meaningful log line for 49.0 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 49.1 h job 50.5 h: no new meaningful log line for 48.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 47.4 h job 48.6 h: no new meaningful log line for 47.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 47.3 h job 48.5 h: no new meaningful log line for 47.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel3 hubC_pt bind stage 31.1 h job 31.5 h: last event 30.8 h ago, log write 30.8 h ago (3565 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 c5_v3_reband_m9 marker_keeper stage 27.5 h job 27.5 h: last event 27.6 h ago, log write 27.6 h ago (3 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 mdrc run stage 17.1 h job 17.1 h: no new meaningful log line for 17.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc14 mdrc run stage 17.1 h job 17.1 h: no new meaningful log line for 17.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc14 mdrc run stage 17.1 h job 17.1 h: no new meaningful log line for 17.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS intel2 kit stage2_queue.signoff-census stage 13.2 h job 13.2 h: no new meaningful log line for 13.2 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/a8a46c3531e0/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc7 hubWi_pt - stage 0.0 h job 33.2 h: no stage log, cpu idle 0.0 cores, job 33.2 h (hung)
+  NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 19.5 h: no stage log, cpu idle 0.0 cores, job 19.5 h (hung)
+  NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 33.5 h: no stage log, cpu idle 0.0 cores, job 33.5 h (hung)
