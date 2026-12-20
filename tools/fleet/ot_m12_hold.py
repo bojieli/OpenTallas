@@ -174,7 +174,7 @@ def exception_rows(path=None, now=None):
     last = {}
     for r in rows:
         if len(r) > 4 and r[0] and r[0] != "unit":
-            if r[4].startswith("counted") and r[0] in last and last[r[0]][4].startswith("arm"):
+            if r[4].startswith("counted"):
                 continue            # m11_exception.py add --supersede --counted (COORD 12-19): the COUNTED row grants the old-stack exception (tally_marks); the unit's admission row stays the last one here
             last[r[0]] = r
     if used == SNAPSHOT:

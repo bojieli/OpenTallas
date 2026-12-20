@@ -608,7 +608,86 @@ def test_counted_needs_supersede_and_never_goes_with_provisional(prov, capsys):
     sha = final_db(ran)
     before = exc.read_bytes()
     assert "--counted needs --supersede" in refused(capsys, "COUNTED", T.add(ran, m9, exc, "--counted", "--db", sha[:12]))
-    assert "--counted with --provisional" in refused(capsys, "COUNTED", T.add(ran, m9, exc, "--provisional", "OWNER 12-18", "--unit", unit, "--supersede", "--counted", "--db", sha[:12]))
+    assert "--counted with --owner-waiver / --provisional" in refused(capsys, "COUNTED", T.add(ran, m9, exc, "--provisional", "OWNER 12-18", "--unit", unit, "--supersede", "--counted", "--db", sha[:12]))
+    assert exc.read_bytes() == before
+
+
+def test_counted_with_an_owner_waiver_is_refused_and_writes_nothing(stopped, capsys):
+    """review of #421: `--supersede --counted --owner-waiver` returned rc 0 and wrote a row labelled counted with basis=OWNER-WAIVER: a waiver is not the strict pair, and old_stack
+    would have read the row as a grant.  Refused in counted_args and in main, whatever the old row"""
+    root, m11, m9, exc = stopped
+    sha = final_db(m11)
+    before = exc.read_bytes()
+    assert "--counted with --owner-waiver / --provisional" in refused(capsys, "COUNTED", T.waive(m11, m9, exc, "--supersede", "--counted", "--db", sha[:12]))
+    assert exc.read_bytes() == before
+    assert T.waive(m11, m9, exc) == 0                                                        # the plain waiver row, an arm row
+    before = exc.read_bytes()
+    assert "--counted with --owner-waiver / --provisional" in refused(capsys, "COUNTED", T.waive(m11, m9, exc, "--supersede", "--counted", "--db", sha[:12]))
+    assert exc.read_bytes() == before and "COUNTED" not in exc.read_text().split("\n")[-2].split("\t")[4]
+
+
+def test_counted_args_refuses_a_waiver_or_provisional_on_its_own():
+    """the guard lives in counted_args as well as in main (a caller of build_row cannot reach a counted waiver row)"""
+    class A:
+        counted, supersede, db, die = True, True, "a" * 12, "S81"
+        owner_waiver, provisional = "OWNER 12-18", None
+    with pytest.raises(T.X.Refused, match="--counted with --owner-waiver / --provisional"):
+        T.X.counted_args(A, T.X.Fs(""), "/k/gen/u", "u")
+    A.owner_waiver, A.provisional = None, "OWNER 12-18"
+    with pytest.raises(T.X.Refused, match="--counted with --owner-waiver / --provisional"):
+        T.X.counted_args(A, T.X.Fs(""), "/k/gen/u", "u")
+
+
+@pytest.mark.parametrize("short", ["", "ab", "cccccccccccc0", "ccccccccccc"])
+def test_a_db_sha12_that_is_not_12_hex_prefix_digits_is_refused(short):
+    """an empty or short prefix is a prefix of every sha: the 12-digit check is not redundant with the prefix test"""
+    old, new = pair_rows()
+    new[6] = short
+    with pytest.raises(T.X.Refused, match="not the prefix of the counted 6_final.odb"):
+        sup(old, new)
+
+
+@pytest.mark.parametrize("what", ["short old row", "long new row", "bad old shape", "bad new shape"])
+def test_a_bad_shape_or_column_count_is_a_refusal_not_an_exception(what):
+    old, new = pair_rows()
+    if what == "short old row":
+        old = old[:5]
+    elif what == "long new row":
+        new = new + ["x"]
+    elif what == "bad old shape":
+        old[2] = "free text without the writer's shape [bind kit=/k sha=%s]" % ("ab" * 32)           # BOUND, so only the shape check can refuse it
+    else:
+        new[2] = "free text without the writer's shape [bind kit=/k sha=%s]" % ("ab" * 32)
+    with pytest.raises(T.X.Refused) as e:
+        sup(old, new)
+    assert ("not in the writer's shape" if "shape" in what else "columns") in str(e.value)
+
+
+def test_a_plain_supersede_over_a_counted_row_is_refused_not_replayed(prov, capsys):
+    """a non-counted new row over a COUNTED old row (whose M9 segment ends with the counted note, not the supersedes marker) is refused on the counted column, before the replay
+    comparison: the $-anchored strip never has to see a counted old row"""
+    root, m11, m9, exc = prov
+    ran, unit = arm_unit(prov)
+    sha = final_db(ran)
+    assert counted_add(ran, m9, exc, sha[:12]) == 0
+    before = exc.read_bytes()
+    assert "column 4 of" in refused(capsys, "SUPERSEDE", T.add(ran, second_m9(root), exc, "--supersede"))
+    assert exc.read_bytes() == before
+
+
+def test_the_replay_guard_still_recognises_an_old_counted_row(prov, tmp_path, capsys):
+    """review of #421 (1): #410's $-anchored replay regex strips `; supersedes row sha256 X` at the end of the old M9 segment; a COUNTED old row ends that segment with the
+    counted note instead.  Superseding a counted row with an identical cite and a new database must still be a refusal for a replayed cite, and the counted note must not be taken for a new cite"""
+    root, m11, m9, exc = prov
+    ran, unit = arm_unit(prov)
+    sha = final_db(ran)
+    assert counted_add(ran, m9, exc, sha[:12]) == 0
+    old = [r for r in T.X._rows_of(exc.read_bytes()) if r[0] == unit][-1]
+    assert T.X._COUNTED_NOTE.search(old[2]) and not old[2].split("; coord-ref")[0].endswith("supersedes row sha256")
+    sha2 = final_db(ran, FINAL + b"re-export\n")
+    assert counted_add(ran, m9, exc, sha2[:12]) == 0, capsys.readouterr().err                  # a new database, same cite: allowed for a counted row
+    before = exc.read_bytes()
+    assert "COUNTED" in refused(capsys, "COUNTED", counted_add(ran, m9, exc, sha2[:12]))       # the same database again: refused
     assert exc.read_bytes() == before
 
 

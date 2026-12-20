@@ -1015,6 +1015,8 @@ def counted_args(args, fs, kit, unit):
         return None
     if not getattr(args, "supersede", False):
         raise Refused("COUNTED", "--counted needs --supersede: a counted row is appended over the unit's arm row, never written as a first row")
+    if getattr(args, "owner_waiver", None) is not None or getattr(args, "provisional", None) is not None:
+        raise Refused("COUNTED", "--counted with --owner-waiver / --provisional: a waiver or provisional row is not the strict pair and counts nothing (review of #421)")
     if not re.fullmatch(r"[0-9a-f]{12}", args.db or ""):
         raise Refused("COUNTED", "--counted needs --db <12 lower-case hex digits> (the first 12 of the M11 kit's 6_final.odb sha256): %r" % (args.db,))
     if (args.die or "").strip() in ("", "-"):
@@ -1140,8 +1142,11 @@ def supersede_row(old, new, path="the ledger", fs=None):
         raise Refused("SUPERSEDE", "%s has no row for unit %s: nothing to supersede (use a plain add)" % (path, new[0]))
     if _kind(old) != "full":
         raise Refused("SUPERSEDE", "the last row of %s is %s: only a FULL row is superseded (a provisional row is confirmed, a struck one reopened, by a plain full `add`)" % (new[0], _kind(old)))
-    if len(old) != len(new) or len(old) < 3:
-        raise Refused("SUPERSEDE", "the old row of %s has %d columns, the new one %d" % (new[0], len(old), len(new)))
+    if len(old) != len(COLUMNS) or len(new) != len(COLUMNS):
+        raise Refused("SUPERSEDE", "the old row of %s has %d columns, the new one %d (the ledger has %d)" % (new[0], len(old), len(new), len(COLUMNS)))
+    mo, mn = _SHAPE.match(old[2]), _SHAPE.match(new[2])
+    if not mo or not mn:
+        raise Refused("SUPERSEDE", "the reason of the %s row is not in the writer's shape (macro_place sha256; M9 kit ...; coord-ref ...): not superseded" % ("old" if not mo else "new"))
     cn = _COUNTED_NOTE.search(new[2])
     counted = new[4].startswith("counted")
     if counted != bool(cn):
@@ -1168,19 +1173,17 @@ def supersede_row(old, new, path="the ledger", fs=None):
             raise Refused("SUPERSEDE", "column %d of %s differs (%r -> %r): only the M9 cite may change" % (i, new[0], old[i][:60], new[i][:60]))
     if counted and old[5] not in ("-", "") and old[5] != new[5]:
         raise Refused("SUPERSEDE", "the die of %s changes (%r -> %r): a counted row keeps the old row's die" % (new[0], old[5], new[5]))
-    mo, mn = _SHAPE.match(old[2]), _SHAPE.match(new[2])
-    if not mo or not mn:
-        raise Refused("SUPERSEDE", "the reason of the %s row is not in the writer's shape (macro_place sha256; M9 kit ...; coord-ref ...): not superseded" % ("old" if not mo else "new"))
     # Host snapshots ignore unbound rows. Adding the writer's bind would grant host admission.
     if HOLD.parse_bind(old[2]) is None:
         raise Refused("SUPERSEDE", "legacy unbound or malformed row for %s: adding a bind changes host admission and needs a separate COORD decision" % new[0])
     for part in ("pre", "ref", "bind"):
         if (mo.group(part) or "") != (mn.group(part) or ""):
             raise Refused("SUPERSEDE", "the reason of %s differs outside its M9 cite (%s): %r -> %r" % (new[0], part, (mo.group(part) or "")[-80:], (mn.group(part) or "")[-80:]))
-    # The previous append's audit markers (`; supersedes row sha256 X`, and for a counted row `; counted on 6_final.odb sha256 Y` before it) are outside the cite build_row emits:
-    # strip the counted note first, then the supersedes marker, which is then the last thing of the old M9 segment
+    # The previous append's audit marker is outside the cite emitted by build_row.  A COUNTED old row ends its M9 segment with the counted note, so the $-anchored strip below does not
+    # apply to it; that is harmless: the replay check is skipped for a counted NEW row (its point is the database), and a non-counted new row over a counted old row is refused above
+    # (the counted column differs), so a counted old row never reaches this comparison with a non-counted new one.
     m9n = _COUNTED_NOTE.sub("", mn.group("m9"))
-    old_cite = re.sub(r"; supersedes row sha256 [0-9a-f]{12}$", "", _COUNTED_NOTE.sub("", mo.group("m9")))
+    old_cite = re.sub(r"; supersedes row sha256 [0-9a-f]{12}$", "", mo.group("m9"))
     if old_cite == m9n and not counted:
         raise Refused("SUPERSEDE", "the new M9 cite of %s is identical to the old one: nothing to supersede" % new[0])
     digest = hashlib.sha256("\t".join(old).encode()).hexdigest()[:12]
@@ -1392,8 +1395,8 @@ def main(argv=None, fs=None, fs9=None):
         row = build_row(args, fs, fs9)
         prov = args.provisional is not None
         dry = args.dry_run or (prov and not args.write)
-        if getattr(args, "counted", False) and prov:
-            raise Refused("COUNTED", "--counted with --provisional: a provisional row counts nothing")
+        if getattr(args, "counted", False) and prov:           # a waiver row never gets here: build_row -> counted_args refuses it first
+            raise Refused("COUNTED", "--counted with --owner-waiver / --provisional: a waiver or provisional row is not the strict pair and counts nothing")
         if args.supersede and prov:
             raise Refused("SUPERSEDE", "--supersede with --provisional: a provisional row supersedes nothing")
         line = append_row(args.file, row, dry, mode="provisional" if prov else "supersede" if args.supersede else "full",
