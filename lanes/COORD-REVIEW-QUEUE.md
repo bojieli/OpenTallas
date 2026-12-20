@@ -88263,3 +88263,6 @@ f3367908cadcb3addf32681671c56227f3f84ce5b1f192f10f7a36b2942f8876  HEAD8.tgz
 - **iqx M9 arm (oth-ubuntu-1120397-1797748384): already ENDED before the stop order.** ITER_OVERFLOW watchdog, exit 21 (FAIL_route). GRT-0021 M9; GRT-9130 iteration 9 = 359,583.
   - Nothing to stop; logs and the copy dir are kept.
   - The live epyc13 iq container dpkit-dsdv_slice_iq_C__t1-4150249 is Codex's (CODEX-1220/iqx-v3), not mine.
+## 2026-12-20 11:03:11 UTC
+REGISTER H6 continuation CODEX-HGI-1220/v8-inv epyc10 only 128 GiB 8 threads via ot-run no spill, M9 private DO_NOT_COUNT. From successful placement oth-ubuntu-4148282-1797760432, existing content-keyed kwrs done marker must reuse through do-place then do-cts and do-grt. No auto export. EXTRACTED lanes/evidence/CODEX-R88-1220/hgi-grt-resume.tgz smoke.log:1–4, layer.log final lines, launch.sh:31–52. Placement M9 only, verify actual ceiling in GRT. Prior estimated post-DPL setup −38.16, TNS −2823.61 ps, higher long station count. Falsifier worsening GRT vs 5218 M9 baseline. No grants.
+2e83d64da9f8e275f967122b36a499190bdfedfcf170ef846ce7509cebe113c6  hgi-grt-resume.tgz
