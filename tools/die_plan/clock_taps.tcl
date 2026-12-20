@@ -606,7 +606,9 @@ if {[llength $ct_taps] >= 2} {
   # Absolute reach on integer DBU coordinates.  A source can only reach
   # taps at most this far from the tile containing the source.  Retain
   # original tap order and let the regular code decide all exact costs.
-  set ct_tile [expr {$ct_span == 0 && [info exists ::env(OT_TAP_REASSIGN_UM)] && $ct_cascade}]
+  # A positive span can only further restrict this radius-based shortlist.
+  # Keep testing the current sink boxes at candidate selection and commit.
+  set ct_tile [expr {[info exists ::env(OT_TAP_REASSIGN_UM)] && $ct_cascade}]
   if {$ct_tile} {
     set ct_bound [expr {max($ct_spill,$ct_maxx)}]
     set ct_pitch [expr {max(1,int(ceil($ct_bound/4.0)))}]

@@ -106,11 +106,42 @@ def test_capacity_shortfall_still_fills_last_slot(tmp_path):
     assert '1 sinks re-assigned' in out
 
 
+def test_span_cascade_uses_tiles_and_respects_box(tmp_path, monkeypatch):
+    # Source and intermediate are exactly one tile search radius apart.
+    # The ejected sink must reach the third tap. A one-DBU reduction
+    # in the allowed box forbids the first move into the full tap.
+    body, env = inputs([(0, 0), (-200, 200), (-400, 400)], [(0, 0)] * 3 + [(-200, 200)] * 2, 2, 400, 0)
+    for span, expected in ((400, 1), (399, 0)):
+        settings = env + f'\nset ::env(OT_TAP_SPAN_UM) {span}'
+        out, _, _ = compare(tmp_path, body, settings)
+        assert f'CAP_CASCADE {expected} ejection chains' in out
+
+    # Exercise the optimized path even if the exhaustive reference also
+    # passes the semantic tests.
+    traced = tmp_path / 'traced.tcl'
+    marker = 'proc ct_candidates {x y} {'
+    traced.write_text(taps.HOOK.read_text().replace(marker, marker + '\n      puts "TILE $x $y"'))
+    monkeypatch.setattr(taps, 'HOOK', traced)
+    out, _, _ = taps.run(tmp_path, TRACE + body, settings)
+    assert 'TILE 0 0' in out
+
+
+def test_seeded_span_cascades(tmp_path, old=None):
+    rng = random.Random(1220)
+    for _ in range(48):
+        cap = rng.randrange(2, 14)
+        points = [(rng.randrange(-12, 13), rng.randrange(-12, 13)) for _ in range(rng.randrange(3, 24))]
+        sinks = [rng.choice(points) for _ in range(rng.randrange(3, 2 * cap * len(points)))]
+        body, env = inputs(points, sinks, cap, rng.choice([1, 3.5, 7, 14, 23]), rng.choice([0, 5, 10, 22]))
+        env += f'\nset ::env(OT_TAP_SPAN_UM) {rng.choice([2, 5, 8.5, 16, 30])}'
+        compare(tmp_path, body, env, old)
+
+
 if __name__ == '__main__':
     import tempfile
 
     with tempfile.TemporaryDirectory() as work:
         for test in (test_equal_cost_fanout_and_tile_corners, test_spill_extends_beyond_original_tile_radius,
-                     test_seeded_cascades):
+                     test_seeded_cascades, test_seeded_span_cascades):
             test(Path(work), Path(sys.argv[1]).resolve(strict=True))
-    print('Matched previous hook on all 50 cases')
+    print('Matched previous hook on all 98 cases')
