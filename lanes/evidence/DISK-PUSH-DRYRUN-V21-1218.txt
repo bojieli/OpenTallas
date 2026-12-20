@@ -80,3 +80,79 @@ first 50 candidates (largest first): GB, age_h (newest max(mtime,ctime)), path
      7.6     83  LEAF-FTSTRIP/gate_t60b
      7.6     83  LEAF-FTSTRIP/gate_t60
      7.5     84  S10-SVC/svchi-fanout-pad-1201
+
+## 2026-12-20T23:10:38Z epyc10 v2.3 delete-time DRY recheck (on the 12-18 v2.2 walk) FINISHED
+# NOTE: recheck started before the tooling/lef/rec-s81__col anchors were added; the real run re-reads anchors at start and refuses them.
+== civil-redfish: leases read 0; walker eligible 7606 (2098.9 GB); delete-time recheck WOULD-DELETE 7586 (2092.0 GB), refused {'anchor': 1, 'GRACE-24H': 11, 'odb-unclassified': 4, 'gone': 4}; GRACE-24H 7203 (8752.7 GB); marker-blocked 0; counted-no-copy 0
+   first 50 WOULD-DELETE (GB, age h = now - newest max(mtime,ctime), path):
+      248.6 GB     80 h  /srv/opentallas-scratch2/claude/COL-CREDIT/cfg7
+      164.2 GB    104 h  /srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanJ
+      110.9 GB    109 h  /srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/ot_s81sl_leaf__t62-route-civil-redfish-1856051-1796999357
+       89.3 GB     60 h  /srv/opentallas-scratch2/claude/KV-DISPATCH/s14c
+       77.4 GB     98 h  /srv/opentallas-scratch2/claude/PLACE-HEAD/v8-respot-1210
+       59.8 GB     38 h  /srv/opentallas-scratch2/claude/KV-DIEPLAN-R/src_li31d
+       58.9 GB     33 h  /srv/opentallas-scratch2/claude/KV-DIE-1201/tree_row6d
+       58.9 GB     33 h  /srv/opentallas-scratch2/claude/KV-DIE-1201/tree_row6e
+       58.9 GB     33 h  /srv/opentallas-scratch2/claude/KV-DIE-1201/tree_row6c
+       53.0 GB     25 h  /srv/opentallas-scratch2/claude/autopilot/admission_tools
+       45.2 GB    106 h  /srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/cbn_q01__cld9ff4c40-route-civil-redfish-3896941-1797005324
+       43.8 GB     83 h  /srv/opentallas-scratch2/claude/KV-HG-REBUILD/congfix
+       40.9 GB     96 h  /srv/opentallas-scratch2/claude/KV-AREA-R59/varR59
+       35.5 GB     80 h  /srv/opentallas-scratch2/claude/GRT-TOOLING/repo
+       34.0 GB    175 h  /srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/cbx_q10__cl89936551_h-route-civil-redfish-2155319-1796831124
+       29.9 GB     61 h  /srv/opentallas-scratch2/claude/KV-PVPC/sibF8e7d35
+       29.2 GB     60 h  /srv/opentallas-scratch2/claude/S81-COL-LANE/rr_pva2e3974f
+       27.1 GB     78 h  /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/drive
+       24.6 GB     64 h  /srv/opentallas-scratch2/claude/KV-PC-A1/kv3_pc_v1__cl4ea58a5c__r877307f5d_rb1
+       20.4 GB     27 h  /srv/opentallas-scratch2/claude/KV-SIGNOFF-LANE/kv3_pc_v1__cl4ea58a5c__r8afe1e027
+       18.9 GB    107 h  /srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/kv3_pc__cl254f2e73__r872e39b5a-route-civil-redfish-1563481-1796636096
+       18.6 GB     28 h  /srv/opentallas-scratch2/claude/KV-SIGNOFF-LANE/kv3_pc_v1__cl4ea58a5c__r84d0332e1
+       18.1 GB     64 h  /srv/opentallas-scratch2/claude/KV-PVPC/sibP6
+       13.4 GB     31 h  /srv/opentallas-scratch2/claude/DIE-QC-R2/pghigh17
+       13.3 GB    107 h  /srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/sle_hc2__cl9c4c4509__cl3edce1b8-route-civil-redfish-2160372-1796831131
+       12.4 GB     62 h  /srv/opentallas-scratch2/claude/S81-PARENT-CLIP/epyc10
+       12.2 GB    181 h  /srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/slw_st_a_v1__clfc5867a6__pvf82a6c28-route-civil-redfish-2185081-1796831172
+       12.0 GB     85 h  /srv/opentallas-scratch2/claude/KV-AREA-R59/kitwork_kv3_hub_Eo
+       11.6 GB    241 h  /srv/opentallas-scratch2/claude/SIGNOFF-INTEG/a-code-suite2/old4_partial
+       10.9 GB     57 h  /srv/opentallas-scratch2/claude/KV-PV-STRAP/kv3_pv_v4e
+       10.9 GB    181 h  /srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/sle_st_a_v2__pv30dda31f__pv88773f93-route-civil-redfish-2164338-1796831138
+       10.7 GB     57 h  /srv/opentallas-scratch2/claude/KV-PV-STRAP/kv3_pv_v7e
+       10.2 GB     33 h  /srv/opentallas-scratch2/claude/KV-PC-STUCK/kv3_pc__cl254f2e73__r8b421e514
+       10.1 GB     57 h  /srv/opentallas-scratch2/claude/KV-PV-STRAP/kv3_pv_v5ne
+       10.1 GB     35 h  /srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/mus.xw164
+       10.0 GB     57 h  /srv/opentallas-scratch2/claude/KV-PV-STRAP/kv3_pv_v3ne
+       10.0 GB     57 h  /srv/opentallas-scratch2/claude/KV-PV-STRAP/kv3_pv_v2e
+        8.9 GB     27 h  /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/retained
+        8.8 GB     29 h  /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/packed_e10pc_1217
+        8.5 GB     33 h  /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t36
+        8.0 GB     53 h  /srv/opentallas-scratch2/claude/ARMD-PUBLISH/gate_r2
+        7.8 GB     83 h  /srv/opentallas-scratch2/claude/BLK-S81-LPADRST/v2_1201
+        7.8 GB     49 h  /srv/opentallas-scratch2/claude/S81-DSDV-CHANLARGE/arm_A
+        7.8 GB     33 h  /srv/opentallas-scratch2/claude/KV-PV3/pv3w
+        7.7 GB     33 h  /srv/opentallas-scratch2/claude/S81-SVC-HI-RELAUNCH/t5att_s13
+        7.6 GB     27 h  /srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_b2_v3e_m9_ot6drt_p1
+        7.6 GB     27 h  /srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_a2_v4ne_m9_ot6drt_p1
+        7.6 GB     84 h  /srv/opentallas-scratch2/claude/LEAF-FTSTRIP/gate_t60b
+        7.6 GB     84 h  /srv/opentallas-scratch2/claude/LEAF-FTSTRIP/gate_t60
+        7.5 GB     85 h  /srv/opentallas-scratch2/claude/S10-SVC/svchi-fanout-pad-1201
+--- refused rows (verdict, GB, age_h, path):
+anchor /srv/opentallas-scratch2/claude/MERGED-DRC/rec/s81__col_h9_r0_p6__t1__pv082a7609__ea38af23	3.4	-1	/srv/opentallas-scratch2/claude/MERGED-DRC/rec
+GRACE-24H	0.2	2	/srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/hd_turn_b
+GRACE-24H	0.1	2	/srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/hd_spn_eshim_rx
+odb-unclassified 55 .odb of unknown size class (counted shas without size exist)	0.0	83	/srv/opentallas-scratch2/claude/SIGNOFF-INTEG/bt16_605703/popen-gw2
+odb-unclassified 112 .odb of unknown size class (counted shas without size exist)	0.0	96	/srv/opentallas-scratch2/claude/SIGNOFF-INTEG/a-code-suite2/bt_new
+odb-unclassified 87 .odb of unknown size class (counted shas without size exist)	0.0	84	/srv/opentallas-scratch2/claude/SIGNOFF-INTEG/bt16_605703/popen-gw0
+odb-unclassified 50 .odb of unknown size class (counted shas without size exist)	0.0	84	/srv/opentallas-scratch2/claude/SIGNOFF-INTEG/bt16_605703/popen-gw4
+GRACE-24H	0.0	2	/srv/opentallas-scratch2/claude/CODEX-QC-1216/lanes
+GRACE-24H	0.0	3	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/tools
+GRACE-24H	0.0	4	/srv/opentallas-scratch2/claude/S81-DSDV-CHANLARGE/resetRows1217_we
+GRACE-24H	0.0	2	/srv/opentallas-scratch2/claude/KV-PV-STRAP/tools
+GRACE-24H	0.0	10	/srv/opentallas-scratch2/claude/CODEX-QC-1216/diagnosis
+GRACE-24H	0.0	10	/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/tools
+GRACE-24H	0.0	12	/srv/opentallas-scratch2/claude/KV-SIGNOFF-LANE/empty_setup1217b
+GRACE-24H	0.0	13	/srv/opentallas-scratch2/claude/KV-SIGNOFF-LANE/empty_setup1217
+gone	0.0	-1	/srv/opentallas-scratch2/claude/KV-REFLOW/__pycache__
+gone	0.0	-1	/srv/opentallas-scratch2/claude/S81-T9-BIND/tools
+gone	0.0	-1	/srv/opentallas-scratch2/claude/KV-REFLOW/handoff
+gone	0.0	-1	/srv/opentallas-scratch2/claude/QC-CL622B/truth_armA
+GRACE-24H	0.0	1	/srv/opentallas-scratch2/claude/S81-SVC-OWNER/t635/work/logs
