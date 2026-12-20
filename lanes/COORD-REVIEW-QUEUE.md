@@ -81058,3 +81058,20 @@ EXTRACTED epyc10 CODEX-HGI-1220/{kv3_hgi_v8_M9,v8-inv}/gen/kv3_hgi_v8/run_grt.lo
 4142e7b762e9a9e8bf412baaba8ca300947cbc59b48135082ae952298987e174  congestion/map-5.png
 8a586d4d283d986adb3a1f0bd31f9d84df11ce6ca803780bebd1ea1ec1fc1e8e  congestion/hst2-replay.tgz
 bc62e003aa7edf12fec0fdf6ae4f7328369f563c5724d20a08c219fedebb9074  congestion/target60.patch
+- OPS-LANE 04:06 PST trend: intel3 scratch2 591010 MB.
+## 2026-12-20 12:06:58 UTC
+DO_NOT_COUNT private HEAD and QC experiments. Archives under lanes/evidence/CODEX-R88-1220/.
+EXTRACTED geometry scale229.tgz scale/group229.log:325–326 and identity229.log:1. 229/264 HEAD interfaces assembled into S2, 938528 signal nets, 807998 buffers. All original 32518041 parent rows preserved modulo exact route additions, no endpoint changes. DEF e3e292138118. OpenDB parent readback still pending. Separate nw519.tgz with two extra physical pin accesses verified in cropped scope only.
+ESTIMATE 219-interface subset 885577 routes. scale219.tgz scale/identity219.log:1, timing/fix-tE0o3/group219/summary.tsv:2–9. 124611 signals per check, 31 sub20 FF direct all clk_t56. HEAD-HOLD56.tgz direct.log:1–4, adjusted.log:1–4, score.log:1–36 private six M12/13 edits move FF min 12.631→20.665 direct, 14.088→22.122 adjusted. 672 affected internal checks positive, 3 fF clock load, fixed child timing, no new cross-coupling. This is not the original S2 clock used in group229.
+ESTIMATE QC325 cbx_q10__cl94a12200_h private final.odb 1c84b3739130 post-CTS placement. qc325-combined-evidence.tgz summary.tsv:2–3,14–15 and README.md. Matched 56152 endpoints at TT and FF. TT 140→0 negatives +4.170 ps, FF 3554→0 +0.141 ps. 987 FF endpoints under 10 ps and two TT. Corrected xy.png maps supersede scratch review.png demand axes. One estimated M8 bin ratio 1.003. Local GRT pending. Full routed re-extraction, hold review, power, equivalence and DRC required. No shared launch, no ledger changes.
+031ee1b9cd49d65818845d92af64b8a562b483e9503c173d0f1ab44f3bc9381d  scale229.tgz
+14b2cceafc0b160796c015b6f108d7fab664b9755560c77af6f97c1004044050  shim-clips.tgz
+1f8f6b8fe3ae2b52adddd28ee6439941f3f0cec9bf426b02da38c6b2a0c8873b  qc325-combined-evidence.tgz
+257acab01e69b0cef06a1627fee3b9ee3e8cc6804b7321587e7e436fc27ce1b3  family194-extra.tgz
+424f172fa1fa5ff696878a82467d1ed67b224d2252a1cdee69b2f64dc256744d  HEAD-HOLD56.tgz
+86e0e75efd79506bbe12ec1808b294b597b24196d06c194928896dd64292dad3  scale219.tgz
+8982ba91b48b821429c68028cd017721c55f0298467e35d48b525ca5b2eb8e3a  family219-extra.tgz
+8aad1fa1275cc1a3ce541958f6cb581ba83a0581437112bc82aec03d9bddbdf6  o2o3.tgz
+9316c4a5b2fdad99322e85731fab8cdd3eae3ce857dd612bf1361bda13de2431  nw519.tgz
+f36326b38cdcc0a216034ff15c274b0ec4d50b99f274bce3ba004a56a18d4e8d  family193-rcx.tgz
+- 2026-12-20 04:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
