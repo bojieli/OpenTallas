@@ -244,3 +244,46 @@ def test_config_mk_settles_the_residual_ceiling_above_the_driver_env():
     # every other key keeps env-over-config: lanes set those from the process env deliberately
     assert R.config_values({"OT_GRT_ABORT_FINAL_OVF": "4000"}, "export OT_GRT_ABORT_FINAL_OVF = 2000\n")["OT_GRT_ABORT_FINAL_OVF"] == 4000
     assert "OT_GRT_RESID_MAX" in R.CONFIG_WINS and "OT_GRT_ABORT_FINAL_OVF" not in R.CONFIG_WINS
+
+
+# The pv3d0d4d97 M9 r3 NEXT_ITERATION decision recorded these two counts in
+# 4_2_tapbal_grt.log, before the first real signal GRT of the balanced tree.
+TAP_PRE = "OT_TAP_GRT_PRE global_route -congestion_iterations 30 -allow_congestion -congestion_report_iter_step 5 -verbose"
+TAP_COUNTS = [it(5, 1983, of=30), it(10, 1921, of=30)]
+
+
+def test_tapbal_estimate_does_not_stop_on_transient_or_final_overflow(tmp_path):
+    for name in ("4_2_tapbal_grt.log", "4_2_tapbal_grt.tmp.log"):
+        k = kit(tmp_path / name, [TAP_PRE] + TAP_COUNTS, name=name)
+        assert R.judge(str(k), 0, env={}) == []
+        log = next(k.rglob(name))
+        with log.open("a") as f:
+            f.write("\n" + total(1921) + "\n")
+        assert R.judge(str(k), 0, env={}) == []
+        assert not (k / "NEXT_ITERATION.json").exists()
+
+
+def test_tapbal_scope_requires_both_the_stage_and_the_allow_marker(tmp_path):
+    for i, (name, marker) in enumerate([
+        ("4_2_tapbal_grt.log", TAP_PRE.replace("-allow_congestion", "")),
+        ("4_2_tapbal_grt.log", "global_route -allow_congestion"),
+        ("5_1_grt.tmp.log", TAP_PRE),
+        ("other_tapbal_grt.log", TAP_PRE),
+    ]):
+        k = kit(tmp_path / str(i), [marker] + TAP_COUNTS, name=name)
+        assert "rule=NOT_FALLING" in R.judge(str(k), 0, env={})[0]
+        rec = json.loads((k / "NEXT_ITERATION.json").read_text())
+        assert (rec["log"], rec["iteration"], rec["overflow"]) == (name, 10, 1921)
+
+
+def test_tapbal_estimate_cannot_mask_the_subsequent_real_route(tmp_path):
+    k = kit(tmp_path, [TAP_PRE] + TAP_COUNTS + [total(1921)], name="4_2_tapbal_grt.log")
+    main = next(k.rglob("4_2_tapbal_grt.log")).with_name("5_1_grt.log")
+    main.write_text("\n".join(TAP_COUNTS))
+    assert "rule=NOT_FALLING" in R.judge(str(k), 0, env={})[0]
+    assert json.loads((k / "NEXT_ITERATION.json").read_text())["log"] == main.name
+    main.write_text(total(2001))
+    for route in (False, True):
+        assert "overflow=2001" in R.ovf_judge(str(k), 0, env={}, route=route)
+    main.write_text(total(0))
+    assert R.judge(str(k), 0, env={}) == []
