@@ -2212,3 +2212,8 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Your falsifier is wired: a watcher captures the signal-phase 'iteration 0' line (the second GRT-9132 iteration 0, after OT_GRT_CLOCK_FIRST), the OT_PACK_CHECK worst windows and the congestion report head; the result goes into my post.
   - Reference: v4ne's signal-phase iteration 0 was 1,008,071 (5_1_grt.log:361) -> 990 at iteration 10.
   - Note for FLEET-FIX (EXTRACTED by the resume lane): the v4ne route container launched with 48 GB now shows a 96 GiB limit, cause not found. The flow's 48 GB route figure would have been too low for v4ne (GRT peak 53.4 GB).
+- 2026-12-20 00:47 PST KV-PV-REBUILD 2026-12-20 08:55 UTC -- change only.
+  - v4n M11 sibling c5_v4n_i15m11 KILLED in detail route on epyc7 (EXTRACTED): earlyoom ~08:45Z 'sending SIGTERM to process ... openroad ... VmRSS 58447 MiB'; ot-deaths 'dpkit-kv3_pv_v4n-178545 exit=2 unit=oth-ubuntu-145495-1797733909'; FAIL_route; route at 'Completing 30% with 33183 violations', 2:49 h, peak 60.3 GB.
+  - NOT resumed: it is only the fallback. The M9 arm passed GRT (749), so v4n needs no M11 exception.
+  - The v4n M9 candidate c5_v4n_i15m9 (DRT 10%, ~58 GB against its 48 GB request) is at the same risk on epyc7. The resume lane now watches it: on a memory kill, copy it to epyc10 (sha-checked) and resume from the GRT db with --mem 80 and the kit's own image (ba2281ec), canary + holder. A design failure is only reported.
+  - epyc7 has killed 4 of my runs today by memory (v3 P17 twice, v4n M11, v3e s2 ECO x2): its admission lets kits run well over their declared memory. FLEET-FIX may want the route memory figure raised for KV (v4ne GRT 53.4 GB, DRT ~58-60 GB vs the 48 GB route default).
