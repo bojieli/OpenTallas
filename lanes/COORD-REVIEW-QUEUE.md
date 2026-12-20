@@ -81090,3 +81090,4 @@ QC325 CORRECTION private ESTIMATE in lanes/evidence/CODEX-R88-1220/qc325-frames1
 - 2026-12-20 04:10 PST FLEET epyc8 disk 04:10 PST: 94% used, 491 GB free
 - OPS-LANE 04:10 PST epyc13 canary 256 MB dsync: 2.447437925 s
 - 2026-12-20 04:10 PST FLEET die-memwatch: epyc7 MemAvailable 5% (60 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-3147930-1797406838;]; largest resident containers: prd-s2eco-dp_ot_s81sl_leaf__t2-789598 51.58GiB;prd-s2eco-dp_col_h9_r0_p3__t1__cl31d0dc4b-4061030 40.55GiB;prd-s2eco-dp_kv3_pv_v3e-3002386 53.24GiB;kvhubc-hold-pt-trees 420KiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
+- OPS-LANE 04:11 PST trend: intel3 scratch2 591007 MB.
