@@ -380,3 +380,84 @@ def test_physical_only_cells_are_ignored(tmp_path):
     bad.write_text("module t(a, y);\n  DECAPx1_ASAP7_75t_R d (.A(a),\n .Y(y));\nendmodule\n")
     with pytest.raises(lec.LecError):
         lec.physical_cell_strip(str(bad), tmp_path, {})
+
+
+def test_keep_tracks_proved_synth_rename_without_reusing_flop(tmp_path, monkeypatch):
+    # VE_M x_nf[3] and x_nfe capture the same data. Only x_nf[3] is kept.
+    src, dst = "add.lane[0].add.u.x_nf[3]", "add.lane[0].add.u.x_nfe"
+    a, b = "ff:u_dut." + src, "ff:u_dut." + dst
+    gold = _aig(tmp_path, "gold", [2, 2], [src, dst])
+    gate = _aig(tmp_path, "gate", [2], [src])
+    L = lec.Lec(*gold, *gate)
+    g, rec = _stage_g(tmp_path, monkeypatch, L, [
+        _srec("rename", **{"from": "reg:" + src, "to": "reg:" + dst})])
+    assert not rec["guidance"]["errors"] and a not in L.tp and b in L.tp
+    m, _ = L.build()
+    status = _sim_prove(m)
+    hyp = "hyp:gold:" + a
+    assert status == {b: "proved", hyp: "proved"}
+    keep = tmp_path / "gold.keep"
+    keep.write_text(a[3:] + "\n")
+    aliases = tmp_path / "gold.aliases.json"
+    aliases.write_text(json.dumps({"modules": {lec.WRAP: {"netnames": {
+        a[3:]: {"bits": [10]}, b[3:]: {"bits": [11]}}}}}))
+    # A record alone is not evidence. Both separately proved obligations matter.
+    assert lec.kept_wire_alias_copies(L, [a], aliases) == set()
+    assert lec.kept_registers(L, keep, status)[1] == []
+    assert L.kept_alias_unassigned == []
+    for key in (b, hyp):
+        for verdict in ("differs", "unproven", None):
+            wrong = dict(status)
+            if verdict is None:
+                del wrong[key]
+            else:
+                wrong[key] = verdict
+            assert lec.kept_wire_alias_copies(L, [a], aliases, wrong) == set()
+    assert lec.kept_wire_alias_copies(L, [a, b], aliases, status) == {b}
+    L.hyp["gold", a] = ("eq", "gold", b, 1)
+    assert lec.kept_wire_alias_copies(L, [a], aliases, status) == set()
+
+
+@pytest.mark.parametrize("gate_next,src_next,failed", [(3, 2, "gate"), (2, 3, "gold")])
+def test_keep_rejects_wrong_synth_rename(tmp_path, monkeypatch, gate_next, src_next, failed):
+    gold = _aig(tmp_path, "gold", [src_next, 2], ["a", "b"])
+    gate = _aig(tmp_path, "gate", [gate_next], ["a"])
+    L = lec.Lec(*gold, *gate)
+    _stage_g(tmp_path, monkeypatch, L, [_srec("rename", **{"from": "reg:a", "to": "reg:b"})])
+    a, b = "ff:u_dut.a", "ff:u_dut.b"
+    # Retain the proposed relation in the miter even when refinement dropped it.
+    L.hyp["gold", a] = ("eq", "gold", b, 0)
+    m, _ = L.build()
+    status = _sim_prove(m)
+    assert status[b if failed == "gate" else "hyp:gold:" + a] == "differs"
+    aliases = tmp_path / "gold.aliases.json"
+    aliases.write_text(json.dumps({"modules": {lec.WRAP: {"netnames": {}}}}))
+    assert lec.kept_wire_alias_copies(L, [a], aliases, status) == set()
+
+
+def test_keep_synth_rename_shared_representative(tmp_path, monkeypatch):
+    # The actual VE_M lane 0 miter has four kept x_nf bits and an unkept x_nfe.
+    prefix = "add.lane[0].add.u."
+    names = [prefix + f"x_nf[{i}]" for i in range(4)]
+    alias = prefix + "x_nfe"
+    L = lec.Lec(*_aig(tmp_path, "gold", [2]*5, names + [alias]),
+                *_aig(tmp_path, "gate", [2]*4, names))
+    _stage_g(tmp_path, monkeypatch, L, [
+        _srec("rename", **{"from": "reg:" + names[3], "to": "reg:" + alias})])
+    keys = ["ff:u_dut." + n for n in names]
+    src, dst, rep = keys[3], "ff:u_dut." + alias, keys[0]
+    assert L.hyp["both", dst] == L.hyp["gold", src] == ("eq", "gold", rep, 0)
+    status = _sim_prove(L.build()[0])
+    aliases = tmp_path / "gold.aliases.json"
+    aliases.write_text(json.dumps({"modules": {lec.WRAP: {"netnames": {}}}}))
+    match = lambda proof: lec.kept_wire_alias_copies(L, keys, aliases, proof)
+    assert match(status) == set(keys)
+    for point in [rep, dst, "hyp:gold:" + src, "hyp:both:" + dst, "hyp:bothg:" + dst]:
+        assert status[point] == "proved"
+        assert src not in match({k: v for k, v in status.items() if k != point})
+        assert src not in match({**status, point: "differs"})
+    L.hyp["both", dst] = ("eq", "gold", rep, 1)
+    assert src not in match(status)
+    L.hyp["both", dst] = ("eq", "gold", rep, 0)
+    L.tp[dst] = L.tp[rep]
+    assert src not in match(status)

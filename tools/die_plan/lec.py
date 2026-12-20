@@ -4131,7 +4131,7 @@ def kept_merged_twins(L, missing, status):
     return out
 
 
-def kept_wire_alias_copies(L, declared, aliases_file):
+def kept_wire_alias_copies(L, declared, aliases_file, status=None):
     """Recognize RTL Q-wire aliases while requiring one distinct gate FF per kept bit.
 
     The JSON is captured before register mapping from the same golden assembly.
@@ -4160,6 +4160,36 @@ def kept_wire_alias_copies(L, declared, aliases_file):
     for (side,c),h in L.hyp.items():
         if side == "gate" and h[0] == "eq" and h[1] == "gold":
             renamed[h[2]].add(c)
+    # Synthesis may name a physical kept FF after the source wire, then
+    # guidance re-keys it to a distinct gold name (VE_M x_nf[3] -> x_nfe).
+    # Only a surviving, distinct gate FF and a fully proved direct or
+    # shared-representative equality can restore its original KEEP identity.
+    recovered = {}
+    renames = getattr(L, "synth_gate_renames", {})
+    if renames and status and all(v == "proved" for v in status.values()):
+        demands = set(declared)
+        gate_ids = collections.Counter(L.tp.values())
+        for src, (dst, gate_q) in renames.items():
+            if (src not in demands or src in gate or dst in demands or dst not in L.gp
+                    or L.tp.get(dst) != gate_q or gate_ids[gate_q] != 1
+                    or ("gold", dst) in L.hyp or ("gate", dst) in L.hyp):
+                continue
+            h = L.hyp.get(("gold", src))
+            if not h or len(h) != 4 or h[:2] != ("eq", "gold") or h[3]:
+                continue
+            rep = h[2]
+            if (rep not in gate or rep not in L.gp or not rep.startswith("ff:")
+                    or any((side, rep) in L.hyp for side in ("both", "gold", "gate"))):
+                continue
+            points = [dst, rep, "hyp:gold:" + src]
+            if rep != dst:
+                # Both the gold and gate next-state equations for dst must
+                # independently establish equality to the same root.
+                if L.hyp.get(("both", dst)) != h:
+                    continue
+                points.extend(["hyp:both:" + dst, "hyp:bothg:" + dst])
+            if all(status.get(point) == "proved" for point in points):
+                recovered[src] = dst
     candidates = {}
     for k in declared:
         if proved_state_constant(L,"gold",k) is not None:
@@ -4174,6 +4204,8 @@ def kept_wire_alias_copies(L, declared, aliases_file):
         if k in gate:
             choices.add(k)
         choices.update(renamed[k])
+        if k in recovered:
+            choices.add(recovered[k])
         # s81 link_gbx g_pc[c].ps (DIE-HEAD-61 11-04): slotv[0] = 1 makes a term the bare kept bit, so the gate flop is
         # named g_b[i].a0 and paired to the kept class's gold representative, not to this copy.  The gate flop proved
         # equal to the representative also stands for k when k's own hypothesis ties it to that representative with
@@ -4247,7 +4279,7 @@ def kept_reset_copies(L, declared):
     return present
 
 
-def kept_registers(L, keep_file):
+def kept_registers(L, keep_file, status=None):
     """Kept-register check (fail-closed, PATH-KV-PC3 10-25): every RTL register bit the design declares kept --
     a (* keep *) register or a flop inside a keep_hierarchy cell (pin flops, placement replicas) -- must be a flop of
     its own in the netlist.  A kept copy that synthesis merged into its twin (opt_merge) is proved equivalent by
@@ -4280,7 +4312,7 @@ def kept_registers(L, keep_file):
         if m and m.group(1) in relaid:
             gold_rel[m.group(1)] += 1
     renamed = {h[2] for (sd, c), h in L.hyp.items() if sd == "gate" and h[0] == "eq" and h[2] in L.gp}
-    alias_copies = kept_wire_alias_copies(L, declared, Path(keep_file).with_suffix(".aliases.json"))
+    alias_copies = kept_wire_alias_copies(L, declared, Path(keep_file).with_suffix(".aliases.json"), status)
     reset_copies = kept_reset_copies(L, declared)
     missing, const = [], []
     for k in sorted(declared):
@@ -9219,6 +9251,10 @@ def guidance_renames(L, g, rec):
         if b in P:
             _guidance_err(rec, rid, f"rename: {side} already has {b}")
             continue
+        if side == "gate" and rid in g.get("synth_renames", ()) and a in C:
+            if not hasattr(L, "synth_gate_renames"):
+                L.synth_gate_renames = {}
+            L.synth_gate_renames[a] = (b, P[a])
         P[b] = P.pop(a)
         if a in C:
             C[b] = C.pop(a)
@@ -10145,7 +10181,7 @@ def check(kit, netlist=None, out=None, gold_frontend=None, conflicts=1000, port_
         rec["x_dont_care_points"] = lst([k for k in L.xpoints if k in status])
         kf = Path(str(out / "gold") + ".keep")
         if kf.is_file():
-            kdecl, kmiss, kconst = kept_registers(L, kf)
+            kdecl, kmiss, kconst = kept_registers(L, kf, status)
             kdead = getattr(L, "kept_unobservable", [])
             kfree = kept_functionally_unobservable(L, kmiss, bool(status) and all(v == "proved" for v in status.values()))
             kmiss = [k for k in kmiss if k not in set(kfree)]
