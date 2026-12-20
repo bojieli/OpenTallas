@@ -84782,3 +84782,4 @@ intel3: ok
 - OPS-LANE 18:55 PST trend: epyc10 scratch2 663638 MB (floor 50 GB), epyc14 scratch2 1775348 MB (floor 150 GB).
 - 2026-12-19 18:56 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 51 GB of 1007, scratch2 free 230 GB, load 449.76 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-19 18:56 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797735399 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- OPS-LANE 18:57 PST epyc13 canary 256 MB dsync: 5.383297420 s
