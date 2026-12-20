@@ -157,3 +157,15 @@ EXTRACTED H8 revised T4 scope. Only the grown T4 height mismatches hd_lep0N. Bou
 
 EXTRACTED H5 additional placement estimates from 3_resizer.rpt:5,10,15 for C/W/S/K/F100/F280, archived ubuntu:~/codex1220/wire/timing.txt. Setup WNS in ps C −2497.17, W −2497.17, S −2748.52, K −2497.17, F100 −2160.72, F280 −2497.16. S report lines 1831–1834 show four >320 ps slew violations, worst 324.58. The smaller slew margin saves 81820 insertions but worsens setup WNS 251.35 ps. ESTIMATE preserve production settings. These are pre-CTS estimated timing reports, not sign-off. Evidence and comparison in ubuntu:~/codex1220/wire/RESULTS.md and resize-results.csv.
 EXTRACTED H7 kv_leaf__t2 gen_lint.json:4 PASS. Private CTS-only submitted, codex-leaft2-cts-1220.service epyc10, queued for memory (ubuntu:~/codex1220/kv/active_leaf:1–6). No route until COORD ack. Separate v8 M9 private through CTS epyc10 runitem-kv3_hgi_v8-codex1220.service completed source seal and RTL (CODEX-HGI-1220/private-v8/launch.log:112–146).
+
+## 2026-12-20 04:08:18 UTC
+
+EXTRACTED H5 user confirmed 280 µm (280,000 nm) for rs_w__t1. Isolated configured ARM W launched on epyc13 codex-rsw-280-1220.service, invocation 6d964b85641e40bcaf40db31bdba1171. Private /srv/opentallas-scratch2/claude/CODEX-RSW1220/launch/spec.json, work arm_w, goal grt. Plan d952c824890c, bind and RTL hashes verified (go280.log:1–6). Both OT_GEN_MAX_WIRE_UM and --max-wire-um set to 280, M9, 320 ps transition, same donor generation settings. No forced placement override. DO_NOT_COUNT and auto-export disabled. Avoid duplicate rs_w__t1 ARM W. C and W placement diagnostic ODBs are byte-identical 23abdaead9a4 (ubuntu:~/codex1220/rsw/placement.sha:1–2). This full-flow measurement does not imply a production change. Global routing pending.
+
+## 2026-12-20 04:09:46 UTC
+
+PR #423 head 900598184f36 completed t8 pin_access on epyc13, unit oth-ubuntu-2456841-1797738805, exit 0. Scanned 581,957 instances, stdCellPinNoAp 0 and macroNoAp 0. Evidence ubuntu ~/codex1220/leaf/t8-eight-otrun.log lines 209–224. Scope is pin access only.
+
+## 2026-12-20 04:11:41 UTC
+
+H5 rs_w__t1 ARM W admitted to kit_rtl after successful bind and RTL probe. Source verification returned 1 under the existing S1 advisory policy. launch/src_manifest.log reports modified ot_s81_cfg7_seq_bfp.lef, extra stack_tools_svc_hardcores_1212.json and shared-tree symlink warnings. Neither named file appears in snapshot d6431089b8c8b72aad8dfb1ab809052b3d51dcbe MANIFEST.json. Treat as diagnostic only, no clean source seal. No shared source changes made.
