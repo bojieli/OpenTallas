@@ -2482,3 +2482,19 @@ E9 #267 LP read-only 6_final.odb clock landing and native supply check 32GiB 2T 
 ## 2026-12-20 20:44:09 UTC
 
 E8 CODEX-1220 private corrected LEF store from intel2 (<400MiB exact map, checksums mandatory) for postgate generation after READY only. E13 #267 LP in-place alternative 16GiB 2T read-only clock witness, prior growth/net/IO guards no duplicate. E10 v4ne 128GiB 8T 25GiB after STA, C466, Wi and existing claims, native, disk >175GiB plus pending, stagger as agreed. Local RR H1 alternative 64GiB/4T under both shared locks >105GiB net including separate QC336 growth, disk>75GiB, pinned tool verification, no duplicate, do not publish.
+
+## 2026-12-20 20:49:21 UTC
+
+E8 t5/postgate 48GiB/4T single-worker kit generation only after READY plus completed gate; repurpose vacated E8 T2 slot still accounted in IQ46. Net>150 after HEADQC, T12, IQ46, T4 growth, other commitments; no placement. E9 CO1 H2 12GiB/2T fresh fork port hold experiment after prior claims, preserve SDC. Local HEAD SHORT 32GiB 1T host-only lock no duplicate, >70GiB net, >60GiB disk. E14 P18BP alternative prechecks only subject to headroom. No credit.
+
+## 2026-12-20 20:51:35 UTC
+
+101 merges confirmed on main ab274490a169f77800f64590560e6b576774ffc0, including #500 opt-in exact grant OBS supplement. #267 still waiting BK DRT and routed PG checks. HEAD c147 so0 seed/final four raw markers identical, no additions, PG/short/antenna pass, internal FF hold u_srl_7→8 −7.58 ps, automated i0_pads active. 568 negative FF input paths require parent evaluation. E8 verified all 40 external LEF digests in private CODEX-1220/lef-store-2045. E13 574 read-only 5GiB 1T under guards. Intel3 H21 32GiB/4T/5GB only after 25min unseeded diamond with sufficient net after all earlier claims, private seeded diagnostic. No tally promotion.
+
+## 2026-12-20 20:51:59 UTC
+
+Conditional E9 H23 factor23 private 24GiB/2T/4GB serialized after earlier slots with full equivalence and timing checks. Local W geometry 2GiB/1T, E8 split-w2 64GiB 8T 80GiB disk behind IQ46/T5 with fresh guards >574GiB RAM, 150GiB net physical and disk, no spill. QC325 routed 214f3ab84a12 clean through DRT only, awaiting independent checks. QC337 E13 scratch3 admitted 20:51:03.
+
+## 2026-12-20 20:55:00 UTC
+
+Intel3 QC328 east 1GiB native holder + 48GiB 2T bind then 96GiB 8T placement 90GiB disk behind all prior claims, conditional net physical and disk 150GiB, private review only. Local H23 24GiB 1T alternate instead of E9 after prior light-odb.lock users, >78GiB net and >60GiB remaining disk. Local c147 sender kit generation from exact committed inputs, 4GiB cap, private no export or signoff credit.
