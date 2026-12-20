@@ -87304,3 +87304,4 @@ REGISTER HEAD PAIR-GUARD110 private epyc9 CODEX-HD-TT-1220/guard110, up to 8 con
   NO-PROGRESS epyc8 kit stage2_queue.signoff-census stage 7.0 h job 7.0 h: no new meaningful log line for 7.0 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/74e29a410890/tools/die_plan/hold_eco_intern
   NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 5.5 h: no stage log, cpu idle 0.0 cores, job 5.5 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 19.5 h: no stage log, cpu idle 0.0 cores, job 19.5 h (hung)
+- 2026-12-20 00:53 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 32 GB of 1007, scratch2 free 3472 GB, load 380.39 (hw threads 96), job threads ?/?. Redirect the next launches.
