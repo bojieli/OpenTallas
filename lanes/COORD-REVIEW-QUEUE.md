@@ -84599,3 +84599,4 @@ intel3: ok
 - OPS-LANE 18:00 PST trend: epyc10 scratch2 664783 MB (floor 50 GB), epyc14 scratch2 1795392 MB (floor 150 GB).
 - 2026-12-19 18:00 PST FLEET epyc8 disk 18:00 PST: 96% used, 331 GB free
 - 2026-12-19 18:00 PST FLEET die-memwatch: epyc7 MemAvailable 6% (64 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-3147930-1797406838;]; largest resident containers: prd-s2eco-dp_kv3_pc_v1__cl7f648944__r8422a4b86-935835 42.23GiB;prd-s2eco-dp_kv3_pv_v3e-3002386 52.04GiB;prd-s2eco-dp_col_h9_r0_p3__t1__cl31d0dc4b-1340602 40.01GiB;prd-s2eco-dp_col_h9_r0_p6__t1__pvde240d6d-2123947 40.29GiB;kvhubc-hold-pt-trees 420KiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
+- 2026-12-19 18:03 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 53 GB of 1007, scratch2 free 2958 GB, load 335.73 (hw threads 96), job threads ?/?. Redirect the next launches.
