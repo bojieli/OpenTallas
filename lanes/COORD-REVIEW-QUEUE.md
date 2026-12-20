@@ -84590,3 +84590,4 @@ REGISTER QC336 local serial source and PG pilot 16GiB/1T after QC326 and prior w
 - OPS-LANE 12:19 PST trend: epyc10 scratch2 566744 MB (floor 50 GB), epyc14 scratch2 1815749 MB (floor 150 GB).
 - OPS-LANE 12:20 PST trend: intel3 scratch2 412310 MB.
 - 2026-12-20 12:20 PST FLEET epyc8 disk 12:20 PST: 96% used, 297 GB free
+- 2026-12-20 12:20 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 98 GB of 1007, scratch2 free 436 GB, load 368.96 (hw threads 112), job threads ?/?. Redirect the next launches.
