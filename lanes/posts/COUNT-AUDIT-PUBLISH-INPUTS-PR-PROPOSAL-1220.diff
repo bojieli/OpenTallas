@@ -1,0 +1,30 @@
+--- a/tools/autopilot/stage1_tally.py
++++ b/tools/autopilot/stage1_tally.py
+@@ -736,4 +736,6 @@
+                   # number was gated on.  Committing it records the file; hashing it here records WHICH VERSION this particular run gated on,
+                   # in the run's own header, which is what the question actually asks.  `absent` until the first publish seeds it.
++                  # R88 Q18/Q59: the four ledgers that move a counted record or mark were not in the header, so a change to them was invisible in the publish
++                  "COUNT-ALIAS.tsv", "SWAP-ALLOWED.tsv", "M10-M11-EXCEPTIONS.tsv", "OLD-STACK.tsv",
+                   hub_coord.FLOOR_FILE)
+ 
+--- a/tools/autopilot/hub_coord.py
++++ b/tools/autopilot/hub_coord.py
+@@ -129,4 +129,6 @@
+     # evidence/COUNTED-BYTES-GONE.tsv (the tally writer creates it header-only; no rows until the census finds a sha with zero copies)
+     "UNIT-LEFT-ACK.tsv",
++    "SWAP-ALLOWED.tsv",          # R88 Q18: hashed into the header now; absent, a counted unit could not swap (fail closed)
++    "M10-M11-EXCEPTIONS.tsv",     # R88 Q18: hashed into the header now
+     "evidence/COUNTED-BYTES-GONE.tsv",
+ )
+@@ -141,5 +143,4 @@
+     "STAGE1-SERIES.tsv": "an OUTPUT of the count, appended by stage1_tally; never read as credit",
+     ".tally.last": "the swap guard baseline (the previous published tally): absent, the guard is off and the header says so (SWAP GUARD OFF); tracked so a restore cannot silently change it",
+-    "SWAP-ALLOWED.tsv": "a permission list (swap_allowed.py): absent, no counted unit may change its record and every newer candidate waits; it can only keep a count and its marks",
+     "evidence/KV-TRIM-SPACING.tsv": "KV-PV-STRAP's measured new M5 spacing markers of trimmed records; absent = nothing measured, no mark (it can only make the count stricter)",
+     "CANDIDATES-WAITING.tsv": "an OUTPUT of the count (the candidates held back by the swap guard, one publish), written by stage1_tally; never read as credit",
+@@ -168,5 +169,4 @@
+     "MDRC-COLUMN-OPENPINS.tsv": "an open-pin report, read for marks only",
+     "MARKS-JOBS.tsv": "the marks-progress job list, read for the progress table only",
+-    "M10-M11-EXCEPTIONS.tsv": "an exception list: absent, no M10/M11 exception is granted",
+     "GATE-UNVERIFIABLE.tsv": "an unverifiable-gate list, read for marks only",
+     "EXCLUDE-LIFT-OK.tsv": "a lift approval: absent, an exclude is NOT lifted",

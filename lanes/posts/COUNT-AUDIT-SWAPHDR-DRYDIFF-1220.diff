@@ -1,0 +1,5 @@
+--- lanes/SWAP-ALLOWED.tsv (live, base sha f253f8b95e8c)
++++ lanes/SWAP-ALLOWED.tsv (dry: header documents the 8-column form)
+@@ -1 +1 @@
+-# die	unit	record sha256 (new)	gate result (the gate and its evidence path)	author	UTC time
++# die	unit	record sha256 (new)	gate result (the gate and its evidence path)	author	UTC time	[optional, written by swap_allowed.py since 12-19: gate evidence sha256 of the cited file]	[optional: cited file path]  (rows written before are 6 columns; the reader needs only the first 4; kv3_pv_v4e row 8 columns = 6 + evidence sha + path; its gate text records the relaxed comparator: by box 2 new / by net pair 0 new, COORD 12-19 option a)
