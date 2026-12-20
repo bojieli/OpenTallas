@@ -1086,13 +1086,46 @@ def _sha(row):
     return b.get("sha") if b else None
 
 
+_SHAPE = re.compile(r"^(?P<pre>.*macro_place sha256 [0-9a-f]{64}; )M9 kit (?P<m9>.*); coord-ref (?P<ref>[^\[]*?)(?P<bind> \[bind .*\])?$")
+
+
+def supersede_row(old, new, path="the ledger"):
+    """-> NEW with a `; supersedes row sha256 <12>` note (placed after the M9 segment, before coord-ref; the bind stays last).  COORD ruling 12-19 (KV-PV-REBUILD, kv3_pv_v2e):
+    a full row's M9 cite is replaced by APPENDING a new full row.  Refused unless the unit's last row exists and is a FULL row (a provisional or struck row is confirmed / reopened
+    by a plain full `add`), both rows have the writer's shape, every column except the reason is equal, the reason is equal outside the `M9 kit ...` segment (M11 GRT cite,
+    freshness, macro_place sha256, coord-ref, bind), and the M9 segment actually differs.  The strict check of the NEW cite ran in build_row."""
+    if old is None:
+        raise Refused("SUPERSEDE", "%s has no row for unit %s: nothing to supersede (use a plain add)" % (path, new[0]))
+    if _kind(old) != "full":
+        raise Refused("SUPERSEDE", "the last row of %s is %s: only a FULL row is superseded (a provisional row is confirmed, a struck one reopened, by a plain full `add`)" % (new[0], _kind(old)))
+    if len(old) != len(new) or len(old) < 3:
+        raise Refused("SUPERSEDE", "the old row of %s has %d columns, the new one %d" % (new[0], len(old), len(new)))
+    for i in range(len(old)):
+        if i != 2 and old[i] != new[i]:
+            raise Refused("SUPERSEDE", "column %d of %s differs (%r -> %r): only the M9 cite may change" % (i, new[0], old[i][:60], new[i][:60]))
+    mo, mn = _SHAPE.match(old[2]), _SHAPE.match(new[2])
+    if not mo or not mn:
+        raise Refused("SUPERSEDE", "the reason of the %s row is not in the writer's shape (macro_place sha256; M9 kit ...; coord-ref ...): not superseded" % ("old" if not mo else "new"))
+    for part in ("pre", "ref", "bind"):
+        if (mo.group(part) or "") != (mn.group(part) or ""):
+            raise Refused("SUPERSEDE", "the reason of %s differs outside its M9 cite (%s): %r -> %r" % (new[0], part, (mo.group(part) or "")[-80:], (mn.group(part) or "")[-80:]))
+    if mo.group("m9") == mn.group("m9"):
+        raise Refused("SUPERSEDE", "the new M9 cite of %s is identical to the old one: nothing to supersede" % new[0])
+    digest = hashlib.sha256("\t".join(old).encode()).hexdigest()[:12]
+    out = list(new)
+    out[2] = "%sM9 kit %s; supersedes row sha256 %s; coord-ref %s%s" % (mn.group("pre"), mn.group("m9"), digest, mn.group("ref"), mn.group("bind") or "")
+    return out
+
+
 def append_row(path, row, dry_run=False, mode="full", also=()):
     """APPEND one row atomically (flock, content-match RACE check, mode kept, a .bak-m11exc-<UTC> copy of the file first); the existing bytes are
     the prefix of the new file, nothing is rewritten or erased (P9 review 12-19).  The last row of a unit decides, so a later row supersedes.
       mode full         the unit has no row, or its last row is provisional / struck (a full row confirms or reopens it, the earlier rows stay)
       mode provisional  neither the unit nor any unit in ALSO (the kit's other admission tokens) has any row: a provisional row is never renewed, and a
                         struck token can never be re-added under another token of the same kit
-      mode strike       the unit's last row is provisional: the struck row is its copy with counted STRUCK_COUNTED"""
+      mode strike       the unit's last row is provisional: the struck row is its copy with counted STRUCK_COUNTED
+      mode supersede    the unit's last row is a FULL row; the new full row may differ from it only in its M9 cite (see supersede_row): it is appended with a
+                        `; supersedes row sha256 <12>` note, the old line is never edited, and the last row decides from then on"""
     path = os.path.realpath(path)                 # a symlinked lanes file keeps its link; the target is replaced
     d = os.path.dirname(path)
     dfd = os.open(d, os.O_RDONLY)
@@ -1116,6 +1149,8 @@ def append_row(path, row, dry_run=False, mode="full", also=()):
             if seen:
                 raise Refused("DUP", "%s already has a row for %s (%s): a provisional row is neither renewed nor re-added under another token of the "
                               "kit; a struck unit is reopened only by a full `add` with the kit's own GRT" % (path, ", ".join(seen), _kind(_last(rows, seen[0]))))
+        elif mode == "supersede":
+            row = supersede_row(last, row, path)
         elif mode == "strike":
             if _kind(last) != "provisional":
                 raise Refused("STRIKE", "the last row of %s is %s: only a provisional row is struck" % (row[0], _kind(last) or "absent"))
@@ -1193,11 +1228,17 @@ def strict_status(file, run=subprocess.run):
     two 4_cts.odb differ or the newer-than-log rule breaks), UNVERIFIABLE (a database or host cannot be read: the run dir is gone), PENDING (a provisional row: its M11 kit
     has no database yet, checked when the full row is written).  Rows without an M9 pair (M10 baseline rows) are not listed.  Nothing is written."""
     out = []
-    for ln in Path(file).read_text(errors="replace").splitlines():
-        f = ln.split("\t")
-        if len(f) < 3 or f[0] == "unit":
-            continue
+    lines = [ln.split("\t") for ln in Path(file).read_text(errors="replace").splitlines()]
+    data = [(n, f) for n, f in enumerate(lines, 1) if len(f) >= 3 and f[0] != "unit" and not f[0].startswith("#")]
+    last_line = {}
+    for n, f in data:
+        last_line[f[0]] = n                                   # the last row of a unit decides (append-only ledger)
+    for n, f in data:
         unit, reason = f[0], f[2]
+        if last_line[unit] != n:
+            if _PAIR_M9.search(reason):
+                out.append((unit, "SUPERSEDED", "by line %d: judged on the unit's last row" % last_line[unit]))
+            continue
         b = _PAIR_M9.search(reason)
         a = _PAIR_M11.search(reason)
         if not b:
@@ -1243,6 +1284,8 @@ def main(argv=None, fs=None, fs9=None):
     a.add_argument("--file", default=HOLD.EXCEPTIONS, help="exceptions file (default: %(default)s)")
     a.add_argument("--dry-run", action="store_true", help="print the row, write nothing (the default for --provisional)")
     a.add_argument("--write", action="store_true", help="write a --provisional row (without it a provisional add is a dry run)")
+    a.add_argument("--supersede", action="store_true", help="replace the M9 cite of the unit's last FULL row by appending a new full row (the old line is never edited; the strict check runs on "
+                   "the new cite; refused unless only the M9 cite differs)")
     k = sub.add_parser("strike", help="strike a unit's PROVISIONAL row: it grants nothing afterwards")
     k.add_argument("--unit", required=True)
     k.add_argument("--why", required=True, help="why the provisional row is struck (the kit's GRT result, or the arm is abandoned)")
@@ -1274,7 +1317,9 @@ def main(argv=None, fs=None, fs9=None):
         row = build_row(args, fs, fs9)
         prov = args.provisional is not None
         dry = args.dry_run or (prov and not args.write)
-        line = append_row(args.file, row, dry, mode="provisional" if prov else "full",
+        if args.supersede and prov:
+            raise Refused("SUPERSEDE", "--supersede with --provisional: a provisional row supersedes nothing")
+        line = append_row(args.file, row, dry, mode="provisional" if prov else "supersede" if args.supersede else "full",
                           also=[t for t in unit_tokens(args.kit.rstrip("/")) if t != row[0]] if prov else ())
     except Refused as e:
         print(str(e), file=sys.stderr)
