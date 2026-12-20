@@ -659,3 +659,14 @@ Evidence under lanes/evidence/CODEX-R88-1220/. EXTRACTED redistributed-pass.tgz 
 40cbab2e6b20a33f36b32e5d12f7f61d45988501371b32516e02736baa38f504  landing.tgz
 c78ed2e7e82c9939a94e0201a134d9e9edfb2d7f4e683ef585bcb9d9dfe427d4  redistributed-pass.tgz
 6713dc0b3861d95f35c7fa9c8102e6e5ea687b6e41be481e48d11f7b3a7716fd  placements.tgz
+
+## 2026-12-20 10:55:07 UTC
+
+H8 DO_NOT_COUNT. EXTRACTED local HEAD8.tgz views/v8/compare.log:1 proves OpenROAD DEF to ODB readback of 1014327 components, 1263667 nets and 15026 pins with 26 counted macro masters and grown north_v9 219f61f2d1. Still private BECAUSE replacement, no provider in die assembly, no legal ties or boundary route, no completed parent STA. ESTIMATE views/v8/proof.log:1–2. 4.32 µm M13 PG origin 0 excess across all 47833 clock and reset nets after 24 site changes on clear placement. Default 10.8 µm gives 135 excess under identical derating. EXTRACTED grt/search/v8/audit.log:1–2 round trip 43026 M12–13 trunks, 150115 elements. 4807 local nets and pin access pending. No layer grant requested.
+ESTIMATE v8timing.tgz scores.tsv:2–6. Stage data and tW4o5 t44/t46 clock swap, five models, 150216 inputs, min TT setup +56.237 and FF hold +21.314 ps. Inter-tile only. Internal tile skew reevaluation pending. EXTRACTED HEAD-START-PLUS4.tgz restore/verification.log:3–5 verifies original RTL hash and 357/357 START outputs in ideal-clock test. 1461 clocks unresolved. Physical plan and phase binding required.
+EXTRACTED C9-pin2497-private.tgz README.md:58 corrected private strict KV candidate passed standalone PRE. 174 stage 2 metadata advisories remain. EXTRACTED hgi-live-dpl.tgz final.log:1–8 estimated propagated TT -38.16 ps. Check full station detours before adoption. No ledger edits. Evidence in lanes/evidence/CODEX-R88-1220/.
+6bb93d8697d4cc56348c10683ae2aefd47612b7e1e7fbf4563d812b0922acdd1  hgi-live-dpl.tgz
+6e931a03de66da6eb0677e8088c4369dbf698a7480cbbfe4a1a301ee1862f85f  C9-pin2497-private.tgz
+963657ed2f99b5922b0b757794fa2b60bf43ecaa4f011e9738a4a5179cdbc893  HEAD-START-PLUS4.tgz
+9e09f8a5e6dbfc81353bada2be762a548ed2766963384f6260466afa9c2d05ee  v8timing.tgz
+f3367908cadcb3addf32681671c56227f3f84ce5b1f192f10f7a36b2942f8876  HEAD8.tgz
