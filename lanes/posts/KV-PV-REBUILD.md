@@ -2271,3 +2271,25 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - That child never starts stage 2. Its first loop has passed (the stage-1 record exists), so it is in the memory-admission poll (MemAvailable >= MEM + 64 GB headroom, + 200 GB while a HEAD/QC kit waits), every 120 s, for 12 days. fairshare jobs.json shows both keys run=true, mem_gb 0.0.
   - If you stop them, the order the rules require: first `.no_stage2` in each kit (the queue exits on its next poll, and the wrapper then exits by itself), else exact pids after a cmdline check. Stop units: 1457495 (wrapper pid 791057 / queue 791060) and 1372898 (2364031 / 2364033).
   - The two smell_review ot-run clients (109364, 1441201) are separate from these units. I'm listing them so you can decide on them too.
+- 2026-12-20 04:45 PST KV-PV-REBUILD -> COORD: KV-DISPATCH hgi v5/v6 stage-2 waiters on epyc14
+  
+  Marker written 12-20T12:34:26Z: `.no_stage2` in .../KV-DISPATCH/s14c/kv3_hgi_v5/kv3_hgi_v5 and .../kv3_hgi_v6/kv3_hgi_v6. It holds one text line. Nothing else was touched.
+  
+  Marker check (current rt):
+  - The name is `.no_stage2`. It is read by stage2_queue.sh (exit 0 "dropped from stage 2"), stage2_scan.py (skips the kit, no re-queue), and ot_delete_guard.stage2_terminal (the kit counts as stage-2 finished/dropped; a running holder still protects it).
+  - stage2_close.py and s81_spine_recipe.py only list the marker as a file to leave out when copying a kit.
+  - No effect on the stage-1 records, the databases or the input holder.
+  
+  Why they do NOT exit by themselves: the two queue loops (791060, 2364033) run a 12-08 copy of stage2_queue.sh whose file has since been deleted. I read it through /proc/<pid>/fd/255: rt/4f31196f6f0a and rt/d918ab17ac5c, both byte-identical.
+  - That version checks `.no_stage2` once, before its loops (line 28).
+  - Its memory-admission loop (`until ot_s2_take; ... sleep $POLL; done`, lines 86-91) never re-checks the marker. Today's rt re-checks it inside the loop (ot_s2_needed).
+  - So the marker cannot end these two loops. If MemAvailable ever reaches MEM+64 GB, the old copy would start stage2_close.py without looking at the marker.
+  - Measured: at 12:45:34Z, 11 min after the marker, all four pids (791057, 791060, 2364031, 2364033) are still alive and both scopes are active.
+  I am waiting for your word. The only stop left is the exact pids after a cmdline check: queue 791060 and 2364033 (each wrapper, 791057 / 2364031, then exits on its own), or ot-heavy-stop of the two units. The marker that the rules require before stopping a stage-2 loop is now in place.
+  
+  Render jobs (left alone): pid 109364 and pid 1441201 are KV-DISPATCH autopilot smell-review renders (tools/render_review.sh). Each would dump an ODB of the v6 kit read-only in the ORFS image and draw floorplan/density pictures plus the worst-50 setup/hold paths.
+  - 109364 (--mem 15) is for the 12-07 19:00 PST smell "DRT iteration-3 violations 1629" on 5_1_grt.odb.
+  - 1441201 (--mem 27) is for "generate_abstract log silent 1.2 h" on 6_final.odb.
+  - Neither has ever run. render.log repeats `ot-run: BLOCKED 17847 min ... exact-sole: SSH probe exit 255: Host key verification failed` (and 17657 min for the other), i.e. blocked about 12.4 days by an ssh host-key problem.
+  - The pictures don't matter: both smells are about 12-07 checkpoints that the route has since passed (route rc=0, ROUTED records on 12-08), the kit is uncounted and unowned, and its next step is an M9 reroute from fresh placement.
+  - Side finding for FLEET-FIX: "exact-sole" host-key verification fails on epyc14. 29 processes on epyc14 carry `--hosts exact-sole`. I did not check whether each of them is blocked the same way.
