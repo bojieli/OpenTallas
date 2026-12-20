@@ -85025,3 +85025,5 @@ epyc13: codex-267-co1.service,codex-kv3-p17-1220.service
 epyc14: codex-dsdv-t5-t41-gen-1220-v5-watch.service,codex-dsdv-t5-t41-gen-1220-v6-watch.service,codex-leaft2-g5r13-1220.service,codex-qcbind-1220-pilot3pv.service,codex-qcbind-qcaudit4-1220.service
 intel3: codex-lepwx-m9.service,codex-lp-sta1-1220.service
 - OPS-LANE 14:25 PST trend: intel3 scratch2 318419 MB.
+- OPS-LANE 14:26 PST trend: epyc10 scratch2 535545 MB (floor 50 GB), epyc14 scratch2 1774912 MB (floor 150 GB).
+- 2026-12-20 14:27 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 84 GB of 1007, scratch2 free 482 GB, load 337.15 (hw threads 112), job threads ?/?. Redirect the next launches.
