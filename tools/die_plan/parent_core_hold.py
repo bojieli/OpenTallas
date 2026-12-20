@@ -311,7 +311,13 @@ def run(a):
         if module in by_module and inst not in expanded:
             expanded[inst] = dict(by_module[module])
     pdirs = {v['module']:D.port_dirs(Path(v['base'])/'6_final.v') for v in expanded.values()}
-    ps = {i:str(Path(v['base'])/'6_final.spef') for i,v in expanded.items()}
+    child_spefs = {}
+    for module, view in by_module.items():
+        base = Path(view['base'])
+        child_spefs[module], alias = D.part_spef(base/'6_final.v', base/'6_final.spef', out)
+        if alias:
+            evidence[module]['internal_alias'] = alias
+    ps = {i:child_spefs[v['module']] for i,v in expanded.items()}
     bits = required_bits(receiver_base, policy)
     net_of = {(inst,pin): net for net, ends in D.top_conns(nl,pdirs).items() for inst,pin,_ in ends}
     parent_nets = D._die_split(parent/'6_final.spef')
