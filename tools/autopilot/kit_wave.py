@@ -11028,6 +11028,17 @@ def resolve_tree_inputs(cfg, die, item, sp, tree, host=None, bind_out=None, rt=N
                      f"{str(sp.get('tools_sha') or '')[:12]} or pass --rt <the sha the bind was made on>")
 
 
+def pre_fork_plan(plan, tree, fork_of):
+    """Source path for checks before ot-tree-fork creates the destination, or None to use the selected plan."""
+    if not (plan and tree and fork_of):
+        return None
+    try:
+        rel = Path(os.path.abspath(plan)).relative_to(os.path.abspath(tree))
+    except ValueError:
+        return None
+    return str(Path(fork_of) / rel)
+
+
 def private_prov_views(cfg, die, item, hub, sp, kind="type", plan_view=None):
     """FLOW-PRIVSPEC-R1 (QC-RELAUNCH-R1: private slw_su_c kits died at synth ORD-2013, LEF master ot_sram_1r1w_128x256_m1_r2c2 not found): the
     wave launch() gives a type whose child views are unsigned PROVISIONAL child views (sp prov_views -> prov_view.py adds the child LEF/lib to
@@ -11232,7 +11243,9 @@ def private_spec(cfg, die, item, hub, plan=None, tree=None, overlays=(), ab=(), 
         sp["private"]["tree_inputs"] = ti["record"]
     if landing:
         sp["private"]["bind_landing"] = landing
-    pv = private_prov_views(cfg, die, item, hub, sp, kind, plan_view=plan_view)
+    # Check the source on the selected gen host. The saved spec must still name the future private copy.
+    read_plan = pre_fork_plan(sp.get("plan"), tree, fork_of)
+    pv = private_prov_views(cfg, die, item, hub, dict(sp, plan=read_plan) if read_plan else sp, kind, plan_view=plan_view)
     if pv:
         sp["prov_views"] = pv
         sp["private"]["prov_views"] = {"modules": list(pv.get("modules") or []), "from": "wave launch rule (prov_item + prov_spec) on plan " + str(sp["plan"])}
@@ -12111,9 +12124,7 @@ def private_spec_cmd(a):
         print("private-spec: --allow-off-outline needs a reason (WHY), not a blank", file=sys.stderr)
         return 2
     _ack = (_ack or "").strip()
-    _rp = None
-    if fork_src and a.tree and str(sp.get("plan") or "").startswith(a.tree.rstrip("/") + "/"):   # the fork is made later: read its source copy
-        _rp = fork_src.rstrip("/") + str(sp["plan"])[len(a.tree.rstrip("/")):]
+    _rp = pre_fork_plan(sp.get("plan"), a.tree, fork_src)
     _wp = (sp.get("private") or {}).get("wave_plan")
     _explicit = bool(a.plan) and not same_plan_file(os.path.abspath(a.plan), _wp)          # --plan <the wave plan> is no explicit choice
     _oc = private_outline_guard(sp, a.die, a.item, _explicit, _ack, hub, AP.rpy, read_plan=_rp)
