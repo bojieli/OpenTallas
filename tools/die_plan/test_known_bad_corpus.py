@@ -52,6 +52,9 @@ def test_record_scan_fails_each_defect(corpus, case):
     p, rep = record_scan(corpus, case)
     assert p.returncode != 0 and rep and rep["shorts"] >= 1, (case, p.stdout[-2000:])
     assert "ODB_SHORT_SCAN LOADED" in p.stdout
+    if case == "strap_on_macro_pin":
+        assert any({s["a"], s["b"]} == {"VDD", "VSS"} and s["layer"] == "M4"
+                   and (s["w_nm"], s["h_nm"]) == (600, 100) for s in rep["sites"]), rep
 
 
 def test_record_scan_passes_the_clean_database_and_says_what_it_loaded(corpus):
@@ -100,7 +103,17 @@ def test_signal_metal_inside_a_die_pad_fails_whatever_the_kit_script_says(corpus
         p = run(corpus, "/w/odb_short_scan.py", OT_SHORT_SCAN_ARGS="/w/%s.odb --out /w/%s.pads.json --die-pads --fail-exit" % (case, case))
         dp = json.loads((corpus / (case + ".pads.json")).read_text())["stats"]["die_pads"]
         assert dp["tap_pads"] and dp["pg_pads"] and bool(dp["tap_hits"]) is want, (case, dp, p.stdout[-1500:])
+        assert dp["shapes_checked"] == 1 and dp["own_net_excluded"] == 0 and dp["pg_hits"] == 0, dp
         assert (p.returncode == 1) is want, p.stdout[-1500:]
+
+
+def test_no_upper_metal_cannot_pass_the_die_pad_scan(corpus):
+    # The mirrored control is clean for short checks but has no M8+ wire.
+    p = run(corpus, "/w/odb_short_scan.py",
+            OT_SHORT_SCAN_ARGS="/w/mirrored_clean.odb --out /w/empty.pads.json --die-pads --fail-exit")
+    dp = json.loads((corpus / "empty.pads.json").read_text())["stats"]["die_pads"]
+    assert dp["tap_pads"] and dp["pg_pads"] and dp["shapes_checked"] == 0, dp
+    assert p.returncode == 1, p.stdout[-1500:]
 
 
 def test_the_tap_nets_own_metal_is_excluded_and_counted(corpus):

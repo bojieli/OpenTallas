@@ -36,6 +36,9 @@ def build(case):
     vdd = odb.dbNet.create(b, "VDD")
     vdd.setSpecial()
     vdd.setSigType("POWER")
+    vss = odb.dbNet.create(b, "VSS")
+    vss.setSpecial()
+    vss.setSigType("GROUND")
 
     def pin(net, name, layer, x0, y0, x1, y1):
         t = odb.dbBTerm.create(nets[net], name)
@@ -70,6 +73,7 @@ def build(case):
     m.setLocation(20000, 20000)
     mx = (lambda x: 44000 - x) if mirrored else (lambda x: x)   # x of a wire end that must follow the mirrored macro
     m.setPlacementStatus("FIRM")
+    m.findITerm("VSS").connect(vss)  # the strap defect needs a real ground owner at the M4 pin
     m.findITerm("A").connect(nets["d" if case == "net_swap" else "a"])
     pin("a", "pa", "M7", 1000, 100, 1032, 900)
     pin("b", "pb", "M7", 3000, 100, 3032, 900)
@@ -116,6 +120,8 @@ def build(case):
         wire("b", "M8", 29000, 30100, 31000, 30100)
     if case == "wire_in_die_pad":                            # signal metal on M8 right over the tap pin: no keepout held it off
         wire("d", "M8", 29000, 30100, 31000, 30100)
+    if case == "clean":                                     # same foreign M8 as the failing case, 80 nm clear of the tap
+        wire("d", "M8", 29000, 30400, 31000, 30400)
     odb.write_db(db, "/w/%s.odb" % case)
 
 
