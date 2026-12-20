@@ -650,3 +650,12 @@ EXTRACTED anchor-verify.tgz visual/t72root/live/bounded/exact.log:554–557 pass
 ab49aa8a8ff5d871e730d1e1285135f1b3b086951edce3a19b1e8a3428d54e49  ewt.tgz
 23226b487bbc4f2a7d92b0068a952d8924f18284f46fc4a67b01ddc348b4b780  anchor-verify.tgz
 f9541c277b9a45c4138d83f9ccd2685e0f11a9581a47cee6dc9365b4d6868b3b  HEAD-v5.tgz
+
+## 2026-12-20 10:45:42 UTC
+
+DO_NOT_COUNT. Checked all 425 unsigned routed ODB and record identities against 1220022954-da304720. Unchanged from timing1220.tgz unsigned-timing.tsv:2–426. 251 have path or endpoint evidence. 18/21 QC, 0/3 HEAD in this review. Separate HEAD integration estimates cannot certify child paths.
+Evidence under lanes/evidence/CODEX-R88-1220/. EXTRACTED redistributed-pass.tgz pre.log:456,503,572–574 KV P16 candidate passes private precheck, bind.log:9513–9514 latency advisories remain. EXTRACTED landing.tgz check.log:3–10 restores external connections and tests wrapper against five mutations, START provider still provisional. EXTRACTED placements.tgz clear/obs.log:1–2 synthetic M8 overlap remains. EXTRACTED cl086-risk.tgz README.md:5 shows seven neighboring endpoints below 10 ps on existing data. ESTIMATE only for post-edit risk. No credit or promotion.
+4b17232aeb7033a99f9007d60f57d9e444d9237d4196ad43445cab81a4522104  cl086-risk.tgz
+40cbab2e6b20a33f36b32e5d12f7f61d45988501371b32516e02736baa38f504  landing.tgz
+c78ed2e7e82c9939a94e0201a134d9e9edfb2d7f4e683ef585bcb9d9dfe427d4  redistributed-pass.tgz
+6713dc0b3861d95f35c7fa9c8102e6e5ea687b6e41be481e48d11f7b3a7716fd  placements.tgz
