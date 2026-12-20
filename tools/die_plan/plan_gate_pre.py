@@ -3537,7 +3537,10 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
     _pt.mark("C2-REACH")
     try:
         import adv_c2_reach
-        findings += adv_c2_reach.reader_gate(_load(plan), _load(baseline) if baseline else None, _SCOPE)
+        # ot-build supplies its adopted plan via --remap-base. remap_base()
+        # deliberately drops byte-identical plans, which here mean zero changes.
+        reach_base = baseline or remap or os.environ.get("OT_PLAN_REMAP_BASE") or rb
+        findings += adv_c2_reach.reader_gate(_load(plan), _load(reach_base) if reach_base else None, _SCOPE)
     except Exception as e:  # fail closed on incomplete stage geometry or unreadable baseline
         findings.append(f"FAIL ADV-C2-REACH-UNCHECKED {type(e).__name__}: {str(e)[:200]}")
     warmed_plans = {}
@@ -4613,7 +4616,7 @@ def main(argv=None):
     c.add_argument("--asbuilt")
     c.add_argument("--compose-tree")
     c.add_argument("--baseline-plan")
-    c.add_argument("--remap-base", help="REMAP-BASE-1122: base plan for LANDREMAP / ISTCYC only (default: --baseline-plan, $OT_PLAN_REMAP_BASE, <plan dir>/bind_of_record)")
+    c.add_argument("--remap-base", help="REMAP-BASE-1122: base plan for LANDREMAP / ISTCYC and reader reach when --baseline-plan is absent (default: --baseline-plan, $OT_PLAN_REMAP_BASE, <plan dir>/bind_of_record)")
     c.add_argument("--rows-proof", action="append", default=[])
     c.add_argument("--rows", action="append", default=[])
     c.add_argument("--skip", action="append", default=[], choices=CLASSES)

@@ -55,3 +55,22 @@ def test_tx_hop_and_nonfinite():
                                       (("cland_rstart_tx", "p2", "out"), 300)]
     with pytest.raises(ValueError):
         A.reader_gate({"partition_types": {"x": fixture(float("nan"))}})
+
+
+def test_incremental_remap_base(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("OT_PRE_RECORD", "off")
+    monkeypatch.setenv("OT_PRE_RESET_PREWARM", "0")
+    plan = tmp_path / "plan.json"
+    base = tmp_path / "base.json"
+    for path, distance in ((plan, 470), (base, 460)):
+        path.write_text(json.dumps({"partition_types": {"changed": fixture(distance)}}))
+    args = ["check", "--tree", str(tmp_path), "--plan", str(plan), "--tier", "block"]
+    for c in G.CLASSES:
+        args.extend(["--skip", c])
+    monkeypatch.setenv("OT_PLAN_REMAP_BASE", str(base))
+    assert G.main(args + ["--remap-base", str(plan)]) == 0
+    assert "ADV-C2-REACH checked 0 changed types" in capsys.readouterr().out
+    assert G.main(args) == 1
+    assert "base=460.000000000" in capsys.readouterr().out
+    assert G.main(args + ["--remap-base", str(plan), "--baseline-plan", str(base)]) == 1
+    assert "base=460.000000000" in capsys.readouterr().out
