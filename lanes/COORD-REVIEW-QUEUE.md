@@ -83476,3 +83476,4 @@ REGISTER private strict no spill DO_NOT_COUNT no export on fresh guards subject 
 E14 /srv/opentallas-scratch2/claude/CODEX-PV2-1220 160 GiB 8T 120 GB M9 route fallback if E13 fails subsequent canary, one route only.
 E10 CODEX-KV-WI-1220/egress/full 128 GiB 8T ≤25GB after clean reduced and current 128G worker exits, strict guard write/read and fresh #452 PG/scan v3 + truth.
 E8 CODEX-SVCLO-1220 split T4 and T6 private native full-route goals after ROW-READY + verified new typed bind. Each 128G/8T for placement (16T after visual placement GOOD), M9 under S3c stack contract. Serialize when lacking headroom.
+- 2026-12-20 09:51 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 56 GB of 1007, scratch2 free 3432 GB, load 332.69 (hw threads 96), job threads ?/?. Redirect the next launches.
