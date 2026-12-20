@@ -3,12 +3,18 @@
 Supply a JSON list of visually reviewed sites (one ODB, one site per net).
 Each row needs sha (ODB SHA256), net, instance, master, pin, via, x, y and
 marker (four space-separated nm coordinates). Optional via_boxes must agree.
-Run in a pinned OpenROAD process with the baseline directory mounted read-only,
+For each input to verification, stage a private directory containing 6_final.odb,
+raw.rpt and truth.json from the same full DRC run. Keep the source ODB mounted
+read-only. In the pinned OpenROAD image generate a fresh geometry witness:
+  LANDING_MEASURE=/base openroad -python -no_init -exit native_pin_landing.py
+Repeat with /trial after candidate DRC, before verification.
+Run the repair in a pinned OpenROAD process with the baseline directory mounted read-only,
 a separate writable trial directory and these environment variables:
   export LANDING_BASE=/base LANDING_SITES=/work/sites.json LANDING_OUT=/trial
   openroad -python -no_init -exit native_pin_landing.py
 The baseline contains 6_final.odb, truth.json and raw.rpt. Run fresh drc_truth,
 short and PG checks on the trial 6_final.odb in that separate directory, then
+  unset LANDING_SITES
   python3 native_pin_landing.py /base /trial
 This checks the repair delta only. Router binding, timing and release checks
 remain independent. Unrelated real DRC markers can remain on either database.
@@ -17,6 +23,9 @@ import collections
 import hashlib
 import json
 import os
+import re
+import runpy
+import tempfile
 from pathlib import Path
 import sys
 
@@ -81,19 +90,69 @@ def eligible(site, old, pin_boxes):
     return new
 
 
+def zero(value):
+    return type(value) is int and value == 0
+
+
+def successful(row):
+    require(not any(row.get(k) for k in ("error", "errors", "blocking", "failed", "reason", "failure")),
+            "error in measurement")
+    require(zero(row.get("rc", 0)) and row.get("verdict", "PASS") == "PASS", "failed measurement")
+
+
+def raw_report(text):
+    # drc_truth.parse_report parses markers within a stream. Here the entire
+    # file must be a report, including a genuine empty file for zero markers.
+    lines = text.splitlines()
+    rows = drc_truth.parse_report(text)
+    require(len(lines) == len(rows) * 3, "invalid raw DRC report")
+    for i, r in enumerate(rows):
+        a, b, c = lines[3*i:3*i+3]
+        require(r["rule"] and a == "violation type: " + r["rule"] and r["srcs"]
+                and b.strip().startswith("srcs:") and r["box"]
+                and re.fullmatch(r"bbox = \( *[-.0-9]+, *[-.0-9]+ *\) - \( *[-.0-9]+, *[-.0-9]+ *\) on Layer \S+", c.strip()),
+                "malformed raw DRC marker")
+    return rows
+
+
+def measure(directory):
+    """Reclassify the complete raw report on its own ODB without changing scanner code."""
+    db, rpt = directory / "6_final.odb", directory / "raw.rpt"
+    digest, raw_sha = sha(db), sha(rpt)
+    require(digest == read(directory / "truth.json")["odb_sha256"], "wrong DRC database")
+    raw_report(rpt.read_text())
+    with tempfile.TemporaryDirectory(dir=directory) as temp:
+        output = Path(temp) / "markers.json"
+        os.environ.update(ODB=str(db), RPT=str(rpt), OUT=str(output), HALO="120", GEO_DEF="1")
+        runpy.run_path(str(Path(drc_truth.__file__).with_name("drc_truth_geo.py")))
+        require(sha(db) == digest and sha(rpt) == raw_sha, "input changed during measurement")
+        with (directory / "landing_geometry.json").open("x") as f:
+            json.dump(dict(odb_sha256=digest, raw_sha256=raw_sha, markers=read(output)), f)
+    evidence(directory)
+
+
 def evidence(directory):
     truth = read(directory / "truth.json")
+    successful(truth)
     digest = sha(directory / "6_final.odb")
     require(truth["odb_sha256"] == digest and truth["schema"] == drc_truth.SCHEMA, "wrong DRC database")
     tool = Path(drc_truth.__file__)
     geo = hashlib.sha256(b"".join(tool.with_name(n).read_bytes()
                                  for n in ("drc_truth_geo.py", "drc_truth_def.py"))).hexdigest()
     require(truth["tool_sha256"] == sha(tool) and truth["geo_sha256"] == geo, "stale DRC scanner")
-    raw = drc_truth.parse_report((directory / "raw.rpt").read_text())
-    require(len(raw) == truth["report_markers"] and all(r["box"] for r in raw), "invalid raw DRC report")
-    count = truth["real_candidates"]
-    require(type(count) is int and count >= 0 and count + sum(truth["class_" + k] for k in "abcde") == len(raw),
-            "invalid DRC accounting")
+    report = directory / "raw.rpt"
+    raw = raw_report(report.read_text())
+    counts = [truth[k] for k in ("report_markers", "real_candidates", "class_a", "class_b",
+                                 "class_c", "class_d", "class_e")]
+    require(all(type(c) is int and c >= 0 for c in counts)
+            and counts[0] == sum(counts[1:]) == len(raw), "invalid DRC accounting")
+    witness = read(directory / "landing_geometry.json")
+    require(witness["odb_sha256"] == digest and witness["raw_sha256"] == sha(report), "stale geometry")
+    marks = witness["markers"]
+    require(len(raw) == len(marks) and all({k: m[k] for k in r} == r for r, m in zip(raw, marks)),
+            "raw and measured markers disagree")
+    classified = drc_truth.classify(marks)
+    require(all(truth[k] == v for k, v in classified.items()), "DRC reclassification disagrees")
     return truth, collections.Counter((r["rule"], r["layer"], tuple(r["box"]), tuple(sorted(r["srcs"])))
                                       for r in raw)
 
@@ -133,12 +192,27 @@ def verify(base, out):
     require(receipt["candidate"] == digest, "candidate changed after readback")
     for check in ("short", "pg"):
         row = read(out / (check + ".json"))
+        successful(row)
         require(row.get("odb_sha256") == digest and row.get("verdict") == "PASS",
                 "missing or failed fresh " + check)
         if check == "short":
+            require(row.get("schema") == "opentallas.signoff_short_scan.v1"
+                    and zero(row["shorts"]) and zero(row["short_pairs"]) and row["first"] == []
+                    and zero(row["macro_pin_landing"]["open_on_suspect"])
+                    and zero(row["macro_pin_contact"]["open_no_contact"]), "inconsistent short check")
             require(row.get("scanner_version") == 3 and row.get("tool_sha256") ==
                     sha(Path(__file__).with_name("odb_short_scan.py")), "stale short scanner")
         else:
+            require(row.get("schema") == "opentallas.pg_connectivity.v1"
+                    and zero(row["rc"]) and row["tcl_verdict"] == "PASS" and row["errors"] == []
+                    and row["tcl_reasons"] == [] and row["unconnected_instances"] == []
+                    and row["unconnected_nodes"] == [] and all(zero(row[k]) for k in (
+                        "open_macro_supply_iterms", "open_stdcell_supply_iterms", "open_after",
+                        "unconnected_instance_messages", "unconnected_node_messages"))
+                    and row["pin_coverage"]["checked"] is True
+                    and all(zero(row["pin_coverage"][k]) for k in ("miswired_count", "untouched_pins", "unreached_pieces"))
+                    and row["nets"] and all(zero(v["psm"]["rc"]) for v in row["nets"].values()),
+                    "inconsistent PG check")
             require(row.get("blocking") is False and row.get("tcl_sha256") ==
                     sha(Path(__file__).with_name("pg_connectivity.tcl")), "stale or blocking PG check")
     print("Private landing delta verified", digest, "remaining real DRC", after[0]["real_candidates"])
@@ -257,7 +331,9 @@ def prepare(base, out, sites):
 
 
 if __name__ == "__main__":
-    if "LANDING_SITES" in os.environ:
+    if "LANDING_MEASURE" in os.environ:
+        measure(Path(os.environ["LANDING_MEASURE"]))
+    elif "LANDING_SITES" in os.environ:
         prepare(Path(os.environ["LANDING_BASE"]), Path(os.environ["LANDING_OUT"]),
                 read(Path(os.environ["LANDING_SITES"])))
     else:

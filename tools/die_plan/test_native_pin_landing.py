@@ -84,12 +84,14 @@ def test_directory_postcheck_and_immutable_output(tmp_path):
         (d / "raw.rpt").write_text(raw if count else "")
         geo = hashlib.sha256(b"".join((root / name).read_bytes()
                                      for name in ("drc_truth_geo.py", "drc_truth_def.py"))).hexdigest()
-        row = dict(rule="Metal Spacing", layer="M1", box=list(n.marker(SITE)),
-                   verdict="REAL-CANDIDATE", nets=["data"])
-        truth = dict(schema=n.drc_truth.SCHEMA, odb_sha256=n.sha(d / "6_final.odb"),
-                     report_markers=count, real_candidates=count, real_first=[row] if count else [],
-                     class_a=0, class_b=0, class_c=0, class_d=0, class_e=0,
+        marks = n.raw_report((d / "raw.rpt").read_text())
+        for m in marks:
+            m["near"] = []
+        digest = n.sha(d / "6_final.odb")
+        witness = dict(markers=marks, odb_sha256=digest, raw_sha256=n.sha(d / "raw.rpt"))
+        truth = dict(n.drc_truth.classify(marks), schema=n.drc_truth.SCHEMA, odb_sha256=digest,
                      geo_sha256=geo, tool_sha256=n.sha(root / "drc_truth.py"))
+        (d / "landing_geometry.json").write_text(json.dumps(witness))
         (d / "truth.json").write_text(json.dumps(truth))
     site = dict(SITE, sha=n.sha(base / "6_final.odb"))
     with pytest.raises(ValueError, match="outside baseline"):
@@ -99,13 +101,31 @@ def test_directory_postcheck_and_immutable_output(tmp_path):
     digest = n.sha(out / "6_final.odb")
     receipt = dict(sites=[site], helper=n.sha(Path(n.__file__)), candidate=digest)
     (out / "trial.json").write_text(json.dumps(receipt))
-    pg = dict(odb_sha256=digest, tcl_sha256=n.sha(root / "pg_connectivity.tcl"), blocking=False, verdict="PASS")
-    short = dict(odb_sha256=digest, scanner_version=3, verdict="PASS",
+    pg = dict(schema="opentallas.pg_connectivity.v1", rc=0, tcl_verdict="PASS", errors=[], tcl_reasons=[],
+              open_macro_supply_iterms=0, open_stdcell_supply_iterms=0, open_after=0,
+              unconnected_instances=[], unconnected_nodes=[], unconnected_instance_messages=0,
+              unconnected_node_messages=0, nets={"VDD": {"psm": {"rc": 0}}},
+              pin_coverage=dict(checked=True, miswired_count=0, untouched_pins=0, unreached_pieces=0),
+              odb_sha256=digest, tcl_sha256=n.sha(root / "pg_connectivity.tcl"), blocking=False, verdict="PASS")
+    short = dict(schema="opentallas.signoff_short_scan.v1", shorts=0, short_pairs=0, first=[],
+                 macro_pin_landing=dict(open_on_suspect=0), macro_pin_contact=dict(open_no_contact=0),
+                 odb_sha256=digest, scanner_version=3, verdict="PASS",
                  tool_sha256=n.sha(root / "odb_short_scan.py"))
     for q, r in (("short", short), ("pg", pg)):
         (out / (q + ".json")).write_text(json.dumps(r))
     n.verify(base, out)
-    for q, r, change in (("short", short, dict(scanner_version=2)),
+    for q, r, change in (("truth", truth, dict(error="scan failed")),
+                         ("truth", truth, dict(class_a=-1, class_b=1)),
+                         ("truth", truth, dict(real_candidates=False)),
+                         ("truth", truth, dict(by_rule={"bogus": 1})),
+                         ("truth", truth, dict(real_first=[{"box": [1, 2, 3, 4]}])),
+                         ("landing_geometry", witness, dict(raw_sha256="old")),
+                         ("short", short, dict(shorts=12)),
+                         ("short", short, dict(short_pairs=1)),
+                         ("short", short, dict(scanner_version=2)),
+                         ("pg", pg, dict(rc=1)),
+                         ("pg", pg, dict(errors=["open"])),
+                         ("pg", pg, dict(open_after=1)),
                          ("short", short, dict(odb_sha256=site["sha"])),
                          ("pg", pg, dict(blocking=True)),
                          ("pg", pg, dict(tcl_sha256="old")),
@@ -115,6 +135,10 @@ def test_directory_postcheck_and_immutable_output(tmp_path):
         with pytest.raises(ValueError):
             n.verify(base, out)
         f.write_text(json.dumps(r))
+    (out / "raw.rpt").write_text("error: no report available")
+    with pytest.raises(ValueError, match="invalid raw"):
+        n.verify(base, out)
+    (out / "raw.rpt").write_text("")
     (out / "6_final.odb").write_bytes(b"changed")
     with pytest.raises(ValueError, match="wrong DRC database"):
         n.verify(base, out)
