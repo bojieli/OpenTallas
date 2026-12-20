@@ -749,6 +749,30 @@ def load_odb(path, macro=True, special=True, S=None, instance_pins=True, die_top
                         if die_top is not None and not has_segment:
                             has_segment = (sh.getTechLayer().getType() == "ROUTING" and
                                            sh.xMax() > sh.xMin() and sh.yMax() > sh.yMin())
+            # dbWirePathItr skips DEF RECT. Python lacks getRect's output arguments,
+            # so read the four signed offsets at the RECT opcode and its current point.
+            dec.begin(w)
+            for _op_index in range(w.length() + 1):
+                op = dec.next()
+                if op == dec.END_DECODE:
+                    break
+                if op != dec.RECT:
+                    continue
+                j = dec.getJunctionId()
+                x, y = dec.getPoint()
+                dx0, dy0, dx1, dy1 = (w.getData(j + i) for i in range(4))
+                layer = dec.getLayer()
+                patch = (x + min(dx0, dx1), y + min(dy0, dy1), x + max(dx0, dx1), y + max(dy0, dy1))
+                ln = layer.getName()
+                used.add(ln)
+                S.add(ln, *patch, oid)
+                if touch[0] is not None:
+                    mark_contact(touch[0], ln, patch)
+                if keep[0] is not None:
+                    keep[0].append((ln, patch))
+                # Patch metal is occupied but does not prove a routed segment.
+            else:
+                raise RuntimeError("wire decoder exceeded opcode count")
             keep[0] = None
             for ln in used:
                 wire_layers[ln] = wire_layers.get(ln, 0) + 1

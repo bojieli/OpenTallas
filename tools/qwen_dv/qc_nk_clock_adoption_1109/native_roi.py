@@ -52,6 +52,21 @@ for net in blk.getNets():
                     if l is None:
                         NOLAYER.append(name); continue
                     add(l.getName(), s.xMin(), s.yMin(), s.xMax(), s.yMax(), net=name, signal=sig, kind="wire-RECT")
+        # dbWirePathItr skips RECT. The four signed offsets start at the decoder index.
+        dec = odb.dbWireDecoder()
+        dec.begin(w)
+        for _op_index in range(w.length() + 1):
+            op = dec.next()
+            if op == dec.END_DECODE:
+                break
+            if op == dec.RECT:
+                j = dec.getJunctionId()
+                x, y = dec.getPoint()
+                dx0, dy0, dx1, dy1 = (w.getData(j + i) for i in range(4))
+                patch = (x + min(dx0, dx1), y + min(dy0, dy1), x + max(dx0, dx1), y + max(dy0, dy1))
+                add(dec.getLayer().getName(), *patch, net=name, signal=sig, kind="wire-RECT")
+        else:
+            raise RuntimeError("wire decoder exceeded opcode count")
     for sw in net.getSWires():
         for sb in sw.getWires():
             if sb.isVia():

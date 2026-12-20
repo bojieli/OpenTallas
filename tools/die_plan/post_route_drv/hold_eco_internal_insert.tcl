@@ -19,6 +19,7 @@ proc ot_hei_read_plan {path} {
 # union bbox can extend past M2, so project only its M2 enclosures.
 proc ot_hei_index_m2 {blk bin} {
   set bins {}
+  set dec [odb::dbWireDecoder]
   set itr [odb::dbWirePathItr]; set path [odb::dbWirePath]; set ps [odb::dbWirePathShape]
   foreach net [$blk getNets] {
     if {[$net getSigType] in {POWER GROUND}} continue
@@ -55,6 +56,27 @@ proc ot_hei_index_m2 {blk bin} {
               dict lappend bins $x,$y $box
             }
           }
+        }
+      }
+    }
+    # dbWirePathItr omits DEF RECT. Decode offsets at the current reference point.
+    set patch_budget [expr {[info exists ::env(OT_WIRE_DECODE_MAX_OPS)] ? $::env(OT_WIRE_DECODE_MAX_OPS) : max(1000, [$wire length] + 16)}]
+    $dec begin $wire
+    while {[set op [$dec next]] != $odb::dbWireDecoder_END_DECODE} {
+      if {[incr patch_budget -1] < 0} {error "wire decoder did not reach END_DECODE"}
+      if {$op != $odb::dbWireDecoder_RECT} continue
+      set j [$dec getJunctionId]
+      lassign [$dec getPoint] px py
+      set dx0 [$wire getData $j]; set dy0 [$wire getData [expr {$j+1}]]
+      set dx1 [$wire getData [expr {$j+2}]]; set dy1 [$wire getData [expr {$j+3}]]
+      set x0 [expr {$px + min($dx0,$dx1)}]; set x1 [expr {$px + max($dx0,$dx1)}]
+      set y0 [expr {$py + min($dy0,$dy1)}]; set y1 [expr {$py + max($dy0,$dy1)}]
+      set layer [[$dec getLayer] getName]
+      if {$layer ne "M2"} continue
+      set box [list $x0 $y0 $x1 $y1 $name]
+      for {set x [expr {$x0 / $bin}]} {$x * $bin < $x1} {incr x} {
+        for {set y [expr {$y0 / $bin}]} {$y * $bin < $y1} {incr y} {
+          dict lappend bins $x,$y $box
         }
       }
     }

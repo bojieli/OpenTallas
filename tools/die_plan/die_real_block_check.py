@@ -419,6 +419,25 @@ def wire_shapes(odb, net, vias):
                 layer = s.getTechLayer()
                 if routing(layer):
                     yield layer.getRoutingLevel(), box(s.getBox())
+    # dbWirePathItr skips DEF RECT. Python lacks getRect's output arguments,
+    # so read the four signed offsets at the RECT opcode and its current point.
+    dec = odb.dbWireDecoder()
+    dec.begin(w)
+    for _op_index in range(w.length() + 1):
+        op = dec.next()
+        if op == dec.END_DECODE:
+            break
+        if op != dec.RECT:
+            continue
+        j = dec.getJunctionId()
+        x, y = dec.getPoint()
+        dx0, dy0, dx1, dy1 = (w.getData(j + i) for i in range(4))
+        layer = dec.getLayer()
+        patch = (x + min(dx0, dx1), y + min(dy0, dy1), x + max(dx0, dx1), y + max(dy0, dy1))
+        if routing(layer):
+            yield layer.getRoutingLevel(), patch
+    else:
+        raise RuntimeError("wire decoder exceeded opcode count")
 
 
 def master_geom(m):

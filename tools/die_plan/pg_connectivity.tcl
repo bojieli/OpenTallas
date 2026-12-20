@@ -332,6 +332,7 @@ proc pg_island_dump {net errfile dump} {
   if {$nu > $PG_MAX_U_SIGNAL} {
     puts $g "Z\tsignal=skipped"
   } else {
+    set pg_dec [odb::dbWireDecoder]
     odb::dbWirePathItr pitr
     odb::dbWirePath path
     odb::dbWirePathShape ps
@@ -353,6 +354,23 @@ proc pg_island_dump {net errfile dump} {
             foreach l $layers {
               if {[pg_hit $l [$s xMin] [$s yMin] [$s xMax] [$s yMax]]} {puts $g "S\t$nn\t$l\t[$s xMin]\t[$s yMin]\t[$s xMax]\t[$s yMax]"}
             }
+          }
+        }
+        # dbWirePathItr omits DEF RECT. Decode offsets at the current reference point.
+        set patch_budget [expr {[info exists ::env(OT_WIRE_DECODE_MAX_OPS)] ? $::env(OT_WIRE_DECODE_MAX_OPS) : max(1000, [$w length] + 16)}]
+        $pg_dec begin $w
+        while {[set op [$pg_dec next]] != $odb::dbWireDecoder_END_DECODE} {
+          if {[incr patch_budget -1] < 0} {error "wire decoder did not reach END_DECODE"}
+          if {$op != $odb::dbWireDecoder_RECT} continue
+          set j [$pg_dec getJunctionId]
+          lassign [$pg_dec getPoint] px py
+          set dx0 [$w getData $j]; set dy0 [$w getData [expr {$j+1}]]
+          set dx1 [$w getData [expr {$j+2}]]; set dy1 [$w getData [expr {$j+3}]]
+          set x0 [expr {$px + min($dx0,$dx1)}]; set x1 [expr {$px + max($dx0,$dx1)}]
+          set y0 [expr {$py + min($dy0,$dy1)}]; set y1 [expr {$py + max($dy0,$dy1)}]
+          set layer [[$pg_dec getLayer] getName]
+          if {[pg_near $x0 $y0 $x1 $y1] && [pg_hit $layer $x0 $y0 $x1 $y1]} {
+            puts $g "S\t$nn\t$layer\t$x0\t$y0\t$x1\t$y1"
           }
         }
       }

@@ -67,6 +67,21 @@ def audit_net(net, receiver):
                 if len(pieces) < 2:
                     raise ValueError('via lacks native metal enclosures')
                 bonds.extend((pieces[0], n) for n in pieces[1:])
+    # dbWirePathItr skips RECT. The four signed offsets start at the decoder index.
+    dec = odb.dbWireDecoder()
+    dec.begin(wire)
+    for _op_index in range(wire.length() + 1):
+        op = dec.next()
+        if op == dec.END_DECODE:
+            break
+        if op == dec.RECT:
+            j = dec.getJunctionId()
+            x, y = dec.getPoint()
+            dx0, dy0, dx1, dy1 = (wire.getData(j + i) for i in range(4))
+            patch = (x + min(dx0, dx1), y + min(dy0, dy1), x + max(dx0, dx1), y + max(dy0, dy1))
+            add(dec.getLayer().getName(), patch)
+    else:
+        raise RuntimeError("wire decoder exceeded opcode count")
     metal_count = len(nodes)
     if any(layer.startswith('M') and layer[1:].isdigit() and int(layer[1:]) > 6 for layer, _ in nodes):
         raise ValueError('selected CLOCK metal exceeds reviewed M6 ceiling')

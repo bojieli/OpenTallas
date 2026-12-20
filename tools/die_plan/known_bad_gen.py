@@ -3,7 +3,7 @@ import odb
 
 LEF = "/OpenROAD-flow-scripts/flow/platforms/asap7/lef/"
 CASES = ("clean", "pin_pin", "wire_on_block_pin", "wire_on_macro_pin", "wire_on_cell_pin", "wire_wire", "strap_on_macro_pin", "wire_over_macro_obs", "open_on_blanket_pin", "wire_in_die_pad", "own_wire_in_die_pad", "half_routed",
-         "mirrored_clean", "mirrored_open_on_blanket_pin", "net_swap")
+         "rect_short", "rect_clear", "rect_landing", "rect_only", "mirrored_clean", "mirrored_open_on_blanket_pin", "net_swap")
 
 
 def build(case):
@@ -49,7 +49,15 @@ def build(case):
         e.append(w)
         e.newPath(L[layer], "ROUTED")
         e.addPoint(x0, y0)
+        if case == "rect_only" and net == "b":
+            e.addRect(-23, -9, 0, 9)
+            e.end()
+            return
         e.addPoint(x1, y1)
+        if net == "d" and case in ("rect_short", "rect_clear"):
+            e.addRect(-23, -9, 0, 9)  # QC326 M2 patch. Only the patch can overlap b.
+        if net == "a" and case == "rect_landing":
+            e.addRect(0, -12, 76, 12)  # only this patch reaches mac1/A at x=20000
         e.end()
     cell = odb.dbInst.create(b, db.findMaster("INVx1_ASAP7_75t_R"), "u0")
     cell.setLocation(10000, 10800)
@@ -65,13 +73,18 @@ def build(case):
     m.findITerm("A").connect(nets["d" if case == "net_swap" else "a"])
     pin("a", "pa", "M7", 1000, 100, 1032, 900)
     pin("b", "pb", "M7", 3000, 100, 3032, 900)
-    wire("a", "M4", mx(19000), 21000, mx(20300), 21000)  # a reaches its own macro pin: legal
+    wire("a", "M4", mx(19000), 21000, mx(19970 if case == "rect_landing" else 20300), 21000)  # a reaches its own macro pin: legal
     wire("b", "M2", 1000, 5000, 3000, 5000)
+    if case == "rect_only":
+        pin("b", "pb2", "M2", 980, 4992, 1000, 5008)
     ab = cell.findITerm("A").getBBox()
     cx, cy = (ab.xMin() + ab.xMax()) // 2, (ab.yMin() + ab.yMax()) // 2
     if case != "half_routed":
         wire("c", "M2", 1000, 7000, 3000, 7000)
-        wire("d", "M2", 1000, 9000, 3000, 9000)
+        if case in ("rect_short", "rect_clear"):
+            wire("d", "M2", 5000, 5000, 3026 if case == "rect_short" else 3038, 5000)
+        else:
+            wire("d", "M2", 1000, 9000, 3000, 9000)
     if case == "pin_pin":
         pin("b", "pb2", "M7", 1000, 800, 1032, 1500)
     if case == "wire_on_block_pin":
