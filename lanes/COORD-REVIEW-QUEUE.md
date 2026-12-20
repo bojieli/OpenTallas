@@ -84261,3 +84261,11 @@ REGISTER E9 T6 DP 20GiB 2T 4GB replacement after prnorth terminal only, no added
 REGISTER E8 8GiB 1T bounded private mesh after.odb readback and rebuild after visual comparison, prior strict >350GiB net active, original b7627aa receipt refused for 4 altered/open nets in after.odb. DO_NOT_COUNT no export.
 ## 2026-12-20 19:11:25 UTC
 REGISTER E14 QC333 lift3 second 12GiB 1T 4GB then 32GiB 4T 12GB parallel only after FF confirms exact list, reserve capacity including T10 and earlier commitments. Verify adjacent nets, geometry and all terminal coverage. Strict native net 150GiB guard DO_NOT_COUNT no export.
+- OPS-LANE 11:13 PST epyc13 canary 256 MB dsync: 2.808015843 s
+- OPS-LANE 11:13 PST trend: epyc10 scratch2 520575 MB (floor 50 GB), epyc14 scratch2 1924634 MB (floor 150 GB).
+## 2026-12-20 19:12:48 UTC
+REGISTER QC328 BANK PLACE intel3 96G 8T 464ac1a8f4a6bd1741bc3c8495cd0b1823b04068c1657ae25ce52708e85bb5ff controller E9 unchanged, explicit strict bind2 verified outputs, 2385edb44867 runtime both. Same prior 97GiB reservation, no spill 150GiB net prior, private DO_NOT_COUNT no export. HEAD assembly revision r2 790d40222a9a750a94340c1a974ac6d58cc150dfde535eeabd62b49ee3233f82 replaces first archive, includes tile PG.
+## 2026-12-20 19:13:16 UTC
+REGISTER HEAD nested 925MB AGIdock read-only ODB fetch via intel2 to private local scratch. Inventory 2GiB 1T >33GiB then GDS 3.4GiB >34.5GiB host-only.lock serial. E13 QC335 24GiB 4T replay fallback if E14 still blocked after 10min and coordinated 600s gap after HEAD/QC prior schedule, no duplicate. All strict no spill and prior net guards DO_NOT_COUNT no export.
+## 2026-12-20 19:13:44 UTC
+REGISTER E8 mesh serial 8GiB 1T clips + rebuild then independent 132GiB 8T route_bind, 64GiB 8T truth and 24GiB 4T evidence/ORFS concurrent only where headroom permits, then 64GiB 8T signoff after receipt. >350GiB net prior. Intel3 h24b 144GiB same serial replacement only unlaunched h24 watcher after review and exact identity. Strict no spill pending reservations 150GiB net DO_NOT_COUNT no export.
