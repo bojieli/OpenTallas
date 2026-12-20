@@ -1147,3 +1147,8 @@ ESTIMATE HEAD-route-screen.tgz earlier 1191 and 387 trials excluded for electric
 83ed82707fb15ef976f67cba2e9fd124e7cf557b834700d5b285be357407c1ca  start-G4-replay.tgz
 d35759ddef2d86d14ae44e05bff1068c71f66b52e176923ee4bb6152aa4cdb62  HEAD-J333.tgz
 efb79389f111a85b28043c6c3d20085889519779b7d29ba23ccbf9447ed422c4  head-start-g4.tgz
+
+## 2026-12-20 14:52:32 UTC
+
+EXTRACTED private HEAD J596 DO_NOT_COUNT lanes/evidence/CODEX-R88-1220/HEAD-J596.tgz requires HEAD-J333.tgz. boundary264/shared/j596/emit.log:1–2 252a6026eacf. 263 further raw_2 M8 accesses, use revised reach.lef. V8 shifted 20 nm Y from preferred axis, manufacturing grid and preferred LEF center checks in raw/grid.log. 260841 signals matched by record and 2862 terminals checked in scoped extraction. rest/ms/j596/hooks.log:1 1231 contacts via 653 M7, 577 M8, 1 M4. paired.log:3–4 only 5012 V7 additions and 1154 M8 width markers removed. START overlay seam/accessrc/v5/scale/joint596/cuts.log:1–3 9386 markers remaining on 9385 cuts. One split V5, no waived markers. Full parent native roundtrip, merged DRC, timing, LVS and die integration pending.
+51097a082ad627fcd3a01e8b10e140fc43a5ac9890978e14e7384f29c074bad6  HEAD-J596.tgz
