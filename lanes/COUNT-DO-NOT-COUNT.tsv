@@ -1124,3 +1124,10 @@ epyc14:/srv/opentallas-scratch2/claude/CODEX-LEAF-1220/vem-bf16/gen/ot_s81sl_ve_
 epyc9:/srv/opentallas-scratch2/claude/CODEX-DSDV-1220/xrt1-rf1	HOLD		2026-12-20
 epyc9:/srv/opentallas-scratch2/claude/CODEX-DSDV-1220/xrt1-rf1/m9	HOLD		2026-12-20
 epyc9:/srv/opentallas-scratch2/claude/CODEX-DSDV-1220/xrt1-rf1/m9/ot_s81sl_xrt1_rf1	HOLD		2026-12-20
+epyc14:/srv/opentallas-scratch2/claude/CODEX-LEAF-1220/vem-resign/gen/ot_s81sl_ve_m_vpins	HOLD	PRIVATE CHILD PIN TRIAL ONLY, NO EXPORT 	2026-12-20
+epyc8:/srv/opentallas-scratch2/claude/CODEX-C147PAIR-1220/Hbase	HOLD		2026-12-20
+epyc9:/srv/opentallas-scratch2/claude/CODEX-CO1-1220	HOLD		2026-12-20
+epyc9:/srv/opentallas-scratch2/claude/CODEX-CO1-1220/h2b	HOLD		2026-12-20
+epyc9:/srv/opentallas-scratch2/claude/CODEX-DSDV-1220/xrt3-rf1	HOLD		2026-12-20
+epyc9:/srv/opentallas-scratch2/claude/CODEX-DSDV-1220/xrt3-rf1/m9	HOLD		2026-12-20
+epyc9:/srv/opentallas-scratch2/claude/CODEX-DSDV-1220/xrt3-rf1/m9/ot_s81sl_xrt3_rf1	HOLD		2026-12-20
