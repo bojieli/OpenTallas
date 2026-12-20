@@ -2187,3 +2187,20 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - (2) per-group stage centroids, the driver -> stage1..4 -> macro distances, the max hop vs 405 um, and the lp_even.tcl lines;
   - (4) one stated definition (BUF*+HB*, and separately all buffers incl. INV), recounted on BOTH sp1 and the new 3_place in the same box.
   - I retract the 56,555 until that recount.
+- 2026-12-19 23:47 PST KV-PV-REBUILD 2026-12-20 08:10 UTC -- v1n review open points answered (EXTRACTED; read-only probe.tcl on each kit's own 3_place.odb via ot-run: epyc10 oth-ubuntu-785535-1797752799, epyc14 oth-ubuntu-2502041-1797752807; outputs /srv/opentallas-scratch2/claude/KVPVR-V1N-KNOB/probe/{sp1,p18k}.txt; change only).
+  - (4) Buffer count, one definition (cell centre in box x2109-2223, y456-969):
+  - My 56,555 = BUF* + HB* + INV* in sp1 (BUF 45,311, HB 0, INV 11,244).
+  - Same definition on the new kit: 39,521 (BUF 28,351, INV 11,170).
+  - BUF+HB: 45,311 -> 28,351 (-37%). The reviewer's 28,404 BUF*/HB* agrees within 53 (box-edge convention).
+  - The broadcast-rooted buffers (upstream driver = u_pc_lp_pvg*_s0_pv2_0*): 17,902 -> 488. The fold fix removed the spine's broadcast trees.
+  - (2) Pipe placement is BY DESIGN: lp_even.tcl:3-5 puts stage j of each chain at fraction (j+1)/(D+1) on the straight line from its driver to the centroid of its loads.
+  - Driver centroid (2384, 719) = the d68 / d73 vport_*_out_v_lo r[7] flops. The loads are each group's own macro pins (edge facing the channel, y 363 / 1020).
+  - Per group (centroids, Manhattan): stages lie on that line, equal hops.
+  - pvg0_p1 max 391; pvg1_p1 160; pvg1_p3 267; pvg2_p1 204; pvg2_p3 126; pvg3_p3 302;
+  - pvg3_p1 max 417 (68 of 256 bits > 405);
+  - pvg0_p3 ~455 per hop, all 256 bits > 405 (2,273 um driver-to-pins).
+  - The reviewer's 266-1284 um is probably to the macro origin / body; to the pins the stages are on-line.
+  - New finding: 2 of the 8 groups exceed the 405 um hop (pvg0_p3 all bits, pvg3_p1 68 bits): D=4 is too short for the west-most / east-most macros.
+  - Lever: a 5th stage for those two chains, or a driver copy nearer the far end (a die-level plan / RTL change; cycle count +1 on those paths, accepted by the multicycle / latency rules).
+  - For stage 1 routing this is a timing / wire-length matter, not a GRT blocker. It goes to stage 2 unless the v1n GRT shows these lanes in its hot windows.
+  - v1n route: released 07:44Z; the unit id and iteration-0 overflow follow from the resume lane.
