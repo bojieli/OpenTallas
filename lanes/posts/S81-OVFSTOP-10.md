@@ -2644,3 +2644,18 @@ Prediction: M11 total <= 999 is NOT claimed. The claim is that the H overflow at
 - **pvso_t2 GRT-50 measurement (oth-ubuntu-4179337-1797698819):** the 50-iteration override is LIVE ("iteration 1/50").
   - GRT-9130: iteration 1 = 563,217 (H 209,562 / V 353,655); iteration 2 = 204,071 (H 95,161 / V 108,910).
   - The registered read-outs are iteration 20 and iteration 30.
+
+### 12-20 03:15Z after relogin: every unit verified by exact id (resume, not restart)
+- **Running on intel2:**
+  - t1x_m11, lepwx_m11, t7x_m11: in GRT.
+  - iqx_m11, t8x_m11, t5x_m11, c3xx_m11, kv512x_m11, t10x_m11, lepex_m11: in CTS.
+  - No FAIL markers on any of them.
+- **pvso_t2 GRT-50 (oth-ubuntu-4179337-1797698819):** at GRT-9130 iteration 9/50 = 33,542. That is the same value as the old run's iteration 9 on the same db, so it is deterministic up to there. It runs about 1 h per iteration, so iteration 20 lands in about 11 h and iteration 30 in about 21 h.
+- **BLOCKER, t1x_m9 (one-build M9 arm):** the waiter copied t1x_m11 at CTS (530 files; 2 root-owned grt_layer_check.err temp files were unreadable and skipped). But kit_resume REFUSES the MAX_ROUTING_LAYER M11 -> M9 config.mk change ("inputs newer than synth ... without a content baseline"), even after `kit_resume.py rebaseline`.
+  - So "one build, resume at place" is not possible with the current resume tool. iqx_m9 will hit the same refusal.
+  - Not launched. The kit is kept at config M9.
+  - Options for COORD:
+    - (a) a make-line override (rejected before for rows: the writer reads config.mk);
+    - (b) a tools fix so kit_resume accepts a place-stage variable change after rebaseline;
+    - (c) a full-flow M9 build of the same kit (config M9, same macro_place c30fb6e9), as t9pr_m9 did. The writer's M9-PAIR check passes, but it is a second build.
+- **Overlap:** PREFLOOR's strict-M9 measurement for the t1 row (#398, epyc9 oth-ubuntu-3515561-1797702130) uses the OLD-view t1_m11 4_cts (same macro_place c30fb6e9). COORD to say which M9 the re-pointed row cites.
