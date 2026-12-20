@@ -734,3 +734,25 @@ c7c36c521e14e491c1f0e26d3701f51441e199578f95547901460777a2382592  S2timing.tgz
 d01e09b6f4146d42b687a46335c4d02cd484460b34e70d7664dee9dc78eaefca  qc325-cts.tgz
 29f4e617f3984c02b4bfb4a83fa7687a5e9fcc1be23f38d287b8080c673084b8  HEAD-M1.tgz
 55d8c1cb81abf052c3893010d0fc251d3d94d59d93209997a4c000ef108dccf8  S2assembly.tgz
+
+## 2026-12-20 11:48:10 UTC
+
+REGISTER H7 T8-wide paired M9 i10 private GRT-only LAYER_PROBE DO_NOT_COUNT OT_AUTO_EXPORT=0 epyc13 CODEX-LEAF-1220/t8-wide-m9. Strict ot-run 96 GiB 8 threads plus 1 GiB retention. EXTRACTED lanes/evidence/CODEX-R88-1220/t8-wide-m9.tgz source.txt:2–7,11–19 M11 wide CTS b5e710dc2792, SDC 7a486eabf496, hook 516b58261a10, signal iteration 6/10 overflow 1401. cong5.png and cong5.txt show VP 1900 of 2236 at iteration 4. test.log:1–6 checks layer, budget, clock and stagger refusal. ESTIMATE M9 final >999, falsified by ≤999. Reject any CTS digest, physical input or iteration mismatch. Independent nonlinked copy through CTS only, change MAX_ROUTING_LAYER alone. No interference with M11, export, adoption or ledger change.
+d881be318d2b726184bceb06df6f0f33dc70f054dc7349c6991ec63f10099142  t8-wide-m9.tgz
+
+## 2026-12-20 11:51:39 UTC
+
+H8 HEAD DO_NOT_COUNT local. EXTRACTED geometry lanes/evidence/CODEX-R88-1220/scale135.tgz scale/pgbuild.log:141 and pgcompleted.sha:1–2. Integrated 135 interfaces into S2 incl PG with exact DEF roundtrip, 522396 routed nets and 445446 buffers, 2a9d97f1aa82. Four excluded clock conflicts pgbuild.log:67,116,118–119. accessfix.tgz audit.log and review.png local M3 slot fix at i[158] clears 13 router markers, 1140/1140 contacts.
+ESTIMATE timing/accessfix/translated/screen135.summary.tsv:2–9. Projected from 3 pilot extractions on 9 metal layers with per-site S2 clock. 76815 signals each, worst direct setup TT +194.351 ps, hold FF +14.010 ps o[472] tE2b3 to tE2b2 below 20 ps target. Adjusted +192.761/+15.478. No merged RCX.
+EXTRACTED beol-evidence.tgz beol.delta:1–4 earlier extend pilot 1260 additions incl 1132 V5.M6.AUX.2. No new M1–3/V1–3 markers in accelerated scope. HEAD-SPACER-KEEP.tgz README.md revised overlay keeps 2387519 decaps. Full deck, verification of all remaining parent routes, IR and LVS open. No replacement, no signoff.
+a9d96aa5b0752fd913b51e94f2b6d65c45dc45cd2ba49be62fab73d42b059aba  scale135.tgz
+a4c6a83f0fc3fa7e541bbf1817dd3ae2a816406dc3540a34960a9bd629edd888  family-rcx.tgz
+2b4780066f9711f080a125118724c620f9150cdd3543ae854a7a62230c2b84b1  accessfix-rcx.tgz
+205ee0c85cf030a51ceba4c929193891420cd961e962af6503e93f4d3f0d8933  accessfix.tgz
+38c6bb63c632b4a1eb17af739d7f31bee4d0c54adb9dcc165dffb65080202d45  HEAD-SPACER-KEEP.tgz
+7026a53b13e6bf5ba78d4f9446dc246070317930d27a5baa524808f45a1993f6  beol-evidence.tgz
+
+## 2026-12-20 11:52:09 UTC
+
+H7 T8-wide paired M9 launched, private measurement only. EXTRACTED lanes/evidence/CODEX-R88-1220/t8-wide-m9-launch.tgz launch/admission.txt:1–5 strict epyc13 96 GiB 8T oth-ubuntu-2724904-1797767400, pinned 0ccf995aeaef, advisory stale failfast_rules.py, KIT_PREFLIGHT PASS. launch/canary.log:3 shows 8.5553 s, launch/identity.txt:1–13 confirms separate inodes, effective config 10 iterations, matched CTS and SDC in launch/review.json. Preparation SSH ended 143 after copy, then independent checked service completed successfully before first admission. launch/runtime.log:8,15,18,48,51,55–56 skips through CTS, starts do-grt, reads paired files and sets clock M4–M9 and signal M2–M9. Neither final signal overflow nor eligibility established. No export or ledger edits.
+479671363393c8e867e3ae5497700fb089909328ffbaed13c224851e20d50530  t8-wide-m9-launch.tgz
