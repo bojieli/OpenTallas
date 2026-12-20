@@ -1992,3 +1992,40 @@ REGISTER LEP0N M7 5GiB host-only lock 1T >40GiB only if needed. E10 soft2 privat
 ## 2026-12-20 18:39:48 UTC
 
 REGISTER E14 CODEX-DSDV-1220/t5-t41-bind 48GiB 4T +1GiB holder private strict T5,T41 bind then serial generation on success. Verify current owner record and queue, no bypass, DO_NOT_COUNT no export prior guards.
+
+## 2026-12-20 18:41:19 UTC
+
+REGISTER E13 HEAD parentrc private 8 donor RCX serial 64GiB 4T, 7.8GiB input, then full ILM both corners 96GiB 4T serial, preserve all loads and exact hashes. Coordinate with CTL/SPN explicit launches for >=600s bulk stagger dsync 256MiB <20s. E10 CODEX-KV-WI-1220/egress/eol9 onward serial micro 48GiB 1T 4GB with all pending reservations; soft2 disk adjusted 8GiB. All prior guards 150GiB net floor strict no spill private DO_NOT_COUNT no export.
+
+## 2026-12-20 18:42:26 UTC
+
+REGISTER E10 T2 g5 private resume 48GiB 4T strictly after five external SRAM paths materialized and hash-verified, same previous limits from step1 onward. All fresh guards and reservations, DO_NOT_COUNT no export.
+
+## 2026-12-20 18:42:58 UTC
+
+REGISTER E14 CODEX-DSDV-1220/t1-netinfo/fz1 96GiB 8T serial 184 SIGNAL ECO #464 guard OT_HEI_FREEZE_UNRELATED=1 Gate5 netdiff and matched scan. Local fixtureverify 700MiB and restparent 500MiB 1T serial >30GiB as approved. All prior reservations and strict native guards DO_NOT_COUNT no export.
+
+## 2026-12-20 18:44:16 UTC
+
+REGISTER E10 CODEX-KVC-CTL-STA-1220 64GiB 4T serial private post-CTS ODB timing after cts, exact applicable views. Fixtureverify local 3.4GiB host-only.lock 1T serial ≥34.5GiB for ≤1.5GB ODB, 30GiB net minimum. All prior strict guards and reservations DO_NOT_COUNT no export.
+
+## 2026-12-20 18:44:53 UTC
+
+QC328 BANK BIND2 intel3 48G 2T 2146c0ce458a77f99eb6a204582d8df22455e5cd340c8b44f321e5ebd43e72a2
+REGISTER same worker/controller private bind2 after bind1 exits. Intel3 rxsf cfg7 diagnostic paired STA within existing S81 slots, E9 CODEX-SVCHI-1220/south6 32GiB 4T 8GB after net6, preserve functional and STA controls. Strict prior guards fresh reservations DO_NOT_COUNT no export. All 59 recovered sweep entries verified on hub by 118 result.json and run.log hashes.
+
+## 2026-12-20 18:45:26 UTC
+
+REGISTER E13 /srv/opentallas-scratch2/claude/CODEX-1220/QC337-GCELL/persist and E14 /srv/opentallas-scratch2/claude/CODEX-1220/QC336-GCELL/persist each 32GiB 2T 30GiB disk serial private persistence replacing local, prior strict guards E13 stagger 600s after prior bulk incl HEAD parent, fresh dsync. S81 rr_h1 metadata read-only E2 AGIdock via intel2, 800MB staging. All private DO_NOT_COUNT no export.
+
+## 2026-12-20 18:45:32 UTC
+
+REGISTER intel3 S81 rr_h1 official raw ODB 016f78086baf route_bind 36GiB 8T within S81 sweep slots after fresh available check and prior pending reservations. Strict no spill DO_NOT_COUNT no export.
+
+## 2026-12-20 18:46:46 UTC
+
+REGISTER E14 CODEX-1220/QC336-GCELL/persist 1GiB 1T holder until readback transfer completes. HEAD local single large masters ≤3.4 GiB ≥34.5GiB or ≤5GiB >36GiB serialized with 30GiB net floor. #464 #465 #466 merged through 3af41541c5e. Hub per-SHA verification complete for 59 recovered pairs. Latest computed DRC on timing 408 is 155 proven 247 fail 6 unknown.
+
+## 2026-12-20 18:48:15 UTC
+
+REGISTER Intel3 private /srv/opentallas-scratch2/claude/CODEX-KVC-PAIR-1220 32GiB 4T 15GiB disk --no-install reference compile after bind coverage and recipe checks. E8 substitute for E14 T1 fz1 96GiB 8T no duplicate, exact image and inputs only 350GiB net free before launch and existing strict guards, preserve HEAD work priority. Local S81 streamed zstd DEF 512MiB 1T >32GiB host-only.lock. DO_NOT_COUNT no export.
