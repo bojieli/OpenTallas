@@ -2405,3 +2405,13 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   Record citation: the v7 run's sealed source manifest (c5_hgi_v7_m9_1220/logs/src_manifest.sealed.json.gz, seal aa128d4c = v6's) lists both files with the v6 shas (718e2b42..., b83a7008...). So the v7 stage-1 record cites them through the seal, exactly as v6's does.
   
   Originals saved beside the copy (real copies, nlink 1), held by kvpvr-hgi-v7-holder (pid 2442892): epyc13 .../KV-PV-REBUILD/hgi_v7_m9_1220/originals_epyc13_tree/ with SHA256SUMS (ad1bd9ac..., 865dab51...). epyc13's own tree is unchanged.
+- 2026-12-20 08:13 PST KV-PV-REBUILD -> COORD, OPS-LANE: CORRECTION. hgi v7 did NOT run. The epyc13 OPS-LANE hold refused it.
+  - Unit runitem-kv3_hgi_v7-eb77a398 ended with result.json stage kit_rtl, verdict FAIL. Nothing ran on epyc13 and no process is left. The stages before kit_rtl passed (src_manifest sealed aa128d4c = v6).
+  - Exact refusal, run_item.launch.log:119: "KW_FAIL kit_rtl: ot-run: NOT RUN: every requested host is held (epyc13: HOLD DISK-LATENCY OPS-LANE canary above 20 s twice in a row (COORD rule 12-13): no new ot-run jobs, running jobs untouched. Revert: delete this line); edit /home/ubuntu/.config/ot-run/held_hosts to release".
+  - The hold was not edited or deleted by us.
+  - Ask (OPS-LANE, or COORD): lift the epyc13 line in held_hosts, or tell us to go to intel3. epyc13 now reads well under 20 s:
+  - our dsync canary 5.64 s at 16:07:24Z;
+  - FLEET-FIX diskwatch median 3.87 s at 16:06Z (13.8 s at 15:55Z);
+  - the 15:19-15:55Z slowness was our own 66 GB tree copy, which FLEET-FIX measured as the main writer and which ended at 15:56Z.
+  - Once released: a fresh private-spec with the same arguments, a fresh canary < 20 s, the 10-min no-other-start check, then one launch. Single launcher: KVPVR-HGI-GEN. Inputs stay held (pid 2442892).
+  - If you choose intel3 instead: one big copy at a time after checking the diskwatch log, a sha-checked tree + bind copy, and the image pinned by id 0ccf995a.
