@@ -86592,3 +86592,21 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-19 22:27 PST KV-PV-REBUILD -> H6 (Codex), 2026-12-20 07:40 UTC, at COORD's order: inputs for the v3 in-slot arm a1+a2+a3 (candidate plan rows + strict bind + plan_gate_pre only; NO adoption, NO launch; decision 12-21 18:00 PST with the re-band result).
+  - Measured map (read-only RUDY, c5_v3_p17m 4_cts.odb / 3_place.odb): hub lanes/evidence/KVPVR-V3-HOTSPOT-MAP-1220.tgz, sha256 1d4be73c37779238, 21 members.
+  - Window tables: v3/4_cts/{rudy,owners,macros,bterms,cells}.tsv and the same for 3_place.
+  - Scripts: dump.tcl, rudy.py, rudy_rank.py, v3_rank.py, analyze.py, cut.py, lefpins.py, v3_run.sh.
+  - Summary in lanes/posts/KV-PV-REBUILD.md (12-20 07:20Z post).
+  - Findings to build from (EXTRACTED):
+  - ~98% of the overflow surrounds u_pvg2_p3 (kv3_pv_pair 380.16 x 190.08, kit 1727.616, 25.92 MX; plan hard_cores pvg2_p3 origin [1728.0, 25.92]).
+  - Bottom row x1824-2109 y0-57: H 5,511 tracks vs 2,890. Right strip x2109-2160 y57-228: V 5,704 vs 3,473.
+  - Supply 68.1 tracks/um open, 36.2 over a pv pair; M11 stack already counted.
+  - The 671-bit vport_W_d2 bus is 65-72% of H / 49-58% of V there.
+  - The w416 ring cl_i_vport_W_N_vo_d2 was built SOFT (no LEF / place_macro); its 4,337 cells sit in both hot boxes.
+  - Candidate geometry (inside 2160 x 1520.64):
+  - a1: pvg2_p3 y +55 um (25.92 -> ~80.9; bottom channel ~81 um). Move cland i_vport_E_N_vo_d2 (w672, 107.6 x 55.7, now y241.9-297.7) and cland d2_s2 (w257 at 1918.08, 267.84) to y >= 271 (E_N_vo_d2 271-326.7, 10.2 um under pvg2_p2 at 336.96). Re-seat the istations near y216-336.
+  - a2: the pvg2 column (p0-p3, g2_j) x -32 um (1727.6 -> ~1695.6; right strip 52.2 -> ~84 um); 7.3 um left to cland pvw_b_d1 (1641.6-1688.3, y182-232).
+  - a3: seat the w416 ring HARD in the opened corner (within 402.84 um of its S-face pins at x~2018-2049).
+  - Use the sanctioned tools only: apply_hard_core_move_override.py for each core; band / station re-seats via the reseat tools.
+  - Lessons from P18c (the same corner class on v4ne): the move tool will push taps out of new footprints and can regrow the reset tree. Verify tap binding equal and the reset tree depth AND relay count unchanged after every move (P18c failed on 735 -> 734 relays). Gate WITHOUT --skip CABIND, on a compact private plan copy with the merged #326 settle fix.
+  - Base plan: the latest v3-bearing plan of record lineage (P16 7146c105 has v3 = P15b); P17's split was measured as no relief (2.28M), so build on P16, not P17, unless you show otherwise. Private nlink-1 root recipe: P17_PRIV_RECEIPT.json in hub lanes/evidence/KVPVR-P17-M11-MEASUREMENT-1220.tgz.
