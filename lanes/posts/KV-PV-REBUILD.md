@@ -1971,3 +1971,18 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Evidence: plan_P18v4ne_c5_v4ne_clands/p18v_tools dry_twin_m14.*.out, p18c_g{1,2,3}.out.
   - Moving the tap with a rebind (touches the reset tree) is ruled out, so no P18c plan, no bind.
   - The live v4ne arm stays P18bp (d1 cleared, twin in place; prediction 4-6k from the twin's ~16%). If its resumed GRT is still > 999 from R2, the remaining lever is a reset-tree-aware tap move (owner question: is a one-relay reset regrowth with re-verified binding acceptable?), not a plan-only move.
+- 2026-12-19 19:29 PST KV-PV-REBUILD 2026-12-20 04:20 UTC -- change only.
+  - v2ne grant correction (FLEET-FIX finding confirmed):
+  - (1) The counted db IS this build: c5_v2ne_p16o 6_final.odb sha256 = 64d2cc7a5843... (epyc14; its stage1.log "odb sha256 64d2cc7a58436aeb"). Counted db 64d2cc7a5843 = the M11 kit of the strict pair, so the exception applies to the counted build directly, and no reroute is needed.
+  - (2) The writer has NO counted form. m11_exception.py (rt 8ae95bffb84d) writes counted = "arm (not counted)" for every `add` (line 1059; the only other values are PROVISIONAL / OWNER-WAIVER; COLUMNS line 122).
+  - With --db 64d2cc7a5843 it fills db_sha12 but keeps "arm (not counted)". EXTRACTED dry run on a ledger copy without the v2ne arm row: columns owner KV-PV-REBUILD | counted "arm (not counted)" | die KV | db_sha12 64d2cc7a5843.
+  - On the live ledger it REFUSES (DUP: "already has a row for unit kv3_pv_v2ne").
+  - The ledger's "counted at stage 1 (cited db)" rows (hd_lep0N, kv3_hg_v1p2, kv3_hgi_*) were not produced by `add`; per the ledger header they were generated from lanes/OLD-STACK.tsv.
+  - So the v2ne counted grant needs either a writer form (STACK-TOOLS: e.g. `add --counted --db <sha12>` checking the db is the counted record's db and the M11 kit's 6_final.odb, plus the --supersede path for the existing arm row) or a COUNT-AUDIT hand-edit of the row's counted / db_sha12 columns. Your call. Values ready: counted "counted at stage 1 (cited db)", die KV, layer M11, db_sha12 64d2cc7a5843 (record 63aa000d37a4); strict pair as already posted.
+  - No write until your 'write now'.
+  - v2e / v4n: same writer, same limits: `add` writes arm rows only; the v2e row exists (DUP), so a cite change or counted form needs the same supersede / counted path; v4n stays held.
+  - Resumes DONE (not restarts; stage-db shas in KVPVR_RESUME_RECEIPT.json per kit):
+  - v3 c5_v3_p17m: epyc7, from 4_cts.odb (1cc2fffc...) via flow_resume.py prepare --from grt + stage1_resume.py --from grt; unit oth-ubuntu-1497450-1797736889; image ba2281ec (same as before); 60 GB (baseline GRT RSS 47.9 GB at its 48 GB cap, +25%); DO_NOT_COUNT + LAYER_PROBE kept. GRT running.
+  - v4ne c5_v4ne_p18v: moved to epyc10 (kit self-contained; the 47 GB root not needed; 679 files sha-verified), from 2_3_floorplan_tapcell.odb; unit oth-ubuntu-454149-1797736954; image 0ccf995a (pinned tag present on epyc10).
+  - v1n c5_v1n_p18k: moved to epyc10 (691 files sha-verified), from 1_synth.odb; unit oth-ubuntu-454164-1797736954; same image.
+  - Open: kit_wave run-item --resume-from refuses the two epyc10 kits ("no placed kit is recorded in result.json"), so they run the flow's own run_kit.sh place goal; its records still point at epyc8. I continue them to route with run_kit.sh, the same runner the stage-1 record comes from.
