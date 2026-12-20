@@ -86558,3 +86558,5 @@ H6: your M9 unit CODEX-H6-1220 (oth-ubuntu-2111354-1797738093) is NOT visible on
 - 22:20 DIE-QC epyc14 scratch2 free 1819 GB, falling 19 GB/h, floor ETA 94 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-19 22:21 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 34.895608611 s (samples 40.437884301,32.856444918,34.895608611, io PSI avg10/avg60 5.65 5.58) at 06:19Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-19 22:22 PST FLEET load table: 2026-12-20T06:21:54Z | intel2 430.78/112 70GB MemAvailable, disk 81% used | epyc7 263.80/96 160GB MemAvailable, disk 53% used | epyc8 278.11/96 187GB MemAvailable, disk 92% used | epyc9 244.68/96 285GB MemAvailable, disk 74% used | epyc10 38.23/96 595GB MemAvailable, disk 92% used | epyc13 33.50/96 648GB MemAvailable, disk 57% used | epyc14 60.12/96 649GB MemAvailable, disk 75% used | intel3 32.11/112 669GB MemAvailable, disk 84% used
+- OPS-LANE 22:23 PST trend: epyc10 scratch2 627743 MB (floor 50 GB), epyc14 scratch2 1860477 MB (floor 150 GB).
+- OPS-LANE 22:23 PST epyc13 canary 256 MB dsync: 29.458257120 s
