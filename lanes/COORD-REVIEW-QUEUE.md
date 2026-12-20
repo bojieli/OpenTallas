@@ -83138,3 +83138,6 @@ REGISTER epyc8 CODEX-HEAD2-1220 secondary hd_host_w private transition repair on
 - 2026-12-20 08:55 PST AUTO-EXPORT s81/col_h10_r0_p4__t1__pvd8c0565f (spool epyc8:/srv/opentallas-scratch2/claude/COLUMNS-STAGE2/kits/col_h10_r0_p4__t1__pvd8c0565f/s2close/i3_pads/eco/so_out/signoff.json) RTX-FULL-AGI-META s81/col_h10_r0_p4__t1__pvd8c0565f__ax_6e6ac23506 (full record rtx-pro, metadata+display AGIdock), ODB sha 6e6ac23506d5, record 6a98fc90cf29, TT 57.62 FF -60.54 (hold, input-port starts only; internal >= 0), INDEX rows on both
 ## 2026-12-20 16:55:05 UTC
 REGISTER epyc10 /srv/opentallas-scratch2/claude/CODEX-1220/iqx-hq-replay 20 GiB 2 threads strict ot-run read-only diagnostic timing on copied intel2 resized 8a69945cf196, 563 prior released fence cells and 512 candidate HQ register locations. No shared DB changes or count/export.
+- OPS-LANE 08:56 PST trend: epyc10 scratch2 619607 MB (floor 50 GB), epyc14 scratch2 1943874 MB (floor 150 GB).
+## 2026-12-20 16:57:48 UTC
+REGISTER CODEX-1220 IQX HQ replay correction E10 CODEX-1220/iqx-hq-replay/dpl private copy of intel2 3_place.odb 61187a1c85af, same constraints and serialized 20 GiB 2 threads read-only. Verify post-DPL baseline before evaluating candidate. DO_NOT_COUNT.
