@@ -1,1 +1,2 @@
 - 2026-12-19 23:26 PST DONE [CODEX-HD-TT-1220] ot-run oth-ubuntu-3315694-1797751382 on renewed-glider: rc=0 after 218 s, ended 07:26:35, log none, cmd: --mem 64 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/CODEX-HD-TT-1220 -- bash rerun.sh
+- 2026-12-19 23:33 PST DONE [CODEX-HD-TT-1220] ot-run oth-ubuntu-3408047-1797751850 on renewed-glider: rc=0 after 180 s, ended 07:33:45, log none, cmd: --mem 64 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/CODEX-HD-TT-1220/pad -- bash probe.sh
