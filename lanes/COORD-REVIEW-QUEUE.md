@@ -88378,3 +88378,4 @@ TAKING IQX epyc10 CODEX-1220/iqx-router-release 96 GiB 8 threads strict ot-run +
 7b871186e6e16fc0be6568cfc7a9063dbeb8da1cd2019d730ec05eb37b79c8cb  iqroot-launch.tgz
 dd175bd98107ca779d014fab2ca65051a8f1a0de718f90a54a17ab4cdbfe9f5d  iqroot-launch-proof.tgz
 - 2026-12-20 11:24 UTC: dsdv_slice_c1x_C__t4 M9 GRT-only arm stage guard: 2026-12-20T11:24:11Z STAGE-GUARD: 90 min without a GRT log; last: new=[] sha=ed0f0896b555 grt=
+- 2026-12-20 11:24 UTC: dsdv_slice_c1x_C__t3 M9 GRT-only arm stage guard: 2026-12-20T11:24:20Z STAGE-GUARD: 90 min without a GRT log; last: new=[] sha=45eb07221454 grt=
