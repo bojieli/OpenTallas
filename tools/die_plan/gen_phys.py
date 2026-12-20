@@ -5325,7 +5325,7 @@ def _density(t):
     return ck.get("tap_mode") == "density" or ck.get("tap_recipe") == "density"
 
 
-def tap_chain_affinity_exports(t):
+def tap_chain_affinity_exports(t, tn=None):
     """Default-off, bounded per-bit pre-CTS grouping; no timing-budget change."""
     clock = t.get("clock", {})
     if "tap_chain_affinity" not in clock:
@@ -5337,9 +5337,14 @@ def tap_chain_affinity_exports(t):
         raise ValueError("tap_chain_affinity radius must fit the declared tap radius")
     if not 2 <= limit <= min(1200, _tap_cap(t)):
         raise ValueError("tap_chain_affinity group must fit the declared tap capacity")
+    pv_ts = spec.get("v4n_ts_relays", False)
+    if not isinstance(pv_ts, bool):
+        raise ValueError("tap_chain_affinity v4n_ts_relays must be a boolean")
+    if pv_ts and tn != "kv3_pv_v4n":
+        raise ValueError("v4n_ts_relays requires kv3_pv_v4n")
     return ["export OT_TAP_CHAIN_AFFINITY = 1",
             f"export OT_TAP_CHAIN_RADIUS_UM = {radius:g}",
-            f"export OT_TAP_CHAIN_MAX_GROUP = {limit}"]
+            f"export OT_TAP_CHAIN_MAX_GROUP = {limit}"] + (["export OT_TAP_CHAIN_V4N_TS = 1"] if pv_ts else [])
 
 
 def tap_landing_seam_exports(t):
@@ -10338,7 +10343,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
                     raise SystemExit(f"{_hk}={_hv!r} is not a number")
     if hold_ff_margin is not None:
         cfg += _HMF.config_lines(_fam, pregrt=_pregrt_ff_hold.enabled(t))     # HOLD-MARGIN-FAMILY: evidence + pre-route r2r target + setup guard
-    cfg += tap_chain_affinity_exports(t)
+    cfg += tap_chain_affinity_exports(t, tn)
     cfg += dly_lockup_exports(P.budgets, tn, t)
     cfg += tap_pair_affinity_exports(t)
     cfg += stb_common_exports(t)          # STB-COMMON 11-24, opt-in (clock.stb_common)
