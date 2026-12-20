@@ -84490,3 +84490,4 @@ HEAD ILM E13 same reservation alternate scratch3 only, no duplicate, fresh stagg
 E13 VS alternate scratch3 after ILM and earlier reservations, 600s stagger each and independent probe. E14 PVSO T2 read-only 12GiB 2T 1GB after H26 and prior commitments. QC336 optional local extraction after both new ODBs 15GiB 1T light-odb.lock >38GiB if remote remains stalled. Strict no spill private no export. Official c147 canaries to resume only through exact reviewed placement harness using published sources and native admission.
 ## 2026-12-20 19:57:58 UTC
 E9 CODEX-DSDV-1220/t6-west/tapmap 16GiB 1T 3_place.odb read-only diagnostic same holder behind earlier commitments, local S81 >32GiB serial host-only 2GiB/1T +45 targeted windows. Strict no spill DO_NOT_COUNT no export.
+- 2026-12-20 11:59 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 59 GB of 1007, scratch2 free 450 GB, load 389.43 (hw threads 112), job threads ?/?. Redirect the next launches.
