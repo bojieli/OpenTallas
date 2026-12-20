@@ -2876,3 +2876,11 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
   - short scan, PG, and the record writer on the copy, citing hcpost 6d30752d8cca3bd7, 4_cts b8b78387..., macro_place 72d2ab2a1c9e2264, strict-pair M9 GRT 693 (t8-dual-m9 5_1_grt.log:1411/1424) and M11 55 (t8-dual 5_1_grt.log:1420);
   - mark OUTLINE/PRIVATE-PLACEMENT "owed plan row".
   - No ledger row is needed (M9 <= 999).
+
+### 12-20 ~17:40Z t8-dual: CODEX-DNC-LIFT path recorded (no marker removed anywhere)
+- **Plan:**
+  1. Wait for t8-dual-m9-drt's clean exit (watcher armed on container dpkit-ot_s81sl_leaf__t8-2746357).
+  2. Make a sha-verified copy plus holder, then run short scan, PG and the record writer. The record states that the kit carried DO_NOT_COUNT/LAYER_PROBE text from the older CLOSURE-LEAF-COL M11 measurement kit and that this run's config.mk is M9. It cites both logs (strict-pair M9 GRT 693; M11 55) and hcpost 6d30752d8cca3bd7, 4_cts b8b78387..., macro_place 72d2ab2a1c9e2264.
+  3. Cut the CODEX-DNC-LIFT dry row for the final 6_final.odb sha256. Format (lanes/CODEX-DNC-LIFT.tsv, 2,455 lines): `<db sha256> TAB <unit> TAB <written lift reference>`.
+     - The reference carries the owner 12-13 Codex lift note and the evidence list (strict-pair M9 693; M11 55; kit and sha chain; owed-plan-row mark).
+     - Dry diff with the base sha goes to COORD; write only on "write now".
