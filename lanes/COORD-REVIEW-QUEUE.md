@@ -84306,3 +84306,6 @@ REGISTER conditional Intel3 alternative C1x T7-split 48GiB 8T +1GiB holder after
 REGISTER E8 Term27657 correspondence 500MiB 1T read-only reuse R14 slot; QC336 joint ODB validation serial local 16GiB 1T >38GiB light-odb.lock after QC326 FF, no duplicate prior candidate exact touched and untouched verification. All private DO_NOT_COUNT no export.
 ## 2026-12-20 19:21:09 UTC
 REGISTER local alternative S81 EOL pilot 16GiB 1T >38GiB light-odb.lock after QC326, scratch <3GB >55GiB disk floor, no competing remote. E8 H29b 144GiB 8T 45GB serial replacement behind H27 pending HEAD/QC and all prior guards, no bypasses strict native net 150GiB floor DO_NOT_COUNT no export.
+- 2026-12-20 11:22 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797794517 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+## 2026-12-20 19:22:21 UTC
+REGISTER E8 hd_host_e corrective bit97 + DRV trial continuation sequential FF margin 2T 14GiB then physical 1T 3.5GiB then qualification 8T 64GiB. E13 Term comparison includes physical R14 load parity under same 96GiB reservation. Strict guards net previous commitments private DO_NOT_COUNT no export.
