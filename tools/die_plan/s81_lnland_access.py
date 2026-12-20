@@ -22,6 +22,10 @@ PLAN = S81 / 'plan_h2_2249.json'
 GEN = S81 / 'cores/legacy/gen_core_kit_legacy.py'
 LEF = S81 / 'cores/views' / (MODULE + '_signed_1107') / (MODULE + '.lef')
 LEF_SHA = '0c347e3a3d10684d1fadade88c57638c64b2d5ac2ff26572ebe48d639f94db24'
+# Each MU72 data input goes to all four enabled slot registers. Declaring
+# the form asks face_guard to prove every mux and its feedback path.
+LAND_INPUTS = ('k_li_r', 'k_rxv', 'k_lo_v', 'k_lo_d', 'n_flt', 'n_lo_r', 'n_li_v', 'n_li_d')
+LAND_SLOTS = {name: {'D': 4, 'form': 'hold_mux'} for name in LAND_INPUTS}
 MOVES = {'k_li_d[276]': (56076, 56028), 'k_li_d[277]': (56268, 56316)}
 
 
@@ -70,10 +74,16 @@ def stage(out):
         h['pins_file'] = str(pins.resolve())
     (out / 'plan.json').write_text(json.dumps(plan) + '\n')
     recipe = json.loads((S81 / H2 / 'recipe.json').read_bytes())
+    if recipe.get('land_slots', LAND_SLOTS) != LAND_SLOTS:
+        raise ValueError('unexpected H2 landing slots')
+    recipe['land_slots'] = LAND_SLOTS
+    recipe['why_land_slots'] = 'Both ot_s81_mu72_land instances use ot_pl_land_local_kw with D=4.'
     (out / 'recipes.json').write_text(json.dumps({MODULE: recipe}) + '\n')
 
 
 def verify(kit):
+    if json.loads((kit / 'land_slots.json').read_bytes())['buses'] != LAND_SLOTS:
+        raise ValueError('incorrect H2 hold mux declaration')
     for gate in (kit_contract.pins_canonical, kit_contract.clock_pin_geometry):
         errors, _ = gate(kit)
         if errors:

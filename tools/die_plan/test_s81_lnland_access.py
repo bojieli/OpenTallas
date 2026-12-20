@@ -53,3 +53,21 @@ def test_bad_pin_inventory():
     data['pins'].append(data['pins'][0])
     with pytest.raises(ValueError, match='duplicate'):
         access.corrected(data)
+
+
+def test_typed_landing_inputs(tmp_path):
+    out = tmp_path / 'trial'
+    access.stage(out)
+    recipe = json.loads((out / 'recipes.json').read_bytes())[access.MODULE]
+    buses = recipe['land_slots']
+    assert set(buses) == {'k_li_r', 'k_rxv', 'k_lo_v', 'k_lo_d', 'n_flt', 'n_lo_r', 'n_li_v', 'n_li_d'}
+    assert all(v == {'D': 4, 'form': 'hold_mux'} for v in buses.values())
+    assert sum(p['name'].split('[')[0] in buses for p in table()['pins']) == 1114
+
+
+def test_incomplete_landing_sidecar_fails_closed(tmp_path):
+    missing = dict(access.LAND_SLOTS)
+    del missing['n_flt']
+    (tmp_path / 'land_slots.json').write_text(json.dumps({'buses': missing}))
+    with pytest.raises(ValueError, match='hold mux declaration'):
+        access.verify(tmp_path)
