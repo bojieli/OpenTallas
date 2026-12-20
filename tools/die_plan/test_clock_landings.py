@@ -980,3 +980,18 @@ def test_tx_raw_chain_over_810um_keeps_every_hop_in_reach():
     c2._tx_raw("b", key, "raw_w", {"P": "raw_w"}, rl2)
     r2 = c2.reset_placements["b"]["count_origin"]["tx_raw"]
     assert r2["relay_stages"] == 1 and sum("ot_dp_rrelay" in x for x in rl2) == 1 and r2["relay_xy_um"] == [333.5, 927.9]
+
+
+def test_rolestrap_start_pin_declares_origin_and_sampled_relay_independently():
+    from clock_landings import START_PIN_IN
+    c = Landings.__new__(Landings)
+    c.ca, c.dataflow = True, False
+    c.by_type = {'T': {'inputs': []}}
+    c.types = {'T': {'landing_relay_rx_pin_plain': True, 'landing_relay_rx_stages': 1}}
+    for pins, instance in [((START_PIN_IN,), 'u_cland_origin'), (('data', START_PIN_IN), 'u_cland_origin_t1')]:
+        c.ca_type = {'T': {'role': ('rolestrap', ('strap', pins, 1, 74, False), 1)}}
+        buses = c.land_slots('T')['buses']
+        assert buses[START_PIN_IN] == {'form': 'origin_start', 'origin': instance}
+        assert buses['cland_rstart_in'] == {'form': 'origin_start', 'origin': 'u_cland_rstart_rx_p0'}
+    c.ca_type = {'T': {'role': ('rolestrap', ('strap', ('data',), 1, 74, False), 1)}}
+    assert START_PIN_IN not in c.land_slots('T')['buses']
