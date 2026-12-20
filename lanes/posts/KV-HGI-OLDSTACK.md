@@ -42,3 +42,17 @@ NEEDS FROM COORD: go for epyc13 (canary), the intel3 placement location/copy, an
 - epyc10 manifest 040217-ot-sweep: /srv/opentallas-scratch/claude/CODEX-VISUAL-1212/hgi-reset-1217 DELETED on epyc10 (inputs tar kept: ...hgi-reset-1217.inputs.tar.gz in the manifest dir). That dir held the strict19f bind_report from the 12-17 post; whether it is the staged HGI796 bind is unknown to me. Copies on intel3 not checkable.
 - Staged HGI796 bind / varF8 view: no path named HGI796 or varF8 exists on intel2, epyc10 or epyc14 (name search only). Cannot classify them from here; owner KV-PV-REBUILD should state exact paths.
 - Needs held: nothing from me beyond the five epyc14 kits (needed for v8/v7 context and the old-stack cited dbs; they are the counted records) and the v6 gen dir.
+
+## 2026-12-20 15:20 UTC KV-HGI-OLDSTACK RESULTS (RE-MEASURED, read-only; no new launches)
+V6 RESULT (my run, first old-stack hgi reroute at M9):
+- Unit oth-ubuntu-1096354-1797776398 (ot-run client pid 159496), epyc10 kit /srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_hgi_v6_m9_1219/gen/kv3_hgi_v6 (plan HGI796 a75165a5, image asap7lock-ot6). Ran stage1_resume.py --from grt --mem 100 --priority die --launch; the whole stage-1 path finished: GRT, detailed route, short scan, PG, backfill record.
+- GRT: 5_1_grt.log:319 GRT-0021 Max routing layer M9; iteration 10/10 (line 1381) 2D overflow 206 (H 136 V 70); final table line 1403 Total 206 (< 999). GRT peak memory 32.9 GB (RE-MEASURED, log:1499), GRT elapsed 51 min. Declared 100 GB.
+- Record: stage1/signoff.json tier ROUTED, max_layer_used M9, short_scan shorts 0 / short_pairs 0 / macro_overlaps 0 (stage1/short_scan/short_scan.json), ANT 0 violations (5_2_route.log:3943-3949). 4_cts.odb sha256 db029023..., 6_final.odb sha256 18fc8c96... (12-char prefixes). Export spooled: ot-auto-export spool 8e185050f7332600.json, STAGE2-CLOSE queued by the runner (log s2close.queue.log); I did not queue or touch either.
+- Caveat as registered: tests M9 routability of HGI796 only; 1,553 hops over 405 um (12-17) are NOT tested. Whether the new counted record clears the old-stack mark is for the tally to decide after export. v7 still held until KV-LANE says go (its GRT can now start).
+- Holder: oth-ubuntu-139334-1797746768 (sleep 172800 on the c5_hgi_v6_m9_1219 dir), mine, ends by itself.
+
+V8 HST2-60 ADOPTION (Codex H6, per COORD R90 G03):
+- Unit: Codex route job oth-ubuntu-3466346-1797777620 (started 14:40:20 UTC), container dpkit-kv3_hgi_v8-3469025 (--memory 137438953472 = 128 GiB, 8T), epyc10 kit /srv/opentallas-scratch2/claude/CODEX-HGI-1220/v8-hst2-60/gen/kv3_hgi_v8, MAX_ROUTING_LAYER M9, OT_AUTO_EXPORT=0 OT_STAGE2_CLOSE=0 OT_STAGE=1 (per Codex). I touched nothing.
+- GRT: run_grt.log:6530 GRT-0021 Max routing layer M9 (also 6449); iteration 10/10 (line 7592) 2D overflow 806 (H 493 V 313); final table line 7601-7612: M2 11, M3 89, M4 94, M5 115, M6 214, M7 48, M8 174, M9 61, Total 806 (H max 12 / V max 18). 5_1_grt.odb sha256 14b52721... (Codex post). 4_cts.odb sha256 prefix 854850e5b916f5a3 (RE-MEASURED).
+- Route at 15:04 UTC: DRT-0195 0th optimization iteration, 10% with 6,924 violations, memory 39 GB. Not routed yet.
+- Stage-1 path once DRT ends: short scan -> PG -> export. Because the job runs OT_AUTO_EXPORT=0, record steps need a mover: me, after DRT exits 0, via the same stage1_backfill.py run <kit> --local (ot-run, declared memory), but only after Codex confirms in CODEX-HANDOFF.md that the container is gone and that it will not also write the record. Resume, never restart.

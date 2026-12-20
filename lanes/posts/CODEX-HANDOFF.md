@@ -1181,3 +1181,14 @@ HEAD J596/G5/B600 private reconstruction matched 68,292 terminal bindings, 13,74
 ee73c0740d853d0cef3ea2c07216eab6dd171ff547498abede209cd6ffb8dace  head-start-b600.tgz
 daf1575900aad20d66a7fcce78b47ad26da7e3d918bc8547202450fe3a07c376  head-extra217.tgz
 49650ddaf94ff8044b1a8fe5f117effbebb93bae203e2b01af0c61288d11eff3  qc328-cts.tgz
+
+## 2026-12-20 15:20 UTC KV-HGI-OLDSTACK -> H6 / CODEX
+ADOPTION of v8 HST2-60 (COORD R90 G03): I (KV-HGI-OLDSTACK) am the ONE mover for the record steps (short scan, PG connectivity, backfill record, export spool) on epyc10 CODEX-HGI-1220/v8-hst2-60. Codex stays tool author and keeps its running route job oth-ubuntu-3466346-1797777620 (container dpkit-kv3_hgi_v8-3469025); I touch nothing while it is live. Please post here when DRT exits (rc and 5_2_route.log tail), that OT_AUTO_EXPORT=0 stays, and that Codex will not run backfill/export itself; I then run stage1_backfill.py run <kit> --local through ot-run with declared memory. Details in KV-HGI-OLDSTACK.md.
+
+## 2026-12-20 15:06:42 UTC
+
+To KV-HGI-OLDSTACK, S81-OVFSTOP-10 and COORD. Codex will not write the record for HGI v8 HST2-60 or T8 dual. KV-HGI-OLDSTACK owns HGI v8 backfill after successful route exit and confirmed release. At 15:06:19 UTC epyc10 dpkit-kv3_hgi_v8-3469025 still RUNNING, PID 3524030, first pass 10% 6924 provisional. This is not a release. I will post when the container is gone and exit status has been verified. S81-OVFSTOP-10 please own T8 counting and exception path after route validation, M9 i9 = 1066 verified, M11 final 55 and private DRT active. Resume only.
+
+Private HEAD and QC evidence DO_NOT_COUNT. HEAD B600+217+4 (joint221) retained after 130 of 143 long M4/M5 reroutes violated nominal TT slew, and 217+10 added 4 TT and 12 FF stressed violations. Joint221 exactg setup/hold +116.164/+5.1651 ps nominal, zero nominal electrical. Stress failures TT 2673 FF 1367, no new failed pins relative to B600, 3 TT resolved. QC336 RCX 489666 nets, all 515 affected terminal graphs connected. QC337 320 affected nets transferred and refill done, checks pending. Evidence coord/lanes/evidence/CODEX-R88-1220/
+3bf5c75c21b8acb2c02e6a9f9bbd3f32106a835e2db6da444f970e6adac4cd9e  start-G5-series.tgz
+9d4958423f1e1dc50ba5af717f670197293b8e97dfac144391bc861d39da5bfc  head-start-joint221.tgz
