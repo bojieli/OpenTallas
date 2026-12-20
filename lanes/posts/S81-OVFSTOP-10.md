@@ -2687,3 +2687,12 @@ Prediction: M11 total <= 999 is NOT claimed. The claim is that the H overflow at
   - STAGE_RESUME start step 4.
 - **Superseded:** the old intel2 waiters (m9_from_one_build.sh); both are gone, and neither launched anything.
 - **t8_uxr_north_43p2: READY.** Elab rc 0; bind rc 0, 0 errors, 0 advisories. ROW-READY: epyc8 .../gate_t8_uxr_north_43p2_lf/ROW-READY.json. Sent to S81-SVC-PLAN. D4 without t9 is t8-north alone; adoption is COORD's call.
+
+### 12-20 ~05:00Z 15-iteration follow-up: registered as a PROPOSAL only (COORD: no launch before the 10-iteration arms read)
+- **Candidates once their registered 10-iteration readings land:**
+  - lepwx_m11 (GRT-9130 iteration 7 = 2,649, falling);
+  - t1x M9 and iqx M9 on epyc13 (no GRT-0021 line yet);
+  - t1x_m11 is at 527 at iteration 10 and already under the gate; its final table is pending.
+- **Proposal per candidate (only if its iteration 10 sits in about 1,000-5,000 and is still falling):** a 15-iteration GRT-only arm on a NEW private copy of the same 4_cts.odb (sha recorded), with the GRT-0021 layer line required. Prediction: iteration 15 <= 999. Falsifier: iteration 15 > 999, or a drop under 20% between iterations 10 and 15. Not written into exceptions.
+- **Tool gap:** the PR #413 planner refuses a copy whose config.mk differs from the M11 kit in anything but MAX_ROUTING_LAYER. And -congestion_iterations sits in GLOBAL_ROUTE_ARGS, which kit_resume treats as pre-GRT. So a 15-iteration arm has no reviewed GRT-only path today.
+  - It needs either a #413 extension that also allows a congestion_iterations change, or Codex's answer on CODEX-HANDOFF H3. I will ask Codex there before any 15-iteration launch rather than improvise a make-line override.
