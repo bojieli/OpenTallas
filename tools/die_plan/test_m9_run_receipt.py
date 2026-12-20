@@ -194,6 +194,7 @@ def test_a_route_only_resume_receipt_on_the_same_database_is_accepted_but_not_on
     res = m9 / "run" / "results" / "asap7" / "dp_x" / "base"
     res.mkdir(parents=True)
     (res / "2_floorplan.odb").write_text("fp")
+    os.utime(res / "2_floorplan.odb", (1_400_000, 1_400_000))  # prior to the GRT-only resume
     run_grt(m9, tmp_path)
     assert receipt(m9)["floorplan_present"] is True
     set_log_after_receipt(m9)

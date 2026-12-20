@@ -57,6 +57,10 @@ def make_kit(root, arm, config, grt=True, macro=b"place_macro u0 1 2 R0\n", log_
     db.mkdir(parents=True)
     (db / "4_cts.odb").write_bytes(b"placed database of one build\n")
     os.utime(db / "4_cts.odb", (1_500_000, 1_500_000))
+    resume = k / "resume.json"
+    resume.write_text(json.dumps(dict(schema="opentallas.kw_stage_resume.v1", start="grt",
+                                      reused_steps=["synth", "floorplan", "place", "cts"])))
+    os.utime(resume, (1_700_000, 1_700_000))
     if grt:
         log = k / "run/logs/asap7/dp_x/base" / log_name
         log.write_text(grt if isinstance(grt, str) else (FIX / "m11_5_1_grt.log").read_text())
