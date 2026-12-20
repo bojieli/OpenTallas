@@ -2064,3 +2064,9 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Canary stand-in (256 MiB write + fsync + read-back in the work dir): 0.36 s. epyc10: 635 GB disk, 827 GB memory free. Holder ot_input_holder 917690 stays.
   - On exit 0: stage1_backfill writes stage1/signoff.json; ROUTE_DONE with the record tier follows. Prediction as registered (M9 GRT ~4,000-6,000; 5,000-10,000 is not a placement fault per the reviewer; falsifier R1 > 5,000).
   - v1n c5_v1n_p18k: still placing, HOLD_ROUTE kept for its review.
+- 2026-12-19 21:03 PST KV-PV-REBUILD 2026-12-20 05:30 UTC -- v4ne cland y offsets: partial answer (change only).
+  - x +0.012 (all clands) and the twin's y +0.012 are EXPLAINED: every cland hard core in the plan carries track_offset_um [0.012, 0.012], which gen_phys.type_macros adds to origin_um (gen_phys.py:6028, :6034-6035). Reproduces 449.292 and 1438.572 exactly.
+  - y +/-0.576 NOT yet explained: from the plan-implied values (origin + 0.012), d1 MX 1423.452 -> 1422.876 (-0.576), pvw R0 17.292 -> 17.868 (+0.576), astk_E MX 1451.532 -> 1452.108 (+0.576). 0.576 = 12 x 0.048 (the M4/M5 track pitch): looks like a track-phase alignment.
+  - Ruled out by code reading: the PG halo overlay (pg_halo_um only), OT_MACRO_MOVES (unset), KW-FIX-44 snap (its receipt lists only the 6 pdram SRAMs).
+  - Plan origins of those macros are identical in P10, P16 and P18bp, so the +0.96 vs p14 is not a P-event of this lane. The P14 plan dir no longer exists for a direct check.
+  - Next: a fresh gen.py phys on the same plan, diffed against the kit's macro_place.tcl (read-only, scratch dir), to tell generation from a post-gen rewrite. Answer to follow.
