@@ -16,7 +16,8 @@ GATE2 (COORD 2026-12-03):
       at physically.  Sign-off only judges: the database is never written (supply_iterms_connected_by_signoff=N).
   islands         analyze() classifies the PSM-unconnected shapes into components (same-layer overlap + vias):
         island    carries block-terminal boxes of the net; listed in die_obligations (information for the die PG plan;
-                  optional die-level evidence pg_die_obligation.json is judged by judge_evidence)
+                  optional die-level evidence pg_die_obligation.json is judged by judge_evidence; a macro supply-join
+                  receipt (physical/die_plan/supply_join/) lets one TIED box discharge the pin boxes it joins)
         floating  no block terminal (floating_shapes)
 
 WHAT BLOCKS (owner ruling 2026-12-03, relayed by COORD): ONLY a measured physical defect: a macro supply pin shape in
@@ -296,8 +297,122 @@ def kit_binding(kit):
     return out
 
 
-def judge_evidence(evidence, obligations, binding):
-    """-> list of reasons the die-level evidence does not discharge the obligations ([] = every box TIED)"""
+# ---- macro supply-join receipts (12-18) ---------------------------------------------------------------------------------
+# A hard macro's abstract LEF hides its internal mesh, so each of its supply-pin stripes is its own island here.  A receipt
+# (opentallas.macro_supply_join.v1, proven on the macro's own routed database) records that all pin rects of a supply net are
+# ONE conductor inside the macro; then one die tie on any of those pins discharges the joined set (join_groups / judge_evidence).
+RECEIPT_SCHEMA = "opentallas.macro_supply_join.v1"
+RECEIPT_ENV = "OT_PG_SUPPLY_JOIN"                       # a receipt file or a dir of them
+RECEIPT_DIR = "supply_join"                             # <kit>/supply_join/ and physical/die_plan/supply_join/
+SUPPLY_NETS = ("VDD", "VSS")
+JOIN_TOL_UM = 0.001
+_HEX64 = re.compile(r"^[0-9a-f]{64}$")
+
+
+def load_receipts(kit=None):
+    """-> {master: [receipt, ...]} of every *.json with RECEIPT_SCHEMA in env OT_PG_SUPPLY_JOIN (file or dir),
+    <kit>/supply_join/ and the repo's physical/die_plan/supply_join/.  Unreadable files are skipped; nothing is validated
+    here beyond the schema (join_groups decides which receipt may be used)."""
+    srcs = []
+    env = os.environ.get(RECEIPT_ENV)
+    if env:
+        srcs.append(Path(env))
+    if kit:
+        srcs.append(Path(kit) / RECEIPT_DIR)
+    repo = Path(__file__).resolve().parents[2] / "physical" / "die_plan" / RECEIPT_DIR
+    if repo.is_dir():
+        srcs.append(repo)
+    out, seen = {}, set()
+    for s in srcs:
+        files = [s] if s.is_file() else sorted(s.glob("*.json")) if s.is_dir() else []
+        for f in files:
+            try:
+                r = _read_json(f)
+            except (OSError, ValueError):
+                continue
+            if not isinstance(r, dict) or r.get("schema") != RECEIPT_SCHEMA or not isinstance(r.get("master"), str):
+                continue
+            key = json.dumps(r, sort_keys=True)
+            if key not in seen:
+                seen.add(key)
+                out.setdefault(r["master"], []).append(r)
+    return out
+
+
+def _receipt_nets(r, lef_sha):
+    """{net: {layer: [rect_um]}} of a receipt usable against a LEF of sha lef_sha ({} = do not use it).  Only supply nets
+    whose proof says one component holding every listed pin rect."""
+    hexok = lambda x: isinstance(x, str) and bool(_HEX64.match(x))
+    if not (hexok(lef_sha) and r.get("lef_sha256") == lef_sha and hexok(r.get("odb_sha256"))
+            and isinstance(r.get("proof"), dict) and hexok(r["proof"].get("tool_sha256"))):
+        return {}
+    res, out = r["proof"].get("result") or {}, {}
+    try:
+        for n in r.get("nets") or []:
+            net, pins = n["net"], n["pins"]
+            p = res.get(net) if isinstance(res, dict) else None
+            if (net not in SUPPLY_NETS or not isinstance(p, dict) or p.get("components") != 1
+                    or p.get("pin_rects_in_component") != len(pins)):
+                continue
+            for q in pins:
+                rect = [float(v) for v in q["rect_um"]]
+                if len(rect) == 4:
+                    out.setdefault(net, {}).setdefault(q["layer"], []).append(rect)
+    except (KeyError, TypeError, ValueError):
+        return {}
+    return out
+
+
+def _fits(box, rect, t):
+    return all(abs(box[i] - (rect[i] + t[i % 2])) <= JOIN_TOL_UM for i in range(4))
+
+
+def join_groups(obligations, receipts, lef_sha):
+    """-> [[(obligation index, box index), ...], ...]: the obligation boxes one receipt joins into one conductor (join_details)"""
+    return [g["members"] for g in join_details(obligations, receipts, lef_sha)]
+
+
+def join_details(obligations, receipts, lef_sha):
+    """-> [dict(inst, net, master, receipt_lef_sha256, receipt_odb_sha256, members=[(obligation index, box index), ...])]:
+    the obligation boxes one receipt joins into one conductor.  The join is a net-level proof: the receipt says all pin stripes
+    of the net are one conductor inside the macro.  Per (inst, net) of a single-macro obligation on a supply net, ONE translation
+    T (macro frame -> block frame) is inferred: the one that maps most boxes onto receipt rects of the same net and layer (every
+    corner within 0.001 um).  There is no orientation check: boxes of a mirrored or rotated instance that do not map onto receipt
+    rects under T stay out of the group and keep needing their own ties, so mirroring can only make the check stricter, never
+    looser.  Groups of fewer than 2 boxes are dropped."""
+    lef_sha = lef_sha or {}
+    cand = {}
+    for oi, o in enumerate(obligations or []):
+        mi = o.get("macro_instances") or []
+        if len(mi) != 1 or o.get("net") not in SUPPLY_NETS:
+            continue
+        inst, master = mi[0].get("inst"), mi[0].get("master")
+        for bi, y in enumerate(o.get("boxes") or []):
+            try:
+                box = [float(v) for v in y["bbox_um"]]
+            except (KeyError, TypeError, ValueError):
+                continue
+            if len(box) == 4:
+                cand.setdefault((inst, o["net"], master), []).append(((oi, bi), y.get("layer"), box))
+    groups = []
+    for (inst, net, master), boxes in sorted(cand.items(), key=lambda kv: tuple(map(str, kv[0]))):
+        best = None
+        for r in (receipts or {}).get(master) or []:
+            rects = _receipt_nets(r, lef_sha.get(master)).get(net) or {}
+            ts = sorted({(round(b[0] - q[0], 4), round(b[1] - q[1], 4)) for _, l, b in boxes for q in rects.get(l, ())})
+            for t in ts:
+                hit = [k for k, l, b in boxes if any(_fits(b, q, t) for q in rects.get(l, ()))]
+                if best is None or len(hit) > len(best[0]):
+                    best = (hit, r)
+        if best and len(best[0]) >= 2:
+            groups.append(dict(inst=inst, net=net, master=master, receipt_lef_sha256=best[1]["lef_sha256"],
+                               receipt_odb_sha256=best[1]["odb_sha256"], members=sorted(best[0])))
+    return groups
+
+
+def judge_evidence(evidence, obligations, binding, groups=None):
+    """-> list of reasons the die-level evidence does not discharge the obligations ([] = every box TIED).
+    groups (join_groups): a box of a group is discharged when ANY box of its group is TIED."""
     e, b = evidence, binding or {}
     if not isinstance(e, dict) or e.get("schema") != OBLIGATION_SCHEMA:
         return [f"evidence is not {OBLIGATION_SCHEMA}"]
@@ -320,11 +435,17 @@ def judge_evidence(evidence, obligations, binding):
     by = {}
     for net, layer, r, res in have:
         by.setdefault((net, layer), []).append((r, res))
+    found = {(oi, bi): [res for r, res in by.get((o["net"], y["layer"]), ())
+                        if len(r) == 4 and all(abs(p - q) <= 0.001 for p, q in zip(r, y["bbox_um"]))]
+             for oi, o in enumerate(obligations) for bi, y in enumerate(o["boxes"])}
+    tied = lambda k: bool(found.get(k)) and all(x == "TIED" for x in found[k])
+    joined = {tuple(k) for g in groups or () if any(tied(tuple(m)) for m in g) for k in g}
     missing, untied = [], []
-    for o in obligations:
-        for y in o["boxes"]:
-            res = [res for r, res in by.get((o["net"], y["layer"]), ())
-                   if len(r) == 4 and all(abs(p - q) <= 0.001 for p, q in zip(r, y["bbox_um"]))]
+    for oi, o in enumerate(obligations):
+        for bi, y in enumerate(o["boxes"]):
+            if (oi, bi) in joined:
+                continue
+            res = found[(oi, bi)]
             name = f"{o['net']} {y['layer']} {y['bbox_um']}"
             if not res:
                 missing.append(name)
@@ -337,6 +458,22 @@ def judge_evidence(evidence, obligations, binding):
     if not any(o["boxes"] for o in obligations):
         bad.append("no obligation box")
     return bad
+
+
+def _obligation_joins(obligations, kit):
+    """join_details of the obligations against the receipts, with the sha256 of the LEF each master has in the kit
+    (<kit>/macros/<master>.lef); no kit or no LEF -> that master is never joined"""
+    if not kit:
+        return []
+    lef_sha = {}
+    for o in obligations:
+        for m in o.get("macro_instances") or []:
+            f = Path(kit) / "macros" / f"{m.get('master')}.lef"
+            if m.get("master") not in lef_sha and f.is_file():
+                lef_sha[m["master"]] = _sha256(f)
+    if not lef_sha:
+        return []
+    return join_details(obligations, load_receipts(kit), lef_sha)
 
 
 def apply_obligation(res, kit=None):
@@ -358,9 +495,20 @@ def apply_obligation(res, kit=None):
             if not path or not Path(path).is_file():
                 raise ValueError(f"no die-level evidence ({path or OBLIGATION_NAME})")
             ev = dict(file=path, sha256=_sha256(path), content=_read_json(path))
-        bad = judge_evidence(ev["content"], res["die_obligations"], res.get("die_obligation_binding"))
+        joins = _obligation_joins(res["die_obligations"], kit)
+        bad = judge_evidence(ev["content"], res["die_obligations"], res.get("die_obligation_binding"),
+                             groups=[g["members"] for g in joins] or None)
+        if isinstance(ev["content"], dict):     # evidence that names a database must name the one this result judged
+            for k in ("record_odb_sha256", "odb_sha256"):
+                if ev["content"].get(k) is not None and ev["content"][k] != res.get("odb_sha256"):
+                    bad.append(f"evidence is for another database ({k} {str(ev['content'][k])[:12]} != "
+                               f"{str(res.get('odb_sha256'))[:12]})")
     except (OSError, ValueError) as exc:
-        bad = [str(exc)[:200]]
+        bad, joins = [str(exc)[:200]], []
+    res.pop("die_obligation_joined", None)
+    if joins:
+        res["die_obligation_joined"] = [dict({k: g[k] for k in ("inst", "net", "master", "receipt_lef_sha256",
+                                                                "receipt_odb_sha256")}, boxes=len(g["members"])) for g in joins]
     n = len(res["die_obligations"])
     if bad:
         res.pop("die_obligation_evidence", None)

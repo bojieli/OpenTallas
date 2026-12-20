@@ -1,4 +1,5 @@
 """shadow_compile on a small synthetic die tree: a planted unlisted consumer is found, a control is not flagged."""
+import hashlib
 import json
 import sys
 import tempfile
@@ -62,6 +63,46 @@ def config(t):
                 tables=[dict(artifact="rtl/hand_sched.json", prefix="latency.rows.", derived_from="path")],
                 seeds=[dict(glob="rtl/run.env", kind="period env")], sums=[dict(name="chain", lanes=r"ch[AB]_\d+")],
                 source_guard=[dict(root=str(t), globs=["**/*"])])
+
+
+class ShadowPinsTest(unittest.TestCase):
+    def test_s81_adopted_plan_is_used_for_all_edits_and_passes(self):
+        cfg = json.loads((HERE / "shadow/s81.json").read_text())
+        adopted = json.loads((HERE.parent / "die_plan/adopted_plans.json").read_text())["s81"]
+        env = SC.source_env(dict(trees=[t for t in cfg["trees"] if "src" in t]), cfg["vars"])
+        self.assertEqual(cfg["plan_sha256"], adopted["sha256"])
+        self.assertEqual(SC.subst(cfg["plan"], env), adopted["path"])
+        self.assertIn(Path(adopted["path"]).name, next(t for t in cfg["trees"] if t["name"] == "live")["files"])
+        self.assertEqual(cfg["period"]["edits"][0]["file"], cfg["plan"])
+        self.assertIn(cfg["plan"], cfg["passes"][0]["argv"])
+
+    def test_stale_source_or_bind_fails_before_variants(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cfg = config(make_tree(root))
+            plan = root / "src/plan/plan.json"
+            cfg["plan_sha256"] = hashlib.sha256(plan.read_bytes()).hexdigest()
+            cfg["bind_latency_sha256"] = hashlib.sha256(b"{}").hexdigest()
+            env = dict(bind_dir=tmp)
+            latency = root / "bind_latency.json"
+            latency.write_text("{}")
+            prov = root / "provenance_bind.json"
+            prov.write_text(json.dumps(dict(provenance=dict(plan_sha256=cfg["plan_sha256"]))))
+            SC.check_source_pins(cfg, env)
+            for path, message in [(plan, "plan SHA"), (prov, "bind plan SHA"), (latency, "bind latency SHA")]:
+                original = path.read_text()
+                path.write_text(original.replace(cfg["plan_sha256"], "stale") + " ")
+                with self.assertRaisesRegex(SC.ShadowError, message):
+                    SC.run(cfg, env, root / "out")
+                path.write_text(original)
+            (root / "out/variants.json").write_text('[{"name":"base"}]')
+            for opts in [dict(analyse_only=True), dict(rerun=["period"])]:
+                with self.assertRaisesRegex(SC.ShadowError, "cached variants"):
+                    SC.run(cfg, env, root / "out", **opts)
+            latency.unlink()
+            with self.assertRaisesRegex(SC.ShadowError, "cannot verify"):
+                SC.run(cfg, env, root / "out")
+            self.assertFalse((root / "out/var").exists())
 
 
 class ShadowTest(unittest.TestCase):

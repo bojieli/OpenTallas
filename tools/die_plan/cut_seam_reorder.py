@@ -21,7 +21,11 @@ E/W edge.  Both pieces read the SAME port, so moving it moves the o_ and i_ wind
          --rcv-legs) + wire_pipe solve/check on the output;
   latency.lanes of the touched lanes recomputed (schema lane_latency); every other lane must be unchanged.
 Outputs OUT.json (+ OUT.json.drop_list copied from PLAN.drop_list when present) and OUT.rep.json; nothing else is written.
-usage: cut_seam_reorder.py PLAN PREF.json OUT.json --rt RT [--margin 8.64] [--only REGEX_ON_S] [--min-move 4.32]"""
+  pairs  SVC-SEAM 12-19 (CLOSURE-SVC-HI): a split whose pieces are not named S | S+'e' (S81 svc J8 private pieces:
+         ..._rs__t4 | ..._rs__t4_att) names them: PREF "pairs": {S: [piece-0 type, piece-1 type]} or --pair S=T0,T1 (the option
+         wins).  Without an entry the S | S+'e' rule stands.
+         A stem ending _p_<n> (second cut route of a leaf: o_u_rsv_13_Q_p_2) names the buses o_<stem> / i_<stem> as is.
+usage: cut_seam_reorder.py PLAN PREF.json OUT.json --rt RT [--margin 8.64] [--only REGEX_ON_S] [--min-move 4.32] [--pair S=T0,T1 ...]"""
 import argparse
 import copy
 import json
@@ -186,6 +190,15 @@ def reorder(raw, pref, margin=8.64, only=None, min_move=4.32, core_reach=4.32 + 
     lanes = {l["id"]: l for l in new["lanes"]}
     by_port_lane = {pid: l["id"] for l in new["lanes"] for pid in l["ports"]}
     rx = re.compile(only) if only else None
+    pairs = pref.get("pairs") or {}
+    for S, tt in pairs.items():
+        if not (isinstance(tt, (list, tuple)) and len(tt) == 2 and all(isinstance(v, str) and v for v in tt) and tt[0] != tt[1]):
+            raise Refuse(f"{S}: pairs entry must be [piece-0 type, piece-1 type], two different names (got {tt!r})")
+        # NO-SEAM (review of #387): a named pair that is not used, or that shares no port, is a refusal, not "0 moved"
+        if not (pref.get("cut_window_pref") or {}).get(S):
+            raise Refuse(f"{S}: pair {tt[0]} | {tt[1]} is named but has no cut_window_pref entry")
+        if not any({parts.get(p["src"]["part"], {}).get("type"), parts.get(p["dst"]["part"], {}).get("type")} == set(tt) for p in new["ports"]):
+            raise Refuse(f"{S}: no seam found: no port between partitions of {tt[0]} and {tt[1]}")
     jobs = []
     for S, ents in sorted((pref.get("cut_window_pref") or {}).items()):
         if rx and not rx.search(S):
@@ -195,11 +208,14 @@ def reorder(raw, pref, margin=8.64, only=None, min_move=4.32, core_reach=4.32 + 
             if not m:
                 raise Refuse(f"{S}: route key {key!r} is not <frm>><to>:<stem>")
             f, t, stem = m.groups()
-            ta = S if f == "0" else S + "e"
-            tb = S if t == "0" else S + "e"
+            if S in pairs and not {f, t} <= {"0", "1"}:
+                raise Refuse(f"{S} {key}: a named pair has pieces 0 and 1 only")
+            ta = pairs[S][int(f)] if S in pairs else (S if f == "0" else S + "e")
+            tb = pairs[S][int(t)] if S in pairs else (S if t == "0" else S + "e")
             if ta not in TT or tb not in TT:
                 raise Refuse(f"{S}: piece types {ta}/{tb} not in the plan")
-            ob, ib = f"o_{stem}_p", f"i_{stem}_p"
+            # SVC-SEAM 12-19: a second cut route of one leaf is named <stem>_p_<n> (o_u_rsv_13_Q_p_2); such a stem is the bus name itself
+            ob, ib = (f"o_{stem}", f"i_{stem}") if re.search(r"_p_\d+$", stem) else (f"o_{stem}_p", f"i_{stem}_p")
             hits = [p for p in new["ports"] if p["src"]["bus"] == ob and p["dst"]["bus"] == ib
                     and parts.get(p["src"]["part"], {}).get("type") == ta and parts.get(p["dst"]["part"], {}).get("type") == tb
                     and f"piece {f} -> {t}" in str(lanes.get(by_port_lane.get(p["id"]), {}).get("note", "")) + str(p.get("note", ""))]
@@ -309,6 +325,17 @@ def reorder(raw, pref, margin=8.64, only=None, min_move=4.32, core_reach=4.32 + 
                      moved=sum(1 for r in rep if r["new"] != r["old"]), routes=len(jobs))
 
 
+def pair_args(specs):
+    """--pair S=T0,T1 ... -> {S: [T0, T1]}"""
+    out = {}
+    for spec in specs or []:
+        m = re.fullmatch(r"([^=,]+)=([^=,]+),([^=,]+)", spec)
+        if not m:
+            raise ValueError(f"--pair {spec!r}: want S=T0,T1")
+        out[m.group(1)] = [m.group(2), m.group(3)]
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("plan"); ap.add_argument("pref"); ap.add_argument("out")
@@ -318,14 +345,23 @@ def main(argv=None):
     ap.add_argument("--only")
     ap.add_argument("--core-reach", type=float, default=4.32 + 8.64)
     ap.add_argument("--no-probe", action="store_true", help="skip the ROUTE-PROBE component check (rev 2 behaviour)")
+    ap.add_argument("--pair", action="append", default=[], metavar="S=T0,T1",
+                    help="piece types of split S when they are not S | S+'e' (piece 0, piece 1); overrides PREF pairs")
     a = ap.parse_args(argv)
+    try:
+        pair_opt = pair_args(a.pair)
+    except ValueError as e:
+        ap.error(str(e))
     sys.path.insert(0, str(Path(a.rt) / "tools" / "die_plan"))
     import schema as S    # noqa: E402
     raw = json.loads(Path(a.plan).read_text())
     P0 = S.Plan(copy.deepcopy(raw))
 
     try:
-        new, rep = reorder(raw, json.loads(Path(a.pref).read_text()), a.margin, a.only, a.min_move, a.core_reach, not a.no_probe)
+        pref = json.loads(Path(a.pref).read_text())
+        if pair_opt:
+            pref = dict(pref, pairs=dict(pref.get("pairs") or {}, **pair_opt))
+        new, rep = reorder(raw, pref, a.margin, a.only, a.min_move, a.core_reach, not a.no_probe)
     except Refuse as e:
         print("CUT_SEAM_REORDER REFUSE", e)
         return 2

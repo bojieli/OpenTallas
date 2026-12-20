@@ -3,6 +3,8 @@ import base64
 import gzip
 import hashlib
 import json
+
+import pytest
 import sys
 from pathlib import Path
 
@@ -308,7 +310,7 @@ def test_the_published_count_has_one_headline_without_hbm():                    
     import stage1_tally as S
     rows = [dict(die="QC", stage1="yes", signed="yes", equivalence="EQUIVALENT"), dict(die="HBM", stage1="yes", signed="yes"), dict(die="KV", stage1="yes", signed="no", equivalence="EQUIVALENT")]
     txt = S.published_text(rows, "t", "r", {}, "s")
-    assert "HEADLINE (use this one): signed 1 / routed 2 (viewable not computed; clean routed, no mark: 2; block-pin short scan done: not computed) across the four dies; of the signed: DRC proven 0 / unknown 1 / fail 0; routed under the current gate (no die-pad-hit label) 2 of 2; signed units with no database 0; HBM parked, separate, not in the headline: signed 1" in txt
+    assert txt.splitlines()[2] == "HEADLINE (use this one): HEAD+QC sign-off, timing + DRC proven: 0 of 1 counted units (HEAD 0 of 0, QC 0 of 1); signed as counted 1 / routed 2 (viewable not computed; clean routed, no mark: 2; block-pin short scan done: not computed) across the four dies; of the signed: DRC proven 0 / unknown 1 / fail 0; routed under the current gate (no die-pad-hit label) 2 of 2; signed units with no database 0; HBM parked, separate, not in the headline: signed 1"
 
 
 def test_held_note_splits_real_shorts_from_the_cfg7_clock_open(tmp_path):          # COORD 12-09
@@ -1066,6 +1068,43 @@ def test_grt_layer_mismatch_row_through_the_real_publish_path(tmp_path):
     assert "grt_layer" in (lanes1 / "STAGE1-TALLY.tsv").read_text().splitlines()[1].split("\t")
 
 
+def test_grt_layer_summary_line_tells_clean_from_never_checked(tmp_path):
+    """R86 P21: the grt_layer column is blank for clean AND never checked; STAGE1-SUMMARY says how many counted databases have a usable verdict (clean / mismatch) and that
+    the rest are not checked (no row, or NO-LINE / UNREADABLE): never read as clean"""
+    sm, cl, un, nl = "6" * 64, "7" * 64, "8" * 64, "9" * 64
+    seed_required_ledgers(tmp_path)
+    ev = tmp_path / "lanes" / "evidence"
+    ev.mkdir(parents=True, exist_ok=True)
+    (ev / "GRT-LAYER-FINDINGS.tsv").write_text("die\tunit\todb_sha256\tfinding\teffective\tgrt_0021\tkit\tchecked\n"
+                                              "KV\ta\t%s\tGRT-LAYER-MISMATCH\tM9\tM7\t/srv/kit\tyes\n"
+                                              "KV\tb\t%s\tclean\tM9\tM9\t/srv/kit\tyes\n"
+                                              "KV\td\t%s\tGRT-LAYER-NO-LINE\t-\t-\t/srv/kit\tyes\n" % (sm, cl, nl))
+    rows, lanes = _publish(tmp_path, [item("a", odb_sha256=sm), item("b", odb_sha256=cl), item("c", odb_sha256=un), item("d", odb_sha256=nl)])
+    line = [ln for ln in (lanes / "STAGE1-SUMMARY.txt").read_text().splitlines() if ln.startswith("GRT LAYER:")]
+    assert line == ["GRT LAYER: checked 2 of 4 counted databases (clean 1, mismatch 1); not checked = no row, never read as clean"]
+    assert [by_unit(rows)[u]["grt_layer"] for u in "bcd"] == ["", "", ""]                      # the column stays mark-only
+    assert by_unit(rows)["a"]["grt_layer"].startswith("GRT layer mismatch")
+
+
+def test_the_grt_layer_line_counts_the_same_rows_as_the_other_counted_lines(tmp_path):
+    """HBM rows and rows not at stage 1 are not counted databases here either (same filter as WIRE CENSUS / OLD-STACK)"""
+    lanes = tmp_path / "lanes"
+    (lanes / "evidence").mkdir(parents=True)
+    rows = [{"die": "KV", "stage1": "yes", "odb_sha256": "1" * 64}, {"die": "HBM", "stage1": "yes", "odb_sha256": "2" * 64}, {"die": "KV", "stage1": "no", "odb_sha256": "3" * 64}]
+    assert S.grt_layer_line(rows, lanes) == "GRT LAYER: checked 0 of 1 counted databases (clean 0, mismatch 0); not checked = no row, never read as clean\n"
+
+
+def test_a_mismatch_row_wins_over_a_clean_one_in_the_summary(tmp_path):
+    sha = "6" * 64
+    seed_required_ledgers(tmp_path)
+    ev = tmp_path / "lanes" / "evidence"
+    ev.mkdir(parents=True, exist_ok=True)
+    (ev / "GRT-LAYER-FINDINGS.tsv").write_text("die\tunit\todb_sha256\tfinding\teffective\tgrt_0021\tkit\tchecked\n"
+                                              "KV\ta\t%s\tGRT-LAYER-MISMATCH\tM9\tM7\t/srv/kit\tyes\nKV\ta\t%s\tclean\tM9\tM9\t/srv/kit2\tyes\n" % (sha, sha))
+    rows, lanes = _publish(tmp_path, [item("a", odb_sha256=sha)])
+    assert "GRT LAYER: checked 1 of 1 counted databases (clean 0, mismatch 1)" in (lanes / "STAGE1-SUMMARY.txt").read_text()
+
+
 def _renamed(cache, old, new):
     c = json.loads(json.dumps(cache))
     p = c["plans"]["p"]
@@ -1316,9 +1355,15 @@ def test_drc_proven_line_counts_signed_proven_head_and_qc_only():
             dict(base, die="QC", unit="q3", odb_sha256=sha("d")),                                  # real markers: fail
             dict(base, die="QC", unit="q4", odb_sha256=sha("f")),                                  # not swept: unknown
             dict(base, die="HEAD", unit="h2", odb_sha256=sha("e"), signed="no"),                   # not signed
+            dict(base, die="HEAD", unit="h4", odb_sha256=sha("b"), signed="no"),
             dict(base, die="HEAD", unit="h3", odb_sha256=sha("e"), stage1="no")]                   # not counted
     try:
         assert S.drc_proven_line(rows, "T") == "T\t1\t2\t3"
+        # Q20: use every counted unit in the denominator, even unsigned h2 and h4.
+        text = S.published_text(rows, "t", "r", {}, "s")
+        assert text.splitlines()[2].startswith(
+            "HEADLINE (use this one): HEAD+QC sign-off, timing + DRC proven: 3 of 7 counted units "
+            "(HEAD 1 of 3, QC 2 of 4); signed as counted 7 / routed 8 (")
     finally:
         TM._SWEEP.clear()
 
@@ -1334,3 +1379,916 @@ def test_the_publish_appends_the_drc_series_and_prints_both_lines(tmp_path):
         t = (lanes / f).read_text()
         assert "STAGE 1 PER DAY" in t and "HEAD+QC DRC PROVEN PER DAY" in t and "12-18" in t
     assert (lanes / "STAGE1-SUMMARY.txt").read_text().splitlines()[0].startswith("NET stage 1")                     # line 1 stays the NET line
+
+
+T1, T2, T3 = "7a" * 32, "7b" * 32, "7c" * 32
+TRIM_HEAD = "die\tunit\todb_sha256\tmarkers_before\tmarkers_after\tnew_m5_spacing\tmeasured_by\n"
+
+
+def test_trim_spacing_mark_through_the_real_publish_path_loses_proven_and_clean_but_no_count(tmp_path):
+    """COORD 12-18 (KV-PV-STRAP): KV records trimmed by pg_strap_trim show new M5 spacing markers the router's count (5_2_route.json) hides.  Mark only: routed
+    and signed stay, the unit loses DRC-proven and clean-routed until the halo rebuild replaces the database (a new sha clears the mark)"""
+    import tally_marks as TM
+    seed_required_ledgers(tmp_path)
+    (tmp_path / "lanes" / "evidence").mkdir(exist_ok=True)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    items = [item("mod_d", src="x:/ECTLK/q3__302.4x172.8/signoff.json", odb_sha256=T1, drc_router="0.0"), item("core_x", odb_sha256=T2, drc_router="0.0")]
+    base = by_unit(S.write(items, cache, tmp_path, "now"))
+    sweep = {T1: 0, T2: 0}
+    (tmp_path / "lanes" / "evidence" / "KV-TRIM-SPACING.tsv").write_text(
+        TRIM_HEAD + "KV\tmod_d\t%s\t2562\t2562\t23\tKV-PV-STRAP drt::check_drc 12-18\n" % T1                     # marks
+        + "KV\tcore_x\t%s\t10\t10\t0\tKV-PV-STRAP\n" % T2                                                          # zero new markers: no mark
+        + "KV\tother\t%s\t1\t2\t5\t\n" % T3)                                                                       # no measured_by: malformed
+    after = by_unit(S.write(items, cache, tmp_path, "now"))
+    assert base["d"]["trim_spacing"] == "" and after["d"]["trim_spacing"].startswith("post-route strap trim: 23 new M5 Metal Spacing marker(s)")
+    assert after["core_x"]["trim_spacing"] == ""
+    assert [(after[u]["stage1"], after[u]["signed"]) for u in ("d", "core_x")] == [(base[u]["stage1"], base[u]["signed"]) for u in ("d", "core_x")]    # no count change
+    assert ("trim-spacing", after["d"]["trim_spacing"]) in TM.mark_classes(after["d"]) and TM.class_fix("trim-spacing") != TM.UNCLASSIFIED
+    TM._SWEEP.clear()
+    TM._SWEEP.update(sweep)
+    try:
+        assert TM.drc_state(base["d"]) in ("proven", "unknown") and TM.drc_state(after["d"]) == "unknown"            # a marked unit is never DRC-proven
+        assert TM.drc_state(dict(after["d"], trim_spacing="")) != "fail"
+    finally:
+        TM._SWEEP.clear()
+    assert TM.is_marked(after["d"]) and not TM.is_marked(dict(after["d"], trim_spacing=""))                       # it loses clean-routed
+    assert "trim-spacing" in (tmp_path / "lanes" / "MARKS-TO-CLEAR.tsv").read_text()
+
+
+def test_trim_spacing_rows_are_sha_bound_and_malformed_rows_logged(tmp_path, capsys):
+    import tally_marks as TM
+    (tmp_path / "evidence").mkdir()
+    (tmp_path / "evidence" / "KV-TRIM-SPACING.tsv").write_text(
+        TRIM_HEAD + "KV\ta\t%s\t1\t2\t3\tm\n" % T1 + "KV\tb\t%s\t1\t2\t3\tm\n" % T1.upper() + "KV\tc\t%s\t1\t2\tx\tm\n" % T2 + "KV\td\t%s\t1\t2\t-1\tm\n" % T2
+        + "KV\te\t%s\tx\t2\t3\tm\n" % T2 + "KV\tf\t%s\t1\t2\t3\t \n" % T3 + "KV\tg\t%s\t1\tx\t3\tm\n" % T2 + "KV\tshort\n")
+    got = TM.trim_spacing_read(tmp_path)
+    assert list(got) == [T1] and "7 malformed row(s) skipped" in capsys.readouterr().err       # incl. a non-numeric markers_after (review gap)
+    assert TM.trim_spacing_read(tmp_path / "nowhere") == {}
+
+
+def test_non_ascii_or_oddly_formed_integers_are_malformed_rows_and_never_abort_the_publish(tmp_path, capsys):
+    """#269 review HIGH: '\u00b2' passes str.isdigit() but int() raises ValueError, which escaped the reader and aborted the WHOLE publish"""
+    import tally_marks as TM
+    (tmp_path / "evidence").mkdir()
+    shapes = ["\u00b2", "\u0661\u0662", "1_0", " 5", "+5", "5.0", "", "\uff15", "-5", "0x5", "5e1"]
+    lines = []
+    for field in (3, 4, 5):
+        for bad in shapes:
+            cols = ["1", "2", "3"]
+            cols[field - 3] = bad
+            lines.append("KV\tu\t%s\t%s\tm\n" % (T1, "\t".join(cols)))
+    (tmp_path / "evidence" / "KV-TRIM-SPACING.tsv").write_text(TRIM_HEAD + "".join(lines))
+    assert TM.trim_spacing_read(tmp_path) == {}                                                       # no exception, no mark
+    assert "%d malformed row(s) skipped" % len(lines) in capsys.readouterr().err
+    (tmp_path / "evidence" / "KV-TRIM-SPACING.tsv").write_text(TRIM_HEAD + "KV\tu\t%s\t12\t35\t23\tm\n" % T1)
+    assert "23 new M5 Metal Spacing marker(s)" in TM.trim_spacing_read(tmp_path)[T1] and "markers 12 -> 35" in TM.trim_spacing_read(tmp_path)[T1]
+
+
+def test_a_zero_marker_remeasure_of_the_same_sha_clears_the_mark_and_the_latest_row_wins(tmp_path, capsys):
+    import tally_marks as TM
+    (tmp_path / "evidence").mkdir()
+    f = tmp_path / "evidence" / "KV-TRIM-SPACING.tsv"
+    f.write_text(TRIM_HEAD + "KV\tu\t%s\t5\t8\t3\tfirst\n" % T1 + "KV\tu\t%s\t8\t8\t0\tre-measure\n" % T1)
+    assert TM.trim_spacing_read(tmp_path) == {} and capsys.readouterr().err == ""                    # a valid zero row is not malformed
+    f.write_text(TRIM_HEAD + "KV\tu\t%s\t8\t8\t0\tfirst\n" % T1 + "KV\tu\t%s\t8\t11\t3\tlater\n" % T1)
+    assert "3 new M5" in TM.trim_spacing_read(tmp_path)[T1]                                        # and a later marking row re-marks
+    f.write_text(TRIM_HEAD + "KV\tu\t%s\t5\t8\t3\tx\n" % T1 + "KV\tother\t%s\t8\t8\t0\ty\n" % T2)
+    assert list(TM.trim_spacing_read(tmp_path)) == [T1]                                           # a zero row of ANOTHER sha clears nothing
+
+
+def test_a_trim_spacing_mark_takes_a_proven_unit_back_to_unknown():
+    import tally_marks as TM
+    sha = "a" * 64
+    row = dict(stage1="yes", signed="yes", die="KV", unit="u", die_obligation="", drc_router="0.0", odb_sha256=sha)
+    TM._SWEEP.clear()
+    TM._SWEEP[sha] = 0
+    try:
+        assert TM.drc_state(row) == "proven" and TM.drc_state(dict(row, trim_spacing="post-route strap trim: 23 new")) == "unknown"
+        TM._SWEEP[sha] = 4
+        assert TM.drc_state(dict(row, trim_spacing="x")) == "fail"                      # a real marker still outranks the trim mark
+    finally:
+        TM._SWEEP.clear()
+
+
+def _trim_file(tmp_path, *rows):
+    (tmp_path / "evidence").mkdir(exist_ok=True)
+    (tmp_path / "evidence" / "KV-TRIM-SPACING.tsv").write_text(TRIM_HEAD + "".join(r + "\n" for r in rows))
+
+
+def test_the_last_of_two_marking_rows_of_one_sha_wins(tmp_path):
+    """#269 follow-up (the surviving mutant): two marking rows with different counts: the LAST row is the measurement"""
+    import tally_marks as TM
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tfirst" % T1, "KV\tu\t%s\t8\t13\t5\tsecond" % T1)
+    assert "5 new M5" in TM.trim_spacing_read(tmp_path)[T1] and "second" in TM.trim_spacing_read(tmp_path)[T1] and "3 new" not in TM.trim_spacing_read(tmp_path)[T1]
+
+
+def test_a_zero_row_must_not_have_gained_markers_and_measured_by_is_required(tmp_path, capsys):
+    """#269 follow-up: a zero-new-marker row with markers_after > markers_before is contradictory: malformed, the earlier mark stays"""
+    import tally_marks as TM
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tfirst" % T1, "KV\tu\t%s\t2562\t2600\t0\tcontradictory" % T1)
+    assert T1 in TM.trim_spacing_read(tmp_path) and "1 malformed row(s) skipped" in capsys.readouterr().err
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tfirst" % T1, "KV\tu\t%s\t8\t8\t0\t " % T1)                      # a zero row needs measured_by like every row
+    assert T1 in TM.trim_spacing_read(tmp_path) and "1 malformed row(s) skipped" in capsys.readouterr().err
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tfirst" % T1, "KV\tu\t%s\t8\t8\t0\tok" % T1)                       # equal counts: a valid re-measure clears
+    assert TM.trim_spacing_read(tmp_path) == {}
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tfirst" % T1, "KV\tu\t%s\t8\t7\t0\tok" % T1)                       # fewer markers after: clears
+    assert TM.trim_spacing_read(tmp_path) == {}
+
+
+def test_measured_at_orders_rows_when_both_carry_it(tmp_path, capsys):
+    import tally_marks as TM
+    a, b = "2026-12-18T09:05:00Z", "2026-12-18T10:05:00Z"
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tlater\t%s" % (T1, b), "KV\tu\t%s\t5\t9\t4\tolder-appended-after\t%s" % (T1, a))
+    assert "3 new" in TM.trim_spacing_read(tmp_path)[T1]                                                       # the older measurement appended later does not override
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tfirst\t%s" % (T1, a), "KV\tu\t%s\t5\t9\t4\tsecond\t%s" % (T1, b))
+    assert "4 new" in TM.trim_spacing_read(tmp_path)[T1]
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tlater\t%s" % (T1, b), "KV\tu\t%s\t8\t8\t0\told-zero\t%s" % (T1, a))
+    assert T1 in TM.trim_spacing_read(tmp_path)                                                                # an older zero row does not clear a newer mark
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tno-time" % T1, "KV\tu\t%s\t5\t9\t4\twith-time\t%s" % (T1, a))
+    assert "4 new" in TM.trim_spacing_read(tmp_path)[T1]                                                       # only one carries it: file order
+    capsys.readouterr()
+    for bad_at in ("2026-12-18 09:05:00Z", "2026-12-18T09:05Z", "2026-12-18T09:05:00+01:00", "yesterday", "２０２６-12-18T09:05:00Z"):
+        _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tm\t%s" % (T1, bad_at))
+        assert TM.trim_spacing_read(tmp_path) == {} and "1 malformed row(s) skipped" in capsys.readouterr().err, bad_at
+
+
+NOW = 1797584700.0                                                  # 2026-12-18T09:05:00Z, a fixed clock for the measured_at bounds
+
+
+def test_measured_at_must_be_a_real_time_not_in_the_future_and_upper_case_z(tmp_path, capsys):
+    """#271 review: a future-dated row (a zero row above all) outranks every later real measurement forever; an impossible date passes a shape check"""
+    import tally_marks as TM
+    for bad_at in ("2026-13-45T99:99:99Z", "2026-02-30T10:00:00Z", "2026-12-18T24:00:00Z", "9999-12-31T23:59:59Z", "2026-12-18T09:10:01Z",     # impossible, impossible, impossible, far future, now + 5 min + 1 s
+                   "2026-12-18T09:05:00z", "2026-12-18t09:05:00Z"):                                                                       # lower-case z / t
+        _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tm\t%s" % (T1, bad_at))
+        assert TM.trim_spacing_read(tmp_path, now=NOW) == {} and "1 malformed row(s) skipped" in capsys.readouterr().err, bad_at
+    for ok_at in ("2026-12-18T09:10:00Z", "2026-12-18T09:05:00Z", "2026-12-17T00:00:00Z"):                                                  # now + 5 min exactly, now, yesterday
+        _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tm\t%s" % (T1, ok_at))
+        assert T1 in TM.trim_spacing_read(tmp_path, now=NOW), ok_at
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tm\t2026-12-18T09:00:00Z" % T1, "KV\tu\t%s\t8\t8\t0\tzero\t9999-12-31T23:59:59Z" % T1)
+    assert T1 in TM.trim_spacing_read(tmp_path, now=NOW)                                                                                      # the future zero row cannot suppress the mark
+
+
+def test_equal_timestamps_tie_to_the_later_file_row_and_mixed_rows_are_refused(tmp_path, capsys):
+    import tally_marks as TM
+    a, b = "2026-12-18T09:00:00Z", "2026-12-18T09:01:00Z"
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tfirst\t%s" % (T1, a), "KV\tu\t%s\t5\t9\t4\tsecond\t%s" % (T1, a))
+    assert "4 new" in TM.trim_spacing_read(tmp_path, now=NOW)[T1]                                                                              # equal times: the later file row
+    capsys.readouterr()
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tstamped\t%s" % (T1, a), "KV\tu\t%s\t5\t9\t4\tunstamped-later" % T1)
+    got = TM.trim_spacing_read(tmp_path, now=NOW)
+    assert "3 new" in got[T1] and "1 malformed row(s) skipped" in capsys.readouterr().err                                                      # an unstamped row cannot override a stamped one
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tunstamped" % T1, "KV\tu\t%s\t5\t9\t4\tstamped-later\t%s" % (T1, b), "KV\tu\t%s\t5\t9\t6\tolder\t%s" % (T1, a))
+    assert "4 new" in TM.trim_spacing_read(tmp_path, now=NOW)[T1]                                                                              # stamped after unstamped: ordered by time from then on
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tx\t%s" % (T1, a), "KV\tv\t%s\t5\t9\t4\tother-sha-unstamped" % T2)
+    assert set(TM.trim_spacing_read(tmp_path, now=NOW)) == {T1, T2}                                                                            # mixing is per sha, not per file
+
+
+def test_seconds_61_are_refused_and_60_allowed_and_a_skewed_row_turns_valid_when_the_clock_passes_it(tmp_path, capsys):
+    """#273 follow-up: strptime accepts :61, a leap second is :60 at most; the documented retroactivity of a row stamped ahead of the publish clock"""
+    import tally_marks as TM
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tm\t2026-12-18T09:04:61Z" % T1)
+    assert TM.trim_spacing_read(tmp_path, now=NOW) == {} and "1 malformed row(s) skipped" in capsys.readouterr().err
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tm\t2026-12-18T09:04:60Z" % T1)
+    assert T1 in TM.trim_spacing_read(tmp_path, now=NOW)
+    # retroactivity: a zero row stamped 20 minutes ahead is refused now, becomes valid once the publish clock passes it and then outranks the row appended after it
+    _trim_file(tmp_path, "KV\tu\t%s\t5\t8\t3\tfirst\t2026-12-18T09:00:00Z" % T1, "KV\tu\t%s\t8\t8\t0\tfast-host\t2026-12-18T09:25:00Z" % T1,
+               "KV\tu\t%s\t8\t12\t4\tlater\t2026-12-18T09:10:00Z" % T1)
+    assert "4 new" in TM.trim_spacing_read(tmp_path, now=NOW)[T1]
+    assert T1 not in TM.trim_spacing_read(tmp_path, now=NOW + 1800)
+
+
+def _swaps(lanes):
+    cc = lanes / "COUNT-CHANGES.tsv"
+    return [ln for ln in (cc.read_text().splitlines() if cc.exists() else []) if S.SWAP_TEXT in ln]
+
+
+def test_a_counted_database_swap_is_logged_once_and_changes_no_count(tmp_path):
+    """COORD R82 P9/N1 + review of #290: logged when the counted DATABASE changes; once, even when later steps of the publish fail and it is retried"""
+    seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    r1, r2 = "1" * 64, "2" * 64
+    lanes = tmp_path / "lanes"
+    S.write([item("a", record=r1, odb_sha256=X)], cache, tmp_path, "t1")
+    S.write([item("a", record=r1, odb_sha256=X)], cache, tmp_path, "t2")                       # same database: no row
+    assert _swaps(lanes) == []
+    real_put, calls = S._put, []
+
+    def failing(path, text):                                                                     # fails AFTER the change rows were appended, before .tally.last moves
+        if Path(path).name == "STAGE1-TALLY.tsv":
+            calls.append(1)
+            raise OSError("injected")
+        return real_put(path, text)
+    S._put = failing
+    try:
+        for t in ("f1", "f2"):
+            try:
+                S.write([item("a", record=r2, odb_sha256=Y)], cache, tmp_path, t)
+            except OSError:
+                pass
+    finally:
+        S._put = real_put
+    assert len(calls) == 2 and len(_swaps(lanes)) == 1                                           # two injected failures: one row
+    rows = S.write([item("a", record=r2, odb_sha256=Y)], cache, tmp_path, "t3")
+    a = by_unit(rows)["a"]
+    assert (a["stage1"], a["signed"]) == ("yes", "yes")
+    sw = _swaps(lanes)
+    assert len(sw) == 1 and "\ta\t" in sw[0] and "database %s -> %s" % (X[:12], Y[:12]) in sw[0] and "count unchanged" in sw[0]
+    assert "stage1 yes signed yes\tstage1 yes signed yes" in sw[0]
+    S.write([item("a", record=r2, odb_sha256=Y)], cache, tmp_path, "t4")
+    assert len(_swaps(lanes)) == 1
+    S.write([item("a", record=r1, odb_sha256=X)], cache, tmp_path, "t5")                       # back again is a new swap
+    S.write([item("a", record=r2, odb_sha256=Y)], cache, tmp_path, "t6")                       # and forward again too
+    assert len(_swaps(lanes)) == 3
+
+
+def test_a_record_only_change_is_not_logged(tmp_path):
+    """review of #290 (B): alias donors copy the representative's record onto every member: same database, other record id, no row"""
+    seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    S.write([item("a", record="1" * 64, odb_sha256=X)], cache, tmp_path, "t1")
+    S.write([item("a", record="2" * 64, odb_sha256=X)], cache, tmp_path, "t2")
+    assert _swaps(tmp_path / "lanes") == []
+
+
+def test_only_counted_units_log_a_swap_and_the_after_column_is_the_new_credit(tmp_path):
+    """review of #290 (E): a unit that is not counted before or after stays silent; 'signed no' is carried into both columns"""
+    before = {("KV", "u"): dict(stage1="yes", signed="no", odb_sha256=X, record="r"), ("KV", "v"): dict(stage1="no", signed="no", odb_sha256=X, record="r")}
+    rows = [dict(die="KV", unit="u", stage1="yes", signed="no", odb_sha256=Y, record="r"),
+            dict(die="KV", unit="v", stage1="no", signed="no", odb_sha256=Y, record="r")]
+    out = S.change_rows(before, rows, tmp_path, "now")
+    assert len(out) == 1 and out[0].split("\t")[1:5] == ["KV", "u", "stage1 yes signed no", "stage1 yes signed no"]
+    rows[0]["signed"] = "yes"                                                                    # a credit change takes the ordinary path, not the swap row
+    assert S.SWAP_TEXT not in S.change_rows(before, rows, tmp_path, "now")[0]
+    rows[0].update(signed="no", odb_sha256="")                                                   # no database to compare: silent
+    assert S.change_rows(before, rows, tmp_path, "now") == []
+
+
+def test_a_missing_or_corrupt_baseline_is_loud_and_never_stops_the_publish(tmp_path, capsys):
+    """review of #290 (C): no readable baseline silently switched off the change rows and the left-the-plan guard"""
+    seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    lanes = tmp_path / "lanes"
+    rows = S.write([item("a", record="1" * 64, odb_sha256=X)], cache, tmp_path, "t1")           # first publish: nothing to compare with
+    err = capsys.readouterr().err
+    assert rows and "ADVISORY no baseline tally" in err
+    assert "ADVISORY no baseline tally" in (lanes / "PUBLISHED-COUNT.txt").read_text()
+    rows = S.write([item("a", record="1" * 64, odb_sha256=X)], cache, tmp_path, "t2")           # healthy baseline: silent
+    assert "ADVISORY" not in capsys.readouterr().err and "ADVISORY" not in (lanes / "PUBLISHED-COUNT.txt").read_text()
+    (lanes / ".tally.last").write_text("garbage\x00\n")
+    rows = S.write([item("a", record="1" * 64, odb_sha256=X)], cache, tmp_path, "t3")
+    err = capsys.readouterr().err
+    assert rows and ".tally.last has no tally rows" in err and "read STAGE1-TALLY.tsv instead" in err and ".tally.last has no tally rows" in (lanes / "PUBLISHED-COUNT.txt").read_text()
+    (lanes / ".tally.last").write_text("")
+    (lanes / "STAGE1-TALLY.tsv").write_text("")
+    assert S.write([item("a", record="1" * 64, odb_sha256=X)], cache, tmp_path, "t4")
+    assert "no baseline tally (.tally.last has no tally rows; STAGE1-TALLY.tsv has no tally rows)" in capsys.readouterr().err
+
+
+def _two(tmp_path, cands, allow=None, first=None):
+    """publish unit KV a: first with its counted record (r1/X), then with `cands` (a list of (record, db, generated)) through the real publish path"""
+    import swap_allowed
+    lanes = seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    S.write([item("a", record="1" * 64, odb_sha256=X, generated="1")], cache, tmp_path, "t1")
+    for rec, db, gen in (first or ()):
+        pass
+    if allow is not None:
+        (lanes / "SWAP-ALLOWED.tsv").write_text(allow)
+    items = [item("a", record="1" * 64, odb_sha256=X, generated="1")] + [item("a", record=r, odb_sha256=d, generated=g) for r, d, g in cands]
+    rows = S.write(items, cache, tmp_path, "t2")
+    return by_unit(rows)["a"], lanes
+
+
+def test_a_waiting_candidate_does_not_replace_the_counted_record(tmp_path, capsys):
+    """COORD R83 (3): a newer record for a counted unit is only a candidate; it waits (loudly) until SWAP-ALLOWED.tsv names it"""
+    r2 = "2" * 64
+    capsys.readouterr()
+    a, lanes = _two(tmp_path, [(r2, Y, "2")])
+    err = capsys.readouterr().err
+    assert (a["record"], a["odb_sha256"], a["stage1"]) == ("1" * 64, X, "yes")                  # the counted record stays
+    assert "candidate waiting: KV a counted record %s" % ("1" * 12) in err and "CANDIDATE WAITING: 1 counted unit(s)" in err
+    assert "CANDIDATE WAITING" in (lanes / "PUBLISHED-COUNT.txt").read_text()
+    cc = lanes / "COUNT-CHANGES.tsv"
+    assert S.SWAP_TEXT not in (cc.read_text() if cc.exists() else "")                          # nothing swapped, nothing logged
+
+
+def test_a_swap_allowed_row_lets_the_named_record_in(tmp_path, capsys):
+    import swap_allowed
+    r2 = "2" * 64
+    gate = "96 nm gate: 0 new markers vs counted, lanes/evidence/KV-TRIM-GATE.tsv"
+    row = "KV\ta\t%s\t%s\n" % (r2, gate)
+    a, lanes = _two(tmp_path, [(r2, Y, "2")], allow=row)
+    assert (a["record"], a["odb_sha256"]) == (r2, Y)                                            # named: it replaces the counted record
+    assert S.SWAP_TEXT + "database %s -> %s" % (X[:12], Y[:12]) in (lanes / "COUNT-CHANGES.tsv").read_text()
+    assert "CANDIDATE WAITING" not in (lanes / "PUBLISHED-COUNT.txt").read_text()
+    # a row that names another record, or is malformed (short record, no gate text), is no permission
+    for allow in ("KV\ta\t%s\t%s\n" % ("3" * 64, gate), "KV\ta\t%s\t%s\n" % (r2[:12], gate), "KV\ta\t%s\t\n" % r2, "QC\ta\t%s\t%s\n" % (r2, gate)):
+        a, _ = _two(tmp_path / ("n%d" % hash(allow)), [(r2, Y, "2")], allow=allow)
+        assert a["record"] == "1" * 64, allow
+    for allow in ("KV\ta\t%s\t%s\n" % (r2[:12], gate), "KV\ta\t%s\t\n" % r2):                  # malformed rows are reported and are no permission
+        (tmp_path / "m").mkdir(exist_ok=True)
+        (tmp_path / "m" / "SWAP-ALLOWED.tsv").write_text(allow)
+        assert swap_allowed.read(tmp_path / "m") == (set(), ["SWAP-ALLOWED.tsv:1"])
+    # the guarded writer: validates, one row per (die, unit, record), append only
+    d = tmp_path / "w"
+    assert swap_allowed.append(d, "KV", "a", r2, gate, coord=_ev(tmp_path))[0].startswith("KV\ta\t" + r2)
+    import pytest
+    for bad in (("KV", "a", r2, gate), ("KV", "a", "x" * 64, gate), ("KV", "a", "4" * 64, "  "), ("", "a", "4" * 64, gate)):
+        with pytest.raises(ValueError):
+            swap_allowed.append(d, *bad, coord=_ev(tmp_path))
+    assert swap_allowed.read(d)[0] == {("KV", "a", r2)}
+
+
+def fit_rows(*pairs, verdict="FITS"):
+    """a lanes/DIE-FIT.tsv with one row per (unit, db sha256), die KV"""
+    return "# seeded\n" + "".join("KV\t%s\tyes\tno\t%s\t%s\t0\t0\t0\n" % (u, db[:12], verdict) for u, db in pairs)
+
+
+def _pin_run(tmp_path, pin_db, capsys, fit=True, verdict="FITS"):
+    """publish KV a counted on r1/X, then with a candidate r2/Y newer; DIE-BOUND pins the unit to `pin_db`"""
+    lanes = seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    S.write([item("a", record="1" * 64, odb_sha256=X, generated="1")], cache, tmp_path, "t1")
+    (lanes / "DIE-BOUND.tsv").write_text("# seeded\nKV\ta\t%s\tCOORD R83 pin (test)\n" % pin_db)
+    if fit:
+        (lanes / "DIE-FIT.tsv").write_text(fit_rows(("a", pin_db), verdict=verdict))
+    capsys.readouterr()
+    rows = S.write([item("a", record="1" * 64, odb_sha256=X, generated="1"), item("a", record="2" * 64, odb_sha256=Y, generated="2")], cache, tmp_path, "t2")
+    return by_unit(rows)["a"], lanes, capsys.readouterr().err
+
+
+def test_a_die_bound_pin_to_another_database_is_the_authorisation_and_says_so(tmp_path, capsys):
+    """review of #310 F1: a DIE-BOUND row is itself an explicit, guarded COORD ledger row: the unit moves to the pinned database, loudly, with no SWAP-ALLOWED row"""
+    a, lanes, err = _pin_run(tmp_path, Y, capsys)
+    assert (a["record"], a["odb_sha256"]) == ("2" * 64, Y)
+    assert "SWAP VIA DIE-BOUND PIN: unit KV a counted record %s -> %s" % ("1" * 12, "2" * 12) in err
+    assert "; SWAP VIA DIE-BOUND PIN" in (lanes / "COUNT-CHANGES.tsv").read_text()
+    assert "SWAP VIA DIE-BOUND PIN: 1 unit(s)" in (lanes / "PUBLISHED-COUNT.txt").read_text()
+    assert "CANDIDATE WAITING" not in err
+
+
+@pytest.mark.parametrize("how", ["no file", "not FITS"])
+def test_a_die_bound_pin_without_a_die_fit_row_does_not_swap_and_the_candidate_waits(tmp_path, capsys, how):
+    """R86 P28 (COUNT-AUDIT): the pin authorises the move only for a database lanes/DIE-FIT.tsv says FITS this die's plan: otherwise the counted record is kept and the
+    candidate is reported in CANDIDATES-WAITING (a pin cannot move a unit onto a database that does not fit its die)"""
+    if how == "not FITS":
+        a, lanes, err = _pin_run(tmp_path, Y, capsys, verdict="MISMATCH")
+    else:
+        a, lanes, err = _pin_run(tmp_path, Y, capsys, fit=False)
+    assert (a["record"], a["odb_sha256"]) == ("1" * 64, X)
+    assert "candidate waiting: KV a" in err and "SWAP VIA DIE-BOUND PIN" not in err
+
+
+def test_a_die_fit_row_for_another_database_or_unit_does_not_authorise_the_swap(tmp_path, capsys):
+    lanes = seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    S.write([item("a", record="1" * 64, odb_sha256=X, generated="1")], cache, tmp_path, "t1")
+    (lanes / "DIE-BOUND.tsv").write_text("# seeded\nKV\ta\t%s\tpin\n" % Y)
+    (lanes / "DIE-FIT.tsv").write_text(fit_rows(("a", X), ("b", Y)) + "QC\ta\tyes\tno\t%s\tFITS\t0\t0\t0\n" % Y[:12])     # FITS rows exist, but for the counted database of a, for another unit, and for another DIE
+    capsys.readouterr()
+    rows = S.write([item("a", record="1" * 64, odb_sha256=X, generated="1"), item("a", record="2" * 64, odb_sha256=Y, generated="2")], cache, tmp_path, "t2")
+    assert by_unit(rows)["a"]["odb_sha256"] == X and "SWAP VIA DIE-BOUND PIN" not in capsys.readouterr().err
+
+
+def test_die_fit_fits_reads_only_fits_rows_and_a_missing_file_is_empty(tmp_path):
+    f = tmp_path / "DIE-FIT.tsv"
+    assert S.die_fit_fits(f) == set()
+    f.write_text("# header\ndie\tunit\tstage1\tsigned\tdb\tverdict\tmissing\nQC\tu1\tyes\tyes\t5e4d3826ac1c\tFITS\t0\nQC\tu2\tyes\tno\t111111111111\tMISMATCH\t3\nshort\n")
+    assert S.die_fit_fits(f) == {("QC", "u1", "5e4d3826ac1c")}
+
+
+def test_a_die_bound_pin_to_the_counted_database_holds_the_counted_record(tmp_path, capsys):
+    """a pin to the database the unit is counted on is no authorisation to change its record: a newer record of ANOTHER database still waits"""
+    a, lanes, err = _pin_run(tmp_path, X, capsys)
+    assert (a["record"], a["odb_sha256"]) == ("1" * 64, X)
+    assert "SWAP VIA DIE-BOUND PIN" not in err and S.SWAP_TEXT not in (lanes / "COUNT-CHANGES.tsv").read_text() if (lanes / "COUNT-CHANGES.tsv").exists() else True
+
+
+def test_a_counted_record_that_left_the_candidates_is_announced(tmp_path, capsys):
+    """review of #310 F2: the counted record vanished from the candidates (evidence lost, a hold, an index flap): the unit swaps, and it is said"""
+    lanes = seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    S.write([item("a", record="1" * 64, odb_sha256=X, generated="1")], cache, tmp_path, "t1")
+    capsys.readouterr()
+    rows = S.write([item("a", record="2" * 64, odb_sha256=Y, generated="2")], cache, tmp_path, "t2")
+    err = capsys.readouterr().err
+    assert by_unit(rows)["a"]["record"] == "2" * 64
+    assert "COUNTED RECORD LEFT THE CANDIDATES: unit KV a counted record %s -> %s" % ("1" * 12, "2" * 12) in err
+    assert "COUNTED RECORD LEFT THE CANDIDATES: 1 unit(s)" in (lanes / "PUBLISHED-COUNT.txt").read_text()
+
+
+def test_no_baseline_switches_the_swap_guard_off_loudly(tmp_path):
+    """review of #310 F3"""
+    lanes = seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    S.write([item("a", record="1" * 64, odb_sha256=X)], cache, tmp_path, "t1")
+    assert "SWAP GUARD OFF: no baseline" in (lanes / "PUBLISHED-COUNT.txt").read_text()
+    S.write([item("a", record="1" * 64, odb_sha256=X)], cache, tmp_path, "t2")
+    assert "SWAP GUARD OFF" not in (lanes / "PUBLISHED-COUNT.txt").read_text()
+
+
+def test_the_guard_holds_an_unsigned_unit_and_never_holds_a_first_time_unit(tmp_path, capsys):
+    """review of #310 survivors: signed=no unit (b) is held too; a unit with no earlier counted record is not held"""
+    lanes = seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    S.write([item("b", record="1" * 64, odb_sha256=X, generated="1")], cache, tmp_path, "t1")
+    capsys.readouterr()
+    rows = S.write([item("b", record="1" * 64, odb_sha256=X, generated="1"), item("b", record="2" * 64, odb_sha256=Y, generated="2"),
+                    item("c", record="3" * 64, odb_sha256="9" * 64, generated="1"), item("c", record="4" * 64, odb_sha256="8" * 64, generated="2")], cache, tmp_path, "t2")
+    by = by_unit(rows)
+    assert (by["b"]["stage1"], by["b"]["record"]) == ("yes", "1" * 64) and "candidate waiting: KV b" in capsys.readouterr().err        # unsigned, counted: held
+    assert by["c"]["record"] == "4" * 64                                                                                              # first appearance: the pick, not a hold
+
+
+def _ev(tmp_path):
+    """a coord tree holding the evidence files the test gate texts cite (the writer opens them and stores their sha)"""
+    d = tmp_path / "ev" / "lanes" / "evidence"
+    d.mkdir(parents=True, exist_ok=True)
+    for n in ("KV-TRIM-GATE.tsv", "KV-TRIM-GATE-v3n.tsv"):
+        (d / n).write_text("gate evidence %s\n" % n)
+    return tmp_path / "ev"
+
+
+def _index(tmp_path, rows):
+    head = "die\telement\tkind\trecord\tdb\trtx_db\tsize\tsha256\tpack\tmeta\tstatus\tsrc\n"
+    body = "".join("\t".join([d, e, "t", r, "", "", "1", "x" * 64, "", "", "", ""]) + "\n" for d, e, r in rows)
+    p = tmp_path / "idx.json"
+    p.write_text(json.dumps({"agidock_index_tsv": head + body}))
+    return p
+
+
+def test_the_swap_allowed_writer_is_dry_run_validated_and_atomic(tmp_path):
+    import swap_allowed
+    import pytest
+    r2 = "2" * 64
+    gate = "96 nm gate: 0 new markers, lanes/evidence/KV-TRIM-GATE-v3n.tsv"
+    idx = _index(tmp_path, [("qwen_kvsys", "a", r2)])
+    lanes = tmp_path / "lanes"
+    row, bak = swap_allowed.append(lanes, "KV", "a", r2, gate, index=idx, write=False, author="t", coord=_ev(tmp_path))
+    assert bak is None and not (lanes / "SWAP-ALLOWED.tsv").exists()                              # dry run writes nothing
+    row, bak = swap_allowed.append(lanes, "KV", "a", r2, gate, index=idx, author="count-audit", now=0, coord=_ev(tmp_path))
+    f = (lanes / "SWAP-ALLOWED.tsv").read_text().splitlines()
+    import hashlib
+    esha = hashlib.sha256((_ev(tmp_path) / "lanes/evidence/KV-TRIM-GATE-v3n.tsv").read_bytes()).hexdigest()
+    assert f[1] == row and row.split("\t")[3:] == [gate, "count-audit", "1970-01-01T00:00:00Z", esha, "lanes/evidence/KV-TRIM-GATE-v3n.tsv"] and bak is None            # the sha of the opened file is stored
+    assert swap_allowed.read(lanes)[0] == {("KV", "a", r2)}
+    for bad, why in ((("KV", "ghost", r2, gate), "not a unit of the archive index"), (("KV", "a", "5" * 64, gate), "not in the archive index"),
+                     (("KV", "a", "5" * 12, gate), "64 lowercase hex"), (("KV", "a", "6" * 64, "short lanes/x"), ">= 20 chars"),
+                     (("KV", "a", "6" * 64, "a long enough gate text with no path at all"), "cite the gate"), (("", "a", r2, gate), "required")):
+        with pytest.raises(ValueError, match=why):
+            swap_allowed.append(lanes, *bad, index=idx, coord=_ev(tmp_path))
+    with pytest.raises(ValueError, match="already allowed"):
+        swap_allowed.append(lanes, "KV", "a", r2, gate, index=idx, coord=_ev(tmp_path))
+    idx2 = _index(tmp_path, [("qwen_kvsys", "a", r2), ("qwen_kvsys", "a", "6" * 64)])
+    row2, bak = swap_allowed.append(lanes, "KV", "a", "6" * 64, gate, index=idx2, now=5, coord=_ev(tmp_path))
+    assert bak is not None and bak.read_text().count("\n") == 2 and len((lanes / "SWAP-ALLOWED.tsv").read_text().splitlines()) == 3      # backup of the old, one row added
+    (lanes / "SWAP-ALLOWED.tsv").write_text((lanes / "SWAP-ALLOWED.tsv").read_text().rstrip("\n"))                                       # a torn last row
+    with pytest.raises(ValueError, match="torn last row"):
+        swap_allowed.append(lanes, "KV", "a", "7" * 64, gate, index=_index(tmp_path, [("qwen_kvsys", "a", "7" * 64)]), coord=_ev(tmp_path))
+
+
+def test_a_pin_to_the_counted_database_does_not_authorise_a_newer_record_of_it(tmp_path, capsys):
+    """review of #310 F1 (mutant): the pin authorises moving to ANOTHER database only; a newer record of the counted database still waits for its SWAP-ALLOWED row"""
+    lanes = seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    S.write([item("a", record="1" * 64, odb_sha256=X, generated="1")], cache, tmp_path, "t1")
+    (lanes / "DIE-BOUND.tsv").write_text("# seeded\nKV\ta\t%s\tCOORD R83 pin (test)\n" % X)
+    capsys.readouterr()
+    rows = S.write([item("a", record="1" * 64, odb_sha256=X, generated="1"), item("a", record="3" * 64, odb_sha256=X, generated="2")], cache, tmp_path, "t2")
+    a, err = by_unit(rows)["a"], capsys.readouterr().err
+    assert (a["record"], a["odb_sha256"]) == ("1" * 64, X) and "candidate waiting: KV a" in err and "SWAP VIA DIE-BOUND PIN" not in err
+
+
+def test_the_writer_takes_the_tally_die_names_and_refuses_the_archive_names(tmp_path):
+    """review of #310 P1: the archive index names dies s81 / s81_head / qwen_compute / qwen_kvsys, the tally and the reader KV / S81 / HEAD / QC: a row the writer
+    accepts must be a row the reader matches"""
+    import swap_allowed
+    import pytest
+    r2 = "2" * 64
+    gate = "96 nm gate: 0 new markers, lanes/evidence/KV-TRIM-GATE-v3n.tsv"
+    for tally, archive in (("KV", "qwen_kvsys"), ("QC", "qwen_compute"), ("HEAD", "s81_head"), ("S81", "s81")):
+        (tmp_path / tally).mkdir()
+        idx = _index(tmp_path / tally, [(archive, "u", r2)])
+        row, _ = swap_allowed.append(tmp_path / tally / "lanes", tally, "u", r2, gate, index=idx, coord=_ev(tmp_path))
+        assert row.split("\t")[0] == tally and (tally, "u", r2) in swap_allowed.read(tmp_path / tally / "lanes")[0]        # what the writer wrote is what the reader reads
+        with pytest.raises(ValueError, match="use %s, not the archive name %s" % (tally, archive)):
+            swap_allowed.append(tmp_path / tally / "lanes2", archive, "u", r2, gate, index=idx, coord=_ev(tmp_path))
+    with pytest.raises(ValueError, match="tally's name"):
+        swap_allowed.append(tmp_path / "x", "XX", "u", r2, gate, coord=_ev(tmp_path))
+
+
+def _blank_the_record(lanes, unit):
+    """the live baseline of 59 units: counted, record column blank (the database sha is the identity)"""
+    for name in ("STAGE1-TALLY.tsv", ".tally.last"):
+        p = lanes / name
+        out, head = [], None
+        for ln in p.read_text().split("\n"):
+            f = ln.split("\t")
+            if ln and not ln.startswith("#"):
+                if head is None:
+                    head = f
+                elif f[1] == unit:
+                    f[head.index("record")] = ""
+            out.append("\t".join(f))
+        p.write_text("\n".join(out))
+
+
+def test_a_unit_counted_with_a_blank_record_is_guarded_by_its_database(tmp_path, capsys):
+    """review of #310 P1 (2): 59 live units are counted with a blank record; the guard used the record id and was off for them (no pin label, no header note, no cause)"""
+    lanes = seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    S.write([item("a", record="1" * 64, odb_sha256=X, generated="1")], cache, tmp_path, "t1")
+    _blank_the_record(lanes, "a")
+    capsys.readouterr()
+    # a candidate on ANOTHER database waits (it is newer and would have been picked)
+    rows = S.write([item("a", record="1" * 64, odb_sha256=X, generated="1"), item("a", record="2" * 64, odb_sha256=Y, generated="2")], cache, tmp_path, "t2")
+    a, err = by_unit(rows)["a"], capsys.readouterr().err
+    assert a["odb_sha256"] == X and "candidate waiting: KV a" in err
+    # a DIE-BOUND pin to that database moves the unit, and says so
+    _blank_the_record(lanes, "a")
+    (lanes / "DIE-BOUND.tsv").write_text("# seeded\nKV\ta\t%s\tCOORD R83 pin (test)\n" % Y)
+    (lanes / "DIE-FIT.tsv").write_text(fit_rows(("a", Y)))
+    capsys.readouterr()
+    rows = S.write([item("a", record="1" * 64, odb_sha256=X, generated="1"), item("a", record="2" * 64, odb_sha256=Y, generated="2")], cache, tmp_path, "t3")
+    a, err = by_unit(rows)["a"], capsys.readouterr().err
+    assert (a["record"], a["odb_sha256"]) == ("2" * 64, Y) and "SWAP VIA DIE-BOUND PIN: unit KV a counted record %s" % X[:12] in err
+    assert "; SWAP VIA DIE-BOUND PIN" in (lanes / "COUNT-CHANGES.tsv").read_text() and "SWAP VIA DIE-BOUND PIN: 1 unit(s)" in (lanes / "PUBLISHED-COUNT.txt").read_text()
+    # a newer record of the SAME database is no change of identity: not held
+    lanes2 = seed_required_ledgers(tmp_path / "same")
+    cache2 = tmp_path / "same" / "c.json"
+    cache2.write_text(json.dumps(CACHE))
+    S.write([item("a", record="1" * 64, odb_sha256=X, generated="1")], cache2, tmp_path / "same", "t1")
+    _blank_the_record(lanes2, "a")
+    rows = S.write([item("a", record="1" * 64, odb_sha256=X, generated="1"), item("a", record="3" * 64, odb_sha256=X, generated="2")], cache2, tmp_path / "same", "t2")
+    assert by_unit(rows)["a"]["odb_sha256"] == X
+
+
+def test_a_baseline_row_that_was_not_counted_is_never_held(tmp_path, capsys):
+    """review of #310 survivor M5: a baseline row with stage1=no that still carries a record must not be held"""
+    lanes = seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    S.write([item("a", record="1" * 64, odb_sha256=X, generated="1")], cache, tmp_path, "t1")
+    for name in ("STAGE1-TALLY.tsv", ".tally.last"):
+        p = lanes / name
+        head, out = None, []
+        for ln in p.read_text().split("\n"):
+            f = ln.split("\t")
+            if ln and not ln.startswith("#"):
+                if head is None:
+                    head = f
+                elif f[1] == "a":
+                    f[head.index("stage1")] = "no"                 # not counted before, record id still there
+            out.append("\t".join(f))
+        p.write_text("\n".join(out))
+    capsys.readouterr()
+    rows = S.write([item("a", record="1" * 64, odb_sha256=X, generated="1"), item("a", record="2" * 64, odb_sha256=Y, generated="2")], cache, tmp_path, "t2")
+    assert by_unit(rows)["a"]["record"] == "2" * 64 and "candidate waiting" not in capsys.readouterr().err
+
+def _obligation_run(tmp_path, text, sha):
+    """real publish path (S.write) of unit KV d with a DIE-OBLIGATION row `text`; the counted database is `sha`"""
+    lanes = seed_required_ledgers(tmp_path)
+    (lanes / "DIE-OBLIGATION.tsv").write_text("# seeded\nKV\td\t%s\n" % text)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    rows = S.write([item("mod_d", src="x:/ECTLK/q3__302.4x172.8/signoff.json", odb_sha256=sha)], cache, tmp_path, "now")
+    return by_unit(rows)["d"], lanes
+
+
+def test_a_drc_fail_obligation_mark_binds_to_the_database_it_names(tmp_path, capsys):
+    """COORD R83 (w2104) + review of #308: the mark text names odb 06ee51d397ee, the counted database is 346edbc7: the mark asserted a binding it never checked"""
+    counted = "346edbc7" + "1" * 56
+    stale = "DRC FAIL: 1 real marker (fresh drc_truth, odb 06ee51d397ee = the counted database; EXTRACTED)"
+    d, lanes = _obligation_run(tmp_path / "stale", stale, counted)
+    assert d["stage1"] == "yes" and d["die_obligation"] == "DRC FAIL MARK DROPPED: named db 06ee51d397ee != counted 346edbc71111"   # visible on the unit, no 'DRC FAIL:'
+    assert "DRC FAIL:" not in d["die_obligation"]
+    assert "names odb 06ee51d397ee, counted database is 346edbc71111" in capsys.readouterr().err
+    assert "DRC FAIL:" not in (lanes / "MARKS-TO-CLEAR.tsv").read_text()
+    for name, text in (("full", "DRC FAIL: 1 real marker (odb %s = the counted database)" % counted),            # 64-hex name, equal
+                       ("short", "DRC FAIL: 1 real marker (odb 346edbc7 = the counted database)"),                # 8-hex name, equal
+                       ("12", "DRC FAIL: 1 real marker (odb 346edbc71111 = the counted database)"),
+                       ("two-old-first", "DRC FAIL: 1 real marker (was odb 06ee51d397ee; odb 346edbc71111 = counted)"),   # names two, the counted one second
+                       ("two-new-first", "DRC FAIL: 1 real marker (odb 346edbc71111 = counted; was odb 06ee51d397ee)"),   # names two, the counted one first
+                       ("prefixed", "owner note: DRC FAIL: 1 real marker (odb 346edbc71111)")):                    # the consumers match with `in`, anywhere
+        d, _ = _obligation_run(tmp_path / name, text, counted)
+        assert d["die_obligation"] == text, name
+    for name, text in (("short", "DRC FAIL: 1 real marker (odb 06ee51d3 = the counted database)"),                  # 8-hex name, other database
+                       ("two", "DRC FAIL: 1 real marker (odb 06ee51d397ee; also odb 1234567890ab)"),               # names two, neither is counted
+                       ("prefixed", "owner note: DRC FAIL: 1 real marker (odb 06ee51d397ee = the counted database)")):    # the 7 live prefixed marks (cbn_q00 ...)
+        d, _ = _obligation_run(tmp_path / ("s" + name), text, counted)
+        assert d["die_obligation"].startswith("DRC FAIL MARK DROPPED: named db"), name
+    nameless = "DRC FAIL: 1 real marker (fresh drc_truth, EXTRACTED)"
+    d, _ = _obligation_run(tmp_path / "nameless", nameless, counted)
+    assert d["die_obligation"] == "DRC FAIL MARK UNBOUND (names no db); " + nameless and "DRC FAIL:" in d["die_obligation"]      # still a FAIL for drc_state
+    d, _ = _obligation_run(tmp_path / "short-hex", "DRC FAIL: 1 real marker after odb 12 cells", counted)
+    assert d["die_obligation"].startswith("DRC FAIL MARK UNBOUND")                                                  # 'odb 12' is not a database name
+    other = "die ties 105 straps (odb 06ee51d397ee)"
+    d, _ = _obligation_run(tmp_path / "other", other, counted)
+    assert d["die_obligation"] == other                                                                             # only the DRC FAIL mark is bound
+    import tally_marks as M
+    assert M.bound_obligation(stale, "") == stale                                                                   # no counted database: unchanged
+    base, _ = _obligation_run(tmp_path / "base", "die ties 105 straps", counted)
+    stale_row, _ = _obligation_run(tmp_path / "stale2", stale, counted)
+    assert (base["stage1"], base["signed"]) == (stale_row["stage1"], stale_row["signed"])
+
+
+def test_the_strict_drc_alternative_shows_the_unknown_after_drop_count(tmp_path):
+    """review of #308 / #316: five units: proven, failed, never-marked unknown, stale-dropped unknown (all signed) and a NON-signed unit with a dropped mark.  The exact
+    counts are asserted in both files, so a count of every unit, of the proven or failed ones, of every unknown as dropped, or of non-signed rows is caught"""
+    lanes = seed_required_ledgers(tmp_path)
+    ev = lanes / "evidence" / "SIGNED-DRC-SWEEP2"
+    ev.mkdir(parents=True, exist_ok=True)
+    sha = {n: "%d" % i * 64 for i, n in enumerate(("u1", "u2", "u3", "u4", "u5"), 1)}
+    (ev / "results.tsv").write_text("# seeded\n" + "".join("x\t%s\tOK\t%d\n" % (sha["u1"], 0) + "x\t%s\tOK\t%d\n" % (sha["u2"], 5) for _ in (0,)))     # u1 judged 0, u2 judged 5
+    stale = "DRC FAIL: 1 real marker (fresh drc_truth, odb 06ee51d397ee = the counted database)"
+    (lanes / "DIE-OBLIGATION.tsv").write_text("# seeded\nKV\tu4\t%s\nKV\tu5\t%s\n" % (stale, stale))
+    cache = tmp_path / "c.json"
+    names = {n: None for n in sha}
+    cache.write_text(json.dumps({"plans": {"p": {"die": "qwen_kvsys", "plan_types": names, "signed_types": {n: [] for n in ("u1", "u2", "u3", "u4")},
+                                                  "abutment_credited": {}, "designs": {}, "signed_designs": {}}}}))
+    src = "x:/ECTLK/q3__302.4x172.8/signoff.json"
+    rows = S.write([item(n, src=src, odb_sha256=sha[n], drc_router=0) for n in sha], cache, tmp_path, "now")
+    by = by_unit(rows)
+    assert [(n, by[n]["stage1"], by[n]["signed"]) for n in sha] == [(n, "yes", "yes" if n != "u5" else "no") for n in sha]
+    assert by["u4"]["die_obligation"].startswith("DRC FAIL MARK DROPPED") and by["u5"]["die_obligation"].startswith("DRC FAIL MARK DROPPED")
+    for name in ("STAGE1-SUMMARY.txt", "PUBLISHED-COUNT.txt"):
+        text = (lanes / name).read_text()
+        line = [ln for ln in text.splitlines() if ln.startswith("STRICT-DRC UNKNOWN AFTER DROP")]
+        # signed: u1 proven, u2 failed (withheld), u3 unknown never marked, u4 unknown stale-dropped; u5 is not signed: it is not counted anywhere here
+        assert line == ["STRICT-DRC UNKNOWN AFTER DROP: 2 signed units kept in the strict-DRC total are DRC unknown (no judged sweep on the counted database); 1 of these had a "
+                        "stale DRC FAIL mark dropped (die_obligation 'DRC FAIL MARK DROPPED'): the strict total is more optimistic only about those 1"], (name, line)
+    text = (lanes / "PUBLISHED-COUNT.txt").read_text()
+    assert text.index("STRICT-DRC SIGNED TOTAL") < text.index("STRICT-DRC UNKNOWN AFTER DROP")                 # shown beside the strict total
+
+
+def test_the_writer_opens_the_cited_file(tmp_path):
+    """R84 I4 / K4: the shape check accepted any 'a/b'; the writer now opens the cited file under the coord tree and stores its sha"""
+    import swap_allowed
+    import pytest
+    r2 = "2" * 64
+    idx = _index(tmp_path, [("qwen_kvsys", "a", r2)])
+    ev = _ev(tmp_path)
+    gate = lambda p: "96 nm gate PASS, 0 new markers, cited in %s" % p
+    for bad in ("lanes/evidence/NOT-THERE.tsv", "lanes/evidence/", "../outside/x.tsv", "etc/passwd"):
+        with pytest.raises(ValueError, match="does not exist as a file|cites no path|outside the coord tree"):
+            swap_allowed.append(tmp_path / "w1" / "lanes", "KV", "a", r2, gate(bad), index=idx, coord=ev)
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "x.tsv").write_text("outside the coord tree\n")
+    with pytest.raises(ValueError, match="outside the coord tree"):
+        swap_allowed.append(tmp_path / "w2" / "lanes", "KV", "a", r2, gate("../outside/x.tsv"), index=idx, coord=ev)               # a path out of the tree is not evidence
+    row, _ = swap_allowed.append(tmp_path / "w3" / "lanes", "KV", "a", r2, gate("lanes/evidence/KV-TRIM-GATE.tsv"), index=idx, coord=ev)
+    import hashlib
+    assert row.split("\t")[-2] == hashlib.sha256((ev / "lanes/evidence/KV-TRIM-GATE.tsv").read_bytes()).hexdigest() and row.split("\t")[-1] == "lanes/evidence/KV-TRIM-GATE.tsv"      # sha AND path stored
+
+
+def test_list_waiting_prints_what_the_publish_held_back(tmp_path, capsys):
+    """R84 I6: better-evidence candidates waited with no list: every publish writes lanes/CANDIDATES-WAITING.tsv; `swap_allowed.py list-waiting` prints it"""
+    import swap_allowed
+    lanes = seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    S.write([item("a", record="1" * 64, odb_sha256=X, generated="1")], cache, tmp_path, "t1")
+    S.write([item("a", record="1" * 64, odb_sha256=X, generated="1"), item("a", record="2" * 64, odb_sha256=Y, generated="2")], cache, tmp_path, "t2")
+    text = swap_allowed.waiting_text(lanes)
+    row = [ln for ln in text.splitlines() if ln.startswith("KV\ta\t")]
+    assert len(row) == 1 and row[0].split("\t")[:5] == ["KV", "a", "1" * 64, "2" * 64, Y] and "timing=no drc=no" in row[0] and row[0].endswith("NO-ROW") and row[0].split("\t")[-2] == "2"
+    S.write([item("a", record="1" * 64, odb_sha256=X, generated="1")], cache, tmp_path, "t3")                       # nothing waits any more
+    assert "no candidate is waiting" in swap_allowed.waiting_text(lanes)
+    assert "no CANDIDATES-WAITING.tsv" in swap_allowed.waiting_text(tmp_path / "nowhere")
+
+
+def test_the_cited_file_is_the_first_path_and_a_real_non_empty_evidence_file(tmp_path):
+    """review of #327: a later real path must not stand in for the first one, a zero-byte file and the ledger itself are not evidence"""
+    import swap_allowed
+    import pytest
+    r2 = "2" * 64
+    idx = _index(tmp_path, [("qwen_kvsys", "a", r2)])
+    ev = _ev(tmp_path)
+    (ev / "lanes/evidence/EMPTY.tsv").write_text("")
+    (ev / "lanes/SWAP-ALLOWED.tsv").write_text("# the ledger\n")
+    for gate, why in (("gate PASS lanes/evidence/FAKE.txt and also lanes/evidence/KV-TRIM-GATE.tsv", "FIRST path"),          # a later real token never stands in
+                      ("gate PASS lanes/evidence/FAKE.txt and also lanes/SWAP-ALLOWED.tsv", "FIRST path"),
+                      ("gate PASS cited lanes/evidence/EMPTY.tsv", "is empty"),
+                      ("gate PASS cited lanes/SWAP-ALLOWED.tsv", "is not evidence"),
+                      ("gate PASS cited, no path at all in this text", "cite")):
+        with pytest.raises(ValueError, match=why):
+            swap_allowed.append(tmp_path / "w" / "lanes", "KV", "a", r2, gate, index=idx, coord=ev)
+    row, _ = swap_allowed.append(tmp_path / "w" / "lanes", "KV", "a", r2, "gate PASS lanes/evidence/KV-TRIM-GATE.tsv, then lanes/evidence/EMPTY.tsv", index=idx, coord=ev, write=False)
+    assert row.split("\t")[-1] == "lanes/evidence/KV-TRIM-GATE.tsv"                                  # the first token is the cited one
+
+
+def test_the_coord_tree_defaults_to_the_lanes_parent_not_the_cwd(tmp_path, monkeypatch):
+    import swap_allowed
+    r2 = "2" * 64
+    idx = _index(tmp_path, [("qwen_kvsys", "a", r2)])
+    (tmp_path / "lanes" / "evidence").mkdir(parents=True)
+    (tmp_path / "lanes" / "evidence" / "G.tsv").write_text("evidence\n")
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    monkeypatch.chdir(elsewhere)                                                                       # the cwd holds no evidence: only the lanes parent does
+    row, _ = swap_allowed.append(tmp_path / "lanes", "KV", "a", r2, "gate PASS lanes/evidence/G.tsv ok", index=idx, write=False)
+    assert row.split("\t")[-1] == "lanes/evidence/G.tsv"
+
+
+def test_list_waiting_verb_rows_generated_column_and_row_exists_are_keyed_on_the_candidate(tmp_path, capsys, monkeypatch):
+    monkeypatch.setenv("COUNT_COORD_ALLOW_NONHUB", "1")
+    import swap_allowed
+    lanes = tmp_path / "lanes"
+    lanes.mkdir()
+    cand, counted = "2" * 64, "1" * 64
+    (lanes / "CANDIDATES-WAITING.tsv").write_text("# t die\tunit\tcounted\tcandidate\tdb\ttier\tgenerated\nKV\ta\t%s\t%s\t%s\ttiming=no drc=no\t2026-12-18T10:00\nKV\tb\t%s\t%s\t%s\ttiming=yes drc=yes\t7\n"
+                                                  % (counted, cand, "8" * 64, counted, "3" * 64, "9" * 64))
+    (lanes / "SWAP-ALLOWED.tsv").write_text("# h\nKV\ta\t%s\tgate text lanes/x/y\nKV\tb\t%s\tgate text lanes/x/y\n" % (cand, counted))   # a: names the candidate; b: names its COUNTED record
+    text = swap_allowed.waiting_text(lanes)
+    rows = {ln.split("\t")[1]: ln for ln in text.splitlines() if ln.startswith("KV\t")}
+    assert rows["a"].endswith("\tROW-EXISTS") and rows["b"].endswith("\tNO-ROW")                         # keyed on the candidate record, not the counted one
+    assert "2026-12-18T10:00" in rows["a"] and "\t7\t" in rows["b"]                                      # the generated column is kept
+    assert swap_allowed.main(["list-waiting", "--coord", str(tmp_path)]) == 0                          # the verb is dispatched
+    assert "ROW-EXISTS" in capsys.readouterr().out
+
+
+def test_the_append_holds_the_lock(tmp_path):
+    """review of #327: a writer that does not take the lock can interleave with another: a held lock must make add wait"""
+    import fcntl
+    import threading
+    import time
+    import swap_allowed
+    r2 = "2" * 64
+    idx = _index(tmp_path, [("qwen_kvsys", "a", r2)])
+    ev = _ev(tmp_path)
+    lanes = tmp_path / "wl" / "lanes"
+    lanes.mkdir(parents=True)
+    done = []
+    with open(lanes / ".swap-allowed.lock", "w") as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        t = threading.Thread(target=lambda: (swap_allowed.append(lanes, "KV", "a", r2, "gate PASS lanes/evidence/KV-TRIM-GATE.tsv", index=idx, coord=ev), done.append(1)), daemon=True)
+        t.start()
+        time.sleep(0.4)
+        assert not done and not (lanes / "SWAP-ALLOWED.tsv").exists()                                  # blocked while the lock is held
+    t.join(5)
+    assert done and (lanes / "SWAP-ALLOWED.tsv").exists()
+
+
+def _two_units_publish(tmp_path, capsys, second_items, ledgers=None, blank=()):
+    """publish a and b counted on r1/X and r2/X2, then again with `second_items`; returns (rows, lanes, stderr of the second publish)"""
+    lanes = seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    X2 = "6" * 64
+    S.write([item("a", record="1" * 64, odb_sha256=X, generated="1"), item("b", record="2" * 64, odb_sha256=X2, generated="1")], cache, tmp_path, "t1")
+    for u in blank:
+        _blank_the_record(lanes, u)
+    for name, text in (ledgers or {}).items():
+        (lanes / name).write_text(text)
+    capsys.readouterr()
+    rows = S.write(second_items(X2), cache, tmp_path, "t2")
+    return rows, lanes, capsys.readouterr().err
+
+
+def test_the_header_names_every_left_unit_and_every_pin_swap(tmp_path, capsys):
+    """R84 I1/I2: 'first: <unit>' hid the second unit; every unit is named by unit in the header line"""
+    rows, lanes, err = _two_units_publish(tmp_path / "left", capsys, lambda X2: [item("a", record="3" * 64, odb_sha256=Y, generated="2"), item("b", record="4" * 64, odb_sha256="7" * 64, generated="2")])
+    head = (lanes / "PUBLISHED-COUNT.txt").read_text()
+    assert "COUNTED RECORD LEFT THE CANDIDATES: 2 unit(s): KV a %s -> %s, KV b %s -> %s" % ("1" * 12, "3" * 12, "2" * 12, "4" * 12) in head
+    assert "first:" not in head.split("COUNTED RECORD LEFT")[1].split("\n")[0]
+    pins = "# seeded\nKV\ta\t%s\tpin a\nKV\tb\t%s\tpin b\n" % (Y, "7" * 64)
+    rows, lanes, err = _two_units_publish(tmp_path / "pin", capsys, lambda X2: [item("a", record="1" * 64, odb_sha256=X, generated="1"), item("a", record="3" * 64, odb_sha256=Y, generated="2"),
+                                                                           item("b", record="2" * 64, odb_sha256=X2, generated="1"), item("b", record="4" * 64, odb_sha256="7" * 64, generated="2")],
+                                          ledgers={"DIE-BOUND.tsv": pins, "DIE-FIT.tsv": fit_rows(("a", Y), ("b", "7" * 64))})
+    head = (lanes / "PUBLISHED-COUNT.txt").read_text()
+    assert "SWAP VIA DIE-BOUND PIN: 2 unit(s): KV a %s -> %s, KV b %s -> %s" % ("1" * 12, "3" * 12, "2" * 12, "4" * 12) in head
+
+
+def test_a_duplicate_die_bound_key_is_announced_and_the_last_row_wins(tmp_path, capsys):
+    """R84 K6: w457 / w517 had two rows each; the old rows only hid behind file order"""
+    dup = "# seeded\nKV\ta\t%s\told pin\nKV\ta\t%s\tnew pin\n" % (X, Y)
+    rows, lanes, err = _two_units_publish(tmp_path, capsys, lambda X2: [item("a", record="1" * 64, odb_sha256=X, generated="1"), item("a", record="3" * 64, odb_sha256=Y, generated="2"),
+                                                                       item("b", record="2" * 64, odb_sha256=X2, generated="1")], ledgers={"DIE-BOUND.tsv": dup, "DIE-FIT.tsv": fit_rows(("a", Y))})
+    assert "DIE-BOUND DUPLICATE KEYS (the last row wins): KV a %s -> %s" % (X[:12], Y[:12]) in err
+    assert "DIE-BOUND DUPLICATE KEYS: 1 unit(s): KV a %s -> %s" % (X[:12], Y[:12]) in (lanes / "PUBLISHED-COUNT.txt").read_text()
+    assert by_unit(rows)["a"]["odb_sha256"] == Y                                                                     # the last row won
+    same = "# seeded\nKV\ta\t%s\tpin\nKV\ta\t%s\tsame pin again\n" % (X, X)                                           # a repeated identical row is not a conflict
+    rows, lanes, err = _two_units_publish(tmp_path / "same", capsys, lambda X2: [item("a", record="1" * 64, odb_sha256=X, generated="1"), item("b", record="2" * 64, odb_sha256=X2, generated="1")],
+                                          ledgers={"DIE-BOUND.tsv": same})
+    assert "DUPLICATE KEYS" not in err
+
+
+def test_a_unit_whose_database_is_set_after_the_pick_is_not_a_left_alarm():
+    """R84 K11: w515 printed COUNTED RECORD LEFT every hour: SIGNED-VERIFIED writes its counted database AFTER the pick, so the pick-time database differs.
+    The filter runs on the final rows of the real publish (the header test above publishes through S.write); here its rule, unit by unit"""
+    left = [("QC", "w515", X[:12], "", X), ("KV", "a", "1" * 12, "3" * 12, X), ("KV", "b", "2" * 12, "4" * 12, ""), ("KV", "gone", "5" * 12, "6" * 12, X), ("KV", "c", "7" * 12, "8" * 12, "")]
+    rows = [dict(die="QC", unit="w515", odb_sha256=X), dict(die="KV", unit="a", odb_sha256=Y), dict(die="KV", unit="b", odb_sha256=X), dict(die="KV", unit="c", odb_sha256="")]
+    assert S.drop_false_left(left, rows) == left[1:]            # w515 still carries its counted database: dropped; a moved to Y: kept; b has no counted database: kept; gone has no row: kept
+    assert S.drop_false_left([], rows) == []
+
+
+def test_the_w515_shape_through_the_real_publish_is_not_a_left_alarm(tmp_path, capsys):
+    """review of #324 S1: the false alarm needs the real shape: every routed record of the unit is held, the unit is signed, the only unheld candidate is a hash-less
+    signed export (so the basis is SIGNOFF and the pick-time database is Z), and SIGNED-VERIFIED writes the counted database X AFTER the pick.  Deleting the
+    drop_false_left call must turn this red"""
+    Z = "9" * 64
+    lanes = seed_required_ledgers(tmp_path)
+    (lanes / "COUNT-DO-NOT-COUNT.tsv").write_text("db:%s\tHOLD\tKNOWN-DEFECT[C-SUPERSEDED-EXPORT] replaced ODB %s\n" % (Y, Y))
+    (lanes / "SIGNED-VERIFIED.tsv").write_text("# seeded\nKV\ta\t%s\tyes\t0\tPASS\ta\n" % X)
+    (lanes / "SHORT-SCAN.tsv").write_text("%s\t0\tseeded\n" % X)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    held = item("a", record="ra", odb_sha256=Y)
+    signed = dict(die="qwen_kvsys", element="a", source="INDEX", routed_evidence=False, record="", odb_sha256=Z, signed_off=True)
+    S.write([held, signed], cache, tmp_path, "t1")
+    capsys.readouterr()
+    rows = S.write([held, signed], cache, tmp_path, "t2")
+    a, err = by_unit(rows)["a"], capsys.readouterr().err
+    assert a["odb_sha256"] == X and a["record"] == ""                                      # the published row carries the verified database, blank record (the w515 row)
+    assert "LEFT THE CANDIDATES" not in err and "LEFT THE CANDIDATES" not in (lanes / "PUBLISHED-COUNT.txt").read_text()
+
+def test_a_lanes_ledger_is_not_swap_evidence(tmp_path):
+    """follow-up of #327 nit: DIE-BOUND.tsv (a ledger by another name) was accepted as the cited evidence"""
+    import swap_allowed
+    import pytest
+    r2 = "2" * 64
+    idx = _index(tmp_path, [("qwen_kvsys", "a", r2)])
+    ev = _ev(tmp_path)
+    (ev / "lanes" / "DIE-BOUND.tsv").write_text("# a ledger\n")
+    with pytest.raises(ValueError, match="is not evidence"):
+        swap_allowed.append(tmp_path / "w" / "lanes", "KV", "a", r2, "gate PASS lanes/DIE-BOUND.tsv ok", index=idx, coord=ev)
+
+
+def test_the_evidence_allow_list_and_a_real_file_outside_the_tree(tmp_path):
+    """follow-up (COORD review of #340): allow-list lanes/evidence/ and lanes/posts/ instead of denying two-part paths; a byte copy of a ledger under evidence/, lanes/sub/X
+    and ./DIE-BOUND.tsv at the coord root are refused; a REAL file above the tree is refused as outside (kills the swap_allowed path-escape mutant directly)"""
+    import swap_allowed
+    import pytest
+    r2 = "2" * 64
+    idx = _index(tmp_path, [("qwen_kvsys", "a", r2)])
+    root = tmp_path / "coord"
+    for d in ("lanes/evidence/X", "lanes/posts", "lanes/sub", "other"):
+        (root / d).mkdir(parents=True)
+    (root / "lanes" / "DIE-BOUND.tsv").write_text("# a ledger\nKV\tu\tdb\n")
+    (root / "lanes/evidence/X/copy.txt").write_bytes((root / "lanes" / "DIE-BOUND.tsv").read_bytes())       # a byte copy of the ledger under evidence/
+    (root / "lanes/sub/f.txt").write_text("not under evidence\n")
+    (root / "other/f.txt").write_text("not under lanes\n")
+    (root / "DIE-BOUND.tsv").write_text("root ledger\n")
+    (root / "lanes/evidence/X/ok.txt").write_text("real evidence\n")
+    (root / "lanes/posts/ok.md").write_text("a post\n")
+    (tmp_path / "above.txt").write_text("a real file above the coord tree\n")
+    for cite, why in (("lanes/evidence/X/copy.txt", "byte copy of the ledger"), ("lanes/sub/f.txt", "must live under lanes/evidence/ or lanes/posts/"),
+                      ("other/f.txt", "must live under"), ("./DIE-BOUND.tsv", "must live under"), ("lanes/DIE-BOUND.tsv", "must live under"),
+                      ("../above.txt", "outside the coord tree")):                                           # a REAL file above the tree
+        with pytest.raises(ValueError, match=why):
+            swap_allowed.append(tmp_path / "w" / "lanes", "KV", "a", r2, "gate PASS %s ok" % cite, index=idx, coord=root)
+    for cite in ("lanes/evidence/X/ok.txt", "lanes/posts/ok.md"):
+        row, _ = swap_allowed.append(tmp_path / "w" / "lanes", "KV", "a", r2, "gate PASS %s ok" % cite, index=idx, coord=root, write=False)
+        assert row.split("\t")[-1] == cite
+
+
+
+def test_first_count_requests_scan_and_retries_until_result(tmp_path):
+    lanes = seed_required_ledgers(tmp_path)
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    db = "b" * 64
+    items = [item("b", record="a" * 64, odb_sha256=db)]
+
+    def publish():
+        rows = S.write(items, cache, tmp_path, "now")
+        assert by_unit(rows)["b"]["stage1"] == "yes"
+        return (lanes / "PIN-SCAN-WANTED.tsv").read_text().splitlines()[1:]
+
+    expected = ["qwen_kvsys\tb\t" + db]
+    assert publish() == expected
+    assert publish() == expected
+    directory = lanes / T.PIN_SWEEP
+    directory.mkdir(parents=True)
+    result = directory / (db + ".json")
+    result.write_text('{"shorts":0}')
+    assert publish() == expected  # scanner did not inspect pins
+    result.write_text('{"shorts":0,"pin_shapes":11}')
+    assert publish() == []
+
+
+def test_scan_requests_follow_counted_odb_and_keep_gate_requests():
+    def row(unit, sha, die="HEAD", stage="yes"):
+        return dict(die=die, unit=unit, odb_sha256=sha, stage1=stage)
+
+    old, new, held, failed = [c * 64 for c in "abcd"]
+    items = [dict(die="s81", element="hold", odb_sha256=held, reason=T.NO_PIN_PAIR)]
+    rows = [row("swap", new), row("alias", new), row("shared", held),
+            row("bad", failed), row("parked", "e" * 64, "HBM"), row("missing", ""),
+            row("invalid", "xyz"), row("pending", "f" * 64, stage="no")]
+    assert S.publish_scan_requests(items, rows, {old: 0, failed: 1}) == [
+        ("s81", "hold", held), ("s81_head", "swap", new)]

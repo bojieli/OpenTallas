@@ -4965,11 +4965,12 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
         tcl.append(f"place_inst -name {inst} -location {{{max(0.0, x):.3f} {max(0.0, y):.3f}}} -status PLACED")
     tcl += [f"set_wire_rc -signal -resistance {wire_r:.6e} -capacitance {wire_c:.6e}",
             f"set_wire_rc -clock -resistance {wire_r:.6e} -capacitance {wire_c:.6e}",
-            "estimate_parasitics -placement",
             f"create_clock -name vclk -period {die_sta.PERIOD_PS}",
             f"set_driving_cell -lib_cell {BUF} -pin Y [get_ports root]",
             "set_input_delay 0 -clock vclk [get_ports root]",
             f"set_load {TAP_LOAD_FF} [all_outputs]",
+            # Apply port loads before RC estimation so the last wire stays in the delay model.
+            "estimate_parasitics -placement",
             "set_output_delay 0 -clock vclk [all_outputs]",
             # FLOW-ONEMODEL-2: both source edges at every tap and clock cell (polarity-resolved, clock_edge_readout)
             *clock_edge_readout(v, "/work/clock/arr_$::env(CORNER).txt", period=str(die_sta.PERIOD_PS),

@@ -1080,9 +1080,10 @@ def container_mount_text(timeout=None):
     return r.stdout
 
 
+REPLICATING = re.compile(r"^.+\.replicating-[0-9]+$")      # ot-tree-replicate stage dir: <final path>.replicating-<pid>
 SEALED_MARKERS = (".fork.json", "sealed.json", "SHA256SUMS")      # a tree root (or any ancestor below the lane dir) holding one is a sealed source / reference tree
 RECENT_MIN = float(os.environ.get("OT_GUARD_RECENT_MIN", "15"))
-RECENT_CTIME = os.environ.get("OT_GUARD_RECENT_CTIME", "1") != "0"      # FLEET-FIX 12-17: the recent-write scan tests ctime as well as mtime
+RECENT_CTIME = os.environ.get("OT_GUARD_RECENT_CTIME", "0") == "1"      # FLEET-FIX 12-17: the recent-write scan tests ctime as well as mtime
 # The copied-data window (a ctime move that is NOT a plain write: cp -p / cp -a / rsync -a / tar x / hard-link restore / chmod / rename, i.e. ctime more than
 # RECENT_CTIME_SKEW_S AHEAD of mtime) is wider than the mtime window: three hourly sweep cycles (PR-REVIEW-175 round 2).  A plain write moves ctime together with
 # mtime, so it is idle after RECENT_MIN as before.  Beyond the window only a lease / .ot-keep-until protects copied data.  OT_GUARD_RECENT_CTIME_MIN overrides;
@@ -1106,7 +1107,41 @@ def sealed_file_refusal(t):
     return None
 
 
-def sealed_refusal(t):
+PARTIAL_HOLD_TTL_S = float(os.environ.get("OT_GUARD_PARTIAL_TTL_S", "5"))
+_PARTIAL_HOLD = {}       # partial dir -> (monotonic stamp, partial dir mtime_ns, answer): one fresh process scan per partial per TTL, not one per file inside it
+
+
+def _partial_mtime(partial):
+    try:
+        return os.stat(partial).st_mtime_ns
+    except OSError:
+        return None
+
+
+def _partial_holder(partial, ptext=None):
+    """Who holds a `*.replicating-<pid>` partial.  Two sources, either one refuses:
+      * a caller-supplied ptext (an ADDITION, never a substitute: callers pass a /proc snapshot taken at batch start or a 20 s cached one, which cannot see
+        a holder that started later and has no fail-closed 'cannot read other users processes' signal; an empty or stale ptext hides nothing);
+      * a fresh process scan.  ot-autoclean asks once per FILE (~70 ms per fresh scan: hours for a 67 GB partial), so this answer is kept for
+        PARTIAL_HOLD_TTL_S seconds per partial dir, and dropped as soon as the partial dir's mtime moves (a resumed rsync adds entries at its top level).
+    RESIDUAL, accepted and tested: a holder that starts inside the TTL window without touching the partial dir's own entries is not seen until the window
+    ends (<= PARTIAL_HOLD_TTL_S, default 5 s).  ot-delete re-scans fresh right before it deletes; ot-autoclean does not, so for that caller this window is
+    the whole protection against an rsync resumed into an old partial."""
+    if ptext is not None:
+        held = live_usage_refusal(partial, ptext)
+        if held:
+            return held
+    now = time.monotonic()
+    mt = _partial_mtime(partial)
+    hit = _PARTIAL_HOLD.get(partial)
+    if hit is not None and now - hit[0] < PARTIAL_HOLD_TTL_S and hit[1] == mt:
+        return hit[2]
+    held = live_usage_refusal(partial, fresh=True)      # a fresh process list: the 20 s cache could miss an rsync started a moment ago
+    _PARTIAL_HOLD[partial] = (time.monotonic(), mt, held)
+    return held
+
+
+def sealed_refusal(t, ptext=None):
     """COORD 12-06 safety: never delete a sealed-source tree or anything inside one.  Markers: .fork.json, sealed.json, SHA256SUMS at the tree root (checked on t
     and every ancestor below /srv/<scratch>/claude/<lane>), plus any path through tree_mat/source_*."""
     sf = sealed_file_refusal(t)
@@ -1115,7 +1150,22 @@ def sealed_refusal(t):
     if "/tree_mat/source_" in t + "/":
         return "inside tree_mat/source_* (sealed source)"
     parts = t.split("/")
+    # FLEET-FIX 12-18 (COORD, DISK-EPYC10): a failed or misdirected ot-tree-replicate partial `<tree>.replicating-<pid>` COPIES the source root's .fork.json /
+    # .src-manifest.*, so it read as a sealed tree for ever (67 GB on epyc7).  Markers AT or BELOW the shallowest `*.replicating-<digits>` component are ignored
+    # when no process names or holds that partial; markers on any ancestor ABOVE it (a sealed COMPLETED tree) and the completed `tree` beside it still refuse.
+    skip_from = None
+    for n in range(5, len(parts) + 1):
+        if REPLICATING.match(parts[n - 1]):
+            skip_from = n
+            break
+    if skip_from is not None:
+        partial = "/".join(parts[:skip_from])
+        held = _partial_holder(partial, ptext)
+        if held:
+            return "sealed source tree partial %s is in use (%s)" % (partial, held)
     for n in range(len(parts), 4, -1):          # t itself .. the lane dir (/srv/<scratch>/claude/<lane> = 5 parts incl. leading '')
+        if skip_from is not None and n >= skip_from:
+            continue
         d = "/".join(parts[:n])
         for m in SEALED_MARKERS:
             if os.path.isfile(os.path.join(d, m)) and d != "/".join(parts[:4]):
@@ -1175,7 +1225,7 @@ def recent_guard_mode():
     return "mtime+ctime" if RECENT_CTIME else "mtime-only"
 
 
-def recent_write_refusal(t, minutes=None, timeout=None):
+def recent_write_refusal(t, minutes=None, timeout=None, marks=None):
     """blind-spot insurance (not an age rule): a file under t written in the last 15 min (mtime) means a job we mis-see is still writing; an idle dir passes after 15 min.
     FLEET-FIX 12-17: a file whose ctime moved without a plain write (ctime more than 60 s ahead of mtime: copy, restore, link, chmod, rename) is refused for 180 min.
     A plain write is NOT covered for 180 min: its ctime moves with its mtime.
@@ -1186,7 +1236,8 @@ def recent_write_refusal(t, minutes=None, timeout=None):
     COORD 12-17 (PR #154): a walk find could not finish (an unreadable dir, a vanished dir) read as "idle"; it is repeated as root (run_find) and refuses
     when that fails too."""
     mins = RECENT_MIN if minutes is None else minutes
-    want_marks = os.path.isdir(t) and not os.path.islink(t) and not _below_keep_floor(t)   # under the floor every marker is void: no walk for them
+    marks = KEEP_MARKERS if marks is None else marks      # OWNER RULE 6 (12-06, COORD 12-18): a marker below the target keeps nothing unless OT_GUARD_KEEP_MARKERS=1
+    want_marks = marks and os.path.isdir(t) and not os.path.islink(t) and not _below_keep_floor(t)   # under the floor every marker is void: no walk for them
     if mins <= 0 and not want_marks:
         return None
     cap = RECENT_SCAN_S if timeout is None else timeout
@@ -1267,7 +1318,7 @@ def canon_text(text):
 #   No kit root: nothing changes.  The target's own recency / liveness stays the other checks' job.  FAIL CLOSED (COORD 12-17): a walk that cannot
 #   finish even as root (run_find), a timeout, no docker answer, no process path list or an unlistable kit refuses, with the cause in the reason.
 KIT_SCOPE = "kit-scope"
-KIT_SCOPE_RECENT_H = 48.0
+KIT_SCOPE_RECENT_H = float(os.environ.get("OT_GUARD_KIT_RECENT_H", "0"))      # 0 = no age hold (owner rule 6); 48 restores the 12-17 rule
 KIT_SCOPE_MAX_UP = 7                 # COORD 12-17: <kit>/run/results/<tool>/<design>/base/<file> is 6 below the kit
 KIT_SCOPE_CACHE_S = 20.0             # the recent-file memory: it only ever REFUSES (a recent file seen in the last walk, re-checked by lstat), never allows
 KIT_LIVE_MAX_AGE_S = 5.0             # the oldest process scan / container mount list the kit check accepts (a supplied ptext older than this is rescanned)
@@ -1309,7 +1360,7 @@ def _under(p, d):
 
 
 def _in_window(mt, now):
-    return now - KIT_SCOPE_RECENT_H * 3600 < mt <= now + 1
+    return KIT_SCOPE_RECENT_H > 0 and now - KIT_SCOPE_RECENT_H * 3600 < mt <= now + 1
 
 
 def _kit_link_refusal(link, k, now):
@@ -1345,8 +1396,10 @@ def _kit_recent(k, t, now, cap, ev):
             pass
     ev["cache"] = "walk"
     cut = now - KIT_SCOPE_RECENT_H * 3600      # window (cut, now]: a file dated in the future (skewed clock, restored archive) is not a recent write
-    r, err = run_find([k, "(", "-samefile", t, "-prune", ")", "-o", "(", "-type", "l", "-printf", "L%p\\0", ")", "-o",
-                       "(", "-type", "f", "-newermt", "@%d" % int(cut), "!", "-newermt", "@%d" % (int(now) + 1), "-printf", "R%p\\0", "-quit", ")"], cap, ev)
+    expr = [k, "(", "-samefile", t, "-prune", ")", "-o", "(", "-type", "l", "-printf", "L%p\\0", ")"]
+    if KIT_SCOPE_RECENT_H > 0:
+        expr += ["-o", "(", "-type", "f", "-newermt", "@%d" % int(cut), "!", "-newermt", "@%d" % (int(now) + 1), "-printf", "R%p\\0", "-quit", ")"]
+    r, err = run_find(expr, cap, ev)
     if err:
         return None, err
     links = []
@@ -1426,6 +1479,232 @@ def kit_live_refusal(target, ptext=None, mounts=None, levels=None):
         why = _kit_live(k, t, live, mounts)
         if why:
             return "%s: %s" % (KIT_SCOPE, why)
+    return None
+
+
+# KIT-CONSUMER (COORD 12-18, replaces the 48 h hold by STATE; owner rule 6: only a running thing keeps a path).  A kit root K above the target is held by:
+#   (1) a LIVE STAGE-2 HOLDER: K/.stage2-queue.lock is held (read from /proc/locks: nothing is locked by the probe; stage2_queue.sh takes the lock after the stage-1 record
+#       wait and holds it for the whole stage 2; a holder the process scan cannot see -- another user, another namespace -- still shows here).  A held lock protects whatever
+#       the queue log says (the holder is RUNNING, owner rule 6); the log's terminal state is only recorded in the evidence.  Checked for every kit root ABOVE, AT or BELOW
+#       (<= KIT_CONSUMER_DEPTH levels) a directory target;
+#   (2) a LIVE UNIT NAMING THE KIT: a process command line or container mount that names K (ot-run / ot-heavy / stage2_close.py --kit K / --base K/...).
+# stage2_queue.sh marks a step done in these ways, all TERMINAL: K/s2close/S2CLOSE.json exists (stage 2 finished), K/.no_stage2 exists, or the last STAGE2-QUEUE line of a
+# *.queue.log says "stage2_close exit N", "dropped from stage 2", "HELD by", "already went through stage 2", "no routed database" or "gives the kit up".  A
+# non-terminal queue log whose holder is dead (lock free, nothing names the kit) keeps NOTHING: a queued step with no running holder is not a consumer (rule 6).
+S2_TERMINAL = ("stage2_close exit", "dropped from stage 2", "HELD by", "already went through stage 2", "no routed database", "gives the kit up")
+S2_LOCK = ".stage2-queue.lock"
+
+
+def stage2_terminal(k):
+    """True when stage 2 of kit k is finished or dropped: S2CLOSE.json / .no_stage2 exist, or the last STAGE2-QUEUE line of a *.queue.log is terminal"""
+    if os.path.lexists(os.path.join(k, "s2close", "S2CLOSE.json")) or os.path.lexists(os.path.join(k, ".no_stage2")):
+        return True
+    last = None
+    try:
+        for n in sorted(os.listdir(k)):
+            if not n.endswith(KIT_MARK_SUFFIX):
+                continue
+            try:
+                with open(os.path.join(k, n), "rb") as fh:
+                    fh.seek(0, os.SEEK_END)
+                    fh.seek(max(0, fh.tell() - 65536))
+                    for ln in fh.read().decode("utf-8", "replace").splitlines():
+                        if "STAGE2-QUEUE" in ln:
+                            last = ln
+            except OSError:
+                continue
+    except OSError:
+        return False
+    return bool(last) and any(x in last for x in S2_TERMINAL)
+
+
+KIT_CONSUMER_DEPTH = 4               # how far below a directory target the kit roots are looked for
+KIT_CONSUMER_MAX_DIRS = 2000000      # PR-REVIEW-276 R2: the walk is cheap (48,000 dirs in 0.26 s); past this many dirs, or KIT_CONSUMER_WALK_S seconds, the held locks are tested directly
+KIT_CONSUMER_WALK_S = 5.0
+KIT_CONSUMER_MAX_UNRESOLVED = 50     # held locks on the target's device no readable descriptor shows: looked up by inode in the tree up to this many, else refuse
+
+
+def _proc_lock_rows(path="/proc/locks"):
+    """[(pid, (major, minor, inode))] of every lock in /proc/locks (flock, POSIX, OFD: same token); device major:minor is HEX, the inode decimal.  None when unreadable"""
+    out = []
+    try:
+        with open(path) as fh:
+            for ln in fh:
+                f = ln.split()
+                for i, tok in enumerate(f):
+                    if tok.count(":") == 2 and all(re.fullmatch(r"[0-9a-fA-F]+", x) for x in tok.split(":")) and i >= 1 and f[i - 1].isdigit():
+                        mj, mn, ino = tok.split(":")
+                        out.append((int(f[i - 1]), (int(mj, 16), int(mn, 16), int(ino))))
+                        break
+    except OSError:
+        return None
+    return out
+
+
+def _proc_locks(path="/proc/locks"):
+    """{(major, minor, inode)} of every file with a lock held anywhere on the host (/proc/locks), or None when it cannot be read"""
+    rows = _proc_lock_rows(path)
+    return None if rows is None else {k for _p, k in rows}
+
+
+def stage2_lock_held(k, locks=None):
+    """True when K/.stage2-queue.lock is held by a live holder.  NON-INTRUSIVE (PR-REVIEW-276): the lock file's inode is looked up in /proc/locks; nothing is locked here,
+    so a probe that lands while stage2_queue.sh runs its own `flock -n` cannot make that run drop its stage 2 ("already has a stage-2 holder").  An absent lock file is not
+    held; /proc/locks unreadable with a lock file present is HELD (fail closed)."""
+    p = os.path.join(k, S2_LOCK)
+    try:
+        st = os.stat(p)
+    except OSError:
+        return False
+    held = _proc_locks() if locks is None else locks
+    if held is None:
+        return True
+    return (os.major(st.st_dev), os.minor(st.st_dev), st.st_ino) in held
+
+
+def held_stage2_kits(rows=None, proc="/proc"):
+    """-> ([kit dir of every held .stage2-queue.lock], [(major, minor, inode) of held locks no readable fd could be matched to], unlistable pid count), found WITHOUT walking any
+    tree.  The pid column of /proc/locks is NOT trusted (PR-REVIEW-276 R3: stage2_queue.sh does `exec {fd}>lock; flock -n $fd`: the flock(1) CHILD takes the lock and exits,
+    the shell keeps the open file, so the row's pid is dead): every readable /proc/<pid>/fd is scanned for a descriptor whose (st_dev, st_ino) is a held lock's and whose
+    path is named .stage2-queue.lock ("(deleted)" suffix stripped).  A held lock no readable descriptor matches (a root-owned container, an unlistable pid) is returned
+    in the second list.  None when /proc/locks cannot be read."""
+    rows = _proc_lock_rows() if rows is None else rows
+    if rows is None:
+        return None
+    wanted = {k for _p, k in rows}
+    found, other, unlistable = {}, set(), 0
+    try:
+        pids = [d for d in os.listdir(proc) if d.isdigit()]
+    except OSError:
+        return None
+    for pid in pids:
+        try:
+            fds = os.listdir("%s/%s/fd" % (proc, pid))
+        except OSError:
+            unlistable += 1
+            continue
+        for fd in fds:
+            p = "%s/%s/fd/%s" % (proc, pid, fd)
+            try:
+                st = os.stat(p)
+                key = (os.major(st.st_dev), os.minor(st.st_dev), st.st_ino)
+                if key not in wanted:
+                    continue
+                real = os.readlink(p).replace(" (deleted)", "")
+            except OSError:
+                continue
+            if os.path.basename(real) == S2_LOCK:
+                found[key] = os.path.dirname(real)
+            else:
+                other.add(key)
+    unresolved = sorted(wanted - set(found) - other)
+    return sorted(set(found.values())), unresolved, unlistable
+
+
+def kits_at_or_below(t):
+    """-> (kit roots at or below directory t down to KIT_CONSUMER_DEPTH levels, True when the walk was cut off: more than KIT_CONSUMER_MAX_DIRS directories or
+    KIT_CONSUMER_WALK_S seconds).  Never follows a symlink."""
+    out, n = [], [0]
+    t_end = time.monotonic() + KIT_CONSUMER_WALK_S
+
+    def walk(d, depth):
+        n[0] += 1
+        if n[0] > KIT_CONSUMER_MAX_DIRS or (n[0] % 1024 == 0 and time.monotonic() > t_end):
+            n[0] = KIT_CONSUMER_MAX_DIRS + 1
+            return
+        if n[0] > KIT_CONSUMER_MAX_DIRS:
+            return
+        if is_kit_root(d):
+            out.append(d)
+        if depth >= KIT_CONSUMER_DEPTH:
+            return
+        try:
+            with os.scandir(d) as it:
+                subs = [e.path for e in it if e.is_dir(follow_symlinks=False)]
+        except OSError:
+            return
+        for s in subs:
+            walk(s, depth + 1)
+    t = t.rstrip("/")
+    if os.path.isdir(t) and not os.path.islink(t):
+        walk(t, 0)
+    return out, n[0] > KIT_CONSUMER_MAX_DIRS
+
+
+def kit_consumer_refusal(t, ptext=None, mounts=None, fresh=False):
+    """-> "kit-consumer: ..." when (a) a kit root AT or BELOW the directory target (the kit itself, or its parent such as <lane>/relay) has a live stage-2 holder, or (b) a kit root
+    ABOVE the target has one or is named by a live process / container (see the block above), else None.  A held lock protects whatever the queue log says: the holder is
+    RUNNING (rule 6).  fresh: a process scan taken now (ot_sweep / ot-delete repeat this check right before the delete)."""
+    ev = EVID.setdefault("kit_consumer", {})
+    t = t.rstrip("/")
+    inner, capped = kits_at_or_below(t)
+    locks = _proc_locks()
+    res = held_stage2_kits()      # the descriptor scan (0.014 s): it sees a holder whose lock FILE was unlinked (readlink "... (deleted)"), which a stat of the lock path cannot (PR-REVIEW-276 R4)
+    if res is not None:
+        for hk in res[0]:
+            if _under(hk, t):
+                ev.update(kit=hk, result="lock-inside (fd scan)", terminal=stage2_terminal(hk))
+                return "kit-consumer: stage-2 holder alive on kit %s inside the target (found through the holder's open lock descriptor)" % hk
+            if _under(t, hk):
+                ev.update(kit=hk, result="lock (fd scan)", terminal=stage2_terminal(hk))
+                return "kit-consumer: stage-2 holder alive on kit %s above the target (found through the holder's open lock descriptor)" % hk
+    if capped:
+        # the walk was cut off: test the held stage-2 locks directly (no tree walk) and KEEP the kits the partial walk found (they are checked below).  Refuse when a held
+        # .stage2-queue.lock is at or below the target, or when a held lock on the target's device cannot be matched to any readable descriptor (fail closed, with an alert)
+        ev["capped"] = True
+        if res is None:
+            msg = "kit-consumer: %s is too big to walk (cap %d dirs / %g s) and /proc/locks cannot be read: cannot tell whether a stage-2 holder is inside (fail closed)" % (t, KIT_CONSUMER_MAX_DIRS, KIT_CONSUMER_WALK_S)
+            guard_alert(msg)
+            return msg
+        held, unresolved, unlistable = res
+        try:
+            sd = os.stat(t).st_dev
+            tdev = (os.major(sd), os.minor(sd))
+        except OSError:
+            tdev = None
+        same = [u for u in unresolved if tdev is None or (u[0], u[1]) == tdev]
+        if same:
+            # held locks on the target's device that no readable descriptor shows (a root-owned container, an unlistable pid): most are unrelated, so ask whether any of THEM
+            # is a file inside the target (find -inum, one pass); a hit, a find that cannot finish or too many to ask about refuses, loudly
+            inums = sorted({u[2] for u in same})
+            fev = {}
+            why = None
+            if len(inums) > KIT_CONSUMER_MAX_UNRESOLVED:
+                why = "%d held locks on its device cannot be matched to a readable process descriptor (too many to look up)" % len(inums)
+            else:
+                expr = []
+                for n in inums:
+                    expr += (["-o"] if expr else []) + ["-inum", str(n)]
+                r, err = run_find([t, "-xdev", "(", *expr, ")", "-printf", "%p\\0", "-quit"], RECENT_SCAN_S, fev)      # -xdev: an equal inode number on a mount below the target is not the lock
+                if err:
+                    why = "%d held lock(s) on its device cannot be matched to a readable process descriptor and the look-up for them in the tree failed (%s)" % (len(inums), err)
+                elif r.stdout.strip("\0"):
+                    why = "a lock file %s inside it is held by a process no readable descriptor shows" % r.stdout.split("\0")[0][:200]
+            if why:
+                msg = "kit-consumer: %s is too big to walk and %s (%d pids unlistable): cannot tell whether a stage-2 holder is inside (fail closed)" % (t, why, unlistable)
+                ev.update(result="unresolved lock", unresolved=len(inums))
+                guard_alert(msg)
+                return msg
+    for k in inner:
+        if stage2_lock_held(k, locks):
+            ev.update(kit=k, result="lock-inside", terminal=stage2_terminal(k))
+            return "kit-consumer: stage-2 holder alive on kit %s inside the target (%s is held)" % (k, S2_LOCK)
+    kits = [k for k in kit_roots_of(t) if k != t]
+    txt = None
+    for k in kits:
+        if stage2_lock_held(k, locks):
+            ev.update(kit=k, result="lock", terminal=stage2_terminal(k))
+            return "kit-consumer: stage-2 holder alive on kit %s (%s is held)" % (k, S2_LOCK)
+        if txt is None:
+            pt = ptext if ptext is not None else live_text(ttl=0 if fresh else 20)
+            m = mounts if mounts is not None else container_mount_text()
+            if m is None:
+                ev["result"] = "no docker answer"
+                return "kit-consumer: docker did not answer: cannot tell whether a container uses kit %s (retried next pass)" % k
+            txt = canon_text(str(pt) + "\n" + m)
+        if names_path(txt, canon(k)):
+            ev.update(kit=k, result="named")
+            return "kit-consumer: a running process or container names kit %s" % k
     return None
 
 
@@ -1665,6 +1944,10 @@ def refuse(target, protected=None, ptext=None, why_list=None, current=None, allo
     return why
 
 
+# OWNER RULE 6 (12-06) + COORD 12-18: only a RUNNING process / container keeps a path.  The .ot-keep-until marker (target, ancestors, below a dir target), the 48 h kit
+# recency hold and the copied-data ctime clause are OFF in the default path; OT_GUARD_KEEP_MARKERS=1, OT_GUARD_KIT_RECENT_H=48 and OT_GUARD_RECENT_CTIME=1 restore them
+# (tests, emergencies).  A kit between steps is held by its STATE (kit_consumer_refusal), not by an age.
+KEEP_MARKERS = os.environ.get("OT_GUARD_KEEP_MARKERS", "0") == "1"
 KEEP_MARK = _omm.KEEP_MARK        # R34-1209 (COORD, DIE-S81-KV t2_att bind loss): a result dir an owner has not exported yet
 KEEP_MAX_S = _omm.KEEP_MAX_S     # bounded: the marker never protects for more than 48 h from its own mtime (disk never blocks, OWNER 12-06)
 # OPS-LANE 12-14 (COORD): the floor was 150 GB, which on hosts at 87-98 % used voided EVERY marker (epyc8 MERGED-DRC-2/mdrc8 swept with a lane marker to 12-28,
@@ -2059,13 +2342,14 @@ def _refuse_running_only(target, ptext=None):
         return "symlink or realpath differs"
     if len([x for x in t.split("/") if x]) < 5:
         return "too shallow to be a job folder"
-    sr_ = sealed_refusal(t)
+    sr_ = sealed_refusal(t, ptext)
     if sr_:
         return sr_
     rp = os.path.realpath(ab)            # markers are read on the real filesystem path (canon() maps every scratch root to scratch2)
-    km_ = keep_marker_refusal(rp) or ancestor_keep_refusal(rp)
-    if km_:
-        return km_
+    if KEEP_MARKERS:
+        km_ = keep_marker_refusal(rp) or ancestor_keep_refusal(rp)
+        if km_:
+            return km_
     cd_ = counted_db_refusal(t)
     if cd_:
         return cd_
@@ -2078,6 +2362,9 @@ def _refuse_running_only(target, ptext=None):
     rw_ = recent_write_refusal(rp)
     if rw_:
         return rw_
+    kc_ = kit_consumer_refusal(rp, ptext)
+    if kc_:
+        return kc_
     return kit_scope_refusal(rp, ptext)      # last: the target's own checks first, then the kit around it (KIT-SCOPE 12-17)
 
 

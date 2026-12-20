@@ -40,6 +40,33 @@
 #                       PDK. See docs/REPRODUCIBILITY.md tiers 2 and 3.
 #   * the gate board -- runs here for its OUTPUT, not its exit code: it exits 1
 #                       by design while any terminal gate fails, and 3 of 4 do.
+#   * tools/die_plan, tools/fleet, tools/autopilot
+#                    -- NOT RUN HERE, and until 12-16 their absence was not in this
+#                       list at all, which is why nobody priced it: "CI is green"
+#                       has never been evidence for those three directories, and
+#                       essentially every pull request opened against this repo on
+#                       12-16 lives in them.  pyproject's testpaths = ["tests"]
+#                       hides it a second time, so a bare `pytest` misses them too.
+#                       They are gated only by tools/fleet/ot-push-main, which runs
+#                       the sibling test_<stem>*.py of each changed file -- so a
+#                       module whose tests do not share its stem, and any change to
+#                       this file or to pyproject.toml, is selected by NOTHING.
+#                       Measured on f691df88af0, sharded by test file:
+#                         tools/fleet      3,009 tests,    12 failed,  146 s, 0.68 GB
+#                         tools/autopilot  5,694 tests,   240 failed,  137 s, 1.01 GB
+#                         tools/die_plan  19,963 tests,   265 failed + 64 errors,
+#                                          1,385 s longest shard of 16, 5.53 GB peak
+#                       Being added in sequence (PY-FLOOR-1 is step 0 of that work).
+#                       Two prerequisites, both measured, before die_plan can join:
+#                         - ONE test, test_core_infra_a0_optin.py::
+#                           test_iv_default_outputs_byte_identical_to_base, peaks at
+#                           5.61 GB of the 5.62 GB shard total (next heaviest FILE of
+#                           150: 0.43 GB).  It greps every JSON blob of a historical
+#                           commit.  On a shallow checkout it SKIPS SILENTLY instead,
+#                           so neither the memory nor the coverage ever shows up.
+#                         - 362 die_plan test files decide privately, through which()
+#                           guards, whether they run.  A skip is acceptable only when
+#                           the run says out loud how many it skipped and why.
 #
 # When the runtime isolation bug is fixed, add tests/runtime as its own job.
 
@@ -68,7 +95,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12'
 
       - name: Install runtime dependency
         run: python -m pip install --upgrade pip 'numpy>=1.23'
@@ -117,12 +144,24 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12'
 
       - name: Install test dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e '.[test]'
+
+      # PY-FLOOR-1 (12-16): the declared Python floor must be TRUE, not assumed.  This checks that every
+      # python-version pin in this file agrees with pyproject's requires-python, and that every tracked *.py
+      # under the roots below parses with the interpreter pinned above -- reporting the COUNT it examined and
+      # failing on zero or unreadable input.  Measured at f691df88af0: 16,166 files in 15 s, and on the old
+      # 3.10 pin it named 10 files that need a >=3.12 parser (PEP 701), 9 of which made tools/die_plan
+      # uncollectable.  Its own tests run with it, because a guard assertion is not verified until it has
+      # been seen to fail.
+      - name: Python floor (pins agree with requires-python; every tracked .py parses)
+        run: |
+          python -m pytest tools/test_python_floor_check.py -q --tb=short
+          python3 -I tools/python_floor_check.py
 
       # Measured at b0f92a9: 3 s, 1 s, 42 s, zero failures. Tests needing an
       # absent EDA tool skip rather than fail.
@@ -168,7 +207,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12'
 
       # No dependency install: the board is pure standard library, by design.
       # It exits 1 while terminal gates fail, which is the honest state of the

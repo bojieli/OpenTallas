@@ -41,7 +41,8 @@ HERE = Path(__file__).resolve().parent
 SCHEMA = "opentallas.routecut.v1"
 # name: (direction, track pitch um, open-area usable tracks/um after GRT derates and PG; QC kit GRT-0053 tables, 11-29)
 LAYERS = {"M2": ("H", 0.036, 14.3), "M3": ("V", 0.036, 15.7), "M4": ("H", 0.048, 15.5), "M5": ("V", 0.048, 13.5),
-          "M6": ("H", 0.064, 9.1), "M7": ("V", 0.064, 9.7), "M8": ("H", 0.080, 8.6), "M9": ("V", 0.080, 0.0)}
+          "M6": ("H", 0.064, 9.1), "M7": ("V", 0.064, 9.7), "M8": ("H", 0.080, 8.6), "M9": ("V", 0.080, 0.0),
+          "M10": ("H", 0.124, 17503279 / 26816315 / 0.124), "M11": ("V", 0.124, 17444959 / 26718572 / 0.124)}
 ORDER = list(LAYERS)
 GCELL_UM = 0.81             # length of track one obstruction rect cuts at least (calibrated)
 T0 = time.time()
@@ -52,6 +53,26 @@ def log(*a):
 
 
 # ---------------------------------------------------------------- supply
+class LayerError(ValueError):
+    """The requested routing stack cannot be evaluated from this input."""
+
+
+def check_layer(max_layer):
+    if max_layer not in LAYERS:
+        raise LayerError(f"unsupported routing ceiling {max_layer!r}, expected M2 through M11")
+
+
+def densities(max_layer):
+    check_layer(max_layer)
+    dens = {n: v[2] for n, v in LAYERS.items()}
+    if max_layer in ("M10", "M11"):
+        # S81 T72 GRT-0053 derated/original resources divided by GRT-0088 pitch:
+        # M9 29795306/41453539/.080, M10 17503279/26816315/.124, M11 17444959/26718572/.124.
+        # Keep the legacy M9 ceiling model unchanged.
+        dens["M9"] = 29795306 / 41453539 / 0.080
+    return dens
+
+
 def free_share(rects, direction, pitch, die, G, nx, ny, spacing):
     """share of the tracks of each bin not touched by an obstruction rect of this layer -> [nx, ny] float"""
     if direction == "V":                                     # swap axes: same code
@@ -452,7 +473,10 @@ def analyse(dump, G=5.0, margin_um=150.0, iters=80, max_layer=None, grt_log=None
     die = z["die"]
     max_layer = max_layer or str(z["max_layer"])
     nx, ny = int(np.ceil((die[2] - die[0]) / G)), int(np.ceil((die[3] - die[1]) / G))
-    dens = {n: v[2] for n, v in LAYERS.items()}
+    dens = densities(max_layer)
+    for layer in ORDER[:ORDER.index(max_layer) + 1]:
+        if "obs_" + layer not in z.files:
+            raise LayerError(f"dump missing obs_{layer} for {max_layer}, regenerate from the placed ODB")
     cap_h, cap_v, _ = supply(z, die, G, nx, ny, max_layer, dens)
     x1, y1, x2, y2, lab = segments(z, die, G, nx, ny)
     log(f"grid {nx}x{ny} bins of {G} um, {len(x1)} segments, max layer {max_layer}")
@@ -528,9 +552,14 @@ def max_layer_of(odb):
     p = str(Path(odb).resolve())
     for cfg in [Path(p.split("/run/results/")[0]) / "config.mk" if "/run/results/" in p else None, Path(p).parent / "config.mk"]:
         if cfg is not None and cfg.exists():
-            m = re.findall(r"^\s*(?:override\s+)?export\s+MAX_ROUTING_LAYER\s*[:?]?=\s*(M\d)", cfg.read_text(), re.M)
-            if m:
-                return m[-1]
+            # Keep Make variable references unresolved as before. Validate the whole last
+            # literal, including malformed suffixes, rather than accepting a layer prefix.
+            assignments = re.findall(r"^[ \t]*(?:override\s+)?export\s+MAX_ROUTING_LAYER\s*[:?]?=([^#\n]*)",
+                                     cfg.read_text(), re.M)
+            for value in reversed(assignments):
+                value = value.strip()
+                if value and "$" not in value:
+                    return value
     return None
 
 
@@ -554,12 +583,16 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     dump = a.dump
     ml = a.max_layer
-    if not dump:
-        if not a.odb:
-            ap.error("give --odb or --dump")
-        ml = ml or max_layer_of(a.odb) or "M7"
-        dump = dump_odb(a.odb, out, ml, a.image, a.openroad)
-    res = analyse(str(dump), G=a.bin, margin_um=a.margin, iters=a.iters, max_layer=ml, png=None if a.no_png else str(out / "routecut.png"), save_maps=out / "maps.npz" if a.maps else None)
+    try:
+        if not dump:
+            if not a.odb:
+                ap.error("give --odb or --dump")
+            ml = ml or max_layer_of(a.odb) or "M7"
+            check_layer(ml)
+            dump = dump_odb(a.odb, out, ml, a.image, a.openroad)
+        res = analyse(str(dump), G=a.bin, margin_um=a.margin, iters=a.iters, max_layer=ml, png=None if a.no_png else str(out / "routecut.png"), save_maps=out / "maps.npz" if a.maps else None)
+    except LayerError as exc:
+        ap.error(str(exc))
     if not a.dump and not a.keep_dump:
         Path(dump).unlink(missing_ok=True)
     (out / "routecut.json").write_text(json.dumps(res, indent=1) + "\n")

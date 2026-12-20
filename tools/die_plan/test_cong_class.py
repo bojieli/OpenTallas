@@ -121,6 +121,22 @@ def test_packed_over_macro_kit_widens_its_channels_instead_of_lowering_density()
     assert c["free_layers_over_macro"] == ["M6", "M7", "M8", "M9"]
 
 
+def test_packed_kit_with_81_percent_over_macros_is_over_macro_at_m11():
+    """S81 svc pvso_entry__t2 (12-19): its kit-local classifier copy (12-15, before CONG-CLASS-PACKED) printed `LOCAL-DENSITY fix spread-rows` for 33,372 at
+    the stop because pack_check said PACKED; the report classified against the macro boxes is macro 81.6 % / channel 18.4 % / open ~0.  The current
+    classifier must say OVER-MACRO (never LOCAL-DENSITY) with the packed flag only as evidence, at M11 too."""
+    macro = bins(150, 150, 350, 350, v=100)                                  # 35 x 35 cells inside the first macro
+    chan = bins(410, 150, 450, 350, v=100)                                   # the 60 um channel
+    scale = len(macro) / 0.816
+    n_chan = int(round(scale * 0.184 / 1))
+    g = dict(total=33372, die=DIE, macros=MAC, blocked={"pair": ["M1", "M2", "M3", "M4", "M5"]}, max_layer="M11", hv={"H": 16601, "V": 16771},
+             bins={**macro, **{k: 100 for k in list(chan)[:n_chan]}}, pack=PACK)
+    c = R.cong_classify(g)
+    assert 0.78 <= c["shares"]["macro"] <= 0.85 and c["shares"]["open"] <= 0.01, c["shares"]
+    assert c["class"] == "OVER-MACRO" and c["packed_cells"] is True
+    assert c["class"] != "LOCAL-DENSITY" and c["fix"] != "spread-rows" and "pack_check PACKED" in c["evidence"]
+
+
 def test_packed_still_names_overflow_left_in_open_standard_cell_area():
     """The genuine LOCAL-DENSITY case survives: nothing structural holds the overflow, so the packed cells explain it."""
     for ev in ({"pack": PACK}, {"drt0": 496959}):                           # pack_check, or the detail / global ratio (cl19: 383 times)

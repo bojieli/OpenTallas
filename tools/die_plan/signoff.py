@@ -490,7 +490,8 @@ KIT_TOOL_DEPENDENCIES = {
     "die_sta.py": ("netlist_alias_check.py", "multivt.py"),
     "multivt.py": ("nomcap.py",),
     "kit_preflight.py": ("sdc_lint.py", "rtl_lint.py", "master_slice.py", "core_infra.py", "core_infra.tcl", "ft_ports.py",
-                         "kit_contract.py", "die_sta_related.py", "data_droop.py", "cap_estimate.py", "view_eol_rule.py"),
+                         "kit_contract.py", "die_sta_related.py", "data_droop.py", "cap_estimate.py", "view_eol_rule.py",
+                         "pin_track.py"),
     "postcts_gate.tcl": ("pinreg_measure.tcl", "clock_family.tcl"),
     "pinreg_pad.tcl": ("pinreg_measure.tcl", "clock_family.tcl"),
     "tap_balance.tcl": ("clock_family.tcl", "clk_obs_halo.tcl"),
@@ -3130,8 +3131,10 @@ def route_layer_guard(rec):
         res = (rec.get("checks") or {}).get("m9_reservation")
         if not (isinstance(res, dict) and res.get("verdict") == "PASS"):          # no die reservation evidence: the grant passes without being looked at
             c["verdict"] = "FAIL"
+            evidence = (res.get("verdict") if isinstance(res, dict) else
+                        "missing result, check the kit stack declaration and reservation evidence for this database")
             c["reason"] = ("GRANT-UNVERIFIED: OT_GRANTED_LAYERS lets %s wires through but the die M9 reservation check has no PASS (m9_reservation: %s)"
-                           % (", ".join(c["grant_used"]), (res or {}).get("verdict") if isinstance(res, dict) else "did not run"))
+                           % (", ".join(c["grant_used"]), evidence))
             why = f"route_layer: FAIL {c['reason']}"[:420]
             rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("route_layer:")] + [why]
             rec["verdict"] = "NOT SIGNED"
@@ -3170,7 +3173,7 @@ def m9_reservation_guard(rec):
 
 SHORT_SCAN_TOOL = "odb_short_scan.py"
 SHORT_SCAN_SCHEMA = "opentallas.signoff_short_scan.v1"
-SHORT_SCAN_SCANNER_VERSION = 1       # = odb_short_scan.SCANNER_VERSION (a test pins the two equal): a stored scan by another scanner is not reused
+SHORT_SCAN_SCANNER_VERSION = 2       # = odb_short_scan.SCANNER_VERSION (a test pins the two equal): a stored scan by another scanner is not reused
 SHORT_SCAN_FALLBACK = "/srv/opentallas-scratch2/claude/rt/current/tools/die_plan/odb_short_scan.py"
 
 
@@ -3230,16 +3233,24 @@ def short_scan_result(report, rc, **info):
         if not (dp.get("pg_pads") and dp.get("tap_pads")) else
         ("die_pads: no upper-layer shape examined although the database carries %d shape(s) on M8-M11: the scan looked nowhere" % upper)
         if dp.get("shapes_checked") == 0 and upper else None)
-    bad = stack_violation(stats) or (land and "macro_pin: %d connection(s) end on abstract metal that is not pin metal (open)" % land) or pad_bad
+    # CFG7-CLOCK-OPEN 12-16 (issue #96): the positive form.  macro_pin_landing is silent once the false rectangle has been
+    # deleted from the view, because it needs that rectangle to report anything; this asks whether the wire reached the pin.
+    noc = (stats.get("macro_pin_contact") or {}).get("open_no_contact")
+    bad = (stack_violation(stats)
+           or (land and "macro_pin: %d connection(s) end on abstract metal that is not pin metal (open)" % land)
+           or (noc and "macro_pin: %d routed connection(s) have no wire on the pin's own metal (open; abutted pins are report-only and not counted here, see macro_pin_contact.limit)" % noc)
+           or pad_bad)
     if bad:
         return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="FAIL", shorts=n, reason=bad, scanner_version=report.get("scanner_version"), wire_layers=stats.get("wire_layers"),
                     shapes=report.get("shapes"), nets_wired=stats.get("wired"), die_pads=stats.get("die_pads"),
-                    tech_top=stats.get("tech_top"), macro_pin_landing=stats.get("macro_pin_landing"), spacing_table=stats.get("spacing_table"))
+                    tech_top=stats.get("tech_top"), macro_pin_landing=stats.get("macro_pin_landing"),
+                    macro_pin_contact=stats.get("macro_pin_contact"), spacing_table=stats.get("spacing_table"))
     return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="PASS" if n == 0 else "FAIL", shorts=n, scanner_version=report.get("scanner_version"), block_pin_shapes=stats.get("block_pin_shapes"),
                 die_um=stats.get("die_um"),
                 short_pairs=report.get("short_pairs"), shapes=report.get("shapes"), nets_wired=stats.get("wired"),
                 fixed_wired=stats.get("fixed_wired"), layers=sorted(report.get("per_layer") or {}),
-                macro_pin_landing=stats.get("macro_pin_landing"), die_pads=stats.get("die_pads"), tech_top=stats.get("tech_top"), spacing_table=stats.get("spacing_table"),
+                macro_pin_landing=stats.get("macro_pin_landing"), macro_pin_contact=stats.get("macro_pin_contact"),
+                die_pads=stats.get("die_pads"), tech_top=stats.get("tech_top"), spacing_table=stats.get("spacing_table"),
                 wire_layers=stats.get("wire_layers"), pin_layers=stats.get("pin_layers"),
                 first=[dict(layer=x["layer"], a=x["a"], b=x["b"], bbox_um=x["bbox_um"]) for x in sites[:20]])
 
@@ -3272,7 +3283,7 @@ def prior_geometry_results(disc):
         # number a PASS that read nothing (die_pads unchecked, before #132) was reused for ever
         # nor, for a kit whose keepouts are judged from the database (no floorplan log), one without tap port names (TAP-PORTS 12-16)
         pads_ok = pads_ok and (not names_needed or all(isinstance((ss.get("die_pads") or {}).get(k), list) for k in ("tap_terms", "tap_unpadded_terms", "tap_edge_terms")))
-        if "short_scan" not in out and ss.get("verdict") in ("PASS", "FAIL") and ss.get("odb_sha256") == sha and pads_ok and (ss.get("macro_pin_landing") or {}).get("rule") == 2 \
+        if "short_scan" not in out and ss.get("verdict") in ("PASS", "FAIL") and ss.get("odb_sha256") == sha and pads_ok and (ss.get("macro_pin_landing") or {}).get("rule") == 2 and (ss.get("macro_pin_contact") or {}).get("rule") == 1 \
                 and ss.get("scanner_version") == SHORT_SCAN_SCANNER_VERSION:
             out["short_scan"] = dict(ss, reused_from=str(f))
         if "pg_connectivity" not in out and pg.get("verdict") in ("PASS", "FAIL"):
@@ -3508,6 +3519,8 @@ def drc_check(route):
             kw["antenna_measured"] = b.get("antenna")           # information: the antenna check keeps the router's record
         if (b.get("markers") or {}).get("exempt"):
             kw["added_exempt"] = b["markers"]["exempt"]
+        if b.get("receipt_markers"):                 # TOOLING-F: the check-only receipt's split; `count` stays the receipt's drc
+            kw["check_total"], kw["check_exempt"] = b["receipt_markers"].get("total"), b["receipt_markers"].get("exempt")
         if b.get("note"):
             kw["note"] = b["note"]
         if state == "UNBOUND":
@@ -4350,6 +4363,15 @@ def port_only_hold(ff):
             and bool(s.get("ports") or s.get("oports")))
 
 
+def drc_text(c):
+    """the DRC count of a checks.drc entry for a summary line: 'n', or 'n (m clock/NDR exempt of t)' when a check-only receipt set
+    measured clock/NDR markers aside (the count itself is always the receipt's drc)"""
+    n = (c or {}).get("count")
+    if (c or {}).get("check_exempt"):
+        return f"{n} ({c['check_exempt']} clock/NDR exempt of {c.get('check_total')})"
+    return f"{n}"
+
+
 def _detail(k, c):
     if k in ("setup_tt", "hold_ff") and c.get("wns_ps") is not None:
         r = f"; {c['reason']}" if k == "hold_ff" and str(c.get("reason") or "").startswith("FAIL_SIGNOFF") else ""
@@ -4368,7 +4390,7 @@ def _detail(k, c):
         if c.get("reason"):
             return f" ({c['reason']})"
     if k in ("drc", "antenna") and c.get("count") is not None:
-        return f" {c['count']} ({c.get('source')})"
+        return f" {drc_text(c) if k == 'drc' else c['count']} ({c.get('source')})"
     if k == "drc" and c.get("reason"):
         return f" ({c['reason']})"
     if k == "macro_libs":
@@ -4398,7 +4420,7 @@ def summary_line(rec):
             f"{rec.get('achieved_period_ps')} ps]") if rec.get("profile") == "minimal" else ""
     return (f"{rec.get('name')}: {rec.get('verdict')}{prof} | TT setup {g('setup_tt', 'wns_ps')} | FF hold "
             f"{g('hold_ff', 'wns_ps')} (sdc {g('hold_ff', 'sdc_wns_ps')}) | SS setup (info) {g('ss', 'setup_wns_ps')} | "
-            f"pair skew TT/FF {ps['tt']:.1f}/{ps['ff']:.1f} (spread info {pf['tt']}/{pf['ff']}) | DRC {g('drc', 'count')} ant {g('antenna', 'count')} | "
+            f"pair skew TT/FF {ps['tt']:.1f}/{ps['ff']:.1f} (spread info {pf['tt']}/{pf['ff']}) | DRC {drc_text(C.get('drc'))} ant {g('antenna', 'count')} | "
             f"sdc_lint {g('sdc_lint', 'verdict')} face_guard {g('face_guard', 'verdict')}"
             f" | clock pin cap {(rec.get('policy') or {}).get('clock_pin_cap', 'range')}")
 
@@ -4835,6 +4857,7 @@ def stage1_record(disc, out, image=IMAGE, docker=DOCKER_DEFAULT, name=None, prio
                            **({"kit_hooks": hooks} if hooks else {}),
                            **({"drc_truth": {k: v for k, v in truth.items() if k != "real_first"} | {"real_first": truth.get("real_first", [])[:5]}} if truth else {})),
                pg_connectivity=pgc, backfill_of=pr.get("name") and disc.get("record"), orfs_image=image_record(image, docker))
+    auto_export_scan_mark(rec)
     (out / "signoff.json").write_text(json.dumps(rec, indent=1, sort_keys=True, default=str) + "\n")
     return rec
 
@@ -4942,6 +4965,20 @@ def stage2_kit_capsule(kit, out, max_file=96 << 20, max_total=2 << 30):
         return None
 
 
+def auto_export_scan_mark(rec):
+    """SCAN-HOLD 12-18: a stage-1 record written with OT_AUTO_EXPORT=0 says so in its own bytes, so the drain's host scans (auto_export.py PROBE
+    unit(scan_hold=True): the periodic scan, mode scan, and the ROUTED-kit pass, mode stage1, which looks only at a kit's newest stage-1 record) do
+    not export it either.  Before, OT_AUTO_EXPORT=0 only kept the record off the spool, and the scan exported it anyway (kv3_pv_v3ne 96 nm re-trim,
+    epyc14 .../t96/kv3_pv_v3ne/kit/stage1_bf_20261218_165719, exported 12-18 11:58 PST before its gate).  The marker never holds the spool (the
+    lane releases the record by calling auto_export_enqueue on it after its gate, with OT_AUTO_EXPORT unset), the counted list (a record the
+    release counter credits is exported) or the evidence backfill of an exported record.  Stage-1 records only (R-MINIMAL records are not marked).
+    Written into the record before it is hashed, so only new records change; existing records are never rewritten."""
+    if os.environ.get("OT_AUTO_EXPORT", "1") == "0":
+        rec["auto_export"] = dict(scan=False, reason="OT_AUTO_EXPORT=0",
+                                  release="the lane enqueues this record (signoff.auto_export_enqueue) after its gate; the host scan never exports it")
+    return rec
+
+
 def auto_export_enqueue(signoff, rec):
     """AUTO-EXPORT-1118 (OWNER r711): an R-MINIMAL SIGNED record is spooled for the hub export to AGIdock + rtx-pro
     (tools/autopilot/auto_export.py drain).  Inline, not a bundle import, so every kit copy of signoff.py carries it.
@@ -5000,9 +5037,27 @@ def auto_export_enqueue(signoff, rec):
         if codex_lift:                 # audit: the spool row says the record was queued under the Codex lift (the drain re-checks it)
             row["codex_lift"] = codex_lift
         p = os.path.join(spool, sha[:16] + ".json")
-        tmp = "%s.tmp%d" % (p, os.getpid())
-        Path(tmp).write_text(json.dumps(row))
-        os.replace(tmp, p)
+        # A later hook may refresh a path but must not erase an explicit
+        # enqueue correction. Lock the same directory as auto_export.enqueue.
+        import fcntl
+        fd = os.open(spool, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            try:
+                pending = json.loads(Path(p).read_text())
+            except FileNotFoundError:
+                pending = None
+            if pending is not None:
+                if pending.get("record") != sha:
+                    raise ValueError("pending spool record differs at " + p)
+                for field in ("die", "element", "kind", "supersede_die", "regate_supersede", "queued"):
+                    if pending.get(field):
+                        row[field] = pending[field]
+            tmp = "%s.tmp%d" % (p, os.getpid())
+            Path(tmp).write_text(json.dumps(row))
+            os.replace(tmp, p)
+        finally:
+            os.close(fd)
         print(f"AUTO_EXPORT queued {p}")
         return p
     except Exception as exc:  # the export is downstream; a spool problem never touches the verdict

@@ -18,7 +18,16 @@ import ot_marker as M                    # MARKER-READ-1216: the one safe marker
 import pre_delete_export as PX
 
 LANE_KEEP_MAX_S = 7 * 86400
-DEAD_UNIT_HOLD_S = 4 * 3600      # DISK-EPYC10 12-16 (COORD): a dead ot-run unit's kit stays readable for hours, not ~15 min (OT_SWEEP_DEAD_UNIT_HOLD_S)
+# OWNER RULE 6 (12-06, COORD 12-18): only a RUNNING process / container keeps a path.  The sweep's own age / marker / post-name keeps are OFF by default and opt-in by env:
+#   OT_SWEEP_LANE_MARKER=1   a lane dir's .ot-keep-until (7 d) skips the lane          (marker)
+#   OT_SWEEP_LANE_POST=1     a hub lane with a post < 24 h is not swept                  (post name)
+#   OT_SWEEP_MARKER_BELOW=1  an .ot-keep-until anywhere below an entry refuses it       (marker)
+#   OT_SWEEP_DEAD_UNIT_HOLD_S=N  a dead ot-run unit's dir is held N s after it ended (age; default 0)
+# Kept: INFRA names (the tooling dirs themselves), small trees (a size class, not a protection), the guard (G.refuse) and the live re-check before the delete.
+LANE_MARKER = os.environ.get("OT_SWEEP_LANE_MARKER", "0") == "1"
+LANE_POST = os.environ.get("OT_SWEEP_LANE_POST", "0") == "1"
+MARKER_BELOW = os.environ.get("OT_SWEEP_MARKER_BELOW", "0") == "1"
+DEAD_UNIT_HOLD_S = 0      # was 4 * 3600      # DISK-EPYC10 12-16 (COORD): a dead ot-run unit's kit stays readable for hours, not ~15 min (OT_SWEEP_DEAD_UNIT_HOLD_S)
 INFRA = {"rt", "rt-data", "hub-coord", "autopilot", "ot-jobs", "ot-job-failed-logs", "_ot_autoclean_ctl", "signed-keep", "fleet-ops-r", ".push-tmp", "lost+found"}
 
 
@@ -230,7 +239,7 @@ def run(a):
     scan = {"dirs": 0, "markers": 0, "max_dirs": 0}      # R-90 12-16: how much work the marker walk cost this pass, and the worst single entry
     free0 = {r: free_gb(r) for r in roots}
     post_guard = lane_post_guard_active()
-    if not post_guard:
+    if LANE_POST and not post_guard:
         print("OT-SWEEP WARNING: the lane-post protection (a lane with a hub post < 24 h is not swept) is INACTIVE on this host (no ~/coord/lanes/posts): "
               "only .ot-keep-until leases, live processes and the recent-write rule (mtime 15 min; copied data 180 min) protect a lane's data here", file=sys.stderr, flush=True)
     recent_mode = G.recent_guard_mode()
@@ -244,13 +253,13 @@ def run(a):
                 continue
             # R39-1210 (COORD item 53): a lane dir can be leased as a whole with <lane dir>/.ot-keep-until (first line: epoch; at most 7 days from the file's
             # mtime, 150 GB free-disk floor as for entries), so a lane need not run a loop that touches every entry
-            if G.keep_marker_refusal(lp, max_s=LANE_KEEP_MAX_S):
+            if LANE_MARKER and G.keep_marker_refusal(lp, max_s=LANE_KEEP_MAX_S):
                 why_n["lane keep marker"] = why_n.get("lane keep marker", 0) + 1
                 continue
             # OPS-LANE 12-14 (COORD B1): on the hub a lane that posted in the last 24 h is working; its entries are not swept at all.
             # R-90 12-16: ungated, like keep_marker_refusal immediately above -- the fork gated this on --apply, so a DRY pass counted those
             # entries as deleted and never emitted the counter.  A dry run that reports a different outcome from the real one is untrustworthy.
-            if lane_post_recent(lane):
+            if LANE_POST and lane_post_recent(lane):
                 why_n["lane post < 24 h"] = why_n.get("lane post < 24 h", 0) + 1
                 continue
             units = dead_units()             # re-read per lane: a unit that dies during a 3000 s pass still holds its kit in this pass
@@ -267,7 +276,8 @@ def run(a):
                 # R-90 12-16: the per-entry walk never outlives the pass budget, and a walk that cannot read a path refuses through _cls as
                 # "scan-unfinished" instead of silently reading as "no marker".
                 mscan = {}
-                mwhy = marker_below(cp, time.time(), cap_s=max(1.0, min(MARKER_SCAN_S, a.max_seconds - (time.time() - t0))), stats=mscan)
+                mscan = {"dirs": 0, "markers": 0}
+                mwhy = marker_below(cp, time.time(), cap_s=max(1.0, min(MARKER_SCAN_S, a.max_seconds - (time.time() - t0))), stats=mscan) if MARKER_BELOW else None
                 scan["dirs"] += mscan["dirs"]; scan["markers"] += mscan["markers"]; scan["max_dirs"] = max(scan["max_dirs"], mscan["dirs"])
                 if mwhy:
                     tot["refused"] += 1
@@ -297,7 +307,7 @@ def run(a):
                     continue
                 PX.record(cp)            # <= 60 s, never blocks the delete
                 mf = manifest(cp)        # per-file record of the tree before it goes (DISK-EPYC10 12-16); never blocks the delete
-                now = G.live_usage_refusal(cp, fresh=True)      # DELETE-SAFETY: the first look can be 20 s (cache) + 60 s (record) + the manifest walk old by now
+                now = G.live_usage_refusal(cp, fresh=True) or G.kit_consumer_refusal(cp, fresh=True)      # DELETE-SAFETY: the first look can be 20 s (cache) + 60 s (record) + the manifest walk old by now; a stage-2 holder that took its lock meanwhile is seen too (PR-REVIEW-276)
                 if now:
                     tot["refused"] += 1
                     why_n[_cls(now)] = why_n.get(_cls(now), 0) + 1

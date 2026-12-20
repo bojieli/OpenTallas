@@ -376,7 +376,10 @@ def judge_plan(plan_path, root=None, types=None):
             ov_why, ov_stop = [], False
             try:                                   # the kit takes the gen-time LEF correction (lef_overrides/), so judge that view
                 import lef_override
-                lef = lef_override.select(lef, lambda l: C.resolve(l, root), log=ov_why.append)
+                # type_macros already returned the corrected path, so this second select sees a non-base plan LEF: that "not applied" line is
+                # expected noise; every other advisory (view absent, fallback) is kept
+                lef = lef_override.select(lef, lambda l: C.resolve(l, root),
+                                          log=lambda s: None if "plan LEF is not the base" in s else ov_why.append(s))
             except ImportError:
                 pass
             except (ValueError, OSError) as e:     # a corrupt/absent-in-strict view must not silently judge the OLD view

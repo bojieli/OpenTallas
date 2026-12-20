@@ -47,7 +47,8 @@ Measured 12-03 (peak container memory; wall times on loaded 96-128 thread hosts)
   That (957 MB) database passed: 75 markers, all clock/NDR-exempt, metal equal, 0 open nets; its before/after digest took 4.6 GB, 390 s.
   Whole binding: 957 MB without a checkpoint about 48 min, 1.99 GB about 60 min -- both beyond the 30 min default budget.
 
-CLI:  route_bind.py receipt --odb ROUTED.odb --drc-rpt RPT --log ROUTE.log --tool NAME     a tool that RE-ROUTED a database
+CLI:  route_bind.py check --odb WRITTEN.odb --image IMG     obstruction-free router check-only of a written database
+      route_bind.py receipt --odb ROUTED.odb --drc-rpt RPT --log ROUTE.log --tool NAME     a tool that RE-ROUTED a database
       route_bind.py status --base RESULTS_BASE [--kit KIT]                                 which checkpoint is anchored"""
 import argparse
 import datetime
@@ -56,6 +57,7 @@ import glob
 import hashlib
 import itertools
 import json
+import math
 import os
 import re
 import shlex
@@ -76,6 +78,10 @@ import route_rule as RULE  # noqa: E402
 
 SCHEMA = RULE.SCHEMA
 RECEIPT = "route_binding.json"
+WRITER = "route_bind"                           # entries[].written_by of every entry this module wrote itself (receipt guard 12-18)
+OBSTRUCTION_SRC = re.compile(r"(?<![\w/])obstruction:")   # the router's source kind of a blockage ("srcs: net:a obstruction:"), not a net / instance name
+COUNT_LINE = re.compile(r"(?:\[INFO DRT-0199\]\s+Number of violations =|OT_ECO2 DRT violations)\s*(\d+)", re.M)   # the router's (eco2's) count line, any prefix
+LAST_COUNT = "OT_LAST_COUNT_LINE: "     # evidence log: the last count line of the whole log when the 64 KiB tail does not hold one
 ROUTED_COPY = "5_2_route.odb.routed"          # where an editing tool keeps the router's own database when it replaces 5_2_route.odb
 OPENROAD = "/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad"
 VERIFIED = RULE.VERIFIED
@@ -122,6 +128,15 @@ ECO_BUDGET_S = 10800        # what the ECO flows ask for: they know their databa
 
 class Budget(RuntimeError):
     """the binding used up its wall time"""
+
+
+class Refused(ValueError):
+    """check_only refuses the database for a named reason (code: obstructions, base-sha-mismatch, base-missing); main() prints it as
+    one ROUTE_BIND REFUSED line and exits 3"""
+
+    def __init__(self, code, text):
+        super().__init__(text)
+        self.code = code
 
 
 class Oom(RuntimeError):
@@ -238,6 +253,14 @@ def write_evidence(directory, odb_sha, rpt_text, log_path):
     with open(log_path, "rb") as f:
         f.seek(max(0, os.path.getsize(log_path) - LOG_TAIL))
         tail = f.read()
+    if not COUNT_LINE.search(tail.decode(errors="replace")):          # the clean line may lie before the tail: carry it along
+        last = None
+        with open(log_path, "rb") as f:
+            for ln in f:
+                if COUNT_LINE.search(ln.decode(errors="replace")):
+                    last = ln.decode(errors="replace").strip()
+        if last:
+            tail += ("\n" + LAST_COUNT + last + "\n").encode()
     out = {}
     for key, name, data in (("rpt", stem + ".drc.rpt", rpt_text.encode()), ("log", stem + ".router.log", tail)):
         tmp = directory / (name + ".tmp%d" % os.getpid())
@@ -258,8 +281,146 @@ def evidence_count(directory, ev):
         return None
 
 
+EXEMPT_RULE = "route_bind.exempt M1/M2 Metal Spacing clock/NDR, measured gap >= default spacing"
+
+
+EXEMPT_KEYS = ("markers_total", "markers_exempt", "exempt_nets", "exempt_first", "exempt_rule", "measured", "special_nets")
+
+
+def exempt_fault(e, text):
+    """why an entry's claim that markers were exempt is not believed, else None (TOOLING-F 12-19, review 401).  Only a router entry
+    (route_bind check) may carry the claim: any other kind with an exemption field is refused.  The claim is RE-DERIVED from the
+    report: the entry stores the database's special nets that the report names (special_nets) and the measured geometry of every
+    exempt marker (measured); the very exempt() the check used must pass exactly the markers the entry lists, with exactly the nets,
+    first markers and counts it states.  Editing drc / markers_exempt / which markers / the measurement / the net list breaks it.
+    (What no stored file can prove is that the measured values themselves were measured: a receipt forged consistently in every
+    field, with a legal-looking gap for a real marker, is the one thing a re-derivation cannot see.)"""
+    if not any(k in e for k in EXEMPT_KEYS):
+        return None
+    if e.get("kind") != "router":
+        return "a %r entry carries exemption fields (%s): only route_bind check may" % (
+            e.get("kind"), ", ".join(k for k in EXEMPT_KEYS if k in e))
+    x = e.get("markers_exempt")
+    if not isinstance(x, int) or isinstance(x, bool) or x <= 0:
+        return "markers_exempt %r is not a positive count" % (x,)
+    if any(type(e.get(k)) is not int for k in ("markers_total", "drc", "violations")):
+        return "exemption counts must be integers"
+    if e.get("markers_total") != e["drc"] + x:
+        return "markers_total %r is not drc %r + markers_exempt %d" % (e.get("markers_total"), e.get("drc"), x)
+    sp, ms = e.get("special_nets"), e.get("measured")
+    if not isinstance(sp, list) or not sp or not all(isinstance(n, str) for n in sp) or not isinstance(ms, list) or not ms:
+        return "%d exempt markers claimed without the special nets / measured gaps they rest on" % x
+    meas = {}
+    for d in ms:
+        if not isinstance(d, dict) or not isinstance(d.get("marker"), str) or d["marker"] in meas:
+            return "measured entry %r is not one measurement of one marker" % (d,)
+        # Receipt JSON is untrusted. Check types before exempt() evaluates truth and ordering.
+        if "inst_on_net" in d and type(d["inst_on_net"]) is not bool:
+            return "inst_on_net must be a boolean"
+        for field in ("gap", "spacing"):
+            if field in d:
+                v = d[field]
+                if type(v) not in (int, float) or v < 0 or (isinstance(v, float) and not math.isfinite(v)):
+                    return "%s must be a finite nonnegative measurement" % field
+        meas[d["marker"]] = {k: v for k, v in d.items() if k != "marker"}
+    found = PED.drc_markers(text)
+    derived = {m for m in found if exempt(m, meas.get(m), set(sp))}
+    if set(meas) != derived:
+        return "re-derived from the report, exempt() passes %d marker(s) and the receipt lists %d (%s)" % (
+            len(derived), len(meas), "swapped, forged or missing measurement / net" if derived != set(meas) else "")
+    n = sum(found[m] for m in derived)
+    if n != x or sum(found.values()) != e["markers_total"]:
+        return "re-derived from the report: %d exempt of %d markers, the receipt says %d of %s" % (
+            n, sum(found.values()), x, e.get("markers_total"))
+    nets = sorted({k_n for m in derived for k, k_n in G.parse_marker(m)["srcs"] if k == "net"})
+    if e.get("exempt_nets") != nets:
+        return "exempt_nets %r is not the nets of the re-derived exempt markers %r" % (e.get("exempt_nets"), nets)
+    if e.get("exempt_first") != sorted(m for m in derived for _ in range(found[m]))[:20]:
+        return "exempt_first is not the first re-derived exempt markers"
+    if e.get("exempt_rule") != EXEMPT_RULE:
+        return "exempt_rule is not %r" % EXEMPT_RULE
+    return None
+
+
+def fault(directory, e):
+    """why a receipt entry is NOT believed -> (field, file, reason), or None when it stands (receipt guard 12-18).  Applies to NEW
+    sign-offs: an earlier sign-off record is read as it was written (find_receipt, kind "record").
+      written_by   the entry was not written by this tool (a hand-written or lane-written receipt)
+      evidence     the report or log file is missing, changed (sha256), empty without the router's own "Number of violations = 0",
+                   or holds no violation table; the entry's report_sha256 / count disagree with the file
+      obstruction  the report shows a blockage as a marker source that the final database does not hold (receipt kind router)"""
+    f = str(Path(directory) / RECEIPT)
+    if e.get("written_by") != WRITER:
+        return "written_by", f, "%r, not %r: a receipt only route_bind.py writes" % (e.get("written_by"), WRITER)
+    ev = e.get("evidence")
+    if not isinstance(ev, dict):
+        return "evidence", f, "no evidence record"
+    try:
+        paths = {}
+        for key in ("rpt", "log"):
+            name = ev[key]
+            paths[key] = Path(directory) / name
+            if os.path.basename(name) != name or not paths[key].is_file():
+                return "evidence.%s" % key, str(paths[key]), "file missing"
+            if sha256(paths[key]) != ev[key + "_sha256"]:
+                return "evidence.%s_sha256" % key, str(paths[key]), "sha256 differs from the receipt"
+        text = paths["rpt"].read_text(errors="replace")
+        tail = paths["log"].read_text(errors="replace")
+    except (OSError, KeyError, TypeError):
+        return "evidence", f, "evidence record unreadable"
+    bad = exempt_fault(e, text)
+    if bad:
+        return "markers_exempt", f, bad
+    if e.get("kind") == "router":
+        if e.get("report_sha256") != ev["rpt_sha256"]:
+            return "report_sha256", str(paths["rpt"]), "the receipt does not name this report's sha256"
+        if e.get("report") != ev["rpt"]:
+            return "report", str(paths["rpt"]), "the receipt does not name this report file"
+        if not isinstance(e.get("violations"), int) or not isinstance(e.get("drc"), int) \
+                or e["violations"] != e["drc"] + (e.get("markers_exempt") or 0):
+            return "violations", f, "missing, or not the count (drc) of the receipt plus its exempt markers"
+    if not text.strip():
+        counts = COUNT_LINE.findall(tail)
+        if e.get("kind") == "router" and not (counts and int(counts[-1]) == 0):
+            return "evidence.rpt", str(paths["rpt"]), "empty report and the last router count line of the log is not 0 (or there is none)"
+    elif "violation type" not in text:
+        return "evidence.rpt", str(paths["rpt"]), "no violation table"
+    xe = (e.get("markers_exempt") or 0) if e.get("kind") == "router" else 0
+    if not isinstance(e.get("drc"), int) or n_markers(text) != e["drc"] + xe:
+        return "drc", str(paths["rpt"]), "the report holds %d violations, the receipt says %r%s" % (
+            n_markers(text), e.get("drc"), " + %r exempt" % xe if xe else "")
+    if e.get("kind") == "router" and (not isinstance(e.get("obstructions"), int) or isinstance(e.get("obstructions"), bool)
+                                    or e["obstructions"] < 0):
+        return "obstructions", f, "%r: no measured count of the database's obstructions (only route_bind.py check measures it)" % (
+            e.get("obstructions"),)
+    if e.get("kind") == "router":
+        cited = [x for x in re.findall(r"^\s*srcs:(.*)$", text, re.M) if OBSTRUCTION_SRC.search(x)]
+        if cited and not e.get("obstructions"):
+            return "obstructions", str(paths["rpt"]), "the report shows %d marker(s) on an obstruction, the final database holds %r" % (
+                len(cited), e.get("obstructions"))
+    return None
+
+
 def verified_entry(directory, e):
-    return isinstance(e.get("drc"), int) and e.get("odb_sha256") and evidence_count(directory, e.get("evidence")) == e["drc"]
+    return bool(e.get("odb_sha256")) and fault(directory, e) is None
+
+
+def refusals(base, odb_sha):
+    """every receipt entry of `base` that is not believed for the database `odb_sha`, with the field and file (the sign-off record
+    keeps them: a refused receipt is a finding, not silence).  An entry for other bytes is listed only when no entry is for these."""
+    mine, other, out = [], [], []
+    for e in receipts(base):
+        if e.get("kind") not in ("router", "signoff"):
+            continue
+        (mine if e.get("odb_sha256") == odb_sha else other).append(e)
+    for e in mine:
+        r = fault(base, e)
+        if r:
+            out.append(dict(kind=e.get("kind"), tool=e.get("tool"), field=r[0], file=r[1], reason=r[2]))
+    if not mine:
+        out += [dict(kind=e.get("kind"), tool=e.get("tool"), field="odb_sha256", file=str(Path(base) / RECEIPT),
+                     reason="%s is not the database being signed (%s)" % (str(e.get("odb_sha256"))[:16], odb_sha[:16])) for e in other]
+    return out
 
 
 def add_receipt(base, entry):
@@ -289,16 +450,32 @@ def add_receipt(base, entry):
     return p
 
 
-def router_receipt(odb, drc_rpt, tool, log, antenna=None, drc=None):
-    """a tool that ran the router on `odb` (the exact bytes it wrote) names them, with the router's report and log"""
+def router_receipt(odb, drc_rpt, tool, log, antenna=None, drc=None, obstructions=None, how=None, open_nets=None, nets_checked=None,
+                   design_obstructions=None, exempt_info=None):
+    """a tool that ran the router on `odb` (the exact bytes it wrote) names them, with the router's report and log.
+    obstructions = blockages the database holds (None: not measured).  open_nets / nets_checked = the signal nets the open check found without a wire / the
+    signal nets it checked (None: not measured): a repair that lost wires passes every marker count (R84).
+    exempt_info (check_only, TOOLING-F 12-19): dict(free, measured) of the markers exempt() set aside with a measured gap; the receipt's drc
+    is then the markers left, `violations` and the report sha256 stay those of the unfiltered report (fault() holds the arithmetic)"""
     odb = Path(odb)
     text = Path(drc_rpt).read_text(errors="replace")
     if drc is not None and int(drc) != n_markers(text):
         raise ValueError("route receipt: the tool counts %s violations, its report %s holds %d" % (drc, drc_rpt, n_markers(text)))
     s = sha256(odb)
-    return add_receipt(odb.parent, dict(kind="router", odb=odb.name, odb_sha256=s, drc=n_markers(text), antenna=antenna, tool=tool,
-                                        how="detailed route of exactly this database; count = its DRC report",
-                                        evidence=write_evidence(odb.parent, s, text, log)))
+    ev = write_evidence(odb.parent, s, text, log)
+    total, free = n_markers(text), (exempt_info or {}).get("free") or []
+    extra = {"design_obstructions": design_obstructions} if design_obstructions else {}
+    if free:
+        if len(free) > total:
+            raise ValueError("route receipt: %d exempt markers of %d in the report" % (len(free), total))
+        extra.update(markers_total=total, markers_exempt=len(free),
+                     exempt_nets=sorted({n for m in free for k, n in G.parse_marker(m)["srcs"] if k == "net"}),
+                     exempt_first=sorted(free)[:20], measured=exempt_info["measured"], special_nets=exempt_info["special_nets"],
+                     exempt_rule=EXEMPT_RULE)
+    return add_receipt(odb.parent, dict(kind="router", odb=odb.name, odb_sha256=s, drc=total - len(free), antenna=antenna, tool=tool,
+                                        how=how or "detailed route of exactly this database; count = its DRC report",
+                                        written_by=WRITER, report=ev["rpt"], report_sha256=ev["rpt_sha256"], violations=total,
+                                        obstructions=obstructions, open_nets=open_nets, nets_checked=nets_checked, evidence=ev, **extra))
 
 
 # ---- seed ------------------------------------------------------------------------------------------------------------
@@ -374,12 +551,19 @@ def record_paths(base, kit):
 
 
 def find_receipt(base, kit, odb_sha):
-    """the verified binding of exactly these database bytes -> dict(path, kind, drc, added, antenna, how, rechecked) or None"""
+    """the verified binding of exactly these database bytes -> dict(path, kind, drc, added, antenna, how, rechecked, evidence, dir) or
+    None.  The sign-off stores this dict in its record: its keys never change (see find_receipt_entry for the entry behind it)."""
+    got = find_receipt_entry(base, kit, odb_sha)
+    return got[0] if got else None
+
+
+def find_receipt_entry(base, kit, odb_sha):
+    """find_receipt's pick together with the verified receipt entry / record binding it was taken from -> (receipt, entry) or None"""
     found = []
 
     def take(path, kind, e, state):
-        found.append(dict(path=path, kind=kind, drc=e["drc"], added=int(e.get("added") or 0), antenna=e.get("antenna"), how=state,
-                          rechecked=str(state).startswith("RECHECKED"), evidence=e["evidence"], dir=os.path.dirname(path)))
+        found.append((dict(path=path, kind=kind, drc=e["drc"], added=int(e.get("added") or 0), antenna=e.get("antenna"), how=state,
+                          rechecked=str(state).startswith("RECHECKED"), evidence=e["evidence"], dir=os.path.dirname(path)), e))
     for e in receipts(base):
         if e.get("odb_sha256") != odb_sha or not verified_entry(base, e):
             continue
@@ -396,7 +580,7 @@ def find_receipt(base, kit, odb_sha):
             continue
         if ok:
             take(p, "record", b, b.get("rechecked_state") or b["state"])
-    return max(found, key=lambda x: (x["drc"], x["rechecked"])) if found else None
+    return max(found, key=lambda x: (x[0]["drc"], x[0]["rechecked"])) if found else None
 
 
 # ---- containers ------------------------------------------------------------------------------------------------------
@@ -622,6 +806,205 @@ def iter0(s, odb, odb_sha):
         after.unlink(missing_ok=True)
 
 
+PROBE_TCL = 'read_db /in/final.odb\nputs "OT_OBSTRUCTIONS [llength [[ord::get_db_block] getObstructions]]"\nputs OT_PROBE_DONE\n'
+
+# BASE-OBS-1219: one line per obstruction (layer, box in dbu, owning instance, slot / fill flags), so the obstruction set of a
+# written database can be compared with the set of the counted base it was repaired from
+OBS_LIST_TCL = ('foreach o [[ord::get_db_block] getObstructions] {\n'
+                ' set b [$o getBBox]; set l [$b getTechLayer]; set i [$o getInstance]\n'
+                ' puts "OT_OBS [expr {$l eq {NULL} ? {-} : [$l getName]}] [$b xMin] [$b yMin] [$b xMax] [$b yMax] '
+                '[expr {$i eq {NULL} ? {-} : [$i getName]}] [$o isSlotObstruction] [$o isFillObstruction]"\n}\n')
+OBS_PROBE_TCL = 'read_db /in/final.odb\nputs "OT_OBSTRUCTIONS [llength [[ord::get_db_block] getObstructions]]"\n' + OBS_LIST_TCL + 'puts OT_PROBE_DONE\n'
+
+
+def obstruction_set(log):
+    """the OT_OBS lines of a probe / check log -> (count, sha256 of the sorted lines, Counter of the lines)"""
+    from collections import Counter
+    lines = re.findall(r"^OT_OBS (.+?)\s*$", log, re.M)
+    return len(lines), hashlib.sha256("\n".join(sorted(lines)).encode()).hexdigest(), Counter(lines)
+
+
+def base_obstructions(base_odb, image, docker=None, runner=run_logged, mem=None):
+    """the obstruction set of the counted base database (read-only probe in the image) -> (count, set sha256, Counter);
+    RuntimeError when it could not be measured"""
+    import tempfile
+    work = Path(tempfile.mkdtemp(prefix="route_bind_baseobs."))
+    try:
+        (work / "probe.tcl").write_text(OBS_PROBE_TCL)
+        s = Session(work, image, docker or os.environ.get("SIGNOFF_DOCKER", "docker"), runner, mem or mem_cap_gb())
+        rc, log = s.run("probe", [(Path(base_odb).resolve(), "/in/final.odb", True)], ["-no_init", "-exit", "/w/probe.tcl"],
+                        size=os.path.getsize(base_odb), kind="iter0")
+        n = re.findall(r"^OT_OBSTRUCTIONS (\d+)\s*$", log, re.M)
+        if rc or "OT_PROBE_DONE" not in log or not n:
+            raise RuntimeError("obstruction probe of the base %s did not run (rc %s)" % (base_odb, rc))
+        got = obstruction_set(log)
+        if got[0] != int(n[-1]):
+            raise RuntimeError("obstruction probe of the base %s listed %d of %s obstructions" % (base_odb, got[0], n[-1]))
+        return got
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def obstruction_count(odb, image, docker=None, runner=run_logged, mem=None):
+    """block-level obstructions (blockages) of a database, counted in the ORFS image on a read-only mount -> int, or None when the
+    count could not be taken (the receipt then carries None and is not believed).  For the tools that write a router receipt
+    after their own router run (eco2, eco_loop): the same probe as CHECK_TCL, no router."""
+    import tempfile
+    work = Path(tempfile.mkdtemp(prefix="route_bind_obs."))
+    try:
+        (work / "probe.tcl").write_text(PROBE_TCL)
+        s = Session(work, image, docker or os.environ.get("SIGNOFF_DOCKER", "docker"), runner, mem or mem_cap_gb())
+        rc, log = s.run("probe", [(Path(odb).resolve(), "/in/final.odb", True)], ["-no_init", "-exit", "/w/probe.tcl"],
+                        size=os.path.getsize(odb), kind="iter0")
+        n = re.findall(r"^OT_OBSTRUCTIONS (\d+)\s*$", log, re.M)
+        if not rc and "OT_PROBE_DONE" in log and n:
+            return int(n[-1])
+        why = "rc %s, %s" % (rc, "no OT_OBSTRUCTIONS line" if not n else "probe did not finish")
+    except Exception as exc:  # noqa: BLE001 - a missing count only costs the receipt its belief
+        why = "%s: %s" % (type(exc).__name__, str(exc)[:200])
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    print("ROUTE_BIND obstruction probe of %s gave no count (%s, image %s): the receipt is written but NOT believed" % (odb, why, image),
+          flush=True)
+    return None
+
+
+CHECK_TCL = ITER0_TCL.replace("read_db /in/final.odb\n", 'read_db /in/final.odb\nputs "OT_OBSTRUCTIONS [llength [[ord::get_db_block] getObstructions]]"\n'
+                              + OBS_LIST_TCL, 1) \
+    .replace("OT_ITER0_DONE", "OT_CHECK_DONE").replace("iter0.drc.rpt", "check.drc.rpt")
+
+
+def check_exemption(s, odb, rpt, work):
+    """TOOLING-F 12-19: exempt() as iter0() and the bind re-check apply it, on the check-only report of `odb` -> dict(total, free, left,
+    measured).  Nothing is exempt unless the database's own attributes (ndr.txt the check wrote) AND a measured gap say so: no ndr.txt,
+    no measurement, a failed digest, or a marker without its own measurement leaves the marker counted."""
+    found = list(PED.drc_markers(Path(rpt).read_text(errors="replace")).elements())
+    nets = Path(work) / "ndr.txt"
+    special = {G.plain(x) for x in nets.read_text().split()} if nets.is_file() else set()
+    ask = sorted({m for m in found if exempt(m, dict(inst_on_net=True, notch_clear=True, gap=10 ** 9, spacing=0), special)})
+    gaps = {}
+    if ask:
+        try:
+            gaps = s.digest(odb, odb, sha256(odb), tag="check_gaps", metal=True, markers=ask).get("gaps") or {}
+        except Exception:  # noqa: BLE001 - no measurement: every marker counts
+            gaps = {}
+    free = [m for m in found if exempt(m, gaps.get(m), special)]
+    left = [m for m in found if not exempt(m, gaps.get(m), special)]
+    named = {n for m in found for k, n in (G.parse_marker(m) or {"srcs": []})["srcs"] if k == "net" and n in special}
+    return dict(total=len(found), free=free, left=left, measured=[dict(marker=m, **gaps[m]) for m in sorted(set(free))],
+                special_nets=sorted(named))
+
+
+def check_only(odb, image, docker="sudo docker", runner=run_logged, work=None, tool="route_bind check-only", mem=None, base_odb=None,
+               base_sha256=None):
+    """the obstruction-free router check of a written database (receipt guard 12-18): the wave / repair pass has dropped every
+    temporary obstruction and written the database; this measures that it holds none, runs the router check-only
+    (detailed_route -droute_end_iter 0, on a copy: `odb` is never changed) and leaves the receipt.  -> receipt path.
+    Raises ValueError for a database that still holds an obstruction (no receipt) and RuntimeError when the check did not run.
+    BASE-OBS-1219: base_odb = the counted base the database was repaired from.  Obstructions the base holds IDENTICALLY (the same
+    multiset of layer / box / instance / flag lines: the same count and set sha256) are design obstructions the router ran with,
+    not temporary ones: they are accepted and recorded in the receipt.  An obstruction not in the base, a changed one or a missing
+    one still refuses.  base_sha256 = the database sha256 of the COUNTED record (credit_repair plan / the record), named by the
+    caller: a base path alone is not trusted (a lane could pass a base of its own making that holds its temporary obstructions),
+    so the base's bytes must hash to it, else nothing runs."""
+    odb = Path(odb).resolve()
+    design = None
+    if base_odb is not None:
+        want_sha = str(base_sha256 or "").lower()
+        if not re.fullmatch(r"[0-9a-f]{64}", want_sha):
+            raise Refused("base-sha-mismatch", "--base-odb %s needs --base-sha256 = the counted record's database sha256 (64 hex), got %r"
+                          % (base_odb, base_sha256))
+        if not Path(base_odb).is_file():
+            raise Refused("base-missing", "--base-odb %s is not a file" % base_odb)
+        got_sha = sha256(Path(base_odb))
+        if got_sha != want_sha:
+            raise Refused("base-sha-mismatch", "base %s is not the counted record's database: sha256 %s, the record names %s"
+                          % (base_odb, got_sha, want_sha))
+    work = Path(work or (odb.parent / ("route_binding.%s.check" % sha256(odb)[:16])))
+    work.mkdir(parents=True, exist_ok=True)
+    s = Session(work, image, docker, runner, mem or mem_cap_gb())
+    s.fits("iter0", odb)
+    (work / "check.tcl").write_text(CHECK_TCL.replace("@TOP@", "auto").replace("@AWK@", TOP_AWK))
+    rpt, after = work / "check.drc.rpt", work / "after.odb"
+    rpt.unlink(missing_ok=True)
+    after.unlink(missing_ok=True)
+    try:
+        rc, log = s.run("check", [(odb, "/in/final.odb", True)], ["-threads", str(min(8, os.cpu_count() or 8)), "-no_init", "-exit", "/w/check.tcl"],
+                        size=os.path.getsize(odb), kind="iter0")
+        n = re.findall(r"^OT_OBSTRUCTIONS (\d+)\s*$", log, re.M)
+        if rc or "OT_CHECK_DONE" not in log or not rpt.is_file() or not n:
+            raise RuntimeError("router check-only did not run (rc %s: %s)" % (rc, work / "check.log"))
+        if int(n[-1]):
+            if base_odb is None:
+                raise Refused("obstructions", "%s holds %s obstruction(s): drop every temporary obstruction, write the database again, then "
+                              "check it; design obstructions the counted base holds identically: pass --base-odb and --base-sha256 "
+                              "(counted sha, tally col 9)" % (odb, n[-1]))
+            cnt, ssha, have = obstruction_set(log)
+            if cnt != int(n[-1]):
+                raise RuntimeError("router check-only listed %d of %s obstructions (%s)" % (cnt, n[-1], work / "check.log"))
+            bcnt, bsha, want = base_obstructions(base_odb, image, docker, runner, mem)
+            if have != want:
+                extra, missing = sum((have - want).values()), sum((want - have).values())
+                raise Refused("obstructions", "%s holds %s obstruction(s) that are not the design obstructions of the base %s (%d): %d not "
+                              "in the base, %d of the base missing or changed: drop every temporary obstruction, write the database "
+                              "again, then check it" % (odb, n[-1], base_odb, bcnt, extra, missing))
+            design = dict(base_odb=str(Path(base_odb).resolve()), base_odb_sha256=got_sha, count=cnt, set_sha256=ssha)
+        if not after.is_file():
+            raise RuntimeError("router check-only left no database copy to compare (%s)" % (work / "check.log"))
+        # the iteration runs on a copy and may REPAIR what it finds: its report then under-counts the original.  Receipt only when
+        # the copy is geometrically the original (as iter0() accepts a zero count)
+        d = s.digest(odb, after, sha256(odb), opens="always", tag="check_digest", metal=True)
+        o = d.get("opens") or {}
+        if hidden_metal(d):                                   # the same rules as iter0() / bind: metal the check does not see
+            raise ValueError("%s: field unserialised: %s" % (odb, hidden_metal(d)))
+        if not d.get("equal"):
+            raise ValueError("the router iteration changed the geometry of %s (%s): its report does not count the original; "
+                             "repair first, then check" % (odb, d.get("difference") or "digest differs"))
+        if o.get("unresolved") or not isinstance(o.get("open"), int):
+            raise ValueError("%s: field opens: the open check of the database is incomplete (%s)" % (odb, o.get("first") or "no result"))
+        if o["open"]:
+            raise ValueError("%s: field opens: %d signal net(s) are open: a clean router count is not a clean database" % (odb, o["open"]))
+    finally:
+        after.unlink(missing_ok=True)
+    ex = check_exemption(s, odb, rpt, work)                   # only now: geometry equal, no open net, no hidden metal
+    how = ("router check-only (detailed_route -droute_end_iter 0 on a copy that the geometry digest shows equal to this database); "
+           "count = its DRC report")
+    if ex["free"]:
+        how += "; %d of %d markers clock/NDR M1/M2 exempt (measured)" % (len(ex["free"]), ex["total"])
+    if design:
+        how += "; holds the %d design obstructions of the counted base %s identically (set %s)" % (
+            design["count"], design["base_odb_sha256"][:12], design["set_sha256"][:12])
+    return router_receipt(odb, rpt, tool, work / "check.log", obstructions=design["count"] if design else 0, how=how,
+                          open_nets=o["open"], nets_checked=o.get("checked"), design_obstructions=design, exempt_info=ex)
+
+
+def receipt_for(base, odb_sha):
+    """the VERIFIED binding of exactly this database (find_receipt: the guard the sign-off uses; with several entries the worst
+    count, not the last), else None.  Never the last entry of the file: an entry of another database, a hand-written one or one
+    whose report changed afterwards is not this database's receipt."""
+    return find_receipt_entry(base, None, odb_sha)
+
+
+def ok_line(got):
+    found, e = got
+    d = e.get("design_obstructions") or {}
+    line = "ROUTE_BIND OK sha %s drc %s obstructions %s design %s" % (str(e.get("odb_sha256"))[:12], found.get("drc"),
+                                                                     e.get("obstructions"), d.get("count", 0))
+    if e.get("markers_exempt"):
+        line += " markers_total %s markers_exempt %s" % (e.get("markers_total"), e.get("markers_exempt"))
+    return line
+
+
+def refused_line(code, odb_sha, text):
+    return "ROUTE_BIND REFUSED %s %s %s" % (code, odb_sha[:12] or "-", " ".join(str(text).split()))
+
+
+def last_refusal(log_text):
+    """the last ROUTE_BIND REFUSED line of a route_bind.log, else None"""
+    got = re.findall(r"^ROUTE_BIND REFUSED .*$", log_text, re.M)
+    return got[-1] if got else None
+
+
 def tool_sha():
     h = hashlib.sha256()
     for n in TOOL_FILES:
@@ -672,7 +1055,7 @@ def bind(odb, base, kit, report_drc, report_source, out, image, docker="sudo doc
     the timing sessions started from: a database that changes during the sign-off is not bound.  The whole call has one wall-time
     budget (OT_ROUTE_BIND_BUDGET_S).  OT_ROUTE_BIND=off: nothing is evaluated, UNBOUND."""
     b = dict(schema=SCHEMA, state="UNBOUND", odb=str(odb), odb_sha256=None, seed=None, digest=None, added=None, markers=None,
-             receipt=None, iter0=None, report_drc=report_drc, report_source=report_source, drc=None, source=None, reason=None,
+             receipt=None, receipt_refusals=[], iter0=None, report_drc=report_drc, report_source=report_source, drc=None, source=None, reason=None,
              antenna=report_antenna, antenna_source=None, evidence=None, rechecked_state=None, need_gb=None, at=now())
 
     def unbound(why):
@@ -710,9 +1093,13 @@ def bind(odb, base, kit, report_drc, report_source, out, image, docker="sudo doc
         if seed and seed["sha256"] == b["odb_sha256"]:
             _evidence(b, out, base, seed_count, drc_rpt, "", seed["log"])
             return done("BOUND-IDENTICAL", seed_count, "signed DB is byte-identical to the router DB (%s)" % seed["anchor"])
-        r = find_receipt(base, kit, b["odb_sha256"])
+        b["receipt_refusals"] = refusals(base, b["odb_sha256"])
+        got = find_receipt_entry(base, kit, b["odb_sha256"])
+        r = got[0] if got else None
         if r:
             b["receipt"] = r
+            if got[1].get("markers_exempt"):          # a check-only receipt that set clock/NDR markers aside: the sign-off shows the split
+                b["receipt_markers"] = dict(total=got[1]["markers_total"], exempt=got[1]["markers_exempt"])
             drc = r["drc"] if report_drc is None else max(report_drc, r["drc"])
             if report_drc is None:
                 b["report_source"] = "receipt"
@@ -882,7 +1269,7 @@ def remember(base, b, out):
             os.replace(tmp, d / ev[k])
         return add_receipt(d, dict(kind="signoff", odb_sha256=b["odb_sha256"], state=b["state"], rechecked_state=b.get("rechecked_state"),
                                    drc=b["drc"], added=b.get("added") or 0, antenna=b.get("antenna"), evidence=ev, tool="signoff.py",
-                                   how=b.get("source")))
+                                   how=b.get("source"), written_by=WRITER))
     except (OSError, ValueError):
         return None
 
@@ -906,6 +1293,32 @@ def keep_routed(src_base, dst_base, kit=None):
     return dst
 
 
+def run_check(a):
+    """route_bind.py check: `ROUTE_BIND OK sha <12> drc <n> obstructions <n> design <n>` and exit 0, or one
+    `ROUTE_BIND REFUSED <code> <odb sha12> <text>` line on stdout and exit 3 (2 stays usage, 1 an unexpected error).
+    Codes: obstructions, base-sha-mismatch, base-missing, oom, router-failed."""
+    try:
+        sha = sha256(Path(a.odb))
+    except OSError:
+        sha = ""
+    try:
+        path = check_only(a.odb, a.image, a.docker, base_odb=a.base_odb, base_sha256=a.base_sha256)
+    except Refused as exc:
+        print(refused_line(exc.code, sha, exc), flush=True)
+        return 3
+    except Oom as exc:
+        print(refused_line("oom", sha, exc), flush=True)
+        return 3
+    except (ValueError, RuntimeError) as exc:                  # the router did not run / its result cannot be believed
+        print(refused_line("router-failed", sha, exc), flush=True)
+        return 3
+    found = receipt_for(Path(path).parent, sha)
+    if found:
+        print(ok_line(found))
+    print(path)
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -914,6 +1327,15 @@ def main(argv=None):
     r.add_argument("--drc-rpt", required=True)
     r.add_argument("--log", required=True)
     r.add_argument("--tool", required=True)
+    c = sub.add_parser("check")
+    c.add_argument("--odb", required=True, help="the written database, every temporary obstruction already dropped")
+    c.add_argument("--image", required=True)
+    c.add_argument("--docker", default="sudo docker")
+    c.add_argument("--base-odb", help="the counted base the database was repaired from: obstructions it holds identically are accepted")
+    c.add_argument("--base-sha256", help="the counted record's database sha256 (64 hex): --base-odb must hash to it")
+    rd = sub.add_parser("read", help="the receipt of THIS database: ROUTE_BIND OK ... (exit 0), else NO RECEIPT with the refusal of the log (exit 3)")
+    rd.add_argument("--odb", required=True)
+    rd.add_argument("--log", help="route_bind.log of the check run: its refusal line names why there is no receipt")
     s = sub.add_parser("status")
     s.add_argument("--base", required=True, help="results base that holds the signed database")
     s.add_argument("--kit")
@@ -921,6 +1343,17 @@ def main(argv=None):
     if a.cmd == "receipt":
         print(router_receipt(a.odb, a.drc_rpt, a.tool, a.log))
         return 0
+    if a.cmd == "check":
+        return run_check(a)
+    if a.cmd == "read":
+        odb = Path(a.odb).resolve()
+        e = receipt_for(odb.parent, sha256(odb)) if odb.is_file() else None
+        if e:
+            print(ok_line(e))
+            return 0
+        log = Path(a.log).read_text(errors="replace") if a.log and Path(a.log).is_file() else ""
+        print("ROUTE_BIND NO RECEIPT %s" % (last_refusal(log) or "no ROUTE_BIND REFUSED line in the log"))
+        return 3
     seed, why = find_seed(a.base, a.kit)
     print(json.dumps(dict(seed=seed, why=why, hooks=post_route_hooks(a.base, a.kit))))
     return 0 if seed else 1

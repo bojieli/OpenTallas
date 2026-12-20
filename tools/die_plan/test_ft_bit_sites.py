@@ -196,3 +196,42 @@ def test_legalize_repairs_blocked_singletons_before_and_after_snap():
         for x, y in sites:
             assert all(x + 1.404 <= left or right <= x or y + 0.27 <= bottom or top <= y
                        for left, bottom, right, top in blocks)
+
+
+def _placed(tmp_path, orient='R0'):
+    lef = tmp_path / 'macro.lef'
+    lef.write_text('MACRO sx\n SIZE 138.24 BY 164.16 ;\nEND sx\n')
+    return dict(inst='u_sx', master='sx', lef=lef, x=596.268, y=1140.492, o=orient)
+
+
+def test_final_placement_catches_pinband_shift(tmp_path):
+    from ft_bit_sites import check_placed_macros
+    macro = _placed(tmp_path)
+    # SX hrow moves north by 3.456 um after station planning. The epoch bit stays clear.
+    bits = [[632.88 + 2.16 * (i // 11), 1305.18 + .27 * (i % 11)] for i in range(358)]
+    slot = dict(GOOD, width=358, bit_sites_um=[bits + [[743.04, 1298.43]]])
+    check_placed_macros([slot], [macro])
+    macro['y'] += 3.456
+    with pytest.raises(ValueError, match=r'358 explicit FT .*ft0,1,0 .*u_sx'):
+        check_placed_macros([slot], [macro])
+    slot['bit_sites_um'] = [[[x, y + 5.94] for x, y in bits] + [[743.04, 1298.43]]]
+    check_placed_macros([slot], [macro])
+
+
+def test_final_placement_rotated_epoch_edge_and_stage_zero(tmp_path):
+    from ft_bit_sites import check_placed_macros
+    macro = dict(_placed(tmp_path, 'MXR90'), x=0, y=32)
+    slot = dict(GOOD, stations=1, explicit_stage0=True, bit_sites_um=[[[164.16, 32], [150, 31.73]]])
+    check_placed_macros([slot], [macro])
+    slot['bit_sites_um'][0][1][1] += .01
+    with pytest.raises(ValueError, match=r'1 explicit FT .*ft0,0,1'):
+        check_placed_macros([slot], [macro])
+
+
+def test_final_placement_needs_size_only_for_explicit_sites(tmp_path):
+    from ft_bit_sites import check_placed_macros
+    macro = dict(_placed(tmp_path), master='unknown')
+    check_placed_macros([dict(name='implicit')], [macro])
+    check_placed_macros([GOOD], [])
+    with pytest.raises(ValueError, match='missing LEF dimensions'):
+        check_placed_macros([GOOD], [macro])

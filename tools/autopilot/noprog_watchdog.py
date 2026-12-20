@@ -1592,6 +1592,11 @@ def scan(now=None, act=False, probe_s=4):
                 row["grt_flat"] = "" if resid_ else grt_flat(rounds_)
                 if rounds_:
                     row["grt_ovf"] = rounds_[-1][1]       # GRT-LABEL-NOTICE-1122: latest total overflow (hub tracks it over time)
+                    row["grt_iter"] = rounds_[-1][0]      # the iteration counter of that total: a drop = a round restart (S81 12-19)
+                    try:
+                        row["host_load"], row["host_cores"] = round(os.getloadavg()[0], 1), os.cpu_count()
+                    except OSError:
+                        pass
                 row["grt_falling"] = grt_falling(rounds_)      # NOPROG-GRTFALL-1124: a falling overflow is progress, never a design cancel
                 row["grt_resid"] = resid_
                 row["grt_loop"] = "GRT-0102] Start extra iteration" in log_text and not grt_repair_phase(log_text)
@@ -3296,6 +3301,44 @@ def _detach_popen(argv, **kw):
     return detach.Popen(argv, **kw)
 
 
+try:
+    RENDER_MIN_AVAIL_GB = float(os.environ.get("NOPROG_RENDER_MIN_AVAIL_GB", "150"))
+except ValueError:
+    RENDER_MIN_AVAIL_GB = 150.0  # An invalid render setting must not disable the watchdog.
+RENDER_OFF_FILE = os.path.expanduser(os.environ.get("NOPROG_RENDER_OFF_FILE", "~/.config/noprog/render_off"))
+
+
+def render_skip_reason(work, mem_avail_gb=None, off_file=None, min_avail_gb=None):
+    """Skip only the picture. The hub still records and posts the alert.
+
+    Search the resolved kit and up to four parents, stopping after the lane
+    below claude or private. Other scratch and spill paths (including ot-jobs)
+    have no inferred lane boundary. A shared marker within reach applies too.
+    """
+    d = os.path.realpath(work or "")
+    for _ in range(5):
+        marker = os.path.join(d, "DO_NOT_COUNT")
+        if os.path.isfile(marker):
+            return "DO_NOT_COUNT arm: " + marker
+        parent = os.path.dirname(d)
+        if parent == d or os.path.basename(parent) in ("claude", "private"):  # d is the lane directory
+            break
+        d = parent
+    switch = off_file or RENDER_OFF_FILE
+    if os.path.exists(switch):
+        return f"render off on this host: {switch}"
+    if mem_avail_gb is None:
+        try:
+            with open("/proc/meminfo") as info:
+                mem_avail_gb = int(next(line for line in info if line.startswith("MemAvailable:")).split()[1]) / 2**20
+        except (OSError, StopIteration, ValueError, IndexError):
+            mem_avail_gb = None
+    lim = RENDER_MIN_AVAIL_GB if min_avail_gb is None else min_avail_gb
+    if mem_avail_gb is not None and mem_avail_gb < lim:
+        return f"MemAvailable {mem_avail_gb:.0f} GB < {lim:g} GB"
+    return ""
+
+
 def smell_render(work, kit, stage, image, rid, summary, now=None, popen=None, tools_roots=None, odb=None, tag="smell_review", nice=False, snapshot=False):
     """HOST half of (a): render the kit's CURRENT DB through the existing render_review.sh (an ot-run --direct job, 2 threads, read-only on the kit).
     Review output lives next to the kit, or on the same scratch volume outside an ephemeral spill job.  -> (status, review_dir).
@@ -3305,6 +3348,9 @@ def smell_render(work, kit, stage, image, rid, summary, now=None, popen=None, to
     odb = odb or find_current_odb(work or "")
     if not odb:
         return "no-odb-yet", ""
+    skip = render_skip_reason(work)
+    if skip:
+        return f"render-skipped: {skip}", ""
     bad = host_unfit()
     if bad:
         return f"host-unfit: {bad}", ""      # COORD: no render is parked on a draining / root>95 % host (4 sat NOT RUN on epyc2)
@@ -3652,8 +3698,8 @@ def vis_pass(rows, state, state_dir, now, render=smell_render, pp=None):
                 return pr
             status, rev = render(r["work"], r.get("kit") or r["work"], cp.lower(), r.get("image", ""), (r.get("container") or "x")[:40], [f"checkpoint {cp}"], now=now,
                                  popen=popen, odb=odb, tag="vis_review", nice=True, snapshot=True)
-            if str(status).startswith("host-unfit"):
-                return None            # try again on a later tick; never parked and never marked done
+            if str(status).startswith(("host-unfit", "render-skipped: MemAvailable ")):
+                return None            # transient host pressure, retry this checkpoint on the next tick
             done[key] = now
             if status == "rendering":
                 os.makedirs(state_dir, exist_ok=True)
@@ -4083,6 +4129,17 @@ def design_fail_exempt(r):
     return ""
 
 
+GRT_FLAT_MIN_ITERS = 5      # on an overloaded host a flat overflow is judged only after this many iterations of the same round were seen (one report interval)
+
+
+def host_overloaded(r):
+    """the host's 1-minute load is above its core count (the row carries host_load / host_cores from the host half); unknown = not overloaded"""
+    try:
+        return float(r["host_load"]) > float(r["host_cores"])
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def design_fail_evidence(r, track, now):
     """-> evidence text or ''.  track: the per-unit {first, ov0} overflow clock (reset by a >= 2 % fall).  Pure apart from track."""
     if r.get("verdict") != GRT_LABEL or not str(r.get("why") or "").startswith("DESIGN-FAIL") or design_fail_exempt(r):
@@ -4098,13 +4155,22 @@ def design_fail_evidence(r, track, now):
     if grt_repair_progress(r):
         track.update(first=now, ov0=ov, last=now, ov=ov)     # NOPROG-GRTHOLD-1124: GRT routing finished, post-route repair progressing: restart the flat clock
         return ""
-    if track.get("ov0") is None or ov < float(track["ov0"]) * (1 - MIN_IMPROVE):
-        track.update(first=now, ov0=ov)
-    track.update(last=now, ov=ov)
+    it = r.get("grt_iter")
+    it = None if it is None else int(it)
+    restart = it is not None and track.get("it") is not None and it < int(track["it"])
+    if restart or track.get("ov0") is None or ov < float(track["ov0"]) * (1 - MIN_IMPROVE):
+        # S81 12-19: a round RESTART (the iteration counter fell back, e.g. 15 -> 5 after FastRoute dropped the clock NDR, the total jumping 28,645 -> 93,023)
+        # is a new window, not a regression: two valid arms were cancelled "no 2 % fall" across one
+        track.update(first=now, ov0=ov, it0=it)
+    track.update(last=now, ov=ov, it=it)
     if r.get("grt_early"):
         return ""                                       # P3-OVERFLOW: before GRT_DECIDE_ROUND (the flat clock above keeps running)
     if float(r.get("age_h") or 0) <= DF_MIN_AGE_H:
         return                                          # NOPROG-GRTHOLD-1124: a job of 3 h or less is never a design cancel (the overflow clock above keeps running)
+    if it is not None and track.get("it0") is not None and it <= int(track["it0"]):
+        return ""                                       # S81 12-19: no NEWER report (iteration) since the flat clock started: the same report compared with itself over time is no evidence
+    if host_overloaded(r) and (it is None or track.get("it0") is None or it - int(track["it0"]) < GRT_FLAT_MIN_ITERS):
+        return ""                                       # S81 12-19: on a host whose load exceeds its cores wall time is not evidence; the iteration counter must have advanced
     # NOPROG-GRTFALL-1124: flat means no 2 % fall for DF_FLAT_S AND for 1.5 GRT rounds (slow FastRoute rounds are not a stall)
     if now - float(track["first"]) >= max(DF_FLAT_S, 1.5 * float(r.get("grt_round_s") or 0)):
         return f"GRT-LABEL {why}; overflow {float(track['ov0']):.0f} -> {ov:.0f}, no 2 % fall in {(now - float(track['first'])) / 3600:.1f} h; {str(r.get('detail') or '')[:100]}"

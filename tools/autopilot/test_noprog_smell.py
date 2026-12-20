@@ -9,7 +9,9 @@ from test_noprog_design_fail import coord, posted, NOW
 
 
 def fit_host(monkeypatch):
-    """the render tests are about the render, not about the disk state of the machine that runs them"""
+    """Keep render tests independent of host disk and memory state."""
+    monkeypatch.setattr(nw, "RENDER_MIN_AVAIL_GB", 0)
+    monkeypatch.setattr(nw, "RENDER_OFF_FILE", os.devnull + "/off")
     monkeypatch.setattr(nw, "host_unfit", lambda *a, **k: "")
 
 
@@ -348,6 +350,7 @@ def test_render_carries_stage_paths_and_the_kits_own_smells(tmp_path, monkeypatc
 
 
 def test_smell_render_refuses_an_unfit_host(tmp_path, monkeypatch):
+    fit_host(monkeypatch)
     monkeypatch.setattr(nw, "host_unfit", lambda *a, **k: "root 97 % full (> 95 %)")
     work = mkkit(tmp_path)
     st, rev = nw.smell_render(work, work, "5_1_grt", "img", "c1", ["x"], now=NOW, popen=lambda *a, **k: 1 / 0, tools_roots=[str(tmp_path)])
@@ -541,7 +544,7 @@ def test_spill_checkpoint_render_stays_on_scratch_and_is_retried(tmp_path, monke
         source = tools / name
         source.parent.mkdir(parents=True, exist_ok=True)
         source.write_text("render")
-    monkeypatch.setattr(nw, "host_unfit", lambda: "")
+    fit_host(monkeypatch)
     monkeypatch.setattr(nw, "STATE_DIR", str(tmp_path / "root-state"))
     launched = []
     status, review = nw.smell_render(
@@ -582,3 +585,135 @@ def test_kv_own_lanes_route_to_kv_int_r3():
     import noprog_watchdog as w
     assert w.smell_recipients("KV", "KV-OWN-PV-R2") == "KV-INT-R3"
     assert w.smell_recipients("KV", "KV-OWN-RSTREACH") == "KV-INT-R3"
+
+
+def render_probe(tmp_path, monkeypatch, *, marker=None, memory=150, off=False, tag="smell_review"):
+    """Run the actual host render entry point with a fake launcher and deterministic MemAvailable."""
+    import io
+    fit_host(monkeypatch)
+    lane = tmp_path / "claude/LANE"
+    work = lane / "arm/gen/unit"
+    work.mkdir(parents=True)
+    odb = work / "4_cts.odb"
+    odb.write_text("odb")
+    if marker is not None:
+        (work / marker).mkdir(parents=True, exist_ok=True)
+        (work / marker / "DO_NOT_COUNT").touch()
+    switch = tmp_path / "render_off"
+    if off:
+        switch.touch()
+    monkeypatch.setattr(nw, "RENDER_OFF_FILE", str(switch))
+    monkeypatch.setattr(nw, "RENDER_MIN_AVAIL_GB", 150)
+    def fake_open(name, *args, **kw):
+        if name == "/proc/meminfo":
+            return io.StringIO(f"MemTotal: 999999999 kB\nMemAvailable: {memory * 2**20} kB\n")
+        return open(name, *args, **kw)
+    monkeypatch.setattr(nw, "open", fake_open, raising=False)
+    root = tmp_path / "tools"
+    for t in nw.RENDER_TOOLS:
+        (root / t).parent.mkdir(parents=True, exist_ok=True)
+        (root / t).touch()
+    launches = []
+    status, rev = nw.smell_render(str(work), str(work), "place", "img", "rid", ["s"], now=NOW,
+                                  popen=lambda argv, **kw: launches.append(argv), tools_roots=[str(root)], odb=str(odb), tag=tag)
+    assert bool(rev) == bool(launches) == (work / tag).exists()
+    return status, launches
+
+
+def test_render_skip_marker_preserves_smell_alert(tmp_path, monkeypatch):
+    coord(tmp_path, monkeypatch)
+    monkeypatch.setattr(nw, "STATE_DIR", str(tmp_path / "st"))
+    status, launches = render_probe(tmp_path, monkeypatch, marker=".")
+    assert status.startswith("render-skipped: DO_NOT_COUNT") and not launches
+    _, fired = nw.smell_pass([srow()], {"smell_t0": NOW - 4000}, NOW, render=lambda r, t: (status, ""))
+    assert len(fired) == 1 and status in (tmp_path / "lanes/SMELL.tsv").read_text()
+    assert status in posted(tmp_path)[-1]
+
+
+def test_render_at_memory_threshold(tmp_path, monkeypatch):
+    status, launches = render_probe(tmp_path, monkeypatch)
+    assert status == "rendering" and len(launches) == 1
+
+
+def test_render_skip_low_memory(tmp_path, monkeypatch):
+    status, launches = render_probe(tmp_path, monkeypatch, memory=149, tag="vis_review")
+    assert status.startswith("render-skipped: MemAvailable") and not launches
+
+
+def test_render_skip_host_switch(tmp_path, monkeypatch):
+    status, launches = render_probe(tmp_path, monkeypatch, off=True)
+    assert status.startswith("render-skipped: render off") and not launches
+
+
+def test_render_ignores_sibling_marker(tmp_path, monkeypatch):
+    status, launches = render_probe(tmp_path, monkeypatch, marker="../../../sibling")
+    assert status == "rendering" and len(launches) == 1
+
+
+def test_render_marker_search_depth_and_lane_boundary(tmp_path):
+    for layout in ("claude", "private"):
+        lane = tmp_path / layout / "LANE"
+        work = lane / "arm/attempt/gen/unit"
+        work.mkdir(parents=True)
+        def reason(path):
+            return nw.render_skip_reason(path, mem_avail_gb=150, min_avail_gb=150, off_file=str(tmp_path / "off"))
+        (lane / "DO_NOT_COUNT").touch()
+        assert reason(work).startswith("DO_NOT_COUNT")
+        assert not reason(work / "extra")
+        (lane / "DO_NOT_COUNT").unlink()
+        (lane.parent / "DO_NOT_COUNT").touch()
+        assert not reason(work.parent)
+        assert not reason(lane)
+
+
+def test_vis_pass_retries_checkpoint_after_low_memory(tmp_path, monkeypatch):
+    import io
+    from types import SimpleNamespace
+
+    fit_host(monkeypatch)
+    monkeypatch.delenv("NOPROG_VIS_MODE", raising=False)
+    monkeypatch.setattr(nw, "RENDER_MIN_AVAIL_GB", 150)
+    available = 149
+
+    def host_open(name, *args, **kwargs):
+        if name == "/proc/meminfo":
+            return io.StringIO(f"MemAvailable: {available * 2**20} kB\n")
+        return open(name, *args, **kwargs)
+
+    monkeypatch.setattr(nw, "open", host_open, raising=False)
+    launches = []
+    monkeypatch.setattr(nw, "_detach_popen", lambda argv, **kw: launches.append(argv) or SimpleNamespace(pid=123))
+    monkeypatch.setattr(nw, "odb_snapshot", lambda odb, rev: (odb, ""))
+    work = mkkit(tmp_path, names=("3_3_place_gp.odb",))
+    row = {"work": work, "kit": work, "container": "c1", "verdict": "PROGRESS", "kind": "gpl", "image": "i"}
+    state, directory = {}, str(tmp_path / "state")
+    assert nw.vis_pass([row], state, directory, NOW) is None
+    assert not state["vis_done"] and not launches and "vis" not in row
+    available = 150
+    assert nw.vis_pass([row], state, directory, NOW + 60) is row
+    assert row["vis"]["checkpoint"] == "PLACE-GP"
+    assert len(launches) == len(state["vis_done"]) == 1
+
+
+def test_render_marker_resolves_alias_and_requires_file(tmp_path):
+    work = tmp_path / "claude/LANE/arm/gen/unit"
+    work.mkdir(parents=True)
+    alias = tmp_path / "alias"
+    alias.symlink_to(work, target_is_directory=True)
+    marker = work.parents[1] / "DO_NOT_COUNT"
+    marker.mkdir()
+    opts = dict(mem_avail_gb=150, min_avail_gb=150, off_file=str(tmp_path / "off"))
+    assert not nw.render_skip_reason(work, **opts)
+    marker.rmdir()
+    marker.touch()
+    assert nw.render_skip_reason(alias, **opts) == f"DO_NOT_COUNT arm: {marker}"
+
+
+def test_render_spill_marker_search_is_bounded(tmp_path):
+    work = tmp_path / "scratch/ot-jobs/job/gen/unit"
+    work.mkdir(parents=True)
+    opts = dict(mem_avail_gb=150, min_avail_gb=150, off_file=str(tmp_path / "off"))
+    (tmp_path / "DO_NOT_COUNT").touch()
+    assert not nw.render_skip_reason(work, **opts)
+    (tmp_path / "scratch/DO_NOT_COUNT").touch()
+    assert nw.render_skip_reason(work, **opts).startswith("DO_NOT_COUNT")

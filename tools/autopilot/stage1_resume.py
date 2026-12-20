@@ -271,15 +271,40 @@ def _apply(text, edits):
     return text, missed, fatal
 
 
-def stage1_runner(text):
-    """Return the stage-1 runner text and the optional/required edits that could not be applied."""
+# S1-RESID-CEILING 12-16: the stage-1 knob VALUES this tool guarantees in a runner it writes.  A runner that already carries OT_S1 takes the
+# early-out below. Until 12-16 it kept whatever values its inline form happened to carry -- and 266 drivers on the
+# fleet (225 of them in kits whose own failfast_rules.py has no OVERFLOW-STOP clamp) carried OT_GRT_RESID_MAX=5000, the value the owner's
+# OVERFLOW-STOP decision replaced with 999 on 12-06 ten hours after it was introduced (a9d80fadf02; overflow >= 1,000 never routes).  Three
+# CODEX3-SPINE recut arms did continue a global route at 1125 / 1190 / 1580 overflow into a detailed route on such a kit.  The early-out now
+# REPAIRS a stale value and says so, instead of accepting it silently.
+S1_ENV_DEFAULTS = {"OT_GRT_RESID_MAX": "999", "OT_LAYOUT_RENDER": "0"}
+S1_ENV_RE = re.compile(r'-e (OT_[A-Z0-9_]+)="\$\{\1:-\$\{S1:\+([^}]*)\}\}"')
+
+
+def s1_env_repair(text, notes=None):
+    """Rewrite any `-e KEY="${KEY:-${S1:+V}}"` whose V is not the value this tool writes, appending a note per repair.  -> text"""
+    def one(m):
+        key, got = m.group(1), m.group(2)
+        want = S1_ENV_DEFAULTS.get(key)
+        if want is None or got == want:
+            return m.group(0)
+        if notes is not None:
+            notes.append("stage-1 knob %s was %s in the runner, rewritten to %s (the value this tool writes)" % (key, got, want))
+        return m.group(0).replace("${S1:+%s}" % got, "${S1:+%s}" % want)
+    return S1_ENV_RE.sub(one, text)
+
+
+def stage1_runner(text, notes=None):
+    """Return the stage-1 runner text and the optional/required edits that could not be applied.
+
+    `notes` (a list, optional) receives one line per stage-1 knob value repaired in an already-retrofitted runner."""
     if "OT_S1" in text:
         # Existing stage-1 runners still source the hold adapter through PRE_GLOBAL_ROUTE_TCL.
         # Turn off that adapter for the TT GRT invocation without touching the kit or stage 2.
         skip_grt_repair = r"\$M grt SKIP_INCREMENTAL_REPAIR=1"
         for command in (skip_grt_repair, skip_grt_repair + " OT_CORE_DRV_REPAIR=0"):
             text = text.replace(command + ";", command + " OT_GRT_NONPORT_HOLD=0;")
-        return text, [], []
+        return s1_env_repair(text, notes), [], []
     out = _apply(text, EDITS)
     if not out[2]:                                    # old type-kit runner: its ENV-PROVENANCE exit 14 is a line in stage 1 (a --set changes an OT_* export)
         out = (out[0].replace(ENV_PROV_OLD, ENV_PROV_NEW), out[1], out[2])
@@ -478,7 +503,8 @@ def main(argv=None):
     if kit is None or src is None or not src.is_file():
         print("STAGE1-RESUME REFUSED: %s is not a kit (config.mk, or the gen dir above exactly one) with a runner beside it (run_kit.sh | run_kit_kv.sh); name it with --runner" % a.kit)
         return 2
-    text, missed, fatal = stage1_runner(src.read_text())
+    repairs = []
+    text, missed, fatal = stage1_runner(src.read_text(), repairs)
     if fatal:
         print("STAGE1-RESUME REFUSED: %s is neither a type-kit nor a core-kit runner this tool knows (anchors missing: %s)" % (src, "; ".join(fatal)))
         return 3
@@ -516,12 +542,16 @@ def main(argv=None):
             with open(kit / "STAGE1_ADVISORY.log", "a") as fh:
                 fh.write("STAGE1-RESUME runner retrofitted: %s = %s + stage-1 switch (%d optional steps absent); stage %d, resume-from %s\n"
                          % (runner, src, len(missed), a.stage, a.start or "newest valid stage"))
+                for r in repairs:
+                    fh.write("STAGE1-RESUME stale stage-1 knob repaired: %s\n" % r)
         except OSError:
             pass
         for m in missed:
             print("STAGE1-RESUME note: step not in this runner (nothing to switch off): " + m)
         if a.start:
             (kit / ".resume_from").write_text(a.start + "\n")
+    for r in repairs:
+        print("STAGE1-RESUME %sstale stage-1 knob repaired: %s" % ("" if a.launch else "DRY would have ", r))
     env = None
     if a.launch and not ssh_ok(cmd[cmd.index("--hosts") + 1]):
         print("STAGE1-RESUME this host cannot ssh to itself: running locally under ot-heavy", flush=True)

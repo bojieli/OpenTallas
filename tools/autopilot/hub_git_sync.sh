@@ -48,7 +48,9 @@ git() { command git "$@" 9>&-; }
 APPEND_RE='^(HANDOFF\.md|CODEX-LOG\.md|CODEX-HANDOFF\.md|lanes/[^/]+\.md|lanes/posts(-auto)?/[^/]+\.md|lanes/[A-Za-z0-9._-]+\.tsv|lanes/handoff/[^/]+\.(md|json)|lanes/SIGN-RATE\.tsv|lanes/\.count-ledger-rows\.json|[A-Za-z0-9._]+-FIX-[A-Za-z0-9._-]+\.md|autopilot/(queue|resolved|auto_resign|cancel_marks)\.tsv|autopilot/WATCHDOG\.skip|OWNER-RULES-[0-9]+\.md|lanes/evidence/[A-Za-z0-9._/-]+\.(tsv|md|txt))$'
 # FLOW-HEALTH-1 11-15 (FABLE-FLOW-2000 d): lanes/NOPROG*.tsv, FLOW-HEALTH.tsv, STALE.tsv, VISUAL-QUEUE.tsv are rewritten on the hub by timers that commit them
 # themselves; a dirty copy between the write and the commit raised HUB-SYNC-FAILED 494 times (19:02-20:22), so they are generated files too
-GENERATED_RE='^(RELEASE_TREE\.md|lanes/(NOPROG|NOPROG-ACTIONS|FLOW-HEALTH|STALE|VISUAL-QUEUE)\.tsv|lanes/NOPROG-TABLE\.md)$'
+# FLEET-FIX 12-19 (COORD R85): lanes/NOPROG-TABLE.md is NOT listed here: a dirty copy is lane text (APPEND_RE lanes/*.md) and is COMMITTED by the sync, never
+# discarded with `git checkout -- <file>` (the watchdog rewrites it whole, and a discard threw away the table between its write and its commit).
+GENERATED_RE='^(RELEASE_TREE\.md|lanes/(NOPROG|NOPROG-ACTIONS|FLOW-HEALTH|STALE|VISUAL-QUEUE)\.tsv)$'
 # FLEET-FIX 12-17 (R78 C12): autopilot/OWNERS.tsv, kit_wave_stages.tsv and tick_hosts.tsv are rewritten by the autopilot every tick (hundreds of changed
 # lines each, not appended) and sat in OTHER: SYNC-FAILED read 'since 12-10 22:42' while the sync itself worked.  They are live state like kit_wave_state.json.
 # lanes/.count-ledger-rows.json (a count input, no timer commits it) is in APPEND_RE so the hub commits it instead of leaving it dirty for days.

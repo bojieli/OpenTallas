@@ -17,11 +17,13 @@ A LAYER_PROBE at the kit root OR under any gen/<run>/ of it marks the kit; neith
 with no gen/ level is marked by the root file alone.  Every stack13 hold names the paths it looked at and the host it
 looked on, so a kit the lane believes is marked is never held without saying why.
 Running jobs are untouched; record, sign-off and die-level steps are not builds."""
+import calendar
 import glob
 import json
 import os
 import re
 import shlex
+import socket
 import subprocess
 import time
 
@@ -32,6 +34,15 @@ NOT_BUILD = re.compile(r"signoff|stage1_bf|backfill|short_scan|pg_connectivity|e
 CONS_SIGNAL = re.compile(r"^\s*(?:override\s+)?(?:export\s+)?OT_CONS_SIGNAL_MAX\s*[:?]?=\s*M(\d+)\s*(?:#.*)?$", re.M)
 LOW_STACK_RECEIPT = "stack_ceiling.json"
 EXCEPTIONS = os.path.expanduser("~/coord/lanes/M10-M11-EXCEPTIONS.tsv")
+# A build host has no hub ledger (its ~/coord is a stub): the hub timer (tools/fleet/m11_ledger_push.py) writes a SNAPSHOT of it here, with a meta file naming its
+# sha256 and the write time.  The readers use the hub ledger when it exists, else a snapshot that verifies; anything else = no rows = held (fail closed).
+SNAPSHOT = os.path.expanduser("~/.local/state/ot-m11/EXCEPTIONS.snapshot.tsv")
+SNAPSHOT_META = SNAPSHOT + ".meta.json"
+SNAPSHOT_MAX_AGE_S = 2 * 3600
+SNAPSHOT_SKEW_S = 60            # a host clock up to a minute behind the hub still accepts a fresh snapshot
+HUB_HOSTNAME = "tolerant-swine"
+NO_LEDGER = "/nonexistent/M10-M11-EXCEPTIONS.tsv"   # what the readers open when no trusted ledger exists: no rows
+DEFAULT_EXCEPTIONS = EXCEPTIONS  # the shipped hub path: a file there is trusted only on the hub itself
 FREE_TOP, EXCEPTION_TOP, PROBE_FILE = 9, 11, "LAYER_PROBE"
 # where a kit may carry its measurement marker, relative to the kit dir: the kit root, or any gen/<run>/ under it.
 # Both places count on their own -- a kit with no gen/ level at all is still marked by the root file.
@@ -49,7 +60,7 @@ def is_stack13(text):
     return bool(found) and os.path.basename(found[-1]) == "stack13.lef"
 
 
-def exceptions(path=None):
+def exceptions(path=None, now=None):
     """unit names allowed on M10 / M11 -- COLUMN 0 of each row; an unreadable list allows none.
 
     The file's header is `# unit<TAB>layer<TAB>reason<TAB>owner<TAB>counted<TAB>die<TAB>db_sha12`.  Until M11-EXC 12-17 this
@@ -60,19 +71,155 @@ def exceptions(path=None):
     archived OLD-STACK databases (layer M12, or M10 on the superseded plan; counted / unrouted), not arms with an M9 fix
     tried; read by unit alone, 19 of them (kv3_hgi*, hd_lep0N, six QC tiles) would have admitted any new M10/M11 build of
     that name.  They keep granting nothing, as before this fix."""
+    rows = exception_rows(path, now)
+    # a row with a bind (written by m11_exception.py since P9: provisional AND full) grants only the kit it names; only the older rows with no bind grant by
+    # unit name (grandfathered).  A same-placement confirm from another kit therefore re-admits nothing by name (follow-up review 12-19).
+    g = Grants(r["unit"] for r in rows if r["bind"] is None)
+    g.bound = [r for r in rows if r["bind"] is not None]
+    g.note = ledger_note(now) if not path else ""
+    return g
+
+
+class Grants(set):
+    """the unit names an exceptions file grants by path component, plus .bound: the unexpired PROVISIONAL rows, which grant only the one kit they name"""
+    bound = ()
+    note = ""
+
+
+PROVISIONAL_MARK = "basis=PROVISIONAL"
+PROVISIONAL_MAX_S = 48 * 3600 + 300
+BIND = re.compile(r"\[bind ([^\]]*)\]\s*$")      # the bind is the LAST token of the reason, and the only `[bind` in it
+
+
+def parse_bind(reason):
+    """the machine-readable binding of a row written by m11_exception.py add --provisional: `[bind kit=PATH sha=SHA256 expires=UTC]` -> dict, or None"""
+    reason = reason or ""
+    m = BIND.search(reason)
+    if not m or reason.count("[bind") != 1:                 # R2 review 12-19: a bind injected through free text sits before the writer's own; refuse any second one
+        return None
+    d = dict(w.split("=", 1) for w in m.group(1).split() if "=" in w)
+    return d if d.get("kit", "").startswith("/") and d.get("sha") else None
+
+
+def _expired(bind, now):
+    """True when the bind has an expiry that has passed or one that cannot be read (fail closed); a bind with no expiry never expires"""
+    if "expires" not in bind:
+        return False
+    t = time.time() if now is None else now
     try:
-        with open(path or EXCEPTIONS) as f:
+        e = calendar.timegm(time.strptime(bind["expires"], "%Y-%m-%dT%H:%M:%SZ"))
+    except ValueError:
+        return True
+    # the 48 h cap is the writer's, but a row is data a copy can carry: an expiry farther away than the cap (plus 5 min of clock slack) is no expiry at
+    # all and is refused (#362 review: expires=2099 on a forged provisional row)
+    return e <= t or e - t > PROVISIONAL_MAX_S
+
+
+def snapshot_ok(path=None, meta=None, now=None):
+    """-> (True, "") when the snapshot file's bytes hash to the sha256 its meta names and the meta was written less than SNAPSHOT_MAX_AGE_S ago (and not in
+    the future); else (False, why).  Integrity against corruption and staleness, not against a writer with the same uid (see m11_ledger_push.py)"""
+    import hashlib
+    path, meta = path or SNAPSHOT, meta or (path + ".meta.json" if path else SNAPSHOT_META)
+    try:
+        m = json.load(open(meta))
+        data = open(path, "rb").read()
+        age = (time.time() if now is None else now) - calendar.timegm(time.strptime(m["written_utc"], "%Y-%m-%dT%H:%M:%SZ"))
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return False, "no verifiable snapshot (%s)" % type(exc).__name__
+    if m.get("sha256") != hashlib.sha256(data).hexdigest():
+        return False, "snapshot bytes do not match the sha256 of its meta"
+    if m.get("source") != HUB_HOSTNAME:
+        # the pusher records the hostname it ran on: a snapshot not pushed from the hub (a manual `push` on a host, a copy) is not the hub's.  Spoofable like the other
+        # hostname checks (a pusher run under `unshare -r -u` + `hostname tolerant-swine`): it catches the mistake, not the intent
+        return False, "snapshot meta source %r is not the hub (%s)" % (m.get("source"), HUB_HOSTNAME)
+    if not -SNAPSHOT_SKEW_S <= age <= SNAPSHOT_MAX_AGE_S:
+        return False, "snapshot is %d s old (limit %d s)" % (age, SNAPSHOT_MAX_AGE_S)
+    return True, ""
+
+
+def ledger_path(path=None, now=None):
+    """the exceptions file the readers use: an explicit path; else the hub ledger when this host has it; else the verified snapshot; else the (absent) hub
+    path, i.e. no rows.  Never a snapshot that fails snapshot_ok."""
+    if path:
+        return path
+    if os.path.isfile(EXCEPTIONS) and (EXCEPTIONS != DEFAULT_EXCEPTIONS or socket.gethostname() == HUB_HOSTNAME):
+        return EXCEPTIONS               # a file at the shipped hub path counts only on the hub itself: on a build host it is a lane's own file (untrusted)
+    return SNAPSHOT if snapshot_ok(SNAPSHOT, SNAPSHOT_META, now)[0] else NO_LEDGER
+
+
+def ledger_note(now=None):
+    """why a build host has no usable exception rows, for the HELD line: '' when the hub ledger or a verified snapshot is in use"""
+    if os.path.isfile(EXCEPTIONS) and (EXCEPTIONS != DEFAULT_EXCEPTIONS or socket.gethostname() == HUB_HOSTNAME):
+        return ""
+    ok, why = snapshot_ok(SNAPSHOT, SNAPSHOT_META, now)
+    if ok:
+        return ""
+    local = " (a file at %s is ignored off the hub)" % EXCEPTIONS if os.path.isfile(EXCEPTIONS) and EXCEPTIONS == DEFAULT_EXCEPTIONS else ""
+    return "exception ledger: no hub ledger here and %s%s" % (why, local)
+
+
+def exception_rows(path=None, now=None):
+    """the ARM rows of the exceptions file that grant (layer M10 / M11, counted starting "arm", a grantable unit), as dicts
+    unit / layer / reason / counted / provisional / bind.  P9 12-18: ONE reader for the hold (exceptions) and for tools/die_plan/stack13_postgen.py.
+    The file is APPEND-ONLY and the LAST row of a unit decides: a later `struck` row (counted does not start with "arm") or a later full row
+    supersedes an earlier provisional one.  A PROVISIONAL row (counted `arm (not counted; basis=PROVISIONAL)`) grants only while its
+    `[bind ... expires=UTC]` has not passed (48 h from the writer) and only the kit it names; one with no readable bind grants nothing.
+    An unreadable file grants none."""
+    try:
+        used = ledger_path(path, now)
+        with open(used) as f:
             rows = [[c.strip() for c in ln.rstrip("\n").split("\t")] for ln in f if ln.strip() and not ln.startswith("#")]
     except OSError:
-        return set()
-    return {r[0] for r in rows if len(r) > 4 and r[0] and r[0] != "unit" and r[1] in ("M10", "M11") and r[4].startswith("arm")
-            and grantable(r[0])}
+        return []
+    last = {}
+    for r in rows:
+        if len(r) > 4 and r[0] and r[0] != "unit":
+            if r[4].startswith("counted"):
+                continue            # m11_exception.py add --supersede --counted (COORD 12-19): the COUNTED row grants the old-stack exception (tally_marks); the unit's admission row stays the last one here
+            last[r[0]] = r
+    if used == SNAPSHOT:
+        # a snapshot grants BOUND rows only: a row with no bind grants by unit name, which a forged host copy could use for any kit; the older unbound rows are
+        # honoured on the hub (where the ledger is) and, as before this change, not on a build host
+        last = {u: r for u, r in last.items() if parse_bind(r[2]) is not None}
+    out = []
+    for r in last.values():
+        if not (r[1] in ("M10", "M11") and r[4].startswith("arm") and grantable(r[0])):
+            continue
+        prov = PROVISIONAL_MARK in r[4]
+        bind = parse_bind(r[2])
+        if prov and (bind is None or "expires" not in bind or _expired(bind, now)):
+            continue
+        out.append(dict(unit=r[0], layer=r[1], reason=r[2], counted=r[4], provisional=prov, bind=bind))
+    return out
+
+
+def bound_match(path, bound):
+    """does a provisional row bind the job path: exactly its kit dir, or the arm dir above gen/ whose gen/ holds ONLY that kit (checked on disk; a
+    directory that cannot be listed here admits nothing)"""
+    p = str(path).rstrip("/")
+    for r in bound:
+        k = r["bind"]["kit"].rstrip("/")
+        if p == k:
+            return True
+        if os.path.basename(os.path.dirname(k)) == "gen" and p == os.path.dirname(os.path.dirname(k)):
+            try:
+                if os.listdir(os.path.dirname(k)) == [os.path.basename(k)]:
+                    return True
+            except OSError:
+                pass
+    return False
+
+
+def admits(allowed, path):
+    """a kit path is granted by a unit-name component (full rows, as before) or by a provisional row bound to exactly this kit"""
+    return bool(allowed & set(str(path).rstrip("/").split("/"))) or bound_match(path, getattr(allowed, "bound", ()))
 
 
 # names that are never an exception unit: path components shared by many kits (judge() matches ANY component), and lane dirs
 # (S81-DSDV-PREFLOOR, DIE-QC: upper-case dash names), which hold every kit of a lane
 GENERIC_UNITS = frozenset({"gen", "run", "work", "srv", "home", "ubuntu", "claude", "tmp", "logs", "base", "asap7", "results",
-                           "opentallas-scratch2", "hub-coord", "coord", "lanes", "evidence", "objects", "reports"})
+                           "opentallas-scratch2", "hub-coord", "coord", "lanes", "evidence", "objects", "reports",
+                           "kit"})      # P9 review 12-19: the live arm layout is .../<arm>/kit/gen/<type>; `kit` names every kit of every arm
 LANE_DIR = re.compile(r"^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$")
 
 
@@ -177,9 +324,9 @@ def judge(text, path, allowed, probe=False, where="", env=None):
         return ""
     elif n > EXCEPTION_TOP:
         why = "MAX_ROUTING_LAYER = M%d: M12 and M13 are die PG / clock / reset; %s" % (n, probe_why_not(path, where, env))
-    elif not allowed & set(path.rstrip("/").split("/")):
+    elif not admits(allowed, path):
         why = ("M%d on stack13 needs the unit in lanes/M10-M11-EXCEPTIONS.tsv (M9 fix tried and failed); a measurement "
-               "run: %s" % (n, probe_why_not(path, where, env)))
+               "run: %s%s" % (n, probe_why_not(path, where, env), "; " + allowed.note if getattr(allowed, "note", "") else ""))
     else:
         return ""
     return "HELD (OWNER 12-08): %s [%s]" % (why, path)
@@ -1066,7 +1213,7 @@ def grt_layer_gate(kit, env=None):
     low = low_stack_reason(str(kit), "local", env)
     if low:
         return 0, head + " (accepted: the kit records a low-stack reason: %s)" % low
-    if eff in (EXCEPTION_TOP - 1, EXCEPTION_TOP) and got >= FREE_TOP and exceptions() & set(str(kit).rstrip("/").split("/")):
+    if eff in (EXCEPTION_TOP - 1, EXCEPTION_TOP) and got >= FREE_TOP and admits(exceptions(), kit):
         return 0, head + " (accepted: M10-M11 exception unit, router at M%d)" % got
     reason = str(env.get(ALLOW_ENV, "")).strip()
     if reason:

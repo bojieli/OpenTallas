@@ -156,7 +156,8 @@ MAX_HALO_UM = WINDOW_MARGIN_UM  # no marker exists outside the window, so a larg
 # tool_sha256 of the merged_gds_drc.py + merged_gds_drc_pya.py this change replaced: a verdict they wrote stays valid while its
 # other bindings hold (the digest flags must not turn a PASS into NOT RUN).  AT LANDING it must still be main's value.
 # A SET: if main changes either file before landing, append main's digest (test_merged_report_only checks it).
-PRIOR_TOOL_SHA256 = {"9fb0b747b1491cfea5fea09189e9266a8cfcc3dc1f257f256899af36ec58d0d8",
+PRIOR_TOOL_SHA256 = {"994f3d6944f980783b9a538a33773ac72be68f7047c542db7e981bfb32f1a86b",  # before full-deck clip scheduling
+                     "9fb0b747b1491cfea5fea09189e9266a8cfcc3dc1f257f256899af36ec58d0d8",
                      "cffa411baa2bbd72f82e9b95055c5f3013e9f1f48dc71bb69dc1090b2aa725c8",     # f5d86f3007e (core ODBs by digest)
                      "659813deeb3bd75b0b9606066f58214b7929a437aa3adf361979654f893dada7",     # e8fb3c07e86 (before CORRIDOR-GATE)
      "4732a098f2a88a253f196d5436e1800f330dd9c90afd65615cd84a45d17fab72",     # d34d6a78d16 (before MDRC-EMPTY clip edge / layout empties)
@@ -472,7 +473,8 @@ def build_script(a, cores, P):
         lines.append("awk -f %s/beol.awk %s > %s/beol.lydrc" % (O, stack_inputs(a.out, O)[0], O))
         lines.append(deck_pin_line(O))
         deck = "%s/beol.lydrc" % O
-    lines += window_lines(O, P["tool"], deck, jobs=window_jobs(getattr(a, "mem_gb", 0)))     # same verdict, more windows at once
+    lines += window_lines(O, P["tool"], deck, jobs=window_jobs(getattr(a, "mem_gb", 0)),
+                          mem_gb=getattr(a, "mem_gb", 0))
     if getattr(a, "hier", False):          # report only: the deep-mode full-chip run under-reports and never gates
         for g in ("merged", "parent_only", "macros_only"):
             lines.append("( klayout -b -r %s -rd in_gds=%s/%s.gds -rd report_file=%s/%s.lyrdb > %s/drc_%s.log 2>&1"
@@ -501,7 +503,13 @@ def window_jobs(mem_gb):
     return max(1, min(want, mem_gb // GB_PER_WINDOW)) if mem_gb else want
 
 
-def window_lines(O, tool, deck, jobs=6):
+# The full deck on a 59 MiB hd_lep0N_w clip used over 70 GiB RSS while
+# two siblings were killed. Size is a scheduling heuristic, not an upper bound.
+LARGE_CLIP_BYTES = 48 * 1024 * 1024
+LARGE_CLIP_GIB = 96
+
+
+def window_lines(O, tool, deck, jobs=6, mem_gb=0):
     """bash lines: clip + flatten the three GDS to the hard-core windows, then the deck on every window (xargs -P)"""
     L = ["mkdir -p %s/win" % O]
     for g in ("merged", "parent_only", "macros_only"):
@@ -511,7 +519,20 @@ def window_lines(O, tool, deck, jobs=6):
     # a window killed from outside (host memory) is retried alone; a report that survives is from THIS run and a finished process
     one = "klayout -b -r %s -rd in_gds=$f -rd report_file=${f%%.gds}.lyrdb > ${f%%.gds}.log 2>&1" % deck
     L.append("rm -f %s/win/*.lyrdb" % O)
-    L.append("cat %s/win/jobs.txt | xargs -P %d -I{} bash -c 'f={}; %s || rm -f ${f%%.gds}.lyrdb' || true" % (O, jobs, one))
+    batches = [("jobs", jobs)]
+    if deck == DECK and jobs > 1:
+        large_jobs = max(1, min(jobs, mem_gb // LARGE_CLIP_GIB))
+        if large_jobs < jobs:
+            L += [f": > {O}/win/small.txt; : > {O}/win/large.txt",
+                  'while IFS= read -r f; do',
+                  '  size=$(stat -c %s -- "$f") || exit 123',
+                  f'  if [ "$size" -ge {LARGE_CLIP_BYTES} ]; then group=large; else group=small; fi',
+                  f'  echo "$f" >> {O}/win/$group.txt',
+                  f'done < {O}/win/jobs.txt']
+            batches = [("small", jobs), ("large", large_jobs)]
+    for group, limit in batches:
+        L.append("xargs -P %d -r -I{} bash -c 'f={}; %s || rm -f ${f%%.gds}.lyrdb' < %s/win/%s.txt || true"
+                 % (limit, one, O, group))
     L.append("for f in $(cat %s/win/jobs.txt); do [ -s ${f%%.gds}.lyrdb ] && continue; echo OT_MGD_WIN_RETRY $f; "
              "%s || { rm -f ${f%%.gds}.lyrdb; echo OT_MGD_WIN_FAILED $f; exit 123; }; done" % (O, one))
     L.append("klayout -b -r %s/merged_gds_drc_pya.py -rd mode=shorts -rd win_dir=%s/win > %s/win/shorts.log 2>&1" % (tool, O, O))

@@ -687,17 +687,44 @@ def make_specs(cfg, env, only=None, delta=1):
     return specs
 
 
+def check_source_pins(cfg, env):
+    """Check the unperturbed inputs, including a bind directory supplied via --set."""
+    if "plan_sha256" not in cfg and "bind_latency_sha256" not in cfg:
+        return
+    plan = Path(subst(cfg["plan"], source_env(cfg, env)))
+    try:
+        digest = hashlib.sha256(read_bytes(plan)).hexdigest()
+        if digest != cfg.get("plan_sha256"):
+            raise ShadowError(f"plan SHA256 mismatch: {plan}")
+        if "bind_latency_sha256" in cfg:
+            bound = Path(env["bind_dir"])
+            source = load_json(bound / "provenance_bind.json")["provenance"]["plan_sha256"]
+            if source != digest:
+                raise ShadowError(f"bind plan SHA256 mismatch: {bound}")
+            latency = hashlib.sha256((bound / "bind_latency.json").read_bytes()).hexdigest()
+            if latency != cfg["bind_latency_sha256"]:
+                raise ShadowError(f"bind latency SHA256 mismatch: {bound}")
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise ShadowError(f"cannot verify shadow inputs: {exc}") from exc
+
+
 def run(cfg, env, outdir, jobs=4, only=None, analyse_only=False, rerun=None):
     outdir = Path(outdir).resolve()
     outdir.mkdir(parents=True, exist_ok=True)
     cfg = prepare_trees(cfg, env, outdir)
+    check_source_pins(cfg, env)
     specs = make_specs(cfg, env, only)
     state = outdir / "variants.json"
+    pins = {k: cfg[k] for k in ("plan_sha256", "bind_latency_sha256") if k in cfg}
+    prior = json.loads(state.read_text()) if analyse_only or (rerun and state.exists()) else []
+    if pins and any(v.get("source_pins") != pins or v["env"].get("bind_dir") != env.get("bind_dir")
+                    for v in prior):
+        raise ShadowError("cached variants use different shadow inputs, rebuild in a fresh output directory")
     if analyse_only:
-        variants = json.loads(state.read_text())
+        variants = prior
         specs = {v["name"]: specs.get(v["name"], {}) for v in variants}
     else:
-        kept = {v["name"]: v for v in json.loads(state.read_text())} if rerun and state.exists() else {}
+        kept = {v["name"]: v for v in prior}
         todo = {n: s for n, s in specs.items() if not rerun or n in rerun or n not in kept}
         before = {}
         for g in cfg.get("source_guard", []):
@@ -707,6 +734,8 @@ def run(cfg, env, outdir, jobs=4, only=None, analyse_only=False, rerun=None):
             done = dict(kept)
             for f in cf.as_completed(futs):
                 v = f.result()
+                if pins:
+                    v["source_pins"] = pins
                 done[v["name"]] = v
                 print(f"variant {v['name']}: " + " ".join(f"{p['name']}={p['rc']}" for p in v["passes"]), flush=True)
         variants = [done[n] for n in specs if n in done]

@@ -11,7 +11,7 @@
 # that meets the targets (OT_ECO2_TARGET_SETUP default -42 + margin, hold 0 + margin).  The clock network is frozen
 # (clk_freeze.tcl: FIXED wires, LOCKED instances, dont_touch), every ECO change is recorded (eco_changes.tcl,
 # schema opentallas.eco_change.v1, for LEC guidance), and only the nets the ECO touched are re-routed:
-#   their wires are destroyed, GRT routes exactly those nets (set_nets_to_route), DRT starts with every other net as
+#   their wires are destroyed, GRT routes exactly those nets (grt::add_net_to_route), DRT starts with every other net as
 #   initial routing (its INCR iterations route only the unrouted nets; later iterations repair markers locally).
 # A VT-only result needs no route at all: the session writes the DB with the routed SPEF unchanged.
 # Env (all set by eco2.py):
@@ -456,7 +456,16 @@ for {set ::round 1} {$::round <= $rounds} {incr ::round} {
       if {[$n getSigType] in {POWER GROUND} || [lsearch -exact $rip $n] >= 0} continue
       set w [$n getWire]; if {$w ne "NULL" && $w ne ""} { dict set keep_sig [$n getName] [list [$w length] [$w count]] }
     }
-    set_nets_to_route [lmap n $rip {$n getName}]
+    # $rip already holds the exact dbNets, so hand them to GRT and skip STA name resolution altogether, as
+    # tools/physloop/actions/eco_reroute.tcl:366 does for the same reason.  Every name-based form marshals the names
+    # through get_nets, which re-parses its argument as a Tcl list of patterns and drops whatever that mangles: the
+    # list form doubled the backslashes of escaped bus bits (ci\[203\]) and lost 94 of 167 nets, and the join form
+    # that replaced it splits any name holding a space.  Either way get_nets warns STA-0361 for a net that is in the
+    # DB, GRT never gets it, DRT leaves it with no wire, and an unrouted net cannot violate spacing: the run then
+    # reports DRC 0 over nets it destroyed and never re-routed.  set_nets_to_route adds no setup of its own -- its
+    # whole body is get_nets plus one grt::add_net_to_route per resolved net (test_eco2_grt_net_names.py proves that
+    # both ways round: the GRT commands it reaches, and byte-identical guides on a plain-name design).
+    foreach n $rip { grt::add_net_to_route $n }
     ot_eco2_pad begin
     global_route -allow_congestion -verbose
     ot_clk_freeze_assert eco2_grt

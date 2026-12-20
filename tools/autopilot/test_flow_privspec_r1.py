@@ -75,7 +75,7 @@ def rts(tmp_path, monkeypatch):
     os.utime(db, (1, 1))
     real = KW.scheduler_rt
     monkeypatch.setattr(KW, "scheduler_rt", lambda r=None: (str(da), sa) if r is None else real(r))
-    monkeypatch.setattr(KW, "rt_tools_fields", lambda c, die, root=None: {"tools_rt": str(da), "tools_sha": sa})
+    monkeypatch.setattr(KW, "rt_tools_fields", lambda c, die, root=None, plan=None: {"tools_rt": str(da), "tools_sha": sa})
     monkeypatch.setattr(KW, "_bts", lambda: type("B", (), {"GENERATORS": GENS, "generator_hashes": staticmethod(
         lambda d: {n: hashlib.sha256((Path(d) / "tools" / "die_plan" / n).read_bytes()).hexdigest() for n in GENS if (Path(d) / "tools" / "die_plan" / n).is_file()})}))
     return {"root": root, "A": (str(da), sa, _hashes(ga)), "B": (str(db), sb, _hashes(gb))}
@@ -468,6 +468,34 @@ def test_fork_of_the_wave_tree_keeps_wave_bind(rts):
         return {"tree": t, "exists": True, "binds": {}, "siblings": [], "plan": {}, "gens": {}, "fork": {"src_real": WAVE}, "host": "local"}
     sp = KW.private_spec(wave_cfg(), D, I, "intel2", tree=T, probe=pr, rt_root=rts["root"])
     assert sp["kit_rtl"]["bind_out"] == WAVE_BIND and sp["tools_sha"] == rts["A"][1]
+
+
+def test_private_fork_checks_child_views_before_destination_exists(rts, monkeypatch):
+    tree = "/srv/lane/trees/fork1"
+    c = wave_cfg()
+    src_plan = c["dies"][D]["plan"]
+    seen = []
+
+    def read_plan(d):
+        seen.append((d["gen_host"], d["plan"]))
+        if d["plan"] != src_plan:
+            return {"error": "plan not found"}
+        return {"flags": {I: "planned"}, "deps": {I: ["child"]}}
+
+    monkeypatch.setattr(KW, "prov_sources", lambda *args: {"child": [{"dir": "/views/child"}]})
+    args = dict(tree=tree, fork_of=WAVE, host="intel3", rt_root=rts["root"], plan_view=read_plan)
+    sp = KW.private_spec(c, D, I, "intel2", **args)
+    assert seen == [("intel3", src_plan)]
+    assert sp["plan"] == tree + src_plan[len(WAVE):]
+    assert sp["src"] == tree and sp["kit_rtl"]["bind_out"] == WAVE_BIND
+    assert sp["prov_views"] == {"modules": ["child"], "cands": {"child": [{"dir": "/views/child"}]}}
+    # A sibling with the same prefix is outside the fork. Its plan must be checked as supplied.
+    other = tree + "_other/plan.json"
+    with pytest.raises(ValueError, match="plan not found"):
+        KW.private_spec(c, D, I, "intel2", plan=other, **args)
+    assert seen[-1] == ("intel3", other)
+    with pytest.raises(ValueError, match="unreadable"):
+        KW.private_spec(c, D, I, "intel2", **dict(args, plan_view=lambda d: {"error": "source unreadable"}))
 
 
 def test_private_spec_carries_the_wave_provisional_child_views(monkeypatch):

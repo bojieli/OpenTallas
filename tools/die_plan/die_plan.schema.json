@@ -1891,6 +1891,9 @@
           "pin": {
            "type": "string",
            "minLength": 1
+          },
+          "abut": {
+           "type": "boolean"
           }
          }
         }

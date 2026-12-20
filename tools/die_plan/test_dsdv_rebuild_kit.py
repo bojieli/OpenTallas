@@ -593,3 +593,243 @@ def test_a_stale_lib_config_does_not_name_is_listed_and_held_to_the_lib_rule(tmp
     assert ok and mv["unlisted"] == ["ot_m_ff.lib"] and mv["unresolved_unlisted"] == ["ot_x_ff.lib"]
     assert {r["name"]: r for r in mv["files"]}["ot_m_ff.lib"]["listed"] is False and (out / "macros/ot_m_ff.lib").read_text() == "library(regen_ff) {}\n"
     assert (out / "macros/ot_x_ff.lib").read_bytes() == b"library(x) {}\n" and [x["name"] for x in mv["lib_changes"]] == ["ot_m_ff.lib"]
+
+
+def _plan_in_tree(root):
+    """move the fixture plan inside root/physical/die_plan/<die>/ the way a die tree holds it"""
+    p = root / "physical" / "die_plan" / "s81" / "plan.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text("{}")
+    return p
+
+
+def test_default_view_root_is_the_plans_own_tree_not_the_tool_checkout(tmp_path, monkeypatch, capsys):
+    """S81-OVFSTOP-10 12-19: rt carries only physical/common_flow, so plan-relative views resolved against the tool checkout were missing and
+    every rebuild needed --view-root by hand.  With no --view-root and no $OT_REPO_ROOT the plan's own tree is the view source."""
+    src, _plan, out, root = view_setup(tmp_path, monkeypatch)
+    plan = _plan_in_tree(root)
+    monkeypatch.delenv("OT_REPO_ROOT", raising=False)
+    ok, man = D.rebuild(src, out, plan, "dp_x", accept_lib_change="FF-LIB-REGEN 11-24 exact FF")
+    capsys.readouterr()
+    assert ok, man["check"]
+    assert (out / "macros/ot_m.lef").read_text() == NEW_LEF                      # the plan view, found in the plan's tree
+    assert man["macro_views"]["view_root"] == str(root.resolve())
+    assert man["macro_views"]["view_root_from"] == "plan tree"
+
+
+def test_explicit_view_root_and_repo_root_still_win_over_the_plan_tree(tmp_path, monkeypatch, capsys):
+    src, _plan, out, root = view_setup(tmp_path, monkeypatch)
+    plan = _plan_in_tree(tmp_path / "other_tree")                              # a plan whose tree does NOT hold the views
+    monkeypatch.delenv("OT_REPO_ROOT", raising=False)
+    ok, man = D.rebuild(src, out, plan, "dp_x", view_root=root, accept_lib_change="FF-LIB-REGEN 11-24 exact FF")
+    capsys.readouterr()
+    assert ok and man["macro_views"]["view_root_from"] == "--view-root"
+    assert D.plan_tree_root(plan) == (tmp_path / "other_tree").resolve()
+    monkeypatch.setenv("OT_REPO_ROOT", str(root))
+    assert D.plan_tree_root(plan) is None                                       # $OT_REPO_ROOT defers to gen_phys.view_root
+
+
+def test_plan_outside_a_die_tree_keeps_the_old_default(tmp_path, monkeypatch):
+    monkeypatch.delenv("OT_REPO_ROOT", raising=False)
+    p = tmp_path / "loose" / "plan.json"
+    p.parent.mkdir(parents=True)
+    p.write_text("{}")
+    assert D.plan_tree_root(p) is None
+
+
+
+def test_view_rows_record_their_source_working_tree(tmp_path, monkeypatch, capsys):
+    """PR-REVIEW-333 F1: every resolved view row says where its bytes came from; a view found in the plan tree's working copy says so"""
+    src, _plan, out, root = view_setup(tmp_path, monkeypatch)
+    plan = _plan_in_tree(root)
+    monkeypatch.delenv("OT_REPO_ROOT", raising=False)
+    ok, man = D.rebuild(src, out, plan, "dp_x", accept_lib_change="FF-LIB-REGEN 11-24 exact FF")
+    capsys.readouterr()
+    assert ok
+    rows = [r for r in man["macro_views"]["files"] if r.get("resolved_path")]
+    assert rows and all(r["resolved_from"] == "view-root working tree" for r in rows)
+
+
+def test_view_source_labels_a_git_head_fallback_and_an_outside_path(tmp_path, monkeypatch):
+    """F1: a path under the _git_view cache is labelled as git HEAD (not silently as the working tree); an absolute path elsewhere too"""
+    cache = tmp_path / "cache"
+    monkeypatch.setenv("OT_VIEW_CACHE", str(cache))
+    root = tmp_path / "tree"
+    assert D.view_source(cache / "abc.l1" / "v" / "ot_m.lef", root) == "git HEAD of the view root (cores._git_view cache)"
+    assert D.view_source(root / "views" / "ot_m.lef", root) == "view-root working tree"
+    assert D.view_source(tmp_path / "elsewhere" / "ot_m.lef", root) == "outside the view root"
+
+
+def test_nested_trees_pick_the_nearest_tree(tmp_path, monkeypatch):
+    """F2: a plan inside an inner die tree nested in an outer one resolves to the inner (nearest) tree"""
+    monkeypatch.delenv("OT_REPO_ROOT", raising=False)
+    outer = tmp_path / "outer"
+    (outer / "physical" / "die_plan").mkdir(parents=True)
+    inner = outer / "work" / "inner"
+    plan = _plan_in_tree(inner)
+    assert D.plan_tree_root(plan) == inner.resolve()
+
+
+def test_symlinked_plan_resolves_to_the_target_tree(tmp_path, monkeypatch):
+    """F2: a symlink to a plan inside a die tree resolves to the TARGET's tree, not the link's directory"""
+    monkeypatch.delenv("OT_REPO_ROOT", raising=False)
+    tree = tmp_path / "tree"
+    plan = _plan_in_tree(tree)
+    link = tmp_path / "links" / "plan.json"
+    link.parent.mkdir()
+    link.symlink_to(plan)
+    assert D.plan_tree_root(link) == tree.resolve()
+
+
+def test_fallback_label_when_the_plan_is_outside_a_tree(tmp_path, monkeypatch, capsys):
+    """F2: with no --view-root, no $OT_REPO_ROOT and a plan outside any die tree, the old default (gen_phys.view_root) is used and labelled"""
+    src, plan, out, root = view_setup(tmp_path, monkeypatch)          # the fixture plan sits outside any physical/die_plan tree
+    monkeypatch.delenv("OT_REPO_ROOT", raising=False)
+    monkeypatch.setattr(G, "view_root", lambda: root)                  # stand-in for the tool checkout
+    ok, man = D.rebuild(src, out, plan, "dp_x", accept_lib_change="FF-LIB-REGEN 11-24 exact FF")
+    capsys.readouterr()
+    assert ok
+    assert man["macro_views"]["view_root_from"] == "gen_phys.view_root ($OT_REPO_ROOT or the tool checkout)"
+
+
+def test_design_change_still_refused_under_the_default_root(tmp_path, monkeypatch, capsys):
+    """F2: the default root changes WHERE views come from, never the design-change rule: a SIZE change is refused without the flag"""
+    big = lef_text(MPINS, size=(30.0, 10.0))
+    src, _plan, out, root = view_setup(tmp_path, monkeypatch, plan_lef=big)
+    plan = _plan_in_tree(root)
+    monkeypatch.delenv("OT_REPO_ROOT", raising=False)
+    err = refused(capsys, lambda: D.rebuild(src, out, plan, "dp_x", accept_lib_change="FF-LIB-REGEN 11-24 exact FF"))
+    assert "design" in err.lower() or "SIZE" in err
+
+
+
+def test_symlink_out_of_the_tree_is_not_labelled_working_tree(tmp_path, monkeypatch):
+    """PR-REVIEW-335 F1: a symlink inside the view root pointing OUTSIDE it is 'outside the view root' (realpath), not 'working tree'"""
+    monkeypatch.setenv("OT_VIEW_CACHE", str(tmp_path / "cache"))
+    root = tmp_path / "tree"
+    (root / "views").mkdir(parents=True)
+    ext = tmp_path / "elsewhere" / "ot_m.lef"
+    ext.parent.mkdir()
+    ext.write_text(NEW_LEF)
+    (root / "views" / "ot_m.lef").symlink_to(ext)
+    assert D.view_source(root / "views" / "ot_m.lef", root) == "outside the view root"
+
+
+def test_view_absent_from_working_tree_but_at_head_is_recorded_with_the_commit(tmp_path, monkeypatch, capsys):
+    """PR-REVIEW-335 F2 end to end: the plan view is committed in the view root's git checkout but missing from its working tree;
+    cores.resolve reads it from HEAD (the _git_view cache) and the manifest row + stderr say so, with the HEAD commit."""
+    import subprocess
+    src, _plan, out, root = view_setup(tmp_path, monkeypatch)
+    monkeypatch.setenv("OT_VIEW_CACHE", str(tmp_path / "viewcache"))
+    monkeypatch.delenv("OT_REPO_ROOT", raising=False)
+    git = lambda *a: subprocess.run(["git", "-C", str(root), *a], check=True, capture_output=True, text=True).stdout.strip()
+    git("init", "-q")
+    git("add", "-A")
+    git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "views")
+    head = git("rev-parse", "HEAD")
+    (root / "views/eol_1130/ot_m.lef").unlink()                       # gone from the working tree, still at HEAD
+    ok, man = D.rebuild(src, out, _plan, "dp_x", view_root=root, accept_lib_change="FF-LIB-REGEN 11-24 exact FF")
+    err = capsys.readouterr().err
+    assert ok, man["check"]
+    row = next(r for r in man["macro_views"]["files"] if r["name"] == "ot_m.lef")
+    assert row["resolved_from"] == "git HEAD of the view root (cores._git_view cache)"
+    assert row["git_head"] == head
+    assert row["resolved_sha256"] == hashlib.sha256(NEW_LEF.encode()).hexdigest()
+    assert "DSDV_REBUILD VIEW-SOURCE ot_m.lef: resolved from git HEAD" in err and head in err
+
+
+
+def _commit_then_drop_view(root):
+    import subprocess
+    git = lambda *a: subprocess.run(["git", "-C", str(root), *a], check=True, capture_output=True, text=True).stdout.strip()
+    git("init", "-q")
+    git("add", "-A")
+    git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "views")
+    (root / "views/eol_1130/ot_m.lef").unlink()
+    return git("rev-parse", "HEAD")
+
+
+def test_git_head_fallback_refused_under_the_default_plan_tree_root(tmp_path, monkeypatch, capsys):
+    """PR-REVIEW-335 F3: with the IMPLICIT plan-tree root, a view only at HEAD is refused unless --allow-git-head-views REASON"""
+    src, _plan, out, root = view_setup(tmp_path, monkeypatch)
+    plan = _plan_in_tree(root)
+    monkeypatch.setenv("OT_VIEW_CACHE", str(tmp_path / "viewcache"))
+    monkeypatch.delenv("OT_REPO_ROOT", raising=False)
+    head = _commit_then_drop_view(root)
+    err = refused(capsys, lambda: D.rebuild(src, out, plan, "dp_x", accept_lib_change="FF-LIB-REGEN 11-24 exact FF"))
+    assert "--allow-git-head-views" in err and head in err
+    ok, man = D.rebuild(src, out, plan, "dp_x", accept_lib_change="FF-LIB-REGEN 11-24 exact FF", allow_git_head_views="sparse tree, HEAD view ok")
+    capsys.readouterr()
+    assert ok and man["macro_views"]["allow_git_head_views"] == "sparse tree, HEAD view ok"
+    row = next(r for r in man["macro_views"]["files"] if r["name"] == "ot_m.lef")
+    assert row["git_head"] == head
+
+
+def test_git_head_fallback_only_recorded_under_an_explicit_view_root(tmp_path, monkeypatch, capsys):
+    """F3 scope: an explicit --view-root keeps the recorded fallback (no refusal)"""
+    src, _plan, out, root = view_setup(tmp_path, monkeypatch)
+    monkeypatch.setenv("OT_VIEW_CACHE", str(tmp_path / "viewcache"))
+    monkeypatch.delenv("OT_REPO_ROOT", raising=False)
+    _commit_then_drop_view(root)
+    ok, man = D.rebuild(src, out, _plan, "dp_x", view_root=root, accept_lib_change="FF-LIB-REGEN 11-24 exact FF")
+    capsys.readouterr()
+    assert ok
+
+
+def test_allow_git_head_views_needs_a_reason(tmp_path, monkeypatch, capsys):
+    src, _plan, out, root = view_setup(tmp_path, monkeypatch)
+    err = refused(capsys, lambda: D.rebuild(src, out, _plan, "dp_x", view_root=root, accept_lib_change="x", allow_git_head_views="  "))
+    assert "non-empty reason" in err
+
+
+
+def test_empty_string_reason_never_admits_a_git_head_view(tmp_path, monkeypatch, capsys):
+    """review 339: an empty --allow-git-head-views '' is not a given reason: refused up front, never admitting a HEAD view"""
+    src, _plan, out, root = view_setup(tmp_path, monkeypatch)
+    plan = _plan_in_tree(root)
+    monkeypatch.setenv("OT_VIEW_CACHE", str(tmp_path / "viewcache"))
+    monkeypatch.delenv("OT_REPO_ROOT", raising=False)
+    _commit_then_drop_view(root)
+    err = refused(capsys, lambda: D.rebuild(src, out, plan, "dp_x", accept_lib_change="x", allow_git_head_views=""))
+    assert "non-empty reason" in err
+    assert not out.exists()
+
+
+def test_cli_passes_allow_git_head_views_to_rebuild(tmp_path, monkeypatch):
+    """review 339: the CLI flag reaches rebuild() (main -> rebuild keyword wiring)"""
+    seen = {}
+
+    def fake(*a, **k):
+        seen["args"], seen["kw"] = a, k
+        raise SystemExit(0)
+    monkeypatch.setattr(D, "rebuild", fake)
+    try:
+        D.main(["src", "out", "--plan", "p.json", "--allow-git-head-views", "sparse tree reason"])
+    except SystemExit:
+        pass
+    passed = list(seen.get("args", ())) + list(seen.get("kw", {}).values())
+    assert "sparse tree reason" in passed
+
+
+def test_symlinked_view_root_and_cache_are_compared_by_real_path(tmp_path, monkeypatch):
+    """review 339: a view root reached through a symlink, and a symlinked _git_view cache, label correctly (both realpath calls)"""
+    real_root = tmp_path / "real_tree"
+    (real_root / "views").mkdir(parents=True)
+    (real_root / "views" / "ot_m.lef").write_text(NEW_LEF)
+    link_root = tmp_path / "link_tree"
+    link_root.symlink_to(real_root)
+    real_cache = tmp_path / "real_cache"
+    (real_cache / "abc.l1" / "v").mkdir(parents=True)
+    link_cache = tmp_path / "link_cache"
+    link_cache.symlink_to(real_cache)
+    monkeypatch.setenv("OT_VIEW_CACHE", str(link_cache))
+    assert D.view_source(link_root / "views" / "ot_m.lef", real_root) == "view-root working tree"
+    assert D.view_source(real_root / "views" / "ot_m.lef", link_root) == "view-root working tree"
+    assert D.view_source(real_cache / "abc.l1" / "v" / "ot_m.lef", link_root) == "git HEAD of the view root (cores._git_view cache)"
+
+
+def test_keep_source_views_refuses_allow_git_head_views(tmp_path, monkeypatch, capsys):
+    """review 339: --keep-source-views re-stages nothing, so --allow-git-head-views is refused, not silently ignored"""
+    src, _plan, out, root = view_setup(tmp_path, monkeypatch)
+    err = refused(capsys, lambda: D.rebuild(src, out, _plan, "dp_x", keep_source_views=True, allow_git_head_views="reason"))
+    assert "--allow-git-head-views" in err

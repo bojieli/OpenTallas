@@ -57,7 +57,7 @@ def test_refuses_without_signed_wrong_die_row():
     assert AE.wrongdie_supersedes(ledger(), cand(), OSHA, [])[0] is None
     assert AE.wrongdie_supersedes(ledger(), cand(), OSHA, [irow(die='s81')])[0] is None
     sup, why = AE.wrongdie_supersedes(ledger(), cand(), OSHA, [irow(src=NOTSIGNED_SRC)])
-    assert sup is None and 'SIGNED row' in why
+    assert sup is None and 'SIGNED or TIER-ROUTED' in why
 
 
 def test_refuses_non_plan_die_or_equal_die():
@@ -256,3 +256,36 @@ def test_cli_accepts_omitted_die(tmp_path):
     f.write_text('{}')
     r = subprocess.run([sys.executable, '-I', str(HERE / 'auto_export.py'), 'enqueue', str(f), '--supersede-die', 'QC'], capture_output=True, text=True)
     assert r.returncode == 0 and 'infers the die' in r.stdout
+
+
+ROUTED_SRC = NOTSIGNED_SRC + ' TIER-ROUTED[DRC-NOT-RUN]'
+
+
+def test_wrong_die_routed_row_can_be_superseded(tmp_path, monkeypatch):
+    L = ledger()
+    rows = [irow(die='s81_head', src=ROUTED_SRC)]
+    assert AE.row_not_signed(rows[0]) and AE.row_is_routed(rows[0])
+    out = _drain_e2e(tmp_path, monkeypatch, L, rows, [_e2e_cand(old='s81_head')])
+    assert len(out) == 1 and out[0]['superseded_die'] == 's81_head'
+    assert L['units'][KEY + '#die=qwen_compute#record=' + REC[:16]]['die'] == 'qwen_compute'
+
+
+def test_wrong_die_signed_and_routed_allowed_but_unsigned_nonrouted_blocks():
+    rows = [irow(src=ROUTED_SRC), irow(rec=REC)]
+    assert AE.wrongdie_supersedes(ledger(), cand(), OSHA, rows) == (sorted([REC, OLDREC]), None)
+    rows.append(irow(src=NOTSIGNED_SRC))
+    assert AE.wrongdie_supersedes(ledger(), cand(), OSHA, rows)[0] is None
+
+
+def test_wrong_die_routed_still_refuses_duplicate_or_unsigned_candidate():
+    rows = [irow(src=ROUTED_SRC)]
+    assert 'not SIGNED' in AE.wrongdie_supersedes(ledger(), cand(verdict='NOT SIGNED'), OSHA, rows)[1]
+    rows.append(irow(die='qwen_compute', rec=REC))
+    assert 'already exists' in AE.wrongdie_supersedes(ledger(), cand(), OSHA, rows)[1]
+
+
+def test_wrong_die_routed_list_only(tmp_path, monkeypatch, capsys):
+    L = ledger()
+    assert _drain_e2e(tmp_path, monkeypatch, L, [irow(src=ROUTED_SRC)], [_e2e_cand()], list_only=True) == []
+    assert 'SUPERSEDES ' + OLDREC[:12] in capsys.readouterr().out
+    assert not L['units']

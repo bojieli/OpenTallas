@@ -44,6 +44,7 @@ import hold_eco_internal_run as HR  # noqa: E402
 import signoff_profile as SP  # noqa: E402
 
 GS, GH = -42.0, 0.0
+HEI_AVOID_FROZEN_M2 = False
 HEI_FREEZE_UNRELATED = False   # --hei-freeze-unrelated (STAGE2-FREEZE 12-17): the ECO routes hold every unrelated net FIXED (off = today's route)
 HEI_ALLOW_CONGESTION = 0        # --hei-allow-congestion N (AUTO-CLOSE2 12-11): tolerate up to N global-route overflows in the ECO route (0 = off)
 PAD_CAP = 12                      # pads per end (the manual tool stops at 4; here the setup room decides)
@@ -404,7 +405,8 @@ def neg_sum(c):
 
 
 def gain(before, after, eps=0.5, sum_better=False):
-    """pure keep-only-on-gain: fewer failing ends without a worse worst margin, or a better worst margin without more failing ends;
+    """pure keep-only-on-gain: fewer failing ends without a worse worst margin, or a better worst margin without more failing ends,
+    or (12-19) neither worst slack worse and one better, where an end count may rise only in a dimension whose own worst slack improved;
     a gate that passed must still pass."""
     def m(c):
         return min((c["tt_wns"] if c["tt_wns"] is not None else -1e9) - GS, c["hold_wns"] - GH)
@@ -434,6 +436,24 @@ def gain(before, after, eps=0.5, sum_better=False):
         (wb, cb), (wa, ca), (ob, ocb), (oa, oca) = dim(before, k), dim(after, k), dim(before, other), dim(after, other)
         if ca <= cb and (ca < cb or wa > wb + eps) and wa >= wb - eps and oca <= ocb and oa >= ob - 2.0:
             return True, "%s %.2f/%d -> %.2f/%d, the other unchanged" % (k.split("_")[0], wb, cb, wa, ca)
+    # CLOSURE-TIMING 12-19 (COORD): the count-rule metrics are the two worst slacks (TT setup vs the gate, internal FF hold vs 0), not the
+    # number of failing ends.  hd_lep0N_w 12-16: a clock step took TT -52.03 -> -38.38 (setup gate crossed, 1 -> 0 ends) and worst
+    # internal hold -16.38 -> -1.83, and was restored because the hold ENDS went 5 -> 10 (a database 1.83 ps from PASS thrown away); leaf
+    # t44__clf4ea6d4b step 4 (-276.98/-126.63 -> -89.82/-56.29, hold ends 405 -> 465) is the same shape.  Kept when NEITHER violation depth
+    # is worse (beyond eps), at least one is better (beyond eps), and a dimension whose end count rises has itself a better worst slack AND
+    # no larger total violation (the hd_st_m 12-10 contract: more ends with a worse total is not progress).
+    def tot(c, k):
+        return sum(s - GS for _e, s in c["setup_fail"]) if k == "setup_fail" else neg_sum(c)
+
+    def more_ok(k, wb, cb, wa, ca):
+        return ca <= cb or (wa > wb + eps and tot(after, k) >= tot(before, k) - eps)
+    (sb, scb), (sa, sca) = dim(before, "setup_fail"), dim(after, "setup_fail")
+    (hb, hcb), (ha, hca) = dim(before, "hold_internal"), dim(after, "hold_internal")
+    if sa >= sb - eps and ha >= hb - eps and (sa > sb + eps or ha > hb + eps) \
+            and more_ok("setup_fail", sb, scb, sa, sca) and more_ok("hold_internal", hb, hcb, ha, hca):
+        return True, ("worst slacks not worse and one better: setup %.2f/%d -> %.2f/%d, hold %.2f/%d -> %.2f/%d (violation depth ps / failing "
+                      "ends); totals setup %.2f -> %.2f, hold %.2f -> %.2f ps") % (
+            sb, scb, sa, sca, hb, hcb, ha, hca, tot(before, "setup_fail"), tot(after, "setup_fail"), neg_sum(before), neg_sum(after))
     return False, "no gain: margin %.2f -> %.2f, failing ends %d -> %d" % (mb, ma, nb, na)
 
 
@@ -686,6 +706,8 @@ def eco_once(kit, base, name, so, out, threads, plan_file, insert_tcl=None, resu
         cmd += ["--die-spots", ds]
     if HEI_ALLOW_CONGESTION > 0:
         cmd += ["--allow-congestion", HEI_ALLOW_CONGESTION]
+    if HEI_AVOID_FROZEN_M2 and not insert_tcl:
+        cmd += ["--avoid-frozen-m2"]
     if HEI_FREEZE_UNRELATED:
         cmd += ["--freeze-unrelated"]
     if insert_tcl:
@@ -1220,12 +1242,47 @@ def so0_outputs(so):
     return {n: _sha_or_none(so / n) for n in ("signoff.json", "tt/ep_tt.tsv", "ff/ep_ff.tsv", "ff/ep_ff_reg.tsv")}
 
 
+SO0_RUN = "S2_SO0_RUN"          # the run id of the sign-off attempt that made so0: written before the sign-off starts, copied into the manifest
+SO0_KEEP_PREVIOUS = 3           # archived so0 attempts kept (small evidence only: files above SO0_ARCHIVE_MAX_BYTES are dropped)
+SO0_ARCHIVE_MAX_BYTES = 64 << 20
+
+
 def archive_so0(so):
-    # Separate each retry from prior attempts, including those killed between corners.
+    """#197 review B1: every (re-)sign starts from an EMPTY so0.  The previous attempt (a complete old run, or one killed or failed half
+    way) is moved aside to so0.previous.<ns>.<pid>, so its tables and record can never be read as this attempt's.  Disk: the 68 so0 runs of
+    t12le filled epyc9, so an archive keeps only its small evidence (record, tables, logs; files above SO0_ARCHIVE_MAX_BYTES, i.e. the
+    generated 1 GB view liberties, are removed) and only the newest SO0_KEEP_PREVIOUS archives stay."""
+    so = Path(so)
     if so.is_symlink():
         raise ValueError("refusing symlink sign-off directory %s" % so)
-    if so.exists():
-        so.rename(so.with_name("so0.previous.%d" % time.time_ns()))
+    if not so.exists():
+        return None
+    dst = so.with_name("so0.previous.%d.%d" % (time.time_ns(), os.getpid()))
+    so.rename(dst)
+    for f in dst.rglob("*"):
+        try:
+            if f.is_file() and not f.is_symlink() and f.stat().st_size > SO0_ARCHIVE_MAX_BYTES:
+                f.unlink()
+        except OSError:
+            pass
+    # Only rotate directories with the exact timestamp/PID names generated above.
+    old = sorted((d for d in so.parent.glob("so0.previous.*")
+                  if re.fullmatch(r"so0\.previous\.[0-9]+\.[0-9]+", d.name)
+                  and not d.is_symlink() and d.is_dir()),
+                 key=lambda d: tuple(map(int, d.name.split(".")[-2:])))
+    for d in old[:-SO0_KEEP_PREVIOUS]:
+        if d.is_dir() and not d.is_symlink():
+            shutil.rmtree(d, ignore_errors=True)
+    return dst
+
+
+def start_so0(so):
+    """-> (run id, start ns): a fresh so0 carrying the id of the attempt about to run"""
+    so = Path(so)
+    so.mkdir(parents=True, exist_ok=False)
+    run_id = "%d.%d.%s" % (time.time_ns(), os.getpid(), os.urandom(6).hex())
+    (so / SO0_RUN).write_text(run_id + "\n")
+    return run_id, time.time_ns()
 
 
 def so0_reuse(so, want):
@@ -1243,6 +1300,13 @@ def so0_reuse(so, want):
     if not isinstance(have, dict):
         return "%s is not a record: signed again" % SO0_MANIFEST
     outputs = have.pop("outputs", None)
+    run_id = have.pop("run_id", None)
+    try:
+        here = (so / SO0_RUN).read_text().strip()
+    except OSError:
+        here = None
+    if not run_id or here != run_id:
+        return "the manifest's run id is not this so0's (%s vs %s): signed again" % (run_id, here)
     if not want.get("sign_image_id") or "tool:<bundle>" in want["sha256"]:
         return "unresolved sign-off image or bundle"
     for k in sorted(set(want) | set(have)):
@@ -1417,6 +1481,7 @@ def run(a):
                 wait_for_memory(64)
             try:
                 archive_so0(so)
+                run_id, started = start_so0(so)
             except (OSError, ValueError) as exc:
                 return finish(3, "cannot isolate previous sign-off: %s" % exc)
             rc = sh(HR.signoff_cmd(HERE.parent.parent, base, kit, a.name, so, a.sign_image), out / "so0.log",
@@ -1430,13 +1495,15 @@ def run(a):
             record, gap = load_record(so)
             if gap or record is None:
                 continue
+            if (so / "signoff.json").stat().st_mtime_ns < started - 2 * 10 ** 9:   # written by THIS attempt (2 s for coarse clocks)
+                continue
             if _d(record.get("inputs")).get("odb_sha256") != so0_want["sha256"]["routed_db"]:
                 return finish(3, "first sign-off record names a different database")
             outputs = so0_outputs(so)
             if not outputs["ff/ep_ff.tsv"] or not (so / "ff/ep_ff.tsv").stat().st_size:
                 return finish(3, "first sign-off has no FF table")
             if read_signoff(so)[1]:
-                manifest = dict(so0_want, outputs=outputs)
+                manifest = dict(so0_want, outputs=outputs, run_id=run_id)
                 (so / SO0_MANIFEST).write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
                 break
         else:
@@ -1645,6 +1712,7 @@ def main(argv=None):
     r.add_argument("--no-docker-check", action="store_true")
     r.add_argument("--no-reroute", action="store_true", help="register step: build the fork but do not start its route")
     r.add_argument("--hei-allow-congestion", type=int, default=0, metavar="N", help="ECO routes (pads, setup): tolerate up to N global-route congestion overflows (a single capacity-0 gcell artefact) instead of dying with GRT-0116; detail route and the DRC check decide (0 = off)")
+    r.add_argument("--hei-avoid-frozen-m2", action="store_true", help="avoid unrelated M2 wires and via enclosures at HB4 pad sites (20 um search, default off)")
     r.add_argument("--hei-freeze-unrelated", action="store_true", help="ECO routes (clock, pads, setup, port): hold every net the ECO does not change FIXED during the route and give its wire back byte for byte, so the route adds no DRC / short outside the inserted cells' nets (default off)")
     r.add_argument("--clock-first", action="store_true", help="try the clock offsets before any hold pad (default: only when pads cannot pay or setup fails)")
     m = sp.add_parser("remeasure", help="measure again the ECO databases a run left in S2CLOSE.json infra_checkpoints (killed sign-offs)")
@@ -1655,7 +1723,8 @@ def main(argv=None):
     p.add_argument("--target", type=float, default=8.0)
     a = ap.parse_args(argv)
     if a.cmd == "run":
-        global HEI_ALLOW_CONGESTION, HEI_FREEZE_UNRELATED
+        global HEI_ALLOW_CONGESTION, HEI_FREEZE_UNRELATED, HEI_AVOID_FROZEN_M2
+        HEI_AVOID_FROZEN_M2 = a.hei_avoid_frozen_m2
         HEI_ALLOW_CONGESTION = max(0, a.hei_allow_congestion)
         HEI_FREEZE_UNRELATED = bool(a.hei_freeze_unrelated)
         if not a.kitless and not (a.kit and a.base):

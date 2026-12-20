@@ -21,11 +21,65 @@ It REFUSES (exit 2, one `REFUSED (<code>): ...` line) unless all of these hold:
   (c) GRT-CONG     after that line, `[INFO GRT-0096] Final congestion report:` is followed by a table with a `Total` line
   (d) M9-PAIR      the M9 comparison kit has MAX_ROUTING_LAYER = M9 and a macro placement file with the SAME sha256; both
                    kits set MACRO_PLACEMENT_TCL to a fixed file, and the M10/M11 kit's file is not newer than its GRT log
-                   and the same PLACE_DENSITY (a mismatch names both values)
+                   and the same PLACE_DENSITY (a mismatch names both values); AND, for a full row, SAME BASE: the cited M9 run
+                   routed the M11 kit's own placed database (sha256 of 4_cts.odb equal in both kits, the M9 kit's not newer
+                   than the cited log; the cite must be a log of the M9 kit) -- a route-only M9 GRT re-run on a copy of it.
+                   M9 resume.json must start at GRT with floorplan through CTS reused, predate or match the log, and have
+                   no newer stage 1-4 outputs. The last GRT-0021 must name M9. Both CTS hashes go in the row.
   (e) M9-FAIL      COORD 12-17: --m9-fail-cite PATH:LINE proves M9 FAILED on that placement: a GRT-0096 line of the M9 kit's
-                   own 5_1_grt[.tmp].log whose Total overflow is > 999, or a lanes/CANCEL-DESIGN-FAIL.tsv row whose host and
-                   type are the M9 kit's, stage 5_1_grt, overflow > 999; either newer than the M9 config.mk
+                   own 5_1_grt[.tmp].log whose Total overflow is > 999 (or, for a provisional row, a lanes/CANCEL-DESIGN-FAIL.tsv row
+                   whose host and type are the M9 kit's, stage 5_1_grt, overflow > 999); newer than the M9 config.mk.  A FULL row
+                   cannot be cited by a CANCEL row: it is not a log of the M9 kit, so the same-base rule (d) refuses it
   UNIT / DUP       the unit is the arm dir or the kit dir (see below), and no row of the file already has it in column 0
+
+OWNER WAIVER (S81-LEAF-OVF 12-18, OWNER "go with M11 immediately" for t72; COORD-authorised): an M9 GRT that the kit's own
+overflow stop ends (exit 21) before the hub watchdog cancels it leaves neither a GRT-0096 report nor a CANCEL-DESIGN-FAIL row, so (e)
+has nothing to cite.  `--owner-waiver "OWNER MM-DD"` replaces (e), and ONLY (e), by (e') and two hub-side proofs (#287 review: a
+free-text flag proved nothing, so the writer now checks what the flag names):
+  (e') M9-STOP     --m9-stop-cite PATH:LINE and --m9-stop-overflow N: PATH is the M9 kit's own newest GRT log; LINE is its LAST
+                   `[INFO GRT-913x] OT congestion iteration i/n: 2D overflow X` line, X == N and X > 999, no GRT-0096 report after
+                   it (the run stopped; a finished run is cited with --m9-fail-cite), the last GRT-0021 before it names M9, and the
+                   log is newer than the M9 config.mk; AND the kit's runner log KIT/run_grt.log shows WHY it stopped: its last
+                   OT_GRT_STOP line is `OT_GRT_STOP grt_overflow: stage rc N -> 21 (no re-run)` (the overflow gate of
+                   grt183_make.sh, not an OOM, a manual stop or a lost host), its last congestion iteration before that marker is
+                   byte-equal to the cited line (same run), and it is not older than the cited GRT log.
+  REF              the flag value is ONLY the pinned form `OWNER MM-DD`, and the HUB's OWNER-RULES-1206.md must hold (anywhere in the
+                   file: it is append-only, an entry does not age out) a one-line entry `- YYYY-MM-DD OWNER ...` of that date with a
+                   sentence that ALLOWS M10 / M11 (`go with M10|M11`, `M10|M11 is allowed`, `M10-M11 allowed`) and no allowing
+                   sentence of it, nor any of the two sentences before and after it, carries a negation or a deferral / condition (not / never
+                   / no / forbid / hold / stop / wait / later / but / once / after / if / until / unless ...).  This FAILS CLOSED: a future legitimate
+                   entry that words the allowance with such a word is refused, so its author words it plainly (`go with M11 for <unit>`)
+  AUTH             and the HUB's lanes/M11-WAIVER-AUTH.tsv (append-only, written by COORD, never by this tool) must hold a row
+                   `unit, m9_cite, m9_log_sha256, m9_ot_unit, expiry_utc, ref` for THIS unit, THIS --m9-stop-cite string, THIS ref and
+                   THIS sha256 of the cited log, whose expiry has not passed.  The row's m9_ot_unit is bound to the M9 kit by its ot-run
+                   status record (bind_unit, as the CANCEL-DESIGN-FAIL path does).  One use per unit: DUP refuses a second row.
+  HUB              the hub is PINNED (HUB_HOST, local when this runs on the hub): --m9-fail-host is not used for the waiver path, so a
+                   caller cannot point the tool at its own rules file, ledger or ot-status; its files are read by ABSOLUTE path only (a `~` would expand
+                   from the caller's $HOME); every ssh host must fully match ^[A-Za-z0-9][A-Za-z0-9._-]*$ and goes after `--`.
+  LIMIT            honestly: a lane that runs as the hub's uid can append to ANY hub ledger, this one included (no per-lane identity
+                   exists in this system, and a secret the verifier must read is not a boundary either).  The control is DETECTIVE: the
+                   row records the sha256 of the authorisation line, the line number, and the hub commit that introduced that line
+                   (git log -S of the ledger; `none` when it is uncommitted), and COORD audits every waiver row against the ledger
+                   (hourly).  This is NOT an access control.
+Every other check (a)-(d), UNIT and DUP still applies.  The row is LABELLED: counted `arm (not counted; basis=OWNER-WAIVER)`
+(still an ARM row, so ot_m12_hold grants it, and still not counted by tally_marks) and its reason starts
+`basis=OWNER-WAIVER ref=<REF>; M9 stop evidence <path:line>`, and names the authorisation row (line, sha256, hub commit), the bound unit
+and the sha256 of the cited GRT log and of run_grt.log, so count / audit tools can tell a waiver from an evidenced M9 failure.
+Without --owner-waiver nothing changes.
+
+PROVISIONAL ROW (P9 12-18, R84; reviews 12-19): `add --provisional "OWNER MM-DD" --unit U [--write]` writes the row BEFORE the M11 kit has run, from the
+M9 failure alone: (a) STACK13, (d) the M9 pair with the SAME macro placement sha256 and density, (e) --m9-fail-cite, and the pinned owner ref against
+the hub's OWNER-RULES.  It skips (b)/(c): the M11 kit has no GRT yet.  --unit is required and is the arm dir or kit dir of --kit (never `kit`).
+The row is counted `arm (not counted; basis=PROVISIONAL)` and ends in `[bind kit=PATH sha=SHA256 expires=UTC]`, the LAST token of its reason (the
+writer refuses `[bind` anywhere else; the readers take only a last, single bind): the hold (ot_m12_hold.exceptions) admits only that kit dir (or the
+arm dir whose gen/ holds only it) and stack13_postgen (--exceptions FILE, the same reader) grants only that kit while its macro placement still has the
+bound sha256, for 48 h.  The ledger is append-only: a later full `add` (the kit's own GRT, same macro_place sha256) or `strike --unit U --why TEXT --write`
+appends a row and the last row of a unit decides; a .bak-m11exc copy is taken first.  A struck or provisional sha256 cannot be re-added as provisional
+under another token or in a copied arm dir.  A provisional row is never a count.
+  --legacy-m12-sha256 SHA256 is opt-in for a distinct provisional M11 arm beside one historical counted M12 type.
+  Use the full OLD-STACK.tsv database SHA and the matching --die. Save stdout from the dry run. Only after COORD
+  approves that exact row, repeat with --write --reviewed-row FILE. The reviewed expiry is preserved. This does
+  not authorize a write, grant the type, count a new database or alter the old M12 row.
   SSH / RACE       a host that cannot be read, or a file changed by another writer during the append, writes nothing
 
 ADMISSION TOKEN.  ot_m12_hold.judge() admits a kit when ANY component of its path equals a listed unit, and
@@ -41,6 +95,8 @@ and its GRT Total if it has one, the coord ref); counted is `arm (not counted)`;
 The append is atomic (temp file + rename, under a flock of the directory); the bytes of every existing row are kept as they
 are.  Read-only on the build hosts: the kit is read locally, else over `ssh HOST`."""
 import argparse
+import calendar
+import csv
 import fcntl
 import glob as globmod
 import hashlib
@@ -53,6 +109,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 
@@ -83,6 +140,26 @@ OT_STATUS_DIR = "~/.local/state/ot-status"
 DENSITY = re.compile(r"^\s*(?:override\s+)?(?:export\s+)?PLACE_DENSITY\s*[:?]?=\s*(\S+)\s*$", re.M)
 OVERFLOW = re.compile(r"overflow (\d+)(?:\s*->\s*(\d+))?")
 M9_FAIL_GATE = 999                  # COORD 12-17: an M9 overflow above this is a failed M9 route
+M9_STOP = re.compile(r"^\[INFO GRT-913[02]\] OT congestion iteration (\d+)/(\d+): 2D overflow (\d+) ")   # anchored: the tool's own line
+STOP_MARK = re.compile(r"^OT_GRT_STOP grt_overflow: stage rc -?\d+ -> 21 \(no re-run\)$")   # grt183_make.sh's overflow-stop line
+RUN_GRT_LOG = "run_grt.log"             # the stage runner log beside config.mk (run_kit.sh: the grt183_make.sh output)
+WAIVER_REF = re.compile(r"^OWNER (\d{2})-(\d{2})$")           # the only form --owner-waiver takes
+HUB_HOST, HUB_HOSTNAME = "intel2", "tolerant-swine"         # the hub (ssh alias, its own hostname): the waiver path reads ONLY there
+# ABSOLUTE paths only: a `~` would expand from the CALLER's $HOME, and HOME=/tmp/x would bring a fake rules file / ledger / status dir
+HUB_OWNER_RULES = ("/srv/opentallas-scratch2/claude/hub-coord/OWNER-RULES-1206.md",)
+HUB_WAIVER_AUTH = ("/srv/opentallas-scratch2/claude/hub-coord/lanes/M11-WAIVER-AUTH.tsv",)
+HUB_OT_STATUS = "/home/ubuntu/.local/state/ot-status"
+AUTH_COLUMNS = ("unit", "m9_cite", "m9_log_sha256", "m9_ot_unit", "expiry_utc", "ref")
+HOST_OK = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")             # used with fullmatch: a trailing newline is not a host name
+ALLOW = re.compile(r"\bgo with M1[01]\b|\bM1[01] (?:is )?allowed\b|\bM10-M11 allowed\b", re.I)
+NEG_WINDOW = 2                       # sentences each side of the allowing one; NOT the whole entry (the real 12-18 entry ends in `never requested` / `not`)
+NEGATION = re.compile(r"\b(?:not|never|no|none|cannot|\w+n['’]t|without|against|hold|stop|wait|later|but|once|after|if|until|forbid\w*|den(?:y|ied)|disallow\w*|prohibit\w*|refus\w*|ban(?:ned)?|bar(?:red)?|reject\w*|unless|except|yet)\b", re.I)
+WAIVER_BASIS = "basis=OWNER-WAIVER"
+WAIVER_COUNTED = "arm (not counted; %s)" % WAIVER_BASIS
+PROVISIONAL_BASIS = HOLD.PROVISIONAL_MARK          # P9 12-18: a row written before the M11 kit's own GRT exists
+PROVISIONAL_HOURS = 48                              # a provisional row grants for at most this long (UTC expiry in its [bind ...])
+PROVISIONAL_COUNTED = "arm (not counted; %s)" % PROVISIONAL_BASIS
+STRUCK_COUNTED = "struck (not counted; basis=PROVISIONAL-STRUCK)"   # no longer starts with "arm": the hold and postgen grant nothing
 ARM_LABEL = "# ARM-SETTING"
 ARM_EXPORT = re.compile(r"^\s*export\s+([A-Za-z_]\w*)\s*=\s*\S.*$")
 ASSIGN_KEY = re.compile(r"^\s*(?:override\s+)?(?:export\s+)?([A-Za-z_]\w*)\s*[:?+]?=")
@@ -91,6 +168,10 @@ PROTECTED = frozenset({"MAX_ROUTING_LAYER", "MIN_ROUTING_LAYER", "TECH_LEF", "KL
                        "PLACE_DENSITY", "MACRO_PLACEMENT_TCL", "MAKE_TRACKS", "CORE_AREA", "DIE_AREA", "CORE_UTILIZATION",
                        "ROUTING_LAYER_ADJUSTMENT", "PDN_TCL", "IO_CONSTRAINTS"})
 TABLE_SPAN = 40                     # lines after GRT-0096 in which the Total row must appear (the real table is ~15)
+
+
+def _now():
+    return time.time()
 
 
 class Refused(Exception):
@@ -104,6 +185,8 @@ class Fs:
 
     def __init__(self, host="", run=subprocess.run):
         self.host = "" if host in (None, "", "localhost") else host
+        if self.host and not HOST_OK.fullmatch(self.host):
+            raise Refused("SSH", "host %r is not a plain host name (^[A-Za-z0-9][A-Za-z0-9._-]*$): it would reach ssh as an option" % host)
         self.run = run
 
     def where(self, path):
@@ -111,7 +194,7 @@ class Fs:
 
     def _ssh(self, cmd):
         try:
-            r = self.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", self.host, cmd],
+            r = self.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "--", self.host, cmd],
                          capture_output=True, timeout=120)
         except (OSError, subprocess.SubprocessError) as e:
             raise Refused("SSH", "cannot read %s: %s" % (self.host, e))
@@ -140,6 +223,27 @@ class Fs:
             return float(out.decode().strip()) if rc == 0 else None
         except ValueError:
             return None
+
+    def sha256(self, path):
+        """sha256 hex of an existing file on this host, or None (absent).  A placed database is ~0.5-1 GB: hashed by sha256sum on the host that holds it, never read through ssh"""
+        if not self.host:
+            try:
+                h = hashlib.sha256()
+                with open(path, "rb") as fh:
+                    for chunk in iter(lambda: fh.read(1 << 20), b""):
+                        h.update(chunk)
+                return h.hexdigest()
+            except OSError:
+                return None
+        try:
+            r = self.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "--", self.host, "nice -n 19 sha256sum -- %s" % shlex.quote(path)],
+                         capture_output=True, timeout=1800)
+        except (OSError, subprocess.SubprocessError) as e:
+            raise Refused("SSH", "cannot hash %s on %s: %s" % (path, self.host, e))
+        if r.returncode == 255:
+            raise Refused("SSH", "ssh %s failed (rc 255): %s" % (self.host, (r.stderr or b"")[-200:]))
+        out = (r.stdout if isinstance(r.stdout, str) else (r.stdout or b"").decode(errors="replace")).split()
+        return out[0] if r.returncode == 0 and out and re.fullmatch(r"[0-9a-f]{64}", out[0]) else None
 
     def _remote_path(self, path):
         """a path for a remote shell: a leading ~/ becomes "$HOME"/ (expanded by the remote shell), the rest is quoted"""
@@ -171,6 +275,17 @@ class Fs:
                             % (self._remote_path(d), shlex.quote(text)))
         files = [ln for ln in out.decode(errors="replace").split("\n") if ln]
         return [(f, self.read(f) or b"") for f in files]
+
+    def line_origin(self, path, line):
+        """the hub commit that first added `line` to the git-tracked file `path` (git log -S, oldest), or 'none'"""
+        d, f = os.path.dirname(path), os.path.basename(path)
+        cmd = "git -C %s log --format=%%H -S%s -- %s 2>/dev/null | tail -n 1" % (
+            self._remote_path(d) if self.host else shlex.quote(os.path.expanduser(d)), shlex.quote(line), shlex.quote(f))
+        if self.host:
+            _, out = self._ssh(cmd)
+        else:
+            out = subprocess.run(["sh", "-c", cmd], capture_output=True).stdout
+        return out.decode(errors="replace").strip() or "none"
 
     def glob(self, pattern_rel, root):
         """files matching root/pattern_rel (only the pattern globs, not the root)"""
@@ -348,7 +463,10 @@ def same_density(a, b):
 
 
 def check_m9(fs9, kit9, sha, where, text):
-    """(d) the M9 kit is the same placement at M9 -> (M9 config.mk text, M9 config.mk mtime)"""
+    """(d) the M9 kit is the same placement at M9 -> (M9 config.mk text, M9 config.mk mtime).
+    cite: the M9 failure cite (PATH:LINE).  The M9 kit's macro placement file must be OLDER than the evidence of the failure -- the cited log when it is a file of
+    the M9 kit, else the M9 config.mk: a macro_place.tcl edited (a comment appended) in a copy of a struck kit and its M9 pair changes the sha256 and would
+    open a fresh row from the same M9 evidence (follow-up review 12-19)."""
     text9 = kit_text(fs9, kit9)
     eff, n, cs = HOLD.effective_ceiling(text9)
     if n != 9:
@@ -366,6 +484,253 @@ def check_m9(fs9, kit9, sha, where, text):
         raise Refused("M9-PAIR", "PLACE_DENSITY differs: arm %s, M9 kit %s (%s): not the same placement"
                       % (d or "unset", d9 or "unset", fs9.where(kit9)))
     return text9, fs9.mtime(os.path.join(kit9, "config.mk"))
+
+
+M9_RECEIPT = "grt_run_receipt.json"      # written by physical/common_flow/grt183_make.sh when a make chain starts (never by this writer)
+M9_RECEIPT_SCHEMA = "opentallas.grt_run_receipt.v2"
+M9_WRAPPER_STAMP = "M9-RECEIPT 12-19"    # the comment the receipt-writing wrapper carries: a kit whose grt183_make.sh has it is a new-wrapper kit
+
+
+FLOW_REFRESH_LOG = "flow_refresh.jsonl"      # tools/autopilot/kit_flow_refresh.py appends one record per non-dry refresh {t, stage, replaced: [{file, ...}], ...}
+TZ_OFFSET = {"UTC": 0, "GMT": 0, "PST": -8 * 3600, "PDT": -7 * 3600}
+
+
+def blob12(data):
+    """the first 12 hex digits of the git blob id of DATA: what tools/autopilot/kit_flow_refresh.py records as a replaced file's `old` / `new`"""
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()[:12]
+
+
+WRAPPER_BLOBS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "grt183_make_blobs.txt")
+
+
+def known_wrapper_blobs():
+    """the git blob ids (12 hex) of every committed version of physical/common_flow/grt183_make.sh (regenerate: git log over the path, rev-parse <commit>:<path>)"""
+    try:
+        with open(WRAPPER_BLOBS) as fh:
+            known = {ln.strip() for ln in fh if ln.strip()}
+    except OSError as e:
+        raise Refused("M9-PAIR", "the table of committed grt183_make.sh versions %s cannot be read (%s): no kit wrapper can be shown to be a real version" % (WRAPPER_BLOBS, e))
+    if not known:
+        raise Refused("M9-PAIR", "the table of committed grt183_make.sh versions %s is empty: no kit wrapper can be shown to be a real version" % WRAPPER_BLOBS)
+    return known
+
+
+def flow_refresh_of_wrapper(fs9, kit9, wrapper):
+    """-> epoch time of the LATEST flow_refresh.jsonl record that replaced grt183_make.sh in this kit AND can be tied to the file the kit has now, else None.
+    The refresher (kit_flow_refresh.refresh) writes, per replaced file, {file, src, old, new}: `new` is the git blob id (12 hex) of the bytes it wrote.  A record counts only if
+    (1) the kit's CURRENT wrapper is a real committed version (its blob id is in grt183_make_blobs.txt), so a hand-edited wrapper never gets the label, and (2) the record has
+    a dict item whose file basename is exactly grt183_make.sh with `new` = that blob id.  The rt dir is NOT consulted: rt versions are pruned routinely and honest records
+    would be refused (review of #383).  Residual, stated: a same-uid lane can touch an UNEDITED real wrapper and echo a record; the row label and the dry-diff audit are the
+    control.  Records with a time that cannot be read (an unknown zone name) count as absent."""
+    raw = fs9.read(os.path.join(kit9, FLOW_REFRESH_LOG))
+    want = blob12(wrapper)
+    if want not in known_wrapper_blobs():
+        return None
+    best = None
+    for ln in (raw.decode(errors="replace").split("\n") if raw else []):
+        try:
+            rec = json.loads(ln)
+            hit = [r for r in rec.get("replaced") or [] if isinstance(r, dict) and os.path.basename(str(r.get("file"))) == "grt183_make.sh"]
+            if not hit or any(r.get("new") != want for r in hit):      # EVERY item naming grt183_make.sh must carry the wrapper's blob id: one forged item refuses the record
+                continue
+            day, clock, zone = str(rec["t"]).split()
+            t = calendar.timegm(time.strptime(day + " " + clock, "%Y-%m-%d %H:%M:%S")) - TZ_OFFSET[zone]
+        except (ValueError, KeyError, TypeError, AttributeError):
+            continue
+        best = t if best is None or t > best else best
+    return best
+
+
+def _utc(t):
+    return calendar.timegm(time.strptime(t, "%Y-%m-%dT%H:%M:%SZ"))
+
+
+PLACED_DB = "4_cts.odb"     # what 5_1_grt.log reads (`read_db .../4_cts.odb`): the base placed database a GRT run routes
+
+
+def placed_db(kit):
+    return os.path.join(kit, "run/results/asap7/dp_%s/base/%s" % (os.path.basename(kit.rstrip("/")), PLACED_DB))
+
+
+GRT_CMD_ITERS = re.compile(r"-congestion_iterations\s+(\d+)")
+GRT_ITER_LINE = re.compile(r"OT congestion iteration \d+/(\d+)")
+GRT_DEFAULT_ITERS = 30      # OpenROAD's default when the global_route command line has no -congestion_iterations
+
+
+def grt_iterations(fs, log):
+    """-> the number of congestion iterations the GRT run behind LOG was started with, or None when the log shows neither its global_route command line nor an
+    `OT congestion iteration k/N` line.  The command line wins (the LAST `global_route` line of the log: a clock-only pass precedes the signal pass); a command line without
+    -congestion_iterations means OpenROAD's default."""
+    raw = fs.read(log)
+    if raw is None:
+        return None
+    last_cmd, last_n = None, None
+    for ln in raw.decode(errors="replace").splitlines():
+        if ln.startswith("global_route "):
+            m = GRT_CMD_ITERS.search(ln)
+            last_cmd = int(m.group(1)) if m else GRT_DEFAULT_ITERS
+        else:
+            m = GRT_ITER_LINE.search(ln)
+            if m:
+                last_n = int(m.group(1))
+    return last_cmd if last_cmd is not None else last_n
+
+
+def check_m9_resume(fs, kit, log):
+    """Check the launch record and reject upstream rewrites even during the GRT run."""
+    path = os.path.join(kit, "resume.json")
+    raw = fs.read(path)
+    try:
+        rec = json.loads(raw or b"")
+    except (ValueError, RecursionError):
+        raise Refused("M9-PAIR", "missing or invalid GRT resume record %s" % fs.where(path))
+    # Legacy route-only plans (e.g. t7) list the physical stages only.
+    physical = ["floorplan", "place", "cts"]
+    if (not isinstance(rec, dict) or rec.get("schema") != "opentallas.kw_stage_resume.v1"
+            or rec.get("start") != "grt" or rec.get("reused_steps") not in (physical, ["synth"] + physical)):
+        raise Refused("M9-PAIR", "%s must start at grt and reuse floorplan through cts" % fs.where(path))
+
+    # Compare on the kit host, preserving subsecond timestamps and following relay links.
+    # A single scan avoids one ssh invocation per ORFS result. Check the record against
+    # the cited log too, so a newly installed resume cannot explain an old run.
+    cmd = ["find", "-L", path, "-newer", log, "-print"]
+    scan = ["find", "-L", os.path.join(kit, "run"), "-maxdepth", "5", "-path", "*/asap7/*/base/[1-4]_*", "-newer", path, "-print"]
+    for args, reference in ((cmd, log), (scan, path)):
+        if fs.host:
+            rc, out = fs._ssh(shlex.join(args))
+        else:
+            try:
+                proc = subprocess.run(args, capture_output=True, timeout=120)
+            except (OSError, subprocess.SubprocessError) as exc:
+                raise Refused("M9-PAIR", "cannot check %s: %s" % (fs.where(path), exc))
+            rc, out = proc.returncode, proc.stdout
+        if rc:
+            raise Refused("M9-PAIR", "cannot verify M9 stage timestamps at %s" % fs.where(kit))
+        if out:
+            raise Refused("M9-PAIR", "%s is newer than %s" % (out.decode(errors="replace").splitlines()[0], fs.where(reference)))
+
+    lines = (fs.read(log) or b"").decode(errors="replace").splitlines()
+    layers = [line for line in lines if line.startswith("[INFO GRT-0021]")]
+    if not layers or layers[-1].rstrip() != "[INFO GRT-0021] Max routing layer: M9":
+        raise Refused("M9-PAIR", "%s: last GRT-0021 must show M9" % fs.where(log))
+    return "GRT reusing CTS, resume.json sha256 " + hashlib.sha256(raw).hexdigest()
+
+
+def check_m9_same_base(fs, kit, fs9, kit9, cite, log11):
+    """-> a note for the row.  OWNER rule 'M9 cite from ONE build of the SAME placement' (KV-PVPC gap 12-19): the macro_place sha and the density do not make two builds
+    the same: M9 and M11 change tracks/RC at the floorplan, so their 3_place / 4_cts databases differ (v4n o11c vs m9pair7: 3_place ecebd3ab vs 52f81b03).  The cited M9 run
+    must have routed the M11 kit's OWN placed database: sha256(4_cts.odb) of the two kits is equal, and the M9 kit's 4_cts.odb is not newer than the cited log (a log
+    cannot have read a database written after it).  A route-only M9 GRT re-run on a copy of the M11 kit's 4_cts.odb passes; a full M9 build does not.  Same-uid
+    forgeable (copy the database in, `touch -r`), stated."""
+    p11, p9 = placed_db(kit), placed_db(kit9)
+    s11, s9 = fs.sha256(p11), fs9.sha256(p9)
+    for where, sh in ((fs.where(p11), s11), (fs9.where(p9), s9)):
+        if sh is None:
+            raise Refused("M9-PAIR", "no placed database %s: the M9 cite cannot be shown to come from the same placement build as the M11 kit" % where)
+    if s11 != s9:
+        raise Refused("M9-PAIR", "the M9 kit's placed database %s (sha256 %s) is not the M11 kit's %s (sha256 %s): the M9 failure was measured on another floorplan/placement/CTS "
+                      "build.  Cite a route-only M9 GRT run (max routing layer M9) on a copy of the M11 kit's own %s" % (fs9.where(p9), s9[:12], fs.where(p11), s11[:12], PLACED_DB))
+    cpath = (cite or "").rpartition(":")[0]
+    if not cpath.startswith(kit9.rstrip("/") + "/"):
+        raise Refused("M9-PAIR", "the cite %r is not a file of the M9 kit %s: only a log of that kit can show it read the placed database (a CANCEL-DESIGN-FAIL row or a log "
+                      "elsewhere cannot), so the same-base rule cannot be checked.  Cite the M9 kit's own 5_1_grt.log" % (cite, kit9))
+    d_t, c_t = fs9.mtime(p9), fs9.mtime(cpath)
+    if d_t is None or c_t is None or d_t > c_t:
+        raise Refused("M9-PAIR", "the M9 kit's %s (mtime %s) is newer than the cited log %s (mtime %s): the log cannot have read it" % (PLACED_DB, d_t, fs9.where(cpath), c_t))
+    # R86 P20 (the t7 case: M9 ran 10 congestion iterations, the M11 kit 15): the same placed database routed with another iteration count is not the same experiment.
+    # The count is read from each run's own log (the global_route command line), not from a config that may have changed since.
+    if not log11:         # MANDATORY (review of #402): a caller that omits the M11 kit's GRT log must not skip the check silently, on any path (the owner-waiver path included)
+        raise Refused("M9-PAIR", "the M11 kit's own GRT log is not known: the number of congestion iterations of the pair cannot be compared")
+    i9, i11 = grt_iterations(fs9, cpath), grt_iterations(fs, log11)
+    if i9 is None or i11 is None:
+        raise Refused("M9-PAIR", "the number of congestion iterations of %s is not shown by its log (no global_route command line, no `OT congestion iteration k/N` line): "
+                      "the pair cannot be shown to use the same GRT settings" % (fs9.where(cpath) if i9 is None else fs.where(log11)))
+    if i9 != i11:
+        raise Refused("M9-PAIR", "the M9 run used -congestion_iterations %d (%s) but the M11 kit's own GRT used %d (%s): not the same GRT settings, the M9 result is not "
+                      "comparable.  Re-run the M9 GRT with -congestion_iterations %d" % (i9, fs9.where(cpath), i11, fs.where(log11), i11))
+    resume = check_m9_resume(fs9, kit9, cpath)
+    return "same base %s sha256 %s; M9 %s sha256 %s; same congestion iterations %d; %s" % (
+        PLACED_DB, s11, PLACED_DB, s9, i11, resume)
+
+
+def check_m9_macro_age(fs9, kit9, cfg9_t, cite, resume_ok=False):
+    """-> a note for the row.  The cite is bound to what the M9 run itself recorded: <M9 kit>/grt_run_receipt.json, written by grt183_make.sh when the make chain
+    started.  WITH a receipt: schema v2 with every field the wrapper writes; max_routing_layer M9; `floorplan_present` false (the receipt was taken before the
+    floorplan consumed the placement: a resume-time receipt proves nothing about consumption); the first-written sha equals the kit's macro placement NOW and no
+    `later` entry names another one (the placement changed after the run started); cmd is a make chain; the cited log (a file of the kit) was written at or after
+    the receipt's written_utc.  WITHOUT one: refused when the kit's own grt183_make.sh carries the receipt stamp and is NOT newer than the cited evidence (a deleted receipt must not reopen the
+    mtime rule); a kit whose wrapper copy is newer than the cited log (refreshed after the M9 run) or whose wrapper predates the receipt falls back to the older rule
+    (macro placement file OLDER than the evidence of the failure), and the row carries a label saying which."""
+    text9 = kit_text(fs9, kit9)
+    sha9, _where, mp9 = macro_sha(fs9, kit9, text9)
+    cpath = (cite or "").rpartition(":")[0]
+    in_kit = cpath.startswith(kit9.rstrip("/") + "/")
+    rpath = os.path.join(kit9, M9_RECEIPT)
+    raw = fs9.read(rpath)
+    if raw is not None:
+        try:
+            rec = json.loads(raw.decode())
+            assert rec["schema"] == M9_RECEIPT_SCHEMA and rec["by"] == "grt183_make.sh"
+            rsha, rlay, rutc, rcmd, rfp, later = (rec["macro_place_sha256"], rec["max_routing_layer"], rec["written_utc"], rec["cmd"], rec["floorplan_present"],
+                                                  rec["later"])
+            assert isinstance(later, list) and isinstance(rfp, bool) and isinstance(rcmd, str)
+            r_t = _utc(rutc)
+        except (ValueError, KeyError, AssertionError, UnicodeDecodeError, TypeError, AttributeError):
+            raise Refused("M9-PAIR", "%s is not a readable GRT run receipt (schema v2: by, macro_place_sha256, max_routing_layer, written_utc, cmd, floorplan_present, later)"
+                          % fs9.where(rpath))
+        if rlay != "M9":
+            raise Refused("M9-PAIR", "the M9 kit's GRT run receipt says max_routing_layer %s, not M9" % rlay)
+        if "make" not in rcmd:
+            raise Refused("M9-PAIR", "the M9 kit's GRT run receipt was taken by %r, not by a make chain" % rcmd[:60])
+        if rfp and not resume_ok:
+            raise Refused("M9-PAIR", "the M9 kit's GRT run receipt was taken after the floorplan already existed (a resume): it cannot show which placement the floorplan consumed")
+        if not rsha or rsha != sha9:
+            raise Refused("M9-PAIR", "the M9 kit's macro placement %s has sha256 %s but its GRT run receipt says the run routed %s: the failure was not measured "
+                          "on this placement" % (fs9.where(mp9), sha9, rsha))
+        changed = [x for x in later if not isinstance(x, dict) or x.get("macro_place_sha256") != rsha]
+        if changed:
+            raise Refused("M9-PAIR", "the M9 kit's GRT run receipt records %d later invocation(s) that saw another macro placement: it changed after the run started" % len(changed))
+        lt = fs9.mtime(cpath) if in_kit else None
+        if in_kit and (lt is None or lt < r_t):
+            raise Refused("M9-PAIR", "the cited M9 log %s (mtime %s) is older than the GRT run receipt (written_utc %s): it is an earlier run's log"
+                          % (fs9.where(cpath), lt, rutc))
+        return "m9 run receipt sha256 %s" % rsha
+    wpath = os.path.join(kit9, "grt183_make.sh")
+    wrapper = fs9.read(wpath)
+    ev_t = fs9.mtime(cpath) if in_kit else cfg9_t
+    label = "m9 receipt none (kit wrapper predates it; mtime rule)"
+    if wrapper is None or M9_WRAPPER_STAMP not in wrapper.decode(errors="replace"):
+        # the older rule needs a wrapper that really predates the receipt: a missing wrapper, or one with its stamp comment edited out (rm receipt + edit, 2 commands, review of
+        # #383), is not a committed version in the table and gets no label
+        if wrapper is None or blob12(wrapper) not in known_wrapper_blobs():
+            raise Refused("M9-PAIR", "the M9 kit's grt183_make.sh %s is not a committed version of physical/common_flow/grt183_make.sh (%s): without a receipt the older mtime rule "
+                          "applies only to an unedited older wrapper" % (fs9.where(wpath), "missing" if wrapper is None else "blob %s is not in the table" % blob12(wrapper)))
+    if wrapper is not None and M9_WRAPPER_STAMP in wrapper.decode(errors="replace"):
+        # the kit has the receipt-writing wrapper and no receipt.  Normal case (the wrapper was in the kit when the M9 run happened): a deleted receipt, refused.
+        # Only when the wrapper copy is NEWER than the cited log -- a flow refresh dropped the new wrapper into a kit AFTER its M9 failure, so that run could not have
+        # written a receipt -- is a LABELLED fallback allowed (the dry diff shows the label; COORD audits it before any write).
+        w_t = fs9.mtime(wpath)
+        if not in_kit:
+            raise Refused("M9-PAIR", "the M9 kit has the receipt-writing grt183_make.sh but no %s, and the cite is a CANCEL-DESIGN-FAIL row, which cannot show the wrapper was "
+                          "refreshed after the M9 run (the wrapper mtime would be compared with the config, not the run): cite the M9 kit's own GRT log after a full M9 "
+                          "re-run from floorplan" % M9_RECEIPT)
+        if w_t is None or ev_t is None or not w_t > ev_t:
+            retry = ("a GRT-only M9 run on the M11 kit's own CTS database" if resume_ok else
+                     "a full M9 re-run from floorplan (a GRT-only re-run records a resume receipt, which is refused)")
+            raise Refused("M9-PAIR", "the M9 kit has the receipt-writing grt183_make.sh (mtime %s, not newer than the cited evidence, mtime %s) but no %s: a deleted receipt "
+                          "does not reopen the mtime rule.  Re-run M9: %s" % (w_t, ev_t, M9_RECEIPT, retry))
+        # a refresh leaves a record: the kit's flow_refresh.jsonl must name a replacement of grt183_make.sh made after the cited log (a plain `touch` leaves none).  The
+        # refresher writes one record per non-dry call (best effort on a write error), so an honest refresh has it; its time is printed in the row for the audit
+        f_t = flow_refresh_of_wrapper(fs9, kit9, wrapper)
+        if f_t is None or not f_t > ev_t:
+            raise Refused("M9-PAIR", "the M9 kit's grt183_make.sh is newer than the cited log but %s has no record of a refresh that replaced it after the log (%s): "
+                          "a touch is not a refresh" % (FLOW_REFRESH_LOG, "no such record" if f_t is None else "latest at %s, log at %s" % (f_t, ev_t)))
+        label = "m9 receipt none (wrapper refreshed after log; mtime rule) [flow_refresh record at epoch %d]" % f_t
+    mp_t = fs9.mtime(mp9)
+    if mp_t is None or ev_t is None or mp_t > ev_t:
+        raise Refused("M9-PAIR", "the M9 kit's macro placement %s (mtime %s) is newer than the evidence of its failure (mtime %s): the failure was not measured "
+                      "on this placement" % (fs9.where(mp9), mp_t, ev_t))
+    return label
 
 
 def overflow_of(text):
@@ -452,11 +817,158 @@ def check_m9_fail(fs9, kit9, cfg9_t, cite, fs_cite):
     return "M9 failed: %s %s %s overflow %d (%s); unit bound to the M9 kit by %s" % (where, f[1], f[5], over, clean(f[7])[:160], bound)
 
 
-def bind_unit(fs, unit, kit9, host9):
+def check_m9_stop(fs9, kit9, cfg9_t, cite, overflow):
+    """(e') OWNER WAIVER: the M9 kit's own GRT run was STOPPED by its overflow stop -> (evidence text, sha256 of the cited log).  The cited line is read and
+    verified here; nothing is taken from the caller but its location and the number it must show."""
+    if not cite:
+        raise Refused("WAIVER-EVIDENCE", "--owner-waiver needs --m9-stop-cite PATH:LINE (the M9 kit's last 'OT congestion iteration' "
+                      "line) and --m9-stop-overflow N")
+    want = str(overflow or "").replace(",", "")
+    if not want.isdigit():
+        raise Refused("WAIVER-EVIDENCE", "--m9-stop-overflow %r is not a number" % (overflow,))
+    want = int(want)
+    path, _, ln = cite.rpartition(":")
+    if not path or not ln.isdigit() or int(ln) < 1:
+        raise Refused("WAIVER-EVIDENCE", "--m9-stop-cite %r is not PATH:LINE" % cite)
+    ln = int(ln)
+    real, real_kit = fs9.realpath(path), fs9.realpath(kit9)
+    if real is None or real_kit is None or not real.startswith(real_kit.rstrip("/") + "/"):
+        raise Refused("WAIVER-EVIDENCE", "%s resolves to %s, not inside the M9 kit %s" % (fs9.where(path), real, real_kit))
+    newest = grt_log(fs9, kit9)
+    if fs9.realpath(newest) != real:
+        raise Refused("WAIVER-EVIDENCE", "%s is not the M9 kit's newest GRT log (%s)" % (fs9.where(path), fs9.where(newest)))
+    raw = fs9.read(path)
+    if raw is None:
+        raise Refused("WAIVER-EVIDENCE", "cannot read %s" % fs9.where(path))
+    lines = raw.decode(errors="replace").split("\n")
+    where = "%s:%d" % (fs9.where(path), ln)
+    m = M9_STOP.match(lines[ln - 1]) if ln <= len(lines) else None
+    if not m:
+        raise Refused("WAIVER-EVIDENCE", "%s is not an '[INFO GRT-913x] OT congestion iteration i/n: 2D overflow X' line" % where)
+    got = int(m.group(3))
+    if got != want:
+        raise Refused("WAIVER-EVIDENCE", "%s shows 2D overflow %d, --m9-stop-overflow says %d" % (where, got, want))
+    if got <= M9_FAIL_GATE:
+        raise Refused("WAIVER-EVIDENCE", "%s 2D overflow %d is not above the gate %d: M9 did not fail" % (where, got, M9_FAIL_GATE))
+    later = [i + 1 for i in range(ln, len(lines)) if M9_STOP.match(lines[i]) or is_cong(lines[i])]
+    if later:
+        raise Refused("WAIVER-EVIDENCE", "%s is not where the run stopped: line %d is a later iteration or a final GRT-0096 report "
+                      "(a finished M9 run is cited with --m9-fail-cite)" % (where, later[0]))
+    l21 = last_grt_layer(lines[:ln])
+    if l21 is None or l21[1] != "M9":
+        raise Refused("WAIVER-EVIDENCE", "%s: the GRT-0021 Max routing layer before it is %s, not M9" % (where, l21 and l21[1]))
+    log_t = fs9.mtime(path)
+    if cfg9_t is None or log_t is None or not log_t > cfg9_t:
+        raise Refused("WAIVER-EVIDENCE", "%s (mtime %s) is not newer than the M9 config.mk (mtime %s)" % (fs9.where(path), log_t, cfg9_t))
+    marker = check_stop_marker(fs9, kit9, lines[ln - 1], log_t)
+    return ("M9 stopped by the overflow stop: %s iteration %s/%s 2D overflow %d (GRT-0021 M9 at line %d); cited log sha256 %s; %s" % (
+        where, m.group(1), m.group(2), got, l21[0] + 1, hashlib.sha256(raw).hexdigest(), marker), hashlib.sha256(raw).hexdigest())
+
+
+def check_stop_marker(fs9, kit9, cited, log_t):
+    """#287 review: WHY the run stopped.  A run killed by OOM, by hand or by a lost host also ends with no GRT-0096 after its last
+    iteration; only the kit's own overflow stop prints, in the stage runner log KIT/run_grt.log (physical/common_flow/grt183_make.sh:
+    `echo "OT_GRT_STOP $gstop: stage rc $rc -> 21 (no re-run)"` with gstop=grt_overflow from an OT_GRT_OVERFLOW_ABORT class line),
+    STOP_MARK.  It must be the runner log's LAST OT_GRT_STOP line, and that log must be the SAME run as the cited GRT log: its last
+    congestion-iteration line is byte-equal to the cited one (2D overflow, H / V split, max, edges, delta), it comes before the marker,
+    and the runner log is not older than the GRT log.  -> evidence text"""
+    runlog = os.path.join(kit9, RUN_GRT_LOG)
+    raw = fs9.read(runlog)
+    if raw is None:
+        raise Refused("WAIVER-EVIDENCE", "no %s: the overflow-stop marker (OT_GRT_STOP grt_overflow ... -> 21) cannot be read, so "
+                      "nothing shows the run was stopped by its overflow gate (OOM, a manual stop or a lost host look the same)"
+                      % fs9.where(runlog))
+    rl = raw.decode(errors="replace").split("\n")
+    stops = [i for i, x in enumerate(rl) if x.startswith("OT_GRT_STOP ")]
+    if not stops or not STOP_MARK.match(rl[stops[-1]].rstrip()):
+        raise Refused("WAIVER-EVIDENCE", "%s has no 'OT_GRT_STOP grt_overflow: stage rc N -> 21 (no re-run)' as its last OT_GRT_STOP "
+                      "line (%s): the run was not stopped by its overflow gate" % (fs9.where(runlog), rl[stops[-1]].strip() if stops else "none"))
+    mark = stops[-1]
+    iters = [i for i, x in enumerate(rl[:mark]) if M9_STOP.match(x)]
+    if not iters or rl[iters[-1]].rstrip() != cited.rstrip():
+        raise Refused("WAIVER-EVIDENCE", "%s: the last congestion iteration before its stop marker (%s) is not the cited line: "
+                      "another run" % (fs9.where(runlog), rl[iters[-1]].strip()[:120] if iters else "none"))
+    run_t = fs9.mtime(runlog)
+    if run_t is None or log_t is None or run_t < log_t:
+        raise Refused("WAIVER-EVIDENCE", "%s (mtime %s) is older than the cited GRT log (mtime %s): another run" % (fs9.where(runlog), run_t, log_t))
+    return "stop marker %s:%d '%s' (run_grt.log sha256 %s)" % (fs9.where(runlog), mark + 1, rl[mark].strip(),
+                                                              hashlib.sha256(raw).hexdigest())
+
+
+def hub_fs(run):
+    """the pinned hub: local when this runs on it (or HUB_HOST is empty), else ssh to HUB_HOST; never a caller-chosen host"""
+    return Fs("" if not HUB_HOST or socket.gethostname() == HUB_HOSTNAME else HUB_HOST, run)
+
+
+def hub_read(fs_hub, candidates, what):
+    """(path, bytes) of the HUB's copy of a file: the first candidate that resolves on the hub host (constants, never caller input)"""
+    for c in candidates:
+        real = fs_hub.realpath(c)
+        raw = fs_hub.read(real) if real else None
+        if raw is not None:
+            return fs_hub.where(real), raw
+    raise Refused("OWNER-WAIVER", "cannot read the hub's %s (%s): a waiver is verified against it" % (what, ", ".join(candidates)))
+
+
+def check_owner_ref(fs_hub, ref):
+    """the pinned `OWNER MM-DD` must name a one-line entry of the hub's OWNER-RULES file (searched whole: it is append-only) with an
+    ALLOWING sentence for M10 / M11 that carries no negation"""
+    m = WAIVER_REF.match(ref or "")
+    if not m:
+        raise Refused("OWNER-WAIVER", "--owner-waiver %r is not the pinned form 'OWNER MM-DD' (e.g. 'OWNER 12-18')" % (ref,))
+    where, raw = hub_read(fs_hub, HUB_OWNER_RULES, "OWNER-RULES file")
+    pat = re.compile(r"^- \d{4}-%s-%s OWNER\b" % (m.group(1), m.group(2)))
+    seen = 0
+    for x in raw.decode(errors="replace").split("\n"):
+        if not pat.match(x):
+            continue
+        seen += 1
+        sents = [t for t in re.split(r"[.!?]+", x) if t.strip()]
+        for i, sent in enumerate(sents):                 # the allowing sentence and the NEG_WINDOW before / after it carry no negation
+            if ALLOW.search(sent) and not any(NEGATION.search(sents[j]) for j in range(max(0, i - NEG_WINDOW), min(len(sents), i + NEG_WINDOW + 1))):
+                return "%s entry '%s'" % (where, x[:60])
+    raise Refused("OWNER-WAIVER", "%s has %s for %s with a sentence that allows M10 / M11 (go with M11 / M11 is allowed / M10-M11 allowed) "
+                  "and no negation: %r names nothing the hub allows" % (where, "%d entries" % seen if seen else "no entry", m.group(0), ref))
+
+
+def check_waiver_auth(fs_hub, unit, cite, ref, log_sha):
+    """COORD's authorisation row in the hub's lanes/M11-WAIVER-AUTH.tsv for this unit + M9 cite + cited-log sha256 + ref, not expired
+    -> (ot unit, text with the line's sha256 and the hub commit that introduced it: the DETECTIVE control, see LIMIT)"""
+    where, raw = hub_read(fs_hub, HUB_WAIVER_AUTH, "M11-WAIVER-AUTH.tsv")
+    text = raw.decode(errors="replace")
+    first = text.split("\n", 1)[0]
+    cols = tuple(c.strip() for c in first.lstrip("#").split("\t"))
+    if not first.startswith("#") or cols != AUTH_COLUMNS:
+        raise Refused("WAIVER-AUTH", "%s header is %s, expected %s" % (where, list(cols), list(AUTH_COLUMNS)))
+    now, expired = _now(), []
+    for i, ln in enumerate(text.split("\n")[1:], 2):
+        f = [c.strip() for c in ln.split("\t")]
+        if (not ln.strip() or ln.startswith("#") or len(f) < len(AUTH_COLUMNS) or f[0] != unit or f[1] != cite or f[5] != ref
+                or f[2] != log_sha):
+            continue
+        try:
+            exp = calendar.timegm(time.strptime(f[4], "%Y-%m-%dT%H:%M:%SZ"))
+        except ValueError:
+            raise Refused("WAIVER-AUTH", "%s:%d expiry %r is not YYYY-MM-DDTHH:MM:SSZ" % (where, i, f[4]))
+        if exp <= now:
+            expired.append(f[4])
+            continue
+        if not re.match(r"^oth-[A-Za-z0-9._-]+$", f[3]):
+            raise Refused("WAIVER-AUTH", "%s:%d m9_ot_unit %r is not an ot-run unit id" % (where, i, f[3]))
+        real = fs_hub.realpath(HUB_WAIVER_AUTH[0]) or fs_hub.realpath(HUB_WAIVER_AUTH[1]) or ""
+        origin = fs_hub.line_origin(real, ln) if real else "none"
+        return f[3], "authorisation %s:%d (unit %s, cite %s, cited log sha256 %s, ot unit %s, expires %s; line sha256 %s; hub commit %s)" % (
+            where, i, unit, cite, log_sha, f[3], f[4], hashlib.sha256(ln.encode()).hexdigest(), origin)
+    raise Refused("WAIVER-AUTH", "%s has no unexpired row for unit %s, M9 cite %s, cited log sha256 %s and ref %s%s: COORD appends it" % (
+        where, unit, cite, log_sha, ref, " (expired: %s)" % ", ".join(expired) if expired else ""))
+
+
+def bind_unit(fs, unit, kit9, host9, status_dir=None):
     """prove the cancelled unit ran THIS M9 kit: ot-run's status record of the unit (on the launching host, the hub) names it
     as its unit and its command names the M9 kit dir as an argument and the M9 host in --hosts.  No such record: refused."""
     seen = []
-    for f, b in fs.grep_json(unit, OT_STATUS_DIR):
+    status_dir = status_dir or OT_STATUS_DIR
+    for f, b in fs.grep_json(unit, status_dir):
         try:
             j = json.loads(b.decode(errors="replace"))
         except ValueError:
@@ -473,7 +985,7 @@ def bind_unit(fs, unit, kit9, host9):
         if os.path.normpath(kit9) in dirs and host9 in hosts:
             return "%s (unit %s, --hosts %s, kit %s)" % (fs.where(f), unit, host9, kit9)
     raise Refused("M9-FAIL", "cannot bind unit %s to the M9 kit %s on %s: no ot-run status record in %s names both%s"
-                  % (unit, kit9, host9, fs.where(OT_STATUS_DIR), " (records: %s)" % ", ".join(seen) if seen else ""))
+                  % (unit, kit9, host9, fs.where(status_dir), " (records: %s)" % ", ".join(seen) if seen else ""))
 
 
 def header_columns(text):
@@ -504,15 +1016,120 @@ def unit_tokens(kit):
     return [t for t in dict.fromkeys((parts[-3], parts[-1])) if not re.search(r"\s", t) and HOLD.grantable(t)]
 
 
+def bind_text(kit, sha, expires=None):
+    """the `[bind kit=PATH sha=SHA256 [expires=UTC]]` segment the readers (ot_m12_hold.parse_bind, stack13_postgen) compare; it is the LAST token of the reason"""
+    if not kit.startswith("/") or re.search(r"[\s\[\]]", kit):
+        raise Refused("BIND", "kit path %r is not an absolute path without whitespace, '[' or ']': a row is bound to exactly one kit dir" % kit)
+    return "[bind kit=%s sha=%s%s]" % (kit, sha, " expires=" + expires if expires else "")
+
+
+def with_bind(reason, bind):
+    """reason + the writer's own bind as its LAST token.  Refuses when ANY text before it (coord-ref, notes, quoted config.mk lines, cites, paths) holds
+    a `[bind`: the readers take only the last token and exactly one `[bind`, and this keeps a caller from forging it (R2 review 12-19)"""
+    if "[bind" in reason:
+        raise Refused("BIND", "free text carries '[bind': refused (a bind is written by this tool only)")
+    return reason + " " + bind
+
+
+def provisional_row(args, fs, fs9, kit9, unit, layer, text):
+    """P9 12-18: the row for an M11 arm that has not run yet: checks (a) (d) (e) and the owner ref, no GRT of its own"""
+    if getattr(args, "owner_waiver", None) is not None:
+        raise Refused("PROVISIONAL", "--provisional with --owner-waiver: use one or the other")
+    kit = args.kit.rstrip("/")
+    sha, where, _mp = macro_sha(fs, kit, text)
+    if sha is None:
+        raise Refused("M9-PAIR", "kit has no macro placement file at %s" % where)
+    _, cfg9_t = check_m9(fs9, kit9, sha, where, text)
+    m9 = check_m9_fail(fs9, kit9, cfg9_t, args.m9_fail_cite, Fs(args.m9_fail_host, fs9.run))
+    m9 += "; " + check_m9_macro_age(fs9, kit9, cfg9_t, args.m9_fail_cite)
+    rule = check_owner_ref(hub_fs(fs9.run), args.provisional.strip())
+    expires = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(_now() + PROVISIONAL_HOURS * 3600))
+    reason = ("%s ref=%s (%s); PROVISIONAL until the M11 kit's own GRT confirms it (add without --provisional) or it is struck, at most %d h; "
+              "stack13 %s arm vs M9 comparison kit; macro_place sha256 %s; M9 kit %s (%s); coord-ref %s"
+              % (PROVISIONAL_BASIS, clean(args.provisional), rule, PROVISIONAL_HOURS, layer, sha, fs9.where(kit9), m9, args.coord_ref))
+    reason = with_bind(reason, bind_text(kit, sha, expires))
+    vals = {"unit": unit, "layer": layer, "reason": reason, "owner": args.owner or "-", "counted": PROVISIONAL_COUNTED,
+            "die": args.die or "-", "db_sha12": args.db or "-"}
+    return [clean(vals[c]) for c in COLUMNS]
+
+
+COUNTED_TEXT = "counted (M11 exception: strict M9 pair, own 6_final.odb)"      # starts with `counted`: tally_marks.m10_m11_exceptions reads it; ot_m12_hold.exception_rows does not (arm rows only)
+FINAL_DB = "6_final.odb"
+
+
+HUB_TALLY = "/srv/opentallas-scratch2/claude/hub-coord/lanes/STAGE1-TALLY.tsv"
+
+
+def relay_final(src, dst, hub, kit, log, mp, unit, die):
+    """Verify a routed export on another host against the original arm and the published Stage 1 tally."""
+    if unit != os.path.basename(kit) or not dst.host or dst.host == src.host:
+        raise Refused("RELAY", "need a different destination host and the exact kit unit")
+    base = os.path.dirname(placed_db(kit))
+    for path in [os.path.join(kit, "config.mk"), log, mp] + [
+            os.path.join(base, name + ext) for name in ("4_cts", "5_1_grt") for ext in (".odb", ".sdc")]:
+        digest = src.sha256(path)
+        if not digest or digest != dst.sha256(path):
+            raise Refused("RELAY", "source and destination need identical " + path)
+    raw = dst.read(os.path.join(kit, "stage1/signoff.json"))
+    tally = hub.read(HUB_TALLY)
+    if not raw or not tally:
+        raise Refused("RELAY", "missing destination Stage 1 record or hub tally")
+    try:
+        rows = csv.DictReader((ln for ln in tally.decode().splitlines() if not ln.startswith("#")), delimiter="\t")
+        found = [r for r in rows if r["unit"] == unit and r["die"] == die]
+        record_sha = hashlib.sha256(raw).hexdigest()
+        if len(found) != 1 or found[0]["stage1"] != "yes" or found[0]["record"] != record_sha:
+            raise Refused("RELAY", "need a unique hub Stage 1 row matching the exported record")
+        record = json.loads(raw)
+        inputs = record["inputs"]
+        final = os.path.join(base, FINAL_DB)
+        db = found[0]["odb_sha256"]
+        if not (record["stage"] == 1 and record["name"] == "dp_" + unit and record["max_layer_used"] == "M11"
+                and inputs["kit"] == kit and inputs["odb"] == final and inputs["odb_sha256"] == db
+                and re.fullmatch(r"[a-f0-9]{64}", db) and dst.sha256(final) == db):
+            raise Refused("RELAY", "Stage 1 record, layer, kit or full database digest mismatch")
+    except (ValueError, TypeError, KeyError, csv.Error) as e:
+        raise Refused("RELAY", "malformed Stage 1 evidence: %s" % e) from e
+    return db, record_sha
+
+
+def counted_args(args, fs, kit, unit, relay_db=None):
+    """--counted: -> the sha256 of the M11 kit's own 6_final.odb, or None when --counted is not given.  A COUNTED exception grants (tally_marks.granted, rule #259) only a row whose
+    counted column starts `counted`, die is set, layer is M11 and db_sha12 is a prefix of the COUNTED database's sha: so --db must be 12 lower-case hex digits and equal the first 12
+    of the kit's own 6_final.odb (a database the writer hashes itself, never a sha the caller types).  Only with --supersede (a counted row replaces an arm row of the same unit)."""
+    if not getattr(args, "counted", False):
+        return None
+    if not getattr(args, "supersede", False):
+        raise Refused("COUNTED", "--counted needs --supersede: a counted row is appended over the unit's arm row, never written as a first row")
+    if getattr(args, "owner_waiver", None) is not None or getattr(args, "provisional", None) is not None:
+        raise Refused("COUNTED", "--counted with --owner-waiver / --provisional: a waiver or provisional row is not the strict pair and counts nothing (review of #421)")
+    if not re.fullmatch(r"[0-9a-f]{12}", args.db or ""):
+        raise Refused("COUNTED", "--counted needs --db <12 lower-case hex digits> (the first 12 of the M11 kit's 6_final.odb sha256): %r" % (args.db,))
+    if (args.die or "").strip() in ("", "-"):
+        raise Refused("COUNTED", "--counted needs --die: a counted row with no die is a wildcard")
+    final = os.path.join(kit, "run/results/asap7/dp_%s/base/%s" % (os.path.basename(kit.rstrip("/")), FINAL_DB))
+    h = relay_db if relay_db is not None else fs.sha256(final)
+    if h is None:
+        raise Refused("COUNTED", "no %s: the M11 kit has no exported database to count (%s)" % (FINAL_DB, fs.where(final)))
+    if not h.startswith(args.db):
+        raise Refused("COUNTED", "--db %s is not the M11 kit's own %s (sha256 %s): a counted exception names the database it counts" % (args.db, FINAL_DB, h[:12]))
+    return h
+
+
 def build_row(args, fs=None, fs9=None):
     """every check, in order (a) (b) (c) (d) -> the row's values in COLUMNS order"""
     kit, kit9 = args.kit.rstrip("/"), args.m9_kit.rstrip("/")
     fs = fs or Fs(args.host)
     fs9 = fs9 or Fs(args.m9_host if args.m9_host is not None else args.host)
+    final_host = getattr(args, "final_host", None)
+    if final_host is not None and (not getattr(args, "counted", False) or getattr(args, "provisional", None) is not None):
+        raise Refused("RELAY", "--final-host requires a counted full row")
     tokens = unit_tokens(kit)
     if not tokens:
         raise Refused("UNIT", "%s is not a kit directory <arm>/gen/<unit> with a grantable name: a row for a lane or arm dir "
                       "would admit every M10/M11 kit under it" % kit)
+    if getattr(args, "provisional", None) is not None and not args.unit:
+        raise Refused("UNIT", "--provisional needs --unit, exactly one of %s: a provisional row is bound to this one kit, never to a default token" % ", ".join(tokens))
     unit = args.unit or tokens[0]
     if unit not in tokens:
         raise Refused("UNIT", "unit %r is not the arm dir or the kit dir of %s (allowed: %s): judge() admits every kit whose "
@@ -520,6 +1137,8 @@ def build_row(args, fs=None, fs9=None):
                       "every M10/M11 kit" % (unit, kit, ", ".join(tokens)))
     text = kit_text(fs, kit)
     layer = check_stack13(text, fs.where(os.path.join(kit, "config.mk")))
+    if getattr(args, "provisional", None) is not None:
+        return provisional_row(args, fs, fs9, kit9, unit, layer, text)
     log, l21, l96, ltot, tot, fresh = check_grt(fs, kit, layer, text)
     sha, where, mp = macro_sha(fs, kit, text)
     if sha is None:
@@ -529,18 +1148,202 @@ def build_row(args, fs=None, fs9=None):
         raise Refused("GRT-STALE", "%s (mtime %s) is newer than %s (mtime %s): the GRT run did not route this placement"
                       % (where, mp_t, fs.where(log), log_t))
     _, cfg9_t = check_m9(fs9, kit9, sha, where, text)
-    m9 = check_m9_fail(fs9, kit9, cfg9_t, args.m9_fail_cite, Fs(args.m9_fail_host, fs9.run))
+    waiver = getattr(args, "owner_waiver", None)
+    if waiver is not None:
+        waiver = waiver.strip()
+        if args.m9_fail_cite:
+            raise Refused("OWNER-WAIVER", "--owner-waiver with --m9-fail-cite: an M9 failure on record needs no waiver; use one or the other")
+        m9, log_sha = check_m9_stop(fs9, kit9, cfg9_t, args.m9_stop_cite, args.m9_stop_overflow)
+        fs_hub = hub_fs(fs9.run)                               # the PINNED hub (not --m9-fail-host): its OWNER-RULES, ledger, ot-status
+        rule = check_owner_ref(fs_hub, waiver)
+        ot_unit, auth = check_waiver_auth(fs_hub, unit, args.m9_stop_cite, waiver, log_sha)
+        m9 += "; owner ref %s; %s; unit bound to the M9 kit by %s" % (rule, auth, bind_unit(fs_hub, ot_unit, kit9, fs9.host or socket.gethostname(), HUB_OT_STATUS))
+        base = check_m9_same_base(fs, kit, fs9, kit9, args.m9_stop_cite, log11=log)   # route-only M9 on the M11 kit's own placed database; a resume receipt is fine then
+        m9 += "; " + check_m9_macro_age(fs9, kit9, cfg9_t, args.m9_stop_cite, resume_ok=True) + "; " + base
+    else:
+        m9 = check_m9_fail(fs9, kit9, cfg9_t, args.m9_fail_cite, Fs(args.m9_fail_host, fs9.run))
+        base = check_m9_same_base(fs, kit, fs9, kit9, args.m9_fail_cite, log11=log)
+        m9 += "; " + check_m9_macro_age(fs9, kit9, cfg9_t, args.m9_fail_cite, resume_ok=True) + "; " + base
     reason = ("stack13 %s arm vs M9 comparison kit; GRT freshness: %s; GRT-0021 Max routing layer %s %s:%d; GRT-0096 %s:%d Total "
               "resource %s demand %s usage %s%% H/V/total %s/%s/%s %s:%d; macro_place sha256 %s; M9 kit %s (%s); coord-ref %s"
               % (layer, fresh, layer, fs.where(log), l21, fs.where(log), l96, tot[0], tot[1], tot[2], tot[3], tot[4], tot[5],
                  fs.where(log), ltot, sha, fs9.where(kit9), m9, args.coord_ref))
-    vals = {"unit": unit, "layer": layer, "reason": reason, "owner": args.owner or "-", "counted": "arm (not counted)",
+    if waiver is not None:
+        reason = "%s ref=%s; M9 stop evidence %s; %s" % (WAIVER_BASIS, clean(waiver), args.m9_stop_cite, reason)
+    relay_db = None
+    label = COUNTED_TEXT
+    if final_host is not None:
+        if layer != "M11":
+            raise Refused("RELAY", "only M11 arms can use --final-host")
+        dst = Fs(final_host, fs.run)
+        relay_db, record_sha = relay_final(fs, dst, hub_fs(fs.run), kit, log, mp, unit, args.die)
+        label += " final-host=%s record=%s" % (dst.host, record_sha)
+    counted = counted_args(args, fs, kit, unit, relay_db)
+    if counted:
+        reason = reason.replace("; coord-ref ", "; counted on 6_final.odb sha256 %s; coord-ref " % counted, 1)
+    reason = with_bind(reason, bind_text(kit, sha))
+    vals = {"unit": unit, "layer": layer, "reason": reason, "owner": args.owner or "-",
+            "counted": label if counted else WAIVER_COUNTED if waiver is not None else "arm (not counted)",
             "die": args.die or "-", "db_sha12": args.db or "-"}
     return [clean(vals[c]) for c in COLUMNS]
 
 
-def append_row(path, row, dry_run=False):
-    """append one row atomically; refuse a duplicate unit; the bytes of the existing file are kept as its prefix"""
+def _rows_of(old):
+    """data rows (lists of columns) of the file bytes, in file order"""
+    return [ln.split("\t") for ln in old.decode(errors="replace").split("\n") if ln.strip() and not ln.startswith("#")]
+
+
+def _last(rows, unit):
+    """the LAST row of a unit (the ledger is append-only and the last row decides), or None"""
+    hit = [r for r in rows if r and r[0].strip() == unit]
+    return hit[-1] if hit else None
+
+
+def _kind(row):
+    """provisional / struck / full / None of a row's counted column"""
+    if row is None or len(row) < 5:
+        return None
+    c = row[4].strip()
+    return "provisional" if (c.startswith("arm") and PROVISIONAL_BASIS in c) else "struck" if c.startswith("struck") else "full"
+
+
+def _sha(row):
+    """the macro_place sha256 a row is bound to (its `[bind ...]` token), or None"""
+    b = HOLD.parse_bind(row[2]) if row is not None and len(row) > 2 else None
+    return b.get("sha") if b else None
+
+
+_SHAPE = re.compile(r"^(?P<pre>.*macro_place sha256 [0-9a-f]{64}; )M9 kit (?P<m9>.*); coord-ref (?P<ref>[^\[]*?)(?P<bind> \[bind .*\])?$")
+
+
+_BASE = re.compile(r"same base 4_cts\.odb sha256 ([0-9a-f]{64})")
+_COUNTED_NOTE = re.compile(r"; counted on 6_final\.odb sha256 ([0-9a-f]{64})")
+
+
+def old_base_sha(old, fs):
+    """the 4_cts.odb sha256 an existing row was written against: the `same base` note of a row written since #398, else (an older row) the sha256 of the 4_cts.odb of the M11 kit its
+    reason names (its GRT cite path), hashed now; None when neither can be had"""
+    m = _BASE.search(old[2])
+    if m:
+        return m.group(1)
+    a = _PAIR_M11.search(old[2])
+    return fs.sha256(placed_db(a.group(2))) if a else None
+
+
+def supersede_row(old, new, path="the ledger", fs=None):
+    """-> NEW with a `; supersedes row sha256 <12>` note (placed after the M9 segment, before coord-ref; the bind stays last).  COORD ruling 12-19 (KV-PV-REBUILD, kv3_pv_v2e):
+    a full row's M9 cite is replaced by APPENDING a new full row.  Refused unless the unit's last row exists and is a FULL row (a provisional or struck row is confirmed / reopened
+    by a plain full `add`), both rows have the writer's shape, every column except the reason is equal, the reason is equal outside the `M9 kit ...` segment (M11 GRT cite,
+    freshness, macro_place sha256, coord-ref, bind), and the M9 segment actually differs.  The strict check of the NEW cite ran in build_row."""
+    if old is None:
+        raise Refused("SUPERSEDE", "%s has no row for unit %s: nothing to supersede (use a plain add)" % (path, new[0]))
+    if _kind(old) != "full":
+        raise Refused("SUPERSEDE", "the last row of %s is %s: only a FULL row is superseded (a provisional row is confirmed, a struck one reopened, by a plain full `add`)" % (new[0], _kind(old)))
+    if len(old) != len(COLUMNS) or len(new) != len(COLUMNS):
+        raise Refused("SUPERSEDE", "the old row of %s has %d columns, the new one %d (the ledger has %d)" % (new[0], len(old), len(new), len(COLUMNS)))
+    mo, mn = _SHAPE.match(old[2]), _SHAPE.match(new[2])
+    if not mo or not mn:
+        raise Refused("SUPERSEDE", "the reason of the %s row is not in the writer's shape (macro_place sha256; M9 kit ...; coord-ref ...): not superseded" % ("old" if not mo else "new"))
+    cn = _COUNTED_NOTE.search(new[2])
+    counted = new[4].startswith("counted")
+    if counted != bool(cn):
+        raise Refused("SUPERSEDE", "the counted column and the `counted on 6_final.odb` note of %s disagree" % new[0])
+    if counted:
+        # COUNTED grant (COORD 12-19): only the counted / die / db_sha12 columns change, from an ARM row of the unit (or, for a re-export on a NEW database, from an earlier counted row
+        # of ANOTHER database); the strict pair ran in build_row; the base must be the one the old row was written against
+        if not (old[4].startswith("arm") or (old[4].startswith("counted") and old[6] != new[6])):
+            raise Refused("COUNTED", "the last row of %s is %s (db %s): a counted row replaces an ARM row, or an earlier counted row of ANOTHER database (a re-export with a new db sha needs "
+                          "its own fresh --counted row)" % (new[0], old[4][:40], old[6]))
+        if not cn.group(1).startswith(new[6]) or not re.fullmatch(r"[0-9a-f]{12}", new[6]):
+            raise Refused("COUNTED", "db_sha12 %r of %s is not the prefix of the counted 6_final.odb sha256" % (new[6], new[0]))
+        if new[5].strip() in ("", "-"):
+            raise Refused("COUNTED", "a counted row of %s needs a die" % new[0])
+        nb, ob = _BASE.search(new[2]), (old_base_sha(old, fs) if fs is not None else None)
+        if not nb or not ob or nb.group(1) != ob:
+            raise Refused("COUNTED", "the 4_cts.odb base of the new row (%s) is not the one the old row of %s was written against (%s): another build is not superseded by a counted row"
+                          % ((nb.group(1)[:12] if nb else "none"), new[0], (ob or "unknown")[:12]))
+        free = (4, 5, 6)
+    else:
+        free = ()
+    for i in range(len(old)):
+        if i != 2 and i not in free and old[i] != new[i]:
+            raise Refused("SUPERSEDE", "column %d of %s differs (%r -> %r): only the M9 cite may change" % (i, new[0], old[i][:60], new[i][:60]))
+    if counted and old[5] not in ("-", "") and old[5] != new[5]:
+        raise Refused("SUPERSEDE", "the die of %s changes (%r -> %r): a counted row keeps the old row's die" % (new[0], old[5], new[5]))
+    # Host snapshots ignore unbound rows. Adding the writer's bind would grant host admission.
+    if HOLD.parse_bind(old[2]) is None:
+        raise Refused("SUPERSEDE", "legacy unbound or malformed row for %s: adding a bind changes host admission and needs a separate COORD decision" % new[0])
+    for part in ("pre", "ref", "bind"):
+        if (mo.group(part) or "") != (mn.group(part) or ""):
+            raise Refused("SUPERSEDE", "the reason of %s differs outside its M9 cite (%s): %r -> %r" % (new[0], part, (mo.group(part) or "")[-80:], (mn.group(part) or "")[-80:]))
+    # The previous append's audit marker is outside the cite emitted by build_row.  A COUNTED old row ends its M9 segment with the counted note, so the $-anchored strip below does not
+    # apply to it; that is harmless: the replay check is skipped for a counted NEW row (its point is the database), and a non-counted new row over a counted old row is refused above
+    # (the counted column differs), so a counted old row never reaches this comparison with a non-counted new one.
+    m9n = _COUNTED_NOTE.sub("", mn.group("m9"))
+    old_cite = re.sub(r"; supersedes row sha256 [0-9a-f]{12}$", "", mo.group("m9"))
+    if old_cite == m9n and not counted:
+        raise Refused("SUPERSEDE", "the new M9 cite of %s is identical to the old one: nothing to supersede" % new[0])
+    digest = hashlib.sha256("\t".join(old).encode()).hexdigest()[:12]
+    out = list(new)
+    note = "; counted on 6_final.odb sha256 %s" % cn.group(1) if counted else ""
+    out[2] = "%sM9 kit %s; supersedes row sha256 %s%s; coord-ref %s%s" % (mn.group("pre"), m9n, digest, note, mn.group("ref"), mn.group("bind") or "")
+    return out
+
+
+def legacy_m12_arm(path, rows, row, pin, dry_run, reviewed):
+    """Under the append lock, allow only an unused arm beside a single historical M12 type."""
+    bind = HOLD.parse_bind(row[2])
+    kit = bind["kit"] if bind else ""
+    arm, typ = Path(kit).parent.parent.name, Path(kit).name
+    if (not re.fullmatch(r"[0-9a-f]{64}", pin) or row[1] != "M11" or row[4] != PROVISIONAL_COUNTED
+            or row[5] in ("", "-") or row[6] != "-" or row[0] != arm or arm == typ
+            or unit_tokens(kit) != [arm, typ] or os.path.normpath(kit) != kit):
+        raise Refused("LEGACY", "need a full OLD-STACK SHA256, a distinct M11 arm --unit, --die and no --db")
+    hits = [r for r in rows if r[0].strip() == typ]
+    if (len(hits) != 1 or len(hits[0]) != len(COLUMNS) or hits[0][:2] != [typ, "M12"]
+            or hits[0][4:] != ["counted at stage 1 (cited db)", row[5], pin[:12]] or "[bind" in hits[0][2]):
+        raise Refused("LEGACY", "expected one unbound counted M12 row matching type, die and database")
+    for r in rows:
+        prior = HOLD.parse_bind(r[2]) if len(r) > 2 else None
+        if prior and {arm, typ}.intersection(unit_tokens(prior["kit"])):
+            raise Refused("DUP", "arm or type already has a bound row under another token")
+    stack = _rows_of(_read(os.path.join(os.path.dirname(path), "OLD-STACK.tsv")))
+    candidates = [r for r in stack if r[0].startswith(pin[:12]) or (len(r) > 2 and r[2] == typ)]
+    if candidates != [[pin, row[5], typ, "M12"]]:
+        raise Refused("LEGACY", "ambiguous or missing exact OLD-STACK.tsv database, die, type and M12 layer")
+    row = list(row)
+    digest = hashlib.sha256("\t".join(hits[0]).encode()).hexdigest()
+    note = "legacy M12 type %s db sha256 %s row sha256 %s" % (typ, pin, digest)
+    row[2] = row[2].replace(" [bind ", "; " + note + " [bind ")
+    if not dry_run:
+        # Bind the write to the byte-exact dry run. Time spent awaiting review uses up the original lease.
+        preview = _read(reviewed)
+        match = re.search(rb" expires=(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)\]\t", preview)
+        if not match:
+            raise Refused("LEGACY", "missing reviewed expiry")
+        expiry = match[1].decode()
+        try:
+            deadline = calendar.timegm(time.strptime(expiry, "%Y-%m-%dT%H:%M:%SZ"))
+        except (ValueError, OverflowError):
+            raise Refused("LEGACY", "invalid reviewed expiry")
+        if time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(deadline)) != expiry or not 0 < deadline - _now() <= PROVISIONAL_HOURS * 3600:
+            raise Refused("LEGACY", "expired or extended provisional lease")
+        row[2] = row[2].rsplit(" expires=", 1)[0] + " expires=" + expiry + "]"
+        if preview != ("DRY-RUN " + "\t".join(row) + "\n").encode():
+            raise Refused("LEGACY", "freshly checked row differs from the reviewed dry run")
+    return row
+
+
+def append_row(path, row, dry_run=False, mode="full", also=(), fs=None, legacy_m12=None, reviewed=None):
+    """APPEND one row atomically (flock, content-match RACE check, mode kept, a .bak-m11exc-<UTC> copy of the file first); the existing bytes are
+    the prefix of the new file, nothing is rewritten or erased (P9 review 12-19).  The last row of a unit decides, so a later row supersedes.
+      mode full         the unit has no row, or its last row is provisional / struck (a full row confirms or reopens it, the earlier rows stay)
+      mode provisional  neither the unit nor any unit in ALSO (the kit's other admission tokens) has any row: a provisional row is never renewed, and a
+                        struck token can never be re-added under another token of the same kit. The explicit legacy M12 pin permits only
+                        a single historical type record alongside a new arm.
+      mode strike       the unit's last row is provisional: the struck row is its copy with counted STRUCK_COUNTED
+      mode supersede    the unit's last row is a FULL row; the new full row may differ from it only in its M9 cite (see supersede_row): it is appended with a
+                        `; supersedes row sha256 <12>` note, the old line is never edited, and the last row decides from then on"""
     path = os.path.realpath(path)                 # a symlinked lanes file keeps its link; the target is replaced
     d = os.path.dirname(path)
     dfd = os.open(d, os.O_RDONLY)
@@ -550,17 +1353,43 @@ def append_row(path, row, dry_run=False):
             old = Path(path).read_bytes()
         except OSError as e:
             raise Refused("NO-FILE", "cannot read %s: %s" % (path, e))
-        text = old.decode(errors="replace")
-        header_columns(text)
-        if row[0] in existing_units(text):
+        header_columns(old.decode(errors="replace"))
+        rows = _rows_of(old)
+        last = _last(rows, row[0])
+        if mode == "provisional":
+            sha = _sha(row)
+            # a struck or earlier provisional kit COPIED to a new arm dir keeps its macro_place sha256: it inherits the strike / the spent 48 h (R2 review 12-19)
+            reused = [r[0] for r in rows if len(r) > 4 and _kind(r) in ("provisional", "struck") and sha and _sha(r) == sha]
+            if reused:
+                raise Refused("DUP", "%s already has a provisional / struck row (%s) bound to the same macro_place sha256 %s: a copy of that kit inherits it; "
+                              "only a full `add` with its own GRT reopens the unit" % (path, ", ".join(sorted(set(reused))), sha))
+            if legacy_m12 is not None:
+                row = legacy_m12_arm(path, rows, row, legacy_m12, dry_run, reviewed)
+                also = ()  # Only the historical type was matched. The arm itself must be unused.
+            seen = [u for u in (row[0], *also) if _last(rows, u) is not None]
+            if seen:
+                raise Refused("DUP", "%s already has a row for %s (%s): a provisional row is neither renewed nor re-added under another token of the "
+                              "kit; a struck unit is reopened only by a full `add` with the kit's own GRT" % (path, ", ".join(seen), _kind(_last(rows, seen[0]))))
+        elif mode == "supersede":
+            row = supersede_row(last, row, path, fs)
+        elif mode == "strike":
+            if _kind(last) != "provisional":
+                raise Refused("STRIKE", "the last row of %s is %s: only a provisional row is struck" % (row[0], _kind(last) or "absent"))
+        elif last is not None and _kind(last) == "full":
             raise Refused("DUP", "%s already has a row for unit %s" % (path, row[0]))
+        elif last is not None and _kind(last) in ("provisional", "struck") and _sha(last) and _sha(last) != _sha(row):
+            raise Refused("CONFIRM", "the last row of %s is %s and bound to macro_place sha256 %s; this full row is bound to %s: a full `add` from a different "
+                          "placement does not confirm or reopen it" % (row[0], _kind(last), _sha(last), _sha(row)))
         line = ("\t".join(row) + "\n").encode()
         new = old + (b"" if not old or old.endswith(b"\n") else b"\n") + line
         if dry_run:
             return line.decode()
         st = os.stat(path)
+        bak = "%s.bak-m11exc-%s-%d" % (path, time.strftime("%Y%m%dT%H%M%SZ", time.gmtime(_now())), time.time_ns() % 10**6)
         fd, tmp = tempfile.mkstemp(dir=d, prefix=".m11exc.", suffix=".tmp")
         try:
+            with open(bak, "xb") as f:
+                f.write(old)
             with os.fdopen(fd, "wb") as f:
                 f.write(new)
                 f.flush()
@@ -578,6 +1407,83 @@ def append_row(path, row, dry_run=False):
         os.close(dfd)
 
 
+def strike_row(path, unit, why, dry_run=False):
+    """P9: strike a unit's PROVISIONAL row by APPENDING its copy with counted STRUCK_COUNTED and ` | STRUCK: why` (the provisional row stays in the
+    file as the record; the last row decides, so the hold and stack13_postgen grant nothing afterwards)"""
+    if not why.strip():
+        raise Refused("STRIKE", "--why is empty: a struck row names its reason")
+    raw = _read(path)
+    header_columns(raw.decode(errors="replace"))
+    rows = _rows_of(raw)
+    last = _last(rows, unit)
+    if last is None or len(last) < 7:
+        raise Refused("STRIKE", "%s has no row for unit %s" % (path, unit))
+    cols = list(last)
+    body, bind = cols[2], ""
+    m = HOLD.BIND.search(body)
+    if m:                                                 # the bind stays the LAST token of the reason (the readers take only that one)
+        body, bind = body[:m.start()].rstrip(), " " + m.group(0)
+    cols[2] = clean(body + " | STRUCK: " + why)
+    if "[bind" in cols[2]:
+        raise Refused("BIND", "--why carries '[bind': refused")
+    cols[2] += bind
+    cols[4] = STRUCK_COUNTED
+    return append_row(path, cols, dry_run, mode="strike")
+
+
+def _read(path):
+    try:
+        return Path(os.path.realpath(path)).read_bytes()
+    except OSError as e:
+        raise Refused("NO-FILE", "cannot read %s: %s" % (path, e))
+
+
+STRICT_DEADLINE = "2026-12-26T23:59Z"     # COORD 12-19: every existing M11 pair row that fails the strict rule is re-measured by then (route-only M9 GRT on a copy of the M11 kit's own 4_cts.odb)
+_PAIR_M11 = re.compile(r"GRT-0021 Max routing layer M1[01] (?:(\w[\w.-]*):)?(/\S+?)/run/logs/(\S+?\.log):")
+_PAIR_M9 = re.compile(r"M9 kit (?:(\w[\w.-]*):)?(/\S+?) \(")
+_PAIR_CITE = re.compile(r"\(M9 (?:failed: GRT-0096|stopped by the overflow stop:) (?:\w[\w.-]*:)?(/\S+?:\d+)")
+
+
+def strict_status(file, run=subprocess.run):
+    """READ-ONLY: -> [(unit, status, detail)] for every row of the exceptions file that names an M9 pair: PASS (the strict same-placed-database rule holds), FAIL (the
+    two 4_cts.odb differ or the newer-than-log rule breaks), UNVERIFIABLE (a database or host cannot be read: the run dir is gone), PENDING (a provisional row: its M11 kit
+    has no database yet, checked when the full row is written).  Rows without an M9 pair (M10 baseline rows) are not listed.  Nothing is written."""
+    out = []
+    lines = [ln.split("\t") for ln in Path(file).read_text(errors="replace").splitlines()]
+    data = [(n, f) for n, f in enumerate(lines, 1) if len(f) >= 3 and f[0] != "unit" and not f[0].startswith("#")]
+    last_line = {}
+    for n, f in data:
+        last_line[f[0]] = n                                   # the last row of a unit decides (append-only ledger)
+    for n, f in data:
+        unit, reason = f[0], f[2]
+        if last_line[unit] != n:
+            if _PAIR_M9.search(reason):
+                out.append((unit, "SUPERSEDED", "by line %d: judged on the unit's last row" % last_line[unit]))
+            continue
+        b = _PAIR_M9.search(reason)
+        a = _PAIR_M11.search(reason)
+        if not b:
+            continue
+        if not a:
+            out.append((unit, "PENDING", "no M11 GRT cite in the row (provisional): checked at confirm"))
+            continue
+        c = _PAIR_CITE.search(reason)
+        try:
+            note = check_m9_same_base(Fs(a.group(1) or "", run), a.group(2), Fs(b.group(1) or "", run), b.group(2), c.group(1) if c else "",
+                                      log11=a.group(2) + "/run/logs/" + a.group(3))
+            # Historical pairs lack this evidence bundle. For new rows compare the
+            # writer's entire note, including both hashes, iterations and resume.
+            evidence = reason[b.end():].partition("; coord-ref ")[0]
+            if "M9 4_cts.odb" in evidence or "GRT reusing CTS" in evidence:
+                if not evidence.partition("; supersedes row sha256 ")[0].endswith("; " + note + ")"):
+                    raise Refused("M9-PAIR", "current evidence differs from the recorded M9 comparison")
+            out.append((unit, "PASS", note))
+        except Refused as e:
+            msg = str(e)
+            out.append((unit, "UNVERIFIABLE" if ("no placed database" in msg or e.code == "SSH") else "FAIL", msg))
+    return out
+
+
 def main(argv=None, fs=None, fs9=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -589,24 +1495,77 @@ def main(argv=None, fs=None, fs9=None):
     a.add_argument("--m9-fail-cite", default="", help="PATH:LINE proving M9 failed: a GRT-0096 line of the M9 kit's GRT log, "
                    "or a lanes/CANCEL-DESIGN-FAIL.tsv row (overflow > %d)" % M9_FAIL_GATE)
     a.add_argument("--m9-fail-host", default="", help="host of a CANCEL-DESIGN-FAIL file (default: local)")
+    a.add_argument("--owner-waiver", default=None, metavar="REF", help="OWNER WAIVER of check (e): the owner instruction reference "
+                   "(only the pinned form 'OWNER MM-DD', checked in the hub's OWNER-RULES and lanes/M11-WAIVER-AUTH.tsv; the hub is pinned, --m9-fail-host is not used); needs --m9-stop-cite and --m9-stop-overflow; the row is labelled "
+                   + WAIVER_BASIS)
+    a.add_argument("--m9-stop-cite", default="", help="with --owner-waiver: PATH:LINE of the M9 kit's last 'OT congestion iteration' line")
+    a.add_argument("--m9-stop-overflow", default="", help="with --owner-waiver: the 2D overflow that line shows")
+    a.add_argument("--legacy-m12-sha256", help="provisional M11 arm only: pin the type's single historical M12 database in OLD-STACK.tsv")
+    a.add_argument("--reviewed-row", help="for --legacy-m12-sha256 --write, exact stdout of the approved dry run, including its expiry")
+    a.add_argument("--provisional", default=None, metavar="REF", help="P9: write a PROVISIONAL row before the M11 kit's own GRT exists "
+                   "(checks (a) (d) (e) + the pinned owner ref 'OWNER MM-DD' against the hub's OWNER-RULES; needs --m9-fail-cite); a later "
+                   "`add` without --provisional confirms it (appended; the provisional row stays), `strike` appends a struck row; needs --unit and --write")
     a.add_argument("--coord-ref", required=True, help="the COORD ruling / ticket id that approved the arm")
-    a.add_argument("--unit", default="", help="admission token (default: the kit dir name); must be a component of --kit")
+    a.add_argument("--unit", default="", help="admission token: the arm dir or the kit dir of --kit; REQUIRED with --provisional; the full-row default is the arm dir")
     a.add_argument("--owner", default=os.environ.get("OT_LANE", ""), help="owning lane (default: $OT_LANE)")
     a.add_argument("--die", default="", help="die (HEAD / KV / QC / S81 ...)")
     a.add_argument("--db", default="", help="db_sha12 of a routed DB, when one exists")
     a.add_argument("--file", default=HOLD.EXCEPTIONS, help="exceptions file (default: %(default)s)")
-    a.add_argument("--dry-run", action="store_true", help="print the row, write nothing")
+    a.add_argument("--dry-run", action="store_true", help="print the row, write nothing (the default for --provisional)")
+    a.add_argument("--write", action="store_true", help="write a --provisional row (without it a provisional add is a dry run)")
+    a.add_argument("--final-host", help="for --supersede --counted only, verify an identical kit at the same path on the final route host against hub Stage 1 evidence")
+    a.add_argument("--counted", action="store_true", help="with --supersede and --db: append a COUNTED row (counted column `counted ...`, die, db_sha12 = the first 12 of the M11 kit's own "
+                   "6_final.odb sha256) over the unit's arm row: the only row tally_marks.old_stack (rule #259) reads as an exception; a re-export on a NEW database needs a fresh --counted row")
+    a.add_argument("--supersede", action="store_true", help="replace the M9 cite of the unit's last bound FULL row by appending a new full row (the old line is never edited; the strict check runs on "
+                   "the new cite; refused unless only the M9 cite differs)")
+    k = sub.add_parser("strike", help="strike a unit's PROVISIONAL row: it grants nothing afterwards")
+    k.add_argument("--unit", required=True)
+    k.add_argument("--why", required=True, help="why the provisional row is struck (the kit's GRT result, or the arm is abandoned)")
+    k.add_argument("--file", default=HOLD.EXCEPTIONS, help="exceptions file (default: %(default)s)")
+    k.add_argument("--dry-run", action="store_true", help="print the row, write nothing (the default)")
+    k.add_argument("--write", action="store_true", help="write the struck row (without it a strike is a dry run)")
+    st = sub.add_parser("status", help="READ-ONLY: every existing row's strict M9-pair status (same placed database); re-measure deadline " + STRICT_DEADLINE)
+    st.add_argument("--file", default=HOLD.EXCEPTIONS, help="exceptions file (default: %(default)s)")
     args = ap.parse_args(argv)
+    if args.cmd == "status":
+        rows = strict_status(args.file, (fs9 or fs or Fs()).run)
+        for unit, status, detail in rows:
+            print("%s\t%s\t%s" % (unit, status, detail))
+        bad = [u for u, s_, _d in rows if s_ in ("FAIL", "UNVERIFIABLE")]
+        print("STRICT-PAIR: %d row(s) with an M9 pair, %d need the strict re-measure by %s%s" % (len(rows), len(bad), STRICT_DEADLINE, (": " + ", ".join(bad)) if bad else ""))
+        return 0
+    if args.cmd == "strike":
+        try:
+            line = strike_row(args.file, args.unit, args.why, args.dry_run or not args.write)
+        except Refused as e:
+            print(str(e), file=sys.stderr)
+            return 2
+        print(("DRY-RUN " if args.dry_run or not args.write else "STRUCK ") + line, end="")
+        return 0
     if not args.coord_ref.strip():
         print("REFUSED (COORD-REF): --coord-ref is empty", file=sys.stderr)
         return 2
     try:
+        if args.legacy_m12_sha256 is not None:
+            if (args.provisional is None or args.db or args.write != bool(args.reviewed_row)
+                    or (args.write and args.dry_run) or Path(args.kit).name != Path(args.m9_kit).name):
+                raise Refused("LEGACY", "use --provisional on the same type without --db, then --write with --reviewed-row after COORD approval")
+        elif args.reviewed_row is not None:
+            raise Refused("LEGACY", "--reviewed-row requires --legacy-m12-sha256")
         row = build_row(args, fs, fs9)
-        line = append_row(args.file, row, args.dry_run)
+        prov = args.provisional is not None
+        dry = args.dry_run or (prov and not args.write)
+        if getattr(args, "counted", False) and prov:           # a waiver row never gets here: build_row -> counted_args refuses it first
+            raise Refused("COUNTED", "--counted with --owner-waiver / --provisional: a waiver or provisional row is not the strict pair and counts nothing")
+        if args.supersede and prov:
+            raise Refused("SUPERSEDE", "--supersede with --provisional: a provisional row supersedes nothing")
+        line = append_row(args.file, row, dry, mode="provisional" if prov else "supersede" if args.supersede else "full",
+                          legacy_m12=args.legacy_m12_sha256, reviewed=args.reviewed_row,
+                          fs=fs or Fs(args.host), also=[t for t in unit_tokens(args.kit.rstrip("/")) if t != row[0]] if prov else ())
     except Refused as e:
         print(str(e), file=sys.stderr)
         return 2
-    print(("DRY-RUN " if args.dry_run else "APPENDED ") + line, end="")
+    print(("DRY-RUN " if dry else "APPENDED ") + line, end="")
     return 0
 
 

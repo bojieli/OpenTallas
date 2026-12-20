@@ -278,7 +278,16 @@ def routed_tier_pass(rec, receipt_ok=False):
                 and bool(ob.get("accepted")) and ob.get("rejected") == 0)
         # PER-RECORD RULING (COORD 12-07, kv3_sys_c): this one database's die obligation is proven by DIE-S81-KV on the gP1c die
         # (lanes/evidence/DIE-S81-KV/kv3_sys_c, 92/92 boxes TIED; only the kit's older plan sha differed).  Not a general rule.
-        ruled = pgc.get("verdict") == "PASS-WITH-DIE-OBLIGATION" and h in ("f948c5ee885352a71d6d667bcb92ba2effbe66c2516a4bf97420974536ddfb5a",)
+        # PG-SUPPLY-JOIN 12-18: in general a PASS-WITH-DIE-OBLIGATION verdict counts when it carries the die evidence it was accepted
+        # with (pg_connectivity.apply_obligation embeds die_obligation_evidence = dict(file, sha256, content) only on acceptance), bound to
+        # THIS database: the PG result's odb_sha256 is the short-scan sha, and evidence content that names a database names this one.
+        evid = d(pgc.get("die_obligation_evidence"))
+        body = d(evid.get("content"))
+        bound = (ok_hex(evid.get("sha256")) and body.get("schema") == "opentallas.pg_die_obligation.v1" and bool(body.get("die_plan_sha256"))
+                 and ok_hex(pgc.get("odb_sha256")) and pgc.get("odb_sha256") == h
+                 and all(body.get(k) in (None, h) for k in ("odb_sha256", "record_odb_sha256")))
+        ruled = pgc.get("verdict") == "PASS-WITH-DIE-OBLIGATION" and (
+            bound or h in ("f948c5ee885352a71d6d667bcb92ba2effbe66c2516a4bf97420974536ddfb5a",))
         if not (pgc.get("verdict") == "PASS" or rail or ruled) or pgc.get("macros_without_supply_pin") or pgc.get("open_macro_supply_iterms"):
             return False
     elif not (pg and pg.get("verdict") == "PASS" and not pg.get("open_terms")):
@@ -418,6 +427,67 @@ def export_hold(path=None):
         return []
 
 
+RETIRED_STATUS = ('RETIRED', 'RETRACTED')
+MARKER_TIMEOUT_S = 20      # the refusal marker is best effort: a serial 120 s per refusal stalled the drain on an unreachable host
+
+
+def index_row_retired(r):
+    """an INDEX row whose STATUS column is exactly RETIRED / RETRACTED does not hold a unit name; free text (the src column, a note that mentions 'retired')
+    never retires a live row"""
+    return len(r) > 10 and str(r[10]).strip().upper() in RETIRED_STATUS
+
+
+def counted_name_blocker(u, rows, osha):
+    """-> the INDEX row that makes this scan record a SECOND database of an already exported name, else None.
+    COORD R83 (4): a record the host SCAN / ROUTED-kit pass found by itself (via scan / stage1, not counted) whose HASHED database is not one the unit's
+    name (die + element) already has an INDEX row for is not exported: a second database of a counted name is a swap and must be explicit, by its lane's
+    own enqueue (spool) or the counter (via count).  Rule: ANY INDEX row of the die + element blocks, a ROUTED-tier row too, except a retired / retracted
+    row.  kv3_pv_v3ne / v4e 12-18: the scan exported newer ungated 96 nm databases over counted ones.  The SAME database at a new path (the
+    SUPERSEDE-RECORD flow) and a first export (no INDEX row of that name) are unaffected.  Repaired databases of a counted name go in by enqueue
+    (spool), not by the scan."""
+    if u.get('via') not in ('scan', 'stage1') or u.get('counted'):
+        return None
+    die, el, _kind, _how = infer(u, rows)
+    same = [r for r in rows if r[0] == die and r[1] == el and not index_row_retired(r)]
+    if same and not any(len(r) > 7 and r[7] == osha for r in same):
+        return same[0]
+    return None
+
+
+def counted_name_err(u, rows, osha):
+    """-> '' or the reason a scan record is refused as a second database of an exported name (see counted_name_blocker)"""
+    r = counted_name_blocker(u, rows, osha)
+    if r is None:
+        return ''
+    return 'unit %s %s already has an exported record %s on another database: the host scan does not export a second database; its lane enqueues it explicitly' % (
+        r[0], r[1], str(r[3])[:12])
+
+
+def refusal_text(u, rows, osha):
+    """the text a lane needs: the reason, the blocking INDEX row and the exact enqueue command for this record"""
+    r = counted_name_blocker(u, rows, osha)
+    die, el, _k, _h = infer(u, rows)
+    cmd = 'python3 -I %s enqueue %s --die %s --element %s' % (os.path.abspath(__file__), u.get('signoff'), die, el)
+    return ('REFUSED-COUNTED-NAME: record %s (database %s) is a second database of %s %s, which already has INDEX record %s (database %s); the host scan does not '
+            'export it.  To export it deliberately, on %s: %s   (a lane that wants it counted also needs its SWAP-ALLOWED.tsv / DIE-BOUND row from COORD)'
+            % (str(u.get('record'))[:16], str(osha)[:12], die, el, str(r[3]) if r else '-', str(r[7])[:12] if r else '-', u.get('host'), cmd))
+
+
+def prune_counted_name_blocked(L, rows):
+    """drop the ledger's counted_name_blocked entries that must be re-evaluated: the record has an INDEX row now, or the blocking row retired / left"""
+    blocked = L.get('counted_name_blocked') or {}
+    for rec in list(blocked):
+        ent = blocked[rec]
+        if not isinstance(ent, dict):                        # an old-format entry is re-evaluated, never trusted
+            del blocked[rec]
+            continue
+        blocker = ent.get('blocker')
+        # an entry whose blocking row has an EMPTY record column cannot be matched back to a row: it is kept (pruning it re-hashed and re-logged every tick);
+        # it is re-evaluated when the record gains its own INDEX row
+        if any(r[3] == rec for r in rows) or (blocker and not any(r[3] == blocker and not index_row_retired(r) for r in rows)):
+            del blocked[rec]
+
+
 def export_hold_err(u, held=None):
     """-> '' or the reason.  An entry is a record sha256 prefix (that record) or "signed-db:<db sha prefix>" (any SIGNED record of that database,
     present or future: a rerun writes new bytes, so a record prefix alone cannot hold it)."""
@@ -445,6 +515,27 @@ def receipt_scope_err(u, named=None):
     return 'receipt-only ROUTED record on a timing-ECO iteration path, not exported (name it in lanes/RECEIPT-HANDOVER.tsv to export it)'
 
 
+LANE_HOLD_SAY_S = 7 * 24 * 3600
+
+
+def skip_note(L, u, now=None):
+    """pick()'s log line for a unit it skips for its err, or None.  A spool unit is named on every tick (as before).  SCAN-HOLD 12-18: a record its
+    lane holds (OT_AUTO_EXPORT=0 marker, unit lane_hold) is named ONCE per record sha256 (ledger lane_hold_said), not on every scan / stage1 tick
+    of the 72 h window; the note is repeated after LANE_HOLD_SAY_S if the record is still held, and entries older than that are dropped."""
+    if u.get('lane_hold') and isinstance(u.get('record'), str):
+        now = time.time() if now is None else now
+        said = L.setdefault('lane_hold_said', {})
+        for k in [k for k, t in said.items() if now - t > LANE_HOLD_SAY_S]:
+            del said[k]
+        if u['record'] in said:
+            return None
+        said[u['record']] = now
+        return '%s %s:%s skipped (record %s): %s' % (u.get('via'), u.get('host'), u.get('signoff'), u['record'][:16], u.get('err'))
+    if u.get('via') == 'spool':
+        return 'spool %s:%s skipped: %s' % (u.get('host'), u.get('signoff'), u.get('err'))
+    return None
+
+
 def ff_text(u):
     """FF hold figure of a unit for INDEX / post lines; a negative figure that is port-start only says so (FF is the hold slack, input-port starts included)"""
     ff = u.get('ff')
@@ -455,7 +546,7 @@ def r_minimal_pass(rec):
     return rec.get('profile') == 'minimal' and rec.get('verdict') == 'SIGNED' and not r_minimal_measured(rec)
 
 
-def enqueue(signoff, rec=None, die=None, element=None, kind=None, spool=None, supersede_die=None):
+def enqueue(signoff, rec=None, die=None, element=None, kind=None, spool=None, supersede_die=None, regate_supersede=False):
     """spool one R-MINIMAL SIGNED record; -> spool path or None (not R-MINIMAL PASS / disabled)."""
     if os.environ.get('OT_AUTO_EXPORT', '1') == '0':
         return None
@@ -478,14 +569,42 @@ def enqueue(signoff, rec=None, die=None, element=None, kind=None, spool=None, su
                kind=kind or os.environ.get('OT_EXPORT_KIND') or None)
     if supersede_die:                         # WRONG-DIE-SUPERSEDE 12-14: only the explicit flag adds the field (spool schema unchanged otherwise)
         row['supersede_die'] = supersede_die
+    if regate_supersede:                      # REGATE-SUPERSEDE 12-18: same field rule; the drain decides on the hashed bytes and the INDEX
+        row['regate_supersede'] = True
     hit = codex_lift_hit(os.path.dirname(signoff), rec, codex_lift_rows())
     if hit:                                   # EXPORT-NOW 12-15: audit only; the drain re-checks the lift on the hashed database
         row['codex_lift'] = codex_lift_info(hit)
     p = os.path.join(spool, sha[:16] + '.json')
-    tmp = p + '.tmp%d' % os.getpid()
-    with open(tmp, 'w') as f:
-        json.dump(row, f)
-    os.replace(tmp, p)
+    # Serialize explicit read/merge/replace with the standalone signoff hook.
+    # A pending filename is only a prefix. Never borrow hints across records.
+    fd = os.open(spool, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        try:
+            with open(p) as f:
+                pending = json.load(f)
+        except FileNotFoundError:
+            pending = None
+        if pending is not None:
+            if pending.get('record') != sha:
+                raise ValueError('pending spool record differs at ' + p)
+            for field in ('die', 'element', 'kind'):
+                if not row[field]:
+                    row[field] = pending.get(field)
+            # Do not combine two different supersede operations. A plain
+            # refresh must not silently cancel a pending correction.
+            if not supersede_die and not regate_supersede:
+                for field in ('supersede_die', 'regate_supersede'):
+                    if pending.get(field):
+                        row[field] = pending[field]
+            if pending.get('queued'):
+                row['queued'] = pending['queued']
+        tmp = p + '.tmp%d' % os.getpid()
+        with open(tmp, 'w') as f:
+            json.dump(row, f)
+        os.replace(tmp, p)
+    finally:
+        os.close(fd)
     return p
 
 
@@ -585,9 +704,11 @@ def known_defect(rec, sod, kit, dbd, sha_of):
     if v == "KEEP FAIL":
         return "C-KEPT-REGISTER-MISSING", "%%s: KEEP FAIL (kept registers missing from the netlist)" %% q
     return "", ""
-def unit(so, hint=None, counted=False):
+def unit(so, hint=None, counted=False, scan_hold=False):
     # counted=True: the release counter already credits this record (its pending-archive list, or a released hold), so the export judges only the
     # record's own numbers (OWNER 11-29: routed + viewable + passing timing; verdict string / probe-through / port hold / LEC are metadata).
+    # scan_hold=True: the caller is a host scan that found the record by itself (mode scan, mode stage1), so a lane's OT_AUTO_EXPORT=0 marker holds it.
+    # Opt-in: the spool (the lane enqueued it), the counted list (the counter credits it) and the evidence backfill (already exported) never pass it.
     if not counted and marker_defect(so):
         return dict(signoff=so, err="marker names a defect / canary: " + marker_defect(so))
     try:
@@ -596,6 +717,16 @@ def unit(so, hint=None, counted=False):
         return dict(signoff=so, err="unreadable: %%s" %% str(e)[:120])
     o = dict(signoff=so, record=hashlib.sha256(raw).hexdigest(), name=rec.get("name"), generated=rec.get("generated"),
              rec_host=rec.get("host"), profile=rec.get("profile"), verdict=rec.get("verdict"), hint=hint or {})
+    # SCAN-HOLD 12-18: a stage-1 record written with OT_AUTO_EXPORT=0 (signoff.py auto_export_scan_mark: auto_export.scan false) is not exported by
+    # the periodic host scan (mode scan) or the ROUTED-kit pass (mode stage1, which looks only at a kit's NEWEST stage-1 record: a marked newest record
+    # holds the kit, an older unmarked record of that kit is not taken instead).  It is exported once its lane enqueues it (spool), or when the release
+    # counter credits it (mode counted).  kv3_pv_v3ne 12-18: the scan exported a gated record.  Only an explicit scan false holds (a missing key or any
+    # other value does not).  Hashed first, so the drain log names the exact record.
+    _ae = rec.get("auto_export") if isinstance(rec, dict) else None
+    if scan_hold and isinstance(_ae, dict) and _ae.get("scan") is False:
+        o["lane_hold"] = str(_ae.get("reason") or "auto_export.scan false")
+        o["err"] = "not enqueued by its lane (" + o["lane_hold"] + "): the host scan does not export it; the lane's own enqueue does"
+        return o
     if not counted:       # EXPORT-NOW 12-15: passed the marker check on the Codex lift; the hub checks the hashed database against it (codex_lift_export_err)
         _hit = codex_lift_hit(os.path.dirname(os.path.realpath(so)), rec, codex_lift_rows())
         if _hit:
@@ -621,6 +752,7 @@ def unit(so, hint=None, counted=False):
             o["err"] = "record of host %%s (copy)" %% rec.get("host"); return o
         o["copy_of"] = rec.get("host")
     inp = rec.get("inputs") or {}
+    o["bound_dbs"] = [x for x in (rec.get("odb_sha256"), inp.get("odb_sha256"), ((rec.get("checks") or {}).get("short_scan") or rec.get("short_scan") or {}).get("odb_sha256")) if isinstance(x, str)]
     odb = inp.get("odb") or (inp.get("base") and os.path.join(inp["base"], "6_final.odb"))
     if not odb or not os.path.isfile(odb):          # autopilot relocated copy: <dest>/kit/<signoff dir>/ next to <dest>/base/
         d = os.path.dirname(so)
@@ -852,12 +984,16 @@ if mode == "spool" and CODEX_LIFT_HUB:
 if mode == "spool":
     for f in sorted(os.listdir(SPOOL)) if os.path.isdir(SPOOL) else ():
         if not f.endswith(".json"): continue
-        try: s = json.load(open(os.path.join(SPOOL, f)))
+        try:
+            with open(os.path.join(SPOOL, f), "rb") as pending:
+                raw = pending.read()
+                mtime = os.fstat(pending.fileno()).st_mtime
+            s = json.loads(raw)
         except Exception: continue
-        u = unit(s["signoff"], {k: s.get(k) for k in ("die", "element", "kind", "supersede_die") if s.get(k) is not None or k != "supersede_die"}) if os.path.isfile(s.get("signoff", "")) else dict(signoff=s.get("signoff"), err="signoff.json gone")
+        u = unit(s["signoff"], {k: s.get(k) for k in ("die", "element", "kind", "supersede_die", "regate_supersede") if s.get(k) is not None or k not in ("supersede_die", "regate_supersede")}) if os.path.isfile(s.get("signoff", "")) else dict(signoff=s.get("signoff"), err="signoff.json gone")
         u["spool"] = f
-        try: u["spool_age_s"] = round(time.time() - os.path.getmtime(os.path.join(SPOOL, f)), 1)
-        except OSError: pass
+        u["spool_sha"] = hashlib.sha256(raw).hexdigest()
+        u["spool_age_s"] = round(time.time() - mtime, 1)
         print(json.dumps(u), flush=True)
 elif mode == "counted":
     for so in arg["paths"]:
@@ -877,8 +1013,8 @@ elif mode == "scan":
             with open(so, "rb") as f: head = f.read()
             if b'"minimal"' not in head and b'"stage1"' not in head: continue      # STAGE1-PROFILE: stage-1 records (profile stage1, tier ROUTED) are export candidates too
         except OSError: continue
-        u = unit(so)
-        if "err" not in u: print(json.dumps(u), flush=True)
+        u = unit(so, scan_hold=True)
+        if "err" not in u or u.get("lane_hold"): print(json.dumps(u), flush=True)     # SCAN-HOLD: a lane-held record is reported (the drain logs why), never exported
 elif mode == "stage1":
     # STAGE1-PROFILE 12-06 (COORD: a ROUTED kit must always become an exported record without any lane action): for each ROUTED kit path of the
     # wave, the newest stage-1 record as a unit; a routed database with no stage-1 record (the sealed runner could not write / spool it) is
@@ -887,7 +1023,7 @@ elif mode == "stage1":
     for K in arg["paths"]:
         recs = [q for pat in ("stage1*/signoff.json", "*/stage1*/signoff.json", "gen/*/stage1*/signoff.json") for q in _g.glob(os.path.join(_g.escape(K), pat))]
         if recs:
-            u = unit(max(recs, key=os.path.getmtime)); u["kit"] = K
+            u = unit(max(recs, key=os.path.getmtime), scan_hold=True); u["kit"] = K
             print(json.dumps(u), flush=True)
             continue
         dbs = [q for pat in ("run/results/*/*/base/6_final.odb", "*/run/results/*/*/base/6_final.odb", "gen/*/run/results/*/*/base/6_final.odb") for q in _g.glob(os.path.join(_g.escape(K), pat))]
@@ -1001,17 +1137,45 @@ elif mode == "signoff-source":
 elif mode == "evidence":
     u = unit(arg["signoff"])
     print(json.dumps(dict(files=[x for x in u.get("files", []) if x[1] in ("land_slots.json", "face_guard.json", "1_synth.v") or "/" in x[1]], err=u.get("err"))))
-elif mode == "asidespool":
-    fd = os.path.join(SPOOL, "failed"); os.makedirs(fd, exist_ok=True)
-    for f, why in arg["items"]:
-        if re.fullmatch(r"[0-9a-f]{16}\.json", f) and os.path.isfile(os.path.join(SPOOL, f)):
-            os.replace(os.path.join(SPOOL, f), os.path.join(fd, f))
-            open(os.path.join(fd, f + ".reason"), "w").write(json.dumps(dict(reason=why, at=time.strftime("%%Y-%%m-%%dT%%H:%%M:%%S%%z"))) + "\n")
-    print("{}")
-elif mode == "rmspool":
-    for f in arg["files"]:
-        if re.fullmatch(r"[0-9a-f]{16}\.json", f) and os.path.isfile(os.path.join(SPOOL, f)):
-            os.unlink(os.path.join(SPOOL, f))
+elif mode in ("asidespool", "rmspool"):
+    # Compare the exact row read by the drain under both writers' directory
+    # lock. A correction can keep the signoff record and filename unchanged.
+    import fcntl
+    aside = mode == "asidespool"
+    items = arg["items"] if aside else [(f, None) for f in arg["files"]]
+    changed = []
+    if os.path.isdir(SPOOL):
+        lock = os.open(SPOOL, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            for f, why in items:
+                expected = arg.get("expected", {}).get(f)
+                if not expected or not re.fullmatch(r"[0-9a-f]{16}\.json", f): continue
+                path = os.path.join(SPOOL, f)
+                if not os.path.isfile(path): continue
+                try:
+                    with open(path, "rb") as pending:
+                        if hashlib.sha256(pending.read()).hexdigest() != expected: continue
+                except FileNotFoundError:
+                    continue
+                if aside:
+                    failed = os.path.join(SPOOL, "failed")
+                    os.makedirs(failed, exist_ok=True)
+                    os.replace(path, os.path.join(failed, f))
+                    with open(os.path.join(failed, f + ".reason"), "w") as reason:
+                        reason.write(json.dumps(dict(reason=why, at=time.strftime("%%Y-%%m-%%dT%%H:%%M:%%S%%z"))) + "\n")
+                else:
+                    os.unlink(path)
+                changed.append(f)
+        finally:
+            os.close(lock)
+    print(json.dumps(dict(changed=changed)))
+elif mode == "refusal":
+    so = arg["signoff"]
+    if os.path.basename(so) == "signoff.json" and os.path.isfile(so):
+        tmp = os.path.join(os.path.dirname(so), ".REFUSED-COUNTED-NAME.tmp")
+        open(tmp, "w").write(str(arg["text"])[:4000] + "\n")
+        os.replace(tmp, os.path.join(os.path.dirname(so), "REFUSED-COUNTED-NAME.txt"))
     print("{}")
 ''' % dict(spool=SPOOL_REL)
 PROBE_LIFT_LINE = 'CODEX_LIFT = {}   # EXPORT-NOW 12-15: replaced by the hub lift rows in probe_script()\nCODEX_LIFT_HUB = False\n'
@@ -1153,7 +1317,7 @@ def supersede_key(key, rec):
 # inert for the counter, and the export is idempotent by host:odb#record, so a plain re-enqueue under the right die is dropped.  An explicit
 # `enqueue --die <right> --supersede-die <wrong>` files the record of the SAME database as a NEW unit under the right die; the wrong-die unit, its files
 # and its INDEX row stay (both rows are kept, the old die is logged in the src column).  Refused when a row of the right die for that database and record
-# already exists, when the ledger already holds the new unit, when no SIGNED wrong-die row of the database exists, or when the dies are not plan dies.
+# already exists, when the ledger already holds the new unit, when a wrong-die row is neither SIGNED nor TIER-ROUTED, or when the dies are not plan dies.
 def wrongdie_key(key, rec, die):
     """ledger key of a wrong-die superseding unit"""
     return '%s#die=%s#record=%s' % (key, die, rec[:16])
@@ -1168,6 +1332,10 @@ def wd_die(u, rows):
         return infer(u, rows or [])[0]
     except Exception:      # noqa: BLE001
         return None
+
+
+def row_is_routed(row):
+    return 'TIER-ROUTED[' in (row[11] if len(row) > 11 else '')
 
 
 def wrongdie_supersedes(L, u, osha, rows):
@@ -1185,14 +1353,51 @@ def wrongdie_supersedes(L, u, osha, rows):
     if u.get('verdict') != 'SIGNED':
         return None, 'record is not SIGNED'
     wrong = [r for r in rows or () if r[7] == osha and r[0] == old]
-    if not wrong or any(row_not_signed(r) for r in wrong):
-        return None, 'no SIGNED row of this database under die %r' % old
+    if not wrong or any(row_not_signed(r) and not row_is_routed(r) for r in wrong):
+        return None, 'missing SIGNED or TIER-ROUTED evidence for this database under die %r' % old
     if any(r[7] == osha and r[0] == die and r[3] == rec for r in rows or ()):
         return None, 'a row of die %r for this database and record already exists' % die
     key = '%s:%s' % (u.get('host'), u.get('odb'))
     if wrongdie_key(key, rec, die) in L['units']:
         return None, 'the ledger already holds this unit'
     return sorted({r[3] for r in wrong if r[3]}) or ['-'], None
+
+
+# REGATE-SUPERSEDE 12-18 (COORD, qfd_dv_s5_ctl_repair4_leaf / qwen_compute): a database first exported as TIER-ROUTED because its export gate said DRC-NOT-RUN,
+# then the evidence was fixed (drc_truth bound to the database sha, real 0) and sign-off re-run: a SIGNED record of the SAME database bytes.  The export is
+# idempotent by database sha, so the stock path dropped it.  The explicit `enqueue --regate-supersede` files it as a NEW unit (__r<record10>) of the SAME die
+# with its own INDEX row; the ROUTED row, unit and files stay (append-only; the new row's src names the record it supersedes).  Refused unless (a) an INDEX row
+# of this database on this die is TIER-ROUTED (and none of this record exists), (b) the export gate passes now (EG.gate through signed_drc_gate), (c) the
+# hashed database equals the INDEX sha, (d) the candidate is a SIGNED, non-ROUTED R-MINIMAL record whose own bound database sha is this one.
+def regate_supersedes(L, u, osha, die, rows, final_v_sha=None):
+    """-> (archived record ids of the ROUTED rows the candidate supersedes, None) or (None, reason)"""
+    rec = u.get('record')
+    if not (u.get('hint') or {}).get('regate_supersede'):
+        return None, 'no regate_supersede'
+    if die not in DIES:
+        return None, 'die %r is not a plan die' % (die,)
+    if not (isinstance(osha, str) and re.fullmatch(r'[0-9a-f]{64}', osha)) or not (isinstance(rec, str) and re.fullmatch(r'[0-9a-f]{64}', rec)):
+        return None, 'ODB sha or record id missing'
+    mine = [r for r in rows or () if r[7] == osha]
+    same = [r for r in mine if r[0] == die]
+    old = [r for r in same if row_is_routed(r)]
+    if not old:                                                       # (a)
+        return None, 'no TIER-ROUTED INDEX row of this database under die %r' % die
+    if any(r[3] == rec for r in mine):
+        return None, 'a row of this database and record already exists'
+    if any(not row_is_routed(r) and not row_not_signed(r) for r in same):
+        return None, 'die %r already has a signed-tier row of this database' % die
+    if u.get('verdict') != 'SIGNED' or u.get('tier') == 'ROUTED' or u.get('profile') != 'minimal' or u.get('err'):     # (d)
+        return None, 'record is not a SIGNED non-ROUTED R-MINIMAL record'
+    bound = u.get('bound_dbs') or []
+    if not bound or any(b != osha for b in bound):
+        return None, 'the sign-off record is not bound to this database sha'
+    if signed_drc_gate(u, osha, die, final_v_sha):                      # (b)
+        return None, 'the export gate does not pass: %s' % signed_drc_gate(u, osha, die, final_v_sha)
+    key = '%s:%s' % (u.get('host'), u.get('odb'))
+    if supersede_key(key, rec) in L['units']:
+        return None, 'the ledger already holds this unit'
+    return sorted({r[3] for r in old if r[3]}) or ['-'], None
 
 
 def index_has(rows, u):
@@ -1681,6 +1886,8 @@ def spool_triage(L, cands, now=None, rows=None):
         if (u.get('hint') or {}).get('supersede_die') and isinstance(u.get('record'), str) and okey:
             k3 = wrongdie_key(okey, u['record'], wd_die(u, rows))     # WRONG-DIE-SUPERSEDE: the spool follows the wrong-die unit's own ledger unit
             prev = L['units'].get(k3) or {}
+        elif (u.get('hint') or {}).get('regate_supersede') and k2:      # REGATE-SUPERSEDE 12-18: never judged by the database's first unit; follows its own unit
+            prev = L['units'].get(k2) or {}
         elif k2 in L['units']:                          # SUPERSEDE-RECORD: this record has its own unit; the spool follows that unit's state
             prev = L['units'][k2] or {}
         elif prev.get('state') in ('done', 'skip', 'agi', 'meta') and superseded_records(L, u, prev.get('odb_sha'), rows):
@@ -1715,26 +1922,67 @@ def spool_triage(L, cands, now=None, rows=None):
     return keep, aside, drop
 
 
+def cleanup_spool(host, units, *, files=None, items=None):
+    """Remove or set aside only the observed versions. Old ledger rows without
+    a digest wait for a fresh spool probe on the next drain."""
+    names = set(files) if files is not None else {f for f, _ in items}
+    expected = {}
+    for u in units:
+        if u.get('host') == host and u.get('spool') in names:
+            f, digest = u['spool'], u.get('spool_sha')
+            if expected.setdefault(f, digest) != digest:
+                expected[f] = None  # conflicting snapshots in the batch
+    # probe sends one shell-quoted ssh argument. Leave headroom below the
+    # Linux 128 KiB argument cap, including when reasons contain quotes.
+    # Resolve conflicting snapshots above across the entire host batch.
+    changed = set()
+
+    def send(batch):
+        keys = batch if files is not None else [f for f, _ in batch]
+        args = dict(files=batch) if files is not None else dict(items=batch)
+        args['expected'] = {f: expected.get(f) for f in keys}
+        if len(shlex.quote(json.dumps(args)).encode()) > 96 * 1024:
+            mid = len(batch) // 2
+            if not mid:
+                say('spool %s: oversized cleanup request, leaving %s pending' % (host, keys[0]))
+                return
+            send(batch[:mid])
+            send(batch[mid:])
+            return
+        for row in probe(host, 'rmspool' if files is not None else 'asidespool', args):
+            changed.update(row.get('changed', []))
+
+    entries = files if files is not None else items
+    for start in range(0, len(entries), 512):
+        send(entries[start:start + 512])
+    return changed
+
+
 def apply_spool_triage(L, cands, rows=None):
     """spool_triage + the host probes; -> the units to export"""
     keep, aside, drop = spool_triage(L, cands, rows=rows)
+    n_aside = n_drop = 0
     for h, items in aside.items():
         try:
-            probe(h, 'asidespool', dict(items=items))
+            changed = cleanup_spool(h, cands, items=items)
+            n_aside += len(changed)
             for f, why in items:
+                if f not in changed:
+                    continue
                 say('spool %s:%s SET ASIDE: %s' % (h, f, why[:300]))
         except Exception as e:
             say('asidespool %s: %s' % (h, e))
     for h, files in drop.items():
         try:
-            probe(h, 'rmspool', dict(files=files))
-            say('spool %s: %d file(s) dropped (already exported / in INDEX)' % (h, len(files)))
+            changed = cleanup_spool(h, cands, files=files)
+            n_drop += len(changed)
+            say('spool %s: %d file(s) dropped (already exported / in INDEX)' % (h, len(changed)))
         except Exception as e:
             say('rmspool %s: %s' % (h, e))
     sp = [u for u in cands if u.get('via') == 'spool']
     if sp:
         say('SPOOL %d file(s), oldest %.1f h; %d set aside, %d dropped' % (
-            len(sp), max(u.get('spool_age_s', 0) for u in sp) / 3600, sum(map(len, aside.values())), sum(map(len, drop.values()))))
+            len(sp), max(u.get('spool_age_s', 0) for u in sp) / 3600, n_aside, n_drop))
     return keep
 
 
@@ -1790,7 +2038,7 @@ def finish(L, have):
     if done:
         for h in {u['host'] for u in done if u.get('spool')}:
             try:
-                probe(h, 'rmspool', dict(files=[u['spool'] for u in done if u['host'] == h and u.get('spool')]))
+                cleanup_spool(h, done, files=[u['spool'] for u in done if u['host'] == h and u.get('spool')])
             except Exception as e:
                 say('rmspool %s: %s' % (h, e))
         lines = ['AUTO-EXPORT %s/%s (%s %s:%s) %s %s/%s (%s), ODB sha %s, record %s, TT %s FF %s, INDEX rows on both'
@@ -2449,6 +2697,10 @@ def archive_lookup(searches, root, cache_path, budget_s, reverify_s, now=None):
     return out
 
 
+AGI_RETRY_S = float(os.environ.get('OT_AGI_LOOKUP_RETRY_S', 20))
+AGI_MIN_RETRY_S = float(os.environ.get('OT_AGI_LOOKUP_MIN_RETRY_S', 60))      # a retry needs at least this much of the shared deadline left
+
+
 AGI_LOOKUP_DRIVER = '''
 import json, os, sys
 d = json.load(sys.stdin)
@@ -2461,10 +2713,35 @@ def agidock_lookup(searches, budget_s=None, runner=None):
     budget_s = ARCHIVE_VERIFY_BUDGET_S if budget_s is None else budget_s
     script = ''.join(inspect.getsource(f) + '\n\n' for f in (bytes_cache_load, bytes_cache_save, bytes_check, archive_lookup)) + AGI_LOOKUP_DRIVER
     payload = json.dumps(dict(searches=searches, root=AGI_ROOT, cache=AGI_VERIFY_CACHE, budget=budget_s, reverify=ARCHIVE_REVERIFY_S))
-    r = (runner or agi)('python3 -I -c %s' % shlex.quote(script), input=payload, timeout=budget_s + 900)
-    if r.returncode:
-        raise RuntimeError('AGIdock archive lookup rc %d: %s' % (r.returncode, (r.stderr or '')[-200:]))
-    res = json.loads(r.stdout)
+    # FLEET-FIX 12-18: one failed run (rc 1 at 20:15Z, 12-18) turned the whole list UNVERIFIED and refused every counted-database delete on epyc8/epyc10 until
+    # the next drain; its reason was cut to 'File "<string>", line' so the cause was lost.  A transient failure (ssh drop, AGIdock busy) is retried once after
+    # AGI_RETRY_S; the error now leads with the LAST stderr line (the exception) before anything else.
+    run = runner or agi
+    r = None
+    # #309 review F1: the two attempts share ONE deadline, so the worst case stays at the old single-timeout bound (budget_s + 900) plus the retry sleep,
+    # not 2 x (budget_s + 900) + AGI_RETRY_S (2060 s at the 120 s default, longer than the 900 s drain WALL_S).  The retry is for fast failures (rc 1, ssh drop);
+    # a first attempt that used the whole timeout is not retried.
+    t_start = time.time()
+    deadline = t_start + budget_s + 900 + AGI_RETRY_S
+    for attempt in (1, 2):
+        left = deadline - time.time() if attempt == 2 else budget_s + 900
+        if attempt == 2 and left < AGI_MIN_RETRY_S:
+            break
+        try:
+            r = run('python3 -I -c %s' % shlex.quote(script), input=payload, timeout=left)
+            res = json.loads(r.stdout) if not r.returncode else None
+        except (subprocess.TimeoutExpired, OSError, ValueError) as e:
+            r, res = None, None
+            last = '%s: %s' % (type(e).__name__, str(e)[:150])
+        if res is not None:
+            break
+        if r is not None:
+            lines = [l for l in (r.stderr or '').strip().splitlines() if l.strip()]
+            last = lines[-1][:200] if lines else 'no stderr'
+        if attempt == 1:
+            time.sleep(AGI_RETRY_S)
+    if res is None:
+        raise RuntimeError('AGIdock archive lookup failed twice (rc %s): %s' % (r.returncode if r is not None else 'none', last))
     if not isinstance(res, list) or len(res) != len(searches) or not all(isinstance(x, list) and len(x) == 4 and x[0] == s[0] for x, s in zip(res, searches)):
         raise RuntimeError('AGIdock archive lookup: malformed answer')
     return res
@@ -2833,18 +3110,24 @@ def drain(a):
             if repoll:
                 poll_spool()
 
+    marker_dead = set()      # hosts whose refusal marker probe already failed in this drain: not tried again (an unreachable host stalled every refusal)
+
     def pick(cands):
         todo = []
         named, held_ = receipt_handover(), export_hold()
+        prune_counted_name_blocked(L, rows)
         for u in cands:
             if 'err' not in u:
                 _why = export_hold_err(u, held_) or receipt_scope_err(u, named)
                 if _why:
                     u['err'] = _why
             if 'err' in u:
-                if u.get('via') == 'spool':
-                    say('spool %s:%s skipped: %s' % (u['host'], u.get('signoff'), u['err']))
+                _line = skip_note(L, u)
+                if _line:
+                    say(_line)
                 continue
+            if u.get('via') in ('scan', 'stage1') and str(u.get('record')) in (L.get('counted_name_blocked') or {}):
+                continue          # COORD R83 (4): already refused as a second database of a counted name; only a lane's spool enqueue reaches it
             key = '%s:%s' % (u['host'], u['odb'])
             prev = L['units'].get(key, {})
             k2 = supersede_key(key, u['record']) if isinstance(u.get('record'), str) else None
@@ -2854,6 +3137,9 @@ def drain(a):
             if (u.get('hint') or {}).get('supersede_die') and isinstance(u.get('record'), str):
                 k3 = wrongdie_key(key, u['record'], wd_die(u, rows))   # WRONG-DIE-SUPERSEDE: own ledger unit; decided on the hashed bytes in export_one
                 key, prev = k3, L['units'].get(k3) or {}
+                u['supersedes'] = prev.get('supersedes') or ['-']
+            elif (u.get('hint') or {}).get('regate_supersede') and k2:      # REGATE-SUPERSEDE 12-18: own ledger unit; decided on the hashed bytes in export_one
+                key, prev = k2, L['units'].get(k2) or {}
                 u['supersedes'] = prev.get('supersedes') or ['-']
             elif k2 in L['units']:                     # SUPERSEDE-RECORD: this record already has its own unit (err: retried like any unit)
                 key, prev = k2, L['units'][k2] or {}
@@ -2912,11 +3198,36 @@ def drain(a):
         k2 = supersede_key(key, u['record']) if isinstance(u.get('record'), str) else None
         sup = superseded_records(L, u, osha, rows)
         own = L['units'].get(k2) or {} if k2 else {}
+        _why = counted_name_err(u, rows, osha)
+        if _why:
+            # {record: {odb, blocker}}: pick() skips the record from now on (no re-hash on every scan tick of the 72 h window, no second log line, no second
+            # marker); a spool enqueue is not affected.  Saved BEFORE the log line and the marker, so a crash after them cannot repeat them.
+            _blk = counted_name_blocker(u, rows, osha)
+            L.setdefault('counted_name_blocked', {})[str(u.get('record'))] = dict(odb=osha, blocker=str(_blk[3]) if _blk else '')
+            if not a.list_only:
+                save_ledger(L)
+            _text = refusal_text(u, rows, osha)
+            say('%s %s:%s: %s' % (u.get('via'), u.get('host'), u.get('signoff'), _text))
+            if not a.list_only:
+                if u['host'] not in marker_dead:
+                    try:        # LANE-VISIBLE: the kit's own stage1 dir gets the same text (the lane that owns the kit reads it there); best effort, short timeout
+                        probe(u['host'], 'refusal', dict(signoff=u['signoff'], text=_text), timeout=MARKER_TIMEOUT_S)
+                    except Exception as e:      # noqa: BLE001
+                        marker_dead.add(u['host'])
+                        say('refusal marker %s: %s (no more marker tries on %s in this drain)' % (u.get('signoff'), e, u['host']))
+            return
         wd = None
         if (u.get('hint') or {}).get('supersede_die'):
             wd, _why = wrongdie_supersedes(L, u, osha, rows)
             if not wd:
                 say('wrong-die supersede %s record %s: refused, %s' % (key, str(u.get('record'))[:12], _why))
+                u.pop('supersedes', None)
+                return
+        rg = None
+        if (u.get('hint') or {}).get('regate_supersede') and not wd:
+            rg, _why = regate_supersedes(L, u, osha, infer(u, rows)[0], rows, shas.get('6_final.v'))
+            if not rg:
+                say('regate supersede %s record %s: refused, %s' % (key, str(u.get('record'))[:12], _why))
                 u.pop('supersedes', None)
                 return
         if wd:
@@ -2927,6 +3238,10 @@ def drain(a):
             key = wrongdie_key(key, u['record'], wdie)
             u['supersedes'] = wd
             u['superseded_die'] = u['hint']['supersede_die']
+        elif rg:
+            key = k2
+            u['supersedes'] = rg
+            u['regate'] = True
         elif sup or (u.get('supersedes') and own.get('odb_sha') == osha):
             key = k2
             u['supersedes'] = sup or own.get('supersedes') or u['supersedes']
@@ -2955,8 +3270,10 @@ def drain(a):
             'SIGNED' if u.get('verdict') in (None, 'SIGNED') else 'EXPORTED, count decided by the counter gates (record verdict %s)' % u['verdict'], u.get('tt'), ff_text(u),
             u.get('lec_status') or '-', ' DRV %s informational (OWNER 12-01)' % u['drv_info'] if u.get('drv_info') else '',
             ' SUPERSEDES record %s of the same ODB (archived record %s; its unit and row are kept)' % (','.join(x[:12] for x in u['supersedes']), 'has no short scan, this ROUTED record has one' if u.get('verdict') != 'SIGNED' else 'not SIGNED')
-            if u.get('supersedes') and not u.get('superseded_die') else
+            if u.get('supersedes') and not u.get('superseded_die') and not u.get('regate') else
             ' SUPERSEDES the row of the same ODB filed under die %s (record %s; its unit and row are kept, WRONG-DIE-SUPERSEDE 12-14)' % (u['superseded_die'], ','.join(x[:12] for x in u['supersedes']))
+            if u.get('supersedes') and u.get('superseded_die') else
+            ' SUPERSEDES the TIER-ROUTED row of the same ODB and die (record %s; its unit and row are kept, REGATE-SUPERSEDE 12-18: export gate passes now)' % ','.join(x[:12] for x in u['supersedes'])
             if u.get('supersedes') else ''))
         if u.get('tier') == 'ROUTED':      # TIER-ROUTED 12-06: label the explorer row; no R-MINIMAL token, so the counter never reads it as a declared sign-off
             u['src'] = u['src'].replace(' R-MINIMAL ', ' TIER-ROUTED[router DRC %s, NOT signed off%s] ' % (u.get('drc_router'), ', ' + u['drc_gate'] if u.get('drc_gate') else ''), 1)
@@ -3296,6 +3613,7 @@ def main(argv=None):
     e.add_argument('--element')
     e.add_argument('--kind', choices=('t', 'c'))
     e.add_argument('--supersede-die', dest='supersede_die', help='the WRONG die an earlier export of this database was filed under; --die (a plan die) is optional, the drain infers it otherwise')
+    e.add_argument('--regate-supersede', dest='regate_supersede', action='store_true', help='replace a same-die, same-database TIER-ROUTED INDEX row by this SIGNED record once its export gate passes (the drain refuses otherwise; the old row is kept)')
     d = sub.add_parser('drain')
     d.add_argument('--scan', action='store_true')
     d.add_argument('--list-only', action='store_true')
@@ -3334,7 +3652,10 @@ def main(argv=None):
             return 2
         if a.supersede_die and a.die is None:
             print('no --die: the drain infers the die with infer() and refuses when it equals %s' % a.supersede_die)
-        p = enqueue(a.signoff, die=a.die, element=a.element, kind=a.kind, supersede_die=a.supersede_die)
+        if a.regate_supersede and (a.supersede_die or (a.die is not None and a.die not in DIES)):
+            print('--regate-supersede excludes --supersede-die and needs --die (when given) to be a plan die (%s): nothing queued' % ', '.join(DIES))
+            return 2
+        p = enqueue(a.signoff, die=a.die, element=a.element, kind=a.kind, supersede_die=a.supersede_die, regate_supersede=a.regate_supersede)
         print(p or 'not R-MINIMAL SIGNED: nothing queued')
         return 0
     return drain(a) if a.cmd == 'drain' else rtx_pull(a)

@@ -147,7 +147,10 @@ def test_a_routed_record_needs_a_pin_pair_check_of_its_database():              
         res = new()
         T.drop_unswept(res, rec, swept)
         assert res["routed"] is routed, (rec, swept)
-        assert routed or res["reason"] == T.NO_PIN_PAIR
+        # PR #100: a stored scan with no scanner_version is older than any current scanner, so a dropped record carrying one says "re-scan pending"
+        # (no version recorded) instead of "no pin-pair scan"; a record with no scan at all still says NO_PIN_PAIR
+        has_old_scan = isinstance((rec.get("checks") or {}).get("short_scan") or rec.get("short_scan"), dict)
+        assert routed or res["reason"] == (T.NO_PIN_PAIR_RESCAN_NOVER if has_old_scan else T.NO_PIN_PAIR), (rec, res["reason"])
     # COUNT-CHANGES flap fix (12-15): the gate must run in the early window too -- hash_bound True, routed False, reason
     # still one of stage1_tally.EXPORT_ONLY_OK's own allowed soft labels because this record's OWN router-DRC evidence
     # simply has not landed yet (this is exactly the live state ~20 kv3_pc/kv3_pc_v1 records flapped through, 10-15x/day)
@@ -534,9 +537,11 @@ def test_a_malformed_db_sha12_is_refused_and_logged_never_a_wildcard(tmp_path, c
         (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\tKV\t%s\n" % (CNT, bad))
         assert M.old_stack(tmp_path) == {a}, bad                                       # still marked: the row excepts nothing
         assert "1 refused row(s)" in capsys.readouterr().err
-    for ok in ("-", "", a[:12]):                                                       # blank or '-' = any database; the exact 12 hex digits = that one
-        (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\tKV\t%s\n" % (CNT, ok))
-        assert M.old_stack(tmp_path) == set(), repr(ok)
+    for blank in ("-", ""):                                                            # 12-19: a blank sha is the M10 wildcard only; an M11 record needs a row bound to its database
+        (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\tKV\t%s\n" % (CNT, blank))
+        assert M.old_stack(tmp_path) == {a}, repr(blank)
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\tKV\t%s\n" % (CNT, a[:12]))     # the exact 12 hex digits = that one
+    assert M.old_stack(tmp_path) == set()
 
 
 def test_only_counted_exception_rows_except_and_die_dash_is_a_wildcard(tmp_path, capsys):
@@ -548,7 +553,7 @@ def test_only_counted_exception_rows_except_and_die_dash_is_a_wildcard(tmp_path,
         (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\ts81\t-\n" % col)
         assert M.old_stack(tmp_path) == {a}, col
     for col in ("counted", "counted (baseline route)", CNT):
-        (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\t-\t-\n" % col)             # die '-' and sha '-': both wildcards
+        (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\t-\t%s\n" % (col, a[:12]))   # die '-' is a wildcard; an M11 record needs the sha
         assert M.old_stack(tmp_path) == set(), col
     capsys.readouterr()
     (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\n")                                           # two columns: unit + layer only
@@ -608,6 +613,21 @@ def _old_file(tmp_path, text=OLD4):
     return p
 
 
+def _bounded(fn, deadline_s=10.0):
+    """run fn in a thread and wait at most deadline_s: a hang regression is a red assertion, not a hung CI job (no pytest-timeout in the repo)"""
+    import threading
+    out = []
+    t = threading.Thread(target=lambda: out.append(fn()), daemon=True)
+    t.start()
+    t.join(deadline_s)
+    assert not t.is_alive(), "call did not return within %.0fs: the lock wait is unbounded" % deadline_s
+    return out[0]
+
+
+def test_the_lock_wait_constant_is_bounded():
+    assert 0 < M.HEADER_LOCK_WAIT_S <= 60
+
+
 def test_a_held_lock_costs_one_skipped_upgrade_not_a_hung_publish(tmp_path, capsys):
     """#253 review: no timeout on the flock let one hung holder hang every publish; a SHARED holder must also block the exclusive writer"""
     import fcntl
@@ -615,9 +635,9 @@ def test_a_held_lock_costs_one_skipped_upgrade_not_a_hung_publish(tmp_path, caps
     p = _old_file(tmp_path)
     with open(p) as holder:
         fcntl.flock(holder.fileno(), fcntl.LOCK_SH)
-        t0 = time.time()
-        assert M.ensure_bytes_gone_file(tmp_path, wait_s=0.3) is False                   # a shared lock excludes an exclusive one: skipped
-        assert 0.25 <= time.time() - t0 < 5
+        t0 = time.monotonic()
+        assert _bounded(lambda: M.ensure_bytes_gone_file(tmp_path, wait_s=0.3)) is False        # a shared lock excludes an exclusive one: skipped
+        assert 0.25 <= time.monotonic() - t0 < 5
     assert p.read_text() == OLD4 and "header upgrade skipped" in capsys.readouterr().err
     assert M.ensure_bytes_gone_file(tmp_path, wait_s=0.3) is True and p.read_text() == HEAD6        # lock free: upgraded
 
@@ -801,3 +821,48 @@ def test_conflicting_judged_rows_resolve_to_the_worse_count_and_unknown_caveat_t
     assert M._SWEEP[a] == 2                                                       # 2 then 0: the worse value, not the last
     assert b in M._SWEEP and b not in M._CAVEAT and "unknown caveat= token" in err and "caveat=UNJUDGED_EOLX" in err
     M._SWEEP.clear(); M._CAVEAT.clear(); M._CONFLICTS.clear()
+
+
+
+def test_sweep_rows_ignore_a_row_cut_mid_write(tmp_path):        # #331 review F1
+    """a last line without its newline is a row cut mid-write: 'u sha OK 12' must not bind as a judged OK result"""
+    ev = tmp_path / "evidence"; (ev / "SIGNED-DRC-SWEEP2").mkdir(parents=True)
+    a, b = "a" * 64, "b" * 64
+    (ev / "SIGNED-DRC-SWEEP2" / "results.tsv").write_text(f"u1\t{a}\tOK\t0\t5\t.\t1\t64\tfinal\t\th\nu2\t{b}\tOK\t12")
+    assert M.set_sweep(tmp_path) == 1 and M._SWEEP == {a: 0}
+    M._SWEEP.clear(); M._CAVEAT.clear(); M._CONFLICTS.clear()
+
+
+
+# ---- review of #375 (12-19): blank-sha M11 guard, sha prefix, the #core second lookup ------------------------------------------------------------------
+def test_a_blank_sha_never_grants_an_m11_record_but_still_grants_m10(tmp_path, capsys):
+    a, b = "ef" * 32, "12" * 32
+    _old_stack_file(tmp_path, (a, "KV", "u1", "M11"), (b, "KV", "u2", "M10"))
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\tKV\t-\n" % CNT + "u2\tM10\tr\to\t%s\tKV\t-\n" % CNT)
+    assert M.old_stack(tmp_path) == {a}                                                  # u2 at M10 keeps its (live-norm) blank-sha grant; u1 at M11 does not
+    assert "1 counted M11 row(s) name no db_sha12 and grant nothing at M11 (first 3: u1)" in capsys.readouterr().err
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "u1\tM11\tr\to\t%s\tKV\t-\n" % CNT + "u2\tM11\tr\to\t%s\tKV\t-\n" % CNT)
+    assert M.old_stack(tmp_path) == {a}                                                  # a blank-sha row at layer M11 still excuses an M10 record
+    assert M.granted([("u", "kv", 11, "")], "u", "KV", "1" * 64, 11) is False and M.granted([("u", "kv", 11, "")], "u", "KV", "1" * 64, 10) is True
+
+
+def test_the_sha_is_matched_by_prefix_not_by_substring():
+    sha = "0123456789abcdef" * 4
+    assert M.granted([("u", "", 11, sha[:12])], "u", "KV", sha, 11)
+    assert not M.granted([("u", "", 11, sha[2:14])], "u", "KV", sha, 11)                 # a substring of the database sha is no grant
+    assert not M.granted([("u", "", 11, sha[:12])], "u", "KV", "ff" + sha, 11)
+
+
+def test_the_derived_mark_looks_up_the_unit_with_and_without_the_core_suffix(tmp_path):
+    sha = "34" * 32
+    exc = lambda u: [(u, "kv", 11, sha[:12])]
+    for row_unit, granted_unit in (("u#core", "u"), ("u#core", "u#core"), ("u", "u")):
+        rows = [dict(die="KV", unit=row_unit, stage1="yes", signed="no", basis="EVIDENCE", odb_sha256=sha, wire_top=11, record="r", old_stack="")]
+        (tmp_path / "OLD-STACK.tsv").write_text("# h\n")
+        (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "%s\tM11\tr\to\t%s\tKV\t%s\n" % (granted_unit, CNT, sha[:12]))
+        M.apply(rows, tmp_path)
+        assert rows[0]["old_stack"] == "", (row_unit, granted_unit)
+    rows = [dict(die="KV", unit="u#core", stage1="yes", signed="no", basis="EVIDENCE", odb_sha256=sha, wire_top=11, record="r", old_stack="")]
+    (tmp_path / "M10-M11-EXCEPTIONS.tsv").write_text(EXC_H + "other\tM11\tr\to\t%s\tKV\t%s\n" % (CNT, sha[:12]))
+    M.apply(rows, tmp_path)
+    assert rows[0]["old_stack"] == "yes"
