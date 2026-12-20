@@ -1599,3 +1599,23 @@ REGISTER contingency E9 CODEX-KV-SWEEP-1220 48GiB 2t per small only after confir
 ## 2026-12-20 17:25:21 UTC
 
 REGISTER intel3 CODEX-S81-FAM-1220 up to four simultaneous independent 16GiB 1t strict ot-run scans conditional headroom, serial staging. Retain immutable evidence no export.
+
+## 2026-12-20 17:27:44 UTC
+
+REGISTER epyc9 CODEX-KV-SWEEP-1220 PCF private M2 repair tests same 24GiB 2t holder, DO_NOT_COUNT no export. Published QC517-truth.tgz SHA ddef8d916d7a06038f672bcd2705fed1ddb5464e1f761a25d5a727dbe6ed8986 lanes/evidence/CODEX-R88-1220. Exact sweep appended via ~/sweep2/results.tsv and synced to hub by existing process at 17:26:04 UTC. Only current ee80414b943d result, older cec1348818e9 retained unchanged.
+
+## 2026-12-20 17:28:20 UTC
+
+REGISTER intel3 CODEX-S81-FAM-1220 up to 8×16GiB 4t each strict ot-run, serial staging small and medium units. Require continuing joint headroom. No export.
+
+## 2026-12-20 17:30:09 UTC
+
+REGISTER epyc13 private HEAD CTL + SPN fresh full #452 signer 6058e69e4fd6 with v3 and d64fbc PG plus exact recovered inputs, serial 96GiB 8t strict ot-run DO_NOT_COUNT no export, preserve earlier results.
+
+## 2026-12-20 17:31:03 UTC
+
+REGISTER intel3 CODEX-S81-FAM-1220 revised 4×64GiB 8t each replacing 8×16 after OOM. Aggregate headroom required strict ot-run no spill. Private exact SHA truth reruns.
+
+## 2026-12-20 17:31:13 UTC
+
+REGISTER CODEX-KV-V4N-1220/egress/full epyc10 128 GiB 8T 25GB standalone fresh #452 checks strict ot-run after reduced arm clear. DO_NOT_COUNT no export.
