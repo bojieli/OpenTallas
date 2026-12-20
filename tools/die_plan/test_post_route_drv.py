@@ -23,7 +23,14 @@ shift
 W=; declare -A E
 while [ $# -gt 0 ]; do
   case $1 in
-    -v) W=${2%%:/work}; shift 2 ;;
+    -v)
+      case "$2" in
+        *:/work) W=${2%:/work} ;;
+        *:/b:ro) dbdir=${2%:/b:ro} ;;
+        *:/o) outdir=${2%:/o} ;;
+      esac
+      shift 2 ;;
+    --network|-u) shift 2 ;;
     -e) E[${2%%=*}]=${2#*=}; shift 2 ;;
     --*=*) shift ;;
     --rm) shift ;;
@@ -31,6 +38,17 @@ while [ $# -gt 0 ]; do
     *) break ;;
   esac
 done
+if [[ "${*: -1}" == *"/t/odb_short_scan.py"* ]]; then
+  read -r db flag report extra <<< "${E[OT_SHORT_SCAN_ARGS]}"
+  [[ "$db" = /b/5_2_route.odb && -s "$dbdir/5_2_route.odb" && "$flag" = --out &&
+     "$report" = /o/eco_route_gate.json && -z "$extra" && -d "$outdir" ]] || exit 41
+  case "${FAKE_SHORT_SCAN:-clean}" in
+    missing) exit 0 ;;
+    shorts) echo '{"shorts":1,"short_pairs":1}' > "$outdir/eco_route_gate.json"; exit 3 ;;
+    clean) echo '{"shorts":0,"short_pairs":0}' > "$outdir/eco_route_gate.json"; exit 0 ;;
+    *) exit 42 ;;
+  esac
+fi
 B=$(ls -d $W/run/results/asap7/*/base 2>/dev/null | head -1)
 if [[ "$*" == *"/work/prd_filler_preclean.py"* ]]; then
   echo preclean >> "$FAKE_LOG.order"
@@ -278,9 +296,19 @@ def run_loop(tmp_path, counts, maxp=2, **extra):
     return r, res, log
 
 
+def test_short_or_missing_scan_stops_before_finish(tmp_path):
+    for mode, expected in (("shorts", "3"), ("missing", "2")):
+        case = tmp_path / mode
+        r, res, log = run_loop(case, "p1_tc=0,p1_bc=0", FAKE_SHORT_SCAN=mode)
+        assert r.returncode == 9, r.stdout + r.stderr
+        assert res["passes"][0]["short_gate_rc"] == expected
+        assert not log("count") and not log("finish") and not log("post")
+
+
 def test_loop_stops_after_one_clean_pass(tmp_path):
     r, res, log = run_loop(tmp_path, "p1_tc=0,p1_bc=0")
     assert r.returncode == 0, r.stdout + r.stderr
+    assert res["passes"][0]["short_gate_rc"] == "0"
     assert len(res["passes"]) == 1 and res["passes"][0]["tc_slew"] == "0" and res["passes"][0]["clk_check_rc"] == "0"
     assert res["final"]["dir"] == str(tmp_path / "p1") and res["final"]["post_runner"] == "run_kit_hbm.sh"
     assert log("route") == [str(tmp_path / "p1")] and log("finish") == [str(tmp_path / "p1")]
