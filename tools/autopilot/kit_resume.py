@@ -1352,7 +1352,39 @@ def route_verify(K):
     return bad
 
 
-def auto_plan(K, goal="route", now=None, why_out=None, prior=None):
+# Only generated diagnostics from a freshly placed type canary qualify. These
+# names remain ordinary inputs for stock callers and without a reviewed digest.
+PLACEMENT_REPORT = re.compile(
+    r"(?:native_cell_count|cap_projection|pg_rail_check|place_setup_stop|preflight|"
+    r"kit_preflight_[0-9]{8}_[0-9]{6}_[0-9]+)\.json|grt_layer_check\.err\.[A-Za-z0-9]{6}|"
+    r"netpipe/last_measure\.json|netpipe/meas_place\.tsv|netpipe_iters\.tsv")
+
+
+def placement_reports(K):
+    """Inventory only regular, unaliased reports. Never include NETPIPE configuration or run state."""
+    reports = {}
+    for sub in ("", "netpipe"):
+        directory = os.path.join(K, sub)
+        if os.path.islink(directory):
+            raise ValueError("placement report directory is a symlink")
+        if not os.path.isdir(directory):
+            continue
+        for name in os.listdir(directory):
+            rel = os.path.join(sub, name)
+            if not PLACEMENT_REPORT.fullmatch(rel):
+                continue
+            path = os.path.join(K, rel)
+            if os.path.islink(path) or not os.path.isfile(path) or os.stat(path).st_nlink != 1:
+                raise ValueError("aliased or non-regular placement report: " + rel)
+            if not os.path.getsize(path) and not rel.startswith("grt_layer_check.err."):
+                raise ValueError("empty placement report: " + rel)
+            if rel.startswith("grt_layer_check.err.") and os.path.getsize(path):
+                raise ValueError("nonempty layer-check error file: " + rel)
+            reports[rel] = _sha(path)
+    return reports
+
+
+def auto_plan(K, goal="route", now=None, why_out=None, prior=None, reviewed_reports=None):
     """FLOW-FIX-2045 (S81-GEOM-OPUS 39ed0e56: run_kit.sh restarted in place with no resume file redid floorplan onward, keeping only synth): the plan of an IN-PLACE restart.  The newest step of
     K/run that is complete, passed, and whose inputs are not newer than its outputs is reused; the run starts at the step after it.  Input = a kit file classify() says is read at that step or
     earlier (gates and files nobody reads do not count; logs, markers and the helpers the wave ships are never inputs).  -> resume record (not yet written) or None when nothing past synth can be reused"""
@@ -1363,6 +1395,9 @@ def auto_plan(K, goal="route", now=None, why_out=None, prior=None):
         why_out["why"] = ("checkpoint reaches only " + str(ck.get("upto")) + "; " + "; ".join(f"{k}: {v.get('why')}" for k, v in ck.get("steps", {}).items() if v.get("why"))
                           + (f"; {ck['why']}" if ck.get("why") else ""))[:600]
         return None
+    if reviewed_reports is not None:
+        if goal != "route" or ck["upto"] != "place" or placement_reports(K) != reviewed_reports:
+            raise ValueError("reviewed placement reports or checkpoint changed")
     files, how = input_files(K)
     files = [f for f in files if not AUTO_SKIP_RE.search(f)]
     texts = {}
@@ -1382,6 +1417,11 @@ def auto_plan(K, goal="route", now=None, why_out=None, prior=None):
     # Its text names every hook, and once a hook names "config.mk" the propagation made config.mk synth and then every
     # CTS/GRT hook synth, so a hook edited after place forced a full rerun.  manifest() already leaves it out.
     # The file itself stays synth: an in-place restart cannot tell which variable changed.
+    if reviewed_reports:
+        # A generated name explicitly selected as an input is not a diagnostic.
+        cfg = texts.get("config.mk", "")
+        if not cfg or any(os.path.basename(rel) in cfg for rel in reviewed_reports):
+            raise ValueError("cannot separate placement reports from configured inputs")
     texts.pop("config.mk", None)
     stage = classify(texts, files, config)
     if "config.mk" in stage:
@@ -1402,6 +1442,8 @@ def auto_plan(K, goal="route", now=None, why_out=None, prior=None):
         if not (st.get("complete") and st.get("passed")):
             break
         newer = [rel for rel, t in mt.items() if stage.get(rel) not in (None, GATE) and IDX[stage[rel]] <= IDX[s] and t > st["end"] + 2]
+        if reviewed_reports:
+            newer = [rel for rel in newer if rel not in reviewed_reports]
         # STAGE-PLATEAU 11-25 (HEAD-OBSGC: valid cts checkpoints were discarded and the kit redid floorplan): a kit copy, a tools refresh or a move reorders mtimes
         # without changing a byte.  A file whose content equals the baseline sha recorded when it was last known unchanged is not newer.
         same = []
@@ -1564,7 +1606,7 @@ def quarantine_stale_results(K, goal="route", now=None):
     return dest
 
 
-def auto_write(K, goal="route"):
+def auto_write(K, goal="route", *, reviewed_reports=None):
     """write K/resume.json for an in-place restart.  A resume.json that is not auto (the wave's own stage-resume plan) is never touched; an auto one is recomputed.  -> the record or None"""
     p = os.path.join(K, RESUME_FILE)
     prior = None
@@ -1576,8 +1618,10 @@ def auto_write(K, goal="route"):
         except (OSError, ValueError):
             return None
     why = {}
-    rec = auto_plan(K, goal, why_out=why, prior=prior)
-    if rec is None and prior and _prior_valid(K, prior):
+    rec = auto_plan(K, goal, why_out=why, prior=prior, reviewed_reports=reviewed_reports)
+    if reviewed_reports is not None and placement_reports(K) != reviewed_reports:
+        raise ValueError("reviewed placement reports changed while planning")
+    if reviewed_reports is None and rec is None and prior and _prior_valid(K, prior):
         # the plan this kit arrived with is exact by content: keep it, pointing its source at this directory
         rec = dict(prior)
         rec["source"] = dict(prior.get("source") or {}, host=os.uname().nodename, kit=K, attempt_dir=K)

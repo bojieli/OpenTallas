@@ -120,7 +120,8 @@ def test_unattended_submit_defers_route_and_holds_core(tmp_path, monkeypatch):
     assert all(host not in R.ADMISSION_HOSTS.split(",") for host in ("intel2", "localhost", "epyc9", "epyc2", "epyc12"))
     place = (run / "harness/place.sh").read_text()
     route = (run / "harness/route_canary.sh").read_text()
-    assert " place 20 8" in place and " render " in place
+    assert place.index(" before-place ") < place.index(" place 20 8") < place.index(" render ")
+    assert '--before-place "$before"' in place
     assert place.index(" render ") < place.index(" geom ") and "CANARY_AUTO_GEOM_UNAVAILABLE" in place
     assert (run / "harness/geom_tools/geom_check.sh").is_file() and (run / "harness/geom_tools/geom_rules.py").is_file()
     assert route.index("prepare-route") < route.index(" route 20 8")
@@ -300,3 +301,88 @@ def test_geom_without_result_or_after_checkpoint_change_refuses(placement, tmp_p
     with pytest.raises(ValueError, match="no returned"):
         R.publish_geom(SimpleNamespace(run=str(run)))
     assert not (run / "geom").exists()
+
+
+def test_fresh_placement_refuses_preexisting_reports(tmp_path):
+    kit = tmp_path / "leaf"
+    kit.mkdir()
+    (kit / "kit_resume.py").write_bytes((Path(R.__file__).parents[1] / "autopilot/kit_resume.py").read_bytes())
+    (kit / "native_cell_count.json").write_text("{}")
+    with pytest.raises(ValueError, match="fresh GEN"):
+        R.before_place(SimpleNamespace(kit=kit))
+
+
+@pytest.fixture
+def reported_placement(placement):
+    _, args, doc = placement
+    kit = Path(args.kit)
+    model = (Path(R.__file__).parents[1] / "autopilot/kit_resume.py").read_bytes()
+    (kit / "kit_resume.py").write_bytes(model)
+    (kit / "config.mk").write_text("export DESIGN_NAME = leaf\nexport PLATFORM = asap7\n")
+    (kit / "rtl.v").write_text("module leaf; endmodule\n")
+    now = time.time()
+    for name in ("config.mk", "rtl.v", "kit_resume.py"):
+        os.utime(kit / name, (now - 500, now - 500))
+    resume = R.resume_module(kit)
+    logs = kit / "run/logs/asap7/leaf/base"
+    logs.mkdir(parents=True)
+    for i, step in enumerate(("synth", "floorplan", "place")):
+        t = now - 400 + 100*i
+        for folder, names in ((Path(doc["odb"]).parent, resume.STEP_OUT[step]), (logs, resume.STEP_LOGS[step])):
+            for name in names:
+                p = folder / name
+                if not p.exists():
+                    p.write_text("complete\n")
+                os.utime(p, (t, t))
+    (kit / "netpipe").mkdir()
+    for stem in ("native_cell_count", "cap_projection", "pg_rail_check"):
+        R.write_json(kit / (stem + ".json"), {"schema": f"opentallas.{stem}.v1"})
+    for name in ("preflight.json", "kit_preflight_20261220_195559_3295860.json"):
+        R.write_json(kit / name, {"schema": "opentallas.kit_preflight.v2", "kit": str(kit), "verdict": "PASS"})
+    R.write_json(kit / "place_setup_stop.json", {"stopped": False, "wns": 302.59})
+    (kit / "grt_layer_check.err.A2cdEf").touch()
+    R.write_json(kit / "netpipe/last_measure.json", {"db": "3_place.odb", "stage": "place"})
+    (kit / "netpipe/meas_place.tsv").write_text("#tt_path_dump v1 endpoints 1 n 1\n")
+    (kit / "netpipe_iters.tsv").write_text("time\titer\tstage\twns_ps\ttns_ps\tnfail\taction\tdb\n")
+    doc["placement_producers"] = R.report_producers(kit)
+    doc["placement_reports"] = R.placed_reports(kit, doc["placement_producers"])
+    R.write_json(Path(args.receipt), doc)
+    approval = json.loads(Path(args.approval).read_text())
+    approval["placement_sha256"] = R.digest(args.receipt)
+    R.write_json(Path(args.approval), approval)
+    return kit, args, doc
+
+
+def test_verified_reports_resume_through_real_stock_model(reported_placement):
+    kit, args, doc = reported_placement
+    assert len(doc["placement_reports"]) == 10
+    assert R.resume_module(kit).auto_plan(str(kit)) is None
+    R.prepare_route(args)
+    plan = json.loads((kit / "resume.json").read_text())
+    assert plan["start"] == "cts" and plan["reused_steps"] == ["synth", "floorplan", "place"]
+
+
+@pytest.mark.parametrize("case", ["modified", "missing", "symlink", "new", "malformed", "classifier", "input", "hook"])
+def test_reviewed_reports_cannot_cover_drift(reported_placement, case):
+    kit, args, doc = reported_placement
+    report = kit / "place_setup_stop.json"
+    if case == "modified":
+        report.write_text(report.read_text() + " ")
+    if case == "missing":
+        report.unlink()
+    if case == "symlink":
+        target = report.rename(kit.parent / "copy")
+        report.symlink_to(target)
+    if case == "new":
+        (kit / "grt_layer_check.err.kL7890").touch()
+    if case == "malformed":
+        (kit / "grt_layer_check.err.A2cdEf").write_text("error")
+    if case == "classifier":
+        (kit / "kit_resume.py").write_text("raise AssertionError")
+    if case == "hook":
+        (kit / "config.mk").write_text("export PRE_CTS_TCL = /work/place_setup_stop.json\n")
+    if case == "input":
+        (kit / "config.mk").write_text("export DESIGN_NAME = changed\n")
+    with pytest.raises(ValueError):
+        R.prepare_route(args)
+    assert not (kit / "resume.json").exists()
