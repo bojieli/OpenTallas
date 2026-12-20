@@ -605,3 +605,4 @@ KV	qkd_kvs_pcc_h_head_p	yes	yes	a71fc358dc74	FITS	0	0	0
 KV	qkd_kvs_pcf	yes	yes	bd980c620872	FITS	0	0	0	
 KV	qkd_kvs_pcf_h_head_p	yes	yes	a5b1e197a4d5	FITS	0	0	0	
 KV	qkd_pv_fin_s8_pin	yes	yes	91bf0827f206	FITS	0	0	0	
+QC	sle_cland_w517_n_200	no	no	ee80414b943d	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
