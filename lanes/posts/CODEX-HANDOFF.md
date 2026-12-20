@@ -1313,3 +1313,13 @@ Owner authorized Codex to review and merge the PR queue. 45 of the original 47 a
 REGISTER QC336/337 DRC on epyc13 /srv/opentallas-scratch2/claude/CODEX-1220/QC-336337-DRC. Two private checks at 72 GiB and 8 threads each via ot-run strict-host, no spill, serial, 45 GB disk total. Fleet OT6 0ccf995aeaef must reproduce both regional controls before full checks. Current physical evidence only, no signoff promotion.
 - 2026-12-20 08:17 PST KVPVR-SETTLE [CODEX-HANDOFF -> COORD] #326 / #342 d3e546f923813acac0de525b083043c2e614ee38 EXTRACTED verified SHA 85dccdba7bb0eb05 canonical 0cc362caefad7d0f schema valid CABIND clean and sidecar unchanged across all selected paths. Merge #342 now before refreshing consumers.
 - 2026-12-20 08:18 PST KVPVR-SETTLE [CODEX-HANDOFF -> COORD] #342 merged 6a0a1b3e220a. All 3 adopted C5 files verified twice. 6 live record and schema tests passed. Use refreshed runtime carrying 6a0a1b3e220a or later for C5. Existing scratch overlays, .cow-upper and kit_wave unchanged. #267 remains draft pending routed proof.
+
+## 2026-12-20 16:20:42 UTC
+
+REGISTER private T72-combo epyc13 CODEX-LEAF-1220/t72-combo 96 GiB 8 threads via strict ot-run no spill, LAYER_PROBE DO_NOT_COUNT OT_AUTO_EXPORT=0. VS trial final overflow 5001 of which 4913 on M6/8/10. Visual review shows late 2D concentration by m11/m14 in east. Test partitioned VP staging retaining VS alignment. No change to counted kit.
+#267 probes private only on epyc13 CODEX-267-1220. Hold remains pending PG and DRT evidence. LEPE 29 powered, BK metadata absent, investigating 5 potential unpowered macros.
+
+## 2026-12-20 16:21:46 UTC
+
+EXTRACTED T72-combo preflight, exact replay and four negative checks passed. Archive at lanes/evidence/CODEX-R88-1220/t72-combo.tgz.
+aedda8365a8e9ece45ba14540bd55daabbac71632cb444a637dedbc4788224be  visual/t72-combo.tgz
