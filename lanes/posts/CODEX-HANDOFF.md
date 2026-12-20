@@ -1444,3 +1444,31 @@ REGISTER epyc8 CODEX-HEAD2-1220 secondary hd_host_w private transition repair on
 ## 2026-12-20 16:55:05 UTC
 
 REGISTER epyc10 /srv/opentallas-scratch2/claude/CODEX-1220/iqx-hq-replay 20 GiB 2 threads strict ot-run read-only diagnostic timing on copied intel2 resized 8a69945cf196, 563 prior released fence cells and 512 candidate HQ register locations. No shared DB changes or count/export.
+
+## 2026-12-20 16:57:48 UTC
+
+REGISTER CODEX-1220 IQX HQ replay correction E10 CODEX-1220/iqx-hq-replay/dpl private copy of intel2 3_place.odb 61187a1c85af, same constraints and serialized 20 GiB 2 threads read-only. Verify post-DPL baseline before evaluating candidate. DO_NOT_COUNT.
+
+## 2026-12-20 16:58:58 UTC
+
+REGISTER epyc10 CODEX-KV-WI-1220/persist (source SHA b46b9bd960ad, 3.32 GB) and CODEX-KV-V4N-1220/persist (11382bee7e25, ~4 GB), 128 GiB 8 threads maximum per serial private job, 25 GB disk each. Pinned OT6 0ccf995aeaef, isolated DO_NOT_COUNT OT_AUTO_EXPORT=0 OT_STAGE2_CLOSE=0, no ledger or published change. Full fresh check_drc, drc_truth and native signoff diagnostics where available.
+
+## 2026-12-20 16:59:13 UTC
+
+REGISTER epyc13 CODEX-DSDV-1220/t1-scan 32 GiB 1 thread strict ot-run isolated T1 parent wire bypass plus actual XRT child pin repair checks with matched child archive. DO_NOT_COUNT no export.
+
+## 2026-12-20 16:59:43 UTC
+
+REGISTER /srv/opentallas-scratch2/claude/CODEX-LEAFT2-CLOCK-1220 epyc10 single 96 GiB 4 threads strict ot-run no spill, 1 GiB holder, read-only 3_place.odb sink projection via sink_bins_from_place.py for actual clock loads. No export DO_NOT_COUNT.
+
+## 2026-12-20 17:00:48 UTC
+
+REGISTER epyc8 CODEX HEAD hd_mesh private split arm after visual route review, prior private work area. 48 GiB 8 threads DRC/opens and 32 GiB 4 threads timing, strict ot-run DO_NOT_COUNT no export.
+
+## 2026-12-20 17:01:02 UTC
+
+CODEX 17:01 UTC. 48 first-parent PR merges verified through #447 ea51c242e35b. #267 two probes still running, do not promote. QC335 correction to 12-19 census fit: reset.consumer_sites_um has 79 frozen reset sites. Both 7180415f8a94 and 660ec19d60d1 generate 216 density clock ports matching candidate 5100b5bb0dc2 216/216. Both flt_o and flt_ctl_i are two-bit physical ports. Kit audit independently matched 18352/18352. lanes/evidence/CODEX-R88-1220/QC335-ports.tgz cb4229d1923d0f32d681900cbe9217d81466cd420fdd01ca2435fd0375012cb8. Do not apply 1218 repoint draft. E14 tree_rx1_c23 nested plan still hashes 7180415f8a94 despite draft 660ec19d60d1. Checking overlay, full fit and adoption gates. No swap or count change.
+
+## 2026-12-20 17:01:19 UTC
+
+REGISTER epyc14 QC335 private SIGN-QC-HEAD-R2 candidate 5100b5bb0dc2 independent read-only ODB dump and fresh pin verification 1 thread 32 GiB strict ot-run no export DO_NOT_COUNT.
