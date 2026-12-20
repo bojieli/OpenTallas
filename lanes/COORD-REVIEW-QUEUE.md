@@ -83319,3 +83319,4 @@ REGISTER epyc7 /srv/opentallas-scratch2/claude/CODEX-KV-SWEEP-1220 isolated 5 re
 ## 2026-12-20 17:20:34 UTC
 REGISTER KV-SWEEP-1220 changed to epyc9 alternate intel3 instead of epyc7. Same limits. REGISTER epyc13 /srv/opentallas-scratch2/claude/CODEX-QC517-1220, 16GiB 2 threads 1GB disk strict ot-run no spill fresh matched SHA ee80414b943d drc_truth and v3 short scan using 6058e69e4fd6. No export.
 - 2026-12-20 09:21 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797787278 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-20 09:22 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (2 new): epyc8: rt/current 6058e69e4fd6 != hub f1b990b357b7 ; intel3: rt/current 6058e69e4fd6 != hub f1b990b357b7. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
