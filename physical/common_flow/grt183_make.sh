@@ -29,6 +29,44 @@ fi
 # 'estimate_parasitics -global_routing' (long-branch pass on GRT RC).  Opt-outs live in the Tcl (OT_CLK_LEAF_REPEAT=0,
 # OT_CLK_LEAF_GRT=0 from config.mk); without the kit file nothing is patched.
 SD=$(dirname "$S")
+# Keep detailed-placement checks and timing summaries while deferring the two
+# clock-period reports on high-clock-count designs. Patch only the container.
+if grep -Eq '^export OT_DPL_DEFER_PERIOD_REPORTS[[:space:]]*=[[:space:]]*1[[:space:]]*$' "$W/config.mk" 2>/dev/null; then
+  if grep -Eq '^export OT_SKIP_PRECTS_METRICS[[:space:]]*=[[:space:]]*1[[:space:]]*$' "$W/config.mk"; then
+    echo 'OT_DPL_DEFER_PERIOD_REPORTS conflicts with OT_SKIP_PRECTS_METRICS' >&2
+    exit 2
+  fi
+  python3 - "$SD/report_metrics.tcl" <<'OT_DPL_PERIOD_PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+text = path.read_text()
+signature = 'proc report_metrics { stage when { include_erc true } { include_clock_skew true } } {\n'
+original = '  report_clock_min_period -include_port_paths >> $filename\n  report_fmax_metric\n'
+replacement = '''  if {$stage eq "3" && $when eq "detailed place" &&
+      [info exists ::env(OT_DPL_DEFER_PERIOD_REPORTS)] && $::env(OT_DPL_DEFER_PERIOD_REPORTS) eq "1"} {
+    report_puts "OT_DPL_PERIOD_REPORTS_DEFERRED detailed place omitted period and Fmax reports"
+    puts "OT_DPL_PERIOD_REPORTS_DEFERRED detailed place"
+  } else {
+    report_clock_min_period -include_port_paths >> $filename
+    report_fmax_metric
+  }
+'''
+if text.count(signature) != 1:
+    raise SystemExit("unsupported report_metrics signature")
+rest = text.split(signature)[1]
+body = rest.split("\n}", 1)[0] + "\n"
+if "OT_DPL_PERIOD_REPORTS_DEFERRED" in text:
+    if body.count(replacement) != 1 or text.count("OT_DPL_PERIOD_REPORTS_DEFERRED") != 2 or original in text:
+        raise SystemExit("inconsistent detailed placement period patch")
+elif body.count(original) == 1 and text.count(original) == 1:
+    path.write_text(text.replace(original, replacement))
+else:
+    raise SystemExit("unsupported detailed placement period report commands")
+OT_DPL_PERIOD_PY
+  [ "$?" = 0 ] || exit 2
+fi
 # Optional pre-CTS summaries only.  Independent cell/geometry/hold/signoff gates and stages 4+ remain intact.
 # Enabled in a new kit's config, never by changing a running job or the ORFS image on the host.
 if [ -f "$SD/report_metrics.tcl" ] && grep -Eq '^export OT_SKIP_PRECTS_METRICS[[:space:]]*=[[:space:]]*1[[:space:]]*$' "$W/config.mk" 2>/dev/null; then

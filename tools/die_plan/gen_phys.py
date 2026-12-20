@@ -5489,6 +5489,15 @@ def tap_reset_span_exports(t):
     return ["export OT_TAP_RESET_SPAN_GUARD = 1"]
 
 
+def detailed_place_period_exports():
+    enabled = os.environ.get("OT_DPL_DEFER_PERIOD_REPORTS", "0")
+    if enabled == "0":
+        return []
+    if enabled != "1" or os.environ.get("OT_SKIP_PRECTS_METRICS") == "1":
+        raise ValueError("OT_DPL_DEFER_PERIOD_REPORTS requires 0 or 1 and conflicts with OT_SKIP_PRECTS_METRICS")
+    return ["export OT_DPL_DEFER_PERIOD_REPORTS = 1"]
+
+
 def tap_span_exports(t):
     """COORD 11-19 sink region rule: plan clock.tap_span_um (or the gen env OT_TAP_SPAN_UM, which wins, as OT_TAP_MAX_SINKS does)
     -> config.mk OT_TAP_SPAN_UM.  Neither set: no line, kits unchanged (clock_taps.tcl then only REPORTS against 300 um)."""
@@ -10012,6 +10021,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
            # net by net and restarts its 30 iterations each time.  CTS_ARGS replaces the ORFS argument list, so this is
            # the logged default list plus the flag.
            *cts_ndr_lines(),
+           *detailed_place_period_exports(),
            # Opt-in for new forms: suppress redundant ORFS summaries before CTS only.
            # Explicit synthesis/geometry/hold checks and stages 4+ reports are unchanged.
            *(["export OT_SKIP_PRECTS_METRICS = 1"]
