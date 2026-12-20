@@ -82802,3 +82802,4 @@ QC328 resume6 passed both preflights, refused at heavy stagger before placement 
 a62ac5e7444652b6bef65fd90a30b504f5be5c2d0f4a606de4191940d3832e59  HEAD-tile-launch.tgz
 41a621433a208d112481de823226cb7f88b28778f15ef973519e5707d58b0b80  HEAD-J301-phase.tgz
 f9cf6ecba57463b3a8559a3c44bc3a7619624781719afab13dcd261d72f47a36  head-mid60.tgz
+- 2026-12-20 08:00 PST FLEET epyc8 disk 08:00 PST: 95% used, 437 GB free
