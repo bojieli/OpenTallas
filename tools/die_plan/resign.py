@@ -467,7 +467,7 @@ def antenna_record(a):
         raise ResignError('--bound-antenna needs --auto, --routed-db, --source-record and DB hashing')
     tools = Path(a.tools).resolve()
     try:
-        for n in ('route_bind', 'post_edit_drc', 'route_geom', 'route_prehook', 'route_rule'):
+        for n in ('signoff', 'route_bind', 'post_edit_drc', 'route_geom', 'route_prehook', 'route_rule'):
             if sha256(tools / (n + '.py')) != tag_file_sha(a.repo, a.tag, 'tools/die_plan/' + n + '.py'):
                 raise ResignError('unverified antenna verifier: ' + n)
         # route_bind imports its sibling modules. Never accept a verifier from another checkout.
@@ -475,13 +475,45 @@ def antenna_record(a):
         try:
             sys.path.insert(0, str(tools))
             import route_bind as rb
+            import signoff as so
         finally:
             sys.path[:] = saved
-        if any(Path(m.__file__).resolve().parent != tools for m in (rb, rb.PED, rb.G, rb.RP, rb.RULE)):
+        if any(Path(m.__file__).resolve().parent != tools for m in (so, rb, rb.PED, rb.G, rb.RP, rb.RULE)):
             raise ResignError('wrong antenna verifier directory')
-        return verified_antenna(rb, a.routed_db, a.source_record, *a.bound_antenna)
+        witness = verified_antenna(rb, a.routed_db, a.source_record, *a.bound_antenna)
+        witness['route_metrics_sha256'] = route_metrics_digest(so, a.routed_db)
+        return witness
     except (OSError, ImportError, UnicodeError, ValueError, KeyError, TypeError, AttributeError) as exc:
         raise ResignError('invalid bound antenna evidence: %s' % exc) from exc
+
+
+def route_metrics_digest(so, odb):
+    """Check native metrics before record fallback, including antenna-only metrics without DRC."""
+    disc = so.discover(Path(odb).resolve().parent)
+    if Path(disc['odb']).resolve() != Path(odb).resolve():
+        raise ResignError('routed DB differs from sign-off discovery')
+    path = disc['metrics'].get('5_2_route.json')
+    if not path:
+        return None
+
+    def unique(pairs):
+        if len(dict(pairs)) != len(pairs):
+            raise ResignError('ambiguous duplicate route metrics')
+        return dict(pairs)
+
+    raw = Path(path).read_bytes()
+    metrics = json.loads(raw, object_pairs_hook=unique)
+    if not isinstance(metrics, dict):
+        raise ResignError('malformed route metrics')
+    for key in ('detailedroute__antenna__violating__nets', 'detailedroute__antenna__violating__pins'):
+        if key in metrics and (type(metrics[key]) is not int or metrics[key] != 0):
+            raise ResignError('nonzero or malformed native antenna count')
+    # Sign-off only consumes --record when the native route DRC field is absent.
+    if 'detailedroute__route__drc_errors' in metrics:
+        raise ResignError('native route DRC present, antenna replay unavailable')
+    if so.route_counts(disc)['antenna_nets'] not in (None, 0):
+        raise ResignError('native antenna evidence conflicts with replay')
+    return hashlib.sha256(raw).hexdigest()
 
 
 def verified_antenna(rb, routed_db, source_record, source_sha, receipt_sha, log, log_sha):
@@ -625,6 +657,8 @@ def main(argv=None):
                     except Exception as e:
                         raise ResignError('no sign-off record (%s)' % e)
                     if a.bound_antenna:
+                        if antenna_record(a) != witness:
+                            raise ResignError('antenna inputs changed during sign-off')
                         signoff_sha = sha256(Path(a.out) / 'signoff/signoff.json')
                         check_antenna_binding(so_rec, witness['odb_sha256'], witness['evidence'])
                         if (so_rec['inputs'].get('record') != str(record)

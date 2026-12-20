@@ -34,6 +34,7 @@ def replay(tmp_path):
     tools = Path(rb.__file__).parent
     repo = tmp_path / 'manifest.json'
     files = {'tools/die_plan/' + Path(m.__file__).name: resign.sha256(m.__file__) for m in (rb, rb.G, rb.RULE, rb.RP, rb.PED)}
+    files['tools/die_plan/signoff.py'] = resign.sha256(tools / 'signoff.py')
     repo.write_text(json.dumps(dict(schema=resign.MANIFEST_SCHEMA, commit='a'*40, tag='flow-20261210-ei-head', files=files)))
     return SimpleNamespace(auto=True, no_db_hash=False, routed_db=odb, source_record=parent, tools=tools,
                            tag='flow-20261210-ei-head', repo=repo,
@@ -156,3 +157,46 @@ def test_automatic_replay_checks_outputs_before_provenance(replay, monkeypatch, 
     assert prov.exists() == (not change)
     if not change:
         assert resign.load(prov)['bound_antenna'] == resign.load(out / 'antenna.json')
+
+
+@pytest.mark.parametrize('value', [3, -1, 0.5, False, None, '0', [], {}])
+def test_native_antenna_without_drc_cannot_be_overwritten(tmp_path, value):
+    import signoff
+
+    base = tmp_path / 'results/asap7/tiny/base'
+    base.mkdir(parents=True)
+    a = replay.__wrapped__(base)
+    metrics = tmp_path / 'logs/asap7/tiny/base/5_2_route.json'
+    metrics.parent.mkdir(parents=True)
+    metrics.write_text(json.dumps({'detailedroute__antenna__violating__nets': value}))
+    disc = signoff.discover(signoff.find_base(tmp_path), kit=tmp_path)
+    if value == 3:
+        assert signoff.route_counts(disc)['antenna_nets'] == 3
+    with pytest.raises(resign.ResignError, match='native antenna'):
+        resign.antenna_record(a)
+
+
+def test_native_zero_metric_and_metric_drift(tmp_path):
+    import signoff
+
+    base = tmp_path / 'results/asap7/tiny/base'
+    base.mkdir(parents=True)
+    a = replay.__wrapped__(base)
+    metrics = tmp_path / 'logs/asap7/tiny/base/5_2_route.json'
+    metrics.parent.mkdir(parents=True)
+    key = 'detailedroute__antenna__violating__nets'
+    metrics.write_text(json.dumps({key: 0}))
+    witness = resign.antenna_record(a)
+    record = tmp_path / 'antenna.json'
+    record.write_text(json.dumps(witness))
+    disc = signoff.discover(signoff.find_base(tmp_path), kit=tmp_path, record=record)
+    assert signoff.route_counts(disc)['antenna_nets'] == 0
+    assert witness['route_metrics_sha256'] == resign.sha256(metrics)
+    for malformed in ('[]', '{', '{"%s":1,"%s":0}' % (key, key), json.dumps({key: 1}),
+                      json.dumps({key: 0, 'detailedroute__antenna__violating__pins': 1}),
+                      json.dumps({key: 0, 'detailedroute__route__drc_errors': 1})):
+        metrics.write_text(malformed)
+        with pytest.raises(resign.ResignError):
+            resign.antenna_record(a)
+    metrics.unlink()
+    assert resign.antenna_record(a) != witness
