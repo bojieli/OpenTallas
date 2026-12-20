@@ -84902,3 +84902,5 @@ QC328 EAST PLACE intel3 96G 8T b83b2e67bc15d942eaad4e23e201a1f081a556d053c191826
 - 2026-12-20 13:44 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 81 GB of 1007, scratch2 free 504 GB, load 369.72 (hw threads 112), job threads ?/?. Redirect the next launches.
 - OPS-LANE 13:45 PST trend: intel3 scratch2 316786 MB.
 - 2026-12-20 13:45 PST NOTICE [NOPROG-WATCHDOG -> SIGNOFF-CENSUS] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/SIGNOFF-CENSUS/restage/restore/ot_s81sl_leaf__t16/kit (intel2 oth-ubuntu-49171-1797698894 stage2_queue.signoff-census, job 12.1 h): no new non-iteration log line for 12.0 h; last meaningful line 12.0 h ago (14/14 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-49171-1797698894 <why>.
+- OPS-LANE 13:45 PST trend: epyc10 scratch2 537839 MB (floor 50 GB), epyc14 scratch2 1783641 MB (floor 150 GB).
+- OPS-LANE 13:45 PST epyc13 canary 256 MB dsync: 6.290428156 s
