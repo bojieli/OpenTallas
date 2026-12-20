@@ -84520,3 +84520,6 @@ TAKING CODEX-v4ne local 512MiB 1T iverilog and Yosys RTL latency proof with >32G
 - 2026-12-20 12:09 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 84 GB of 1007, scratch2 free 442 GB, load 355.58 (hw threads 112), job threads ?/?. Redirect the next launches.
 - OPS-LANE 12:09 PST trend: intel3 scratch2 413760 MB.
 - 2026-12-20 12:10 PST FLEET epyc8 disk 12:10 PST: 96% used, 299 GB free
+- OPS-LANE 12:11 PST epyc13 canary 256 MB dsync: 265.849148664 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
+## 2026-12-20 20:11:22 UTC
+REGISTER E9 CO1 continued serial existing 32GiB 2T slot. Private full parent drt::check_drc then H2 child route and signoff test using established physical plan M5 limit protecting parent occupancy, fresh guards and capacity plus active commitments. No stack policy edits, no release or count change.
