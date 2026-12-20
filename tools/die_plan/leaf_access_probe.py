@@ -18,17 +18,19 @@ from pathlib import Path
 # measured revisions. Never pick up a new abstract without re-measurement.
 VIEWS = {
     "ot_s81sl_vn_b_tpl.lef": (
-        "hq_d[17]", (0, 63696, 221, 63816),
+        {"hq_d[17]": (0, 63696, 221, 63816), "hq_d[2]": (0, 60528, 227, 60648)},
         "a03581d54e191db3bd490575e680c76ebf82c8de273abaa357bf472af5825e81",
-        "1bda12420ba451abb8ac1e21403a168d13a46c6bdda9bdfaf634d3656b863963"),
+        "1f6b44b2753b5890eaab494e6f980b92d179173b2632fa4f0b9c1e4db835cc60"),
     "ot_s81sl_vq_tpl.lef": (
-        "u[245]", (172633, 115632, 172800, 115752),
+        {"u[245]": (172633, 115632, 172800, 115752)},
         "af4495c8cafb1ca6590ad92d8f37971800e33099d79b3e20e9e5a357fe8d2b15",
         "c50f764dd1adfd45c74ed20312d2f0deb52ea6eb4da6c52e11d61a793e331741"),
     "ot_s81sl_vs.lef": (
-        "u[252]", (0, 165456, 227, 165576),
+        {"u[252]": (0, 165456, 227, 165576), "u[253]": (0, 165744, 185, 165864),
+         "u[254]": (0, 165936, 467, 166056), "um_i[1]": (0, 167088, 227, 167208),
+         "x_wd[3]": (0, 62832, 179, 62952)},
         "1f4e20cb383c30a1b323232ff57656a9900358cdc356b59b5f6324f1fa7afbfc",
-        "0fc71ceab5b18c45f1deb714d6dac0d0d0ce9089125b01dd7ca467c196c712d0"),
+        "84905a9a2a2ba9dbf0e3825cf546588e045bb5a2d52c6358eb1f5899075c99e2"),
 }
 
 
@@ -43,14 +45,16 @@ def patch(src, rect):
 def build(macros, out):
     changes = {}
     result = {}
-    for name, (pin, rect, before, after) in VIEWS.items():
+    for name, (windows, before, after) in VIEWS.items():
         src = (macros / name).read_bytes()
         if sha256(src).hexdigest() != before:
             raise ValueError(f"{name}: unexpected source LEF")
-        result[name] = patch(src, rect)
+        result[name] = src
+        for rect in windows.values():
+            result[name] = patch(result[name], rect)
         if sha256(result[name]).hexdigest() != after:
             raise ValueError(f"{name}: unexpected output LEF")
-        changes[name] = dict(pin=pin, m4_obs_nm=rect, input_sha256=before, output_sha256=after)
+        changes[name] = dict(m4_obs_nm=windows, input_sha256=before, output_sha256=after)
     out.mkdir()
     (out / "DO_NOT_COUNT").write_text("pin access experiment\n")
     for name, content in result.items():

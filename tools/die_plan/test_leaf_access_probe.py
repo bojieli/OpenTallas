@@ -25,7 +25,7 @@ def test_only_adds_an_obstruction(tmp_path, monkeypatch):
     lef = tmp_path / "x.lef"
     out = tmp_path / "out"
     monkeypatch.setattr(probe, "VIEWS", {
-        "x.lef": ("y", rect, sha256(src).hexdigest(), sha256(new).hexdigest())})
+        "x.lef": ({"y": rect}, sha256(src).hexdigest(), sha256(new).hexdigest())})
     lef.write_bytes(src + b"\n")
     with pytest.raises(ValueError, match="unexpected source"):
         probe.build(tmp_path, out)
@@ -48,8 +48,16 @@ def test_openroad_access(tmp_path, vn_y, vq_x, vq_y):
     kit = Path(os.environ["LEAF_ACCESS_KIT"]).resolve()
     candidate = tmp_path / "candidate"
     probe.build(kit / "macros", candidate)
-    # Match macro_place.tcl for t8/t72. Only the three affected nets are
-    # connected. This isolates access from parent routing and power straps.
+    # Single-terminal nets exercise every non-PG pin independently of the
+    # parent. A failing pin can hide subsequent failures on the same macro.
+    nets = []
+    for inst, filename in zip(("vn", "vq", "vs"), probe.VIEWS):
+        src = (kit / "macros" / filename).read_text()
+        for pin in re.findall(r"^  PIN (\S+)", src, re.MULTILINE):
+            if pin not in {"VDD", "VSS"}:
+                nets.append(f"- n{len(nets)} ( {inst} {pin} ) ;")
+    assert len(nets) == 4191
+    net_text = "\n".join(nets)
     (tmp_path / "probe.def").write_text(f"""VERSION 5.8 ;
 DESIGN top ;
 UNITS DISTANCE MICRONS 1000 ;
@@ -59,15 +67,8 @@ COMPONENTS 3 ;
 - vq ot_s81sl_vq + FIXED ( {vq_x} {vq_y} ) S ;
 - vs ot_s81sl_vs + FIXED ( 363012 423396 ) S ;
 END COMPONENTS
-PINS 3 ;
-- A + NET A + DIRECTION OUTPUT + LAYER M4 ( -60 -12 ) ( 60 12 ) + FIXED ( 1199940 {vn_y+109044} ) N ;
-- B + NET B + DIRECTION INPUT + LAYER M4 ( -60 -12 ) ( 60 12 ) + FIXED ( 60 {vq_y+13908} ) N ;
-- C + NET C + DIRECTION OUTPUT + LAYER M4 ( -60 -12 ) ( 60 12 ) + FIXED ( 1199940 430680 ) N ;
-END PINS
-NETS 3 ;
-- A ( PIN A ) ( vn hq_d[17] ) ;
-- B ( PIN B ) ( vq u[245] ) ;
-- C ( PIN C ) ( vs u[252] ) ;
+NETS {len(nets)} ;
+{net_text}
 END NETS
 END DESIGN
 """)
@@ -78,9 +79,9 @@ END DESIGN
           "set_routing_layers -signal M2-M11\npin_access\n")
 
     def run(views):
-        return subprocess.run(["openroad", "-no_init", "-threads", "1", "-exit", "probe.tcl"],
+        return subprocess.run(["openroad", "-no_init", "-threads", "4", "-exit", "probe.tcl"],
                               cwd=tmp_path, env=dict(os.environ, KIT=str(kit), VIEWS=str(views)),
-                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=120)
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=300)
 
     before = run(kit / "macros")
     assert before.returncode != 0, before.stdout
