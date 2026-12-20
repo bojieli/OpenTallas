@@ -343,3 +343,21 @@ EXTRACTED H6 kv3_hgi_v8 attempt epyc10 CODEX-HGI-1220/v8m11/otrun.log:18–20 ex
 EXTRACTED H6 pv_v3 epyc13 CODEX-H6-1220/gen/kv3_pv_v3/run_grt.log:14152 M9 iteration 8 overflow 3290190. Docker dpkit-kv3_pv_v3-2112310 memory.peak 56273166336 bytes at 08:23 UTC, M11 Docker peak still unverified. Do not use launcher memory.
 ESTIMATE ubuntu ~/codex1220/kv/spatial/repairs/{soft,s1935.372}-{M9,M11}.log:7. Stock routecut assigns M9 zero density. Using GRT-derived upper layer densities from epyc13 CLOSURE-KV/c5_v3_reband_m11/gen/kv3_pv_v3/run_grt.log:13041–43 and M9 :13131 on the same GP, soft M9 312398, M11 233210. Hard W672 proxy (1935.372,239.772) estimates zero both. Optimistic M10/11 obstruction maps empty, three control nets omitted. verify.log:1–6 E resized_from keepout conflicts despite physical gap 4.752 µm. 38 direct FIRM conflicts, 84 within 4.32, taps 35 and 40. No adoption.
 ESTIMATE HEAD tE0o0 to tE0o1 model 5/4 pads leave 588 internal misses unchanged, FF min −199.885. Advancing fclk worsens these. ubuntu ~/codex1220/timing/hd/boundary/pairInternal/report.txt:1–14. No clock change recommended on this evidence.
+
+## 2026-12-20 08:27:08 UTC
+
+REGISTER HEAD PAIR-LATE15, private epyc9 CODEX-HD-TT-1220/pairLate. Two ot-run allocations 32 GB/4 threads each, FF and TT. Worst tE0o0→tE0o1 isolated parent 15×BUFx4_ASAP7_75t_R in fclk wire and 12×HB4 per data / 11×HB4 per sideband, 6840 cells total. No tile clock, constraint, route or live source edit. Compare against verified 5/4 control, 569 seam bits, 2417 pairs, 588 target paths, register D pins and clock slew. ESTIMATE FF seam +49 / downstream +46 ps, TT seam +318 / downstream bound +134 ps. Reject hold/setup failure or inadequate coverage. Arm plus one tuned variant if needed. DO_NOT_COUNT.
+REGISTER HEAD PAIR-FCLK-MAX epyc9 CODEX-HD-TT-1220/pairMax single 32 GiB 4 threads TT STA with same 5/4 control. ESTIMATE restricting startpoints to receiver fclk flops will resolve all 568 obscured max paths. Falsify with incomplete coverage. No route, clock changes or export.
+
+## 2026-12-20 08:28:40 UTC
+
+REGISTER H9 epyc13 CODEX-COLL-1220 private 8 GB differential 1048 clip. New adjacent-data control moving u_bound.u_cland_tl_st_wi_i/u_ring.dch[10].u_dsel/y_c[28], plus combined M4 detour on existing clock only. EXTRACTED prior M6 attempt rejected on two new V5.M6.AUX.2 violations ubuntu ~/codex1220/coll/escape/delta.txt:1–3. ESTIMATE no additional full-deck marker, reject any new marker, connectivity loss or default-spacing regression. No live changes, no timing/DRC credit.
+
+## 2026-12-20 08:29:21 UTC
+
+EXTRACTED diagnostic epyc9 CODEX-HD-TT-1220/pairMax submit.log:4–10 unit oth-ubuntu-2131636-1797755267 exit 0. ESTIMATE pair 5/4 reference, all 588 forwarded launches isolated, 568 previously obscured by local launch have min TT setup +832.054 ps. 240 tile pairs projected from recovered kit259 offsets now have 209 clear at zero guard and 31 FF misses, no TT misses. ~/codex1220/timing/hd/boundary/pairMax/output:1–6. No die RC/CPPR evidence.
+REGISTER HEAD PAIR-LATE-ALL epyc9 CODEX-HD-TT-1220/pairLateAll up to 4 concurrent 32 GiB 4-thread ot-run jobs after admission. Apply ~/codex1220/timing/hd/boundary/pairLate/tuned.tsv rows 3–12 in isolation at recovered offsets. ESTIMATE remaining ten extreme links all clear 569 seam and 588 downstream FF/TT checks, no newly negative internal timing vs same-offset control. Reject misses or incomplete checks. DO_NOT_COUNT, no clock or route adoption.
+
+## 2026-12-20 08:30:06 UTC
+
+REGISTER HEAD PAIR-LATE3 epyc9 CODEX-HD-TT-1220/pairLate3 unique tE5o7→tE5o8 offsets on two extracted hd_tile copies. Two 16 GiB 4-thread jobs via ot-run, arm and control serial per corner. 3 BUFx4 on forwarded branch, 6/5 HB4 on data/sideband. ESTIMATE worst downstream requirement among 20 moderate FF hold links is 29.371 ps per pairMax/links_checked.tsv. Expect FF hold +18 ps and TT setup positive on 569 seam and 588 downstream pins, no new negative register D pins. Reject incomplete coverage, negative slack or regression. No shared changes, export or signoff credit.
