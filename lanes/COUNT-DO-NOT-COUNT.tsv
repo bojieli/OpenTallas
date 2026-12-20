@@ -1121,3 +1121,6 @@ epyc13:/srv/opentallas-scratch2/claude/CODEX-HDSPN-1220/rect/spn_sign	HOLD	Priva
 epyc13:/srv/opentallas-scratch2/claude/CODEX-HDSPN-1220/explicit/ctl_sign	HOLD	Codex private canary, never export 	2026-12-20
 epyc13:/srv/opentallas-scratch2/claude/CODEX-HDSPN-1220/explicit/spn_sign	HOLD	Codex private canary, never export 	2026-12-20
 epyc14:/srv/opentallas-scratch2/claude/CODEX-LEAF-1220/vem-bf16/gen/ot_s81sl_ve_m_vpins	HOLD	PRIVATE CHILD PIN TRIAL ONLY, NO EXPORT 	2026-12-20
+epyc9:/srv/opentallas-scratch2/claude/CODEX-DSDV-1220/xrt1-rf1	HOLD		2026-12-20
+epyc9:/srv/opentallas-scratch2/claude/CODEX-DSDV-1220/xrt1-rf1/m9	HOLD		2026-12-20
+epyc9:/srv/opentallas-scratch2/claude/CODEX-DSDV-1220/xrt1-rf1/m9/ot_s81sl_xrt1_rf1	HOLD		2026-12-20
