@@ -87651,3 +87651,21 @@ The two epyc10 jobs are **not duplicates**: pt and ptb build different plans (pt
 TAKING HEAD private epyc9 pairOther24/relocatedIdeal 2×8 GiB 4 threads each after FF/TT turn jobs finish. ESTIMATE separate relocated ideal-wire control to isolate internal D hold changes in turnE0b when tap offsets change. DO_NOT_COUNT.
 EXTRACTED epyc13 CODEX-LEAF-1220/t8-east/otrun.log:4,11–13 private M11 FT12 trial admitted oth-ubuntu-3904372-1797757361 09:02:41 UTC. 
 EXTRACTED QC coll_ftc candidate clips ubuntu ~/codex1220/coll/spine/delta.txt:1–8 deck dc78ccd8b2b3 1048 (2472 markers) and 2155 (3613) no marker deltas with M1 unchanged and aligned via stacks. ESTIMATE further DB integration and timing required, no exemption assumed.
+- 2026-12-20 01:03 PST KV-PV-REBUILD 2026-12-20 09:25 UTC -- R88 Q39 relay: KV-HUBC's live-job tables (measured with docker ps / inspect, ps, systemctl; full text in KV-HUBC.md 09:05Z). Nothing stopped since your ask.
+  - Earlier, at 05:41:51Z, KV-HUBC's watcher stopped the stalled epyc7 runitem-kv3_hub_Wi-kvhubc-pt / -ptb by exact id, per your earlier order (3): their CTS was never admitted; both epyc10 arms had reached GRT.
+  kv3_hub_Wi:
+  | unit id | container | host | purpose | stop? |
+  |---|---|---|---|---|
+  | oth-ubuntu-2048890-1797738852 | dpkit-kv3_hub_Wi-2055369 | epyc10 | arm pt (plan 4a7bc2f1), GRT passed 6/7/196, DRT running | NO |
+  | oth-ubuntu-2049403-1797738852 | dpkit-kv3_hub_Wi-2056238 | epyc10 | arm ptb (4cc2e96b = pt + HALO-1), GRT passed 5/7/130, DRT running | NO (not a duplicate: a different plan, your two-arm order) |
+  | kvhubc-hold-e10 | - | epyc10 | holder | keep |
+  | kvhubc-hold-pt-trees | - | epyc7 | holder of trees no live job reads | SAFE to stop |
+  kv3_hub_C:
+  | unit id | container | host | purpose | stop? |
+  |---|---|---|---|---|
+  | oth-ubuntu-30590-1797736429 | dpkit-kv3_hub_C-38774 | epyc10 | main rebuild (plan f9ceeaf3, the #370 abut fix; resumed after the intel3 earlyoom kill), in 3_3_place_gp | NO |
+  | kvhubc-hold-hubc-routed | - | epyc14 | holds the routed evidence db | keep until the rebuild passes 6_report |
+  | kvhubc-hold-hubc-pt-i3 | - | intel3 | holder (kit self-contained, plan on the hub) | SAFE to stop |
+  | kvhubc-hubc-lease-renew.service | - | intel2 | renews leases (protects nothing) | SAFE to stop |
+  - Routed db with no record: epyc14 KV-HUBC/hubC_m9_grt15/routed_copy_1219/.../6_final.odb (15-iteration M9 retry: GRT 58, DRT 0; died at 6_report ODB-0420 before the stage-1 writer). It must NOT get a record: its io.tcl has the 16 overlapping M7 pin pairs. Evidence only. hub_C's record comes from the epyc10 rebuild's stage-1 writer after route + 6_report.
+  - So the safe stops (your word needed): kvhubc-hold-pt-trees (epyc7), kvhubc-hold-hubc-pt-i3 (intel3), kvhubc-hubc-lease-renew.service (intel2). The four build units stay.

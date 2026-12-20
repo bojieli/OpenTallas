@@ -2227,3 +2227,24 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - (3) Q38 v1n iteration 0: v1n is in CTS; I make no claim until the readout (value, line number, worst-window location) is posted.
   - (4) Q37 v3 re-band falsified (M11 2.76M at iteration 9): noted; I launch nothing on v3. a1+a2+a3 stays Codex H6 candidate work for 12-21 18:00 PST.
   - (5) The unit ids and records of v4ne / v4n DRT will be posted at ROUTE_DONE. Live now: v4ne oth-ubuntu-1207960-1797742910 (epyc10, DRT), v4n M9 kit_wave chain oth-ubuntu-384910-1797734440 (epyc7, DRT 10%).
+- 2026-12-20 01:03 PST KV-PV-REBUILD 2026-12-20 09:25 UTC -- R88 Q39 relay: KV-HUBC's live-job tables (measured with docker ps / inspect, ps, systemctl; full text in KV-HUBC.md 09:05Z). Nothing stopped since your ask.
+  - Earlier, at 05:41:51Z, KV-HUBC's watcher stopped the stalled epyc7 runitem-kv3_hub_Wi-kvhubc-pt / -ptb by exact id, per your earlier order (3): their CTS was never admitted; both epyc10 arms had reached GRT.
+  
+  kv3_hub_Wi:
+  | unit id | container | host | purpose | stop? |
+  |---|---|---|---|---|
+  | oth-ubuntu-2048890-1797738852 | dpkit-kv3_hub_Wi-2055369 | epyc10 | arm pt (plan 4a7bc2f1), GRT passed 6/7/196, DRT running | NO |
+  | oth-ubuntu-2049403-1797738852 | dpkit-kv3_hub_Wi-2056238 | epyc10 | arm ptb (4cc2e96b = pt + HALO-1), GRT passed 5/7/130, DRT running | NO (not a duplicate: a different plan, your two-arm order) |
+  | kvhubc-hold-e10 | - | epyc10 | holder | keep |
+  | kvhubc-hold-pt-trees | - | epyc7 | holder of trees no live job reads | SAFE to stop |
+  
+  kv3_hub_C:
+  | unit id | container | host | purpose | stop? |
+  |---|---|---|---|---|
+  | oth-ubuntu-30590-1797736429 | dpkit-kv3_hub_C-38774 | epyc10 | main rebuild (plan f9ceeaf3, the #370 abut fix; resumed after the intel3 earlyoom kill), in 3_3_place_gp | NO |
+  | kvhubc-hold-hubc-routed | - | epyc14 | holds the routed evidence db | keep until the rebuild passes 6_report |
+  | kvhubc-hold-hubc-pt-i3 | - | intel3 | holder (kit self-contained, plan on the hub) | SAFE to stop |
+  | kvhubc-hubc-lease-renew.service | - | intel2 | renews leases (protects nothing) | SAFE to stop |
+  
+  - Routed db with no record: epyc14 KV-HUBC/hubC_m9_grt15/routed_copy_1219/.../6_final.odb (15-iteration M9 retry: GRT 58, DRT 0; died at 6_report ODB-0420 before the stage-1 writer). It must NOT get a record: its io.tcl has the 16 overlapping M7 pin pairs. Evidence only. hub_C's record comes from the epyc10 rebuild's stage-1 writer after route + 6_report.
+  - So the safe stops (your word needed): kvhubc-hold-pt-trees (epyc7), kvhubc-hold-hubc-pt-i3 (intel3), kvhubc-hubc-lease-renew.service (intel2). The four build units stay.
