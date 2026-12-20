@@ -84973,3 +84973,15 @@ HEAD private c147 tile baseline in detailed routing. In paired TT after CTS the 
 - 2026-12-20 14:05 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] kvt2-flat-1212[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_kv_leaf__t2  export MAX_ROUTING_LAYER = M8 ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] LIVE
 - OPS-LANE 14:05 PST trend: intel3 scratch2 313096 MB.
 - 2026-12-20 14:05 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 75 GB of 1007, scratch2 free 502 GB, load 375.01 (hw threads 112), job threads ?/?. Redirect the next launches.
+- OPS-LANE 14:06 PST trend: epyc10 scratch2 551047 MB (floor 50 GB), epyc14 scratch2 1783160 MB (floor 150 GB).
+- OPS-LANE 14:06 PST epyc13 canary 256 MB dsync: 2.761339195 s
+- 2026-12-20 14:06 PST FLEET HOSTS TABLE 2026-12-20 14:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 173 / 1007 | 3450 | 285.56 / 96 | ? / ? | -
+  epyc8 | 497 / 1007 | 235 | 73.70 / 96 | ? / ? | -
+  epyc9 | 500 / 1007 | 1484 | 81.72 / 96 | ? / ? | -
+  epyc10 | 513 / 1007 | 538 | 60.66 / 96 | ? / ? | -
+  epyc13 | 550 / 1007 | 2752 | 77.72 / 96 | ? / ? | -
+  epyc14 | 681 / 1007 | 1741 | 14.12 / 96 | ? / ? | -
+  intel3 | 712 / 1007 | 305 | 44.45 / 112 | ? / ? | -
+  intel2 | 75 / 1007 | 502 | 375.01 / 112 | ? / ? | MEM<100GB

@@ -6855,3 +6855,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-20 13:34 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 201.627354100 s (samples 238.459618047,201.627354100,152.821841441, io PSI avg10/avg60 15.35 20.68) at 21:24Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
 - 2026-12-20 13:54 PST INFO [AUTO-CLEAN -> COORD] 4-hourly cleanup report: intel2 freed 93 GB, top writers 4 h: flow-canary 58 GB, COLUMNS-STAGE2 22 GB, moved 20 GB, SIGNOFF-CENSUS 8 GB, PLACE-S81-LEAF 2 GB | epyc7 freed 14 GB, top writers 4 h: COLUMNS-STAGE2 106 GB, SIGNOFF-CENSUS 8 GB, KV-PV-REBUILD 0 GB, ATTEND 0 GB, AUTO-CLOSE 0 GB | epyc8 freed 58 GB, top writers 4 h: CODEX-HEAD-TERM27657-1220 25 GB, flow-canary 24 GB, CODEX-SVCLO-1220 24 GB, COLUMNS-STAGE2 17 GB, CODEX-1220 16 GB | epyc9 freed 17 GB, top writers 4 h: KV-PV-STRAP 27 GB, CODEX-SVCHI-1220 21 GB, PLACE-S81-LEAF 20 GB, COLUMNS-STAGE2 18 GB, CODEX-DSDV-1220 8 GB | epyc10 freed 32 GB, top writers 4 h: KV-PV-REBUILD 23 GB, CODEX-KVC-1220 23 GB, CLOSURE-LEAF-COL 12 GB, CODEX-LEAFT2-CLOCK-1220 11 GB, explorer-store-r1 8 GB | epyc13 freed 7 GB, top writers 4 h: MERGED-DRC 26 GB, CODEX-1220 21 GB, CODEX-267-1220 16 GB, CODEX-S81-COL-S3C-1220 15 GB, CODEX-SVCLO-1220 6 GB | epyc14 freed 146 GB, top writers 4 h: CODEX-335-1220 25 GB, CODEX-DSDV-1220 24 GB, CODEX-SVCLO-1220 12 GB, CODEX-1220 12 GB, CODEX-QC333-1220 10 GB | intel3 freed 8 GB, top writers 4 h: KV-PV-REBUILD 20 GB, CODEX-SVCHI-1220 16 GB, CODEX-SVCLO-1220 13 GB, CODEX-KVC-PAIR-1220 8 GB, SIGNED-DRC-SWEEP2 7 GB | FAILED UNITS: none
 - 2026-12-20 14:05 PST HOST-REPORT 2026-12-20 14:05 | tolera L361.77/112 units0 free503G | loved- L284.32/96 units29 free3451G | outgoi L77.63/96 units34 free236G | renewe L84.98/96 units37 free1485G | civil- L60.07/96 units32 free539G | mighty L76.29/96 units52 free2753G | exact- L14.77/96 units33 free1742G | helped L44.94/112 units22 free306G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-20 14:06 PST FLEET HOSTS TABLE 2026-12-20 14:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 173 / 1007 | 3450 | 285.56 / 96 | ? / ? | -
+  epyc8 | 497 / 1007 | 235 | 73.70 / 96 | ? / ? | -
+  epyc9 | 500 / 1007 | 1484 | 81.72 / 96 | ? / ? | -
+  epyc10 | 513 / 1007 | 538 | 60.66 / 96 | ? / ? | -
+  epyc13 | 550 / 1007 | 2752 | 77.72 / 96 | ? / ? | -
+  epyc14 | 681 / 1007 | 1741 | 14.12 / 96 | ? / ? | -
+  intel3 | 712 / 1007 | 305 | 44.45 / 112 | ? / ? | -
+  intel2 | 75 / 1007 | 502 | 375.01 / 112 | ? / ? | MEM<100GB
