@@ -83569,3 +83569,6 @@ REGISTER E10 CODEX-SVCHI-1220/dplall6 plus dplall1, 32GB 4T each, <8GB disk each
   intel2 | 122 / 1007 | 500 | 362.11 / 112 | ? / ? | -
 ## 2026-12-20 18:03:08 UTC
 REGISTER E10 /srv/opentallas-scratch2/claude/CODEX-KVC-1220/soft 64 GiB 8 threads 12 GiB disk private exact checkpoint comparison using region guidance, strict no spill no export after resource slot available, queue behind active runs. S81-current-r07.tgz verified and posted.
+- 2026-12-20 10:03 PST FLEET load table: 2026-12-20T18:03:38Z | intel2 358.63/112 118GB MemAvailable, disk 86% used | epyc7 344.30/96 58GB MemAvailable, disk 54% used | epyc8 74.03/96 597GB MemAvailable, disk 95% used | epyc9 101.02/96 572GB MemAvailable, disk 78% used | epyc10 85.78/96 364GB MemAvailable, disk 93% used | epyc13 97.28/96 442GB MemAvailable, disk 62% used | epyc14 20.32/96 641GB MemAvailable, disk 73% used | intel3 66.47/112 619GB MemAvailable, disk 88% used
+## 2026-12-20 18:03:18 UTC
+REGISTER E8 CODEX-HEAD2-1220/evidence 24 GiB 4t antenna check, exact candidate comparison and clean view inputs. Subsequent official minimal signoff 64 GiB 8t OT_AUTO_EXPORT=0 OT_SIGNOFF_REUSE=0 DO_NOT_COUNT after valid route_bind check, fresh guards >350 GiB floor no export.
