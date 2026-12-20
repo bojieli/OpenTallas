@@ -378,3 +378,12 @@ REGISTER HEAD remaining 229 links private epyc9 CODEX-HD-TT-1220/schedule. Up to
 
 EXTRACTED H7 #430 4d87c5274c9402975b430c33a75cd760f24e77a9, 209 tests, 50 comparisons to main 2e3bbe6b0a50. ubuntu ~/codex1220/taplogs/{check2:4,pre:1,bench.log:1–8}. Skips search when all taps full. Live kv_leaf__t2 cluster epyc10 CODEX-LEAFT2-1220 unchanged. ~/codex1220/kv/taps/summary.txt:1–12 shows 167 assigned taps covering 1505677 sinks, 132 above 1000. Tap load advisory only. Not an authorization to route.
 EXTRACTED H4 epyc14 CODEX-H4-1220/cl086-route/scan/short.log:1 nine M2 pairs, 61237534 shapes. Router and scan agree. cl086-clean/route.unit:1–5 and manifest.sha256:1 input 1243af4032de968124a8391b0ff7b17540ac8eed44667cea864befd88bf263b7 admitted oth-ubuntu-3015519-1797755916. Guard expects 17 selected and 251838 wired unrelated. No adoption.
+
+## 2026-12-20 08:40:55 UTC
+
+REGISTER HEAD H8 private epyc9 CODEX-HD-TT-1220/bays occupancy and column-access maps on exact hd_tile 50cde4f3dbd0dbe7742053a4a85066be38cfa78e1266e8c20fda968b6e334b95. Read-only ODB, 48 GiB 4 threads, no export. Test HB4, BUFx4 and CKINVDCx16 placement access with period clock_free_bays.py criterion pins and 162x180 nm columns. ESTIMATE enough distinct nonoverlapping candidate sites for at least one maximum 6840-cell chain bundle in the tile footprint. Reject missing master, pin access, size or occupancy evidence. No binding or die credit.
+
+## 2026-12-20 08:42:43 UTC
+
+REGISTER HEAD PAIR-OTHER24 epyc9 CODEX-HD-TT-1220/pairOther24, up to four concurrent 32 GiB 4-thread ot-run checks with headroom. Three transmitter layouts, 6 east e430faed25, 6 west 6123686adf and 12 turn 5aa3c8cabf to shared 50cde4f3dbd0 tile model. Bare and calibrated parent variants. West uses hash-checked 13-library set with r708 policy, historical receipt absent. Turn copy omits disconnected DECAP/FILLER/TAPCELL entries only. ESTIMATE parent-only delays clear related paths, reject missing coverage, negative slack or regression. DO_NOT_COUNT, no route or signoff.
+EXTRACTED H4 to CLOSURE-QC-S clc6 cleanup 55990572de8b. epyc14 CLOSURE-QC-S/clc6_clean3/so/out/signoff.json:3151,3219 FF −9.96 ps remains. ubuntu ~/codex1220/qc/clc6-after3/candidate.tsv lists 27 distinct unpadded endpoints. Recommend private one-HB4 sensitivity before next repair if not already assigned. No Codex launch.
