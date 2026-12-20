@@ -1,0 +1,1 @@
+- 2026-12-20 13:35 PST DONE [CODEX-QC328-EAST-1220] ot-run oth-ubuntu-4152678-1797802389 on renewed-glider: rc=0 after 159 s, ended 21:35:46, log /srv/opentallas-scratch2/claude/CODEX-QC328-EAST-1220/attempt4/gen.live.log, cmd: --strict-host --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/CODEX-QC328-EAST-1220/work --hosts intel3 --stage /srv/opentallas-s
