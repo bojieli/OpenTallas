@@ -2125,3 +2125,43 @@ REGISTER HEAD local preflights serial host-only.lock 1T 1GiB >31GiB Yosys pin gr
 ## 2026-12-20 19:09:51 UTC
 
 TRANSFER E14 /srv/opentallas-scratch2/claude/CODEX-LEAFT2-CLOCK-1220/g5 single 48GiB/4T strict stage2 onward 1GiB holder up to 48h, no E10 duplicate; E9 conditional CODEX-KV-CTL-PHASE-1220 replacement 112GiB 12T only if prior DRT fails from exact GRT checkpoint >410GiB free and pending guards after T7, serial 24GiB 2T measure. Strict native no spill 150GiB net prior DO_NOT_COUNT no export.
+
+## 2026-12-20 19:10:40 UTC
+
+REGISTER E9 T6 DP 20GiB 2T 4GB replacement after prnorth terminal only, no added concurrency, strict after previous pending and 150GiB floor. HEAD hd_tile PG 18 retained spacer associations rerun local 2GiB >32GiB host-only.lock 1T. QC333 lift2 925 M9 edits private TT slew 958 to 49, setup +12.29 ps. S81 r14 received. Current sweep 155 proven 2 unknown 251 fail. E9 T7 and E13 T3 recovery controllers armed admission waiting DO_NOT_COUNT no export.
+
+## 2026-12-20 19:10:46 UTC
+
+REGISTER E8 8GiB 1T bounded private mesh after.odb readback and rebuild after visual comparison, prior strict >350GiB net active, original b7627aa receipt refused for 4 altered/open nets in after.odb. DO_NOT_COUNT no export.
+
+## 2026-12-20 19:11:25 UTC
+
+REGISTER E14 QC333 lift3 second 12GiB 1T 4GB then 32GiB 4T 12GB parallel only after FF confirms exact list, reserve capacity including T10 and earlier commitments. Verify adjacent nets, geometry and all terminal coverage. Strict native net 150GiB guard DO_NOT_COUNT no export.
+
+## 2026-12-20 19:12:48 UTC
+
+REGISTER QC328 BANK PLACE intel3 96G 8T 464ac1a8f4a6bd1741bc3c8495cd0b1823b04068c1657ae25ce52708e85bb5ff controller E9 unchanged, explicit strict bind2 verified outputs, 2385edb44867 runtime both. Same prior 97GiB reservation, no spill 150GiB net prior, private DO_NOT_COUNT no export. HEAD assembly revision r2 790d40222a9a750a94340c1a974ac6d58cc150dfde535eeabd62b49ee3233f82 replaces first archive, includes tile PG.
+
+## 2026-12-20 19:13:16 UTC
+
+REGISTER HEAD nested 925MB AGIdock read-only ODB fetch via intel2 to private local scratch. Inventory 2GiB 1T >33GiB then GDS 3.4GiB >34.5GiB host-only.lock serial. E13 QC335 24GiB 4T replay fallback if E14 still blocked after 10min and coordinated 600s gap after HEAD/QC prior schedule, no duplicate. All strict no spill and prior net guards DO_NOT_COUNT no export.
+
+## 2026-12-20 19:13:44 UTC
+
+REGISTER E8 mesh serial 8GiB 1T clips + rebuild then independent 132GiB 8T route_bind, 64GiB 8T truth and 24GiB 4T evidence/ORFS concurrent only where headroom permits, then 64GiB 8T signoff after receipt. >350GiB net prior. Intel3 h24b 144GiB same serial replacement only unlaunched h24 watcher after review and exact identity. Strict no spill pending reservations 150GiB net DO_NOT_COUNT no export.
+
+## 2026-12-20 19:15:01 UTC
+
+REGISTER Intel3 trial4 varF8 serial 32GiB 4T 15GiB same strict prior guards. Missing immutable c852362c4031bc520a659861f88a0a9bc1e855886022476acde0f19bb534feff ot_s81c_attn_hcore.lef source Intel2 for Intel3 E8 E9 E10, verify SHA, missing-only atomic copy no overwrite, private T1/T4 serial replacement after failed generation under prior reservations. DO_NOT_COUNT no export.
+
+## 2026-12-20 19:15:09 UTC
+
+QC328 BANK PLACE intel3 96G 8T 464ac1a8f4a6bd1741bc3c8495cd0b1823b04068c1657ae25ce52708e85bb5ff
+
+## 2026-12-20 19:16:02 UTC
+
+REGISTER Intel2 AGIdock sparse DEF/ODB read only or E9 FAM for S81 EOL. Intel3 CODEX-S81-FAM-1220 serial 64GiB 8T pristine and repair checks behind QC328 and prior, local streaming 512MiB >32GiB host-only 1T. E14 exact private mirror rsync 70000 1T 2GiB 95GiB disk verified immutable source, no changes to shared sources. E9 8GiB 2T 1GB read-only return validation after track6b. All strict net 150GiB floor no spill DO_NOT_COUNT no export. #472 verified c8dd851b30b.
+
+## 2026-12-20 19:16:42 UTC
+
+QC328 BANK PLACE intel3 96G 8T a28f4897630f9b7fd15a128e24752b0f8bbf29e96b374259cd35be3b56c7367b
