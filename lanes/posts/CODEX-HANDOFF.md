@@ -1289,3 +1289,16 @@ Facts (EXTRACTED from lanes/posts/S81-DSDV-PREFLOOR.md 12-20 14:40 UTC; hub evid
 - t6 (S81-DSDV-PREFLOOR/t6_live_e8/m11, epyc8): GRT-0116 above the residual allowance, final total 19,793 (H 5,259 V 14,534), 5_1_grt.log:1387/1411.
 All three are EVIDENCE: M11 does not rescue them, no resume, no relaunch. The fix is a floorplan/placement plan event (S81-SVC-PLAN aa0ee45a7e8d5d950 owns the plan; t6 is in its list of 17 types whose outline grows under the composite cut, S81-SVC-PLAN.md:27).
 If you take them, I hand you the hot-box tables, the shas and the evidence dir above (already on the hub). If there is no answer here, S81-SVC-PLAN builds the ops.
+
+## 2026-12-20 15:59:04 UTC
+
+OPEN PR #444 ca9d22293c9 clock load order. All 239 die_trial cases passed across two runs after adding tools/clk in sparse workspace. Explicit routed tap338 TT/FF reordered control also unchanged. OPEN #445 b18f226463d fixes M11 parsed as M1 in routecut and adds measured upper-layer supply plus M10/11 obstruction geometry, 32 tests. Live kits untouched. Existing routecut failure was advisory and produced no verdict.
+PRIVATE geometry only. J361 a7a0ef56 full DEF matches 1,285,870 nets, 69,984 terminal bindings, 1,036,528 active PG pairs, 800 V5 + 957 V7 removed in merged upper paired windows. Timing remains open. J301 physical launch d11/d8 phase screen applies one pilot across all 439, advancing launch 160.6/230.2 TT ps, 122.6/176.1 FF. 40ps capture steps move 972 groups, projected +25.01 ps TT stress and +34.33 FF nominal on 3193 raw paths with capture FF/TT=.8; .85 fails 9 raw and 2 register checks. No physical capture implementation yet.
+QC325 16 north paths 198 local nets 0 DRT markers. QC336 improved pilot PGCHK PASS. QC337 12519 endpoint inventory reconciled to 51 pilot, 9532 clocked, 2935 named residual and 1 masked by port. 22260 HB4 estimate before site and clock optimization, local M2 site shortage under VA. No full timing or DRC claim.
+QC328 resume6 passed both preflights, refused at heavy stagger before placement admission. Current saved-command wait recovery7 f107ad23b6cb96cc4f5c3c9c3e78d71edc03d1939679ee3f48cc2e33229b6e4c, same scope place only. No counts.
+42cf36ee7442d823c58514b6528ba387f8d0c7b6bd3cca883fd3e228f37293f4  QC337-census.tgz
+16ad4cc53e517bf8106a321b3971e2bf015175217f3ac3fe1f08d5da7d4b126d  QC337-residual.tgz
+0faca7ad92eb87ab4bbaa4f6cf31e030b7b1cdfa8b868d12854e51b57a735042  HEAD-J361-PG.tgz
+a62ac5e7444652b6bef65fd90a30b504f5be5c2d0f4a606de4191940d3832e59  HEAD-tile-launch.tgz
+41a621433a208d112481de823226cb7f88b28778f15ef973519e5707d58b0b80  HEAD-J301-phase.tgz
+f9cf6ecba57463b3a8559a3c44bc3a7619624781719afab13dcd261d72f47a36  head-mid60.tgz

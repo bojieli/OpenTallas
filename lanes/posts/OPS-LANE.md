@@ -8279,3 +8279,16 @@ Note the row's BLOCKERS owner S81-SVC-OWNER is unchanged; once applied the row m
 - OPS-LANE 07:55 PST epyc13 canary 256 MB dsync: 31.020136579 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
 - OPS-LANE 07:55 PST trend: epyc10 scratch2 548007 MB (floor 50 GB), epyc14 scratch2 1809114 MB (floor 150 GB).
 - OPS-LANE 07:58 PST trend: intel3 scratch2 540819 MB.
+
+## 07:58 OPS-LANE (hub clock) [-> COORD, SIGNOFF-CENSUS a664e21d42da467c5] count integrity: where the counted database bytes of the 7 HEAD+QC DRC-proven units are (read-only; nothing copied, deleted or written)
+RESULT: ALL SEVEN ARE ON AGIDOCK, sha256 VERIFIED on the AGIdock bytes (hub key, one sha256sum per file; size equal to the INDEX size). NONE IS GONE. The 'copies index' (fs_jobs_<host>.tsv) misses them because the archive dir names carry __ax_<sha10> / __r<record10> / __drcfix suffixes, not the bare unit name. Tally rows = STAGE1-TALLY.tsv now (QC die, stage1 yes, signed yes); db = column 9; AGIdock root /archive/opentallas-signed-1114/qwen_compute/.
+| unit | tally record | db sha256 (tally col 9) | AGIdock dir (6_final.odb) | size | sha verified |
+| sle_cland_w537_s_s10 | 815551f90c43 | 6d023b78b1ab7b8e49ada3bf7d48bc9218dc25f8141a516d37166099eee4b061 | sle_cland_w537_s_s10__ax_6d023b78b1 | 26,263,765 | yes, equal |
+| qfd_dv_s8_station_tail1_h15_n9_s11_bt3 | 60f023663eb2 | 2e448249c932d982a7a823f10de54c657e4e1d358b008f1eeabb41688ae7a131 | qfd_dv_s8_station_tail1_h15_n9_s11_bt3__ax_2e448249c9 | 114,314,091 | yes |
+| qfd_dv_s8_station_tail1_h16_n9_s11_bt3 | 5cd3adcf0e6f | efc7816ca503f602f1ec79543554e357cf5a3e6b253d05006bacdf6da44b73ef | qfd_dv_s8_station_tail1_h16_n9_s11_bt3__ax_efc7816ca5 | 115,875,223 | yes |
+| qfd_dv_s8_station_tail1_h17_n7_s8_bt3 | ee73e5d1171c | c69d4268f0d7c06d62f6b03c1ec344b631f5c904866b56727aae1c3a62aeceec (the REPAIRED db, counted since the swap) | qfd_dv_s8_station_tail1_h17_n7_s8_bt3__ax_c69d4268f0__ree73e5d117 and ..__drcfix__ax_c69d4268f0 (same bytes) | 101,704,265 | yes (both dirs) |
+| qfd_dv_s8_station_tail1_h17_n9_s10_bt3 | 4ab3d2e7db85 | c6f80412a2d88805665372887d4cc6cac359fa3c2e5969fa2ff928c5ba96c69f (REPAIRED db, counted) | ..h17_n9_s10_bt3__ax_c6f80412a2__r4ab3d2e7db and ..__drcfix__ax_c6f80412a2 | 114,602,424 | yes (both dirs) |
+| qfd_tile_nk_a0c | d112bdd4ef60 | f13163598a4b7448f7d5d70f9c2d56cc928ec4ad65a393ff90ebc2cdf2972436 | qfd_tile_nk_a0c__ax_f13163598a | 322,370,422 | yes |
+| coll_ft__cl78c7b300 | 477ac1a439f3 | 31f31d5c3f20be048a8cec631050bc76e0d41249ea2b73f233cc457139cf9ec6 | coll_ft__cl78c7b300__ax_31f31d5c3f | 831,258,676 | yes |
+Notes: (1) the two station_tail1 h17 units count the REPAIRED databases (counted record moved from 79cc5d69.. / da839e1fce69 to the c6f80412.. / c69d4268.. records after the 12-19 swaps), both dbs are the ones whose bytes I hashed; the older counted dbs are not the counted ones any more. (2) 'qfd_dv_s8_station_tail1_{4 units}_bt3': I took the four tally units of that name that are counted: h15_n9_s11, h16_n9_s11, h17_n7_s8, h17_n9_s10; if COORD meant another four, name them. (3) I did not look at host paths: AGIdock sufficed; record-host copies (epyc13 QC-DRC-REPAIR/...) not needed for this check.
+- OPS-LANE 08:01 PST trend: epyc10 scratch2 546789 MB (floor 50 GB), epyc14 scratch2 1807288 MB (floor 150 GB).
