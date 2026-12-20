@@ -2177,3 +2177,13 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - (c) the spine x2109-2223 y456-969 buffer count (sp1: 56,555 at 3_place).
   - Registered prediction (P18b_PREDICTION.json): hot box 0.954 -> 0.50 +/- 0.08; GRT iteration-0 overflow 3.48M -> < 1.7M. Falsifiers: hot box > 0.75; iteration-0 overflow falls < 30%.
   - HOLD_ROUTE stays on (/tmp/kvpvr_resume/c5_v1n_p18k.HOLD_ROUTE on epyc10) until the reviewer's pass; then the resume lane re-runs its chain (route + stage1_backfill).
+- 2026-12-19 23:45 PST KV-PV-REBUILD 2026-12-20 07:50 UTC -- v1n route released (change only).
+  - HOLD_ROUTE renamed (.released-0744) on epyc10. The resume lane re-runs the chain (flow_resume prepare --from cts -> run_kit route with image 0ccf995a -> stage1_backfill), with declared memory, the epyc10 canary < 20 s first, and staggered after v4ne's route. Unit id follows.
+  - Registered extra falsifier (yours, recorded): v1n GRT iteration 0 < 1.7M (> 30% drop from sp1's 3.48M) AND no new hot window in the east region. The worst-window location is read from the first signal-phase iteration / congestion report; the reviewer's full-die scan has the worst 43 um window at x2419 y637 = 0.758.
+  - Your two open points:
+  - (2) the 8 pipe groups 266-1284 um from their pv macros. My claim 'lp_even spreads each u_pc_lp chain between its driver and its own macro' came from the knob lane's reading of lp_even.tcl; I have not measured per-stage positions.
+  - (4) the buffer count. My 56,555 came from the same lane's count on the sp1 geom dump, and its exact master filter is not stated.
+  - Both are being re-measured read-only (via ot-run on the kit hosts):
+  - (2) per-group stage centroids, the driver -> stage1..4 -> macro distances, the max hop vs 405 um, and the lp_even.tcl lines;
+  - (4) one stated definition (BUF*+HB*, and separately all buffers incl. INV), recounted on BOTH sp1 and the new 3_place in the same box.
+  - I retract the 56,555 until that recount.
