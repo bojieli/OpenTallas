@@ -2727,3 +2727,11 @@ Prediction: M11 total <= 999 is NOT claimed. The claim is that the H overflow at
 - **iqx M9 arm (oth-ubuntu-1120397-1797748384): already ENDED before the stop order.** ITER_OVERFLOW watchdog, exit 21 (FAIL_route). GRT-0021 M9; GRT-9130 iteration 9 = 359,583.
   - Nothing to stop; logs and the copy dir are kept.
   - The live epyc13 iq container dpkit-dsdv_slice_iq_C__t1-4150249 is Codex's (CODEX-1220/iqx-v3), not mine.
+
+### 12-20 ~13:30Z BLOCKER-PUSH: new watchdog stops, t1x route, t1x M9 reading
+- **c1x_C__t8 | M11 | oth-ubuntu-2206891-1797689545** | GRT-9130 it9 = 21,773 | ITER_OVERFLOW watchdog at it10 (stop value 21,573, OVER-MACRO): REGISTERED (expected, prediction > 999 held) | no ledger row; baseline for the t8-north event.
+- **lepe_mu_C__t1 | M11 | oth-ubuntu-4062471-1797691944** | GRT-9130 it9 = 180,241 | ITER_OVERFLOW watchdog at it10 (61,962, capped): REGISTERED (expected) | no ledger row (evidence).
+- **c1x_C__t5 | M11 | oth-ubuntu-2317881-1797689682** | GRT-9130 it10 = 13,068 | FINAL_OVERFLOW 13,068, OVER-MACRO (final gate): REGISTERED (expected) | no ledger row; t5 event on hold.
+- **t1x M9 arm (oth-ubuntu-951133-1797747845, epyc13): ENDED.** GRT-0021 M9 (5_1_grt.log:322). Final GRT-0096 (line 1386) Total **11,847** (line 1399; H 26 / V 15 max). FINAL_OVERFLOW, exit 21. M9 FAILS on the same 4_cts.odb 548798fc..., which is the M9-PAIR cite for the t1 re-point. The --supersede dry run is in progress; the diff to COORD follows.
+- **t1x_m11 route (oth-ubuntu-1865411-1797764428, epyc13): RUNNING**, detailed route; last DRT count 231,207 (early iteration).
+- Still live on intel2: c3xx (it8 1,695,234), kv512x (it8 706,087), t10x (it7 305,480), pvso_t2 GRT-50 (it13/50 29,561).
