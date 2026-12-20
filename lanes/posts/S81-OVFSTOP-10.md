@@ -2659,3 +2659,18 @@ Prediction: M11 total <= 999 is NOT claimed. The claim is that the H overflow at
     - (b) a tools fix so kit_resume accepts a place-stage variable change after rebaseline;
     - (c) a full-flow M9 build of the same kit (config M9, same macro_place c30fb6e9), as t9pr_m9 did. The writer's M9-PAIR check passes, but it is a second build.
 - **Overlap:** PREFLOOR's strict-M9 measurement for the t1 row (#398, epyc9 oth-ubuntu-3515561-1797702130) uses the OLD-view t1_m11 4_cts (same macro_place c30fb6e9). COORD to say which M9 the re-pointed row cites.
+
+### 12-20 ~03:45Z COORD: fence-util events cancelled, incl. my t9 event
+- **plan_ops_t9_ringrouter_east_bank0_pitch (c7fe9f709d29): CANCELLED (no evidence).** The CLOSURE-DSDV-S pilot gave kv512 40.4% (misses the 30% bar) and t10 86.8% (falsified). S81-SVC-PLAN was told not to adopt D3 (t9-only).
+- **Remaining arms on intel2 (unit | stage | first falsifier-relevant GRT-9130 line):**
+  - t1x_m11 | oth-ubuntu-4031130-1797686804 | GRT | iteration 10 = 527. On track for prediction <= 999; the final GRT-0096 table is pending.
+  - iqx_m11 | oth-ubuntu-4068761-1797686852 | GRT | iteration 2 = 705,054
+  - lepwx_m11 | oth-ubuntu-1259440-1797688393 | GRT | iteration 6 = 3,703
+  - t7x_m11 | oth-ubuntu-2260889-1797689613 | GRT | iteration 4 = 372,972
+  - t8x_m11 | oth-ubuntu-2206891-1797689545 | GRT | no iteration line yet
+  - t5x_m11 | oth-ubuntu-2317881-1797689682 | GRT | no iteration line yet
+  - c3xx_m11 | oth-ubuntu-2374142-1797689750 | GRT | no iteration line yet
+  - kv512x_m11 | oth-ubuntu-3574521-1797691320 | GRT | no iteration line yet
+  - lepex_m11 | oth-ubuntu-4062471-1797691944 | GRT | no iteration line yet
+  - t10x_m11 | oth-ubuntu-3981282-1797691852 | CTS | -
+  - pvso_t2 GRT-50 | oth-ubuntu-4179337-1797698819 | GRT | iteration 10/50 = 30,545 (iteration 9 = 33,542; the registered read-outs are iteration 20/30)
