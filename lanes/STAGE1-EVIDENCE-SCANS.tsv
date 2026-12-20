@@ -1,4 +1,4 @@
-# 2026-12-19 19:05 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-19 19:33 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag	scanner_cell_pins	scanner_version
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
@@ -467,7 +467,7 @@ HEAD	ot_s81hd_elemA_cv	8b179951550a7d26e3b3619679e4a1778bb7f20876c0ba7da918bb5c7
 HEAD	ot_s81hd_elemB_cv	ec8e457d97320de5bc1b6075beb58f8d84323617fd05620c94a6593e1d184140	0	114294	115645	437	-	PASS	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 HEAD	ot_s81hd_he_epc	63bb24d399d3a9043b9112e9ac1376518fea35118eafc905cfd62082d76f5898	0	67212	67391	2546	-	PASS	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 HEAD	ot_s81hd_lep_pair	44c8f27e422f880fb3507807a7a96def8a809f5535db4282dabfc4185f0f19d0	0	123644	124243	2498	-	PASS	55	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
-QC	cbf_q00__cl1b5a6458	2b1bd399b2b97b248ca2bd37953c67a29ac8083563c86650f842709757116c19	not scanned	-	-	-	-	-	-	EVIDENCE	record 38d05ccfc27a | odb 61d58a295f71 | merged-DRC PASS run 7b7709a45883	NOT-SCANNED	-	-
+QC	cbf_q00__cl1b5a6458	2b1bd399b2b97b248ca2bd37953c67a29ac8083563c86650f842709757116c19	0	281386	281554	5072	-	-	4	EVIDENCE	record 38d05ccfc27a | odb 61d58a295f71 | merged-DRC PASS run 7b7709a45883	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	cbf_q00__cl870de686	a0a3c821089e09c6c401154317ebe6e95079a409f4b4661f4a8189f036f05696	0	319300	319457	5026	-	-	0	EVIDENCE	record 7c71191f6e94 | odb a0a3c821089e | merged-DRC PASS run 7b7709a45883	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	cbf_q00_s2	75813ea9564bb1f047c685d18c88dde823bacd48b9e35251a21c209a670cb4d2	0	327145	327322	7425	-	-	4	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	cbf_q01	ba8a826d1a4d39788002fcd726e1cd51ccb39a5db0d162e7edf513e4141d5adb	0	285810	285950	3979	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
@@ -477,7 +477,7 @@ QC	cbn_q00__cl622f65d2	76765eae966705addab77f83faf35e754cf53ed068216783a65097378
 QC	cbn_q00__cld7bf7197	a3f3e72c8116ffd7232023e234a099e8cdb91416fb24533743fc51c968346af9	0	342547	342701	5997	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	cbn_q00__cldbcda913	0114babfbd990434b02a6ff3f87718b66380d45255f353bdbf5e90da5dc19f4a	0	238734	238902	6085	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	cbn_q01__clab6e67f2	bedb9975fedc5d786d629a490b55914076a9a29e997aa8e10d1c7bed67f11cf1	0	404654	404847	6151	-	-	0	EVIDENCE	record 875626ff00fa | odb bedb9975fedc | merged-DRC PASS run 7b7709a45883	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-QC	cbn_q01__cld9ff4c40	cebe1f666110b8d76e8829f4a390e1d675f3c81de224dcb7fec90c12526618d0	not scanned	-	-	-	-	-	-	EVIDENCE	record 7c9fe7a2c7d7 | odb 207cb0332d28 | merged-DRC PASS run 7b7709a45883	NOT-SCANNED	-	-
+QC	cbn_q01__cld9ff4c40	cebe1f666110b8d76e8829f4a390e1d675f3c81de224dcb7fec90c12526618d0	0	300620	300801	6093	-	-	4	EVIDENCE	record 7c9fe7a2c7d7 | odb 207cb0332d28 | merged-DRC PASS run 7b7709a45883	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	cbn_q01__cldd6ea846	666e79b70ea7dc13aeae06d60e628e73b362a9fae9c55cb390d1edce143615ab	0	346443	346614	6039	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	cbn_q11__cl49ae4555	9d13c03eed0d45488b075db5138ff10e3d12d948e70e060c5af51596b8d73ed4	0	316213	316348	4986	-	-	0	EVIDENCE	record 22a6e088994a | odb 9d13c03eed0d | merged-DRC PASS run 7b7709a45883	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	cbn_q11__cl5cc92dfe	b353a1f9b2a12c76e60dfea000fb7e2e36f024f57b81aa741960391bbdee530f	0	263930	264058	4991	-	-	0	EVIDENCE	record 021d73e9fb7c | odb b353a1f9b2a1 | merged-DRC PASS run 7b7709a45883	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
@@ -485,7 +485,7 @@ QC	cbx_q10__cl89936551	19bd41672305544f786472f7277068ab543269a9760548c69582416ea
 QC	cbx_q10__cl89936551_h	e30c31447553e92a72291b7461074a9ceb37cf5a68fd7d6a218c9255eeb04ba8	0	205097	205227	4477	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	cbx_q10__cl94a12200_h	90d4757e70e3c371eb768f3ccac78723a1f58450cfd2588b2ca2d8546e6b88a2	0	171406	171543	4466	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	coll_core	272454ab8731ecc72ba80beb88e8e3add60b3722b17ee2c0766e482ccf5f0154	0	373099	376541	7512	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-QC	coll_ft__cl78c7b300	31f31d5c3f20be048a8cec631050bc76e0d41249ea2b73f233cc457139cf9ec6	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+QC	coll_ft__cl78c7b300	31f31d5c3f20be048a8cec631050bc76e0d41249ea2b73f233cc457139cf9ec6	0	84595	84628	4715	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	coll_ft__cla4a25d77	58a9891160cc238b5f8d699a294494899277c63e2f73b47996da5efe08ff3a6a	0	86417	86418	4708	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	coll_ftc	0ef759332d7a463a4552594c2abcb291612c374f675cfb5527b8295cb4b4f072	0	275343	275517	10811	-	-	0	EVIDENCE	-	pins-expected-unchecked	NO-CELLS	-
 QC	coll_ftm	f7e5e165a7426fb3247bf0327e3813027137541b57ad742488487a6ffbd31b7e	0	146266	146314	5091	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
@@ -500,7 +500,7 @@ QC	qc_cland_w515_n_d8_nb_codex	de26bc1017ae61f64b44c662db2664fd0ece1ae94c88bfb55
 QC	qc_cland_w515_n_d8_rsf_codex	214a7e3e12bd94ce205a704a434347361878a6024e7ecc12a70ef1ed2ef1b866	0	26671	26674	1126	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	qc_cland_w517_s_d4_bci00_codex	490eda320d4e20cf050e27e264a18ae880fb638141f6d4e9acccb056ba369076	0	14645	14650	1121	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	qc_cland_w517_s_d4_bci10_codex	adefc742cfcdffe467176736b9474197bdc4a4947cab251dea54d8f2d9ad060c	0	14645	14650	1121	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-QC	qfd_dv_s5_ctl_repair4_leaf	4a7cfd4f3e83eca5768acf6c9d22f048c72c9ed60b62d2a342aff7f97721e09e	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+QC	qfd_dv_s5_ctl_repair4_leaf	4a7cfd4f3e83eca5768acf6c9d22f048c72c9ed60b62d2a342aff7f97721e09e	0	64142	64257	5054	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	qfd_dv_s5_red2_leaf	468d77ec169eb744814f992998759b8fc76b6dfdc67ea88a53af33f4a43e9d1b	0	232555	232712	478	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	qfd_dv_s5_sc2_leaf	09dbfae5cdcdea83dc2a30840efe6946e73ef942367231dee3bb2723c8402137	0	382123	382284	682	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 QC	qfd_dv_s5_sc2_leaf_dn0	637aa27a7f9f71999340f0bb4e09aa0c01e7b9e78ac0154e9cb87016393287cf	0	376377	376534	634	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
@@ -697,7 +697,7 @@ KV	kv3_hub_Ei	19bb0b151d7ffaced6a10ee20239e6a8ce2559b0ac6500ce457de97d85c68aac	0
 KV	kv3_hub_Eo	49e6b9e631df7b1cb05ca694b56f9093cac23111859fe39a0644dd07ded0963a	0	329714	330182	12944	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv3_hub_Wo	edf4290de338c77e911efbd4cf829c77d862b9b16deb00eb4a532e0dcfac9406	0	329793	330564	12990	-	-	17	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv3_io_cor	7eb9bcf07cd211db8da0e02cb22ef1a20aceadf8d89448d8611be012a96303cb	0	172346	172405	7612	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-KV	kv3_io_cor_v1	0e5f5164187f1b6ce53bc7d08c7d0114e5772b9b9336b99aa2cde1e22522abca	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+KV	kv3_io_cor_v1	0e5f5164187f1b6ce53bc7d08c7d0114e5772b9b9336b99aa2cde1e22522abca	0	163581	163699	6791	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv3_io_ft	7e9e4e8583f5c175edb57fba51439f01fe6c4211cbc6492c9b8fc20662af3124	0	49901	49948	2467	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv3_io_ft_v1	2d6ac1eb336ccfa11080f681133258bd402825e254a0e769251f521842138f2b	0	60071	60117	2482	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	kv3_pc__cl254f2e73__r872e39b5a	80948f3e59bd71dc7a8b07e2cc92b3e3c66b21af7b04077e895f07e695586280	0	287617	288088	7664	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
@@ -827,7 +827,7 @@ KV	qkd_hr_core_tx	530beb43933b4681e553dc17908227d60741ba50f751c0829e38634f0ad1b9
 KV	qkd_hr_ingest_eng	97898d9e017f3ea2b2df19b3d72ce1011af17b6ae551a8139e2374501b1f4707	0	120557	120877	1560	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	qkd_hr_phy_adp	0225e7973106445078a43ebfb44f2386faf31a7a30005ac8829ad86319fa9978	0	11118	11118	594	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	qkd_hr_phy_pad	c4e0930fa7b7136a70335f0a42c7112d936616119c0a2c88a75c50e88d9bb6d2	0	24015	24017	1613	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
-KV	qkd_kvs_ctl	38d497c78203ef6f1c2dade5b9e9bf867bb00cb6f0e56e2096640afca1c1a037	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED	-	-
+KV	qkd_kvs_ctl	38d497c78203ef6f1c2dade5b9e9bf867bb00cb6f0e56e2096640afca1c1a037	0	91607	92495	7247	-	-	6	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	qkd_kvs_pcc	c303603e63adf4eaa8b85a0fbf48b911d4fddcee89d74b54cfb9033bfc3820a9	0	139014	139115	4232	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	qkd_kvs_pcc_h_head_p	a71fc358dc74c5ce3d045f545e99b666c5f4783f73a72643749721a747968c73	0	130881	130986	3090	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
 KV	qkd_kvs_pcf	bd980c62087255f6126ce03166b3ce85b22eea43ceb08d49d3eb782564449107	0	67448	67457	672	-	-	0	EVIDENCE	-	pins-expected-unchecked	CELL-PINS-UNKNOWN	-
