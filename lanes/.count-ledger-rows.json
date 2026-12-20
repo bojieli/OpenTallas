@@ -4,8 +4,8 @@
   "max": 144
  },
  "COUNT-ALIAS.tsv": {
-  "last": 17,
-  "max": 17
+  "last": 18,
+  "max": 18
  },
  "COUNT-DO-NOT-COUNT.tsv": {
   "last": 1113,
@@ -88,7 +88,7 @@
   "max": 49
  },
  "evidence/SIGNED-DRC-SWEEP2/results.tsv": {
-  "last": 629,
-  "max": 629
+  "last": 632,
+  "max": 632
  }
 }
