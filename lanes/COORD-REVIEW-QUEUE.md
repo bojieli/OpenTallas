@@ -83438,3 +83438,5 @@ REGISTER E10 /srv/opentallas-scratch2/claude/CODEX-KVC-1220 private copy kv3_hub
 ## 2026-12-20 17:46:11 UTC
 QC328 BANK PLACE intel3 96G 8T ef9e3053ee528aaef33065b716f39251a895d9803558b0c00dded16459e0a946
 REGISTER CODEX-SVCHI-1220 private M11 wave after visual review. intel3 144GB 8T PVSO t1 + t2_rs serial, epyc9 144GB 8T PVSO t1_rs + RS t5 serial, epyc8 144GB 8T RS t5_att + t4_att serial, epyc14 144GB 8T RS t3, epyc10 32GB 4T isolated RS t1 row legalization. 45GB per kit, preserve reservations including QC328 and S81 FAM, strict no spill no export. DO_NOT_COUNT.
+## 2026-12-20 17:46:34 UTC
+REGISTER KV CTL paired RCX/STA epyc9 48GiB 2T serial subject to full DRC clear and other reservations, strict no spill no export. DO_NOT_COUNT.
