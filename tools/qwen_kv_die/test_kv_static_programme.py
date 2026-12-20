@@ -12,6 +12,39 @@ import kv_static_ages as A_  # noqa: E402
 ROOT = C.ROOT
 
 
+class ResultFaceDelay(unittest.TestCase):
+    def test_bound_result_follows_the_boot_word(self):
+        ages = json.loads((ROOT / C.AGES).read_text())
+        self.assertEqual(C.profile('die', ages)['f_dly'], 1)
+        # Post-bind contract with 7 pvfin start stages, 46 result relays
+        # and one face landing. F_DLY = 1 + 7 + 46 + 1.
+        ages['schedule'] = dict(attn=dict(F_DLY=55))
+        pr = C.profile('die', ages)
+        self.assertEqual(pr['f_dly'], 55)
+        cal = C.attention_calendar(128, pr, service_end=1901)
+        self.assertEqual(cal['R'] + cal['PV_START'] + 48 + 55, 1901)
+
+    def test_boot_ages_and_schedule_must_agree(self):
+        for table in (dict(attn=dict(F_DLY=55)), dict(ages=dict(attn=dict(F_DLY=55)))):
+            self.assertEqual(C.result_face_delay(dict(boot_ages=table)), 55)
+            self.assertEqual(C.result_face_delay(dict(boot_ages=table, schedule=dict(attn=dict(F_DLY=55)))), 55)
+            with self.assertRaisesRegex(ValueError, 'inconsistent.*F_DLY'):
+                C.result_face_delay(dict(boot_ages=table, schedule=dict(attn=dict(F_DLY=54))))
+
+    def test_null_table_is_not_a_legacy_profile(self):
+        self.assertEqual(C.result_face_delay({}), 1)
+        for key in ('schedule', 'boot_ages'):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, 'F_DLY'):
+                C.result_face_delay({key: None})
+
+    def test_invalid_field_does_not_default_to_one(self):
+        for value in (0, -1, 128, None, False, True, 1.5, '55'):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, 'F_DLY'):
+                C.result_face_delay(dict(schedule=dict(attn=dict(F_DLY=value))))
+        with self.assertRaisesRegex(ValueError, 'F_DLY'):
+            C.result_face_delay(dict(schedule=dict(attn={})))
+
+
 class Programme(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
