@@ -82999,3 +82999,4 @@ REGISTER private epyc10 CODEX-SVCHI-1220/dpl5 svc_hi t6 placement after bounded 
 ## 2026-12-20 16:29:29 UTC
 REGISTER epyc13 /srv/opentallas-scratch2/claude/CODEX-1220/visual/ringroot/probe3 for kv3_pv_v3 P17. Private pin2497 split W416 W257 at M9 DO_NOT_COUNT LAYER_PROBE OT_AUTO_EXPORT=0 OT_STAGE2_CLOSE=0. Up to 160 GiB 8 threads 120 GB disk, image 0ccf995aeaef ot-run strict-host, no spill.
 #267 adopted S3c and D3 strict full-store static checks identical, 6/6 PASS, 208 powered and 9 partial with no missing views. Lane floorplan reach verified 2330 supply shapes across 29 macros. Dynamic selector and detailed routes pending.
+- 2026-12-20 08:30 PST FLEET epyc8 disk 08:30 PST: 95% used, 427 GB free

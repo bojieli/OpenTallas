@@ -8772,3 +8772,4 @@
 - 2026-12-20 08:10 PST FLEET epyc8 disk 08:10 PST: 95% used, 437 GB free
 - 2026-12-20 08:20 PST FLEET epyc8 disk 08:20 PST: 95% used, 431 GB free
 - 2026-12-20 08:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 95% 429G; epyc14 75% 1.8T; epyc9 78% 1.6T; epyc10 92% 631G; epyc7 55% 3.4T; intel3 85% 531G;
+- 2026-12-20 08:30 PST FLEET epyc8 disk 08:30 PST: 95% used, 427 GB free
