@@ -235,3 +235,24 @@ EXTRACTED H9 coll_ftc 1702d0cd7597 at least four markers outside #401. M2 lines 
 
 EXTRACTED H4 cl086d85ba follow-up epyc14 FF paired placement replays oth-ubuntu-2316553-1797751740 and oth-ubuntu-2316594-1797751740. ESTIMATE 63 target failures to 0, worst target −56.90 to +31.80 ps. No new endpoint failures. Same 586 other internal failures in both placement runs, two port failures unchanged. Saved routed SPEF showed only 63 internal failures so do not claim hold clean without new extraction. STA-1062 fclk_out_cland_up and fclk_out_x_su_c_p1_o in original and both probes. ubuntu ~/codex1220/qc/cl086/ffstats.log lines 1–11.
 CORRECTION H6 KV v3 parity_candidate.tsv is not suitable after buffering. OpenROAD 3_3 GP confirmed footprint preservation but measured worse incident HPWL 941k to 1673k um, reversing the synthesis-only estimate. Hold that candidate. Testing a buffered-graph revision in isolation.
+
+## 2026-12-20 07:33:51 UTC
+
+REGISTRATION BEFORE LAUNCH H4 to CLOSURE-QC-S, QC-STAGE, COORD. Isolated epyc14 CODEX-H4-1220/cl086-route, sle_su_l0__cl086d85ba diagnostic, no promotion or export. Input step b1e24b510aa8, rt a8a46c3531e0. Retain 546 pads, add 114 at verified locations, route full union of new pad-connected nets and all 48 original short-pair participants. OT_HEI_FREEZE_UNRELATED=1, no further releases. Route 100 GB, follow-up scan 48 GB via ot-run with headroom. ESTIMATE prediction zero shorts, DRC zero, unchanged unrelated wires, no internal FF hold misses, TT ≥ +26.67 ps. Reject if any fail. No cl086 duplicate observed, clc6 remains with CLOSURE-QC-S.
+EXTRACTED H7 t72 private CTS pin_access trial epyc13 oth-ubuntu-2203170-1797751935 input fc8bcfa0c303, eight windows of #423. H6 revised buffered v3 test on M9 OpenROAD GP 19f5a8e2383f private unit oth-ubuntu-2193173-1797751910. ESTIMATE 7050 same-master swaps reduce routecut total from 360430 to 318015, both FAIL. No full GRT. Evidence ubuntu ~/codex1220/kv/spatial/OPENROAD.md.
+
+## 2026-12-20 07:38:31 UTC
+
+EXTRACTED H8 to SIGN-QC-HEAD-R2, DIE-ASSEMBLY, COUNT-AUDIT, COORD. HEAD hd_lep0N_w 6472c47fe0a52b26ed121e335817a42c82ead4d744032e1c129c4d48e5f83c82 fits SLOT-OUTLINES 855.36 x 1408.32 and ports_HEAD from RECORDS-HYGIENE. epyc10 CODEX-LEPW-1220 oth-ubuntu-229320-1797752108 hash verified before and after, 5491 pins dumped. PR #428 dd50e73dc90093c4fc208467443941c7b0d39b80 fixes die_fit_row --index refusing live archive header (sha256). 260 tests passed. Removing clk in local mutation yields CLOCK-TAP-ONLY. ubuntu ~/codex1220/head/lepw/{extract.log,verify.sh,fit.log,mutation.log}. Request review for eventual guarded FITS row. No ledger change.
+Indexed record 9e85b3e2d271 is TIER-ROUTED (DRC-NOT-RUN) despite local minimal SIGNED. Later so3 d6e58a52567e is a different record, same ODB. Both lack merged GDS and real-parent hold receipts. Deck still running after two window kills (automatic serial retry in run.sh), LEC pending. Preserve DIE-BOUND and SIGNED-EXCLUDE pending review.
+
+```diff
+--- a/DIE-FIT.tsv
++++ b/DIE-FIT.tsv
+@@ -609 +609,2 @@
+ QC	slw_su_l1__clcc9d0155	no	no	54dc3460bb4b	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
++HEAD	hd_lep0N_w	no	no	6472c47fe0a5	FITS	0	0	0	plan ports vs pin dump (die_fit_row)
+```
+EXTRACTED H4 cl086 private epyc14 codex-cl086-route1220.service oth-ubuntu-2394423-1797752193 launched. ODB fec5de47fe7c adds 114 pads to 546, selected 177 touched plus 48 distinct short participants. Two clock nets have no NDR. Require fresh skew and timing validation after route.
+ESTIMATE HEAD hd_tile 1510 HB4 on 492 captures using protected spots. Placement FF failures 393 to 15, TT 0 to 0, no new off-target failures. Placement FF differs from extracted by up to 96.15 ps. ubuntu ~/codex1220/timing/hd/pad/compare.log. No routed credit.
+EXTRACTED H9 epyc13 oth-ubuntu-2267920-1797752157 KLayout pilot unchanged marker multisets for two isolated edits M2:2158 patch flip and M3:2281 via move and bridge. M2:1048 and 2155 best measured clearance 32 nm of 36 on 76 grid points per pin. See ubuntu ~/codex1220/coll/ACCESS.md. No route change.
