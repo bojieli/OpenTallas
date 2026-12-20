@@ -1,0 +1,1 @@
+- 2026-12-20 09:26 PST DONE [CODEX-KV-SWEEP-1220] ot-run oth-ubuntu-2602321-1797787319 on renewed-glider: rc=0 after 256 s, ended 17:26:13, log /srv/opentallas-scratch2/claude/CODEX-KV-SWEEP-1220/bd980c6208/run.log, cmd: --mem 24 --threads 2 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/CODEX-KV-SWEEP-1220 -- bash /srv/opentalla
