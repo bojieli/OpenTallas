@@ -85024,3 +85024,4 @@ epyc10: ok
 epyc13: codex-267-co1.service,codex-kv3-p17-1220.service
 epyc14: codex-dsdv-t5-t41-gen-1220-v5-watch.service,codex-dsdv-t5-t41-gen-1220-v6-watch.service,codex-leaft2-g5r13-1220.service,codex-qcbind-1220-pilot3pv.service,codex-qcbind-qcaudit4-1220.service
 intel3: codex-lepwx-m9.service,codex-lp-sta1-1220.service
+- OPS-LANE 14:25 PST trend: intel3 scratch2 318419 MB.
