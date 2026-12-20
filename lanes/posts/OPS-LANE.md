@@ -8322,3 +8322,6 @@ LOOP: my standing canary loop is replaced (old pid 289498 stopped by exact pid a
 LESSON (for the hold text and for every lane): our own 66 GB tree copies raise the canary (42.5 s and 31.0 s at 15:44Z/15:55Z during the copy that ended 15:56Z): big copies to a host are staggered and the canary is read AFTER the copy, not during.
 - OPS-LANE 08:48 PST epyc13 canary 256 MB dsync: 13.994029186 s
 - OPS-LANE 08:48 PST trend: intel3 scratch2 520249 MB.
+- OPS-LANE 08:51 PST trend: epyc10 scratch2 627045 MB (floor 50 GB), epyc14 scratch2 1941090 MB (floor 150 GB).
+- OPS-LANE 08:53 PST trend: intel3 scratch2 518781 MB.
+- OPS-LANE 08:56 PST trend: epyc10 scratch2 619607 MB (floor 50 GB), epyc14 scratch2 1943874 MB (floor 150 GB).

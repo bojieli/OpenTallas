@@ -1436,3 +1436,11 @@ REGISTER epyc10 CODEX-KV-V4N-1220 private paired clip and net readback 48GiB 1T 
 ## 2026-12-20 16:50:51 UTC
 
 REGISTER epyc8 CODEX-SVCLO-1220/t6-m9 raw matched T6 control. Same 56d8b1edf9fd CTS, same iterations as M11, strict 120 GiB 8T no spill DO_NOT_COUNT OT_AUTO_EXPORT=0. Clock-first prior M9 metrics excluded.
+
+## 2026-12-20 16:52:36 UTC
+
+REGISTER epyc8 CODEX-HEAD2-1220 secondary hd_host_w private transition repair on c326 control, BUFx5_SL with M2 Y bridge. 48 GiB 8 threads DRC / 32 GiB 4 threads timing via ot-run strict-host no spill DO_NOT_COUNT. Retain existing c326 and counted comparisons.
+
+## 2026-12-20 16:55:05 UTC
+
+REGISTER epyc10 /srv/opentallas-scratch2/claude/CODEX-1220/iqx-hq-replay 20 GiB 2 threads strict ot-run read-only diagnostic timing on copied intel2 resized 8a69945cf196, 563 prior released fence cells and 512 candidate HQ register locations. No shared DB changes or count/export.
