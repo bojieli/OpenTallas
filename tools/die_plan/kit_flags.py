@@ -6,7 +6,7 @@ list of keys that predate the registry) nor, for a budgets key, declared in sche
 flag cannot ship as a hand edit of a flow script: it needs a generator export, a schema key and a line here.
 
 KIT_FLAGS[name] = {"set": where it is set, "budgets": plan keys (all must be in the schema), "config": the config.mk export the generator
-writes, "consumer": the flow script that reads it, "default": behaviour when unset}.  Settings are recorded per kit by env_provenance:
+writes (or the input key for a generation-only flag), "consumer": the flow script that reads it, "default": behaviour when unset}.  Settings are recorded per kit by env_provenance:
 the gen env as "env", the exported value as "config_ot".
 """
 
@@ -114,6 +114,38 @@ KIT_FLAGS = {
         "set": "gen env OT_SEAM_TIP_FINAL=1, only for types with hard_cores",
         "budgets": (), "config": "OT_SEAM_TIP_FINAL", "consumer": "gen_phys.py",
         "default": "off (the cut re-creates tech-LEF M5 corner-spacing violations on hd_host_e, 15 of 15); on: seam_tip_final.tcl + clk_freeze.tcl staged and the macro-seam patch tips cut after the final detail route"},
+    "OT_ALLOW_STACK14": {
+        "set": "gen env OT_ALLOW_STACK14=1 permits the superseded OT_GEN_STACK14 option",
+        "budgets": (), "config": "OT_ALLOW_STACK14", "consumer": "gen_phys.py",
+        "default": "off, refuse OT_GEN_STACK14=1"},
+    "OT_GEN_STACK14": {
+        "set": "gen env OT_GEN_STACK14=1 requests the superseded 14-layer patch and requires OT_ALLOW_STACK14=1",
+        "budgets": (), "config": "OT_GEN_STACK14", "consumer": "gen_phys.py",
+        "default": "off"},
+    "OT_GEN_STACK14_MAX": {
+        "set": "gen env OT_GEN_STACK14_MAX sets the requested signal top when patching stack14",
+        "budgets": (), "config": "OT_GEN_STACK14_MAX", "consumer": "gen_phys.py",
+        "default": "M12"},
+    "OT_GEN_DIE_BAYS": {
+        "set": "gen env OT_GEN_DIE_BAYS=1 applies the die bay patch even without a spot list",
+        "budgets": (), "config": "OT_GEN_DIE_BAYS", "consumer": "gen_phys.py",
+        "default": "patch only with a spot list"},
+    "OT_S81_SVC_SITE_PACK": {
+        "set": "gen env OT_S81_SVC_SITE_PACK=1 installs the pre-DPL packing hook on s81 svc_hi_ types",
+        "budgets": (), "config": "OT_S81_SVC_SITE_PACK", "consumer": "gen_phys.py",
+        "default": "off"},
+    "OT_SERDES_FINAL_BIND": {
+        "set": "gen env OT_SERDES_FINAL_BIND=1 stages the post-ECO final database binding",
+        "budgets": (), "config": "OT_SERDES_FINAL_BIND", "consumer": "gen_phys.py",
+        "default": "off"},
+    "OT_SERDES_FINAL_BIND_CORES": {
+        "set": "gen env OT_SERDES_FINAL_BIND_CORES lists comma-separated MASTER=GDS pairs with final binding",
+        "budgets": (), "config": "OT_SERDES_FINAL_BIND_CORES", "consumer": "gen_phys.py",
+        "default": "empty"},
+    "OT_SERDES_FINAL_BIND_EMPTY": {
+        "set": "gen env OT_SERDES_FINAL_BIND_EMPTY supplies the allow-empty regex with final binding",
+        "budgets": (), "config": "OT_SERDES_FINAL_BIND_EMPTY", "consumer": "gen_phys.py",
+        "default": "empty"},
     "OT_VIEW_SOURCES": {
         "set": "gen env OT_VIEW_SOURCES = path of a view-sources file (view_sources.load); entries for the kit's masters are added to the view scan",
         "budgets": (), "config": "OT_VIEW_SOURCES", "consumer": "gen_phys.py",

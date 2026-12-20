@@ -1724,6 +1724,8 @@ SCHEMA = {
             # FLOW-7 10-30 opt-in: gen phys exports DETAIL_PLACEMENT_ARGS=-use_diamond_legalizer (3_5 DPL). KV-022 SD
             # sdpg 3_4: the default negotiation legalizer stalled at 902 illegal cells after 2847 s around 12308 FIRM
             # landing cells (fragmented 5/9-site gaps, 92.9 % fixed); diamond legalised in 44 s; unset = unchanged kits
+            # gen_phys._dpl_window_cap rounds up in um. Zero or false selects the whole outline.
+            dpl_window_cap_um={"oneOf": [{"type": "number", "minimum": 0}, {"const": False}]},
             dpl_legalizer={"enum": ["diamond"]},
             dpl_legalizer_types={"type": "array", "uniqueItems": True, "items": _name},
             # DIE-QC-66/PLAN 11-03: landing-band kits default to diamond DPL with a whole-kit window; named types opt out
