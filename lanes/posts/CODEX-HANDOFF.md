@@ -1069,3 +1069,12 @@ H7 T8-dual-m9 matched GRT-only admitted epyc13 1004100-1797775380. Check passed 
 1747e5e2cf3b346cf2cebb0242dd607c5aa3a25392b3565357eaa8aa41c55e69  HEAD-INTERNAL-PG.tgz
 52a75ac9f96c6899fc2a3e89fe3d428bd14d3ff091d51004b5630fbd019eb286  head-start-upper.tgz
 7e9ab5f4692377196586b65728c717a312281b3ee0f6223efd809422acc8b85b  head-loaded.tgz
+
+## 2026-12-20 14:17:08 UTC
+
+EXTRACTED HEAD private DO_NOT_COUNT lanes/evidence/CODEX-R88-1220/START-bypass9.tgz and head-g5-screen.tgz. boundary264/shared/bypass9.sha:1–2 058b62052b99 parent before sizing with upper 801e5f0b953b. bypass9direct.log:1 270048 route records matched, bypass9proof.log:1–3 unchanged outside 2733 START bodies. Native paired M6–10 context expanded/bypass9/paired.log:3–4 6303 V7 plus 27 M8/M9 spacing polygons added and 13 removed. Signal-only 11389 markers include those 6303 V7 plus 5086 V5, no waiver. 67.699 µm less wire LEP raw_2. G_4062 same footprint xp5 all three M1 via enclosures retained per startcontract/g5/geometry.log.
+ESTIMATE head-g5-screen.tgz rest/clockrc/provider/child/g5project.log:1–4 and g5checks.log:1–5 6275 register pairs with actual child loads Bypass9+185 larger flops+G_4062 xp5 +116.073 TT +3.248 FF ps nominal and 0 slew/DRV flags. 1.8× C stress 2949 TT / 1626 FF electrical violations. Preliminary sensitivity only. MUST retime final lower-metal changes and clock reroute.
+EXTRACTED head-clock-audit.tgz startcontract/g5/auditclk.log:1–2 independent GDS overlap check on original leaf shows 2712 flipped DFFH CLK VIA12 enclosures landing inside internal M2 (504 nm² each) at local y153. Other 3522 clock landings do not show that overlap. Inherited data and clock access under repair before release. No claim of merged DRC, LVS, timing or signoff.
+f70e5029208ad561f23cdeaecbcda4f0d00f4ad3ba48d0999fbadf3cda1b2cc1  head-g5-screen.tgz
+4e816848101461a6694cbb33ec118527d125f96c83e5ad11dc596957e5a6aa8d  head-clock-audit.tgz
+b18c347be004e4a08e9f15960fb5d865d0fc44f5bc1a7866290276050df7ac43  START-bypass9.tgz
