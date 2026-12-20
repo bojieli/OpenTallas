@@ -168,3 +168,101 @@ def test_probe_skips_push_tmp(monkeypatch, tmp_path):
     monkeypatch.setattr(TS.glob, "glob", lambda p: [str(root)] if p == "/srv/opentallas-scratch*/claude" else glob(p))
     kits = TS.probe({"X"})
     assert [(k["K"], k["stage"]) for k in kits] == [(str(root / ".push-tmp-backup/kit"), "route")]
+
+
+# ---- stage-2 records (12-16): the layout copies col_h9_r0_p2__t1__cl9f71e63d__pva4376595 (AUTO-CLOSE snap) ----------------------------
+SHA = "15d66fcc29389dc841152d056ae00c0e399789da9f5868461874a0e4b2fd6709"
+
+
+def _record(path, setup, ihold, odb, sha=SHA, drc=0, verdict="NOT SIGNED"):
+    import json
+    path.mkdir(parents=True, exist_ok=True)
+    rec = {"checks": {"setup_tt": {"wns_ps": setup}, "hold_ff": {"wns_ps": ihold}}, "internal_hold": {"complete": True, "wns_ps": ihold},
+           "route": {"drc": drc, "binding": {"state": "BOUND-RECEIPT", "odb": str(odb), "odb_sha256": sha, "drc": drc}}, "inputs": {"odb_sha256": sha}, "verdict": verdict}
+    (path / "signoff.json").write_text(json.dumps(rec))
+    return path / "signoff.json"
+
+
+def _db(d, sha=SHA, receipt=True):
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "6_final.odb").write_text("odb")
+    if receipt:
+        (d / ("route_binding.%s.drc.rpt" % sha[:16])).write_text("")
+    return d / "6_final.odb"
+
+
+def _stage2_kit(tmp_path, mutate=None):
+    """kit with a first sign-off (setup -450.66) and a stage-2 tree: i3 rolled back (newer, -2000), i5 kept (-31.2, internal hold 0)"""
+    import json
+    import os
+    K = tmp_path / "kit"
+    (K / "run/results/asap7/dp_a/base").mkdir(parents=True)
+    (K / "run/logs/asap7/dp_a/base").mkdir(parents=True)
+    _record(K / "signoff_autopilot_1", -450.66, -173.26, K / "run/results/asap7/dp_a/base/6_final.odb")
+    kept = _db(K / "s2close/i5_pads/eco/so_run/results/asap7/dp_a/base")
+    rej = _db(K / "s2close/i3_pads/eco/so_run/results/asap7/dp_a/base", sha="0" * 64)
+    f_kept = _record(K / "s2close/i5_pads/eco/so_out", -31.2, 0.0, kept, verdict="SIGNED")
+    f_rej = _record(K / "s2close/i3_pads/eco/so_out", -2000.0, -300.0, rej, sha="0" * 64)
+    (K / "s2close/S2CLOSE.json").write_text(json.dumps({"final_signoff": str(f_kept.parent), "final_base": str(kept.parent)}))
+    for p, t in ((K / "signoff_autopilot_1/signoff.json", 1000), (f_kept, 2000), (f_rej, 3000), (kept, 1990), (rej, 2990)):
+        os.utime(p, (t, t))
+    if mutate:
+        mutate(K, kept, f_kept)
+    return K
+
+
+def _probe(K):
+    return TS.probe_kit(str(K / "run"), "dp_a", str(K / "run/results/asap7/dp_a/base"))
+
+
+def test_stage2_final_record_is_the_measurement(tmp_path):
+    so_ = _probe(_stage2_kit(tmp_path))["so"]
+    assert (so_["setup"], so_["hold"], so_["drc"]) == (-31.2, 0.0, 0)      # not the first record (-450.66), not the rolled-back i3 (-2000)
+    assert TS.passes(so_)
+
+
+def test_stage2_record_needs_its_database(tmp_path):
+    import json
+    import os
+
+    def edited_after(K, kept, f):
+        os.utime(kept, (5000, 5000))                  # database written after the record: another database
+    assert _probe(_stage2_kit(tmp_path / "a", edited_after))["so"]["setup"] == -450.66
+
+    def no_receipt(K, kept, f):
+        for r in kept.parent.glob("route_binding.*"):
+            r.unlink()
+    assert _probe(_stage2_kit(tmp_path / "b", no_receipt))["so"]["setup"] == -450.66
+
+    def wrong_base(K, kept, f):
+        (K / "s2close/S2CLOSE.json").write_text(json.dumps({"final_signoff": str(f.parent), "final_base": str(K / "elsewhere")}))
+    assert _probe(_stage2_kit(tmp_path / "c", wrong_base))["so"]["setup"] == -450.66
+
+
+def test_stage2_unpointed_or_replaced_database_is_ignored(tmp_path):
+    import os
+    k = _stage2_kit(tmp_path)
+    odb = next((k / "s2close/i5_pads").rglob("6_final.odb"))
+    odb.write_bytes(b"new")
+    os.utime(odb, (1990, 1990))
+    assert _probe(k)["so"]["setup"] == -450.66
+    odb.write_bytes(b"odb")
+    os.utime(odb, (1990, 1990))
+    (k / "s2close/S2CLOSE.json").unlink()
+    assert _probe(k)["so"]["setup"] == -450.66
+
+
+def test_stage2_rejects_invalid_provenance(tmp_path):
+    import json
+    import os
+    for i, (field, value) in enumerate((("state", "UNBOUND"), ("odb_sha256", SHA[:16]), ("drc", 1), ("input", "a"*64))):
+        k = _stage2_kit(tmp_path / str(i))
+        p = k / "s2close/i5_pads/eco/so_out/signoff.json"
+        rec = json.loads(p.read_text())
+        if field == "input":
+            rec["inputs"]["odb_sha256"] = value
+        else:
+            rec["route"]["binding"][field] = value
+        p.write_text(json.dumps(rec))
+        os.utime(p, (2000, 2000))
+        assert _probe(k)["so"]["setup"] == -450.66
