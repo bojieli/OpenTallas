@@ -84776,3 +84776,4 @@ intel3: ok
   NO-PROGRESS epyc8 col_h10_r2__t1__cl99efd374__pv1619ecc6 s2close.queue stage 6.8 h job 6.8 h: no new meaningful log line for 6.8 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/82504eeb28b3/tools/die_plan/hold_eco_intern
   NO-PROGRESS intel3 svc_hi_dsdv_svc_pvso_entry__t2 3_5_place_dp stage 6.6 h job 10.3 h: no new meaningful log line for 6.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 13.5 h: no stage log, cpu idle 0.0 cores, job 13.5 h (hung)
+- OPS-LANE 18:53 PST trend: intel3 scratch2 153490 MB.
