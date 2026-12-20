@@ -234,7 +234,7 @@ def _cut(body):
         pytest.skip("tclsh unavailable")
     t = (HERE / "place_regions.tcl").read_text()
     i = t.index("proc ot_pr_cut")
-    j = t.index("\n}\n", i) + 3
+    j = t.index("\n}\n", t.index("proc ot_pr_capacity", i)) + 3
     r = subprocess.run(["tclsh"], input=t[i:j] + "\n" + body, text=True, capture_output=True, timeout=60)
     assert r.returncode == 0, r.stderr
     return r.stdout.strip()
@@ -276,5 +276,78 @@ def test_hook_cuts_only_hard_blockages_and_can_be_switched_off():
 
 def test_region_growth_counts_the_blockage_area_the_cut_removes():
     t = (HERE / "place_regions.tcl").read_text()
-    assert "foreach pr_mb [concat $pr_macros $pr_hardum]" in t
-    assert t.index("set pr_hardum {}") < t.index("foreach pr_mb")
+    assert t.index("set pr_pieces [ot_pr_cut") < t.index("set pr_free [expr {[ot_pr_capacity $pr_pieces")
+    assert t.index("set pr_free [expr {[ot_pr_capacity") < t.index("$pr_free >= $pr_need")
+
+
+def test_capacity_snapped_union_at_nonzero_origin():
+    # 10 x 4 sites. Two intersecting bays remove four columns (1..4).
+    # A macro partially inside the bays removes two more (5..6), once.
+    out = _cut("""
+set pieces [ot_pr_cut {5 7 105 87} {{16 7 34 87} {32 7 54 87}} 5 7 10 20]
+puts [ot_pr_capacity $pieces {} 5 7 10 20]
+puts [ot_pr_capacity $pieces {{42 7 72 87} {42 7 72 87}} 5 7 10 20]
+""")
+    assert out.splitlines() == ["4800", "3200"]
+
+
+@pytest.mark.skipif(not shutil.which("openroad"), reason="OpenROAD unavailable")
+def test_overlapping_bays_real_dpl(tmp_path):
+    # Both cells start inside the snapped union. Two 1 x 0.8 um strips remain.
+    (tmp_path / "tiny.lef").write_text("""VERSION 5.8 ;
+UNITS
+ DATABASE MICRONS 1000 ;
+END UNITS
+LAYER M1
+ TYPE ROUTING ;
+ DIRECTION HORIZONTAL ;
+ PITCH 0.05 ;
+ WIDTH 0.02 ;
+END M1
+SITE core
+ CLASS CORE ;
+ SYMMETRY Y ;
+ SIZE 0.1 BY 0.2 ;
+END core
+MACRO BUF
+ CLASS CORE ;
+ ORIGIN 0 0 ;
+ SIZE 0.2 BY 0.2 ;
+ SYMMETRY X Y ;
+ SITE core ;
+END BUF
+END LIBRARY
+""")
+    (tmp_path / "tiny.def").write_text("""VERSION 5.8 ;
+DESIGN mini ;
+UNITS DISTANCE MICRONS 1000 ;
+DIEAREA ( 0 0 ) ( 10000 4000 ) ;
+ROW R1 core 0 0 N DO 100 BY 1 STEP 100 0 ;
+ROW R2 core 0 200 FS DO 100 BY 1 STEP 100 0 ;
+ROW R3 core 0 400 N DO 100 BY 1 STEP 100 0 ;
+ROW R4 core 0 600 FS DO 100 BY 1 STEP 100 0 ;
+COMPONENTS 2 ;
+- cell0 BUF + PLACED ( 4100 200 ) FS ;
+- cell1 BUF + PLACED ( 5400 400 ) N ;
+END COMPONENTS
+BLOCKAGES 2 ;
+- PLACEMENT RECT ( 4001 0 ) ( 5201 800 ) ;
+- PLACEMENT RECT ( 4601 0 ) ( 5999 800 ) ;
+END BLOCKAGES
+END DESIGN
+""")
+    (tmp_path / "real.tcl").write_text("""read_lef tiny.lef
+read_def tiny.def
+set ::ot_place_regions {{a ^cell 0.5 {} {} {} fence {3 0 7 0.8} {} exact}}
+source place_regions.tcl
+puts "FREE $pr_free PIECES $pr_pieces"
+detailed_placement
+check_placement -verbose
+puts VERIFIED
+""")
+    shutil.copyfile(HERE / "place_regions.tcl", tmp_path / "place_regions.tcl")
+    run = subprocess.run(["openroad", "-no_init", "-threads", "1", "-exit", "real.tcl"],
+                         cwd=tmp_path, capture_output=True, text=True, timeout=60)
+    assert run.returncode == 0, run.stdout + run.stderr
+    assert "FREE 1.6 PIECES {3000 0 4000 800} {6000 0 7000 800}" in run.stdout
+    assert "VERIFIED" in run.stdout
