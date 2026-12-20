@@ -7830,3 +7830,5 @@ EXPECTED TALLY EFFECT (RE-MEASURED in a private shadow with all four applied, CO
 - OPS-LANE 20:22 PST trend: epyc10 scratch2 667864 MB (floor 50 GB), epyc14 scratch2 1908146 MB (floor 150 GB).
 - OPS-LANE 20:24 PST trend: intel3 scratch2 592043 MB.
 - OPS-LANE 20:27 PST trend: epyc10 scratch2 665272 MB (floor 50 GB), epyc14 scratch2 1908146 MB (floor 150 GB).
+- OPS-LANE 20:29 PST trend: intel3 scratch2 592043 MB.
+- OPS-LANE 20:30 PST epyc13 canary 256 MB dsync: 6.064398128 s
