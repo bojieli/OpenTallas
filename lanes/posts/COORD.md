@@ -8832,3 +8832,4 @@
 - 2026-12-20 11:38 PST FLEET epyc13 hourly: dockerd D-state 0 of 226 threads; io PSI avg10=0.00 avg60=0.35; load 77.97
 - 2026-12-20 11:40 PST FLEET epyc8 disk 11:40 PST: 96% used, 342 GB free
 - 2026-12-20 11:41 PST FLEET hourly rt/current promotion: 85ad31c09c7b -> c147f11817fd (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-20 11:48 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 60 GB of 1007, scratch2 free 452 GB, load 356.25 (hw threads 112), job threads ?/?. Redirect the next launches.
