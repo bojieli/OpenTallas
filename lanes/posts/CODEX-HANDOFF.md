@@ -2053,3 +2053,47 @@ REGISTER E13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-combo in-place 
 ## 2026-12-20 18:53:38 UTC
 
 REGISTER E8 private J361 merge 4GiB then 16GiB validation same reservation total <10GB scratch, strict net 350GiB prior. E9 16GiB 2T read-only south6 STA and placement/netlist extraction after E9 probe <3GB. Strict net 150GiB after pending no spill DO_NOT_COUNT no export.
+
+## 2026-12-20 18:55:31 UTC
+
+REGISTER Intel3 P18BP 45GiB disk total incl private nlink-1 source copy, preserve outstanding reservations. Local four HEAD masters indexed lookup serial 2310m >30GiB host-only.lock 1T replay and identical tap reuse only on verified equivalent instances. Small text and visual bkpg/clc6slew 350MB 1T each. No export DO_NOT_COUNT. PR467 merged c62ae2151a17, 7581 exact names and directions verified independently, 105 passed 8 skipped. 68 PRs merged, draft #267 held for active probes.
+
+## 2026-12-20 18:56:00 UTC
+
+REGISTER E13 CODEX-HDSPN-1220/lec_final 32GiB 4T serial private CTL/SPN LEC after priority 600s windows HEAD/QC/T72 or earlier available gap with coordination and strict dsync, no spill 150GiB net. Local R14 streaming full DEF 500MiB >30GiB serialized host-only.lock 1T DO_NOT_COUNT no export.
+
+## 2026-12-20 18:56:22 UTC
+
+REGISTER E9 north6 32GiB/4T <5GB after s6sta exact polarity checks. E14 /srv/opentallas-scratch2/claude/CODEX-QC333-1220 8GiB 1T 2GB scratch read-only ODB extraction. Local 512m KLayout strips >30GiB host-only.lock 1T. Strict fresh guards net reservations 150GiB no spill DO_NOT_COUNT no export.
+
+## 2026-12-20 18:56:49 UTC
+
+REGISTER local HEAD sp5 read-only 3250m at >31.5GiB host-only.lock 1T. No export DO_NOT_COUNT. S81 r13 two records submitted incl 16 + 1 real.
+
+## 2026-12-20 18:57:05 UTC
+
+REGISTER E8 R14 500MiB 1T serialized inside reviewclose reservation. E8 private D47p native six types sequential 8GiB 1T 10GB scratch net 350GiB prior and source hashes. E8 HEAD LEC 32GiB 4T 15GB net 350GiB prior alternative to E13 only, exact tools/inputs. All strict native no spill DO_NOT_COUNT no export.
+
+## 2026-12-20 18:57:53 UTC
+
+REGISTER local 27 in-memory HEAD child validation runs af971398d91e, 1T host-only.lock release per child, 1–6GiB caps require MemAvailable >30+cap GiB, read-only mounts, <200 MB receipts. DO_NOT_COUNT no export. #468 verified 9a49a57684d 69 merges. Latest sweep 155 proven, 3 unknown, 250 failing.
+
+## 2026-12-20 18:58:59 UTC
+
+REGISTER conditional E9 h23 fresh full M11 route 144GiB 8T 45GB only after DPL23 success and E14 v2 predecessor leaves diamond or demonstrably stalls >1h. Preserve existing H25, T7, QC325 pending credit actual, net 150GiB floor strict native no spill. QC333 E14 same serial 8GiB slot read-only geometry/capacity M6-M11. DO_NOT_COUNT no export.
+
+## 2026-12-20 18:59:59 UTC
+
+REGISTER E10 private ot6 Wi #471 56GiB 4T 10GB after low pilots, 9dc3d42a58e2 only donor read-only. E8 serial HEAD DEF validation extend 2GiB 1T 5GB. E8 isolated hd_mesh assembly 8GiB 1T 490GiB+ free 310GB+ disk guards b7627aa and five J361 narrowings. QC336 local regional 1GiB >30GiB sta-small.lock 1T serial. All strict no spill net prior reservations 150GiB floor DO_NOT_COUNT no export.
+
+## 2026-12-20 19:00:44 UTC
+
+REGISTER E8 serial native child validation 1T 6GiB 1GB using read-only sources d47p+mesh and remaining large 5GiB 1T 13GB scratch >350GiB net. E9 repeat north6 32GiB 4T <5GB PR validation after prior exits. Local n359 data 2400m 1T serialized sta-small.lock >28GiB if stalled. E10 Wi private synthesis reduced to 16GiB 2T 4GB. Strict no spill net reservations 150GiB fleet floor no export DO_NOT_COUNT.
+
+## 2026-12-20 19:01:07 UTC
+
+REGISTER E14 /srv/opentallas-scratch2/claude/CODEX-DSDV-1220/t10-driver private 48GiB 8T +1GB holder after fresh guards. E14 CODEX-QC333-1220/lift private 12GiB 1T 4GB ODB splice and DEF verification then 32GiB 4T 12GB serial RCX TT+FF check_only only after geometry verified exact. All strict native 150GiB after net outstanding no spill DO_NOT_COUNT no export.
+
+## 2026-12-20 19:01:52 UTC
+
+TRANSFER Wi #471 synth to E9 16GiB 2T 4GB ot6 pinned same, 70MiB read-only donor subset /srv/opentallas-scratch2/claude/CODEX-KV-WI-1220/synth471. Preserve pending H25,T7,QC325,north6,h23 credit actual and strict 150GiB floor after reservations no spill. No E10 duplicate. DO_NOT_COUNT no export.
