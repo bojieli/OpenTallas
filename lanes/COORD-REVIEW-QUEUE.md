@@ -83479,3 +83479,23 @@ E8 CODEX-SVCLO-1220 split T4 and T6 private native full-route goals after ROW-RE
 - 2026-12-20 09:51 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 56 GB of 1007, scratch2 free 3432 GB, load 332.69 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-20 09:51 PST DIED [CODEX-KV-SWEEP-1220] ot-run oth-ubuntu-3040100-1797789111 on renewed-glider: rc=1 after 8 s, ended 17:51:56, log /srv/opentallas-scratch2/claude/CODEX-KV-SWEEP-1220/ctlB/ctlbdebug.log, cmd: --mem 24 --threads 2 --hosts epyc9 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/CODEX-KV-SWEEP-1220 -- bash /srv/opentalla | class=TEST-FAIL cause=OT-RUN-EVIDENCE ./ctlB/ctlbdebug.log: AssertionError: ('net35155', 285, 285, [(('pt', 5589, 90072, 434), ('pt' | evidence=./ctlB/ctlbdebug.log: Components of this program may be licensed under more restrictive licenses which must be honored. ./ctlB/ctlbdebug.log: [INFO ORD-0030] Using 2 thread(s). ./ctlB/ctlbdebug.log: Traceback (most recent call last): ./ctlB/ctlbdebug.log: File "/w/fix.py", line 34, in <module> ./ctl
 - 2026-12-20 09:52 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 94 GB of 1007, scratch2 free 514 GB, load 367.15 (hw threads 112), job threads ?/?. Redirect the next launches.
+- OPS-LANE 09:52 PST trend: epyc10 scratch2 574214 MB (floor 50 GB), epyc14 scratch2 1976460 MB (floor 150 GB).
+- 2026-12-20 09:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-20 09:52 PST: 175 running jobs, PROGRESSING 140, PLATEAU 0, SLOW 19, NO-PROGRESS 16, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 103.2 h job 106.2 h: no new meaningful log line for 102.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 44.3 h job 45.5 h: no new meaningful log line for 44.0 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 44.1 h job 45.5 h: no new meaningful log line for 43.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 42.4 h job 43.6 h: no new meaningful log line for 42.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 42.3 h job 43.5 h: no new meaningful log line for 42.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel3 hubC_pt bind stage 26.1 h job 26.5 h: last event 25.8 h ago, log write 25.8 h ago (3565 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 c5_v3_reband_m9 marker_keeper stage 22.5 h job 22.5 h: last event 22.6 h ago, log write 22.6 h ago (3 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 mdrc run stage 12.1 h job 12.1 h: no new meaningful log line for 12.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc14 mdrc run stage 12.1 h job 12.1 h: no new meaningful log line for 12.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc14 mdrc run stage 12.1 h job 12.1 h: no new meaningful log line for 12.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc10 mdrc run stage 11.9 h job 11.9 h: no new meaningful log line for 11.9 h; last: ot-heavy: admitted on civil-redfish as oth-ubuntu-3898143-1797746266 after 1 s
+  NO-PROGRESS intel2 kit stage2_queue.signoff-census stage 8.2 h job 8.2 h: no new meaningful log line for 8.2 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/a8a46c3531e0/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc14 CODEX-R88-CTL-1220 full stage 8.2 h job 8.2 h: no new meaningful log line for 7.4 h; last: "not_interacting" in: asap7.lydrc:186
+  NO-PROGRESS epyc7 hubWi_pt - stage 0.0 h job 28.2 h: no stage log, cpu idle 0.0 cores, job 28.2 h (hung)
+  NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 14.5 h: no stage log, cpu idle 0.0 cores, job 14.5 h (hung)
+  NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 28.5 h: no stage log, cpu idle 0.0 cores, job 28.5 h (hung)
+## 2026-12-20 17:52:31 UTC
+REGISTER KV v4n E10 serial reduced 48G/1T ≤8GB scratch CODEX-KV-V4N-1220/egress/eol* under prior reduced guard only after Wi reduced exits. Strict no spill no export. #456 independently reviewed, merged and verified 688741ba2b6f.
