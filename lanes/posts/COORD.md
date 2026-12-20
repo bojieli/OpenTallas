@@ -8741,3 +8741,4 @@
 - 2026-12-20 05:35 PST FLEET epyc13 hourly: dockerd D-state 0 of 226 threads; io PSI avg10=0.02 avg60=0.12; load 30.79
 - 2026-12-20 05:40 PST FLEET epyc8 disk 05:40 PST: 94% used, 469 GB free
 - 2026-12-20 05:50 PST FLEET epyc8 disk 05:50 PST: 94% used, 461 GB free
+- 2026-12-20 05:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-20 05:17:26 post-checkout flag=0 prev=797d72638fe5 new=797d72638fe5 user=ubuntu cwd=/home/ubuntu/coord cmd:[2641601 git checkout -q -- RELEASE_TREE.md ] parent:[/bin/bash /home/ubuntu/coord/bin/coord-commit.sh CBC-RULES-1119: HOURLY post lanes/posts/CBC-RULES-1119.md ]
