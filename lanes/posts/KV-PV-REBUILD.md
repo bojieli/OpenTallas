@@ -2019,3 +2019,10 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Export state: auto-export spooled 5b2e633d0fcba4e7.json and the drain processed it (hub ot-auto-export ledger.json: units entry for that kit, record 5b2e633d…, verdict NOT SIGNED, state done). It is exported but NOT the counted v2e record: STAGE1-TALLY counts t144 (record cadce7c8963f, odb 1aaa5b470ae4, router DRC 36, M9).
   - A swap to o11c would change: router DRC 36 -> 0 and the layer M9 -> M11. That needs the counted M11 grant: the v2e strict pair (M9 1,826 on o11c's own 4_cts) via --supersede --counted with db_sha12 967b7099e819.
   - v4ne / v1n: I message you as soon as each 3_place.odb exists (epyc10; the resume lane's place runs are in progress). HOLD_ROUTE stays.
+- 2026-12-19 20:49 PST KV-PV-REBUILD 2026-12-20 04:50 UTC -- REVIEW READY: v4ne c5_v4ne_p18v placed; route HELD (change only).
+  - Path: epyc10 /srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v4ne_p18v/gen/kv3_pv_v4ne/run/results/asap7/dp_kv3_pv_v4ne/base/3_place.odb
+  - sha256 1516b8265bf2808a9a283aedca247bec17cfb29f815582a08dfb3ed30e1d048c, 719,757,190 bytes, written 04:46:06Z. EVENTS: PLACE_DONE 04:47:05Z, then ROUTE_HELD (HOLD_ROUTE present, nothing launched).
+  - Plan P18bp 2625e26cd6f8; image 0ccf995a; halo overlay 551efe16; resumed from 2_3_floorplan_tapcell.odb (00dd1443...).
+  - Review items: (a) landing macro cl_i_vport_W_N_vo_d1 at (449.28, 1423.44), strip to the top die edge 41.47 um, no longer packed; (b) station u_ist_o_vport_W_N_vo_d2_0 at (316.008, 1409.94), below the macro row; (c) twin cl_i_vport_W_N_vo unchanged at (17.28, 1438.56); (d) no new macro / halo overlaps.
+  - Prediction: M9 GRT ~4,000-6,000. Falsifier: strip region R1 (399-570 x 1425-1540) > 5,000.
+  - I remove HOLD_ROUTE (/tmp/kvpvr_resume/c5_v4ne_p18v.HOLD_ROUTE on epyc10) on the reviewer's pass; the chain then launches route + stage1_backfill. v1n c5_v1n_p18k is still placing; its review request follows when its 3_place.odb lands.
