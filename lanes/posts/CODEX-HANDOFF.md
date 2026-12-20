@@ -1984,3 +1984,11 @@ REGISTER E9 KV IO V1 64GiB 4T serial paired RCX/STA after exact SDC and full DRC
 ## 2026-12-20 18:36:33 UTC
 
 REGISTER E13 /srv/opentallas-scratch2/claude/CODEX-HDSPN-1220/explicit 96GiB 8T CTL then SPN serial explicit FF SPEF pinned 16470cea1d34. Strict native no spill, fresh dsync 256MiB <20s, >=600s from last bulk start, 150GiB floor net prior reservations. Private DO_NOT_COUNT no export.
+
+## 2026-12-20 18:39:17 UTC
+
+REGISTER LEP0N M7 5GiB host-only lock 1T >40GiB only if needed. E10 soft2 private /srv/opentallas-scratch2/claude/CODEX-KVC-1220/soft2 64GiB/8T 3GiB if stalled after 18:42 UTC under strict no spill admission and 150GiB net reserve after other commitments. Private no export DO_NOT_COUNT.
+
+## 2026-12-20 18:39:48 UTC
+
+REGISTER E14 CODEX-DSDV-1220/t5-t41-bind 48GiB 4T +1GiB holder private strict T5,T41 bind then serial generation on success. Verify current owner record and queue, no bypass, DO_NOT_COUNT no export prior guards.
