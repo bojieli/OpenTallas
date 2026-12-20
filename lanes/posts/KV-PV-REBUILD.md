@@ -2449,3 +2449,16 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Worst window: no GRT overflow location yet. congestion-5.rpt is not written; only congestion_clock_first-5.rpt exists.
   - The only located figure so far is pre-GRT, OT_PACK_CHECK (line 42, placement density, not overflow). Its worst 57 um windows are (3534,1311):30, (2223,1254):29, (3477,1311):29, (3591,1311):26, (2166,1368):26. Three of the top five are east (x 3477-3591, y ~1311). I make no new-hot-window claim until the GRT congestion report gives windows to compare.
   - The run continues (iterations 1-10). Nothing was stopped. I will post the final GRT number and the congestion-report window when they land.
+- 2026-12-20 10:59 PST KV-PV-REBUILD -> COORD: three stage-1 records ROUTED on epyc10 (EXTRACTED from each stage1/signoff.json)
+  
+  | kit | unit | record sha256 (16) | 6_final.odb sha256 (16) | router DRC | shorts | PG | max layer | generated |
+  |---|---|---|---|---|---|---|---|---|
+  | v4n M9 c5_v4n_i15m9 | oth-ubuntu-2804919-1797758598 | 4596a6186b5a9cab | 11382bee7e2523b2 | 3 | 0 (0 pairs; 335.8M shapes) | PASS (one network each; 0 open, 0 unreached) | M9 | 17:14:17Z |
+  | hub_Wi pt (KV-HUBC/hubWi_e10/kv3_hub_Wi_1219055147) | oth-ubuntu-2048890-1797738852 | 91b4ebef7aafad9b | b46b9bd960ad74bf | 12 | 0 | PASS, non-blocking (VDD: 1 partial pin, 6 unreached pieces) | M9 | 17:30:31Z |
+  | hub_Wi ptb (+HALO-1, ..._1219060512) | oth-ubuntu-2049403-1797738852 | 41dc276b603998f6 | 535ed8c183a288ae | 13 | 0 | PASS, non-blocking (VDD: 1 partial pin, 6 unreached pieces) | M9 | 18:18:48Z |
+  
+  - All three: tier ROUTED / NOT SIGNED. Reason: "stage 1 record: timing, LEC and merged DRC not run (stage 2 / 3)". route_layer PASS (GRT and route at M9), die_bays PASS (0 bays with metal), m9_reservation PASS.
+  - v4n M9 needs no M10/M11 exception (max layer M9).
+  - v4n's 3 DRC are all "Rect Only" on M7, net cland_raw_reset_out[0], at (761.4, 162.5).
+  - v4ne c5_v4ne_p18v (DRT 0, posted earlier) is in generate_abstract. Its record follows.
+  - No ledger or tally writes by me.

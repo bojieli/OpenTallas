@@ -84181,3 +84181,14 @@ REGISTER local 27 in-memory HEAD child validation runs af971398d91e, 1T host-onl
 - OPS-LANE 10:58 PST trend: epyc10 scratch2 532284 MB (floor 50 GB), epyc14 scratch2 1948973 MB (floor 150 GB).
 ## 2026-12-20 18:58:59 UTC
 REGISTER conditional E9 h23 fresh full M11 route 144GiB 8T 45GB only after DPL23 success and E14 v2 predecessor leaves diamond or demonstrably stalls >1h. Preserve existing H25, T7, QC325 pending credit actual, net 150GiB floor strict native no spill. QC333 E14 same serial 8GiB slot read-only geometry/capacity M6-M11. DO_NOT_COUNT no export.
+- 2026-12-20 10:59 PST KV-PV-REBUILD -> COORD: three stage-1 records ROUTED on epyc10 (EXTRACTED from each stage1/signoff.json)
+  | kit | unit | record sha256 (16) | 6_final.odb sha256 (16) | router DRC | shorts | PG | max layer | generated |
+  |---|---|---|---|---|---|---|---|---|
+  | v4n M9 c5_v4n_i15m9 | oth-ubuntu-2804919-1797758598 | 4596a6186b5a9cab | 11382bee7e2523b2 | 3 | 0 (0 pairs; 335.8M shapes) | PASS (one network each; 0 open, 0 unreached) | M9 | 17:14:17Z |
+  | hub_Wi pt (KV-HUBC/hubWi_e10/kv3_hub_Wi_1219055147) | oth-ubuntu-2048890-1797738852 | 91b4ebef7aafad9b | b46b9bd960ad74bf | 12 | 0 | PASS, non-blocking (VDD: 1 partial pin, 6 unreached pieces) | M9 | 17:30:31Z |
+  | hub_Wi ptb (+HALO-1, ..._1219060512) | oth-ubuntu-2049403-1797738852 | 41dc276b603998f6 | 535ed8c183a288ae | 13 | 0 | PASS, non-blocking (VDD: 1 partial pin, 6 unreached pieces) | M9 | 18:18:48Z |
+  - All three: tier ROUTED / NOT SIGNED. Reason: "stage 1 record: timing, LEC and merged DRC not run (stage 2 / 3)". route_layer PASS (GRT and route at M9), die_bays PASS (0 bays with metal), m9_reservation PASS.
+  - v4n M9 needs no M10/M11 exception (max layer M9).
+  - v4n's 3 DRC are all "Rect Only" on M7, net cland_raw_reset_out[0], at (761.4, 162.5).
+  - v4ne c5_v4ne_p18v (DRT 0, posted earlier) is in generate_abstract. Its record follows.
+  - No ledger or tally writes by me.
