@@ -143,7 +143,20 @@ def solve(rows, orient, runs, pitch, origin, dbu):
         if old.max() > 280 and excess > 250:
             candidates.append((excess, run, pos, old))
     moves = []
-    for _, run, pos, old in sorted(candidates, key=lambda c: (-c[0], c[1][0][0])):
+    pending = sorted(candidates, key=lambda c: (-c[0], c[1][0][0]))
+    first_pass = len(pending)
+    # Defer conflicted runs until all originally feasible plans are
+    # reserved. Rebuild their candidate sets against the new occupancy.
+    for index, item in enumerate(pending):
+        if index == first_pass:
+            # The first pass used one site per spatial bin. Try the
+            # remaining sites in those bins, keeping all prior reservations.
+            spare = {y: spans.copy() for y, spans in rows.items()}
+            for row, used in occupied.items():
+                for x in used:
+                    cut(spare[row], x, x + pitch)
+            samples = sites(spare, orient, pitch, origin, width, dbu)
+        _, run, pos, old = item
         target = np.linspace(pos[0], pos[-1], len(run))
         levels = []
         for j, (_, x, y, w) in enumerate(run):
@@ -161,28 +174,36 @@ def solve(rows, orient, runs, pitch, origin, dbu):
                     if len(points) >= 76:
                         break
             levels.append(np.array(points))
-        picks = route(target, levels)
-        placed = np.array([level[k] for level, k in zip(levels, picks)])
-        new = hops(placed)
-        if new.sum() >= old.sum() or new.max() >= old.max() or new@new >= .8*(old@old):
-            continue
-        trial = defaultdict(set)
-        edits = []
-        for (name, x, y, w), k, (a, b) in zip(run, picks, placed):
-            if not k:
-                continue
-            u, v = round(a*dbu - w/2), round(b*dbu)
-            footprint = range(u-pitch, u+w+pitch, pitch)
-            if not trial[v].isdisjoint(footprint):
+        # Consecutive layers can choose the same empty interval. Retry
+        # without the later conflicting site, keeping the original fallback.
+        for _ in range(1 if index < first_pass else 5):
+            picks = route(target, levels)
+            placed = np.array([level[k] for level, k in zip(levels, picks)])
+            new = hops(placed)
+            if new.sum() >= old.sum() or new.max() >= old.max() or new@new >= .8*(old@old):
                 break
-            trial[v].update(footprint)
-            edits.append((name, x, y, u, v))
-        else:
-            for row, used in trial.items():
-                occupied[row].update(used)
-            moves.extend(edits)
-            print(f"{run[0][0]} to {run[-1][0]}: {len(edits)} moves, "
-                  f"length {old.sum():.2f} -> {new.sum():.2f}, max hop {old.max():.2f} -> {new.max():.2f} um")
+            trial = defaultdict(set)
+            edits = []
+            for j, ((name, x, y, w), k, (a, b)) in enumerate(zip(run, picks, placed)):
+                if not k:
+                    continue
+                u, v = round(a*dbu - w/2), round(b*dbu)
+                footprint = range(u-pitch, u+w+pitch, pitch)
+                if not trial[v].isdisjoint(footprint):
+                    if index < first_pass:
+                        pending.append(item)
+                    else:
+                        levels[j] = np.delete(levels[j], k, axis=0)
+                    break
+                trial[v].update(footprint)
+                edits.append((name, x, y, u, v))
+            else:
+                for row, used in trial.items():
+                    occupied[row].update(used)
+                moves.extend(edits)
+                print(f"{run[0][0]} to {run[-1][0]}: {len(edits)} moves, "
+                      f"length {old.sum():.2f} -> {new.sum():.2f}, max hop {old.max():.2f} -> {new.max():.2f} um")
+                break
     return moves
 
 
