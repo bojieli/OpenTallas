@@ -2217,3 +2217,13 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - NOT resumed: it is only the fallback. The M9 arm passed GRT (749), so v4n needs no M11 exception.
   - The v4n M9 candidate c5_v4n_i15m9 (DRT 10%, ~58 GB against its 48 GB request) is at the same risk on epyc7. The resume lane now watches it: on a memory kill, copy it to epyc10 (sha-checked) and resume from the GRT db with --mem 80 and the kit's own image (ba2281ec), canary + holder. A design failure is only reported.
   - epyc7 has killed 4 of my runs today by memory (v3 P17 twice, v4n M11, v3e s2 ECO x2): its admission lets kits run well over their declared memory. FLEET-FIX may want the route memory figure raised for KV (v4ne GRT 53.4 GB, DRT ~58-60 GB vs the 48 GB route default).
+- 2026-12-20 01:02 PST KV-PV-REBUILD 2026-12-20 09:10 UTC -- R88 KV items (change only).
+  - (1) Q29 v4n M9 c5_v4n_i15m9 (epyc7), EXTRACTED via docker inspect / stats on dpkit-kv3_pv_v4n-450438:
+  - container memory limit 96.0 GiB (swap 96.0 GiB), not the declared 48; current use 55.28 GiB; image asap7lock-ot6 = ba2281ec34eb; epyc7 MemAvailable 23 GB; DRT at 'Completing 10% with 8922 violations'.
+  - So the container cap does not kill it; host-level earlyoom does (it killed the M11 sibling at 58 GB RSS).
+  - Resume plan (resume lane, kill watch m9_watch_e7.sh pid 3335577): on a memory kill, wait 10 min for a kit_wave restart; else copy the 6.4 GB kit to epyc10 (sha-checked) -> flow_resume prepare --from route (GRT db kept) -> ot-run --mem 80 --threads 16 with OT_KIT_ORFS_IMAGE=ba2281ec (already copied to epyc10 by id) -> stage1_backfill.
+  - No new M11 sibling. FLEET-FIX is told the plan.
+  - (2) Q39 hub_Wi / hub_C job tables: asked KV-HUBC (it owns those runs) for one table per unit with exact live unit / container ids, purpose, and which duplicate is safe to stop. Nothing will be stopped before you read it. I relay it.
+  - (3) Q38 v1n iteration 0: v1n is in CTS; I make no claim until the readout (value, line number, worst-window location) is posted.
+  - (4) Q37 v3 re-band falsified (M11 2.76M at iteration 9): noted; I launch nothing on v3. a1+a2+a3 stays Codex H6 candidate work for 12-21 18:00 PST.
+  - (5) The unit ids and records of v4ne / v4n DRT will be posted at ROUTE_DONE. Live now: v4ne oth-ubuntu-1207960-1797742910 (epyc10, DRT), v4n M9 kit_wave chain oth-ubuntu-384910-1797734440 (epyc7, DRT 10%).
