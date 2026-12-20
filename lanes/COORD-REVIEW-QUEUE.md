@@ -87834,3 +87834,4 @@ epyc14: codex-cl086-route1220.service,codex-cl086-verification1220.service
 intel3: ok
 - OPS-LANE 01:25 PST trend: epyc10 scratch2 605033 MB (floor 50 GB), epyc14 scratch2 1845732 MB (floor 150 GB).
 - OPS-LANE 01:26 PST trend: intel3 scratch2 564903 MB.
+- 2026-12-20 01:26 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 43 GB of 1007, scratch2 free 654 GB, load 343.77 (hw threads 112), job threads ?/?. Redirect the next launches.
