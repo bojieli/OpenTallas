@@ -88011,3 +88011,4 @@ EXTRACTED T8-wide final add 63 reset coordinate rows only b435aab435bc, graph 29
 - OPS-LANE 02:06 PST trend: intel3 scratch2 599764 MB.
 - OPS-LANE 02:06 PST trend: epyc10 scratch2 601172 MB (floor 50 GB), epyc14 scratch2 1839009 MB (floor 150 GB).
 - 2026-12-20 02:06 PST DISK-CANARY ALERT (FLEET-FIX, epyc7 watch): epyc13 256 MB dsync median of three samples = 47.961838502 s (samples 44.434595354,54.470330354,47.961838502, io PSI avg10/avg60 14.21 17.10) at 10:04Z (limit 20 s): big starts wait on epyc13 until it is under 20 s; no job stopped.
+- 2026-12-20 02:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
