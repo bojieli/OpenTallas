@@ -2548,3 +2548,9 @@ QC4 E14 CODEX-QCBIND-1220/dry-probe 16 GiB 2T 20 GiB private dry-control slot wi
 ## 2026-12-20 21:29:18 UTC
 
 QC328 EAST PLACE intel3 96G 8T b83b2e67bc15d942eaad4e23e201a1f081a556d053c1918261acc1b3925bbe6e
+
+## 2026-12-20 21:48:07 UTC
+
+## Dec 20 21:48 UTC • CODEX-1220
+Main 14651d9a2ae includes #508 through #511. #267 awaits routed selector checks. The LP route passed pin access, short scan and native power connectivity, with four unrelated neighboring M5 markers remaining. The 21:47 snapshot has 835 stage 1 receipts, 680 free of the die-pad-hit flag, 408 timing passes, 155 timing plus proven DRC, one unknown and 252 DRC failures.
+HEAD private c147 tile baseline in detailed routing. In paired TT after CTS the 299-bit placement reduced internal setup failures 19 to 2. FF internal hold failures rose 1764 to 1777. Separate b_en and bit 337 trial proceeding. Repaired hd_turn_a b3cef4d1 passed native 145-bay check with all 104 clock sites matched. Parent boundary hold, transition and signoff remain open. QC337 revised DEF resolved 61 M4 signal to supply corner findings in scoped review, pending database replay. No new production credit for private results.
