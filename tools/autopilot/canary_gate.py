@@ -21,21 +21,23 @@ RELEASE = ("NO-REGRESSION", "INFO")
 ANY_CANARY_MAX_AGE_S = 24 * 3600
 
 
-def _baseline_mod(repo):
-    for p in (Path(repo) / 'tools/flow_canary/baseline.py', Path(__file__).resolve().parent.parent / 'flow_canary/baseline.py'):
-        if p.is_file():
-            spec = importlib.util.spec_from_file_location('flow_canary_baseline', p)
-            mod = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(mod)
-            return mod
-    raise ImportError('tools/flow_canary/baseline.py not found')
+# Resolve rt/current once, when this gate is imported. The hub Git checkout
+# can lag the shipped runtime, and the symlink can advance during a tick.
+RUNTIME_BASELINE = Path(__file__).resolve().parent.parent / 'flow_canary/baseline.py'
+
+
+def _baseline_mod():
+    spec = importlib.util.spec_from_file_location('flow_canary_baseline', RUNTIME_BASELINE)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def regression(run, root, repo, seed=True):
     """(verdict, why) of one completed canary run vs its reference baseline; memoised on the run dict"""
     if 'reg' not in run:
         try:
-            v = _baseline_mod(repo).verdict(run['run'], root, seed=seed)
+            v = _baseline_mod().verdict(run['run'], root, seed=seed)
             run['reg'] = (v['verdict'], v['why'])
         except Exception as e:                      # evaluation errors remain distinct from an absent baseline
             run['reg'] = ('NO-BASELINE', 'regression verdict error ' + type(e).__name__ + ': ' + str(e))
