@@ -1,4 +1,5 @@
 """Full-width landing and D2 checks using the actual RLYI and AP bodies."""
+import re
 import shutil
 import subprocess
 import sys
@@ -83,7 +84,7 @@ def test_equivalence(tmp_path):
     (tmp_path / "dut.sv").write_text(design())
     # There is no feedback. Four rising edges overwrite every relevant bit
     # from arbitrary initial state. A time-5 observation sees four updates.
-    script = ("read_verilog -sv dut.sv; setattr -mod -unset keep_hierarchy; "
+    script = ("read_verilog -sv dut.sv; hierarchy -top compare; setattr -mod -unset keep_hierarchy; "
               "prep -top compare -flatten; "
               "sat -seq 5 -prove-skip 4 -prove mismatch 0 -verify")
     subprocess.run(["yosys", "-q", "-p", script], cwd=tmp_path, check=True)
@@ -93,7 +94,8 @@ def test_equivalence(tmp_path):
 def test_stream_and_mutations(tmp_path):
     source = design() + TB
     for before, after in [(None, None), ("q <= select_q ?", "q <= s2 ?"),
-                          (".d(tags)", ".d({tags[0], tags[1]})"),
+                          (".d(tag)", ".d(~tag)"),
+                          (".y(y[256])", ".y(a[256])"),
                           ("q <= select_q ? y2 : a2", "q <= select_q ? a2 : y2")]:
         if before:
             assert source.count(before) == 1
@@ -105,3 +107,40 @@ def test_stream_and_mutations(tmp_path):
             assert result.returncode != 0 and "mismatch at edge" in result.stdout
         else:
             assert result.returncode == 0 and "1025 consecutive matches" in result.stdout
+
+
+@pytest.mark.skipif(not shutil.which("iverilog") or not shutil.which("vvp"), reason="requires Icarus")
+def test_long_select_branches(tmp_path):
+    """Exercise both 258-bit companion branches with their actual AP cuts and low latches."""
+    import gen_rtl
+    lk = re.search(r"module ot_dp_lk\b.*?\nendmodule", gen_rtl.CELLS, re.S).group()
+    chains = """
+    wire [257:0] d21, d22;
+    reg [257:0] history [0:22];
+    integer stage;
+    always @(posedge clk) begin
+        // old_b holds the preceding edge's complete word.
+        history[1] <= dut.old_b;
+        for (stage = 2; stage <= 22; stage = stage + 1)
+            history[stage] <= history[stage-1];
+    end
+"""
+    for depth in (21, 22):
+        chains += f"""
+    wire [257:0] a{depth}, b{depth}, c{depth}, e{depth};
+    ot_dp_dly_ap #(.W(258), .D({depth-14})) first{depth}(clk, dut.b, a{depth});
+    ot_dp_lk #(.W(258)) lock1_{depth}(clk, a{depth}, b{depth});
+    ot_dp_dly_ap #(.W(258), .D(7)) second{depth}(clk, b{depth}, c{depth});
+    ot_dp_lk #(.W(258)) lock2_{depth}(clk, c{depth}, e{depth});
+    ot_dp_dly_ap #(.W(258), .D(7)) last{depth}(clk, e{depth}, d{depth});
+"""
+    check = """
+            if (i >= 23 && (d21 !== history[21] || d22 !== history[22]))
+                $fatal(1, "D21/D22 select branch mismatch at edge %0d", i+1);
+"""
+    bench = TB.replace("    integer i, k;", chains + "    integer i, k;")
+    bench = bench.replace("            if (i >= 3", check + "            if (i >= 3")
+    (tmp_path / "branch.sv").write_text(design() + lk + "\n" + bench)
+    subprocess.run(["iverilog", "-g2012", "-s", "tb", "-o", "branch", "branch.sv"],
+                   cwd=tmp_path, check=True)
+    subprocess.run(["vvp", "branch"], cwd=tmp_path, check=True)

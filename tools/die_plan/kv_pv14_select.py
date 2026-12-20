@@ -24,9 +24,9 @@ DELAY = ("    ot_dp_dly_ap #(.W(258), .D(2)) u_d2_pv_u_T1Q0_24_r0_b "
 REPLACEMENT = """    ot_pv14_select u_d2_pv_u_T1Q0_24_r0_b (
         .clk(clk),
         .s(pd3_i_pvw_u_TNQN_N_rN_b_d2_257[0]),
-        .a(i_pvw__u_TNQN_N_rN_b_d2_q[255:0]),
-        .y(w_pv_u_g1_j_y[255:0]),
-        .tags(w_pv_u_T1Q0_24_r0_b[257:256]),
+        .a(i_pvw__u_TNQN_N_rN_b_d2_q[256:0]),
+        .y({pd4_i_pvw_u_TNQN_N_rN_b_d2_257[0], w_pv_u_g1_j_y[255:0]}),
+        .tag(w_pv_u_T1Q0_24_r0_b[257]),
         .q(d2_pv_u_T1Q0_24_r0_b)
     );"""
 RTL = Path(__file__).with_suffix(".sv")
