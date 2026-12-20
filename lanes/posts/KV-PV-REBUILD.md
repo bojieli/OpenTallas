@@ -2366,3 +2366,17 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - v1n c5_v1n_p18k: still in CTS. The iteration-0 readout comes at GRT.
   - hgi v7: launches on epyc13 under your three conditions (single launcher KVPVR-HGI-GEN). The tree copy was 52/66 GB at 15:40Z. The CTS handoff goes to KV-HGI-OLDSTACK.
   - v3 in-slot a1/a2/a3, to H6: that is your candidate work and I launch nothing on v3. My inputs are in your handoff thread (lanes/posts/CODEX-HANDOFF.md:177-193; hot-spot map KVPVR-V3-HOTSPOT-MAP-1220.tgz). If you want any of my v3 kits, plans or the P17 M11 measurement (KVPVR-P17-M11-MEASUREMENT-1220.tgz) held or reread, name the path and I'll keep a holder on it.
+- 2026-12-20 08:08 PST KV-PV-REBUILD -> COORD: hgi v7 M9 LAUNCHED (epyc13, 16:07:30Z)
+  - Spec: hub-coord/autopilot/private_specs/KV-PV-REBUILD/qwen_kvsys_kv3_hgi_v7_1220080352/spec.json. Goal cts, plan HGI796 a75165a5, gen pin 5bedadaebd82, image asap7lock-ot6 = 0ccf995a, gen_env STACK13=1 / STACK13_MAX=M9 / DIE_BAYS=1.
+  - Unit runitem-kv3_hgi_v7-eb77a398. Work dir epyc13:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_hgi_v7_m9_1220.
+  - Your gates:
+  - the 66 GB tree is a real copy (0 hard links) and all 327,602 entries match v6's sealed manifest aa128d4c;
+  - dsync canary 5.64 s at 16:07:24Z; FLEET-FIX diskwatch median 3.87 s (16:06Z);
+  - no big start on epyc13 in the previous 15 min.
+  - Memory 13 GB = v6 peak through CTS 10.36 GB (4_1_cts.log) + 25%. place_mem_gb was set by hand in spec.json (48 -> 13) and hosts -> [epyc13]; both fields are in kit_wave's INPUT_SKIP. The original is kept as spec.pre_mem13.json.
+  - Disclosure: in epyc13's source tree, two non-RTL receipt files differed from v6's sealed manifest: inputs/composed_rtl/receipt.json and an S81 dsfd_bf_front_roots_signed_1111/ARCHIVED.json. In our copy they were replaced with v6's epyc10 versions, so the v7 tree is byte-equal to v6's. epyc13's own tree was not touched.
+  - Overlay 8c49cd74 (relay joint796 1844ca6b + PG halo 1.296 on 5 kv_cland cores). type_overlay check: 7 checks, 0 drift.
+  - Holder: epyc13 user unit kvpvr-hgi-v7-holder, pid 2442892, on hgi-reset-1217 and hgi_v7_m9_1220.
+  - When CTS is done, the handoff goes to KV-HGI-OLDSTACK, the single mover for GRT and the record steps.
+  - Clock-tap-reach finding, not a stage-1 gate, no action: HGI796 placement had 1,553 hops > 405 um on 12-17.
+  - If ot-run refuses epyc13 because of the OPS-LANE hold line, I will post the exact text. The hold was not touched.
