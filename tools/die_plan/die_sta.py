@@ -1155,7 +1155,9 @@ def sdc_clock_ports(sdc):
     # Generated SDC uses either a single get_ports or a list of such selections.
     name = r"[A-Za-z_][A-Za-z0-9_./]*(?:\[\d+\])?"
     literal = re.compile(rf"\[\s*get_ports\s+(?:-quiet\s+)?(?:\{{\s*({name}(?:\s+{name})*)\s*\}}|({name}))\s*\]")
-    options = re.compile(r"create_clock(?:\s+(?:-name\s+[\w./-]+|-period\s+[\d.eE+-]+"
+    clock_name = r'(?:[\w./-]+|\{[\w./-]+\}|"[\w./-]+")'
+    period = r"(?:[\d.eE+-]+|\$[A-Za-z_]\w*|\$\{[A-Za-z_]\w*\})"
+    options = re.compile(rf"create_clock(?:\s+(?:-name\s+{clock_name}|-period\s+{period}"
                          r"|-waveform\s+\{[\d.eE+\s-]+\}|-add))*\s+")
     for line in text.splitlines():
         for command in line.split(";"):

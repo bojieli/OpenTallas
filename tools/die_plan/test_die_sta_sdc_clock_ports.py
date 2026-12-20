@@ -46,3 +46,14 @@ def test_only_complete_literal_clock_targets_are_evidence(tmp_path):
     ]:
         sdc.write_text("create_clock " + command + "\n")
         assert ds.sdc_clock_ports(sdc) is None, command
+
+
+def test_literal_targets_survive_variable_period_and_quoted_clock_names(tmp_path):
+    sdc = tmp_path / "6_final.sdc"
+    sdc.write_text("""
+create_clock -name {clk} -period $p [get_ports {clk clk_t1}]
+create_clock -name "fclk" -period ${p} [get_ports fclk_in]
+create_clock -period 833 [get_ports clk_c0]
+create_clock -name {[get_ports ghost]} -period $p
+""")
+    assert ds.sdc_clock_ports(sdc) == {"clk", "clk_t1", "fclk_in", "clk_c0"}
