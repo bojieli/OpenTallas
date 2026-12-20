@@ -480,17 +480,25 @@ def antenna_record(a):
             sys.path[:] = saved
         if any(Path(m.__file__).resolve().parent != tools for m in (so, rb, rb.PED, rb.G, rb.RP, rb.RULE)):
             raise ResignError('wrong antenna verifier directory')
+        metrics_sha = route_metrics_digest(so, a)
         witness = verified_antenna(rb, a.routed_db, a.source_record, *a.bound_antenna)
-        witness['route_metrics_sha256'] = route_metrics_digest(so, a.routed_db)
+        witness['route_metrics_sha256'] = metrics_sha
         return witness
     except (OSError, ImportError, UnicodeError, ValueError, KeyError, TypeError, AttributeError) as exc:
         raise ResignError('invalid bound antenna evidence: %s' % exc) from exc
 
 
-def route_metrics_digest(so, odb):
+def route_metrics_digest(so, a):
     """Check native metrics before record fallback, including antenna-only metrics without DRC."""
-    disc = so.discover(Path(odb).resolve().parent)
-    if Path(disc['odb']).resolve() != Path(odb).resolve():
+    # Discover exactly the same run as signoff.py, before resolving the ODB itself.
+    # An ODB symlink can otherwise redirect the search away from the ORFS logs.
+    try:
+        base = so.find_base(a.run_dir or Path(a.kit) / 'run')
+    except SystemExit as exc:
+        raise ResignError('cannot resolve the sign-off base: %s' % exc) from exc
+    disc = so.discover(base, kit=a.kit)
+    if (Path(a.routed_db).is_symlink() or Path(disc['odb']).is_symlink()
+            or Path(disc['odb']) != Path(a.routed_db).resolve()):
         raise ResignError('routed DB differs from sign-off discovery')
     path = disc['metrics'].get('5_2_route.json')
     if not path:

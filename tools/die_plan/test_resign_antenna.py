@@ -36,7 +36,7 @@ def replay(tmp_path):
     files = {'tools/die_plan/' + Path(m.__file__).name: resign.sha256(m.__file__) for m in (rb, rb.G, rb.RULE, rb.RP, rb.PED)}
     files['tools/die_plan/signoff.py'] = resign.sha256(tools / 'signoff.py')
     repo.write_text(json.dumps(dict(schema=resign.MANIFEST_SCHEMA, commit='a'*40, tag='flow-20261210-ei-head', files=files)))
-    return SimpleNamespace(auto=True, no_db_hash=False, routed_db=odb, source_record=parent, tools=tools,
+    return SimpleNamespace(auto=True, no_db_hash=False, kit=tmp_path, run_dir=tmp_path, routed_db=odb, source_record=parent, tools=tools,
                            tag='flow-20261210-ei-head', repo=repo,
                            bound_antenna=[resign.sha256(parent), resign.sha256(route), full, resign.sha256(full)])
 
@@ -200,3 +200,25 @@ def test_native_zero_metric_and_metric_drift(tmp_path):
             resign.antenna_record(a)
     metrics.unlink()
     assert resign.antenna_record(a) != witness
+
+
+@pytest.mark.parametrize('use_target', [False, True])
+def test_odb_symlink_cannot_hide_orfs_metrics(tmp_path, use_target):
+    import signoff
+
+    source = tmp_path / 'source'
+    source.mkdir()
+    a = replay.__wrapped__(source)
+    base = tmp_path / 'results/asap7/tiny/base'
+    base.mkdir(parents=True)
+    for p in source.iterdir():
+        (base / p.name).symlink_to(p)
+    a.run_dir = tmp_path
+    if not use_target:
+        a.routed_db = base / '6_final.odb'
+    path = tmp_path / 'logs/asap7/tiny/base/5_2_route.json'
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps({'detailedroute__antenna__violating__nets': 3}))
+    assert signoff.route_counts(signoff.discover(signoff.find_base(tmp_path)))['antenna_nets'] == 3
+    with pytest.raises(resign.ResignError, match='discovery'):
+        resign.antenna_record(a)
