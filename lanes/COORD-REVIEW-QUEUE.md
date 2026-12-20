@@ -84022,3 +84022,16 @@ REGISTER E9 svcroute h25 fresh full private T1 M11 #460 row seed, 144GiB/8T, 45G
 REGISTER E9 CODEX-KV-CTL-PHASE-1220 24GiB 2T strict no spill serial private CTL-B 1040036ba64f exact NOMCAP both corners STA, geometry extraction, repair and reroute checks, E7 E9 read-only evidence retrieval, fresh capacity and prior guards no export DO_NOT_COUNT.
 - 2026-12-20 10:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81 owner] s81/col_h9_r0_p6__t1__pv082a7609 signed but not counted for 2.3 h: missing gate merged-GDS DRC FAILED (not pending: needs a new build) (FAIL 2026-12-13 record 8f552be44d75: 20 new markers at hard cores {'V4.S.1-2-3': 17, 'V4.M5.AUX.2': 3}); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-20 10:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81 owner] s81/col_h10_r0_p4__t1__pvd8c0565f signed but not counted for 2.0 h: missing gate merged-GDS DRC (retired record col_h10_r0_p4__t1__pvd8c0565f: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-20 10:25 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 52 GB of 1007, scratch2 free 497 GB, load 357.30 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-20 10:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 95% 380G; epyc14 73% 1.9T; epyc9 78% 1.6T; epyc10 93% 533G; epyc7 54% 3.4T; intel3 88% 420G;
+# UNIT-FAIL 2026-12-20 10:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: codex-rect448-hd_host_w.service,codex-rect448-hd_mesh.service,codex-rect448-split.service,codex-s81-nhkvlp-row.service,codex-s81-nhkvlp-row2.service,codex-s81-nhkvlp-row3.service,codex-svclo-split-gate.service
+epyc9: codex-dsdv-xrt1-rf1-1220.service,codex-dsdv-xrt3-rf1-1220.service,codex-qc328-bank-1220-spec.service
+epyc10: codex-kv-V4N-egress-1220.service,codex-kv-v4n-persist-both-1220.service,codex-kvc-capture.service,codex-kvc-capture2.service,codex-kvc-group.service,codex-leaft2-g3-1220.service,codex-leaft2-g4-1220.service
+epyc13: codex-col911south4-1220.service,codex-dsdv-t1-p2c-1220.service,codex-svchi-bindgen.service
+epyc14: codex-leaf-vem-pins-1220-grt.service,codex-pvchan.service,codex-rect448-qc335.service
+intel3: codex-west1-now.service
+## 2026-12-20 18:25:03 UTC
+REGISTER E9 svcroute h30 T6 M11 serial after h25 144GiB 8T <45GiB same guards and reserves. E14 QC337 read-only all remaining kit LEFs incl qfd_dv_s8x_vmr. DO_NOT_COUNT no export.
