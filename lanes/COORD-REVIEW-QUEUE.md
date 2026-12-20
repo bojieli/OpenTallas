@@ -83129,3 +83129,6 @@ REGISTER epyc8 CODEX-SVCLO-1220/t6-m9 raw matched T6 control. Same 56d8b1edf9fd 
   NO-PROGRESS epyc14 CODEX-R88-CTL-1220 full stage 7.2 h job 7.2 h: no new meaningful log line for 6.4 h; last: "not_interacting" in: asap7.lydrc:186
   NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 13.5 h: no stage log, cpu idle 0.0 cores, job 13.5 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 27.5 h: no stage log, cpu idle 0.0 cores, job 27.5 h (hung)
+- OPS-LANE 08:53 PST trend: intel3 scratch2 518781 MB.
+## 2026-12-20 16:52:36 UTC
+REGISTER epyc8 CODEX-HEAD2-1220 secondary hd_host_w private transition repair on c326 control, BUFx5_SL with M2 Y bridge. 48 GiB 8 threads DRC / 32 GiB 4 threads timing via ot-run strict-host no spill DO_NOT_COUNT. Retain existing c326 and counted comparisons.
