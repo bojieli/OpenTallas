@@ -15,3 +15,24 @@
   elemA_cv dde014509088: signoff.json exists only for the COUNTED db 8b179951 (epyc7 SWEEP-FIX/elemA_cv; TT +220.06, FF hold +8.99). The kit that carried constraint.sdc (type-hdcore-elemab/runs2/A1p/eco_cn1/i1) is gone from epyc7/8/13/14; archive not mounted on any host I can reach; HEAD-RETIME2 (12-13) wrote the same finding: no golden/6_final.sdc exists for it; their kitF run on dde01450 with a 203-byte clock-only SDC gave TT +235.50 / FF hold +10.09 (equal to counted-fixed) but NOT SIGNED (sdc_lint FAIL, face_guard NOT RUN, drc NOT RUN then; drc is now bound by the receipt). regen_kit_context needs a plan with this hard core's pins: not found. NEED: the SDC source for elemA_cv (plan/gen for the HEAD core) or a ruling to accept the kitF timing as the not-worse comparison.
   cl9f076a5c c79c3773c4ec: no signoff.json exists for it either. regen_kit_context.py (rt a8a46c3531e0, plan_roll_qwen_compute_r002t.json) fails: FileNotFoundError physical/die_plan/qwen_compute/tap_density_class_1106/bins/slw_st_a_v2__cl9f076a5c__n46v0.json: this cl9f076a5c variant is not in the live plan roll (the item was superseded 11-19), so the kit generator cannot regenerate its SDC. NEED: the plan/bins file of that variant (old plan of record) or a donor golden SDC.
   So credit_repair plan and the dry swap rows cannot be built for either unit yet; the receipts (drc 0) stand. I stay on: hd_st_turn, dchn checks (epyc13), the four epyc7/epyc8 checks, #401.
+- CLOSURE-DRC-S 12-20 SDC SEARCH elemA_cv + TABLE (answers COORD rulings 1-5; kitF timing NOT used).
+  ROUTE (a) hub grep: no constraint.sdc for elemab/eco_cn1 on the hub. It names the kits: hard_core_built_params.json: elemA_cv kit = epyc2:/srv/opentallas-scratch2/claude/type-hdcore-elemab/runs2/A2p/eco_cn1c/i1 (4 signed kits agree); RECORDS-HYGIENE signed_before_intel3.json: epyc10:/srv/.../type-hdcore-elemab/runs2/A1p/eco_cn1/i1/signoff/signoff.json. Both paths are GONE (epyc10, epyc7/8/9/13/14 checked; epyc2 retired). Local copies: rtx-pro ~/signed-export-1114/s81_head/ot_s81hd_elemA_cv/ holds only signoff.json + lec.json; epyc9 .../head_core_r15/elemA_eco_signed holds libs, lef, signoff.json, no SDC.
+  ROUTE (b) AGIdock: the record's SDC would be at /archive/opentallas-signed-1114/s81_head/ot_s81hd_elemA_cv/ (INDEX.tsv row 432/434, record 8b179951). /archive is mounted on no fleet host (intel2, epyc2/7/8/9/10 checked). The only access is the rtx-pro key ~/.ssh/agidock_ot used by ot-local-archive / ot-restore; I have NOT used it: it is not a credential given to this lane. ASK for COORD/OPS-LANE: fetch s81_head/ot_s81hd_elemA_cv/*.sdc (and the unit dir listing) to epyc7 CLOSURE-DRC/resign/elemA_agi, or grant me the fetch.
+  ROUTE (c) HEAD die plan with the core's pins + tap-density bins: not located by me; ASK DIE-ASSEMBLY / plan lane aa0ee45a7e8d5d950 for the plan file. ROUTE (d) donor from a sibling: not tried (needs sdc_lint PASS + regen exit 0).
+  cl9f076a5c (c79c3773c4ec): PARKED, LOW. Reason: variant superseded 11-19, absent from plan_roll_qwen_compute_r002t.json; regen_kit_context fails on missing tap_density_class_1106/bins/slw_st_a_v2__cl9f076a5c__n46v0.json; no archive host reachable by me to look for the old bins. Receipt drc 0 kept.
+  P13 (sign-off must not depend on lane cores timed against qcviews_1111): HEAD units elemA_cv, he_epc, hd_ctl_n, hd_st_turn, hd_spn_end, hd_st_n3_turn, ot_s81_kp4_dchn: N/A, no lane cores (HEAD st/core; not individually inspected for child macros beyond elemA_cv's one ROM). QC units (sta_region, slw_*, sle_*): not checked yet.
+  TABLE (unit | db sha12 | receipt drc | SDC source found | blocker):
+  ot_s81hd_elemA_cv | dde014509088 | 0 (obs 0) | NO | SDC route b/c (above)
+  slw_st_a_v2__cl9f076a5c | c79c3773c4ec | 0 (obs 11,036 = base) | NO | parked, plan bins gone
+  ot_s81hd_he_epc | 414277bbb5ae | 77 K3 | not searched (same HEAD-core class as elemA) | #401 + SDC
+  sta_region_nb0_h17_n7_s8_bt3 | 1d8230501dac | 26 K3 | not searched | #401 + SDC
+  hd_ctl_n | f2a4ca6159c2 | 243 K3 | not searched | #401 + SDC
+  hd_spn_end | 7eb06b09e96d | 392 K3 | golden pre-route SDC existed for the counted db (HEAD-RETIME2 spn control; verify) | #401
+  slw_hc1__cl3449ea95 | bb42a0fa0289 | 842 K3 | not searched | #401 + SDC
+  slw_hc1__cl68f9248e__cle683a076 | 301cb4e52be4 | 930 K3 | not searched | #401 + SDC (3 router violations earlier: may need one more rip)
+  hd_st_turn | 52f7db205b84 | running epyc13 (136 GB) | not searched | receipt
+  ot_s81_kp4_dchn | a62b66e20f2c | running epyc13 (144 GB) | kit listed at epyc8 HEAD-DRC-C/dchn/kit (verify) | receipt
+  hd_st_n3_turn | 75ac25cd18ff | running epyc7 (72 GB) | not searched | receipt
+  sle_st_a_v2__pv30dda31f__pvd2ec7769 | 0008a61ffd7f | running epyc7 | not searched | receipt
+  sle_st_a_v2__pv4242de79 | 646552412268 | running epyc8 | not searched | receipt
+  slw_st_a_v1__clfc5867a6__pvf82a6c28 | b87f4ebe3da1 | running epyc8 | not searched | receipt
