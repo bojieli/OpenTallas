@@ -696,6 +696,32 @@ def cal_pin_edges(pr):
     return pr.get('cal_pin_edges', CAL_PIN_EDGES)
 
 
+def result_face_delay(ages):
+    """Use the same F_DLY as the result face and the R17 attention calendar.
+
+    The post-bind die ages carry the netlist-derived schedule. Older images
+    may embed the boot ages directly. Only legacy inputs lacking both tables
+    get the original one-edge result face.
+    """
+    delays = {}
+    for key in ('schedule', 'boot_ages'):
+        table = ages.get(key)
+        if table is None:
+            continue
+        if not isinstance(table, dict):
+            raise ValueError(f'{key} must be a table with attn.F_DLY')
+        if key == 'boot_ages' and 'ages' in table:
+            table = table['ages']
+        attn = table.get('attn') if isinstance(table, dict) else None
+        delay = attn.get('F_DLY') if isinstance(attn, dict) else None
+        if type(delay) is not int or not 1 <= delay <= 127:
+            raise ValueError(f'{key}.attn.F_DLY must be an integer in 1..127, got {delay!r}')
+        delays[key] = delay
+    if len(set(delays.values())) > 1:
+        raise ValueError(f'inconsistent result face F_DLY values {delays}')
+    return next(iter(delays.values()), 1)
+
+
 def profile(kind, ages=None):
     if kind == 'component':
         return dict(kind='component', start_relays=0, att=0, rx=0, writer=0, kvn=0, groups=0, crossing=False,
@@ -717,7 +743,7 @@ def profile(kind, ages=None):
                 phase=ages['phase_launch'], link_ages=L, ld=L['return_to_landing_ld']['LD'], rc=3, landing_uncertainty=1 + plan_pc_landing_extra(), cal_pin_edges=CAL_PIN_EDGES + plan_pc_group_extra(), pc_group_pads=plan_pc_group_pads(),
                 rd_shape=dict(K=RD_SHAPE_K, V=RD_SHAPE_V), astk_law=astk_law() if ASTK_EXPAND else None,
                 # KV-BOOTAGE 10-19: the result face's boot F_DLY (kv_bootage image; 1 = the closed face law, unchanged)
-                f_dly=((ages.get('boot_ages') or {}).get('attn') or {}).get('F_DLY') or 1,
+                f_dly=result_face_delay(ages),
                 pv_floor=PV_FLOOR,
                 # DIE-KV-97 11-09: the bound ZB_ADD of qkd_kvs_attn_fl (bind param_regen.json; run_mu833.sh exports it)
                 astk_zb_add=int(os.environ.get('OT_KV_ASTK_ZB_ADD', '0')))
