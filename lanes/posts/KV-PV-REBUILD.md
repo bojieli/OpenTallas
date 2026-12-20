@@ -2081,3 +2081,11 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - epyc13 KV-PV-REBUILD/bind_P18v4ne_c5_v4ne_clands/proot: 'SKIP ... sealed source tree (proot holds .fork.json)'. Marker left alone. It stays for your carried decision on sealed trees (299 MB).
   - epyc8 /srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/view/tree (my plan lane's partial 912 MB copy, untouched since 12-19 15:27): 'SKIP ... inside a directory a running process or container uses: .../KV-AREA/hgiland/c5land'.
   - That path is the standard C5 view-tree location, and another lane's process holds c5land on epyc8, so no retry and no workaround. Left as is for FLEET-FIX / the owner of the c5land process.
+- 2026-12-19 21:08 PST KV-PV-REBUILD 2026-12-20 06:10 UTC -- HGI796 strict bind RESTORED on epyc10 (bind only; v7 NOT generated or launched; change only).
+  - Canary: 256 MiB write + fsync + read-back in the target dir, 1.06 s. One copy stream at a time from the workstation.
+  - localstage/strict1 -> epyc10 /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/hgi-reset-1217/strict1 (12,397 files, 1.84 GB); approved/{out, elab/bind/request/confirm/pre.log} + out.sha -> .../strict1/strict3/ (841 files, 1.02 GB).
+  - Verified on epyc10: stage.sha 12,397/12,397 STAGE_OK; out.sha 835/835 OUT_OK; input.sha INPUT_OK; pre.log PLAN-GATE-PRE PASS; all 157 bind.f paths present.
+  - v7 relay overlay at the same path /srv/opentallas-scratch2/claude/KV-DISPATCH/hgim9_1217/joint796/kv3_hgi_v7.json, sha256 1844ca6b3cba... = the workstation copy.
+  - Holder: systemd user unit kvpvr-hgi796-holder on epyc10, MainPID 1563245 (ot_input_holder.py hold, fds on hgi-reset-1217 and joint796); no markers.
+  - Left over: the lane's 256 MiB canary file .../hgi-reset-1217/canary-kvpvr/canary.bin, to be removed with ot-delete later.
+  - v7 stays HELD until v6's GRT has a result (v6 in placement / CTS on epyc10, goal cts).
