@@ -84007,3 +84007,9 @@ REGISTER E14 /srv/opentallas-scratch2/claude/CODEX-DSDV-1220/t5-peek 16GiB 1 thr
 REGISTER E13 private BK3 under CODEX-267-1220 160GiB 8T 100GB scratch M9 route and QC336 /srv/opentallas-scratch2/claude/CODEX-1220/QC-336337-DRC/336/route6 72GiB 8T serial replay/check after persistence. QC336 first when ready, stagger >=600s bulk launches, dsync 256MiB <20s, strict native admission no spill, fresh headroom 150GiB floor after reservations, no export DO_NOT_COUNT.
 ## 2026-12-20 18:21:57 UTC
 REGISTER E13 previous QC336/route6 is vislo1 serial replacement after patch-336, 45GB disk. Extend same single slot to corrected 337 at /srv/opentallas-scratch2/claude/CODEX-1220/QC-336337-DRC once ready, 72GiB 8T unchanged. BK3 may start first with all previous guards.
+- OPS-LANE 10:22 PST epyc13 canary 256 MB dsync: 4.191087670 s
+- OPS-LANE 10:23 PST trend: epyc10 scratch2 546827 MB (floor 50 GB), epyc14 scratch2 1970255 MB (floor 150 GB).
+Progress 2026-12-20 18:22 UTC. Verified merges through f39e6c9beb10 include #459 #460 #462 #463. #461 PG record validation and #267 routing probes still in review. Hub results.tsv recompute with current STAGE1-TALLY after S81 r09 gives 834 routed / 408 signed timing / 153 DRC proven / 15 unknown / 240 fail. HEAD native35 separated-cone screen SHA dbd25aede9e9ea3c3fa7aeedd63484713e4443b7adcde9a22c363a7b5fd7e51e 48320 checks clear, 2 nominal FF under 1ps. Revised metal, tile and merged electrical validation pending. QC336/337 screening indicates systematic M4/M5.S.5 gap for projection below 44nm at 24nm spacing, 37174 candidate pairs pending merged geometry rule checks. All experiments DO_NOT_COUNT, no export.
+## 2026-12-20 18:22:51 UTC
+## 2026-12-20 18:23:37 UTC
+REGISTER QC337 local private 14 control persistence light-odb.lock serial 16GiB cap fresh >38GiB 1T, E14 remaining four LEFs read-only same kit. DO_NOT_COUNT no export, existing guards.
