@@ -8,7 +8,9 @@
 Use unshifted coordinates in nm. targets.rpt contains just the selected raw
 EOL records from the original run. An aligned clip still needs to reproduce
 those records. This utility checks prerequisites only. It never certifies
-a repair or substitutes for paired full-database signoff.
+a repair or substitutes for paired full-database signoff. Targets beyond
+the last or before the first grid line are unsupported even inside DIEAREA.
+Keep the original grid intact and use full checks for those edge cases.
 
 With OpenROAD 26Q3-1510-g6cb3f2b704 the S81 M2, M4 and M6 reproducers
 lost the target when the first GCell line moved by 1..6 lines and recovered
@@ -64,8 +66,17 @@ def read_grid(lines):
     """Accept OpenROAD single-line statements and one uniform grid per axis."""
     units = bounds = None
     axes = {}
+    keywords = re.compile(r"(?<!\S)(?:UNITS|DIEAREA|GCELLGRID)\b", re.IGNORECASE)
     for raw in lines:
-        line = raw.partition("#")[0].strip()
+        line = raw.strip()
+        if line.startswith("#"):
+            continue
+        # Reject buried statements even without whitespace after a semicolon.
+        # The narrow reader accepts only complete OpenROAD metadata lines.
+        if any(m.start() != 0 or m.group() != m.group().upper()
+               for m in keywords.finditer(line.replace(";", " "))):
+            raise ValueError("unexpected or noncanonical DEF grid statement")
+        line = line.partition("#")[0].strip()
         if re.match(r"UNITS\b", line):
             if units or not re.fullmatch(r"UNITS\s+DISTANCE\s+MICRONS\s+1000\s*;", line):
                 raise ValueError("expected one UNITS statement at 1000 DBU/um")
@@ -93,7 +104,12 @@ def read_grid(lines):
 def markers(text):
     rows = raw_report(text)
     # drc_truth rounds to integer nm. Avoid conflating distinct source locations.
-    for line, row in zip(text.splitlines()[2::3], rows):
+    lines = text.splitlines()
+    for i, row in enumerate(rows):
+        literal = lines[3 * i + 1].strip().removeprefix("srcs:").split()
+        if not literal or literal != row["srcs"]:
+            raise ValueError("empty or mismatched marker sources")
+        line = lines[3 * i + 2]
         coords = re.findall(r"-?\d+(?:\.\d+)?", re.split(r"\s+on Layer ", line)[0])
         if [Decimal(v) * 1000 for v in coords] != row["box"]:
             raise ValueError("marker coordinates must be exact nm")

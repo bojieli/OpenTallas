@@ -105,3 +105,22 @@ def test_nonzero_origins_against_enumerated_grid():
             assert subset.start == aligned[0]
             assert subset.last <= a.last and subset.last < hi
             assert subset.last == a.last or subset.last + a.step >= hi
+
+
+@pytest.mark.parametrize("buried", [
+    "ROW test fake 0 0 N ; GCELLGRID Y 1 DO 3 STEP 570 ;",
+    "ROW test fake 0 0 N ;gCeLlGrId Y 1 DO 3 STEP 570 ;",
+    "  gcellgrid X 0 DO 7 STEP 570 ;",
+    "  GCELLGRID\nX 0 DO 7 STEP 570 ;",
+    "ROW test fake 0 0 N ;diearea ( 0 0 ) ( 100 100 ) ;",
+    "ROW test fake 0 0 N ;\tUnits DISTANCE MICRONS 4000 ;",
+])
+def test_reject_hidden_metadata(buried):
+    with pytest.raises(ValueError):
+        G.read_grid((SOURCE + buried).splitlines())
+
+
+def test_reject_blank_source_capturing_bbox():
+    bad = M4.replace("net:net1166 net:net14326", "  ")
+    with pytest.raises(ValueError, match="sources"):
+        G.audit(REF, CLIP, CLIP, bad, bad)
