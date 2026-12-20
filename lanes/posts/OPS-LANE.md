@@ -8218,3 +8218,6 @@ TEST (new tools/fleet/test_gap_audit_place_finished.py, same fixture style as te
  5. test_host_probe_emits_field_12: host_probe.sh text contains '$fm\t$pf' and the grep '^cp .*/3_5_place_dp\.odb .*/3_place\.odb'.
  Mutation check to run when the PR is built: (a) delete the new elif -> test 4 fails; (b) place_finished returns True -> test 3 fails; (c) drop the 'stopped' grep in host_probe.sh -> add a stopped-true fixture row to test 3. The old rule (no branch) fails tests 2 and 4 by construction.
 Note the row's BLOCKERS owner S81-SVC-OWNER is unchanged; once applied the row moves to class PLACE-FINISHED-NOT-CONTINUED (it stays listed, nothing is hidden): the next step for the unit is the CTS stage, not a place resume.
+- OPS-LANE 05:57 PST trend: intel3 scratch2 590481 MB.
+- OPS-LANE 05:59 PST trend: epyc10 scratch2 553669 MB (floor 50 GB), epyc14 scratch2 1813089 MB (floor 150 GB).
+- OPS-LANE 06:01 PST epyc13 canary 256 MB dsync: 6.511962063 s
