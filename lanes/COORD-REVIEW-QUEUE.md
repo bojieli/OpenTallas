@@ -84285,3 +84285,7 @@ REGISTER Intel2 AGIdock sparse DEF/ODB read only or E9 FAM for S81 EOL. Intel3 C
 ## 2026-12-20 19:16:42 UTC
 QC328 BANK PLACE intel3 96G 8T a28f4897630f9b7fd15a128e24752b0f8bbf29e96b374259cd35be3b56c7367b
 - 2026-12-20 11:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned QC 5 types; CBC-FALLBACK (r713: >= 2 failed design fix rounds -> close-by-construction form; die owner folds tools/die_plan/cbc_pass.py rows into the next event): QC slw_su_l0: 3 unsigned (slw_su_l0__cl1a1c1f8f,slw_su_l0__cl1e5219ea,slw_su_l0__cl76fb247e), events efdb36e864/72b74c85,qwen_compute_qc_r002t_cland23_1209/7180415f; QC sle_su_l0: 2 unsigned (sle_su_l0__cl086d85ba,sle_su_l0__cl7a55c676), events efdb36e864/72b74c85,qwen_compute_qc_r002t_cland23_1209/7180415f
+## 2026-12-20 19:17:21 UTC
+REGISTER E8 alternative S81 EOL pilot 16GiB 4T one 100MB ODB after tool identity verification, net >350GiB prior, no simultaneous Intel3 launch, strict no spill DO_NOT_COUNT no export.
+## 2026-12-20 19:17:53 UTC
+REGISTER E9 /srv/opentallas-scratch2/claude/CODEX-DSDV-1220/t7-split and t10-driver sequential only 48GiB 8T +1GiB holder, T10 replacement E14 only if no live job, preserve all prior growth incl SVC_LO T7. E14 QC333 full paired FF 16GiB 2T 2GB serial post-corner exact inputs, report-only slack expansion. Strict native net 150GiB after prior, no spill DO_NOT_COUNT no export.
