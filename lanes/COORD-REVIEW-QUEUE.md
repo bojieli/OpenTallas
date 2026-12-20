@@ -85812,3 +85812,4 @@ Reviewer: independent read-only lane. Scratch: epyc10 /srv/opentallas-scratch2/c
   COUNTED svc_hi TYPES in STAGE1-TALLY (stage1 yes): rs__t1_rs, rs__t2, rs__t2_att, rs__t3_rs, rs__t4: for each, whole type record identical to D3 (outline_um, buses/window_um, place_regions, contents all identical). rs__t3 (not counted) changes only a band rect; rs__t3_rs unchanged.
   CONSUMER MEANING OF ADOPTING S3c (no change made): same as D3: kit_wave dies.s81.plan, counter's committed 33aebeb7 .gz and tools/autoloop/shadow/s81.json would NOT move by the pointer PR alone; they need the follow-up already posted, now pointing at S3c instead of D3. Gutter placement blockage reaches counted types only if their kits are regenerated; none is. The 36 gutter types also include col_h9/h10 types: kits regenerated from S3c take blockage there.
   t6_rs row: queued.
+- 2026-12-19 21:00 PST FLEET epyc8 disk 21:00 PST: 91% used, 671 GB free
