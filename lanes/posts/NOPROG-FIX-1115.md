@@ -4818,3 +4818,20 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc10 mdrc run stage 7.9 h job 7.9 h: no new meaningful log line for 7.9 h; last: ot-heavy: admitted on civil-redfish as oth-ubuntu-3898143-1797746266 after 1 s
   NO-PROGRESS epyc10 hubC_abut_e10 - stage 0.0 h job 10.5 h: no stage log, cpu idle 0.0 cores, job 10.5 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 24.5 h: no stage log, cpu idle 0.0 cores, job 24.5 h (hung)
+- 2026-12-20 06:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-20 06:52 PST: 119 running jobs, PROGRESSING 76, PLATEAU 2, SLOW 25, NO-PROGRESS 16, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 100.2 h job 103.2 h: no new meaningful log line for 99.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 41.3 h job 42.5 h: no new meaningful log line for 41.0 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 41.1 h job 42.5 h: no new meaningful log line for 40.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 39.4 h job 40.6 h: no new meaningful log line for 39.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 39.3 h job 40.5 h: no new meaningful log line for 39.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 hubWi_ptb bind stage 25.0 h job 25.2 h: last event 24.8 h ago, log write 24.8 h ago (8595 lines), cpu idle (hung)
+  NO-PROGRESS intel3 hubC_pt bind stage 23.1 h job 23.5 h: last event 22.8 h ago, log write 22.8 h ago (3565 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 c5_v3_reband_m9 marker_keeper stage 19.5 h job 19.5 h: last event 19.6 h ago, log write 19.6 h ago (3 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 kit stage2_queue.signoff-census stage 13.0 h job 13.0 h: no new meaningful log line for 13.0 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/74e29a410890/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc8 ot_s81sl_leaf__t26 stage2_queue.signoff-census stage 9.5 h job 9.5 h: no new meaningful log line for 9.5 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/4e69dccd4c6a/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc14 mdrc run stage 9.1 h job 9.1 h: no new meaningful log line for 9.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc14 mdrc run stage 9.1 h job 9.1 h: no new meaningful log line for 9.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc14 mdrc run stage 9.1 h job 9.1 h: no new meaningful log line for 9.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc10 mdrc run stage 8.9 h job 8.9 h: no new meaningful log line for 8.9 h; last: ot-heavy: admitted on civil-redfish as oth-ubuntu-3898143-1797746266 after 1 s
+  NO-PROGRESS epyc10 hubC_abut_e10 - stage 0.0 h job 11.5 h: no stage log, cpu idle 0.0 cores, job 11.5 h (hung)
+  NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 25.5 h: no stage log, cpu idle 0.0 cores, job 25.5 h (hung)
