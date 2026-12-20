@@ -2097,3 +2097,31 @@ REGISTER E14 /srv/opentallas-scratch2/claude/CODEX-DSDV-1220/t10-driver private 
 ## 2026-12-20 19:01:52 UTC
 
 TRANSFER Wi #471 synth to E9 16GiB 2T 4GB ot6 pinned same, 70MiB read-only donor subset /srv/opentallas-scratch2/claude/CODEX-KV-WI-1220/synth471. Preserve pending H25,T7,QC325,north6,h23 credit actual and strict 150GiB floor after reservations no spill. No E10 duplicate. DO_NOT_COUNT no export.
+
+## 2026-12-20 19:02:48 UTC
+
+Reviewed and verified 72 PR merges through 31c60bb34669 including #467–471. Draft #267 under active BK/CO probes, floorplan PG reach 4166/4166 both BK, route gates pending. HEAD n359 active and shared clock loads verified 48320/48320 positive, min TT +2.06375 FF +1.309302 ps no slew/cap. Replay active359.tgz ac281c0f63794547a48a23b68e4586b358f8bdf0d149e90c0d250026ae4d7930. Parent d7e5b5da readback 128717 terminals, 586610 geometry records. Private DO_NOT_COUNT no signoff or export. S81 r13 current evidence 155 proven 250 fail 3 pending of 408 all dies. QC333 lift2 serial replacement in prior slot after M8 OBS rejection.
+
+## 2026-12-20 19:05:43 UTC
+
+REGISTER E14 QC336 second serial private persistence 32GiB 2T 30GiB +1GiB holder after regional PASS. E10 soft2 GRT conditional clean CTS replacement 96GiB 8T 12GiB deferred period unchanged and coordinate prior. E8 mesh variant + hd_host_n serial replay same limits. SVC_LO T1–7 recovery under prior strict limits only failed controllers; filter .cow-work scratch, gate + exact source validation, valid login memberships. Preserve HEAD/QC capacity and 150GiB net pending prior launches, no spill DO_NOT_COUNT no export.
+
+## 2026-12-20 19:06:16 UTC
+
+REGISTER E8 CODEX-QC333-1220/rem 48GiB 4T 10GB net >350GiB after prior T4 and HEAD, exact image only, preserve PG. Intel3 H31b 144GiB 8T replacement failed H31 after visual FT8 review and sealed kit preflight behind T1/QC328/rr_h1 and P18BP prior. Strict guards 150GiB net DO_NOT_COUNT private no spill no export.
+
+## 2026-12-20 19:06:52 UTC
+
+REGISTER Intel3 corrected varF8 trial3 serial 32GiB 4T 15GiB exact no-install pair behind T1 and QC328/rr_h1, serialized with P18BP. Strict guards DO_NOT_COUNT no export. SVC_LO T4 recovered using login groups; T3/T7 checksum rsync zero differences excluding .cow-work.
+
+## 2026-12-20 19:07:46 UTC
+
+REGISTER E9 Wi #471 conditional 32GiB 4T 15GB private after synthesis, floorplan then placement only after visual review behind T7/H23. Local alternative QC336 second persistence 16GiB 1T >38GiB light-odb.lock only if E14 unavailable no duplicate. All prior guards strict. HEAD parent d7e5b5da and 27/27 child in-memory readback passed, 24196 removals incl 1289 previously absent. DO_NOT_COUNT no export.
+
+## 2026-12-20 19:08:43 UTC
+
+REGISTER HEAD local preflights serial host-only.lock 1T 1GiB >31GiB Yosys pin graph, 2GiB >32GiB KLayout inventory, 1200MiB >31GiB parent OpenROAD 54-net clip. E9 T7 and E13 T3 sealed native recoveries strict viewed placement gating, prioritize scheduled HEAD/QC work, prior reserves no spill DO_NOT_COUNT no export.
+
+## 2026-12-20 19:09:51 UTC
+
+TRANSFER E14 /srv/opentallas-scratch2/claude/CODEX-LEAFT2-CLOCK-1220/g5 single 48GiB/4T strict stage2 onward 1GiB holder up to 48h, no E10 duplicate; E9 conditional CODEX-KV-CTL-PHASE-1220 replacement 112GiB 12T only if prior DRT fails from exact GRT checkpoint >410GiB free and pending guards after T7, serial 24GiB 2T measure. Strict native no spill 150GiB net prior DO_NOT_COUNT no export.
