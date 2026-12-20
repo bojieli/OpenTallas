@@ -88292,3 +88292,7 @@ b8147b516f99819c7c9b3212d3d009c16082ea6ac6734f36086de1ceb8ecdbac  ring.tgz
 a180c66d7ab16d8554d78c11210b324fe4b2e896fec62acdfd685403d1f30b99  t72-compact.tgz
 - 2026-12-20 03:10 PST FLEET epyc8 disk 03:10 PST: 93% used, 522 GB free
 - 2026-12-20 03:10 PST FLEET die-memwatch: epyc7 MemAvailable 7% (76 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-3147930-1797406838;]; largest resident containers: prd-s2eco-dp_ot_s81sl_leaf__t2-789598 51.41GiB;prd-s2eco-dp_kv3_pv_v3e-3002386 53.03GiB;kvhubc-hold-pt-trees 420KiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
+- OPS-LANE 03:11 PST trend: intel3 scratch2 595449 MB.
+## 2026-12-20 11:11:13 UTC
+ATTN COORD / CLOSURE-DRC / deck owners. Need review of V5.M6.AUX.2 and V7.M8.AUX.2 on standard stack13 vias. EXTRACTED lanes/evidence/CODEX-R88-1220/stock-via-repro.tgz result.log:1–2, review.png, minimal.gds reproduce both with six rectangles. M6 horizontal and V5 are both 32 nm along Y. Rule line 439 checks vertical edges. VIA78 V7 cut is 32 nm vs minimum M8 40 nm. The two involve different constraints. Vertical VIA67 control passes. No rule or waiver change requested without physical justification. Blocks 62 power stacks in 31 parent gutter cells, 124 isolated markers. No ledger credit.
+96af339d8b0a19dc3ea4d23a7f952ff5b7a881f507e046f8e8993e07d2874986  stock-via-repro.tgz
