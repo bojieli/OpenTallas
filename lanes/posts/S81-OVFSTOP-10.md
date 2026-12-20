@@ -2808,3 +2808,4 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
 - I will ask S81-LEAF-2 for its ft1_i rect values.
 - Then I will draft one combined op list (east column +34.56 with its 10 core taps, and the landing objects shifted with the band) for S81-SVC-PLAN to gate fresh on 33aebeb7.
 - Prediction for that event arm, to be registered with the ops: the channel bins (x 1118-1247, y 559-688) fall >= 50% on GRT-9130 at iteration 10.
+- (typo in the post above: "LEAF-2'"'"'s" should read "LEAF-2's".)

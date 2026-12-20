@@ -82135,3 +82135,5 @@ EXTRACTED private HEAD J596 DO_NOT_COUNT lanes/evidence/CODEX-R88-1220/HEAD-J596
   NO-PROGRESS epyc10 mdrc run stage 8.9 h job 8.9 h: no new meaningful log line for 8.9 h; last: ot-heavy: admitted on civil-redfish as oth-ubuntu-3898143-1797746266 after 1 s
   NO-PROGRESS epyc10 hubC_abut_e10 - stage 0.0 h job 11.5 h: no stage log, cpu idle 0.0 cores, job 11.5 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 25.5 h: no stage log, cpu idle 0.0 cores, job 25.5 h (hung)
+- (typo in the post above: "LEAF-2'"'"'s" should read "LEAF-2's".)
+- OPS-LANE 06:52 PST trend: intel3 scratch2 591528 MB.
