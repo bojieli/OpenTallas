@@ -8307,3 +8307,7 @@ Notes: (1) the two station_tail1 h17 units count the REPAIRED databases (counted
 - OPS-LANE 08:26 PST trend: epyc10 scratch2 645299 MB (floor 50 GB), epyc14 scratch2 1805355 MB (floor 150 GB).
 - OPS-LANE 08:28 PST trend: intel3 scratch2 543107 MB.
 - OPS-LANE 08:31 PST trend: epyc10 scratch2 645102 MB (floor 50 GB), epyc14 scratch2 1802808 MB (floor 150 GB).
+- OPS-LANE 08:33 PST trend: intel3 scratch2 521437 MB.
+- OPS-LANE 08:35 PST epyc13 canary 256 MB dsync: 2.487334479 s
+- OPS-LANE 08:36 PST trend: epyc10 scratch2 643462 MB (floor 50 GB), epyc14 scratch2 1799840 MB (floor 150 GB).
+- OPS-LANE 08:38 PST trend: intel3 scratch2 522320 MB.

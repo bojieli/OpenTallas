@@ -1352,3 +1352,19 @@ REGISTER epyc14 /srv/opentallas-scratch2/claude/CODEX-DSDV-1220/t6-west M11 GRT-
 
 REGISTER HEAD-C5-1220 CTL epyc14 /srv/opentallas-scratch2/claude/CODEX-HDCTL-1220 exact deck from epyc13 resign/deck_hd_ctl_n, ODB f2a4ca6159c2 DEF 59781c3651e8 merged.gds 8d646c0833b695a54678a06889918c6e0392d64d083307207323d7539f881c1f. Image 0ccf995aeaef, full ASAP7 KLayout 128G ot-run 120G docker 4 threads, 243 boxes. Active E14 CODEX-R88-CTL is qfd 4a7cfd4f3e83, a separate unit. SPN epyc13 /srv/opentallas-scratch2/claude/CODEX-HDSPN-1220 isolated current driver 96 GiB 8 threads (72 Docker), hd_spn_end 7eb06b09e96d, private results only, plus sequential 32 GiB OpenROAD write_verilog counted 97f5279c0184 vs repaired identity check. Both 256MB canary, serialized per host, no ledger edits.
 REGISTER epyc9 CODEX-SVCLO-1220/t4-m11 private M11 LAYER_PROBE DO_NOT_COUNT 120 GiB 8 threads on pinned 0ccf995aeaef strict ot-run, read-only G donor 4_cts.odb db609a105284. Enlarged layout still shows congestion in central 41.04 µm gap. Compare to M9 iteration 4 overflow 136880.
+
+## 2026-12-20 16:33:22 UTC
+
+REGISTER intel3 /srv/opentallas-scratch2/claude/CODEX-1220/lepwx-426 1 GB retention guard for 535 pinned inputs. LEPE_NH private validation of previously empty selector targeting XF cells on epyc9 CODEX-1220/nh-xf 96 GB 8 threads, ot-run strict host no spill DO_NOT_COUNT OT_AUTO_EXPORT=0.
+
+## 2026-12-20 16:33:31 UTC
+
+REGISTER intel3 CODEX-SVCHI-1220/west1 private FT0 redistribution 32GiB 4T checker then 96GiB 8T GRT ot-run strict-host no spill 5GB scratch. DO_NOT_COUNT OT_AUTO_EXPORT=0. Review found 881 marker net incidences near FT0 along the SML wall after FT1 and FT2 moved.
+
+## 2026-12-20 16:34:35 UTC
+
+REGISTER intel3 CODEX-SVCLO-1220/t6-m11 private DO_NOT_COUNT LAYER_PROBE OT_AUTO_EXPORT=0 120GiB 8T strict-host no spill. 4_cts.odb 56d8b1edf9fd native stack13. Older enlarged t4 ODB did not contain M11 and failed before routing.
+
+## 2026-12-20 16:35:22 UTC
+
+REGISTER change T6 only epyc8 replaces intel3 for private CODEX-SVCLO-1220/t6-m11 120GiB 8T strict-host ot-run no-spill DO_NOT_COUNT OT_AUTO_EXPORT=0. Single 955MB CTS input, requires disk check, same pinned image. No duplicate.
