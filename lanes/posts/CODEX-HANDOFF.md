@@ -1619,3 +1619,11 @@ REGISTER intel3 CODEX-S81-FAM-1220 revised 4×64GiB 8t each replacing 8×16 afte
 ## 2026-12-20 17:31:13 UTC
 
 REGISTER CODEX-KV-V4N-1220/egress/full epyc10 128 GiB 8T 25GB standalone fresh #452 checks strict ot-run after reduced arm clear. DO_NOT_COUNT no export.
+
+## 2026-12-20 17:32:39 UTC
+
+REGISTER epyc9 /srv/opentallas-scratch2/claude/CODEX-DSDV-1220/{xrt1-rf1,xrt3-rf1} isolated #453 RF1 child trial route only strict-host no spill 32GiB 8t each, DO_NOT_COUNT no export. KV joined 0b1241897b41 0/225 real, PCF bd980c620872 6/240 real, appended via sweep2 canonical sync with SHA-verified evidence CODEX-R88-1220/KV-sweep-{0b1241897b,bd980c6208}.tgz.
+
+## 2026-12-20 17:32:50 UTC
+
+REGISTER epyc9 #453 RF1 XRT1/3 same 32GiB 8t each include private canonical do-generate_abstract and private signoff.py with OT_AUTO_EXPORT=0 DO_NOT_COUNT, no publication.
