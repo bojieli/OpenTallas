@@ -84350,3 +84350,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - OPS-LANE 16:25 PST epyc13 canary 256 MB dsync: 6.143899947 s
+- OPS-LANE 16:27 PST trend: intel3 scratch2 154400 MB.
