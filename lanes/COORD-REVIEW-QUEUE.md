@@ -85872,3 +85872,4 @@ H5 ARM W stopped at kit_rtl on absolute donor paths in its copied type record. V
   - Holder: systemd user unit kvpvr-hgi796-holder on epyc10, MainPID 1563245 (ot_input_holder.py hold, fds on hgi-reset-1217 and joint796); no markers.
   - Left over: the lane's 256 MiB canary file .../hgi-reset-1217/canary-kvpvr/canary.bin, to be removed with ot-delete later.
   - v7 stays HELD until v6's GRT has a result (v6 in placement / CTS on epyc10, goal cts).
+- 2026-12-19 21:08 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 53 GB of 1007, scratch2 free 686 GB, load 448.10 (hw threads 112), job threads ?/?. Redirect the next launches.
