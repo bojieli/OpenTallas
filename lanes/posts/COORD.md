@@ -8698,3 +8698,4 @@
 - 2026-12-20 03:09 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 77 GB of 1007, scratch2 free 3430 GB, load 351.86 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-20 03:10 PST FLEET epyc8 disk 03:10 PST: 93% used, 522 GB free
 - 2026-12-20 03:10 PST FLEET die-memwatch: epyc7 MemAvailable 7% (76 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-3147930-1797406838;]; largest resident containers: prd-s2eco-dp_ot_s81sl_leaf__t2-789598 51.41GiB;prd-s2eco-dp_kv3_pv_v3e-3002386 53.03GiB;kvhubc-hold-pt-trees 420KiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
+- 2026-12-20 03:20 PST FLEET epyc8 disk 03:20 PST: 93% used, 519 GB free
