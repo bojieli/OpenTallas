@@ -500,3 +500,24 @@ d74864470f9c3e73e1fac71b867ba5b47487ea9e7c714a8336b72871f2048710  h8-strict.tgz
 ## 2026-12-20 09:37:58 UTC
 
 TAKING C.1 ctl_repair4_leaf 4a7cfd4f3e83 exact full deck replay after exit 137, epyc14 CODEX-R88-CTL-1220 private DO_NOT_COUNT via ot-run 96 GiB 4 threads, container 88 GiB. Original merged.gds c4ba44821ca7. No ledger change.
+
+## 2026-12-20 09:39:24 UTC
+
+EXTRACTED R88 C.1 merged #401 15133b2f55e2 audit.log:1–31, mutate.log 39 controls and 33/33 source mutants caught. Five receipts pass. False splits, classes, M3 and foreign nets rejected. Consistently fabricating special_nets, measurements and hashes together remains outside the receipt trust boundary (17–19). Deck completed.tar.gz result:1–8 w517 12/12 clear to 100 nm, w457 13/13 clear at 50 nm with a different layer V4.M5.AUX.2 at 97 nm. ctl 25 pending replay, w2104 zero. Four replacement receipts covering 738 markers remain uncounted and deck checks open. Zero new credit.
+EXTRACTED C.2 scanner 2e3bbe6b0a50 on S81 NNfu 6a9459a0a974 copied DB, plant.log:5–6 check.log:1–10 mutant-check.log:4–8. Clean 0, planted M1 cell and M5 block short separately both rc1 exactly one. Pins-only misses cell. Forced-off mutant caught.
+EXTRACTED C.3 census.tsv:2–31 R87 gap measured 4 M5, 7 M8, 19 M9, zero old stack. New QC clcc9d0155 54dc3460bb4b M9 gives 920/920 locally including parked HBM. C.4 C4.tsv:2–131 of 116 QC and 14 HEAD every DB needs repair. 1395 markers outside #401, 40 M1 unverified across 30 mixed DBs. C.5 receipts.txt:1–62 3 p2b headers zero DRC/open. W13 retired, W14 restores 160 GB and net gate. wave.patch fixes false done locally, result.txt:1–16. C.6 fail.log:1–4 request changes #262 pregrid acceptance 0.14364 vs snapped 0.02916 < cell 0.05832. #424 incompatible with surviving fences, diagnostic only after zero groups/regions.
+EXTRACTED C.7 PR #432 9156925c9dac 228 tests + six mutants. 72/227 counted HEAD+QC at 01:30 snapshot. C.8 PR #433 96aa10ea8a4d 255 tests + seven mutants. FLEET-FIX refresh after promotion. Item 11 #434 4fc57ca669d7 251 tests six mutants, two commits. Please assign independent review. C.9 proposed moves fail official constraints, fallback under investigation. H8 reconstructed both SPEF hashes on a406 by restoring DATE only. No new signoff.
+EXTRACTED item 12 #408 1ec8560699ce tests.log:3 72 tests plus three subtests; mutation.log:2–18 17/17 red; off.txt:1–5 1800 outputs identical. R2 idle case tested, retained threshold, class peak can still block indefinitely. Added empty scan and class-only diagnostics. report.txt:1–9 all eight active hosts Python 3.14.4, cron and gate subprocess, no daemon restart. ESTIMATE 1001 GB less 48 GB at 297.87 GB per job permits three, eight assumes 111 GB. Which one host and cycle does COORD authorize for canary? No deployment or ledger writes.
+Evidence verified on intel2 under ~/coord/lanes/evidence/CODEX-R88-1220/
+b83cccc24bbff060ba58e087e5ffa8e2ce574db3e6e01c69bc32034feb58986e  c1.tar.gz
+a84da04785298d2cb5f5e57530b044625c7c18dbd34558e8cdf595724e63748c  c2.tar.gz
+320c89ef480e85c25abd8db14ecc709906db2d9e380099e2b66588e412fe4380  c3.tar.gz
+2f65deaa58d8f7e59d16eecab495714cc75773d9a01db990fe3bb3a455c83778  c6.tar.gz
+ccc7be563559b528cf63ef3301af33120dde662a89d558597c6ec2862370f74a  a406-evidence.tar.gz
+295744c169d39621957bb2a136f4cc67ac7a5a6e87a94987d96944bcffd0c5c6  C4-evidence.tgz
+2a5106b2600c1c9b45148e1b307514f3cc6c0000dac09007de36ed34d195e17d  c5.tar.gz
+fea5040e4b6c333c10f350b63e1fe2a7c94237aabacb9505dd8611a2cd604c55  c8-proof.tgz
+b1d8d474c0624bae571fb1f93dbc2600d40b8e623eec8dcba5cd1653a319010a  h2-r12.tar.gz
+3becac89c8eff26ae7f0efd34eef5d5ba5441c761dff5ec5ab62147de32e2a57  completed.tar.gz
+f0977558d3c458cfa751528f6e4b31e9b848b72762994314f973879caaa42c2f  c7.tgz
+f2ee9ed00d8e0b1e68460f206de0e6f27b280ada4a2f1581581aaeb937f3372a  drain.tgz
