@@ -543,3 +543,37 @@ def test_fixlef_detail_cli_keeps_source_and_refuses_in_place_detail(tmp_path):
     with pytest.raises(SystemExit):
         MG.main(args + [str(detail)])
     assert detail.read_text() == _JOG_DETAIL
+
+
+@pytest.mark.parametrize("runs", [[[0, 4]], [[1, 3]], [[1, 5]], [[1, 3], [3, 4]], [[4, 1]], [[-1, 4]]])
+def test_detail_bad_track_partition(tmp_path, runs):
+    detail = tmp_path / "detail.lef"
+    detail.write_text(_JOG_DETAIL)
+    doc = dict(_jog_grant("M8"), extra_grants=[dict(_jog_grant("M9"), type_runs=runs)])
+    with pytest.raises(ValueError):
+        MG.fix_detailed_lef(_JOG_BASE, doc, detail)
+
+
+@pytest.mark.parametrize("extras", [["bad"], {}, None, [{"extra_grants": []}]])
+def test_detail_bad_extra_grants(tmp_path, extras):
+    doc = dict(_jog_grant("M8"), extra_grants=extras)
+    with pytest.raises(ValueError, match="invalid extra_grants"):
+        MG.fix_detailed_lef(_JOG_BASE, doc, tmp_path / "unused")
+
+
+def test_detail_refuses_wide_shapes_and_hard_link(tmp_path):
+    g = dict(_jog_grant("M8"), outline_um=[2.4, 2.4], type_runs=[[1, 29]])
+    with pytest.raises(ValueError, match="wide detail"):
+        MG._supplement(g, {(0, 20, 2400, 60), (0, 100, 2000, 700)})
+    grant, detail, base = (tmp_path / f for f in ("g.json", "detail.lef", "base.lef"))
+    grant.write_text(json.dumps(_jog_grant("M8")))
+    detail.write_text(_JOG_DETAIL)
+    os.link(detail, base)
+    with pytest.raises(SystemExit):
+        MG.main(["fixlef", "--grant", str(grant), "--detail", str(detail), str(base)])
+    assert detail.read_text() == _JOG_DETAIL
+
+
+def test_clipped_first_strip_requires_supplement():
+    g = dict(_jog_grant("M8"), offset_um=0, die_runs=[], type_runs=[[0, 4]])
+    assert MG._supplement(g, {(0, 0, 50, 35)}) == [(0.0, 0.0, 0.05, 0.035)]

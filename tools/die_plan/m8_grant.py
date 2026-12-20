@@ -381,28 +381,50 @@ def _supplement(g, rows):
     import bisect
     w, h = map(_dbu, g["outline_um"])
     axis = 0 if g.get("dir") == "V" else 1
+    pitch, offset = _dbu(g["pitch_um"]), _dbu(g["offset_um"])
+    if pitch < _dbu(WIRE_W + MIN_SP) or not 0 <= offset < pitch:
+        raise ValueError("invalid grant track grid")
+    extent = (w, h)[axis]
+    n = (extent - offset) // pitch + 1 if extent > offset else 0
+    seen = set()
+    for key in ("type_runs", "die_runs"):
+        for lo, hi in g[key]:
+            if type(lo) is not int or type(hi) is not int or not 0 <= lo <= hi < n:
+                raise ValueError(f"invalid {key} bounds")
+            if any(k in seen for k in range(lo, hi + 1)):
+                raise ValueError("duplicate or overlapping grant tracks")
+            seen.update(range(lo, hi + 1))
+        if key == "type_runs" and len(seen) != g.get("type_tracks", len(seen)):
+            raise ValueError("inconsistent type track count")
+    if n == 0 or len(seen) != n or g.get("n_tracks", n) != n:
+        raise ValueError("incomplete grant track partition")
     reserved = {tuple(map(_dbu, r)) for r in _track_rects(g, g["die_runs"])}
     if not reserved <= rows:
         raise ValueError(f"{g['layer']} detailed OBS missing die-reservation strips")
     reserved_starts = sorted(r[axis] for r in reserved)
-    granted = {_dbu(r[axis]) for r in abstract_obs_rects(g)}
+    granted = {_dbu(r[axis]): _dbu(r[axis+2]) for r in abstract_obs_rects(g)}
     width = _dbu(WIRE_W)
     gap = _dbu(MIN_SP)
     extra = []
     for r in sorted(rows - reserved):
         if not (0 <= r[0] < r[2] <= w and 0 <= r[1] < r[3] <= h):
             raise ValueError(f"{g['layer']} invalid detail rectangle {r}")
+        if min(r[2] - r[0], r[3] - r[1]) >= WIDE_W * 1000:
+            raise ValueError(f"{g['layer']} unsupported wide detail rectangle {r}")
         a, b = r[axis], r[axis + 2]
         j = bisect.bisect_right(reserved_starts, a - width - gap)
         if j < len(reserved_starts) and reserved_starts[j] < b + gap:
             raise ValueError(f"{g['layer']} detail conflicts with die reservation: {r}")
-        if not any(k in granted for k in range(b - width, a + 1)):
+        if not any(granted.get(k, -1) >= b for k in range(b - width, a + 1)):
             extra.append(tuple(v / 1000 for v in r))
     return extra
 
 
 def fix_detailed_lef(base, doc, detail):
     """Require matching single-macro bloat-0 geometry including all child-side die obstructions."""
+    extras = doc.get("extra_grants", [])
+    if not isinstance(extras, list) or any(not isinstance(g, dict) or "extra_grants" in g for g in extras):
+        raise ValueError("invalid extra_grants")
     grants = grants_of(doc)
     layers = [g["layer"] for g in grants]
     if len(set(layers)) != len(layers) or not set(layers) <= set(LAYERS):
@@ -629,12 +651,22 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd == "fixlef":
         doc = json.loads(Path(a.grant).read_text())
-        if a.detail:
-            if len(a.lef) != 1 or Path(a.detail).resolve() == Path(a.lef[0]).resolve():
+        if a.detail is not None:
+            if len(a.lef) != 1 or Path(a.detail).samefile(a.lef[0]):
                 ap.error("--detail requires one distinct target LEF")
             target = Path(a.lef[0])
             text = fix_detailed_lef(target.read_text(), doc, a.detail)
-            target.write_text(text)
+            import tempfile
+            target = target.resolve()
+            with tempfile.NamedTemporaryFile(dir=target.parent, mode="w", delete=False) as tmp:
+                staged = Path(tmp.name)
+                try:
+                    tmp.write(text)
+                    tmp.close()
+                    staged.chmod(target.stat().st_mode & 0o777)
+                    staged.replace(target)
+                finally:
+                    staged.unlink(missing_ok=True)
             print(f"M8GRANT fixlef {target} with exact OBS from {a.detail}")
             return 0
         for f in a.lef:
