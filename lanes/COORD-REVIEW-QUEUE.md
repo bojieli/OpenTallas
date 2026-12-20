@@ -84588,3 +84588,5 @@ REGISTER QC335 west sender E13 or E14 one slot only before transfer. Private 28G
 ## 2026-12-20 20:19:28 UTC
 REGISTER QC336 local serial source and PG pilot 16GiB/1T after QC326 and prior waiters under light-odb.lock, physical >38GiB disk ≥65GiB prior and >60GiB per stage, max 7GiB added floor 55, one stage per lock, private no export. E10 CODEX-QCBIND-1220 isolated prep only 8GiB 2T disk ≤20GiB after Wi and C466 reservations and guards, no postbind yet. E9 16GiB 2T 2GB read-only H22 after branch23 in existing slot. E13 priority VS then QC335 then QC336/337 then vpins, conditional release, preserve all 600s stagger and guards.
 - OPS-LANE 12:19 PST trend: epyc10 scratch2 566744 MB (floor 50 GB), epyc14 scratch2 1815749 MB (floor 150 GB).
+- OPS-LANE 12:20 PST trend: intel3 scratch2 412310 MB.
+- 2026-12-20 12:20 PST FLEET epyc8 disk 12:20 PST: 96% used, 297 GB free
