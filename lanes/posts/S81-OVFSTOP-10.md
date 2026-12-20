@@ -2697,3 +2697,22 @@ Prediction: M11 total <= 999 is NOT claimed. The claim is that the H overflow at
 - **Tool gap:** the PR #413 planner refuses a copy whose config.mk differs from the M11 kit in anything but MAX_ROUTING_LAYER. And -congestion_iterations sits in GLOBAL_ROUTE_ARGS, which kit_resume treats as pre-GRT. So a 15-iteration arm has no reviewed GRT-only path today.
   - It needs either a #413 extension that also allows a congestion_iterations change, or Codex's answer on CODEX-HANDOFF H3. I will ask Codex there before any 15-iteration launch rather than improvise a make-line override.
 - **t1x M9 arm (oth-ubuntu-951133-1797747845, epyc13):** 5_1_grt log "[INFO GRT-0021] Max routing layer: M9". 4_cts.odb is still 548798fc719c64e3 after GRT start. The 4_1_cts logs kept their original timestamps, so CTS did not re-run.
+
+### 12-20 ~06:00Z BLOCKER-PUSH arm table (all exact-view, live plan, intel2; scored on GRT-9130 / GRT-0096 only)
+| unit | arm | unit id | state | last GRT-9130 (2D overflow) | final / stop | stop by arm design? | feeds a ledger row? |
+|---|---|---|---|---|---|---|---|
+| c1x_C__t1 | M11 | oth-ubuntu-4031130-1797686804 | ENDED exit 0 (goal grt) | it10 = 527 | **GRT-0096 Total 527** (5_1_grt.log:1411); RESID pass (14 bins, smallest N=3); 5_1_grt.odb written | yes, prediction <= 999 MET | YES: the t1 row re-point (M11 cite). Pair with t1x M9 (epyc13 oth-ubuntu-951133-1797747845, GRT-0021 M9 confirmed, running). Dry diff after M9 ends. |
+| iq_C__t1 | M11 | oth-ubuntu-4068761-1797686852 | ENDED, FAIL_route | it9 = 115,393 | ITER_OVERFLOW watchdog at it10 (stop value 69,927; capped report, lower bound) | yes (registered watchdog). Prediction <= 999 FALSIFIED | NO row possible (M11 >> 999). Evidence only. The iqx M9 arm (epyc13 oth-ubuntu-1120397-1797748384) is now evidence only; COORD may stop it. |
+| lepw_mu_C__t1 | M11 | oth-ubuntu-1259440-1797688393 | ENDED, FAIL_route | it10 = 1,411 | **GRT-0096 Total 1,411**, FINAL_OVERFLOW, OVER-MACRO | yes (final gate). Prediction <= 999 FALSIFIED (it7 2,649 -> it10 1,411) | no row. Candidate for the 15-iteration follow-up (needs a GRT-only path for -congestion_iterations; Codex H3). |
+| c1x_C__t7 | M11 | oth-ubuntu-2260889-1797689613 | ENDED, FAIL_route | it9 = 86,400 | ITER_OVERFLOW watchdog it10 (stop value 37,538 = capped lower bound) | yes. Prediction > 999 held (measurement) | no row. **t7 event condition MET**: hot box [387,516,430,559] (22%), and 53% of the report overflow lies on the g_bank[2] column (x 387-473, y 387-645), so plan_ops_t7_bank2_pitch_51p84 stands. |
+| c1x_C__t8 | M11 | oth-ubuntu-2206891-1797689545 | LIVE, GRT | it8 = 29,193 | - | - | no row; baseline for the t8-north event |
+| c1x_C__t5 | M11 | oth-ubuntu-2317881-1797689682 | LIVE, GRT | it8 = 16,594 | - | - | no row |
+| c3x_C__t1 | M11 | oth-ubuntu-2374142-1797689750 | LIVE, GRT | it5 = 1,956,514 | - | - | no row |
+| kv512_C__t1 | M11 | oth-ubuntu-3574521-1797691320 | LIVE, GRT | it6 = 860,691 | - | - | no row |
+| c1x_C__t10 | M11 | oth-ubuntu-3981282-1797691852 | LIVE, GRT | it3 = 553,338 | - | - | no row |
+| lepe_mu_C__t1 | M11 | oth-ubuntu-4062471-1797691944 | LIVE, GRT | it6 = 429,632 | - | - | no row |
+| svc pvso_entry__t2 | M11 GRT-50 | oth-ubuntu-4179337-1797698819 | LIVE | it12/50 = 31,465 (it9 33,542, it10 30,545) | - | stop is off by design | no row (DO_NOT_COUNT) |
+| c1x_C__t1 | M9 | oth-ubuntu-951133-1797747845 (epyc13) | LIVE, GRT, GRT-0021 M9 | - | - | - | YES (M9 cite for the t1 re-point) |
+| iq_C__t1 | M9 | oth-ubuntu-1120397-1797748384 (epyc13) | LIVE, GRT | - | - | - | no (iqx M11 failed) |
+- **The BLOCKERS 3 -> 4** (dsdv_slice_c1x_C__t7, overflow 37,538+) is my t7x_m11 measurement arm: a registered watchdog stop, not unexpected. The real router size is GRT-9130 it9 = 86,400.
+- t1x_m11 (527, 5_1_grt.odb) is the first exact-view S81 dsdv arm through GRT <= 999. Routing it is a launch, so it waits for COORD.
