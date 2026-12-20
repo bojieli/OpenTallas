@@ -84341,3 +84341,5 @@ intel3: codex-kvc-pair-trial1.service,codex-svchi-h31.service,codex-west1-retry.
 REGISTER E13 QC337 final after independent zero337 PG and KLayout, prior serial 32GiB 2T +8GiB disk .../QC337-GCELL/persist/complete after prior T72/HEAD and 600s bulk stagger. S81 dsdv_gunit_l4 second serial after M4 in same local 16GiB 1T >38GiB light-odb.lock >55GiB disk. Strict no spill DO_NOT_COUNT no export. #477 85ad31c09c7 merged, 77 verified through KV opt-in calendar.
 ## 2026-12-20 19:26:05 UTC
 REGISTER HEAD four baseline landing checks 5GiB 1T serial host-only.lock >36GiB, 100MB, coordinate to avoid duplicates. E8 mesh alt verification 4GiB >354GiB serial under staging ceiling. All guards DO_NOT_COUNT. No layout claims for absent 733 SRAM +2640 ROM. Current QC336/337 primary slots active.
+## 2026-12-20 19:27:18 UTC
+REGISTER QC337 zero337 KLayout 512MiB 1T >36GiB sta-small.lock as alternative for deadline only. Preserve other lock guards and no duplicate runs. Private DO_NOT_COUNT no export.
