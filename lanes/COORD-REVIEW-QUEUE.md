@@ -84726,3 +84726,6 @@ Holder fork and bind only pending verification of bound outputs and placement se
 ## 2026-12-20 20:59:34 UTC
 E10 v1n M11 capacity-only private diagnostic 136GiB 8T 35GiB after prior reservations incl C466 Wi v4ne, strict LAYER_PROBE DO_NOT_COUNT 600s and IO and floor. E14 scoped QC pilot retry after T2 with restored pins and verified predecessor, same 64GiB/4T. Local HEAD hd_mesh 64GiB 1T after E8 classifier suspended under both locks, >100GiB net, no duplicate.
 - 2026-12-20 13:00 PST FLEET epyc8 disk 13:00 PST: 97% used, 274 GB free
+- OPS-LANE 13:00 PST trend: epyc10 scratch2 551788 MB (floor 50 GB), epyc14 scratch2 1800972 MB (floor 150 GB).
+- OPS-LANE 13:00 PST trend: intel3 scratch2 341124 MB.
+- 2026-12-20 13:00 PST SMELL [SMELL-WATCH -> CODEX-1220; cc COORD] 1 kit-class(es): probe3 5_1_grt [GRT] epyc13: overflow 8492 at iteration 10 (> 1000 at iteration >= 10); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/CODEX-1220/visual/ringroot/probe3/gen/kv3_pv_v3/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
