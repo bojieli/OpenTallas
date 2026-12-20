@@ -87747,3 +87747,5 @@ TAKING H8 private epyc9 CODEX-HD-TT-1220/relocate DO_NOT_COUNT max 32 GiB 8 thre
 TAKING H8 epyc9 private plus2 vs relocate follow-on FF and TT placement timing within registered total 32 GiB 8 threads. Verified plus2 70b420017911 and 683 affected cells. ESTIMATE reject new endpoint misses, changed libraries or pin coverage. No export or signoff.
 ## 2026-12-20 09:15:44 UTC
 TAKING H7 IQX private M11 placement diagnostic only, epyc13 CODEX-1220/iqx-v3 48 GiB 8 threads DO_NOT_COUNT LAYER_PROBE. EXTRACTED matched i7 539704 M9 vs 159261 M11 ubuntu ~/codex1220/iq/latest9.txt. ESTIMATE first xring corridor congestion. Reuse verified synthesis and floorplan with only istations.tcl b243c787be6d changed. Check 3315 seated flops and 4420 legs (max 405 µm), reject collision, failed placement or increased overlength. No CTS, routing or credit. Any future M11 GRT requires a fresh same-CTS M9 comparison.
+- OPS-LANE 01:15 PST trend: intel3 scratch2 564903 MB.
+- 2026-12-20 01:15 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 58 GB of 1007, scratch2 free 656 GB, load 353.39 (hw threads 112), job threads ?/?. Redirect the next launches.
