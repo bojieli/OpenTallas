@@ -5475,6 +5475,20 @@ def private_leaf_exports(t):
     return [f"export OT_PRIVATE_LEAF_LIKE = {like}", f"export OT_PRIVATE_LEAF_RE = {rx}"]
 
 
+def tap_reset_span_exports(t):
+    """Limit reset affinity to the DFF box when per-tap copies handle distant loads."""
+    clock = t.get("clock") or {}
+    enabled = clock.get("tap_reset_span_guard", False)
+    if enabled is False:
+        return []
+    if enabled is not True or clock.get("tap_reset_split") is not True or not tap_span_exports(t):
+        raise ValueError("clock.tap_reset_span_guard requires true, tap_reset_split and a positive explicit tap span")
+    if (clock.get("tap_reset_split_depth", 4) != 4 or clock.get("tap_reset_split_launch")
+            or clock.get("tap_reset_split_max_taps", 0) != 0):
+        raise ValueError("clock.tap_reset_span_guard requires uncapped depth-4 reset splitting without launch cloning")
+    return ["export OT_TAP_RESET_SPAN_GUARD = 1"]
+
+
 def tap_span_exports(t):
     """COORD 11-19 sink region rule: plan clock.tap_span_um (or the gen env OT_TAP_SPAN_UM, which wins, as OT_TAP_MAX_SINKS does)
     -> config.mk OT_TAP_SPAN_UM.  Neither set: no line, kits unchanged (clock_taps.tcl then only REPORTS against 300 um)."""
@@ -10348,6 +10362,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     cfg += tap_pair_affinity_exports(t)
     cfg += stb_common_exports(t)          # STB-COMMON 11-24, opt-in (clock.stb_common)
     cfg += tap_span_exports(t)
+    cfg += tap_reset_span_exports(t)
     cfg += tap_grid_exports(t)          # TAP-GRID-2130, opt-in (clock.tap_grid)
     if (t.get("clock") or {}).get("tap_cap_cascade") and not tap_grid_cfg(t):
         cfg += ["export OT_TAP_CAP_CASCADE = 1"]   # TAP-GRID-R2 11-21, opt-in without the grid (clock.tap_cap_cascade)

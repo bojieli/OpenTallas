@@ -2235,6 +2235,7 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["c
     "type": "number", "minimum": 0, "maximum": 450}
 # S81-SEAM-RST-1115 (default off): the last reset stage of an async clear takes the clock tap of its sinks (tap_reset_affinity.tcl).
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["tap_reset_affinity"] = {"type": "boolean"}
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["tap_reset_span_guard"] = {"type": "boolean"}
 # QC-COLL RST-COTAP 11-22 (default off): every async sink of a last reset stage gets a copy of that stage on its own clock tap
 # (tap_reset_split.tcl, after tap_reset_affinity.tcl; true also turns the affinity pass on).
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["tap_reset_split"] = {"type": "boolean"}

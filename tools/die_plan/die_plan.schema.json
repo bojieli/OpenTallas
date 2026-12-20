@@ -4066,6 +4066,9 @@
        "tap_reset_affinity": {
         "type": "boolean"
        },
+       "tap_reset_span_guard": {
+        "type": "boolean"
+       },
        "tap_reset_split": {
         "type": "boolean"
        },
