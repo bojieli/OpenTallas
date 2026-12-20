@@ -84964,3 +84964,4 @@ HEAD private c147 tile baseline in detailed routing. In paired TT after CTS the 
 - 2026-12-20 14:00 PST FLEET epyc8 disk 14:00 PST: 97% used, 240 GB free
 - OPS-LANE 14:00 PST trend: intel3 scratch2 314391 MB.
 - 2026-12-20 14:00 PST SMELL [SMELL-WATCH -> KV-PV-REBUILD; cc COORD] 1 kit-class(es): kv3_pv_v2e s2close.queue [SILENT] epyc7: log silent 1.2 h (> 1 h); render epyc7:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v2e_o11c/gen__s2r1/kv3_pv_v2e/smell_review/s2close.queue-1220-1400PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- OPS-LANE 14:01 PST trend: epyc10 scratch2 543118 MB (floor 50 GB), epyc14 scratch2 1783984 MB (floor 150 GB).
