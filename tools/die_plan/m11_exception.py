@@ -74,6 +74,10 @@ arm dir whose gen/ holds only it) and stack13_postgen (--exceptions FILE, the sa
 bound sha256, for 48 h.  The ledger is append-only: a later full `add` (the kit's own GRT, same macro_place sha256) or `strike --unit U --why TEXT --write`
 appends a row and the last row of a unit decides; a .bak-m11exc copy is taken first.  A struck or provisional sha256 cannot be re-added as provisional
 under another token or in a copied arm dir.  A provisional row is never a count.
+  --legacy-m12-sha256 SHA256 is opt-in for a distinct provisional M11 arm beside one historical counted M12 type.
+  Use the full OLD-STACK.tsv database SHA and the matching --die. Save stdout from the dry run. Only after COORD
+  approves that exact row, repeat with --write --reviewed-row FILE. The reviewed expiry is preserved. This does
+  not authorize a write, grant the type, count a new database or alter the old M12 row.
   SSH / RACE       a host that cannot be read, or a file changed by another writer during the append, writes nothing
 
 ADMISSION TOKEN.  ot_m12_hold.judge() admits a kit when ANY component of its path equals a listed unit, and
@@ -1193,12 +1197,57 @@ def supersede_row(old, new, path="the ledger", fs=None):
     return out
 
 
-def append_row(path, row, dry_run=False, mode="full", also=(), fs=None):
+def legacy_m12_arm(path, rows, row, pin, dry_run, reviewed):
+    """Under the append lock, allow only an unused arm beside a single historical M12 type."""
+    bind = HOLD.parse_bind(row[2])
+    kit = bind["kit"] if bind else ""
+    arm, typ = Path(kit).parent.parent.name, Path(kit).name
+    if (not re.fullmatch(r"[0-9a-f]{64}", pin) or row[1] != "M11" or row[4] != PROVISIONAL_COUNTED
+            or row[5] in ("", "-") or row[6] != "-" or row[0] != arm or arm == typ
+            or unit_tokens(kit) != [arm, typ] or os.path.normpath(kit) != kit):
+        raise Refused("LEGACY", "need a full OLD-STACK SHA256, a distinct M11 arm --unit, --die and no --db")
+    hits = [r for r in rows if r[0].strip() == typ]
+    if (len(hits) != 1 or len(hits[0]) != len(COLUMNS) or hits[0][:2] != [typ, "M12"]
+            or hits[0][4:] != ["counted at stage 1 (cited db)", row[5], pin[:12]] or "[bind" in hits[0][2]):
+        raise Refused("LEGACY", "expected one unbound counted M12 row matching type, die and database")
+    for r in rows:
+        prior = HOLD.parse_bind(r[2]) if len(r) > 2 else None
+        if prior and {arm, typ}.intersection(unit_tokens(prior["kit"])):
+            raise Refused("DUP", "arm or type already has a bound row under another token")
+    stack = _rows_of(_read(os.path.join(os.path.dirname(path), "OLD-STACK.tsv")))
+    candidates = [r for r in stack if r[0].startswith(pin[:12]) or (len(r) > 2 and r[2] == typ)]
+    if candidates != [[pin, row[5], typ, "M12"]]:
+        raise Refused("LEGACY", "ambiguous or missing exact OLD-STACK.tsv database, die, type and M12 layer")
+    row = list(row)
+    digest = hashlib.sha256("\t".join(hits[0]).encode()).hexdigest()
+    note = "legacy M12 type %s db sha256 %s row sha256 %s" % (typ, pin, digest)
+    row[2] = row[2].replace(" [bind ", "; " + note + " [bind ")
+    if not dry_run:
+        # Bind the write to the byte-exact dry run. Time spent awaiting review uses up the original lease.
+        preview = _read(reviewed)
+        match = re.search(rb" expires=(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)\]\t", preview)
+        if not match:
+            raise Refused("LEGACY", "missing reviewed expiry")
+        expiry = match[1].decode()
+        try:
+            deadline = calendar.timegm(time.strptime(expiry, "%Y-%m-%dT%H:%M:%SZ"))
+        except (ValueError, OverflowError):
+            raise Refused("LEGACY", "invalid reviewed expiry")
+        if time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(deadline)) != expiry or not 0 < deadline - _now() <= PROVISIONAL_HOURS * 3600:
+            raise Refused("LEGACY", "expired or extended provisional lease")
+        row[2] = row[2].rsplit(" expires=", 1)[0] + " expires=" + expiry + "]"
+        if preview != ("DRY-RUN " + "\t".join(row) + "\n").encode():
+            raise Refused("LEGACY", "freshly checked row differs from the reviewed dry run")
+    return row
+
+
+def append_row(path, row, dry_run=False, mode="full", also=(), fs=None, legacy_m12=None, reviewed=None):
     """APPEND one row atomically (flock, content-match RACE check, mode kept, a .bak-m11exc-<UTC> copy of the file first); the existing bytes are
     the prefix of the new file, nothing is rewritten or erased (P9 review 12-19).  The last row of a unit decides, so a later row supersedes.
       mode full         the unit has no row, or its last row is provisional / struck (a full row confirms or reopens it, the earlier rows stay)
       mode provisional  neither the unit nor any unit in ALSO (the kit's other admission tokens) has any row: a provisional row is never renewed, and a
-                        struck token can never be re-added under another token of the same kit
+                        struck token can never be re-added under another token of the same kit. The explicit legacy M12 pin permits only
+                        a single historical type record alongside a new arm.
       mode strike       the unit's last row is provisional: the struck row is its copy with counted STRUCK_COUNTED
       mode supersede    the unit's last row is a FULL row; the new full row may differ from it only in its M9 cite (see supersede_row): it is appended with a
                         `; supersedes row sha256 <12>` note, the old line is never edited, and the last row decides from then on"""
@@ -1221,6 +1270,9 @@ def append_row(path, row, dry_run=False, mode="full", also=(), fs=None):
             if reused:
                 raise Refused("DUP", "%s already has a provisional / struck row (%s) bound to the same macro_place sha256 %s: a copy of that kit inherits it; "
                               "only a full `add` with its own GRT reopens the unit" % (path, ", ".join(sorted(set(reused))), sha))
+            if legacy_m12 is not None:
+                row = legacy_m12_arm(path, rows, row, legacy_m12, dry_run, reviewed)
+                also = ()  # Only the historical type was matched. The arm itself must be unused.
             seen = [u for u in (row[0], *also) if _last(rows, u) is not None]
             if seen:
                 raise Refused("DUP", "%s already has a row for %s (%s): a provisional row is neither renewed nor re-added under another token of the "
@@ -1349,6 +1401,8 @@ def main(argv=None, fs=None, fs9=None):
                    + WAIVER_BASIS)
     a.add_argument("--m9-stop-cite", default="", help="with --owner-waiver: PATH:LINE of the M9 kit's last 'OT congestion iteration' line")
     a.add_argument("--m9-stop-overflow", default="", help="with --owner-waiver: the 2D overflow that line shows")
+    a.add_argument("--legacy-m12-sha256", help="provisional M11 arm only: pin the type's single historical M12 database in OLD-STACK.tsv")
+    a.add_argument("--reviewed-row", help="for --legacy-m12-sha256 --write, exact stdout of the approved dry run, including its expiry")
     a.add_argument("--provisional", default=None, metavar="REF", help="P9: write a PROVISIONAL row before the M11 kit's own GRT exists "
                    "(checks (a) (d) (e) + the pinned owner ref 'OWNER MM-DD' against the hub's OWNER-RULES; needs --m9-fail-cite); a later "
                    "`add` without --provisional confirms it (appended; the provisional row stays), `strike` appends a struck row; needs --unit and --write")
@@ -1392,6 +1446,12 @@ def main(argv=None, fs=None, fs9=None):
         print("REFUSED (COORD-REF): --coord-ref is empty", file=sys.stderr)
         return 2
     try:
+        if args.legacy_m12_sha256 is not None:
+            if (args.provisional is None or args.db or args.write != bool(args.reviewed_row)
+                    or (args.write and args.dry_run) or Path(args.kit).name != Path(args.m9_kit).name):
+                raise Refused("LEGACY", "use --provisional on the same type without --db, then --write with --reviewed-row after COORD approval")
+        elif args.reviewed_row is not None:
+            raise Refused("LEGACY", "--reviewed-row requires --legacy-m12-sha256")
         row = build_row(args, fs, fs9)
         prov = args.provisional is not None
         dry = args.dry_run or (prov and not args.write)
@@ -1400,6 +1460,7 @@ def main(argv=None, fs=None, fs9=None):
         if args.supersede and prov:
             raise Refused("SUPERSEDE", "--supersede with --provisional: a provisional row supersedes nothing")
         line = append_row(args.file, row, dry, mode="provisional" if prov else "supersede" if args.supersede else "full",
+                          legacy_m12=args.legacy_m12_sha256, reviewed=args.reviewed_row,
                           fs=fs or Fs(args.host), also=[t for t in unit_tokens(args.kit.rstrip("/")) if t != row[0]] if prov else ())
     except Refused as e:
         print(str(e), file=sys.stderr)
