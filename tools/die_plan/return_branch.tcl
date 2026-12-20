@@ -1,6 +1,8 @@
 # Optional pre-CTS trial in a disposable placed OpenROAD database.
 # Source loop_strip.tcl and this file. No hooks run on source.
 #   set proposals [return_branch::propose]  ;# or supply a list of wire names
+# An explicit list can include single-load tails with a tap within 100 um.
+# Automatic discovery still considers only multi-load tails.
 # Review the reported instance positions, logic and STA. In a separate replay:
 #   return_branch::apply $reviewed           ;# exact subset of proposals
 # Follow with normal unstick, DPL, check_placement, parasitics and max/min STA.
@@ -8,7 +10,7 @@
 # error discard the trial. Never reuse a partially modified database.
 #
 # Shape: local tap -> shared trunk -> distant fork -> single-load wire*
-# -> local tail -> multiple sinks. Keep the fork and its other loads. The
+# -> local tail -> one or more sinks. Keep the fork and its other loads. The
 # local tap must be an ancestor through pure buffers/inverters. For odd
 # inversion parity, change the local tail from a BUF to an INV at the
 # same A/Y pins. No new sequential element or clock action is permitted.
@@ -71,7 +73,8 @@ proc return_branch::position {i} {
 proc return_branch::select {path dbu} {
     if {[llength $path] < 9} {return {}}
     lassign [lindex $path 0] tail k x y loads ok
-    if {!$ok || $loads < 2 || $loads > 10} {return {}}
+    if {!$ok || $loads < 1 || $loads > 10} {return {}}
+    set limit [expr {($loads == 1 ? 100 : 150)*$dbu}]
     set parity 0
     set cut {}
     set fork {}
@@ -82,7 +85,7 @@ proc return_branch::select {path dbu} {
             if {$count == 1 && $ok} {lappend cut $name; continue}
             if {$count < 2 || $d < 1200*$dbu || [llength $cut] < 6} {return {}}
             set fork [list $name $u $v]
-        } elseif {$k eq "BUF" && $d < 150*$dbu && $count <= 5} {
+        } elseif {$k eq "BUF" && $d < $limit && $count <= 5} {
             return [list $tail $name $parity $loads $cut [list $x $y] $fork [list $u $v]]
         }
         if {$k eq "INV"} {set parity [expr {1-$parity}]}
@@ -114,12 +117,12 @@ proc return_branch::data_tree {tap} {
     return 1
 }
 
-proc return_branch::candidate {b tail} {
+proc return_branch::candidate {b tail {single 1}} {
     if {![regexp {^wire[0-9]+$} $tail]} {return {}}
     set i [$b findInst $tail]
     if {$i eq "NULL" || [kind $i] ne "BUF"} {return {}}
     set initial [output $i]
-    if {$initial in {NULL {}} || [llength [$initial getITerms]] < 3} {return {}}
+    if {$initial in {NULL {}} || [llength [$initial getITerms]] < ($single ? 2 : 3)} {return {}}
     set path {}
     set visited {}
     for {set j 0} {$j < 256} {incr j} {
@@ -146,14 +149,15 @@ proc return_branch::candidate {b tail} {
 
 proc return_branch::propose {{tails {}}} {
     set b [ord::get_db_block]
-    if {![llength $tails]} {
+    set explicit [expr {[llength $tails] > 0}]
+    if {!$explicit} {
         foreach i [$b getInsts] {
             if {[regexp {^wire[0-9]+$} [$i getName]]} {lappend tails [$i getName]}
         }
     }
     set proposals {}
     foreach tail [lsort -unique $tails] {
-        set p [candidate $b $tail]
+        set p [candidate $b $tail $explicit]
         if {$p ne ""} {lappend proposals $p}
     }
     return $proposals
