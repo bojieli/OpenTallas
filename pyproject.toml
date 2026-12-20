@@ -7,7 +7,12 @@ name = "opentallas"
 version = "0.1.0"
 description = "Evidence-driven simulator for model-specific ROM inference silicon"
 readme = "README.md"
-requires-python = ">=3.10"
+# PY-FLOOR-1 (12-16): the declared floor was ">=3.10" while the code already required newer.  Measured on
+# f691df88af0: 8 production modules call hashlib.file_digest (3.11+), 3 test modules call
+# unittest.TestCase.enterContext (3.11+), and 10 files use PEP 701 f-strings and so need a >=3.12 PARSER --
+# which made 9 tools/die_plan test files uncollectable and aborted that whole pytest session on 3.10.
+# tools/python_floor_check.py keeps this value and the CI python-version pins in step.
+requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE", "NOTICE"]
 dependencies = ["numpy>=1.23"]
@@ -25,7 +30,7 @@ classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Science/Research",
   "Programming Language :: Python :: 3",
-  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.12",
   "Topic :: Scientific/Engineering",
   "Topic :: System :: Hardware",
 ]
