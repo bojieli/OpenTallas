@@ -53,6 +53,7 @@ the total, types past it are WARN ... not checked.  OT_DERIVED_TYPES=a,b limits 
 """
 import argparse
 import json
+import math
 import os
 import re
 import sys
@@ -348,6 +349,27 @@ def rrdrv_type(tn, t, S, hops, soft=(), reach=REACH_UM, gen=GEN_UM):
     return out, judged
 
 
+def tstart_reach(tn, t, S, branch, reach):
+    """Check the literal copied path all the way from its base to the dedicated output."""
+    from clock_landings import plan_pin_xy, START_PIN_OUT
+
+    base = S.relays(tn).get(branch.get("base"))
+    pin = plan_pin_xy(t, START_PIN_OUT)
+    prefix = f"FAIL RSTREACH {tn}: TSTART raw branch {branch.get('name')}"
+    if not base or not pin:
+        return [f"{prefix} lacks a solved reset base or a {START_PIN_OUT} pin site"]
+    points = [stage.get("xy_um") for stage in branch.get("stages") or []]
+    if not points or any(not isinstance(xy, (list, tuple)) or len(xy) != 2 for xy in points):
+        return [f"{prefix} requires a site for each copied relay"]
+    chain = [base[1], *points, pin]
+    if not all(math.isfinite(float(x)) for xy in chain for x in xy):
+        return [f"{prefix} has a nonfinite site"]
+    longest = max(man(a, b) for a, b in zip(chain, chain[1:]))
+    if longest > reach + EPS:
+        return [f"{prefix} has a {longest:g} um hop over {reach:g} um on the path to {START_PIN_OUT}"]
+    return []
+
+
 def rstreach_type(tn, t, S, bind_rtl=None, reach=REACH_UM):
     out = []
     # a. START / local raw reset hops (R-REACH-5 measure); a reference the bind re-picks itself (GATE-AGREE-R1 predicate,
@@ -382,6 +404,10 @@ def rstreach_type(tn, t, S, bind_rtl=None, reach=REACH_UM):
         out.append(f"FAIL RSTREACH {tn}: {len(over)} START / local reset raw hop(s) over the reset reach (limit "
                    f"{over[0][4]:g} um; worst {ex}): the raw pointers still aim at the old taps / relays; re-derive them "
                    f"(reach_rules.py fix --rules 1, or the START tool of the row that moved the taps)")
+    # A dedicated TSTART launch can be present without FSTART outputs.
+    for branch in (t.get("clock") or {}).get("landing_raw_branches") or []:
+        if isinstance(branch, dict) and "tstart" in (branch.get("consumers") or []):
+            out += tstart_reach(tn, t, S, branch, reach)
     # b. FSTART raw reset coverage
     fs = fstart_pins(t)
     if not fs:

@@ -502,6 +502,14 @@ def raw_type(P, tn, t, rtl_dir, margin, min_um):
     # a relay piece of a split (intra-region relay role) has no cland_tstart_in: its START origin is the rx flop on cland_rstart_in
     spin = "cland_tstart_in" if "cland_tstart_in" in pins else "cland_rstart_in"
     cons = {"origin": (pins[spin][0], EDGE_Y)}
+    # Only re-derive dedicated START launch branches that the plan requests.
+    if any("tstart" in b["consumers"] for b in ck.get("landing_raw_branches", [])):
+        from clock_landings import plan_pin_xy, START_PIN_OUT
+
+        site = plan_pin_xy(t, START_PIN_OUT)
+        if site is None:
+            raise SystemExit(f"kv_start_corridor_event raw {tn}: missing {START_PIN_OUT} site for tstart")
+        cons["tstart"] = site
     for n, xy in sorted(pins.items()):
         if n.startswith("cland_fstart_out_"):
             cons["fstart:" + n[len("cland_fstart_out_"):]] = tuple(xy)
@@ -553,7 +561,12 @@ def raw_type(P, tn, t, rtl_dir, margin, min_um):
             fails.append(role)
             continue
         k, base, n, r, st = done
-        name = "o" if role == "origin" else "fs_" + role.split(":", 1)[1]
+        if role == "origin":
+            name = "o"
+        elif role == "tstart":
+            name = "ts"
+        else:
+            name = "fs_" + role.split(":", 1)[1]
         branches.append(dict(name=name, base=base, stages=[dict(original=chain[k + 1 + i], xy_um=st[i]) for i in range(n)],
                              consumers=[role]))
         pts = [list(_legal_start(by_q[base]["xy"], obs, W, H, margin))] + st + [list(xy)]
