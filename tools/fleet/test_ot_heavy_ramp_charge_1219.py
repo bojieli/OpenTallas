@@ -131,7 +131,8 @@ class T3Settled(unittest.TestCase):
 
     def test_boundary_headroom_is_part_of_the_condition(self):
         # candidate stage2: ceil_peak 111.  avail 111 + 48 fits exactly; one GB less is refused (HEADROOM 0 would admit it)
-        g = lambda a: Gate(a, [], conf={"PEAK_RAMP_CHARGE": "1"}).run(62)
+        # A settled live job prevents the idle-only history cap.
+        g = lambda a: Gate(a, stage2_units(1, 111.0), conf={"PEAK_RAMP_CHARGE": "1"}).run(62)
         self.assertTrue(ok(g(111 + 48)), g(111 + 48))
         self.assertTrue(g(111 + 47).startswith("NO "), g(111 + 47))
         self.assertTrue(g(111).startswith("NO "))

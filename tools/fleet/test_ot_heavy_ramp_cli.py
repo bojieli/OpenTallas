@@ -64,23 +64,43 @@ class RampCLI(unittest.TestCase):
         self.assertTrue(out.endswith("[avail=182 grow=70 charged_growth=70 ceil_peak=64 free=64 ledger=30 class=ordinary]"), out)
         self.assertTrue(self.gate(181).startswith("NO "))
 
-    def test_idle_host_oversized_class_peak_is_visible(self):
-        # Even at MemAvailable == MemTotal, 980 > 1024 - 48. R2 requires
-        # refusal. Repeated retries without a history change cannot advance.
+    def test_idle_host_caps_history_at_available_minus_headroom(self):
         peaks = self.d / "peaks.tsv"
         peaks.write_text("a\tb\tcandidate\t64\t980\tx\t0\n" * 3)
         self.assertTrue(self.gate(1024, PEAK_RAMP_CHARGE="0").startswith("OK "))
         log = self.d / "reconcile.log"
         self.assertFalse(log.exists())
-        for _ in range(2):
-            out = self.gate(1024)
-            self.assertTrue(out.startswith("NO "), out)
-            self.assertIn("ceil_peak=980 free=976", out)
+        for avail, budget in [(1024, 976), (128, 80), (112, 64)]:
+            out = self.gate(avail)
+            self.assertTrue(out.startswith(f"OK {budget} "), out)
+            self.assertIn(f"ceil_peak={budget} free={budget}", out)
         self.assertTrue(log.exists())
-        self.assertEqual(log.read_text().count("class peak exceeds idle budget"), 2)
-        peaks.write_text("a\tb\tcandidate\t64\t976\tx\t0\n" * 3)
-        self.assertTrue(self.gate(1024).startswith("OK "))
-        self.assertEqual(log.read_text().count("class peak exceeds idle budget"), 2)
+        self.assertIn("idle cap: candidate peak=980.0 need=80.0", log.read_text())
+        # The cap never raises a smaller historical estimate.
+        peaks.write_text("a\tb\tcandidate\t64\t72\tx\t0\n" * 3)
+        self.assertIn("ceil_peak=72 free=80", self.gate(128))
+
+    def test_idle_cap_preserves_declaration_and_die_slice(self):
+        (self.d / "peaks.tsv").write_text("a\tb\tcandidate\t64\t980\tx\t0\n" * 3)
+        for avail, reserve, need, free in [(111, 0, 64, 63), (48, 0, 64, 0), (128, 1, 80, 79)]:
+            out = self.gate(avail, DIE_SLICE_GB=str(reserve))
+            self.assertTrue(out.startswith("NO "), out)
+            self.assertIn(f"ceil_peak={need} free={free}", out)
+
+    def test_no_cap_with_pending_or_live_jobs(self):
+        (self.d / "peaks.tsv").write_text("a\tb\tcandidate\t64\t980\tx\t0\n" * 3)
+        self.reserve("oth-live", 64)
+        (self.d / "meta.oth-live").write_text("64 candidate\n")
+        pending = self.gate(1024)
+        self.assertTrue(pending.startswith("NO "), pending)
+        self.assertIn("charged_growth=980 ceil_peak=980 free=-4", pending)
+        cg = self.d / "cg/user.slice/user-1.slice/user@1.service/app.slice/oth-live.scope"
+        cg.mkdir(parents=True)
+        for rss, charge in [(64, 916), (980, 0)]:
+            (cg / "memory.current").write_text(str(rss << 30))
+            live = self.gate(1024)
+            self.assertTrue(live.startswith("NO "), live)
+            self.assertIn(f"charged_growth={charge} ceil_peak=980 free={976-charge}", live)
 
     def test_empty_scope_scan_warns_only_when_active(self):
         log = self.d / "reconcile.log"
@@ -112,7 +132,6 @@ class RampCLI(unittest.TestCase):
             self.assertEqual(float(values["free"]), free)
             self.assertEqual(float(values["ceil_peak"]), peak)
             self.assertEqual(float(values["charged_growth"]), 100 - rss)
-            self.assertTrue({"free", "ceil_peak", "charged_growth"} <= values.keys(), out)
             self.assertEqual(float(values["free"]) >= float(values["ceil_peak"]), expect == "OK")
 
     def test_die_shell_warning_and_admit_log(self):
@@ -145,10 +164,23 @@ class RampCLI(unittest.TestCase):
             else:
                 self.assertNotIn("ceil_peak=", last)
 
+    def test_only_first_ramp_refusal_is_recorded(self):
+        shell = (HERE / "ot-heavy").read_text()
+        start = shell.index("  # Canary evidence:")
+        block = shell[start:shell.index("  flock -u 8;", start)]
+        refusal = self.gate(100)
+        env = dict(D=str(self.d), UNIT="oth-hold", MEM="64", _ramp_hold_logged="0")
+        script = 'for GATE in "$@"; do\n' + block + "done"
+        cases = [self.gate(100, PEAK_RAMP_CHARGE="0"), self.gate(120), refusal, self.gate(96)]
+        subprocess.run(["bash", "-uc", script, "--", *cases], env=env, check=True)
+        log = self.d / "ramp-hold.log"
+        self.assertTrue(log.exists())
+        self.assertEqual(log.read_text().strip().split(" ", 1)[1], f"oth-hold RAMP_HOLD mem 64G {refusal}")
+
     def test_minimum_history(self):
         (self.d / "peaks.tsv").write_text("a\tb\tcandidate\t64\t90\tx\t0\n" * 3)
-        self.assertIn("ceil_peak=64 ", self.gate(120, PEAK_MIN_N="4"))
-        self.assertIn("ceil_peak=90 ", self.gate(120, PEAK_MIN_N="3"))
+        self.assertIn("ceil_peak=64 ", self.gate(160, PEAK_MIN_N="4"))
+        self.assertIn("ceil_peak=90 ", self.gate(160, PEAK_MIN_N="3"))
 
     def test_simple_peak_required(self):
         self.reserve("oth-new", 80)

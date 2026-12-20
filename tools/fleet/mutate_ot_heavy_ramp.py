@@ -10,13 +10,31 @@ R = "ot-heavy-reconcile"
 L = "ot_admit_ledger.py"
 T = "test_ot_heavy_ramp_cli.py"
 mutants = [
+    ("duplicate-holds", "ot-heavy", "&& _ramp_hold_logged=1", "&& _ramp_hold_logged=0"),
+
     (
         "silent-empty",
         R,
         "if not units:\n        # An idle",
         "if False:\n        # An idle",
     ),
-    ("silent-oversize", R, "if not rows and float(mem) <= free < need:", "if False:"),
+    ("silent-cap", R, "if need < peak:", "if False:"),
+    ("no-idle-cap", R, "if ordinary and not rows:", "if False:"),
+    ("cap-priority", R, "if ordinary and not rows:", "if not rows:"),
+    ("cap-pending", R, "if ordinary and not rows:", "if ordinary and not units:"),
+    ("cap-settled", R, "if ordinary and not rows:", "if ordinary and not charged:"),
+    (
+        "cap-declared",
+        R,
+        "max(float(mem), min(peak, avail - headroom))",
+        "min(peak, avail - headroom)",
+    ),
+    (
+        "cap-slice",
+        R,
+        "min(peak, avail - headroom)",
+        "min(peak, avail - headroom - die_slice_gb())",
+    ),
     ("round-replay", L, "repr(float(x))", "repr(round(float(x)))"),
     ("warning-only-on-burst", "ot-heavy", 'if [ -n "$_over" ] || [', "if ["),
     (

@@ -1882,7 +1882,7 @@ def die_wait_clear(key, d=None):
 FIG = {"avail": 0.0, "grow": 0.0, "ledger": 0.0, "class": "ordinary", "ramp": None}      # numbers of the last gate decision: printed as [avail= grow= ledger=] for admit.log
 
 
-def ramp_figures(mem, cls, avail, units=None, hist=None, young=None):
+def ramp_figures(mem, cls, avail, units=None, hist=None, young=None, *, ordinary=True):
     """FLEET-FIX 12-19: (avail, ceil_peak of the candidate, free, charged_growth, rows) of PEAK_RAMP_CHARGE; units = running_units_light() rows"""
     hist = peak_history() if hist is None else hist
     units = running_units_light() if units is None else units
@@ -1901,16 +1901,21 @@ def ramp_figures(mem, cls, avail, units=None, hist=None, young=None):
             except (OSError, ValueError, IndexError):
                 pass
     charged, rows = _AL.ramp_charge(units, p90_of, young)
-    need = _AL.ceil_peak(mem, p90_of(cls))
-    _ok, free = _AL.ramp_decision(avail, charged, conf("INV_HEADROOM_GB"), need, die_slice_gb())
+    peak = need = _AL.ceil_peak(mem, p90_of(cls))
+    headroom = conf("INV_HEADROOM_GB")
+    # OWNER 12-20: a class peak above the idle budget can block the first
+    # launch forever. Bound only its history estimate, never its declaration.
+    # Keep the die slice separate, and preserve the uncapped warning for
+    # priority admissions. Even a fully ramped live unit makes rows nonempty.
+    if ordinary and not rows:
+        need = max(float(mem), min(peak, avail - headroom))
+    _ok, free = _AL.ramp_decision(avail, charged, headroom, need, die_slice_gb())
     if not units:
         # An idle host and a broken cgroup path both yield an empty scan.
-        # Keep the R2 charge intact. Clamping to today's free memory would
-        # silently waive the ceiling precisely when visibility is weakest.
         warning = ("PEAK_RAMP_CHARGE WARNING: no live oth-*.scope observed "
                    f"(idle or cgroup scan unavailable), pending={len(rows)}")
-        if not rows and float(mem) <= free < need:
-            warning += f", class peak exceeds idle budget: {cls} need={need} free={free}"
+        if need < peak:
+            warning += f", idle cap: {cls} peak={peak} need={need} free={free}"
         try:
             with open(f"{D}/reconcile.log", "a") as fh:
                 print(time.strftime("%Y-%m-%dT%H:%M:%S%z"), warning, file=fh)
@@ -1965,7 +1970,7 @@ def gate_locked(mem, argv):
     _ramp_on = bool(conf("PEAK_RAMP_CHARGE") and conf("SIMPLE_ADMIT") and conf("SIMPLE_PEAK"))     # FLEET-FIX 12-19: ramp charge supersedes the ledger / stage-growth / unstarted terms; OFF = unchanged
     FIG["ramp"] = None
     if _ramp_on:
-        FIG["ramp"] = ramp_figures(mem, cls, avail)      # figures of every decision, die / plan / bypass included (R3, R5)
+        FIG["ramp"] = ramp_figures(mem, cls, avail, ordinary=(_gclass == "ordinary"))      # figures of every decision, die / plan / bypass included (R3, R5)
     if conf("PLAN_BYPASS") and bypass_like(argv, [f"OT_HEAVY_PRIO={os.environ['OT_HEAVY_PRIO']}"] if os.environ.get("OT_HEAVY_PRIO") else []):
         # PLANBYPASS_1114 (OWNER 11-14 19:40): plan connectivity jobs (die-plan bind, LATCHECK, G0) are admitted at once: no headroom, growth reserve, peak table, drain wait or PLAN_MAX_RUNNING cap
         # FLEET-FIX 12-17: unchanged (owner rule 11-24: die-level work is never queued); the job is written to the ledger by ot-heavy, so the NEXT non-die admission sees it

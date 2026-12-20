@@ -81,6 +81,7 @@ HEADROOM_GB=32
 [ -f "${OT_HEAVY_CONF:-/etc/ot-heavy.conf}" ] && . "${OT_HEAVY_CONF:-/etc/ot-heavy.conf}"
 D=/var/tmp/ot-heavy; mkdir -p $D 2>/dev/null; chmod 1777 $D 2>/dev/null
 UNIT="oth-$(id -un)-$$-$(date +%s)"
+_ramp_hold_logged=0
 waited=0; T0=$(date +%s)
 LASTRES=""
 # DIE_WATCHDOG_1021 (live since 10-21, restored to the repo 11-01 by FLOW-21: the 11:38 repo install dropped it): use the
@@ -529,6 +530,11 @@ while :; do
       _rc=$?; exec 9>&-; exit "$_rc"
     fi
     exec systemd-run --user --scope -q --expand-environment=no --unit="$UNIT" "${_MM[@]}" "${_CW[@]}" -- "${_NI[@]}" "${_OTX[@]}" "$@"
+  fi
+  # Canary evidence: count a unit once, after priority overrides. A later
+  # successful admission remains a separate record in admit.log.
+  if [[ "$_ramp_hold_logged" = 0 && "$GATE" = "NO "*" | PEAK_RAMP_CHARGE: "* ]]; then
+    echo "$(date -Is) $UNIT RAMP_HOLD mem ${MEM}G $GATE" >> "$D/ramp-hold.log" && _ramp_hold_logged=1
   fi
   flock -u 8; exec 8>&-
   case "$WHY" in "load cap:"*|"load gate:"*) _wf=load;; "short pool:"*) _wf=short-slot;; "io gate:"*) _wf=io;; *) _wf=memory;; esac
