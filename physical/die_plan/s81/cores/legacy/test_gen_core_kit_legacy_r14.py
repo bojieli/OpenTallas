@@ -75,3 +75,22 @@ def test_hard_children_refusal_lists_missing(tmp_path):
     (tmp_path / "physical/ref_tile/k/signoff").mkdir()
     (tmp_path / "physical/ref_tile/k/signoff/signoff.json").write_text(json.dumps({"verdict": "SIGNED"}))
     assert "ot_child x3 missing [nothing]" in G.hard_children_refusal("top", spec, tmp_path)
+
+
+def test_xrt_trial_needs_all_m9_grants_and_matching_m6_phase():
+    trial = dict(INST, module="ot_s81sl_xrt3", obs_max="M9")
+    with pytest.raises(SystemExit, match="obs_max"):
+        G.m6_pin_grant(_pins(), trial, _plan(trial))
+    with pytest.raises(SystemExit, match="RF1 M9"):
+        G.m6_pin_grant(_pins(), INST, _plan(INST), rf1_m9=True)
+    for delta in [dict(obs_max="M6"), dict(pins_file="stale.json")]:
+        with pytest.raises(SystemExit, match="RF1 M9"):
+            G.m6_pin_grant(_pins(), trial, _plan(trial, dict(trial, **delta)), rf1_m9=True)
+    with pytest.raises(SystemExit, match="lattice"):
+        G.m6_pin_grant(_pins(), trial, _plan(trial, dict(trial, track_offset_um=[.108, .012])), rf1_m9=True)
+    off = G.m6_pin_grant(_pins(), trial, _plan(trial), rf1_m9=True)
+    assert off == .004
+    tracks = G.kit_tracks(off, rf1_m9=True)
+    assert tracks.endswith(G.kit_tracks(off))
+    for m in ("M8", "M9"):
+        assert tracks.count(f"make_tracks {m} -x_offset 0.04 -x_pitch 0.08 -y_offset 0.04 -y_pitch 0.08\n") == 1

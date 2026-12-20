@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Regenerate private RF1 XRT1 and XRT3 kits with M5 access clear of clk.
+"""Regenerate private RF1 XRT1 and XRT3 kits with M5 access clear of clk and M9 routing.
 
 Run with a current Yosys on PATH
     python3 tools/die_plan/s81_xrt_access.py --out /absolute/new/directory
 
 Uses the checked-in RF1 trial plan and recipes. Both generated child kits must
 be routed, audited, timed and exported before rebuilding parents from the new
-views. The trial plan is for the child generator only. It has no routed views.
+views. Recheck the provisional die reservations against real clock and reset
+guides before integrating any parent. The trial plan is for the child generator only. It has no routed views.
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import gzip
 import hashlib
 import json
@@ -59,6 +61,7 @@ def stage(out):
     (out / 'DO_NOT_COUNT').touch()
     with gzip.open(PLAN) as f:
         plan = json.load(f)
+    recipes = json.loads(RECIPES.read_text())
     for module in MODULES:
         rel = Path(f'inputs/core_pins/{module}_rf1.json')
         table = json.loads((S81 / rel).read_text())
@@ -70,17 +73,93 @@ def stage(out):
         if not refs:
             raise ValueError(f'no placements of {module}')
         for h in refs:
-            if (h['pins_file'] != str(rel) or h['lef'] != table['lef']
+            if (h.get('obs_max') != 'M6' or h['pins_file'] != str(rel) or h['lef'] != table['lef']
                     or h['outline_um'] != [207.36, 164.16]):
                 raise ValueError(f'unexpected RF1 contract for {module}')
-            h['pins_file'] = str(trial.resolve())
+            h.update(pins_file=str(trial.resolve()), obs_max='M9')
+        recipes[module]['rf1_access_m9'] = True
         trial.write_text(json.dumps(corrected(table), indent=1) + '\n')
+    (out / 'recipes.json').write_text(json.dumps(recipes, indent=1) + '\n')
     staged = out / 'child_plan.json'
     staged.write_text(json.dumps(plan, indent=1) + '\n')
     return staged
 
 
+def child_frame(parent, module):
+    """Compose the die partition and hard-core transforms for each placement."""
+    import copy
+    import re
+
+    child = copy.copy(parent)
+    child.parts, child.types = {}, {}
+    flips = ('R0', 'MX', 'MY', 'R180')
+    patterns = set()
+    for part, placement in parent.parts.items():
+        tn = placement['type']
+        for core in parent.types[tn].get('hard_cores', []):
+            if core['module'] != module:
+                continue
+            patterns.add('^' + re.escape(tn) + '$')
+            w, h = core['outline_um']
+            dx, dy = core.get('track_offset_um', (0, 0))
+            x, y = core['origin_um']
+            a, b = parent.to_die(part, (x + dx, y + dy))
+            c, d = parent.to_die(part, (x + dx + w, y + dy + h))
+            orientation = flips.index(parent.orient(part)) ^ flips.index(core.get('orient', 'R0'))
+            child.parts[part + '/' + core['inst']] = dict(
+                type=module, origin_um=[min(a, c), min(b, d)], orient=flips[orientation])
+            child.types[module] = dict(outline_um=[w, h])
+    if not child.parts:
+        raise ValueError(f'no placed RF1 instance of {module}')
+    return child, sorted(patterns)
+
+
+def reserve_layers(kit, plan, module):
+    """Reserve the RF1 die PG and provisional clock and reset tracks in the child."""
+    import die_infra
+    import m8_grant
+    import m9_provisional_guide as provisional
+    import schema
+
+    parent = schema.Plan(plan, S81 / 'die_plan.json')
+    child, patterns = child_frame(parent, module)
+    guides, taps = provisional.boxes(parent, patterns)
+    if not all(taps.values()) or set(taps) & provisional.UNVALIDATED.keys():
+        raise ValueError(f'unvalidated clock taps for {module}')
+    resets, _ = provisional.reset_boxes(parent, patterns)
+    guides.update(resets)
+    path = kit / 'rf1_provisional.guide'
+    provisional.write_guides(guides, path)
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    pg = list(die_infra.pg_rects(parent, die_infra.pg_grid(parent)))
+    commands = []
+    for layer in ('M8', 'M9'):
+        grant = m8_grant.grant(child, module, guides, layer=layer, guide_sha=digest, pg_rects=pg)
+        if layer == 'M9':
+            m8_grant.check_m9_clock(child, module, guides, grant)
+        if not grant['pg_tracks'] or not grant['type_tracks']:
+            raise ValueError(f'invalid {layer} die reservation for {module}')
+        (kit / f'rf1_{layer}_reservation.json').write_text(json.dumps(grant, indent=1) + '\n')
+        commands.append(m8_grant.obstruction_tcl(grant))
+    return '\n' + '\n'.join(commands)
+
+
+def verify_stack(kit):
+    sys.path.insert(0, str(ROOT / 'tools/fleet'))
+    from ot_m12_hold import effective_layer
+    layer = effective_layer(kit)
+    if layer['layer'] != 9 or layer['bad']:
+        raise ValueError(f'{kit.name} effective stack is {layer}')
+    tracks = (kit / 'make_tracks.tcl').read_text().splitlines()
+    for m in ('M8', 'M9'):
+        prefix = f'make_tracks {m} '
+        if [line for line in tracks if line.startswith(prefix)] != [
+                prefix + '-x_offset 0.04 -x_pitch 0.08 -y_offset 0.04 -y_pitch 0.08']:
+            raise ValueError(f'{kit.name} missing or unexpected {m} tracks')
+
+
 def verify(kit):
+    verify_stack(kit)
     for gate in (kit_contract.pins_canonical, kit_contract.clock_pin_geometry):
         errors, _ = gate(kit)
         if errors:
@@ -100,9 +179,10 @@ def verify_access(lines):
 def regenerate(out):
     out = out.absolute()
     plan = stage(out)
-    for mod in MODULES:
+
+    def build(mod):
         subprocess.run([sys.executable, str(GEN), '--module', mod, '--recipes',
-                        str(RECIPES), '--plan', str(plan), '--out', str(out)],
+                        str(out / 'recipes.json'), '--plan', str(plan), '--out', str(out)],
                        cwd=S81, check=True)
         kit = out / f'{mod}_rf1'
         (kit / 'DO_NOT_COUNT').touch()
@@ -115,6 +195,9 @@ def regenerate(out):
         if result['verdict'] != 'PASS' or not result['contract_binding']:
             raise ValueError(f'failed contract preflight for {mod}')
         print(f'{mod} RF1 pin and clock geometry passed')
+
+    with ThreadPoolExecutor(max_workers=len(MODULES)) as pool:
+        list(pool.map(build, MODULES))
 
 
 if __name__ == '__main__':
