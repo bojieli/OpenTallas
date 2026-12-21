@@ -86697,3 +86697,4 @@ HEAD tile e6ecfb11da59 had 0 router violations and failed 465 clock sites. Each 
   svc_hi rs__t6 | dpkit-svc_hi_dsdv_svc_rs__t6-1916690 | epyc9 | Codex (CODEX-SVCHI-1220) | GRT, cpu 1.7 h
   svc_hi rs__t6 | dpkit-...-799940 (28a4f619e999) | epyc10 | MINE, plain control | DPL-1101 silent 56 h
   Note: my gutter kits 740226 (rs__t6) and 303924 (rs__t1) are not in the GAP running list for these rows; I did not re-read them. The two 56 h plain placers (769876, 799940) are the ones to end after 'output needed: no'. The older 12-17 rs__t1 kits (a23ba787d524, a74145cf50c0) were already stopped by me after hold copies. I did not read CODEX-HANDOFF.md for these units.
+- OPS-LANE 22:42 PST trend: epyc10 scratch2 615181 MB (floor 50 GB), epyc14 scratch2 1771646 MB (floor 150 GB).
