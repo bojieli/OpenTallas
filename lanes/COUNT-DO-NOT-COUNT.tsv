@@ -1152,3 +1152,7 @@ epyc8:/srv/opentallas-scratch2/claude/CODEX-DSDV-1220/xrt1-rf1/common1/ot_s81sl_
 epyc8:/srv/opentallas-scratch2/claude/CODEX-DSDV-1220/xrt3-rf1/common3	HOLD		2026-12-21
 epyc8:/srv/opentallas-scratch2/claude/CODEX-DSDV-1220/xrt3-rf1/common3/ot_s81sl_xrt3_rf1	HOLD		2026-12-20
 epyc10:/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanJ/ot_s81sl_leaf__t53__clb66fa5cb/kit/gen/ot_s81sl_leaf__t53__clb66fa5cb/stage1/	HOLD	KNOWN-DEFECT[C-MERGED-DRC]: ot_s81sl_leaf__t53__clb66fa5cb: full merged-layout DRC of its own DEF FAILS (6 new markers at hard cores {'M4.S.5': 4, 'V4.S.1-2-3': 2}; landing check: 0 parent shapes on a macro pin of another net; 0 macro pins whose net never reaches the real pin metal; route DRC only saw the macro abstracts); MERGED-DRC 2026-12-21	2026-12-21
+epyc8:/srv/opentallas-scratch2/claude/CODEX-DSDV-1220/xrt1-rf1/bay3-34e19	HOLD		2026-12-21
+epyc8:/srv/opentallas-scratch2/claude/CODEX-DSDV-1220/xrt1-rf1/bay3-34e19/ot_s81sl_xrt1_rf1	HOLD		2026-12-20
+epyc8:/srv/opentallas-scratch2/claude/CODEX-DSDV-1220/xrt3-rf1/bay3-34e19	HOLD		2026-12-21
+epyc8:/srv/opentallas-scratch2/claude/CODEX-DSDV-1220/xrt3-rf1/bay3-34e19/ot_s81sl_xrt3_rf1	HOLD		2026-12-20
