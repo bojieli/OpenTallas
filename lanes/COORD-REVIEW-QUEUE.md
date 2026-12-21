@@ -83068,3 +83068,5 @@ E8 archived 104 inactive private C147 checkpoints (Qbase and move23–27, DO_NOT
 - OPS-LANE 05:46 PST trend: intel3 scratch2 246397 MB.
 - 2026-12-21 05:46 PST FLEET epyc13 hourly: dockerd D-state 0 of 222 threads; io PSI avg10=1.46 avg60=1.45; load 36.27
 - 2026-12-21 05:46 PST FLEET hourly rt/current promotion: ee6b076c743c -> 4b3adaa33f95 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 12-21 13:47 UTC KV-HUBC: hub_C DRT (epyc10 oth-ubuntu-30590-1797736429) point 1: iteration 0 **147,986**, 1st **13,876**, 2nd **5,853** violations; the 3rd started 13:47 UTC (5_2_route.tmp.log:449-659). The 15-iteration M9 retry was 149,642 / 15,020 / 6,103 at the same points (it ended at 0), so this run is slightly ahead. Next read-out at iteration 10 or the end.
+- 2026-12-21 05:47 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797860860 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
