@@ -84434,3 +84434,14 @@ E8 HEAD trial53 independent DRC #592 on 2fb59cdef621 PASS, 0 real of 202. Trial4
 - OPS-LANE 09:01 PST trend: epyc10 scratch2 599258 MB (floor 50 GB), epyc14 scratch2 1669466 MB (floor 150 GB).
 - 2026-12-21 09:01 PST SMELL [SMELL-WATCH -> SIGN-QC-HEAD-R2; cc COORD] 1 kit-class(es): lefs macros_only_0 [SILENT] epyc10: log silent 1.3 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-21 09:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 5 flagged of 84 containers {'NO-PROGRESS': 5, 'YOUNG': 21, 'NO-DATA': 24, 'KEEP': 19, 'PROGRESS': 15}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 bk_sel__t2 5_2_route [NO-PROGRESS: drt_violations best 2254 vs 1270 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (C; epyc14 1286626 run [NO-PROGRESS: no new non-iteration log line for 25.1 h] REPORT-ONLY: lane-own kit (S; epyc14 1288898 run [NO-PROGRESS: no new non-iteration log line for 25.1 h] REPORT-ONLY: lane-own kit (S; epyc14 1294245 run [NO-PROGRESS: no new non-iteration log line for 25.1 h] REPORT-ONLY: lane-own kit (S; intel3 sle_st_a_v2 5_2_route [NO-PROGRESS: drt_violations best 2830 vs 2220 before window: < 2 % in 7.5] REPORTED (cancel next pass)
+- OPS-LANE 09:02 PST trend: intel3 scratch2 275149 MB.
+- 2026-12-21 09:03 PST FLEET HOSTS TABLE 2026-12-21 09:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 934 / 1007 | 3539 | 6.64 / 96 | ? / ? | -
+  epyc8 | 736 / 1007 | 178 | 17.31 / 96 | ? / ? | -
+  epyc9 | 755 / 1007 | 1233 | 44.78 / 96 | ? / ? | -
+  epyc10 | 711 / 1007 | 585 | 12.73 / 96 | ? / ? | -
+  epyc13 | 663 / 1007 | 2449 | 15.28 / 96 | ? / ? | -
+  epyc14 | 618 / 1007 | 1630 | 7.30 / 96 | ? / ? | -
+  intel3 | 813 / 1007 | 268 | 27.27 / 112 | ? / ? | -
+  intel2 | 479 / 1007 | 256 | 142.74 / 112 | ? / ? | -
