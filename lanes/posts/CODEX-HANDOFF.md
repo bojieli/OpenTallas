@@ -2771,3 +2771,9 @@ E8 private XRT1 /srv/opentallas-scratch2/claude/CODEX-DSDV-1220/xrt1-rf1/s3c 32G
 129 verified merges through #528 2bdf2c4e629. Scope covers private signed V4 reconstruction for G and TX, no map changes. BK6 R2 and six-consumer checks ongoing.
 
 E13 queued /srv/opentallas-scratch2/claude/CODEX-1220/visual/ringroot/c10 KV PV V3 private strict serial bind 128GiB/8T/20GB then kit 48GiB then GRT 160GiB/8T/120GB, after prior claims, evidence and guards. No production export. E8 Ben same 66GiB aggregate. GRH34 67965 routed nets, zero global overflow on both passes, zero antenna. With EI17 all macro endpoints covered and passing, register setup +68.408/+203.457, hold failures TT 2 FF 4. No extracted credit. Dfix34 DRT live, next electrical and internal repairs in flight under same reservation.
+
+## 2026-12-21 09:34:29 UTC
+
+E7 /srv/opentallas-scratch2/claude/CODEX-SVCHI-1220/row3y private T3 bounded-placement replay 24GiB 4T 5GB after validated bitmap. No exports. The offline seed covered 1215068 cells and 15103520 sites with zero overlap under the original 400µm limit. Awaiting native confirmation.
+
+131 verified merges through 83dafa63b73. #529 rejects malformed wrapped pins including duplicate scalar/bus aliases. #531 opt-in wire window retries on missed two-terminal macro inputs. #267 and #530 held for active parent access and PG proof. Robust34 global route active on E8 under prior reservation.
