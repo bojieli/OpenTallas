@@ -88739,3 +88739,4 @@ PR 541 merged at 2747031e6260 after independent review exposed an input delimite
 HEAD GSLEW39 final global overflow zero, 3838 bays checked, both EI28/B models pass internal setup and hold (TT +94.855/+3.054 ps, FF +216.051/+3.011 ps). All 38 previously failing register captures covered. Extracted validation pending. E8 temporary Ben up to 122GiB ONLY with updated guards and room for T5, both Turn jobs and DROBUST truth, drops to 106 after DROBUST. Disk unchanged.
 - OPS-LANE 03:11 PST trend: epyc10 scratch2 592341 MB (floor 50 GB), epyc14 scratch2 1687064 MB (floor 150 GB).
 - 2026-12-21 03:11 PST FLEET epyc8 scratch2 free 185 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- OPS-LANE 03:12 PST epyc13 canary 256 MB dsync: .443040467 s
