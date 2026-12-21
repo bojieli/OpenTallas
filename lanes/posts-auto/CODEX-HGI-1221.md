@@ -1,0 +1,1 @@
+- 2026-12-20 23:50 PST DONE [CODEX-HGI-1221] ot-run oth-ubuntu-906414-1797838691 on civil-redfish: rc=0 after 720 s, ended 07:50:09, log none, cmd: --mem 36 --threads 1 --disk 2 --hosts epyc10 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/CODEX-HGI-1221/v8-bridge -- bash
