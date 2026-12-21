@@ -2619,3 +2619,9 @@ die_fit_row.py (tools/die_plan) refuses with "NOT-CHECKED no plan ports" when th
 
 T72 vp14 private diagnostic registered. SHA256 67599666429d92dd2a60cee5e7447177e24f81eb46203213e6bcc4976f71d010 for vp14.tgz. E13 2GiB 1T read and transfer after QC337, QC328 and BK5. E14 1GiB holder and 96GiB 8T 24GB GRT after controls and fresh resource checks. No production export.
 Main f306f50c5fb includes #513 for the S81 T5/T6 feedthrough banks and #514 for the six-tap HEAD tile. Private HEAD 29-tap hold analysis over the 264 parent copies shows 1201 distinct FF endpoints exposed for move29 at either modeled load, compared with 575 without parent latency. These are model projections and require extracted verification.
+
+## 2026-12-21 07:14:20 UTC
+
+117 merges verified through 6fda5a8a1c7. #515 stages the RR H1 cut correction without switching the default. #516 checks shared START polarity through inserted buffers. #517 awaits verified distribution and native parent checks. #267 remains gated on access and routing.
+
+Private HEAD grouped clock model covers 264 copies using tap-specific estimated loads up to 12.78 fF. Worst projected internal setup +2.35 ps TT and +118.67 ps FF. Remaining hold failures 174 TT and 418 FF. No credit for projected timing or for GRT. QC326 extracted XF candidate recovered four paths, 132 still below −42 ps. QC328 admitted on E13. Routing, timing and DRC continue in parallel.
