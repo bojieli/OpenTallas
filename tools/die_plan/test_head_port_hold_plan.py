@@ -110,10 +110,15 @@ def _head_case(tmp_path):
                    receiver_netlist_sha256=views[dst][0], receiver_spef_sha256=views[dst][1],
                    expected_pin_sha256=pins, stitched_pin_sha256=pins, expected_bits=width,
                    hold_ff_ps=1, setup_tt_ps=2, neg=0, setup_neg=0, tns_ps=0.0, setup_tns_ps=0.0)
+        row.update(worst_from=s+'/f/CLK', worst_to=d+'/f/D', setup_worst_from=s+'/g/CLK', setup_worst_to=d+'/g/D')
         for c in ('TT', 'FF'):
             row[f'paired_bits_{c}'] = width
+            row[f'timed_bits_{c}'] = width
+            row[f'related_pairs_{c}'] = width
             row[f'pin_sha256_{c}'] = pins
             for k, adj in [('hold', 2), ('setup', 4)]:
+                row[f'pair_{k}_path_{c}'] = dict(launch=f'{s}/f/CLK', capture=f'{d}/f/D',
+                    start=f'{s}/f/Q', end=f'{d}/f/D', launch_ps=100, capture_ps=103, credit_ps=1, slack_ps=1)
                 row[f'pair_{k}_skew_{c}'] = 3
                 row[f'pair_{k}_credit_{c}'] = 1
                 row[f'pair_{k}_skew_cppr_{c}'] = adj
@@ -121,8 +126,12 @@ def _head_case(tmp_path):
     rec['io_hold_parent_receipt'] = dict(
         schema='opentallas.io_hold_parent.v2', plan='s81_head', plan_sha256=iq.HEAD_TURN_PLAN,
         kit_types=list(iq.HEAD_TURN_TYPES), mode='flat', qualification=dict(complete=True), verdict='PASS',
+        view_evidence={('ot_s81hd_tile_p' if t == 'hd_tile' else 'ot_s81'+t):
+                       dict(kind='real', spef_present=True, netlist_sha256=v, spef_sha256=p)
+                       for t, (v, p) in views.items()},
         counts={'a_ports': 72, 'pass': 72, 'not_timed': 0, 'fail': 0}, ports=rows,
-        head_turn_inputs=dict(die_spef='5'*64, tree_spef='6'*64, tree_v='7'*64, top_v='8'*64))
+        head_turn_inputs=dict(die_spef='5'*64, tree_spef='6'*64, tree_v='7'*64, top_v='8'*64,
+                              tree_rc_sha256='9'*64, terminals_sha256='a'*64))
     return rec
 
 
@@ -139,9 +148,11 @@ def test_exact_turn_parent_coverage(tmp_path):
 @pytest.mark.parametrize('key,bad', [
     ('hold_ff_ps', None), ('hold_ff_ps', -9), ('hold_ff_ps', float('nan')), ('hold_ff_ps', True),
     ('setup_tt_ps', float('inf')), ('neg', 1), ('neg', False), ('setup_neg', 0.0), ('tns_ps', -1),
+    ('timed_bits_FF', 565), ('related_pairs_TT', 565), ('pair_setup_path_TT', None),
     ('paired_bits_FF', 565), ('pin_sha256_TT', 'a'*64), ('stitched_pin_sha256', None),
     ('pair_setup_skew_cppr_FF', None), ('pair_hold_skew_cppr_TT', -3),
     ('pair_hold_credit_TT', -1), ('pair_setup_credit_FF', None), ('pair_hold_skew_FF', False),
+    ('worst_from', 'turnW1a/f/CLK'), ('setup_worst_to', 'turnW0b/D'),
     ('sv_bus', []), ('sender_spef_sha256', 'b'*64), ('receiver_netlist_sha256', None), ('status', 'FAIL')])
 def test_incomplete_parent_preserves_contract(tmp_path, key, bad):
     rec = _head_case(tmp_path)
@@ -164,3 +175,39 @@ def test_stale_policy_and_parent_cannot_bypass_turn_check(tmp_path):
         r['plan_sha256'] = '0' * 64
     iq.apply_obligation(rec)
     assert not rec['release_qualified'] and rec['parent_qualification']['status'] == 'CONTRACT'
+
+
+@pytest.mark.parametrize('field,value', [
+    ('launch', 'turnW0a/f/Q'), ('start', 'turnW0a/wrong/Q'), ('start', 'turnW0a/Q'),
+    ('capture', 'turnW0b/g/D'), ('end', 'turnW0a/f/D'), ('launch_ps', True),
+    ('capture_ps', float('nan')), ('capture_ps', 103.01), ('launch_ps', -1),
+    ('credit_ps', 0), ('slack_ps', -1)])
+def test_endpoint_witness_required(tmp_path, field, value):
+    rec = _head_case(tmp_path)
+    row = rec['io_hold_parent_receipt']['ports'][1]
+    row['pair_hold_path_FF'][field] = value
+    assert not iq.apply_obligation(rec)['release_qualified']
+
+
+@pytest.mark.parametrize('key', ['tree_rc_sha256', 'terminals_sha256'])
+def test_tree_and_terminal_witness_required(tmp_path, key):
+    rec = _head_case(tmp_path)
+    del rec['io_hold_parent_receipt']['head_turn_inputs'][key]
+    assert not iq.apply_obligation(rec)['release_qualified']
+
+
+def test_path_credit_bound_and_diagnostic_corner(tmp_path):
+    rec = _head_case(tmp_path)
+    row = rec['io_hold_parent_receipt']['ports'][1]
+    path = row['pair_hold_path_TT']
+    path.update(slack_ps=-1, launch='turnW0a/f/CK', start='turnW0a/f/CK')
+    assert iq.apply_obligation(rec)['release_qualified']
+    path.update(launch_ps=0.9, capture_ps=3.9)
+    assert not iq.apply_obligation(rec)['release_qualified']
+
+
+@pytest.mark.parametrize('field,value', [('kind', 'budget'), ('spef_present', 1), ('spef_sha256', '0'*64)])
+def test_sender_view_must_match_receipt(tmp_path, field, value):
+    rec = _head_case(tmp_path)
+    rec['io_hold_parent_receipt']['view_evidence']['ot_s81hd_tile_p'][field] = value
+    assert not iq.apply_obligation(rec)['release_qualified']
