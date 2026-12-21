@@ -2936,3 +2936,11 @@ QC337 adapted route 40 to 0 independent candidates. 1714 raw, zero new, broader 
 Verified 156 merges. #557 is 8318dea507f9340bf4cc7faf0defa899374d8a92. The minimal hold check now fails measured internal violations even when printed slack rounds to zero. 722 tests pass, 1 OpenSTA dependency skip. Native STA suite earlier passed 57/57, and the historical replay preserved 11,574 prior judgments. All remaining GitHub PRs are drafts (#267, #530, #556).
 Private HEAD 45 post-GRT TT audit completed, FF running. HEAD 43 repair is active. QC327 mixed-drive same-RC replay resolves 1,893 internal holds of 26,142, with no additional setup failures, candidate only. QC337 rebound measured 200 remaining hold misses, broader DRC and timing open.
 E8 archived 104 inactive private C147 checkpoints (Qbase and move23–27, DO_NOT_COUNT) under local ~/codex1220/archive1338 with SHA-256 verification and restore scripts, 15.965 GiB released. BK7B disk reservation 32 GiB, Ben 13.125 GiB. No published assets changed.
+
+## 2026-12-21 13:55:15 UTC
+
+The 05:46 hub tally still shows 837/878 routed, 409 minimally signed, HEAD+QC 74/227 timing and DRC proven. No private trial promoted.
+HEAD private DS43 completed first DRT repair 17,320 to 1,089. DS45 joined at 13:54 UTC on E8 after zero M2–M9 global overflow and matched EI32S90/SAB, TT setup +76.301 ps and FF hold +1.860 ps. Reviewed SK11[527] → AD1 A2[223], both endpoints have unchanged clock delays. The 199.50 µm guide moved from M6/M2 to M8/M4 in long sections, costing 26.967 ps modeled FF hold. Need extracted RC before any promotion.
+KVC 13,876 to 5,853 after repair 2. QC328 resumed from PLACE. QC337 42-net control rechecked 163,268 destinations with zero new timing failures, 200 FF and 1 TT after diagnostic rebind. Remaining 1,310 electrical nets include 539 high detours. Private PRL repair in preparation.
+All open PRs remain drafts. #267/#530 need proof on the combined map, independent collector, Gunit BF and H2 evidence. #556 awaits full Engram regression. No permission from other lanes needed for review or merging.
+E8 Ben now 122 GiB /13.125 disk with BK7B 144/32 charged. Inactive private C147 checkpoints Qpair Qeast move21 row17 and DS39/41 intermediate databases backed up with restore scripts and SHA verification in ~/codex1220/archive1348 and archive1352. Final databases retained.
