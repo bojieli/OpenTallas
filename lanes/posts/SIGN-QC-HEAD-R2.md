@@ -1635,3 +1635,18 @@ COST (hd_turn_a, 1162 pins, small HEAD block, epyc14):
 LIMITS:
 - Only for markers whose fix stays on the ripped nets. Shorts, PG, or a macro-pin landing are out of scope.
 - If the reroute recreates the marker, stop.
+
+## 2026-12-21 09:5xZ SIGN-QC-HEAD-R2: R93 N04 one-marker same-net units: plan + REGISTERED prediction for hd_spn (before launch)
+Inputs found (read-only):
+- All 4 source kits are GONE from their hosts: hd_host_w / hd_spn / hd_st_turn on epyc7, sta_region_nb0 on epyc2.
+- Only hd_spn's AGIdock record carries stage2_kit.tar.gz (kit + signed base run_pgfix/.../base). The other three records hold only odb/def/spef/v/libs/signoff.
+- So order: hd_spn FIRST (full kit, the recipe as-is).
+- hd_host_w, hd_st_turn, sta_region_nb0 need tools/die_plan/kitless.py (main) to rebuild a private kit from the record + donors (golden SDC byte-copied; no donor -> stop). I register each separately before its launch.
+hd_spn (HEAD, counted 1bd3fd857837, 1 real: EOL keep-out M2 same-net):
+- Inputs:
+  - base = AGIdock s81_head/hd_spn__ax_1bd3fd8578/6_final.odb, sha-checked.
+  - kit = that record's stage2_kit.tar.gz, without run*/.
+  - sobase = run_pgfix/.../base + the record's 6_final.v.
+- Run: epyc9 SIGN-QC-HEAD-R2/rip/hd_spn_1221, frozen_eco_unit.sh hd_spn_1221 hd_spn s81_head hd_spn t, 64 GB.
+- PREDICTION: B' rips 1 net; judged real 0; the only marker gone is the target; NEW-NOT-IN-BASE none; netdiff changed = ripped net only; netcount PASS; route_bind drc 0; re-sign SIGNED with TT >= counted; pins = counted (checked vs ports_HEAD before export).
+- FALSIFIER: any one fails -> stop, report, no second try without COORD.
