@@ -84134,3 +84134,5 @@ QC328 COMBO13 ROUTE epyc13 96G 16T 584e8abbb72e9c2587eb3b1d7e465de1d8aa35610e210
   epyc14 | 630 / 1007 | 1632 | 8.05 / 96 | ? / ? | -
   intel3 | 759 / 1007 | 229 | 36.02 / 112 | ? / ? | -
   intel2 | 360 / 1007 | 275 | 226.36 / 112 | ? / ? | -
+- OPS-LANE 08:05 PST trend: epyc10 scratch2 597760 MB (floor 50 GB), epyc14 scratch2 1671431 MB (floor 150 GB).
+- 2026-12-21 08:05 PST HOST-REPORT 2026-12-21 08:05 | tolera L217.38/112 units0 free276G | loved- L22.87/96 units12 free3551G | outgoi L20.90/96 units24 free187G | renewe L41.00/96 units34 free1189G | civil- L13.41/96 units20 free584G | mighty L37.64/96 units50 free2495G | exact- L9.07/96 units29 free1633G | helped L36.52/112 units21 free229G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
