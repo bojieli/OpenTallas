@@ -85370,3 +85370,4 @@ intel3: codex-dsdv-t7-repair-1221.service
 - OPS-LANE 11:48 PST trend: epyc10 scratch2 605845 MB (floor 50 GB), epyc14 scratch2 1660922 MB (floor 150 GB).
 - OPS-LANE 11:48 PST trend: intel3 scratch2 277501 MB.
 - 2026-12-21 11:48 PST FLEET epyc8 scratch2 free 165 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-21 11:49 PST FLEET epyc13 hourly: dockerd D-state 0 of 222 threads; io PSI avg10=0.18 avg60=0.46; load 21.07
