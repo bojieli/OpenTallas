@@ -2906,3 +2906,7 @@ E9 CODEX-QC337-ADAPT-1221 registered 48 GiB 8T 16G, replaces the QC337 128 reque
 ## 2026-12-21 12:33:49 UTC
 
 QC328 COMBO13 GRT epyc13 96G 16T 9ee25bce015b5afe229dab2f154c6103eda661b0d2353ac1fc7b16ce2c27df83
+
+## 2026-12-21 12:37:57 UTC
+
+E9 /srv/opentallas-scratch2/claude/CODEX-QC337-MINIMAL-1221 registered after QC337-ADAPT proof and fresh guards. Stage 1 donor reread and RC timing 24GiB 1T +4GiB. Conditional stage 2 380-net route 128GiB 16T +24GiB after fresh capacity confirmation, 6 local wires and 15 protected trunks. No counting. HEAD SLEW43 placement verified all 104567 cells, reversible overlay and identical timing keys 54930 pairs/corner. FF placement SK5 +16.166, SK4 +17.022, SK9 +12.923 ps, 11 TT EI31B modeled macro hold misses. RIP42 70575 unrelated wires frozen, 317 wireless, zero stale, one target. Both #267 and joint #267/#530 trees passed 38 focused tests apiece. BK7B joint only, awaiting instance access and route proof.
