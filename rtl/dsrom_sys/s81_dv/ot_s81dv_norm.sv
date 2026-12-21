@@ -805,9 +805,17 @@ module ot_s81dv_xfin #(
     // after rstn), seated beside the core, so the reset relay -> core rst_n pin recovery is two hops.  go follows reset by
     // many cycles, so no schedule value changes.
 `ifdef OT_S81DV_RSTQ
-    parameter integer RSTQ = 1
+    parameter integer RSTQ = 1,
 `else
-    parameter integer RSTQ = 0
+    parameter integer RSTQ = 0,
+`endif
+    // Move the ENG-only rising-edge output register to each result face.
+    // EOQ remains the explicit extra-cycle variant. Latch and falling-edge
+    // configurations retain their existing timing.
+`ifdef OT_S81DV_EOR
+    parameter integer EOR = 1
+`else
+    parameter integer EOR = 0
 `endif
 ) (
     input  wire               clk,
@@ -833,6 +841,13 @@ module ot_s81dv_xfin #(
     // RF-B 11-03 (S81-RF1 RE-FORM, DIE-S81-51/CLK crossing table row 1): the face flops of every output; each port =
     // face flop -> negative-level lockup latch -> port, no logic between (core-owned hold-safe face).
     wire eo_v_q, wo_v_q; wire [3:0] eo_h_q, wo_h_q; wire [7:0] eo_b_q, wo_b_q; wire [NVL*32-1:0] eo_d_q, wo_d_q;
+`ifdef OT_S81DV_XF_NOLATCH
+    localparam integer MOVE_ENG = 0;
+`elsif OT_S81DV_XF_OLATCH
+    localparam integer MOVE_ENG = 0;
+`else
+    localparam integer MOVE_ENG = (EOR != 0) && (XFP != 0) && (EOQ == 0);
+`endif
     reg rb_v_q, e_v_q, fault_q; reg [31:0] rb_d_q, e_hh_q, e_kk_q, e_dd_q; reg [1:0] e_c_q;
     // DIE-S81-51/NFF 11-03: default = negative-EDGE flop per output bit (same T/2 window, 0 cycles);
     // +define+OT_S81DV_XF_OLATCH keeps the transparent-low latch form.
@@ -853,8 +868,16 @@ module ot_s81dv_xfin #(
     generate
         if (XFP != 0) begin : g_xfp
             always @(posedge clk) begin
-                rb_v <= rb_v_q; rb_d <= rb_d_q; e_v <= e_v_q; e_c <= e_c_q; e_hh <= e_hh_q; e_kk <= e_kk_q; e_dd <= e_dd_q;
-                fault <= fault_q;
+                rb_v <= rb_v_q; rb_d <= rb_d_q; fault <= fault_q;
+            end
+            if (MOVE_ENG != 0) begin : g_move
+                // Keep the original synchronous output-valid behavior on reset.
+                // The delayed go and pending mask follow the local result flops.
+                always @* begin e_v = e_v_q; e_c = e_c_q; e_hh = e_hh_q; e_kk = e_kk_q; e_dd = e_dd_q; end
+            end else begin : g_keep
+                always @(posedge clk) begin
+                    e_v <= e_v_q; e_c <= e_c_q; e_hh <= e_hh_q; e_kk <= e_kk_q; e_dd <= e_dd_q;
+                end
             end
         end else begin : g_xfn
             always @(negedge clk) begin
@@ -1038,9 +1061,13 @@ module ot_s81dv_xfin #(
             ot_s81dv_eng_finish #(.NV(NS * NVL), .K(NVL), .P(3), .LA(LA)) u_e (.clk(clk), .rst_n(crst_n[cc]), .go(ef_go),
                 .f_v(ef_v), .f_t(ef_t), .f_base(ef_b), .f_d(ef_d), .r_v(er_v), .r_hh(er_hh), .r_kk(er_kk), .r_dd(er_dd),
                 .fault(cf[cc]));
-            if (EOQ != 0) begin : g_eoq
+            if (EOQ != 0 || MOVE_ENG != 0) begin : g_eoq
                 (* keep *) reg v_o; (* keep *) reg [31:0] hh_o, kk_o, dd_o;
-                always @(posedge clk or negedge rstn) if (!rstn) v_o <= 1'b0; else v_o <= er_v;
+                if (MOVE_ENG != 0) begin : g_raw
+                    always @(posedge clk) v_o <= er_v;
+                end else begin : g_rst
+                    always @(posedge clk or negedge rstn) if (!rstn) v_o <= 1'b0; else v_o <= er_v;
+                end
                 always @(posedge clk) begin hh_o <= er_hh; kk_o <= er_kk; dd_o <= er_dd; end
                 assign cr_v[cc] = v_o; assign chh[cc] = hh_o; assign cdd[cc] = dd_o;
 `ifdef OT_S81DV_MUT_EOQ     // bench mutant: kk total not delayed with its valid
@@ -1057,7 +1084,7 @@ module ot_s81dv_xfin #(
     reg [3:0] epd; reg [31:0] ehh [0:3], ekk [0:3], edd [0:3];
     wire go_e;                                 // go of the result clear, aligned with the (registered) core results
     generate
-        if (EOQ != 0) begin : g_goe
+        if (EOQ != 0 || MOVE_ENG != 0) begin : g_goe
             (* keep *) reg go_er;
             always @(posedge clk) go_er <= go_f;
             assign go_e = go_er;
@@ -1068,10 +1095,24 @@ module ot_s81dv_xfin #(
     wire [3:0] eall = epd | cr_v;
     wire [3:0] eoh = eall & ~(eall - 4'd1);
     integer d2;
-    always @(posedge clk or negedge rstn)
-        if (!rstn) begin epd <= 4'd0; e_v_q <= 1'b0; end
-        else if (go_e) begin epd <= 4'd0; e_v_q <= 1'b0; end
-        else begin epd <= eall & ~eoh; e_v_q <= |eall; end
+    generate
+        if (MOVE_ENG != 0) begin : g_pending
+            // The old output samples the previous payload even when invalid.
+            // Keep raw result bits through reset. Pending state and valid
+            // see both the request and capture cycles of the original reset.
+            reg rst_prev;
+            always @(posedge clk) begin
+                rst_prev <= rstn;
+                if (!rstn || !rst_prev || go_e) begin epd <= 4'd0; e_v_q <= 1'b0; end
+                else begin epd <= eall & ~eoh; e_v_q <= |eall; end
+            end
+        end else begin : g_pending_base
+            always @(posedge clk or negedge rstn)
+                if (!rstn) begin epd <= 4'd0; e_v_q <= 1'b0; end
+                else if (go_e) begin epd <= 4'd0; e_v_q <= 1'b0; end
+                else begin epd <= eall & ~eoh; e_v_q <= |eall; end
+        end
+    endgenerate
     always @(posedge clk) begin
         for (d2 = 0; d2 < 4; d2 = d2 + 1) if (cr_v[d2]) begin ehh[d2] <= chh[d2]; ekk[d2] <= ckk[d2]; edd[d2] <= cdd[d2]; end
         // S81-KITS-RTLC 10-24 (raw face_guard: no output pin flop reads itself): the ENG result registers are ZERO when no
