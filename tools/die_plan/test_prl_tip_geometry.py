@@ -92,3 +92,33 @@ def test_ambiguous_or_incomplete_anchor():
     opts['owners'] = {'tip': box(0, -12, 99, 12)}
     with pytest.raises(ValueError, match='missing owner'):
         check_extensions('M4', edits, pairs, **opts)
+
+
+@pytest.mark.parametrize('net,blocked', [(r'bus\[282\]', 'bus[282]'), ('bus[282]', r'bus\[282\]')])
+def test_protection_aliases_never_grant_ownership(net, blocked):
+    _, _, opts = setup('M4')
+    p = Pair('M4', 99, 100, 12, 36, net, 'pin')
+    edit = (0, 100, 143, net)
+    opts['owners'] = {net: opts['parent']}
+    opts['protected'] = {blocked}
+    with pytest.raises(ValueError, match='unavailable owner'):
+        check_extensions('M4', [edit], [p], **opts)
+    opts['owners'] = {blocked: opts['parent']}
+    opts['protected'] = set()
+    with pytest.raises(ValueError, match='unavailable owner'):
+        check_extensions('M4', [edit], [p], **opts)
+
+
+@pytest.mark.parametrize('mask', ['tip', b'tip', [None], ['   '], [chr(92)]])
+def test_malformed_protected_list_rejected(mask):
+    edits, pairs, opts = setup('M4')
+    opts['protected'] = mask
+    with pytest.raises(ValueError):
+        check_extensions('M4', edits, pairs, **opts)
+
+
+def test_ambiguous_owner_aliases_rejected_even_without_direct_overlap():
+    edits, pairs, opts = setup('M4')
+    opts['owners'][r't\ip'] = box(0, 140, 180, 164)
+    with pytest.raises(ValueError, match='ambiguous owner aliases'):
+        check_extensions('M4', edits, pairs, **opts)

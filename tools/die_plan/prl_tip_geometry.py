@@ -10,6 +10,11 @@ for native owner, connectivity, clearance, full DRC and timing checks.
 """
 import klayout.db as k
 
+if __package__:
+    from .prl_tip_plan import _mask_key
+else:
+    from prl_tip_plan import _mask_key
+
 
 def _edges(region, layer, distance, along, *, length=None, notch=False):
     check = region.notch_check if notch else region.space_check
@@ -65,15 +70,18 @@ def check_extensions(layer, edits, targets, *, dbu_per_nm, parent, owners,
             aimed.add((*xy(edge, p.start), *xy(edge, p.end)))
         for track, name in ((p.low - 12, p.lower), (p.high + 12, p.upper)):
             allowed.update(((track, p.start, -1, name), (track, p.end, 1, name)))
-    if isinstance(protected, str):
+    if isinstance(protected, (str, bytes)):
         raise ValueError("supply a collection of protected net names")
-    blocked = set(protected)
+    blocked = {_mask_key(name) for name in protected}
+    aliases = {_mask_key(name) for name in owners}
+    if len(aliases) != len(owners):
+        raise ValueError("ambiguous owner aliases")
     additions = k.Region()
     base = parent.merged()
     for track, old, new, net in edits:
         if any(type(v) is not int for v in (track, old, new)) or old == new:
             raise ValueError("invalid extension")
-        if not isinstance(net, str) or not net.strip() or net in blocked or net not in owners:
+        if _mask_key(net) in blocked or net not in owners:
             raise ValueError(f"unavailable owner {net}")
         direction = 1 if new > old else -1
         if (track, old, direction, net) not in allowed:
