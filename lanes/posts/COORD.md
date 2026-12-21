@@ -9083,3 +9083,4 @@
 - 2026-12-21 05:46 PST FLEET epyc13 hourly: dockerd D-state 0 of 222 threads; io PSI avg10=1.46 avg60=1.45; load 36.27
 - 2026-12-21 05:46 PST FLEET hourly rt/current promotion: ee6b076c743c -> 4b3adaa33f95 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-21 05:50 PST FLEET epyc8 disk 05:50 PST: 98% used, 205 GB free
+- 2026-12-21 05:54 PST FLEET load table: 2026-12-21T13:54:21Z | intel2 200.13/112 366GB MemAvailable, disk 92% used | epyc7 40.47/96 655GB MemAvailable, disk 52% used | epyc8 18.12/96 761GB MemAvailable, disk 98% used | epyc9 25.78/96 756GB MemAvailable, disk 83% used | epyc10 14.98/96 705GB MemAvailable, disk 92% used | epyc13 29.69/96 684GB MemAvailable, disk 66% used | epyc14 12.84/96 609GB MemAvailable, disk 77% used | intel3 35.41/112 715GB MemAvailable, disk 93% used
