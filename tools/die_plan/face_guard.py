@@ -1683,26 +1683,27 @@ def guard(text, top=None, skip_re=SKIP_RE, pins=None, ft1=(), straps=(), bumps=(
             for cj, pin in loads[net]:
                 master, path, pins = F.cells[cj]
                 child = _parent(path)
+                # Physical optimization can insert buffers *inside* a target
+                # hierarchy. Only its proven data terminal ends a branch.
                 if child in targets:
-                    # In a flat write_verilog netlist there is no relay formal.
-                    # Match its exact (instance, pin) from the original hierarchy.
                     formal = child + "/d"
                     if types is not None:
                         data = (path, pin) in getattr(types[1], "relay_data_pins", ())
                     else:
                         data = formal in F.par and F.find(formal) == net
-                    if (child in found or not _module_is(child, "ot_dp_landing_relay")
-                            or not data or (is_ff(master) and pin != "D")):
-                        return False
-                    found.add(child)
-                else:
-                    if child != _parent(F.cells[ci][1]) and _module_is(child, "ot_dp_landing_relay"):
-                        return False
-                    inputs = [b for d, bits in pins.values() if d == "in" for b in bits]
-                    outputs = [b for d, bits in pins.values() if d == "out" for b in bits]
-                    if not is_buf(master) or len(inputs) != 1 or len(outputs) != 1:
-                        return False
-                    pending.append(F.find(outputs[0]))
+                    if data:
+                        if (child in found or not _module_is(child, "ot_dp_landing_relay")
+                                or (is_ff(master) and pin != "D")):
+                            return False
+                        found.add(child)
+                        continue
+                elif child != _parent(F.cells[ci][1]) and _module_is(child, "ot_dp_landing_relay"):
+                    return False
+                inputs = [b for d, bits in pins.values() if d == "in" for b in bits]
+                outputs = [b for d, bits in pins.values() if d == "out" for b in bits]
+                if not is_buf(master) or len(inputs) != 1 or len(outputs) != 1:
+                    return False
+                pending.append(F.find(outputs[0]))
         return found == set(targets)
 
     def ring_start(b, r, rings, origin=None, copies=(), stages=(), stage_fanout=None):

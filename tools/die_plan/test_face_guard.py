@@ -1707,3 +1707,21 @@ INVx1{_X} \\{name}/out_inv  (.A({name}_qn), .Y({output}));""")
     assert result["verdict"] == "PASS", result["fails"]
     swapped = flat.replace(".A(tree), .B(rq)", ".A(rq), .B(tree)", 1)
     assert face_guard.guard(swapped, "top", land=spec, types=types)["verdict"] == "FAIL"
+    # V4NE physical optimization inserted place493902 and wire624829
+    # inside the destination hierarchy, ahead of its original data gate.
+    buffered = flat.replace(".A(tree), .B(rq)", ".A(leaf), .B(rq)", 1)
+    buffered = buffered.rstrip().removesuffix("endmodule") + f"""
+BUFx2{_X} \\far/place493902  (.A(tree), .Y(mid));
+BUFx12f{_X} \\far/wire624829  (.A(mid), .Y(leaf));
+endmodule
+"""
+    result = face_guard.guard(buffered, "top", land=spec, types=types)
+    assert result["verdict"] == "PASS", result["fails"]
+    for mutant in (
+        buffered.replace(".A(leaf), .B(rq)", ".A(rq), .B(leaf)"),
+        buffered.replace(".A(mid), .Y(leaf)", ".A(rq), .Y(leaf)"),
+        buffered.replace("BUFx12f", "NOR2x2"),
+        buffered.replace("BUFx12f", f"DFFHQNx1{_X} leak (.D(leaf), .CLK(clk), .QN(dead)); BUFx12f"),
+    ):
+        assert mutant != buffered
+        assert face_guard.guard(mutant, "top", land=spec, types=types)["verdict"] == "FAIL"
