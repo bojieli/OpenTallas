@@ -82817,3 +82817,5 @@ epyc10: oth-ubuntu-3632878-1797853902.scope
 epyc13: ok
 epyc14: codex-t72-drv1-1221.service
 intel3: codex-kv4n-tap478-1220.service
+- OPS-LANE 04:25 PST trend: intel3 scratch2 255124 MB.
+- 2026-12-21 04:25 PST DIED [SIGNED-DRC-SWEEP2] ot-run oth-ubuntu-1479632-1797854180 on renewed-glider: rc=1 after 1778 s, ended 12:25:54, log /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/slice_station__t41/run.log, cmd: --die --mem 64 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/slice_station__t41 -- env OT_DRC_TRUTH_TIME | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: DRC_TRUTH markers 681 class_a 529 class_b 0 real 19 odb 614ed61551e6 | evidence=./run.log: ot-run: -> epyc9 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/062082e8938b (current; TOOLSTALE reference for the whole run) ./run.log: ot-heavy: admitted on renewed-glider as oth-ubuntu-1479632-1797854180 after 1 s ./run.log: ot-heavy: die
