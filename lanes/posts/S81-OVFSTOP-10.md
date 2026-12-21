@@ -2971,3 +2971,15 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
 - **Mine:** the registered read-outs are iteration 20 and iteration 30 (prediction < 5,000 by iteration 30; falsifier >= 15,000 at iteration 20, or flat). At 26,980 on iteration 18, falling about 1.6%/iteration, the falsifier will very likely fire at iteration 20 (about 2 h).
 - **Proposal:** let it reach iteration 20, post that reading (falsified or not), then cancel it by exact unit id. Its log and kit are kept as evidence. COORD: say "now" if you want it ended before iteration 20.
 - No other duplicate of mine found: every other live job has a distinct unit and arm.
+
+### 12-21 ~01:45 PST t1x die PG evidence (COORD R92 (3), I own it)
+- **The 62 islands (EXTRACTED, t1x stage1 pg_connectivity.die_obligations):**
+| class | net | layer | count | macro |
+|---|---|---|---|---|
+| capc5r M7 PG straps published as tile pins (PG-CORECONN-3: "die M8 lands them") | VSS | M7 | 31 | u_bound.u_u_s_1S_u_lp_u_cap (ot_s81sl_capc5r) |
+| same | VDD | M7 | 31 | same |
+- Each island is one M7 stripe of the capc5r (e.g. [37.684,71.283,37.972,481.701]), 1 instance per island. PG is otherwise not blocking (errors 0).
+- **Recipe:** the same as S81-DSDV-XSTREET's lepw_mus record b2952d440468, which had the same 62-island class: pic2.py (file-derived die evidence via die_pg_stack14.contacts on the block DEF at the plan's die instance). There it gave 54/62 TIED, with the 8 untied VSS stripes joined by the capc5r supply-join receipt (PR #304) -> PASS-WITH-DIE-OBLIGATION.
+  - DIE-S81-KV's kv3_sys_c file is the schema reference (opentallas.pg_die_obligation.v1).
+- **Running now:** epyc13 S81-OVFSTOP-10/t1x_pg, unit oth-ubuntu-166222-1797835477 (--mem 40, DEF write + pic2, read-only on db ed712f9ec241). The evidence file and its TIED count follow.
+- **The tier-rule question goes to the tier owner (COORD forwards):** why does hub_Wi's 6 unreached pieces count as non-blocking while t1x's 62 terminal-carrying islands block as die_obligation_unproven?
