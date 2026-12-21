@@ -20,3 +20,5 @@ PR D #599 (toolfix-d-1221 193d54c566ff): tests for inert guards #431 #427 #414 #
 PR E #600 (toolfix-e-1221 32f52969f34d): export archives constraint.sdc/sdc_lint.json/config.mk/kit_plan.json/kit_env_provenance.json, loud fail when a live kit lacks any (default; OT_EXPORT_KIT_BINDING=0 relaxes; count risk named in PR).
 PR F #601 (toolfix-f-1221 4cd04c57381d): DIE-FIT.tsv in PUBLISH_INPUTS and REQUIRED_LEDGERS; RELEASE-HISTORY not done (not small).
 PR E #600 re-head b01615b5a40d (default LISTING + KIT-BINDING log line; strict opt-in OT_EXPORT_KIT_BINDING=1; env-var test patches reverted).
+PR D #599 re-head f3c055bbe1ac (nits N1-N4); PR G (tests, 42f58a8bbb35) see below.
+PR F #601 re-head 0c00a4ba6b73 (optional ledger kept); PR G #602 42f58a8bbb35; PR D #599 f3c055bbe1ac.
