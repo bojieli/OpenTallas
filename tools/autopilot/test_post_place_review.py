@@ -1,8 +1,12 @@
-"""pure-helper tests for tools/autopilot/post_place_review.py (no OpenROAD needed)"""
+"""Post-place review tests. Native orientation coverage runs when OpenROAD is installed."""
 import json
 import os
+import shutil
+import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import post_place_review as P  # noqa: E402
@@ -209,3 +213,106 @@ def test_finish_reports_sta_and_wns_smell(tmp_path):
     assert s["sta"]["wns_ps"] == -171.0 and s["smell_wns"] is True and s["sta_cell"].startswith("WNS -171.0 TNS -900.0 n<-150 1")
     (tmp_path / "sta_wns.txt").write_text("wns max -20.0\n")
     assert P.finish(tmp_path)["smell_wns"] is False
+
+
+def _pin_helpers():
+    text = Path(__file__).with_name("post_place_review.tcl").read_text()
+    return text[text.index("proc ppr_iterm_xy"):text.index('ppr_log "NETS_START"')]
+
+
+def test_ppr_pin_fallbacks(tmp_path):
+    if not shutil.which("tclsh"):
+        pytest.skip("tclsh required")
+    script = tmp_path / "fallback.tcl"
+    script.write_text(_pin_helpers() + """
+proc box {field} {dict get {xMin 10 yMin 30 xMax 20 yMax 40} $field}
+proc instance {op} {return box}
+proc area {field} {dict get {xMin 12 yMin 30 xMax 14 yMax 32} $field}
+proc average {op} {return {1 0 17}}
+proc legacy {op x y} {upvar 1 $x px $y py; set px 1; set py 2; return 1}
+proc missing {bb op} {
+  switch $op {
+    getAvgXY {return {0 0 0}}
+    getBBox {return $bb}
+    getInst {return instance}
+  }
+}
+interp alias {} shaped {} missing area
+interp alias {} empty {} missing NULL
+puts [ppr_iterm_xy average]
+puts [ppr_iterm_xy legacy]
+puts [ppr_iterm_xy shaped]
+puts [ppr_iterm_xy empty]
+""")
+    assert subprocess.check_output(["tclsh", script], text=True).splitlines() == ["0 17", "1 2", "13 31", "15 35"]
+
+
+def test_ppr_native_oriented_macro_pin_hpwl(tmp_path):
+    if not shutil.which("openroad"):
+        pytest.skip("OpenROAD required")
+    # A mirrored input and rotated output. Instance centers would give 140 um.
+    (tmp_path / "pin.lef").write_text("""VERSION 5.8 ;
+UNITS
+ DATABASE MICRONS 1000 ;
+END UNITS
+LAYER M1
+ TYPE ROUTING ;
+ DIRECTION HORIZONTAL ;
+ PITCH 0.2 ;
+ WIDTH 0.1 ;
+END M1
+MACRO BLOCK_A
+ CLASS BLOCK ;
+ ORIGIN 0 0 ;
+ SIZE 100 BY 80 ;
+ SYMMETRY X Y R90 ;
+ PIN D
+  DIRECTION INPUT ;
+  USE SIGNAL ;
+  PORT
+   LAYER M1 ;
+   RECT 2 6 4 8 ;
+  END
+ END D
+ PIN Q
+  DIRECTION OUTPUT ;
+  USE SIGNAL ;
+  PORT
+   LAYER M1 ;
+   RECT 70 10 72 12 ;
+  END
+ END Q
+END BLOCK_A
+END LIBRARY
+""")
+    (tmp_path / "pin.def").write_text("""VERSION 5.8 ;
+DIVIDERCHAR "/" ;
+DESIGN fixture ;
+UNITS DISTANCE MICRONS 1000 ;
+DIEAREA ( 0 0 ) ( 400000 400000 ) ;
+COMPONENTS 2 ;
+ - u0 BLOCK_A + FIXED ( 20000 40000 ) FN ;
+ - u1 BLOCK_A + FIXED ( 150000 50000 ) W ;
+END COMPONENTS
+NETS 1 ;
+ - n ( u0 D ) ( u1 Q ) ;
+END NETS
+END DESIGN
+""")
+    (tmp_path / "pin.tcl").write_text(_pin_helpers() + """
+read_lef pin.lef
+read_def pin.def
+set b [ord::get_db_block]
+set ppr_dbu [expr {double([$b getDbUnitsPerMicron])}]
+set n [$b findNet n]
+puts "D [ppr_iterm_xy [$b findITerm u0/D]]"
+puts "Q [ppr_iterm_xy [$b findITerm u1/Q]]"
+puts "box [ppr_net_bbox $n]"
+puts "wire [ppr_pin_net_fields $n cache]"
+""")
+    lines = subprocess.check_output(["openroad", "-no_init", "-no_splash", "-threads", "1",
+                                     "-exit", "pin.tcl"], cwd=tmp_path, text=True).splitlines()
+    assert "D 117000 47000" in lines
+    assert "Q 219000 121000" in lines
+    assert "box 117000 47000 219000 121000 2" in lines
+    assert "wire n 176.0 2" in lines
