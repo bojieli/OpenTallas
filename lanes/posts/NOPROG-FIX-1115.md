@@ -5093,3 +5093,14 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc14 CODEX-HDCTL-1220 full stage 15.2 h job 15.2 h: no new meaningful log line for 7.2 h; last: "enclosing" in: asap7.lydrc:162
   NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 28.5 h: no stage log, cpu idle 0.0 cores, job 28.5 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 42.5 h: no stage log, cpu idle 0.0 cores, job 42.5 h (hung)
+- 2026-12-21 00:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-21 00:52 PST: 86 running jobs, PROGRESSING 62, PLATEAU 1, SLOW 13, NO-PROGRESS 10, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) PAUSES NO-PROGRESS jobs (fairshare hold of the exact unit; not a stop or kill), except that a standalone LEC container (no ot-heavy scope) is still docker-stopped, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 118.2 h job 121.2 h: no new meaningful log line for 117.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 hubWi_ptb bind stage 43.0 h job 43.2 h: last event 42.8 h ago, log write 42.8 h ago (8595 lines), cpu idle (hung)
+  NO-PROGRESS intel3 hubC_pt bind stage 41.1 h job 41.5 h: last event 40.8 h ago, log write 40.8 h ago (3565 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 c5_v3_reband_m9 marker_keeper stage 37.5 h job 37.5 h: last event 37.6 h ago, log write 37.6 h ago (3 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 mdrc run stage 27.1 h job 27.1 h: no new meaningful log line for 27.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc14 mdrc run stage 27.1 h job 27.1 h: no new meaningful log line for 27.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc14 mdrc run stage 27.1 h job 27.1 h: no new meaningful log line for 27.1 h; last: ls: cannot access '/out/win/macros_only_*.gds': No such file or directory
+  NO-PROGRESS epyc14 CODEX-HDCTL-1220 full stage 16.2 h job 16.2 h: no new meaningful log line for 8.2 h; last: "enclosing" in: asap7.lydrc:162
+  NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 29.5 h: no stage log, cpu idle 0.0 cores, job 29.5 h (hung)
+  NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 43.5 h: no stage log, cpu idle 0.0 cores, job 43.5 h (hung)
