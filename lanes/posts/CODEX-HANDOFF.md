@@ -3067,3 +3067,7 @@ Codex 16:26 UTC. Verified 195 merges through #596 134b0a9602e7. Anchor baseline 
 ## 2026-12-21 16:31:07 UTC
 
 REGISTER E10 CODEX-S81-SVC-RESET-1221 private DO_NOT_COUNT no export, 69 GiB total 4T 24 GiB SSD, strict host no spill ot-run 48 Docker 45, after KV V1N stagger and fresh guard with other pending charges retained. Matched source J6 plus H21 service reset correction and offset b68f0e3dc5a1, fresh whole elaboration strict bind then H21/H22 kit checks. Original plan and shared outputs unchanged. No claim of physical success.
+
+## 2026-12-21 16:34:38 UTC
+
+HEAD trial53 E8 RCX on 2fb59cdef621 completed. TT internal setup +42.597 ps, FF 390 internal and 573 port hold negatives unchanged vs DS39, FF target +50.118→+52.443. Route_bind pending. DS43 repair49 parallel. QC326 11 IO captures traced and 14 delay sites chosen, internal and IO clips and separate DRC replay in progress. S81 offset b68f0e3dc5a1 and combo 7ee2159e8737 matched independent whole document replay 416/416 sections both, 152/162 guarded operations respectively, 72 required checks, 973 lanes. Only offset registered for initial rebind, deferred behind KV V1N. DSEL→u_bin four frozen spans still require physical inspection. KV #564 downstream V8 pre-reset reproducer posted in PR. No promotion.
