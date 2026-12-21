@@ -2844,3 +2844,9 @@ HEAD GSLEW39 final global overflow zero, 3838 bays checked, both EI28/B models p
 
 HEAD hd_spn private placement only, epyc10:/srv/opentallas-scratch2/claude/CODEX-HD-SPN-1221 OT_LANE CODEX-1220 DO_NOT_COUNT. OT6 0ccf995a, ot-run --die --mem 28 --threads 4 --disk 14 --hosts epyc10 --strict-host --no-spill --dir $PWD -- bash $PWD/place.sh. Kit24GiB 4T no export or Stage2. From 11:22:10 UTC after direct10 net >150 incl V1N46 C3x43, disk >400, 256MiB dsync <20s, stagger >600s.
 HEAD DSLEW39 in detailed routing. PR 540 merged f05ae420 after native PG review. Prior nominal clock overlap was cut back to 72 nm by pdngen, revised clearance 1584 nm. Reduced fixture only. PR 542 merged 28723bf8, QC325 receiver plan identity fixed, 119 combined tests pass. 142 verified merges. #267 #530 require fresh parent access results. No signoff change.
+
+## 2026-12-21 11:20:21 UTC
+
+E9 /srv/opentallas-scratch2/claude/CODEX-QC337-JOINT-1221 private after U128 and QC325, OT_LANE=CODEX-QC337-JOINT-1221 OT_RUN_NO_SPILL=1 ot-run --strict-host --no-spill --hosts epyc9 --mem 128 --threads 8 --disk 16 --dir /srv/opentallas-scratch2/claude/CODEX-QC337-JOINT-1221 -- bash joint-run
+Input 1b60f76851de6f77d07e5e8f34072523caa4c4cfcb835ee632fd23d6a1ce0306 placement recipe SHA256 8f2e9dd556adb29767101a413dc97ef4501d38e5d3d0873cbcf7f66a1931021d. Staging after placed ODB verification. Serial DRT, PG, DRC and timing checks. No export.
+E8 T5r nested concurrency observed 38 outer and 16 inner. Hold fresh starts pending recovery, full net guards. DROBUST finished with two DRC and one occupied bay, release to 106G RAM Ben aggregate, 11.25 disk incl Turn A plus 3.25 Turn B.
