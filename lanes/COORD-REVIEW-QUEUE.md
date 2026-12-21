@@ -88307,3 +88307,4 @@ HEAD tile GROBUST34 corrected signal RC TT and FF 0 slew and 0 capacitance. Unde
   - (a) a recipe fix: limit DRT pin access to the ripped net's pins. This needs a route.tcl change (an OT_HEI knob); if one exists I would use it, else a tooling PR.
   - (b) check clk_t33's access on the counted db itself (it routed once: what changed is the frozen re-encode of its tap net). That is a read-only diagnosis I can do.
 - The same limit will likely hit KITLESS-ECO's hd_host_w (HEAD units with tap pins); I am telling it.
+- 2026-12-21 01:59 PST DIED [SIGN-QC-HEAD-R2] ot-run oth-ubuntu-3991262-1797847153 on renewed-glider: rc=1 after 16 s, ended 09:59:26, log none, cmd: --mem 24 --threads 1 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/rip/hd_spn_1221 -- docker run --rm --network none - | class=NO-LOG cause=rc 1 after 16 s: no log at none (the job named no log; stdout/stderr were not files)
