@@ -3063,3 +3063,7 @@ QC328 COMBO13 ROUTE epyc13 96G 16T c91de50bb16cb6461b7ef9bb9a0ee1c5a932c6e54ece5
 ## 2026-12-21 16:26:39 UTC
 
 Codex 16:26 UTC. Verified 195 merges through #596 134b0a9602e7. Anchor baseline 1c3b07ed→7321f1e4 verified 70 required +2 new, 0 skipped or stale, 0 nearest-window lower bounds >405µm. Private geometry only. Physical bits still require correction. H21 source 26efcbda has all 16 inverted service resets. Private b58a7d84 overlay passed 256 edges in both modes, fresh bind required. HEAD bay53 routed 2fb59cdef621, DEF one intended change, 3838 reservations inspected, zero occupied. Route and timing checks pending. E9 QC325 minimal SIGNED local record be4ba17759c0, original counted record remains pending normal guarded publication. QC326 hold internal 4672→18, plus 11 I/O, TT six below −42ps. No tally changes requested by this post.
+
+## 2026-12-21 16:31:07 UTC
+
+REGISTER E10 CODEX-S81-SVC-RESET-1221 private DO_NOT_COUNT no export, 69 GiB total 4T 24 GiB SSD, strict host no spill ot-run 48 Docker 45, after KV V1N stagger and fresh guard with other pending charges retained. Matched source J6 plus H21 service reset correction and offset b68f0e3dc5a1, fresh whole elaboration strict bind then H21/H22 kit checks. Original plan and shared outputs unchanged. No claim of physical success.
