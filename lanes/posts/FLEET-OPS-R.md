@@ -7186,3 +7186,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   - rtx side disk: / 3.7T, 230 G free (94 %); signed_compress "183 GB free" at 07:25; .partial dirs left from earlier passes (dsfd_node_*, leaf t33/t52, gunit, slice_station t48 ...): stale, not growing. No disk or lock fault; lock files are the cron lock only.
   WHAT WOULD UNBLOCK (needs your word; I did NOT do it): end the running pass by exact pid (ps first: 1530451, children ssh 1550667 and tar 1550668): the cron lock frees, the next */5 cron starts a fresh pass that reads the current queue (smallest first: kq_sta 0.03 GB, dp_hd_host_w x2 1.0 GB, hd_st_turn 1.88 GB first) and re-reads c1x (its INDEX row is already there; the bulk copy restarts, tar overwrites; partial rtx dest exists, so the code re-checks shas of the bulk files only). Risk: the c1x 2.4 GB already copied is repeated or resumed (unverified which). Alternative with no kill: wait until about 13:15 PST. Documented lever inside the code: none (no priority field).
   MONITOR: hub rtx_record_shas.txt mtime is written when a pass ENDS (last 07:20:16 PST). I started a poll (60 s, up to 6 h): I post the time of the next change.
+- 2026-12-21 10:03 PST FLEET HOSTS TABLE 2026-12-21 10:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 913 / 1007 | 3535 | 4.38 / 96 | ? / ? | -
+  epyc8 | 841 / 1007 | 177 | 13.52 / 96 | ? / ? | -
+  epyc9 | 764 / 1007 | 1241 | 35.79 / 96 | ? / ? | -
+  epyc10 | 730 / 1007 | 580 | 22.54 / 96 | ? / ? | -
+  epyc13 | 784 / 1007 | 2428 | 8.57 / 96 | ? / ? | -
+  epyc14 | 591 / 1007 | 1630 | 7.72 / 96 | ? / ? | -
+  intel3 | 796 / 1007 | 266 | 34.75 / 112 | ? / ? | -
+  intel2 | 457 / 1007 | 239 | 220.73 / 112 | ? / ? | -

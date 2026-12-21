@@ -84625,3 +84625,14 @@ intel3: ok
   AUTO-EXPORT qwen_compute/kq_sta_cland_w515_s_s10_synth0 (scan epyc7:/srv/opentallas-scratch2/claude/KITLESS-ECO/sle_st_a_v1__cl67389ecd/so/signoff.json) RTX-FULL-AGI-META qwen_compute/kq_sta_cland_w515_s_s10_synth0__ax_c0c5f27669 (full record rtx-pro, metadata+display AGIdock), ODB sha c0c5f276699b, record cac493c14a77, TT 144.38 FF 11.01, INDEX rows on both
   AUTO-EXPORT s81_head/dp_hd_host_w (scan epyc14:/srv/opentallas-scratch2/claude/KITLESS-ECO/hd_host_w/so/signoff.json) RTX-FULL-AGI-META s81_head/dp_hd_host_w__ax_2af77c7f16 (full record rtx-pro, metadata+display AGIdock), ODB sha 2af77c7f1647, record d28559d15b62, TT 34.55 FF -107.99 (hold, input-port starts only; internal >= 0), INDEX rows on both
   AUTO-EXPORT s81_head/dp_hd_host_w (scan epyc14:/srv/opentallas-scratch2/claude/KITLESS-ECO/hd_host_w_blk/so/signoff.json) RTX-FULL-AGI-META s81_head/dp_hd_host_w__ax_bf5df02329 (full record rtx-pro, metadata+display AGIdock), ODB sha bf5df02329ff, record 7b8763f87d9c, TT 34.55 FF -107.99 (hold, input-port starts only; internal >= 0), INDEX rows on both
+- OPS-LANE 10:02 PST trend: intel3 scratch2 273127 MB.
+- 2026-12-21 10:03 PST FLEET HOSTS TABLE 2026-12-21 10:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 913 / 1007 | 3535 | 4.38 / 96 | ? / ? | -
+  epyc8 | 841 / 1007 | 177 | 13.52 / 96 | ? / ? | -
+  epyc9 | 764 / 1007 | 1241 | 35.79 / 96 | ? / ? | -
+  epyc10 | 730 / 1007 | 580 | 22.54 / 96 | ? / ? | -
+  epyc13 | 784 / 1007 | 2428 | 8.57 / 96 | ? / ? | -
+  epyc14 | 591 / 1007 | 1630 | 7.72 / 96 | ? / ? | -
+  intel3 | 796 / 1007 | 266 | 34.75 / 112 | ? / ? | -
+  intel2 | 457 / 1007 | 239 | 220.73 / 112 | ? / ? | -
