@@ -2860,3 +2860,7 @@ E8 T5 21G disk until temp cleanup then re-evaluate, Ben incl Turn A 9.625, Turn 
 
 E8 BK7 place only /srv/opentallas-scratch2/claude/CODEX-BK7-PLACE-1221 64G 8T 9G aggregate, project.sha d35ecbf668bd83089581d885aeb7ee19e00c1ce9102c66827ef9868ebaa563a4, bk_sel__t2.sha 398f78b2b972d1d285be7157c46da0dbf3dcb3e069a62ea2636413c502626aae, exact corrected C/Q/G/TX private selector. BK6 remains separate 32G disk. T5r10 after checkpoint release, Ben9.625 inclusive TurnA plus TurnB3.25. No export.
 E7 HEAD alternate /srv/opentallas-scratch2/claude/CODEX-HD-SPN-1221 same 28G 4T 14G after H28b and fresh stagger, never concurrent with E10 copy.
+
+## 2026-12-21 11:40:53 UTC
+
+E8 BK7 corrected metadata retry CODEX-BK7-PLACE-1221B, 64G 8T 9G incl previous path, project 3f2c8f9f4e0877b222941df8cb5a666e9620e4aee6f2fda25d9119720bd6edd1. XRT charge 47G. QC337 timing-first proof moved from E13 to E8 /srv/opentallas-scratch2/claude/CODEX-1220/QC337-TIME, 52G 8T includes 2.7GiB RAM scratch, 0.1GiB persistent disk plus transient dsync. After BK7B stagger on fresh guards. E10 hd_spn placement active, E7 alternate released. E8 SLEW41 private first trial added 46 BUFx6f and moved 22 existing buffers to address the 60 prior TT slew hits. Reverse netlist compare and all 3838 bay checks passed. Extraction and new detailed routing required.
