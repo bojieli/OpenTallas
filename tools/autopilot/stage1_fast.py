@@ -1144,6 +1144,9 @@ def apply(kit, balance="auto", dry=False):
     if "place" not in done and f.is_file():
         text = f.read_text()
         marks_pg = mandatory_steps("pg_macro_reach.tcl", text)
+        if re.search(r"(?m)^[ \t]*export[ \t]+OT_GUNIT_BF_PG[ \t]*:?=[ \t]*1[ \t]*(?:#.*)?$",
+                     (kit / "config.mk").read_text()):
+            marks_pg.append("OT_GUNIT_BF_PG")
         if marks_pg:
             unguard(f, text, marks_pg, "in")      # as in the loop above: the guard inside the proc comes back out
             kept.append("pg_macro_reach.tcl: %s" % "; ".join(marks_pg))

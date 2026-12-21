@@ -207,7 +207,7 @@ def test_jog_runs_before_the_floorplan_judge_and_is_what_connects_a_sealed_macro
     assert ("OT_PG_JOG_RAN" in out) == (jog_file and stage == "floorplan" and not off), out
 
 
-def test_pg_macro_jog_ships_in_every_kit_and_the_gate_root_list(tmp_path):
+def test_pg_macro_jog_ships_in_every_kit_and_is_a_floorplan_input(tmp_path):
     import core_flow
     assert "pg_macro_jog.tcl" in core_flow.PG_MACRO_REACH_FILES and (HERE / "pg_macro_jog.tcl").is_file()
     kit = tmp_path / "kit"
@@ -216,4 +216,4 @@ def test_pg_macro_jog_ships_in_every_kit_and_the_gate_root_list(tmp_path):
     assert (kit / "pg_macro_jog.tcl").is_file()
     sys.path.insert(0, str(HERE.parent / "autopilot"))
     import kit_resume
-    assert "pg_macro_jog.tcl" in kit_resume.GATE_ROOTS
+    assert kit_resume.RUNNER_ROOTS["pg_macro_jog.tcl"] == "floorplan"

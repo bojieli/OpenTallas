@@ -95,3 +95,67 @@ def test_missing_hook_not_silent_when_enabled(tmp_path):
                        f'source {src}\n')
     result = subprocess.run(['tclsh', wrapper], capture_output=True, text=True)
     assert result.returncode and 'COMMITTED' not in result.stdout
+
+
+def staged(tmp_path):
+    import core_flow
+    kit = tmp_path / 'kit'
+    scripts = tmp_path / 'scripts'
+    kit.mkdir()
+    scripts.mkdir()
+    core_flow.stage_grt183(kit)
+    (kit / 'config.mk').write_text('export OT_GUNIT_BF_PG = 1\n')
+    for name, db, _ in reach.HOOKS:
+        (scripts / name).write_text(f'  orfs_write_db $::env(RESULTS_DIR)/{db}.odb\n')
+    return kit, scripts
+
+
+def wrapper(kit, scripts):
+    import os
+    env = dict(os.environ, OT_GRT183_WORK=str(kit), OT_GRT183_SCRIPTS=str(scripts), OT_GRT183_RESUME='0')
+    env.pop('OT_GUNIT_BF_PG', None)
+    (kit / 'probe.mk').write_text('include config.mk\nall:\n\t@echo "$$OT_GUNIT_BF_PG" >made\n')
+    return subprocess.run(['bash', 'grt183_make.sh', 'make', '-s', '-f', 'probe.mk'],
+                          cwd=kit, env=env, capture_output=True, text=True)
+
+
+def test_config_triggers_make_install_and_repeated_run(tmp_path):
+    kit, scripts = staged(tmp_path)
+    for _ in range(2):
+        r = wrapper(kit, scripts)
+        assert r.returncode == 0, (r.stdout, r.stderr)
+        assert (kit / 'made').read_text() == '1\n'
+        assert 'OT_GUNIT_BF_PG installed floorplan place' in r.stdout
+        for name, db, stage in reach.HOOKS:
+            data = (scripts / name).read_text()
+            assert data.count('ot_pg_macro_reach ') == 1
+            assert data.index(f'ot_pg_macro_reach {stage} {kit}') < data.index('missing Gunit PG receipt') < data.index('  orfs_write_db')
+
+
+@pytest.mark.parametrize('issue', ['missing', 'duplicate', 'stale', 'wrong_source', 'no_helper',
+                                   'no_judge', 'patch_failure', 'empty_receipt', 'no_export', 'redefined'])
+def test_required_hook_cannot_be_skipped(tmp_path, issue):
+    kit, scripts = staged(tmp_path)
+    if issue == 'missing':
+        (scripts / 'pdn.tcl').write_text('other script\n')
+    if issue == 'duplicate':
+        p = scripts / 'detail_place.tcl'
+        p.write_text(p.read_text() * 2)
+    if issue in ('stale', 'wrong_source'):
+        p = scripts / 'pdn.tcl'
+        if issue == 'stale':
+            p.write_text('# OT_PG_MACRO_REACH stub\n' + p.read_text())
+        else:
+            reach.patch(scripts, kit, required=True)
+            p.write_text(p.read_text().replace('ot_pg_macro_reach floorplan', '# suppressed'))
+    if issue == 'no_helper':
+        (kit / 'pg_gunit.py').unlink()
+    if issue == 'no_judge':
+        (kit / 'pg_macro_reach.py').unlink()
+    if issue in ('patch_failure', 'empty_receipt'):
+        (kit / 'pg_macro_reach.py').write_text('import sys\nsys.exit(%d)' % int(issue == 'patch_failure'))
+    if issue in ('no_export', 'redefined'):
+        line = 'OT_GUNIT_BF_PG = 1\n'
+        (kit / 'config.mk').write_text(line if issue == 'no_export' else ('export ' + line) * 2)
+    assert wrapper(kit, scripts).returncode
+    assert not (kit / 'made').exists()

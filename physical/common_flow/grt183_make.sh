@@ -15,12 +15,37 @@
 W=${OT_GRT183_WORK:-/work}
 S=${OT_GRT183_SCRIPTS:-/OpenROAD-flow-scripts/flow/scripts}/global_route.tcl
 HOOK="source /work/grt183_resume.tcl"
-case " $* " in *" print-"*) exec "$@";; esac
-# OT_PG_MACRO_REACH (PG-AUDIT/EARLYCHK 12-03): disposable container copies of pdn.tcl / detail_place.tcl check, before the
-# stage writes its DB, that every hard-macro supply pin shape reaches the block PG grid.  Only that measured defect stops the
-# make step; a patch / check that cannot run is report-only.  Inert without the kit files.  No config opt-out.
-if [ -f "$W/pg_macro_reach.py" ] && [ -f "$W/pg_macro_reach.tcl" ]; then
-  python3 -I "$W/pg_macro_reach.py" patch "$(dirname "$S")" "$W" || echo "OT_PG_MACRO_REACH NOT_RUN (report only): hook not installed"
+# Explicit Gunit power edits must be recorded by kit_resume. Validate the
+# exported config before make reads it. Mixed print/build goals must not
+# bypass the required hooks.
+bf_pg=0
+for arg in "$@"; do
+  case "$arg" in OT_GUNIT_BF_PG*'='*) echo "Set OT_GUNIT_BF_PG in config.mk only" >&2; exit 2;; esac
+done
+if [ -f "$W/config.mk" ] && grep -Eq '^[[:space:]]*[^#[:space:]][^#]*OT_GUNIT_BF_PG|^[[:space:]]*OT_GUNIT_BF_PG' "$W/config.mk"; then
+  bf_pg=$(awk '
+    { sub(/#.*/, "") }
+    /OT_GUNIT_BF_PG/ {
+      if (++count != 1 || $0 !~ /^[[:space:]]*export[[:space:]]+OT_GUNIT_BF_PG[[:space:]]*:?=[[:space:]]*[01][[:space:]]*$/) exit 2
+      sub(/^.*=/, ""); print $1
+    }
+    END { if (count != 1) exit 2 }
+  ' "$W/config.mk") || { echo "Require one literal export OT_GUNIT_BF_PG = 0 or 1" >&2; exit 2; }
+fi
+if [ "${OT_GUNIT_BF_PG:-$bf_pg}" != "$bf_pg" ]; then
+  echo 'OT_GUNIT_BF_PG disagrees with config.mk' >&2
+  exit 2
+fi
+if [ "$bf_pg" = 1 ]; then
+  bf_install=$(python3 -I "$W/pg_macro_reach.py" patch "$(dirname "$S")" "$W" --require-gunit) || exit 2
+  printf '%s\n' "$bf_install"
+  grep -Fxq 'OT_GUNIT_BF_PG installed floorplan place' <<<"$bf_install" || exit 2
+else
+  case " $* " in *" print-"*) exec "$@";; esac
+  # Ordinary PG checks remain report-only when an installation cannot run.
+  if [ -f "$W/pg_macro_reach.py" ] && [ -f "$W/pg_macro_reach.tcl" ]; then
+    python3 -I "$W/pg_macro_reach.py" patch "$(dirname "$S")" "$W" || echo "OT_PG_MACRO_REACH NOT_RUN (report only): hook not installed"
+  fi
 fi
 # KW-FIX-24/LEAFREP 11-06 (COORD 20:0x (5) / 20:2x (6)): clk_leaf_repeat default-on for every kit carrying
 # /work/clk_leaf_repeat_default.tcl (tools/die_plan/core_flow.stage_grt183).  Disposable container copies of the ORFS

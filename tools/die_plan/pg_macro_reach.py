@@ -18,6 +18,7 @@ stubs without a macro pin.  This is not the sign-off check (tools/die_plan/pg_co
 import argparse
 import collections
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -223,26 +224,51 @@ def run_judge(dump, stage, outdir, gunit=False):
 HOOKS = (("pdn.tcl", "2_4_floorplan_pdn", "floorplan"), ("detail_place.tcl", "3_5_place_dp", "place"))
 
 
-def patch(scripts, kit):
-    """insert the check right before the stage writes its DB (a stopped stage leaves no DB make would accept as built)"""
+def patch(scripts, kit, required=False):
+    """Install immediately before both DB writes. Require exact hooks for the explicit trial."""
+    required = required or os.environ.get("OT_GUNIT_BF_PG") == "1"
     out = []
+    if required:
+        for helper in ("pg_macro_reach.tcl", "pg_macro_reach.py", "pg_gunit.tcl", "pg_gunit.py"):
+            path = Path(kit) / helper
+            if not path.is_file() or not path.stat().st_size:
+                raise ValueError(f"missing Gunit helper {helper}")
+        reach = (Path(kit) / "pg_macro_reach.tcl").read_text()
+        if "STAGE1-FAST skip OT_PG_MACRO_REACH" in reach or "OT_GUNIT_BF_PG $stage PASS" not in reach:
+            raise ValueError("stale or guarded Gunit PG hook")
     for name, db, stage in HOOKS:
         target = Path(scripts) / name
         try:
             text = target.read_text()
+            anchor = re.compile(rf"(?m)^[ \t]*orfs_write_db[ \t]+\$::env\(RESULTS_DIR\)/{db}\.odb[ \t]*$")
+            if len(anchor.findall(text)) != 1:
+                raise ValueError(f"anchor for {db}.odb not found exactly once")
+            if required:
+                hook = (f"# {MARK} required Gunit {stage}\n"
+                        'if {![info exists ::env(OT_GUNIT_BF_PG)] || $::env(OT_GUNIT_BF_PG) ne "1"} '
+                        '{error "missing OT_GUNIT_BF_PG from make"}\n'
+                        f"source {kit}/pg_macro_reach.tcl\n"
+                        f"set ot_pg_result [ot_pg_macro_reach {stage} {kit} $::env(RESULTS_DIR)/{db}-failed.odb]\n"
+                        f'if {{$ot_pg_result ne "OT_GUNIT_BF_PG {stage} PASS"}} {{error "missing Gunit PG receipt"}}\n')
+            else:
+                hook = (f"# {MARK} (tools/die_plan/pg_macro_reach.py)\n"
+                        f"if {{[catch {{source {kit}/pg_macro_reach.tcl}} ot_pg_mr_e]}} {{ "
+                        f"if {{[info exists ::env(OT_GUNIT_BF_PG)] && $::env(OT_GUNIT_BF_PG) eq \"1\"}} "
+                        f"{{error $ot_pg_mr_e}}; puts \"{MARK} {stage} NOT_RUN (report only): $ot_pg_mr_e\" }} "
+                        f"else {{ ot_pg_macro_reach {stage} {kit} $::env(RESULTS_DIR)/{db}-failed.odb }}\n")
             if MARK in text:
+                if required and (text.count(MARK) != 1 or not text[:anchor.search(text).start()].endswith(hook)):
+                    raise ValueError("stale or misplaced Gunit hook")
                 out.append(f"{name}: already patched")
                 continue
-            anchor = re.compile(rf"(?m)^orfs_write_db \$::env\(RESULTS_DIR\)/{db}\.odb[ \t]*$")
-            if len(anchor.findall(text)) != 1:
-                out.append(f"{name}: NOT_RUN (report only): anchor for {db}.odb not found exactly once")
-                continue
-            hook = (f"# {MARK} (tools/die_plan/pg_macro_reach.py): stops only on measured unconnected macro supply pins\n"
-                    f"if {{[catch {{source {kit}/pg_macro_reach.tcl}} ot_pg_mr_e]}} {{ if {{[info exists ::env(OT_GUNIT_BF_PG)] && $::env(OT_GUNIT_BF_PG) eq \"1\"}} {{error $ot_pg_mr_e}}; puts \"{MARK} {stage} NOT_RUN (report only): $ot_pg_mr_e\" }} "
-                    f"else {{ ot_pg_macro_reach {stage} {kit} $::env(RESULTS_DIR)/{db}-failed.odb }}\n")
-            target.write_text(anchor.sub(lambda m: hook + m.group(0), text, count=1))
+            updated = anchor.sub(lambda match: hook + match.group(0), text, count=1)
+            target.write_text(updated)
+            if target.read_text() != updated:
+                raise ValueError("hook readback mismatch")
             out.append(f"{name}: patched")
-        except OSError as exc:
+        except (OSError, ValueError) as exc:
+            if required:
+                raise ValueError(f"{name}: {exc}") from exc
             out.append(f"{name}: NOT_RUN (report only): {exc}")
     return out
 
@@ -258,12 +284,20 @@ def main(argv=None):
     p = sub.add_parser("patch")
     p.add_argument("scripts")
     p.add_argument("kit")
+    p.add_argument("--require-gunit", action="store_true")
     a = ap.parse_args(argv)
     if a.cmd == "judge":
         return run_judge(a.dump, a.stage, a.out, a.gunit)
-    for line in patch(a.scripts, a.kit):
+    try:
+        installed = patch(a.scripts, a.kit, a.require_gunit)
+    except (ValueError, OSError) as exc:
+        print(f"OT_GUNIT_BF_PG installation failed: {exc}", file=sys.stderr)
+        return 1
+    for line in installed:
         if "already patched" not in line:
             print(f"{MARK} hook {line}", flush=True)
+    if a.require_gunit:
+        print("OT_GUNIT_BF_PG installed floorplan place")
     return 0
 
 

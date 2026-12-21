@@ -123,7 +123,9 @@ RUNNER_ROOTS["clk_leaf_repeat_default.tcl"] = "cts"
 # KW-FIX-25/AUTORENDER 11-06: advisory renders, read stage ODBs only and write run/layout_review; no stage output depends on them
 GATE_ROOTS |= {"layout_render_hook.sh", "layout_render.tcl", "layout_smells.py"}
 GATE_ROOTS |= {"routecut.py", "routecut_dump.py", "routecut.tcl"}   # CHECK-ROUTECUT 11-29: reads 3_place.odb, writes reports only
-GATE_ROOTS |= {"pg_macro_reach.py", "pg_macro_reach.tcl", "pg_macro_jog.tcl", "pg_gunit.tcl", "pg_gunit.py"}   # PG-AUDIT/EARLYCHK: read-only check of a stage DB before it is written
+# The floorplan hook changes special wires before writing the PDN database.
+PG_FLOORPLAN = {"pg_macro_reach.py", "pg_macro_reach.tcl", "pg_macro_jog.tcl", "pg_gunit.tcl", "pg_gunit.py"}
+RUNNER_ROOTS.update({name: "floorplan" for name in PG_FLOORPLAN})
 GATE_ROOTS |= {"failfast_rules.py"}   # FAILFAST-1 11-11: stops a run on progress; inert unless a rule fires
 GATE_ROOTS |= {"kit_reports.py", "stage_odb_cap.py", "kit_resume.py"}   # FLOW-FIX-2045: helpers the wave ships into every kit (report quarantine, ODB cap, this file): no stage output depends on them
 GATE_ROOTS |= {"grt_stall_resume.tcl"}   # KW-FIX-17 11-05 GRT-STALL: inert unless a 5_1_grt stage stalls in -end_incremental
@@ -132,6 +134,9 @@ GATE_ROOTS |= {"grt_stall_resume.tcl"}   # KW-FIX-17 11-05 GRT-STALL: inert unle
 RUNNER_ROOTS["pregrt_ff_hold.tcl"] = "cts"
 # run_kit.sh reads these config variables itself (outside the ORFS make steps)
 RUNNER_VARS = {
+    "OT_GUNIT_BF_PG": "floorplan",
+    "OT_PG_JOG": "floorplan",
+    "OT_PG_JOG_MIN_M6OBS": "floorplan",
     "OT_HOLD_FF_MARGIN": "grt",
     "OT_TAP_GRT_PRE": "cts",
     "OT_PINREG_PAD": "cts",
@@ -611,6 +616,11 @@ def classify(texts, files, config, *, early_readers=None, reviewed_reports=None)
             if rel not in stage:
                 stage[rel] = GATE
                 changed = True
+    # Installation of the required Gunit hooks is a physical dependency.
+    # Classify the wrapper after propagation to avoid lowering unrelated
+    # CTS and GRT hooks mentioned in the same script.
+    if "OT_GUNIT_BF_PG" in config and "grt183_make.sh" in files:
+        stage["grt183_make.sh"] = "floorplan"
     if reviewed_reports:
         check_report_readers(reviewed_reports, named, stage, texts)
     if early_readers is not None:

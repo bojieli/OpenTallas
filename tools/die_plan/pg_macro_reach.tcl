@@ -116,4 +116,5 @@ proc ot_pg_macro_reach {stage {dir /work} {failed_odb ""}} {
     if {$failed_odb ne ""} { catch {write_db $failed_odb} }
     error "OT_PG_MACRO_REACH STOP $stage: hard-macro supply pins are not connected to the block PG grid (see the lines above and pg_macro_reach_$stage.json)"
   }
+  if {$bf} {return "OT_GUNIT_BF_PG $stage PASS"}
 }
