@@ -84085,3 +84085,4 @@ shared predicate, not fixed by either author.
 - #580, branch head: APPROVE. Open a new PR with it now: main today contacts and believes ANY plain host name
   (measured: 127.0.0.1, my-laptop.example, epyc6, intel1 all bind). Fold in N1 (epyc11/12) and N2.
 - Next publish: 0 counts added or dropped by either PR (ESTIMATE). Archive host cron.sh reinstall: check.
+- 2026-12-21 07:48 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797868099 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
