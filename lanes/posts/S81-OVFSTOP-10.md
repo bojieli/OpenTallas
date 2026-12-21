@@ -2947,3 +2947,17 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
 - **Enqueued:** OT_EXPORT_DIE=s81, OT_EXPORT_ELEMENT=ot_s81sl_leaf__t8, OT_EXPORT_KIND=t, `auto_export.py enqueue <copy>/stage1/signoff.json --die s81 --element ot_s81sl_leaf__t8 --kind t`. Spool file epyc13 ~/.local/state/ot-auto-export/spool/a9c55b44b4246047.json.
 - After the drain I verify the INDEX row (die s81, element ot_s81sl_leaf__t8), then COUNT-AUDIT cuts the swap set.
 - (b) posted as a tool request to Codex in CODEX-HANDOFF.md.
+
+### 12-21 ~01:00 PST R92 L17 (GO): registered BEFORE launch
+- **t72-combo strict M9 pair** (unit ot_s81sl_leaf__t72; source M11 kit epyc13 CODEX-LEAF-1220/t72-combo, GRT final 0, route ROUTED, db a40f8b91b395).
+  - Copy: epyc13 S81-OVFSTOP-10/m9pair_t72/gen (719 files): config.mk M11 -> M9 only; congestion_iterations 10, as the source; .resume_from moved aside.
+  - PR #413 planner: start=grt, **4_cts.odb sha256 52b36ae7fd59dbab1a16056d1f1b5ba2ec997b8ddfd86579528e686e558c7def** in both.
+  - Launch on epyc14 with --mem 48 (measured GRT peak 36.2 GB + 25% = 45, rounded up), holder, canary.
+  - **Prediction:** GRT total at M9 <= 999. That would mean no M10/M11 exception, a lift only, as for t8-dual (M11 55 / M9 693).
+  - **Falsifier:** M9 total > 999, or a watchdog stop. Then the M11 record needs an exception row and the M9 log is its strict cite.
+- **lepw_mu 15-iteration M9 pair: ALREADY RUN by Codex**, so I make no second launch (one launcher).
+  - intel3 CODEX-1220/lepwx-426/m9 (unit oth-ubuntu-1991216-1797785092): config M9, congestion_iterations 15, same 4_cts 59ebb4a1001031ac as the M11 arm (587).
+  - GRT-0021 M9; GRT-9130 iteration 8 = 37,489, iteration 9 = **31,503**; ITER_OVERFLOW watchdog stop at iteration 10, exit 21 (FAIL_route).
+  - So M9 FAILS on the same placement, and the strict pair exists.
+  - My own prepared copy (intel3 S81-OVFSTOP-10/m9pair_lepw) stays unlaunched. The #413 planner had also refused it ("M11 config newer than CTS": the 15-iteration edit came after CTS).
+  - **Row note:** m11_exception's M9-FAIL cite needs a GRT-0096 line or a CANCEL-DESIGN-FAIL row. This M9 log has only the clock-pass GRT-0096 (Total 0) before the watchdog stop. The cite route goes to COORD with the dry diff.
