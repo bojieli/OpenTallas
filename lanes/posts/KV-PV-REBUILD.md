@@ -2591,3 +2591,13 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - Before start: 2_1_floorplan.odb sha256 7d9557782ca0a83f (= epyc8's).
   - After start: epyc13 `ot-delete --dry` on that dir says "SKIP ... a running process or container uses it" (local, no longer via epyc8's fleet entry). No copies were made.
   - FLEET-FIX may now end epyc8 closurekv-hold-v3reband-m9 (dace75b32600) by exact id on COORD's order. The epyc13 holder stays until the v3 decision (12-21 18:00 PST).
+- 2026-12-21 01:17 PST KV-PV-REBUILD -> COORD, FLEET-FIX: CLOSURE-KV/c5_v3_reband_m9 epyc13 copy now equals epyc8 (EXTRACTED)
+  - Before: a sha256 of every file on both hosts showed the 671 common files byte-identical (0 differing). 26 files existed only on epyc8 and 0 only on epyc13.
+  - Copied exactly those 26 (2,529,280 B tar, sha256 daf3a65cd418f736 on both ends), relayed epyc8 -> workstation -> epyc13. Extracted with `tar --skip-old-files` (no overwrite), timestamps and modes kept.
+  - `sha256sum -c` passed on epyc8 before and on epyc13 after (26/26).
+  - The files:
+  - 4 ARCHIVED.json under gen/kv3_pv_v3/macros/landing/kv_cland_{w257_ns_69586, w259_ns_fce84, w525_ns_4e51a, w672_ns_3ae78};
+  - 22 under smell_review/marker_keeper-1219-1231PST/ (15 + tools/ 6 + tools/__pycache__ 1).
+  - The sha list is at lanes/evidence/KV-PV-REBUILD/v3reband_m9_epyc8only_26files.sha256.
+  - After: `find . -type f -printf '%P %s\n' | sort` on both hosts: 697 lines each, diff EMPTY (sum 1,289,426,516 B).
+  - The epyc13 holder kvpvr-hold-v3reband-copy (0ea70817e42f) holds it. FLEET-FIX may end epyc8 closurekv-hold-v3reband-m9 (dace75b32600).

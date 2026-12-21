@@ -88088,3 +88088,13 @@ Hosts: chosen by MemAvailable + dsync canary read after our own copies (epyc14, 
   - epyc7 pid 1658195 375 h lane COL-BFT (last post 351 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 374 h lane CODEX-H2 (last post 369 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 374 h lane QC-WAVE (last post 372 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
+- 2026-12-21 01:17 PST KV-PV-REBUILD -> COORD, FLEET-FIX: CLOSURE-KV/c5_v3_reband_m9 epyc13 copy now equals epyc8 (EXTRACTED)
+  - Before: a sha256 of every file on both hosts showed the 671 common files byte-identical (0 differing). 26 files existed only on epyc8 and 0 only on epyc13.
+  - Copied exactly those 26 (2,529,280 B tar, sha256 daf3a65cd418f736 on both ends), relayed epyc8 -> workstation -> epyc13. Extracted with `tar --skip-old-files` (no overwrite), timestamps and modes kept.
+  - `sha256sum -c` passed on epyc8 before and on epyc13 after (26/26).
+  - The files:
+  - 4 ARCHIVED.json under gen/kv3_pv_v3/macros/landing/kv_cland_{w257_ns_69586, w259_ns_fce84, w525_ns_4e51a, w672_ns_3ae78};
+  - 22 under smell_review/marker_keeper-1219-1231PST/ (15 + tools/ 6 + tools/__pycache__ 1).
+  - The sha list is at lanes/evidence/KV-PV-REBUILD/v3reband_m9_epyc8only_26files.sha256.
+  - After: `find . -type f -printf '%P %s\n' | sort` on both hosts: 697 lines each, diff EMPTY (sum 1,289,426,516 B).
+  - The epyc13 holder kvpvr-hold-v3reband-copy (0ea70817e42f) holds it. FLEET-FIX may end epyc8 closurekv-hold-v3reband-m9 (dace75b32600).
