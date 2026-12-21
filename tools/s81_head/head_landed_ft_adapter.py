@@ -107,8 +107,12 @@ def main():
     ap.add_argument("plan", type=Path)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[2])
+    ap.add_argument("--keep-views", action="store_true",
+                    help="retain the plan's existing native LEF and Liberty paths (for already attached signed views)")
     a = ap.parse_args()
-    P, rep = apply(json.loads(a.plan.read_text()), repo=a.repo)
+    if a.keep_views and a.plan.resolve().parent != a.out.resolve().parent:
+        ap.error("--keep-views needs a sibling output plan to preserve plan-relative files")
+    P, rep = apply(json.loads(a.plan.read_text()), signed=None if a.keep_views else SIGNED, repo=a.repo)
     a.out.write_text(json.dumps(P, indent=1) + "\n")
     a.out.with_suffix(".ft_adapter.json").write_text(json.dumps(rep, indent=1) + "\n")
     print(json.dumps({k: v for k, v in rep.items() if k != "bindings"}, indent=1))
