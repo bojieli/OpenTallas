@@ -2823,3 +2823,9 @@ KV Wi fixed1 E9 128GiB 8T 40GB serial row rebind all 93 types/175 partitions, su
 QC328 COMBO13 PLACE epyc13 96G 8T 62a63c2c5c53ca03b60193ba9def3022c474b6cfc9635d95438fc24c521bf4f6
 
 Supersedes prior attempt with confirmed release of QC337. 97G total pending with host charge, fresh eligibility required. #539 merged cd8868409513, 139 verified merges. E8 Ben now 13.25GiB disk incl TurnA following verified cold archival, plus TurnB 2.5 separately. GESCAPE36post28 TT setup +83.111, modeled hold +3.054 TT and +3.003 FF, electrical slew remains. DROBUST34 iter10 two M3 shorts confirmed on same inverter. HEAD pending sweep database 4a981d6631ad native v3 zero block-pin shorts, pins 1164, sweep receipt only.
+
+## 2026-12-21 10:56:47 UTC
+
+QC328 COMBO13 PLACE epyc13 96G 8T f77ceb932a0fae966dfbee555bfb1011e1d6ec30b2e6825e99b4e86895c65578
+
+Replaces prior spec with hash-specific compatibility check, deployment proof and strict sealed source requirements. No stale override. Same single reservation. E8 Ben 100 inclusive of Turn A and B RAM, 12.75 disk inclusive Turn A plus 2.5 Turn B disk. GLINE37 GRT clean, measured child with modeled parent EI28 TT setup +94.855 ps, hold +3.032 ps, FF setup +215.837 ps and hold +3.006 ps. GSLEW39 global routing active. No extraction or signoff credit for these trials.
