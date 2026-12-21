@@ -1,0 +1,1 @@
+- 2026-12-21 02:01 PST DONE [KITLESS-ECO] ot-run oth-ubuntu-4145698-1797845828 on civil-redfish: rc=0 after 1460 s, ended 10:01:26, log /srv/opentallas-scratch2/claude/KITLESS-ECO/hd_st_turn/base.drc.log, cmd: --hosts epyc10 --dir /srv/opentallas-scratch2/claude/KITLESS-ECO/hd_st_turn --mem 64 --threads 8 -- env OT_LANE=KITLESS-ECO python3 -I /srv/
