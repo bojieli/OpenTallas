@@ -995,3 +995,23 @@ def test_rolestrap_start_pin_declares_origin_and_sampled_relay_independently():
         assert buses['cland_rstart_in'] == {'form': 'origin_start', 'origin': 'u_cland_rstart_rx_p0'}
     c.ca_type = {'T': {'role': ('rolestrap', ('strap', ('data',), 1, 74, False), 1)}}
     assert START_PIN_IN not in c.land_slots('T')['buses']
+
+
+def test_writer_share_declares_distinct_physical_successors_only():
+    land = Landings.__new__(Landings)
+    land.ca, land.tstart = True, None
+    land.ca_type = {"T": {"role": ("relay",)}}
+    branches = {bus: {"stages": [{"xy_um": [0, 0], "raw_reset": "r0"},
+                                  {"xy_um": [x, 0], "raw_reset": "r1"},
+                                  {"xy_um": [x, 1], "raw_reset": "r2"}]}
+                for bus, x in (("a", 7), ("b", 7), ("c", 8), ("d", 9))}
+    branches["d"]["stages"][0]["raw_reset"] = "separate"
+    cfg = {"branches": branches, "share_trunk": True}
+    land.by_type = {"T": {"outputs": list(branches)}}
+    land.types = {"T": {"landing_relay_start_copy": True, "clock": {"landing_writer_start": cfg}}}
+    spec = land.land_slots("T")["buses"]["cland_rstart_in"]
+    assert spec["stage_fanout"] == {"u_cland_writer_start_a_0": [
+        "u_cland_writer_start_a_1", "u_cland_writer_start_c_1"]}
+    assert spec["stages"] == ["u_cland_writer_start_a_0", "u_cland_writer_start_d_0"]
+    cfg["share_trunk"] = False
+    assert "stage_fanout" not in land.land_slots("T")["buses"]["cland_rstart_in"]

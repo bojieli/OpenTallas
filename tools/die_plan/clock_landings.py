@@ -3981,6 +3981,7 @@ class Landings:
             # is no longer a same-D copy after an explicit writer branch.
             cfg = self.types[tn].get("clock", {}).get("landing_writer_start") or {}
             copies, stages = [], []
+            next_relays = {}
             # R-REACH-1 share_trunk: stage 0 of a branch whose first stage equals another branchs is that branchs
             # one kept relay (_writer_start_rtl names it after reader_start_owners), so declare the emitted owner
             # instance once instead of a per-branch name the RTL never built.
@@ -3994,6 +3995,11 @@ class Landings:
                     name = f"u_cland_writer_start_{ident(ob)}_0"
                     if name not in stages:
                         stages.append(name)
+                    # Two branches can share both stages. Count distinct emitted
+                    # successors, using the same prefix owners as _writer_start_rtl.
+                    if len(owners.get(b, ())) >= 2:
+                        successor = f"u_cland_writer_start_{ident(owners[b][1])}_1"
+                        next_relays.setdefault(name, set()).add(successor)
             if self.tstart and self.tstart["type_pins"].get(tn, {}).get(START_PIN_OUT):
                 copies.append("u_cland_tstart_o")
             if copies:
@@ -4002,6 +4008,9 @@ class Landings:
                 buses["cland_rstart_in"]["copies"] = copies
             if stages:
                 buses["cland_rstart_in"]["stages"] = stages
+                shared = {s: sorted(row) for s, row in next_relays.items() if len(row) > 1}
+                if shared:
+                    buses["cland_rstart_in"]["stage_fanout"] = shared
         if role[0] == "rolestrap" and _relay_rx_extra_stages(self.types[tn]) >= 1:
             # ROLESTRAP-RX-STAGES (QC-FWV1-F51 11-25): the pin cland_rstart_in is sampled only by u_cland_rstart_rx_p0 (as FACEDECL)
             buses["cland_rstart_in"] = {"form": "origin_start", "origin": "u_cland_rstart_rx_p0"}

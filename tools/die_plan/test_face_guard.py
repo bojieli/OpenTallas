@@ -1647,3 +1647,63 @@ def test_rx_pin_plain_origin_declared_on_first_rx_stage():
     # rrelay origin cannot carry copies (they require actual landing_relay instances).
     withcopy = {"st": dict(spec["st"], copies=["u_cland_rstart_rx"])}
     assert face_guard.guard(text, "top", land=withcopy)["verdict"] == "FAIL"
+
+
+def _shared_writer_vehicle():
+    text, spec = _writer_stage_vehicle()
+    # Real writer relay port name. Two branches leave the kept stage.
+    text = text.replace("relay(clk, st,", "relay(clk, d,").replace("input st; input rq;", "input d; input rq;")
+    text = text.replace(".A(st)", ".A(d)").replace(".st(", ".d(")
+    text = text.replace(".Y(d)", ".Y(masked)").replace(".D(d)", ".D(masked)")
+    text = text.replace("o1, o2);", "o1, o2, o3);").replace("output o2;", "output o2; output o3;")
+    text = text.replace("far (.clk(clk), .d(s0)", "far (.clk(clk), .d(tree)")
+    text = text.rstrip().removesuffix("endmodule") + f"""
+BUFx2{_X} route (.A(s0), .Y(tree));
+ot_dp_landing_relay other (.clk(clk), .d(tree), .rq(rq), .q(o3));
+endmodule
+"""
+    spec["st"]["stage_fanout"] = {"stage0": ["other", "far"]}
+    return text, spec
+
+
+def test_writer_stage_shared_tree():
+    text, spec = _shared_writer_vehicle()
+    got = face_guard.guard(text, "top", land=spec)
+    assert got["verdict"] == "PASS", got["fails"]
+    assert got["ring_start"]["st"]["writer_stages"] == {"stage0": ["far", "other"]}
+    del spec["st"]["stage_fanout"]
+    assert face_guard.guard(text, "top", land=spec)["verdict"] == "FAIL"
+
+
+def test_writer_stage_shared_fail_closed():
+    text, spec = _shared_writer_vehicle()
+    for variant in (
+        text.replace(".d(tree), .rq(rq), .q(o3)", ".d(rq), .rq(tree), .q(o3)"),
+        text.replace(".d(tree), .rq(rq), .q(o3)", ".d(rq), .rq(rq), .q(o3)"),
+        text.replace("BUFx2", "AND2x2").replace(".A(s0),", ".A(s0), .B(rq),"),
+        text.replace("BUFx2", f"DFFHQNx1{_X} leak (.CLK(clk), .D(tree), .QN(qn)); BUFx2"),
+    ):
+        assert variant != text
+        assert face_guard.guard(variant, "top", land=spec)["verdict"] == "FAIL"
+    for row in ([], ["other"], ["other", "other"], ["other", "copy0"], ["far", "stage0"]):
+        with pytest.raises(ValueError):
+            face_guard.origin_spec(dict(spec["st"], stage_fanout={"stage0": row}))
+
+
+def test_shared_writer_flat_needs_original_data_pins():
+    hier, spec = _shared_writer_vehicle()
+    types = face_guard.hier_module_types(hier, "top")
+    # Flatten only the two receivers. A type name alone cannot distinguish
+    # a stage driving reset from one driving data on the same mask gate.
+    flat = hier
+    for name, output in (("far", "o2"), ("other", "o3")):
+        flat = flat.replace(f"ot_dp_landing_relay {name} (.clk(clk), .d(tree), .rq(rq), .q({output}));", f"""
+AND2x2{_X} \\{name}/gate  (.A(tree), .B(rq), .Y({name}_d));
+DFFHQNx1{_X} \\{name}/ff  (.CLK(clk), .D({name}_d), .QN({name}_qn));
+INVx1{_X} \\{name}/out_inv  (.A({name}_qn), .Y({output}));""")
+    assert flat != hier
+    assert face_guard.guard(flat, "top", land=spec)["verdict"] == "FAIL"
+    result = face_guard.guard(flat, "top", land=spec, types=types)
+    assert result["verdict"] == "PASS", result["fails"]
+    swapped = flat.replace(".A(tree), .B(rq)", ".A(rq), .B(tree)", 1)
+    assert face_guard.guard(swapped, "top", land=spec, types=types)["verdict"] == "FAIL"
