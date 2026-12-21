@@ -95,7 +95,7 @@ def apply_obligation(record):
         if path.is_file():
             receipt = json.loads(path.read_text());record['io_hold_parent_receipt']=receipt
     real = False
-    if (not receipt or receipt.get('schema') != 'opentallas.io_hold_parent.v2'
+    if (not isinstance(receipt, dict) or receipt.get('schema') != 'opentallas.io_hold_parent.v2'
             or receipt.get('verdict') not in ('PASS', 'FAIL')):
         why.append('matching real-parent PASS receipt missing')
     else:
@@ -103,22 +103,40 @@ def apply_obligation(record):
         # Check its rows even when aggregate qualification cannot pass.
         if receipt.get('verdict') != 'PASS':
             why.append('matching real-parent PASS receipt missing')
-        if not receipt.get('qualification',{}).get('complete'):
+        if not isinstance(receipt.get('qualification'), dict) or not receipt['qualification'].get('complete'):
             why.append('parent evidence not qualified')
         if not policy.get('die') or receipt.get('plan')!=policy['die']:
             why.append('parent scope does not match the kit die')
         if not policy.get('plan_sha256') or receipt.get('plan_sha256')!=policy['plan_sha256']:
             why.append('parent plan differs from the generated kit contract')
-        rows=[r for r in receipt.get('ports',[]) if r.get('dst_type')==policy.get('receiver_type')]
+        # Rejudging can supply a stale policy even when a current kit is
+        # available. Never let an old policy and receipt validate each other.
+        kit = (record.get('inputs') or {}).get('kit')
+        budget = Path(kit) / 'budget.json' if kit else None
+        meta = json.loads(budget.read_text()) if budget and budget.is_file() else {}
+        contract = meta.get('io_hold') or {}
+        if (contract.get('kind') == 'ff_hold_port_start_only' or
+                (policy.get('plan_sha256') == HEAD_TURN_PLAN and policy.get('receiver_type') in HEAD_TURN_TYPES)):
+            if (contract.get('plan_sha256') != HEAD_TURN_PLAN or contract.get('requires_parent') is not True
+                    or contract.get('mode') != 'legacy' or contract.get('kind') != 'ff_hold_port_start_only'
+                    or meta.get('die') != 's81_head' or policy.get('die') != meta['die']
+                    or meta.get('type') not in HEAD_TURN_TYPES or policy.get('receiver_type') != meta['type']
+                    or policy.get('plan_sha256') != HEAD_TURN_PLAN):
+                why.append('EI32 HEAD receiver policy differs from kit budget')
+            if not head_turn_complete(receipt):
+                why.append('complete EI32 HEAD turn data and control timing required')
+        ports = receipt.get('ports')
+        rows = [r for r in ports if isinstance(r, dict) and r.get('dst_type') == policy.get('receiver_type')] \
+            if isinstance(ports, list) else []
         # Older v2 receipts inferred a common spine from a forwarded seam
         # name. Keep the receipt intact, but require fresh parent evidence.
         if any(str(r.get('clock_basis', '')).startswith('ideal spine exact:') for r in rows):
             why.append('parent used an unverified ideal-spine exception')
-        covered={r.get('sv_bus',r.get('bus')) for r in rows if r.get('status')=='PASS'}
+        covered = {r.get('sv_bus', r.get('bus')) for r in rows
+                   if r.get('status') == 'PASS' and isinstance(r.get('sv_bus', r.get('bus')), str)}
         if not set(policy['input_ports']) <= covered:
             why.append('parent does not cover every option-A input port')
-        if not rows or any(type(r.get('setup_tt_ps')) not in (int,float)
-                           or not math.isfinite(r['setup_tt_ps']) or r['setup_tt_ps'] < 0
+        if not rows or any(not _finite_ps(r.get('setup_tt_ps')) or r['setup_tt_ps'] < 0
                            or r.get('setup_neg') != 0 for r in rows):
             why.append('parent lacks passing actual TT setup evidence')
         v=(record.get('inputs') or {}).get('final_v')
@@ -141,7 +159,7 @@ def apply_obligation(record):
                         or row.get('receiver_spef_sha256') != rc):
                     continue
                 tt, neg = row.get('setup_tt_ps'), row.get('setup_neg')
-                if (type(tt) in (int, float) and math.isfinite(tt)
+                if (_finite_ps(tt)
                         and (tt < 0 or (type(neg) is int and neg > 0))):
                     real = True
                     break
@@ -162,3 +180,96 @@ def apply_obligation(record):
         if local=='SIGNED':record['verdict']='LOCAL_PASS_NEEDS_PARENT'
         record['reasons'].append('io_hold_parent: NEEDS_PARENT; '+'; '.join(why))
     return record
+
+
+# Private EI32 reset34. This file also runs standalone inside generated kits.
+HEAD_TURN_PLAN = 'ab3a9953a5a065ca60da430dbb9acfc27e4859422e8c5af2149fdb324a5021eb'
+HEAD_TURN_TYPES = ('hd_turn_a', 'hd_turn_b')
+
+
+def head_turn_inputs():
+    """Exact (sender, receiver, receiver bus) -> (sender bus, width) including epoch and wave controls."""
+    result = {}
+    for side in 'WE':
+        for lane in range(6):
+            stem = f'{side}{lane}'
+            a, b = f'turn{stem}a', f'turn{stem}b'
+            tile = f't{stem}b10'
+            result[f't{stem}o10', a, 't_i'] = 'o', 566
+            result[a, b, 't_i'] = 't_o', 566
+            for dst, branch in ((a, 2), (b, 3)):
+                result[tile, dst, 'arst_n'] = f'rst_o_{branch}', 1
+                result[tile, dst, 'start_i'] = f'start_o_{branch}', 1
+    return result
+
+
+def _sha(value):
+    return isinstance(value, str) and re.fullmatch('[0-9a-f]{64}', value) is not None
+
+
+def _finite_ps(value):
+    try:
+        return type(value) in (int, float) and math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def head_turn_complete(receipt):
+    """Do not let a generic v2 receipt for one instance discharge an entire master."""
+    expected = head_turn_inputs()
+    counts = {'a_ports': 72, 'fail': 0, 'not_timed': 0, 'pass': 72}
+    if (not isinstance(receipt, dict) or receipt.get('schema') != 'opentallas.io_hold_parent.v2'
+            or receipt.get('plan') != 's81_head' or receipt.get('plan_sha256') != HEAD_TURN_PLAN
+            or receipt.get('kit_types') != list(HEAD_TURN_TYPES)
+            or receipt.get('verdict') != 'PASS' or not isinstance(receipt.get('qualification'), dict)
+            or receipt['qualification'].get('complete') is not True
+            or receipt.get('counts') != counts or any(type(n) is not int for n in receipt['counts'].values())
+            or not isinstance(receipt.get('ports'), list) or len(receipt['ports']) != len(expected)):
+        return False
+    proof = receipt.get('head_turn_inputs')
+    if (not isinstance(proof, dict) or not all(_sha(proof.get(k)) for k in
+            ('die_spef', 'tree_spef', 'tree_v', 'top_v')) or receipt.get('mode') not in ('flat', 'ilm')):
+        return False
+    views = {}
+    for row in receipt['ports']:
+        if not isinstance(row, dict) or not all(isinstance(row.get(k), str) for k in ('src', 'dst', 'bus')):
+            return False
+        s, d, bus = row['src'], row['dst'], row['bus']
+        if row.get('port') != f'{s}->{d}/{bus}' or str(row.get('clock_basis', '')).startswith('ideal spine exact:'):
+            return False
+        item = expected.pop((s, d, bus), None)
+        if not item or row.get('sv_bus') != bus or row.get('status') != 'PASS':
+            return False
+        output, width = item
+        pins = plan_digest(sorted((f'{d}/{bus}[{i}]', f'{s}/{output}[{i}]') for i in range(width)))
+        if any(type(row.get(k)) is not int or row[k] != width for k in
+               ('expected_bits', 'paired_bits_TT', 'paired_bits_FF')):
+            return False
+        if any(row.get(k) != pins for k in
+               ('expected_pin_sha256', 'pin_sha256_TT', 'pin_sha256_FF', 'stitched_pin_sha256')):
+            return False
+        for inst, side, field in ((s, 'src', 'sender'), (d, 'dst', 'receiver')):
+            master = 'hd_turn_' + inst[-1] if inst.startswith('turn') else 'hd_tile'
+            hashes = tuple(row.get(f'{field}_{k}_sha256') for k in ('netlist', 'spef'))
+            if (row.get(side+'_type') != master or not all(map(_sha, hashes))
+                    or views.setdefault(master, hashes) != hashes):
+                return False
+        if any(type(row.get(k)) is not int or row[k] != 0 for k in ('neg', 'setup_neg')):
+            return False
+        for k in ('tns_ps', 'setup_tns_ps'):
+            if type(row.get(k)) not in (int, float) or row[k] != 0:
+                return False
+        for k in ('setup_tt_ps', 'hold_ff_ps'):
+            if not _finite_ps(row.get(k)) or row[k] < 0:
+                return False
+        for corner in ('TT', 'FF'):
+            for kind in ('setup', 'hold'):
+                value = row.get(f'pair_{kind}_skew_cppr_{corner}')
+                skew = row.get(f'pair_{kind}_skew_{corner}')
+                credit = row.get(f'pair_{kind}_credit_{corner}')
+                if not all(map(_finite_ps, (value, skew, credit))) or credit < 0:
+                    return False
+                adjusted = skew - credit if kind == 'hold' else skew + credit
+                if value != round(adjusted, 3):
+                    return False
+    return not expected

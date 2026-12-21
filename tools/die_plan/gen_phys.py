@@ -9439,6 +9439,32 @@ def colls_rx_istations_guard(tn, t, ist):
     return []
 
 
+# Legacy FF port starts impose a parent hold check even without sender_min.
+# Bind only the reviewed C147 reset34 plan and leave the timing constraints unchanged.
+_HEAD_PORT_HOLD_PLAN = "ab3a9953a5a065ca60da430dbb9acfc27e4859422e8c5af2149fdb324a5021eb"
+
+
+def head_port_hold_budget(P, tn):
+    expected = os.environ.get("OT_HEAD_PORT_HOLD_PLAN_SHA256")
+    if expected is None:
+        return None
+    from io_hold_qualification import plan_digest
+    if P.name != "s81_head" or tn not in ("hd_turn_a", "hd_turn_b") or io_hold_mode(P, tn) != "legacy":
+        raise ValueError("OT_HEAD_PORT_HOLD_PLAN_SHA256 requires a legacy HEAD turn kit")
+    # Use the unprojected parent as io_hold_parent.check does. Verify both
+    # the file and the complete in-memory plan before creating kit files.
+    raw = getattr(P, "io_hold_parent_raw", P.raw)
+    actual = plan_digest(raw)
+    if (actual != _HEAD_PORT_HOLD_PLAN or expected != actual or not P.path
+            or plan_digest(json.loads(Path(P.path).read_text())) != actual
+            or P.raw != raw or P.types[tn] != raw["partition_types"][tn]):
+        raise ValueError("OT_HEAD_PORT_HOLD_PLAN_SHA256 requires the matching complete HEAD plan")
+    reference = S.Plan(raw, P.path)
+    if P.parts != reference.parts or P.ports != reference.ports or P.types != reference.types:
+        raise ValueError("OT_HEAD_PORT_HOLD_PLAN_SHA256 requires unmodified resolved parent coverage")
+    return dict(mode="legacy", kind="ff_hold_port_start_only", plan_sha256=actual, requires_parent=True)
+
+
 def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold_ff_margin=None, margins=None,
                    skip_ir=False, max_wire_um=None, rc_cal=True, master_slice=None, trial=False,
                    bump_ports=None, gpl_plain=False, land_slots=None, plain_rings=False, kit_defines=None, kit_rtl_filelist=None,
@@ -9446,6 +9472,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
                    dead_inputs=None, native_cell_cap=None):
     """land_slots (opt-in, DIE-HEAD-21): face_guard declaration {"schema", "buses": {bus: {D, form}}} written as
     kit land_slots.json beside pins.json (clock_landings.Landings.land_slots); None: no file (byte-identical kits)."""
+    head_hold = head_port_hold_budget(P, tn)
     t = P.types[tn]
     if "die_spots_sha256" in t:
         import die_bays
@@ -11039,6 +11066,10 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     # (sdc_lint._io_hold_ctx hold_in_min_ports_ps), so signoff.py applies the same parent obligation; without the plan
     # digest here that obligation could never be met (io_hold_qualification: 'parent plan differs').
     ring_a = ring_hold_obligation(P, tn)
+    if head_hold:
+        if ioh or ring_a:
+            raise ValueError("HEAD port hold cannot replace an existing IO hold policy")
+        bud["io_hold"] = head_hold
     if ioh or ring_a:
         from io_hold_qualification import plan_digest
         parent_raw = getattr(P, "io_hold_parent_raw", P.raw)
