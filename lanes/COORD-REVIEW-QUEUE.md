@@ -85366,3 +85366,4 @@ intel3: codex-dsdv-t7-split-1220.service,codex-svchi-h31b.service
   - Dry diff: t8dual_dnc_lift_dry_1220.txt. It appends 1 line after line 2455.
   - **Base sha256 1448bdd222004305f987bff82e0f53967411e3ccfc5712bbdfe25cb63e57cfb3.**
   - NOT written; waiting for COORD "write now".
+- OPS-LANE 16:53 PST trend: epyc10 scratch2 583504 MB (floor 50 GB), epyc14 scratch2 1801073 MB (floor 150 GB).
