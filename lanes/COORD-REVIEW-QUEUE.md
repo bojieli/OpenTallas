@@ -87191,3 +87191,16 @@ QC328 COMBO13 BIND2 epyc13 48G 2T 0b8a341ea7a660c6af862168622bdff67cf6508d98a628
 - 2026-12-20 23:39 PST T7 PLAN NAMED + ARM [S81-SVC-PLAN -> COORD] Corrections accepted: compose_drop_list is REMOVED (not written); the 405 um reader-hop result exists (pre_advisory.log:27823-27824: sid_i0 763.8, xring_i0 979.2 vs 402.84 um, inherited from BAND-CENSUS-1216 on 33aebeb7) and is NOT touched by this change; ROW-READY rt field says 2e3bbe6b0a50 while the script ran from 774870d96e69 (ot-run's unit rt; recorded as-is, not fixed in the file).
   COPY: epyc13 /srv/opentallas-scratch2/claude/S81-PLAN-T7/plan_s81_formG2g_T7.json sha256 4e14f76d96ec1dd523f951a28bb3b76810916a966d1a79b7bb237cebceb39e0c checked after copy (one host so far; epyc14/intel3 only if the arm needs them, 10-min stagger).
   ARM: ONE t7 private-spec arm: launcher proposed S81-OVFSTOP-10 (a2fa52a98aeb34fd3; owns t7's spec route and M11 exception; I have never built a private spec): asked, awaiting its unit id or decline. No kit launched by me. Registered prediction: the g_bank[2] SRAM gap 2.14 -> 10.78 um cuts GRT-9130 it.9 overflow in the column box (x 406-501, y 414-663) by >= 50 % vs the t7x_m11 baseline (86,400 total, 53 % = ~45,800 over the column); falsifier: column-box overflow > 22,900. Honest reading: reader-hop reach over-limit untouched; even a 50 % column cut leaves ~63,500 total, so this tests the lever, it does not close t7. No consumer repoint, no PR.
+# COUNT-AUDIT: counted HEAD units vs ports_HEAD (12-21, die_fit_row.fit_verdict, no ledger write)
+Dumps: SIGN-QC-HEAD-R2/R92-HEAD-pindumps-1221 (SHA256SUMS 8/8 OK; sha field = tally counted db, error None for all); hd_turn_a from R92-hd_turn_a-b3cef4d1c5c0.
+| unit | counted db | dump pins | plan pins | verdict | missing | taps | moved | soft | dump pins not in plan |
+| hd_ctl | 2504eecda99a | 4533 | 4533 | FITS | 0 | 0 | 0 | 0 | 0 |
+| hd_mesh_e | 19b42862ae4e | 291 | 291 | FITS | 0 | 0 | 0 | 0 | 0 |
+| hd_spn_eshim_rx | cce5171cc52d | 1158 | 1158 | FITS | 0 | 0 | 0 | 0 | 0 |
+| hd_spn_wshim_rx | 2876fb6bb389 | 1170 | 1170 | FITS | 0 | 0 | 0 | 0 | 0 |
+| hd_st_m | 3a540500bed0 | 307 | 307 | FITS | 0 | 0 | 0 | 0 | 0 |
+| hd_turn_b | 5aa3c8cabf9c | 1158 | 1158 | FITS | 0 | 0 | 0 | 0 | 0 |
+| hd_turn_a | 1e604561ba5b | 1162 | 1162 | FITS | 0 | 0 | 0 | 0 | 0 |
+| hd_serdes | 7853e16df296 | 2223 | 1132 | FITS | 0 | 0 | 0 | 0 | 1091 (pma_rx 544, pma_tx 544, pma_lock/rck/tck: plan ports list does not cover the SerDes lane pins; those are UNCHECKED) |
+| hd_tile (not signed) | a406e9d44d81 | 1266 | 1234 | STRAP-OR-TAP-POSITION | 0 | 0 | 0 | 47 | 32 (clk_t43.. : clock taps in the db not in the plan list) |
+ot_s81hd_lep_pair: PIN-MOVED (rst_n, clk ~246 um) already filed (DIE-LEP-PAIR-1221). No unit is PORT-MISSING; no new count-integrity finding. Caveats: hd_serdes FITS is partial (1091 pins unchecked); hd_tile is a tap-position finding on an unsigned unit.
