@@ -1518,3 +1518,23 @@ Every hd_lep0N_w result from here (the 160 GB merged-GDS DRC on epyc10 pads1/mdr
 - The so5 guard is lifted (moved aside as pads1/so5.guard-lifted-1221.txt; ot-delete skips it under my live holder).
 - The pads script runs its so5 re-sign as the step after the 160 GB merged-GDS DRC and reads that verdict.
 - The (a3) vE28s search is stopped.
+
+## 2026-12-21 08:1xZ SIGN-QC-HEAD-R2: hd_turn_a frozen single-net ECO on counted 1e604561ba5b: PREDICTION MET (judged sweep pending)
+New db 4a981d6631ad3f5c6e13a26621a6c4d8468e0baee3bfb9d56f3c858181bfe6f1 (epyc14 SIGN-QC-HEAD-R2/rip/hd_turn_a_1221). Each gate vs the registered falsifier:
+- Reroute:
+  - 1 net ripped (u_cland_t_i/u_ring.dch[6].u_dsel/g_srep.dr[1][0]); 279 clock-pattern nets re-encoded FIXED; no cells.
+  - Wire 13743 -> 13143 nm, vias 34 -> 32.
+- Thaw check (netdiff): 22766 nets in both; n_changed 1 = the ripped net only. 0 unrelated nets changed.
+  (The first netdiff mounted the swept rip_scripts path; rerun with the held copy.)
+- netcount gate PASS: signal 22755 -> 22755, wired 22755 -> 22755, open 0 -> 0, warnings 0.
+- drc_truth keep-all:
+  - Base 14 markers (real 1) -> new 13 (12 class A, real 0).
+  - NEW-NOT-IN-BASE: none.
+  - GONE: exactly the target M2 Lef58EolKeepOut [21969,796860,21978,796878].
+- route_bind check merged against the counted base (--base-odb, --base-sha256): drc 0, obstructions 4171.
+- Production re-sign: rt/current, OT_AUTO_EXPORT=0, OT_EXPORT_DIE=s81_head OT_EXPORT_ELEMENT=hd_turn_a OT_EXPORT_KIND=t, on the counted kit copy.
+  - Result: SIGNED (minimal), TT setup 145.64 = the counted record's TT 145.64 (prediction TT >= counted met).
+  - FF hold -105.67 (sdc -335.76): input-port starts only, the same as the counted record (FF -105.67); internal >= 0. sdc_lint PASS, face_guard PASS.
+  - signoff rc 6 = parent hand-off code; the verdict is SIGNED.
+- Pins: unchanged from the counted db (routing-only ECO, BTerms untouched). FITS ports_HEAD expected; I will pin-dump after the sweep.
+- Next: my judged sweep (driver_v5 on epyc14, running), then the export ONCE as for clc6d66f5b, then the INDEX row to COUNT-AUDIT.
