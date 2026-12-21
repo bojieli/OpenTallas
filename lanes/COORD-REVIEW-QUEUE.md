@@ -86327,3 +86327,13 @@ intel3: ok
   - epyc13 .../KV-PV-REBUILD/hgi_v7_m9_1220/canary/canary.bin, canary2.bin, canary3.bin, canary4.bin (4 x 256 MiB). Held by kvpvr-hgi-v7-holder pid 2442892 (the v7 inputs).
   - epyc10 .../CODEX-VISUAL-1212/hgi-reset-1217/canary-kvpvr/canary.bin (256 MiB). Held by kvpvr-hgi796-holder pid 1563245 (the HGI796 bind).
   - Plan: delete exactly these 5 files with ot-delete once KV-HGI-OLDSTACK's v7 GRT and record steps are done and the holders are released on your word. The total is 1.25 GiB. No other action until then.
+### 12-20 ~23:40 PST t8-dual M9 record: export REFUSED by design (inherited non-Codex marker); COORD ruling needed
+- The epyc13 host copy now carries the lift row (2455 rows incl. e22982c4...). `auto_export.py enqueue` STILL refuses: "not R-MINIMAL SIGNED: nothing queued".
+- **Cause (EXTRACTED):** marker_defect returns the kit's DO_NOT_COUNT text "CLOSURE-LEAF-COL 12-19: M11 exact-view MEASUREMENT kit of ot_s81sl_leaf__t8 ... never counted, never exported".
+  - codex_lift_hit is None because codex_lift.is_codex_marker accepts only the Codex private-canary marker (CODEX_MARKER_RE). This text is CLOSURE-LEAF-COL's, and its "never export" phrase is itself a blocking pattern.
+  - So the CODEX-DNC-LIFT row cannot lift this record. The tier is fine: routed_tier_pass = True.
+- **Options (COORD rules; I strip nothing):**
+  - (a) CLOSURE-LEAF-COL (the marker's author) writes its release, or COORD authorizes replacing the inherited marker text in MY COPY (S81-OVFSTOP-10/t8dual_record/...) with a record of the inheritance;
+  - (b) a tools change so a lift row also covers an inherited measurement marker whose layer claim (M11) contradicts the kit's config (M9);
+  - (c) leave t8 counted from the M11 record 3d1799d03d21 (old-stack) as today.
+- COUNT-AUDIT's owed-plan-row rows are written (hub 95b0be7b3bc).
