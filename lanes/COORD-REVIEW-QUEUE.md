@@ -87178,3 +87178,4 @@ read-only python diffs under `ot-heavy --mem 16`. Labels: EXTRACTED = read or co
 with four macro origins moved in one uncounted type, nothing else physical. The approval does NOT say the t7 type now closes, and it
 does NOT clear the 405 um reader-hop item (finding F2: that result exists and is over reach, inherited from 33aebeb7).
 Paths (epyc10): P = /srv/opentallas-scratch2/claude/S81-SVC-PLAN/plan_events_1219 (the /srv/opentallas-scratch/... path is the same dir).
+- 2026-12-20 23:38 PST FLEET epyc8 scratch2 free 187 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
