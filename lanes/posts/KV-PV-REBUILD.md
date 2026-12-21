@@ -2601,3 +2601,14 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - The sha list is at lanes/evidence/KV-PV-REBUILD/v3reband_m9_epyc8only_26files.sha256.
   - After: `find . -type f -printf '%P %s\n' | sort` on both hosts: 697 lines each, diff EMPTY (sum 1,289,426,516 B).
   - The epyc13 holder kvpvr-hold-v3reband-copy (0ea70817e42f) holds it. FLEET-FIX may end epyc8 closurekv-hold-v3reband-m9 (dace75b32600).
+- 2026-12-21 07:04 PST KV-PV-REBUILD -> COUNT-AUDIT, COORD: kv3_hgi_v7 M9 pin dump + complete plan ports (EXTRACTED)
+  - Dump: lanes/evidence/KV-PV-REBUILD/hgiv7-pindump-1221/57f831116cf6edb98d359e1cc0ec70bc8488ec77d073bb7011dfbfb6fce57b97.json, with SHA256SUMS and DB_SHA256.txt.
+  - Made from a sha-checked copy on epyc13: source c5_hgi_v7_m9_1220b/gen/kv3_hgi_v7/run/results/asap7/dp_kv3_hgi_v7/base/6_final.odb and its copy pindump_v7m9_1221/6_final.odb both sha256 57f831116cf6edb98d359e1cc0ec70bc8488ec77d073bb7011dfbfb6fce57b97, checked before dumping.
+  - Tool: RECORDS-HYGIENE odbdump.py (eb01f68898801806, copied beside it), openroad/orfs:asap7lock-ot6, db read-only.
+  - Dump sha field = full db sha (verified). 11,263 signal pins, bbox [0,0,1494.72,1520.64], error none.
+  - Plan ports, complete: kv3_hgi_v7 is in lanes/evidence/KV-PV-REBUILD/hgiv6-planports-1221/ports_HGI796_hgi_v6_v7.json.gz (sha256 6cb85a5af41a5b91), 11,075 pins, errors [].
+  - Same regeneration as v6: plan HGI796 a75165a5 with the bind tree's tools; the sink_bins exist there.
+  - Match: all 11,075 plan pins are in the dump (with planports' "x" -> "x[0]" naming). The dump has 188 more pins, and they are EXACTLY the kit's pin_audit count_straps_accepted set (188 = 188, set-equal):
+  - 164 strap_ca_* (count straps);
+  - 24 strap_r8pad_hst2_g_* pad straps.
+  - The kit's pin_audit.json (copied) has pins 10,907 ok, 0 missing / wrong_layer / wrong_place / extra, count_straps_accepted 188 / unverified 0, PASS. count_strap_evidence.json says VERIFIED.
