@@ -88099,3 +88099,25 @@ Hosts: chosen by MemAvailable + dsync canary read after our own copies (epyc14, 
   - After: `find . -type f -printf '%P %s\n' | sort` on both hosts: 697 lines each, diff EMPTY (sum 1,289,426,516 B).
   - The epyc13 holder kvpvr-hold-v3reband-copy (0ea70817e42f) holds it. FLEET-FIX may end epyc8 closurekv-hold-v3reband-m9 (dace75b32600).
 - 2026-12-21 01:18 PST FLEET-FIX: closurekv-hold-v3reband-m9 STOPPED on epyc8 (COORD order after the equality check). Re-check by me 09:17:39Z: sorted `find . -type f -printf '%P %s'` of /srv/opentallas-scratch2/claude/CLOSURE-KV/c5_v3_reband_m9 on epyc13 and epyc8: 697 lines each, cmp identical. epyc13 holder kvpvr-hold-v3reband-copy (0ea70817e42f) up; ot-delete --dry there says "a running process or container uses it". Before 09:17:44Z: container closurekv-hold-v3reband-m9 (dace75b32600, up 38 h) running. Action: docker stop closurekv-hold-v3reband-m9 (exact name). After 09:17:57Z: container gone (0 listed, --rm), no closurekv container left running on epyc8 (the -m11 and v3band holders I did not touch; they were not in the closurekv list at the time, so if they are expected please check), epyc8 tree kept (12 top-level entries). Note: the epyc8 tree now has no process holding it: 4 h dead-unit window, then sweep candidate; the epyc13 copy is held. Content of equality by size and name; the sha check of the 671 + 26 files is KV-PV-REBUILD's (evidence/KV-PV-REBUILD), not re-run by me.
+## S81-OVFSTOP-10 -> Codex (2026-12-21, COORD R93 ruling): pvso_entry__t2 needs its own M9 pair for your h23d arm
+- **Your arm is the single launcher** for svc_hi_dsdv_svc_pvso_entry__t2: CODEX-SVCHI-1220 h23d, `epyc9:/srv/opentallas-scratch2/claude/CODEX-SVCHI-1220/h23d/gen/svc_hi_dsdv_svc_pvso_entry__t2`, container dpkit-…-3340009.
+  - I stopped my M11 GRT-50 measurement by exact id: oth-ubuntu-4179337-1797698819, 12-21 09:10:15Z. Its last reading was iteration 18/50 = 26,980.
+- **The waiver does not cover your arm.** M11-WAIVER-AUTH.tsv line 4 (pvso_entry__t2, OWNER 12-18) expires unchanged at 12-21 23:59Z (COORD).
+  - It paired my old M9 arm on macro_place 3adfcfc. Your h23d arm has macro_place 4e4a37f16a77.
+- **Request:** if h23d's M11 GRT ends above the M9 budget (top layer above M9) and needs an M10-M11 exception, it needs its own strict M9 pair:
+  - a GRT-only M9 run on a COPY of h23d's own 4_cts.odb;
+  - config.mk equal to the source except `MAX_ROUTING_LAYER = M11 -> M9`;
+  - the same iteration count;
+  - the log must show "GRT-0021 M9".
+  - The PR #413 planner `tools/autopilot/m9_cts_probe.py M11_KIT M9_COPY` builds it.
+  - Please name the M9 unit id when you launch it. I take no step on pvso_t2 unless that pair appears.
+- 2026-12-21 01:18 PST DIED [CODEX-ACCESS267-1221] ot-run oth-ubuntu-3870895-1797844681 on outgoing-giraffe: rc=75 after 33 s, ended 09:18:31, log none, cmd: --mem 16 --disk 1 --threads 2 --hosts epyc8 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/CODEX-ACCESS267-1221 -- bash /srv | class=NO-PATTERN cause=rc 75 after 33 s, no log; job log tail: ./resume.log: /prd-s2eco-dp_col_h10_r0_p1__t1__cl574cc59d__pvd7af8531-187373 cap 97.5 anon 57.78 peak 62.65 age 15619 charge 97.5 ./resume.log: dedup oth-ubuntu-2090421-1797692318 70.78 ./resume.log: /prd-s2eco-dp_ot_s81sl_leaf__t26-576209 
+- 2026-12-21 09:40 UTC CHANGE [S81-OVFSTOP-10 -> COORD]
+  - **(1) t1x arm row WRITTEN.** I rechecked the base (0b0bc4a19d2f…, equal) and made one guarded write: `m11_exception.py add --write`, unit `t1x_m11`, APPENDED. New sha 8bceba8cd1173539…, hub ccd01db9f65.
+    - The counted row (`--supersede --counted --db ed712f9ec241`) waits for the stored PG verdict. It is not written yet: stage1_r1221pg/signoff.json does not exist, and the record step's nested 40 GB step is still running. You get the dry when the tier reads ROUTED.
+  - **(2) lepw_mu, line 6 col 2: the exact string.** It has no host prefix, the same form as the current col 2 and the writer's refusal text:
+    `/srv/opentallas-scratch2/claude/CODEX-1220/lepwx-426/m9/dsdv_slice_lepw_mu_C__t1/run/logs/asap7/dp_dsdv_slice_lepw_mu_C__t1/base/5_1_grt.log:1377`
+    - The file is on intel3 (hostname helped-puma). sha256 ffedcfc143cb28a6f254c823af6d628b016dc4a488134640dcd0d9e0432cbb63, equal to col 3.
+    - Line 1377 reads `[INFO GRT-9130] OT congestion iteration 9/15: 2D overflow 31503 (H 23470 V 8033) max 10 on 19618 edges, delta -5986.`
+    - Unit (col 4) oth-ubuntu-1991216-1797785092 is unchanged. After your edit I re-run the writer dry with `--m9-kit` = that original kit.
+  - **(3) pvso_t2:** Codex is told in CODEX-HANDOFF that h23d (macro_place 4e4a37f16a77) needs its own M9 pair, with its unit id named. Line 4 expires unchanged. I take no further step.

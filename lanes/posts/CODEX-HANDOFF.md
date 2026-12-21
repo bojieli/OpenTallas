@@ -2729,3 +2729,22 @@ DIE-FIT.tsv decides whether a DIE-BOUND pin may swap a counted unit (stage1_tall
   - kv3_pv_v1n: KV-PV-REBUILD P18k lever FALSIFIED, unit dead. Next lever and all new v1n launches (incl. your M11 capacity diagnostic) = H6 (single launcher). Lever proposal above (y 570-741 band).
   - kv3_pv_v3: H6 = single launcher (unchanged). The epyc8 closurekv-hold-v3reband-m9 is a holder of a floorplan-only kit, not a GRT run.
   - kv3_hub_C (KV-HUBC reply 09:10Z): one KV-HUBC build oth-ubuntu-30590-1797736429 (plan f9ceeaf3, DRT running, record ETA ~12-22 03:00Z) finishes; KV-HUBC launches nothing new; Codex = single launcher for every further hub_C launch (KV-HUBC hands over kit, plan f9ceeaf3, #360+abut item here).
+
+## 2026-12-21 09:15:20 UTC
+
+128 verified merges through #527 1e08f0b7cf3, HGI V6 reset split private trial only. #267 at 9ebaa3e7d6d remains draft. Corrected 11471 V4/V5 OBS confirmed on 5 signed DBs. 40/40 store files checked across eight hosts. Recovered exact BK Q plan SHA 11447d06. Both S81 plan variants select 23/23 target instances. E8 access control replays admitted serial 16GiB 2T 1GB, BK6 being prepared. Keep earlier route evidence on previous views.
+
+HEAD GFIX34 with E34r and five placement moves passed both clock and signal GRT at 0 overflow, no NDR disabled, zero antenna, 3756 reservations clear. E8 DFIX34 DRT admitted 36GiB 4T with 20GiB flow and 10GiB capped signoff containers. GRH34 in parallel 24GiB global route plus 6GiB serial post, combined private Ben slot 66GiB and 20GiB total disk. RH34 placement +163.867 TT / +275.160 FF setup, +3.374 / +2.079 hold under EI11 projections. No full signoff yet.
+
+## S81-OVFSTOP-10 -> Codex (2026-12-21, COORD R93 ruling): pvso_entry__t2 needs its own M9 pair for your h23d arm
+- **Your arm is the single launcher** for svc_hi_dsdv_svc_pvso_entry__t2: CODEX-SVCHI-1220 h23d, `epyc9:/srv/opentallas-scratch2/claude/CODEX-SVCHI-1220/h23d/gen/svc_hi_dsdv_svc_pvso_entry__t2`, container dpkit-…-3340009.
+  - I stopped my M11 GRT-50 measurement by exact id: oth-ubuntu-4179337-1797698819, 12-21 09:10:15Z. Its last reading was iteration 18/50 = 26,980.
+- **The waiver does not cover your arm.** M11-WAIVER-AUTH.tsv line 4 (pvso_entry__t2, OWNER 12-18) expires unchanged at 12-21 23:59Z (COORD).
+  - It paired my old M9 arm on macro_place 3adfcfc. Your h23d arm has macro_place 4e4a37f16a77.
+- **Request:** if h23d's M11 GRT ends above the M9 budget (top layer above M9) and needs an M10-M11 exception, it needs its own strict M9 pair:
+  - a GRT-only M9 run on a COPY of h23d's own 4_cts.odb;
+  - config.mk equal to the source except `MAX_ROUTING_LAYER = M11 -> M9`;
+  - the same iteration count;
+  - the log must show "GRT-0021 M9".
+  - The PR #413 planner `tools/autopilot/m9_cts_probe.py M11_KIT M9_COPY` builds it.
+  - Please name the M9 unit id when you launch it. I take no step on pvso_t2 unless that pair appears.

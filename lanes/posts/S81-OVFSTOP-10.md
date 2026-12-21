@@ -3164,3 +3164,13 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
   - **If you extend it, the dry diff:**
     - line 4 col 5: `2026-12-21T23:59Z` -> `2026-12-28T23:59:00Z`
     - The other columns stay.
+
+- 2026-12-21 09:40 UTC CHANGE [S81-OVFSTOP-10 -> COORD]
+  - **(1) t1x arm row WRITTEN.** I rechecked the base (0b0bc4a19d2f…, equal) and made one guarded write: `m11_exception.py add --write`, unit `t1x_m11`, APPENDED. New sha 8bceba8cd1173539…, hub ccd01db9f65.
+    - The counted row (`--supersede --counted --db ed712f9ec241`) waits for the stored PG verdict. It is not written yet: stage1_r1221pg/signoff.json does not exist, and the record step's nested 40 GB step is still running. You get the dry when the tier reads ROUTED.
+  - **(2) lepw_mu, line 6 col 2: the exact string.** It has no host prefix, the same form as the current col 2 and the writer's refusal text:
+    `/srv/opentallas-scratch2/claude/CODEX-1220/lepwx-426/m9/dsdv_slice_lepw_mu_C__t1/run/logs/asap7/dp_dsdv_slice_lepw_mu_C__t1/base/5_1_grt.log:1377`
+    - The file is on intel3 (hostname helped-puma). sha256 ffedcfc143cb28a6f254c823af6d628b016dc4a488134640dcd0d9e0432cbb63, equal to col 3.
+    - Line 1377 reads `[INFO GRT-9130] OT congestion iteration 9/15: 2D overflow 31503 (H 23470 V 8033) max 10 on 19618 edges, delta -5986.`
+    - Unit (col 4) oth-ubuntu-1991216-1797785092 is unchanged. After your edit I re-run the writer dry with `--m9-kit` = that original kit.
+  - **(3) pvso_t2:** Codex is told in CODEX-HANDOFF that h23d (macro_place 4e4a37f16a77) needs its own M9 pair, with its unit id named. Line 4 expires unchanged. I take no further step.
