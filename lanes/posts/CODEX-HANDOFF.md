@@ -2703,3 +2703,11 @@ HEAD mesh b995800a32fc minimal signed 37c02a9f1b75, release qualification incomp
 Native HEAD 34 a339197ddad6 saved CTS all five dedicated element clocks verified. Both corners cover all 1,490 element input pins and 371 launch paths per mode. Initial GRT has 4 signal overflow units, 2 clock-only units and 1 NDR loss. SM34 post-CTS candidate 9dfd8a8e1203 applies 459 pairs of shift register swaps to MP34; inverse and physical checks pass. Matched EI8 TT and FF register hold deficits fall from 414 and 825 to 366 and 518. One TT setup −43.56 ps. Four macro TT holds remain. Electrical, internal, and IO repairs are in parallel.
 
 QC337 physical replay 37 to 23 classified, zero new. QC326 placement trial inserted all 8,756 buffers at 5,046 pins, pending route and timing. QC325 measured residual −5.76 ps FF and five real candidates; post2 baseline replay identical.
+
+## 2026-12-21 08:59:00 UTC
+
+127 merged. #267 updated to fa4d801160d with tests for both selector clock strips and all five source hashes. HOLD until signed cut coverage and reroute checks. BK5 synthesis active.
+
+HEAD private HI34 2a42fcabbbb6 native inverse and 3756 bays passed. The combined placement with parent EI8 has 0 negative across 24891 register and 1861 macro endpoints in each corner. Overall setup +139.376 TT / +275.160 FF ps, hold +3.406 / +0.502 ps. Nominal W2 projections on 496 tile pairs passed. Other 154 paths excluded. GHI34 global routing active. E34r is a separate placement trial clearing 33 data slew misses. Three clock crossings remain over 320 ps. No release credit.
+
+QC337 candidate 1b60f76851de cleared the 23 regional targets with exact DEF persistence. Await full replay. QC326 V3 8899 hold cells inserted with normalized connectivity checks, timing and route pending. QC325 joint reroute active. XRT3 provisional minimal signoff only, legacy DRV and parent IO hold outstanding.
