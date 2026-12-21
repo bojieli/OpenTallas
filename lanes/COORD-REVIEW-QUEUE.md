@@ -86130,3 +86130,14 @@ Action: wait for that F to end, move so/, r1/rb and sobase2 aside (so_failed1, r
 - 14:22 DIE-QC epyc14 scratch2 free 1636 GB, falling -33 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-21 14:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81 owner] s81/col_h9_r0_p6__t1__pvea45abf3 signed but not counted for 18.6 h: missing gate merged-GDS DRC FAILED (not pending: needs a new build) (FAIL 2026-12-21 record dc518b36ac80: 34 new markers at hard cores {'V4.S.1-2-3': 31, 'M4.W.3': 2, 'V4.M5.AUX.2': 1}; landing check: 0 parent shapes on a macro p); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-21 14:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81 owner] s81/col_h9_r0_p6__t1__pv9da72aa7 signed but not counted for 16.0 h: missing gate merged-GDS DRC FAILED (not pending: needs a new build) (FAIL 2026-12-21 record d144f6dfa77e: 34 new markers at hard cores {'V4.S.1-2-3': 31, 'M4.W.3': 2, 'V4.M5.AUX.2': 1}; landing check: 0 parent shapes on a macro p); table lanes/UNCOUNTED-SIGNED.md
+- OPS-LANE 14:24 PST trend: intel3 scratch2 292093 MB.
+- 2026-12-21 14:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 170G; epyc14 77% 1.6T; epyc9 83% 1.3T; epyc10 93% 588G; epyc7 53% 3.5T; intel3 92% 286G;
+# UNIT-FAIL 2026-12-21 14:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: codex-bays51.service,codex-check51.service,codex-truth49.service,codex-truth51.service,codex-wire51.service
+epyc9: ok
+epyc10: ok
+epyc13: codex-v3-c10-guard.service
+epyc14: ok
+intel3: codex-dsdv-t8-direct-1220.service
