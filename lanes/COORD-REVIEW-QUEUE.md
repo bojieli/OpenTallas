@@ -84136,3 +84136,120 @@ QC328 COMBO13 ROUTE epyc13 96G 16T 584e8abbb72e9c2587eb3b1d7e465de1d8aa35610e210
   intel2 | 360 / 1007 | 275 | 226.36 / 112 | ? / ? | -
 - OPS-LANE 08:05 PST trend: epyc10 scratch2 597760 MB (floor 50 GB), epyc14 scratch2 1671431 MB (floor 150 GB).
 - 2026-12-21 08:05 PST HOST-REPORT 2026-12-21 08:05 | tolera L217.38/112 units0 free276G | loved- L22.87/96 units12 free3551G | outgoi L20.90/96 units24 free187G | renewe L41.00/96 units34 free1189G | civil- L13.41/96 units20 free584G | mighty L37.64/96 units50 free2495G | exact- L9.07/96 units29 free1633G | helped L36.52/112 units21 free229G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+# REVIEW PR #589 + #590 (lane TOOLFIX-PR), independent review for COORD, 2026-12-21
+Reviewer: independent, read-only. Nothing pushed, merged, committed or commented on GitHub.
+Method: each head extracted with `git archive` into `/home/ubuntu/.claude/jobs/7fb75b18/tmp/rev589_590/pr589|pr590`
+(trees deleted afterwards). Only the touched test files were run, plus my own scratch probes. No build host touched
+(intel2 only to read / write the posts). No process stopped by pattern.
+Labels: EXTRACTED = I ran it / read the exact line. ESTIMATE = reasoned from code, not run. NOT MEASURED = needs hub data.
+## 0. FIRST: both PRs were MERGED while this review ran (EXTRACTED, `gh pr view`)
+| PR | state | merge commit | merged at (UTC) | by | reviews on the PR | main == head I reviewed |
+|---|---|---|---|---|---|---|
+| #589 | MERGED | 912d83aeed84 | 15:53:44 | bojieli | 0 | yes: blob ids of signoff.py, test_signoff_stage1.py, test_stage1_die_bundle_heal.py, routed_tier_check.py equal to 65fdb619a687 |
+| #590 | MERGED | a457e0120c8e | 15:55:36 | bojieli | 0 | yes: blob ids of m11_exception.py, test_m11_exception.py equal to 58ba49f98171 |
+So this is a post-merge audit of what is in main. Who pressed merge (owner or a lane on the shared login): NOT MEASURED.
+| PR | Verdict | One line |
+|---|---|---|
+| #589 | **APPROVE** | F1 absent, F2 fixed and healed by both healers, failure is loud, 0 of 62,500 generated cases give ROUTED to an unbound verdict. 5 notes, none blocking |
+| #590 | **APPROVE** | 34 bad names x 2 machine names all refused before any reader exists; list equals the three fleet lists today. 5 notes, none blocking |
+One incident of mine, stated plainly (the same trap as the last review, with a different cause): my first test run started a
+real `/usr/local/bin/ot-heavy --mem 40 -- docker run` on this machine although `tools/conftest.py` WAS in the extract.
+Cause: without the repository's `pyproject.toml` pytest takes `tools/die_plan` as rootdir and does not load the parent
+`tools/conftest.py` (FLEET-GUARD). It waited about 2 minutes in admission, was never admitted (no new line in
+`/var/tmp/ot-heavy/admit.log`), and ended when I stopped my own background task by its task id. Nothing left. With
+`pyproject.toml` added the guard loads ("11 real fleet tool start(s) replaced by a failing stub"). The test that does it is
+`test_signoff_stage1.py::test_routed_record_passes_export_predicate_and_is_never_signed` (not touched by this PR; it passes no
+`docker=` and DRC-truth is on by default). Lesson for the next reviewer: extract `pyproject.toml` too, and check with
+`--trace-config` that `tools/conftest.py` is registered before the first run.
+---------------------------------------------------------------------------------------------------
+## PR #589: loud failure + `routed_tier_check.py` mandatory bundle member
+Baseline at 65fdb619a687: `test_signoff_stage1.py` + `test_stage1_die_bundle_heal.py` 22 passed (EXTRACTED).
+- N1 `kit_resume.BUNDLE_RE` is worked around, not fixed. Still never listed by kit_resume after this PR (EXTRACTED):
+  `pg_connectivity.py`, `pg_connectivity.tcl` (those two are added by the STAGE1_PG special case, kit_resume.py:1258-1259),
+  and **`pg_fast.py`, `pg_uf.cpp`, `die_bays.py`, `die_real_block_check.py`: never healed in a resumed kit.** Fix: read the
+  tuple with `ast` as kit_flow_refresh does; then the placement rule and its comment (signoff.py:418-419) can go.
+- N2 Inert under my mutation R5 (the helper builds the candidate with the PG result's own sha instead of the scan sha): GREEN.
+  The existing "other database" fixture is saved only because its evidence names the record database. Add one case: PG sha
+  of another database + evidence that names NO database -> NOT-ROUTED. (The real code refuses it: covered by the fuzz.)
+- N3 Inert under R4 (verdict gate widened to any PASS-WITH-* verdict): GREEN, harmless: `fresh_die` refuses a non-die verdict
+  again inside the predicate (routed_tier_check.py:69). Only the "unavailable" text would then also appear for a rail verdict.
+- N4 Old notes still open: an unbound verdict's reason is `pg_connectivity: PASS-WITH-DIE-OBLIGATION` with no word why
+  (measured in the kit; say "not bound to this database"); the docstring of `stage1_record` (signoff.py:4874) still says
+  "PG PASS"; PASS-WITH-BLOCK-RAIL-OBLIGATION is still NOT-ROUTED at stage 1.
+- N5 `margin_report.BUNDLE` (tools/die_plan/margin_report.py:93-94) is built from SIGNOFF_BUNDLE, so it now also carries
+  `routed_tier_check.py`. The file exists in tools/die_plan; ESTIMATE harmless. Untouched tests that use the list
+  (test_pg_fast.py:64-89, test_common_flow_src.py:55-59, test_face_guard_isolated_helpers.py:21-25, test_signoff_bundle.py:10,:103)
+  build their directories from `signoff.SIGNOFF_BUNDLE`, not from a literal; ESTIMATE still green (not run: not touched).
+### Mutations, #589 (scratch copy; file restored, sha256 compared equal)
+| # | Mutation | Result |
+|---|---|---|
+| A1 (author) | verdict gate removed | RED test_other_verdicts_never_report_an_unavailable_bound_check |
+| A2 (author) | loud failure back to silent False | RED test_unavailable_bound_check_fails_loudly |
+| A3 (author) | predicate bypassed, always bound | RED test_die_obligation_unbound_is_not_routed |
+| A4 (author) | reason dropped | RED test_unavailable_bound_check_fails_loudly |
+| A5 (author) | wrong module name | RED test_die_obligation_bound_is_routed_and_matches_export_predicate |
+| A6 (author) | fresh_die dropped | RED test_stage1_requires_current_die_proof_and_matching_scan |
+| A7 (author) | member removed from SIGNOFF_BUNDLE | RED test_standalone_bundle_stage1_die_binding |
+| A8 (author) | member moved to OPTIONAL | RED test_predicate_is_a_mandatory_bundle_member |
+| A9 (author) | STAGE1_DIE_BUNDLE tolerance removed | RED test_a_running_kit_without_the_predicate_still_starts |
+| A10 (author) | member placed after the first `)` | RED test_predicate_is_a_mandatory_bundle_member |
+| R1 | member left early, a comment holding `)` put before it | RED test_predicate_is_a_mandatory_bundle_member |
+| R2 | stderr line removed, reason kept | RED test_unavailable_bound_check_fails_loudly |
+| R3 | unavailable check returns bound | RED test_standalone_bundle_stage1_die_binding |
+| R6 | tier accepts the verdict when the check is unavailable | RED test_standalone_bundle_stage1_die_binding |
+| R7 | generation tolerant too | RED test_a_running_kit_without_the_predicate_still_starts |
+| R4 | verdict gate widened to any PASS-WITH-* | GREEN: inert, harmless (N3) |
+| R5 | candidate uses the PG result's own sha | GREEN: INERT (N2, test gap) |
+### Count at the next publish, #589
+- ESTIMATE: **0 added, 0 dropped.** Records are write-once; the tally reads `record_meta` (not touched: a bound die verdict
+  is still power NO-EVIDENCE there unless the sha is the one ruled sha or a PWR-PRECHECK sidecar covers it); the exporter's
+  predicate text is not changed by this PR.
+- What changes: kits generated after the rt promotion always carry the member (generation now fails without it); a
+  refreshed / resumed kit gets it from the healers; a new bound die record is tier ROUTED and spooled at once. It is still
+  not counted until the record_meta question (B2 of the first review) has a COORD ruling.
+- Counted units that carry the die verdict today: NOT MEASURED (hub records).
+---------------------------------------------------------------------------------------------------
+## PR #590: m11_exception.py `--launch-host` allow-list
+Baseline at 58ba49f98171: `test_m11_exception.py` 187 passed (EXTRACTED).
+- N1 Drift: `test_launch_hosts_are_the_hub_and_the_build_hosts` repeats the literal, so a host added to or removed from the
+  fleet lists is not noticed here. Replace it with the two assertions of point 6 (they pass today): equal to
+  `auto_export.HOSTS` plus the hub name, and disjoint from `host_caps.TERMINATED_HOSTS`. A test-only import keeps the tool standalone.
+- N2 Still inert (N2 of the re-review, not folded in): mutation R2 (case and trailing dot normalised before the check) is
+  GREEN. Add `INTEL3`, `intel3.` and `TOLERANT-SWINE` to the refused list of the test. The shipped code refuses all three (point 2).
+- N3 The `--launch-host` help text (:1533) should say "one of LAUNCH_HOSTS".
+- N4 The local branch (:1139) is reachable only where the machine's own name is in the list: today the hub
+  (`tolerant-swine`). A build host's own name is not its alias (the record of the reported case is
+  `otrun-helped-puma-...`), so the tool run ON a build host for its own records must ssh to its own alias (ESTIMATE: fails
+  on hosts with no outward ssh, loudly, REFUSED SSH). Run it from the hub, as the docs imply.
+- N5 Unchanged limit, stated in the file's LIMIT paragraph: the list is a list of ssh aliases, and a machine that is itself
+  named like a fleet host reads its own fixed directory. 9 names now instead of the hub alone; detective control (host, path, sha in the row).
+### Mutations, #590 (scratch copy; file restored, sha256 compared equal)
+| # | Mutation | Result |
+|---|---|---|
+| A1 (author) | allow-list check off | RED test_launch_host_outside_the_fleet_is_refused_and_never_contacted[localhost] |
+| A2 (author) | epyc11/12 added to the list | RED ...never_contacted[epyc11] |
+| A3 (author) | intel3 dropped from the list | RED test_launch_identity_across_distinct_hosts[ok] |
+| A4 (author) | own-host local branch off | RED test_local_launcher_uses_fixed_dir[epyc14] |
+| A5 (author) | injected reader ignored | RED test_injected_launch_reader_is_used_and_must_match_the_host |
+| A6 (author) | reader host check off | RED same |
+| R1 | own hostname accepted beside the list | RED ...never_contacted[client-node] |
+| R3 | list check after the reader is built and asked | RED test_record_only_on_launch_host_binds_and_prints_its_sha |
+| R4 | `localhost` added to the list | RED ...never_contacted[localhost] |
+| R5 | epyc6 and intel1 added to the list | RED test_launch_hosts_are_the_hub_and_the_build_hosts (the literal only) |
+| R6 | prefix match instead of membership | RED ...never_contacted[epyc99] |
+| R7 | hub alias intel2 dropped | RED test_launch_hosts_are_the_hub_and_the_build_hosts (the literal only) |
+| R8 | launch reader uses the `~` status dir | RED test_local_launcher_uses_fixed_dir[epyc14] |
+| R2 | case / trailing dot normalised before the check | GREEN: INERT (N2) |
+### Count at the next publish, #590
+- ESTIMATE: **0.** No count path reads this tool; a waiver row admits an M11 arm build and is labelled not counted.
+---------------------------------------------------------------------------------------------------
+- Both PRs are already in main (merged 15:53 and 15:55 UTC, no review on either PR); main's files equal the heads reviewed here.
+- #589 APPROVE. F1 gone, F2 fixed: both healers bring the member to a real kit and the healed kit gives ROUTED on a bound
+  verdict; generation fails without it, a running kit goes on and fails loudly on the die verdict only. 0 unbound ROUTED in
+  62,500 generated cases. Follow-up worth one small PR: read the tuple with `ast` in kit_resume (4 members are still never
+  healed there), plus the one missing fixture (N2).
+- #590 APPROVE. Every bad name refused before any reader exists; HOME is never used. Follow-up: tie the list to
+  `auto_export.HOSTS` in the test (N1) and add the case variants (N2).
+- Next publish: 0 counts added or dropped by either PR (ESTIMATE). The record_meta tally rule still needs the COORD ruling.
+- Reviewer trap, hit again: `test_signoff_stage1.py` queues a real `ot-heavy` job unless `pyproject.toml` is in the extract too.
+- OPS-LANE 08:05 PST epyc13 canary 256 MB dsync: 1.310373332 s
