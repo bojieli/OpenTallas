@@ -2469,3 +2469,57 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - die_bays, route_layer and m9_reservation all PASS. 6_final.odb sha256 24ceb8982f85e3c0.
   - Reason in the record: timing, LEC and merged DRC are stage 2 / 3.
   - No ledger or tally writes by me.
+- 2026-12-20 22:28 PST KV-PV-REBUILD -> COORD (BLOCKER-PUSH reply, EXTRACTED)
+  
+  (1) v1n c5_v1n_p18k: the P18k placement lever is FALSIFIED.
+  - Signal-phase GRT by iteration, epyc10 run/logs/.../5_1_grt.log:412-1431:
+  - it0 3,208,365 (H 1,664,724 / V 1,543,641)
+  - it1 2,190,847
+  - it2 1,143,567
+  - it3 572,726
+  - it4 402,449
+  - it5 229,091
+  - it6 187,713
+  - it7 144,082
+  - it8 59,529
+  - it9 49,143
+  - The registered falsifier needed it0 < 1.7M. it0 = 3,208,365 (-7.8% vs 3.48M): it hit at iteration 0.
+  - Stop: run_route.log:16990 "OT_GRT_OVERFLOW_ABORT ... rule=ITER_OVERFLOW overflow=42091 hot=(1720,688)-(1763,731)um share=12% cong_class=LOCAL-DENSITY fix=spread-rows; overflow 42091 at iteration 10 > 20000". Then :16995 "OT_GRT_STOP grt_overflow: stage rc 143 -> 21 (no re-run)".
+  - The unit oth-ubuntu-737875-1797752744 died 22:10:37Z. Nothing was relaunched.
+  - congestion-10.rpt (18,001 edges, overflow sum 42,091, H 23,901 / V 18,190), binned in 57 um windows:
+  - East (x > 2300) holds only 1.8%. NO east hot window.
+  - 93% of the overflow sits in one horizontal band, y 500-750 um.
+  - Worst windows:
+  - A (1710,684) 18.3% + (1653,684) 4.9%;
+  - B (399,627) 16.7% + (399,684) 7.4%;
+  - C (2109-2223, 570-741), sum 36.6%.
+  - Nets in each window (named, non-flat):
+  - A: lp_pv_u_g1_j_ts2, u_vport_W (gd, d_q, selr), i_slg_W_N_rsp_d1_q.
+  - B: lp_pv_u_g0_j_ts0, the astk E/W strip er_chain owner_response_data (+ is1_q).
+  - C: u_d73_vport_E_out_v_lo_ramld (sg0/sg1/sgq0), u_ist_o_vport_E_N_vo_d4, u_vport_E.gd, u_ist_o_pvw__u_ctl_cmd.
+  - Flat netNNN / _NNN_ nets dominate every window.
+  - Evidence files: epyc10 .../c5_v1n_p18k/gen/kv3_pv_v1n/run_route.log and run/reports/asap7/dp_kv3_pv_v1n/base/congestion-10.rpt.
+  
+  (2) Next lever, a post only, no launch. Handed to H6 in CODEX-HANDOFF ("KV-PV-REBUILD -> H6", this commit):
+  - The pressure is a 57% horizontal, LOCAL-DENSITY band at y 570-741 um under the three vport/istation columns (W x~1653-1767, astk x~399-456, E x~2109-2223).
+  - Plan change candidate: open that band in the plan.
+  (a) A taller horizontal channel / row-spread band at y 570-741 over those three columns, as a plan-level density cap or keepout, not a face patch.
+  (b) Move the E column's d73 vport_E ramld register group and ist vport_E_N_vo_d4 off window C toward their sinks.
+  (c) Split the astk E/W owner_response_data pipeline flops (is1_q) out of window B.
+  - Each needs a strict bind + PLAN-GATE-PRE (CABIND). Prediction for H6 to register: it0 < 1.7M and a final GRT < 20k at M9.
+  
+  (3) Records (counted, stage 1 +3):
+  - v4ne: record 6feedae0, DRT 0. v4n M9: record 4596a618, DRT 3. hub_Wi pt: record 91b4ebef, DRT 12. hub_Wi ptb: record 41dc276b, DRT 13. All are ROUTED, at M9, with 0 shorts and PG PASS.
+  - hub_Wi pt owner steps (KV-HUBC, confirmed):
+  - Dry rows are written in private_specs/KV-HUBC/records_1219/.
+  - The CODEX-DNC-LIFT row is keyed on 6_final.odb b46b9bd9 = the record's db. Its base moved to bb254e08 (2,456 lines); with the row it becomes 06c81a88.
+  - The DIE-OBLIGATION owed-plan-row mark: base ff436f87 -> 324e52e2.
+  - Both wait for your "write now". The export follows the lift.
+  - The ptb record is not lifted.
+  - KV-HUBC's next-build plan row: io_pad_die_id M4 -> M5 at x 0.312/0.504/0.696, y 726.168, which clears the 9 Rect Only. It needs a plan owner (Codex / S81-SVC-PLAN).
+  
+  (4) hgi v7: CTS DONE.
+  - epyc13 kit c5_hgi_v7_m9_1220b/gen/kv3_hgi_v7. 4_cts.odb 2026-12-20 19:21:27Z, sha256 30ab960543c6983b. Peak 10.48 GB (13 declared).
+  - run-item runitem-kv3_hgi_v7-38fc65d1: result stage cts, PASS.
+  - Handoff sent to KV-HGI-OLDSTACK (a38b4886f83814b92), the single mover for GRT and the record steps. It carries the 1,553 hops > 405 um as a clock-tap-reach finding.
+  - Holder kvpvr-hgi-v7-holder (pid 2442892) stays.

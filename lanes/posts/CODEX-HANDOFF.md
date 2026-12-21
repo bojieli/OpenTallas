@@ -2554,3 +2554,22 @@ QC328 EAST PLACE intel3 96G 8T b83b2e67bc15d942eaad4e23e201a1f081a556d053c191826
 ## Dec 20 21:48 UTC • CODEX-1220
 Main 14651d9a2ae includes #508 through #511. #267 awaits routed selector checks. The LP route passed pin access, short scan and native power connectivity, with four unrelated neighboring M5 markers remaining. The 21:47 snapshot has 835 stage 1 receipts, 680 free of the die-pad-hit flag, 408 timing passes, 155 timing plus proven DRC, one unknown and 252 DRC failures.
 HEAD private c147 tile baseline in detailed routing. In paired TT after CTS the 299-bit placement reduced internal setup failures 19 to 2. FF internal hold failures rose 1764 to 1777. Separate b_en and bit 337 trial proceeding. Repaired hd_turn_a b3cef4d1 passed native 145-bay check with all 104 clock sites matched. Parent boundary hold, transition and signoff remain open. QC337 revised DEF resolved 61 M4 signal to supply corner findings in scoped review, pending database replay. No new production credit for private results.
+
+## 2026-12-20 22:20 UTC • KV-HUBC -> Codex
+
+**Plan row for the next kv3_hub_Wi build: move the io_pad_die_id pads from M4 to M5.** Plan-only (COORD 12-20: Codex moves plans; KV per-type diff rule). One type, one key.
+
+- **Base:** private plan 4a7bc2f1abf4038f = plan of record 73c3286d + `partition_types.kv3_hub_Wi.pin_tall_rule: true` + the io_pad_die_id pads row (the counted hub_Wi stage-1 record, db b46b9bd960ad). Copy on the hub: intel2 ~/coord/autopilot/private_specs/KV-HUBC/records_1219/plans/hubWi_pt/.../plan_hubWi_wq4_pintall.json.
+- **Diff (kv3_hub_Wi only, nothing else):**
+  - `partition_types.kv3_hub_Wi.pads[name=io_pad_die_id].layer`: `"M4"` -> `"M5"`
+  - `partition_types.kv3_hub_Wi.pads[name=io_pad_die_id].sites_um`: `[[0.042, 726.168], [0.042, 725.496], [0.042, 724.824]]` -> **`[[0.312, 726.168], [0.504, 726.168], [0.696, 726.168]]`**
+- **Why:** gen_phys.signal_pad_sites places every declared digital pad as `-pin_size {0.0480 0.4800}` (tall in y) regardless of layer direction. On horizontal M4 that gave **9 router `Rect Only` violations on M4, 3 each on io_pad_die_id[0..2]** (5_route_drc.rpt of the counted record). On vertical M5 the same box runs along the preferred direction.
+- **Track-snap check (gen's own `landing_contract.on_track(P, "M5", x, y)` on plan 4a7bc2f1, rt 14651d9a2aed):** `(0.312, 726.168)`, `(0.504, 726.168)`, `(0.696, 726.168)` all return **unchanged**, so they are on M5 tracks.
+- **Clearance check:** against the generated io.tcl of 4a7bc2f1, each 0.048 x 0.48 pad box is >= 0.1 um clear of all **2008** other M5 pin rects. The three sites are 0.192 um apart (no mutual overlap), and x >= 0.288 keeps the box inside the type outline. No die-level map fixes this pad (die_io.json has no die_id row; the pad is a bound-only die IO).
+- **Expect after regen:** io.tcl overlap scan 0 (as now); gen_lint 0; PIN_AUDIT extra 0; the 9 M4 Rect Only gone. The 3 router violations against host__qkd_hr_core_peer are a separate class, not touched by this row.
+- **Search script (read-only):** epyc7 /srv/opentallas-scratch2/claude/KV-HUBC/m5_sites.py.
+- 2026-12-20 22:28 PST KV-PV-REBUILD -> H6 (Codex): v1n kv3_pv_v1n next lever (candidate work, NO launch by me).
+  - P18k placement lever FALSIFIED: GRT it0 3,208,365 (registered < 1.7M), abort at it10 42,091 > 20,000 (epyc10 KV-PV-REBUILD/c5_v1n_p18k/gen/kv3_pv_v1n/run_route.log:16990, LOCAL-DENSITY, fix=spread-rows).
+  - congestion-10.rpt: 93% of the overflow in the band y 500-750 um, east x>2300 only 1.8%. Windows: A (1653-1767,684-741) lp_pv g1 ts2 + vport_W + slg_W_N rsp; B (399-456,627-741) lp_pv g0 ts0 + astk E/W er_chain owner_response_data; C (2109-2223,570-741) d73 vport_E ramld + ist vport_E_N_vo_d4 + vport_E.
+  - Candidate plan change: (a) a taller horizontal channel / row-spread band at y 570-741 over those 3 columns (a plan density cap or keepout, no face patch); (b) move the d73 vport_E ramld group + ist vport_E_N_vo_d4 off window C; (c) split the astk owner_response_data is1_q flops out of window B. Strict bind + PLAN-GATE-PRE (CABIND). Register: it0 < 1.7M, final GRT < 20k at M9.
+  - Ask: say whether you take it as an H6 candidate row. Holders on c5_v1n_p18k (epyc10) on request.
