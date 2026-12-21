@@ -33,6 +33,7 @@ import sys
 from pathlib import Path
 
 import cores as _CR
+import bound_macro_paths as BMP
 import schema as S
 from kit_fit import CORE_MARGIN_UM, kit_core_area
 import taps as T
@@ -11040,7 +11041,8 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     ring_a = ring_hold_obligation(P, tn)
     if ioh or ring_a:
         from io_hold_qualification import plan_digest
-        bud['io_hold'] = dict(mode='sender_min',plan_sha256=plan_digest(P.raw),requires_parent=True)
+        parent_raw = getattr(P, "io_hold_parent_raw", P.raw)
+        bud["io_hold"] = dict(mode="sender_min", plan_sha256=plan_digest(parent_raw), requires_parent=True)
         if not ioh:
             bud['io_hold']['kind'] = 'ring_hold'
         if ioh and io_hold_mode(P, tn) == 'plan_demand':
@@ -13393,6 +13395,21 @@ def ft_hop_maxwire_um(t):
     return t.get("ft_hop_maxwire_um", FT_HOP_MAXWIRE_UM)
 
 
+def _bound_kit_plan(raw, kit_rtl, plan_path):
+    # Only the bound kit metadata receives promoted child inputs. The plan-only
+    # die emitter retains its original parent declarations and tie values.
+    P = S.Plan(bound_parent_id_plan(raw, kit_rtl), plan_path)
+    # KW-FIX-1/S81PF 11-02 (default on): a bound kit places its plan macros by their bound netlist path (bind flattens
+    # u_r0.u_bn0 -> u_bound.u_u_r0_u_bn0); declared as the kit-only physical identity, receipt in each kit.
+    praw, macro_paths = BMP.project(P.raw, kit_rtl)
+    if macro_paths:
+        P = S.Plan(praw, plan_path)
+    # io_hold_parent hashes the die plan. Kit-only name projections can differ
+    # even with the same input plan when callers generate different type subsets.
+    P.io_hold_parent_raw = raw
+    return P, macro_paths
+
+
 def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_rtl=None,
                hold_ff_margin=HOLD_FF_MARGIN_DEFAULT, margins=None, skip_ir=False, max_wire_um=None, plan_path=None,
                rc_cal=True, master_slice=None, trial=False, gpl_plain=(), landing=None, hard_wrappers=(), cland_pinslot=(), bound_native_reset=(), private_clock_mesh=None,
@@ -13525,15 +13542,7 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
                                   emit_die_top=not (native_selected_only or
                                                     (land_decl_only and gtypes == [])),
                                   validate_types=types, typed_scope=bool(overlay_receipt))
-    # Only the bound kit metadata receives promoted child inputs. The plan-only
-    # die emitter retains its original parent declarations and tie values.
-    P = S.Plan(bound_parent_id_plan(raw, kit_rtl), plan_path)
-    # KW-FIX-1/S81PF 11-02 (default on): a bound kit places its plan macros by their bound netlist path (bind flattens
-    # u_r0.u_bn0 -> u_bound.u_u_r0_u_bn0); declared as the kit-only physical identity, receipt in each kit.
-    import bound_macro_paths as BMP
-    praw, macro_paths = BMP.project(P.raw, kit_rtl)
-    if macro_paths:
-        P = S.Plan(praw, plan_path)
+    P, macro_paths = _bound_kit_plan(raw, kit_rtl, plan_path)
     lands = None
     if landing is not None:    # DIE-HEAD-21: the same Landings write_rtl just validated -> per-type land_slots.json
         import clock_landings as CL
