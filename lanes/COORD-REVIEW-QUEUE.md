@@ -85526,3 +85526,4 @@ Result vs prediction: the clock-leaf EOL M2 marker and the M4 EOL pair marker ar
 - 2026-12-21 12:40 PST FLEET epyc8 disk 12:40 PST: 98% used, 171 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - OPS-LANE 12:43 PST trend: intel3 scratch2 281908 MB.
 - OPS-LANE 12:43 PST trend: epyc10 scratch2 602431 MB (floor 50 GB), epyc14 scratch2 1657983 MB (floor 150 GB).
+- 2026-12-21 12:45 PST NOTICE [NOPROG-WATCHDOG -> SIGN-QC-HEAD-R2] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/fz_real_1219_e10/pads1/mdrc (epyc10 oth-ubuntu-3635760-1797835367 run2, job 14.0 h): no new non-iteration log line for 13.4 h; last meaningful line 13.4 h ago (5/5 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-3635760-1797835367 <why>.
