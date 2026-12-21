@@ -83198,3 +83198,13 @@ HEAD trial 43 stage1 exited 0 with zero router DRC and PG / shorts pass, but ind
 E8 BK7B DRT started 14:09:56, mgd41 private merged DRC started 14:20:19, T1 staged behind age checks. S81 16/16 PINTRACK refusals cleared privately, all 79,136 M7 rectangles preserved, independent OT6 readback confirmed. E7 H22 placement admitted, hd_st_turn 172/172 measured exemptions verified. QC328 M2–9 signal overflow zero after assignment. E10 SPN47 conditional 28GiB/4T/10GB CODEX-HD-SPN-SPLIT-1221 behind prior work. No tally changes claimed.
 - OPS-LANE 06:24 PST epyc13 canary 256 MB dsync: .624954461 s
 - 2026-12-21 06:24 PST FLEET load table: 2026-12-21T14:24:49Z | intel2 202.59/112 322GB MemAvailable, disk 92% used | epyc7 41.65/96 659GB MemAvailable, disk 52% used | epyc8 22.98/96 781GB MemAvailable, disk 98% used | epyc9 24.43/96 740GB MemAvailable, disk 83% used | epyc10 17.31/96 660GB MemAvailable, disk 92% used | epyc13 42.34/96 633GB MemAvailable, disk 67% used | epyc14 19.11/96 633GB MemAvailable, disk 77% used | intel3 47.34/112 736GB MemAvailable, disk 93% used
+- 2026-12-21 06:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 207G; epyc14 77% 1.7T; epyc9 83% 1.2T; epyc10 92% 611G; epyc7 52% 3.6T; intel3 93% 242G;
+# UNIT-FAIL 2026-12-21 06:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: codex-dsdv-prepare-parent3.service,codex-dsdv-t1-e8-1221-bind.service,codex-dsdv-t1-e8-1221-bind2.service,codex-dsdv-t1-e8-1221-bind3.service,codex-dslew45.service,codex-elema-pair41.service,codex-elema-pair41b.service,codex-elema-viz41.service,codex-elema-viz41b.service,codex-elemb-time41.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: codex-dsdv-t6-between-1221.service
+intel3: ok
