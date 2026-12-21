@@ -242,6 +242,16 @@ def _spread(bank, want, dbu):
     return bank[sorted(selected)]
 
 
+def _metrics(run, moves):
+    """Measure emitted positions exactly in doubled DBU, including half-site centres."""
+    points = []
+    for n, x, y, w in run:
+        u, v = moves.get(n, (x, y))
+        points.append((2*int(u) + w, 2*int(v)))
+    lengths = [abs(x-u) + abs(y-v) for (x, y), (u, v) in zip(points, points[1:])]
+    return sum(lengths), max(lengths), sum(d*d for d in lengths)
+
+
 def refine(rows, orient, runs, pitch, origin, dbu, *, first):
     """Replan one accepted ordinary run, keeping every other reservation."""
     chosen = [r for r in runs if r[0][0] == first]
@@ -279,7 +289,7 @@ def refine(rows, orient, runs, pitch, origin, dbu, *, first):
         levels.append(np.asarray(points))
     levels.append(raw[-1:])
 
-    old = hops(baseline)
+    old = _metrics(run, prior)
     for _ in range(50):
         picks = route(target, levels)
         placed = np.array([level[k] for level, k in zip(levels, picks)])
@@ -296,10 +306,11 @@ def refine(rows, orient, runs, pitch, origin, dbu, *, first):
             used[v].update(footprint)
             edits.append((n, x, y, u, v))
         else:
-            new = hops(placed)
-            if new.sum() < old.sum() and new.max() < old.max() and new@new < old@old:
-                print(f"Refined {first}: {len(edits)} moves, length {old.sum():.2f} -> "
-                      f"{new.sum():.2f}, max hop {old.max():.2f} -> {new.max():.2f} um")
+            new = _metrics(run, {n: (u, v) for n, _, _, u, v in edits})
+            if all(a < b for a, b in zip(new, old)):
+                scale = 2 * dbu
+                print(f"Refined {first}: {len(edits)} moves, length {old[0]/scale:.2f} -> "
+                      f"{new[0]/scale:.2f}, max hop {old[1]/scale:.2f} -> {new[1]/scale:.2f} um")
                 return fixed + edits
             break
     print(f"Kept baseline for {first}")

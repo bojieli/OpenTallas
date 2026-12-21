@@ -344,3 +344,32 @@ def test_refine_invalid_selection_no_output(tmp_path, monkeypatch, kind):
     with pytest.raises(ValueError):
         main()
     assert not out.exists()
+
+
+def test_equal_total_length_does_not_count_as_progress():
+    from repeater_rows import refine
+
+    # A different summation order made equal lengths look strictly shorter in µm.
+    lines = ["G\t54\t270\t1000"]
+    lines.extend(f"R\t0\t{y}\t972000\t{y+270}\tR0" for y in range(0, 729001, 27000))
+    for x, y, right in [(232578, 378000, 332578), (551286, 189000, 651286),
+                        (518454, 594000, 618454), (166698, 81000, 283762),
+                        (316440, 108000, 416440)]:
+        lines.append(f"B\t{x}\t{y}\t{right}\t{y+120000}")
+    positions = [(105300, 0), (220914, 540000), (714744, 459000), (29808, 162000),
+                 (475362, 594000), (356292, 594000), (842562, 729000)]
+    boxes = [f"{x}\t{y}\t{x+324}\t{y+270}" for x, y in positions]
+    lines.extend(f"B\t{box}" for box in boxes)
+    lines.extend(f"W\t{box}\tw{i}" for i, box in enumerate(boxes))
+    args = load(lines + ["E", "END"])
+    baseline = solve(*args)
+    assert baseline and refine(*args, first="w0") == baseline
+
+
+def test_half_dbu_centres_and_large_squared_scores():
+    from repeater_rows import _metrics
+
+    run = [("a", 0, 0, 21), ("b", 1, 1, 22), ("c", 2, 0, 21)]
+    delta = 2*2_000_000_000 + 3
+    assert _metrics(run, {"b": (2_000_000_000, 1)}) == (
+        2*delta-4, delta, delta**2 + (delta-4)**2)
