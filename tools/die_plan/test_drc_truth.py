@@ -35,6 +35,49 @@ def test_planted_real_a_the_gap_is_not_filled():
 B_MARK = [100, 1000, 140, 1024]
 B_NEAR = [([100, 960, 140, 1000], "n1"), ([0, 970, 600, 1000], "n1"), ([0, 1024, 600, 1050], "n2")]
 
+# Exact final DRT box and matching DEF rectangles from kv3_hgi_v7,
+# ODB 57f831116cf6 / DEF c63f9db52435. Dimensions in nm.
+def test_class_b_hgi7_wide_supply_gap():
+    reset = "cland_raw_reset_out[0]"
+    near = [([6516, 326208, 1488396, 326496], "VDD"),
+            ([271621, 326544, 271675, 326576], reset),
+            ([271632, 326544, 271720, 326576], reset),
+            ([271681, 326544, 271727, 326576], reset)]
+    marker = mk("Metal Spacing", [271621, 326496, 271727, 326544],
+                "M6", ["net:VDD", "net:" + reset], near)
+    assert T.judge(marker)[0] == "REAL-CANDIDATE"
+    result = T.classify([marker])
+    assert result["class_b"] == 0 and result["real_candidates"] == 1
+
+
+@pytest.mark.parametrize("layer", ["M6", "M7"])
+@pytest.mark.parametrize("width,gap,artifact", [
+    (32, 31, False), (32, 32, True), (32, 48, True),
+    (33, 48, False), (160, 71, False), (160, 72, True),
+    (288, 48, False), (288, 72, True),
+])
+@pytest.mark.parametrize("run", [40, 106])
+def test_class_b_stack13_spacing(layer, width, gap, artifact, run):
+    # A 40 nm marker tests the merged-pad shortcut, 106 nm the table path.
+    def orient(a, b, c, d):
+        return [a, b, c, d] if layer == "M6" else [b, a, d, c]
+    for owners in (["net:a", "net:b"], ["net:b", "net:a"]):
+        m = mk("Metal Spacing", orient(100, 500, 100 + run, 500 + gap), layer, owners,
+               [(orient(0, 500 - width, 1200, 500), "a"),
+                (orient(0, 500 + gap, 1200, 532 + gap), "b")])
+        assert T.judge(m)[0] == ("ARTIFACT-B" if artifact else "REAL-CANDIDATE")
+
+
+def test_class_b_upper_metal_uses_merged_width_and_stricter_override():
+    # The wide strip is split along its width into two narrow rectangles.
+    wide = [[0, 0, 500, 32], [0, 32, 500, 64]]
+    slim = [[0, 112, 500, 144]]
+    assert not T.table_ok(wide, slim, "M6", 32)
+    assert not T.table_ok(wide, [[0, 136, 500, 168]], "M6", 73)
+    assert not T.table_ok(wide, [[520, 84, 800, 116]], "M6", 32)
+
+
+
 
 def test_class_b_pad_measured_alone_is_artifact_b():
     v, why = T.judge(mk("Metal Spacing", B_MARK, "M4", ["net:n1", "net:n2"], B_NEAR))

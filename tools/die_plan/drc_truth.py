@@ -116,18 +116,31 @@ def maximal(rects):
         lo, hi = merged_run(r, rects, True); out.add((lo, r[1], hi, r[3]))
         lo, hi = merged_run(r, rects, False); out.add((r[0], lo, r[2], hi))
     return {r for r in out if not any(o != r and o[0] <= r[0] and o[1] <= r[1] and o[2] >= r[2] and o[3] >= r[3] for o in out)}
+
+
+def _upper_spacing_nm(a, b, need):
+    """ASAP7 stack13 M6/M7 spacing table, in nm. The only PRL column starts at zero."""
+    # WIDTH is the shorter side of each merged rectangle. The larger width
+    # selects the row, regardless of which shape is the marker's first net.
+    # Keep borderline 33 nm and diagonal cases conservative when deciding
+    # whether to discard a marker. Nominal track width is 32 nm.
+    width = max(min(r[2] - r[0], r[3] - r[1]) for r in (a, b))
+    return max(need, 72 if width >= 33 else 32)
+
+
 def table_ok(A, B, layer, need):
     """merged maximal rectangles of two nets against the spacing table (PRL form on M4/M5)"""
     prl_layer = layer in ("M4", "M5")
     for a in maximal(A):
         for b in maximal(B):
+            spacing = _upper_spacing_nm(a, b, need) if layer in ("M6", "M7") else need
             dx = max(0, a[0] - b[2], b[0] - a[2]); dy = max(0, a[1] - b[3], b[1] - a[3])
             if dx == 0 and dy == 0: return False
             if dx and dy:
-                if dx * dx + dy * dy < (25 if prl_layer else need) ** 2: return False
+                if dx * dx + dy * dy < (25 if prl_layer else spacing) ** 2: return False
             else:
                 gap = dx or dy; prl = (min(a[3], b[3]) - max(a[1], b[1])) if dx else (min(a[2], b[2]) - max(a[0], b[0]))
-                if gap < need or (prl_layer and gap < 25 and prl <= 43): return False
+                if gap < spacing or (prl_layer and gap < 25 and prl <= 43): return False
     return True
 
 # LEF58_EOLKEEPOUT of the ASAP7 tech LEF on the upper layers: (EOL width < nm, backward, side, forward extension nm), CORNERONLY; M4/M6 run horizontal, M5/M7 vertical
@@ -232,7 +245,9 @@ def judge(m, need=MIN_GAP_NM):
         if len(runs) == 2:
             prl = min(runs[0][1], runs[1][1]) - max(runs[0][0], runs[1][0])
             mprl = (b[2] - b[0]) if horiz else (b[3] - b[1])
-            if prl > PAD_RUN_NM and gap >= need and mprl <= PAD_RUN_NM:
+            # On M6/M7 the via-pad shortcut cannot establish the width of a
+            # neighboring supply stripe. Require the full spacing table below.
+            if layer not in ("M6", "M7") and prl > PAD_RUN_NM and gap >= need and mprl <= PAD_RUN_NM:
                 return "ARTIFACT-B", "gap %d nm, merged parallel run %d nm, marker run %d nm = via pad" % (gap, prl, mprl)
             why = "gap %d merged run %d" % (gap, prl)
         if by.get(nets[0]) and by.get(nets[1]) and table_ok(by[nets[0]], by[nets[1]], layer, max(need, MINW.get(layer, 10 ** 6))):
