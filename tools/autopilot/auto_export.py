@@ -761,9 +761,9 @@ def unit(so, hint=None, counted=False, scan_hold=False):
                 if "1_synth.v" in fn:
                     files.append((dp, "1_synth.v")); have_f.add("1_synth.v"); break
     # TOOLFIX-E 12-21 (R94 item 25): a signed record must carry what the frozen ECO recipe needs once the kit directory is cleaned: constraint.sdc, sdc_lint.json, the kit's
-    # config.mk and the plan binding (kit_plan.json, kit_env_provenance.json).  All are small, so they go to the AGIdock record dir with the signoff json.  A signed export whose
-    # kit directory is still there but lacks one of them FAILS LOUDLY (err); a kit directory that is already gone only lists them as missing (kit_binding_missing).
-    # OT_EXPORT_KIT_BINDING=0 turns the failure into the listing.
+    # config.mk and the plan binding (kit_plan.json, kit_env_provenance.json).  All are small, so they go to the AGIdock record dir with the signoff json.  Missing files are
+    # LISTED (kit_binding_missing; the drain logs a KIT-BINDING line) and never block the export (OWNER: export never blocks waves).  OT_EXPORT_KIT_BINDING=1 makes it strict:
+    # a signed export whose kit directory is still there but lacks one of them FAILS (err, printed by a scan).
     kb_missing = []
     for f in ("constraint.sdc", "sdc_lint.json", "config.mk", "kit_plan.json", "kit_env_provenance.json"):
         if f in have_f:
@@ -775,7 +775,7 @@ def unit(so, hint=None, counted=False, scan_hold=False):
         else:
             kb_missing.append(f)
     o["kit_binding_missing"] = kb_missing
-    if kb_missing and not tier and inp.get("kit") and os.path.isdir(inp["kit"]) and os.environ.get("OT_EXPORT_KIT_BINDING", "1") != "0":
+    if kb_missing and not tier and inp.get("kit") and os.path.isdir(inp["kit"]) and os.environ.get("OT_EXPORT_KIT_BINDING", "0") == "1":
         o["kit_binding_fail"] = True      # a scan prints an errored unit only when it is lane-held or this: the drain then logs the skip with its reason
         o["err"] = "kit binding files missing (the frozen ECO recipe cannot repair this unit once the kit is cleaned): " + ", ".join(kb_missing); return o
     # LEC-R2 11-26 (P-LEC-PROOF-GAP sub-cause routed-LEC-not-exported; sle_hc0 cl38badc56 1a425d2f175f: its routed EQUIVALENT lec.json sat in the kit as
@@ -3224,6 +3224,8 @@ def drain(a):
                 return
             u.update(tier='ROUTED', drc_router=u.get('drc_count') if u.get('drc_count') is not None else u.get('drc'), drc_gate=mark)
             say('export-gate %s/%s: %s, exported as ROUTED, not signed' % (die, el, mark))
+        if u.get('kit_binding_missing'):
+            say('KIT-BINDING %s/%s: kit files not archived with the record (missing: %s); export not blocked (OT_EXPORT_KIT_BINDING=1 makes it strict)' % (die, el, ', '.join(u['kit_binding_missing'])))
         u.update(die=die, element=el, kind=kind, how=how, odb_sha=osha, shas=shas,
                  unit='%s__ax_%s' % (el, osha[:10]) + ('__r%s' % u['record'][:10] if u.get('supersedes') else ''),
                  src='%s %s:%s (%s, die by %s) R-MINIMAL %s TT %s FF %s LEC %s%s%s' % (

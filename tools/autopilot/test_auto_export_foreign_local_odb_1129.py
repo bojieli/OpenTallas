@@ -49,15 +49,13 @@ def probe_unit(tmp, so):
     return [json.loads(l) for l in r.stdout.splitlines() if l.startswith('{')][0]
 
 
-def test_foreign_host_record_with_local_odb_is_accepted(tmp_path, monkeypatch):
-    monkeypatch.setenv('OT_EXPORT_KIT_BINDING', '0')      # not about the kit binding files (test_auto_export_kit_binding_1221)
+def test_foreign_host_record_with_local_odb_is_accepted(tmp_path):
     so, odb = build(tmp_path)
     u = probe_unit(tmp_path, so)
     assert 'err' not in u and u['copy_of'] == 'other-host' and u['odb'] == str(odb.resolve())
 
 
-def test_carried_sha_matching_is_accepted_and_mismatch_is_skipped(tmp_path, monkeypatch):
-    monkeypatch.setenv('OT_EXPORT_KIT_BINDING', '0')      # not about the kit binding files (test_auto_export_kit_binding_1221)
+def test_carried_sha_matching_is_accepted_and_mismatch_is_skipped(tmp_path):
     good = hashlib.sha256(ODB).hexdigest()
     so, _ = build(tmp_path / 'a', carried=good)
     assert 'err' not in probe_unit(tmp_path / 'a', so)
@@ -72,8 +70,7 @@ def test_foreign_record_without_local_valid_odb_is_still_skipped(tmp_path):
         assert 'record of host other-host (copy)' in probe_unit(d, so)['err'], kw
 
 
-def test_probe_rule_equals_guard_sealed_return_rule(tmp_path, monkeypatch):
-    monkeypatch.setenv('OT_EXPORT_KIT_BINDING', '0')      # not about the kit binding files (test_auto_export_kit_binding_1221)
+def test_probe_rule_equals_guard_sealed_return_rule(tmp_path):
     """same accept/reject on the structural cases the guard decides (own_signed_records, foreign host record)"""
     import ot_delete_guard as g
     for i, kw in enumerate((dict(), dict(odb_present=False), dict(odb_inside=False), dict(symlink=True))):

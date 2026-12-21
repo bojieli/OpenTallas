@@ -37,8 +37,7 @@ def test_signoff_hook_spools(tmp_path, monkeypatch):
     assert len(list((tmp_path / 'sp').iterdir())) == 1
 
 
-def test_probe_scan_spool_hash(tmp_path, monkeypatch):
-    monkeypatch.setenv('OT_EXPORT_KIT_BINDING', '0')      # not about the kit binding files (test_auto_export_kit_binding_1221)
+def test_probe_scan_spool_hash(tmp_path):
     home = tmp_path / 'home'
     base = tmp_path / 'claude' / 'fable-fix-s81-x' / 'work' / 'base'
     base.mkdir(parents=True)
@@ -106,8 +105,7 @@ def test_infer_order_and_row():
     assert c[10] == 'RTX-FULL-AGI-META'
 
 
-def test_unit_carries_landing_evidence_and_view_pack(tmp_path, monkeypatch):
-    monkeypatch.setenv('OT_EXPORT_KIT_BINDING', '0')      # not about the kit binding files (test_auto_export_kit_binding_1221)
+def test_unit_carries_landing_evidence_and_view_pack(tmp_path):
     base = tmp_path / 'claude' / 'k' / 'work' / 'base'
     base.mkdir(parents=True)
     (base / '6_final.odb').write_bytes(b'\0' * (2 << 20))
@@ -130,8 +128,7 @@ def test_unit_carries_landing_evidence_and_view_pack(tmp_path, monkeypatch):
     assert '1_synth.v' not in got and 'views/m/gates.json' not in got and 'land_slots.json' in got   # big evidence stays rtx-pro only
 
 
-def test_unit_carries_the_sdc_the_record_was_timed_with(tmp_path, monkeypatch):
-    monkeypatch.setenv('OT_EXPORT_KIT_BINDING', '0')      # this test is about the SDC; the kit binding files have their own test (test_auto_export_kit_binding_1221)
+def test_unit_carries_the_sdc_the_record_was_timed_with(tmp_path):
     kit = tmp_path / 'claude' / 'k' / 'work'
     base = kit / 'base'
     base.mkdir(parents=True)
@@ -167,7 +164,6 @@ def test_legacy_record_shas_cover_empty_record_rows(tmp_path):
 
 
 def test_unit_carries_kit_routed_lec_and_sidecar_row(tmp_path, monkeypatch):
-    monkeypatch.setenv('OT_EXPORT_KIT_BINDING', '0')      # about the LEC proof; the kit binding files have their own test (test_auto_export_kit_binding_1221)
     """LEC-R2 11-26: a kit's lec_routed*/lec.json (EQUIVALENT, not older than 6_final.v) travels as lec.json; INDEX-LEC.tsv row carries its sha"""
     import hashlib, time
     base = tmp_path / 'claude' / 'k' / 'work' / 'base'
