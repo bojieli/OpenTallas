@@ -1491,3 +1491,10 @@ REDO COST (Codex ECO on plan-of-record pins), two options:
 - The one real marker (M2 Lef58EolKeepOut, box [21969,796860,21978,796878]) has a single net u_cland_t_i/u_ring.dch[6].u_dsel/g_srep.dr[1][0]: same-net, own-metal-cover class. There is no partner net.
 - Amended recipe: B' real_nets.py = frozen single-net rip + reroute of that one net; every other net frozen, no cells. The remaining steps (netcount gate, netdiff thaw check, merged route_bind, production re-sign, judged sweep) are unchanged.
 - PREDICTION and FALSIFIER unchanged, plus: if the reroute reproduces the same-net EOL marker (real still 1), stop and report; no second try without COORD.
+
+## 2026-12-21 07:4xZ SIGN-QC-HEAD-R2: hd_lep0N_w label (COORD, DIE-LEP-PAIR-1221)
+Every hd_lep0N_w result from here (the 160 GB merged-GDS DRC on epyc10 pads1/mdrc, running) is labelled: lep_pair core 44c8f27e422f, OLD pin layout (die binds vE28s).
+- Its pin-landing and ring checks are NOT evidence for the die-bound core. DRC markers away from rst_n and clk remain valid evidence.
+- The run continues (resume, never restart).
+- The automatic so5 re-sign is blocked without killing anything: a plain file named pads1/so5 (with this reason inside) makes signoff.py refuse to create its output dir. Tested: mkdir raises FileExistsError.
+- No re-sign as closure evidence until HEAD-LEP-PAIR-SCOPE says rebuild or rebind and COORD rules.

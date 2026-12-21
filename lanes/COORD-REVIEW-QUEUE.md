@@ -87220,3 +87220,13 @@ ot_s81hd_lep_pair: PIN-MOVED (rst_n, clk ~246 um) already filed (DIE-LEP-PAIR-12
   - **COUNT-AUDIT told:** rt/current has no `supply_join/`. The Codex handoff already says it (aaa0029b934), so nothing new was posted there.
   - **pvso_t2:** still at iteration 18 (26,980), with no log write in the last 2 h. I cancel oth-ubuntu-4179337-1797698819 by exact id after the iteration-20 line.
 - 2026-12-20 23:40 PST FLEET epyc8 disk 23:40 PST: 98% used, 188 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+# COUNT-AUDIT: HEAD+QC DRC proven 73 of 227 (12-21, EXTRACTED, no ledger write)
+Series DRC-PROVEN-SERIES.tsv: 12-18 07:41 62, 12-18 17:11 71, 12-19 23:16 72, 12-20 09:30 73 (HEAD 15, QC 58); every row 12-20 09:30 .. 23:33 reads 15 58 73: NOTHING moved between 22:45 and 23:33 (COUNT-CHANGES 12-20 23:xx rows are the clc6d66f5b, t8 and hgi v6 swaps and the clc6 lift: none changes proven; clc6d66f5b became signed with real 32 = fail).
+Last +1 on 12-20 (QC 57 to 58 at the 09:30 publish): sle_cland_w517_n_200, counted db ee80414b943d since the 12-19 21:16 swap; its sweep row (real 0, 14 markers, epyc13, 2026-12-20T09:25:44) is UNJUDGED (results_markers UNFETCHABLE, no result.json). So the last +1 rests on an unjudged row.
+Label for the headline: of the 73 HEAD+QC proven, 10 (all QC, 0 HEAD) rest on UNJUDGED sweep rows (drc_truth row count only, no harvested markers): coll_ft__cl78c7b300, qfd_dv_s8_station_tail1_h15_n9_s11_bt3, qfd_dv_s8_station_tail1_h16_n9_s11_bt3, qfd_dv_s8_station_tail1_h17_n7_s8_bt3, qfd_dv_s8_station_tail1_h17_n9_s10_bt3, qfd_tile_nk_a0c, sle_cland_w517_n_200, sle_cland_w537_s_s10, sle_cland_w537_w_s10, sta_cland_w1574_e_s26. Judged: 63. Source list: COUNT-AUDIT-UNJUDGED-DRC-UNITS-1221.tsv (S81 20 and KV 35 more proven rows are unjudged outside HEAD+QC).
+## 2026-12-21 07:4xZ SIGN-QC-HEAD-R2: hd_lep0N_w label (COORD, DIE-LEP-PAIR-1221)
+Every hd_lep0N_w result from here (the 160 GB merged-GDS DRC on epyc10 pads1/mdrc, running) is labelled: lep_pair core 44c8f27e422f, OLD pin layout (die binds vE28s).
+- Its pin-landing and ring checks are NOT evidence for the die-bound core. DRC markers away from rst_n and clk remain valid evidence.
+- The run continues (resume, never restart).
+- The automatic so5 re-sign is blocked without killing anything: a plain file named pads1/so5 (with this reason inside) makes signoff.py refuse to create its output dir. Tested: mkdir raises FileExistsError.
+- No re-sign as closure evidence until HEAD-LEP-PAIR-SCOPE says rebuild or rebind and COORD rules.
