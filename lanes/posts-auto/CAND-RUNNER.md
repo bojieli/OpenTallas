@@ -1,0 +1,1 @@
+- 2026-12-21 10:30 PST DONE [CAND-RUNNER] ot-run oth-ubuntu-3675030-1797876584 on renewed-glider: rc=0 after 1221 s, ended 18:30:02, log /srv/opentallas-scratch2/claude/CAND-RUNNER/qc325/run.log, cmd: --mem 80 --threads 8 --hosts epyc9 --disk 20 --dir /srv/opentallas-scratch2/claude/CAND-RUNNER/qc325 -- python3 -I /srv/opentallas-scratch2/
