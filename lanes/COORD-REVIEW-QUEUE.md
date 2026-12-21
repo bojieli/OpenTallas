@@ -87179,3 +87179,11 @@ with four macro origins moved in one uncounted type, nothing else physical. The 
 does NOT clear the 405 um reader-hop item (finding F2: that result exists and is over reach, inherited from 33aebeb7).
 Paths (epyc10): P = /srv/opentallas-scratch2/claude/S81-SVC-PLAN/plan_events_1219 (the /srv/opentallas-scratch/... path is the same dir).
 - 2026-12-20 23:38 PST FLEET epyc8 scratch2 free 187 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- OPS-LANE 23:38 PST trend: epyc10 scratch2 571657 MB (floor 50 GB), epyc14 scratch2 1734393 MB (floor 150 GB).
+- 2026-12-20 23:38 PST DIED [CODEX-1220] ot-run oth-ubuntu-1560756-1797838728 on outgoing-giraffe: rc=1 after 7 s, ended 07:38:51, log /srv/opentallas-scratch2/claude/CODEX-C147PAIR-1220/ben/retime/cts.log, cmd: --die --mem 6 --threads 1 --strict-host --hosts epyc8 --no-spill --dir /srv/opentallas-scratch2/claude/CODEX-C147PAIR-1220/ben/retime -- bas | class=TOOL-TRACEBACK cause=Error: move.tcl, 87 _47355_ A1 wrong net, u_core.ch_bits\[9\] expected _02065_ | evidence=./cts.log: Features included (+) or not (-): +GPU +GUI +Python ./cts.log: This program is licensed under the BSD-3 license. See the LICENSE file for details. ./cts.log: Components of this program may be licensed under more restrictive licenses which must be honored. ./cts.log: [INFO ORD-0030] Using 
+## 2026-12-21 07:38:47 UTC
+119 verified first-parent merges through beb85b9bcd1. #519 preserves literal PRE_CTS_TCL hooks and rejects ambiguous assignments under opt-in seeding.
+HEAD PAD2 GRT ba3e3016 reached two residual zero-capacity bins and zero antenna hits. With GPS1 parent clocks and per-tap GRT loads there are 3 TT setup misses and 44 FF holds. The separate IO21 post-CTS trial clears 568 input and 574 output holds at the measured pin-register reference. Neither is signed.
+QC328 replacement after #519 promotion
+QC328 COMBO13 PLACE epyc13 96G 8T 29075286540b8320dcda0844644238b061c2a799852eb0c58c169d6783a3c82c
+QC328 COMBO13 BIND2 epyc13 48G 2T 0b8a341ea7a660c6af862168622bdff67cf6508d98a628d231a1e96c94fec89c
