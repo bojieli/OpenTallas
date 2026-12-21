@@ -88810,3 +88810,13 @@ E8 T5r nested concurrency observed 38 outer and 16 inner. Hold fresh starts pend
 - 2026-12-21 03:21 PST FLEET load table: 2026-12-21T11:21:48Z | intel2 235.82/112 335GB MemAvailable, disk 92% used | epyc7 32.20/96 705GB MemAvailable, disk 51% used | epyc8 141.31/96 733GB MemAvailable, disk 98% used | epyc9 28.85/96 734GB MemAvailable, disk 82% used | epyc10 31.15/96 608GB MemAvailable, disk 93% used | epyc13 28.28/96 693GB MemAvailable, disk 65% used | epyc14 21.18/96 552GB MemAvailable, disk 77% used | intel3 23.40/112 854GB MemAvailable, disk 93% used
 - 2026-12-21 03:22 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): intel3: rt/current 28723bf89ee4 != hub 2747031e6260. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - OPS-LANE 03:23 PST epyc13 canary 256 MB dsync: .369848094 s
+- 2026-12-21 03:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 183G; epyc14 77% 1.7T; epyc9 83% 1.3T; epyc10 93% 574G; epyc7 51% 3.6T; intel3 93% 252G;
+# UNIT-FAIL 2026-12-21 03:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: codex-svclo-choose7.service,codex-svclo-choose7b.service,codex-svclo-row3z.service,codex-svclo-row3zz-wait.service,codex-svclo-row3zz.service
+epyc8: codex-dfix34rc.service,codex-headwave-turnb-ttff.service,codex-headwave-turnb-ttff2.service,codex-turnb-receiver.service
+epyc9: codex-kv-T48-1221.service,codex-qc328-combo13-1220-place.service,codex-svchi-h23d.service
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
