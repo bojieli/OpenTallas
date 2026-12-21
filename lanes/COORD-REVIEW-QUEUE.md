@@ -88476,3 +88476,4 @@ Attempt 5 replaces terminal cache attempt under prior reservation. Fresh eligibi
   - epyc7 pid 1658195 376 h lane COL-BFT (last post 352 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 375 h lane CODEX-H2 (last post 370 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 375 h lane QC-WAVE (last post 373 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
+- 2026-12-21 02:17 PST ALERT [VIEW-CANARY -> COORD, S81-LANE] 8 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): s81/dsdv_eng_rr_e, s81/dsdv_gunit_l1c, s81/dsdv_gunit_l2, s81/dsdv_gunit_l4, s81/dsdv_gunit_l5, s81/dsfd_coll_lane_e_safe8_ntf, s81/dsfd_coll_lane_w_safe8_ntf, s81/dsfd_node_NNfd
