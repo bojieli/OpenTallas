@@ -87395,3 +87395,5 @@ QC328 COMBO13 PLACE epyc13 96G 8T 031a97b9883ce1e91b85f407d7eb9934789010b76ea03f
   intel3 | 763 / 1007 | 298 | 23.74 / 112 | ? / ? | -
   intel2 | 187 / 1007 | 363 | 231.04 / 112 | ? / ? | -
 - 2026-12-21 00:08 PST FLEET epyc8 scratch2 free 191 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- OPS-LANE 00:08 PST trend: epyc10 scratch2 566454 MB (floor 50 GB), epyc14 scratch2 1723311 MB (floor 150 GB).
+- 2026-12-21 00:09 PST 23:18 hourly: signed any plan 641 | current 503 (was 641/502 at 23:05; +0/+1). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 106t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:9,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. Record of delta not identified (counter keeps no per-record diff).
