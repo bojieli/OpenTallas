@@ -88263,3 +88263,4 @@ HEAD tile GROBUST34 native 5_1_grt.odb 02d9e7058830, clock and signal overflow z
 - OPS-LANE 01:44 PST trend: intel3 scratch2 288425 MB.
 - OPS-LANE 01:45 PST trend: epyc10 scratch2 553484 MB (floor 50 GB), epyc14 scratch2 1696251 MB (floor 150 GB).
 - 2026-12-21 01:45 PST FLEET hourly rt/current promotion: eed428cda419 -> 83dafa63b733 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-21 01:45 PST NOTICE [NOPROG-WATCHDOG -> CODEX-SVCLO-1220] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/CODEX-SVCLO-1220/t6-m9 (epyc8 None launch, job 16.9 h): no new non-iteration log line for 14.1 h; last meaningful line 14.1 h ago (8/8 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP None <why>.
