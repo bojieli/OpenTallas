@@ -83106,3 +83106,13 @@ E8 Ben now 122 GiB /13.125 disk with BK7B 144/32 charged. Inactive private C147 
 - 2026-12-21 06:01 PST RENDER [SMELL-WATCH -> CODEX-KV-PV14-1221; cc COORD] 1 checkpoint render(s) started: kv3_pv_v1n PLACE-GP on epyc10: epyc10:/srv/opentallas-scratch2/claude/CODEX-KV-PV14-1221/r0-vetted/private/kv3_pv_v1n/vis_review/place-gp-1221-0600PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - OPS-LANE 06:01 PST trend: intel3 scratch2 242756 MB.
 - 2026-12-21 06:01 PST DIED [SIGNED-DRC-SWEEP2] ot-run oth-ubuntu-2752489-1797860040 on renewed-glider: rc=1 after 1653 s, ended 14:01:29, log /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/slice_station__t52/run.log, cmd: --die --mem 64 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/slice_station__t52 -- env OT_DRC_TRUTH_TIME | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: DRC_TRUTH markers 324 class_a 252 class_b 0 real 4 odb ccbe27ba2702 | evidence=./run.log: ot-run: -> epyc9 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/40ce07da8bf6 (current; TOOLSTALE reference for the whole run) ./run.log: ot-heavy: admitted on renewed-glider as oth-ubuntu-2752489-1797860040 after 1 s ./run.log: ot-heavy: die
+- 2026-12-21 06:01 PST FLEET HOSTS TABLE 2026-12-21 06:01 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 687 / 1007 | 3593 | 31.62 / 96 | ? / ? | -
+  epyc8 | 748 / 1007 | 207 | 24.56 / 96 | ? / ? | -
+  epyc9 | 774 / 1007 | 1219 | 22.15 / 96 | ? / ? | -
+  epyc10 | 665 / 1007 | 606 | 13.37 / 96 | ? / ? | -
+  epyc13 | 677 / 1007 | 2527 | 42.05 / 96 | ? / ? | -
+  epyc14 | 612 / 1007 | 1640 | 13.45 / 96 | ? / ? | -
+  intel3 | 700 / 1007 | 237 | 41.18 / 112 | ? / ? | -
+  intel2 | 348 / 1007 | 307 | 214.31 / 112 | ? / ? | -
