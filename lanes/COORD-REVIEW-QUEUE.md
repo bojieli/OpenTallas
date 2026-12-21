@@ -86162,3 +86162,4 @@ intel3: codex-dsdv-t8-direct-1220.service
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - OPS-LANE 14:49 PST epyc13 canary 256 MB dsync: .919357045 s
 - OPS-LANE 14:49 PST trend: intel3 scratch2 291859 MB.
+- 2026-12-21 14:50 PST FLEET epyc8 disk 14:50 PST: 98% used, 170 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
