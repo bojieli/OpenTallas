@@ -84086,3 +84086,4 @@ shared predicate, not fixed by either author.
   (measured: 127.0.0.1, my-laptop.example, epyc6, intel1 all bind). Fold in N1 (epyc11/12) and N2.
 - Next publish: 0 counts added or dropped by either PR (ESTIMATE). Archive host cron.sh reinstall: check.
 - 2026-12-21 07:48 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797868099 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-21 07:50 PST FLEET epyc8 disk 07:50 PST: 98% used, 189 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
