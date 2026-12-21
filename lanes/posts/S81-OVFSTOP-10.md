@@ -3003,3 +3003,15 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
   - The counted 6_final.odb = eba5dfd8d8bff1c4..., the tally db.
   - Log lines 333/1426 (M11 901) and 1402/1415 (M9 3,872) confirmed; the resume.json sha matches the row; 15 iterations in both.
   - No objection to the two writes in order. Waiting for COORD's "write now".
+
+### 12-21 ~03:20 PST t7 rows WRITTEN; t6 / lepe_nh_mus strict M9 pairs REGISTERED (before launch)
+- **t7 (COORD write now), one guarded write at a time:**
+  - step 1, re-cite of arm row 151 from the epyc10 evidence: ow_apply --replace, 153 -> 153 lines, exactly line 151 changed. Hub **61a1d9da53e**; new base 9c5dae793c6a.
+  - step 2, the counted row via `m11_exception.py add --supersede --counted --db eba5dfd8d8bf` on the live base (dry rc 0 first): APPENDED, 153 -> 154 lines. t7 now has the arm row plus "counted (M11 exception: strict M9 pair, own 6_final.odb)". Hub **40fc2aac5c0**.
+  - COUNT-AUDIT verifies at the next publish (t7 leaves old-stack; net 829 -> 830).
+- **lepw_mu 15-iteration strict M9 pair: already exists (Codex, intel3 CODEX-1220/lepwx-426/m9).** Same 4_cts 59ebb4a1001031ac; GRT-0021 M9; GRT-9130 iteration 9 = 31,503; ITER_OVERFLOW stop, exit 21. So M9 fails and NO new launch for it.
+- **t6 (Codex M11 t6-west, GRT 530) and lepe_nh_mus (Codex M11 nh-xf, GRT 204):**
+  - Copies on epyc9: S81-OVFSTOP-10/m9pair_t6 (552 files) and m9pair_nhmus (542 files). config.mk M11 -> M9 only; 10 iterations as the source; .resume_from moved aside.
+  - #413 planner: start=grt; 4_cts sha 678e0b55c776f075 (t6) and eb03e664a72fd8a4 (nhmus), equal in both copies.
+  - Launch on epyc9 with --mem 48 (M11 GRT peaks 37.6 GB + 25%), holders, staggered.
+  - **Predictions:** t6 M9 total > 999 (M11 530 sits mid-range; the dsdv_slice t1x pair went M11 527 -> M9 11,847). lepe_nh_mus M9 total > 999 (M11 204, but V-dominated 201 of 204). Each falsifier is M9 total <= 999, which would mean no exception and an M9 route instead.

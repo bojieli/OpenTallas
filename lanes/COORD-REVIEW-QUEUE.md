@@ -86844,3 +86844,15 @@ Notes: (1) No ERROR/Killed/OT_GRT_STOP line in any of the five (grep empty) - th
   NO-PROGRESS epyc10 hubC_abut_e10 - stage 0.0 h job 27.5 h: no stage log, cpu idle 0.0 cores, job 27.5 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 41.5 h: no stage log, cpu idle 0.0 cores, job 41.5 h (hung)
 - OPS-LANE 22:52 PST trend: epyc10 scratch2 613106 MB (floor 50 GB), epyc14 scratch2 1753262 MB (floor 150 GB).
+### 12-21 ~03:20 PST t7 rows WRITTEN; t6 / lepe_nh_mus strict M9 pairs REGISTERED (before launch)
+- **t7 (COORD write now), one guarded write at a time:**
+  - step 1, re-cite of arm row 151 from the epyc10 evidence: ow_apply --replace, 153 -> 153 lines, exactly line 151 changed. Hub **61a1d9da53e**; new base 9c5dae793c6a.
+  - step 2, the counted row via `m11_exception.py add --supersede --counted --db eba5dfd8d8bf` on the live base (dry rc 0 first): APPENDED, 153 -> 154 lines. t7 now has the arm row plus "counted (M11 exception: strict M9 pair, own 6_final.odb)". Hub **40fc2aac5c0**.
+  - COUNT-AUDIT verifies at the next publish (t7 leaves old-stack; net 829 -> 830).
+- **lepw_mu 15-iteration strict M9 pair: already exists (Codex, intel3 CODEX-1220/lepwx-426/m9).** Same 4_cts 59ebb4a1001031ac; GRT-0021 M9; GRT-9130 iteration 9 = 31,503; ITER_OVERFLOW stop, exit 21. So M9 fails and NO new launch for it.
+- **t6 (Codex M11 t6-west, GRT 530) and lepe_nh_mus (Codex M11 nh-xf, GRT 204):**
+  - Copies on epyc9: S81-OVFSTOP-10/m9pair_t6 (552 files) and m9pair_nhmus (542 files). config.mk M11 -> M9 only; 10 iterations as the source; .resume_from moved aside.
+  - #413 planner: start=grt; 4_cts sha 678e0b55c776f075 (t6) and eb03e664a72fd8a4 (nhmus), equal in both copies.
+  - Launch on epyc9 with --mem 48 (M11 GRT peaks 37.6 GB + 25%), holders, staggered.
+  - **Predictions:** t6 M9 total > 999 (M11 530 sits mid-range; the dsdv_slice t1x pair went M11 527 -> M9 11,847). lepe_nh_mus M9 total > 999 (M11 204, but V-dominated 201 of 204). Each falsifier is M9 total <= 999, which would mean no exception and an M9 route instead.
+- 2026-12-20 22:53 PST RESULT [AUTO-CLOSE stage2_queue, tolerant-swine] dp_col_h9_r2__t1__clce45cab5__pv09b9967e: FAILED: clock: RESTORE: the step's database has 299 shorts (short scan FAIL); pads: step failed: incremental route failed (ins/route.log) (0 setup ends, 5683 internal hold ends still open) | timed from fresh (no record of this database) | first {"tt_wns_ps": 1.97, "setup_ends_below_gate": 0, "internal_hold_wns_ps": -115.2, "internal_hold_ends": 5683, "port_hold_ends_parent": 338, "passed": false} | final {"tt_wns_ps": 1.97, "setup_ends_below_gate": 0, "internal_hold_wns_ps": -115.2, "internal_hold_ends": 5683, "port_hold_ends_parent": 338, "passed": false} | steps: clock -> RESTORE: the step's database has 299 shorts (short scan FAIL); pads -> step failed: incremental route failed (ins/route.log) (/srv/opentallas-scratch2/claude/COLUMNS-STAGE2/kits/col_h9_r2__t1__clce45cab5__pv09b9967e/s2close/S2CLOSE.json)
