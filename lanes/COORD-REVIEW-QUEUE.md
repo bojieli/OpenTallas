@@ -84117,3 +84117,4 @@ Codex 15:57 UTC. 189 merges verified through a457e0120c8e including #589 mandato
 ## 2026-12-21 15:59:49 UTC
 Supersedes previous QC328 registration only. E13 fresh capacity and exact proof required.
 QC328 COMBO13 ROUTE epyc13 96G 16T 55229c9e74720828bc885d387ac49987933e24c638bd342fb4c6ce0cfd378cdc
+- 2026-12-21 08:00 PST FLEET epyc8 disk 08:00 PST: 98% used, 187 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
