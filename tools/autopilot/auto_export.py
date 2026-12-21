@@ -760,6 +760,24 @@ def unit(so, hint=None, counted=False, scan_hold=False):
                 dn[:] = [d for d in dn if d not in ("objects", ".git", "__pycache__")] if dp.count("/") - r.count("/") < 4 else []
                 if "1_synth.v" in fn:
                     files.append((dp, "1_synth.v")); have_f.add("1_synth.v"); break
+    # TOOLFIX-E 12-21 (R94 item 25): a signed record must carry what the frozen ECO recipe needs once the kit directory is cleaned: constraint.sdc, sdc_lint.json, the kit's
+    # config.mk and the plan binding (kit_plan.json, kit_env_provenance.json).  All are small, so they go to the AGIdock record dir with the signoff json.  A signed export whose
+    # kit directory is still there but lacks one of them FAILS LOUDLY (err); a kit directory that is already gone only lists them as missing (kit_binding_missing).
+    # OT_EXPORT_KIT_BINDING=0 turns the failure into the listing.
+    kb_missing = []
+    for f in ("constraint.sdc", "sdc_lint.json", "config.mk", "kit_plan.json", "kit_env_provenance.json"):
+        if f in have_f:
+            continue
+        for r in [x for x in (inp.get("kit"), sod, inp.get("base"), dbd) if x and os.path.isdir(x)]:
+            q = os.path.join(r, f)
+            if os.path.isfile(q) and os.path.getsize(q) < 20 << 20:
+                files.append((r, f)); have_f.add(f); break
+        else:
+            kb_missing.append(f)
+    o["kit_binding_missing"] = kb_missing
+    if kb_missing and not tier and inp.get("kit") and os.path.isdir(inp["kit"]) and os.environ.get("OT_EXPORT_KIT_BINDING", "1") != "0":
+        o["kit_binding_fail"] = True      # a scan prints an errored unit only when it is lane-held or this: the drain then logs the skip with its reason
+        o["err"] = "kit binding files missing (the frozen ECO recipe cannot repair this unit once the kit is cleaned): " + ", ".join(kb_missing); return o
     # LEC-R2 11-26 (P-LEC-PROOF-GAP sub-cause routed-LEC-not-exported; sle_hc0 cl38badc56 1a425d2f175f: its routed EQUIVALENT lec.json sat in the kit as
     # lec_routed_relec1122/lec.json, was never copied, and the count audit read MISSING / AT-RISK): the newest EQUIVALENT routed lec.json of the kit travels with the
     # record as lec.json (the name export_restore reads), unless the sign-off directory already carries one.  Same acceptance as kit_wave pp: verdict EQUIVALENT, not older
@@ -957,7 +975,7 @@ elif mode == "scan":
             if b'"minimal"' not in head and b'"stage1"' not in head: continue      # STAGE1-PROFILE: stage-1 records (profile stage1, tier ROUTED) are export candidates too
         except OSError: continue
         u = unit(so, scan_hold=True)
-        if "err" not in u or u.get("lane_hold"): print(json.dumps(u), flush=True)     # SCAN-HOLD: a lane-held record is reported (the drain logs why), never exported
+        if "err" not in u or u.get("lane_hold") or u.get("kit_binding_fail"): print(json.dumps(u), flush=True)     # SCAN-HOLD: a lane-held record is reported (the drain logs why), never exported
 elif mode == "stage1":
     # STAGE1-PROFILE 12-06 (COORD: a ROUTED kit must always become an exported record without any lane action): for each ROUTED kit path of the
     # wave, the newest stage-1 record as a unit; a routed database with no stage-1 record (the sealed runner could not write / spool it) is

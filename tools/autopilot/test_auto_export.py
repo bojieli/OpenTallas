@@ -37,7 +37,8 @@ def test_signoff_hook_spools(tmp_path, monkeypatch):
     assert len(list((tmp_path / 'sp').iterdir())) == 1
 
 
-def test_probe_scan_spool_hash(tmp_path):
+def test_probe_scan_spool_hash(tmp_path, monkeypatch):
+    monkeypatch.setenv('OT_EXPORT_KIT_BINDING', '0')      # not about the kit binding files (test_auto_export_kit_binding_1221)
     home = tmp_path / 'home'
     base = tmp_path / 'claude' / 'fable-fix-s81-x' / 'work' / 'base'
     base.mkdir(parents=True)
@@ -58,9 +59,9 @@ def test_probe_scan_spool_hash(tmp_path):
                            capture_output=True, env=env, check=True)
         return [json.loads(l) for l in r.stdout.splitlines() if l.startswith('{')]
     u, = run('scan', dict(hours=1, roots=[str(tmp_path / 'claude')]))
-    assert u['top'] == 'ot_top_m' and [f for _, f in u['files']] == ['6_final.odb', '6_final.v', 'lec.json', 'signoff.json']
+    assert u['top'] == 'ot_top_m' and [f for _, f in u['files']] == ['6_final.odb', '6_final.v', 'lec.json', 'signoff.json', 'config.mk']
     assert sorted(os.path.basename(f) for _, f in u['display']) == ['m.lef', 'render.png']
-    assert [f for _, f in AE.meta_files(u)] == ['lec.json', 'signoff.json']     # AGIdock never gets the 6_final.* DB files
+    assert [f for _, f in AE.meta_files(u)] == ['lec.json', 'signoff.json', 'config.mk']     # AGIdock never gets the 6_final.* DB files
     # VIEW-FF-1125: the sign-off timing models travel with the full record and the view pack, above the 50 MB render cap
     with open(sod / 'ot_top_m_ff.lib', 'wb') as f:
         f.truncate(60 << 20)
@@ -68,9 +69,9 @@ def test_probe_scan_spool_hash(tmp_path):
     with open(base / 'huge_render.png', 'wb') as f:
         f.truncate(60 << 20)
     u, = run('scan', dict(hours=1, roots=[str(tmp_path / 'claude')]))
-    assert [f for _, f in u['files']] == ['6_final.odb', '6_final.v', 'lec.json', 'ot_top_m_ff.lib', 'ot_top_m_tt.lib', 'signoff.json']
+    assert [f for _, f in u['files']] == ['6_final.odb', '6_final.v', 'lec.json', 'ot_top_m_ff.lib', 'ot_top_m_tt.lib', 'signoff.json', 'config.mk']
     assert sorted(os.path.basename(f) for _, f in u['display']) == ['m.lef', 'ot_top_m_ff.lib', 'ot_top_m_tt.lib', 'render.png']
-    assert [f for _, f in AE.meta_files(u)] == ['lec.json', 'ot_top_m_ff.lib', 'ot_top_m_tt.lib', 'signoff.json']
+    assert [f for _, f in AE.meta_files(u)] == ['lec.json', 'ot_top_m_ff.lib', 'ot_top_m_tt.lib', 'signoff.json', 'config.mk']
     (sod / 'ot_top_m_ff.lib').unlink(); (sod / 'ot_top_m_tt.lib').unlink(); (base / 'huge_render.png').unlink()
     h, = run('hash', dict(paths=[str(base / '6_final.odb')]))
     assert h[str(base / '6_final.odb')][1] == 2 << 20
@@ -105,7 +106,8 @@ def test_infer_order_and_row():
     assert c[10] == 'RTX-FULL-AGI-META'
 
 
-def test_unit_carries_landing_evidence_and_view_pack(tmp_path):
+def test_unit_carries_landing_evidence_and_view_pack(tmp_path, monkeypatch):
+    monkeypatch.setenv('OT_EXPORT_KIT_BINDING', '0')      # not about the kit binding files (test_auto_export_kit_binding_1221)
     base = tmp_path / 'claude' / 'k' / 'work' / 'base'
     base.mkdir(parents=True)
     (base / '6_final.odb').write_bytes(b'\0' * (2 << 20))
@@ -128,7 +130,8 @@ def test_unit_carries_landing_evidence_and_view_pack(tmp_path):
     assert '1_synth.v' not in got and 'views/m/gates.json' not in got and 'land_slots.json' in got   # big evidence stays rtx-pro only
 
 
-def test_unit_carries_the_sdc_the_record_was_timed_with(tmp_path):
+def test_unit_carries_the_sdc_the_record_was_timed_with(tmp_path, monkeypatch):
+    monkeypatch.setenv('OT_EXPORT_KIT_BINDING', '0')      # this test is about the SDC; the kit binding files have their own test (test_auto_export_kit_binding_1221)
     kit = tmp_path / 'claude' / 'k' / 'work'
     base = kit / 'base'
     base.mkdir(parents=True)
@@ -164,6 +167,7 @@ def test_legacy_record_shas_cover_empty_record_rows(tmp_path):
 
 
 def test_unit_carries_kit_routed_lec_and_sidecar_row(tmp_path, monkeypatch):
+    monkeypatch.setenv('OT_EXPORT_KIT_BINDING', '0')      # about the LEC proof; the kit binding files have their own test (test_auto_export_kit_binding_1221)
     """LEC-R2 11-26: a kit's lec_routed*/lec.json (EQUIVALENT, not older than 6_final.v) travels as lec.json; INDEX-LEC.tsv row carries its sha"""
     import hashlib, time
     base = tmp_path / 'claude' / 'k' / 'work' / 'base'
