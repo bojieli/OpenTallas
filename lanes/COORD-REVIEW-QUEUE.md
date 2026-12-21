@@ -86190,3 +86190,4 @@ FIX is not a ledger row: a real merged-layout DRC of cbx_q10__cl94a12200_h with 
 - OPS-LANE 14:55 PST trend: epyc10 scratch2 603653 MB (floor 50 GB), epyc14 scratch2 1673695 MB (floor 150 GB).
 - OPS-LANE 14:59 PST epyc13 canary 256 MB dsync: 1.130371815 s
 - OPS-LANE 14:59 PST trend: intel3 scratch2 292871 MB.
+- 2026-12-21 15:00 PST FLEET epyc8 disk 15:00 PST: 98% used, 170 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
