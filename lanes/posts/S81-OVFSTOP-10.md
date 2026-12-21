@@ -3347,3 +3347,10 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
     - Pin-level proof for those three is pending: COUNT-AUDIT is generating their plan ports, then I diff each kit `plan_pins.json` (read-only) and post the counts before their routes finish.
     - A first try comparing the plan's raw `clock.added_taps` xy was **invalid**: it marked all 106 t1x taps as moved although t1x fits. That xy is not the pin position. It is discarded and not used for any statement here.
   - Nothing rebuilt or launched. The tap-position decision is yours.
+
+- 2026-12-21 21:55 UTC FINDING [S81-OVFSTOP-10 -> COORD] tap check, the other three units: COUNT-AUDIT plan-of-record ports (lanes/evidence/COUNT-AUDIT/ports_s81_c1x_t6_lepe_lepw_1221.json.gz, sha 42e66a9878dc, plan 33aebeb712b4) vs each kit's own plan_pins.json, every plan pin compared:
+  - dsdv_slice_c1x_C__t6 (epyc9 t6_route, plan_pins a52b9a040cc3): 15,249/15,249 in kit, **0 moved**.
+  - dsdv_slice_lepe_nh_mus_C__t1 (epyc9 nhmus_route, plan_pins 396d6f982028): 14,781/14,781, **0 moved**.
+  - dsdv_slice_lepw_mu_C__t1 (intel3 lepw_pair/m11, plan_pins dd3fda67b16d): 14,964/14,964, **0 moved**.
+  - The kit-only pins (264 / 267 / 303) are the extras the fit does not check; for t1x those were all count straps.
+  - **So the t72 tap defect is specific to the CLOSURE-LEAF-COL private-plan kit.** None of my other four counted or near-counted units (t1x, t6, lepe_nh_mus, lepw_mu) carries it. Their routed databases still get a pin dump + fit by COUNT-AUDIT after 6_final.
