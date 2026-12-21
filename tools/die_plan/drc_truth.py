@@ -116,9 +116,61 @@ def maximal(rects):
         lo, hi = merged_run(r, rects, True); out.add((lo, r[1], hi, r[3]))
         lo, hi = merged_run(r, rects, False); out.add((r[0], lo, r[2], hi))
     return {r for r in out if not any(o != r and o[0] <= r[0] and o[1] <= r[1] and o[2] >= r[2] and o[3] >= r[3] for o in out)}
+
+
+def _wide_rectangles(rects):
+    """Cover every 33 nm square in the metal union, including staggered stripes.
+
+    Use the rectangle edges as grid lines. For each row the histogram holds
+    the continuous depth of metal below its upper edge. Popping a bar gives
+    its entire horizontal span at that depth. Every inscribed rectangle can
+    expand to grid edges and then to one of these spans.
+    """
+    xs = sorted({x for a, _, c, _ in rects for x in (a, c)})
+    ys = sorted({y for _, b, _, d in rects for y in (b, d)})
+    index = {x: i for i, x in enumerate(xs)}
+    heights = [0] * len(xs)
+    for bottom, top in zip(ys, ys[1:]):
+        delta = [0] * len(xs)
+        for a, b, c, d in rects:
+            if b <= bottom and top <= d:
+                delta[index[a]] += 1
+                delta[index[c]] -= 1
+        stack = []
+        active = 0
+        for i, x in enumerate(xs):  # final x returns to zero and drains the stack
+            active += delta[i]
+            heights[i] = heights[i] + top - bottom if active else 0
+            left = x
+            while stack and stack[-1][1] > heights[i]:
+                left, depth = stack.pop()
+                if depth >= 33 and x - left >= 33:
+                    yield left, top - depth, x, top
+            if heights[i] and (not stack or stack[-1][1] < heights[i]):
+                stack.append((left, heights[i]))
+
+
+def _wide_clear(A, B):
+    # The stack13 M6/M7 table has one PRL column starting at zero. The
+    # wide row requires 72 nm. Retain ambiguous boundary and diagonal
+    # cases conservatively. Test both owners; the opposing metal can be
+    # checked piece by piece because distance to a union is the minimum.
+    for a in _wide_rectangles(A):
+        for b in B:
+            dx = max(0, a[0] - b[2], b[0] - a[2])
+            dy = max(0, a[1] - b[3], b[1] - a[3])
+            if dx * dx + dy * dy < 72 ** 2:
+                return False
+    return True
+
+
 def table_ok(A, B, layer, need):
     """merged maximal rectangles of two nets against the spacing table (PRL form on M4/M5)"""
     prl_layer = layer in ("M4", "M5")
+    if layer in ("M6", "M7"):
+        need = max(32, need)
+        if not _wide_clear(A, B) or not _wide_clear(B, A):
+            return False
     for a in maximal(A):
         for b in maximal(B):
             dx = max(0, a[0] - b[2], b[0] - a[2]); dy = max(0, a[1] - b[3], b[1] - a[3])
@@ -208,6 +260,8 @@ def judge(m, need=MIN_GAP_NM):
         ra = by.get(nets[0], [])
         rb = by.get(nets[-1], []) if len(nets) == 2 else ra
         ok, why = corner_judge(b, ra, rb, MINW.get(layer, 10 ** 6))
+        if ok and len(nets) == 2 and layer in ("M6", "M7") and not table_ok(ra, rb, layer, need):
+            return "REAL-CANDIDATE", "non-corner with insufficient metal spacing"
         return ("ARTIFACT-C" if ok else "REAL-CANDIDATE"), why
     if rule in ("Min Width", "Min Step") and len(nets) == 1:
         ok, why = patch_judge(b, by.get(nets[0], []), MINW.get(layer, 10 ** 6))
@@ -232,7 +286,9 @@ def judge(m, need=MIN_GAP_NM):
         if len(runs) == 2:
             prl = min(runs[0][1], runs[1][1]) - max(runs[0][0], runs[1][0])
             mprl = (b[2] - b[0]) if horiz else (b[3] - b[1])
-            if prl > PAD_RUN_NM and gap >= need and mprl <= PAD_RUN_NM:
+            # On M6/M7 the via-pad shortcut cannot establish the width of a
+            # neighboring supply stripe. Require the full spacing table below.
+            if layer not in ("M6", "M7") and prl > PAD_RUN_NM and gap >= need and mprl <= PAD_RUN_NM:
                 return "ARTIFACT-B", "gap %d nm, merged parallel run %d nm, marker run %d nm = via pad" % (gap, prl, mprl)
             why = "gap %d merged run %d" % (gap, prl)
         if by.get(nets[0]) and by.get(nets[1]) and table_ok(by[nets[0]], by[nets[1]], layer, max(need, MINW.get(layer, 10 ** 6))):
