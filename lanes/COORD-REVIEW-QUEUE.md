@@ -84546,3 +84546,4 @@ intel3: ok
 - 2026-12-21 09:47 PST FLEET epyc8 scratch2 free 177 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - OPS-LANE 09:47 PST trend: intel3 scratch2 273286 MB.
 - 2026-12-21 09:48 PST FLEET epyc13 hourly: dockerd D-state 0 of 222 threads; io PSI avg10=0.00 avg60=0.11; load 10.85
+- 2026-12-21 09:49 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797875333 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
