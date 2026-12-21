@@ -87099,3 +87099,15 @@ REDO COST (Codex ECO on plan-of-record pins), two options:
 **lepw_mu**
 - **Writer dry REFUSED at WAIVER-AUTH.** M11-WAIVER-AUTH.tsv:6 has expiry `2026-12-23T23:59Z`, but the writer requires `YYYY-MM-DDTHH:MM:SSZ`, so the row needs `2026-12-23T23:59:00Z`. That row is yours to fix. I have no exception-row diff yet, and M10-M11-EXCEPTIONS.tsv base sha is 0b0bc4a19d2f….
 - **The unit is NOT routed.** The M11 copy `intel3:.../lepw_pair/m11/gen/dsdv_slice_lepw_mu_C__t1` has no 5_2/6_ results, only 5_1_grt.odb (GRT final 587). The route/DRT prediction and launch come next, on intel3.
+- OPS-LANE 23:23 PST trend: epyc10 scratch2 620317 MB (floor 50 GB), epyc14 scratch2 1744938 MB (floor 150 GB).
+## 2026-12-21 08:4xZ SIGN-QC-HEAD-R2: REGISTERED before launch: hd_turn_a frozen ECO on the COUNTED db (COORD GO option a)
+- Input: counted db 1e604561ba5b (record e6d950cfb7ba), sha-checked copy of epyc9 HEAD-FIX/hd_turn_a_r2/hd_turn_a (counted kit, never edited) + its signed base dir. Copied into epyc14 SIGN-QC-HEAD-R2/rip/hd_turn_a_1221 (own scratch). 64-80 GB declared on epyc14.
+- Recipe (rip_unit_w14.sh, wave-1 recipe 1):
+  - drc_truth keep-all marks; eol_ripset plan rips BOTH nets of the EOL marker pair (u_cland_t_i/u_ring.dch[6].u_dsel/g_srep.dr[1][0] + its partner).
+  - frozen-net reroute: every other clock net FIXED, no cells.
+  - netcount gate; netdiff thaw check (byte-for-byte on unrelated nets).
+  - route_bind check merged against the counted base (--base-odb).
+  - production re-sign: rt/current signoff.py on the kit copy, OT_AUTO_EXPORT=0, OT_EXPORT_DIE=s81_head OT_EXPORT_ELEMENT=hd_turn_a OT_EXPORT_KIND=t.
+  - my own judged sweep (driver_v5 + harvest_v2).
+- PREDICTION: judged real 0; the M2 EOL marker at [21969,796860,21978,796878] gone; no new marker vs the 14 of the counted base; 0 unrelated nets changed; netcount PASS; TT setup >= counted (Codex b3cef4d1 aside); route_bind drc 0; re-sign SIGNED; pins identical to the counted db (fits ports_HEAD).
+- FALSIFIER (any one -> stop, restore nothing needed since input never written, report, no second try without COORD): real > 0, or any new marker, or any unrelated net changed, or netcount FAIL, or TT below the counted record, or re-sign NOT SIGNED.
