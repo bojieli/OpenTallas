@@ -473,6 +473,9 @@ SCHEMA = {
                     # Explicit complete fixed-macro stage: validate every actual BLOCK against the planned
                     # exact LOCKED inventory; ordinary tapcell/PDN/placement follow unchanged.
                     "fully_fixed_macros": {"type": "boolean"},
+                    # Opt in per type to die-relative stripe offsets and a reviewed reservation list.
+                    "pg_die_phase": {"type": "boolean"},
+                    "die_spots_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
                     # DIE-HEAD-5 10-28 (gen_phys.phy_pg_domains opt-in): the type PHY body is off-model (behind its pads),
                     # so its die.pg.domains region may hold no macro; the note states why
                     "phy_pg_offmodel": {"type": "string", "minLength": 1},

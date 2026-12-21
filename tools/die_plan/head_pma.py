@@ -1,5 +1,6 @@
 """Add the C147 HEAD digital PMA boundary to a private plan.
 
+Set OT_DIE_SPOTS_DIR to the private EI24 reservations.
 Run after head_wave_root.py with INPUT OUTPUT next to one another. Use
 the resulting plan only for an hd_serdes trial. Retain INPUT to revert.
 The analog body beyond the digital pads is outside this model.
@@ -10,6 +11,7 @@ import hashlib
 import json
 from pathlib import Path
 
+import die_bays
 import gen_phys
 import pad_clock
 import schema
@@ -42,11 +44,19 @@ def validate_pg(plan, sites):
     domains = gen_phys.phy_pg_domains(plan, TYPE)
     require(len(domains) == 1 and domains[0][1:] ==
             ('VDDPHY', 'VSS', [0.0, 150.0, 2885.76, 1226.88], []), 'unexpected PHY domain')
-    pdn = gen_phys.phy_pg_pdn(plan, TYPE, domains, [])
-    stripe = '-layer {M7} -width {0.288} -spacing {0.096} -pitch {8.64} -offset {4.128}'
+    t = plan.types[TYPE]
+    area = gen_phys.kit_core_area(t)
+    require(t.get('pg_die_phase') is True and area[0] == 4.32, 'unexpected CORE grid origin')
+    pdn = gen_phys.pdn_die_phase(gen_phys.phy_pg_pdn(plan, TYPE, domains, []), area)
+    stripe = '-layer {M7} -width {0.288} -spacing {0.096} -pitch {8.64} -offset {8.448}'
     require(pdn.count(stripe) == 2, 'changed M7 PG grid')
-    for x, half_width in sites:
-        gap = min(abs(x % 8640 - center) for center in (4128, 4512)) - 144 - half_width
+    # pdngen offsets the CORE stripes from x=4.32 and the PHY stripes
+    # from x=0. The 8.448 offset gives distinct phases in the two domains.
+    for x, y, half_width, half_height in sites:
+        require(abs(y - 150000) > half_height, 'pad crosses supply boundary')
+        origin = 4320 if y < 150000 else 0
+        gap = min(abs((x - origin - center + 4320) % 8640 - 4320)
+                  for center in (8448, 8832)) - 144 - half_width
         require(gap >= 88, f'M7 pad too close to supply at {x} nm')
 
 
@@ -64,6 +74,8 @@ def build(doc, path):
         require(hashlib.sha256((REPO / file).read_bytes()).hexdigest() == expected,
                 f'unreviewed clock or reset RTL in {file}')
 
+    t['pg_die_phase'] = True
+    t['die_spots_sha256'] = '034dbda97871b8cbe56ee996b249780bc37df8ed3b6776399ceb4ec9f3686062'
     t['phy_pg_offmodel'] = ('Digital interface at PMA pads. Retain the VDDPHY region, straps and '
                             'blockage. Analog circuitry beyond the pad boundary is excluded.')
     pads = {p['name']: p for p in t['pads']}
@@ -91,17 +103,22 @@ def build(doc, path):
     sites = []
     for name, i, _, x, y in actual:
         require([x, y] == pads[name]['sites_um'][i], 'off-track data pad')
-        sites.append((round(x * 1000), 24))
+        sites.append((round(x * 1000), round(y * 1000), 24, 240))
     pad_clock.io_tcl(plan, TYPE)  # Check clock roles, source, periods and exact tracks.
     for pin in t['clock']['pad_clock']['pins']:
-        sites.append((round(pin['xy_um'][0] * 1000), 96))
+        x, y = pin['xy_um']
+        sites.append((round(x * 1000), round(y * 1000), 96, 96))
     validate_pg(plan, sites)
     return result
 
 
 def write(plan, output):
     require(plan.resolve().parent == output.parent.resolve(), 'keep the source plan directory')
-    data = json.dumps(build(json.loads(plan.read_text()), plan.resolve()), indent=2)
+    if output.exists():
+        raise FileExistsError(output)
+    trial = build(json.loads(plan.read_text()), plan.resolve())
+    gen_phys.check_die_spots(trial['partition_types'][TYPE], die_bays.spot_list('s81_head', TYPE))
+    data = json.dumps(trial, indent=2)
     out = output.open('x')
     try:
         with out:
