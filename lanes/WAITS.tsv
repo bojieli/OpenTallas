@@ -1,6 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-13 22:13:27	civil-redfish	S81-LANE	kit	/srv/opentallas-scratch2/claude/S81-LANE/q6c/t15/kit_t72d/gen/ot_s81sl_leaf__t72:grt	1	1333	no	-
-2026-12-13 22:23:30	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-DSDV-LANE/svc_hi_dsdv_svc_pvso_entry__t2_1212224653/gen/svc_hi_dsdv_svc_pvso_entry__t2:cts	124	1800	yes	-
 2026-12-13 22:53:30	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-DSDV-LANE/svc_hi_dsdv_svc_pvso_entry__t2_1212224653/gen/svc_hi_dsdv_svc_pvso_entry__t2:cts	124	1800	yes	-
 2026-12-13 23:23:31	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-DSDV-LANE/svc_hi_dsdv_svc_pvso_entry__t2_1212224653/gen/svc_hi_dsdv_svc_pvso_entry__t2:cts	124	1800	yes	-
 2026-12-13 23:53:31	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-DSDV-LANE/svc_hi_dsdv_svc_pvso_entry__t2_1212224653/gen/svc_hi_dsdv_svc_pvso_entry__t2:cts	124	1800	yes	-
@@ -2534,3 +2532,7 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-21 05:17:20	outgoing-giraffe	CODEX-SVCLO-1220	kit	/srv/opentallas-scratch2/claude/CODEX-SVCLO-1220/route-pre/slot-4/work/gen/svc_lo_dsdv_svc_rs__t4:grt	124	1807	yes	-
 2026-12-21 05:46:25	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t6_1218220027/gen/svc_hi_dsdv_svc_rs__t6:cts	0	1747	no	-
 2026-12-21 05:47:27	outgoing-giraffe	CODEX-SVCLO-1220	kit	/srv/opentallas-scratch2/claude/CODEX-SVCLO-1220/route-pre/slot-4/work/gen/svc_lo_dsdv_svc_rs__t4:grt	124	1807	yes	-
+2026-12-21 06:16:36	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t6_1218220027/gen/svc_hi_dsdv_svc_rs__t6:grt	124	1811	yes	-
+2026-12-21 06:17:35	outgoing-giraffe	CODEX-SVCLO-1220	kit	/srv/opentallas-scratch2/claude/CODEX-SVCLO-1220/route-pre/slot-4/work/gen/svc_lo_dsdv_svc_rs__t4:grt	124	1808	yes	-
+2026-12-21 06:26:45	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t1_1218215630/gen/svc_hi_dsdv_svc_rs__t1:cts	124	1807	yes	-
+2026-12-21 06:28:46	civil-redfish	S81-SVC-OWNER	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t1_1218215630/gen/svc_hi_dsdv_svc_rs__t1:cts	0	121	no	-
