@@ -55,7 +55,8 @@ free-text flag proved nothing, so the writer now checks what the flag names):
                    status record (bind_unit, as the CANCEL-DESIGN-FAIL path does).  One use per unit: DUP refuses a second row.
   HUB              the hub is PINNED (HUB_HOST, local when this runs on the hub): --m9-fail-host is not used for the waiver path, so a
                    caller cannot point the tool at its own rules file, ledger or ot-status; its files are read by ABSOLUTE path only (a `~` would expand
-                   from the caller's $HOME); every ssh host must fully match ^[A-Za-z0-9][A-Za-z0-9._-]*$ and goes after `--`.
+                   from the caller's $HOME); --launch-host (waiver only) may name the hub or a fleet build host (LAUNCH_HOSTS) whose ot-status holds the unit's ot-run
+                   record, never localhost / this machine; every ssh host must fully match ^[A-Za-z0-9][A-Za-z0-9._-]*$ and goes after `--`.
   LIMIT            honestly: a lane that runs as the hub's uid can append to ANY hub ledger, this one included (no per-lane identity
                    exists in this system, and a secret the verifier must read is not a boundary either).  The control is DETECTIVE: the
                    row records the sha256 of the authorisation line, the line number, and the hub commit that introduced that line
@@ -144,7 +145,7 @@ M9_STOP = re.compile(r"^\[INFO GRT-913[02]\] OT congestion iteration (\d+)/(\d+)
 STOP_MARK = re.compile(r"^OT_GRT_STOP grt_overflow: stage rc -?\d+ -> 21 \(no re-run\)$")   # grt183_make.sh's overflow-stop line
 RUN_GRT_LOG = "run_grt.log"             # the stage runner log beside config.mk (run_kit.sh: the grt183_make.sh output)
 WAIVER_REF = re.compile(r"^OWNER (\d{2})-(\d{2})$")           # the only form --owner-waiver takes
-HUB_HOST, HUB_HOSTNAME = "intel2", "tolerant-swine"         # the hub (ssh alias, its own hostname): the waiver path reads ONLY there
+HUB_HOST, HUB_HOSTNAME = "intel2", "tolerant-swine"         # the hub (ssh alias, its own hostname): the waiver path reads ONLY there (ot-status: or the LAUNCH_HOSTS host named by --launch-host)
 # ABSOLUTE paths only: a `~` would expand from the CALLER's $HOME, and HOME=/tmp/x would bring a fake rules file / ledger / status dir
 HUB_OWNER_RULES = ("/srv/opentallas-scratch2/claude/hub-coord/OWNER-RULES-1206.md",)
 HUB_WAIVER_AUTH = ("/srv/opentallas-scratch2/claude/hub-coord/lanes/M11-WAIVER-AUTH.tsv",)
@@ -896,7 +897,7 @@ def check_stop_marker(fs9, kit9, cited, log_t):
 
 
 def hub_fs(run):
-    """the pinned hub: local when this runs on it (or HUB_HOST is empty), else ssh to HUB_HOST; never a caller-chosen host"""
+    """the pinned hub: local when this runs on it (or HUB_HOST is empty), else ssh to HUB_HOST; never a caller-chosen host (the ot-status record of a launched unit may come from a LAUNCH_HOSTS host: launch_fs)"""
     return Fs("" if not HUB_HOST or socket.gethostname() == HUB_HOSTNAME else HUB_HOST, run)
 
 
@@ -1117,13 +1118,37 @@ def counted_args(args, fs, kit, unit, relay_db=None):
     return h
 
 
+# TOOLFIX-B 12-21 (review B2): the hosts an M9 unit can be launched from: the hub and the build hosts.  Anything else is refused, so a caller cannot choose
+# whose ot-status is believed.
+LAUNCH_HOSTS = frozenset(["intel2", "intel3"] + ["epyc%d" % i for i in range(7, 15)])
+
+
+def _is_local_host(host):
+    """localhost, loopback, this machine's own name, or a name that resolves to this machine: a LOCAL read would expand `~` from the caller's $HOME"""
+    own = socket.gethostname()
+    if host in ("localhost", own) or host.startswith("127.") or host in ("::1", "0.0.0.0"):
+        return True
+    try:
+        got = socket.gethostbyname(host)
+        return got.startswith("127.") or got == socket.gethostbyname(own)
+    except OSError:
+        return False
+
+
 def launch_fs(args, fs_hub, run):
-    """TOOLFIX-B 12-21: the host an M9 unit was launched from (--launch-host; a plain host name, Fs checks it), else the pinned hub.  Only a host NAME:
-    the status dir stays the constant one (a caller cannot choose a directory)"""
+    """TOOLFIX-B 12-21: the host an M9 unit was launched from (--launch-host, one of LAUNCH_HOSTS), else the pinned hub.  The hub is read by its absolute
+    status dir; any other host over ssh, its constant status dir expanded by the REMOTE shell.  A local name (localhost, own host name, loopback) is
+    refused: it would read `~` from the caller's $HOME.  With the flag the hub's own ot-status is not read."""
     host = (getattr(args, "launch_host", None) or "").strip()
     if not host:
         return fs_hub, HUB_OT_STATUS
-    return Fs("" if host == socket.gethostname() else host, run), OT_STATUS_DIR
+    if host in (HUB_HOST, HUB_HOSTNAME):
+        return fs_hub, HUB_OT_STATUS
+    if _is_local_host(host):
+        raise Refused("LAUNCH-HOST", "--launch-host %s is this machine: its ot-status would be read from the caller's $HOME; run on the hub (default) or name the remote launch host" % host)
+    if host not in LAUNCH_HOSTS:
+        raise Refused("LAUNCH-HOST", "--launch-host %s is not a fleet host (%s)" % (host, ", ".join(sorted(LAUNCH_HOSTS))))
+    return Fs(host, run), OT_STATUS_DIR
 
 
 def build_row(args, fs=None, fs9=None, fs_launch=None):
@@ -1159,6 +1184,8 @@ def build_row(args, fs=None, fs9=None, fs_launch=None):
                       % (where, mp_t, fs.where(log), log_t))
     _, cfg9_t = check_m9(fs9, kit9, sha, where, text)
     waiver = getattr(args, "owner_waiver", None)
+    if waiver is None and (getattr(args, "launch_host", None) or "").strip():
+        raise Refused("LAUNCH-HOST", "--launch-host needs --owner-waiver: the CANCEL-DESIGN-FAIL path binds on the cite's own host")
     if waiver is not None:
         waiver = waiver.strip()
         if args.m9_fail_cite:
@@ -1167,7 +1194,7 @@ def build_row(args, fs=None, fs9=None, fs_launch=None):
         fs_hub = hub_fs(fs9.run)                               # the PINNED hub (not --m9-fail-host): its OWNER-RULES, ledger, ot-status
         rule = check_owner_ref(fs_hub, waiver)
         ot_unit, auth = check_waiver_auth(fs_hub, unit, args.m9_stop_cite, waiver, log_sha)
-        fs_bind, bind_dir = (fs_launch, OT_STATUS_DIR) if fs_launch is not None else launch_fs(args, fs_hub, fs9.run)
+        fs_bind, bind_dir = (fs_launch, OT_STATUS_DIR) if fs_launch is not None and (getattr(args, "launch_host", None) or "").strip() else launch_fs(args, fs_hub, fs9.run)
         m9 += "; owner ref %s; %s; unit bound to the M9 kit by %s" % (rule, auth, bind_unit(fs_bind, ot_unit, kit9, fs9.host or socket.gethostname(), bind_dir))
         base = check_m9_same_base(fs, kit, fs9, kit9, args.m9_stop_cite, log11=log)   # route-only M9 on the M11 kit's own placed database; a resume receipt is fine then
         m9 += "; " + check_m9_macro_age(fs9, kit9, cfg9_t, args.m9_stop_cite, resume_ok=True) + "; " + base
@@ -1505,7 +1532,7 @@ def main(argv=None, fs=None, fs9=None, fs_launch=None):
     a.add_argument("--m9-host", default=None, help="host of the M9 kit (default: --host)")
     a.add_argument("--m9-fail-cite", default="", help="PATH:LINE proving M9 failed: a GRT-0096 line of the M9 kit's GRT log, "
                    "or a lanes/CANCEL-DESIGN-FAIL.tsv row (overflow > %d)" % M9_FAIL_GATE)
-    a.add_argument("--launch-host", default="", help="with --owner-waiver: the host the M9 unit was launched from, whose ot-status holds its record (default: the hub only)")
+    a.add_argument("--launch-host", default="", help="with --owner-waiver: the host the M9 unit was launched from, whose ot-status holds its record (one of the fleet hosts; default: the hub only; with it the hub's ot-status is not read)")
     a.add_argument("--m9-fail-host", default="", help="host of a CANCEL-DESIGN-FAIL file (default: local)")
     a.add_argument("--owner-waiver", default=None, metavar="REF", help="OWNER WAIVER of check (e): the owner instruction reference "
                    "(only the pinned form 'OWNER MM-DD', checked in the hub's OWNER-RULES and lanes/M11-WAIVER-AUTH.tsv; the hub is pinned, --m9-fail-host is not used); needs --m9-stop-cite and --m9-stop-overflow; the row is labelled "

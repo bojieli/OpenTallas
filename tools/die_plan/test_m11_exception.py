@@ -90,10 +90,10 @@ def env(tmp_path, monkeypatch):
     return tmp_path, m11, m9, exc
 
 
-def add(m11, m9, exc, *extra, cite=True, fs9=None):
+def add(m11, m9, exc, *extra, cite=True, fs9=None, fs_launch=None):
     c = ["--m9-fail-cite", "%s/%s:358" % (m9, GRT9)] if cite is True else (["--m9-fail-cite", cite] if cite else [])
     return X.main(["add", "--kit", str(m11), "--m9-kit", str(m9), "--coord-ref", "COORD-12-17-M11EXC",
-                   "--owner", "S81-DSDV-OUTLINE", "--die", "S81", "--file", str(exc), *c, *extra], fs9=fs9)
+                   "--owner", "S81-DSDV-OUTLINE", "--die", "S81", "--file", str(exc), *c, *extra], fs9=fs9, fs_launch=fs_launch)
 
 
 def refused(capsys, code, rc):
@@ -1308,12 +1308,19 @@ def _launch_only(stopped, monkeypatch, record_text=None):
     return root, m11, m9, exc, launch
 
 
+def _fs9(seen, allowed=("epyc14", "intel3")):
+    return X.Fs("epyc14", recording_run(set(allowed), seen))
+
+
 def test_record_only_on_launch_host_binds_and_prints_its_sha(stopped, monkeypatch, capsys):
     root, m11, m9, exc, launch = _launch_only(stopped, monkeypatch)
-    assert waive(m11, m9, exc, "--launch-host", "epyc14", "--dry-run") == 0, capsys.readouterr().err
+    monkeypatch.setattr(X.socket, "gethostname", lambda: "somebuildhost")
+    seen = []
+    assert waive(m11, m9, exc, "--launch-host", "intel3", "--dry-run", fs9=_fs9(seen)) == 0, capsys.readouterr().err
     out = capsys.readouterr().out
     sha = hashlib.sha256((launch / OTSTATUS.name).read_bytes()).hexdigest()[:12]
-    assert "epyc14:%s/%s" % (launch, OTSTATUS.name) in out and "record sha256 %s" % sha in out
+    assert "intel3:%s/%s" % (launch, OTSTATUS.name) in out and "record sha256 %s" % sha in out
+    assert "intel3" in seen                                   # the record was read ON the launch host, the M9 host was another one
 
 
 def test_without_launch_host_the_hub_alone_is_read(stopped, monkeypatch, capsys):
@@ -1326,4 +1333,58 @@ def test_launch_host_record_naming_another_kit_is_refused(stopped, monkeypatch, 
     other = (root / "hub" / "ot-status" / OTSTATUS.name).read_text().replace(str(m9.parent.parent), "/elsewhere/other_kit")
     root, m11, m9, exc, launch = _launch_only(stopped, monkeypatch, other)
     assert str(m9.parent.parent) not in (launch / OTSTATUS.name).read_text()
-    refused(capsys, "M9-FAIL", waive(m11, m9, exc, "--launch-host", "epyc14", "--dry-run"))
+    monkeypatch.setattr(X.socket, "gethostname", lambda: "somebuildhost")
+    refused(capsys, "M9-FAIL", waive(m11, m9, exc, "--launch-host", "intel3", "--dry-run", fs9=_fs9([])))
+
+
+@pytest.mark.parametrize("host", ["localhost", "127.0.0.1", "::1", "somebuildhost"])
+def test_launch_host_local_name_never_reads_callers_home(stopped, monkeypatch, capsys, tmp_path, host):
+    """review B1: HOME=<fake> with a record under it, --launch-host naming this machine: refused, the fake record is not believed"""
+    root, m11, m9, exc, launch = _launch_only(stopped, monkeypatch)
+    fake = tmp_path / "fakehome"
+    (fake / ".local" / "state").mkdir(parents=True)
+    shutil.copytree(launch, fake / ".local" / "state" / "ot-status")
+    monkeypatch.setenv("HOME", str(fake))
+    monkeypatch.setattr(X, "OT_STATUS_DIR", "~/.local/state/ot-status")
+    monkeypatch.setattr(X.socket, "gethostname", lambda: "somebuildhost")
+    monkeypatch.setattr(X, "LAUNCH_HOSTS", X.LAUNCH_HOSTS | {host})          # even if a local name were on the list the local rule refuses it
+    rc = waive(m11, m9, exc, "--launch-host", host, "--dry-run")
+    assert "is this machine" in capsys.readouterr().err and rc == 2
+
+
+def test_launch_host_resolving_to_this_machine_is_refused(stopped, monkeypatch, capsys):
+    root, m11, m9, exc, launch = _launch_only(stopped, monkeypatch)
+    monkeypatch.setattr(X.socket, "gethostname", lambda: "somebuildhost")
+    monkeypatch.setattr(X, "LAUNCH_HOSTS", frozenset({"intel3"}))
+    monkeypatch.setattr(X.socket, "gethostbyname", lambda h: "10.1.2.3")          # intel3 and this machine share an address
+    refused(capsys, "LAUNCH-HOST", waive(m11, m9, exc, "--launch-host", "intel3", "--dry-run", fs9=_fs9([])))
+
+
+@pytest.mark.parametrize("host", ["my-laptop.example", "epyc99", "intel3.evil"])
+def test_launch_host_outside_the_fleet_is_refused(stopped, monkeypatch, capsys, host):
+    root, m11, m9, exc, launch = _launch_only(stopped, monkeypatch)
+    monkeypatch.setattr(X.socket, "gethostname", lambda: "somebuildhost")
+    seen = []
+    refused(capsys, "LAUNCH-HOST", waive(m11, m9, exc, "--launch-host", host, "--dry-run", fs9=_fs9(seen)))
+    assert host not in seen
+
+
+def test_launch_host_without_waiver_is_refused(stopped, monkeypatch, capsys):
+    root, m11, m9, exc = stopped
+    refused(capsys, "LAUNCH-HOST", add(m11, m9, exc, "--launch-host", "intel3", "--dry-run", fs9=ssh_as("epyc14")))
+
+
+def test_injected_launch_reader_is_used_only_with_the_flag(stopped, monkeypatch, capsys):
+    root, m11, m9, exc, launch = _launch_only(stopped, monkeypatch)
+    monkeypatch.setattr(X.socket, "gethostname", lambda: "somebuildhost")
+    used = []
+    class Probe(X.Fs):
+        def grep_json(self, text, d):
+            used.append(d)
+            return super().grep_json(text, d)
+    a = ["--m9-stop-cite", "%s/%s:%d" % (m9, GRT9, STOP_LINE), "--m9-stop-overflow", "228,650", "--owner-waiver", REF, "--dry-run"]
+    assert add(m11, m9, exc, *a, "--launch-host", "intel3", cite=False, fs9=ssh_as("epyc14"), fs_launch=Probe("")) == 0, capsys.readouterr().err
+    assert used == [str(launch)]
+    used.clear()
+    refused(capsys, "M9-FAIL", add(m11, m9, exc, *a, cite=False, fs9=ssh_as("epyc14"), fs_launch=Probe("")))   # no flag: the hub is read, not the probe
+    assert used == []
