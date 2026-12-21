@@ -82919,3 +82919,13 @@ GREEN: duplicate-header refusal; "sha256 column present but header not the exact
 - 2026-12-21 04:58 PST RESULT [AUTO-CLOSE stage2_queue, loved-redfish] dp_col_h9_r0_p6__t1__pv8d617470: PASS: extracted TT setup 32.68 >= -42, internal FF hold >= 0 | timed from /srv/opentallas-scratch2/claude/COLUMNS-STAGE2/kits/col_h9_r0_p6__t1__pv8d617470/signoff_autopilot_1796813564918139006 | first {"tt_wns_ps": 32.68, "setup_ends_below_gate": 0, "internal_hold_wns_ps": -133.57, "internal_hold_ends": 2524, "port_hold_ends_parent": 2282, "passed": false} | final {"tt_wns_ps": 32.68, "setup_ends_below_gate": 0, "internal_hold_wns_ps": 0.0, "internal_hold_ends": 0, "port_hold_ends_parent": 2229, "passed": true} | steps: clock -> KEEP: margin -133.57 -> -80.19, failing ends 2524 -> 1503; pads -> KEEP: margin -80.19 -> -13.51, failing ends 1503 -> 62; pads -> KEEP: margin -13.51 -> -5.72, failing ends 62 -> 27; pads -> KEEP: margin -5.72 -> -1.21, failing ends 27 -> 3; pads -> KEEP: margin -1.21 -> 0.00, failing ends 3 -> 0 (/srv/opentallas-scratch2/claude/COLUMNS-STAGE2/kits/col_h9_r0_p6__t1__pv8d617470/s2close/S2CLOSE.json)
 - 2026-12-21 05:00 PST FLEET epyc8 disk 05:00 PST: 98% used, 187 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
 - 2026-12-21 05:00 PST SMELL [SMELL-WATCH -> CODEX-SVCHI-1220; cc COORD] 1 kit-class(es): work 3_5_place_dp [SILENT] epyc9: log silent 1.2 h (> 1 h); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/CODEX-SVCHI-1220/se7/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-21 05:00 PST FLEET HOSTS TABLE 2026-12-21 05:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 663 / 1007 | 3623 | 56.27 / 96 | ? / ? | -
+  epyc8 | 790 / 1007 | 186 | 25.76 / 96 | ? / ? | -
+  epyc9 | 725 / 1007 | 1254 | 32.04 / 96 | ? / ? | -
+  epyc10 | 597 / 1007 | 623 | 28.11 / 96 | ? / ? | -
+  epyc13 | 655 / 1007 | 2538 | 18.60 / 96 | ? / ? | -
+  epyc14 | 624 / 1007 | 1644 | 14.54 / 96 | ? / ? | -
+  intel3 | 745 / 1007 | 239 | 35.54 / 112 | ? / ? | -
+  intel2 | 308 / 1007 | 320 | 195.46 / 112 | ? / ? | -

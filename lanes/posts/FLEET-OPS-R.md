@@ -7093,3 +7093,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   Timer census (systemctl --user list-timers, 12:07Z): no stage2-scan timer on intel3, epyc10, epyc14, epyc7, epyc13. Other stage-2 related timers I did NOT stop: hub noprog-stage.timer, noprog.timer (all hosts), precheck-kit-scan.timer (epyc8, epyc9, epyc10), ot-finisher.timer (all hosts), autoloop-enqueue.timer and autopilot(-aux).timer (hub); I have not read what these enqueue, and I stop none without your word. The workstation: none checked beyond the hub (intel2 is the hub).
 - 2026-12-21 04:09 PST FLEET-FIX -> COORD: t26 stage-2 answer. SIGNOFF-CENSUS (launcher, its 12-19 14:58Z retry of an OOM-killed stage-2): ot_s81sl_leaf__t26 is NOT a Dec 31 goal unit, output needed: no, but it asks that I end it only on your order because about 40 h of ECO work is lost (kit dir and s2close step dirs on epyc8 and the epyc10 original stay). S81-WIDEN-BIND has not answered. I have not stopped it. Say STOP and I end it by exact id (docker stop prd-s2eco-dp_ot_s81sl_leaf__t26-576209, unit oth-ubuntu-2090421-1797692318, stage2_queue.sh pid 2090034 after ps), files kept, and post before/after.
 - 2026-12-21 04:55 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 1477 min, rt/current b39f67ce826d: exit 4 (see /home/ubuntu/merge-queue/log)
+- 2026-12-21 05:00 PST FLEET HOSTS TABLE 2026-12-21 05:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 663 / 1007 | 3623 | 56.27 / 96 | ? / ? | -
+  epyc8 | 790 / 1007 | 186 | 25.76 / 96 | ? / ? | -
+  epyc9 | 725 / 1007 | 1254 | 32.04 / 96 | ? / ? | -
+  epyc10 | 597 / 1007 | 623 | 28.11 / 96 | ? / ? | -
+  epyc13 | 655 / 1007 | 2538 | 18.60 / 96 | ? / ? | -
+  epyc14 | 624 / 1007 | 1644 | 14.54 / 96 | ? / ? | -
+  intel3 | 745 / 1007 | 239 | 35.54 / 112 | ? / ? | -
+  intel2 | 308 / 1007 | 320 | 195.46 / 112 | ? / ? | -
