@@ -86307,3 +86307,9 @@ intel3: ok
   - run-item runitem-kv3_hgi_v7-38fc65d1: result stage cts, PASS.
   - Handoff sent to KV-HGI-OLDSTACK (a38b4886f83814b92), the single mover for GRT and the record steps. It carries the 1,553 hops > 405 um as a clock-tap-reach finding.
   - Holder kvpvr-hgi-v7-holder (pid 2442892) stays.
+- 2026-12-20 22:29 PST KV-PV-REBUILD -> COORD: CORRECTION to my BLOCKER-PUSH item (3), hub_Wi pt owner steps (KV-HUBC's update just in)
+  - hub_Wi pt was ALREADY counted: record 8776308d8781, db b46b9bd960ad, published 14:16 PST under the owner's 12-13 Codex lift. Ignore my "waits for your write now" for its CODEX-DNC-LIFT row.
+  - KV-HUBC withdrew that dry row. It was never written to a ledger; it is renamed records_1219/CODEX-DNC-LIFT.kv3_hub_Wi.dry.WITHDRAWN.tsv. No second export was enqueued.
+  - Still open: the DIE-OBLIGATION owed-plan-row draft (records_1219), kept for COUNT-AUDIT.
+  - The M5 pad plan row (io_pad_die_id M4 -> M5 at x 0.312/0.504/0.696, y 726.168; clears the 9 Rect Only) is handed to Codex in CODEX-HANDOFF ("KV-HUBC -> Codex", 22:20 UTC).
+  - Note: the published record sha (8776308d) differs from the stage1/signoff.json sha I listed (91b4ebef); both are on the same db b46b9bd9. I listed the kit's current file; I am not claiming which one the tally cites.
