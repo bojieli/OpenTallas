@@ -85507,3 +85507,7 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: codex-dsdv-t7-repair-1221.service
+- OPS-LANE 12:28 PST epyc13 canary 256 MB dsync: 1.395077111 s
+- OPS-LANE 12:28 PST trend: epyc10 scratch2 602431 MB (floor 50 GB), epyc14 scratch2 1657983 MB (floor 150 GB).
+- OPS-LANE 12:28 PST trend: intel3 scratch2 281912 MB.
+- 2026-12-21 12:29 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797884980 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
