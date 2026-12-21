@@ -7,6 +7,10 @@ and timing paths. Replay repeater_rows::apply moves.tsv on the same source.
 Require check_placement, identical write_verilog output and fresh max/min STA.
 For kv3_pv_v4n only, append v4n_data to both Tcl commands to consider mixed
 wire and place buffer runs anchored at matching data latch and DFF pins.
+For an ordinary run already moved by the default solver, use --refine-run
+FIRST_INSTANCE to retry its placement with more widely distributed sites.
+This option preserves other runs and their reserved footprints. It accepts
+only a simultaneous improvement in total, maximum and squared hop length.
 No flow defaults change.
 
 The search keeps both endpoints, all existing footprints and the orientation
@@ -222,13 +226,110 @@ def solve(rows, orient, runs, pitch, origin, dbu):
     return moves
 
 
+def _spread(bank, want, dbu):
+    """Keep nearby choices and sparse alternatives across progressively larger bins."""
+    order = np.argsort(distance(bank, want), kind="stable")
+    selected = set(order[:25])
+    for microns, limit in ((30, 50), (70, 100), (120, 120)):
+        seen = set()
+        for index in order:
+            key = tuple(bank[index] // (microns * dbu))
+            if key not in seen:
+                selected.add(index)
+                seen.add(key)
+                if len(seen) >= limit:
+                    break
+    return bank[sorted(selected)]
+
+
+def _metrics(run, moves):
+    """Measure emitted positions exactly in doubled DBU, including half-site centres."""
+    points = []
+    for n, x, y, w in run:
+        u, v = moves.get(n, (x, y))
+        points.append((2*int(u) + w, 2*int(v)))
+    lengths = [abs(x-u) + abs(y-v) for (x, y), (u, v) in zip(points, points[1:])]
+    return sum(lengths), max(lengths), sum(d*d for d in lengths)
+
+
+def refine(rows, orient, runs, pitch, origin, dbu, *, first):
+    """Replan one accepted ordinary run, keeping every other reservation."""
+    chosen = [r for r in runs if r[0][0] == first]
+    if len(chosen) != 1 or isinstance(chosen[0], _AnchoredRun):
+        raise ValueError("expected the first instance of one ordinary run")
+    run = chosen[0]
+    names = {cell[0] for cell in run}
+    moves = solve(rows, orient, runs, pitch, origin, dbu)
+    prior = {n: (u, v) for n, _, _, u, v in moves if n in names}
+    if not prior:
+        raise ValueError("selected run has no baseline moves")
+
+    # All original cells stay blocked, even where a move would vacate a site.
+    spare = {y: spans.copy() for y, spans in rows.items()}
+    widths = {n: w for r in runs for n, _, _, w in r}
+    fixed = [move for move in moves if move[0] not in names]
+    for n, _, _, u, v in fixed:
+        cut(spare[v], u - pitch, u + widths[n] + pitch)
+    samples = sites(spare, orient, pitch, origin, max(c[3] for c in run), dbu)
+    raw = np.array([[x + w/2, y] for _, x, y, w in run]) / dbu
+    baseline = raw.copy()
+    for j, (n, _, _, w) in enumerate(run):
+        if n in prior:
+            u, v = prior[n]
+            baseline[j] = [(u + w/2) / dbu, v / dbu]
+    target = np.linspace(raw[0], raw[-1], len(run))
+    levels = [raw[:1]]
+    for j, (_, _, y, w) in enumerate(run[1:-1], 1):
+        points = [raw[j], baseline[j]]
+        bank = samples.get(orient[y])
+        if bank is not None:
+            offset = np.array([w/2, 0])
+            selected = _spread(bank, target[j] * dbu - offset, dbu)
+            points.extend((selected + offset) / dbu)
+        levels.append(np.asarray(points))
+    levels.append(raw[-1:])
+
+    old = _metrics(run, prior)
+    for _ in range(50):
+        picks = route(target, levels)
+        placed = np.array([level[k] for level, k in zip(levels, picks)])
+        used = defaultdict(set)
+        edits = []
+        for j, ((n, x, y, w), (a, b)) in enumerate(zip(run, placed)):
+            u, v = round(a*dbu - w/2), round(b*dbu)
+            if (u, v) == (x, y):
+                continue
+            footprint = range(u-pitch, u+w+pitch, pitch)
+            if not used[v].isdisjoint(footprint):
+                levels[j] = np.delete(levels[j], picks[j], axis=0)
+                break
+            used[v].update(footprint)
+            edits.append((n, x, y, u, v))
+        else:
+            new = _metrics(run, {n: (u, v) for n, _, _, u, v in edits})
+            if all(a < b for a, b in zip(new, old)):
+                scale = 2 * dbu
+                print(f"Refined {first}: {len(edits)} moves, length {old[0]/scale:.2f} -> "
+                      f"{new[0]/scale:.2f}, max hop {old[1]/scale:.2f} -> {new[1]/scale:.2f} um")
+                return fixed + edits
+            break
+    print(f"Kept baseline for {first}")
+    return moves
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("moves", type=Path)
+    parser.add_argument("--refine-run", metavar="FIRST_INSTANCE",
+                        help="sample wider alternatives for one ordinary buffer chain")
     args = parser.parse_args()
     data = args.source.read_bytes()
-    moves = solve(*load(data.decode().splitlines()))
+    snapshot = load(data.decode().splitlines())
+    if args.refine_run is None:
+        moves = solve(*snapshot)
+    else:
+        moves = refine(*snapshot, first=args.refine_run)
     if not moves:
         raise SystemExit("no qualifying moves")
     with args.moves.open("x") as out:
