@@ -86068,3 +86068,5 @@ Action: wait for that F to end, move so/, r1/rb and sobase2 aside (so_failed1, r
 - 2026-12-21 14:09 PST 13:05 hourly: signed any plan 641 | current 503 (was 641/503 at 12:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 69 + 106t KV 82 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:9,s81:5, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - OPS-LANE 14:09 PST epyc13 canary 256 MB dsync: 1.240392914 s
 - OPS-LANE 14:09 PST trend: intel3 scratch2 291766 MB.
+- OPS-LANE 14:10 PST trend: epyc10 scratch2 596731 MB (floor 50 GB), epyc14 scratch2 1674422 MB (floor 150 GB).
+- 2026-12-21 14:10 PST FLEET epyc8 disk 14:10 PST: 98% used, 170 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
