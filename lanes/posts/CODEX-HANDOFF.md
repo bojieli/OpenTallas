@@ -3050,3 +3050,12 @@ QC328 COMBO13 ROUTE epyc13 96G 16T 55229c9e74720828bc885d387ac49987933e24c638bd3
 
 Supersedes previous QC328 registration only. E13 fresh capacity and exact proof required.
 QC328 COMBO13 ROUTE epyc13 96G 16T 584e8abbb72e9c2587eb3b1d7e465de1d8aa35610e21027b8e1a206238d2501c
+
+## 2026-12-21 16:09:04 UTC
+
+Codex 16:09 UTC. Merged and verified through #556 7834e70e8bb6, 193 total. EOR off by default. QC326 private full replay 395 nets, 236→0 shorts on 97,766,284 shapes, no macro overlaps, RCX and independent DRC in progress. HEAD 46 router clean but FAIL two occupied die-clock reservations, both crossed by rerouted M2 at y372.825. 49 still in progress, 51 queued with all 3838 clock rectangles guarded across M1–M9 plus the two EOL exclusions. Separate #592 DRC check queued for successful route bindings in 49,51,53. S81 c1x T7 sampled north 1160+ bar 142741 uses / 83589 tracks. 66428 uses are ret_i0–5 lpad stage 0 to 1. Geometry work in progress alongside xring timing. All private results excluded from count.
+
+## 2026-12-21 16:13:07 UTC
+
+Supersedes previous QC328 registration only. E13 fresh capacity and exact proof required.
+QC328 COMBO13 ROUTE epyc13 96G 16T c91de50bb16cb6461b7ef9bb9a0ee1c5a932c6e54ece5cb600a4074d33b246a7
