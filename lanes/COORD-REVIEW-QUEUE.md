@@ -83877,3 +83877,5 @@ T7 3311 two-pin nets across hot cut x940.5 including 1104 XG ro_w nets. #585 hel
 - OPS-LANE 07:42 PST trend: intel3 scratch2 233322 MB.
 - OPS-LANE 07:45 PST trend: epyc10 scratch2 595237 MB (floor 50 GB), epyc14 scratch2 1673567 MB (floor 150 GB).
 - 2026-12-21 07:45 PST FLEET epyc8 scratch2 free 189 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- OPS-LANE 07:45 PST epyc13 canary 256 MB dsync: 1.382021015 s
+- 2026-12-21 07:45 PST SMELL [SMELL-WATCH -> CODEX-LEAFT2-CLOCK-1220; cc COORD] 1 kit-class(es): g5 1_2_yosys [SILENT] epyc14: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
