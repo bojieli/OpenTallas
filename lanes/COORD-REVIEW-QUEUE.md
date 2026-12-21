@@ -86105,3 +86105,13 @@ intel3: ok
 - 2026-12-20 22:05 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797833120 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-20 22:05 PST HOST-REPORT 2026-12-20 22:05 | tolera L227.55/112 units0 free409G | loved- L160.54/96 units17 free3806G | outgoi L28.04/96 units20 free192G | renewe L16.70/96 units29 free1379G | civil- L37.39/96 units24 free608G | mighty L8.62/96 units43 free2708G | exact- L6.76/96 units26 free1739G | helped L33.22/112 units15 free341G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-20 22:05 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] LIVE
+- 2026-12-20 22:06 PST FLEET HOSTS TABLE 2026-12-20 22:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 423 / 1007 | 3805 | 144.51 / 96 | ? / ? | -
+  epyc8 | 772 / 1007 | 191 | 30.16 / 96 | ? / ? | -
+  epyc9 | 820 / 1007 | 1378 | 17.39 / 96 | ? / ? | -
+  epyc10 | 582 / 1007 | 607 | 28.13 / 96 | ? / ? | -
+  epyc13 | 738 / 1007 | 2707 | 7.90 / 96 | ? / ? | -
+  epyc14 | 718 / 1007 | 1738 | 6.49 / 96 | ? / ? | -
+  intel3 | 783 / 1007 | 340 | 34.01 / 112 | ? / ? | -
+  intel2 | 186 / 1007 | 408 | 208.55 / 112 | ? / ? | -
