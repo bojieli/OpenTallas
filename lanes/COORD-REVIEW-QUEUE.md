@@ -86196,3 +86196,4 @@ epyc10: ok
 epyc13: codex-leaf-t8-dual-drt-1220.service
 epyc14: codex-svchi-h26.service
 intel3: ok
+- 2026-12-20 22:25 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797834326 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
