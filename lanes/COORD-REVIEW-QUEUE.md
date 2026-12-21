@@ -88733,3 +88733,7 @@ PR 540 held for power grid and clock spot overlap fixes. 267 and 530 still requi
   intel3 | 765 / 1007 | 252 | 32.16 / 112 | ? / ? | -
   intel2 | 266 / 1007 | 307 | 247.19 / 112 | ? / ? | -
 - 2026-12-21 03:10 PST FLEET epyc8 disk 03:10 PST: 98% used, 189 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- OPS-LANE 03:10 PST trend: intel3 scratch2 258071 MB.
+## 2026-12-21 11:10:17 UTC
+PR 541 merged at 2747031e6260 after independent review exposed an input delimiter mismatch. Revised helper passed 108 local tests and both M9/M11 reconstruction checks. Opt-in fresh standalone ECO only. #540 revised, native SerDes fixture pending. #267 and #530 still wait for parent pin access.
+HEAD GSLEW39 final global overflow zero, 3838 bays checked, both EI28/B models pass internal setup and hold (TT +94.855/+3.054 ps, FF +216.051/+3.011 ps). All 38 previously failing register captures covered. Extracted validation pending. E8 temporary Ben up to 122GiB ONLY with updated guards and room for T5, both Turn jobs and DROBUST truth, drops to 106 after DROBUST. Disk unchanged.
