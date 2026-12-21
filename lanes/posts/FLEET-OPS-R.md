@@ -7008,3 +7008,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   (c) LAUNCHES BLOCKED: ot-run submit.jsonl since 20:11:47Z: 31 submissions, 0 pinned only to epyc13 (nobody asked: units went to epyc14 10, epyc7 8, epyc10 6, epyc8 3, epyc9 2, others); pool launches simply skip epyc13. So no explicit refusal is recorded in the 13 h; refused pins are not logged by ot-run, so "0 blocked" is not proven. Units that did not start on epyc13: none identifiable from the log. Earlier episodes: counts not derived (log has no per-hold refusal record).
   (d) PROPOSAL that keeps the safety without a hard gate (your decision with the owner): (1) delete the held_hosts line and keep measuring (OPS-LANE posts only; memory stays the only gate). (2) Stagger at launch for epyc13 and any host: no two big starts (copies >= 20 GB, stage2, route_bind) within 10 min; implement in the launchers/ot-heavy start path as a wait of up to 10 min, never a refusal. (3) Disk-latency protection with a cap: if the canary is over 20 s, new BIG starts (not small jobs) on that host wait, at most 30 min per episode, then run; it is a stagger and logs each wait. (4) The canary is read after our own copies: skip the reading for 30 min after any copy >= 20 GB ends on that host (copy registry/ledger line), never during one. Needs a Codex PR; I have not written it.
   12-21 FOLLOW-UPS: (1) epyc14 canary rollback verified at 09:07Z: /etc/ot-heavy.conf PEAK_RAMP_CHARGE=0; last RAMP_HOLD line 06:50:07Z, admissions since are old-gate lines; ramp_watch process count 0. (2) AUTO-CLOSE feeder restriction at Codex: request is in CODEX-HANDOFF.md (FLEET-FIX -> Codex 12-21 07:00Z); no Codex branch or PR for stage2_scan --dies/--allow-units exists on origin yet (ls-remote), CODEX-HANDOFF-STATUS/CODEX-LOG have no entry: not started, as far as I can see. Interim: intel2 scan queues nothing (.no_stage2 on the one re-queued kit), epyc8/epyc9 queued nothing in 6 h, epyc7 watch.stop set; a die filter in the timers needs the PR.
+- 2026-12-21 01:08 PST FLEET HOSTS TABLE 2026-12-21 01:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 588 / 1007 | 3715 | 76.83 / 96 | ? / ? | -
+  epyc8 | 763 / 1007 | 213 | 33.80 / 96 | ? / ? | -
+  epyc9 | 531 / 1007 | 1309 | 37.80 / 96 | ? / ? | -
+  epyc10 | 569 / 1007 | 542 | 29.20 / 96 | ? / ? | -
+  epyc13 | 657 / 1007 | 2625 | 38.71 / 96 | ? / ? | -
+  epyc14 | 618 / 1007 | 1666 | 14.09 / 96 | ? / ? | -
+  intel3 | 762 / 1007 | 292 | 34.51 / 112 | ? / ? | -
+  intel2 | 281 / 1007 | 339 | 202.71 / 112 | ? / ? | -

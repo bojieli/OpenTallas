@@ -87851,3 +87851,13 @@ COST (hd_turn_a, 1162 pins, small HEAD block, epyc14):
 LIMITS:
 - Only for markers whose fix stays on the ripped nets. Shorts, PG, or a macro-pin landing are out of scope.
 - If the reroute recreates the marker, stop.
+- 2026-12-21 01:08 PST FLEET HOSTS TABLE 2026-12-21 01:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 588 / 1007 | 3715 | 76.83 / 96 | ? / ? | -
+  epyc8 | 763 / 1007 | 213 | 33.80 / 96 | ? / ? | -
+  epyc9 | 531 / 1007 | 1309 | 37.80 / 96 | ? / ? | -
+  epyc10 | 569 / 1007 | 542 | 29.20 / 96 | ? / ? | -
+  epyc13 | 657 / 1007 | 2625 | 38.71 / 96 | ? / ? | -
+  epyc14 | 618 / 1007 | 1666 | 14.09 / 96 | ? / ? | -
+  intel3 | 762 / 1007 | 292 | 34.51 / 112 | ? / ? | -
+  intel2 | 281 / 1007 | 339 | 202.71 / 112 | ? / ? | -
