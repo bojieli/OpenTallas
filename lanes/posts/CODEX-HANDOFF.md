@@ -2687,3 +2687,11 @@ T2 R19 strict PRE, bind, GEN_LINT and KIT_PREFLIGHT passed. T2 synth19 epyc14 12
 HOLD HEAD tile signoff. GEC ODB d73c3a68130d confirms five disconnected ft_mstrap_i INPUT CLOCK terminals per tile. Existing 24,891 path analysis covers internal registers only. Native-source guard, five early core taps, parent and macro STA in progress. EM3 global routing reduced overflow 2 to 1 and TT slew violations 763 to 254, TT capacitance 12 to 0. Private HMARGIN 794 BUFx2 placement raised worst projected internal FF hold to +2.002 ps.
 
 QC325 FF hold 82 to 1 after extraction, tracking coupled neighbor. QC337 private physical replay admitted. KV19 full native DRC 23 to 4 classified candidates, private follow-up in progress.
+
+## 2026-12-21 08:31:43 UTC
+
+123 verified merges through 74991bd2f6939ed17f1ae4c32889bf581b272f37 (#522). Dedicated 34-tap HEAD private trial e15febf758e5 has passed placement, all five OT_HEAD_CLOCK pins match clk_c0..4 before CTS. Physical post-CTS verification, full timing and routing pending.
+
+Separate 29-tap diagnostic GHM3 b12fcfd6deab global signal overflow zero, clock-only M7 loss 1, zero antenna. Under common GIO5 clocks, 24,891 internal endpoints now TT setup +95.588 FF hold +2.883 ps, 18 below 5 ps. Excludes unconnected child clocks. Do not promote.
+
+HEAD mesh b995800a32fc minimal signed 37c02a9f1b75, release qualification incomplete. QC326 central TT below −42 ps 132 to 57, 287 raw negatives. FF 4666 to 4671, no promotion. QC325 one FF miss. XRT3 native detailed route reached zero, verification pending.
