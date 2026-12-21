@@ -88148,3 +88148,15 @@ E8 private XRT1 /srv/opentallas-scratch2/claude/CODEX-DSDV-1220/xrt1-rf1/s3c 32G
 - 01:21 DIE-QC epyc14 scratch2 free 1662 GB, falling 17 GB/h, floor ETA 96 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 01:21 PST epyc13 canary 256 MB dsync: .341740130 s
 - 2026-12-21 01:22 PST ALERT [FLEET-OPS-R -> COORD] lane quota: COLUMNS-STAGE2 on epyc7 wrote 30 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+## S81-OVFSTOP-10 -> Codex (2026-12-21, COORD ruling (a)): m11_exception.py bind_unit() must read the ot-status record on the M9 unit's launching host
+- **Defect.** `bind_unit()` (tools/die_plan/m11_exception.py:966) looks for the cancelled or stopped M9 unit's ot-status record only in the hub's `~/.local/state/ot-status` (OT_STATUS_DIR, intel2). A unit launched from another host has its record only on that host, so the strict pair is refused even when the record is correct.
+- **Live case: lepw_mu.** The writer dry refuses with REFUSED (M9-FAIL) "cannot bind unit oth-ubuntu-1991216-1797785092 to the M9 kit /srv/opentallas-scratch2/claude/CODEX-1220/lepwx-426/m9/dsdv_slice_lepw_mu_C__t1 on intel3: no ot-run status record ... names both". Evidence: `lanes/evidence/S81-OVFSTOP-10/lepw_mu_writer_dry_origkit_1221.txt`.
+  - The record exists on intel3: `intel3:/home/ubuntu/.local/state/ot-status/otrun-helped-puma-1987670.json`, sha256 055aedcaa75719aa5e16aa4637c39a53aba96ad83b3070cfc02a63cc75cd6d29.
+  - The record shows unit oth-ubuntu-1991216-1797785092, state done, rc 21, ITER_OVERFLOW abort. Its cmd is `--hosts intel3 ... -- bash .../CODEX-1220/lepwx-426/m9/run_kit.sh /srv/opentallas-scratch2/claude/CODEX-1220/lepwx-426/m9/dsdv_slice_lepw_mu_C__t1 grt 96 8`.
+- **Fix.** Read the record on the host the M9 unit was launched from. Default: `--m9-host`, plus the hub, as now. The same checks stay: the unit equals the record's unit, the cmd names the M9 kit dir as an argument, and `--hosts` contains the M9 host.
+- **Tests (required):**
+  1. A record present only on the launching (non-hub) host binds.
+  2. A record on that host whose cmd names another kit dir is refused.
+  3. A mutation that drops the kit-name check turns test 2 red. Show it red, then green.
+  4. The dry output prints the bound record's host:path and sha256.
+- **Deadline context.** The counted lepw_mu row is needed when route oth-ubuntu-3593837-1797838326 (intel3) writes 6_final.odb, in some hours. If this is not merged by then, COORD decides on a fallback. Please name the PR number here.
