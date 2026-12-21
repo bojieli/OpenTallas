@@ -88563,3 +88563,23 @@ Private patched copy of the script (R2 OK requested): ~/KITLESS-ECO/arm_blk/froz
 ## 2026-12-21T10:25:57Z KITLESS-ECO: hd_host_w blockage arm AMENDED per SIGN-QC-HEAD-R2 review (before launch)
 R2: OT_HEI_BLOCK_DIR obstructions exist BEFORE route.tcl pin_access, so the earlier rect (52.331-52.411 x 197.460-197.550) would remove access points of the RESETN pin box (y 197.478-197.496). NEW rect, M2 only: x 52.349 52.393, y 197.496 197.532 (marker x +-18 nm, y from the pin top edge 197.496 up to marker top 197.514 + 18 nm); the whole pin box stays free. block_M2.tsv sha now 736f073de87c. Everything else as registered.
 Falsifier ADDS (R2): DRT-1231 or any 'does not have access point' in route.log = stop; netdiff changed nets = net5631 only; obstruction count after route = base's and route_bind --base-odb clean; if the marker reproduces with this rect: stop, no rect growth without COORD.
+## 2026-12-21 12:4xZ SIGN-QC-HEAD-R2: NEXT-candidate shortlist (COORD; from COUNT-AUDIT-REPAIR-RANK-1221, 2- and 3-marker units). Nothing launched.
+Recipe fit:
+- all markers same-net -> step B' (single-net rip);
+- all markers two-net EOL -> step B (eol_ripset pair rip);
+- MIXED units (same-net + two-net, 7 of the 12) do not fit one pass. B' runs only when B finds nothing; excluded.
+Tap pins: plan ports (ports_HEAD / ports_QC) pins named clk_t* or face "tap".
+| unit | die | db | real markers (class; nets) | recipe step | kit source | clock-tap pins |
+|---|---|---|---|---|---|---|
+| qfd_tile_nl_a0c | QC | 0e593a1b4435 | 2: EOL M2 (1), Metal Spacing M4 (1) | B' (2 nets) | kit GONE (epyc9 QC-NLCORE/an/kit); AGIdock record HAS constraint.sdc -> kitless.py | NO (0 of 1042) |
+| ot_s81hd_elemA_cv | HEAD | 8b179951550a | 2: Corner M2 (1), EOL M2 (1) | B' | kit gone (type-hdcore-elemab, no source host in INDEX); NO sdc, NO stage2_kit -> BLOCKED (no golden SDC donor) | NO (0 of 466) |
+| qfd_dv_s8x_btab | QC | f2c8b17e1677 | 3: Rect Only M4 (1;1;1) | not a routing fix (shape rule) | kit gone; no sdc, no stage2_kit | NO |
+| slw_st_a_v1__clfc5867a6__pvdf8e5ca4 | QC | dc021ef13ce5 | 2: EOL M4 (2), EOL M5 (2) | B (pair rip) | ALIVE: AGIdock stage2_kit.tar.gz + kit on epyc8 (AUTO-CLOSE/snap/...) | YES: 365 |
+| sle_st_a_v2__pv30dda31f__pvd2ec7769 | QC | 3d152b307e71 | 3: EOL M5 (2), EOL M6 (2;2) | B (pair rip) | ALIVE: AGIdock stage2_kit.tar.gz + kit on intel3 (kw43-wave .../attempt_8) | YES: 245 |
+Recommendation:
+- (1) qfd_tile_nl_a0c -> KITLESS-ECO (no taps, SDC donor present): the cleanest next one.
+- (2) slw_st_a_v1 and sle_st_a_v2: kits alive, but many clock-tap pins. HOLD until the hd_spn pin-access diagnostic (running, epyc9) says what blocks tap-pin access. Then, if the cause is avoidable, I run them (B pair rip), registered first.
+- (3) elemA_cv: blocked (no golden SDC). btab: not routing.
+- 2026-12-21 02:26 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797848798 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+## 2026-12-21 10:26:14 UTC
+Merged #534 920cd88cb445 and #535 9c7e689425de with independent tests, 135 verified merges. #267 updated QRX C rebind and #530 await fresh parent evidence. BK7 staged with matched clocks. E8 active aggregate Ben 104 including Turn A and B, reduces to 92 on DFIX34 termination. Disk Ben 18.5 incl Turn A after verified archive, Turn B 2.5 separately. GESCAPE36 and annotation diagnostics gated for fresh capacity. DFIX34 control 2 M3 shorts, paired extracted child with modeled EI25 parent shows TT −57.42ps and FF −9.55ps, 53,782 groups matched per corner. EI26 projects 46→7 FF macro misses. DROBUST34 routing. QC325 combined extracted positive TT and FF, replay outstanding. QC326 E7 routing, separate wire2 trial clears −42ps TT criterion with 64 raw negatives, 4672 FF misses. E13 QC337 active with QC328 explicitly held to release. No new signoff credited.

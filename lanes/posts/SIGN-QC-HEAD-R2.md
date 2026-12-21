@@ -1740,3 +1740,21 @@ hd_spn (HEAD, counted 1bd3fd857837, 1 real: EOL keep-out M2 same-net):
 - No routing is done, nothing is written outside the run dir, and no reroute follows without COORD.
 Facts already read (no run): neither route.log shows the pad keepout (no OT_PAD lines). route.log has the pin_access pass COMPLETING (DRT-0076..0082) before global route.
 DRT-1231 comes inside detailed_route at the 0th optimization iteration. That points to a net containing clk_t33's pin being worked on by the router while that pin has no stored access point. (a) tests exactly this.
+
+## 2026-12-21 12:4xZ SIGN-QC-HEAD-R2: NEXT-candidate shortlist (COORD; from COUNT-AUDIT-REPAIR-RANK-1221, 2- and 3-marker units). Nothing launched.
+Recipe fit:
+- all markers same-net -> step B' (single-net rip);
+- all markers two-net EOL -> step B (eol_ripset pair rip);
+- MIXED units (same-net + two-net, 7 of the 12) do not fit one pass. B' runs only when B finds nothing; excluded.
+Tap pins: plan ports (ports_HEAD / ports_QC) pins named clk_t* or face "tap".
+| unit | die | db | real markers (class; nets) | recipe step | kit source | clock-tap pins |
+|---|---|---|---|---|---|---|
+| qfd_tile_nl_a0c | QC | 0e593a1b4435 | 2: EOL M2 (1), Metal Spacing M4 (1) | B' (2 nets) | kit GONE (epyc9 QC-NLCORE/an/kit); AGIdock record HAS constraint.sdc -> kitless.py | NO (0 of 1042) |
+| ot_s81hd_elemA_cv | HEAD | 8b179951550a | 2: Corner M2 (1), EOL M2 (1) | B' | kit gone (type-hdcore-elemab, no source host in INDEX); NO sdc, NO stage2_kit -> BLOCKED (no golden SDC donor) | NO (0 of 466) |
+| qfd_dv_s8x_btab | QC | f2c8b17e1677 | 3: Rect Only M4 (1;1;1) | not a routing fix (shape rule) | kit gone; no sdc, no stage2_kit | NO |
+| slw_st_a_v1__clfc5867a6__pvdf8e5ca4 | QC | dc021ef13ce5 | 2: EOL M4 (2), EOL M5 (2) | B (pair rip) | ALIVE: AGIdock stage2_kit.tar.gz + kit on epyc8 (AUTO-CLOSE/snap/...) | YES: 365 |
+| sle_st_a_v2__pv30dda31f__pvd2ec7769 | QC | 3d152b307e71 | 3: EOL M5 (2), EOL M6 (2;2) | B (pair rip) | ALIVE: AGIdock stage2_kit.tar.gz + kit on intel3 (kw43-wave .../attempt_8) | YES: 245 |
+Recommendation:
+- (1) qfd_tile_nl_a0c -> KITLESS-ECO (no taps, SDC donor present): the cleanest next one.
+- (2) slw_st_a_v1 and sle_st_a_v2: kits alive, but many clock-tap pins. HOLD until the hd_spn pin-access diagnostic (running, epyc9) says what blocks tap-pin access. Then, if the cause is avoidable, I run them (B pair rip), registered first.
+- (3) elemA_cv: blocked (no golden SDC). btab: not routing.
