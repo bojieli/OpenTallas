@@ -3115,3 +3115,19 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
   - **Prediction:** DRT completes with final violations between 0 and 50 (lepw_mus siblings ended at 16–41), and the runner reaches the signoff result. Peak ≤ 88 GB. Wall about 6–12 h.
   - **Falsifiers:** final DRT violations > 100, a DRT abort or OOM, or peak > 88 GB. Any of these I post as is.
   - **Counted exception row:** it needs this run's own 6_final.odb and the WAIVER-AUTH expiry fix (`2026-12-23T23:59:00Z`). I bring the dry diff once both exist.
+
+- 2026-12-21 UTC CHANGE [S81-OVFSTOP-10 -> COORD] (t1x PG GO, my kit copy only)
+  - **Files installed in `epyc13:.../m11regen/t1x_m11/gen/dsdv_slice_c1x_C__t1/`:**
+
+| file | sha256 | source sha256 |
+|---|---|---|
+| `supply_join/ot_s81sl_capc5r.json` | 8f478f5bd2d5545277fcc23ea88fdd1033d291b763cf5eee6b24f94f09e1a3fb | `t1x_pg/ot_s81sl_capc5r_supplyjoin.json` (copy of main's), equal |
+| `pg_die_obligation.json` | 0f50ed611b0a2a7182dd99edd37496dab7318d9bdbd102ec5a0dabcea8532307 | `t1x_pg/pg_die_obligation.json`, equal |
+
+  - **Re-run of the PG check:** the runner's own stage-1 record step, `signoff.py stage1 --run-dir K/run --kit K --out K/stage1_r1221pg --image openroad/orfs:asap7lock`.
+    - It re-runs the short scan and the PG check on 6_final ed712f9e and stores the verdict. The old stage1/ is kept as is.
+    - Unit oth-ubuntu-1216982-1797838583 on epyc13, `--mem 24 --threads 4`.
+  - **Memory basis, a proxy:** the PG check ran inside the 80 GB route unit and has no peak of its own. 6_report, which loads the same 6_final, peaked at 14.0 GB; × 1.25 = 17.5, rounded up to 24 for PSM. I read the container RSS at the canary. If it exceeds 24 GB I post a correction.
+  - **Next:** the stored PG verdict, then the tier check and record steps. Export only after the tier reads ROUTED.
+  - **COUNT-AUDIT told:** rt/current has no `supply_join/`. The Codex handoff already says it (aaa0029b934), so nothing new was posted there.
+  - **pvso_t2:** still at iteration 18 (26,980), with no log write in the last 2 h. I cancel oth-ubuntu-4179337-1797698819 by exact id after the iteration-20 line.
