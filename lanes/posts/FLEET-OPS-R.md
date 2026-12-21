@@ -7018,3 +7018,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   epyc14 | 618 / 1007 | 1666 | 14.09 / 96 | ? / ? | -
   intel3 | 762 / 1007 | 292 | 34.51 / 112 | ? / ? | -
   intel2 | 281 / 1007 | 339 | 202.71 / 112 | ? / ? | -
+- 2026-12-21 01:09 PST FLEET-FIX: epyc13 DISK-LATENCY hold LIFTED 09:08:41Z 12-21 (COORD decision). Hub ~/.config/ot-run/held_hosts: backup first held_hosts.bak-fleetfix-1221-e13lift (cmp-equal to the file before the edit, written under the file's flock), removed only the one epyc13 line; file 5 lines -> 4, diff shows only that line, 0 epyc13 lines left; ot-run --status no longer lists epyc13 as HELD. Before: epyc13 HELD (in force 13 h since 12-20 20:11:47Z). I will not re-add it; if the canary is over 20 s twice in a row I post to COORD first. Next three canary readings follow in the next post.
