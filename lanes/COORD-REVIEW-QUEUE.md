@@ -85535,3 +85535,5 @@ Result vs prediction: the clock-leaf EOL M2 marker and the M4 EOL pair marker ar
 - OPS-LANE 12:48 PST trend: intel3 scratch2 281908 MB.
 - OPS-LANE 12:49 PST trend: epyc10 scratch2 602112 MB (floor 50 GB), epyc14 scratch2 1657983 MB (floor 150 GB).
 - 2026-12-21 12:49 PST FLEET epyc13 hourly: dockerd D-state 0 of 222 threads; io PSI avg10=1.24 avg60=0.71; load 19.99
+- 2026-12-21 12:49 PST FLEET epyc8 scratch2 free 170 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-21 12:49 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797886185 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
