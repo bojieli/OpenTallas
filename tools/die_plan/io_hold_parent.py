@@ -9,7 +9,7 @@ its sender's guaranteed output-min as min input delay (COORD ruling 2026-10-25 1
 HEAD turns on the EI32 reset34 plan use legacy port-start obligations. Select --head-turn-inputs
 with a fresh die_sta.py run --witness-seam-rc --spine-tree DIR --die-spef PARENT.spef.
 It covers all 24 direct turn inputs (data with epoch, reset, start) using the same TT and FF gates.
-On W12f, W13s or W14a use --head-st-inputs with the same extracted witness options to check
+For W12f, W13s or W14a add --witness-seam-plan PLAN.json at STA launch and select --head-st-inputs to check
 hd_st_n3_turn and hd_st_turn. This checks both ring data inputs including epoch, both sets of
 ready, fault and forwarded start controls, and the two wavefront inputs at each of five stations.
 Each receipt belongs to one plan digest. Every station kit must match that plan and the actual
@@ -313,6 +313,10 @@ def check(P, sta, standin_types=(), all_seams=False, core_receiver=None, core_ty
                 or core_type or ring_clocks or core_ports or core_module):
             raise ValueError('HEAD turn scope cannot be combined with another selector')
         ports = _turn_ports(P, inputs, st=head_st_inputs)
+        if head_st_inputs:
+            evidence = sta.get('seam_rc_sources')
+            if not isinstance(evidence, dict) or evidence.get('plan_sha256') != plan_digest(P.raw):
+                policy_problems.append('STA measurement plan missing or stale')
         modules = {n: P.types[t]['module'] for n, t in receiver_types.items()}
         if any(type(corners.get(c, {}).get('exit')) is not int for c in PAIR_CORNERS):
             policy_problems.append('missing native corner exit')
@@ -397,6 +401,14 @@ def check(P, sta, standin_types=(), all_seams=False, core_receiver=None, core_ty
         if planned and rck != planned:
             why.append('kit forwarded clock differs from the plan')
         if rck:
+            if head_st_inputs:
+                stitch = sta.get('stitch')
+                pins = stitch.get('stitched_pin_sha256') if isinstance(stitch, dict) else None
+                name = f'{s}->{d}/{rck}'
+                if not isinstance(pins, dict) or name not in pins:
+                    why.append(f'{name}: missing forwarded clock RC')
+                else:
+                    row['clock_pin_sha256'] = pins[name]
             why.extend(_ring_problems(sta, key, rck, inputs.get((key[1], rck)),
                                       witness=row if head_st_inputs else None))
         for module,v in ((sm,sv),(dm,dv)):
@@ -492,7 +504,7 @@ def main(argv=None):
     ap.add_argument('--head-turn-inputs', action='store_true',
                     help='EI32 reset34 only, all HEAD turn inputs. Requires die_sta run --witness-seam-rc')
     ap.add_argument('--head-st-inputs', action='store_true',
-                    help='W12f, W13s or W14a HEAD station turns. Requires die_sta run --witness-seam-rc')
+                    help='W12f, W13s or W14a HEAD station turns. Use --witness-seam-rc --witness-seam-plan PLAN at STA launch')
     a = ap.parse_args(argv)
     if (a.head_turn_inputs or a.head_st_inputs) and (
             a.head_turn_inputs and a.head_st_inputs or a.all_seams or a.core_instance or a.core_kit):

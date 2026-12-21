@@ -31,6 +31,7 @@ def synthetic(monkeypatch, station=False):
         masters = Q.head_st_masters()
         clocks = {}
         sta['clock_transfers'] = []
+        sta['seam_rc_sources'].update(plan_sha256=Q.plan_digest(P.raw), station_taps=Q.head_st_taps())
         P.clock['landing_network'] = dict(edges=[])
         monkeypatch.setattr(I, '_plan_ring_clocks', lambda p, t: clocks[t])
         monkeypatch.setattr(Q, 'HEAD_ST_PLANS', (Q.plan_digest(P.raw),))
@@ -56,10 +57,13 @@ def synthetic(monkeypatch, station=False):
                                      width=width - 1, epoch=True)
                 edges.append(dict(src=dict(part=s, bus=tx), dst=dict(part=d, bus=rx), width=1, epoch=False))
                 sta['clock_transfers'].append(dict(src=s, dst=d, src_pin=tx, dst_pin=rx, kind='clock_transfer',
-                                                   source_clock_input='clk', source_leaf_pin='f/Y', receiver_leaf_pin='b/A'))
+                                                   source_clock_input='clk', source_leaf_pin='f/Y', receiver_leaf_pin='b/A',
+                                                   source_clock_declaration='6_final.sdc', receiver_clock_declaration='6_final.sdc'))
+                sta['stitch']['stitched_pin_sha256'][f'{s}->{d}/{rx}'] = D.seam_pin_digest([(f'{d}/{rx}', f'{s}/{tx}')])
                 for result in corners.values():
                     result.setdefault('clock_transfers', {})[f'{s}->{d}/{rx}'] = dict(
-                        status='PASS', source_clocks=1, receiver_clocks=1, common=1)
+                        status='PASS', source_clocks=1, receiver_clocks=1, common=1,
+                        transfer_sha256=Q.plan_digest(sta['clock_transfers'][-1]))
             else:
                 edges.append(dict(src=dict(part=s, bus=output), dst=dict(part=d, bus=bus), width=1, epoch=False))
         if bus == 'arst_n':
@@ -302,6 +306,12 @@ def test_station_turns(station):
     lambda s: s['corners']['FF']['paired_bits'].update({'lk_WN2->nst1/u_i': 514}),
     lambda s: s['corners']['TT']['clock_transfers']['lk_WS1->sst1/fclk_in_u_i'].update(common=0),
     lambda s: s['clock_transfers'][0].update(src_pin='wrong'),
+    lambda s: s['clock_transfers'][0].update(source_leaf_pin='stale/Y'),
+    lambda s: s['clock_transfers'][0].update(source_clock_input='bad clock'),
+    lambda s: s['stitch']['stitched_pin_sha256'].pop('lk_WN1->nst3_turn/fclk_in_u1_i'),
+    lambda s: s['seam_rc_sources'].update(plan_sha256='f'*64),
+    lambda s: s['seam_rc_sources']['station_taps'].pop('lk_WN1'),
+    lambda s: s['seam_rc_sources']['station_taps'].update(nst1=['clk']),
     lambda s: s['stitch']['stitched_pin_sha256'].pop('lk_ES1->sst10/u_i'),
     lambda s: s['instances'].update(nst1='ot_s81hd_st_n3_turn'),
     lambda s: s['netlist_alias'].pop('ot_s81hd_serdes'),
@@ -320,6 +330,10 @@ def test_station_needs_actual_paths(station, mutation):
     lambda r: r['ports'][0]['forwarded_clock'].update(src_pin='fclk_out_wrong'),
     lambda r: r['ports'][0].update(forwarded_clock=dict(r['ports'][0]['forwarded_clock'], source_leaf_pin='x/Y')),
     lambda r: r['ports'][0].update(receiver_spef_sha256='d'*64),
+    lambda r: r['head_st_inputs'].pop('plan_sha256'),
+    lambda r: r['ports'][0].pop('clock_pin_sha256'),
+    lambda r: r['ports'][0]['forwarded_clock'].update(source_clock_input='wrong'),
+    lambda r: r['ports'][0]['clock_witness_TT'].pop('transfer_sha256'),
     lambda r: r['ports'][0].update(sender_netlist_sha256='d'*64),
     lambda r: r['ports'][0].update(hold_ff_ps=-1),
     lambda r: r['ports'][0].update(pair_hold_credit_FF=-1),
@@ -356,6 +370,14 @@ def test_station_kit_requires_all_instances(station, tmp_path, receiver):
                                        io_hold=policy, io_hold_parent_receipt=receipt))['release_qualified']
 
     assert check()
+    lint = tmp_path/'sdc_lint.json'
+    copy = tmp_path/'previous.json'
+    copy.write_text(lint.read_text())
+    inputs['sdc_lint_ctx'] = str(copy)
+    for bad in ({}, dict.fromkeys(ports, -70.0)):
+        lint.write_text(json.dumps(dict(hold_in_min_ports_ps=bad)))
+        assert not check()
+    lint.write_text(copy.read_text())
     (tmp_path/'budget.json').write_text(json.dumps(dict(meta, instances=[])))
     assert not check()
     (tmp_path/'budget.json').write_text(json.dumps(meta))
@@ -392,3 +414,36 @@ def test_station_cli(station, tmp_path, monkeypatch):
     assert Q.head_st_complete(json.loads(receipt.read_text()))
     with pytest.raises(SystemExit):
         I.main(argv + ['--all-seams'])
+
+
+def test_station_plan_is_bound_at_sta(tmp_path, monkeypatch):
+    import json
+    raw = dict(partition_types={'hd_st_turn': dict(module='m')},
+               partitions=[dict(name='nst1', type='hd_st_turn')])
+    p = tmp_path/'plan.json'
+    p.write_text(json.dumps(raw))
+    monkeypatch.setattr(Q, 'HEAD_ST_PLANS', (Q.plan_digest(raw),))
+    assert D._station_plan(p, 's81_head_top', {'nst1': 'm'}) == Q.plan_digest(raw)
+    with pytest.raises(SystemExit):
+        D._station_plan(p, 's81_head_top', {'nst1': 'other'})
+    p.write_text(json.dumps(dict(raw, name='another')))
+    with pytest.raises(SystemExit):
+        D._station_plan(p, 's81_head_top', {'nst1': 'm'})
+
+
+@pytest.mark.parametrize('master', sorted(set(Q.head_st_masters().values())))
+def test_station_clock_rc(master, monkeypatch, tmp_path):
+    from test_die_sta import _CTREE_SPEF, _PART_SPEF
+    monkeypatch.setattr(Q, 'head_st_masters', lambda: {'u0': master})
+    ports = {}
+    for i, text in ((D.CTREE_INST, _CTREE_SPEF), ('u0', _PART_SPEF)):
+        path = tmp_path / i
+        path.write_text(text)
+        ports[i] = D.spef_split(path, tmp_path / (i + '.core'))[0]
+    module = 'ot_s81'+master
+    mapping = {('u0', 'clk'): 'tap', (D.CTREE_INST, 't_u0__clk'): 'tap'}
+    args = {'u0': module}, {module: {'clk': ('input', None, None)}}, mapping, ports
+    assert D._require_tap_rc(*args, station=True) == {'u0': ['clk']}
+    ports['u0']['clk'].res.clear()
+    with pytest.raises(SystemExit, match='missing extracted clock tap'):
+        D._require_tap_rc(*args, station=True)

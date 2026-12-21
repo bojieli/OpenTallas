@@ -252,6 +252,7 @@ def apply_obligation(record):
                     or meta.get('module') != 'ot_s81'+receiver or meta.get('instances') != instances
                     or contract.get('kind') != 'ring_hold' or contract.get('mode') != 'sender_min'
                     or contract.get('requires_parent') is not True or current is None or set(current) != rings
+                    or not _station_limits(record.get('inputs') or {}, rings)
                     or not head_st_complete(receipt)):
                 why.append('complete HEAD station turn timing and matching ring kit required')
         evidence = receipt.get('ports')
@@ -381,6 +382,18 @@ HEAD_ST_LINKS = (('nst3_turn', 'nst4', 'lk_WN1'), ('nst1', 'nst2', 'lk_WN2'),
                  ('nst10', 'nst9', 'lk_EN1'), ('sst1', 'sst2', 'lk_WS1'), ('sst10', 'sst9', 'lk_ES1'))
 
 
+def _station_limits(inputs, rings):
+    # W12f, W13s and W14a each specify exactly eight forwarded inputs at 80 ps.
+    # A detached context cannot fill a missing or edited kit declaration.
+    if not inputs.get('kit'):
+        return False
+    paths = {Path(inputs['kit'])/'sdc_lint.json'}
+    if inputs.get('sdc_lint_ctx'):
+        paths.add(Path(inputs['sdc_lint_ctx']))
+    return all((_object(path) or {}).get('hold_in_min_ports_ps') == dict.fromkeys(rings, 80.0)
+               for path in paths)
+
+
 def head_st_masters():
     types = {}
     for dst, down, up in HEAD_ST_LINKS:
@@ -388,6 +401,13 @@ def head_st_masters():
         types[down] = 'hd_st_n4' if down == 'nst4' else 'hd_st_str'
         types[up] = 'hd_serdes'
     return types
+
+
+def head_st_taps():
+    # Exact tap_grid names in each of the three supported plans.
+    counts = dict(hd_st_n3_turn=22, hd_st_turn=36, hd_st_n4=31, hd_serdes=76, hd_st_str=21)
+    return {inst: sorted(['clk'] + [f'clk_t{i}' for i in range(1, counts[master])])
+            for inst, master in head_st_masters().items()}
 
 
 def head_st_inputs():
@@ -417,6 +437,10 @@ def head_st_clock(bus, output):
 def head_st_complete(receipt):
     if not _complete_turn_rows(receipt, st=True):
         return False
+    evidence = receipt['head_st_inputs']
+    taps = evidence.get('station_taps')
+    if evidence.get('plan_sha256') != receipt['plan_sha256'] or taps != head_st_taps():
+        return False
     expected = head_st_inputs()
     clocks = {}
     for row in receipt['ports']:
@@ -428,8 +452,14 @@ def head_st_complete(receipt):
                     or transfer.get('dst') != row['dst'] or transfer.get('kind') != 'clock_transfer'
                     or transfer.get('dst_pin') not in (clock[0], clock[0]+'[0]')
                     or transfer.get('src_pin') not in (clock[1], clock[1]+'[0]')
-                    or not all(isinstance(transfer.get(k), str) and transfer[k].strip()
-                               for k in ('source_clock_input', 'source_leaf_pin', 'receiver_leaf_pin'))):
+                    or transfer.get('source_clock_input') not in taps[row['src']]
+                    or not all(transfer.get(k) in ('6_final.sdc', 'ilm.json:clock_ports')
+                               for k in ('source_clock_declaration', 'receiver_clock_declaration'))
+                    or not all(isinstance(transfer.get(k), str) and re.fullmatch(r'[^\s/]+/[^\s/]+', transfer[k])
+                               for k in ('source_leaf_pin', 'receiver_leaf_pin'))):
+                return False
+            pins = [(f"{row['dst']}/{clock[0]}[0]", f"{row['src']}/{clock[1]}[0]")]
+            if row.get('clock_pin_sha256') != plan_digest(pins):
                 return False
             key = row['dst'], clock[0]
             witness = (transfer, row.get('clock_witness_TT'), row.get('clock_witness_FF'))
@@ -438,6 +468,7 @@ def head_st_complete(receipt):
             for c in ('TT', 'FF'):
                 proof = row.get('clock_witness_'+c)
                 if (not isinstance(proof, dict) or proof.get('status') != 'PASS'
+                        or proof.get('transfer_sha256') != plan_digest(transfer)
                         or any(str(proof.get(k)) != '1' for k in ('source_clocks', 'receiver_clocks', 'common'))):
                     return False
     return True
