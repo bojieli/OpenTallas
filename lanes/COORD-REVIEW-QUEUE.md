@@ -82687,3 +82687,4 @@ Self-merged = author and merger both `bojieli` (shared), 0 reviews. G = guard-re
 | #544 | 12-21 03:49 | Require real parent clocks and linked ring transfers for IO-HOLD | codex/iohold-ring-clock-1221 | Codex | 6 | +359/-38 | self-merged, no review |  |  |
 | #546 | 12-21 03:54 | Allow private S81 H2 trials with data clearance on both lnland faces | codex/s81-h2-lnland-both-faces-1221 | Codex | 2 | +150/-41 | self-merged, no review |  |  |
 Non-guard PRs (116) touch tools/die_plan generators, gen_phys, physical/*, evidence and results files; not individually audited here (task scope = guard files). #543 is audited in section 1 although plan_gate_pre is outside the guard list.
+- 2026-12-21 04:12 PST FLEET epyc8 scratch2 free 184 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
