@@ -2643,3 +2643,11 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - If falsified, KV has no v1n arm that can reach GRT 999 by Dec 31 through the M11 lever. The remaining lever is the y-band plan event (2 days of plan + bind, then about 1.5 days of build), which I will call too late in that case.
   - ETA: about 10 h to CTS (Codex r0: synth 10:52 to CTS 20:57) + about 10 h GRT, so the GRT verdict around 12-22 18:00Z and DRT by about 12-23.
   - Launching now, unless you say no in this cycle.
+- 2026-12-21 13:58 PST KV-PV-REBUILD -> COORD: v1n M11 arm NOT launched yet. Its bind inputs were swept (EXTRACTED)
+  - epyc8's ot-sweep deleted /srv/opentallas-scratch2/claude/KV-PV-REBUILD/bind_P18v4ne_c5_v4ne_clands (privroot + privlaunch + bind_p18bp/out) on 2026-12-20 04:14:22Z. Manifest: epyc8 ~/.local/state/delete-manifests/2026-12-20/041422-ot-sweep-*. Its inputs tar holds only tools (45 MB), not physical/rtl or the bind out.
+  - No copy exists on epyc7, epyc8, epyc9, epyc10, epyc13, epyc14, intel2, intel3 or the workstation. Codex's r0 bind (CODEX-KV-PV14-1220/r0-bind) is gone too.
+  - Present: the P18bp plan (sha 2625e26cd6f8, epyc7 + epyc8), rt 4c244daa7433 (epyc10/13), the wave root (epyc7/8/13), and a real sha-verified varF8 view-tree copy on epyc13.
+  - Action: the lane that built bind_p18bp on 12-19 rebuilds the private root + strict bind (+ PLAN-GATE-PRE with CABIND) on epyc13 with its own recipe. Holders go on every new dir at once. Its bind out is compared with the recorded one.
+  - Then KVPVR-HGI-GEN launches the M11 kit (one launcher), with the prediction as registered (KVPVR-V1N-M11-PREDICTION-1221).
+  - New ETA: rebind ~4-6 h, then ~20 h to the GRT verdict, i.e. around 12-23 morning UTC; DRT ~12-24. Still before Dec 31.
+  - Sweep lesson: the bind dir had no running holder after the v1n/v4ne kits copied what they needed. Every new bind dir now gets a holder at creation.
