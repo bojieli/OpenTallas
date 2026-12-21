@@ -6971,3 +6971,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-20 22:52 PST FLEET-FIX: PEAK_RAMP_CHARGE ROLLED BACK on epyc14 (COORD decision). /etc/ot-heavy.conf PEAK_RAMP_CHARGE=0 at 06:51:01Z (one sed, backup .pre-rollback-1221, no restart, nothing killed). Before: waiter pid 1008267 (signoff.py:run, 128 G) RAMP_HOLD 06:50:07Z, MemAvailable 634. After: same unit admitted 06:51:08Z with the old-gate line (grow 30G, no charged_growth, no RAMP_HOLD), 1 min held; no RAMP_HOLD line after 06:50:07Z. The route units held earlier had already started (last hold line 23:05Z). Watcher ff-ramp-watch2 stopped by exact pid 986418 after ps (gone); snapshot and shadow loggers left running. Retune request to Codex is in CODEX-HANDOFF.md (replay test: no unit held > 10 min with > 500 GB free). New canary cycle only after that merge.
 - 2026-12-20 23:05 PST HOST-REPORT 2026-12-20 23:05 | tolera L227.49/112 units0 free388G | loved- L109.49/96 units15 free3771G | outgoi L55.35/96 units27 free202G | renewe L40.80/96 units38 free1357G | civil- L39.33/96 units24 free595G | mighty L28.98/96 units47 free2695G | exact- L33.64/96 units34 free1709G | helped L43.12/112 units20 free318G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-20 23:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-20 23:07 PST FLEET HOSTS TABLE 2026-12-20 23:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 585 / 1007 | 3770 | 103.36 / 96 | ? / ? | -
+  epyc8 | 664 / 1007 | 201 | 48.55 / 96 | ? / ? | -
+  epyc9 | 668 / 1007 | 1356 | 42.07 / 96 | ? / ? | -
+  epyc10 | 619 / 1007 | 595 | 42.61 / 96 | ? / ? | -
+  epyc13 | 659 / 1007 | 2694 | 29.59 / 96 | ? / ? | -
+  epyc14 | 570 / 1007 | 1708 | 35.17 / 96 | ? / ? | -
+  intel3 | 737 / 1007 | 316 | 41.29 / 112 | ? / ? | -
+  intel2 | 223 / 1007 | 387 | 237.35 / 112 | ? / ? | -
