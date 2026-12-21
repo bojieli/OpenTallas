@@ -200,21 +200,34 @@ def _turn_evidence(sta, row, corners):
         n = (result.get('paired_bits') or {}).get(name)
         if type(n) is not int or n != row['expected_bits']:
             return [f'{c} incomplete related clock coverage']
+        timed = (result.get('timed_bits') or {}).get(name)
+        if type(timed) is not int or timed != n:
+            return [f'{c} unmeasured related bits']
+        row[f'timed_bits_{c}'] = timed
         row[f'paired_bits_{c}'] = n
         pair = (result.get('pairskew') or {}).get(name) or {}
         if type(pair.get('n')) is not int or pair['n'] < n:
             return [f'{c} insufficient related pairs']
+        row[f'related_pairs_{c}'] = pair['n']
         for kind, side, sign in (('hold', 'max', -1), ('setup', 'min', 1)):
             raw, credit, adjusted = pair.get(side), pair.get('crpr_'+kind), pair.get(side+'_cppr')
             if (not all(map(Q._finite_ps, (raw, credit, adjusted)))
                     or credit < 0 or adjusted != round(raw + sign * credit, 3)):
                 return [f'{c} missing or inconsistent measured {kind} CPPR']
+            path, pins = pair.get(kind+'_path'), pair.get(side+'_pair')
+            if (not Q.head_turn_path(path, row['src'], row['dst'], raw, credit)
+                    or not isinstance(pins, list) or len(pins) != 2 or not isinstance(pins[0], str)
+                    or pins[0] not in (path['launch'], path['start'])
+                    or pins[1] != path['capture']):
+                return [f'{c} unverified {kind} path endpoints']
+            row[f'pair_{kind}_path_{c}'] = path
             row[f'pair_{kind}_skew_{c}'] = raw
             row[f'pair_{kind}_credit_{c}'] = credit
         group = ((result.get('seams') or {}).get(name) or {}).get('max' if c == 'TT' else 'min') or {}
         if (type(group.get('neg')) is not int or group['neg'] < 0 or
                 not Q._finite_ps(group.get('tns')) or not Q._finite_ps(group.get('worst'))
-                or not group.get('start') or not group.get('end')):
+                or not str(group.get('start')).startswith(row['src'] + '/')
+                or not str(group.get('end')).startswith(row['dst'] + '/')):
             return [f'{c} incomplete timing metrics']
     return []
 

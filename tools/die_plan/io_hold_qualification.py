@@ -214,6 +214,29 @@ def _finite_ps(value):
         return False
 
 
+def _turn_pin(pin, inst):
+    return (isinstance(pin, str) and pin.startswith(inst + '/') and pin.count('/') >= 2
+            and all(token.strip() for token in pin.split('/')))
+
+
+def head_turn_path(path, s, d, skew, credit):
+    """Check the related clock endpoints and timing arithmetic on one HEAD seam."""
+    if not isinstance(path, dict) or not all(_finite_ps(x) for x in (skew, credit)):
+        return False
+    for key, inst in (('launch', s), ('start', s), ('capture', d), ('end', d)):
+        if not _turn_pin(path.get(key), inst):
+            return False
+    cell, clk_pin = path['launch'].rsplit('/', 1)
+    if (clk_pin not in ('CLK', 'CK', 'clk') or path['start'].rsplit('/', 1)[0] != cell
+            or path['end'] != path['capture']):
+        return False
+    launch, capture = path.get('launch_ps'), path.get('capture_ps')
+    if not all(map(_finite_ps, (launch, capture, path.get('slack_ps'), path.get('credit_ps')))):
+        return False
+    return (min(launch, capture) >= 0 and round(capture - launch, 2) == skew
+            and path['credit_ps'] == credit and 0 <= credit <= min(launch, capture) + 0.01)
+
+
 def head_turn_complete(receipt):
     """Do not let a generic v2 receipt for one instance discharge an entire master."""
     expected = head_turn_inputs()
@@ -228,9 +251,11 @@ def head_turn_complete(receipt):
         return False
     proof = receipt.get('head_turn_inputs')
     if (not isinstance(proof, dict) or not all(_sha(proof.get(k)) for k in
-            ('die_spef', 'tree_spef', 'tree_v', 'top_v')) or receipt.get('mode') not in ('flat', 'ilm')):
+            ('die_spef', 'tree_spef', 'tree_v', 'top_v', 'tree_rc_sha256', 'terminals_sha256')) or receipt.get('mode') not in ('flat', 'ilm')):
         return False
-    views = {}
+    views = receipt.get('view_evidence')
+    if not isinstance(views, dict):
+        return False
     for row in receipt['ports']:
         if not isinstance(row, dict) or not all(isinstance(row.get(k), str) for k in ('src', 'dst', 'bus')):
             return False
@@ -251,8 +276,15 @@ def head_turn_complete(receipt):
         for inst, side, field in ((s, 'src', 'sender'), (d, 'dst', 'receiver')):
             master = 'hd_turn_' + inst[-1] if inst.startswith('turn') else 'hd_tile'
             hashes = tuple(row.get(f'{field}_{k}_sha256') for k in ('netlist', 'spef'))
+            module = 'ot_s81hd_tile_p' if master == 'hd_tile' else 'ot_s81' + master
+            view = views.get(module)
             if (row.get(side+'_type') != master or not all(map(_sha, hashes))
-                    or views.setdefault(master, hashes) != hashes):
+                    or not isinstance(view, dict) or view.get('kind') != 'real'
+                    or view.get('spef_present') is not True
+                    or hashes != (view.get('netlist_sha256'), view.get('spef_sha256'))):
+                return False
+        for prefix in ('worst_', 'setup_worst_'):
+            if not _turn_pin(row.get(prefix + 'from'), s) or not _turn_pin(row.get(prefix + 'to'), d):
                 return False
         if any(type(row.get(k)) is not int or row[k] != 0 for k in ('neg', 'setup_neg')):
             return False
@@ -263,11 +295,20 @@ def head_turn_complete(receipt):
             if not _finite_ps(row.get(k)) or row[k] < 0:
                 return False
         for corner in ('TT', 'FF'):
+            timed = row.get(f'timed_bits_{corner}')
+            pairs = row.get(f'related_pairs_{corner}')
+            if type(timed) is not int or timed != width or type(pairs) is not int or pairs < width:
+                return False
             for kind in ('setup', 'hold'):
                 value = row.get(f'pair_{kind}_skew_cppr_{corner}')
                 skew = row.get(f'pair_{kind}_skew_{corner}')
                 credit = row.get(f'pair_{kind}_credit_{corner}')
                 if not all(map(_finite_ps, (value, skew, credit))) or credit < 0:
+                    return False
+                path = row.get(f'pair_{kind}_path_{corner}')
+                if not head_turn_path(path, s, d, skew, credit):
+                    return False
+                if (corner, kind) in (('TT', 'setup'), ('FF', 'hold')) and path['slack_ps'] < 0:
                     return False
                 adjusted = skew - credit if kind == 'hold' else skew + credit
                 if value != round(adjusted, 3):

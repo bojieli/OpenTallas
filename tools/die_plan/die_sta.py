@@ -1231,8 +1231,8 @@ def _port_rc(port_nets, inst, pin):
     if not net:
         return False
     caps = defaultdict(float)
-    for a, _, v in net.caps:
-        caps[a] += v
+    nodes = {p for p, _ in net.ports + net.pins}
+    _emit(net, lambda p: p if p in nodes or p.rpartition(':')[0] == net.name else None, caps, [])
     return any(vnorm(p) == pin and _connected_rc(p, {k for k, _ in net.pins}, caps, net.res)
                for p, _ in net.ports)
 
@@ -1245,6 +1245,66 @@ def _witness_paths(seams, junction, caps, res, port_nets):
         if (junction.get(src) and junction.get(dst) and _port_rc(port_nets, *src)
                 and _port_rc(port_nets, *dst) and _connected_rc(junction[src], {junction[dst]}, caps, res)):
             yield seam
+
+
+def _verify_terminals(module, verilog, port_rc, core):
+    """Match SPEF terminals to flat Verilog. Also trace every ctree stage from root."""
+    nl = read_verilog(verilog)[module]
+    tree = module == CTREE_MODULE
+    aliases = dict(nl.assigns)
+
+    def canonical(n):
+        seen = set()
+        while n in aliases:
+            if n in seen:
+                raise SystemExit(f'{module}: cyclic assignment at {n}')
+            seen.add(n)
+            n = aliases[n]
+        return n
+
+    ports = {canonical(pin) for pin in port_rc}
+    terminals, children = defaultdict(list), defaultdict(list)
+    for _, inst, conns in nl.insts:
+        for pin, bits in conns:
+            for bit in bits:
+                n = canonical(bit)
+                if tree or n in ports:
+                    terminals[n].append(f'{inst}:{pin}')
+        if tree:
+            pins = dict(conns)
+            if set(pins) != {'A', 'Y'} or any(len(bits) != 1 for bits in pins.values()):
+                raise SystemExit(f'{module}/{inst}: expected scalar A to Y clock stage')
+            children[canonical(pins['A'][0])].append(canonical(pins['Y'][0]))
+
+    def compare(n, net):
+        pins = sorted(vnorm(p) for p, _ in net.pins)
+        if not pins or pins != sorted(terminals.get(n, ())):
+            raise SystemExit(f'{module}/{n}: SPEF terminals differ from netlist')
+
+    for pin, net in port_rc.items():
+        compare(canonical(pin), net)
+    if tree:
+        seen, stack = set(), ['root']
+        while stack:
+            n = stack.pop()
+            if n in seen:
+                raise SystemExit(f'{module}/{n}: repeated clock driver')
+            seen.add(n)
+            stack.extend(children.get(n, ()))
+        internal = seen - ports
+        if seen != set(terminals) or not ports <= seen or internal != _die_split(core):
+            raise SystemExit(f'{module}: missing or disconnected clock nets')
+        segments, _ = _die_split(core, want=internal)
+        for n, net in segments.items():
+            compare(n, net)
+            drivers = [p for p, direction in net.pins if direction == 'O']
+            loads = {p for p, direction in net.pins if direction == 'I'}
+            caps, resistors = defaultdict(float), []
+            nodes = loads.union(drivers)
+            _emit(net, lambda p: p if p in nodes or p.rpartition(':')[0] == net.name else None, caps, resistors)
+            if len(drivers) != 1 or len(loads) + 1 != len(net.pins) or not _connected_rc(drivers[0], loads, caps, resistors):
+                raise SystemExit(f'{module}/{n}: disconnected internal clock RC')
+    return hashlib.sha256(json.dumps(sorted((n, sorted(v)) for n, v in terminals.items())).encode()).hexdigest()
 
 
 def _require_tap_rc(inst_mod, pdirs, net_of, port_nets):
@@ -1287,6 +1347,8 @@ def write_stitch(top_nl, pdirs, inst_spef, out_dir, die_spef=None, leaf_insts=()
         # core SPEF (old behaviour: no stitch)
         core = out_dir / f"{re.sub(r'[^A-Za-z0-9_.-]', '_', m)}.core.spef"
         pn, st = spef_split(sp, core)
+        if witness_seams is not None and CTREE_INST in inst_mod:
+            st['terminals_sha256'] = _verify_terminals(m, module_netlists[m], pn, core)
         keep = {}
         for net in {id(x): x for x in pn.values()}.values():
             for inst in insts:
@@ -1935,11 +1997,14 @@ def sta_tcl(top_path, top_name, inst_mods, mod_files, corner, libs, out_txt, mod
           "return $r }",
           # CPPR credit of a path end (ps, magnitude): check_crpr (OpenSTA 2.6) or the report's 'clock reconvergence
           # pessimism' line (be771a0 has no check_crpr method)
-          ("proc ot_crpr {pe {fallback 0.0}} { " if witness_pairs else "proc ot_crpr {pe} { ") +
-          "if {![catch {set c [$pe check_crpr]}]} { return [expr {abs($c) * 1e12}] }; "
-          "sta::redirect_string_begin; catch {sta::report_path_end $pe}; set t [sta::redirect_string_end]; "
-          "if {[regexp {(-?[0-9.]+)\\s+-?[0-9.]+\\s+clock reconvergence pessimism} $t -> c]} { return [expr {abs($c)}] }; return " +
-          ("$fallback }" if witness_pairs else "0.0 }"),
+          # Never report an unsupported seam probe as measured zero. Keep the historical intra fallback.
+          "proc ot_crpr {pe {fallback 0.0}} { "
+          "if {![catch {set c [expr {abs([$pe check_crpr]) * 1e12}]}] && $c < Inf} { return $c }; "
+          "if {[catch {sta::redirect_string_begin}]} { return $fallback }; "
+          "set failed [catch {sta::report_path_end $pe}]; "
+          "if {[catch {set t [sta::redirect_string_end]}] || $failed} { return $fallback }; "
+          "if {[regexp {(?:^|\\s)(-?[0-9]+[.]?[0-9]*)\\s+-?[0-9.]+\\s+clock reconvergence pessimism} $t -> c]} "
+          "{ return [expr {abs($c)}] }; return $fallback }",
           "proc ot_p99 {v} { set n [llength $v]; if {!$n} { return 0.0 }; set s [lsort -real $v]; "
           "return [lindex $s [expr {max(0, int(ceil(0.99 * $n)) - 1)}]] }"]
     L.append(clock_endpoint_catalog_tcl())
@@ -1969,7 +2034,7 @@ def sta_tcl(top_path, top_name, inst_mods, mod_files, corner, libs, out_txt, mod
           "foreach g $OT_SEAMS { lassign $g gname bits pin_digest",
           '  puts $fh "SEAM_PINS $gname $pin_digest"',
           "  foreach dly {max min} { set n($dly) 0; set nneg($dly) 0; set tns($dly) 0.0; set w($dly) \"\"; set wb($dly) {} }",
-          *(["  set paired_bits 0"] if witness_pairs else []),
+          *(["  set paired_bits 0; set timed_bits 0"] if witness_pairs else []),
           "  set pn 0; set pmax \"\"; set pmin \"\"; set pmaxp {}; set pminp {}; set pabs {}; set p80 0",
           "  foreach b $bits { lassign $b d s; set lv [ot_leaf $d input]; set lo [ot_leaf $s output]",
           "    set cap [ot_ffarr $lv out]; set lau [ot_ffarr $lo in]",
@@ -1985,14 +2050,18 @@ def sta_tcl(top_path, top_name, inst_mods, mod_files, corner, libs, out_txt, mod
           "      if {$pmin eq \"\" || $ss < $pmin} { set pmin $ss; set pminp [list $ln $cn] } } }",
           "    foreach dly {max min} { set best \"\"; foreach q $lv { set x [get_property $q slack_$dly]; "
           "if {$x eq \"\" || [string match *INF* $x]} { continue }; if {$best eq \"\" || $x < $best} { set best $x } }; "
-          "if {$best eq \"\"} { continue }; incr n($dly); if {$best < 0} { incr nneg($dly); set tns($dly) [expr {$tns($dly) + $best}] }; "
+          "if {$best eq \"\"} { continue }; " +
+          ('if {$dly eq "' + ('max' if corner == 'TT' else 'min') +
+           '" && [llength $cap] && [llength $lau] && abs($best) < Inf} { incr timed_bits }; '
+           if witness_pairs else '') +
+          "incr n($dly); if {$best < 0} { incr nneg($dly); set tns($dly) [expr {$tns($dly) + $best}] }; "
           "if {$w($dly) eq \"\" || $best < $w($dly)} { set w($dly) $best; set wb($dly) [list $lau $cap $s $d] } } }",
           "  foreach dly {max min} { if {$n($dly) == 0} { puts $fh \"SEAM $gname $dly NO_PATH bits [llength $bits]\"; continue }",
           "    lassign $wb($dly) lau cap s d; set sp $s; set la NA; set ep $d; set ca NA",
           "    if {[llength $lau]} { lassign [lindex $lau 0] sp la }; if {[llength $cap]} { lassign [lindex $cap 0] ep ca }",
           "    puts $fh [format \"SEAM %s %s paths %d worst %.3f neg %d tns %.3f launch %s capture %s from %s to %s bits %d\" "
           "$gname $dly $n($dly) $w($dly) $nneg($dly) $tns($dly) $la $ca $sp $ep [llength $bits]] }",
-          *(['  puts $fh "PAIRED_BITS $gname $paired_bits"'] if witness_pairs else []),
+          *(['  puts $fh "PAIRED_BITS $gname $paired_bits $timed_bits"'] if witness_pairs else []),
           "  if {$pn} { puts $fh [format \"PAIRSKEW %s n %d max %.2f maxl %s maxc %s min %.2f minl %s minc %s p99 %.2f over %d\" "
           "$gname $pn $pmax {*}$pmaxp $pmin {*}$pminp [ot_p99 $pabs] $p80]",
           "    lappend ot_cand [list $pmax hold $gname {*}$pmaxp] [list [expr {-$pmin}] setup $gname {*}$pminp] } }",
@@ -2006,8 +2075,16 @@ def sta_tcl(top_path, top_name, inst_mods, mod_files, corner, libs, out_txt, mod
            if witness_pairs else "if {[incr k] > $ot_crpr_k} { break }"),
           "  lassign $c ab kind gname ln cn; set lc [ot_ckpin $ln]; set dly [expr {$kind eq \"hold\" ? \"min\" : \"max\"}]",
           "  if {$lc eq \"\" || [catch {set pes [ot_ftp $dly 1 -from $lc -to [get_pins $cn]]}] || ![llength $pes]} { puts $fh \"CRPR $gname $kind NA\"; continue }",
-          ('  puts $fh "CRPR $gname $kind [ot_crpr [lindex $pes 0] NA]" }' if witness_pairs else
-           '  puts $fh [format "CRPR %s %s %.3f" $gname $kind [ot_crpr [lindex $pes 0]]] }'),
+          ('  set pe [lindex $pes 0]; set credit [ot_crpr $pe NA]; puts $fh "CRPR $gname $kind $credit"; '
+           'set sp [get_full_name [get_property $pe startpoint]]; set ep [get_full_name [get_property $pe endpoint]]; '
+           'set sl [get_property $pe slack]; set cc [ot_ckpin $cn]; '
+           'if {$kind eq "hold"} { set la [ot_ckmin $lc]; set ca [ot_ck $cc] } '
+           'else { set la [ot_ck $lc]; set ca [ot_ckmin $cc] }; '
+           'puts $fh "PAIR_PATH $gname $kind [get_full_name $lc] $cn $sp $ep $la $ca $sl $credit" }'
+           if witness_pairs else
+           '  set credit [ot_crpr [lindex $pes 0] NA]; '
+           'if {$credit ne "NA"} { set credit [format %.3f $credit] }; '
+           'puts $fh "CRPR $gname $kind $credit" }'),
           # intra-partition related pairs: worst-K internal setup / hold paths of every partition instance; skew =
           # capture CK arrival - launch CK arrival + CPPR (setup) / - CPPR (hold); register-to-register paths only
           "if {$ot_intra_k > 0} { foreach inst $ot_parts { set cells [get_cells -quiet $inst/*]; if {![llength $cells]} { continue }",
@@ -2078,6 +2155,15 @@ def parse_sta(txt):
                                                        spread=float(d["spread"]))
         elif f[0] == "PAIRED_BITS":
             res.setdefault("paired_bits", {})[f[1]] = int(f[2])
+            if len(f) == 4:
+                res.setdefault("timed_bits", {})[f[1]] = int(f[3])
+        elif f[0] == "PAIR_PATH" and len(f) == 11:
+            g = res.setdefault("pairskew", {}).get(f[1])
+            if g is not None and 'NA' not in f[7:]:
+                key = f[2] + '_path'
+                g[key] = None if key in g else dict(launch=f[3], capture=f[4], start=f[5], end=f[6],
+                                                     launch_ps=float(f[7]), capture_ps=float(f[8]),
+                                                     slack_ps=float(f[9]), credit_ps=float(f[10]))
         elif f[0] == "PAIRSKEW":
             d = dict(zip(f[2::2], f[3::2]))
             res.setdefault("pairskew", {})[f[1]] = dict(
@@ -2348,12 +2434,16 @@ def cmd_run(a):
         leaf = set(inst_mods) if a.mode == "etm" else set()
         sp, core, die_core, st = write_stitch(stop, pdirs, inst_spef, out / "stitch", a.die_spef, leaf_insts=leaf,
                                              witness_seams=seams if witness else None,
-                                             module_netlists={m: d["v"] for m, d in mod_files.items()})
+                                             module_netlists={**{m: d["v"] for m, d in mod_files.items()},
+                                                              **({CTREE_MODULE: td / 'ctree.v'} if witness else {})})
         stitch = dict(core=core, spef=str(sp.resolve()) if sp else None, die_core=die_core)
         res["stitch"] = st
         if witness:
-            from io_hold_qualification import digest
+            from io_hold_qualification import digest, plan_digest
+            witnesses = {m: v['terminals_sha256'] for m, v in st['modules'].items()}
             res["seam_rc_sources"] = dict(top_v=digest(a.top), die_spef=digest(a.die_spef),
+                                          tree_rc_sha256=witnesses[CTREE_MODULE],
+                                          terminals_sha256=plan_digest(witnesses),
                                           tree_spef=digest(td / 'ctree.spef'), tree_v=digest(td / 'ctree.v'))
     else:
         res["stitch"] = "off"

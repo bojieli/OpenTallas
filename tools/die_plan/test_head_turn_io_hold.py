@@ -16,18 +16,19 @@ import reset_tree as RT
 def case(monkeypatch):
     P = SimpleNamespace(name='s81_head', parts={}, types={}, ports={}, raw={}, clock={})
     wave = {}
-    corners = {c: dict(exit=0, seams={}, seam_pin_sha256={}, paired_bits={}, pairskew={}) for c in ('TT', 'FF')}
+    corners = {c: dict(exit=0, seams={}, seam_pin_sha256={}, paired_bits={}, timed_bits={}, pairskew={}) for c in ('TT', 'FF')}
     sta = dict(top='s81_head_top', instances={}, mode='flat', corners=corners, view_evidence={}, period_ps=833,
                spine='tree', spine_tree=dict(spef=True), unc_setup_ps=0, unc_hold_ps=25,
-               seam_rc_sources=dict.fromkeys(('die_spef', 'top_v', 'tree_spef', 'tree_v'), 'c'*64),
+               seam_rc_sources=dict.fromkeys(('die_spef', 'top_v', 'tree_spef', 'tree_v', 'terminals_sha256', 'tree_rc_sha256'), 'c'*64),
                stitch=dict(stitched_pin_sha256={}))
     for (s, d, bus), (output, width) in Q.head_turn_inputs().items():
         for inst in (s, d):
             t = 'hd_turn_' + inst[-1] if inst.startswith('turn') else 'hd_tile'
             P.parts[inst] = dict(type=t)
-            P.types[t] = dict(module=t)
-            sta['instances'][inst] = t
-            sta['view_evidence'][t] = dict(kind='real', spef_present=True, netlist_sha256='a'*64, spef_sha256='b'*64)
+            m = 'ot_s81hd_tile_p' if t == 'hd_tile' else 'ot_s81'+t
+            P.types[t] = dict(module=m)
+            sta['instances'][inst] = m
+            sta['view_evidence'][m] = dict(kind='real', spef_present=True, netlist_sha256='a'*64, spef_sha256='b'*64)
         name = f'{s}->{d}/{bus}'
         if bus == 't_i':
             P.ports[name] = dict(src=dict(part=s, bus=output), dst=dict(part=d, bus=bus), width=565, epoch=True)
@@ -37,12 +38,16 @@ def case(monkeypatch):
         sta['stitch']['stitched_pin_sha256'][name] = pins
         for c, result in corners.items():
             result['seam_pin_sha256'][name] = pins
-            result['paired_bits'][name] = width
+            result['paired_bits'][name] = result['timed_bits'][name] = width
+            path = dict(launch=s+'/f/CLK', capture=d+'/f/D', start=s+'/f/QN', end=d+'/f/D',
+                        launch_ps=100, slack_ps=1, credit_ps=1)
+            pins_pair = [path['launch'], path['end']]
             result['pairskew'][name] = dict(n=width, max=4, min=-2, crpr_hold=1, crpr_setup=1,
-                                            max_cppr=3, min_cppr=-1)
+                                            max_cppr=3, min_cppr=-1, min_pair=pins_pair, max_pair=pins_pair,
+                                            setup_path=dict(path, capture_ps=98), hold_path=dict(path, capture_ps=104))
             result['seams'][name] = {'max' if c == 'TT' else 'min':
-                                     dict(bits=width, paths=width, neg=0, tns=0, worst=1, start='s/Q', end='d/D')}
-    sta['netlist_alias'] = {t: dict(verdict='PASS') for t in P.types}
+                                     dict(bits=width, paths=width, neg=0, tns=0, worst=1, start=path['launch'], end=path['end'])}
+    sta['netlist_alias'] = {t: dict(verdict='PASS') for t in sta['view_evidence']}
     for result in corners.values():
         result['clock_endpoint_coverage'] = dict(verdict='PASS')
     monkeypatch.setattr(RT, 'wavefront', lambda p: True)
@@ -77,16 +82,21 @@ CTRL = 'tE4b10->turnE4b/start_i'
     lambda s: s['corners']['FF']['seams'].update({'wrong->turnE4b/start_i': {}}),
     lambda s: s['corners']['FF']['paired_bits'].update({DATA: 565}),
     lambda s: s['stitch']['stitched_pin_sha256'].pop(DATA),
-    lambda s: s['view_evidence']['hd_tile'].update(kind='budget'),
+    lambda s: s['view_evidence']['ot_s81hd_tile_p'].update(kind='budget'),
     lambda s: s['instances'].pop('turnW0a'),
     lambda s: s['spine_tree'].update(spef=False),
     lambda s: s.pop('seam_rc_sources'),
-    lambda s: s['netlist_alias']['hd_tile'].update(verdict='FAIL'),
+    lambda s: s['netlist_alias']['ot_s81hd_tile_p'].update(verdict='FAIL'),
     lambda s: s['corners']['FF'].pop('clock_endpoint_coverage'),
     lambda s: s['corners']['FF']['pairskew'][CTRL].update(crpr_hold=None),
     lambda s: s['corners']['FF']['pairskew'][CTRL].pop('crpr_setup'),
     lambda s: s['corners']['TT']['pairskew'][DATA].update(crpr_setup=float('nan')),
     lambda s: s['corners']['TT']['pairskew'][DATA].update(max_cppr=2),
+    lambda s: s['corners']['TT']['pairskew'][DATA].update(min_pair=['q/Q', 'r/R']),
+    lambda s: s['corners']['TT']['pairskew'][DATA].update(crpr_setup=1000000, min_cppr=999998),
+    lambda s: s['corners']['TT']['pairskew'][DATA]['setup_path'].update(start='wrong/f/Q'),
+    lambda s: s['corners']['TT']['pairskew'][DATA].update(n=565),
+    lambda s: s['corners']['FF']['timed_bits'].update({DATA: 565}),
 ])
 def test_incomplete(case, mutate):
     mutate(case[1])
@@ -121,7 +131,7 @@ def test_stitched_pin_evidence(tmp_path, missing):
 def test_clock_probe(tmp_path):
     txt = tmp_path / 'out'
     tcl = D.sta_tcl('top.v', 'top', {}, {}, 'TT', [], txt, 'flat', 833, [], witness_pairs=True)
-    assert 'ot_crpr [lindex $pes 0] NA' in tcl and 'PAIRED_BITS $gname' in tcl
+    assert 'ot_crpr $pe NA' in tcl and 'PAIRED_BITS $gname' in tcl
     txt.write_text('PAIRED_BITS g 1\n')
     assert D.parse_sta(txt)['paired_bits'] == {'g': 1}
 
@@ -163,4 +173,69 @@ def test_native_rc_and_paired_bits(tmp_path, monkeypatch):
         result = r['corners'][c]
         assert result['exit'] == 0 and result['paired_bits'][name] == 1
         assert result['seam_pin_sha256'][name] == r['stitch']['stitched_pin_sha256'][name]
-        assert result['pairskew'][name]['crpr_hold'] >= 0 and result['pairskew'][name]['crpr_setup'] >= 0
+        assert result['timed_bits'][name] == 1
+        pair = result['pairskew'][name]
+        for kind, side in (('hold', 'max'), ('setup', 'min')):
+            assert Q.head_turn_path(pair[kind+'_path'], 'u0', 'turnW0a', pair[side], pair['crpr_'+kind])
+
+
+@pytest.mark.parametrize('change,problem', [
+    ('missing clock', 'missing or disconnected clock nets'),
+    ('broken clock', 'disconnected internal clock RC'),
+    ('wrong load', 'SPEF terminals differ from netlist'),
+    ('wrong driver', 'SPEF terminals differ from netlist'),
+])
+def test_reject_before_sta(tmp_path, monkeypatch, change, problem):
+    import test_die_sta as f
+    if change == 'missing clock':
+        monkeypatch.setattr(f, '_CTREE_SPEF', f._CTREE_SPEF.replace(f._dnet('n0', *f._N0), ''))
+    elif change == 'broken clock':
+        monkeypatch.setattr(f, '_CTREE_SPEF', f._CTREE_SPEF.replace('n0:1 b2:A', 'n0:1 n0:2'))
+    else:
+        token = 'ib:A' if change == 'wrong load' else 'ob:Y'
+        monkeypatch.setattr(f, '_PART_SPEF', f._PART_SPEF.replace(token, 'missing:A'))
+    def reject_sta(*args):
+        pytest.fail('bad extraction reached native STA')
+    monkeypatch.setattr(D, 'run_sta', reject_sta)
+    monkeypatch.setattr(D, 'corner_libs', lambda *a: [])
+    die = tmp_path / 'die.spef'
+    die.write_text(f._HDR + '\n' + f._dnet('w', ['*I u0:a_o O', '*I u1:a_i I'], [('w:1', 0.002)],
+                                           [('u0:a_o', 'w:1', 500), ('w:1', 'u1:a_i', 500)]))
+    with pytest.raises(SystemExit, match=problem):
+        f._die(tmp_path, 'flat', True, ['--die-spef', str(die), '--witness-seam-rc'])
+
+
+def test_coupling_at_second_terminal():
+    net = D.SpefNet('a_i')
+    net.ports, net.pins = [('a_i', 'I')], [('ib:A', 'I')]
+    net.caps, net.res = [('other:1', 'a_i', 0.002)], [('a_i', 'ib:A', 50)]
+    assert D._port_rc({'u1': {'a_i': net}}, 'u1', 'a_i')
+
+
+@pytest.mark.parametrize('witness', [False, True])
+def test_unmeasured_cppr_is_distinct_from_zero(tmp_path, witness):
+    import subprocess
+    tcl = D.sta_tcl('top.v', 'top', {}, {}, 'TT', [], tmp_path / 'out', 'flat', 833, [], witness_pairs=witness)
+    proc = next(line for line in tcl.splitlines() if line.startswith('proc ot_crpr '))
+    seam = next(line for line in tcl.splitlines() if 'set credit [ot_crpr' in line)
+    assert ' NA]' in seam
+    script = proc + """
+proc zero {cmd} {return 0.0}
+puts [ot_crpr zero NA]
+puts [ot_crpr unavailable NA]
+namespace eval sta {
+    proc redirect_string_begin {} {}
+    proc report_path_end {pe} {if {$pe eq "broken"} {error fail}}
+    proc redirect_string_end {} {return $::text}
+}
+set text "no credit"
+puts [ot_crpr unavailable NA]
+puts [ot_crpr unavailable]
+set text " 0.00  45.00 clock reconvergence pessimism"
+puts [ot_crpr unavailable NA]
+puts [ot_crpr broken NA]
+set text " -1.23  45.00 clock reconvergence pessimism"
+puts [ot_crpr unavailable NA]
+"""
+    out = subprocess.check_output(['tclsh'], input=script, text=True)
+    assert out.splitlines() == ['0.0', 'NA', 'NA', '0.0', '0.0', 'NA', '1.23']
