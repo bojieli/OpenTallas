@@ -85217,3 +85217,6 @@ intel3: codex-lepwx-m9.service
   [filed under] FLOW-CANARY-R3: FLOW-CANARY-R2 stood down (chain FLOW-CANARY-R2 > FLOW-CANARY-R3)
 - OPS-LANE 16:01 PST trend: intel3 scratch2 310927 MB.
 - 2026-12-20 16:01 PST FLEET epyc8 scratch2 free 211 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- OPS-LANE 16:02 PST trend: epyc10 scratch2 586426 MB (floor 50 GB), epyc14 scratch2 1803771 MB (floor 150 GB).
+- OPS-LANE 16:03 PST epyc13 canary 256 MB dsync: 6.094163135 s
+- 2026-12-20 16:03 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797811410 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
