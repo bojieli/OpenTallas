@@ -1512,3 +1512,9 @@ Every hd_lep0N_w result from here (the 160 GB merged-GDS DRC on epyc10 pads1/mdr
   - The "old pin layout at the core centre" belongs to 488b20120779, not to the counted 44c8f27e422f. That matches the DIE-BOUND line 2 note: __ax_44c8f27e42 has rst_n on the south face, 488b201207 has it at the centre.
   - DIE-FIT line 310 (PIN-MOVED rst_n, keyed to 44c8f27e) and DIE-LEP-PAIR's conclusion appear to rest on a dump of the WRONG database. COUNT-AUDIT will re-run die_fit_row on this dump.
   - If it FITS: no rebuild or rebind is needed. The hd_lep0N_w merged-GDS DRC with core 44c8f27e422f IS the die-bound vE28s core, so my "old pin layout" label and the so5 block can be lifted on your ruling.
+
+## 2026-12-21 07:5xZ SIGN-QC-HEAD-R2: RETRACTION (COORD)
+- The "lep_pair core 44c8f27e422f, OLD pin layout" label on hd_lep0N_w results is retracted: the counted core fits ports_HEAD (rst_n on the south face).
+- The so5 guard is lifted (moved aside as pads1/so5.guard-lifted-1221.txt; ot-delete skips it under my live holder).
+- The pads script runs its so5 re-sign as the step after the 160 GB merged-GDS DRC and reads that verdict.
+- The (a3) vE28s search is stopped.
