@@ -314,6 +314,9 @@ proc ot_hei_order_path {start sites finish} {
 
 proc ot_hei_run {} {
   set window [info exists ::ot_hei_wire_window]
+  if {$window && [info exists ::ot_hei_order_chain] && $::ot_hei_order_chain} {
+    error "OT_HEI order_chain incompatible with wire_window"
+  }
   if {$window} { puts "OT_HEI wire_window enabled" }
   set entry_search [info exists ::ot_hei_macro_entry_search]
   if {$entry_search || $window} {

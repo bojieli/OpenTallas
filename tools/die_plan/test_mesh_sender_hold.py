@@ -13,10 +13,27 @@ def fixture(tmp_path):
     seams = {g: {edge: dict(bits=w, paths=w, worst=1000 if edge == "max" else 30, neg=0)
                  for edge in ("min", "max")} for g, w in widths.items()}
     pairs = {g: dict(n=w, max_cppr=25, min_cppr=5, crpr_hold=1, crpr_setup=2) for g, w in widths.items()}
+    for g in widths:
+        src, target = g.split("->")
+        dst = target.split("/")[0]
+        start, end = src + "/A", dst + "/D"
+        if g in h.TX:
+            start = src + "/u_ft_m_tx_ft_s2/q[2]$_DFF_P_/CLK"
+            end = dst + "/u_bin_m_tx_i/q[2]$_DFF_P_/D"
+        pairs[g].update(min=3, max=26, min_pair=[start, end], max_pair=[start, end])
+        for row in seams[g].values():
+            row.update(start=start, end=end, launch="123.4", capture="124.5")
     for c in ("TT", "FF"):
         (tmp_path / c).mkdir()
         corner = dict(seams=seams, pairskew=pairs, clock_transfers={g: dict(status="PASS", common="1", source_clocks="1", receiver_clocks="1") for g in clocks})
-        data = dict(mode="ilm", spine="tree", period_ps=833, unc_setup_ps=0, unc_hold_ps=25,
+        corner.update(exit=0, clock_endpoint_catalog=dict(masters=["DFF"], errors=0, complete=True),
+                      clock_endpoint_coverage=dict(verdict="PASS", status="NO_UNEXPANDED_CHILD_ETM",
+                                                   expanded_child_flop_pairs="NO_LUMPED_CHILD_CLOCKS",
+                                                   raw_pair_basis="visible_clock_pins", instantiated_masters=["DFF"]))
+        modules = {m: dict(core_nets=10, port_nets=2, port_nets_kept_in_core=1)
+                   for m in set(instances.values()) | {"die_ctree"}}
+        data = dict(seam_groups=27, seam_bits=3303, spine_tree=dict(spef=True),
+                    stitch=dict(nets=3958, merged_die_nets=24, skipped_multi_top=[], modules=modules), mode="ilm", spine="tree", period_ps=833, unc_setup_ps=0, unc_hold_ps=25,
                     instances=instances, corners={c: corner}, view_evidence=views)
         (tmp_path / c / "die_sta.json").write_text(json.dumps(data))
     return tmp_path
@@ -67,7 +84,7 @@ def test_refuse_unsafe_trial(tmp_path, mesh, corner, edge):
         h.compare(before, after)
 
 
-@pytest.mark.parametrize("case", ["missing", "wrong_sender", "clock", "cap", "short", "nan", "skew"])
+@pytest.mark.parametrize("case", ["missing", "wrong_sender", "clock", "cap", "short", "nan", "skew", "exit", "missing_exit", "bool_exit", "bool_launch", "negative", "scalar", "coverage", "launch", "cppr", "pair", "bit", "stitch", "spine"])
 def test_window_omissions(tmp_path, case):
     f = fixture(tmp_path) / "FF" / "die_sta.json"
     q = json.loads(f.read_text())
@@ -87,6 +104,33 @@ def test_window_omissions(tmp_path, case):
         c["seams"][g]["max"]["worst"] = float("nan")
     if case == "skew":
         c["pairskew"][g]["n"] -= 1
+    if case == "exit":
+        c["exit"] = 99
+    if case == "missing_exit":
+        del c["exit"]
+    if case == "bool_exit":
+        c["exit"] = False
+    if case == "bool_launch":
+        c["seams"][g]["max"]["launch"] = True
+    if case == "negative":
+        c["seams"][g]["min"]["capture"] = "-2"
+    if case == "scalar":
+        next(row["max"] for row in c["seams"].values() if row["max"]["bits"] == 1)["paths"] = True
+    if case == "coverage":
+        c["clock_endpoint_coverage"]["verdict"] = "FAIL"
+    if case == "launch":
+        c["seams"][g]["min"]["launch"] = "NA"
+    if case == "cppr":
+        c["pairskew"][g]["max_cppr"] = 999999
+    if case == "pair":
+        c["pairskew"][g]["min_pair"] = ["foo/A", "bar/D"]
+    if case == "bit":
+        p = c["seams"][g]["min"]
+        p["end"] = p["end"].replace("q[2]", "q[3]")
+    if case == "stitch":
+        q["stitch"]["merged_die_nets"] = 0
+    if case == "spine":
+        q["spine_tree"]["spef"] = False
     f.write_text(json.dumps(q))
     with pytest.raises(ValueError):
         h.window(tmp_path, ("a"*64, "b"*64))
@@ -133,3 +177,19 @@ if {{![catch {{ot_hei_order_path {{0 0}} [concat $sites $sites] {{15 12}}}}]}} {
         return sum(abs(x-u)+abs(y-v) for (x, y), (u, v) in zip(path, path[1:]))
 
     assert score([sites[i] for i in indices]) == min(map(score, permutations(sites)))
+
+
+def test_order_incompatible_with_wire_window():
+    from pathlib import Path
+    import subprocess
+
+    file = Path(__file__).parent / "post_route_drv" / "hold_eco_internal_insert.tcl"
+    script = file.read_text().rsplit("\not_hei_run", 1)[0] + """
+set ::ot_hei_order_chain 1
+set ::ot_hei_wire_window 8000
+if {![catch {ot_hei_run} msg]} {exit 2}
+puts $msg
+"""
+    r = subprocess.run(["tclsh"], input=script, capture_output=True, text=True, check=True)
+    assert not r.stderr
+    assert r.stdout.strip() == "OT_HEI order_chain incompatible with wire_window"

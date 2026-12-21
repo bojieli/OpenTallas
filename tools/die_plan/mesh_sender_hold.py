@@ -46,6 +46,37 @@ def groups():
     return instances, widths, clocks
 
 
+def check_run(r, c, instances):
+    require(type(c.get("exit")) is int and c["exit"] == 0, "STA execution failed")
+    coverage = c["clock_endpoint_coverage"]
+    catalog = c["clock_endpoint_catalog"]
+    require(catalog["complete"] is True and catalog["errors"] == 0 and catalog["masters"]
+            and coverage["verdict"] == "PASS" and coverage["status"] == "NO_UNEXPANDED_CHILD_ETM"
+            and coverage["expanded_child_flop_pairs"] == "NO_LUMPED_CHILD_CLOCKS"
+            and coverage["raw_pair_basis"] == "visible_clock_pins"
+            and set(coverage["instantiated_masters"]) == set(catalog["masters"]), "clock endpoint coverage")
+    stitch = r["stitch"]
+    require(r["spine_tree"]["spef"] is True and r["seam_groups"] == 27 and r["seam_bits"] == 3303
+            and stitch["nets"] == 3958 and stitch["merged_die_nets"] == 24
+            and stitch["skipped_multi_top"] == [], "incomplete parent RC")
+    for name in set(instances.values()) | {"die_ctree"}:
+        module = stitch["modules"][name]
+        require(module["core_nets"] > 0 and module["port_nets"] > module["port_nets_kept_in_core"] >= 0,
+                f"missing RC for {name}")
+
+
+def check_pair(g, pair):
+    src, to = g.split("->")
+    dst = to.split("/")[0]
+    sp, ep = pair
+    require(sp.startswith(src + "/") and ep.startswith(dst + "/"), f"misbound endpoints on {g}")
+    if g in TX:
+        cell = sp.removeprefix(src + "/u_ft_m_tx_ft_s2/").removesuffix("/CLK")
+        require(re.fullmatch(r"(q\[([0-9]|[1-5][0-9]|6[0-3])\]\$_DFF_P_|eq\$_DFF_PN0_)", cell)
+                and sp == f"{src}/u_ft_m_tx_ft_s2/{cell}/CLK"
+                and ep == f"{dst}/u_bin_m_tx_i/{cell}/D", f"TX bit mismatch on {g}")
+
+
 def window(root, views):
     """Require both analyses of the exact same sender and check every related path group."""
     instances, widths, clocks = groups()
@@ -67,6 +98,7 @@ def window(root, views):
         require(identity is None or identity == hashes, "mixed views across corners")
         identity = hashes
         c = r["corners"][corner]
+        check_run(r, c, instances)
         require(set(c["clock_transfers"]) == clocks and
                 all(x["status"] == "PASS" and x["source_clocks"] == x["receiver_clocks"] ==
                     x["common"] == "1" for x in c["clock_transfers"].values()), "forwarded clock")
@@ -76,14 +108,23 @@ def window(root, views):
         for g, width in widths.items():
             for k in ("min", "max"):
                 e = c["seams"][g][k]
-                require(e["bits"] == e["paths"] == width and type(e["worst"]) in (int, float) and
+                require(type(e["bits"]) is int and type(e["paths"]) is int and
+                        e["bits"] == e["paths"] == width and type(e["worst"]) in (int, float) and
                         math.isfinite(e["worst"]) and
                         type(e["neg"]) is int and 0 <= e["neg"] <= width and
                         (e["worst"] >= 0 or e["neg"] > 0), g)
+                check_pair(g, (e["start"], e["end"]))
+                require(all(type(e[x]) in (str, float, int) and 0 < float(e[x]) < math.inf
+                            for x in ("launch", "capture")), g)
             p = c["pairskew"][g]
             require(type(p["n"]) is int and p["n"] >= width and
                     all(type(p[key]) in (float, int) and math.isfinite(p[key])
                         for key in ("max_cppr", "min_cppr", "crpr_hold", "crpr_setup")), g)
+            for edge, corr, sign in (("min", "crpr_setup", 1), ("max", "crpr_hold", -1)):
+                check_pair(g, p[edge + "_pair"])
+                require(p[corr] >= 0 and type(p[edge]) in (float, int) and math.isfinite(p[edge]) and
+                        math.isclose(p[edge + "_cppr"], p[edge] + sign*p[corr], abs_tol=0.005, rel_tol=0),
+                        f"inconsistent CPPR on {g}")
     return results, identity, skew
 
 
