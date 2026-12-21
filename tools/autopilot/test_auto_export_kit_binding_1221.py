@@ -204,13 +204,12 @@ def test_a_strict_failure_is_logged_for_scan_and_counted_units(via):
 
 
 def test_the_kit_binding_ledger_is_bounded():
-    old = 1000.0
-    L = {"kit_binding_said": {"old": old, "newer": old + AE.LANE_HOLD_SAY_S}}
-    AE.binding_note(L, dict(record="x", kit_binding_missing=["config.mk"]), "S81", "e")
-    assert set(L["kit_binding_said"]) <= {"newer", "x"} or "old" not in L["kit_binding_said"]
-    L2 = {"kit_binding_said": {"old": 1.0}}
-    AE.binding_note(L2, dict(record="x", kit_binding_missing=["config.mk"]), "S81", "e")
-    assert "old" not in L2["kit_binding_said"] and "x" in L2["kit_binding_said"]
+    now = 10.0 * AE.LANE_HOLD_SAY_S
+    L = {"kit_binding_said": {"expired": now - AE.LANE_HOLD_SAY_S - 1, "fresh": now - 5}}
+    assert AE.said_once(L, "new", now) is True
+    assert set(L["kit_binding_said"]) == {"fresh", "new"}                               # the expired entry is gone, the fresh one stays
+    assert AE.said_once(L, "fresh", now) is False and AE.said_once(L, "new", now) is False
+    assert AE.said_once(L, "expired", now) is True                                      # after expiry the record may be named again
 
 
 def test_a_strict_refusal_does_not_close_the_evidence_backfill_for_good(tmp_path, monkeypatch):
@@ -259,4 +258,4 @@ def test_the_export_path_calls_the_logging_helper():
     """the call site sits inside the drain's nested export function: its presence is checked on the syntax tree, the helper itself at runtime above"""
     import ast
     calls = [n for n in ast.walk(ast.parse(Path(AE.__file__).read_text())) if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "log_binding_note"]
-    assert len(calls) == 1
+    assert len(calls) == 1 and [getattr(a, "id", None) for a in calls[0].args] == ["L", "u", "die", "el"]       # the unit and its names, not an empty stand-in

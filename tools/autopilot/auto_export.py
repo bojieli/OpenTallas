@@ -65,9 +65,8 @@ RESERVE_GB = float(os.environ.get('OT_RTX_RESERVE_GB', 0))   # OWNER 12-06: expo
 RTX_WORKERS = int(os.environ.get('OT_RTX_WORKERS', 4))
 SMALL_FIRST = os.environ.get('OT_RTX_SMALL_FIRST', '1') != '0'
 # TOOLFIX-E 12-21 (R94 item 25): the kit binding files.  The four small ones travel with the signoff json; kit_plan.json (a copy of the whole die plan, 9-300 MB) is rtx-only BULK and
-# its path, size and sha256 are recorded in the AGIdock MANIFEST.json.  All five are best effort after the INDEX row: they are live kit files, edited or removed while a unit is pending.
-KIT_BINDING_SMALL = ('constraint.sdc', 'sdc_lint.json', 'config.mk', 'kit_env_provenance.json')
-KIT_BINDING = KIT_BINDING_SMALL + ('kit_plan.json',)
+# its path, size and sha256 are recorded in the AGIdock MANIFEST.json.  The files the probe ADDS to the record (u['kit_binding_files']; not those main already carried) are best effort
+# after the INDEX row: they are live kit files, edited or removed while a unit is pending.
 BULK_SUFFIX = ('.odb', '.def', '.spef', '.v', '.gds', '.lib', '.lef', '.gz', '.zst', '.rpt', '.log', '.png', '.svg', '.webp')
 LOST_FILE = os.environ.get('OT_RTX_LOST', os.path.join(os.path.expanduser('~'), '.local/state/ot-auto-export/pending_lost.txt'))
 
@@ -105,18 +104,25 @@ def sha_mismatches(shas, bulk_files, check_dir, stored=None):
     return [f for f, s_ in shas.items() if f not in deferred and stored(check_dir, f) != s_]
 
 
+def said_once(L, record, now=None):
+    """True the first time a record is named in the KIT-BINDING ledger (L['kit_binding_said'], bounded like lane_hold_said: entries older than LANE_HOLD_SAY_S are dropped)"""
+    now = time.time() if now is None else now
+    said = L.setdefault('kit_binding_said', {})
+    for k_ in [k_ for k_, t_ in said.items() if now - t_ > LANE_HOLD_SAY_S]:
+        del said[k_]
+    if record in said:
+        return False
+    said[record] = now
+    return True
+
+
 def binding_note(L, u, die, el):
     """the one KIT-BINDING log line of a unit (once per record, kept in the ledger), or None.  'kit gone' when its directory does not exist (a sealed job's sandbox path)"""
     miss, over = u.get('kit_binding_missing') or [], u.get('kit_binding_over_cap') or []
     if not (miss or over or u.get('kit_binding_fail')):
         return None
-    said = L.setdefault('kit_binding_said', {})
-    now = time.time()
-    for k_ in [k_ for k_, t_ in said.items() if now - t_ > LANE_HOLD_SAY_S]:        # bounded like lane_hold_said
-        del said[k_]
-    if u.get('record') in said:
+    if not said_once(L, u.get('record')):
         return None
-    said[u.get('record')] = now
     if u.get('kit_gone'):
         return 'KIT-BINDING %s/%s: kit gone (%s); its binding files are not archived with the record; export not blocked' % (die, el, u.get('kit_gone'))
     return 'KIT-BINDING %s/%s: kit files not archived with the record (missing: %s; over the small-file cap: %s); export %s' % (
@@ -518,13 +524,8 @@ def skip_note(L, u, now=None):
         return '%s %s:%s skipped (record %s): %s' % (u.get('via'), u.get('host'), u.get('signoff'), u['record'][:16], u.get('err'))
     if u.get('kit_binding_fail') and isinstance(u.get('record'), str):
         # a strict refusal returns before the die / element are known: name the unit by host and path, once per record
-        said = L.setdefault('kit_binding_said', {})
-        now = time.time() if now is None else now
-        for k_ in [k_ for k_, t_ in said.items() if now - t_ > LANE_HOLD_SAY_S]:
-            del said[k_]
-        if u['record'] in said:
+        if not said_once(L, u['record'], now):
             return None
-        said[u['record']] = now
         return 'KIT-BINDING %s %s:%s skipped (strict, OT_EXPORT_KIT_BINDING): %s' % (u.get('via'), u.get('host'), u.get('signoff'), u.get('err'))
     if u.get('via') == 'spool':
         return 'spool %s:%s skipped: %s' % (u.get('host'), u.get('signoff'), u.get('err'))
@@ -3635,7 +3636,7 @@ def rtx_pull(a):
             return
         if needs_copy:
             os.rename(part, dest)
-        if u.get('stage_only'):           # archive full: the verified full copy is kept here, no INDEX row and no report yet
+        if u.get('stage_only'):           # archive full: the copy verified up to the deferred kit binding files (they follow when the unit is indexed) is kept here, no INDEX row and no report yet
             say('rtx staged %s (archive full)' % k)
             return
         with open(os.path.join(RTX_ROOT, 'INDEX.tsv.lock'), 'a') as l:
