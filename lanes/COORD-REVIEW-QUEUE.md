@@ -82998,3 +82998,5 @@ All 41 published route gaps and 5 prior-stack rows have owners. Latest published
   - epyc7 pid 1658195 379 h lane COL-BFT (last post 355 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 378 h lane CODEX-H2 (last post 373 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 378 h lane QC-WAVE (last post 376 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
+- OPS-LANE 05:18 PST trend: epyc10 scratch2 637061 MB (floor 50 GB), epyc14 scratch2 1683504 MB (floor 150 GB).
+- 2026-12-21 05:18 PST DONE 05:17 hourly: 641 any / 503 current (+0 / +0 vs 04:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
