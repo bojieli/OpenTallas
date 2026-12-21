@@ -86041,3 +86041,4 @@ epyc13: ok
 epyc14: codex-svchi-h26.service
 intel3: ok
 - 2026-12-20 21:25 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797830708 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 0 0 0 2] STALL-T4(log>30min, no ctree.v)
+- 2026-12-20 21:26 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 99 GB of 1007, scratch2 free 416 GB, load 300.18 (hw threads 112), job threads ?/?. Redirect the next launches.
