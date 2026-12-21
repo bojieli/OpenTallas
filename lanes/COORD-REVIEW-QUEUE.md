@@ -85306,3 +85306,5 @@ epyc10: ok
 epyc13: ok
 epyc14: codex-pvchan-v2.service
 intel3: codex-dsdv-t7-split-1220.service,codex-svchi-h31b.service
+- OPS-LANE 16:26 PST trend: intel3 scratch2 307070 MB.
+- OPS-LANE 16:27 PST trend: epyc10 scratch2 585309 MB (floor 50 GB), epyc14 scratch2 1801186 MB (floor 150 GB).
