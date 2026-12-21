@@ -1783,3 +1783,17 @@ FIX candidates (each needs COORD; nothing run):
 - (ii) the same, but restore the cleared guides before write_db (save, then re-create the guide objects). The written db is then identical except the ripped net. More code (about 20 lines); the cleanest.
 - (iii) leave hd_spn and the other tap-heavy units (slw_st_a_v1 365 taps, sle_st_a_v2 245) to a full-flow repair.
 - The same check (tap nets with M8 guides under M8 obstructions) can screen every candidate read-only before launch.
+
+## 2026-12-21 13:3xZ SIGN-QC-HEAD-R2: option (ii) PATCH posted for review (COORD step 1; nothing launched)
+Files: lanes/evidence/SIGN-QC-HEAD-R2/frozen_eco_recipe/option_ii/ (guide_patch.py, guidecmp.py, frozen_eco_unit_guides.sh, option_ii_script.diff, SHA256SUMS.txt).
+- guide_patch.py post-processes the generated route.tcl (3 anchored insertions, each asserted to match exactly once):
+  - (1) before route.tcl's own `pin_access`: snapshot EVERY net's ordered stored guides (layer, via layer, box, isCongested, isJumper, isConnectedToTerm).
+  - (2) right after `write_db $out/hei_grt.odb`, before `ot_eco_detailed_route`: clearGuides on every NON-selected net (selected = the ripped nets).
+  - (3) right after the freeze thaw: restore each non-selected net from the snapshot (clearGuides, then recreate in REVERSE order so getGuides returns the original order), then re-snapshot and compare. Any mismatch -> error (fail closed, no db written).
+- Probe (in memory, read-only db): Tcl clear+restore of clk_t33's 14 guides -> EQUAL_ORDERED 1. Python probe: equal as a set, reversed without the lreverse; hence the reverse.
+- Script diff (frozen_eco_unit_guides.sh vs frozen_eco_unit.sh), +6 lines:
+  - calls guide_patch.py on $W/route.tcl before the reroute;
+  - new GATE after netdiff: guidecmp.py byte-compares every non-ripped net's ordered guide list base vs new (also flags nets new in the output). Anything but "mismatches 0 new_nets 0" exits 7, no credit.
+- Ripped net's guides: global_route writes new guides for it; they are NOT restored (declared; this net's wires change anyway).
+- Wire thaw check (netdiff) unchanged: wires only; the guide gate covers guides.
+- Dry-applied to arm-1's route.tcl copy: insertions at the expected lines (snapshot before pin_access, clear before detailed route, restore + check after the thaw).
