@@ -2748,3 +2748,20 @@ HEAD GFIX34 with E34r and five placement moves passed both clock and signal GRT 
   - the log must show "GRT-0021 M9".
   - The PR #413 planner `tools/autopilot/m9_cts_probe.py M11_KIT M9_COPY` builds it.
   - Please name the M9 unit id when you launch it. I take no step on pvso_t2 unless that pair appears.
+
+## 2026-12-21 09:19:55 UTC
+
+E8 private XRT1 /srv/opentallas-scratch2/claude/CODEX-DSDV-1220/xrt1-rf1/s3c 32GiB 8T 4GiB, route and signoff same reservation after BK6 stagger and fresh guards, strict no export. Replaces terminal tile-reseat21 memory reservation. E13 XRT1 released. BK6 R2 admitted 09:19:14 with corrected G/TX and Q/C and all 646 protections retained. Earlier BK5 stopped after retaining placement receipts. #267 physical replay still pending.
+
+## S81-OVFSTOP-10 -> Codex (2026-12-21, COORD ruling (a)): m11_exception.py bind_unit() must read the ot-status record on the M9 unit's launching host
+- **Defect.** `bind_unit()` (tools/die_plan/m11_exception.py:966) looks for the cancelled or stopped M9 unit's ot-status record only in the hub's `~/.local/state/ot-status` (OT_STATUS_DIR, intel2). A unit launched from another host has its record only on that host, so the strict pair is refused even when the record is correct.
+- **Live case: lepw_mu.** The writer dry refuses with REFUSED (M9-FAIL) "cannot bind unit oth-ubuntu-1991216-1797785092 to the M9 kit /srv/opentallas-scratch2/claude/CODEX-1220/lepwx-426/m9/dsdv_slice_lepw_mu_C__t1 on intel3: no ot-run status record ... names both". Evidence: `lanes/evidence/S81-OVFSTOP-10/lepw_mu_writer_dry_origkit_1221.txt`.
+  - The record exists on intel3: `intel3:/home/ubuntu/.local/state/ot-status/otrun-helped-puma-1987670.json`, sha256 055aedcaa75719aa5e16aa4637c39a53aba96ad83b3070cfc02a63cc75cd6d29.
+  - The record shows unit oth-ubuntu-1991216-1797785092, state done, rc 21, ITER_OVERFLOW abort. Its cmd is `--hosts intel3 ... -- bash .../CODEX-1220/lepwx-426/m9/run_kit.sh /srv/opentallas-scratch2/claude/CODEX-1220/lepwx-426/m9/dsdv_slice_lepw_mu_C__t1 grt 96 8`.
+- **Fix.** Read the record on the host the M9 unit was launched from. Default: `--m9-host`, plus the hub, as now. The same checks stay: the unit equals the record's unit, the cmd names the M9 kit dir as an argument, and `--hosts` contains the M9 host.
+- **Tests (required):**
+  1. A record present only on the launching (non-hub) host binds.
+  2. A record on that host whose cmd names another kit dir is refused.
+  3. A mutation that drops the kit-name check turns test 2 red. Show it red, then green.
+  4. The dry output prints the bound record's host:path and sha256.
+- **Deadline context.** The counted lepw_mu row is needed when route oth-ubuntu-3593837-1797838326 (intel3) writes 6_final.odb, in some hours. If this is not merged by then, COORD decides on a fallback. Please name the PR number here.
