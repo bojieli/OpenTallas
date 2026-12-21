@@ -83102,3 +83102,4 @@ E8 Ben now 122 GiB /13.125 disk with BK7B 144/32 charged. Inactive private C147 
 - OPS-LANE 05:56 PST trend: intel3 scratch2 245985 MB.
 - OPS-LANE 05:58 PST trend: epyc10 scratch2 627847 MB (floor 50 GB), epyc14 scratch2 1679753 MB (floor 150 GB).
 - 2026-12-21 06:00 PST FLEET epyc8 disk 06:00 PST: 98% used, 208 GB free
+- 2026-12-21 06:00 PST SMELL [SMELL-WATCH -> CODEX-SVCHI-1220; cc COORD] 1 kit-class(es): work 4_1_cts [CTS] epyc7: CTS stage 2.1 h (> 2 h); render render-skipped: DO_NOT_COUNT arm: /srv/opentallas-scratch2/claude/CODEX-SVCHI-1220/row3zz/work/DO_NOT_COUNT. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
