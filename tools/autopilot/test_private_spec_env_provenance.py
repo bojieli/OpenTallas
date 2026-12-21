@@ -143,7 +143,8 @@ def test_runner_block_and_refresh_entry():
     assert ("kit+", "env_provenance.py", "tools/autopilot/env_provenance.py") in KFR.ALWAYS
 
 
-def test_host_bind_out_src_manifest_flags(tmp_path):
+def test_host_bind_out_src_manifest_flags(tmp_path, monkeypatch):
+    monkeypatch.setattr(KW, "_bind_out_checks", lambda *a, **k: None)      # the bind-out checks have their own tests (test_kit_wave_private_bind_plan_1221); this one is about something else
     """FAM-QC-COLL / FABLE-FIX-S81-LEAF-R5 edited a config copy for host, bind_out and src_manifest; these are flags now"""
     c = wave_cfg()
     sp = KW.private_spec(c, D, I, "intel2", host="epyc10", bind_out=str(tmp_path / "bind"), src_manifest="off")
