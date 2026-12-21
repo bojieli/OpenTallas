@@ -85978,3 +85978,4 @@ intel3: ok
   NO-PROGRESS epyc8 kit s2close.queue stage 7.0 h job 7.0 h: no new meaningful log line for 7.0 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/e21773ad6f4f/tools/die_plan/hold_eco_intern
   NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 25.5 h: no stage log, cpu idle 0.0 cores, job 25.5 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 39.5 h: no stage log, cpu idle 0.0 cores, job 39.5 h (hung)
+- OPS-LANE 20:53 PST trend: intel3 scratch2 353218 MB.
