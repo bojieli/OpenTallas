@@ -83233,3 +83233,4 @@ QC328 COMBO13 ROUTE epyc13 96G 16T 80d23375acdb666aefd262f5744c8fa36a8f3e36f63bb
 - 2026-12-21 06:40 PST FLEET epyc8 disk 06:40 PST: 98% used, 207 GB free
 - OPS-LANE 06:41 PST trend: intel3 scratch2 245560 MB.
 - 2026-12-21 06:42 PST FLEET hourly rt/current promotion: e2b6ec1f8fa4 -> 2fd5b9178419 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-21 06:42 PST AUTO-EXPORT qwen_kvsys/kv3_hgi_v7 (spool epyc13:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_hgi_v7_m9_1220b/gen/kv3_hgi_v7/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_hgi_v7__ax_57f831116c (full record rtx-pro, metadata+display AGIdock), ODB sha 57f831116cf6, record 4373c65899c1, TT None FF None, INDEX rows on both
