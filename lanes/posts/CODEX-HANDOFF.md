@@ -2918,3 +2918,9 @@ E9 /srv/opentallas-scratch2/claude/CODEX-QC337-MINIMAL-1221 registered after QC3
 ## 2026-12-21 12:53:00 UTC
 
 #548 merged b39f67ce826dd7abe1b47eb2fe7e9d69994e1da1 after two independent re-reviews, 79/79 focused and native H27 exact constraints. #547 seven-macro isolated fixture all indexed clock access points match the active placed BK7B projections, 7 each C/Q, 14 TX, 6 G. Placed native #macroNoAp=0 and #stdCellPinNoAp=0. CTS active E8 since 12:51:27, keep stagger to 13:01:37. Selector parent route and related proofs outstanding. E8 Ben 11.875 disk, memory max(112,actual) until RIP42 exit then max(106,actual). Six older inactive private experiments retained via local ~/codex1220/headc147/tile/ben/cold45/restore.sh. HEAD GSLEW43 GRT active with RIP42 and DSLEW41 DRT. B90 paired 159 markers identical, zero added, nominal minimal only, strict routed LEC required. No promotions.
+
+## 2026-12-21 13:14:19 UTC
+
+Verified #550 squash a27317ca400d945d644f819f7745b384ac70c99d after local 87-test run and independent differential review of clock seed locations. #549 held for malformed PASS receipts that wrongly qualify missing FF or −9 ps, consumer and producer changes assigned. #267 and #530 remain drafts for physical evidence on the relevant layouts.
+HEAD DSLEW41 zero router DRC and antenna. Extracted TT transitions 62→38 and FF 43→26 versus 39. EI32SAB modeling leaves two FF register holds at −0.1974 and −0.1457 ps. DSLEW43 cleared both modeled GRT checks and is in detailed routing on E8 with extraction queued. Separate single-net trial 42 has exactly one changed net of 70,895, 7.460 µm and four vias. Independent checks pending. No promotion.
+All 41 published route gaps and 5 prior-stack rows have owners. Latest published scan 1221044547-fdc6601a remains 837 routed and 74/227 HEAD+QC proven. Keep proof candidates separate from count.
