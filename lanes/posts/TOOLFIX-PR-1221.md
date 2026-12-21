@@ -25,3 +25,4 @@ PR F #601 re-head 0c00a4ba6b73 (optional ledger kept); PR G #602 42f58a8bbb35; P
 PR E #600 re-head e2375dfc003a (F1-F5: plan rtx bulk + manifest, hub-side strict, best-effort pull, logs). PR F #601 0c00a4ba6b73 (optional ledger). PR G #602 42f58a8bbb35. PR D #599 f3c055bbe1ac.
 PR G #602 re-head da23bf8ae0cc; PR F #601 re-head d6ffef0e960c.
 PR E #600 re-head 765392425074 (N1 regression fixed, N3 exact deferral, N4 e2e tests, N5, N6).
+PR H (private-spec bind-out plan check) toolfix-h-1221 18f26cf1681f

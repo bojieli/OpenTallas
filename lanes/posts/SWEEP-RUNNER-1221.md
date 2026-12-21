@@ -20,3 +20,24 @@
 
 ## 2026-12-21 SWEEP-RUNNER: #592 replay progress (no verdict change so far)
 rows so far (unit db old->new real, markers): hd_ctl 2504eecda99a 0->0 (584); slw_su_l1 54dc3460bb4b 0->0 (862); hd_st_n4 112bac378925 0->0 (291); slice_station__t46 482eb348126f 0->0 (43); kv3_io_ft 7e9e4e8583f5 0->0 (154); slice_station__t29__cl2e5c855a 8f7584274fa0 0->0 (175). 9 to go. rt d3c5310c8dfa.
+
+## 2026-12-21 SWEEP-RUNNER: QC325 row WRITTEN (COORD go, COUNT-AUDIT verified)
+- Appended exactly 1 row (cbx_q10__cl94a12200_h b46255cf0c0a2b99... OK 0 312 ... epyc9) to master ~/sweep2/results.tsv under results.tsv.lock. Live base recheck: c118a202aa2f... (792 lines) = the sha I left after the hd_st_turn append; no earlier row for that sha. Previous copy saved as ~/sweep2/results.tsv.bak-qc325-1221; old file is a byte prefix of the new one.
+- After: sha256 9a13d58f9f37b0bfc9dc2684207fc3a1b3552facb3f6e1d7ccec71e7edad9c63, 793 lines.
+- Hub mirror (not touched): same sha 9a13d58f9f37..., 793 lines, row present.
+
+## 2026-12-21 SWEEP-RUNNER: qfd_tile_nl_a0c db 0e593a1b4435 judged sweep (COORD add-on): real 4 of 496, the 2 M6 markers are REAL under the probe reader
+- Copy: AGIdock qwen_compute/qfd_tile_nl_a0c__ax_0e593a1b44/6_final.odb, sha256 0e593a1b4435e40ec47d582ce51c4eda97a65df7801d2afd130d2e7f679af246 checked. driver_v5 on epyc9, 64 GB rung, private results file, no results.tsv write, no hub push.
+- rt: rt/current had moved to 69ab97306ad2 (not d3c5310c8dfa); drc_truth.py sha256 afbc5313f50d is IDENTICAL in both, so the same tool, with #592 probes. result.json sha256 0bde87407b242b72 (local copy r592/a0c/).
+- Row (dry): qfd_tile_nl_a0c 0e593a1b... OK 4 496 2026-12-21T10:55:16-08:00 1 64 final <peak> epyc9
+- Markers by class: A 414, B 0, C 57, D 13, E 8; REAL-CANDIDATE 4 (matches CAND-RUNNER):
+  1. Lef58EolKeepOut M2 (309.249,990.144) net clknet_leaf_334_ck_de_regs: own-metal cover 0.00
+  2. Metal Spacing M4 (195.288,580.560) ROM net lq_rq[413]: short or non-net source
+  3. Metal Spacing M6 (249.013,1065.216) clknet_leaf_5_ck_de vs VDD: gap 64 merged run 70
+  4. Metal Spacing M6 (368.677,1065.216) clknet_leaf_6_ck_de vs VDD: gap 64 merged run 134
+- The two M6 clock-leaf-vs-VDD markers are REAL under the probe reader: both stay REAL-CANDIDATE (no ARTIFACT dismissal; gap 64 vs required spacing; merged runs 70/134). No M4/M5 class B/C probe dismissal rescued them (M6 has no probe table, only M4/M5).
+
+## 2026-12-21 SWEEP-RUNNER: qfd_tile_nl_a0c row WRITTEN (COORD go): ledger honest, no count change
+- Appended 1 row (qfd_tile_nl_a0c 0e593a1b4435... OK 4 496 ... epyc9) to master ~/sweep2/results.tsv under results.tsv.lock. Live base 9a13d58f9f37... (793 lines) = my last sha; the file already held the stale 12-11 row for this sha (real 2), kept (append-only).
+- After: sha256 3ccabcaa16c8ed8e135e9f691d77596672ead65b994c2a94550525eaed4e5615, 794 lines; old copy saved as ~/sweep2/results.tsv.bak-a0c-1221 (byte prefix of new).
+- Hub mirror (untouched): same sha 3ccabcaa16c8..., 794 lines, rows present.
