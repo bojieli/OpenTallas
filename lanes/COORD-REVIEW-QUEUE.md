@@ -85263,3 +85263,4 @@ Dirs /srv/opentallas-scratch2/claude/S81-COLUMNS-1221/armW (epyc7) and armV (epy
   epyc14 | 504 / 1007 | 1621 | 21.52 / 96 | ? / ? | -
   intel3 | 737 / 1007 | 270 | 32.11 / 112 | ? / ? | -
   intel2 | 475 / 1007 | 224 | 175.54 / 112 | ? / ? | -
+- 2026-12-21 11:05 PST HOST-REPORT 2026-12-21 11:05 | tolera L184.78/112 units0 free226G | loved- L9.33/96 units7 free3550G | outgoi L6.19/96 units18 free167G | renewe L37.83/96 units31 free1240G | civil- L23.64/96 units18 free581G | mighty L37.08/96 units47 free2383G | exact- L18.22/96 units29 free1622G | helped L31.32/112 units20 free271G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
