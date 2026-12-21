@@ -87301,3 +87301,4 @@ Its premise (counted lep_pair db 44c8f27e422f has rst_n/clk at the core centre) 
 - The so5 guard is lifted (moved aside as pads1/so5.guard-lifted-1221.txt; ot-delete skips it under my live holder).
 - The pads script runs its so5 re-sign as the step after the 160 GB merged-GDS DRC and reads that verdict.
 - The (a3) vE28s search is stopped.
+- 2026-12-20 23:50 PST FLEET epyc8 disk 23:50 PST: 98% used, 181 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
