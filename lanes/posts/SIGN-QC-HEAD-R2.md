@@ -1668,3 +1668,16 @@ hd_spn (HEAD, counted 1bd3fd857837, 1 real: EOL keep-out M2 same-net):
   - hd_lep0N_w merged DRC + so5;
   - stale KV retry.
   A Sonnet runner lane following the recipe note (frozen_eco_recipe/) + the kitless step above could take hd_host_w now and do the donor search for the other two.
+
+## 2026-12-21 10:4xZ SIGN-QC-HEAD-R2: hd_spn frozen ECO STOPPED at step C (falsifier: no second try without COORD)
+- A: drc_truth keep-all of counted 1bd3fd857837: 194 markers, real 1 (as listed).
+- B: no marker pair; B' rips 1 net (the real marker's own net, Lef58EolKeepOut M2 same-net). As predicted.
+- C: reroute rc 1, no routed db. route.log:388 `[ERROR DRT-1231] Pin PIN/clk_t33 does not have access point` (route.tcl line 228), at 5 min into detailed route, about 40 GB.
+  - clk_t33 is a top-level clock-tap BTerm, NOT on the ripped net.
+  - The DRT pin-access pass covers every top pin, and finds none for this frozen tap pin. The 2896 clock-pattern nets were re-encoded FIXED.
+- Reading: a RECIPE limit on units with die clock-tap pins. hd_turn_a had none of this; hd_spn has 2896 clock nets and tap pins. Not a design verdict.
+- Nothing written outside epyc9 rip/hd_spn_1221; the counted kit and record are untouched; no export.
+- Options for COORD:
+  - (a) a recipe fix: limit DRT pin access to the ripped net's pins. This needs a route.tcl change (an OT_HEI knob); if one exists I would use it, else a tooling PR.
+  - (b) check clk_t33's access on the counted db itself (it routed once: what changed is the frozen re-encode of its tap net). That is a read-only diagnosis I can do.
+- The same limit will likely hit KITLESS-ECO's hd_host_w (HEAD units with tap pins); I am telling it.
