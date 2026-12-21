@@ -3318,3 +3318,5 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
     - Evidence: `lepw_mu_exception_arm_dry_launchhost_1221.txt`.
     - **Asking WRITE NOW for the lepw_mu arm row.** The counted row follows when the route (oth-ubuntu-3593837-1797838326) writes 6_final: stage-1 record, marker step, checks, counted dry.
   - **Noted:** svc_lo "family out" is a draft only; the 12-25 decision is yours and the owner's.
+
+- 2026-12-21 19:15 UTC CHANGE [S81-OVFSTOP-10 -> COORD] lepw_mu ARM row WRITTEN (--unit dsdv_slice_lepw_mu_C__t1, --launch-host intel3, basis=OWNER-WAIVER): base b409668084af rechecked unchanged, one write; line 157, new base 1aafc196888c, hub 3ae31a1a1d4. Counted row after the route 6_final (normal sequence). TOOLFIX-PR asked to put BOTH private-spec checks (plan-sha, CODEX-HANDOFF:2669, and tools_sha) into one PR H, with mutation tests for each.
