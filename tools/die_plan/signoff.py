@@ -415,8 +415,10 @@ def container_path_preflight(libconfig, work, corner):
 DOCKER_DEFAULT = os.environ.get("SIGNOFF_DOCKER") or "docker"
 
 
+# TOOLFIX-A2 12-21: routed_tier_check.py, the stage-1 bound die obligation judge, is a mandatory member and is listed EARLY on purpose: kit_resume.signoff_bundle_names
+# cuts this tuple at its first closing round bracket, which sits in a comment further down, so a member after that point is never healed in a resumed kit.
 SIGNOFF_BUNDLE = ("signoff.py", "sdc_lint.py", "face_guard.py", "io_hold_qualification.py", "pair_skew.tcl", "clock_family.tcl",
-                  "kit_modes.py", "data_droop.py", "core_io_reference.py", "signoff_profile.py",
+                  "kit_modes.py", "data_droop.py", "core_io_reference.py", "signoff_profile.py", "routed_tier_check.py",
                   "netlist_alias_check.py", "fwd_pad_check.py",
                   "route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "post_edit_drc.py",
                   "route_prehook.py",
@@ -428,11 +430,11 @@ SIGNOFF_BUNDLE = ("signoff.py", "sdc_lint.py", "face_guard.py", "io_hold_qualifi
                   # without them now fails at generation, not at record time
                   "die_bays.py", "die_real_block_check.py")
 BAYS_BUNDLE = ("die_bays.py", "die_real_block_check.py")
+STAGE1_DIE_BUNDLE = ("routed_tier_check.py",)       # a RUN without it goes on: only the bound die verdict fails, loudly (stage1_pg_die_bound)
 PG_BUNDLE = ("pg_connectivity.py", "pg_connectivity.tcl", "pg_fast.py", "pg_uf.cpp")
 # P-MERGED-GDS-NOT-RUN (QC-DRT-ECO-R2 11-26): an ECO pass dir runs the STAGED signoff.py; without these three the merged-GDS gate import fails and the
 # fail-closed branch records "NOT RUN" on kits that bind only generated memory macros (gate_check = not applicable): 5 QC kits held by that alone.
-OPTIONAL_SIGNOFF_BUNDLE = ("routed_tier_check.py",  # stage1 die evidence, absent in older kits (fail closed on this verdict only)
-                           "kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
+OPTIONAL_SIGNOFF_BUNDLE = ("kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
                            "odb_short_scan.py",           # LIB-INTEG 12-05 short gate (a bundle without it falls back to the runtime copy)
                            "child_clock_witness.py", "parent_boundary.py", "hard_landing.py",
                            "merged_gds_drc.py", "merged_gds_drc_pya.py", "merged_net_witness.py", "merged_net_witness_odb.py", "abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "view_sources.py")
@@ -460,7 +462,7 @@ def signoff_bundle_sources(source=HERE, running=False):
     if not paths["clock_family.tcl"].is_file():
         paths["clock_family.tcl"] = _common_flow(source, "clock_family.tcl")
     if running:
-        paths = {name: path for name, path in paths.items() if name not in ROUTE_BINDING_BUNDLE + PG_BUNDLE + BAYS_BUNDLE or path.is_file()}
+        paths = {name: path for name, path in paths.items() if name not in ROUTE_BINDING_BUNDLE + PG_BUNDLE + BAYS_BUNDLE + STAGE1_DIE_BUNDLE or path.is_file()}
     missing = [name for name, path in paths.items() if not path.is_file()]
     if missing:
         raise ValueError("signoff: incomplete tool bundle: " + ", ".join(missing))
@@ -4889,8 +4891,9 @@ def stage1_record(disc, out, image=IMAGE, docker=DOCKER_DEFAULT, name=None, prio
         why.append(f"drc: router DRC count from 5_2_route.json not recorded ({drc!r} from {src!r})")
     if ss.get("verdict") != "PASS" or ss.get("shorts") != 0:
         why.append(f"short_scan: {ss.get('verdict')} shorts {ss.get('shorts')!r} {ss.get('reason') or ''}".rstrip())
-    if not (pgc.get("verdict") == "PASS" or stage1_pg_die_bound(pgc, ss, sha, drc, src)) or pgc.get("macros_without_supply_pin") or pgc.get("open_macro_supply_iterms"):
-        why.append(f"pg_connectivity: {pgc.get('verdict')} {pgc.get('reason') or ''}".rstrip())
+    die_ok, die_why = stage1_pg_die_bound(pgc, ss, sha, drc, src)
+    if not (pgc.get("verdict") == "PASS" or die_ok) or pgc.get("macros_without_supply_pin") or pgc.get("open_macro_supply_iterms"):
+        why.append(f"pg_connectivity: {pgc.get('verdict')} {die_why or pgc.get('reason') or ''}".rstrip())
     # M9-RESERVE 12-07: an M9 route without the die reservation is not exported; R25: judged on the routed database too
     m9 = reservation_geometry(disc.get("kit"), m9_reservation_check(disc.get("kit")), ss, sha)
     if m9["verdict"] == "FAIL":
@@ -4961,16 +4964,20 @@ def drc_truth_check(disc, odb_sha, image=IMAGE, docker=DOCKER_DEFAULT, default_o
 
 
 def stage1_pg_die_bound(pgc, ss, sha, drc, src):
-    """A fresh PG die verdict requires bound evidence, even on historical exception hashes."""
+    """A fresh PG die verdict requires bound evidence, even on historical exception hashes.  -> (ok, why).  Not the die verdict: (False, "").
+    The shared predicate cannot be loaded or fails (a kit copy without routed_tier_check.py): (False, "bound-check unavailable: ..."), printed and
+    recorded as the reason; NOT-ROUTED, never a silent False."""
     if not isinstance(pgc, dict) or pgc.get("verdict") != "PASS-WITH-DIE-OBLIGATION":
-        return False
+        return False, ""
     try:
         from routed_tier_check import routed_tier_check
         cand = dict(inputs=dict(odb_sha256=sha), pg_connectivity=pgc,
                     checks=dict(drc=dict(count=drc, source=src), short_scan=ss, pg_connectivity=pgc))
-        return routed_tier_check(cand, fresh_die=True)
-    except Exception:  # noqa: BLE001 - cannot judge the binding = not bound
-        return False
+        return bool(routed_tier_check(cand, fresh_die=True)), ""
+    except Exception as exc:  # noqa: BLE001 - cannot judge the binding: NOT-ROUTED, loudly
+        why = "bound-check unavailable: %s: %s" % (type(exc).__name__, str(exc)[:160])
+        print("STAGE1 die obligation binding not judged (%s)" % why, file=sys.stderr, flush=True)
+        return False, why
 
 
 def stage1_scan_died(rec):
