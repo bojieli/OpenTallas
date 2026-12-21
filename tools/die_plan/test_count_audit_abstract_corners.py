@@ -47,3 +47,80 @@ def test_preflight_quiet_with_bc_corner_or_abstract_step(tmp_path):
     (tmp_path / "run_kit.sh").write_text('x; \\$M do-generate_abstract \\"CORNERS=tc bc\\"; y\n')
     assert KP.no_bc_corner(tmp_path) == []
     assert KP.no_bc_corner(tmp_path / "missing") == []
+
+
+def _parent_kit(root, monkeypatch, stack="0"):
+    import gen_phys
+    monkeypatch.setenv("OT_EXACT_DEF_PIN_STACK", stack)
+    kit = root / "leaf"
+    (kit / "macros").mkdir(parents=True)
+    (kit / "macros/ip_ff.lib").write_text("library(ip) {}\n")
+    (kit / "config.mk").write_text("export BC_LIB_FILES = $(BC_NLDM_LIB_FILES) /work/macros/ip_ff.lib\n")
+    gen_phys.write_kit_runner(root, [kit])
+    (root / "run_kit.sh").chmod(0o755)
+    return kit
+
+
+def test_parent_route_finish_both_exports(tmp_path, monkeypatch):
+    for stack in ("0", "1"):
+        kit = _parent_kit(tmp_path / stack, monkeypatch, stack)
+        assert KP.no_bc_corner(kit) == []
+        (kit / "macros/ip_ff.lib").unlink()
+        assert KP.no_bc_corner(kit)
+
+
+def test_parent_no_inferred_corner_for_ambiguous_bc(tmp_path, monkeypatch):
+    kit = _parent_kit(tmp_path, monkeypatch)
+    cfg = kit / "config.mk"
+    good = cfg.read_text()
+    for text in ("", "#" + good, " " + good, good + good, "export BC_LIB_FILES =\n",
+                 good.replace("ip_ff", "ip_tt"), good.replace("ip_ff", "stale_ff"),
+                 good + "override BC_LIB_FILES =\n", "export BC_LIB_FILES_OLD = 1\n"):
+        cfg.write_text(text)
+        assert KP.no_bc_corner(kit), text
+
+
+def test_stale_or_unrelated_parent_still_warns(tmp_path, monkeypatch):
+    kit = _parent_kit(tmp_path, monkeypatch)
+    run = tmp_path / "run_kit.sh"
+    src = run.read_text()
+    run.write_text(src + "# newer or unrelated\n")
+    assert KP.no_bc_corner(kit)
+    run.write_text(src)
+    run.chmod(0o644)
+    assert KP.no_bc_corner(kit)
+    run.chmod(0o755)
+    (kit / "run_kit.sh").write_text("exit 0\n")
+    assert KP.no_bc_corner(kit)
+    (kit / "run_kit.sh").unlink()
+    proof = kit / "abstract_runner.sha256"
+    proof.write_text("bad\n")
+    assert KP.no_bc_corner(kit)
+    proof.unlink()
+    assert KP.no_bc_corner(kit)
+
+
+def test_comment_or_wrong_condition_in_generated_launcher(tmp_path, monkeypatch):
+    import gen_phys
+    for n, bad in enumerate(("#  if", "  if false &&")):
+        changed = "".join(line.replace("  if", bad, 1) if "do-generate_abstract" in line else line
+                          for line in gen_phys.RUN_KIT.splitlines(keepends=True))
+        with monkeypatch.context() as patch:
+            patch.setattr(gen_phys, "RUN_KIT", changed)
+            assert KP.no_bc_corner(_parent_kit(tmp_path / str(n), patch))
+
+
+def test_parent_requires_bound_runner_and_nonempty_macro(tmp_path, monkeypatch):
+    kit = _parent_kit(tmp_path, monkeypatch)
+    monkeypatch.chdir(kit)
+    assert KP.no_bc_corner(Path(".")) == []
+    runner = tmp_path / "run_kit.sh"
+    saved = tmp_path / "alternate.sh"
+    runner.rename(saved)
+    assert KP.no_bc_corner(kit)
+    runner.symlink_to(saved)
+    assert KP.no_bc_corner(kit)
+    runner.unlink()
+    saved.rename(runner)
+    (kit / "macros/ip_ff.lib").write_bytes(b"")
+    assert KP.no_bc_corner(kit)
