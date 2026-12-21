@@ -1,0 +1,47 @@
+- 2026-12-20 22:41 PST # OPEN-UNIT-TABLE-1220 (S81-SVC-PLAN, from GAP-UNITS.tsv 12-20 22:20 PST; judgement column is mine, not measured)
+  | die | unit | state | job | ONE plan change | owner | verdict | first blocker |
+  |---|---|---|---|---|---|---|---|
+  | KV | kv3_hub_C | RUNNING | yes | none: read the running arm at GRT | KV-HUBC | IN (running) | routed database exists (epyc14:/srv/opentallas |
+  | KV | kv3_pv_v1n | DEAD | no | none >= 100x named | KV-PV-REBUILD | OUT for Dec 31 (overflow stop, no plan change meets the criterion) | GRT overflow watchdog stop (Error: global_rout |
+  | KV | kv3_pv_v3 | RUNNING | yes | none: read the running arm at GRT | KV-PV-REBUILD | IN (running) | epyc8 closurekv-hold-v3reband-m9 wrapper log_a |
+  | S81 | col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 | DEAD | no | none: RELAUNCH-ALL-M9 (known defect record) | RELAUNCH-ALL-M9 | IN (relaunch) | record exists and fails stage 1: KNOWN-DEFECT[ |
+  | S81 | col_h10_r0_p1__t1__cl911743eb | DEAD | no | none: RELAUNCH-ALL-M9 (known defect record) | RELAUNCH-ALL-M9 | IN (relaunch) | record exists and fails stage 1: KNOWN-DEFECT[ |
+  | S81 | dsdv_slice_c1x_C__t1 | DEAD | no | none: export of the routed database | S81-OVFSTOP-10 | IN (export) | routed database exists (epyc13:/srv/opentallas |
+  | S81 | dsdv_slice_c1x_C__t10 | DEAD | no | none >= 100x named | S81-OVFSTOP-10 | OUT for Dec 31 (overflow stop, no plan change meets the criterion) | GRT overflow watchdog stop (OT_GRT_STOP grt_ov |
+  | S81 | dsdv_slice_c1x_C__t3 | DEAD | no | none named; Codex/private arm exists (path in blocker) | S81-DSDV-PREFLOOR | UNKNOWN (arm unread) | epyc14:/srv/opentallas-scratch2/claude/CODEX-D |
+  | S81 | dsdv_slice_c1x_C__t4 | DEAD | no | none named; Codex/private arm exists (path in blocker) | S81-DSDV-OUTLINE | UNKNOWN (arm unread) | epyc14:/srv/opentallas-scratch2/claude/CODEX-D |
+  | S81 | dsdv_slice_c1x_C__t5 | DEAD | no | none >= 100x named | S81-OVFSTOP-10 | OUT for Dec 31 (overflow stop, no plan change meets the criterion) | GRT overflow watchdog stop (OT_GRT_STOP grt_ov |
+  | S81 | dsdv_slice_c1x_C__t6 | DEAD | no | none named; Codex/private arm exists (path in blocker) | S81-DSDV-PREFLOOR | UNKNOWN (arm unread) | epyc9:/srv/opentallas-scratch2/claude/CODEX-DS |
+  | S81 | dsdv_slice_c1x_C__t7 | DEAD | no | t7 bank2 pitch (own composite gate_compositeT7 running on epyc10, ADOPT approved by COORD) | S81-OVFSTOP-10 | IN | GRT overflow watchdog stop (OT_GRT_STOP grt_ov |
+  | S81 | dsdv_slice_c1x_C__t8 | DEAD | no | t8-north (ops 3317a453f459) ON HOLD until t8x_m11 table | S81-OVFSTOP-10 | HOLD | GRT overflow watchdog stop (OT_GRT_STOP grt_ov |
+  | S81 | dsdv_slice_c1x_C__t9 | DEAD | no | none >= 100x named | S81-OVFSTOP-10 | OUT for Dec 31 (overflow stop, no plan change meets the criterion) | GRT overflow watchdog stop (OT_GRT_STOP grt_ov |
+  | S81 | dsdv_slice_c3x_C__t1 | DEAD | no | none >= 100x named | S81-OVFSTOP-10 | OUT for Dec 31 (overflow stop, no plan change meets the criterion) | GRT overflow watchdog stop (OT_GRT_STOP grt_ov |
+  | S81 | dsdv_slice_iq_C__t1 | DEAD | no | none >= 100x named | S81-OVFSTOP-10 | OUT for Dec 31 (overflow stop, no plan change meets the criterion) | GRT overflow watchdog stop (OT_GRT_STOP grt_ov |
+  | S81 | dsdv_slice_kv512_C__t1 | DEAD | no | none >= 100x named | S81-OVFSTOP-10 | OUT for Dec 31 (overflow stop, no plan change meets the criterion) | GRT overflow watchdog stop (OT_GRT_STOP grt_ov |
+  | S81 | dsdv_slice_lepe_mu_C__t1 | DEAD | no | none >= 100x named | S81-OVFSTOP-10 | OUT for Dec 31 (overflow stop, no plan change meets the criterion) | GRT overflow watchdog stop (OT_GRT_STOP grt_ov |
+  | S81 | dsdv_slice_lepe_nh_mus_C__t1 | DEAD | no | none named; Codex/private arm exists (path in blocker) | S81-DSDV-PREFLOOR | UNKNOWN (arm unread) | epyc9:/srv/opentallas-scratch2/claude/CODEX-12 |
+  | S81 | dsdv_slice_lepw_mu_C__t1 | DEAD | no | none named; Codex/private arm exists (path in blocker) | S81-OVFSTOP-10 | UNKNOWN (arm unread) | intel3:/srv/opentallas-scratch2/claude/CODEX-1 |
+  | S81 | ot_s81sl_kv_leaf__t2 | DEAD | no | none >= 100x named | S81-LEAF-OVF | OUT for Dec 31 (overflow stop, no plan change meets the criterion) | epyc10:/srv/opentallas-scratch2/claude/CODEX-L |
+  | S81 | ot_s81sl_leaf__t72 | DEAD | no | none: export of the routed database | S81-LEAF-OVF | IN (export) | routed database exists (epyc13:/srv/opentallas |
+  | S81 | svc_hi_dsdv_svc_pvso_entry__t1 | RUNNING | yes | none: read the running arm at GRT | S81-SVC-OWNER | IN (running) | intel3 dpkit-svc_hi_dsdv_svc_pvso_entry__t1-34 |
+  | S81 | svc_hi_dsdv_svc_pvso_entry__t1_rs | DEAD | no | none >= 100x named | S81-SVC-OWNER | OUT for Dec 31 (overflow stop, no plan change meets the criterion) | GRT overflow watchdog stop (OT_GRT_STOP grt_ov |
+  | S81 | svc_hi_dsdv_svc_pvso_entry__t2 | RUNNING | yes | none: read the running arm at GRT | S81-OVFSTOP-10 | IN (running) | epyc9 dpkit-svc_hi_dsdv_svc_pvso_entry__t2-334 |
+  | S81 | svc_hi_dsdv_svc_pvso_entry__t2_rs | DEAD | no | none >= 100x named | S81-SVC-OWNER | OUT for Dec 31 (overflow stop, no plan change meets the criterion) | newest log 192 h old, no container, no stage o |
+  | S81 | svc_hi_dsdv_svc_rs__t1 | RUNNING | yes | none: read the running arm at GRT | DPL-HANG-2 | IN (running) | epyc10 dpkit-svc_hi_dsdv_svc_rs__t1-2547605 ct |
+  | S81 | svc_hi_dsdv_svc_rs__t3 | DEAD | no | none >= 100x named | S81-OVFSTOP-10 | OUT for Dec 31 (overflow stop, no plan change meets the criterion) | GRT overflow watchdog stop (OT_GRT_STOP grt_ov |
+  | S81 | svc_hi_dsdv_svc_rs__t4_att | DEAD | no | none >= 100x named | S81-SVC-OWNER | OUT for Dec 31 (overflow stop, no plan change meets the criterion) | GRT overflow watchdog stop (OT_GRT_STOP grt_ov |
+  | S81 | svc_hi_dsdv_svc_rs__t5 | DEAD | no | none >= 100x named | S81-SVC-OWNER | OUT for Dec 31 (overflow stop, no plan change meets the criterion) | GRT overflow watchdog stop (OT_GRT_STOP grt_ov |
+  | S81 | svc_hi_dsdv_svc_rs__t5_att | DEAD | no | none >= 100x named | S81-SVC-OWNER | OUT for Dec 31 (overflow stop, no plan change meets the criterion) | marker epyc8:/srv/opentallas-scratch2/claude/C |
+  | S81 | svc_hi_dsdv_svc_rs__t6 | RUNNING | yes | none: read the running arm at GRT | S81-SVC-OWNER | IN (running) | epyc10 dpkit-svc_hi_dsdv_svc_rs__t6-1697097 gr |
+  | S81 | svc_hi_dsdv_svc_rs__t6_rs | DEAD | no | t6_rs sx_hrow channel widen +17.28 um (needs die re-shape; not drafted) | S81-SVC-PLAN | OUT unless the widen arm meets 100x | GRT overflow watchdog stop (OT_GRT_STOP grt_ov |
+  | S81 | svc_lo_dsdv_svc_rs__t1 | DEAD | no | none >= 100x named | S81-SVC-OWNER | OUT for Dec 31 (overflow stop, no plan change meets the criterion) | marker intel3:/srv/opentallas-scratch2/claude/ |
+  | S81 | svc_lo_dsdv_svc_rs__t2 | RUNNING | yes | none: read the running arm at GRT | S81-SVC-OWNER | IN (running) | epyc13 dpkit-svc_lo_dsdv_svc_rs__t2-793421 grt |
+  | S81 | svc_lo_dsdv_svc_rs__t3 | RUNNING | yes | none: read the running arm at GRT | S81-SVC-OWNER | IN (running) | epyc7 dpkit-svc_lo_dsdv_svc_rs__t3-3148405 pla |
+  | S81 | svc_lo_dsdv_svc_rs__t4 | RUNNING | yes | none: read the running arm at GRT | S81-SVC-OWNER | IN (running) | epyc8 dpkit-svc_lo_dsdv_svc_rs__t4-3575896 grt |
+  | S81 | svc_lo_dsdv_svc_rs__t5 | DEAD | no | cong_rung dens arm on hot box (no plan row) | S81-SVC-PLAN | OUT unless dens arm meets 100x | epyc14:/srv/opentallas-scratch2/claude/CODEX-S |
+  | S81 | svc_lo_dsdv_svc_rs__t6 | DEAD | no | none >= 100x named | S81-OVFSTOP-10 | OUT for Dec 31 (overflow stop, no plan change meets the criterion) | GRT overflow watchdog stop (OT_GRT_STOP grt_ov |
+  | S81 | svc_lo_dsdv_svc_rs__t7 | DEAD | no | none >= 100x named | S81-SVC-OWNER | OUT for Dec 31 (overflow stop, no plan change meets the criterion) | GRT overflow watchdog stop (OT_GRT_STOP grt_ov |
+  | S81 | svc_lo_dsdv_svc_rs_w__t1 | RUNNING | yes | respacing 3 cuts x 17.28 um (ops f8dc/e26f..., gate failed twice on tool geometry) | S81-SVC-OWNER | IN: running arm | epyc13 dpkit-svc_lo_dsdv_svc_rs_w__t1-2061140  |
+  
+  READING (S81, 38 units): IN 14 (8 running arms, 2 routed databases awaiting export, 2 column relaunches, t7 composite, rs_w__t1 arm), UNKNOWN 5 (dsdv units whose last run died after GRT without an error: Codex/private arms not read), OUT 19. 31 of 41 rows have no job. Honest reading: about 25 of 38 S81 units are out for Dec 31: the 19 OUT plus most of the 8 running svc/dsdv arms, whose measured gap is 800x-4,300x against levers of 3-4x; I name no unit as 'IN' by evidence of closure, only by a job existing. No counted-record change is claimed by this table.
+  ONE LAUNCHER PER ARM (from GAP-UNITS live_owner; older job ids NOT known to me, ask the owner; nothing stopped by me): svc_hi rs__t6: S81-SVC-OWNER, live job epyc10 dpkit-svc_hi_dsdv_svc_rs__t6-1697097 (GRT); rs__t1: DPL-HANG-2 owns it, live job epyc10 dpkit-svc_hi_dsdv_svc_rs__t1-2547605 (CTS), S81-SVC-OWNER's older kits since 12-17 are the ones to end after DPL-HANG-2 confirms; pvso_entry__t2: S81-OVFSTOP-10, two jobs running (epyc9 dpkit-svc_hi_dsdv_svc_pvso_entry__t2-3340009 plus one more: ask OVFSTOP-10 which is the older; the sparse-util arm vs exact-view arm); ARM W (rs_w__t1 at 280 um): Codex, with S81-SVC-OWNER's epyc13 dpkit-svc_lo_dsdv_svc_rs_w__t1-2061140 also running: ask both, one must be named launcher; v1n (KV kv3_pv_v1n): KV-PV-REBUILD, dead, no job. Plan rows from my side remain separate composites, gated fresh and reviewed.
