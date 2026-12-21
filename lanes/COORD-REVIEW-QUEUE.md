@@ -85328,3 +85328,13 @@ Dirs /srv/opentallas-scratch2/claude/S81-COLUMNS-1221/armW (epyc7) and armV (epy
 - 11:22 DIE-QC epyc14 scratch2 free 1622 GB, falling 1 GB/h, floor ETA 1592 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 11:22 PST trend: epyc10 scratch2 605331 MB (floor 50 GB), epyc14 scratch2 1660924 MB (floor 150 GB).
 - OPS-LANE 11:23 PST trend: intel3 scratch2 275745 MB.
+- 2026-12-21 11:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 166G; epyc14 77% 1.6T; epyc9 83% 1.3T; epyc10 93% 590G; epyc7 52% 3.5T; intel3 92% 270G;
+# UNIT-FAIL 2026-12-21 11:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: codex-wire49proof.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: codex-dsdv-t6-between-r2-1221.service
+intel3: codex-dsdv-t7-repair-1221.service
