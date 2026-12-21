@@ -3074,3 +3074,14 @@ Kit: epyc13 /srv/opentallas-scratch2/claude/CODEX-LEAF-1220/t72-splitring/gen/ot
   - (a) put the generating kit's kit_env_provenance.json (live plan path, same sha 33aebeb7) beside the routed t1x kit's inputs. That is the binding the rebuild dropped.
   - (b) find why the receipt does not join here (check XSTREET's record pg_connectivity for the join form) before any re-run of the stage-1 PG/record writer.
   - The rebuild dropping the binding files is a tools defect class: every dsdv_rebuild kit with die obligations will hit it.
+
+### 12-21 ~08:10 PST lepw_mu: copies made; writer dry run blocked ONLY on the auth row
+- **Copies** (COORD GO; intel3, my subdir, M11 then M9 at least 10 min apart): S81-OVFSTOP-10/lepw_pair/m11/gen (568 files) and m9/gen (557 files). Both sha-verified against CODEX-1220/lepwx-426/{m11,m9}, mtimes preserved. Canary after: 0.31 s. Holder oth-ubuntu-3246530-1797837352.
+- **Iteration table:** as posted 04:00 (it9 M11 1,801 vs M9 31,503 = 17.5x; M11 final 587 at it15).
+- **Writer dry run** (`m11_exception.py add --dry-run --owner-waiver "OWNER 12-18" --m9-stop-cite <copy>/m9/.../5_1_grt.log:1377 --m9-stop-overflow 31503`, --kit/--m9-kit = the copies on intel3):
+  - rc 2, REFUSED (WAIVER-AUTH): "M11-WAIVER-AUTH.tsv has no unexpired row for unit dsdv_slice_lepw_mu_C__t1, M9 cite ..., cited log sha256 ffedcfc143cb..., ref OWNER 12-18: COORD appends it".
+  - Every other check (UNIT, layer, M9-PAIR same base, M9-STOP) passed to that point.
+- **Draft auth row for COORD (DRY, not written):** lanes/evidence/S81-OVFSTOP-10/lepw_waiver_auth_row_DRY_1221.tsv = `dsdv_slice_lepw_mu_C__t1 <TAB> <copy m9 5_1_grt.log>:1377 <TAB> ffedcfc143cb28a6f254c823af6d628b016dc4a488134640dcd0d9e0432cbb63 <TAB> oth-ubuntu-1991216-1797785092 <TAB> 2026-12-28T00:00:00Z <TAB> OWNER 12-18`.
+  - The copy's run_grt.log sha256 is 7c1e22e30b32.
+  - Writer output and the auth base sha: lepw_writer_dry_1221.txt.
+  - COORD decides; after the auth row I re-run the dry and bring the row diff.
