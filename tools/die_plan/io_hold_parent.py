@@ -9,6 +9,11 @@ its sender's guaranteed output-min as min input delay (COORD ruling 2026-10-25 1
 HEAD turns on the EI32 reset34 plan use legacy port-start obligations. Select --head-turn-inputs
 with a fresh die_sta.py run --witness-seam-rc --spine-tree DIR --die-spef PARENT.spef.
 It covers all 24 direct turn inputs (data with epoch, reset, start) using the same TT and FF gates.
+For W12f, W13s or W14a add --witness-seam-plan PLAN.json at STA launch and select --head-st-inputs to check
+hd_st_n3_turn and hd_st_turn. This checks both ring data inputs including epoch, both sets of
+ready, fault and forwarded start controls, and the two wavefront inputs at each of five stations.
+Each receipt belongs to one plan digest. Every station kit must match that plan and the actual
+receiver netlist and SPEF. A matching pin layout alone cannot transfer a receipt to another plan.
 Inline parent buffer cells change those direct crossings and require separate timing support.
 
 Under option A the kits no longer pad their inputs for the related tap pair skew between sender and receiver (nor
@@ -149,7 +154,7 @@ def _pin_problems(corners, key, sources, row):
     return why
 
 
-def _ring_problems(sta, key, clock, expected):
+def _ring_problems(sta, key, clock, expected, witness=None):
     """Require the actual forwarded clock net plus its two linked STA witnesses.
 
     A forwarded clock is classified separately by die_sta.classify_clock_transfers.
@@ -172,8 +177,11 @@ def _ring_problems(sta, key, clock, expected):
     why = []
     for corner in PAIR_CORNERS:
         result = sta['corners'].get(corner) or {}
-        witness = result.get('clock_transfers')
-        proof = witness.get(name) if isinstance(witness, dict) else None
+        clocks = result.get('clock_transfers')
+        proof = clocks.get(name) if isinstance(clocks, dict) else None
+        if witness is not None:
+            witness['forwarded_clock'] = t
+            witness['clock_witness_'+corner] = proof
         data = (result.get('seams') or {}).get(f'{src}->{dst}/{bus}') or {}
         group = data.get('max' if corner == SETUP_CORNER else 'min') or {}
         n = group.get('bits')
@@ -186,23 +194,34 @@ def _ring_problems(sta, key, clock, expected):
     return why
 
 
-def _turn_ports(P, inputs):
-    """EI32 data are plan ports. Reset and start are generated wavefront wiring."""
+def _turn_ports(P, inputs, st=False):
+    """Check plan and landing ports, then resolve reset and start from the wavefront."""
     import reset_tree as rt
-    if (P is None or P.name != 's81_head' or plan_digest(P.raw) != Q.HEAD_TURN_PLAN
+    plans = Q.HEAD_ST_PLANS if st else (Q.HEAD_TURN_PLAN,)
+    if (P is None or P.name != 's81_head' or plan_digest(P.raw) not in plans
             or not rt.wavefront(P) or not rt.start_broadcast(P)):
-        raise ValueError('HEAD turn scope requires the exact EI32 reset34 plan')
+        raise ValueError('HEAD turn scope requires an exact supported plan')
     wave = rt.wf_plan(P)['parts']
+    expected = Q.head_st_inputs() if st else Q.head_turn_inputs()
+    if st:
+        for inst, master in Q.head_st_masters().items():
+            if P.parts[inst]['type'] != master or P.types[master]['module'] != 'ot_s81' + master:
+                raise ValueError(f'{inst} differs from the station turn master map')
     ports = []
-    for (s, d, bus), (output, width) in Q.head_turn_inputs().items():
-        if bus == 't_i':
+    for (s, d, bus), (output, width) in expected.items():
+        if bus not in ('arst_n', 'start_i'):
             if inputs.get((d, bus)) != [(s, output, width)]:
-                raise ValueError(f'{d}/{bus} differs from EI32 data mapping')
+                raise ValueError(f'{d}/{bus} differs from HEAD data mapping')
+            if st:
+                rx, tx = Q.head_st_clock(bus, output)
+                clocks = _plan_ring_clocks(P, P.parts[d]['type'])
+                if clocks.get(bus) != rx or inputs.get((d, rx)) != [(s, tx, 1)]:
+                    raise ValueError(f'{d}/{bus} differs from HEAD station clock mapping')
         else:
             w = wave[d]
             if (w['parent'] != s or w.get('die_relays') or
                     w['source'] != s + '.' + output.replace('start_o_', 'rst_o_') or (d, bus) in inputs):
-                raise ValueError(f'{d}/{bus} differs from EI32 direct wavefront')
+                raise ValueError(f'{d}/{bus} differs from HEAD direct wavefront')
             inputs[d, bus] = [(s, output, width)]
         ports.append((f'{s}->{d}/{bus}', dict(src=dict(part=s, bus=output), dst=dict(part=d, bus=bus))))
     return ports
@@ -254,7 +273,7 @@ def _turn_evidence(sta, row, corners):
 
 
 def check(P, sta, standin_types=(), all_seams=False, core_receiver=None, core_type=None, core_ports=(),
-          core_module=None, ring_clocks=None, head_turn_inputs=False):
+          core_module=None, ring_clocks=None, head_turn_inputs=False, head_st_inputs=False):
     """-> dict(verdict, counts, ports=[...]) for every partition->partition plan port into an option-A input
     (all_seams: every die_sta seam group, P may be None)."""
     if sta.get("mode") == "etm":
@@ -288,15 +307,21 @@ def check(P, sta, standin_types=(), all_seams=False, core_receiver=None, core_ty
     inputs = _mapped_inputs(P)
     ring_maps = {}
     receiver_types = {gen_rtl.sv_id(n): part['type'] for n, part in getattr(P, 'parts', {}).items()}
-    if head_turn_inputs:
-        if all_seams or core_receiver or core_type or ring_clocks:
+    turn = head_turn_inputs or head_st_inputs
+    if turn:
+        if (head_turn_inputs and head_st_inputs or all_seams or core_receiver
+                or core_type or ring_clocks or core_ports or core_module):
             raise ValueError('HEAD turn scope cannot be combined with another selector')
-        ports = _turn_ports(P, inputs)
+        ports = _turn_ports(P, inputs, st=head_st_inputs)
+        if head_st_inputs:
+            evidence = sta.get('seam_rc_sources')
+            if not isinstance(evidence, dict) or evidence.get('plan_sha256') != plan_digest(P.raw):
+                policy_problems.append('STA measurement plan missing or stale')
         modules = {n: P.types[t]['module'] for n, t in receiver_types.items()}
         if any(type(corners.get(c, {}).get('exit')) is not int for c in PAIR_CORNERS):
             policy_problems.append('missing native corner exit')
         if sta.get('top') != 's81_head_top' or sta.get('instances') != modules:
-            policy_problems.append('expected complete EI32 parent instance map')
+            policy_problems.append('expected complete HEAD parent instance map')
         if sta.get('spine') != 'tree' or (sta.get('spine_tree') or {}).get('spef') is not True:
             policy_problems.append('extracted parent clock tree required')
         if set(receiver_types.values()).intersection(standin_types) or any(
@@ -331,10 +356,10 @@ def check(P, sta, standin_types=(), all_seams=False, core_receiver=None, core_ty
         ports = _all_seam_ports(sta) if all_seams else sorted(P.ports.items())
     for pid, pr in ports:
         s, d = pr["src"]["part"], pr["dst"]["part"]
-        if head_turn_inputs:
+        if turn:
             dt, st = P.parts[d]['type'], P.parts[s]['type']
             key = (s, d, pr['dst']['bus'])
-            a = dict(in_min_ps=None, basis='EI32 HEAD turn data and wave controls')
+            a = dict(in_min_ps=None, basis='HEAD station rings and wave controls' if head_st_inputs else 'EI32 HEAD turn data and wave controls')
         elif all_seams or core_receiver:
             dt, st, bus = core_type if core_receiver else d, s, pr["dst"]["bus"]
             a = dict(in_min_ps=None, basis="core-in-partition real parent" if core_receiver else "--all-seams")
@@ -366,17 +391,26 @@ def check(P, sta, standin_types=(), all_seams=False, core_receiver=None, core_ty
             ring_maps[receiver_type] = _plan_ring_clocks(P, receiver_type)
         planned = ring_maps[receiver_type].get(key[2])
         rck = (ring_clocks or {}).get(key[2], planned)
-        if key[1:] in inputs and (head_turn_inputs or rck or all_seams or any(c.get('seam_pin_sha256') for c in corners.values())):
+        if key[1:] in inputs and (turn or rck or all_seams or any(c.get('seam_pin_sha256') for c in corners.values())):
             why.extend(_pin_problems(corners, key, inputs[key[1:]], row))
         elif rck:
             why.append('ring lacks a matching planned pin map')
-        if head_turn_inputs:
+        if turn:
             row['sender_spef_sha256'] = sv.get('spef_sha256')
             why.extend(_turn_evidence(sta, row, corners))
         if planned and rck != planned:
             why.append('kit forwarded clock differs from the plan')
         if rck:
-            why.extend(_ring_problems(sta, key, rck, inputs.get((key[1], rck))))
+            if head_st_inputs:
+                stitch = sta.get('stitch')
+                pins = stitch.get('stitched_pin_sha256') if isinstance(stitch, dict) else None
+                name = f'{s}->{d}/{rck}'
+                if not isinstance(pins, dict) or name not in pins:
+                    why.append(f'{name}: missing forwarded clock RC')
+                else:
+                    row['clock_pin_sha256'] = pins[name]
+            why.extend(_ring_problems(sta, key, rck, inputs.get((key[1], rck)),
+                                      witness=row if head_st_inputs else None))
         for module,v in ((sm,sv),(dm,dv)):
             if v.get('kind')!='real' or not v.get('spef_present') or not v.get('netlist_sha256') or not v.get('spef_sha256'):
                 why.append(f'{module}: actual routed netlist/SPEF evidence missing or budget stand-in')
@@ -385,7 +419,7 @@ def check(P, sta, standin_types=(), all_seams=False, core_receiver=None, core_ty
         if miss:
             why.append(f"corner(s) {','.join(miss)} not run")
         setup = grp.get(SETUP_CORNER, {}).get(key)
-        if head_turn_inputs and why:
+        if turn and why:
             row.update(status='NOT_TIMED', why='; '.join(why))
             rows.append(row)
             continue
@@ -449,6 +483,12 @@ def check(P, sta, standin_types=(), all_seams=False, core_receiver=None, core_ty
         if verdict == 'PASS' and not Q.head_turn_complete(receipt):
             receipt['verdict'] = 'INCOMPLETE'
             receipt['qualification'].update(complete=False, problems=['incomplete EI32 provenance or evidence'])
+    if head_st_inputs:
+        receipt.update(kit_types=list(Q.HEAD_ST_TYPES), head_st_inputs=sta.get('seam_rc_sources'),
+                       gate='HEAD station turns, 5 receivers, 50 inputs including wave controls and ring epochs')
+        if verdict == 'PASS' and not Q.head_st_complete(receipt):
+            receipt['verdict'] = 'INCOMPLETE'
+            receipt['qualification'].update(complete=False, problems=['incomplete station turn evidence'])
     return receipt
 
 
@@ -463,11 +503,14 @@ def main(argv=None):
     ap.add_argument('--core-kit', help='option-A receiver kit; budget.json and sdc_lint.json supply exact scope/ports')
     ap.add_argument('--head-turn-inputs', action='store_true',
                     help='EI32 reset34 only, all HEAD turn inputs. Requires die_sta run --witness-seam-rc')
+    ap.add_argument('--head-st-inputs', action='store_true',
+                    help='W12f, W13s or W14a HEAD station turns. Use --witness-seam-rc --witness-seam-plan PLAN at STA launch')
     a = ap.parse_args(argv)
-    if a.head_turn_inputs and (a.all_seams or a.core_instance or a.core_kit):
-        ap.error('--head-turn-inputs requires exclusive scope')
+    if (a.head_turn_inputs or a.head_st_inputs) and (
+            a.head_turn_inputs and a.head_st_inputs or a.all_seams or a.core_instance or a.core_kit):
+        ap.error('HEAD turn selectors require exclusive scope')
     P = None if a.all_seams and a.plan == "-" else S.Plan(json.loads(Path(a.plan).read_text()), Path(a.plan))
-    extra = dict(head_turn_inputs=a.head_turn_inputs)
+    extra = dict(head_turn_inputs=a.head_turn_inputs, head_st_inputs=a.head_st_inputs)
     if a.core_instance or a.core_kit:
         if not (a.core_instance and a.core_kit) or P is None:
             ap.error('--core-instance and --core-kit require a real plan')

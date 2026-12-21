@@ -1307,12 +1307,19 @@ def _verify_terminals(module, verilog, port_rc, core):
     return hashlib.sha256(json.dumps(sorted((n, sorted(v)) for n, v in terminals.items())).encode()).hexdigest()
 
 
-def _require_tap_rc(inst_mod, pdirs, net_of, port_nets):
+def _require_tap_rc(inst_mod, pdirs, net_of, port_nets, station=False):
     """Require both halves of every HEAD turn and tile clock tap, including the ctree root."""
     if not _port_rc(port_nets, CTREE_INST, 'root'):
         raise SystemExit('missing extracted ctree root')
+    required = {}
+    if station:
+        from io_hold_qualification import head_st_masters
+        required = {i: 'ot_s81'+m for i, m in head_st_masters().items()}
+        if any(inst_mod.get(i) != m for i, m in required.items()):
+            raise SystemExit('missing station turn instance or module')
+    measured = {}
     for inst, module in inst_mod.items():
-        if module not in {'ot_s81hd_tile_p', 'ot_s81hd_turn_a', 'ot_s81hd_turn_b'}:
+        if inst not in required and module not in {'ot_s81hd_tile_p', 'ot_s81hd_turn_a', 'ot_s81hd_turn_b'}:
             continue
         taps = {p for p, (d, _, _) in pdirs[module].items() if d == 'input' and re.fullmatch(r'clk(_[ct][0-9]+)?', p)}
         if 'clk' not in taps:
@@ -1322,9 +1329,12 @@ def _require_tap_rc(inst_mod, pdirs, net_of, port_nets):
             if (not _port_rc(port_nets, *tree) or not _port_rc(port_nets, inst, pin)
                     or not net_of.get(tree) or net_of[tree] != net_of.get((inst, pin))):
                 raise SystemExit(f'missing extracted clock tap for {inst}/{pin}')
+        if inst in required:
+            measured[inst] = sorted(taps)
+    return measured
 
 
-def write_stitch(top_nl, pdirs, inst_spef, out_dir, die_spef=None, leaf_insts=(), module_netlists=None, witness_seams=None):
+def write_stitch(top_nl, pdirs, inst_spef, out_dir, die_spef=None, leaf_insts=(), module_netlists=None, witness_seams=None, station=False):
     """die-level stitch SPEF.  inst_spef: {instance: partition SPEF} (the per-module SPEF of every instance read with
     -path); each module's SPEF is split once into OUT/<module>.core.spef (read with -path instead of the original) and
     its port nets.  leaf_insts: instances whose pins are leaf pins (ETM cells): attached at the junction as *I.
@@ -1385,7 +1395,9 @@ def write_stitch(top_nl, pdirs, inst_spef, out_dir, die_spef=None, leaf_insts=()
          "*T_UNIT 1 NS", "*C_UNIT 1 PF", "*R_UNIT 1 OHM", "*L_UNIT 1 HENRY", ""]
     head, L, used_ports = L, [], []
     if witness_seams is not None and CTREE_INST in inst_mod:
-        _require_tap_rc(inst_mod, pdirs, net_of, port_nets)
+        measured = _require_tap_rc(inst_mod, pdirs, net_of, port_nets, station)
+        if station:
+            stats['station_taps'] = measured
     audit, witnessed = defaultdict(list), []
     for seam in witness_seams or ():
         audit[seam["net"]].append(seam)
@@ -1841,16 +1853,17 @@ def classify_clock_transfers(seams, parts, inst_mods, cells):
     return data, transfers
 
 
-def clock_transfer_tcl(transfers, report):
+def clock_transfer_tcl(transfers, report, witness=False):
     """Linked-network witness plus pulse/min-period reports; no clocks or exceptions are changed."""
     if not transfers:
         return []
     rows = []
+    from io_hold_qualification import plan_digest
     for x in transfers:
         name = f"{x['src']}->{x['dst']}/{x['dst_pin']}"
         rows.append("{" + " ".join("{" + y + "}" for y in
                      (name, f"{x['src']}/{x.get('source_leaf_pin', x['src_pin'])}",
-                      f"{x['dst']}/{x.get('receiver_leaf_pin', x['dst_pin'])}")) + "}")
+                      f"{x['dst']}/{x.get('receiver_leaf_pin', x['dst_pin'])}", plan_digest(x) if witness else "")) + "}")
     return ["set ot_clock_transfers {" + " ".join(rows) + "}", r'''
 proc ot_transfer_clocks {pin} {
   set out {}
@@ -1874,7 +1887,7 @@ proc ot_transfer_clocks {pin} {
   return [lsort -unique $out]
 }
 foreach row $ot_clock_transfers {
-  lassign $row name src dst
+  lassign $row name src dst identity
   set sp [get_pins -quiet $src]; set dp [get_pins -quiet $dst]
   set status FAIL; set sc {}; set dc {}; set common {}
   if {[llength $sp] == 1 && [llength $dp] == 1} {
@@ -1883,7 +1896,9 @@ foreach row $ot_clock_transfers {
     foreach c $sc {if {[lsearch -exact $dc $c] >= 0} {lappend common $c}}
     if {[llength $common]} {set status PASS}
   }
-  puts $fh "CLOCK_TRANSFER $name $status source_clocks [llength $sc] receiver_clocks [llength $dc] common [llength $common]"
+  set line "CLOCK_TRANSFER $name $status source_clocks [llength $sc] receiver_clocks [llength $dc] common [llength $common]"
+  if {$identity ne ""} {append line " transfer_sha256 $identity"}
+  puts $fh $line
 }
 ''', f"report_check_types -min_pulse_width -min_period -violators -digits 3 > {report}",
             f"puts $fh \"CLOCK_PULSE_REPORT {report}\""]
@@ -2071,7 +2086,7 @@ def sta_tcl(top_path, top_name, inst_mods, mod_files, corner, libs, out_txt, mod
           # CPPR credit of the worst related seam pairs (one launch-CK -> capture-pin search each, worst |skew| first);
           # CPPR is signed by check (negative on hold paths): the credit is its magnitude
           "set k 0; foreach c [lsort -real -decreasing -index 0 $ot_cand] { " +
-          ("if {[incr k] > $ot_crpr_k && ![regexp -- {->turn[EW][0-5][ab]/} [lindex $c 2]]} { continue }"
+          ("if {[incr k] > $ot_crpr_k && ![regexp -- {->(turn[EW][0-5][ab]|[ns]st1(0)?|nst3_turn)/} [lindex $c 2]]} { continue }"
            if witness_pairs else "if {[incr k] > $ot_crpr_k} { break }"),
           "  lassign $c ab kind gname ln cn; set lc [ot_ckpin $ln]; set dly [expr {$kind eq \"hold\" ? \"min\" : \"max\"}]",
           "  if {$lc eq \"\" || [catch {set pes [ot_ftp $dly 1 -from $lc -to [get_pins $cn]]}] || ![llength $pes]} { puts $fh \"CRPR $gname $kind NA\"; continue }",
@@ -2105,7 +2120,7 @@ def sta_tcl(top_path, top_name, inst_mods, mod_files, corner, libs, out_txt, mod
           "puts $fh \"WNS [sta::worst_slack_cmd max] WHS [sta::worst_slack_cmd min]\"",
           "puts $fh \"SECONDS [expr {([clock milliseconds]-$t0)/1000.0}]\"",
           "close $fh"]
-    L[-1:-1] = clock_transfer_tcl(clock_transfers, str(out_txt) + ".clock_pulse.rpt")
+    L[-1:-1] = clock_transfer_tcl(clock_transfers, str(out_txt) + ".clock_pulse.rpt", witness_pairs)
     return "\n".join(L) + "\n"
 
 
@@ -2331,8 +2346,23 @@ def ctree_top(top, ctree_v, path):
     return Path(path).resolve(), sorted(outs - {t for t, _ in taps})
 
 
+def _station_plan(path, top, inst_mods):
+    from io_hold_qualification import plan_digest, HEAD_ST_PLANS
+    raw = json.loads(Path(path).read_text())
+    digest = plan_digest(raw)
+    if digest not in HEAD_ST_PLANS or top != 's81_head_top':
+        raise SystemExit('station turn witness requires a supported HEAD plan and top')
+    modules = {p['name']: raw['partition_types'][p['type']]['module'] for p in raw['partitions']}
+    if inst_mods != modules:
+        raise SystemExit('linked instance map differs from station turn plan')
+    return digest
+
+
 def cmd_run(a):
     witness = getattr(a, 'witness_seam_rc', False)
+    plan = getattr(a, 'witness_seam_plan', None)
+    if plan and not witness:
+        raise SystemExit('--witness-seam-plan requires --witness-seam-rc')
     if witness and (not a.die_spef or a.no_stitch or not a.spine_tree
                     or not (Path(a.spine_tree) / 'ctree.spef').is_file() or a.mode not in ('flat', 'ilm')):
         raise SystemExit('--witness-seam-rc requires stitched flat/ilm, --die-spef and extracted --spine-tree')
@@ -2347,6 +2377,7 @@ def cmd_run(a):
     missing = sorted({cell for cell, inst, _ in top.insts if cell not in parts})
     if missing:
         raise SystemExit(f"die_sta: die top instantiates modules without a PARTS dir: {missing}")
+    station_sha = _station_plan(plan, top.name, inst_mods) if plan else None
     all_seams = die_seams(top, {m: parts[m] for m in set(inst_mods.values())})
     cells = read_liberty_cells(corner_libs("TT", a.libdir, a.lib))
     seams, clock_transfers = classify_clock_transfers(all_seams, parts, inst_mods, cells)
@@ -2433,7 +2464,8 @@ def cmd_run(a):
         stop = next(iter(read_verilog(top_path).values()))
         leaf = set(inst_mods) if a.mode == "etm" else set()
         sp, core, die_core, st = write_stitch(stop, pdirs, inst_spef, out / "stitch", a.die_spef, leaf_insts=leaf,
-                                             witness_seams=seams if witness else None,
+                                             witness_seams=all_seams if plan else seams if witness else None,
+                                             station=bool(plan),
                                              module_netlists={**{m: d["v"] for m, d in mod_files.items()},
                                                               **({CTREE_MODULE: td / 'ctree.v'} if witness else {})})
         stitch = dict(core=core, spef=str(sp.resolve()) if sp else None, die_core=die_core)
@@ -2445,6 +2477,8 @@ def cmd_run(a):
                                           tree_rc_sha256=witnesses[CTREE_MODULE],
                                           terminals_sha256=plan_digest(witnesses),
                                           tree_spef=digest(td / 'ctree.spef'), tree_v=digest(td / 'ctree.v'))
+            if plan:
+                res['seam_rc_sources'].update(plan_sha256=station_sha, station_taps=st['station_taps'])
     else:
         res["stitch"] = "off"
     for corner in a.corner:
@@ -2809,6 +2843,7 @@ def main(argv=None):
     r.add_argument("--die-spef", help="routed die SPEF (spine + channel seams)")
     r.add_argument("--spine-tree", help="DIR with ctree.v (module die_ctree: root -> t_<inst>__<port>) + ctree.spef "
                                          "(die_clock.py): real die clock tree as instance u_dieclk (CPPR sees the common path)")
+    r.add_argument('--witness-seam-plan', help='Bind a W12f, W13s or W14a HEAD station turn witness to this plan and include clock RC')
     r.add_argument("--witness-seam-rc", action="store_true",
                    help="record stitched die RC, paired bits and measured CPPR (include all HEAD turn pairs)")
     r.add_argument("--no-stitch", action="store_true", help="old parasitics: partition SPEFs only (port nets lose RC)")
