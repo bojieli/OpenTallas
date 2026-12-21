@@ -1,6 +1,6 @@
-# AUTOLOOP dry list 2026-12-20 22:32 PST
-# SETUP rows 63 measured (+36 left out: setup not measured 36) | HELD-REDESIGN 59, NOT-AUTO 3, WATCH 1
-# free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: HEAD 1, KV 0, QC 1, S81 1; held for redesign: KV 18, S81 41
+# AUTOLOOP dry list 2026-12-20 22:42 PST
+# SETUP rows 63 measured (+36 left out: setup not measured 36) | HELD-REDESIGN 59, NOT-AUTO 2, WATCH 2
+# free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: HEAD 0, KV 0, QC 1, S81 1; held for redesign: KV 18, S81 41
 action	die	type	stage	wns	host	family	owner	why	kit
 HELD-REDESIGN	S81	col_h9_r1__t1__cl49d7a23e__pv5bdf9f51	signoff	-51.0	epyc14	s81_col	S81-C9-ROWS+FAM-S81-COL-H9R0	family s81-column under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9_r1__t1__cl49d7a23e__pv5bdf9f51/attempt_3/gen/col_h9_r1__t1__cl49d7a23e__pv5bdf9f51
 WATCH	QC	sle_su_c	signoff	-65.3	epyc14		QC-ALLFIX (lane silent)	kit-wave row ENQUEUED/ROUTED kw-qwenco-slesuc-11-41351	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_su_c/attempt_11/gen__s2aff/sle_su_c
@@ -37,7 +37,7 @@ HELD-REDESIGN	S81	col_h9_r0_p2__t1__cl9f71e63d__pv291547b4	route	-351.9	epyc7	s8
 HELD-REDESIGN	S81	ot_s81sl_leaf__t57	route	-397.1	epyc9	s81_leaf	S81-WIDEN-BIND	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/PLACE-S81-LEAF/b57-growN2/ot_s81sl_leaf__t57/kit/gen__s2r0/ot_s81sl_leaf__t57
 NOT-AUTO	QC	sle_ctl__cla4f6f12f	route	-401.2	epyc10	qc	unknown	family qc is not in the auto list: not launched	/srv/opentallas-scratch2/claude/QC-SLECTL-1215/armB_H9D/sle_ctl__cla4f6f12f
 HELD-REDESIGN	S81	ot_s81sl_leaf__t1	route	-418.0	intel2	s81_leaf	KIT-WAVE-1 (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/LEAF-REFUSED/gA/ot_s81sl_leaf__t1/kit/gen/ot_s81sl_leaf__t1
-NOT-AUTO	HEAD	hd_tile	route	-448.7	epyc8	head	UNCOUNTED-SIGNED (lane silent)	family head is not in the auto list: not launched	/srv/opentallas-scratch2/claude/CODEX-1220/c147-tile-02/cleared.9UIReb/hd_tile
+WATCH	HEAD	hd_tile	route	-448.7	epyc8		UNCOUNTED-SIGNED (lane silent)	NOPROG running epyc8 5_1_grt /srv/opentallas-scratch2/claude/CODEX-C147PAIR-1220/ben/grt/cleared.9UIReb/hd_tile	/srv/opentallas-scratch2/claude/CODEX-1220/c147-tile-02/cleared.9UIReb/hd_tile
 HELD-REDESIGN	S81	ot_s81sl_leaf__t69	route	-467.3	epyc9	s81_leaf	S81-DISPATCH (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-LANE/t69r/gen/ot_s81sl_leaf__t69
 HELD-REDESIGN	S81	ot_s81sl_leaf__t45	route	-492.0	intel2	s81_leaf	S81-LEAF-ERR (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/LEAF-REFUSED/gD/ot_s81sl_leaf__t45/kit/gen/ot_s81sl_leaf__t45
 NOT-AUTO	S81	svc_hi_dsdv_svc_rs__t4	route	-543.6	epyc8	s81_svc	SVC2 (lane silent)	family s81_svc is not in the auto list: not launched	/srv/opentallas-scratch2/claude/ATTEND/svc_t4_m9/kit
