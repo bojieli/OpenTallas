@@ -83137,3 +83137,5 @@ QC337 revised static PRL 18,148 to 964 projected, plus 3 outside; no physical cr
 - 2026-12-21 06:10 PST FLEET epyc8 disk 06:10 PST: 98% used, 208 GB free
 - OPS-LANE 06:11 PST trend: intel3 scratch2 247325 MB.
 - 12-21 14:11 UTC KV-HUBC: hub_C DRT point 2 (the 11th iteration started): violations by iteration 0-10 = **147986 / 13876 / 5853 / 1006 / 772 / 658 / 477 / 407 / 340 / 211 / 182**. The 15-iteration M9 retry had 149642 / 15020 / 6103 / 705 / 598 / 365 / 274 / 246 / 196 / 161 / 158 and reached 0 by its last iteration. The end read-out (final violations, 6_report with or without ODB-0420, the stage-1 record) follows.
+- OPS-LANE 06:13 PST trend: epyc10 scratch2 624974 MB (floor 50 GB), epyc14 scratch2 1679541 MB (floor 150 GB).
+- 2026-12-21 06:13 PST FLEET epyc8 scratch2 free 206 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
