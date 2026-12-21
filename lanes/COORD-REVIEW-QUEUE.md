@@ -86950,3 +86950,4 @@ Main f306f50c5fb includes #513 for the S81 T5/T6 feedthrough banks and #514 for 
   epyc14 | 570 / 1007 | 1708 | 35.17 / 96 | ? / ? | -
   intel3 | 737 / 1007 | 316 | 41.29 / 112 | ? / ? | -
   intel2 | 223 / 1007 | 387 | 237.35 / 112 | ? / ? | -
+- 2026-12-20 23:07 PST FLEET epyc8 scratch2 free 200 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
