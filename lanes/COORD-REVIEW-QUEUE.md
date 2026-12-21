@@ -87035,3 +87035,5 @@ Private HEAD grouped clock model covers 264 copies using tap-specific estimated 
   - epyc8 pid 4031062 372 h lane CODEX-H2 (last post 367 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 372 h lane QC-WAVE (last post 370 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
 - 2026-12-20 23:18 PST FLEET load table: 2026-12-21T07:17:57Z | intel2 250.01/112 199GB MemAvailable, disk 90% used | epyc7 105.36/96 574GB MemAvailable, disk 50% used | epyc8 55.32/96 677GB MemAvailable, disk 98% used | epyc9 37.54/96 687GB MemAvailable, disk 81% used | epyc10 44.82/96 543GB MemAvailable, disk 92% used | epyc13 42.01/96 640GB MemAvailable, disk 65% used | epyc14 29.71/96 620GB MemAvailable, disk 76% used | intel3 41.32/112 741GB MemAvailable, disk 91% used
+- OPS-LANE 23:18 PST trend: epyc10 scratch2 620317 MB (floor 50 GB), epyc14 scratch2 1745990 MB (floor 150 GB).
+- 2026-12-20 23:18 PST DONE 23:18 hourly: 641 any / 502 current (+0 / +0 vs 22:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
