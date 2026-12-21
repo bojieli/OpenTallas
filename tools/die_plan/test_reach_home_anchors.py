@@ -136,3 +136,69 @@ def test_truncated_cli_never_reports_a_partial_census(tmp_path, capsys):
     with pytest.raises(SystemExit) as error:
         anchors.main([str(p)])
     assert error.value.code == 2 and not capsys.readouterr().out
+
+
+def test_baseline_recovers_rewritten_note_but_not_generic_buses(tmp_path, capsys):
+    import gzip
+    old = tmp_path / "old.json"
+    new = tmp_path / "new.json.gz"
+    t = fixture()
+    old.write_text(json.dumps(dict(partition_types={"u": t})))
+    chain, = t["internal_stations"]
+    chain.pop("note")
+    chain["regs_um"][0] = [300, 200]
+    t["internal_stations"].insert(0, dict(chain, conn="bus:generic"))
+    new.write_bytes(gzip.compress(json.dumps(dict(partition_types={"u": t, "v": fixture()})).encode()))
+    assert anchors.main([str(new), "--baseline", str(old)]) == 1
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["required_chains"] == 1
+    assert summary["recovered_without_tag"] == [dict(type="u", bus="ring", station_index=1)]
+    assert summary["counts"]["checked"] == 2 and summary["counts"]["over_reach"] == 1
+    assert summary["plan_sha256"] == hashlib.sha256(new.read_bytes()).hexdigest()
+    assert summary["baseline_sha256"] == hashlib.sha256(old.read_bytes()).hexdigest()
+
+
+@pytest.mark.parametrize("copies", [0, 2])
+def test_baseline_requires_unique_matching_chain_even_with_new_tags(tmp_path, capsys, copies):
+    old, new = tmp_path / "old.json", tmp_path / "new.json"
+    t = fixture()
+    old.write_text(json.dumps(dict(partition_types={"u": t})))
+    t["internal_stations"] *= copies
+    new.write_text(json.dumps(dict(partition_types={"u": t, "added": fixture()})))
+    assert anchors.main([str(new), "--baseline", str(old)]) == 2
+    missing, = json.loads(capsys.readouterr().out)["unassessed"]
+    assert missing["type"] == "u" and missing["bus"] == "ring"
+
+
+@pytest.mark.parametrize("mode", ["empty", "ambiguous", "unmeasurable", "truncated"])
+def test_bad_baseline_is_never_a_pass(tmp_path, capsys, mode):
+    import gzip
+    old, new = tmp_path / "old.json.gz", tmp_path / "new.json"
+    t = fixture()
+    new.write_text(json.dumps(dict(partition_types={"u": t})))
+    if mode == "empty":
+        t["internal_stations"] = []
+    elif mode == "ambiguous":
+        t["internal_stations"] *= 2
+    elif mode == "unmeasurable":
+        t["internal_stations"][0]["regs_um"] = []
+    data = gzip.compress(json.dumps(dict(partition_types={"u": t})).encode())
+    old.write_bytes(data[:-5] if mode == "truncated" else data)
+    with pytest.raises(SystemExit) as error:
+        anchors.main([str(new), "--baseline", str(old)])
+    assert error.value.code == 2 and not capsys.readouterr().out
+
+
+def test_changed_plan_cannot_get_a_receipt(tmp_path, capsys, monkeypatch):
+    path = tmp_path / "plan.json"
+    path.write_text(json.dumps(dict(partition_types={"u": fixture()})))
+    read = anchors.types_in
+
+    def changed(p):
+        yield from read(p)
+        p.write_text("{}")
+
+    monkeypatch.setattr(anchors, "types_in", changed)
+    with pytest.raises(SystemExit) as error:
+        anchors.main([str(path)])
+    assert error.value.code == 2 and not capsys.readouterr().out
