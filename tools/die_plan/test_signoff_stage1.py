@@ -246,14 +246,43 @@ def test_stage1_requires_current_die_proof_and_matching_scan():
     legacy = "f948c5ee885352a71d6d667bcb92ba2effbe66c2516a4bf97420974536ddfb5a"
     pg = _pg_die(False, legacy)(None, None, None, None)
     ss = dict(verdict="PASS", shorts=0, odb_sha256=legacy)
-    assert not signoff.stage1_pg_die_bound(pg, ss, legacy, 5, "5_2_route.json")
+    assert not signoff.stage1_pg_die_bound(pg, ss, legacy, 5, "5_2_route.json")[0]
     pg = _pg_die()(None, None, None, None)
     ss["odb_sha256"] = SHA
     for key in ("record_odb_sha256", "odb_sha256"):
         ev = pg["die_obligation_evidence"]
         wrong = dict(pg, die_obligation_evidence=dict(ev, content=dict(ev["content"], **{key: "0" * 64})))
-        assert not signoff.stage1_pg_die_bound(wrong, ss, SHA, 5, "5_2_route.json")
-    assert not signoff.stage1_pg_die_bound(dict(pg, macros=3), ss, SHA, 5, "5_2_route.json")
-    assert not signoff.stage1_pg_die_bound(dict(pg, open_macro_supply_iterms=1), ss, SHA, 5, "5_2_route.json")
-    assert not signoff.stage1_pg_die_bound(pg, ss, SHA, 5, "unrelated")
+        assert not signoff.stage1_pg_die_bound(wrong, ss, SHA, 5, "5_2_route.json")[0]
+    assert not signoff.stage1_pg_die_bound(dict(pg, macros=3), ss, SHA, 5, "5_2_route.json")[0]
+    assert not signoff.stage1_pg_die_bound(dict(pg, open_macro_supply_iterms=1), ss, SHA, 5, "5_2_route.json")[0]
+    assert not signoff.stage1_pg_die_bound(pg, ss, SHA, 5, "unrelated")[0]
     assert signoff.stage1_scan_died(dict(checks=dict(short_scan=dict(verdict="NOT RUN"), pg_connectivity=pg)))
+
+
+# TOOLFIX-A 12-21 review: an unavailable bound check is loud, and only the die verdict reaches the predicate
+def test_unavailable_bound_check_fails_loudly(tmp_path, monkeypatch, capsys):
+    monkeypatch.setitem(sys.modules, "routed_tier_check", None)          # import raises ImportError (a kit copy without the member)
+    rec = signoff.stage1_record(_disc(tmp_path), tmp_path / "s", docker="/bin/false", scan=_scan(), pg=_pg_die())
+    assert rec["tier"] == "NOT-ROUTED"
+    assert any(r.startswith("pg_connectivity:") and "bound-check unavailable" in r for r in rec["reasons"])
+    assert "bound-check unavailable" in capsys.readouterr().err
+    assert not signoff.stage1_scan_died(rec)                              # still a measured verdict: not retried
+
+
+def test_only_the_die_obligation_verdict_reaches_the_predicate():
+    import routed_tier_check
+    ss = dict(verdict="PASS", shorts=0, odb_sha256=SHA)
+    rail = dict(verdict="PASS-WITH-BLOCK-RAIL-OBLIGATION", macros_without_supply_pin=0, open_macro_supply_iterms=0, odb_sha256=SHA,
+                block_rail_obligation=dict(accepted=1, rejected=0))
+    cand = dict(inputs=dict(odb_sha256=SHA), pg_connectivity=rail, checks=dict(drc=dict(count=0, source="5_2_route.json"), short_scan=ss, pg_connectivity=rail))
+    assert routed_tier_check.routed_tier_check(cand)                      # the exporter accepts a rail verdict ...
+    assert signoff.stage1_pg_die_bound(rail, ss, SHA, 0, "5_2_route.json") == (False, "")      # ... this gate must not
+    assert signoff.stage1_pg_die_bound(dict(rail, verdict="PASS"), ss, SHA, 0, "5_2_route.json") == (False, "")
+
+
+def test_other_verdicts_never_report_an_unavailable_bound_check(tmp_path, monkeypatch, capsys):
+    """the verdict gate: a FAIL / NOT RUN PG result is not a die obligation, so a kit copy without the member says nothing about it"""
+    monkeypatch.setitem(sys.modules, "routed_tier_check", None)
+    rec = signoff.stage1_record(_disc(tmp_path), tmp_path / "s", docker="/bin/false", scan=_scan(), pg=_pg("FAIL"))
+    assert rec["tier"] == "NOT-ROUTED" and not any("unavailable" in r for r in rec["reasons"])
+    assert "unavailable" not in capsys.readouterr().err

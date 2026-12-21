@@ -4889,8 +4889,9 @@ def stage1_record(disc, out, image=IMAGE, docker=DOCKER_DEFAULT, name=None, prio
         why.append(f"drc: router DRC count from 5_2_route.json not recorded ({drc!r} from {src!r})")
     if ss.get("verdict") != "PASS" or ss.get("shorts") != 0:
         why.append(f"short_scan: {ss.get('verdict')} shorts {ss.get('shorts')!r} {ss.get('reason') or ''}".rstrip())
-    if not (pgc.get("verdict") == "PASS" or stage1_pg_die_bound(pgc, ss, sha, drc, src)) or pgc.get("macros_without_supply_pin") or pgc.get("open_macro_supply_iterms"):
-        why.append(f"pg_connectivity: {pgc.get('verdict')} {pgc.get('reason') or ''}".rstrip())
+    die_ok, die_why = stage1_pg_die_bound(pgc, ss, sha, drc, src)
+    if not (pgc.get("verdict") == "PASS" or die_ok) or pgc.get("macros_without_supply_pin") or pgc.get("open_macro_supply_iterms"):
+        why.append(f"pg_connectivity: {pgc.get('verdict')} {die_why or pgc.get('reason') or ''}".rstrip())
     # M9-RESERVE 12-07: an M9 route without the die reservation is not exported; R25: judged on the routed database too
     m9 = reservation_geometry(disc.get("kit"), m9_reservation_check(disc.get("kit")), ss, sha)
     if m9["verdict"] == "FAIL":
@@ -4961,16 +4962,20 @@ def drc_truth_check(disc, odb_sha, image=IMAGE, docker=DOCKER_DEFAULT, default_o
 
 
 def stage1_pg_die_bound(pgc, ss, sha, drc, src):
-    """A fresh PG die verdict requires bound evidence, even on historical exception hashes."""
+    """A fresh PG die verdict requires bound evidence, even on historical exception hashes.  -> (ok, why).  Not the die verdict: (False, "").
+    The shared predicate cannot be loaded or fails (a kit copy without routed_tier_check.py): (False, "bound-check unavailable: ..."), printed and
+    recorded as the reason; NOT-ROUTED, never a silent False."""
     if not isinstance(pgc, dict) or pgc.get("verdict") != "PASS-WITH-DIE-OBLIGATION":
-        return False
+        return False, ""
     try:
         from routed_tier_check import routed_tier_check
         cand = dict(inputs=dict(odb_sha256=sha), pg_connectivity=pgc,
                     checks=dict(drc=dict(count=drc, source=src), short_scan=ss, pg_connectivity=pgc))
-        return routed_tier_check(cand, fresh_die=True)
-    except Exception:  # noqa: BLE001 - cannot judge the binding = not bound
-        return False
+        return bool(routed_tier_check(cand, fresh_die=True)), ""
+    except Exception as exc:  # noqa: BLE001 - cannot judge the binding: NOT-ROUTED, loudly
+        why = "bound-check unavailable: %s: %s" % (type(exc).__name__, str(exc)[:160])
+        print("STAGE1 die obligation binding not judged (%s)" % why, file=sys.stderr, flush=True)
+        return False, why
 
 
 def stage1_scan_died(rec):
