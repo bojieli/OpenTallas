@@ -82083,3 +82083,8 @@ Reading: the router re-lays the same minimum solution for this net (same pin-acc
 - 2026-12-21 03:37 PST STATE [MERGE-QUEUE -> COORD] drift cleared: intel3: rt/current 28723bf89ee4 != hub 2747031e6260
 - OPS-LANE 03:36 PST trend: epyc10 scratch2 575704 MB (floor 50 GB), epyc14 scratch2 1681201 MB (floor 150 GB).
 - 2026-12-21 03:40 PST FLEET epyc8 disk 03:40 PST: 98% used, 191 GB free: below 200 GB (advisory only: disk is not an admission limit, owner 12-13; nothing is stopped by this line)
+- OPS-LANE 03:40 PST trend: intel3 scratch2 259981 MB.
+- OPS-LANE 03:41 PST trend: epyc10 scratch2 571884 MB (floor 50 GB), epyc14 scratch2 1681201 MB (floor 150 GB).
+## 2026-12-21 11:40:53 UTC
+E8 BK7 corrected metadata retry CODEX-BK7-PLACE-1221B, 64G 8T 9G incl previous path, project 3f2c8f9f4e0877b222941df8cb5a666e9620e4aee6f2fda25d9119720bd6edd1. XRT charge 47G. QC337 timing-first proof moved from E13 to E8 /srv/opentallas-scratch2/claude/CODEX-1220/QC337-TIME, 52G 8T includes 2.7GiB RAM scratch, 0.1GiB persistent disk plus transient dsync. After BK7B stagger on fresh guards. E10 hd_spn placement active, E7 alternate released. E8 SLEW41 private first trial added 46 BUFx6f and moved 22 existing buffers to address the 60 prior TT slew hits. Reverse netlist compare and all 3838 bay checks passed. Extraction and new detailed routing required.
+- 2026-12-21 03:41 PST FLEET epyc8 scratch2 free 192 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
