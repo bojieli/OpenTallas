@@ -12630,6 +12630,25 @@ RUN_KIT = _GT.shell_resume(RUN_KIT)
 _CLAND_RING = re.compile(r"\b(ot_dp_clk_landing_cas?)\s*#\(([^;]*?)\)\s*u_cland_(\w+)\s*\(")
 
 
+def write_kit_runner(out, kits):
+    """OT_EXACT_DEF_PIN_STACK=1 at generation selects a strict same-ODB export."""
+    runner = RUN_KIT
+    if os.environ.get("OT_EXACT_DEF_PIN_STACK", "0").strip() == "1":
+        # Keep the ordinary runner byte-identical, including its resume fingerprint.
+        # Replace only the post-route export. Missing tools must fail the opt-in run.
+        begin = r'  if [ \$rc = 0 ] && [ -f /work/abstract_exact.py ]'
+        end = r'  if [ \$rc = 0 ] && [ -z \"\$OT_S1\" ] && [ -f /work/merged_gds_drc.py ]'
+        if runner.count(begin) != 1 or runner.count(end) != 1:
+            raise ValueError("cannot identify the post-route abstract export")
+        new = (r'  if [ \$rc = 0 ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; '
+               r'then python3 -I /work/exact_def_stack.py || exit 2; fi; ' + "\\\n")
+        runner = runner[:runner.index(begin)] + new + runner[runner.index(end, runner.index(begin)):]
+        for kit in kits:
+            for name in ("exact_def_stack.py", "pinstack_def.py", "view_eol_lint.py", "view_eol_rule.py"):
+                shutil.copyfile(Path(__file__).with_name(name), Path(kit) / name)
+    (out / "run_kit.sh").write_text(runner)
+
+
 def kit_rtl_land_slots(lands, tn, rtl_files):
     """land_slots of a --kit-rtl type (DIE-KV-31): Landings.land_slots(tn), fail-closed against the bound RTL text.
     Every declared hold_mux ring <b> (cland_dn_ready_/fault_<b> ride ring <b>) must be an ot_dp_clk_landing_ca/_cas
@@ -13570,7 +13589,7 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
             (Path(kits[-1]) / "type_overlay.json").write_text(json.dumps(overlay_receipt, indent=1, sort_keys=True) + "\n")
         if tn in macro_paths:
             (Path(kits[-1]) / BMP.RECEIPT).write_text(json.dumps(macro_paths[tn], indent=1) + "\n")
-    (out / "run_kit.sh").write_text(RUN_KIT)
+    write_kit_runner(out, kits)
     ft = os.environ.get("OT_FLOW_TAG", "")      # KW-FIX-30: the wave's die flow tag -> K/flow_tag (run_kit.sh passes it)
     if ft:
         if not re.fullmatch(r"[A-Za-z0-9_.+-]+", ft):
