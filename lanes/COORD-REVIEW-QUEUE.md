@@ -88693,3 +88693,5 @@ Supersedes prior attempt with confirmed release of QC337. 97G total pending with
   NO-PROGRESS epyc10 hubWi_e10 - stage 0.0 h job 31.5 h: no stage log, cpu idle 0.0 cores, job 31.5 h (hung)
   NO-PROGRESS epyc13 c5_v3_reband_m9 - stage 0.0 h job 1.6 h: no stage log, cpu idle 0.0 cores, job 1.6 h (hung)
   NO-PROGRESS epyc14 routed_copy_1219 - stage 0.0 h job 45.5 h: no stage log, cpu idle 0.0 cores, job 45.5 h (hung)
+- OPS-LANE 02:52 PST epyc13 canary 256 MB dsync: .696325612 s
+- 2026-12-21 02:52 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 1354 min, rt/current 197d7ff7c884: exit 4 (see /home/ubuntu/merge-queue/log)
