@@ -95,8 +95,8 @@ def test_five_reformed_views_bind_the_counted_source_databases():
     manifest = (L.DIR / "EXTERNAL-VIEWS.tsv").read_text().splitlines()[1:]
     for name, source in expected.items():
         view = rows[name]["sha256"]
-        matches = [line.split("\t")[3:5] for line in manifest if line.startswith(view + "\t")]
-        assert matches == [[source, Path(name).stem]], name
+        matches = [line.split("\t")[1:5] for line in manifest if line.startswith(view + "\t")]
+        assert matches == [[rows[name]["md5"], rows[name]["base_sha256"], source, Path(name).stem]], name
 
 
 def setup_external(tmp_path, monkeypatch, base="BASE\n", new="NEW\n"):
@@ -143,19 +143,26 @@ def test_map_external_rows_are_pinned_and_do_not_shadow_existing_rows():
     for k, v in ext.items():
         assert len(v["sha256"]) == 64 and len(v["md5"]) == 32 and len(v["base_sha256"]) == 64 and v["sha256"] != v["base_sha256"], k
         assert not (here / k).exists(), k
-    # the 5 types that had a corrected-LEF row: bound to a view re-formed ON that corrected LEF (ovr/), gated by the unchanged PLAN view sha.
-    # bksel_c / bksel_q / gunit_l1f_bf differ from the plain-view exact view (they keep the clock-pin narrowing / earlier exact M6); the two
-    # coll lanes are byte-identical to the plain-view exact view because abstract_exact replaces M5+M6 OBS wholesale from the signed metal, so
-    # the old override's carved ck[0] window adds nothing the exact view does not already contain (window checked open, 12-18)
-    ovr = {"dsdv_bksel_c.lef": ("30d472575082edf3", "339aaf8bb813fe96", "04efe2d18196c3d3"),
-           "dsdv_bksel_q.lef": ("11447d06bb79742f", "49a6d702c2fba218", "e3f4503739177761"),
-           "dsdv_gunit_l1f_bf.lef": ("34e6eb6763947142", "43ee63558d151bb4", "8260a80b19a0a91c"),
-           "dsfd_coll_lane_e_safe8_ntf.lef": ("7dd372f620449413", "efed0859240cc1e3", "efed0859240cc1e3"),
-           "dsfd_coll_lane_w_safe8_ntf.lef": ("5774eb26b80a8a59", "bd711bad210bbc92", "bd711bad210bbc92")}
+    # Gate on the unchanged PLAN view. The new hashes include the signed
+    # core's cut OBS on top of the 12-18 exact metal and pin corrections.
+    ovr = {
+        "dsdv_gunit_l1f_bf.lef": ("34e6eb6763947142", "fa6623e924b7eab1", {"V4": 2882, "V5": 494}),
+        "dsdv_bksel_c.lef": ("30d472575082edf3", "b0b9c6d485ee9576", {"V4": 2766, "V5": 99}),
+        "dsdv_bksel_q.lef": ("11447d06bb79742f", "c64422b30fa74885", {"V4": 725, "V5": 11}),
+        "dsfd_coll_lane_e_safe8_ntf.lef": ("7dd372f620449413", "b9ade13ac7b9313e", {"V4": 2218, "V5": 29}),
+        "dsfd_coll_lane_w_safe8_ntf.lef": ("5774eb26b80a8a59", "03271a8398bfd425", {"V4": 2218, "V5": 29}),
+    }
     assert set(ovr) == set(FIVE_OVERRIDDEN)
-    for k, (base, new, plain) in ovr.items():
+    for k, (base, new, counts) in ovr.items():
         assert rows[k]["external"] and rows[k]["base_sha256"].startswith(base) and rows[k]["sha256"].startswith(new), k
-        assert (new == plain) == (k.startswith("dsfd_coll")), k
+        view = L.store_dir() / rows[k]["sha256"] / k
+        if view.is_file():
+            import abstract_exact as AE
+            raw = view.read_bytes()
+            assert hashlib.sha256(raw).hexdigest() == rows[k]["sha256"], k
+            assert hashlib.md5(raw).hexdigest() == rows[k]["md5"], k
+            obs = AE.existing_cut_obs(raw.decode().splitlines())
+            assert {layer: len(rects) for layer, rects in obs.items()} == counts, k
         assert not (here / (k[:-4] + ".splice.json")).exists(), k       # the old corrected LEFs and receipts are gone (git history keeps them)
 
 
