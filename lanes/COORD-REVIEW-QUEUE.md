@@ -85597,3 +85597,5 @@ epyc10: codex-kv-pv14-m11-1220.service
 epyc13: ok
 epyc14: ok
 intel3: ok
+- OPS-LANE 18:27 PST trend: intel3 scratch2 300719 MB.
+- OPS-LANE 18:27 PST epyc13 canary 256 MB dsync: 1.348451090 s
